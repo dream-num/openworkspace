@@ -1,6 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { PAGE, api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
+import {
+  PAGE,
+  api,
+  call,
+  closeAccounts,
+  make,
+  prepareAccounts,
+  remove,
+  sessionUserId,
+  visit,
+} from "./support/accounts";
 import { menu, saved } from "./support/workspace";
 
 interface Listing {
@@ -21,7 +31,7 @@ async function openThread(page: Page, commentId: string) {
   const panel = page.locator('[data-u-comp="sidebar"]');
   const heading = panel.getByText("Comments", { exact: true });
   await expect(async () => {
-    if (!await heading.isVisible()) await page.getByRole("button", { name: "Comments", exact: true }).first().click();
+    if (!(await heading.isVisible())) await page.getByRole("button", { name: "Comments", exact: true }).first().click();
     await expect(heading).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   const thread = panel.locator('[id^="PANEL-"]').filter({ has: page.locator(`[data-comment-id="${commentId}"]`) });
@@ -35,18 +45,31 @@ async function expectLink(row: Locator, label: string, url: string) {
   await expect(link.locator("svg, img").first()).toBeVisible();
 }
 
-test("Sheets: pasted comment links delete as a unit, typed URLs resolve on send and Drive names follow the reader", async ({ browser }) => {
+test("Sheets: pasted comment links delete as a unit, typed URLs resolve on send and Drive names follow the reader", async ({
+  browser,
+}) => {
   test.setTimeout(150_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, ada, grace] = accounts;
   const files: string[] = [];
   try {
-    const { id } = await call<{ id: string }>(ada, "office.document.create", { kind: "sheet", name: "Site visit", rows: [["Fieldwork", "Location"], ["Visitor study", "North gate"]] });
+    const { id } = await call<{ id: string }>(ada, "office.document.create", {
+      kind: "sheet",
+      name: "Site visit",
+      rows: [
+        ["Fieldwork", "Location"],
+        ["Visitor study", "North gate"],
+      ],
+    });
     files.push(id);
     const file = await make(ada, "doc", fileName);
     files.push(file);
     const drive = PAGE + "/#/file/" + file;
-    await call(ada, "drive.access.grant", { id, subject: { kind: "user", id: await sessionUserId(grace) }, role: "viewer" });
+    await call(ada, "drive.access.grant", {
+      id,
+      subject: { kind: "user", id: await sessionUserId(grace) },
+      role: "viewer",
+    });
 
     // Exercise the real Drive permissions. Only the response from outside the workspace is a fixture.
     const requests: string[] = [];
@@ -72,7 +95,11 @@ test("Sheets: pasted comment links delete as a unit, typed URLs resolve on send 
     };
     await expect(send).toBeDisabled();
     const labels = draft.locator(".office-comment-draft-link");
-    for (const [url, title] of [[drive, fileName], [guide, "Visitor guide"], [missing, missing]]) {
+    for (const [url, title] of [
+      [drive, fileName],
+      [guide, "Visitor guide"],
+      [missing, missing],
+    ]) {
       await paste(url);
       await expect(labels).toHaveText(title);
       await expect(labels.locator("svg").first()).toBeVisible();
@@ -94,12 +121,21 @@ test("Sheets: pasted comment links delete as a unit, typed URLs resolve on send 
     files.push(slides);
     const bytes = await readFile(new URL("./fixtures/prices.xlsx", import.meta.url));
     const original = await ada.request.post(api("files"), {
-      data: { kind: "upload", name: "Prices.xlsx", parentId: null, mediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", size: bytes.length },
+      data: {
+        kind: "upload",
+        name: "Prices.xlsx",
+        parentId: null,
+        mediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        size: bytes.length,
+      },
     });
     expect(original.ok()).toBe(true);
     const { id: upload } = await original.json();
     files.push(upload);
-    const stored = await ada.request.put(api("files/" + upload + "/bytes"), { headers: { "content-type": "application/octet-stream" }, data: bytes });
+    const stored = await ada.request.put(api("files/" + upload + "/bytes"), {
+      headers: { "content-type": "application/octet-stream" },
+      data: bytes,
+    });
     expect(stored.ok()).toBe(true);
     const formats = [id, slides, upload].map((target) => PAGE + "/#/file/" + target);
     await paste(formats.join(" "));
@@ -115,16 +151,21 @@ test("Sheets: pasted comment links delete as a unit, typed URLs resolve on send 
     await expect.poll(() => requests).toContain(guide);
     await expect.poll(() => requests).toContain(missing);
     await expect(labels).toHaveText([fileName, "Visitor guide", missing]);
-    await expect.poll(() => labels.evaluateAll((items) => {
-      const canvas = items[0].closest(".office-comment-draft")!.querySelector("canvas")!.getBoundingClientRect();
-      return items.every((item) => {
-        const box = item.getBoundingClientRect();
-        return box.top >= canvas.top - 1 && box.bottom <= canvas.bottom + 1;
-      });
-    })).toBe(true);
+    await expect
+      .poll(() =>
+        labels.evaluateAll((items) => {
+          const canvas = items[0].closest(".office-comment-draft")!.querySelector("canvas")!.getBoundingClientRect();
+          return items.every((item) => {
+            const box = item.getBoundingClientRect();
+            return box.top >= canvas.top - 1 && box.bottom <= canvas.bottom + 1;
+          });
+        }),
+      )
+      .toBe(true);
     expect(requests).not.toContain(drive);
     await send.click();
-    const comments = async (page: Page) => (await call<Listing>(page, "office.comment.list", { id })).threads[0]?.comments;
+    const comments = async (page: Page) =>
+      (await call<Listing>(page, "office.comment.list", { id })).threads[0]?.comments;
     await expect.poll(() => comments(ada)).toHaveLength(1);
     const [{ commentId }] = await comments(ada);
     const checkRoot = async (page: Page) => {
@@ -174,7 +215,10 @@ test("Sheets: pasted comment links delete as a unit, typed URLs resolve on send 
     await reply.getByRole("button", { name: "Save", exact: true }).click();
     await expect.poll(async () => (await comments(ada))[1].text.trim()).toBe("Also see");
   } finally {
-    try { await remove(ada, ...files); }
-    finally { await closeAccounts(accounts); }
+    try {
+      await remove(ada, ...files);
+    } finally {
+      await closeAccounts(accounts);
+    }
   }
 });

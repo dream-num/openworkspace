@@ -39,23 +39,32 @@ function seconds(value: unknown): number {
 
 function grant(input: { license: unknown; licenseKey: unknown; refreshAfter: unknown; notAfter: unknown }) {
   return {
-    license: field(input.license), licenseKey: field(input.licenseKey),
-    refreshAfter: seconds(input.refreshAfter), notAfter: seconds(input.notAfter),
+    license: field(input.license),
+    licenseKey: field(input.licenseKey),
+    refreshAfter: seconds(input.refreshAfter),
+    notAfter: seconds(input.notAfter),
   };
 }
 
 export function readFreeLicense(value: string): FreeLicense {
   const cached = JSON.parse(value) as FreeLicense;
   const key = cached.privateKey;
-  if (key?.kty !== "EC" || key.crv !== "P-256" || !key.d || !key.x || !key.y) throw new Error("Invalid Office installation key.");
+  if (key?.kty !== "EC" || key.crv !== "P-256" || !key.d || !key.x || !key.y)
+    throw new Error("Invalid Office installation key.");
   return {
-    ...grant(cached), manifestDigest: field(cached.manifestDigest), privateKey: key,
-    installId: field(cached.installId), installToken: field(cached.installToken),
+    ...grant(cached),
+    manifestDigest: field(cached.manifestDigest),
+    privateKey: key,
+    installId: field(cached.installId),
+    installToken: field(cached.installToken),
   };
 }
 
 export async function requestFreeLicense(
-  transport: GuardedOutsideTransport, product: Awaited<ReturnType<typeof productManifest>>, timestamp: number, cached?: FreeLicense,
+  transport: GuardedOutsideTransport,
+  product: Awaited<ReturnType<typeof productManifest>>,
+  timestamp: number,
+  cached?: FreeLicense,
 ): Promise<FreeLicense> {
   const existing = cached?.manifestDigest === product.manifestDigest ? cached : undefined;
   const key = existing
@@ -65,16 +74,22 @@ export async function requestFreeLicense(
   const { crv, kty, x, y } = privateKey;
   const path = "/universer-api/license/derivatives/" + (existing ? "refresh" : "enroll");
   // These fixed request shapes are in canonical JSON key order at every level. Only the public coordinates leave the server.
-  const body = existing ? { installId: existing.installId } : {
-    installPublicKey: { alg: "ES256", jwk: { crv, kty, x, y } }, manifest: product.manifest,
-  };
+  const body = existing
+    ? { installId: existing.installId }
+    : {
+        installPublicKey: { alg: "ES256", jwk: { crv, kty, x, y } },
+        manifest: product.manifest,
+      };
   const nonce = randomBytes(16).toString("base64url");
   const message = ["POST", path, existing?.installId ?? "", timestamp, nonce, digest(JSON.stringify(body))].join("\n");
   const signature = sign("sha256", Buffer.from(message), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
   const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
   if (existing) headers.Authorization = "Bearer " + existing.installToken;
   const response = await transport({
-    url: "https://univer.ai" + path, method: "POST", timeoutMs: 15_000, headers,
+    url: "https://univer.ai" + path,
+    method: "POST",
+    timeoutMs: 15_000,
+    headers,
     body: JSON.stringify({ ...body, proof: { timestamp, nonce, signature } }),
   });
   // Never pass service messages, response bodies or credentials to a logger.
@@ -84,11 +99,17 @@ export async function requestFreeLicense(
     throw new Error("Invalid Univer license response.");
   }
   const { code, message: reason } = result.error ?? {};
-  if (![undefined, null, 0, 1, "0", "1", "OK", "UNDEFINED"].includes(code) || ![undefined, "", "success", "OK"].includes(reason)) {
+  if (
+    ![undefined, null, 0, 1, "0", "1", "OK", "UNDEFINED"].includes(code) ||
+    ![undefined, "", "success", "OK"].includes(reason)
+  ) {
     throw new Error("Univer declined the license request.");
   }
   return {
-    ...grant(result), manifestDigest: product.manifestDigest, privateKey,
-    installId: existing?.installId ?? field(result.installId), installToken: existing?.installToken ?? field(result.installToken),
+    ...grant(result),
+    manifestDigest: product.manifestDigest,
+    privateKey,
+    installId: existing?.installId ?? field(result.installId),
+    installToken: existing?.installToken ?? field(result.installToken),
   };
 }

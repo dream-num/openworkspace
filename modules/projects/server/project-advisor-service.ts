@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   PROJECT_EVENTS,
   GOAL_ADVISOR_FINDING_KINDS,
@@ -11,13 +12,13 @@ import {
   type GoalAdvisorSeverity,
   type GoalAdvisorStatus,
 } from "@open-workspace/core/projects";
-import { WorkspaceError } from "@open-workspace/core/errors";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
-import type { ModelService } from "@open-workspace/server-core/models";
 import { moduleMessages } from "@open-workspace/server-core/localization";
+import type { ModelService } from "@open-workspace/server-core/models";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
+import type { PoliciesService } from "./policy-service.ts";
 import { createActionSuggestions, createProgressDraft } from "./project-actions.ts";
 import { createDiscussionDigest } from "./project-digest.ts";
 import { PROJECT_BRIEF_USE } from "./project-model.ts";
@@ -27,10 +28,8 @@ import {
   type StoredGoalAdvisorFinding,
 } from "./project-repository.ts";
 import type { ProjectsService } from "./project-service.ts";
-import type { PoliciesService } from "./policy-service.ts";
 
-const messages = moduleMessages(english, { "zh-CN": chinese },
-  locale => import(`./locales/${locale}.ts`));
+const messages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 const ruleMessages = [
   ["projects.checks.pin", "projects.checks.pinHint"],
   ["projects.checks.discount", "projects.checks.discountHint"],
@@ -51,7 +50,6 @@ function forReader(row: StoredGoalAdvisorFinding, t: Awaited<ReturnType<typeof m
   }
   return finding;
 }
-
 
 export interface GoalAdvisorServiceOptions {
   goalsRepository: ProjectsRepository;
@@ -131,12 +129,7 @@ function extractNormalizedTerms(text: string): {
 
 export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
   const now = options.now ?? Date.now;
-  const {
-    goalsRepository,
-    goalsService,
-    policyService,
-    events,
-  } = options;
+  const { goalsRepository, goalsService, policyService, events } = options;
 
   async function recordAdvisorFinding(
     context: ExecutionContext,
@@ -158,17 +151,21 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
     if (context.actor.kind === "system") {
       const goal = await goalsRepository.getGoal(context.workspace, input.projectId);
       if (!goal) throw new WorkspaceError("not_found", `Project "${input.projectId}" was not found.`);
-      if (goal.state !== "active") throw new WorkspaceError("precondition_failed", "Only an active project can be changed.");
+      if (goal.state !== "active")
+        throw new WorkspaceError("precondition_failed", "Only an active project can be changed.");
     } else {
       await goalsService.requireGoalAccess(context, input.projectId, "collect");
     }
 
     // Deduplicate identical open findings so repeated runs stay clean.
-    const existingOpen = context.actor.kind === "system"
-      ? await goalsRepository.listFindings(context.workspace, input.projectId, "open")
-      : await goalsService.visibleFindings(context, input.projectId, "open");
+    const existingOpen =
+      context.actor.kind === "system"
+        ? await goalsRepository.listFindings(context.workspace, input.projectId, "open")
+        : await goalsService.visibleFindings(context, input.projectId, "open");
     const anchorsJson = JSON.stringify(input.anchors ?? []);
-    const duplicate = existingOpen.find(f => f.kind === input.kind && f.title === title && f.anchorsJson === anchorsJson);
+    const duplicate = existingOpen.find(
+      (f) => f.kind === input.kind && f.title === title && f.anchorsJson === anchorsJson,
+    );
     if (duplicate) {
       return forReader(duplicate, await messages(context));
     }
@@ -191,13 +188,18 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       updatedAt: at,
     };
     await goalsRepository.insertFinding(stored);
-    await events.publish(context, PROJECT_EVENTS.advisorFindingCreated, {
-      projectId: input.projectId,
-      findingId: stored.id,
-      kind: stored.kind,
-      severity: stored.severity,
-      title: stored.title,
-    }, { subject: input.projectId });
+    await events.publish(
+      context,
+      PROJECT_EVENTS.advisorFindingCreated,
+      {
+        projectId: input.projectId,
+        findingId: stored.id,
+        kind: stored.kind,
+        severity: stored.severity,
+        title: stored.title,
+      },
+      { subject: input.projectId },
+    );
     return forReader(stored, await messages(context));
   }
 
@@ -212,7 +214,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
     }
     const rows = await goalsService.visibleFindings(context, projectId, status);
     const t = await messages(context);
-    return rows.map(row => forReader(row, t));
+    return rows.map((row) => forReader(row, t));
   }
 
   async function updateFindingStatus(
@@ -226,7 +228,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       throw new WorkspaceError("invalid_input", `Unsupported finding status: ${String(status)}`);
     }
     const rows = await goalsService.visibleFindings(context, projectId);
-    if (!rows.some(row => row.id === findingId)) {
+    if (!rows.some((row) => row.id === findingId)) {
       throw new WorkspaceError("not_found", "Finding unavailable in this project.");
     }
     const updated = await goalsRepository.updateFindingStatus(
@@ -261,9 +263,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       created.push(saved);
     };
     const autoResolveRuleFinding = async (title: string) => {
-      const stale = existingFindings.find(
-        (f) => f.status === "open" && f.sourcePath === "rule" && f.title === title,
-      );
+      const stale = existingFindings.find((f) => f.status === "open" && f.sourcePath === "rule" && f.title === title);
       if (stale) {
         await goalsRepository.updateFindingStatus(context.workspace, stale.id, "resolved", context.actor.id, now());
       }
@@ -297,10 +297,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       }
     }
 
-    const policiesInForce = await policyService
-      .listPoliciesInForceForPort(context, {})
-      .catch(() => []);
-
+    const policiesInForce = await policyService.listPoliciesInForceForPort(context, {}).catch(() => []);
 
     const allTerms = extractNormalizedTerms(artifactTexts.join(" "));
     for (const pin of policiesInForce) {
@@ -337,12 +334,16 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
       const discTerms = extractNormalizedTerms(disc.text);
       for (const clause of discTerms.clauses) {
         if (!artifactJoined.includes(clause)) {
-          mismatchReasons.push(`"${clause}" was raised in discussion/evidence but is not reflected in the project summary`);
+          mismatchReasons.push(
+            `"${clause}" was raised in discussion/evidence but is not reflected in the project summary`,
+          );
         }
       }
       for (const pct of discTerms.percentages) {
         if (artifactTerms.percentages.length > 0 && !artifactTerms.percentages.includes(pct)) {
-          mismatchReasons.push(`Discussion cited ${pct}%, while the current options/artifact reference ${artifactTerms.percentages.join("%, ")}%`);
+          mismatchReasons.push(
+            `Discussion cited ${pct}%, while the current options/artifact reference ${artifactTerms.percentages.join("%, ")}%`,
+          );
         }
       }
     }
@@ -391,7 +392,7 @@ export function createGoalAdvisorService(options: GoalAdvisorServiceOptions) {
                     "Review the authorized JSON snapshot of a Project and produce 1 to 2 serious, concrete, non-redundant advisory findings (e.g. commercial/margin risk, post-approval governance remediation, legal/renewal exposure, or missing executive sign-off). " +
                     "Do NOT repeat any item already in existingOpenFindings. NEVER invent facts, numbers, or names not in the JSON. " +
                     "Match the language of the goal title/summary. " +
-                    "Respond with strict JSON: {\"findings\":[{\"kind\":\"counter_argument\"|\"missing_input\"|\"consistency_mismatch\"|\"policy_breach\",\"severity\":\"info\"|\"warning\"|\"high\",\"title\":\"short crisp headline\",\"summary\":\"2-3 concrete sentences with actionable recommendation\"}]}",
+                    'Respond with strict JSON: {"findings":[{"kind":"counter_argument"|"missing_input"|"consistency_mismatch"|"policy_breach","severity":"info"|"warning"|"high","title":"short crisp headline","summary":"2-3 concrete sentences with actionable recommendation"}]}',
                 },
                 {
                   role: "user",

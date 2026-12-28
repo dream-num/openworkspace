@@ -1,15 +1,27 @@
-import type { ResourceRef } from "@open-workspace/core/resource";
+import type {
+  ActivityView,
+  AgentCallInvitation,
+  AgentCallingSettings,
+  AgentFace,
+  AgentPersona,
+  FailureView,
+  RunAttachment,
+  RunState,
+  RunStep,
+  RunTarget,
+  RunTime,
+  RunView,
+  WorkSource,
+} from "@open-workspace/copilot-contracts";
 import type { PlainDate } from "@open-workspace/core/localization";
-import type { PlaceMemoryCategory, PlaceMemoryEntry, PlaceMemoryKind } from "@open-workspace/core/place-memory";
 import type {
   CopilotGemView,
   CopilotScope,
   DailyBriefingView,
   ResearchReportView,
 } from "@open-workspace/core/outside-connections";
-import type {
-  ActivityView, AgentCallInvitation, AgentCallingSettings, AgentFace, AgentPersona, FailureView, RunAttachment, RunState, RunStep, RunTarget, RunTime, RunView, WorkSource,
-} from "@open-workspace/copilot-contracts";
+import type { PlaceMemoryCategory, PlaceMemoryEntry, PlaceMemoryKind } from "@open-workspace/core/place-memory";
+import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AgentSkillRole, SkillScope, SkillState, SkillText, UsedSkill } from "@open-workspace/core/skills";
 import { token } from "@open-workspace/server-core/module";
 import type { SelectedRunSources } from "./selected-sources.ts";
@@ -21,10 +33,19 @@ import type { SelectedRunSources } from "./selected-sources.ts";
  * conversation, under the organization's retention.
  */
 
-export interface StoredSession { id: string; workspace: string; user: string; title: string; createdAt: number; updatedAt: number }
+export interface StoredSession {
+  id: string;
+  workspace: string;
+  user: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+}
 
 type StoredReview = {
-  destination: string; action: string; expiresAt: number;
+  destination: string;
+  action: string;
+  expiresAt: number;
   forward?: { preview: string; ref: string; request?: string; recipient: string; summary: string };
 };
 
@@ -41,12 +62,19 @@ export interface StoredRun {
   answer: string;
   target?: RunTarget;
   /** Task-only source receipts and turn attachments share the stored context JSON with ordinary runs' editor context. Absence means unknown. */
-  context?: ((NonNullable<RunView["context"]> & { attachments?: RunAttachment[] }) | { attachments: RunAttachment[] }
-    | { adminReview: StoredReview } | { historyFiles: string[] } | { mentionRead: ResourceRef[] } | SelectedRunSources | { searchPassages: SelectedRunSources["passages"] }) & {
-      adminReview?: StoredReview;
-      historyFiles?: string[];
-      searchPassages?: SelectedRunSources["passages"];
-    };
+  context?: (
+    | (NonNullable<RunView["context"]> & { attachments?: RunAttachment[] })
+    | { attachments: RunAttachment[] }
+    | { adminReview: StoredReview }
+    | { historyFiles: string[] }
+    | { mentionRead: ResourceRef[] }
+    | SelectedRunSources
+    | { searchPassages: SelectedRunSources["passages"] }
+  ) & {
+    adminReview?: StoredReview;
+    historyFiles?: string[];
+    searchPassages?: SelectedRunSources["passages"];
+  };
   profileVersion: string;
   provider: string;
   use: string;
@@ -54,7 +82,12 @@ export interface StoredRun {
   endedAt?: number;
   error?: string;
   /** Private step metadata is never exposed in the public run view. */
-  steps: (RunStep & { readReference?: import("./lookup.ts").PriorRead; calendarRange?: { from: string; to: string; timeZone: string }; pendingRequest?: string; addressReviews?: { groupId: string; addressHash: string; version: string; reviewHash?: string }[] })[];
+  steps: (RunStep & {
+    readReference?: import("./lookup.ts").PriorRead;
+    calendarRange?: { from: string; to: string; timeZone: string };
+    pendingRequest?: string;
+    addressReviews?: { groupId: string; addressHash: string; version: string; reviewHash?: string }[];
+  })[];
   /** What the run made: the files a call answered with. */
   artifacts: ResourceRef[];
   /** The skills it was given (WA6). */
@@ -98,7 +131,13 @@ export type StoredResearchReport = ResearchReportView;
 export type StoredDailyBriefing = DailyBriefingView;
 
 /** A person's choice for one skill. */
-export interface StoredSkillState { workspace: string; person: string; skill: string; state: SkillState; at: number }
+export interface StoredSkillState {
+  workspace: string;
+  person: string;
+  skill: string;
+  state: SkillState;
+  at: number;
+}
 
 /**
  * A person's Workspace Agent as Copilot keeps it (WA1): its name, persona and face. `id` is its account's, which the
@@ -117,7 +156,15 @@ export interface StoredAgent {
 }
 
 /** A note of the agent's memory (WSA-004), its person's data. */
-export interface StoredNote { workspace: string; person: string; id: string; text: string; followed: boolean; createdAt: number; updatedAt: number }
+export interface StoredNote {
+  workspace: string;
+  person: string;
+  id: string;
+  text: string;
+  followed: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
 
 /**
  * A note kept for a shared place (AX3; AGH-015, AGH-016): a meeting series (`meet.meeting`) or a Chat space
@@ -133,10 +180,19 @@ export interface StoredPlaceMemory extends PlaceMemoryEntry {
  */
 
 /** An agent's work: whether its person stopped it, when it looks next, and today's spending (WSA-015). */
-export interface DueTodo { item: string; date: PlainDate }
+export interface DueTodo {
+  item: string;
+  date: PlainDate;
+}
 
 export interface StoredNotice {
-  id: string; at: number; kind: "proposal" | "work"; request?: string; calendarEvent?: string; scheduled?: boolean; sourceRun?: string;
+  id: string;
+  at: number;
+  kind: "proposal" | "work";
+  request?: string;
+  calendarEvent?: string;
+  scheduled?: boolean;
+  sourceRun?: string;
   minutes?: { summary: string; recording: string };
   meetingRecap?: { summary: string; call: string; meeting?: string; title?: string; file?: string };
   preparation?: { event: string; recurrenceId: string; start: string };
@@ -146,9 +202,22 @@ export interface StoredNotice {
   projectSubjects?: string[];
   report?: string;
   /** Native Chat notification ids only. Zero dismisses this delivery, a future timestamp snoozes it. */
-  highlight?: { notifications: string[]; hiddenUntil?: number; outputs?: Partial<Record<string, { revision: string; id: string }>> };
+  highlight?: {
+    notifications: string[];
+    hiddenUntil?: number;
+    outputs?: Partial<Record<string, { revision: string; id: string }>>;
+  };
   followup?: import("./mail-followups.ts").Followup;
-  attendeeNotes?: { id: string; call: string; meeting?: string; meetingTitle?: string; agentName: string; summary: string; spokeUpdate: boolean; itemCount: number };
+  attendeeNotes?: {
+    id: string;
+    call: string;
+    meeting?: string;
+    meetingTitle?: string;
+    agentName: string;
+    summary: string;
+    spokeUpdate: boolean;
+    itemCount: number;
+  };
 }
 
 export interface StoredWork {
@@ -158,13 +227,23 @@ export interface StoredWork {
     started: number;
     revision: string;
     alerts: {
-      id: string; checked: number; notice: string; reminder?: string; deliveredAt?: number; daysOpen?: number; followUp?: boolean;
+      id: string;
+      checked: number;
+      notice: string;
+      reminder?: string;
+      deliveredAt?: number;
+      daysOpen?: number;
+      followUp?: boolean;
       plan?: { basis: string; steps: import("@open-workspace/copilot-contracts").NoticeStep[] };
       reasons: { kind: string; key: string; count: number }[];
     }[];
   };
   dailyReport?: import("@open-workspace/copilot-contracts").DailyReportView;
-  chatHighlights?: { since: Partial<Record<import("@open-workspace/copilot-contracts").HighlightSource, number>>; minutes: number; version: number };
+  chatHighlights?: {
+    since: Partial<Record<import("@open-workspace/copilot-contracts").HighlightSource, number>>;
+    minutes: number;
+    version: number;
+  };
   calling?: AgentCallingSettings;
   invitation?: AgentCallInvitation;
   conversationClearedAt?: number;
@@ -276,9 +355,19 @@ export interface CopilotRepository {
   /** Removes one of the person's notes, or all of them without an id. Answers how many. */
   removeNotes(workspace: string, person: string, id?: string): Promise<number>;
   /** Notes kept for one shared place (AX3), newest change first. Strictly separate from personal `notes`. */
-  placeMemories(workspace: string, placeKind: PlaceMemoryKind, placeId: string, options?: { category?: PlaceMemoryCategory; includeArchived?: boolean; now?: number }): Promise<StoredPlaceMemory[]>;
+  placeMemories(
+    workspace: string,
+    placeKind: PlaceMemoryKind,
+    placeId: string,
+    options?: { category?: PlaceMemoryCategory; includeArchived?: boolean; now?: number },
+  ): Promise<StoredPlaceMemory[]>;
   /** One note of a shared place by id, or undefined. */
-  placeMemory(workspace: string, placeKind: PlaceMemoryKind, placeId: string, id: string): Promise<StoredPlaceMemory | undefined>;
+  placeMemory(
+    workspace: string,
+    placeKind: PlaceMemoryKind,
+    placeId: string,
+    id: string,
+  ): Promise<StoredPlaceMemory | undefined>;
   /**
    * Adds or updates a note in one shared place. When `expectedVersion` is omitted or 0, inserts a new row (refusing
    * duplicates); when positive, updates only if the existing row matches `expectedVersion`.
@@ -287,12 +376,21 @@ export interface CopilotRepository {
   /** Permanently removes one note of a shared place. Answers whether it existed. */
   removePlaceMemory(workspace: string, placeKind: PlaceMemoryKind, placeId: string, id: string): Promise<boolean>;
   /** Permanently clears all notes of a shared place, or only those of `category`. Answers how many were removed. */
-  clearPlaceMemories(workspace: string, placeKind: PlaceMemoryKind, placeId: string, category?: PlaceMemoryCategory): Promise<number>;
+  clearPlaceMemories(
+    workspace: string,
+    placeKind: PlaceMemoryKind,
+    placeId: string,
+    category?: PlaceMemoryCategory,
+  ): Promise<number>;
   /**
    * Purges expired or retained-out notes for a place kind (CHAT-071): when `before` is given, deletes entries with
    * `updatedAt < before` or expired at `now`; when `before` is omitted and `placeId` is given, deletes all entries of that place.
    */
-  purgePlaceMemories(workspace: string, placeKind: PlaceMemoryKind, options?: { placeId?: string; before?: number; now?: number }): Promise<number>;
+  purgePlaceMemories(
+    workspace: string,
+    placeKind: PlaceMemoryKind,
+    options?: { placeId?: string; before?: number; now?: number },
+  ): Promise<number>;
   /** The agent's work state, when it has worked or been planned. */
   work(workspace: string, person: string): Promise<StoredWork | undefined>;
   /** Keeps it, as its version `expectedVersion` was read: 0 makes it. Answers false when it changed in between. */

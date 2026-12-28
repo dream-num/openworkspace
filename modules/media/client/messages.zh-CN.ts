@@ -7,7 +7,8 @@ export default {
   "images.picture": "{name}，当前的图片",
   "images.unreadable": "无法显示此文件：其中的内容不是此编辑器生成的图片。",
   "images.import.type": "此处无法编辑这种图片。图片应用可打开 PNG、JPEG、WebP、BMP、AVIF、SVG 和 TIFF 图片。",
-  "images.import.heic": "此工作区没有 HEIC 图片的读取程序。管理员可以添加一个，您也可以将图片另存为 JPEG 或 PNG 后再上传。",
+  "images.import.heic":
+    "此工作区没有 HEIC 图片的读取程序。管理员可以添加一个，您也可以将图片另存为 JPEG 或 PNG 后再上传。",
   "images.import.animated": "此处无法编辑动态图片：只会保留第一帧。",
   "images.import.pages": "此处无法编辑多页 TIFF：只会保留第一页。",
   "images.import.large": "此图片过大，无法在此处编辑。",

@@ -52,13 +52,7 @@ const IMAGE_MEDIA_TYPES: Record<PreviewImageExtension, string> = {
   webp: "image/webp",
   gif: "image/gif",
 };
-const ALLOWED_IMAGE_CONTENT_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/jpg",
-  "image/webp",
-  "image/gif",
-]);
+const ALLOWED_IMAGE_CONTENT_TYPES = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif"]);
 
 /** Low-level single-hop HTTPS response (no redirect following). */
 export interface RawOutsideResponse {
@@ -87,17 +81,29 @@ export function normalizeDomainList(value: unknown): string[] {
     : typeof value === "string"
       ? value.split(/[,\n\s]+/)
       : [];
-  return [...new Set(
-    raw
-      .map((entry) => entry.trim().toLowerCase().replace(/^\*\./, "").replace(/^\.+|\.+$/g, ""))
-      .filter(Boolean),
-  )];
+  return [
+    ...new Set(
+      raw
+        .map((entry) =>
+          entry
+            .trim()
+            .toLowerCase()
+            .replace(/^\*\./, "")
+            .replace(/^\.+|\.+$/g, ""),
+        )
+        .filter(Boolean),
+    ),
+  ];
 }
 
 /** True when `hostname` equals `domain` or is a subdomain of `domain`. */
 export function domainMatches(hostname: string, domain: string): boolean {
   const host = hostname.trim().toLowerCase().replace(/\.+$/, "");
-  const pattern = domain.trim().toLowerCase().replace(/^\*\./, "").replace(/^\.+|\.+$/g, "");
+  const pattern = domain
+    .trim()
+    .toLowerCase()
+    .replace(/^\*\./, "")
+    .replace(/^\.+|\.+$/g, "");
   if (!host || !pattern) return false;
   return host === pattern || host.endsWith(`.${pattern}`);
 }
@@ -177,51 +183,55 @@ export function fetchPublicHttpsOnce(request: {
       fn();
     };
 
-    const made = httpsRequest(url, {
-      method: "GET",
-      lookup: guardedLookup(STRICT_PUBLIC_RULES),
-      timeout: request.timeoutMs,
-      agent: false,
-      headers: request.headers,
-    }, (response: IncomingMessage) => {
-      const status = response.statusCode ?? 0;
-      const headers: Record<string, string | undefined> = {};
-      for (const [name, value] of Object.entries(response.headers)) {
-        headers[name.toLowerCase()] = Array.isArray(value) ? value[0] : value;
-      }
+    const made = httpsRequest(
+      url,
+      {
+        method: "GET",
+        lookup: guardedLookup(STRICT_PUBLIC_RULES),
+        timeout: request.timeoutMs,
+        agent: false,
+        headers: request.headers,
+      },
+      (response: IncomingMessage) => {
+        const status = response.statusCode ?? 0;
+        const headers: Record<string, string | undefined> = {};
+        for (const [name, value] of Object.entries(response.headers)) {
+          headers[name.toLowerCase()] = Array.isArray(value) ? value[0] : value;
+        }
 
-      // Redirects need only their Location header; drain/destroy immediately without reading a body.
-      if (status >= 300 && status < 400 && headers.location) {
-        response.destroy();
-        finish(() => resolve({ status, headers, body: Buffer.alloc(0) }));
-        return;
-      }
+        // Redirects need only their Location header; drain/destroy immediately without reading a body.
+        if (status >= 300 && status < 400 && headers.location) {
+          response.destroy();
+          finish(() => resolve({ status, headers, body: Buffer.alloc(0) }));
+          return;
+        }
 
-      const announced = headers["content-length"] ? Number(headers["content-length"]) : undefined;
-      if (announced !== undefined && Number.isFinite(announced) && announced > request.maxBytes) {
-        response.destroy();
-        finish(() => reject(new Error("Response exceeds byte limit.")));
-        return;
-      }
-
-      const chunks: Buffer[] = [];
-      let total = 0;
-      response.on("data", (chunk: Buffer) => {
-        total += chunk.length;
-        if (total > request.maxBytes) {
+        const announced = headers["content-length"] ? Number(headers["content-length"]) : undefined;
+        if (announced !== undefined && Number.isFinite(announced) && announced > request.maxBytes) {
           response.destroy();
           finish(() => reject(new Error("Response exceeds byte limit.")));
           return;
         }
-        chunks.push(chunk);
-      });
-      response.on("end", () => {
-        finish(() => resolve({ status, headers, body: Buffer.concat(chunks, total) }));
-      });
-      response.on("error", (error) => {
-        finish(() => reject(error));
-      });
-    });
+
+        const chunks: Buffer[] = [];
+        let total = 0;
+        response.on("data", (chunk: Buffer) => {
+          total += chunk.length;
+          if (total > request.maxBytes) {
+            response.destroy();
+            finish(() => reject(new Error("Response exceeds byte limit.")));
+            return;
+          }
+          chunks.push(chunk);
+        });
+        response.on("end", () => {
+          finish(() => resolve({ status, headers, body: Buffer.concat(chunks, total) }));
+        });
+        response.on("error", (error) => {
+          finish(() => reject(error));
+        });
+      },
+    );
 
     const timer = setTimeout(() => {
       made.destroy(new Error("Request timed out."));
@@ -281,7 +291,7 @@ const CRC32_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
     let c = n;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
     table[n] = c >>> 0;
   }
   return table;
@@ -294,9 +304,14 @@ function crc32(bytes: Buffer): number {
 }
 
 function validDimensions(width: number, height: number, limit: number): boolean {
-  return Number.isInteger(width) && Number.isInteger(height)
-    && width >= 1 && height >= 1
-    && width <= limit && height <= limit;
+  return (
+    Number.isInteger(width) &&
+    Number.isInteger(height) &&
+    width >= 1 &&
+    height >= 1 &&
+    width <= limit &&
+    height <= limit
+  );
 }
 
 function sanitizePng(bytes: Buffer, limit: number, keepAnimation: boolean): Buffer | undefined {
@@ -397,7 +412,11 @@ function sanitizeJpeg(bytes: Buffer, limit: number): Buffer | undefined {
 }
 
 function sanitizeWebp(bytes: Buffer, limit: number): Buffer | undefined {
-  if (bytes.length < 30 || bytes.subarray(0, 4).toString("latin1") !== "RIFF" || bytes.subarray(8, 12).toString("latin1") !== "WEBP") {
+  if (
+    bytes.length < 30 ||
+    bytes.subarray(0, 4).toString("latin1") !== "RIFF" ||
+    bytes.subarray(8, 12).toString("latin1") !== "WEBP"
+  ) {
     return undefined;
   }
   const riffSize = bytes.readUInt32LE(4);
@@ -538,7 +557,12 @@ export function sanitizePreviewImage(
   }
   // Reject SVG/XML payloads regardless of Content-Type.
   const headText = raw.subarray(0, Math.min(raw.length, 256)).toString("utf8").trimStart().toLowerCase();
-  if (headText.startsWith("<svg") || headText.startsWith("<?xml") || headText.startsWith("<!doctype html") || headText.startsWith("<html")) {
+  if (
+    headText.startsWith("<svg") ||
+    headText.startsWith("<?xml") ||
+    headText.startsWith("<!doctype html") ||
+    headText.startsWith("<html")
+  ) {
     return undefined;
   }
 
@@ -567,13 +591,22 @@ export interface LinkPreviewServiceDeps {
   publicUrl?: string;
   now?: () => number;
   /** Checks membership and returns conversation + whether guests/external members are present. */
-  checkConversation?: (context: ExecutionContext, conversationId: string) => Promise<{ conversation: StoredConversation; hasGuests: boolean }>;
+  checkConversation?: (
+    context: ExecutionContext,
+    conversationId: string,
+  ) => Promise<{ conversation: StoredConversation; hasGuests: boolean }>;
 }
 
 export interface LinkPreviewService {
-  read(context: ExecutionContext, url: string): Promise<{ url: string; text: string; truncated: boolean; title?: string }>;
+  read(
+    context: ExecutionContext,
+    url: string,
+  ): Promise<{ url: string; text: string; truncated: boolean; title?: string }>;
 
-  preview(context: ExecutionContext, input: { url: string; conversation?: string }): Promise<{ preview: OutsideLinkPreview | null }>;
+  preview(
+    context: ExecutionContext,
+    input: { url: string; conversation?: string },
+  ): Promise<{ preview: OutsideLinkPreview | null }>;
   validateForMessage(
     context: ExecutionContext,
     conversation: StoredConversation,
@@ -608,8 +641,10 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
   const { repository, settings, blobs, regionPolicy, publicUrl } = deps;
   const resolveTransport = (): LinkPreviewTransport =>
     typeof deps.transport === "function"
-      ? (deps.transport.length === 0 ? (deps.transport as () => LinkPreviewTransport | undefined)() ?? fetchPublicHttpsOnce : deps.transport as LinkPreviewTransport)
-      : deps.transport ?? fetchPublicHttpsOnce;
+      ? deps.transport.length === 0
+        ? ((deps.transport as () => LinkPreviewTransport | undefined)() ?? fetchPublicHttpsOnce)
+        : (deps.transport as LinkPreviewTransport)
+      : (deps.transport ?? fetchPublicHttpsOnce);
   const now = deps.now ?? Date.now;
   /** In-memory fallback only when tests omit BLOB_STORAGE. */
   const memoryBlobs = new Map<string, Buffer>();
@@ -644,7 +679,10 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
     else memoryBlobs.delete(fullKey);
   }
 
-  async function readImage(workspace: string, key: string): Promise<{ bytes: Buffer; mediaType: string; size: number } | undefined> {
+  async function readImage(
+    workspace: string,
+    key: string,
+  ): Promise<{ bytes: Buffer; mediaType: string; size: number } | undefined> {
     const match = CHAT_LINK_PREVIEW_IMAGE_KEY.exec(key);
     if (!match) return undefined;
     const ext = match[1] as PreviewImageExtension;
@@ -744,8 +782,10 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
     }
     parsed.hash = "";
     const fetched = await guardedFetch(context, parsed, {
-      accept: "text/html, text/plain, text/markdown", maxBytes: LINK_PREVIEW_MAX_HTML_BYTES,
-      blockedDomains: policy.blockedDomains, allowedDomains: policy.allowedDomains,
+      accept: "text/html, text/plain, text/markdown",
+      maxBytes: LINK_PREVIEW_MAX_HTML_BYTES,
+      blockedDomains: policy.blockedDomains,
+      allowedDomains: policy.allowedDomains,
     });
     const unavailable = () => new WorkspaceError("unavailable", "No readable public page was returned.");
     if (!fetched || fetched.response.body.length > LINK_PREVIEW_MAX_HTML_BYTES) throw unavailable();
@@ -821,9 +861,9 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
     if (ttlMs > 0) {
       const cached = await repository.linkPreviewCache(context.workspace, hash);
       if (cached && now() - cached.fetchedAt < ttlMs) {
-        const imageOk = !cached.imageKey || await hasBlob(context.workspace, cached.imageKey);
+        const imageOk = !cached.imageKey || (await hasBlob(context.workspace, cached.imageKey));
         const faviconKey = localPreviewKeyFromUrl(cached.faviconUrl);
-        const faviconOk = !faviconKey || await hasBlob(context.workspace, faviconKey);
+        const faviconOk = !faviconKey || (await hasBlob(context.workspace, faviconKey));
         if (imageOk && faviconOk) {
           return {
             preview: {
@@ -913,12 +953,16 @@ export function createLinkPreviewService(deps: LinkPreviewServiceDeps): LinkPrev
     const siteName = candidate.siteName?.trim().slice(0, 120) || undefined;
 
     let imageKey: string | undefined;
-    if (candidate.imageKey && CHAT_LINK_PREVIEW_IMAGE_KEY.test(candidate.imageKey) && await hasBlob(context.workspace, candidate.imageKey)) {
+    if (
+      candidate.imageKey &&
+      CHAT_LINK_PREVIEW_IMAGE_KEY.test(candidate.imageKey) &&
+      (await hasBlob(context.workspace, candidate.imageKey))
+    ) {
       imageKey = candidate.imageKey;
     }
     let faviconUrl: string | undefined;
     const faviconKey = localPreviewKeyFromUrl(candidate.faviconUrl);
-    if (faviconKey && await hasBlob(context.workspace, faviconKey)) {
+    if (faviconKey && (await hasBlob(context.workspace, faviconKey))) {
       faviconUrl = chatLinkPreviewImageUrl(faviconKey);
     }
 
@@ -958,37 +1002,41 @@ export function registerLinkPreviewRoute(
   context: Pick<ServerContext, "app" | "allow">,
   service: Pick<LinkPreviewService, "readImage">,
 ): void {
-  context.app.get<{ Params: { key: string } }>(`${CHAT_LINK_PREVIEW_IMAGES}/:key`, {
-    preHandler: context.allow("read"),
-    schema: {
-      summary: "A sanitized outside link preview image kept by Chat for this organization",
-      tags: ["chat"],
-      params: {
-        type: "object",
-        required: ["key"],
-        properties: { key: { type: "string", pattern: CHAT_LINK_PREVIEW_IMAGE_KEY.source } },
+  context.app.get<{ Params: { key: string } }>(
+    `${CHAT_LINK_PREVIEW_IMAGES}/:key`,
+    {
+      preHandler: context.allow("read"),
+      schema: {
+        summary: "A sanitized outside link preview image kept by Chat for this organization",
+        tags: ["chat"],
+        params: {
+          type: "object",
+          required: ["key"],
+          properties: { key: { type: "string", pattern: CHAT_LINK_PREVIEW_IMAGE_KEY.source } },
+        },
       },
     },
-  }, async (request, reply) => {
-    const workspace = request.principal?.workspace?.id;
-    const key = request.params.key;
-    if (!workspace || !CHAT_LINK_PREVIEW_IMAGE_KEY.test(key)) {
-      return reply.code(404).send({ code: "not_found", message: "No such link preview image." });
-    }
-    const image = await service.readImage(workspace, key);
-    if (!image) {
-      return reply.code(404).send({ code: "not_found", message: "No such link preview image." });
-    }
-    return reply
-      .type(image.mediaType)
-      .header("Content-Length", image.size)
-      .header("Cache-Control", "private, max-age=3600")
-      .header("X-Content-Type-Options", "nosniff")
-      .header("Content-Security-Policy", "default-src 'none'; sandbox")
-      .header("Cross-Origin-Resource-Policy", "same-origin")
-      .header("Content-Disposition", "inline")
-      .send(image.bytes);
-  });
+    async (request, reply) => {
+      const workspace = request.principal?.workspace?.id;
+      const key = request.params.key;
+      if (!workspace || !CHAT_LINK_PREVIEW_IMAGE_KEY.test(key)) {
+        return reply.code(404).send({ code: "not_found", message: "No such link preview image." });
+      }
+      const image = await service.readImage(workspace, key);
+      if (!image) {
+        return reply.code(404).send({ code: "not_found", message: "No such link preview image." });
+      }
+      return reply
+        .type(image.mediaType)
+        .header("Content-Length", image.size)
+        .header("Cache-Control", "private, max-age=3600")
+        .header("X-Content-Type-Options", "nosniff")
+        .header("Content-Security-Policy", "default-src 'none'; sandbox")
+        .header("Cross-Origin-Resource-Policy", "same-origin")
+        .header("Content-Disposition", "inline")
+        .send(image.bytes);
+    },
+  );
 }
 
 /** Validates that a caller provided a well-formed URL argument before running preview logic. */

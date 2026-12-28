@@ -11,5 +11,5 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "مجلد",
   "drive.creation.kind.upload": "تحميل ملف",
-  "drive.approvals.categoryUnavailable": "فئات الأنشطة التجارية غير متاحة. أزِل الفئة وأعِد المحاولة."
+  "drive.approvals.categoryUnavailable": "فئات الأنشطة التجارية غير متاحة. أزِل الفئة وأعِد المحاولة.",
 };

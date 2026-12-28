@@ -12,9 +12,11 @@ test("every To-dos capability declares its grantable acts and resources", () => 
     for (const { act, resource, undo } of acts) {
       assert.ok(isGrantAct(act), id);
       assert.ok(isGrantResourceKind(resource), id);
-      if (undo) assert.equal(definitions.find(entry => entry.id === undo)?.kind, "command", id);
+      if (undo) assert.equal(definitions.find((entry) => entry.id === undo)?.kind, "command", id);
     }
   }
-  assert.deepEqual(todoOperations.assignItem.acts, [{ act: "assign", resource: "todos.todo", target: "item", reaches: ["people"] }]);
+  assert.deepEqual(todoOperations.assignItem.acts, [
+    { act: "assign", resource: "todos.todo", target: "item", reaches: ["people"] },
+  ]);
   assert.equal(todoOperations.createItem.acts[0].undo, todoOperations.deleteItem.id);
 });

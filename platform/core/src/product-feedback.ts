@@ -81,7 +81,10 @@ export const productFeedbackSubmittedEvent: EventDefinition = {
       pagePath: { type: "string", description: "Sanitized route path where feedback was opened." },
       hasScreenshot: { type: "boolean", description: "Whether an attached screenshot was included." },
       screenshotEdited: { type: "boolean", description: "Whether the user annotated or redacted the screenshot." },
-      reporterIncluded: { type: "boolean", description: "Whether the reporter explicitly opted in to attach their identity." },
+      reporterIncluded: {
+        type: "boolean",
+        description: "Whether the reporter explicitly opted in to attach their identity.",
+      },
     },
   },
 };
@@ -217,15 +220,15 @@ function decodeCanonicalBase64Bytes(base64: string): Uint8Array | undefined {
 function matchesMagicBytes(mime: ProductFeedbackScreenshotMime, bytes: Uint8Array): boolean {
   if (mime === "image/png") {
     return (
-      bytes.length >= 8
-      && bytes[0] === 0x89
-      && bytes[1] === 0x50
-      && bytes[2] === 0x4e
-      && bytes[3] === 0x47
-      && bytes[4] === 0x0d
-      && bytes[5] === 0x0a
-      && bytes[6] === 0x1a
-      && bytes[7] === 0x0a
+      bytes.length >= 8 &&
+      bytes[0] === 0x89 &&
+      bytes[1] === 0x50 &&
+      bytes[2] === 0x4e &&
+      bytes[3] === 0x47 &&
+      bytes[4] === 0x0d &&
+      bytes[5] === 0x0a &&
+      bytes[6] === 0x1a &&
+      bytes[7] === 0x0a
     );
   }
   if (mime === "image/jpeg") {
@@ -233,15 +236,15 @@ function matchesMagicBytes(mime: ProductFeedbackScreenshotMime, bytes: Uint8Arra
   }
   // image/webp: RIFF....WEBP
   return (
-    bytes.length >= 12
-    && bytes[0] === 0x52
-    && bytes[1] === 0x49
-    && bytes[2] === 0x46
-    && bytes[3] === 0x46
-    && bytes[8] === 0x57
-    && bytes[9] === 0x45
-    && bytes[10] === 0x42
-    && bytes[11] === 0x50
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
   );
 }
 
@@ -267,7 +270,10 @@ export function validateFeedbackScreenshotDataUrl(dataUrl: string): ScreenshotVa
   }
   const match = DATA_URL_REGEX.exec(trimmed);
   if (!match) {
-    return { ok: false, reason: "Screenshot must be a valid data:image/png, data:image/jpeg, or data:image/webp base64 data URL." };
+    return {
+      ok: false,
+      reason: "Screenshot must be a valid data:image/png, data:image/jpeg, or data:image/webp base64 data URL.",
+    };
   }
   const subtype = match[1]!.toLowerCase() as "png" | "jpeg" | "webp";
   const mime = `image/${subtype}` as ProductFeedbackScreenshotMime;

@@ -25,9 +25,16 @@ test.setTimeout(120_000);
 
 test.beforeEach(async () => {
   directory = await mkdtemp(join(tmpdir(), "workspace-place-memory-"));
-  child = fork(resolve("tests/support/place-memory-server.ts"), [directory], { execArgv: ["--experimental-strip-types", "--no-warnings"] });
+  child = fork(resolve("tests/support/place-memory-server.ts"), [directory], {
+    execArgv: ["--experimental-strip-types", "--no-warnings"],
+  });
   exited = once(child, "exit");
-  const [ready] = await Promise.race([once(child, "message"), exited.then(() => { throw new Error("place-memory-server exited before listening"); })]);
+  const [ready] = await Promise.race([
+    once(child, "message"),
+    exited.then(() => {
+      throw new Error("place-memory-server exited before listening");
+    }),
+  ]);
   ({ origin, sessions } = ready as { origin: string; sessions: Record<string, string> });
 });
 
@@ -43,11 +50,17 @@ async function call<T>(page: Page, name: string, data: object): Promise<T> {
   return response.json();
 }
 
-test("AX3: view, add, edit, and forget space memory and meeting series memory in Chrome, strictly separate from personal memory (HAT-09, HAT-10)", async ({ browser, page: ada }) => {
+test("AX3: view, add, edit, and forget space memory and meeting series memory in Chrome, strictly separate from personal memory (HAT-09, HAT-10)", async ({
+  browser,
+  page: ada,
+}) => {
   const grace = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   try {
     await ada.setViewportSize({ width: 1440, height: 900 });
-    for (const [reader, id] of [[ada, "ada"], [grace, "grace"]] as const) {
+    for (const [reader, id] of [
+      [ada, "ada"],
+      [grace, "grace"],
+    ] as const) {
       await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
     }
 
@@ -58,9 +71,15 @@ test("AX3: view, add, edit, and forget space memory and meeting series memory in
 
     // Seed Ada's personal memory, a Chat space with Grace as member, and a recurring Meet meeting.
     await call(ada, "copilot.memory.save", { text: personalSecret });
-    const space = await call<{ id: string }>(ada, "chat.conversation.create", { kind: "space", name: spaceName, people: ["grace"] });
+    const space = await call<{ id: string }>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: spaceName,
+      people: ["grace"],
+    });
     const madeMeeting = await call<{ meeting: { id: string; code: string } }>(ada, "meet.meeting.create", {
-      title: meetingTitle, invitees: ["grace"], recurrence: "FREQ=WEEKLY",
+      title: meetingTitle,
+      invitees: ["grace"],
+      recurrence: "FREQ=WEEKLY",
     });
 
     // 1. Open Chat space -> "Agent for this space" -> manage Space memory (add, edit, forget).
@@ -96,7 +115,9 @@ test("AX3: view, add, edit, and forget space memory and meeting series memory in
     await grace.locator(".ch-conversation-menu").getByText("Manage conversation", { exact: true }).click();
     await grace.getByRole("button", { name: "Agent for this space" }).click();
     await grace.locator("summary").filter({ hasText: "Space memory" }).click();
-    const graceMemory = grace.getByRole("dialog", { name: "Agent for this space" }).getByRole("region", { name: "Space memory" });
+    const graceMemory = grace
+      .getByRole("dialog", { name: "Agent for this space" })
+      .getByRole("region", { name: "Space memory" });
     await expect(graceMemory).toContainText(updatedSpaceNote);
     await expect(graceMemory).not.toContainText(personalSecret);
     await expect(graceMemory.getByRole("button", { name: "Add note" })).toHaveCount(0);
@@ -143,7 +164,9 @@ test("AX3: view, add, edit, and forget space memory and meeting series memory in
     await ada.locator(".ch-conversation-menu").getByText("Manage conversation", { exact: true }).click();
     await ada.getByRole("button", { name: "Agent for this space" }).click();
     await dialog.locator("summary").filter({ hasText: "Space memory" }).click();
-    await expect(ada.getByRole("dialog", { name: "Agent for this space" }).getByRole("region", { name: "Space memory" })).toBeVisible();
+    await expect(
+      ada.getByRole("dialog", { name: "Agent for this space" }).getByRole("region", { name: "Space memory" }),
+    ).toBeVisible();
     await ada.getByRole("dialog", { name: "Agent for this space" }).getByRole("button", { name: "Close" }).click();
 
     // Return to desktop Copilot settings and clear Meeting series memory; personal memory stays intact.

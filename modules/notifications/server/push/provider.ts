@@ -58,7 +58,10 @@ export const PUSH_TIMEOUT_MS = 15_000;
 /** The payload as the services that carry only strings take it. */
 export const dataOf = (message: PushMessage): Record<string, string> => ({ ow: JSON.stringify(message.payload) });
 
-export const unconfigured = (service: string): PushResult => ({ state: "unconfigured", detail: `No credentials are set for ${service}.` });
+export const unconfigured = (service: string): PushResult => ({
+  state: "unconfigured",
+  detail: `No credentials are set for ${service}.`,
+});
 
 /** What a status means when the service gave no better reason: busy and unreachable are tried again. */
 export function byStatus(status: number, detail: string, retryAfter?: string | null): PushResult {
@@ -69,19 +72,38 @@ export function byStatus(status: number, detail: string, retryAfter?: string | n
   return { state: "failed", detail };
 }
 
-export interface Answer { status: number; body: unknown; text: string; retryAfter: string | null }
+export interface Answer {
+  status: number;
+  body: unknown;
+  text: string;
+  retryAfter: string | null;
+}
 
 /** One request to a service over HTTP/1.1, answered with what it said; a network failure is a `retry`. */
-export async function request(url: string, init: { headers?: Record<string, string>; json?: unknown; form?: Record<string, string> }): Promise<Answer | PushResult> {
+export async function request(
+  url: string,
+  init: { headers?: Record<string, string>; json?: unknown; form?: Record<string, string> },
+): Promise<Answer | PushResult> {
   try {
     const response = await fetch(url, {
-      method: "POST", signal: AbortSignal.timeout(PUSH_TIMEOUT_MS), redirect: "error",
-      headers: { ...(init.form ? { "content-type": "application/x-www-form-urlencoded" } : { "content-type": "application/json" }), ...init.headers },
+      method: "POST",
+      signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
+      redirect: "error",
+      headers: {
+        ...(init.form
+          ? { "content-type": "application/x-www-form-urlencoded" }
+          : { "content-type": "application/json" }),
+        ...init.headers,
+      },
       body: init.form ? new URLSearchParams(init.form).toString() : JSON.stringify(init.json ?? {}),
     });
     const text = await response.text();
     let body: unknown;
-    try { body = JSON.parse(text); } catch { body = undefined; }
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = undefined;
+    }
     return { status: response.status, body, text: text.slice(0, 300), retryAfter: response.headers.get("retry-after") };
   } catch (error) {
     return { state: "retry", detail: `The push service could not be reached: ${(error as Error).message}` };
@@ -93,7 +115,10 @@ export const isResult = (value: Answer | PushResult): value is PushResult => "st
 export function tokenCache(now: () => number = Date.now) {
   const kept = new Map<string, { token: string; until: number }>();
   return {
-    async get(key: string, fetchToken: () => Promise<{ token: string; seconds: number } | PushResult>): Promise<string | PushResult> {
+    async get(
+      key: string,
+      fetchToken: () => Promise<{ token: string; seconds: number } | PushResult>,
+    ): Promise<string | PushResult> {
       const known = kept.get(key);
       if (known && known.until > now()) return known.token;
       const fresh = await fetchToken();
@@ -101,6 +126,8 @@ export function tokenCache(now: () => number = Date.now) {
       kept.set(key, { token: fresh.token, until: now() + Math.max(30, fresh.seconds - 60) * 1000 });
       return fresh.token;
     },
-    forget(key: string) { kept.delete(key); },
+    forget(key: string) {
+      kept.delete(key);
+    },
   };
 }

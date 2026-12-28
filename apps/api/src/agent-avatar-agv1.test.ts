@@ -109,7 +109,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
               assert.equal(answer.status, 200, `${capability}: ${JSON.stringify(answer.body)}`);
               return answer.body as T;
             }
-            const { result, error } = (await server.mcp("tools/call", { name: toolName(capability), arguments: input }, who)).body;
+            const { result, error } = (
+              await server.mcp("tools/call", { name: toolName(capability), arguments: input }, who)
+            ).body;
             assert.ok(result, `${capability}: ${error?.message}`);
             assert.equal(Boolean(result.isError), false, `${capability}: ${JSON.stringify(result.structuredContent)}`);
             return JSON.parse(result.content[0].text) as T;
@@ -122,7 +124,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
             ada,
           );
           await ok("chat.agent.appoint", { conversation: personalSpace.id, duties: ["answering"] }, ada);
-          const personalView = await ok<Conversation>("chat.conversation.get", { conversation: personalSpace.id }, grace);
+          const personalView = await ok<Conversation>(
+            "chat.conversation.get",
+            { conversation: personalSpace.id },
+            grace,
+          );
           assert.deepEqual(personalView.agent?.owner, {
             kind: "person",
             id: id("ada"),
@@ -139,7 +145,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
               text: `@${mochiName} hello`,
               mentions: [
                 {
-                  ref: { kind: "agent", id: mochiId, resource: { workspace: "default", type: "chat.conversation", id: personalSpace.id } },
+                  ref: {
+                    kind: "agent",
+                    id: mochiId,
+                    resource: { workspace: "default", type: "chat.conversation", id: personalSpace.id },
+                  },
                   start: 0,
                   length: mochiName.length + 1,
                 },
@@ -148,7 +158,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
             grace,
           );
           const [personalReply] = await until(async () => {
-            const list = (await ok<{ messages: Message[] }>("chat.message.list", { conversation: personalSpace.id, thread: personalAsk.id }, grace)).messages;
+            const list = (
+              await ok<{ messages: Message[] }>(
+                "chat.message.list",
+                { conversation: personalSpace.id, thread: personalAsk.id },
+                grace,
+              )
+            ).messages;
             return list.length ? list : undefined;
           }, "personal agent reply");
           assert.equal(personalReply.sender.kind, "app");
@@ -175,10 +191,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
             owner,
           );
           assert.equal(
-            (await server.capability("chat.announcement.publisher", { conversation: orgSpace.id, account: serviceAccount.id, enabled: true }, owner)).status,
+            (
+              await server.capability(
+                "chat.announcement.publisher",
+                { conversation: orgSpace.id, account: serviceAccount.id, enabled: true },
+                owner,
+              )
+            ).status,
             200,
           );
-          await ok("chat.agent.appoint", { conversation: orgSpace.id, agent: serviceAccount.id, duties: ["answering"] }, owner);
+          await ok(
+            "chat.agent.appoint",
+            { conversation: orgSpace.id, agent: serviceAccount.id, duties: ["answering"] },
+            owner,
+          );
           const orgView = await ok<Conversation>("chat.conversation.get", { conversation: orgSpace.id }, grace);
           assert.deepEqual(orgView.agent?.owner, { kind: "organization" });
 
@@ -190,7 +216,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
               text: `@${serviceAccount.name} status?`,
               mentions: [
                 {
-                  ref: { kind: "agent", id: serviceAccount.id, resource: { workspace: "default", type: "chat.conversation", id: orgSpace.id } },
+                  ref: {
+                    kind: "agent",
+                    id: serviceAccount.id,
+                    resource: { workspace: "default", type: "chat.conversation", id: orgSpace.id },
+                  },
                   start: 0,
                   length: serviceAccount.name.length + 1,
                 },
@@ -199,7 +229,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
             grace,
           );
           const [orgReply] = await until(async () => {
-            const list = (await ok<{ messages: Message[] }>("chat.message.list", { conversation: orgSpace.id, thread: orgAsk.id }, grace)).messages;
+            const list = (
+              await ok<{ messages: Message[] }>(
+                "chat.message.list",
+                { conversation: orgSpace.id, thread: orgAsk.id },
+                grace,
+              )
+            ).messages;
             return list.length ? list : undefined;
           }, "organization agent reply");
           assert.equal(orgReply.sender.kind, "app");

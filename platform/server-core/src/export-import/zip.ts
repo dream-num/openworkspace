@@ -54,31 +54,52 @@ export function sanitizeRelativeImportPath(rawPath: string): string {
     throw new WorkspaceError("invalid_input", "Archive entry path is too long (maximum 1,024 characters).");
   }
   if (rawPath.includes("\0") || CONTROL_CHAR_RE.test(rawPath)) {
-    throw new WorkspaceError("invalid_input", `Unsafe archive path "${rawPath.slice(0, 64)}": control characters are not allowed.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `Unsafe archive path "${rawPath.slice(0, 64)}": control characters are not allowed.`,
+    );
   }
   if (rawPath.startsWith("/") || rawPath.startsWith("\\") || WINDOWS_DRIVE_RE.test(rawPath)) {
-    throw new WorkspaceError("invalid_input", `Unsafe archive path "${rawPath.slice(0, 64)}": absolute paths are not allowed.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `Unsafe archive path "${rawPath.slice(0, 64)}": absolute paths are not allowed.`,
+    );
   }
   const normalized = rawPath.replaceAll("\\", "/");
   if (normalized.startsWith("/") || normalized.endsWith("/")) {
-    throw new WorkspaceError("invalid_input", `Unsafe archive path "${rawPath.slice(0, 64)}": path must name a relative file.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `Unsafe archive path "${rawPath.slice(0, 64)}": path must name a relative file.`,
+    );
   }
   const rawSegments = normalized.split("/");
   const cleanSegments: string[] = [];
   for (const segment of rawSegments) {
     if (segment === "" || segment === ".") {
-      throw new WorkspaceError("invalid_input", `Unsafe archive path "${rawPath.slice(0, 64)}": empty or relative dot segments are not allowed.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Unsafe archive path "${rawPath.slice(0, 64)}": empty or relative dot segments are not allowed.`,
+      );
     }
     if (segment === "..") {
-      throw new WorkspaceError("invalid_input", `Unsafe archive path "${rawPath.slice(0, 64)}": path traversal ("..") is rejected.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Unsafe archive path "${rawPath.slice(0, 64)}": path traversal ("..") is rejected.`,
+      );
     }
     if (WINDOWS_DRIVE_RE.test(segment)) {
-      throw new WorkspaceError("invalid_input", `Unsafe archive path "${rawPath.slice(0, 64)}": drive prefixes are not allowed.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Unsafe archive path "${rawPath.slice(0, 64)}": drive prefixes are not allowed.`,
+      );
     }
     cleanSegments.push(segment);
   }
   if (cleanSegments.length === 0 || cleanSegments.length > 32) {
-    throw new WorkspaceError("invalid_input", `Archive path "${rawPath.slice(0, 64)}" exceeds maximum folder depth (32).`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `Archive path "${rawPath.slice(0, 64)}" exceeds maximum folder depth (32).`,
+    );
   }
   return cleanSegments.join("/");
 }
@@ -93,12 +114,7 @@ export function isOsArchiveJunk(rawPath: string): boolean {
   return base === ".DS_Store" || base === "Thumbs.db" || base === "desktop.ini" || base.startsWith("._");
 }
 
-function checkCompressionRatio(
-  name: string,
-  compressedSize: number,
-  uncompressedSize: number,
-  maxRatio: number,
-): void {
+function checkCompressionRatio(name: string, compressedSize: number, uncompressedSize: number, maxRatio: number): void {
   if (uncompressedSize === 0 || !Number.isFinite(maxRatio)) return;
   // Enforce ratio strictly for any entry whose uncompressed output exceeds 64 KiB
   // OR whose compressed size is >= 1024 bytes, preventing tiny plain CSVs from false-positiving
@@ -118,10 +134,7 @@ function checkCompressionRatio(
  * Safely reads a standard ZIP archive with strict bounds against zip-slip, symlinks,
  * zip bombs, forged headers, encrypted entries, and CRC mismatches.
  */
-export function readArchiveSafely(
-  input: Uint8Array,
-  limits: SafeZipLimits = {},
-): ExtractedZipEntry[] {
+export function readArchiveSafely(input: Uint8Array, limits: SafeZipLimits = {}): ExtractedZipEntry[] {
   const maxArchiveBytes = limits.maxArchiveBytes ?? EXPORT_IMPORT_MAX_ARCHIVE_BYTES;
   const maxEntries = limits.maxEntries ?? EXPORT_IMPORT_MAX_ENTRIES;
   const maxSingleFileBytes = limits.maxSingleFileBytes ?? EXPORT_IMPORT_MAX_SINGLE_FILE_BYTES;
@@ -152,7 +165,10 @@ export function readArchiveSafely(
     }
   }
   if (eocdOffset < 0) {
-    throw new WorkspaceError("invalid_input", "The uploaded file is not a valid ZIP archive (missing end-of-central-directory).");
+    throw new WorkspaceError(
+      "invalid_input",
+      "The uploaded file is not a valid ZIP archive (missing end-of-central-directory).",
+    );
   }
 
   const diskNumber = archive.readUInt16LE(eocdOffset + 4);
@@ -169,7 +185,10 @@ export function readArchiveSafely(
     throw new WorkspaceError("invalid_input", "ZIP64 archives exceeding standard 32-bit bounds are not supported.");
   }
   if (totalEntries > maxEntries) {
-    throw new WorkspaceError("invalid_input", `Archive contains ${totalEntries} entries, exceeding the maximum limit of ${maxEntries}.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `Archive contains ${totalEntries} entries, exceeding the maximum limit of ${maxEntries}.`,
+    );
   }
   if (centralOffset + centralSize > eocdOffset) {
     throw new WorkspaceError("invalid_input", "ZIP central directory is corrupt or out of bounds.");
@@ -209,13 +228,19 @@ export function readArchiveSafely(
 
     // Reject encrypted entries immediately.
     if ((flags & 0x0001) !== 0) {
-      throw new WorkspaceError("invalid_input", `Archive entry "${rawName.slice(0, 64)}" is password-protected; encrypted ZIP entries are not supported.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Archive entry "${rawName.slice(0, 64)}" is password-protected; encrypted ZIP entries are not supported.`,
+      );
     }
 
     // Reject symbolic links (explicit S_IFLNK mode bits in upper 16 bits of external attributes).
     const unixMode = (externalAttrs >>> 16) & UNIX_MODE_MASK;
     if (unixMode === UNIX_SYMLINK_MODE) {
-      throw new WorkspaceError("invalid_input", `Archive entry "${rawName.slice(0, 64)}" is a symbolic link, which is not allowed.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Archive entry "${rawName.slice(0, 64)}" is a symbolic link, which is not allowed.`,
+      );
     }
 
     // Directory entries: validate against zip-slip BEFORE skipping junk so traversal like "../.DS_Store/" always rejects.
@@ -279,7 +304,9 @@ export function readArchiveSafely(
       const remainingBudget = Math.min(maxSingleFileBytes, maxUncompressedBytes - cumulativeBytes);
       // Also cap by declared ratio guard when finite so forged uncompressedSize=0 streams can't expand infinitely.
       const ratioBudget = Number.isFinite(maxCompressionRatio)
-        ? (compressedSize > 0 ? Math.max(65_536, compressedSize * maxCompressionRatio) : 65_536)
+        ? compressedSize > 0
+          ? Math.max(65_536, compressedSize * maxCompressionRatio)
+          : 65_536
         : remainingBudget;
       const maxOutputLength = Math.min(remainingBudget, ratioBudget);
       try {
@@ -299,10 +326,13 @@ export function readArchiveSafely(
     }
 
     if (raw.length !== uncompressedSize) {
-      throw new WorkspaceError("invalid_input", `Archive entry "${cleanPath}" uncompressed size does not match header.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Archive entry "${cleanPath}" uncompressed size does not match header.`,
+      );
     }
     checkCompressionRatio(cleanPath, compressedSize, raw.length, maxCompressionRatio);
-    if ((crc32(raw) >>> 0) !== expectedCrc) {
+    if (crc32(raw) >>> 0 !== expectedCrc) {
       throw new WorkspaceError("invalid_input", `Archive entry "${cleanPath}" failed CRC-32 integrity check.`);
     }
 

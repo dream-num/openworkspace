@@ -32,7 +32,9 @@ async function inboxUids(client: ImapFlow) {
 async function readFolder(client: ImapFlow, folder: string, initial: number[] = []) {
   const { exists, highestModseq } = await client.mailboxOpen(folder);
   assert.ok(highestModseq);
-  const messages = exists ? await client.fetchAll("1:*", { uid: true, envelope: true, flags: true, bodyParts: ["2"] }) : [];
+  const messages = exists
+    ? await client.fetchAll("1:*", { uid: true, envelope: true, flags: true, bodyParts: ["2"] })
+    : [];
   assert.equal(messages.length, exists);
   const rows = messages.filter((m) => !initial.includes(m.uid));
   for (const [i, row] of rows.entries()) {
@@ -76,7 +78,7 @@ async function checkSearchFlags(writer: ImapFlow, reader: ImapFlow) {
   // outlast an idle writer's socket timeout.
   await writer.logout();
   for (let code = 0; code < 3 ** keys.length; code++) {
-    const query: Partial<Record<typeof keys[number], boolean>> = {};
+    const query: Partial<Record<(typeof keys)[number], boolean>> = {};
     let required = 0;
     let excluded = 0;
     for (const [bit, key] of keys.entries()) {
@@ -117,7 +119,10 @@ async function checkReusedPath(left: ImapFlow, right: ImapFlow) {
 async function checkPolling(writer: ImapFlow, reader: ImapFlow) {
   const folder = "Polling";
   const append = async (subject: string) => {
-    const saved = await writer.append(folder, Buffer.from("From: " + ALICE + "\r\nSubject: " + subject + "\r\n\r\nBody\r\n"));
+    const saved = await writer.append(
+      folder,
+      Buffer.from("From: " + ALICE + "\r\nSubject: " + subject + "\r\n\r\nBody\r\n"),
+    );
     assert.ok(saved && saved.uid);
     return saved.uid;
   };
@@ -181,16 +186,29 @@ async function checkCrossNodeSync(writer: ImapFlow, reader: ImapFlow) {
   assert.ok(await writer.messageDelete([ids[0], ids[2]], uid));
   const keep = [ids[1], ids[3]];
   assert.ok(await writer.messageFlagsAdd([ids[3], ids[5]], ["\\Flagged"], uid));
-  const updates = await reader.fetchAll(keep, { uid: true, flags: true }, { uid: true, changedSince: selected.highestModseq });
-  assert.deepEqual(updates.map((m) => m.uid), [ids[3]]);
+  const updates = await reader.fetchAll(
+    keep,
+    { uid: true, flags: true },
+    { uid: true, changedSince: selected.highestModseq },
+  );
+  assert.deepEqual(
+    updates.map((m) => m.uid),
+    [ids[3]],
+  );
   assert.ok(updates[0].flags?.has("\\Flagged"));
   // The previous FETCH did not include the last message. Its new flags
   // must still be visible when addressed by sequence number.
   const tail = await reader.fetchOne("*", { uid: true, flags: true });
   assert.ok(tail && tail.uid === ids[5] && tail.flags?.has("\\Flagged"));
   const rows = await reader.fetchAll(keep, { uid: true, envelope: true }, uid);
-  assert.deepEqual(rows.map((m) => m.uid), keep);
-  assert.deepEqual(rows.map((m) => m.envelope?.subject), ["Cluster 2", "Cluster 4"]);
+  assert.deepEqual(
+    rows.map((m) => m.uid),
+    keep,
+  );
+  assert.deepEqual(
+    rows.map((m) => m.envelope?.subject),
+    ["Cluster 2", "Cluster 4"],
+  );
   await reader.noop();
   assert.ok(await writer.messageDelete(ids[1], uid));
   assert.ok(await reader.messageFlagsAdd(ids[3], ["\\Seen"], uid));
@@ -228,8 +246,14 @@ for (const mode of ["sqlite", "postgres", "cluster"] as const) {
     const sender = primary.imap(t);
     await sender.connect();
     // Snapshot any welcome mail provisioned by the accounts fixture.
-    const initialSender = await until(() => inboxUids(sender), (uids) => uids.length > 0);
-    const initialReader = await until(() => inboxUids(appenders[0]), (uids) => uids.length > 0);
+    const initialSender = await until(
+      () => inboxUids(sender),
+      (uids) => uids.length > 0,
+    );
+    const initialReader = await until(
+      () => inboxUids(appenders[0]),
+      (uids) => uids.length > 0,
+    );
 
     const ids = Array.from({ length: batches * writers }, (_, i) => i);
     const lanes = Array.from({ length: writers }, (_, i) => i);
@@ -239,34 +263,53 @@ for (const mode of ["sqlite", "postgres", "cluster"] as const) {
     const start = performance.now();
     for (let batch = 0; batch < batches; batch++) {
       const at = performance.now();
-      await Promise.all(lanes.map(async (lane) => {
-        const began = performance.now();
-        const group = groups[Math.floor(lane / 4)];
-        const index = batch * writers + lane;
-        const messageId = identity(index);
-        const subject = "Load " + index;
-        const content = payload(index);
-        if (lane % 4 < 2) {
-          const sent = await group.pool.sendMail({
-            from: ALICE, to: BOB, messageId, subject, text: "SMTP " + index,
-            attachments: [{ filename: "test.bin", content }],
-          });
-          submissions.push(performance.now() - began);
-          assert.deepEqual(sent.accepted, [BOB]);
-        } else {
-          const raw = [
-            "From: " + ALICE, "To: " + BOB, "Message-ID: " + messageId, "Subject: " + subject,
-            "MIME-Version: 1.0", "Content-Type: multipart/mixed; boundary=load", "",
-            "--load", "Content-Type: text/plain", "", "IMAP " + index, "--load",
-            "Content-Type: application/octet-stream", "Content-Transfer-Encoding: base64",
-            "Content-Disposition: attachment; filename=test.bin", "",
-            ...content.toString("base64").match(/.{1,76}/g)!, "--load--", "",
-          ].join("\r\n");
-          const saved = await group.appenders[lane % 4 - 2].append("INBOX", Buffer.from(raw));
-          appends.push(performance.now() - began);
-          assert.ok(saved && saved.uid);
-        }
-      }));
+      await Promise.all(
+        lanes.map(async (lane) => {
+          const began = performance.now();
+          const group = groups[Math.floor(lane / 4)];
+          const index = batch * writers + lane;
+          const messageId = identity(index);
+          const subject = "Load " + index;
+          const content = payload(index);
+          if (lane % 4 < 2) {
+            const sent = await group.pool.sendMail({
+              from: ALICE,
+              to: BOB,
+              messageId,
+              subject,
+              text: "SMTP " + index,
+              attachments: [{ filename: "test.bin", content }],
+            });
+            submissions.push(performance.now() - began);
+            assert.deepEqual(sent.accepted, [BOB]);
+          } else {
+            const raw = [
+              "From: " + ALICE,
+              "To: " + BOB,
+              "Message-ID: " + messageId,
+              "Subject: " + subject,
+              "MIME-Version: 1.0",
+              "Content-Type: multipart/mixed; boundary=load",
+              "",
+              "--load",
+              "Content-Type: text/plain",
+              "",
+              "IMAP " + index,
+              "--load",
+              "Content-Type: application/octet-stream",
+              "Content-Transfer-Encoding: base64",
+              "Content-Disposition: attachment; filename=test.bin",
+              "",
+              ...content.toString("base64").match(/.{1,76}/g)!,
+              "--load--",
+              "",
+            ].join("\r\n");
+            const saved = await group.appenders[(lane % 4) - 2].append("INBOX", Buffer.from(raw));
+            appends.push(performance.now() - began);
+            assert.ok(saved && saved.uid);
+          }
+        }),
+      );
       timings.push(performance.now() - at);
       // Keep the observer active during long sweeps without raising the socket timeout.
       if ((batch + 1) % 8 === 0) await sender.noop();
@@ -274,18 +317,29 @@ for (const mode of ["sqlite", "postgres", "cluster"] as const) {
     const elapsed = performance.now() - start;
     timings.sort((a, b) => a - b);
     const p95 = timings[Math.ceil(timings.length * 0.95) - 1];
-    t.diagnostic(ids.length + " writes in " + elapsed.toFixed() + " ms, " + writers + "-write batch p95 " + p95.toFixed() + " ms");
+    t.diagnostic(
+      ids.length + " writes in " + elapsed.toFixed() + " ms, " + writers + "-write batch p95 " + p95.toFixed() + " ms",
+    );
 
-    for (const [protocol, samples] of [["SMTP", submissions], ["APPEND", appends]] as const) {
+    for (const [protocol, samples] of [
+      ["SMTP", submissions],
+      ["APPEND", appends],
+    ] as const) {
       samples.sort((a, b) => a - b);
-      const percentiles = [50, 95, 99].map((p) => samples[Math.ceil(samples.length * p / 100) - 1].toFixed(1));
+      const percentiles = [50, 95, 99].map((p) => samples[Math.ceil((samples.length * p) / 100) - 1].toFixed(1));
       t.diagnostic(protocol + " p50/p95/p99 " + percentiles.join("/") + " ms");
     }
 
     await Promise.all(appenders.map((client) => client.logout()));
     for (const group of groups) group.pool.close();
     const sent = await readFolder(sender, "Sent");
-    assert.deepEqual(sent.map((m) => m.envelope?.messageId).sort(), ids.filter((i) => i % 4 < 2).map(identity).sort());
+    assert.deepEqual(
+      sent.map((m) => m.envelope?.messageId).sort(),
+      ids
+        .filter((i) => i % 4 < 2)
+        .map(identity)
+        .sort(),
+    );
     assert.deepEqual(await inboxUids(sender), initialSender);
     await sender.logout();
     const clients = [primary.imap(t, reader), secondary.imap(t, reader, "starttls")];
@@ -318,7 +372,13 @@ for (const mode of ["sqlite", "postgres", "cluster"] as const) {
     assert.deepEqual(await inboxUids(fresh), initialReader);
     const destinations = [];
     for (const path of targets) destinations.push(await readFolder(fresh, path));
-    assert.deepEqual(destinations.flat().map((m) => m.envelope?.messageId).sort(), ids.map(identity).sort());
+    assert.deepEqual(
+      destinations
+        .flat()
+        .map((m) => m.envelope?.messageId)
+        .sort(),
+      ids.map(identity).sort(),
+    );
     const original = Object.fromEntries(inbox.map((m) => [m.envelope!.messageId!, m.uid]));
     for (const [i, rows] of destinations.entries()) {
       const move = moves[i];
@@ -331,7 +391,11 @@ for (const mode of ["sqlite", "postgres", "cluster"] as const) {
       if (!rows.length) continue;
       await fresh.mailboxOpen(targets[i]);
       const delta = await fresh.fetchAll("1:*", { uid: true, flags: true }, { changedSince: clocks[i] });
-      assert.deepEqual(delta.map((m) => m.uid), rows.map((m) => m.uid), "moved mail missing from incremental sync");
+      assert.deepEqual(
+        delta.map((m) => m.uid),
+        rows.map((m) => m.uid),
+        "moved mail missing from incremental sync",
+      );
     }
     const writer = primary.imap(t, reader, "starttls");
     await writer.connect();

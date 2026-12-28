@@ -14,8 +14,17 @@ export type TaskBinding = Omit<TaskCredential, "scopes">;
 export function mentionGrantDetails(task: Pick<MentionTask, "thread" | "files">): AuthorizationDetail[] {
   return [
     { type: authorizationDetailType, resource: { kind: "chat.thread", id: task.thread }, actions: ["read"] },
-    { type: authorizationDetailType, resource: { kind: "chat.thread", id: task.thread }, actions: ["reply"], audience: "organization" },
-    ...task.files.map((id): AuthorizationDetail => ({ type: authorizationDetailType, resource: { kind: "drive.file", id }, actions: ["read"] })),
+    {
+      type: authorizationDetailType,
+      resource: { kind: "chat.thread", id: task.thread },
+      actions: ["reply"],
+      audience: "organization",
+    },
+    ...task.files.map((id): AuthorizationDetail => ({
+      type: authorizationDetailType,
+      resource: { kind: "drive.file", id },
+      actions: ["read"],
+    })),
   ];
 }
 
@@ -29,7 +38,11 @@ export interface TaskCredentials {
 }
 
 /** Automation looks up Identity when dispatching or ending a task, in either module start order. */
-export const TASK_CREDENTIALS = token<TaskCredentials>("identity.task-credentials", "issue or end a mention task credential", "on-use");
+export const TASK_CREDENTIALS = token<TaskCredentials>(
+  "identity.task-credentials",
+  "issue or end a mention task credential",
+  "on-use",
+);
 
 /**
  * The live task, as Automation keeps it. `endpoint` is the connector's address the task was sent to: a credential is
@@ -37,9 +50,21 @@ export const TASK_CREDENTIALS = token<TaskCredentials>("identity.task-credential
  */
 export type MentionCredentialRecord = MentionTask & { endpoint?: string };
 /** Automation owns the live state and admission snapshot. Consent also needs the active task before it has a grant. */
-export type ReadMentionTask = (workspace: string, task: string, purpose?: "consent") => Promise<MentionCredentialRecord | undefined>;
-export const MENTION_TASK_RECORD = token<ReadMentionTask>("workspace.mention-task-record", "read the bound mention task", "on-use");
+export type ReadMentionTask = (
+  workspace: string,
+  task: string,
+  purpose?: "consent",
+) => Promise<MentionCredentialRecord | undefined>;
+export const MENTION_TASK_RECORD = token<ReadMentionTask>(
+  "workspace.mention-task-record",
+  "read the bound mention task",
+  "on-use",
+);
 
 /** For adapters that enforce the task's reach on every operation. General sign-in accepts ordinary tokens only. */
 export type AuthenticateTaskBearer = (request: Pick<IncomingMessage, "headers">) => Promise<Principal | undefined>;
-export const TASK_BEARER = token<AuthenticateTaskBearer>("identity.task-bearer", "authenticate a bearer for task-aware admission", "on-use");
+export const TASK_BEARER = token<AuthenticateTaskBearer>(
+  "identity.task-bearer",
+  "authenticate a bearer for task-aware admission",
+  "on-use",
+);

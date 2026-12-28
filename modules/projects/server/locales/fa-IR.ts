@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (تأیید OA · {state})",
   "projects.report.intro": "وضعیت کنونی پروژه «{title}» برابر «{state}» است و مسئول آن {owner} است.",
-  "projects.report.archiveIntro": "وضعیت کنونی پروژه «{title}» برابر «{state}» است (بایگانی در {date}) و مسئول آن {owner} است.",
+  "projects.report.archiveIntro":
+    "وضعیت کنونی پروژه «{title}» برابر «{state}» است (بایگانی در {date}) و مسئول آن {owner} است.",
   "projects.report.evidence": "منابع پیوندخورده: {resources}. شواهد تأییدشده: {items}{refs}.",
   "projects.report.state.active": "در حال انجام",
   "projects.report.state.archived": "بایگانی شد",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "باز کردن داشبورد هدف",
   "projects.report.advisor": "مشاور پروژه و یادآوری‌ها",
   "projects.report.steps": "گام‌های بعدی",
-  "projects.report.access": "ارجاعات زیر با مجوزهای کنونی بازدیدکننده در فضای کار باز می‌شوند. نماهای تاریخی سنجاق‌شده فقط خواندنی هستند.",
+  "projects.report.access":
+    "ارجاعات زیر با مجوزهای کنونی بازدیدکننده در فضای کار باز می‌شوند. نماهای تاریخی سنجاق‌شده فقط خواندنی هستند.",
   "projects.report.tailored": "تهیه‌شده برای: {audience}.",
   "projects.report.trigger": "[پایش فعال شد] {summary}",
   "projects.report.clear": "یافته حل‌نشده‌ای از مشاور یا یادآوری فعال‌شده‌ای وجود ندارد.",
-  "projects.report.monitor": "یادآوری‌های فعال ({count, number}) را برای شناسایی انحراف یا نیاز به بازبینی بعدی پایش کنید.",
-  "projects.report.review": "پیوند شواهد تأییدشده در منابع پیوست پروژه را بررسی و با رعایت دسترسی‌های کنونی با ذی‌نفعان به اشتراک بگذارید.",
+  "projects.report.monitor":
+    "یادآوری‌های فعال ({count, number}) را برای شناسایی انحراف یا نیاز به بازبینی بعدی پایش کنید.",
+  "projects.report.review":
+    "پیوند شواهد تأییدشده در منابع پیوست پروژه را بررسی و با رعایت دسترسی‌های کنونی با ذی‌نفعان به اشتراک بگذارید.",
   "projects.report.meta": "هدف: {goal} · وضعیت: {state} · مسئول: {owner} · تاریخ ایجاد: {date}",
   "projects.report.audience": "مخاطبان: {audience}",
   "projects.report.snapshot": "نمای بایگانی‌شده: {date}",
-  "projects.report.sourceInfo": "هر مورد به منبع اصلی در فضای کار یا نمای نسخه‌ای پیشین پیوند دارد. هنگام باز شدن مجوزهای فعلی بازدیدکننده اعمال می‌شود.",
+  "projects.report.sourceInfo":
+    "هر مورد به منبع اصلی در فضای کار یا نمای نسخه‌ای پیشین پیوند دارد. هنگام باز شدن مجوزهای فعلی بازدیدکننده اعمال می‌شود.",
   "projects.report.noBound": "هنگام ایجاد گزارش هیچ منبع پیوندخورده یا شاهدی پیوست نشده بود.",
   "projects.report.slideTitle": "پروژه: {goal} ({state})",
   "projects.report.owner": "مسئول: {owner} · تاریخ: {date}",
@@ -135,5 +140,5 @@ export default {
   "projects.notify.policyUpdated": "سیاست به‌روز شد: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "از {effectiveFrom} اجرا می‌شود: {summary}",
   "projects.availability.guest": "مهمانان به گردش‌های کار پروژه‌های فضای کاری دسترسی ندارند.",
-  "projects.availability.service": "حساب‌های سرویس به گردش‌های کار پروژه‌های اعضا دسترسی ندارند."
+  "projects.availability.service": "حساب‌های سرویس به گردش‌های کار پروژه‌های اعضا دسترسی ندارند.",
 };

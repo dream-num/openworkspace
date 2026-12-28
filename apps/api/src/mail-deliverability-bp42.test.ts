@@ -74,12 +74,20 @@ async function launchNativeMail(context: TestContext) {
     env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET },
     stdio: ["ignore", "pipe", "inherit"],
   });
-  context.after(async () => { const closed = once(child, "exit"); child.kill(); await closed; });
-  const [line] = await once(createInterface({ input: child.stdout! }), "line") as [string];
+  context.after(async () => {
+    const closed = once(child, "exit");
+    child.kill();
+    await closed;
+  });
+  const [line] = (await once(createInterface({ input: child.stdout! }), "line")) as [string];
   return /(http:\/\/\S+)/.exec(line)![1];
 }
 
-interface CapturedSmtp { from: string; to: string[]; data: string }
+interface CapturedSmtp {
+  from: string;
+  to: string[];
+  data: string;
+}
 
 async function launchSmtpGateway(context: TestContext) {
   const received: CapturedSmtp[] = [];
@@ -108,23 +116,37 @@ async function launchSmtpGateway(context: TestContext) {
         buffer = buffer.slice(nl + 2);
         const upper = line.toUpperCase();
         if (upper.startsWith("EHLO") || upper.startsWith("HELO")) socket.write("250-relay.local\r\n250 OK\r\n");
-        else if (upper.startsWith("MAIL FROM:")) { current.from = line.slice(10).trim().replace(/^<|>$/g, ""); socket.write("250 2.1.0 OK\r\n"); }
-        else if (upper.startsWith("RCPT TO:")) { current.to.push(line.slice(8).trim().replace(/^<|>$/g, "")); socket.write("250 2.1.5 OK\r\n"); }
-        else if (upper === "DATA") { inData = true; socket.write("354 End data with <CR><LF>.<CR><LF>\r\n"); }
-        else if (upper === "QUIT") { socket.write("221 Bye\r\n"); socket.end(); }
-        else socket.write("250 OK\r\n");
+        else if (upper.startsWith("MAIL FROM:")) {
+          current.from = line.slice(10).trim().replace(/^<|>$/g, "");
+          socket.write("250 2.1.0 OK\r\n");
+        } else if (upper.startsWith("RCPT TO:")) {
+          current.to.push(line.slice(8).trim().replace(/^<|>$/g, ""));
+          socket.write("250 2.1.5 OK\r\n");
+        } else if (upper === "DATA") {
+          inData = true;
+          socket.write("354 End data with <CR><LF>.<CR><LF>\r\n");
+        } else if (upper === "QUIT") {
+          socket.write("221 Bye\r\n");
+          socket.end();
+        } else socket.write("250 OK\r\n");
       }
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
-  context.after(async () => { await new Promise<void>((resolve) => server.close(() => resolve())); });
+  context.after(async () => {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
   const { port } = server.address() as AddressInfo;
   return { host: "127.0.0.1", port, received };
 }
 
 let pgServer: TestPostgres | undefined;
-before(async () => { pgServer = await startTestPostgres(); });
-after(async () => { await pgServer?.stop(); });
+before(async () => {
+  pgServer = await startTestPostgres();
+});
+after(async () => {
+  await pgServer?.stop();
+});
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: BP42 mail deliverability — live DNS checks, copy-paste records, test send, auth & cross-org isolation over HTTP and MCP`, async (t) => {
@@ -133,11 +155,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const server = await accountsServer(t, {
       WORKSPACE_TESTING: "1",
       WORKSPACE_MODULES: "organization,admin,mail,mailfixture",
-      ...(engine === "postgres" ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pgServer!.database() } : {}),
+      ...(engine === "postgres"
+        ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pgServer!.database() }
+        : {}),
     });
     const { capability, person } = server;
     t.after(async () => {
-      await capability("mailfixture.provider.point", { endpoints: {}, dns: { reset: true } }, ada).catch(() => undefined);
+      await capability("mailfixture.provider.point", { endpoints: {}, dns: { reset: true } }, ada).catch(
+        () => undefined,
+      );
     });
 
     const ada = await person("ada", "owner");
@@ -150,7 +176,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     };
 
     const setSetting = async (key: string, value: unknown, actor: Headers = ada) => {
-      const list = await ok<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, actor);
+      const list = await ok<{ key: string; own?: { version: number } }[]>(
+        "admin.setting.list",
+        { scope: "organization" },
+        actor,
+      );
       const own = list.find((s) => s.key === key)?.own;
       await ok("admin.setting.change", { key, value, expectedVersion: own?.version ?? 0 }, actor);
     };
@@ -160,13 +190,23 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const adminApp = await server.app("Mail Deliverability Admin CLI", ada, "read write administer");
     const memberApp = await server.app("Mail Deliverability Member CLI", grace, "read write");
 
-    const tool = async <T = Record<string, unknown>>(name: string, input: object = {}, headers: Headers = adminApp.headers) => {
+    const tool = async <T = Record<string, unknown>>(
+      name: string,
+      input: object = {},
+      headers: Headers = adminApp.headers,
+    ) => {
       const answer = await server.mcp("tools/call", { name: name.replaceAll(".", "_"), arguments: input }, headers);
-      const result = answer.body?.result as { isError?: boolean; content: { text: string }[]; structuredContent?: unknown } | undefined;
+      const result = answer.body?.result as
+        | { isError?: boolean; content: { text: string }[]; structuredContent?: unknown }
+        | undefined;
       if (!result) return { refused: true, body: answer.body as T };
       const text = result.content.map((part) => part.text).join("");
       let parsed: unknown = text;
-      try { parsed = JSON.parse(text); } catch { /* plain text */ }
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        /* plain text */
+      }
       return { refused: Boolean(result.isError), body: (result.structuredContent ?? parsed) as T };
     };
 
@@ -198,9 +238,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(res.status, 400, `expected 400 for invalid domain "${bad}", got ${res.status}`);
     }
     for (const unowned of ["internal.corp", "unowned.example"]) {
-      assert.equal((await capability("mail.deliverability.records", { domain: unowned }, ada)).status, 403, `expected 403 for unowned domain "${unowned}" on records`);
-      assert.equal((await capability("mail.deliverability.check", { domain: unowned }, ada)).status, 403, `expected 403 for unowned domain "${unowned}" on check`);
-      assert.equal((await capability("mail.deliverability.test", { to: "check@partner.example", domain: unowned }, ada)).status, 403, `expected 403 for unowned domain "${unowned}" on test`);
+      assert.equal(
+        (await capability("mail.deliverability.records", { domain: unowned }, ada)).status,
+        403,
+        `expected 403 for unowned domain "${unowned}" on records`,
+      );
+      assert.equal(
+        (await capability("mail.deliverability.check", { domain: unowned }, ada)).status,
+        403,
+        `expected 403 for unowned domain "${unowned}" on check`,
+      );
+      assert.equal(
+        (await capability("mail.deliverability.test", { to: "check@partner.example", domain: unowned }, ada)).status,
+        403,
+        `expected 403 for unowned domain "${unowned}" on test`,
+      );
     }
 
     // 3. Copy-paste DNS records over HTTP and MCP (including the native mail server's active DKIM key on openworkspace.test).
@@ -215,8 +267,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.ok(testDomainRecords.records.some((r) => r.purpose === "spf" && r.value.includes("v=spf1")));
     assert.ok(testDomainRecords.records.some((r) => r.purpose === "dkim" && r.value.includes("v=DKIM1")));
     assert.ok(testDomainRecords.records.some((r) => r.purpose === "dmarc" && r.host === "_dmarc.openworkspace.test"));
-    assert.ok(testDomainRecords.records.some((r) => r.purpose === "mta_sts" && r.host === "_mta-sts.openworkspace.test"));
-    assert.ok(testDomainRecords.records.some((r) => r.purpose === "tls_rpt" && r.host === "_smtp._tls.openworkspace.test"));
+    assert.ok(
+      testDomainRecords.records.some((r) => r.purpose === "mta_sts" && r.host === "_mta-sts.openworkspace.test"),
+    );
+    assert.ok(
+      testDomainRecords.records.some((r) => r.purpose === "tls_rpt" && r.host === "_smtp._tls.openworkspace.test"),
+    );
 
     const mcpRecords = await tool<DeliverabilityRecordsAnswer>("mail.deliverability.records", {
       domain: "acme.example",
@@ -298,7 +354,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     assert.equal((await capability("mail.deliverability.records", { domain: "org-a.example" }, orgBOwner)).status, 403);
     assert.equal((await capability("mail.deliverability.check", { domain: "org-a.example" }, orgBOwner)).status, 403);
-    assert.equal((await capability("mail.deliverability.test", { to: "check@partner.example", domain: "org-a.example" }, orgBOwner)).status, 403);
+    assert.equal(
+      (
+        await capability(
+          "mail.deliverability.test",
+          { to: "check@partner.example", domain: "org-a.example" },
+          orgBOwner,
+        )
+      ).status,
+      403,
+    );
 
     // 7. Diagnostic test send via native mail stand-in (internal test domain succeeds; outside domain refused cleanly).
     const nativeOk = await ok<DeliverabilityTestSendOutcome>("mail.deliverability.test", {
@@ -315,17 +380,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const routes = { relayDomains: ["openworkspace.test"] };
     assert.ok((await tool("mail.gateway.set", routes, memberApp.headers)).refused);
     let saved = await tool("mail.gateway.set", routes);
-    if (saved.refused && await server.confirm(saved.body, ada)) saved = await tool("mail.gateway.set", routes);
+    if (saved.refused && (await server.confirm(saved.body, ada))) saved = await tool("mail.gateway.set", routes);
     assert.equal(saved.refused, false);
     assert.deepEqual((await ok("mail.gateway.get")).relayDomains, routes.relayDomains);
     const relayReport = await ok<DeliverabilityReport>("mail.deliverability.check", { domain });
     assert.equal(relayReport.mailHost, mailHost);
-    assert.equal(relayReport.checks.find(check => check.id === "mx")?.status, "pass");
-    assert.equal(relayReport.checks.find(check => check.id === "spf")?.status, "fail");
-    assert.ok(!relayReport.checks.some(check => check.id === "ptr" || check.id === "dkim"));
+    assert.equal(relayReport.checks.find((check) => check.id === "mx")?.status, "pass");
+    assert.equal(relayReport.checks.find((check) => check.id === "spf")?.status, "fail");
+    assert.ok(!relayReport.checks.some((check) => check.id === "ptr" || check.id === "dkim"));
     const relayRecords = await ok<DeliverabilityRecordsAnswer>("mail.deliverability.records", { domain });
     assert.deepEqual(relayReport.records, relayRecords.records);
-    assert.ok(!relayRecords.records.some(record => ["mx", "spf", "ptr", "dkim"].includes(record.purpose)));
+    assert.ok(!relayRecords.records.some((record) => ["mx", "spf", "ptr", "dkim"].includes(record.purpose)));
     const gwHttp = await ok<DeliverabilityTestSendOutcome>("mail.deliverability.test", {
       to: "inbox-check@gmail.example",
       from: "deliverability@acme.example",
@@ -346,7 +411,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       subject: "BP42 MCP Diagnostic",
     };
     let gwMcp = await tool<DeliverabilityTestSendOutcome>("mail.deliverability.test", mcpTestInput);
-    if (gwMcp.refused && await server.confirm(gwMcp.body, ada)) {
+    if (gwMcp.refused && (await server.confirm(gwMcp.body, ada))) {
       gwMcp = await tool<DeliverabilityTestSendOutcome>("mail.deliverability.test", mcpTestInput);
     }
     assert.equal(gwMcp.refused, false, JSON.stringify(gwMcp.body));

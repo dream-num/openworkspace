@@ -38,7 +38,12 @@ export type ConfigPlaces = Partial<Record<ConfigScope, string | readonly string[
 
 /** The place identifiers submitted together to a database snapshot read. */
 export function placePairs(places: ConfigPlaces): [string, string][] {
-  return Object.entries(places).flatMap(([scope, ids]) => [ids].flat().filter(Boolean).map((id): [string, string] => [scope, id]));
+  return Object.entries(places).flatMap(([scope, ids]) =>
+    [ids]
+      .flat()
+      .filter(Boolean)
+      .map((id): [string, string] => [scope, id]),
+  );
 }
 
 export interface ConfigRepository {
@@ -66,4 +71,7 @@ export interface ConfigRepository {
   atomically<T>(change: (store: ConfigRepository) => Promise<T>): Promise<T>;
 }
 
-export const CONFIG_REPOSITORY = token<ConfigRepository>("workspace.config-repository", "the store of settings and secrets");
+export const CONFIG_REPOSITORY = token<ConfigRepository>(
+  "workspace.config-repository",
+  "the store of settings and secrets",
+);

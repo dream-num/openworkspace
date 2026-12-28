@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
-import { LocalFileBlobStore } from "@univerjs-pro/collaboration-file-blob-local";
 import type { S3Client } from "@aws-sdk/client-s3";
-import { FileError, type IFileBlobStore } from "@univerjs-pro/collaboration-file-service";
+import { LocalFileBlobStore } from "@univerjs-pro/collaboration-file-blob-local";
 import { S3FileBlobStore } from "@univerjs-pro/collaboration-file-blob-s3";
+import { FileError, type IFileBlobStore } from "@univerjs-pro/collaboration-file-service";
 
 /*
  * The object store the deployment keeps bytes in (WORKSPACE_STORAGE=s3, N1), as the Univer Server SDK's own S3
@@ -16,7 +16,8 @@ export interface CollaborationObjects {
 }
 
 /** The SDK's place in the bucket: `univer/files` for the files it converts, `univer/blocks` for the blocks of sheets. */
-export const univerPrefix = (objects: CollaborationObjects, name: "files" | "blocks") => [objects.prefix, "univer", name].filter(Boolean).join("/");
+export const univerPrefix = (objects: CollaborationObjects, name: "files" | "blocks") =>
+  [objects.prefix, "univer", name].filter(Boolean).join("/");
 
 /**
  * Before S3, file records held the file id as their blob key. Moving the bytes keeps those records intact.

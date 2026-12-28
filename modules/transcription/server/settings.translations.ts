@@ -17,7 +17,8 @@ export default {
   "ja-JP": {
     "transcription.fileInDrive": {
       label: "文字起こしをドライブに自動保存",
-      description: "会議の自動文字起こしが完了すると、主催者のドライブの「Meet Recordings」フォルダに文書として保存します。",
+      description:
+        "会議の自動文字起こしが完了すると、主催者のドライブの「Meet Recordings」フォルダに文書として保存します。",
     },
   },
   "ko-KR": {
@@ -29,67 +30,78 @@ export default {
   "fr-FR": {
     "transcription.fileInDrive": {
       label: "Enregistrer automatiquement les transcriptions dans Drive",
-      description: "Enregistre la transcription automatique terminée dans un document du dossier Meet Recordings du Drive de l’organisateur.",
+      description:
+        "Enregistre la transcription automatique terminée dans un document du dossier Meet Recordings du Drive de l’organisateur.",
     },
   },
   "de-DE": {
     "transcription.fileInDrive": {
       label: "Transkripte automatisch in Drive ablegen",
-      description: "Speichert das fertige automatische Transkript als Dokument im Ordner „Meet Recordings“ im Drive des Organisators.",
+      description:
+        "Speichert das fertige automatische Transkript als Dokument im Ordner „Meet Recordings“ im Drive des Organisators.",
     },
   },
   "es-ES": {
     "transcription.fileInDrive": {
       label: "Guardar transcripciones automáticamente en Drive",
-      description: "Guarda la transcripción automática terminada como documento en la carpeta Meet Recordings de la unidad del organizador.",
+      description:
+        "Guarda la transcripción automática terminada como documento en la carpeta Meet Recordings de la unidad del organizador.",
     },
   },
   "ca-ES": {
     "transcription.fileInDrive": {
       label: "Desa les transcripcions automàticament a Drive",
-      description: "Desa la transcripció automàtica acabada com a document a la carpeta Meet Recordings de la unitat de l’organitzador.",
+      description:
+        "Desa la transcripció automàtica acabada com a document a la carpeta Meet Recordings de la unitat de l’organitzador.",
     },
   },
   "it-IT": {
     "transcription.fileInDrive": {
       label: "Archivia automaticamente le trascrizioni in Drive",
-      description: "Salva la trascrizione automatica completata come documento nella cartella Meet Recordings del Drive dell’organizzatore.",
+      description:
+        "Salva la trascrizione automatica completata come documento nella cartella Meet Recordings del Drive dell’organizzatore.",
     },
   },
   "pt-BR": {
     "transcription.fileInDrive": {
       label: "Salvar transcrições automaticamente no Drive",
-      description: "Salva a transcrição automática concluída como documento na pasta Meet Recordings do Drive do organizador.",
+      description:
+        "Salva a transcrição automática concluída como documento na pasta Meet Recordings do Drive do organizador.",
     },
   },
   "ru-RU": {
     "transcription.fileInDrive": {
       label: "Автоматически сохранять расшифровки на Диске",
-      description: "Сохраняет готовую автоматическую расшифровку встречи как документ в папке Meet Recordings на Диске организатора.",
+      description:
+        "Сохраняет готовую автоматическую расшифровку встречи как документ в папке Meet Recordings на Диске организатора.",
     },
   },
   "pl-PL": {
     "transcription.fileInDrive": {
       label: "Automatycznie zapisuj transkrypcje na Dysku",
-      description: "Zapisuje gotową automatyczną transkrypcję jako dokument w folderze Meet Recordings na Dysku organizatora.",
+      description:
+        "Zapisuje gotową automatyczną transkrypcję jako dokument w folderze Meet Recordings na Dysku organizatora.",
     },
   },
   "sk-SK": {
     "transcription.fileInDrive": {
       label: "Automaticky ukladať prepisy na Disk",
-      description: "Hotový automatický prepis stretnutia uloží ako dokument do priečinka Meet Recordings na Disku organizátora.",
+      description:
+        "Hotový automatický prepis stretnutia uloží ako dokument do priečinka Meet Recordings na Disku organizátora.",
     },
   },
   "id-ID": {
     "transcription.fileInDrive": {
       label: "Otomatis simpan transkrip ke Drive",
-      description: "Menyimpan transkrip otomatis rapat yang selesai sebagai dokumen di folder Meet Recordings di Drive penyelenggara.",
+      description:
+        "Menyimpan transkrip otomatis rapat yang selesai sebagai dokumen di folder Meet Recordings di Drive penyelenggara.",
     },
   },
   "vi-VN": {
     "transcription.fileInDrive": {
       label: "Tự động lưu bản chép lời vào Drive",
-      description: "Lưu bản chép lời tự động đã hoàn tất thành tài liệu trong thư mục Meet Recordings trên Drive của người tổ chức.",
+      description:
+        "Lưu bản chép lời tự động đã hoàn tất thành tài liệu trong thư mục Meet Recordings trên Drive của người tổ chức.",
     },
   },
   "ar-SA": {
@@ -101,7 +113,8 @@ export default {
   "fa-IR": {
     "transcription.fileInDrive": {
       label: "ذخیرهٔ خودکار رونوشت‌ها در Drive",
-      description: "رونوشت خودکار جلسه را پس از تکمیل به‌صورت سند در پوشهٔ Meet Recordings در Drive برگزارکننده ذخیره می‌کند.",
+      description:
+        "رونوشت خودکار جلسه را پس از تکمیل به‌صورت سند در پوشهٔ Meet Recordings در Drive برگزارکننده ذخیره می‌کند.",
     },
   },
 } satisfies Record<string, typeof zhCN>;

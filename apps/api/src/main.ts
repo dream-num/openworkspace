@@ -1,10 +1,10 @@
+import { CapabilityRuleError } from "@open-workspace/server-core/capabilities";
 import { readConfig } from "@open-workspace/server-core/config";
 import { ModuleError } from "@open-workspace/server-core/host";
-import { CapabilityRuleError } from "@open-workspace/server-core/capabilities";
 import { SettingError } from "@open-workspace/server-core/module";
-import { createLogger, logConsole } from "./logs.ts";
 import { enablePending } from "./enable.ts";
 import { prepareLanListener } from "./lan-https.ts";
+import { createLogger, logConsole } from "./logs.ts";
 import { installed } from "./modules.ts";
 import { compose, version } from "./server.ts";
 
@@ -27,12 +27,14 @@ let config = (() => {
 })();
 // The server's log (N7): with WORKSPACE_LOG=json, whatever writes to the console writes a line of it too, so that a
 // collector reads every line of the process the same way.
-const log = createLogger(config.log).with({ ...(config.node ? { node: config.node.node } : {}), roles: config.roles.join(",") });
+const log = createLogger(config.log).with({
+  ...(config.node ? { node: config.node.node } : {}),
+  roles: config.roles.join(","),
+});
 if (config.log.format === "json") logConsole(log);
 // The source launcher needs the effective roles, including defaults from the joined machine's file.
-const signalReady = () => process.send?.(process.argv.includes("--startup-summary")
-  ? { ready: true, roles: config.roles }
-  : "ready");
+const signalReady = () =>
+  process.send?.(process.argv.includes("--startup-summary") ? { ready: true, roles: config.roles } : "ready");
 // A media-only member forwards the cluster's control requests to its local SFU without opening the stores.
 if (config.node?.roles.length === 1 && config.node.roles[0] === "media") {
   const { startMediaAgent } = await import("@open-workspace/rtc-server/media-cluster");
@@ -40,7 +42,10 @@ if (config.node?.roles.length === 1 && config.node.roles[0] === "media") {
   console.info("Workspace media agent is running.");
   signalReady();
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
-    process.once(signal, async () => { await agent.close(); process.exit(0); });
+    process.once(signal, async () => {
+      await agent.close();
+      process.exit(0);
+    });
   }
   await new Promise(() => undefined);
 }
@@ -48,7 +53,9 @@ if (config.node?.roles.length === 1 && config.node.roles[0] === "media") {
 if (config.roles.includes("gateway")) {
   const { startGatewayProcess } = await import("./gateway.ts");
   const running = await startGatewayProcess(config).catch((error: unknown) => stop(error));
-  console.info(`Workspace gateway is running at ${config.gatewayTls ? "https" : "http"}://${config.host}:${running.port}`);
+  console.info(
+    `Workspace gateway is running at ${config.gatewayTls ? "https" : "http"}://${config.host}:${running.port}`,
+  );
   signalReady();
   let ending = false;
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -63,7 +70,13 @@ if (config.roles.includes("gateway")) {
 }
 // A move to a cluster's stores that the running server was asked for (workspace.cluster.enable) is made now, before
 // anything is opened; this machine then starts as the cluster's first, on the settings the move left (N2).
-if (await enablePending(config, { version, features: installed.filter((module) => !module.manifest.testing).map((module) => module.manifest.id), log: (line) => console.info(line) })) {
+if (
+  await enablePending(config, {
+    version,
+    features: installed.filter((module) => !module.manifest.testing).map((module) => module.manifest.id),
+    log: (line) => console.info(line),
+  })
+) {
   try {
     config = readConfig();
   } catch (error) {
@@ -73,13 +86,14 @@ if (await enablePending(config, { version, features: installed.filter((module) =
 const background = config.worker === "only" || config.roles.includes("exchange");
 const lanHttps = process.argv.includes("--serve-lan-https");
 if (background && lanHttps) stop("LAN HTTPS requires an API process.");
-const lan = lanHttps
-  ? await prepareLanListener(config).catch((error: unknown) => stop(error))
-  : undefined;
+const lan = lanHttps ? await prepareLanListener(config).catch((error: unknown) => stop(error)) : undefined;
 if (lan && config.address) config = { ...config, address: { ...config.address, lan: lan.origin } };
 const installation = process.env.OPEN_WORKSPACE_LOCAL_INSTALLATION;
-const server = await compose(config, undefined, installation ? { loginLink: installation === "login" } : undefined, { log }).catch((error: unknown) => {
-  if (error instanceof SettingError || error instanceof ModuleError || error instanceof CapabilityRuleError) stop(error);
+const server = await compose(config, undefined, installation ? { loginLink: installation === "login" } : undefined, {
+  log,
+}).catch((error: unknown) => {
+  if (error instanceof SettingError || error instanceof ModuleError || error instanceof CapabilityRuleError)
+    stop(error);
   throw error;
 });
 
@@ -87,14 +101,17 @@ const server = await compose(config, undefined, installation ? { loginLink: inst
 let lanRunning: Awaited<ReturnType<NonNullable<typeof lan>["listen"]>> | undefined;
 if (background) {
   console.info(`Workspace ${config.roles[0]} is running; data in ${config.data}`);
-} else try {
-  await server.app.listen({ port: config.port, host: config.host });
-} catch (error) {
-  // Without this a busy port ends in a stack trace. The usual cause is a second start while one is running.
-  stop((error as NodeJS.ErrnoException).code === "EADDRINUSE"
-    ? `${config.host}:${config.port} is in use. If a workspace server is already running (pnpm dev starts one), nothing more is needed; otherwise free the port or set PORT.`
-    : error);
-}
+} else
+  try {
+    await server.app.listen({ port: config.port, host: config.host });
+  } catch (error) {
+    // Without this a busy port ends in a stack trace. The usual cause is a second start while one is running.
+    stop(
+      (error as NodeJS.ErrnoException).code === "EADDRINUSE"
+        ? `${config.host}:${config.port} is in use. If a workspace server is already running (pnpm dev starts one), nothing more is needed; otherwise free the port or set PORT.`
+        : error,
+    );
+  }
 if (lan) {
   try {
     lanRunning = await lan.listen();
@@ -105,11 +122,24 @@ if (lan) {
   console.info(`Workspace LAN HTTPS is running at ${lan.origin}`);
 }
 // The interactive installed launcher prints the page people can use after its HTTPS listener is ready.
-export const startupPage = !import.meta.main && !config.node && server.workspaceOrigin && config.roles.includes("api")
-  && config.log.format !== "json" && !process.argv.includes("--service")
-  ? { url: server.workspaceOrigin, host: config.host, auth: config.auth, collaboration: config.roles.includes("collab") }
-  : undefined;
-if (!background && !startupPage) console.info(`Workspace server is running at http://${config.host}:${config.port} as ${config.roles.join(", ")}; data in ${config.data}`);
+export const startupPage =
+  !import.meta.main &&
+  !config.node &&
+  server.workspaceOrigin &&
+  config.roles.includes("api") &&
+  config.log.format !== "json" &&
+  !process.argv.includes("--service")
+    ? {
+        url: server.workspaceOrigin,
+        host: config.host,
+        auth: config.auth,
+        collaboration: config.roles.includes("collab"),
+      }
+    : undefined;
+if (!background && !startupPage)
+  console.info(
+    `Workspace server is running at http://${config.host}:${config.port} as ${config.roles.join(", ")}; data in ${config.data}`,
+  );
 let closing = false;
 async function shutdown() {
   if (closing) return;

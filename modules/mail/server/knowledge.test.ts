@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toWebAnnotationTarget, type PinnedAnchor, type WebAnnotationSpecificResource } from "@open-workspace/core/anchors";
+import {
+  toWebAnnotationTarget,
+  type PinnedAnchor,
+  type WebAnnotationSpecificResource,
+} from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isPassageAnchor, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
@@ -11,8 +15,8 @@ import {
   type MailMessage,
 } from "@open-workspace/mail-contracts";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import type { Memberships } from "@open-workspace/server-core/memberships";
 import { productPassages } from "@open-workspace/server-core/knowledge-query";
+import type { Memberships } from "@open-workspace/server-core/memberships";
 import { mailMessageRevision, resolveMailPartAnchor, type MailAnchorReader } from "./anchors.ts";
 import { mailKnowledge } from "./knowledge.ts";
 import { memoryMail } from "./memory.ts";
@@ -85,14 +89,18 @@ test("productPassages preserves default source anchor and accepts static or per-
     people: [],
     fields: [
       ["subject", "Quarterly renewal"],
-      ["part:text/plain:0", "Paragraph one", ({ start, text }) => ({
-        kind: "mailPart",
-        mailboxId: "alice@openworkspace.test",
-        messageId: "m-1",
-        mimePart: MAIL_PLAIN_MIME_PART,
-        startOffset: start,
-        quote: { exact: text },
-      })],
+      [
+        "part:text/plain:0",
+        "Paragraph one",
+        ({ start, text }) => ({
+          kind: "mailPart",
+          mailboxId: "alice@openworkspace.test",
+          messageId: "m-1",
+          mimePart: MAIL_PLAIN_MIME_PART,
+          startOffset: start,
+          quote: { exact: text },
+        }),
+      ],
     ],
   });
   assert.equal(perFieldHits[0].anchor.kind, "source");
@@ -113,14 +121,16 @@ test("live Mail authorizes each original, preserves source order and reads again
   const hidden = sampleMessage({ id: "hidden", text: "Private delivery" });
   const messages = [first, hidden, second];
   const reads: string[][] = [];
-  let legacy = 0, revoked = false;
+  let legacy = 0,
+    revoked = false;
   const registry = {
     async check(id: string, input: Record<string, unknown>) {
       assert.equal(id, "mail.thread.get");
       return input.message === hidden.id ? { refusal: { code: "forbidden" } } : { findings: [] };
     },
     async execute(id: string, input: Record<string, unknown>) {
-      if (id === "mail.mailbox.list") return { mailboxes: [{ address: mailbox, rights: { read: true }, provider: "native" }] };
+      if (id === "mail.mailbox.list")
+        return { mailboxes: [{ address: mailbox, rights: { read: true }, provider: "native" }] };
       if (id === "mail.message.search") return { messages, total: messages.length };
       assert.equal(id, "mail.thread.get");
       legacy++;
@@ -136,7 +146,10 @@ test("live Mail authorizes each original, preserves source order and reads again
   });
   const input = { query: "delivery" };
   const { hits } = await source.search(context, input);
-  assert.deepEqual(hits.map(p => p.text), [first.text, second.text]);
+  assert.deepEqual(
+    hits.map((p) => p.text),
+    [first.text, second.text],
+  );
   assert.deepEqual(reads, [["first", "second"]]);
   assert.equal(legacy, 0);
   const refs = hits.map(({ resource, key }, i) => ({ resource, key, id: String(i) }));
@@ -159,29 +172,45 @@ test("live Mail authorizes each original, preserves source order and reads again
 
 test("Mail shares identical participants only within one batch and probes a single next message", async () => {
   const mailbox = "alice@openworkspace.test";
-  const messages = Array.from({ length: 22 }, (_, i) => sampleMessage({
-    id: String(i), text: "Dispatch " + i, to: [i === 19 ? "grace@example.test" : "bob@example.test"],
-  }));
-  const lookups: string[][] = [], sizes: number[] = [];
+  const messages = Array.from({ length: 22 }, (_, i) =>
+    sampleMessage({
+      id: String(i),
+      text: "Dispatch " + i,
+      to: [i === 19 ? "grace@example.test" : "bob@example.test"],
+    }),
+  );
+  const lookups: string[][] = [],
+    sizes: number[] = [];
   let member = true;
-  const members = { of: async () => member ? [{ id: context.workspace, name: "Fixture", role: "member" }] : [] } as unknown as Memberships;
+  const members = {
+    of: async () => (member ? [{ id: context.workspace, name: "Fixture", role: "member" }] : []),
+  } as unknown as Memberships;
   const registry = {
-    async check() { return { findings: [] }; },
+    async check() {
+      return { findings: [] };
+    },
     async execute(id: string, input: { position: number; limit: number }) {
-      if (id === "mail.mailbox.list") return { mailboxes: [{ address: mailbox, rights: { read: true }, provider: "native" }] };
+      if (id === "mail.mailbox.list")
+        return { mailboxes: [{ address: mailbox, rights: { read: true }, provider: "native" }] };
       assert.equal(id, "mail.message.search");
       return { messages: messages.slice(input.position, input.position + input.limit), total: messages.length };
     },
   } as unknown as CapabilityRegistry;
-  const source = mailKnowledge(registry, memoryMail(), {
-    async accountsOf(addresses) {
-      lookups.push(addresses);
-      return new Map(addresses.map(address => [address, [address.split("@")[0]]]));
+  const source = mailKnowledge(
+    registry,
+    memoryMail(),
+    {
+      async accountsOf(addresses) {
+        lookups.push(addresses);
+        return new Map(addresses.map((address) => [address, [address.split("@")[0]]]));
+      },
     },
-  }, members, async (_reader, _mailbox, ids) => {
-    sizes.push(ids.length);
-    return ids.map(id => messages[Number(id)]);
-  });
+    members,
+    async (_reader, _mailbox, ids) => {
+      sizes.push(ids.length);
+      return ids.map((id) => messages[Number(id)]);
+    },
+  );
   const page = await source.search(context, { query: "dispatch", limit: 20 });
   assert.deepEqual(sizes, [20, 1]);
   assert.equal(lookups.length, 3, "Two recipient lists and a separate lookahead");
@@ -198,13 +227,23 @@ test("Mail shares identical participants only within one batch and probes a sing
   assert.equal(lookups.length, 5, "Both participant lists were verified again");
   assert.ok(page.nextCursor);
   const next = await source.search(context, { query: "dispatch", limit: 20, cursor: page.nextCursor });
-  assert.deepEqual(next.hits.map(p => p.text), ["Dispatch 20", "Dispatch 21"]);
+  assert.deepEqual(
+    next.hits.map((p) => p.text),
+    ["Dispatch 20", "Dispatch 21"],
+  );
 });
 
 test("live Mail keeps excluded mailbox queries and citation reads away from their provider", async () => {
   const mailbox = "alice@openworkspace.test";
   const repository = memoryMail();
-  await repository.putBinding({ workspace: context.workspace, user: "ada", address: mailbox, provider: "native", state: "active", createdAt: 0 });
+  await repository.putBinding({
+    workspace: context.workspace,
+    user: "ada",
+    address: mailbox,
+    provider: "native",
+    state: "active",
+    createdAt: 0,
+  });
   const calls: string[] = [];
   const registry = {
     async execute(id: string) {
@@ -280,7 +319,10 @@ test("mailKnowledge produces mailPart anchors for plain and HTML paragraphs whil
   assert.equal(plainHit.anchor.messageId, "m-plain");
   assert.equal(plainHit.anchor.mimePart, MAIL_PLAIN_MIME_PART);
   assert.equal(plainHit.anchor.startOffset, plainMsg.text.indexOf("We approve"));
-  assert.equal(plainHit.anchor.quote?.exact, "We approve the 85% renewal discount for this order only, with prepayment.");
+  assert.equal(
+    plainHit.anchor.quote?.exact,
+    "We approve the 85% renewal discount for this order only, with prepayment.",
+  );
   assert.ok(plainHit.anchor.quote?.prefix && [...plainHit.anchor.quote.prefix].length <= QUOTE_CONTEXT_MAX_CHARS);
   assert.ok(plainHit.anchor.quote?.suffix && [...plainHit.anchor.quote.suffix].length <= QUOTE_CONTEXT_MAX_CHARS);
 
@@ -301,7 +343,11 @@ test("mailKnowledge produces mailPart anchors for plain and HTML paragraphs whil
   assert.equal(htmlHit.anchor.quote?.exact, "HTML clause: deliver by December 15.");
 
   // W3C Web Annotation target mapping works cleanly on produced mailPart anchor.
-  const target = toWebAnnotationTarget(`urn:ow:mail:${mailbox}/${plainMsg.id}`, plainHit.anchor, plainHit.revision) as WebAnnotationSpecificResource;
+  const target = toWebAnnotationTarget(
+    `urn:ow:mail:${mailbox}/${plainMsg.id}`,
+    plainHit.anchor,
+    plainHit.revision,
+  ) as WebAnnotationSpecificResource;
   assert.equal(target.type, "SpecificResource");
   assert.ok(Array.isArray(target.selector));
   assert.equal(target.selector[0].type, "TextPositionSelector");
@@ -309,7 +355,11 @@ test("mailKnowledge produces mailPart anchors for plain and HTML paragraphs whil
   assert.equal(target.selector[2].type, "TextQuoteSelector");
 
   // Trashed messages never yield passages.
-  const trashed = await source.get(context, { workspace: "default", type: "mail.message", id: JSON.stringify([mailbox, "m-trash"]) }, plainHit.key);
+  const trashed = await source.get(
+    context,
+    { workspace: "default", type: "mail.message", id: JSON.stringify([mailbox, "m-trash"]) },
+    plainHit.key,
+  );
   assert.equal(trashed, undefined);
 });
 
@@ -339,7 +389,11 @@ test("resolveMailPartAnchor enforces rights-first ACLs and handles exact, moved,
     messageId: msg.id,
     mimePart: MAIL_PLAIN_MIME_PART,
     startOffset: offset2,
-    quote: { exact: para2, prefix: msg.text.slice(offset2 - 20, offset2), suffix: msg.text.slice(offset2 + para2.length, offset2 + para2.length + 20) },
+    quote: {
+      exact: para2,
+      prefix: msg.text.slice(offset2 - 20, offset2),
+      suffix: msg.text.slice(offset2 + para2.length, offset2 + para2.length + 20),
+    },
   };
   const pinned: PinnedAnchor = {
     resource: { workspace: "default", type: "mail.message", id: JSON.stringify([mailbox, msg.id]) },
@@ -383,7 +437,11 @@ test("resolveMailPartAnchor enforces rights-first ACLs and handles exact, moved,
   assert.equal(trashed.reason, "deleted");
 
   // 5. Missing quote in changed message returns version_not_retained when pinned to a revision.
-  const changed = await resolveMailPartAnchor(context, reader(true, { ...msg, text: "Completely rewritten body." }), pinned);
+  const changed = await resolveMailPartAnchor(
+    context,
+    reader(true, { ...msg, text: "Completely rewritten body." }),
+    pinned,
+  );
   assert.equal(changed.status, "unavailable");
   assert.equal(changed.reason, "version_not_retained");
 
@@ -397,8 +455,12 @@ test("resolveMailPartAnchor enforces rights-first ACLs and handles exact, moved,
   assert.equal(resMismatch.reason, "unreadable");
 
   const wrongThreadBoxReader: MailAnchorReader = {
-    async use() { return { mailbox: { address: mailbox } }; },
-    async thread() { return { mailbox: "other@openworkspace.test", messages: [msg] }; },
+    async use() {
+      return { mailbox: { address: mailbox } };
+    },
+    async thread() {
+      return { mailbox: "other@openworkspace.test", messages: [msg] };
+    },
   };
   const threadBoxMismatch = await resolveMailPartAnchor(context, wrongThreadBoxReader, pinned);
   assert.equal(threadBoxMismatch.status, "unavailable");

@@ -1,5 +1,5 @@
-import type { UnitStructuralDiffItem } from "./shared/structural-diff.js";
 import type { IUnitComparisonItem, IUnitComparisonResult } from "./comparison-types.js";
+import type { UnitStructuralDiffItem } from "./shared/structural-diff.js";
 
 /** Adapt the Pro History wire result to the private canvas presentation model. */
 export function structuralDiffItemsFromContext(
@@ -39,15 +39,10 @@ function itemCategory(item: IUnitComparisonItem): string {
   return item.entityType;
 }
 
-function nativeStableIds(
-  item: IUnitComparisonItem,
-): { readonly left?: string; readonly right?: string } | undefined {
+function nativeStableIds(item: IUnitComparisonItem): { readonly left?: string; readonly right?: string } | undefined {
   const left = item.locations.left?.stableId;
   const right = item.locations.right?.stableId;
-  if (
-    (left === undefined || left === item.stableId) &&
-    (right === undefined || right === item.stableId)
-  ) {
+  if ((left === undefined || left === item.stableId) && (right === undefined || right === item.stableId)) {
     return undefined;
   }
   return {

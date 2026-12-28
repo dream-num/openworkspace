@@ -5,7 +5,12 @@ import { createProjectCommunicationPicker } from "./project-communication.ts";
 
 test("project-communication registers, avoids spurious notifications, guards stale disposers and async rejections", async () => {
   let active = false;
-  const { hasProjectCommunicationPicker, openProjectCommunicationPicker, registerProjectCommunicationPicker, subscribeProjectCommunicationPicker } = createProjectCommunicationPicker(() => active);
+  const {
+    hasProjectCommunicationPicker,
+    openProjectCommunicationPicker,
+    registerProjectCommunicationPicker,
+    subscribeProjectCommunicationPicker,
+  } = createProjectCommunicationPicker(() => active);
   assert.equal(hasProjectCommunicationPicker(), false);
 
   const target: PinnedAnchor = {
@@ -15,7 +20,9 @@ test("project-communication registers, avoids spurious notifications, guards sta
   assert.equal(openProjectCommunicationPicker(target), false);
 
   let notifications = 0;
-  const unsubscribe = subscribeProjectCommunicationPicker(() => { notifications += 1; });
+  const unsubscribe = subscribeProjectCommunicationPicker(() => {
+    notifications += 1;
+  });
 
   // Setting undefined while already undefined emits no spurious notification.
   const noopDispose = registerProjectCommunicationPicker(undefined);
@@ -24,7 +31,9 @@ test("project-communication registers, avoids spurious notifications, guards sta
   assert.equal(notifications, 0);
 
   const received: PinnedAnchor[] = [];
-  const disposeA = registerProjectCommunicationPicker((t) => { received.push(t); });
+  const disposeA = registerProjectCommunicationPicker((t) => {
+    received.push(t);
+  });
 
   assert.equal(hasProjectCommunicationPicker(), false);
   assert.equal(openProjectCommunicationPicker(target), false);
@@ -54,13 +63,18 @@ test("project-communication registers, avoids spurious notifications, guards sta
 test("a task picker requires a named task and an anchor for that same task", () => {
   const picker = createProjectCommunicationPicker(() => true);
   const opened: string[] = [];
-  picker.registerProjectCommunicationPicker(target => { opened.push(target.resource.id); });
+  picker.registerProjectCommunicationPicker((target) => {
+    opened.push(target.resource.id);
+  });
   const task = {
     resource: { workspace: "acme", type: "todos.item", id: "a" },
     anchor: { kind: "task", listId: "inbox", taskId: "a" },
   } satisfies PinnedAnchor;
   assert.equal(picker.openProjectCommunicationPicker(task), false);
-  assert.equal(picker.openProjectCommunicationPicker({ ...task, taskTitle: "Draft", anchor: { ...task.anchor, taskId: "b" } }), false);
+  assert.equal(
+    picker.openProjectCommunicationPicker({ ...task, taskTitle: "Draft", anchor: { ...task.anchor, taskId: "b" } }),
+    false,
+  );
   assert.equal(picker.openProjectCommunicationPicker({ ...task, taskTitle: "Draft" }), true);
   assert.deepEqual(opened, ["a"]);
 });

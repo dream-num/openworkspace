@@ -4,13 +4,26 @@ import { startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
-test("one Chat thread feeds a reviewable project update without publishing the conversation", async ({ page, request, projects }, info) => {
+test("one Chat thread feeds a reviewable project update without publishing the conversation", async ({
+  page,
+  request,
+  projects,
+}, info) => {
   const project = await projects.create("Atlas · Import review");
   const projectId = project.id;
-  const room = await tool(request, "chat_conversation_create", { kind: "space", name: "Atlas engineering", people: [] });
-  const task = await tool(request, "todos_item_create", { title: "Verify the import sample", list: project.scheduleId });
+  const room = await tool(request, "chat_conversation_create", {
+    kind: "space",
+    name: "Atlas engineering",
+    people: [],
+  });
+  const task = await tool(request, "todos_item_create", {
+    title: "Verify the import sample",
+    list: project.scheduleId,
+  });
   await tool(request, "projects_project_bind", {
-    projectId, resource: { workspace: project.workspaceId, type: "chat.conversation", id: room.id }, bindingRole: "chat_space",
+    projectId,
+    resource: { workspace: project.workspaceId, type: "chat.conversation", id: room.id },
+    bindingRole: "chat_space",
   });
   const get = () => tool(request, "projects_project_get", { projectId });
   const path = "/#/projects/p/" + projectId + "?section=";
@@ -76,8 +89,11 @@ test("one Chat thread feeds a reviewable project update without publishing the c
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-
-test("the private summary follows live tasks and sharing never requires a written post", async ({ page, request, projects }, info) => {
+test("the private summary follows live tasks and sharing never requires a written post", async ({
+  page,
+  request,
+  projects,
+}, info) => {
   const project = await projects.create("Atlas · Weekly review");
   const makeTask = (title: string) => tool(request, "todos_item_create", { title, list: project.scheduleId });
   const first = await makeTask("Check the sample");

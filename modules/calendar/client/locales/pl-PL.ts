@@ -2,7 +2,8 @@ export default {
   "calendar.tasks.addProject": "Dodaj do projektu",
   "calendar.tasks.openProject": "Otwórz projekt",
   "calendar.desk.free": "Wolne",
-  "calendar.desk.left": "{date}. {count, plural, =0 {Na dziś to już wszystko} one {Dziś jeszcze # wydarzenie} few {Dziś jeszcze # wydarzenia} many {Dziś jeszcze # wydarzeń} other {Dziś jeszcze # wydarzenia}}",
+  "calendar.desk.left":
+    "{date}. {count, plural, =0 {Na dziś to już wszystko} one {Dziś jeszcze # wydarzenie} few {Dziś jeszcze # wydarzenia} many {Dziś jeszcze # wydarzeń} other {Dziś jeszcze # wydarzenia}}",
   "calendar.desk.more": "Jeszcze {count}",
   "calendar.desk.none": "Nic nie zaplanowano na najbliższe siedem dni",
   "calendar.desk.sample.call": "Rozmowa z klientem",
@@ -14,14 +15,18 @@ export default {
   "calendar.desk.addOn": "Dodaj wydarzenie: {day}",
   "calendar.desk.added": "{title}: dodano, {when}",
   "calendar.desk.change": "Zmień godzinę: {title}",
-  "calendar.desk.count": "{count, plural, =0 {Wolne} one {# wydarzenie} few {# wydarzenia} many {# wydarzeń} other {# wydarzenia}}",
-  "calendar.desk.day": "{date}: {count, plural, =0 {wolne} one {# wydarzenie} few {# wydarzenia} many {# wydarzeń} other {# wydarzenia}}",
+  "calendar.desk.count":
+    "{count, plural, =0 {Wolne} one {# wydarzenie} few {# wydarzenia} many {# wydarzeń} other {# wydarzenia}}",
+  "calendar.desk.day":
+    "{date}: {count, plural, =0 {wolne} one {# wydarzenie} few {# wydarzenia} many {# wydarzeń} other {# wydarzenia}}",
   "calendar.desk.declined": "Nie weźmiesz udziału: {title}",
   "calendar.desk.gap": "{span} wolnego",
   "calendar.desk.go": "Wezmę udział",
-  "calendar.desk.headline": "Za {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}}: {title}",
+  "calendar.desk.headline":
+    "Za {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}}: {title}",
   "calendar.desk.later": "{minutes} minut później",
-  "calendar.desk.leftToday": "{count, plural, one {Dziś jeszcze #} few {Dziś jeszcze #} many {Dziś jeszcze #} other {Dziś jeszcze #}}",
+  "calendar.desk.leftToday":
+    "{count, plural, one {Dziś jeszcze #} few {Dziś jeszcze #} many {Dziś jeszcze #} other {Dziś jeszcze #}}",
   "calendar.desk.monthAfter": "Następny miesiąc",
   "calendar.desk.monthBefore": "Poprzedni miesiąc",
   "calendar.desk.moved": "{title}: przeniesiono na {when}",
@@ -32,13 +37,16 @@ export default {
   "calendar.desk.removed": "{title}: usunięto",
   "calendar.desk.sample.planning": "Planowanie",
   "calendar.desk.skip": "Nie wezmę udziału",
-  "calendar.desk.span": "{hours, plural, =0 {} one {# godz.} few {# godz.} many {# godz.} other {# godz.}}{minutes, plural, =0 {} other { # min}}",
+  "calendar.desk.span":
+    "{hours, plural, =0 {} one {# godz.} few {# godz.} many {# godz.} other {# godz.}}{minutes, plural, =0 {} other { # min}}",
   "calendar.desk.underWay": "Trwa, zostało {left} min",
-  "calendar.widget.agenda.description": "Dzisiejsza data i to, co zostało z dnia, następne wydarzenie z czasem do rozpoczęcia albo najbliższe dni.",
+  "calendar.widget.agenda.description":
+    "Dzisiejsza data i to, co zostało z dnia, następne wydarzenie z czasem do rozpoczęcia albo najbliższe dni.",
   "calendar.widget.agenda.label": "Kalendarz",
   "calendar.widget.focus.description": "Ile czasu bez przerw zostało dziś i jedno kliknięcie, by go zachować.",
   "calendar.widget.focus.label": "Czas na pracę w skupieniu",
-  "calendar.widget.tasks.description": "Zadanie na teraz, na dziś i na kolejne dni, z możliwością odhaczenia, zmiany daty lub tytułu na miejscu.",
+  "calendar.widget.tasks.description":
+    "Zadanie na teraz, na dziś i na kolejne dni, z możliwością odhaczenia, zmiany daty lub tytułu na miejscu.",
   "calendar.widget.tasks.label": "Zadania",
   "calendar.addDescription": "Dodaj opis",
   "calendar.addGuests": "Dodaj gości",
@@ -79,7 +87,8 @@ export default {
   "calendar.admin.resourceKind": "Rodzaj",
   "calendar.admin.resourceName": "Nazwa",
   "calendar.admin.resourceNamePlaceholder": "Sala konferencyjna A",
-  "calendar.admin.resourcesSubtitle": "Skonfiguruj budynki, sale konferencyjne i dostępny sprzęt, aby umożliwić automatyczne rezerwacje bez konfliktów.",
+  "calendar.admin.resourcesSubtitle":
+    "Skonfiguruj budynki, sale konferencyjne i dostępny sprzęt, aby umożliwić automatyczne rezerwacje bez konfliktów.",
   "calendar.admin.resourcesTitle": "Zasoby kalendarza",
   "calendar.admin.roomsAndEquipment": "Sale i sprzęt",
   "calendar.agent.attendingLabel": "W spotkaniu weźmie udział agent",
@@ -88,9 +97,11 @@ export default {
   "calendar.agent.hostDisabled": "Organizator wyłączył udział agentów w tym spotkaniu.",
   "calendar.agent.saved": "Zapisano. Twój agent weźmie udział w spotkaniu i prześle Ci prywatne notatki.",
   "calendar.agent.saveUpdate": "Zapisz informację o postępach",
-  "calendar.agent.updateHint": "Po udzieleniu głosu agent odczyta tylko ten tekst. Nigdy nie głosuje ani nie podejmuje zobowiązań i wysyła Ci prywatne notatki.",
+  "calendar.agent.updateHint":
+    "Po udzieleniu głosu agent odczyta tylko ten tekst. Nigdy nie głosuje ani nie podejmuje zobowiązań i wysyła Ci prywatne notatki.",
   "calendar.agent.updateLabel": "Przygotowana informacja o postępach (opcjonalnie)",
-  "calendar.agent.updatePlaceholder": "Napisz krótką informację o postępach, którą agent odczyta po udzieleniu mu głosu…",
+  "calendar.agent.updatePlaceholder":
+    "Napisz krótką informację o postępach, którą agent odczyta po udzieleniu mu głosu…",
   "calendar.ai.findSlots": "Znajdź najlepsze terminy",
   "calendar.ai.hideAssistant": "Ukryj asystenta AI",
   "calendar.ai.needRoom": "Znajdź wolną salę konferencyjną",
@@ -108,9 +119,11 @@ export default {
   "calendar.app.calendar.name": "Kalendarz",
   "calendar.app.tasks.description": "Zadania osobiste i wspólne, terminy oraz listy zadań.",
   "calendar.app.tasks.name": "Zadania",
-  "calendar.applied.earlier": "Przy cofnięciu zegara godzina rozpoczęcia występuje dwa razy. Wybrano pierwsze wystąpienie.",
+  "calendar.applied.earlier":
+    "Przy cofnięciu zegara godzina rozpoczęcia występuje dwa razy. Wybrano pierwsze wystąpienie.",
   "calendar.applied.later": "Przy cofnięciu zegara godzina rozpoczęcia występuje dwa razy. Wybrano drugie wystąpienie.",
-  "calendar.applied.shiftForward": "Początek przypada w godzinie pomijanej przy przesunięciu zegara do przodu. Wydarzenie rozpocznie się po zmianie czasu.",
+  "calendar.applied.shiftForward":
+    "Początek przypada w godzinie pomijanej przy przesunięciu zegara do przodu. Wydarzenie rozpocznie się po zmianie czasu.",
   "calendar.attachFile": "Dodaj załącznik z Dysku",
   "calendar.attachments": "Załączniki",
   "calendar.backToCalendar": "Wróć do kalendarza",
@@ -120,7 +133,8 @@ export default {
   "calendar.booking.cancelAppointment": "Odwołaj spotkanie",
   "calendar.booking.cancelled": "Spotkanie odwołane",
   "calendar.booking.cancelQuestion": "Odwołać spotkanie?",
-  "calendar.booking.cannotSchedule": "Nie można tutaj zaplanować spotkania. Sprawdź uprawnienia do edycji kalendarza i dostępność usługi spotkań.",
+  "calendar.booking.cannotSchedule":
+    "Nie można tutaj zaplanować spotkania. Sprawdź uprawnienia do edycji kalendarza i dostępność usługi spotkań.",
   "calendar.booking.change": "Chcesz coś zmienić?",
   "calendar.booking.confirmCancel": "Potwierdź odwołanie",
   "calendar.booking.confirmed": "Rezerwacja potwierdzona",
@@ -141,9 +155,12 @@ export default {
   "calendar.booking.noDate": "{date}, brak wolnych terminów",
   "calendar.booking.page": "Umów spotkanie",
   "calendar.booking.powered": "Obsługiwane przez Kalendarz Open Workspace",
-  "calendar.booking.projectArchived": "Ten projekt jest zarchiwizowany. Aby zaplanować spotkanie, wybierz aktywny projekt.",
-  "calendar.booking.projectCancelled": "Ten projekt został anulowany. Aby zaplanować spotkanie, wybierz aktywny projekt.",
-  "calendar.booking.projectReadOnly": "Aby zaplanować spotkanie w kalendarzu tego projektu, musisz mieć uprawnienia do jego edycji.",
+  "calendar.booking.projectArchived":
+    "Ten projekt jest zarchiwizowany. Aby zaplanować spotkanie, wybierz aktywny projekt.",
+  "calendar.booking.projectCancelled":
+    "Ten projekt został anulowany. Aby zaplanować spotkanie, wybierz aktywny projekt.",
+  "calendar.booking.projectReadOnly":
+    "Aby zaplanować spotkanie w kalendarzu tego projektu, musisz mieć uprawnienia do jego edycji.",
   "calendar.booking.rangeEmpty": "Brak wolnych terminów w tych dniach",
   "calendar.booking.rateLimited": "Zbyt wiele prób rezerwacji. Poczekaj chwilę i spróbuj ponownie.",
   "calendar.booking.rebook": "Umów kolejne spotkanie",
@@ -157,7 +174,8 @@ export default {
   "calendar.booking.unavailable": "Ten link do rezerwacji jest niedostępny.",
   "calendar.booking.verification": "Weryfikacja: {prompt}",
   "calendar.booking.verificationLoading": "Wczytywanie pytania weryfikacyjnego…",
-  "calendar.booking.verifiedOnly": "Tylko odbiorca ze zweryfikowanym adresem może otworzyć to spotkanie tutaj. Możesz też użyć prywatnego linku dla gości z e-maila z potwierdzeniem.",
+  "calendar.booking.verifiedOnly":
+    "Tylko odbiorca ze zweryfikowanym adresem może otworzyć to spotkanie tutaj. Możesz też użyć prywatnego linku dla gości z e-maila z potwierdzeniem.",
   "calendar.booking.videoHint": "Open Meet · Szczegóły dołączenia otrzymasz e-mailem",
   "calendar.booking.yearEmpty": "Brak wolnych terminów w ciągu najbliższych dwunastu miesięcy",
   "calendar.busy": "Zajęty",
@@ -181,7 +199,8 @@ export default {
   "calendar.coex.admin.abilitiesHeading": "Funkcje dostawcy",
   "calendar.coex.admin.addProvider": "Dodaj dostawcę",
   "calendar.coex.admin.addProviderHeading": "Dodaj dostawcę kalendarzy",
-  "calendar.coex.admin.allowOrgWrite": "Pozwól członkom włączać zapis zwrotny wydarzeń z obszaru roboczego u tego dostawcy",
+  "calendar.coex.admin.allowOrgWrite":
+    "Pozwól członkom włączać zapis zwrotny wydarzeń z obszaru roboczego u tego dostawcy",
   "calendar.coex.admin.allowOrgWriteShort": "Zezwól na zapis zwrotny",
   "calendar.coex.admin.builtIn": "Wbudowane",
   "calendar.coex.admin.caldavUrlPlaceholder": "https://caldav.example.com/calendars/user/",
@@ -199,16 +218,19 @@ export default {
   "calendar.coex.admin.enabled": "Włączone",
   "calendar.coex.admin.endpointOptionalPlaceholder": "Niestandardowy bazowy URL API (opcjonalnie)",
   "calendar.coex.admin.endpointUrl": "URL punktu końcowego",
-  "calendar.coex.admin.privacyBoundary": "W pamięci podręcznej są zapisywane tylko zajęte przedziały czasu niezbędne do dostosowania powiadomień i planowania. Tytuły zewnętrznych wydarzeń, transkrypcje i historie czatów nigdy nie są pobierane.",
+  "calendar.coex.admin.privacyBoundary":
+    "W pamięci podręcznej są zapisywane tylko zajęte przedziały czasu niezbędne do dostosowania powiadomień i planowania. Tytuły zewnętrznych wydarzeń, transkrypcje i historie czatów nigdy nie są pobierane.",
   "calendar.coex.admin.providerKind": "Dostawca",
   "calendar.coex.admin.secretSealed": "Klucz tajny zaszyfrowany",
-  "calendar.coex.admin.subtitle": "Połącz Google Calendar, Microsoft 365 lub CalDAV, aby dostosowywać częstotliwość powiadomień, sprawdzać dostępność w obu kierunkach i opcjonalnie zapisywać wydarzenia w kalendarzu zewnętrznym.",
+  "calendar.coex.admin.subtitle":
+    "Połącz Google Calendar, Microsoft 365 lub CalDAV, aby dostosowywać częstotliwość powiadomień, sprawdzać dostępność w obu kierunkach i opcjonalnie zapisywać wydarzenia w kalendarzu zewnętrznym.",
   "calendar.coex.admin.title": "Dostawcy kalendarzy",
   "calendar.coex.admin.toggleEnabledFor": "Włącz „{name}”",
   "calendar.coex.admin.toggleOrgWriteFor": "Zezwól na zapis zwrotny dla „{name}”",
   "calendar.coex.admin.updated": "Zaktualizowano dostawcę kalendarzy",
   "calendar.coex.alsoWriteExternal": "Utwórz kopię w „{label}” (późniejsze zmiany pozostaną w Open Calendar)",
-  "calendar.coex.awaitingSync": "Zapisano konto. Użyj przycisku odświeżania obok konta, aby ponowić pierwszą synchronizację dostępności.",
+  "calendar.coex.awaitingSync":
+    "Zapisano konto. Użyj przycisku odświeżania obok konta, aby ponowić pierwszą synchronizację dostępności.",
   "calendar.coex.busySpanSummary": "Aktywne zajęte przedziały czasu w pamięci podręcznej: {count, number}",
   "calendar.coex.chooseCalendar": "Wybierz kalendarz",
   "calendar.coex.chooseTime": "Wybierz godzinę tego wystąpienia",
@@ -226,23 +248,30 @@ export default {
   "calendar.coex.meetingsRefreshed": "Odświeżono spotkania i dostępność",
   "calendar.coex.newAccessToken": "Nowy token dostępu Google",
   "calendar.coex.noAccounts": "Nie połączono jeszcze żadnych kalendarzy zewnętrznych.",
-  "calendar.coex.noOrgProviders": "W organizacji nie włączono dostawców kalendarzy zewnętrznych. Administrator może połączyć Google Calendar, Microsoft 365 lub CalDAV w sekcji Administracja › Aplikacje › Kalendarz.",
+  "calendar.coex.noOrgProviders":
+    "W organizacji nie włączono dostawców kalendarzy zewnętrznych. Administrator może połączyć Google Calendar, Microsoft 365 lub CalDAV w sekcji Administracja › Aplikacje › Kalendarz.",
   "calendar.coex.notSupported": "Nieobsługiwane",
   "calendar.coex.oauth.active": "Automatyczne odnawianie włączone",
   "calendar.coex.oauth.changed": "Sprawdź ustawienia połączenia i wybierz pierwotne konto Google.",
   "calendar.coex.oauth.connect": "Połącz z Google",
   "calendar.coex.oauth.connected": "Połączono z Google Calendar",
   "calendar.coex.oauth.denied": "Anulowano logowanie do Google. Ustawienia kalendarza nie uległy zmianie.",
-  "calendar.coex.oauth.failed": "Nie udało się połączyć. Zaloguj się ponownie i przyznaj wymagane uprawnienia do kalendarza.",
-  "calendar.coex.oauth.hint": "Zaloguj się, aby zsynchronizować dostępność. Po połączeniu możesz osobno włączyć dwukierunkową synchronizację spotkań.",
+  "calendar.coex.oauth.failed":
+    "Nie udało się połączyć. Zaloguj się ponownie i przyznaj wymagane uprawnienia do kalendarza.",
+  "calendar.coex.oauth.hint":
+    "Zaloguj się, aby zsynchronizować dostępność. Po połączeniu możesz osobno włączyć dwukierunkową synchronizację spotkań.",
   "calendar.coex.oauth.reconnect": "Połącz ponownie z Google",
   "calendar.coex.oauth.redirect": "Autoryzowany identyfikator URI przekierowania w Google Cloud",
   "calendar.coex.oauth.renewed": "Automatycznie odnowiono: {time}",
-  "calendar.coex.orgWriteOffHint": "Zapis zwrotny jest wyłączony w organizacji. Dopóki administrator go nie włączy, wydarzenia pozostaną w Open Workspace.",
+  "calendar.coex.orgWriteOffHint":
+    "Zapis zwrotny jest wyłączony w organizacji. Dopóki administrator go nie włączy, wydarzenia pozostaną w Open Workspace.",
   "calendar.coex.password": "Hasło aplikacji",
-  "calendar.coex.pendingMeetings": "{count, plural, one {# spotkanie nadal oczekuje} few {# spotkania nadal oczekują} many {# spotkań nadal oczekuje} other {# spotkania nadal oczekuje}}. Szczegóły znajdziesz w powiadomieniach.",
-  "calendar.coex.privacyNote": "Domyślnie zapisywane są tylko zajęte przedziały czasu. Aby zapisywać szczegóły wydarzeń w prywatnym kalendarzu obszaru roboczego, włącz osobno dwukierunkową synchronizację spotkań.",
-  "calendar.coex.privateMeetings": "Synchronizuj dwukierunkowo szczegóły spotkań, gości i odpowiedzi z prywatnym kalendarzem obszaru roboczego",
+  "calendar.coex.pendingMeetings":
+    "{count, plural, one {# spotkanie nadal oczekuje} few {# spotkania nadal oczekują} many {# spotkań nadal oczekuje} other {# spotkania nadal oczekuje}}. Szczegóły znajdziesz w powiadomieniach.",
+  "calendar.coex.privacyNote":
+    "Domyślnie zapisywane są tylko zajęte przedziały czasu. Aby zapisywać szczegóły wydarzeń w prywatnym kalendarzu obszaru roboczego, włącz osobno dwukierunkową synchronizację spotkań.",
+  "calendar.coex.privateMeetings":
+    "Synchronizuj dwukierunkowo szczegóły spotkań, gości i odpowiedzi z prywatnym kalendarzem obszaru roboczego",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
   "calendar.coex.provider.microsoft": "Microsoft 365",
@@ -251,12 +280,14 @@ export default {
   "calendar.coex.reconnectButton": "Połącz ponownie kalendarz",
   "calendar.coex.refreshCalendar": "Odśwież spotkania i dostępność",
   "calendar.coex.reviewTimes": "Godziny uległy zmianie. Przed wyborem sprawdź aktualne godziny.",
-  "calendar.coex.savedLocally": "Zapisano wydarzenie w Open Calendar. Nie udało się utworzyć kopii w kalendarzu zewnętrznym.",
+  "calendar.coex.savedLocally":
+    "Zapisano wydarzenie w Open Calendar. Nie udało się utworzyć kopii w kalendarzu zewnętrznym.",
   "calendar.coex.status.connected": "Połączono",
   "calendar.coex.status.disabled": "Wyłączone",
   "calendar.coex.status.reconnect_required": "Wymagane ponowne połączenie",
   "calendar.coex.supported": "Obsługiwane",
-  "calendar.coex.syncedToast": "Zsynchronizowano z zewnętrznego kalendarza {count, plural, one {# zajęty przedział czasu} few {# zajęte przedziały czasu} many {# zajętych przedziałów czasu} other {# zajętego przedziału czasu}}",
+  "calendar.coex.syncedToast":
+    "Zsynchronizowano z zewnętrznego kalendarza {count, plural, one {# zajęty przedział czasu} few {# zajęte przedziały czasu} many {# zajętych przedziałów czasu} other {# zajętego przedziału czasu}}",
   "calendar.coex.syncNamed": "Synchronizuj zajęte przedziały czasu w kalendarzu „{label}”",
   "calendar.coex.syncNow": "Synchronizuj zajęte przedziały czasu",
   "calendar.coex.syncUpdated": "Zaktualizowano ustawienia synchronizacji spotkań",
@@ -313,7 +344,8 @@ export default {
   "calendar.find.more": "Pokaż więcej wydarzeń",
   "calendar.find.options": "Opcje wyszukiwania",
   "calendar.find.range": "Wybierz zakres do jedenastu lat. Data końcowa nie może być wcześniejsza niż początkowa.",
-  "calendar.find.results": "{count, plural, one {Znaleziono # wydarzenie} few {Znaleziono # wydarzenia} other {Znaleziono # wydarzeń}}",
+  "calendar.find.results":
+    "{count, plural, one {Znaleziono # wydarzenie} few {Znaleziono # wydarzenia} other {Znaleziono # wydarzeń}}",
   "calendar.find.switch": "Kalendarz i zadania",
   "calendar.find.to": "Do",
   "calendar.find.where": "Miejsce",
@@ -322,7 +354,8 @@ export default {
   "calendar.findTime": "Znajdź termin",
   "calendar.focusDesk.declines": "Inni widzą, że masz zajęty czas",
   "calendar.focusDesk.hours": "{hours, plural, one {godzina} few {godziny} many {godzin} other {godziny}} bez spotkań",
-  "calendar.focusDesk.instead": "{day}: jeszcze {hours, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}} bez spotkań",
+  "calendar.focusDesk.instead":
+    "{day}: jeszcze {hours, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}} bez spotkań",
   "calendar.focusDesk.keep": "Zarezerwuj",
   "calendar.focusDesk.keepDay": "Zarezerwuj {day}, {range}",
   "calendar.focusDesk.keepOn": "{day}: zarezerwuj {range} dla mnie",
@@ -351,7 +384,8 @@ export default {
   "calendar.insights.focusTime": "Czas na pracę w skupieniu",
   "calendar.insights.groupMeetings": "Spotkania grupowe",
   "calendar.insights.loading": "Trwa analiza czasu…",
-  "calendar.insights.meetingCount": "{count, plural, one {# spotkanie} few {# spotkania} many {# spotkań} other {# spotkania}}",
+  "calendar.insights.meetingCount":
+    "{count, plural, one {# spotkanie} few {# spotkania} many {# spotkań} other {# spotkania}}",
   "calendar.insights.noCollaborators": "Brak współpracowników w tym okresie.",
   "calendar.insights.noMeetings": "Brak spotkań",
   "calendar.insights.oneOnOne": "Spotkania indywidualne",
@@ -368,7 +402,8 @@ export default {
   "calendar.insights.weeklyTarget": "Tygodniowy cel czasu spotkań (godz.)",
   "calendar.invalidAddress": "Wybierz osobę lub wpisz prawidłowy adres e-mail.",
   "calendar.invited": "Masz zaproszenie",
-  "calendar.lanes.conflicts": "{count, plural, one {# konflikt} few {# konflikty} many {# konfliktów} other {# konfliktu}}",
+  "calendar.lanes.conflicts":
+    "{count, plural, one {# konflikt} few {# konflikty} many {# konfliktów} other {# konfliktu}}",
   "calendar.lanes.days": " (+{count} d)",
   "calendar.lanes.end": "Koniec",
   "calendar.lanes.free": "Dostępni: {count}",
@@ -377,7 +412,8 @@ export default {
   "calendar.lanes.locate": "Pokaż następną osobę z konfliktem terminów",
   "calendar.lanes.me": "Ja · ",
   "calendar.lanes.more": "Więcej uczestników",
-  "calendar.lanes.move": "Przeciągnij, aby wybrać godzinę. Przesuwaj przedział strzałkami w górę i w dół. Przytrzymaj Shift, aby zmienić godzinę zakończenia.",
+  "calendar.lanes.move":
+    "Przeciągnij, aby wybrać godzinę. Przesuwaj przedział strzałkami w górę i w dół. Przytrzymaj Shift, aby zmienić godzinę zakończenia.",
   "calendar.lanes.prior": "Poprzedni uczestnicy",
   "calendar.lanes.reset": "Ustaw {count} min",
   "calendar.lanes.retry": "Sprawdź dostępność ponownie",
@@ -397,17 +433,21 @@ export default {
   "calendar.mail.category.hotel": "Hotel",
   "calendar.mail.category.invite": "Zaproszenie",
   "calendar.mail.category.reservation": "Rezerwacja",
-  "calendar.mail.description": "Automatycznie dodawaj loty, pobyty w hotelach, rezerwacje i zaproszenia z e-maili, do których masz dostęp.",
+  "calendar.mail.description":
+    "Automatycznie dodawaj loty, pobyty w hotelach, rezerwacje i zaproszenia z e-maili, do których masz dostęp.",
   "calendar.mail.enableToggle": "Automatycznie dodawaj wydarzenia z Poczty",
-  "calendar.mail.importedTotal": "Dotychczas zaimportowano z Poczty {count, plural, one {# wydarzenie} few {# wydarzenia} many {# wydarzeń} other {# wydarzenia}}",
+  "calendar.mail.importedTotal":
+    "Dotychczas zaimportowano z Poczty {count, plural, one {# wydarzenie} few {# wydarzenia} many {# wydarzeń} other {# wydarzenia}}",
   "calendar.mail.locked": "Zablokowane przez administratora organizacji.",
   "calendar.mail.openInMail": "Otwórz Pocztę",
   "calendar.mail.orgDisabled": "Wyłączone przez administratora organizacji.",
   "calendar.mail.provenance": "Dodano z Poczty: {subject}",
   "calendar.mail.scanning": "Skanowanie Poczty…",
   "calendar.mail.scanNow": "Przeskanuj Pocztę teraz",
-  "calendar.mail.scanSummary": "Przeskanowane wiadomości: {scanned}. Dodane wydarzenia: {created}. Już w kalendarzu: {skipped}.",
-  "calendar.mail.syncedToast": "Dodano z Poczty {count, plural, one {# wydarzenie} few {# wydarzenia} many {# wydarzeń} other {# wydarzenia}}",
+  "calendar.mail.scanSummary":
+    "Przeskanowane wiadomości: {scanned}. Dodane wydarzenia: {created}. Już w kalendarzu: {skipped}.",
+  "calendar.mail.syncedToast":
+    "Dodano z Poczty {count, plural, one {# wydarzenie} few {# wydarzenia} many {# wydarzeń} other {# wydarzenia}}",
   "calendar.mail.title": "Wydarzenia z Poczty",
   "calendar.mainMenu": "Menu główne",
   "calendar.meet.add": "Dodaj wideokonferencję Open Meet",
@@ -479,9 +519,11 @@ export default {
   "calendar.project.reopened": "Ponownie otwarto przez {name}",
   "calendar.project.send": "Zapisz i zaproś ({count})",
   "calendar.project.unpin": "Przenieś z powrotem na tor wydarzeń",
-  "calendar.range.duration": "{hours, plural, one {# godzina} few {# godziny} other {# godzin}} {minutes, plural, one {# minuta} few {# minuty} other {# minut}}",
+  "calendar.range.duration":
+    "{hours, plural, one {# godzina} few {# godziny} other {# godzin}} {minutes, plural, one {# minuta} few {# minuty} other {# minut}}",
   "calendar.reminder.custom": "Niestandardowy czas",
-  "calendar.reminder.lead": "{minutes, select, 0 {W chwili rozpoczęcia} 60 {1 godzinę wcześniej} 1440 {1 dzień wcześniej} 10080 {1 tydzień wcześniej} other {{minutes, plural, one {# minutę wcześniej} few {# minuty wcześniej} other {# minut wcześniej}}}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {W chwili rozpoczęcia} 60 {1 godzinę wcześniej} 1440 {1 dzień wcześniej} 10080 {1 tydzień wcześniej} other {{minutes, plural, one {# minutę wcześniej} few {# minuty wcześniej} other {# minut wcześniej}}}}",
   "calendar.reminder.minutes": "Ile minut przed każdym wystąpieniem",
   "calendar.reminder.off": "Bez przypomnienia",
   "calendar.reminder.save": "Zapisz moje przypomnienie",
@@ -498,7 +540,8 @@ export default {
   "calendar.repeat.yearly": "Co roku",
   "calendar.repeatInterval": "Powtarzaj co",
   "calendar.repeats": "Powtarzanie",
-  "calendar.repeatUnit": "{count, plural, one {{unit, select, DAILY {dzień} WEEKLY {tydzień} MONTHLY {miesiąc} YEARLY {rok} HOURLY {godzinę} other {minutę}}} few {{unit, select, DAILY {dni} WEEKLY {tygodnie} MONTHLY {miesiące} YEARLY {lata} HOURLY {godziny} other {minuty}}} other {{unit, select, DAILY {dni} WEEKLY {tygodni} MONTHLY {miesięcy} YEARLY {lat} HOURLY {godzin} other {minut}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, one {{unit, select, DAILY {dzień} WEEKLY {tydzień} MONTHLY {miesiąc} YEARLY {rok} HOURLY {godzinę} other {minutę}}} few {{unit, select, DAILY {dni} WEEKLY {tygodnie} MONTHLY {miesiące} YEARLY {lata} HOURLY {godziny} other {minuty}}} other {{unit, select, DAILY {dni} WEEKLY {tygodni} MONTHLY {miesięcy} YEARLY {lat} HOURLY {godzin} other {minut}}}}",
   "calendar.resource.addPrompt": "Dodaj salę lub sprzęt",
   "calendar.resource.busyTag": "Zajęty",
   "calendar.resource.capacity": "Liczba miejsc: {count}",
@@ -553,7 +596,8 @@ export default {
   "calendar.schedule.days": "{count, plural, one {# dzień} other {# dni}}",
   "calendar.schedule.dayUnit": "dni",
   "calendar.schedule.description": "Opis",
-  "calendar.schedule.descriptionHint": "Dodaj notatkę opisującą usługę. Pojawi się na stronie rezerwacji i w e-mailach z potwierdzeniem.",
+  "calendar.schedule.descriptionHint":
+    "Dodaj notatkę opisującą usługę. Pojawi się na stronie rezerwacji i w e-mailach z potwierdzeniem.",
   "calendar.schedule.discard": "Odrzuć",
   "calendar.schedule.discardQuestion": "Odrzucić niezapisane zmiany?",
   "calendar.schedule.draft": "Wersja robocza",
@@ -573,7 +617,8 @@ export default {
   "calendar.schedule.hours": "{count, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}}",
   "calendar.schedule.hourUnit": "godzin",
   "calendar.schedule.identity": "Nazwa strony rezerwacji",
-  "calendar.schedule.invalid": "Sprawdź, czy każdy przedział kończy się po rozpoczęciu i czy przedziały nie nakładają się na siebie.",
+  "calendar.schedule.invalid":
+    "Sprawdź, czy każdy przedział kończy się po rozpoczęciu i czy przedziały nie nakładają się na siebie.",
   "calendar.schedule.invalidReminder": "Wpisz liczbę całkowitą określającą wyprzedzenie od zera do czterech tygodni.",
   "calendar.schedule.invite": "Dodaj zaproszenie (udostępnia mój adres e-mail)",
   "calendar.schedule.italic": "Kursywa",
@@ -585,7 +630,8 @@ export default {
   "calendar.schedule.link": "Wstaw link",
   "calendar.schedule.linkText": "Tekst do wyświetlenia",
   "calendar.schedule.loading": "Wczytywanie stron rezerwacji…",
-  "calendar.schedule.longDescription": "Skróć opis lub uprość formatowanie. Limit to 8000 znaków wraz z adresami linków.",
+  "calendar.schedule.longDescription":
+    "Skróć opis lub uprość formatowanie. Limit to 8000 znaków wraz z adresami linków.",
   "calendar.schedule.mail": "E-mail z potwierdzeniem",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "Wybierz formę spotkania.",
@@ -601,12 +647,14 @@ export default {
   "calendar.schedule.pages": "Strony rezerwacji",
   "calendar.schedule.phone": "Numer telefonu",
   "calendar.schedule.preview": "Podgląd tygodnia",
-  "calendar.schedule.previewHint": "Godziny w tygodniu wraz z zajętymi terminami. Limity rezerwacji obowiązują na stronie publicznej.",
+  "calendar.schedule.previewHint":
+    "Godziny w tygodniu wraz z zajętymi terminami. Limity rezerwacji obowiązują na stronie publicznej.",
   "calendar.schedule.publish": "Opublikuj stronę rezerwacji",
   "calendar.schedule.published": "Opublikowano",
   "calendar.schedule.question": "Pytanie",
   "calendar.schedule.range": "Okres rezerwacji",
-  "calendar.schedule.rangeHint": "Najwcześniej {days, plural, one {# dzień} other {# dni}} i najpóźniej {notice} przed spotkaniem",
+  "calendar.schedule.rangeHint":
+    "Najwcześniej {days, plural, one {# dzień} other {# dni}} i najpóźniej {notice} przed spotkaniem",
   "calendar.schedule.refresh": "Odśwież strony rezerwacji",
   "calendar.schedule.reminderHint": "Osoba, która zarezerwowała termin, otrzyma przed spotkaniem przypomnienie e-mail.",
   "calendar.schedule.reminderTime": "Przypomnienie {count}",
@@ -629,7 +677,8 @@ export default {
   "calendar.schedule.weeks": "{count, plural, one {# tydzień} few {# tygodnie} other {# tygodni}}",
   "calendar.schedule.weekUnit": "tygodni",
   "calendar.schedule.withdraw": "Cofnij publikację strony",
-  "calendar.schedule.withdrawNote": "Po cofnięciu publikacji ten link publiczny przestanie działać. Istniejące rezerwacje zostaną zachowane.",
+  "calendar.schedule.withdrawNote":
+    "Po cofnięciu publikacji ten link publiczny przestanie działać. Istniejące rezerwacje zostaną zachowane.",
   "calendar.scheduleEmpty": "Brak nadchodzących wydarzeń w tym okresie.",
   "calendar.scope.all": "Wszystkie wydarzenia",
   "calendar.scope.following": "To i kolejne wydarzenia",
@@ -746,9 +795,11 @@ export default {
   "calendar.tasks.off": "Zadania nie są dostępne na tym serwerze lub w Twojej organizacji.",
   "calendar.tasks.openDetails": "Szczegóły i harmonogram",
   "calendar.tasks.openNamedSource": "Otwórz źródło ({name})",
-  "calendar.tasks.openStepsQuestion": "{count, plural, one {To zadanie ma # otwarte podzadanie. Ukończyć je także?} few {To zadanie ma # otwarte podzadania. Ukończyć je także?} other {To zadanie ma # otwartych podzadań. Ukończyć je także?}}",
+  "calendar.tasks.openStepsQuestion":
+    "{count, plural, one {To zadanie ma # otwarte podzadanie. Ukończyć je także?} few {To zadanie ma # otwarte podzadania. Ukończyć je także?} other {To zadanie ma # otwartych podzadań. Ukończyć je także?}}",
   "calendar.tasks.overdueOn": "Po terminie, termin: {when}",
-  "calendar.tasks.pendingCount": "{count, plural, one {# zadanie do potwierdzenia} few {# zadania do potwierdzenia} other {# zadań do potwierdzenia}}",
+  "calendar.tasks.pendingCount":
+    "{count, plural, one {# zadanie do potwierdzenia} few {# zadania do potwierdzenia} other {# zadań do potwierdzenia}}",
   "calendar.tasks.planned": "Harmonogram",
   "calendar.tasks.plannedAt": "Zaplanowano: {when}",
   "calendar.tasks.plannedDate": "Data rozpoczęcia zadania",
@@ -764,7 +815,8 @@ export default {
   "calendar.tasks.rule.organizedMeeting": "Potwierdzaj działania z terminem ze spotkań organizowanych przeze mnie",
   "calendar.tasks.rule.weeklyPlan": "Zaplanuj w moich godzinach pracy zadania z terminem w tym tygodniu",
   "calendar.tasks.ruleAccept": "Zaakceptuj sugestię",
-  "calendar.tasks.ruleBy.organizedMeeting": "Agent {agent} potwierdził to działanie z terminem zgodnie z regułą organizatora spotkania.",
+  "calendar.tasks.ruleBy.organizedMeeting":
+    "Agent {agent} potwierdził to działanie z terminem zgodnie z regułą organizatora spotkania.",
   "calendar.tasks.ruleBy.weeklyPlan": "Agent {agent} zaplanował ten blok w Twoich godzinach pracy.",
   "calendar.tasks.ruleConfirm": "Potwierdź to działanie z terminem ze spotkania zorganizowanego przez Ciebie",
   "calendar.tasks.ruleFailed": "Nie udało się wczytać sugestii.",
@@ -847,7 +899,8 @@ export default {
   "calendar.todoDesk.lane.later": "Później",
   "calendar.todoDesk.lane.today": "Dzisiaj",
   "calendar.todoDesk.lane.week": "Następne 7 dni",
-  "calendar.todoDesk.left": "{count, plural, =0 {Nic więcej do zrobienia} one {Zostało # zadanie} few {Zostały # zadania} many {Zostało # zadań} other {Zostało # zadania}}",
+  "calendar.todoDesk.left":
+    "{count, plural, =0 {Nic więcej do zrobienia} one {Zostało # zadanie} few {Zostały # zadania} many {Zostało # zadań} other {Zostało # zadania}}",
   "calendar.todoDesk.moved": "{title}: przeniesiono na {when}",
   "calendar.todoDesk.nextMonday": "W następny poniedziałek",
   "calendar.todoDesk.noDate": "Bez daty",
@@ -866,10 +919,12 @@ export default {
   "calendar.todoDesk.sample.roster": "Zaktualizować grafik dyżurów",
   "calendar.todoDesk.sample.scope": "Ustalić zakres wydania",
   "calendar.todoDesk.title": "Tytuł",
-  "calendar.todoDesk.today": "{count, plural, one {Na dziś przypada # zadanie} few {Na dziś przypadają # zadania} many {Na dziś przypada # zadań} other {Na dziś przypada # zadania}}",
+  "calendar.todoDesk.today":
+    "{count, plural, one {Na dziś przypada # zadanie} few {Na dziś przypadają # zadania} many {Na dziś przypada # zadań} other {Na dziś przypada # zadania}}",
   "calendar.todoDesk.tomorrow": "Zrób jutro",
   "calendar.todoDesk.undated": "{title}: nie ma już daty",
-  "calendar.todoDesk.unit": "{count, plural, one {zadanie zostało} few {zadania zostały} many {zadań zostało} other {zadania zostało}}",
+  "calendar.todoDesk.unit":
+    "{count, plural, one {zadanie zostało} few {zadania zostały} many {zadań zostało} other {zadania zostało}}",
   "calendar.todoDesk.was": "Termin był {when}",
   "calendar.todoDesk.word": "Do zrobienia",
   "calendar.undo": "Cofnij",
@@ -909,5 +964,5 @@ export default {
   "calendar.workloc.thisDay": "Tylko w tym dniu",
   "calendar.workloc.title": "Miejsce pracy",
   "calendar.workloc.weekdays": "Powtarzaj w dni",
-  "calendar.workloc.weeklyRepeat": "Plan tygodniowy"
+  "calendar.workloc.weeklyRepeat": "Plan tygodniowy",
 };

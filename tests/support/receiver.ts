@@ -10,9 +10,21 @@ import type { AddressInfo } from "node:net";
  */
 
 export interface CloudEvent {
-  specversion: string; id: string; type: string; source: string; subject?: string; time: string; data: Record<string, unknown>;
+  specversion: string;
+  id: string;
+  type: string;
+  source: string;
+  subject?: string;
+  time: string;
+  data: Record<string, unknown>;
 }
-export interface Delivery { path: string; headers: IncomingHttpHeaders; body: string; event: CloudEvent; at: number }
+export interface Delivery {
+  path: string;
+  headers: IncomingHttpHeaders;
+  body: string;
+  event: CloudEvent;
+  at: number;
+}
 type Answer = { status: number; headers?: Record<string, string> };
 
 export async function startReceiver() {
@@ -22,10 +34,18 @@ export async function startReceiver() {
   const held: (() => void)[] = [];
   const server = createServer((request, response) => {
     let body = "";
-    request.on("data", (chunk) => { body += chunk; });
+    request.on("data", (chunk) => {
+      body += chunk;
+    });
     request.on("end", () => {
       const reply = () => {
-        deliveries.push({ path: request.url ?? "/", headers: request.headers, body, event: JSON.parse(body) as CloudEvent, at: Date.now() });
+        deliveries.push({
+          path: request.url ?? "/",
+          headers: request.headers,
+          body,
+          event: JSON.parse(body) as CloudEvent,
+          at: Date.now(),
+        });
         const { status, headers } = answer(request.url ?? "/");
         response.writeHead(status, headers).end();
       };
@@ -40,9 +60,16 @@ export async function startReceiver() {
     url: (path: string) => `${base}${path}`,
     /** What it is sent at a path. */
     at: (path: string) => deliveries.filter((delivery) => delivery.path === path),
-    answer: (next: (path: string) => Answer) => { answer = next; },
-    hold: (which: (path: string) => boolean) => { holding = which; },
-    release: () => { holding = () => false; for (const reply of held.splice(0)) reply(); },
+    answer: (next: (path: string) => Answer) => {
+      answer = next;
+    },
+    hold: (which: (path: string) => boolean) => {
+      holding = which;
+    },
+    release: () => {
+      holding = () => false;
+      for (const reply of held.splice(0)) reply();
+    },
     async stop() {
       for (const reply of held.splice(0)) reply();
       server.closeAllConnections();
@@ -58,9 +85,11 @@ export function verifies(secret: string, delivery: Pick<Delivery, "headers" | "b
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
   const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
   const expected = Buffer.from(createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest("base64"));
-  return String(delivery.headers["webhook-signature"]).split(" ").some((signature) => {
-    const [version, value] = signature.split(",");
-    const given = Buffer.from(value ?? "");
-    return version === "v1" && given.length === expected.length && timingSafeEqual(given, expected);
-  });
+  return String(delivery.headers["webhook-signature"])
+    .split(" ")
+    .some((signature) => {
+      const [version, value] = signature.split(",");
+      const given = Buffer.from(value ?? "");
+      return version === "v1" && given.length === expected.length && timingSafeEqual(given, expected);
+    });
 }

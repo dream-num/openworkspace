@@ -43,9 +43,7 @@ test("resourceRoleProblems accepts valid module mappings covering every capabili
 test("resourceRoleProblems refuses a capability whose resource kind lacks a resourceRoles mapping", () => {
   const problems = resourceRoleProblems(
     [],
-    [
-      { id: "calendar.event.create", module: "calendar", acts: [{ act: "create", resource: "calendar.event" }] },
-    ],
+    [{ id: "calendar.event.create", module: "calendar", acts: [{ act: "create", resource: "calendar.event" }] }],
   );
   assert.equal(problems.length, 1);
   assert.match(problems[0], /calendar\.event/);
@@ -73,7 +71,16 @@ test("resourceRoleProblems refuses unknown grant resource kinds, duplicate mappi
     ],
     [],
   );
-  assert.ok(problems.some((p) => p.includes("invalid coreRole")), `expected invalid coreRole error: ${problems.join("; ")}`);
-  assert.ok(problems.some((p) => p.includes("mapped twice")), `expected duplicate mapping error: ${problems.join("; ")}`);
-  assert.ok(problems.some((p) => p.includes("not declared in platform/core/src/grant.ts")), `expected undeclared kind error: ${problems.join("; ")}`);
+  assert.ok(
+    problems.some((p) => p.includes("invalid coreRole")),
+    `expected invalid coreRole error: ${problems.join("; ")}`,
+  );
+  assert.ok(
+    problems.some((p) => p.includes("mapped twice")),
+    `expected duplicate mapping error: ${problems.join("; ")}`,
+  );
+  assert.ok(
+    problems.some((p) => p.includes("not declared in platform/core/src/grant.ts")),
+    `expected undeclared kind error: ${problems.join("; ")}`,
+  );
 });

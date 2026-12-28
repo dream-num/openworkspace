@@ -1,7 +1,7 @@
-import { lazy } from "react";
-import { platformSteps } from "@open-workspace/core/setup";
 import type { AdminPage } from "@open-workspace/client-core/admin";
 import { adminPrivilegeIds as ids } from "@open-workspace/core/admin-privileges";
+import { platformSteps } from "@open-workspace/core/setup";
+import { lazy } from "react";
 
 /**
  * Account › Interface (U8-4): lets organization administrators choose the workspace's installed interface pack

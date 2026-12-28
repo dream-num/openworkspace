@@ -4,11 +4,17 @@ import { expect, type Locator } from "@playwright/test";
 export async function fullscreenIcon(button: Locator) {
   const svg = button.locator("svg");
   await expect(svg).toBeVisible();
-  const icon = await svg.evaluate(node => {
+  const icon = await svg.evaluate((node) => {
     const box = node.getBoundingClientRect();
     const path = node.querySelector("path")!;
     const shape = path.getBoundingClientRect();
-    return { width: box.width, height: box.height, drawnWidth: shape.width, drawnHeight: shape.height, path: path.getAttribute("d") };
+    return {
+      width: box.width,
+      height: box.height,
+      drawnWidth: shape.width,
+      drawnHeight: shape.height,
+      path: path.getAttribute("d"),
+    };
   });
   expect(icon.width).toBe(icon.height);
   expect(icon.drawnWidth).toBeGreaterThan(0);

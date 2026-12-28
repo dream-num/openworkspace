@@ -1,6 +1,6 @@
-import type { DriveProvider, SourceEntry, SourceIdentity, SourceRef } from "@open-workspace/drive-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import type { DriveProvider, SourceEntry, SourceIdentity, SourceRef } from "@open-workspace/drive-contracts";
 import type { AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import type { Accounts } from "./accounts.ts";
 import { davUrl, nodesOf, PROPFIND, segmentsOf, type DavNode } from "./dav.ts";
@@ -32,7 +32,13 @@ export interface NextcloudOptions {
   transport?: Transport;
 }
 
-interface Session { address: string; account: string; name?: string; authorization: string; rules: AddressRules }
+interface Session {
+  address: string;
+  account: string;
+  name?: string;
+  authorization: string;
+  rules: AddressRules;
+}
 
 /** The header of a sign-in. A login with a colon or a control character could not be told from its password. */
 export function basic(login: string, password: string) {
@@ -42,15 +48,25 @@ export function basic(login: string, password: string) {
   return `Basic ${Buffer.from(`${login}:${password}`, "utf8").toString("base64")}`;
 }
 
-const connectHint = { hint: "Connect your Nextcloud account with nextcloud.account.connect, using an app password made in Nextcloud's security settings.", hintCapabilities: ["nextcloud.account.connect"] };
+const connectHint = {
+  hint: "Connect your Nextcloud account with nextcloud.account.connect, using an app password made in Nextcloud's security settings.",
+  hintCapabilities: ["nextcloud.account.connect"],
+};
 
 /** What an answer that is not a success means for the person. `what` names what was asked for. */
 function refusal(status: number, what: string): WorkspaceError {
-  if (status >= 300 && status < 400) return new WorkspaceError("not_configured", "Nextcloud answered with a redirect, which is not followed.", { hint: "An administrator checks the Nextcloud address in Admin: it is the address the server itself answers at." });
-  if (status === 401) return new WorkspaceError("not_configured", "Nextcloud no longer accepts your app password.", connectHint);
+  if (status >= 300 && status < 400)
+    return new WorkspaceError("not_configured", "Nextcloud answered with a redirect, which is not followed.", {
+      hint: "An administrator checks the Nextcloud address in Admin: it is the address the server itself answers at.",
+    });
+  if (status === 401)
+    return new WorkspaceError("not_configured", "Nextcloud no longer accepts your app password.", connectHint);
   if (status === 403) return new WorkspaceError("forbidden", `Nextcloud does not let you read ${what}.`);
-  if (status === 404) return new WorkspaceError("not_found", `Nextcloud has no ${what}, or it is not shared with you there.`);
-  return new WorkspaceError("unavailable", `Nextcloud failed to answer about ${what} (${status}).`, { retryable: status >= 500 });
+  if (status === 404)
+    return new WorkspaceError("not_found", `Nextcloud has no ${what}, or it is not shared with you there.`);
+  return new WorkspaceError("unavailable", `Nextcloud failed to answer about ${what} (${status}).`, {
+    retryable: status >= 500,
+  });
 }
 
 export function nextcloudDrive(options: NextcloudOptions) {
@@ -58,25 +74,59 @@ export function nextcloudDrive(options: NextcloudOptions) {
 
   /** The caller's own sign-in at the organization's Nextcloud, or the reason there is none. */
   async function session(as: ExecutionContext): Promise<Session> {
-    if (!await options.isOn(as.workspace)) throw new WorkspaceError("not_enabled", "Your organization has turned Nextcloud off.");
-    if (as.actor.kind === "system") throw new WorkspaceError("forbidden", "Nextcloud is read as a person, with their own account there.");
+    if (!(await options.isOn(as.workspace)))
+      throw new WorkspaceError("not_enabled", "Your organization has turned Nextcloud off.");
+    if (as.actor.kind === "system")
+      throw new WorkspaceError("forbidden", "Nextcloud is read as a person, with their own account there.");
     const address = await options.address(as.workspace);
-    if (!address) throw new WorkspaceError("not_configured", "Your organization has not said where its Nextcloud is.", { hint: "An administrator sets the Nextcloud address in Admin." });
+    if (!address)
+      throw new WorkspaceError("not_configured", "Your organization has not said where its Nextcloud is.", {
+        hint: "An administrator sets the Nextcloud address in Admin.",
+      });
     const binding = await options.accounts.read(as.workspace, as.actor.id);
     if (!binding) throw new WorkspaceError("not_configured", "Your Nextcloud account is not connected.", connectHint);
     // A sign-in goes only to the address it was verified at. A changed address asks everyone to connect again.
-    if (binding.address !== address) throw new WorkspaceError("not_configured", "Your organization's Nextcloud address changed since you connected your account.", connectHint);
-    return { address, account: binding.account, ...(binding.name ? { name: binding.name } : {}), authorization: basic(binding.login, binding.password), rules: await options.rules() };
+    if (binding.address !== address)
+      throw new WorkspaceError(
+        "not_configured",
+        "Your organization's Nextcloud address changed since you connected your account.",
+        connectHint,
+      );
+    return {
+      address,
+      account: binding.account,
+      ...(binding.name ? { name: binding.name } : {}),
+      authorization: basic(binding.login, binding.password),
+      rules: await options.rules(),
+    };
   }
 
-  const ask = (with_: Session, method: "GET" | "PROPFIND", url: string, more: { headers?: Record<string, string>; body?: string; signal?: AbortSignal } = {}) =>
-    transport({ method, url, rules: with_.rules, headers: { authorization: with_.authorization, ...more.headers }, ...(more.body !== undefined ? { body: more.body } : {}), ...(more.signal ? { signal: more.signal } : {}) });
+  const ask = (
+    with_: Session,
+    method: "GET" | "PROPFIND",
+    url: string,
+    more: { headers?: Record<string, string>; body?: string; signal?: AbortSignal } = {},
+  ) =>
+    transport({
+      method,
+      url,
+      rules: with_.rules,
+      headers: { authorization: with_.authorization, ...more.headers },
+      ...(more.body !== undefined ? { body: more.body } : {}),
+      ...(more.signal ? { signal: more.signal } : {}),
+    });
 
   /** The nodes a PROPFIND answers with. */
   async function propfind(with_: Session, segments: string[], depth: 0 | 1): Promise<DavNode[]> {
     const what = segments.at(-1) ?? "such folder";
-    const answer = await ask(with_, "PROPFIND", davUrl(with_.address, with_.account, segments), { headers: { depth: String(depth), "content-type": "application/xml; charset=utf-8", accept: "application/xml" }, body: PROPFIND });
-    if (answer.status !== 207) { answer.drop(); throw refusal(answer.status, what); }
+    const answer = await ask(with_, "PROPFIND", davUrl(with_.address, with_.account, segments), {
+      headers: { depth: String(depth), "content-type": "application/xml; charset=utf-8", accept: "application/xml" },
+      body: PROPFIND,
+    });
+    if (answer.status !== 207) {
+      answer.drop();
+      throw refusal(answer.status, what);
+    }
     return nodesOf(await textOf(answer), with_.address, with_.account);
   }
 
@@ -85,21 +135,38 @@ export function nextcloudDrive(options: NextcloudOptions) {
     const url = `${with_.address}/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json&shared_with_me=true&path=${encodeURIComponent(`/${node.path}`)}`;
     const answer = await ask(with_, "GET", url, { headers: { "ocs-apirequest": "true", accept: "application/json" } });
     // No share is listed under this path: the node lies inside a shared folder, whose limits its own properties carry.
-    if (answer.status === 404) { answer.drop(); return []; }
-    if (answer.status !== 200) { answer.drop(); throw refusal(answer.status, node.name); }
+    if (answer.status === 404) {
+      answer.drop();
+      return [];
+    }
+    if (answer.status !== 200) {
+      answer.drop();
+      throw refusal(answer.status, node.name);
+    }
     let data: unknown;
-    try { data = (JSON.parse(await textOf(answer)) as { ocs?: { data?: unknown } }).ocs?.data; } catch { data = undefined; }
+    try {
+      data = (JSON.parse(await textOf(answer)) as { ocs?: { data?: unknown } }).ocs?.data;
+    } catch {
+      data = undefined;
+    }
     // The limits of a share cannot be kept when they cannot be read.
-    if (!Array.isArray(data)) throw new WorkspaceError("unavailable", `Nextcloud's answer about the shares of ${node.name} could not be read.`);
-    return (data as OcsShare[]).filter((share) => share && typeof share === "object" && String(share.file_source) === node.fileId);
+    if (!Array.isArray(data))
+      throw new WorkspaceError("unavailable", `Nextcloud's answer about the shares of ${node.name} could not be read.`);
+    return (data as OcsShare[]).filter(
+      (share) => share && typeof share === "object" && String(share.file_source) === node.fileId,
+    );
   }
 
   function entryOf(node: DavNode, shares?: OcsShare[]): SourceEntry {
     if (!node.fileId) throw new WorkspaceError("unavailable", `Nextcloud did not say which file ${node.name} is.`);
     const described = shares ? sharesOf(shares) : [];
     return {
-      ref: { id: node.fileId, path: node.path }, name: node.name, container: node.container,
-      ...(node.mediaType ? { mediaType: node.mediaType } : {}), ...(node.size !== undefined ? { size: node.size } : {}), ...(node.modifiedAt !== undefined ? { modifiedAt: node.modifiedAt } : {}),
+      ref: { id: node.fileId, path: node.path },
+      name: node.name,
+      container: node.container,
+      ...(node.mediaType ? { mediaType: node.mediaType } : {}),
+      ...(node.size !== undefined ? { size: node.size } : {}),
+      ...(node.modifiedAt !== undefined ? { modifiedAt: node.modifiedAt } : {}),
       version: (node.etag ?? "").replace(/^W\//, "").replace(/^"(.*)"$/, "$1"),
       allowed: actionsOf({ ...node, ...(shares ? { shares } : {}) }),
       ...(described.length ? { shares: described } : {}),
@@ -114,7 +181,11 @@ export function nextcloudDrive(options: NextcloudOptions) {
     if (!node) throw new WorkspaceError("unavailable", `Nextcloud's answer does not describe ${segments.at(-1)}.`);
     // The path is where the file was. When another file is there now, it is not the one that was mounted.
     if (file.id !== undefined && node.fileId !== file.id) {
-      throw new WorkspaceError("conflict", `${node.name} is no longer the file that was mounted: it was moved or replaced in Nextcloud.`, { hint: "Mount the file again from where it is now." });
+      throw new WorkspaceError(
+        "conflict",
+        `${node.name} is no longer the file that was mounted: it was moved or replaced in Nextcloud.`,
+        { hint: "Mount the file again from where it is now." },
+      );
     }
     const shared = typeof node.permissions === "string" && node.permissions.includes("S");
     return entryOf(node, shared ? await sharesWithMe(with_, node) : undefined);
@@ -124,11 +195,25 @@ export function nextcloudDrive(options: NextcloudOptions) {
     id: "nextcloud",
     name: "Nextcloud",
     // What this step builds, and nothing it does not (CON-01): Drive switches the rest off.
-    supports: { read: true, write: false, conditionalWrite: false, locks: false, versions: false, shares: false, events: false, atomicMove: false },
+    supports: {
+      read: true,
+      write: false,
+      conditionalWrite: false,
+      locks: false,
+      versions: false,
+      shares: false,
+      events: false,
+      atomicMove: false,
+    },
     async identity(as): Promise<SourceIdentity | undefined> {
-      if (as.actor.kind === "system" || !await options.isOn(as.workspace)) return undefined;
-      const [address, binding] = await Promise.all([options.address(as.workspace), options.accounts.read(as.workspace, as.actor.id)]);
-      return binding && address && binding.address === address ? { account: binding.account, ...(binding.name ? { name: binding.name } : {}) } : undefined;
+      if (as.actor.kind === "system" || !(await options.isOn(as.workspace))) return undefined;
+      const [address, binding] = await Promise.all([
+        options.address(as.workspace),
+        options.accounts.read(as.workspace, as.actor.id),
+      ]);
+      return binding && address && binding.address === address
+        ? { account: binding.account, ...(binding.name ? { name: binding.name } : {}) }
+        : undefined;
     },
     async list(folder, as) {
       const with_ = await session(as);
@@ -136,25 +221,53 @@ export function nextcloudDrive(options: NextcloudOptions) {
       const path = segments.join("/");
       const nodes = await propfind(with_, segments, 1);
       const self = nodes.find((node) => node.path === path);
-      if (!self?.container) throw new WorkspaceError("invalid_input", `${segments.at(-1) ?? "That"} is not a folder in Nextcloud.`);
+      if (!self?.container)
+        throw new WorkspaceError("invalid_input", `${segments.at(-1) ?? "That"} is not a folder in Nextcloud.`);
       const prefix = path ? `${path}/` : "";
       // Only the folder's own children: what else an answer holds is not listed.
-      return nodes.filter((node) => node !== self && node.fileId && node.path.startsWith(prefix) && !node.path.slice(prefix.length).includes("/")).map((node) => entryOf(node));
+      return nodes
+        .filter(
+          (node) =>
+            node !== self &&
+            node.fileId &&
+            node.path.startsWith(prefix) &&
+            !node.path.slice(prefix.length).includes("/"),
+        )
+        .map((node) => entryOf(node));
     },
-    async stat(file, as) { return stat(await session(as), file); },
+    async stat(file, as) {
+      return stat(await session(as), file);
+    },
     async open(file, as, { limit, signal }) {
       const with_ = await session(as);
       const entry = await stat(with_, file);
       if (entry.container) throw new WorkspaceError("invalid_input", `${entry.name} is a folder.`);
       if (!entry.allowed.read) {
-        throw new WorkspaceError("forbidden", `Nextcloud does not let you read ${entry.name} here.`, { hint: "It is shared with you without permission to read or download it. Open it in Nextcloud, or ask whoever shared it." });
+        throw new WorkspaceError("forbidden", `Nextcloud does not let you read ${entry.name} here.`, {
+          hint: "It is shared with you without permission to read or download it. Open it in Nextcloud, or ask whoever shared it.",
+        });
       }
-      const tooLarge = () => new WorkspaceError("invalid_input", `${entry.name} is larger than ${Math.floor(limit / 1024 / 1024)} MB, the largest file this workspace opens.`);
+      const tooLarge = () =>
+        new WorkspaceError(
+          "invalid_input",
+          `${entry.name} is larger than ${Math.floor(limit / 1024 / 1024)} MB, the largest file this workspace opens.`,
+        );
       if (entry.size !== undefined && entry.size > limit) throw tooLarge();
-      const answer: Incoming = await ask(with_, "GET", davUrl(with_.address, with_.account, segmentsOf(entry.ref.path)), { ...(signal ? { signal } : {}) });
-      if (answer.status !== 200) { answer.drop(); throw refusal(answer.status, entry.name); }
+      const answer: Incoming = await ask(
+        with_,
+        "GET",
+        davUrl(with_.address, with_.account, segmentsOf(entry.ref.path)),
+        { ...(signal ? { signal } : {}) },
+      );
+      if (answer.status !== 200) {
+        answer.drop();
+        throw refusal(answer.status, entry.name);
+      }
       const announced = Number(answer.headers["content-length"]);
-      if (Number.isFinite(announced) && announced > limit) { answer.drop(); throw tooLarge(); }
+      if (Number.isFinite(announced) && announced > limit) {
+        answer.drop();
+        throw tooLarge();
+      }
       return { entry, bytes: bytesOf(answer, limit, entry.name) };
     },
   };
@@ -166,15 +279,42 @@ export function nextcloudDrive(options: NextcloudOptions) {
      * it comes from the server that checked the app password, never from what was typed.
      */
     async verify(address: string, login: string, password: string): Promise<SourceIdentity> {
-      const answer = await transport({ method: "GET", url: `${address}/ocs/v2.php/cloud/user?format=json`, rules: await options.rules(), headers: { authorization: basic(login, password), "ocs-apirequest": "true", accept: "application/json" } });
-      if (answer.status === 401 || answer.status === 403) { answer.drop(); throw new WorkspaceError("invalid_input", "Nextcloud did not accept that login name and app password."); }
-      if (answer.status !== 200) { answer.drop(); throw refusal(answer.status, "your account"); }
+      const answer = await transport({
+        method: "GET",
+        url: `${address}/ocs/v2.php/cloud/user?format=json`,
+        rules: await options.rules(),
+        headers: { authorization: basic(login, password), "ocs-apirequest": "true", accept: "application/json" },
+      });
+      if (answer.status === 401 || answer.status === 403) {
+        answer.drop();
+        throw new WorkspaceError("invalid_input", "Nextcloud did not accept that login name and app password.");
+      }
+      if (answer.status !== 200) {
+        answer.drop();
+        throw refusal(answer.status, "your account");
+      }
       let data: { id?: unknown; displayname?: unknown; "display-name"?: unknown } | undefined;
-      try { data = (JSON.parse(await textOf(answer, 64 * 1024)) as { ocs?: { data?: typeof data } }).ocs?.data; } catch { data = undefined; }
-      if (!data || typeof data.id !== "string" || !data.id || /[/\\\u0000-\u001f\u007f]/.test(data.id) || data.id === "." || data.id === "..") {
+      try {
+        data = (JSON.parse(await textOf(answer, 64 * 1024)) as { ocs?: { data?: typeof data } }).ocs?.data;
+      } catch {
+        data = undefined;
+      }
+      if (
+        !data ||
+        typeof data.id !== "string" ||
+        !data.id ||
+        /[/\\\u0000-\u001f\u007f]/.test(data.id) ||
+        data.id === "." ||
+        data.id === ".."
+      ) {
         throw new WorkspaceError("unavailable", "Nextcloud did not say whose sign-in that is.");
       }
-      const name = typeof data.displayname === "string" ? data.displayname : typeof data["display-name"] === "string" ? data["display-name"] : undefined;
+      const name =
+        typeof data.displayname === "string"
+          ? data.displayname
+          : typeof data["display-name"] === "string"
+            ? data["display-name"]
+            : undefined;
       return { account: data.id, ...(name ? { name } : {}) };
     },
   };

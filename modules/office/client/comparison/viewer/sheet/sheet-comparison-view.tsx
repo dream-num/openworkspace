@@ -1,9 +1,25 @@
-// Adapted for Open Workspace to use the installed Material Symbols.
-import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import type { IWorkbookData } from "@univerjs/core";
-import type { IUnitComparisonResult as UnitComparisonContext } from "../comparison-types.js";
 import { useT } from "@open-workspace/client-core/i18n";
 import { BookOpen, ChevronRight, Sigma as FunctionSquare, Table as Table2 } from "@open-workspace/client-core/ui/icons";
+import type { IWorkbookData } from "@univerjs/core";
+// Adapted for Open Workspace to use the installed Material Symbols.
+import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { structuralDiffItemsFromContext } from "../comparison-presentation.js";
+import type { IUnitComparisonResult as UnitComparisonContext } from "../comparison-types.js";
+import type { UnitComparisonUniverFactory } from "../comparison-types.js";
+import { useUnitComparisonViewerMessages, type IUnitComparisonViewerMessages } from "../i18n/messages.js";
+import { formatComparisonValue } from "../shared/comparison-value.js";
+import { DiffSidebarCollapseButton, DiffSidebarRail } from "../shared/diff-sidebar-rail.js";
+import { ComparisonPageTabs } from "../shared/scope-tabs.js";
+import { shouldClearDiffSidebarSelection } from "../shared/sidebar-selection.js";
+import { useEnsureSelectedDiffVisible } from "../shared/use-ensure-selected-diff-visible.js";
+import { cn } from "../ui/cn.js";
+import {
+  ReadonlyUniverWorkbookView,
+  type ReadonlyWorkbookControlledScroll,
+  type ReadonlyWorkbookControlledSelection,
+  type ReadonlyWorkbookScrollPayload,
+  type ReadonlyWorkbookSelectionPayload,
+} from "./readonly-workbook-pane.js";
 import {
   isWorkbookCompareDetailVisible,
   isWorkbookCompareResourceCategory,
@@ -31,26 +47,7 @@ import {
   type WorkbookCompareSidebarTreeLabels,
   type WorkbookCompareSidebarTreeNode,
 } from "./workbook-comparison-model.js";
-import { cn } from "../ui/cn.js";
-import {
-  useUnitComparisonViewerMessages,
-  type IUnitComparisonViewerMessages,
-} from "../i18n/messages.js";
-import { ComparisonPageTabs } from "../shared/scope-tabs.js";
-import { DiffSidebarCollapseButton, DiffSidebarRail } from "../shared/diff-sidebar-rail.js";
-import { formatComparisonValue } from "../shared/comparison-value.js";
-import { shouldClearDiffSidebarSelection } from "../shared/sidebar-selection.js";
-import { structuralDiffItemsFromContext } from "../comparison-presentation.js";
 import { WorkbookDiffFxStrip } from "./workbook-fx-strip.js";
-import { useEnsureSelectedDiffVisible } from "../shared/use-ensure-selected-diff-visible.js";
-import {
-  ReadonlyUniverWorkbookView,
-  type ReadonlyWorkbookControlledScroll,
-  type ReadonlyWorkbookControlledSelection,
-  type ReadonlyWorkbookScrollPayload,
-  type ReadonlyWorkbookSelectionPayload,
-} from "./readonly-workbook-pane.js";
-import type { UnitComparisonUniverFactory } from "../comparison-types.js";
 
 type DisplayMode = Extract<WorkbookCompareMode, "style" | "value">;
 type SidebarTab = "workbook" | "worksheet";
@@ -103,13 +100,9 @@ export function WorkbookDiffViewer(input: WorkbookDiffViewerProps): ReactElement
   if (input.compare.rightWorkbookData === null && input.compare.leftWorkbookData === null) {
     return (
       <section className="grid min-h-0 content-center gap-3 rounded-lg border border-border bg-card p-8 text-center">
-        <p className="m-0 text-[11px] font-bold uppercase text-muted-foreground">
-          {messages.workbookTitle}
-        </p>
+        <p className="m-0 text-[11px] font-bold text-muted-foreground uppercase">{messages.workbookTitle}</p>
         <h2 className="m-0 text-xl font-semibold">{messages.invalidPayloadTitle}</h2>
-        <p className="m-0 text-sm leading-normal text-muted-foreground">
-          {messages.invalidPayloadBody}
-        </p>
+        <p className="m-0 text-sm leading-normal text-muted-foreground">{messages.invalidPayloadBody}</p>
       </section>
     );
   }
@@ -131,9 +124,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const sidebarScrollRef = useEnsureSelectedDiffVisible<HTMLDivElement>(selectedItemId);
-  const [selectionSync, setSelectionSync] = useState<ReadonlyWorkbookControlledSelection | null>(
-    null,
-  );
+  const [selectionSync, setSelectionSync] = useState<ReadonlyWorkbookControlledSelection | null>(null);
   const [scrollSync, setScrollSync] = useState<ReadonlyWorkbookControlledScroll | null>(null);
   const [fxByPane, setFxByPane] = useState<WorkbookComparePaneFxStates>(EMPTY_PANE_FX_STATES);
   const diffModel = useMemo(
@@ -147,9 +138,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
       }),
     [displayMode, formulaOnly, input.compare.context, input.compare.leftWorkbookData, targetWorkbookData],
   );
-  const changedSheetOptions = diffModel.sheetOptions.filter(
-    (worksheet) => worksheet.status !== "default",
-  );
+  const changedSheetOptions = diffModel.sheetOptions.filter((worksheet) => worksheet.status !== "default");
   const selectedSheetId = resolveSelectedWorksheetId(
     {
       preferredSheetId: diffModel.preferredSheetId,
@@ -159,15 +148,18 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
   );
   const floatingItems = useMemo(
     () =>
-      formulaOnly ? [] : structuralDiffItemsFromContext(input.compare.context).filter(
-        (item) => item.entityType === "shape" || item.entityType === "chart",
-      ),
+      formulaOnly
+        ? []
+        : structuralDiffItemsFromContext(input.compare.context).filter(
+            (item) => item.entityType === "shape" || item.entityType === "chart",
+          ),
     [formulaOnly, input.compare.context],
   );
   const visibleChanges = useMemo(
-    () => projectSidebarItemsForDisplayMode(diffModel.items, displayMode).map((item) =>
-      localizeWorkbookCompareItem(item, messages),
-    ),
+    () =>
+      projectSidebarItemsForDisplayMode(diffModel.items, displayMode).map((item) =>
+        localizeWorkbookCompareItem(item, messages),
+      ),
     [diffModel.items, displayMode, messages],
   );
   const scopedItems = useMemo(
@@ -197,18 +189,14 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
       }),
     [diffModel, scopedItems, searchQuery, selectedSheetId, sidebarTab, sidebarTreeLabels],
   );
-  const visibleItemIds = useMemo(
-    () => new Set(collectWorkbookCompareSidebarItemIds(sidebarTree)),
-    [sidebarTree],
-  );
+  const visibleItemIds = useMemo(() => new Set(collectWorkbookCompareSidebarItemIds(sidebarTree)), [sidebarTree]);
   const selectedItem =
-    selectedItemId !== null && visibleItemIds.has(selectedItemId)
-      ? (localizedItemById[selectedItemId] ?? null)
-      : null;
-  const changeCounts = visibleChanges.reduce(
-    (counts, item) => ({ ...counts, [item.kind]: counts[item.kind] + 1 }),
-    { delete: 0, insert: 0, update: 0 },
-  );
+    selectedItemId !== null && visibleItemIds.has(selectedItemId) ? (localizedItemById[selectedItemId] ?? null) : null;
+  const changeCounts = visibleChanges.reduce((counts, item) => ({ ...counts, [item.kind]: counts[item.kind] + 1 }), {
+    delete: 0,
+    insert: 0,
+    update: 0,
+  });
   const selectedFxByPane = useMemo(
     () =>
       createWorkbookComparePaneFxStates({
@@ -270,10 +258,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
     setSelectionSync(target === null ? null : toControlledSelection(target, role));
   };
 
-  const handlePaneScrollChange = (
-    role: WorkbookComparePaneRole,
-    payload: ReadonlyWorkbookScrollPayload,
-  ): void => {
+  const handlePaneScrollChange = (role: WorkbookComparePaneRole, payload: ReadonlyWorkbookScrollPayload): void => {
     if (payload.sheetId !== selectedSheetId) {
       return;
     }
@@ -299,15 +284,15 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
             <span className="mt-0.5 h-9 w-1 shrink-0 rounded-full bg-primary shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-primary)_10%,transparent)]" />
             <div className="grid min-w-0 gap-1">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <p className="m-0 shrink-0 text-[10px] font-bold uppercase tracking-[0.09em] text-muted-foreground">
+                <p className="m-0 shrink-0 text-[10px] font-bold tracking-[0.09em] text-muted-foreground uppercase">
                   {messages.workbookTitle}
                 </p>
-                <h2 className="m-0 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[14px] font-semibold">
+                <h2 className="m-0 min-w-0 overflow-hidden text-[14px] font-semibold text-ellipsis whitespace-nowrap">
                   {input.unitLabel}
                 </h2>
                 <DiffSummaryPills counts={changeCounts} />
               </div>
-              <p className="m-0 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[11px] leading-tight text-muted-foreground">
+              <p className="m-0 min-w-0 overflow-hidden text-[11px] leading-tight text-ellipsis whitespace-nowrap text-muted-foreground">
                 {diffModel.summary.hasChanges ? messages.changeCount(visibleChanges.length) : messages.noItems}
               </p>
             </div>
@@ -328,21 +313,30 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
                 setSelectionSync(null);
               }}
             />
-            {displayMode === "value" && <button
-              aria-pressed={formulaOnly}
-              className={cn(
-                "inline-flex h-9 items-center rounded-lg border px-3 text-[12px] font-medium",
-                formulaOnly ? "border-primary/30 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground hover:bg-muted",
-              )}
-              type="button"
-              onClick={() => { setFormulaOnly(!formulaOnly); setSelectedItemId(null); }}
-            >{t("office.comparison.onlyFormula")}</button>}
+            {displayMode === "value" && (
+              <button
+                aria-pressed={formulaOnly}
+                className={cn(
+                  "inline-flex h-9 items-center rounded-lg border px-3 text-[12px] font-medium",
+                  formulaOnly
+                    ? "border-primary/30 bg-primary/10 text-primary"
+                    : "border-border bg-card text-muted-foreground hover:bg-muted",
+                )}
+                type="button"
+                onClick={() => {
+                  setFormulaOnly(!formulaOnly);
+                  setSelectedItemId(null);
+                }}
+              >
+                {t("office.comparison.onlyFormula")}
+              </button>
+            )}
             <button
               aria-pressed={showFormulaText || formulaOnly}
               disabled={formulaOnly || input.formulaPreview}
               title={input.formulaPreview ? t("office.comparison.draftFormulas") : undefined}
               className={cn(
-                "inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[12px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 showFormulaText || formulaOnly
                   ? "border-primary/30 bg-primary/10 text-primary"
                   : "border-border bg-card text-muted-foreground hover:bg-muted",
@@ -358,7 +352,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
       </header>
       <div
         className={cn(
-          "grid min-h-0 gap-px overflow-hidden bg-border oc-layout oc-sheets",
+          "oc-layout oc-sheets grid min-h-0 gap-px overflow-hidden bg-border",
           sidebarCollapsed
             ? "grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)]"
             : "grid-cols-[268px_minmax(0,1fr)_minmax(0,1fr)]",
@@ -398,7 +392,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
               </div>
               <input
                 aria-label={messages.searchChanges}
-                className="h-9 w-full rounded-lg border border-input bg-card px-3 text-[12px] text-foreground shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
+                className="h-9 w-full rounded-lg border border-input bg-card px-3 text-[12px] text-foreground shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
                 placeholder={messages.searchChanges}
                 type="search"
                 value={searchQuery}
@@ -407,10 +401,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
                 }}
               />
             </header>
-            <div
-              className="min-h-0 overflow-auto overscroll-contain px-3 py-3"
-              ref={sidebarScrollRef}
-            >
+            <div className="min-h-0 overflow-auto overscroll-contain px-3 py-3" ref={sidebarScrollRef}>
               {sidebarTree.length === 0 ? (
                 <div className="grid content-center gap-2 rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
                   <span>{messages.noItems}</span>
@@ -453,8 +444,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
           highlights={
             selectedSheetId === null
               ? []
-              : (diffModel.compareInfo.worksheets[selectedSheetId]?.presentation
-                  .baseRangeHighlights ?? [])
+              : (diffModel.compareInfo.worksheets[selectedSheetId]?.presentation.baseRangeHighlights ?? [])
           }
           selectedRange={selectedItem?.selection?.base ?? selectedItem?.range ?? null}
           selectedItem={selectedItem}
@@ -482,8 +472,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
           gapConfig={
             selectedSheetId === null
               ? null
-              : (diffModel.compareInfo.worksheets[selectedSheetId]?.presentation.currentGaps ??
-                null)
+              : (diffModel.compareInfo.worksheets[selectedSheetId]?.presentation.currentGaps ?? null)
           }
           fx={fxByPane.current}
           fxDiff={fxDiffByPane.current}
@@ -491,8 +480,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
           highlights={
             selectedSheetId === null
               ? []
-              : (diffModel.compareInfo.worksheets[selectedSheetId]?.presentation
-                  .currentRangeHighlights ?? [])
+              : (diffModel.compareInfo.worksheets[selectedSheetId]?.presentation.currentRangeHighlights ?? [])
           }
           selectedRange={selectedItem?.selection?.current ?? selectedItem?.range ?? null}
           selectedItem={selectedItem}
@@ -547,10 +535,10 @@ function DiffPane(input: {
       <header className="grid h-14 grid-cols-[minmax(124px,220px)_minmax(0,1fr)] items-center gap-3 border-b border-border bg-card px-3.5">
         {input.sourceControl ?? <DiffPaneRefLabel label={input.label} pane={input.pane} />}
         <div className="flex min-w-0 items-center justify-end gap-2">
-          <span className="shrink-0 rounded-full border border-border bg-muted/55 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+          <span className="shrink-0 rounded-full border border-border bg-muted/55 px-2 py-1 text-[9px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
             {messages.readOnly}
           </span>
-          <p className="m-0 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-right text-[12px] leading-tight text-muted-foreground">
+          <p className="m-0 min-w-0 overflow-hidden text-right text-[12px] leading-tight text-ellipsis whitespace-nowrap text-muted-foreground">
             {selectedItemText || messages.selectItemHint}
           </p>
         </div>
@@ -590,8 +578,7 @@ function DiffPane(input: {
             onScrollChange={input.onPaneScrollChange}
             onSelectionChange={input.onPaneSelectionChange}
             selectedKind={
-              input.selectedItem === null ||
-              isWorkbookCompareResourceCategory(input.selectedItem.category)
+              input.selectedItem === null || isWorkbookCompareResourceCategory(input.selectedItem.category)
                 ? null
                 : input.selectedItem.kind
             }
@@ -627,10 +614,7 @@ function SheetTabStrip(input: {
   );
 }
 
-function DiffPaneRefLabel(input: {
-  readonly label: string;
-  readonly pane: "base" | "target";
-}): ReactElement {
+function DiffPaneRefLabel(input: { readonly label: string; readonly pane: "base" | "target" }): ReactElement {
   const messages = useUnitComparisonViewerMessages();
   return (
     <div
@@ -641,16 +625,14 @@ function DiffPaneRefLabel(input: {
       <span
         className={cn(
           "size-2 shrink-0 rounded-full shadow-[0_0_0_3px_currentColor]",
-          input.pane === "base"
-            ? "text-diff-delete/15 bg-diff-delete"
-            : "text-diff-insert/15 bg-diff-insert",
+          input.pane === "base" ? "bg-diff-delete text-diff-delete/15" : "bg-diff-insert text-diff-insert/15",
         )}
       />
       <div className="grid min-w-0 gap-0.5">
-        <span className="text-[9px] font-bold uppercase leading-none text-muted-foreground">
+        <span className="text-[9px] leading-none font-bold text-muted-foreground uppercase">
           {messages.side[input.pane === "base" ? "left" : "right"]}
         </span>
-        <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-semibold leading-[1.1] text-foreground">
+        <span className="min-w-0 overflow-hidden text-[12px] leading-[1.1] font-semibold text-ellipsis whitespace-nowrap text-foreground">
           {input.label}
         </span>
       </div>
@@ -680,7 +662,7 @@ function CompactSegmentedControl<T extends string>(input: {
             key={option.value}
             aria-selected={input.value === option.value}
             className={cn(
-              "rounded-[7px] px-2.5 py-1.5 text-[12px] font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/25",
+              "rounded-[7px] px-2.5 py-1.5 text-[12px] font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/25",
               input.fullWidth && "min-w-0 flex-1 text-center",
               input.value === option.value && "bg-card text-foreground shadow-xs",
             )}
@@ -704,13 +686,13 @@ function DiffSummaryPills(input: {
   const messages = useUnitComparisonViewerMessages();
   return (
     <div className="flex items-center gap-1" aria-label={messages.summaryLabel}>
-      <span className="rounded-full border border-diff-insert/20 bg-diff-insert-muted/70 px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-diff-insert">
+      <span className="rounded-full border border-diff-insert/20 bg-diff-insert-muted/70 px-1.5 py-0.5 text-[9px] font-bold text-diff-insert tabular-nums">
         +{input.counts.insert}
       </span>
-      <span className="rounded-full border border-diff-delete/20 bg-diff-delete-muted/70 px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-diff-delete">
+      <span className="rounded-full border border-diff-delete/20 bg-diff-delete-muted/70 px-1.5 py-0.5 text-[9px] font-bold text-diff-delete tabular-nums">
         −{input.counts.delete}
       </span>
-      <span className="rounded-full border border-diff-update/20 bg-diff-update-muted/70 px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-diff-update">
+      <span className="rounded-full border border-diff-update/20 bg-diff-update-muted/70 px-1.5 py-0.5 text-[9px] font-bold text-diff-update tabular-nums">
         ~{input.counts.update}
       </span>
     </div>
@@ -726,9 +708,7 @@ function SidebarTreeNode(input: {
 }): ReactElement {
   const messages = useUnitComparisonViewerMessages();
   const hasChildren = Array.isArray(input.node.children) && input.node.children.length > 0;
-  const [expanded, setExpanded] = useState(
-    input.node.type === "root" || (input.node.children?.length ?? 0) <= 8,
-  );
+  const [expanded, setExpanded] = useState(input.node.type === "root" || (input.node.children?.length ?? 0) <= 8);
   const item = input.node.itemId === null ? null : (input.itemById[input.node.itemId] ?? null);
   const semanticText =
     item?.kind === "insert"
@@ -745,10 +725,8 @@ function SidebarTreeNode(input: {
         key={input.node.id}
         data-diff-sidebar-selected={input.node.itemId === input.selectedItemId ? "true" : undefined}
         className={cn(
-          "grid w-full grid-cols-[14px_minmax(0,1fr)] gap-x-2 rounded-md border-0 bg-transparent px-2 py-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/25",
-          input.node.itemId === input.selectedItemId
-            ? "bg-accent text-foreground"
-            : "hover:bg-accent/70",
+          "grid w-full grid-cols-[14px_minmax(0,1fr)] gap-x-2 rounded-md border-0 bg-transparent px-2 py-1.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/25",
+          input.node.itemId === input.selectedItemId ? "bg-accent text-foreground" : "hover:bg-accent/70",
         )}
         type="button"
         onClick={() => {
@@ -757,13 +735,8 @@ function SidebarTreeNode(input: {
           }
         }}
       >
-        <span
-          aria-hidden="true"
-          className={cn("mt-[6px] size-1.5 rounded-full bg-current", semanticText)}
-        />
-        <span className={cn("min-w-0 truncate text-[12px] font-medium", semanticText)}>
-          {input.node.label}
-        </span>
+        <span aria-hidden="true" className={cn("mt-[6px] size-1.5 rounded-full bg-current", semanticText)} />
+        <span className={cn("min-w-0 truncate text-[12px] font-medium", semanticText)}>{input.node.label}</span>
         {input.node.details.length > 0 ? (
           <span className="col-start-2 grid min-w-0 gap-0.5 text-[11px] text-muted-foreground">
             {input.node.details.slice(0, 4).map((detail, index) => (
@@ -781,8 +754,7 @@ function SidebarTreeNode(input: {
     );
   }
 
-  const RootIcon =
-    input.node.type === "root" && input.node.id === "root:workbook" ? BookOpen : Table2;
+  const RootIcon = input.node.type === "root" && input.node.id === "root:workbook" ? BookOpen : Table2;
   const containsSelectedItem =
     input.selectedItemId !== null && sidebarNodeContainsItem(input.node, input.selectedItemId);
   const open = input.forceOpen || expanded || containsSelectedItem;
@@ -830,15 +802,10 @@ function SidebarTreeNode(input: {
 }
 
 function sidebarNodeContainsItem(node: WorkbookCompareSidebarTreeNode, itemId: string): boolean {
-  return (
-    node.itemId === itemId ||
-    (node.children?.some((child) => sidebarNodeContainsItem(child, itemId)) ?? false)
-  );
+  return node.itemId === itemId || (node.children?.some((child) => sidebarNodeContainsItem(child, itemId)) ?? false);
 }
 
-function createSidebarTreeLabels(
-  viewerMessages: IUnitComparisonViewerMessages,
-): WorkbookCompareSidebarTreeLabels {
+function createSidebarTreeLabels(viewerMessages: IUnitComparisonViewerMessages): WorkbookCompareSidebarTreeLabels {
   const messages = viewerMessages.sheetTree;
   return {
     categories: {
@@ -906,9 +873,7 @@ function projectSidebarItemsForDisplayMode(
       return [item];
     }
 
-    const detailLines = item.detailLines.filter((detail) =>
-      isDetailVisibleForDisplayMode(detail, displayMode),
-    );
+    const detailLines = item.detailLines.filter((detail) => isDetailVisibleForDisplayMode(detail, displayMode));
     if (detailLines.length === 0) {
       return [];
     }
@@ -925,8 +890,7 @@ function projectSidebarItemsForDisplayMode(
 
 function hasCellDetailForDisplayMode(item: WorkbookCompareItem, displayMode: DisplayMode): boolean {
   return (
-    item.category === "cell" &&
-    item.detailLines.some((detail) => isDetailVisibleForDisplayMode(detail, displayMode))
+    item.category === "cell" && item.detailLines.some((detail) => isDetailVisibleForDisplayMode(detail, displayMode))
   );
 }
 
@@ -986,13 +950,9 @@ function buildProgrammaticSelectionKey(target: WorkbookCompareRangeTarget): stri
 }
 
 function buildProgrammaticScrollKey(target: WorkbookCompareScrollTarget): string {
-  return [
-    target.sheetId,
-    target.sheetViewStartRow,
-    target.sheetViewStartColumn,
-    target.offsetX,
-    target.offsetY,
-  ].join(":");
+  return [target.sheetId, target.sheetViewStartRow, target.sheetViewStartColumn, target.offsetX, target.offsetY].join(
+    ":",
+  );
 }
 
 function findCompareItemByCellSelection(input: {
@@ -1058,9 +1018,7 @@ function formatDetailTransition(
   detail: WorkbookCompareItem["detailLines"][number],
   messages: IUnitComparisonViewerMessages,
 ): string {
-  return `${detail.before ?? messages.sheetTree.emptyText} → ${
-    detail.after ?? messages.sheetTree.emptyText
-  }`;
+  return `${detail.before ?? messages.sheetTree.emptyText} → ${detail.after ?? messages.sheetTree.emptyText}`;
 }
 
 function localizeWorkbookCompareItem(
@@ -1081,9 +1039,7 @@ function localizeWorkbookCompareItem(
                 ? null
                 : formatComparisonValue(
                     detail.before,
-                    ["value", "formula"].includes(detail.semanticPath[0] ?? "")
-                      ? "text"
-                      : "unknown",
+                    ["value", "formula"].includes(detail.semanticPath[0] ?? "") ? "text" : "unknown",
                     { entityType: item.category, path: detail.semanticPath },
                     messages,
                   ),
@@ -1096,9 +1052,7 @@ function localizeWorkbookCompareItem(
                 ? null
                 : formatComparisonValue(
                     detail.after,
-                    ["value", "formula"].includes(detail.semanticPath[0] ?? "")
-                      ? "text"
-                      : "unknown",
+                    ["value", "formula"].includes(detail.semanticPath[0] ?? "") ? "text" : "unknown",
                     { entityType: item.category, path: detail.semanticPath },
                     messages,
                   ),
@@ -1108,10 +1062,7 @@ function localizeWorkbookCompareItem(
   };
 }
 
-function localizeWorkbookCompareTitle(
-  item: WorkbookCompareItem,
-  messages: IUnitComparisonViewerMessages,
-): string {
+function localizeWorkbookCompareTitle(item: WorkbookCompareItem, messages: IUnitComparisonViewerMessages): string {
   const title = messages.sheetTree.titles;
   const index = Number(item.titleParameters?.index ?? 0);
   const name = String(item.titleParameters?.name ?? item.sheetName ?? "");
@@ -1142,9 +1093,7 @@ function localizeWorkbookCompareTitle(
       return title.workbookRenamed;
     default:
       return (
-        item.title ||
-        (item.category === "worksheet" ? item.sheetName : undefined) ||
-        messages.entity(item.category)
+        item.title || (item.category === "worksheet" ? item.sheetName : undefined) || messages.entity(item.category)
       );
   }
 }
@@ -1172,10 +1121,8 @@ function projectFxPanes(
     (item) =>
       item.entityType === "cell" &&
       item.parentStableId === sheetId &&
-      (item.locations.left === null ||
-        item.locations.left.stableId === states.base.activeCellLabel) &&
-      (item.locations.right === null ||
-        item.locations.right.stableId === states.current.activeCellLabel),
+      (item.locations.left === null || item.locations.left.stableId === states.base.activeCellLabel) &&
+      (item.locations.right === null || item.locations.right.stableId === states.current.activeCellLabel),
   );
   const pane = (role: "base" | "current"): WorkbookCompareFxDiffPane => {
     const state = states[role];

@@ -1,11 +1,20 @@
-import { Select, SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
-  DEFAULT_HISTORY_OFF_EXPIRY_HOURS, defaultEphemeralPolicy,
-  type ChatPolicyView, type EphemeralPolicy, type ExternalPolicy, type FileSharingPolicy, type HistoryDefault, type HistoryToggleRole, type MessageTakeBackMode, type RetentionSweepResult, type ThirdPartyAppsPolicy,
+  DEFAULT_HISTORY_OFF_EXPIRY_HOURS,
+  defaultEphemeralPolicy,
+  type ChatPolicyView,
+  type EphemeralPolicy,
+  type ExternalPolicy,
+  type FileSharingPolicy,
+  type HistoryDefault,
+  type HistoryToggleRole,
+  type MessageTakeBackMode,
+  type RetentionSweepResult,
+  type ThirdPartyAppsPolicy,
 } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { Select, SelectControl } from "@open-workspace/client-core/ui/Select";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { chatApi } from "./api";
 
 /*
@@ -131,16 +140,23 @@ export function ChatPolicyPanel() {
         historyDefault,
         historyDefaultLocked,
         historyToggleAllowedBy,
-        historyOffExpiryHours: Math.min(168, Math.max(1, Math.floor(Number(historyOffExpiryHours) || DEFAULT_HISTORY_OFF_EXPIRY_HOURS))),
+        historyOffExpiryHours: Math.min(
+          168,
+          Math.max(1, Math.floor(Number(historyOffExpiryHours) || DEFAULT_HISTORY_OFF_EXPIRY_HOURS)),
+        ),
         messageExpiryDays: Math.max(0, Math.floor(Number(messageExpiryDays) || 0)),
-        emojiUploads, emojiReview,
+        emojiUploads,
+        emojiReview,
         autoAcceptInvitations,
         externalMessaging,
         externalSpaces,
         fileSharing,
         externalFileSharing,
         thirdPartyApps,
-        thirdPartyAppsAllowlist: allowlistText.split(/[,\n]/).map((entry) => entry.trim()).filter(Boolean),
+        thirdPartyAppsAllowlist: allowlistText
+          .split(/[,\n]/)
+          .map((entry) => entry.trim())
+          .filter(Boolean),
         messageTakeBack,
         recallWindowMinutes: clampRecallMinutes(recallWindowAmount, recallWindowUnit),
         recallReedit,
@@ -151,19 +167,43 @@ export function ChatPolicyPanel() {
         messageDeleteWindowMinutes: Math.min(10080, Math.max(0, Math.floor(Number(messageDeleteWindowMinutes) || 0))),
         ephemeral: {
           enabled: ephemeral.enabled,
-          minReadSeconds: Math.max(5, Math.floor(Number(ephemeral.minReadSeconds) || defaultEphemeralPolicy.minReadSeconds)),
-          maxReadSeconds: Math.max(5, Math.floor(Number(ephemeral.maxReadSeconds) || defaultEphemeralPolicy.maxReadSeconds)),
-          defaultReadSeconds: Math.max(5, Math.floor(Number(ephemeral.defaultReadSeconds) || defaultEphemeralPolicy.defaultReadSeconds)),
-          minUnreadSeconds: Math.max(60, Math.floor(Number(ephemeral.minUnreadSeconds) || defaultEphemeralPolicy.minUnreadSeconds)),
-          maxUnreadSeconds: Math.max(60, Math.floor(Number(ephemeral.maxUnreadSeconds) || defaultEphemeralPolicy.maxUnreadSeconds)),
-          defaultUnreadSeconds: Math.max(60, Math.floor(Number(ephemeral.defaultUnreadSeconds) || defaultEphemeralPolicy.defaultUnreadSeconds)),
+          minReadSeconds: Math.max(
+            5,
+            Math.floor(Number(ephemeral.minReadSeconds) || defaultEphemeralPolicy.minReadSeconds),
+          ),
+          maxReadSeconds: Math.max(
+            5,
+            Math.floor(Number(ephemeral.maxReadSeconds) || defaultEphemeralPolicy.maxReadSeconds),
+          ),
+          defaultReadSeconds: Math.max(
+            5,
+            Math.floor(Number(ephemeral.defaultReadSeconds) || defaultEphemeralPolicy.defaultReadSeconds),
+          ),
+          minUnreadSeconds: Math.max(
+            60,
+            Math.floor(Number(ephemeral.minUnreadSeconds) || defaultEphemeralPolicy.minUnreadSeconds),
+          ),
+          maxUnreadSeconds: Math.max(
+            60,
+            Math.floor(Number(ephemeral.maxUnreadSeconds) || defaultEphemeralPolicy.maxUnreadSeconds),
+          ),
+          defaultUnreadSeconds: Math.max(
+            60,
+            Math.floor(Number(ephemeral.defaultUnreadSeconds) || defaultEphemeralPolicy.defaultUnreadSeconds),
+          ),
         },
         linkCardsWorkspace,
         readReceipts,
         outsideLinkPreviews,
         outsideLinkPreviewsWithGuests,
-        linkPreviewBlockedDomains: blockedDomainsText.split(/[,\n]/).map((entry) => entry.trim()).filter(Boolean),
-        linkPreviewAllowedDomains: allowedDomainsText.split(/[,\n]/).map((entry) => entry.trim()).filter(Boolean),
+        linkPreviewBlockedDomains: blockedDomainsText
+          .split(/[,\n]/)
+          .map((entry) => entry.trim())
+          .filter(Boolean),
+        linkPreviewAllowedDomains: allowedDomainsText
+          .split(/[,\n]/)
+          .map((entry) => entry.trim())
+          .filter(Boolean),
         linkPreviewCacheMinutes: Math.min(10080, Math.max(0, Math.floor(Number(linkPreviewCacheMinutes) || 0))),
       });
       apply(updated);
@@ -188,310 +228,522 @@ export function ChatPolicyPanel() {
     }
   }
 
-  return <section className="ch-policy-panel" aria-labelledby="ch-policy-heading">
-    <h2 id="ch-policy-heading">{t("chat.policy.title")}</h2>
-    <p className="ad-lead">{t("chat.policy.lead")}</p>
-    {error && <p className="ad-error" role="alert">{error}</p>}
-    {saved && <p className="ad-message" role="status">{saved}</p>}
-    <form className="ch-policy-form" onSubmit={(event) => void save(event)}>
-      <div className="ch-policy-grid">
-        <label className="ch-policy-field">
-          <span>{t("chat.receipts.title")}</span>
-          <Select value={readReceipts} onChange={event => setReadReceipts(event.target.value as ChatPolicyView["readReceipts"])}>
-            <option value="personal">{t("chat.receipts.personal")}</option>
-            <option value="on">{t("chat.receipts.on")}</option>
-            <option value="off">{t("chat.receipts.off")}</option>
-          </Select>
-        </label>
-        <label className="ch-policy-field">
-          <span>{t("chat.policy.historyDefault")}</span>
-          <SelectControl value={historyDefault} onChange={(event) => setHistoryDefault(event.target.value as HistoryDefault)}>
-            <option value="on">{t("chat.policy.historyOn")}</option>
-            <option value="off">{t("chat.policy.historyOff")}</option>
-          </SelectControl>
-        </label>
-        <label className="ch-policy-field">
-          <span>{t("chat.policy.historyToggleAllowedBy")}</span>
-          <SelectControl value={historyToggleAllowedBy} onChange={(event) => setHistoryToggleAllowedBy(event.target.value as HistoryToggleRole)}>
-            <option value="participants">{t("chat.policy.historyToggleParticipants")}</option>
-            <option value="managers">{t("chat.policy.historyToggleManagers")}</option>
-            <option value="admins">{t("chat.policy.historyToggleAdmins")}</option>
-          </SelectControl>
-        </label>
-        <label className="ch-policy-field">
-          <span>{t("chat.policy.historyOffExpiryHours")}</span>
-          <input type="number" min={1} max={168} step={1} value={historyOffExpiryHours} onChange={(event) => setHistoryOffExpiryHours(Number(event.target.value))}/>
-        </label>
-        <label className="ch-policy-field">
-          <span>{t("chat.policy.messageExpiryDays")}</span>
-          <input type="number" min={0} step={1} value={messageExpiryDays} onChange={(event) => setMessageExpiryDays(Number(event.target.value))}/>
-        </label>
-        <label className="ch-policy-field">
-          <span>{t("chat.policy.externalMessaging")}</span>
-          <SelectControl value={externalMessaging} onChange={(event) => setExternalMessaging(event.target.value as ExternalPolicy)}>
-            <option value="anyone">{t("chat.policy.externalAnyone")}</option>
-            <option value="trusted_domains">{t("chat.policy.externalTrusted")}</option>
-            <option value="off">{t("chat.policy.externalOff")}</option>
-          </SelectControl>
-        </label>
-        <label className="ch-policy-field">
-          <span>{t("chat.policy.externalSpaces")}</span>
-          <SelectControl value={externalSpaces} onChange={(event) => setExternalSpaces(event.target.value as ExternalPolicy)}>
-            <option value="anyone">{t("chat.policy.externalAnyone")}</option>
-            <option value="trusted_domains">{t("chat.policy.externalTrusted")}</option>
-            <option value="off">{t("chat.policy.externalOff")}</option>
-          </SelectControl>
-        </label>
-        <label className="ch-policy-field">
-          <span>{t("chat.policy.fileSharing")}</span>
-          <SelectControl value={fileSharing} onChange={(event) => setFileSharing(event.target.value as FileSharingPolicy)}>
-            <option value="all">{t("chat.policy.fileSharingAll")}</option>
-            <option value="internal_only">{t("chat.policy.fileSharingInternalOnly")}</option>
-            <option value="off">{t("chat.policy.fileSharingOff")}</option>
-          </SelectControl>
-        </label>
-        <label className="ch-policy-field">
-          <span>{t("chat.policy.thirdPartyApps")}</span>
-          <SelectControl value={thirdPartyApps} onChange={(event) => setThirdPartyApps(event.target.value as ThirdPartyAppsPolicy)}>
-            <option value="allowed">{t("chat.policy.appsAllowed")}</option>
-            <option value="trusted_only">{t("chat.policy.appsTrustedOnly")}</option>
-            <option value="off">{t("chat.policy.appsOff")}</option>
-          </SelectControl>
-        </label>
-        <label className="ch-policy-field">
-          <span>{t("chat.policy.thirdPartyAppsAllowlist")}</span>
-          <input type="text" value={allowlistText} placeholder={t("chat.policy.thirdPartyAppsAllowlistHint")} onChange={(event) => setAllowlistText(event.target.value)}/>
-        </label>
-      </div>
-      <div className="ch-policy-checks">
-        <label className="ch-policy-check">
-          <input type="checkbox" role="switch" checked={historyDefaultLocked} onChange={(event) => setHistoryDefaultLocked(event.target.checked)}/>
-          <span>{t("chat.policy.historyLocked")}</span>
-        </label>
-        <label className="ch-policy-check">
-          <input type="checkbox" role="switch" checked={autoAcceptInvitations} onChange={(event) => setAutoAcceptInvitations(event.target.checked)}/>
-          <span>{t("chat.policy.autoAcceptInvitations")}</span>
-        </label>
-        <label className="ch-policy-check">
-          <input type="checkbox" role="switch" checked={emojiUploads} onChange={(event) => setEmojiUploads(event.target.checked)}/>
-          <span>{t("chat.policy.emojiUploads")}</span>
-        </label>
-        <label className="ch-policy-check">
-          <input type="checkbox" role="switch" checked={emojiReview} onChange={(event) => setEmojiReview(event.target.checked)}/>
-          <span>{t("chat.policy.emojiReview")}</span>
-        </label>
-        <label className="ch-policy-check">
-          <input type="checkbox" role="switch" checked={externalFileSharing} onChange={(event) => setExternalFileSharing(event.target.checked)}/>
-          <span>{t("chat.policy.externalFileSharing")}</span>
-        </label>
-      </div>
-      <fieldset className="ch-takeback-group">
-        <legend>{t("chat.policy.takeBack.title")}</legend>
-        <div className="ch-takeback-options">
-          <label className="ch-takeback-option">
-            <input type="radio" name="chat-message-take-back" value="remove" checked={messageTakeBack === "remove"} onChange={() => setMessageTakeBack("remove")}/>
-            <span>
-              <strong>{t("chat.policy.takeBack.removeLabel")}</strong>
-              <small>{t("chat.policy.takeBack.removeMeans")}</small>
-            </span>
+  return (
+    <section className="ch-policy-panel" aria-labelledby="ch-policy-heading">
+      <h2 id="ch-policy-heading">{t("chat.policy.title")}</h2>
+      <p className="ad-lead">{t("chat.policy.lead")}</p>
+      {error && (
+        <p className="ad-error" role="alert">
+          {error}
+        </p>
+      )}
+      {saved && (
+        <p className="ad-message" role="status">
+          {saved}
+        </p>
+      )}
+      <form className="ch-policy-form" onSubmit={(event) => void save(event)}>
+        <div className="ch-policy-grid">
+          <label className="ch-policy-field">
+            <span>{t("chat.receipts.title")}</span>
+            <Select
+              value={readReceipts}
+              onChange={(event) => setReadReceipts(event.target.value as ChatPolicyView["readReceipts"])}
+            >
+              <option value="personal">{t("chat.receipts.personal")}</option>
+              <option value="on">{t("chat.receipts.on")}</option>
+              <option value="off">{t("chat.receipts.off")}</option>
+            </Select>
           </label>
-          <label className="ch-takeback-option">
-            <input type="radio" name="chat-message-take-back" value="recall" checked={messageTakeBack === "recall"} onChange={() => setMessageTakeBack("recall")}/>
-            <span>
-              <strong>{t("chat.policy.takeBack.recallLabel")}</strong>
-              <small>{t("chat.policy.takeBack.recallMeans")}</small>
-            </span>
+          <label className="ch-policy-field">
+            <span>{t("chat.policy.historyDefault")}</span>
+            <SelectControl
+              value={historyDefault}
+              onChange={(event) => setHistoryDefault(event.target.value as HistoryDefault)}
+            >
+              <option value="on">{t("chat.policy.historyOn")}</option>
+              <option value="off">{t("chat.policy.historyOff")}</option>
+            </SelectControl>
+          </label>
+          <label className="ch-policy-field">
+            <span>{t("chat.policy.historyToggleAllowedBy")}</span>
+            <SelectControl
+              value={historyToggleAllowedBy}
+              onChange={(event) => setHistoryToggleAllowedBy(event.target.value as HistoryToggleRole)}
+            >
+              <option value="participants">{t("chat.policy.historyToggleParticipants")}</option>
+              <option value="managers">{t("chat.policy.historyToggleManagers")}</option>
+              <option value="admins">{t("chat.policy.historyToggleAdmins")}</option>
+            </SelectControl>
+          </label>
+          <label className="ch-policy-field">
+            <span>{t("chat.policy.historyOffExpiryHours")}</span>
+            <input
+              type="number"
+              min={1}
+              max={168}
+              step={1}
+              value={historyOffExpiryHours}
+              onChange={(event) => setHistoryOffExpiryHours(Number(event.target.value))}
+            />
+          </label>
+          <label className="ch-policy-field">
+            <span>{t("chat.policy.messageExpiryDays")}</span>
+            <input
+              type="number"
+              min={0}
+              step={1}
+              value={messageExpiryDays}
+              onChange={(event) => setMessageExpiryDays(Number(event.target.value))}
+            />
+          </label>
+          <label className="ch-policy-field">
+            <span>{t("chat.policy.externalMessaging")}</span>
+            <SelectControl
+              value={externalMessaging}
+              onChange={(event) => setExternalMessaging(event.target.value as ExternalPolicy)}
+            >
+              <option value="anyone">{t("chat.policy.externalAnyone")}</option>
+              <option value="trusted_domains">{t("chat.policy.externalTrusted")}</option>
+              <option value="off">{t("chat.policy.externalOff")}</option>
+            </SelectControl>
+          </label>
+          <label className="ch-policy-field">
+            <span>{t("chat.policy.externalSpaces")}</span>
+            <SelectControl
+              value={externalSpaces}
+              onChange={(event) => setExternalSpaces(event.target.value as ExternalPolicy)}
+            >
+              <option value="anyone">{t("chat.policy.externalAnyone")}</option>
+              <option value="trusted_domains">{t("chat.policy.externalTrusted")}</option>
+              <option value="off">{t("chat.policy.externalOff")}</option>
+            </SelectControl>
+          </label>
+          <label className="ch-policy-field">
+            <span>{t("chat.policy.fileSharing")}</span>
+            <SelectControl
+              value={fileSharing}
+              onChange={(event) => setFileSharing(event.target.value as FileSharingPolicy)}
+            >
+              <option value="all">{t("chat.policy.fileSharingAll")}</option>
+              <option value="internal_only">{t("chat.policy.fileSharingInternalOnly")}</option>
+              <option value="off">{t("chat.policy.fileSharingOff")}</option>
+            </SelectControl>
+          </label>
+          <label className="ch-policy-field">
+            <span>{t("chat.policy.thirdPartyApps")}</span>
+            <SelectControl
+              value={thirdPartyApps}
+              onChange={(event) => setThirdPartyApps(event.target.value as ThirdPartyAppsPolicy)}
+            >
+              <option value="allowed">{t("chat.policy.appsAllowed")}</option>
+              <option value="trusted_only">{t("chat.policy.appsTrustedOnly")}</option>
+              <option value="off">{t("chat.policy.appsOff")}</option>
+            </SelectControl>
+          </label>
+          <label className="ch-policy-field">
+            <span>{t("chat.policy.thirdPartyAppsAllowlist")}</span>
+            <input
+              type="text"
+              value={allowlistText}
+              placeholder={t("chat.policy.thirdPartyAppsAllowlistHint")}
+              onChange={(event) => setAllowlistText(event.target.value)}
+            />
           </label>
         </div>
-        {messageTakeBack === "recall" && <div className="ch-takeback-controls">
-          <div className="ch-takeback-window">
-            <label htmlFor="ch-recall-window-amount">{t("chat.policy.takeBack.windowLabel")}</label>
-            <div className="ch-takeback-window-inputs">
+        <div className="ch-policy-checks">
+          <label className="ch-policy-check">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={historyDefaultLocked}
+              onChange={(event) => setHistoryDefaultLocked(event.target.checked)}
+            />
+            <span>{t("chat.policy.historyLocked")}</span>
+          </label>
+          <label className="ch-policy-check">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={autoAcceptInvitations}
+              onChange={(event) => setAutoAcceptInvitations(event.target.checked)}
+            />
+            <span>{t("chat.policy.autoAcceptInvitations")}</span>
+          </label>
+          <label className="ch-policy-check">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={emojiUploads}
+              onChange={(event) => setEmojiUploads(event.target.checked)}
+            />
+            <span>{t("chat.policy.emojiUploads")}</span>
+          </label>
+          <label className="ch-policy-check">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={emojiReview}
+              onChange={(event) => setEmojiReview(event.target.checked)}
+            />
+            <span>{t("chat.policy.emojiReview")}</span>
+          </label>
+          <label className="ch-policy-check">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={externalFileSharing}
+              onChange={(event) => setExternalFileSharing(event.target.checked)}
+            />
+            <span>{t("chat.policy.externalFileSharing")}</span>
+          </label>
+        </div>
+        <fieldset className="ch-takeback-group">
+          <legend>{t("chat.policy.takeBack.title")}</legend>
+          <div className="ch-takeback-options">
+            <label className="ch-takeback-option">
               <input
-                id="ch-recall-window-amount"
-                type="number"
-                min={recallWindowUnit === "minutes" ? 2 : 1}
-                max={recallWindowUnit === "days" ? 7 : recallWindowUnit === "hours" ? 168 : 10080}
-                step={1}
-                value={recallWindowAmount}
-                onChange={(event) => setRecallWindowAmount(Number(event.target.value))}
+                type="radio"
+                name="chat-message-take-back"
+                value="remove"
+                checked={messageTakeBack === "remove"}
+                onChange={() => setMessageTakeBack("remove")}
               />
-              <SelectControl
-                aria-label={t("chat.policy.takeBack.windowUnit")}
-                value={recallWindowUnit}
-                onChange={(event) => changeRecallUnit(event.target.value as RecallWindowUnit)}
-              >
-                <option value="minutes">{t("chat.policy.takeBack.unitMinutes")}</option>
-                <option value="hours">{t("chat.policy.takeBack.unitHours")}</option>
-                <option value="days">{t("chat.policy.takeBack.unitDays")}</option>
-              </SelectControl>
+              <span>
+                <strong>{t("chat.policy.takeBack.removeLabel")}</strong>
+                <small>{t("chat.policy.takeBack.removeMeans")}</small>
+              </span>
+            </label>
+            <label className="ch-takeback-option">
+              <input
+                type="radio"
+                name="chat-message-take-back"
+                value="recall"
+                checked={messageTakeBack === "recall"}
+                onChange={() => setMessageTakeBack("recall")}
+              />
+              <span>
+                <strong>{t("chat.policy.takeBack.recallLabel")}</strong>
+                <small>{t("chat.policy.takeBack.recallMeans")}</small>
+              </span>
+            </label>
+          </div>
+          {messageTakeBack === "recall" && (
+            <div className="ch-takeback-controls">
+              <div className="ch-takeback-window">
+                <label htmlFor="ch-recall-window-amount">{t("chat.policy.takeBack.windowLabel")}</label>
+                <div className="ch-takeback-window-inputs">
+                  <input
+                    id="ch-recall-window-amount"
+                    type="number"
+                    min={recallWindowUnit === "minutes" ? 2 : 1}
+                    max={recallWindowUnit === "days" ? 7 : recallWindowUnit === "hours" ? 168 : 10080}
+                    step={1}
+                    value={recallWindowAmount}
+                    onChange={(event) => setRecallWindowAmount(Number(event.target.value))}
+                  />
+                  <SelectControl
+                    aria-label={t("chat.policy.takeBack.windowUnit")}
+                    value={recallWindowUnit}
+                    onChange={(event) => changeRecallUnit(event.target.value as RecallWindowUnit)}
+                  >
+                    <option value="minutes">{t("chat.policy.takeBack.unitMinutes")}</option>
+                    <option value="hours">{t("chat.policy.takeBack.unitHours")}</option>
+                    <option value="days">{t("chat.policy.takeBack.unitDays")}</option>
+                  </SelectControl>
+                </div>
+                <small className="ch-policy-note">{t("chat.policy.takeBack.windowHint")}</small>
+              </div>
+              <div className="ch-takeback-reedit">
+                <label className="ch-policy-check">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={recallReedit}
+                    onChange={(event) => setRecallReedit(event.target.checked)}
+                  />
+                  <span>{t("chat.policy.takeBack.reeditLabel")}</span>
+                </label>
+                {recallReedit && (
+                  <label className="ch-takeback-reedit-minutes">
+                    <span>{t("chat.policy.takeBack.reeditMinutesLabel")}</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={60}
+                      step={1}
+                      value={recallReeditMinutes}
+                      onChange={(event) => setRecallReeditMinutes(Number(event.target.value))}
+                    />
+                  </label>
+                )}
+              </div>
             </div>
-            <small className="ch-policy-note">{t("chat.policy.takeBack.windowHint")}</small>
+          )}
+          <p className="ch-policy-note">{t("chat.policy.takeBack.note")}</p>
+          <details className="ch-takeback-help">
+            <summary>{t("chat.policy.takeBack.helpSummary")}</summary>
+            <div className="ch-takeback-help-body">
+              <p>{t("chat.policy.takeBack.helpModes")}</p>
+              <p>{t("chat.policy.takeBack.helpDefaults")}</p>
+              <p>{t("chat.policy.takeBack.helpGuide")}</p>
+            </div>
+          </details>
+        </fieldset>
+        <fieldset className="ch-windows-group">
+          <legend>{t("chat.policy.windows.title")}</legend>
+          <div className="ch-policy-grid">
+            <div className="ch-takeback-controls">
+              <label className="ch-policy-check">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={messageEditEnabled}
+                  onChange={(event) => setMessageEditEnabled(event.target.checked)}
+                />
+                <span>{t("chat.policy.windows.editEnabled")}</span>
+              </label>
+              <label className="ch-policy-field">
+                <span>{t("chat.policy.windows.editWindowMinutes")}</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={10080}
+                  step={1}
+                  disabled={!messageEditEnabled}
+                  value={messageEditWindowMinutes}
+                  onChange={(event) => setMessageEditWindowMinutes(Number(event.target.value))}
+                />
+              </label>
+            </div>
+            <div className="ch-takeback-controls">
+              <label className="ch-policy-check">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={messageDeleteEnabled}
+                  onChange={(event) => setMessageDeleteEnabled(event.target.checked)}
+                />
+                <span>{t("chat.policy.windows.deleteEnabled")}</span>
+              </label>
+              <label className="ch-policy-field">
+                <span>{t("chat.policy.windows.deleteWindowMinutes")}</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={10080}
+                  step={1}
+                  disabled={!messageDeleteEnabled}
+                  value={messageDeleteWindowMinutes}
+                  onChange={(event) => setMessageDeleteWindowMinutes(Number(event.target.value))}
+                />
+              </label>
+            </div>
           </div>
-          <div className="ch-takeback-reedit">
+          <p className="ch-policy-note">{t("chat.policy.windows.note")}</p>
+        </fieldset>
+        <fieldset className="ch-ephemeral-group">
+          <legend>{t("chat.policy.ephemeral.title")}</legend>
+          <label className="ch-policy-check">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={ephemeral.enabled}
+              onChange={(event) => setEphemeral((current) => ({ ...current, enabled: event.target.checked }))}
+            />
+            <span>{t("chat.policy.ephemeral.enabled")}</span>
+          </label>
+          {ephemeral.enabled && (
+            <div className="ch-policy-grid">
+              <label className="ch-policy-field">
+                <span>{t("chat.policy.ephemeral.minRead")}</span>
+                <input
+                  type="number"
+                  min={5}
+                  max={604800}
+                  step={1}
+                  value={ephemeral.minReadSeconds}
+                  onChange={(event) =>
+                    setEphemeral((current) => ({ ...current, minReadSeconds: Number(event.target.value) }))
+                  }
+                />
+              </label>
+              <label className="ch-policy-field">
+                <span>{t("chat.policy.ephemeral.defaultRead")}</span>
+                <input
+                  type="number"
+                  min={5}
+                  max={2592000}
+                  step={1}
+                  value={ephemeral.defaultReadSeconds}
+                  onChange={(event) =>
+                    setEphemeral((current) => ({ ...current, defaultReadSeconds: Number(event.target.value) }))
+                  }
+                />
+              </label>
+              <label className="ch-policy-field">
+                <span>{t("chat.policy.ephemeral.maxRead")}</span>
+                <input
+                  type="number"
+                  min={5}
+                  max={2592000}
+                  step={1}
+                  value={ephemeral.maxReadSeconds}
+                  onChange={(event) =>
+                    setEphemeral((current) => ({ ...current, maxReadSeconds: Number(event.target.value) }))
+                  }
+                />
+              </label>
+              <label className="ch-policy-field">
+                <span>{t("chat.policy.ephemeral.minUnread")}</span>
+                <input
+                  type="number"
+                  min={60}
+                  max={2592000}
+                  step={1}
+                  value={ephemeral.minUnreadSeconds}
+                  onChange={(event) =>
+                    setEphemeral((current) => ({ ...current, minUnreadSeconds: Number(event.target.value) }))
+                  }
+                />
+              </label>
+              <label className="ch-policy-field">
+                <span>{t("chat.policy.ephemeral.defaultUnread")}</span>
+                <input
+                  type="number"
+                  min={60}
+                  max={2592000}
+                  step={1}
+                  value={ephemeral.defaultUnreadSeconds}
+                  onChange={(event) =>
+                    setEphemeral((current) => ({ ...current, defaultUnreadSeconds: Number(event.target.value) }))
+                  }
+                />
+              </label>
+              <label className="ch-policy-field">
+                <span>{t("chat.policy.ephemeral.maxUnread")}</span>
+                <input
+                  type="number"
+                  min={60}
+                  max={2592000}
+                  step={1}
+                  value={ephemeral.maxUnreadSeconds}
+                  onChange={(event) =>
+                    setEphemeral((current) => ({ ...current, maxUnreadSeconds: Number(event.target.value) }))
+                  }
+                />
+              </label>
+            </div>
+          )}
+          <p className="ch-policy-note">{t("chat.policy.ephemeral.note")}</p>
+        </fieldset>
+        <fieldset className="ch-link-policy-group">
+          <legend>{t("chat.policy.linkPreviews.title")}</legend>
+          <div className="ch-policy-grid">
             <label className="ch-policy-check">
-              <input type="checkbox" role="switch" checked={recallReedit} onChange={(event) => setRecallReedit(event.target.checked)}/>
-              <span>{t("chat.policy.takeBack.reeditLabel")}</span>
-            </label>
-            {recallReedit && <label className="ch-takeback-reedit-minutes">
-              <span>{t("chat.policy.takeBack.reeditMinutesLabel")}</span>
               <input
-                type="number"
-                min={1}
-                max={60}
-                step={1}
-                value={recallReeditMinutes}
-                onChange={(event) => setRecallReeditMinutes(Number(event.target.value))}
+                type="checkbox"
+                role="switch"
+                checked={linkCardsWorkspace}
+                onChange={(event) => setLinkCardsWorkspace(event.target.checked)}
               />
-            </label>}
-          </div>
-        </div>}
-        <p className="ch-policy-note">{t("chat.policy.takeBack.note")}</p>
-        <details className="ch-takeback-help">
-          <summary>{t("chat.policy.takeBack.helpSummary")}</summary>
-          <div className="ch-takeback-help-body">
-            <p>{t("chat.policy.takeBack.helpModes")}</p>
-            <p>{t("chat.policy.takeBack.helpDefaults")}</p>
-            <p>{t("chat.policy.takeBack.helpGuide")}</p>
-          </div>
-        </details>
-      </fieldset>
-      <fieldset className="ch-windows-group">
-        <legend>{t("chat.policy.windows.title")}</legend>
-        <div className="ch-policy-grid">
-          <div className="ch-takeback-controls">
+              <span>{t("chat.policy.linkPreviews.workspaceCards")}</span>
+            </label>
             <label className="ch-policy-check">
-              <input type="checkbox" role="switch" checked={messageEditEnabled} onChange={(event) => setMessageEditEnabled(event.target.checked)}/>
-              <span>{t("chat.policy.windows.editEnabled")}</span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={outsideLinkPreviews}
+                onChange={(event) => setOutsideLinkPreviews(event.target.checked)}
+              />
+              <span>{t("chat.policy.linkPreviews.outside")}</span>
+            </label>
+            <label className="ch-policy-check">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={outsideLinkPreviewsWithGuests}
+                onChange={(event) => setOutsideLinkPreviewsWithGuests(event.target.checked)}
+              />
+              <span>{t("chat.policy.linkPreviews.withGuests")}</span>
             </label>
             <label className="ch-policy-field">
-              <span>{t("chat.policy.windows.editWindowMinutes")}</span>
+              <span>{t("chat.policy.linkPreviews.cacheMinutes")}</span>
               <input
                 type="number"
                 min={0}
                 max={10080}
                 step={1}
-                disabled={!messageEditEnabled}
-                value={messageEditWindowMinutes}
-                onChange={(event) => setMessageEditWindowMinutes(Number(event.target.value))}
+                value={linkPreviewCacheMinutes}
+                onChange={(event) => setLinkPreviewCacheMinutes(Number(event.target.value))}
               />
-            </label>
-          </div>
-          <div className="ch-takeback-controls">
-            <label className="ch-policy-check">
-              <input type="checkbox" role="switch" checked={messageDeleteEnabled} onChange={(event) => setMessageDeleteEnabled(event.target.checked)}/>
-              <span>{t("chat.policy.windows.deleteEnabled")}</span>
             </label>
             <label className="ch-policy-field">
-              <span>{t("chat.policy.windows.deleteWindowMinutes")}</span>
+              <span>{t("chat.policy.linkPreviews.blockedDomains")}</span>
               <input
-                type="number"
-                min={0}
-                max={10080}
-                step={1}
-                disabled={!messageDeleteEnabled}
-                value={messageDeleteWindowMinutes}
-                onChange={(event) => setMessageDeleteWindowMinutes(Number(event.target.value))}
+                type="text"
+                value={blockedDomainsText}
+                placeholder={t("chat.policy.linkPreviews.domainsHint")}
+                onChange={(event) => setBlockedDomainsText(event.target.value)}
+              />
+            </label>
+            <label className="ch-policy-field">
+              <span>{t("chat.policy.linkPreviews.allowedDomains")}</span>
+              <input
+                type="text"
+                value={allowedDomainsText}
+                placeholder={t("chat.policy.linkPreviews.domainsHint")}
+                onChange={(event) => setAllowedDomainsText(event.target.value)}
               />
             </label>
           </div>
+        </fieldset>
+        {policy?.trustedDomainsOnly && <p className="ch-policy-note">{t("chat.policy.trustedDomainsActive")}</p>}
+        {policy?.identityAppAccess === "trusted" && (
+          <p className="ch-policy-note">{t("chat.policy.identityTrustedAppsActive")}</p>
+        )}
+        <div className="ch-policy-actions">
+          <button type="submit" className="ad-button primary" disabled={saving || !policy}>
+            {saving ? t("chat.policy.saving") : t("chat.policy.save")}
+          </button>
+          <button type="button" className="ad-button" disabled={sweeping} onClick={() => void runSweep(true)}>
+            {t("chat.policy.previewSweep")}
+          </button>
+          {confirmingSweep ? (
+            <>
+              <span className="ch-policy-note">{t("chat.policy.confirmSweepPrompt")}</span>
+              <button
+                type="button"
+                className="ad-button primary"
+                disabled={sweeping}
+                onClick={() => void runSweep(false)}
+              >
+                {t("chat.policy.confirmSweep")}
+              </button>
+              <button type="button" className="ad-button" disabled={sweeping} onClick={() => setConfirmingSweep(false)}>
+                {t("chat.cancel")}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="ad-button" disabled={sweeping} onClick={() => setConfirmingSweep(true)}>
+              {t("chat.policy.runSweep")}
+            </button>
+          )}
+          <a className="ad-link" href="#/admin/p/console.retention">
+            {t("chat.policy.openRetention")}
+          </a>
         </div>
-        <p className="ch-policy-note">{t("chat.policy.windows.note")}</p>
-      </fieldset>
-      <fieldset className="ch-ephemeral-group">
-        <legend>{t("chat.policy.ephemeral.title")}</legend>
-        <label className="ch-policy-check">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={ephemeral.enabled}
-            onChange={(event) => setEphemeral((current) => ({ ...current, enabled: event.target.checked }))}
-          />
-          <span>{t("chat.policy.ephemeral.enabled")}</span>
-        </label>
-        {ephemeral.enabled && <div className="ch-policy-grid">
-          <label className="ch-policy-field">
-            <span>{t("chat.policy.ephemeral.minRead")}</span>
-            <input type="number" min={5} max={604800} step={1} value={ephemeral.minReadSeconds}
-              onChange={(event) => setEphemeral((current) => ({ ...current, minReadSeconds: Number(event.target.value) }))}/>
-          </label>
-          <label className="ch-policy-field">
-            <span>{t("chat.policy.ephemeral.defaultRead")}</span>
-            <input type="number" min={5} max={2592000} step={1} value={ephemeral.defaultReadSeconds}
-              onChange={(event) => setEphemeral((current) => ({ ...current, defaultReadSeconds: Number(event.target.value) }))}/>
-          </label>
-          <label className="ch-policy-field">
-            <span>{t("chat.policy.ephemeral.maxRead")}</span>
-            <input type="number" min={5} max={2592000} step={1} value={ephemeral.maxReadSeconds}
-              onChange={(event) => setEphemeral((current) => ({ ...current, maxReadSeconds: Number(event.target.value) }))}/>
-          </label>
-          <label className="ch-policy-field">
-            <span>{t("chat.policy.ephemeral.minUnread")}</span>
-            <input type="number" min={60} max={2592000} step={1} value={ephemeral.minUnreadSeconds}
-              onChange={(event) => setEphemeral((current) => ({ ...current, minUnreadSeconds: Number(event.target.value) }))}/>
-          </label>
-          <label className="ch-policy-field">
-            <span>{t("chat.policy.ephemeral.defaultUnread")}</span>
-            <input type="number" min={60} max={2592000} step={1} value={ephemeral.defaultUnreadSeconds}
-              onChange={(event) => setEphemeral((current) => ({ ...current, defaultUnreadSeconds: Number(event.target.value) }))}/>
-          </label>
-          <label className="ch-policy-field">
-            <span>{t("chat.policy.ephemeral.maxUnread")}</span>
-            <input type="number" min={60} max={2592000} step={1} value={ephemeral.maxUnreadSeconds}
-              onChange={(event) => setEphemeral((current) => ({ ...current, maxUnreadSeconds: Number(event.target.value) }))}/>
-          </label>
-        </div>}
-        <p className="ch-policy-note">{t("chat.policy.ephemeral.note")}</p>
-      </fieldset>
-      <fieldset className="ch-link-policy-group">
-        <legend>{t("chat.policy.linkPreviews.title")}</legend>
-        <div className="ch-policy-grid">
-          <label className="ch-policy-check">
-            <input type="checkbox" role="switch" checked={linkCardsWorkspace} onChange={(event) => setLinkCardsWorkspace(event.target.checked)}/>
-            <span>{t("chat.policy.linkPreviews.workspaceCards")}</span>
-          </label>
-          <label className="ch-policy-check">
-            <input type="checkbox" role="switch" checked={outsideLinkPreviews} onChange={(event) => setOutsideLinkPreviews(event.target.checked)}/>
-            <span>{t("chat.policy.linkPreviews.outside")}</span>
-          </label>
-          <label className="ch-policy-check">
-            <input type="checkbox" role="switch" checked={outsideLinkPreviewsWithGuests} onChange={(event) => setOutsideLinkPreviewsWithGuests(event.target.checked)}/>
-            <span>{t("chat.policy.linkPreviews.withGuests")}</span>
-          </label>
-          <label className="ch-policy-field">
-            <span>{t("chat.policy.linkPreviews.cacheMinutes")}</span>
-            <input type="number" min={0} max={10080} step={1} value={linkPreviewCacheMinutes} onChange={(event) => setLinkPreviewCacheMinutes(Number(event.target.value))}/>
-          </label>
-          <label className="ch-policy-field">
-            <span>{t("chat.policy.linkPreviews.blockedDomains")}</span>
-            <input type="text" value={blockedDomainsText} placeholder={t("chat.policy.linkPreviews.domainsHint")} onChange={(event) => setBlockedDomainsText(event.target.value)}/>
-          </label>
-          <label className="ch-policy-field">
-            <span>{t("chat.policy.linkPreviews.allowedDomains")}</span>
-            <input type="text" value={allowedDomainsText} placeholder={t("chat.policy.linkPreviews.domainsHint")} onChange={(event) => setAllowedDomainsText(event.target.value)}/>
-          </label>
-        </div>
-      </fieldset>
-      {policy?.trustedDomainsOnly && <p className="ch-policy-note">{t("chat.policy.trustedDomainsActive")}</p>}
-      {policy?.identityAppAccess === "trusted" && <p className="ch-policy-note">{t("chat.policy.identityTrustedAppsActive")}</p>}
-      <div className="ch-policy-actions">
-        <button type="submit" className="ad-button primary" disabled={saving || !policy}>{saving ? t("chat.policy.saving") : t("chat.policy.save")}</button>
-        <button type="button" className="ad-button" disabled={sweeping} onClick={() => void runSweep(true)}>{t("chat.policy.previewSweep")}</button>
-        {confirmingSweep ? <>
-          <span className="ch-policy-note">{t("chat.policy.confirmSweepPrompt")}</span>
-          <button type="button" className="ad-button primary" disabled={sweeping} onClick={() => void runSweep(false)}>{t("chat.policy.confirmSweep")}</button>
-          <button type="button" className="ad-button" disabled={sweeping} onClick={() => setConfirmingSweep(false)}>{t("chat.cancel")}</button>
-        </> : <button type="button" className="ad-button" disabled={sweeping} onClick={() => setConfirmingSweep(true)}>{t("chat.policy.runSweep")}</button>}
-        <a className="ad-link" href="#/admin/p/console.retention">{t("chat.policy.openRetention")}</a>
-      </div>
-    </form>
-    {sweepResult && <p className="ad-message" role="status">
-      {t(sweepResult.dryRun ? "chat.policy.sweepPreviewResult" : "chat.policy.sweepResult", {
-        checked: sweepResult.checked,
-        removed: sweepResult.removed,
-        holds: sweepResult.preservedByHold,
-        rules: sweepResult.preservedByRule,
-      })}
-    </p>}
-  </section>;
+      </form>
+      {sweepResult && (
+        <p className="ad-message" role="status">
+          {t(sweepResult.dryRun ? "chat.policy.sweepPreviewResult" : "chat.policy.sweepResult", {
+            checked: sweepResult.checked,
+            removed: sweepResult.removed,
+            holds: sweepResult.preservedByHold,
+            rules: sweepResult.preservedByRule,
+          })}
+        </p>
+      )}
+    </section>
+  );
 }

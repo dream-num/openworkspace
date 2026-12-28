@@ -1,21 +1,31 @@
 export default {
-  "chat.agentDisputed.body": "Một thành viên đã đánh dấu câu trả lời của tác nhân trong không gian là sai. Hãy sửa câu trả lời trong chuỗi trò chuyện rồi đánh dấu là đã sửa.",
+  "chat.agentDisputed.body":
+    "Một thành viên đã đánh dấu câu trả lời của tác nhân trong không gian là sai. Hãy sửa câu trả lời trong chuỗi trò chuyện rồi đánh dấu là đã sửa.",
   "chat.agentDisputed.title": "Có ý kiến phản đối câu trả lời của tác nhân",
-  "chat.agentFlag.body": "Tác nhân của không gian đã đánh dấu một tin nhắn để người quản lý kiểm tra theo quy tắc của không gian.",
+  "chat.agentFlag.body":
+    "Tác nhân của không gian đã đánh dấu một tin nhắn để người quản lý kiểm tra theo quy tắc của không gian.",
   "chat.agentFlag.title": "Một tin nhắn có thể vi phạm quy tắc của không gian",
-  "chat.agentInactive.body": "Tác nhân của không gian đã tìm thấy {count, number} thành viên không hoạt động để người quản lý xem xét.",
+  "chat.agentInactive.body":
+    "Tác nhân của không gian đã tìm thấy {count, number} thành viên không hoạt động để người quản lý xem xét.",
   "chat.agentInactive.title": "Cần xem xét các thành viên không hoạt động trong không gian",
-  "chat.agentLimit.body": "Tác nhân đã đạt giới hạn tự đăng bài trong không gian. Các câu hỏi còn lại sẽ do thành viên trả lời.",
+  "chat.agentLimit.body":
+    "Tác nhân đã đạt giới hạn tự đăng bài trong không gian. Các câu hỏi còn lại sẽ do thành viên trả lời.",
   "chat.agentLimit.title": "Tác nhân của không gian tạm ngừng trả lời",
-  "chat.agentStopped.appointerLeft": "{agent} không còn hoạt động trong không gian vì người chỉ định đã rời đi hoặc không còn là người quản lý. Người quản lý khác có thể chỉ định tác nhân.",
-  "chat.agentStopped.expired": "Đã hết thời hạn chỉ định {agent} cho không gian. Người quản lý có thể chỉ định lại tác nhân.",
-  "chat.agentStopped.other": "{agent} không còn hoạt động trong không gian. Người quản lý có thể chỉ định lại tác nhân.",
-  "chat.agentStopped.stopped": "{agent} đã bị dừng và không còn hoạt động trong không gian. Người quản lý có thể chỉ định lại tác nhân.",
+  "chat.agentStopped.appointerLeft":
+    "{agent} không còn hoạt động trong không gian vì người chỉ định đã rời đi hoặc không còn là người quản lý. Người quản lý khác có thể chỉ định tác nhân.",
+  "chat.agentStopped.expired":
+    "Đã hết thời hạn chỉ định {agent} cho không gian. Người quản lý có thể chỉ định lại tác nhân.",
+  "chat.agentStopped.other":
+    "{agent} không còn hoạt động trong không gian. Người quản lý có thể chỉ định lại tác nhân.",
+  "chat.agentStopped.stopped":
+    "{agent} đã bị dừng và không còn hoạt động trong không gian. Người quản lý có thể chỉ định lại tác nhân.",
   "chat.agentStopped.title": "Tác nhân của không gian đã dừng",
-  "chat.answer.cannot": "Tôi không thể trả lời ở đây vì không phải ai trong không gian này cũng có quyền đọc nguồn cần thiết.",
+  "chat.answer.cannot":
+    "Tôi không thể trả lời ở đây vì không phải ai trong không gian này cũng có quyền đọc nguồn cần thiết.",
   "chat.answer.duplicate": "Câu hỏi này đã được nêu và thảo luận trước đây: {link}",
   "chat.answer.faq": "{answer}\n\nTừ câu hỏi thường gặp của không gian này: {link}",
-  "chat.answer.handover": "Tôi không tìm thấy câu trả lời trong các nguồn của không gian này. {who} có thể hỗ trợ về “{topic}”.",
+  "chat.answer.handover":
+    "Tôi không tìm thấy câu trả lời trong các nguồn của không gian này. {who} có thể hỗ trợ về “{topic}”.",
   "chat.answer.memory": "{notes}\n\nTừ bộ nhớ của không gian này.",
   "chat.answer.offTopic": "Câu hỏi này có thể phù hợp hơn với “{spaceName}”: {link}",
   "chat.answer.unknown": "Tôi không tìm thấy câu trả lời trong các nguồn của không gian này.",
@@ -43,7 +53,8 @@ export default {
   "chat.conclusion.decision": "Quyết định: {decision}",
   "chat.conclusion.heading": "Kết luận",
   "chat.conclusion.outcome": "Kết quả: {outcome}",
-  "chat.decisionLog.card": "Nhật ký của không gian này ghi ngày, người quyết định và chuỗi thảo luận của từng quyết định. Thành viên có thể chỉnh sửa.",
+  "chat.decisionLog.card":
+    "Nhật ký của không gian này ghi ngày, người quyết định và chuỗi thảo luận của từng quyết định. Thành viên có thể chỉnh sửa.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · Người quyết định: {by}} other {}} · {link}",
   "chat.decisionLog.title": "Nhật ký quyết định · {space}",
   "chat.digest.daily": "Tóm tắt ngày · {period}",
@@ -54,7 +65,8 @@ export default {
   "chat.digest.weekly": "Tóm tắt tuần · {period}",
   "chat.digestReady.body": "Mở không gian để đọc bản tổng hợp của tác nhân. Chỉ bạn mới xem được nội dung này.",
   "chat.digestReady.title": "Bản tin tổng hợp của không gian đã sẵn sàng",
-  "chat.faqProposed.body": "Tác nhân của không gian đề xuất thêm một chuỗi trò chuyện đã giải quyết vào mục câu hỏi thường gặp. Hãy chấp nhận hoặc xóa đề xuất trong phần cài đặt tác nhân của không gian.",
+  "chat.faqProposed.body":
+    "Tác nhân của không gian đề xuất thêm một chuỗi trò chuyện đã giải quyết vào mục câu hỏi thường gặp. Hãy chấp nhận hoặc xóa đề xuất trong phần cài đặt tác nhân của không gian.",
   "chat.faqProposed.title": "Có đề xuất câu hỏi thường gặp",
   "chat.meeting.actions": "Việc cần làm:",
   "chat.meeting.agenda": "Chương trình họp:\n{agenda}",
@@ -67,9 +79,11 @@ export default {
   "chat.meeting.minutesTitle": "Biên bản · {title}",
   "chat.meeting.next": "Xem lại câu hỏi còn bỏ ngỏ trong luồng và thống nhất bước tiếp theo",
   "chat.meeting.noHighlights": "Biên bản cuộc họp đã sẵn sàng ở bên dưới.",
-  "chat.meeting.noSlots": "Không tìm thấy giờ trống chung trong giờ làm việc của mọi người ở khoảng này. Hãy mở rộng khoảng tìm kiếm hoặc rút ngắn cuộc họp.",
+  "chat.meeting.noSlots":
+    "Không tìm thấy giờ trống chung trong giờ làm việc của mọi người ở khoảng này. Hãy mở rộng khoảng tìm kiếm hoặc rút ngắn cuộc họp.",
   "chat.meeting.now": "“{title}” đang bắt đầu.",
-  "chat.meeting.poll": "Giờ đề xuất cho “{title}” ({minutes, number} phút). Hãy bình chọn giờ phù hợp để người tổ chức xác nhận:",
+  "chat.meeting.poll":
+    "Giờ đề xuất cho “{title}” ({minutes, number} phút). Hãy bình chọn giờ phù hợp để người tổ chức xác nhận:",
   "chat.meeting.reminder": "Nhắc nhở: “{title}” sẽ bắt đầu sau {minutes, number} phút.",
   "chat.poll.anonymousTotal": "Số người bình chọn ẩn danh: {count, number}",
   "chat.poll.closed": "**Đã đóng bình chọn**: {question}",
@@ -99,7 +113,8 @@ export default {
   "chat.secretary.send": "Gửi câu trả lời của {name} đến {destination}",
   "chat.secretary.single": "Chọn một đáp án",
   "chat.secretary.survey": "Bắt đầu khảo sát của {name} trong {destination}",
-  "chat.server.notConfigured": "Tổ chức chưa có máy chủ tin nhắn. Quản trị viên có thể thiết lập trong Quản trị › Ứng dụng › Trò chuyện.",
+  "chat.server.notConfigured":
+    "Tổ chức chưa có máy chủ tin nhắn. Quản trị viên có thể thiết lập trong Quản trị › Ứng dụng › Trò chuyện.",
   "chat.spaceAgent.defaultName": "Trợ lý nhóm",
   "chat.standup.blockerQuestion": "Có vướng mắc nào không?",
   "chat.standup.blockers": "**Vướng mắc**",
@@ -112,15 +127,19 @@ export default {
   "chat.standup.title": "**Họp nhanh hằng ngày · {date}**",
   "chat.standup.today": "Hôm nay bạn đang làm gì?",
   "chat.standup.yesterday": "Hôm qua bạn đã hoàn thành việc gì?",
-  "chat.summary.access": "Quyền truy cập của bạn vào cuộc trò chuyện này đã thay đổi khi tạo bản tóm tắt. Hãy yêu cầu lại.",
+  "chat.summary.access":
+    "Quyền truy cập của bạn vào cuộc trò chuyện này đã thay đổi khi tạo bản tóm tắt. Hãy yêu cầu lại.",
   "chat.summary.attachment": "Quyền truy cập vào tệp đính kèm đã thay đổi khi tạo bản tóm tắt. Hãy yêu cầu lại.",
   "chat.summary.conversation": "Để tóm tắt cuộc trò chuyện cần dịch vụ mô hình AI mà máy chủ này không có.",
   "chat.summary.digest": "Để tạo bản tóm tắt cần dịch vụ mô hình AI mà máy chủ này không có.",
-  "chat.summary.duty": "Tác nhân của không gian này không tạo tóm tắt. Người quản lý có thể bật trong phần cài đặt tác nhân của không gian.",
+  "chat.summary.duty":
+    "Tác nhân của không gian này không tạo tóm tắt. Người quản lý có thể bật trong phần cài đặt tác nhân của không gian.",
   "chat.summary.encrypted": "Máy chủ không thể tóm tắt cuộc trò chuyện được mã hóa.",
   "chat.summary.ephemeral": "Máy chủ không thể tóm tắt cuộc trò chuyện tạm thời.",
-  "chat.summary.file": "Quyền truy cập của bạn vào tệp đính kèm đã thay đổi khi tạo bản tóm tắt nội dung mới. Hãy yêu cầu lại.",
-  "chat.summary.membership": "Tư cách thành viên của bạn trong không gian này đã thay đổi khi tạo bản tóm tắt. Hãy yêu cầu lại.",
+  "chat.summary.file":
+    "Quyền truy cập của bạn vào tệp đính kèm đã thay đổi khi tạo bản tóm tắt nội dung mới. Hãy yêu cầu lại.",
+  "chat.summary.membership":
+    "Tư cách thành viên của bạn trong không gian này đã thay đổi khi tạo bản tóm tắt. Hãy yêu cầu lại.",
   "chat.summary.models": "Để tóm tắt nội dung mới cần dịch vụ mô hình AI mà máy chủ này không có.",
   "chat.summary.space": "Bạn có thể xem bản tóm tắt trong không gian không mã hóa có tác nhân tạo tóm tắt.",
   "chat.survey.anonymous": "**Khảo sát ẩn danh**: {title}",
@@ -137,7 +156,8 @@ export default {
   "chat.tasks.finish": "Khi hoàn thành, hãy thả ✅ hoặc trả lời “{reply}”.",
   "chat.tasks.late": "Nhắc {mention}: “{title}” đã quá hạn.",
   "chat.tasks.overdue": "Quá hạn",
-  "chat.tasks.proposed": "Tôi đã đề xuất “{title}” cho {owner}. Sau khi {owner} xác nhận, việc này sẽ xuất hiện trên bảng nhiệm vụ của không gian này.",
+  "chat.tasks.proposed":
+    "Tôi đã đề xuất “{title}” cho {owner}. Sau khi {owner} xác nhận, việc này sẽ xuất hiện trên bảng nhiệm vụ của không gian này.",
   "chat.tasks.reply": "xong",
   "chat.tasks.weekly": "Nhiệm vụ chưa hoàn thành · {period}",
   "chat.todoReminder.before": "Lời nhắc: {title} sắp đến hạn",

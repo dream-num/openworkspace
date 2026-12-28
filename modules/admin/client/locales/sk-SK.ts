@@ -36,7 +36,8 @@ export default {
   "admin.notices.irreversible": "Odoslanie je nezvratné. Zrušte ho a upravte text alebo príjemcov.",
   "admin.notices.uncertain": "Odoslanie nepotvrdené. Pred ďalším oznamom skontrolujte odoslané.",
   "admin.review.reload": "Overiť znova",
-  "admin.review.jobs": "Členovia stratia aplikáciu a nástroje. Úlohy sa zastavia pri ďalšom kroku. Hotové úkony zostanú. Počet bežiacich úloh nie je známy.",
+  "admin.review.jobs":
+    "Členovia stratia aplikáciu a nástroje. Úlohy sa zastavia pri ďalšom kroku. Hotové úkony zostanú. Počet bežiacich úloh nie je známy.",
   "admin.review.consumers": "Služby používajúce rozhrania · {names}",
   "admin.review.none": "Žiadne uvedené",
   "admin.review.saving": "Uplatňuje sa…",
@@ -49,14 +50,17 @@ export default {
   "admin.review.visibility": "Ovplyvní členov, nástroje a plánované úlohy. Zapnutie neudelí ani neobnoví práva.",
   "admin.review.onlyEnabled": "Len aktívne balíky",
   "admin.phone.memberColumn": "Člen",
-  "admin.phone.memberHint": "Vyberte člena na priradenie klapky. Číslo môžete upraviť tu. Pred nastavením externej linky zmeny uložte.",
+  "admin.phone.memberHint":
+    "Vyberte člena na priradenie klapky. Číslo môžete upraviť tu. Pred nastavením externej linky zmeny uložte.",
   "admin.phone.direct": "Priama linka",
   "admin.phone.permission": "Odchádzajúce hovory",
   "admin.phone.setupLine": "Nastaviť linku",
   "admin.phone.accessFor": "Externé linky pre {name}",
-  "admin.phone.keepRoute": "Ponechajte aspoň jednu osobu na prijímanie alebo vytáčanie hovorov. Priradenie zmeníte cez Spravovať.",
+  "admin.phone.keepRoute":
+    "Ponechajte aspoň jednu osobu na prijímanie alebo vytáčanie hovorov. Priradenie zmeníte cez Spravovať.",
   "admin.phone.saveFirst": "Pred nastavením externých liniek zmeny uložte alebo zrušte.",
-  "admin.phone.deploy": "Požiadajte správcu o nastavenie počúvania SIP a povolených sietí a reštart služby. Potom obnovte stav linky.",
+  "admin.phone.deploy":
+    "Požiadajte správcu o nastavenie počúvania SIP a povolených sietí a reštart služby. Potom obnovte stav linky.",
   "admin.phone.unlink": "Pred odstránením klapky odpojte člena od externých liniek.",
   "admin.phone.allowedPrefixes": "Povolené predvoľby",
   "admin.phone.internalOnly": "Iba interné",
@@ -71,8 +75,10 @@ export default {
   "admin.phone.checkNumbers": "Potvrďte čísla klapiek",
   "admin.phone.numberHint": "Navrhnuté čísla ponechajte alebo upravte. Uložením zapnete interné hovory bez operátora.",
   "admin.phone.setUp": "Klapky sú nastavené",
-  "admin.phone.tryHint": "Požiadajte kolegu, aby sa prihlásil na inom zariadení. V službe Meet otvorte Hovory, vytočte jeho klapku a skontrolujte, či sa navzájom počujete.",
-  "admin.phone.askHint": "Požiadajte dvoch členov s klapkami, aby sa prihlásili a zavolali si v službe Meet. Ak chcete volať z tohto účtu, prideľte si klapku.",
+  "admin.phone.tryHint":
+    "Požiadajte kolegu, aby sa prihlásil na inom zariadení. V službe Meet otvorte Hovory, vytočte jeho klapku a skontrolujte, či sa navzájom počujete.",
+  "admin.phone.askHint":
+    "Požiadajte dvoch členov s klapkami, aby sa prihlásili a zavolali si v službe Meet. Ak chcete volať z tohto účtu, prideľte si klapku.",
   "admin.phone.openCalls": "Otvoriť hovory",
   "admin.phone.done": "Hotovo",
   "admin.phone.formatExtension": "Zadajte 4 až 8 číslic bez úvodnej nuly.",
@@ -87,12 +93,15 @@ export default {
   "admin.phone.network": "Nastavenia schôdzí a diagnostika siete",
   "admin.phone.rosterError": "Zamestnancov sa nepodarilo načítať.",
   "admin.phone.addNumber": "Pridať číslo",
-  "admin.phone.reuse": "Znova použite toto pripojenie a jeho prihlasovacie údaje. Povolenia pre prichádzajúce a odchádzajúce hovory na novom čísle nastavte samostatne.",
-  "admin.phone.affects": "Zmeny pripojenia sa vzťahujú aj na ďalšie čísla ({count}). Každé číslo si zachová vlastné povolenia.",
+  "admin.phone.reuse":
+    "Znova použite toto pripojenie a jeho prihlasovacie údaje. Povolenia pre prichádzajúce a odchádzajúce hovory na novom čísle nastavte samostatne.",
+  "admin.phone.affects":
+    "Zmeny pripojenia sa vzťahujú aj na ďalšie čísla ({count}). Každé číslo si zachová vlastné povolenia.",
   "admin.phone.auto": "Automaticky · podľa operátora",
   "admin.phone.srtp": "Vyžadovať šifrovaný zvuk (SRTP)",
   "admin.phone.plain": "Nešifrovaný RTP",
-  "admin.phone.needTls": "Požiadajte správcu systému, aby nastavil adresu na prijímanie pripojení TLS a certifikát pre prichádzajúce hovory.",
+  "admin.phone.needTls":
+    "Požiadajte správcu systému, aby nastavil adresu na prijímanie pripojení TLS a certifikát pre prichádzajúce hovory.",
   "admin.phone.region": "Čísla bez predvoľby krajiny",
   "admin.phone.global": "Uviesť predvoľbu krajiny",
   "admin.phone.us": "Severná Amerika (+1)",
@@ -100,35 +109,45 @@ export default {
   "admin.phone.ringGroup": "Vyzváňať súčasne",
   "admin.phone.routeHint": "Vyberte členov, ktorým pri volaní na toto číslo zazvoní telefón súčasne.",
   "admin.phone.callerHint": "Vyberte, kto môže volať z tohto čísla, a nastavte povolené ciele a limity hovorov.",
-  "admin.phone.firstAnswer": "Vyberte ďalších členov. Hovor prijme ten, kto zdvihne ako prvý. Ak niekto hovor odmietne, prestane zvoniť len jeho telefón.",
+  "admin.phone.firstAnswer":
+    "Vyberte ďalších členov. Hovor prijme ten, kto zdvihne ako prvý. Ak niekto hovor odmietne, prestane zvoniť len jeho telefón.",
   "admin.phone.diagnostics": "Testy a diagnostika",
   "admin.phone.probe": "Signalizácia SIP",
   "admin.phone.authorized": "Členovia s povolením volať · {count}",
-  "admin.phone.noDial": "Požiadavka OPTIONS kontroluje iba signalizáciu. Niektorí operátori na ňu nereagujú. Pri tejto kontrole sa nikdy neuskutoční hovor.",
+  "admin.phone.noDial":
+    "Požiadavka OPTIONS kontroluje iba signalizáciu. Niektorí operátori na ňu nereagujú. Pri tejto kontrole sa nikdy neuskutoční hovor.",
   "admin.phone.checkSip": "Skontrolovať signalizáciu",
   "admin.phone.noResponse": "Bez odpovede · {time}",
   "admin.phone.testNumber": "Cieľové číslo na test",
   "admin.phone.preview": "Skontrolovať v Meet",
-  "admin.phone.charge": "V službe Meet skontrolujte cieľové číslo a identifikáciu volajúceho. Hovor môže byť spoplatnený.",
-  "admin.phone.receiveTest": "Zavolajte na číslo {number} z iného telefónu. Prijmite hovor v službe Meet a overte, či sa navzájom počujete.",
-  "admin.phone.telnyxSteps": "V službe Telnyx priraďte toto číslo a aktívny profil Outbound Voice Profile k rovnakému pripojeniu. Skontrolujte nastavenie Allowed Destinations a prípadné obmedzenia skúšobnej verzie.",
-  "admin.phone.twilioSteps": "V službe Twilio skontrolujte číslo priradené k trunku, URI pre prichádzajúce hovory, prístup k odchádzajúcim hovorom a geografické povolenia.",
-  "admin.phone.sipSteps": "Skontrolujte identifikáciu volajúceho, pravidlá vytáčania, smerovanie prichádzajúcich hovorov a zvukové formáty podporované operátorom.",
-  "admin.phone.verification": "Z tohto účtu možno volať iba na overené čísla. Skontrolujte číslo príjemcu a úroveň účtu.",
+  "admin.phone.charge":
+    "V službe Meet skontrolujte cieľové číslo a identifikáciu volajúceho. Hovor môže byť spoplatnený.",
+  "admin.phone.receiveTest":
+    "Zavolajte na číslo {number} z iného telefónu. Prijmite hovor v službe Meet a overte, či sa navzájom počujete.",
+  "admin.phone.telnyxSteps":
+    "V službe Telnyx priraďte toto číslo a aktívny profil Outbound Voice Profile k rovnakému pripojeniu. Skontrolujte nastavenie Allowed Destinations a prípadné obmedzenia skúšobnej verzie.",
+  "admin.phone.twilioSteps":
+    "V službe Twilio skontrolujte číslo priradené k trunku, URI pre prichádzajúce hovory, prístup k odchádzajúcim hovorom a geografické povolenia.",
+  "admin.phone.sipSteps":
+    "Skontrolujte identifikáciu volajúceho, pravidlá vytáčania, smerovanie prichádzajúcich hovorov a zvukové formáty podporované operátorom.",
+  "admin.phone.verification":
+    "Z tohto účtu možno volať iba na overené čísla. Skontrolujte číslo príjemcu a úroveň účtu.",
   "admin.phone.country": "Skontrolujte nastavenie Allowed Destinations v profile odchádzajúcich hovorov.",
   "admin.phone.outboundProfile": "Priraďte k tomuto pripojeniu aktívny profil Outbound Voice Profile.",
   "admin.phone.identity": "Overte, či operátor povoľuje túto identifikáciu volajúceho pri odchádzajúcich hovoroch.",
   "admin.phone.budget": "Skontrolujte zostatok, denný limit výdavkov a maximálnu sadzbu pre daný cieľ.",
   "admin.phone.limit": "Skontrolujte limity súbežných hovorov pre účet, profil odchádzajúcich hovorov a pripojenie.",
   "admin.phone.credentials": "Overte u operátora meno používateľa a heslo SIP.",
-  "admin.phone.rejected": "Hovor bol odmietnutý. Overte u operátora identifikáciu volajúceho, povolené ciele a stav účtu.",
+  "admin.phone.rejected":
+    "Hovor bol odmietnutý. Overte u operátora identifikáciu volajúceho, povolené ciele a stav účtu.",
   "admin.phone.destination": "Skontrolujte cieľové číslo a predvoľbu krajiny.",
   "admin.phone.incompatible": "Na oboch stranách skontrolujte zvukové kodeky, šifrovanie a siete na prenos médií.",
   "admin.phone.busy": "Linka je obsadená. Skúste to znova neskôr.",
   "admin.phone.unreachable": "Skontrolujte server SIP a záznamy v denníku operátora pre uvedený čas.",
   "admin.phone.primary": "Predvolená linka na odchádzajúce hovory",
   "admin.phone.makePrimary": "Nastaviť ako predvolenú",
-  "admin.phone.install": "Ak chcete ponúkať klapky alebo telefónne linky, požiadajte správcu servera, aby nainštaloval OWS Phone príkazom ows add phone.",
+  "admin.phone.install":
+    "Ak chcete ponúkať klapky alebo telefónne linky, požiadajte správcu servera, aby nainštaloval OWS Phone príkazom ows add phone.",
   "admin.phone.refresh": "Obnoviť stav linky",
   "admin.phone.connected": "Spojené o {time} · Skontrolujte zvuk s druhou stranou",
   "admin.phone.failedRegistration": "Registrácia zlyhala. Skontrolujte prihlasovacie údaje a server.",
@@ -137,12 +156,15 @@ export default {
   "admin.phone.resume": "Pokračovať",
   "admin.phone.stop": "Vypnúť firemnú telefóniu a ukončiť všetky telefonické hovory",
   "admin.phone.confirmStop": "Potvrdiť a zložiť",
-  "admin.phone.disconnect": "Všetky hovory cez klapky a externé linky v tejto organizácii sa okamžite ukončia. Stretnutia a hovory v pracovnom priestore budú pokračovať.",
-  "admin.phone.drain": "Pozastavenie zablokuje nové prichádzajúce a odchádzajúce hovory. Prebiehajúce hovory môžu skončiť ako zvyčajne.",
+  "admin.phone.disconnect":
+    "Všetky hovory cez klapky a externé linky v tejto organizácii sa okamžite ukončia. Stretnutia a hovory v pracovnom priestore budú pokračovať.",
+  "admin.phone.drain":
+    "Pozastavenie zablokuje nové prichádzajúce a odchádzajúce hovory. Prebiehajúce hovory môžu skončiť ako zvyčajne.",
   "admin.phone.title": "Firemná telefónia",
   "admin.phone.on": "Zapnutá",
   "admin.phone.off": "Vypnutá",
-  "admin.phone.intro": "Priraďte členom klapky, aby si mohli volať v službe Meet. Operátora pridajte iba vtedy, keď potrebujete volať alebo prijímať hovory mimo pracovného priestoru.",
+  "admin.phone.intro":
+    "Priraďte členom klapky, aby si mohli volať v službe Meet. Operátora pridajte iba vtedy, keď potrebujete volať alebo prijímať hovory mimo pracovného priestoru.",
   "admin.phone.offline": "Telefónna služba nie je dostupná. Požiadajte správcu systému, aby ju skontroloval.",
   "admin.phone.extensions": "Klapky",
   "admin.phone.extension": "Klapka",
@@ -158,7 +180,8 @@ export default {
   "admin.phone.registered": "Zaregistrovaná",
   "admin.phone.pending": "Čaká sa na registráciu",
   "admin.phone.unverified": "Vyžaduje sa skúšobný hovor",
-  "admin.phone.lineHint": "Najprv uložte klapky. Použite existujúci účet a číslo od svojho operátora. Externé hovory môžu byť spoplatnené.",
+  "admin.phone.lineHint":
+    "Najprv uložte klapky. Použite existujúci účet a číslo od svojho operátora. Externé hovory môžu byť spoplatnené.",
   "admin.phone.noSip": "Pred pridaním operátora požiadajte správcu nasadenia, aby povolil pripojenia SIP.",
   "admin.phone.twilio": "Twilio",
   "admin.phone.telnyx": "Telnyx",
@@ -166,8 +189,10 @@ export default {
   "admin.phone.connect": "Pripojiť operátora",
   "admin.phone.assign": "Priradiť číslo",
   "admin.phone.review": "Skontrolovať a zapnúť",
-  "admin.phone.twilioHint": "Použite Elastic SIP Trunking. Zadajte doménu ukončenia hovorov a overte, či sa zoznam prihlasovacích údajov alebo povolených IP adries zhoduje so zoznamom v Twilio. Registrácia nie je potrebná.",
-  "admin.phone.telnyxHint": "Použite svoje pripojenie SIP v Telnyx. Priraďte k nemu číslo a pre odchádzajúce hovory pripojte Outbound Voice Profile.",
+  "admin.phone.twilioHint":
+    "Použite Elastic SIP Trunking. Zadajte doménu ukončenia hovorov a overte, či sa zoznam prihlasovacích údajov alebo povolených IP adries zhoduje so zoznamom v Twilio. Registrácia nie je potrebná.",
+  "admin.phone.telnyxHint":
+    "Použite svoje pripojenie SIP v Telnyx. Priraďte k nemu číslo a pre odchádzajúce hovory pripojte Outbound Voice Profile.",
   "admin.phone.sipHint": "Použite server a účet, ktoré vám poskytol operátor alebo správca firemnej ústredne.",
   "admin.phone.guide": "Príručka operátora",
   "admin.phone.name": "Názov linky",
@@ -198,7 +223,8 @@ export default {
   "admin.phone.duration": "Maximálny počet minút na hovor",
   "admin.phone.concurrent": "Maximálny počet súbežných hovorov",
   "admin.phone.checked": "Konfigurácia a DNS sú overené. Neuskutočnil sa žiadny hovor.",
-  "admin.phone.caution": "Overte identifikáciu volajúceho, povolenia a náklady. Po zapnutí otestujte prichádzajúce a odchádzajúce hovory samostatne. V núdzi použite miestny spôsob tiesňového volania.",
+  "admin.phone.caution":
+    "Overte identifikáciu volajúceho, povolenia a náklady. Po zapnutí otestujte prichádzajúce a odchádzajúce hovory samostatne. V núdzi použite miestny spôsob tiesňového volania.",
   "admin.phone.cutover": "Registrácia tohto účtu môže odpojiť už pripojený telefón.",
   "admin.phone.check": "Skontrolovať konfiguráciu",
   "admin.phone.next": "Ďalej",
@@ -211,7 +237,8 @@ export default {
   "admin.category.defaults": "Predvolené nastavenia organizácie",
   "admin.assistant.settings": "Nastavenia organizácie",
   "admin.assistant.title": "Copilot pre zamestnancov",
-  "admin.assistant.scope": "Nastavte predvolené hodnoty a limity pre všetkých v organizácii. Ak chcete upraviť iba svojho asistenta, použite osobné nastavenia.",
+  "admin.assistant.scope":
+    "Nastavte predvolené hodnoty a limity pre všetkých v organizácii. Ak chcete upraviť iba svojho asistenta, použite osobné nastavenia.",
   "admin.assistant.mine": "Moje predvoľby",
   "admin.assistant.default": "Predvolené · členovia môžu zmeniť",
   "admin.assistant.enforced": "Zamknuté pre všetkých",
@@ -222,7 +249,8 @@ export default {
   "admin.assistant.cadence": "Proaktívna práca",
   "admin.assistant.pending": "Čakajúce zmeny a bezpečnosť",
   "admin.assistant.askDeployment": "Najprv požiadajte správcu nasadenia o pripojenie modelu.",
-  "admin.assistant.askAdmin": "Požiadajte správcu s oprávneniami na správu modelov a funkcií, aby skontroloval nastavenie Copilot.",
+  "admin.assistant.askAdmin":
+    "Požiadajte správcu s oprávneniami na správu modelov a funkcií, aby skontroloval nastavenie Copilot.",
   "admin.assistant.connect": "Pripojte model a zapnite Copilot pre svoju organizáciu.",
   "admin.assistant.check": "Ak chcete používať Copilot, potvrďte hlavný model a zapnite Copilot v časti „Funkcie“.",
   "admin.assistant.setup": "Nastaviť Copilot",
@@ -246,26 +274,36 @@ export default {
   "admin.driveFileEvents": "Udalosti súborov",
   "admin.driveActions": "Akcie a ďalšie udalosti",
   "admin.filterRegions": "Hľadať podľa názvu alebo ID regiónu",
-  "admin.blockedModulesHint": "Vyberte moduly, ktoré toky nesmú používať v spúšťačoch ani krokoch. Toky s týmito modulmi neprejdú kontrolou, kým ich znova nepovolíte.",
-  "admin.connectionDepartmentsHint": "Ak majú prístup len vybraní členovia, členovia týchto oddelení a ich pododdelení môžu pridávať osobné dátové pripojenia.",
-  "admin.connectionGroupsHint": "Ak majú prístup len vybraní členovia, členovia týchto skupín môžu pridávať osobné dátové pripojenia.",
-  "admin.creationKindsHint": "Vyberte typy súborov, ktoré môžu členovia vytvárať alebo nahrávať. Skupiny môžu výber organizácie len zúžiť.",
-  "admin.visibleDepartmentsHint": "Ak obmedzíte viditeľnosť adresára na vybrané oddelenia, členovia uvidia tieto oddelenia a ich pododdelenia.",
+  "admin.blockedModulesHint":
+    "Vyberte moduly, ktoré toky nesmú používať v spúšťačoch ani krokoch. Toky s týmito modulmi neprejdú kontrolou, kým ich znova nepovolíte.",
+  "admin.connectionDepartmentsHint":
+    "Ak majú prístup len vybraní členovia, členovia týchto oddelení a ich pododdelení môžu pridávať osobné dátové pripojenia.",
+  "admin.connectionGroupsHint":
+    "Ak majú prístup len vybraní členovia, členovia týchto skupín môžu pridávať osobné dátové pripojenia.",
+  "admin.creationKindsHint":
+    "Vyberte typy súborov, ktoré môžu členovia vytvárať alebo nahrávať. Skupiny môžu výber organizácie len zúžiť.",
+  "admin.visibleDepartmentsHint":
+    "Ak obmedzíte viditeľnosť adresára na vybrané oddelenia, členovia uvidia tieto oddelenia a ich pododdelenia.",
   "admin.unlockAndInherit": "Odomknúť a použiť zdedenú hodnotu",
   "admin.excludedStartPages": "Služby vylúčené z výberu úvodnej stránky",
   "admin.languageRequired": "Vyberte aspoň jeden dostupný jazyk.",
   "admin.languagesHint": "Vyberte jazyky rozhrania dostupné členom.",
   "admin.unavailableChoice": "{id} (nedostupné)",
   "admin.choicesFailed": "Dostupné možnosti sa nepodarilo načítať.",
-  "admin.groupServicesHint": "Vyberte služby, ktoré chcete vylúčiť z výberu úvodnej stránky tejto skupiny. Členovia ich budú môcť naďalej používať. Ak chcete službu vypnúť pre všetkých, prejdite na Aplikácie › Prehľad.",
-  "admin.servicesHint": "Vyberte služby, ktoré chcete vypnúť pre všetkých. Ich aplikácie zmiznú zo spúšťača, volania služieb sa zablokujú a úlohy sa zastavia v ďalšom kroku. Povinné služby zostanú zapnuté.",
+  "admin.groupServicesHint":
+    "Vyberte služby, ktoré chcete vylúčiť z výberu úvodnej stránky tejto skupiny. Členovia ich budú môcť naďalej používať. Ak chcete službu vypnúť pre všetkých, prejdite na Aplikácie › Prehľad.",
+  "admin.servicesHint":
+    "Vyberte služby, ktoré chcete vypnúť pre všetkých. Ich aplikácie zmiznú zo spúšťača, volania služieb sa zablokujú a úlohy sa zastavia v ďalšom kroku. Povinné služby zostanú zapnuté.",
   "admin.myPreferences": "Môj jazyk a región",
-  "admin.preferencesLead": "Toto sú predvolené nastavenia organizácie. Členovia si môžu meniť jazyk, región formátu a časové pásmo, ak príslušné nastavenia neuzamknete.",
+  "admin.preferencesLead":
+    "Toto sú predvolené nastavenia organizácie. Členovia si môžu meniť jazyk, región formátu a časové pásmo, ak príslušné nastavenia neuzamknete.",
   "admin.managedPreference": "Spravujú správcovia",
   "admin.memberPreference": "Členovia si môžu nastavenie prispôsobiť",
   "admin.followsLanguage": "Podľa jazyka rozhrania každej osoby",
-  "admin.noDepartmentOverrides": "Toto oddelenie dedí pravidlá nadradeného oddelenia. Ak chcete niektoré pravidlo zmeniť, vyberte službu alebo vyhľadajte pravidlo.",
-  "admin.noGroupOverrides": "Táto skupina nemá žiadne výnimky. Ak chcete pridať výnimku, filtrujte podľa služby alebo vyhľadajte pravidlo.",
+  "admin.noDepartmentOverrides":
+    "Toto oddelenie dedí pravidlá nadradeného oddelenia. Ak chcete niektoré pravidlo zmeniť, vyberte službu alebo vyhľadajte pravidlo.",
+  "admin.noGroupOverrides":
+    "Táto skupina nemá žiadne výnimky. Ak chcete pridať výnimku, filtrujte podľa služby alebo vyhľadajte pravidlo.",
   "admin.groupPoliciesLead": "Po uložení výnimky budú môcť členstvo v tejto skupine meniť iba správcovia.",
   "admin.searchAllPolicies": "Prehľadať všetky pravidlá a služby",
   "admin.allPolicies": "Všetky pravidlá",
@@ -276,9 +314,11 @@ export default {
   "admin.category.signIn": "Prihlásenie a dôveryhodnosť",
   "admin.category.runtime": "Prevádzka a monitorovanie",
   "admin.category.services": "Pripojenia k službám",
-  "admin.mappings.typeHint": "Za org. zadajte názov začínajúci veľkým písmenom, napríklad org.Contract. Zodpovedné osoby môžu predkladať zmeny definície v centre schválení.",
+  "admin.mappings.typeHint":
+    "Za org. zadajte názov začínajúci veľkým písmenom, napríklad org.Contract. Zodpovedné osoby môžu predkladať zmeny definície v centre schválení.",
   "admin.mappings.ownerId": "Osoba zodpovedná za typ (nepovinné)",
-  "admin.departmentPoliciesLead": "Na členov sa vzťahujú pravidlá ich hlavného oddelenia. Pododdelenia dedia pravidlá nadradeného oddelenia. Pravidlá uzamknuté na vyššej úrovni sa nedajú meniť.",
+  "admin.departmentPoliciesLead":
+    "Na členov sa vzťahujú pravidlá ich hlavného oddelenia. Pododdelenia dedia pravidlá nadradeného oddelenia. Pravidlá uzamknuté na vyššej úrovni sa nedajú meniť.",
   "admin.settingLockReason": "Dôvod uzamknutia (povinné)",
   "admin.lockReasonHelp": "Vysvetlite členom, prečo je toto nastavenie povinné",
   "admin.developer.findEvent": "Hľadať schémy udalostí",
@@ -286,7 +326,8 @@ export default {
   "admin.tasks.search": "Prehľadať posledných 200 úloh podľa typu, osoby alebo stavu",
   "admin.retention.checkMember": "Člen (nepovinné)",
   "admin.retention.pickUsers": "Pridať osoby do rozsahu právneho blokovania",
-  "admin.storage.firstPage": "Zobrazí sa najviac {count} výsledkov zoradených podľa využitého miesta v úložisku. Ak chcete nájsť konkrétnu položku, spresnite vyhľadávanie.",
+  "admin.storage.firstPage":
+    "Zobrazí sa najviac {count} výsledkov zoradených podľa využitého miesta v úložisku. Ak chcete nájsť konkrétnu položku, spresnite vyhľadávanie.",
   "admin.storage.searchDrives": "Hľadať zdieľané disky",
   "admin.storage.searchUsers": "Hľadať podľa mena alebo e-mailu",
   "admin.access.action": "Akcia",
@@ -304,7 +345,8 @@ export default {
   "admin.access.browser": "{name} v systéme {system}",
   "admin.access.browser.pending": "{browser} čaká na schválenie.",
   "admin.access.browser.revoked": "Schválenie pre {browser} bolo odvolané. Chránený obsah nemožno otvoriť.",
-  "admin.access.browser.unapproved": "Prehliadač {browser} nemá schválenie pre všetky chránené miesta. Bolo zamietnuté, odvolané alebo vypršalo.",
+  "admin.access.browser.unapproved":
+    "Prehliadač {browser} nemá schválenie pre všetky chránené miesta. Bolo zamietnuté, odvolané alebo vypršalo.",
   "admin.access.choosePerson": "Vybrať osobu",
   "admin.access.direct": "Priame zdieľanie",
   "admin.access.explain": "Vysvetliť",
@@ -314,7 +356,8 @@ export default {
   "admin.access.granted": "Rola v súbore: {role}. Pridelená cez: {sources}.",
   "admin.access.hardware": "Prehliadač {browser} je schválený do {until}. Kľúč je viazaný na hardvér zariadenia.",
   "admin.access.inBrowser": "Prehliadač {browser} je schválený do {until}. Kľúč je uložený v prehliadači.",
-  "admin.access.inactive": "Nejde o aktívneho člena. Osoba sa nepripojila alebo bola pozastavená či odobratá, takže nemá prístup k organizácii.",
+  "admin.access.inactive":
+    "Nejde o aktívneho člena. Osoba sa nepripojila alebo bola pozastavená či odobratá, takže nemá prístup k organizácii.",
   "admin.access.inactiveRole": "Žiadna rola, pretože osoba nie je aktívnym členom.",
   "admin.access.kind.agent": "Pravidlo agenta",
   "admin.access.kind.browser": "Schválený prehliadač",
@@ -326,7 +369,8 @@ export default {
   "admin.access.kind.revocation": "Odobratý prístup",
   "admin.access.kind.role": "Rola",
   "admin.access.kind.setting": "Nastavenie súboru",
-  "admin.access.lead": "Overte, či osoba môže súbor otvoriť, zmeniť, stiahnuť alebo zdieľať a prečo. Zobrazí sa členstvo, rola a jej pôvod, nastavenia a ochrana súboru, schválené prehliadače a odobraté prístupy. Obsah súboru sa nečíta.",
+  "admin.access.lead":
+    "Overte, či osoba môže súbor otvoriť, zmeniť, stiahnuť alebo zdieľať a prečo. Zobrazí sa členstvo, rola a jej pôvod, nastavenia a ochrana súboru, schválené prehliadače a odobraté prístupy. Obsah súboru sa nečíta.",
   "admin.access.limited": "Obmedzenie: {rule}.",
   "admin.access.locked": "Zamknuté",
   "admin.access.managers": "Správcovia organizácie alebo zdieľaného disku",
@@ -336,11 +380,14 @@ export default {
   "admin.access.noProtection": "Miesto otvorenia súboru nie je inak obmedzené.",
   "admin.access.noRevocations": "K tomuto súboru nebol odobratý žiadny prístup.",
   "admin.access.noRole": "Táto osoba nemá v súbore žiadnu rolu.",
-  "admin.access.noneApproved": "Žiadny prehliadač nie je schválený. Ak chcete požiadať o schválenie, otvorte súbor vo vybranom prehliadači.",
-  "admin.access.notShared": "Žiadna rola. Súbor nie je zdieľaný s osobou, jej skupinami ani organizáciou a osoba nie je členom zdieľaného disku.",
+  "admin.access.noneApproved":
+    "Žiadny prehliadač nie je schválený. Ak chcete požiadať o schválenie, otvorte súbor vo vybranom prehliadači.",
+  "admin.access.notShared":
+    "Žiadna rola. Súbor nie je zdieľaný s osobou, jej skupinami ani organizáciou a osoba nie je členom zdieľaného disku.",
   "admin.access.owner": "Táto osoba vlastní súbor.",
   "admin.access.person": "Osoba",
-  "admin.access.protected": "Objekt {place} je chránený. Obsah možno otvoriť len v schválenom prehliadači. Schvaľujú: {approval}. Platnosť v dňoch: {days, number}. Interval kontroly kľúčov v prehliadači v hodinách: {hours, number}.",
+  "admin.access.protected":
+    "Objekt {place} je chránený. Obsah možno otvoriť len v schválenom prehliadači. Schvaľujú: {approval}. Platnosť v dňoch: {days, number}. Interval kontroly kľúčov v prehliadači v hodinách: {hours, number}.",
   "admin.access.protection": "Ochrana a schválené prehliadače",
   "admin.access.reasons": "Dôvody",
   "admin.access.removed": "Používateľ {by} odobral prístup pre {subject}.",
@@ -357,20 +404,24 @@ export default {
   "admin.access.where": "Nastavené na {where}.",
   "admin.access.yes": "Áno",
   "admin.address.advanced": "Rozšírené nastavenia siete",
-  "admin.address.advancedHint": "Každú položku uveďte na samostatnom riadku. Zahrňte schému aj neštandardné porty. Dôverujte len serverom proxy, ktoré prepisujú preposlané hlavičky hostiteľa a protokolu.",
+  "admin.address.advancedHint":
+    "Každú položku uveďte na samostatnom riadku. Zahrňte schému aj neštandardné porty. Dôverujte len serverom proxy, ktoré prepisujú preposlané hlavičky hostiteľa a protokolu.",
   "admin.address.aliases": "Ďalšie dôveryhodné adresy",
   "admin.address.auto": "Automatické zistenie",
   "admin.address.check": "Skontrolovať pripojenie",
-  "admin.address.checkHint": "Táto kontrola overí webovú službu z prehliadača. Externý prístup overíte zopakovaním kontroly v inej sieti. Zvuk a video používajú samostatné porty.",
+  "admin.address.checkHint":
+    "Táto kontrola overí webovú službu z prehliadača. Externý prístup overíte zopakovaním kontroly v inej sieti. Zvuk a video používajú samostatné porty.",
   "admin.address.confirm": "Zapamätať si adresu {address} pre odkazy a spätné volania",
   "admin.address.current": "Aktívna adresa",
-  "admin.address.hint": "Táto adresa sa používa v pozvánkach, odkazoch na zdieľanie a spätných volaniach pri prihlásení.",
+  "admin.address.hint":
+    "Táto adresa sa používa v pozvánkach, odkazoch na zdieľanie a spätných volaniach pri prihlásení.",
   "admin.address.locked": "Adresu spravuje konfigurácia nasadenia. Zmeňte ju v nastaveniach hostiteľa.",
   "admin.address.manual": "Manuálne zadanie",
   "admin.address.mode": "Výber adresy",
   "admin.address.primary": "Hlavná adresa",
   "admin.address.proxies": "IP adresy alebo rozsahy CIDR dôveryhodných serverov proxy",
-  "admin.address.restart": "Nastavenia boli uložené. Zmeny použijete reštartovaním pracovného priestoru a pracovných procesov. Aktualizujte zaregistrované spätné volania pri prihlásení.",
+  "admin.address.restart":
+    "Nastavenia boli uložené. Zmeny použijete reštartovaním pracovného priestoru a pracovných procesov. Aktualizujte zaregistrované spätné volania pri prihlásení.",
   "admin.address.retry": "Skúsiť znova",
   "admin.address.save": "Uložiť nastavenia adresy",
   "admin.address.saved": "Nastavenia adresy boli uložené.",
@@ -425,28 +476,41 @@ export default {
   "admin.admin.ontology.Message": "Správa v hlavnej časovej osi konverzácie alebo vo vlákne.",
   "admin.admin.ontology.Organization": "Organizácia volajúceho alebo spoločnosť, s ktorou spolupracuje.",
   "admin.admin.ontology.Person": "Člen alebo hosť organizácie či osoba, ktorej organizácia píše.",
-  "admin.admin.ontology.Policy": "Schválené platné pravidlo alebo zásada s dátumami účinnosti pre organizáciu, oddelenie alebo typ rozhodnutia.",
+  "admin.admin.ontology.Policy":
+    "Schválené platné pravidlo alebo zásada s dátumami účinnosti pre organizáciu, oddelenie alebo typ rozhodnutia.",
   "admin.admin.ontology.Project": "Práca viacerých ľudí na spoločnom cieli počas určitého obdobia.",
   "admin.admin.ontology.Site": "Web zo stránok s konceptmi a zverejnenými verziami.",
   "admin.admin.ontology.Todo": "Úloha, ktorú si niekto poznačil.",
   "admin.admin.ontology.Topic": "Téma, o ktorej sa píše a ktorá nepatrí k žiadnemu inému typu.",
-  "admin.admin.ontology.about": "Prvá položka sa týka druhej, napríklad dokument o projekte alebo správa o zákazníkovi.",
-  "admin.admin.ontology.appliesTo": "Prvá položka je zásada platná pre druhú, napríklad organizáciu, oddelenie, skupinu alebo typ rozhodnutia.",
+  "admin.admin.ontology.about":
+    "Prvá položka sa týka druhej, napríklad dokument o projekte alebo správa o zákazníkovi.",
+  "admin.admin.ontology.appliesTo":
+    "Prvá položka je zásada platná pre druhú, napríklad organizáciu, oddelenie, skupinu alebo typ rozhodnutia.",
   "admin.admin.ontology.assignedTo": "Prvá položka je úloha pridelená druhej.",
   "admin.admin.ontology.authorOf": "Prvá položka je autorom alebo tvorcom druhej.",
-  "admin.admin.ontology.decidedIn": "Prvá položka je rozhodnutie prijaté v rámci druhej, napríklad na stretnutí, v konverzácii či dokumente.",
-  "admin.admin.ontology.followsFrom": "Prvá položka vyplýva z druhej, napríklad úloha zo stretnutia alebo dokument z iného dokumentu.",
-  "admin.admin.ontology.memberOf": "Prvá položka patrí do druhej, napríklad osoba do skupiny, organizácie, konverzácie alebo projektu.",
+  "admin.admin.ontology.decidedIn":
+    "Prvá položka je rozhodnutie prijaté v rámci druhej, napríklad na stretnutí, v konverzácii či dokumente.",
+  "admin.admin.ontology.followsFrom":
+    "Prvá položka vyplýva z druhej, napríklad úloha zo stretnutia alebo dokument z iného dokumentu.",
+  "admin.admin.ontology.memberOf":
+    "Prvá položka patrí do druhej, napríklad osoba do skupiny, organizácie, konverzácie alebo projektu.",
   "admin.admin.ontology.mentions": "Prvá položka vo svojom obsahu spomína druhú.",
-  "admin.admin.ontology.minutes.SpokenPassage": "Výrok citovaný v zápisnici, pri ktorom človek potvrdil rečníka v prepise.",
+  "admin.admin.ontology.minutes.SpokenPassage":
+    "Výrok citovaný v zápisnici, pri ktorom človek potvrdil rečníka v prepise.",
   "admin.admin.ontology.minutes.speakerOf": "Potvrdilo sa, že táto osoba vyslovila citovaný výrok na stretnutí.",
   "admin.admin.ontology.owns": "Prvá položka vlastní druhú alebo za ňu zodpovedá.",
-  "admin.admin.ontology.partOf": "Prvá položka je súčasťou druhej, napríklad správa v konverzácii, súbor v priečinku alebo rozhodnutie v projekte.",
-  "admin.admin.ontology.projects.Approval": "Žiadosť o schválenie v pracovnom postupe OA alebo schválenie súboru na Disku prepojené s projektom.",
-  "admin.admin.ontology.projects.Project": "Samostatný projekt združujúci schválenia OA a súborov, prepojené materiály pracovného priestoru, zistenia poradcov, sledované položky a správy pre vedenie.",
-  "admin.admin.ontology.projects.discussedIn": "Úloha bola výslovne prepojená s udalosťou v kalendári alebo okamžitým stretnutím.",
-  "admin.admin.ontology.projects.governs": "Projekt spravuje prepojenú úlohu, udalosť, dokument, stretnutie, konverzáciu alebo schválenie.",
-  "admin.admin.ontology.projects.producedReport": "V rámci projektu vznikol web so súhrnom pre vedenie, inteligentný dokument, dokument alebo prezentácia.",
+  "admin.admin.ontology.partOf":
+    "Prvá položka je súčasťou druhej, napríklad správa v konverzácii, súbor v priečinku alebo rozhodnutie v projekte.",
+  "admin.admin.ontology.projects.Approval":
+    "Žiadosť o schválenie v pracovnom postupe OA alebo schválenie súboru na Disku prepojené s projektom.",
+  "admin.admin.ontology.projects.Project":
+    "Samostatný projekt združujúci schválenia OA a súborov, prepojené materiály pracovného priestoru, zistenia poradcov, sledované položky a správy pre vedenie.",
+  "admin.admin.ontology.projects.discussedIn":
+    "Úloha bola výslovne prepojená s udalosťou v kalendári alebo okamžitým stretnutím.",
+  "admin.admin.ontology.projects.governs":
+    "Projekt spravuje prepojenú úlohu, udalosť, dokument, stretnutie, konverzáciu alebo schválenie.",
+  "admin.admin.ontology.projects.producedReport":
+    "V rámci projektu vznikol web so súhrnom pre vedenie, inteligentný dokument, dokument alebo prezentácia.",
   "admin.admin.ontology.supersedes": "Prvá zásada nahrádza staršiu verziu tej istej zásady.",
   "admin.admin.organization.groups.name": "Skupiny",
   "admin.admin.organization.units.name": "Organizačné jednotky",
@@ -498,22 +562,29 @@ export default {
   "admin.aiops.diagnosisHeading": "Diagnostika iba na čítanie",
   "admin.aiops.emergencyStop.activate": "Aktivovať núdzové zastavenie",
   "admin.aiops.emergencyStop.activatedAt": "Čas aktivácie: {time}",
-  "admin.aiops.emergencyStop.activatedNotice": "Núdzové zastavenie je aktívne. Proaktívne spúšťanie agentov a automatické akcie AIOps sú pozastavené.",
+  "admin.aiops.emergencyStop.activatedNotice":
+    "Núdzové zastavenie je aktívne. Proaktívne spúšťanie agentov a automatické akcie AIOps sú pozastavené.",
   "admin.aiops.emergencyStop.activeBadge": "Aktívne",
   "admin.aiops.emergencyStop.activeSummary": "Núdzové zastavenie je aktívne: {reason}",
   "admin.aiops.emergencyStop.confirmActivate": "Aktivovať teraz",
-  "admin.aiops.emergencyStop.dialogLead": "Okamžite sa pozastaví proaktívne spúšťanie agentov a zablokujú sa automatické kontroly a opravy AIOps. Každá aktivácia aj zrušenie sa zaznamená do denníka auditu.",
+  "admin.aiops.emergencyStop.dialogLead":
+    "Okamžite sa pozastaví proaktívne spúšťanie agentov a zablokujú sa automatické kontroly a opravy AIOps. Každá aktivácia aj zrušenie sa zaznamená do denníka auditu.",
   "admin.aiops.emergencyStop.dialogTitle": "Aktivovať núdzové zastavenie v celej organizácii",
   "admin.aiops.emergencyStop.inactiveBadge": "Neaktívne",
-  "admin.aiops.emergencyStop.lead": "Okamžite pozastaví proaktívne spúšťanie agenta pracovného priestoru, automatické kontroly a opravy AIOps v celej organizácii až do zrušenia.",
+  "admin.aiops.emergencyStop.lead":
+    "Okamžite pozastaví proaktívne spúšťanie agenta pracovného priestoru, automatické kontroly a opravy AIOps v celej organizácii až do zrušenia.",
   "admin.aiops.emergencyStop.lift": "Zrušiť núdzové zastavenie",
-  "admin.aiops.emergencyStop.liftedNotice": "Núdzové zastavenie bolo zrušené. Proaktívne spúšťanie agentov a akcie AIOps môžu pokračovať.",
+  "admin.aiops.emergencyStop.liftedNotice":
+    "Núdzové zastavenie bolo zrušené. Proaktívne spúšťanie agentov a akcie AIOps môžu pokračovať.",
   "admin.aiops.emergencyStop.noReason": "dôvod nebol uvedený",
   "admin.aiops.emergencyStop.reasonLabel": "Dôvod",
-  "admin.aiops.emergencyStop.reasonPlaceholder": "Uveďte dôvod pozastavenia proaktívnych agentov a automatických akcií AIOps",
-  "admin.aiops.emergencyStop.restrictedHint": "Len supersprávcovia a správcovia zabezpečenia môžu aktivovať alebo zrušiť núdzové zastavenie.",
+  "admin.aiops.emergencyStop.reasonPlaceholder":
+    "Uveďte dôvod pozastavenia proaktívnych agentov a automatických akcií AIOps",
+  "admin.aiops.emergencyStop.restrictedHint":
+    "Len supersprávcovia a správcovia zabezpečenia môžu aktivovať alebo zrušiť núdzové zastavenie.",
   "admin.aiops.emergencyStop.title": "Núdzové zastavenie v celej organizácii",
-  "admin.aiops.evidenceCount": "{count, plural, one {# signál} few {# súvisiace signály} other {# súvisiacich signálov}}",
+  "admin.aiops.evidenceCount":
+    "{count, plural, one {# signál} few {# súvisiace signály} other {# súvisiacich signálov}}",
   "admin.aiops.evidenceHeading": "Súvisiace dôkazy ({count, number})",
   "admin.aiops.explainHeading": "Prečo toto nastavenie platí",
   "admin.aiops.explainLocked": "Zamknuté na úrovni „{layer}“: {reason}",
@@ -522,7 +593,8 @@ export default {
   "admin.aiops.homeTitle": "Súvisiace prevádzkové incidenty",
   "admin.aiops.incident": "Incident",
   "admin.aiops.inspect": "Skontrolovať a diagnostikovať",
-  "admin.aiops.noModelNotice": "Nie je nastavený žiadny model AI. Upozornenia sa naďalej zoskupujú do incidentov a kontroly podľa príručky pokračujú. Diagnostiku asistenta zapnete pridaním pripojenia v časti „Modely a pravidlá AI“.",
+  "admin.aiops.noModelNotice":
+    "Nie je nastavený žiadny model AI. Upozornenia sa naďalej zoskupujú do incidentov a kontroly podľa príručky pokračujú. Diagnostiku asistenta zapnete pridaním pripojenia v časti „Modely a pravidlá AI“.",
   "admin.aiops.noOpenIncidents": "Momentálne nie sú otvorené žiadne incidenty.",
   "admin.aiops.noReason": "dôvod nebol uvedený",
   "admin.aiops.none": "Aktuálnym filtrom nevyhovujú žiadne súvisiace incidenty.",
@@ -530,7 +602,8 @@ export default {
   "admin.aiops.openCount": "Otvorené: {count, number}",
   "admin.aiops.patrol.latestTitle": "Posledná denná kontrola",
   "admin.aiops.patrol.pausedNotice": "Denná kontrola bola vynechaná z dôvodu núdzového zastavenia.",
-  "admin.aiops.patrol.ranNotice": "Denná kontrola je hotová. Otvorené alebo aktualizované incidenty: {count, number}. Predpovede: {predictions, number}.",
+  "admin.aiops.patrol.ranNotice":
+    "Denná kontrola je hotová. Otvorené alebo aktualizované incidenty: {count, number}. Predpovede: {predictions, number}.",
   "admin.aiops.patrol.run": "Spustiť dennú kontrolu",
   "admin.aiops.patrol.status.incidents_opened": "Otvorené incidenty",
   "admin.aiops.patrol.status.ok": "V poriadku",
@@ -543,15 +616,18 @@ export default {
   "admin.aiops.remediate.verifiedNotice": "Náprava bola vykonaná a následné overenie prešlo.",
   "admin.aiops.remediate.verifyLabel": "Kontrola po vykonaní: {check}",
   "admin.aiops.remediationsHeading": "Navrhované kroky nápravy",
-  "admin.aiops.remediationsLead": "Nápravné kroky so zmenami vyžadujú výslovné potvrdenie človekom. Po vykonaní sa spustí overenie.",
+  "admin.aiops.remediationsLead":
+    "Nápravné kroky so zmenami vyžadujú výslovné potvrdenie človekom. Po vykonaní sa spustí overenie.",
   "admin.aiops.resolve": "Vyriešiť",
   "admin.aiops.resolvedNotice": "Incident bol vyriešený.",
   "admin.aiops.revisionProposed": "Navrhnutá revízia",
   "admin.aiops.runbook": "Zručnosť príručky",
   "admin.aiops.runbookLabel": "Príručka: {skill}",
   "admin.aiops.runbookStats": "Účinnosť príručky",
-  "admin.aiops.runbookStatsSummary": "Pokusy: {attempts, number} · Overené: {successes, number} · Neúspešné: {failures, number}",
-  "admin.aiops.sectionLead": "Súvisiace prevádzkové signály z rovnakého časového úseku sa spoja do jedného incidentu a odošlú iba správcom s príslušným oprávnením.",
+  "admin.aiops.runbookStatsSummary":
+    "Pokusy: {attempts, number} · Overené: {successes, number} · Neúspešné: {failures, number}",
+  "admin.aiops.sectionLead":
+    "Súvisiace prevádzkové signály z rovnakého časového úseku sa spoja do jedného incidentu a odošlú iba správcom s príslušným oprávnením.",
   "admin.aiops.sectionTitle": "Súvisiace prevádzkové incidenty",
   "admin.aiops.severity": "Závažnosť",
   "admin.aiops.state": "Stav",
@@ -570,7 +646,8 @@ export default {
   "admin.alerts.assignee": "Riešiteľ",
   "admin.alerts.assigneeHint": "ID alebo meno správcu",
   "admin.alerts.evaluate": "Vyhodnotiť teraz",
-  "admin.alerts.evaluatedNotice": "Vyhodnotenie dokončené. Zodpovedajúce upozornenia: {count, number}. Otvorené: {open, number}.",
+  "admin.alerts.evaluatedNotice":
+    "Vyhodnotenie dokončené. Zodpovedajúce upozornenia: {count, number}. Otvorené: {open, number}.",
   "admin.alerts.events": "Udalosti",
   "admin.alerts.firstSeen": "Prvý výskyt",
   "admin.alerts.investigate": "Preskúmať",
@@ -582,7 +659,8 @@ export default {
   "admin.alerts.kind.saml_sso_failure": "Chyba SAML / SSO",
   "admin.alerts.kind.untrusted_domain_sharing_refused": "Nedôveryhodné zdieľanie zamietnuté",
   "admin.alerts.lastSeen": "Posledný výskyt",
-  "admin.alerts.lead": "Skontrolujte a spracujte bezpečnostné upozornenia na overovanie, zmeny oprávnení, zamietnuté externé zdieľanie, hromadné sťahovanie a exporty údajov.",
+  "admin.alerts.lead":
+    "Skontrolujte a spracujte bezpečnostné upozornenia na overovanie, zmeny oprávnení, zamietnuté externé zdieľanie, hromadné sťahovanie a exporty údajov.",
   "admin.alerts.none": "Filtrom nezodpovedajú žiadne bezpečnostné upozornenia.",
   "admin.alerts.openAudit": "Otvoriť v denníku auditu",
   "admin.alerts.refresh": "Obnoviť",
@@ -661,7 +739,8 @@ export default {
   "admin.audit.changeKind.topic_manage": "Správa tém",
   "admin.audit.changeKind.update": "Aktualizované",
   "admin.audit.clearAdvanced": "Vymazať rozšírené filtre",
-  "admin.audit.copiesLeft": "Stiahnuté ani vytlačené kópie nemožno vziať späť. Každé stiahnutie sa tu zaznamená, aby ste videli, ktoré kópie opustili organizáciu.",
+  "admin.audit.copiesLeft":
+    "Stiahnuté ani vytlačené kópie nemožno vziať späť. Každé stiahnutie sa tu zaznamená, aby ste videli, ktoré kópie opustili organizáciu.",
   "admin.audit.correlationId": "ID korelácie",
   "admin.audit.deliveryStatus.blocked": "Zablokované",
   "admin.audit.deliveryStatus.bounced": "Vrátené",
@@ -735,7 +814,8 @@ export default {
   "admin.audit.kind.signIn": "Prihlásenie a účty",
   "admin.audit.kind.sites": "Webové lokality",
   "admin.audit.kind.spaceAgents": "Agenti spravujúci priestory",
-  "admin.audit.lead": "Pri každej zmene a zamietnutej požiadavke v organizácii uvidíte pôvodcu, kanál a výsledok. Obsah súborov sa tu nezaznamenáva.",
+  "admin.audit.lead":
+    "Pri každej zmene a zamietnutej požiadavke v organizácii uvidíte pôvodcu, kanál a výsledok. Obsah súborov sa tu nezaznamenáva.",
   "admin.audit.mail.deliveryStatus": "Stav doručenia",
   "admin.audit.mail.messageId": "ID správy",
   "admin.audit.mail.messageIdHint": "ID správy alebo odoslania",
@@ -793,16 +873,21 @@ export default {
   "admin.audit.when": "Dátum a čas",
   "admin.audit.who": "Vykonal",
   "admin.brand.advanced": "Rozšírené nastavenia",
-  "admin.brand.advancedHint": "Pre konkrétne miesto nahrajte iný obrázok. Ak nenastavíte aj tmavú verziu, bežný obrázok platí pre oba motívy. Odstránením úprav obnovíte spoločné logá.",
+  "admin.brand.advancedHint":
+    "Pre konkrétne miesto nahrajte iný obrázok. Ak nenastavíte aj tmavú verziu, bežný obrázok platí pre oba motívy. Odstránením úprav obnovíte spoločné logá.",
   "admin.brand.builtIn": "Používa sa logo Open Workspace",
   "admin.brand.color": "Farba značky",
   "admin.brand.colorForm": "Zadajte farbu vo formáte #rrggbb, napríklad #0b5c4a.",
-  "admin.brand.colorHint": "Túto farbu budú mať tlačidlá, odkazy a vybrané položky. Z nej sa vypočítajú svetlejšie a tmavšie odtiene vedľa nej.",
+  "admin.brand.colorHint":
+    "Túto farbu budú mať tlačidlá, odkazy a vybrané položky. Z nej sa vypočítajú svetlejšie a tmavšie odtiene vedľa nej.",
   "admin.brand.colorNone": "Farba nie je nastavená. Rozhranie si ponechá svoju farbu.",
   "admin.brand.colorPick": "Vybrať farbu",
-  "admin.brand.colorReadable": "Text je čitateľný. Kontrast na svetlom odtieni je {onTint}:1 a pri bielom texte na tejto farbe {underWhite}:1. Potrebný je pomer {needed, number}:1.",
-  "admin.brand.colorUnreadableOnTint": "Text tejto farby je na svetlom odtieni nečitateľný. Kontrast je {ratio}:1. Potrebný je pomer {needed, number}:1.",
-  "admin.brand.colorUnreadableUnderWhite": "Biely text je na tejto farbe nečitateľný. Kontrast je {ratio}:1. Potrebný je pomer {needed, number}:1.",
+  "admin.brand.colorReadable":
+    "Text je čitateľný. Kontrast na svetlom odtieni je {onTint}:1 a pri bielom texte na tejto farbe {underWhite}:1. Potrebný je pomer {needed, number}:1.",
+  "admin.brand.colorUnreadableOnTint":
+    "Text tejto farby je na svetlom odtieni nečitateľný. Kontrast je {ratio}:1. Potrebný je pomer {needed, number}:1.",
+  "admin.brand.colorUnreadableUnderWhite":
+    "Biely text je na tejto farbe nečitateľný. Kontrast je {ratio}:1. Potrebný je pomer {needed, number}:1.",
   "admin.brand.colorUseNearest": "Použiť {color}",
   "admin.brand.discard": "Zahodiť zmeny",
   "admin.brand.entry": "Názov produktu a spoločné logá",
@@ -815,10 +900,14 @@ export default {
   "admin.brand.font.default": "Predvolené pre rozhranie",
   "admin.brand.font.serif": "Pätkové",
   "admin.brand.font.system": "Písmo zariadenia",
-  "admin.brand.fontHint": "Písmo rozhrania. Písma pochádzajú iba zo zariadenia používateľa alebo z pracovného priestoru, nikdy z iných webov.",
-  "admin.brand.imageLimits": "Nahrajte PNG, JPEG, GIF, WebP alebo statický SVG do {kilobytes, number} KB s rozmermi najviac {width, number} × {height, number} pixelov. Obrázky SVG sa prispôsobia a uložia ako PNG.",
-  "admin.brand.invalidImage": "Skontrolujte veľkosť súboru a rozmery obrázka. Použite PNG, JPEG, GIF, WebP alebo statický SVG bez skriptov a externých zdrojov.",
-  "admin.brand.lead": "Prispôsobte organizácii názov, logo, farbu, písmo, tvar rohov a odkazy pracovného priestoru. Vašu značku uvidia všetci v organizácii v každej aplikácii.",
+  "admin.brand.fontHint":
+    "Písmo rozhrania. Písma pochádzajú iba zo zariadenia používateľa alebo z pracovného priestoru, nikdy z iných webov.",
+  "admin.brand.imageLimits":
+    "Nahrajte PNG, JPEG, GIF, WebP alebo statický SVG do {kilobytes, number} KB s rozmermi najviac {width, number} × {height, number} pixelov. Obrázky SVG sa prispôsobia a uložia ako PNG.",
+  "admin.brand.invalidImage":
+    "Skontrolujte veľkosť súboru a rozmery obrázka. Použite PNG, JPEG, GIF, WebP alebo statický SVG bez skriptov a externých zdrojov.",
+  "admin.brand.lead":
+    "Prispôsobte organizácii názov, logo, farbu, písmo, tvar rohov a odkazy pracovného priestoru. Vašu značku uvidia všetci v organizácii v každej aplikácii.",
   "admin.brand.linkAdd": "Pridať odkaz",
   "admin.brand.linkAddress": "Adresa odkazu {number, number}",
   "admin.brand.linkLabel": "Menovka odkazu {number, number}",
@@ -842,22 +931,27 @@ export default {
   "admin.brand.markDarkHint": "V tmavom režime nahradí malé logo.",
   "admin.brand.markDarkRemove": "Odstrániť malé logo v tmavej téme",
   "admin.brand.markFile": "Obrázok – malé logo",
-  "admin.brand.markHint": "Malý štvorcový obrázok, ktorý sa v telefóne zobrazí, keď sa logo nezmestí. Slúži aj ako avatar vlastníka agentov organizácie.",
+  "admin.brand.markHint":
+    "Malý štvorcový obrázok, ktorý sa v telefóne zobrazí, keď sa logo nezmestí. Slúži aj ako avatar vlastníka agentov organizácie.",
   "admin.brand.markRemove": "Odstrániť malé logo",
   "admin.brand.name": "Názov značky",
-  "admin.brand.nameHint": "Názov sa zobrazí vedľa loga alebo na jeho mieste, ak logo chýba. Ak ho chcete skryť, nechajte pole prázdne.",
+  "admin.brand.nameHint":
+    "Názov sa zobrazí vedľa loga alebo na jeho mieste, ak logo chýba. Ak ho chcete skryť, nechajte pole prázdne.",
   "admin.brand.navigation": "Navigačné odkazy",
-  "admin.brand.navigationHint": "Najviac {count, number} odkazov na vlastné systémy pod aplikáciami v spúšťači. Zadajte adresu začínajúcu na https:// alebo stránku pracovného priestoru, napríklad #/files.",
+  "admin.brand.navigationHint":
+    "Najviac {count, number} odkazov na vlastné systémy pod aplikáciami v spúšťači. Zadajte adresu začínajúcu na https:// alebo stránku pracovného priestoru, napríklad #/files.",
   "admin.brand.noOverride": "Bez úprav",
   "admin.brand.organization": "Organizácia a vzhľad",
   "admin.brand.otherTheme": "Používa sa logo druhej témy",
   "admin.brand.overrides": "{count, plural, one {# úprava} few {# úpravy} other {# úprav}}",
   "admin.brand.preview": "Ukážka",
   "admin.brand.previewHint": "Obrázky sa uložia ihneď. Ostatné zmeny si tu môžete pred uložením pozrieť.",
-  "admin.brand.private": "Nastavenia platia po prihlásení. Verejnú prihlasovaciu stránku spravuje predvolená organizácia.",
+  "admin.brand.private":
+    "Nastavenia platia po prihlásení. Verejnú prihlasovaciu stránku spravuje predvolená organizácia.",
   "admin.brand.productHint": "Zobrazí sa v titulku prehliadača a na vstupných stránkach.",
   "admin.brand.productName": "Názov produktu",
-  "admin.brand.public": "Názov produktu, spoločné logá, ikona karty prehliadača a prihlasovacie logá sú verejne viditeľné na prihlasovacej stránke tohto servera.",
+  "admin.brand.public":
+    "Názov produktu, spoločné logá, ikona karty prehliadača a prihlasovacie logá sú verejne viditeľné na prihlasovacej stránke tohto servera.",
   "admin.brand.remove": "Odstrániť",
   "admin.brand.replace": "Nahradiť",
   "admin.brand.sampleButton": "Tlačidlo",
@@ -876,10 +970,12 @@ export default {
   "admin.brand.sharedLogoDark": "Logo tmavej témy",
   "admin.brand.sharedLogoDarkCurrent": "Aktuálne logo tmavej témy",
   "admin.brand.sharedLogoDarkFile": "Obrázok – logo tmavej témy",
-  "admin.brand.sharedLogoDarkHint": "Vyberte logo, ktoré vynikne na tmavom pozadí. Ak nahráte len jedno, použije sa v oboch motívoch.",
+  "admin.brand.sharedLogoDarkHint":
+    "Vyberte logo, ktoré vynikne na tmavom pozadí. Ak nahráte len jedno, použije sa v oboch motívoch.",
   "admin.brand.sharedLogoDarkRemove": "Odstrániť logo tmavej témy",
   "admin.brand.sharedLogoFile": "Obrázok – logo svetlej témy",
-  "admin.brand.sharedLogoHint": "Predvolene sa používa na kartách prehliadača, prihlasovacích stránkach, v hlavičkách aplikácií a na mobilných zariadeniach.",
+  "admin.brand.sharedLogoHint":
+    "Predvolene sa používa na kartách prehliadača, prihlasovacích stránkach, v hlavičkách aplikácií a na mobilných zariadeniach.",
   "admin.brand.sharedLogoRemove": "Odstrániť logo svetlej témy",
   "admin.brand.signInLogo": "Logo prihlásenia",
   "admin.brand.signInLogoCurrent": "Aktuálne logo prihlásenia",
@@ -903,20 +999,30 @@ export default {
   "admin.calls.check.region": "Región médií",
   "admin.calls.check.relay": "Prenosové servery TURN",
   "admin.calls.check.turn": "STUN a TURN",
-  "admin.calls.checkHelp.grantKey": "Kľúč na podpisovanie poverenia, ktorým zariadenie získa prístup k médiám hovoru. Všetky servery pracovného priestoru musia mať rovnaký kľúč.",
-  "admin.calls.checkHelp.lease": "Overí, či služba sama vypne zvuk a video zariadenia, keď pracovný priestor prestane obnovovať prístup. Odobratý účastník tak stratí prístup, aj keď sa priestor nevie spojiť so službou.",
-  "admin.calls.checkHelp.media": "Overí, či služba zvuku a videa odpovedá podľa protokolu pracovného priestoru a odpoveď podpisuje jeho tajným kľúčom.",
-  "admin.calls.checkHelp.network": "Adresy a porty, na ktoré majú prehliadače podľa služby odosielať médiá. Brána firewall musí povoliť prístup účastníkom hovoru.",
-  "admin.calls.checkHelp.provider": "Mediálny modul priradený hovorom, podporované protokoly a externí klienti, ktorí sa môžu pripojiť.",
-  "admin.calls.checkHelp.region": "Overí, či organizácia povoľuje spracovanie svojich údajov v oblasti uvedenej pre službu médií.",
-  "admin.calls.checkHelp.relay": "Osloví každú adresu STUN a TURN ako prehliadač cez UDP, TCP alebo TLS s povereniami vytvorenými ako pre zariadenie. Ukáže, kde sa test zastavil a či TURN prenáša údaje aj cudzím osobám.",
-  "admin.calls.checkHelp.turn": "Zobrazí servery STUN a TURN poskytované zariadeniam a overí prístup k médiám cez TURN pomocou TCP alebo TLS v sieťach, ktoré blokujú UDP.",
+  "admin.calls.checkHelp.grantKey":
+    "Kľúč na podpisovanie poverenia, ktorým zariadenie získa prístup k médiám hovoru. Všetky servery pracovného priestoru musia mať rovnaký kľúč.",
+  "admin.calls.checkHelp.lease":
+    "Overí, či služba sama vypne zvuk a video zariadenia, keď pracovný priestor prestane obnovovať prístup. Odobratý účastník tak stratí prístup, aj keď sa priestor nevie spojiť so službou.",
+  "admin.calls.checkHelp.media":
+    "Overí, či služba zvuku a videa odpovedá podľa protokolu pracovného priestoru a odpoveď podpisuje jeho tajným kľúčom.",
+  "admin.calls.checkHelp.network":
+    "Adresy a porty, na ktoré majú prehliadače podľa služby odosielať médiá. Brána firewall musí povoliť prístup účastníkom hovoru.",
+  "admin.calls.checkHelp.provider":
+    "Mediálny modul priradený hovorom, podporované protokoly a externí klienti, ktorí sa môžu pripojiť.",
+  "admin.calls.checkHelp.region":
+    "Overí, či organizácia povoľuje spracovanie svojich údajov v oblasti uvedenej pre službu médií.",
+  "admin.calls.checkHelp.relay":
+    "Osloví každú adresu STUN a TURN ako prehliadač cez UDP, TCP alebo TLS s povereniami vytvorenými ako pre zariadenie. Ukáže, kde sa test zastavil a či TURN prenáša údaje aj cudzím osobám.",
+  "admin.calls.checkHelp.turn":
+    "Zobrazí servery STUN a TURN poskytované zariadeniam a overí prístup k médiám cez TURN pomocou TCP alebo TLS v sieťach, ktoré blokujú UDP.",
   "admin.calls.checks": "Kontroly",
   "admin.calls.engine": "Poskytovateľ",
   "admin.calls.interoperation": "Externí klienti, ktorí sa môžu pripojiť",
-  "admin.calls.lead": "Zistite, ktorá služba prenáša zvuk a video hovorov v službách Meet a Chat, kde beží a čo chýba. Aj bez nej hovory zvonia a možno sa pripojiť, ale bez zvuku a videa.",
+  "admin.calls.lead":
+    "Zistite, ktorá služba prenáša zvuk a video hovorov v službách Meet a Chat, kde beží a čo chýba. Aj bez nej hovory zvonia a možno sa pripojiť, ale bez zvuku a videa.",
   "admin.calls.mediaProtocol": "mediálny protokol {version}",
-  "admin.calls.noInteroperation": "Žiadni. K hovorom sa môžu pripojiť len vlastní klienti pracovného priestoru. Klienti Matrix, SIP ani telefónna sieť nie sú podporovaní.",
+  "admin.calls.noInteroperation":
+    "Žiadni. K hovorom sa môžu pripojiť len vlastní klienti pracovného priestoru. Klienti Matrix, SIP ani telefónna sieť nie sú podporovaní.",
   "admin.calls.noNode": "Bez odpovede alebo nenastavené",
   "admin.calls.node": "Odpovedá ako {engine}. Miestnosti: {rooms, number}, pracovné procesy: {workers, number}",
   "admin.calls.protocols": "Protokoly",
@@ -944,7 +1050,8 @@ export default {
   "admin.calls.relays.testing": "Testujú sa relé…",
   "admin.calls.relays.title": "Relé hovorov",
   "admin.calls.relays.tls443Badge": "TLS 443",
-  "admin.calls.relays.tls443Hint": "Pridajte {url}, aby sa mohli pripojiť aj účastníci za firemným proxy serverom povoľujúcim iba port 443.",
+  "admin.calls.relays.tls443Hint":
+    "Pridajte {url}, aby sa mohli pripojiť aj účastníci za firemným proxy serverom povoľujúcim iba port 443.",
   "admin.calls.relays.tls443Missing": "Žiadne dostupné relé TLS 443",
   "admin.calls.relays.tls443Ready": "TLS 443 pripravené",
   "admin.calls.title": "Hovory",
@@ -986,23 +1093,27 @@ export default {
   "admin.cluster.heartbeat": "Posledný signál aktivity",
   "admin.cluster.id": "ID klastra",
   "admin.cluster.joinCommand": "Príkaz na pripojenie",
-  "admin.cluster.lead": "Počítače pracovného priestoru a tokeny na pripojenie. Nový počítač sa pripojí cez ows join s tokenom vytvoreným tu a dostane len nastavenia potrebné pre svoje roly.",
+  "admin.cluster.lead":
+    "Počítače pracovného priestoru a tokeny na pripojenie. Nový počítač sa pripojí cez ows join s tokenom vytvoreným tu a dostane len nastavenia potrebné pre svoje roly.",
   "admin.cluster.load": "Zaťaženie",
   "admin.cluster.madeBy": "Vytvoril",
-  "admin.cluster.madeNotice": "Spustite na novom počítači. Token sa zobrazuje iba teraz. Pred zatvorením okna ho skopírujte.",
+  "admin.cluster.madeNotice":
+    "Spustite na novom počítači. Token sa zobrazuje iba teraz. Pred zatvorením okna ho skopírujte.",
   "admin.cluster.make": "Vytvoriť token",
   "admin.cluster.makeToken": "Vytvoriť token na pripojenie",
   "admin.cluster.memory": "Pamäť {value}",
   "admin.cluster.name": "Názov",
   "admin.cluster.needsShared": "Vyžaduje zdieľané PostgreSQL, objektové úložisko a Redis",
-  "admin.cluster.noNodes": "Zatiaľ sa nepripojil žiadny počítač. Na jedinom počítači pracovného priestoru spustite ows init, aby sa stal prvým v klastri.",
+  "admin.cluster.noNodes":
+    "Zatiaľ sa nepripojil žiadny počítač. Na jedinom počítači pracovného priestoru spustite ows init, aby sa stal prvým v klastri.",
   "admin.cluster.noTokens": "Zatiaľ nie sú žiadne tokeny na pripojenie.",
   "admin.cluster.nodes": "Počítače",
   "admin.cluster.note": "Poznámka",
   "admin.cluster.oneMachine": "Len jeden počítač",
   "admin.cluster.remove": "Odstrániť",
   "admin.cluster.removeNamed": "Odstrániť {name}",
-  "admin.cluster.removeNotice": "Certifikát sa odvolá. Ostatné počítače ho okamžite odmietnu, úlohy sa vrátia do frontov a počítač sa zastaví pri ďalšom signáli aktivity. Na návrat treba nový token.",
+  "admin.cluster.removeNotice":
+    "Certifikát sa odvolá. Ostatné počítače ho okamžite odmietnu, úlohy sa vrátia do frontov a počítač sa zastaví pri ďalšom signáli aktivity. Na návrat treba nový token.",
   "admin.cluster.removeTitle": "Odstrániť „{name}“?",
   "admin.cluster.revoke": "Odvolať",
   "admin.cluster.revokeNamed": "Odvolať token pre {roles}",
@@ -1021,7 +1132,8 @@ export default {
   "admin.cluster.token.usable": "Použiteľný",
   "admin.cluster.token.used": "Použitý",
   "admin.cluster.tokens": "Tokeny na pripojenie",
-  "admin.cluster.tokensHint": "Token určuje roly počítača. Predvolene platí hodinu na jedno použitie. Zobrazí sa len pri vytvorení.",
+  "admin.cluster.tokensHint":
+    "Token určuje roly počítača. Predvolene platí hodinu na jedno použitie. Zobrazí sa len pri vytvorení.",
   "admin.cluster.uses": "Počet počítačov, ktoré sa môžu pripojiť s týmto tokenom",
   "admin.cluster.usesLeft": "Zostávajúce použitia",
   "admin.cluster.version": "Verzia",
@@ -1031,7 +1143,8 @@ export default {
   "admin.conflicts.empty": "Tomuto filtru nezodpovedajú žiadne konflikty znalostí.",
   "admin.conflicts.extracted": "Extrahované ({confidence})",
   "admin.conflicts.filter": "Filter stavu konfliktov",
-  "admin.conflicts.lead": "Skontrolujte fakty, pri ktorých dva zdroje uvádzajú rôzne hodnoty v prekrývajúcich sa obdobiach. Do vyriešenia konfliktu budú odpovede citovať obe hodnoty a ich zdroje.",
+  "admin.conflicts.lead":
+    "Skontrolujte fakty, pri ktorých dva zdroje uvádzajú rôzne hodnoty v prekrývajúcich sa obdobiach. Do vyriešenia konfliktu budú odpovede citovať obe hodnoty a ich zdroje.",
   "admin.conflicts.loading": "Načítavajú sa konflikty…",
   "admin.conflicts.note": "Poznámka k riešeniu",
   "admin.conflicts.noteInput": "Poznámka k riešeniu (nepovinné)",
@@ -1070,11 +1183,13 @@ export default {
   "admin.dataExport.entrySize": "Veľkosť",
   "admin.dataExport.expires": "Koniec platnosti",
   "admin.dataExport.history": "História exportov",
-  "admin.dataExport.lead": "Exportujte údaje organizácie podľa aplikácií do prenosného archívu ZIP s manifestom SHA-256. Pracovný proces vykoná export na pozadí. Archívy zostanú v úložisku organizácie do vypršania platnosti.",
+  "admin.dataExport.lead":
+    "Exportujte údaje organizácie podľa aplikácií do prenosného archívu ZIP s manifestom SHA-256. Pracovný proces vykoná export na pozadí. Archívy zostanú v úložisku organizácie do vypršania platnosti.",
   "admin.dataExport.manifest": "Manifest",
   "admin.dataExport.manifestTitle": "Manifest archívu",
   "admin.dataExport.none": "Zatiaľ nikto nepožiadal o export údajov.",
-  "admin.dataExport.privacyNote": "Nikdy sa nezahŕňajú tajné údaje, odtlačky hesiel, tajomstvá OAuth a TOTP, tokeny relácií, obnovovacie kódy ani súkromné kľúče. Každá žiadosť, dokončenie a stiahnutie sa zaznamená do denníka auditu.",
+  "admin.dataExport.privacyNote":
+    "Nikdy sa nezahŕňajú tajné údaje, odtlačky hesiel, tajomstvá OAuth a TOTP, tokeny relácií, obnovovacie kódy ani súkromné kľúče. Každá žiadosť, dokončenie a stiahnutie sa zaznamená do denníka auditu.",
   "admin.dataExport.refresh": "Obnoviť",
   "admin.dataExport.retentionDays": "Uchovávať archív (dni)",
   "admin.dataExport.selectApps": "Aplikácie na export",
@@ -1092,16 +1207,19 @@ export default {
   "admin.dataExport.status.running": "Prebieha",
   "admin.dataExport.title": "Export údajov",
   "admin.dataExport.viewAudit": "Zobraziť audit Takeout",
-  "admin.dataImport.lead": "Presuňte súbory, kalendáre a kontakty zo služieb Google Takeout, Feishu, DingTalk alebo z exportovaných súborov do účtu aktívneho člena pracovného priestoru. Každý import zobrazí ukážku, preskočí históriu četu a zanechá záznam auditu.",
+  "admin.dataImport.lead":
+    "Presuňte súbory, kalendáre a kontakty zo služieb Google Takeout, Feishu, DingTalk alebo z exportovaných súborov do účtu aktívneho člena pracovného priestoru. Každý import zobrazí ukážku, preskočí históriu četu a zanechá záznam auditu.",
   "admin.dataImport.title": "Import údajov",
   "admin.dataImport.viewAudit": "Zobraziť denník auditu importu",
   "admin.departmentPolicies": "Pravidlá oddelení",
   "admin.deploymentLanguages": "Jazyk a región nasadenia",
   "admin.deploymentOnly": "Premenná {variable}",
   "admin.deploymentSwitch": "{label} pre všetky organizácie",
-  "admin.deploymentSwitchHint": "Organizácie toto nastavenie dedia a môžu ho samostatne vypnúť. Povolením nahrávania sa nahrávanie nespustí.",
+  "admin.deploymentSwitchHint":
+    "Organizácie toto nastavenie dedia a môžu ho samostatne vypnúť. Povolením nahrávania sa nahrávanie nespustí.",
   "admin.deploymentSwitchHost": "Nahrávanie je na hostiteľovi vypnuté. Skontrolujte {variable} a súbor nasadenia.",
-  "admin.deploymentSwitchOff": "Aby táto organizácia mohla zapnúť nahrávanie, musí ho najprv povoliť správca nasadenia.",
+  "admin.deploymentSwitchOff":
+    "Aby táto organizácia mohla zapnúť nahrávanie, musí ho najprv povoliť správca nasadenia.",
   "admin.developer.access": "Prístup",
   "admin.developer.activeGrants": "Aktívne oprávnenia: {count, number}",
   "admin.developer.allSubscriptions": "Všetky odbery",
@@ -1145,7 +1263,8 @@ export default {
   "admin.developer.resume": "Obnoviť odber",
   "admin.developer.retryAt": "Ďalší pokus: {time}",
   "admin.developer.revoke": "Odvolať prístup",
-  "admin.developer.revokeNotice": "Odvolať prístup, ktorý používateľ {user} udelil aplikácii {app}? Aktuálne tokeny tohto oprávnenia prestanú fungovať.",
+  "admin.developer.revokeNotice":
+    "Odvolať prístup, ktorý používateľ {user} udelil aplikácii {app}? Aktuálne tokeny tohto oprávnenia prestanú fungovať.",
   "admin.developer.scopes": "Rozsahy",
   "admin.developer.search": "Hľadať funkcie",
   "admin.developer.sendTest": "Odoslať skúšobnú správu",
@@ -1165,11 +1284,13 @@ export default {
   "admin.developer.unavailable": "Nedostupné",
   "admin.diagnostics.details": "Technické podrobnosti",
   "admin.disabledSuitePage.action": "Otvoriť balíky funkcií",
-  "admin.disabledSuitePage.body": "Táto stránka vyžaduje balík funkcií {suite}. Zapnite ho v časti Správcovská konzola › Účet › Balíky funkcií.",
+  "admin.disabledSuitePage.body":
+    "Táto stránka vyžaduje balík funkcií {suite}. Zapnite ho v časti Správcovská konzola › Účet › Balíky funkcií.",
   "admin.exceptionOrder": "Priorita výnimiek",
   "admin.exceptionOrderAdd": "Pridať skupinu do zoznamu priorít",
   "admin.exceptionOrderEmpty": "Vlastné poradie priorít nie je nastavené.",
-  "admin.exceptionOrderLead": "Ak člen patrí do viacerých skupín s výnimkami pre toto nastavenie, prednosť má prvá skupina v zozname.",
+  "admin.exceptionOrderLead":
+    "Ak člen patrí do viacerých skupín s výnimkami pre toto nastavenie, prednosť má prvá skupina v zozname.",
   "admin.exceptionOrderMoveDown": "Presunúť nadol",
   "admin.exceptionOrderMoveUp": "Presunúť nahor",
   "admin.exceptionOrderRemove": "Odstrániť",
@@ -1183,8 +1304,10 @@ export default {
   "admin.featureSuites.group.policies": "Pravidlá",
   "admin.featureSuites.group.projects": "Projekty",
   "admin.featureSuites.group.workspace": "Pracovný priestor",
-  "admin.featureSuites.lead": "Vyberte funkcie pracovného priestoru. Balíky vyžadujúce model AI zostanú automaticky skryté, kým nenastavíte pripojenie k modelu.",
-  "admin.featureSuites.noModelBanner": "Pripojenie k modelu AI nie je nastavené. Členovia neuvidia balíky AI, kým nepridáte model.",
+  "admin.featureSuites.lead":
+    "Vyberte funkcie pracovného priestoru. Balíky vyžadujúce model AI zostanú automaticky skryté, kým nenastavíte pripojenie k modelu.",
+  "admin.featureSuites.noModelBanner":
+    "Pripojenie k modelu AI nie je nastavené. Členovia neuvidia balíky AI, kým nepridáte model.",
   "admin.featureSuites.noticeDisabled": "Balík {suite} je vypnutý.",
   "admin.featureSuites.noticeDisabledCascade": "Balík {suite} je vypnutý. Vypli sa aj závislé balíky: {others}.",
   "admin.featureSuites.noticeEnabled": "Balík {suite} je zapnutý.",
@@ -1193,34 +1316,48 @@ export default {
   "admin.featureSuites.suite.ai.assistant.include.1": "Tvorba zápisníc zo stretnutí a pomoc s prepisom",
   "admin.featureSuites.suite.ai.assistant.include.2": "Zhrnutia projektov a správy",
   "admin.featureSuites.suite.ai.assistant.name": "Každodenný asistent AI",
-  "admin.featureSuites.suite.ai.assistant.summary": "Copilot, zápisnice zo stretnutí, zhrnutia projektov a správy. Automaticky sa skryje, ak nie je nastavený model AI.",
-  "admin.featureSuites.suite.ai.operations.include.0": "Vydania konfigurácie LLMOps, izolované prostredia a postupné nasadenia",
+  "admin.featureSuites.suite.ai.assistant.summary":
+    "Copilot, zápisnice zo stretnutí, zhrnutia projektov a správy. Automaticky sa skryje, ak nie je nastavený model AI.",
+  "admin.featureSuites.suite.ai.operations.include.0":
+    "Vydania konfigurácie LLMOps, izolované prostredia a postupné nasadenia",
   "admin.featureSuites.suite.ai.operations.include.1": "Panel učenia, pravidlá zberu a hodnotenia",
   "admin.featureSuites.suite.ai.operations.name": "Prevádzka AI a množiny údajov",
-  "admin.featureSuites.suite.ai.operations.summary": "Spravujte vydania modelov, hodnotenia a údaje na učenie. Automaticky sa skryje, ak nie je nastavený model AI.",
-  "admin.featureSuites.suite.automation.flows.include.0": "Jednotné centrum schvaľovania a formuláre prepojené s inteligentnými tabuľkami",
-  "admin.featureSuites.suite.automation.flows.include.1": "Postupy pracovného priestoru, prichádzajúce webhooky a plánované automatizácie",
+  "admin.featureSuites.suite.ai.operations.summary":
+    "Spravujte vydania modelov, hodnotenia a údaje na učenie. Automaticky sa skryje, ak nie je nastavený model AI.",
+  "admin.featureSuites.suite.automation.flows.include.0":
+    "Jednotné centrum schvaľovania a formuláre prepojené s inteligentnými tabuľkami",
+  "admin.featureSuites.suite.automation.flows.include.1":
+    "Postupy pracovného priestoru, prichádzajúce webhooky a plánované automatizácie",
   "admin.featureSuites.suite.automation.flows.include.2": "Externé pripojenia a sledovanie medzi systémami",
   "admin.featureSuites.suite.automation.flows.name": "Automatizácia a postupy",
-  "admin.featureSuites.suite.automation.flows.summary": "Schválenia, Formuláre, Postupy, Externé pripojenia a sledovanie medzi systémami.",
-  "admin.featureSuites.suite.policies.include.0": "Schválené a uzamknuté pravidlá s dátumami účinnosti a sledovaním nahradení",
+  "admin.featureSuites.suite.automation.flows.summary":
+    "Schválenia, Formuláre, Postupy, Externé pripojenia a sledovanie medzi systémami.",
+  "admin.featureSuites.suite.policies.include.0":
+    "Schválené a uzamknuté pravidlá s dátumami účinnosti a sledovaním nahradení",
   "admin.featureSuites.suite.policies.include.1": "Osobné zobrazenie „Moje pravidlá“ a odpovede asistenta podľa dátumu",
   "admin.featureSuites.suite.policies.name": "Platné pravidlá",
-  "admin.featureSuites.suite.policies.summary": "Schválené a uzamknuté pravidlá s dátumami účinnosti, „Moje pravidlá“ a odpovede asistenta podľa dátumu.",
-  "admin.featureSuites.suite.projects.core.include.0": "Práva na vytváranie projektov, zdieľané panely, roly účastníkov, žiadosti o schválenie a odkazy na históriu",
+  "admin.featureSuites.suite.policies.summary":
+    "Schválené a uzamknuté pravidlá s dátumami účinnosti, „Moje pravidlá“ a odpovede asistenta podľa dátumu.",
+  "admin.featureSuites.suite.projects.core.include.0":
+    "Práva na vytváranie projektov, zdieľané panely, roly účastníkov, žiadosti o schválenie a odkazy na históriu",
   "admin.featureSuites.suite.projects.core.include.1": "Prepojené správy, stretnutia a verzie súborov",
   "admin.featureSuites.suite.projects.core.include.2": "Priebeh, pripomienky, správy a retrospektívy",
   "admin.featureSuites.suite.projects.core.name": "Projekty",
-  "admin.featureSuites.suite.projects.core.summary": "Usporiadajte účastníkov, komunikáciu, verzie súborov, úlohy, harmonogramy, schválenia, správy a hodnotenia podľa projektov.",
-  "admin.featureSuites.suite.workspace.core.include.0": "Disk, Zdieľané disky a editory Office (Dokumenty, Tabuľky, Prezentácie, Inteligentné tabuľky, Tabule, PDF)",
+  "admin.featureSuites.suite.projects.core.summary":
+    "Usporiadajte účastníkov, komunikáciu, verzie súborov, úlohy, harmonogramy, schválenia, správy a hodnotenia podľa projektov.",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "Disk, Zdieľané disky a editory Office (Dokumenty, Tabuľky, Prezentácie, Inteligentné tabuľky, Tabule, PDF)",
   "admin.featureSuites.suite.workspace.core.include.1": "Čet, Pošta, Kalendár, Úlohy, Kontakty a Stretnutia",
-  "admin.featureSuites.suite.workspace.core.include.2": "Základné účty, adresár organizácie a povolenia pracovného priestoru",
+  "admin.featureSuites.suite.workspace.core.include.2":
+    "Základné účty, adresár organizácie a povolenia pracovného priestoru",
   "admin.featureSuites.suite.workspace.core.name": "Základný pracovný priestor",
-  "admin.featureSuites.suite.workspace.core.summary": "Každodenná spolupráca v aplikáciách Disk, Office, Čet, Pošta, Kalendár, Úlohy a Stretnutia.",
+  "admin.featureSuites.suite.workspace.core.summary":
+    "Každodenná spolupráca v aplikáciách Disk, Office, Čet, Pošta, Kalendár, Úlohy a Stretnutia.",
   "admin.featureSuites.title": "Balíky funkcií",
   "admin.featureSuites.toggleLabel": "Zapnúť {suite}",
   "admin.feedback.empty": "Zatiaľ neprišli žiadne podnety k produktu.",
-  "admin.feedback.lead": "Pozrite si spätnú väzbu a upravené snímky obrazovky od členov. Podnety sú anonymné, ak člen výslovne nezvolí uvedenie mena.",
+  "admin.feedback.lead":
+    "Pozrite si spätnú väzbu a upravené snímky obrazovky od členov. Podnety sú anonymné, ak člen výslovne nezvolí uvedenie mena.",
   "admin.feedback.loading": "Načítavajú sa podnety…",
   "admin.feedback.refresh": "Obnoviť",
   "admin.feedback.reporterAnonymous": "Anonymne (bez osobných údajov)",
@@ -1236,7 +1373,8 @@ export default {
   "admin.goalPolicy.departmentsLabel": "Povolené oddelenia",
   "admin.goalPolicy.groupsLabel": "Povolené skupiny",
   "admin.goalPolicy.heading": "Kto môže vytvárať projekty",
-  "admin.goalPolicy.lead": "Vyberte členov, ktorí môžu vytvárať projekty. Vlastníci a správcovia organizácie ich môžu vytvárať vždy, hostia nikdy.",
+  "admin.goalPolicy.lead":
+    "Vyberte členov, ktorí môžu vytvárať projekty. Vlastníci a správcovia organizácie ich môžu vytvárať vždy, hostia nikdy.",
   "admin.goalPolicy.modeEveryone": "Všetci aktívni členovia organizácie",
   "admin.goalPolicy.modeScoped": "Vybrané skupiny, oddelenia alebo osoby",
   "admin.goalPolicy.noneAvailable": "Žiadne dostupné možnosti",
@@ -1256,11 +1394,14 @@ export default {
   "admin.https.confirm": "Potvrdiť",
   "admin.https.createQr": "Vytvoriť QR kód na registráciu",
   "admin.https.desktopTrust": "Nastavenie dôvery v počítači jedným kliknutím",
-  "admin.https.desktopTrustHint": "Stiahnite si verejný koreňový certifikát alebo skript na nastavenie dôvery pre macOS, Windows alebo Linux. Skript pred udelením dôvery koreňovému certifikátu overí odtlačok SHA-256.",
-  "admin.https.deviceHint": "Na zariadeniach v rovnakej sieti LAN ako zaregistrovaná inštalácia si stiahnite nástroj na nastavenie dôvery jedným kliknutím alebo telefónom naskenujte QR kód. Pred udelením dôvery v zariadení porovnajte odtlačok SHA-256. Nový kód nahradí predchádzajúci.",
+  "admin.https.desktopTrustHint":
+    "Stiahnite si verejný koreňový certifikát alebo skript na nastavenie dôvery pre macOS, Windows alebo Linux. Skript pred udelením dôvery koreňovému certifikátu overí odtlačok SHA-256.",
+  "admin.https.deviceHint":
+    "Na zariadeniach v rovnakej sieti LAN ako zaregistrovaná inštalácia si stiahnite nástroj na nastavenie dôvery jedným kliknutím alebo telefónom naskenujte QR kód. Pred udelením dôvery v zariadení porovnajte odtlačok SHA-256. Nový kód nahradí predchádzajúci.",
   "admin.https.devices": "Registrácia zariadení v súkromnej sieti",
   "admin.https.disable": "Vypnúť verejné HTTPS",
-  "admin.https.disableConfirm": "Zastaviť verejné načúvanie a automatické obnovovanie a odstrániť uložené prihlasovacie údaje DNS?",
+  "admin.https.disableConfirm":
+    "Zastaviť verejné načúvanie a automatické obnovovanie a odstrániť uložené prihlasovacie údaje DNS?",
   "admin.https.domain": "Verejná doména",
   "admin.https.downloadLinuxCert": "Certifikát pre Linux (.crt)",
   "admin.https.downloadLinuxScript": "Skript pre Linux (.sh)",
@@ -1271,37 +1412,48 @@ export default {
   "admin.https.downloaded": "Súbor {filename} bol stiahnutý. Pred potvrdením dôvery porovnajte odtlačok SHA-256.",
   "admin.https.email": "E-mail účtu ACME",
   "admin.https.expires": "Platný do {when}",
-  "admin.https.external": "Test používa skúšobné prostredie Let's Encrypt a vytvorí dočasný záznam DNS TXT. Pri prvom použití sa stiahne klient lego a overí sa jeho kontrolný súčet. Vydaním prijímate podmienky certifikačnej autority. Vo firewalle hostiteľa povoľte vybraný port TCP.",
+  "admin.https.external":
+    "Test používa skúšobné prostredie Let's Encrypt a vytvorí dočasný záznam DNS TXT. Pri prvom použití sa stiahne klient lego a overí sa jeho kontrolný súčet. Vydaním prijímate podmienky certifikačnej autority. Vo firewalle hostiteľa povoľte vybraný port TCP.",
   "admin.https.format": "Profil zariadenia",
   "admin.https.issue": "Vydať alebo obnoviť certifikát",
   "admin.https.lanEnrolled": "Pre adresu {ip} v sieti LAN je zaregistrovaná lokálna certifikačná autorita HTTPS.",
-  "admin.https.lanNotEnrolled": "Pre súkromné adresy IPv4 ešte nie je zaregistrovaná certifikačná autorita. Príkazom {command} na serveri zapnete HTTPS v lokálnej sieti.",
+  "admin.https.lanNotEnrolled":
+    "Pre súkromné adresy IPv4 ešte nie je zaregistrovaná certifikačná autorita. Príkazom {command} na serveri zapnete HTTPS v lokálnej sieti.",
   "admin.https.live": "Certifikát poskytovaný týmto hostiteľom",
   "admin.https.mediaPorts": "Skontrolovať porty UDP a TCP mediálneho uzla v časti Hovory",
   "admin.https.phoneQr": "QR kód na registráciu telefónu",
   "admin.https.port": "Verejný port HTTPS (TCP)",
   "admin.https.production": "Produkčný certifikát",
   "admin.https.provider": "Poskytovateľ DNS",
-  "admin.https.publishConfirm": "Sprístupniť {domain} na verejnom porte TCP {port} s produkčným certifikátom a zapnúť automatické obnovenie?",
+  "admin.https.publishConfirm":
+    "Sprístupniť {domain} na verejnom porte TCP {port} s produkčným certifikátom a zapnúť automatické obnovenie?",
   "admin.https.qrAlt": "Jednorazový QR kód na registráciu zariadenia v súkromnej sieti",
   "admin.https.qrUntil": "Jedno stiahnutie do {when}",
-  "admin.https.restart": "Ak chcete túto adresu používať na prihlasovanie, programový prístup a živé aktualizácie, reštartujte službu pracovného priestoru. U externých poskytovateľov identity najprv zaregistrujte novú adresu spätného volania.",
-  "admin.https.result.challengeFailed": "Certifikačná autorita nevrátila certifikát. Skontrolujte prihlasovacie údaje DNS, delegovanie zóny a odchádzajúce pripojenia.",
-  "admin.https.result.clientUnavailable": "Overeného klienta lego sa nepodarilo nainštalovať. Skontrolujte prístup k vydaniam na GitHub a nástroj tar na hostiteľovi.",
+  "admin.https.restart":
+    "Ak chcete túto adresu používať na prihlasovanie, programový prístup a živé aktualizácie, reštartujte službu pracovného priestoru. U externých poskytovateľov identity najprv zaregistrujte novú adresu spätného volania.",
+  "admin.https.result.challengeFailed":
+    "Certifikačná autorita nevrátila certifikát. Skontrolujte prihlasovacie údaje DNS, delegovanie zóny a odchádzajúce pripojenia.",
+  "admin.https.result.clientUnavailable":
+    "Overeného klienta lego sa nepodarilo nainštalovať. Skontrolujte prístup k vydaniam na GitHub a nástroj tar na hostiteľovi.",
   "admin.https.result.invalidCertificate": "Overenie certifikátu, reťazca, kľúča alebo obdobia platnosti zlyhalo.",
-  "admin.https.result.listenerFailed": "Verejné načúvanie sa nepodarilo zapnúť. Skontrolujte port a povolenia účtu služby.",
+  "admin.https.result.listenerFailed":
+    "Verejné načúvanie sa nepodarilo zapnúť. Skontrolujte port a povolenia účtu služby.",
   "admin.https.result.ok": "Dokončené",
   "admin.https.result.unsupportedHost": "Klient ACME nie je dostupný pre túto architektúru hostiteľa.",
   "admin.https.save": "Uložiť nastavenia",
-  "admin.https.savedKey": "Prihlasovacie údaje sú uložené. Pri ich výmene alebo zmene domény či poskytovateľa zadajte nové.",
-  "admin.https.scope": "Použite prihlasovacie údaje obmedzené na túto zónu DNS. Cloudflare vyžaduje povolenia Zone Read a DNS Edit.",
+  "admin.https.savedKey":
+    "Prihlasovacie údaje sú uložené. Pri ich výmene alebo zmene domény či poskytovateľa zadajte nové.",
+  "admin.https.scope":
+    "Použite prihlasovacie údaje obmedzené na túto zónu DNS. Cloudflare vyžaduje povolenia Zone Read a DNS Edit.",
   "admin.https.secret": "Tajná časť prístupového kľúča",
   "admin.https.source": "Nastavenia certifikátu",
   "admin.https.staging": "Test DNS v skúšobnom prostredí",
-  "admin.https.startup": "Hostiteľ nemohol prečítať uloženú konfiguráciu alebo spustiť načúvanie. Skontrolujte inštalačný kľúč, platnosť certifikátu a dostupnosť portu.",
+  "admin.https.startup":
+    "Hostiteľ nemohol prečítať uloženú konfiguráciu alebo spustiť načúvanie. Skontrolujte inštalačný kľúč, platnosť certifikátu a dostupnosť portu.",
   "admin.https.test": "Otestovať výzvu DNS",
   "admin.https.token": "Token API zóny",
-  "admin.https.unsupported": "Spravované HTTPS vyžaduje spustenie API s účtami a služby spolupráce na jednom počítači na adrese 127.0.0.1 s pevným portom serverovej časti. Brány v klastri používajú vlastné nastavenia TLS.",
+  "admin.https.unsupported":
+    "Spravované HTTPS vyžaduje spustenie API s účtami a služby spolupráce na jednom počítači na adrese 127.0.0.1 s pevným portom serverovej časti. Brány v klastri používajú vlastné nastavenia TLS.",
   "admin.https.validation": "Overiť a zverejniť",
   "admin.https.working": "Čaká sa na poskytovateľa DNS a certifikačnú autoritu…",
   "admin.indexing.find": "Nájsť priečinky a zdieľané disky",
@@ -1319,17 +1471,21 @@ export default {
   "admin.inherit": "Použiť zdedenú hodnotu",
   "admin.interface.active": "Aktívne",
   "admin.interface.confirmApply": "Zmeniť rozloženie",
-  "admin.interface.confirmBody": "Prepnúť organizáciu na {pack}? Všetci členovia uvidia rozloženie pri ďalšom načítaní stránky.",
-  "admin.interface.confirmReloadNote": "Otvorené karty zobrazia nerušivú výzvu na opätovné načítanie stránky vo vhodnej chvíli.",
+  "admin.interface.confirmBody":
+    "Prepnúť organizáciu na {pack}? Všetci členovia uvidia rozloženie pri ďalšom načítaní stránky.",
+  "admin.interface.confirmReloadNote":
+    "Otvorené karty zobrazia nerušivú výzvu na opätovné načítanie stránky vo vhodnej chvíli.",
   "admin.interface.confirmTitle": "Zmeniť rozloženie organizácie?",
   "admin.interface.lead": "Vyberte rozloženie a predvolené farby organizácie.",
   "admin.interface.defaultPalettePolicy": "Pravidlá organizácie pre predvolenú paletu farieb",
   "admin.interface.lockPalette": "Uzamknúť paletu všetkým členom",
-  "admin.interface.lockPaletteHint": "Členovia môžu naďalej prepínať svetlý a tmavý režim, ale nemôžu meniť paletu organizácie.",
+  "admin.interface.lockPaletteHint":
+    "Členovia môžu naďalej prepínať svetlý a tmavý režim, ale nemôžu meniť paletu organizácie.",
   "admin.interface.packHeading": "Balík rozhrania",
   "admin.interface.packHint": "Prvú otváranú aplikáciu vyberte v časti Účet › Úvodná stránka.",
   "admin.interface.paletteHeading": "Predvolená paleta farieb",
-  "admin.interface.paletteHint": "Členovia si môžu prispôsobiť paletu, ak nižšie neuzamknete predvolenú paletu organizácie.",
+  "admin.interface.paletteHint":
+    "Členovia si môžu prispôsobiť paletu, ak nižšie neuzamknete predvolenú paletu organizácie.",
   "admin.interface.reloadNow": "Znova načítať",
   "admin.interface.saved": "Nastavenia rozhrania boli uložené.",
   "admin.interface.title": "Rozhranie",
@@ -1348,15 +1504,19 @@ export default {
   "admin.mail.again": "Skontrolovať znova",
   "admin.mail.chooseRoute": "Vyberte poštový server organizácie alebo prenosový server SMTP.",
   "admin.mail.from": "Odosielateľ",
-  "admin.mail.from.domain": "Ak nižšie nenastavíte adresu, použije sa no-reply na hlavnej doméne, ktorú ste overili ako prvú.",
+  "admin.mail.from.domain":
+    "Ak nižšie nenastavíte adresu, použije sa no-reply na hlavnej doméne, ktorú ste overili ako prvú.",
   "admin.mail.from.none": "Chýba adresa. Overte doménu alebo nastavte adresu odosielateľa nižšie.",
   "admin.mail.from.setting": "Adresa odosielateľa nastavená nižšie.",
-  "admin.mail.from.unverified": "Adresa nepatrí do overenej domény organizácie. Prijímajúce servery môžu označiť poštu ako spam.",
+  "admin.mail.from.unverified":
+    "Adresa nepatrí do overenej domény organizácie. Prijímajúce servery môžu označiť poštu ako spam.",
   "admin.mail.guide": "Nastavenie domény na odosielanie",
-  "admin.mail.guide.lead": "Prijímajúce servery dôverujú doménam, ktoré určia, kto môže odosielať poštu v ich mene. Vykonajte tieto kroky raz pre doménu odosielateľa.",
+  "admin.mail.guide.lead":
+    "Prijímajúce servery dôverujú doménam, ktoré určia, kto môže odosielať poštu v ich mene. Vykonajte tieto kroky raz pre doménu odosielateľa.",
   "admin.mail.lastFailure": "Posledné zlyhanie",
   "admin.mail.lastSent": "Posledné odoslanie",
-  "admin.mail.lead": "Vyberte spôsob automatického odosielania pozvánok, upozornení e-mailom, napríklad pozvánok z kalendára, a oznamov. Dovtedy sa nič neodošle. Každá správa čaká vo fronte a ak je server zaneprázdnený, odoslanie sa zopakuje.",
+  "admin.mail.lead":
+    "Vyberte spôsob automatického odosielania pozvánok, upozornení e-mailom, napríklad pozvánok z kalendára, a oznamov. Dovtedy sa nič neodošle. Každá správa čaká vo fronte a ak je server zaneprázdnený, odoslanie sa zopakuje.",
   "admin.mail.never": "Zatiaľ žiadne",
   "admin.mail.none": "Žiadne",
   "admin.mail.record": "Záznam",
@@ -1367,7 +1527,8 @@ export default {
   "admin.mail.record.type": "Typ",
   "admin.mail.record.unknown.dkim": "Selektor a kľúč poskytne poskytovateľ prenosového servera.",
   "admin.mail.record.unknown.dmarc": "Obráťte sa na správcu odosielacieho servera.",
-  "admin.mail.record.unknown.spf": "Poskytovateľ prenosového servera určí, čo zahrnúť, napríklad v=spf1 include:_spf.google.com ~all pre Google Workspace.",
+  "admin.mail.record.unknown.spf":
+    "Poskytovateľ prenosového servera určí, čo zahrnúť, napríklad v=spf1 include:_spf.google.com ~all pre Google Workspace.",
   "admin.mail.record.value": "Hodnota",
   "admin.mail.records": "Záznamy DNS",
   "admin.mail.records.none": "Záznamy sa zobrazia, keď bude mať organizácia doménu na odosielanie pošty.",
@@ -1375,7 +1536,8 @@ export default {
   "admin.mail.route.off": "Spôsob odosielania nie je vybraný",
   "admin.mail.route.server": "Vlastný poštový server organizácie",
   "admin.mail.route.smtp": "Prenosový server SMTP {host}, port {port}",
-  "admin.mail.server.none": "Žiadna aplikácia neposkytuje organizácii vlastný poštový server. Vyberte prenosový server SMTP.",
+  "admin.mail.server.none":
+    "Žiadna aplikácia neposkytuje organizácii vlastný poštový server. Vyberte prenosový server SMTP.",
   "admin.mail.server.notReady": "Poštový server organizácie zatiaľ nemôže odosielať: {reason}",
   "admin.mail.server.ready": "Poštový server organizácie je pripravený na hostiteľovi {host}.",
   "admin.mail.state": "Stav",
@@ -1383,21 +1545,28 @@ export default {
   "admin.mail.state.not_configured": "Nenastavené",
   "admin.mail.state.ready": "Pripravené",
   "admin.mail.step.dkim": "4. Zapnutie DKIM",
-  "admin.mail.step.dkim.text": "DKIM podpisuje každú správu, aby prijímajúce servery odhalili zmeny počas prenosu. Odosielajúci server vytvorí kľúč. Pridajte jeho záznam TXT na hostiteľa nižšie a zapnite podpisovanie podľa pokynov.",
+  "admin.mail.step.dkim.text":
+    "DKIM podpisuje každú správu, aby prijímajúce servery odhalili zmeny počas prenosu. Odosielajúci server vytvorí kľúč. Pridajte jeho záznam TXT na hostiteľa nižšie a zapnite podpisovanie podľa pokynov.",
   "admin.mail.step.dmarc": "5. Pridanie záznamu DMARC",
-  "admin.mail.step.dmarc.text": "DMARC určuje prijímajúcim serverom, čo robiť s poštou, ktorá neprejde kontrolami SPF ani DKIM, a kam posielať hlásenia. Začnite s none, niekoľko týždňov kontrolujte hlásenia a prejdite na quarantine a neskôr na reject.",
+  "admin.mail.step.dmarc.text":
+    "DMARC určuje prijímajúcim serverom, čo robiť s poštou, ktorá neprejde kontrolami SPF ani DKIM, a kam posielať hlásenia. Začnite s none, niekoľko týždňov kontrolujte hlásenia a prejdite na quarantine a neskôr na reject.",
   "admin.mail.step.route": "2. Výber spôsobu odosielania",
-  "admin.mail.step.route.relay": "Použite hostiteľa, port a účet od poskytovateľa, napríklad smtp-relay.gmail.com pre prenosový server SMTP služby Google Workspace alebo smtp.office365.com pre Microsoft 365. Obe podporujú STARTTLS na porte 587.",
-  "admin.mail.step.route.text": "Nižšie vyberte server pre server organizácie spravovaný aplikáciou Pošta alebo smtp pre prenosový server SMTP.",
+  "admin.mail.step.route.relay":
+    "Použite hostiteľa, port a účet od poskytovateľa, napríklad smtp-relay.gmail.com pre prenosový server SMTP služby Google Workspace alebo smtp.office365.com pre Microsoft 365. Obe podporujú STARTTLS na porte 587.",
+  "admin.mail.step.route.text":
+    "Nižšie vyberte server pre server organizácie spravovaný aplikáciou Pošta alebo smtp pre prenosový server SMTP.",
   "admin.mail.step.spf": "3. Pridanie záznamu SPF",
-  "admin.mail.step.spf.text": "SPF uvádza servery oprávnené odosielať poštu za doménu. Pridajte u poskytovateľa domény záznam TXT uvedený nižšie. Doména môže mať iba jeden záznam SPF. Ak už existuje, pridajte nový server doň.",
+  "admin.mail.step.spf.text":
+    "SPF uvádza servery oprávnené odosielať poštu za doménu. Pridajte u poskytovateľa domény záznam TXT uvedený nižšie. Doména môže mať iba jeden záznam SPF. Ak už existuje, pridajte nový server doň.",
   "admin.mail.step.test": "6. Odoslať skúšobnú správu",
-  "admin.mail.step.test.text": "Zmeny DNS môžu trvať až 48 hodín. Potom vyššie odošlite skúšobnú správu a skontrolujte, či dorazila mimo spamu.",
+  "admin.mail.step.test.text":
+    "Zmeny DNS môžu trvať až 48 hodín. Potom vyššie odošlite skúšobnú správu a skontrolujte, či dorazila mimo spamu.",
   "admin.mail.step.verify": "1. Overenie domény",
   "admin.mail.step.verify.done": "Overené: {domains}. Hlavná doména: {primary}.",
   "admin.mail.step.verify.none": "Organizácia ešte neoverila žiadnu doménu.",
   "admin.mail.step.verify.open": "Otvoriť domény",
-  "admin.mail.step.verify.text": "U poskytovateľa domény pridajte záznam TXT zo stránky Domény a potvrďte vlastníctvo. Prvá overená doména bude hlavná. Ak nezadáte inú adresu, použije sa no-reply v tejto doméne.",
+  "admin.mail.step.verify.text":
+    "U poskytovateľa domény pridajte záznam TXT zo stránky Domény a potvrďte vlastníctvo. Prvá overená doména bude hlavná. Ak nezadáte inú adresu, použije sa no-reply v tejto doméne.",
   "admin.mail.test": "Odoslať skúšobnú správu",
   "admin.mail.test.needsRoute": "Najprv vyberte spôsob odosielania v nastaveniach nižšie.",
   "admin.mail.test.queued": "Skúšobná správa sa odosiela. Stav vyššie ukáže, či bola odovzdaná serveru.",
@@ -1415,7 +1584,8 @@ export default {
   "admin.mappings.chooseVersion": "Vybrať verziu",
   "admin.mappings.confirmRemove": "Potvrdiť odstránenie",
   "admin.mappings.connection": "ID pripojenia Studio",
-  "admin.mappings.connectionHint": "Zobrazujú sa iba dostupné odkazy v tomto zapnutom pripojení. Stav uvádza posledné pozorovanie s časovou pečiatkou.",
+  "admin.mappings.connectionHint":
+    "Zobrazujú sa iba dostupné odkazy v tomto zapnutom pripojení. Stav uvádza posledné pozorovanie s časovou pečiatkou.",
   "admin.mappings.description": "Význam",
   "admin.mappings.details": "Zobraziť zdrojové údaje",
   "admin.mappings.draft": "Koncept bol uložený",
@@ -1465,14 +1635,16 @@ export default {
   "admin.mappings.source": "Zdrojový pojem",
   "admin.mappings.states": "Obchodné stavy",
   "admin.mappings.title": "Mapovania ontológie organizácie",
-  "admin.mappings.topicCount": "{count, plural, one {# dostupná správa} few {# dostupné správy} many {# dostupnej správy} other {# dostupných správ}}",
+  "admin.mappings.topicCount":
+    "{count, plural, one {# dostupná správa} few {# dostupné správy} many {# dostupnej správy} other {# dostupných správ}}",
   "admin.mappings.topicMatch": "Zodpovedajúca zdrojová téma",
   "admin.mappings.topicSource": "Otvoriť zdrojovú správu {index, number}",
   "admin.mappings.type": "Typ entity",
   "admin.mappings.unavailable": "Nemáte k dispozícii zodpovedajúce pripojenie. Skontrolujte ID a prístupové práva.",
   "admin.mappings.unknownStates": "Najprv pridajte tieto hodnoty do obchodných stavov: {names}",
   "admin.mappings.unsaved": "Neuložené zmeny",
-  "admin.mappings.vocabularyHint": "Hodnoty oddeľte čiarkami. Sledované stavy sa musia presne zhodovať so stavmi v zozname.",
+  "admin.mappings.vocabularyHint":
+    "Hodnoty oddeľte čiarkami. Sledované stavy sa musia presne zhodovať so stavmi v zozname.",
   "admin.mappings.watchStates": "Stavy na sledovanie",
   "admin.mappings.watched": "Sledované",
   "admin.mappings.zoomIn": "Priblížiť",
@@ -1492,11 +1664,13 @@ export default {
   "admin.nav.sharedContacts": "Zdieľané kontakty",
   "admin.nav.signIn": "Prihlásenie a účty",
   "admin.navigation": "Správcovská konzola",
-  "admin.nextcloudHelp": "K dispozícii je konektor Nextcloud. Tu nastavte adresu URL servera. Členovia si prepoja účet pomocou hesla aplikácie a môžu prehliadať a otvárať externé súbory iba na čítanie.",
+  "admin.nextcloudHelp":
+    "K dispozícii je konektor Nextcloud. Tu nastavte adresu URL servera. Členovia si prepoja účet pomocou hesla aplikácie a môžu prehliadať a otvárať externé súbory iba na čítanie.",
   "admin.noGroupAccess": "Nemáte povolenie otvoriť túto stránku správy.",
   "admin.noGroupHistory": "Pre toto pravidlo nie sú zaznamenané žiadne zmeny.",
   "admin.noModelPage.action": "Otvoriť „Modely a pravidlá AI“",
-  "admin.noModelPage.body": "Táto stránka vyžaduje pripojenie k modelu AI. Ak ju chcete povoliť, pridajte pripojenie v časti „Modely a pravidlá AI“.",
+  "admin.noModelPage.body":
+    "Táto stránka vyžaduje pripojenie k modelu AI. Ak ju chcete povoliť, pridajte pripojenie v časti „Modely a pravidlá AI“.",
   "admin.noPage": "Takáto stránka v konzole neexistuje.",
   "admin.noServer": "Server pracovného priestoru potrebný pre správcovskú konzolu neodpovedá.",
   "admin.noSettings": "Žiadne zodpovedajúce nastavenia.",
@@ -1517,7 +1691,8 @@ export default {
   "admin.notices.kind.organization": "Všetci v organizácii",
   "admin.notices.kind.person": "Jedna osoba",
   "admin.notices.language": "Píšte v jazyku, ktorému vaša organizácia rozumie. Oznam sa odošle bez zmien.",
-  "admin.notices.lead": "Pošlite oznam celej organizácii, skupine alebo jednej osobe. Napíšte ho raz. Každý ho dostane v upozorneniach, v telefóne alebo e-mailom so sprievodným textom vo svojom jazyku.",
+  "admin.notices.lead":
+    "Pošlite oznam celej organizácii, skupine alebo jednej osobe. Napíšte ho raz. Každý ho dostane v upozorneniach, v telefóne alebo e-mailom so sprievodným textom vo svojom jazyku.",
   "admin.notices.list": "Odoslané oznamy",
   "admin.notices.mailNote": "E-maily sa doručia len tam, kde organizácia zapla ich odosielanie.",
   "admin.notices.mailSettings": "Pošta pracovného priestoru",
@@ -1536,7 +1711,8 @@ export default {
   "admin.notices.when": "Čas odoslania",
   "admin.notices.where": "Kde zobraziť",
   "admin.notices.write": "Napísať oznam",
-  "admin.ocr.benchmark": "Celková presnosť je vážený priemer PaddleOCR pre {scenarios, number} scenárov rozpoznávania textu. PaddleOCR meral čas na obrázok na procesore Xeon 8350C s OpenVINO. Výsledky závisia od súboru a hardvéru.",
+  "admin.ocr.benchmark":
+    "Celková presnosť je vážený priemer PaddleOCR pre {scenarios, number} scenárov rozpoznávania textu. PaddleOCR meral čas na obrázok na procesore Xeon 8350C s OpenVINO. Výsledky závisia od súboru a hardvéru.",
   "admin.ocr.failed": "S týmito nastaveniami sa nepodarilo pripojiť k vybratej službe OCR.",
   "admin.ocr.localMissing": "V tomto počítači nie je nastavená lokálna služba pre vybraný model.",
   "admin.ocr.localReady": "Lokálna služba OCR je dostupná.",
@@ -1563,7 +1739,8 @@ export default {
   "admin.ontology.graph.allSources": "Všetky zdroje",
   "admin.ontology.graph.badgeDraft": "Koncept",
   "admin.ontology.graph.badgeSuggested": "Navrhovaný koncept",
-  "admin.ontology.graph.canvasLabel": "Graf ontológie. Počet typov entít: {nodes, number}, počet vzťahov: {edges, number}",
+  "admin.ontology.graph.canvasLabel":
+    "Graf ontológie. Počet typov entít: {nodes, number}, počet vzťahov: {edges, number}",
   "admin.ontology.graph.createFromEdge": "Mapovať ako vzťah org.",
   "admin.ontology.graph.createFromNode": "Mapovať ako typ org.",
   "admin.ontology.graph.currentVersion": "Aktuálna (koncept r{draft} / aktívna v{published})",
@@ -1581,7 +1758,8 @@ export default {
   "admin.ontology.graph.publishedVersion": "Zverejnená verzia {version}",
   "admin.ontology.graph.resetView": "Obnoviť zobrazenie",
   "admin.ontology.graph.sourceOrg": "Organizácia (org.)",
-  "admin.ontology.graph.suggested": "Návrh na základe opakujúcej sa témy „{topic}“ ({count, plural, one {# zdroj} few {# zdroje} many {# zdroja} other {# zdrojov}}).",
+  "admin.ontology.graph.suggested":
+    "Návrh na základe opakujúcej sa témy „{topic}“ ({count, plural, one {# zdroj} few {# zdroje} many {# zdroja} other {# zdrojov}}).",
   "admin.ontology.graph.title": "Zobrazenie grafu ontológie",
   "admin.ontology.graph.zoomControls": "Ovládanie priblíženia grafu",
   "admin.ontology.noRelations": "Tomuto príkladu nezodpovedá žiadny dostupný vzťah.",
@@ -1628,7 +1806,8 @@ export default {
   "admin.operations.kind.storage": "Úložisko",
   "admin.operations.language": "Jazyk",
   "admin.operations.languages": "Jazyky",
-  "admin.operations.lead": "Prostredie a obmedzenia servera. Problémy ovplyvňujúce iba zobrazenie sú označené. Ak sa nedá vykonať povinná kontrola, práca sa zastaví.",
+  "admin.operations.lead":
+    "Prostredie a obmedzenia servera. Problémy ovplyvňujúce iba zobrazenie sú označené. Ak sa nedá vykonať povinná kontrola, práca sa zastaví.",
   "admin.operations.missing": "Chýbajúce správy na tejto stránke",
   "admin.operations.missingCount": "{count, plural, one {# správa} few {# správy} other {# správ}}",
   "admin.operations.no": "Nie",
@@ -1678,7 +1857,8 @@ export default {
   "admin.outcome.unsupported": "Nepodporované",
   "admin.overview.empty": "Žiadne zodpovedajúce služby.",
   "admin.overview.essential": "Táto služba zostáva zapnutá, pretože od nej závisia všetky ostatné.",
-  "admin.overview.lead": "Zapnite alebo vypnite služby pre celú organizáciu. Vypnutím sa zablokujú nové volania a úlohy sa zastavia pri ďalšom kroku. Dokončená práca sa zachová. WORKSPACE_MODULES určuje, ktoré služby server načíta.",
+  "admin.overview.lead":
+    "Zapnite alebo vypnite služby pre celú organizáciu. Vypnutím sa zablokujú nové volania a úlohy sa zastavia pri ďalšom kroku. Dokončená práca sa zachová. WORKSPACE_MODULES určuje, ktoré služby server načíta.",
   "admin.overview.offForEveryone": "Vypnuté pre všetkých",
   "admin.overview.onForEveryone": "Zapnuté pre všetkých",
   "admin.overview.organization": "Pre vašu organizáciu",
@@ -1689,9 +1869,11 @@ export default {
   "admin.pending": "Prejaví sa po reštartovaní servera",
   "admin.pendingPolicy": "Skontrolovať pravidlá čakajúcich zmien agenta",
   "admin.planned.comesWith": "Bude súčasťou pracovného balíka {package}.",
-  "admin.planned.lead": "Táto časť konzoly ešte nie je hotová. Podobne ako v konzole Google je miesto vyhradené, aby modul mohol pridať stránku bez zmeny konzoly.",
+  "admin.planned.lead":
+    "Táto časť konzoly ešte nie je hotová. Podobne ako v konzole Google je miesto vyhradené, aby modul mohol pridať stránku bez zmeny konzoly.",
   "admin.planned.notPlanned": "Zatiaľ nie je v žiadnom pracovnom balíku.",
-  "admin.policyImpact": "Počet skontrolovaných členov: {count, number}. Zmeny platnej hodnoty alebo zámku: {changed, number}. Zobrazených: {shown, number}.",
+  "admin.policyImpact":
+    "Počet skontrolovaných členov: {count, number}. Zmeny platnej hodnoty alebo zámku: {changed, number}. Zobrazených: {shown, number}.",
   "admin.posture.all": "Všetky",
   "admin.posture.category.authentication": "Overenie totožnosti",
   "admin.posture.category.directory": "Adresár",
@@ -1709,7 +1891,8 @@ export default {
   "admin.posture.grade.good": "Dobré",
   "admin.posture.grade.needs_attention": "Vyžaduje pozornosť",
   "admin.posture.grade.strong": "Silné",
-  "admin.posture.lead": "Priebežné hodnotenie overovania, prenosu, zdieľania, pošty, adresára a správy údajov organizácie s odkazmi na nápravu podľa priority.",
+  "admin.posture.lead":
+    "Priebežné hodnotenie overovania, prenosu, zdieľania, pošty, adresára a správy údajov organizácie s odkazmi na nápravu podľa priority.",
   "admin.posture.metricActionNeeded": "Vyžaduje sa zásah",
   "admin.posture.metricHighRisk": "Vysoké riziko",
   "admin.posture.metricMediumRisk": "Stredné riziko",
@@ -1747,7 +1930,8 @@ export default {
   "admin.regions.check.verify": "Porovnanie so zdrojom",
   "admin.regions.checks": "Výsledky kontrol",
   "admin.regions.choose": "Vybrať región",
-  "admin.regions.compliance.lead": "Overuje súlad regiónov uloženia údajov všetkých služieb prvej fázy ({services}) s pravidlami umiestnenia.",
+  "admin.regions.compliance.lead":
+    "Overuje súlad regiónov uloženia údajov všetkých služieb prvej fázy ({services}) s pravidlami umiestnenia.",
   "admin.regions.compliance.none": "Žiadny uvedený poskytovateľ",
   "admin.regions.compliance.providers": "Poskytovatelia ukladania a spracovania",
   "admin.regions.compliance.region": "Región",
@@ -1758,7 +1942,8 @@ export default {
   "admin.regions.compliance.status.attention_needed": "Vyžaduje pozornosť",
   "admin.regions.compliance.status.compliant": "V súlade",
   "admin.regions.compliance.status.non_compliant": "V nesúlade",
-  "admin.regions.compliance.summary": "Vyhovujúce služby: {compliant, number} z {total, plural, other {#}} · Výnimky oddelení: {overrides, plural, other {#}}",
+  "admin.regions.compliance.summary":
+    "Vyhovujúce služby: {compliant, number} z {total, plural, other {#}} · Výnimky oddelení: {overrides, plural, other {#}}",
   "admin.regions.compliance.title": "Pokrytie a súlad uložených údajov podľa služieb",
   "admin.regions.compliance.undeclared": "Neuvedené",
   "admin.regions.computes": "Výpočty",
@@ -1767,9 +1952,11 @@ export default {
   "admin.regions.departments.clear": "Zdediť z nadradenej úrovne",
   "admin.regions.departments.department": "Oddelenie",
   "admin.regions.departments.effective": "Platný región",
-  "admin.regions.departments.empty": "Zatiaľ žiadne oddelenia. Vytvorte ich v časti Adresár › Oddelenia a priraďte im regióny údajov.",
+  "admin.regions.departments.empty":
+    "Zatiaľ žiadne oddelenia. Vytvorte ich v časti Adresár › Oddelenia a priraďte im regióny údajov.",
   "admin.regions.departments.inherited": "Zdedený",
-  "admin.regions.departments.lead": "Oddelenia dedia región údajov organizácie, pokiaľ správca nepriradí iný registrovaný región.",
+  "admin.regions.departments.lead":
+    "Oddelenia dedia región údajov organizácie, pokiaľ správca nepriradí iný registrovaný región.",
   "admin.regions.departments.override": "Priamo priradený",
   "admin.regions.departments.save": "Priradiť región",
   "admin.regions.departments.source": "Priradenie",
@@ -1781,13 +1968,16 @@ export default {
   "admin.regions.id": "ID regiónu",
   "admin.regions.inventory": "Doteraz skopírované: {items}",
   "admin.regions.keeps": "Ukladanie",
-  "admin.regions.lead": "Zistite, kde sú údaje organizácie, kde sa ešte môžu ukladať a spracúvať, kam ich možno odosielať a ako ich presunúť do iného regiónu. Zmena jazyka, regiónu formátu alebo časového pásma údaje nepresúva.",
+  "admin.regions.lead":
+    "Zistite, kde sú údaje organizácie, kde sa ešte môžu ukladať a spracúvať, kam ich možno odosielať a ako ich presunúť do iného regiónu. Zmena jazyka, regiónu formátu alebo časového pásma údaje nepresúva.",
   "admin.regions.move": "Presunúť do iného regiónu",
-  "admin.regions.moveLead": "Tu naplánujete a skontrolujete presun. Správca nasadenia ho spustí na pozadí. Počas kopírovania možno pracovať. Zápis sa krátko zastaví len pri prepnutí. Dovtedy organizácia zostáva v pôvodnom regióne.",
+  "admin.regions.moveLead":
+    "Tu naplánujete a skontrolujete presun. Správca nasadenia ho spustí na pozadí. Počas kopírovania možno pracovať. Zápis sa krátko zastaví len pri prepnutí. Dovtedy organizácia zostáva v pôvodnom regióne.",
   "admin.regions.moveTo": "Presunúť do {region}",
   "admin.regions.name": "Názov",
   "admin.regions.noLimit": "Bez nastaveného obmedzenia",
-  "admin.regions.noOther": "Existuje len jeden región. Pred plánovaním presunu musí správca nasadenia zaregistrovať ďalší.",
+  "admin.regions.noOther":
+    "Existuje len jeden región. Pred plánovaním presunu musí správca nasadenia zaregistrovať ďalší.",
   "admin.regions.notLaw": "Pravidlo je technické obmedzenie a nepotvrdzuje súlad so zákonmi.",
   "admin.regions.notRegistered": "Tu nezaregistrovaný",
   "admin.regions.note": "Dôvod (voliteľné)",
@@ -1799,13 +1989,15 @@ export default {
   "admin.regions.ownOnly": "Iba vo vlastnom regióne",
   "admin.regions.plan": "Naplánovať presun",
   "admin.regions.policy": "Pravidlá umiestnenia údajov",
-  "admin.regions.policyLead": "Určte, kam môžu ísť údaje mimo vlastného regiónu. Obmedzenia určuje nasadenie a organizácia ich môže iba sprísniť.",
+  "admin.regions.policyLead":
+    "Určte, kam môžu ísť údaje mimo vlastného regiónu. Obmedzenia určuje nasadenie a organizácia ich môže iba sprísniť.",
   "admin.regions.processed": "Povolené miesta spracovania",
   "admin.regions.refusals": "Operácie zamietnuté pravidlami a ich ciele:",
   "admin.regions.region": "Región",
   "admin.regions.register": "Zaregistrovať región",
   "admin.regions.registerAction": "Zaregistrovať",
-  "admin.regions.registerHint": "Región je lokalita, ktorej prevádzkovateľ pridelí vlastné ID, napríklad eu-central. Registráciou sa údaje nepresunú.",
+  "admin.regions.registerHint":
+    "Región je lokalita, ktorej prevádzkovateľ pridelí vlastné ID, napríklad eu-central. Registráciou sa údaje nepresunú.",
   "admin.regions.registerOperators": "Regióny registrujú správcovia nasadenia.",
   "admin.regions.remove": "Odstrániť",
   "admin.regions.removeNamed": "Odstrániť {region}",
@@ -1841,7 +2033,8 @@ export default {
   "admin.regions.thisDeployment": "Toto nasadenie",
   "admin.regions.title": "Oblasti údajov",
   "admin.regions.trail": "História presunu",
-  "admin.regions.unknown": "Pravidlo uvádza nezaregistrované regióny: {regions}. Kým ich správca nasadenia nezaregistruje, nezodpovedajú žiadnemu miestu.",
+  "admin.regions.unknown":
+    "Pravidlo uvádza nezaregistrované regióny: {regions}. Kým ich správca nasadenia nezaregistruje, nezodpovedajú žiadnemu miestu.",
   "admin.regions.where": "Umiestnenie",
   "admin.regions.yours": "Umiestnenie údajov organizácie",
   "admin.reload": "Znova načítať",
@@ -1880,12 +2073,14 @@ export default {
   "admin.reports.col.refused": "Zamietnuté",
   "admin.reports.col.role": "Rola",
   "admin.reports.dailyHeading": "Denný trend",
-  "admin.reports.days": "{count, plural, one {Posledný deň} few {Posledné # dni} many {Posledného # dňa} other {Posledných # dní}}",
+  "admin.reports.days":
+    "{count, plural, one {Posledný deň} few {Posledné # dni} many {Posledného # dňa} other {Posledných # dní}}",
   "admin.reports.exportCsv": "Exportovať CSV",
   "admin.reports.investigate": "Preskúmať",
   "admin.reports.kindFilter": "Predpona akcie",
   "admin.reports.kindHint": "Napr. drive. alebo admin.",
-  "admin.reports.lead": "Sledujte trendy aktivity organizácie, využívanie aplikácií pracovného priestoru a aktivitu členov a správcov.",
+  "admin.reports.lead":
+    "Sledujte trendy aktivity organizácie, využívanie aplikácií pracovného priestoru a aktivitu členov a správcov.",
   "admin.reports.metric.activeUsers": "Aktívni používatelia",
   "admin.reports.metric.adminActions": "Akcie správcov",
   "admin.reports.metric.aiRuns": "Spustenia AI",
@@ -1917,7 +2112,8 @@ export default {
   "admin.reports.tab.apps": "Využívanie aplikácií",
   "admin.reports.tab.trends": "Trendy",
   "admin.reports.tabs": "Sekcie prehľadu",
-  "admin.reports.threshold": "V tejto skupine je menej ako {count, number} ľudí. Prehľad bude dostupný po dosiahnutí minima.",
+  "admin.reports.threshold":
+    "V tejto skupine je menej ako {count, number} ľudí. Prehľad bude dostupný po dosiahnutí minima.",
   "admin.reports.title": "Prehľady",
   "admin.restore.action.access": "Odobrať subjektu {subject} prístup k {resource}.",
   "admin.restore.action.appGrant": "Odvolať povolenie, ktoré dal používateľ {user} aplikácii {app}.",
@@ -1934,8 +2130,10 @@ export default {
   "admin.restore.backup": "Dátum zdrojovej zálohy",
   "admin.restore.cancel": "Zrušiť",
   "admin.restore.facts": "Podrobnosti obnovenia",
-  "admin.restore.held": "Pozastavené. Pred uvoľnením skontrolujte znovu použité záznamy. Ľudia sa budú môcť prihlásiť a obnoví sa doručovanie, pošta a čakajúce postupy.",
-  "admin.restore.heldApart": "Obnovené samostatne na skúšku a pozastavené. Externé odbery zostanú pozastavené aj po uvoľnení a táto kópia nezapisuje denník.",
+  "admin.restore.held":
+    "Pozastavené. Pred uvoľnením skontrolujte znovu použité záznamy. Ľudia sa budú môcť prihlásiť a obnoví sa doručovanie, pošta a čakajúce postupy.",
+  "admin.restore.heldApart":
+    "Obnovené samostatne na skúšku a pozastavené. Externé odbery zostanú pozastavené aj po uvoľnení a táto kópia nezapisuje denník.",
   "admin.restore.howToBackUp": "Vytvorenie zálohy počas prevádzky servera:",
   "admin.restore.invalidated": "Zneplatnené",
   "admin.restore.invalidated.appCodes": "Autorizačné kódy aplikácií",
@@ -1951,13 +2149,15 @@ export default {
   "admin.restore.journalEntries": "Záznamy",
   "admin.restore.journalLast": "Posledný záznam",
   "admin.restore.journalLastEntry": "{seq}, {when}",
-  "admin.restore.journalNone": "Toto nasadenie nezapisuje denník (WORKSPACE_JOURNAL). Nastavte ho na inom zväzku, v syslog alebo v úložnom kontajneri, aby sa pri obnove zopakovalo odobratie prístupu po zálohovaní.",
+  "admin.restore.journalNone":
+    "Toto nasadenie nezapisuje denník (WORKSPACE_JOURNAL). Nastavte ho na inom zväzku, v syslog alebo v úložnom kontajneri, aby sa pri obnove zopakovalo odobratie prístupu po zálohovaní.",
   "admin.restore.journalRead": "Počet záznamov novších ako záloha načítaných z {source}: {count, number}",
   "admin.restore.journalTitle": "Denník odvolaní",
   "admin.restore.journalWhere": "Miesto zápisu",
   "admin.restore.journalWhole": "Všetky záznamy sú prítomné, v správnom poradí a podpísané kľúčom tohto nasadenia.",
   "admin.restore.last": "Posledné obnovenie",
-  "admin.restore.lead": "Na serveri použite ows backup a ows restore. Po obnovení sa môžu prihlásiť len správcovia nasadenia. Zmeny a doručovanie počkajú, kým tu niektorý správca nezruší pozastavenie.",
+  "admin.restore.lead":
+    "Na serveri použite ows backup a ows restore. Po obnovení sa môžu prihlásiť len správcovia nasadenia. Zmeny a doručovanie počkajú, kým tu niektorý správca nezruší pozastavenie.",
   "admin.restore.never": "Toto nasadenie ešte nebolo obnovené zo zálohy.",
   "admin.restore.no": "Nie",
   "admin.restore.noJournal": "Denník nebol poskytnutý. Odobratie prístupu po zálohovaní sa nedalo zopakovať.",
@@ -1968,11 +2168,13 @@ export default {
   "admin.restore.problem.chain": "Záznam {seq} nenadväzuje na {previous}. Jeden z nich bol nahradený.",
   "admin.restore.problem.gap": "Chýbajú záznamy od {from} do {to}.",
   "admin.restore.problem.missing": "Chýba záznam {seq}.",
-  "admin.restore.problem.signature": "Záznam {seq} nemá podpis tohto nasadenia. Bol zmenený alebo ho zapísalo iné nasadenie.",
+  "admin.restore.problem.signature":
+    "Záznam {seq} nemá podpis tohto nasadenia. Bol zmenený alebo ho zapísalo iné nasadenie.",
   "admin.restore.problem.unreadable": "Jeden riadok denníka nie je platným záznamom.",
   "admin.restore.problems": "Problémy s denníkom",
   "admin.restore.release": "Zrušiť pozastavenie",
-  "admin.restore.releaseConfirm": "Všetci sa budú môcť znova prihlásiť a všetko čakajúce sa doručí. Opätovné pozastavenie nebude možné.",
+  "admin.restore.releaseConfirm":
+    "Všetci sa budú môcť znova prihlásiť a všetko čakajúce sa doručí. Opätovné pozastavenie nebude možné.",
   "admin.restore.releaseNow": "Uvoľniť",
   "admin.restore.released": "Uvoľnené {when}. Vykonal: {who}.",
   "admin.restore.restoredAt": "Čas obnovenia",
@@ -2011,7 +2213,8 @@ export default {
   "admin.retention.checkButton": "Skontrolovať politiku",
   "admin.retention.checkContainer": "ID kontajnera alebo rozsahu",
   "admin.retention.checkHeading": "Kontrola odstránenia podľa politiky",
-  "admin.retention.checkLead": "Overte, či aktívne právne blokovania a pravidlá uchovávania povoľujú odstránenie zdroja podľa politiky.",
+  "admin.retention.checkLead":
+    "Overte, či aktívne právne blokovania a pravidlá uchovávania povoľujú odstránenie zdroja podľa politiky.",
   "admin.retention.checkResourceId": "ID zdroja",
   "admin.retention.col.action": "Akcia",
   "admin.retention.col.actions": "Akcie",
@@ -2028,9 +2231,11 @@ export default {
   "admin.retention.createHoldTitle": "Vytvoriť právne blokovanie",
   "admin.retention.csvPlaceholder": "ID oddelené čiarkami (nepovinné)",
   "admin.retention.daysValue": "{days, plural, one {# deň} few {# dni} other {# dní}}",
-  "admin.retention.discoveryNotice": "Záznamy uchovávané tu môžu byť vyžiadané v súdnom konaní. To, na čo sa vzťahuje právne blokovanie, zostane uchované aj po lehote, kým je aktívne aspoň jedno blokovanie.",
+  "admin.retention.discoveryNotice":
+    "Záznamy uchovávané tu môžu byť vyžiadané v súdnom konaní. To, na čo sa vzťahuje právne blokovanie, zostane uchované aj po lehote, kým je aktívne aspoň jedno blokovanie.",
   "admin.retention.delete": "Odstrániť",
-  "admin.retention.deleteRuleLead": "Odstrániť pravidlo uchovávania „{name}“? Aktívne právne blokovania zostanú nezmenené.",
+  "admin.retention.deleteRuleLead":
+    "Odstrániť pravidlo uchovávania „{name}“? Aktívne právne blokovania zostanú nezmenené.",
   "admin.retention.deleteRuleTitle": "Odstrániť pravidlo uchovávania?",
   "admin.retention.disable": "Zakázať",
   "admin.retention.disabled": "Zakázané",
@@ -2044,9 +2249,11 @@ export default {
   "admin.retention.holdState.active": "Aktívne",
   "admin.retention.holdState.released": "Zrušené",
   "admin.retention.holdsHeading": "Právne blokovania",
-  "admin.retention.holdsHint": "Aktívne právne blokovania majú vždy prednosť pred pravidlami uchovávania a bránia odstráneniu podľa politiky.",
+  "admin.retention.holdsHint":
+    "Aktívne právne blokovania majú vždy prednosť pred pravidlami uchovávania a bránia odstráneniu podľa politiky.",
   "admin.retention.indefinite": "Bez časového obmedzenia",
-  "admin.retention.lead": "Nastavte pravidlá uchovávania podľa aplikácií a právne blokovania s prednosťou pred automatickým uplynutím platnosti.",
+  "admin.retention.lead":
+    "Nastavte pravidlá uchovávania podľa aplikácií a právne blokovania s prednosťou pred automatickým uplynutím platnosti.",
   "admin.retention.noHolds": "Zatiaľ neboli uložené právne blokovania.",
   "admin.retention.noRules": "Zatiaľ neboli nastavené pravidlá uchovávania.",
   "admin.retention.optionalPlaceholder": "Nepovinné",
@@ -2054,7 +2261,8 @@ export default {
   "admin.retention.refresh": "Obnoviť",
   "admin.retention.release": "Uvoľniť",
   "admin.retention.releaseHoldConfirm": "Zrušiť blokovanie",
-  "admin.retention.releaseHoldLead": "Zrušiť právne blokovanie „{name}“? Na dotknuté položky sa opäť môžu vzťahovať pravidlá uplynutia lehoty.",
+  "admin.retention.releaseHoldLead":
+    "Zrušiť právne blokovanie „{name}“? Na dotknuté položky sa opäť môžu vzťahovať pravidlá uplynutia lehoty.",
   "admin.retention.releaseHoldTitle": "Zrušiť právne blokovanie?",
   "admin.retention.releaseReason": "Dôvod zrušenia",
   "admin.retention.releasedWithReason": "Poznámka k zrušeniu: {reason}",
@@ -2084,15 +2292,18 @@ export default {
   "admin.searchBackend.active": "Lokálny index Tantivy je aktuálny.",
   "admin.searchBackend.catching_up": "Prebieha synchronizácia lokálneho indexu Tantivy.",
   "admin.searchBackend.current": "Index OpenSearch je synchronizovaný.",
-  "admin.searchBackend.fallback_database": "Lokálne vyhľadávanie podľa kľúčových slov používa databázu pracovného priestoru.",
+  "admin.searchBackend.fallback_database":
+    "Lokálne vyhľadávanie podľa kľúčových slov používa databázu pracovného priestoru.",
   "admin.searchBackend.missing": "Nastavte adresu URL klastra OpenSearch.",
   "admin.searchBackend.rebuild": "Znova vytvoriť lokálny index",
   "admin.searchBackend.refresh": "Obnoviť stav indexu",
   "admin.searchBackend.result.incompatible": "Koncový bod sa neidentifikoval ako OpenSearch.",
   "admin.searchBackend.result.not_configured": "Pred testom nastavte adresu URL klastra.",
   "admin.searchBackend.result.ready": "Klaster indexoval, našiel a odstránil skúšobný záznam.",
-  "admin.searchBackend.result.unavailable": "Test sa nepodarilo dokončiť. Skontrolujte URL, prihlasovacie údaje, pravidlá umiestnenia údajov a povolenia indexu.",
-  "admin.searchBackend.statistics": "{docs, plural, one {# úryvok} few {# úryvky} many {# úryvku} other {# úryvkov}} · Čakajúce zdroje: {lag, number} · {bytes, plural, one {# bajt} few {# bajty} many {# bajtu} other {# bajtov}} na disku",
+  "admin.searchBackend.result.unavailable":
+    "Test sa nepodarilo dokončiť. Skontrolujte URL, prihlasovacie údaje, pravidlá umiestnenia údajov a povolenia indexu.",
+  "admin.searchBackend.statistics":
+    "{docs, plural, one {# úryvok} few {# úryvky} many {# úryvku} other {# úryvkov}} · Čakajúce zdroje: {lag, number} · {bytes, plural, one {# bajt} few {# bajty} many {# bajtu} other {# bajtov}} na disku",
   "admin.searchBackend.sync": "Počas synchronizácie OpenSearch prebieha vyhľadávanie podľa kľúčových slov lokálne.",
   "admin.searchBackend.test": "Otestovať pripojenie k OpenSearch",
   "admin.searchBackend.title": "Pripojenie k vyhľadávaciemu indexu",
@@ -2109,13 +2320,15 @@ export default {
   "admin.section.directory": "Organizácia a členovia",
   "admin.section.reporting": "Prehľady",
   "admin.section.security": "Zabezpečenie",
-  "admin.serverLead": "Pri štarte server načíta tieto nastavenia z prostredia alebo súboru nasadenia. Konzola ich zobrazuje. Zmeňte ich pri zdroji.",
+  "admin.serverLead":
+    "Pri štarte server načíta tieto nastavenia z prostredia alebo súboru nasadenia. Konzola ich zobrazuje. Zmeňte ich pri zdroji.",
   "admin.settingCount": "{count, plural, one {# nastavenie} few {# nastavenia} other {# nastavení}}",
   "admin.settingVersion": "Verzia {version}",
   "admin.setup.continue": "Pokračovať",
   "admin.setup.dismiss": "Ignorovať",
   "admin.setup.interface.apply": "Použiť {pack} a pokračovať",
-  "admin.setup.interface.description": "Vyberte, ako tím otvára aplikácie. Rozloženie môžete neskôr zmeniť v správcovskej konzole.",
+  "admin.setup.interface.description":
+    "Vyberte, ako tím otvára aplikácie. Rozloženie môžete neskôr zmeniť v správcovskej konzole.",
   "admin.setup.interface.saving": "Ukladá sa rozloženie…",
   "admin.setup.interface.title": "Vyberte rozloženie pracovného priestoru",
   "admin.setup.later": "Odložené na neskôr",
@@ -2140,14 +2353,16 @@ export default {
   "admin.startPage.companyHome": "Domovská stránka firmy",
   "admin.startPage.groupColumn": "Skupina",
   "admin.startPage.groupOverrides": "Výnimky pre skupiny",
-  "admin.startPage.groupOverridesHint": "Nastavte inú úvodnú stránku pre vybrané skupiny. Pri členstve vo viacerých skupinách má prednosť prvá v zozname.",
+  "admin.startPage.groupOverridesHint":
+    "Nastavte inú úvodnú stránku pre vybrané skupiny. Pri členstve vo viacerých skupinách má prednosť prvá v zozname.",
   "admin.startPage.groupTargetLabel": "Úvodná stránka pre {group}",
   "admin.startPage.lead": "Stránka zobrazená po prihlásení",
   "admin.startPage.moveDown": "Presunúť nadol",
   "admin.startPage.moveUp": "Presunúť nahor",
   "admin.startPage.noGroupOverrides": "Nie sú nastavené žiadne výnimky pre skupiny.",
   "admin.startPage.organizationDefault": "Úvodná stránka organizácie",
-  "admin.startPage.organizationDefaultHint": "Predvolená aplikácia pri prihlásení alebo otvorení koreňovej adresy pracovného priestoru. Priame odkazy vždy otvoria svoj cieľ.",
+  "admin.startPage.organizationDefaultHint":
+    "Predvolená aplikácia pri prihlásení alebo otvorení koreňovej adresy pracovného priestoru. Priame odkazy vždy otvoria svoj cieľ.",
   "admin.startPage.personalHeading": "Osobná úvodná stránka",
   "admin.startPage.personalHint": "Každý člen si môže zvoliť úvodnú stránku v časti Nastavenia › Všeobecné.",
   "admin.startPage.priorityColumn": "Priorita",
@@ -2186,7 +2401,8 @@ export default {
   "admin.storage.drivesHeading": "Využitie úložiska zdieľaných diskov",
   "admin.storage.editDriveLimitTitle": "Nastaviť limit úložiska pre {name}",
   "admin.storage.editUserLimitTitle": "Nastaviť limit úložiska pre {name}",
-  "admin.storage.enforceHardLimit": "Pri využití 100 % odmietnuť nové nahrávanie a zápis súborov. Odstránenie a vyprázdnenie koša sú vždy povolené.",
+  "admin.storage.enforceHardLimit":
+    "Pri využití 100 % odmietnuť nové nahrávanie a zápis súborov. Odstránenie a vyprázdnenie koša sú vždy povolené.",
   "admin.storage.extraPoolLabel": "Rozšírenie kapacity úložiska",
   "admin.storage.extraPoolUnit": "Jednotka rozšírenia",
   "admin.storage.invalidExtraPool": "Rozšírenie kapacity nesmie byť záporné.",
@@ -2194,13 +2410,15 @@ export default {
   "admin.storage.invalidThresholds": "Prah varovania (1–99 %) nesmie prekročiť kritický prah (1–100 %).",
   "admin.storage.invalidUserLimit": "Zadajte platný nezáporný limit alebo nechajte pole prázdne pre spoločné úložisko.",
   "admin.storage.largestFilesHeading": "Najväčšie súbory",
-  "admin.storage.lead": "Sledujte spoločné úložisko Disku, pošty, četu a stretnutí. Rozšírte kapacitu, nastavte limity pre používateľov a zdieľané disky a pozrite si odporúčania na čistenie.",
+  "admin.storage.lead":
+    "Sledujte spoločné úložisko Disku, pošty, četu a stretnutí. Rozšírte kapacitu, nastavte limity pre používateľov a zdieľané disky a pozrite si odporúčania na čistenie.",
   "admin.storage.limitSavedNotice": "Kvóta úložiska bola aktualizovaná.",
   "admin.storage.noDrives": "Nenašli sa zdieľané disky.",
   "admin.storage.noLargestFiles": "Nenašli sa veľké súbory na vyčistenie.",
   "admin.storage.noUsers": "Nenašli sa členovia.",
   "admin.storage.ofPoolTotal": "z {total} využité ({percent})",
-  "admin.storage.overrideBlankHint": "Nechajte prázdne na odstránenie výnimky a prevzatie predvoleného nastavenia organizácie.",
+  "admin.storage.overrideBlankHint":
+    "Nechajte prázdne na odstránenie výnimky a prevzatie predvoleného nastavenia organizácie.",
   "admin.storage.overrideLimitLabel": "Limit úložiska",
   "admin.storage.overrideNoteLabel": "Poznámka (nepovinná)",
   "admin.storage.overrideUnit": "Jednotka limitu",
@@ -2213,7 +2431,8 @@ export default {
   "admin.storage.reclaimable": "Teraz možno uvoľniť",
   "admin.storage.refresh": "Obnoviť",
   "admin.storage.removeTrash": "Natrvalo odstráňte tento súbor z koša a ihneď uvoľnite miesto.",
-  "admin.storage.reviewFile": "Skontrolujte, archivujte alebo odstráňte tento veľký súbor a uvoľnite miesto v spoločnom úložisku.",
+  "admin.storage.reviewFile":
+    "Skontrolujte, archivujte alebo odstráňte tento veľký súbor a uvoľnite miesto v spoločnom úložisku.",
   "admin.storage.saveLimit": "Uložiť limit",
   "admin.storage.saveSettings": "Uložiť nastavenia úložiska",
   "admin.storage.savedNotice": "Nastavenia úložiska boli uložené.",
@@ -2244,9 +2463,11 @@ export default {
   "admin.tasks.attempts": "Pokusy",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "Zlyhalo",
-  "admin.tasks.lead": "Pracovný priestor na pozadí odovzdáva udalosti a spúšťa postupy. Neskôr bude aj konvertovať súbory a vytvárať nahrávky. Môžete sledovať priebeh úloh a zopakovať neúspešné úlohy.",
+  "admin.tasks.lead":
+    "Pracovný priestor na pozadí odovzdáva udalosti a spúšťa postupy. Neskôr bude aj konvertovať súbory a vytvárať nahrávky. Môžete sledovať priebeh úloh a zopakovať neúspešné úlohy.",
   "admin.tasks.limits": "Limity",
-  "admin.tasks.limitsOf": "Súčasne {concurrency, number}, na organizáciu {share, number}, v poradí najviac {waiting, number}",
+  "admin.tasks.limitsOf":
+    "Súčasne {concurrency, number}, na organizáciu {share, number}, v poradí najviac {waiting, number}",
   "admin.tasks.none": "Vaša organizácia zatiaľ nemá žiadne úlohy.",
   "admin.tasks.position": "Poradie vo fronte: {position, number}",
   "admin.tasks.queue": "Front",
@@ -2260,12 +2481,13 @@ export default {
   "admin.tasks.what": "Úloha",
   "admin.welcome": "Vitajte v správcovskej konzole",
   "admin.brand.sound": "Zvukový balík",
-  "admin.brand.soundHint": "Vstavaný akustický štýl a melódie pre hlasové privolanie, zvonenia hovorov a signály schôdzí. Syntetizované v prehliadači bez externých zvukových súborov.",
+  "admin.brand.soundHint":
+    "Vstavaný akustický štýl a melódie pre hlasové privolanie, zvonenia hovorov a signály schôdzí. Syntetizované v prehliadači bez externých zvukových súborov.",
   "admin.brand.sound.crystal": "Krištáľ · Jemná zvonkohra (predvolený)",
   "admin.brand.sound.marimba": "Marimba · Teplé drevené perkusie",
   "admin.brand.sound.rhodes": "Teplé Rhodes · Akordy elektrického piana",
   "admin.brand.soundPreview": "Ukážka zvukového balíka",
   "admin.brand.soundPreviewRing": "Ukážka zvonenia",
   "admin.brand.soundPreviewJoin": "Ukážka pripojenia",
-  "admin.brand.soundPreviewVoice": "Ukážka hlasového signálu"
+  "admin.brand.soundPreviewVoice": "Ukážka hlasového signálu",
 };

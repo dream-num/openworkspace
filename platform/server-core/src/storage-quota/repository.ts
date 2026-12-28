@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   defaultStorageQuotaConfig,
-  type StorageApp, type StorageDriveLimit, type StorageQuotaConfig, type StorageSubjectKind,
-  type StorageUsageSnapshot, type StorageUserLimit,
+  type StorageApp,
+  type StorageDriveLimit,
+  type StorageQuotaConfig,
+  type StorageSubjectKind,
+  type StorageUsageSnapshot,
+  type StorageUserLimit,
 } from "@open-workspace/core/storage-quota";
 import { token } from "../module.ts";
 
@@ -103,7 +107,12 @@ export function memoryStorageQuotaRepository(): StorageQuotaRepository {
     async listUsageSnapshots(workspace, app) {
       return [...snapshots.values()]
         .filter((entry) => entry.workspace === workspace && (app === undefined || entry.app === app))
-        .sort((left, right) => left.app.localeCompare(right.app) || left.subjectKind.localeCompare(right.subjectKind) || left.subjectId.localeCompare(right.subjectId))
+        .sort(
+          (left, right) =>
+            left.app.localeCompare(right.app) ||
+            left.subjectKind.localeCompare(right.subjectKind) ||
+            left.subjectId.localeCompare(right.subjectId),
+        )
         .map(clone);
     },
     async putUsageSnapshot(snapshot) {
@@ -168,7 +177,12 @@ export function storageQuotaRepositoryContract(
 
     // User limits
     const u1 = await repository.putUserLimit({
-      workspace: "default", userId: "u-grace", limitBytes: 100 * 1024 ** 2, note: "Contractor cap", updatedBy: "u-ada", updatedAt: now + 1,
+      workspace: "default",
+      userId: "u-grace",
+      limitBytes: 100 * 1024 ** 2,
+      note: "Contractor cap",
+      updatedBy: "u-ada",
+      updatedAt: now + 1,
     });
     assert.equal(u1.limitBytes, 100 * 1024 ** 2);
     assert.equal(u1.note, "Contractor cap");
@@ -178,7 +192,11 @@ export function storageQuotaRepositoryContract(
 
     // Update user limit
     await repository.putUserLimit({
-      workspace: "default", userId: "u-grace", limitBytes: 250 * 1024 ** 2, updatedBy: "u-ada", updatedAt: now + 2,
+      workspace: "default",
+      userId: "u-grace",
+      limitBytes: 250 * 1024 ** 2,
+      updatedBy: "u-ada",
+      updatedAt: now + 2,
     });
     assert.equal((await repository.getUserLimit("default", "u-grace"))?.limitBytes, 250 * 1024 ** 2);
     assert.equal((await repository.getUserLimit("default", "u-grace"))?.note, undefined);
@@ -190,7 +208,12 @@ export function storageQuotaRepositoryContract(
 
     // Drive limits
     const d1 = await repository.putDriveLimit({
-      workspace: "default", driveId: "drv-eng", limitBytes: 1024 ** 3, note: "Eng team cap", updatedBy: "u-ada", updatedAt: now + 3,
+      workspace: "default",
+      driveId: "drv-eng",
+      limitBytes: 1024 ** 3,
+      note: "Eng team cap",
+      updatedBy: "u-ada",
+      updatedAt: now + 3,
     });
     assert.equal(d1.limitBytes, 1024 ** 3);
     assert.equal((await repository.getDriveLimit("default", "drv-eng"))?.note, "Eng team cap");
@@ -200,7 +223,13 @@ export function storageQuotaRepositoryContract(
 
     // Usage snapshots and atomic deltas (clamped at 0)
     const snap1 = await repository.putUsageSnapshot({
-      workspace: "default", app: "mail", subjectKind: "user", subjectId: "u-ada", bytes: 4096, itemCount: 2, updatedAt: now + 4,
+      workspace: "default",
+      app: "mail",
+      subjectKind: "user",
+      subjectId: "u-ada",
+      bytes: 4096,
+      itemCount: 2,
+      updatedAt: now + 4,
     });
     assert.equal(snap1.bytes, 4096);
     assert.equal(snap1.itemCount, 2);

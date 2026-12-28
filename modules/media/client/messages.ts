@@ -2,14 +2,17 @@
 export default {
   "images.picture": "{name}, the picture as it is now",
   "images.unreadable": "This file cannot be shown: what it holds is not a picture this editor made.",
-  "images.import.type": "This kind of picture cannot be edited here. Images opens PNG, JPEG, WebP, BMP, AVIF, SVG and TIFF pictures.",
-  "images.import.heic": "This workspace has no reader for HEIC pictures. An administrator can add one, or you can save the picture as JPEG or PNG and upload that.",
+  "images.import.type":
+    "This kind of picture cannot be edited here. Images opens PNG, JPEG, WebP, BMP, AVIF, SVG and TIFF pictures.",
+  "images.import.heic":
+    "This workspace has no reader for HEIC pictures. An administrator can add one, or you can save the picture as JPEG or PNG and upload that.",
   "images.import.animated": "A moving picture cannot be edited here: only its first frame would be kept.",
   "images.import.pages": "A TIFF with several pages cannot be edited here: only its first page would be kept.",
   "images.import.large": "This picture is too large to edit here.",
   "images.import.bytes": "Without the workspace server, Images edits pictures of up to 24 MB.",
   "images.import.time": "This picture takes too long or too much memory to read.",
-  "images.import.renderer": "Editing a TIFF needs the picture service, which this workspace does not run. An administrator can set it up.",
+  "images.import.renderer":
+    "Editing a TIFF needs the picture service, which this workspace does not run. An administrator can set it up.",
   "images.import.decode": "This picture could not be read.",
   "images.transform.title": "Transform",
   "images.transform.subtitle": "Adjust your frame",
@@ -47,11 +50,13 @@ export default {
   "images.text.apply": "Apply",
   "images.change.background": "Remove background",
   "images.change.background.working": "Removing the background…",
-  "images.change.sent": "Your organization’s image model receives the picture as it is shown, without what was cropped away.",
+  "images.change.sent":
+    "Your organization’s image model receives the picture as it is shown, without what was cropped away.",
   "images.change.cancel": "Cancel",
   "images.change.cancelling": "Cancelling…",
   "images.change.dismiss": "Dismiss",
-  "images.change.conflict": "The picture was saved elsewhere while the model worked, so nothing was changed. Try again.",
+  "images.change.conflict":
+    "The picture was saved elsewhere while the model worked, so nothing was changed. Try again.",
   "images.change.unusable": "The model’s answer could not be used, so nothing was changed. Try again.",
   "images.change.failed": "The picture could not be changed. Try again.",
   "images.change.unread": "The picture could not be read. Try again.",

@@ -13,12 +13,19 @@ export interface TestAgent {
 export function checkAgent(agent: TestAgent) {
   // Only a test relay on the primary's loopback may receive the synthetic workload.
   // The upstream provider credential stays with the operator of that relay.
-  assert(/^http:\/\/127\.0\.0\.1:\d+\/v1$/.test(agent.endpoint) && agent.token && agent.model, "Expected a dedicated test relay.");
+  assert(
+    /^http:\/\/127\.0\.0\.1:\d+\/v1$/.test(agent.endpoint) && agent.token && agent.model,
+    "Expected a dedicated test relay.",
+  );
 }
 
 // The seeded owner is not one of the measured employees. Only that owner configures
 // the synthetic organization's model. All measured calls use ordinary member sessions.
-export async function configureAgent(url: string, agent: TestAgent, invoke: (cookie: string, op: string, input: object) => Promise<{ status: number; body: unknown }>) {
+export async function configureAgent(
+  url: string,
+  agent: TestAgent,
+  invoke: (cookie: string, op: string, input: object) => Promise<{ status: number; body: unknown }>,
+) {
   checkAgent(agent);
   assert(/^\/workspace_test_[0-9a-f]+$/.test(new URL(url).pathname));
   const { turnOnWithDefaults } = await import("../../apps/api/src/testing.ts");
@@ -40,7 +47,10 @@ export async function configureAgent(url: string, agent: TestAgent, invoke: (coo
         return reply;
       };
       const made = await run("models.connection.create", {
-        preset: "openai-compatible", name: "Workday relay", address: agent.endpoint, key: agent.token,
+        preset: "openai-compatible",
+        name: "Workday relay",
+        address: agent.endpoint,
+        key: agent.token,
       });
       const { id } = made.body as { id: string };
       assert(id);

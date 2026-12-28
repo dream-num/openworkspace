@@ -8,19 +8,22 @@ import { accountsServerOn, type Headers } from "./testing.ts";
  * on the page, a program they gave access to reads and arranges with the same capabilities, and the other way round.
  */
 for (const engine of ["sqlite", "postgres"] as const) {
-  test(`${engine}: a template, a background and its glass are chosen over HTTP and MCP on one desk`, async context => {
+  test(`${engine}: a template, a background and its glass are chosen over HTTP and MCP on one desk`, async (context) => {
     const { call, capability, mcp, person } = await accountsServerOn(context, engine);
-    const ada = await person("ada", "member"), bob = await person("bob", "member");
-    const http = async <T,>(id: string, input: object, who: Headers) => {
+    const ada = await person("ada", "member"),
+      bob = await person("bob", "member");
+    const http = async <T>(id: string, input: object, who: Headers) => {
       const answer = await capability(id, input, who);
       assert.equal(answer.status, 200, `${id}: ${JSON.stringify(answer.body)}`);
       return answer.body as T;
     };
     const tool = async (id: string, input: object, who: Headers) => {
-      const { result } = (await mcp("tools/call", { name: id.replaceAll(".", "_"), arguments: input }, who)).body as { result: { isError?: boolean; content: { text: string }[] } };
+      const { result } = (await mcp("tools/call", { name: id.replaceAll(".", "_"), arguments: input }, who)).body as {
+        result: { isError?: boolean; content: { text: string }[] };
+      };
       return { refused: Boolean(result.isError), text: result.content[0].text };
     };
-    const told = async <T,>(id: string, input: object, who: Headers) => {
+    const told = async <T>(id: string, input: object, who: Headers) => {
       const { refused, text } = await tool(id, input, who);
       assert.equal(refused, false, text);
       return JSON.parse(text) as T;
@@ -31,16 +34,42 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const lead = first.templates.find(({ id }) => id === "lead")!;
 
     // A program sets the desk up; the page shows it.
-    const set = await told<Desk>("workbench.desk.update", { widgets: lead.widgets, backdrop: "dusk", glass: false, expectedVersion: first.version }, ada);
+    const set = await told<Desk>(
+      "workbench.desk.update",
+      { widgets: lead.widgets, backdrop: "dusk", glass: false, expectedVersion: first.version },
+      ada,
+    );
     const seen = await http<Desk>("workbench.desk.get", {}, ada);
-    assert.deepEqual([seen.widgets, seen.backdrop, seen.glass, seen.isDefault, seen.version], [set.widgets, "dusk", false, false, set.version]);
+    assert.deepEqual(
+      [seen.widgets, seen.backdrop, seen.glass, seen.isDefault, seen.version],
+      [set.widgets, "dusk", false, false, set.version],
+    );
 
     // Moving widgets on the page leaves the background alone, and an older desk is refused on both ways in.
-    const moved = await http<Desk>("workbench.desk.update", { widgets: [...seen.widgets].reverse(), expectedVersion: seen.version }, ada);
+    const moved = await http<Desk>(
+      "workbench.desk.update",
+      { widgets: [...seen.widgets].reverse(), expectedVersion: seen.version },
+      ada,
+    );
     assert.deepEqual([moved.backdrop, moved.glass], ["dusk", false]);
-    assert.equal((await tool("workbench.desk.update", { widgets: lead.widgets, expectedVersion: seen.version }, ada)).refused, true);
-    assert.equal((await capability("workbench.desk.update", { widgets: lead.widgets, expectedVersion: seen.version }, ada)).status, 409);
-    assert.equal((await tool("workbench.desk.update", { widgets: lead.widgets, backdrop: "https://example.com/a.webp", expectedVersion: moved.version }, ada)).refused, true);
+    assert.equal(
+      (await tool("workbench.desk.update", { widgets: lead.widgets, expectedVersion: seen.version }, ada)).refused,
+      true,
+    );
+    assert.equal(
+      (await capability("workbench.desk.update", { widgets: lead.widgets, expectedVersion: seen.version }, ada)).status,
+      409,
+    );
+    assert.equal(
+      (
+        await tool(
+          "workbench.desk.update",
+          { widgets: lead.widgets, backdrop: "https://example.com/a.webp", expectedVersion: moved.version },
+          ada,
+        )
+      ).refused,
+      true,
+    );
 
     // Back to the desk everyone has, background included.
     const back = await told<Desk>("workbench.desk.restore", { version: 0, expectedVersion: moved.version }, ada);
@@ -51,18 +80,34 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const { folder } = await told<{ folder: string }>("workbench.upload.prepare", {}, ada);
     assert.deepEqual(await http("workbench.upload.prepare", {}, ada), { folder });
     const upload = async (name: string, mediaType: string, who: Headers, parentId: string | null = null) => {
-      const made = await call("POST", "/workspace-api/files", { kind: "upload", name, parentId, mediaType, size: 4 }, who);
+      const made = await call(
+        "POST",
+        "/workspace-api/files",
+        { kind: "upload", name, parentId, mediaType, size: 4 },
+        who,
+      );
       assert.equal(made.status, 201, JSON.stringify(made.body));
-      const sent = await call("PUT", `/workspace-api/files/${made.body.id}/bytes`, Buffer.from([1, 2, 3, 4]), { ...who, "content-type": "application/octet-stream" });
+      const sent = await call("PUT", `/workspace-api/files/${made.body.id}/bytes`, Buffer.from([1, 2, 3, 4]), {
+        ...who,
+        "content-type": "application/octet-stream",
+      });
       assert.equal(sent.status, 200, JSON.stringify(sent.body));
       return made.body.id as string;
     };
     const picture = await upload("hill.jpg", "image/jpeg", ada, folder);
-    const own = await told<Desk>("workbench.desk.update", { widgets: lead.widgets, picture, expectedVersion: back.version }, ada);
-    assert.deepEqual([own.backdrop, own.picture, own.glass, typeof own.pictureVersion], ["own", picture, true, "number"]);
+    const own = await told<Desk>(
+      "workbench.desk.update",
+      { widgets: lead.widgets, picture, expectedVersion: back.version },
+      ada,
+    );
+    assert.deepEqual(
+      [own.backdrop, own.picture, own.glass, typeof own.pictureVersion],
+      ["own", picture, true, "number"],
+    );
     assert.deepEqual(await http<Desk>("workbench.desk.get", {}, ada), own);
     // Someone else's file, and one that is no picture, are refused on both ways in.
-    const notes = await upload("notes.txt", "text/plain", ada), foreign = await upload("sea.png", "image/png", bob);
+    const notes = await upload("notes.txt", "text/plain", ada),
+      foreign = await upload("sea.png", "image/png", bob);
     for (const id of [notes, foreign]) {
       const input = { widgets: lead.widgets, picture: id, expectedVersion: own.version };
       assert.equal((await tool("workbench.desk.update", input, ada)).refused, true);

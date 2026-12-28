@@ -1,5 +1,14 @@
+import {
+  expressionBody,
+  isExpression,
+  parse,
+  pathOf,
+  valueOf,
+  writePath,
+  type Piece,
+  type Reference,
+} from "@open-workspace/automation-contracts/expression";
 import type { EventDefinition } from "@open-workspace/core/event";
-import { expressionBody, isExpression, parse, pathOf, valueOf, writePath, type Piece, type Reference } from "@open-workspace/automation-contracts/expression";
 
 // This notation is confined to generation. Saved flows use the editor's ordinary
 // variable chips and expressions, including inside nested paths and loops.
@@ -11,15 +20,21 @@ export const expressionInstructions = [
 ].join("\n");
 
 type Fields = Record<string, unknown>;
-const object = (value: unknown): value is Fields => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+const object = (value: unknown): value is Fields =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const operators = { eq: "==", ne: "!=", gt: ">", gte: ">=", lt: "<", lte: "<=" } as const;
 
 /** Compile only reserved, whole-field objects. Literal objects and existing expressions remain compatible. */
-export function compileReferences(plan: unknown, maxDepth: number, events: ReadonlyMap<string, EventDefinition>, description: string): string[] {
+export function compileReferences(
+  plan: unknown,
+  maxDepth: number,
+  events: ReadonlyMap<string, EventDefinition>,
+  description: string,
+): string[] {
   if (!object(plan) || !object(plan.starter)) return [];
   const starter = plan.starter;
   const problems: string[] = [];
-  const inputs = new Set(Array.isArray(starter.values) ? starter.values.filter(object).map(value => value.name) : []);
+  const inputs = new Set(Array.isArray(starter.values) ? starter.values.filter(object).map((value) => value.name) : []);
 
   const event = typeof starter.event === "string" ? events.get(starter.event) : undefined;
   const fields = event?.data?.properties;
@@ -32,7 +47,7 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
     }
     const visible = new Map(prior);
     function path(spec: unknown): Reference | undefined {
-      if (!object(spec) || typeof spec.$path !== "string" || Object.keys(spec).some(key => key !== "$path")) return;
+      if (!object(spec) || typeof spec.$path !== "string" || Object.keys(spec).some((key) => key !== "$path")) return;
       // Some providers use the editor's full path inside a chip. Parse a path,
       // never a filter, interpolation, operator or expression supplied as a path.
       let route = spec.$path.trim();
@@ -46,11 +61,19 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
           } else if (direct.variable === "context" || direct.variable === "item") {
             route = [direct.variable, ...direct.path].join(".");
           } else return;
-        } catch { return; }
+        } catch {
+          return;
+        }
       }
       const [source, ...parts] = route.split(".");
-      if (parts.some(key => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || ["__proto__", "constructor", "prototype"].includes(key))) return;
-      if (source === "input" && starter.kind === "manual" && inputs.has(parts[0])) return { variable: "workflow", path: ["input", ...parts] };
+      if (
+        parts.some(
+          (key) => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || ["__proto__", "constructor", "prototype"].includes(key),
+        )
+      )
+        return;
+      if (source === "input" && starter.kind === "manual" && inputs.has(parts[0]))
+        return { variable: "workflow", path: ["input", ...parts] };
       if (source === "event" && starter.kind === "event" && parts.length) {
         if (parts[0] === "data" && !declared("data")) parts.shift();
         if (!parts.length || !declared(parts[0])) return;
@@ -83,7 +106,7 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
     function field(value: unknown, level = 0): unknown {
       if (level > maxDepth) return;
       if (Array.isArray(value)) {
-        const items = value.map(item => field(item, level + 1));
+        const items = value.map((item) => field(item, level + 1));
         if (!items.includes(undefined)) return items;
         return;
       }
@@ -91,8 +114,9 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
       if (!object(value)) return value;
       if (Object.hasOwn(value, "$text")) {
         if (Object.keys(value).length !== 1 || !Array.isArray(value.$text)) return;
-        const pieces = value.$text.map(piece => typeof piece === "string" ? piece : path(piece));
-        if (pieces.some(piece => typeof piece === "object") && pieces.every(piece => piece !== undefined)) return valueOf(pieces);
+        const pieces = value.$text.map((piece) => (typeof piece === "string" ? piece : path(piece)));
+        if (pieces.some((piece) => typeof piece === "object") && pieces.every((piece) => piece !== undefined))
+          return valueOf(pieces);
         return;
       }
       if (!Object.hasOwn(value, "$path")) {
@@ -107,16 +131,21 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
       if (as === undefined) return valueOf([ref]);
     }
     function comparison(spec: Fields) {
-      if (Object.keys(spec).some(key => !["left", "op", "right"].includes(key))) return;
+      if (Object.keys(spec).some((key) => !["left", "op", "right"].includes(key))) return;
       const ref = path(spec.left);
       if (!ref || typeof spec.op !== "string") return;
       const left = writePath(ref);
       if (spec.op === "notEmpty" && !Object.hasOwn(spec, "right")) return left + " | length > 0";
       const other = path(spec.right);
-      const right = other ? writePath(other) : ["number", "string", "boolean"].includes(typeof spec.right) ? JSON.stringify(spec.right) : undefined;
+      const right = other
+        ? writePath(other)
+        : ["number", "string", "boolean"].includes(typeof spec.right)
+          ? JSON.stringify(spec.right)
+          : undefined;
       if (right === undefined) return;
       if (spec.op === "contains") return left + " | contains(" + right + ")";
-      if (Object.hasOwn(operators, spec.op)) return [left, operators[spec.op as keyof typeof operators], right].join(" ");
+      if (Object.hasOwn(operators, spec.op))
+        return [left, operators[spec.op as keyof typeof operators], right].join(" ");
     }
     function condition(spec: Fields, level = 1): string | undefined {
       const mode = Object.hasOwn(spec, "all") ? "all" : Object.hasOwn(spec, "any") ? "any" : undefined;
@@ -146,7 +175,13 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
               if (starter.kind === "event") sources.push("event");
               if (inputs.size) sources.push("input");
               if (loop) sources.push("item");
-              problems.push("Invalid binding for " + key + ". Use only a declared field from these visible sources: " + (sources.join(", ") || "none") + ".");
+              problems.push(
+                "Invalid binding for " +
+                  key +
+                  ". Use only a declared field from these visible sources: " +
+                  (sources.join(", ") || "none") +
+                  ".",
+              );
             } else step.input[key] = compiled;
           }
         }
@@ -154,10 +189,14 @@ export function compileReferences(plan: unknown, maxDepth: number, events: Reado
       } else if (step.kind === "checkIf") {
         if (object(step.when)) {
           const expression = condition(step.when);
-          if (!expression) problems.push("Use a supported comparison of a visible field and a literal or field. For several comparisons, supply a non-empty all or any list.");
+          if (!expression)
+            problems.push(
+              "Use a supported comparison of a visible field and a literal or field. For several comparisons, supply a non-empty all or any list.",
+            );
           else step.when = expression;
         }
-        for (const branch of [step.yes, step.otherwise]) if (object(branch)) visit(branch.steps, visible, loop, depth + 1);
+        for (const branch of [step.yes, step.otherwise])
+          if (object(branch)) visit(branch.steps, visible, loop, depth + 1);
       } else if (step.kind === "forEach") {
         if (object(step.in)) {
           const ref = path(step.in);

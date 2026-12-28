@@ -58,7 +58,7 @@ export function AppearanceSection({ compact = false, themeOnly = false }: { comp
               className={appearance.theme === mode ? "active" : ""}
               onClick={() => chooseTheme(mode)}
             >
-              {mode === "system" ? <Monitor size={16}/> : mode === "dark" ? <Moon size={16}/> : <Sun size={16}/>}
+              {mode === "system" ? <Monitor size={16} /> : mode === "dark" ? <Moon size={16} /> : <Sun size={16} />}
               <span>{t(`workspace.appearance.theme.${mode}`)}</span>
             </button>
           ))}
@@ -71,14 +71,18 @@ export function AppearanceSection({ compact = false, themeOnly = false }: { comp
             <span className="account-row-label">{t("workspace.appearance.palette")}</span>
             {appearance.paletteLocked && (
               <span className="account-appearance-locked" title={t("workspace.appearance.paletteLockedHint")}>
-                <Lock size={14}/>{t("workspace.appearance.paletteLocked")}
+                <Lock size={14} />
+                {t("workspace.appearance.paletteLocked")}
               </span>
             )}
           </div>
           <div className="account-appearance-swatches" role="radiogroup" aria-label={t("workspace.appearance.palette")}>
             {palettes.map((entry) => {
               const selected = appearance.palette === entry.id;
-              const label = translateText(`workspace.appearance.palette.${pack?.id ?? desc?.id}.${entry.id}`, entry.label);
+              const label = translateText(
+                `workspace.appearance.palette.${pack?.id ?? desc?.id}.${entry.id}`,
+                entry.label,
+              );
               return (
                 <button
                   key={entry.id}
@@ -91,7 +95,13 @@ export function AppearanceSection({ compact = false, themeOnly = false }: { comp
                   title={label}
                   onClick={() => choosePalette(entry.id)}
                 >
-                  <span style={{ background: appearance.resolvedTheme === "dark" && entry.darkSwatch ? entry.darkSwatch : entry.swatch }} aria-hidden/>
+                  <span
+                    style={{
+                      background:
+                        appearance.resolvedTheme === "dark" && entry.darkSwatch ? entry.darkSwatch : entry.swatch,
+                    }}
+                    aria-hidden
+                  />
                   <span>{label}</span>
                 </button>
               );
@@ -122,11 +132,11 @@ export function ThemePopoverButton() {
     <Popover
       className="ow-theme-popover"
       label={t("workspace.appearance.title")}
-      icon={resolvedTheme === "dark" ? <Moon size={20}/> : <Palette size={20}/>}
+      icon={resolvedTheme === "dark" ? <Moon size={20} /> : <Palette size={20} />}
       align="start"
     >
       <div onClick={(event) => event.stopPropagation()}>
-        <AppearanceSection compact/>
+        <AppearanceSection compact />
       </div>
     </Popover>
   );

@@ -24,16 +24,28 @@ import { accountsServer, type Headers } from "./testing.ts";
 
 const SECRET = "mail-audience-api-test-secret";
 const standIn = fileURLToPath(new URL("../../../tests/support/native-mail-server.mjs", import.meta.url));
-const ALICE = "alice@openworkspace.test", OUTSIDE = "chen@customer.example";
+const ALICE = "alice@openworkspace.test",
+  OUTSIDE = "chen@customer.example";
 
 async function launch(context: TestContext) {
-  const child = spawn(process.execPath, [standIn], { env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET }, stdio: ["ignore", "pipe", "inherit"] });
-  context.after(async () => { const closed = once(child, "exit"); child.kill(); await closed; });
-  const [line] = await once(createInterface({ input: child.stdout! }), "line") as [string];
+  const child = spawn(process.execPath, [standIn], {
+    env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET },
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  context.after(async () => {
+    const closed = once(child, "exit");
+    child.kill();
+    await closed;
+  });
+  const [line] = (await once(createInterface({ input: child.stdout! }), "line")) as [string];
   return /(http:\/\/\S+)/.exec(line)![1];
 }
 
-interface Refusal { code: string; message: string; detail?: { resolution?: string; act?: string; request?: { id: string; state: string } } }
+interface Refusal {
+  code: string;
+  message: string;
+  detail?: { resolution?: string; act?: string; request?: { id: string; state: string } };
+}
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: an item limited to the organization covers a mail to members only`, async (t) => {
@@ -41,17 +53,38 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const url = await launch(t);
     let registry!: CapabilityRegistry;
     let exceptionRequired = false;
-    const modules = installed.map(module => module.manifest.id !== "mail" ? module : { ...module, start(...args: Parameters<typeof module.start>) {
-      registry = args[1].find(CAPABILITIES)!;
-      return module.start(...args);
-    } });
-    const made = await accountsServer(t, {
-      WORKSPACE_MODULES: "organization,admin,authorization,notifications,mail",
-      ...(pg ? { WORKSPACE_DATABASE: engine, WORKSPACE_DATABASE_URL: await pg.database() } : {}),
-    }, modules).finally(() => { if (pg) t.after(() => pg.stop()); });
-    registry.registerAgentPolicy({ decide: (context, definition) => exceptionRequired && definition.id === "mail.message.send"
-      ? Promise.resolve({ decision: "forbidden", rule: { level: "organization", key: "mail.external" }, because: "The organization requires an exception.", exception: { administrator: "hedy" } })
-      : defaultAgentPolicy.decide(context, definition) });
+    const modules = installed.map((module) =>
+      module.manifest.id !== "mail"
+        ? module
+        : {
+            ...module,
+            start(...args: Parameters<typeof module.start>) {
+              registry = args[1].find(CAPABILITIES)!;
+              return module.start(...args);
+            },
+          },
+    );
+    const made = await accountsServer(
+      t,
+      {
+        WORKSPACE_MODULES: "organization,admin,authorization,notifications,mail",
+        ...(pg ? { WORKSPACE_DATABASE: engine, WORKSPACE_DATABASE_URL: await pg.database() } : {}),
+      },
+      modules,
+    ).finally(() => {
+      if (pg) t.after(() => pg.stop());
+    });
+    registry.registerAgentPolicy({
+      decide: (context, definition) =>
+        exceptionRequired && definition.id === "mail.message.send"
+          ? Promise.resolve({
+              decision: "forbidden",
+              rule: { level: "organization", key: "mail.external" },
+              because: "The organization requires an exception.",
+              exception: { administrator: "hedy" },
+            })
+          : defaultAgentPolicy.decide(context, definition),
+    });
     const { capability, mcp, person, app, database } = made;
     const hedy = await person("hedy", "owner");
     const ada = await person("ada", "member");
@@ -72,10 +105,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("admin.setting.change", { key: "mail.native.url", value: url, expectedVersion: 0 }, hedy);
     await ok("admin.setting.change", { key: "mail.native.secret", value: SECRET, expectedVersion: 0 }, hedy);
     await ok("mail.admin.binding.set", { user: "ada", address: ALICE, bound: true }, hedy);
-    const assistant = await app("Ada's internal mailer", ada, { items: [
-      { type: authorizationDetailType, actions: ["send_as"], resource: { kind: "mail.mailbox", id: ALICE }, audience: "organization" },
-      { type: authorizationDetailType, actions: ["read"], resource: { kind: "workspace.request" } },
-    ] });
+    const assistant = await app("Ada's internal mailer", ada, {
+      items: [
+        {
+          type: authorizationDetailType,
+          actions: ["send_as"],
+          resource: { kind: "mail.mailbox", id: ALICE },
+          audience: "organization",
+        },
+        { type: authorizationDetailType, actions: ["read"], resource: { kind: "workspace.request" } },
+      ],
+    });
 
     for (const channel of ["http", "mcp"] as const) {
       const call = async (id: string, input: object): Promise<{ ok: boolean; value: any }> => {
@@ -83,56 +123,124 @@ for (const engine of ["sqlite", "postgres"] as const) {
           const answer = await capability(id, input, assistant.headers);
           return { ok: answer.status === 200, value: answer.body };
         }
-        const result = (await mcp("tools/call", { name: id.replaceAll(".", "_"), arguments: input }, assistant.headers)).body.result;
-        return result.isError ? { ok: false, value: result.structuredContent } : { ok: true, value: JSON.parse(result.content[0].text) };
+        const result = (await mcp("tools/call", { name: id.replaceAll(".", "_"), arguments: input }, assistant.headers))
+          .body.result;
+        return result.isError
+          ? { ok: false, value: result.structuredContent }
+          : { ok: true, value: JSON.parse(result.content[0].text) };
       };
-      const send = (to: string[], extra: object = {}) => call("mail.message.send", { mailbox: ALICE, to, subject: `Note ${channel}`, text: "See you at ten.", ...extra });
+      const send = (to: string[], extra: object = {}) =>
+        call("mail.message.send", {
+          mailbox: ALICE,
+          to,
+          subject: `Note ${channel}`,
+          text: "See you at ten.",
+          ...extra,
+        });
 
       await t.test(`${channel}: a mail to members is covered, one with an outsider is not`, async () => {
         // To members only: the item covers it, and as a send it is asked first of Ada, who approves; it goes once.
         const to = ["bob@example.com", "ADA@example.com"];
         const text = "Reviewed paragraph.\n".repeat(480) + "Final figure: 47.";
-        const draft = { send: `inside-${channel}`, text, attachments: [{ name: "figures.txt", content: Buffer.from("47").toString("base64") }] };
+        const draft = {
+          send: `inside-${channel}`,
+          text,
+          attachments: [{ name: "figures.txt", content: Buffer.from("47").toString("base64") }],
+        };
         const covered = await send(to, draft);
         const asked = covered.value as Refusal;
-        assert.deepEqual([covered.ok, asked.code, asked.detail?.resolution, asked.detail?.request?.state], [false, "forbidden", "approve_yourself", "waiting"], JSON.stringify(asked));
+        assert.deepEqual(
+          [covered.ok, asked.code, asked.detail?.resolution, asked.detail?.request?.state],
+          [false, "forbidden", "approve_yourself", "waiting"],
+          JSON.stringify(asked),
+        );
         const id = asked.detail!.request!.id;
         const detail = await ok<WorkspaceRequest>("workspace.request.get", { id }, ada);
         assert.deepEqual(detail.input, { mailbox: ALICE, to, subject: `Note ${channel}`, text });
         assert.equal(detail.shown?.attachments?.[0]?.name, "figures.txt");
-        assert.equal((await ok<WorkspaceRequest[]>("workspace.request.list", { role: "decider" }, ada)).find(row => row.id === id)?.input, undefined);
+        assert.equal(
+          (await ok<WorkspaceRequest[]>("workspace.request.list", { role: "decider" }, ada)).find(
+            (row) => row.id === id,
+          )?.input,
+          undefined,
+        );
         assert.equal((await capability("workspace.request.get", { id }, hedy)).status, 404);
         // A historical oversized send retained only its fingerprint. Even a direct human decision must wait for a readable request.
         const original = await database.work.requests.get(id);
         assert.ok(original);
-        const legacy = await database.work.requests.add({ ...original, id: "legacy-" + id, key: "legacy-" + original.key, requiresReviewInput: undefined });
-        assert.equal((await capability("workspace.request.decide", { id: legacy.id, decision: "approve" }, ada)).status, 412);
-        assert.equal((await ok<WorkspaceRequest>("workspace.request.decide", { id: legacy.id, decision: "decline" }, ada)).state, "declined");
-        const short = await database.work.requests.add({ ...legacy, id: "short-" + id, key: "short-" + original.key,
-          input: { mailbox: ALICE, to, text: "Short draft", attachments: draft.attachments } });
-        assert.deepEqual((await ok<WorkspaceRequest>("workspace.request.get", { id: short.id }, ada)).input, { mailbox: ALICE, to, text: "Short draft" });
-        assert.equal((await ok<WorkspaceRequest[]>("workspace.request.list", { role: "decider" }, ada)).find(row => row.id === short.id)?.input, undefined);
+        const legacy = await database.work.requests.add({
+          ...original,
+          id: "legacy-" + id,
+          key: "legacy-" + original.key,
+          requiresReviewInput: undefined,
+        });
+        assert.equal(
+          (await capability("workspace.request.decide", { id: legacy.id, decision: "approve" }, ada)).status,
+          412,
+        );
+        assert.equal(
+          (await ok<WorkspaceRequest>("workspace.request.decide", { id: legacy.id, decision: "decline" }, ada)).state,
+          "declined",
+        );
+        const short = await database.work.requests.add({
+          ...legacy,
+          id: "short-" + id,
+          key: "short-" + original.key,
+          input: { mailbox: ALICE, to, text: "Short draft", attachments: draft.attachments },
+        });
+        assert.deepEqual((await ok<WorkspaceRequest>("workspace.request.get", { id: short.id }, ada)).input, {
+          mailbox: ALICE,
+          to,
+          text: "Short draft",
+        });
+        assert.equal(
+          (await ok<WorkspaceRequest[]>("workspace.request.list", { role: "decider" }, ada)).find(
+            (row) => row.id === short.id,
+          )?.input,
+          undefined,
+        );
         await ok("workspace.request.decide", { id: short.id, decision: "decline" }, ada);
         await ok("workspace.request.decide", { id, decision: "approve" }, ada);
         const sent = await send(to, draft);
         assert.equal(sent.ok, true, JSON.stringify(sent.value));
-        assert.deepEqual((sent.value.recipients as { address: string }[]).map((entry) => entry.address.toLowerCase()).sort(), ["ada@example.com", "bob@example.com"]);
+        assert.deepEqual(
+          (sent.value.recipients as { address: string }[]).map((entry) => entry.address.toLowerCase()).sort(),
+          ["ada@example.com", "bob@example.com"],
+        );
 
         // Any outsider, a guest, a member who is suspended, or an address no account proved: the item does not
         // cover it, so it is refused for the grant it lacks and nobody is asked to confirm it.
-        for (const to of [["bob@example.com", OUTSIDE], ["gus@example.com"], ["lee@example.com"], ["mal@example.com"], ["nobody@example.com"]]) {
+        for (const to of [
+          ["bob@example.com", OUTSIDE],
+          ["gus@example.com"],
+          ["lee@example.com"],
+          ["mal@example.com"],
+          ["nobody@example.com"],
+        ]) {
           const refused = await send(to);
           const refusal = refused.value as Refusal;
-          assert.deepEqual([refused.ok, refusal.code, refusal.detail?.resolution, refusal.detail?.act, refusal.detail?.request], [false, "forbidden", "approve_yourself", "send_as", undefined], `${to.join(", ")}: ${JSON.stringify(refusal)}`);
+          assert.deepEqual(
+            [refused.ok, refusal.code, refusal.detail?.resolution, refusal.detail?.act, refusal.detail?.request],
+            [false, "forbidden", "approve_yourself", "send_as", undefined],
+            `${to.join(", ")}: ${JSON.stringify(refusal)}`,
+          );
         }
         // A hidden copy is a recipient too.
         const hidden = await send(["bob@example.com"], { bcc: [OUTSIDE] });
-        assert.deepEqual([hidden.ok, (hidden.value as Refusal).detail?.act], [false, "send_as"], JSON.stringify(hidden.value));
+        assert.deepEqual(
+          [hidden.ok, (hidden.value as Refusal).detail?.act],
+          [false, "send_as"],
+          JSON.stringify(hidden.value),
+        );
       });
       await t.test(`${channel}: the policy administrator and the mailbox holder decide separately`, async () => {
         exceptionRequired = true;
         try {
-          const letter = () => send(["bob@example.com"], { send: "exception-" + channel, text: "The employee reviews this exact paragraph." });
+          const letter = () =>
+            send(["bob@example.com"], {
+              send: "exception-" + channel,
+              text: "The employee reviews this exact paragraph.",
+            });
           const first = (await letter()).value as Refusal;
           const exception = first.detail!.request!.id;
           assert.equal(first.detail?.resolution, "ask_admin");
@@ -144,15 +252,23 @@ for (const engine of ["sqlite", "postgres"] as const) {
           const confirmation = second.detail!.request!.id;
           assert.notEqual(confirmation, exception);
           const detail = await ok<WorkspaceRequest>("workspace.request.get", { id: confirmation }, ada);
-          assert.deepEqual([detail.kind, detail.input?.to, detail.input?.text], ["confirmation", ["bob@example.com"], "The employee reviews this exact paragraph."]);
-          assert.equal((await capability("workspace.request.decide", { id: confirmation, decision: "approve" }, hedy)).status, 404);
+          assert.deepEqual(
+            [detail.kind, detail.input?.to, detail.input?.text],
+            ["confirmation", ["bob@example.com"], "The employee reviews this exact paragraph."],
+          );
+          assert.equal(
+            (await capability("workspace.request.decide", { id: confirmation, decision: "approve" }, hedy)).status,
+            404,
+          );
           assert.equal((await database.work.requests.get(exception))?.usedAt, undefined);
           await ok("workspace.request.decide", { id: confirmation, decision: "approve" }, ada);
           assert.equal((await letter()).ok, true);
           const spent = (await database.work.requests.get(confirmation))?.usedAt;
           assert.ok(spent);
           assert.equal((await database.work.requests.get(exception))?.usedAt, spent);
-        } finally { exceptionRequired = false; }
+        } finally {
+          exceptionRequired = false;
+        }
       });
     }
   });

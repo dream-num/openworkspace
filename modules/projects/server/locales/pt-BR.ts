@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (aprovação OA · {state})",
   "projects.report.intro": "O projeto “{title}” está com o status “{state}”, sob responsabilidade de {owner}.",
-  "projects.report.archiveIntro": "O projeto “{title}” está com o status “{state}” (arquivado em {date}), sob responsabilidade de {owner}.",
+  "projects.report.archiveIntro":
+    "O projeto “{title}” está com o status “{state}” (arquivado em {date}), sob responsabilidade de {owner}.",
   "projects.report.evidence": "Recursos vinculados: {resources}. Evidências verificadas: {items}{refs}.",
   "projects.report.state.active": "Em andamento",
   "projects.report.state.archived": "Arquivado",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "Abrir painel da meta",
   "projects.report.advisor": "Consultor de projeto e lembretes",
   "projects.report.steps": "Próximas etapas",
-  "projects.report.access": "As citações abaixo usam as permissões atuais do visitante no espaço de trabalho. Os instantâneos históricos fixados abrem somente para leitura.",
+  "projects.report.access":
+    "As citações abaixo usam as permissões atuais do visitante no espaço de trabalho. Os instantâneos históricos fixados abrem somente para leitura.",
   "projects.report.tailored": "Personalizado para: {audience}.",
   "projects.report.trigger": "[ALERTA DE MONITORAMENTO] {summary}",
   "projects.report.clear": "Nenhuma constatação do consultor pendente ou lembrete acionado.",
-  "projects.report.monitor": "Monitore os lembretes ativos ({count, number}) em busca de desvios ou sinais de que é preciso revisar novamente.",
-  "projects.report.review": "Confira os links de evidências verificadas nas fontes anexas do projeto e compartilhe com os interessados conforme as permissões atuais.",
+  "projects.report.monitor":
+    "Monitore os lembretes ativos ({count, number}) em busca de desvios ou sinais de que é preciso revisar novamente.",
+  "projects.report.review":
+    "Confira os links de evidências verificadas nas fontes anexas do projeto e compartilhe com os interessados conforme as permissões atuais.",
   "projects.report.meta": "Meta: {goal} · Status: {state} · Responsável: {owner} · Gerado em {date}",
   "projects.report.audience": "Público: {audience}",
   "projects.report.snapshot": "Instantâneo arquivado: {date}",
-  "projects.report.sourceInfo": "Cada item remete à fonte oficial do espaço de trabalho ou ao instantâneo de uma versão anterior. Ao abrir, valem as permissões atuais do visitante.",
+  "projects.report.sourceInfo":
+    "Cada item remete à fonte oficial do espaço de trabalho ou ao instantâneo de uma versão anterior. Ao abrir, valem as permissões atuais do visitante.",
   "projects.report.noBound": "Nenhum recurso vinculado ou evidência foi anexado ao gerar o relatório.",
   "projects.report.slideTitle": "Projeto: {goal} ({state})",
   "projects.report.owner": "Responsável: {owner} · Data: {date}",
@@ -70,7 +75,8 @@ export default {
   "projects.report.stepTitle": "Constatações do consultor, monitoramento e próximas etapas",
   "projects.report.counts": "Constatações do consultor: {findings} · Lembretes: {watches}.",
   "projects.report.empty": "Nenhuma evidência anexada ainda.",
-  "projects.report.drawer": "Para usar os links diretos, abra o painel de fontes do relatório na barra superior do editor:",
+  "projects.report.drawer":
+    "Para usar os links diretos, abra o painel de fontes do relatório na barra superior do editor:",
   "projects.report.link": "Material relacionado ({format}) — {title}: {href}",
   "projects.report.sources": "Fontes do projeto",
   "projects.watch.due": "Hora de acompanhar o projeto",
@@ -135,5 +141,5 @@ export default {
   "projects.notify.policyUpdated": "Política atualizada: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "Em vigor a partir de {effectiveFrom}: {summary}",
   "projects.availability.guest": "Convidados não podem acessar fluxos de trabalho de projetos do espaço de trabalho.",
-  "projects.availability.service": "Contas de serviço não podem acessar fluxos de trabalho de projetos dos membros."
+  "projects.availability.service": "Contas de serviço não podem acessar fluxos de trabalho de projetos dos membros.",
 };

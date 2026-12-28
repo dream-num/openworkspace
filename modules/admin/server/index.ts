@@ -1,51 +1,42 @@
-import { transportSettingKeys } from "@open-workspace/core/transport";
-import { trustedDomainSettingKeys } from "@open-workspace/core/trusted-domains";
-import { principalTransport, type WithTransport } from "@open-workspace/server-core/transport";
-import { TRUSTED_DOMAINS, type TrustedDomains } from "@open-workspace/server-core/trusted-domains";
 import { assignmentSchema, type DepartmentAssignment } from "@open-workspace/core/access-review";
+import { securityAlertEvents } from "@open-workspace/core/admin-reports";
 import { adminRoleEvents, privilegeCoversSettingKey } from "@open-workspace/core/admin-roles";
+import { ADMIN_EMERGENCY_STOP_RESOURCE, aiopsEvents } from "@open-workspace/core/aiops";
 import { directoryProfileSettingKeys } from "@open-workspace/core/audit-families";
-import { directorySettingKeys } from "@open-workspace/core/directory-admin";
 import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { departmentSettingIdSchema, envName, groupSettingIdSchema, translateSettings, type ConfigDefinition, type EffectiveSetting, type ServiceDisplay, type StoredSettingState } from "@open-workspace/core/configuration";
+import {
+  departmentSettingIdSchema,
+  envName,
+  groupSettingIdSchema,
+  translateSettings,
+  type ConfigDefinition,
+  type EffectiveSetting,
+  type ServiceDisplay,
+  type StoredSettingState,
+} from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { dataExportEvents } from "@open-workspace/core/data-export";
+import { directorySettingKeys } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { exportImportEvents } from "@open-workspace/core/export-import";
+import { featureSuitesUpdatedEvent } from "@open-workspace/core/feature-suites";
 import { localizationSettingKeys } from "@open-workspace/core/localization-settings";
 import { administers } from "@open-workspace/core/organization";
 import { MINIMUM_GROUP_SIZE_SETTING_KEY, validateMinimumGroupSize } from "@open-workspace/core/privacy";
-import { ADMIN_PRIVILEGES, ADMIN_ROLE_REPOSITORY, grantedAdminPrivilege, isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
-import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
-import { CONFIGURATION, deploymentChoice, deploymentSettings, deploymentSwitch, placesOf, type ChangeRequest, type ConfigContext, type ConfigReader, type ConfigurationService } from "@open-workspace/server-core/config/service";
-import { INSTALLED_INTERFACES } from "@open-workspace/server-core/config/interface";
-import { AUDIT_LOG, noteAudit } from "@open-workspace/server-core/audit";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
-import { IDENTITY } from "@open-workspace/server-core/identity";
-import { MEMBERSHIPS, type Memberships } from "@open-workspace/server-core/memberships";
-import { MODELS } from "@open-workspace/server-core/models";
-import { LOCALIZATION, readerTranslations, type LocalizationService } from "@open-workspace/server-core/localization";
-import { PLATFORM_API, SERVICE_LABELS, type ServerModule } from "@open-workspace/server-core/module";
-import { MONITORING_HEALTH } from "@open-workspace/server-core/monitoring";
-import { MINIMUM_GROUP_SIZE } from "@open-workspace/server-core/privacy";
-import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
-import { TASKS } from "@open-workspace/server-core/tasks";
-import { INDEXING_CONTROLS } from "@open-workspace/server-core/knowledge";
-import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
-import { BRAND_AREA, brandChanged, brandService } from "./brand.ts";
-import { ADMIN_INTERFACE_RESOURCE, appearanceChanged, interfaceChanged, interfaceService, interfaceSetupStep } from "./interface.ts";
-import { indexingCapabilities } from "./indexing.ts";
-import { workCapabilities } from "./work.ts";
-import { accessCapabilities } from "./access.ts";
-import { ACCESS_REASONS } from "@open-workspace/server-core/access-reasons";
-import { AUTHORIZATION, type Placement } from "@open-workspace/server-core/authorization";
-import { REGION_POLICY } from "@open-workspace/server-core/region";
-import { SETUP, SETUP_PROBES, SETUP_REPOSITORY } from "@open-workspace/server-core/setup";
-import { platformSteps, setupStepChanged } from "@open-workspace/core/setup";
-import { dataExportEvents } from "@open-workspace/core/data-export";
-import { exportImportEvents } from "@open-workspace/core/export-import";
+import { productFeedbackSubmittedEvent } from "@open-workspace/core/product-feedback";
 import { retentionEvents } from "@open-workspace/core/retention";
+import { platformSteps, setupStepChanged } from "@open-workspace/core/setup";
 import { storageEvents } from "@open-workspace/core/storage-quota";
-import { securityAlertEvents } from "@open-workspace/core/admin-reports";
-import { ADMIN_EMERGENCY_STOP_RESOURCE, aiopsEvents } from "@open-workspace/core/aiops";
+import { transportSettingKeys } from "@open-workspace/core/transport";
+import { trustedDomainSettingKeys } from "@open-workspace/core/trusted-domains";
+import { ACCESS_REASONS } from "@open-workspace/server-core/access-reasons";
+import {
+  ADMIN_PRIVILEGES,
+  ADMIN_ROLE_REPOSITORY,
+  grantedAdminPrivilege,
+  isUnrestrictedOrgAdmin,
+  type AdminPrivilegeService,
+} from "@open-workspace/server-core/admin-roles";
 import {
   AIOPS_AUTOMATION_HEALTH_PORT,
   AIOPS_BACKUP_STATUS_PORT,
@@ -53,34 +44,78 @@ import {
   AIOPS_REPOSITORY,
   AIOPS_SIGNAL_INGESTION_PORT,
 } from "@open-workspace/server-core/aiops";
-import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
+import { AUDIT_LOG, noteAudit } from "@open-workspace/server-core/audit";
+import { AUTHORIZATION, type Placement } from "@open-workspace/server-core/authorization";
+import { CAPABILITIES, type Capability } from "@open-workspace/server-core/capabilities";
+import { INSTALLED_INTERFACES } from "@open-workspace/server-core/config/interface";
+import {
+  CONFIGURATION,
+  deploymentChoice,
+  deploymentSettings,
+  deploymentSwitch,
+  placesOf,
+  type ChangeRequest,
+  type ConfigContext,
+  type ConfigReader,
+  type ConfigurationService,
+} from "@open-workspace/server-core/config/service";
 import { DATA_EXPORT_AREA, DATA_EXPORT_REPOSITORY, DATA_EXPORTERS } from "@open-workspace/server-core/data-export";
-import { CALENDAR_IMPORT_PORT, CONTACTS_IMPORT_PORT, DRIVE_IMPORT_PORT } from "@open-workspace/server-core/export-import/ports";
+import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import {
+  CALENDAR_IMPORT_PORT,
+  CONTACTS_IMPORT_PORT,
+  DRIVE_IMPORT_PORT,
+} from "@open-workspace/server-core/export-import/ports";
 import { EXPORT_IMPORT_AREA, EXPORT_IMPORT_REPOSITORY } from "@open-workspace/server-core/export-import/repository";
-import { RETENTION_PORT } from "@open-workspace/server-core/retention";
-import { STORAGE_QUOTA_PORT } from "@open-workspace/server-core/storage-quota";
-import { SECURITY_ALERT_REPOSITORY } from "@open-workspace/server-core/security-alerts";
-import { POSTURE_SIGNALS } from "@open-workspace/server-core/security-posture";
-import { setupService } from "./setup.ts";
-import { dataExportService, dataExportSettings } from "./data-export.ts";
-import { exportImportService } from "./export-import.ts";
-import { retentionServiceCapabilities } from "./retention.ts";
-import { storageAdminCapabilities } from "./storage.ts";
-import { reportCapabilities } from "./reports.ts";
-import { securityAlertService } from "./alerts.ts";
-import { securityPostureCapabilities } from "./posture.ts";
-import { monitoringCapabilities } from "./monitoring.ts";
-import { adminRoleServiceCapabilities } from "./roles.ts";
-import { featureSuitesUpdatedEvent } from "@open-workspace/core/feature-suites";
 import { FEATURE_SUITES } from "@open-workspace/server-core/feature-suites";
-import { featureSuitesCapabilities } from "./feature-suites.ts";
-import { productFeedbackSubmittedEvent } from "@open-workspace/core/product-feedback";
+import { IDENTITY } from "@open-workspace/server-core/identity";
+import { INDEXING_CONTROLS } from "@open-workspace/server-core/knowledge";
+import { LOCALIZATION, readerTranslations, type LocalizationService } from "@open-workspace/server-core/localization";
+import { MEMBERSHIPS, type Memberships } from "@open-workspace/server-core/memberships";
+import { MODELS } from "@open-workspace/server-core/models";
+import { PLATFORM_API, SERVICE_LABELS, type ServerModule } from "@open-workspace/server-core/module";
+import { MONITORING_HEALTH } from "@open-workspace/server-core/monitoring";
+import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
+import { MINIMUM_GROUP_SIZE } from "@open-workspace/server-core/privacy";
 import { PRODUCT_FEEDBACK_REPOSITORY } from "@open-workspace/server-core/product-feedback";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
-import { productFeedbackCapabilities } from "./product-feedback.ts";
-import { startPageCapabilities, startPagePolicyChanged } from "./start-page.ts";
+import { REGION_POLICY } from "@open-workspace/server-core/region";
+import { RETENTION_PORT } from "@open-workspace/server-core/retention";
+import { SECURITY_ALERT_REPOSITORY } from "@open-workspace/server-core/security-alerts";
+import { POSTURE_SIGNALS } from "@open-workspace/server-core/security-posture";
+import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
+import { SETUP, SETUP_PROBES, SETUP_REPOSITORY } from "@open-workspace/server-core/setup";
+import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
+import { STORAGE_QUOTA_PORT } from "@open-workspace/server-core/storage-quota";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import { principalTransport, type WithTransport } from "@open-workspace/server-core/transport";
+import { TRUSTED_DOMAINS, type TrustedDomains } from "@open-workspace/server-core/trusted-domains";
+import { accessCapabilities } from "./access.ts";
 import { aiopsService } from "./aiops.ts";
+import { securityAlertService } from "./alerts.ts";
+import { BRAND_AREA, brandChanged, brandService } from "./brand.ts";
+import { dataExportService, dataExportSettings } from "./data-export.ts";
+import { exportImportService } from "./export-import.ts";
+import { featureSuitesCapabilities } from "./feature-suites.ts";
+import { indexingCapabilities } from "./indexing.ts";
+import {
+  ADMIN_INTERFACE_RESOURCE,
+  appearanceChanged,
+  interfaceChanged,
+  interfaceService,
+  interfaceSetupStep,
+} from "./interface.ts";
+import { monitoringCapabilities } from "./monitoring.ts";
+import { securityPostureCapabilities } from "./posture.ts";
+import { productFeedbackCapabilities } from "./product-feedback.ts";
+import { reportCapabilities } from "./reports.ts";
+import { retentionServiceCapabilities } from "./retention.ts";
+import { adminRoleServiceCapabilities } from "./roles.ts";
 import settingsTranslations from "./settings.translations.ts";
+import { setupService } from "./setup.ts";
+import { startPageCapabilities, startPagePolicyChanged } from "./start-page.ts";
+import { storageAdminCapabilities } from "./storage.ts";
+import { workCapabilities } from "./work.ts";
 
 /*
  * Admin (ADM-01 to ADM-06): the settings of every module, as the configuration service resolves them, for the
@@ -109,58 +144,130 @@ export interface AdminSetting extends Omit<ConfigDefinition, "default"> {
   own?: StoredSettingState;
 }
 
-const query = { version: 1, module: "admin", channels: ["http", "cli"], leftOut: administrationLeftOut, openWorld: false, requires: { scopes: ["read"] }, execution: "inline", administrative: true } as const;
+const query = {
+  version: 1,
+  module: "admin",
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+  openWorld: false,
+  requires: { scopes: ["read"] },
+  execution: "inline",
+  administrative: true,
+} as const;
 const anything: JsonSchema = {};
 const effectiveSchema: JsonSchema = {
-  type: "object", required: ["key", "source"],
+  type: "object",
+  required: ["key", "source"],
   properties: {
-    key: { type: "string" }, value: anything, set: { type: "boolean" }, source: { type: "string" },
-    sourceDepartment: { type: "string" }, sourceGroups: { type: "array", items: { type: "string" } },
-    sourceGroupRank: { type: "integer" }, locked: { type: "object" }, pending: { type: "boolean" },
+    key: { type: "string" },
+    value: anything,
+    set: { type: "boolean" },
+    source: { type: "string" },
+    sourceDepartment: { type: "string" },
+    sourceGroups: { type: "array", items: { type: "string" } },
+    sourceGroupRank: { type: "integer" },
+    locked: { type: "object" },
+    pending: { type: "boolean" },
   },
 };
 const ownSchema: JsonSchema = {
-  type: "object", required: ["version"],
-  properties: { value: anything, set: { type: "boolean" }, version: { type: "integer" }, lock: { type: "string" }, changedBy: { type: "string" }, changedAt: { type: "number" } },
+  type: "object",
+  required: ["version"],
+  properties: {
+    value: anything,
+    set: { type: "boolean" },
+    version: { type: "integer" },
+    lock: { type: "string" },
+    changedBy: { type: "string" },
+    changedAt: { type: "number" },
+  },
 };
 const serviceDisplaySchema: JsonSchema = {
-  type: "object", required: ["name"],
+  type: "object",
+  required: ["name"],
   properties: { name: { type: "string" }, translations: { type: "object", additionalProperties: { type: "string" } } },
 };
 const settingTranslationSchema: JsonSchema = {
   type: "object",
-  properties: { label: { type: "string" }, description: { type: "string" }, options: { type: "object", additionalProperties: { type: "string" } } },
+  properties: {
+    label: { type: "string" },
+    description: { type: "string" },
+    options: { type: "object", additionalProperties: { type: "string" } },
+  },
 };
 const settingSchema: JsonSchema = {
-  type: "object", required: ["key", "module", "label", "description", "type", "scopes", "effect", "variable", "effective"],
+  type: "object",
+  required: ["key", "module", "label", "description", "type", "scopes", "effect", "variable", "effective"],
   properties: {
-    key: { type: "string" }, module: { type: "string" }, moduleDisplay: serviceDisplaySchema, label: { type: "string" }, description: { type: "string" }, type: { type: "string" },
-    deploymentChoice: { type: "boolean" }, variable: { type: "string" }, scopes: { type: "array", items: { type: "string" } }, effect: { type: "string" }, narrows: { type: "boolean" }, floor: { type: "boolean" },
-    options: { type: "array", items: { type: "string" } }, optionLabels: { type: "object", additionalProperties: { type: "string" } },
+    key: { type: "string" },
+    module: { type: "string" },
+    moduleDisplay: serviceDisplaySchema,
+    label: { type: "string" },
+    description: { type: "string" },
+    type: { type: "string" },
+    deploymentChoice: { type: "boolean" },
+    variable: { type: "string" },
+    scopes: { type: "array", items: { type: "string" } },
+    effect: { type: "string" },
+    narrows: { type: "boolean" },
+    floor: { type: "boolean" },
+    options: { type: "array", items: { type: "string" } },
+    optionLabels: { type: "object", additionalProperties: { type: "string" } },
     translations: { type: "object", additionalProperties: settingTranslationSchema },
-    minimum: { type: "number" }, maximum: { type: "number" }, default: anything, version: { type: "integer" },
-    repeatInterval: { type: "object", properties: { fallbackMinutes: { type: "string" } }, required: ["fallbackMinutes"] },
-    effective: effectiveSchema, own: ownSchema,
-    deployment: { type: "object", required: ["allowed"], properties: { allowed: { type: "boolean" }, effective: effectiveSchema, own: ownSchema } },
+    minimum: { type: "number" },
+    maximum: { type: "number" },
+    default: anything,
+    version: { type: "integer" },
+    repeatInterval: {
+      type: "object",
+      properties: { fallbackMinutes: { type: "string" } },
+      required: ["fallbackMinutes"],
+    },
+    effective: effectiveSchema,
+    own: ownSchema,
+    deployment: {
+      type: "object",
+      required: ["allowed"],
+      properties: { allowed: { type: "boolean" }, effective: effectiveSchema, own: ownSchema },
+    },
   },
 };
 const changeInput: JsonSchema & { type: "object" } = {
-  type: "object", required: ["key", "expectedVersion"], additionalProperties: false,
+  type: "object",
+  required: ["key", "expectedVersion"],
+  additionalProperties: false,
   properties: {
     key: { type: "string", description: "The setting, such as files.maxUploadMegabytes." },
-    deployment: { type: "boolean", description: "Change a deployment switch or choice for every organization. Requires deployment administration." },
+    deployment: {
+      type: "boolean",
+      description: "Change a deployment switch or choice for every organization. Requires deployment administration.",
+    },
     value: { description: "The new value; left out, the own value is removed and the setting inherits again." },
-    lock: { type: ["string", "null"], description: "A reason locks the setting for layers below; null lifts the lock." },
-    expectedVersion: { type: "integer", minimum: 0, description: "The version of the setting at this scope when it was read: 0 when it had none." },
+    lock: {
+      type: ["string", "null"],
+      description: "A reason locks the setting for layers below; null lifts the lock.",
+    },
+    expectedVersion: {
+      type: "integer",
+      minimum: 0,
+      description: "The version of the setting at this scope when it was read: 0 when it had none.",
+    },
     departmentId: departmentSettingIdSchema,
     groupId: groupSettingIdSchema,
     expectedDomains: { type: "string", description: "The reviewed trusted domain list revision." },
-    expectedWorkspace: { type: "string", minLength: 1, maxLength: 128, description: "The organization shown when the setting was read." },
+    expectedWorkspace: {
+      type: "string",
+      minLength: 1,
+      maxLength: 128,
+      description: "The organization shown when the setting was read.",
+    },
   },
 };
 
 const exceptionOrderSchema: JsonSchema = {
-  type: "object", required: ["key", "groupIds", "version"], additionalProperties: false,
+  type: "object",
+  required: ["key", "groupIds", "version"],
+  additionalProperties: false,
   properties: {
     key: { type: "string" },
     groupIds: { type: "array", items: { type: "string" } },
@@ -170,84 +277,171 @@ const exceptionOrderSchema: JsonSchema = {
   },
 };
 
-const definitions: CapabilityDefinition[] = [{
-  ...query, id: "admin.setting.list", kind: "query", effect: "none", idempotent: true,
-  acts: [{ act: "read", resource: "admin.setting" }],
-  description: "Lists settings of the deployment's modules with their effective values, provenance and locks. `deployment` shows deployment values; `organization` shows the organization's; `department` (with departmentId) shows a department's settings for organization or scoped department administrators; `group` (with groupId) shows IT policy exceptions on a group; `user` shows the caller's own effective department and group policies.",
-  input: {
-    type: "object", required: ["scope"], additionalProperties: false,
-    properties: {
-      scope: { enum: ["deployment", "organization", "department", "group", "user"] },
-      departmentId: departmentSettingIdSchema,
-      groupId: groupSettingIdSchema,
+const definitions: CapabilityDefinition[] = [
+  {
+    ...query,
+    id: "admin.setting.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    acts: [{ act: "read", resource: "admin.setting" }],
+    description:
+      "Lists settings of the deployment's modules with their effective values, provenance and locks. `deployment` shows deployment values; `organization` shows the organization's; `department` (with departmentId) shows a department's settings for organization or scoped department administrators; `group` (with groupId) shows IT policy exceptions on a group; `user` shows the caller's own effective department and group policies.",
+    input: {
+      type: "object",
+      required: ["scope"],
+      additionalProperties: false,
+      properties: {
+        scope: { enum: ["deployment", "organization", "department", "group", "user"] },
+        departmentId: departmentSettingIdSchema,
+        groupId: groupSettingIdSchema,
+      },
+    },
+    output: { type: "array", items: settingSchema },
+  },
+  {
+    ...query,
+    id: "admin.setting.member",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    acts: [{ act: "read", resource: "admin.setting" }],
+    description:
+      "Shows an active member's policy sources and optionally previews a department transfer. Organization administrators only.",
+    input: {
+      type: "object",
+      required: ["userId"],
+      additionalProperties: false,
+      properties: { userId: { type: "string", minLength: 1 }, assignment: assignmentSchema },
+    },
+    output: {
+      type: "object",
+      required: ["settings", "names", "groups"],
+      properties: {
+        settings: { type: "array", items: { type: "object" } },
+        names: { type: "object" },
+        groups: { type: "array", items: { type: "string" } },
+        nextGroups: { type: "array", items: { type: "string" } },
+      },
     },
   },
-  output: { type: "array", items: settingSchema },
-}, {
-  ...query, id: "admin.setting.member", kind: "query", effect: "none", idempotent: true,
-  acts: [{ act: "read", resource: "admin.setting" }],
-  description: "Shows an active member's policy sources and optionally previews a department transfer. Organization administrators only.",
-  input: {
-    type: "object", required: ["userId"], additionalProperties: false,
-    properties: { userId: { type: "string", minLength: 1 }, assignment: assignmentSchema },
-  },
-  output: { type: "object", required: ["settings", "names", "groups"], properties: {
-    settings: { type: "array", items: { type: "object" } }, names: { type: "object" },
-    groups: { type: "array", items: { type: "string" } }, nextGroups: { type: "array", items: { type: "string" } },
-  } },
-}, {
-  ...query, id: "admin.setting.preview", kind: "query", effect: "none", idempotent: true,
-  acts: [{ act: "read", resource: "admin.setting" }],
-  description: "Checks a change of a deployment, organization, department or group setting as admin.setting.change would, and answers with the value that would be in effect, without keeping anything.",
-  input: { ...changeInput, properties: { ...changeInput.properties as Record<string, JsonSchema>, includeImpact: { type: "boolean" } } },
-  output: { ...effectiveSchema, properties: { ...effectiveSchema.properties as Record<string, JsonSchema>, impact: { type: "object" } } },
-}, {
-  ...query, id: "admin.setting.change", kind: "command", effect: "write", idempotent: false,
-  requires: { scopes: ["read", "write"] },
-  acts: [{ act: "change", resource: "workspace.setting" }],
-  description: "Changes a deployment switch or choice (for deployment administrators), an organization setting, a department setting (for organization or scoped department administrators), or an IT group policy exception (for organization administrators on any group, or scoped department administrators holding settings.department on in-scope department groups). Refused when someone saved since `expectedVersion`, when a safety floor would be loosened, or when a higher layer locked the setting.",
-  input: changeInput, output: { type: "object", required: ["own", "effective"], properties: { own: ownSchema, effective: effectiveSchema } },
-}, {
-  ...query, id: "admin.setting.history", kind: "query", effect: "none", idempotent: true,
-  acts: [{ act: "read", resource: "admin.setting" }],
-  description: "The change history of a deployment, organization, department or group setting, newest first, with who made each change.",
-  input: {
-    type: "object", required: ["key"], additionalProperties: false,
-    properties: { key: { type: "string" }, deployment: { type: "boolean" }, departmentId: departmentSettingIdSchema, groupId: groupSettingIdSchema },
-  },
-  output: { type: "array", items: ownSchema },
-}, {
-  ...query, id: "admin.setting.exception.order.get", kind: "query", effect: "none", idempotent: true,
-  acts: [{ act: "read", resource: "admin.setting" }],
-  description: "Reads the administrator-defined group exception precedence order (`config.exception.order`) for one setting in the caller's organization (decision 0074, DEP-015).",
-  input: { type: "object", required: ["key"], additionalProperties: false, properties: { key: { type: "string" } } },
-  output: exceptionOrderSchema,
-}, {
-  ...query, id: "admin.setting.exception.order.set", kind: "command", effect: "write", idempotent: true,
-  requires: { scopes: ["read", "write"] },
-  acts: [{ act: "change", resource: "workspace.setting" }],
-  description: "Sets the administrator-defined group exception precedence order (`config.exception.order`) for one setting in the caller's organization. Earlier group IDs win when a member belongs to multiple groups with exceptions (decision 0074, DEP-015).",
-  input: {
-    type: "object", required: ["key", "groupIds"], additionalProperties: false,
-    properties: {
-      key: { type: "string" },
-      groupIds: { type: "array", items: { type: "string", minLength: 1 } },
-      expectedVersion: { type: "integer", minimum: 0 },
-      expectedWorkspace: { type: "string", minLength: 1, maxLength: 128 },
+  {
+    ...query,
+    id: "admin.setting.preview",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    acts: [{ act: "read", resource: "admin.setting" }],
+    description:
+      "Checks a change of a deployment, organization, department or group setting as admin.setting.change would, and answers with the value that would be in effect, without keeping anything.",
+    input: {
+      ...changeInput,
+      properties: { ...(changeInput.properties as Record<string, JsonSchema>), includeImpact: { type: "boolean" } },
+    },
+    output: {
+      ...effectiveSchema,
+      properties: { ...(effectiveSchema.properties as Record<string, JsonSchema>), impact: { type: "object" } },
     },
   },
-  output: exceptionOrderSchema,
-}];
+  {
+    ...query,
+    id: "admin.setting.change",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    requires: { scopes: ["read", "write"] },
+    acts: [{ act: "change", resource: "workspace.setting" }],
+    description:
+      "Changes a deployment switch or choice (for deployment administrators), an organization setting, a department setting (for organization or scoped department administrators), or an IT group policy exception (for organization administrators on any group, or scoped department administrators holding settings.department on in-scope department groups). Refused when someone saved since `expectedVersion`, when a safety floor would be loosened, or when a higher layer locked the setting.",
+    input: changeInput,
+    output: {
+      type: "object",
+      required: ["own", "effective"],
+      properties: { own: ownSchema, effective: effectiveSchema },
+    },
+  },
+  {
+    ...query,
+    id: "admin.setting.history",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    acts: [{ act: "read", resource: "admin.setting" }],
+    description:
+      "The change history of a deployment, organization, department or group setting, newest first, with who made each change.",
+    input: {
+      type: "object",
+      required: ["key"],
+      additionalProperties: false,
+      properties: {
+        key: { type: "string" },
+        deployment: { type: "boolean" },
+        departmentId: departmentSettingIdSchema,
+        groupId: groupSettingIdSchema,
+      },
+    },
+    output: { type: "array", items: ownSchema },
+  },
+  {
+    ...query,
+    id: "admin.setting.exception.order.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    acts: [{ act: "read", resource: "admin.setting" }],
+    description:
+      "Reads the administrator-defined group exception precedence order (`config.exception.order`) for one setting in the caller's organization (decision 0074, DEP-015).",
+    input: { type: "object", required: ["key"], additionalProperties: false, properties: { key: { type: "string" } } },
+    output: exceptionOrderSchema,
+  },
+  {
+    ...query,
+    id: "admin.setting.exception.order.set",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["read", "write"] },
+    acts: [{ act: "change", resource: "workspace.setting" }],
+    description:
+      "Sets the administrator-defined group exception precedence order (`config.exception.order`) for one setting in the caller's organization. Earlier group IDs win when a member belongs to multiple groups with exceptions (decision 0074, DEP-015).",
+    input: {
+      type: "object",
+      required: ["key", "groupIds"],
+      additionalProperties: false,
+      properties: {
+        key: { type: "string" },
+        groupIds: { type: "array", items: { type: "string", minLength: 1 } },
+        expectedVersion: { type: "integer", minimum: 0 },
+        expectedWorkspace: { type: "string", minLength: 1, maxLength: 128 },
+      },
+    },
+    output: exceptionOrderSchema,
+  },
+];
 
-function describe(context: ExecutionContext, definition: ConfigDefinition, effective: EffectiveSetting, own?: StoredSettingState, labels?: Readonly<Record<string, ServiceDisplay>>): AdminSetting {
+function describe(
+  context: ExecutionContext,
+  definition: ConfigDefinition,
+  effective: EffectiveSetting,
+  own?: StoredSettingState,
+  labels?: Readonly<Record<string, ServiceDisplay>>,
+): AdminSetting {
   const { default: fallback, ...rest } = definition;
   const module = definition.key.split(".")[0];
   const display = labels?.[module];
-  const moduleDisplay = display && { name: display.name, translations: readerTranslations(display.translations, context) };
+  const moduleDisplay = display && {
+    name: display.name,
+    translations: readerTranslations(display.translations, context),
+  };
   return {
-    ...rest, translations: readerTranslations(definition.translations, context), module, ...(moduleDisplay ? { moduleDisplay } : {}), variable: envName(definition),
+    ...rest,
+    translations: readerTranslations(definition.translations, context),
+    module,
+    ...(moduleDisplay ? { moduleDisplay } : {}),
+    variable: envName(definition),
     ...(definition.type === "secret" || fallback === undefined ? {} : { default: fallback }),
-    effective, ...(own ? { own } : {}),
+    effective,
+    ...(own ? { own } : {}),
   };
 }
 
@@ -255,42 +449,79 @@ function describe(context: ExecutionContext, definition: ConfigDefinition, effec
 function allowed(context: ExecutionContext, scope: "deployment" | "organization") {
   if (context.scopes.includes("admin")) return;
   if (scope === "organization" && administers(context.role)) return;
-  throw new WorkspaceError("forbidden", scope === "deployment" ? "Only the deployment's administrators see its settings." : "Only the organization's administrators change its settings.");
+  throw new WorkspaceError(
+    "forbidden",
+    scope === "deployment"
+      ? "Only the deployment's administrators see its settings."
+      : "Only the organization's administrators change its settings.",
+  );
 }
 
 const deploymentSettingChanged = {
-  type: "admin.deployment.setting.changed", version: 1, resource: "workspace.setting",
+  type: "admin.deployment.setting.changed",
+  version: 1,
+  resource: "workspace.setting",
   description: "A deployment administrator changed a setting for all organizations.",
-  data: { type: "object" as const, required: ["key", "version"], additionalProperties: false,
-    properties: { key: { type: "string" }, version: { type: "integer" } } },
+  data: {
+    type: "object" as const,
+    required: ["key", "version"],
+    additionalProperties: false,
+    properties: { key: { type: "string" }, version: { type: "integer" } },
+  },
 };
 
 const departmentSettingChanged = {
-  type: "admin.department.setting.changed", version: 1, resource: "organization.department",
+  type: "admin.department.setting.changed",
+  version: 1,
+  resource: "organization.department",
   description: "An administrator changed a department setting or its lock.",
   data: {
-    type: "object" as const, required: ["departmentId", "key", "version"], additionalProperties: false,
+    type: "object" as const,
+    required: ["departmentId", "key", "version"],
+    additionalProperties: false,
     properties: { departmentId: departmentSettingIdSchema, key: { type: "string" }, version: { type: "integer" } },
   },
 };
 
 const groupSettingChanged = {
-  type: "admin.group.setting.changed", version: 1, resource: "organization.group",
+  type: "admin.group.setting.changed",
+  version: 1,
+  resource: "organization.group",
   description: "An organization administrator changed an IT policy exception on a group or its lock.",
-  data: { type: "object" as const, required: ["groupId", "key", "version"], additionalProperties: false,
-    properties: { groupId: groupSettingIdSchema, key: { type: "string" }, version: { type: "integer" } } },
-};
-
-const groupExceptionOrderChanged = {
-  type: "admin.group.exception.order.changed", version: 1, resource: "workspace.setting",
-  description: "An organization administrator changed the group exception precedence order for a setting.",
   data: {
-    type: "object" as const, required: ["key", "groupIds", "version"], additionalProperties: false,
-    properties: { key: { type: "string" }, groupIds: { type: "array", items: { type: "string" } }, version: { type: "integer" } },
+    type: "object" as const,
+    required: ["groupId", "key", "version"],
+    additionalProperties: false,
+    properties: { groupId: groupSettingIdSchema, key: { type: "string" }, version: { type: "integer" } },
   },
 };
 
-export function adminCapabilities(configuration: ConfigurationService, localization?: LocalizationService, memberships?: Memberships, events?: Events, labels?: Readonly<Record<string, ServiceDisplay>>, adminPrivileges?: AdminPrivilegeService, trustedDomains?: () => TrustedDomains | undefined): Capability[] {
+const groupExceptionOrderChanged = {
+  type: "admin.group.exception.order.changed",
+  version: 1,
+  resource: "workspace.setting",
+  description: "An organization administrator changed the group exception precedence order for a setting.",
+  data: {
+    type: "object" as const,
+    required: ["key", "groupIds", "version"],
+    additionalProperties: false,
+    properties: {
+      key: { type: "string" },
+      groupIds: { type: "array", items: { type: "string" } },
+      version: { type: "integer" },
+    },
+  },
+};
+
+export function adminCapabilities(
+  configuration: ConfigurationService,
+  localization?: LocalizationService,
+  memberships?: Memberships,
+  events?: Events,
+  labels?: Readonly<Record<string, ServiceDisplay>>,
+  adminPrivileges?: AdminPrivilegeService,
+  trustedDomains?: () => TrustedDomains | undefined,
+): Capability[] {
   const organization = (context: ExecutionContext, expectedWorkspace?: string) => {
     allowed(context, "organization");
     if (expectedWorkspace !== undefined && expectedWorkspace !== context.workspace) {
@@ -298,38 +529,67 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
     }
     return placesOf(context.workspace);
   };
-  const request = (input: { value?: unknown; lock?: string | null; expectedVersion: number }, context: ExecutionContext): ChangeRequest =>
-    ({ value: input.value, lock: input.lock, expectedVersion: input.expectedVersion, actor: context.actor.id });
+  const request = (
+    input: { value?: unknown; lock?: string | null; expectedVersion: number },
+    context: ExecutionContext,
+  ): ChangeRequest => ({
+    value: input.value,
+    lock: input.lock,
+    expectedVersion: input.expectedVersion,
+    actor: context.actor.id,
+  });
   async function authorizeDepartment(context: ExecutionContext, id: string, settingKey?: string, transaction = false) {
     const check = async () => {
-      if (!memberships) throw new WorkspaceError("not_configured", "Department settings need the organization directory.");
+      if (!memberships)
+        throw new WorkspaceError("not_configured", "Department settings need the organization directory.");
       const role = (await memberships.of(context.actor.id)).find((member) => member.id === context.workspace)?.role;
       const grant = grantedAdminPrivilege(context);
       const isBaselineOrgAdmin = context.scopes.includes("admin") || (administers(context.role) && administers(role));
       if (!isBaselineOrgAdmin && (!role || role === "guest")) {
         throw new WorkspaceError("forbidden", "You may administer settings only for your assigned departments.");
       }
-      if (isBaselineOrgAdmin || (grant?.mode === "organization" && (!settingKey || !grant.settingPrefixes || privilegeCoversSettingKey({ settingPrefixes: grant.settingPrefixes }, settingKey)))) {
-        if (!await memberships.departmentExists?.(context.workspace, id)) throw new WorkspaceError("not_found", "This department is unavailable.");
+      if (
+        isBaselineOrgAdmin ||
+        (grant?.mode === "organization" &&
+          (!settingKey ||
+            !grant.settingPrefixes ||
+            privilegeCoversSettingKey({ settingPrefixes: grant.settingPrefixes }, settingKey)))
+      ) {
+        if (!(await memberships.departmentExists?.(context.workspace, id)))
+          throw new WorkspaceError("not_found", "This department is unavailable.");
         return undefined;
       }
       // Check BP57 department-scoped privilege (e.g. chat.policy.manage covering chat.* or settings.department covering *).
       if (grant?.mode === "department") {
-        const prefixes = await adminPrivileges?.settingPrefixesFor(context, { scope: "department", departmentId: id }) ?? [];
+        const prefixes =
+          (await adminPrivileges?.settingPrefixesFor(context, { scope: "department", departmentId: id })) ?? [];
         const allowedByPrefix = settingKey
           ? privilegeCoversSettingKey({ settingPrefixes: prefixes }, settingKey)
           : prefixes.length > 0;
         if (allowedByPrefix) {
-          if (!await memberships.departmentExists?.(context.workspace, id)) throw new WorkspaceError("not_found", "This department is unavailable.");
+          if (!(await memberships.departmentExists?.(context.workspace, id)))
+            throw new WorkspaceError("not_found", "This department is unavailable.");
           return grant.matchedTarget
-            ? { scopeId: grant.assignmentId, role: grant.roleId, departmentId: grant.matchedTarget.departmentId, includeDescendants: grant.matchedTarget.includeDescendants }
+            ? {
+                scopeId: grant.assignmentId,
+                role: grant.roleId,
+                departmentId: grant.matchedTarget.departmentId,
+                includeDescendants: grant.matchedTarget.includeDescendants,
+              }
             : undefined;
         }
       }
       // Fallback for unit tests running without the central privilege evaluator registered.
-      const matched = await memberships.checkDepartmentAdmin?.(context.workspace, context.actor.id, id, "settings.department");
-      if (!matched) throw new WorkspaceError("forbidden", "You may administer settings only for your assigned departments.");
-      if (!await memberships.departmentExists?.(context.workspace, id)) throw new WorkspaceError("not_found", "This department is unavailable.");
+      const matched = await memberships.checkDepartmentAdmin?.(
+        context.workspace,
+        context.actor.id,
+        id,
+        "settings.department",
+      );
+      if (!matched)
+        throw new WorkspaceError("forbidden", "You may administer settings only for your assigned departments.");
+      if (!(await memberships.departmentExists?.(context.workspace, id)))
+        throw new WorkspaceError("not_found", "This department is unavailable.");
       return matched;
     };
     return transaction && memberships?.withTransactionReads ? memberships.withTransactionReads(check) : check();
@@ -341,40 +601,80 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       const grant = grantedAdminPrivilege(context);
       const isBaselineOrgAdmin = context.scopes.includes("admin") || (administers(context.role) && administers(role));
       if (!isBaselineOrgAdmin && (!role || role === "guest")) {
-        throw new WorkspaceError("forbidden", "Only organization administrators or scoped department administrators can manage IT policy exceptions on groups.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only organization administrators or scoped department administrators can manage IT policy exceptions on groups.",
+        );
       }
       const group = memberships.groupInfo
         ? await memberships.groupInfo(context.workspace, id)
-        : (await memberships.groupExists?.(context.workspace, id)) ? { id, kind: "standard" as const } : undefined;
-      if (isBaselineOrgAdmin || (grant?.mode === "organization" && (!settingKey || !grant.settingPrefixes || privilegeCoversSettingKey({ settingPrefixes: grant.settingPrefixes }, settingKey)))) {
+        : (await memberships.groupExists?.(context.workspace, id))
+          ? { id, kind: "standard" as const }
+          : undefined;
+      if (
+        isBaselineOrgAdmin ||
+        (grant?.mode === "organization" &&
+          (!settingKey ||
+            !grant.settingPrefixes ||
+            privilegeCoversSettingKey({ settingPrefixes: grant.settingPrefixes }, settingKey)))
+      ) {
         if (!group) throw new WorkspaceError("not_found", "This group is unavailable.");
         return { group, adminScope: undefined };
       }
       if (group?.kind === "department" && group.departmentId) {
         const requireDescendants = Boolean(group.includeDescendants);
         const hasSettingsDept = adminPrivileges
-          ? await adminPrivileges.canActOnDepartment(context.workspace, context.actor.id, ["settings.department"], group.departmentId, { requireDescendants })
+          ? await adminPrivileges.canActOnDepartment(
+              context.workspace,
+              context.actor.id,
+              ["settings.department"],
+              group.departmentId,
+              { requireDescendants },
+            )
           : false;
-        const matched = await memberships.checkDepartmentAdmin?.(context.workspace, context.actor.id, group.departmentId, "settings.department", { requireDescendants });
+        const matched = await memberships.checkDepartmentAdmin?.(
+          context.workspace,
+          context.actor.id,
+          group.departmentId,
+          "settings.department",
+          { requireDescendants },
+        );
         if (hasSettingsDept || matched) {
-          if (!await memberships.departmentExists?.(context.workspace, group.departmentId)) {
+          if (!(await memberships.departmentExists?.(context.workspace, group.departmentId))) {
             throw new WorkspaceError("not_found", "This department is unavailable.");
           }
-          const adminScope = matched ?? (grant?.mode === "department" && grant.matchedTarget
-            ? { scopeId: grant.assignmentId, role: grant.roleId, departmentId: grant.matchedTarget.departmentId, includeDescendants: grant.matchedTarget.includeDescendants }
-            : undefined);
+          const adminScope =
+            matched ??
+            (grant?.mode === "department" && grant.matchedTarget
+              ? {
+                  scopeId: grant.assignmentId,
+                  role: grant.roleId,
+                  departmentId: grant.matchedTarget.departmentId,
+                  includeDescendants: grant.matchedTarget.includeDescendants,
+                }
+              : undefined);
           return { group, adminScope };
         }
       }
-      throw new WorkspaceError("forbidden", "Only organization administrators can manage IT policy exceptions on non-department groups or groups outside your department scope.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Only organization administrators can manage IT policy exceptions on non-department groups or groups outside your department scope.",
+      );
     };
     return transaction && memberships?.withTransactionReads ? memberships.withTransactionReads(check) : check();
   }
-  type Target = { deployment?: boolean; departmentId?: string; groupId?: string; expectedWorkspace?: string; key?: string };
+  type Target = {
+    deployment?: boolean;
+    departmentId?: string;
+    groupId?: string;
+    expectedWorkspace?: string;
+    key?: string;
+  };
   async function target(input: Target, context: ExecutionContext) {
     if (input.deployment) {
       allowed(context, "deployment");
-      if (!context.scopes.includes("write")) throw new WorkspaceError("forbidden", "Changing the deployment requires write access.");
+      if (!context.scopes.includes("write"))
+        throw new WorkspaceError("forbidden", "Changing the deployment requires write access.");
       if (input.departmentId !== undefined || input.groupId !== undefined || "lock" in input) {
         throw new WorkspaceError("invalid_input", "A deployment setting does not take a department, group or lock.");
       }
@@ -385,12 +685,19 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       throw new WorkspaceError("invalid_input", "Specify either departmentId or groupId, not both.");
     }
     if (input.departmentId !== undefined) {
-      if (input.expectedWorkspace && input.expectedWorkspace !== context.workspace) throw new WorkspaceError("conflict", "The active organization changed.");
+      if (input.expectedWorkspace && input.expectedWorkspace !== context.workspace)
+        throw new WorkspaceError("conflict", "The active organization changed.");
       const adminScope = await authorizeDepartment(context, input.departmentId, input.key);
-      return { scope: "department" as const, at: { organization: context.workspace, department: input.departmentId }, adminScope, group: undefined };
+      return {
+        scope: "department" as const,
+        at: { organization: context.workspace, department: input.departmentId },
+        adminScope,
+        group: undefined,
+      };
     }
     if (input.groupId !== undefined) {
-      if (input.expectedWorkspace && input.expectedWorkspace !== context.workspace) throw new WorkspaceError("conflict", "The active organization changed.");
+      if (input.expectedWorkspace && input.expectedWorkspace !== context.workspace)
+        throw new WorkspaceError("conflict", "The active organization changed.");
       const { group, adminScope } = await authorizeGroup(context, input.groupId, input.key);
       const at: ConfigContext = {
         organization: context.workspace,
@@ -399,95 +706,167 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       };
       return { scope: "group" as const, at, adminScope, group };
     }
-    return { scope: "organization" as const, at: organization(context, input.expectedWorkspace), adminScope: undefined, group: undefined };
+    return {
+      scope: "organization" as const,
+      at: organization(context, input.expectedWorkspace),
+      adminScope: undefined,
+      group: undefined,
+    };
   }
   const settable = (key: string, scope: "installation" | "organization" | "department" | "group") => {
     const definition = configuration.definition(key);
     if (!definition) throw new WorkspaceError("not_found", `${key} is not a setting of this server.`);
-    if (scope === "installation" && !deploymentSwitch(definition) && !deploymentChoice(definition)) throw new WorkspaceError("forbidden", "This setting cannot be changed for the deployment.");
-    if (scope === "department" && !definition.scopes.includes("department")) throw new WorkspaceError("forbidden", "This setting cannot be configured per department.");
-    if (scope === "group" && !definition.scopes.includes("group")) throw new WorkspaceError("forbidden", "This setting does not support IT group exceptions.");
+    if (scope === "installation" && !deploymentSwitch(definition) && !deploymentChoice(definition))
+      throw new WorkspaceError("forbidden", "This setting cannot be changed for the deployment.");
+    if (scope === "department" && !definition.scopes.includes("department"))
+      throw new WorkspaceError("forbidden", "This setting cannot be configured per department.");
+    if (scope === "group" && !definition.scopes.includes("group"))
+      throw new WorkspaceError("forbidden", "This setting does not support IT group exceptions.");
     return definition;
   };
-  const effective = (key: string, at: ConfigContext) => key === localizationSettingKeys.uiLocale && localization
-    ? localization.defaultLanguage(at.organization, at) : configuration.resolve(key, at);
-  type Change = Target & { expectedDomains?: string; key: string; value?: unknown; lock?: string | null; expectedVersion: number; expectedWorkspace?: string };
+  const effective = (key: string, at: ConfigContext) =>
+    key === localizationSettingKeys.uiLocale && localization
+      ? localization.defaultLanguage(at.organization, at)
+      : configuration.resolve(key, at);
+  type Change = Target & {
+    expectedDomains?: string;
+    key: string;
+    value?: unknown;
+    lock?: string | null;
+    expectedVersion: number;
+    expectedWorkspace?: string;
+  };
   const run: Record<string, (input: never, context: ExecutionContext) => unknown> = {
-    "admin.setting.list": async (input: Target & { scope: "deployment" | "organization" | "department" | "group" | "user" }, context: ExecutionContext) => {
+    "admin.setting.list": async (
+      input: Target & { scope: "deployment" | "organization" | "department" | "group" | "user" },
+      context: ExecutionContext,
+    ) => {
       const { scope, departmentId, groupId } = input;
-      if ((scope === "department") !== (departmentId !== undefined)) throw new WorkspaceError("invalid_input", "Department scope requires a department ID and only that scope accepts one.");
-      if ((scope === "group") !== (groupId !== undefined)) throw new WorkspaceError("invalid_input", "Group scope requires a group ID and only that scope accepts one.");
+      if ((scope === "department") !== (departmentId !== undefined))
+        throw new WorkspaceError(
+          "invalid_input",
+          "Department scope requires a department ID and only that scope accepts one.",
+        );
+      if ((scope === "group") !== (groupId !== undefined))
+        throw new WorkspaceError("invalid_input", "Group scope requires a group ID and only that scope accepts one.");
       if (scope === "deployment") allowed(context, scope);
-      if (scope === "user" && (!context.role || context.role === "guest")) throw new WorkspaceError("forbidden", "Only members see their own effective policies.");
+      if (scope === "user" && (!context.role || context.role === "guest"))
+        throw new WorkspaceError("forbidden", "Only members see their own effective policies.");
       const resolvedTarget = scope === "deployment" || scope === "user" ? undefined : await target(input, context);
-      const at = scope === "deployment" ? {} : scope === "user" ? placesOf(context.workspace, context.actor.id) : resolvedTarget!.at;
+      const at =
+        scope === "deployment"
+          ? {}
+          : scope === "user"
+            ? placesOf(context.workspace, context.actor.id)
+            : resolvedTarget!.at;
       const grant = grantedAdminPrivilege(context);
       let allowedPrefixes: string[] | undefined;
-      if (adminPrivileges && grant?.assignmentId && (scope === "organization" || scope === "department" || scope === "group")) {
-        const prefixTarget = scope === "department"
-          ? { scope: "department" as const, departmentId: departmentId! }
-          : scope === "group" && grant.mode === "department" && resolvedTarget?.group?.departmentId
-            ? { scope: "department" as const, departmentId: resolvedTarget.group.departmentId, requireDescendants: Boolean(resolvedTarget.group.includeDescendants) }
-            : { scope: "organization" as const };
+      if (
+        adminPrivileges &&
+        grant?.assignmentId &&
+        (scope === "organization" || scope === "department" || scope === "group")
+      ) {
+        const prefixTarget =
+          scope === "department"
+            ? { scope: "department" as const, departmentId: departmentId! }
+            : scope === "group" && grant.mode === "department" && resolvedTarget?.group?.departmentId
+              ? {
+                  scope: "department" as const,
+                  departmentId: resolvedTarget.group.departmentId,
+                  requireDescendants: Boolean(resolvedTarget.group.includeDescendants),
+                }
+              : { scope: "organization" as const };
         const resolved = await adminPrivileges.settingPrefixesFor(context, prefixTarget);
         if (!resolved.includes("*")) allowedPrefixes = resolved;
       }
       const shown = configuration.definitions().filter((definition) => {
-        const scopeMatches = scope === "department" ? definition.scopes.includes("department")
-          : scope === "group" ? definition.scopes.includes("group")
-          : scope === "user" ? (definition.scopes.includes("department") || definition.scopes.includes("group"))
-          : context.scopes.includes("admin") || definition.scopes.includes("organization");
+        const scopeMatches =
+          scope === "department"
+            ? definition.scopes.includes("department")
+            : scope === "group"
+              ? definition.scopes.includes("group")
+              : scope === "user"
+                ? definition.scopes.includes("department") || definition.scopes.includes("group")
+                : context.scopes.includes("admin") || definition.scopes.includes("organization");
         if (!scopeMatches) return false;
         if (allowedPrefixes) return privilegeCoversSettingKey({ settingPrefixes: allowedPrefixes }, definition.key);
         return true;
       });
-      return Promise.all(shown.map(async (definition) => {
-        const { key } = definition;
-        if (deploymentChoice(definition) && context.scopes.includes("admin")) {
-          const snapshot = await configuration.snapshot(deploymentSettings, [key]);
-          const own = await snapshot.stored(key, "installation", deploymentSettings);
-          return describe(context, definition, await snapshot.resolve(key, deploymentSettings), own, labels);
-        }
-        const snapshot = deploymentSwitch(definition) && (scope === "organization" || scope === "deployment")
-          ? await configuration.snapshot(at, [key]) : undefined;
-        const own = (scope === "organization" || scope === "department" || scope === "group") && definition.scopes.includes(scope)
-          ? await (snapshot ?? configuration).stored(key, scope, at) : undefined;
-        const setting = describe(context, definition, await (snapshot ? snapshot.resolve(key, at) : effective(key, at)), own, labels);
-        if (snapshot) {
-          const limit = await snapshot.resolve(key, deploymentSettings);
-          setting.deployment = { allowed: limit.value === true };
-          if (context.scopes.includes("admin")) {
-            setting.deployment.effective = limit;
-            if (limit.value !== false || (limit.source !== "environment" && limit.source !== "file")) {
-              setting.deployment.own = await snapshot.stored(key, "installation", deploymentSettings);
+      return Promise.all(
+        shown.map(async (definition) => {
+          const { key } = definition;
+          if (deploymentChoice(definition) && context.scopes.includes("admin")) {
+            const snapshot = await configuration.snapshot(deploymentSettings, [key]);
+            const own = await snapshot.stored(key, "installation", deploymentSettings);
+            return describe(context, definition, await snapshot.resolve(key, deploymentSettings), own, labels);
+          }
+          const snapshot =
+            deploymentSwitch(definition) && (scope === "organization" || scope === "deployment")
+              ? await configuration.snapshot(at, [key])
+              : undefined;
+          const own =
+            (scope === "organization" || scope === "department" || scope === "group") &&
+            definition.scopes.includes(scope)
+              ? await (snapshot ?? configuration).stored(key, scope, at)
+              : undefined;
+          const setting = describe(
+            context,
+            definition,
+            await (snapshot ? snapshot.resolve(key, at) : effective(key, at)),
+            own,
+            labels,
+          );
+          if (snapshot) {
+            const limit = await snapshot.resolve(key, deploymentSettings);
+            setting.deployment = { allowed: limit.value === true };
+            if (context.scopes.includes("admin")) {
+              setting.deployment.effective = limit;
+              if (limit.value !== false || (limit.source !== "environment" && limit.source !== "file")) {
+                setting.deployment.own = await snapshot.stored(key, "installation", deploymentSettings);
+              }
             }
           }
-        }
-        return setting;
-      }));
+          return setting;
+        }),
+      );
     },
-    "admin.setting.member": async ({ userId, assignment }: { userId: string; assignment?: DepartmentAssignment }, context: ExecutionContext) => {
+    "admin.setting.member": async (
+      { userId, assignment }: { userId: string; assignment?: DepartmentAssignment },
+      context: ExecutionContext,
+    ) => {
       const workspace = context.workspace;
-      if (!isUnrestrictedOrgAdmin(context)) throw new WorkspaceError("forbidden", "Only organization administrators can inspect member policies.");
-      if (!configuration.inspectMember || !memberships?.memberProfiles) throw new WorkspaceError("not_configured", "Member policies require the organization directory.");
+      if (!isUnrestrictedOrgAdmin(context))
+        throw new WorkspaceError("forbidden", "Only organization administrators can inspect member policies.");
+      if (!configuration.inspectMember || !memberships?.memberProfiles)
+        throw new WorkspaceError("not_configured", "Member policies require the organization directory.");
       const members = await memberships.memberProfiles(workspace, [userId]);
       if (!members.has(userId)) throw new WorkspaceError("not_found", "Select an active organization member.");
       const at = placesOf(workspace, userId);
       const groups = await memberships.groupsOf(workspace, userId);
-      const departments = await memberships.departmentChain?.(workspace, { user: userId }) ?? [];
+      const departments = (await memberships.departmentChain?.(workspace, { user: userId })) ?? [];
       const next = assignment ? await memberships.previewDepartments?.(workspace, userId, assignment) : undefined;
       if (assignment && !next) throw new WorkspaceError("not_configured", "Transfer previews are unavailable.");
-      const names = new Map(await memberships.groupNames?.(workspace, [...new Set([...groups, ...next?.groups ?? []])]));
-      for (const dept of await memberships.listDepartments?.(workspace) ?? []) names.set(dept.id, dept.displayPath);
+      const names = new Map(
+        await memberships.groupNames?.(workspace, [...new Set([...groups, ...(next?.groups ?? [])])]),
+      );
+      for (const dept of (await memberships.listDepartments?.(workspace)) ?? []) names.set(dept.id, dept.displayPath);
       const settings = [];
       for (const def of configuration.definitions()) {
         if (def.type === "secret" || !(def.scopes.includes("department") || def.scopes.includes("group"))) continue;
-        const resolve = def.key === localizationSettingKeys.uiLocale && localization
-          ? (reader: ConfigReader) => localization.defaultLanguage(workspace, at, reader) : undefined;
+        const resolve =
+          def.key === localizationSettingKeys.uiLocale && localization
+            ? (reader: ConfigReader) => localization.defaultLanguage(workspace, at, reader)
+            : undefined;
         const current = await configuration.inspectMember(def.key, at, { groups, departments }, resolve);
         const proposed = next ? await configuration.inspectMember(def.key, at, next, resolve) : undefined;
-        settings.push({ key: def.key, label: def.label, translations: readerTranslations(def.translations, context), floor: def.floor,
-          ...current, ...(proposed ? { next: proposed.effective } : {}) });
+        settings.push({
+          key: def.key,
+          label: def.label,
+          translations: readerTranslations(def.translations, context),
+          floor: def.floor,
+          ...current,
+          ...(proposed ? { next: proposed.effective } : {}),
+        });
       }
       return { groups, names: Object.fromEntries(names), settings, ...(next ? { nextGroups: next.groups } : {}) };
     },
@@ -506,10 +885,18 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
           if (!checked.ok) throw new WorkspaceError("invalid_input", checked.error);
         }
       }
-      if (input.key === directorySettingKeys.editableFields && Array.isArray(input.value) && memberships?.dynamicGroupReferencedFields) {
+      if (
+        input.key === directorySettingKeys.editableFields &&
+        Array.isArray(input.value) &&
+        memberships?.dynamicGroupReferencedFields
+      ) {
         const referenced = await memberships.dynamicGroupReferencedFields(context.workspace);
         for (const field of input.value) {
-          if (typeof field === "string" && (field === "title" || field === "location") && referenced.attributes.includes(field)) {
+          if (
+            typeof field === "string" &&
+            (field === "title" || field === "location") &&
+            referenced.attributes.includes(field)
+          ) {
             throw new WorkspaceError(
               "conflict",
               `Field "${field}" is used by an active dynamic group rule and cannot be made self-editable.`,
@@ -519,15 +906,28 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       }
       const change = request(input, context);
       const preview = await configuration.preview(input.key, scope, at, change);
-      if (scope === "installation" || !input.includeImpact || !isUnrestrictedOrgAdmin(context) || !memberships?.memberProfiles
-          || configuration.definition(input.key)?.type === "secret") return preview;
+      if (
+        scope === "installation" ||
+        !input.includeImpact ||
+        !isUnrestrictedOrgAdmin(context) ||
+        !memberships?.memberProfiles ||
+        configuration.definition(input.key)?.type === "secret"
+      )
+        return preview;
       const people = await memberships.memberProfiles(context.workspace);
       let evaluated = 0;
       let changed = 0;
       const sample = [];
       for (const person of people.values()) {
-        if (input.groupId && !(await memberships.groupsOf(context.workspace, person.userId)).includes(input.groupId)) continue;
-        if (input.departmentId && !(await memberships.departmentChain?.(context.workspace, { user: person.userId }))?.includes(input.departmentId)) continue;
+        if (input.groupId && !(await memberships.groupsOf(context.workspace, person.userId)).includes(input.groupId))
+          continue;
+        if (
+          input.departmentId &&
+          !(await memberships.departmentChain?.(context.workspace, { user: person.userId }))?.includes(
+            input.departmentId,
+          )
+        )
+          continue;
         evaluated++;
         const member = placesOf(context.workspace, person.userId);
         const before = await configuration.resolve(input.key, member);
@@ -539,7 +939,8 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       return { ...preview, impact: { evaluated, changed, sample } };
     },
     "admin.setting.change": async (input: Change, context: ExecutionContext) => {
-      if (!context.scopes.includes("write")) throw new WorkspaceError("forbidden", "Changing settings requires write access.");
+      if (!context.scopes.includes("write"))
+        throw new WorkspaceError("forbidden", "Changing settings requires write access.");
       const { scope, at, adminScope } = await target(input, context);
       settable(input.key, scope);
       if (input.key === MINIMUM_GROUP_SIZE_SETTING_KEY) {
@@ -554,10 +955,18 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
           if (!checked.ok) throw new WorkspaceError("invalid_input", checked.error);
         }
       }
-      if (input.key === directorySettingKeys.editableFields && Array.isArray(input.value) && memberships?.dynamicGroupReferencedFields) {
+      if (
+        input.key === directorySettingKeys.editableFields &&
+        Array.isArray(input.value) &&
+        memberships?.dynamicGroupReferencedFields
+      ) {
         const referenced = await memberships.dynamicGroupReferencedFields(context.workspace);
         for (const field of input.value) {
-          if (typeof field === "string" && (field === "title" || field === "location") && referenced.attributes.includes(field)) {
+          if (
+            typeof field === "string" &&
+            (field === "title" || field === "location") &&
+            referenced.attributes.includes(field)
+          ) {
             throw new WorkspaceError(
               "conflict",
               `Field "${field}" is used by an active dynamic group rule and cannot be made self-editable.`,
@@ -569,27 +978,45 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       if (input.key === transportSettingKeys.requireEncrypted && input.value === true) {
         // Only the authenticated request can prove the administrator still has a secure path.
         if (!(context as WithTransport)[principalTransport]?.encrypted) {
-          throw new WorkspaceError("forbidden", "Verify administrator access over HTTPS before requiring encrypted connections.");
+          throw new WorkspaceError(
+            "forbidden",
+            "Verify administrator access over HTTPS before requiring encrypted connections.",
+          );
         }
       }
       if (context.channel === "mcp" && scope === "organization") {
         if (input.key === "workspace.servicesOff") {
-          throw new WorkspaceError("forbidden", "Turn one service on or off at a time.", { hint: "`workspace.module.list` lists the services and `workspace.module.turn` changes one.", hintCapabilities: ["workspace.module.list", "workspace.module.turn"] });
+          throw new WorkspaceError("forbidden", "Turn one service on or off at a time.", {
+            hint: "`workspace.module.list` lists the services and `workspace.module.turn` changes one.",
+            hintCapabilities: ["workspace.module.list", "workspace.module.turn"],
+          });
         }
         if (input.key === trustedDomainSettingKeys.only && !input.expectedDomains) {
-          throw new WorkspaceError("conflict", "Read the trusted domains first and give their revision in expectedDomains.", { hint: "`organization.trusteddomain.list` gives the revision.", hintCapabilities: ["organization.trusteddomain.list"] });
+          throw new WorkspaceError(
+            "conflict",
+            "Read the trusted domains first and give their revision in expectedDomains.",
+            {
+              hint: "`organization.trusteddomain.list` gives the revision.",
+              hintCapabilities: ["organization.trusteddomain.list"],
+            },
+          );
         }
       }
       if (input.key === trustedDomainSettingKeys.only && input.expectedDomains !== undefined) {
         change.authorizeWrite = async () => {
-          if (await trustedDomains?.()?.revision?.(context.workspace) !== input.expectedDomains) {
+          if ((await trustedDomains?.()?.revision?.(context.workspace)) !== input.expectedDomains) {
             throw new WorkspaceError("conflict", "The trusted or verified domains changed. Check the domain again.");
           }
         };
       }
       if (scope === "installation") {
         change.afterWrite = async ({ version }) => {
-          await events?.publish(context, deploymentSettingChanged.type, { key: input.key, version }, { subject: input.key });
+          await events?.publish(
+            context,
+            deploymentSettingChanged.type,
+            { key: input.key, version },
+            { subject: input.key },
+          );
         };
       } else if (scope === "department") {
         const departmentId = input.departmentId!;
@@ -598,7 +1025,12 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
           if (matched) noteAudit(context, { adminScope: matched });
         };
         change.afterWrite = async ({ version }) => {
-          await events?.publish(context, departmentSettingChanged.type, { departmentId, key: input.key, version }, { subject: departmentId });
+          await events?.publish(
+            context,
+            departmentSettingChanged.type,
+            { departmentId, key: input.key, version },
+            { subject: departmentId },
+          );
         };
         if (adminScope) noteAudit(context, { adminScope });
       } else if (scope === "group") {
@@ -608,7 +1040,12 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
           if (matched) noteAudit(context, { adminScope: matched });
         };
         change.afterWrite = async ({ version }) => {
-          await events?.publish(context, groupSettingChanged.type, { groupId, key: input.key, version }, { subject: groupId });
+          await events?.publish(
+            context,
+            groupSettingChanged.type,
+            { groupId, key: input.key, version },
+            { subject: groupId },
+          );
         };
         if (adminScope) noteAudit(context, { adminScope });
       }
@@ -642,12 +1079,16 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
       organization(context);
       return configuration.exceptionOrder(context.workspace, input.key);
     },
-    "admin.setting.exception.order.set": async (input: { key: string; groupIds: string[]; expectedVersion?: number; expectedWorkspace?: string }, context: ExecutionContext) => {
+    "admin.setting.exception.order.set": async (
+      input: { key: string; groupIds: string[]; expectedVersion?: number; expectedWorkspace?: string },
+      context: ExecutionContext,
+    ) => {
       organization(context, input.expectedWorkspace);
-      if (!context.scopes.includes("write")) throw new WorkspaceError("forbidden", "Changing group exception order requires write access.");
+      if (!context.scopes.includes("write"))
+        throw new WorkspaceError("forbidden", "Changing group exception order requires write access.");
       if (memberships?.groupExists) {
         for (const groupId of input.groupIds) {
-          if (!await memberships.groupExists(context.workspace, groupId)) {
+          if (!(await memberships.groupExists(context.workspace, groupId))) {
             throw new WorkspaceError("not_found", `Group ${groupId} does not exist in this organization.`);
           }
         }
@@ -657,7 +1098,12 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
         expectedVersion: input.expectedVersion,
         actor: context.actor.id,
         afterWrite: async (saved) => {
-          await events?.publish(context, groupExceptionOrderChanged.type, { key: saved.key, groupIds: saved.groupIds, version: saved.version }, { subject: saved.key });
+          await events?.publish(
+            context,
+            groupExceptionOrderChanged.type,
+            { key: saved.key, groupIds: saved.groupIds, version: saved.version },
+            { subject: saved.key },
+          );
         },
       });
     },
@@ -667,10 +1113,53 @@ export function adminCapabilities(configuration: ConfigurationService, localizat
 
 export const admin: ServerModule = {
   manifest: {
-    id: "admin", version: "0.1.0", platform: PLATFORM_API, essential: true,
+    id: "admin",
+    version: "0.1.0",
+    platform: PLATFORM_API,
+    essential: true,
     requires: [CONFIGURATION, SETUP_REPOSITORY],
     provides: [SETUP, AIOPS_SIGNAL_INGESTION_PORT],
-    optional: [TRUSTED_DOMAINS, { ...IDENTITY, lookup: "on-use" }, { ...CAPABILITIES, lookup: "on-use" }, FEATURE_SUITES, PRODUCT_FEEDBACK_REPOSITORY, TASKS, AUDIT_LOG, EVENTS, LOCALIZATION, MEMBERSHIPS, ADMIN_PRIVILEGES, ADMIN_ROLE_REPOSITORY, MINIMUM_GROUP_SIZE, INDEXING_CONTROLS, BLOB_STORAGE, AUTHORIZATION, ACCESS_REASONS, SERVER_SKILLS, SETUP_PROBES, DATA_EXPORT_REPOSITORY, DATA_EXPORTERS, EXPORT_IMPORT_REPOSITORY, { ...DRIVE_IMPORT_PORT, lookup: "on-use" }, { ...CALENDAR_IMPORT_PORT, lookup: "on-use" }, { ...CONTACTS_IMPORT_PORT, lookup: "on-use" }, SECURITY_ALERT_REPOSITORY, AIOPS_REPOSITORY, AIOPS_BACKUP_STATUS_PORT, { ...AIOPS_AUTOMATION_HEALTH_PORT, lookup: "on-use" }, { ...AIOPS_MODELS_HEALTH_PORT, lookup: "on-use" }, { ...MODELS, lookup: "on-use" }, NOTIFICATIONS, POSTURE_SIGNALS, RETENTION_PORT, STORAGE_QUOTA_PORT, SERVICE_LABELS, MONITORING_HEALTH, REGION_POLICY, INSTALLED_INTERFACES],
+    optional: [
+      TRUSTED_DOMAINS,
+      { ...IDENTITY, lookup: "on-use" },
+      { ...CAPABILITIES, lookup: "on-use" },
+      FEATURE_SUITES,
+      PRODUCT_FEEDBACK_REPOSITORY,
+      TASKS,
+      AUDIT_LOG,
+      EVENTS,
+      LOCALIZATION,
+      MEMBERSHIPS,
+      ADMIN_PRIVILEGES,
+      ADMIN_ROLE_REPOSITORY,
+      MINIMUM_GROUP_SIZE,
+      INDEXING_CONTROLS,
+      BLOB_STORAGE,
+      AUTHORIZATION,
+      ACCESS_REASONS,
+      SERVER_SKILLS,
+      SETUP_PROBES,
+      DATA_EXPORT_REPOSITORY,
+      DATA_EXPORTERS,
+      EXPORT_IMPORT_REPOSITORY,
+      { ...DRIVE_IMPORT_PORT, lookup: "on-use" },
+      { ...CALENDAR_IMPORT_PORT, lookup: "on-use" },
+      { ...CONTACTS_IMPORT_PORT, lookup: "on-use" },
+      SECURITY_ALERT_REPOSITORY,
+      AIOPS_REPOSITORY,
+      AIOPS_BACKUP_STATUS_PORT,
+      { ...AIOPS_AUTOMATION_HEALTH_PORT, lookup: "on-use" },
+      { ...AIOPS_MODELS_HEALTH_PORT, lookup: "on-use" },
+      { ...MODELS, lookup: "on-use" },
+      NOTIFICATIONS,
+      POSTURE_SIGNALS,
+      RETENTION_PORT,
+      STORAGE_QUOTA_PORT,
+      SERVICE_LABELS,
+      MONITORING_HEALTH,
+      REGION_POLICY,
+      INSTALLED_INTERFACES,
+    ],
     configuration: translateSettings(dataExportSettings, settingsTranslations),
     attentionKinds: [
       {
@@ -678,7 +1167,8 @@ export const admin: ServerModule = {
         defaultLevel: "P0",
         decision: true,
         defaultActions: ["admin.alert.triage"],
-        p0Criteria: "High or critical security alert, credential compromise indicator, or policy breach requiring immediate administrator triage.",
+        p0Criteria:
+          "High or critical security alert, credential compromise indicator, or policy breach requiring immediate administrator triage.",
         description: "A security alert requiring administrator review and triage.",
       },
       {
@@ -694,7 +1184,8 @@ export const admin: ServerModule = {
         defaultLevel: "P1",
         decision: false,
         p0Criteria: "Predicted disk exhaustion within 7 days or TLS certificate expiring within 3 days.",
-        description: "An AIOps daily patrol prediction warning of approaching capacity, certificate, or operational exhaustion.",
+        description:
+          "An AIOps daily patrol prediction warning of approaching capacity, certificate, or operational exhaustion.",
       },
       {
         id: "admin.emergencystop",
@@ -708,7 +1199,8 @@ export const admin: ServerModule = {
       {
         id: "admin.settings.manage",
         name: "Organization settings & policy exceptions",
-        description: "Reads, previews, and updates organization, department, and group policy settings and group exception precedence.",
+        description:
+          "Reads, previews, and updates organization, department, and group policy settings and group exception precedence.",
         acts: ["read", "change"],
         resourceKinds: ["admin.setting", "workspace.setting"],
         capabilities: ["workspace.startpage.set"],
@@ -718,7 +1210,8 @@ export const admin: ServerModule = {
       {
         id: "admin.roles.manage",
         name: "Admin roles & role assignments",
-        description: "Lists the privilege catalog, creates and edits custom administrator roles, and assigns or revokes scoped admin roles within the caller's own privilege ceiling.",
+        description:
+          "Lists the privilege catalog, creates and edits custom administrator roles, and assigns or revokes scoped admin roles within the caller's own privilege ceiling.",
         acts: ["read", "create", "edit", "delete", "change_role", "revoke"],
         resourceKinds: ["admin.role", "admin.role.assignment"],
         departmentScopable: true,
@@ -726,17 +1219,27 @@ export const admin: ServerModule = {
       {
         id: "audit.read",
         name: "Audit logs",
-        description: "Reads and exports workspace audit logs and cross-app access reviews organization-wide or scoped to assigned departments.",
+        description:
+          "Reads and exports workspace audit logs and cross-app access reviews organization-wide or scoped to assigned departments.",
         acts: ["read", "export"],
         resourceKinds: ["admin.audit"],
-        capabilities: ["authorization.review.byPerson", "authorization.review.resource", "authorization.review.bySubject", "authorization.review.export", "admin.whoCan", "admin.role.list", "organization.privacy.get"],
+        capabilities: [
+          "authorization.review.byPerson",
+          "authorization.review.resource",
+          "authorization.review.bySubject",
+          "authorization.review.export",
+          "admin.whoCan",
+          "admin.role.list",
+          "organization.privacy.get",
+        ],
         crossModule: true,
         departmentScopable: true,
       },
       {
         id: "admin.reports.read",
         name: "Admin reports & analytics",
-        description: "Reads organization adoption, activity, and trend reports organization-wide or scoped to assigned departments.",
+        description:
+          "Reads organization adoption, activity, and trend reports organization-wide or scoped to assigned departments.",
         acts: ["read"],
         resourceKinds: ["admin.report"],
         capabilities: ["organization.privacy.get"],
@@ -774,8 +1277,7 @@ export const admin: ServerModule = {
         description: "Configures data retention rules, checks retention status, and places or releases legal holds.",
         acts: ["read", "set_policy", "delete"],
         resourceKinds: ["admin.retention"],
-        capabilities: [
-        ],
+        capabilities: [],
         crossModule: true,
         departmentScopable: false,
       },
@@ -791,7 +1293,8 @@ export const admin: ServerModule = {
       {
         id: "admin.access.read",
         name: "Access explanations",
-        description: "Explains effective resource access for any member in the organization and discovers privilege holders.",
+        description:
+          "Explains effective resource access for any member in the organization and discovers privilege holders.",
         acts: ["read"],
         resourceKinds: ["authorization.grant"],
         capabilities: ["admin.whoCan", "admin.role.list"],
@@ -849,7 +1352,8 @@ export const admin: ServerModule = {
       {
         id: "admin.incidents.manage",
         name: "Operational incidents & daily patrol",
-        description: "Inspects, correlates, diagnoses, remediates, and resolves operational incidents and runs daily AIOps patrols.",
+        description:
+          "Inspects, correlates, diagnoses, remediates, and resolves operational incidents and runs daily AIOps patrols.",
         acts: ["read", "create", "edit", "assign", "run_once"],
         resourceKinds: ["admin.incident", "admin.patrol"],
         capabilities: ["admin.emergencystop.get"],
@@ -858,52 +1362,212 @@ export const admin: ServerModule = {
       {
         id: "admin.emergencystop.manage",
         name: "Organization-wide emergency stop",
-        description: "Reads, activates, and lifts the organization-wide emergency stop pausing all proactive Workspace Agent wakes and automatic AIOps remediations.",
+        description:
+          "Reads, activates, and lifts the organization-wide emergency stop pausing all proactive Workspace Agent wakes and automatic AIOps remediations.",
         acts: ["read", "enable", "disable"],
         resourceKinds: ["admin.emergencystop"],
         departmentScopable: false,
       },
     ],
     resourceRoles: [
-      { resourceKind: "admin.setting", label: "Organization or department setting", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.setup", label: "First-run setup checklist", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.brand", label: "Organization branding", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: ADMIN_INTERFACE_RESOURCE, label: "Organization interface pack", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.audit", label: "Audit log", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
+      {
+        resourceKind: "admin.setting",
+        label: "Organization or department setting",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.setup",
+        label: "First-run setup checklist",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.brand",
+        label: "Organization branding",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: ADMIN_INTERFACE_RESOURCE,
+        label: "Organization interface pack",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.audit",
+        label: "Audit log",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
       { resourceKind: "admin.report", label: "Organization report", roles: [{ role: "viewer", coreRole: "viewer" }] },
-      { resourceKind: "admin.alert", label: "Security alert", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.export", label: "Organization data export", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.import", label: "Archive import job", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.retention", label: "Retention rule & legal hold", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.security.posture", label: "Security posture", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.storage", label: "Storage quota & usage", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.indexing", label: "Search indexing control", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.role", label: "Administrator role", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.role.assignment", label: "Administrator role assignment", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.incident", label: "Operational incident", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.patrol", label: "Operational patrol run", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.emergencystop", label: "Organization emergency stop", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "admin.feedback", label: "Product feedback issue", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }] },
+      {
+        resourceKind: "admin.alert",
+        label: "Security alert",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.export",
+        label: "Organization data export",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.import",
+        label: "Archive import job",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.retention",
+        label: "Retention rule & legal hold",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.security.posture",
+        label: "Security posture",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.storage",
+        label: "Storage quota & usage",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.indexing",
+        label: "Search indexing control",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.role",
+        label: "Administrator role",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.role.assignment",
+        label: "Administrator role assignment",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.incident",
+        label: "Operational incident",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.patrol",
+        label: "Operational patrol run",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.emergencystop",
+        label: "Organization emergency stop",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "admin.feedback",
+        label: "Product feedback issue",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+        ],
+      },
     ],
-    events: [deploymentSettingChanged, departmentSettingChanged, groupSettingChanged, groupExceptionOrderChanged, startPagePolicyChanged, featureSuitesUpdatedEvent, productFeedbackSubmittedEvent, brandChanged, interfaceChanged, appearanceChanged, setupStepChanged, ...Object.values(adminRoleEvents), ...Object.values(dataExportEvents), ...Object.values(exportImportEvents), ...Object.values(securityAlertEvents), ...Object.values(retentionEvents), ...Object.values(storageEvents), ...Object.values(aiopsEvents)],
+    events: [
+      deploymentSettingChanged,
+      departmentSettingChanged,
+      groupSettingChanged,
+      groupExceptionOrderChanged,
+      startPagePolicyChanged,
+      featureSuitesUpdatedEvent,
+      productFeedbackSubmittedEvent,
+      brandChanged,
+      interfaceChanged,
+      appearanceChanged,
+      setupStepChanged,
+      ...Object.values(adminRoleEvents),
+      ...Object.values(dataExportEvents),
+      ...Object.values(exportImportEvents),
+      ...Object.values(securityAlertEvents),
+      ...Object.values(retentionEvents),
+      ...Object.values(storageEvents),
+      ...Object.values(aiopsEvents),
+    ],
   },
   start(context, services) {
     // Its runbooks for administrators' agents, beside its code (AGF-018, X9): the registry is the server's, absent in a test that binds none.
     services.find(SERVER_SKILLS)?.add("admin", new URL("../skills/", import.meta.url));
     const region = services.find(REGION_POLICY);
-    region?.declareProviders("admin", async () => [{
-      id: "admin.audit",
-      name: "Audit logs, alerts, retention and data exports store",
-      kind: "database",
-      region: region.homeRegion?.() ?? "local-primary",
-      stores: true,
-      processes: false,
-      private: true,
-    }]);
+    region?.declareProviders("admin", async () => [
+      {
+        id: "admin.audit",
+        name: "Audit logs, alerts, retention and data exports store",
+        kind: "database",
+        region: region.homeRegion?.() ?? "local-primary",
+        stores: true,
+        processes: false,
+        private: true,
+      },
+    ]);
     const adminPrivileges = services.find(ADMIN_PRIVILEGES);
-    const work = workCapabilities({ tasks: services.find(TASKS), audit: services.find(AUDIT_LOG), events: services.find(EVENTS), memberships: services.find(MEMBERSHIPS), adminPrivileges });
+    const work = workCapabilities({
+      tasks: services.find(TASKS),
+      audit: services.find(AUDIT_LOG),
+      events: services.find(EVENTS),
+      memberships: services.find(MEMBERSHIPS),
+      adminPrivileges,
+    });
     // The organization's brand (U4) and interface pack (U8): settings like any other, validated and broadcast live.
-    const brand = brandService({ configuration: services.get(CONFIGURATION), events: services.find(EVENTS), blobs: services.find(BLOB_STORAGE)?.area(BRAND_AREA) });
+    const brand = brandService({
+      configuration: services.get(CONFIGURATION),
+      events: services.find(EVENTS),
+      blobs: services.find(BLOB_STORAGE)?.area(BRAND_AREA),
+    });
     brand.serve(context);
     const installedInterfaces = services.find(INSTALLED_INTERFACES) ?? [];
     // The first set-up's steps, as the loaded modules declare them, and each organization's state of each (FR1).
@@ -936,7 +1600,9 @@ export const admin: ServerModule = {
       audit: services.find(AUDIT_LOG),
       events: services.find(EVENTS),
       isOn: async (workspace, moduleId) => {
-        const off = await configuration.value<string[]>("workspace.servicesOff", { organization: workspace }).catch(() => undefined);
+        const off = await configuration
+          .value<string[]>("workspace.servicesOff", { organization: workspace })
+          .catch(() => undefined);
         return !(off ?? []).includes(moduleId);
       },
     });
@@ -956,7 +1622,13 @@ export const admin: ServerModule = {
       now: context.now,
     });
     // Organization reports (trends, app adoption, member/admin activity) and security Alert Center (BP16 + Part S.1).
-    const reports = reportCapabilities({ audit: services.find(AUDIT_LOG), memberships: services.find(MEMBERSHIPS), adminPrivileges, minimumGroupSize: () => services.find(MINIMUM_GROUP_SIZE), now: context.now });
+    const reports = reportCapabilities({
+      audit: services.find(AUDIT_LOG),
+      memberships: services.find(MEMBERSHIPS),
+      adminPrivileges,
+      minimumGroupSize: () => services.find(MINIMUM_GROUP_SIZE),
+      now: context.now,
+    });
     const adminRoles = adminRoleServiceCapabilities({
       privileges: adminPrivileges,
       repository: services.find(ADMIN_ROLE_REPOSITORY),
@@ -1021,9 +1693,12 @@ export const admin: ServerModule = {
     registerOrgMemberLiveResource(ADMIN_INTERFACE_RESOURCE, "interface");
     let dailyPatrolTimer: ReturnType<typeof setInterval> | undefined;
     if (context.config.worker !== "off" && services.find(AIOPS_REPOSITORY)) {
-      dailyPatrolTimer = setInterval(() => {
-        void aiops.runScheduledPatrol().catch(() => {});
-      }, 24 * 60 * 60_000);
+      dailyPatrolTimer = setInterval(
+        () => {
+          void aiops.runScheduledPatrol().catch(() => {});
+        },
+        24 * 60 * 60_000,
+      );
       dailyPatrolTimer.unref();
     }
     const labels = services.find(SERVICE_LABELS);
@@ -1056,8 +1731,42 @@ export const admin: ServerModule = {
       now: context.now,
     });
     return {
-      capabilities: [...setup.capabilities, ...adminCapabilities(services.get(CONFIGURATION), services.find(LOCALIZATION), services.find(MEMBERSHIPS), services.find(EVENTS), labels, adminPrivileges, () => services.find(TRUSTED_DOMAINS)), ...adminRoles, ...work, ...reports, ...alerts.capabilities, ...aiops.capabilities, ...posture, ...dataExport.capabilities, ...exportImport.capabilities, ...retentionServiceCapabilities(services.find(RETENTION_PORT)), ...storageAdminCapabilities(services.find(STORAGE_QUOTA_PORT)), ...indexingCapabilities(services.find(INDEXING_CONTROLS), labels), ...brand.capabilities, ...iface.capabilities, ...startPage, ...featureSuites, ...productFeedback, ...monitoring,
-        ...accessCapabilities({ authorization: () => services.find(AUTHORIZATION), memberships: services.find(MEMBERSHIPS), audit: services.find(AUDIT_LOG), events: services.find(EVENTS), reasons: services.find(ACCESS_REASONS) })],
+      capabilities: [
+        ...setup.capabilities,
+        ...adminCapabilities(
+          services.get(CONFIGURATION),
+          services.find(LOCALIZATION),
+          services.find(MEMBERSHIPS),
+          services.find(EVENTS),
+          labels,
+          adminPrivileges,
+          () => services.find(TRUSTED_DOMAINS),
+        ),
+        ...adminRoles,
+        ...work,
+        ...reports,
+        ...alerts.capabilities,
+        ...aiops.capabilities,
+        ...posture,
+        ...dataExport.capabilities,
+        ...exportImport.capabilities,
+        ...retentionServiceCapabilities(services.find(RETENTION_PORT)),
+        ...storageAdminCapabilities(services.find(STORAGE_QUOTA_PORT)),
+        ...indexingCapabilities(services.find(INDEXING_CONTROLS), labels),
+        ...brand.capabilities,
+        ...iface.capabilities,
+        ...startPage,
+        ...featureSuites,
+        ...productFeedback,
+        ...monitoring,
+        ...accessCapabilities({
+          authorization: () => services.find(AUTHORIZATION),
+          memberships: services.find(MEMBERSHIPS),
+          audit: services.find(AUDIT_LOG),
+          events: services.find(EVENTS),
+          reasons: services.find(ACCESS_REASONS),
+        }),
+      ],
       close() {
         if (dailyPatrolTimer) {
           clearInterval(dailyPatrolTimer);

@@ -10,13 +10,21 @@ const buildLicense = import.meta.env?.VITE_UNIVER_LICENSE?.trim() || "";
  */
 export const license: string = buildLicense || UNIVER_LICENSE;
 
-interface ActiveLicense { license: string; source?: unknown }
+interface ActiveLicense {
+  license: string;
+  source?: unknown;
+}
 let lastKnown: ActiveLicense | undefined;
 
-export function selectEditorLicense(active: ActiveLicense | undefined, configured: string, collaboration: boolean): string {
+export function selectEditorLicense(
+  active: ActiveLicense | undefined,
+  configured: string,
+  collaboration: boolean,
+): string {
   if (!active) return configured || UNIVER_LICENSE;
   // The SDK signs collaboration ticket requests with the token of the server that issues the ticket.
-  if (!collaboration && configured && (active.source === "development" || active.source === "automatic")) return configured;
+  if (!collaboration && configured && (active.source === "development" || active.source === "automatic"))
+    return configured;
   return active.license;
 }
 
@@ -34,12 +42,18 @@ export function resetLicenseCache() {
 export async function resolveLicense(collaboration = false): Promise<string> {
   if (typeof window !== "undefined" && typeof fetch === "function") {
     try {
-      const response = await fetch(window.location.origin + routes.officeLicense, { credentials: "include", cache: "no-store" });
+      const response = await fetch(window.location.origin + routes.officeLicense, {
+        credentials: "include",
+        cache: "no-store",
+      });
       if (response.ok) {
         const body = (await response.json()) as { license?: unknown; source?: unknown };
-        if (typeof body?.license === "string" && body.license.trim()) lastKnown = { license: body.license.trim(), source: body.source };
+        if (typeof body?.license === "string" && body.license.trim())
+          lastKnown = { license: body.license.trim(), source: body.source };
       }
-    } catch { /* An offline editor can still use its last known license. */ }
+    } catch {
+      /* An offline editor can still use its last known license. */
+    }
   }
   return selectEditorLicense(lastKnown, buildLicense, collaboration);
 }

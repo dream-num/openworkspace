@@ -1,6 +1,12 @@
 import { agentFaceSchema, type AgentFace } from "./agent-face.ts";
 import type { JsonSchema } from "./capability.ts";
-import { directoryMemberStates, type DirectoryCard, type DirectoryEntry, type DirectoryKind, type DirectoryMemberState } from "./people.ts";
+import {
+  directoryMemberStates,
+  type DirectoryCard,
+  type DirectoryEntry,
+  type DirectoryKind,
+  type DirectoryMemberState,
+} from "./people.ts";
 
 /*
  * Unified address-book contract across the workspace (BP50; CNT-001 to CNT-012):
@@ -58,7 +64,14 @@ export interface AddressBookEntry {
 
 export interface AddressBookCard extends AddressBookEntry {
   phones?: { value: string; e164?: string; kind?: string }[];
-  addresses?: { country: string; lines: string[]; locality?: string; region?: string; postalCode?: string; formatted?: string }[];
+  addresses?: {
+    country: string;
+    lines: string[];
+    locality?: string;
+    region?: string;
+    postalCode?: string;
+    formatted?: string;
+  }[];
   notes?: string;
   groups?: { id: string; name: string }[];
   timeZone?: string;
@@ -159,7 +172,10 @@ export const addressBookEntrySchema: JsonSchema = {
   required: ["kind", "source", "id", "name"],
   properties: {
     kind: { enum: [...addressBookKinds], description: "Person, group, agent or personal contact label." },
-    source: { enum: [...addressBookSources], description: "Origin of this entry: directory, group, agent, contact, other, external or label." },
+    source: {
+      enum: [...addressBookSources],
+      description: "Origin of this entry: directory, group, agent, contact, other, external or label.",
+    },
     id: str,
     contactId: str,
     name: str,
@@ -193,13 +209,23 @@ export const addressBookCardSchema: JsonSchema = {
   ...addressBookEntrySchema,
   properties: {
     ...(addressBookEntrySchema.properties as Record<string, JsonSchema>),
-    phones: { type: "array", items: { type: "object", required: ["value"], properties: { value: str, e164: str, kind: str } } },
+    phones: {
+      type: "array",
+      items: { type: "object", required: ["value"], properties: { value: str, e164: str, kind: str } },
+    },
     addresses: {
       type: "array",
       items: {
         type: "object",
         required: ["country", "lines"],
-        properties: { country: str, lines: { type: "array", items: str }, locality: str, region: str, postalCode: str, formatted: str },
+        properties: {
+          country: str,
+          lines: { type: "array", items: str },
+          locality: str,
+          region: str,
+          postalCode: str,
+          formatted: str,
+        },
       },
     },
     notes: str,

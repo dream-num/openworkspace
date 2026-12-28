@@ -5,7 +5,11 @@ import type { PlatformManifestOptions } from "@open-workspace/core/chat-platform
  * people; the robot query that identifies it, which reads and changes nothing else; and reading a group's basic
  * information, for the query of its members that asks whether a speaker is in it.
  */
-export const dingtalkPermissions = ["Permission to send messages from an internal bot", "Robot.SingleChat.ReadWrite", "qyapi_chat_read"] as const;
+export const dingtalkPermissions = [
+  "Permission to send messages from an internal bot",
+  "Robot.SingleChat.ReadWrite",
+  "qyapi_chat_read",
+] as const;
 
 /**
  * DingTalk's developer console takes no file for a whole app, so this is what an administrator enters there, in the

@@ -2,18 +2,14 @@ import assert from "node:assert/strict";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { openPostgres } from "@open-workspace/database/postgres/database";
 import { workspaceMigrations } from "@open-workspace/database/schema";
 import { openDatabase } from "@open-workspace/database/sqlite/database";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
-import {
-  loadPostgresBaselineSql,
-  openDrillServer,
-  readBaselineSnapshot,
-} from "./upgrade-drill-helpers.ts";
+import { loadPostgresBaselineSql, openDrillServer, readBaselineSnapshot } from "./upgrade-drill-helpers.ts";
 
 /*
  * Realistic multi-module upgrade drill on EVERY PR for BOTH SQLite and PostgreSQL
@@ -77,7 +73,10 @@ test("STAB-BP-AT-02 (SQLite): committed multi-module baseline upgrades cleanly t
   // 1. Apply all current migrations in place and verify every migration is recorded.
   const migratedDb = openDatabase(workDir, workspaceMigrations);
   try {
-    const applied = migratedDb.prepare("SELECT id, name FROM schema_migrations ORDER BY id ASC").all() as { id: number; name: string }[];
+    const applied = migratedDb.prepare("SELECT id, name FROM schema_migrations ORDER BY id ASC").all() as {
+      id: number;
+      name: string;
+    }[];
     assert.equal(applied.length, workspaceMigrations.length);
     assert.equal(applied.at(-1)?.id, workspaceMigrations.at(-1)?.id);
   } finally {
@@ -112,9 +111,11 @@ test("STAB-BP-AT-02 (PostgreSQL): committed multi-module baseline upgrades clean
   // 2. Apply all current migrations in place and verify every migration is recorded.
   const migratedDb = await openPostgres(dbUrl, workspaceMigrations);
   try {
-    const applied = (await migratedDb.pool.query<{ id: number; name: string }>(
-      "SELECT id, name FROM schema_migrations ORDER BY id ASC",
-    )).rows;
+    const applied = (
+      await migratedDb.pool.query<{ id: number; name: string }>(
+        "SELECT id, name FROM schema_migrations ORDER BY id ASC",
+      )
+    ).rows;
     assert.equal(applied.length, workspaceMigrations.length);
     assert.equal(Number(applied.at(-1)?.id), workspaceMigrations.at(-1)?.id);
   } finally {
@@ -122,7 +123,12 @@ test("STAB-BP-AT-02 (PostgreSQL): committed multi-module baseline upgrades clean
   }
 
   // 3. Start the real workspace API server against the migrated PostgreSQL database and verify every saved item.
-  const ctx = await openDrillServer({ engine: "postgres", dataDir: workDir, postgresUrl: dbUrl, matrixStateFile: matrixWork });
+  const ctx = await openDrillServer({
+    engine: "postgres",
+    dataDir: workDir,
+    postgresUrl: dbUrl,
+    matrixStateFile: matrixWork,
+  });
   try {
     const actual = await readBaselineSnapshot(ctx);
     assert.deepEqual(actual, expected);

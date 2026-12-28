@@ -5,12 +5,14 @@ export default {
   "meet.phone.cardExtension": "Số máy lẻ: {number}",
   "meet.phone.callExtension": "Gọi máy lẻ {number} từ {from}",
   "meet.phone.extensionUnavailable": "Số máy lẻ này không còn khả dụng. Hãy kiểm tra thẻ hồ sơ và thử lại.",
-  "meet.phone.refused": "Cuộc gọi không thành công. Hãy kiểm tra số rồi báo cho quản trị viên thời điểm gọi và mã lỗi nếu có.",
+  "meet.phone.refused":
+    "Cuộc gọi không thành công. Hãy kiểm tra số rồi báo cho quản trị viên thời điểm gọi và mã lỗi nếu có.",
   "meet.phone.hold": "Giữ cuộc gọi",
   "meet.phone.resume": "Tiếp tục cuộc gọi",
   "meet.phone.held": "Đang giữ cuộc gọi",
   "meet.phone.transfer": "Chuyển cuộc gọi",
-  "meet.phone.transferHint": "Bạn sẽ rời cuộc gọi ngay khi máy lẻ đổ chuông. Nếu không ai trả lời, cuộc gọi sẽ kết thúc.",
+  "meet.phone.transferHint":
+    "Bạn sẽ rời cuộc gọi ngay khi máy lẻ đổ chuông. Nếu không ai trả lời, cuộc gọi sẽ kết thúc.",
   "meet.phone.choose": "Chọn số máy lẻ",
   "meet.phone.transferred": "Đã chuyển cuộc gọi",
   "meet.phone.elsewhere": "Đã trả lời ở nơi khác",
@@ -101,7 +103,8 @@ export default {
   "meet.guest.password": "Mật mã cuộc họp",
   "meet.guest.refused": "Kiểm tra đường liên kết và mã truy cập trong lời mời hoặc liên hệ với người tổ chức.",
   "meet.guest.limited": "Bạn đã thử quá nhiều lần. Hãy thử lại sau một phút.",
-  "meet.guest.accountNotice": "Khách đăng nhập bằng địa chỉ email này. Bạn cần tự chia sẻ đường liên kết cuộc họp với họ.",
+  "meet.guest.accountNotice":
+    "Khách đăng nhập bằng địa chỉ email này. Bạn cần tự chia sẻ đường liên kết cuộc họp với họ.",
   "meet.guest.emailNotice": "Khách nhận được đường liên kết riêng và mã truy cập qua email. Không cần đăng nhập.",
   "meet.panel.effects": "Nền và hiệu ứng",
   "meet.settings.video": "Video",
@@ -147,7 +150,8 @@ export default {
   "meet.effects.missing": "Không thể tải nền này. Hãy thử lại.",
   "meet.effects.colors": "Màu sắc",
   "meet.agent.awaiting": "{name} đã nghe thấy bạn. Bạn muốn làm gì?",
-  "meet.agent.disclosure": "Người khác trong cuộc gọi vẫn nghe thấy bạn. Trong lúc lắng nghe, dịch vụ giọng nói của không gian làm việc chép lời từ micrô. Chỉ yêu cầu gửi tới tác nhân mới vào cuộc trò chuyện riêng.",
+  "meet.agent.disclosure":
+    "Người khác trong cuộc gọi vẫn nghe thấy bạn. Trong lúc lắng nghe, dịch vụ giọng nói của không gian làm việc chép lời từ micrô. Chỉ yêu cầu gửi tới tác nhân mới vào cuộc trò chuyện riêng.",
   "meet.agent.tools": "Công cụ riêng của tác nhân {name}",
   "meet.agent.stopNow": "Dừng nghe",
   "meet.agent.start": "Cho phép {name} nghe micrô của tôi",
@@ -207,7 +211,8 @@ export default {
   "meet.home.viewInvitation": "Xem lời mời",
   "meet.home.manageSchedule": "Quản lý sự kiện",
   "meet.home.openCalendar": "Mở lịch",
-  "meet.home.callsOff": "Tổ chức của bạn đã tắt cuộc gọi. Bạn vẫn có thể lên lịch và chia sẻ cuộc họp. Không ai có thể bắt đầu hoặc tham gia cho đến khi quản trị viên bật Cuộc gọi trong Quản trị › Ứng dụng.",
+  "meet.home.callsOff":
+    "Tổ chức của bạn đã tắt cuộc gọi. Bạn vẫn có thể lên lịch và chia sẻ cuộc họp. Không ai có thể bắt đầu hoặc tham gia cho đến khi quản trị viên bật Cuộc gọi trong Quản trị › Ứng dụng.",
   "meet.home.nothingToday": "Hôm nay không có lịch họp",
   "meet.home.nothingTodayText": "Các cuộc họp bạn tạo hoặc được mời tham gia sẽ hiện ở đây.",
   "meet.home.now": "Bây giờ",
@@ -242,7 +247,8 @@ export default {
   "meet.green.more": "{count} người khác",
   "meet.recording.unavailable": "Không thể bắt đầu ghi tự động. Mở ghi chú cuộc họp AI để xem chi tiết.",
   "meet.green.bothHint": "Cuộc họp sẽ được ghi hình để tạo ghi chú AI và bản chép lời.",
-  "meet.green.recordingAccess": "Theo mặc định, chỉ người tổ chức được xem ghi chú và bản chép lời. Đồng nghiệp được mời có thể có quyền xem lại bản ghi.",
+  "meet.green.recordingAccess":
+    "Theo mặc định, chỉ người tổ chức được xem ghi chú và bản chép lời. Đồng nghiệp được mời có thể có quyền xem lại bản ghi.",
   "meet.green.legacyVideo": "Cài đặt trước sẽ ghi hình. Bật ghi chú để thêm tóm tắt và bản chép lời.",
   "meet.green.scheduledVideo": "Đã lên lịch ghi hình. Không thể dùng ghi chú cuộc họp AI.",
   "meet.green.scheduledAudio": "Đã lên lịch ghi âm. Không thể dùng ghi chú cuộc họp AI.",
@@ -260,13 +266,15 @@ export default {
   "meet.green.microphone": "Micrô",
   "meet.green.speaker": "Loa",
   "meet.green.systemSpeaker": "Mặc định của hệ thống",
-  "meet.green.speakerWhy": "Trình duyệt này không cho phép trang chọn loa. Âm thanh sẽ phát qua loa hệ thống đang dùng.",
+  "meet.green.speakerWhy":
+    "Trình duyệt này không cho phép trang chọn loa. Âm thanh sẽ phát qua loa hệ thống đang dùng.",
   "meet.green.camera": "Máy ảnh",
   "meet.camera.paused": "Camera đã tạm dừng.",
   "meet.camera.ended": "Camera đã dừng. Tắt rồi bật lại để thử lại.",
   "meet.microphone.paused": "Micrô đã tạm dừng.",
   "meet.microphone.ended": "Micrô đã dừng. Tắt rồi bật lại để thử lại.",
-  "meet.device.denied": "Bạn đã chặn quyền truy cập. Hãy cho phép trong phần cài đặt trang web của trình duyệt rồi thử lại.",
+  "meet.device.denied":
+    "Bạn đã chặn quyền truy cập. Hãy cho phép trong phần cài đặt trang web của trình duyệt rồi thử lại.",
   "meet.device.missing": "Không tìm thấy thiết bị",
   "meet.device.busy": "Một ứng dụng khác đang dùng thiết bị. Hãy đóng ứng dụng đó rồi thử lại.",
   "meet.device.unsupported": "Trình duyệt này không thể dùng micrô và camera tại đây.",
@@ -320,7 +328,8 @@ export default {
   "meet.call.you": "Bạn",
   "meet.call.handRaised": "Đã giơ tay",
   "meet.call.mediaUnavailable": "Cuộc gọi này không hỗ trợ âm thanh, video và chia sẻ màn hình.",
-  "meet.call.mediaUnreachable": "Hiện không có âm thanh và video. Bạn đang trong cuộc gọi. Hãy rời đi và tham gia lại để thử lại.",
+  "meet.call.mediaUnreachable":
+    "Hiện không có âm thanh và video. Bạn đang trong cuộc gọi. Hãy rời đi và tham gia lại để thử lại.",
   "meet.call.mediaConnecting": "Đang thiết lập âm thanh và video…",
   "meet.call.media.reconnecting": "Đang kết nối lại âm thanh và video…",
   "meet.call.personReconnecting": "Đang kết nối lại…",
@@ -342,7 +351,8 @@ export default {
   "meet.devices.unlock": "Cho phép truy cập micrô để liệt kê micrô và loa.",
   "meet.devices.unnamed": "Thiết bị {number}",
   "meet.call.media.no_device": "Bạn đang trong cuộc gọi. Trình duyệt này không thể khởi động âm thanh và video.",
-  "meet.call.media.unsupported": "Trình duyệt này không hỗ trợ định dạng âm thanh và video dùng cho cuộc gọi (Opus, VP8, H.264).",
+  "meet.call.media.unsupported":
+    "Trình duyệt này không hỗ trợ định dạng âm thanh và video dùng cho cuộc gọi (Opus, VP8, H.264).",
   "meet.call.media.ended": "Âm thanh và video trên thiết bị đã dừng. Hãy rời đi và tham gia lại để tiếp tục.",
   "meet.call.publishNotAllowed": "Quy tắc cuộc gọi không cho phép bạn bật tính năng này.",
   "meet.call.cannotSend": "Trình duyệt không hỗ trợ định dạng để gửi nội dung này trong cuộc gọi.",
@@ -351,7 +361,8 @@ export default {
   "meet.call.screenOf": "{name} (trình bày)",
   "meet.call.soundBlocked": "Trình duyệt chặn âm thanh cuộc gọi cho đến khi bạn cho phép tại đây.",
   "meet.call.soundOn": "Bật âm thanh",
-  "meet.call.stoppedByHost": "Người tổ chức đã tắt micrô hoặc camera của bạn. Bạn có thể bật lại nếu quy tắc cuộc gọi cho phép.",
+  "meet.call.stoppedByHost":
+    "Người tổ chức đã tắt micrô hoặc camera của bạn. Bạn có thể bật lại nếu quy tắc cuộc gọi cho phép.",
   "meet.call.trackUnsupported": "Trình duyệt không thể hiển thị định dạng video này",
   "meet.call.micOff": "Micrô đã tắt",
   "meet.call.waiting": "{count, plural, =1 {{name} muốn tham gia} other {# người muốn tham gia}}",
@@ -371,7 +382,8 @@ export default {
   "meet.recording.noMicrophone": "Không ghi được âm thanh micrô nên không có bản chép lời và tóm tắt.",
   "meet.recording.preparingNotes": "Đang chuẩn bị bản chép lời và tóm tắt…",
   "meet.recording.audioActive": "Đang lưu âm thanh để phát lại.",
-  "meet.recording.upgradeHint": "Giữ lại âm thanh đã ghi. Từ giờ, hình ảnh camera và màn hình chia sẻ sẽ nằm trong cùng bản ghi. Bản chép lời sẽ đồng bộ với video.",
+  "meet.recording.upgradeHint":
+    "Giữ lại âm thanh đã ghi. Từ giờ, hình ảnh camera và màn hình chia sẻ sẽ nằm trong cùng bản ghi. Bản chép lời sẽ đồng bộ với video.",
   "meet.recording.addVideo": "Thêm video vào ghi chú",
   "meet.recording.startNotes": "Bắt đầu ghi chú cuộc họp AI",
   "meet.recording.videoNotesPill": "Đang ghi hình · Ghi chú AI",
@@ -380,12 +392,16 @@ export default {
   "meet.recording.notesTitle": "Tóm tắt, bản chép lời và bản ghi",
   "meet.recording.stopNotes": "Dừng ghi chú",
   "meet.recording.stopNotesTitle": "Dừng ghi chú?",
-  "meet.recording.stopNotesText": "Việc ghi sẽ dừng. Người tổ chức sẽ nhận bản tóm tắt, bản chép lời và bản ghi cuộc họp đến thời điểm này.",
+  "meet.recording.stopNotesText":
+    "Việc ghi sẽ dừng. Người tổ chức sẽ nhận bản tóm tắt, bản chép lời và bản ghi cuộc họp đến thời điểm này.",
   "meet.recording.notesUnavailable": "Để dùng ghi chú, cần bật chép lời và biên bản cuộc họp.",
   "meet.recording.title": "Ghi cuộc gọi video",
-  "meet.recording.tracks": "Bản ghi hình gồm âm thanh, camera và màn hình chia sẻ. Nếu không có nguồn video, chỉ âm thanh được lưu.",
-  "meet.recording.private": "Bản ghi thuộc về người bắt đầu ghi. Trước khi người đó chia sẻ, không ai khác có thể phát hoặc tải xuống.",
-  "meet.recording.encryption": "Cuộc gọi được mã hóa khi truyền nhưng không mã hóa đầu cuối, nên không gian làm việc có thể ghi lại.",
+  "meet.recording.tracks":
+    "Bản ghi hình gồm âm thanh, camera và màn hình chia sẻ. Nếu không có nguồn video, chỉ âm thanh được lưu.",
+  "meet.recording.private":
+    "Bản ghi thuộc về người bắt đầu ghi. Trước khi người đó chia sẻ, không ai khác có thể phát hoặc tải xuống.",
+  "meet.recording.encryption":
+    "Cuộc gọi được mã hóa khi truyền nhưng không mã hóa đầu cuối, nên không gian làm việc có thể ghi lại.",
   "meet.recording.requestNotes": "Yêu cầu ghi chú riêng",
   "meet.recording.notesScope": "Nhận bản tóm tắt và bản chép lời riêng của toàn bộ bản ghi. Chọn một đoạn để phát lại.",
   "meet.recording.notesRequested": "Đã yêu cầu ghi chú riêng cho bản ghi này.",
@@ -393,7 +409,8 @@ export default {
   "meet.recording.stop": "Dừng ghi",
   "meet.recording.saving": "Đã dừng ghi và đang lưu.",
   "meet.recording.confirmTitle": "Đảm bảo mọi người đã sẵn sàng",
-  "meet.recording.confirmText": "Mọi người trong cuộc gọi và cả người tham gia sau đều thấy thông báo đang ghi. Hãy chắc chắn rằng họ đồng ý được ghi lại.",
+  "meet.recording.confirmText":
+    "Mọi người trong cuộc gọi và cả người tham gia sau đều thấy thông báo đang ghi. Hãy chắc chắn rằng họ đồng ý được ghi lại.",
   "meet.recording.confirmStart": "Bắt đầu",
   "meet.recording.stopTitle": "Dừng ghi?",
   "meet.recording.stopText": "Bản ghi sẽ được lưu và kiểm tra. Sau đó chủ sở hữu có thể phát và chia sẻ.",
@@ -419,7 +436,8 @@ export default {
   "meet.recording.state.ready": "Sẵn sàng",
   "meet.recording.state.partial": "Đã lưu một phần",
   "meet.recording.state.failed": "Chưa lưu",
-  "meet.recording.drive": "Bản ghi được lưu vào thư mục “Meet Recordings” trên Drive của người tổ chức. Nếu bắt đầu ghi vào giờ họp đã hẹn, người được mời trong tổ chức có thể phát lại. Người khác cần được người tổ chức chia sẻ.",
+  "meet.recording.drive":
+    "Bản ghi được lưu vào thư mục “Meet Recordings” trên Drive của người tổ chức. Nếu bắt đầu ghi vào giờ họp đã hẹn, người được mời trong tổ chức có thể phát lại. Người khác cần được người tổ chức chia sẻ.",
   "meet.minutes.edit": "Chỉnh sửa ý",
   "meet.minutes.editText": "Nội dung ý",
   "meet.minutes.save": "Lưu thay đổi",
@@ -439,7 +457,8 @@ export default {
   "meet.minutes.openTask": "Mở nhiệm vụ",
   "meet.minutes.proposeTasks": "Đề xuất việc cho người phụ trách",
   "meet.minutes.evidenceAccess": "Chia sẻ bằng chứng cuộc họp",
-  "meet.minutes.evidenceScope": "Nhân viên có thể mở toàn bộ bản ghi, bản chép lời và biên bản. Khi xóa quyền xem trực tiếp, các vai trò khác và quyền qua nhóm hoặc thư mục vẫn được giữ lại.",
+  "meet.minutes.evidenceScope":
+    "Nhân viên có thể mở toàn bộ bản ghi, bản chép lời và biên bản. Khi xóa quyền xem trực tiếp, các vai trò khác và quyền qua nhóm hoặc thư mục vẫn được giữ lại.",
   "meet.minutes.evidenceEmployee": "Chọn nhân viên",
   "meet.minutes.shareEvidence": "Chia sẻ với {name}",
   "meet.minutes.unshareEvidence": "Xóa quyền xem của {name}",
@@ -463,7 +482,8 @@ export default {
   "meet.minutes.state.running": "Đang soạn biên bản cuộc họp",
   "meet.minutes.state.ready": "Biên bản đã sẵn sàng",
   "meet.minutes.state.partial": "Một phần biên bản chưa đầy đủ.",
-  "meet.minutes.modelDenied": "Nhà cung cấp từ chối quyền truy cập mô hình. Quản trị viên có thể kiểm tra kết nối hoặc chọn mô hình dự phòng có sẵn cho biên bản.",
+  "meet.minutes.modelDenied":
+    "Nhà cung cấp từ chối quyền truy cập mô hình. Quản trị viên có thể kiểm tra kết nối hoặc chọn mô hình dự phòng có sẵn cho biên bản.",
   "meet.minutes.state.failed": "Không tạo được biên bản. Kiểm tra quyền đối với mô hình và nguồn.",
   "meet.minutes.state.cancelled": "Đã hủy tạo biên bản",
   "meet.minutes.kind.topic": "Chủ đề",
@@ -506,21 +526,26 @@ export default {
   "meet.transcript.estimatedVoice": "Giọng ước tính {voice}",
   "meet.transcript.endpoint": "Micrô {endpoint}",
   "meet.transcript.silence": "Không nhận dạng được lời nói.",
-  "meet.transcript.queuePosition": "{count, plural, =0 {Tiếp theo trong hàng chờ chép lời} other {Còn # tác vụ chép lời ở phía trước}}",
-  "meet.transcript.retryTime": "Đang chờ chép lời. Lần thử tiếp theo sớm nhất vào {time, time, medium}, {time, date, medium}.",
+  "meet.transcript.queuePosition":
+    "{count, plural, =0 {Tiếp theo trong hàng chờ chép lời} other {Còn # tác vụ chép lời ở phía trước}}",
+  "meet.transcript.retryTime":
+    "Đang chờ chép lời. Lần thử tiếp theo sớm nhất vào {time, time, medium}, {time, date, medium}.",
   "meet.transcript.state.queued": "Đang chờ chép lời",
   "meet.transcript.state.running": "Đang chép lời bản ghi",
   "meet.transcript.state.ready": "Đã chép lời xong",
   "meet.transcript.state.partial": "Chỉ chép lời được một số kênh micrô.",
-  "meet.transcript.historicalIncomplete": "Thiếu kênh micrô gốc hoặc âm thanh không khớp dòng thời gian bản ghi. Khôi phục bản gốc nguyên vẹn để chép lời.",
-  "meet.transcript.historicalRecorder": "Kênh micrô cũ này cần bộ ghi riêng. Kiểm tra kết nối bộ ghi trong cài đặt triển khai.",
+  "meet.transcript.historicalIncomplete":
+    "Thiếu kênh micrô gốc hoặc âm thanh không khớp dòng thời gian bản ghi. Khôi phục bản gốc nguyên vẹn để chép lời.",
+  "meet.transcript.historicalRecorder":
+    "Kênh micrô cũ này cần bộ ghi riêng. Kiểm tra kết nối bộ ghi trong cài đặt triển khai.",
   "meet.transcript.state.failed": "Chép lời thất bại. Kiểm tra mô hình giọng nói và quyền truy cập nguồn.",
   "meet.transcript.state.cancelled": "Đã hủy chép lời",
   "meet.recordingFile.back": "Quay lại",
   "meet.recordingFile.loading": "Đang mở bản ghi",
   "meet.recordingFile.download": "Tải xuống",
   "meet.ended.accessChanged": "Bạn không còn quyền truy cập cuộc gọi này",
-  "meet.people.inviteUnavailable": "Không thể thêm người khi đang gọi. Bắt đầu cuộc gọi nhóm trong mục Cuộc gọi hoặc chia sẻ liên kết họp.",
+  "meet.people.inviteUnavailable":
+    "Không thể thêm người khi đang gọi. Bắt đầu cuộc gọi nhóm trong mục Cuộc gọi hoặc chia sẻ liên kết họp.",
   "meet.people.add": "Thêm người",
   "meet.people.waiting": "Đang chờ tham gia",
   "meet.people.admit": "Cho vào",
@@ -611,9 +636,11 @@ export default {
   "meet.present.noNotes": "Trang chiếu này không có ghi chú của diễn giả.",
   "meet.present.lectureChoice": "Bắt đầu bài giảng AI cùng lúc trình bày",
   "meet.present.lectureNotice": "Tác nhân sẽ đọc ghi chú của diễn giả hoặc giải thích từng trang cho mọi người nghe.",
-  "meet.present.lectureAppoint": "Tác nhân sẽ tham gia với tư cách người đồng tổ chức, đọc ghi chú của diễn giả hoặc giải thích từng trang cho mọi người nghe.",
+  "meet.present.lectureAppoint":
+    "Tác nhân sẽ tham gia với tư cách người đồng tổ chức, đọc ghi chú của diễn giả hoặc giải thích từng trang cho mọi người nghe.",
   "meet.present.voiceChoice": "Cho phép tác nhân nghe cuộc họp để điều khiển bằng giọng nói",
-  "meet.present.voiceHint": "Âm thanh cuộc họp được chép lời. Gọi tên tác nhân rồi nói “trình bày tệp Q4 Brief” để tìm tệp, “tạm dừng bài giảng” hoặc “tiếp tục bài giảng”. Tác nhân nghe cho đến khi bạn tắt trong tùy chọn của người tổ chức.",
+  "meet.present.voiceHint":
+    "Âm thanh cuộc họp được chép lời. Gọi tên tác nhân rồi nói “trình bày tệp Q4 Brief” để tìm tệp, “tạm dừng bài giảng” hoặc “tiếp tục bài giảng”. Tác nhân nghe cho đến khi bạn tắt trong tùy chọn của người tổ chức.",
   "meet.present.preparingLecture": "Đang chuẩn bị bài giảng…",
   "meet.present.startLecture": "Bắt đầu bài giảng AI",
   "meet.present.pauseLecture": "Tạm dừng bài giảng",
@@ -652,22 +679,28 @@ export default {
   "meet.hosting.owner": "{name} · tác nhân của {owner}",
   "meet.hosting.pill": "{name} đang chủ trì",
   "meet.hosting.title": "Tác nhân chủ trì",
-  "meet.hosting.explain": "Tác nhân không gian làm việc tham gia với vai trò đồng tổ chức, có nhãn AI và vẫn ở lại khi bạn đóng trang này. Bạn có thể tiếp quản hoặc dừng tác nhân bất cứ lúc nào.",
+  "meet.hosting.explain":
+    "Tác nhân không gian làm việc tham gia với vai trò đồng tổ chức, có nhãn AI và vẫn ở lại khi bạn đóng trang này. Bạn có thể tiếp quản hoặc dừng tác nhân bất cứ lúc nào.",
   "meet.hosting.appoint": "Để tác nhân của tôi chủ trì",
   "meet.hosting.hold": "Tiếp quản",
   "meet.hosting.resume": "Tiếp tục",
   "meet.hosting.stop": "Dừng",
   "meet.hosting.onlyAppointer": "Chỉ người đã chỉ định tác nhân mới có thể cho phép tác nhân chủ trì lại.",
-  "meet.hosting.refusal.not_host": "Chỉ người tổ chức cuộc họp mới có thể chỉ định tác nhân và chỉ được chọn tác nhân của mình.",
+  "meet.hosting.refusal.not_host":
+    "Chỉ người tổ chức cuộc họp mới có thể chỉ định tác nhân và chỉ được chọn tác nhân của mình.",
   "meet.hosting.refusal.not_meeting": "Chỉ cuộc gọi trong cuộc họp mới có tác nhân chủ trì.",
-  "meet.hosting.refusal.organization": "Tổ chức của bạn không cho phép tác nhân chủ trì cuộc họp. Quản trị viên có thể thay đổi trong phần Quản trị.",
-  "meet.hosting.refusal.no_media": "Không gian làm việc chưa có dịch vụ đa phương tiện nên tác nhân không thể tham gia cuộc gọi. Quản trị viên có thể kết nối dịch vụ tại Quản trị › Ứng dụng › Cuộc gọi.",
+  "meet.hosting.refusal.organization":
+    "Tổ chức của bạn không cho phép tác nhân chủ trì cuộc họp. Quản trị viên có thể thay đổi trong phần Quản trị.",
+  "meet.hosting.refusal.no_media":
+    "Không gian làm việc chưa có dịch vụ đa phương tiện nên tác nhân không thể tham gia cuộc gọi. Quản trị viên có thể kết nối dịch vụ tại Quản trị › Ứng dụng › Cuộc gọi.",
   "meet.hosting.refusal.not_installed": "Bản cài đặt này không hỗ trợ tác nhân trong cuộc gọi.",
   "meet.hosting.refusal.no_agent": "Bạn chưa có tác nhân không gian làm việc. Hãy mở tác nhân một lần rồi chỉ định.",
-  "meet.hosting.refusal.agent_paused": "Tác nhân đang tạm dừng. Hãy kích hoạt lại trong mục Tác nhân của tôi rồi chỉ định.",
+  "meet.hosting.refusal.agent_paused":
+    "Tác nhân đang tạm dừng. Hãy kích hoạt lại trong mục Tác nhân của tôi rồi chỉ định.",
   "meet.hosting.refusal.another_agent": "Tác nhân khác đang chủ trì cuộc gọi này.",
   "meet.hosting.refusal.agent": "Tác nhân không thể chỉ định tác nhân khác.",
-  "meet.hosting.refusal.not_in_person": "Bạn phải tự thực hiện. Ứng dụng thay mặt bạn không thể chỉ định tác nhân, tiếp quản hoặc dừng tác nhân.",
+  "meet.hosting.refusal.not_in_person":
+    "Bạn phải tự thực hiện. Ứng dụng thay mặt bạn không thể chỉ định tác nhân, tiếp quản hoặc dừng tác nhân.",
   "meet.hosting.lobbyTitle": "Để tác nhân của bạn chủ trì",
   "meet.hosting.lobbyLine": "Tham gia với vai trò đồng tổ chức, có nhãn AI",
   "meet.hosting.lobbyAppoint": "Chỉ định",
@@ -683,7 +716,8 @@ export default {
   "meet.hosting.listeningStopped": "{name} đã ngừng nghe",
   "meet.hosting.hearLabel": "Cho phép tác nhân nghe cuộc họp",
   "meet.hosting.notesLabel": "Ghi chú",
-  "meet.hosting.notesHint": "Lưu bản chép lời trực tiếp làm bản chép lời cuộc họp của bạn và thông báo cho mọi người biết đang ghi chú.",
+  "meet.hosting.notesHint":
+    "Lưu bản chép lời trực tiếp làm bản chép lời cuộc họp của bạn và thông báo cho mọi người biết đang ghi chú.",
   "meet.hosting.skillLabel": "Kỹ năng chủ trì",
   "meet.hosting.skillChoose": "Phiên bản kỹ năng",
   "meet.hosting.skillDefault": "Mặc định của tổ chức",
@@ -752,18 +786,21 @@ export default {
   "meet.agenda.instructHeading": "Hướng dẫn tác nhân chủ trì",
   "meet.agenda.instructPlaceholder": "Ví dụ: Cho thêm năm phút",
   "meet.agenda.send": "Gửi",
-  "meet.sources.intro": "Câu trả lời công khai chỉ dùng nguồn mà mọi người trong cuộc gọi đều có thể đọc. Mỗi trích dẫn mở theo quyền truy cập của bạn.",
+  "meet.sources.intro":
+    "Câu trả lời công khai chỉ dùng nguồn mà mọi người trong cuộc gọi đều có thể đọc. Mỗi trích dẫn mở theo quyền truy cập của bạn.",
   "meet.sources.scopeLabel": "Ai thấy câu trả lời",
   "meet.sources.scopePublic": "Mọi người",
   "meet.sources.scopePrivate": "Riêng tư (chỉ bạn)",
-  "meet.sources.privateNote": "Chỉ bạn nhìn thấy câu trả lời. Nội dung không được đọc to hoặc thêm vào biên bản. Chỉ sử dụng thông tin mà cả bạn và người tổ chức đều có thể đọc.",
+  "meet.sources.privateNote":
+    "Chỉ bạn nhìn thấy câu trả lời. Nội dung không được đọc to hoặc thêm vào biên bản. Chỉ sử dụng thông tin mà cả bạn và người tổ chức đều có thể đọc.",
   "meet.sources.ownAgent": "Hãy hỏi tác nhân của bạn về tệp và thư riêng",
   "meet.sources.askPlaceholder": "Hỏi tác nhân cuộc họp…",
   "meet.sources.askPrivatePlaceholder": "Hỏi riêng tác nhân…",
   "meet.sources.askSend": "Hỏi",
   "meet.sources.asking": "Đang hỏi…",
   "meet.sources.agentHeld": "Người tổ chức đã tiếp quản. Tác nhân đang tạm dừng nên hiện không thể trả lời.",
-  "meet.sources.noAgent": "Cuộc gọi chưa có tác nhân chủ trì. Câu trả lời kèm trích dẫn sẽ xuất hiện ở đây sau khi chỉ định tác nhân.",
+  "meet.sources.noAgent":
+    "Cuộc gọi chưa có tác nhân chủ trì. Câu trả lời kèm trích dẫn sẽ xuất hiện ở đây sau khi chỉ định tác nhân.",
   "meet.sources.publicHeading": "Câu trả lời kèm trích dẫn",
   "meet.sources.privateHeading": "Câu trả lời riêng tư · Chỉ bạn",
   "meet.sources.openQuestionsHeading": "Câu hỏi còn bỏ ngỏ cho biên bản",
@@ -805,7 +842,8 @@ export default {
   "meet.interaction.quizLaunch": "Mở bài kiểm tra",
   "meet.interaction.pollValidation": "Nhập câu hỏi và ít nhất hai lựa chọn.",
   "meet.interaction.pollEmpty": "Chưa có thăm dò. Người tổ chức có thể mở thăm dò để thu thập ý kiến.",
-  "meet.interaction.quizEmpty": "Chưa có bài kiểm tra nhanh. Người tổ chức có thể mở bài kiểm tra và công bố điểm khi kết thúc.",
+  "meet.interaction.quizEmpty":
+    "Chưa có bài kiểm tra nhanh. Người tổ chức có thể mở bài kiểm tra và công bố điểm khi kết thúc.",
   "meet.interaction.stateLive": "Đang diễn ra",
   "meet.interaction.stateClosed": "Đã kết thúc",
   "meet.interaction.voteCount": "{count, plural, other {# phiếu}}",
@@ -883,7 +921,8 @@ export default {
   "meet.hosting.act.attendance": "{agent} đã cập nhật tính năng điểm danh",
   "meet.hosting.act.generic": "{agent} đã thực hiện {capability}",
   "meet.seriesMemory.title": "Bộ nhớ chuỗi cuộc họp",
-  "meet.seriesMemory.intro": "Các quyết định, việc chưa hoàn thành, mục tạm gác và tùy chọn chủ trì sẽ được nhắc lại vào đầu buổi họp tiếp theo. Nội dung này được lưu riêng với bộ nhớ cá nhân.",
+  "meet.seriesMemory.intro":
+    "Các quyết định, việc chưa hoàn thành, mục tạm gác và tùy chọn chủ trì sẽ được nhắc lại vào đầu buổi họp tiếp theo. Nội dung này được lưu riêng với bộ nhớ cá nhân.",
   "meet.seriesMemory.empty": "Chưa ghi nhớ nội dung nào cho chuỗi cuộc họp này.",
   "meet.seriesMemory.categoryLabel": "Danh mục",
   "meet.seriesMemory.category.decision": "Quyết định",
@@ -907,7 +946,8 @@ export default {
   "meet.afterMeeting.conversation": "Đăng biên bản vào cuộc trò chuyện",
   "meet.afterMeeting.noConversation": "Không có",
   "meet.afterMeeting.reviewBeforePost": "Cho tôi xem biên bản trước khi đăng",
-  "meet.afterMeeting.reviewHint": "Khi tắt, biên bản được tự động đăng vào cuộc trò chuyện đã liên kết ngay khi hoàn tất. Khi bật, biên bản sẽ chờ bạn duyệt.",
+  "meet.afterMeeting.reviewHint":
+    "Khi tắt, biên bản được tự động đăng vào cuộc trò chuyện đã liên kết ngay khi hoàn tất. Khi bật, biên bản sẽ chờ bạn duyệt.",
   "meet.afterMeeting.shareAccess": "Quyền truy cập của thành viên cuộc trò chuyện",
   "meet.afterMeeting.shareViewer": "Có thể xem",
   "meet.afterMeeting.shareEditor": "Có thể chỉnh sửa",
@@ -920,7 +960,8 @@ export default {
   "meet.hosting.releaseFloor": "Thu hồi quyền phát biểu",
   "meet.host.allowAttendingAgents": "Cho phép tác nhân tham dự",
   "meet.attend.lobbyTitle": "Cử tác nhân của tôi tham dự",
-  "meet.attend.lobbyLine": "Tác nhân tham dự, chỉ đọc bản cập nhật bạn đã chuẩn bị khi được mời phát biểu và gửi ghi chú riêng cho bạn.",
+  "meet.attend.lobbyLine":
+    "Tác nhân tham dự, chỉ đọc bản cập nhật bạn đã chuẩn bị khi được mời phát biểu và gửi ghi chú riêng cho bạn.",
   "meet.attend.send": "Cử tác nhân của tôi tham dự",
   "meet.attend.cancel": "Hủy tác nhân tham dự",
   "meet.attend.save": "Lưu nội dung cập nhật",
@@ -945,7 +986,8 @@ export default {
   "meet.enhance.appearance.off": "Tắt",
   "meet.enhance.appearance.subtle": "Nhẹ",
   "meet.enhance.appearance.smooth": "Mịn",
-  "meet.assistant.intro": "Hỏi về cuộc họp đang diễn ra hoặc cập nhật tình hình dựa vào nội dung đã nói, chương trình họp và các tệp bạn có thể truy cập.",
+  "meet.assistant.intro":
+    "Hỏi về cuộc họp đang diễn ra hoặc cập nhật tình hình dựa vào nội dung đã nói, chương trình họp và các tệp bạn có thể truy cập.",
   "meet.assistant.quickActions": "Hỗ trợ AI trong cuộc gọi",
   "meet.assistant.mode.ask": "Hỏi về cuộc họp",
   "meet.assistant.mode.summary": "Tóm tắt đến hiện tại",
@@ -961,7 +1003,8 @@ export default {
   "meet.recording.quality.screen_hd": "Màn hình chia sẻ có độ chi tiết cao (1080p)",
   "meet.transcript.openInDrive": "Mở trong Drive: {name}",
   "meet.transcript.shareDocument": "Chia sẻ tài liệu chép lời",
-  "meet.transcript.saveAudience": "Thao tác lưu không thêm người xem. Dùng Chia sẻ tài liệu chép lời để xem lại quyền truy cập và chọn người nhận.",
+  "meet.transcript.saveAudience":
+    "Thao tác lưu không thêm người xem. Dùng Chia sẻ tài liệu chép lời để xem lại quyền truy cập và chọn người nhận.",
   "meet.transcript.saveToDrive": "Lưu bản chép lời vào Drive",
   "meet.transcript.updateDrive": "Cập nhật bản chép lời trong Drive",
   "meet.people.inviteExternal": "Mời khách bên ngoài",
@@ -989,23 +1032,33 @@ export default {
   "meet.network.state.degraded": "Hạn chế",
   "meet.network.state.failed": "Không có sẵn",
   "meet.network.code.media_ready": "Dịch vụ âm thanh và video đã sẵn sàng.",
-  "meet.network.code.media_not_configured": "Chưa định cấu hình dịch vụ đa phương tiện. Cuộc gọi vẫn đổ chuông và có thể tham gia nhưng không có âm thanh hoặc video.",
+  "meet.network.code.media_not_configured":
+    "Chưa định cấu hình dịch vụ đa phương tiện. Cuộc gọi vẫn đổ chuông và có thể tham gia nhưng không có âm thanh hoặc video.",
   "meet.network.code.media_unavailable": "Chính sách tổ chức không cho phép dùng dịch vụ đa phương tiện.",
   "meet.network.code.direct_srflx": "Đã vượt NAT trực tiếp (STUN) từ trình duyệt này.",
   "meet.network.code.direct_host": "Có thể truy cập giao diện mạng cục bộ. Cuộc gọi trực tiếp hoạt động trên mạng mở.",
-  "meet.network.code.direct_none": "Không tìm thấy ứng viên ICE trực tiếp. Nên dùng máy chủ chuyển tiếp TURN trên mạng này.",
+  "meet.network.code.direct_none":
+    "Không tìm thấy ứng viên ICE trực tiếp. Nên dùng máy chủ chuyển tiếp TURN trên mạng này.",
   "meet.network.code.webrtc_unsupported": "WebRTC không khả dụng trong trình duyệt này.",
-  "meet.network.code.relay_gathered_tls443": "Đã tìm thấy ứng viên chuyển tiếp TURN. Chuyển tiếp TLS qua cổng 443 sẵn sàng cho tường lửa nghiêm ngặt của công ty.",
+  "meet.network.code.relay_gathered_tls443":
+    "Đã tìm thấy ứng viên chuyển tiếp TURN. Chuyển tiếp TLS qua cổng 443 sẵn sàng cho tường lửa nghiêm ngặt của công ty.",
   "meet.network.code.relay_gathered": "Đã tìm thấy ứng viên chuyển tiếp TURN từ trình duyệt này.",
-  "meet.network.code.relay_tls443_configured": "Đã cấu hình TURN qua TLS trên cổng 443 với thông tin xác thực riêng cho từng thiết bị, dành cho proxy chỉ cho phép cổng 443.",
-  "meet.network.code.relay_tcp_configured": "Đã cấu hình TURN qua TCP hoặc TLS. Thêm chuyển tiếp turns: trên cổng 443 cho proxy chỉ cho phép cổng 443.",
+  "meet.network.code.relay_tls443_configured":
+    "Đã cấu hình TURN qua TLS trên cổng 443 với thông tin xác thực riêng cho từng thiết bị, dành cho proxy chỉ cho phép cổng 443.",
+  "meet.network.code.relay_tcp_configured":
+    "Đã cấu hình TURN qua TCP hoặc TLS. Thêm chuyển tiếp turns: trên cổng 443 cho proxy chỉ cho phép cổng 443.",
   "meet.network.code.relay_udp_only": "TURN chỉ được cấu hình qua UDP. Mạng chặn UDP cần TCP hoặc TLS trên cổng 443.",
-  "meet.network.code.relay_misconfigured": "Địa chỉ TURN chưa có bí mật dùng chung. Quản trị viên phải cấu hình tại Quản trị › Ứng dụng › Cuộc gọi.",
-  "meet.network.code.relay_not_configured": "Chưa cấu hình chuyển tiếp TURN. Cuộc gọi hoạt động trên mạng mở, nhưng mạng chặn UDP cần chuyển tiếp TURN.",
-  "meet.network.candidates": "Ứng viên thu được trong {durationMs} ms: cục bộ {host}, NAT {srflx}, chuyển tiếp {relay}.",
+  "meet.network.code.relay_misconfigured":
+    "Địa chỉ TURN chưa có bí mật dùng chung. Quản trị viên phải cấu hình tại Quản trị › Ứng dụng › Cuộc gọi.",
+  "meet.network.code.relay_not_configured":
+    "Chưa cấu hình chuyển tiếp TURN. Cuộc gọi hoạt động trên mạng mở, nhưng mạng chặn UDP cần chuyển tiếp TURN.",
+  "meet.network.candidates":
+    "Ứng viên thu được trong {durationMs} ms: cục bộ {host}, NAT {srflx}, chuyển tiếp {relay}.",
   "meet.network.relayOnlyLabel": "Chỉ dùng chuyển tiếp (tường lửa nghiêm ngặt / cổng 443)",
-  "meet.network.relayOnlyDisabled": "Chỉ khả dụng sau khi quản trị viên cấu hình chuyển tiếp TURN tại Quản trị › Ứng dụng › Cuộc gọi.",
-  "meet.green.elsewhere": "Bạn đang trong cuộc gọi ở thẻ khác của trình duyệt này. Hãy rời cuộc gọi đó để tham gia tại đây.",
+  "meet.network.relayOnlyDisabled":
+    "Chỉ khả dụng sau khi quản trị viên cấu hình chuyển tiếp TURN tại Quản trị › Ứng dụng › Cuộc gọi.",
+  "meet.green.elsewhere":
+    "Bạn đang trong cuộc gọi ở thẻ khác của trình duyệt này. Hãy rời cuộc gọi đó để tham gia tại đây.",
   "meet.window.minimize": "Thu nhỏ cuộc gọi",
   "meet.window.expand": "Mở giao diện cuộc gọi đầy đủ",
   "meet.mini.region": "Cuộc gọi của bạn",
@@ -1022,7 +1075,8 @@ export default {
   "meet.float.choice.always": "Luôn luôn",
   "meet.settings.title": "Cài đặt",
   "meet.settings.general": "Chung",
-  "meet.settings.floatingHint": "Giữ cuộc gọi trong cửa sổ nổi khi chuyển thẻ hoặc chia sẻ cửa sổ hay màn hình. Có trong Chrome trên máy tính.",
+  "meet.settings.floatingHint":
+    "Giữ cuộc gọi trong cửa sổ nổi khi chuyển thẻ hoặc chia sẻ cửa sổ hay màn hình. Có trong Chrome trên máy tính.",
   "meet.float.back": "Quay lại thẻ",
   "meet.float.presenting": "{name} đang trình bày",
   "meet.float.unsupported": "Chế độ hình trong hình có trong Chrome trên máy tính.",
@@ -1036,5 +1090,5 @@ export default {
   "meet.kind.recording.title": "Bản ghi",
   "meet.afterMeeting.shareCommenter": "Có thể nhận xét",
   "meet.sound.mute": "Tắt âm thanh cuộc họp",
-  "meet.sound.unmute": "Bật âm thanh cuộc họp"
+  "meet.sound.unmute": "Bật âm thanh cuộc họp",
 };

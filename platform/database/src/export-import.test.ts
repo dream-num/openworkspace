@@ -25,10 +25,16 @@ exportImportRepositoryContract("sqliteExportImports", async () => {
   const dir = mkdtempSync(join(tmpdir(), "workspace-export-import-sqlite-"));
   directories.push(dir);
   const db = openDatabase(dir, workspaceMigrations);
-  cleanups.push(() => { db.close(); });
+  cleanups.push(() => {
+    db.close();
+  });
   const now = Date.now();
-  db.prepare("INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES (?, ?, 'invite', ?, 'u-ada')").run("org-a", "Org A", now);
-  db.prepare("INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES (?, ?, 'invite', ?, 'u-bob')").run("org-b", "Org B", now);
+  db.prepare(
+    "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES (?, ?, 'invite', ?, 'u-ada')",
+  ).run("org-a", "Org A", now);
+  db.prepare(
+    "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES (?, ?, 'invite', ?, 'u-bob')",
+  ).run("org-b", "Org B", now);
   return sqliteExportImports(db);
 });
 
@@ -37,7 +43,13 @@ exportImportRepositoryContract("postgresExportImports", async () => {
   const db = await openPostgres(await (await pg).database(), workspaceMigrations);
   cleanups.push(() => db.close());
   const now = Date.now();
-  await db.pool.query("INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ($1, $2, 'invite', $3, 'u-ada')", ["org-a", "Org A", now]);
-  await db.pool.query("INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ($1, $2, 'invite', $3, 'u-bob')", ["org-b", "Org B", now]);
+  await db.pool.query(
+    "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ($1, $2, 'invite', $3, 'u-ada')",
+    ["org-a", "Org A", now],
+  );
+  await db.pool.query(
+    "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ($1, $2, 'invite', $3, 'u-bob')",
+    ["org-b", "Org B", now],
+  );
   return postgresExportImports(db);
 });

@@ -12,8 +12,10 @@ export default {
   "meet.minutesPost.recap": "{name} 摘要：{title}",
   "meet.minutesPost.title": "「{title}」的會議紀錄",
   "meet.minutesPost.untitled": "{name} 的會議摘要",
-  "meet.narration.empty": "這是《{fileName}》的第 {number, number} {kind, select, slide {張投影片，共 {totalPages, number} 張} sheet {個工作表，共 {totalPages, number} 個} other {頁，共 {totalPages, number} 頁}}。",
-  "meet.narration.page": "第 {number, number} {kind, select, slide {張投影片} sheet {個工作表} other {頁}}{hasTitle, select, yes {：{title}} other {}}。",
+  "meet.narration.empty":
+    "這是《{fileName}》的第 {number, number} {kind, select, slide {張投影片，共 {totalPages, number} 張} sheet {個工作表，共 {totalPages, number} 個} other {頁，共 {totalPages, number} 頁}}。",
+  "meet.narration.page":
+    "第 {number, number} {kind, select, slide {張投影片} sheet {個工作表} other {頁}}{hasTitle, select, yes {：{title}} other {}}。",
   "meet.notify.agentMuted": "{agent} 已將你的咪高峰設為靜音（{reason}）。你可隨時自行取消靜音。",
   "meet.notify.agentMutedDefault": "{agent} 已將你的咪高峰設為靜音。你可隨時自行取消靜音。",
   "meet.notify.followupDue": "{agent} 提醒你：「{title}」將於 {due} 到期",
@@ -21,5 +23,5 @@ export default {
   "meet.notify.followupOverdue": "{agent} 提醒你：{owner} 負責的「{title}」已逾期（期限為 {due}）",
   "meet.notify.minutesReview": "「{title}」的會議紀錄已準備就緒，發佈前請先審閱",
   "meet.notify.waitingGuest": "{name} 正在等候加入會議。請審批 {agent} 的准入要求。",
-  "meet.speech.introduction": "我是{owner}的 AI 助理{name}。"
+  "meet.speech.introduction": "我是{owner}的 AI 助理{name}。",
 };

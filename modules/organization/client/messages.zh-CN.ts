@@ -30,7 +30,8 @@ export default {
   "organization.share.entry": "分享示例",
   "organization.share.title": "分享演示账号",
   "organization.share.people": "{count} 位示例成员",
-  "organization.share.scope": "复制登录地址、用户名和临时密码，单独发给可信任的人。对方将以普通成员身份进入「{organization}」，可访问共享群聊和文件，有效期 24 小时。启用电话后，对方可与组织内的成员互拨分机，不能使用外线。",
+  "organization.share.scope":
+    "复制登录地址、用户名和临时密码，单独发给可信任的人。对方将以普通成员身份进入「{organization}」，可访问共享群聊和文件，有效期 24 小时。启用电话后，对方可与组织内的成员互拨分机，不能使用外线。",
   "organization.share.searchExtension": "搜索姓名、职位、部门或分机号",
   "organization.share.search": "搜索姓名、职位或部门",
   "organization.share.noMatch": "没有匹配的演示账号。",
@@ -41,12 +42,14 @@ export default {
   "organization.share.copiedFor": "已复制{name}的登录信息。请私发给同事，对方打开链接后输入临时密码即可登录。",
   "organization.share.manualFor": "请选中并复制{name}的登录信息",
   "organization.share.calls": "你的分机号是 {number}。登录后可在这里拨打内线：{link}",
-  "organization.share.details": "{organization} · {name}\n登录地址：{link}\n用户名：{username}\n临时密码：{password}\n有效期至 {date}。",
+  "organization.share.details":
+    "{organization} · {name}\n登录地址：{link}\n用户名：{username}\n临时密码：{password}\n有效期至 {date}。",
   "organization.share.showDetails": "显示登录信息",
   "organization.share.hideDetails": "隐藏登录信息",
   "organization.share.replace": "密码仅在生成时显示。要重新分享已启用的账号，请先撤销该账号的登录权限。",
   "organization.share.revokeFor": "撤销{name}的登录权限",
-  "organization.share.confirmMember": "确定让{name}退出登录并停用此密码吗？协作内容会保留在组织里，之后可以生成新密码。",
+  "organization.share.confirmMember":
+    "确定让{name}退出登录并停用此密码吗？协作内容会保留在组织里，之后可以生成新密码。",
   "organization.share.revokedFor": "已撤销{name}的登录权限。",
   "organization.share.revokeMember": "撤销登录权限",
   "organization.share.expires": "有效期至 {date}",
@@ -218,7 +221,8 @@ export default {
   "organization.groups.filterSource": "按成员来源筛选群组",
   "organization.groups.manageDepartments": "管理部门",
   "organization.groups.guide.departments": "成员随部门归属更新。可为包含下级的部门组设置邮箱，开启邮件和讨论。",
-  "organization.groups.guide.collaboration": "成员可以用协作群组共享文件、邀请同事和收发邮件。策略可以限制谁能管理成员。",
+  "organization.groups.guide.collaboration":
+    "成员可以用协作群组共享文件、邀请同事和收发邮件。策略可以限制谁能管理成员。",
   "organization.groups.guide.policy": "仅管理员可见。用于设置策略例外，不会出现在邮件、共享或邀请列表中。",
   "organization.groups.transferShort": "{groups} 条群组变更 · {settings} 项策略变更",
   "organization.mail.title": "邮件权限",
@@ -268,7 +272,8 @@ export default {
   "organization.groups.purpose": "用途",
   "organization.groups.source": "成员来源",
   "organization.groups.departmentMail": "部门群发邮件地址",
-  "organization.groups.departmentHelp": "邮件会进入本部门及下级部门的群组讨论，成员按订阅方式收取邮件。此地址没有独立的公共收件箱。",
+  "organization.groups.departmentHelp":
+    "邮件会进入本部门及下级部门的群组讨论，成员按订阅方式收取邮件。此地址没有独立的公共收件箱。",
   "organization.groups.access": "查看权限",
   "organization.groups.subscription": "订阅方式",
   "organization.groups.subscription.each": "每封邮件",
@@ -350,7 +355,8 @@ export default {
   "organization.app.groups.name": "群组",
   "organization.app.groups.description": "浏览组织群组、讨论和协作收件箱，管理自己拥有的群组。",
   "organization.groups.itLockedBadge": "IT 策略锁定",
-  "organization.groups.membershipLocked": "此群组绑定了 IT 策略例外（{settings}），成员增删已锁定为仅限 IT 管理员操作。",
+  "organization.groups.membershipLocked":
+    "此群组绑定了 IT 策略例外（{settings}），成员增删已锁定为仅限 IT 管理员操作。",
   "organization.account.created": "创建于 {date}",
   "organization.account.joining": "谁可以加入",
   "organization.account.joiningLead": "受邀者始终可以加入。请选择还有谁在登录时加入。",
@@ -358,7 +364,8 @@ export default {
   "organization.account.headsLead": "审批模板可选择组织业务负责人作为审批人。指定负责人不会授予管理权限。",
   "organization.account.noHeads": "尚未指定业务负责人",
   "organization.account.groupMembers": "谁可以看到群组成员",
-  "organization.account.groupMembersLead": "找到群组的人都能看到它的名称、说明和人数。请选择还有谁能看到群组里有谁。组织和该群组的管理员始终可以看到。",
+  "organization.account.groupMembersLead":
+    "找到群组的人都能看到它的名称、说明和人数。请选择还有谁能看到群组里有谁。组织和该群组的管理员始终可以看到。",
   "organization.account.lead": "您组织的名称，以及谁可以加入。",
   "organization.account.name": "组织名称",
   "organization.account.nameLead": "组织中的所有人都能在帐号菜单和邀请中看到。",
@@ -398,25 +405,32 @@ export default {
   "organization.admin.role.help_desk.name": "服务台",
   "organization.admin.role.help_desk.description": "协助成员处理活动会话、恢复登录和维护个人资料。",
   "organization.admin.role.security.name": "安全管理",
-  "organization.admin.role.security.description": "管理安全状况、提醒、单点登录、SCIM、受信任网域、数据保留、依法保留、应用、服务帐号、数据导出、管理员角色和审计日志。",
+  "organization.admin.role.security.description":
+    "管理安全状况、提醒、单点登录、SCIM、受信任网域、数据保留、依法保留、应用、服务帐号、数据导出、管理员角色和审计日志。",
   "organization.admin.role.services.name": "服务管理",
-  "organization.admin.role.services.description": "配置云端硬盘、文档、聊天、邮件、日历、联系人、网站、自动化、智能助手、模型、知识库、语言和区域等工作区应用及服务。",
+  "organization.admin.role.services.description":
+    "配置云端硬盘、文档、聊天、邮件、日历、联系人、网站、自动化、智能助手、模型、知识库、语言和区域等工作区应用及服务。",
   "organization.admin.role.audit_reader.name": "审计查看员",
-  "organization.admin.role.audit_reader.description": "查看和导出审计日志、趋势、应用使用报告、活动报告和工作区事件，无权修改配置。",
+  "organization.admin.role.audit_reader.description":
+    "查看和导出审计日志、趋势、应用使用报告、活动报告和工作区事件，无权修改配置。",
   "organization.admin.role.department_admin.name": "部门管理员",
   "organization.admin.role.department_admin.description": "管理获授权部门的九项可委派权限和该部门的决策权限。",
   "organization.admin.privilege.admin.access.read.name": "访问权限说明",
-  "organization.admin.privilege.admin.access.read.description": "说明组织成员对资源的实际访问权限，并查找拥有指定权限的成员。",
+  "organization.admin.privilege.admin.access.read.description":
+    "说明组织成员对资源的实际访问权限，并查找拥有指定权限的成员。",
   "organization.admin.privilege.admin.brand.manage.name": "组织品牌",
   "organization.admin.privilege.admin.brand.manage.description": "查看和更新组织名称、徽标和品牌设置。",
   "organization.admin.privilege.admin.emergencystop.manage.name": "紧急停止",
-  "organization.admin.privilege.admin.emergencystop.manage.description": "查看、启用或解除全组织紧急停止，暂停工作区智能体主动唤醒和智能运维自动修复。",
+  "organization.admin.privilege.admin.emergencystop.manage.description":
+    "查看、启用或解除全组织紧急停止，暂停工作区智能体主动唤醒和智能运维自动修复。",
   "organization.admin.privilege.admin.events.read.name": "组织事件",
   "organization.admin.privilege.admin.events.read.description": "查看组织事件、任务队列和后台任务。",
   "organization.admin.privilege.admin.export.manage.name": "数据导出",
-  "organization.admin.privilege.admin.export.manage.description": "创建、监控、取消和删除组织数据导出任务，并管理导出设置。",
+  "organization.admin.privilege.admin.export.manage.description":
+    "创建、监控、取消和删除组织数据导出任务，并管理导出设置。",
   "organization.admin.privilege.admin.incidents.manage.name": "运维事件",
-  "organization.admin.privilege.admin.incidents.manage.description": "查看、关联、诊断、修复和解决运维事件，并执行每日智能运维巡检。",
+  "organization.admin.privilege.admin.incidents.manage.description":
+    "查看、关联、诊断、修复和解决运维事件，并执行每日智能运维巡检。",
   "organization.admin.privilege.admin.indexing.manage.name": "索引范围",
   "organization.admin.privilege.admin.indexing.manage.description": "设置搜索和知识库应索引哪些工作区模块和位置。",
   "organization.admin.privilege.admin.interface.manage.name": "界面设置",
@@ -424,49 +438,65 @@ export default {
   "organization.admin.privilege.admin.reports.read.name": "组织报告",
   "organization.admin.privilege.admin.reports.read.description": "查看全组织或指定部门的使用情况、活动和趋势报告。",
   "organization.admin.privilege.admin.retention.manage.name": "数据保留",
-  "organization.admin.privilege.admin.retention.manage.description": "配置数据保留规则、查看保留状态，并设置或解除依法保留。",
+  "organization.admin.privilege.admin.retention.manage.description":
+    "配置数据保留规则、查看保留状态，并设置或解除依法保留。",
   "organization.admin.privilege.admin.roles.manage.name": "管理员角色",
-  "organization.admin.privilege.admin.roles.manage.description": "查看权限目录、创建和编辑自定义管理员角色，在自己的权限范围内授予或撤销管理员角色。",
+  "organization.admin.privilege.admin.roles.manage.description":
+    "查看权限目录、创建和编辑自定义管理员角色，在自己的权限范围内授予或撤销管理员角色。",
   "organization.admin.privilege.admin.security.manage.name": "安全状况",
   "organization.admin.privilege.admin.security.manage.description": "查看安全状况指标，评估、列出和分类处理安全提醒。",
   "organization.admin.privilege.admin.settings.manage.name": "管理策略",
-  "organization.admin.privilege.admin.settings.manage.description": "查看、预览和更新组织、部门和群组策略，调整群组例外的优先级。",
+  "organization.admin.privilege.admin.settings.manage.description":
+    "查看、预览和更新组织、部门和群组策略，调整群组例外的优先级。",
   "organization.admin.privilege.admin.setup.manage.name": "工作区设置向导",
   "organization.admin.privilege.admin.setup.manage.description": "查看、推迟、忽略或重新打开工作区设置步骤。",
   "organization.admin.privilege.admin.storage.manage.name": "存储空间",
-  "organization.admin.privilege.admin.storage.manage.description": "查看组织、用户和共享云端硬盘的空间用量，并设置容量上限。",
+  "organization.admin.privilege.admin.storage.manage.description":
+    "查看组织、用户和共享云端硬盘的空间用量，并设置容量上限。",
   "organization.admin.privilege.admin.tasks.manage.name": "后台任务",
   "organization.admin.privilege.admin.tasks.manage.description": "列出、取消和重试后台任务，并查看任务队列。",
   "organization.admin.privilege.audit.read.name": "审计日志",
   "organization.admin.privilege.audit.read.description": "查看和导出全组织或指定部门的审计日志和跨应用访问审查记录。",
   "organization.admin.privilege.approvals.analytics.read.name": "审批分析",
-  "organization.admin.privilege.approvals.analytics.read.description": "查看全组织或指定申请人所在部门的审批汇总统计数据。此权限不允许查看单个申请。",
+  "organization.admin.privilege.approvals.analytics.read.description":
+    "查看全组织或指定申请人所在部门的审批汇总统计数据。此权限不允许查看单个申请。",
   "organization.admin.privilege.approvals.categories.manage.name": "审批类别",
-  "organization.admin.privilege.approvals.categories.manage.description": "管理云端硬盘和模板审批在全组织使用的业务类别。",
+  "organization.admin.privilege.approvals.categories.manage.description":
+    "管理云端硬盘和模板审批在全组织使用的业务类别。",
   "organization.admin.privilege.approvals.templates.manage.name": "审批模板",
-  "organization.admin.privilege.approvals.templates.manage.description": "在全组织或指定部门创建、编辑、发布和归档审批模板，配置只读报告同步并按保留规则清理数据。",
+  "organization.admin.privilege.approvals.templates.manage.description":
+    "在全组织或指定部门创建、编辑、发布和归档审批模板，配置只读报告同步并按保留规则清理数据。",
   "organization.admin.privilege.authorization.decisionRights.manage.name": "项目创建策略",
   "organization.admin.privilege.authorization.decisionRights.manage.description": "设置组织内哪些人可以创建项目。",
   "organization.admin.privilege.authorization.grants.read.name": "资源授权",
-  "organization.admin.privilege.authorization.grants.read.description": "列出工作区各类资源的访问授权，供安全与合规审查。",
+  "organization.admin.privilege.authorization.grants.read.description":
+    "列出工作区各类资源的访问授权，供安全与合规审查。",
   "organization.admin.privilege.authorization.review.read.name": "访问审查",
-  "organization.admin.privilege.authorization.review.read.description": "按人员、群组、组织角色、部门或管理员角色查看和导出跨应用访问审查记录。",
+  "organization.admin.privilege.authorization.review.read.description":
+    "按人员、群组、组织角色、部门或管理员角色查看和导出跨应用访问审查记录。",
   "organization.admin.privilege.automation.connections.manage.name": "自动化连接",
-  "organization.admin.privilege.automation.connections.manage.description": "管理组织的自动化连接、连接器、数据连接、个人连接策略、已发布的数据节点及其授权。",
+  "organization.admin.privilege.automation.connections.manage.description":
+    "管理组织的自动化连接、连接器、数据连接、个人连接策略、已发布的数据节点及其授权。",
   "organization.admin.privilege.automation.flows.manage.name": "自动化流程",
-  "organization.admin.privilege.automation.flows.manage.description": "监督和暂停组织流程，清理运行记录，管理传入 Webhook 触发器，创建数据同步模板并处理流程管理审批。",
+  "organization.admin.privilege.automation.flows.manage.description":
+    "监督和暂停组织流程，清理运行记录，管理传入 Webhook 触发器，创建数据同步模板并处理流程管理审批。",
   "organization.admin.privilege.calendar.providers.manage.name": "外部日历",
-  "organization.admin.privilege.calendar.providers.manage.description": "配置 Google 日历、Microsoft 365 和 CalDAV，并控制成员是否能将日程写回外部日历。",
+  "organization.admin.privilege.calendar.providers.manage.description":
+    "配置 Google 日历、Microsoft 365 和 CalDAV，并控制成员是否能将日程写回外部日历。",
   "organization.admin.privilege.calendar.resources.manage.name": "日历资源",
-  "organization.admin.privilege.calendar.resources.manage.description": "创建、编辑和删除楼宇、会议室、资源和组织工作日历。",
+  "organization.admin.privilege.calendar.resources.manage.description":
+    "创建、编辑和删除楼宇、会议室、资源和组织工作日历。",
   "organization.admin.privilege.chat.policy.manage.name": "聊天策略",
-  "organization.admin.privilege.chat.policy.manage.description": "查看和更新组织或部门的聊天记录、消息有效期、外部消息、文件共享和第三方应用策略。",
+  "organization.admin.privilege.chat.policy.manage.description":
+    "查看和更新组织或部门的聊天记录、消息有效期、外部消息、文件共享和第三方应用策略。",
   "organization.admin.privilege.chat.spaces.manage.name": "聊天空间",
-  "organization.admin.privilege.chat.spaces.manage.description": "查看、修改和移除聊天空间，管理空间管理员、公告发布者、部门关联和转发监督，并按保留规则清理数据。",
+  "organization.admin.privilege.chat.spaces.manage.description":
+    "查看、修改和移除聊天空间，管理空间管理员、公告发布者、部门关联和转发监督，并按保留规则清理数据。",
   "organization.admin.privilege.contacts.external.manage.name": "外部联系人",
   "organization.admin.privilege.contacts.external.manage.description": "创建、编辑和删除组织共享通讯录中的外部联系人。",
   "organization.admin.privilege.copilot.agents.manage.name": "工作区智能体",
-  "organization.admin.privilege.copilot.agents.manage.description": "查看组织的工作区智能体，完成配置，审查提示注入标记并管理智能助手设置。",
+  "organization.admin.privilege.copilot.agents.manage.description":
+    "查看组织的工作区智能体，完成配置，审查提示注入标记并管理智能助手设置。",
   "organization.admin.privilege.copilot.skills.manage.name": "智能体技能",
   "organization.admin.privilege.copilot.skills.manage.description": "在整个组织发布或撤下智能体技能。",
   "organization.admin.privilege.drive.drives.manage.name": "共享云端硬盘",
@@ -474,87 +504,120 @@ export default {
   "organization.admin.privilege.drive.labels.manage.name": "云端硬盘标签",
   "organization.admin.privilege.drive.labels.manage.description": "创建、编辑和归档云端硬盘的分类和敏感度标签。",
   "organization.admin.privilege.drive.sharing.manage.name": "文件共享",
-  "organization.admin.privilege.drive.sharing.manage.description": "搜索组织文件，管理共享、文件审批策略和访问授权，转移文件所有权并准备初始文件。",
+  "organization.admin.privilege.drive.sharing.manage.description":
+    "搜索组织文件，管理共享、文件审批策略和访问授权，转移文件所有权并准备初始文件。",
   "organization.admin.privilege.exchange.collaboration.read.name": "文档协作状态",
   "organization.admin.privilege.exchange.collaboration.read.description": "查看文档协作服务的健康状况和运行状态。",
   "organization.admin.privilege.forms.policy.manage.name": "表单策略",
-  "organization.admin.privilege.forms.policy.manage.description": "管理组织、部门和群组的表单策略，包括公开发布、匿名回答、外部上传、上传大小限制和回答保留期限。",
+  "organization.admin.privilege.forms.policy.manage.description":
+    "管理组织、部门和群组的表单策略，包括公开发布、匿名回答、外部上传、上传大小限制和回答保留期限。",
   "organization.admin.privilege.identity.activations.manage.name": "帐号激活",
-  "organization.admin.privilege.identity.activations.manage.description": "为批量入职的成员签发、列出和撤销一次性帐号激活码及链接。",
+  "organization.admin.privilege.identity.activations.manage.description":
+    "为批量入职的成员签发、列出和撤销一次性帐号激活码及链接。",
   "organization.admin.privilege.identity.apps.manage.name": "应用与身份",
-  "organization.admin.privilege.identity.apps.manage.description": "管理注册应用、OAuth 客户端策略、用户授权、聊天平台安装、目标、计划和身份设置。",
+  "organization.admin.privilege.identity.apps.manage.description":
+    "管理注册应用、OAuth 客户端策略、用户授权、聊天平台安装、目标、计划和身份设置。",
   "organization.admin.privilege.identity.scim.manage.name": "SCIM 目录同步",
-  "organization.admin.privilege.identity.scim.manage.description": "创建、列出和撤销 SCIM 2.0 目录预配令牌，管理 SCIM 部门树的所有权。",
+  "organization.admin.privilege.identity.scim.manage.description":
+    "创建、列出和撤销 SCIM 2.0 目录预配令牌，管理 SCIM 部门树的所有权。",
   "organization.admin.privilege.identity.serviceaccounts.manage.name": "服务帐号",
-  "organization.admin.privilege.identity.serviceaccounts.manage.description": "创建、更新、轮换、撤销和审计组织的服务帐号及凭据。",
+  "organization.admin.privilege.identity.serviceaccounts.manage.description":
+    "创建、更新、轮换、撤销和审计组织的服务帐号及凭据。",
   "organization.admin.privilege.identity.sessions.manage.name": "成员会话",
-  "organization.admin.privilege.identity.sessions.manage.description": "查看和结束全组织成员的活动会话，或仅处理指定部门内非管理员的会话。",
+  "organization.admin.privilege.identity.sessions.manage.description":
+    "查看和结束全组织成员的活动会话，或仅处理指定部门内非管理员的会话。",
   "organization.admin.privilege.identity.sharedagents.manage.name": "公共智能体",
-  "organization.admin.privilege.identity.sharedagents.manage.description": "在指定部门创建和管理公共智能体及其维护人，无权查看凭据。",
+  "organization.admin.privilege.identity.sharedagents.manage.description":
+    "在指定部门创建和管理公共智能体及其维护人，无权查看凭据。",
   "organization.admin.privilege.identity.sso.manage.name": "单点登录",
-  "organization.admin.privilege.identity.sso.manage.description": "创建、编辑和移除组织单点登录身份提供商及其服务应用，并轮换相关凭据。",
+  "organization.admin.privilege.identity.sso.manage.description":
+    "创建、编辑和移除组织单点登录身份提供商及其服务应用，并轮换相关凭据。",
   "organization.admin.privilege.identity.transport.read.name": "加密连接",
-  "organization.admin.privilege.identity.transport.read.description": "查看组织的 HTTPS/TLS 加密连接状况和受信任代理配置。",
+  "organization.admin.privilege.identity.transport.read.description":
+    "查看组织的 HTTPS/TLS 加密连接状况和受信任代理配置。",
   "organization.admin.privilege.knowledge.ontology.manage.name": "知识本体",
-  "organization.admin.privilege.knowledge.ontology.manage.description": "查看组织本体图谱，配置知识映射，审查和解决知识冲突，清除个人知识，预览实体提取并测试 OCR 连接。",
+  "organization.admin.privilege.knowledge.ontology.manage.description":
+    "查看组织本体图谱，配置知识映射，审查和解决知识冲突，清除个人知识，预览实体提取并测试 OCR 连接。",
   "organization.admin.privilege.localization.packs.manage.name": "语言包",
   "organization.admin.privilege.localization.packs.manage.description": "验证、发布和回滚语言包，管理组织翻译术语表。",
   "organization.admin.privilege.mail.import.manage.name": "邮件导入",
-  "organization.admin.privilege.mail.import.manage.description": "创建、监控、重试、停止和取消组织邮件导入任务和外部同步。",
+  "organization.admin.privilege.mail.import.manage.description":
+    "创建、监控、重试、停止和取消组织邮件导入任务和外部同步。",
   "organization.admin.privilege.mail.mailboxes.manage.name": "邮箱管理",
-  "organization.admin.privilege.mail.mailboxes.manage.description": "创建邮箱，管理别名、共享邮箱、帐号绑定和保留策略，断开已连接的帐号。",
+  "organization.admin.privilege.mail.mailboxes.manage.description":
+    "创建邮箱，管理别名、共享邮箱、帐号绑定和保留策略，断开已连接的帐号。",
   "organization.admin.privilege.mail.policy.manage.name": "邮件策略",
-  "organization.admin.privilege.mail.policy.manage.description": "管理邮件网关、组织邮件规则、送达检查、访问和安全策略、对外策略、投递搜索及收件设置。",
+  "organization.admin.privilege.mail.policy.manage.description":
+    "管理邮件网关、组织邮件规则、送达检查、访问和安全策略、对外策略、投递搜索及收件设置。",
   "organization.admin.privilege.models.assets.manage.name": "模型资产",
-  "organization.admin.privilege.models.assets.manage.description": "登记组织训练的专用模型和适配器，验证许可，推广、导出和停用相关资产。",
+  "organization.admin.privilege.models.assets.manage.description":
+    "登记组织训练的专用模型和适配器，验证许可，推广、导出和停用相关资产。",
   "organization.admin.privilege.models.budget.manage.name": "模型与预算",
-  "organization.admin.privilege.models.budget.manage.description": "配置模型角色、默认模型、使用路由、用量报告和 AI 预算策略。",
+  "organization.admin.privilege.models.budget.manage.description":
+    "配置模型角色、默认模型、使用路由、用量报告和 AI 预算策略。",
   "organization.admin.privilege.models.connections.manage.name": "模型连接",
-  "organization.admin.privilege.models.connections.manage.description": "创建、更新、测试和移除 AI 模型提供商连接及模型条目。",
+  "organization.admin.privilege.models.connections.manage.description":
+    "创建、更新、测试和移除 AI 模型提供商连接及模型条目。",
   "organization.admin.privilege.models.disclosure.manage.name": "AI 内容标识",
-  "organization.admin.privilege.models.disclosure.manage.description": "按地区法规设置组织的 AI 生成内容标识策略和样式，检查来源元数据并审查标识审计日志。",
+  "organization.admin.privilege.models.disclosure.manage.description":
+    "按地区法规设置组织的 AI 生成内容标识策略和样式，检查来源元数据并审查标识审计日志。",
   "organization.admin.privilege.models.features.manage.name": "AI 功能",
   "organization.admin.privilege.models.features.manage.description": "启用、停用和确认组织的 AI 功能。",
   "organization.admin.privilege.models.learning.manage.name": "模型学习",
-  "organization.admin.privilege.models.learning.manage.description": "配置学习数据采集策略，整理和审批数据集版本，导出训练包，管理反馈请求和评估候选项，查看汇总指标，运行评估并分阶段发布模型。",
+  "organization.admin.privilege.models.learning.manage.description":
+    "配置学习数据采集策略，整理和审批数据集版本，导出训练包，管理反馈请求和评估候选项，查看汇总指标，运行评估并分阶段发布模型。",
   "organization.admin.privilege.models.process.manage.name": "业务流程",
-  "organization.admin.privilege.models.process.manage.description": "发现和登记业务流程，设置服务目标，查看流程图，导入导出 OCEL 2.0、XES 和 BPMN 2.0 数据，管理 AI 任务卡和专用模型替代设置。",
+  "organization.admin.privilege.models.process.manage.description":
+    "发现和登记业务流程，设置服务目标，查看流程图，导入导出 OCEL 2.0、XES 和 BPMN 2.0 数据，管理 AI 任务卡和专用模型替代设置。",
   "organization.admin.privilege.models.release.promote.name": "AI 配置发布",
-  "organization.admin.privilege.models.release.promote.description": "提议发布 AI 配置，在隔离沙箱中回放，按保护规则管理部门和 A/B 灰度发布，全组织推广或回滚变更。",
+  "organization.admin.privilege.models.release.promote.description":
+    "提议发布 AI 配置，在隔离沙箱中回放，按保护规则管理部门和 A/B 灰度发布，全组织推广或回滚变更。",
   "organization.admin.privilege.models.trace.read.name": "模型调用记录",
-  "organization.admin.privilege.models.trace.read.description": "查看按知识本体自动脱敏的模型调用记录，供流程诊断和专项任务评估。访问留有审计记录，不允许按个人查询。",
+  "organization.admin.privilege.models.trace.read.description":
+    "查看按知识本体自动脱敏的模型调用记录，供流程诊断和专项任务评估。访问留有审计记录，不允许按个人查询。",
   "organization.admin.privilege.notifications.attention.admin.name": "提醒管理",
-  "organization.admin.privilege.notifications.attention.admin.description": "管理 P0 提醒每日上限、升级节奏、注意力汇总指标和上限调整提醒。",
+  "organization.admin.privilege.notifications.attention.admin.description":
+    "管理 P0 提醒每日上限、升级节奏、注意力汇总指标和上限调整提醒。",
   "organization.admin.privilege.office.library.manage.name": "模板库",
   "organization.admin.privilege.office.library.manage.description": "在指定部门或全组织维护模板类型和模板。",
   "organization.admin.privilege.office.templates.manage.name": "文档模板",
-  "organization.admin.privilege.office.templates.manage.description": "发布、编辑和移除组织文档模板，设置默认文档品牌。",
+  "organization.admin.privilege.office.templates.manage.description":
+    "发布、编辑和移除组织文档模板，设置默认文档品牌。",
   "organization.admin.privilege.office.worktrees.manage.name": "工作树",
   "organization.admin.privilege.office.worktrees.manage.description": "检查过期工作树，查看组织工作树的存储总量。",
   "organization.admin.privilege.adminscopes.manage.name": "部门管理授权",
   "organization.admin.privilege.adminscopes.manage.description": "在自己的权限和部门范围内授予和撤销部门管理权限。",
   "organization.admin.privilege.departments.connections.name": "部门数据连接",
-  "organization.admin.privilege.departments.connections.description": "在指定部门内创建、更新、测试和删除数据连接，发布、更新和删除数据节点并授予访问权。",
+  "organization.admin.privilege.departments.connections.description":
+    "在指定部门内创建、更新、测试和删除数据连接，发布、更新和删除数据节点并授予访问权。",
   "organization.admin.privilege.departments.manage.name": "部门管理",
-  "organization.admin.privilege.departments.manage.description": "创建、重命名、移动、归档和导入部门，管理部门与聊天空间的关联。",
+  "organization.admin.privilege.departments.manage.description":
+    "创建、重命名、移动、归档和导入部门，管理部门与聊天空间的关联。",
   "organization.admin.privilege.departments.membership.name": "部门成员",
   "organization.admin.privilege.departments.membership.description": "在授权范围内分配和更新成员的主部门与兼任部门。",
   "organization.admin.privilege.departments.nodeGrants.name": "数据节点转授权",
-  "organization.admin.privilege.departments.nodeGrants.description": "在自己的授权范围内向指定部门成员转授已发布的数据节点。",
+  "organization.admin.privilege.departments.nodeGrants.description":
+    "在自己的授权范围内向指定部门成员转授已发布的数据节点。",
   "organization.admin.privilege.groups.department.name": "部门群组",
   "organization.admin.privilege.groups.department.description": "管理部门群组中未被 IT 锁定的设置和成员关系。",
   "organization.admin.privilege.organization.directory.manage.name": "组织与目录",
-  "organization.admin.privilege.organization.directory.manage.description": "管理组织设置、工作区启动包、席位上限、已验证网域、自定义目录属性和目录配置。",
+  "organization.admin.privilege.organization.directory.manage.description":
+    "管理组织设置、工作区启动包、席位上限、已验证网域、自定义目录属性和目录配置。",
   "organization.admin.privilege.organization.groups.manage.name": "群组管理",
-  "organization.admin.privilege.organization.groups.manage.description": "创建、编辑、删除、预览和管理普通群组、动态群组、群组成员及预设共享对象。",
+  "organization.admin.privilege.organization.groups.manage.description":
+    "创建、编辑、删除、预览和管理普通群组、动态群组、群组成员及预设共享对象。",
   "organization.admin.privilege.organization.privacy.manage.name": "组织隐私",
-  "organization.admin.privilege.organization.privacy.manage.description": "查看和配置全组织隐私控制项，包括人员看板和报告的最小群体规模。",
+  "organization.admin.privilege.organization.privacy.manage.description":
+    "查看和配置全组织隐私控制项，包括人员看板和报告的最小群体规模。",
   "organization.admin.privilege.organization.roles.manage.name": "组织角色",
-  "organization.admin.privilege.organization.roles.manage.description": "创建和管理职能角色、审批限额、部门任职人员、CSV 导入及职责分离冲突规则。",
+  "organization.admin.privilege.organization.roles.manage.description":
+    "创建和管理职能角色、审批限额、部门任职人员、CSV 导入及职责分离冲突规则。",
   "organization.admin.privilege.organization.trusteddomains.manage.name": "受信任网域",
-  "organization.admin.privilege.organization.trusteddomains.manage.description": "列出、添加和移除用于外部协作的受信任合作伙伴网域。",
+  "organization.admin.privilege.organization.trusteddomains.manage.description":
+    "列出、添加和移除用于外部协作的受信任合作伙伴网域。",
   "organization.admin.privilege.people.manage.name": "成员管理",
-  "organization.admin.privilege.people.manage.description": "在组织或指定部门更新成员资料，管理角色、暂停、移除、离职、重新入职和数据清除，通过 CSV 导入成员并管理邀请。",
+  "organization.admin.privilege.people.manage.description":
+    "在组织或指定部门更新成员资料，管理角色、暂停、移除、离职、重新入职和数据清除，通过 CSV 导入成员并管理邀请。",
   "organization.admin.privilege.reports.read.name": "部门报告",
   "organization.admin.privilege.reports.read.description": "查看指定部门成员的审计日志、使用情况和活动报告。",
   "organization.admin.privilege.settings.department.name": "部门设置",
@@ -564,7 +627,8 @@ export default {
   "organization.admin.privilege.admin.projects.manage.name": "项目配置",
   "organization.admin.privilege.admin.projects.manage.description": "管理项目设置和工作区策略。",
   "organization.admin.privilege.projects.policies.draft.name": "策略草稿",
-  "organization.admin.privilege.projects.policies.draft.description": "为指定部门准备自己的策略草稿，无权发布或读取他人的私有草稿。",
+  "organization.admin.privilege.projects.policies.draft.description":
+    "为指定部门准备自己的策略草稿，无权发布或读取他人的私有草稿。",
   "organization.admin.privilege.region.residency.manage.name": "数据驻留",
   "organization.admin.privilege.region.residency.manage.description": "配置数据区域、部门驻留例外和组织区域迁移。",
   "organization.admin.privilege.sites.home.manage.name": "公司首页",
@@ -572,7 +636,8 @@ export default {
   "organization.admin.privilege.workspace.services.manage.name": "工作区服务",
   "organization.admin.privilege.workspace.services.manage.description": "为组织开启或关闭可选的工作区模块。",
   "organization.admin.privilege.workspace.deployment.manage.name": "部署与集群",
-  "organization.admin.privilege.workspace.deployment.manage.description": "管理集群节点、加入令牌和部署的公共 HTTPS 注册。",
+  "organization.admin.privilege.workspace.deployment.manage.description":
+    "管理集群节点、加入令牌和部署的公共 HTTPS 注册。",
   "organization.admin.privilege.region.operations.read.name": "数据区域部署诊断",
   "organization.admin.privilege.region.operations.read.description": "查看部署级别的区域存储和传输运行状态。",
   "organization.admin.privilege.notifications.gateway.read.name": "推送网关诊断",
@@ -602,10 +667,12 @@ export default {
   "organization.create": "创建",
   "organization.description": "说明",
   "organization.domains.add": "添加网域",
-  "organization.domains.addLead": "添加您的组织拥有的网域，例如 example.com。您会得到一条要添加到其 DNS 中的 TXT 记录。",
+  "organization.domains.addLead":
+    "添加您的组织拥有的网域，例如 example.com。您会得到一条要添加到其 DNS 中的 TXT 记录。",
   "organization.domains.copy": "复制记录",
   "organization.domains.domain": "网域",
-  "organization.domains.lead": "您的组织拥有的网域。在网域的 DNS 中添加其 TXT 记录即可完成验证。之后，如果帐号设置允许，已验证网域下拥有已验证地址的人员就可以加入。",
+  "organization.domains.lead":
+    "您的组织拥有的网域。在网域的 DNS 中添加其 TXT 记录即可完成验证。之后，如果帐号设置允许，已验证网域下拥有已验证地址的人员就可以加入。",
   "organization.domains.none": "您的组织还没有网域。",
   "organization.domains.record": "TXT 记录",
   "organization.domains.remove": "移除",
@@ -659,7 +726,8 @@ export default {
   "organization.organizations.createLead": "新组织在其管理员验证网域之前，只接纳受邀者。",
   "organization.organizations.created": "创建时间",
   "organization.organizations.deploymentOnly": "只有部署的管理员可以查看其组织。",
-  "organization.organizations.lead": "此部署的所有组织。您创建的组织由您担任第一位所有者，您可以邀请他人作为所有者来移交组织。",
+  "organization.organizations.lead":
+    "此部署的所有组织。您创建的组织由您担任第一位所有者，您可以邀请他人作为所有者来移交组织。",
   "organization.organizations.members": "正常成员",
   "organization.organizations.current": "当前组织",
   "organization.organizations.noMembership": "未加入此组织",
@@ -696,8 +764,10 @@ export default {
   "organization.users.noneMatching": "没有符合该筛选条件的成员。",
   "organization.users.assignManager": "分配主管",
   "organization.users.assignManagerOf": "为 {name} 分配直属主管",
-  "organization.users.inviteLead": "使用此地址登录且该地址已由登录服务验证的人，将以您选择的角色加入组织。邀请有效期为 30 天。",
-  "organization.users.lead": "您组织中的人员。被暂停的用户无法在此工作，但会保留其文件；移除某人会结束其成员身份及由此获得的全部访问权限。",
+  "organization.users.inviteLead":
+    "使用此地址登录且该地址已由登录服务验证的人，将以您选择的角色加入组织。邀请有效期为 30 天。",
+  "organization.users.lead":
+    "您组织中的人员。被暂停的用户无法在此工作，但会保留其文件；移除某人会结束其成员身份及由此获得的全部访问权限。",
   "organization.users.reactivate": "恢复",
   "organization.users.remove": "从组织中移除",
   "organization.users.removeLead": "此人将失去成员身份带来的全部访问权限。其帐号会保留，其在此拥有的文件也会保留。",
@@ -705,12 +775,16 @@ export default {
   "organization.users.removeTitle": "要移除{name}吗？",
   "organization.users.transferChoose": "选择成员",
   "organization.users.transferDrive": "云端硬盘和文档：文件、文件夹、网站和流程，以及其独自管理的共享云端硬盘",
-  "organization.users.transferLead": "链接和共享设置保持不变，改由新所有者共享；每个转移的文件都会记入审核日志。已下载或打印的副本无法收回。",
-  "organization.users.transferNotYours": "您的管理员角色不能转移文件。如需把文件交给他人，请在移除此人之前联系组织管理员转移。",
+  "organization.users.transferLead":
+    "链接和共享设置保持不变，改由新所有者共享；每个转移的文件都会记入审核日志。已下载或打印的副本无法收回。",
+  "organization.users.transferNotYours":
+    "您的管理员角色不能转移文件。如需把文件交给他人，请在移除此人之前联系组织管理员转移。",
   "organization.users.transferTitle": "转移数据",
   "organization.users.transferTo": "转移给",
-  "organization.users.transferred": "已转移 {files, plural, other {# 个文件}}和 {drives, plural, other {# 个共享云端硬盘}}。",
-  "organization.users.transferredMore": "另外转移了 {count, plural, other {# 个流程或其他项目}}。以其身份运行的流程已关闭，直到新所有者将其开启。",
+  "organization.users.transferred":
+    "已转移 {files, plural, other {# 个文件}}和 {drives, plural, other {# 个共享云端硬盘}}。",
+  "organization.users.transferredMore":
+    "另外转移了 {count, plural, other {# 个流程或其他项目}}。以其身份运行的流程已关闭，直到新所有者将其开启。",
   "organization.users.send": "发送邀请",
   "organization.users.suspend": "暂停",
   "organization.users.title": "用户",
@@ -718,10 +792,12 @@ export default {
   "organization.users.inviteByLink": "创建可分享的链接，而不是发送电子邮件",
   "organization.users.createLink": "创建链接",
   "organization.users.inviteLinkTitle": "分享此邀请链接",
-  "organization.users.inviteLinkLead": "请将此链接发送给你邀请的人。它只能使用一次，用于创建对方的账号。此链接不会再次显示。",
+  "organization.users.inviteLinkLead":
+    "请将此链接发送给你邀请的人。它只能使用一次，用于创建对方的账号。此链接不会再次显示。",
   "organization.users.recoveryLink": "恢复链接",
   "organization.users.recoveryTitle": "{name} 的恢复链接",
-  "organization.users.recoveryLead": "请直接将此链接交给对方。它可为对方登录一次，以便添加通行密钥或设置新密码。此链接不会再次显示，其使用情况会记入审核日志。",
+  "organization.users.recoveryLead":
+    "请直接将此链接交给对方。它可为对方登录一次，以便添加通行密钥或设置新密码。此链接不会再次显示，其使用情况会记入审核日志。",
   "organization.users.link": "链接",
   "organization.users.copyLink": "复制链接",
   "organization.users.done": "完成",
@@ -746,13 +822,16 @@ export default {
   "organization.trustedDomains.addLead": "输入一个外部网域名称，以便在启用受信任网域限制时允许该网域。",
   "organization.trustedDomains.remove": "移除",
   "organization.trustedDomains.removeTitle": "要从受信任的网域中移除 {domain} 吗？",
-  "organization.trustedDomains.removeLead": "启用受信任网域限制时，发往该网域的新文件共享、访客邀请和外部消息将被拒绝。现有权限和成员身份将保留，直至单独撤销。",
+  "organization.trustedDomains.removeLead":
+    "启用受信任网域限制时，发往该网域的新文件共享、访客邀请和外部消息将被拒绝。现有权限和成员身份将保留，直至单独撤销。",
   "organization.departments.removeManager": "取消选择群聊管理员 {name}",
   "organization.departments.managerHelp": "群聊管理员可协助管理群成员和群聊设置，权限仅限此群聊。",
   "organization.departments.adminsLimited": "当前权限无法查看完整的授权名单。",
-  "organization.departments.adminsHelp": "可分别授权管理成员、配置部门策略等。部门负责人和群聊管理员不会自动获得这些权限。",
+  "organization.departments.adminsHelp":
+    "可分别授权管理成员、配置部门策略等。部门负责人和群聊管理员不会自动获得这些权限。",
   "organization.departments.title": "部门",
-  "organization.departments.lead": "将成员组织为树形部门结构。政策和委派管理仅遵循成员的主部门；兼职部门用于通讯录和部门群组。",
+  "organization.departments.lead":
+    "将成员组织为树形部门结构。政策和委派管理仅遵循成员的主部门；兼职部门用于通讯录和部门群组。",
   "organization.departments.tree": "部门树",
   "organization.departments.details": "部门详情",
   "organization.departments.create": "添加部门",
@@ -766,7 +845,8 @@ export default {
   "organization.departments.destinationParent": "目标上级部门",
   "organization.departments.archive": "归档",
   "organization.departments.archiveTitle": "要归档 {name} 吗？",
-  "organization.departments.archiveLead": "已归档的部门会保留报表与审计历史。仅当部门不再包含成员且没有活跃子部门时才可归档。",
+  "organization.departments.archiveLead":
+    "已归档的部门会保留报表与审计历史。仅当部门不再包含成员且没有活跃子部门时才可归档。",
   "organization.departments.archived": "已归档",
   "organization.departments.showArchived": "显示已归档部门",
   "organization.departments.search": "搜索部门",
@@ -818,7 +898,8 @@ export default {
   "organization.departments.costCenter": "成本中心",
   "organization.departments.policies": "部门策略",
   "organization.adminscopes.title": "分级部门管理员",
-  "organization.adminscopes.lead": "将指定部门及下级子部门的 IT 管理权限委派给成员或群组。部门管理员无法管理组织管理员或修改组织级锁定。",
+  "organization.adminscopes.lead":
+    "将指定部门及下级子部门的 IT 管理权限委派给成员或群组。部门管理员无法管理组织管理员或修改组织级锁定。",
   "organization.adminscopes.assign": "分配部门管理员",
   "organization.adminscopes.none": "尚未分配分级部门管理员。",
   "organization.adminscopes.principal": "管理员",
@@ -845,11 +926,13 @@ export default {
   "organization.adminscopes.priv.departments.nodeGrants": "向下转授组织数据节点",
   "organization.admin.organization.csvImport.name": "批量 CSV 导入",
   "organization.csv.title": "批量 CSV 导入",
-  "organization.csv.lead": "上传或粘贴 CSV 文件以批量导入或更新组织成员、职位、部门路径、群组、角色和状态。应用前可先试运行预览变更。",
+  "organization.csv.lead":
+    "上传或粘贴 CSV 文件以批量导入或更新组织成员、职位、部门路径、群组、角色和状态。应用前可先试运行预览变更。",
   "organization.csv.backToUsers": "返回用户列表",
   "organization.csv.adminOnly": "仅组织管理员可以执行批量 CSV 导入。",
   "organization.csv.stepInput": "1. 上传或粘贴 CSV",
-  "organization.csv.columnsHint": "支持列：email（必填）、name、role、status、title、department（例如 /Engineering/Platform）、groups（分号分隔）、employee_id、cost_center、manager_email。",
+  "organization.csv.columnsHint":
+    "支持列：email（必填）、name、role、status、title、department（例如 /Engineering/Platform）、groups（分号分隔）、employee_id、cost_center、manager_email。",
   "organization.csv.uploadFile": "选择 CSV 文件",
   "organization.csv.loadSample": "加载示例 CSV",
   "organization.csv.pasteLabel": "CSV 内容",
@@ -860,8 +943,10 @@ export default {
   "organization.csv.readError": "无法读取所选 CSV 文件。",
   "organization.csv.previewHeading": "试运行预览",
   "organization.csv.appliedHeading": "导入已应用",
-  "organization.csv.previewSummary": "共预览 {total, number} 行。将新建 {created, number} 人，更新 {updated, number} 人，停用 {suspended, number} 人，重新启用 {reactivated, number} 人，错误 {errors, number} 行。尚未保存任何变更。",
-  "organization.csv.appliedSummary": "共处理 {total, number} 行。新建 {created, number} 人，更新 {updated, number} 人，停用 {suspended, number} 人，重新启用 {reactivated, number} 人，错误 {errors, number} 行。",
+  "organization.csv.previewSummary":
+    "共预览 {total, number} 行。将新建 {created, number} 人，更新 {updated, number} 人，停用 {suspended, number} 人，重新启用 {reactivated, number} 人，错误 {errors, number} 行。尚未保存任何变更。",
+  "organization.csv.appliedSummary":
+    "共处理 {total, number} 行。新建 {created, number} 人，更新 {updated, number} 人，停用 {suspended, number} 人，重新启用 {reactivated, number} 人，错误 {errors, number} 行。",
   "organization.csv.newDepartments": "将新建部门：{list}。",
   "organization.csv.newGroups": "将新建群组：{list}。",
   "organization.csv.colRow": "行号",
@@ -875,10 +960,12 @@ export default {
   "organization.csv.action.error": "错误",
   "organization.admin.organization.orgchart.name": "组织架构图",
   "organization.groups.departmentBadge": "部门群组",
-  "organization.groups.departmentManaged": "此群组由部门树自动同步维护。成员列表为只读状态，会随人员加入、调动或离开自动更新。",
+  "organization.groups.departmentManaged":
+    "此群组由部门树自动同步维护。成员列表为只读状态，会随人员加入、调动或离开自动更新。",
   "organization.groups.openDepartment": "查看部门",
   "organization.departments.autoGroups": "自动同步部门群组",
-  "organization.departments.autoGroupsLead": "由系统维护的只读群组，随部门成员变化自动更新，可用于云盘、日历与邮件共享。",
+  "organization.departments.autoGroupsLead":
+    "由系统维护的只读群组，随部门成员变化自动更新，可用于云盘、日历与邮件共享。",
   "organization.departments.groupSubtree": "本部门及下级子部门",
   "organization.departments.groupDirect": "仅本部门直属成员",
   "organization.departments.autoSyncedBadge": "自动同步 · 只读",
@@ -908,12 +995,15 @@ export default {
   "organization.departments.importTitle": "导入部门与成员（CSV）",
   "organization.departments.importLead": "使用 Google 风格路径（如 /Sales/East）。先运行预演预览变更，再正式应用。",
   "organization.departments.importInput": "CSV 内容",
-  "organization.departments.importPlaceholder": "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,客户经理,bob@example.com,E-101,CC-20",
+  "organization.departments.importPlaceholder":
+    "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,客户经理,bob@example.com,E-101,CC-20",
   "organization.departments.importFile": "选择 CSV 文件",
   "organization.departments.importDryRun": "预演预览",
   "organization.departments.importApply": "确认导入",
-  "organization.departments.importSummary": "预演结果：新增 {created} 个、更新 {updated} 个、移动 {moved} 个、无变更 {unchanged} 个部门，更新 {members} 位成员（{errors} 个错误，{warnings} 条警告）。",
-  "organization.departments.importApplied": "导入完成：新增 {created} 个、更新 {updated} 个、移动 {moved} 个部门，更新 {members} 位成员。",
+  "organization.departments.importSummary":
+    "预演结果：新增 {created} 个、更新 {updated} 个、移动 {moved} 个、无变更 {unchanged} 个部门，更新 {members} 位成员（{errors} 个错误，{warnings} 条警告）。",
+  "organization.departments.importApplied":
+    "导入完成：新增 {created} 个、更新 {updated} 个、移动 {moved} 个部门，更新 {members} 位成员。",
   "organization.departments.importChanges": "预计变更",
   "organization.departments.importErrors": "校验错误",
   "organization.departments.importWarnings": "警告",
@@ -1156,13 +1246,15 @@ export default {
   "organization.adminroles.selectedPrivileges": "权限列表（已选 {count} 项）",
   "organization.adminroles.deptScopable": "可按部门限定",
   "organization.adminroles.assignments.title": "管理员角色分配",
-  "organization.adminroles.assignments.lead": "将预置或自定义管理员角色分配给人员或群组，作用域可为整个组织或指定部门。",
+  "organization.adminroles.assignments.lead":
+    "将预置或自定义管理员角色分配给人员或群组，作用域可为整个组织或指定部门。",
   "organization.adminroles.assignments.assign": "分配管理员角色",
   "organization.adminroles.assignments.none": "尚未创建任何管理员角色分配。",
   "organization.adminroles.assignments.revokeTitle": "撤销 {name} 的管理员角色分配？",
   "organization.adminroles.assignments.revokeLead": "仅撤回本次授权，其他授权保持不变。此操作将记入审计日志。",
   "organization.orgRoles.title": "组织角色",
-  "organization.orgRoles.lead": "定义职能组织角色（如财务伙伴、人事伙伴、法务、采购），按部门指派支持继承的负责人，执行职责分离规则，并作为共享、数据节点与审批的授权主体。",
+  "organization.orgRoles.lead":
+    "定义职能组织角色（如财务伙伴、人事伙伴、法务、采购），按部门指派支持继承的负责人，执行职责分离规则，并作为共享、数据节点与审批的授权主体。",
   "organization.orgRoles.definitionsTitle": "角色定义",
   "organization.orgRoles.create": "创建组织角色",
   "organization.orgRoles.edit": "编辑",
@@ -1187,7 +1279,8 @@ export default {
   "organization.orgRoles.removeHolderTitle": "移除 {name} 的角色指派？",
   "organization.orgRoles.removeHolderLead": "移除后，该成员将立即失去仅通过此角色获得的资源访问权限。",
   "organization.orgRoles.resolveTitle": "测试角色解析",
-  "organization.orgRoles.resolveLead": "验证任意角色在指定部门下解析出的活跃负责人（按直接指派、最近继承上级、组织默认顺序）。",
+  "organization.orgRoles.resolveLead":
+    "验证任意角色在指定部门下解析出的活跃负责人（按直接指派、最近继承上级、组织默认顺序）。",
   "organization.orgRoles.resolveAction": "解析",
   "organization.orgRoles.resolveResult": "{role} · {source}（{path}）",
   "organization.orgRoles.resolveNone": "该部门下未解析到活跃负责人。",
@@ -1207,7 +1300,8 @@ export default {
   "organization.orgRoles.sodRemoveLead": "移除该规则后，将允许同一成员在同一部门内同时担任这两个角色。",
   "organization.orgRoles.csvImport": "CSV 导入",
   "organization.orgRoles.csvTitle": "通过 CSV 导入组织角色负责人",
-  "organization.orgRoles.csvLead": "粘贴包含 role、email、department_path（/ 代表根节点）和 scope（department_and_below 或 department_only）列的 CSV。预览阶段将自动校验职责分离规则。",
+  "organization.orgRoles.csvLead":
+    "粘贴包含 role、email、department_path（/ 代表根节点）和 scope（department_and_below 或 department_only）列的 CSV。预览阶段将自动校验职责分离规则。",
   "organization.orgRoles.csvLabel": "CSV 内容",
   "organization.orgRoles.csvSummary": "共 {total} 行 · 待指派 {assigned} 条 · 无变更 {unchanged} 条 · 错误 {errors} 条",
   "organization.orgRoles.csvPreview": "预览导入",
@@ -1236,8 +1330,9 @@ export default {
   "organization.dynamic.removeCondition": "删除条件",
   "organization.dynamic.expressionPreview": "规则表达式",
   "organization.dynamic.celLabel": "规则表达式（CEL）",
-  "organization.dynamic.celExample": "title == \"销售经理\" && department_and_below == \"dept-sales\"",
-  "organization.dynamic.celHint": "支持基于不可自助编辑属性的 ==、!=、in [...]、.contains()、.startsWith()、has()、&&、|| 与 ! 运算。",
+  "organization.dynamic.celExample": 'title == "销售经理" && department_and_below == "dept-sales"',
+  "organization.dynamic.celHint":
+    "支持基于不可自助编辑属性的 ==、!=、in [...]、.contains()、.startsWith()、has()、&&、|| 与 ! 运算。",
   "organization.dynamic.cannotSwitchVisual": "该嵌套表达式无法展开为单层可视化条件，请在表达式（CEL）模式下编辑。",
   "organization.dynamic.ruleRequired": "请填写群组名称并至少提供一条有效条件。",
   "organization.dynamic.noValueNeeded": "仅检查属性是否已设置",
@@ -1305,9 +1400,11 @@ export default {
   "organization.accessReview.noGrants": "该主体当前没有任何直接资源授权。",
   "organization.accessReview.noPeople": "当前没有活跃成员通过该主体获得访问权限。",
   "organization.privacy.title": "人员分析隐私保护",
-  "organization.privacy.lead": "当任何人员统计看板或报告中的人数低于阈值时自动隐藏聚合指标（默认 {defaultSize} 人，硬性下限 {floor} 人）。",
+  "organization.privacy.lead":
+    "当任何人员统计看板或报告中的人数低于阈值时自动隐藏聚合指标（默认 {defaultSize} 人，硬性下限 {floor} 人）。",
   "organization.privacy.minimumGroupSize": "最小群体人数",
-  "organization.privacy.minimumGroupSizeLead": "任何筛选后人数小于该阈值的统计群体都将隐藏比例、计数与明细行，该值不得低于 {floor}。",
+  "organization.privacy.minimumGroupSizeLead":
+    "任何筛选后人数小于该阈值的统计群体都将隐藏比例、计数与明细行，该值不得低于 {floor}。",
   "organization.privacy.minimumGroupSizeLabel": "最小统计群体人数",
   "organization.setup.starterPack.title": "工作空间启动包",
   "organization.setup.starterPack.description": "选择一个行业案例，或从空白工作区开始。",
@@ -1317,7 +1414,8 @@ export default {
   "organization.starterPack.language": "启动包语言",
   "organization.starterPack.industry": "行业案例",
   "organization.starterPack.quickTeam": "向「{name}」添加 {count} 位员工、对话和文件。可在管理控制台移除启动包。",
-  "organization.starterPack.quickFiles": "在「{name}」中添加示例文件、部门、角色、技能和审批模板。可在管理控制台移除启动包。",
+  "organization.starterPack.quickFiles":
+    "在「{name}」中添加示例文件、部门、角色、技能和审批模板。可在管理控制台移除启动包。",
   "organization.starterPack.customize": "自定义启动包",
   "organization.starterPack.back": "返回快速开始",
   "organization.starterPack.addTo": "选择要添加到「{name}」的内容",
@@ -1329,12 +1427,14 @@ export default {
   "organization.starterPack.showFiles": "查看示例文件",
   "organization.starterPack.new": "在新组织中开始",
   "organization.starterPack.createAndOpen": "创建并切换",
-  "organization.starterPack.newLead": "你将成为新组织的所有者。新组织默认不应用启动包，不会复制或删除原组织的数据，你可以随时切回。",
+  "organization.starterPack.newLead":
+    "你将成为新组织的所有者。新组织默认不应用启动包，不会复制或删除原组织的数据，你可以随时切回。",
   "organization.starterPack.switch": "在头像菜单中切换已加入的组织，各组织的数据独立保留。",
   "organization.starterPack.local": "免登录的本地模式只有一个组织。启用账号后，部署管理员可创建更多组织。",
   "organization.starterPack.switchFailed": "已创建「{name}」，但切换失败。请在“组织”页面重试切换。",
   "organization.starterPack.confirm": "移除「{name}」？",
-  "organization.starterPack.cleanup": "此启动包追踪了 {count} 项资源。包内文件连同你的编辑将移入回收站，请先另存需要保留的副本。审批模板和空部门会归档，已分配的角色、在用的部门和其他文件将保留。",
+  "organization.starterPack.cleanup":
+    "此启动包追踪了 {count} 项资源。包内文件连同你的编辑将移入回收站，请先另存需要保留的副本。审批模板和空部门会归档，已分配的角色、在用的部门和其他文件将保留。",
   "organization.demo.current": "当前",
   "organization.demo.proposed": "方案",
   "organization.demo.modelHint": "修改 F3，对比 E8 和 G8 的合计",
@@ -1342,8 +1442,10 @@ export default {
   "organization.demo.teamHeading": "加入北辰团队",
   "organization.demo.teamIntro": "加入北辰的续约讨论，或选择其他行业。也可以先演练一次，演练结果不会保存。",
   "organization.demo.teamStart": "进入模拟团队",
-  "organization.demo.teamLead": "这 {count} 位员工将作为组织成员加入。启用对应应用后，还会添加两场私人会议、一个项目和一份工作流草稿。",
-  "organization.demo.teamRequirement": "要体验模拟团队，请使用只有你一名成员、启用内置聊天、云端硬盘和办公套件且未同步外部通讯录的组织。",
+  "organization.demo.teamLead":
+    "这 {count} 位员工将作为组织成员加入。启用对应应用后，还会添加两场私人会议、一个项目和一份工作流草稿。",
+  "organization.demo.teamRequirement":
+    "要体验模拟团队，请使用只有你一名成员、启用内置聊天、云端硬盘和办公套件且未同步外部通讯录的组织。",
   "organization.demo.teamSpace": "团队讨论",
   "organization.demo.teamGroup": "小组群聊",
   "organization.demo.teamDirect": "与{name}私聊",
@@ -1353,9 +1455,11 @@ export default {
   "organization.demo.teamFlow": "工作流草稿",
   "organization.demo.teamMeetings": "会议安排",
   "organization.demo.previewMaterials": "预览案例材料",
-  "organization.demo.teamCleanup": "还将移除模拟成员和他们发来的聊天通知、隐藏私聊、退出群聊和讨论空间、归档项目，并删除示例会议和工作流，包括你的修改。聊天记录可能仍会保留。",
+  "organization.demo.teamCleanup":
+    "还将移除模拟成员和他们发来的聊天通知、隐藏私聊、退出群聊和讨论空间、归档项目，并删除示例会议和工作流，包括你的修改。聊天记录可能仍会保留。",
   "organization.demo.open": "进入案例",
-  "organization.demo.evidence": "销售订单写着 10 月，已签补充协议却写着 11 月。按每席每月 55 美元计算，第四季度会差多少？",
+  "organization.demo.evidence":
+    "销售订单写着 10 月，已签补充协议却写着 11 月。按每席每月 55 美元计算，第四季度会差多少？",
   "organization.demo.recommendation": "查看团队建议与复核节点",
   "organization.demo.quarter": "北辰经纬科技    /    2026 年第四季度",
   "organization.demo.question": "10 月，该向 Globex 开票吗？",
@@ -1389,7 +1493,8 @@ export default {
   "organization.demo.renewalPrompt": "销售想按每席 55 美元给 Globex 开 10 月的发票。今天能开吗？",
   "organization.demo.invoice": "开具 10 月发票",
   "organization.demo.reconcile": "暂缓开票并核实",
-  "organization.demo.renewalReason": "250 个席位一个月的账款是 {amount}。销售草稿写的是 10 月，已签补充协议写的是 11 月。请法务与财务核对起算日，再开票。",
+  "organization.demo.renewalReason":
+    "250 个席位一个月的账款是 {amount}。销售草稿写的是 10 月，已签补充协议写的是 11 月。请法务与财务核对起算日，再开票。",
   "organization.demo.outage": "登录故障",
   "organization.demo.page": "紧急通知研发值班人员 · P0",
   "organization.demo.queue": "转入常规支持队列",
@@ -1406,7 +1511,8 @@ export default {
   "organization.demo.transit": "东京交通票据",
   "organization.demo.both": "录入两笔车费",
   "organization.demo.train": "只录入火车票",
-  "organization.demo.transitReason": "火车和巴士是两笔交通费，分别保留明细，合计 60.50 美元。票据缺少日期，需补充确认。",
+  "organization.demo.transitReason":
+    "火车和巴士是两笔交通费，分别保留明细，合计 60.50 美元。票据缺少日期，需补充确认。",
   "organization.demo.nda": "双向保密协议",
   "organization.demo.ndaReason": "客户接受了标准条款，销售运营可以直接处理，无需会签。",
   "organization.demo.booth": "大会展位费",
@@ -1438,7 +1544,8 @@ export default {
   "organization.starterPack.component.departments": "部门架构与组织角色",
   "organization.starterPack.component.departments.lead": "预置部门树及含审批额度的职能组织角色。",
   "organization.starterPack.component.policiesDrive": "制度与规范团队云盘",
-  "organization.starterPack.component.policiesDrive.lead": "全体成员只读、管理员可维护的共享制度云盘，并预置核心制度文档。",
+  "organization.starterPack.component.policiesDrive.lead":
+    "全体成员只读、管理员可维护的共享制度云盘，并预置核心制度文档。",
   "organization.starterPack.component.skills": "组织技能",
   "organization.starterPack.component.skills.lead": "面向全体成员发布的组织技能，并自动加入新成员欢迎引导。",
   "organization.starterPack.component.approvals": "审批模板",
@@ -1446,7 +1553,8 @@ export default {
   "organization.starterPack.component.samples": "示例文件",
   "organization.starterPack.component.samples.lead": "云端硬盘中的示例文件，可随时编辑或一键移除。",
   "organization.starterPack.itemCount": "{count} 项",
-  "organization.starterPack.safetyNote": "在管理控制台 › 账号 › 启动包中移除已应用的内容。移除前，请将要保留的示例文件另存为副本。",
+  "organization.starterPack.safetyNote":
+    "在管理控制台 › 账号 › 启动包中移除已应用的内容。移除前，请将要保留的示例文件另存为副本。",
   "organization.starterPack.preparingCovers": "正在准备第 {index} 张预览，共 {total} 张…",
   "organization.starterPack.continueNow": "直接进入",
   "organization.starterPack.applying": "正在应用…",
@@ -1461,7 +1569,8 @@ export default {
   "organization.csv.activation.generating": "正在生成…",
   "organization.csv.activation.generateButton": "生成一次性激活链接与激活码",
   "organization.csv.activation.downloadCsv": "下载一次性分发 CSV",
-  "organization.csv.activation.securityWarning": "仅显示一次：明文激活码与激活链接不会保存在服务端。请在离开此页面前妥善下载分发 CSV 或复制发送。",
+  "organization.csv.activation.securityWarning":
+    "仅显示一次：明文激活码与激活链接不会保存在服务端。请在离开此页面前妥善下载分发 CSV 或复制发送。",
   "organization.csv.activation.colCode": "激活码",
   "organization.csv.activation.colLink": "激活链接",
   "organization.csv.activation.colExpires": "过期时间",
@@ -1475,11 +1584,13 @@ export default {
   "organization.dirAdmin.identityEditing.nameLead": "关闭后，成员姓名将与组织通讯录或单点登录（SSO）保持同步。",
   "organization.dirAdmin.identityEditing.nameToggle": "允许成员自行修改显示名称",
   "organization.dirAdmin.avatarStyle.title": "默认成员头像",
-  "organization.dirAdmin.avatarStyle.lead": "选择没有个人照片的成员所显示的头像。选择 3D 人物时，同一成员在工作区各处都会显示同一张头像。",
+  "organization.dirAdmin.avatarStyle.lead":
+    "选择没有个人照片的成员所显示的头像。选择 3D 人物时，同一成员在工作区各处都会显示同一张头像。",
   "organization.dirAdmin.avatarStyle.portraits": "3D 人物头像",
   "organization.dirAdmin.avatarStyle.initials": "姓名首字母",
   "organization.dirAdmin.identityEditing.avatarTitle": "个人头像",
-  "organization.dirAdmin.identityEditing.avatarLead": "成员可以选择内置头像，或上传 PNG、JPEG、GIF、WebP 格式的照片。默认开启。",
+  "organization.dirAdmin.identityEditing.avatarLead":
+    "成员可以选择内置头像，或上传 PNG、JPEG、GIF、WebP 格式的照片。默认开启。",
   "organization.dirAdmin.identityEditing.avatarToggle": "允许成员上传或更换个人头像",
   "organization.users.viewTabs": "通讯录成员视图",
   "organization.users.tabActive": "当前成员（{count, number}）",
@@ -1492,12 +1603,14 @@ export default {
   "organization.users.serviceMaintainer": "服务号维护人员（将自动移除）",
   "organization.users.serviceTransfer": "请先移交负责的服务号。暂停账号可以立即阻止访问。",
   "organization.users.handoverRequired": "请先为标记的群组指定其他在任群主。如需立即收回访问权限，可先暂停该账号。",
-  "organization.users.offboardLead": "将该成员标记为已离职，立即吊销其活跃会话并停止个人智能体委托，同时释放许可席位；历史记录仍保留其姓名与资料快照。",
+  "organization.users.offboardLead":
+    "将该成员标记为已离职，立即吊销其活跃会话并停止个人智能体委托，同时释放许可席位；历史记录仍保留其姓名与资料快照。",
   "organization.users.offboardReason": "离职备注（可选）",
   "organization.users.offboardReasonPlaceholder": "例如：离职、合同到期",
   "organization.former.title": "已离职成员",
   "organization.former.showAvatar": "为已离职成员保留最后头像",
-  "organization.former.showAvatarLead": "启用时，已离职成员在历史消息、文档和名片中以灰度显示其最后头像；关闭后仅显示首字母头像。",
+  "organization.former.showAvatarLead":
+    "启用时，已离职成员在历史消息、文档和名片中以灰度显示其最后头像；关闭后仅显示首字母头像。",
   "organization.former.searchPlaceholder": "按姓名、邮箱、职位或部门搜索已离职成员",
   "organization.former.count": "{count} 位已离职成员",
   "organization.former.none": "目前还没有已离职成员档案。",
@@ -1511,22 +1624,29 @@ export default {
   "organization.former.restoreLead": "将该已离职成员恢复为组织内的正常成员，按所选角色生效并按需占用许可席位。",
   "organization.former.erase": "清除个人数据",
   "organization.former.eraseTitle": "要永久清除 {name} 的个人数据吗？",
-  "organization.former.eraseLead": "将永久抹除其归档姓名、邮箱、头像、职位和部门路径，历史记录将统一显示为“已注销用户”。此操作不可撤销；若该成员正处于生效的法定保全下，将被拒绝清除。",
+  "organization.former.eraseLead":
+    "将永久抹除其归档姓名、邮箱、头像、职位和部门路径，历史记录将统一显示为“已注销用户”。此操作不可撤销；若该成员正处于生效的法定保全下，将被拒绝清除。",
   "organization.former.eraseConfirm": "我已知晓此操作将永久匿名化该已离职成员且不可撤销",
   "organization.users.workspaceMail": "工作区邮件",
   "organization.users.thisOrganization": "您的组织",
-  "organization.users.inviteOwnLinkLead": "将生成一条 30 天内有效的一次性邀请链接。直接发送给对方，对方打开后即可填写姓名并设置通行密钥或密码加入组织。",
-  "organization.users.inviteOwnEmailLead": "以所选角色邀请此邮箱（有效期 30 天）。若已配置工作区邮件，系统将自动发送含一次性加入链接的邀请邮件。",
+  "organization.users.inviteOwnLinkLead":
+    "将生成一条 30 天内有效的一次性邀请链接。直接发送给对方，对方打开后即可填写姓名并设置通行密钥或密码加入组织。",
+  "organization.users.inviteOwnEmailLead":
+    "以所选角色邀请此邮箱（有效期 30 天）。若已配置工作区邮件，系统将自动发送含一次性加入链接的邀请邮件。",
   "organization.users.inviteMailReady": "工作区邮件已就绪。系统将自动发送含一次性加入链接的邀请邮件。",
-  "organization.users.inviteNoMailSso": "系统不会发送邮件。受邀者通过公司单点登录服务验证该邮箱登录后，将自动加入组织。",
-  "organization.users.inviteNoMailWarning": "尚未配置工作区邮件，系统不会发送邮件。请勾选“创建可分享的链接”，或先配置发信服务。",
+  "organization.users.inviteNoMailSso":
+    "系统不会发送邮件。受邀者通过公司单点登录服务验证该邮箱登录后，将自动加入组织。",
+  "organization.users.inviteNoMailWarning":
+    "尚未配置工作区邮件，系统不会发送邮件。请勾选“创建可分享的链接”，或先配置发信服务。",
   "organization.users.inviteMailSetupHint": "配置工作区邮件后，系统即可自动发送邀请邮件。",
-  "organization.users.inviteLinkRenewedLead": "已生成新的一次性邀请链接，原有链接已失效。请直接发送给受邀者，此链接不会再次显示。",
+  "organization.users.inviteLinkRenewedLead":
+    "已生成新的一次性邀请链接，原有链接已失效。请直接发送给受邀者，此链接不会再次显示。",
   "organization.users.inviteSentEmailNotice": "已向 {email} 发送邀请邮件。",
   "organization.users.inviteCreatedNotice": "已为 {email} 创建邀请。",
   "organization.users.copyMessage": "复制欢迎消息",
   "organization.users.copiedMessage": "消息已复制",
-  "organization.users.inviteCopyMessageBody": "邀请您加入 Open Workspace 上的「{organization}」（{email}）。\n\n请打开以下一次性链接完成账号创建：\n{link}",
+  "organization.users.inviteCopyMessageBody":
+    "邀请您加入 Open Workspace 上的「{organization}」（{email}）。\n\n请打开以下一次性链接完成账号创建：\n{link}",
   "organization.users.pendingBannerLabel": "待激活账号提醒",
   "organization.users.pendingBannerTitle": "{count, plural, other {有 # 位成员尚未激活账号}}",
   "organization.users.pendingBannerLead": "为预创建的成员生成一次性激活码与激活链接，方便他们自行设置通行密钥或密码。",
@@ -1551,11 +1671,13 @@ export default {
   "organization.activation.emailUnconfigured": "尚未配置外发邮件。请直接分发激活码或链接，或先配置发信服务。",
   "organization.activation.emailSentOne": "已向 {email} 发送激活邮件。",
   "organization.activation.emailSentCount": "已向 {count, number} 位成员发送激活邮件。",
-  "organization.activation.emailPartial": "已发送 {sent, number} 封激活邮件，另有 {failed, number} 封发送失败。请从下方列表直接分发未发送成功的激活码或链接。",
+  "organization.activation.emailPartial":
+    "已发送 {sent, number} 封激活邮件，另有 {failed, number} 封发送失败。请从下方列表直接分发未发送成功的激活码或链接。",
   "organization.activation.emailFailed": "{count, number} 封激活邮件发送失败。请将下方的激活码或链接直接发给对应成员。",
   "organization.activation.memberTitle": "为 {name} 生成激活码",
   "organization.activation.permanent": "启用长期登录",
-  "organization.activation.permanentHint": "填写员工邮箱，私下发送激活链接。员工设置密码或通行密钥后，临时登录立即失效，移除模板时会保留该账号。",
+  "organization.activation.permanentHint":
+    "填写员工邮箱，私下发送激活链接。员工设置密码或通行密钥后，临时登录立即失效，移除模板时会保留该账号。",
   "organization.activation.memberLead": "生成一次性 8 位激活码和直达激活链接，供该成员自行设置通行密钥或密码。",
   "organization.activation.existingPending": "{count, plural, other {已有 # 个待使用的激活码}}",
   "organization.activation.existingHiddenHint": "服务端不保存明文激活码。您可撤销旧激活码，或在下方重新生成。",
@@ -1565,12 +1687,14 @@ export default {
   "organization.activation.mailNotReadyHint": "配置外发邮件后，系统即可自动发送激活邮件。",
   "organization.activation.generateOne": "生成激活码与链接",
   "organization.activation.expiresMeta": "有效期至 {date}。",
-  "organization.activation.copyMessageBody": "您在「{organization}」的 Open Workspace 账号（{email}）已创建。\n\n请直接打开一次性激活链接（有效期至 {expires}）：\n{link}\n\n或在登录页点击「首次激活账号」，输入工作邮箱与激活码：{code}",
+  "organization.activation.copyMessageBody":
+    "您在「{organization}」的 Open Workspace 账号（{email}）已创建。\n\n请直接打开一次性激活链接（有效期至 {expires}）：\n{link}\n\n或在登录页点击「首次激活账号」，输入工作邮箱与激活码：{code}",
   "organization.activation.batchTitle": "批量生成激活码",
   "organization.activation.batchLead": "为 {count, number} 位尚未激活账号的成员生成一次性 8 位激活码和直达激活链接。",
   "organization.activation.includeAlreadyIssued": "同时为 {count, number} 位已有待使用激活码的成员重新签发",
   "organization.activation.noneHaveEmployeeId": "所选成员均未填写工号。",
-  "organization.activation.partialEmployeeIdWarning": "所选 {total, number} 位成员中有 {missing, number} 位未填写工号。只有已登记工号的成员需要验证工号。",
+  "organization.activation.partialEmployeeIdWarning":
+    "所选 {total, number} 位成员中有 {missing, number} 位未填写工号。只有已登记工号的成员需要验证工号。",
   "organization.activation.generateForCount": "为 {count, number} 位成员生成",
   "organization.csv.downloadTemplate": "下载模板 CSV",
   "organization.csv.statCreated": "新建 {count}",

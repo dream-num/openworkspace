@@ -2,23 +2,36 @@ import { createHash } from "node:crypto";
 import { hostname } from "node:os";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { LocalSearchStatus } from "@open-workspace/core/knowledge";
-import { isSearchCorruption, type SearchBatch, type SearchDocument, type SearchEngine } from "@open-workspace/engine-search";
+import {
+  isSearchCorruption,
+  type SearchBatch,
+  type SearchDocument,
+  type SearchEngine,
+} from "@open-workspace/engine-search";
 import type { Authorization, CallerSearchTokens } from "@open-workspace/server-core/authorization";
-import type { IndexCandidate, IndexQuery, KnowledgeRepository, SearchCheckpoint } from "./repository.ts";
 import { hydrate, placeKey, projection } from "./ranker.ts";
+import type { IndexCandidate, IndexQuery, KnowledgeRepository, SearchCheckpoint } from "./repository.ts";
 
 const backend = "local:tantivy:v1";
 const start = { version: 0, key: "" };
 const same = (a: SearchCheckpoint, b: SearchCheckpoint) => a.version === b.version && a.key === b.key;
 const fallback: LocalSearchStatus = { state: "fallback_database", docs: 0, lag: 0, diskBytes: 0 };
 
-export function tantivy(store: KnowledgeRepository, engine: SearchEngine | undefined, authorization: Authorization | undefined,
-  sharedDatabaseDirectory?: string) {
+export function tantivy(
+  store: KnowledgeRepository,
+  engine: SearchEngine | undefined,
+  authorization: Authorization | undefined,
+  sharedDatabaseDirectory?: string,
+) {
   const observed = new Map<string, LocalSearchStatus>();
   // A shared queue can give a job to a machine that cannot see this disk. Each process follows the
   // durable SQL change stream locally. The native writer checks the preceding cursor under its lock.
   const target = sharedDatabaseDirectory
-    ? backend + ":" + createHash("sha256").update(JSON.stringify([hostname(), sharedDatabaseDirectory])).digest("hex")
+    ? backend +
+      ":" +
+      createHash("sha256")
+        .update(JSON.stringify([hostname(), sharedDatabaseDirectory]))
+        .digest("hex")
     : backend;
   const pending = new Set<string>();
   const retrying = new Set<string>();
@@ -37,19 +50,21 @@ export function tantivy(store: KnowledgeRepository, engine: SearchEngine | undef
       const next = pending.values().next().value!;
       pending.delete(next);
       const retry = retrying.delete(next);
-      running = sync(next, stop.signal, retry).catch(() => {
-        observed.set(next, fallback);
-        // A brief file lock can interrupt the last page with no later write to wake it.
-        // Re-read the durable cursor once, then leave persistent failures to the poll.
-        if (!retry && !stop.signal.aborted) {
-          retrying.add(next);
-          pending.add(next);
-        }
-      }).finally(() => {
-        running = undefined;
-        const other = pending.values().next().value;
-        if (other !== undefined) enqueue(other, retrying.has(other) ? debounceMs : 0);
-      });
+      running = sync(next, stop.signal, retry)
+        .catch(() => {
+          observed.set(next, fallback);
+          // A brief file lock can interrupt the last page with no later write to wake it.
+          // Re-read the durable cursor once, then leave persistent failures to the poll.
+          if (!retry && !stop.signal.aborted) {
+            retrying.add(next);
+            pending.add(next);
+          }
+        })
+        .finally(() => {
+          running = undefined;
+          const other = pending.values().next().value;
+          if (other !== undefined) enqueue(other, retrying.has(other) ? debounceMs : 0);
+        });
     }, delay).unref();
   }
 
@@ -145,7 +160,7 @@ export function tantivy(store: KnowledgeRepository, engine: SearchEngine | undef
       const documents: SearchDocument[] = [];
       const resources: string[] = [];
       const acls: Array<NonNullable<SearchBatch["acls"]>[number]> = [];
-      const keys = changes.filter(change => !change.aclOnly).map(change => change.key);
+      const keys = changes.filter((change) => !change.aclOnly).map((change) => change.key);
       const page = keys.length > 1 ? await store.searchExportPage?.(workspace, keys) : undefined;
       const grants = new Map<string, Awaited<ReturnType<typeof projection>>>();
       if (page) {
@@ -154,12 +169,15 @@ export function tantivy(store: KnowledgeRepository, engine: SearchEngine | undef
         const originals = [...page];
         for (let i = 0; i < originals.length; i += 4) {
           signal.throwIfAborted();
-          await Promise.all(originals.slice(i, i + 4).map(async ([key, entries]) => {
-            if (entries.length) grants.set(key, await projection(authorization, entries[0].resource));
-          }));
+          await Promise.all(
+            originals.slice(i, i + 4).map(async ([key, entries]) => {
+              if (entries.length) grants.set(key, await projection(authorization, entries[0].resource));
+            }),
+          );
         }
       }
-      let checkpoint = saved, purge = false;
+      let checkpoint = saved,
+        purge = false;
       // Retain the previous cursor budget for pages with large originals.
       const pendingChanges = !page && keys.length > 1 ? changes.slice(0, 32) : changes;
       for (const change of pendingChanges) {
@@ -176,14 +194,32 @@ export function tantivy(store: KnowledgeRepository, engine: SearchEngine | undef
         resources.push(change.key);
         let after = "";
         for (;;) {
-          const entries = page ? page.get(change.key) ?? [] : await store.searchExport(workspace, change.key, after, 256);
-          if (!entries.length) { if (!after && disk) purge = true; break; }
-          const { allow, labels } = grants.get(change.key) ?? await projection(authorization, entries[0].resource);
+          const entries = page
+            ? (page.get(change.key) ?? [])
+            : await store.searchExport(workspace, change.key, after, 256);
+          if (!entries.length) {
+            if (!after && disk) purge = true;
+            break;
+          }
+          const { allow, labels } = grants.get(change.key) ?? (await projection(authorization, entries[0].resource));
           for (const entry of entries) {
-            documents.push({ pid: entry.id, revision: entry.revision, resource: change.key, version: change.version,
-              type: entry.type, module: entry.module, places: entry.places.map(placeKey), field: entry.field,
-              updatedAt: entry.updatedAt, persons: entry.persons, words: entry.words, aclTokens: allow, labels,
-              entityIds: entry.entityIds, entityTypes: entry.entityTypes });
+            documents.push({
+              pid: entry.id,
+              revision: entry.revision,
+              resource: change.key,
+              version: change.version,
+              type: entry.type,
+              module: entry.module,
+              places: entry.places.map(placeKey),
+              field: entry.field,
+              updatedAt: entry.updatedAt,
+              persons: entry.persons,
+              words: entry.words,
+              aclTokens: allow,
+              labels,
+              entityIds: entry.entityIds,
+              entityTypes: entry.entityTypes,
+            });
           }
           if (page || entries.length < 256) break;
           after = entries.at(-1)!.id;
@@ -206,34 +242,51 @@ export function tantivy(store: KnowledgeRepository, engine: SearchEngine | undef
     if (!engine) return;
     try {
       const { consistent, saved } = await position(workspace);
-      if (!consistent) { enqueue(workspace); return; }
-      if ((await store.searchChanges(workspace, saved, 1)).length) { enqueue(workspace); return; }
+      if (!consistent) {
+        enqueue(workspace);
+        return;
+      }
+      if ((await store.searchChanges(workspace, saved, 1)).length) {
+        enqueue(workspace);
+        return;
+      }
       if (!saved.version) return;
-      return { id: backend, async rank(query: IndexQuery) {
-        const filter = {
-          modules: query.module ? [query.module] : undefined, types: query.type ? [query.type] : undefined,
-          places: query.place ? [placeKey(query.place)] : undefined, field: query.field,
-          persons: query.person ? [query.person.includes("@") ? query.person.toLowerCase() : query.person] : undefined,
-          updatedFrom: query.from, updatedTo: query.to, entityIds: query.about ? [query.about] : undefined,
-          entityTypes: query.entityType ? [query.entityType] : undefined,
-          aclTokens: tokens?.allow, blockedLabels: tokens?.blockedLabels,
-        };
-        const found: IndexCandidate[] = [];
-        let after = query.after && { pid: query.after.id, score: query.after.score };
-        try {
-          while (found.length < query.limit) {
-            const hits = await engine.search(workspace, query.words, filter, query.limit, after);
-            found.push(...await hydrate(store, query, hits));
-            if (hits.length < query.limit) break;
-            after = hits.at(-1);
+      return {
+        id: backend,
+        async rank(query: IndexQuery) {
+          const filter = {
+            modules: query.module ? [query.module] : undefined,
+            types: query.type ? [query.type] : undefined,
+            places: query.place ? [placeKey(query.place)] : undefined,
+            field: query.field,
+            persons: query.person
+              ? [query.person.includes("@") ? query.person.toLowerCase() : query.person]
+              : undefined,
+            updatedFrom: query.from,
+            updatedTo: query.to,
+            entityIds: query.about ? [query.about] : undefined,
+            entityTypes: query.entityType ? [query.entityType] : undefined,
+            aclTokens: tokens?.allow,
+            blockedLabels: tokens?.blockedLabels,
+          };
+          const found: IndexCandidate[] = [];
+          let after = query.after && { pid: query.after.id, score: query.after.score };
+          try {
+            while (found.length < query.limit) {
+              const hits = await engine.search(workspace, query.words, filter, query.limit, after);
+              found.push(...(await hydrate(store, query, hits)));
+              if (hits.length < query.limit) break;
+              after = hits.at(-1);
+            }
+          } catch (error) {
+            if (isSearchCorruption(error)) enqueue(workspace);
+            throw error;
           }
-        } catch (error) {
-          if (isSearchCorruption(error)) enqueue(workspace);
-          throw error;
-        }
-        if ((await store.searchChanges(workspace, saved, 1)).length) throw new Error("The local index changed during the search.");
-        return found.slice(0, query.limit);
-      } };
+          if ((await store.searchChanges(workspace, saved, 1)).length)
+            throw new Error("The local index changed during the search.");
+          return found.slice(0, query.limit);
+        },
+      };
     } catch (error) {
       if (isSearchCorruption(error)) enqueue(workspace);
       return;

@@ -1,7 +1,10 @@
 /** Parse a small Mermaid grammar. Labels are always text. Graph IDs never index an object by user input. */
 export function diagramData(source: string) {
   if (source.length > 5000) return;
-  const lines = source.replaceAll("\r", "").split(/[;\n]/).filter(line => line.trim() && !line.trim().startsWith("%%"));
+  const lines = source
+    .replaceAll("\r", "")
+    .split(/[;\n]/)
+    .filter((line) => line.trim() && !line.trim().startsWith("%%"));
   const header = lines.shift()?.trim();
   const tree = header === "mindmap";
   const direction = /^(?:flowchart|graph)\s+(LR|RL|TD|TB|BT)$/.exec(header ?? "")?.[1];
@@ -45,6 +48,7 @@ export function diagramData(source: string) {
       label = arrow[1] ?? arrow[2] ?? "";
     }
   }
-  if (nodes.size > 24 || !edges.length || edges.length > 36 || [...nodes.values()].some(n => n.label.length > 64)) return;
-  return { nodes: [...nodes.values()], edges, direction: direction === "TD" ? "TB" : direction ?? "LR", tree };
+  if (nodes.size > 24 || !edges.length || edges.length > 36 || [...nodes.values()].some((n) => n.label.length > 64))
+    return;
+  return { nodes: [...nodes.values()], edges, direction: direction === "TD" ? "TB" : (direction ?? "LR"), tree };
 }

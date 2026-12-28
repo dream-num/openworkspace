@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { phoneCodecs, type PhoneCodec } from "@open-workspace/core/phone";
 import { inCall, setInCall } from "@open-workspace/client-core/capture/call-presence";
+import { phoneCodecs, type PhoneCodec } from "@open-workspace/core/phone";
+import { useSyncExternalStore } from "react";
 import { audioConstraints, capture, routeSpeaker } from "./devices";
 import { keptCall } from "./kept";
 
@@ -25,10 +25,31 @@ export interface PhoneCall {
   tones?: boolean;
   ice?: RTCIceServer[];
 }
-export interface PhoneRecord extends PhoneCall { ended?: number; result: string }
-export interface Preview { id: string; number: string; from: string; recipient?: string; line?: string; codec: PhoneCodec; pcma: boolean; ice: RTCIceServer[] }
-export interface ExtensionRequest { recipient: string; number: string; from: string }
-export interface DirectoryExtension { user: string; number: string; internalOnly?: boolean; inactive?: boolean }
+export interface PhoneRecord extends PhoneCall {
+  ended?: number;
+  result: string;
+}
+export interface Preview {
+  id: string;
+  number: string;
+  from: string;
+  recipient?: string;
+  line?: string;
+  codec: PhoneCodec;
+  pcma: boolean;
+  ice: RTCIceServer[];
+}
+export interface ExtensionRequest {
+  recipient: string;
+  number: string;
+  from: string;
+}
+export interface DirectoryExtension {
+  user: string;
+  number: string;
+  internalOnly?: boolean;
+  inactive?: boolean;
+}
 interface Status {
   enabled: boolean;
   ready?: boolean;
@@ -50,7 +71,12 @@ interface View extends Status {
   updated?: number;
 }
 const listeners = new Set<() => void>();
-const subscribe = (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; };
+const subscribe = (notify: () => void) => {
+  listeners.add(notify);
+  return () => {
+    listeners.delete(notify);
+  };
+};
 let state: View = { enabled: false };
 const snapshot = () => state;
 export const usePhone = () => useSyncExternalStore(subscribe, snapshot);
@@ -64,14 +90,18 @@ let pending: { scope: string; number: string; line?: string } | undefined;
 export function takeContactNumber(scope: string) {
   const item = pending;
   if (!item || item.scope !== scope) return "";
-  setTimeout(() => { if (pending === item) pending = undefined; }, 1000);
+  setTimeout(() => {
+    if (pending === item) pending = undefined;
+  }, 1000);
   return item;
 }
 
 let device = "";
 let lastContact = 0;
 let media: { id: string; pc: RTCPeerConnection; audio: HTMLAudioElement; sender: RTCRtpSender } | undefined;
-let epoch = 0, timer: ReturnType<typeof setTimeout> | undefined, mounted = false;
+let epoch = 0,
+  timer: ReturnType<typeof setTimeout> | undefined,
+  mounted = false;
 function control(action: string, id: string, sdp?: string) {
   return callCapability<{ sdp: string }>("rtc.phone.control", { action, id, device, sdp });
 }
@@ -103,7 +133,13 @@ export async function refreshPhone() {
     const previous = state.call?.id ?? media?.id;
     const ended = previous && previous !== status.call?.id;
     if (media && media.id !== status.call?.id && !state.busy) release();
-    update({ ...status, call: status.call, extensions: status.extensions, lines: status.lines, ...(ended ? { lastCall: previous, minimized: false, updated: Date.now() } : {}) });
+    update({
+      ...status,
+      call: status.call,
+      extensions: status.extensions,
+      lines: status.lines,
+      ...(ended ? { lastCall: previous, minimized: false, updated: Date.now() } : {}),
+    });
   } catch {
     if (version === epoch && !state.busy) {
       if (state.call && Date.now() - lastContact > 30000) {
@@ -112,7 +148,8 @@ export async function refreshPhone() {
       } else update({ ready: false });
     }
   } finally {
-    if (mounted && version === epoch) timer = setTimeout(refreshPhone, state.call ? 900 : state.enabled ? 2500 : 60_000);
+    if (mounted && version === epoch)
+      timer = setTimeout(refreshPhone, state.call ? 900 : state.enabled ? 2500 : 60_000);
   }
 }
 
@@ -131,10 +168,13 @@ export function mountPhone(scope: string) {
   };
   const contact = (event: Event) => {
     const value = (event as CustomEvent<unknown>).detail;
-    const { number, line } = typeof value === "string" ? { number: value, line: undefined } : (value ?? {}) as Partial<Preview>;
-    if (typeof number !== "string" || !number || number.length > 48 || line && typeof line !== "string") return;
-    const item = pending = { number, line, scope };
-    setTimeout(() => { if (pending === item) pending = undefined; }, 10000);
+    const { number, line } =
+      typeof value === "string" ? { number: value, line: undefined } : ((value ?? {}) as Partial<Preview>);
+    if (typeof number !== "string" || !number || number.length > 48 || (line && typeof line !== "string")) return;
+    const item = (pending = { number, line, scope });
+    setTimeout(() => {
+      if (pending === item) pending = undefined;
+    }, 10000);
     location.hash = "#/meet/calls";
   };
   window.addEventListener("ows-phone-preview", contact);
@@ -149,7 +189,19 @@ export function mountPhone(scope: string) {
     window.removeEventListener("pagehide", away);
     window.removeEventListener("ows-phone-change", refreshPhone);
     away();
-    update({ enabled: false, scope: undefined, dialing: undefined, cardError: undefined, lastCall: undefined, call: undefined, minimized: false, busy: false, problem: undefined, extensions: [], lines: [] });
+    update({
+      enabled: false,
+      scope: undefined,
+      dialing: undefined,
+      cardError: undefined,
+      lastCall: undefined,
+      call: undefined,
+      minimized: false,
+      busy: false,
+      problem: undefined,
+      extensions: [],
+      lines: [],
+    });
   };
 }
 
@@ -161,9 +213,11 @@ export async function hangUp() {
   if (!state.call || state.busy) return;
   const { id } = state.call;
   update({ busy: true });
-  try { await control(media ? "end" : "decline", id); }
-  catch { update({ problem: "failure" }); }
-  finally {
+  try {
+    await control(media ? "end" : "decline", id);
+  } catch {
+    update({ problem: "failure" });
+  } finally {
     release();
     update({ call: undefined, minimized: false, busy: false, updated: Date.now() });
     await refreshPhone();
@@ -176,8 +230,9 @@ export async function changePhone(action: "hold" | "resume" | "transfer", target
   try {
     await callCapability("rtc.phone.control", { id: media.id, action, target, device });
     if (action === "transfer") release();
-  } catch { update({ problem: action === "transfer" ? "transferFailed" : "failure" }); }
-  finally {
+  } catch {
+    update({ problem: action === "transfer" ? "transferFailed" : "failure" });
+  } finally {
     update({ busy: false });
     await refreshPhone();
   }
@@ -186,27 +241,35 @@ export async function changePhone(action: "hold" | "resume" | "transfer", target
 function preferAudio(transceiver: RTCRtpTransceiver, codec: PhoneCodec) {
   const accepted = codec === "auto" ? phoneCodecs.slice(1) : [codec];
   const supported = RTCRtpSender.getCapabilities("audio")?.codecs ?? [];
-  const audio = accepted.flatMap(name => supported.filter(c => c.mimeType.toLowerCase() === "audio/" + name));
+  const audio = accepted.flatMap((name) => supported.filter((c) => c.mimeType.toLowerCase() === "audio/" + name));
   if (!audio.length) return false;
-  const tones = supported.filter(c => c.mimeType.toLowerCase() === "audio/telephone-event" && c.clockRate === 8000);
+  const tones = supported.filter((c) => c.mimeType.toLowerCase() === "audio/telephone-event" && c.clockRate === 8000);
   transceiver.setCodecPreferences([...audio, ...tones]);
   return true;
 }
 
 async function gather(peer: RTCPeerConnection) {
   await peer.setLocalDescription(await peer.createOffer());
-  if (peer.iceGatheringState !== "complete") await new Promise<void>(resolve => {
-    const stop = setTimeout(resolve, 3500);
-    peer.onicecandidate = event => { if (!event.candidate) { clearTimeout(stop); resolve(); } };
-  });
+  if (peer.iceGatheringState !== "complete")
+    await new Promise<void>((resolve) => {
+      const stop = setTimeout(resolve, 3500);
+      peer.onicecandidate = (event) => {
+        if (!event.candidate) {
+          clearTimeout(stop);
+          resolve();
+        }
+      };
+    });
 }
 
 function watch(peer: RTCPeerConnection, audio: HTMLAudioElement) {
-  peer.ontrack = event => {
+  peer.ontrack = (event) => {
     audio.srcObject = new MediaStream([event.track]);
     void audio.play().catch(() => update({ problem: "audio" }));
   };
-  peer.onconnectionstatechange = () => { if (media?.pc === peer && peer.connectionState === "failed") void hangUp(); };
+  peer.onconnectionstatechange = () => {
+    if (media?.pc === peer && peer.connectionState === "failed") void hangUp();
+  };
 }
 
 // The far end chose another offered format. Reuse the microphone and the SIP dialog.
@@ -246,11 +309,21 @@ export function dismissCardError() {
 
 export async function connectPhone(request: Preview | PhoneCall | ExtensionRequest) {
   if (state.busy) return;
-  if (media || inCall() || keptCall.get()) { update({ problem: "occupied" }); return; }
+  if (media || inCall() || keptCall.get()) {
+    update({ problem: "occupied" });
+    return;
+  }
   const owner = device;
   const extension = "id" in request ? undefined : request;
   if (extension && (!mounted || !state.ready || !state.enabled || state.call)) return;
-  update({ busy: true, dialing: extension?.recipient, cardError: undefined, problem: undefined, lastCall: undefined, muted: false });
+  update({
+    busy: true,
+    dialing: extension?.recipient,
+    cardError: undefined,
+    problem: undefined,
+    lastCall: undefined,
+    muted: false,
+  });
   let stream: MediaStream | undefined, pc: RTCPeerConnection | undefined;
   let id: string | undefined;
   try {
@@ -261,24 +334,38 @@ export async function connectPhone(request: Preview | PhoneCall | ExtensionReque
       target = await previewPhone(request.number);
       if (!mounted || device !== owner) return;
       // An extension may have changed hands or now match an office line. Never follow that route.
-      if (target.line || target.recipient !== request.recipient || target.number !== request.number || target.from !== request.from) {
+      if (
+        target.line ||
+        target.recipient !== request.recipient ||
+        target.number !== request.number ||
+        target.from !== request.from
+      ) {
         update({ problem: "extensionUnavailable" });
         return;
       }
-      if (state.call || inCall() || keptCall.get()) { update({ problem: "occupied" }); return; }
+      if (state.call || inCall() || keptCall.get()) {
+        update({ problem: "occupied" });
+        return;
+      }
     }
     const incoming = "incoming" in target;
     id = target.id;
     const result = await capture({ audio: audioConstraints(), video: false });
     stream = result.stream;
-    if (!stream) { update({ problem: "mic" }); return; }
+    if (!stream) {
+      update({ problem: "mic" });
+      return;
+    }
     if (!mounted || device !== owner || inCall()) return;
-    const peer = pc = new RTCPeerConnection({ iceServers: target.ice ?? [] });
+    const peer = (pc = new RTCPeerConnection({ iceServers: target.ice ?? [] }));
     const audio = document.createElement("audio");
     audio.autoplay = true;
     watch(peer, audio);
     const transceiver = peer.addTransceiver(stream.getAudioTracks()[0], { direction: "sendrecv" });
-    if (!preferAudio(transceiver, target.codec)) { update({ problem: "codec" }); return; }
+    if (!preferAudio(transceiver, target.codec)) {
+      update({ problem: "codec" });
+      return;
+    }
     await gather(peer);
     if (!mounted || device !== owner || inCall() || keptCall.get()) return;
     const response = await control(incoming ? "answer" : "start", id, peer.localDescription?.sdp);
@@ -299,7 +386,10 @@ export async function connectPhone(request: Preview | PhoneCall | ExtensionReque
     }
     update({ problem: "failure", updated: Date.now() });
   } finally {
-    if (!media || media.pc !== pc) { stream?.getTracks().forEach(track => track.stop()); pc?.close(); }
+    if (!media || media.pc !== pc) {
+      stream?.getTracks().forEach((track) => track.stop());
+      pc?.close();
+    }
     if (mounted && device === owner) {
       update({ busy: false, dialing: undefined, cardError: extension ? state.problem : undefined });
       await refreshPhone();
@@ -322,7 +412,10 @@ export async function selectSpeaker(id: string) {
 
 export function toggleMute() {
   const track = media?.sender.track;
-  if (track) { track.enabled = !track.enabled; update({ muted: !track.enabled }); }
+  if (track) {
+    track.enabled = !track.enabled;
+    update({ muted: !track.enabled });
+  }
 }
 
 export async function selectMicrophone(id: string) {
@@ -330,15 +423,24 @@ export async function selectMicrophone(id: string) {
   if (!sender) return;
   const { stream } = await capture({ audio: audioConstraints(id) });
   const track = stream?.getAudioTracks()[0];
-  if (sender !== media?.sender) { track?.stop(); return; }
-  if (!track) { update({ problem: "mic" }); return; }
+  if (sender !== media?.sender) {
+    track?.stop();
+    return;
+  }
+  if (!track) {
+    update({ problem: "mic" });
+    return;
+  }
   try {
     const old = sender.track;
     track.enabled = !state.muted;
     await sender.replaceTrack(track);
     old?.stop();
     if (state.problem === "mic") update({ problem: undefined });
-  } catch { track.stop(); update({ problem: "mic" }); }
+  } catch {
+    track.stop();
+    update({ problem: "mic" });
+  }
 }
 
 export function tone(key: string) {

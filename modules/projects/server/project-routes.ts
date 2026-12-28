@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { API } from "@open-workspace/core/api";
-import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
 import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
 import { contextFor, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ServerContext } from "@open-workspace/server-core/module";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 /*
  * Authenticated HTTP routes for Project access, Projects, Asynchronous Advisor,
@@ -75,160 +75,204 @@ export function registerGoalRoutes(options: {
 
   // --- Shared Project access ---
 
-  app.get(`${API}/projects/identity/me`, {
-    preHandler: allow("read", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Read caller's live Project access snapshot" },
-  }, async (request, reply) => {
-    try {
-      return await exec(request, PROJECT_CAPABILITIES.identityMe, {});
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.get(
+    `${API}/projects/identity/me`,
+    {
+      preHandler: allow("read", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Read caller's live Project access snapshot" },
+    },
+    async (request, reply) => {
+      try {
+        return await exec(request, PROJECT_CAPABILITIES.identityMe, {});
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
   // --- Projects collection ---
 
-  app.get<{ Querystring: { state?: string; role?: string; scope?: string; memberId?: string; limit?: string } }>(`${API}/projects/p`, {
-    preHandler: allow("read", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "List Projects visible to caller (mine, shared, or team)" },
-  }, async (request, reply) => {
-    try {
-      const q = request.query;
-      const limit = q.limit ? Number(q.limit) : undefined;
-      return await exec(request, PROJECT_CAPABILITIES.goalList, {
-        ...(q.state ? { state: q.state } : {}),
-        ...(q.role ? { role: q.role } : {}),
-        ...(q.scope ? { scope: q.scope } : {}),
-        ...(q.memberId ? { memberId: q.memberId } : {}),
-        ...(limit && Number.isFinite(limit) ? { limit: Math.trunc(limit) } : {}),
-      });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.get<{ Querystring: { state?: string; role?: string; scope?: string; memberId?: string; limit?: string } }>(
+    `${API}/projects/p`,
+    {
+      preHandler: allow("read", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "List Projects visible to caller (mine, shared, or team)" },
+    },
+    async (request, reply) => {
+      try {
+        const q = request.query;
+        const limit = q.limit ? Number(q.limit) : undefined;
+        return await exec(request, PROJECT_CAPABILITIES.goalList, {
+          ...(q.state ? { state: q.state } : {}),
+          ...(q.role ? { role: q.role } : {}),
+          ...(q.scope ? { scope: q.scope } : {}),
+          ...(q.memberId ? { memberId: q.memberId } : {}),
+          ...(limit && Number.isFinite(limit) ? { limit: Math.trunc(limit) } : {}),
+        });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
-  app.post<{ Body: Record<string, unknown> }>(`${API}/projects/p`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Create a Project" },
-  }, async (request, reply) => {
-    try {
-      const created = await exec(request, PROJECT_CAPABILITIES.goalCreate, asPlainBody(request.body));
-      return reply.code(201).send(created);
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.post<{ Body: Record<string, unknown> }>(
+    `${API}/projects/p`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Create a Project" },
+    },
+    async (request, reply) => {
+      try {
+        const created = await exec(request, PROJECT_CAPABILITIES.goalCreate, asPlainBody(request.body));
+        return reply.code(201).send(created);
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
   // --- Single Project ---
 
-  app.get<{ Params: { projectId: string } }>(`${API}/projects/p/:projectId`, {
-    preHandler: allow("read", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Get a Project" },
-  }, async (request, reply) => {
-    try {
-      return await exec(request, PROJECT_CAPABILITIES.goalGet, { projectId: request.params.projectId });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.get<{ Params: { projectId: string } }>(
+    `${API}/projects/p/:projectId`,
+    {
+      preHandler: allow("read", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Get a Project" },
+    },
+    async (request, reply) => {
+      try {
+        return await exec(request, PROJECT_CAPABILITIES.goalGet, { projectId: request.params.projectId });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
-  app.patch<{ Params: { projectId: string }; Body: Record<string, unknown> }>(`${API}/projects/p/:projectId`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Update a Project" },
-  }, async (request, reply) => {
-    try {
-      return await exec(request, PROJECT_CAPABILITIES.goalUpdate, {
-        ...asPlainBody(request.body),
-        projectId: request.params.projectId,
-      });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.patch<{ Params: { projectId: string }; Body: Record<string, unknown> }>(
+    `${API}/projects/p/:projectId`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Update a Project" },
+    },
+    async (request, reply) => {
+      try {
+        return await exec(request, PROJECT_CAPABILITIES.goalUpdate, {
+          ...asPlainBody(request.body),
+          projectId: request.params.projectId,
+        });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
-  app.put<{ Params: { projectId: string }; Body: Record<string, unknown> }>(`${API}/projects/p/:projectId/participants`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Set participants and roles on a Project" },
-  }, async (request, reply) => {
-    try {
-      return await exec(request, PROJECT_CAPABILITIES.goalParticipantsSet, {
-        ...asPlainBody(request.body),
-        projectId: request.params.projectId,
-      });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.put<{ Params: { projectId: string }; Body: Record<string, unknown> }>(
+    `${API}/projects/p/:projectId/participants`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Set participants and roles on a Project" },
+    },
+    async (request, reply) => {
+      try {
+        return await exec(request, PROJECT_CAPABILITIES.goalParticipantsSet, {
+          ...asPlainBody(request.body),
+          projectId: request.params.projectId,
+        });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
-  app.post<{ Params: { projectId: string }; Body: Record<string, unknown> }>(`${API}/projects/p/:projectId/bindings`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Bind a workspace resource to a Project" },
-  }, async (request, reply) => {
-    try {
-      const bound = await exec(request, PROJECT_CAPABILITIES.goalBind, {
-        ...asPlainBody(request.body),
-        projectId: request.params.projectId,
-      });
-      return reply.code(201).send(bound);
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.post<{ Params: { projectId: string }; Body: Record<string, unknown> }>(
+    `${API}/projects/p/:projectId/bindings`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Bind a workspace resource to a Project" },
+    },
+    async (request, reply) => {
+      try {
+        const bound = await exec(request, PROJECT_CAPABILITIES.goalBind, {
+          ...asPlainBody(request.body),
+          projectId: request.params.projectId,
+        });
+        return reply.code(201).send(bound);
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
-  app.delete<{ Params: { projectId: string }; Body: Record<string, unknown> }>(`${API}/projects/p/:projectId/bindings`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Unbind a workspace resource from a Project" },
-  }, async (request, reply) => {
-    try {
-      return await exec(request, PROJECT_CAPABILITIES.goalUnbind, {
-        ...asPlainBody(request.body),
-        projectId: request.params.projectId,
-      });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.delete<{ Params: { projectId: string }; Body: Record<string, unknown> }>(
+    `${API}/projects/p/:projectId/bindings`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Unbind a workspace resource from a Project" },
+    },
+    async (request, reply) => {
+      try {
+        return await exec(request, PROJECT_CAPABILITIES.goalUnbind, {
+          ...asPlainBody(request.body),
+          projectId: request.params.projectId,
+        });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
-  app.post<{ Params: { projectId: string }; Body: Record<string, unknown> }>(`${API}/projects/p/:projectId/archive`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Archive a completed Project" },
-  }, async (request, reply) => {
-    try {
-      return await exec(request, PROJECT_CAPABILITIES.goalArchive, {
-        ...asPlainBody(request.body),
-        projectId: request.params.projectId,
-      });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.post<{ Params: { projectId: string }; Body: Record<string, unknown> }>(
+    `${API}/projects/p/:projectId/archive`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Archive a completed Project" },
+    },
+    async (request, reply) => {
+      try {
+        return await exec(request, PROJECT_CAPABILITIES.goalArchive, {
+          ...asPlainBody(request.body),
+          projectId: request.params.projectId,
+        });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
-  app.post<{ Params: { projectId: string }; Body: Record<string, unknown> }>(`${API}/projects/p/:projectId/reopen`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Reopen an archived Project" },
-  }, async (request, reply) => {
-    try {
-      return await exec(request, PROJECT_CAPABILITIES.goalReopen, {
-        ...asPlainBody(request.body),
-        projectId: request.params.projectId,
-      });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.post<{ Params: { projectId: string }; Body: Record<string, unknown> }>(
+    `${API}/projects/p/:projectId/reopen`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Reopen an archived Project" },
+    },
+    async (request, reply) => {
+      try {
+        return await exec(request, PROJECT_CAPABILITIES.goalReopen, {
+          ...asPlainBody(request.body),
+          projectId: request.params.projectId,
+        });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
   // --- Asynchronous Project Advisor ---
 
-  app.post<{ Params: { projectId: string } }>(`${API}/projects/p/:projectId/advisor/run`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Run the Project Advisor on a Project" },
-  }, async (request, reply) => {
-    try {
-      return await exec(request, PROJECT_CAPABILITIES.advisorRun, { projectId: request.params.projectId });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.post<{ Params: { projectId: string } }>(
+    `${API}/projects/p/:projectId/advisor/run`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Run the Project Advisor on a Project" },
+    },
+    async (request, reply) => {
+      try {
+        return await exec(request, PROJECT_CAPABILITIES.advisorRun, { projectId: request.params.projectId });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
   app.get<{ Params: { projectId: string }; Querystring: { status?: string } }>(
     `${API}/projects/p/:projectId/advisor/findings`,
@@ -269,20 +313,24 @@ export function registerGoalRoutes(options: {
 
   // --- Project Reminders ---
 
-  app.post<{ Params: { projectId: string }; Body: Record<string, unknown> }>(`${API}/projects/p/:projectId/watches`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Create a reminder on a Project" },
-  }, async (request, reply) => {
-    try {
-      const watch = await exec(request, PROJECT_CAPABILITIES.watchCreate, {
-        ...asPlainBody(request.body),
-        projectId: request.params.projectId,
-      });
-      return reply.code(201).send(watch);
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.post<{ Params: { projectId: string }; Body: Record<string, unknown> }>(
+    `${API}/projects/p/:projectId/watches`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Create a reminder on a Project" },
+    },
+    async (request, reply) => {
+      try {
+        const watch = await exec(request, PROJECT_CAPABILITIES.watchCreate, {
+          ...asPlainBody(request.body),
+          projectId: request.params.projectId,
+        });
+        return reply.code(201).send(watch);
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
   app.get<{ Params: { projectId: string }; Querystring: { status?: string } }>(
     `${API}/projects/p/:projectId/watches`,
@@ -302,16 +350,20 @@ export function registerGoalRoutes(options: {
     },
   );
 
-  app.post<{ Params: { projectId: string } }>(`${API}/projects/p/:projectId/watches/evaluate`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: { tags: ["projects"], summary: "Evaluate reminderes on a Project" },
-  }, async (request, reply) => {
-    try {
-      return await exec(request, PROJECT_CAPABILITIES.watchEvaluate, { projectId: request.params.projectId });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+  app.post<{ Params: { projectId: string } }>(
+    `${API}/projects/p/:projectId/watches/evaluate`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: { tags: ["projects"], summary: "Evaluate reminderes on a Project" },
+    },
+    async (request, reply) => {
+      try {
+        return await exec(request, PROJECT_CAPABILITIES.watchEvaluate, { projectId: request.params.projectId });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
   app.post<{ Params: { projectId: string; watchId: string } }>(
     `${API}/projects/p/:projectId/watches/:watchId/dismiss`,
@@ -410,7 +462,10 @@ export function registerGoalRoutes(options: {
     `${API}/projects/p/:projectId/shares`,
     {
       preHandler: allow("write", { pipeline: true }),
-      schema: { tags: ["projects"], summary: "Share a Project with a user, group, or department via unified authorization" },
+      schema: {
+        tags: ["projects"],
+        summary: "Share a Project with a user, group, or department via unified authorization",
+      },
     },
     async (request, reply) => {
       try {

@@ -25,9 +25,7 @@ export interface OutcomeLadderRepository extends OutcomeLadderStore {
   atomically<T>(work: (store: OutcomeLadderStore) => Promise<T>): Promise<T>;
 }
 
-export function outcomeLadderFromCrossSystem(
-  repo: CrossSystemOutcomesRepository | undefined,
-): OutcomeLadderRepository {
+export function outcomeLadderFromCrossSystem(repo: CrossSystemOutcomesRepository | undefined): OutcomeLadderRepository {
   return repo ?? memoryCrossSystemOutcomes();
 }
 

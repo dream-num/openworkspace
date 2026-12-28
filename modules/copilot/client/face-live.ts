@@ -1,6 +1,6 @@
-import { mountAvatar, type AvatarOptions, type MountedAvatar } from "open-bot-avatar/dom";
-import { shapeDefinition } from "@open-workspace/copilot-contracts/shapes";
 import type { AgentFace, FaceMood, FaceState } from "@open-workspace/copilot-contracts";
+import { shapeDefinition } from "@open-workspace/copilot-contracts/shapes";
+import { mountAvatar, type AvatarOptions, type MountedAvatar } from "open-bot-avatar/dom";
 
 /*
  * The living face (decision 0061, points 4 and 6): Open Bot Avatar's canvas renderer, loaded by `import()` from
@@ -9,13 +9,23 @@ import type { AgentFace, FaceMood, FaceState } from "@open-workspace/copilot-con
  */
 
 /** What the package is told of a face, its state and its mood. */
-export const optionsOf = (face: AgentFace, state: FaceState, mood: FaceMood): Partial<AvatarOptions> =>
-  ({ definition: shapeDefinition(face.shape), color: face.color, eyeColor: face.eyes, state, mood });
+export const optionsOf = (face: AgentFace, state: FaceState, mood: FaceMood): Partial<AvatarOptions> => ({
+  definition: shapeDefinition(face.shape),
+  color: face.color,
+  eyeColor: face.eyes,
+  state,
+  mood,
+});
 
 /**
  * Mounts the living face in `host`, which the package fills. The host is decorative (`label: ""`): the face component
  * around it is the picture, named by the agent's label.
  */
 export function mountFace(host: HTMLElement, face: AgentFace, state: FaceState, mood: FaceMood): MountedAvatar {
-  return mountAvatar(host, { ...optionsOf(face, state, mood), definition: shapeDefinition(face.shape), followPointer: true, label: "" });
+  return mountAvatar(host, {
+    ...optionsOf(face, state, mood),
+    definition: shapeDefinition(face.shape),
+    followPointer: true,
+    label: "",
+  });
 }

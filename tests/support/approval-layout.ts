@@ -22,13 +22,13 @@ export async function expectReview(surface: Locator, version?: number) {
   await expect(host.locator("canvas:visible, [data-pdf-scroll-container]:visible").first()).toBeVisible();
   await host.evaluate(async () => {
     await document.fonts.ready;
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
   return Number(await canvas.getAttribute("data-version"));
 }
 
 export async function captureApproval(page: Page, name: string, surface: Locator) {
   await expect(surface).toBeVisible();
-  await expect.poll(() => surface.evaluate(node => node.scrollWidth - node.clientWidth), name).toBeLessThanOrEqual(1);
+  await expect.poll(() => surface.evaluate((node) => node.scrollWidth - node.clientWidth), name).toBeLessThanOrEqual(1);
   await test.info().attach(name, { body: await page.screenshot({ animations: "disabled" }), contentType: "image/png" });
 }

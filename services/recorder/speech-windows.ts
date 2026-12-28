@@ -10,12 +10,14 @@ const overlapMs = 30_000;
 
 /** Join the actual subprocess even when its work is cancelled during service shutdown. */
 function finished(child: ChildProcess, signal?: AbortSignal) {
-  const stop = () => { child.kill("SIGKILL"); };
-  return new Promise<boolean>(resolve => {
+  const stop = () => {
+    child.kill("SIGKILL");
+  };
+  return new Promise<boolean>((resolve) => {
     signal?.addEventListener("abort", stop, { once: true });
     if (signal?.aborted) stop();
     child.once("error", () => undefined); // A failed spawn also emits close.
-    child.once("close", code => {
+    child.once("close", (code) => {
       signal?.removeEventListener("abort", stop);
       resolve(code === 0);
     });
@@ -28,10 +30,17 @@ async function channelsOf(path: string) {
     const bytes = Buffer.alloc(512);
     const { bytesRead } = await source.read(bytes);
     const header = 27 + bytes[26];
-    if (bytesRead < header + 19 || bytes.toString("ascii", 0, 4) !== "OggS" || bytes.toString("ascii", header, header + 8) !== "OpusHead") return;
+    if (
+      bytesRead < header + 19 ||
+      bytes.toString("ascii", 0, 4) !== "OggS" ||
+      bytes.toString("ascii", header, header + 8) !== "OpusHead"
+    )
+      return;
     const channels = bytes[header + 9];
     if (channels === 1 || channels === 2) return channels;
-  } finally { await source.close(); }
+  } finally {
+    await source.close();
+  }
 }
 
 async function writeAt(file: FileHandle, bytes: Buffer, at: number) {
@@ -56,41 +65,104 @@ async function retainTail(file: FileHandle, drop: number, size: number) {
 }
 
 /** Decode sequentially once so each cut and overlap uses the original playback clock, even across Ogg seek discontinuities. */
-export async function prepareSpeechWindows(ffmpeg: string, folder: string, input: RecorderObject,
-  inspect: (folder: string, name: string, mediaType: string) => Promise<RecorderObject>, signal?: AbortSignal): Promise<RecorderTrackResult["speechWindows"]> {
+export async function prepareSpeechWindows(
+  ffmpeg: string,
+  folder: string,
+  input: RecorderObject,
+  inspect: (folder: string, name: string, mediaType: string) => Promise<RecorderObject>,
+  signal?: AbortSignal,
+): Promise<RecorderTrackResult["speechWindows"]> {
   if (input.mediaType !== "audio/ogg" || (input.size <= byteLimit && input.durationMs <= requestLimitMs)) return;
   signal?.throwIfAborted();
-  const source = join(folder, input.name), channels = await channelsOf(source);
+  const source = join(folder, input.name),
+    channels = await channelsOf(source);
   if (!channels) return;
-  const bytesPerMs = 48 * channels * 3, scratch = join(folder, input.name + ".speech.pcm");
+  const bytesPerMs = 48 * channels * 3,
+    scratch = join(folder, input.name + ".speech.pcm");
   const file = await open(scratch, "w+", 0o600);
-  const child = spawn(ffmpeg, ["-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file", "-f", "ogg", "-i", source, "-map", "0:a:0", "-ar", "48000", "-f", "s24le", "pipe:1"],
-    { stdio: ["ignore", "pipe", "ignore"] });
+  const child = spawn(
+    ffmpeg,
+    [
+      "-nostdin",
+      "-v",
+      "error",
+      "-xerror",
+      "-protocol_whitelist",
+      "file",
+      "-f",
+      "ogg",
+      "-i",
+      source,
+      "-map",
+      "0:a:0",
+      "-ar",
+      "48000",
+      "-f",
+      "s24le",
+      "pipe:1",
+    ],
+    { stdio: ["ignore", "pipe", "ignore"] },
+  );
   const ended = finished(child, signal);
   const generated = new Set<string>();
   let complete = false;
   const entries: NonNullable<RecorderTrackResult["speechWindows"]>["entries"] = [];
-  let startMs = 0, size = 0, total = 0;
+  let startMs = 0,
+    size = 0,
+    total = 0;
   async function emit() {
     let frames = size / (3 * channels!);
-    if (!Number.isSafeInteger(frames) || frames < 1) throw new Error("The decoded microphone did not end on a complete sample.");
+    if (!Number.isSafeInteger(frames) || frames < 1)
+      throw new Error("The decoded microphone did not end on a complete sample.");
     const name = input.name + ".speech." + entries.length + ".flac";
     for (;;) {
       signal?.throwIfAborted();
       const path = join(folder, name);
       generated.add(path);
-      const encoder = spawn(ffmpeg, ["-nostdin", "-v", "error", "-y", "-f", "s24le", "-ar", "48000", "-ac", String(channels), "-i", scratch,
-        "-af", `atrim=end_sample=${frames}`, "-map_metadata", "-1", "-c:a", "flac", "-compression_level", "3", "-fs", String(byteLimit + 1), path], { stdio: "ignore" });
-      if (!await finished(encoder, signal)) throw new Error("Encoding the microphone window failed.");
+      const encoder = spawn(
+        ffmpeg,
+        [
+          "-nostdin",
+          "-v",
+          "error",
+          "-y",
+          "-f",
+          "s24le",
+          "-ar",
+          "48000",
+          "-ac",
+          String(channels),
+          "-i",
+          scratch,
+          "-af",
+          `atrim=end_sample=${frames}`,
+          "-map_metadata",
+          "-1",
+          "-c:a",
+          "flac",
+          "-compression_level",
+          "3",
+          "-fs",
+          String(byteLimit + 1),
+          path,
+        ],
+        { stdio: "ignore" },
+      );
+      if (!(await finished(encoder, signal))) throw new Error("Encoding the microphone window failed.");
       const object = await inspect(folder, name, "audio/flac");
       // FFmpeg can stop at -fs before completing a playable FLAC header. Retry that cut at a smaller size.
-      if (object.size > byteLimit || (object.durationMs < Math.round(frames / 48) && object.size >= byteLimit - 65536)) {
+      if (
+        object.size > byteLimit ||
+        (object.durationMs < Math.round(frames / 48) && object.size >= byteLimit - 65536)
+      ) {
         frames = Math.floor(frames / 96) * 48;
-        if (frames <= overlapMs * 48) throw new Error("The overlapping microphone window exceeds the provider's byte limit.");
+        if (frames <= overlapMs * 48)
+          throw new Error("The overlapping microphone window exceeds the provider's byte limit.");
         continue;
       }
       if (!object.playable) throw new Error("The prepared microphone window did not decode.");
-      if (object.durationMs !== Math.round(frames / 48)) throw new Error("The encoded microphone window changed its duration.");
+      if (object.durationMs !== Math.round(frames / 48))
+        throw new Error("The encoded microphone window changed its duration.");
       entries.push({ startMs, object });
       return frames * 3 * channels!;
     }
@@ -113,7 +185,7 @@ export async function prepareSpeechWindows(ffmpeg: string, folder: string, input
         offset += length;
       }
     }
-    if (!await ended || !size) return;
+    if (!(await ended) || !size) return;
     for (;;) {
       const used = await emit();
       if (used === size) break;
@@ -125,7 +197,9 @@ export async function prepareSpeechWindows(ffmpeg: string, folder: string, input
   } finally {
     if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
     await ended;
-    try { await file.close(); } finally {
+    try {
+      await file.close();
+    } finally {
       await rm(scratch, { force: true });
       if (!complete) for (const path of generated) await rm(path, { force: true });
     }

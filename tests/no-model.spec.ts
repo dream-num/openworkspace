@@ -1,7 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openAccountSettings } from "./support/workspace";
+import {
+  api,
+  call,
+  closeAccounts,
+  PAGE,
+  prepareAccounts,
+  visit,
+  workIn,
+  workTogetherInNewOrganization,
+} from "./support/accounts";
 import { expandAdmin, openAdminPage } from "./support/admin";
-import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn, workTogetherInNewOrganization } from "./support/accounts";
+import { openAccountSettings } from "./support/workspace";
 
 /*
  * Work without a model (AP7; AGP-072, AGP-073, AGP-AT-01), as a person sees it. In an organization of her own, where
@@ -11,44 +20,71 @@ import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn, workTog
  * scenario, over HTTP and MCP on both databases, is apps/api/src/no-model.test.ts.
  */
 
-const form = (values: Record<string, string>) => ({ headers: { "Content-Type": "application/x-www-form-urlencoded" }, data: new URLSearchParams(values).toString() });
+const form = (values: Record<string, string>) => ({
+  headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  data: new URLSearchParams(values).toString(),
+});
 const DEVICE = "urn:ietf:params:oauth:grant-type:device_code";
 
 let accounts: Page[];
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Grace Hopper"); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Grace Hopper");
+});
 test.afterAll(() => closeAccounts(accounts));
 
 /** An outside agent Hedy connects in one organization with the device flow, granted what its scopes cover. */
 async function connect(hedy: Page, name: string, workspace: string) {
-  const { client_id: client } = await (await hedy.request.post(api("oauth/register"), { data: { client_name: name, grant_types: [DEVICE, "refresh_token"] } })).json() as { client_id: string };
-  const device = await (await hedy.request.post(api("oauth/device"), form({ client_id: client, scope: "read write" }))).json() as { device_code: string; user_code: string };
+  const { client_id: client } = (await (
+    await hedy.request.post(api("oauth/register"), {
+      data: { client_name: name, grant_types: [DEVICE, "refresh_token"] },
+    })
+  ).json()) as { client_id: string };
+  const device = (await (
+    await hedy.request.post(api("oauth/device"), form({ client_id: client, scope: "read write" }))
+  ).json()) as { device_code: string; user_code: string };
   const own = { headers: { origin: PAGE } };
-  const asked = await (await hedy.request.post(api("oauth/request"), { ...own, data: { userCode: device.user_code, workspace } })).json() as { person: { id: string }; workspace: { id: string } };
+  const asked = (await (
+    await hedy.request.post(api("oauth/request"), { ...own, data: { userCode: device.user_code, workspace } })
+  ).json()) as { person: { id: string }; workspace: { id: string } };
   expect(asked.workspace.id).toBe(workspace);
-  const approved = await hedy.request.post(api("oauth/consent"), { ...own, data: { userCode: device.user_code, approve: true, account: asked.person.id, workspace } });
+  const approved = await hedy.request.post(api("oauth/consent"), {
+    ...own,
+    data: { userCode: device.user_code, approve: true, account: asked.person.id, workspace },
+  });
   expect(approved.ok(), await approved.text()).toBe(true);
-  const tokens = await (await hedy.request.post(api("oauth/token"), form({ grant_type: DEVICE, client_id: client, device_code: device.device_code }))).json() as { access_token: string };
+  const tokens = (await (
+    await hedy.request.post(
+      api("oauth/token"),
+      form({ grant_type: DEVICE, client_id: client, device_code: device.device_code }),
+    )
+  ).json()) as { access_token: string };
   return tokens.access_token;
 }
 
-test("an outside agent makes a sheet where no model is configured; only a direct Copilot link shows why it cannot answer, and no model was called", async ({ browser }) => {
+test("an outside agent makes a sheet where no model is configured; only a direct Copilot link shows why it cannot answer, and no model was called", async ({
+  browser,
+}) => {
   const [hedy] = accounts;
   const stamp = Date.now();
   const name = `OpenClaw ${stamp}`;
   const sheetName = `Totals ${stamp}`;
   // An organization of her own: nothing in it was ever turned on, so nothing in it can call a model.
-  const made = await call<{ id: string }>(hedy, "organization.organization.create", { name: `Without a model ${stamp}` });
+  const made = await call<{ id: string }>(hedy, "organization.organization.create", {
+    name: `Without a model ${stamp}`,
+  });
   try {
     await workIn(hedy, made.id);
     const features = await call<{ features: { id: string; enabled: boolean }[] }>(hedy, "models.feature.list");
     expect(features.features.filter((feature) => feature.enabled)).toEqual([]);
 
     // Her agent makes the sheet and reads back the sum, through the HTTP API with its own token.
-    const agent = (await browser.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${await connect(hedy, name, made.id)}` } })).request;
+    const agent = (
+      await browser.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${await connect(hedy, name, made.id)}` } })
+    ).request;
     const run = async <T>(id: string, input: object): Promise<T> => {
       const answer = await agent.post(api(`capabilities/${id}`), { data: input });
       expect(answer.ok(), await answer.text()).toBe(true);
-      return await answer.json() as T;
+      return (await answer.json()) as T;
     };
     const { id: sheet } = await run<{ id: string }>("office.document.create", { kind: "sheet", name: sheetName });
     await run("office.sheet.write", { id: sheet, cell: "A1", rows: [[12], [34], ["=SUM(A1:A2)"]] });
@@ -61,7 +97,10 @@ test("an outside agent makes a sheet where no model is configured; only a direct
     await expect(hedy.getByRole("heading", { name: "Permissions & approvals", level: 1 })).toBeVisible();
     await expect(hedy.getByRole("region", { name, exact: true })).toBeVisible();
     await hedy.getByRole("link", { name: "Activity log", exact: true }).click();
-    const did = hedy.getByRole("list", { name: "Activity log", exact: true }).locator(".ma-task").filter({ hasText: name });
+    const did = hedy
+      .getByRole("list", { name: "Activity log", exact: true })
+      .locator(".ma-task")
+      .filter({ hasText: name });
     await expect(did.first().locator("summary")).toContainText(`${name} did this for you`);
     await expect(did.filter({ hasText: sheetName }).first()).toBeVisible();
 
@@ -85,7 +124,15 @@ test("an outside agent makes a sheet where no model is configured; only a direct
     await hedy.getByRole("tab", { name: "Policies", exact: true }).click();
     const lines = hedy.getByRole("table", { name: "This month by whose cost it is" });
     await expect(lines.getByRole("row")).toHaveCount(7);
-    for (const line of ["Conversations with Workspace Agents", "Workspace Agents on their own", "Meeting hosting agents", "Space managing agents", "The organization's agent", "Workspace services", "Sandbox replays"]) {
+    for (const line of [
+      "Conversations with Workspace Agents",
+      "Workspace Agents on their own",
+      "Meeting hosting agents",
+      "Space managing agents",
+      "The organization's agent",
+      "Workspace services",
+      "Sandbox replays",
+    ]) {
       await expect(lines.getByRole("row", { name: new RegExp(`^${line}`) })).toContainText("$0.00");
     }
     await test.info().attach("no-model-policies-1440.png", { body: await hedy.screenshot(), contentType: "image/png" });
@@ -94,7 +141,9 @@ test("an outside agent makes a sheet where no model is configured; only a direct
   }
 });
 
-test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0 without Ask the secretary, cert incident diagnosis notice, and outside-agent pending change UI", async ({ browser }) => {
+test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0 without Ask the secretary, cert incident diagnosis notice, and outside-agent pending change UI", async ({
+  browser,
+}) => {
   const [hedy, grace] = accounts;
   const stamp = Date.now();
   const agentName = `PendingBot ${stamp}`;
@@ -112,7 +161,10 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
   // Confirm clean no-model state on the accounts server before asserting UI hiding.
   const connections = await call<{ id: string }[]>(hedy, "models.connection.list");
   expect(connections).toEqual([]);
-  const session = await (await hedy.request.get(api("session"))).json() as { modelsConfigured?: boolean; principal?: { user?: { id: string } } };
+  const session = (await (await hedy.request.get(api("session"))).json()) as {
+    modelsConfigured?: boolean;
+    principal?: { user?: { id: string } };
+  };
   expect(session.modelsConfigured).toBe(false);
   const hedyUserId = session.principal?.user?.id;
   expect(hedyUserId).toBeTruthy();
@@ -177,12 +229,18 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
 
     // 3. Part K: Approval due today appears as a P0 card; Attention detail panel hides "Ask the secretary".
     // Opt into outside-hours P0 cards for deterministic 24/7 execution (restored in finally) and clear stale notifications.
-    const existingPrefs = await call<{ allowP0OutsideHours: boolean }>(hedy, "notifications.attention.preferences.get", {});
+    const existingPrefs = await call<{ allowP0OutsideHours: boolean }>(
+      hedy,
+      "notifications.attention.preferences.get",
+      {},
+    );
     originalAllowP0OutsideHours = existingPrefs.allowP0OutsideHours;
     if (!originalAllowP0OutsideHours) {
       await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: true });
     }
-    const existingNotifs = await call<{ notifications: { id: string }[] }>(hedy, "notifications.notification.list", { limit: 100 });
+    const existingNotifs = await call<{ notifications: { id: string }[] }>(hedy, "notifications.notification.list", {
+      limit: 100,
+    });
     if (existingNotifs.notifications.length > 0) {
       await call(hedy, "notifications.notification.remove", { ids: existingNotifs.notifications.map((n) => n.id) });
     }
@@ -191,7 +249,15 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
       category: "finance",
       formSchema: { fields: [{ id: "amount", label: "Amount", type: "short_text", required: true }] },
       chainSpec: {
-        nodes: [{ id: "s1", kind: "step", label: "Owner sign-off", mode: "any_one", target: { kind: "users", userIds: [hedyUserId!] } }],
+        nodes: [
+          {
+            id: "s1",
+            kind: "step",
+            label: "Owner sign-off",
+            mode: "any_one",
+            target: { kind: "users", userIds: [hedyUserId!] },
+          },
+        ],
       },
       specialCases: { timeouts: { escalateAfterHours: 1 } },
       publish: true,
@@ -216,7 +282,9 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
 
     // 4. Part O: Certificate near expiry opens incident in Alert Center; no "Ask the secretary" buttons; clear no-model diagnosis notice.
     await call(hedy, "admin.patrol.run", { certificateDaysRemaining: 2 });
-    const certIncidents = await call<{ id: string; title: string; state: string }[]>(hedy, "admin.incident.list", { component: "certificates" });
+    const certIncidents = await call<{ id: string; title: string; state: string }[]>(hedy, "admin.incident.list", {
+      component: "certificates",
+    });
     const certIncident = certIncidents.find((entry) => entry.state !== "resolved");
     expect(certIncident).toBeTruthy();
     openedCertIncidentId = certIncident!.id;
@@ -233,30 +301,37 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
     await expect(hedy.getByRole("button", { name: "Ask the secretary" })).toHaveCount(0);
 
     // 5. Part N: Outside agent staged sheet edit -> reachable in Permissions & approvals › Pending changes -> inspect & confirm in UI without any model!
-    const allSettings = await call<{ key: string; effective: { value?: unknown }; own?: { value?: unknown; version: number } }[]>(
-      hedy,
-      "admin.setting.list",
-      { scope: "organization" },
-    );
+    const allSettings = await call<
+      { key: string; effective: { value?: unknown }; own?: { value?: unknown; version: number } }[]
+    >(hedy, "admin.setting.list", { scope: "organization" });
     const wtSetting = allSettings.find((s) => s.key === "features.worktree.enabled");
     originalWorktreeEnabled = Boolean(wtSetting?.own?.value ?? wtSetting?.effective.value);
     worktreeVersion = wtSetting?.own?.version ?? 0;
     if (!originalWorktreeEnabled) {
-      await call(hedy, "admin.setting.change", { key: "features.worktree.enabled", value: true, expectedVersion: worktreeVersion });
+      await call(hedy, "admin.setting.change", {
+        key: "features.worktree.enabled",
+        value: true,
+        expectedVersion: worktreeVersion,
+      });
       worktreeVersion += 1;
     }
 
     const sheet = await call<{ id: string }>(hedy, "office.document.create", {
       kind: "sheet",
       name: sheetName,
-      rows: [["Item", "Qty"], ["Chairs", 10]],
+      rows: [
+        ["Item", "Qty"],
+        ["Chairs", 10],
+      ],
     });
     createdSheetId = sheet.id;
     await call(hedy, "office.review.update", { id: sheet.id, expectedVersion: 0, enabled: true });
 
-    const outsideAgent = (await browser.newContext({
-      extraHTTPHeaders: { Authorization: `Bearer ${await connect(hedy, agentName, workspace)}` },
-    })).request;
+    const outsideAgent = (
+      await browser.newContext({
+        extraHTTPHeaders: { Authorization: `Bearer ${await connect(hedy, agentName, workspace)}` },
+      })
+    ).request;
     const writeRes = await outsideAgent.post(api("capabilities/office.sheet.write"), {
       data: { id: sheet.id, cell: "A3", rows: [["Desks", 25]] },
     });
@@ -269,7 +344,10 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
     await visit(hedy, "#/files");
     await openAccountSettings(hedy, "Permissions & approvals");
     await hedy.getByRole("link", { name: "Pending changes", exact: true }).click();
-    const pendingCard = hedy.getByTestId("agents-pending-changes").locator("li[data-pending-id]", { hasText: sheetName }).first();
+    const pendingCard = hedy
+      .getByTestId("agents-pending-changes")
+      .locator("li[data-pending-id]", { hasText: sheetName })
+      .first();
     await expect(pendingCard).toBeVisible();
     const pendingId = await pendingCard.getAttribute("data-pending-id");
     expect(pendingId).toBeTruthy();
@@ -277,24 +355,36 @@ test("BP70 Part P.3 without a model: AI pages/tabs hidden, approval due today P0
     await pendingCard.getByTestId(`agents-pending-details-${pendingId}`).click();
     await expect(pendingCard.getByTestId(`agents-pending-detail-${pendingId}`)).toBeVisible();
     await pendingCard.getByTestId(`agents-pending-confirm-${pendingId}`).click();
-    await expect(hedy.getByTestId("agents-pending-changes").getByRole("status")).toContainText("Change confirmed and applied.");
+    await expect(hedy.getByTestId("agents-pending-changes").getByRole("status")).toContainText(
+      "Change confirmed and applied.",
+    );
 
     const afterConfirm = await call<{ values: unknown[][] }>(hedy, "office.sheet.read", { id: sheet.id });
     expect(JSON.stringify(afterConfirm.values)).toContain("Desks");
     expect(JSON.stringify(afterConfirm.values)).toContain("25");
   } finally {
     if (openedCertIncidentId) {
-      await call(hedy, "admin.incident.resolve", { id: openedCertIncidentId, summary: "E2E cleanup" }).catch(() => undefined);
+      await call(hedy, "admin.incident.resolve", { id: openedCertIncidentId, summary: "E2E cleanup" }).catch(
+        () => undefined,
+      );
     }
     if (createdSheetId) {
-      await hedy.request.patch(api(`files/${createdSheetId}`), { data: { trashedAt: Date.now() } }).catch(() => undefined);
+      await hedy.request
+        .patch(api(`files/${createdSheetId}`), { data: { trashedAt: Date.now() } })
+        .catch(() => undefined);
       await hedy.request.delete(api(`files/${createdSheetId}`)).catch(() => undefined);
     }
     if (originalAllowP0OutsideHours !== undefined) {
-      await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: originalAllowP0OutsideHours }).catch(() => undefined);
+      await call(hedy, "notifications.attention.preferences.update", {
+        allowP0OutsideHours: originalAllowP0OutsideHours,
+      }).catch(() => undefined);
     }
     if (originalWorktreeEnabled === false) {
-      await call(hedy, "admin.setting.change", { key: "features.worktree.enabled", value: false, expectedVersion: worktreeVersion }).catch(() => undefined);
+      await call(hedy, "admin.setting.change", {
+        key: "features.worktree.enabled",
+        value: false,
+        expectedVersion: worktreeVersion,
+      }).catch(() => undefined);
     }
   }
 });

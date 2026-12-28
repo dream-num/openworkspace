@@ -19,10 +19,10 @@ export function ornament(name: "ridge" | "tide" | "prism" | "dunes" | "linen", w
     for (const [i, color] of ["#40319c", "#8e90e9", "#00a3b5", "#283c96"].entries()) {
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.moveTo(i * width / 4 - 125, height);
-      ctx.lineTo(i * width / 4 + 40, 0);
-      ctx.lineTo(i * width / 4 + 190, 0);
-      ctx.lineTo(i * width / 4 + 312, height);
+      ctx.moveTo((i * width) / 4 - 125, height);
+      ctx.lineTo((i * width) / 4 + 40, 0);
+      ctx.lineTo((i * width) / 4 + 190, 0);
+      ctx.lineTo((i * width) / 4 + 312, height);
       ctx.fill();
     }
   } else if (name === "tide") {
@@ -53,7 +53,9 @@ export function ornament(name: "ridge" | "tide" | "prism" | "dunes" | "linen", w
       ctx.moveTo(0, height);
       for (let x = 0; x <= width; x++) {
         const offset = x + i * 137;
-        const slope = warm ? Math.cos(offset / 83) : Math.sin(offset / 58) + 0.2 * Math.cos(x / 16) + 0.09 * Math.cos(offset / 5);
+        const slope = warm
+          ? Math.cos(offset / 83)
+          : Math.sin(offset / 58) + 0.2 * Math.cos(x / 16) + 0.09 * Math.cos(offset / 5);
         ctx.lineTo(x, height * (0.52 + 0.15 * i + slope * 0.18));
       }
       ctx.lineTo(width, height);

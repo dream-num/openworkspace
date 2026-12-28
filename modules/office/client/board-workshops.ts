@@ -17,7 +17,8 @@ export async function sailboat(s: Surface, { sailboat: t }: BoardTexts) {
     [t.rocks, t.risk, t.holiday, t.imports],
   ];
   topics.forEach(([name, prompt, a, b], i) => {
-    const x = i % 2 ? 830 : 36, y = i < 2 ? 131 : 405;
+    const x = i % 2 ? 830 : 36,
+      y = i < 2 ? 131 : 405;
     label(name, x, y, 280, 23, navy, true);
     label(prompt, x, y + 50, 292, 14, navy);
     note(a, x + 4, y + 99, notes[i], 129, 108);
@@ -93,7 +94,9 @@ export function interviews(s: Surface, { interviews: t }: BoardTexts) {
     box(x, 194, 352, 373, paper);
     label(name, x + 16, 209, 320, 20, ink, true);
     label(question, x + 16, 252, 322, 13);
-    cards.forEach((text, j) => note(text, x + 20 + j % 2 * 162, 301 + Math.floor(j / 2) * 122, notes[[5, 2, 1][i]], 149, 104));
+    cards.forEach((text, j) =>
+      note(text, x + 20 + (j % 2) * 162, 301 + Math.floor(j / 2) * 122, notes[[5, 2, 1][i]], 149, 104),
+    );
   });
   box(38, 585, 1084, 64, "#b4ebde", t.test, 16);
 }
@@ -114,7 +117,8 @@ export async function festival(s: Surface, { festival: t }: BoardTexts) {
     [t.next, t.experiment, t.silent, t.kids],
   ];
   acts.forEach(([title, hint, a, b], i) => {
-    const x = i % 2 ? 800 : 36, y = i < 2 ? 31 : 342;
+    const x = i % 2 ? 800 : 36,
+      y = i < 2 ? 31 : 342;
     box(x, y, 325, 58, ["#d62f67", "#f9bf2d", "#7149b1", "#ef6335"][i], title, 18, i === 1 ? ink : paper);
     label(hint, x, y + 76, 321, 14);
     note(a, x, y + 132, notes[i + 1], 151, 129);

@@ -27,16 +27,15 @@ export function canReadMessage(
   message: Pick<StoredMessage, "position" | "removedAt" | "expiresAt">,
   now: number,
 ): boolean {
-  return member.state === "active"
-    && message.position >= readableFloor(member)
-    && message.removedAt === undefined
-    && !isMessageExpired(message, now);
+  return (
+    member.state === "active" &&
+    message.position >= readableFloor(member) &&
+    message.removedAt === undefined &&
+    !isMessageExpired(message, now)
+  );
 }
 
 /** Whether a non-removed message has reached its expiry deadline and is due for removal at time `now`. */
-export function isDueForRemoval(
-  message: Pick<StoredMessage, "removedAt" | "expiresAt">,
-  now: number,
-): boolean {
+export function isDueForRemoval(message: Pick<StoredMessage, "removedAt" | "expiresAt">, now: number): boolean {
   return message.removedAt === undefined && typeof message.expiresAt === "number" && now >= message.expiresAt;
 }

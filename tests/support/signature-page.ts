@@ -2,11 +2,18 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 
-export async function signaturePage(page: Page, origin: string, mailbox: string, recipient: string, screenshots?: string) {
+export async function signaturePage(
+  page: Page,
+  origin: string,
+  mailbox: string,
+  recipient: string,
+  screenshots?: string,
+) {
   const settings = page.getByRole("button", { name: "Mail settings" });
   const dialog = page.getByRole("dialog", { name: "Signature", exact: true });
   const open = async () => {
-    await settings.focus(); await page.keyboard.press("Enter");
+    await settings.focus();
+    await page.keyboard.press("Enter");
     await page.getByRole("button", { name: "Signature", exact: true }).click();
     await expect(dialog.getByLabel("Signature text")).toBeVisible();
   };
@@ -21,24 +28,39 @@ export async function signaturePage(page: Page, origin: string, mailbox: string,
   await dialog.getByRole("button", { name: "Save changes" }).click();
   await expect(settings).toBeFocused();
   // Hold the genuine provider response across a mailbox switch and return to the original address.
-  const arrived = Promise.withResolvers<void>(), release = Promise.withResolvers<void>(), returned = Promise.withResolvers<void>();
+  const arrived = Promise.withResolvers<void>(),
+    release = Promise.withResolvers<void>(),
+    returned = Promise.withResolvers<void>();
   const signatureRoute = "**/workspace-api/capabilities/mail.signature.get";
-  await page.route(signatureRoute, async route => {
+  await page.route(signatureRoute, async (route) => {
     const response = await route.fetch();
     arrived.resolve();
     await release.promise;
-    try { await route.fulfill({ response }); } finally { returned.resolve(); }
+    try {
+      await route.fulfill({ response });
+    } finally {
+      returned.resolve();
+    }
   });
   try {
-    await compose.click(); await arrived.promise;
-    await page.evaluate(other => { location.hash = "#/mail/" + encodeURIComponent(other) + "/inbox"; }, recipient);
+    await compose.click();
+    await arrived.promise;
+    await page.evaluate((other) => {
+      location.hash = "#/mail/" + encodeURIComponent(other) + "/inbox";
+    }, recipient);
     await expect.poll(() => page.url()).toContain(encodeURIComponent(recipient));
     await expect(page.getByRole("alert").filter({ hasText: recipient })).toBeVisible();
-    await page.evaluate(address => { location.hash = "#/mail/" + encodeURIComponent(address) + "/inbox"; }, mailbox);
+    await page.evaluate((address) => {
+      location.hash = "#/mail/" + encodeURIComponent(address) + "/inbox";
+    }, mailbox);
     await expect(page.getByRole("button", { name: "Mailbox: " + mailbox })).toBeVisible();
-    release.resolve(); await returned.promise;
+    release.resolve();
+    await returned.promise;
     await expect(draft).toHaveCount(0);
-  } finally { release.resolve(); await page.unroute(signatureRoute); }
+  } finally {
+    release.resolve();
+    await page.unroute(signatureRoute);
+  }
   await compose.click();
   await expect(body).toHaveValue("\n\n" + text);
   // Reopening from Compose must retain exactly what was left in the draft.
@@ -77,14 +99,25 @@ export async function signaturePage(page: Page, origin: string, mailbox: string,
     return res.json();
   };
   let id = "";
-  await expect.poll(async () => {
-    const rows = await read("mail.message.search", { mailbox, folder: "sent", subject, limit: 20 });
-    const matching = rows.messages.filter((row: { subject: string }) => row.subject === subject);
-    id = matching[0]?.id;
-    return matching.length;
-  }, { timeout: 35_000 }).toBe(1);
+  await expect
+    .poll(
+      async () => {
+        const rows = await read("mail.message.search", { mailbox, folder: "sent", subject, limit: 20 });
+        const matching = rows.messages.filter((row: { subject: string }) => row.subject === subject);
+        id = matching[0]?.id;
+        return matching.length;
+      },
+      { timeout: 35_000 },
+    )
+    .toBe(1);
   const thread = await read("mail.thread.get", { mailbox, message: id });
-  assert.equal(thread.messages.find((item: { id: string }) => item.id === id).text.replace(/\r\n/g, "\n").trimEnd(), message);
+  assert.equal(
+    thread.messages
+      .find((item: { id: string }) => item.id === id)
+      .text.replace(/\r\n/g, "\n")
+      .trimEnd(),
+    message,
+  );
   await page.goto(origin + "/#/mail/" + encodeURIComponent(mailbox) + "/sent/" + encodeURIComponent(id));
   for (const action of ["Reply", "Forward"]) {
     await page.getByRole("button", { name: action, exact: true }).click();

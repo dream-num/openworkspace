@@ -1,8 +1,19 @@
-import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
+import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
-import { Check, ChevronLeft, ChevronRight, Heart, Plus, Send, Star, ThumbUp, Trash2, Upload, X } from "@open-workspace/client-core/ui/icons";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Plus,
+  Send,
+  Star,
+  ThumbUp,
+  Trash2,
+  Upload,
+  X,
+} from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   acceptAttributeForExtensions,
@@ -22,11 +33,12 @@ import {
   type PublicChallengeSubmission,
   type RespondentFormView,
 } from "@open-workspace/forms-contracts";
-import { FormText } from "./FormText";
-import { showSection, typography } from "./FormTypography";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { formsApi, type FormDepartmentOption, type SubmitResult } from "./api";
 import { FormArtwork } from "./FormHeader";
 import { Attachments, Picture, FormMedia, sectionItems } from "./FormMedia";
-import { formsApi, type FormDepartmentOption, type SubmitResult } from "./api";
+import { FormText } from "./FormText";
+import { showSection, typography } from "./FormTypography";
 import "./forms.css";
 
 /** Stable deterministic Fisher-Yates shuffle keyed by a string seed (FNV-1a + Mulberry32). */
@@ -87,9 +99,7 @@ export function FormRunner({
           allowEditAfterSubmit: form.allowEditAfterSubmit,
           acceptingResponses: form.acceptingResponses,
           notifyOwners: false,
-          ...(form.prefillableQuestionIds !== undefined
-            ? { prefillableQuestionIds: form.prefillableQuestionIds }
-            : {}),
+          ...(form.prefillableQuestionIds !== undefined ? { prefillableQuestionIds: form.prefillableQuestionIds } : {}),
         },
       },
       initialQuery,
@@ -123,7 +133,9 @@ export function FormRunner({
     void formsApi.listDepartments().then((list) => {
       if (alive) setDepartments(list);
     });
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [form.questions, publicToken]);
 
   const currentIdx = sectionStack[sectionStack.length - 1] ?? 0;
@@ -265,7 +277,9 @@ export function FormRunner({
         <div className="fm-canvas">
           <FormArtwork theme={form.theme} />
           <div className="fm-card fm-card-header fm-col">
-            <h1 style={{ margin: 0, fontSize: 24 }}><FormText text={form.title} format={form.theme.header?.titleFormat} /></h1>
+            <h1 style={{ margin: 0, fontSize: 24 }}>
+              <FormText text={form.title} format={form.theme.header?.titleFormat} />
+            </h1>
             <div className="fm-banner fm-banner-success" role="status">
               <Check size={16} /> {submitted.confirmationMessage}
             </div>
@@ -279,7 +293,9 @@ export function FormRunner({
                 </strong>
                 {resp.questionGrades?.map((qg) => (
                   <div key={qg.questionId} style={{ marginTop: 8, fontSize: 13 }}>
-                    <span>{qg.pointsEarned} / {qg.pointsPossible}</span>
+                    <span>
+                      {qg.pointsEarned} / {qg.pointsPossible}
+                    </span>
                     {qg.feedback && <span> — {qg.feedback}</span>}
                   </div>
                 ))}
@@ -330,13 +346,15 @@ export function FormRunner({
     );
   }
 
-  const fontClass = form.theme.fontStyle === "formal"
-    ? " fm-font-formal"
-    : form.theme.fontStyle === "playful"
-      ? " fm-font-playful"
-      : "";
-  const hasRequiredQuestions = (form.questions as unknown as FormQuestion[]).some((q) => q.required)
-    || (form.collectIdentity === "respondent_input" && !form.anonymousInternal);
+  const fontClass =
+    form.theme.fontStyle === "formal"
+      ? " fm-font-formal"
+      : form.theme.fontStyle === "playful"
+        ? " fm-font-playful"
+        : "";
+  const hasRequiredQuestions =
+    (form.questions as unknown as FormQuestion[]).some((q) => q.required) ||
+    (form.collectIdentity === "respondent_input" && !form.anonymousInternal);
 
   return (
     <div className={`fm-shell${fontClass}`} style={style}>
@@ -344,19 +362,31 @@ export function FormRunner({
         <FormArtwork theme={form.theme} />
         <div className="fm-card fm-card-header fm-col">
           <div className="fm-row" style={{ justifyContent: "space-between" }}>
-            <h1 style={{ margin: 0, fontWeight: 500 }}><FormText text={form.title} format={form.theme.header?.titleFormat} /></h1>
+            <h1 style={{ margin: 0, fontWeight: 500 }}>
+              <FormText text={form.title} format={form.theme.header?.titleFormat} />
+            </h1>
             {onBack && (
               <button type="button" className="fm-btn fm-btn-sm fm-btn-ghost" onClick={onBack}>
                 <ChevronLeft size={16} /> {t("forms.action.back")}
               </button>
             )}
           </div>
-          {form.description && <div className="fm-q-desc"><FormText text={form.description} format={form.theme.header?.descriptionFormat} /></div>}
+          {form.description && (
+            <div className="fm-q-desc">
+              <FormText text={form.description} format={form.theme.header?.descriptionFormat} />
+            </div>
+          )}
           <Attachments files={form.theme.header?.attachments} />
           {hasRequiredQuestions && <p className="fm-required-legend">{t("forms.runner.requiredLegend")}</p>}
-          {form.aiDisclosure?.containsAiGenerated && <div className="fm-banner fm-ai-banner" data-testid="published-ai-disclosure-banner" role="note">{t("forms.aiDisclosure.banner")}</div>}
+          {form.aiDisclosure?.containsAiGenerated && (
+            <div className="fm-banner fm-ai-banner" data-testid="published-ai-disclosure-banner" role="note">
+              {t("forms.aiDisclosure.banner")}
+            </div>
+          )}
           {form.anonymousInternal && <div className="fm-banner">{t("forms.runner.anonymousBanner")}</div>}
-          {!form.acceptingResponses && <div className="fm-banner fm-banner-error">{t("forms.runner.closedBanner")}</div>}
+          {!form.acceptingResponses && (
+            <div className="fm-banner fm-banner-error">{t("forms.runner.closedBanner")}</div>
+          )}
         </div>
 
         {form.collectIdentity === "respondent_input" && !form.anonymousInternal && currentIdx === 0 && (
@@ -376,39 +406,57 @@ export function FormRunner({
 
         {currentSection && showSection(currentSection, sections.length) && (
           <div className="fm-section-wrap">
-            {sections.length > 1 && <div className="fm-section-tab">
-              {t("forms.builder.sectionIndex", { current: String(currentIdx + 1), total: String(sections.length) })}
-            </div>}
+            {sections.length > 1 && (
+              <div className="fm-section-tab">
+                {t("forms.builder.sectionIndex", { current: String(currentIdx + 1), total: String(sections.length) })}
+              </div>
+            )}
             <div className="fm-card fm-card-section">
-              <h2 style={{ margin: "0 0 4px", fontWeight: 500 }}><FormText text={currentSection.title} format={currentSection.titleFormat} /></h2>
-              {currentSection.description && <div className="fm-q-desc"><FormText text={currentSection.description} format={currentSection.descriptionFormat} /></div>}
+              <h2 style={{ margin: "0 0 4px", fontWeight: 500 }}>
+                <FormText text={currentSection.title} format={currentSection.titleFormat} />
+              </h2>
+              {currentSection.description && (
+                <div className="fm-q-desc">
+                  <FormText text={currentSection.description} format={currentSection.descriptionFormat} />
+                </div>
+              )}
               <Attachments files={currentSection.attachments} />
             </div>
           </div>
         )}
 
-        {sectionItems(sectionQuestions, currentSection?.layoutBlocks).map((q) => "kind" in q ? (
-          <div key={q.id} className="fm-card">
-            {q.title && <h3 style={{ margin: "0 0 4px" }}><FormText text={q.title} format={q.titleFormat} /></h3>}
-            {q.description && <div className="fm-q-desc"><FormText text={q.description} format={q.descriptionFormat} /></div>}
-            <Attachments files={q.attachments} />
-            <FormMedia block={q} />
-          </div>
-        ) : (
-          <QuestionInputCard
-            key={q.id}
-            formId={form.id}
-            question={q}
-            value={answers[q.id]}
-            onChange={(v) => setAnswer(q.id, v)}
-            uploading={uploadingQ === q.id}
-            onUpload={(files) => void handleUpload(q, files)}
-            showPoints={form.showPointValues}
-            shuffleSeed={shuffleSeed}
-            isPublic={Boolean(publicToken)}
-            departments={departments}
-          />
-        ))}
+        {sectionItems(sectionQuestions, currentSection?.layoutBlocks).map((q) =>
+          "kind" in q ? (
+            <div key={q.id} className="fm-card">
+              {q.title && (
+                <h3 style={{ margin: "0 0 4px" }}>
+                  <FormText text={q.title} format={q.titleFormat} />
+                </h3>
+              )}
+              {q.description && (
+                <div className="fm-q-desc">
+                  <FormText text={q.description} format={q.descriptionFormat} />
+                </div>
+              )}
+              <Attachments files={q.attachments} />
+              <FormMedia block={q} />
+            </div>
+          ) : (
+            <QuestionInputCard
+              key={q.id}
+              formId={form.id}
+              question={q}
+              value={answers[q.id]}
+              onChange={(v) => setAnswer(q.id, v)}
+              uploading={uploadingQ === q.id}
+              onUpload={(files) => void handleUpload(q, files)}
+              showPoints={form.showPointValues}
+              shuffleSeed={shuffleSeed}
+              isPublic={Boolean(publicToken)}
+              departments={departments}
+            />
+          ),
+        )}
 
         {challenge && stepDecision.action === "submit" && (
           <div className="fm-challenge-box" data-testid="forms-local-challenge">
@@ -424,7 +472,11 @@ export function FormRunner({
           </div>
         )}
 
-        {error && <div className="fm-banner fm-banner-error" role="alert">{error}</div>}
+        {error && (
+          <div className="fm-banner fm-banner-error" role="alert">
+            {error}
+          </div>
+        )}
 
         <div className="fm-row" style={{ justifyContent: "space-between" }}>
           <div className="fm-row">
@@ -457,7 +509,9 @@ export function FormRunner({
                   style={{ width: `${Math.round(((currentIdx + 1) / sections.length) * 100)}%` }}
                 />
               </div>
-              <span>{t("forms.runner.pageProgress", { current: String(currentIdx + 1), total: String(sections.length) })}</span>
+              <span>
+                {t("forms.runner.pageProgress", { current: String(currentIdx + 1), total: String(sections.length) })}
+              </span>
             </div>
           )}
 
@@ -529,7 +583,11 @@ function QuestionInputCard({
           <span className="fm-badge">{t("forms.quiz.pointsBadge", { points: String(q.quiz.points) })}</span>
         )}
       </div>
-      {q.description && <div className="fm-q-desc"><FormText text={q.description} format={q.descriptionFormat} /></div>}
+      {q.description && (
+        <div className="fm-q-desc">
+          <FormText text={q.description} format={q.descriptionFormat} />
+        </div>
+      )}
       <Attachments files={q.attachments} />
 
       {q.image && <Picture image={q.image} />}
@@ -543,8 +601,8 @@ function QuestionInputCard({
         />
       )}
 
-      {q.type === "person" && (
-        !isPublic ? (
+      {q.type === "person" &&
+        (!isPublic ? (
           <div className="fm-col" style={{ gap: 6 }}>
             <PeoplePicker
               label={q.title}
@@ -563,7 +621,13 @@ function QuestionInputCard({
                   <button
                     type="button"
                     aria-label={t("forms.builder.removeOption")}
-                    style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "inline-flex" }}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                    }}
                     onClick={() => {
                       setPersonLabel("");
                       onChange(null);
@@ -583,11 +647,10 @@ function QuestionInputCard({
             value={typeof value === "string" ? value : ""}
             onChange={(e) => onChange(e.target.value)}
           />
-        )
-      )}
+        ))}
 
-      {q.type === "department" && (
-        !isPublic && departments.length > 0 ? (
+      {q.type === "department" &&
+        (!isPublic && departments.length > 0 ? (
           <SelectControl
             id={inputId}
             className="fm-select"
@@ -596,7 +659,9 @@ function QuestionInputCard({
           >
             <option value="">{t("forms.runner.selectDepartment")}</option>
             {departments.map((d) => (
-              <option key={d.id} value={d.id}>{d.name}</option>
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
             ))}
           </SelectControl>
         ) : (
@@ -607,8 +672,7 @@ function QuestionInputCard({
             value={typeof value === "string" ? value : ""}
             onChange={(e) => onChange(e.target.value)}
           />
-        )
-      )}
+        ))}
 
       {q.type === "paragraph" && (
         <textarea
@@ -658,7 +722,11 @@ function QuestionInputCard({
             step="0.01"
             className="fm-input"
             style={{ maxWidth: 200 }}
-            value={typeof value === "object" && value !== null && "amount" in value ? String((value as CurrencyAnswer).amount) : ""}
+            value={
+              typeof value === "object" && value !== null && "amount" in value
+                ? String((value as CurrencyAnswer).amount)
+                : ""
+            }
             onChange={(e) =>
               onChange(
                 e.target.value === ""
@@ -706,7 +774,10 @@ function QuestionInputCard({
                   onChange(opt.label);
                 }}
               />
-              <span>{opt.label}{opt.image && <Picture image={opt.image} />}</span>
+              <span>
+                {opt.label}
+                {opt.image && <Picture image={opt.image} />}
+              </span>
             </label>
           ))}
           {q.allowOther && (
@@ -747,7 +818,7 @@ function QuestionInputCard({
           <SelectControl
             id={inputId}
             className="fm-select"
-            value={otherSelected || isCustomSingle ? "__other__" : (typeof value === "string" ? value : "")}
+            value={otherSelected || isCustomSingle ? "__other__" : typeof value === "string" ? value : ""}
             onChange={(e) => {
               if (e.target.value === "__other__") {
                 setOtherSelected(true);
@@ -760,7 +831,9 @@ function QuestionInputCard({
           >
             <option value="">{t("forms.runner.chooseOption")}</option>
             {displayOptions.map((opt) => (
-              <option key={opt.id} value={opt.label}>{opt.label}</option>
+              <option key={opt.id} value={opt.label}>
+                {opt.label}
+              </option>
             ))}
             {q.allowOther && <option value="__other__">{t("forms.runner.otherOption")}</option>}
           </SelectControl>
@@ -781,85 +854,99 @@ function QuestionInputCard({
         </div>
       )}
 
-      {q.type === "checkboxes" && (() => {
-        const current = Array.isArray(value) ? (value as string[]) : [];
-        const customEntry = current.find((x) => !optionLabels.has(x)) ?? "";
-        const customChecked = otherSelected || Boolean(customEntry);
-        const boxOtherText = otherText || customEntry;
-        return (
-          <div className="fm-choice-list">
-            {displayOptions.map((opt) => {
-              const checked = current.includes(opt.label);
-              return (
-                <label key={opt.id} className="fm-choice-item">
+      {q.type === "checkboxes" &&
+        (() => {
+          const current = Array.isArray(value) ? (value as string[]) : [];
+          const customEntry = current.find((x) => !optionLabels.has(x)) ?? "";
+          const customChecked = otherSelected || Boolean(customEntry);
+          const boxOtherText = otherText || customEntry;
+          return (
+            <div className="fm-choice-list">
+              {displayOptions.map((opt) => {
+                const checked = current.includes(opt.label);
+                return (
+                  <label key={opt.id} className="fm-choice-item">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => {
+                        const next = checked ? current.filter((x) => x !== opt.label) : [...current, opt.label];
+                        onChange(next);
+                      }}
+                    />
+                    <span>
+                      {opt.label}
+                      {opt.image && <Picture image={opt.image} />}
+                    </span>
+                  </label>
+                );
+              })}
+              {q.allowOther && (
+                <div className="fm-row" style={{ gap: 8 }}>
+                  <label className="fm-choice-item" style={{ margin: 0 }}>
+                    <input
+                      type="checkbox"
+                      checked={customChecked}
+                      onChange={(e) => {
+                        const withoutCustom = current.filter((x) => optionLabels.has(x));
+                        if (e.target.checked) {
+                          setOtherSelected(true);
+                          onChange(boxOtherText.trim() ? [...withoutCustom, boxOtherText.trim()] : withoutCustom);
+                        } else {
+                          setOtherSelected(false);
+                          setOtherText("");
+                          onChange(withoutCustom);
+                        }
+                      }}
+                    />
+                    <span>{t("forms.runner.otherOption")}</span>
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => {
-                      const next = checked ? current.filter((x) => x !== opt.label) : [...current, opt.label];
-                      onChange(next);
-                    }}
-                  />
-                  <span>{opt.label}{opt.image && <Picture image={opt.image} />}</span>
-                </label>
-              );
-            })}
-            {q.allowOther && (
-              <div className="fm-row" style={{ gap: 8 }}>
-                <label className="fm-choice-item" style={{ margin: 0 }}>
-                  <input
-                    type="checkbox"
-                    checked={customChecked}
+                    type="text"
+                    className="fm-input"
+                    style={{ flex: 1 }}
+                    aria-label={t("forms.runner.otherOption")}
+                    placeholder={t("forms.runner.otherPlaceholder")}
+                    value={boxOtherText}
+                    onFocus={() => setOtherSelected(true)}
                     onChange={(e) => {
+                      const nextText = e.target.value;
+                      setOtherSelected(true);
+                      setOtherText(nextText);
                       const withoutCustom = current.filter((x) => optionLabels.has(x));
-                      if (e.target.checked) {
-                        setOtherSelected(true);
-                        onChange(boxOtherText.trim() ? [...withoutCustom, boxOtherText.trim()] : withoutCustom);
-                      } else {
-                        setOtherSelected(false);
-                        setOtherText("");
-                        onChange(withoutCustom);
-                      }
+                      onChange(nextText.trim() ? [...withoutCustom, nextText.trim()] : withoutCustom);
                     }}
                   />
-                  <span>{t("forms.runner.otherOption")}</span>
-                </label>
-                <input
-                  type="text"
-                  className="fm-input"
-                  style={{ flex: 1 }}
-                  aria-label={t("forms.runner.otherOption")}
-                  placeholder={t("forms.runner.otherPlaceholder")}
-                  value={boxOtherText}
-                  onFocus={() => setOtherSelected(true)}
-                  onChange={(e) => {
-                    const nextText = e.target.value;
-                    setOtherSelected(true);
-                    setOtherText(nextText);
-                    const withoutCustom = current.filter((x) => optionLabels.has(x));
-                    onChange(nextText.trim() ? [...withoutCustom, nextText.trim()] : withoutCustom);
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        );
-      })()}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
       {q.type === "linear_scale" && (
         <div className="fm-scale-row">
-          {q.scaleMinLabel && <span className="fm-q-desc" style={{ margin: 0 }}>{q.scaleMinLabel}</span>}
-          {Array.from({ length: (q.scaleMax ?? 5) - (q.scaleMin ?? 1) + 1 }, (_, i) => (q.scaleMin ?? 1) + i).map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={`fm-scale-btn${value === n ? " active" : ""}`}
-              onClick={() => onChange(n)}
-            >
-              {n}
-            </button>
-          ))}
-          {q.scaleMaxLabel && <span className="fm-q-desc" style={{ margin: 0 }}>{q.scaleMaxLabel}</span>}
+          {q.scaleMinLabel && (
+            <span className="fm-q-desc" style={{ margin: 0 }}>
+              {q.scaleMinLabel}
+            </span>
+          )}
+          {Array.from({ length: (q.scaleMax ?? 5) - (q.scaleMin ?? 1) + 1 }, (_, i) => (q.scaleMin ?? 1) + i).map(
+            (n) => (
+              <button
+                key={n}
+                type="button"
+                className={`fm-scale-btn${value === n ? " active" : ""}`}
+                onClick={() => onChange(n)}
+              >
+                {n}
+              </button>
+            ),
+          )}
+          {q.scaleMaxLabel && (
+            <span className="fm-q-desc" style={{ margin: 0 }}>
+              {q.scaleMaxLabel}
+            </span>
+          )}
         </div>
       )}
 
@@ -895,12 +982,17 @@ function QuestionInputCard({
           <thead>
             <tr>
               <th />
-              {(q.gridColumns ?? []).map((c) => <th key={c.id}>{c.label}</th>)}
+              {(q.gridColumns ?? []).map((c) => (
+                <th key={c.id}>{c.label}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {(q.gridRows ?? []).map((r) => {
-              const map = (typeof value === "object" && value !== null && !Array.isArray(value) ? value : {}) as Record<string, string>;
+              const map = (typeof value === "object" && value !== null && !Array.isArray(value) ? value : {}) as Record<
+                string,
+                string
+              >;
               return (
                 <tr key={r.id}>
                   <td>{r.label}</td>
@@ -926,12 +1018,17 @@ function QuestionInputCard({
           <thead>
             <tr>
               <th />
-              {(q.gridColumns ?? []).map((c) => <th key={c.id}>{c.label}</th>)}
+              {(q.gridColumns ?? []).map((c) => (
+                <th key={c.id}>{c.label}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {(q.gridRows ?? []).map((r) => {
-              const map = (typeof value === "object" && value !== null && !Array.isArray(value) ? value : {}) as Record<string, string[]>;
+              const map = (typeof value === "object" && value !== null && !Array.isArray(value) ? value : {}) as Record<
+                string,
+                string[]
+              >;
               const rowList = map[r.label] ?? [];
               return (
                 <tr key={r.id}>
@@ -958,55 +1055,59 @@ function QuestionInputCard({
         </table>
       )}
 
-      {q.type === "file_upload" && (() => {
-        const uploaded = Array.isArray(value) ? (value as FileUploadAnswerItem[]) : [];
-        const maxFiles = q.validation?.maxFiles ?? 5;
-        const maxSizeMb = q.validation?.maxFileSizeMb;
-        const allowedExt = normalizeAllowedExtensions(q.validation?.allowedExtensions);
-        const categories = selectedUploadCategories(allowedExt);
-        const categoryText = categories.length
-          ? categories.map((id: FormUploadFileCategoryId) => t(`forms.builder.uploadType.${id}`)).join(", ")
-          : allowedExt.length
-            ? allowedExt.map((ext) => `.${ext}`).join(", ")
-            : "";
-        const hints = [
-          t("forms.runner.uploadLimitFiles", { count: maxFiles }),
-          ...(maxSizeMb ? [t("forms.runner.uploadLimitSize", { size: String(maxSizeMb) })] : []),
-          ...(categoryText ? [t("forms.runner.uploadLimitTypes", { types: categoryText })] : []),
-        ];
-        const limitReached = uploaded.length >= maxFiles;
-        return (
-          <div className="fm-col">
-            <label className={`fm-btn${uploading || limitReached ? " disabled" : ""}`} style={{ width: "fit-content" }}>
-              <Upload size={16} /> {uploading ? t("forms.runner.uploading") : t("forms.runner.uploadFile")}
-              <input
-                type="file"
-                hidden
-                multiple={maxFiles > 1}
-                accept={acceptAttributeForExtensions(allowedExt)}
-                disabled={uploading || limitReached}
-                onChange={(e) => {
-                  onUpload(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            <small className="fm-upload-hint">{hints.join(" · ")}</small>
-            {uploaded.map((item) => (
-              <div key={item.uploadId} className="fm-row" style={{ fontSize: 13 }}>
-                <span>{item.fileName}</span>
-                <button
-                  type="button"
-                  className="fm-btn fm-btn-sm fm-btn-danger"
-                  onClick={() => onChange(uploaded.filter((x) => x.uploadId !== item.uploadId))}
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            ))}
-          </div>
-        );
-      })()}
+      {q.type === "file_upload" &&
+        (() => {
+          const uploaded = Array.isArray(value) ? (value as FileUploadAnswerItem[]) : [];
+          const maxFiles = q.validation?.maxFiles ?? 5;
+          const maxSizeMb = q.validation?.maxFileSizeMb;
+          const allowedExt = normalizeAllowedExtensions(q.validation?.allowedExtensions);
+          const categories = selectedUploadCategories(allowedExt);
+          const categoryText = categories.length
+            ? categories.map((id: FormUploadFileCategoryId) => t(`forms.builder.uploadType.${id}`)).join(", ")
+            : allowedExt.length
+              ? allowedExt.map((ext) => `.${ext}`).join(", ")
+              : "";
+          const hints = [
+            t("forms.runner.uploadLimitFiles", { count: maxFiles }),
+            ...(maxSizeMb ? [t("forms.runner.uploadLimitSize", { size: String(maxSizeMb) })] : []),
+            ...(categoryText ? [t("forms.runner.uploadLimitTypes", { types: categoryText })] : []),
+          ];
+          const limitReached = uploaded.length >= maxFiles;
+          return (
+            <div className="fm-col">
+              <label
+                className={`fm-btn${uploading || limitReached ? " disabled" : ""}`}
+                style={{ width: "fit-content" }}
+              >
+                <Upload size={16} /> {uploading ? t("forms.runner.uploading") : t("forms.runner.uploadFile")}
+                <input
+                  type="file"
+                  hidden
+                  multiple={maxFiles > 1}
+                  accept={acceptAttributeForExtensions(allowedExt)}
+                  disabled={uploading || limitReached}
+                  onChange={(e) => {
+                    onUpload(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <small className="fm-upload-hint">{hints.join(" · ")}</small>
+              {uploaded.map((item) => (
+                <div key={item.uploadId} className="fm-row" style={{ fontSize: 13 }}>
+                  <span>{item.fileName}</span>
+                  <button
+                    type="button"
+                    className="fm-btn fm-btn-sm fm-btn-danger"
+                    onClick={() => onChange(uploaded.filter((x) => x.uploadId !== item.uploadId))}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
 
       {q.type === "line_items" && (
         <LineItemsEditor question={q} value={value as LineItemsAnswer | undefined} onChange={onChange} />
@@ -1036,7 +1137,8 @@ function LineItemsEditor({
   const priceCol = q.lineItemUnitPriceColumn ?? "unitPrice";
   const amountCol = q.lineItemAmountColumn ?? "amount";
   const rows = value?.rows ?? [];
-  const money = (amount: number) => q.lineItemCurrency ? displayMoney(amount, q.lineItemCurrency) : displayNumber(amount);
+  const money = (amount: number) =>
+    q.lineItemCurrency ? displayMoney(amount, q.lineItemCurrency) : displayNumber(amount);
 
   const updateRows = (nextRows: Record<string, string | number>[]) => {
     let total = 0;
@@ -1055,9 +1157,13 @@ function LineItemsEditor({
       <table className="fm-line-table">
         <thead>
           <tr>
-            {cols.filter((c) => c.id !== amountCol).map((c) => (
-              <th key={c.id} style={c.type === "text" ? { width: "44%" } : { width: "18%" }}>{c.label}</th>
-            ))}
+            {cols
+              .filter((c) => c.id !== amountCol)
+              .map((c) => (
+                <th key={c.id} style={c.type === "text" ? { width: "44%" } : { width: "18%" }}>
+                  {c.label}
+                </th>
+              ))}
             <th style={{ width: "14%", textAlign: "end" }}>{t("forms.lineItems.amount")}</th>
             <th style={{ width: "40px" }} />
           </tr>
@@ -1065,21 +1171,25 @@ function LineItemsEditor({
         <tbody>
           {rows.map((row, idx) => (
             <tr key={idx}>
-              {cols.filter((c) => c.id !== amountCol).map((c) => (
-                <td key={c.id}>
-                  <input
-                    className="fm-input"
-                    type={c.type === "text" ? "text" : "number"}
-                    value={row[c.id] ?? ""}
-                    onChange={(e) => {
-                      const next = [...rows];
-                      next[idx] = { ...row, [c.id]: c.type === "text" ? e.target.value : Number(e.target.value) };
-                      updateRows(next);
-                    }}
-                  />
-                </td>
-              ))}
-              <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{money(Number(row[amountCol] ?? 0))}</td>
+              {cols
+                .filter((c) => c.id !== amountCol)
+                .map((c) => (
+                  <td key={c.id}>
+                    <input
+                      className="fm-input"
+                      type={c.type === "text" ? "text" : "number"}
+                      value={row[c.id] ?? ""}
+                      onChange={(e) => {
+                        const next = [...rows];
+                        next[idx] = { ...row, [c.id]: c.type === "text" ? e.target.value : Number(e.target.value) };
+                        updateRows(next);
+                      }}
+                    />
+                  </td>
+                ))}
+              <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>
+                {money(Number(row[amountCol] ?? 0))}
+              </td>
               <td>
                 <button
                   type="button"
@@ -1102,9 +1212,7 @@ function LineItemsEditor({
         >
           <Plus size={16} /> {t("forms.lineItems.addRow")}
         </button>
-        <strong>
-          {t("forms.lineItems.total", { total: money(value?.total ?? 0) })}
-        </strong>
+        <strong>{t("forms.lineItems.total", { total: money(value?.total ?? 0) })}</strong>
       </div>
     </div>
   );

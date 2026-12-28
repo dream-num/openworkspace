@@ -1,15 +1,28 @@
 import { randomUUID } from "node:crypto";
 import { namesAgent } from "@open-workspace/core/agent-delegation";
-import { CAPTION_LIMITS, type Caption, type CaptionTranslation, type SpokenInterpretation } from "@open-workspace/core/call-agent";
 import {
-  callTranslationCapabilities, LIVE_TRANSLATION_BOUNDS, withCaptionTranslation,
-  type CallTranslationState, type TranslatedCaptionsResult,
+  CAPTION_LIMITS,
+  type Caption,
+  type CaptionTranslation,
+  type SpokenInterpretation,
+} from "@open-workspace/core/call-agent";
+import {
+  callTranslationCapabilities,
+  LIVE_TRANSLATION_BOUNDS,
+  withCaptionTranslation,
+  type CallTranslationState,
+  type TranslatedCaptionsResult,
 } from "@open-workspace/core/call-translation";
 import type { Availability } from "@open-workspace/core/capability";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { canonicalize } from "@open-workspace/intl/negotiate";
-import { LIVE_INTERPRETATION_USE, type LiveQuestion, type CallAgents, type CallCaptionTranslator } from "@open-workspace/server-core/call-agents";
+import {
+  LIVE_INTERPRETATION_USE,
+  type LiveQuestion,
+  type CallAgents,
+  type CallCaptionTranslator,
+} from "@open-workspace/server-core/call-agents";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
@@ -43,7 +56,10 @@ const baseLanguage = (tag: string) => tag.split("-")[0].toLowerCase();
 
 const forPerson = (context: ExecutionContext) => {
   if (namesAgent(context)) {
-    throw new WorkspaceError("forbidden", "Captions and live translation are for a person admitted to the call, never an agent.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Captions and live translation are for a person admitted to the call, never an agent.",
+    );
   }
 };
 
@@ -55,8 +71,14 @@ function awaitWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<
     const onAbort = () => reject(signal.reason ?? new Error("Aborted"));
     signal.addEventListener("abort", onAbort, { once: true });
     promise.then(
-      (value) => { signal.removeEventListener("abort", onAbort); resolve(value); },
-      (error) => { signal.removeEventListener("abort", onAbort); reject(error); },
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      },
     );
   });
 }
@@ -94,7 +116,9 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
   const recent = new Map<string, { id: string; participant: string; turn: LiveQuestion }>();
 
   function evictOldestAudio() {
-    const oldest = audioCache.entries().next().value as [string, { value: SpokenInterpretation; bytes: number }] | undefined;
+    const oldest = audioCache.entries().next().value as
+      | [string, { value: SpokenInterpretation; bytes: number }]
+      | undefined;
     if (!oldest) return;
     audioCache.delete(oldest[0]);
     audioCacheBytes = Math.max(0, audioCacheBytes - oldest[1].bytes);
@@ -108,8 +132,8 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
     }
     if (bytes > LIVE_TRANSLATION_BOUNDS.maxAudioCacheBytes) return;
     while (
-      audioCache.size >= LIVE_TRANSLATION_BOUNDS.maxAudioCacheEntries
-      || (audioCache.size > 0 && audioCacheBytes + bytes > LIVE_TRANSLATION_BOUNDS.maxAudioCacheBytes)
+      audioCache.size >= LIVE_TRANSLATION_BOUNDS.maxAudioCacheEntries ||
+      (audioCache.size > 0 && audioCacheBytes + bytes > LIVE_TRANSLATION_BOUNDS.maxAudioCacheBytes)
     ) {
       evictOldestAudio();
     }
@@ -144,7 +168,10 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
     if (base.state !== "ready") return base;
     const service = translator();
     if (!service) {
-      return { state: "not_configured", reason: "Translated captions need the translation module and a configured translator." };
+      return {
+        state: "not_configured",
+        reason: "Translated captions need the translation module and a configured translator.",
+      };
     }
     return service.available(context, MEET_CAPTION_TRANSLATION_USE);
   }
@@ -157,12 +184,18 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
     if (translated.state !== "ready") return translated;
     const modelService = models();
     if (!modelService) {
-      return { state: "not_configured", reason: "Spoken interpretation needs the models module and a configured speech model." };
+      return {
+        state: "not_configured",
+        reason: "Spoken interpretation needs the models module and a configured speech model.",
+      };
     }
     return modelService.available(MEET_INTERPRETATION_SPEECH_USE, context);
   }
 
-  async function meetingLanguagesFor(workspace: string, call: string): Promise<{ caption?: string; transcription?: string } | undefined> {
+  async function meetingLanguagesFor(
+    workspace: string,
+    call: string,
+  ): Promise<{ caption?: string; transcription?: string } | undefined> {
     const origin = await calls.originOf?.(workspace, call);
     if (!origin || origin.type !== MEETING_ORIGIN) return undefined;
     const meeting = await repository.meeting(workspace, origin.id);
@@ -175,7 +208,13 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
 
   function requireAgents(): CallAgents {
     const port = agents();
-    if (!port || !port.captionPreference || !port.setCaptionPreference || !port.admittedCaptionsAfter || !port.captionById) {
+    if (
+      !port ||
+      !port.captionPreference ||
+      !port.setCaptionPreference ||
+      !port.admittedCaptionsAfter ||
+      !port.captionById
+    ) {
       throw new WorkspaceError("not_configured", "Calls are not installed, so live translation is unavailable.");
     }
     return port;
@@ -183,7 +222,11 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
 
   function parseLanguage(tag: string): string {
     const canonical = canonicalize(tag);
-    if (!canonical) throw new WorkspaceError("invalid_input", "Supply a well-formed BCP 47 language tag (for example zh-CN, es, fr or en).");
+    if (!canonical)
+      throw new WorkspaceError(
+        "invalid_input",
+        "Supply a well-formed BCP 47 language tag (for example zh-CN, es, fr or en).",
+      );
     return canonical;
   }
 
@@ -211,19 +254,26 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
 
     const service = translator();
     if (!service) {
-      throw new WorkspaceError("not_configured", "Translated captions need the translation module and a configured translator.");
+      throw new WorkspaceError(
+        "not_configured",
+        "Translated captions need the translation module and a configured translator.",
+      );
     }
 
     // Shared in-flight translation runs detached from any single HTTP caller's AbortSignal so one disconnect never breaks coalesced listeners.
     const work = (async (): Promise<CaptionTranslation | undefined> => {
       const again = await port?.cachedCaptionTranslation?.(workspace, call, caption.id, canonical);
       if (again) return again;
-      const result = await service.translate({
-        text: caption.text,
-        ...(sourceLang ? { from: sourceLang } : {}),
-        to: canonical,
-        ...(authorize ? { authorize } : {}),
-      }, context, MEET_CAPTION_TRANSLATION_USE);
+      const result = await service.translate(
+        {
+          text: caption.text,
+          ...(sourceLang ? { from: sourceLang } : {}),
+          to: canonical,
+          ...(authorize ? { authorize } : {}),
+        },
+        context,
+        MEET_CAPTION_TRANSLATION_USE,
+      );
       if (result.sameLanguage) return undefined;
       const translation: CaptionTranslation = {
         language: canonical,
@@ -263,7 +313,10 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
 
     const modelService = models();
     if (!modelService) {
-      throw new WorkspaceError("not_configured", "Spoken interpretation needs the models module and a configured speech model.");
+      throw new WorkspaceError(
+        "not_configured",
+        "Spoken interpretation needs the models module and a configured speech model.",
+      );
     }
 
     // Shared in-flight interpretation runs detached from any single caller's AbortSignal.
@@ -274,25 +327,40 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
         spokenText = translated?.text ?? caption.text;
       }
       const pcm = live?.read();
-      const native = live && pcm && await modelService.supports?.(LIVE_INTERPRETATION_USE, "live-interpretation", context)
-        ? await modelService.speak({
-          use: LIVE_INTERPRETATION_USE, text: caption.text, language: canonical, liveInterpretation: pcm,
-          signal: live.signal, priority: "interactive",
-          async authorize() {
-            if (!live.read()) throw new WorkspaceError("forbidden", "Live hearing has ended.");
-          },
-        }, context).catch(() => undefined)
-        : undefined;
+      const native =
+        live && pcm && (await modelService.supports?.(LIVE_INTERPRETATION_USE, "live-interpretation", context))
+          ? await modelService
+              .speak(
+                {
+                  use: LIVE_INTERPRETATION_USE,
+                  text: caption.text,
+                  language: canonical,
+                  liveInterpretation: pcm,
+                  signal: live.signal,
+                  priority: "interactive",
+                  async authorize() {
+                    if (!live.read()) throw new WorkspaceError("forbidden", "Live hearing has ended.");
+                  },
+                },
+                context,
+              )
+              .catch(() => undefined)
+          : undefined;
       if (live?.signal.aborted) return undefined;
       if (native?.transcript) spokenText = native.transcript;
-      const spoken = native ?? await modelService.speak({
-        use: MEET_INTERPRETATION_SPEECH_USE,
-        text: spokenText,
-        language: canonical,
-        ...(voice ? { voice } : {}),
-        priority: "interactive",
-        ...(authorize ? { authorize } : {}),
-      }, context);
+      const spoken =
+        native ??
+        (await modelService.speak(
+          {
+            use: MEET_INTERPRETATION_SPEECH_USE,
+            text: spokenText,
+            language: canonical,
+            ...(voice ? { voice } : {}),
+            priority: "interactive",
+            ...(authorize ? { authorize } : {}),
+          },
+          context,
+        ));
       const audioBytes = spoken.bytes.byteLength;
       const interpretation: SpokenInterpretation = {
         captionId: caption.id,
@@ -335,7 +403,13 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
   }
 
   /** Enriches a list of captions with per-listener translations when the caller has a saved target language. */
-  async function enrichForCaller(context: ExecutionContext, call: string, captions: Caption[], languageOverride?: string, signal?: AbortSignal): Promise<{ language?: string; captions: Caption[] }> {
+  async function enrichForCaller(
+    context: ExecutionContext,
+    call: string,
+    captions: Caption[],
+    languageOverride?: string,
+    signal?: AbortSignal,
+  ): Promise<{ language?: string; captions: Caption[] }> {
     const port = requireAgents();
     const pref = await port.captionPreference!(context, call);
     const target = languageOverride !== undefined ? parseLanguage(languageOverride) : pref.language;
@@ -343,24 +417,46 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
     const avail = await translationAvailability(context);
     if (avail.state !== "ready") {
       if (languageOverride !== undefined) {
-        throw new WorkspaceError(avail.state === "not_enabled" ? "not_enabled" : "not_configured", avail.reason ?? "No translator is configured for this organization.");
+        throw new WorkspaceError(
+          avail.state === "not_enabled" ? "not_enabled" : "not_configured",
+          avail.reason ?? "No translator is configured for this organization.",
+        );
       }
       return { language: target, captions };
     }
-    const authorize = async () => { await port.captionPreference!(context, call); };
-    const translated = await Promise.all(captions.map(async (caption) => {
-      try {
-        const translation = await translateCaption(context.workspace, call, caption, target, context, signal, authorize);
-        return withCaptionTranslation(caption, translation);
-      } catch (error) {
-        // A temporary model failure must not break catch-up for the original caption stream.
-        if (!signal?.aborted && languageOverride === undefined && error instanceof WorkspaceError
-          && (error.code === "unavailable" || error.code === "rate_limited" || error.code === "not_configured" || error.code === "not_enabled")) {
-          return caption;
+    const authorize = async () => {
+      await port.captionPreference!(context, call);
+    };
+    const translated = await Promise.all(
+      captions.map(async (caption) => {
+        try {
+          const translation = await translateCaption(
+            context.workspace,
+            call,
+            caption,
+            target,
+            context,
+            signal,
+            authorize,
+          );
+          return withCaptionTranslation(caption, translation);
+        } catch (error) {
+          // A temporary model failure must not break catch-up for the original caption stream.
+          if (
+            !signal?.aborted &&
+            languageOverride === undefined &&
+            error instanceof WorkspaceError &&
+            (error.code === "unavailable" ||
+              error.code === "rate_limited" ||
+              error.code === "not_configured" ||
+              error.code === "not_enabled")
+          ) {
+            return caption;
+          }
+          throw error;
         }
-        throw error;
-      }
-    }));
+      }),
+    );
     return { language: target, captions: translated };
   }
 
@@ -371,7 +467,9 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
       const key = JSON.stringify([workspace, call]);
       const item = { id: caption.id, participant: caption.participant, turn };
       recent.set(key, item);
-      setTimeout(() => { if (recent.get(key) === item) recent.delete(key); }, 5000).unref();
+      setTimeout(() => {
+        if (recent.get(key) === item) recent.delete(key);
+      }, 5000).unref();
     },
     // Saved listener choices can outlive an administrator's decision to disable a feature.
     // Check before even reading the cache, once per target language, outside the media path.
@@ -413,7 +511,10 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
         const canonical = parseLanguage(input.language);
         const avail = await translationAvailability(context);
         if (avail.state !== "ready") {
-          throw new WorkspaceError(avail.state === "not_enabled" ? "not_enabled" : "not_configured", avail.reason ?? "No translator is configured for this organization.");
+          throw new WorkspaceError(
+            avail.state === "not_enabled" ? "not_enabled" : "not_configured",
+            avail.reason ?? "No translator is configured for this organization.",
+          );
         }
         nextLanguage = canonical;
       }
@@ -424,24 +525,35 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
         }
         const avail = await interpretationAvailability(context);
         if (avail.state !== "ready") {
-          throw new WorkspaceError(avail.state === "not_enabled" ? "not_enabled" : "not_configured", avail.reason ?? "Spoken interpretation is not configured for this organization.");
+          throw new WorkspaceError(
+            avail.state === "not_enabled" ? "not_enabled" : "not_configured",
+            avail.reason ?? "Spoken interpretation is not configured for this organization.",
+          );
         }
       }
       const saved = await port.setCaptionPreference!(context, input.call, {
         ...(nextLanguage !== undefined ? { language: nextLanguage } : {}),
         ...(input.interpretation !== undefined ? { interpretation: input.interpretation } : {}),
       });
-      await events?.publish(context, "meet.translation.changed", {
-        call: input.call,
-        participant: saved.participant,
-        language: saved.preference.language ?? null,
-        interpretation: saved.preference.interpretation,
-      }, { subject: input.call });
+      await events?.publish(
+        context,
+        "meet.translation.changed",
+        {
+          call: input.call,
+          participant: saved.participant,
+          language: saved.preference.language ?? null,
+          interpretation: saved.preference.interpretation,
+        },
+        { subject: input.call },
+      );
       return buildState(context, input.call);
     },
   };
 
-  const captions: Capability<{ call: string; language?: string; after?: number; limit?: number }, TranslatedCaptionsResult> = {
+  const captions: Capability<
+    { call: string; language?: string; after?: number; limit?: number },
+    TranslatedCaptionsResult
+  > = {
     definition: callTranslationCapabilities.captions,
     availability: translationAvailability,
     async run({ call, language, after, limit }, context, signal) {
@@ -460,7 +572,10 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
     },
   };
 
-  const interpret: Capability<{ call: string; caption: string; language?: string; voice?: string }, SpokenInterpretation> = {
+  const interpret: Capability<
+    { call: string; caption: string; language?: string; voice?: string },
+    SpokenInterpretation
+  > = {
     definition: callTranslationCapabilities.interpret,
     availability: interpretationAvailability,
     async run({ call, caption: captionId, language, voice }, context, signal) {
@@ -473,7 +588,10 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
       }
       const avail = await interpretationAvailability(context);
       if (avail.state !== "ready") {
-        throw new WorkspaceError(avail.state === "not_enabled" ? "not_enabled" : "not_configured", avail.reason ?? "Spoken interpretation is not configured for this organization.");
+        throw new WorkspaceError(
+          avail.state === "not_enabled" ? "not_enabled" : "not_configured",
+          avail.reason ?? "Spoken interpretation is not configured for this organization.",
+        );
       }
       const found = await port.captionById!(context, call, captionId);
       if (!found) {
@@ -495,7 +613,13 @@ export function createCallLiveTranslation(options: CallLiveTranslationOptions) {
     hook,
     enrichForCaller,
     forgetCall,
-    close() { recent.clear(); audioCache.clear(); audioCacheBytes = 0; inFlightTranslations.clear(); inFlightInterpretations.clear(); },
+    close() {
+      recent.clear();
+      audioCache.clear();
+      audioCacheBytes = 0;
+      inFlightTranslations.clear();
+      inFlightInterpretations.clear();
+    },
     capabilities: [get, set, captions, interpret] as Capability[],
   };
 }

@@ -49,7 +49,9 @@ test.describe("CL5 1:1 ephemeral plain-text conversations (CHAT-158 to CHAT-162)
 
   test.afterAll(async () => {
     if (accounts?.[0]) {
-      await call<ChatPolicyView>(accounts[0], "chat.policy.update", { ephemeral: DEFAULT_EPHEMERAL_POLICY }).catch(() => {});
+      await call<ChatPolicyView>(accounts[0], "chat.policy.update", { ephemeral: DEFAULT_EPHEMERAL_POLICY }).catch(
+        () => {},
+      );
     }
     await closeAccounts([...(accounts ?? []), ...(graceDevice2 ? [graceDevice2] : [])]);
   });
@@ -107,7 +109,9 @@ test.describe("CL5 1:1 ephemeral plain-text conversations (CHAT-158 to CHAT-162)
     await expect(adaBanner).toBeVisible();
     await expect(adaBanner).toContainText("Disappears 6s after reading · 2m if unread.");
     await expect(adaBanner).toContainText("Either participant can end this chat for both.");
-    await expect(adaBanner).toContainText("Disappearing messages cannot prevent screenshots, backups, or already-copied text.");
+    await expect(adaBanner).toContainText(
+      "Disappearing messages cannot prevent screenshots, backups, or already-copied text.",
+    );
 
     // Both ordinary DM and ephemeral chat appear distinctly in the drawer.
     await expect(ada.locator(`nav a[data-kind="direct"][href*="${ordinaryDm.id}"]`)).toBeVisible();
@@ -148,7 +152,9 @@ test.describe("CL5 1:1 ephemeral plain-text conversations (CHAT-158 to CHAT-162)
     const graceBanner = graceDevice1.getByTestId("chat-ephemeral-banner");
     await expect(graceBanner).toBeVisible();
     await expect(graceBanner).toContainText("Either participant can end this chat for both.");
-    await expect(graceBanner).toContainText("Disappearing messages cannot prevent screenshots, backups, or already-copied text.");
+    await expect(graceBanner).toContainText(
+      "Disappearing messages cannot prevent screenshots, backups, or already-copied text.",
+    );
 
     const g1M1 = message(timeline(graceDevice1), m1Text);
     await expect(g1M1).toBeVisible();
@@ -204,11 +210,16 @@ test.describe("CL5 1:1 ephemeral plain-text conversations (CHAT-158 to CHAT-162)
     await expect(confirm).toContainText("Your ordinary direct message with Ada Lovelace will not be affected.");
     await confirm.getByRole("button", { name: "End for both", exact: true }).click();
 
-    await expect(graceDevice1.getByTestId("chat-ephemeral-banner")).toContainText("This ephemeral conversation was ended for both participants.");
+    await expect(graceDevice1.getByTestId("chat-ephemeral-banner")).toContainText(
+      "This ephemeral conversation was ended for both participants.",
+    );
     await expect(message(timeline(graceDevice1), m3Text)).toHaveCount(0);
 
     // Ada sees ended state live too.
-    await expect(ada.getByTestId("chat-ephemeral-banner")).toContainText("This ephemeral conversation was ended for both participants.", { timeout: 10_000 });
+    await expect(ada.getByTestId("chat-ephemeral-banner")).toContainText(
+      "This ephemeral conversation was ended for both participants.",
+      { timeout: 10_000 },
+    );
     await expect(message(timeline(ada), m3Text)).toHaveCount(0);
 
     // 11. Ordinary DM between Ada and Grace remains completely untouched!

@@ -1,30 +1,38 @@
 export default {
   "office.admin.advanced": "Cài đặt nâng cao",
-  "office.admin.collaboration.beyond": "Số máy chủ vượt giới hạn giấy phép. Hãy giảm số máy chủ hoặc cập nhật giấy phép.",
+  "office.admin.collaboration.beyond":
+    "Số máy chủ vượt giới hạn giấy phép. Hãy giảm số máy chủ hoặc cập nhật giấy phép.",
   "office.admin.collaboration.check": "Kiểm tra giấy phép",
-  "office.admin.collaboration.hint": "Nhiều người có thể cùng chỉnh sửa trên một máy chủ. Sau khi bật truy cập LAN, hãy chia sẻ địa chỉ LAN với người trong mạng. localhost và 127.* chỉ hoạt động trên thiết bị của bạn.",
+  "office.admin.collaboration.hint":
+    "Nhiều người có thể cùng chỉnh sửa trên một máy chủ. Sau khi bật truy cập LAN, hãy chia sẻ địa chỉ LAN với người trong mạng. localhost và 127.* chỉ hoạt động trên thiết bị của bạn.",
   "office.admin.collaboration.limit": "Giấy phép Univer cho phép {count, plural, other {# nút}}.",
-  "office.admin.collaboration.localHint": "Để cùng chỉnh sửa trong mạng, trước tiên hãy lấy giấy phép áp dụng cho địa chỉ LAN. Sau đó bật truy cập LAN và chia sẻ địa chỉ đó.",
-  "office.admin.collaboration.missing": "Chưa máy chủ cộng tác nào báo cáo. Hãy kiểm tra dịch vụ cộng tác có đang chạy không.",
+  "office.admin.collaboration.localHint":
+    "Để cùng chỉnh sửa trong mạng, trước tiên hãy lấy giấy phép áp dụng cho địa chỉ LAN. Sau đó bật truy cập LAN và chia sẻ địa chỉ đó.",
+  "office.admin.collaboration.missing":
+    "Chưa máy chủ cộng tác nào báo cáo. Hãy kiểm tra dịch vụ cộng tác có đang chạy không.",
   "office.admin.collaboration.noLimit": "Giấy phép Univer không giới hạn số nút.",
   "office.admin.collaboration.one": "Một máy",
   "office.admin.collaboration.oneHint": "Chỉ cần giấy phép nhiều nút khi có nhiều máy chủ cộng tác.",
   "office.admin.collaboration.online": "{count, plural, other {# máy chủ cộng tác trực tuyến}}",
   "office.admin.collaboration.refused": "Giới hạn ở một máy chủ",
-  "office.admin.collaboration.refusedHint": "Để đồng bộ nội dung chỉnh sửa, mọi người cần dùng cùng một máy chủ cộng tác. Để dùng thêm máy chủ, hãy tải giấy phép nhiều nút lên bên dưới.",
+  "office.admin.collaboration.refusedHint":
+    "Để đồng bộ nội dung chỉnh sửa, mọi người cần dùng cùng một máy chủ cộng tác. Để dùng thêm máy chủ, hãy tải giấy phép nhiều nút lên bên dưới.",
   "office.admin.collaboration.several": "Chỉnh sửa giữa các máy chủ",
-  "office.admin.collaboration.severalHint": "Những người kết nối với các máy chủ khác nhau có thể cùng chỉnh sửa một tài liệu.",
+  "office.admin.collaboration.severalHint":
+    "Những người kết nối với các máy chủ khác nhau có thể cùng chỉnh sửa một tài liệu.",
   "office.admin.collaboration.title": "Máy chủ cộng tác",
   "office.admin.docMgmt.accentColor": "Màu nhấn chính",
   "office.admin.docMgmt.accentPlaceholder": "inherit hoặc #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "Lưu trữ",
-  "office.admin.docMgmt.brandingLead": "Tự động áp dụng phông chữ, màu nhấn, văn bản đầu trang và giao diện trang chiếu của tổ chức khi thành viên tạo tài liệu mới.",
+  "office.admin.docMgmt.brandingLead":
+    "Tự động áp dụng phông chữ, màu nhấn, văn bản đầu trang và giao diện trang chiếu của tổ chức khi thành viên tạo tài liệu mới.",
   "office.admin.docMgmt.brandingSaved": "Đã lưu thiết lập thương hiệu mặc định cho tài liệu.",
   "office.admin.docMgmt.brandingTitle": "Nhận diện thương hiệu tài liệu",
   "office.admin.docMgmt.defaultCategory": "Chung",
   "office.admin.docMgmt.deleteTemplate": "Xóa",
   "office.admin.docMgmt.effectivePreview": "Giá trị mặc định có hiệu lực",
-  "office.admin.docMgmt.effectiveSummary": "Phông chữ: {font} · Màu nhấn: {color} · Đầu trang: {header} · Giao diện trang chiếu: {theme}",
+  "office.admin.docMgmt.effectiveSummary":
+    "Phông chữ: {font} · Màu nhấn: {color} · Đầu trang: {header} · Giao diện trang chiếu: {theme}",
   "office.admin.docMgmt.enableBranding": "Tự động áp dụng thiết lập thương hiệu mặc định cho tài liệu",
   "office.admin.docMgmt.fontFamily": "Họ phông chữ mặc định",
   "office.admin.docMgmt.headerNone": "Không có",
@@ -45,7 +53,8 @@ export default {
   "office.admin.docMgmt.templateActions": "Thao tác",
   "office.admin.docMgmt.templateCategory": "Danh mục",
   "office.admin.docMgmt.templateContent": "Nội dung ban đầu (không bắt buộc)",
-  "office.admin.docMgmt.templateContentPlaceholder": "Đoạn văn cho tài liệu, hàng CSV cho bảng tính hoặc văn bản trang chiếu",
+  "office.admin.docMgmt.templateContentPlaceholder":
+    "Đoạn văn cho tài liệu, hàng CSV cho bảng tính hoặc văn bản trang chiếu",
   "office.admin.docMgmt.templateDeleted": "Đã xoá mẫu của tổ chức.",
   "office.admin.docMgmt.templateDescription": "Mô tả",
   "office.admin.docMgmt.templateKind": "Loại tài liệu",
@@ -60,21 +69,27 @@ export default {
   "office.admin.docMgmt.title": "Thư viện mẫu",
   "office.admin.docMgmt.useOrgBrand": "Dùng thương hiệu tổ chức (Tài khoản › Thương hiệu) cho các trường kế thừa",
   "office.admin.exchange.cluster": "Mở phần cài đặt cụm",
-  "office.admin.exchange.hint": "Nếu các lượt chuyển đổi lớn làm chậm việc chỉnh sửa, bạn có thể thêm một máy chủ chuyên dụng mà không dùng suất máy chủ cộng tác.",
+  "office.admin.exchange.hint":
+    "Nếu các lượt chuyển đổi lớn làm chậm việc chỉnh sửa, bạn có thể thêm một máy chủ chuyên dụng mà không dùng suất máy chủ cộng tác.",
   "office.admin.exchange.license": "Kiểm tra giấy phép",
-  "office.admin.exchange.licenseHint": "Máy chủ chuyển đổi báo lỗi giấy phép. Hãy xem chi tiết trong phần Cài đặt nâng cao.",
+  "office.admin.exchange.licenseHint":
+    "Máy chủ chuyển đổi báo lỗi giấy phép. Hãy xem chi tiết trong phần Cài đặt nâng cao.",
   "office.admin.exchange.missing": "Không tìm thấy dịch vụ",
-  "office.admin.exchange.missingHint": "Kiểm tra dịch vụ nền (worker) có đang chạy không. Việc nhập và xuất có thể phải chờ.",
+  "office.admin.exchange.missingHint":
+    "Kiểm tra dịch vụ nền (worker) có đang chạy không. Việc nhập và xuất có thể phải chờ.",
   "office.admin.exchange.offline": "Máy chủ chuyên dụng không khả dụng",
-  "office.admin.exchange.offlineHint": "Việc nhập và xuất sẽ chờ xử lý. Hãy khởi động lại máy chủ này hoặc gỡ khỏi cụm để các dịch vụ nền tiếp quản.",
+  "office.admin.exchange.offlineHint":
+    "Việc nhập và xuất sẽ chờ xử lý. Hãy khởi động lại máy chủ này hoặc gỡ khỏi cụm để các dịch vụ nền tiếp quản.",
   "office.admin.exchange.online": "Máy chủ chuyên dụng trực tuyến",
   "office.admin.exchange.onlineHint": "Máy chủ này chỉ xử lý việc nhập và xuất Office.",
   "office.admin.exchange.settings.name": "Chế độ cài đặt Univer Office",
   "office.admin.exchange.shared": "Xử lý trong nền",
-  "office.admin.exchange.sharedHint": "Không cần thêm máy chủ. Để dùng máy chủ chuyên dụng, hãy tạo mã tham gia cho exchange trong phần Cụm.",
+  "office.admin.exchange.sharedHint":
+    "Không cần thêm máy chủ. Để dùng máy chủ chuyên dụng, hãy tạo mã tham gia cho exchange trong phần Cụm.",
   "office.admin.exchange.title": "Nhập và xuất Office",
   "office.admin.exchange.waiting": "Đang chờ báo cáo trạng thái",
-  "office.admin.exchange.waitingHint": "Dịch vụ nhập và xuất chưa báo cáo. Hãy kiểm tra máy chủ chuyên dụng đã khởi động chưa.",
+  "office.admin.exchange.waitingHint":
+    "Dịch vụ nhập và xuất chưa báo cáo. Hãy kiểm tra máy chủ chuyên dụng đã khởi động chưa.",
   "office.admin.lead": "Kiểm tra giấy phép đang dùng và các dịch vụ chỉnh sửa, chuyển đổi tệp.",
   "office.admin.library.actions": "Thao tác cho {name}",
   "office.admin.library.active": "Có sẵn",
@@ -85,7 +100,8 @@ export default {
   "office.admin.library.cancel": "Hủy",
   "office.admin.library.clear": "Bỏ chọn tệp",
   "office.admin.library.confirmDelete": "Xoá vĩnh viễn mẫu này?",
-  "office.admin.library.confirmHide": "Xoá mẫu này khỏi thư viện dành cho {audience}? Các tệp hiện có sẽ không thay đổi.",
+  "office.admin.library.confirmHide":
+    "Xoá mẫu này khỏi thư viện dành cho {audience}? Các tệp hiện có sẽ không thay đổi.",
   "office.admin.library.confirmRestore": "Khôi phục mẫu này cho {audience}? Các hạn chế đối tượng khác vẫn áp dụng.",
   "office.admin.library.count": "{count, plural, other {# mẫu}}",
   "office.admin.library.cover.failed": "Thất bại",
@@ -94,7 +110,8 @@ export default {
   "office.admin.library.create": "Tạo danh mục",
   "office.admin.library.customCategory": "Danh mục tuỳ chỉnh",
   "office.admin.library.defaultCategory": "Danh mục mặc định",
-  "office.admin.library.defaultHint": "Để chuyển mẫu mặc định, hãy chọn mẫu trong danh mục khác. Bỏ chọn để đưa mẫu trở lại.",
+  "office.admin.library.defaultHint":
+    "Để chuyển mẫu mặc định, hãy chọn mẫu trong danh mục khác. Bỏ chọn để đưa mẫu trở lại.",
   "office.admin.library.department": "Phòng ban",
   "office.admin.library.deployment": "Toàn bộ môi trường triển khai",
   "office.admin.library.edit": "Chỉnh sửa",
@@ -102,9 +119,11 @@ export default {
   "office.admin.library.editTitle": "Chỉnh sửa mẫu",
   "office.admin.library.empty": "Tạo danh mục cho phòng ban trước khi xuất bản mẫu.",
   "office.admin.library.emptyHint": "Không có mẫu khả dụng. Danh mục chỉ xuất hiện trong trang quản trị.",
-  "office.admin.library.fileHelp": "Chọn một hoặc nhiều tệp cho trình chỉnh sửa này. Việc tạo ảnh bìa tự động được đưa vào hàng đợi sau khi xuất bản.",
+  "office.admin.library.fileHelp":
+    "Chọn một hoặc nhiều tệp cho trình chỉnh sửa này. Việc tạo ảnh bìa tự động được đưa vào hàng đợi sau khi xuất bản.",
   "office.admin.library.fileTitle": "Tiêu đề của {name}",
-  "office.admin.library.help": "Mỗi danh mục xác định trình chỉnh sửa và người được dùng mẫu. Ví dụ, bạn có thể chia sẻ bảng tính tháng với phòng tài chính. Ngừng dùng danh mục sẽ ẩn các mẫu mà không thay đổi tệp hiện có.",
+  "office.admin.library.help":
+    "Mỗi danh mục xác định trình chỉnh sửa và người được dùng mẫu. Ví dụ, bạn có thể chia sẻ bảng tính tháng với phòng tài chính. Ngừng dùng danh mục sẽ ẩn các mẫu mà không thay đổi tệp hiện có.",
   "office.admin.library.hidden": "Đã xoá",
   "office.admin.library.importFail": "Kiểm tra loại tệp, trình chỉnh sửa và hình ảnh nhúng trước khi tải lên lại.",
   "office.admin.library.inactive": "Đã xoá hoặc lưu trữ",
@@ -136,7 +155,8 @@ export default {
   "office.admin.library.restoreTitle": "Khôi phục “{name}”?",
   "office.admin.library.restored": "Đã khôi phục “{name}” vào thư viện này.",
   "office.admin.library.retire": "Ngừng sử dụng",
-  "office.admin.library.retireHint": "Các mẫu trong danh mục này sẽ bị ẩn đối với {audience}. Các tệp hiện có không bị ảnh hưởng.",
+  "office.admin.library.retireHint":
+    "Các mẫu trong danh mục này sẽ bị ẩn đối với {audience}. Các tệp hiện có không bị ảnh hưởng.",
   "office.admin.library.retireTitle": "Ngừng sử dụng “{name}”?",
   "office.admin.library.retired": "Đã ngừng sử dụng",
   "office.admin.library.retiredHint": "Danh mục này đã ngừng sử dụng. Thành viên không thấy các mẫu này.",
@@ -148,10 +168,12 @@ export default {
   "office.admin.library.selected": "Tệp đã chọn",
   "office.admin.library.selectedCount": "Đã chọn {count}",
   "office.admin.library.shared": "Đã chia sẻ",
-  "office.admin.library.siteHelp": "Với một trang web, chọn index.html cùng các tài nguyên. Với nhiều trang, chọn các tệp HTML độc lập không gồm index.html. Nội dung đa phương tiện liên kết từ Drive và các liên kết dữ liệu không được chuyển.",
+  "office.admin.library.siteHelp":
+    "Với một trang web, chọn index.html cùng các tài nguyên. Với nhiều trang, chọn các tệp HTML độc lập không gồm index.html. Nội dung đa phương tiện liên kết từ Drive và các liên kết dữ liệu không được chuyển.",
   "office.admin.library.source": "Mã tệp nguồn hoặc tải lên",
   "office.admin.library.sources": "Tất cả mẫu",
-  "office.admin.library.starterHint": "Chọn các mẫu để nhóm tại đây cho đối tượng này. Bỏ chọn để khôi phục danh mục thông thường. Các danh mục trống vẫn có trong trang quản trị.",
+  "office.admin.library.starterHint":
+    "Chọn các mẫu để nhóm tại đây cho đối tượng này. Bỏ chọn để khôi phục danh mục thông thường. Các danh mục trống vẫn có trong trang quản trị.",
   "office.admin.library.starters": "Mẫu tích hợp (đã chọn {count})",
   "office.admin.library.success": "Đã lưu danh mục mẫu.",
   "office.admin.library.templates": "Mẫu",
@@ -178,12 +200,14 @@ export default {
   "office.admin.license.expires": "Giấy phép miễn phí hết hạn vào {time}.",
   "office.admin.license.expiry": "Giấy phép hết hạn vào {time}.",
   "office.admin.license.file": "Tệp giấy phép Univer (.zip hoặc .json)",
-  "office.admin.license.fileError": "Chọn tệp ZIP của Univer (license.txt và licenseKey.txt) hoặc tệp JSON chứa license và licenseKey.",
+  "office.admin.license.fileError":
+    "Chọn tệp ZIP của Univer (license.txt và licenseKey.txt) hoặc tệp JSON chứa license và licenseKey.",
   "office.admin.license.hint": "Nếu cần nhiều máy chủ cộng tác, hãy tải tệp giấy phép của Univer lên.",
   "office.admin.license.host": "Giấy phép do máy chủ quản lý",
   "office.admin.license.hostHint": "Máy chủ này dùng giấy phép riêng. Tải tệp lên đây sẽ không ghi đè giấy phép đó.",
   "office.admin.license.inactive": "Chế độ cấp phép tự động không hoạt động. Xem chi tiết trong phần Cài đặt nâng cao.",
-  "office.admin.license.invalid": "Univer không chấp nhận cặp thông tin giấy phép này. Hãy kiểm tra cả hai trường và ngày hết hạn.",
+  "office.admin.license.invalid":
+    "Univer không chấp nhận cặp thông tin giấy phép này. Hãy kiểm tra cả hai trường và ngày hết hạn.",
   "office.admin.license.lastCheck": "Kiểm tra lần cuối: {time}.",
   "office.admin.license.localCoverage": "Chỉ để phát triển cục bộ trên localhost và 127.0.0.1.",
   "office.admin.license.machine": "Máy",
@@ -199,7 +223,8 @@ export default {
   "office.admin.license.save": "Xác minh và lưu giấy phép",
   "office.admin.license.saved": "Đã lưu giấy phép. Máy chủ này vẫn dùng giấy phép riêng.",
   "office.admin.license.savedLive": "Đã xác minh và áp dụng giấy phép. Không cần khởi động lại.",
-  "office.admin.license.savedRestartBus": "Đã áp dụng giấy phép. Khởi động lại lần lượt từng máy chủ Office để bật cộng tác giữa các máy chủ.",
+  "office.admin.license.savedRestartBus":
+    "Đã áp dụng giấy phép. Khởi động lại lần lượt từng máy chủ Office để bật cộng tác giữa các máy chủ.",
   "office.admin.license.sdkHint": "Kiểm tra kết nối dùng chung và giấy phép trên từng máy chủ cộng tác.",
   "office.admin.license.sdkRefused": "Các máy chủ không đồng bộ nội dung chỉnh sửa",
   "office.admin.license.single": "Giấy phép Univer này chỉ cho phép một nút. Hãy cung cấp giấy phép nhiều nút.",
@@ -216,8 +241,10 @@ export default {
   "office.admin.reportedAt": "Cập nhật trạng thái lần cuối: {time}",
   "office.admin.title": "Chế độ cài đặt Univer Office",
   "office.admin.unavailable": "Không kiểm tra được các dịch vụ Office. Hãy kiểm tra kết nối và làm mới.",
-  "office.agent.banner": "Bạn đang làm việc với tư cách {app}. Thay đổi được ghi nhận cho ứng dụng và ở tài liệu cần xét duyệt, chúng sẽ chờ người xem xét.",
-  "office.agent.bannerUnnamed": "Bạn đang làm việc với tư cách ứng dụng. Thay đổi được ghi nhận cho ứng dụng và ở tài liệu cần xét duyệt, chúng sẽ chờ người xem xét.",
+  "office.agent.banner":
+    "Bạn đang làm việc với tư cách {app}. Thay đổi được ghi nhận cho ứng dụng và ở tài liệu cần xét duyệt, chúng sẽ chờ người xem xét.",
+  "office.agent.bannerUnnamed":
+    "Bạn đang làm việc với tư cách ứng dụng. Thay đổi được ghi nhận cho ứng dụng và ở tài liệu cần xét duyệt, chúng sẽ chờ người xem xét.",
   "office.altColors.addCustom": "Thêm kiểu tuỳ chỉnh",
   "office.altColors.applyToRange": "Áp dụng cho dải ô",
   "office.altColors.color1": "Màu 1",
@@ -368,7 +395,8 @@ export default {
   "office.sheetAi.functionHelp": "Gọi mô hình AI của không gian làm việc từ một ô. Dùng trợ lý bảng tính để tính toán.",
   "office.loadFailure.sheet": "Máy chủ không gian làm việc không thể cung cấp bảng tính này.",
   "office.loadFailure.slide": "Máy chủ không gian làm việc không thể cung cấp bản trình bày này.",
-  "office.mention.inFormula": "Công thức không thể có lượt nhắc. Hãy xoá lượt nhắc hoặc nhập nội dung ô dưới dạng văn bản.",
+  "office.mention.inFormula":
+    "Công thức không thể có lượt nhắc. Hãy xoá lượt nhắc hoặc nhập nội dung ô dưới dạng văn bản.",
   "office.mention.located": "Đã mở vị trí được nhắc đến.",
   "office.mention.quiet": "Đề cập không thông báo",
   "office.mention.quietError": "Không đồng bộ được. Lượt nhắc trong trình chỉnh sửa này không gửi thông báo.",
@@ -382,7 +410,8 @@ export default {
   "office.parts.change": "Bảo vệ hoặc thay đổi",
   "office.parts.everyone": "Mọi người trong tổ chức",
   "office.parts.failed": "Không thể đọc hoặc lưu chế độ bảo vệ. Hãy thử lại.",
-  "office.parts.hint": "Chỉ người đã bảo vệ phần này, những người được chỉ định và chủ sở hữu tệp mới có thể thay đổi phần đó. Ai có quyền truy cập tệp đều xem được. Để sao chép toàn bộ tệp, bạn cần quyền truy cập từng phần.",
+  "office.parts.hint":
+    "Chỉ người đã bảo vệ phần này, những người được chỉ định và chủ sở hữu tệp mới có thể thay đổi phần đó. Ai có quyền truy cập tệp đều xem được. Để sao chép toàn bộ tệp, bạn cần quyền truy cập từng phần.",
   "office.parts.kind.base.dashboard": "Trang tổng quan",
   "office.parts.kind.base.field": "Trường",
   "office.parts.kind.base.record": "Bản ghi",
@@ -400,8 +429,10 @@ export default {
   "office.parts.loading": "Đang tải các phần được bảo vệ…",
   "office.parts.named": "Người có thể thay đổi",
   "office.parts.namesNobody": "Chưa chỉ định ai. Chỉ chủ sở hữu tệp mới thay đổi được.",
-  "office.parts.none": "Tệp chưa có phần nào được bảo vệ. Chọn dải ô, trang tính, đoạn văn, trang chiếu hoặc đối tượng rồi bật bảo vệ tại đó.",
-  "office.parts.notYours": "Chỉ người bật bảo vệ, chủ sở hữu và người quản lý tệp mới có thể đổi chế độ bảo vệ. Vào Tệp › Phần được bảo vệ để xem ai có quyền thay đổi phần này và yêu cầu quyền truy cập.",
+  "office.parts.none":
+    "Tệp chưa có phần nào được bảo vệ. Chọn dải ô, trang tính, đoạn văn, trang chiếu hoặc đối tượng rồi bật bảo vệ tại đó.",
+  "office.parts.notYours":
+    "Chỉ người bật bảo vệ, chủ sở hữu và người quản lý tệp mới có thể đổi chế độ bảo vệ. Vào Tệp › Phần được bảo vệ để xem ai có quyền thay đổi phần này và yêu cầu quyền truy cập.",
   "office.parts.peopleHint": "Người bạn thêm vẫn cần quyền chỉnh sửa chính tệp đó.",
   "office.parts.protected": "Được bảo vệ",
   "office.parts.reach.all": "Mọi người có thể chỉnh sửa tệp",
@@ -426,7 +457,8 @@ export default {
   "office.phoneFeatures.latex": "Công thức LaTeX trên bảng trắng",
   "office.phoneFeatures.notes": "Ghi chú ô",
   "office.phoneFeatures.pivotCharts": "Biểu đồ tổng hợp",
-  "office.phoneFeatures.reason": "Trình chỉnh sửa trên điện thoại hiện chưa có các nút điều khiển cho các tính năng này.",
+  "office.phoneFeatures.reason":
+    "Trình chỉnh sửa trên điện thoại hiện chưa có các nút điều khiển cho các tính năng này.",
   "office.phoneFeatures.references": "Tham chiếu",
   "office.phoneFeatures.slicers": "Bộ cắt dữ liệu",
   "office.phoneFeatures.title": "Các tính năng trên điện thoại",
@@ -434,7 +466,8 @@ export default {
   "office.proofread.acceptAll": "Chấp nhận tất cả",
   "office.proofread.allResolved": "Đã xem xét mọi đề xuất về chính tả và ngữ pháp.",
   "office.proofread.applying": "Đang áp dụng các chỉnh sửa…",
-  "office.proofread.catalogError": "Không thể xác định không gian làm việc có hỗ trợ kiểm tra chính tả và ngữ pháp hay không.",
+  "office.proofread.catalogError":
+    "Không thể xác định không gian làm việc có hỗ trợ kiểm tra chính tả và ngữ pháp hay không.",
   "office.proofread.category.clarity": "Độ rõ ràng",
   "office.proofread.category.grammar": "Ngữ pháp",
   "office.proofread.category.punctuation": "Dấu câu",
@@ -472,19 +505,26 @@ export default {
   "office.review.enabled": "Thay đổi của tác nhân cần được xem xét",
   "office.review.excluded": "Thay đổi bị loại · {count}",
   "office.review.feedback": "Hướng dẫn chỉnh sửa",
-  "office.review.help": "Khi bật, mọi thay đổi nội dung do tác nhân, ứng dụng hoặc tài khoản dịch vụ thực hiện đều được đưa vào cây làm việc để con người xem xét và hợp nhất. Người có quyền chỉnh sửa vẫn sửa trực tiếp tài liệu.",
+  "office.review.help":
+    "Khi bật, mọi thay đổi nội dung do tác nhân, ứng dụng hoặc tài khoản dịch vụ thực hiện đều được đưa vào cây làm việc để con người xem xét và hợp nhất. Người có quyền chỉnh sửa vẫn sửa trực tiếp tài liệu.",
   "office.review.join": "Mở",
-  "office.review.limitOrganization": "Tổ chức của bạn không cung cấp cây làm việc. Quản trị viên có thể bật tính năng này trong mục Tính năng của bảng điều khiển quản trị.",
-  "office.review.limitPdf": "Không dùng được. Trình chỉnh sửa không tạo nhánh cho tệp PDF nên không thể tách riêng các thay đổi của tác nhân để xem xét.",
-  "office.review.limitService": "Máy chủ này không chạy dịch vụ cộng tác lưu cây làm việc của tài liệu nên không thể lưu riêng thay đổi của tác nhân để xem xét.",
+  "office.review.limitOrganization":
+    "Tổ chức của bạn không cung cấp cây làm việc. Quản trị viên có thể bật tính năng này trong mục Tính năng của bảng điều khiển quản trị.",
+  "office.review.limitPdf":
+    "Không dùng được. Trình chỉnh sửa không tạo nhánh cho tệp PDF nên không thể tách riêng các thay đổi của tác nhân để xem xét.",
+  "office.review.limitService":
+    "Máy chủ này không chạy dịch vụ cộng tác lưu cây làm việc của tài liệu nên không thể lưu riêng thay đổi của tác nhân để xem xét.",
   "office.review.loading": "Đang tải chế độ cài đặt…",
-  "office.review.local": "Không gian làm việc này không có tài khoản. Chương trình kết nối qua MCP hoặc dòng lệnh hoạt động dưới danh nghĩa bạn và sửa trực tiếp tài liệu mà không qua cây làm việc.",
+  "office.review.local":
+    "Không gian làm việc này không có tài khoản. Chương trình kết nối qua MCP hoặc dòng lệnh hoạt động dưới danh nghĩa bạn và sửa trực tiếp tài liệu mà không qua cây làm việc.",
   "office.review.merge": "Hợp nhất",
   "office.review.merged": "Người hợp nhất",
   "office.review.noWorktrees": "Chưa có tác nhân nào tạo cây làm việc cho tài liệu này.",
   "office.review.none": "—",
-  "office.review.openHidden": "Cây làm việc chứa các thay đổi chưa hợp nhất nên chỉ người có quyền chỉnh sửa, người xét duyệt tài liệu và tác nhân tạo cây mới mở được.",
-  "office.review.ownerOnly": "Chỉ chủ sở hữu tài liệu hoặc người quản lý tài liệu trên bộ nhớ dùng chung mới đổi được tuỳ chọn này. Quyền chỉnh sửa là chưa đủ.",
+  "office.review.openHidden":
+    "Cây làm việc chứa các thay đổi chưa hợp nhất nên chỉ người có quyền chỉnh sửa, người xét duyệt tài liệu và tác nhân tạo cây mới mở được.",
+  "office.review.ownerOnly":
+    "Chỉ chủ sở hữu tài liệu hoặc người quản lý tài liệu trên bộ nhớ dùng chung mới đổi được tuỳ chọn này. Quyền chỉnh sửa là chưa đủ.",
   "office.review.reject": "Từ chối",
   "office.review.rejectChangeFor": "Từ chối thay đổi tại {place}",
   "office.review.rejectPrompt": "Bỏ bản nháp này? Tệp đã lưu sẽ không thay đổi.",
@@ -492,12 +532,16 @@ export default {
   "office.review.review": "Xem xét thay đổi",
   "office.review.reviewAfter": "Sau khi hợp nhất",
   "office.review.reviewBack": "Quay lại danh sách",
-  "office.review.reviewBehind": "Tài liệu đã thay đổi từ khi tác nhân bắt đầu. Các thay đổi của tác nhân được áp dụng trên nội dung người dùng đã viết trong thời gian đó. Trình chỉnh sửa hiển thị trước kết quả. Tài liệu chỉ đổi khi hợp nhất.",
+  "office.review.reviewBehind":
+    "Tài liệu đã thay đổi từ khi tác nhân bắt đầu. Các thay đổi của tác nhân được áp dụng trên nội dung người dùng đã viết trong thời gian đó. Trình chỉnh sửa hiển thị trước kết quả. Tài liệu chỉ đổi khi hợp nhất.",
   "office.review.reviewChanges": "Nội dung thay đổi khi hợp nhất",
-  "office.review.reviewConflict": "Các thay đổi không còn phù hợp với tài liệu hiện tại nên không thể hợp nhất. Hãy yêu cầu tác nhân chỉnh sửa hoặc huỷ thay đổi.",
+  "office.review.reviewConflict":
+    "Các thay đổi không còn phù hợp với tài liệu hiện tại nên không thể hợp nhất. Hãy yêu cầu tác nhân chỉnh sửa hoặc huỷ thay đổi.",
   "office.review.reviewDecision": "Giữ lại",
-  "office.review.reviewFits": "Các thay đổi này tương thích với tài liệu. Trình chỉnh sửa hiển thị trước kết quả. Tài liệu chỉ thay đổi khi bạn hợp nhất.",
-  "office.review.reviewHidden": "Chỉ chủ sở hữu, người quản lý và người xét duyệt tài liệu mới xem được kết quả dự kiến vì bản xem trước chứa các thay đổi chưa hợp nhất.",
+  "office.review.reviewFits":
+    "Các thay đổi này tương thích với tài liệu. Trình chỉnh sửa hiển thị trước kết quả. Tài liệu chỉ thay đổi khi bạn hợp nhất.",
+  "office.review.reviewHidden":
+    "Chỉ chủ sở hữu, người quản lý và người xét duyệt tài liệu mới xem được kết quả dự kiến vì bản xem trước chứa các thay đổi chưa hợp nhất.",
   "office.review.reviewLoading": "Đang tính kết quả hợp nhất tài liệu…",
   "office.review.reviewMerged": "Những thay đổi này đã được hợp nhất.",
   "office.review.reviewMore": "Còn thay đổi khác. Trình chỉnh sửa hiển thị tất cả.",
@@ -505,7 +549,8 @@ export default {
   "office.review.reviewNow": "Hiện tại",
   "office.review.reviewPlace": "Vị trí",
   "office.review.reviewResult": "Sau khi hợp nhất",
-  "office.review.reviewSame": "Bản tóm tắt không có thay đổi ở ô hay đoạn văn. Hãy so sánh các phiên bản để xem thay đổi khác.",
+  "office.review.reviewSame":
+    "Bản tóm tắt không có thay đổi ở ô hay đoạn văn. Hãy so sánh các phiên bản để xem thay đổi khác.",
   "office.review.reviewTitle": "Xem xét thay đổi của tác nhân",
   "office.review.reviewWritten": "Người viết: {who}",
   "office.review.reviewed": "Người xem xét",
@@ -529,17 +574,24 @@ export default {
   "office.settings.base": "Chế độ cài đặt của bảng thông minh này",
   "office.settings.conflict": "Có người vừa thay đổi các tuỳ chọn này. Hãy đóng rồi mở lại hộp thoại để xem thay đổi.",
   "office.settings.contentLanguage": "Ngôn ngữ nội dung",
-  "office.settings.contentLanguageHelp": "Ngôn ngữ văn bản dùng cho kiểm tra chính tả, phông chữ và trình đọc màn hình. Thiết lập này áp dụng cho mọi người và không dịch nội dung.",
+  "office.settings.contentLanguageHelp":
+    "Ngôn ngữ văn bản dùng cho kiểm tra chính tả, phông chữ và trình đọc màn hình. Thiết lập này áp dụng cho mọi người và không dịch nội dung.",
   "office.settings.dateSystem": "Hệ thống ngày",
-  "office.settings.dateSystemHelp": "Đây là thiết lập riêng của bảng tính và được giữ trong tệp Excel. Không thể đổi ở đây vì mọi ngày sẽ bị lệch.",
+  "office.settings.dateSystemHelp":
+    "Đây là thiết lập riêng của bảng tính và được giữ trong tệp Excel. Không thể đổi ở đây vì mọi ngày sẽ bị lệch.",
   "office.settings.document": "Chế độ cài đặt của tài liệu này",
-  "office.settings.imported": "Đã nhập từ tệp CSV với bảng mã {encoding}, dấu tách trường {delimiter}, dấu thập phân {decimal} và thứ tự ngày {dates}.",
-  "office.settings.limitDirection": "Chưa dùng được. Trình chỉnh sửa bố trí nội dung từ trái sang phải cho đến khi Univer hỗ trợ hiển thị chữ từ phải sang trái.",
-  "office.settings.limitLocale": "Trình chỉnh sửa chưa áp dụng tuỳ chọn này cho tên hàm. Cho đến khi Univer đọc được ngôn ngữ và khu vực của bảng tính, tên hàm sẽ theo ngôn ngữ giao diện của từng người.",
-  "office.settings.limitTimeZone": "Chưa dùng được. Trước khi Univer hỗ trợ múi giờ riêng của bảng tính, NOW() và TODAY() dùng múi giờ của trình duyệt hoặc máy chủ tính toán. Múi giờ bảng tính được lưu từ khi tạo.",
+  "office.settings.imported":
+    "Đã nhập từ tệp CSV với bảng mã {encoding}, dấu tách trường {delimiter}, dấu thập phân {decimal} và thứ tự ngày {dates}.",
+  "office.settings.limitDirection":
+    "Chưa dùng được. Trình chỉnh sửa bố trí nội dung từ trái sang phải cho đến khi Univer hỗ trợ hiển thị chữ từ phải sang trái.",
+  "office.settings.limitLocale":
+    "Trình chỉnh sửa chưa áp dụng tuỳ chọn này cho tên hàm. Cho đến khi Univer đọc được ngôn ngữ và khu vực của bảng tính, tên hàm sẽ theo ngôn ngữ giao diện của từng người.",
+  "office.settings.limitTimeZone":
+    "Chưa dùng được. Trước khi Univer hỗ trợ múi giờ riêng của bảng tính, NOW() và TODAY() dùng múi giờ của trình duyệt hoặc máy chủ tính toán. Múi giờ bảng tính được lưu từ khi tạo.",
   "office.settings.loading": "Đang tải chế độ cài đặt…",
   "office.settings.locale": "Chế độ cài đặt khu vực",
-  "office.settings.localeHelp": "Khu vực áp dụng cho công thức và ngày tháng. Giá trị, công thức và định dạng được giữ nguyên như khi lưu.",
+  "office.settings.localeHelp":
+    "Khu vực áp dụng cho công thức và ngày tháng. Giá trị, công thức và định dạng được giữ nguyên như khi lưu.",
   "office.settings.rightToLeft": "Nội dung từ phải sang trái",
   "office.settings.save": "Lưu cài đặt",
   "office.settings.sheet": "Chế độ cài đặt của bảng tính này",
@@ -885,7 +937,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "Thứ Sáu",
   "office.template.sheet.todo.cell.3.3": "Không",
   "office.template.sheet.todo.cell.4.0": "Việc chưa xong",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"Không\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"Không")',
   "office.template.sheet.todo.name": "Danh sách việc cần làm",
   "office.template.sheet.todo.subtitle": "Theo dõi nhiệm vụ",
   "office.template.sheet.wallet.name": "Chi tiêu hằng tháng",
@@ -1068,5 +1120,5 @@ export default {
   "office.wordCount.ok": "OK",
   "office.wordCount.pages": "Trang",
   "office.wordCount.title": "Số từ",
-  "office.wordCount.words": "Từ"
+  "office.wordCount.words": "Từ",
 };

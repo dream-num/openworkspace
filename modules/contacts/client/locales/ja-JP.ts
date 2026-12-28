@@ -7,7 +7,8 @@ export default {
   "contacts.address": "住所",
   "contacts.admin.allOrg": "組織全体",
   "contacts.admin.ask": "自分の秘書に依頼",
-  "contacts.admin.askPrompt": "共有の外部連絡先の整理を手伝ってください。リストと公開範囲を確認し、重複を調べてプレビューを見せてください。私が確認するまでは何も追加しないでください。",
+  "contacts.admin.askPrompt":
+    "共有の外部連絡先の整理を手伝ってください。リストと公開範囲を確認し、重複を調べてプレビューを見せてください。私が確認するまでは何も追加しないでください。",
   "contacts.admin.contacts.external.name": "連絡先",
   "contacts.admin.create": "外部の連絡先を追加",
   "contacts.admin.csv": "CSV をインポート",
@@ -17,7 +18,8 @@ export default {
   "contacts.admin.csvDone": "連絡先を {count} 件追加し、重複する {duplicates} 件をスキップしました。",
   "contacts.admin.csvFile": "CSV ファイル",
   "contacts.admin.csvInvalid": "CSV のヘッダー、連絡先の詳細、ファイルサイズを確認し、もう一度お試しください。",
-  "contacts.admin.csvLimit": "連絡先が 500 件以下、サイズが 512 KiB 以下の Google コンタクトまたは Outlook の CSV ファイルを選択します。インポート前に連絡先の公開範囲を確認してください。",
+  "contacts.admin.csvLimit":
+    "連絡先が 500 件以下、サイズが 512 KiB 以下の Google コンタクトまたは Outlook の CSV ファイルを選択します。インポート前に連絡先の公開範囲を確認してください。",
   "contacts.admin.csvPreview": "インポート内容をプレビュー",
   "contacts.admin.csvSummary": "追加予定：{count} 件、スキップする重複：{duplicates} 件。最大 5 件まで表示します。",
   "contacts.admin.delete": "外部の連絡先を削除",
@@ -25,7 +27,8 @@ export default {
   "contacts.admin.deleted": "共有の外部連絡先を削除しました。",
   "contacts.admin.departments": "閲覧できる部署（未選択の場合は組織全体）",
   "contacts.admin.edit": "外部の連絡先を編集",
-  "contacts.admin.lead": "組織全体で PeoplePicker と連絡先から利用できる外部の連絡先（仕入先、パートナー、顧客）を管理します。",
+  "contacts.admin.lead":
+    "組織全体で PeoplePicker と連絡先から利用できる外部の連絡先（仕入先、パートナー、顧客）を管理します。",
   "contacts.admin.moreContacts": "連絡先をさらに読み込む",
   "contacts.admin.saved": "共有の外部連絡先を保存しました。",
   "contacts.admin.title": "共有の外部連絡先",
@@ -113,7 +116,8 @@ export default {
   "contacts.importFormatCsv": "Google / Outlook CSV",
   "contacts.importFormatVcard": "vCard（.vcf）",
   "contacts.imported": "{created} 件をインポートしました。登録済みの連絡先は {existing} 件です。",
-  "contacts.importedCsv": "CSV から {created} 件をインポートしました（登録済み {existing} 件、作成したラベル {labelsCreated} 件）。",
+  "contacts.importedCsv":
+    "CSV から {created} 件をインポートしました（登録済み {existing} 件、作成したラベル {labelsCreated} 件）。",
   "contacts.jobTitle": "役職",
   "contacts.keepEditing": "編集を続ける",
   "contacts.labels.assign": "ラベル",
@@ -132,7 +136,8 @@ export default {
   "contacts.match": "一致する項目：{fields}",
   "contacts.merge": "連絡先を統合",
   "contacts.mergeAll": "すべて統合",
-  "contacts.mergeConfirm": "「{name}」を残して「{duplicate}」を統合しますか？ 両方の連絡先の詳細と取得元が保持されます。",
+  "contacts.mergeConfirm":
+    "「{name}」を残して「{duplicate}」を統合しますか？ 両方の連絡先の詳細と取得元が保持されます。",
   "contacts.mergeFix.empty": "重複する連絡先は見つかりませんでした。",
   "contacts.mergeFix.merge": "統合",
   "contacts.mergeFix.title": "統合と修正",
@@ -201,5 +206,5 @@ export default {
   "contacts.undo": "元に戻す",
   "contacts.vcard": "インポートした vCard",
   "contacts.video": "動画",
-  "contacts.year": "年（省略可）"
+  "contacts.year": "年（省略可）",
 };

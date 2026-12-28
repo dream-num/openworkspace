@@ -1,8 +1,8 @@
-import { useContext } from "react";
-import { CompactNavigation } from "@open-workspace/client-core/interface";
 import type { PageSurfaceProps } from "@open-workspace/client-core/frames/places";
+import { CompactNavigation } from "@open-workspace/client-core/interface";
 import { AppPanels } from "@open-workspace/client-core/panels";
 import { AppDisplayName, appPath } from "@open-workspace/client-core/shell";
+import { useContext } from "react";
 
 /**
  * Slack-style page surface (U9, docs/ui/slack/shell.md):
@@ -50,24 +50,20 @@ export function PageSurface({
     );
   }
 
-  const template = mode === "file"
-    ? "s4"
-    : sidebar
-      ? (sidebarWidth === "wide" ? "s2" : "s1")
-      : "s3";
+  const template = mode === "file" ? "s4" : sidebar ? (sidebarWidth === "wide" ? "s2" : "s1") : "s3";
 
   const hasSidebar = Boolean(sidebar) && mode !== "file";
-  const resolvedTitle = title ?? chrome?.logoText ?? brand?.name ?? (app ? <AppDisplayName app={app}/> : undefined);
+  const resolvedTitle = title ?? chrome?.logoText ?? brand?.name ?? (app ? <AppDisplayName app={app} /> : undefined);
   const titleHref = chrome?.logoHref ?? (app ? appPath(app) : "#/");
 
   // Pages with `chrome.bar === false` (editors, ProductHome, RequestsPage) own their own inner header inside the sheet.
-  const showSheetHeader = chrome?.bar !== false && (
-    Boolean(barLeading)
-    || Boolean(barNavigation)
-    || Boolean(barActions)
-    || Boolean(barAfterLauncher)
-    || (!hasSidebar && Boolean(resolvedTitle))
-  );
+  const showSheetHeader =
+    chrome?.bar !== false &&
+    (Boolean(barLeading) ||
+      Boolean(barNavigation) ||
+      Boolean(barActions) ||
+      Boolean(barAfterLauncher) ||
+      (!hasSidebar && Boolean(resolvedTitle)));
 
   return (
     <Tag
@@ -80,9 +76,12 @@ export function PageSurface({
         {hasSidebar && !compact && (
           <aside className="ow-slack-sidebar" data-width={sidebarWidth ?? "default"}>
             <div className="ow-slack-sidebar-head">
-              {sidebarHeader ?? (resolvedTitle ? (
-                <a className="ow-slack-sidebar-title" href={titleHref}>{resolvedTitle}</a>
-              ) : null)}
+              {sidebarHeader ??
+                (resolvedTitle ? (
+                  <a className="ow-slack-sidebar-title" href={titleHref}>
+                    {resolvedTitle}
+                  </a>
+                ) : null)}
               {sidebarAction && <div className="ow-slack-side-action">{sidebarAction}</div>}
             </div>
             <div className="ow-slack-sidebar-body">{sidebar}</div>
@@ -94,18 +93,24 @@ export function PageSurface({
               <div className="ow-slack-sheet-start">
                 {barLeading}
                 {(!hasSidebar || (compact && barLeading)) && resolvedTitle && (
-                  <a className="ow-slack-sheet-title" href={titleHref}>{resolvedTitle}</a>
+                  <a className="ow-slack-sheet-title" href={titleHref}>
+                    {resolvedTitle}
+                  </a>
                 )}
               </div>
               {barNavigation && <div className="ow-slack-sheet-nav">{barNavigation}</div>}
               <div className="ow-slack-sheet-end">
                 {barActions}
-                {app && chrome?.appPanels !== "none" && <AppPanels current={app.id}/>}
+                {app && chrome?.appPanels !== "none" && <AppPanels current={app.id} />}
                 {barAfterLauncher}
               </div>
             </header>
           )}
-          <div className={compact && chrome?.bodyClassName ? "ow-slack-compact-body " + chrome.bodyClassName : "ow-slack-sheet-body"}>
+          <div
+            className={
+              compact && chrome?.bodyClassName ? "ow-slack-compact-body " + chrome.bodyClassName : "ow-slack-sheet-body"
+            }
+          >
             {compact && sidebar}
             {children}
             {aside}

@@ -3,12 +3,17 @@ export default {
   "flows.actionDescription.projects.progress.get": "僅讀取已發布的進度，不包含任務、人員、來源和草稿。",
   "flows.actionDescription.projects.progress.change": "提交或撤回任務。負責人可指定團隊與空間，發布前須親自確認。",
   "flows.actionDescription.projects.thread.attach": "將專案空間中可讀取的討論串連結至任務，回覆會保留在原討論串。",
-  "flows.actionDescription.projects.work.query": "跨最多 50 個專案尋找工作。使用 @me 篩選您的任務。每項任務僅計算一次，並可在不移動相依任務的情況下預覽變更影響。",
-  "flows.actionDescription.projects.work.change": "一次更新階段、優先順序或自訂欄位。請為每個欄位傳送先前的值，以保留其他不相關的變更。",
+  "flows.actionDescription.projects.work.query":
+    "跨最多 50 個專案尋找工作。使用 @me 篩選您的任務。每項任務僅計算一次，並可在不移動相依任務的情況下預覽變更影響。",
+  "flows.actionDescription.projects.work.change":
+    "一次更新階段、優先順序或自訂欄位。請為每個欄位傳送先前的值，以保留其他不相關的變更。",
   "flows.actionDescription.projects.work.check": "在將任務移至某階段前，檢查聯絡人、可見阻礙項目與缺少的條件。",
-  "flows.actionDescription.projects.preferences.get": "讀取您在單一專案中的私人檢視與已釘選分頁，或首頁上的集合與追蹤項目。",
-  "flows.actionDescription.projects.preferences.save": "使用最新版本儲存個人檢視與已釘選分頁，或首頁集合與追蹤項目。此操作不會授予存取權限。",
-  "flows.actionDescription.projects.project.actions": "根據討論內容、已釘選郵件與選填的會議摘要私下建議任務。建立任務前可先檢閱。",
+  "flows.actionDescription.projects.preferences.get":
+    "讀取您在單一專案中的私人檢視與已釘選分頁，或首頁上的集合與追蹤項目。",
+  "flows.actionDescription.projects.preferences.save":
+    "使用最新版本儲存個人檢視與已釘選分頁，或首頁集合與追蹤項目。此操作不會授予存取權限。",
+  "flows.actionDescription.projects.project.actions":
+    "根據討論內容、已釘選郵件與選填的會議摘要私下建議任務。建立任務前可先檢閱。",
   "flows.actionDescription.workbench.desk.get": "查看你工作台上的小工具、順序和大小，以及還能新增的小工具。",
   "flows.actionDescription.workbench.desk.restore": "將你的工作台還原到先前的版本，或還原預設版面。",
   "flows.actionDescription.workbench.desk.update": "新增、移除小工具，或調整其順序和大小，不影響應用程式裡的內容。",
@@ -65,7 +70,8 @@ export default {
   "flows.actionDescription.automation.ai.research": "從流程擁有者可讀取的工作區資料中查證，產生附引用來源的研究報告。",
   "flows.actionDescription.automation.ai.summarize": "將長篇文字濃縮為保留重點的簡短摘要。",
   "flows.actionDescription.automation.ai.write": "依寫作要求和先前步驟的結果撰寫文稿。",
-  "flows.actionDescription.automation.announcement.review": "以機構服務帳戶請負責人核對公告原文和目標內部聊天室，等候核准再繼續。",
+  "flows.actionDescription.automation.announcement.review":
+    "以機構服務帳戶請負責人核對公告原文和目標內部聊天室，等候核准再繼續。",
   "flows.actionDescription.automation.connection.call": "透過所選連線呼叫外部服務，將傳回值提供給後續步驟。",
   "flows.actionDescription.automation.connection.read": "執行連線中宣告的唯讀操作，取得外部資料。",
   "flows.actionDescription.automation.connection.wait": "呼叫外部服務後暫停流程，收到回呼再繼續。",
@@ -93,7 +99,8 @@ export default {
   "flows.actionDescription.automation.outcomes.record": "記錄外部系統寫入結果或更新其確認進度。",
   "flows.actionDescription.automation.outcomes.summary": "依確認等級統計目前有效的外部寫入結果。",
   "flows.actionDescription.automation.outsideAgents.telemetry.record": "記錄一次與外部代理程式的互動和相關指標。",
-  "flows.actionDescription.automation.outsideAgents.telemetry.summary": "依已確認的業務結果彙整外部代理程式的處理品質。",
+  "flows.actionDescription.automation.outsideAgents.telemetry.summary":
+    "依已確認的業務結果彙整外部代理程式的處理品質。",
   "flows.actionDescription.automation.stages.record": "記錄流程或決策步驟的耗時和失敗原因。",
   "flows.actionDescription.automation.stages.summary": "依階段彙整處理時間和失敗類別。",
   "flows.actionDescription.automation.table.find": "依欄篩選表格或命名範圍，只傳回符合所有條件的記錄。",
@@ -127,7 +134,8 @@ export default {
   "flows.actionDescription.calendar.calendar.update": "修改日曆名稱、說明、顏色或時區等設定。",
   "flows.actionDescription.calendar.conflict.get": "查看發生衝突的 Google 活動時間，與本機時間核對。",
   "flows.actionDescription.calendar.conflict.resolve": "選擇保留工作區或 Google 的時間，解決這次活動的衝突。",
-  "flows.actionDescription.calendar.event.create": "設定活動標題和時間，可邀請與會者或設定重複。未指定日曆時使用自己的日曆。",
+  "flows.actionDescription.calendar.event.create":
+    "設定活動標題和時間，可邀請與會者或設定重複。未指定日曆時使用自己的日曆。",
   "flows.actionDescription.calendar.event.delete": "刪除指定活動。重複活動可只刪除這次，或刪除這次和之後的活動。",
   "flows.actionDescription.calendar.event.export": "將日曆活動匯出為可與其他應用程式交換的 iCalendar 文字。",
   "flows.actionDescription.calendar.event.get": "查看指定活動的時間、與會者和重複規則。",
@@ -157,7 +165,8 @@ export default {
   "flows.actionDescription.calendar.scheduling.reserve": "重新檢查所選空檔，在主要日曆建立不邀請他人的私人活動。",
   "flows.actionDescription.calendar.scheduling.suggest": "根據自己與另一位成員共同的空閒時段建議會面時間。",
   "flows.actionDescription.calendar.time.resolve": "依指定時區在當地日期時間和絕對時間之間轉換。",
-  "flows.actionDescription.calendar.timezone.list": "列出伺服器支援的 IANA 時區、時區資料庫版本，以及能否據此可靠地安排活動。",
+  "flows.actionDescription.calendar.timezone.list":
+    "列出伺服器支援的 IANA 時區、時區資料庫版本，以及能否據此可靠地安排活動。",
   "flows.actionDescription.calendar.workingday.add": "從指定日期起依工作日推算目標日期，略過非工作日。",
   "flows.actionDescription.calendar.worklocation.clear": "清除指定日期的個別辦公地點設定，恢復預設安排。",
   "flows.actionDescription.calendar.worklocation.list": "按日期查看指定期間內實際生效的辦公地點。",
@@ -185,7 +194,8 @@ export default {
   "flows.actionDescription.chat.conversation.avatar.set": "上傳圖片並設為目前對話的頭像。",
   "flows.actionDescription.chat.conversation.browse": "瀏覽機構內可探索的聊天室。",
   "flows.actionDescription.chat.conversation.clear": "清除自己所有裝置上的對話記錄，不影響其他成員。",
-  "flows.actionDescription.chat.conversation.common": "列出你與另一位有效成員共同加入的群組對話和聊天室，最近活躍的排在最前。每頁最多 10 項，續查時使用上一頁傳回的位置。",
+  "flows.actionDescription.chat.conversation.common":
+    "列出你與另一位有效成員共同加入的群組對話和聊天室，最近活躍的排在最前。每頁最多 10 項，續查時使用上一頁傳回的位置。",
   "flows.actionDescription.chat.conversation.create": "發起私訊、群組對話或建立聊天室。",
   "flows.actionDescription.chat.conversation.delete": "為所有成員刪除聊天室和其中的內容。",
   "flows.actionDescription.chat.conversation.get": "讀取對話資訊、成員和個人設定。",
@@ -200,7 +210,8 @@ export default {
   "flows.actionDescription.chat.digest.subscribe": "訂閱或取消私下接收聊天室摘要。",
   "flows.actionDescription.chat.direct.find": "查找自己與另一位成員之間現有的私訊對話。",
   "flows.actionDescription.chat.emoji.list": "查找可用於聊天和回應的機構表情符號。",
-  "flows.actionDescription.chat.emoji.upload": "提交大小不超過 256 KB、每邊最多 1024 像素的表情圖片，通過審核後即可使用。",
+  "flows.actionDescription.chat.emoji.upload":
+    "提交大小不超過 256 KB、每邊最多 1024 像素的表情圖片，通過審核後即可使用。",
   "flows.actionDescription.chat.faq.list": "查看聊天室整理的常見問題和解答。",
   "flows.actionDescription.chat.faq.update": "採納、編輯或移除一則常見問題。",
   "flows.actionDescription.chat.file.check": "傳送前檢查對話成員能否開啟所選檔案。",
@@ -239,7 +250,8 @@ export default {
   "flows.actionDescription.chat.member.remove": "從群組對話或聊天室移除指定成員。",
   "flows.actionDescription.chat.member.update": "授予或撤銷成員的聊天室管理權限。",
   "flows.actionDescription.chat.mention.list": "尋找對話中提及自己的訊息。",
-  "flows.actionDescription.chat.message.cards": "依目前權限讀取對話主時間軸訊息附帶的檔案和工作區連結，略過無權查看的訊息。",
+  "flows.actionDescription.chat.message.cards":
+    "依目前權限讀取對話主時間軸訊息附帶的檔案和工作區連結，略過無權查看的訊息。",
   "flows.actionDescription.chat.message.edit": "修改自己已發布訊息的文字。",
   "flows.actionDescription.chat.message.forward": "將一則可讀取的訊息轉傳至所選對話。",
   "flows.actionDescription.chat.message.get": "讀取一則自己有權查看的訊息。",
@@ -275,7 +287,8 @@ export default {
   "flows.actionDescription.chat.section.list": "讀取個人聊天側欄的自訂分區。",
   "flows.actionDescription.chat.section.reorder": "調整個人側欄各分區的顯示順序。",
   "flows.actionDescription.chat.section.update": "重新命名個人聊天分區。",
-  "flows.actionDescription.chat.spacegroup.apply": "建立、更新或解除群組與聊天室的連結。你須管理兩者並使用最新預覽結果，移除成員或撤銷邀請前須確認名單。",
+  "flows.actionDescription.chat.spacegroup.apply":
+    "建立、更新或解除群組與聊天室的連結。你須管理兩者並使用最新預覽結果，移除成員或撤銷邀請前須確認名單。",
   "flows.actionDescription.chat.spacegroup.list": "列出自己管理且可連結的聊天室，並顯示所選群組的同步設定。",
   "flows.actionDescription.chat.spacegroup.preview": "預覽連結群組後，新建或現有聊天室的成員和邀請變化。",
   "flows.actionDescription.chat.standup.compile": "彙整這一輪站立會議已提交的進度。",
@@ -301,7 +314,8 @@ export default {
   "flows.actionDescription.chat.upload.prepare": "準備存放聊天上傳檔案的雲端硬碟資料夾。",
   "flows.actionDescription.chat.voice.get": "讀取可見語音訊息的錄音內容。",
   "flows.actionDescription.chat.voice.send": "將錄音以語音訊息傳送到對話。",
-  "flows.actionDescription.contacts.addressbook.resolve": "從人員、群組、代理程式、標籤或電子郵件地址取得完整聯絡人資訊。",
+  "flows.actionDescription.contacts.addressbook.resolve":
+    "從人員、群組、代理程式、標籤或電子郵件地址取得完整聯絡人資訊。",
   "flows.actionDescription.contacts.addressbook.search": "同時搜尋機構目錄和通訊錄，提供輸入建議。",
   "flows.actionDescription.contacts.batch.create": "將多筆已核對的聯絡人資料批次加入通訊錄。",
   "flows.actionDescription.contacts.contact.combine": "一次合併多組已核對的聯絡人，每組保留第一筆記錄。",
@@ -310,7 +324,8 @@ export default {
   "flows.actionDescription.contacts.contact.duplicates": "尋找與指定聯絡人資料相似的其他項目。",
   "flows.actionDescription.contacts.contact.duplicates.all": "查看通訊錄中所有可能重複的聯絡人。",
   "flows.actionDescription.contacts.contact.get": "從個人通訊錄讀取指定聯絡人的詳細資料。",
-  "flows.actionDescription.contacts.contact.hide": "核對版本後，將指定聯絡人從「我的聯絡人」移到「其他聯絡人」，傳回原 ID 和移動後的記錄。",
+  "flows.actionDescription.contacts.contact.hide":
+    "核對版本後，將指定聯絡人從「我的聯絡人」移到「其他聯絡人」，傳回原 ID 和移動後的記錄。",
   "flows.actionDescription.contacts.contact.list": "依姓名等資訊搜尋個人通訊錄。",
   "flows.actionDescription.contacts.contact.merge": "確認兩筆候選聯絡人是同一人並合併資料。",
   "flows.actionDescription.contacts.contact.trash": "核對已查看的版本後，將所選聯絡人移到垃圾桶。",
@@ -320,7 +335,8 @@ export default {
   "flows.actionDescription.contacts.duplicates.dismiss": "忽略指定聯絡人組合的重複提示。",
   "flows.actionDescription.contacts.external.get": "讀取一位共用外部聯絡人的詳細資料。",
   "flows.actionDescription.contacts.external.list": "瀏覽由管理員統一維護的共用外部聯絡人。",
-  "flows.actionDescription.contacts.frequent.list": "依互動和星號列出常用聯絡人，包含尚未儲存的人。可依姓名、電子郵件、電話、職稱或公司篩選。",
+  "flows.actionDescription.contacts.frequent.list":
+    "依互動和星號列出常用聯絡人，包含尚未儲存的人。可依姓名、電子郵件、電話、職稱或公司篩選。",
   "flows.actionDescription.contacts.label.assign": "將聯絡人加入指定標籤，或從標籤移除。",
   "flows.actionDescription.contacts.label.create": "建立標籤來分類個人聯絡人。",
   "flows.actionDescription.contacts.label.delete": "刪除分類標籤，保留標籤下的聯絡人。",
@@ -407,7 +423,8 @@ export default {
   "flows.actionDescription.drive.approval.get": "讀取檔案核准申請的狀態、版本與核准者資訊。",
   "flows.actionDescription.drive.approval.list": "尋找你有權查看的檔案核准申請。",
   "flows.actionDescription.drive.approval.request": "邀請核准者審查指定檔案版本，核准結果僅適用於該版本。",
-  "flows.actionDescription.drive.archive.read": "列出雲端硬碟 ZIP 壓縮檔中的檔案，並擷取文字與 PDF 摘錄。也可指定檔案路徑。",
+  "flows.actionDescription.drive.archive.read":
+    "列出雲端硬碟 ZIP 壓縮檔中的檔案，並擷取文字與 PDF 摘錄。也可指定檔案路徑。",
   "flows.actionDescription.drive.draft.copy": "將草稿另存為獨立檔案，避免覆寫原始檔案。",
   "flows.actionDescription.drive.draft.discard": "捨棄你未儲存的變更，保留原始檔案內容。",
   "flows.actionDescription.drive.draft.get": "讀取個人草稿及對應的原始檔案版本。",
@@ -442,13 +459,15 @@ export default {
   "flows.actionDescription.drive.file.restore": "從垃圾桶還原指定檔案或資料夾。",
   "flows.actionDescription.drive.file.search": "依名稱搜尋檔案，並可依檔案類型等條件縮小範圍。",
   "flows.actionDescription.drive.file.sent.list": "查詢檔案曾傳送至哪些應用程式與位置。",
-  "flows.actionDescription.drive.file.space.free": "永久刪除目前檔案內容和未關閉草稿都未參照的圖片等資源，以釋放儲存空間。",
+  "flows.actionDescription.drive.file.space.free":
+    "永久刪除目前檔案內容和未關閉草稿都未參照的圖片等資源，以釋放儲存空間。",
   "flows.actionDescription.drive.file.space.get": "查看檔案佔用的空間與可釋放的容量。",
   "flows.actionDescription.drive.file.trash": "將檔案或資料夾連同其中的內容移至垃圾桶。",
   "flows.actionDescription.drive.file.unlock": "解除檔案鎖定並記錄這次操作，以便繼續編輯。",
   "flows.actionDescription.drive.file.update": "重新命名、移動檔案或資料夾，或變更星號標記。",
   "flows.actionDescription.drive.file.versions": "查看檔案目前的版本與版本記錄。",
-  "flows.actionDescription.drive.folder.create": "在選取的位置建立資料夾。若選擇共用雲端硬碟，會在最上層建立，供團隊共同管理。",
+  "flows.actionDescription.drive.folder.create":
+    "在選取的位置建立資料夾。若選擇共用雲端硬碟，會在最上層建立，供團隊共同管理。",
   "flows.actionDescription.drive.image.read": "依管理員設定的 OCR 政策辨識上傳至雲端硬碟的圖片文字。",
   "flows.actionDescription.drive.label.definition.list": "列出機構提供的檔案分類標籤及其定義。",
   "flows.actionDescription.drive.pdf.ask": "根據雲端硬碟中的 PDF 內容回答問題。",
@@ -468,11 +487,13 @@ export default {
   "flows.actionDescription.drive.source.unmount": "從雲端硬碟卸載檔案，保留外部原始檔案。",
   "flows.actionDescription.drive.storage.summary": "依應用程式彙整個人已用儲存空間，並顯示適用的容量上限。",
   "flows.actionDescription.forms.ai.draft": "依需求產生包含標題、區段與題目的完整表單草稿。",
-  "flows.actionDescription.forms.ai.suggest": "根據現有表單建議後續題目，或為指定題目建議選項。需要編輯權限，不會修改表單。",
+  "flows.actionDescription.forms.ai.suggest":
+    "根據現有表單建議後續題目，或為指定題目建議選項。需要編輯權限，不會修改表單。",
   "flows.actionDescription.forms.ai.summarize": "彙整表單回覆，並依主題整理開放式問題的答案。",
   "flows.actionDescription.forms.form.create": "建立表單並連結新的或現有的智慧表格。",
   "flows.actionDescription.forms.form.delete": "刪除表單定義及其回覆資料。",
-  "flows.actionDescription.forms.form.fields": "列出你可編輯的智慧表格內的資料表，以及所選資料表的欄位與選項。不會傳回記錄。",
+  "flows.actionDescription.forms.form.fields":
+    "列出你可編輯的智慧表格內的資料表，以及所選資料表的欄位與選項。不會傳回記錄。",
   "flows.actionDescription.forms.form.get": "依表單 ID 或雲端硬碟檔案 ID 讀取題目與設定。",
   "flows.actionDescription.forms.form.list": "尋找目前機構中你有權查看的表單。",
   "flows.actionDescription.forms.form.publish": "向選定的填答者發布表單，開始收集回覆。",
@@ -501,14 +522,16 @@ export default {
   "flows.actionDescription.identity.onboarding.defer": "暫時略過新手導覽，稍後再繼續。",
   "flows.actionDescription.identity.onboarding.finish": "將目前機構的新手導覽標示為全部完成。",
   "flows.actionDescription.identity.onboarding.get": "查看你在目前機構的新手導覽進度。",
-  "flows.actionDescription.identity.onboarding.step.complete": "將個人資料、代理程式或技能的其中一個導覽步驟標示為已完成。",
+  "flows.actionDescription.identity.onboarding.step.complete":
+    "將個人資料、代理程式或技能的其中一個導覽步驟標示為已完成。",
   "flows.actionDescription.identity.platform.agent.run": "收到經驗證的提及後，安排已連結帳戶的工作區代理程式處理。",
   "flows.actionDescription.identity.platform.link.list": "列出你在目前機構已連結的外部通訊帳戶。",
   "flows.actionDescription.identity.platform.link.remove": "解除指定通訊身分與目前帳戶的連結。",
   "flows.actionDescription.identity.platform.mention.reply": "將機器人對已驗證提及的回覆加入傳送佇列。",
   "flows.actionDescription.identity.platform.mentionsource.get": "讀取指定外部對話的提及來源設定。",
   "flows.actionDescription.identity.platform.mentionsource.list": "尋找提及你時可觸發流程的外部對話。",
-  "flows.actionDescription.identity.platform.mentionsource.match": "確認已驗證的提及是否來自選取的對話，且提及的對象是你。",
+  "flows.actionDescription.identity.platform.mentionsource.match":
+    "確認已驗證的提及是否來自選取的對話，且提及的對象是你。",
   "flows.actionDescription.knowledge.answer": "根據你有權閱讀的段落回答問題並提供依據。",
   "flows.actionDescription.knowledge.conflict.list": "找出多個來源對同一事實說法不一的情況。",
   "flows.actionDescription.knowledge.entity.get": "依識別碼或來源讀取知識圖譜中的實體。",
@@ -541,7 +564,8 @@ export default {
   "flows.actionDescription.localization.preferences.get": "查看目前使用的語言、地區格式、時區與各項設定的來源。",
   "flows.actionDescription.localization.preferences.reset": "清除選取的個人設定，恢復機構或系統預設值。",
   "flows.actionDescription.localization.preferences.update": "儲存你在目前機構使用的語言與地區偏好設定。",
-  "flows.actionDescription.localization.resolution.explain": "顯示各層設定的優先順序，說明如何決定目前的語言、格式與時區。",
+  "flows.actionDescription.localization.resolution.explain":
+    "顯示各層設定的優先順序，說明如何決定目前的語言、格式與時區。",
   "flows.actionDescription.mail.access.policy.get": "查看機構是否允許外部用戶端透過 POP 或 IMAP 收信。",
   "flows.actionDescription.mail.account.imap.add": "設定 IMAP 收信與 SMTP 寄信來連線至信箱。",
   "flows.actionDescription.mail.account.list": "查看你已連線的信箱及其連線狀態。",
@@ -661,7 +685,8 @@ export default {
   "flows.actionDescription.meet.followup.check": "檢查行動項目的進度，判斷哪些需要後續追蹤。",
   "flows.actionDescription.meet.followup.list": "列出會議中正在追蹤的行動項目。",
   "flows.actionDescription.meet.followup.mute": "停止接收指定行動項目的後續提醒。",
-  "flows.actionDescription.meet.guestlink.revoke": "停用共用訪客連結，並移除透過這個連結加入會議的訪客。個別邀請會保留。",
+  "flows.actionDescription.meet.guestlink.revoke":
+    "停用共用訪客連結，並移除透過這個連結加入會議的訪客。個別邀請會保留。",
   "flows.actionDescription.meet.hand.next": "嚴格依舉手順序邀請下一位與會者發言。",
   "flows.actionDescription.meet.host.delegate": "由主辦人指派或撤下共同主辦人，或移交主辦權。",
   "flows.actionDescription.meet.listening.set": "設定是否允許指定代理程式聆聽會議內容。",
@@ -757,16 +782,19 @@ export default {
   "flows.actionDescription.notifications.attention.dismiss": "從收件匣移除通知並標示為已讀，保留原始要求。",
   "flows.actionDescription.notifications.attention.get": "查看通知的相關事實、依據、操作後果與可用選項。",
   "flows.actionDescription.notifications.attention.kinds": "查看各應用程式支援的通知類型、預設優先順序與可用操作。",
-  "flows.actionDescription.notifications.attention.list": "依時間查看收件匣中的通知，可篩選未讀、待辦、已完成或已忽略的項目。",
+  "flows.actionDescription.notifications.attention.list":
+    "依時間查看收件匣中的通知，可篩選未讀、待辦、已完成或已忽略的項目。",
   "flows.actionDescription.notifications.attention.mutekind": "減少指定類型的主動提醒，仍可在通知中心查看。",
-  "flows.actionDescription.notifications.attention.nextcard": "依工作時間、會議與專注狀態，選出下一張要顯示的通知卡片。",
+  "flows.actionDescription.notifications.attention.nextcard":
+    "依工作時間、會議與專注狀態，選出下一張要顯示的通知卡片。",
   "flows.actionDescription.notifications.attention.open": "記錄你已開啟通知詳細資料，供需要事先核對的操作使用。",
   "flows.actionDescription.notifications.attention.preferences.get": "查看接收緊急通知的時段與卡片收合時間等偏好設定。",
   "flows.actionDescription.notifications.attention.preferences.update": "調整工作時間以外的提醒方式與卡片顯示時間。",
   "flows.actionDescription.notifications.attention.present": "記錄指定通知已顯示在螢幕右下角。",
   "flows.actionDescription.notifications.attention.restore": "將已忽略的通知還原至收件匣，保留已讀狀態。",
   "flows.actionDescription.notifications.attention.snooze": "暫時收起通知，到指定時間再提醒。",
-  "flows.actionDescription.notifications.attention.summary": "統計本人今天收到的通知：依小時和應用程式各有多少則，其中多少則打斷了自己。",
+  "flows.actionDescription.notifications.attention.summary":
+    "統計本人今天收到的通知：依小時和應用程式各有多少則，其中多少則打斷了自己。",
   "flows.actionDescription.notifications.device.list": "查看你已註冊接收推播通知的手機。",
   "flows.actionDescription.notifications.device.register": "為執行目前應用程式的裝置註冊推播位址。",
   "flows.actionDescription.notifications.device.revoke": "遠端撤銷指定裝置的推播通知權限。",
@@ -804,7 +832,8 @@ export default {
   "flows.actionDescription.office.doc.condense": "將文件或選取的段落濃縮成摘要。",
   "flows.actionDescription.office.doc.draft": "依指示起草包含標題和段落的文件。",
   "flows.actionDescription.office.doc.illustrate": "為一般文件或智慧文件產生插圖。",
-  "flows.actionDescription.office.doc.image.place": "在指定段落前插入已確認的 PNG、JPEG 或 WebP 圖片。未指定段落時會插入文件末尾。",
+  "flows.actionDescription.office.doc.image.place":
+    "在指定段落前插入已確認的 PNG、JPEG 或 WebP 圖片。未指定段落時會插入文件末尾。",
   "flows.actionDescription.office.doc.place": "將審查過的標題和段落草稿寫入文件。",
   "flows.actionDescription.office.doc.proofread": "檢查整份文件或選取的文字，並提供校對建議。",
   "flows.actionDescription.office.doc.read": "讀取一般文件或智慧文件中的文字，可限於編輯器中選取的範圍。",
@@ -863,7 +892,8 @@ export default {
   "flows.actionDescription.office.slide.place": "將已確認的單張投影片草稿放入簡報。",
   "flows.actionDescription.office.slide.proofread": "檢查簡報中的投影片文字和講者備忘稿，提供拼字和校對建議。",
   "flows.actionDescription.office.slide.read": "依序讀取簡報中的每張投影片及其內容。",
-  "flows.actionDescription.office.template.builtin.gallery": "查看應用程式中對你隱藏的內建範本和你可見的分類調整。其他範本沿用預設分類。",
+  "flows.actionDescription.office.template.builtin.gallery":
+    "查看應用程式中對你隱藏的內建範本和你可見的分類調整。其他範本沿用預設分類。",
   "flows.actionDescription.office.template.builtin.hidden": "查看對你隱藏的內建範本。管理員也可查看有權還原的範本。",
   "flows.actionDescription.office.template.org.cover": "讀取指定版本的範本封面，或查看封面產生進度。",
   "flows.actionDescription.office.template.org.list": "瀏覽機構範本庫中可用的範本。",
@@ -887,7 +917,8 @@ export default {
   "flows.actionDescription.organization.department.list": "查看機構的部門階層和各部門的上層路徑。",
   "flows.actionDescription.organization.department.members": "列出部門成員及其主要和兼任部門資訊。",
   "flows.actionDescription.organization.directory.attribute.list": "列出員工個人資料可用的自訂欄位和填寫規則。",
-  "flows.actionDescription.organization.directory.export": "將你可查看的成員目錄匯出為 CSV 檔案，並避免試算表將內容解讀為公式。",
+  "flows.actionDescription.organization.directory.export":
+    "將你可查看的成員目錄匯出為 CSV 檔案，並避免試算表將內容解讀為公式。",
   "flows.actionDescription.organization.directory.profile.update": "修改成員在員工目錄中的姓名讀音、職稱等個人資料。",
   "flows.actionDescription.organization.directory.settings.get": "查看機構的員工目錄顯示和管理設定。",
   "flows.actionDescription.organization.group.browse": "尋找你已加入或有權探索的群組。",
@@ -895,7 +926,8 @@ export default {
   "flows.actionDescription.organization.group.creation": "檢查目前機構的設定是否允許這位成員建立協作群組。",
   "flows.actionDescription.organization.group.get": "查看群組資料、加入規則、管理員鎖定狀態和你的角色。",
   "flows.actionDescription.organization.group.join": "直接加入開放群組，或向需核准的群組提出加入申請。",
-  "flows.actionDescription.organization.group.joinrequest.decide": "核准或拒絕待處理的加入申請。核准後申請人會成為成員。",
+  "flows.actionDescription.organization.group.joinrequest.decide":
+    "核准或拒絕待處理的加入申請。核准後申請人會成為成員。",
   "flows.actionDescription.organization.group.joinrequest.list": "供群組管理者查看加入申請和處理狀態。",
   "flows.actionDescription.organization.group.leave": "退出你直接加入的群組。管理員鎖定的群組可能不允許退出。",
   "flows.actionDescription.organization.group.list": "依名稱列出機構的群組、電子郵件地址及用途說明。",
@@ -906,7 +938,8 @@ export default {
   "flows.actionDescription.organization.group.members.expanded": "逐層展開子群組，彙整直接和間接成員。",
   "flows.actionDescription.organization.group.moderation.decide": "決定是否允許發布待審查的主題或回覆。",
   "flows.actionDescription.organization.group.post.create": "依群組的發文規則，回覆已通過審查的群組主題。",
-  "flows.actionDescription.organization.group.preference.update": "更新群組的訂閱方式、收藏狀態、最近瀏覽記錄或對話星號。",
+  "flows.actionDescription.organization.group.preference.update":
+    "更新群組的訂閱方式、收藏狀態、最近瀏覽記錄或對話星號。",
   "flows.actionDescription.organization.group.recipients": "依群組地址或 ID 展開收件者清單，合併重複的地址。",
   "flows.actionDescription.organization.group.settings.update": "修改群組名稱、電子郵件地址、說明或加入和發文規則。",
   "flows.actionDescription.organization.group.topic.create": "在群組中發起討論，依群組規則審查並分發獲准發布的內容。",
@@ -947,7 +980,8 @@ export default {
   "flows.actionDescription.projects.project.get": "讀取專案詳細資料、參與者與相關資料。",
   "flows.actionDescription.projects.project.list": "尋找你可以存取的專案。",
   "flows.actionDescription.projects.project.participants.set": "取代專案參與者名單，並指定每個人的角色。",
-  "flows.actionDescription.projects.project.remove": "讓擁有者刪除已封存的專案。保留規則或核准申請中的參照可能會阻止刪除。",
+  "flows.actionDescription.projects.project.remove":
+    "讓擁有者刪除已封存的專案。保留規則或核准申請中的參照可能會阻止刪除。",
   "flows.actionDescription.projects.project.reopen": "重新開啟已封存或取消的專案，以便繼續處理。",
   "flows.actionDescription.projects.project.report.generate": "根據專案產生附有可查證來源的簡報網站、文件或投影片。",
   "flows.actionDescription.projects.project.report.list": "列出根據專案產生的簡報、文件等報告。",
@@ -1054,19 +1088,22 @@ export default {
   "flows.actionDescription.translation.message.translate": "將聊天訊息翻譯成讀者選擇的語言。",
   "flows.actionDescription.translation.status.get": "檢查你能否使用工作區的翻譯服務。",
   "flows.actionDescription.workbench.activity.list": "依日期範圍查看你的工作動態與統計資料。",
-  "flows.actionDescription.workbench.activity.summary": "依起訖日期總結你的工作：完成的工作、建立與編輯的檔案、送出與決定的簽核，以及你發言的對話。",
+  "flows.actionDescription.workbench.activity.summary":
+    "依起訖日期總結你的工作：完成的工作、建立與編輯的檔案、送出與決定的簽核，以及你發言的對話。",
   "flows.actionDescription.workspace.delivery.list": "從最近一次傳送開始，查看訂閱的事件、嘗試次數和結果。",
   "flows.actionDescription.workspace.event.list": "從上次讀取的位置繼續取得機構事件，預設依時間從舊到新傳回。",
   "flows.actionDescription.workspace.request.cancel": "撤回你提出且仍待處理的要求，停止後續核准流程。",
   "flows.actionDescription.workspace.request.get": "查看請求目前的處理人、期限和已做出的決定。",
-  "flows.actionDescription.workspace.request.list": "依角色和狀態篩選你提出、待你處理或你已處理的請求。預設顯示最近 50 筆。",
+  "flows.actionDescription.workspace.request.list":
+    "依角色和狀態篩選你提出、待你處理或你已處理的請求。預設顯示最近 50 筆。",
   "flows.actionDescription.workspace.startpage.get": "依個人、群組和機構設定，決定你登入後實際開啟的頁面和路徑。",
   "flows.actionDescription.workspace.startpage.set": "為個人、群組或整個機構指定登入後開啟的工作區頁面。",
   "flows.actionDescription.workspace.subscription.create": "將選取的事件推送到指定地址，可限定為單一資源的事件。",
   "flows.actionDescription.workspace.subscription.delete": "刪除訂閱和傳送記錄，並停止尚未完成的傳送。",
   "flows.actionDescription.workspace.subscription.get": "查看訂閱的接收地址、事件範圍、資源和啟用狀態。",
   "flows.actionDescription.workspace.subscription.list": "依建立時間從新到舊列出你有權存取的訂閱。",
-  "flows.actionDescription.workspace.subscription.rotate": "為訂閱產生新的簽署金鑰，僅顯示這一次。接下來一天內，傳送時也會附上使用舊金鑰產生的簽章。",
+  "flows.actionDescription.workspace.subscription.rotate":
+    "為訂閱產生新的簽署金鑰，僅顯示這一次。接下來一天內，傳送時也會附上使用舊金鑰產生的簽章。",
   "flows.actionDescription.workspace.subscription.test": "傳送一個附有簽章的測試事件到接收地址，檢查能否正常接收。",
-  "flows.actionDescription.workspace.subscription.update": "修改推送地址、訂閱範圍或說明，保留原訂閱。"
+  "flows.actionDescription.workspace.subscription.update": "修改推送地址、訂閱範圍或說明，保留原訂閱。",
 };

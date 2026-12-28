@@ -14,10 +14,15 @@ export function writePreference(key: string, value: string | null) {
 }
 
 export function usePreference(key: string) {
-  return useSyncExternalStore((listener) => {
-    listeners.add(listener);
-    return () => { listeners.delete(listener); };
-  }, () => readPreference(key));
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    () => readPreference(key),
+  );
 }
 
 /** Drive and the file homes share a layout choice per form factor. Existing desktop choices keep their key. */

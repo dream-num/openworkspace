@@ -57,20 +57,30 @@ function terminal(cwd: string) {
 
 async function healthServer(context: TestContext, statusCode: number) {
   const server = createServer((_request, response) => {
-    response.writeHead(statusCode, { "content-type": "application/json" }).end(JSON.stringify({ ready: statusCode === 200 }));
+    response
+      .writeHead(statusCode, { "content-type": "application/json" })
+      .end(JSON.stringify({ ready: statusCode === 200 }));
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  context.after(() => { server.closeAllConnections(); server.close(); });
+  context.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}/workspace-api/health/ready`;
 }
 
 async function dumpable(url: string) {
   try {
-    const tool = Number(/(\d+)/.exec(execFileSync("pg_dump", ["--version"], { encoding: "utf8" }).replace(/^\D+/, ""))?.[1]);
+    const tool = Number(
+      /(\d+)/.exec(execFileSync("pg_dump", ["--version"], { encoding: "utf8" }).replace(/^\D+/, ""))?.[1],
+    );
     const { default: pg } = await import("pg");
     const client = new pg.Client({ connectionString: url });
     await client.connect();
-    const version = Number((await client.query<{ server_version_num: string }>("SHOW server_version_num")).rows[0]!.server_version_num) / 10_000;
+    const version =
+      Number(
+        (await client.query<{ server_version_num: string }>("SHOW server_version_num")).rows[0]!.server_version_num,
+      ) / 10_000;
     await client.end();
     return tool >= Math.floor(version);
   } catch {
@@ -96,7 +106,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     mkdirSync(join(mailDir, "attachments"), { recursive: true });
 
     const dbUrl = engine === "postgres" ? await pgServer!.database() : undefined;
-    if (engine === "postgres" && !await dumpable(dbUrl!)) {
+    if (engine === "postgres" && !(await dumpable(dbUrl!))) {
       context.skip("pg_dump of the server's version or newer is not installed here");
       return;
     }
@@ -124,7 +134,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 1. Dry-run plans without modifying disk or writing a state manifest.
     const dryRun = terminal(work);
-    assert.equal(await main(["upgrade", "--dry-run", "--data", dataDir, "--backup-dir", backupRoot, "--json"], dryRun.shell, env), exitCodes.ok, dryRun.err.join("\n"));
+    assert.equal(
+      await main(["upgrade", "--dry-run", "--data", dataDir, "--backup-dir", backupRoot, "--json"], dryRun.shell, env),
+      exitCodes.ok,
+      dryRun.err.join("\n"),
+    );
     const dryJson = JSON.parse(dryRun.out.join("\n")) as { ok: boolean; dryRun: boolean; status: string };
     assert.deepEqual([dryJson.ok, dryJson.dryRun, dryJson.status], [true, true, "planned"]);
     assert.equal(existsSync(join(backupRoot, UPGRADE_STATE_FILE)), false);
@@ -133,17 +147,40 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const healthyUrl = await healthServer(context, 200);
     const okUpgrade = terminal(work);
     assert.equal(
-      await main([
-        "upgrade", "--data", dataDir, "--backup-dir", backupRoot, "--key-file", keyFile,
-        "--from-version", "1.0.0", "--to-version", "1.1.0", "--health-url", healthyUrl, "--json",
-      ], okUpgrade.shell, env),
+      await main(
+        [
+          "upgrade",
+          "--data",
+          dataDir,
+          "--backup-dir",
+          backupRoot,
+          "--key-file",
+          keyFile,
+          "--from-version",
+          "1.0.0",
+          "--to-version",
+          "1.1.0",
+          "--health-url",
+          healthyUrl,
+          "--json",
+        ],
+        okUpgrade.shell,
+        env,
+      ),
       exitCodes.ok,
       okUpgrade.err.join("\n"),
     );
-    const okResult = JSON.parse(okUpgrade.out.join("\n")) as { ok: boolean; status: string; state: { preUpgradeVersion: string; targetVersion: string; backupPath: string; backupEncrypted: boolean } };
+    const okResult = JSON.parse(okUpgrade.out.join("\n")) as {
+      ok: boolean;
+      status: string;
+      state: { preUpgradeVersion: string; targetVersion: string; backupPath: string; backupEncrypted: boolean };
+    };
     assert.equal(okResult.ok, true);
     assert.equal(okResult.status, "completed");
-    assert.deepEqual([okResult.state.preUpgradeVersion, okResult.state.targetVersion, okResult.state.backupEncrypted], ["1.0.0", "1.1.0", true]);
+    assert.deepEqual(
+      [okResult.state.preUpgradeVersion, okResult.state.targetVersion, okResult.state.backupEncrypted],
+      ["1.0.0", "1.1.0", true],
+    );
 
     // Never leak passphrase or secret key in CLI output or state manifest.
     const stateText = readFileSync(join(backupRoot, UPGRADE_STATE_FILE), "utf8");
@@ -153,16 +190,37 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // `upgrade status` reports the completed upgrade.
     const statusRun = terminal(work);
-    assert.equal(await main(["upgrade", "status", "--data", dataDir, "--backup-dir", backupRoot, "--json"], statusRun.shell, env), exitCodes.ok);
+    assert.equal(
+      await main(["upgrade", "status", "--data", dataDir, "--backup-dir", backupRoot, "--json"], statusRun.shell, env),
+      exitCodes.ok,
+    );
     assert.equal(JSON.parse(statusRun.out.join("\n")).state.status, "completed");
 
     // 3. Simulated post-upgrade mutation + failed health check -> automatic rollback restores intact state!
     const unhealthyUrl = await healthServer(context, 503);
-    const failedResult = await exec(process.execPath, [
-      cli, "upgrade", "--data", dataDir, "--backup-dir", backupRoot, "--key-file", keyFile,
-      "--from-version", "1.1.0", "--to-version", "1.2.0", "--health-url", unhealthyUrl,
-      "--apply-command", `"${process.execPath}" "${fixture}" mutate`, "--json",
-    ], { env: fixtureEnv(env), windowsHide: true }).then(
+    const failedResult = await exec(
+      process.execPath,
+      [
+        cli,
+        "upgrade",
+        "--data",
+        dataDir,
+        "--backup-dir",
+        backupRoot,
+        "--key-file",
+        keyFile,
+        "--from-version",
+        "1.1.0",
+        "--to-version",
+        "1.2.0",
+        "--health-url",
+        unhealthyUrl,
+        "--apply-command",
+        `"${process.execPath}" "${fixture}" mutate`,
+        "--json",
+      ],
+      { env: fixtureEnv(env), windowsHide: true },
+    ).then(
       () => assert.fail("The failed health check should fail the upgrade."),
       (error) => {
         assert.equal(error.code, exitCodes.failed, error.stderr);
@@ -183,14 +241,31 @@ for (const engine of ["sqlite", "postgres"] as const) {
     writeFileSync(join(mailDir, "attachments", "receipt.bin"), "DRIFTED-MAIL");
     const manualRollback = terminal(work);
     assert.equal(
-      await main([
-        "upgrade", "--rollback", "--data", dataDir, "--backup-dir", backupRoot,
-        "--key-file", keyFile, "--health-url", healthyUrl, "--json",
-      ], manualRollback.shell, env),
+      await main(
+        [
+          "upgrade",
+          "--rollback",
+          "--data",
+          dataDir,
+          "--backup-dir",
+          backupRoot,
+          "--key-file",
+          keyFile,
+          "--health-url",
+          healthyUrl,
+          "--json",
+        ],
+        manualRollback.shell,
+        env,
+      ),
       exitCodes.ok,
       manualRollback.err.join("\n"),
     );
-    const manualJson = JSON.parse(manualRollback.out.join("\n")) as { ok: boolean; verifiedRestoredFiles: number; healthCheck?: { ok: boolean } };
+    const manualJson = JSON.parse(manualRollback.out.join("\n")) as {
+      ok: boolean;
+      verifiedRestoredFiles: number;
+      healthCheck?: { ok: boolean };
+    };
     assert.equal(manualJson.ok, true);
     assert.ok(manualJson.verifiedRestoredFiles >= 2);
     assert.equal(manualJson.healthCheck?.ok, true);
@@ -207,16 +282,27 @@ test("BKP-AT-02: rollback refuses a tampered checkpoint without destroying curre
   mkdirSync(join(dataDir, "blobs"), { recursive: true });
   writeFileSync(join(dataDir, "blobs", "keep"), "live-bytes");
 
-  const env = { WORKSPACE_DATA: dataDir, WORKSPACE_DATABASE: "sqlite", WORKSPACE_SECRET_KEY: randomBytes(32).toString("base64") };
+  const env = {
+    WORKSPACE_DATA: dataDir,
+    WORKSPACE_DATABASE: "sqlite",
+    WORKSPACE_SECRET_KEY: randomBytes(32).toString("base64"),
+  };
   await runFixture("seed", env);
 
   // --backup-dir inside dataDir must be rejected.
   const nested = terminal(work);
-  assert.equal(await main(["upgrade", "--data", dataDir, "--backup-dir", join(dataDir, "nested")], nested.shell, env), exitCodes.usage);
+  assert.equal(
+    await main(["upgrade", "--data", dataDir, "--backup-dir", join(dataDir, "nested")], nested.shell, env),
+    exitCodes.usage,
+  );
 
   // Take a valid unencrypted checkpoint via upgrade.
   const upgraded = terminal(work);
-  assert.equal(await main(["upgrade", "--data", dataDir, "--backup-dir", backupRoot, "--json"], upgraded.shell, env), exitCodes.ok, upgraded.err.join("\n"));
+  assert.equal(
+    await main(["upgrade", "--data", dataDir, "--backup-dir", backupRoot, "--json"], upgraded.shell, env),
+    exitCodes.ok,
+    upgraded.err.join("\n"),
+  );
   const state = await readUpgradeState(backupRoot);
   assert.ok(state?.backupPath);
 
@@ -225,7 +311,10 @@ test("BKP-AT-02: rollback refuses a tampered checkpoint without destroying curre
 
   // Manual rollback must fail verification AND leave live data untouched.
   const badRollback = terminal(work);
-  assert.equal(await main(["upgrade", "--rollback", "--data", dataDir, "--backup-dir", backupRoot], badRollback.shell, env), exitCodes.failed);
+  assert.equal(
+    await main(["upgrade", "--rollback", "--data", dataDir, "--backup-dir", backupRoot], badRollback.shell, env),
+    exitCodes.failed,
+  );
   assert.match(badRollback.err.join("\n"), /failed verification/);
   assert.equal(readFileSync(join(dataDir, "blobs", "keep"), "utf8"), "live-bytes");
 });
@@ -236,7 +325,11 @@ test("BKP-AT-02: flag conflicts, health-url validation, >64KB stdout apply comma
   const backupRoot = join(work, "upgrades");
   mkdirSync(join(dataDir, "blobs"), { recursive: true });
   writeFileSync(join(dataDir, "blobs", "doc-1"), "original-bytes");
-  const env = { WORKSPACE_DATA: dataDir, WORKSPACE_DATABASE: "sqlite", WORKSPACE_SECRET_KEY: randomBytes(32).toString("base64") };
+  const env = {
+    WORKSPACE_DATA: dataDir,
+    WORKSPACE_DATABASE: "sqlite",
+    WORKSPACE_SECRET_KEY: randomBytes(32).toString("base64"),
+  };
   await runFixture("seed", env);
 
   // `upgrade --help` works cleanly.
@@ -265,7 +358,20 @@ test("BKP-AT-02: flag conflicts, health-url validation, >64KB stdout apply comma
   writeFileSync(noisyScript, "process.stdout.write('x'.repeat(200_000));\n");
   const noisy = terminal(work);
   assert.equal(
-    await main(["upgrade", "--data", dataDir, "--backup-dir", backupRoot, "--apply-command", `"${process.execPath}" "${noisyScript}"`, "--json"], noisy.shell, env),
+    await main(
+      [
+        "upgrade",
+        "--data",
+        dataDir,
+        "--backup-dir",
+        backupRoot,
+        "--apply-command",
+        `"${process.execPath}" "${noisyScript}"`,
+        "--json",
+      ],
+      noisy.shell,
+      env,
+    ),
     exitCodes.ok,
     noisy.err.join("\n"),
   );
@@ -275,20 +381,35 @@ test("BKP-AT-02: flag conflicts, health-url validation, >64KB stdout apply comma
   writeFileSync(join(dataDir, "blobs", "doc-1"), "mutated-before-syslog-check");
   const syslogRollback = terminal(work);
   assert.equal(
-    await main(["upgrade", "--rollback", "--data", dataDir, "--backup-dir", backupRoot], syslogRollback.shell, { ...env, WORKSPACE_JOURNAL: "syslog://127.0.0.1:514" }),
+    await main(["upgrade", "--rollback", "--data", dataDir, "--backup-dir", backupRoot], syslogRollback.shell, {
+      ...env,
+      WORKSPACE_JOURNAL: "syslog://127.0.0.1:514",
+    }),
     exitCodes.failed,
   );
   assert.match(syslogRollback.err.join("\n"), /--journal/);
-  assert.equal(readFileSync(join(dataDir, "blobs", "doc-1"), "utf8"), "mutated-before-syslog-check", "live data untouched on preflight refusal");
+  assert.equal(
+    readFileSync(join(dataDir, "blobs", "doc-1"), "utf8"),
+    "mutated-before-syslog-check",
+    "live data untouched on preflight refusal",
+  );
 
   // Manual rollback with a failing `--health-url` commits & keeps verified restored files intact (never reverts to broken staging).
   const unhealthyUrl = await healthServer(context, 503);
   const rbBadHealth = terminal(work);
   assert.equal(
-    await main(["upgrade", "--rollback", "--data", dataDir, "--backup-dir", backupRoot, "--health-url", unhealthyUrl], rbBadHealth.shell, env),
+    await main(
+      ["upgrade", "--rollback", "--data", dataDir, "--backup-dir", backupRoot, "--health-url", unhealthyUrl],
+      rbBadHealth.shell,
+      env,
+    ),
     exitCodes.failed,
   );
-  assert.equal(readFileSync(join(dataDir, "blobs", "doc-1"), "utf8"), "original-bytes", "verified restored data is preserved even if post-rollback HTTP probe fails");
+  assert.equal(
+    readFileSync(join(dataDir, "blobs", "doc-1"), "utf8"),
+    "original-bytes",
+    "verified restored data is preserved even if post-rollback HTTP probe fails",
+  );
   const afterBadProbe = await readUpgradeState(backupRoot);
   assert.equal(afterBadProbe?.status, "rolled_back");
   assert.equal(afterBadProbe?.healthCheck?.ok, false);
@@ -296,6 +417,9 @@ test("BKP-AT-02: flag conflicts, health-url validation, >64KB stdout apply comma
   // Corrupt upgrade-state.json throws a clean CliError.
   writeFileSync(join(backupRoot, UPGRADE_STATE_FILE), "{not-valid-json");
   const corruptStatus = terminal(work);
-  assert.equal(await main(["upgrade", "status", "--data", dataDir, "--backup-dir", backupRoot], corruptStatus.shell, env), exitCodes.failed);
+  assert.equal(
+    await main(["upgrade", "status", "--data", dataDir, "--backup-dir", backupRoot], corruptStatus.shell, env),
+    exitCodes.failed,
+  );
   assert.match(corruptStatus.err.join("\n"), /corrupt or invalid JSON/);
 });

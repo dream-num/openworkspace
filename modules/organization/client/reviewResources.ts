@@ -20,5 +20,7 @@ const resources = {
 } as const;
 
 export const reviewResources = Object.entries(resources).map(([label, icon]) => ({
-  type: label.replace(/^organization\.accessReview\.type\./, ""), label, icon,
+  type: label.replace(/^organization\.accessReview\.type\./, ""),
+  label,
+  icon,
 }));

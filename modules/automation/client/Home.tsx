@@ -1,29 +1,44 @@
-import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import { useSession } from "@open-workspace/client-core/account";
-import { starterSummary } from "@open-workspace/core/approval-starters";
-import { approvalStarterTemplates } from "@open-workspace/core/approvals";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { type FlowDocument, type FlowRunSummary, type FlowView } from "@open-workspace/automation-contracts";
+import { flowDslVersion } from "@open-workspace/automation-contracts";
 import type { FlowDiscover, FlowTemplate } from "@open-workspace/automation-contracts/ai";
 import { startsOnIncomingWebhook } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { requiresOrganizationReview } from "@open-workspace/automation-contracts/tree";
-import { flowDslVersion } from "@open-workspace/automation-contracts";
+import { useSession } from "@open-workspace/client-core/account";
+import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
+import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
+import {
+  Check,
+  CircleAlert,
+  CirclePause,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Play,
+  Plus,
+  Search,
+  Sparkles,
+  Star,
+  Upload,
+  Users,
+  X,
+} from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Check, CircleAlert, CirclePause, ChevronLeft, ChevronRight, Clock3, Play, Plus, Search, Sparkles, Star, Upload, Users, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
+import { starterSummary } from "@open-workspace/core/approval-starters";
+import { approvalStarterTemplates } from "@open-workspace/core/approvals";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { api, finished, useAutomationAdminPrivileges, useLoaded, usePolling } from "./api";
 import { Filter, SearchField, useShortcuts } from "./CapabilityPicker";
+import { scheduleLine } from "./Chart";
 import { describeFlow, starterKind, starterKinds, types, type StepType } from "./discovery";
-import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { FlowMarks } from "./FlowMarks";
 import { eventName, failureMessage } from "./labels";
-import { scheduleLine } from "./Chart";
 import { ShareReport } from "./ShareReport";
 
 /*
@@ -31,10 +46,15 @@ import { ShareReport } from "./ShareReport";
  * filtered by flow and state. The same parts make the app's pages and, smaller, the quick panel in Chat.
  */
 
-export const open = (hash: string) => { location.hash = hash; };
+export const open = (hash: string) => {
+  location.hash = hash;
+};
 
 /** A new flow from nothing: a person runs it, and it has no steps yet. */
-export const emptyFlow = (title: string): FlowDocument => ({ document: { dsl: flowDslVersion, namespace: "default", name: "flow", version: "1.0.0", title }, do: [] });
+export const emptyFlow = (title: string): FlowDocument => ({
+  document: { dsl: flowDslVersion, namespace: "default", name: "flow", version: "1.0.0", title },
+  do: [],
+});
 
 export function useCreateFlow(setProblem: (message: string) => void) {
   const t = useT();
@@ -55,7 +75,8 @@ export function useCreateFlow(setProblem: (message: string) => void) {
 }
 
 /** A template's words in the reader's language: its English is the server's, its translations the catalog's, by its id. */
-const templateText = (template: FlowTemplate, part: string, english: string) => translateText(`flows.template.${template.id}.${part}`, english);
+const templateText = (template: FlowTemplate, part: string, english: string) =>
+  translateText(`flows.template.${template.id}.${part}`, english);
 
 const draftHelp = {
   history: "flows.describe.history",
@@ -77,19 +98,38 @@ function clarification(error: unknown) {
 
 // The first topic owns the card in All. Other topics make it discoverable without duplicating it.
 const topics: Record<string, string[]> = {
-  summarize: ["files", "ai"], brief: ["reports", "files", "ai"], research: ["reports", "ai"],
-  "new-file": ["team", "files"], "reviewed-announcement": ["team"], "addressed-announcement": ["team"],
-  "meeting-minutes": ["meetings", "ai"], "meeting-notes-doc": ["meetings", "files"],
-  "meeting-action-tasks": ["tasks", "meetings"], "meeting-preparation": ["meetings", "ai"],
-  "meeting-followup-calendar": ["meetings", "tasks"], "meeting-followup-mail": ["mail", "meetings"],
-  "meeting-report-delivery": ["reports", "meetings"], "personal-weekly-report": ["reports", "files"],
-  "personal-mail-followups": ["mail", "tasks"], "watch-sources-weekly": ["reports", "ai"],
-  "org-database-sync": ["sync"], "org-api-sync": ["sync"],
+  summarize: ["files", "ai"],
+  brief: ["reports", "files", "ai"],
+  research: ["reports", "ai"],
+  "new-file": ["team", "files"],
+  "reviewed-announcement": ["team"],
+  "addressed-announcement": ["team"],
+  "meeting-minutes": ["meetings", "ai"],
+  "meeting-notes-doc": ["meetings", "files"],
+  "meeting-action-tasks": ["tasks", "meetings"],
+  "meeting-preparation": ["meetings", "ai"],
+  "meeting-followup-calendar": ["meetings", "tasks"],
+  "meeting-followup-mail": ["mail", "meetings"],
+  "meeting-report-delivery": ["reports", "meetings"],
+  "personal-weekly-report": ["reports", "files"],
+  "personal-mail-followups": ["mail", "tasks"],
+  "watch-sources-weekly": ["reports", "ai"],
+  "org-database-sync": ["sync"],
+  "org-api-sync": ["sync"],
 };
-const topicsOf = (template: FlowTemplate) => topics[template.id] ?? [template.category === "ai" || template.category === "files" ? template.category : "other"];
+const topicsOf = (template: FlowTemplate) =>
+  topics[template.id] ?? [template.category === "ai" || template.category === "files" ? template.category : "other"];
 
 /** Keep typing local to the form. A draft is only saved on explicit submission and starts off. */
-function DescribeFlow({ compact, draftingState, loadFailed }: { compact?: boolean; draftingState?: FlowDiscover["drafting"]; loadFailed: boolean }) {
+function DescribeFlow({
+  compact,
+  draftingState,
+  loadFailed,
+}: {
+  compact?: boolean;
+  draftingState?: FlowDiscover["drafting"];
+  loadFailed: boolean;
+}) {
   const t = useT();
   const id = useId();
   const [problem, setProblem] = useState("");
@@ -103,7 +143,8 @@ function DescribeFlow({ compact, draftingState, loadFailed }: { compact?: boolea
   const ready = drafts?.state === "ready";
   const unavailable = Boolean(drafts) && !ready;
   let note = "flows.describe.note";
-  if (drafts && !ready) note = drafts.state === "not_enabled" ? "flows.describe.disabled" : "flows.describe.unavailable";
+  if (drafts && !ready)
+    note = drafts.state === "not_enabled" ? "flows.describe.disabled" : "flows.describe.unavailable";
   else if (!drafts && loadFailed) note = "flows.describe.unavailable";
   else if (!drafts && words) note = "flows.describe.checking";
   // Do not bring up the touch keyboard or move focus away from a dialog or the Chat composer.
@@ -140,30 +181,100 @@ function DescribeFlow({ compact, draftingState, loadFailed }: { compact?: boolea
     }
   };
   // A late availability response must never discard a description that someone has started.
-  if (unavailable && !words) return <p className="fl-field-hint" role="status">{t(note)}</p>;
-  return <form className="fl-describe" aria-busy={drafting} aria-label={t("flows.describe.title")} onSubmit={(event) => { event.preventDefault(); void describe(); }}>
-    <div className="fl-describe-heading">
-      <label htmlFor={id}>{t("flows.describe.title")}</label>
-      {!compact && <p id={`${id}-note`} className="fl-field-hint" aria-live="polite">{t(note)}</p>}
-    </div>
-    <textarea ref={prompt} id={id} rows={2} maxLength={4000} value={words} placeholder={t("flows.describe.placeholder")}
-      disabled={drafting} readOnly={unavailable} aria-keyshortcuts="Control+Enter Meta+Enter"
-      aria-invalid={help ? true : undefined} aria-describedby={help ? `${id}-help` : `${id}-note`} onKeyDown={(event) => {
-        if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) { event.preventDefault(); void describe(); }
-      }} onChange={(event) => { setProblem(""); setHelp(undefined); setWords(event.target.value); }}/>
-    {problem && <p className="fl-error" role="alert">{problem}</p>}
-    {help && <div id={`${id}-help`} role="alert" className="fl-draft-help"><CircleAlert size={18}/><span>{t(help)}</span></div>}
-    <div className="fl-describe-actions">
-      {compact && <p id={`${id}-note`} className="fl-field-hint" aria-live="polite">{t(note)}</p>}
-      {!compact && !words && ready && !drafting && <div className="fl-prompt-examples">
-        {["summary", "meeting", "schedule"].map((example) => <button type="button" className="fl-example" key={example}
-          onClick={() => { setWords(t(`flows.example.${example}`)); prompt.current?.focus(); }}>{t(`flows.example.${example}Label`)}</button>)}
-      </div>}
-      <button type="submit" className="fl-button primary fl-describe-create" {...pendingButton(drafting, !ready || !words.trim(), t("flows.describe.creating"))}>
-        <AgentEntryMark size={18}/>{t("flows.describe.create")}</button>
-    </div>
-    {drafting && <LoadingBar label={t("flows.describe.creating")}/>}
-  </form>;
+  if (unavailable && !words)
+    return (
+      <p className="fl-field-hint" role="status">
+        {t(note)}
+      </p>
+    );
+  return (
+    <form
+      className="fl-describe"
+      aria-busy={drafting}
+      aria-label={t("flows.describe.title")}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void describe();
+      }}
+    >
+      <div className="fl-describe-heading">
+        <label htmlFor={id}>{t("flows.describe.title")}</label>
+        {!compact && (
+          <p id={`${id}-note`} className="fl-field-hint" aria-live="polite">
+            {t(note)}
+          </p>
+        )}
+      </div>
+      <textarea
+        ref={prompt}
+        id={id}
+        rows={2}
+        maxLength={4000}
+        value={words}
+        placeholder={t("flows.describe.placeholder")}
+        disabled={drafting}
+        readOnly={unavailable}
+        aria-keyshortcuts="Control+Enter Meta+Enter"
+        aria-invalid={help ? true : undefined}
+        aria-describedby={help ? `${id}-help` : `${id}-note`}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            void describe();
+          }
+        }}
+        onChange={(event) => {
+          setProblem("");
+          setHelp(undefined);
+          setWords(event.target.value);
+        }}
+      />
+      {problem && (
+        <p className="fl-error" role="alert">
+          {problem}
+        </p>
+      )}
+      {help && (
+        <div id={`${id}-help`} role="alert" className="fl-draft-help">
+          <CircleAlert size={18} />
+          <span>{t(help)}</span>
+        </div>
+      )}
+      <div className="fl-describe-actions">
+        {compact && (
+          <p id={`${id}-note`} className="fl-field-hint" aria-live="polite">
+            {t(note)}
+          </p>
+        )}
+        {!compact && !words && ready && !drafting && (
+          <div className="fl-prompt-examples">
+            {["summary", "meeting", "schedule"].map((example) => (
+              <button
+                type="button"
+                className="fl-example"
+                key={example}
+                onClick={() => {
+                  setWords(t(`flows.example.${example}`));
+                  prompt.current?.focus();
+                }}
+              >
+                {t(`flows.example.${example}Label`)}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          type="submit"
+          className="fl-button primary fl-describe-create"
+          {...pendingButton(drafting, !ready || !words.trim(), t("flows.describe.creating"))}
+        >
+          <AgentEntryMark size={18} />
+          {t("flows.describe.create")}
+        </button>
+      </div>
+      {drafting && <LoadingBar label={t("flows.describe.creating")} />}
+    </form>
+  );
 }
 
 /**
@@ -206,13 +317,29 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
   const query = search.trim().toLowerCase();
   const categories = [...new Set(templates.flatMap(topicsOf))];
   const categoryName = (key: string) => t(`flows.templates.${key}`);
-  const displayed = templates.filter(template => (!category || topicsOf(template).includes(category)) &&
-    (!query || [templateText(template, "name", template.name), templateText(template, "description", template.description),
-      ...template.steps.map((step, index) => templateText(template, `step${index + 1}`, step)), ...topicsOf(template).map(categoryName),
-    ].join(" ").toLowerCase().includes(query)));
-  const approvalCards = approvals && (!category || category === "approvals") ? approvalStarterTemplates
-    .map(starter => ({ slug: starter.slug, ...starterSummary(starter, locale) }))
-    .filter(({ name, description }) => !query || [name, description, categoryName("approvals")].join(" ").toLowerCase().includes(query)) : [];
+  const displayed = templates.filter(
+    (template) =>
+      (!category || topicsOf(template).includes(category)) &&
+      (!query ||
+        [
+          templateText(template, "name", template.name),
+          templateText(template, "description", template.description),
+          ...template.steps.map((step, index) => templateText(template, `step${index + 1}`, step)),
+          ...topicsOf(template).map(categoryName),
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(query)),
+  );
+  const approvalCards =
+    approvals && (!category || category === "approvals")
+      ? approvalStarterTemplates
+          .map((starter) => ({ slug: starter.slug, ...starterSummary(starter, locale) }))
+          .filter(
+            ({ name, description }) =>
+              !query || [name, description, categoryName("approvals")].join(" ").toLowerCase().includes(query),
+          )
+      : [];
   const groups = new Map<string, FlowTemplate[]>();
   for (const template of displayed) {
     const topic = category ?? topicsOf(template)[0];
@@ -228,93 +355,226 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
   // Keep focus on the same preview button as the next set of suggestions moves into view.
   const upcoming = [1, 2].filter((offset) => offset < suggestions.length);
   const nameOf = (template: FlowTemplate) => templateText(template, "name", template.name);
-  return <section className={`fl-discover ${compact ? "compact" : "fl-studio-discover"}`} aria-label={t("flows.nav.discover")}>
-    {problem && <p className="fl-error" role="alert">{problem}</p>}
-    <div className="fl-discover-hero">
-      {!compact && <h1>{t("flows.studio.hero")}</h1>}
-      <DescribeFlow compact={compact} draftingState={offered.value?.drafting} loadFailed={Boolean(offered.error) && !retrying}/>
-      <div className="fl-discover-actions">
-        <button type="button" className="fl-button" disabled={creating} onClick={create}>{!compact && <Plus size={18}/>}{t("flows.discover.scratch")}</button>
-        {!compact && <button type="button" className="fl-button" onClick={() => setImporting(true)}><Upload size={16}/>{t("flows.import.button")}</button>}
-      </div>
-      {((!offered.value && !offered.error) || retrying) && <LoadingBar label={t("flows.templates.loading")}/>}
-      {Boolean(offered.error) && !retrying && <div className="fl-error" role="alert">
-        {t("flows.templates.failed")}
-        <button type="button" className="fl-button" onClick={retry}>{t("flows.templates.retry")}</button>
-      </div>}
-    </div>
-    {!compact && current && <section className="fl-featured" aria-label={t("flows.studio.featured")}>
-      <div className="fl-discover-heading">
-        <span>{t("flows.studio.featured")}</span>
-        {suggestions.length > 1 && <div className="fl-featured-navigation">
-          <IconButton icon={ChevronLeft} label={t("flows.studio.previous")} onClick={() => setFeaturedIndex((currentIndex + suggestions.length - 1) % suggestions.length)}/>
-          <IconButton icon={ChevronRight} label={t("flows.studio.next")} onClick={() => setFeaturedIndex((currentIndex + 1) % suggestions.length)}/>
-        </div>}
-      </div>
-      <div className="fl-featured-cards">
-        <div className={`fl-featured-content${businessReview ? " fl-business-review" : ""}`}>
-          <span className="fl-featured-label"><FeaturedIcon size={18}/>{businessReview ? t("flows.studio.personalReview") : categoryName(topicsOf(current)[0])}</span>
-          <h2 aria-live="polite">{nameOf(current)}</h2>
-          {businessReview ? <>
-            <p>{t("flows.studio.reviewReason")}</p>
-            <ol className="fl-review-steps">
-              <li><Clock3 size={16}/>{current.steps[0]}</li>
-              <li><Search size={16}/>{t("flows.studio.reviewCheck")}</li>
-              <li><Check size={16}/>{t("flows.studio.reviewTask")}</li>
-            </ol>
-          </> : <p>{templateText(current, "description", current.description)}</p>}
-          {!current.definition && <p className="fl-field-hint">{current.missing?.[0] ?? t("flows.templates.unavailable")}</p>}
-          <div className="fl-featured-footer">
-            {businessReview ? <span className="fl-review-off"><CirclePause size={16}/>{t("flows.studio.inactive")}</span>
-              : current.definition && <FlowMarks definition={current.definition} strip/>}
-            <button type="button" className="fl-button primary" disabled={!current.definition || Boolean(starting)} onClick={() => start(current)}>{t("flows.templates.use")}</button>
-          </div>
+  return (
+    <section
+      className={`fl-discover ${compact ? "compact" : "fl-studio-discover"}`}
+      aria-label={t("flows.nav.discover")}
+    >
+      {problem && (
+        <p className="fl-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <div className="fl-discover-hero">
+        {!compact && <h1>{t("flows.studio.hero")}</h1>}
+        <DescribeFlow
+          compact={compact}
+          draftingState={offered.value?.drafting}
+          loadFailed={Boolean(offered.error) && !retrying}
+        />
+        <div className="fl-discover-actions">
+          <button type="button" className="fl-button" disabled={creating} onClick={create}>
+            {!compact && <Plus size={18} />}
+            {t("flows.discover.scratch")}
+          </button>
+          {!compact && (
+            <button type="button" className="fl-button" onClick={() => setImporting(true)}>
+              <Upload size={16} />
+              {t("flows.import.button")}
+            </button>
+          )}
         </div>
-        {upcoming.map((offset) => {
-          const index = (currentIndex + offset) % suggestions.length;
-          const template = suggestions[index];
-          return <button type="button" key={offset} className="fl-featured-preview" aria-label={nameOf(template)} onClick={() => setFeaturedIndex(index)}>
-            {template.definition && <FlowMarks definition={template.definition}/>}
-            <span>{nameOf(template)}</span>
-            <ChevronRight size={20}/>
-          </button>;
-        })}
+        {((!offered.value && !offered.error) || retrying) && <LoadingBar label={t("flows.templates.loading")} />}
+        {Boolean(offered.error) && !retrying && (
+          <div className="fl-error" role="alert">
+            {t("flows.templates.failed")}
+            <button type="button" className="fl-button" onClick={retry}>
+              {t("flows.templates.retry")}
+            </button>
+          </div>
+        )}
       </div>
-    </section>}
-    {importing && <ImportModal onClose={() => setImporting(false)}/>}
-    {!compact && <div className="fl-discover-heading">
-      <h2>{t("flows.catalog.examples")}</h2>
-      <SearchField label={t("flows.templates.search")} value={search} onChange={setSearch}/>
-    </div>}
-    {!compact && <div className="fl-category-filter" role="group" aria-label={t("flows.studio.categories")}>
-      {[undefined, ...new Set(approvals ? [...categories, "approvals"] : categories)].map((key) => <button type="button" key={key ?? "all"} aria-pressed={category === key}
-        onClick={() => setCategory(key)}>{key ? categoryName(key) : t("flows.studio.all")}</button>)}
-      {(category || search) && <button type="button" className="fl-text-button" onClick={() => { setCategory(undefined); setSearch(""); }}>{t("flows.activity.clearFilters")}</button>}
-    </div>}
-    {!compact && offered.value && !displayed.length && !approvalCards.length && <p className="fl-empty" role="status">{t("flows.catalog.empty")}</p>}
-    {!compact && [...groups].map(([key, cards]) => <section key={key} className="fl-templates" aria-label={categoryName(key)}>
-      <h2>{categoryName(key)}</h2>
-      <ul>{cards.map((template) => <li key={template.id} className="fl-template">
-        <h3>{templateText(template, "name", template.name)}</h3>
-        <p>{templateText(template, "description", template.description)}</p>
-        {template.definition && <FlowMarks definition={template.definition} strip/>}
-        <details><summary>{t("flows.chart.steps")}</summary><ol>{template.steps.map((step, index) => <li key={index}>{templateText(template, `step${index + 1}`, step)}</li>)}</ol></details>
-        {!template.definition && <p className="fl-field-hint" role="note">{template.missing?.[0] ?? t("flows.templates.unavailable")}</p>}
-        <button type="button" className="fl-button" disabled={!template.definition || starting !== ""} aria-label={t("flows.templates.useNamed", { name: templateText(template, "name", template.name) })}
-          onClick={() => start(template)}>{t("flows.templates.use")}</button>
-      </li>)}</ul>
-    </section>)}
-    {approvalCards.length > 0 && <section className="fl-templates" aria-label={t("flows.templates.approvals")}>
-      <h2>{t("flows.templates.approvals")}</h2>
-      <ul>{approvalCards.map(({ slug, name, description }) => <li key={slug} className="fl-template">
-        <h3>{name}</h3>
-        <p>{description}</p>
-        <a className="fl-button" href={`#/approvals/templates?starter=${encodeURIComponent(slug)}`} aria-label={t("flows.templates.useApprovalStarterNamed", { name })}>
-          {t("flows.templates.useApprovalStarter")}
-        </a>
-      </li>)}</ul>
-    </section>}
-  </section>;
+      {!compact && current && (
+        <section className="fl-featured" aria-label={t("flows.studio.featured")}>
+          <div className="fl-discover-heading">
+            <span>{t("flows.studio.featured")}</span>
+            {suggestions.length > 1 && (
+              <div className="fl-featured-navigation">
+                <IconButton
+                  icon={ChevronLeft}
+                  label={t("flows.studio.previous")}
+                  onClick={() => setFeaturedIndex((currentIndex + suggestions.length - 1) % suggestions.length)}
+                />
+                <IconButton
+                  icon={ChevronRight}
+                  label={t("flows.studio.next")}
+                  onClick={() => setFeaturedIndex((currentIndex + 1) % suggestions.length)}
+                />
+              </div>
+            )}
+          </div>
+          <div className="fl-featured-cards">
+            <div className={`fl-featured-content${businessReview ? " fl-business-review" : ""}`}>
+              <span className="fl-featured-label">
+                <FeaturedIcon size={18} />
+                {businessReview ? t("flows.studio.personalReview") : categoryName(topicsOf(current)[0])}
+              </span>
+              <h2 aria-live="polite">{nameOf(current)}</h2>
+              {businessReview ? (
+                <>
+                  <p>{t("flows.studio.reviewReason")}</p>
+                  <ol className="fl-review-steps">
+                    <li>
+                      <Clock3 size={16} />
+                      {current.steps[0]}
+                    </li>
+                    <li>
+                      <Search size={16} />
+                      {t("flows.studio.reviewCheck")}
+                    </li>
+                    <li>
+                      <Check size={16} />
+                      {t("flows.studio.reviewTask")}
+                    </li>
+                  </ol>
+                </>
+              ) : (
+                <p>{templateText(current, "description", current.description)}</p>
+              )}
+              {!current.definition && (
+                <p className="fl-field-hint">{current.missing?.[0] ?? t("flows.templates.unavailable")}</p>
+              )}
+              <div className="fl-featured-footer">
+                {businessReview ? (
+                  <span className="fl-review-off">
+                    <CirclePause size={16} />
+                    {t("flows.studio.inactive")}
+                  </span>
+                ) : (
+                  current.definition && <FlowMarks definition={current.definition} strip />
+                )}
+                <button
+                  type="button"
+                  className="fl-button primary"
+                  disabled={!current.definition || Boolean(starting)}
+                  onClick={() => start(current)}
+                >
+                  {t("flows.templates.use")}
+                </button>
+              </div>
+            </div>
+            {upcoming.map((offset) => {
+              const index = (currentIndex + offset) % suggestions.length;
+              const template = suggestions[index];
+              return (
+                <button
+                  type="button"
+                  key={offset}
+                  className="fl-featured-preview"
+                  aria-label={nameOf(template)}
+                  onClick={() => setFeaturedIndex(index)}
+                >
+                  {template.definition && <FlowMarks definition={template.definition} />}
+                  <span>{nameOf(template)}</span>
+                  <ChevronRight size={20} />
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      {importing && <ImportModal onClose={() => setImporting(false)} />}
+      {!compact && (
+        <div className="fl-discover-heading">
+          <h2>{t("flows.catalog.examples")}</h2>
+          <SearchField label={t("flows.templates.search")} value={search} onChange={setSearch} />
+        </div>
+      )}
+      {!compact && (
+        <div className="fl-category-filter" role="group" aria-label={t("flows.studio.categories")}>
+          {[undefined, ...new Set(approvals ? [...categories, "approvals"] : categories)].map((key) => (
+            <button type="button" key={key ?? "all"} aria-pressed={category === key} onClick={() => setCategory(key)}>
+              {key ? categoryName(key) : t("flows.studio.all")}
+            </button>
+          ))}
+          {(category || search) && (
+            <button
+              type="button"
+              className="fl-text-button"
+              onClick={() => {
+                setCategory(undefined);
+                setSearch("");
+              }}
+            >
+              {t("flows.activity.clearFilters")}
+            </button>
+          )}
+        </div>
+      )}
+      {!compact && offered.value && !displayed.length && !approvalCards.length && (
+        <p className="fl-empty" role="status">
+          {t("flows.catalog.empty")}
+        </p>
+      )}
+      {!compact &&
+        [...groups].map(([key, cards]) => (
+          <section key={key} className="fl-templates" aria-label={categoryName(key)}>
+            <h2>{categoryName(key)}</h2>
+            <ul>
+              {cards.map((template) => (
+                <li key={template.id} className="fl-template">
+                  <h3>{templateText(template, "name", template.name)}</h3>
+                  <p>{templateText(template, "description", template.description)}</p>
+                  {template.definition && <FlowMarks definition={template.definition} strip />}
+                  <details>
+                    <summary>{t("flows.chart.steps")}</summary>
+                    <ol>
+                      {template.steps.map((step, index) => (
+                        <li key={index}>{templateText(template, `step${index + 1}`, step)}</li>
+                      ))}
+                    </ol>
+                  </details>
+                  {!template.definition && (
+                    <p className="fl-field-hint" role="note">
+                      {template.missing?.[0] ?? t("flows.templates.unavailable")}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="fl-button"
+                    disabled={!template.definition || starting !== ""}
+                    aria-label={t("flows.templates.useNamed", { name: templateText(template, "name", template.name) })}
+                    onClick={() => start(template)}
+                  >
+                    {t("flows.templates.use")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      {approvalCards.length > 0 && (
+        <section className="fl-templates" aria-label={t("flows.templates.approvals")}>
+          <h2>{t("flows.templates.approvals")}</h2>
+          <ul>
+            {approvalCards.map(({ slug, name, description }) => (
+              <li key={slug} className="fl-template">
+                <h3>{name}</h3>
+                <p>{description}</p>
+                <a
+                  className="fl-button"
+                  href={`#/approvals/templates?starter=${encodeURIComponent(slug)}`}
+                  aria-label={t("flows.templates.useApprovalStarterNamed", { name })}
+                >
+                  {t("flows.templates.useApprovalStarter")}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </section>
+  );
 }
 
 /** What a flow's starter is, in a few words. */
@@ -337,9 +597,13 @@ export function MyFlows({ compact, me, onRan }: { compact?: boolean; me?: string
   const t = useT();
   const locale = useLocale();
   const flows = useLoaded(() => api.flows(), []);
-  useLiveEvents(["files.file.saved"], (event) => {
-    if (flows.value?.some(flow => flow.id === event.subject)) void flows.reload();
-  }, flows.reload);
+  useLiveEvents(
+    ["files.file.saved"],
+    (event) => {
+      if (flows.value?.some((flow) => flow.id === event.subject)) void flows.reload();
+    },
+    flows.reload,
+  );
   const principal = useSession()?.principal;
   const { canManageFlows } = useAutomationAdminPrivileges();
   const administrator = principal?.kind === "person" && !principal.via && canManageFlows;
@@ -357,110 +621,296 @@ export function MyFlows({ compact, me, onRan }: { compact?: boolean; me?: string
   const [step, setStep] = useState("");
   const [view, setView] = useState("");
   const needEffects = step === "query" || step === "action" || step === "external";
-  const effects = useLoaded(async () => needEffects ? new Map((await api.functions()).map(fn => [fn.id, fn.effect])) : undefined, [needEffects]);
+  const effects = useLoaded(
+    async () => (needEffects ? new Map((await api.functions()).map((fn) => [fn.id, fn.effect])) : undefined),
+    [needEffects],
+  );
   const index = useMemo(() => {
     const entries = new Map<string, ReturnType<typeof describeFlow>>();
     const apps = new Map<string, string>();
-    if (!compact) for (const flow of flows.value ?? []) {
-      const entry = describeFlow(flow.definition, t, effects.value);
-      entries.set(flow.id, entry);
-      for (const [name, group] of entry.apps) apps.set(name, group);
-    }
+    if (!compact)
+      for (const flow of flows.value ?? []) {
+        const entry = describeFlow(flow.definition, t, effects.value);
+        entries.set(flow.id, entry);
+        for (const [name, group] of entry.apps) apps.set(name, group);
+      }
     return { entries, apps: [...apps] };
   }, [flows.value, t, effects.value, compact]);
   const words = query.trim().toLowerCase();
   const filtered = Boolean(words || starter || app || step || view);
-  const visible = compact ? list : list.filter(flow => {
-    if (status && flowStatus(flow) !== status) return false;
-    if (view === "owned" && flow.owner.id !== me) return false;
-    if (view === "shared" && !flow.shared) return false;
-    if (view === "favorites" && !favorites.ids.includes(flow.id)) return false;
-    if (view === "attention" && !flow.paused && !flow.failing && flow.lastRun?.state !== "failed") return false;
-    const entry = index.entries.get(flow.id)!;
-    if (starter && entry.starter !== starter) return false;
-    if (app && !entry.apps.has(app)) return false;
-    if (needEffects && !effects.value) return false;
-    if (step === "external") {
-      if (![...entry.calls].some(id => effects.value?.get(id) === "external")) return false;
-    } else if (step && !entry.steps.has(step as StepType)) return false;
-    return !words || words.split(/\s+/).every(word => flow.name.toLowerCase().includes(word) || entry.terms.includes(word));
-  });
+  const visible = compact
+    ? list
+    : list.filter((flow) => {
+        if (status && flowStatus(flow) !== status) return false;
+        if (view === "owned" && flow.owner.id !== me) return false;
+        if (view === "shared" && !flow.shared) return false;
+        if (view === "favorites" && !favorites.ids.includes(flow.id)) return false;
+        if (view === "attention" && !flow.paused && !flow.failing && flow.lastRun?.state !== "failed") return false;
+        const entry = index.entries.get(flow.id)!;
+        if (starter && entry.starter !== starter) return false;
+        if (app && !entry.apps.has(app)) return false;
+        if (needEffects && !effects.value) return false;
+        if (step === "external") {
+          if (![...entry.calls].some((id) => effects.value?.get(id) === "external")) return false;
+        } else if (step && !entry.steps.has(step as StepType)) return false;
+        return (
+          !words ||
+          words.split(/\s+/).every((word) => flow.name.toLowerCase().includes(word) || entry.terms.includes(word))
+        );
+      });
   const failing = visible.filter((flow) => flow.failing || flow.paused);
   const toggle = async (flow: FlowView) => {
     setProblem("");
     try {
-      if (!flow.enabled && (flow.service || requiresOrganizationReview(flow.definition))) { window.location.hash = `/flows/f/${encodeURIComponent(flow.id)}`; return; }
-      if (flow.enabled) await api.turnOff(flow.id); else await api.turnOn(flow.id, flow.draftRevision);
+      if (!flow.enabled && (flow.service || requiresOrganizationReview(flow.definition))) {
+        window.location.hash = `/flows/f/${encodeURIComponent(flow.id)}`;
+        return;
+      }
+      if (flow.enabled) await api.turnOff(flow.id);
+      else await api.turnOn(flow.id, flow.draftRevision);
       await flows.reload();
-    } catch (error) { setProblem(errorText(error)); }
+    } catch (error) {
+      setProblem(errorText(error));
+    }
   };
-  const createButton = <button type="button" className="fl-button" disabled={creating} onClick={create}>
-    {t("flows.discover.scratch")}
-  </button>;
-  const importButton = <button type="button" className="fl-button" onClick={() => setImporting(true)}>
-    <Upload size={16}/>{t("flows.import.button")}
-  </button>;
-  return <section className={`fl-mine ${compact ? "compact" : ""}`} aria-label={t("flows.nav.mine")}>
-    {!compact && list.length > 0 && <div className="fl-discover-actions">
-      <label className="fl-status-filter">{t("flows.mine.filter")}
-        <SelectControl value={status} onChange={(event) => setStatus(event.target.value)}>
-          <option value="">{t("flows.mine.all")}</option>
-          {Object.entries(flowStatuses).map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
-        </SelectControl>
-      </label>
-      {importButton}{createButton}
-    </div>}
-    {!compact && list.length > 0 && <>
-      <SearchField label={t("flows.mine.search")} value={query} onChange={setQuery}/>
-      <div className="fl-filters fl-catalog-filters">
-        <Filter label={t("flows.mine.starters")} value={starter} options={Object.entries(starterKinds).map(([id, label]) => [id, t(label)])} onChange={setStarter}/>
-        <Filter label={t("flows.catalog.apps")} value={app} options={index.apps.map(([name, group]) => [name, name, t(group)])} onChange={setApp}/>
-        <Filter label={t("flows.mine.steps")} value={step} options={Object.entries({ ...types, external: "flows.mine.external" })
-          .filter(([id]) => id !== "event").map(([id, label]) => [id, t(label)])} onChange={setStep}/>
-        <Filter label={t("flows.mine.views")} value={view} options={[["owned", t("flows.mine.owned")], ["shared", t("flows.mine.shared")],
-          ["favorites", t("flows.catalog.favorites")], ["attention", t("flows.mine.attention")]]} onChange={setView}/>
-        {(filtered || status) && <button type="button" className="fl-text-button"
-          onClick={() => { setQuery(""); setStarter(""); setApp(""); setStep(""); setView(""); setStatus(""); }}>{t("flows.activity.clearFilters")}</button>}
-      </div>
-    </>}
-    {failing.map((flow) => <p key={flow.id} className="fl-notice" role="alert">
-      {flow.paused ? <CirclePause size={18}/> : <CircleAlert size={18}/>}
-      {flow.paused ? t("flows.mine.paused", { name: flow.name, reason: flow.paused.reason }) : t("flows.mine.failing", { name: flow.name, count: flow.failing!.runs, message: flow.failing!.error ? failureMessage(flow.failing!.error, t) : "" })}
-      <a href={`#/flows/f/${flow.id}`}>{t("flows.mine.open")}</a>
-    </p>)}
-    {problem && <p className="fl-error" role="alert">{problem}</p>}
-    {flows.error ? <p className="fl-error" role="alert">{errorText(flows.error)}</p> : !flows.value ? <LoadingBar placement="list" label={t("flows.loading")}/>
-      : !list.length ? compact ? <p className="fl-empty">{t("flows.mine.empty")}</p>
-        : <div className="fl-page-empty"><h2>{t("flows.mine.empty")}</h2><p>{t("flows.mine.emptyHint")}</p><div className="fl-discover-actions">{importButton}{createButton}</div></div>
-        : needEffects && effects.error ? <p role="alert">{errorText(effects.error)}</p>
-        : needEffects && !effects.value ? <LoadingBar placement="list" label={t("flows.loading")}/>
-        : !visible.length ? <p className="fl-empty" role="status">{t(filtered ? "flows.catalog.empty" : "flows.mine.noMatches")}</p>
-        : <table className="fl-table">
-        <thead><tr><th>{t("flows.mine.name")}</th>{!compact && <th>{t("flows.mine.starter")}</th>}{!compact && <th>{t("flows.mine.lastRun")}</th>}<th>{t(compact ? "flows.mine.on" : "flows.activity.state")}</th></tr></thead>
-        <tbody>{visible.map((flow) => {
-          const manual = !flow.definition.schedule && !startsOnIncomingWebhook(flow.definition);
-          return <tr key={flow.id}>
-            <td><a className="fl-flow-identity" href={`#/flows/f/${flow.id}`} aria-label={flow.name}>
-              <FlowMarks definition={flow.definition}/><span>{flow.name}</span>
-            </a>{!compact && <IconButton size="sm" icon={Star} active={favorites.ids.includes(flow.id)} aria-pressed={favorites.ids.includes(flow.id)}
-              label={t("flows.catalog.favorite", { name: flow.name })} onClick={() => favorites.update(flow.id)}/>}{flow.shared && <span className="fl-shared" title={t("flows.mine.sharedBy", { name: flow.owner.name })}><Users size={14}/>{t("flows.mine.shared")}</span>}</td>
-            {!compact && <td className="fl-flow-starter"><span className="fl-mobile-label">{t("flows.mine.starter")}</span><span>{starterLine(flow, t)}</span>
-              {flow.enabled && flow.schedule?.next && <span className="fl-field-hint">{t("flows.schedule.nextRow", { when: formatWhen(Date.parse(flow.schedule.next.at), locale) })}</span>}</td>}
-            {!compact && <td className={flow.lastRun ? "fl-flow-run" : "fl-flow-no-run"}><span className="fl-mobile-label">{t("flows.mine.lastRun")}</span>{flow.lastRun ? <a href={`#/flows/r/${flow.lastRun.id}`} className={`fl-badge ${flow.lastRun.state}`}>{t(`flows.state.${flow.lastRun.state}`)} · {formatWhen(flow.lastRun.at, locale)}</a> : "—"}</td>}
-            <td className="fl-row-actions">
-              {!compact && <span className="fl-flow-status">{t(flowStatuses[flowStatus(flow)])}</span>}
-              {flow.reportDelivery && flow.service && <button type="button" className="fl-text-button" onClick={() => setSharing(flow)}>{t("flows.report.share", { name: flow.service.name })}</button>}
-              {manual && flow.enabled && !flow.reportDelivery && (flow.service ? administrator : flow.enabledBy?.id === me) && <button type="button" className="fl-icon-button" aria-label={t("flows.mine.run", { name: flow.name })} title={t("flows.mine.run", { name: flow.name })} onClick={() => setRunning(flow)}><Play size={20}/></button>}
-              <button type="button" role="switch" aria-checked={flow.enabled} aria-label={t("flows.mine.toggle", { name: flow.name })} className={`fl-switch small ${flow.enabled ? "on" : ""}`}
-                disabled={!flow.canEdit || (!administrator && Boolean(flow.service || requiresOrganizationReview(flow.definition)))} onClick={() => toggle(flow)}><span aria-hidden/></button>
-            </td>
-          </tr>;
-        })}</tbody>
-      </table>}
-    {running && <RunValues flow={running} onStarted={onRan} onClose={() => setRunning(undefined)}/>}
-    {sharing?.service && <ShareReport flow={sharing} service={sharing.service} onClose={() => setSharing(undefined)}/>}
-    {importing && <ImportModal onClose={() => setImporting(false)}/>}
-  </section>;
+  const createButton = (
+    <button type="button" className="fl-button" disabled={creating} onClick={create}>
+      {t("flows.discover.scratch")}
+    </button>
+  );
+  const importButton = (
+    <button type="button" className="fl-button" onClick={() => setImporting(true)}>
+      <Upload size={16} />
+      {t("flows.import.button")}
+    </button>
+  );
+  return (
+    <section className={`fl-mine ${compact ? "compact" : ""}`} aria-label={t("flows.nav.mine")}>
+      {!compact && list.length > 0 && (
+        <div className="fl-discover-actions">
+          <label className="fl-status-filter">
+            {t("flows.mine.filter")}
+            <SelectControl value={status} onChange={(event) => setStatus(event.target.value)}>
+              <option value="">{t("flows.mine.all")}</option>
+              {Object.entries(flowStatuses).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {t(label)}
+                </option>
+              ))}
+            </SelectControl>
+          </label>
+          {importButton}
+          {createButton}
+        </div>
+      )}
+      {!compact && list.length > 0 && (
+        <>
+          <SearchField label={t("flows.mine.search")} value={query} onChange={setQuery} />
+          <div className="fl-filters fl-catalog-filters">
+            <Filter
+              label={t("flows.mine.starters")}
+              value={starter}
+              options={Object.entries(starterKinds).map(([id, label]) => [id, t(label)])}
+              onChange={setStarter}
+            />
+            <Filter
+              label={t("flows.catalog.apps")}
+              value={app}
+              options={index.apps.map(([name, group]) => [name, name, t(group)])}
+              onChange={setApp}
+            />
+            <Filter
+              label={t("flows.mine.steps")}
+              value={step}
+              options={Object.entries({ ...types, external: "flows.mine.external" })
+                .filter(([id]) => id !== "event")
+                .map(([id, label]) => [id, t(label)])}
+              onChange={setStep}
+            />
+            <Filter
+              label={t("flows.mine.views")}
+              value={view}
+              options={[
+                ["owned", t("flows.mine.owned")],
+                ["shared", t("flows.mine.shared")],
+                ["favorites", t("flows.catalog.favorites")],
+                ["attention", t("flows.mine.attention")],
+              ]}
+              onChange={setView}
+            />
+            {(filtered || status) && (
+              <button
+                type="button"
+                className="fl-text-button"
+                onClick={() => {
+                  setQuery("");
+                  setStarter("");
+                  setApp("");
+                  setStep("");
+                  setView("");
+                  setStatus("");
+                }}
+              >
+                {t("flows.activity.clearFilters")}
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      {failing.map((flow) => (
+        <p key={flow.id} className="fl-notice" role="alert">
+          {flow.paused ? <CirclePause size={18} /> : <CircleAlert size={18} />}
+          {flow.paused
+            ? t("flows.mine.paused", { name: flow.name, reason: flow.paused.reason })
+            : t("flows.mine.failing", {
+                name: flow.name,
+                count: flow.failing!.runs,
+                message: flow.failing!.error ? failureMessage(flow.failing!.error, t) : "",
+              })}
+          <a href={`#/flows/f/${flow.id}`}>{t("flows.mine.open")}</a>
+        </p>
+      ))}
+      {problem && (
+        <p className="fl-error" role="alert">
+          {problem}
+        </p>
+      )}
+      {flows.error ? (
+        <p className="fl-error" role="alert">
+          {errorText(flows.error)}
+        </p>
+      ) : !flows.value ? (
+        <LoadingBar placement="list" label={t("flows.loading")} />
+      ) : !list.length ? (
+        compact ? (
+          <p className="fl-empty">{t("flows.mine.empty")}</p>
+        ) : (
+          <div className="fl-page-empty">
+            <h2>{t("flows.mine.empty")}</h2>
+            <p>{t("flows.mine.emptyHint")}</p>
+            <div className="fl-discover-actions">
+              {importButton}
+              {createButton}
+            </div>
+          </div>
+        )
+      ) : needEffects && effects.error ? (
+        <p role="alert">{errorText(effects.error)}</p>
+      ) : needEffects && !effects.value ? (
+        <LoadingBar placement="list" label={t("flows.loading")} />
+      ) : !visible.length ? (
+        <p className="fl-empty" role="status">
+          {t(filtered ? "flows.catalog.empty" : "flows.mine.noMatches")}
+        </p>
+      ) : (
+        <table className="fl-table">
+          <thead>
+            <tr>
+              <th>{t("flows.mine.name")}</th>
+              {!compact && <th>{t("flows.mine.starter")}</th>}
+              {!compact && <th>{t("flows.mine.lastRun")}</th>}
+              <th>{t(compact ? "flows.mine.on" : "flows.activity.state")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((flow) => {
+              const manual = !flow.definition.schedule && !startsOnIncomingWebhook(flow.definition);
+              return (
+                <tr key={flow.id}>
+                  <td>
+                    <a className="fl-flow-identity" href={`#/flows/f/${flow.id}`} aria-label={flow.name}>
+                      <FlowMarks definition={flow.definition} />
+                      <span>{flow.name}</span>
+                    </a>
+                    {!compact && (
+                      <IconButton
+                        size="sm"
+                        icon={Star}
+                        active={favorites.ids.includes(flow.id)}
+                        aria-pressed={favorites.ids.includes(flow.id)}
+                        label={t("flows.catalog.favorite", { name: flow.name })}
+                        onClick={() => favorites.update(flow.id)}
+                      />
+                    )}
+                    {flow.shared && (
+                      <span className="fl-shared" title={t("flows.mine.sharedBy", { name: flow.owner.name })}>
+                        <Users size={14} />
+                        {t("flows.mine.shared")}
+                      </span>
+                    )}
+                  </td>
+                  {!compact && (
+                    <td className="fl-flow-starter">
+                      <span className="fl-mobile-label">{t("flows.mine.starter")}</span>
+                      <span>{starterLine(flow, t)}</span>
+                      {flow.enabled && flow.schedule?.next && (
+                        <span className="fl-field-hint">
+                          {t("flows.schedule.nextRow", { when: formatWhen(Date.parse(flow.schedule.next.at), locale) })}
+                        </span>
+                      )}
+                    </td>
+                  )}
+                  {!compact && (
+                    <td className={flow.lastRun ? "fl-flow-run" : "fl-flow-no-run"}>
+                      <span className="fl-mobile-label">{t("flows.mine.lastRun")}</span>
+                      {flow.lastRun ? (
+                        <a href={`#/flows/r/${flow.lastRun.id}`} className={`fl-badge ${flow.lastRun.state}`}>
+                          {t(`flows.state.${flow.lastRun.state}`)} · {formatWhen(flow.lastRun.at, locale)}
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  )}
+                  <td className="fl-row-actions">
+                    {!compact && <span className="fl-flow-status">{t(flowStatuses[flowStatus(flow)])}</span>}
+                    {flow.reportDelivery && flow.service && (
+                      <button type="button" className="fl-text-button" onClick={() => setSharing(flow)}>
+                        {t("flows.report.share", { name: flow.service.name })}
+                      </button>
+                    )}
+                    {manual &&
+                      flow.enabled &&
+                      !flow.reportDelivery &&
+                      (flow.service ? administrator : flow.enabledBy?.id === me) && (
+                        <button
+                          type="button"
+                          className="fl-icon-button"
+                          aria-label={t("flows.mine.run", { name: flow.name })}
+                          title={t("flows.mine.run", { name: flow.name })}
+                          onClick={() => setRunning(flow)}
+                        >
+                          <Play size={20} />
+                        </button>
+                      )}
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={flow.enabled}
+                      aria-label={t("flows.mine.toggle", { name: flow.name })}
+                      className={`fl-switch small ${flow.enabled ? "on" : ""}`}
+                      disabled={
+                        !flow.canEdit ||
+                        (!administrator && Boolean(flow.service || requiresOrganizationReview(flow.definition)))
+                      }
+                      onClick={() => toggle(flow)}
+                    >
+                      <span aria-hidden />
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {running && <RunValues flow={running} onStarted={onRan} onClose={() => setRunning(undefined)} />}
+      {sharing?.service && (
+        <ShareReport flow={sharing} service={sharing.service} onClose={() => setSharing(undefined)} />
+      )}
+      {importing && <ImportModal onClose={() => setImporting(false)} />}
+    </section>
+  );
 }
 
 /** Imports an Open Workflow DSL 1.0 YAML or JSON document as a new inactive draft flow (FLW-015, FLW-BP-001). */
@@ -476,7 +926,11 @@ function ImportModal({ onClose }: { onClose(): void }) {
     setBusy(true);
     setProblem("");
     try {
-      const result = await api.importFlow({ content: content.trim(), format: "auto", ...(name.trim() ? { name: name.trim() } : {}) });
+      const result = await api.importFlow({
+        content: content.trim(),
+        format: "auto",
+        ...(name.trim() ? { name: name.trim() } : {}),
+      });
       onClose();
       open(`#/flows/f/${result.flow.id}`);
     } catch (error) {
@@ -490,38 +944,84 @@ function ImportModal({ onClose }: { onClose(): void }) {
     if (!name.trim()) setName(file.name.replace(/\.(yaml|yml|json)$/i, ""));
     void file.text().then(setContent, (error: unknown) => setProblem(errorText(error)));
   };
-  return <Modal className="fl-io-modal" labelledBy="fl-import-title" onClose={onClose}>
-    <div className="fl-add-head">
-      <h2 id="fl-import-title">{t("flows.import.title")}</h2>
-      <button type="button" className="fl-icon-button" aria-label={t("flows.add.close")} onClick={onClose}><X size={20}/></button>
-    </div>
-    <p className="fl-panel-lead">{t("flows.import.lead")}</p>
-    <form className="fl-panel-form" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-      <div className="fl-field">
-        <label htmlFor={`${id}-file`}>{t("flows.import.file")}</label>
-        <input id={`${id}-file`} type="file" accept=".yaml,.yml,.json,application/yaml,application/json,text/yaml" onChange={(event) => onFile(event.target.files?.[0])}/>
+  return (
+    <Modal className="fl-io-modal" labelledBy="fl-import-title" onClose={onClose}>
+      <div className="fl-add-head">
+        <h2 id="fl-import-title">{t("flows.import.title")}</h2>
+        <button type="button" className="fl-icon-button" aria-label={t("flows.add.close")} onClick={onClose}>
+          <X size={20} />
+        </button>
       </div>
-      <div className="fl-field">
-        <label htmlFor={`${id}-name`}>{t("flows.import.name")}</label>
-        <input id={`${id}-name`} value={name} placeholder={t("flows.import.namePlaceholder")} onChange={(event) => setName(event.target.value)}/>
-      </div>
-      <div className="fl-field">
-        <label htmlFor={`${id}-content`}>{t("flows.import.content")}</label>
-        <textarea id={`${id}-content`} className="fl-io-code" rows={10} value={content} placeholder={t("flows.import.contentPlaceholder")} onChange={(event) => setContent(event.target.value)}/>
-      </div>
-      {problem && <p className="fl-error" role="alert">{problem}</p>}
-      <div className="fl-describe-actions">
-        <button type="button" className="fl-button" onClick={onClose}>{t("flows.cancel")}</button>
-        <button type="submit" className="fl-button primary" disabled={busy || !content.trim()}><Upload size={16}/>{busy ? t("flows.import.importing") : t("flows.import.submit")}</button>
-      </div>
-    </form>
-  </Modal>;
+      <p className="fl-panel-lead">{t("flows.import.lead")}</p>
+      <form
+        className="fl-panel-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <div className="fl-field">
+          <label htmlFor={`${id}-file`}>{t("flows.import.file")}</label>
+          <input
+            id={`${id}-file`}
+            type="file"
+            accept=".yaml,.yml,.json,application/yaml,application/json,text/yaml"
+            onChange={(event) => onFile(event.target.files?.[0])}
+          />
+        </div>
+        <div className="fl-field">
+          <label htmlFor={`${id}-name`}>{t("flows.import.name")}</label>
+          <input
+            id={`${id}-name`}
+            value={name}
+            placeholder={t("flows.import.namePlaceholder")}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </div>
+        <div className="fl-field">
+          <label htmlFor={`${id}-content`}>{t("flows.import.content")}</label>
+          <textarea
+            id={`${id}-content`}
+            className="fl-io-code"
+            rows={10}
+            value={content}
+            placeholder={t("flows.import.contentPlaceholder")}
+            onChange={(event) => setContent(event.target.value)}
+          />
+        </div>
+        {problem && (
+          <p className="fl-error" role="alert">
+            {problem}
+          </p>
+        )}
+        <div className="fl-describe-actions">
+          <button type="button" className="fl-button" onClick={onClose}>
+            {t("flows.cancel")}
+          </button>
+          <button type="submit" className="fl-button primary" disabled={busy || !content.trim()}>
+            <Upload size={16} />
+            {busy ? t("flows.import.importing") : t("flows.import.submit")}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
 }
 
 /** Asks for the values a manual flow needs and runs it (FLW-002). */
-export function RunValues({ flow, onClose, onStarted }: { flow: FlowView; onClose(): void; onStarted?(run: string): void }) {
+export function RunValues({
+  flow,
+  onClose,
+  onStarted,
+}: {
+  flow: FlowView;
+  onClose(): void;
+  onStarted?(run: string): void;
+}) {
   const t = useT();
-  const schema = flow.definition.input?.schema?.document as { properties?: Record<string, { type?: string; description?: string }>; required?: string[] } | undefined;
+  const schema = flow.definition.input?.schema?.document as
+    | { properties?: Record<string, { type?: string; description?: string }>; required?: string[] }
+    | undefined;
   const [values, setValues] = useState<Record<string, string>>({});
   const [problem, setProblem] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -529,24 +1029,69 @@ export function RunValues({ flow, onClose, onStarted }: { flow: FlowView; onClos
     if (submitting) return;
     setSubmitting(true);
     setProblem("");
-    const typed = (key: string, value: string) => schema?.properties?.[key]?.type === "number" || schema?.properties?.[key]?.type === "integer" ? Number(value) : schema?.properties?.[key]?.type === "boolean" ? value === "true" : value;
+    const typed = (key: string, value: string) =>
+      schema?.properties?.[key]?.type === "number" || schema?.properties?.[key]?.type === "integer"
+        ? Number(value)
+        : schema?.properties?.[key]?.type === "boolean"
+          ? value === "true"
+          : value;
     try {
-      const started = await api.run({ id: flow.id, mode: "live", input: Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => [key, typed(key, value)])) });
+      const started = await api.run({
+        id: flow.id,
+        mode: "live",
+        input: Object.fromEntries(
+          Object.entries(values)
+            .filter(([, value]) => value !== "")
+            .map(([key, value]) => [key, typed(key, value)]),
+        ),
+      });
       onClose();
       if (onStarted) onStarted(started.run);
       else open(`#/flows/r/${started.run}`);
-    } catch (error) { setProblem(errorText(error)); setSubmitting(false); }
+    } catch (error) {
+      setProblem(errorText(error));
+      setSubmitting(false);
+    }
   };
-  return <form className="fl-run-values" aria-label={t("flows.mine.run", { name: flow.name })} onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-    <h2>{t("flows.mine.run", { name: flow.name })}</h2>
-    {Object.entries(schema?.properties ?? {}).map(([key, field]) => <div key={key} className="fl-field">
-      <label htmlFor={`fl-run-${flow.id}-${key}`}>{key}{schema?.required?.includes(key) ? " *" : ""}</label>
-      {field.description && <p className="fl-field-hint">{field.description}</p>}
-      <input id={`fl-run-${flow.id}-${key}`} value={values[key] ?? ""} onChange={(event) => setValues({ ...values, [key]: event.target.value })}/>
-    </div>)}
-    {problem && <p className="fl-error" role="alert">{problem}</p>}
-    <div className="fl-describe-actions"><button type="button" className="fl-button" disabled={submitting} onClick={onClose}>{t("flows.cancel")}</button><button type="submit" className="fl-button primary" disabled={submitting}>{t("flows.mine.runNow")}</button></div>
-  </form>;
+  return (
+    <form
+      className="fl-run-values"
+      aria-label={t("flows.mine.run", { name: flow.name })}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
+      <h2>{t("flows.mine.run", { name: flow.name })}</h2>
+      {Object.entries(schema?.properties ?? {}).map(([key, field]) => (
+        <div key={key} className="fl-field">
+          <label htmlFor={`fl-run-${flow.id}-${key}`}>
+            {key}
+            {schema?.required?.includes(key) ? " *" : ""}
+          </label>
+          {field.description && <p className="fl-field-hint">{field.description}</p>}
+          <input
+            id={`fl-run-${flow.id}-${key}`}
+            value={values[key] ?? ""}
+            onChange={(event) => setValues({ ...values, [key]: event.target.value })}
+          />
+        </div>
+      ))}
+      {problem && (
+        <p className="fl-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <div className="fl-describe-actions">
+        <button type="button" className="fl-button" disabled={submitting} onClick={onClose}>
+          {t("flows.cancel")}
+        </button>
+        <button type="submit" className="fl-button primary" disabled={submitting}>
+          {t("flows.mine.runNow")}
+        </button>
+      </div>
+    </form>
+  );
 }
 
 const STATES = ["done", "failed", "waiting", "running", "queued", "cancelled", "suppressed"] as const;
@@ -562,28 +1107,64 @@ export function Decisions({ compact, onAnswered }: { compact?: boolean; onAnswer
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
   const answer = async (id: string, approved: boolean) => {
-    setBusy(id); setProblem("");
-    try { await api.answer(id, approved); await decisions.reload(); onAnswered?.(); }
-    catch (error) { setProblem(errorText(error)); }
-    finally { setBusy(""); }
+    setBusy(id);
+    setProblem("");
+    try {
+      await api.answer(id, approved);
+      await decisions.reload();
+      onAnswered?.();
+    } catch (error) {
+      setProblem(errorText(error));
+    } finally {
+      setBusy("");
+    }
   };
   if (!decisions.value?.length) return null;
-  return <section className="fl-decisions" aria-label={t("flows.decision.title")}>
-    <h2>{t("flows.decision.title")}</h2>
-    <ul>{decisions.value.map((decision) => <li key={decision.id} className="fl-decision-item">
-      <div>
-        <p>{decision.message}</p>
-        <p className="fl-field-hint"><a href={`#/flows/r/${decision.run}`}>{decision.name ?? t("flows.activity.deleted")}</a>{" · "}
-          {t("flows.decision.asked", { name: decision.asker.name, when: formatWhen(decision.askedAt, locale) })}
-          {!compact && ` · ${t("flows.decision.until", { when: formatWhen(decision.until, locale) })}`}</p>
-      </div>
-      <div className="fl-waiting-actions">
-        <button type="button" className="fl-button primary" disabled={busy === decision.id} onClick={() => answer(decision.id, true)}><Check size={16}/>{t("flows.decision.approve")}</button>
-        <button type="button" className="fl-button" disabled={busy === decision.id} onClick={() => answer(decision.id, false)}><X size={16}/>{t("flows.decision.decline")}</button>
-      </div>
-    </li>)}</ul>
-    {problem && <p className="fl-error" role="alert">{problem}</p>}
-  </section>;
+  return (
+    <section className="fl-decisions" aria-label={t("flows.decision.title")}>
+      <h2>{t("flows.decision.title")}</h2>
+      <ul>
+        {decisions.value.map((decision) => (
+          <li key={decision.id} className="fl-decision-item">
+            <div>
+              <p>{decision.message}</p>
+              <p className="fl-field-hint">
+                <a href={`#/flows/r/${decision.run}`}>{decision.name ?? t("flows.activity.deleted")}</a>
+                {" · "}
+                {t("flows.decision.asked", { name: decision.asker.name, when: formatWhen(decision.askedAt, locale) })}
+                {!compact && ` · ${t("flows.decision.until", { when: formatWhen(decision.until, locale) })}`}
+              </p>
+            </div>
+            <div className="fl-waiting-actions">
+              <button
+                type="button"
+                className="fl-button primary"
+                disabled={busy === decision.id}
+                onClick={() => answer(decision.id, true)}
+              >
+                <Check size={16} />
+                {t("flows.decision.approve")}
+              </button>
+              <button
+                type="button"
+                className="fl-button"
+                disabled={busy === decision.id}
+                onClick={() => answer(decision.id, false)}
+              >
+                <X size={16} />
+                {t("flows.decision.decline")}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {problem && (
+        <p className="fl-error" role="alert">
+          {problem}
+        </p>
+      )}
+    </section>
+  );
 }
 
 export function Activity({ compact, onlyFlow }: { compact?: boolean; onlyFlow?: string }) {
@@ -594,41 +1175,106 @@ export function Activity({ compact, onlyFlow }: { compact?: boolean; onlyFlow?: 
   const [refreshing, setRefreshing] = useState(false);
   const flows = useLoaded(() => api.flows(), []);
   const selectedFlow = onlyFlow ?? flow;
-  const runs = useLoaded(() => api.runs({ ...(selectedFlow ? { flow: selectedFlow } : {}), ...(state ? { state } : {}), limit: compact ? 20 : 100 }), [selectedFlow, state, compact]);
-  usePolling(Boolean(runs.value?.some(run => !finished(run.state))), runs.reload, 2500);
+  const runs = useLoaded(
+    () =>
+      api.runs({
+        ...(selectedFlow ? { flow: selectedFlow } : {}),
+        ...(state ? { state } : {}),
+        limit: compact ? 20 : 100,
+      }),
+    [selectedFlow, state, compact],
+  );
+  usePolling(Boolean(runs.value?.some((run) => !finished(run.state))), runs.reload, 2500);
   const refresh = async () => {
     setRefreshing(true);
-    try { await Promise.all([flows.reload(), runs.reload()]); }
-    finally { setRefreshing(false); }
+    try {
+      await Promise.all([flows.reload(), runs.reload()]);
+    } finally {
+      setRefreshing(false);
+    }
   };
   const names = useMemo(() => new Map((flows.value ?? []).map((entry) => [entry.id, entry.name])), [flows.value]);
-  const row = (run: FlowRunSummary) => <tr key={run.id}>
-    <td><a href={`#/flows/r/${run.id}`}>{run.name ?? names.get(run.flow) ?? t("flows.activity.deleted")}</a>{run.mode === "test" && <span className="fl-shared">{t("flows.run.test")}</span>}</td>
-    <td><span className={`fl-badge ${run.state}`}>{t(`flows.state.${run.state}`)}</span>{run.error && !compact && <span className="fl-run-error">{failureMessage(run.error, t)}</span>}
-      {run.state === "waiting" && run.reason && !compact && <span className="fl-run-note">{run.reason}</span>}</td>
-    {!compact && <td>{run.actor?.name ?? ""}</td>}
-    <td>{formatWhen(run.at, locale)}</td>
-  </tr>;
-  return <section className={`fl-activity ${compact ? "compact" : ""}`} aria-label={t("flows.nav.activity")}>
-    {!onlyFlow && <Decisions compact={compact} onAnswered={() => void runs.reload()}/>}
-    <div className="fl-filters">
-      {!onlyFlow && <Filter label={t("flows.activity.flow")} placeholder={t("flows.activity.allFlows")} value={flow}
-        options={(flows.value ?? []).map(entry => [entry.id, entry.name])} onChange={setFlow}/>}
-      <SelectControl aria-label={t("flows.activity.state")} value={state} onChange={(event) => setState(event.target.value)}>
-        <option value="">{t("flows.activity.allStates")}</option>
-        {STATES.map((each) => <option key={each} value={each}>{t(`flows.state.${each}`)}</option>)}
-      </SelectControl>
-      <button type="button" className="fl-text-button" disabled={refreshing} onClick={refresh}>{t("flows.activity.refresh")}</button>
-    </div>
-    {runs.error ? <p className="fl-error" role="alert">{errorText(runs.error)}</p> : !runs.value ? <LoadingBar placement="list" label={t("flows.loading")}/>
-      : !runs.value.length ? <div className={compact ? "fl-empty" : "fl-page-empty"}>
-        <h2>{t(flow || state ? "flows.activity.noMatches" : "flows.activity.noActivity")}</h2>
-        {flow || state
-          ? <button type="button" className="fl-text-button" onClick={() => { setFlow(""); setState(""); }}>{t("flows.activity.clearFilters")}</button>
-          : <p>{t("flows.activity.emptyHint")}</p>}
-      </div> : <table className="fl-table">
-        <thead><tr><th>{t("flows.mine.name")}</th><th>{t("flows.activity.state")}</th>{!compact && <th>{t("flows.activity.as")}</th>}<th>{t("flows.activity.when")}</th></tr></thead>
-        <tbody>{runs.value.map(row)}</tbody>
-      </table>}
-  </section>;
+  const row = (run: FlowRunSummary) => (
+    <tr key={run.id}>
+      <td>
+        <a href={`#/flows/r/${run.id}`}>{run.name ?? names.get(run.flow) ?? t("flows.activity.deleted")}</a>
+        {run.mode === "test" && <span className="fl-shared">{t("flows.run.test")}</span>}
+      </td>
+      <td>
+        <span className={`fl-badge ${run.state}`}>{t(`flows.state.${run.state}`)}</span>
+        {run.error && !compact && <span className="fl-run-error">{failureMessage(run.error, t)}</span>}
+        {run.state === "waiting" && run.reason && !compact && <span className="fl-run-note">{run.reason}</span>}
+      </td>
+      {!compact && <td>{run.actor?.name ?? ""}</td>}
+      <td>{formatWhen(run.at, locale)}</td>
+    </tr>
+  );
+  return (
+    <section className={`fl-activity ${compact ? "compact" : ""}`} aria-label={t("flows.nav.activity")}>
+      {!onlyFlow && <Decisions compact={compact} onAnswered={() => void runs.reload()} />}
+      <div className="fl-filters">
+        {!onlyFlow && (
+          <Filter
+            label={t("flows.activity.flow")}
+            placeholder={t("flows.activity.allFlows")}
+            value={flow}
+            options={(flows.value ?? []).map((entry) => [entry.id, entry.name])}
+            onChange={setFlow}
+          />
+        )}
+        <SelectControl
+          aria-label={t("flows.activity.state")}
+          value={state}
+          onChange={(event) => setState(event.target.value)}
+        >
+          <option value="">{t("flows.activity.allStates")}</option>
+          {STATES.map((each) => (
+            <option key={each} value={each}>
+              {t(`flows.state.${each}`)}
+            </option>
+          ))}
+        </SelectControl>
+        <button type="button" className="fl-text-button" disabled={refreshing} onClick={refresh}>
+          {t("flows.activity.refresh")}
+        </button>
+      </div>
+      {runs.error ? (
+        <p className="fl-error" role="alert">
+          {errorText(runs.error)}
+        </p>
+      ) : !runs.value ? (
+        <LoadingBar placement="list" label={t("flows.loading")} />
+      ) : !runs.value.length ? (
+        <div className={compact ? "fl-empty" : "fl-page-empty"}>
+          <h2>{t(flow || state ? "flows.activity.noMatches" : "flows.activity.noActivity")}</h2>
+          {flow || state ? (
+            <button
+              type="button"
+              className="fl-text-button"
+              onClick={() => {
+                setFlow("");
+                setState("");
+              }}
+            >
+              {t("flows.activity.clearFilters")}
+            </button>
+          ) : (
+            <p>{t("flows.activity.emptyHint")}</p>
+          )}
+        </div>
+      ) : (
+        <table className="fl-table">
+          <thead>
+            <tr>
+              <th>{t("flows.mine.name")}</th>
+              <th>{t("flows.activity.state")}</th>
+              {!compact && <th>{t("flows.activity.as")}</th>}
+              <th>{t("flows.activity.when")}</th>
+            </tr>
+          </thead>
+          <tbody>{runs.value.map(row)}</tbody>
+        </table>
+      )}
+    </section>
+  );
 }

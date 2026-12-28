@@ -20,7 +20,11 @@ export {
   parseIcalTimestamp,
 } from "./caldav.ts";
 export { DEFAULT_GOOGLE_CALENDAR_BASE_URL, googleCalendarAbilities, googleCalendarProvider } from "./google.ts";
-export { DEFAULT_MICROSOFT_GRAPH_BASE_URL, microsoftCalendarAbilities, microsoftCalendarProvider } from "./microsoft.ts";
+export {
+  DEFAULT_MICROSOFT_GRAPH_BASE_URL,
+  microsoftCalendarAbilities,
+  microsoftCalendarProvider,
+} from "./microsoft.ts";
 export {
   checkProviderEndpoint,
   DEFAULT_ADDRESS_RULES,
@@ -60,12 +64,14 @@ export function calendarProviderCatalog(): CalendarProviderCatalogEntry[] {
   ];
 }
 
-export function createCalendarProviders(options: {
-  repository?: CalendarRepository;
-  time?: ITimeService;
-  fetch?: typeof fetch;
-  addressRules?: AddressRules;
-} = {}): Record<CalendarProviderKind, CalendarProvider> {
+export function createCalendarProviders(
+  options: {
+    repository?: CalendarRepository;
+    time?: ITimeService;
+    fetch?: typeof fetch;
+    addressRules?: AddressRules;
+  } = {},
+): Record<CalendarProviderKind, CalendarProvider> {
   return {
     workspace: workspaceCalendarProvider({ repository: options.repository, time: options.time }),
     google: googleCalendarProvider({ fetch: options.fetch, addressRules: options.addressRules }),

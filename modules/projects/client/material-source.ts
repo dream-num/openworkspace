@@ -10,9 +10,22 @@ export interface MaterialSource {
   provider?: FileRevisions;
 }
 
-export async function materialSource(id: string, signal: AbortSignal, listed?: WorkspaceFile): Promise<MaterialSource | undefined> {
-  const file = listed ?? await fileAsNow(encodeURIComponent(id));
-  if (signal.aborted || !file || file.id !== id || file.trashedAt || file.source || isContainer(file.kind) || !can(file, "canRead")) return;
+export async function materialSource(
+  id: string,
+  signal: AbortSignal,
+  listed?: WorkspaceFile,
+): Promise<MaterialSource | undefined> {
+  const file = listed ?? (await fileAsNow(encodeURIComponent(id)));
+  if (
+    signal.aborted ||
+    !file ||
+    file.id !== id ||
+    file.trashedAt ||
+    file.source ||
+    isContainer(file.kind) ||
+    !can(file, "canRead")
+  )
+    return;
   const kind = kindById(file.kind);
   if (!kind?.editor && !kind?.View) return;
   const provider = await kind.revisions?.();

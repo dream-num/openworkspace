@@ -1,5 +1,15 @@
 import type { HiddenStarter } from "@open-workspace/core/document-management";
-import type { AiCellProvenanceRecord, DocumentLocaleRecord, DocumentReviewRecord, ExportRecord, LibraryTypeRecord, OfficeRepository, OrgTemplateRecord, SpokenDocumentRecord, WorktreeRecord } from "./repository.ts";
+import type {
+  AiCellProvenanceRecord,
+  DocumentLocaleRecord,
+  DocumentReviewRecord,
+  ExportRecord,
+  LibraryTypeRecord,
+  OfficeRepository,
+  OrgTemplateRecord,
+  SpokenDocumentRecord,
+  WorktreeRecord,
+} from "./repository.ts";
 
 /** The Office repository in memory, for tests of what is built on it. */
 export function memoryOffice(): OfficeRepository {
@@ -16,7 +26,10 @@ export function memoryOffice(): OfficeRepository {
   const key = (workspace: string, id: string) => `${workspace}\u0000${id}`;
   const copy = <T>(value: T): T => structuredClone(value);
   const repository: OfficeRepository = {
-    async locale(workspace, file) { const found = locales.get(key(workspace, file)); return found && copy(found); },
+    async locale(workspace, file) {
+      const found = locales.get(key(workspace, file));
+      return found && copy(found);
+    },
     async fixLocale(record) {
       const at = key(record.workspace, record.file);
       if (!locales.has(at)) locales.set(at, copy(record));
@@ -28,32 +41,59 @@ export function memoryOffice(): OfficeRepository {
       if (kept?.version !== expectedVersion) return false;
       // As in the databases, an update changes the settings and their version; what an import kept stays.
       const { contentLanguage, calculationLocale, calculationTimeZone, version, updatedAt, updatedBy } = record;
-      locales.set(at, { ...kept, contentLanguage, calculationLocale, calculationTimeZone, version, updatedAt, updatedBy });
+      locales.set(at, {
+        ...kept,
+        contentLanguage,
+        calculationLocale,
+        calculationTimeZone,
+        version,
+        updatedAt,
+        updatedBy,
+      });
       return true;
     },
-    async export(workspace, id) { const found = exports.get(key(workspace, id)); return found && copy(found); },
-    async exportOf(workspace, file) { const found = [...exports.values()].find((entry) => entry.workspace === workspace && entry.file === file); return found && copy(found); },
+    async export(workspace, id) {
+      const found = exports.get(key(workspace, id));
+      return found && copy(found);
+    },
+    async exportOf(workspace, file) {
+      const found = [...exports.values()].find((entry) => entry.workspace === workspace && entry.file === file);
+      return found && copy(found);
+    },
     async fixExport(record) {
       const at = key(record.workspace, record.id);
       if (!exports.has(at)) exports.set(at, copy(record));
       return copy(exports.get(at)!);
     },
-    async exported(workspace, id, file) { const found = exports.get(key(workspace, id)); if (found) found.file = file; },
-    async review(workspace, file) { const found = reviews.get(key(workspace, file)); return found && copy(found); },
+    async exported(workspace, id, file) {
+      const found = exports.get(key(workspace, id));
+      if (found) found.file = file;
+    },
+    async review(workspace, file) {
+      const found = reviews.get(key(workspace, file));
+      return found && copy(found);
+    },
     async saveReview(record, expectedVersion) {
       const at = key(record.workspace, record.file);
       if ((reviews.get(at)?.version ?? 0) !== expectedVersion) return false;
       reviews.set(at, copy(record));
       return true;
     },
-    async worktree(workspace, id) { const found = worktrees.get(key(workspace, id)); return found && copy(found); },
+    async worktree(workspace, id) {
+      const found = worktrees.get(key(workspace, id));
+      return found && copy(found);
+    },
     async worktrees(workspace, file) {
-      return [...worktrees.values()].filter((entry) => entry.workspace === workspace && entry.file === file)
-        .sort((left, right) => right.written.at - left.written.at || right.id.localeCompare(left.id)).map(copy);
+      return [...worktrees.values()]
+        .filter((entry) => entry.workspace === workspace && entry.file === file)
+        .sort((left, right) => right.written.at - left.written.at || right.id.localeCompare(left.id))
+        .map(copy);
     },
     async listAllWorktrees(workspace, states) {
       return [...worktrees.values()]
-        .filter((entry) => entry.workspace === workspace && (!states || states.length === 0 || states.includes(entry.state)))
+        .filter(
+          (entry) => entry.workspace === workspace && (!states || states.length === 0 || states.includes(entry.state)),
+        )
         .sort((left, right) => left.written.at - right.written.at || left.id.localeCompare(right.id))
         .map(copy);
     },
@@ -65,10 +105,19 @@ export function memoryOffice(): OfficeRepository {
       return [...seen].sort();
     },
     async openWorktree(workspace, file, author, scope) {
-      const found = [...worktrees.values()].find((entry) => entry.workspace === workspace && entry.file === file && entry.author === author && entry.scope === scope && entry.state === "written");
+      const found = [...worktrees.values()].find(
+        (entry) =>
+          entry.workspace === workspace &&
+          entry.file === file &&
+          entry.author === author &&
+          entry.scope === scope &&
+          entry.state === "written",
+      );
       return found && copy(found);
     },
-    async addWorktree(record) { worktrees.set(key(record.workspace, record.id), copy(record)); },
+    async addWorktree(record) {
+      worktrees.set(key(record.workspace, record.id), copy(record));
+    },
     async moveWorktree(record, from) {
       const at = key(record.workspace, record.id);
       const kept = worktrees.get(at);
@@ -104,17 +153,27 @@ export function memoryOffice(): OfficeRepository {
         .map(copy);
     },
     async hiddenStarters(workspace) {
-      return [...hidden.values()].filter(row => row.workspace === workspace || row.starter.scope === "deployment").map(row => copy(row.starter));
+      return [...hidden.values()]
+        .filter((row) => row.workspace === workspace || row.starter.scope === "deployment")
+        .map((row) => copy(row.starter));
     },
     async setStarterHidden(workspace, starter, hide) {
-      const at = JSON.stringify([starter.scope === "deployment" ? "" : workspace, starter.kind, starter.id, starter.scope, starter.departmentId]);
+      const at = JSON.stringify([
+        starter.scope === "deployment" ? "" : workspace,
+        starter.kind,
+        starter.id,
+        starter.scope,
+        starter.departmentId,
+      ]);
       if (!hide) return hidden.delete(at);
       if (hidden.has(at)) return false;
       hidden.set(at, { workspace, starter: copy(starter) });
       return true;
     },
     async templateTypes(workspace) {
-      return [...types.values()].filter(type => type.workspace === workspace || type.scope === "deployment").map(copy);
+      return [...types.values()]
+        .filter((type) => type.workspace === workspace || type.scope === "deployment")
+        .map(copy);
     },
     async createTemplateType(record) {
       if (types.has(record.id)) throw new Error("A template type with this id already exists.");
@@ -123,7 +182,13 @@ export function memoryOffice(): OfficeRepository {
     async updateTemplateType(record, expectedVersion) {
       const kept = types.get(record.id);
       if (!kept || kept.workspace !== record.workspace || kept.version !== expectedVersion) return false;
-      const next = { ...kept, name: record.name, position: record.position, archived: record.archived, version: record.version };
+      const next = {
+        ...kept,
+        name: record.name,
+        position: record.position,
+        archived: record.archived,
+        version: record.version,
+      };
       if (record.starterIds?.length) next.starterIds = [...record.starterIds];
       else delete next.starterIds;
       types.set(record.id, next);
@@ -131,9 +196,13 @@ export function memoryOffice(): OfficeRepository {
     },
     async orgTemplates(workspace, filter = {}) {
       return [...templates.values()]
-        .filter((entry) => (entry.workspace === workspace || (filter.includeDeployment && shared(entry)))
-          && (!filter.id || entry.id === filter.id) && (!filter.kind || entry.kind === filter.kind)
-          && (filter.includeArchived || entry.status === "published"))
+        .filter(
+          (entry) =>
+            (entry.workspace === workspace || (filter.includeDeployment && shared(entry))) &&
+            (!filter.id || entry.id === filter.id) &&
+            (!filter.kind || entry.kind === filter.kind) &&
+            (filter.includeArchived || entry.status === "published"),
+        )
         .sort((left, right) => right.updatedAt - left.updatedAt || left.id.localeCompare(right.id))
         .map(({ snapshot: _snapshot, ...entry }) => copy(entry));
     },
@@ -141,7 +210,7 @@ export function memoryOffice(): OfficeRepository {
       const local = templates.get(key(workspace, id));
       if (local) return copy(local);
       if (!includeDeployment) return undefined;
-      const found = [...templates.values()].find(entry => entry.id === id && shared(entry));
+      const found = [...templates.values()].find((entry) => entry.id === id && shared(entry));
       return found && copy(found);
     },
     async createOrgTemplate(record) {

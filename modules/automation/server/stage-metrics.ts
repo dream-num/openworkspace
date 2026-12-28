@@ -26,7 +26,6 @@ import {
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { AiopsSignalIngestionPort } from "@open-workspace/server-core/aiops";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import {
@@ -39,6 +38,7 @@ import {
   smallGroupMessage,
   type MinimumGroupSizeService,
 } from "@open-workspace/server-core/privacy";
+import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { AutomationRepository } from "./repository.ts";
 
 /*
@@ -73,7 +73,8 @@ export const stageMetricsEvents: readonly EventDefinition[] = [
     type: OUTCOMES_STAGES_EVENTS.stageRecorded,
     version: 1,
     resource: "automation.run",
-    description: "A process or flow step duration was recorded with its separated Y.2 stage-time class, optional failure class, and clean LLMOps/AIOps attribution.",
+    description:
+      "A process or flow step duration was recorded with its separated Y.2 stage-time class, optional failure class, and clean LLMOps/AIOps attribution.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -215,9 +216,7 @@ export async function evaluateDepartmentPrivacy(
       : ((await memberships.memberIds?.(workspaceId).catch(() => [])) ?? []),
   );
 
-  const departments = memberships.listDepartments
-    ? await memberships.listDepartments(workspaceId).catch(() => [])
-    : [];
+  const departments = memberships.listDepartments ? await memberships.listDepartments(workspaceId).catch(() => []) : [];
   const profiles = memberships.memberProfiles
     ? await memberships.memberProfiles(workspaceId).catch(() => new Map())
     : new Map();
@@ -398,7 +397,8 @@ function computeStageMetrics(workspaceId: string, rows: readonly ProcessStageTim
 
 export function createStageMetricsService(options: StageMetricsServiceOptions) {
   const repository = options.repository ?? memoryCrossSystemOutcomes();
-  const { automationRepository, events, aiopsSignals, adminPrivileges, decisions, minimumGroupSize, memberships } = options;
+  const { automationRepository, events, aiopsSignals, adminPrivileges, decisions, minimumGroupSize, memberships } =
+    options;
   const now = options.now ?? Date.now;
 
   async function hasOrgPrivilege(context: ExecutionContext, privileges: readonly string[]): Promise<boolean> {
@@ -442,9 +442,8 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
     }
     if (mode === "edit" && context.actor.kind !== "system") {
       const uid = context.actor.id;
-      const canEdit = decision.ownerId === uid
-        || decision.deciderIds.includes(uid)
-        || decision.consultedIds.includes(uid);
+      const canEdit =
+        decision.ownerId === uid || decision.deciderIds.includes(uid) || decision.consultedIds.includes(uid);
       if (!canEdit) {
         throw new WorkspaceError("forbidden", "You do not have permission to record stage timings on this decision.");
       }
@@ -508,9 +507,10 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
         throw new WorkspaceError("invalid_input", "durationMs must be a non-negative integer.");
       }
       durationMs = Math.round(input.durationMs);
-      startedAt = input.startedAt !== undefined
-        ? parseTimestampMs(input.startedAt, Math.max(0, endedAt - durationMs))
-        : Math.max(0, endedAt - durationMs);
+      startedAt =
+        input.startedAt !== undefined
+          ? parseTimestampMs(input.startedAt, Math.max(0, endedAt - durationMs))
+          : Math.max(0, endedAt - durationMs);
     } else {
       startedAt = parseTimestampMs(input.startedAt, endedAt);
       durationMs = Math.max(0, endedAt - startedAt);
@@ -539,8 +539,9 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
             kind: "outside_error",
             component: "outside.connection",
             title: `Outside system call failure on ${connLabel}${statusPart}`,
-            summary: input.errorMessage?.trim()
-              || `Process step "${stepKey}" (correlation ${correlationId}) encountered outside_error on ${connLabel}${statusPart}.`,
+            summary:
+              input.errorMessage?.trim() ||
+              `Process step "${stepKey}" (correlation ${correlationId}) encountered outside_error on ${connLabel}${statusPart}.`,
             severity: "p1",
             source: "automation",
             details: {
@@ -591,31 +592,37 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
 
     const maySeeIncident = aiopsIncidentId !== undefined && (await canViewAiopsIncidents(context));
 
-    await events.publish(context, OUTCOMES_STAGES_EVENTS.stageRecorded, {
-      id: record.id,
-      correlationId: record.correlationId,
-      ...(record.decisionId ? { decisionId: record.decisionId } : {}),
-      ...(record.flowRunId ? { flowRunId: record.flowRunId } : {}),
-      stepKey: record.stepKey,
-      stageTimeClass: record.stageTimeClass,
-      ...(record.failureClass ? { failureClass: record.failureClass } : {}),
-      ...(attributionOwner ? { attributionOwner } : {}),
-      durationMs: record.durationMs,
-      startedAt: record.startedAt,
-      endedAt: record.endedAt,
-      ...(record.connectionId ? { connectionId: record.connectionId } : {}),
-      ...(record.modelUse ? { modelUse: record.modelUse } : {}),
-      ...(record.taskId ? { taskId: record.taskId } : {}),
-      ...(maySeeIncident ? { aiopsIncidentId } : {}),
-    }, { subject: record.id });
+    await events.publish(
+      context,
+      OUTCOMES_STAGES_EVENTS.stageRecorded,
+      {
+        id: record.id,
+        correlationId: record.correlationId,
+        ...(record.decisionId ? { decisionId: record.decisionId } : {}),
+        ...(record.flowRunId ? { flowRunId: record.flowRunId } : {}),
+        stepKey: record.stepKey,
+        stageTimeClass: record.stageTimeClass,
+        ...(record.failureClass ? { failureClass: record.failureClass } : {}),
+        ...(attributionOwner ? { attributionOwner } : {}),
+        durationMs: record.durationMs,
+        startedAt: record.startedAt,
+        endedAt: record.endedAt,
+        ...(record.connectionId ? { connectionId: record.connectionId } : {}),
+        ...(record.modelUse ? { modelUse: record.modelUse } : {}),
+        ...(record.taskId ? { taskId: record.taskId } : {}),
+        ...(maySeeIncident ? { aiopsIncidentId } : {}),
+      },
+      { subject: record.id },
+    );
 
     // Never expose internal `aiopsIncidentId` in stage metadata or response to callers lacking AIOps access.
-    const safeStage: ProcessStageTimingRecord = !maySeeIncident && record.metadata?.aiopsIncidentId
-      ? {
-          ...record,
-          metadata: Object.fromEntries(Object.entries(record.metadata).filter(([k]) => k !== "aiopsIncidentId")),
-        }
-      : record;
+    const safeStage: ProcessStageTimingRecord =
+      !maySeeIncident && record.metadata?.aiopsIncidentId
+        ? {
+            ...record,
+            metadata: Object.fromEntries(Object.entries(record.metadata).filter(([k]) => k !== "aiopsIncidentId")),
+          }
+        : record;
 
     return {
       stage: safeStage,
@@ -672,13 +679,14 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
       const minGroupSize = await getMinimumGroupSize(minimumGroupSize?.(), context.workspace);
       const privacy = await evaluateDepartmentPrivacy(memberships, context.workspace, minGroupSize);
 
-      const suppressedSummary = (headcount: number): ProcessStageSummary => stripIncidents({
-        ...computeStageMetrics(context.workspace, []),
-        suppressed: true,
-        headcount,
-        minimumGroupSize: minGroupSize,
-        message: smallGroupMessage(minGroupSize),
-      });
+      const suppressedSummary = (headcount: number): ProcessStageSummary =>
+        stripIncidents({
+          ...computeStageMetrics(context.workspace, []),
+          suppressed: true,
+          headcount,
+          minimumGroupSize: minGroupSize,
+          message: smallGroupMessage(minGroupSize),
+        });
 
       // 1. Single-department query: check department existence, primary threshold, AND complementary/parent-minus-child suppression!
       if (departmentId) {
@@ -689,9 +697,10 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
         if (headcount < minGroupSize || privacy.suppressedDeptIds.has(departmentId)) {
           return suppressedSummary(headcount);
         }
-        const subtree = privacy.departments.length > 0
-          ? departmentSubtreeIds(privacy.departments, departmentId)
-          : new Set([departmentId]);
+        const subtree =
+          privacy.departments.length > 0
+            ? departmentSubtreeIds(privacy.departments, departmentId)
+            : new Set([departmentId]);
         rows = rows.filter((r) => {
           const d = typeof r.metadata?.departmentId === "string" ? r.metadata.departmentId : undefined;
           return d !== undefined && subtree.has(d);
@@ -766,9 +775,7 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
 
         const byDepartment: DepartmentStageSummary[] = [];
         for (const d of allDeptIds) {
-          const subtree = privacy.departments.length > 0
-            ? departmentSubtreeIds(privacy.departments, d)
-            : new Set([d]);
+          const subtree = privacy.departments.length > 0 ? departmentSubtreeIds(privacy.departments, d) : new Set([d]);
           const deptRows: ProcessStageTimingRecord[] = [];
           for (const subId of subtree) {
             const subRows = rowsByDept.get(subId);
@@ -906,7 +913,16 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
         items: {
           type: "object",
           additionalProperties: false,
-          required: ["departmentId", "suppressed", "headcount", "minimumGroupSize", "totalStages", "totalDurationMs", "aiErrorRate", "humanWaitingMs"],
+          required: [
+            "departmentId",
+            "suppressed",
+            "headcount",
+            "minimumGroupSize",
+            "totalStages",
+            "totalDurationMs",
+            "aiErrorRate",
+            "humanWaitingMs",
+          ],
           properties: {
             departmentId: nonempty,
             departmentName: { type: "string" },
@@ -924,7 +940,7 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
     },
   };
 
-  const define = <Input,>(
+  const define = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => unknown,
   ): Capability => ({
@@ -937,87 +953,114 @@ export function createStageMetricsService(options: StageMetricsServiceOptions) {
   });
 
   const capabilities: Capability[] = [
-    define<RecordStageInput>({
-      id: AUTOMATION_STAGE_CAPABILITIES.record,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      execution: "inline",
-      idempotent: false,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.run" }],
-      description: "Records a process, flow, or decision step timing classified into one of the 6 Y.2 stage-time classes and optional 6 failure classes, routing outside_error signals to AIOps incidents for authorized callers without inflating LLMOps AI error rates, and publishes automation.stage.recorded.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["correlationId", "stepKey", "stageTimeClass"],
-        properties: {
-          id: { type: "string", minLength: 1, maxLength: 200 },
-          correlationId: { type: "string", minLength: 1, maxLength: 200, description: "Cross-system correlation ID linking the step to its trace, process, or decision." },
-          decisionId: { type: "string", minLength: 1, maxLength: 200 },
-          flowRunId: { type: "string", minLength: 1, maxLength: 200 },
-          stepKey: { type: "string", minLength: 1, maxLength: 200 },
-          stageTimeClass: { type: "string", enum: [...STAGE_TIME_CLASSES], description: "Exact Y.2 stage time class: model_processing, outside_call, waiting_for_person, waiting_for_approval, waiting_for_outside_system, or queued." },
-          failureClass: { type: "string", enum: [...FAILURE_CLASSES], description: "Optional Y.2 failure class when the step failed: model_output_invalid, outside_error, refused_by_policy, declined_by_person, expired_waiting, or unknown." },
-          durationMs: { type: "integer", minimum: 0, description: "Duration of the stage in milliseconds." },
-          startedAt: { type: ["integer", "string"], description: "Epoch ms or ISO-8601 start timestamp." },
-          endedAt: { type: ["integer", "string"], description: "Epoch ms or ISO-8601 end timestamp." },
-          connectionId: { type: "string", minLength: 1, maxLength: 200 },
-          modelUse: { type: "string", minLength: 1, maxLength: 200 },
-          taskId: { type: "string", minLength: 1, maxLength: 200 },
-          processId: { type: "string", minLength: 1, maxLength: 200 },
-          departmentId: { type: "string", minLength: 1, maxLength: 200 },
-          errorMessage: { type: "string", maxLength: 1000 },
-          httpStatus: { type: "integer", minimum: 100, maximum: 599 },
-          metadata: freeObj,
+    define<RecordStageInput>(
+      {
+        id: AUTOMATION_STAGE_CAPABILITIES.record,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        execution: "inline",
+        idempotent: false,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.run" }],
+        description:
+          "Records a process, flow, or decision step timing classified into one of the 6 Y.2 stage-time classes and optional 6 failure classes, routing outside_error signals to AIOps incidents for authorized callers without inflating LLMOps AI error rates, and publishes automation.stage.recorded.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["correlationId", "stepKey", "stageTimeClass"],
+          properties: {
+            id: { type: "string", minLength: 1, maxLength: 200 },
+            correlationId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Cross-system correlation ID linking the step to its trace, process, or decision.",
+            },
+            decisionId: { type: "string", minLength: 1, maxLength: 200 },
+            flowRunId: { type: "string", minLength: 1, maxLength: 200 },
+            stepKey: { type: "string", minLength: 1, maxLength: 200 },
+            stageTimeClass: {
+              type: "string",
+              enum: [...STAGE_TIME_CLASSES],
+              description:
+                "Exact Y.2 stage time class: model_processing, outside_call, waiting_for_person, waiting_for_approval, waiting_for_outside_system, or queued.",
+            },
+            failureClass: {
+              type: "string",
+              enum: [...FAILURE_CLASSES],
+              description:
+                "Optional Y.2 failure class when the step failed: model_output_invalid, outside_error, refused_by_policy, declined_by_person, expired_waiting, or unknown.",
+            },
+            durationMs: { type: "integer", minimum: 0, description: "Duration of the stage in milliseconds." },
+            startedAt: { type: ["integer", "string"], description: "Epoch ms or ISO-8601 start timestamp." },
+            endedAt: { type: ["integer", "string"], description: "Epoch ms or ISO-8601 end timestamp." },
+            connectionId: { type: "string", minLength: 1, maxLength: 200 },
+            modelUse: { type: "string", minLength: 1, maxLength: 200 },
+            taskId: { type: "string", minLength: 1, maxLength: 200 },
+            processId: { type: "string", minLength: 1, maxLength: 200 },
+            departmentId: { type: "string", minLength: 1, maxLength: 200 },
+            errorMessage: { type: "string", maxLength: 1000 },
+            httpStatus: { type: "integer", minimum: 100, maximum: 599 },
+            metadata: freeObj,
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["stage"],
+          properties: {
+            stage: processStageTimingSchema,
+            attributionOwner: { type: "string", enum: ["llmops", "aiops", "policy", "human", "timeout", "unknown"] },
+            aiopsIncidentId: nonempty,
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["stage"],
-        properties: {
-          stage: processStageTimingSchema,
-          attributionOwner: { type: "string", enum: ["llmops", "aiops", "policy", "human", "timeout", "unknown"] },
-          aiopsIncidentId: nonempty,
-        },
-      },
-    }, (input, context) => recordStage(context, input)),
+      (input, context) => recordStage(context, input),
+    ),
 
-    define<StageSummaryInput>({
-      id: AUTOMATION_STAGE_CAPABILITIES.summary,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.run" }],
-      description: "Returns separated Y.2 stage-time and failure-class breakdowns per correlation, decision, flow run, process, or department (enforcing Part S.1 minimum group size and complementary suppression), with LLMOps error rate strictly counting only model_processing / model_output_invalid.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          correlationId: { type: "string", minLength: 1, maxLength: 200 },
-          decisionId: { type: "string", minLength: 1, maxLength: 200 },
-          flowRunId: { type: "string", minLength: 1, maxLength: 200 },
-          processId: { type: "string", minLength: 1, maxLength: 200 },
-          departmentId: { type: "string", minLength: 1, maxLength: 200 },
-          connectionId: { type: "string", minLength: 1, maxLength: 200 },
-          modelUse: { type: "string", minLength: 1, maxLength: 200 },
-          groupByDepartment: { type: "boolean", description: "When true, includes per-department aggregate summaries enforcing S.1 minimum group size suppression." },
-          sinceMs: nonNegInt,
-          untilMs: nonNegInt,
+    define<StageSummaryInput>(
+      {
+        id: AUTOMATION_STAGE_CAPABILITIES.summary,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.run" }],
+        description:
+          "Returns separated Y.2 stage-time and failure-class breakdowns per correlation, decision, flow run, process, or department (enforcing Part S.1 minimum group size and complementary suppression), with LLMOps error rate strictly counting only model_processing / model_output_invalid.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            correlationId: { type: "string", minLength: 1, maxLength: 200 },
+            decisionId: { type: "string", minLength: 1, maxLength: 200 },
+            flowRunId: { type: "string", minLength: 1, maxLength: 200 },
+            processId: { type: "string", minLength: 1, maxLength: 200 },
+            departmentId: { type: "string", minLength: 1, maxLength: 200 },
+            connectionId: { type: "string", minLength: 1, maxLength: 200 },
+            modelUse: { type: "string", minLength: 1, maxLength: 200 },
+            groupByDepartment: {
+              type: "boolean",
+              description:
+                "When true, includes per-department aggregate summaries enforcing S.1 minimum group size suppression.",
+            },
+            sinceMs: nonNegInt,
+            untilMs: nonNegInt,
+          },
         },
+        output: stageSummarySchema,
       },
-      output: stageSummarySchema,
-    }, (input, context) => summarizeStages(context, input)),
+      (input, context) => summarizeStages(context, input),
+    ),
   ];
 
   return {

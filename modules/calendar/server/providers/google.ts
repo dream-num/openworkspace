@@ -1,6 +1,6 @@
-import { googleMeetingTransport } from "./google-meetings.ts";
 import type { CalendarProviderAbilities, ExternalBusyKind } from "@open-workspace/calendar-contracts/coexistence";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { googleMeetingTransport } from "./google-meetings.ts";
 import {
   DEFAULT_ADDRESS_RULES,
   EXTERNAL_CALENDAR_FETCH_TIMEOUT_MS,
@@ -102,7 +102,12 @@ export function googleCalendarProvider(
     return token;
   };
 
-  async function request<T>(ctx: CalendarProviderContext, path: string, init: RequestInit = {}, retried = false): Promise<T> {
+  async function request<T>(
+    ctx: CalendarProviderContext,
+    path: string,
+    init: RequestInit = {},
+    retried = false,
+  ): Promise<T> {
     const rules = rulesOf(ctx);
     const maxBytes = maxBytesOf(ctx);
     const url = `${baseOf(ctx)}${path}`;
@@ -123,7 +128,9 @@ export function googleCalendarProvider(
       });
     } catch (error) {
       if (error instanceof WorkspaceError) throw error;
-      throw new WorkspaceError("unavailable", `Google Calendar did not answer: ${(error as Error).message}`, { retryable: true });
+      throw new WorkspaceError("unavailable", `Google Calendar did not answer: ${(error as Error).message}`, {
+        retryable: true,
+      });
     }
     if (response.status >= 300 && response.status < 400) {
       await response.body?.cancel().catch(() => undefined);
@@ -136,19 +143,27 @@ export function googleCalendarProvider(
         return request<T>(ctx, path, init, true);
       }
       await ctx.credential?.rejected?.();
-      throw new WorkspaceError("precondition_failed", "Google Calendar rejected the account credential; reconnect required.", {
-        detail: { reconnect: true, provider: "google", status: 401 },
-      });
+      throw new WorkspaceError(
+        "precondition_failed",
+        "Google Calendar rejected the account credential; reconnect required.",
+        {
+          detail: { reconnect: true, provider: "google", status: 401 },
+        },
+      );
     }
     if (response.status === 403) {
-      const body = await readBoundedResponseJson<{ error?: { message?: string } }>(response, Math.min(maxBytes, 64 * 1024), "Google Calendar")
-        .catch(() => ({} as { error?: { message?: string } }));
+      const body = await readBoundedResponseJson<{ error?: { message?: string } }>(
+        response,
+        Math.min(maxBytes, 64 * 1024),
+        "Google Calendar",
+      ).catch(() => ({}) as { error?: { message?: string } });
       throw new WorkspaceError("forbidden", `Google Calendar refused the request: ${body.error?.message ?? "403"}.`);
     }
     if (!response.ok) {
       await response.body?.cancel().catch(() => undefined);
       throw new WorkspaceError("unavailable", `Google Calendar answered ${response.status}.`, {
-        retryable: response.status >= 500 || response.status === 429, detail: { status: response.status },
+        retryable: response.status >= 500 || response.status === 429,
+        detail: { status: response.status },
       });
     }
     if (response.status === 204) return {} as T;
@@ -170,7 +185,10 @@ export function googleCalendarProvider(
       }
     },
 
-    async fetchFreeBusy(ctx: CalendarProviderContext, range: { from: number; to: number }): Promise<CalendarBusySpan[]> {
+    async fetchFreeBusy(
+      ctx: CalendarProviderContext,
+      range: { from: number; to: number },
+    ): Promise<CalendarBusySpan[]> {
       const calendarId = calendarIdOf(ctx);
       const answer = await request<GoogleFreeBusyResponse>(ctx, "/calendar/v3/freeBusy", {
         method: "POST",
@@ -186,7 +204,10 @@ export function googleCalendarProvider(
       const calendars = Object.values(answer.calendars ?? {});
       const cal = calendars[0];
       if (calendars.length !== 1 || cal.errors?.length || !Array.isArray(cal.busy)) {
-        throw new WorkspaceError("unavailable", "Google Calendar could not read availability for the selected calendar.");
+        throw new WorkspaceError(
+          "unavailable",
+          "Google Calendar could not read availability for the selected calendar.",
+        );
       }
       for (const entry of cal.busy) {
         const startAt = parseExternalDateTime(entry.start);
@@ -198,7 +219,10 @@ export function googleCalendarProvider(
       return normalizeBusySpans(spans, range);
     },
 
-    async listWindowBusy(ctx: CalendarProviderContext, range: { from: number; to: number }): Promise<CalendarBusySpan[]> {
+    async listWindowBusy(
+      ctx: CalendarProviderContext,
+      range: { from: number; to: number },
+    ): Promise<CalendarBusySpan[]> {
       const params = new URLSearchParams({
         singleEvents: "true",
         timeMin: new Date(range.from).toISOString(),
@@ -215,8 +239,14 @@ export function googleCalendarProvider(
           for (const item of answer.items ?? []) {
             const busyKind = classifyGoogleEvent(item);
             if (!busyKind) continue;
-            const startAt = parseExternalDateTime(item.start?.dateTime ?? item.start?.date, item.start?.timeZone ?? answer.timeZone);
-            const endAt = parseExternalDateTime(item.end?.dateTime ?? item.end?.date, item.end?.timeZone ?? answer.timeZone);
+            const startAt = parseExternalDateTime(
+              item.start?.dateTime ?? item.start?.date,
+              item.start?.timeZone ?? answer.timeZone,
+            );
+            const endAt = parseExternalDateTime(
+              item.end?.dateTime ?? item.end?.date,
+              item.end?.timeZone ?? answer.timeZone,
+            );
             if (startAt !== undefined && endAt !== undefined) spans.push({ startAt, endAt, busyKind });
           }
           if (!answer.nextPageToken) return normalizeBusySpans(spans, range);
@@ -240,8 +270,12 @@ export function googleCalendarProvider(
           summary: event.title,
           ...(event.description ? { description: event.description } : {}),
           ...(event.location ? { location: event.location } : {}),
-          start: event.allDay ? { date: event.allDay.start } : { dateTime: new Date(event.startAt).toISOString(), timeZone: tz },
-          end: event.allDay ? { date: event.allDay.end } : { dateTime: new Date(event.endAt).toISOString(), timeZone: tz },
+          start: event.allDay
+            ? { date: event.allDay.start }
+            : { dateTime: new Date(event.startAt).toISOString(), timeZone: tz },
+          end: event.allDay
+            ? { date: event.allDay.end }
+            : { dateTime: new Date(event.endAt).toISOString(), timeZone: tz },
           ...(event.recurrence ? { recurrence: [`RRULE:${event.recurrence.replace(/^RRULE:/i, "")}`] } : {}),
           ...(event.attendees?.length ? { attendees: event.attendees.map((email) => ({ email })) } : {}),
           ...(event.uid ? { iCalUID: event.uid } : {}),

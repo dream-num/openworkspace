@@ -20,9 +20,16 @@ test.setTimeout(240_000);
 
 test.beforeEach(async () => {
   directory = await mkdtemp(join(tmpdir(), "workspace-space-summaries-"));
-  child = fork(resolve("tests/support/chat-space-agent-server.ts"), [directory, "summaries"], { execArgv: ["--experimental-strip-types", "--no-warnings"] });
+  child = fork(resolve("tests/support/chat-space-agent-server.ts"), [directory, "summaries"], {
+    execArgv: ["--experimental-strip-types", "--no-warnings"],
+  });
   exited = once(child, "exit");
-  const [ready] = await Promise.race([once(child, "message"), exited.then(() => { throw new Error("The space agent's server exited before listening"); })]);
+  const [ready] = await Promise.race([
+    once(child, "message"),
+    exited.then(() => {
+      throw new Error("The space agent's server exited before listening");
+    }),
+  ]);
   ({ origin, sessions } = ready as { origin: string; sessions: Record<string, string> });
 });
 test.afterEach(async () => {
@@ -34,7 +41,7 @@ test.afterEach(async () => {
 async function command(input: object) {
   const answer = once(child, "message");
   child.send(input);
-  const [body] = await answer as [{ error?: string }];
+  const [body] = (await answer) as [{ error?: string }];
   expect(body.error).toBeUndefined();
 }
 async function call<T>(page: Page, name: string, data: object): Promise<T> {
@@ -43,16 +50,30 @@ async function call<T>(page: Page, name: string, data: object): Promise<T> {
   return response.json();
 }
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-  test(`HAT-88: a reader catches up on their unread messages at the unread line, for them alone, with links at ${viewport.width}x${viewport.height}`, async ({ browser, page }) => {
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`HAT-88: a reader catches up on their unread messages at the unread line, for them alone, with links at ${viewport.width}x${viewport.height}`, async ({
+    browser,
+    page,
+  }) => {
     const bob = await browser.newPage({ viewport });
     const grace = await browser.newPage({ viewport });
     try {
       await page.setViewportSize(viewport);
-      for (const [reader, id] of [[page, "ada"], [bob, "bob"], [grace, "grace"]] as const) {
+      for (const [reader, id] of [
+        [page, "ada"],
+        [bob, "bob"],
+        [grace, "grace"],
+      ] as const) {
         await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
       }
-      const space = await call<ConversationView>(page, "chat.conversation.create", { kind: "space", name: "Sales", people: ["grace", "bob"] });
+      const space = await call<ConversationView>(page, "chat.conversation.create", {
+        kind: "space",
+        name: "Sales",
+        people: ["grace", "bob"],
+      });
       const href = origin + "/#/chat/c/" + space.id;
       await call(page, "chat.agent.appoint", { conversation: space.id, duties: ["answering", "summaries"] });
       // The use turned off: the offer at the unread line is shown disabled with the reason.
@@ -68,7 +89,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       // Opening the space read it; then Grace writes what Bob has not read.
       await call(bob, "chat.read.mark", { conversation: space.id });
       const sent: ChatMessage[] = [];
-      for (const text of ["The quote goes out on Friday", "Pricing stays as agreed", "Who reviews the contract?"]) sent.push(await call<ChatMessage>(grace, "chat.message.send", { conversation: space.id, text }));
+      for (const text of ["The quote goes out on Friday", "Pricing stays as agreed", "Who reviews the contract?"])
+        sent.push(await call<ChatMessage>(grace, "chat.message.send", { conversation: space.id, text }));
       await bob.goto(href + (viewport.width === 1440 ? "?pane=home" : ""));
       await expect(bob.locator(".ch-unread-line")).toBeVisible();
       await bob.getByRole("button", { name: "Summarize unread" }).click();
@@ -78,8 +100,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await expect(card.getByText("From 3 unread messages")).toBeVisible();
       await expect(card.getByRole("listitem")).toHaveCount(3);
       await expect(card.getByRole("listitem").first()).toContainText("The quote goes out on Friday");
-      await expect(card.getByRole("link", { name: "Message 1" }).first()).toHaveAttribute("href", new RegExp(sent[0].id));
-      await test.info().attach(`space-catch-up-${viewport.width}`, { body: await bob.screenshot(), contentType: "image/png" });
+      await expect(card.getByRole("link", { name: "Message 1" }).first()).toHaveAttribute(
+        "href",
+        new RegExp(sent[0].id),
+      );
+      await test
+        .info()
+        .attach(`space-catch-up-${viewport.width}`, { body: await bob.screenshot(), contentType: "image/png" });
       await card.getByRole("link", { name: "Message 1" }).first().click();
       await expect(bob.locator(".ch-main .highlighted")).toContainText(sent[0].text);
       if (viewport.width === 1440) await expect(bob.getByRole("region", { name: "Home", exact: true })).toBeVisible();
@@ -88,7 +115,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await grace.goto(href);
       await expect(grace.getByText("Who reviews the contract?")).toBeVisible();
       await expect(grace.getByRole("region", { name: "Catch-up" })).toHaveCount(0);
-      const listed = (await call<{ messages: ChatMessage[] }>(page, "chat.message.list", { conversation: space.id })).messages;
+      const listed = (await call<{ messages: ChatMessage[] }>(page, "chat.message.list", { conversation: space.id }))
+        .messages;
       expect(listed.some((message) => message.sender.kind === "app")).toBe(false);
 
       // Closed, the card is gone; the summary was never kept.

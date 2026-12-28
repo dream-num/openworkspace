@@ -9,9 +9,12 @@ test("Feature suite previews follow the reviewed dependency graph in both direct
     "projects.core": ["automation.flows"],
     policies: ["automation.flows"],
   };
-  const snapshot = (enabled: boolean) => resolveFeatureSuites([]).map(suite => ({
-    ...suite, enabled: suite.locked || enabled, requires: requires[suite.id] ?? suite.requires,
-  }));
+  const snapshot = (enabled: boolean) =>
+    resolveFeatureSuites([]).map((suite) => ({
+      ...suite,
+      enabled: suite.locked || enabled,
+      requires: requires[suite.id] ?? suite.requires,
+    }));
   assert.deepEqual(planFeatureSuiteToggle(snapshot(false), "ai.operations", true), [
     { suiteId: "projects.core", enabled: true },
     { suiteId: "policies", enabled: true },

@@ -21,12 +21,14 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 async function startLocalFakes() {
   const crmServer: Server = createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({
-      contacts: [{ id: "ct-1", name: "Dana Patel", email: "dana@acme.example", accountName: "Acme Corp" }],
-      accounts: [{ id: "ac-1", name: "Acme Corp", domain: "acme.example", stage: "Expansion" }],
-      opportunities: [{ id: "op-1", name: "Acme Q4 Renewal", stage: "Negotiation", amount: 120000, currency: "USD" }],
-      activities: [],
-    }));
+    res.end(
+      JSON.stringify({
+        contacts: [{ id: "ct-1", name: "Dana Patel", email: "dana@acme.example", accountName: "Acme Corp" }],
+        accounts: [{ id: "ac-1", name: "Acme Corp", domain: "acme.example", stage: "Expansion" }],
+        opportunities: [{ id: "op-1", name: "Acme Q4 Renewal", stage: "Negotiation", amount: 120000, currency: "USD" }],
+        activities: [],
+      }),
+    );
   });
   const ghServer: Server = createServer((req, res) => {
     const parsed = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -35,10 +37,12 @@ async function startLocalFakes() {
       res.end(JSON.stringify({ full_name: "acme/platform", default_branch: "main" }));
       return;
     }
-    res.end(JSON.stringify({
-      total_count: 1,
-      items: [{ path: "src/billing.ts", snippet: "export const renewalRate = 18;" }],
-    }));
+    res.end(
+      JSON.stringify({
+        total_count: 1,
+        items: [{ path: "src/billing.ts", snippet: "export const renewalRate = 18;" }],
+      }),
+    );
   });
   await new Promise<void>((resolve) => crmServer.listen(0, "127.0.0.1", resolve));
   await new Promise<void>((resolve) => ghServer.listen(0, "127.0.0.1", resolve));
@@ -54,7 +58,9 @@ async function startLocalFakes() {
   };
 }
 
-test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and connected apps private AI overview", async ({ page }) => {
+test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and connected apps private AI overview", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const site = await freshServer(`${WITH_AI},automation`, "embedded", { WORKSPACE_TESTING: "1" });
   const model = await startModelStub();
@@ -70,7 +76,13 @@ test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and
       expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
       return response.json();
     };
-    const conn = await call("models.connection.create", { preset: "openai-compatible", name: "Private Stand-in", address: model.url, key: STUB_KEY, private: true });
+    const conn = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Private Stand-in",
+      address: model.url,
+      key: STUB_KEY,
+      private: true,
+    });
     await call("models.connection.test", { id: conn.id });
     await call("models.default.set", { kind: "chat", model: { connection: conn.id, model: "gpt-4.1" } });
     await turnOnWithDefaults(call, ["copilot.assistant"]);
@@ -168,11 +180,17 @@ test("BP29: Workspace connectors (generic CRM, uploaded code folder, GitHub) and
     await expect(page.getByRole("main")).toContainText("Platform GitHub");
   } finally {
     await fakes.close();
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });
 
-test("BP29: Reusable specialist assistants (Gems), research reports with Drive export, daily spoken summaries, image studio and deck creation", async ({ page }) => {
+test("BP29: Reusable specialist assistants (Gems), research reports with Drive export, daily spoken summaries, image studio and deck creation", async ({
+  page,
+}) => {
   test.setTimeout(150_000);
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
@@ -187,16 +205,28 @@ test("BP29: Reusable specialist assistants (Gems), research reports with Drive e
       expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
       return response.json();
     };
-    const conn = await call("models.connection.create", { preset: "openai-compatible", name: "Workspace AI", address: model.url, key: STUB_KEY });
+    const conn = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Workspace AI",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await call("models.connection.test", { id: conn.id });
     await call("models.default.set", { kind: "chat", model: { connection: conn.id, model: "gpt-4.1" } });
     await call("models.default.set", { kind: "speech", model: { connection: conn.id, model: "tts-1" } });
     await call("models.default.set", { kind: "image", model: { connection: conn.id, model: "gpt-image-1" } });
-    await turnOnWithDefaults(call, ["copilot.assistant", "copilot.answersAloud", "copilot.images", "office.generation"]);
+    await turnOnWithDefaults(call, [
+      "copilot.assistant",
+      "copilot.answersAloud",
+      "copilot.images",
+      "office.generation",
+    ]);
 
     // Seed a Drive document so Gems and Research reports cite a real workspace file.
     const doc = await call("office.document.create", {
-      kind: "doc", name: "Q4 Launch Plan", text: "# Q4 Launch Plan\nTarget launch date is December 18 with full 300-seat readiness.",
+      kind: "doc",
+      name: "Q4 Launch Plan",
+      text: "# Q4 Launch Plan\nTarget launch date is December 18 with full 300-seat readiness.",
     });
 
     await page.goto(site.origin + "/#/copilot");
@@ -273,10 +303,16 @@ test("BP29: Reusable specialist assistants (Gems), research reports with Drive e
     await deckPanel.getByLabel("Presentation name (optional)").fill("Q4 Board Deck");
     await deckPanel.getByLabel("What should the deck cover?").fill("Q4 launch plan and milestones");
     await deckPanel.getByRole("button", { name: "Plan outline" }).click();
-    await expect(deckPanel.getByLabel("Presentation outline").or(deckPanel.locator("[aria-label='Presentation outline']"))).toBeVisible();
+    await expect(
+      deckPanel.getByLabel("Presentation outline").or(deckPanel.locator("[aria-label='Presentation outline']")),
+    ).toBeVisible();
     await deckPanel.getByRole("button", { name: "Create presentation" }).click();
     await expect(deckPanel.getByRole("link", { name: "Open presentation" })).toBeVisible();
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });

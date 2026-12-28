@@ -48,7 +48,8 @@ export const interfaceSetupStep: SetupStepDeclaration = {
   order: 37,
   scope: "organization",
   title: "Choose your workspace layout",
-  description: "Pick how your workspace looks and navigates — Google Workspace or Slack — and choose a default color palette. You can switch anytime in Admin.",
+  description:
+    "Pick how your workspace looks and navigates — Google Workspace or Slack — and choose a default color palette. You can switch anytime in Admin.",
   capabilities: ["admin.interface.get", "admin.interface.update"],
 };
 
@@ -86,7 +87,8 @@ export const interfaceChanged: EventDefinition = {
   type: "admin.interface.changed",
   version: 1,
   resource: ADMIN_INTERFACE_RESOURCE,
-  description: "An organization's interface pack or default color palette changed. Active members reload to wear a new layout pack; palette changes apply immediately.",
+  description:
+    "An organization's interface pack or default color palette changed. Active members reload to wear a new layout pack; palette changes apply immediately.",
   data: {
     type: "object",
     required: ["pack", "palette", "parts"],
@@ -94,7 +96,10 @@ export const interfaceChanged: EventDefinition = {
     properties: {
       pack: { type: "string", description: "The organization's effective interface pack id after the change." },
       palette: { type: "string", description: "The organization's effective default palette id after the change." },
-      paletteLocked: { type: "boolean", description: "Whether the organization locked the palette so members cannot override it." },
+      paletteLocked: {
+        type: "boolean",
+        description: "Whether the organization locked the palette so members cannot override it.",
+      },
       parts: { type: "array", items: { type: "string" }, description: "Which settings changed: pack and/or palette." },
     },
   },
@@ -149,8 +154,16 @@ const packLayoutSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    pinnedApps: { type: "array", items: { type: "string" }, description: "App ids explicitly pinned to this pack's navigation rail." },
-    hiddenApps: { type: "array", items: { type: "string" }, description: "Default rail app ids explicitly unpinned by this person." },
+    pinnedApps: {
+      type: "array",
+      items: { type: "string" },
+      description: "App ids explicitly pinned to this pack's navigation rail.",
+    },
+    hiddenApps: {
+      type: "array",
+      items: { type: "string" },
+      description: "Default rail app ids explicitly unpinned by this person.",
+    },
   },
 };
 
@@ -161,7 +174,10 @@ const effectiveSchema: JsonSchema = {
     pack: { type: "string", description: "Effective interface pack id." },
     theme: { enum: [...interfaceThemeModes], description: "Effective personal theme mode." },
     palette: { type: "string", description: "Effective color palette id." },
-    paletteLocked: { type: "boolean", description: "True when an organization lock prevents member palette overrides." },
+    paletteLocked: {
+      type: "boolean",
+      description: "True when an organization lock prevents member palette overrides.",
+    },
     layout: { ...packLayoutSchema, description: "Optional personal layout overrides for the active interface pack." },
   },
 };
@@ -203,8 +219,14 @@ const appearanceViewSchema: JsonSchema = {
     palette: { type: "string", description: "Effective color palette id for this person." },
     paletteLocked: { type: "boolean", description: "Whether the organization locked the color palette." },
     palettes: { type: "array", items: paletteMetaSchema, description: "Color palettes offered by the active pack." },
-    layout: { ...packLayoutSchema, description: "Personal layout overrides for the active interface pack, when customized." },
-    layouts: { type: "object", description: "All stored per-pack personal layout overrides keyed by interface pack id." },
+    layout: {
+      ...packLayoutSchema,
+      description: "Personal layout overrides for the active interface pack, when customized.",
+    },
+    layouts: {
+      type: "object",
+      description: "All stored per-pack personal layout overrides keyed by interface pack id.",
+    },
     versions: {
       type: "object",
       required: ["theme", "palette", "layout"],
@@ -214,7 +236,11 @@ const appearanceViewSchema: JsonSchema = {
 };
 
 const noInput = { type: "object" as const, properties: {}, additionalProperties: false };
-const expectedVersion: JsonSchema = { type: "integer", minimum: 0, description: "Version previously read from admin.interface.get (0 when not yet set at organization scope)." };
+const expectedVersion: JsonSchema = {
+  type: "integer",
+  minimum: 0,
+  description: "Version previously read from admin.interface.get (0 when not yet set at organization scope).",
+};
 
 const base = { version: 1, module: "admin", execution: "inline", openWorld: false } as const;
 const allChannels = ["http", "mcp", "cli", "automation"] as const;
@@ -229,7 +255,8 @@ const definitions = {
     channels: [...allChannels],
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_INTERFACE_RESOURCE }],
-    description: "Returns the caller's organization interface pack, default color palette, palette lock state, setting versions, and the list of interface packs installed in this deployment. Readable by every member of the organization.",
+    description:
+      "Returns the caller's organization interface pack, default color palette, palette lock state, setting versions, and the list of interface packs installed in this deployment. Readable by every member of the organization.",
     input: noInput,
     output: adminViewSchema,
   } satisfies CapabilityDefinition,
@@ -244,7 +271,8 @@ const definitions = {
     leftOut: administrationLeftOut,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: ADMIN_INTERFACE_RESOURCE, reaches: ["people"] }],
-    description: "Updates the organization's interface pack and/or default color palette (including optional member lock) atomically from their expected versions. Refuses packs not installed in this deployment and palettes not offered by the chosen pack. Publishes admin.interface.changed to active members. For organization owners and administrators.",
+    description:
+      "Updates the organization's interface pack and/or default color palette (including optional member lock) atomically from their expected versions. Refuses packs not installed in this deployment and palettes not offered by the chosen pack. Publishes admin.interface.changed to active members. For organization owners and administrators.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -253,7 +281,8 @@ const definitions = {
           type: "object",
           required: ["expectedVersion"],
           additionalProperties: false,
-          description: "Change the organization's layout pack; omit value or pass null to inherit the deployment default.",
+          description:
+            "Change the organization's layout pack; omit value or pass null to inherit the deployment default.",
           properties: {
             value: { type: ["string", "null"], description: "Installed pack id, or null to inherit." },
             expectedVersion,
@@ -265,12 +294,21 @@ const definitions = {
           additionalProperties: false,
           description: "Change the organization's default color palette and/or member lock.",
           properties: {
-            value: { type: ["string", "null"], description: "Palette id offered by the active pack, or null to inherit." },
-            lock: { type: ["string", "null"], description: "Non-empty reason locks palette for members; null lifts the lock; omit to keep." },
+            value: {
+              type: ["string", "null"],
+              description: "Palette id offered by the active pack, or null to inherit.",
+            },
+            lock: {
+              type: ["string", "null"],
+              description: "Non-empty reason locks palette for members; null lifts the lock; omit to keep.",
+            },
             expectedVersion,
           },
         },
-        expectedWorkspace: { type: "string", description: "Optional organization id check to prevent cross-organization saves." },
+        expectedWorkspace: {
+          type: "string",
+          description: "Optional organization id check to prevent cross-organization saves.",
+        },
       },
     },
     output: adminViewSchema,
@@ -284,7 +322,8 @@ const definitions = {
     channels: [...allChannels],
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "identity.account" }],
-    description: "Returns the caller's personal appearance preferences: theme mode (system, light, or dark), effective color palette, whether the organization locked the palette, available palettes for the active interface pack, and setting versions.",
+    description:
+      "Returns the caller's personal appearance preferences: theme mode (system, light, or dark), effective color palette, whether the organization locked the palette, available palettes for the active interface pack, and setting versions.",
     input: noInput,
     output: appearanceViewSchema,
   } satisfies CapabilityDefinition,
@@ -297,21 +336,37 @@ const definitions = {
     channels: [...allChannels],
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "identity.account" }],
-    description: "Updates the caller's personal appearance and layout preferences (theme mode, unlocked color palette, and/or per-pack pinned/hidden navigation apps). Refuses palette overrides when the organization has locked the palette. Publishes admin.appearance.changed.",
+    description:
+      "Updates the caller's personal appearance and layout preferences (theme mode, unlocked color palette, and/or per-pack pinned/hidden navigation apps). Refuses palette overrides when the organization has locked the palette. Publishes admin.appearance.changed.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
         theme: { enum: [...interfaceThemeModes], description: "Preferred color scheme: system, light, or dark." },
-        palette: { type: ["string", "null"], description: "Preferred palette id offered by the active pack, or null to inherit the organization default." },
+        palette: {
+          type: ["string", "null"],
+          description: "Preferred palette id offered by the active pack, or null to inherit the organization default.",
+        },
         layout: {
           type: ["object", "null"],
           additionalProperties: false,
-          description: "Per-pack personal layout overrides (pinnedApps / hiddenApps), or null to reset the active pack back to its default layout.",
+          description:
+            "Per-pack personal layout overrides (pinnedApps / hiddenApps), or null to reset the active pack back to its default layout.",
           properties: {
-            pack: { type: "string", description: "Target interface pack id; defaults to the active organization's pack." },
-            pinnedApps: { type: "array", items: { type: "string" }, description: "App ids pinned to the pack's navigation rail." },
-            hiddenApps: { type: "array", items: { type: "string" }, description: "Default rail app ids hidden from the rail." },
+            pack: {
+              type: "string",
+              description: "Target interface pack id; defaults to the active organization's pack.",
+            },
+            pinnedApps: {
+              type: "array",
+              items: { type: "string" },
+              description: "App ids pinned to the pack's navigation rail.",
+            },
+            hiddenApps: {
+              type: "array",
+              items: { type: "string" },
+              description: "Default rail app ids hidden from the rail.",
+            },
           },
         },
       },
@@ -366,7 +421,10 @@ export function interfaceService(options: InterfaceServiceOptions) {
     ]);
     const packMeta = resolveInstalledPack(typeof packEff.value === "string" ? packEff.value : undefined, installed);
     const resolvedPack = packMeta?.id ?? effective.pack;
-    const resolvedOrgPalette = resolvePackPalette(typeof palEff.value === "string" ? palEff.value : undefined, packMeta);
+    const resolvedOrgPalette = resolvePackPalette(
+      typeof palEff.value === "string" ? palEff.value : undefined,
+      packMeta,
+    );
     return {
       effective,
       parts: {
@@ -455,7 +513,7 @@ export function interfaceService(options: InterfaceServiceOptions) {
     }
   });
 
-  const capability = <Input,>(
+  const capability = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => unknown,
     availability?: Capability["availability"],
@@ -474,7 +532,8 @@ export function interfaceService(options: InterfaceServiceOptions) {
 
   const capabilities: Capability[] = [
     capability<Record<string, never>>(definitions.adminGet, (_input, context) =>
-      readAdminView(context.workspace, context.actor.id)),
+      readAdminView(context.workspace, context.actor.id),
+    ),
 
     capability<{
       pack?: { value?: string | null; expectedVersion: number };
@@ -482,21 +541,35 @@ export function interfaceService(options: InterfaceServiceOptions) {
       expectedWorkspace?: string;
     }>(definitions.adminUpdate, async (input, context) => {
       if (!context.scopes.includes("admin") && !administers(context.role)) {
-        throw new WorkspaceError("forbidden", "Only the organization's owners and administrators can change its interface pack.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only the organization's owners and administrators can change its interface pack.",
+        );
       }
       if (input.expectedWorkspace !== undefined && input.expectedWorkspace !== context.workspace) {
-        throw new WorkspaceError("conflict", "The active organization changed. Reload the page before saving interface settings.");
+        throw new WorkspaceError(
+          "conflict",
+          "The active organization changed. Reload the page before saving interface settings.",
+        );
       }
       const orgAt = { organization: context.workspace };
       const currentPack = await configuration.value<string>(interfaceKeys.pack, orgAt);
       const nextPackId = input.pack
-        ? (input.pack.value === null || input.pack.value === undefined ? undefined : input.pack.value)
+        ? input.pack.value === null || input.pack.value === undefined
+          ? undefined
+          : input.pack.value
         : currentPack;
       const nextPackMeta = nextPackId ? ensureInstalledPack(nextPackId) : resolveInstalledPack(currentPack, installed);
       if (input.palette && typeof input.palette.value === "string") {
         ensureValidPalette(input.palette.value, nextPackMeta);
       }
-      const requests: Array<{ key: string; value?: unknown; lock?: string | null; expectedVersion: number; actor: string }> = [];
+      const requests: Array<{
+        key: string;
+        value?: unknown;
+        lock?: string | null;
+        expectedVersion: number;
+        actor: string;
+      }> = [];
       if (input.pack) {
         requests.push({
           key: interfaceKeys.pack,
@@ -521,85 +594,96 @@ export function interfaceService(options: InterfaceServiceOptions) {
       return readAdminView(context.workspace, context.actor.id);
     }),
 
-    capability<Record<string, never>>(definitions.appearanceGet, (_input, context) => {
-      if (context.actor?.kind !== "person" && context.actor?.kind !== "system") {
-        throw new WorkspaceError("forbidden", "Personal appearance preferences apply to signed-in people.");
-      }
-      return readAppearanceView(context.workspace, context.actor.id);
-    }, personalAvailability),
+    capability<Record<string, never>>(
+      definitions.appearanceGet,
+      (_input, context) => {
+        if (context.actor?.kind !== "person" && context.actor?.kind !== "system") {
+          throw new WorkspaceError("forbidden", "Personal appearance preferences apply to signed-in people.");
+        }
+        return readAppearanceView(context.workspace, context.actor.id);
+      },
+      personalAvailability,
+    ),
 
     capability<{
       theme?: InterfaceThemeMode;
       palette?: string | null;
       layout?: { pack?: string; pinnedApps?: string[]; hiddenApps?: string[] } | null;
-    }>(definitions.appearanceUpdate, async (input, context) => {
-      if (context.actor?.kind !== "person" && context.actor?.kind !== "system") {
-        throw new WorkspaceError("forbidden", "Personal appearance preferences apply to signed-in people.");
-      }
-      const at = { organization: context.workspace, user: context.actor.id };
-      const current = await readAppearanceView(context.workspace, context.actor.id);
-      if (input.palette !== undefined) {
-        if (current.paletteLocked) {
-          throw new WorkspaceError("forbidden", "Your organization has locked the workspace color palette.");
+    }>(
+      definitions.appearanceUpdate,
+      async (input, context) => {
+        if (context.actor?.kind !== "person" && context.actor?.kind !== "system") {
+          throw new WorkspaceError("forbidden", "Personal appearance preferences apply to signed-in people.");
         }
-        if (input.palette !== null) {
-          ensureValidPalette(input.palette, resolveInstalledPack(current.pack, installed));
-        }
-      }
-      const requests: Array<{ key: string; value?: unknown; expectedVersion: number; actor: string }> = [];
-      if (input.theme !== undefined) {
-        requests.push({
-          key: interfaceKeys.theme,
-          value: input.theme,
-          expectedVersion: current.versions.theme,
-          actor: context.actor.id,
-        });
-      }
-      if (input.palette !== undefined) {
-        requests.push({
-          key: interfaceKeys.palette,
-          value: input.palette === null ? undefined : input.palette,
-          expectedVersion: current.versions.palette,
-          actor: context.actor.id,
-        });
-      }
-      if (input.layout !== undefined) {
-        const nextLayouts: Record<string, InterfacePackLayout> = { ...current.layouts };
-        if (input.layout === null) {
-          delete nextLayouts[current.pack];
-        } else {
-          const targetPack = (input.layout.pack ?? current.pack).trim().toLowerCase();
-          if (!INTERFACE_PACK_ID_PATTERN.test(targetPack)) {
-            throw new WorkspaceError("invalid_input", `An interface pack id uses lowercase letters, digits and hyphens (got "${targetPack}").`);
+        const at = { organization: context.workspace, user: context.actor.id };
+        const current = await readAppearanceView(context.workspace, context.actor.id);
+        if (input.palette !== undefined) {
+          if (current.paletteLocked) {
+            throw new WorkspaceError("forbidden", "Your organization has locked the workspace color palette.");
           }
-          const cleaned = sanitizePackLayout({
-            pinnedApps: input.layout.pinnedApps,
-            hiddenApps: input.layout.hiddenApps,
-          });
-          if (cleaned) nextLayouts[targetPack] = cleaned;
-          else delete nextLayouts[targetPack];
+          if (input.palette !== null) {
+            ensureValidPalette(input.palette, resolveInstalledPack(current.pack, installed));
+          }
         }
-        requests.push({
-          key: interfaceKeys.layout,
-          value: JSON.stringify(nextLayouts),
-          expectedVersion: current.versions.layout,
-          actor: context.actor.id,
-        });
-      }
-      if (requests.length) {
-        await configuration.changeMany("user", at, requests, context);
-        const updated = await readAppearanceView(context.workspace, context.actor.id);
-        if (events) {
-          await events.publish(context, appearanceChanged.type, {
-            userId: context.actor.id,
-            theme: updated.theme,
-            palette: updated.palette,
+        const requests: Array<{ key: string; value?: unknown; expectedVersion: number; actor: string }> = [];
+        if (input.theme !== undefined) {
+          requests.push({
+            key: interfaceKeys.theme,
+            value: input.theme,
+            expectedVersion: current.versions.theme,
+            actor: context.actor.id,
           });
         }
-        return updated;
-      }
-      return current;
-    }, personalAvailability),
+        if (input.palette !== undefined) {
+          requests.push({
+            key: interfaceKeys.palette,
+            value: input.palette === null ? undefined : input.palette,
+            expectedVersion: current.versions.palette,
+            actor: context.actor.id,
+          });
+        }
+        if (input.layout !== undefined) {
+          const nextLayouts: Record<string, InterfacePackLayout> = { ...current.layouts };
+          if (input.layout === null) {
+            delete nextLayouts[current.pack];
+          } else {
+            const targetPack = (input.layout.pack ?? current.pack).trim().toLowerCase();
+            if (!INTERFACE_PACK_ID_PATTERN.test(targetPack)) {
+              throw new WorkspaceError(
+                "invalid_input",
+                `An interface pack id uses lowercase letters, digits and hyphens (got "${targetPack}").`,
+              );
+            }
+            const cleaned = sanitizePackLayout({
+              pinnedApps: input.layout.pinnedApps,
+              hiddenApps: input.layout.hiddenApps,
+            });
+            if (cleaned) nextLayouts[targetPack] = cleaned;
+            else delete nextLayouts[targetPack];
+          }
+          requests.push({
+            key: interfaceKeys.layout,
+            value: JSON.stringify(nextLayouts),
+            expectedVersion: current.versions.layout,
+            actor: context.actor.id,
+          });
+        }
+        if (requests.length) {
+          await configuration.changeMany("user", at, requests, context);
+          const updated = await readAppearanceView(context.workspace, context.actor.id);
+          if (events) {
+            await events.publish(context, appearanceChanged.type, {
+              userId: context.actor.id,
+              theme: updated.theme,
+              palette: updated.palette,
+            });
+          }
+          return updated;
+        }
+        return current;
+      },
+      personalAvailability,
+    ),
   ];
 
   return { capabilities, readAdminView, readAppearanceView };

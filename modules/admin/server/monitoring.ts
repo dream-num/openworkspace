@@ -17,7 +17,23 @@ const workerState = { type: "string", enum: ["running", "disabled", "held"] };
 
 const healthOutput: JsonSchema = {
   type: "object",
-  required: ["status", "ready", "version", "roles", "database", "storage", "bus", "worker", "services", "queues", "outbox", "sessions", "tls", "process", "metricsEndpointEnabled"],
+  required: [
+    "status",
+    "ready",
+    "version",
+    "roles",
+    "database",
+    "storage",
+    "bus",
+    "worker",
+    "services",
+    "queues",
+    "outbox",
+    "sessions",
+    "tls",
+    "process",
+    "metricsEndpointEnabled",
+  ],
   properties: {
     status: { type: "string", enum: ["ok", "degraded"] },
     ready: { type: "boolean" },
@@ -34,7 +50,12 @@ const healthOutput: JsonSchema = {
         pool: {
           type: "object",
           required: ["open", "idle", "waiting", "max"],
-          properties: { open: { type: "integer" }, idle: { type: "integer" }, waiting: { type: "integer" }, max: { type: "integer" } },
+          properties: {
+            open: { type: "integer" },
+            idle: { type: "integer" },
+            waiting: { type: "integer" },
+            max: { type: "integer" },
+          },
         },
       },
     },
@@ -158,25 +179,35 @@ const definition: CapabilityDefinition = {
   execution: "inline",
   requires: { scopes: ["read"] },
   acts: [{ act: "read", resource: "workspace.deployment" }],
-  description: "Returns a deployment administrator's structured single-machine operational health snapshot: database and storage readiness, disk usage, optional service reachability, task queue depth, outbox lag, active WebSocket and collaboration sessions, TLS certificate expiry, and Node.js memory and event-loop lag without exposing secrets or tenant data.",
+  description:
+    "Returns a deployment administrator's structured single-machine operational health snapshot: database and storage readiness, disk usage, optional service reachability, task queue depth, outbox lag, active WebSocket and collaboration sessions, TLS certificate expiry, and Node.js memory and event-loop lag without exposing secrets or tenant data.",
   input: { type: "object", additionalProperties: false, properties: {} },
   output: healthOutput,
 };
 
 export function monitoringCapabilities(provider?: MonitoringHealthProvider): Capability[] {
-  return [{
-    definition,
-    availability: () => provider
-      ? { state: "ready" }
-      : { state: "not_enabled", reason: "Operational monitoring health is available only on a composed workspace server." },
-    run: async (_input, context: ExecutionContext) => {
-      if (!context.scopes.includes("admin")) {
-        throw new WorkspaceError("forbidden", "Only deployment administrators can inspect operational monitoring health.");
-      }
-      if (!provider) {
-        throw new WorkspaceError("not_configured", "Operational monitoring health is not available on this host.");
-      }
-      return provider.snapshot();
+  return [
+    {
+      definition,
+      availability: () =>
+        provider
+          ? { state: "ready" }
+          : {
+              state: "not_enabled",
+              reason: "Operational monitoring health is available only on a composed workspace server.",
+            },
+      run: async (_input, context: ExecutionContext) => {
+        if (!context.scopes.includes("admin")) {
+          throw new WorkspaceError(
+            "forbidden",
+            "Only deployment administrators can inspect operational monitoring health.",
+          );
+        }
+        if (!provider) {
+          throw new WorkspaceError("not_configured", "Operational monitoring health is not available on this host.");
+        }
+        return provider.snapshot();
+      },
     },
-  }];
+  ];
 }

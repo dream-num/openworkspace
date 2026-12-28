@@ -80,8 +80,9 @@ export function versionSnapshotTools(options: {
     // Repeated drawings can expand one blob many times. Bound the whole copy by
     // the organization's Drive part budget, as Office does for portable templates.
     const megabytes = configuration?.definition("files.maxPartMegabytes")
-      ? await configuration.value<number>("files.maxPartMegabytes", placesOf(context.workspace, context.actor.id)) : undefined;
-    const size = await inlineBytes(snapshot, async name => {
+      ? await configuration.value<number>("files.maxPartMegabytes", placesOf(context.workspace, context.actor.id))
+      : undefined;
+    const size = await inlineBytes(snapshot, async (name) => {
       const part = await documents.part?.(caller, fileId, name, "export");
       if (part) parts.set(name, part);
       return part?.size;
@@ -91,72 +92,79 @@ export function versionSnapshotTools(options: {
     }
     // Rewriting references must never change a revision cached by the collaboration service.
     const copy = structuredClone(snapshot);
-    await partsToInline(copy, async name => {
-      const part = parts.get(name);
-      if (!part || !blobs) return undefined;
-      const bytes = await buffer(await blobs.read(part.key, { start: 0, end: part.size }));
-      if (bytes.length !== part.size || createHash("sha256").update(bytes).digest("hex") !== part.sha256) {
-        throw new WorkspaceError("unavailable", "The embedded file failed its integrity check.");
-      }
-      return { bytes, mediaType: part.mediaType };
-    }, { requirePictures: true });
+    await partsToInline(
+      copy,
+      async (name) => {
+        const part = parts.get(name);
+        if (!part || !blobs) return undefined;
+        const bytes = await buffer(await blobs.read(part.key, { start: 0, end: part.size }));
+        if (bytes.length !== part.size || createHash("sha256").update(bytes).digest("hex") !== part.sha256) {
+          throw new WorkspaceError("unavailable", "The embedded file failed its integrity check.");
+        }
+        return { bytes, mediaType: part.mediaType };
+      },
+      { requirePictures: true },
+    );
     return copy;
   }
 
-  const currentVersion = capability<{ id: string }>({
-    ...query,
-    id: "office.version.current",
-    acts: [{ act: "read", resource: "drive.file", target: "id" }],
-    description:
-      "Reads the current Drive content revision and live Univer native collaboration revision of a readable Office file so evidence anchors and decision pins record an exact historical coordinate.",
-    input: {
-      type: "object",
-      required: ["id"],
-      additionalProperties: false,
-      properties: { id },
-    },
-    output: {
-      type: "object",
-      required: ["fileId", "kind", "contentRevision"],
-      properties: {
-        fileId: { type: "string" },
-        kind: { type: "string" },
-        contentRevision: { type: "number" },
-        nativeRevision: { type: "integer" },
-        versionNumber: { type: "integer" },
+  const currentVersion = capability<{ id: string }>(
+    {
+      ...query,
+      id: "office.version.current",
+      acts: [{ act: "read", resource: "drive.file", target: "id" }],
+      description:
+        "Reads the current Drive content revision and live Univer native collaboration revision of a readable Office file so evidence anchors and decision pins record an exact historical coordinate.",
+      input: {
+        type: "object",
+        required: ["id"],
+        additionalProperties: false,
+        properties: { id },
+      },
+      output: {
+        type: "object",
+        required: ["fileId", "kind", "contentRevision"],
+        properties: {
+          fileId: { type: "string" },
+          kind: { type: "string" },
+          contentRevision: { type: "number" },
+          nativeRevision: { type: "integer" },
+          versionNumber: { type: "integer" },
+        },
       },
     },
-  }, async ({ id: fileId }, context: ExecutionContext) => {
-    const caller = callerOf(context);
-    const file = await documents.find(caller, fileId);
-    if (!file) throw new WorkspaceError("not_found", "There is no such file.");
-    if (!await documents.allowed(caller, fileId, "read")) {
-      throw new WorkspaceError("forbidden", "You do not have access to this file.");
-    }
-    let nativeRevision: number | undefined;
-    if (collaboration) {
-      try {
-        const opened = await collaboration.open(caller, fileId);
-        nativeRevision = opened.revision;
-      } catch {
-        // Non-collaborative or unopened file kinds fall back to Drive contentRevision only.
+    async ({ id: fileId }, context: ExecutionContext) => {
+      const caller = callerOf(context);
+      const file = await documents.find(caller, fileId);
+      if (!file) throw new WorkspaceError("not_found", "There is no such file.");
+      if (!(await documents.allowed(caller, fileId, "read"))) {
+        throw new WorkspaceError("forbidden", "You do not have access to this file.");
       }
-    }
-    let versionNumber: number | undefined;
-    try {
-      const info = await driveApprovals?.()?.versions?.(context, fileId);
-      if (info?.currentVersion) versionNumber = info.currentVersion;
-    } catch {
-      // Optional Drive approval metadata.
-    }
-    return {
-      fileId: file.id,
-      kind: file.kind,
-      contentRevision: contentRevision(file),
-      ...(nativeRevision !== undefined ? { nativeRevision } : {}),
-      ...(versionNumber !== undefined ? { versionNumber } : {}),
-    };
-  });
+      let nativeRevision: number | undefined;
+      if (collaboration) {
+        try {
+          const opened = await collaboration.open(caller, fileId);
+          nativeRevision = opened.revision;
+        } catch {
+          // Non-collaborative or unopened file kinds fall back to Drive contentRevision only.
+        }
+      }
+      let versionNumber: number | undefined;
+      try {
+        const info = await driveApprovals?.()?.versions?.(context, fileId);
+        if (info?.currentVersion) versionNumber = info.currentVersion;
+      } catch {
+        // Optional Drive approval metadata.
+      }
+      return {
+        fileId: file.id,
+        kind: file.kind,
+        contentRevision: contentRevision(file),
+        ...(nativeRevision !== undefined ? { nativeRevision } : {}),
+        ...(versionNumber !== undefined ? { versionNumber } : {}),
+      };
+    },
+  );
 
   const readSnapshot = capability<{
     id: string;
@@ -164,108 +172,141 @@ export function versionSnapshotTools(options: {
     nativeRevision?: number;
     docVersion?: number;
     inlineParts?: boolean;
-  }>({
-    ...query,
-    id: "office.version.snapshot",
-    acts: [
-      { act: "read", resource: "drive.file", target: "id" },
-      { act: "export", resource: "drive.file", target: "id", when: "inlineParts" },
-    ],
-    description:
-      "Materializes a read-only historical snapshot of an Office document at a pinned native collaboration revision or Drive version number, returning its immutable approval stamps for any caller who currently holds live read permission (viewer included).",
-    input: {
-      type: "object",
-      required: ["id"],
-      additionalProperties: false,
-      properties: {
-        id,
-        revision: { type: "string", minLength: 1, maxLength: 200, description: "Pinned revision token (Drive content revision, version ID, or `collab:<N>`)." },
-        nativeRevision: { type: "integer", minimum: 1, description: "Exact Univer native collaboration revision number to materialize." },
-        docVersion: { type: "integer", minimum: 1, description: "Drive version number (for example, version 2 from File Approvals)." },
-        inlineParts: { type: "boolean", description: "Embed referenced file parts in an independent copy. Requires permission to export the source." },
+  }>(
+    {
+      ...query,
+      id: "office.version.snapshot",
+      acts: [
+        { act: "read", resource: "drive.file", target: "id" },
+        { act: "export", resource: "drive.file", target: "id", when: "inlineParts" },
+      ],
+      description:
+        "Materializes a read-only historical snapshot of an Office document at a pinned native collaboration revision or Drive version number, returning its immutable approval stamps for any caller who currently holds live read permission (viewer included).",
+      input: {
+        type: "object",
+        required: ["id"],
+        additionalProperties: false,
+        properties: {
+          id,
+          revision: {
+            type: "string",
+            minLength: 1,
+            maxLength: 200,
+            description: "Pinned revision token (Drive content revision, version ID, or `collab:<N>`).",
+          },
+          nativeRevision: {
+            type: "integer",
+            minimum: 1,
+            description: "Exact Univer native collaboration revision number to materialize.",
+          },
+          docVersion: {
+            type: "integer",
+            minimum: 1,
+            description: "Drive version number (for example, version 2 from File Approvals).",
+          },
+          inlineParts: {
+            type: "boolean",
+            description:
+              "Embed referenced file parts in an independent copy. Requires permission to export the source.",
+          },
+        },
+      },
+      output: {
+        type: "object",
+        required: [
+          "fileId",
+          "name",
+          "kind",
+          "nativeRevision",
+          "currentRevision",
+          "isHistorical",
+          "approvals",
+          "snapshot",
+        ],
+        properties: {
+          fileId: { type: "string" },
+          name: { type: "string" },
+          kind: { type: "string" },
+          nativeRevision: { type: "integer" },
+          currentRevision: { type: "integer" },
+          isHistorical: { type: "boolean" },
+          versionNumber: { type: "integer" },
+          createdAt: { type: "number" },
+          createdByName: { type: "string" },
+          note: { type: "string" },
+          approvals: { type: "array", items: { type: "object" } },
+          snapshot: {},
+        },
       },
     },
-    output: {
-      type: "object",
-      required: ["fileId", "name", "kind", "nativeRevision", "currentRevision", "isHistorical", "approvals", "snapshot"],
-      properties: {
-        fileId: { type: "string" },
-        name: { type: "string" },
-        kind: { type: "string" },
-        nativeRevision: { type: "integer" },
-        currentRevision: { type: "integer" },
-        isHistorical: { type: "boolean" },
-        versionNumber: { type: "integer" },
-        createdAt: { type: "number" },
-        createdByName: { type: "string" },
-        note: { type: "string" },
-        approvals: { type: "array", items: { type: "object" } },
-        snapshot: {},
-      },
-    },
-  }, async ({ id: fileId, revision, nativeRevision, docVersion, inlineParts }, context: ExecutionContext) => {
-    const caller = callerOf(context);
-    const file = await documents.find(caller, fileId);
-    if (!file) throw new WorkspaceError("not_found", "There is no such file.");
-    if (!await documents.allowed(caller, fileId, "read")) {
-      throw new WorkspaceError("forbidden", "You do not have access to this file.");
-    }
-    if (file.protected) await documents.protect?.(caller, fileId, "open");
-    if (inlineParts && (file.protected || file.watermark || !await documents.allowed(caller, fileId, "export"))) {
-      throw new WorkspaceError("forbidden", "You cannot export this document with its embedded files.");
-    }
-
-    let versions: FileVersionEntry[] = [];
-    try {
-      const info = await driveApprovals?.()?.versions?.(context, fileId);
-      versions = info?.versions ?? [];
-    } catch {
-      // Optional Drive approval metadata.
-    }
-
-    const matchedVersion = matchDriveVersion(versions, { docVersion, revision, nativeRevision });
-    let resolvedNative = nativeRevision
-      ?? parseNativeRevisionFromNote(matchedVersion?.note)
-      ?? parseNativeRevisionString(revision);
-
-    // If a Drive version matched by versionNumber/contentRevision without an explicit `collab:<N>` note
-    // (for instance, version 1 saved via Drive before first collaboration edit), map version 1 -> native 1
-    // or fallback to the nearest lower version note / current revision when it matches the latest version.
-    if (resolvedNative === undefined && matchedVersion) {
-      const latestVersion = versions[0]?.versionNumber;
-      if (matchedVersion.versionNumber === 1) {
-        resolvedNative = 1;
-      } else if (latestVersion !== undefined && matchedVersion.versionNumber === latestVersion && collaboration) {
-        const opened = await collaboration.open(caller, fileId);
-        resolvedNative = opened.revision;
+    async ({ id: fileId, revision, nativeRevision, docVersion, inlineParts }, context: ExecutionContext) => {
+      const caller = callerOf(context);
+      const file = await documents.find(caller, fileId);
+      if (!file) throw new WorkspaceError("not_found", "There is no such file.");
+      if (!(await documents.allowed(caller, fileId, "read"))) {
+        throw new WorkspaceError("forbidden", "You do not have access to this file.");
       }
-    }
+      if (file.protected) await documents.protect?.(caller, fileId, "open");
+      if (inlineParts && (file.protected || file.watermark || !(await documents.allowed(caller, fileId, "export")))) {
+        throw new WorkspaceError("forbidden", "You cannot export this document with its embedded files.");
+      }
 
-    if (!collaboration?.readAtRevision) {
-      throw new WorkspaceError("unavailable", "Historical snapshot materialization requires the collaboration service.");
-    }
-    if (resolvedNative === undefined) {
-      throw new WorkspaceError("not_found", "The requested historical revision is not retained.");
-    }
+      let versions: FileVersionEntry[] = [];
+      try {
+        const info = await driveApprovals?.()?.versions?.(context, fileId);
+        versions = info?.versions ?? [];
+      } catch {
+        // Optional Drive approval metadata.
+      }
 
-    const materialized = await collaboration.readAtRevision(caller, fileId, resolvedNative);
-    return {
-      fileId: file.id,
-      name: file.name,
-      kind: materialized.kind,
-      nativeRevision: materialized.revision,
-      currentRevision: materialized.currentRevision,
-      isHistorical: materialized.revision < materialized.currentRevision,
-      ...(matchedVersion ? {
-        versionNumber: matchedVersion.versionNumber,
-        createdAt: matchedVersion.createdAt,
-        ...(matchedVersion.createdByName ? { createdByName: matchedVersion.createdByName } : {}),
-        ...(matchedVersion.note ? { note: matchedVersion.note } : {}),
-      } : {}),
-      approvals: matchedVersion?.approvals ?? [],
-      snapshot: inlineParts ? await withParts(context, fileId, materialized.snapshot) : materialized.snapshot,
-    };
-  });
+      const matchedVersion = matchDriveVersion(versions, { docVersion, revision, nativeRevision });
+      let resolvedNative =
+        nativeRevision ?? parseNativeRevisionFromNote(matchedVersion?.note) ?? parseNativeRevisionString(revision);
+
+      // If a Drive version matched by versionNumber/contentRevision without an explicit `collab:<N>` note
+      // (for instance, version 1 saved via Drive before first collaboration edit), map version 1 -> native 1
+      // or fallback to the nearest lower version note / current revision when it matches the latest version.
+      if (resolvedNative === undefined && matchedVersion) {
+        const latestVersion = versions[0]?.versionNumber;
+        if (matchedVersion.versionNumber === 1) {
+          resolvedNative = 1;
+        } else if (latestVersion !== undefined && matchedVersion.versionNumber === latestVersion && collaboration) {
+          const opened = await collaboration.open(caller, fileId);
+          resolvedNative = opened.revision;
+        }
+      }
+
+      if (!collaboration?.readAtRevision) {
+        throw new WorkspaceError(
+          "unavailable",
+          "Historical snapshot materialization requires the collaboration service.",
+        );
+      }
+      if (resolvedNative === undefined) {
+        throw new WorkspaceError("not_found", "The requested historical revision is not retained.");
+      }
+
+      const materialized = await collaboration.readAtRevision(caller, fileId, resolvedNative);
+      return {
+        fileId: file.id,
+        name: file.name,
+        kind: materialized.kind,
+        nativeRevision: materialized.revision,
+        currentRevision: materialized.currentRevision,
+        isHistorical: materialized.revision < materialized.currentRevision,
+        ...(matchedVersion
+          ? {
+              versionNumber: matchedVersion.versionNumber,
+              createdAt: matchedVersion.createdAt,
+              ...(matchedVersion.createdByName ? { createdByName: matchedVersion.createdByName } : {}),
+              ...(matchedVersion.note ? { note: matchedVersion.note } : {}),
+            }
+          : {}),
+        approvals: matchedVersion?.approvals ?? [],
+        snapshot: inlineParts ? await withParts(context, fileId, materialized.snapshot) : materialized.snapshot,
+      };
+    },
+  );
 
   return [currentVersion, readSnapshot];
 }

@@ -15,14 +15,29 @@ const MODULES = `${WITH_AI},rtc,meet`;
 async function standIn() {
   const closing: (() => unknown)[] = [];
   const secret = randomBytes(32).toString("hex");
-  const media = await mediaStandIn({ after: (close: () => unknown) => { closing.push(close); } } as unknown as TestContext, secret);
-  return { url: media.url, secret, async close() { for (const close of closing) await close(); } };
+  const media = await mediaStandIn(
+    {
+      after: (close: () => unknown) => {
+        closing.push(close);
+      },
+    } as unknown as TestContext,
+    secret,
+  );
+  return {
+    url: media.url,
+    secret,
+    async close() {
+      for (const close of closing) await close();
+    },
+  };
 }
 
 async function signInAdmin(page: Page, link: string) {
   await page.goto(link);
   await makeAdministrator(page);
-  await expect(page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first()).toBeVisible({ timeout: 60_000 });
+  await expect(
+    page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first(),
+  ).toBeVisible({ timeout: 60_000 });
 }
 
 async function signInMember(page: Page, inviteLink: string, name: string) {
@@ -40,7 +55,7 @@ async function signInMember(page: Page, inviteLink: string, name: string) {
 async function call<T = any>(page: Page, origin: string, id: string, input: object): Promise<T> {
   const response = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
-  return await response.json() as T;
+  return (await response.json()) as T;
 }
 
 async function openAgent(page: Page, origin: string, name: string): Promise<{ label: string }> {
@@ -48,7 +63,10 @@ async function openAgent(page: Page, origin: string, name: string): Promise<{ la
   return call<{ label: string }>(page, origin, "copilot.agent.update", { name, expectedVersion: current.version });
 }
 
-test("one hosting agent and one attending agent show distinct badges in Meet while a second hosting agent is refused (HAT-13)", async ({ browser, page }, info) => {
+test("one hosting agent and one attending agent show distinct badges in Meet while a second hosting agent is refused (HAT-13)", async ({
+  browser,
+  page,
+}, info) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const media = await standIn();
@@ -66,7 +84,9 @@ test("one hosting agent and one attending agent show distinct badges in Meet whi
 
     // Invite Grace as a member and give her a named Workspace Agent.
     const invitation = await call<{ link: string }>(page, server.origin, "organization.invitation.create", {
-      email: "grace@example.com", role: "member", link: true,
+      email: "grace@example.com",
+      role: "member",
+      link: true,
     });
     await signInMember(gracePage, invitation.link, "Grace Hopper");
     const pico = await openAgent(gracePage, server.origin, "Pico");
@@ -75,7 +95,10 @@ test("one hosting agent and one attending agent show distinct badges in Meet whi
     // Ada creates a meeting inviting Grace, appoints Mochi as host from the lobby, and joins the call.
     const members = await call<{ userId: string; name: string }[]>(page, server.origin, "organization.member.list", {});
     const graceId = members.find((m) => m.name === "Grace Hopper")!.userId;
-    const { meeting } = await call(page, server.origin, "meet.meeting.create", { title: "Multi-agent review", invitees: [graceId] });
+    const { meeting } = await call(page, server.origin, "meet.meeting.create", {
+      title: "Multi-agent review",
+      invitees: [graceId],
+    });
     await page.goto(new URL(meeting.link, server.origin).href);
     await page.locator(".mg-agent-card").getByRole("button", { name: "Appoint" }).click();
     await expect(page.locator(".mg-agent")).toContainText("will host this meeting");
@@ -85,17 +108,27 @@ test("one hosting agent and one attending agent show distinct badges in Meet whi
     await expect(hostTile).toHaveCount(1, { timeout: 30_000 });
     await expect(hostTile.getByRole("status")).toHaveText("Ready", { timeout: 30_000 });
 
-    const callId = (await call(page, server.origin, "meet.meeting.get", { code: meeting.code })).meeting.call.id as string;
+    const callId = (await call(page, server.origin, "meet.meeting.get", { code: meeting.code })).meeting.call
+      .id as string;
 
     // Grace (absent invitee) tries to appoint a second hosting agent (refused), then sends Pico as an attending agent.
-    const duplicateHost = await gracePage.request.post(`${server.origin}/workspace-api/capabilities/meet.agent.appoint`, {
-      data: { call: callId },
-    });
+    const duplicateHost = await gracePage.request.post(
+      `${server.origin}/workspace-api/capabilities/meet.agent.appoint`,
+      {
+        data: { call: callId },
+      },
+    );
     expect(duplicateHost.status()).toBe(403);
 
-    const appointedAttending = await call<{ delegation: { id: string } }>(gracePage, server.origin, "meet.agent.appoint", {
-      call: callId, role: "attending",
-    });
+    const appointedAttending = await call<{ delegation: { id: string } }>(
+      gracePage,
+      server.origin,
+      "meet.agent.appoint",
+      {
+        call: callId,
+        role: "attending",
+      },
+    );
     expect(appointedAttending.delegation.id).toBeTruthy();
 
     // Meet stage displays both agents with distinct roles, AI badges, and zero <video>.
@@ -126,7 +159,10 @@ test("one hosting agent and one attending agent show distinct badges in Meet whi
     expect(state.agents.map((a: { role: string }) => a.role)).toEqual(["host", "attending"]);
     expect(state.floor.role).toBe("host");
 
-    const granted = await call(page, server.origin, "meet.agent.floor", { call: callId, delegation: appointedAttending.delegation.id });
+    const granted = await call(page, server.origin, "meet.agent.floor", {
+      call: callId,
+      delegation: appointedAttending.delegation.id,
+    });
     expect(granted.floor.role).toBe("attending");
     const released = await call(page, server.origin, "meet.agent.floor", { call: callId });
     expect(released.floor.role).toBe("host");

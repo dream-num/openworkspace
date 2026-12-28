@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
 import type { AppsRepository, StoredSigningKey } from "./apps-repository.ts";
-import { acceptableToolAddress, ID_TOKEN_LIFE, signedInAfter, signingKeys, signInParameters, signInScopes } from "./openid.ts";
+import {
+  acceptableToolAddress,
+  ID_TOKEN_LIFE,
+  signedInAfter,
+  signingKeys,
+  signInParameters,
+  signInScopes,
+} from "./openid.ts";
 
 /*
  * The parts of the sign-in service (K8) that need no server: what a request may carry, and how signing keys are made,
@@ -16,14 +23,28 @@ const DAY = 24 * HOUR;
 function store() {
   let rows: StoredSigningKey[] = [];
   const repository = {
-    signingKeys: async () => rows.filter((key) => key.withdrawnAt === undefined).sort((left, right) => left.signsFrom - right.signsFrom || left.kid.localeCompare(right.kid)),
-    putSigningKey: async (key: StoredSigningKey) => { rows.push({ ...key }); },
-    retireSigningKeys: async (except: string, at: number) => {
-      for (const key of rows) if (key.kid !== except && key.retiredAt === undefined && key.signsFrom <= at) key.retiredAt = at;
+    signingKeys: async () =>
+      rows
+        .filter((key) => key.withdrawnAt === undefined)
+        .sort((left, right) => left.signsFrom - right.signsFrom || left.kid.localeCompare(right.kid)),
+    putSigningKey: async (key: StoredSigningKey) => {
+      rows.push({ ...key });
     },
-    withdrawSigningKeys: async (except: string, at: number) => rows.filter((key) => key.kid !== except && key.withdrawnAt === undefined).map((key) => { key.withdrawnAt = at; return key.kid; }),
+    retireSigningKeys: async (except: string, at: number) => {
+      for (const key of rows)
+        if (key.kid !== except && key.retiredAt === undefined && key.signsFrom <= at) key.retiredAt = at;
+    },
+    withdrawSigningKeys: async (except: string, at: number) =>
+      rows
+        .filter((key) => key.kid !== except && key.withdrawnAt === undefined)
+        .map((key) => {
+          key.withdrawnAt = at;
+          return key.kid;
+        }),
     dropSigningKeys: async (before: number) => {
-      const dropped = rows.filter((key) => key.withdrawnAt !== undefined || (key.retiredAt !== undefined && key.retiredAt <= before));
+      const dropped = rows.filter(
+        (key) => key.withdrawnAt !== undefined || (key.retiredAt !== undefined && key.retiredAt <= before),
+      );
       rows = rows.filter((key) => !dropped.includes(key));
       return dropped.map((key) => key.privateKey);
     },
@@ -48,7 +69,11 @@ test("a sign-in asks for openid and the details alone, and carries nonce, prompt
   assert.equal(signInScopes("openid read"), undefined, "an app's scopes are not a sign-in's");
   assert.equal(signInScopes(undefined), undefined);
 
-  assert.deepEqual(signInParameters({ nonce: "n", prompt: "login consent", max_age: "300" }), { nonce: "n", prompt: ["login", "consent"], maxAge: 300 });
+  assert.deepEqual(signInParameters({ nonce: "n", prompt: "login consent", max_age: "300" }), {
+    nonce: "n",
+    prompt: ["login", "consent"],
+    maxAge: 300,
+  });
   assert.equal(typeof signInParameters({ prompt: "none login" }), "string", "prompt=none stands alone");
   assert.equal(typeof signInParameters({ prompt: "always" }), "string");
   assert.equal(typeof signInParameters({ max_age: "-1" }), "string");
@@ -57,13 +82,34 @@ test("a sign-in asks for openid and the details alone, and carries nonce, prompt
   assert.equal(signedInAfter({ prompt: [], maxAge: 60 }, 100_000), 40_000);
   assert.equal(signedInAfter({ prompt: ["login"], authAfter: 90_000, maxAge: 60 }, 100_000), 90_000);
   assert.equal(signedInAfter({ prompt: [] }, 100_000), 0);
-  assert.equal(signedInAfter({ prompt: ["login"] }, 100_000), 100_000, "prompt=login without the endpoint's stamp asks for a sign-in from now");
-  assert.equal(signedInAfter({ prompt: [], maxAge: 0, authAfter: 70_000 }, 100_000), 70_000, "the stamp stands for max_age, so a sign-in after it counts");
+  assert.equal(
+    signedInAfter({ prompt: ["login"] }, 100_000),
+    100_000,
+    "prompt=login without the endpoint's stamp asks for a sign-in from now",
+  );
+  assert.equal(
+    signedInAfter({ prompt: [], maxAge: 0, authAfter: 70_000 }, 100_000),
+    70_000,
+    "the stamp stands for max_age, so a sign-in after it counts",
+  );
 });
 
 test("a tool's addresses are HTTPS, or HTTP at a loopback address, with nothing that would make them compare loosely", () => {
-  for (const good of ["https://wiki.example.com/callback", "http://127.0.0.1:8080/cb", "http://localhost/cb", "http://[::1]:9/cb"]) assert.equal(acceptableToolAddress(good), true, good);
-  for (const bad of ["http://wiki.example.com/callback", "https://wiki.example.com/cb#x", "https://user:pw@wiki.example.com/cb", "javascript:alert(1)", "wiki", "com.example.app:/cb"]) {
+  for (const good of [
+    "https://wiki.example.com/callback",
+    "http://127.0.0.1:8080/cb",
+    "http://localhost/cb",
+    "http://[::1]:9/cb",
+  ])
+    assert.equal(acceptableToolAddress(good), true, good);
+  for (const bad of [
+    "http://wiki.example.com/callback",
+    "https://wiki.example.com/cb#x",
+    "https://user:pw@wiki.example.com/cb",
+    "javascript:alert(1)",
+    "wiki",
+    "com.example.app:/cb",
+  ]) {
     assert.equal(acceptableToolAddress(bad), false, bad);
   }
 });
@@ -78,9 +124,12 @@ test("a signing key is sealed, the next one is published an hour before it signs
   const first = await keys.current(start);
   assert.match(first.privateKey, /^secret:/);
   assert.match(sealed.get(first.privateKey)!, /BEGIN PRIVATE KEY/);
-  assert.equal(first.publicKey.includes("\"d\""), false, "the row's public key has no private part");
+  assert.equal(first.publicKey.includes('"d"'), false, "the row's public key has no private part");
   const jwks = await keys.jwks(start);
-  assert.deepEqual(jwks.keys.map((key) => [key.kid, key.alg, key.use, key.kty]), [[first.kid, "RS256", "sig", "RSA"]]);
+  assert.deepEqual(
+    jwks.keys.map((key) => [key.kid, key.alg, key.use, key.kty]),
+    [[first.kid, "RS256", "sig", "RSA"]],
+  );
 
   // A token it signs verifies; one with another algorithm, or changed, does not.
   const token = await keys.sign({ sub: "ada" }, start);
@@ -107,20 +156,30 @@ test("a signing key is sealed, the next one is published an hour before it signs
   assert.deepEqual((await keys.jwks(lastFromFirst + ID_TOKEN_LIFE + DAY - 1)).keys.length, 2);
   // Past the last token's life and a day, it is dropped and its sealed half forgotten.
   await keys.current(lastFromFirst + ID_TOKEN_LIFE + DAY);
-  assert.deepEqual((await keys.jwks(lastFromFirst + ID_TOKEN_LIFE + DAY)).keys.map((key) => key.kid), [second]);
+  assert.deepEqual(
+    (await keys.jwks(lastFromFirst + ID_TOKEN_LIFE + DAY)).keys.map((key) => key.kid),
+    [second],
+  );
   assert.equal(sealed.has(first.privateKey), false);
 
   // A shorter period from the deployment's setting holds from the next signature.
   days = 1;
   const soon = lastFromFirst + ID_TOKEN_LIFE + DAY;
   await keys.current(soon);
-  assert.equal((await keys.jwks(soon)).keys.length, 2, "the next key is published at once, since the current one is older than a day");
+  assert.equal(
+    (await keys.jwks(soon)).keys.length,
+    2,
+    "the next key is published at once, since the current one is older than a day",
+  );
 
   // Rotating at once, withdrawing: only the new key is published, and what the others signed no longer verifies.
   const later = await keys.sign({ sub: "ada" }, soon);
   const { key, withdrawn } = await keys.rotate(true, soon + 1);
   assert.equal(withdrawn.length, 2);
-  assert.deepEqual((await keys.jwks(soon + 1)).keys.map((entry) => entry.kid), [key.kid]);
+  assert.deepEqual(
+    (await keys.jwks(soon + 1)).keys.map((entry) => entry.kid),
+    [key.kid],
+  );
   assert.equal(await keys.verify(later, soon + 1), undefined);
   assert.equal((await keys.current(soon + 1)).kid, key.kid);
   assert.equal(sealed.size, 1, "the withdrawn keys' sealed halves are forgotten");

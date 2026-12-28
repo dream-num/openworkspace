@@ -2,9 +2,15 @@ import { expect, test, type Page } from "@playwright/test";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
-test("SUT-08: first-day mail links open the personal guide, the invitation directory, member directory and phone home", async ({ page, browser }, info) => {
+test("SUT-08: first-day mail links open the personal guide, the invitation directory, member directory and phone home", async ({
+  page,
+  browser,
+}, info) => {
   test.setTimeout(180_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features,notifications,outbound,mail`, "embedded");
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,covers,features,notifications,outbound,mail`,
+    "embedded",
+  );
   const member = await browser.newContext({ viewport: { width: 390, height: 844 } });
   let mailbox: Awaited<ReturnType<typeof firstDayInbox>> | undefined;
   const link = (part: string) => server.origin + "/#/first-day/default/" + part;
@@ -20,13 +26,28 @@ test("SUT-08: first-day mail links open the personal guide, the invitation direc
       expect(response.status(), response.ok() ? id : id + ": " + result.message).toBe(200);
       return result;
     };
-    for (const [key, value] of [["mail.native.mode", "test"], ["mail.native.url", mailbox.url], ["mail.native.secret", mailbox.secret]]) {
+    for (const [key, value] of [
+      ["mail.native.mode", "test"],
+      ["mail.native.url", mailbox.url],
+      ["mail.native.secret", mailbox.secret],
+    ]) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
     const session = await (await page.request.get(server.origin + "/workspace-api/session")).json();
-    await call("mail.admin.binding.set", { user: session.principal.user.id, address: "alice@openworkspace.test", bound: true });
-    await expect.poll(async () => (await call("mail.message.search", { mailbox: "alice@openworkspace.test", folder: "inbox" })).messages
-      .some((message: { subject: string }) => message.subject === "Welcome to your Open Workspace"), { timeout: 60_000 }).toBe(true);
+    await call("mail.admin.binding.set", {
+      user: session.principal.user.id,
+      address: "alice@openworkspace.test",
+      bound: true,
+    });
+    await expect
+      .poll(
+        async () =>
+          (await call("mail.message.search", { mailbox: "alice@openworkspace.test", folder: "inbox" })).messages.some(
+            (message: { subject: string }) => message.subject === "Welcome to your Open Workspace",
+          ),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
     await page.goto(server.origin + "/#/mail");
     const welcome = page.getByText("Welcome to your Open Workspace", { exact: true });
     await expect(welcome).toBeVisible({ timeout: 15_000 });
@@ -35,15 +56,23 @@ test("SUT-08: first-day mail links open the personal guide, the invitation direc
       const destination = reader.getByRole("link", { name: link(part), exact: true });
       await expect(destination).toHaveAttribute("rel", "noopener noreferrer");
       await expect(destination).toHaveCSS("text-decoration-line", "underline");
-      const [tab] = await Promise.all([reader.context().waitForEvent("page", { timeout: 15_000 }), destination.click({ timeout: 15_000 })]);
+      const [tab] = await Promise.all([
+        reader.context().waitForEvent("page", { timeout: 15_000 }),
+        destination.click({ timeout: 15_000 }),
+      ]);
       return tab;
     };
-    await info.attach("welcome-in-web-mail", { body: await page.locator(".ml-body-text").screenshot(), contentType: "image/png" });
+    await info.attach("welcome-in-web-mail", {
+      body: await page.locator(".ml-body-text").screenshot(),
+      contentType: "image/png",
+    });
     const guidePage = await open("guide");
     await expect(guidePage.getByRole("heading", { name: "Getting started with Open Workspace" })).toBeVisible();
-    const samples = await page.request.post(server.origin + "/workspace-api/capabilities/drive.samples.ensure", { data: {} });
+    const samples = await page.request.post(server.origin + "/workspace-api/capabilities/drive.samples.ensure", {
+      data: {},
+    });
     expect(samples.ok()).toBe(true);
-    const { guide } = await samples.json() as { guide: string };
+    const { guide } = (await samples.json()) as { guide: string };
     await guidePage.reload();
     await expect(guidePage).toHaveURL(server.origin + "/#/file/" + guide);
     await expect(guidePage.locator("canvas:visible").first()).toBeVisible({ timeout: 60_000 });
@@ -71,11 +100,23 @@ test("SUT-08: first-day mail links open the personal guide, the invitation direc
     await bob.getByLabel("Create a password").fill("orchard river pebble silver");
     await bob.getByLabel("Confirm", { exact: true }).fill("orchard river pebble silver");
     await bob.getByRole("button", { name: "Create account" }).click();
-    const identity = async () => (await (await bob.request.get(server.origin + "/workspace-api/session")).json()).principal;
+    const identity = async () =>
+      (await (await bob.request.get(server.origin + "/workspace-api/session")).json()).principal;
     await expect.poll(async () => (await identity())?.user?.name).toBe("Bob Partner");
-    await call("mail.admin.binding.set", { user: (await identity()).user.id, address: "bob@openworkspace.test", bound: true });
-    await expect.poll(async () => (await call("mail.message.search", { mailbox: "bob@openworkspace.test", folder: "inbox" }, bob)).messages
-      .some((message: { subject: string }) => message.subject === "Welcome to your Open Workspace"), { timeout: 60_000 }).toBe(true);
+    await call("mail.admin.binding.set", {
+      user: (await identity()).user.id,
+      address: "bob@openworkspace.test",
+      bound: true,
+    });
+    await expect
+      .poll(
+        async () =>
+          (
+            await call("mail.message.search", { mailbox: "bob@openworkspace.test", folder: "inbox" }, bob)
+          ).messages.some((message: { subject: string }) => message.subject === "Welcome to your Open Workspace"),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
     await bob.goto(server.origin + "/#/mail");
     await bob.getByText("Welcome to your Open Workspace", { exact: true }).click();
     const directory = await open("people", bob);
@@ -89,12 +130,25 @@ test("SUT-08: first-day mail links open the personal guide, the invitation direc
     const bounds = await picker.boundingBox();
     expect(bounds?.height).toBe(40);
     expect(await directory.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-    await info.attach("member-directory-from-welcome-mail", { body: await directory.screenshot(), contentType: "image/png" });
+    await info.attach("member-directory-from-welcome-mail", {
+      body: await directory.screenshot(),
+      contentType: "image/png",
+    });
   } finally {
     try {
-      await Promise.all([member.close(), ...page.context().pages().map(tab => tab.close())]);
+      await Promise.all([
+        member.close(),
+        ...page
+          .context()
+          .pages()
+          .map((tab) => tab.close()),
+      ]);
     } finally {
-      try { await server.stop(); } finally { await mailbox?.stop(); }
+      try {
+        await server.stop();
+      } finally {
+        await mailbox?.stop();
+      }
     }
   }
 });

@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { routes, type Session } from "@open-workspace/core/api";
-import { PRODUCT_FEEDBACK_CAPABILITIES, type ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
 import type { ProcessStandardsExportResult } from "@open-workspace/core/process-standards";
+import { PRODUCT_FEEDBACK_CAPABILITIES, type ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
 import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
 import { installed } from "./modules.ts";
 import { accountsServer, type Headers } from "./testing.ts";
 
 const VALID_PNG_DATA_URL = `data:image/png;base64,${Buffer.from([
-  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-  0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
 ]).toString("base64")}`;
 
 let pg: TestPostgres | undefined;
@@ -35,7 +34,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       installed,
     );
 
-    const okHttp = async <T,>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
+    const okHttp = async <T>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
       const res = await ws.capability(id, input, headers);
       assert.equal(res.status, 200, `${id} failed (${res.status}): ${JSON.stringify(res.body)}`);
       return res.body as T;
@@ -51,53 +50,95 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(ownerSession.enabledSuites, ["workspace.core", "automation.flows", "projects.core"]);
 
     // 2. Member submits anonymous product feedback with edited PNG screenshot cleanly without any model
-    const fb = await okHttp<ProductFeedbackIssue>(PRODUCT_FEEDBACK_CAPABILITIES.submit, {
-      category: "suggestion",
-      summary: "Model-free feedback works cleanly",
-      description: "Verified zero AI model required for Send feedback.",
-      pagePath: "#/projects?secret=dropme",
-      screenshotDataUrl: VALID_PNG_DATA_URL,
-      screenshotEdited: true,
-    }, member);
+    const fb = await okHttp<ProductFeedbackIssue>(
+      PRODUCT_FEEDBACK_CAPABILITIES.submit,
+      {
+        category: "suggestion",
+        summary: "Model-free feedback works cleanly",
+        description: "Verified zero AI model required for Send feedback.",
+        pagePath: "#/projects?secret=dropme",
+        screenshotDataUrl: VALID_PNG_DATA_URL,
+        screenshotEdited: true,
+      },
+      member,
+    );
     assert.deepEqual(fb.labels, ["feedback", "suggestion"]);
     assert.equal(fb.pagePath, "#/projects");
     assert.equal(fb.reporterUserId, null);
 
-    const project = await okHttp<{ id: string }>("projects.project.create", {
-      title: "Cedar renewal",
-      participants: [{ userId: ownerId, role: "observer" }],
-    }, member);
-    const template = await okHttp<{ id: string }>("approvals.template.create", {
-      slug: "renewal", name: "Check terms", description: "Review the proposed terms",
-      formSchema: { fields: [{ id: "note", label: "Terms", type: "short_text", required: true }] },
-      chainSpec: { nodes: [{
-        id: "review", kind: "step", label: "Review", mode: "any_one", target: { kind: "users", userIds: [ownerId] },
-      }] },
-    }, owner);
+    const project = await okHttp<{ id: string }>(
+      "projects.project.create",
+      {
+        title: "Cedar renewal",
+        participants: [{ userId: ownerId, role: "observer" }],
+      },
+      member,
+    );
+    const template = await okHttp<{ id: string }>(
+      "approvals.template.create",
+      {
+        slug: "renewal",
+        name: "Check terms",
+        description: "Review the proposed terms",
+        formSchema: { fields: [{ id: "note", label: "Terms", type: "short_text", required: true }] },
+        chainSpec: {
+          nodes: [
+            {
+              id: "review",
+              kind: "step",
+              label: "Review",
+              mode: "any_one",
+              target: { kind: "users", userIds: [ownerId] },
+            },
+          ],
+        },
+      },
+      owner,
+    );
     await okHttp("approvals.template.publish", { id: template.id }, owner);
-    const { approval } = await okHttp<{ approval: { id: string } }>("projects.project.approval.start", {
-      projectId: project.id, title: "Renewal terms", templateId: template.id, formValues: { note: "Annual prepayment" },
-    }, member);
+    const { approval } = await okHttp<{ approval: { id: string } }>(
+      "projects.project.approval.start",
+      {
+        projectId: project.id,
+        title: "Renewal terms",
+        templateId: template.id,
+        formValues: { note: "Annual prepayment" },
+      },
+      member,
+    );
     await okHttp("approvals.request.decide", { id: approval.id, decision: "approved" }, owner);
     const saved = await okHttp<{ bindings: { resource: { type: string; id: string } }[] }>(
-      "projects.project.get", { projectId: project.id }, member,
+      "projects.project.get",
+      { projectId: project.id },
+      member,
     );
-    assert.deepEqual(saved.bindings.map(({ resource }) => [resource.type, resource.id]), [["approvals.request", approval.id]]);
+    assert.deepEqual(
+      saved.bindings.map(({ resource }) => [resource.type, resource.id]),
+      [["approvals.request", approval.id]],
+    );
     assert.equal("primaryDecisionId" in saved || "decisionIds" in saved, false);
 
     const nowMs = Date.now();
-    const ocelJson = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "ocel2_json",
-      sinceMs: nowMs - 7 * 86_400_000,
-      untilMs: nowMs + 86_400_000,
-    }, owner);
+    const ocelJson = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "ocel2_json",
+        sinceMs: nowMs - 7 * 86_400_000,
+        untilMs: nowMs + 86_400_000,
+      },
+      owner,
+    );
     assert.ok(JSON.parse(ocelJson.content).events.length > 0, "OCEL 2.0 JSON export must work completely model-free");
 
-    const ocelSqlite = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "ocel2_sqlite",
-      sinceMs: nowMs - 7 * 86_400_000,
-      untilMs: nowMs + 86_400_000,
-    }, owner);
+    const ocelSqlite = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "ocel2_sqlite",
+        sinceMs: nowMs - 7 * 86_400_000,
+        untilMs: nowMs + 86_400_000,
+      },
+      owner,
+    );
     assert.equal(ocelSqlite.encoding, "base64");
     assert.equal(
       Buffer.from(ocelSqlite.content, "base64").subarray(0, 16).toString("ascii"),

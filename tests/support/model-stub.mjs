@@ -26,9 +26,9 @@
 // `node tests/support/model-stub.mjs` starts one on a free port and prints {"port":…} on its first line; the end-to-end
 // tests import `startModelStub`.
 import { createHash } from "node:crypto";
-import { crc32, deflateSync } from "node:zlib";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
+import { crc32, deflateSync } from "node:zlib";
 
 export const STUB_KEY = "stub-key-for-tests";
 /** Named like real models, so that the module's catalog knows what each can do. */
@@ -38,21 +38,43 @@ const json = (response, status, body, headers = {}) => {
   response.writeHead(status, { "Content-Type": "application/json", ...headers });
   response.end(JSON.stringify(body));
 };
-const read = (request) => new Promise((resolve, reject) => {
-  const chunks = [];
-  request.on("data", (chunk) => chunks.push(chunk));
-  request.on("end", () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {}); } catch (error) { reject(error); } });
-  request.on("error", reject);
-});
-const textOf = (content) => typeof content === "string" ? content : (content ?? []).filter((part) => part.type === "text").map((part) => part.text).join(" ");
+const read = (request) =>
+  new Promise((resolve, reject) => {
+    const chunks = [];
+    request.on("data", (chunk) => chunks.push(chunk));
+    request.on("end", () => {
+      try {
+        resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {});
+      } catch (error) {
+        reject(error);
+      }
+    });
+    request.on("error", reject);
+  });
+const textOf = (content) =>
+  typeof content === "string"
+    ? content
+    : (content ?? [])
+        .filter((part) => part.type === "text")
+        .map((part) => part.text)
+        .join(" ");
 const tokens = (text) => Math.max(1, Math.ceil(text.length / 4));
 /** A WAV file of silence: 16-bit PCM, mono, 8 kHz, which every browser plays. */
 function silence(seconds) {
   const bytes = Math.max(1, Math.round(seconds * 8000)) * 2;
   const file = Buffer.alloc(44 + bytes);
-  file.write("RIFF", 0, "latin1"); file.writeUInt32LE(36 + bytes, 4); file.write("WAVEfmt ", 8, "latin1");
-  file.writeUInt32LE(16, 16); file.writeUInt16LE(1, 20); file.writeUInt16LE(1, 22); file.writeUInt32LE(8000, 24); file.writeUInt32LE(16000, 28);
-  file.writeUInt16LE(2, 32); file.writeUInt16LE(16, 34); file.write("data", 36, "latin1"); file.writeUInt32LE(bytes, 40);
+  file.write("RIFF", 0, "latin1");
+  file.writeUInt32LE(36 + bytes, 4);
+  file.write("WAVEfmt ", 8, "latin1");
+  file.writeUInt32LE(16, 16);
+  file.writeUInt16LE(1, 20);
+  file.writeUInt16LE(1, 22);
+  file.writeUInt32LE(8000, 24);
+  file.writeUInt32LE(16000, 28);
+  file.writeUInt16LE(2, 32);
+  file.writeUInt16LE(16, 34);
+  file.write("data", 36, "latin1");
+  file.writeUInt32LE(bytes, 40);
   return file;
 }
 /** A PNG file of one colour: 8-bit RGB, with the width and height given. */
@@ -60,28 +82,42 @@ function picture(width, height) {
   const chunk = (type, data) => {
     const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
     const framed = Buffer.alloc(body.length + 8);
-    framed.writeUInt32BE(data.length, 0); body.copy(framed, 4); framed.writeUInt32BE(crc32(body), body.length + 4);
+    framed.writeUInt32BE(data.length, 0);
+    body.copy(framed, 4);
+    framed.writeUInt32BE(crc32(body), body.length + 4);
     return framed;
   };
   const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header[8] = 8; header[9] = 2;
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 2;
   // Each row: the filter byte 0, then its pixels in the workspace's blue.
   const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, Buffer.from([11, 87, 208]))]);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header),
-    chunk("IDAT", deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))), chunk("IEND", Buffer.alloc(0))]);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
 }
 /** A deterministic RGBA PNG with a transparent background (alpha 0) and an opaque center subject (alpha 255). */
 function transparentPicture(width, height) {
   const chunk = (type, data) => {
     const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
     const framed = Buffer.alloc(body.length + 8);
-    framed.writeUInt32BE(data.length, 0); body.copy(framed, 4); framed.writeUInt32BE(crc32(body), body.length + 4);
+    framed.writeUInt32BE(data.length, 0);
+    body.copy(framed, 4);
+    framed.writeUInt32BE(crc32(body), body.length + 4);
     return framed;
   };
   const w = Math.max(4, width);
   const h = Math.max(4, height);
   const header = Buffer.alloc(13);
-  header.writeUInt32BE(w, 0); header.writeUInt32BE(h, 4); header[8] = 8; header[9] = 6;
+  header.writeUInt32BE(w, 0);
+  header.writeUInt32BE(h, 4);
+  header[8] = 8;
+  header[9] = 6;
   const rows = [];
   for (let y = 0; y < h; y++) {
     const row = Buffer.alloc(1 + w * 4);
@@ -90,20 +126,28 @@ function transparentPicture(width, height) {
       const inX = x >= Math.floor(w / 4) && x < Math.ceil((3 * w) / 4);
       const offset = 1 + x * 4;
       if (inX && inY) {
-        row[offset] = 11; row[offset + 1] = 87; row[offset + 2] = 208; row[offset + 3] = 255;
+        row[offset] = 11;
+        row[offset + 1] = 87;
+        row[offset + 2] = 208;
+        row[offset + 3] = 255;
       }
     }
     rows.push(row);
   }
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header),
-    chunk("IDAT", deflateSync(Buffer.concat(rows))), chunk("IEND", Buffer.alloc(0))]);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.concat(rows))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
 }
 /** A value of a JSON Schema, as small as it can be. */
 function sample(schema) {
   if (!schema || typeof schema !== "object") return null;
   const type = Array.isArray(schema.type) ? schema.type.find((each) => each !== "null") : schema.type;
   if (schema.enum) return schema.enum[0];
-  if (type === "object") return Object.fromEntries(Object.entries(schema.properties ?? {}).map(([name, value]) => [name, sample(value)]));
+  if (type === "object")
+    return Object.fromEntries(Object.entries(schema.properties ?? {}).map(([name, value]) => [name, sample(value)]));
   if (type === "array") return Array.from({ length: schema.minItems ?? 0 }, () => sample(schema.items));
   if (type === "number" || type === "integer") return 1;
   if (type === "boolean") return true;
@@ -117,7 +161,11 @@ export async function startModelStub({ port = 0, key = STUB_KEY, onTranscription
     try {
       const url = new URL(request.url ?? "/", "http://stub");
       const keyed = request.headers.authorization === `Bearer ${key}`;
-      if (url.pathname === "/stub/reset" && request.method === "POST") { scripts.clear(); requests.length = 0; return json(response, 200, {}); }
+      if (url.pathname === "/stub/reset" && request.method === "POST") {
+        scripts.clear();
+        requests.length = 0;
+        return json(response, 200, {});
+      }
       if (url.pathname === "/stub/requests") return json(response, 200, requests);
       if (url.pathname === "/stub/script" && request.method === "POST") {
         const { model, responses } = await read(request);
@@ -129,93 +177,230 @@ export async function startModelStub({ port = 0, key = STUB_KEY, onTranscription
         const auth = request.headers.authorization === `DeepL-Auth-Key ${key}`;
         requests.push({ path: url.pathname, model: "deepl-translation", at: Date.now(), keyed: auth });
         if (!auth) return json(response, 403, {});
-        if (url.pathname === "/v2/usage" && request.method === "GET") return json(response, 200, { character_count: 0, character_limit: 100000 });
+        if (url.pathname === "/v2/usage" && request.method === "GET")
+          return json(response, 200, { character_count: 0, character_limit: 100000 });
         if (url.pathname !== "/v2/translate" || request.method !== "POST") return json(response, 405, {});
         const { text, target_lang } = await read(request);
         if (!Array.isArray(text) || !target_lang) return json(response, 400, {});
-        return json(response, 200, { translations: text.map(segment => ({ text: segment.startsWith("<r>") ? segment.replace("<r>", "<r>" + target_lang + ": ") : target_lang + ": " + segment })) });
+        return json(response, 200, {
+          translations: text.map((segment) => ({
+            text: segment.startsWith("<r>")
+              ? segment.replace("<r>", "<r>" + target_lang + ": ")
+              : target_lang + ": " + segment,
+          })),
+        });
       }
       if (url.pathname === "/v1/models" && request.method === "GET") {
         requests.push({ path: url.pathname, at: Date.now(), keyed });
-        if (!keyed) return json(response, 401, { error: { message: "Incorrect API key provided.", type: "invalid_request_error" } });
+        if (!keyed)
+          return json(response, 401, {
+            error: { message: "Incorrect API key provided.", type: "invalid_request_error" },
+          });
         if (url.searchParams.get("output_modalities") === "text,speech,transcription") {
-          return json(response, 200, { data: [
-            { id: "gpt-4.1" },
-            { id: "deepseek/deepseek-v4.1-flash-1017", architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] }, supported_parameters: ["tools", "structured_outputs", "reasoning"] },
-            { id: "google/gemini-3.8-flash-tts", context_length: 0, architecture: { output_modalities: ["speech"] } },
-            { id: "google/chirp-3", context_length: 0, architecture: { output_modalities: ["transcription"] } },
-          ] });
+          return json(response, 200, {
+            data: [
+              { id: "gpt-4.1" },
+              {
+                id: "deepseek/deepseek-v4.1-flash-1017",
+                architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+                supported_parameters: ["tools", "structured_outputs", "reasoning"],
+              },
+              { id: "google/gemini-3.8-flash-tts", context_length: 0, architecture: { output_modalities: ["speech"] } },
+              { id: "google/chirp-3", context_length: 0, architecture: { output_modalities: ["transcription"] } },
+            ],
+          });
         }
-        return json(response, 200, { object: "list", data: STUB_MODELS.map((id) => ({ id, object: "model", created: 0, owned_by: "stub" })) });
+        return json(response, 200, {
+          object: "list",
+          data: STUB_MODELS.map((id) => ({ id, object: "model", created: 0, owned_by: "stub" })),
+        });
       }
       if (request.method === "POST" && url.pathname === "/v1/audio/transcriptions") {
         if (!keyed) return json(response, 401, {});
-        const form = await new Response(request, { headers: { "content-type": request.headers["content-type"] } }).formData();
+        const form = await new Response(request, {
+          headers: { "content-type": request.headers["content-type"] },
+        }).formData();
         const file = form.get("file");
         const model = form.get("model");
-        if (!file || typeof file === "string" || !["whisper-1", "google/gemini-3.5-transcribe"].includes(model)) return json(response, 400, {});
-        const digest = createHash("sha256").update(new Uint8Array(await file.arrayBuffer())).digest("hex");
-        requests.push({ path: url.pathname, at: Date.now(), keyed, model, digest, file: file.name, responseFormat: form.get("response_format"), granularity: form.getAll("timestamp_granularities[]") });
+        if (!file || typeof file === "string" || !["whisper-1", "google/gemini-3.5-transcribe"].includes(model))
+          return json(response, 400, {});
+        const digest = createHash("sha256")
+          .update(new Uint8Array(await file.arrayBuffer()))
+          .digest("hex");
+        requests.push({
+          path: url.pathname,
+          at: Date.now(),
+          keyed,
+          model,
+          digest,
+          file: file.name,
+          responseFormat: form.get("response_format"),
+          granularity: form.getAll("timestamp_granularities[]"),
+        });
         const scripted = scripts.get(model)?.shift();
         await onTranscription?.(digest);
-        if (scripted?.delayMs) await new Promise(resolve => setTimeout(resolve, scripted.delayMs));
-        if (scripted?.status) return json(response, scripted.status, { error: { message: "The speech fixture refused this request." } },
-          scripted.retryAfter === undefined ? {} : { "Retry-After": String(scripted.retryAfter) });
-        return json(response, 200, scripted?.transcript ?? { task: "transcribe", text: "A short meeting.", language: "en", duration: 0.12,
-          segments: [{ id: 0, seek: 0, start: 0.01, end: 0.08, text: "A short meeting.", tokens: [1], temperature: 0, avg_logprob: -0.3, compression_ratio: 1, no_speech_prob: 0 }] });
+        if (scripted?.delayMs) await new Promise((resolve) => setTimeout(resolve, scripted.delayMs));
+        if (scripted?.status)
+          return json(
+            response,
+            scripted.status,
+            { error: { message: "The speech fixture refused this request." } },
+            scripted.retryAfter === undefined ? {} : { "Retry-After": String(scripted.retryAfter) },
+          );
+        return json(
+          response,
+          200,
+          scripted?.transcript ?? {
+            task: "transcribe",
+            text: "A short meeting.",
+            language: "en",
+            duration: 0.12,
+            segments: [
+              {
+                id: 0,
+                seek: 0,
+                start: 0.01,
+                end: 0.08,
+                text: "A short meeting.",
+                tokens: [1],
+                temperature: 0,
+                avg_logprob: -0.3,
+                compression_ratio: 1,
+                no_speech_prob: 0,
+              },
+            ],
+          },
+        );
       }
       if (request.method === "POST" && url.pathname === "/v1/images/edits") {
-        if (!keyed) return json(response, 401, { error: { message: "Incorrect API key provided.", type: "invalid_request_error" } });
-        const form = await new Response(request, { headers: { "content-type": request.headers["content-type"] } }).formData();
+        if (!keyed)
+          return json(response, 401, {
+            error: { message: "Incorrect API key provided.", type: "invalid_request_error" },
+          });
+        const form = await new Response(request, {
+          headers: { "content-type": request.headers["content-type"] },
+        }).formData();
         const image = form.get("image");
         const model = String(form.get("model") ?? "");
         const prompt = String(form.get("prompt") ?? "");
         const size = String(form.get("size") ?? "1024x1024");
         const background = String(form.get("background") ?? "");
         const mask = form.get("mask");
-        if (!image || typeof image === "string") return json(response, 400, { error: { message: "An image file is required.", type: "invalid_request_error" } });
+        if (!image || typeof image === "string")
+          return json(response, 400, {
+            error: { message: "An image file is required.", type: "invalid_request_error" },
+          });
         const sourceBytes = new Uint8Array(await image.arrayBuffer());
         const digest = createHash("sha256").update(sourceBytes).digest("hex");
         // The picture and the mask are kept in base64, so a test sees exactly what left for the provider.
-        requests.push({ path: url.pathname, model, at: Date.now(), keyed, prompt, size, background, digest, bytes: sourceBytes.byteLength,
-          image: Buffer.from(sourceBytes).toString("base64"), ...(mask && typeof mask !== "string" ? { mask: Buffer.from(await mask.arrayBuffer()).toString("base64") } : {}) });
+        requests.push({
+          path: url.pathname,
+          model,
+          at: Date.now(),
+          keyed,
+          prompt,
+          size,
+          background,
+          digest,
+          bytes: sourceBytes.byteLength,
+          image: Buffer.from(sourceBytes).toString("base64"),
+          ...(mask && typeof mask !== "string"
+            ? { mask: Buffer.from(await mask.arrayBuffer()).toString("base64") }
+            : {}),
+        });
         // As OpenAI's GPT image models answer, which always give base64.
-        if (form.has("response_format") && /^gpt-image/.test(model)) return json(response, 400, { error: { message: "Unknown parameter: 'response_format'.", type: "invalid_request_error" } });
+        if (form.has("response_format") && /^gpt-image/.test(model))
+          return json(response, 400, {
+            error: { message: "Unknown parameter: 'response_format'.", type: "invalid_request_error" },
+          });
         const queue = scripts.get(model);
         const scripted = queue?.shift();
         if (scripted?.status === 429) {
-          return json(response, 429, { error: { message: "Rate limit reached for the stub.", type: "rate_limit_exceeded" } },
-            scripted.retryAfter === undefined ? {} : { "Retry-After": String(scripted.retryAfter) });
+          return json(
+            response,
+            429,
+            { error: { message: "Rate limit reached for the stub.", type: "rate_limit_exceeded" } },
+            scripted.retryAfter === undefined ? {} : { "Retry-After": String(scripted.retryAfter) },
+          );
         }
-        if (scripted?.status) return json(response, scripted.status, { error: { message: "The stub failed on purpose.", type: "server_error" } });
-        if (model !== "gpt-image-1") return json(response, 400, { error: { message: `The model ${model} edits no images.`, type: "invalid_request_error" } });
+        if (scripted?.status)
+          return json(response, scripted.status, {
+            error: { message: "The stub failed on purpose.", type: "server_error" },
+          });
+        if (model !== "gpt-image-1")
+          return json(response, 400, {
+            error: { message: `The model ${model} edits no images.`, type: "invalid_request_error" },
+          });
         const [width, height] = size.split("x").map(Number);
         if (scripted?.delayMs) await new Promise((resolve) => setTimeout(resolve, scripted.delayMs));
-        const drawn = scripted?.size ? scripted.size : [Math.round((width || 1024) / 64), Math.round((height || 1024) / 64)];
-        return json(response, 200, { created: 0, data: [{ b64_json: (background === "transparent" ? transparentPicture : picture)(drawn[0], drawn[1]).toString("base64") }] });
+        const drawn = scripted?.size
+          ? scripted.size
+          : [Math.round((width || 1024) / 64), Math.round((height || 1024) / 64)];
+        return json(response, 200, {
+          created: 0,
+          data: [
+            {
+              b64_json: (background === "transparent" ? transparentPicture : picture)(drawn[0], drawn[1]).toString(
+                "base64",
+              ),
+            },
+          ],
+        });
       }
-      if (request.method !== "POST" || !["/v1/chat/completions", "/v1/embeddings", "/v1/audio/speech", "/v1/images/generations"].includes(url.pathname)) return json(response, 404, { error: { message: "Not here." } });
+      if (
+        request.method !== "POST" ||
+        !["/v1/chat/completions", "/v1/embeddings", "/v1/audio/speech", "/v1/images/generations"].includes(url.pathname)
+      )
+        return json(response, 404, { error: { message: "Not here." } });
       const body = await read(request);
-      requests.push({ path: url.pathname, model: body.model, at: Date.now(), keyed, stream: Boolean(body.stream),
-        tools: (body.tools ?? []).map((offered) => offered.function?.name), messages: body.messages ?? [],
+      requests.push({
+        path: url.pathname,
+        model: body.model,
+        at: Date.now(),
+        keyed,
+        stream: Boolean(body.stream),
+        tools: (body.tools ?? []).map((offered) => offered.function?.name),
+        messages: body.messages ?? [],
         ...(url.pathname === "/v1/embeddings" ? { input: body.input } : {}),
         ...(body.response_format?.type === "json_schema" ? { responseFormat: body.response_format.json_schema } : {}),
-        ...(url.pathname === "/v1/audio/speech" ? { input: body.input, voice: body.voice, format: body.response_format } : {}),
-        ...(url.pathname === "/v1/images/generations" ? { prompt: body.prompt, size: body.size, n: body.n } : {}) });
-      if (!keyed) return json(response, 401, { error: { message: "Incorrect API key provided.", type: "invalid_request_error" } });
+        ...(url.pathname === "/v1/audio/speech"
+          ? { input: body.input, voice: body.voice, format: body.response_format }
+          : {}),
+        ...(url.pathname === "/v1/images/generations" ? { prompt: body.prompt, size: body.size, n: body.n } : {}),
+      });
+      if (!keyed)
+        return json(response, 401, {
+          error: { message: "Incorrect API key provided.", type: "invalid_request_error" },
+        });
       const queue = scripts.get(body.model);
-      const index = queue?.findIndex(item =>
-        (item.input === undefined || JSON.stringify(item.input) === JSON.stringify(body.input)) &&
-        (item.prompt === undefined || body.messages?.some(message => message.role === "user" && textOf(message.content) === item.prompt)) &&
-        (!item.promptIncludes || body.messages?.some(message => message.role === "user" && textOf(message.content).includes(item.promptIncludes))));
+      const index = queue?.findIndex(
+        (item) =>
+          (item.input === undefined || JSON.stringify(item.input) === JSON.stringify(body.input)) &&
+          (item.prompt === undefined ||
+            body.messages?.some((message) => message.role === "user" && textOf(message.content) === item.prompt)) &&
+          (!item.promptIncludes ||
+            body.messages?.some(
+              (message) => message.role === "user" && textOf(message.content).includes(item.promptIncludes),
+            )),
+      );
       const scripted = index !== undefined && index >= 0 ? queue.splice(index, 1)[0] : undefined;
       if (scripted?.status === 429) {
-        return json(response, 429, { error: { message: "Rate limit reached for the stub.", type: "rate_limit_exceeded" } },
-          scripted.retryAfter === undefined ? {} : { "Retry-After": String(scripted.retryAfter) });
+        return json(
+          response,
+          429,
+          { error: { message: "Rate limit reached for the stub.", type: "rate_limit_exceeded" } },
+          scripted.retryAfter === undefined ? {} : { "Retry-After": String(scripted.retryAfter) },
+        );
       }
-      if (scripted?.status) return json(response, scripted.status, { error: { message: "The stub failed on purpose.", type: "server_error" } });
+      if (scripted?.status)
+        return json(response, scripted.status, {
+          error: { message: "The stub failed on purpose.", type: "server_error" },
+        });
       const geminiSpeech = url.pathname === "/v1/audio/speech" && body.model === "google/gemini-3.8-flash-tts";
-      if (!geminiSpeech && !STUB_MODELS.includes(body.model)) return json(response, 404, { error: { message: `The model ${body.model} does not exist.`, type: "invalid_request_error" } });
+      if (!geminiSpeech && !STUB_MODELS.includes(body.model))
+        return json(response, 404, {
+          error: { message: `The model ${body.model} does not exist.`, type: "invalid_request_error" },
+        });
 
       if (url.pathname === "/v1/audio/speech") {
         const file = silence(scripted?.seconds ?? 1);
@@ -224,18 +409,34 @@ export async function startModelStub({ port = 0, key = STUB_KEY, onTranscription
       }
 
       if (url.pathname === "/v1/images/generations") {
-        if (body.model !== "gpt-image-1") return json(response, 400, { error: { message: `The model ${body.model} draws no images.`, type: "invalid_request_error" } });
-        const [width, height] = String(body.size ?? "1024x1024").split("x").map(Number);
+        if (body.model !== "gpt-image-1")
+          return json(response, 400, {
+            error: { message: `The model ${body.model} draws no images.`, type: "invalid_request_error" },
+          });
+        const [width, height] = String(body.size ?? "1024x1024")
+          .split("x")
+          .map(Number);
         if (scripted?.delayMs) await new Promise((resolve) => setTimeout(resolve, scripted.delayMs));
-        return json(response, 200, { created: 0, data: [{ b64_json: picture(Math.round(width / 64), Math.round(height / 64)).toString("base64") }] });
+        return json(response, 200, {
+          created: 0,
+          data: [{ b64_json: picture(Math.round(width / 64), Math.round(height / 64)).toString("base64") }],
+        });
       }
 
       if (url.pathname === "/v1/embeddings") {
         const values = Array.isArray(body.input) ? body.input : [body.input];
         return json(response, 200, {
-          object: "list", model: body.model,
-          data: values.map((text, index) => ({ object: "embedding", index, embedding: [text.length, (text.match(/[aeiou]/g) ?? []).length, 1] })),
-          usage: { prompt_tokens: values.reduce((sum, text) => sum + tokens(text), 0), total_tokens: values.reduce((sum, text) => sum + tokens(text), 0) },
+          object: "list",
+          model: body.model,
+          data: values.map((text, index) => ({
+            object: "embedding",
+            index,
+            embedding: [text.length, (text.match(/[aeiou]/g) ?? []).length, 1],
+          })),
+          usage: {
+            prompt_tokens: values.reduce((sum, text) => sum + tokens(text), 0),
+            total_tokens: values.reduce((sum, text) => sum + tokens(text), 0),
+          },
         });
       }
 
@@ -245,26 +446,65 @@ export async function startModelStub({ port = 0, key = STUB_KEY, onTranscription
       const schema = body.response_format?.json_schema?.schema;
       const tool = body.tools?.[0]?.function;
       const answered = (body.messages ?? []).some((message) => message.role === "tool");
-      let content = scripted?.text ?? (schema ? JSON.stringify(sample(schema)) : `Answer from ${body.model}: ${prompt.slice(0, 60)}`);
-      if (scripted?.text === undefined && body.messages?.some(message => message.role === "system" && textOf(message.content).startsWith("Translate the supplied text segments"))) {
+      let content =
+        scripted?.text ??
+        (schema ? JSON.stringify(sample(schema)) : `Answer from ${body.model}: ${prompt.slice(0, 60)}`);
+      if (
+        scripted?.text === undefined &&
+        body.messages?.some(
+          (message) =>
+            message.role === "system" && textOf(message.content).startsWith("Translate the supplied text segments"),
+        )
+      ) {
         const { target, texts } = JSON.parse(prompt);
-        content = JSON.stringify({ translations: texts.map(text => target + ": " + text) });
+        content = JSON.stringify({ translations: texts.map((text) => target + ": " + text) });
       }
       const calls = scripted?.toolCalls
-        ? scripted.toolCalls.map((call, index) => ({ id: `call_${requests.length}_${index + 1}`, type: "function", function: { name: call.name, arguments: JSON.stringify(call.arguments ?? {}) } }))
-        : scripted?.text === undefined && tool && !answered && !schema ? [{ id: "call_1", type: "function", function: { name: tool.name, arguments: JSON.stringify(sample(tool.parameters)) } }] : undefined;
-      const usage = { prompt_tokens: tokens((body.messages ?? []).map((message) => textOf(message.content)).join(" ")), completion_tokens: tokens(content) };
+        ? scripted.toolCalls.map((call, index) => ({
+            id: `call_${requests.length}_${index + 1}`,
+            type: "function",
+            function: { name: call.name, arguments: JSON.stringify(call.arguments ?? {}) },
+          }))
+        : scripted?.text === undefined && tool && !answered && !schema
+          ? [
+              {
+                id: "call_1",
+                type: "function",
+                function: { name: tool.name, arguments: JSON.stringify(sample(tool.parameters)) },
+              },
+            ]
+          : undefined;
+      const usage = {
+        prompt_tokens: tokens((body.messages ?? []).map((message) => textOf(message.content)).join(" ")),
+        completion_tokens: tokens(content),
+      };
       usage.total_tokens = usage.prompt_tokens + usage.completion_tokens;
-      const finish = calls ? "tool_calls" : scripted?.finish ?? "stop";
+      const finish = calls ? "tool_calls" : (scripted?.finish ?? "stop");
       if (!body.stream) {
         return json(response, 200, {
-          id: "chatcmpl-stub", object: "chat.completion", created: Math.floor(Date.now() / 1000), model: body.model,
-          choices: [{ index: 0, message: { role: "assistant", content: calls ? null : content, ...(calls ? { tool_calls: calls } : {}) }, finish_reason: finish }], usage,
+          id: "chatcmpl-stub",
+          object: "chat.completion",
+          created: Math.floor(Date.now() / 1000),
+          model: body.model,
+          choices: [
+            {
+              index: 0,
+              message: { role: "assistant", content: calls ? null : content, ...(calls ? { tool_calls: calls } : {}) },
+              finish_reason: finish,
+            },
+          ],
+          usage,
         });
       }
-      response.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
+      response.writeHead(200, {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+      });
       const chunk = (delta, finishReason = null, extra = {}) =>
-        response.write(`data: ${JSON.stringify({ id: "chatcmpl-stub", object: "chat.completion.chunk", created: 0, model: body.model, choices: [{ index: 0, delta, finish_reason: finishReason }], ...extra })}\n\n`);
+        response.write(
+          `data: ${JSON.stringify({ id: "chatcmpl-stub", object: "chat.completion.chunk", created: 0, model: body.model, choices: [{ index: 0, delta, finish_reason: finishReason }], ...extra })}\n\n`,
+        );
       chunk({ role: "assistant", content: "" });
       if (calls) chunk({ tool_calls: calls.map((call, index) => ({ index, ...call })) });
       else {
@@ -286,7 +526,11 @@ export async function startModelStub({ port = 0, key = STUB_KEY, onTranscription
     port: actual,
     url: `http://127.0.0.1:${actual}/v1`,
     key,
-    close: () => new Promise((resolve) => { server.closeAllConnections?.(); server.close(() => resolve()); }),
+    close: () =>
+      new Promise((resolve) => {
+        server.closeAllConnections?.();
+        server.close(() => resolve());
+      }),
   };
 }
 

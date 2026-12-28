@@ -11,7 +11,12 @@ import type { MigrationFinding } from "./repository.ts";
  * Every call may be made again after a failure or a restart, with the same move: none may do twice what it did once.
  */
 
-export interface RegionMove { id: string; workspace: string; source: string; target: string }
+export interface RegionMove {
+  id: string;
+  workspace: string;
+  source: string;
+  target: string;
+}
 
 export interface RegionTransport {
   /**
@@ -23,7 +28,11 @@ export interface RegionTransport {
    * Copies the next part and answers where it stands, to be handed back with the next call. `final` is asked once
    * nothing of the organization is written any more: what changed since the first pass is copied then.
    */
-  copy(move: RegionMove, checkpoint: unknown, options: { final: boolean; signal: AbortSignal }): Promise<{ done: boolean; checkpoint: unknown; copied: Record<string, number> }>;
+  copy(
+    move: RegionMove,
+    checkpoint: unknown,
+    options: { final: boolean; signal: AbortSignal },
+  ): Promise<{ done: boolean; checkpoint: unknown; copied: Record<string, number> }>;
   /** Marks the source as it is now that writing has stopped, and names the mark: what a switch taken back returns to. */
   freeze(move: RegionMove): Promise<{ id: string }>;
   /** Compares the target with the source at the mark, and asks the target whether it answers for the organization. */
@@ -34,4 +43,7 @@ export interface RegionTransport {
   removeOldCopies(move: RegionMove): Promise<void>;
 }
 
-export const REGION_TRANSPORT = token<RegionTransport>("region.transport", "what carries an organization's data from one region to another");
+export const REGION_TRANSPORT = token<RegionTransport>(
+  "region.transport",
+  "what carries an organization's data from one region to another",
+);

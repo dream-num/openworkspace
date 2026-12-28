@@ -20,7 +20,11 @@ export async function convertFile(product: EditorModule, entry: WorkspaceFile, s
     converter = await product.mount(host, entry, undefined, { locale: getLocale(), formFactor: formFactor() });
     return await converter.exchange?.importFile?.(source);
   } finally {
-    try { converter?.dispose(); } catch { /* Best-effort cleanup of the temporary converter. */ }
+    try {
+      converter?.dispose();
+    } catch {
+      /* Best-effort cleanup of the temporary converter. */
+    }
     host.remove();
   }
 }

@@ -41,7 +41,10 @@ test("no entry offers a branch of a document, and the server refuses one (AT-10)
   await page.goto("/#/doc");
   await page.getByRole("button", { name: /Blank document/ }).click();
   await saved(page);
-  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 320, y: 100 } });
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 320, y: 100 } });
   await page.keyboard.type("Worktree check");
   await saved(page);
   const menus = await menusOf(page);
@@ -59,18 +62,20 @@ test("no entry offers a branch of a document, and the server refuses one (AT-10)
   expect((await refused.json()).code).toBe("not_enabled");
 });
 
-
 test("the CLI lists the worktree commands as not enabled and refuses an old branch command (AT-10)", async () => {
   const directory = await mkdtemp(join(tmpdir(), "worktree-cli-"));
-  const cli = (args: string[]) => promisify(execFile)(process.execPath, [
-    "--experimental-strip-types", "apps/cli/src/main.ts", ...args,
-  ], { env: { ...process.env, XDG_CONFIG_HOME: directory, WORKSPACE_SERVER: SERVER } });
+  const cli = (args: string[]) =>
+    promisify(execFile)(process.execPath, ["--experimental-strip-types", "apps/cli/src/main.ts", ...args], {
+      env: { ...process.env, XDG_CONFIG_HOME: directory, WORKSPACE_SERVER: SERVER },
+    });
   try {
     const { stdout } = await cli(["capabilities"]);
     expect(stdout).toContain("drive.file.list");
     // The worktrees' commands are listed as what they are here: not enabled, with the reason.
     const branches = stdout.split("\n").filter((line) => BRANCH.test(line));
-    expect(branches.filter((line) => !/not_enabled: Your organization does not offer worktrees/.test(line))).toEqual([]);
+    expect(branches.filter((line) => !/not_enabled: Your organization does not offer worktrees/.test(line))).toEqual(
+      [],
+    );
     await expect(cli(["worktree", "branch", "merge"])).rejects.toThrow(/is not a command/);
   } finally {
     await rm(directory, { recursive: true, force: true });

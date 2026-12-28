@@ -39,6 +39,8 @@ export function writeNodeFile(data: string, file: NodeFile) {
 /** The environment with the settings the machine was given beneath it: a variable the environment sets itself wins. */
 export function withNodeEnvironment(file: NodeFile | undefined, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   if (!file) return env;
-  const given = Object.fromEntries(Object.entries(file.environment).filter(([name]) => env[name] === undefined || env[name] === ""));
+  const given = Object.fromEntries(
+    Object.entries(file.environment).filter(([name]) => env[name] === undefined || env[name] === ""),
+  );
   return { ...env, ...given };
 }

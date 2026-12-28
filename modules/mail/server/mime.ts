@@ -28,7 +28,12 @@ export function formatAddress(address: string, name?: string): string {
 }
 
 /** Base64 in lines of 76 characters, as RFC 2045 asks. */
-const base64Lines = (bytes: Uint8Array) => (Buffer.from(bytes).toString("base64").match(/.{1,76}/g) ?? [""]).join(CRLF);
+const base64Lines = (bytes: Uint8Array) =>
+  (
+    Buffer.from(bytes)
+      .toString("base64")
+      .match(/.{1,76}/g) ?? [""]
+  ).join(CRLF);
 
 /** A file name for a header: quoted when ASCII, an RFC 2231 value in UTF-8 when it is not. */
 function fileParameter(name: string) {
@@ -38,22 +43,40 @@ function fileParameter(name: string) {
 }
 
 const RESERVED_MIME_HEADERS = new Set([
-  "from", "sender", "to", "cc", "bcc", "subject", "date", "message-id", "in-reply-to", "references", "mime-version",
-  "content-type", "content-transfer-encoding", "content-disposition",
+  "from",
+  "sender",
+  "to",
+  "cc",
+  "bcc",
+  "subject",
+  "date",
+  "message-id",
+  "in-reply-to",
+  "references",
+  "mime-version",
+  "content-type",
+  "content-transfer-encoding",
+  "content-disposition",
 ]);
 
 /**
  * Writes a message as the bytes a provider takes. `bcc` is written only where asked, for a provider that reads it to
  * deliver and takes it off (Gmail); a message given to SMTP never carries it.
  */
-export function writeMessage(message: OutgoingDraft, files: { name: string; type: string; bytes: Uint8Array }[], options: { bcc?: boolean; date?: Date; sender?: string } = {}): Buffer {
+export function writeMessage(
+  message: OutgoingDraft,
+  files: { name: string; type: string; bytes: Uint8Array }[],
+  options: { bcc?: boolean; date?: Date; sender?: string } = {},
+): Buffer {
   const visible = message.visibleRecipients ?? message;
   const extraHeaders: string[] = [];
   if (message.headers) {
     for (const [name, value] of Object.entries(message.headers)) {
       if (!/^[A-Za-z][A-Za-z0-9-]{0,63}$/.test(name)) continue;
       if (RESERVED_MIME_HEADERS.has(name.toLowerCase())) continue;
-      const cleanValue = String(value).replace(/[\r\n\u0000]/g, " ").trim();
+      const cleanValue = String(value)
+        .replace(/[\r\n\u0000]/g, " ")
+        .trim();
       if (!cleanValue) continue;
       extraHeaders.push(`${name}: ${encodeWord(cleanValue)}`);
     }
@@ -69,20 +92,33 @@ export function writeMessage(message: OutgoingDraft, files: { name: string; type
     `Date: ${(options.date ?? new Date()).toUTCString().replace("GMT", "+0000")}`,
     `Message-ID: <${message.messageId.replace(/^<|>$/g, "")}>`,
     ...(message.inReplyTo ? [`In-Reply-To: <${message.inReplyTo.replace(/^<|>$/g, "")}>`] : []),
-    ...(message.references?.length ? [`References: ${message.references.map((entry) => `<${entry.replace(/^<|>$/g, "")}>`).join(" ")}`] : []),
+    ...(message.references?.length
+      ? [`References: ${message.references.map((entry) => `<${entry.replace(/^<|>$/g, "")}>`).join(" ")}`]
+      : []),
     ...(message.aiGenerated ? ["X-Open-Workspace-AI-Generated: true"] : []),
     ...extraHeaders,
     "MIME-Version: 1.0",
   ];
-  const text = [`Content-Type: text/plain; charset=UTF-8`, "Content-Transfer-Encoding: base64", "", base64Lines(Buffer.from(message.text, "utf8"))].join(CRLF);
+  const text = [
+    `Content-Type: text/plain; charset=UTF-8`,
+    "Content-Transfer-Encoding: base64",
+    "",
+    base64Lines(Buffer.from(message.text, "utf8")),
+  ].join(CRLF);
   const html = message.html?.trim()
-    ? [`Content-Type: text/html; charset=UTF-8`, "Content-Transfer-Encoding: base64", "", base64Lines(Buffer.from(message.html, "utf8"))].join(CRLF)
+    ? [
+        `Content-Type: text/html; charset=UTF-8`,
+        "Content-Transfer-Encoding: base64",
+        "",
+        base64Lines(Buffer.from(message.html, "utf8")),
+      ].join(CRLF)
     : undefined;
   const bodyPart = html
     ? (() => {
         const alt = `ow-alt-${randomBytes(12).toString("hex")}`;
         return [
-          `Content-Type: multipart/alternative; boundary="${alt}"`, "",
+          `Content-Type: multipart/alternative; boundary="${alt}"`,
+          "",
           `--${alt}${CRLF}${text}`,
           `--${alt}${CRLF}${html}`,
           `--${alt}--`,
@@ -92,11 +128,28 @@ export function writeMessage(message: OutgoingDraft, files: { name: string; type
   // A message with no files carries its text (or multipart/alternative) directly under its message headers.
   if (!files.length) return Buffer.from([...headers, bodyPart].join(CRLF) + CRLF);
   const boundary = `ow-${randomBytes(12).toString("hex")}`;
-  const parts = [bodyPart, ...files.map((file) => [
-    `Content-Type: ${file.type.replace(/[\r\n;]/g, "") || "application/octet-stream"}`, "Content-Transfer-Encoding: base64",
-    `Content-Disposition: attachment; ${fileParameter(file.name)}`, "", base64Lines(file.bytes),
-  ].join(CRLF))];
-  return Buffer.from([...headers, `Content-Type: multipart/mixed; boundary="${boundary}"`, "", ...parts.map((part) => `--${boundary}${CRLF}${part}`), `--${boundary}--`, ""].join(CRLF));
+  const parts = [
+    bodyPart,
+    ...files.map((file) =>
+      [
+        `Content-Type: ${file.type.replace(/[\r\n;]/g, "") || "application/octet-stream"}`,
+        "Content-Transfer-Encoding: base64",
+        `Content-Disposition: attachment; ${fileParameter(file.name)}`,
+        "",
+        base64Lines(file.bytes),
+      ].join(CRLF),
+    ),
+  ];
+  return Buffer.from(
+    [
+      ...headers,
+      `Content-Type: multipart/mixed; boundary="${boundary}"`,
+      "",
+      ...parts.map((part) => `--${boundary}${CRLF}${part}`),
+      `--${boundary}--`,
+      "",
+    ].join(CRLF),
+  );
 }
 
 /** A message as read: its headers, its text and its files, each file with its place among the parts. */
@@ -112,15 +165,29 @@ export interface ParsedMessage {
 
 /** Decodes RFC 2047 encoded words in a header, in any charset TextDecoder knows. */
 export function decodeWords(value: string): string {
-  return value.replace(/=\?([^?]+)\?([bBqQ])\?([^?]*)\?=(\s+(?==\?))?/g, (_whole, charset: string, kind: string, data: string) => {
-    const bytes = kind.toUpperCase() === "B" ? Buffer.from(data, "base64")
-      : Buffer.from(data.replace(/_/g, " ").replace(/=([0-9a-f]{2})/gi, (_hex, code: string) => String.fromCharCode(Number.parseInt(code, 16))), "latin1");
-    return decodeCharset(bytes, charset.split("*")[0]);
-  });
+  return value.replace(
+    /=\?([^?]+)\?([bBqQ])\?([^?]*)\?=(\s+(?==\?))?/g,
+    (_whole, charset: string, kind: string, data: string) => {
+      const bytes =
+        kind.toUpperCase() === "B"
+          ? Buffer.from(data, "base64")
+          : Buffer.from(
+              data
+                .replace(/_/g, " ")
+                .replace(/=([0-9a-f]{2})/gi, (_hex, code: string) => String.fromCharCode(Number.parseInt(code, 16))),
+              "latin1",
+            );
+      return decodeCharset(bytes, charset.split("*")[0]);
+    },
+  );
 }
 
 function decodeCharset(bytes: Uint8Array, charset = "utf-8") {
-  try { return new TextDecoder(charset.trim().toLowerCase() || "utf-8").decode(bytes); } catch { return new TextDecoder("utf-8").decode(bytes); }
+  try {
+    return new TextDecoder(charset.trim().toLowerCase() || "utf-8").decode(bytes);
+  } catch {
+    return new TextDecoder("utf-8").decode(bytes);
+  }
 }
 
 /** A structured header's value and its parameters, such as Content-Type's charset and Content-Disposition's file name. */
@@ -155,21 +222,35 @@ export function decodeMimeParameters(entries: [string, string][]): Map<string, s
   }
   for (const [key, segments] of continued) {
     segments.sort((left, right) => left.index - right.index);
-    if (segments.every((segment, index) => segment.index === index)) encoded.set(key, extended(segments.map(segment => segment.value).join("")));
+    if (segments.every((segment, index) => segment.index === index))
+      encoded.set(key, extended(segments.map((segment) => segment.value).join("")));
   }
   return new Map([...plain, ...encoded]);
 }
 function extended(raw: string) {
   const match = /^([^']*)'[^']*'(.*)$/.exec(raw);
   if (!match) return decodeWords(raw);
-  try { return decodeCharset(Buffer.from(match[2].replace(/%([0-9a-f]{2})/gi, (_hex, code: string) => String.fromCharCode(Number.parseInt(code, 16))), "latin1"), match[1] || "utf-8"); } catch { return match[2]; }
+  try {
+    return decodeCharset(
+      Buffer.from(
+        match[2].replace(/%([0-9a-f]{2})/gi, (_hex, code: string) => String.fromCharCode(Number.parseInt(code, 16))),
+        "latin1",
+      ),
+      match[1] || "utf-8",
+    );
+  } catch {
+    return match[2];
+  }
 }
 
 function splitHead(raw: Buffer): { headers: Map<string, string[]>; body: Buffer } {
   const text = raw.toString("latin1");
   let end = text.indexOf("\r\n\r\n");
   let gap = 4;
-  if (end < 0) { end = text.indexOf("\n\n"); gap = 2; }
+  if (end < 0) {
+    end = text.indexOf("\n\n");
+    gap = 2;
+  }
   const head = end < 0 ? text : text.slice(0, end);
   const body = end < 0 ? Buffer.alloc(0) : raw.subarray(end + gap);
   const headers = new Map<string, string[]>();
@@ -179,28 +260,38 @@ function splitHead(raw: Buffer): { headers: Map<string, string[]>; body: Buffer 
     const name = line.slice(0, at).trim().toLowerCase();
     // Header text is read as UTF-8 where it is raw (RFC 6532), and its encoded words decoded.
     const value = decodeWords(Buffer.from(line.slice(at + 1).trim(), "latin1").toString("utf8"));
-    headers.set(name, [...headers.get(name) ?? [], value]);
+    headers.set(name, [...(headers.get(name) ?? []), value]);
   }
   return { headers, body };
 }
 
 function decodeBody(body: Buffer, encoding: string | undefined): Buffer {
   switch ((encoding ?? "").trim().toLowerCase()) {
-    case "base64": return Buffer.from(body.toString("latin1").replace(/[^A-Za-z0-9+/=]/g, ""), "base64");
+    case "base64":
+      return Buffer.from(body.toString("latin1").replace(/[^A-Za-z0-9+/=]/g, ""), "base64");
     case "quoted-printable": {
       const text = body.toString("latin1").replace(/=\r?\n/g, "");
-      return Buffer.from(text.replace(/=([0-9A-Fa-f]{2})/g, (_hex, code: string) => String.fromCharCode(Number.parseInt(code, 16))), "latin1");
+      return Buffer.from(
+        text.replace(/=([0-9A-Fa-f]{2})/g, (_hex, code: string) => String.fromCharCode(Number.parseInt(code, 16))),
+        "latin1",
+      );
     }
-    default: return body;
+    default:
+      return body;
   }
 }
 
 export const MAX_MIME_DEPTH = 32;
 
 /** Use the same leaf classification for a provider's list and the message-scoped download. */
-export function mimeFileName(type: string, disposition: string | undefined, name: string | undefined): string | undefined {
+export function mimeFileName(
+  type: string,
+  disposition: string | undefined,
+  name: string | undefined,
+): string | undefined {
   if (name) return name;
-  if (disposition === "attachment" || (type && !type.startsWith("text/"))) return type === "message/rfc822" ? "message.eml" : "attachment";
+  if (disposition === "attachment" || (type && !type.startsWith("text/")))
+    return type === "message/rfc822" ? "message.eml" : "attachment";
   return undefined;
 }
 
@@ -222,7 +313,9 @@ export function parseMessage(raw: Uint8Array): ParsedMessage {
       if (!boundary) return;
       const text = partBody.toString("latin1");
       const marker = `--${boundary}`;
-      const pieces = text.split(new RegExp(`(?:^|\\r?\\n)${marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:--)?[ \\t]*(?:\\r?\\n|$)`));
+      const pieces = text.split(
+        new RegExp(`(?:^|\\r?\\n)${marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:--)?[ \\t]*(?:\\r?\\n|$)`),
+      );
       pieces.slice(1).forEach((piece, index) => {
         if (!piece.trim()) return;
         const inner = splitHead(Buffer.from(piece, "latin1"));
@@ -230,35 +323,58 @@ export function parseMessage(raw: Uint8Array): ParsedMessage {
       });
       return;
     }
-    const name = mimeFileName(type.value, disposition.value, disposition.params.get("filename") ?? type.params.get("name"));
+    const name = mimeFileName(
+      type.value,
+      disposition.value,
+      disposition.params.get("filename") ?? type.params.get("name"),
+    );
     const decoded = decodeBody(partBody, partHeaders.get("content-transfer-encoding")?.[0]);
     const cid = partHeaders.get("content-id")?.[0]?.trim().replace(/^<|>$/g, "");
     if (name) {
       const inline = disposition.value !== "attachment" && Boolean(cid);
       attachments.push({
-        part: path || "1", blobId: path || "1", name, type: type.value || "application/octet-stream",
-        size: decoded.byteLength, bytes: new Uint8Array(decoded), ...(cid ? { cid } : {}), ...(inline ? { inline: true } : {}),
+        part: path || "1",
+        blobId: path || "1",
+        name,
+        type: type.value || "application/octet-stream",
+        size: decoded.byteLength,
+        bytes: new Uint8Array(decoded),
+        ...(cid ? { cid } : {}),
+        ...(inline ? { inline: true } : {}),
       });
       return;
     }
     if (type.value === "text/html") htmls.push(decodeCharset(decoded, type.params.get("charset")));
-    else if (type.value.startsWith("text/") || !type.value) texts.push(decodeCharset(decoded, type.params.get("charset")));
+    else if (type.value.startsWith("text/") || !type.value)
+      texts.push(decodeCharset(decoded, type.params.get("charset")));
   };
   walk(headers, body, "", 0);
-  const text = texts.length ? texts.join("\n").replace(/\r\n/g, "\n").trim() : htmls.length ? textOfHtml(htmls.join("\n")) : "";
-  return { headers, header: (name) => headers.get(name.toLowerCase())?.[0], text, ...(htmls.length ? { html: htmls.join("\n") } : {}), attachments };
+  const text = texts.length
+    ? texts.join("\n").replace(/\r\n/g, "\n").trim()
+    : htmls.length
+      ? textOfHtml(htmls.join("\n"))
+      : "";
+  return {
+    headers,
+    header: (name) => headers.get(name.toLowerCase())?.[0],
+    text,
+    ...(htmls.length ? { html: htmls.join("\n") } : {}),
+    attachments,
+  };
 }
 
 /** The addresses of a header such as To, in lower case: `Name <a@b>` and bare `a@b` alike. */
 export function addressesOf(value: string | undefined): string[] {
   if (!value) return [];
   const found: string[] = [];
-  for (const match of value.matchAll(/<([^<>\s]+@[^<>\s]+)>|([^\s<>,;:"]+@[^\s<>,;:"]+)/g)) found.push((match[1] ?? match[2]).toLowerCase());
+  for (const match of value.matchAll(/<([^<>\s]+@[^<>\s]+)>|([^\s<>,;:"]+@[^\s<>,;:"]+)/g))
+    found.push((match[1] ?? match[2]).toLowerCase());
   return [...new Set(found)];
 }
 
 /** Message-IDs as a header lists them, without their angle brackets. */
-export const messageIdsOf = (value: string | undefined) => [...(value ?? "").matchAll(/<([^<>]+)>/g)].map((match) => match[1]);
+export const messageIdsOf = (value: string | undefined) =>
+  [...(value ?? "").matchAll(/<([^<>]+)>/g)].map((match) => match[1]);
 
 /** The start of a text, as a list shows it. */
 export const previewOf = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 200);

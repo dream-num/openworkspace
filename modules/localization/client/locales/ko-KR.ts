@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "이 기기의 시간대 사용",
   "localization.suggestion": "이 기기의 추천 설정은 {values}입니다.",
   "localization.useSuggestion": "기기 추천 설정 사용",
-  "localization.locked": "{by, select, department {부서에서 잠갔습니다.} group {그룹 정책에 따라 잠겼습니다.} other {조직에서 잠갔습니다.}} {reason}",
+  "localization.locked":
+    "{by, select, department {부서에서 잠갔습니다.} group {그룹 정책에 따라 잠겼습니다.} other {조직에서 잠갔습니다.}} {reason}",
   "localization.inherit": "조직 기본값 사용",
   "localization.source.default": "제품 설정에서 상속",
   "localization.source.language": "인터페이스 언어를 따름",
@@ -30,7 +31,8 @@ export default {
   "localization.conflict": "페이지를 연 후 설정이 변경되었습니다. 다시 저장하기 전에 새로고침하세요.",
   "localization.reload": "설정 새로고침",
   "localization.packs.title": "언어 팩",
-  "localization.packs.lead": "구성원에게 기본 번역보다 조직의 인터페이스 문구를 우선 표시합니다. 제품 이름 등 일부만 변경하거나, 배포 환경에서 언어 팩을 관리하는 경우 언어 전체의 번역을 제공할 수 있습니다.",
+  "localization.packs.lead":
+    "구성원에게 기본 번역보다 조직의 인터페이스 문구를 우선 표시합니다. 제품 이름 등 일부만 변경하거나, 배포 환경에서 언어 팩을 관리하는 경우 언어 전체의 번역을 제공할 수 있습니다.",
   "localization.packs.loading": "언어 팩을 불러오는 중입니다.",
   "localization.packs.mode.bundled": "기본 제공 팩을 사용하면 조직에서 검토가 끝난 언어의 번역을 수정할 수 있습니다.",
   "localization.packs.mode.managed": "관리형 팩을 사용하면 조직에서 검토 대기 중인 언어의 번역도 게시할 수 있습니다.",
@@ -46,11 +48,13 @@ export default {
   "localization.packs.manage": "관리",
   "localization.packs.open": "{language} 팩 관리",
   "localization.packs.needsManaged": "관리형 언어 팩 필요",
-  "localization.packs.languageLead": "여기에 게시한 문구는 이 언어를 사용하는 조직 구성원에게 기본 문구보다 우선 표시됩니다. 번역마다 영어 원문이 저장됩니다. 새 릴리스에서 원문이 변경되면 번역을 업데이트할 때까지 표시되지 않습니다.",
+  "localization.packs.languageLead":
+    "여기에 게시한 문구는 이 언어를 사용하는 조직 구성원에게 기본 문구보다 우선 표시됩니다. 번역마다 영어 원문이 저장됩니다. 새 릴리스에서 원문이 변경되면 번역을 업데이트할 때까지 표시되지 않습니다.",
   "localization.packs.coverage": "번역률",
   "localization.packs.current": "버전 {version}, 게시일 {when}",
   "localization.packs.notPublished": "조직에서 이 언어의 팩을 게시하지 않았습니다.",
-  "localization.packs.counts": "이 릴리스의 메시지 {total}개 중 번역 {translated}개, 검토 완료 {reviewed}개, 업데이트 필요 {stale}개",
+  "localization.packs.counts":
+    "이 릴리스의 메시지 {total}개 중 번역 {translated}개, 검토 완료 {reviewed}개, 업데이트 필요 {stale}개",
   "localization.packs.texts": "문구",
   "localization.packs.messageId": "메시지 ID",
   "localization.packs.text": "문구",
@@ -99,7 +103,8 @@ export default {
   "localization.packs.restoreVersion": "버전 {version} 다시 게시",
   "localization.learning.title": "AI 학습 데이터 안내",
   "localization.learning.contentOn": "소속 부서의 다음 앱에서 콘텐츠 수집을 사용하도록 설정했습니다: {apps}.",
-  "localization.learning.contentOff": "소속 부서의 콘텐츠 수집이 꺼져 있습니다. 거부하지 않으면 워크플로 구조에 관한 정보만 수집됩니다.",
+  "localization.learning.contentOff":
+    "소속 부서의 콘텐츠 수집이 꺼져 있습니다. 거부하지 않으면 워크플로 구조에 관한 정보만 수집됩니다.",
   "localization.learning.optOutContent": "모델 학습을 위한 콘텐츠 수집 거부",
   "localization.learning.optOutStructure": "워크플로 구조만 수집하는 것도 거부",
   "localization.learning.requestErasure": "내 학습 데이터 삭제",
@@ -112,5 +117,5 @@ export default {
   "localization.startPage.useOrganization": "조직 시작 페이지 사용",
   "localization.startPage.saved": "시작 페이지 설정을 저장했습니다.",
   "localization.app.settings.name": "설정",
-  "localization.admin.localization.packs.name": "언어 팩"
+  "localization.admin.localization.packs.name": "언어 팩",
 };

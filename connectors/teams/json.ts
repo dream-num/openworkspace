@@ -1,6 +1,7 @@
 import type { PlatformCredentials } from "@open-workspace/core/chat-platform";
 
-export const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+export const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 export const id = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 
 export function parsed(text: string): Record<string, unknown> | undefined {

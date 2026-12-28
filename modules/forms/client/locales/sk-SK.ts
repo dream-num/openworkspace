@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Hlavička formulára",
   "forms.header.hint": "Tento obrázok sa zobrazí nad názvom a v miniatúrach formulára.",
-  "forms.header.external": "Hlavička používa externý obrázok. Ak ho chcete skopírovať do miniatúr, vyberte Ďalšie možnosti → Z adresy URL.",
+  "forms.header.external":
+    "Hlavička používa externý obrázok. Ak ho chcete skopírovať do miniatúr, vyberte Ďalšie možnosti → Z adresy URL.",
   "forms.header.crop": "Formulár uloží celý obrázok. Výrez môžete upraviť tu alebo neskôr.",
   "forms.header.respondent": "Vo formulári",
   "forms.header.thumbnail": "Miniatúra",
@@ -198,7 +199,8 @@ export default {
   "forms.builder.changeArt": "Zmeniť hlavičku",
   "forms.builder.chooseArt": "Pridať hlavičku",
   "forms.builder.removeArt": "Odstrániť hlavičku",
-  "forms.gallery.summary": "{category} · {count, plural, one {# otázka} few {# otázky} many {# otázky} other {# otázok}}",
+  "forms.gallery.summary":
+    "{category} · {count, plural, one {# otázka} few {# otázky} many {# otázky} other {# otázok}}",
   "forms.home.aiDraftButton": "Vytvoriť návrh pomocou AI",
   "forms.home.aiPromptPlaceholder": "Opíšte formulár…",
   "forms.home.blankForm": "Prázdny formulár",
@@ -222,7 +224,8 @@ export default {
   "forms.publish.audienceLabel": "Kto môže odpovedať",
   "forms.publish.closeForm": "Zavrieť formulár",
   "forms.publish.closedNotice": "Formulár je zatvorený a záznamy odpovedí sú uzamknuté.",
-  "forms.publish.collaboratorsHint": "Spolupracovníci môžu upravovať otázky a zobrazovať odpovede podľa povolení na Disku.",
+  "forms.publish.collaboratorsHint":
+    "Spolupracovníci môžu upravovať otázky a zobrazovať odpovede podľa povolení na Disku.",
   "forms.publish.copyLink": "Kopírovať odkaz",
   "forms.publish.generatePrefill": "Vygenerovať predvyplnený odkaz",
   "forms.publish.includeDescendants": "Zahrnúť podriadené oddelenia",
@@ -230,10 +233,12 @@ export default {
   "forms.publish.manageCollaborators": "Spravovať editorov a čitateľov",
   "forms.publish.prefillFailed": "Predvyplnený odkaz sa nepodarilo vytvoriť.",
   "forms.publish.prefillHeading": "Predvyplnený odkaz",
-  "forms.publish.publicPolicyDisabledHint": "Verejné odkazy sú vypnuté zásadami organizácie. Správca ich môže zapnúť v časti Správa › Aplikácie › Formuláre.",
+  "forms.publish.publicPolicyDisabledHint":
+    "Verejné odkazy sú vypnuté zásadami organizácie. Správca ich môže zapnúť v časti Správa › Aplikácie › Formuláre.",
   "forms.publish.publishButton": "Zverejniť formulár",
   "forms.publish.publishedNotice": "Formulár bol zverejnený.",
-  "forms.publish.signInRequiredWarning": "Aktuálne nastavenia alebo otázky s nahrávaním súborov vyžadujú prihlásenie. Verejný prístup bude zamietnutý.",
+  "forms.publish.signInRequiredWarning":
+    "Aktuálne nastavenia alebo otázky s nahrávaním súborov vyžadujú prihlásenie. Verejný prístup bude zamietnutý.",
   "forms.publish.targetIdsLabel": "Cieľové ID (oddelené čiarkou)",
   "forms.publish.title": "Zverejniť a zdieľať",
   "forms.qtype.checkboxGrid": "Mriežka začiarkavacích políčok",
@@ -269,13 +274,15 @@ export default {
   "forms.responses.acceptingLabel": "Prijímať odpovede",
   "forms.responses.acceptingOff": "Prijímanie odpovedí je pozastavené.",
   "forms.responses.acceptingOn": "Prijímanie odpovedí je zapnuté.",
-  "forms.responses.aiNeedsText": "Pridajte otázku s krátkou odpoveďou alebo odsekom a získajte písomnú odpoveď na zhrnutie.",
+  "forms.responses.aiNeedsText":
+    "Pridajte otázku s krátkou odpoveďou alebo odsekom a získajte písomnú odpoveď na zhrnutie.",
   "forms.responses.aiSummarize": "Zhrnúť pomocou AI",
   "forms.responses.aiSummaryHeading": "Súhrn odpovedí od AI",
   "forms.responses.anonymousRespondent": "Anonymný respondent",
   "forms.responses.answeredCount": "Odpovedí: {count}",
   "forms.responses.avgScore": "Priemerné skóre: {score}",
-  "forms.responses.countHeading": "{count, plural, one {# odpoveď} few {# odpovede} many {# odpovede} other {# odpovedí}}",
+  "forms.responses.countHeading":
+    "{count, plural, one {# odpoveď} few {# odpovede} many {# odpovede} other {# odpovedí}}",
   "forms.responses.distributionChart": "Graf rozdelenia odpovedí",
   "forms.responses.empty": "Zatiaľ žiadne odpovede.",
   "forms.responses.gridRowHeader": "Riadok",
@@ -290,14 +297,16 @@ export default {
   "forms.responses.recordLocked": "Záznam je uzamknutý",
   "forms.responses.recordLockedDeleteHint": "Uzamknuté odpovede sa nedajú odstrániť.",
   "forms.responses.sheetLinked": "Počet odpovedí synchronizovaných s prepojenou tabuľkou: {count}.",
-  "forms.responses.smartTableOneWayHint": "Nové odpovede sa automaticky synchronizujú s prepojenou inteligentnou tabuľkou. Priame úpravy v tabuľke nemenia pôvodné záznamy odoslaných odpovedí na tomto mieste.",
+  "forms.responses.smartTableOneWayHint":
+    "Nové odpovede sa automaticky synchronizujú s prepojenou inteligentnou tabuľkou. Priame úpravy v tabuľke nemenia pôvodné záznamy odoslaných odpovedí na tomto mieste.",
   "forms.responses.statAvg": "Priemer: {value}",
   "forms.responses.statMax": "Max.: {value}",
   "forms.responses.statMin": "Min.: {value}",
   "forms.responses.tabIndividual": "Jednotlivo",
   "forms.responses.tabQuestion": "Otázka",
   "forms.responses.tabSummary": "Súhrn",
-  "forms.runner.anonymousBanner": "Anonymný interný formulár. Vašu totožnosť overíme, aby každý mohol odpovedať iba raz. Čitateľom odpovedí ju nikdy nezobrazíme.",
+  "forms.runner.anonymousBanner":
+    "Anonymný interný formulár. Vašu totožnosť overíme, aby každý mohol odpovedať iba raz. Čitateľom odpovedí ju nikdy nezobrazíme.",
   "forms.runner.challengeAnswerLabel": "Odpoveď na overovaciu otázku",
   "forms.runner.challengeFailed": "Overovaciu otázku sa nepodarilo načítať.",
   "forms.runner.challengeHeading": "Vyžaduje sa rýchle overenie",
@@ -321,7 +330,8 @@ export default {
   "forms.runner.uploadLimitSize": "Najviac {size} MB na súbor",
   "forms.runner.uploadLimitTypes": "Povolené typy: {types}",
   "forms.runner.uploadTooLarge": "Súbor „{name}“ prekračuje limit {size} MB.",
-  "forms.runner.uploadTooMany": "Nahrať môžete najviac {count, plural, one {# súbor} few {# súbory} other {# súborov}}.",
+  "forms.runner.uploadTooMany":
+    "Nahrať môžete najviac {count, plural, one {# súbor} few {# súbory} other {# súborov}}.",
   "forms.runner.uploadWrongType": "Typ súboru „{name}“ nie je povolený.",
   "forms.runner.uploading": "Nahráva sa…",
   "forms.runner.yourEmail": "Váš e-mail",
@@ -449,5 +459,5 @@ export default {
   "forms.share.manager": "Spravovať prístup k tabuľke",
   "forms.share.commenter": "Komentovať tabuľku",
   "forms.share.viewerHint": "Čítanie celej prepojenej tabuľky vrátane všetkých odpovedí.",
-  "forms.share.editorHint": "Úprava otázok a prepojenej tabuľky vrátane odpovedí."
+  "forms.share.editorHint": "Úprava otázok a prepojenej tabuľky vrátane odpovedí.",
 };

@@ -88,7 +88,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
           ...(pg ? { WORKSPACE_DATABASE: engine, WORKSPACE_DATABASE_URL: await pg.database() } : {}),
         },
         [...installed, fixture.module],
-      ).finally(() => { if (pg) t.after(() => pg.stop()); });
+      ).finally(() => {
+        if (pg) t.after(() => pg.stop());
+      });
       const { database } = server;
       const until = async <T>(read: () => Promise<T | undefined | false>, what: string): Promise<T> => {
         for (let tries = 0; tries < 300; tries++) {
@@ -110,19 +112,34 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
           const id = (name: string) => `${name}-${channel}-todos`;
           const session = (name: string) => server.person(id(name), "member", "default", 90 * DAY);
-          const ada = await session("ada"), bob = await session("bob"), carol = await session("carol"), lee = await session("lee");
-          assert.ok(await database.accounts.putAgentAccount({
-            workspace: "default", id: id("agent-ada"), person: id("ada"), name: `Mochi${channel}`, createdAt: Date.now(), updatedAt: Date.now(),
-          }));
+          const ada = await session("ada"),
+            bob = await session("bob"),
+            carol = await session("carol"),
+            lee = await session("lee");
+          assert.ok(
+            await database.accounts.putAgentAccount({
+              workspace: "default",
+              id: id("agent-ada"),
+              person: id("ada"),
+              name: `Mochi${channel}`,
+              createdAt: Date.now(),
+              updatedAt: Date.now(),
+            }),
+          );
 
           async function call(capability: string, input: object, who: Headers) {
             if (channel === "http") {
               const answer = await server.capability(capability, input, who);
               return { body: answer.body, error: answer.status >= 400 };
             }
-            const { result, error } = (await server.mcp("tools/call", { name: toolName(capability), arguments: input }, who)).body;
+            const { result, error } = (
+              await server.mcp("tools/call", { name: toolName(capability), arguments: input }, who)
+            ).body;
             if (!result) return { body: error, error: true };
-            return { body: result.isError ? result.structuredContent : JSON.parse(result.content[0].text), error: Boolean(result.isError) };
+            return {
+              body: result.isError ? result.structuredContent : JSON.parse(result.content[0].text),
+              error: Boolean(result.isError),
+            };
           }
           const ok = async <T>(capability: string, input: object, who: Headers) => {
             const { body, error } = await call(capability, input, who);
@@ -136,9 +153,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
           };
 
           // AGH-231: A space's task board exists without any agent; members add by hand; non-members are refused.
-          const conversation = (await ok<{ id: string }>("chat.conversation.create", {
-            kind: "space", name: `Sales ${channel}`, people: [id("bob"), id("carol")],
-          }, ada)).id;
+          const conversation = (
+            await ok<{ id: string }>(
+              "chat.conversation.create",
+              {
+                kind: "space",
+                name: `Sales ${channel}`,
+                people: [id("bob"), id("carol")],
+              },
+              ada,
+            )
+          ).id;
           const initial = await ok<BoardView>("chat.todos.board", { conversation }, carol);
           assert.equal(initial.list, `space:${conversation}`);
           assert.equal(initial.canCreate, true);
@@ -148,9 +173,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
           assert.equal((await refused("todos.item.list", { list: initial.list, view: "all" }, lee)).code, "not_found");
 
           // Carol adds a manual to-do on the space board; Bob sees it too, and deleting the space list is refused.
-          const manual = await ok<BoardItem & { version: number }>("todos.item.create", {
-            list: initial.list, title: "Prepare renewal deck", due: friday,
-          }, carol);
+          const manual = await ok<BoardItem & { version: number }>(
+            "todos.item.create",
+            {
+              list: initial.list,
+              title: "Prepare renewal deck",
+              due: friday,
+            },
+            carol,
+          );
           assert.equal(manual.owner.id, id("carol"));
           const bobsBoard = await ok<BoardView>("chat.todos.board", { conversation }, bob);
           assert.ok(bobsBoard.items.some((item) => item.id === manual.id));
@@ -162,59 +193,123 @@ for (const engine of ["sqlite", "postgres"] as const) {
           const mentions = [{ ref: { kind: "person", id: id("carol"), resource }, start: 0, length: text.length }];
           const ref = { workspace: "default", type: "todos.item", id: manual.id };
           const post = { conversation, text, mentions, links: [{ url: "#/tasks/item/" + manual.id, ref }] };
-          const message = await ok<Message & { links: { name: string; details: { canFollow: boolean } }[] }>("chat.message.send", post, bob);
+          const message = await ok<Message & { links: { name: string; details: { canFollow: boolean } }[] }>(
+            "chat.message.send",
+            post,
+            bob,
+          );
           assert.ok(!message.text.includes(manual.title));
           assert.equal(message.links[0].name, manual.title);
           assert.equal(message.links[0].details.canFollow, true);
-          assert.equal((await refused("chat.message.send", { ...post, links: [{ url: "#/tasks/item/other", ref }] }, bob)).code, "not_enabled");
+          assert.equal(
+            (await refused("chat.message.send", { ...post, links: [{ url: "#/tasks/item/other", ref }] }, bob)).code,
+            "not_enabled",
+          );
 
           // Following a task is personal, idempotent and never grants access to the original.
           const follow = { item: manual.id, following: true, message: message.id };
           const unrelated = await ok<Message>("chat.message.send", { conversation, text: "Unrelated note" }, bob);
-          assert.equal((await refused("todos.item.follow", { ...follow, message: unrelated.id }, bob)).code, "not_found");
-          const followed = await ok<BoardItem & { following: boolean; version: number }>("todos.item.follow", follow, bob);
+          assert.equal(
+            (await refused("todos.item.follow", { ...follow, message: unrelated.id }, bob)).code,
+            "not_found",
+          );
+          const followed = await ok<BoardItem & { following: boolean; version: number }>(
+            "todos.item.follow",
+            follow,
+            bob,
+          );
           assert.equal(followed.following, true);
           assert.equal(followed.version, manual.version);
-          assert.deepEqual(followed.source, { type: "chat.conversation", id: conversation, anchor: { kind: "message", id: message.id }, available: true });
+          assert.deepEqual(followed.source, {
+            type: "chat.conversation",
+            id: conversation,
+            anchor: { kind: "message", id: message.id },
+            available: true,
+          });
           assert.equal((await ok<BoardItem>("todos.item.get", { item: manual.id }, carol)).source, undefined);
           assert.equal(followed.owner.id, id("carol"));
           assert.equal((await ok<{ version: number }>("todos.item.follow", follow, bob)).version, followed.version);
-          assert.equal((await ok<{ following?: boolean }>("todos.item.get", { item: manual.id }, ada)).following, undefined);
+          assert.equal(
+            (await ok<{ following?: boolean }>("todos.item.get", { item: manual.id }, ada)).following,
+            undefined,
+          );
           assert.equal((await refused("todos.item.follow", follow, lee)).code, "not_found");
           assert.equal((await refused("todos.item.complete", { item: manual.id }, bob)).code, "forbidden");
-          assert.equal((await ok<{ following?: boolean }>("todos.item.follow", { ...follow, following: false }, bob)).following, undefined);
+          assert.equal(
+            (await ok<{ following?: boolean }>("todos.item.follow", { ...follow, following: false }, bob)).following,
+            undefined,
+          );
 
           const readChanges = async (person: string) => {
             const events = await database.work.outbox.list({
-              workspace: "default", type: "todos.item.following", limit: 100, reader: { kind: "person", id: id(person) },
+              workspace: "default",
+              type: "todos.item.following",
+              limit: 100,
+              reader: { kind: "person", id: id(person) },
             });
-            return events.map(event => event.data as { item: string; following: boolean })
-              .filter(data => data.item === manual.id).map(data => data.following).reverse();
+            return events
+              .map((event) => event.data as { item: string; following: boolean })
+              .filter((data) => data.item === manual.id)
+              .map((data) => data.following)
+              .reverse();
           };
           assert.deepEqual(await readChanges("bob"), [true, false]);
           assert.deepEqual(await readChanges("carol"), []);
 
           // A regular list can also be shared with a chat.conversation subject.
           const customList = await ok<{ id: string }>("todos.list.create", { title: `Shared ${channel}` }, ada);
-          await ok("todos.list.share", { list: customList.id, subject: { kind: "chat.conversation", id: conversation }, level: "read" }, ada);
-          assert.ok((await ok<{ id: string }[]>("todos.list.list", {}, bob)).some((entry) => entry.id === customList.id));
-          assert.ok(!(await ok<{ id: string }[]>("todos.list.list", {}, lee)).some((entry) => entry.id === customList.id));
+          await ok(
+            "todos.list.share",
+            { list: customList.id, subject: { kind: "chat.conversation", id: conversation }, level: "read" },
+            ada,
+          );
+          assert.ok(
+            (await ok<{ id: string }[]>("todos.list.list", {}, bob)).some((entry) => entry.id === customList.id),
+          );
+          assert.ok(
+            !(await ok<{ id: string }[]>("todos.list.list", {}, lee)).some((entry) => entry.id === customList.id),
+          );
 
           // Agent-only acts are never callable directly by people or programs over HTTP or MCP.
           for (const capability of ["chat.agent.todos.propose", "chat.agent.todos.remind", "chat.agent.todos.weekly"]) {
-            assert.equal((await call(capability, { conversation, message: "x", todo: "x", kind: "before_due", dueKey: friday, period: friday }, ada)).error, true);
+            assert.equal(
+              (
+                await call(
+                  capability,
+                  { conversation, message: "x", todo: "x", kind: "before_due", dueKey: friday, period: friday },
+                  ada,
+                )
+              ).error,
+              true,
+            );
           }
 
           // Appoint Mochi with the `todos` duty in managed mode.
           await ok("chat.agent.appoint", { conversation, duties: ["todos"] }, ada);
           await ok("chat.agent.mode.set", { conversation, mode: "managed" }, ada);
-          assert.equal((await ok<{ agent?: { todos?: true } }>("chat.conversation.get", { conversation }, bob)).agent?.todos, true);
+          assert.equal(
+            (await ok<{ agent?: { todos?: true } }>("chat.conversation.get", { conversation }, bob)).agent?.todos,
+            true,
+          );
 
           // Carol opts into private reminders so her manual task reminds her privately instead of in the thread.
-          assert.equal((await ok<{ remindInPrivate: boolean }>("chat.todos.preferences.set", { conversation, remindInPrivate: true }, carol)).remindInPrivate, true);
+          assert.equal(
+            (
+              await ok<{ remindInPrivate: boolean }>(
+                "chat.todos.preferences.set",
+                { conversation, remindInPrivate: true },
+                carol,
+              )
+            ).remindInPrivate,
+            true,
+          );
 
           // HAT-84 (AGH-230): Bob writes a commitment; Mochi proposes a pending to-do to Bob alone.
-          const commitment = await ok<Message>("chat.message.send", { conversation, text: "I'll send the quote on Friday" }, bob);
+          const commitment = await ok<Message>(
+            "chat.message.send",
+            { conversation, text: "I'll send the quote on Friday" },
+            bob,
+          );
           const proposed = await until(async () => {
             const view = await ok<BoardView>("chat.todos.board", { conversation }, bob);
             return view.pending.length === 1 ? view.pending[0] : undefined;
@@ -237,15 +332,26 @@ for (const engine of ["sqlite", "postgres"] as const) {
           assert.equal(confirmed.state, "open");
           const carolAfterConfirm = await ok<BoardView>("chat.todos.board", { conversation }, carol);
           assert.ok(carolAfterConfirm.items.some((item) => item.id === proposed.id && item.state === "open"));
-          const bobTodos = await ok<{ items: BoardItem[] }>("todos.item.list", { list: initial.list, view: "all" }, bob);
+          const bobTodos = await ok<{ items: BoardItem[] }>(
+            "todos.item.list",
+            { list: initial.list, view: "all" },
+            bob,
+          );
           assert.ok(bobTodos.items.some((item) => item.id === proposed.id && item.state === "open"));
 
           // HAT-85 (AGH-232): Before-due reminder arrives ONCE in Bob's thread; Carol's reminder goes in private.
-          const threadMessages = async (who: Headers) => (await ok<{ messages: Message[] }>("chat.message.list", { conversation, thread: commitment.id }, who)).messages;
+          const threadMessages = async (who: Headers) =>
+            (await ok<{ messages: Message[] }>("chat.message.list", { conversation, thread: commitment.id }, who))
+              .messages;
           offset += fridayMorning - Date.now();
           const beforeCard = await until(async () => {
             const msgs = await threadMessages(bob);
-            return msgs.find((msg) => msg.sender.kind === "app" && msg.todoReminder?.todo === proposed.id && msg.todoReminder.kind === "before_due");
+            return msgs.find(
+              (msg) =>
+                msg.sender.kind === "app" &&
+                msg.todoReminder?.todo === proposed.id &&
+                msg.todoReminder.kind === "before_due",
+            );
           }, "before-due reminder in Bob's thread");
           assert.equal(beforeCard.todoReminder?.state, "open");
           assert.equal(beforeCard.todoReminder?.canComplete, true);
@@ -263,7 +369,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
           offset += saturdayMidnight - Date.now();
           const overdueCard = await until(async () => {
             const msgs = await threadMessages(bob);
-            return msgs.find((msg) => msg.sender.kind === "app" && msg.todoReminder?.todo === proposed.id && msg.todoReminder.kind === "overdue");
+            return msgs.find(
+              (msg) =>
+                msg.sender.kind === "app" &&
+                msg.todoReminder?.todo === proposed.id &&
+                msg.todoReminder.kind === "overdue",
+            );
           }, "overdue reminder in Bob's thread");
           assert.equal(overdueCard.todoReminder?.state, "open");
           await wait(300);
@@ -290,7 +401,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
           assert.equal(updatedCard?.todoReminder?.canComplete, false);
 
           // Replying "done" in the reminder's thread as the owner also completes the to-do.
-          const secondCommitment = await ok<Message>("chat.message.send", { conversation, text: "I'll share the invoice on Friday" }, bob);
+          const secondCommitment = await ok<Message>(
+            "chat.message.send",
+            { conversation, text: "I'll share the invoice on Friday" },
+            bob,
+          );
           const secondPending = await until(async () => {
             const view = await ok<BoardView>("chat.todos.board", { conversation }, bob);
             return view.pending.find((item) => item.source?.anchor?.id === secondCommitment.id);
@@ -299,7 +414,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
           const secondDue = secondPending.due!.date;
           offset += Date.parse(`${secondDue}T09:00:05.000Z`) - Date.now();
           await until(async () => {
-            const msgs = (await ok<{ messages: Message[] }>("chat.message.list", { conversation, thread: secondCommitment.id }, bob)).messages;
+            const msgs = (
+              await ok<{ messages: Message[] }>("chat.message.list", { conversation, thread: secondCommitment.id }, bob)
+            ).messages;
             return msgs.find((msg) => msg.sender.kind === "app" && msg.todoReminder?.todo === secondPending.id);
           }, "reminder for second to-do");
           await ok("chat.message.send", { conversation, thread: secondCommitment.id, text: "Done!" }, bob);
@@ -317,10 +434,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
           await ok("todos.item.follow", { item: manual.id, following: true }, carol);
           await ok("chat.member.remove", { conversation, user: id("carol") }, ada);
           assert.equal((await refused("todos.item.get", { item: proposed.id }, carol)).code, "not_found");
-          assert.equal((await ok<{ following?: boolean }>("todos.item.follow", { item: manual.id, following: false }, carol)).following, undefined);
-          assert.equal((await refused("todos.item.follow", { item: manual.id, following: true }, carol)).code, "not_found");
+          assert.equal(
+            (await ok<{ following?: boolean }>("todos.item.follow", { item: manual.id, following: false }, carol))
+              .following,
+            undefined,
+          );
+          assert.equal(
+            (await refused("todos.item.follow", { item: manual.id, following: true }, carol)).code,
+            "not_found",
+          );
           assert.equal((await refused("chat.todos.board", { conversation }, carol)).code, "not_found");
-          assert.equal((await refused("todos.item.list", { list: initial.list, view: "all" }, carol)).code, "not_found");
+          assert.equal(
+            (await refused("todos.item.list", { list: initial.list, view: "all" }, carol)).code,
+            "not_found",
+          );
         });
       }
     },
@@ -352,7 +479,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
           ...(pg ? { WORKSPACE_DATABASE: engine, WORKSPACE_DATABASE_URL: await pg.database() } : {}),
         },
         [...installed, fixture.module],
-      ).finally(() => { if (pg) t.after(() => pg.stop()); });
+      ).finally(() => {
+        if (pg) t.after(() => pg.stop());
+      });
       const { database } = server;
       const until = async <T>(read: () => Promise<T | undefined | false>, what: string): Promise<T> => {
         for (let tries = 0; tries < 300; tries++) {
@@ -377,21 +506,35 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
           const id = (name: string) => `${name}-${channel}-weekly`;
           const session = (name: string) => server.person(id(name), "member", "default", 90 * DAY);
-          const ada = await session("ada"), bob = await session("bob"), carol = await session("carol");
+          const ada = await session("ada"),
+            bob = await session("bob"),
+            carol = await session("carol");
           const agentId = id("agent-ada");
           const agentName = `Mochi${channel}W`;
-          assert.ok(await database.accounts.putAgentAccount({
-            workspace: "default", id: agentId, person: id("ada"), name: agentName, createdAt: Date.now(), updatedAt: Date.now(),
-          }));
+          assert.ok(
+            await database.accounts.putAgentAccount({
+              workspace: "default",
+              id: agentId,
+              person: id("ada"),
+              name: agentName,
+              createdAt: Date.now(),
+              updatedAt: Date.now(),
+            }),
+          );
 
           async function call(capability: string, input: object, who: Headers) {
             if (channel === "http") {
               const answer = await server.capability(capability, input, who);
               return { body: answer.body, error: answer.status >= 400 };
             }
-            const { result, error } = (await server.mcp("tools/call", { name: toolName(capability), arguments: input }, who)).body;
+            const { result, error } = (
+              await server.mcp("tools/call", { name: toolName(capability), arguments: input }, who)
+            ).body;
             if (!result) return { body: error, error: true };
-            return { body: result.isError ? result.structuredContent : JSON.parse(result.content[0].text), error: Boolean(result.isError) };
+            return {
+              body: result.isError ? result.structuredContent : JSON.parse(result.content[0].text),
+              error: Boolean(result.isError),
+            };
           }
           const ok = async <T>(capability: string, input: object, who: Headers) => {
             const { body, error } = await call(capability, input, who);
@@ -399,12 +542,28 @@ for (const engine of ["sqlite", "postgres"] as const) {
             return body as T;
           };
 
-          const conversation = (await ok<{ id: string }>("chat.conversation.create", {
-            kind: "space", name: `Weekly ${channel}`, people: [id("bob"), id("carol")],
-          }, ada)).id;
+          const conversation = (
+            await ok<{ id: string }>(
+              "chat.conversation.create",
+              {
+                kind: "space",
+                name: `Weekly ${channel}`,
+                people: [id("bob"), id("carol")],
+              },
+              ada,
+            )
+          ).id;
           const board = await ok<BoardView>("chat.todos.board", { conversation }, bob);
-          const bobsOverdue = await ok<BoardItem>("todos.item.create", { list: board.list, title: "Sign the contract", due: yesterday }, bob);
-          const carolsOpen = await ok<BoardItem>("todos.item.create", { list: board.list, title: "Draft launch notes", due: nextWednesday }, carol);
+          const bobsOverdue = await ok<BoardItem>(
+            "todos.item.create",
+            { list: board.list, title: "Sign the contract", due: yesterday },
+            bob,
+          );
+          const carolsOpen = await ok<BoardItem>(
+            "todos.item.create",
+            { list: board.list, title: "Draft launch notes", due: nextWednesday },
+            carol,
+          );
 
           await ok("chat.agent.appoint", { conversation, duties: ["todos"] }, ada);
           await ok("chat.agent.mode.set", { conversation, mode: "managed" }, ada);
@@ -413,7 +572,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
           offset += mondayNine - Date.now();
           const weeklyMsg = await until(async () => {
             const msgs = (await ok<{ messages: Message[] }>("chat.message.list", { conversation }, bob)).messages;
-            return msgs.find((msg) => msg.sender.kind === "app" && msg.text.startsWith(`Open tasks · ${date.format(Date.parse(monday))}`));
+            return msgs.find(
+              (msg) =>
+                msg.sender.kind === "app" && msg.text.startsWith(`Open tasks · ${date.format(Date.parse(monday))}`),
+            );
           }, "Monday weekly list of open items");
           assert.ok(weeklyMsg.text.includes("Sign the contract"), weeklyMsg.text);
           assert.ok(weeklyMsg.text.includes(`Overdue since ${date.format(Date.parse(yesterday))}`), weeklyMsg.text);
@@ -424,24 +586,43 @@ for (const engine of ["sqlite", "postgres"] as const) {
           await ok("todos.item.complete", { item: carolsOpen.id }, carol);
           offset += nextMondayNine - Date.now();
           await wait(600);
-          const allWeekly = (await ok<{ messages: Message[] }>("chat.message.list", { conversation }, bob)).messages
-            .filter((msg) => msg.sender.kind === "app" && msg.text.startsWith("Open tasks · "));
+          const allWeekly = (
+            await ok<{ messages: Message[] }>("chat.message.list", { conversation }, bob)
+          ).messages.filter((msg) => msg.sender.kind === "app" && msg.text.startsWith("Open tasks · "));
           assert.equal(allWeekly.length, 1);
 
           // Switch to mentioned mode: a commitment without a mention proposes nothing; mentioning the agent proposes it (HAT-87).
           await ok("chat.agent.mode.set", { conversation, mode: "mentioned" }, ada);
-          const unmentioned = await ok<Message>("chat.message.send", { conversation, text: "I'll review the budget on Friday" }, bob);
+          const unmentioned = await ok<Message>(
+            "chat.message.send",
+            { conversation, text: "I'll review the budget on Friday" },
+            bob,
+          );
           await wait(400);
           assert.equal((await ok<BoardView>("chat.todos.board", { conversation }, bob)).pending.length, 0);
 
           // Carol mentions @Mochi in Bob's thread to track it -> Mochi proposes it to Bob (the commitment's owner).
           const mentionText = `@${agentName} please track this`;
-          await ok("chat.message.send", {
-            conversation,
-            thread: unmentioned.id,
-            text: mentionText,
-            mentions: [{ start: 0, length: agentName.length + 1, ref: { kind: "agent", id: agentId, resource: { workspace: "default", type: "chat.conversation", id: conversation } } }],
-          }, carol);
+          await ok(
+            "chat.message.send",
+            {
+              conversation,
+              thread: unmentioned.id,
+              text: mentionText,
+              mentions: [
+                {
+                  start: 0,
+                  length: agentName.length + 1,
+                  ref: {
+                    kind: "agent",
+                    id: agentId,
+                    resource: { workspace: "default", type: "chat.conversation", id: conversation },
+                  },
+                },
+              ],
+            },
+            carol,
+          );
           const promptedProposal = await until(async () => {
             const view = await ok<BoardView>("chat.todos.board", { conversation }, bob);
             return view.pending.find((item) => item.source?.anchor?.id === unmentioned.id);

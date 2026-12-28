@@ -62,7 +62,10 @@ export function isFormulaInjectionRisk(value: string): boolean {
  * Parses RFC 4180 CSV text (including UTF-8 BOM, CRLF/LF newlines, and quoted fields with escaped `""`).
  * Returns header names (normalized lowercase, trimmed) and rows of cell strings, or an error string.
  */
-export function parseCsvTable(input: string, explain?: (issue: "quote" | "unterminated" | "empty") => string): { headers: string[]; rows: string[][] } | { error: string } {
+export function parseCsvTable(
+  input: string,
+  explain?: (issue: "quote" | "unterminated" | "empty") => string,
+): { headers: string[]; rows: string[][] } | { error: string } {
   const text = input.startsWith("\uFEFF") ? input.slice(1) : input;
   const records: string[][] = [];
   let row: string[] = [];
@@ -71,9 +74,9 @@ export function parseCsvTable(input: string, explain?: (issue: "quote" | "unterm
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     if (inQuotes) {
-      if (ch === "\"") {
-        if (text[i + 1] === "\"") {
-          cell += "\"";
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
           i++;
         } else {
           inQuotes = false;
@@ -83,7 +86,7 @@ export function parseCsvTable(input: string, explain?: (issue: "quote" | "unterm
       }
       continue;
     }
-    if (ch === "\"") {
+    if (ch === '"') {
       if (cell.length > 0) return { error: explain?.("quote") ?? "Unexpected quote inside unquoted CSV field." };
       inQuotes = true;
     } else if (ch === ",") {
@@ -102,8 +105,14 @@ export function parseCsvTable(input: string, explain?: (issue: "quote" | "unterm
   if (inQuotes) return { error: explain?.("unterminated") ?? "Unterminated quoted field in CSV." };
   row.push(cell);
   if (row.some((entry) => entry.trim().length > 0)) records.push(row);
-  if (records.length === 0) return { error: explain?.("empty") ?? "CSV must include a header row and at least one data row." };
-  const headers = records[0].map((header) => header.trim().toLowerCase().replace(/[\s-]+/g, "_"));
+  if (records.length === 0)
+    return { error: explain?.("empty") ?? "CSV must include a header row and at least one data row." };
+  const headers = records[0].map((header) =>
+    header
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, "_"),
+  );
   return { headers, rows: records.slice(1) };
 }
 
@@ -143,16 +152,42 @@ export const memberCsvImportCapability: CapabilityDefinition = {
     additionalProperties: false,
     required: ["csv"],
     properties: {
-      csv: { type: "string", minLength: 1, maxLength: CSV_IMPORT_MAX_BYTES, description: "RFC 4180 CSV content with header row." },
-      dryRun: { type: "boolean", description: "When true, validates and previews changes without modifying the database (default true)." },
-      createDepartments: { type: "boolean", description: "When true, creates missing department paths referenced in the CSV (default true)." },
-      createGroups: { type: "boolean", description: "When true, creates missing groups referenced in the CSV (default true)." },
+      csv: {
+        type: "string",
+        minLength: 1,
+        maxLength: CSV_IMPORT_MAX_BYTES,
+        description: "RFC 4180 CSV content with header row.",
+      },
+      dryRun: {
+        type: "boolean",
+        description: "When true, validates and previews changes without modifying the database (default true).",
+      },
+      createDepartments: {
+        type: "boolean",
+        description: "When true, creates missing department paths referenced in the CSV (default true).",
+      },
+      createGroups: {
+        type: "boolean",
+        description: "When true, creates missing groups referenced in the CSV (default true).",
+      },
     },
   },
   output: {
     type: "object",
     additionalProperties: false,
-    required: ["dryRun", "totalRows", "created", "updated", "suspended", "reactivated", "unchanged", "errors", "departmentsCreated", "groupsCreated", "rows"],
+    required: [
+      "dryRun",
+      "totalRows",
+      "created",
+      "updated",
+      "suspended",
+      "reactivated",
+      "unchanged",
+      "errors",
+      "departmentsCreated",
+      "groupsCreated",
+      "rows",
+    ],
     properties: {
       dryRun: { type: "boolean" },
       totalRows: { type: "integer" },

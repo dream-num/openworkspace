@@ -10,7 +10,8 @@ import { isBuiltinMedia, isBuiltinRoom, isBuiltinSyncToken } from "./builtin.ts"
  */
 
 const NOT_CONFIGURED_REASON = "No message server is set for Chat in this organization.";
-const NOT_CONFIGURED_MESSAGE = "Chat has no message server in this organization. An administrator sets one in Admin › Apps › Chat.";
+const NOT_CONFIGURED_MESSAGE =
+  "Chat has no message server in this organization. An administrator sets one in Admin › Apps › Chat.";
 
 function notConfigured(): never {
   throw new WorkspaceError("not_configured", NOT_CONFIGURED_MESSAGE);
@@ -83,7 +84,7 @@ export function routingChatProvider(options: {
     },
     async readPreviews(workspace, events) {
       if (![...events.values()].every(isBuiltinRoom)) return undefined;
-      if (await backend(workspace) === "none") notConfigured();
+      if ((await backend(workspace)) === "none") notConfigured();
       return builtin.readPreviews?.(workspace, events);
     },
     async read(workspace, room, eventIds) {
@@ -93,7 +94,8 @@ export function routingChatProvider(options: {
       const active = await backend(workspace);
       if (active === "none") notConfigured();
       if (active !== "matrix") return readProviderRooms(builtin, workspace, rooms);
-      const local = new Map<string, string[]>(), remote = new Map<string, string[]>();
+      const local = new Map<string, string[]>(),
+        remote = new Map<string, string[]>();
       for (const [room, ids] of rooms) (isBuiltinRoom(room) ? local : remote).set(room, ids);
       const found = await readProviderRooms(builtin, workspace, local);
       for (const [room, events] of await readProviderRooms(matrix, workspace, remote)) found.set(room, events);

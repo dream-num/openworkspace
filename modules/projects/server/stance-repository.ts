@@ -102,7 +102,10 @@ export interface DecisionStancesRepository {
     sourceIdPrefix: string,
   ): Promise<StoredDecisionStanceProposal[]>;
   listProposalsForDecision(workspaceId: string, decisionId: string): Promise<StoredDecisionStanceProposal[]>;
-  listAllProposals(workspaceId: string, filter?: { from?: number; to?: number }): Promise<StoredDecisionStanceProposal[]>;
+  listAllProposals(
+    workspaceId: string,
+    filter?: { from?: number; to?: number },
+  ): Promise<StoredDecisionStanceProposal[]>;
 
   insertStance(stance: StoredDecisionStance): Promise<void>;
   /**
@@ -221,7 +224,9 @@ export function memoryDecisionStancesRepository(): DecisionStancesRepository {
 
     async listProposalsBySourcePrefix(workspaceId, sourceKind, sourceIdPrefix) {
       return [...proposals.values()]
-        .filter((p) => p.workspaceId === workspaceId && p.sourceKind === sourceKind && p.sourceId.startsWith(sourceIdPrefix))
+        .filter(
+          (p) => p.workspaceId === workspaceId && p.sourceKind === sourceKind && p.sourceId.startsWith(sourceIdPrefix),
+        )
         .sort((a, b) => a.proposedAt - b.proposedAt || a.id.localeCompare(b.id))
         .map((p) => structuredClone(p));
     },

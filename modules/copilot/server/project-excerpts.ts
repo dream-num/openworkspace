@@ -52,5 +52,7 @@ export function sourceQuotes(source: Record<string, unknown>, terms: Set<string>
   if (!Array.isArray(source.messages)) return [];
   return source.messages.flatMap(({ text, author, href }) =>
     typeof text === "string" && text.trim() && typeof href === "string" && href.startsWith("#/")
-      ? [{ ...preview(text, terms, 480), href, ...(typeof author === "string" && { author }) }] : []);
+      ? [{ ...preview(text, terms, 480), href, ...(typeof author === "string" && { author }) }]
+      : [],
+  );
 }

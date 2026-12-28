@@ -64,7 +64,9 @@ test("transcriptSegmentHref and parseTranscriptSegmentRoute round-trip both tran
     quote: anchor.quote,
   });
 
-  const fileQuery = parseRecordingFileAnchorQuery("#/file/rec-1?segment=mic-1%3A1&startMs=5250&transcriptRevision=2&quote=Approved");
+  const fileQuery = parseRecordingFileAnchorQuery(
+    "#/file/rec-1?segment=mic-1%3A1&startMs=5250&transcriptRevision=2&quote=Approved",
+  );
   assert.deepEqual(fileQuery, {
     segmentId: "mic-1:1",
     startMs: 5_250,
@@ -145,7 +147,9 @@ test("parseTranscriptSegmentRoute handles malformed percent-encoding safely and 
   assert.equal([...parsed.quote.exact].length, URL_QUOTE_EXACT_MAX_CHARS);
   assert.equal(parsed.quote.exact, "🎉".repeat(URL_QUOTE_EXACT_MAX_CHARS));
 
-  const longFileQuery = parseRecordingFileAnchorQuery(`#/file/rec-1?segment=mic-1%3A0&quote=${encodeURIComponent(longQuote)}`);
+  const longFileQuery = parseRecordingFileAnchorQuery(
+    `#/file/rec-1?segment=mic-1%3A0&quote=${encodeURIComponent(longQuote)}`,
+  );
   assert.ok(longFileQuery?.quote);
   assert.equal([...longFileQuery.quote.exact].length, URL_QUOTE_EXACT_MAX_CHARS);
 });
@@ -204,12 +208,17 @@ test("loadTranscriptSegmentAnchor falls back to Step 3 changed_readonly and pres
   };
 
   const originalFetch = globalThis.fetch;
-  t.after(() => { globalThis.fetch = originalFetch; });
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+  });
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
-    const body = typeof init?.body === "string" ? JSON.parse(init.body) as Record<string, unknown> : {};
+    const body = typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
     if (url.endsWith("/capabilities/knowledge.passage.get")) {
-      return new Response(JSON.stringify(latestPassage), { status: 200, headers: { "content-type": "application/json" } });
+      return new Response(JSON.stringify(latestPassage), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
     }
     if (url.endsWith("/capabilities/transcription.transcript.get")) {
       const requested = body.revision === 1 ? rev1 : rev2;
@@ -218,7 +227,10 @@ test("loadTranscriptSegmentAnchor falls back to Step 3 changed_readonly and pres
     if (url.endsWith("/capabilities/recording.recording.get")) {
       return new Response(JSON.stringify(recording), { status: 200, headers: { "content-type": "application/json" } });
     }
-    return new Response(JSON.stringify({ code: "not_found", message: "Not found" }), { status: 404, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify({ code: "not_found", message: "Not found" }), {
+      status: 404,
+      headers: { "content-type": "application/json" },
+    });
   }) as typeof fetch;
 
   // Without passageId: Step 3 returns retained revision 1 read-only.

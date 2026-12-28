@@ -91,11 +91,16 @@ export function classifyMessageContent(
 export function storedMatchesType(message: StoredMessage, type: SearchMessageType): boolean {
   if (message.classifiedAt === undefined) return true;
   switch (type) {
-    case "image": return Boolean(message.hasImage);
-    case "video": return Boolean(message.hasVideo);
-    case "link": return Boolean(message.hasLink);
-    case "file": return Boolean(message.hasFile);
-    case "text": return !message.hasImage && !message.hasVideo && !message.hasFile && !message.voice;
+    case "image":
+      return Boolean(message.hasImage);
+    case "video":
+      return Boolean(message.hasVideo);
+    case "link":
+      return Boolean(message.hasLink);
+    case "file":
+      return Boolean(message.hasFile);
+    case "text":
+      return !message.hasImage && !message.hasVideo && !message.hasFile && !message.voice;
   }
 }
 

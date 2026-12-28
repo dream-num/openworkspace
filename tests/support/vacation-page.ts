@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { expect, type Page } from "@playwright/test";
 
-interface Reply { state: string; enabled: boolean; subject?: string; text?: string; start?: string; end?: string }
+interface Reply {
+  state: string;
+  enabled: boolean;
+  subject?: string;
+  text?: string;
+  start?: string;
+  end?: string;
+}
 /** A real signed-in reader saves a New York fall-back day, sees a stale edit refused, and ends replies from a phone. */
 export async function vacationPage(page: Page, origin: string, mailbox: string, screenshots?: string) {
   async function call(id: string, input: object): Promise<Reply> {
@@ -16,9 +23,11 @@ export async function vacationPage(page: Page, origin: string, mailbox: string, 
   const settings = page.getByRole("button", { name: "Mail settings" });
   const dialog = page.getByRole("dialog", { name: "Vacation responder", exact: true });
   async function open() {
-    await settings.focus(); await page.keyboard.press("Enter");
+    await settings.focus();
+    await page.keyboard.press("Enter");
     const vacation = page.getByRole("button", { name: "Vacation responder", exact: true });
-    await vacation.focus(); await page.keyboard.press("Enter");
+    await vacation.focus();
+    await page.keyboard.press("Enter");
     await expect(dialog.getByRole("radio", { name: "Vacation responder on" })).toBeVisible();
   }
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -29,7 +38,8 @@ export async function vacationPage(page: Page, origin: string, mailbox: string, 
   await dialog.getByLabel("Subject", { exact: true }).fill("Away for the day");
   await dialog.getByRole("textbox", { name: "Message", exact: true }).fill("I will read your message when I return.");
   await expect(dialog.getByText(/Dates use America\/New_York/)).toBeVisible();
-  const desktop = await dialog.boundingBox(), message = await dialog.getByRole("textbox", { name: "Message", exact: true }).boundingBox();
+  const desktop = await dialog.boundingBox(),
+    message = await dialog.getByRole("textbox", { name: "Message", exact: true }).boundingBox();
   assert.ok(desktop && message);
   if (screenshots) await dialog.screenshot({ path: screenshots + "/vacation-desktop.png" });
   const save = dialog.getByRole("button", { name: "Save changes" });
@@ -44,11 +54,17 @@ export async function vacationPage(page: Page, origin: string, mailbox: string, 
   await page.setViewportSize({ width: 390, height: 844 });
   await open();
   await expect(dialog.getByLabel("Subject", { exact: true })).toHaveValue(saved.subject);
-  const phone = await dialog.boundingBox(), action = await save.boundingBox();
+  const phone = await dialog.boundingBox(),
+    action = await save.boundingBox();
   assert.ok(phone && action && phone.x >= 0 && phone.x + phone.width <= 390);
   await expect(save).toBeInViewport();
   if (screenshots) await page.screenshot({ path: screenshots + "/vacation-phone.png" });
-  await call("mail.vacation.update", { mailbox, expectedState: saved.state, enabled: true, message: { text: "Saved elsewhere" } });
+  await call("mail.vacation.update", {
+    mailbox,
+    expectedState: saved.state,
+    enabled: true,
+    message: { text: "Saved elsewhere" },
+  });
   await dialog.getByLabel("Subject", { exact: true }).fill("Old form");
   await save.click();
   await expect(dialog.getByRole("alert")).toBeVisible();
@@ -66,5 +82,10 @@ export async function vacationPage(page: Page, origin: string, mailbox: string, 
   await expect(dialog.getByRole("radio", { name: "Vacation responder off" })).toBeChecked();
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();
-  console.log("Vacation responder (CSS px)", { desktop: desktop.width, message: message.height, phone: phone.width, save: [action.width, action.height] });
+  console.log("Vacation responder (CSS px)", {
+    desktop: desktop.width,
+    message: message.height,
+    phone: phone.width,
+    save: [action.width, action.height],
+  });
 }

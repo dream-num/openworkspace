@@ -9,7 +9,8 @@ export default {
   "workbench.desk.edit": "ویرایش چیدمان",
   "workbench.desk.empty": "هنوز ابزارکی اینجا نیست.",
   "workbench.desk.general": "عمومی",
-  "workbench.desk.help": "کلیدهای جهت‌نما این ابزارک را جابه‌جا می‌کنند. برای تغییر اندازه یا حذف آن از منوی گزینه‌ها استفاده کنید.",
+  "workbench.desk.help":
+    "کلیدهای جهت‌نما این ابزارک را جابه‌جا می‌کنند. برای تغییر اندازه یا حذف آن از منوی گزینه‌ها استفاده کنید.",
   "workbench.desk.later": "بردن به عقب‌تر",
   "workbench.desk.moved": "{widget} به جایگاه {position} از {count} رفت",
   "workbench.desk.arrange": "برای جابه‌جایی بکشید. برای تغییر اندازه یا حذف از ⋯ استفاده کنید.",
@@ -53,7 +54,8 @@ export default {
   "workbench.rhythm.files": "پرونده‌های تغییریافته",
   "workbench.rhythm.none": "کارهای ثبت‌شدهٔ شما اینجا نمایش داده می‌شود",
   "workbench.rhythm.tasks": "کارهای انجام‌شده",
-  "workbench.rhythm.total": "{count, plural, one {# کار} other {# کار}} در {weeks, plural, one {# هفته} other {# هفته}} انجام شد",
+  "workbench.rhythm.total":
+    "{count, plural, one {# کار} other {# کار}} در {weeks, plural, one {# هفته} other {# هفته}} انجام شد",
   "workbench.rhythm.week": "این هفته",
   "workbench.rhythm.ask": "کارهای این هفتهٔ من را خلاصه کن",
   "workbench.noDesk": "«کار من» برای این حساب در دسترس نیست.",
@@ -97,7 +99,8 @@ export default {
   "workbench.manage.manager": "مدیر",
   "workbench.manage.moderate": "پست‌های نیازمند بررسی ({count})",
   "workbench.manage.moreProjects": "مشاهدهٔ همهٔ پروژه‌ها",
-  "workbench.manage.moreRequests": "۲۰۰ درخواست اخیر نمایش داده می‌شوند. برای بررسی موارد بیشتر، «درخواست‌ها» را باز کنید.",
+  "workbench.manage.moreRequests":
+    "۲۰۰ درخواست اخیر نمایش داده می‌شوند. برای بررسی موارد بیشتر، «درخواست‌ها» را باز کنید.",
   "workbench.manage.noMatch": "مسئولیت مطابقی یافت نشد.",
   "workbench.manage.noTransfer": "همهٔ عامل‌های مشترکی که مدیریت می‌کنید مالک فعال دارند.",
   "workbench.manage.openGroups": "مرور گروه‌ها",
@@ -120,13 +123,15 @@ export default {
   "workbench.template.lead.label": "راهبری",
   "workbench.template.maker.description": "برای طراحی و مهندسی: اول زمان بدون جلسه، کار خودتان بزرگ و بقیه کوچک.",
   "workbench.template.maker.label": "ساختن",
-  "workbench.template.people.description": "برای تیم‌های فروش، پشتیبانی و منابع انسانی: گپ و ایمیل بزرگ، و جلسهٔ بعدی در کنارشان.",
+  "workbench.template.people.description":
+    "برای تیم‌های فروش، پشتیبانی و منابع انسانی: گپ و ایمیل بزرگ، و جلسهٔ بعدی در کنارشان.",
   "workbench.template.people.label": "گفتگوها",
   "workbench.template.project.description": "برای کار محصول و پروژه: وضعیت پروژه‌ها، گام بعدی و فایل‌ها.",
   "workbench.template.project.label": "پروژه‌ها",
   "workbench.template.quiet.description": "فهرست شما، جلسهٔ بعدی و فایلی که در آن بودید. بقیه فقط چند عدد است.",
   "workbench.template.quiet.label": "آرام",
-  "workbench.template.week.description": "برای روزهای پرجلسه: هفته به شکل جدول زمانی، همراه با وقت خالی باقی‌ماندهٔ هر روز.",
+  "workbench.template.week.description":
+    "برای روزهای پرجلسه: هفته به شکل جدول زمانی، همراه با وقت خالی باقی‌ماندهٔ هر روز.",
   "workbench.template.week.label": "تقویم پُر",
   "workbench.untitled": "بدون عنوان",
 };

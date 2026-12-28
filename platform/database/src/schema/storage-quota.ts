@@ -1,5 +1,10 @@
 import type {
-  StorageApp, StorageDriveLimit, StorageQuotaConfig, StorageSubjectKind, StorageUsageSnapshot, StorageUserLimit,
+  StorageApp,
+  StorageDriveLimit,
+  StorageQuotaConfig,
+  StorageSubjectKind,
+  StorageUsageSnapshot,
+  StorageUserLimit,
 } from "@open-workspace/core/storage-quota";
 import type { Migration } from "./migration.ts";
 

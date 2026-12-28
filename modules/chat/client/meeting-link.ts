@@ -8,7 +8,8 @@ export function googleMeeting(url?: string): boolean {
 }
 
 export function workspaceMeeting(url: string): boolean {
-  const origin = !url.startsWith("#") && [workspaceOrigin(), location.origin].find(base => url.startsWith(base + "/#"));
+  const origin =
+    !url.startsWith("#") && [workspaceOrigin(), location.origin].find((base) => url.startsWith(base + "/#"));
   const hash = origin ? url.slice(origin.length + 1) : url;
   return hash.startsWith("#/meet/") && MEETING_CODE.test(hash.slice(7).split("?")[0]);
 }

@@ -2,7 +2,8 @@ export default {
   "admin.exportSource.admin": "管理",
   "admin.exportSource.admin.description": "组织配置（不含任何密钥）和近期审核日志记录。",
   "admin.exportSource.drive": "云端硬盘",
-  "admin.exportSource.drive.description": "云端硬盘目录元数据、共享云端硬盘及其成员关系、Office 文档快照、上传的文件及文件所属部件。",
+  "admin.exportSource.drive.description":
+    "云端硬盘目录元数据、共享云端硬盘及其成员关系、Office 文档快照、上传的文件及文件所属部件。",
   "admin.exportSource.calendar": "日历",
   "admin.exportSource.calendar.description": "组织日历、活动和业务日历（不含访客管理令牌）。",
   "admin.exportSource.chat": "聊天",
@@ -12,7 +13,8 @@ export default {
   "admin.exportSource.mail": "邮件",
   "admin.exportSource.mail.description": "邮箱分配、邮件别名、投递元数据和组织邮件规则（不含任何凭据和令牌）。",
   "admin.exportSource.organization": "组织",
-  "admin.exportSource.organization.description": "组织资料、成员目录、群组、已验证的域名、受信任合作伙伴的域名和邀请（不含邀请链接令牌）。",
+  "admin.exportSource.organization.description":
+    "组织资料、成员目录、群组、已验证的域名、受信任合作伙伴的域名和邀请（不含邀请链接令牌）。",
   "admin.verify.senderReady": "发件服务已就绪。",
   "admin.verify.paused": "已根据确认的 AIOps 修复操作暂停",
   "admin.verify.noConnection": "事件证据中没有可供探测的 connectionId。",
@@ -22,7 +24,8 @@ export default {
   "admin.verify.failed": "修复能力 {capability} 执行失败。",
   "admin.verify.confirmed": "实时探测已确认恢复。{detail}",
   "admin.verify.unconfirmed": "实时探测未能确认恢复。{detail}",
-  "admin.verify.queues": "队列：失败 {failed, number} 项（之前为 {before, number} 项），排队 {queued, number} 项，发件箱延迟 {lag, number} 秒。工作进程：{worker}。",
+  "admin.verify.queues":
+    "队列：失败 {failed, number} 项（之前为 {before, number} 项），排队 {queued, number} 项，发件箱延迟 {lag, number} 秒。工作进程：{worker}。",
   "admin.verify.sender": "发件服务已就绪。测试邮件已排队，所有 TLS 证书的有效期都超过 14 天。",
   "admin.verify.senderUnavailable": "发件服务尚未就绪。",
   "admin.verify.tls": "所有受监控的 TLS 证书有效期均超过 14 天。",
@@ -78,8 +81,10 @@ export default {
   "admin.stop.manage": "在管理控制台的提醒中心管理紧急停止",
   "admin.stop.open": "打开管理控制台的提醒中心",
   "admin.alertText.grant": "已授予管理员权限",
-  "admin.incidentText.opened": "已根据 {count, number} 个关联信号创建 {severity} 事件，并分派给拥有 {privilege} 权限的人员。",
-  "admin.incidentText.stewards": "已根据 {count, number} 个关联信号创建 {severity} 事件，并分派给拥有 {privilege} 权限的人员及 {stewards, number} 位负责人。",
+  "admin.incidentText.opened":
+    "已根据 {count, number} 个关联信号创建 {severity} 事件，并分派给拥有 {privilege} 权限的人员。",
+  "admin.incidentText.stewards":
+    "已根据 {count, number} 个关联信号创建 {severity} 事件，并分派给拥有 {privilege} 权限的人员及 {stewards, number} 位负责人。",
   "admin.incidentText.component": "组件：{component}",
   "admin.incidentText.runbook": "操作手册：{skill}",
   "admin.incidentText.privilege": "所需权限：{privilege}",
@@ -105,7 +110,8 @@ export default {
   "admin.incidentText.flow": "自动化流程出现故障（{id}）",
   "admin.incidentText.failure": "流程 {id} 进入故障状态（{code}）。",
   "admin.incidentText.drift": "检测到数据同步架构变更（{id}）",
-  "admin.incidentText.paused": "数据同步流程 {id} 因架构变更而暂停（缺失 {missing, number} 列，新增 {added, number} 列）。",
+  "admin.incidentText.paused":
+    "数据同步流程 {id} 因架构变更而暂停（缺失 {missing, number} 列，新增 {added, number} 列）。",
   "admin.incidentText.predictions": "在管理控制台警报中心查看巡检预测",
   "admin.runbook.isolated": "熔断器已隔离 {name} 以保护工作区流程。",
   "admin.runbook.held": "熔断器已隔离 {name} 以保护工作区流程（已暂停 {count, number} 次运行）。",
@@ -137,7 +143,8 @@ export default {
   "admin.runbook.renew": "续订即将到期的 TLS 证书并重新加载端点",
   "admin.runbook.renewInfo": "刷新 TLS 证书并重新加载 HTTPS 端点，保持数据库连接。",
   "admin.runbook.renewVerify": "确认 `admin.monitoring.health.get` 报告的证书剩余有效期超过 30 天。",
-  "admin.runbook.renewFallback": "检查 ACME 质询的 DNS 和 HTTP 可达性，并在“管理控制台 › 账号 › HTTPS 和设备信任”中上传证书。",
+  "admin.runbook.renewFallback":
+    "检查 ACME 质询的 DNS 和 HTTP 可达性，并在“管理控制台 › 账号 › HTTPS 和设备信任”中上传证书。",
   "admin.runbook.backup": "检查最近的备份和恢复验证状态",
   "admin.runbook.backupState": "计划备份验证发现备份过期、缺失或失败。",
   "admin.runbook.backupCause": "备份目标不可达、凭据过期或转储时磁盘空间耗尽。",
@@ -154,7 +161,8 @@ export default {
   "admin.runbook.cleanupVerify": "确认可用磁盘空间增加且预计超过 60 天才会用尽。",
   "admin.runbook.cleanupFallback": "扩展主机卷或配置兼容 S3 的对象存储（`WORKSPACE_STORAGE=s3`）。",
   "admin.runbook.queues": "检查后台任务队列深度、重试和发件箱延迟",
-  "admin.runbook.queueState": "队列中有 {queued, number} 个任务等待处理，{retrying, number} 个正在重试，{failed, number} 个失败，发件箱延迟 {lag, number} 秒。",
+  "admin.runbook.queueState":
+    "队列中有 {queued, number} 个任务等待处理，{retrying, number} 个正在重试，{failed, number} 个失败，发件箱延迟 {lag, number} 秒。",
   "admin.runbook.backlog": "事件证据显示队列积压或工作进程故障。",
   "admin.runbook.queueCause": "工作进程停滞或暂停，下游依赖熔断，或反复失败的任务积压。",
   "admin.runbook.retry": "重试可恢复的失败任务，并取消卡住的异常任务",
@@ -173,15 +181,18 @@ export default {
   "admin.runbook.credential.refused_signin": "登录被拒",
   "admin.runbook.credential.oauth_refresh_error": "OAuth 刷新失败",
   "admin.runbook.credential.aging_key": "密钥即将过期",
-  "admin.runbook.credentialIssue": "检测到凭据问题（{issue}），负责人必须在管理控制台刷新凭据。切勿索要外部管理员凭据。",
+  "admin.runbook.credentialIssue":
+    "检测到凭据问题（{issue}），负责人必须在管理控制台刷新凭据。切勿索要外部管理员凭据。",
   "admin.runbook.accepted": "未发现凭据被拒绝的记录，问题可能与传输或上游服务有关。",
   "admin.runbook.credentialCause": "外部连接凭据问题（{issue}）导致反复失败。",
   "admin.runbook.outsideCause": "{name} 的外部端点连续返回错误，超过了熔断阈值。",
   "admin.runbook.contact": "登记的外部联系人：{contact}。仅供负责人手动联系，系统不会自动发送邮件。",
   "admin.runbook.probe": "探测 {name} 并在恢复后继续暂停的流程",
-  "admin.runbook.probeInfo": "将连接熔断器切换至半开状态，发送一次只读探测。如果服务正常，则关闭熔断器并恢复流程。不会修复外部系统或向外部联系人发送邮件。",
+  "admin.runbook.probeInfo":
+    "将连接熔断器切换至半开状态，发送一次只读探测。如果服务正常，则关闭熔断器并恢复流程。不会修复外部系统或向外部联系人发送邮件。",
   "admin.runbook.probeVerify": "确认 automation.health.get 返回 breakerState === 'closed' 且暂停的流程已恢复。",
-  "admin.runbook.probeFallback": "保持熔断器打开以隔离失败的调用，通知负责人手动联系外部联系人。切勿自动发邮件或索要外部管理员凭据。",
+  "admin.runbook.probeFallback":
+    "保持熔断器打开以隔离失败的调用，通知负责人手动联系外部联系人。切勿自动发邮件或索要外部管理员凭据。",
   "admin.runbook.models": "检查模型提供商可用性、错误率和预算支出",
   "admin.runbook.modelState": "模型提供商出错、延迟升高或超过月度预算阈值。",
   "admin.runbook.modelCause": "上游模型 API 中断或限流、API 密钥已撤销，或组织月度支出接近上限。",
@@ -231,11 +242,13 @@ export default {
   "admin.alertText.refused": "对外共享或邀请已被拒绝",
   "admin.alertText.policy": "{name}（{id}）有 {count, number} 次共享或对外邀请被策略拒绝。",
   "admin.alertText.downloads": "下载量异常（{count, number} 个文件）",
-  "admin.alertText.downloaded": "{name}（{id}）下载或导出了 {count, number} 个文件，统计时长为 {minutes, number} 分钟。",
+  "admin.alertText.downloaded":
+    "{name}（{id}）下载或导出了 {count, number} 个文件，统计时长为 {minutes, number} 分钟。",
   "admin.alertText.requested": "{name}（{id}）申请了组织数据导出 {exportId}。",
   "admin.alertText.updated": "{name} 更新了成员 {id}，该成员拥有组织角色“{role}”。",
   "admin.patrol.budget": "当前模型支出占月度预算的 {percent, number, ::percent scale/0.01}。",
-  "admin.patrol.budgetDegraded": "当前模型支出占月度预算的 {percent, number, ::percent scale/0.01}。有 {count, number} 个提供商服务降级。",
+  "admin.patrol.budgetDegraded":
+    "当前模型支出占月度预算的 {percent, number, ::percent scale/0.01}。有 {count, number} 个提供商服务降级。",
   "admin.patrol.backups": "最近验证的备份",
   "admin.patrol.backupHeld": "服务器恢复后仍处于暂停状态，请先验证，再解除暂停。",
   "admin.patrol.backupMissing": "尚未找到经过验证的备份。请配置自动备份或运行 ows backup。",
@@ -254,7 +267,8 @@ export default {
   "admin.patrol.expiry": "TLS 证书将在 {days, number} 天后到期",
   "admin.patrol.date": "证书将于 {date, date, medium} 到期。",
   "admin.patrol.disk": "可用磁盘空间及增长预测",
-  "admin.patrol.growth": "磁盘使用率为 {percent, number, ::percent scale/0.01}。按当前速度，磁盘约 {days, number} 天后将满。",
+  "admin.patrol.growth":
+    "磁盘使用率为 {percent, number, ::percent scale/0.01}。按当前速度，磁盘约 {days, number} 天后将满。",
   "admin.patrol.usage": "磁盘使用率为 {percent, number, ::percent scale/0.01}。",
   "admin.patrol.full": "按当前速度，磁盘约 {days, number} 天后将满（预计 {date, date, medium}）。",
   "admin.patrol.days": "按当前速度，磁盘约 {days, number} 天后将满",
@@ -265,14 +279,18 @@ export default {
   "admin.patrol.sync": "数据同步和导入管道",
   "admin.patrol.failures": "数据同步或流程失败（{flows, number} 个流程失败，{errors, number} 个同步错误）",
   "admin.patrol.models": "模型提供商支出与每月预算",
-  "admin.patrol.degraded": "有 {count, number} 个模型提供商服务降级，本月支出为 {amount, number, ::.00} 美元（未设置预算上限）。",
+  "admin.patrol.degraded":
+    "有 {count, number} 个模型提供商服务降级，本月支出为 {amount, number, ::.00} 美元（未设置预算上限）。",
   "admin.patrol.uncapped": "本月模型支出为 {amount, number, ::.00} 美元（未配置每月预算上限）。",
   "admin.patrol.budgetLow": "模型月度预算即将用尽",
-  "admin.patrol.budgetWarning": "模型支出已达预算的 {percent, number, ::percent scale/0.01}，预计约 {days, number} 天后用尽。",
+  "admin.patrol.budgetWarning":
+    "模型支出已达预算的 {percent, number, ::percent scale/0.01}，预计约 {days, number} 天后用尽。",
   "admin.patrol.budgetAlert": "模型支出已达预算的 {percent, number, ::percent scale/0.01}",
   "admin.patrol.providerWarning": "{count, number} 个 AI 模型提供商连接出现降级",
-  "admin.patrol.diagnosis": "未配置 AI 模型，无法提供助手诊断。请在“管理控制台 › 应用 › AI 模型与策略”中配置模型连接以启用 AI 辅助诊断。仍可使用操作手册中的规则检查。",
-  "admin.patrol.result": "操作手册 {skill}：{causes}（{failed, number} 项检查失败，建议执行 {count, number} 项需要确认的修复操作）。",
+  "admin.patrol.diagnosis":
+    "未配置 AI 模型，无法提供助手诊断。请在“管理控制台 › 应用 › AI 模型与策略”中配置模型连接以启用 AI 辅助诊断。仍可使用操作手册中的规则检查。",
+  "admin.patrol.result":
+    "操作手册 {skill}：{causes}（{failed, number} 项检查失败，建议执行 {count, number} 项需要确认的修复操作）。",
   "admin.patrol.flowsOk": "未检测到失败的流程运行。",
   "admin.patrol.flowsFailed": "检测到 {count, number} 次流程运行失败。",
   "admin.patrol.syncOk": "所有数据同步管道均运行正常。",
@@ -293,56 +311,74 @@ export default {
   "admin.posture.auth.mfa.fail": "成员仅凭密码即可登录，无需进行第二步验证。",
   "admin.posture.auth.mfa.current": "两步验证：{step}，安全密钥：{keys}",
   "admin.posture.transport.https.title": "要求使用 HTTPS/TLS 加密连接",
-  "admin.posture.transport.https.recommendation": "使用 HTTPS 部署工作区并启用强制加密连接，让登录、API 调用和 SCIM 请求都通过 TLS 传输。",
+  "admin.posture.transport.https.recommendation":
+    "使用 HTTPS 部署工作区并启用强制加密连接，让登录、API 调用和 SCIM 请求都通过 TLS 传输。",
   "admin.posture.transport.https.pass": "已启用 HTTPS 和 HSTS，拒绝未加密请求。",
   "admin.posture.transport.https.off": "组织尚未强制使用加密连接（TLS/HSTS）。",
   "admin.posture.transport.https.url": "已要求使用加密连接，但 工作区地址未使用 HTTPS。",
   "admin.posture.transport.https.current": "强制加密：{enabled}，部署协议：{scheme}",
   "admin.posture.auth.password_policy.title": "加强组织的密码政策",
-  "admin.posture.auth.password_policy.recommendation": "将密码最短长度设为至少 12 个字符，启用强密码检查并禁止重复使用密码。",
+  "admin.posture.auth.password_policy.recommendation":
+    "将密码最短长度设为至少 12 个字符，启用强密码检查并禁止重复使用密码。",
   "admin.posture.auth.password_policy.pass": "最短长度为 {length, number} 个字符，已启用强密码检查并禁止重复使用。",
-  "admin.posture.auth.password_policy.fail": "密码最短长度为 {length, number} 个字符（建议至少 12 个）。强密码检查：{strong}。允许重复使用：{reuse}。",
+  "admin.posture.auth.password_policy.fail":
+    "密码最短长度为 {length, number} 个字符（建议至少 12 个）。强密码检查：{strong}。允许重复使用：{reuse}。",
   "admin.posture.auth.password_policy.current": "最短长度：{length, number}，强密码：{strong}，允许重复使用：{reuse}",
   "admin.posture.auth.sso.title": "配置企业单点登录（OIDC 或 SAML 2.0）",
-  "admin.posture.auth.sso.recommendation": "在单点登录中通过 SAML 2.0 或 OIDC 连接 Okta、Microsoft Entra ID 或 Google Workspace，集中管理身份。",
-  "admin.posture.auth.sso.pass": "已启用 {count, number} 个组织单点登录提供商{deployment, select, yes {和部署级 OIDC} other {}}。",
+  "admin.posture.auth.sso.recommendation":
+    "在单点登录中通过 SAML 2.0 或 OIDC 连接 Okta、Microsoft Entra ID 或 Google Workspace，集中管理身份。",
+  "admin.posture.auth.sso.pass":
+    "已启用 {count, number} 个组织单点登录提供商{deployment, select, yes {和部署级 OIDC} other {}}。",
   "admin.posture.auth.sso.fail": "此组织尚未启用外部 SAML 2.0 或 OIDC 身份提供商。",
   "admin.posture.sharing.trusted_domains.title": "仅向受信任的网域开放外部共享和访客邀请",
-  "admin.posture.sharing.trusted_domains.recommendation": "启用可信合作伙伴网域，防止数据意外泄露给未获批准的外部网域。",
+  "admin.posture.sharing.trusted_domains.recommendation":
+    "启用可信合作伙伴网域，防止数据意外泄露给未获批准的外部网域。",
   "admin.posture.sharing.trusted_domains.pass": "外部共享仅限已验证的可信合作伙伴网域（{count, number} 个）。",
   "admin.posture.sharing.trusted_domains.fail": "成员可与任何外部网域共享文件、邀请访客和发送消息。",
   "admin.posture.sharing.trusted_domains.current": "仅限受信任的网域（已列出 {count, number} 个）",
   "admin.posture.sharing.trusted_domains.unrestricted": "不限制外部网域",
   "admin.posture.directory.admin_hygiene.title": "限制管理员权限并控制加入方式",
-  "admin.posture.directory.admin_hygiene.recommendation": "仅允许通过邀请或已验证网域加入，并将组织管理员角色限于专职 IT 运维人员。",
-  "admin.posture.directory.admin_hygiene.pass": "加入政策：{policy}。{members, number} 名活跃成员中有 {admins, number} 名活跃管理员。",
+  "admin.posture.directory.admin_hygiene.recommendation":
+    "仅允许通过邀请或已验证网域加入，并将组织管理员角色限于专职 IT 运维人员。",
+  "admin.posture.directory.admin_hygiene.pass":
+    "加入政策：{policy}。{members, number} 名活跃成员中有 {admins, number} 名活跃管理员。",
   "admin.posture.directory.admin_hygiene.open": "任何通过身份验证的账号均可自动加入组织。",
-  "admin.posture.directory.admin_hygiene.excess": "{members, number} 名活跃成员中有 {admins, number} 名拥有组织管理员权限。",
+  "admin.posture.directory.admin_hygiene.excess":
+    "{members, number} 名活跃成员中有 {admins, number} 名拥有组织管理员权限。",
   "admin.posture.directory.admin_hygiene.current": "加入政策：{policy}，管理员：{admins, number}/{members, number}",
   "admin.posture.auth.session_lifetime.title": "限制网页和关联应用的会话时长",
-  "admin.posture.auth.session_lifetime.recommendation": "将网页会话时长缩短至最多 7 天（168 小时），关联应用会话时长缩短至最多 24 小时。",
-  "admin.posture.auth.session_lifetime.pass": "网页会话在 {web, number} 小时后过期，关联应用会话在 {apps, number} 小时后过期。",
-  "admin.posture.auth.session_lifetime.fail": "网页会话时长为 {web, number} 小时（建议不超过 168 小时），应用会话时长为 {apps, number} 小时（建议不超过 24 小时）。",
+  "admin.posture.auth.session_lifetime.recommendation":
+    "将网页会话时长缩短至最多 7 天（168 小时），关联应用会话时长缩短至最多 24 小时。",
+  "admin.posture.auth.session_lifetime.pass":
+    "网页会话在 {web, number} 小时后过期，关联应用会话在 {apps, number} 小时后过期。",
+  "admin.posture.auth.session_lifetime.fail":
+    "网页会话时长为 {web, number} 小时（建议不超过 168 小时），应用会话时长为 {apps, number} 小时（建议不超过 24 小时）。",
   "admin.posture.auth.session_lifetime.current": "网页：{web, number} 小时，关联应用：{apps, number} 小时",
   "admin.posture.mail.security.title": "检查邮件安全过滤和 SPF、DKIM、DMARC 防护",
-  "admin.posture.mail.security.recommendation": "开启垃圾邮件过滤、恶意软件扫描和可执行附件拦截，并验证所有邮件网域的 SPF、DKIM 和 DMARC 记录。",
-  "admin.posture.mail.security.pass": "已启用垃圾邮件过滤、病毒扫描和可执行附件拦截{domains, plural, =0 {} other {（已验证的网域：DKIM {dkim, number}/#、SPF {spf, number}/#、DMARC {dmarc, number}/#）}}。",
-  "admin.posture.mail.security.fail": "邮件防护存在缺口（垃圾邮件过滤：{spam}，病毒扫描：{virus}，可执行附件拦截：{block}）。",
+  "admin.posture.mail.security.recommendation":
+    "开启垃圾邮件过滤、恶意软件扫描和可执行附件拦截，并验证所有邮件网域的 SPF、DKIM 和 DMARC 记录。",
+  "admin.posture.mail.security.pass":
+    "已启用垃圾邮件过滤、病毒扫描和可执行附件拦截{domains, plural, =0 {} other {（已验证的网域：DKIM {dkim, number}/#、SPF {spf, number}/#、DMARC {dmarc, number}/#）}}。",
+  "admin.posture.mail.security.fail":
+    "邮件防护存在缺口（垃圾邮件过滤：{spam}，病毒扫描：{virus}，可执行附件拦截：{block}）。",
   "admin.posture.mail.security.current": "垃圾邮件过滤：{spam}，病毒扫描：{virus}，可执行附件拦截：{block}",
   "admin.posture.governance.retention.title": "配置数据保留规则或法律保全措施",
-  "admin.posture.governance.retention.recommendation": "在管理控制台的安全设置中配置组织保留政策或法律保全，以满足合规和取证要求。",
+  "admin.posture.governance.retention.recommendation":
+    "在管理控制台的安全设置中配置组织保留政策或法律保全，以满足合规和取证要求。",
   "admin.posture.governance.retention.pass": "已配置 {rules, number} 条保留规则和 {holds, number} 项有效法律保全。",
   "admin.posture.governance.retention.fail": "此组织未配置保留规则或法律保全。",
   "admin.posture.governance.retention.current": "规则：{rules, number}，保全：{holds, number}",
   "admin.posture.directory.scim.title": "通过入站 SCIM 2.0 自动处理离职账号",
-  "admin.posture.directory.scim.recommendation": "创建限定范围的 SCIM 2.0 令牌并连接 Okta、Microsoft Entra ID 或 Google Cloud Identity，让离职员工的会话在账号停用时立即失效。",
+  "admin.posture.directory.scim.recommendation":
+    "创建限定范围的 SCIM 2.0 令牌并连接 Okta、Microsoft Entra ID 或 Google Cloud Identity，让离职员工的会话在账号停用时立即失效。",
   "admin.posture.directory.scim.pass": "已配置 {count, number} 个有效的 SCIM 2.0 预配令牌。",
   "admin.posture.directory.scim.fail": "没有有效的入站 SCIM 2.0 预配令牌。员工离职时需要手动停用账号。",
   "admin.posture.directory.scim.current": "{count, number} 个有效令牌",
   "admin.notify.patrol.queue_backlog": "运维预测预警（{severity}）：任务队列积压",
   "admin.notify.patrol.queue_backlog.body": "预计 {date} 将出现任务队列积压。",
   "admin.notify.incident.opened": "运维事件（{severity}）：{title}",
-  "admin.notify.incident.openedBody": "受影响组件 {component} — 已按权限 {privilege} 定向路由。请在管理控制台警报中心查看诊断。",
+  "admin.notify.incident.openedBody":
+    "受影响组件 {component} — 已按权限 {privilege} 定向路由。请在管理控制台警报中心查看诊断。",
   "admin.notify.patrol.prediction": "运维预测预警（{severity}）：{title}",
   "admin.notify.patrol.predictionBody": "{summary}",
   "admin.notify.patrol.disk_full": "运维预测预警（{severity}）：磁盘约 {days, number} 天后将满",
@@ -350,7 +386,8 @@ export default {
   "admin.notify.patrol.budget_exhaustion": "运维预测预警（{severity}）：模型月度预算即将用尽",
   "admin.notify.patrol.disk_full.body": "按当前速度，磁盘约 {days, number} 天后将满（预计 {date}）。",
   "admin.notify.patrol.certificate_expiry.body": "TLS 证书预计在 {days, number} 天后（{date}）到期。",
-  "admin.notify.patrol.budget_exhaustion.body": "模型支出已达预算的 {percent, number, ::percent scale/0.01}，预计约 {days, number} 天后用尽。",
+  "admin.notify.patrol.budget_exhaustion.body":
+    "模型支出已达预算的 {percent, number, ::percent scale/0.01}，预计约 {days, number} 天后用尽。",
   "admin.notify.emergencyStop.activated": "P0：组织级紧急停止已启动",
   "admin.notify.emergencyStop.activatedBody": "由 {actor} 启动：{reason}。主动工作区助手唤醒与自动运维修复已暂停。",
   "admin.notify.emergencyStop.lifted": "组织级紧急停止已解除",

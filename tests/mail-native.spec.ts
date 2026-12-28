@@ -59,7 +59,13 @@ async function waitForHttpReady(url: string, child: ChildProcess, label: string,
   throw new Error(`${label} did not become ready at ${url}: ${lastError}`);
 }
 
-async function nativeReq<T>(endpoint: string, secret: string, path: string, method = "GET", json?: unknown): Promise<T> {
+async function nativeReq<T>(
+  endpoint: string,
+  secret: string,
+  path: string,
+  method = "GET",
+  json?: unknown,
+): Promise<T> {
   const res = await fetch(`${endpoint}${path}`, {
     method,
     headers: {
@@ -86,7 +92,9 @@ interface IsolatedStack {
 async function startIsolatedStack(): Promise<IsolatedStack> {
   const bin = await discoverMailBinary();
   if (!bin) {
-    throw new Error("open-workspace-mail binary not found. Build it with `cd services/mail && cargo build --bin open-workspace-mail`.");
+    throw new Error(
+      "open-workspace-mail binary not found. Build it with `cd services/mail && cargo build --bin open-workspace-mail`.",
+    );
   }
 
   const dataDir = mkdtempSync(join(tmpdir(), "ow-pw-mail-native-"));
@@ -117,12 +125,7 @@ async function startIsolatedStack(): Promise<IsolatedStack> {
   let nativeProc: ChildProcess | undefined;
 
   const stop = async () => {
-    await Promise.all([
-      stopChild(nativeProc),
-      stopChild(webProc),
-      stopChild(apiProc),
-      stopChild(oidc),
-    ]);
+    await Promise.all([stopChild(nativeProc), stopChild(webProc), stopChild(apiProc), stopChild(oidc)]);
     rmSync(dataDir, { recursive: true, force: true });
   };
 
@@ -153,7 +156,12 @@ async function startIsolatedStack(): Promise<IsolatedStack> {
 
     execFileSync(
       process.execPath,
-      ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", "apps/api/src/first-administrator.ts", "hedy@example.com"],
+      [
+        "--experimental-strip-types",
+        "--no-warnings=ExperimentalWarning",
+        "apps/api/src/first-administrator.ts",
+        "hedy@example.com",
+      ],
       { env: apiEnv, stdio: "ignore" },
     );
 
@@ -191,7 +199,10 @@ async function startIsolatedStack(): Promise<IsolatedStack> {
     });
     await waitForNativeMailTest(nativeProc, { endpoint: nativeEndpoint, port: nativePort, secret: nativeSecret });
 
-    await nativeReq(nativeEndpoint, nativeSecret, "/internal/v1/domains", "POST", { workspaceId: "default", domain: DOMAIN });
+    await nativeReq(nativeEndpoint, nativeSecret, "/internal/v1/domains", "POST", {
+      workspaceId: "default",
+      domain: DOMAIN,
+    });
     await nativeReq(nativeEndpoint, nativeSecret, "/internal/v1/mailboxes", "POST", {
       workspaceId: "default",
       address: ALICE,
@@ -264,8 +275,15 @@ function makeHelpers(webOrigin: string) {
   return { api, visit, call, sessionUserId, prepare };
 }
 
-async function setOrgSetting(callFn: <T>(page: Page, id: string, input?: object) => Promise<T>, page: Page, key: string, value: unknown) {
-  const settings = await callFn<{ key: string; own?: { version: number } }[]>(page, "admin.setting.list", { scope: "organization" });
+async function setOrgSetting(
+  callFn: <T>(page: Page, id: string, input?: object) => Promise<T>,
+  page: Page,
+  key: string,
+  value: unknown,
+) {
+  const settings = await callFn<{ key: string; own?: { version: number } }[]>(page, "admin.setting.list", {
+    scope: "organization",
+  });
   await callFn(page, "admin.setting.change", {
     key,
     value,
@@ -276,14 +294,22 @@ async function setOrgSetting(callFn: <T>(page: Page, id: string, input?: object)
 async function switchMailbox(page: Page, from: string, to: string) {
   await page.getByRole("button", { name: `Mailbox: ${from}` }).click();
   const menu = page.getByRole("menu", { name: "Mailboxes" });
-  await expect(menu.getByRole("menuitemradio", { name: new RegExp(from.replace(/[.@]/g, "\\$&")) })).toHaveAttribute("aria-checked", "true");
+  await expect(menu.getByRole("menuitemradio", { name: new RegExp(from.replace(/[.@]/g, "\\$&")) })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
   await menu.getByRole("menuitemradio", { name: new RegExp(to.replace(/[.@]/g, "\\$&")) }).click();
   await expect(page.getByRole("button", { name: `Mailbox: ${to}` })).toBeVisible();
 }
 
-test("Native open-workspace-mail: Admin test, Web Mail compose/shared, and App Password create/revoke in Chrome", async ({ browser }) => {
+test("Native open-workspace-mail: Admin test, Web Mail compose/shared, and App Password create/revoke in Chrome", async ({
+  browser,
+}) => {
   const bin = await discoverMailBinary();
-  test.skip(!bin && !process.env.WORKSPACE_TEST_REQUIRE_MAIL, "Build services/mail (pnpm build:engines) to exercise native mail browser E2E.");
+  test.skip(
+    !bin && !process.env.WORKSPACE_TEST_REQUIRE_MAIL,
+    "Build services/mail (pnpm build:engines) to exercise native mail browser E2E.",
+  );
   test.setTimeout(120_000);
   const stack = await startIsolatedStack();
   const { api, visit, call, sessionUserId, prepare } = makeHelpers(stack.webOrigin);
@@ -312,8 +338,20 @@ test("Native open-workspace-mail: Admin test, Web Mail compose/shared, and App P
     await call(admin, "mail.admin.binding.set", { user: adaId, address: ALICE, bound: true });
     await call(admin, "mail.admin.binding.set", { user: graceId, address: BOB, bound: true });
     await call(admin, "mail.shared.create", { address: SUPPORT, name: "Support" });
-    await call(admin, "mail.shared.member.set", { mailbox: SUPPORT, user: adaId, read: true, sendAs: true, manage: false });
-    await call(admin, "mail.shared.member.set", { mailbox: SUPPORT, user: graceId, read: true, sendAs: false, manage: false });
+    await call(admin, "mail.shared.member.set", {
+      mailbox: SUPPORT,
+      user: adaId,
+      read: true,
+      sendAs: true,
+      manage: false,
+    });
+    await call(admin, "mail.shared.member.set", {
+      mailbox: SUPPORT,
+      user: graceId,
+      read: true,
+      sendAs: false,
+      manage: false,
+    });
 
     // 4. Ada composes and sends a message to Bob in Chrome Web Mail.
     const subject = `Native WebMail ${randomUUID().slice(0, 8)}`;
@@ -323,7 +361,9 @@ test("Native open-workspace-mail: Admin test, Web Mail compose/shared, and App P
     const composer = ada.locator(".ml-composer");
     await composer.getByRole("textbox", { name: "To", exact: true }).fill(BOB);
     await composer.getByPlaceholder("Subject").fill(subject);
-    await composer.getByRole("textbox", { name: "Message", exact: true }).fill("Hello from native open-workspace-mail!");
+    await composer
+      .getByRole("textbox", { name: "Message", exact: true })
+      .fill("Hello from native open-workspace-mail!");
     await composer.getByRole("button", { name: "Send", exact: true }).click();
     await expect(ada.getByRole("button", { name: "Undo", exact: true })).toBeVisible();
 
@@ -353,7 +393,10 @@ test("Native open-workspace-mail: Admin test, Web Mail compose/shared, and App P
     await expect(replyDialog.locator("output")).toHaveText(`Support <${SUPPORT}>`);
     await replyDialog.getByRole("textbox", { name: "Message" }).fill("Handled via native engine.");
     await replyDialog.getByRole("button", { name: "Send", exact: true }).click();
-    await expect(ada.getByRole("region", { name: `Message from ${SUPPORT}` })).toContainText("Handled via native engine.", { timeout: 35_000 });
+    await expect(ada.getByRole("region", { name: `Message from ${SUPPORT}` })).toContainText(
+      "Handled via native engine.",
+      { timeout: 35_000 },
+    );
 
     await switchMailbox(grace, BOB, SUPPORT);
     const graceSupportList = grace.getByRole("list", { name: "Messages" });
@@ -429,11 +472,15 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     await call(admin, "mail.admin.binding.set", { user: graceId, address: BOB, bound: true });
     const list = "service@openworkspace.test";
     const { id } = await call<{ id: string }>(admin, "organization.group.create", {
-      name: "Service desk", email: list, settings: { postPolicy: "members", joinPolicy: "invited_only", distributionEnabled: true },
+      name: "Service desk",
+      email: list,
+      settings: { postPolicy: "members", joinPolicy: "invited_only", distributionEnabled: true },
     });
     await call(admin, "organization.group.member.add", { id, kind: "user", member: adaId, role: "manager" });
     await call(admin, "organization.group.member.add", { id, kind: "user", member: graceId, role: "member" });
-    const department = await call<{ id: string }>(admin, "organization.department.create", { name: "Customer success" });
+    const department = await call<{ id: string }>(admin, "organization.department.create", {
+      name: "Customer success",
+    });
     await call(admin, "organization.member.departments.set", { userId: adaId, primaryDepartmentId: department.id });
     await visit(admin, "#/admin/p/mail.settings/rules");
     const panel = admin.locator(".ml-routing");
@@ -477,7 +524,7 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     await panel.getByRole("combobox", { name: "Default reply goes to" }).selectOption("group");
     await expect(pending).toContainText("Entire group");
     await expect(panel.locator(".ml-routing-result")).toContainText("External delivery inactive");
-    await panel.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await panel.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await shot(admin, "address-preview");
     await save.click();
     await expect(panel.getByRole("status")).toHaveText("Email rules saved");
@@ -486,12 +533,17 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     await panel.getByText("Review member permissions", { exact: false }).click();
     await expect(panel.getByRole("row").filter({ hasText: "Ada Lovelace" })).toContainText("Internal and external");
     await expect(panel.getByRole("row").filter({ hasText: "Grace Hopper" })).toContainText("Unavailable");
-    await panel.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await panel.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await shot(admin, "mail-policy");
     // A personal restriction can change the review without bumping the group address version.
     const person = { scope: "user", id: adaId };
     const personal = await call<{ version: string; own: object }>(admin, "mail.external.get", person);
-    const denied = await call<{ version: string }>(admin, "mail.external.set", { ...person, version: personal.version, ...personal.own, outbound: false });
+    const denied = await call<{ version: string }>(admin, "mail.external.set", {
+      ...person,
+      version: personal.version,
+      ...personal.own,
+      outbound: false,
+    });
     await incoming.selectOption("all");
     await save.click();
     await expect(panel.getByRole("alert")).toContainText("member permissions");
@@ -500,8 +552,17 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     await panel.getByRole("button", { name: "Reload saved rules" }).click();
     await expect(incoming).toHaveValue("replies");
     // Another administrator changed the rule while this editor was open.
-    const current = await call<{ version: string; options: object }>(admin, "mail.external.get", { scope: "address", id });
-    await call(admin, "mail.external.set", { scope: "address", id, version: current.version, options: current.options, inbound: "replies" });
+    const current = await call<{ version: string; options: object }>(admin, "mail.external.get", {
+      scope: "address",
+      id,
+    });
+    await call(admin, "mail.external.set", {
+      scope: "address",
+      id,
+      version: current.version,
+      options: current.options,
+      inbound: "replies",
+    });
     await incoming.selectOption("all");
     await save.click();
     await expect(panel.getByRole("alert")).toContainText("policy changed");
@@ -523,7 +584,7 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     await panel.getByRole("combobox", { name: "Incoming mail" }).selectOption("replies");
     await save.click();
     await expect(effective).toContainText("From Person");
-    await panel.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await panel.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await shot(admin, "personal-override");
     await panel.getByRole("combobox", { name: "Incoming mail" }).selectOption("");
     await save.click();
@@ -537,7 +598,7 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     const rights = admin.getByRole("region", { name: "Mail permissions" });
     await expect(rights).toContainText(list, { timeout: 15_000 });
     await expect(rights).toContainText("Customer success");
-    await rights.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await rights.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await shot(admin, "effective-access");
     await visit(ada, "#/mail/" + encodeURIComponent(ALICE) + "/inbox");
     await ada.getByRole("button", { name: "Compose", exact: true }).click();
@@ -545,7 +606,9 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     await composer.getByRole("combobox", { name: "From" }).selectOption(id);
     await composer.getByRole("textbox", { name: "To", exact: true }).fill(BOB);
     await composer.getByPlaceholder("Subject").fill("Service window");
-    await composer.getByRole("textbox", { name: "Message", exact: true }).fill("Can you confirm the maintenance window?");
+    await composer
+      .getByRole("textbox", { name: "Message", exact: true })
+      .fill("Can you confirm the maintenance window?");
     await shot(ada, "send-as");
     await composer.getByRole("button", { name: "Send", exact: true }).click();
     await visit(grace, "#/mail/" + encodeURIComponent(BOB) + "/inbox");
@@ -561,9 +624,16 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     await reply.getByRole("textbox", { name: "Message", exact: true }).fill("Confirmed for Friday.");
     await reply.getByRole("button", { name: "Send", exact: true }).click();
     await visit(ada, "#/mail/" + encodeURIComponent(ALICE) + "/inbox");
-    await expect(ada.getByRole("list", { name: "Messages" })).toContainText("Confirmed for Friday", { timeout: 35_000 });
-    const locale = await call<{ preferences: { uiLocale: { version: number } } }>(admin, "localization.preferences.get");
-    await call(admin, "localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: locale.preferences.uiLocale.version } } });
+    await expect(ada.getByRole("list", { name: "Messages" })).toContainText("Confirmed for Friday", {
+      timeout: 35_000,
+    });
+    const locale = await call<{ preferences: { uiLocale: { version: number } } }>(
+      admin,
+      "localization.preferences.get",
+    );
+    await call(admin, "localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: locale.preferences.uiLocale.version } },
+    });
     await visit(admin, "#/admin/p/mail.settings/rules");
     await panel.getByRole("combobox", { name: "应用范围" }).selectOption("address");
     await panel.getByRole("combobox", { name: "选择对象" }).selectOption(id);
@@ -571,11 +641,11 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     await panel.getByText("查看成员权限", { exact: false }).click();
     await expect(panel.getByRole("row").filter({ hasText: "Ada Lovelace" })).toContainText("内部及外部");
     await expect(panel.getByRole("row").filter({ hasText: "Grace Hopper" })).toContainText("不可用");
-    await panel.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await panel.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await shot(admin, "mail-policy-zh");
     await admin.setViewportSize({ width: 390, height: 844 });
     await panel.locator(".ml-routing-result").scrollIntoViewIfNeeded();
-    await expect.poll(() => panel.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    await expect.poll(() => panel.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
     await shot(admin, "mail-policy-mobile");
     await admin.setViewportSize({ width: 1440, height: 900 });
     await panel.getByRole("combobox", { name: "允许来信" }).selectOption("domains");
@@ -584,16 +654,18 @@ test("BP25 group mail rules, effective access and reply recipients", async ({ br
     await expect(panel.locator("button[type=submit]")).toBeDisabled();
     await panel.getByRole("button", { name: "还原", exact: true }).click();
     await panel.getByText("如何选择范围或请秘书帮忙").click();
-    await expect(panel.locator(".ml-routing-request")).toContainText("@admin-group-mail 请检查群组邮箱（" + list + "）");
+    await expect(panel.locator(".ml-routing-request")).toContainText(
+      "@admin-group-mail 请检查群组邮箱（" + list + "）",
+    );
     await expect(panel.getByRole("button", { name: "复制给秘书的请求" })).toBeVisible();
-    await panel.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await panel.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await shot(admin, "assistant-guide");
     await panel.getByText("如何选择范围或请秘书帮忙").click();
     await panel.getByRole("combobox", { name: "外部收信与群组代发" }).selectOption("paused");
     await panel.locator("button[type=submit]").click();
     await expect(panel.locator(".ml-routing-result")).toContainText("暂未启用外部投递");
   } finally {
-    await Promise.all(pages.map(page => page.context().close()));
+    await Promise.all(pages.map((page) => page.context().close()));
     await stack.stop();
   }
 });

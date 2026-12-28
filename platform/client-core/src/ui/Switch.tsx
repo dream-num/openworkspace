@@ -45,7 +45,7 @@ export function Switch({
       data-testid={testId}
       className={`ow-ui-switch ${label ? "" : className}`.trim()}
     >
-      <BaseSwitch.Thumb className="ow-ui-switch-thumb"/>
+      <BaseSwitch.Thumb className="ow-ui-switch-thumb" />
     </BaseSwitch.Root>
   );
   if (!label) return control;

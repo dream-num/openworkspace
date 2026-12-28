@@ -29,7 +29,10 @@ export interface BrowserStanding {
 }
 
 /** A place an approval names. */
-export interface PlaceRef { type: string; id: string }
+export interface PlaceRef {
+  type: string;
+  id: string;
+}
 
 export interface BrowserKeys {
   /** The key's standing, or `undefined` once it is revoked or was never the person's. */
@@ -43,7 +46,14 @@ export interface BrowserKeys {
    * Approves or declines a person's key for places it asked for, in the context's organization. An approval lasts until
    * `expiresAt(place)`. Answers the browser with its approvals for those places, or `undefined` for no such browser.
    */
-  decide(context: ExecutionContext, user: string, key: string, places: PlaceRef[], decision: "approved" | "declined", expiresAt?: (place: PlaceRef) => number): Promise<BrowserView | undefined>;
+  decide(
+    context: ExecutionContext,
+    user: string,
+    key: string,
+    places: PlaceRef[],
+    decision: "approved" | "declined",
+    expiresAt?: (place: PlaceRef) => number,
+  ): Promise<BrowserView | undefined>;
   /**
    * Revokes a person's key: its approvals for these places, or, without places, the whole key with every approval
    * and bound credential, in every organization (ENT-026).

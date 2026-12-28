@@ -26,7 +26,8 @@ export async function readDiskUsage(directory: string): Promise<DiskUsageSummary
     const info = await statfs(directory);
     const totalBytes = Number(info.blocks) * Number(info.bsize);
     const availableBytes = Number(info.bavail) * Number(info.bsize);
-    if (!Number.isFinite(totalBytes) || totalBytes <= 0 || !Number.isFinite(availableBytes) || availableBytes < 0) return undefined;
+    if (!Number.isFinite(totalBytes) || totalBytes <= 0 || !Number.isFinite(availableBytes) || availableBytes < 0)
+      return undefined;
     const usedBytes = Math.max(0, totalBytes - availableBytes);
     const usageRatio = Math.min(1, Math.max(0, usedBytes / totalBytes));
     return { totalBytes, usedBytes, availableBytes, usageRatio };
@@ -35,7 +36,11 @@ export async function readDiskUsage(directory: string): Promise<DiskUsageSummary
   }
 }
 
-async function certificateExpiryFromPem(path: string, source: "lan" | "gateway", now: number): Promise<TlsCertificateSummary | undefined> {
+async function certificateExpiryFromPem(
+  path: string,
+  source: "lan" | "gateway",
+  now: number,
+): Promise<TlsCertificateSummary | undefined> {
   try {
     const pem = await readFile(path, "utf8");
     const first = /-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/.exec(pem)?.[0];
@@ -120,12 +125,18 @@ export function createMonitoring(inputs: MonitoringInputs) {
 
   async function measureDatabase() {
     const started = performance.now();
-    const ok = await inputs.pingDatabase().then(() => true, () => false);
+    const ok = await inputs.pingDatabase().then(
+      () => true,
+      () => false,
+    );
     return { ok, pingSeconds: Math.max(0, (performance.now() - started) / 1000) };
   }
 
   async function measureStorage() {
-    const ok = await inputs.pingStorage().then(() => true, () => false);
+    const ok = await inputs.pingStorage().then(
+      () => true,
+      () => false,
+    );
     const disk = await readDiskUsage(inputs.config.data);
     return { ok, disk };
   }
@@ -134,9 +145,10 @@ export function createMonitoring(inputs: MonitoringInputs) {
     const current = now();
     if (inputs.outbox.stats) {
       const stats = await inputs.outbox.stats();
-      const lagSeconds = stats.undispatched > 0 && stats.oldestUndispatchedAt !== undefined
-        ? Math.max(0, (current - stats.oldestUndispatchedAt) / 1000)
-        : 0;
+      const lagSeconds =
+        stats.undispatched > 0 && stats.oldestUndispatchedAt !== undefined
+          ? Math.max(0, (current - stats.oldestUndispatchedAt) / 1000)
+          : 0;
       return { undispatched: stats.undispatched, lagSeconds };
     }
     const pending = await inputs.outbox.undispatched(1000);
@@ -148,7 +160,7 @@ export function createMonitoring(inputs: MonitoringInputs) {
   }
 
   async function optionalServices(): Promise<ReadinessReport["services"]> {
-    const modules = await inputs.moduleStatus().catch(() => ({} as Record<string, unknown>));
+    const modules = await inputs.moduleStatus().catch(() => ({}) as Record<string, unknown>);
     const coversRaw = modules.covers as { ready?: boolean; reason?: string } | undefined;
     const covers: OptionalServiceState = !inputs.config.coversUrl
       ? "not_configured"
@@ -158,11 +170,12 @@ export function createMonitoring(inputs: MonitoringInputs) {
           ? "not_configured"
           : "unavailable";
     const recordingRaw = modules.recording as { recorder?: string } | undefined;
-    const recording: OptionalServiceState = !recordingRaw?.recorder || recordingRaw.recorder === "not_configured"
-      ? "not_configured"
-      : recordingRaw.recorder === "ready"
-        ? "ready"
-        : "unavailable";
+    const recording: OptionalServiceState =
+      !recordingRaw?.recorder || recordingRaw.recorder === "not_configured"
+        ? "not_configured"
+        : recordingRaw.recorder === "ready"
+          ? "ready"
+          : "unavailable";
     let mediaUrl: string | undefined;
     if (inputs.configuration.definition("rtc.mediaUrl")) {
       mediaUrl = await inputs.configuration.value<string>("rtc.mediaUrl").catch(() => undefined);

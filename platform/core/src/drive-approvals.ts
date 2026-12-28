@@ -176,13 +176,17 @@ export interface FileApprovalHistoryEntry {
 
 /** The original request keeps references across version resets without copying restricted content. */
 export function approvalReferences(detail?: Record<string, unknown>) {
-  const ids = (value: unknown): string[] => Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
+  const ids = (value: unknown): string[] => (Array.isArray(value) ? value.filter((id) => typeof id === "string") : []);
   const attachmentIds = ids(detail?.attachmentIds);
   const pins = detail?.attachmentVersions;
-  const attachmentVersions = Object.fromEntries(attachmentIds.flatMap(id => {
-    const version = pins && typeof pins === "object" ? (pins as Record<string, unknown>)[id] : undefined;
-    return typeof version === "number" && Number.isSafeInteger(version) && version > 0 ? [[id, version] as const] : [];
-  }));
+  const attachmentVersions = Object.fromEntries(
+    attachmentIds.flatMap((id) => {
+      const version = pins && typeof pins === "object" ? (pins as Record<string, unknown>)[id] : undefined;
+      return typeof version === "number" && Number.isSafeInteger(version) && version > 0
+        ? [[id, version] as const]
+        : [];
+    }),
+  );
   return { attachmentIds, attachmentVersions, relatedRequestIds: ids(detail?.relatedRequestIds) };
 }
 
@@ -207,7 +211,11 @@ export interface DriveApprovalPolicy {
 }
 
 /** Formats the immutable per-version stamp: "Approved by <names> on <YYYY-MM-DD>, version <N>". */
-export function formatApprovalSummary(approverNames: readonly string[], approvedAt: number, versionNumber: number): string {
+export function formatApprovalSummary(
+  approverNames: readonly string[],
+  approvedAt: number,
+  versionNumber: number,
+): string {
   const names = approverNames.map((name) => name.trim()).filter(Boolean);
   const who = names.length ? names.join(", ") : "Approver";
   const date = new Date(approvedAt).toISOString().slice(0, 10);
@@ -231,10 +239,20 @@ export const driveApprovalEvents = {
     type: "drive.approval.requested",
     version: 1,
     resource: FILE_RESOURCE_TYPE,
-    description: "A file approval request was created on a Drive file for a specific version, naming the mode, version number, requester and resolved approvers.",
+    description:
+      "A file approval request was created on a Drive file for a specific version, naming the mode, version number, requester and resolved approvers.",
     data: {
       type: "object",
-      required: ["approvalId", "fileId", "fileKind", "mode", "versionNumber", "requestedBy", "lockOnRequest", "approverIds"],
+      required: [
+        "approvalId",
+        "fileId",
+        "fileKind",
+        "mode",
+        "versionNumber",
+        "requestedBy",
+        "lockOnRequest",
+        "approverIds",
+      ],
       properties: {
         approvalId: { type: "string", description: "Unique identifier of the file approval request." },
         fileId: { type: "string", description: "Drive file identifier." },
@@ -243,7 +261,11 @@ export const driveApprovalEvents = {
         versionNumber: { type: "integer", description: "File version number bound when the request started." },
         requestedBy: { type: "string", description: "User id of the person who requested approval." },
         lockOnRequest: { type: "boolean", description: "Whether the file was locked immediately while under review." },
-        approverIds: { type: "array", items: { type: "string" }, description: "Resolved user ids or external identifiers assigned as approvers." },
+        approverIds: {
+          type: "array",
+          items: { type: "string" },
+          description: "Resolved user ids or external identifiers assigned as approvers.",
+        },
       },
     },
   },
@@ -271,7 +293,8 @@ export const driveApprovalEvents = {
     type: "drive.approval.completed",
     version: 1,
     resource: FILE_RESOURCE_TYPE,
-    description: "A Drive file approval request reached a final status (approved, declined or cancelled), recording the approved version and lock outcome.",
+    description:
+      "A Drive file approval request reached a final status (approved, declined or cancelled), recording the approved version and lock outcome.",
     data: {
       type: "object",
       required: ["approvalId", "fileId", "versionNumber", "status", "approverIds", "locked"],
@@ -280,8 +303,15 @@ export const driveApprovalEvents = {
         fileId: { type: "string", description: "Drive file identifier." },
         versionNumber: { type: "integer", description: "File version number covered by this approval." },
         status: { enum: ["approved", "declined", "cancelled"], description: "Final status of the approval request." },
-        approverIds: { type: "array", items: { type: "string" }, description: "User ids of approvers who approved this version." },
-        summary: { type: "string", description: "Permanent approval stamp attached to the approved version when approved." },
+        approverIds: {
+          type: "array",
+          items: { type: "string" },
+          description: "User ids of approvers who approved this version.",
+        },
+        summary: {
+          type: "string",
+          description: "Permanent approval stamp attached to the approved version when approved.",
+        },
         locked: { type: "boolean", description: "Whether the file is locked as a result of approval completion." },
       },
     },
@@ -290,10 +320,19 @@ export const driveApprovalEvents = {
     type: "drive.approval.reset",
     version: 1,
     resource: FILE_RESOURCE_TYPE,
-    description: "An edit during an active Drive file approval reset all prior approvals on that request and bound it to the new file version.",
+    description:
+      "An edit during an active Drive file approval reset all prior approvals on that request and bound it to the new file version.",
     data: {
       type: "object",
-      required: ["approvalId", "fileId", "previousVersionNumber", "versionNumber", "resetCount", "resetBy", "previouslyApprovedBy"],
+      required: [
+        "approvalId",
+        "fileId",
+        "previousVersionNumber",
+        "versionNumber",
+        "resetCount",
+        "resetBy",
+        "previouslyApprovedBy",
+      ],
       properties: {
         approvalId: { type: "string", description: "Identifier of the reset file approval request." },
         fileId: { type: "string", description: "Drive file identifier." },
@@ -301,7 +340,11 @@ export const driveApprovalEvents = {
         versionNumber: { type: "integer", description: "New file version number bound after reset." },
         resetCount: { type: "integer", description: "Cumulative number of resets on this request." },
         resetBy: { type: "string", description: "User id whose edit triggered the reset." },
-        previouslyApprovedBy: { type: "array", items: { type: "string" }, description: "User ids whose approvals were reset by the edit." },
+        previouslyApprovedBy: {
+          type: "array",
+          items: { type: "string" },
+          description: "User ids whose approvals were reset by the edit.",
+        },
       },
     },
   },
@@ -309,15 +352,22 @@ export const driveApprovalEvents = {
     type: "drive.file.locked",
     version: 1,
     resource: FILE_RESOURCE_TYPE,
-    description: "A Drive file was locked against edits, renames, moves and deletions due to an approval request, completed approval, or explicit lock.",
+    description:
+      "A Drive file was locked against edits, renames, moves and deletions due to an approval request, completed approval, or explicit lock.",
     data: {
       type: "object",
       required: ["fileId", "lockedBy", "reason", "approvalId"],
       properties: {
         fileId: { type: "string", description: "Drive file identifier." },
         lockedBy: { type: "string", description: "User id who locked the file or completed the approval." },
-        reason: { enum: [...FILE_LOCK_REASONS], description: "Why the file was locked: pending_approval, approved, or manual." },
-        approvalId: { type: ["string", "null"], description: "Associated file approval id, or null for a manual lock." },
+        reason: {
+          enum: [...FILE_LOCK_REASONS],
+          description: "Why the file was locked: pending_approval, approved, or manual.",
+        },
+        approvalId: {
+          type: ["string", "null"],
+          description: "Associated file approval id, or null for a manual lock.",
+        },
       },
     },
   },
@@ -325,7 +375,8 @@ export const driveApprovalEvents = {
     type: "drive.file.unlocked",
     version: 1,
     resource: FILE_RESOURCE_TYPE,
-    description: "An editor unlocked a locked Drive file with an audited record, allowing subsequent edits that create a new version.",
+    description:
+      "An editor unlocked a locked Drive file with an audited record, allowing subsequent edits that create a new version.",
     data: {
       type: "object",
       required: ["fileId", "unlockedBy", "reason", "previousApprovalId"],
@@ -333,7 +384,10 @@ export const driveApprovalEvents = {
         fileId: { type: "string", description: "Drive file identifier." },
         unlockedBy: { type: "string", description: "User id of the editor who unlocked the file." },
         reason: { type: ["string", "null"], description: "Optional unlock reason recorded in the audit log." },
-        previousApprovalId: { type: ["string", "null"], description: "Approval id that previously held the lock, if any." },
+        previousApprovalId: {
+          type: ["string", "null"],
+          description: "Approval id that previously held the lock, if any.",
+        },
       },
     },
   },

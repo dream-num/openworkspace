@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "Yêu cầu chung",
-    "description": "Viết đề xuất và đính kèm tài liệu chứng minh.",
+    name: "Yêu cầu chung",
+    description: "Viết đề xuất và đính kèm tài liệu chứng minh.",
     "field.reason": "Đề xuất",
-    "node.manager": "Quản lý xét duyệt"
+    "node.manager": "Quản lý xét duyệt",
   },
   "simple-leave": {
-    "name": "Nghỉ phép",
-    "description": "Chọn ngày và sắp xếp người thay khi bạn vắng mặt.",
+    name: "Nghỉ phép",
+    description: "Chọn ngày và sắp xếp người thay khi bạn vắng mặt.",
     "field.startDate": "Ngày bắt đầu",
     "field.endDate": "Ngày kết thúc",
     "field.reason": "Ghi chú bàn giao",
-    "node.manager": "Quản lý xét duyệt"
+    "node.manager": "Quản lý xét duyệt",
   },
   "simple-expenses": {
-    "name": "Hoàn chi phí",
-    "description": "Gửi tổng số tiền kèm biên lai.",
+    name: "Hoàn chi phí",
+    description: "Gửi tổng số tiền kèm biên lai.",
     "field.reason": "Chi tiết",
     "field.amount": "Thành tiền",
     "field.currency": "Tiền tệ",
-    "node.manager": "Quản lý xét duyệt"
+    "node.manager": "Quản lý xét duyệt",
   },
   "simple-purchase": {
-    "name": "Mua hàng",
-    "description": "Mô tả nhu cầu và chi phí dự kiến.",
+    name: "Mua hàng",
+    description: "Mô tả nhu cầu và chi phí dự kiến.",
     "field.reason": "Chi tiết mua hàng",
     "field.amount": "Thành tiền",
     "field.currency": "Tiền tệ",
-    "node.manager": "Quản lý xét duyệt"
+    "node.manager": "Quản lý xét duyệt",
   },
   "expense-claim": {
-    "name": "Yêu cầu hoàn chi phí",
-    "description": "Liệt kê từng khoản công tác phí cần hoàn. Máy chủ tính tổng. Yêu cầu trên 10.000 sẽ chuyển đến trưởng phòng sau khi quản lý xem xét.",
+    name: "Yêu cầu hoàn chi phí",
+    description:
+      "Liệt kê từng khoản công tác phí cần hoàn. Máy chủ tính tổng. Yêu cầu trên 10.000 sẽ chuyển đến trưởng phòng sau khi quản lý xem xét.",
     "field.title": "Tiêu đề khoản chi",
     "field.title.placeholder": "Hoàn chi phí đi gặp khách hàng quý 4",
     "field.currency": "Tiền tệ",
@@ -49,11 +50,12 @@ export default {
     "node.branch-high-value.legacy": "Chuyển khoản lớn lên phòng tài chính",
     "branch.over-10000": "Tổng trên 10.000",
     "node.step-finance-head": "Trưởng phòng duyệt (trên 10.000)",
-    "node.step-finance-head.legacy": "Phòng tài chính duyệt (trên 10.000)"
+    "node.step-finance-head.legacy": "Phòng tài chính duyệt (trên 10.000)",
   },
   "leave-request": {
-    "name": "Đơn xin nghỉ phép",
-    "description": "Xin nghỉ phép năm, nghỉ ốm, nghỉ việc riêng hoặc nghỉ chăm con. Đơn trên 5 ngày được chuyển lên trưởng phòng.",
+    name: "Đơn xin nghỉ phép",
+    description:
+      "Xin nghỉ phép năm, nghỉ ốm, nghỉ việc riêng hoặc nghỉ chăm con. Đơn trên 5 ngày được chuyển lên trưởng phòng.",
     "field.leaveType": "Loại nghỉ phép",
     "field.leaveType.option.0": "Phép năm",
     "field.leaveType.option.1": "Nghỉ ốm",
@@ -67,11 +69,11 @@ export default {
     "node.step-manager": "Quản lý trực tiếp duyệt",
     "node.branch-long-leave": "Chuyển cấp nghỉ dài ngày",
     "branch.over-5-days": "Trên 5 ngày",
-    "node.step-dept-head": "Trưởng phòng duyệt"
+    "node.step-dept-head": "Trưởng phòng duyệt",
   },
   "business-trip": {
-    "name": "Công tác",
-    "description": "Duyệt trước lịch trình và ngân sách dự kiến. Trên 5.000 cần trưởng phòng duyệt.",
+    name: "Công tác",
+    description: "Duyệt trước lịch trình và ngân sách dự kiến. Trên 5.000 cần trưởng phòng duyệt.",
     "field.destination": "Điểm đến",
     "field.startDate": "Ngày đi",
     "field.endDate": "Ngày về",
@@ -81,11 +83,12 @@ export default {
     "node.step-manager": "Quản lý trực tiếp duyệt",
     "node.branch-trip-cost": "Ngân sách công tác cao",
     "branch.over-5000": "Chi phí dự kiến trên 5.000",
-    "node.step-dept-head": "Trưởng phòng duyệt"
+    "node.step-dept-head": "Trưởng phòng duyệt",
   },
   "purchase-request": {
-    "name": "Yêu cầu mua hàng",
-    "description": "Mua hàng hóa hoặc phần mềm với giá từng mục và chuyển cấp theo hạn mức phê duyệt được ủy quyền (DoA).",
+    name: "Yêu cầu mua hàng",
+    description:
+      "Mua hàng hóa hoặc phần mềm với giá từng mục và chuyển cấp theo hạn mức phê duyệt được ủy quyền (DoA).",
     "field.vendor": "Tên nhà cung cấp",
     "field.category": "Danh mục mua hàng",
     "field.category.option.0": "Phần mềm",
@@ -100,11 +103,11 @@ export default {
     "field.items.column.subtotal": "Tổng phụ",
     "field.totalAmount": "Tổng tiền mua hàng",
     "field.justification": "Lý do nghiệp vụ",
-    "node.step-doa-chain": "Chuỗi duyệt DoA (đến cấp đủ thẩm quyền)"
+    "node.step-doa-chain": "Chuỗi duyệt DoA (đến cấp đủ thẩm quyền)",
   },
   "contract-review": {
-    "name": "Rà soát hợp đồng",
-    "description": "Trước khi ký, hợp đồng được chuyển đến quản lý trực tiếp rồi đến trưởng phòng.",
+    name: "Rà soát hợp đồng",
+    description: "Trước khi ký, hợp đồng được chuyển đến quản lý trực tiếp rồi đến trưởng phòng.",
     "field.counterparty": "Bên đối tác",
     "field.contractType": "Loại hợp đồng",
     "field.contractType.option.0": "MSA",
@@ -117,11 +120,12 @@ export default {
     "field.effectiveDate": "Ngày hiệu lực",
     "field.summary": "Điều khoản chính và tóm tắt rủi ro",
     "node.step-manager": "Quản lý trực tiếp xem xét",
-    "node.step-dept-head": "Trưởng phòng xem xét"
+    "node.step-dept-head": "Trưởng phòng xem xét",
   },
   "engagement-signoff-discount": {
-    "name": "Phê duyệt dự án và chiết khấu",
-    "description": "Phê duyệt phạm vi công việc mới, cam kết phí cố định và chiết khấu ngoài bảng giá trước khi gửi khách hàng.",
+    name: "Phê duyệt dự án và chiết khấu",
+    description:
+      "Phê duyệt phạm vi công việc mới, cam kết phí cố định và chiết khấu ngoài bảng giá trước khi gửi khách hàng.",
     "field.clientName": "Tên khách hàng",
     "field.engagementTitle": "Tên dự án",
     "field.feeStructure": "Cơ cấu phí",
@@ -139,11 +143,12 @@ export default {
     "node.step-practice-lead": "Trưởng bộ phận xem xét",
     "node.branch-partner-signoff": "Chuyển cho đối tác nếu chiết khấu > 15% hoặc giá trị > 50.000",
     "branch.partner-required": "Chiết khấu > 15% hoặc giá trị > 50.000",
-    "node.step-partner": "Đối tác dự án phê duyệt"
+    "node.step-partner": "Đối tác dự án phê duyệt",
   },
   "campaign-budget-release": {
-    "name": "Phê duyệt ngân sách chiến dịch và công bố ra bên ngoài",
-    "description": "Duyệt ngân sách quảng cáo trả phí, nội dung sáng tạo và thông cáo báo chí hoặc bài mạng xã hội trước khi công bố.",
+    name: "Phê duyệt ngân sách chiến dịch và công bố ra bên ngoài",
+    description:
+      "Duyệt ngân sách quảng cáo trả phí, nội dung sáng tạo và thông cáo báo chí hoặc bài mạng xã hội trước khi công bố.",
     "field.campaignName": "Tiêu đề chiến dịch hoặc thông cáo",
     "field.channel": "Kênh chính",
     "field.channel.option.0": "Tìm kiếm trả phí / mạng xã hội",
@@ -161,11 +166,12 @@ export default {
     "node.step-campaign-lead": "Trưởng chiến dịch xem xét",
     "node.branch-brand-director": "Giám đốc thương hiệu duyệt khi chi > 10.000 hoặc công bố thông cáo báo chí hay logo",
     "branch.director-signoff": "Ngân sách > 10.000 hoặc công bố PR ra ngoài",
-    "node.step-brand-director": "Giám đốc thương hiệu duyệt"
+    "node.step-brand-director": "Giám đốc thương hiệu duyệt",
   },
   "carrier-emergency-freight": {
-    "name": "Duyệt nhà vận chuyển mới và cước khẩn cấp",
-    "description": "Duyệt đơn vị vận chuyển mới hoặc cước chuyển nhanh bằng máy bay hay xe tải riêng vượt ngân sách tuyến chuẩn.",
+    name: "Duyệt nhà vận chuyển mới và cước khẩn cấp",
+    description:
+      "Duyệt đơn vị vận chuyển mới hoặc cước chuyển nhanh bằng máy bay hay xe tải riêng vượt ngân sách tuyến chuẩn.",
     "field.requestType": "Loại yêu cầu",
     "field.requestType.option.0": "Tiếp nhận đơn vị vận chuyển",
     "field.requestType.option.1": "Vận tải hàng không khẩn cấp",
@@ -180,11 +186,12 @@ export default {
     "node.step-wh-supervisor": "Quản lý kho hoặc điều phối xem xét",
     "node.branch-sc-director": "Giám đốc chuỗi cung ứng duyệt khi vượt 5.000 hoặc có đơn vị vận chuyển mới",
     "branch.director-required": "Chi phí > 5.000 hoặc đơn vị vận chuyển mới",
-    "node.step-sc-director": "Giám đốc chuỗi cung ứng duyệt"
+    "node.step-sc-director": "Giám đốc chuỗi cung ứng duyệt",
   },
   "variation-order-payment-cert": {
-    "name": "Lệnh thay đổi và chứng nhận thanh toán theo tiến độ",
-    "description": "Duyệt lệnh thay đổi công trình và chứng nhận thanh toán tạm thời cho nhà thầu phụ sau khi kỹ sư dự toán xác minh.",
+    name: "Lệnh thay đổi và chứng nhận thanh toán theo tiến độ",
+    description:
+      "Duyệt lệnh thay đổi công trình và chứng nhận thanh toán tạm thời cho nhà thầu phụ sau khi kỹ sư dự toán xác minh.",
     "field.projectCode": "Mã dự án / WBS",
     "field.certificateType": "Loại chứng nhận",
     "field.certificateType.option.0": "Lệnh thay đổi (VO)",
@@ -198,11 +205,12 @@ export default {
     "node.step-qs-review": "Kỹ sư dự toán trưởng hoặc quản lý công trường xác minh",
     "node.branch-project-director": "Giám đốc dự án duyệt khi trên 25.000 hoặc chậm tiến độ",
     "branch.director-approval": "Số tiền > 25.000 hoặc chậm > 0 ngày",
-    "node.step-project-director": "Giám đốc dự án duyệt"
+    "node.step-project-director": "Giám đốc dự án duyệt",
   },
   "medical-supply-requisition": {
-    "name": "Yêu cầu vật tư y tế",
-    "description": "Yêu cầu bổ sung vật tư tiêu hao, vắc xin hoặc thuốc thử chẩn đoán theo luồng duyệt dựa trên yêu cầu bảo quản lạnh và độ khẩn cấp.",
+    name: "Yêu cầu vật tư y tế",
+    description:
+      "Yêu cầu bổ sung vật tư tiêu hao, vắc xin hoặc thuốc thử chẩn đoán theo luồng duyệt dựa trên yêu cầu bảo quản lạnh và độ khẩn cấp.",
     "field.clinicUnit": "Khoa lâm sàng",
     "field.clinicUnit.option.0": "Chăm sóc ban đầu",
     "field.clinicUnit.option.1": "Điều dưỡng và thủ thuật",
@@ -221,11 +229,12 @@ export default {
     "node.step-ops-manager": "Bộ phận vận hành phòng khám hoặc nhà thuốc xem xét",
     "node.branch-medical-director": "Giám đốc y khoa duyệt khi trên 3.000 hoặc có yêu cầu khẩn cấp",
     "branch.director-signoff": "Tổng > 3.000 hoặc khẩn cấp",
-    "node.step-medical-director": "Giám đốc y khoa duyệt"
+    "node.step-medical-director": "Giám đốc y khoa duyệt",
   },
   "clinical-incident-review": {
-    "name": "Rà soát sự cố lâm sàng",
-    "description": "Ghi nhận và chuyển các sự cố an toàn lâm sàng hoặc sự cố suýt xảy ra đã bỏ thông tin định danh cho giám đốc y khoa và bộ phận chất lượng xem xét.",
+    name: "Rà soát sự cố lâm sàng",
+    description:
+      "Ghi nhận và chuyển các sự cố an toàn lâm sàng hoặc sự cố suýt xảy ra đã bỏ thông tin định danh cho giám đốc y khoa và bộ phận chất lượng xem xét.",
     "field.incidentDate": "Ngày xảy ra sự cố",
     "field.severity": "Mức độ nghiêm trọng",
     "field.severity.option.0": "Sự cố suýt xảy ra",
@@ -233,16 +242,17 @@ export default {
     "field.severity.option.2": "Trung bình",
     "field.severity.option.3": "Nghiêm trọng / cảnh báo",
     "field.departmentUnit": "Khu vực lâm sàng",
-    "field.patientPrivacyCheck": "Xác nhận biểu mẫu không chứa thông tin sức khỏe được bảo vệ (PHI) có thể nhận dạng cá nhân?",
+    "field.patientPrivacyCheck":
+      "Xác nhận biểu mẫu không chứa thông tin sức khỏe được bảo vệ (PHI) có thể nhận dạng cá nhân?",
     "field.patientPrivacyCheck.option.0": "Có, đã bỏ thông tin định danh",
     "field.summary": "Tóm tắt đã bỏ thông tin định danh và biện pháp kiểm soát tức thời",
     "field.preventiveAction": "Đề xuất cập nhật biện pháp phòng ngừa",
     "node.step-nurse-ops": "Trưởng đơn vị xem xét",
-    "node.step-med-director": "Giám đốc y khoa và bộ phận chất lượng kết thúc hồ sơ"
+    "node.step-med-director": "Giám đốc y khoa và bộ phận chất lượng kết thúc hồ sơ",
   },
   "course-launch-approval": {
-    "name": "Phê duyệt mở khóa học mới",
-    "description": "Xem xét và duyệt đề cương khóa mới, bố trí giảng viên và mục tiêu tuyển sinh trước khi mở đăng ký.",
+    name: "Phê duyệt mở khóa học mới",
+    description: "Xem xét và duyệt đề cương khóa mới, bố trí giảng viên và mục tiêu tuyển sinh trước khi mở đăng ký.",
     "field.courseTitle": "Tên khóa học",
     "field.modality": "Hình thức giảng dạy",
     "field.modality.option.0": "Trực tiếp",
@@ -254,11 +264,11 @@ export default {
     "field.instructorLead": "Giảng viên chính",
     "field.syllabusSummary": "Kết quả học tập, thời lượng và tóm tắt đánh giá",
     "node.step-faculty-lead": "Trưởng chương trình xem xét",
-    "node.step-academic-dean": "Trưởng khoa đào tạo duyệt"
+    "node.step-academic-dean": "Trưởng khoa đào tạo duyệt",
   },
   "scholarship-refund-approval": {
-    "name": "Phê duyệt học bổng và hoàn phí",
-    "description": "Duyệt học bổng theo thành tích hoặc hoàn cảnh và hoàn học phí theo lịch của trường.",
+    name: "Phê duyệt học bổng và hoàn phí",
+    description: "Duyệt học bổng theo thành tích hoặc hoàn cảnh và hoàn học phí theo lịch của trường.",
     "field.requestKind": "Loại yêu cầu",
     "field.requestKind.option.0": "Học bổng thành tích",
     "field.requestKind.option.1": "Hỗ trợ theo hoàn cảnh",
@@ -274,6 +284,6 @@ export default {
     "node.step-coordinator": "Điều phối viên chương trình hoặc bộ phận tuyển sinh xem xét",
     "node.branch-admissions-dean": "Chuyển cấp nếu trên 1.000 hoặc có ngoại lệ",
     "branch.escalate-high": "Số tiền > 1.000 hoặc ngoại lệ",
-    "node.step-dean-admissions": "Trưởng bộ phận tuyển sinh hoặc trưởng khoa duyệt"
-  }
+    "node.step-dean-admissions": "Trưởng bộ phận tuyển sinh hoặc trưởng khoa duyệt",
+  },
 };

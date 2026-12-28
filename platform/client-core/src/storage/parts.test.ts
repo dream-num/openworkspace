@@ -45,16 +45,22 @@ test("OD1: the page lists a file's parts and reads one's bytes with their type",
   const bytes = await parts.read("f1", part.name);
   assert.equal(bytes.type, "image/png");
   assert.deepEqual(new Uint8Array(await bytes.arrayBuffer()), new Uint8Array([1, 2, 3]));
-  assert.deepEqual(asked.map((request) => [request.path, request.init?.method]), [
-    ["/workspace-api/files/f1/parts", undefined], [`/workspace-api/files/f1/parts/${part.name}`, undefined],
-  ]);
+  assert.deepEqual(
+    asked.map((request) => [request.path, request.init?.method]),
+    [
+      ["/workspace-api/files/f1/parts", undefined],
+      [`/workspace-api/files/f1/parts/${part.name}`, undefined],
+    ],
+  );
   // A name is one path segment, whatever it holds.
   await parts.read("f1", "a/b");
   assert.equal(asked.at(-1)?.path, "/workspace-api/files/f1/parts/a%2Fb");
 });
 
 test("OD1: what the server refuses reaches the caller as it was said", async () => {
-  const parts = filePartsThrough(async () => { throw new Error("The file is in Trash. Restore it to reach its parts."); });
+  const parts = filePartsThrough(async () => {
+    throw new Error("The file is in Trash. Restore it to reach its parts.");
+  });
   await assert.rejects(parts.put("f1", new Blob([new Uint8Array([1])])), /in Trash/);
   await assert.rejects(parts.list("f1"), /in Trash/);
 });

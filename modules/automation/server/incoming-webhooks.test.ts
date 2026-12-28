@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { payloadSchemaProblem } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { SECRET_PREFIX } from "@open-workspace/core/subscription";
 import { newSecret } from "@open-workspace/server-core/subscriptions/webhooks";
+import { parseTrustedProxies } from "@open-workspace/server-core/transport";
 import {
   WebhookRateLimiter,
   readBodyWithLimit,
@@ -13,7 +14,6 @@ import {
   verifyProviderHmacSignature,
   verifyStandardWebhooksSignature,
 } from "./incoming-webhooks.ts";
-import { parseTrustedProxies } from "@open-workspace/server-core/transport";
 
 function signStandard(secret: string, id: string, timestamp: number, body: Buffer | string) {
   const key = Buffer.from(secret.startsWith(SECRET_PREFIX) ? secret.slice(SECRET_PREFIX.length) : secret, "base64");
@@ -93,7 +93,10 @@ test("Standard Webhooks HMAC verification accepts valid signatures and rejects t
 
   const tooManyCandidates = verifyStandardWebhooksSignature(
     [secret],
-    { ...headers, "webhook-signature": `${Array.from({ length: 16 }, () => "v1,AAAA").join(" ")} ${headers["webhook-signature"]}` },
+    {
+      ...headers,
+      "webhook-signature": `${Array.from({ length: 16 }, () => "v1,AAAA").join(" ")} ${headers["webhook-signature"]}`,
+    },
     rawBody,
     nowMs,
   );
@@ -111,7 +114,12 @@ test("Provider HMAC verification supports hex/base64, custom header & prefix, op
   const hexDigest = createHmac("sha256", Buffer.from(secret, "utf8")).update(rawBody).digest("hex");
   const githubOk = verifyProviderHmacSignature(
     [secret],
-    { signatureHeader: "X-Hub-Signature-256", signaturePrefix: "sha256=", encoding: "hex", replayIdHeader: "X-GitHub-Delivery" },
+    {
+      signatureHeader: "X-Hub-Signature-256",
+      signaturePrefix: "sha256=",
+      encoding: "hex",
+      replayIdHeader: "X-GitHub-Delivery",
+    },
     { "x-hub-signature-256": `sha256=${hexDigest.toUpperCase()}`, "x-github-delivery": "deliv-42" },
     rawBody,
     nowMs,
@@ -170,7 +178,12 @@ test("Provider HMAC verification supports hex/base64, custom header & prefix, op
   // Finding #5: when replayIdHeader is configured, missing/empty replay ID is rejected (401).
   const missingReplay = verifyProviderHmacSignature(
     [secret],
-    { signatureHeader: "X-Hub-Signature-256", signaturePrefix: "sha256=", encoding: "hex", replayIdHeader: "X-GitHub-Delivery" },
+    {
+      signatureHeader: "X-Hub-Signature-256",
+      signaturePrefix: "sha256=",
+      encoding: "hex",
+      replayIdHeader: "X-GitHub-Delivery",
+    },
     { "x-hub-signature-256": `sha256=${hexDigest}` },
     rawBody,
     nowMs,
@@ -301,25 +314,47 @@ test("validateWebhookPayload validates JSON Schema rules and blocks prototype po
 
 test("payloadSchemaProblem rejects ReDoS patterns, $id/$defs/patternProperties, and forbidden keys while allowing safe schemas and 'id' properties", () => {
   // Safe schemas: email, URL, order ID, payload property literally named "id", and enum data.
-  assert.equal(payloadSchemaProblem({
-    type: "object",
-    required: ["id"],
-    properties: {
-      id: { type: "string", pattern: "^(?:ORD|INV)-[0-9]{1,10}$" },
-      email: { type: "string", pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$" },
-      url: { type: "string", pattern: "^https?://[a-z0-9.-]+/[a-zA-Z0-9/_.-]*$" },
-      status: { type: "string", enum: ["id", "$id", "open"] },
-    },
-  }), undefined);
+  assert.equal(
+    payloadSchemaProblem({
+      type: "object",
+      required: ["id"],
+      properties: {
+        id: { type: "string", pattern: "^(?:ORD|INV)-[0-9]{1,10}$" },
+        email: { type: "string", pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$" },
+        url: { type: "string", pattern: "^https?://[a-z0-9.-]+/[a-zA-Z0-9/_.-]*$" },
+        status: { type: "string", enum: ["id", "$id", "open"] },
+      },
+    }),
+    undefined,
+  );
 
   // Finding #3 & Round 2: exponential + polynomial ReDoS patterns and numeric/named backreferences rejected.
   for (const unsafe of [
-    "(a+)+", "(a|aa)+$", "((a)+)+$", "((a|b)c)*", "(a)\\1", "^(?<x>a+)\\k<x>+$",
-    "(?=a)b", "(?<=a)b", "a{1,500}", ".*.*", ".+.+",
-    "\\w+\\w+\\w+\\w+\\w+!$", "[a-z]+[a-z]+[a-z]+[a-z]+[a-z]+!$", "[^\\n]+[^\\n]+[^\\n]+[^\\n]+!$",
-    "a+b?a+", "a+b*a+", "a+(?:b)?a+", "[^\\n]+x[^\\n]+", "^a+-b+-c+-d+-e+$",
+    "(a+)+",
+    "(a|aa)+$",
+    "((a)+)+$",
+    "((a|b)c)*",
+    "(a)\\1",
+    "^(?<x>a+)\\k<x>+$",
+    "(?=a)b",
+    "(?<=a)b",
+    "a{1,500}",
+    ".*.*",
+    ".+.+",
+    "\\w+\\w+\\w+\\w+\\w+!$",
+    "[a-z]+[a-z]+[a-z]+[a-z]+[a-z]+!$",
+    "[^\\n]+[^\\n]+[^\\n]+[^\\n]+!$",
+    "a+b?a+",
+    "a+b*a+",
+    "a+(?:b)?a+",
+    "[^\\n]+x[^\\n]+",
+    "^a+-b+-c+-d+-e+$",
   ]) {
-    assert.match(payloadSchemaProblem({ type: "object", properties: { s: { type: "string", pattern: unsafe } } }) ?? "", /pattern/i, `expected rejection for ${unsafe}`);
+    assert.match(
+      payloadSchemaProblem({ type: "object", properties: { s: { type: "string", pattern: unsafe } } }) ?? "",
+      /pattern/i,
+      `expected rejection for ${unsafe}`,
+    );
   }
 
   // Finding #3: disallowed schema keywords ($ref, $id, id, $anchor, $dynamicAnchor, $schema, $defs, definitions, patternProperties).
@@ -328,15 +363,29 @@ test("payloadSchemaProblem rejects ReDoS patterns, $id/$defs/patternProperties, 
   assert.match(payloadSchemaProblem({ id: "legacy-id", type: "object" }) ?? "", /\bid\b/);
   assert.match(payloadSchemaProblem({ $anchor: "x", type: "object" }) ?? "", /\$anchor/);
   assert.match(payloadSchemaProblem({ $dynamicAnchor: "x", type: "object" }) ?? "", /\$dynamicAnchor/);
-  assert.match(payloadSchemaProblem({ $schema: "https://json-schema.org/draft/2020-12/schema", type: "object" }) ?? "", /\$schema/);
+  assert.match(
+    payloadSchemaProblem({ $schema: "https://json-schema.org/draft/2020-12/schema", type: "object" }) ?? "",
+    /\$schema/,
+  );
   assert.match(payloadSchemaProblem({ $defs: { a: { type: "string" } }, type: "object" }) ?? "", /\$defs/);
   assert.match(payloadSchemaProblem({ definitions: { a: { type: "string" } }, type: "object" }) ?? "", /definitions/);
-  assert.match(payloadSchemaProblem({ type: "object", patternProperties: { "^(a+)+$": { type: "string" } } }) ?? "", /patternProperties/);
+  assert.match(
+    payloadSchemaProblem({ type: "object", patternProperties: { "^(a+)+$": { type: "string" } } }) ?? "",
+    /patternProperties/,
+  );
   assert.match(payloadSchemaProblem(JSON.parse('{"properties":{"__proto__":{"type":"string"}}}')) ?? "", /forbidden/i);
 
   // Compiling two independent schemas sequentially succeeds without Ajv global schema collision (addUsedSchema: false).
-  const first = validateWebhookPayload(Buffer.from('{"a":"ok"}'), { type: "object", required: ["a"], properties: { a: { type: "string" } } });
-  const second = validateWebhookPayload(Buffer.from('{"b":42}'), { type: "object", required: ["b"], properties: { b: { type: "number" } } });
+  const first = validateWebhookPayload(Buffer.from('{"a":"ok"}'), {
+    type: "object",
+    required: ["a"],
+    properties: { a: { type: "string" } },
+  });
+  const second = validateWebhookPayload(Buffer.from('{"b":42}'), {
+    type: "object",
+    required: ["b"],
+    properties: { b: { type: "number" } },
+  });
   assert.equal(first.ok, true);
   assert.equal(second.ok, true);
 });
@@ -359,7 +408,11 @@ test("WebhookRateLimiter enforces sliding 60-second window, Retry-After, and bou
   // Adding ip:4 evicts ip:2 while staying bounded at maxBuckets=3.
   assert.equal(limiter.check("ip:4", 5, t0 + 24_000).allowed, true);
   assert.equal(limiter.size, 3);
-  assert.equal(limiter.check("webhook:1", 2, t0 + 25_000).allowed, false, "recently-used webhook:1 must remain tracked");
+  assert.equal(
+    limiter.check("webhook:1", 2, t0 + 25_000).allowed,
+    false,
+    "recently-used webhook:1 must remain tracked",
+  );
 
   // Once oldest timestamp exits the 60s window, traffic resumes.
   assert.equal(limiter.check("webhook:1", 2, t0 + 60_001).allowed, true);
@@ -396,18 +449,12 @@ test("resolveWebhookClientIp honors X-Forwarded-For right-to-left ONLY behind tr
 
   const trusted = parseTrustedProxies(["10.0.0.0/8", "127.0.0.1"]);
   // Untrusted peer sending spoofed X-Forwarded-For is still ignored.
-  assert.equal(
-    resolveWebhookClientIp("198.51.100.8", "1.1.1.1", "198.51.100.8", trusted),
-    "198.51.100.8",
-  );
+  assert.equal(resolveWebhookClientIp("198.51.100.8", "1.1.1.1", "198.51.100.8", trusted), "198.51.100.8");
   // Trusted proxy forwarding chain: attacker prepended 9.9.9.9, real client is 203.0.113.42, internal proxy is 10.1.2.3.
   assert.equal(
     resolveWebhookClientIp("10.0.0.1", "9.9.9.9, 203.0.113.42, 10.1.2.3", "10.0.0.1", trusted),
     "203.0.113.42",
   );
   // Trusted proxy with empty X-Forwarded-For falls back to peer socket address.
-  assert.equal(
-    resolveWebhookClientIp("10.0.0.1", undefined, "10.0.0.1", trusted),
-    "10.0.0.1",
-  );
+  assert.equal(resolveWebhookClientIp("10.0.0.1", undefined, "10.0.0.1", trusted), "10.0.0.1");
 });

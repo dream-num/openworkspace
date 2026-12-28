@@ -1,6 +1,7 @@
 export default {
   "meet.answer.withheld": "Je ne peux pas répondre à cette question ici.",
-  "meet.guestMail.instructions": "Ouvrez le lien et saisissez votre nom à afficher et le code d’accès pour participer sans vous connecter.",
+  "meet.guestMail.instructions":
+    "Ouvrez le lien et saisissez votre nom à afficher et le code d’accès pour participer sans vous connecter.",
   "meet.guestMail.passcode": "Code d’accès à la réunion : {password}",
   "meet.guestMail.title": "Invitation à une réunion",
   "meet.minutesPost.accepted": "accepté en réunion",
@@ -12,8 +13,10 @@ export default {
   "meet.minutesPost.recap": "Récapitulatif de {name} : {title}",
   "meet.minutesPost.title": "Compte rendu de la réunion « {title} »",
   "meet.minutesPost.untitled": "Récapitulatif de réunion de {name}",
-  "meet.narration.empty": "Voici la {kind, select, slide {diapositive} sheet {feuille} other {page}} {number, number} sur {totalPages, number} de « {fileName} ».",
-  "meet.narration.page": "{kind, select, slide {Diapositive} sheet {Feuille} other {Page}} {number, number}{hasTitle, select, yes { : {title}} other {}}.",
+  "meet.narration.empty":
+    "Voici la {kind, select, slide {diapositive} sheet {feuille} other {page}} {number, number} sur {totalPages, number} de « {fileName} ».",
+  "meet.narration.page":
+    "{kind, select, slide {Diapositive} sheet {Feuille} other {Page}} {number, number}{hasTitle, select, yes { : {title}} other {}}.",
   "meet.notify.agentMuted": "{agent} a coupé votre micro ({reason}). Vous pouvez le réactiver à tout moment.",
   "meet.notify.agentMutedDefault": "{agent} a coupé votre micro. Vous pouvez le réactiver à tout moment.",
   "meet.notify.followupDue": "Rappel de {agent} : « {title} » arrive à échéance le {due}",
@@ -21,5 +24,5 @@ export default {
   "meet.notify.followupOverdue": "{agent} : « {title} » ({owner}) est en retard (échéance le {due})",
   "meet.notify.minutesReview": "Le compte rendu de « {title} » est prêt à être relu avant publication",
   "meet.notify.waitingGuest": "{name} attend de rejoindre la réunion. Examinez la demande d’admission de {agent}.",
-  "meet.speech.introduction": "Je suis {name}, l’assistant IA qui accompagne {owner}."
+  "meet.speech.introduction": "Je suis {name}, l’assistant IA qui accompagne {owner}.",
 };

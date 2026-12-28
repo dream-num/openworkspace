@@ -1,18 +1,23 @@
-import { useEffect, useState } from "react";
-import type { ConfigLayer } from "@open-workspace/core/configuration";
-import type { EffectiveInterface, InstalledInterfaceMeta } from "@open-workspace/core/interface";
 import { useSession } from "@open-workspace/client-core/account";
 import type { SetupStepProps } from "@open-workspace/client-core/admin";
 import { loadAndInstallPack, persistOrgPack } from "@open-workspace/client-core/boot";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
+import {
+  applyPalette,
+  currentPack,
+  installedPackDescriptors,
+  useAppearance,
+} from "@open-workspace/client-core/interface";
 import { useLanguageChange } from "@open-workspace/client-core/localization";
 import { SetupLanguage } from "@open-workspace/client-core/setup";
-import { applyPalette, currentPack, installedPackDescriptors, useAppearance } from "@open-workspace/client-core/interface";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Badge } from "@open-workspace/client-core/ui/Badge";
 import { Check } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import type { ConfigLayer } from "@open-workspace/core/configuration";
+import type { EffectiveInterface, InstalledInterfaceMeta } from "@open-workspace/core/interface";
+import { useEffect, useState } from "react";
 import { InterfacePackPreview } from "./InterfacePreview";
 import "./interface.css";
 
@@ -26,7 +31,7 @@ interface AdminInterfaceView {
 }
 
 async function saveLayout(workspace: string, pack: string, palette: string, view?: AdminInterfaceView) {
-  const before = view ?? await callCapability<AdminInterfaceView>("admin.interface.get");
+  const before = view ?? (await callCapability<AdminInterfaceView>("admin.interface.get"));
   const next = await callCapability<AdminInterfaceView>("admin.interface.update", {
     expectedWorkspace: workspace,
     pack: { value: pack, expectedVersion: before.parts.pack.version },
@@ -50,7 +55,7 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
   const previewDark = useAppearance().resolvedTheme === "dark";
   const [view, setView] = useState<AdminInterfaceView>();
   const descriptors = installedPackDescriptors();
-  const initial = descriptors.find(pack => pack.id === currentPack()?.id) ?? descriptors[0];
+  const initial = descriptors.find((pack) => pack.id === currentPack()?.id) ?? descriptors[0];
   const [selectedPack, setSelectedPack] = useState(initial?.id ?? "");
   const [selectedPalette, setSelectedPalette] = useState(initial?.defaultPalette ?? "");
   const [busy, setBusy] = useState(false);
@@ -71,9 +76,13 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
         setSelectedPack(answer.parts.pack.value);
         setSelectedPalette(answer.parts.palette.value);
       },
-      (refusal) => { if (live) setError(errorText(refusal)); },
+      (refusal) => {
+        if (live) setError(errorText(refusal));
+      },
     );
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [prepareLayout]);
 
   const activePackMeta = installed?.find((entry) => entry.id === selectedPack) ?? installed?.[0];
@@ -99,7 +108,7 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
       if (prepareLayout) {
         if (activePackMeta.id !== currentPack()?.id) await loadAndInstallPack(activePackMeta.id, descriptors);
         applyPalette(validPalette);
-        prepareLayout(id => saveLayout(id, activePackMeta.id, validPalette));
+        prepareLayout((id) => saveLayout(id, activePackMeta.id, validPalette));
       } else if (workspace && view) {
         await saveLayout(workspace, activePackMeta.id, validPalette, view);
         done();
@@ -117,16 +126,20 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
 
   return (
     <div className="setup-step ad-interface-setup">
-      {prepareLayout && <SetupLanguage disabled={busy}/>}
+      {prepareLayout && <SetupLanguage disabled={busy} />}
 
       <h1>{t("admin.setup.interface.title")}</h1>
       <p className="setup-lead">{t("admin.setup.interface.description")}</p>
 
-      {!installed && !error && <LoadingBar label={t("admin.loading")}/>}
+      {!installed && !error && <LoadingBar label={t("admin.loading")} />}
 
       {installed && (
         <>
-          <div className="ad-interface-grid ad-interface-setup-grid" role="radiogroup" aria-label={t("admin.interface.packHeading")}>
+          <div
+            className="ad-interface-grid ad-interface-setup-grid"
+            role="radiogroup"
+            aria-label={t("admin.interface.packHeading")}
+          >
             {installed.map((pack) => {
               const isSelected = pack.id === selectedPack;
               const isCurrent = pack.id === view?.parts.pack.value;
@@ -152,7 +165,7 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
                     />
                     {isSelected && (
                       <span className="ad-interface-check" aria-hidden>
-                        <Check size={14}/>
+                        <Check size={14} />
                       </span>
                     )}
                   </div>
@@ -185,8 +198,17 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
                       disabled={busy}
                       onClick={() => setSelectedPalette(palette.id)}
                     >
-                      <span className="ad-interface-swatch" style={{ background: previewDark && palette.darkSwatch ? palette.darkSwatch : palette.swatch }} aria-hidden/>
-                      <span>{translateText(`workspace.appearance.palette.${activePackMeta.id}.${palette.id}`, palette.label)}</span>
+                      <span
+                        className="ad-interface-swatch"
+                        style={{ background: previewDark && palette.darkSwatch ? palette.darkSwatch : palette.swatch }}
+                        aria-hidden
+                      />
+                      <span>
+                        {translateText(
+                          `workspace.appearance.palette.${activePackMeta.id}.${palette.id}`,
+                          palette.label,
+                        )}
+                      </span>
                     </button>
                   );
                 })}
@@ -196,7 +218,11 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
         </>
       )}
 
-      {error && <p className="setup-error" role="alert">{error}</p>}
+      {error && (
+        <p className="setup-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="setup-actions">
         {later && (

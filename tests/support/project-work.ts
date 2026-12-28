@@ -17,7 +17,9 @@ export const test = base.extend<{ projects: TestProjects }>({
         ids.push(project.id);
         return project;
       },
-      track(id) { ids.push(id); },
+      track(id) {
+        ids.push(id);
+      },
     });
     for (const projectId of ids.reverse()) await tool(request, "projects_project_archive", { projectId });
   },

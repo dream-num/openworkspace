@@ -49,11 +49,15 @@ export const interfaceSettings: ServerConfigDefinition[] = [
     scopes: ["installation", "organization"],
     effect: "live",
     label: "Interface pack",
-    description: "The layout and visual skin worn by everyone in this organization (for example google or slack). Cannot be overridden below the organization level so collaborators share one workspace layout.",
+    description:
+      "The layout and visual skin worn by everyone in this organization (for example google or slack). Cannot be overridden below the organization level so collaborators share one workspace layout.",
     normalize(value) {
       const id = String(value).trim().toLowerCase();
       if (!PACK_ID_PATTERN.test(id)) {
-        throw new WorkspaceError("invalid_input", `An interface pack id uses lowercase letters, digits and hyphens (got "${id}").`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `An interface pack id uses lowercase letters, digits and hyphens (got "${id}").`,
+        );
       }
       return id;
     },
@@ -67,7 +71,8 @@ export const interfaceSettings: ServerConfigDefinition[] = [
     scopes: ["user"],
     effect: "live",
     label: "Appearance theme",
-    description: "Each person's preferred color scheme: system follows the device, light keeps light surfaces, dark keeps dark surfaces.",
+    description:
+      "Each person's preferred color scheme: system follows the device, light keeps light surfaces, dark keeps dark surfaces.",
   },
   {
     key: interfaceKeys.palette,
@@ -78,11 +83,15 @@ export const interfaceSettings: ServerConfigDefinition[] = [
     scopes: ["organization", "user"],
     effect: "live",
     label: "Color palette",
-    description: "The active interface pack's color palette (for example blue, slate, emerald or plum). Organization administrators may set the default and optionally lock it for members.",
+    description:
+      "The active interface pack's color palette (for example blue, slate, emerald or plum). Organization administrators may set the default and optionally lock it for members.",
     normalize(value) {
       const id = String(value).trim().toLowerCase();
       if (!PACK_ID_PATTERN.test(id)) {
-        throw new WorkspaceError("invalid_input", `A color palette id uses lowercase letters, digits and hyphens (got "${id}").`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `A color palette id uses lowercase letters, digits and hyphens (got "${id}").`,
+        );
       }
       return id;
     },
@@ -95,7 +104,8 @@ export const interfaceSettings: ServerConfigDefinition[] = [
     scopes: ["user"],
     effect: "live",
     label: "Personal interface layout",
-    description: "Per-pack personal layout preferences serialized as JSON keyed by interface pack id (for example apps pinned to or unpinned from a pack's navigation rail).",
+    description:
+      "Per-pack personal layout preferences serialized as JSON keyed by interface pack id (for example apps pinned to or unpinned from a pack's navigation rail).",
     normalize(value) {
       let parsed: unknown;
       try {
@@ -104,7 +114,10 @@ export const interfaceSettings: ServerConfigDefinition[] = [
         throw new WorkspaceError("invalid_input", "The arrangement of the interface must be valid JSON.");
       }
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new WorkspaceError("invalid_input", "The arrangement of the interface must be a JSON object keyed by interface pack id.");
+        throw new WorkspaceError(
+          "invalid_input",
+          "The arrangement of the interface must be a JSON object keyed by interface pack id.",
+        );
       }
       return JSON.stringify(sanitizeInterfaceLayoutPreferences(parsed));
     },
@@ -125,10 +138,7 @@ export function resolveInstalledPack(
 }
 
 /** Picks a valid palette id for the given pack, falling back to the pack's default palette. */
-export function resolvePackPalette(
-  configured: string | undefined,
-  pack: InstalledInterfaceMeta | undefined,
-): string {
+export function resolvePackPalette(configured: string | undefined, pack: InstalledInterfaceMeta | undefined): string {
   const fallback = pack?.defaultPalette ?? pack?.palettes[0]?.id ?? "default";
   if (!configured || !pack) return fallback;
   return pack.palettes.some((entry) => entry.id === configured) ? configured : fallback;
@@ -146,11 +156,18 @@ export async function resolveEffectiveInterface(
     reader.resolve(interfaceKeys.palette, at),
     reader.resolve(interfaceKeys.layout, at),
   ]);
-  const packMeta = resolveInstalledPack(typeof packSetting.value === "string" ? packSetting.value : undefined, installed);
+  const packMeta = resolveInstalledPack(
+    typeof packSetting.value === "string" ? packSetting.value : undefined,
+    installed,
+  );
   const pack = packMeta?.id ?? (typeof packSetting.value === "string" ? packSetting.value : "google");
   const rawTheme = themeSetting.value;
-  const theme: InterfaceThemeMode = rawTheme === "light" || rawTheme === "dark" || rawTheme === "system" ? rawTheme : "system";
-  const palette = resolvePackPalette(typeof paletteSetting.value === "string" ? paletteSetting.value : undefined, packMeta);
+  const theme: InterfaceThemeMode =
+    rawTheme === "light" || rawTheme === "dark" || rawTheme === "system" ? rawTheme : "system";
+  const palette = resolvePackPalette(
+    typeof paletteSetting.value === "string" ? paletteSetting.value : undefined,
+    packMeta,
+  );
   const paletteLocked = Boolean(paletteSetting.locked && paletteSetting.locked.by !== "user");
   const layouts = parseInterfaceLayoutPreferences(layoutSetting.value);
   const packLayout = layouts[pack];

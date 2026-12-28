@@ -19,5 +19,5 @@ export default {
   fieldAccess: "Escolha uma tabela inteligente que você possa editar.",
   fieldChanged: "Um campo vinculado mudou. O editor do formulário deve selecioná-lo novamente.",
   invalidBinding: "Selecione cada campo uma única vez na mesma tabela. Confira os tipos e as opções.",
-  options: ["Opção 1","Opção 2"],
+  options: ["Opção 1", "Opção 2"],
 };

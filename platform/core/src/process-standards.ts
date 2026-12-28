@@ -287,7 +287,8 @@ export const processStandardsEvents: EventDefinition[] = [
     type: "models.process.standards.exported",
     version: 1,
     resource: "models.process",
-    description: "Workspace process events, decisions, evidence items, and external record references were exported in OCEL 2.0 (JSON or SQLite), XES (IEEE 1849), or stated-partial BPMN 2.0 format (Y.8, Z.17 E.13).",
+    description:
+      "Workspace process events, decisions, evidence items, and external record references were exported in OCEL 2.0 (JSON or SQLite), XES (IEEE 1849), or stated-partial BPMN 2.0 format (Y.8, Z.17 E.13).",
     data: {
       type: "object",
       additionalProperties: false,
@@ -307,7 +308,8 @@ export const processStandardsEvents: EventDefinition[] = [
     type: "models.process.standards.imported",
     version: 1,
     resource: "models.process",
-    description: "An external OCEL 2.0 (JSON or SQLite), XES (IEEE 1849), or BPMN 2.0 file was imported into the M.2 process catalog and case store (Y.8).",
+    description:
+      "An external OCEL 2.0 (JSON or SQLite), XES (IEEE 1849), or BPMN 2.0 file was imported into the M.2 process catalog and case store (Y.8).",
     data: {
       type: "object",
       additionalProperties: false,

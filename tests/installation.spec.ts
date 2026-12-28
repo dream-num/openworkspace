@@ -10,24 +10,40 @@ import { startTestPostgres } from "../platform/database/src/testing/postgres.ts"
 
 test("CL-11: the console link opens the workspace for the first administrator, once", async ({ page }) => {
   test.setTimeout(150000);
-  const postgres = process.env.WORKSPACE_DATABASE === "postgres" ? await startTestPostgres(process.env.WORKSPACE_DATABASE_URL) : undefined;
+  const postgres =
+    process.env.WORKSPACE_DATABASE === "postgres"
+      ? await startTestPostgres(process.env.WORKSPACE_DATABASE_URL)
+      : undefined;
   const data = await mkdtemp(join(tmpdir(), "workspace-installed-browser-"));
   const probe = createServer();
   probe.listen(0, "127.0.0.1");
   await once(probe, "listening");
   const address = probe.address();
   if (!address || typeof address === "string") throw new Error("A TCP port is required.");
-  await new Promise<void>(resolve => probe.close(() => resolve()));
-  const port = String(address.port), origin = "http://127.0.0.1:" + port;
+  await new Promise<void>((resolve) => probe.close(() => resolve()));
+  const port = String(address.port),
+    origin = "http://127.0.0.1:" + port;
   const child = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", "apps/api/src/main.ts"], {
-    env: { ...process.env, PORT: port, HOST: "127.0.0.1", WORKSPACE_DATA: data, WORKSPACE_URL: origin,
-      WORKSPACE_AUTH: "local", OPEN_WORKSPACE_LOCAL_INSTALLATION: "first", WORKSPACE_WEB_ROOT: "dist",
-      WORKSPACE_MODULES: "organization,authorization,files,drive", WORKSPACE_WORKER: "off", ...(postgres && { WORKSPACE_DATABASE_URL: await postgres.database() }) },
+    env: {
+      ...process.env,
+      PORT: port,
+      HOST: "127.0.0.1",
+      WORKSPACE_DATA: data,
+      WORKSPACE_URL: origin,
+      WORKSPACE_AUTH: "local",
+      OPEN_WORKSPACE_LOCAL_INSTALLATION: "first",
+      WORKSPACE_WEB_ROOT: "dist",
+      WORKSPACE_MODULES: "organization,authorization,files,drive",
+      WORKSPACE_WORKER: "off",
+      ...(postgres && { WORKSPACE_DATABASE_URL: await postgres.database() }),
+    },
     stdio: ["ignore", "pipe", "inherit"],
   });
   const ended = once(child, "exit");
   let output = "";
-  child.stdout.on("data", chunk => { output = (output + chunk).slice(-16000); });
+  child.stdout.on("data", (chunk) => {
+    output = (output + chunk).slice(-16000);
+  });
   const link = () => /Set up the first administrator: (http:\/\/[^\s]+)/u.exec(output)?.[1];
   try {
     await expect.poll(() => Boolean(link()), { timeout: 60000 }).toBe(true);

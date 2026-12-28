@@ -1751,9 +1751,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "워크스페이스 작업 취소",
   "workspace.capability.workspace.task.get": "워크스페이스 작업 보기",
   "workspace.capability.workspace.task.list": "워크스페이스 작업 목록 보기",
-  "workspace.learning.notice": "Open Workspace는 조직의 워크플로 개선을 위해 기본적으로 AI 사용에 관한 구조 정보(기능 ID, 온톨로지 객체 유형, 수락·수정·거부 결과 및 시간 정보)만 기록합니다. 관리자가 소속 부서와 앱에 대해 콘텐츠 수집을 사용 설정하지 않으면 프롬프트, 초안, 수정 내용, 문서 내용은 수집되지 않습니다. 언제든지 참여를 중단하거나 삭제를 요청할 수 있습니다.",
+  "workspace.learning.notice":
+    "Open Workspace는 조직의 워크플로 개선을 위해 기본적으로 AI 사용에 관한 구조 정보(기능 ID, 온톨로지 객체 유형, 수락·수정·거부 결과 및 시간 정보)만 기록합니다. 관리자가 소속 부서와 앱에 대해 콘텐츠 수집을 사용 설정하지 않으면 프롬프트, 초안, 수정 내용, 문서 내용은 수집되지 않습니다. 언제든지 참여를 중단하거나 삭제를 요청할 수 있습니다.",
   "workspace.learning.eraseTitle": "학습 데이터를 지우시겠습니까?",
-  "workspace.learning.eraseBody": "원본 학습 기록을 즉시 삭제하고 향후 데이터 세트에서 제외합니다. 이 작업은 실행취소할 수 없습니다.",
+  "workspace.learning.eraseBody":
+    "원본 학습 기록을 즉시 삭제하고 향후 데이터 세트에서 제외합니다. 이 작업은 실행취소할 수 없습니다.",
   "workspace.learning.erase": "데이터 지우기",
   "workspace.date.choose": "날짜 선택",
   "workspace.time.choose": "시간 선택",
@@ -1979,7 +1981,8 @@ export default {
   "workspace.attention.defaultText.noUndoConfirmed": "확인 후에는 실행취소할 수 없습니다.",
   "workspace.attention.defaultText.undoDocument": "확정된 문서 변경 사항은 한 번에 실행취소할 수 있습니다.",
   "workspace.attention.defaultText.reopenDecision": "상황이 바뀌면 이미 내린 결정을 다시 검토할 수 있습니다.",
-  "workspace.attention.defaultText.expiredDraft": "만료된 초안은 복원할 수 없습니다. 필요하면 에이전트에게 새 초안을 작성해 달라고 요청하세요.",
+  "workspace.attention.defaultText.expiredDraft":
+    "만료된 초안은 복원할 수 없습니다. 필요하면 에이전트에게 새 초안을 작성해 달라고 요청하세요.",
   "workspace.attention.factType.request": "요청",
   "workspace.attention.factType.document": "문서",
   "workspace.interface.createDoc": "문서",
@@ -2085,7 +2088,8 @@ export default {
   "workspace.editor.otherPeople": "이 파일을 열고 있는 다른 사용자",
   "workspace.firstDay.findColleague": "동료 찾기",
   "workspace.firstDay.guide": "Open Workspace 시작하기",
-  "workspace.firstDay.guideText": "파일은 드라이브에 저장됩니다. 파일을 열어 작업하거나 공유를 사용해 다른 사용자를 파일에 초대하세요. 에이전트를 열어 제안을 검토하고 어떤 제안을 실행할지 직접 결정하세요.",
+  "workspace.firstDay.guideText":
+    "파일은 드라이브에 저장됩니다. 파일을 열어 작업하거나 공유를 사용해 다른 사용자를 파일에 초대하세요. 에이전트를 열어 제안을 검토하고 어떤 제안을 실행할지 직접 결정하세요.",
   "workspace.firstDay.unavailable": "이 링크는 현재 워크스페이스에서 사용할 수 없습니다.",
   "workspace.editorActions": "작업 더보기",
   "workspace.embedConflict": "파일이 변경되었습니다. 새로고침하여 최신 버전을 여세요.",
@@ -2138,18 +2142,22 @@ export default {
   "workspace.voice.reviewed": "스크립트 검토 가능",
   "workspace.voice.limit": "음성 입력 제한 시간에 도달했습니다. 전송하기 전에 스크립트를 검토하세요.",
   "workspace.voice.cancelled": "음성 입력 취소됨",
-  "workspace.voice.permission": "마이크 액세스가 거부되었습니다. 브라우저에서 이 사이트의 마이크 사용을 허용한 후 다시 시도하세요.",
+  "workspace.voice.permission":
+    "마이크 액세스가 거부되었습니다. 브라우저에서 이 사이트의 마이크 사용을 허용한 후 다시 시도하세요.",
   "workspace.voice.microphone": "사용 가능한 마이크가 없습니다. 마이크를 연결하고 다시 시도하세요.",
   "workspace.voice.interrupted": "마이크가 중지되었습니다. 인식된 단어를 검토할 수 있습니다.",
   "workspace.voice.connection": "연결이 끊어졌습니다. 인식된 단어를 검토할 수 있습니다.",
   "workspace.voice.unavailable": "음성 입력을 사용할 수 없습니다.",
-  "workspace.voice.deviceFailed": "이 브라우저가 이 기기에서 음성을 인식하지 못했습니다. 인식된 단어를 검토할 수 있습니다.",
-  "workspace.voice.packNeeded": "이 기기에 {language} 음성 인식이 아직 설치되지 않았습니다. 음성 입력 설정에서 다운로드하세요.",
+  "workspace.voice.deviceFailed":
+    "이 브라우저가 이 기기에서 음성을 인식하지 못했습니다. 인식된 단어를 검토할 수 있습니다.",
+  "workspace.voice.packNeeded":
+    "이 기기에 {language} 음성 인식이 아직 설치되지 않았습니다. 음성 입력 설정에서 다운로드하세요.",
   "workspace.voice.install": "{language} 음성 인식 다운로드",
   "workspace.voice.installing": "{language} 음성 인식 다운로드 중",
   "workspace.voice.installFailed": "다운로드가 완료되지 않았습니다. 다시 시도하세요.",
   "workspace.accessRemoved": "더 이상 이 파일에 액세스할 수 없습니다",
-  "workspace.accessRemovedHint": "소유자 또는 관리자가 파일을 열 수 있는 사용자를 변경했습니다. 계속 작업하려면 액세스 권한을 요청하세요.",
+  "workspace.accessRemovedHint":
+    "소유자 또는 관리자가 파일을 열 수 있는 사용자를 변경했습니다. 계속 작업하려면 액세스 권한을 요청하세요.",
   "workspace.localUser": "로컬 사용자",
   "workspace.account": "계정",
   "workspace.actionsForName": "{name} 작업",
@@ -2197,7 +2205,8 @@ export default {
   "workspace.pauseDurationHours": "{count, number}시간",
   "workspace.doNotDisturb": "방해 금지",
   "workspace.doNotDisturbOn": "방해 금지 모드 사용 중",
-  "workspace.quiet.hint": "워크스페이스 팝업과 푸시 알림을 일시중지합니다. 메시지는 계속 확인할 수 있고 어시스턴트도 계속 작업합니다.",
+  "workspace.quiet.hint":
+    "워크스페이스 팝업과 푸시 알림을 일시중지합니다. 메시지는 계속 확인할 수 있고 어시스턴트도 계속 작업합니다.",
   "workspace.quiet.minutesLeft": "약 {minutes}분 남음",
   "workspace.quiet.hoursLeft": "약 {hours}시간 남음",
   "workspace.quiet.hoursMinutesLeft": "약 {hours}시간 {minutes}분 남음",
@@ -2218,7 +2227,8 @@ export default {
   "workspace.annotator.cancel": "취소",
   "workspace.clearSearch": "검색어 지우기",
   "workspace.commentOnly": "댓글만 가능",
-  "workspace.commentOnlyMeans": "이 파일을 보고 댓글을 달 수 있지만 수정할 수는 없습니다. 소유자에게 수정 권한을 요청하세요.",
+  "workspace.commentOnlyMeans":
+    "이 파일을 보고 댓글을 달 수 있지만 수정할 수는 없습니다. 소유자에게 수정 권한을 요청하세요.",
   "workspace.connectADevice": "기기 연결",
   "workspace.connecting": "연결 시도 중…",
   "workspace.consentAccount": "{account} 계정으로 로그인함",
@@ -2229,9 +2239,11 @@ export default {
   "workspace.consentDeclined": "액세스 권한이 부여되지 않음",
   "workspace.consentDone": "로그인했습니다",
   "workspace.consentIn": "{name}에서",
-  "workspace.consentOrganizationOnly": "{app}은(는) {organization}에서만 작동합니다. 소속된 다른 조직에서도 사용하려면 해당 조직에서도 허용하세요.",
+  "workspace.consentOrganizationOnly":
+    "{app}은(는) {organization}에서만 작동합니다. 소속된 다른 조직에서도 사용하려면 해당 조직에서도 허용하세요.",
   "workspace.grantDuration": "기간",
-  "workspace.grantNotice": "이 앱은 내 권한 범위 내에서 아래에서 선택한 작업만 수행할 수 있습니다. 나중에 계정에서 각 항목의 액세스 권한을 취소할 수 있습니다.",
+  "workspace.grantNotice":
+    "이 앱은 내 권한 범위 내에서 아래에서 선택한 작업만 수행할 수 있습니다. 나중에 계정에서 각 항목의 액세스 권한을 취소할 수 있습니다.",
   "workspace.grantSelect": "{app}에서 액세스할 수 있는 항목 선택",
   "workspace.grantSelectAll": "모두 선택",
   "workspace.grantDetails": "액세스 세부정보 보기",
@@ -2250,8 +2262,10 @@ export default {
   "workspace.grantAllowOnce": "한 번 허용: {action}",
   "workspace.grantAllowDays": "{count, number}일간 허용: {action}",
   "workspace.grantAllowUntilRevoked": "취소할 때까지 허용: {action}",
-  "workspace.grantEverything": "{app}에서 {organization} 내 내가 액세스할 수 있는 모든 항목에 대해 위 권한이 허용하는 모든 작업 수행 허용",
-  "workspace.grantEverythingWarning": "광범위한 권한입니다. {app}에서 특정 항목을 지정하지 않았으므로 다시 묻지 않습니다. 권한이 유효한 동안 모든 앱에서 해당 권한이 적용되는 모든 항목을 읽고 변경하고 전송하고 삭제할 수 있습니다. 체크를 해제하면 액세스 권한 없이 {app}에 연결되며 필요한 항목마다 권한을 요청해야 합니다.",
+  "workspace.grantEverything":
+    "{app}에서 {organization} 내 내가 액세스할 수 있는 모든 항목에 대해 위 권한이 허용하는 모든 작업 수행 허용",
+  "workspace.grantEverythingWarning":
+    "광범위한 권한입니다. {app}에서 특정 항목을 지정하지 않았으므로 다시 묻지 않습니다. 권한이 유효한 동안 모든 앱에서 해당 권한이 적용되는 모든 항목을 읽고 변경하고 전송하고 삭제할 수 있습니다. 체크를 해제하면 액세스 권한 없이 {app}에 연결되며 필요한 항목마다 권한을 요청해야 합니다.",
   "workspace.grantEverythingAction": "이 권한이 허용하는 모든 작업",
   "workspace.grantConnectOnly": "액세스 권한 없이 연결",
   "workspace.grantAct.reach": "{form, select, other {{resource} 탐색}}",
@@ -2336,9 +2350,11 @@ export default {
   "workspace.grantRecipients": "수신자: {names}",
   "workspace.grantConfirm": "사용할 때마다 확인",
   "workspace.consentRead": "내 파일과 파일 내용 및 조직 디렉터리 보기",
-  "workspace.consentTrust": "{app}을(를) 신뢰할 수 있는지 확인하세요. 계정에서 언제든지 액세스 권한을 확인하고 삭제할 수 있습니다.",
+  "workspace.consentTrust":
+    "{app}을(를) 신뢰할 수 있는지 확인하세요. 계정에서 언제든지 액세스 권한을 확인하고 삭제할 수 있습니다.",
   "workspace.trustTerminal": "이 터미널 신뢰",
-  "workspace.trustTerminalHelp": "이 터미널을 신뢰하는 동안 {app}에서 영구 삭제나 워크스페이스 외부로 전송 등 원래 확인이 필요한 작업을 묻지 않고 수행합니다. 조직에서 금지한 작업은 계속 금지됩니다. 권한 및 승인에서 언제든지 신뢰를 해제할 수 있습니다.",
+  "workspace.trustTerminalHelp":
+    "이 터미널을 신뢰하는 동안 {app}에서 영구 삭제나 워크스페이스 외부로 전송 등 원래 확인이 필요한 작업을 묻지 않고 수행합니다. 조직에서 금지한 작업은 계속 금지됩니다. 권한 및 승인에서 언제든지 신뢰를 해제할 수 있습니다.",
   "workspace.trustFor": "기간",
   "workspace.trust.PT1H": "1시간",
   "workspace.trust.PT8H": "8시간",
@@ -2353,13 +2369,15 @@ export default {
   "workspace.consentOpenid": "{product}에서 내 신원 확인",
   "workspace.consentProfile": "내 이름 및 프로필 사진 보기",
   "workspace.consentSignInAgain": "{app}에서 로그인 전에 다시 로그인할 것을 요청합니다. 완료되면 여기로 돌아옵니다.",
-  "workspace.consentSignInOnly": "{app}은(는) {organization} 관리자가 추가했으며 이 조직의 구성원만 로그인할 수 있습니다.",
+  "workspace.consentSignInOnly":
+    "{app}은(는) {organization} 관리자가 추가했으며 이 조직의 구성원만 로그인할 수 있습니다.",
   "workspace.consentSignInTo": "{app}에 로그인",
   "workspace.consentSigningIn": "{app}에 로그인 중…",
   "workspace.consentWillShare": "{product}에서 {app}과(와) 다음 정보를 공유합니다.",
   "workspace.endSessionFailed": "로그아웃할 수 없습니다. 다시 시도하세요.",
   "workspace.endSessionLead": "로그인한 앱에서 {product}에서도 로그아웃하도록 요청했습니다.",
-  "workspace.endSessionNote": "여기서 로그아웃하면 이 브라우저의 {product} 세션이 종료됩니다. 다른 앱의 로그인 세션은 유지됩니다.",
+  "workspace.endSessionNote":
+    "여기서 로그아웃하면 이 브라우저의 {product} 세션이 종료됩니다. 다른 앱의 로그인 세션은 유지됩니다.",
   "workspace.endSessionSignOut": "로그아웃",
   "workspace.signOut": "로그아웃",
   "workspace.owed.signOut": "로그아웃",
@@ -2405,7 +2423,8 @@ export default {
   "workspace.fileName": "파일 이름",
   "workspace.fileUnavailable": "파일을 사용할 수 없습니다",
   "workspace.fileWillBeDeleted": "{name} 항목이 영구 삭제되며 복원할 수 없습니다.",
-  "workspace.filesOwnedByOtherPeopleAppear": "워크스페이스가 서버에 연결되면 다른 사용자가 소유한 파일이 여기에 표시됩니다.",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "워크스페이스가 서버에 연결되면 다른 사용자가 소유한 파일이 여기에 표시됩니다.",
   "workspace.folderWillBeDeleted": "{name} 및 그 안의 모든 항목이 영구 삭제되며 복원할 수 없습니다.",
   "workspace.gridView": "그리드 보기",
   "workspace.helpFeedback": "도움말 및 의견",
@@ -2478,7 +2497,8 @@ export default {
   "workspace.noKindsYet": "아직 {lowerNoun} 없음",
   "workspace.noMatchingKinds": "일치하는 {lowerNoun} 없음",
   "workspace.noOrganization": "아직 조직에 속해 있지 않습니다",
-  "workspace.noOrganizationLead": "로그인했지만 이 워크스페이스에서 소속된 조직이 없습니다. 관리자에게 로그인한 이메일 주소로 초대해 달라고 요청하세요.",
+  "workspace.noOrganizationLead":
+    "로그인했지만 이 워크스페이스에서 소속된 조직이 없습니다. 관리자에게 로그인한 이메일 주소로 초대해 달라고 요청하세요.",
   "workspace.notSupportedByTheInstalledEditor": "설치된 편집기에서 아직 지원하지 않습니다",
   "workspace.offline": "오프라인",
   "workspace.openAFile": "파일 열기",
@@ -2501,10 +2521,12 @@ export default {
   "workspace.place.local.saved": "로컬에 저장됨",
   "workspace.place.server.kept": "서버에 보관됨",
   "workspace.place.server.name": "워크스페이스 서버",
-  "workspace.place.server.note": "이 워크스페이스의 파일은 워크스페이스 서버에 저장되며 서버에 연결할 수 있는 모든 브라우저에서 열 수 있습니다.",
+  "workspace.place.server.note":
+    "이 워크스페이스의 파일은 워크스페이스 서버에 저장되며 서버에 연결할 수 있는 모든 브라우저에서 열 수 있습니다.",
   "workspace.place.server.saved": "드라이브에 저장됨",
   "workspace.planned.notYet": "아직 사용할 수 없음",
-  "workspace.planned.note": "워크스페이스에 자리는 마련되었지만 아직 구현되지 않았습니다. 여기에는 어떤 데이터도 저장되지 않습니다.",
+  "workspace.planned.note":
+    "워크스페이스에 자리는 마련되었지만 아직 구현되지 않았습니다. 여기에는 어떤 데이터도 저장되지 않습니다.",
   "workspace.planned.title": "{app} 출시 예정",
   "workspace.productHome": "{name} 홈",
   "workspace.productMenu": "{name} 메뉴",
@@ -2513,7 +2535,8 @@ export default {
   "workspace.removeStar": "별표 삭제",
   "workspace.rename": "이름 바꾸기",
   "workspace.retrySave": "저장 재시도",
-  "workspace.coversUnconfigured": "파일 아이콘이 표시됩니다. 배포 관리자가 선택 사항인 표지 서비스를 연결할 수 있습니다.",
+  "workspace.coversUnconfigured":
+    "파일 아이콘이 표시됩니다. 배포 관리자가 선택 사항인 표지 서비스를 연결할 수 있습니다.",
   "workspace.coversUnavailable": "표지 서비스를 사용할 수 없습니다. 서비스가 복구될 때까지 파일 아이콘이 표시됩니다.",
   "workspace.runPnpmBuildRenderOnceAnd": "표지 서비스에 렌더링 페이지가 필요합니다. pnpm build:render로 빌드하세요.",
   "workspace.searchResults": "검색 결과",
@@ -2552,8 +2575,10 @@ export default {
   "workspace.share.fromFolder": "‘{name}’에서",
   "workspace.share.generalAccess": "일반 액세스",
   "workspace.share.help": "도움말",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name}({email})님은 워크스페이스 구성원이 아니며 {domain}은(는) 조직에서 신뢰하는 파트너 도메인이 아닙니다. 게스트로 초대하기 전에 관리 › 보안 › 신뢰할 수 있는 도메인에서 {domain}을(를) 추가하세요.",
-  "workspace.share.inviteAsGuestFirst": "먼저 게스트로 초대하세요. {name}({email})님은 아직 이 워크스페이스의 구성원이 아닙니다. 이 파일을 공유하기 전에 조직의 신뢰할 수 있는 도메인 정책에 따라 게스트로 초대하세요.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name}({email})님은 워크스페이스 구성원이 아니며 {domain}은(는) 조직에서 신뢰하는 파트너 도메인이 아닙니다. 게스트로 초대하기 전에 관리 › 보안 › 신뢰할 수 있는 도메인에서 {domain}을(를) 추가하세요.",
+  "workspace.share.inviteAsGuestFirst":
+    "먼저 게스트로 초대하세요. {name}({email})님은 아직 이 워크스페이스의 구성원이 아닙니다. 이 파일을 공유하기 전에 조직의 신뢰할 수 있는 도메인 정책에 따라 게스트로 초대하세요.",
   "workspace.share.limitedByDrive": "공유 드라이브에서 제한함",
   "workspace.share.limitedByFolder": "‘{name}’에서 제한함",
   "workspace.share.limitedByPolicy": "조직 정책에 따라 제한됨",
@@ -2565,7 +2590,8 @@ export default {
   "workspace.share.onlyManagersChangeSettings": "관리자만 이 설정을 변경할 수 있습니다.",
   "workspace.share.onlyPeopleWithAccess": "액세스 권한이 있는 사용자만 링크로 열 수 있음",
   "workspace.share.peopleWithAccess": "액세스 권한이 있는 사용자",
-  "workspace.share.projectAccessRemains": "여기서 직접 부여한 액세스 권한을 삭제해도 공유 드라이브를 통해 받은 액세스 권한은 유지됩니다.",
+  "workspace.share.projectAccessRemains":
+    "여기서 직접 부여한 액세스 권한을 삭제해도 공유 드라이브를 통해 받은 액세스 권한은 유지됩니다.",
   "workspace.share.removeDirectAccess": "직접 부여한 액세스 권한 삭제",
   "workspace.share.removeName": "{name} 삭제",
   "workspace.recipients.remove": "{name} 삭제",
@@ -2598,34 +2624,43 @@ export default {
   "workspace.signIn": "로그인",
   "workspace.signInError.denied": "로그인이 취소되었습니다.",
   "workspace.signInError.failed": "로그인하지 못했습니다. 다시 시도하세요.",
-  "workspace.signInError.notAllowed": "이 계정으로는 워크스페이스를 사용할 수 없습니다. 관리자에게 액세스 권한을 요청하세요.",
+  "workspace.signInError.notAllowed":
+    "이 계정으로는 워크스페이스를 사용할 수 없습니다. 관리자에게 액세스 권한을 요청하세요.",
   "workspace.sort.modified": "최종 수정일",
   "workspace.sort.modifiedByMe": "내가 마지막으로 수정한 날짜",
   "workspace.sort.opened": "내가 마지막으로 열어 본 날짜",
   "workspace.sort.title": "제목",
   "workspace.sortOptions": "정렬 옵션",
   "workspace.startANewKind": "새 {lowerNoun} 시작",
-  "workspace.startTheWorkspaceServerPnpmServe": "워크스페이스 서버를 시작하면(pnpm serve) 각 파일의 내용으로 만든 표지가 표시됩니다.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "워크스페이스 서버를 시작하면(pnpm serve) 각 파일의 내용으로 만든 표지가 표시됩니다.",
   "workspace.switchOrganization": "조직 전환",
   "workspace.templateGallery": "템플릿 갤러리",
   "workspace.theAppThatOpensThisFile": "이 파일을 여는 앱이 설치되지 않았습니다",
-  "workspace.theFileCouldNotBeExported": "파일을 내보내지 못했습니다. 워크스페이스 서버가 실행 중이고 내보내기 할당량이 남아 있는지 확인하세요.",
-  "workspace.theFileCouldNotBeImported": "파일을 가져오지 못했습니다. 파일 형식과 워크스페이스 서버 실행 여부를 확인하세요.",
-  "workspace.theWorkspaceServerDrawsAFiles": "파일을 수정하고 닫으면 워크스페이스 서버에서 저장된 내용을 바탕으로 표지를 만듭니다.",
-  "workspace.theWorkspaceServerNeedsChromeChromium": "표지 서비스에서 파일 표지를 만들려면 Chrome 또는 Chromium이 필요합니다.",
+  "workspace.theFileCouldNotBeExported":
+    "파일을 내보내지 못했습니다. 워크스페이스 서버가 실행 중이고 내보내기 할당량이 남아 있는지 확인하세요.",
+  "workspace.theFileCouldNotBeImported":
+    "파일을 가져오지 못했습니다. 파일 형식과 워크스페이스 서버 실행 여부를 확인하세요.",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "파일을 수정하고 닫으면 워크스페이스 서버에서 저장된 내용을 바탕으로 표지를 만듭니다.",
+  "workspace.theWorkspaceServerNeedsChromeChromium":
+    "표지 서비스에서 파일 표지를 만들려면 Chrome 또는 Chromium이 필요합니다.",
   "workspace.thisActionIsUnavailableForThe": "현재 선택 항목에서는 이 작업을 사용할 수 없습니다.",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "이 워크스페이스에는 계정이 없습니다. 워크스페이스를 여는 모든 사람이 같은 사용자로 작업합니다.",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "이 워크스페이스에는 계정이 없습니다. 워크스페이스를 여는 모든 사람이 같은 사용자로 작업합니다.",
   "workspace.thisWorkspaceHasNoWayOf": "이 워크스페이스에 로그인 방법이 설정되어 있지 않습니다.",
   "workspace.toContinueToOpenWorkspace": "{product}(으)로 계속하려면 로그인하세요",
   "workspace.panelLoading": "패널 여는 중…",
   "workspace.panelLoadFailed": "이 패널을 로드할 수 없습니다.",
-  "workspace.panelReloadRequired": "패널을 다운로드하지 못했습니다. 작업을 저장한 후 페이지를 새로고침하여 다시 시도하세요.",
+  "workspace.panelReloadRequired":
+    "패널을 다운로드하지 못했습니다. 작업을 저장한 후 페이지를 새로고침하여 다시 시도하세요.",
   "workspace.panelResize": "측면 패널 크기 조절",
   "workspace.tryAgain": "다시 시도",
   "workspace.unavailable.agent": "이 페이지는 앱에서 사용합니다. 이 작업을 수행하려면 문서를 직접 여세요.",
   "workspace.unavailable.files": "파일 목록에서 사용 가능",
   "workspace.unavailable.offline": "사용하려면 워크스페이스 서버를 시작하세요(pnpm serve)",
-  "workspace.unavailable.organization": "조직에서 이 기능을 제공하지 않습니다. 관리자가 관리 화면에서 사용 설정할 수 있습니다.",
+  "workspace.unavailable.organization":
+    "조직에서 이 기능을 제공하지 않습니다. 관리자가 관리 화면에서 사용 설정할 수 있습니다.",
   "workspace.unavailable.pageless": "페이지 없음 형식에서 사용 가능",
   "workspace.unavailable.pages": "문서에 페이지가 있을 때 사용 가능",
   "workspace.unavailable.planned": "추후 지원 예정",
@@ -2641,15 +2676,19 @@ export default {
   "workspace.viewOnlyMeans": "이 파일을 볼 수 있지만 수정할 수는 없습니다. 소유자에게 수정 권한을 요청하세요.",
   "workspace.waitingInvitations": "응답을 기다리는 초대",
   "workspace.whereFilesAreSaved": "파일 저장 위치",
-  "workspace.wordExcelAndPowerPointFilesBecome": "Word, Excel, PowerPoint 파일을 업로드할 때 편집기 형식으로 변환합니다. 그렇지 않으면 원래 형식으로 유지되며 나중에 편집기로 열 수 있습니다.",
-  "workspace.yourBrowserBlockedAccessToThe": "브라우저에서 클립보드 액세스를 차단했습니다. 단축키를 사용하여 잘라내기, 복사, 붙여넣기를 하세요.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "Word, Excel, PowerPoint 파일을 업로드할 때 편집기 형식으로 변환합니다. 그렇지 않으면 원래 형식으로 유지되며 나중에 편집기로 열 수 있습니다.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "브라우저에서 클립보드 액세스를 차단했습니다. 단축키를 사용하여 잘라내기, 복사, 붙여넣기를 하세요.",
   "workspace.account.passkeyCancelled": "패스키를 사용하지 않았습니다. 다시 시도하거나 비밀번호를 사용하세요.",
-  "workspace.account.wrong": "비밀번호가 잘못되었습니다. 다시 시도하거나 ‘비밀번호를 잊으셨나요?’를 클릭해 재설정하세요.",
+  "workspace.account.wrong":
+    "비밀번호가 잘못되었습니다. 다시 시도하거나 ‘비밀번호를 잊으셨나요?’를 클릭해 재설정하세요.",
   "workspace.account.slowDown": "시도 횟수가 너무 많습니다. 몇 분 후 다시 시도하세요.",
   "workspace.account.provider": "조직에서 {provider} 로그인을 사용합니다. {provider}(으)로 계속하세요.",
   "workspace.account.used": "이미 사용했거나 취소 또는 만료된 링크입니다. 새 링크를 요청하세요.",
   "workspace.account.exists": "이 주소로 등록된 계정이 이미 있습니다. 해당 계정으로 로그인하세요.",
-  "workspace.account.passwordShort": "조직의 기준에 비해 비밀번호가 너무 짧습니다. 단어 몇 개를 조합하면 기억하기 쉽습니다.",
+  "workspace.account.passwordShort":
+    "조직의 기준에 비해 비밀번호가 너무 짧습니다. 단어 몇 개를 조합하면 기억하기 쉽습니다.",
   "workspace.account.passwordLong": "조직의 기준에 비해 비밀번호가 너무 깁니다.",
   "workspace.account.passwordCommon": "너무 흔한 비밀번호입니다. 다른 사람이 추측하기 어려운 비밀번호를 선택하세요.",
   "workspace.account.passwordPersonal": "이름이나 이메일 주소를 비밀번호로 사용하지 마세요.",
@@ -2670,11 +2709,13 @@ export default {
   "workspace.account.forgotPassword": "비밀번호를 잊으셨나요?",
   "workspace.account.twoStep": "2단계 인증",
   "workspace.owed.twoStepTitle": "2단계 인증 사용",
-  "workspace.owed.twoStepLead": "{organization}에서 2단계 인증을 요구합니다. 계속하려면 패스키를 추가하거나 인증 앱을 설정하세요.",
+  "workspace.owed.twoStepLead":
+    "{organization}에서 2단계 인증을 요구합니다. 계속하려면 패스키를 추가하거나 인증 앱을 설정하세요.",
   "workspace.owed.keyTitle": "보안 키 추가",
   "workspace.owed.addKey": "보안 키 추가",
   "workspace.owed.keyLead": "{organization}에서 보안 키 로그인을 요구합니다. 계속하려면 보안 키를 추가하세요.",
-  "workspace.owed.keyNote": "실물 보안 키를 사용하세요. 휴대전화나 컴퓨터에서 다른 기기로 동기화하는 패스키는 사용할 수 없습니다.",
+  "workspace.owed.keyNote":
+    "실물 보안 키를 사용하세요. 휴대전화나 컴퓨터에서 다른 기기로 동기화하는 패스키는 사용할 수 없습니다.",
   "workspace.owed.addPasskey": "패스키 추가",
   "workspace.owed.useApp": "인증 앱 사용",
   "workspace.owed.noPasskeysHere": "이 브라우저에서는 패스키를 만들 수 없습니다.",
@@ -2686,29 +2727,37 @@ export default {
   "workspace.owed.setupKey": "설정 키",
   "workspace.owed.openInApp": "인증 앱에서 열기",
   "workspace.owed.codesTitle": "백업 코드",
-  "workspace.owed.codesLead": "코드를 안전한 곳에 보관하세요. 인증 수단을 잃어버리면 각 코드로 한 번씩 로그인할 수 있습니다. 코드는 지금만 표시됩니다.",
+  "workspace.owed.codesLead":
+    "코드를 안전한 곳에 보관하세요. 인증 수단을 잃어버리면 각 코드로 한 번씩 로그인할 수 있습니다. 코드는 지금만 표시됩니다.",
   "workspace.owed.continue": "계속",
   "workspace.account.continue": "계속",
   "workspace.onboarding.continue": "계속",
-  "workspace.owed.presentLead": "{organization}에서 2단계 인증을 요구합니다. 인증 앱의 코드 또는 백업 코드 중 하나를 입력하세요.",
-  "workspace.owed.signInWithPasskey": "{organization}에서 2단계 인증을 요구합니다. 계정에 등록된 패스키로 다시 로그인하세요.",
+  "workspace.owed.presentLead":
+    "{organization}에서 2단계 인증을 요구합니다. 인증 앱의 코드 또는 백업 코드 중 하나를 입력하세요.",
+  "workspace.owed.signInWithPasskey":
+    "{organization}에서 2단계 인증을 요구합니다. 계정에 등록된 패스키로 다시 로그인하세요.",
   "workspace.owed.signInWithKey": "{organization}에서 보안 키를 요구합니다. 계정에 등록된 보안 키로 다시 로그인하세요.",
   "workspace.owed.signInAgain": "다시 로그인",
   "workspace.owed.changeTitle": "비밀번호를 변경하세요",
-  "workspace.owed.changeExpired": "비밀번호가 만료되었습니다. {organization}의 요구에 따라 새 비밀번호를 설정한 후 계속하세요.",
-  "workspace.owed.changePolicy": "{organization}의 비밀번호 규칙이 변경되어 현재 비밀번호가 더 이상 규칙에 맞지 않습니다. 계속하려면 새 비밀번호를 설정하세요.",
+  "workspace.owed.changeExpired":
+    "비밀번호가 만료되었습니다. {organization}의 요구에 따라 새 비밀번호를 설정한 후 계속하세요.",
+  "workspace.owed.changePolicy":
+    "{organization}의 비밀번호 규칙이 변경되어 현재 비밀번호가 더 이상 규칙에 맞지 않습니다. 계속하려면 새 비밀번호를 설정하세요.",
   "workspace.owed.currentPassword": "현재 비밀번호",
   "workspace.owed.newPassword": "새 비밀번호",
   "workspace.owed.changePassword": "비밀번호 변경",
-  "workspace.owed.signInAgainReason": "계정에 이 세션에서 사용한 것보다 더 안전한 로그인 방법이 있습니다. 해당 방법으로 다시 로그인하세요.",
+  "workspace.owed.signInAgainReason":
+    "계정에 이 세션에서 사용한 것보다 더 안전한 로그인 방법이 있습니다. 해당 방법으로 다시 로그인하세요.",
   "workspace.account.passwordReused": "이전에 사용한 비밀번호입니다. 새 비밀번호를 선택하세요.",
   "workspace.account.twoStepLead": "인증 앱의 6자리 코드 또는 백업 코드 중 하나를 입력하세요.",
   "workspace.account.enterCode": "코드 입력",
   "workspace.account.recovery": "계정 복구",
   "workspace.account.recoveryLead": "이메일로 일회용 로그인 링크를 받아 패스키를 추가하거나 새 비밀번호를 설정하세요.",
   "workspace.account.sendLink": "링크 보내기",
-  "workspace.account.linkOnItsWay": "이 주소를 사용하는 계정이 있으면 곧 링크가 도착합니다. 링크는 짧은 시간 동안 한 번만 사용할 수 있습니다.",
-  "workspace.account.noMail": "이 워크스페이스에서는 이메일을 보낼 수 없습니다. 조직 관리자에게 복구 링크를 요청하세요.",
+  "workspace.account.linkOnItsWay":
+    "이 주소를 사용하는 계정이 있으면 곧 링크가 도착합니다. 링크는 짧은 시간 동안 한 번만 사용할 수 있습니다.",
+  "workspace.account.noMail":
+    "이 워크스페이스에서는 이메일을 보낼 수 없습니다. 조직 관리자에게 복구 링크를 요청하세요.",
   "workspace.account.openingLink": "링크 여는 중…",
   "workspace.account.linkEnded": "이 링크는 사용할 수 없습니다",
   "workspace.account.toSignIn": "로그인 페이지로 이동",
@@ -2727,14 +2776,17 @@ export default {
   "workspace.account.firstPasskey": "첫 패스키",
   "workspace.account.yourName": "이름",
   "workspace.account.createPassword": "비밀번호 만들기",
-  "workspace.account.passwordHint": "8자 이상 또는 조직에서 요구하는 길이로 설정하세요. 단어 몇 개를 조합하면 기억하기 쉽습니다.",
-  "workspace.account.passkeyLead": "패스키를 사용하면 지문, 얼굴 또는 화면 잠금 방식으로 로그인할 수 있습니다. 외울 필요가 없고 피싱으로 탈취할 수도 없습니다.",
+  "workspace.account.passwordHint":
+    "8자 이상 또는 조직에서 요구하는 길이로 설정하세요. 단어 몇 개를 조합하면 기억하기 쉽습니다.",
+  "workspace.account.passkeyLead":
+    "패스키를 사용하면 지문, 얼굴 또는 화면 잠금 방식으로 로그인할 수 있습니다. 외울 필요가 없고 피싱으로 탈취할 수도 없습니다.",
   "workspace.account.usePasskeyInstead": "대신 패스키 사용",
   "workspace.account.usePasswordInstead": "대신 비밀번호 사용",
   "workspace.account.createAccount": "계정 만들기",
   "workspace.account.createPasskey": "패스키 만들기",
   "workspace.account.recoverTitle": "계정 액세스 복구",
-  "workspace.account.recoverLead": "{name}님, 안녕하세요. 이 링크로 한 번만 로그인할 수 있습니다. 로그인 후 패스키를 추가하거나 새 비밀번호를 설정하세요.",
+  "workspace.account.recoverLead":
+    "{name}님, 안녕하세요. 이 링크로 한 번만 로그인할 수 있습니다. 로그인 후 패스키를 추가하거나 새 비밀번호를 설정하세요.",
   "workspace.account.activateAccount": "새 계정 활성화",
   "workspace.account.activateTitle": "내 계정 활성화",
   "workspace.account.activateLookupLead": "업무용 이메일 주소와 관리자가 제공한 8자리 활성화 코드를 입력하세요.",
@@ -2799,9 +2851,11 @@ export default {
   "workspace.onboarding.step.agent": "내 에이전트 만나기",
   "workspace.onboarding.step.skills": "업무 및 역량",
   "workspace.onboarding.profileTitle": "프로필 설정",
-  "workspace.onboarding.profileLead": "{organization}의 팀원에게 표시할 프로필을 선택하세요. 계정 메뉴에서 언제든지 변경할 수 있습니다.",
+  "workspace.onboarding.profileLead":
+    "{organization}의 팀원에게 표시할 프로필을 선택하세요. 계정 메뉴에서 언제든지 변경할 수 있습니다.",
   "workspace.onboarding.guestBadge": "게스트 액세스",
-  "workspace.onboarding.guestHint": "{organization}에 외부 게스트로 참여했습니다. 공동작업자에게 표시될 정보를 확인한 후 워크스페이스에 들어가세요.",
+  "workspace.onboarding.guestHint":
+    "{organization}에 외부 게스트로 참여했습니다. 공동작업자에게 표시될 정보를 확인한 후 워크스페이스에 들어가세요.",
   "workspace.onboarding.photoHint": "PNG, JPEG, GIF 또는 WebP, 최대 2 MiB. 정사각형으로 자동 자르기됩니다.",
   "workspace.onboarding.emailLabel": "업무용 이메일",
   "workspace.onboarding.jobTitle": "직함(선택사항)",
@@ -2809,7 +2863,8 @@ export default {
   "workspace.onboarding.skipForNow": "나중에",
   "workspace.onboarding.saveAndEnter": "저장하고 워크스페이스 입장",
   "workspace.onboarding.readyTitle": "시작할 준비가 되었습니다",
-  "workspace.onboarding.readyLead": "{organization}의 개인 설정을 마쳤습니다. 계정 메뉴에서 언제든지 프로필을 다시 볼 수 있습니다.",
+  "workspace.onboarding.readyLead":
+    "{organization}의 개인 설정을 마쳤습니다. 계정 메뉴에서 언제든지 프로필을 다시 볼 수 있습니다.",
   "workspace.onboarding.organizationSkillsHint": "{organization}에서 회원님을 위한 추천:",
   "workspace.people.agentOf": "{name}님의 에이전트",
   "workspace.people.formerAgentOf": "이전 {name}님의 에이전트 · 비활성",
@@ -2884,7 +2939,8 @@ export default {
   "workspace.productFeedback.undo": "실행취소",
   "workspace.annotator.undo": "실행취소",
   "workspace.mention.undone": "실행취소했습니다. 아무에게도 알리지 않았습니다.",
-  "workspace.mention.undoneDelivered": "실행취소했습니다. {count, plural, =1 {{name}님에게 멘션 알림이 전송되지 않지만 메시지는 계속 볼 수 있습니다.} other {아무에게도 멘션 알림이 전송되지 않지만 메시지는 계속 볼 수 있습니다.}}",
+  "workspace.mention.undoneDelivered":
+    "실행취소했습니다. {count, plural, =1 {{name}님에게 멘션 알림이 전송되지 않지만 메시지는 계속 볼 수 있습니다.} other {아무에게도 멘션 알림이 전송되지 않지만 메시지는 계속 볼 수 있습니다.}}",
   "workspace.mention.undoKeys": "{keys} 키로 실행취소",
   "workspace.mention.tooLate": "이미 알림을 전송하여 실행취소할 수 없습니다.",
   "workspace.recipients.me": "나",
@@ -2902,11 +2958,16 @@ export default {
   "workspace.draft.label": "내 초안",
   "workspace.draft.keptTitle": "변경 사항이 초안으로 저장됨",
   "workspace.draft.unsavedTitle": "변경 사항을 저장할 수 없습니다",
-  "workspace.draft.conflictText": "편집 중에 다른 곳에서 파일이 변경되어 마지막 변경 사항을 저장할 수 없었습니다. 변경 사항은 파일 옆에 나만 볼 수 있는 초안으로 보관됩니다.",
-  "workspace.draft.failedText": "저장이 계속 실패하여 마지막 변경 사항은 파일 옆에 나만 볼 수 있는 초안으로 보관됩니다.",
-  "workspace.draft.pendingText": "변경 사항이 아직 서버에 저장되지 않았습니다. 이 탭에서 변경 사항을 보관하며 계속 저장을 시도합니다. 저장될 때까지 탭을 닫지 마세요.",
-  "workspace.draft.protectedText": "보호된 파일이므로 변경 사항이 이 브라우저나 서버를 포함한 어느 곳에도 저장되지 않았습니다. 현재 파일로 계속 작업하기 전에 변경 내용을 기록해 두세요.",
-  "workspace.draft.localText": "이 브라우저에 변경 사항을 저장할 수 없습니다. 변경 사항을 다운로드하여 보관한 다음 현재 파일로 계속 작업하세요.",
+  "workspace.draft.conflictText":
+    "편집 중에 다른 곳에서 파일이 변경되어 마지막 변경 사항을 저장할 수 없었습니다. 변경 사항은 파일 옆에 나만 볼 수 있는 초안으로 보관됩니다.",
+  "workspace.draft.failedText":
+    "저장이 계속 실패하여 마지막 변경 사항은 파일 옆에 나만 볼 수 있는 초안으로 보관됩니다.",
+  "workspace.draft.pendingText":
+    "변경 사항이 아직 서버에 저장되지 않았습니다. 이 탭에서 변경 사항을 보관하며 계속 저장을 시도합니다. 저장될 때까지 탭을 닫지 마세요.",
+  "workspace.draft.protectedText":
+    "보호된 파일이므로 변경 사항이 이 브라우저나 서버를 포함한 어느 곳에도 저장되지 않았습니다. 현재 파일로 계속 작업하기 전에 변경 내용을 기록해 두세요.",
+  "workspace.draft.localText":
+    "이 브라우저에 변경 사항을 저장할 수 없습니다. 변경 사항을 다운로드하여 보관한 다음 현재 파일로 계속 작업하세요.",
   "workspace.draft.compare": "비교",
   "workspace.draft.compareLabel": "내 초안과 파일 비교",
   "workspace.draft.comparing": "비교 중…",
@@ -2917,7 +2978,8 @@ export default {
   "workspace.draft.theirs": "현재 파일 내용",
   "workspace.draft.mine": "내 초안 내용",
   "workspace.draft.download": "내 변경 사항 다운로드",
-  "workspace.draft.downloadNotAllowed": "파일 설정에서 다운로드를 허용하지 않습니다. 파일을 현재 상태로 유지하거나 변경 사항을 사본으로 저장할 때까지 초안이 보관됩니다.",
+  "workspace.draft.downloadNotAllowed":
+    "파일 설정에서 다운로드를 허용하지 않습니다. 파일을 현재 상태로 유지하거나 변경 사항을 사본으로 저장할 때까지 초안이 보관됩니다.",
   "workspace.draft.keepMine": "내 변경 사항을 사본으로 저장",
   "workspace.draft.copyNeedsServer": "서버에 초안이 저장되면 사용 가능",
   "workspace.draft.later": "나중에",
@@ -2936,21 +2998,25 @@ export default {
   "workspace.setup.progress": "{total}개 중 {done}개 완료",
   "workspace.setup.track.workspace": "워크스페이스",
   "workspace.setup.track.personal": "내 에이전트",
-  "workspace.setup.insecureMedia": "이 주소에서 브라우저가 카메라와 마이크를 차단합니다. 사용하려면 신뢰할 수 있는 HTTPS를 통해 워크스페이스를 여세요.",
+  "workspace.setup.insecureMedia":
+    "이 주소에서 브라우저가 카메라와 마이크를 차단합니다. 사용하려면 신뢰할 수 있는 HTTPS를 통해 워크스페이스를 여세요.",
   "workspace.setup.insecureMediaLink": "로컬 HTTPS 신뢰 및 휴대전화 QR 코드 설정",
   "workspace.setup.opening": "설정 여는 중…",
   "workspace.setup.unavailable": "설정에 연결할 수 없습니다. 워크스페이스 서버가 실행 중인지 확인하고 새로고침하세요.",
   "workspace.setup.resume": "설정 재개",
-  "workspace.setup.resumeLead": "처음 시작한 탭으로 돌아가거나 서버 시작 시 표시된 전체 링크를 아래에 붙여넣으세요. 링크를 다시 열어도 사용한 것으로 처리되지 않습니다.",
+  "workspace.setup.resumeLead":
+    "처음 시작한 탭으로 돌아가거나 서버 시작 시 표시된 전체 링크를 아래에 붙여넣으세요. 링크를 다시 열어도 사용한 것으로 처리되지 않습니다.",
   "workspace.setup.fullLink": "전체 설정 링크",
   "workspace.setup.invalidLink": "#/setup/ 뒤의 부분까지 이 서버의 전체 링크를 붙여넣으세요.",
-  "workspace.setup.linkRejected": "서버에서 더 이상 이 링크를 허용하지 않습니다. 관리자 양식을 제출한 탭에서 계속하거나 서버 시작 시 표시된 최신 링크를 사용하세요.",
+  "workspace.setup.linkRejected":
+    "서버에서 더 이상 이 링크를 허용하지 않습니다. 관리자 양식을 제출한 탭에서 계속하거나 서버 시작 시 표시된 최신 링크를 사용하세요.",
   "workspace.setup.continue": "설정 계속",
   "workspace.setup.signIn": "로그인하여 설정 계속",
   "workspace.setup.notAdministrator": "워크스페이스 관리자만 설정할 수 있습니다.",
   "workspace.setup.finishedTitle": "워크스페이스가 준비되었습니다",
   "workspace.setup.finishedLead": "모든 단계가 완료되었습니다.",
-  "workspace.setup.leftLead": "나중에 처리할 단계가 {count}개 있습니다. 관리 화면 상단에 각 단계와 해당 단계의 완료를 기다리는 항목이 표시됩니다.",
+  "workspace.setup.leftLead":
+    "나중에 처리할 단계가 {count}개 있습니다. 관리 화면 상단에 각 단계와 해당 단계의 완료를 기다리는 항목이 표시됩니다.",
   "workspace.setup.open": "워크스페이스 열기",
   "workspace.setup.personalize": "프로필 및 에이전트 맞춤설정",
   "workspace.setup.personalizeProfile": "프로필 맞춤설정",
@@ -2958,13 +3024,15 @@ export default {
   "workspace.setup.state.todo": "할 일",
   "workspace.setup.state.waiting": "대기 중",
   "workspace.setup.administrator.title": "관리자 및 조직",
-  "workspace.setup.administrator.lead": "이 워크스페이스의 관리자가 됩니다. 로그인 방법을 선택하고 조직 이름을 지정하세요.",
+  "workspace.setup.administrator.lead":
+    "이 워크스페이스의 관리자가 됩니다. 로그인 방법을 선택하고 조직 이름을 지정하세요.",
   "workspace.setup.administrator.email": "내 이메일 주소",
   "workspace.setup.administrator.organization": "조직 이름",
   "workspace.setup.administrator.enterEmail": "로그인에 사용할 이메일 주소를 입력하세요.",
   "workspace.setup.administrator.enterOrganization": "조직 이름을 입력하세요.",
   "workspace.setup.personal.language": "내 인터페이스 언어",
-  "workspace.setup.personal.saveFailed": "계정이 준비되었으나 인터페이스 언어를 저장하지 못했습니다. 다시 시도하거나 나중에 계정 메뉴에서 변경하세요.",
+  "workspace.setup.personal.saveFailed":
+    "계정이 준비되었으나 인터페이스 언어를 저장하지 못했습니다. 다시 시도하거나 나중에 계정 메뉴에서 변경하세요.",
   "workspace.setup.administrator.wayIn": "{email} 계정을 만들었습니다. 로그인 방법을 선택해 설정을 마치세요.",
   "workspace.sso.companySso": "회사 SSO로 로그인",
   "workspace.sso.noneForDomain": "이 도메인에 싱글 사인온 제공업체가 설정되지 않았습니다.",
@@ -3008,7 +3076,8 @@ export default {
   "workspace.templates.organizationEmpty": "아직 이 제품용으로 게시된 조직 템플릿이 없습니다.",
   "workspace.creationDisabled": "조직에서 새 파일 만들기를 사용 중지했습니다.",
   "workspace.import.stepUpload": "내보낸 압축 파일 또는 개별 파일 선택",
-  "workspace.import.lead": "Google Takeout, Feishu, DingTalk 또는 원하는 폴더에서 파일, 캘린더(.ics), 연락처(.vcf, .csv, .xlsx)를 가져옵니다. 가져오기 작업은 대기열에 추가하기 전에 항상 모의 실행하여 미리보기를 제공합니다.",
+  "workspace.import.lead":
+    "Google Takeout, Feishu, DingTalk 또는 원하는 폴더에서 파일, 캘린더(.ics), 연락처(.vcf, .csv, .xlsx)를 가져옵니다. 가져오기 작업은 대기열에 추가하기 전에 항상 모의 실행하여 미리보기를 제공합니다.",
   "workspace.import.sourceLabel": "원본 형식",
   "workspace.import.source.auto": "자동 감지",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3023,7 +3092,8 @@ export default {
   "workspace.import.selectedSummary": "파일 {count}개 선택됨({size})",
   "workspace.import.convertOffice": "Office 파일(.docx, .xlsx, .pptx)을 기본 편집기용으로 변환",
   "workspace.import.chatExcludedNote": "채팅 기록 파일은 가져오지 않으며 모의 실행 미리보기에 건너뜀으로 표시됩니다.",
-  "workspace.import.pickFilesFirst": "모의 실행 미리보기를 시작하기 전에 .zip 압축 파일 또는 하나 이상의 파일을 선택하세요.",
+  "workspace.import.pickFilesFirst":
+    "모의 실행 미리보기를 시작하기 전에 .zip 압축 파일 또는 하나 이상의 파일을 선택하세요.",
   "workspace.import.archiveTooLarge": "선택한 .zip 압축 파일이 최대 크기 {limit}을(를) 초과합니다.",
   "workspace.import.fileTooLarge": "‘{name}’ 파일이 개별 파일 최대 크기 {limit}을(를) 초과합니다.",
   "workspace.import.batchTooLarge": "선택한 파일의 총 크기가 한도인 {limit}을(를) 초과합니다.",
@@ -3031,7 +3101,8 @@ export default {
   "workspace.import.runPreview": "모의 실행 미리보기",
   "workspace.import.previewing": "압축 파일 검사 중…",
   "workspace.import.reset": "처음부터 다시 시작",
-  "workspace.import.previewReadyNotice": "모의 실행 미리보기가 준비되었습니다. 아직 파일, 일정 또는 연락처를 저장하지 않았습니다.",
+  "workspace.import.previewReadyNotice":
+    "모의 실행 미리보기가 준비되었습니다. 아직 파일, 일정 또는 연락처를 저장하지 않았습니다.",
   "workspace.import.startedNotice": "가져오기 작업을 백그라운드 실행 대기열에 추가했습니다.",
   "workspace.import.cancelledNotice": "가져오기가 취소되었습니다.",
   "workspace.import.previewReportSection": "가져오기 미리보기 및 보고서",
@@ -3144,13 +3215,17 @@ export default {
   "workspace.attention.snoozed": "나중에 다시 알리도록 설정했습니다.",
   "workspace.attention.dismissed": "항목을 닫았습니다.",
   "workspace.emergencyStop.active": "비상 정지 활성화됨",
-  "workspace.emergencyStop.detail": "관리자가 해제할 때까지 모든 에이전트의 선제적 실행과 자동 AIOps 작업이 일시중지됩니다.",
+  "workspace.emergencyStop.detail":
+    "관리자가 해제할 때까지 모든 에이전트의 선제적 실행과 자동 AIOps 작업이 일시중지됩니다.",
   "workspace.aiDisclosure.activeText": "AI 생성 텍스트",
-  "workspace.aiDisclosure.activeTextMeans": "AI가 작성한 텍스트가 포함되어 있습니다. 수정하면 이 표시가 사라지지만 출처 정보는 기록에 남습니다.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "AI가 작성한 텍스트가 포함되어 있습니다. 수정하면 이 표시가 사라지지만 출처 정보는 기록에 남습니다.",
   "workspace.aiDisclosure.editedHistory": "AI 지원(수정됨)",
-  "workspace.aiDisclosure.editedHistoryMeans": "이 문서에 원래 포함된 AI 생성 텍스트를 사람이 수정했습니다. 출처 정보는 기록과 내보낸 파일에 남습니다.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "이 문서에 원래 포함된 AI 생성 텍스트를 사람이 수정했습니다. 출처 정보는 기록과 내보낸 파일에 남습니다.",
   "workspace.aiDisclosure.containsAi": "AI 생성 콘텐츠 포함",
-  "workspace.aiDisclosure.containsAiMeans": "이 문서에는 C2PA / GB 45438 출처 메타데이터가 있는 AI 생성 미디어가 삽입되어 있습니다.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "이 문서에는 C2PA / GB 45438 출처 메타데이터가 있는 AI 생성 미디어가 삽입되어 있습니다.",
   "workspace.feedback.controlsLabel": "이 AI 결과 평가",
   "workspace.feedback.good": "좋음",
   "workspace.feedback.bad": "나쁨",
@@ -3186,7 +3261,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "이 파일 요약",
   "workspace.resourceCard.restricted": "액세스 권한이 없습니다",
   "workspace.parts.refusedTitle": "이 파일에는 보호된 부분이 있습니다",
-  "workspace.parts.refused": "복사하거나 다운로드하면 수정할 수 없는 부분의 보호가 해제됩니다. 해당 부분의 액세스 권한을 요청하거나 권한이 있는 사람에게 문의하세요.",
+  "workspace.parts.refused":
+    "복사하거나 다운로드하면 수정할 수 없는 부분의 보호가 해제됩니다. 해당 부분의 액세스 권한을 요청하거나 권한이 있는 사람에게 문의하세요.",
   "workspace.parts.list": "수정할 수 없는 보호된 부분",
   "workspace.parts.unnamed": "이름 없는 보호된 부분",
   "workspace.parts.ask": "액세스 권한 요청",
@@ -3223,7 +3299,8 @@ export default {
   "workspace.productFeedback.menuEntry": "의견 보내기",
   "workspace.productFeedback.title": "의견 보내기",
   "workspace.productFeedback.submit": "의견 보내기",
-  "workspace.productFeedback.lead": "버그를 신고하거나 사용성에 관한 의견 또는 제안을 보내세요. 이름을 포함하도록 선택하지 않으면 개인정보가 전송되지 않습니다.",
+  "workspace.productFeedback.lead":
+    "버그를 신고하거나 사용성에 관한 의견 또는 제안을 보내세요. 이름을 포함하도록 선택하지 않으면 개인정보가 전송되지 않습니다.",
   "workspace.productFeedback.category": "카테고리",
   "workspace.productFeedback.category.bug": "버그 신고",
   "workspace.productFeedback.category.suggestion": "제안",
@@ -3258,49 +3335,70 @@ export default {
   "workspace.help.title": "고객센터",
   "workspace.help.gettingStartedMenu": "시작 가이드",
   "workspace.help.heroTitle": "Open Workspace 작동 방식",
-  "workspace.help.heroLead": "프로젝트, 개인 비서, 대기 중인 변경 사항, 확인할 항목, 흐름, 기능 모음을 살펴보세요. 체크리스트를 활용해 시작하거나 워크스페이스를 설정하세요.",
-  "workspace.help.modelFreeNote": "모델 없는 모드가 활성화되어 있습니다. AI 모델을 연결하지 않아도 모든 핵심 공동작업, 결정, 흐름 및 내보내기 기능을 사용할 수 있습니다.",
+  "workspace.help.heroLead":
+    "프로젝트, 개인 비서, 대기 중인 변경 사항, 확인할 항목, 흐름, 기능 모음을 살펴보세요. 체크리스트를 활용해 시작하거나 워크스페이스를 설정하세요.",
+  "workspace.help.modelFreeNote":
+    "모델 없는 모드가 활성화되어 있습니다. AI 모델을 연결하지 않아도 모든 핵심 공동작업, 결정, 흐름 및 내보내기 기능을 사용할 수 있습니다.",
   "workspace.help.searchPlaceholder": "개념, 가이드 또는 기능 검색…",
   "workspace.help.filterLabel": "대상별 가이드 필터링",
   "workspace.help.filter.admin": "관리자",
   "workspace.help.audience.admin": "관리자",
   "workspace.help.conceptsHeading": "핵심 개념",
-  "workspace.help.conceptsLead": "일상 업무를 오래 보존되는 조직의 결정으로 연결하는 여섯 가지 기본 요소부터 알아보세요.",
-  "workspace.help.noResults": "‘{query}’와 일치하는 가이드가 없습니다. 프로젝트, 확인할 항목, 흐름 또는 기능 모음을 검색해 보세요.",
+  "workspace.help.conceptsLead":
+    "일상 업무를 오래 보존되는 조직의 결정으로 연결하는 여섯 가지 기본 요소부터 알아보세요.",
+  "workspace.help.noResults":
+    "‘{query}’와 일치하는 가이드가 없습니다. 프로젝트, 확인할 항목, 흐름 또는 기능 모음을 검색해 보세요.",
   "workspace.help.open": "열기",
-  "workspace.help.concept.projects.summary": "자료를 수집하고 사람들과 조율하며 승인 진행 상황을 추적하고 검토를 준비하세요.",
-  "workspace.help.concept.projects.bullet.0": "프로젝트를 만들 때 보관된 프로젝트를 선택하면 준비 체크리스트가 표시됩니다.",
-  "workspace.help.concept.projects.bullet.1": "파일 버전을 선택하거나 원본 앱에서 대화를 추가하세요. 액세스 권한은 원래 권한을 따릅니다.",
+  "workspace.help.concept.projects.summary":
+    "자료를 수집하고 사람들과 조율하며 승인 진행 상황을 추적하고 검토를 준비하세요.",
+  "workspace.help.concept.projects.bullet.0":
+    "프로젝트를 만들 때 보관된 프로젝트를 선택하면 준비 체크리스트가 표시됩니다.",
+  "workspace.help.concept.projects.bullet.1":
+    "파일 버전을 선택하거나 원본 앱에서 대화를 추가하세요. 액세스 권한은 원래 권한을 따릅니다.",
   "workspace.help.concept.projects.keywords": "프로젝트 파일 버전 보고서 승인 워크플로 캘린더 검토",
   "workspace.help.concept.projects.action": "프로젝트 열기",
   "workspace.help.concept.secretary.title": "개인 비서 및 AI 사용 표시",
-  "workspace.help.concept.secretary.summary": "조직에서 AI 모델을 연결하면 개인 비서가 브리핑과 초안 작성을 돕습니다. AI 사용 여부가 명확히 표시되고 작업을 방해받지 않고 의견을 보낼 수 있습니다.",
-  "workspace.help.concept.secretary.bullet.0": "AI가 생성한 문단에는 눈에 보이는 표시와 출처 정보가 있어 동료가 AI로 초안을 작성한 부분을 언제든지 알 수 있습니다.",
-  "workspace.help.concept.secretary.bullet.1": "모델을 설정하지 않았나요? Open Workspace는 AI 관련 안내 없이 완전한 무모델 모드로 실행됩니다.",
+  "workspace.help.concept.secretary.summary":
+    "조직에서 AI 모델을 연결하면 개인 비서가 브리핑과 초안 작성을 돕습니다. AI 사용 여부가 명확히 표시되고 작업을 방해받지 않고 의견을 보낼 수 있습니다.",
+  "workspace.help.concept.secretary.bullet.0":
+    "AI가 생성한 문단에는 눈에 보이는 표시와 출처 정보가 있어 동료가 AI로 초안을 작성한 부분을 언제든지 알 수 있습니다.",
+  "workspace.help.concept.secretary.bullet.1":
+    "모델을 설정하지 않았나요? Open Workspace는 AI 관련 안내 없이 완전한 무모델 모드로 실행됩니다.",
   "workspace.help.concept.secretary.keywords": "비서 Copilot 에이전트 AI 사용 표시 피드백 모델 없음",
   "workspace.help.concept.secretary.action": "어시스턴트 열기",
   "workspace.help.concept.pendingChanges.title": "대기 중인 변경 사항 및 승인",
-  "workspace.help.concept.pendingChanges.summary": "에이전트는 공유 문서나 외부 시스템을 변경하기 전에 수정 사항과 작업을 제안하므로 사람이 직접 결정할 수 있습니다.",
-  "workspace.help.concept.pendingChanges.bullet.0": "확인하거나 수정을 요청하기 전에 정확한 차이점과 출처를 검토하세요.",
+  "workspace.help.concept.pendingChanges.summary":
+    "에이전트는 공유 문서나 외부 시스템을 변경하기 전에 수정 사항과 작업을 제안하므로 사람이 직접 결정할 수 있습니다.",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "확인하거나 수정을 요청하기 전에 정확한 차이점과 출처를 검토하세요.",
   "workspace.help.concept.pendingChanges.bullet.1": "공식 승인은 조직의 역할, 위임 규칙, 직무 분리 원칙을 따릅니다.",
   "workspace.help.concept.pendingChanges.keywords": "대기 중인 변경 사항 승인 제안 검토 확인 작업 트리 에이전트",
   "workspace.help.concept.pendingChanges.action": "승인 열기",
   "workspace.help.concept.attention.title": "확인할 항목 및 일일 브리핑",
-  "workspace.help.concept.attention.summary": "우선순위에 따라 분류하여 긴급한 결정은 눈에 잘 띄게 표시하고 일상적인 업데이트는 묶어서 방해를 줄입니다.",
-  "workspace.help.concept.attention.bullet.0": "항목은 P0(즉시), P1(당일), P2(일괄 요약)로 분류되며 방해 금지 시간을 지원합니다.",
-  "workspace.help.concept.attention.bullet.1": "자리를 비워도 긴급한 항목이 지연되지 않도록 대리인과 상위 보고 경로를 설정하세요.",
+  "workspace.help.concept.attention.summary":
+    "우선순위에 따라 분류하여 긴급한 결정은 눈에 잘 띄게 표시하고 일상적인 업데이트는 묶어서 방해를 줄입니다.",
+  "workspace.help.concept.attention.bullet.0":
+    "항목은 P0(즉시), P1(당일), P2(일괄 요약)로 분류되며 방해 금지 시간을 지원합니다.",
+  "workspace.help.concept.attention.bullet.1":
+    "자리를 비워도 긴급한 항목이 지연되지 않도록 대리인과 상위 보고 경로를 설정하세요.",
   "workspace.help.concept.attention.keywords": "확인할 항목 일일 브리핑 알림 P0 P1 P2 방해 금지 시간 대리인 상위 보고",
   "workspace.help.concept.attention.action": "환경설정 열기",
   "workspace.help.concept.flows.title": "흐름 및 외부 연결",
-  "workspace.help.concept.flows.summary": "상태가 유지되는 흐름을 통해 CRM, ERP 및 외부 도구를 연결하세요. 연결별 상태 확인, 회로 차단기, 개방형 프로세스 표준을 지원합니다.",
-  "workspace.help.concept.flows.bullet.0": "CloudEvents 1.0 웹훅을 수신하고 결과를 안전하게 다시 기록하며 시스템 전반에서 하나의 추적 기록을 따라가세요.",
-  "workspace.help.concept.flows.bullet.1": "AI 모델 없이 전체 프로세스 추적 기록을 OCEL 2.0 JSON 또는 SQLite로 내보내세요.",
+  "workspace.help.concept.flows.summary":
+    "상태가 유지되는 흐름을 통해 CRM, ERP 및 외부 도구를 연결하세요. 연결별 상태 확인, 회로 차단기, 개방형 프로세스 표준을 지원합니다.",
+  "workspace.help.concept.flows.bullet.0":
+    "CloudEvents 1.0 웹훅을 수신하고 결과를 안전하게 다시 기록하며 시스템 전반에서 하나의 추적 기록을 따라가세요.",
+  "workspace.help.concept.flows.bullet.1":
+    "AI 모델 없이 전체 프로세스 추적 기록을 OCEL 2.0 JSON 또는 SQLite로 내보내세요.",
   "workspace.help.concept.flows.keywords": "흐름 자동화 외부 연결 웹훅 상태 회로 차단기 OCEL CloudEvents 추적",
   "workspace.help.concept.flows.action": "흐름 열기",
   "workspace.help.concept.featureSuites.title": "기능 모음 및 정책",
-  "workspace.help.concept.featureSuites.summary": "일상 업무에 필요한 간결한 워크스페이스로 시작한 뒤 팀이 준비되면 고급 거버넌스, 시행 중인 정책, AI 운영 또는 증거 추출을 켜세요.",
-  "workspace.help.concept.featureSuites.bullet.0": "관리 › 계정 › 기능 모음에서 8가지 표준 모음을 모두 관리하세요. 종속 항목은 자동으로 확인합니다.",
-  "workspace.help.concept.featureSuites.bullet.1": "AI 모델이 필요한 모음은 모델 연결을 사용 설정할 때까지 자동으로 숨겨집니다.",
+  "workspace.help.concept.featureSuites.summary":
+    "일상 업무에 필요한 간결한 워크스페이스로 시작한 뒤 팀이 준비되면 고급 거버넌스, 시행 중인 정책, AI 운영 또는 증거 추출을 켜세요.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "관리 › 계정 › 기능 모음에서 8가지 표준 모음을 모두 관리하세요. 종속 항목은 자동으로 확인합니다.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "AI 모델이 필요한 모음은 모델 연결을 사용 설정할 때까지 자동으로 숨겨집니다.",
   "workspace.help.concept.featureSuites.keywords": "기능 모음 정책 거버넌스 관리 단계적 활성화 모델",
   "workspace.help.concept.featureSuites.action": "기능 모음 열기",
   "workspace.help.guidesHeading": "시작 체크리스트",
@@ -3308,25 +3406,32 @@ export default {
   "workspace.help.memberGuide.title": "첫 로그인 가이드(구성원)",
   "workspace.help.memberGuide.lead": "간단한 다섯 단계로 Open Workspace에 익숙해지세요.",
   "workspace.help.memberGuide.step.drive.title": "드라이브와 Office 살펴보기",
-  "workspace.help.memberGuide.step.drive.desc": "내 파일 또는 공유 드라이브를 열고 문서, 스프레드시트, 슬라이드 또는 스마트 표를 만드세요.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "내 파일 또는 공유 드라이브를 열고 문서, 스프레드시트, 슬라이드 또는 스마트 표를 만드세요.",
   "workspace.help.memberGuide.step.attention.title": "확인할 항목 및 방해 금지 시간 확인",
-  "workspace.help.memberGuide.step.attention.desc": "알림 환경설정을 검토해 P0 경고는 받고 일상적인 항목은 조용히 처리하세요.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "알림 환경설정을 검토해 P0 경고는 받고 일상적인 항목은 조용히 처리하세요.",
   "workspace.help.memberGuide.step.decision.title": "프로젝트에 메시지 추가",
-  "workspace.help.memberGuide.step.decision.desc": "수정할 수 있는 프로젝트를 찾으세요. 채팅이나 메일에서 메시지 메뉴를 열고 ‘프로젝트에 추가’를 선택하세요.",
+  "workspace.help.memberGuide.step.decision.desc":
+    "수정할 수 있는 프로젝트를 찾으세요. 채팅이나 메일에서 메시지 메뉴를 열고 ‘프로젝트에 추가’를 선택하세요.",
   "workspace.help.memberGuide.step.personalize.title": "언어 및 시작 페이지 맞춤설정",
   "workspace.help.memberGuide.step.personalize.desc": "인터페이스 언어와 로그인 후 처음 열 페이지를 선택하세요.",
   "workspace.help.memberGuide.step.feedback.title": "‘의견 보내기’ 사용해 보기",
-  "workspace.help.memberGuide.step.feedback.desc": "계정 메뉴에서 언제든지 문제를 신고하거나 제안할 수 있습니다. 민감한 정보를 가린 스크린샷도 첨부할 수 있습니다.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "계정 메뉴에서 언제든지 문제를 신고하거나 제안할 수 있습니다. 민감한 정보를 가린 스크린샷도 첨부할 수 있습니다.",
   "workspace.help.adminGuide.title": "초기 설정 가이드(관리자용)",
   "workspace.help.adminGuide.lead": "팀에서 4주간의 체험을 진행하기 위한 5가지 단계입니다.",
   "workspace.help.adminGuide.step.suites.title": "기능 모음 검토",
-  "workspace.help.adminGuide.step.suites.desc": "관리 › 계정 › 기능 모음에서 설정을 확인하고 팀에서 필요로 할 때까지 고급 기능 모음을 꺼 두세요.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "관리 › 계정 › 기능 모음에서 설정을 확인하고 팀에서 필요로 할 때까지 고급 기능 모음을 꺼 두세요.",
   "workspace.help.adminGuide.step.models.title": "AI 모델 연결(선택사항)",
-  "workspace.help.adminGuide.step.models.desc": "원한다면 모델 연결을 추가하세요. AI 설정 없이 모델을 사용하지 않고도 전체 체험을 진행할 수 있습니다.",
+  "workspace.help.adminGuide.step.models.desc":
+    "원한다면 모델 연결을 추가하세요. AI 설정 없이 모델을 사용하지 않고도 전체 체험을 진행할 수 있습니다.",
   "workspace.help.adminGuide.step.people.title": "사용자 초대 및 부서 구성",
   "workspace.help.adminGuide.step.people.desc": "팀원을 추가하고 부서를 설정한 다음 위임한 관리자 역할을 검토하세요.",
   "workspace.help.adminGuide.step.connections.title": "외부 서비스 연결 및 캘린더 병행 사용",
-  "workspace.help.adminGuide.step.connections.desc": "기존 도구에 맞게 웹훅, MCP 앱 또는 외부 캘린더 병행 사용을 설정하세요.",
+  "workspace.help.adminGuide.step.connections.desc":
+    "기존 도구에 맞게 웹훅, MCP 앱 또는 외부 캘린더 병행 사용을 설정하세요.",
   "workspace.help.adminGuide.step.trial.title": "팀 체험 시작 및 빠른 시작 체크리스트 확인",
   "workspace.help.adminGuide.step.trial.desc": "워크스페이스 빠른 시작 체크리스트를 열고 나머지 설정을 완료하세요.",
   "workspace.annotator.title": "사진 수정",
@@ -3342,7 +3447,8 @@ export default {
   "workspace.annotator.hint.arrow": "화살표 시작점에서 가리킬 위치까지 드래그하세요.",
   "workspace.annotator.hint.pen": "드래그하여 그리세요.",
   "workspace.annotator.hint.text": "텍스트를 넣을 위치를 클릭한 후 내용을 입력하고 Enter 키를 누르세요.",
-  "workspace.annotator.hint.mosaic": "읽을 수 없게 하려는 부분 위로 드래그하세요. 사진에서 해당 내용을 복원할 수 없습니다.",
+  "workspace.annotator.hint.mosaic":
+    "읽을 수 없게 하려는 부분 위로 드래그하세요. 사진에서 해당 내용을 복원할 수 없습니다.",
   "workspace.annotator.color": "색상",
   "workspace.annotator.color.red": "빨간색",
   "workspace.annotator.color.yellow": "노란색",
@@ -3367,7 +3473,8 @@ export default {
   "workspace.picker.protected": "보호됨: 승인된 브라우저에서 여세요",
   "workspace.picker.already": "이미 추가됨",
   "workspace.picker.limitReached": "파일을 최대 {limit, number}개까지 추가할 수 있습니다",
-  "workspace.picker.notUploaded": "파일을 최대 {limit, number}개까지 추가할 수 있습니다. 파일 {count, number}개가 업로드되지 않았습니다.",
+  "workspace.picker.notUploaded":
+    "파일을 최대 {limit, number}개까지 추가할 수 있습니다. 파일 {count, number}개가 업로드되지 않았습니다.",
   "workspace.picker.oneOnly": "파일을 하나만 추가할 수 있습니다. 첫 번째 파일만 업로드되었습니다.",
   "workspace.picker.dropHere": "여기로 파일 드래그",
   "workspace.picker.browse": "찾아보기",
@@ -3406,7 +3513,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "에메랄드 그린",
   "workspace.appearance.palette.slack.plum": "자두색",
   "workspace.appearance.paletteLocked": "잠김",
-  "workspace.interface.packChanged": "조직에서 워크스페이스 인터페이스를 {pack}(으)로 변경했습니다. 준비되면 새로고침하여 새 레이아웃을 적용하세요.",
+  "workspace.interface.packChanged":
+    "조직에서 워크스페이스 인터페이스를 {pack}(으)로 변경했습니다. 준비되면 새로고침하여 새 레이아웃을 적용하세요.",
   "workspace.interface.reloadNow": "지금 새로고침",
   "workspace.interface.toggleRail": "탐색 메뉴 표시 전환",
   "workspace.interface.workspaceNav": "워크스페이스 탐색",
@@ -3474,7 +3582,8 @@ export default {
   "workspace.send.viewHint": "파일을 열어 읽을 수 있습니다.",
   "workspace.send.editHint": "이 파일의 내용을 수정할 수 있습니다.",
   "workspace.send.manageBase": "이 권한에는 전체 응답 표가 포함됩니다. 응답 가능 대상은 게시에서 설정하세요.",
-  "workspace.send.directGrant": "여기서는 액세스 권한만 변경합니다. 메시지를 보내거나 이메일 초안을 작성하려면 공유 옵션을 사용하세요.",
+  "workspace.send.directGrant":
+    "여기서는 액세스 권한만 변경합니다. 메시지를 보내거나 이메일 초안을 작성하려면 공유 옵션을 사용하세요.",
   "workspace.send.chat": "채팅으로 보내기",
   "workspace.send.email": "이메일로 보내기",
   "workspace.send.options": "공유 옵션",
@@ -3482,7 +3591,8 @@ export default {
   "workspace.public.enabled": "활성",
   "workspace.public.stopped": "비활성",
   "workspace.public.title": "공개 링크 · 읽기 전용",
-  "workspace.public.explain": "링크가 있는 모든 사용자가 로그인하지 않고 표시 가능한 텍스트를 읽을 수 있습니다. 새 버전을 저장하면 링크가 무효화됩니다. 닫기 전에 복사하세요.",
+  "workspace.public.explain":
+    "링크가 있는 모든 사용자가 로그인하지 않고 표시 가능한 텍스트를 읽을 수 있습니다. 새 버전을 저장하면 링크가 무효화됩니다. 닫기 전에 복사하세요.",
   "workspace.public.disabled": "조직에서 공개 링크를 사용 중지했습니다.",
   "workspace.public.active": "만료일: {date}",
   "workspace.public.inactive": "비활성 · {date}",
@@ -3501,8 +3611,10 @@ export default {
   "workspace.share.directoryHint": "이름, 이메일, 그룹, 부서 또는 조직 역할로 검색",
   "workspace.share.parts": "보호된 영역 관리",
   "workspace.share.ask": "비서에게 권한 문의",
-  "workspace.share.helpText": "편집자 이상에는 편집자와 관리자가 포함됩니다. 콘텐츠 복사는 선택한 텍스트나 셀에 적용됩니다. 다운로드, 내보내기, 인쇄 및 사본 만들기는 파일 전체에 적용됩니다. 사용자 초대를 허용해도 이러한 설정을 제어할 권한은 부여되지 않습니다.",
-  "workspace.share.askPrompt": "@sharing-permissions 이 파일의 액세스 권한을 확인해 주세요. 누가 콘텐츠를 복사하거나, 파일을 다운로드하거나, 다른 사용자를 초대할 수 있나요? 제한 사항이 있다면 설명해 주세요. 변경 사항은 제안만 하고 권한을 수정하거나 메시지를 보내지 마세요.",
+  "workspace.share.helpText":
+    "편집자 이상에는 편집자와 관리자가 포함됩니다. 콘텐츠 복사는 선택한 텍스트나 셀에 적용됩니다. 다운로드, 내보내기, 인쇄 및 사본 만들기는 파일 전체에 적용됩니다. 사용자 초대를 허용해도 이러한 설정을 제어할 권한은 부여되지 않습니다.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions 이 파일의 액세스 권한을 확인해 주세요. 누가 콘텐츠를 복사하거나, 파일을 다운로드하거나, 다른 사용자를 초대할 수 있나요? 제한 사항이 있다면 설명해 주세요. 변경 사항은 제안만 하고 권한을 수정하거나 메시지를 보내지 마세요.",
   "workspace.share.collaboration": "공유 및 공개 범위",
   "workspace.share.settingsHint": "각 작업에 필요한 최소 역할을 선택하세요. 변경 사항은 즉시 적용됩니다.",
   "workspace.share.setting.collaborators_invite": "다른 사용자를 초대할 수 있는 사람",

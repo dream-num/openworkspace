@@ -18,8 +18,13 @@ function recordingLayout(smart: boolean) {
     };
   }
   const layout: DocLayout = {
-    width: smart ? 824 : 666, serif: "Georgia", sans: "Arial",
-    label: record("label"), title: record("title"), heading: record("heading"), paragraph: record("paragraph"),
+    width: smart ? 824 : 666,
+    serif: "Georgia",
+    sans: "Arial",
+    label: record("label"),
+    title: record("title"),
+    heading: record("heading"),
+    paragraph: record("paragraph"),
     image: async (name, alt) => record(name)(alt),
     photo: async (name, alt) => () => record(name)(alt),
     banner: (name, alt) => record(name)(alt),
@@ -33,14 +38,16 @@ function recordingLayout(smart: boolean) {
         }
       }
     },
-    finish() { blocks.push("end"); },
+    finish() {
+      blocks.push("end");
+    },
   };
   return { layout, lines, blocks };
 }
 
 for (const kind of ["doc", "smartdoc"] as const) {
   test(`all ${kind} designs keep paragraphs, tables, pictures, page breaks and tasks across languages`, async () => {
-    for (const { id } of officeStarters.filter(template => template.kind === kind)) {
+    for (const { id } of officeStarters.filter((template) => template.kind === kind)) {
       async function render(locale: string) {
         const { layout, lines, blocks } = recordingLayout(kind === "smartdoc");
         let text: Record<string, Record<string, string>>;
@@ -53,7 +60,8 @@ for (const kind of ["doc", "smartdoc"] as const) {
           await startDocument(layout, id, catalog);
           text = catalog;
         }
-        for (const [field, value] of Object.entries(text[id])) assert.ok(lines.includes(value), `${locale}/${id}.${field}`);
+        for (const [field, value] of Object.entries(text[id]))
+          assert.ok(lines.includes(value), `${locale}/${id}.${field}`);
         return { lines, blocks };
       }
       const original = await render("en-US");
@@ -63,7 +71,10 @@ for (const kind of ["doc", "smartdoc"] as const) {
         assert.deepEqual(blocks, original.blocks, `${tag}/${id}`);
         assert.notDeepEqual(lines, original.lines, `${tag}/${id}`);
         for (const address of original.lines.join(" ").match(/[\w.-]+@[\w.-]*\w/g) ?? []) {
-          assert.ok(lines.some(line => line.includes(address)), `${tag}/${id} ${address}`);
+          assert.ok(
+            lines.some((line) => line.includes(address)),
+            `${tag}/${id} ${address}`,
+          );
         }
       }
     }

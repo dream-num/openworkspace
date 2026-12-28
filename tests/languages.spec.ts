@@ -1,7 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
-import { startEmpty } from "./support/workspace";
+import { expect, test, type Page } from "@playwright/test";
 import { preferences, resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
+import { startEmpty } from "./support/workspace";
 
 /*
  * The interface languages (docs/design/globalization.md, section 5). English and Simplified Chinese are complete:
@@ -15,13 +15,28 @@ test.beforeEach(resetPreferences);
 test.afterEach(resetPreferences);
 
 type Missing = { id: string; english: string }[];
-const missing = (page: Page) => page.evaluate(() =>
-  (globalThis as unknown as { openWorkspaceMessages: { missing: (locale: string) => Missing } }).openWorkspaceMessages.missing("zh-CN"));
+const missing = (page: Page) =>
+  page.evaluate(() =>
+    (
+      globalThis as unknown as { openWorkspaceMessages: { missing: (locale: string) => Missing } }
+    ).openWorkspaceMessages.missing("zh-CN"),
+  );
 
 // Each kind of file and how many of its home page's template cards to open: the blank one, and one from a template.
-const kinds: [string, number][] = [["doc", 2], ["smartdoc", 2], ["sheet", 2], ["slide", 2], ["base", 1], ["board", 1], ["pdf", 1]];
+const kinds: [string, number][] = [
+  ["doc", 2],
+  ["smartdoc", 2],
+  ["sheet", 2],
+  ["slide", 2],
+  ["base", 1],
+  ["board", 1],
+  ["pdf", 1],
+];
 
-test("administrator roles and the privilege picker translate registered names and descriptions", async ({ page, request }) => {
+test("administrator roles and the privilege picker translate registered names and descriptions", async ({
+  page,
+  request,
+}) => {
   await setLanguage(request, "zh-CN");
   await page.goto("/#/admin/p/console.roles");
   await expect(page.getByText("超级管理员", { exact: true })).toBeVisible();
@@ -34,7 +49,10 @@ test("administrator roles and the privilege picker translate registered names an
 });
 
 test("the Admin palette picker translates colors and keeps the Slack name", async ({ page, request }) => {
-  for (const [locale, label] of [["en-US", "Emerald"], ["zh-CN", "翡翠绿"]] as const) {
+  for (const [locale, label] of [
+    ["en-US", "Emerald"],
+    ["zh-CN", "翡翠绿"],
+  ] as const) {
     await setLanguage(request, locale);
     await page.goto(`/?pack=slack&localeTest=${locale}#/admin/p/console.interface`);
     const slack = page.getByTestId("interface-pack-card-slack");
@@ -46,11 +64,28 @@ test("the Admin palette picker translates colors and keeps the Slack name", asyn
 
 test("an unreadable Sites logo shows the local error and leaves the form editable", async ({ page, request }) => {
   await setLanguage(request, "zh-CN");
-  await page.route("**/capabilities/sites.home.settings.get", route => route.fulfill({ json: {
-    site: "home", siteName: "Home", available: true, drive: null, name: "Workspace", logo: null,
-    theme: { primary: "#1a73e8" }, navigation: [], audience: [], publishers: [], landing: false,
-    logoBytes: 100000, release: null, version: 1, designatedAt: 1, designatedBy: { id: "local", name: "Ada" },
-  } }));
+  await page.route("**/capabilities/sites.home.settings.get", (route) =>
+    route.fulfill({
+      json: {
+        site: "home",
+        siteName: "Home",
+        available: true,
+        drive: null,
+        name: "Workspace",
+        logo: null,
+        theme: { primary: "#1a73e8" },
+        navigation: [],
+        audience: [],
+        publishers: [],
+        landing: false,
+        logoBytes: 100000,
+        release: null,
+        version: 1,
+        designatedAt: 1,
+        designatedBy: { id: "local", name: "Ada" },
+      },
+    }),
+  );
   await page.goto("/#/admin/p/sites.settings");
   const look = page.getByRole("region", { name: "名称、徽标和颜色" });
   await look.getByRole("button", { name: "更改" }).click();
@@ -60,7 +95,9 @@ test("an unreadable Sites logo shows the local error and leaves the form editabl
     };
   });
   await look.getByLabel("徽标", { exact: true }).setInputFiles({
-    name: "unreadable.png", mimeType: "image/png", buffer: Buffer.from("unreadable"),
+    name: "unreadable.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("unreadable"),
   });
   const save = look.getByRole("button", { name: "保存" });
   await save.click();
@@ -81,9 +118,12 @@ test("administrator reports use the current language for server findings", async
   await expect(page.getByText(/IANA 时区数据库版本/)).toBeVisible();
 });
 
-test("operations translates built-in provider types and keeps vendor names and custom types", async ({ page, request }) => {
+test("operations translates built-in provider types and keeps vendor names and custom types", async ({
+  page,
+  request,
+}) => {
   await setLanguage(request, "ja-JP");
-  await page.route("**/workspace-api/capabilities/region.operations.get", async route => {
+  await page.route("**/workspace-api/capabilities/region.operations.get", async (route) => {
     const response = await route.fetch();
     const report = await response.json();
     report.providers.push(
@@ -115,7 +155,10 @@ test("dynamic group examples translate the job title and preserve CEL identifier
     await page.getByRole("button", { name: create }).click();
     const dialog = page.getByRole("dialog", { name: create });
     await dialog.getByRole("button", { name: mode }).click();
-    await expect(dialog.locator("textarea")).toHaveAttribute("placeholder", `title == "${title}" && department_and_below == "dept-sales"`);
+    await expect(dialog.locator("textarea")).toHaveAttribute(
+      "placeholder",
+      `title == "${title}" && department_and_below == "dept-sales"`,
+    );
     await page.keyboard.press("Escape");
   }
 });
@@ -136,15 +179,28 @@ test("shows Drive, the app homes and every editor in Chinese with no text missin
   await expect(page.getByRole("heading", { name: "管理共享云端硬盘", exact: true })).toBeVisible();
   for (const entry of await missing(page)) found.set(entry.id, entry);
   // Admin, with every module's settings and the server's own.
-  for (const address of ["/#/admin", "/#/admin/files", "/#/admin/exchange", "/#/admin/workspace", "/#/admin/p/console.apps", "/#/admin/p/organization.users",
-    "/#/admin/p/organization.groups", "/#/admin/p/organization.units", "/#/admin/p/organization.account", "/#/admin/p/console.roles", "/#/admin/p/organization.domains", "/#/admin/p/organization.organizations",
-    "/#/admin/p/console.audit", "/#/admin/p/console.tasks"]) {
+  for (const address of [
+    "/#/admin",
+    "/#/admin/files",
+    "/#/admin/exchange",
+    "/#/admin/workspace",
+    "/#/admin/p/console.apps",
+    "/#/admin/p/organization.users",
+    "/#/admin/p/organization.groups",
+    "/#/admin/p/organization.units",
+    "/#/admin/p/organization.account",
+    "/#/admin/p/console.roles",
+    "/#/admin/p/organization.domains",
+    "/#/admin/p/organization.organizations",
+    "/#/admin/p/console.audit",
+    "/#/admin/p/console.tasks",
+  ]) {
     await page.goto(address);
     await expect(page.locator(".ad-main h1")).toBeVisible();
     await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
     if (address === "/#/admin/p/console.apps") {
       const running = page.locator(".ad-table tbody tr").filter({ has: page.locator(".ad-status.running") });
-      const names = (await running.locator("td:first-child").allInnerTexts()).map(text => text.split("\n")[0]);
+      const names = (await running.locator("td:first-child").allInnerTexts()).map((text) => text.split("\n")[0]);
       expect(names).toContain("云端硬盘");
       await expect(running.getByRole("cell", { name: "云端硬盘", exact: true }).locator("code")).toHaveText("files");
       expect(names).toEqual([...names].sort((left, right) => left.localeCompare(right, "zh-CN")));
@@ -186,7 +242,10 @@ test("shows Drive, the app homes and every editor in Chinese with no text missin
       await expect(page.locator(".ph-template").first()).toBeVisible();
       for (const entry of await missing(page)) found.set(entry.id, entry);
       await page.locator(".ph-template").nth(card).click();
-      await expect(page.getByRole("status", { name: "已保存到云端硬盘", exact: true })).toContainText("已保存到云端硬盘", { timeout: 60_000 });
+      await expect(page.getByRole("status", { name: "已保存到云端硬盘", exact: true })).toContainText(
+        "已保存到云端硬盘",
+        { timeout: 60_000 },
+      );
       // The editor declares its menus' and toolbar's texts once they are built.
       if (kind === "base") {
         await expect(page.getByRole("menubar")).toHaveCount(0);
@@ -201,7 +260,8 @@ test("shows Drive, the app homes and every editor in Chinese with no text missin
     }
   }
   // OPEN_WORKSPACE_MESSAGES names a file to write what is missing to, for the catalogs' upkeep.
-  if (process.env.OPEN_WORKSPACE_MESSAGES) await writeFile(process.env.OPEN_WORKSPACE_MESSAGES, JSON.stringify([...found.values()], null, 1));
+  if (process.env.OPEN_WORKSPACE_MESSAGES)
+    await writeFile(process.env.OPEN_WORKSPACE_MESSAGES, JSON.stringify([...found.values()], null, 1));
   expect([...found.values()]).toEqual([]);
 });
 
@@ -209,26 +269,33 @@ test("switches between English and Chinese without reloading", async ({ page }) 
   await page.goto("/#/doc");
   await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   await page.locator(".ph-template").first().click();
-  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true })).toBeVisible({
+    timeout: 60_000,
+  });
   await page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true }).click();
   await page.getByRole("menu").locator(".ow-menu-label").getByText("Language", { exact: true }).click();
   await page.getByRole("menu").locator(".ow-menu-label").getByText("简体中文", { exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true })).toBeVisible({
+    timeout: 60_000,
+  });
   await expect(page.getByRole("combobox", { name: "字体", exact: true })).toContainText("Arial");
 });
 
-test("a native Docs language failure leaves the current editor open until retry (GAT-11)", async ({ page, request }) => {
+test("a native Docs language failure leaves the current editor open until retry (GAT-11)", async ({
+  page,
+  request,
+}) => {
   test.slow();
   await page.goto("/#/doc");
   await page.locator(".ph-template").first().click();
   const file = page.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true });
   await expect(file).toBeVisible({ timeout: 60_000 });
   const host = page.locator(".univer-host").first();
-  await host.evaluate(element => element.setAttribute("data-language-test", "original"));
+  await host.evaluate((element) => element.setAttribute("data-language-test", "original"));
   let failed = false;
   // Identify a native Docs bundle by a key, independent of the build hash and request order.
-  await page.route("**/de-DE-*.js", async route => {
+  await page.route("**/de-DE-*.js", async (route) => {
     if (failed) return route.continue();
     const response = await route.fetch();
     if (!failed && (await response.text()).includes("docs-drawing-ui")) {
@@ -248,21 +315,27 @@ test("a native Docs language failure leaves the current editor open until retry 
   expect((await preferences(request)).context.uiLocale).toBe("en-US");
   await feedback.getByRole("button", { name: "Retry" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "de-DE");
-  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "Datei", exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "Datei", exact: true })).toBeVisible({
+    timeout: 60_000,
+  });
   await expect(feedback).toHaveCount(0);
 });
 
-test("Studio loads its registry labels on first use and keeps them across navigation (GLB-021)", async ({ page, request }) => {
+test("Studio loads its registry labels on first use and keeps them across navigation (GLB-021)", async ({
+  page,
+  request,
+}) => {
   await setLanguage(request, "de-DE");
   const scripts: Promise<string>[] = [];
-  page.on("response", response => {
+  page.on("response", (response) => {
     if (response.request().resourceType() === "script" && response.ok()) scripts.push(response.text());
   });
   // Inspect stable keys in the downloaded modules. Chunk names and the bundler's grouping can change.
   const labels = async () => {
     const sources = await Promise.all(scripts);
-    return ["flows.actionDescription.mail.message.send", "flows.actionInput.label.subject"]
-      .map(id => sources.filter(source => source.includes(id)).length);
+    return ["flows.actionDescription.mail.message.send", "flows.actionInput.label.subject"].map(
+      (id) => sources.filter((source) => source.includes(id)).length,
+    );
   };
   await page.goto("/#/settings");
   await expect(page.locator("html")).toHaveAttribute("lang", "de-DE");
@@ -294,5 +367,5 @@ test("Chinese Sites offers localized gallery titles, blank drafts and flow cards
     await expect(card).toBeVisible();
     await expect(card.locator("details li")).toHaveText([/定时启动/, /表结构变化/]);
   }
-  expect((await missing(page)).filter(entry => entry.id.startsWith("flows.template."))).toEqual([]);
+  expect((await missing(page)).filter((entry) => entry.id.startsWith("flows.template."))).toEqual([]);
 });

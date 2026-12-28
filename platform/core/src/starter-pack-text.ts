@@ -18,10 +18,12 @@ export function packLanguage(tag: string, lookup?: (field: Text) => string | und
   const numbers = new Intl.NumberFormat(tag);
   const language: StarterPackLanguage = {
     tag,
-    number: value => numbers.format(value),
+    number: (value) => numbers.format(value),
     text(field, args) {
-      const message = lookup?.(field) ?? (lookup && templates.get(field)?.(language))
-        ?? (tag === "zh-CN" ? field["zh-CN"] : field.en);
+      const message =
+        lookup?.(field) ??
+        (lookup && templates.get(field)?.(language)) ??
+        (tag === "zh-CN" ? field["zh-CN"] : field.en);
       if (!args) return message;
       return message.replace(/\{(\w+)\}/g, (token, key: string) => args[key] ?? token);
     },

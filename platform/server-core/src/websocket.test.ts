@@ -12,10 +12,19 @@ async function serve(context: TestContext, options: Parameters<typeof acceptWebS
   const server: Server = createServer();
   server.on("upgrade", (request, socket, head) => {
     const websocket = acceptWebSocket(request, socket, head, options);
-    if (websocket) { accepted.push(websocket); all.push(websocket); }
+    if (websocket) {
+      accepted.push(websocket);
+      all.push(websocket);
+    }
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  context.after(() => new Promise<void>((resolve) => { for (const websocket of all) websocket.terminate(); server.close(() => resolve()); }));
+  context.after(
+    () =>
+      new Promise<void>((resolve) => {
+        for (const websocket of all) websocket.terminate();
+        server.close(() => resolve());
+      }),
+  );
   const port = (server.address() as AddressInfo).port;
   const next = async () => {
     while (!accepted.length) await new Promise((resolve) => setTimeout(resolve, 5));
@@ -24,9 +33,19 @@ async function serve(context: TestContext, options: Parameters<typeof acceptWebS
   return { url: `ws://127.0.0.1:${port}/live`, port, next };
 }
 
-const opened = (client: WebSocket) => new Promise<void>((resolve, reject) => { client.onopen = () => resolve(); client.onerror = () => reject(new Error("The connection failed.")); });
-const message = (client: WebSocket) => new Promise<string>((resolve) => { client.onmessage = (event) => resolve(String(event.data)); });
-const closed = (client: WebSocket) => new Promise<{ code: number; reason: string }>((resolve) => { client.onclose = (event) => resolve({ code: event.code, reason: event.reason }); });
+const opened = (client: WebSocket) =>
+  new Promise<void>((resolve, reject) => {
+    client.onopen = () => resolve();
+    client.onerror = () => reject(new Error("The connection failed."));
+  });
+const message = (client: WebSocket) =>
+  new Promise<string>((resolve) => {
+    client.onmessage = (event) => resolve(String(event.data));
+  });
+const closed = (client: WebSocket) =>
+  new Promise<{ code: number; reason: string }>((resolve) => {
+    client.onclose = (event) => resolve({ code: event.code, reason: event.reason });
+  });
 
 test("text messages go both ways, with the subprotocol both sides speak", async (context) => {
   const { url, next } = await serve(context, { protocols: ["chat.v2", "chat.v1"] });
@@ -61,7 +80,9 @@ test("the closing handshake ends the connection on both sides, with its code", a
   const client = new WebSocket(url);
   await opened(client);
   const server = await next();
-  const ended = new Promise<[number, string]>((resolve) => server.once("close", (code, reason) => resolve([code, reason])));
+  const ended = new Promise<[number, string]>((resolve) =>
+    server.once("close", (code, reason) => resolve([code, reason])),
+  );
   const gone = closed(client);
   server.close(closeCodes.tryAgainLater, "Later, please.");
   assert.deepEqual(await gone, { code: closeCodes.tryAgainLater, reason: "Later, please." });
@@ -72,7 +93,9 @@ test("the closing handshake ends the connection on both sides, with its code", a
   const second = new WebSocket(url);
   await opened(second);
   const other = await next();
-  const told = new Promise<[number, string]>((resolve) => other.once("close", (code, reason) => resolve([code, reason])));
+  const told = new Promise<[number, string]>((resolve) =>
+    other.once("close", (code, reason) => resolve([code, reason])),
+  );
   second.close(4000, "Bye");
   assert.deepEqual(await told, [4000, "Bye"]);
 });
@@ -102,15 +125,31 @@ test("a long close reason is cut between characters", async (context) => {
 async function raw(port: number, path = "/live", headers: Record<string, string> = {}) {
   const socket: Socket = connect(port, "127.0.0.1");
   await new Promise((resolve) => socket.once("connect", resolve));
-  const all = { Host: `127.0.0.1:${port}`, Upgrade: "websocket", Connection: "Upgrade", "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==", "Sec-WebSocket-Version": "13", ...headers };
-  socket.write(`GET ${path} HTTP/1.1\r\n${Object.entries(all).map(([name, value]) => `${name}: ${value}\r\n`).join("")}\r\n`);
+  const all = {
+    Host: `127.0.0.1:${port}`,
+    Upgrade: "websocket",
+    Connection: "Upgrade",
+    "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==",
+    "Sec-WebSocket-Version": "13",
+    ...headers,
+  };
+  socket.write(
+    `GET ${path} HTTP/1.1\r\n${Object.entries(all)
+      .map(([name, value]) => `${name}: ${value}\r\n`)
+      .join("")}\r\n`,
+  );
   let received = Buffer.alloc(0);
-  socket.on("data", (chunk) => { received = Buffer.concat([received, chunk]); });
+  socket.on("data", (chunk) => {
+    received = Buffer.concat([received, chunk]);
+  });
   const ended = new Promise<void>((resolve) => socket.on("close", () => resolve()));
   return {
     socket,
     /** Everything the server sent, once it ended the connection. */
-    async all() { await ended; return received; },
+    async all() {
+      await ended;
+      return received;
+    },
     frame(opcode: number, payload: Buffer, { fin = true, masked = true } = {}) {
       const mask = Buffer.from([1, 2, 3, 4]);
       const head = Buffer.from([(fin ? 0x80 : 0) | opcode, (masked ? 0x80 : 0) | payload.length]);
@@ -138,11 +177,23 @@ function closeCodeOf(received: Buffer) {
 test("what breaks the protocol is refused with the code that says why", async (context) => {
   const { port, next } = await serve(context, { maxMessageBytes: 32 });
   const cases: [string, (connection: Awaited<ReturnType<typeof raw>>) => void, number][] = [
-    ["an unmasked frame", (connection) => connection.frame(0x1, Buffer.from("hi"), { masked: false }), closeCodes.protocolError],
+    [
+      "an unmasked frame",
+      (connection) => connection.frame(0x1, Buffer.from("hi"), { masked: false }),
+      closeCodes.protocolError,
+    ],
     ["a binary message", (connection) => connection.frame(0x2, Buffer.from([1, 2, 3])), closeCodes.unsupportedData],
     ["a message past the limit", (connection) => connection.frame(0x1, Buffer.alloc(40, 0x61)), closeCodes.tooBig],
-    ["text that is not UTF-8", (connection) => connection.frame(0x1, Buffer.from([0xc3, 0x28])), closeCodes.invalidData],
-    ["a continuation with nothing to continue", (connection) => connection.frame(0x0, Buffer.from("x")), closeCodes.protocolError],
+    [
+      "text that is not UTF-8",
+      (connection) => connection.frame(0x1, Buffer.from([0xc3, 0x28])),
+      closeCodes.invalidData,
+    ],
+    [
+      "a continuation with nothing to continue",
+      (connection) => connection.frame(0x0, Buffer.from("x")),
+      closeCodes.protocolError,
+    ],
   ];
   for (const [name, send, code] of cases) {
     const connection = await raw(port);
@@ -172,7 +223,12 @@ test("an endpoint that asks for binary receives whole messages beside text", { t
   const server = await next();
   const heard: (Buffer | string)[] = [];
   server.on("binary", (data) => heard.push(data));
-  const receivedText = new Promise<void>((resolve) => server.once("message", (text) => { heard.push(text); resolve(); }));
+  const receivedText = new Promise<void>((resolve) =>
+    server.once("message", (text) => {
+      heard.push(text);
+      resolve();
+    }),
+  );
   client.send(new Uint8Array([1, 2, 3, 254]));
   client.send("stop");
   await receivedText;

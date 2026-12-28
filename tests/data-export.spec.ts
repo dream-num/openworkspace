@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
-import { api, call, closeAccounts, make, prepareAccounts, visit, workIn } from "./support/accounts";
 import { readZipArchive } from "../platform/server-core/src/data-export.ts";
+import { api, call, closeAccounts, make, prepareAccounts, visit, workIn } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * Organization data export (Takeout; BP18, ADP-050, ADT-09), as an administrator uses Admin › Security › Data export
@@ -11,7 +11,9 @@ import { readZipArchive } from "../platform/server-core/src/data-export.ts";
  * Uses an isolated organization so other tests on the shared accounts server are unaffected.
  */
 
-test("an administrator exports Drive and Chat in Admin, downloads the archive, and sees the request and download in the audit", async ({ browser }) => {
+test("an administrator exports Drive and Chat in Admin, downloads the archive, and sees the request and download in the audit", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;

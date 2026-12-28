@@ -1,5 +1,6 @@
 export default {
-  "chat.agentDisputed.body": "وضع عضو علامة «خطأ» على إجابة وكيل المساحة. صحّحها في سلسلة المحادثة ثم ضع علامة تفيد بتصحيحها.",
+  "chat.agentDisputed.body":
+    "وضع عضو علامة «خطأ» على إجابة وكيل المساحة. صحّحها في سلسلة المحادثة ثم ضع علامة تفيد بتصحيحها.",
   "chat.agentDisputed.title": "تم الاعتراض على إجابة أحد الوكلاء",
   "chat.agentFlag.body": "وضع وكيل المساحة علامة على رسالة ليتحقق المديرون من توافقها مع قواعد المساحة.",
   "chat.agentFlag.title": "قد تخالف رسالة إحدى قواعد المساحة",
@@ -7,7 +8,8 @@ export default {
   "chat.agentInactive.title": "أعضاء غير نشطين في المساحة للمراجعة",
   "chat.agentLimit.body": "بلغ الوكيل الحد الأقصى للنشر التلقائي في المساحة. تُركت الأسئلة المعلّقة للأعضاء للإجابة عنها.",
   "chat.agentLimit.title": "توقف وكيل المساحة عن الرد مؤقتًا",
-  "chat.agentStopped.appointerLeft": "لم يعد {agent} يعمل في المساحة لأن من عيّنه غادر أو لم يعد مديرًا. يمكن لمدير آخر تعيين وكيل.",
+  "chat.agentStopped.appointerLeft":
+    "لم يعد {agent} يعمل في المساحة لأن من عيّنه غادر أو لم يعد مديرًا. يمكن لمدير آخر تعيين وكيل.",
   "chat.agentStopped.expired": "انتهت مدة تعيين {agent} في المساحة. يمكن للمدير تعيين وكيل من جديد.",
   "chat.agentStopped.other": "لم يعد {agent} يعمل في المساحة. يمكن للمدير تعيين وكيل من جديد.",
   "chat.agentStopped.stopped": "تم إيقاف {agent} ولم يعد يعمل في المساحة. يمكن للمدير تعيين وكيل من جديد.",
@@ -54,7 +56,8 @@ export default {
   "chat.digest.weekly": "ملخص أسبوعي · {period}",
   "chat.digestReady.body": "افتح المساحة لقراءة ملخّص الوكيل. لا يمكن لأحد غيرك الاطّلاع عليه.",
   "chat.digestReady.title": "ملخّص المساحة جاهز",
-  "chat.faqProposed.body": "يقترح وكيل المساحة إضافة مناقشة تم حلّها إلى الأسئلة الشائعة. اقبَل الاقتراح أو أزِله في إعدادات وكيل المساحة.",
+  "chat.faqProposed.body":
+    "يقترح وكيل المساحة إضافة مناقشة تم حلّها إلى الأسئلة الشائعة. اقبَل الاقتراح أو أزِله في إعدادات وكيل المساحة.",
   "chat.faqProposed.title": "تم اقتراح سؤال شائع",
   "chat.meeting.actions": "بنود العمل:",
   "chat.meeting.agenda": "جدول الأعمال:\n{agenda}",
@@ -69,12 +72,15 @@ export default {
   "chat.meeting.noHighlights": "محضر الاجتماع متاح أدناه.",
   "chat.meeting.noSlots": "لم أجد وقتًا متاحًا للجميع ضمن ساعات عملهم في هذه الفترة. وسّع الفترة أو قصّر مدة الاجتماع.",
   "chat.meeting.now": "يبدأ «{title}» الآن.",
-  "chat.meeting.poll": "المواعيد المقترحة لاجتماع «{title}» ({minutes, number} د). صوّت لما يناسبك ليتمكن المنظّم من تأكيد الموعد:",
-  "chat.meeting.reminder": "تذكير: يبدأ «{title}» خلال {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
+  "chat.meeting.poll":
+    "المواعيد المقترحة لاجتماع «{title}» ({minutes, number} د). صوّت لما يناسبك ليتمكن المنظّم من تأكيد الموعد:",
+  "chat.meeting.reminder":
+    "تذكير: يبدأ «{title}» خلال {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
   "chat.poll.anonymousTotal": "عدد المشاركين في التصويت المجهول: {count, number}",
   "chat.poll.closed": "**انتهى التصويت**: {question}",
   "chat.poll.open": "**تصويت**: {question}",
-  "chat.poll.option": "{option}: {count, plural, zero {لا أصوات} one {صوت واحد} two {صوتان} few {# أصوات} many {# صوتًا} other {# صوت}} ({share})",
+  "chat.poll.option":
+    "{option}: {count, plural, zero {لا أصوات} one {صوت واحد} two {صوتان} few {# أصوات} many {# صوتًا} other {# صوت}} ({share})",
   "chat.poll.reminder": "لا يزال التصويت «{question}» مفتوحًا. عدد الأعضاء الذين لم يصوّتوا بعد: {count, number}.",
   "chat.poll.total": "إجمالي المصوّتين: {count, number}",
   "chat.report.answer": "{name}: {answer}",
@@ -99,7 +105,8 @@ export default {
   "chat.secretary.send": "إرسال رد من {name} إلى {destination}",
   "chat.secretary.single": "اختيار واحد",
   "chat.secretary.survey": "بدء استبيان من {name} في {destination}",
-  "chat.server.notConfigured": "لا يتوفّر خادم رسائل للدردشة في هذه المؤسسة. يمكن للمشرف إعداده في الإدارة › التطبيقات › الدردشة.",
+  "chat.server.notConfigured":
+    "لا يتوفّر خادم رسائل للدردشة في هذه المؤسسة. يمكن للمشرف إعداده في الإدارة › التطبيقات › الدردشة.",
   "chat.spaceAgent.defaultName": "مساعد المجموعة",
   "chat.standup.blockerQuestion": "هل هناك عوائق؟",
   "chat.standup.blockers": "**العوائق**",

@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "Koncept",
   "office.menu.view.watermark.name": "Názov súboru",
   "office.menu.view.watermark.none": "Bez vodotlače",
-  "office.menu.view.zoom": "Priblíženie"
+  "office.menu.view.zoom": "Priblíženie",
 };

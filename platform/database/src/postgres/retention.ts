@@ -1,14 +1,21 @@
 import type { RetentionRepository } from "@open-workspace/server-core/retention/repository";
 import {
-  legalHoldColumns, legalHoldOf, legalHoldValues, retentionRuleColumns, retentionRuleOf, retentionRuleValues,
-  type LegalHoldRow, type RetentionRuleRow,
+  legalHoldColumns,
+  legalHoldOf,
+  legalHoldValues,
+  retentionRuleColumns,
+  retentionRuleOf,
+  retentionRuleValues,
+  type LegalHoldRow,
+  type RetentionRuleRow,
 } from "../schema/retention.ts";
 import type { PostgresDatabase } from "./database.ts";
 
 const ruleColumnCount = retentionRuleColumns.split(",").length;
-const upsertRuleSql = `INSERT INTO workspace_retention_rules (${retentionRuleColumns}) VALUES (${
-  Array.from({ length: ruleColumnCount }, (_, index) => `$${index + 1}`).join(", ")
-}) ON CONFLICT (workspace_id, id) DO UPDATE SET
+const upsertRuleSql = `INSERT INTO workspace_retention_rules (${retentionRuleColumns}) VALUES (${Array.from(
+  { length: ruleColumnCount },
+  (_, index) => `$${index + 1}`,
+).join(", ")}) ON CONFLICT (workspace_id, id) DO UPDATE SET
   app = EXCLUDED.app,
   name = EXCLUDED.name,
   retention_days = EXCLUDED.retention_days,
@@ -20,17 +27,24 @@ const upsertRuleSql = `INSERT INTO workspace_retention_rules (${retentionRuleCol
 RETURNING *, (xmax = 0) AS created`;
 
 const holdColumnCount = legalHoldColumns.split(",").length;
-const insertHoldSql = `INSERT INTO workspace_legal_holds (${legalHoldColumns}) VALUES (${
-  Array.from({ length: holdColumnCount }, (_, index) => `$${index + 1}`).join(", ")
-}) RETURNING *`;
+const insertHoldSql = `INSERT INTO workspace_legal_holds (${legalHoldColumns}) VALUES (${Array.from(
+  { length: holdColumnCount },
+  (_, index) => `$${index + 1}`,
+).join(", ")}) RETURNING *`;
 
 export function postgresRetention(database: PostgresDatabase): RetentionRepository {
   return {
     async listRules(workspace, filter = {}) {
       const where = ["workspace_id = $1"];
       const values: unknown[] = [workspace];
-      if (filter.app !== undefined) { values.push(filter.app); where.push(`app = $${values.length}`); }
-      if (filter.enabled !== undefined) { values.push(filter.enabled ? 1 : 0); where.push(`enabled = $${values.length}`); }
+      if (filter.app !== undefined) {
+        values.push(filter.app);
+        where.push(`app = $${values.length}`);
+      }
+      if (filter.enabled !== undefined) {
+        values.push(filter.enabled ? 1 : 0);
+        where.push(`enabled = $${values.length}`);
+      }
       const { rows } = await database.pool.query<RetentionRuleRow>(
         `SELECT * FROM workspace_retention_rules WHERE ${where.join(" AND ")} ORDER BY app ASC, name ASC, id ASC`,
         values,
@@ -65,8 +79,14 @@ export function postgresRetention(database: PostgresDatabase): RetentionReposito
     async listHolds(workspace, filter = {}) {
       const where = ["workspace_id = $1"];
       const values: unknown[] = [workspace];
-      if (filter.app !== undefined) { values.push(filter.app); where.push(`app = $${values.length}`); }
-      if (filter.state !== undefined) { values.push(filter.state); where.push(`state = $${values.length}`); }
+      if (filter.app !== undefined) {
+        values.push(filter.app);
+        where.push(`app = $${values.length}`);
+      }
+      if (filter.state !== undefined) {
+        values.push(filter.state);
+        where.push(`state = $${values.length}`);
+      }
       const { rows } = await database.pool.query<LegalHoldRow>(
         `SELECT * FROM workspace_legal_holds WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC`,
         values,

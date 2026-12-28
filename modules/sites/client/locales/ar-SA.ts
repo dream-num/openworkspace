@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "بيانات {name}",
   "sites.dashboard.create": "إنشاء جدول بيانات نموذجي وربطه",
   "sites.dashboard.retry": "إعادة محاولة ربط جدول البيانات المنشأ",
-  "sites.dashboard.growth": "اختر اليوم (YYYY-MM-DD) والقناة والزيارات وعمليات التفعيل. استخدم أعدادًا غير سالبة. تجمع لوحة المعلومات الصفوف حسب اليوم.",
-  "sites.dashboard.revenue": "اختر الشهر (YYYY-MM) والقناة والمبيعات والمبالغ المستردة. استخدم مبالغ غير سالبة بالدولار الأمريكي (USD). صافي الإيراد الشهري هو المبيعات بعد خصم المبالغ المستردة.",
+  "sites.dashboard.growth":
+    "اختر اليوم (YYYY-MM-DD) والقناة والزيارات وعمليات التفعيل. استخدم أعدادًا غير سالبة. تجمع لوحة المعلومات الصفوف حسب اليوم.",
+  "sites.dashboard.revenue":
+    "اختر الشهر (YYYY-MM) والقناة والمبيعات والمبالغ المستردة. استخدم مبالغ غير سالبة بالدولار الأمريكي (USD). صافي الإيراد الشهري هو المبيعات بعد خصم المبالغ المستردة.",
   "sites.dashboard.day": "اليوم",
   "sites.dashboard.month": "شهر",
   "sites.dashboard.channel": "القناة",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "الأعضاء السابقون",
   "sites.admin.nextPeople": "الأعضاء التالون",
   "sites.buildWithAi": "الإنشاء بالذكاء الاصطناعي",
-  "sites.buildPrompt": "ساعدني في إنشاء موقع ويب. اسألني أولًا عن الجمهور والأهداف والصفحات المطلوبة، ثم أنشئ مسودة لأعاينها قبل النشر.",
+  "sites.buildPrompt":
+    "ساعدني في إنشاء موقع ويب. اسألني أولًا عن الجمهور والأهداف والصفحات المطلوبة، ثم أنشئ مسودة لأعاينها قبل النشر.",
   "sites.accept": "قبول",
   "sites.addItem": "إضافة عنصر",
   "sites.addressStays": "يفتح الزوار الموقع على هذا العنوان. ويبقى كما هو عند إعادة النشر.",
@@ -27,13 +30,15 @@ export default {
   "sites.admin.addGroup": "إضافة مجموعة",
   "sites.admin.addPerson": "إضافة شخص",
   "sites.admin.audience": "الجمهور",
-  "sites.admin.audienceHint": "يمكن إتاحة الصفحة الرئيسية المنشورة للشركة لكل المؤسسة أو لمجموعات أو لأشخاص محددين. لا يراها الضيوف إلا عند تحديدهم بالاسم.",
+  "sites.admin.audienceHint":
+    "يمكن إتاحة الصفحة الرئيسية المنشورة للشركة لكل المؤسسة أو لمجموعات أو لأشخاص محددين. لا يراها الضيوف إلا عند تحديدهم بالاسم.",
   "sites.admin.audienceNone": "لا أحد بعد. لا يمكن فتحها إلا للناشرين وأعضاء مساحة التخزين المشتركة.",
   "sites.admin.change": "تغيير",
   "sites.admin.current": "الصفحة الرئيسية الحالية للشركة",
   "sites.admin.designate": "تعيين",
   "sites.admin.designateAnother": "تعيين موقع آخر",
-  "sites.admin.designateHint": "ينتقل الموقع المعيّن إلى مساحة تخزين مشتركة وتنتقل ملكيته إلى المؤسسة. لا يحتفظ المنشئ إلا بالأذونات التي تمنحها له. يبقى الاسم والشعار والتنقل والجمهور والناشرون والعنوان كما هي.",
+  "sites.admin.designateHint":
+    "ينتقل الموقع المعيّن إلى مساحة تخزين مشتركة وتنتقل ملكيته إلى المؤسسة. لا يحتفظ المنشئ إلا بالأذونات التي تمنحها له. يبقى الاسم والشعار والتنقل والجمهور والناشرون والعنوان كما هي.",
   "sites.admin.designateNamed": "تعيين «{name}»",
   "sites.admin.designatedBy": "عيّنه {name}",
   "sites.admin.everyone": "كل من في المؤسسة",
@@ -48,7 +53,8 @@ export default {
   "sites.admin.kind.page": "صفحة من الموقع",
   "sites.admin.kind.url": "عنوان ويب",
   "sites.admin.label": "التصنيف",
-  "sites.admin.lead": "الصفحة الرئيسية للشركة موقع تملكه المؤسسة. تعرض مساحة العمل النسخة المنشورة على عنوان خاص بها تحت رأس يضم شعارك وروابط التنقل.",
+  "sites.admin.lead":
+    "الصفحة الرئيسية للشركة موقع تملكه المؤسسة. تعرض مساحة العمل النسخة المنشورة على عنوان خاص بها تحت رأس يضم شعارك وروابط التنقل.",
   "sites.admin.leadsTo.file": "ملف في Drive: {value}",
   "sites.admin.leadsTo.page": "الصفحة: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -84,7 +90,8 @@ export default {
   "sites.admin.save": "حفظ",
   "sites.admin.site": "الصفحة الرئيسية للشركة",
   "sites.admin.siteGone": "موقع لم يعد موجودًا",
-  "sites.admin.siteHint": "اختر موقعًا أُنشئ في «المواقع» وحُفظ في Drive للمؤسسة. ستصبح نسخته المنشورة الصفحة الرئيسية للشركة. يمكنك البحث بالاسم.",
+  "sites.admin.siteHint":
+    "اختر موقعًا أُنشئ في «المواقع» وحُفظ في Drive للمؤسسة. ستصبح نسخته المنشورة الصفحة الرئيسية للشركة. يمكنك البحث بالاسم.",
   "sites.admin.siteUnavailable": "الموقع في المهملات أو محذوف. استعده في Drive أو عيّن موقعًا آخر.",
   "sites.admin.sitesFound": "المواقع التي عُثر عليها",
   "sites.admin.surface": "خلفية الرأس",
@@ -109,7 +116,8 @@ export default {
   "sites.bound.inForm": "في النموذج",
   "sites.bound.manage": "بيانات من جداول البيانات",
   "sites.bound.name": "الاسم في الصفحة",
-  "sites.bound.nameHint": "ابدأ بحرف واستخدم حروفًا لاتينية صغيرة وأرقامًا وشرطات. تعرّف الصفحة قائمتها ونموذجها بهذا الاسم.",
+  "sites.bound.nameHint":
+    "ابدأ بحرف واستخدم حروفًا لاتينية صغيرة وأرقامًا وشرطات. تعرّف الصفحة قائمتها ونموذجها بهذا الاسم.",
   "sites.bound.namedRange": "{name} ({range})، نطاق مسمّى",
   "sites.bound.noHeaders": "الصف الأول فارغ. يجب أن يحتوي على عناوين الأعمدة.",
   "sites.bound.none": "لا يعرض هذا الموقع بيانات من جداول البيانات.",
@@ -125,7 +133,8 @@ export default {
   "sites.bound.range": "نطاق",
   "sites.bound.rangeHint": "يحتوي الصف الأول على العناوين. يُحفظ النطاق باسم ليظل محتواه داخله عند إدراج صفوف فوقه.",
   "sites.bound.readColumns": "قراءة الأعمدة",
-  "sites.bound.readersNote": "يرى الزوار البيانات ويضيفونها بأذوناتهم في جدول البيانات. لا تؤدي مشاركة الموقع إلى مشاركة الجدول.",
+  "sites.bound.readersNote":
+    "يرى الزوار البيانات ويضيفونها بأذوناتهم في جدول البيانات. لا تؤدي مشاركة الموقع إلى مشاركة الجدول.",
   "sites.bound.removeName": "إزالة {name}",
   "sites.bound.role.none": "خارج النموذج",
   "sites.bound.role.required": "مطلوب",
@@ -151,7 +160,8 @@ export default {
   "sites.bound.text.downloaded": "عدد السجلات المنزّلة: {records}",
   "sites.bound.text.empty": "لا يوجد شيء هنا بعد.",
   "sites.bound.text.next": "التالي",
-  "sites.bound.text.noAccess": "يمكنك فتح الصفحة، لكن جدول البيانات الذي يحتوي على بياناتها لم تتم مشاركته معك. اطلب الوصول من مالكه.",
+  "sites.bound.text.noAccess":
+    "يمكنك فتح الصفحة، لكن جدول البيانات الذي يحتوي على بياناتها لم تتم مشاركته معك. اطلب الوصول من مالكه.",
   "sites.bound.text.previous": "السابق",
   "sites.bound.text.range": "{from}–{to} من {total}",
   "sites.bound.text.sending": "جارٍ الإرسال…",
@@ -173,7 +183,8 @@ export default {
   "sites.byVia": "{name} عبر {via}",
   "sites.cancel": "إلغاء",
   "sites.cannotOpen": "يتعذّر فتح هذا الموقع",
-  "sites.cannotPublish": "يمكنك تعديل الموقع لكن لا يمكنك نشره. يستطيع المالك السماح للمحررين بالنشر في «مشاركة › الإعدادات».",
+  "sites.cannotPublish":
+    "يمكنك تعديل الموقع لكن لا يمكنك نشره. يستطيع المالك السماح للمحررين بالنشر في «مشاركة › الإعدادات».",
   "sites.changedElsewhere": "تعدّلت المسودة في مكان آخر. لم يُحفظ آخر تغيير أجريته.",
   "sites.company.backToFiles": "الانتقال إلى Drive",
   "sites.company.navigation": "الصفحة الرئيسية للشركة",
@@ -212,7 +223,8 @@ export default {
   "sites.embedFromWeb": "تضمين من الويب",
   "sites.emptyDraft": "لا توجد صفحات في هذه المسودة بعد. أضف صفحة أو اطلب من وكيل كتابتها.",
   "sites.exitPreview": "إنهاء المعاينة",
-  "sites.filesCount": "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}",
+  "sites.filesCount":
+    "{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}",
   "sites.hideFromNavigation": "إزالة من قائمة الموقع",
   "sites.homeLabel": "الرئيسية",
   "sites.htmlOf": "كود HTML للصفحة «{page}»",
@@ -244,8 +256,10 @@ export default {
   "sites.notPublishedYet": "لم يُنشر بعد",
   "sites.notSaved": "غير محفوظ",
   "sites.opening": "جارٍ الفتح…",
-  "sites.starterPreview": "معاينة القالب. لمعاينة التعديلات أو ربط البيانات المباشرة أو النشر، اطلب من المشرف ضبط WORKSPACE_SITES_ORIGIN.",
-  "sites.originRequired": "لمعاينة هذا الموقع أو نشره، اطلب من المشرف إعداد اسم مضيف منفصل للمواقع (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "معاينة القالب. لمعاينة التعديلات أو ربط البيانات المباشرة أو النشر، اطلب من المشرف ضبط WORKSPACE_SITES_ORIGIN.",
+  "sites.originRequired":
+    "لمعاينة هذا الموقع أو نشره، اطلب من المشرف إعداد اسم مضيف منفصل للمواقع (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "صفحة",
   "sites.pageActions": "إجراءات «{page}»",
   "sites.pageLabel": "صفحة",
@@ -287,7 +301,8 @@ export default {
   "sites.settingsBanner": "شريط الإعلان",
   "sites.settingsBrand": "المظهر",
   "sites.settingsLanguages": "اللغات",
-  "sites.languagesHint": "يرى الزوار الموقع باللغة التي يختارونها هنا، وإلا فبلغتهم إن توفّرت، ثم باللغة التلقائية. لا تؤثر لغتك في اختيارهم.",
+  "sites.languagesHint":
+    "يرى الزوار الموقع باللغة التي يختارونها هنا، وإلا فبلغتهم إن توفّرت، ثم باللغة التلقائية. لا تؤثر لغتك في اختيارهم.",
   "sites.languagesSupported": "اللغات المكتوبة بها الصفحات",
   "sites.languagesDefault": "اللغة التلقائية",
   "sites.languagesRouting": "صفحات بلغات أخرى",
@@ -309,7 +324,8 @@ export default {
   "sites.share.manage": "إدارة",
   "sites.share.noPublishedPeople": "لم يُضَف أحد بالاسم.",
   "sites.share.onlyAdded": "لا يمكن فتح المسودة إلا للأشخاص المضافين",
-  "sites.share.onlyNamed": "{count, plural, =0 {يمكن لمحرري الموقع فقط مشاهدته} other {عدد الأشخاص أو المجموعات المضافة التي يمكنها المشاهدة: #}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {يمكن لمحرري الموقع فقط مشاهدته} other {عدد الأشخاص أو المجموعات المضافة التي يمكنها المشاهدة: #}}",
   "sites.share.onlyOwners": "لا يمكن تغيير ذلك إلا لمالكي الموقع.",
   "sites.share.organizationEdits": "يمكن لأي شخص في هذه المؤسسة تعديل المسودة",
   "sites.share.organizationViews": "يمكن لأي شخص في هذه المؤسسة عرض الموقع المنشور",
@@ -364,7 +380,8 @@ export default {
   "sites.analyticsIdLabel": "معرّف القياس في Analytics",
   "sites.analyticsIdPlaceholder": "G-XXXXXXXXXX",
   "sites.analyticsHint": "يسجّل العدّاد المدمج مشاهدات الصفحات تلقائيًا دون ملفات تعريف ارتباط مع حماية الخصوصية.",
-  "sites.analyticsTotalViews": "المشاهدات {days, plural, one {خلال آخر يوم} two {خلال آخر يومين} few {خلال آخر # أيام} many {خلال آخر # يومًا} other {خلال آخر # يوم}}: {count}",
+  "sites.analyticsTotalViews":
+    "المشاهدات {days, plural, one {خلال آخر يوم} two {خلال آخر يومين} few {خلال آخر # أيام} many {خلال آخر # يومًا} other {خلال آخر # يوم}}: {count}",
   "sites.analyticsPageViews": "المشاهدات: {count}",
   "sites.banner.region": "إعلان الموقع",
   "sites.banner.enable": "عرض شريط الإعلان أعلى الموقع المنشور",
@@ -419,5 +436,5 @@ export default {
   "sites.app.sites.name": "المواقع",
   "sites.kind.site.label": "موقع",
   "sites.kind.site.plural": "المواقع",
-  "sites.kind.site.title": "موقع بلا عنوان"
+  "sites.kind.site.title": "موقع بلا عنوان",
 };

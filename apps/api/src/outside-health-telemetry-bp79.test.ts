@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test, type TestContext } from "node:test";
-import { flowDslVersion, type FlowDocument, type FlowRunView, type FlowView } from "@open-workspace/automation-server/flows";
+import {
+  flowDslVersion,
+  type FlowDocument,
+  type FlowRunView,
+  type FlowView,
+} from "@open-workspace/automation-server/flows";
 import type {
   OutsideAgentTelemetryRecord,
   OutsideAgentTelemetrySummary,
@@ -37,25 +42,35 @@ interface OutsideCall {
 
 async function startMockOutsideService(context: TestContext) {
   const calls: OutsideCall[] = [];
-  let responder: (call: OutsideCall) => { status: number; body?: unknown } = () => ({ status: 200, body: { ok: true } });
+  let responder: (call: OutsideCall) => { status: number; body?: unknown } = () => ({
+    status: 200,
+    body: { ok: true },
+  });
   const server = createServer((req, res) => {
     let body = "";
-    req.on("data", (chunk) => { body += chunk; });
+    req.on("data", (chunk) => {
+      body += chunk;
+    });
     req.on("end", () => {
       const call: OutsideCall = { method: req.method ?? "GET", path: req.url ?? "/", headers: req.headers, body };
       calls.push(call);
       const reply = responder(call);
-      res.writeHead(reply.status, { "content-type": "application/json" }).end(
-        reply.body === undefined ? "" : JSON.stringify(reply.body),
-      );
+      res
+        .writeHead(reply.status, { "content-type": "application/json" })
+        .end(reply.body === undefined ? "" : JSON.stringify(reply.body));
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  context.after(() => { server.closeAllConnections(); server.close(); });
+  context.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
   return {
     calls,
     address: `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`,
-    setResponder(fn: typeof responder) { responder = fn; },
+    setResponder(fn: typeof responder) {
+      responder = fn;
+    },
   };
 }
 
@@ -96,7 +111,11 @@ async function setupWorkspace(context: TestContext, engine: "sqlite" | "postgres
     const result = answer.body.result as { isError?: boolean; content: { text: string }[] } | undefined;
     assert.ok(result, `${name}: ${JSON.stringify(answer.body)}`);
     const text = result.content[0].text;
-    return { ...(result.isError ? { isError: true } : {}), text, value: (result.isError ? undefined : JSON.parse(text)) as T };
+    return {
+      ...(result.isError ? { isError: true } : {}),
+      text,
+      value: (result.isError ? undefined : JSON.parse(text)) as T,
+    };
   };
 
   const hedy = await server.person("hedy", "admin");
@@ -123,39 +142,51 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const service = await startMockOutsideService(context);
 
     // 1. Register two outside connections (ERP + Secondary) and configure Bob as steward of ERP with an outside contact.
-    const erp = await ok<{ id: string; name: string }>("automation.admin.connection.create", {
-      name: "ERP Gateway",
-      address: service.address,
-      proof: { kind: "signed" },
-      operations: [
-        { name: "orders.sync", method: "POST", path: "/orders" },
-        { name: "health.ping", method: "GET", path: "/ping" },
-      ],
-      users: { everyone: true },
-      data: { kinds: ["input"] },
-      approval: { firstUse: false },
-    }, hedy);
-    const secondary = await ok<{ id: string; name: string }>("automation.admin.connection.create", {
-      name: "Secondary CRM",
-      address: service.address,
-      proof: { kind: "signed" },
-      operations: [{ name: "ping", method: "GET", path: "/ping" }],
-      users: { everyone: true },
-      data: { kinds: ["input"] },
-      approval: { firstUse: false },
-    }, hedy);
-
-    const configured = await ok<OutsideConnectionHealthView>("automation.health.configureSteward", {
-      connectionId: erp.id,
-      stewardUserIds: ["bob"],
-      outsideContact: {
-        name: "Vendor ERP NOC",
-        email: "noc@vendor.example",
-        note: "Call P1 desk manually — never auto-email",
+    const erp = await ok<{ id: string; name: string }>(
+      "automation.admin.connection.create",
+      {
+        name: "ERP Gateway",
+        address: service.address,
+        proof: { kind: "signed" },
+        operations: [
+          { name: "orders.sync", method: "POST", path: "/orders" },
+          { name: "health.ping", method: "GET", path: "/ping" },
+        ],
+        users: { everyone: true },
+        data: { kinds: ["input"] },
+        approval: { firstUse: false },
       },
-      failureThreshold: 3,
-      openDurationMs: 60_000,
-    }, hedy);
+      hedy,
+    );
+    const secondary = await ok<{ id: string; name: string }>(
+      "automation.admin.connection.create",
+      {
+        name: "Secondary CRM",
+        address: service.address,
+        proof: { kind: "signed" },
+        operations: [{ name: "ping", method: "GET", path: "/ping" }],
+        users: { everyone: true },
+        data: { kinds: ["input"] },
+        approval: { firstUse: false },
+      },
+      hedy,
+    );
+
+    const configured = await ok<OutsideConnectionHealthView>(
+      "automation.health.configureSteward",
+      {
+        connectionId: erp.id,
+        stewardUserIds: ["bob"],
+        outsideContact: {
+          name: "Vendor ERP NOC",
+          email: "noc@vendor.example",
+          note: "Call P1 desk manually — never auto-email",
+        },
+        failureThreshold: 3,
+        openDurationMs: 60_000,
+      },
+      hedy,
+    );
     assert.equal(configured.breakerState, "closed");
     assert.equal(configured.failureThreshold, 3);
     assert.deepEqual(configured.stewardUserIds, ["bob"]);
@@ -165,57 +196,125 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // 2. Security: non-admin / non-steward Charlie is strictly denied read and mutations.
     assert.equal((await server.capability("automation.health.list", {}, charlie)).status, 403);
     assert.equal((await server.capability("automation.health.get", { connectionId: erp.id }, charlie)).status, 403);
-    assert.equal((await server.capability("automation.health.configureSteward", { connectionId: erp.id, failureThreshold: 2 }, charlie)).status, 403);
-    assert.equal((await server.capability("automation.health.recordObservation", { connectionId: erp.id, ok: false }, charlie)).status, 403);
+    assert.equal(
+      (
+        await server.capability(
+          "automation.health.configureSteward",
+          { connectionId: erp.id, failureThreshold: 2 },
+          charlie,
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (await server.capability("automation.health.recordObservation", { connectionId: erp.id, ok: false }, charlie))
+        .status,
+      403,
+    );
     assert.equal((await server.capability("automation.health.probe", { connectionId: erp.id }, charlie)).status, 403);
-    assert.equal((await server.capability("automation.health.resetBreaker", { connectionId: erp.id }, charlie)).status, 403);
+    assert.equal(
+      (await server.capability("automation.health.resetBreaker", { connectionId: erp.id }, charlie)).status,
+      403,
+    );
 
     // Steward Bob CANNOT mutate steward config or reset breaker, and only sees ERP in list (not Secondary!).
-    assert.equal((await server.capability("automation.health.configureSteward", { connectionId: erp.id, failureThreshold: 10 }, bob)).status, 403);
-    assert.equal((await server.capability("automation.health.resetBreaker", { connectionId: erp.id }, bob)).status, 403);
+    assert.equal(
+      (
+        await server.capability(
+          "automation.health.configureSteward",
+          { connectionId: erp.id, failureThreshold: 10 },
+          bob,
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (await server.capability("automation.health.resetBreaker", { connectionId: erp.id }, bob)).status,
+      403,
+    );
     const bobList = await ok<{ connections: OutsideConnectionHealthView[] }>("automation.health.list", {}, bob);
-    assert.deepEqual(bobList.connections.map((c) => c.connectionId), [erp.id]);
+    assert.deepEqual(
+      bobList.connections.map((c) => c.connectionId),
+      [erp.id],
+    );
 
     // Finding 5 regression: steward Bob's non-`administer` delegated token MUST be denied 403 on health endpoints!
-    assert.equal((await server.capability("automation.health.get", { connectionId: erp.id }, memberApp.headers)).status, 403);
+    assert.equal(
+      (await server.capability("automation.health.get", { connectionId: erp.id }, memberApp.headers)).status,
+      403,
+    );
     assert.equal((await server.capability("automation.health.list", {}, memberApp.headers)).status, 403);
-    assert.equal((await server.capability("automation.health.probe", { connectionId: erp.id }, memberApp.headers)).status, 403);
+    assert.equal(
+      (await server.capability("automation.health.probe", { connectionId: erp.id }, memberApp.headers)).status,
+      403,
+    );
 
     // Finding 8 regression: listHealth honors `limit` even when unrecorded connections are appended!
-    const limitedList = await ok<{ connections: OutsideConnectionHealthView[] }>("automation.health.list", { limit: 1 }, hedy);
+    const limitedList = await ok<{ connections: OutsideConnectionHealthView[] }>(
+      "automation.health.list",
+      { limit: 1 },
+      hedy,
+    );
     assert.equal(limitedList.connections.length, 1);
 
     // 3. Create and enable a flow calling ERP.
-    const flow = await ok<FlowView>("automation.flow.create", {
-      definition: {
-        document: head("erp-sync", "ERP Sync Flow"),
-        do: [{
-          sync: {
-            call: "automation.connection.call:1@default",
-            with: { connection: erp.id, operation: "orders.sync", body: { order: "ORD-100" } },
-          },
-        }],
+    const flow = await ok<FlowView>(
+      "automation.flow.create",
+      {
+        definition: {
+          document: head("erp-sync", "ERP Sync Flow"),
+          do: [
+            {
+              sync: {
+                call: "automation.connection.call:1@default",
+                with: { connection: erp.id, operation: "orders.sync", body: { order: "ORD-100" } },
+              },
+            },
+          ],
+        },
       },
-    }, hedy);
+      hedy,
+    );
     await ok("automation.flow.turnon", { id: flow.id, revision: flow.draftRevision }, hedy);
 
     // 4. Simulate outside endpoint outage (503) and trip the circuit breaker after failureThreshold (3) failures.
     service.setResponder(() => ({ status: 503, body: { error: "upstream down" } }));
-    const obs1 = await ok<{ health: OutsideConnectionHealthView; openedNow: boolean }>("automation.health.recordObservation", {
-      connectionId: erp.id, ok: false, latencyMs: 420, error: "HTTP 503 upstream down",
-    }, hedy);
+    const obs1 = await ok<{ health: OutsideConnectionHealthView; openedNow: boolean }>(
+      "automation.health.recordObservation",
+      {
+        connectionId: erp.id,
+        ok: false,
+        latencyMs: 420,
+        error: "HTTP 503 upstream down",
+      },
+      hedy,
+    );
     assert.equal(obs1.openedNow, false);
     assert.equal(obs1.health.breakerState, "closed");
 
-    const obs2 = await ok<{ health: OutsideConnectionHealthView; openedNow: boolean }>("automation.health.recordObservation", {
-      connectionId: erp.id, ok: false, latencyMs: 510, error: "HTTP 503 upstream down",
-    }, hedy);
+    const obs2 = await ok<{ health: OutsideConnectionHealthView; openedNow: boolean }>(
+      "automation.health.recordObservation",
+      {
+        connectionId: erp.id,
+        ok: false,
+        latencyMs: 510,
+        error: "HTTP 503 upstream down",
+      },
+      hedy,
+    );
     assert.equal(obs2.openedNow, false);
     assert.equal(obs2.health.breakerState, "closed");
 
-    const obs3 = await ok<{ health: OutsideConnectionHealthView; openedNow: boolean }>("automation.health.recordObservation", {
-      connectionId: erp.id, ok: false, latencyMs: 600, error: "HTTP 503 upstream down",
-    }, hedy);
+    const obs3 = await ok<{ health: OutsideConnectionHealthView; openedNow: boolean }>(
+      "automation.health.recordObservation",
+      {
+        connectionId: erp.id,
+        ok: false,
+        latencyMs: 600,
+        error: "HTTP 503 upstream down",
+      },
+      hedy,
+    );
     assert.equal(obs3.openedNow, true);
     assert.equal(obs3.health.breakerState, "open");
     assert.equal(obs3.health.consecutiveFailures, 3);
@@ -223,32 +322,47 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const incidentId = obs3.health.activeIncidentId!;
 
     // Additional failures while already open MUST NOT create a second incident!
-    await ok("automation.health.recordObservation", {
-      connectionId: erp.id, ok: false, latencyMs: 450, error: "HTTP 503 still down",
-    }, hedy);
+    await ok(
+      "automation.health.recordObservation",
+      {
+        connectionId: erp.id,
+        ok: false,
+        latencyMs: 450,
+        error: "HTTP 503 still down",
+      },
+      hedy,
+    );
 
     // Verify EXACTLY ONE AIOps incident referencing `ops-outside-connections`, steward routed, outside contact displayed.
-    const incidents = await ok<{
-      id: string;
-      runbookSkill: string;
-      correlationKey: string;
-      routedUserIds?: string[];
-      evidence: { details?: Record<string, unknown> }[];
-    }[]>("admin.incident.list", { component: "outside.connection" }, hedy);
+    const incidents = await ok<
+      {
+        id: string;
+        runbookSkill: string;
+        correlationKey: string;
+        routedUserIds?: string[];
+        evidence: { details?: Record<string, unknown> }[];
+      }[]
+    >("admin.incident.list", { component: "outside.connection" }, hedy);
     assert.equal(incidents.length, 1, "must correlate into EXACTLY ONE incident per connection");
     assert.equal(incidents[0].id, incidentId);
     assert.equal(incidents[0].runbookSkill, "ops-outside-connections");
     assert.equal(incidents[0].correlationKey, `outside.connection:${erp.id}`);
     assert.ok(incidents[0].routedUserIds?.includes("bob"), "steward bob must be routed on the incident");
-    const details = incidents[0].evidence[0]?.details as {
-      outsideContact?: { email?: string };
-      outsideContactAutoEmailDisabled?: boolean;
-    } | undefined;
+    const details = incidents[0].evidence[0]?.details as
+      | {
+          outsideContact?: { email?: string };
+          outsideContactAutoEmailDisabled?: boolean;
+        }
+      | undefined;
     assert.equal(details?.outsideContact?.email, "noc@vendor.example");
     assert.equal(details?.outsideContactAutoEmailDisabled, true);
 
     // Verify ZERO outbound emails were sent to outside contact!
-    const mailAudit = await ok<{ operation?: Record<string, unknown> }[]>("admin.audit.list", { capability: "mail.message.send" }, hedy);
+    const mailAudit = await ok<{ operation?: Record<string, unknown> }[]>(
+      "admin.audit.list",
+      { capability: "mail.message.send" },
+      hedy,
+    );
     assert.equal(mailAudit.length, 0, "must NEVER auto-email outside contact");
     const allEvents = await ok<{ type: string; data: Record<string, unknown> }[]>("admin.event.list", {}, hedy);
     assert.equal(
@@ -275,9 +389,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.equal(heldRun.state, "waiting", `Expected held run to wait, got: ${JSON.stringify(heldRun)}`);
     assert.equal(heldRun.steps[0]?.waiting?.for, "breaker");
-    assert.equal(service.calls.length, callsBeforeOpenRun, "open circuit breaker must NOT hammer failing external endpoint");
+    assert.equal(
+      service.calls.length,
+      callsBeforeOpenRun,
+      "open circuit breaker must NOT hammer failing external endpoint",
+    );
 
-    const healthWhileHeld = await ok<OutsideConnectionHealthView>("automation.health.get", { connectionId: erp.id }, hedy);
+    const healthWhileHeld = await ok<OutsideConnectionHealthView>(
+      "automation.health.get",
+      { connectionId: erp.id },
+      hedy,
+    );
     assert.equal(healthWhileHeld.heldRunsCount, 1);
 
     // Finding 3 regression: `probe({ force: false })` before `nextProbeAt` MUST NOT probe external endpoint or strand half_open!
@@ -290,7 +412,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(skippedProbe.ok, false);
     assert.match(skippedProbe.error ?? "", /cooldown/i);
     assert.equal(skippedProbe.health.breakerState, "open");
-    assert.equal(service.calls.length, callsBeforeSkippedProbe, "force: false before nextProbeAt must not hit external endpoint");
+    assert.equal(
+      service.calls.length,
+      callsBeforeSkippedProbe,
+      "force: false before nextProbeAt must not hit external endpoint",
+    );
 
     // 6. Outside service recovers -> steward Bob probes over HTTP -> breaker closes -> held run resumes & completes!
     service.setResponder((call) => {
@@ -327,42 +453,61 @@ for (const engine of ["sqlite", "postgres"] as const) {
       (view) => view.state === "done" || view.state === "failed",
     );
     assert.equal(resumedRun.state, "done", `Expected resumed run to complete: ${JSON.stringify(resumedRun)}`);
-    assert.deepEqual(resumedRun.steps[0]?.outputValue, { status: 200, body: { orderId: "ORD-100", status: "confirmed" } });
+    assert.deepEqual(resumedRun.steps[0]?.outputValue, {
+      status: 200,
+      body: { orderId: "ORD-100", status: "confirmed" },
+    });
 
     // Verify breaker.closed event & incident resolved note!
-    const closedEvents = await ok<{ type: string; data: Record<string, unknown> }[]>("admin.event.list", {
-      type: "automation.breaker.closed",
-    }, hedy);
+    const closedEvents = await ok<{ type: string; data: Record<string, unknown> }[]>(
+      "admin.event.list",
+      {
+        type: "automation.breaker.closed",
+      },
+      hedy,
+    );
     assert.ok(closedEvents.some((e) => e.data.connectionId === erp.id && e.data.resumedRunsCount === 1));
-    const incidentAfter = await ok<{ incident: { state: string; timeline: { summary: string }[] } }>("admin.incident.get", {
-      id: incidentId,
-    }, hedy);
+    const incidentAfter = await ok<{ incident: { state: string; timeline: { summary: string }[] } }>(
+      "admin.incident.get",
+      {
+        id: incidentId,
+      },
+      hedy,
+    );
     assert.equal(incidentAfter.incident.state, "resolved");
     assert.ok(incidentAfter.incident.timeline.some((entry) => /Circuit breaker closed/i.test(entry.summary)));
 
     // 7. Track credential issues (`oauth_refresh_error`, `aging_key`), overdue callbacks, sync lag, and MCP resetBreaker.
-    const credObs = await ok<{ health: OutsideConnectionHealthView }>("automation.health.recordObservation", {
-      connectionId: secondary.id,
-      ok: false,
-      latencyMs: 880,
-      credentialIssueKind: "oauth_refresh_error",
-      overdueCallbackDelta: 2,
-      syncLagMs: 4500,
-      error: "OAuth refresh token rejected",
-    }, hedy);
+    const credObs = await ok<{ health: OutsideConnectionHealthView }>(
+      "automation.health.recordObservation",
+      {
+        connectionId: secondary.id,
+        ok: false,
+        latencyMs: 880,
+        credentialIssueKind: "oauth_refresh_error",
+        overdueCallbackDelta: 2,
+        syncLagMs: 4500,
+        error: "OAuth refresh token rejected",
+      },
+      hedy,
+    );
     assert.equal(credObs.health.credentialIssueKind, "oauth_refresh_error");
     assert.ok(credObs.health.credentialIssueAt !== undefined);
     assert.equal(credObs.health.overdueCallbackCount, 2);
     assert.equal(credObs.health.syncLagMs, 4500);
     assert.equal(credObs.health.averageLatencyMs, 880);
 
-    const agingObs = await ok<{ health: OutsideConnectionHealthView }>("automation.health.recordObservation", {
-      connectionId: secondary.id,
-      ok: true,
-      latencyMs: 120,
-      credentialIssueKind: "aging_key",
-      syncLagMs: 1200,
-    }, hedy);
+    const agingObs = await ok<{ health: OutsideConnectionHealthView }>(
+      "automation.health.recordObservation",
+      {
+        connectionId: secondary.id,
+        ok: true,
+        latencyMs: 120,
+        credentialIssueKind: "aging_key",
+        syncLagMs: 1200,
+      },
+      hedy,
+    );
     assert.equal(agingObs.health.credentialIssueKind, "aging_key");
     assert.equal(agingObs.health.syncLagMs, 1200);
     assert.equal(agingObs.health.errorRate, 0.5);
@@ -381,17 +526,25 @@ for (const engine of ["sqlite", "postgres"] as const) {
     //    - Disabled connection probe refused (403 not_enabled) WITHOUT stranding half_open.
     //    - `admin.incident.remediate` on `ops-outside-connections` rejects mismatched connectionId,
     //      and with empty `stepInput` runs `automation.health.probe`, closes the breaker, and resolves the incident!
-    await ok("automation.health.configureSteward", {
-      connectionId: secondary.id,
-      failureThreshold: 1,
-      openDurationMs: 60_000,
-    }, hedy);
-    const secTrip = await ok<{ health: OutsideConnectionHealthView; openedNow: boolean }>("automation.health.recordObservation", {
-      connectionId: secondary.id,
-      ok: false,
-      latencyMs: 500,
-      error: "HTTP 503 secondary outage",
-    }, hedy);
+    await ok(
+      "automation.health.configureSteward",
+      {
+        connectionId: secondary.id,
+        failureThreshold: 1,
+        openDurationMs: 60_000,
+      },
+      hedy,
+    );
+    const secTrip = await ok<{ health: OutsideConnectionHealthView; openedNow: boolean }>(
+      "automation.health.recordObservation",
+      {
+        connectionId: secondary.id,
+        ok: false,
+        latencyMs: 500,
+        error: "HTTP 503 secondary outage",
+      },
+      hedy,
+    );
     assert.equal(secTrip.openedNow, true);
     assert.equal(secTrip.health.breakerState, "open");
     const secIncidentId = secTrip.health.activeIncidentId!;
@@ -400,92 +553,154 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Disable secondary connection -> probe must be refused with 403 and breaker MUST remain "open" (never "half_open")!
     const secList1 = await ok<{ id: string; version: number }[]>("automation.admin.connection.list", {}, hedy);
     const secFetched = secList1.find((c) => c.id === secondary.id)!;
-    await ok("automation.admin.connection.update", {
-      id: secondary.id,
-      expectedVersion: secFetched.version,
-      enabled: false,
-    }, hedy);
-    const disabledProbe = await server.capability("automation.health.probe", { connectionId: secondary.id, force: true }, hedy);
+    await ok(
+      "automation.admin.connection.update",
+      {
+        id: secondary.id,
+        expectedVersion: secFetched.version,
+        enabled: false,
+      },
+      hedy,
+    );
+    const disabledProbe = await server.capability(
+      "automation.health.probe",
+      { connectionId: secondary.id, force: true },
+      hedy,
+    );
     assert.equal(disabledProbe.status, 403, `Expected 403 for disabled connection probe, got ${disabledProbe.status}`);
-    const afterDisabledProbe = await ok<OutsideConnectionHealthView>("automation.health.get", { connectionId: secondary.id }, hedy);
-    assert.equal(afterDisabledProbe.breakerState, "open", "disabled probe refusal must never strand breaker in half_open");
+    const afterDisabledProbe = await ok<OutsideConnectionHealthView>(
+      "automation.health.get",
+      { connectionId: secondary.id },
+      hedy,
+    );
+    assert.equal(
+      afterDisabledProbe.breakerState,
+      "open",
+      "disabled probe refusal must never strand breaker in half_open",
+    );
 
     // Re-enable secondary connection and test AIOps `admin.incident.remediate`!
     const secList2 = await ok<{ id: string; version: number }[]>("automation.admin.connection.list", {}, hedy);
     const secFetched2 = secList2.find((c) => c.id === secondary.id)!;
-    await ok("automation.admin.connection.update", {
-      id: secondary.id,
-      expectedVersion: secFetched2.version,
-      enabled: true,
-    }, hedy);
+    await ok(
+      "automation.admin.connection.update",
+      {
+        id: secondary.id,
+        expectedVersion: secFetched2.version,
+        enabled: true,
+      },
+      hedy,
+    );
     await ok("admin.incident.diagnose", { id: secIncidentId }, hedy);
 
     // Mismatched connectionId in stepInput MUST be refused 403!
-    const mismatchRemediate = await server.capability("admin.incident.remediate", {
-      id: secIncidentId,
-      stepId: "outside-connections.probe-and-recover",
-      confirmed: true,
-      stepInput: { connectionId: erp.id },
-    }, hedy);
+    const mismatchRemediate = await server.capability(
+      "admin.incident.remediate",
+      {
+        id: secIncidentId,
+        stepId: "outside-connections.probe-and-recover",
+        confirmed: true,
+        stepInput: { connectionId: erp.id },
+      },
+      hedy,
+    );
     assert.equal(mismatchRemediate.status, 403, "mismatched connectionId on AIOps remediation must be refused");
 
     // Empty stepInput MUST extract connectionId from incident evidence, run `automation.health.probe`, close breaker & resolve incident!
     const remediated = await ok<{
       incident: { id: string; state: string };
       action: { stepId: string; verified: boolean; status: string };
-    }>("admin.incident.remediate", {
-      id: secIncidentId,
-      stepId: "outside-connections.probe-and-recover",
-      confirmed: true,
-    }, hedy);
+    }>(
+      "admin.incident.remediate",
+      {
+        id: secIncidentId,
+        stepId: "outside-connections.probe-and-recover",
+        confirmed: true,
+      },
+      hedy,
+    );
     assert.equal(remediated.action.stepId, "outside-connections.probe-and-recover");
     assert.equal(remediated.action.verified, true);
     assert.equal(remediated.incident.state, "resolved");
-    const secAfterRemediate = await ok<OutsideConnectionHealthView>("automation.health.get", { connectionId: secondary.id }, hedy);
+    const secAfterRemediate = await ok<OutsideConnectionHealthView>(
+      "automation.health.get",
+      { connectionId: secondary.id },
+      hedy,
+    );
     assert.equal(secAfterRemediate.breakerState, "closed");
 
     // 9. Finding 3 regression: transport error during `automation.connection.wait` half-open probe MUST return breaker to `open` (never stuck in `half_open`)!
-    const deadConn = await ok<{ id: string }>("automation.admin.connection.create", {
-      name: "Unreachable Wait Endpoint",
-      address: "http://127.0.0.1:1/api",
-      proof: { kind: "signed" },
-      operations: [{ name: "submit", method: "POST", path: "/submit" }],
-      users: { everyone: true },
-      data: { kinds: ["input"] },
-      approval: { firstUse: false },
-    }, hedy);
-    await ok("automation.health.configureSteward", {
-      connectionId: deadConn.id,
-      failureThreshold: 1,
-      openDurationMs: 100,
-    }, hedy);
-    const deadTrip = await ok<{ openedNow: boolean }>("automation.health.recordObservation", {
-      connectionId: deadConn.id,
-      ok: false,
-      error: "initial failure",
-    }, hedy);
+    const deadConn = await ok<{ id: string }>(
+      "automation.admin.connection.create",
+      {
+        name: "Unreachable Wait Endpoint",
+        address: "http://127.0.0.1:1/api",
+        proof: { kind: "signed" },
+        operations: [{ name: "submit", method: "POST", path: "/submit" }],
+        users: { everyone: true },
+        data: { kinds: ["input"] },
+        approval: { firstUse: false },
+      },
+      hedy,
+    );
+    await ok(
+      "automation.health.configureSteward",
+      {
+        connectionId: deadConn.id,
+        failureThreshold: 1,
+        openDurationMs: 100,
+      },
+      hedy,
+    );
+    const deadTrip = await ok<{ openedNow: boolean }>(
+      "automation.health.recordObservation",
+      {
+        connectionId: deadConn.id,
+        ok: false,
+        error: "initial failure",
+      },
+      hedy,
+    );
     assert.equal(deadTrip.openedNow, true);
     // Wait for cooldown (100ms) so the flow step claims the half-open probe slot and hits transport error!
     await new Promise((resolve) => setTimeout(resolve, 130));
-    const waitFlow = await ok<FlowView>("automation.flow.create", {
-      definition: {
-        document: head("dead-wait", "Dead Wait Flow"),
-        do: [{
-          ask: {
-            call: "automation.connection.wait:1@default",
-            with: { connection: deadConn.id, operation: "submit", body: { job: 1 } },
-          },
-        }],
+    const waitFlow = await ok<FlowView>(
+      "automation.flow.create",
+      {
+        definition: {
+          document: head("dead-wait", "Dead Wait Flow"),
+          do: [
+            {
+              ask: {
+                call: "automation.connection.wait:1@default",
+                with: { connection: deadConn.id, operation: "submit", body: { job: 1 } },
+              },
+            },
+          ],
+        },
       },
-    }, hedy);
+      hedy,
+    );
     await ok("automation.flow.turnon", { id: waitFlow.id, revision: waitFlow.draftRevision }, hedy);
     const deadRun = await ok<{ run: string }>("automation.flow.run", { id: waitFlow.id, mode: "live" }, hedy);
     await until(
       () => ok<FlowRunView>("automation.run.get", { id: deadRun.run }, hedy),
-      (view) => view.steps[0]?.state === "retrying" || view.state === "failed" || view.state === "waiting" || view.state === "done",
+      (view) =>
+        view.steps[0]?.state === "retrying" ||
+        view.state === "failed" ||
+        view.state === "waiting" ||
+        view.state === "done",
     );
-    const deadHealth = await ok<OutsideConnectionHealthView>("automation.health.get", { connectionId: deadConn.id }, hedy);
-    assert.equal(deadHealth.breakerState, "open", "transport failure during wait half-open probe must return breaker to open, never half_open");
+    const deadHealth = await ok<OutsideConnectionHealthView>(
+      "automation.health.get",
+      { connectionId: deadConn.id },
+      hedy,
+    );
+    assert.equal(
+      deadHealth.breakerState,
+      "open",
+      "transport failure during wait half-open probe must return breaker to open, never half_open",
+    );
   });
 
   test(`${engine}: XSY-BP-007 outside agent telemetry with OTel GenAI _meta/headers vs "no internal telemetry", strict outcome/feedback evaluation, and P.3 model-free`, async (context) => {
@@ -497,20 +712,19 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 0. Finding 6 regression: Unrelated MCP tool call with > 8 KB non-GenAI `_meta` MUST succeed cleanly,
     //    while malformed `gen_ai: [...]` array `_meta` MUST be rejected!
-    const largeNonGenAiMcp = await tool<unknown>(
-      "automation_flow_list",
-      {},
-      adminApp.headers,
-      { progressToken: "unrelated-1", customLargePayload: "z".repeat(10_000) },
+    const largeNonGenAiMcp = await tool<unknown>("automation_flow_list", {}, adminApp.headers, {
+      progressToken: "unrelated-1",
+      customLargePayload: "z".repeat(10_000),
+    });
+    assert.equal(
+      largeNonGenAiMcp.isError,
+      undefined,
+      `Large non-GenAI _meta must not break unrelated MCP calls: ${largeNonGenAiMcp.text}`,
     );
-    assert.equal(largeNonGenAiMcp.isError, undefined, `Large non-GenAI _meta must not break unrelated MCP calls: ${largeNonGenAiMcp.text}`);
 
-    const malformedGenAiArrayMcp = await tool<unknown>(
-      "automation_flow_list",
-      {},
-      adminApp.headers,
-      { gen_ai: ["bad-array"] },
-    );
+    const malformedGenAiArrayMcp = await tool<unknown>("automation_flow_list", {}, adminApp.headers, {
+      gen_ai: ["bad-array"],
+    });
     assert.equal(malformedGenAiArrayMcp.isError, true, "Malformed gen_ai array in _meta must be rejected");
 
     // 1. Outside agent WITH OpenTelemetry GenAI semantic conventions via MCP `_meta`
@@ -598,30 +812,38 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(httpOtel.genAiInputTokens, 360);
 
     // 3. Outside agent WITHOUT any internal telemetry (neither `_meta` nor headers)
-    const noTel1 = await ok<OutsideAgentTelemetryRecord>("automation.outsideAgents.telemetry.record", {
-      agentId: "agent-opaque-vendor",
-      actorUserId: "hedy",
-      operationName: "erp.po.approve",
-      channel: "a2a",
-      status: "ok",
-      gradedOutcome: "completed_in_business_terms",
-      feedbackVerdict: "positive",
-      durationMs: 500,
-    }, hedy);
+    const noTel1 = await ok<OutsideAgentTelemetryRecord>(
+      "automation.outsideAgents.telemetry.record",
+      {
+        agentId: "agent-opaque-vendor",
+        actorUserId: "hedy",
+        operationName: "erp.po.approve",
+        channel: "a2a",
+        status: "ok",
+        gradedOutcome: "completed_in_business_terms",
+        feedbackVerdict: "positive",
+        durationMs: 500,
+      },
+      hedy,
+    );
     assert.equal(noTel1.telemetryPresent, false);
     assert.equal(noTel1.telemetryLabel, "no internal telemetry");
     assert.equal(noTel1.genAiRequestModel, undefined);
 
     // Record an `unknown` graded outcome on the opaque agent -> must be strictly isolated from success rate!
-    const noTelUnknown = await ok<OutsideAgentTelemetryRecord>("automation.outsideAgents.telemetry.record", {
-      agentId: "agent-opaque-vendor",
-      actorUserId: "charlie",
-      operationName: "erp.po.approve",
-      channel: "a2a",
-      status: "ok",
-      gradedOutcome: "unknown",
-      durationMs: 700,
-    }, hedy);
+    const noTelUnknown = await ok<OutsideAgentTelemetryRecord>(
+      "automation.outsideAgents.telemetry.record",
+      {
+        agentId: "agent-opaque-vendor",
+        actorUserId: "charlie",
+        operationName: "erp.po.approve",
+        channel: "a2a",
+        status: "ok",
+        gradedOutcome: "unknown",
+        durationMs: 700,
+      },
+      hedy,
+    );
     assert.equal(noTelUnknown.telemetryPresent, false);
     assert.equal(noTelUnknown.telemetryLabel, "no internal telemetry");
 
@@ -670,25 +892,45 @@ for (const engine of ["sqlite", "postgres"] as const) {
     //    - Non-admin regular member Charlie CANNOT forge org-wide telemetry or read org-wide summary!
     //    - Read-only `admin.reports.read` / `models.trace.read` holder CAN read summary, CANNOT write org-wide telemetry!
     assert.equal(
-      (await server.capability("automation.outsideAgents.telemetry.record", { agentId: "forged", operationName: "op" }, charlie)).status,
+      (
+        await server.capability(
+          "automation.outsideAgents.telemetry.record",
+          { agentId: "forged", operationName: "op" },
+          charlie,
+        )
+      ).status,
       403,
     );
     assert.equal((await server.capability("automation.outsideAgents.telemetry.summary", {}, charlie)).status, 403);
 
     const opsViewer = await server.person("opsviewer", "member");
-    const opsViewRole = await ok<{ id: string }>("admin.role.create", {
-      name: "Read-Only Telemetry Viewer",
-      description: "Holds only read-only report/trace privileges",
-      privileges: ["admin.reports.read", "models.trace.read"],
-    }, hedy);
-    await ok("admin.role.assignment.assign", {
-      roleId: opsViewRole.id,
-      principalKind: "user",
-      principalId: "opsviewer",
-      scopeKind: "organization",
-    }, hedy);
+    const opsViewRole = await ok<{ id: string }>(
+      "admin.role.create",
+      {
+        name: "Read-Only Telemetry Viewer",
+        description: "Holds only read-only report/trace privileges",
+        privileges: ["admin.reports.read", "models.trace.read"],
+      },
+      hedy,
+    );
+    await ok(
+      "admin.role.assignment.assign",
+      {
+        roleId: opsViewRole.id,
+        principalKind: "user",
+        principalId: "opsviewer",
+        scopeKind: "organization",
+      },
+      hedy,
+    );
     assert.equal(
-      (await server.capability("automation.outsideAgents.telemetry.record", { agentId: "forged-by-viewer", operationName: "op" }, opsViewer)).status,
+      (
+        await server.capability(
+          "automation.outsideAgents.telemetry.record",
+          { agentId: "forged-by-viewer", operationName: "op" },
+          opsViewer,
+        )
+      ).status,
       403,
       "read-only viewer role must NOT write org-wide telemetry",
     );
@@ -724,9 +966,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(opaqueEntry.succeededOutcomesCount, 1);
     assert.equal(opaqueEntry.unknownOutcomesCount, 1);
     assert.equal(opaqueEntry.unknownOutcomeRate, 0.5);
-    assert.equal(opaqueEntry.outcomeSuccessRate, 1, "unknown MUST be isolated — opaque agent achieves 100% on known outcomes");
+    assert.equal(
+      opaqueEntry.outcomeSuccessRate,
+      1,
+      "unknown MUST be isolated — opaque agent achieves 100% on known outcomes",
+    );
     assert.equal(opaqueEntry.positiveFeedbackRate, 1);
-    assert.equal(opaqueEntry.telemetryPenalized, false, "outside agent MUST NEVER be penalized for lacking internal telemetry");
+    assert.equal(
+      opaqueEntry.telemetryPenalized,
+      false,
+      "outside agent MUST NEVER be penalized for lacking internal telemetry",
+    );
 
     // Same summary over MCP!
     const summaryMcp = await tool<OutsideAgentTelemetrySummary>(
@@ -740,7 +990,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 7. Finding 4 regression: `departmentId` filter returns ONLY that department's rows when >= S.1 minimum group size,
     //    and suppresses undersized departments cleanly!
-    await ok("admin.setting.change", { key: "organization.privacy.minimumGroupSize", value: 5, expectedVersion: 0 }, hedy);
+    await ok(
+      "admin.setting.change",
+      { key: "organization.privacy.minimumGroupSize", value: 5, expectedVersion: 0 },
+      hedy,
+    );
     const engDept = await ok<{ id: string }>("organization.department.create", { name: "Platform Engineering" }, hedy);
     const finDept = await ok<{ id: string }>("organization.department.create", { name: "Finance Operations" }, hedy);
     const legalDept = await ok<{ id: string }>("organization.department.create", { name: "Small Legal" }, hedy);
@@ -749,13 +1003,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("organization.member.departments.set", { userId: "hedy", primaryDepartmentId: engDept.id }, hedy);
     for (let i = 1; i <= 4; i++) {
       await server.person(`eng_member_${i}`, "member");
-      await ok("organization.member.departments.set", { userId: `eng_member_${i}`, primaryDepartmentId: engDept.id }, hedy);
+      await ok(
+        "organization.member.departments.set",
+        { userId: `eng_member_${i}`, primaryDepartmentId: engDept.id },
+        hedy,
+      );
     }
     // Assign 5 members to Finance Operations (including bob) -> >= 5 (visible, avoids complementary suppression of engDept)
     await ok("organization.member.departments.set", { userId: "bob", primaryDepartmentId: finDept.id }, hedy);
     for (let i = 1; i <= 4; i++) {
       await server.person(`fin_member_${i}`, "member");
-      await ok("organization.member.departments.set", { userId: `fin_member_${i}`, primaryDepartmentId: finDept.id }, hedy);
+      await ok(
+        "organization.member.departments.set",
+        { userId: `fin_member_${i}`, primaryDepartmentId: finDept.id },
+        hedy,
+      );
     }
     // Assign 1 member (charlie) to Small Legal -> < 5 (suppressed!), plus 4 unassigned members so org remainder >= 5
     // (avoiding S.1 complementary suppression of engDept/finDept while keeping legalDept suppressed).
@@ -782,7 +1044,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
       hedy,
     );
     assert.equal(finSummary.totalCalls, 1, `Expected only finDept rows (1), got ${finSummary.totalCalls}`);
-    assert.deepEqual(finSummary.agents.map((a) => a.agentId), [memberApp.client]);
+    assert.deepEqual(
+      finSummary.agents.map((a) => a.agentId),
+      [memberApp.client],
+    );
 
     // Undersized Small Legal (< 5) MUST be suppressed by S.1 privacy!
     const legalSummary = await ok<OutsideAgentTelemetrySummary>(

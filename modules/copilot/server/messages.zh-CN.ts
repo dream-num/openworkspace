@@ -15,9 +15,12 @@ export default {
   "copilot.starter.noSettings": "暂时无法核实本页的组织设置。可选中具体设置查看详情。",
   "copilot.starter.unavailable": "未能查询{sources}。",
   "copilot.adminReview.ownership": "网域 · 请到网域页核对 DNS 归属记录。验证归属不会把它加入受信任的合作方名单。",
-  "copilot.adminReview.shortcut": "隐藏快捷方式只影响个人界面，停用服务会影响整个组织。你指的是哪个首页或侧边栏？目前没有做任何更改。",
-  "copilot.adminReview.urgency": "公告受众决定通知谁，紧急程度可影响手机提醒，不代表所有人已收到或必须确认。当前未发送。",
-  "copilot.adminReview.indexHelp": "请先用本人账号打开原文件。打不开时请所有者核对权限。能打开时再检查来源是否收录、索引是否更新。未启动重建。",
+  "copilot.adminReview.shortcut":
+    "隐藏快捷方式只影响个人界面，停用服务会影响整个组织。你指的是哪个首页或侧边栏？目前没有做任何更改。",
+  "copilot.adminReview.urgency":
+    "公告受众决定通知谁，紧急程度可影响手机提醒，不代表所有人已收到或必须确认。当前未发送。",
+  "copilot.adminReview.indexHelp":
+    "请先用本人账号打开原文件。打不开时请所有者核对权限。能打开时再检查来源是否收录、索引是否更新。未启动重建。",
   "copilot.adminReview.myNotifications": "我的通知设置",
   "copilot.adminReview.signIn": "请在邮箱的官方应用或网页中自行登录。请勿在聊天中提供密码或验证码。",
   "copilot.adminReview.ask": "请管理员处理",
@@ -36,11 +39,13 @@ export default {
   "copilot.adminReview.notice": "公告 · 请核对本组织受众、渠道和紧急程度。发送后无法撤回，当前未发送。",
   "copilot.adminReview.service": "应用概览 · 停用将影响当前组织全员。请先核对依赖和运行中的任务。尚未停用服务。",
   "copilot.adminReview.suite": "功能套件 · 请核对本组织联动变化和模型前提。尚未更改套件。",
-  "copilot.adminReview.domains": "受信任的网域 · 文件外发、访客邀请和外部消息可能中断。影响人数未统计，请先试判。策略未更改。",
+  "copilot.adminReview.domains":
+    "受信任的网域 · 文件外发、访客邀请和外部消息可能中断。影响人数未统计，请先试判。策略未更改。",
   "copilot.adminReview.transport": "加密连接 · 强制 HTTPS 可能中断管理访问。请先验证当前管理入口。尚未更改策略。",
   "copilot.adminReview.account": "账号与登录策略 · 请按任务查找登录或目录同步设置，逐项复核。尚未修改。",
   "copilot.adminReview.attention": "通知优先级 · 请选择应用和类型。P0 为最高优先级强提醒，尚未修改组织覆盖。",
-  "copilot.adminReview.knowledge": "知识 · 请选择来源、检查索引，再搜索有权查看的原文。全量重建影响整个组织，未启动重建。",
+  "copilot.adminReview.knowledge":
+    "知识 · 请选择来源、检查索引，再搜索有权查看的原文。全量重建影响整个组织，未启动重建。",
   "copilot.adminReview.scim": "SCIM · 接管部门树会禁用手动编辑。请先检查目录同步配置。",
   "copilot.adminReview.certificate": "HTTPS 与设备信任 · 请先核验证书和入口地址，再强制使用 HTTPS。",
   "copilot.source.scheduled": "暂时不能继续。{rule}\n{plan}结果尚未确认。",
@@ -62,13 +67,16 @@ export default {
   "copilot.source.watch": "「{alias}」的原文提到「{state}」。组织已将该状态标为需要关注，请先核实当前状态。",
   "copilot.source.pending": "现有记录还不能证明所有条件都已满足。请先核实未完成的事项再继续。",
   "copilot.source.year": "资料只给出了月和日，缺少年份，暂时无法判断是否已过期。",
-  "copilot.source.outside": "原文中的日期 {estimate} 比时间窗口的最后一天 {end} 晚 {days} 天。存在延期风险，请先确认是否同意变更。",
-  "copilot.source.window": "预计日期为 {estimate}，比约定窗口的最后一天 {end} 晚 {days} 天。存在延期风险，实际结果尚未确定。请确认是否同意变更。",
+  "copilot.source.outside":
+    "原文中的日期 {estimate} 比时间窗口的最后一天 {end} 晚 {days} 天。存在延期风险，请先确认是否同意变更。",
+  "copilot.source.window":
+    "预计日期为 {estimate}，比约定窗口的最后一天 {end} 晚 {days} 天。存在延期风险，实际结果尚未确定。请确认是否同意变更。",
   "copilot.source.forecast": "目前只能评估风险，实际结果尚未确定，需确认最新安排。",
   "copilot.source.delta": "按当前预测相差 {delta}。",
   "copilot.source.unverified": "未能从选定资料中核实结论，请查看下方原文。",
   "copilot.output.memoryNotSaved": "这条内容没有保存到我的记忆中，我之后不会据此行事。你可以在“设置”的“记忆”中添加。",
-  "copilot.output.memoryOff": "我的记忆功能已关闭，这条内容没有保存，我之后不会据此行事。如果组织允许，你可以在“设置”的“记忆”中开启。",
+  "copilot.output.memoryOff":
+    "我的记忆功能已关闭，这条内容没有保存，我之后不会据此行事。如果组织允许，你可以在“设置”的“记忆”中开启。",
   "copilot.highlights.name": "聊天重点 — {author}",
   "copilot.highlights.author": "发言人",
   "copilot.highlights.message": "消息",
@@ -82,7 +90,8 @@ export default {
   "copilot.meeting.next": "讨论话题中的未决问题并确定下一步行动",
   "copilot.call.withheld": "我无法在这里回答这个问题。",
   "copilot.call.unknown": "我不知道——会议的来源中没有这个问题的答案。需要我把它记为会议纪要中的待解决问题吗？",
-  "copilot.call.privateUnknown": "在您和主持人共同可读的来源中找不到答案。如需查询您自己的文件和邮件，请询问您自己的工作区智能体。",
+  "copilot.call.privateUnknown":
+    "在您和主持人共同可读的来源中找不到答案。如需查询您自己的文件和邮件，请询问您自己的工作区智能体。",
   "copilot.call.budget": "本次会议的智能体预算已用尽，模型已停止回复。字幕和主持人控制仍可使用。",
   "copilot.call.limit": "本小时的主动发言次数已达上限，智能体已暂停主动发言。如需回复，请直接称呼智能体的名字。",
   "copilot.call.decisions": "上次决议：{items}",
@@ -91,7 +100,8 @@ export default {
   "copilot.call.notes": "会议系列记忆：{items}",
   "copilot.firstHour.name": "我和工作区智能体的第一天",
   "copilot.firstHour.title": "将《我和工作区智能体的第一天》保存到我的文件",
-  "copilot.firstHour.text": "你已在此工作区开启主动协助。打开“请求”查看建议，并决定批准或拒绝。打开“权限与审批”查看活动记录，或撤销支持撤销的操作。",
+  "copilot.firstHour.text":
+    "你已在此工作区开启主动协助。打开“请求”查看建议，并决定批准或拒绝。打开“权限与审批”查看活动记录，或撤销支持撤销的操作。",
   "copilot.firstHour.why": "你已开启主动协助。可以用一份私人笔记记下在哪里查看智能体的工作。",
   "copilot.firstHour.star": "将《{name}》加入星标",
   "copilot.firstHour.starUpload": "将上传的文件加入星标",
@@ -129,20 +139,25 @@ export default {
   "copilot.policy.value.on": "开启",
   "copilot.policy.value.off": "关闭",
   "copilot.policy.basis": "“{rule}”为“{value}”（来源：{level}{locked, select, yes {，已锁定} other {}}）。",
-  "copilot.policy.asks": "{effect, select, external {此操作会影响工作区以外的地方。} destructive {此操作无法撤销。} other {}}智能体会先询问。{basis}",
+  "copilot.policy.asks":
+    "{effect, select, external {此操作会影响工作区以外的地方。} destructive {此操作无法撤销。} other {}}智能体会先询问。{basis}",
   "copilot.policy.forbids": "智能体的规则禁止此操作。{basis}请勿重试。",
-  "copilot.policy.explains": "{decision, select, allowed {智能体可以使用此功能。} ask {智能体会先询问使用者本人。} other {智能体不能使用此功能。}}{basis}",
-  "copilot.policy.refuses": "{what, select, appointing {此处不能委任智能体担任这一角色。} hearing {此处的智能体不能收听会议。} guests {有访客在场时，智能体不能收听会议。} managed {此处的空间智能体不能使用托管模式。} other {此处不能在空间中委任组织的智能体。}}{basis}",
+  "copilot.policy.explains":
+    "{decision, select, allowed {智能体可以使用此功能。} ask {智能体会先询问使用者本人。} other {智能体不能使用此功能。}}{basis}",
+  "copilot.policy.refuses":
+    "{what, select, appointing {此处不能委任智能体担任这一角色。} hearing {此处的智能体不能收听会议。} guests {有访客在场时，智能体不能收听会议。} managed {此处的空间智能体不能使用托管模式。} other {此处不能在空间中委任组织的智能体。}}{basis}",
   "copilot.minutes.mentionedOwner": "{task}（会上提到的人选为{name}）",
   "copilot.minutes.mentionedTime": "{task}（会上提到的时间为{time}）",
   "copilot.minutes.mentionedOwnerTime": "{task}（会上提到{name}，时间为{time}）",
-  "copilot.output.circular": "第 {row} 行第 {column} 列的合计公式包含了自身。文件尚未保存。请从第 1 行开始计数，计入表头，修正范围后重试。",
+  "copilot.output.circular":
+    "第 {row} 行第 {column} 列的合计公式包含了自身。文件尚未保存。请从第 1 行开始计数，计入表头，修正范围后重试。",
   "copilot.output.exists": "文件 {id} 已保存。请读取并直接修正该文件。仅在需要另建文件时使用不同名称。",
   "copilot.output.incompleteCall": "最后一次工具请求格式不完整，未执行。请先核对之前已完成的步骤，再继续。",
   "copilot.output.unverified": "草稿已保存。本轮已达到调用上限，未能核实全部修改。",
   "copilot.output.editNotSaved": "未能核实修改是否已保存。请检查选中的原文后重试。",
   "copilot.output.reviewDraft": "修改已保存为草稿，原文未变。你可以在“待我确认”中对比改动，再决定是否采用。",
-  "copilot.output.reviewRequired": "此文件要求审阅，但组织未开启工作树。本次修改未保存。请停止编辑此文件，不要换用其他工具重试、修改设置或创建副本。请将受阻的编辑和已保存的变更分开说明。",
+  "copilot.output.reviewRequired":
+    "此文件要求审阅，但组织未开启工作树。本次修改未保存。请停止编辑此文件，不要换用其他工具重试、修改设置或创建副本。请将受阻的编辑和已保存的变更分开说明。",
   "copilot.output.newSite": "用户要求新建网站。请调用 sites_project_create，只修改本轮创建的网站。",
   "copilot.output.creating": "正在创建文件，请等待创建完成。仅在需要另建文件时使用不同名称。",
   "copilot.flow.auditUnavailable": "无人值守的流程无法读取管理审计日志或请求管理操作计划。未读取任何审计记录。",
@@ -159,13 +174,15 @@ export default {
   "copilot.lookup.emptyCell": "指定的单元格为空。",
   "copilot.lookup.rateLimited": "搜索服务请求已达上限，请稍后再试。",
   "copilot.lookup.operation": "工作区操作失败。",
-  "copilot.lookup.clockComparison": "按 {date} 的本地时钟比较，记录中的 {point} 与日历开始时间 {start} {same, select, true {一致} other {不一致}}。该时间点{inside, select, true {在} other {不在}}日历的 {start} 至 {end} 时段内（{zone}）。",
+  "copilot.lookup.clockComparison":
+    "按 {date} 的本地时钟比较，记录中的 {point} 与日历开始时间 {start} {same, select, true {一致} other {不一致}}。该时间点{inside, select, true {在} other {不在}}日历的 {start} 至 {end} 时段内（{zone}）。",
   "copilot.lookup.unverified": "我无法从你当前可访问的记录中核实这项信息。",
   "copilot.lookup.sources": "无法核实所有指定来源的搜索结果。",
   "copilot.lookup.cells": "无法核实指定的单元格，请检查工作表和范围。",
   "copilot.lookup.partial": "未能读取完整的结果，请缩小范围。",
   "copilot.lookup.incomplete": "助手未能处理完所选内容。",
-  "copilot.chat.turnLimit": "本次回答已达到模型调用上限（{limit, number} 次）。请查看上方步骤确认进度，再决定是否让我继续。",
+  "copilot.chat.turnLimit":
+    "本次回答已达到模型调用上限（{limit, number} 次）。请查看上方步骤确认进度，再决定是否让我继续。",
   "copilot.chat.repeated": "为避免重复执行同一操作，我已暂停。请先核对已完成的步骤，再决定是否继续。",
   "copilot.lookup.empty": "未找到匹配记录。",
   "copilot.flow.inspectTitle": "核查受阻事项的关联工作",
@@ -225,7 +242,8 @@ export default {
   "copilot.notify.pendingChange.rowsAdded": "新增了 {count, number} 行",
   "copilot.notify.pendingChange.rowsChanged": "修改了 {count, number} 行",
   "copilot.notify.pendingChange.review": "请对比草稿和原件，确认是否合入。",
-  "copilot.notify.pendingChange.request.recipients": "收件人：{names}{more, plural, =0 {} other {（另有 {more, number} 人）}}",
+  "copilot.notify.pendingChange.request.recipients":
+    "收件人：{names}{more, plural, =0 {} other {（另有 {more, number} 人）}}",
   "copilot.notify.pendingChange.request.external": "涉及组织外部",
   "copilot.notify.pendingChange.request.externalNames": "涉及组织外部（{names}）",
   "copilot.notify.pendingChange.request.amounts": "金额：{amounts}",
@@ -242,7 +260,8 @@ export default {
   "copilot.notify.feedback.reason.tone_or_style": "语气或风格",
   "copilot.notify.feedback.reason.other": "其他",
   "copilot.notify.feedback.spike.title": "{target} 的 AI 负反馈率上升",
-  "copilot.notify.feedback.spike.body": "过去 7 天 {target} 的负反馈率较前一周翻倍（{rate}，基线 {baseline}）。主要原因：{reasons}。已采集示例：{examples}。",
+  "copilot.notify.feedback.spike.body":
+    "过去 7 天 {target} 的负反馈率较前一周翻倍（{rate}，基线 {baseline}）。主要原因：{reasons}。已采集示例：{examples}。",
   "copilot.notify.feedback.resolved.title": "AI 质量改进通知",
   "copilot.notify.feedback.resolved.body": "{summary}",
   "copilot.briefing.calendar": "日历",

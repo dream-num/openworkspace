@@ -96,27 +96,70 @@ export interface SsoAppTemplate {
 }
 
 export const ssoAppTemplates: readonly SsoAppTemplate[] = [
-  { id: "gitlab", name: "GitLab", kind: "confidential", claims: ["profile", "email", "groups"], redirectPlaceholder: "https://gitlab.example.com/users/auth/openid_connect/callback" },
-  { id: "grafana", name: "Grafana", kind: "confidential", claims: ["profile", "email", "groups"], redirectPlaceholder: "https://grafana.example.com/login/generic_oauth" },
-  { id: "gitea", name: "Gitea / Forgejo", kind: "confidential", claims: ["profile", "email", "groups"], redirectPlaceholder: "https://git.example.com/user/oauth2/OpenWorkspace/callback" },
-  { id: "outline", name: "Outline", kind: "confidential", claims: ["profile", "email"], redirectPlaceholder: "https://wiki.example.com/auth/oidc.callback" },
-  { id: "nextcloud", name: "Nextcloud", kind: "confidential", claims: ["profile", "email", "groups"], redirectPlaceholder: "https://cloud.example.com/apps/user_oidc/code" },
-  { id: "sentry", name: "Sentry", kind: "confidential", claims: ["profile", "email"], redirectPlaceholder: "https://sentry.example.com/auth/sso/" },
+  {
+    id: "gitlab",
+    name: "GitLab",
+    kind: "confidential",
+    claims: ["profile", "email", "groups"],
+    redirectPlaceholder: "https://gitlab.example.com/users/auth/openid_connect/callback",
+  },
+  {
+    id: "grafana",
+    name: "Grafana",
+    kind: "confidential",
+    claims: ["profile", "email", "groups"],
+    redirectPlaceholder: "https://grafana.example.com/login/generic_oauth",
+  },
+  {
+    id: "gitea",
+    name: "Gitea / Forgejo",
+    kind: "confidential",
+    claims: ["profile", "email", "groups"],
+    redirectPlaceholder: "https://git.example.com/user/oauth2/OpenWorkspace/callback",
+  },
+  {
+    id: "outline",
+    name: "Outline",
+    kind: "confidential",
+    claims: ["profile", "email"],
+    redirectPlaceholder: "https://wiki.example.com/auth/oidc.callback",
+  },
+  {
+    id: "nextcloud",
+    name: "Nextcloud",
+    kind: "confidential",
+    claims: ["profile", "email", "groups"],
+    redirectPlaceholder: "https://cloud.example.com/apps/user_oidc/code",
+  },
+  {
+    id: "sentry",
+    name: "Sentry",
+    kind: "confidential",
+    claims: ["profile", "email"],
+    redirectPlaceholder: "https://sentry.example.com/auth/sso/",
+  },
 ];
 
 const idSchema: JsonSchema = { type: "string", minLength: 1 };
 const domainListSchema: JsonSchema = {
-  type: "array", minItems: 1, maxItems: 20, uniqueItems: true,
+  type: "array",
+  minItems: 1,
+  maxItems: 20,
+  uniqueItems: true,
   items: { type: "string", minLength: 3, maxLength: 253 },
-  description: "Email domains served by this identity provider, such as acme.example. Only verified email addresses at these domains are admitted by this provider.",
+  description:
+    "Email domains served by this identity provider, such as acme.example. Only verified email addresses at these domains are admitted by this provider.",
 };
 const scopeListSchema: JsonSchema = {
-  type: "array", maxItems: 10, uniqueItems: true,
+  type: "array",
+  maxItems: 10,
+  uniqueItems: true,
   items: { type: "string", minLength: 1, maxLength: 64 },
   description: "OIDC scopes to request at sign-in (defaults to openid, profile, email).",
 };
 const providerOutputSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["id", "workspace", "protocol", "name", "enabled", "domains", "version", "createdAt", "updatedAt"],
   properties: {
     id: idSchema,
@@ -143,51 +186,132 @@ const providerOutputSchema: JsonSchema = {
   },
 };
 
-const common = { version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true, channels: ["http", "cli"], leftOut: administrationLeftOut } as const;
+const common = {
+  version: 1,
+  module: "identity",
+  execution: "inline",
+  openWorld: false,
+  administrative: true,
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+} as const;
 
 export const ssoProviderCapabilities = {
   list: {
-    ...common, id: "identity.sso.provider.list", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...common,
+    id: "identity.sso.provider.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: SSO_PROVIDER_RESOURCE }],
-    description: "Lists the external single sign-on identity providers configured for the caller's organization (OpenID Connect and SAML 2.0 Service Provider), including their domains, status, and SP/callback URLs. Never returns OIDC client secrets.",
+    description:
+      "Lists the external single sign-on identity providers configured for the caller's organization (OpenID Connect and SAML 2.0 Service Provider), including their domains, status, and SP/callback URLs. Never returns OIDC client secrets.",
     input: { type: "object", additionalProperties: false, properties: {} },
-    output: { type: "object", additionalProperties: false, required: ["providers"], properties: { providers: { type: "array", items: providerOutputSchema } } },
+    output: {
+      type: "object",
+      additionalProperties: false,
+      required: ["providers"],
+      properties: { providers: { type: "array", items: providerOutputSchema } },
+    },
   },
   get: {
-    ...common, id: "identity.sso.provider.get", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...common,
+    id: "identity.sso.provider.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: SSO_PROVIDER_RESOURCE }],
-    description: "Reads one external single sign-on identity provider of the caller's organization by id, including computed SP Entity ID, ACS URL, metadata URL, or OIDC callback URL. Never returns OIDC client secrets.",
-    input: { type: "object", additionalProperties: false, required: ["id"], properties: { id: { ...idSchema, description: "The SSO provider id." } } },
+    description:
+      "Reads one external single sign-on identity provider of the caller's organization by id, including computed SP Entity ID, ACS URL, metadata URL, or OIDC callback URL. Never returns OIDC client secrets.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id"],
+      properties: { id: { ...idSchema, description: "The SSO provider id." } },
+    },
     output: providerOutputSchema,
   },
   create: {
-    ...common, id: "identity.sso.provider.create", kind: "command", effect: "write", idempotent: false, requires: { scopes: ["write"] },
+    ...common,
+    id: "identity.sso.provider.create",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    requires: { scopes: ["write"] },
     acts: [{ act: "create", resource: SSO_PROVIDER_RESOURCE, undo: "identity.sso.provider.remove" }],
-    description: "Creates an external single sign-on identity provider for the caller's organization over OpenID Connect (issuer, clientId, optional sealed clientSecret) or SAML 2.0 (idpEntityId, ssoUrl, public X.509 certificate PEM), scoped to the named email domains.",
+    description:
+      "Creates an external single sign-on identity provider for the caller's organization over OpenID Connect (issuer, clientId, optional sealed clientSecret) or SAML 2.0 (idpEntityId, ssoUrl, public X.509 certificate PEM), scoped to the named email domains.",
     input: {
-      type: "object", additionalProperties: false, required: ["protocol", "name", "domains"],
+      type: "object",
+      additionalProperties: false,
+      required: ["protocol", "name", "domains"],
       properties: {
-        protocol: { type: "string", enum: [...ssoProtocols], description: "The sign-in protocol: oidc for OpenID Connect or saml for SAML 2.0 Service Provider." },
-        name: { type: "string", minLength: 1, maxLength: 100, description: "Display name shown on the sign-in button, such as Okta or Company SSO." },
+        protocol: {
+          type: "string",
+          enum: [...ssoProtocols],
+          description: "The sign-in protocol: oidc for OpenID Connect or saml for SAML 2.0 Service Provider.",
+        },
+        name: {
+          type: "string",
+          minLength: 1,
+          maxLength: 100,
+          description: "Display name shown on the sign-in button, such as Okta or Company SSO.",
+        },
         domains: domainListSchema,
         enabled: { type: "boolean", description: "Whether people can sign in with this provider now (default true)." },
-        issuer: { type: "string", maxLength: 2000, description: "For oidc: the provider's issuer URL (HTTPS, or loopback HTTP for local testing)." },
-        clientId: { type: "string", minLength: 1, maxLength: 256, description: "For oidc: the OAuth client ID registered at the external provider." },
-        clientSecret: { type: "string", maxLength: 2048, description: "For oidc: optional client secret, sealed in the secret store and never returned." },
+        issuer: {
+          type: "string",
+          maxLength: 2000,
+          description: "For oidc: the provider's issuer URL (HTTPS, or loopback HTTP for local testing).",
+        },
+        clientId: {
+          type: "string",
+          minLength: 1,
+          maxLength: 256,
+          description: "For oidc: the OAuth client ID registered at the external provider.",
+        },
+        clientSecret: {
+          type: "string",
+          maxLength: 2048,
+          description: "For oidc: optional client secret, sealed in the secret store and never returned.",
+        },
         scopes: scopeListSchema,
-        idpEntityId: { type: "string", minLength: 1, maxLength: 2000, description: "For saml: the Identity Provider's Entity ID / Issuer URI." },
-        ssoUrl: { type: "string", maxLength: 2000, description: "For saml: the IdP Single Sign-On Service URL (HTTP-Redirect binding)." },
-        certificate: { type: "string", maxLength: 16384, description: "For saml: the IdP's public X.509 signing certificate in PEM format." },
+        idpEntityId: {
+          type: "string",
+          minLength: 1,
+          maxLength: 2000,
+          description: "For saml: the Identity Provider's Entity ID / Issuer URI.",
+        },
+        ssoUrl: {
+          type: "string",
+          maxLength: 2000,
+          description: "For saml: the IdP Single Sign-On Service URL (HTTP-Redirect binding).",
+        },
+        certificate: {
+          type: "string",
+          maxLength: 16384,
+          description: "For saml: the IdP's public X.509 signing certificate in PEM format.",
+        },
       },
     },
     output: providerOutputSchema,
   },
   update: {
-    ...common, id: "identity.sso.provider.update", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    ...common,
+    id: "identity.sso.provider.update",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: SSO_PROVIDER_RESOURCE }],
-    description: "Updates an external single sign-on identity provider of the caller's organization against its expected version: changes its name, domains, enabled state, OIDC settings (including replacing or clearing the sealed client secret), or SAML IdP metadata and certificate.",
+    description:
+      "Updates an external single sign-on identity provider of the caller's organization against its expected version: changes its name, domains, enabled state, OIDC settings (including replacing or clearing the sealed client secret), or SAML IdP metadata and certificate.",
     input: {
-      type: "object", additionalProperties: false, required: ["id", "expectedVersion"],
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "expectedVersion"],
       properties: {
         id: { ...idSchema, description: "The SSO provider id." },
         expectedVersion: { type: "integer", minimum: 1, description: "The version the provider was read at." },
@@ -196,42 +320,81 @@ export const ssoProviderCapabilities = {
         enabled: { type: "boolean", description: "Enable or disable sign-in through this provider." },
         issuer: { type: "string", maxLength: 2000, description: "Updated OIDC issuer URL." },
         clientId: { type: "string", minLength: 1, maxLength: 256, description: "Updated OIDC client ID." },
-        clientSecret: { type: "string", maxLength: 2048, description: "Replacement OIDC client secret, sealed in the secret store and never returned." },
-        clearClientSecret: { type: "boolean", description: "When true, removes the stored OIDC client secret so the provider acts as a public PKCE client." },
+        clientSecret: {
+          type: "string",
+          maxLength: 2048,
+          description: "Replacement OIDC client secret, sealed in the secret store and never returned.",
+        },
+        clearClientSecret: {
+          type: "boolean",
+          description: "When true, removes the stored OIDC client secret so the provider acts as a public PKCE client.",
+        },
         scopes: scopeListSchema,
         idpEntityId: { type: "string", minLength: 1, maxLength: 2000, description: "Updated SAML IdP Entity ID." },
         ssoUrl: { type: "string", maxLength: 2000, description: "Updated SAML IdP Single Sign-On URL." },
-        certificate: { type: "string", maxLength: 16384, description: "Updated SAML IdP public X.509 signing certificate in PEM format." },
+        certificate: {
+          type: "string",
+          maxLength: 16384,
+          description: "Updated SAML IdP public X.509 signing certificate in PEM format.",
+        },
       },
     },
     output: providerOutputSchema,
   },
   remove: {
-    ...common, id: "identity.sso.provider.remove", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+    ...common,
+    id: "identity.sso.provider.remove",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "delete", resource: SSO_PROVIDER_RESOURCE }],
-    description: "Removes an external single sign-on identity provider from the caller's organization and deletes any sealed client secret and replay records belonging to it.",
-    input: { type: "object", additionalProperties: false, required: ["id"], properties: { id: { ...idSchema, description: "The SSO provider id." } } },
-    output: { type: "object", additionalProperties: false, required: ["removed"], properties: { removed: { type: "boolean" } } },
+    description:
+      "Removes an external single sign-on identity provider from the caller's organization and deletes any sealed client secret and replay records belonging to it.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id"],
+      properties: { id: { ...idSchema, description: "The SSO provider id." } },
+    },
+    output: {
+      type: "object",
+      additionalProperties: false,
+      required: ["removed"],
+      properties: { removed: { type: "boolean" } },
+    },
   },
 } satisfies Record<string, CapabilityDefinition>;
 
 export const ssoProviderEvents = {
   created: {
-    type: "identity.sso.provider.created", version: 1, resource: SSO_PROVIDER_RESOURCE,
+    type: "identity.sso.provider.created",
+    version: 1,
+    resource: SSO_PROVIDER_RESOURCE,
     description: "An administrator configured an external single sign-on identity provider for the organization.",
     data: {
-      type: "object", additionalProperties: false, required: ["provider", "protocol"],
+      type: "object",
+      additionalProperties: false,
+      required: ["provider", "protocol"],
       properties: {
         provider: { ...idSchema, description: "The SSO provider id." },
-        protocol: { type: "string", enum: [...ssoProtocols], description: "The protocol of the provider (oidc or saml)." },
+        protocol: {
+          type: "string",
+          enum: [...ssoProtocols],
+          description: "The protocol of the provider (oidc or saml).",
+        },
       },
     },
   },
   changed: {
-    type: "identity.sso.provider.changed", version: 1, resource: SSO_PROVIDER_RESOURCE,
+    type: "identity.sso.provider.changed",
+    version: 1,
+    resource: SSO_PROVIDER_RESOURCE,
     description: "An administrator updated an external single sign-on identity provider for the organization.",
     data: {
-      type: "object", additionalProperties: false, required: ["provider", "fields"],
+      type: "object",
+      additionalProperties: false,
+      required: ["provider", "fields"],
       properties: {
         provider: { ...idSchema, description: "The SSO provider id." },
         fields: { type: "array", items: { type: "string" }, description: "The names of the fields that changed." },
@@ -239,18 +402,26 @@ export const ssoProviderEvents = {
     },
   },
   removed: {
-    type: "identity.sso.provider.removed", version: 1, resource: SSO_PROVIDER_RESOURCE,
+    type: "identity.sso.provider.removed",
+    version: 1,
+    resource: SSO_PROVIDER_RESOURCE,
     description: "An administrator removed an external single sign-on identity provider from the organization.",
     data: {
-      type: "object", additionalProperties: false, required: ["provider"],
+      type: "object",
+      additionalProperties: false,
+      required: ["provider"],
       properties: { provider: { ...idSchema, description: "The SSO provider id." } },
     },
   },
   samlSignInSucceeded: {
-    type: SAML_SIGN_IN_SUCCEEDED_AUDIT, version: 1, resource: SSO_PROVIDER_RESOURCE,
+    type: SAML_SIGN_IN_SUCCEEDED_AUDIT,
+    version: 1,
+    resource: SSO_PROVIDER_RESOURCE,
     description: "A member signed in to the organization through a configured SAML 2.0 identity provider.",
     data: {
-      type: "object", additionalProperties: false, required: ["provider", "account"],
+      type: "object",
+      additionalProperties: false,
+      required: ["provider", "account"],
       properties: {
         provider: { ...idSchema, description: "The SAML provider id." },
         account: { ...idSchema, description: "The workspace account id that signed in." },
@@ -258,10 +429,15 @@ export const ssoProviderEvents = {
     },
   },
   samlSignInFailed: {
-    type: SAML_SIGN_IN_FAILED_AUDIT, version: 1, resource: SSO_PROVIDER_RESOURCE,
-    description: "A SAML 2.0 sign-in attempt for the organization was refused with a recorded security or policy reason.",
+    type: SAML_SIGN_IN_FAILED_AUDIT,
+    version: 1,
+    resource: SSO_PROVIDER_RESOURCE,
+    description:
+      "A SAML 2.0 sign-in attempt for the organization was refused with a recorded security or policy reason.",
     data: {
-      type: "object", additionalProperties: false, required: ["provider", "reason"],
+      type: "object",
+      additionalProperties: false,
+      required: ["provider", "reason"],
       properties: {
         provider: { ...idSchema, description: "The SAML provider id." },
         reason: { type: "string", description: "Short refusal code explaining why the SAML response was rejected." },

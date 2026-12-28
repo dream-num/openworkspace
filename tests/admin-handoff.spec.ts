@@ -1,9 +1,18 @@
 import { expect, test } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, setAccountLanguage, visit, workTogetherInNewOrganization } from "./support/accounts";
+import {
+  call,
+  closeAccounts,
+  prepareAccounts,
+  setAccountLanguage,
+  visit,
+  workTogetherInNewOrganization,
+} from "./support/accounts";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
-test("A private admin handoff requires an explicit send, delivers once and closes only after checking Admin", async ({ browser }) => {
+test("A private admin handoff requires an explicit send, delivers once and closes only after checking Admin", async ({
+  browser,
+}) => {
   test.setTimeout(150_000);
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [admin, member] = pages;
@@ -12,11 +21,19 @@ test("A private admin handoff requires an explicit send, delivers once and close
   let connection: string | undefined;
   try {
     await workTogetherInNewOrganization(admin, member, "Private handoff " + Date.now());
-    connection = (await call<{ id: string }>(admin, "models.connection.create", {
-      preset: "openai-compatible", name: "Review", address: model.url, key: STUB_KEY,
-    })).id;
+    connection = (
+      await call<{ id: string }>(admin, "models.connection.create", {
+        preset: "openai-compatible",
+        name: "Review",
+        address: model.url,
+        key: STUB_KEY,
+      })
+    ).id;
     await call(admin, "models.connection.test", { id: connection });
-    for (const [kind, model] of [["chat", "gpt-4.1"], ["fast", "gpt-4.1-mini"]]) {
+    for (const [kind, model] of [
+      ["chat", "gpt-4.1"],
+      ["fast", "gpt-4.1-mini"],
+    ]) {
       await call(admin, "models.default.set", { kind, model: { connection, model } });
     }
     await turnOnWithDefaults((id, input) => call(admin, id, input), features);
@@ -32,8 +49,10 @@ test("A private admin handoff requires an explicit send, delivers once and close
       await expect(turn.locator(".cp-review")).toContainText("one administrator");
       await expect(turn.locator(".cp-review")).not.toContainText("PRIVATE-DETAIL");
     };
-    const requests = async () => (await call<{ id: string; capability: string }[]>(admin, "workspace.request.list", { role: "decider" }))
-      .filter(item => item.capability === "copilot.adminreview.send");
+    const requests = async () =>
+      (await call<{ id: string; capability: string }[]>(admin, "workspace.request.list", { role: "decider" })).filter(
+        (item) => item.capability === "copilot.adminreview.send",
+      );
     await ask();
     await turn.getByRole("button", { name: "Cancel", exact: true }).click();
     expect(await requests()).toHaveLength(0);
@@ -47,8 +66,12 @@ test("A private admin handoff requires an explicit send, delivers once and close
     const { id } = pending[0];
     const path = "#/requests/" + id;
     await expect(link).toHaveAttribute("href", path);
-    const alerts = async () => (await call<{ notifications: { link?: string }[] }>(admin, "notifications.notification.list", { app: "requests" }))
-      .notifications.filter(item => item.link?.endsWith(path));
+    const alerts = async () =>
+      (
+        await call<{ notifications: { link?: string }[] }>(admin, "notifications.notification.list", {
+          app: "requests",
+        })
+      ).notifications.filter((item) => item.link?.endsWith(path));
     await expect.poll(alerts).toHaveLength(1);
     await member.reload();
     await expect(link).toBeVisible();
@@ -109,7 +132,7 @@ test("A private admin handoff requires an explicit send, delivers once and close
     await expect(admin.locator(".rq-decision")).toContainText("Work from home on Friday.");
     await admin.setViewportSize({ width: 390, height: 844 });
     await expect(picker).toBeVisible();
-    expect(await admin.locator(".rq-page").evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
+    expect(await admin.locator(".rq-page").evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
     await expect(verify).toBeEnabled();
     await verify.click();
     await expect(admin.getByText("Result verified", { exact: true })).toBeVisible();
@@ -117,7 +140,7 @@ test("A private admin handoff requires an explicit send, delivers once and close
     await expect(notice.locator(".cp-review [role=status]")).toHaveText("Result verified");
     expect(await requests()).toHaveLength(0);
     const { notices } = await call<{ notices: { title: string }[] }>(admin, "notifications.notice.list");
-    expect(notices.map(item => item.title)).toEqual([title]);
+    expect(notices.map((item) => item.title)).toEqual([title]);
 
     await setAccountLanguage(member, "zh-CN");
     await member.reload();

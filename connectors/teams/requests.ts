@@ -1,5 +1,19 @@
 import { defaultAiBadgeLabel } from "@open-workspace/core/ai-disclosure";
-import type { PlatformAnswer, PlatformBearer, PlatformCredentialRequest, PlatformCredentials, PlatformFailure, PlatformIdentified, PlatformMention, PlatformReplyTarget, PlatformRequest, PlatformResponse, PlatformSent, PlatformSpeaker, PlatformState } from "@open-workspace/core/chat-platform";
+import type {
+  PlatformAnswer,
+  PlatformBearer,
+  PlatformCredentialRequest,
+  PlatformCredentials,
+  PlatformFailure,
+  PlatformIdentified,
+  PlatformMention,
+  PlatformReplyTarget,
+  PlatformRequest,
+  PlatformResponse,
+  PlatformSent,
+  PlatformSpeaker,
+  PlatformState,
+} from "@open-workspace/core/chat-platform";
 import { conversationAt } from "./conversation.ts";
 import { botFrameworkScope, entraLogin, graphOrigin, teamsServiceUrl } from "./hosts.ts";
 import { entered, id, parsed, record } from "./json.ts";
@@ -21,38 +35,73 @@ export function teamsCard(
   agent?: PlatformReplyTarget["personalAgent"],
   aiDisclosure?: PlatformReplyTarget["aiDisclosure"],
 ) {
-  const run = (value: string, url?: string) => ({ type: "RichTextBlock", inlines: [{ type: "TextRun", text: value,
-    ...(url === undefined ? {} : { selectAction: { type: "Action.OpenUrl", url } }) }] });
-  const aiBadge = aiDisclosure ? (aiDisclosure.label?.trim() || defaultAiBadgeLabel(aiDisclosure.locale)) : undefined;
+  const run = (value: string, url?: string) => ({
+    type: "RichTextBlock",
+    inlines: [
+      { type: "TextRun", text: value, ...(url === undefined ? {} : { selectAction: { type: "Action.OpenUrl", url } }) },
+    ],
+  });
+  const aiBadge = aiDisclosure ? aiDisclosure.label?.trim() || defaultAiBadgeLabel(aiDisclosure.locale) : undefined;
   const headerName = agent
-    ? (aiBadge ? `${agent.name} · [${aiBadge}]` : agent.name)
-    : (aiBadge ? (aiDisclosure?.agentName ? `${aiDisclosure.agentName} · [${aiBadge}]` : `[${aiBadge}]`) : undefined);
+    ? aiBadge
+      ? `${agent.name} · [${aiBadge}]`
+      : agent.name
+    : aiBadge
+      ? aiDisclosure?.agentName
+        ? `${aiDisclosure.agentName} · [${aiBadge}]`
+        : `[${aiBadge}]`
+      : undefined;
   return {
     contentType: "application/vnd.microsoft.card.adaptive",
     content: {
-      type: "AdaptiveCard", $schema: "http://adaptivecards.io/schemas/adaptive-card.json", version: "1.5",
+      type: "AdaptiveCard",
+      $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
+      version: "1.5",
       // A link's label is one line.
-      body: [...(agent?.image ? [{ type: "Image", url: agent.image, altText: agent.name, size: "Small" }] : []), ...(headerName ? [run(headerName)] : []),
-        run(text), ...links.map(link => run(link.text.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " "), link.url))],
+      body: [
+        ...(agent?.image ? [{ type: "Image", url: agent.image, altText: agent.name, size: "Small" }] : []),
+        ...(headerName ? [run(headerName)] : []),
+        run(text),
+        ...links.map((link) => run(link.text.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " "), link.url)),
+      ],
     },
   };
 }
 
-const activity = (target: PlatformReplyTarget, text: string, links?: PlatformAnswer["links"], replyTo?: string) =>
-  ({ type: "message", ...(replyTo === undefined ? {} : { replyToId: replyTo }), attachments: [teamsCard(text, links, target.personalAgent, target.aiDisclosure)] });
+const activity = (target: PlatformReplyTarget, text: string, links?: PlatformAnswer["links"], replyTo?: string) => ({
+  type: "message",
+  ...(replyTo === undefined ? {} : { replyToId: replyTo }),
+  attachments: [teamsCard(text, links, target.personalAgent, target.aiDisclosure)],
+});
 
 export function teamsRequests(botUserId?: string) {
   const request = (method: string, url: string, body: object): Sendable => ({
-    kind: "request", method, url, authorization: "bearer", headers: json, body: JSON.stringify(body),
+    kind: "request",
+    method,
+    url,
+    authorization: "bearer",
+    headers: json,
+    body: JSON.stringify(body),
   });
   /** Reply to activity, send to conversation, or update activity, at the conversation's own service address. */
-  function message(target: PlatformReplyTarget, text: string, links: PlatformAnswer["links"], messageId?: string): PlatformRequest {
+  function message(
+    target: PlatformReplyTarget,
+    text: string,
+    links: PlatformAnswer["links"],
+    messageId?: string,
+  ): PlatformRequest {
     const at = conversationAt(target.conversation);
     // Only a conversation an administrator named by hand can fail this: a mention's is built from a checked address.
     if (!at) return { kind: "unsupported", feature: target.thread === undefined ? "states" : "threads" };
     const activities = `${at.service}v3/conversations/${encodeURIComponent(at.id)}/activities`;
-    if (messageId !== undefined) return request("PUT", `${activities}/${encodeURIComponent(messageId)}`, activity(target, text, links));
-    if (target.thread !== undefined) return request("POST", `${activities}/${encodeURIComponent(target.thread)}`, activity(target, text, links, target.thread));
+    if (messageId !== undefined)
+      return request("PUT", `${activities}/${encodeURIComponent(messageId)}`, activity(target, text, links));
+    if (target.thread !== undefined)
+      return request(
+        "POST",
+        `${activities}/${encodeURIComponent(target.thread)}`,
+        activity(target, text, links, target.thread),
+      );
     return request("POST", activities, activity(target, text, links));
   }
 
@@ -61,11 +110,25 @@ export function teamsRequests(botUserId?: string) {
     identify: (): PlatformRequest => ({ kind: "unsupported", feature: "identify" }),
 
     /** A single-tenant bot's token comes from its own tenant, for the Bot Framework's scope (client credentials). */
-    authorize(credentials: PlatformCredentials, profile?: "privateChannel"): PlatformCredentialRequest | PlatformFailure {
-      const appId = entered(credentials, "appId"), appSecret = entered(credentials, "appSecret"), tenantId = entered(credentials, "tenantId");
+    authorize(
+      credentials: PlatformCredentials,
+      profile?: "privateChannel",
+    ): PlatformCredentialRequest | PlatformFailure {
+      const appId = entered(credentials, "appId"),
+        appSecret = entered(credentials, "appSecret"),
+        tenantId = entered(credentials, "tenantId");
       if (!appId || !appSecret || !tenantId || !guid.test(tenantId)) return { failed: "unknown" };
-      return { method: "POST", url: `${entraLogin}/${tenantId}/oauth2/v2.0/token`, headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ grant_type: "client_credentials", client_id: appId, client_secret: appSecret, scope: profile === "privateChannel" ? `${graphOrigin}/.default` : botFrameworkScope }).toString() };
+      return {
+        method: "POST",
+        url: `${entraLogin}/${tenantId}/oauth2/v2.0/token`,
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          grant_type: "client_credentials",
+          client_id: appId,
+          client_secret: appSecret,
+          scope: profile === "privateChannel" ? `${graphOrigin}/.default` : botFrameworkScope,
+        }).toString(),
+      };
     },
 
     /**
@@ -79,26 +142,41 @@ export function teamsRequests(botUserId?: string) {
       if (speaker.platform !== "teams" || !speaker.user.trim() || !speaker.workspace.trim() || !botUserId || !at) {
         return { kind: "unsupported", feature: "privateReplies" };
       }
-      return { ...request("POST", `${at.service}v3/conversations`, { bot: { id: botUserId }, members: [{ id: speaker.user }],
-        channelData: { tenant: { id: speaker.workspace } }, tenantId: speaker.workspace, isGroup: false }),
-      pending: JSON.stringify({ service: at.service, activity: activity(target, text) }) };
+      return {
+        ...request("POST", `${at.service}v3/conversations`, {
+          bot: { id: botUserId },
+          members: [{ id: speaker.user }],
+          channelData: { tenant: { id: speaker.workspace } },
+          tenantId: speaker.workspace,
+          isGroup: false,
+        }),
+        pending: JSON.stringify({ service: at.service, activity: activity(target, text) }),
+      };
     },
 
     /** Get Single Member of the conversation, by the speaker's Entra object id, with the bot's bearer. */
     membership(mention: PlatformMention): PlatformRequest {
       const at = conversationAt(mention.conversation);
       if (!at || mention.speaker.platform !== "teams") return { kind: "unsupported", feature: "threads" };
-      return { kind: "request", method: "GET", url: `${at.service}v3/conversations/${encodeURIComponent(at.id)}/members/${encodeURIComponent(mention.speaker.user)}`,
-        authorization: "bearer", headers: { accept: "application/json" }, body: "" };
+      return {
+        kind: "request",
+        method: "GET",
+        url: `${at.service}v3/conversations/${encodeURIComponent(at.id)}/members/${encodeURIComponent(mention.speaker.user)}`,
+        authorization: "bearer",
+        headers: { accept: "application/json" },
+        body: "",
+      };
     },
 
     answer(reply: PlatformAnswer, messageId?: string): PlatformRequest {
       if (reply.files?.length) return { kind: "unsupported", feature: "files" };
-      if (reply.links?.some(link => URL.parse(link.url)?.protocol !== "https:")) return { kind: "unsupported", feature: "links" };
+      if (reply.links?.some((link) => URL.parse(link.url)?.protocol !== "https:"))
+        return { kind: "unsupported", feature: "links" };
       return message(reply, reply.text, reply.links, messageId);
     },
 
-    state: (target: PlatformReplyTarget, shown: PlatformState, messageId?: string): PlatformRequest => message(target, shown.text, [], messageId),
+    state: (target: PlatformReplyTarget, shown: PlatformState, messageId?: string): PlatformRequest =>
+      message(target, shown.text, [], messageId),
   };
 }
 
@@ -121,14 +199,24 @@ export function teamsAuthorized({ status, body }: PlatformResponse): PlatformBea
   if (!result) return { failed: "unknown" };
   if (status >= 200 && status < 300) {
     const { access_token: bearer, expires_in: expires } = result;
-    return id(bearer) && typeof expires === "number" && Number.isSafeInteger(expires) && expires > 0 ? { bearer, expiresIn: expires } : { failed: "unknown" };
+    return id(bearer) && typeof expires === "number" && Number.isSafeInteger(expires) && expires > 0
+      ? { bearer, expiresIn: expires }
+      : { failed: "unknown" };
   }
   // A wrong secret, or an app the tenant does not have: the credentials no longer work.
-  return { failed: result.error === "invalid_client" || result.error === "unauthorized_client" ? "revoked" : "unknown" };
+  return {
+    failed: result.error === "invalid_client" || result.error === "unauthorized_client" ? "revoked" : "unknown",
+  };
 }
 
 // Teams' error codes from "Status codes from agent conversational APIs". Its words stay here.
-const notInConversation = ["BotNotInConversationRoster", "BotDisabledByAdmin", "ConversationBlockedByUser", "ForbiddenOperationException", "ConversationNotFound"];
+const notInConversation = [
+  "BotNotInConversationRoster",
+  "BotDisabledByAdmin",
+  "ConversationBlockedByUser",
+  "ForbiddenOperationException",
+  "ConversationNotFound",
+];
 
 /** The code of Bot Connector's ErrorResponse, or of the proactive refusal whose message holds its own JSON. */
 function refusal(body: Record<string, unknown> | undefined): string | undefined {
@@ -144,7 +232,12 @@ function answered({ status, body }: PlatformResponse): Record<string, unknown> |
   const result = typeof body === "string" ? parsed(body) : undefined;
   if (status < 200 || status >= 300) {
     const code = refusal(result);
-    if ((status === 403 || status === 404) && code !== undefined && (notInConversation.includes(code) || code === "MessageWritesBlocked")) return { failed: "not_in_conversation" };
+    if (
+      (status === 403 || status === 404) &&
+      code !== undefined &&
+      (notInConversation.includes(code) || code === "MessageWritesBlocked")
+    )
+      return { failed: "not_in_conversation" };
     return { failed: "unknown" };
   }
   return result ?? { failed: "unknown" };
@@ -164,8 +257,14 @@ export function teamsNext(response: PlatformResponse, request: Sendable): Sendab
   const kept = typeof request.pending === "string" ? parsed(request.pending) : undefined;
   const service = typeof kept?.service === "string" ? teamsServiceUrl(kept.service) : undefined;
   if (!id(result.id) || !service || !record(kept?.activity)) return { failed: "unknown" };
-  return { kind: "request", method: "POST", url: `${service}v3/conversations/${encodeURIComponent(result.id)}/activities`, authorization: "bearer",
-    headers: json, body: JSON.stringify(kept.activity) };
+  return {
+    kind: "request",
+    method: "POST",
+    url: `${service}v3/conversations/${encodeURIComponent(result.id)}/activities`,
+    authorization: "bearer",
+    headers: json,
+    body: JSON.stringify(kept.activity),
+  };
 }
 
 /**
@@ -176,7 +275,10 @@ export function teamsNext(response: PlatformResponse, request: Sendable): Sendab
 export function teamsMember(response: PlatformResponse, mention: PlatformMention): boolean | PlatformFailure {
   if (response.status === 404) return false;
   const result = answered(response);
-  if ("failed" in result) return (result as PlatformFailure).failed === "not_in_conversation" ? false : result as PlatformFailure;
+  if ("failed" in result)
+    return (result as PlatformFailure).failed === "not_in_conversation" ? false : (result as PlatformFailure);
   if (!id(result.id)) return { failed: "unknown" };
-  return typeof result.aadObjectId === "string" && result.aadObjectId.toLowerCase() === mention.speaker.user.toLowerCase();
+  return (
+    typeof result.aadObjectId === "string" && result.aadObjectId.toLowerCase() === mention.speaker.user.toLowerCase()
+  );
 }

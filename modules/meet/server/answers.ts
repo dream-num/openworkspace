@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { namesAgent, type AgentDelegation } from "@open-workspace/core/agent-delegation";
 import { CALL_RESOURCE, callOver } from "@open-workspace/core/call";
-import { callAgentCapabilities, type CallAnswerStatus, type CallAnswerView, type CallOpenQuestion, type CallSourceCitation } from "@open-workspace/core/call-agent";
+import {
+  callAgentCapabilities,
+  type CallAnswerStatus,
+  type CallAnswerView,
+  type CallOpenQuestion,
+  type CallSourceCitation,
+} from "@open-workspace/core/call-agent";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -10,16 +16,28 @@ import type { ResourceRef } from "@open-workspace/core/resource";
 import { addressedTask } from "@open-workspace/core/wake-name";
 import { appointmentMark, carryAppointment, withAppointment } from "@open-workspace/server-core/agent-delegations";
 import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
-import type { CallAgentAnswers, CallAgents, CallAnswerUtterance, CallOpenQuestions } from "@open-workspace/server-core/call-agents";
+import type {
+  CallAgentAnswers,
+  CallAgents,
+  CallAnswerUtterance,
+  CallOpenQuestions,
+} from "@open-workspace/server-core/call-agents";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
-import type { Memberships } from "@open-workspace/server-core/memberships";
 import { messageLocalization } from "@open-workspace/server-core/localization";
-import { texts } from "./texts.ts";
-import type { AgentAppointmentRecord, CallAnswerRecord, CallOpenQuestionRecord, MeetingRecord, MeetRepository, MessageRecord } from "./repository.ts";
+import type { Memberships } from "@open-workspace/server-core/memberships";
+import type {
+  AgentAppointmentRecord,
+  CallAnswerRecord,
+  CallOpenQuestionRecord,
+  MeetingRecord,
+  MeetRepository,
+  MessageRecord,
+} from "./repository.ts";
 import { MEETING_ORIGIN } from "./service.ts";
+import { texts } from "./texts.ts";
 
 /*
  * Grounded meeting Q&A, Sources panel records and open questions (MA6; requirements-agent-host, AGH-150 to AGH-154,
@@ -36,7 +54,6 @@ import { MEETING_ORIGIN } from "./service.ts";
  * - `meet.openquestion.add`: notes an unanswered public question for the meeting's minutes (AGH-153, HAT-49).
  */
 
-
 export interface MeetAnswersOptions {
   repository: MeetRepository;
   calls: Calls;
@@ -46,7 +63,10 @@ export interface MeetAnswersOptions {
   documents(): Documents | undefined;
   memberships?: Pick<Memberships, "people" | "roles">;
   events?: Pick<Events, "publish">;
-  inForce(workspace: string, call: string): Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
+  inForce(
+    workspace: string,
+    call: string,
+  ): Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
   capabilities(): Pick<CapabilityRegistry, "execute"> | undefined;
   log(error: unknown, message: string): void;
   now?: () => number;
@@ -68,11 +88,17 @@ export function addressedInMessage(agentName: string, text: string): string | un
   const trimmed = text.trim();
   const literal = agentName.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   if (!literal) return undefined;
-  const atMatch = new RegExp(`^@${literal}(?:[\\s,:;.!?\\u3001\\u3002\\uff0c\\uff01\\uff1f\\uff1a\\uff1b]+(.*))?$`, "iu").exec(trimmed);
+  const atMatch = new RegExp(
+    `^@${literal}(?:[\\s,:;.!?\\u3001\\u3002\\uff0c\\uff01\\uff1f\\uff1a\\uff1b]+(.*))?$`,
+    "iu",
+  ).exec(trimmed);
   return atMatch ? (atMatch[1] ?? "").trim() : undefined;
 }
 
-const toAnswerView = (record: CallAnswerRecord, citations: CallSourceCitation[] = record.citations): CallAnswerView => ({
+const toAnswerView = (
+  record: CallAnswerRecord,
+  citations: CallSourceCitation[] = record.citations,
+): CallAnswerView => ({
   id: record.id,
   call: record.call,
   visibility: record.visibility,
@@ -103,40 +129,57 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
   const { repository, calls, events, log, now = Date.now } = options;
 
   /** Redacts any file citation the reading participant may no longer open (AGH-011, HAT-47). */
-  async function filterCitationsForReader(context: ExecutionContext, citations: readonly CallSourceCitation[]): Promise<CallSourceCitation[]> {
+  async function filterCitationsForReader(
+    context: ExecutionContext,
+    citations: readonly CallSourceCitation[],
+  ): Promise<CallSourceCitation[]> {
     const docs = options.documents();
     if (!docs || !citations.length) return [...citations];
     const reader = callerOf(context);
-    return Promise.all(citations.map(async (citation) => {
-      const target = citation.sourceResource?.type === FILE_RESOURCE_TYPE
-        ? citation.sourceResource
-        : citation.resource?.type === FILE_RESOURCE_TYPE
-          ? citation.resource
-          : undefined;
-      if (!target) return citation;
-      const allowed = await docs.allowed(reader, target.id, "read").catch(() => false);
-      if (allowed) return citation;
-      const { href: _href, ...rest } = citation;
-      return { ...rest, title: "Restricted source", excerpt: "", restricted: true };
-    }));
+    return Promise.all(
+      citations.map(async (citation) => {
+        const target =
+          citation.sourceResource?.type === FILE_RESOURCE_TYPE
+            ? citation.sourceResource
+            : citation.resource?.type === FILE_RESOURCE_TYPE
+              ? citation.resource
+              : undefined;
+        if (!target) return citation;
+        const allowed = await docs.allowed(reader, target.id, "read").catch(() => false);
+        if (allowed) return citation;
+        const { href: _href, ...rest } = citation;
+        return { ...rest, title: "Restricted source", excerpt: "", restricted: true };
+      }),
+    );
   }
 
   /** Persists a public answer to `meet_call_answers` and notifies call participants over events + live signaling. */
   async function recordPublicAnswer(context: ExecutionContext, record: CallAnswerRecord): Promise<CallAnswerRecord> {
     await repository.atomically(async (store) => {
       await store.putCallAnswer(record);
-      await events?.publish(context, "meet.answer.posted", { call: record.call, answer: record.id, status: record.status }, { subject: record.call });
+      await events?.publish(
+        context,
+        "meet.answer.posted",
+        { call: record.call, answer: record.id, status: record.status },
+        { subject: record.call },
+      );
     });
-    await options.agents()?.notifySources?.(record.workspace, record.call, record.id, record.at).catch(() => undefined);
+    await options
+      .agents()
+      ?.notifySources?.(record.workspace, record.call, record.id, record.at)
+      .catch(() => undefined);
     return record;
   }
 
   /** Notes an unanswered public question for the meeting's minutes (AGH-153, HAT-49). Never accepts private answers. */
-  async function noteOpenQuestion(context: ExecutionContext, input: { call: string; question: string; answerId?: string; askedBy?: { id: string; name: string } }): Promise<CallOpenQuestion> {
+  async function noteOpenQuestion(
+    context: ExecutionContext,
+    input: { call: string; question: string; answerId?: string; askedBy?: { id: string; name: string } },
+  ): Promise<CallOpenQuestion> {
     const text = input.question.trim();
     if (!text) throw new WorkspaceError("invalid_input", "Enter the open question to note.");
     const call = await calls.get(context, input.call);
-    const participant = call && await calls.participant(context, input.call);
+    const participant = call && (await calls.participant(context, input.call));
     const current = await options.inForce(context.workspace, input.call);
     const isAppointedAgent = Boolean(
       current &&
@@ -147,7 +190,11 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     if (isAppointedAgent) {
       const place = await options.agents()?.get(context.workspace, input.call, current!.delegation.id);
       if (!place) throw new WorkspaceError("not_found", "This agent is not in the call.");
-      if (place.held) throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot note open questions.");
+      if (place.held)
+        throw new WorkspaceError(
+          "conflict",
+          "A host took over from the agent, so it is held and cannot note open questions.",
+        );
     } else if (!call || !participant || participant.admission !== "admitted") {
       throw new WorkspaceError("not_found", "There is no such call, or you are not in it.");
     }
@@ -155,7 +202,10 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     if (input.answerId) {
       const existing = await repository.callAnswer(context.workspace, input.call, input.answerId);
       if (!existing || existing.visibility !== "public") {
-        throw new WorkspaceError("not_found", "Only public answers in this call can be noted as open questions for the minutes.");
+        throw new WorkspaceError(
+          "not_found",
+          "Only public answers in this call can be noted as open questions for the minutes.",
+        );
       }
       askedBy = { id: existing.askedBy, name: existing.askedByName };
     }
@@ -173,14 +223,26 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     await repository.atomically(async (store) => {
       await store.putOpenQuestion(record);
       if (input.answerId) await store.setAnswerOpenQuestion(context.workspace, input.call, input.answerId, record.id);
-      await events?.publish(context, "meet.openquestion.noted", { call: input.call, question: record.id }, { subject: input.call });
+      await events?.publish(
+        context,
+        "meet.openquestion.noted",
+        { call: input.call, question: record.id },
+        { subject: input.call },
+      );
     });
-    await options.agents()?.notifySources?.(context.workspace, input.call, record.id, record.at).catch(() => undefined);
+    await options
+      .agents()
+      ?.notifySources?.(context.workspace, input.call, record.id, record.at)
+      .catch(() => undefined);
     return toOpenQuestion(record);
   }
 
   /** Asks the hosting agent a grounded question in a live call (AGH-150 to AGH-154). */
-  async function ask(context: ExecutionContext, input: AskInput, signal?: AbortSignal): Promise<{ answer: CallAnswerView }> {
+  async function ask(
+    context: ExecutionContext,
+    input: AskInput,
+    signal?: AbortSignal,
+  ): Promise<{ answer: CallAnswerView }> {
     const question = input.question.trim();
     if (!question) throw new WorkspaceError("invalid_input", "Enter a question for the agent.");
     const isPrivate = Boolean(input.private);
@@ -189,9 +251,12 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     }
 
     const call = await calls.get(context, input.call);
-    const participant = call && await calls.participant(context, input.call);
+    const participant = call && (await calls.participant(context, input.call));
     if (namesAgent(context) || participant?.kind === "agent") {
-      throw new WorkspaceError("forbidden", "An agent cannot ask another agent questions in a call; only human participants may ask (AGH-027).");
+      throw new WorkspaceError(
+        "forbidden",
+        "An agent cannot ask another agent questions in a call; only human participants may ask (AGH-027).",
+      );
     }
     if (!call || !participant || participant.admission !== "admitted") {
       throw new WorkspaceError("not_found", "There is no such call, or you are not in it.");
@@ -204,7 +269,11 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     const agents = options.agents();
     const place = await agents?.get(context.workspace, input.call, delegation.id);
     if (!place) throw new WorkspaceError("not_found", "This agent is not in the call.");
-    if (place.held) throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot answer right now.");
+    if (place.held)
+      throw new WorkspaceError(
+        "conflict",
+        "A host took over from the agent, so it is held and cannot answer right now.",
+      );
 
     const answerer = options.callAnswers();
     if (!answerer) throw new WorkspaceError("not_configured", "Meeting question answering needs the Copilot module.");
@@ -229,7 +298,9 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     // Gather what was said in the call: live captions + public in-call messages.
     const since = isPrivate ? participant.joinedAt : undefined;
     const [rawCaptions, rawMessages] = await Promise.all([
-      agents?.callCaptions?.(context.workspace, input.call, { ...(since !== undefined ? { since } : {}), limit: 40 }).catch(() => []) ?? [],
+      agents
+        ?.callCaptions?.(context.workspace, input.call, { ...(since !== undefined ? { since } : {}), limit: 40 })
+        .catch(() => []) ?? [],
       repository.messages(context.workspace, input.call, 40),
     ]);
     const spoken: CallAnswerUtterance[] = [];
@@ -256,23 +327,30 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
       }
       const livePlace = await agents?.get(context.workspace, input.call, delegation.id);
       if (!livePlace) throw new WorkspaceError("not_found", "This agent is no longer in the call.");
-      if (livePlace.held) throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot answer right now.");
+      if (livePlace.held)
+        throw new WorkspaceError(
+          "conflict",
+          "A host took over from the agent, so it is held and cannot answer right now.",
+        );
     };
 
-    const result = await answerer.answer({
-      call: input.call,
-      delegation,
-      appointer,
-      requester: context,
-      question,
-      private: isPrivate,
-      spoken,
-      files,
-      ...(language ? { language } : {}),
-      ...(row.settings.skill ? { skill: row.settings.skill } : {}),
-      ...(row.settings.instructions ? { instructions: row.settings.instructions } : {}),
-      verify,
-    }, signal);
+    const result = await answerer.answer(
+      {
+        call: input.call,
+        delegation,
+        appointer,
+        requester: context,
+        question,
+        private: isPrivate,
+        spoken,
+        files,
+        ...(language ? { language } : {}),
+        ...(row.settings.skill ? { skill: row.settings.skill } : {}),
+        ...(row.settings.instructions ? { instructions: row.settings.instructions } : {}),
+        verify,
+      },
+      signal,
+    );
 
     await verify();
 
@@ -334,33 +412,49 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
       // Dispatch `meet.agent.say` through the capability pipeline under the appointment mark so AX1 delegation lists
       // (`free`/`ask`/`never`), AX2 source re-checks, and `AUDIT_LOG` apply with zero bypass (AGH-001, AGH-011).
       const registry = options.capabilities();
-      if (!registry) throw new WorkspaceError("not_configured", "Capability pipeline is unavailable, so the agent cannot speak.");
-      const marked = withAppointment({
-        ...appointer,
-        actor: { id: delegation.appointedBy, name: hostName, kind: "person", agent: { id: delegation.agent.id, name: delegation.agent.name } },
-        scopes: ["read", "write"],
-        channel: "page",
-      }, delegation);
+      if (!registry)
+        throw new WorkspaceError("not_configured", "Capability pipeline is unavailable, so the agent cannot speak.");
+      const marked = withAppointment(
+        {
+          ...appointer,
+          actor: {
+            id: delegation.appointedBy,
+            name: hostName,
+            kind: "person",
+            agent: { id: delegation.agent.id, name: delegation.agent.name },
+          },
+          scopes: ["read", "write"],
+          channel: "page",
+        },
+        delegation,
+      );
       const spokenContext = carryAppointment(marked, {
         ...marked,
         requestId: randomUUID(),
         correlationId: context.correlationId ?? context.requestId,
       });
-      const said = await registry.execute("meet.agent.say", {
-        call: input.call,
-        text: answerText,
-        ...(checked.length ? { sources: checked } : {}),
-        ...(revision ? { audience: revision } : {}),
-        ...(language ? { language } : {}),
-        answer: {
-          question,
-          askedBy: { id: context.actor.id, name: context.actor.name },
-          status,
-          citations,
-          ...(offeredOpenQuestion ? { offeredOpenQuestion: true } : {}),
+      const said = (await registry.execute(
+        "meet.agent.say",
+        {
+          call: input.call,
+          text: answerText,
+          ...(checked.length ? { sources: checked } : {}),
+          ...(revision ? { audience: revision } : {}),
+          ...(language ? { language } : {}),
+          answer: {
+            question,
+            askedBy: { id: context.actor.id, name: context.actor.name },
+            status,
+            citations,
+            ...(offeredOpenQuestion ? { offeredOpenQuestion: true } : {}),
+          },
         },
-      }, spokenContext, signal) as { utterance: string; answerId?: string };
-      const saved = said.answerId ? await repository.callAnswer(context.workspace, input.call, said.answerId) : undefined;
+        spokenContext,
+        signal,
+      )) as { utterance: string; answerId?: string };
+      const saved = said.answerId
+        ? await repository.callAnswer(context.workspace, input.call, said.answerId)
+        : undefined;
       if (saved) {
         if (input.noteIfUnknown && status === "unknown") {
           const noted = await noteOpenQuestion(context, { call: input.call, question, answerId: saved.id });
@@ -387,7 +481,12 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
       messageId = msg.id;
       await repository.atomically(async (store) => {
         await store.putMessage(msg);
-        await events?.publish(context, "meet.message.posted", { call: input.call, message: msg.id }, { subject: input.call });
+        await events?.publish(
+          context,
+          "meet.message.posted",
+          { call: input.call, message: msg.id },
+          { subject: input.call },
+        );
       });
     }
 
@@ -430,9 +529,15 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
         ? repository.callAnswers(context.workspace, input.call, { visibility: "private", privateFor: context.actor.id })
         : Promise.resolve([]),
     ]);
-    const answers = await Promise.all(publicRows.map(async (entry) => toAnswerView(entry, await filterCitationsForReader(context, entry.citations))));
+    const answers = await Promise.all(
+      publicRows.map(async (entry) => toAnswerView(entry, await filterCitationsForReader(context, entry.citations))),
+    );
     const privateAnswers = input.includePrivate
-      ? await Promise.all(privateRows.map(async (entry) => toAnswerView(entry, await filterCitationsForReader(context, entry.citations))))
+      ? await Promise.all(
+          privateRows.map(async (entry) =>
+            toAnswerView(entry, await filterCitationsForReader(context, entry.citations)),
+          ),
+        )
       : undefined;
     return {
       answers,
@@ -453,7 +558,11 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
       if (!current) return;
       if (message.author === current.delegation.agent.id) return;
       // Ignore messages authored by ANY agent participant in the call (hosting or attending; AGH-027).
-      const allAgents = await options.agents()?.list?.(context.workspace, callId).catch(() => []) ?? [];
+      const allAgents =
+        (await options
+          .agents()
+          ?.list?.(context.workspace, callId)
+          .catch(() => [])) ?? [];
       if (allAgents.some((entry) => entry.participant.user.id === message.author)) return;
       const question = addressedInMessage(current.delegation.agent.name, message.text);
       if (!question) return;
@@ -485,7 +594,9 @@ export function createMeetAnswers(options: MeetAnswersOptions) {
     },
     {
       definition: callAgentCapabilities.noteOpenQuestion,
-      run: async (input, context) => ({ openQuestion: await noteOpenQuestion(context, input as { call: string; question: string; answerId?: string }) }),
+      run: async (input, context) => ({
+        openQuestion: await noteOpenQuestion(context, input as { call: string; question: string; answerId?: string }),
+      }),
     },
   ];
 

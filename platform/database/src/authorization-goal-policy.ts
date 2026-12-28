@@ -1,10 +1,10 @@
-import type { GoalInitiationMode } from "@open-workspace/core/projects";
 import type {
   ProjectInitiationPolicyRepository,
   StoredProjectInitiationPolicy,
 } from "@open-workspace/authorization-server/goal-policy-repository";
-import type { Migration } from "./schema/migration.ts";
+import type { GoalInitiationMode } from "@open-workspace/core/projects";
 import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import type { Migration } from "./schema/migration.ts";
 import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
 
 /*
@@ -61,9 +61,7 @@ function toStored(row: PolicyRow): StoredProjectInitiationPolicy {
 }
 
 export function sqliteProjectInitiationPolicy(database: SqliteDatabase): ProjectInitiationPolicyRepository {
-  const selectStmt = database.prepare(
-    "SELECT * FROM authorization_goal_initiation_policy WHERE workspace_id = ?",
-  );
+  const selectStmt = database.prepare("SELECT * FROM authorization_goal_initiation_policy WHERE workspace_id = ?");
   const upsertStmt = database.prepare(
     `INSERT INTO authorization_goal_initiation_policy
       (workspace_id, mode, group_ids_json, department_ids_json, user_ids_json, updated_by, updated_at, version)
@@ -78,56 +76,62 @@ export function sqliteProjectInitiationPolicy(database: SqliteDatabase): Project
       version = excluded.version`,
   );
 
-  return sqliteRepositoryOf<ProjectInitiationPolicyRepository>(database, {
-    get: (workspaceId) => {
-      const row = selectStmt.get(workspaceId) as PolicyRow | undefined;
-      return row ? toStored(row) : undefined;
+  return sqliteRepositoryOf<ProjectInitiationPolicyRepository>(
+    database,
+    {
+      get: (workspaceId) => {
+        const row = selectStmt.get(workspaceId) as PolicyRow | undefined;
+        return row ? toStored(row) : undefined;
+      },
+      put: (record, expectedVersion) => {
+        const existing = selectStmt.get(record.workspaceId) as PolicyRow | undefined;
+        const currentVersion = existing ? Number(existing.version) : 0;
+        if (expectedVersion !== undefined && currentVersion !== expectedVersion) {
+          throw new Error(`GOAL_POLICY_VERSION_CONFLICT:${currentVersion}`);
+        }
+        const nextVersion = currentVersion + 1;
+        upsertStmt.run(
+          record.workspaceId,
+          record.mode,
+          record.groupIdsJson,
+          record.departmentIdsJson,
+          record.userIdsJson,
+          record.updatedBy,
+          record.updatedAt,
+          nextVersion,
+        );
+        return { ...record, version: nextVersion };
+      },
     },
-    put: (record, expectedVersion) => {
-      const existing = selectStmt.get(record.workspaceId) as PolicyRow | undefined;
-      const currentVersion = existing ? Number(existing.version) : 0;
-      if (expectedVersion !== undefined && currentVersion !== expectedVersion) {
-        throw new Error(`GOAL_POLICY_VERSION_CONFLICT:${currentVersion}`);
-      }
-      const nextVersion = currentVersion + 1;
-      upsertStmt.run(
-        record.workspaceId,
-        record.mode,
-        record.groupIdsJson,
-        record.departmentIdsJson,
-        record.userIdsJson,
-        record.updatedBy,
-        record.updatedAt,
-        nextVersion,
-      );
-      return { ...record, version: nextVersion };
-    },
-  }, { joins: true });
+    { joins: true },
+  );
 }
 
 export function postgresProjectInitiationPolicy(database: PostgresDatabase): ProjectInitiationPolicyRepository {
-  return pgRepositoryOf<ProjectInitiationPolicyRepository>(database, {
-    get: async (on, workspaceId) => {
-      const res = await on.query<PolicyRow>(
-        "SELECT * FROM authorization_goal_initiation_policy WHERE workspace_id = $1",
-        [workspaceId],
-      );
-      const row = res.rows[0];
-      return row ? toStored(row) : undefined;
-    },
-    put: async (on, record, expectedVersion) => {
-      const existingRes = await on.query<PolicyRow>(
-        "SELECT * FROM authorization_goal_initiation_policy WHERE workspace_id = $1 FOR UPDATE",
-        [record.workspaceId],
-      );
-      const existing = existingRes.rows[0];
-      const currentVersion = existing ? Number(existing.version) : 0;
-      if (expectedVersion !== undefined && currentVersion !== expectedVersion) {
-        throw new Error(`GOAL_POLICY_VERSION_CONFLICT:${currentVersion}`);
-      }
-      const nextVersion = currentVersion + 1;
-      await on.query(
-        `INSERT INTO authorization_goal_initiation_policy
+  return pgRepositoryOf<ProjectInitiationPolicyRepository>(
+    database,
+    {
+      get: async (on, workspaceId) => {
+        const res = await on.query<PolicyRow>(
+          "SELECT * FROM authorization_goal_initiation_policy WHERE workspace_id = $1",
+          [workspaceId],
+        );
+        const row = res.rows[0];
+        return row ? toStored(row) : undefined;
+      },
+      put: async (on, record, expectedVersion) => {
+        const existingRes = await on.query<PolicyRow>(
+          "SELECT * FROM authorization_goal_initiation_policy WHERE workspace_id = $1 FOR UPDATE",
+          [record.workspaceId],
+        );
+        const existing = existingRes.rows[0];
+        const currentVersion = existing ? Number(existing.version) : 0;
+        if (expectedVersion !== undefined && currentVersion !== expectedVersion) {
+          throw new Error(`GOAL_POLICY_VERSION_CONFLICT:${currentVersion}`);
+        }
+        const nextVersion = currentVersion + 1;
+        await on.query(
+          `INSERT INTO authorization_goal_initiation_policy
           (workspace_id, mode, group_ids_json, department_ids_json, user_ids_json, updated_by, updated_at, version)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          ON CONFLICT (workspace_id) DO UPDATE SET
@@ -138,18 +142,20 @@ export function postgresProjectInitiationPolicy(database: PostgresDatabase): Pro
           updated_by = EXCLUDED.updated_by,
           updated_at = EXCLUDED.updated_at,
           version = EXCLUDED.version`,
-        [
-          record.workspaceId,
-          record.mode,
-          record.groupIdsJson,
-          record.departmentIdsJson,
-          record.userIdsJson,
-          record.updatedBy,
-          record.updatedAt,
-          nextVersion,
-        ],
-      );
-      return { ...record, version: nextVersion };
+          [
+            record.workspaceId,
+            record.mode,
+            record.groupIdsJson,
+            record.departmentIdsJson,
+            record.userIdsJson,
+            record.updatedBy,
+            record.updatedAt,
+            nextVersion,
+          ],
+        );
+        return { ...record, version: nextVersion };
+      },
     },
-  }, { joins: true });
+    { joins: true },
+  );
 }

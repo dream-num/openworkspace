@@ -1,10 +1,10 @@
 import type { IDisposable, Univer } from "@univerjs/core";
-import type { FWorkbook } from "@univerjs/sheets/facade";
 import { CellValueType, InterceptorEffectEnum, toDisposable } from "@univerjs/core";
 import { FormulaDataModel } from "@univerjs/engine-formula";
 import { IRenderManagerService } from "@univerjs/engine-render";
 import { INTERCEPTOR_POINT, SheetInterceptorService } from "@univerjs/sheets";
 import { SheetSkeletonManagerService } from "@univerjs/sheets-ui";
+import type { FWorkbook } from "@univerjs/sheets/facade";
 
 /** Show formulas in this comparison workbook without changing its data or recalculating values. */
 export function registerFormulaTextDisplay(univer: Univer, workbook: FWorkbook): IDisposable {
@@ -32,12 +32,7 @@ export function registerFormulaTextDisplay(univer: Univer, workbook: FWorkbook):
     priority: 0,
     handler: (cell, location, next) => {
       if (cell == null || location.unitId !== unitId) return next(cell);
-      const formula = formulas.getFormulaStringByCell(
-        location.row,
-        location.col,
-        location.subUnitId,
-        location.unitId,
-      );
+      const formula = formulas.getFormulaStringByCell(location.row, location.col, location.subUnitId, location.unitId);
       return next(formula ? { ...cell, t: CellValueType.STRING, v: formula, p: null } : cell);
     },
   });

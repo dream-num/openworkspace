@@ -8,7 +8,20 @@ import {
   type ReactNode,
   type UIEvent,
 } from "react";
+import { useUnitComparisonViewerMessages } from "../i18n/messages.js";
+import { DiffSidebarCollapseButton, DiffSidebarRail } from "../shared/diff-sidebar-rail.js";
+import { ComparisonPageTabs } from "../shared/scope-tabs.js";
+import { shouldClearDiffSidebarSelection } from "../shared/sidebar-selection.js";
+import { structuralDiffItemLabel } from "../shared/structural-diff-item-label.js";
+import {
+  baseTableIdOfDiffItem,
+  filterBaseTableDiffItems,
+  type UnitStructuralDiffItem,
+  type UnitStructuralDiffKind,
+} from "../shared/structural-diff.js";
+import { useEnsureSelectedDiffVisible } from "../shared/use-ensure-selected-diff-visible.js";
 import { Badge } from "../ui/badge.js";
+import { cn } from "../ui/cn.js";
 import {
   buildBaseDiffGridLayout,
   baseDiffFieldLabel,
@@ -20,19 +33,6 @@ import {
   type BaseDiffRecord,
   type BaseTableDiff,
 } from "./base-table-diff.js";
-import {
-  baseTableIdOfDiffItem,
-  filterBaseTableDiffItems,
-  type UnitStructuralDiffItem,
-  type UnitStructuralDiffKind,
-} from "../shared/structural-diff.js";
-import { cn } from "../ui/cn.js";
-import { useUnitComparisonViewerMessages } from "../i18n/messages.js";
-import { ComparisonPageTabs } from "../shared/scope-tabs.js";
-import { DiffSidebarCollapseButton, DiffSidebarRail } from "../shared/diff-sidebar-rail.js";
-import { shouldClearDiffSidebarSelection } from "../shared/sidebar-selection.js";
-import { useEnsureSelectedDiffVisible } from "../shared/use-ensure-selected-diff-visible.js";
-import { structuralDiffItemLabel } from "../shared/structural-diff-item-label.js";
 
 export function BaseTableDiffViewer(input: {
   readonly items: readonly UnitStructuralDiffItem[];
@@ -84,7 +84,7 @@ export function BaseTableDiffViewer(input: {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-muted/30 p-2">
       <div
         className={cn(
-          "grid h-full min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-border shadow-xs oc-layout",
+          "oc-layout grid h-full min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-border shadow-xs",
           sidebarCollapsed ? "grid-cols-[44px_minmax(0,1fr)]" : "grid-cols-[220px_minmax(0,1fr)]",
         )}
       >
@@ -166,10 +166,7 @@ function BaseDiffPanes(input: {
     status: table.status,
   }));
   return (
-    <div
-      className="grid min-h-0 grid-cols-2 gap-px bg-border oc-pair"
-      data-testid="base-diff-panes"
-    >
+    <div className="oc-pair grid min-h-0 grid-cols-2 gap-px bg-border" data-testid="base-diff-panes">
       <BaseDiffPane
         activeTable={input.activeTable}
         activeTableId={input.activeTableId}
@@ -220,18 +217,15 @@ function BaseDiffPane(input: {
       <header className="flex min-w-0 items-center justify-between gap-3 border-b border-border bg-card px-4">
         {input.sourceControl ?? (
           <div className="grid min-w-0 gap-0.5">
-            <span className="text-[9px] font-bold uppercase tracking-[0.09em] text-muted-foreground">
+            <span className="text-[9px] font-bold tracking-[0.09em] text-muted-foreground uppercase">
               {messages.side[input.side]}
             </span>
-            <span
-              className="truncate text-[12px] font-semibold text-foreground"
-              title={input.label}
-            >
+            <span className="truncate text-[12px] font-semibold text-foreground" title={input.label}>
               {input.label}
             </span>
           </div>
         )}
-        <span className="rounded-full border border-border bg-muted/55 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+        <span className="rounded-full border border-border bg-muted/55 px-2 py-1 text-[9px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
           {messages.readOnly}
         </span>
       </header>
@@ -274,19 +268,11 @@ function BaseRawTableGrid(input: {
         data-grid-width={layout.totalWidth}
         data-testid={`base-raw-diff-${input.side}`}
       >
-        <div className="sticky left-0 top-0 z-30 grid h-10 place-items-center border-b border-r border-border bg-muted/85 font-bold text-muted-foreground backdrop-blur-sm">
-          <span
-            aria-hidden="true"
-            className="size-3.5 rounded-[4px] border border-border bg-card/85 shadow-sm"
-          />
+        <div className="sticky top-0 left-0 z-30 grid h-10 place-items-center border-r border-b border-border bg-muted/85 font-bold text-muted-foreground backdrop-blur-sm">
+          <span aria-hidden="true" className="size-3.5 rounded-[4px] border border-border bg-card/85 shadow-sm" />
         </div>
         {input.table.fields.map((field) => (
-          <BaseFieldHeader
-            key={field.id}
-            field={field}
-            selectedItem={input.selectedItem}
-            side={input.side}
-          />
+          <BaseFieldHeader key={field.id} field={field} selectedItem={input.selectedItem} side={input.side} />
         ))}
         {input.table.records.map((record, index) => (
           <BaseRecordRow
@@ -313,14 +299,13 @@ function BaseFieldHeader(input: {
   const label = baseDiffFieldLabel(input.field, input.side);
   const fieldType = getBaseFieldType(input.field, input.side);
   const status = sideStatus(input.field.left, input.field.right, input.field.status, input.side);
-  const emphasized =
-    input.selectedItem?.entityType === "field" && input.selectedItem.stableId === input.field.id;
+  const emphasized = input.selectedItem?.entityType === "field" && input.selectedItem.stableId === input.field.id;
   return (
     <div
       className={cn(
-        "sticky top-0 z-20 flex h-10 min-w-0 items-center border-b border-r border-border bg-muted/85 px-3 font-semibold text-foreground backdrop-blur-sm",
+        "sticky top-0 z-20 flex h-10 min-w-0 items-center border-r border-b border-border bg-muted/85 px-3 font-semibold text-foreground backdrop-blur-sm",
         toneClass(status, emphasized),
-        field === null && "italic text-muted-foreground",
+        field === null && "text-muted-foreground italic",
       )}
       title={field === null ? messages.notPresent : label}
     >
@@ -350,19 +335,14 @@ function BaseRecordRow(input: {
   readonly side: "left" | "right";
 }): ReactElement {
   const messages = useUnitComparisonViewerMessages();
-  const rowStatus = sideStatus(
-    input.record.left,
-    input.record.right,
-    input.record.status,
-    input.side,
-  );
+  const rowStatus = sideStatus(input.record.left, input.record.right, input.record.status, input.side);
   const recordEmphasized =
     input.selectedItem?.entityType === "record" && input.selectedItem.stableId === input.record.id;
   return (
     <>
       <div
         className={cn(
-          "sticky left-0 z-10 grid min-h-9 place-items-center border-b border-r border-border bg-muted/70 font-semibold tabular-nums text-muted-foreground",
+          "sticky left-0 z-10 grid min-h-9 place-items-center border-r border-b border-border bg-muted/70 font-semibold text-muted-foreground tabular-nums",
           toneClass(rowStatus, recordEmphasized),
         )}
         title={`${input.record.label} · ${input.record.id}`}
@@ -372,21 +352,17 @@ function BaseRecordRow(input: {
       {input.fields.map((field) => {
         const cell = getBaseDiffCell({ field, record: input.record, side: input.side });
         const cellEmphasized =
-          input.selectedItem?.entityType === "cell" &&
-          input.selectedItem.stableId === `${input.record.id}:${field.id}`;
+          input.selectedItem?.entityType === "cell" && input.selectedItem.stableId === `${input.record.id}:${field.id}`;
         return (
           <div
             key={`${input.record.id}:${field.id}`}
             className={cn(
-              "flex min-h-9 min-w-0 items-center border-b border-r border-border bg-card px-3 leading-4 text-foreground",
+              "flex min-h-9 min-w-0 items-center border-r border-b border-border bg-card px-3 leading-4 text-foreground",
               toneClass(cell.status, cellEmphasized),
               !cell.present &&
                 "bg-[repeating-linear-gradient(135deg,transparent,transparent_6px,color-mix(in_srgb,currentColor_7%,transparent)_6px,color-mix(in_srgb,currentColor_7%,transparent)_12px)]",
             )}
-            title={
-              cell.displayValue ||
-              (cell.present ? messages.sheetTree.emptyText : messages.notPresent)
-            }
+            title={cell.displayValue || (cell.present ? messages.sheetTree.emptyText : messages.notPresent)}
           >
             <BaseCellContent cell={cell} field={field} side={input.side} />
           </div>
@@ -402,7 +378,7 @@ function BaseCellContent(input: {
   readonly side: "left" | "right";
 }): ReactElement {
   const messages = useUnitComparisonViewerMessages();
-  if (!input.cell.present) return <span className="truncate italic text-muted-foreground">—</span>;
+  if (!input.cell.present) return <span className="truncate text-muted-foreground italic">—</span>;
   const fieldType = getBaseFieldType(input.field, input.side);
   if (fieldType === "checkbox") {
     const checked = input.cell.value === true;
@@ -466,12 +442,7 @@ function BaseCellContent(input: {
   }
   const linked = fieldType === "link" || fieldType === "email" || fieldType === "phone";
   return (
-    <span
-      className={cn(
-        "truncate",
-        linked && "text-primary underline decoration-primary/30 underline-offset-2",
-      )}
-    >
+    <span className={cn("truncate", linked && "text-primary underline decoration-primary/30 underline-offset-2")}>
       {input.cell.displayValue}
     </span>
   );
@@ -491,8 +462,7 @@ function fieldTypeGlyph(fieldType: string): string {
   if (fieldType === "link" || fieldType === "recordLink") return "↗";
   if (fieldType === "email") return "@";
   if (fieldType === "person" || fieldType === "createdBy" || fieldType === "updatedBy") return "●";
-  if (fieldType === "singleSelect" || fieldType === "multiSelect" || fieldType === "group")
-    return "◆";
+  if (fieldType === "singleSelect" || fieldType === "multiSelect" || fieldType === "group") return "◆";
   if (fieldType === "attachment") return "▣";
   return "T";
 }
@@ -526,7 +496,7 @@ function BaseDiffSidebar(input: {
     >
       <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-3 text-xs font-semibold">
         <div className="grid gap-0.5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+          <span className="text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
             {messages.changes}
           </span>
           <span className="text-[13px] text-foreground">{messages.rawTableData}</span>
@@ -536,9 +506,7 @@ function BaseDiffSidebar(input: {
           <DiffSidebarCollapseButton label={messages.rawTableData} onCollapse={input.onCollapse} />
         </div>
       </div>
-      <p className="mb-3 mt-0 text-[10px] leading-4 text-muted-foreground">
-        {messages.baseAlignmentHint}
-      </p>
+      <p className="mt-0 mb-3 text-[10px] leading-4 text-muted-foreground">{messages.baseAlignmentHint}</p>
       <div className="space-y-1.5">
         {input.items.map((item) => (
           <button
@@ -546,10 +514,9 @@ function BaseDiffSidebar(input: {
             aria-pressed={input.selectedItemId === item.id}
             data-diff-sidebar-selected={input.selectedItemId === item.id ? "true" : undefined}
             className={cn(
-              "block w-full rounded-lg border px-2.5 py-2 text-left text-[11px] leading-4 outline-none transition-[border-color,background,box-shadow,transform] hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring",
+              "block w-full rounded-lg border px-2.5 py-2 text-left text-[11px] leading-4 transition-[border-color,background,box-shadow,transform] outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-ring",
               toneClass(item.kind),
-              input.selectedItemId === item.id &&
-                "ring-2 ring-ring ring-offset-1 ring-offset-background",
+              input.selectedItemId === item.id && "ring-2 ring-ring ring-offset-1 ring-offset-background",
             )}
             type="button"
             onClick={() => input.onSelect(item)}
@@ -593,10 +560,7 @@ function toneClass(status: UnitStructuralDiffKind | null, emphasized = false): s
   return "";
 }
 
-function isVisibleBaseDiffItem(
-  item: UnitStructuralDiffItem,
-  tables: readonly BaseTableDiff[],
-): boolean {
+function isVisibleBaseDiffItem(item: UnitStructuralDiffItem, tables: readonly BaseTableDiff[]): boolean {
   if (item.category.startsWith("view:")) return false;
   if (!item.category.startsWith("field:")) return true;
   const table = tables.find((candidate) => candidate.id === baseTableIdOfDiffItem(item));
@@ -613,8 +577,8 @@ function itemDisplayLabel(item: UnitStructuralDiffItem, tables: readonly BaseTab
     return table.records.find((record) => record.id === item.stableId)?.label ?? item.label;
   }
   if (item.entityType === "cell") {
-    const field = table.fields.find(candidate => item.stableId.endsWith(`:${candidate.id}`));
-    const record = field && table.records.find(candidate => `${candidate.id}:${field.id}` === item.stableId);
+    const field = table.fields.find((candidate) => item.stableId.endsWith(`:${candidate.id}`));
+    const record = field && table.records.find((candidate) => `${candidate.id}:${field.id}` === item.stableId);
     if (field && record) return `${record.label} · ${field.label}`;
   }
   return table.label;

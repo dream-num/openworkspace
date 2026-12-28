@@ -18,15 +18,25 @@ test("a private brief links a resolution to its source and shows a later recurre
   const update = { ...old, href: "#b", text: "Payment gateway risk resolved.", at: 2 };
   const other = { ...old, href: "#c", text: "Search cluster risk is high." };
   const signals = projectSignals([update, old, other], [{ index: 1, kind: "risk", text: "Stale" }]);
-  assert.deepEqual(signals.map(s => [s.kind, s.href]), [["progress", "#b"], ["risk", "#c"]]);
+  assert.deepEqual(
+    signals.map((s) => [s.kind, s.href]),
+    [
+      ["progress", "#b"],
+      ["risk", "#c"],
+    ],
+  );
   assert.equal(signals[0].evidence?.href, "#a");
   const again = projectSignals([old, update, { ...old, at: 3, href: "#d" }]);
   assert.equal(again.length, 1);
   assert.equal(again[0].evidence?.relation, "reopens");
   assert.equal(again[0].kind, "risk");
-  for (const change of [{ room: "elsewhere" }, { text: "Payment gateway risk resolved?" },
-    { text: "Risk resolved." }, { text: "Payment gateway risk resolved, but still blocked." }]) {
-    assert.ok(projectSignals([old, { ...update, ...change }]).some(row => row.href === old.href));
+  for (const change of [
+    { room: "elsewhere" },
+    { text: "Payment gateway risk resolved?" },
+    { text: "Risk resolved." },
+    { text: "Payment gateway risk resolved, but still blocked." },
+  ]) {
+    assert.ok(projectSignals([old, { ...update, ...change }]).some((row) => row.href === old.href));
   }
   assert.ok(!projectSignals([update])[0].evidence);
   const withFooter = [
@@ -46,7 +56,10 @@ test("a later concrete Chinese update supersedes the matching blocker only", () 
   assert.equal(result.evidence?.href, old.href);
   assert.equal(other, undefined);
   assert.ok(!("room" in result));
-  assert.equal(projectSignals([old, { ...update, text: "如果生产白名单已开通，延期风险已解除？" }]).at(-1)?.href, old.href);
+  assert.equal(
+    projectSignals([old, { ...update, text: "如果生产白名单已开通，延期风险已解除？" }]).at(-1)?.href,
+    old.href,
+  );
 });
 
 test("a second subject in the same update cannot retire an unrelated warning", () => {
@@ -60,8 +73,11 @@ test("a second subject in the same update cannot retire an unrelated warning", (
     const old = { room: "team", href: "#old", at: 1, text: warning };
     const update = { room: "team", href: "#new", at: 2, text: mixed };
     const signals = projectSignals([old, update]);
-    assert.deepEqual(signals.map(item => item.href), [update.href, old.href]);
-    assert.ok(signals.every(item => !item.evidence));
+    assert.deepEqual(
+      signals.map((item) => item.href),
+      [update.href, old.href],
+    );
+    assert.ok(signals.every((item) => !item.evidence));
   }
 });
 
@@ -73,7 +89,10 @@ test("reporting an unblocked task is progress, and only the matching warning can
   assert.equal(signal.evidence?.href, warning.href);
   assert.equal(other, undefined);
   const mixed = projectSignals([warning, { ...update, text: "权限已开通，回归通过，解除阻塞。" }]);
-  assert.deepEqual(mixed.map(item => item.kind), ["progress", "risk"]);
+  assert.deepEqual(
+    mixed.map((item) => item.kind),
+    ["progress", "risk"],
+  );
   for (const text of ["等确认后再解除阻塞。", "如果权限恢复，解除阻塞？", "数据迁移仍有风险，其他阻塞已解除。"]) {
     assert.equal(projectSignals([warning, { ...update, text }]).at(-1)?.href, warning.href);
   }

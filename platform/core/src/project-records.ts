@@ -1,5 +1,5 @@
-import type { JsonSchema } from "./capability.ts";
 import { isPinnedAnchor, pinnedAnchorSchema, type PinnedAnchor } from "./anchors.ts";
+import type { JsonSchema } from "./capability.ts";
 import { isPassageAnchorQuote, passageAnchorQuoteSchema, type PassageAnchorQuote } from "./knowledge.ts";
 import { externalRecordSchema, resourceRefSchema, type ExternalRecordReference, type ResourceRef } from "./resource.ts";
 
@@ -40,40 +40,19 @@ export interface DecisionProjectCounts {
   carryingOut: number;
 }
 
-export const DECISION_SOURCE_PATHS = [
-  "structured",
-  "model",
-  "outside_agent",
-  "manual",
-] as const;
+export const DECISION_SOURCE_PATHS = ["structured", "model", "outside_agent", "manual"] as const;
 export type DecisionSourcePath = (typeof DECISION_SOURCE_PATHS)[number];
 
-export const DECISION_SCOPES = [
-  "this_case_only",
-  "until_date",
-  "standing",
-] as const;
+export const DECISION_SCOPES = ["this_case_only", "until_date", "standing"] as const;
 export type DecisionScope = (typeof DECISION_SCOPES)[number];
 
-export const DECISION_REVERSIBILITIES = [
-  "reversible",
-  "costly_to_reverse",
-  "irreversible",
-] as const;
+export const DECISION_REVERSIBILITIES = ["reversible", "costly_to_reverse", "irreversible"] as const;
 export type DecisionReversibility = (typeof DECISION_REVERSIBILITIES)[number];
 
-export const AGENT_DECISION_MODES = [
-  "not_allowed",
-  "with_review",
-  "without_review",
-] as const;
+export const AGENT_DECISION_MODES = ["not_allowed", "with_review", "without_review"] as const;
 export type AgentDecisionMode = (typeof AGENT_DECISION_MODES)[number];
 
-export const RECOMMENDATION_ADOPTION_LABELS = [
-  "adopted",
-  "modified_then_adopted",
-  "not_adopted",
-] as const;
+export const RECOMMENDATION_ADOPTION_LABELS = ["adopted", "modified_then_adopted", "not_adopted"] as const;
 export type RecommendationAdoptionLabel = (typeof RECOMMENDATION_ADOPTION_LABELS)[number];
 
 export const DECISION_MATERIAL_KINDS = [
@@ -101,13 +80,7 @@ export const DECISION_ACTION_KINDS = [
 ] as const;
 export type DecisionActionKind = (typeof DECISION_ACTION_KINDS)[number];
 
-export const DECISION_EXECUTION_KINDS = [
-  "none",
-  "flow",
-  "approval_template",
-  "task_list",
-  "execution_plan",
-] as const;
+export const DECISION_EXECUTION_KINDS = ["none", "flow", "approval_template", "task_list", "execution_plan"] as const;
 export type DecisionExecutionKind = (typeof DECISION_EXECUTION_KINDS)[number];
 
 export const WATCH_CONDITION_KINDS = [
@@ -138,11 +111,7 @@ export const DECISION_RIGHTS_SUBJECT_KINDS = [
 ] as const;
 export type DecisionRightsSubjectKind = (typeof DECISION_RIGHTS_SUBJECT_KINDS)[number];
 
-export const DECISION_REVIEW_OUTCOMES = [
-  "kept",
-  "adjusted",
-  "reversed",
-] as const;
+export const DECISION_REVIEW_OUTCOMES = ["kept", "adjusted", "reversed"] as const;
 export type DecisionReviewOutcome = (typeof DECISION_REVIEW_OUTCOMES)[number];
 
 // ---------------------------------------------------------------------------
@@ -160,37 +129,17 @@ export const EVIDENCE_KINDS = [
 ] as const;
 export type EvidenceKind = (typeof EVIDENCE_KINDS)[number];
 
-export const STANCE_KINDS = [
-  "agree",
-  "disagree",
-  "agree_with_conditions",
-  "question",
-  "abstain",
-] as const;
+export const STANCE_KINDS = ["agree", "disagree", "agree_with_conditions", "question", "abstain"] as const;
 export type StanceKind = (typeof STANCE_KINDS)[number];
 
 /** The 4 quick-stance buttons offered on inline proposals in Chat, Office comments, and Minutes (E.15). */
-export const QUICK_STANCE_KINDS = [
-  "agree",
-  "disagree",
-  "agree_with_conditions",
-  "question",
-] as const;
+export const QUICK_STANCE_KINDS = ["agree", "disagree", "agree_with_conditions", "question"] as const;
 export type QuickStanceKind = (typeof QUICK_STANCE_KINDS)[number];
 
-export const EVIDENCE_ASSERTIONS = [
-  "stated",
-  "inferred",
-  "confirmed",
-  "rejected",
-] as const;
+export const EVIDENCE_ASSERTIONS = ["stated", "inferred", "confirmed", "rejected"] as const;
 export type EvidenceAssertion = (typeof EVIDENCE_ASSERTIONS)[number];
 
-export const PROVENANCE_ACTIVITY_KINDS = [
-  "person_act",
-  "extraction_run",
-  "outside_agent",
-] as const;
+export const PROVENANCE_ACTIVITY_KINDS = ["person_act", "extraction_run", "outside_agent"] as const;
 export type ProvenanceActivityKind = (typeof PROVENANCE_ACTIVITY_KINDS)[number];
 
 // ---------------------------------------------------------------------------
@@ -217,13 +166,7 @@ export const WORK_FAILURE_CLASSES = [
 ] as const;
 export type WorkFailureClass = (typeof WORK_FAILURE_CLASSES)[number];
 
-export const GRADED_OUTCOME_STATES = [
-  "sent",
-  "accepted",
-  "stored",
-  "completed_in_business_terms",
-  "unknown",
-] as const;
+export const GRADED_OUTCOME_STATES = ["sent", "accepted", "stored", "completed_in_business_terms", "unknown"] as const;
 export type GradedOutcomeState = (typeof GRADED_OUTCOME_STATES)[number];
 
 export const WORK_DRIVERS = ["workspace", "outside_system"] as const;
@@ -860,7 +803,10 @@ const unitInterval: JsonSchema = { type: "number", minimum: 0, maximum: 1 };
 const stringList: JsonSchema = { type: "array", items: nonempty };
 const freeObject: JsonSchema = { type: "object", additionalProperties: true };
 
-const closedObject = (properties: Record<string, JsonSchema>, required: string[] = Object.keys(properties)): JsonSchema => ({
+const closedObject = (
+  properties: Record<string, JsonSchema>,
+  required: string[] = Object.keys(properties),
+): JsonSchema => ({
   type: "object",
   additionalProperties: false,
   required,
@@ -1435,7 +1381,19 @@ export const decisionRightsRuleSchema: JsonSchema = closedObject(
     updatedAt: isoTimestamp,
     version: posInt,
   },
-  ["id", "workspaceId", "decisionTypeId", "priority", "condition", "deciders", "consulted", "informed", "createdAt", "updatedAt", "version"],
+  [
+    "id",
+    "workspaceId",
+    "decisionTypeId",
+    "priority",
+    "condition",
+    "deciders",
+    "consulted",
+    "informed",
+    "createdAt",
+    "updatedAt",
+    "version",
+  ],
 );
 
 export const resolvedDecisionRightsPersonSchema: JsonSchema = closedObject(
@@ -1462,7 +1420,17 @@ export const resolvedDecisionRightsSchema: JsonSchema = closedObject(
     callerMayDecide: { type: "boolean" },
     explanation: { type: "string" },
   },
-  ["decisionTypeId", "matchedRuleIds", "deciders", "consulted", "informed", "drivers", "agentDecision", "callerMayDecide", "explanation"],
+  [
+    "decisionTypeId",
+    "matchedRuleIds",
+    "deciders",
+    "consulted",
+    "informed",
+    "drivers",
+    "agentDecision",
+    "callerMayDecide",
+    "explanation",
+  ],
 );
 
 export const decisionReviewSchema: JsonSchema = closedObject(
@@ -1712,10 +1680,20 @@ const EVIDENCE_EXPLANATION_KEYS = [
 
 export function isOptionVersion(value: unknown): value is OptionVersion {
   if (!isPlainRecord(value) || !hasOnlyKeys(value, OPTION_VERSION_KEYS)) return false;
-  if (!isNonEmptyStr(value.id) || !isNonEmptyStr(value.optionId) || !isNonEmptyStr(value.summary) || !isIsoStr(value.createdAt)) {
+  if (
+    !isNonEmptyStr(value.id) ||
+    !isNonEmptyStr(value.optionId) ||
+    !isNonEmptyStr(value.summary) ||
+    !isIsoStr(value.createdAt)
+  ) {
     return false;
   }
-  if (typeof value.version !== "number" || !Number.isInteger(value.version) || !Number.isSafeInteger(value.version) || value.version < 1) {
+  if (
+    typeof value.version !== "number" ||
+    !Number.isInteger(value.version) ||
+    !Number.isSafeInteger(value.version) ||
+    value.version < 1
+  ) {
     return false;
   }
   if (value.risks !== undefined && !isStringArray(value.risks)) return false;
@@ -1729,7 +1707,15 @@ export function isOptionVersion(value: unknown): value is OptionVersion {
 export function isProvenanceActivity(value: unknown): value is ProvenanceActivity {
   if (!isPlainRecord(value) || !hasOnlyKeys(value, PROVENANCE_ACTIVITY_KEYS)) return false;
   if (!isProvenanceActivityKind(value.kind)) return false;
-  for (const field of ["actorId", "useId", "modelId", "releaseId", "agentId", "delegationId", "sourcePlatform"] as const) {
+  for (const field of [
+    "actorId",
+    "useId",
+    "modelId",
+    "releaseId",
+    "agentId",
+    "delegationId",
+    "sourcePlatform",
+  ] as const) {
     if (value[field] !== undefined && !isNonEmptyStr(value[field])) return false;
   }
   return true;
@@ -1741,8 +1727,11 @@ export function isEvidenceProvenance(value: unknown): value is EvidenceProvenanc
   if (!isEvidenceAssertion(value.assertion)) return false;
   if (!Array.isArray(value.wasDerivedFrom) || !value.wasDerivedFrom.every(isNonEmptyStr)) return false;
   if (
-    value.confidence !== undefined
-    && (typeof value.confidence !== "number" || !Number.isFinite(value.confidence) || value.confidence < 0 || value.confidence > 1)
+    value.confidence !== undefined &&
+    (typeof value.confidence !== "number" ||
+      !Number.isFinite(value.confidence) ||
+      value.confidence < 0 ||
+      value.confidence > 1)
   ) {
     return false;
   }
@@ -1771,8 +1760,11 @@ export function isEvidenceItem(value: unknown): value is EvidenceItem {
   if (value.stance !== undefined && !isStanceKind(value.stance)) return false;
   if (value.optionId !== undefined && !isNonEmptyStr(value.optionId)) return false;
   if (
-    value.optionVersion !== undefined
-    && (typeof value.optionVersion !== "number" || !Number.isInteger(value.optionVersion) || !Number.isSafeInteger(value.optionVersion) || value.optionVersion < 1)
+    value.optionVersion !== undefined &&
+    (typeof value.optionVersion !== "number" ||
+      !Number.isInteger(value.optionVersion) ||
+      !Number.isSafeInteger(value.optionVersion) ||
+      value.optionVersion < 1)
   ) {
     return false;
   }
@@ -1799,7 +1791,12 @@ export function isEvidenceExplanation(value: unknown): value is EvidenceExplanat
   if (!isNonEmptyStr(value.rootOriginId)) return false;
   if (!Array.isArray(value.lineageChain) || !value.lineageChain.every(isEvidenceItem)) return false;
   if (!Array.isArray(value.restatements) || !value.restatements.every(isEvidenceItem)) return false;
-  if (typeof value.independentCount !== "number" || !Number.isInteger(value.independentCount) || !Number.isSafeInteger(value.independentCount) || value.independentCount < 0) {
+  if (
+    typeof value.independentCount !== "number" ||
+    !Number.isInteger(value.independentCount) ||
+    !Number.isSafeInteger(value.independentCount) ||
+    value.independentCount < 0
+  ) {
     return false;
   }
   if (!Array.isArray(value.basis) || !value.basis.every((entry) => typeof entry === "string")) return false;

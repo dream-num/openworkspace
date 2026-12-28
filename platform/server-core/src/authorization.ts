@@ -1,8 +1,26 @@
-import type { AccessExplanation, AccessSetting, Action, FileCapabilities, Grant, ModuleSubjectKind, Role, SettingInEffect, Subject } from "@open-workspace/core/access";
-import type { GrantItem } from "@open-workspace/core/grant";
-import type { Part, PartChange, PartDecision, PartDraft, PartExplanation, PartGrant, PartKind } from "@open-workspace/core/parts";
+import type {
+  AccessExplanation,
+  AccessSetting,
+  Action,
+  FileCapabilities,
+  Grant,
+  ModuleSubjectKind,
+  Role,
+  SettingInEffect,
+  Subject,
+} from "@open-workspace/core/access";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { WorkspaceError } from "@open-workspace/core/errors";
+import type { GrantItem } from "@open-workspace/core/grant";
+import type {
+  Part,
+  PartChange,
+  PartDecision,
+  PartDraft,
+  PartExplanation,
+  PartGrant,
+  PartKind,
+} from "@open-workspace/core/parts";
 import type { ContentUse, ProtectedPlace } from "@open-workspace/core/protection";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AgentLimits } from "./agents.ts";
@@ -22,7 +40,15 @@ export interface AccessBoundary {
   /** A read that reveals availability while withholding the resource's details. */
   readScope?: "availability";
   /** Why the container supplied this role. It never grants access on its own. */
-  reviewSource?: "owner" | "membership" | "participant" | "assignment" | "approver" | "respondent" | "organization" | "parent";
+  reviewSource?:
+    | "owner"
+    | "membership"
+    | "participant"
+    | "assignment"
+    | "approver"
+    | "respondent"
+    | "organization"
+    | "parent";
   /** The caller is outside the container's policy, even if an old file grant still exists. */
   hidden?: boolean;
   actions?: Partial<Record<Action, boolean>>;
@@ -61,7 +87,12 @@ export interface PlacementRestrictions {
 }
 
 /** Where a resource sits: who owns it and the folders above it, nearest first. */
-export interface Placement { owner: string; parents: string[]; boundary?: AccessBoundary; restrictions?: PlacementRestrictions }
+export interface Placement {
+  owner: string;
+  parents: string[];
+  boundary?: AccessBoundary;
+  restrictions?: PlacementRestrictions;
+}
 
 /**
  * A set of people a module keeps, as a subject of grants (decision 0026): a grant to a Chat conversation reaches its
@@ -94,7 +125,9 @@ export interface ReviewCatalog {
 }
 
 /** Only internal, stable ids and display names. Never pass link credentials to an auditor. */
-export type ReviewPublications = (workspace: string) => Promise<import("@open-workspace/core/access-review").ReviewPublication[]>;
+export type ReviewPublications = (
+  workspace: string,
+) => Promise<import("@open-workspace/core/access-review").ReviewPublication[]>;
 
 export interface ResourceResolver {
   /** Additional candidates such as owned lists and assigned requests. The normal resolver must still allow each one. */
@@ -102,17 +135,33 @@ export interface ResourceResolver {
   /** The operations this application exposes on this kind of resource, using its normal authorization answers. */
   reviewActions?: readonly Action[];
   /** Narrow the engine's answers when the operation also checks a source or a stricter role. */
-  reviewDecision?(context: ExecutionContext, id: string, decision: AccessExplanation): Promise<AccessExplanation | undefined>;
+  reviewDecision?(
+    context: ExecutionContext,
+    id: string,
+    decision: AccessExplanation,
+  ): Promise<AccessExplanation | undefined>;
   /** The same placements used for ordinary checks. Pass an id for a single resource with its ancestor names. */
-  reviewCatalog?(context: ExecutionContext, id: string | undefined, departments: string[] | undefined,
-    source: (type: string, id: string) => Promise<{ name?: string; owner?: string; role?: Role; capabilities?: FileCapabilities }>,
-    readable: (type: string) => Promise<string[]>, groups?: string[]): Promise<ReviewCatalog>;
+  reviewCatalog?(
+    context: ExecutionContext,
+    id: string | undefined,
+    departments: string[] | undefined,
+    source: (
+      type: string,
+      id: string,
+    ) => Promise<{ name?: string; owner?: string; role?: Role; capabilities?: FileCapabilities }>,
+    readable: (type: string) => Promise<string[]>,
+    groups?: string[],
+  ): Promise<ReviewCatalog>;
   /** `<module>.<type>`, such as `drive.file`. */
   type: string;
   /** The placement of each of these resources of the organization that exists. */
   resolve(workspace: string, ids: string[], context: ExecutionContext): Promise<Map<string, Placement>>;
   /** The same resource for several readers in one event. An absent placement denies access. */
-  resolveReaders?(workspace: string, id: string, readers: ExecutionContext[]): Promise<Map<ExecutionContext, Placement>>;
+  resolveReaders?(
+    workspace: string,
+    id: string,
+    readers: ExecutionContext[],
+  ): Promise<Map<ExecutionContext, Placement>>;
   /** Direct grant and policy inputs can be read alongside placement for a resource without ancestors or creator defaults. */
   directReaderRules?: true;
 }
@@ -146,7 +195,9 @@ export interface CallerSearchTokens {
   readonly blockedLabels: readonly string[];
 }
 
-export type SearchTokenResolver = (resource: ResourceRef) => Promise<(SearchAclProjection & { parents?: string[] }) | undefined>;
+export type SearchTokenResolver = (
+  resource: ResourceRef,
+) => Promise<(SearchAclProjection & { parents?: string[] }) | undefined>;
 
 export interface Authorization {
   /** Resource-specific audiences, supplemented with grants on the resource and its parents. */
@@ -158,7 +209,13 @@ export interface Authorization {
   indexTokensFor?(resource: ResourceRef): Promise<SearchAclProjection>;
   callerTokensFor?(context: ExecutionContext): Promise<CallerSearchTokens>;
   /** The caller supplies the parent grant's organization. Test the item's act, lifetime and current resource placement. */
-  grantCovers?(context: ExecutionContext, grant: GrantItem, workspace: string, act: string, target: ResourceRef): Promise<boolean>;
+  grantCovers?(
+    context: ExecutionContext,
+    grant: GrantItem,
+    workspace: string,
+    act: string,
+    target: ResourceRef,
+  ): Promise<boolean>;
   register(resolver: ResourceResolver): void;
   registerPublications?(read: ReviewPublications): void;
   /** Checks may join an existing workspace transaction through this scope when the provider supports it. */
@@ -182,7 +239,12 @@ export interface Authorization {
    * The reach of many resources of one type at once, for a list (AUTH-09): only those the caller has a role on are
    * in the answer. `placements` is what the caller resolved already, to spare a second read.
    */
-  reach(context: ExecutionContext, type: string, placements: Map<string, Placement>, options?: { listDirectSubjects: boolean }): Promise<Map<string, Reach>>;
+  reach(
+    context: ExecutionContext,
+    type: string,
+    placements: Map<string, Placement>,
+    options?: { listDirectSubjects: boolean },
+  ): Promise<Map<string, Reach>>;
   explain(context: ExecutionContext, resource: ResourceRef): Promise<AccessExplanation>;
   /** Who has access and the settings in effect. Needs `list_access`; the caller's own part is in `explain`. */
   access(context: ExecutionContext, resource: ResourceRef): Promise<AccessList>;
@@ -196,11 +258,19 @@ export interface Authorization {
    * tells nobody what they could not list. Joins a transaction under `withTransactionReads` like any check. Optional,
    * for implementations made before it.
    */
-  gains?(context: ExecutionContext, resource: ResourceRef, before: Placement, after: Placement): Promise<AudienceGain[]>;
+  gains?(
+    context: ExecutionContext,
+    resource: ResourceRef,
+    before: Placement,
+    after: Placement,
+  ): Promise<AudienceGain[]>;
   /** Checks that a source may be exported and shared with the audiences of these resources, without changing any grants. */
   checkPublication?(context: ExecutionContext, source: ResourceRef, audiences: ResourceRef[]): Promise<void>;
   /** An opaque revision of the audience and the subjects whose access lists the caller is allowed to see. */
-  publicationAudience?(context: ExecutionContext, audiences: ResourceRef[]): Promise<{ revision: string; subjects: Subject[]; inherited: boolean }>;
+  publicationAudience?(
+    context: ExecutionContext,
+    audiences: ResourceRef[],
+  ): Promise<{ revision: string; subjects: Subject[]; inherited: boolean }>;
   /** For membership lifecycle providers only. Includes direct assignments, never inherited access. */
   directAssignments?(workspace: string, type: string, userId: string): Promise<string[]>;
   withdrawAssignments?(context: ExecutionContext, type: string, userId: string, resourceId?: string): Promise<void>;
@@ -209,7 +279,13 @@ export interface Authorization {
   /** Removes a subject's direct role: `manage_access`, or one's own. */
   revoke(context: ExecutionContext, resource: ResourceRef, subject: Subject): Promise<AccessList>;
   /** Changes a setting of the resource: `manage_access`, within the folders' ceilings and the organization's policy. */
-  setSetting(context: ExecutionContext, resource: ResourceRef, key: AccessSetting, value: Role, expectedVersion: number): Promise<AccessList>;
+  setSetting(
+    context: ExecutionContext,
+    resource: ResourceRef,
+    key: AccessSetting,
+    value: Role,
+    expectedVersion: number,
+  ): Promise<AccessList>;
   /**
    * For the organization's owners and administrators, from Admin (W13, ADM-03): who has access to any resource of
    * theirs and its settings in effect, without a role on it. Managing is not reading: none of these opens it.
@@ -219,12 +295,24 @@ export interface Authorization {
    * An administrator's value for a setting, within the folders' ceilings and the organization's policy, and a lock
    * the resource's managers cannot lift: a reason locks it, `null` lifts the lock, `undefined` leaves it as it is.
    */
-  administerSetting(context: ExecutionContext, resource: ResourceRef, key: AccessSetting, value: Role, expectedVersion: number, lock?: string | null): Promise<AccessList>;
+  administerSetting(
+    context: ExecutionContext,
+    resource: ResourceRef,
+    key: AccessSetting,
+    value: Role,
+    expectedVersion: number,
+    lock?: string | null,
+  ): Promise<AccessList>;
   /** An administrator gives a subject a role, as a manager would, with no role on the resource themselves: to add a manager, say. */
   administerGrant(context: ExecutionContext, resource: ResourceRef, subject: Subject, role: Role): Promise<AccessList>;
   /** An administrator removes a subject's direct role, as a manager would. */
   /** Drive clears a new owner's redundant named grant after a handover without revoking access in a restored backup. */
-  administerRevoke(context: ExecutionContext, resource: ResourceRef, subject: Subject, reason?: "ownership-transfer"): Promise<AccessList>;
+  administerRevoke(
+    context: ExecutionContext,
+    resource: ResourceRef,
+    subject: Subject,
+    reason?: "ownership-transfer",
+  ): Promise<AccessList>;
   /**
    * What a subject was given a role on by name, across every type of resource, for the organization's owners and
    * administrators: what a service account reaches, as Admin lists it (decision 0056). Names and ids only: none of
@@ -274,9 +362,20 @@ export interface Authorization {
   /** Changes a part's name, line or detail: managing it, which its maker and the parent's owner and managers do. */
   changePart?(context: ExecutionContext, part: ResourceRef, change: PartChange): Promise<Part>;
   /** The parts of a parent, or those of these ids: `read` on the parent. Parts not in its content are left out unless asked for. */
-  partsOf?(context: ExecutionContext, type: string, parent: string, options?: { ids?: string[]; removed?: boolean }): Promise<Part[]>;
+  partsOf?(
+    context: ExecutionContext,
+    type: string,
+    parent: string,
+    options?: { ids?: string[]; removed?: boolean },
+  ): Promise<Part[]>;
   /** What the caller may do with each of these ids under the parent, for the actions asked: one read for all of them. */
-  decideParts?(context: ExecutionContext, type: string, parent: string, ids: string[], actions: string[]): Promise<Map<string, PartDecision>>;
+  decideParts?(
+    context: ExecutionContext,
+    type: string,
+    parent: string,
+    ids: string[],
+    actions: string[],
+  ): Promise<Map<string, PartDecision>>;
   /** Refuses unless the caller may do the action with the part, naming the part and what drew the line. */
   checkPart?(context: ExecutionContext, part: ResourceRef, action: string): Promise<PartDecision>;
   explainPart?(context: ExecutionContext, part: ResourceRef): Promise<PartExplanation>;
@@ -296,7 +395,13 @@ export interface Authorization {
    * others out of it, so that a version restored or an undo keeps them. With `adding`, as before a change that binds
    * some is taken, the others stay as they are. `by` is who made the change.
    */
-  boundParts?(workspace: string, type: string, parent: string, bound: string[], options?: { adding?: boolean; by?: ExecutionContext }): Promise<void>;
+  boundParts?(
+    workspace: string,
+    type: string,
+    parent: string,
+    bound: string[],
+    options?: { adding?: boolean; by?: ExecutionContext },
+  ): Promise<void>;
   /**
    * For the module that owns the content, when a parent's content holds parts that are not the parent's: makes a part
    * of it for each. Content new to the parent, a copy's or an import's, gets a new id for each, with the line of the
@@ -305,8 +410,13 @@ export interface Authorization {
    * whom the original names is not the copy's audience. A part the parent has already stays as it is, and takes the name
    * the content gives it when it has none. Answers each part's id now, by the id the content holds.
    */
-  adoptParts?(workspace: string, type: string, parent: string, found: { id: string; kind: string; name?: string; line?: Part["line"]; detail?: Record<string, unknown> }[],
-    options: { by: string; names?: string; keep?: boolean }): Promise<Map<string, string>>;
+  adoptParts?(
+    workspace: string,
+    type: string,
+    parent: string,
+    found: { id: string; kind: string; name?: string; line?: Part["line"]; detail?: Record<string, unknown> }[],
+    options: { by: string; names?: string; keep?: boolean },
+  ): Promise<Map<string, string>>;
 }
 
 export const AUTHORIZATION = token<Authorization>("workspace.authorization", "who may do what to which resource");

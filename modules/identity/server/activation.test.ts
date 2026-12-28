@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import fastify from "fastify";
 import {
   accountCapabilities,
   accountEvents,
@@ -21,6 +20,7 @@ import type { ConfigurationService } from "@open-workspace/server-core/config/se
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { OutboundMail, OutboundMessage } from "@open-workspace/server-core/outbound-mail";
+import fastify from "fastify";
 import {
   ACTIVATION_CODE_ALPHABET,
   activationService,
@@ -30,7 +30,6 @@ import {
 } from "./activation.ts";
 import type { AppsRepository } from "./apps-repository.ts";
 import { softwareAuthenticator } from "./authenticator.ts";
-import { sampleAccess } from "./sample-access.ts";
 import { ownAccounts } from "./own-accounts.ts";
 import type {
   AccountsRepository,
@@ -40,6 +39,7 @@ import type {
   StoredPassword,
   StoredUserProfile,
 } from "./repository.ts";
+import { sampleAccess } from "./sample-access.ts";
 import type { StoredSsoProvider } from "./sso-repository.ts";
 
 const ORIGIN = "https://workspace.example";
@@ -114,7 +114,9 @@ function makeActivationHarness(options: ActivationHarnessOptions = {}) {
       const session = sessions.get(id);
       if (session) session.workspace = workspace;
     },
-    async verifiedAccounts() { return new Map<string, string[]>(); },
+    async verifiedAccounts() {
+      return new Map<string, string[]>();
+    },
     async identitiesOf() {
       return [];
     },
@@ -150,7 +152,9 @@ function makeActivationHarness(options: ActivationHarnessOptions = {}) {
     async putPassword(userId: string, hash: string, now: number, length?: number) {
       passwords.set(userId, { hash, changedAt: now, length });
     },
-    async removePassword(userId: string) { passwords.delete(userId); },
+    async removePassword(userId: string) {
+      passwords.delete(userId);
+    },
     async removeSessionsOf(userId: string) {
       for (const [id, session] of sessions) if (session.userId === userId) sessions.delete(id);
     },
@@ -262,8 +266,7 @@ function makeActivationHarness(options: ActivationHarnessOptions = {}) {
       }
       return result;
     },
-    people: async (_workspace: string, ids: string[]) =>
-      ids.map((id) => ({ id, name: users.get(id)?.name ?? id })),
+    people: async (_workspace: string, ids: string[]) => ids.map((id) => ({ id, name: users.get(id)?.name ?? id })),
   } as unknown as Memberships;
 
   const orgSettings = options.settings ?? {};
@@ -333,7 +336,7 @@ function makeActivationHarness(options: ActivationHarnessOptions = {}) {
   });
 
   const capMap = new Map<string, Capability>(activationSvc.capabilities.map((cap) => [cap.definition.id, cap]));
-  const call = <T,>(id: string, input: Record<string, unknown>, context: ExecutionContext) =>
+  const call = <T>(id: string, input: Record<string, unknown>, context: ExecutionContext) =>
     capMap.get(id)!.run(input, context) as Promise<T>;
 
   return {
@@ -346,7 +349,9 @@ function makeActivationHarness(options: ActivationHarnessOptions = {}) {
     memberships,
     samples: sampleAccess({ repository, memberships, configuration, events }),
     call,
-    advance: (ms: number) => { clock += ms; },
+    advance: (ms: number) => {
+      clock += ms;
+    },
   };
 }
 
@@ -393,25 +398,45 @@ test("issueActivationBatch enforces org membership & admin boundaries, stores on
 
   // Non-admin member refused.
   await assert.rejects(
-    () => call(accountCapabilities.issueActivationBatch.id, { items: [{ userId: "u-emp", email: "lin@acme.example" }] }, adminContext("org-a", "member")),
+    () =>
+      call(
+        accountCapabilities.issueActivationBatch.id,
+        { items: [{ userId: "u-emp", email: "lin@acme.example" }] },
+        adminContext("org-a", "member"),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
   );
 
   // Foreign-org user refused.
   await assert.rejects(
-    () => call(accountCapabilities.issueActivationBatch.id, { items: [{ userId: "u-foreign", email: "f@other.example" }] }, adminContext("org-a")),
+    () =>
+      call(
+        accountCapabilities.issueActivationBatch.id,
+        { items: [{ userId: "u-foreign", email: "f@other.example" }] },
+        adminContext("org-a"),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "not_found",
   );
 
   // Multi-org user refused.
   await assert.rejects(
-    () => call(accountCapabilities.issueActivationBatch.id, { items: [{ userId: "u-multi", email: "m@acme.example" }] }, adminContext("org-a")),
+    () =>
+      call(
+        accountCapabilities.issueActivationBatch.id,
+        { items: [{ userId: "u-multi", email: "m@acme.example" }] },
+        adminContext("org-a"),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
   );
 
   // Deployment administrator refused.
   await assert.rejects(
-    () => call(accountCapabilities.issueActivationBatch.id, { items: [{ userId: "u-depadmin", email: "da@acme.example" }] }, adminContext("org-a")),
+    () =>
+      call(
+        accountCapabilities.issueActivationBatch.id,
+        { items: [{ userId: "u-depadmin", email: "da@acme.example" }] },
+        adminContext("org-a"),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
   );
 
@@ -442,7 +467,11 @@ test("issueActivationBatch enforces org membership & admin boundaries, stores on
   assert.notEqual(stored.linkHash, linkToken);
 
   // List returns metadata only — never plaintext code, link, or hashes.
-  const listed = await call<{ activations: ActivationSummary[] }>(accountCapabilities.listActivations.id, {}, adminContext("org-a"));
+  const listed = await call<{ activations: ActivationSummary[] }>(
+    accountCapabilities.listActivations.id,
+    {},
+    adminContext("org-a"),
+  );
   assert.equal(listed.activations.length, 1);
   assert.equal(listed.activations[0].status, "pending");
   assert.equal("code" in listed.activations[0], false);
@@ -574,7 +603,16 @@ test("activation HTTP routes verify email+code, employeeId, password policy, nam
     app.inject({ method: "POST", url, headers: { origin }, payload });
 
   // Cross-origin request is rejected.
-  assert.equal((await post(accountRoutes.activateLookup, { email: "lin@acme.example", code: linIssued.code }, "https://evil.example")).statusCode, 403);
+  assert.equal(
+    (
+      await post(
+        accountRoutes.activateLookup,
+        { email: "lin@acme.example", code: linIssued.code },
+        "https://evil.example",
+      )
+    ).statusCode,
+    403,
+  );
 
   // Valid lookup by email + formatted code returns metadata without consuming.
   const lookup = await post(accountRoutes.activateLookup, {
@@ -632,7 +670,14 @@ test("activation HTTP routes verify email+code, employeeId, password policy, nam
   assert.equal(sessions.get("sess-1")?.workspace, "org-a");
   assert.equal((await repository.userProfile("u-lin"))?.name, "Lin Preferred");
   assert.equal((await repository.userProfile("u-lin"))?.nameCustomized, true);
-  assert.ok(published.some((event) => event.type === accountEvents.activationClaimed.type && event.data.account === "u-lin" && event.data.way === "password"));
+  assert.ok(
+    published.some(
+      (event) =>
+        event.type === accountEvents.activationClaimed.type &&
+        event.data.account === "u-lin" &&
+        event.data.way === "password",
+    ),
+  );
 
   // Replaying the same activation code is refused (single-use).
   const replay = await post(accountRoutes.activateComplete, {
@@ -644,12 +689,20 @@ test("activation HTTP routes verify email+code, employeeId, password policy, nam
   assert.equal(replay.statusCode, 404);
 
   // Admin list reports "used" for Lin and "pending" for Bo; revoking Bo blocks his link immediately.
-  const beforeRevoke = await call<{ activations: ActivationSummary[] }>(accountCapabilities.listActivations.id, {}, adminContext("org-a"));
+  const beforeRevoke = await call<{ activations: ActivationSummary[] }>(
+    accountCapabilities.listActivations.id,
+    {},
+    adminContext("org-a"),
+  );
   assert.equal(beforeRevoke.activations.find((a) => a.id === linIssued.id)?.status, "used");
   assert.equal(beforeRevoke.activations.find((a) => a.id === boIssued.id)?.status, "pending");
 
-  assert.deepEqual(await call(accountCapabilities.revokeActivation.id, { id: boIssued.id }, adminContext("org-a")), { revoked: true });
-  assert.deepEqual(await call(accountCapabilities.revokeActivation.id, { id: boIssued.id }, adminContext("org-a")), { revoked: false });
+  assert.deepEqual(await call(accountCapabilities.revokeActivation.id, { id: boIssued.id }, adminContext("org-a")), {
+    revoked: true,
+  });
+  assert.deepEqual(await call(accountCapabilities.revokeActivation.id, { id: boIssued.id }, adminContext("org-a")), {
+    revoked: false,
+  });
   assert.equal((await post(accountRoutes.activateLookup, { token: boToken })).statusCode, 404);
 
   // Name editing during activation is ignored when org has active SSO and unset memberCanEditName.
@@ -688,7 +741,10 @@ test("activation HTTP routes verify email+code, employeeId, password policy, nam
     adminContext("org-a"),
   );
   advance(2 * HOUR);
-  assert.equal((await post(accountRoutes.activateLookup, { email: "bo@acme.example", code: expBatch.issued[0].code })).statusCode, 404);
+  assert.equal(
+    (await post(accountRoutes.activateLookup, { email: "bo@acme.example", code: expBatch.issued[0].code })).statusCode,
+    404,
+  );
   const expiredList = await call<{ activations: ActivationSummary[] }>(
     accountCapabilities.listActivations.id,
     { userId: "u-bo", status: "expired" },
@@ -715,12 +771,15 @@ test("BP70: a temporary sample login is bound to the installed member and never 
   });
   const input = { workspace: "org-a", packId: "small-team", spaceId: "discussion", action: "issue", memberId } as const;
   const context = adminContext(input.workspace);
-  memberships.starterMemberIds = async (_, pack, space) => pack === input.packId && space === input.spaceId ? [memberId] : undefined;
+  memberships.starterMemberIds = async (_, pack, space) =>
+    pack === input.packId && space === input.spaceId ? [memberId] : undefined;
   memberships.membership = async () => ({ state: "active", role: "member", sample: true });
   await assert.rejects(() => samples.manage(adminContext("org-a", "member"), input, NOW), { code: "forbidden" });
   await assert.rejects(() => samples.manage(adminContext("org-b"), input, NOW), { code: "forbidden" });
   await assert.rejects(() => samples.manage(context, { ...input, spaceId: "old" }, NOW), { code: "not_found" });
-  await assert.rejects(() => samples.manage(context, { ...input, memberId: context.actor.id }, NOW), { code: "forbidden" });
+  await assert.rejects(() => samples.manage(context, { ...input, memberId: context.actor.id }, NOW), {
+    code: "forbidden",
+  });
   const { issued, active } = await samples.manage(context, input, NOW);
   assert.ok(issued && issued.password.length >= 16);
   assert.equal(issued.expiresAt, NOW + 24 * HOUR);
@@ -740,7 +799,7 @@ test("BP70: a temporary sample login is bound to the installed member and never 
   assert.equal(await repository.password(memberId), undefined);
 });
 
-test("BP70: activation replaces shared credentials in place and invalidates outstanding links", async t => {
+test("BP70: activation replaces shared credentials in place and invalidates outstanding links", async (t) => {
   const memberId = "sample-5bea5f89-a295-47fc-89a2-a7c89576d667";
   const { repository, ownSvc, call, sessions, memberships, samples } = makeActivationHarness({
     settings: { "org-a": { [passwordPolicyKeys.reuse]: true } },
@@ -751,10 +810,21 @@ test("BP70: activation replaces shared credentials in place and invalidates outs
   const input = { workspace: "org-a", packId: "small-team", spaceId: "team", action: "issue", memberId } as const;
   await repository.putUser({ id: memberId, name: "Devon" }, NOW);
   memberships.starterMemberIds = async () => [memberId];
-  memberships.membership = async () => ({ state: "active", role: "member", sample: !await repository.ownAccountOf(memberId) });
-  const issue = async (address: string) => (await call<IssueActivationBatchOutput>(accountCapabilities.issueActivationBatch.id, {
-    items: [{ userId: memberId, email: address }],
-  }, admin)).issued[0];
+  memberships.membership = async () => ({
+    state: "active",
+    role: "member",
+    sample: !(await repository.ownAccountOf(memberId)),
+  });
+  const issue = async (address: string) =>
+    (
+      await call<IssueActivationBatchOutput>(
+        accountCapabilities.issueActivationBatch.id,
+        {
+          items: [{ userId: memberId, email: address }],
+        },
+        admin,
+      )
+    ).issued[0];
   const temporary = (await samples.manage(admin, input, NOW)).issued!;
   await assert.rejects(issue(temporary.username), { code: "invalid_input" });
   const first = await issue("previous@example.com");
@@ -763,7 +833,8 @@ test("BP70: activation replaces shared credentials in place and invalidates outs
   const app = fastify();
   t.after(() => app.close());
   ownSvc.serve(app);
-  const post = (url: string, payload: object) => app.inject({ method: "POST", url, headers: { origin: ORIGIN }, payload });
+  const post = (url: string, payload: object) =>
+    app.inject({ method: "POST", url, headers: { origin: ORIGIN }, payload });
   const signIn = { email: temporary.username, password: temporary.password };
   assert.equal((await post(accountRoutes.password, signIn)).statusCode, 200);
   sessions.set("previous", { userId: memberId });
@@ -771,9 +842,15 @@ test("BP70: activation replaces shared credentials in place and invalidates outs
   const oldHash = (await repository.password(memberId))!.hash;
   assert.equal((await post(accountRoutes.activateLookup, grant)).json().hasCredentials, false);
   assert.equal((await post(accountRoutes.activateComplete, { ...grant, password: "too" })).statusCode, 400);
-  assert.equal((await post(accountRoutes.activateComplete, { ...grant, password: temporary.password })).statusCode, 400);
+  assert.equal(
+    (await post(accountRoutes.activateComplete, { ...grant, password: temporary.password })).statusCode,
+    400,
+  );
   assert.equal((await repository.password(memberId))!.hash, oldHash);
-  assert.equal((await post(accountRoutes.activateComplete, { ...grant, password: "petal linen forest river" })).statusCode, 200);
+  assert.equal(
+    (await post(accountRoutes.activateComplete, { ...grant, password: "petal linen forest river" })).statusCode,
+    200,
+  );
   assert.equal(sessions.has("previous"), false);
   assert.equal(await repository.ownAccountOf(memberId), email);
   assert.equal((await repository.userProfile(memberId))?.email, email);

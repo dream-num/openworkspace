@@ -1,7 +1,7 @@
 import { API } from "./api.ts";
-import { memberPortraitIds, type MemberPortraitId } from "./member-portraits.ts";
 import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
+import { memberPortraitIds, type MemberPortraitId } from "./member-portraits.ts";
 import type { WorkspaceRole } from "./organization.ts";
 
 /*
@@ -167,12 +167,22 @@ export interface SignInOwed {
 
 /** What a link is for, before it is used. */
 export type LinkSummary =
-  | { kind: "invitation"; email: string; workspaceName: string; invitedByName: string; role: WorkspaceRole; accountExists: boolean }
+  | {
+      kind: "invitation";
+      email: string;
+      workspaceName: string;
+      invitedByName: string;
+      role: WorkspaceRole;
+      accountExists: boolean;
+    }
   | { kind: "setup"; email: string; accountExists: boolean }
   | { kind: "recovery"; name: string };
 
 /** The second step's key, shown once: as text to type, and as an address an authenticator app opens. */
-export interface SecondStepSetup { secret: string; uri: string }
+export interface SecondStepSetup {
+  secret: string;
+  uri: string;
+}
 
 /* ---- WebAuthn, as JSON: binary values are base64url ---- */
 
@@ -189,7 +199,12 @@ export interface PasskeyCreation {
   user: { id: string; name: string; displayName: string };
   pubKeyCredParams: { type: "public-key"; alg: number }[];
   /** `authenticatorAttachment` is `cross-platform` when a security key is asked for (BP18): a key that is carried, not one a device syncs. */
-  authenticatorSelection: { residentKey: "required"; requireResidentKey: true; userVerification: "required"; authenticatorAttachment?: "cross-platform" };
+  authenticatorSelection: {
+    residentKey: "required";
+    requireResidentKey: true;
+    userVerification: "required";
+    authenticatorAttachment?: "cross-platform";
+  };
   attestation: "none";
   excludeCredentials: { type: "public-key"; id: string }[];
   timeout: number;
@@ -209,7 +224,12 @@ export interface PasskeyAssertion {
 
 /* ---- what a person sees of their own ways in ---- */
 
-export interface PasskeyEntry { id: string; name: string; createdAt: number; usedAt?: number }
+export interface PasskeyEntry {
+  id: string;
+  name: string;
+  createdAt: number;
+  usedAt?: number;
+}
 export interface WaysIn {
   email: string;
   passkeys: PasskeyEntry[];
@@ -220,7 +240,10 @@ export interface WaysIn {
 }
 
 /** The link an administrator issues once. */
-export interface RecoveryLink { link: string; expiresAt: number }
+export interface RecoveryLink {
+  link: string;
+  expiresAt: number;
+}
 
 /* ---- Self-service profile, avatar and activation code contracts ---- */
 
@@ -241,11 +264,13 @@ export interface ProfileView {
   avatarCustomized: boolean;
 }
 
-export type SetAvatarInput = { portraitId: MemberPortraitId } | {
-  mediaType: AvatarMediaType;
-  /** Base64-encoded image bytes (PNG, JPEG, GIF or WebP; max 2 MiB; SVG rejected). */
-  dataBase64: string;
-};
+export type SetAvatarInput =
+  | { portraitId: MemberPortraitId }
+  | {
+      mediaType: AvatarMediaType;
+      /** Base64-encoded image bytes (PNG, JPEG, GIF or WebP; max 2 MiB; SVG rejected). */
+      dataBase64: string;
+    };
 
 export interface AvatarView {
   userId: string;
@@ -347,7 +372,11 @@ export const updateProfileInputSchema: JsonSchema & { type: "object" } = {
   additionalProperties: false,
   properties: {
     name: { type: "string", minLength: 1, maxLength: 100, description: "The person's new display name." },
-    bio: { type: "string", maxLength: PROFILE_BIO_MAX, description: "The person's short personal bio or signature (empty string clears it)." },
+    bio: {
+      type: "string",
+      maxLength: PROFILE_BIO_MAX,
+      description: "The person's short personal bio or signature (empty string clears it).",
+    },
   },
 };
 
@@ -361,8 +390,14 @@ export const profileViewSchema: JsonSchema = {
     email: { type: "string", description: "The account's email address, when present." },
     picture: { type: "string", description: "The account's avatar URL, when set." },
     bio: { type: "string", description: "The account's short personal bio or signature, when set." },
-    nameCustomized: { type: "boolean", description: "Whether the member customized their display name so IdP syncs preserve it." },
-    avatarCustomized: { type: "boolean", description: "Whether the member customized their avatar so IdP syncs preserve it." },
+    nameCustomized: {
+      type: "boolean",
+      description: "Whether the member customized their display name so IdP syncs preserve it.",
+    },
+    avatarCustomized: {
+      type: "boolean",
+      description: "Whether the member customized their avatar so IdP syncs preserve it.",
+    },
   },
 };
 
@@ -373,9 +408,21 @@ export const setAvatarInputSchema: JsonSchema & { type: "object" } = {
   else: { required: ["mediaType", "dataBase64"] },
   additionalProperties: false,
   properties: {
-    portraitId: { type: "integer", enum: [...memberPortraitIds], description: "A built-in member portrait id. Send this alone to choose a portrait." },
-    mediaType: { enum: [...avatarMediaTypes], description: "Allowed raster image media type (PNG, JPEG, GIF, or WebP; SVG is rejected)." },
-    dataBase64: { type: "string", minLength: 1, maxLength: AVATAR_MAX_BASE64_LENGTH, description: "Base64-encoded image bytes, at most 2 MiB decoded." },
+    portraitId: {
+      type: "integer",
+      enum: [...memberPortraitIds],
+      description: "A built-in member portrait id. Send this alone to choose a portrait.",
+    },
+    mediaType: {
+      enum: [...avatarMediaTypes],
+      description: "Allowed raster image media type (PNG, JPEG, GIF, or WebP; SVG is rejected).",
+    },
+    dataBase64: {
+      type: "string",
+      minLength: 1,
+      maxLength: AVATAR_MAX_BASE64_LENGTH,
+      description: "Base64-encoded image bytes, at most 2 MiB decoded.",
+    },
   },
 };
 
@@ -410,13 +457,27 @@ export const issueActivationBatchInputSchema: JsonSchema & { type: "object" } = 
         properties: {
           userId: { type: "string", minLength: 1, description: "The member's user id." },
           email: { type: "string", minLength: 3, maxLength: 320, description: "The member's email address." },
-          requireEmployeeId: { type: "boolean", description: "Whether claiming this activation code requires confirming the member's employee id." },
+          requireEmployeeId: {
+            type: "boolean",
+            description: "Whether claiming this activation code requires confirming the member's employee id.",
+          },
         },
       },
     },
-    expiresInHours: { type: "integer", minimum: 1, maximum: 720, description: "Hours until the activation codes expire (1 to 720)." },
-    requireEmployeeId: { type: "boolean", description: "Default employee-id verification requirement for items that omit it." },
-    sendEmail: { type: "boolean", description: "Whether to send activation emails automatically when outbound mail is configured." },
+    expiresInHours: {
+      type: "integer",
+      minimum: 1,
+      maximum: 720,
+      description: "Hours until the activation codes expire (1 to 720).",
+    },
+    requireEmployeeId: {
+      type: "boolean",
+      description: "Default employee-id verification requirement for items that omit it.",
+    },
+    sendEmail: {
+      type: "boolean",
+      description: "Whether to send activation emails automatically when outbound mail is configured.",
+    },
   },
 };
 
@@ -436,7 +497,12 @@ export const issueActivationBatchOutputSchema: JsonSchema = {
           id: { type: "string" },
           userId: { type: "string" },
           email: { type: "string" },
-          code: { type: "string", minLength: ACTIVATION_CODE_LENGTH, maxLength: ACTIVATION_CODE_LENGTH, description: "One-time random 8-character activation code." },
+          code: {
+            type: "string",
+            minLength: ACTIVATION_CODE_LENGTH,
+            maxLength: ACTIVATION_CODE_LENGTH,
+            description: "One-time random 8-character activation code.",
+          },
           link: { type: "string", description: "One-time activation URL carrying the activation link token." },
           requireEmployeeId: { type: "boolean" },
           createdAt: { type: "number" },
@@ -483,7 +549,11 @@ export const revokeActivationInputSchema: JsonSchema & { type: "object" } = {
   required: ["id"],
   additionalProperties: false,
   properties: {
-    id: { type: "string", minLength: 1, description: "The activation record id to revoke, from identity.account.activation.list." },
+    id: {
+      type: "string",
+      minLength: 1,
+      description: "The activation record id to revoke, from identity.account.activation.list.",
+    },
   },
 };
 
@@ -520,26 +590,58 @@ export const activationCompleteInputSchema: JsonSchema & { type: "object" } = {
   properties: {
     code: { type: "string", minLength: 1, maxLength: 32, description: "The 8-character activation code." },
     token: { type: "string", minLength: 1, maxLength: 256, description: "The one-time activation link token." },
-    employeeId: { type: "string", minLength: 1, maxLength: 128, description: "The member's employee id when requireEmployeeId is enabled." },
+    employeeId: {
+      type: "string",
+      minLength: 1,
+      maxLength: 128,
+      description: "The member's employee id when requireEmployeeId is enabled.",
+    },
     name: { type: "string", minLength: 1, maxLength: 100, description: "Optional updated display name." },
-    password: { type: "string", minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX, description: "Initial workspace account password." },
+    password: {
+      type: "string",
+      minLength: PASSWORD_MIN,
+      maxLength: PASSWORD_MAX,
+      description: "Initial workspace account password.",
+    },
     credential: { type: "object", description: "WebAuthn passkey attestation when activating with a passkey." },
   },
 };
 
 const none: JsonSchema & { type: "object" } = { type: "object", additionalProperties: false, properties: {} };
-const id: JsonSchema = { type: "string", minLength: 1, maxLength: 1024, description: "The passkey's id, as identity.account.get gives it." };
+const id: JsonSchema = {
+  type: "string",
+  minLength: 1,
+  maxLength: 1024,
+  description: "The passkey's id, as identity.account.get gives it.",
+};
 const passkey: JsonSchema = {
-  type: "object", required: ["id", "name", "createdAt"], additionalProperties: false,
-  properties: { id: { type: "string" }, name: { type: "string" }, createdAt: { type: "number" }, usedAt: { type: "number" } },
+  type: "object",
+  required: ["id", "name", "createdAt"],
+  additionalProperties: false,
+  properties: {
+    id: { type: "string" },
+    name: { type: "string" },
+    createdAt: { type: "number" },
+    usedAt: { type: "number" },
+  },
 };
 const waysIn: JsonSchema = {
-  type: "object", required: ["email", "passkeys", "password", "secondStep"], additionalProperties: false,
+  type: "object",
+  required: ["email", "passkeys", "password", "secondStep"],
+  additionalProperties: false,
   properties: {
     email: { type: "string", description: "The address the account signs in with." },
     passkeys: { type: "array", items: passkey },
-    password: { type: ["object", "null"], description: "When the password was last chosen; null without one.", properties: { changedAt: { type: "number" } } },
-    secondStep: { type: ["object", "null"], description: "Since when the second step is on and how many recovery codes are left; null when off.", properties: { since: { type: "number" }, recoveryCodesLeft: { type: "integer" } } },
+    password: {
+      type: ["object", "null"],
+      description: "When the password was last chosen; null without one.",
+      properties: { changedAt: { type: "number" } },
+    },
+    secondStep: {
+      type: ["object", "null"],
+      description: "Since when the second step is on and how many recovery codes are left; null when off.",
+      properties: { since: { type: "number" }, recoveryCodesLeft: { type: "integer" } },
+    },
     boundTo: { type: "string", description: "The company's provider the account is bound to." },
   },
 };
@@ -551,105 +653,254 @@ const waysIn: JsonSchema = {
 const ownWays = {
   mcp: "A person's ways of signing in are changed only by that person on the workspace's own page, never by an app or agent acting for them.",
   cli: "A person's ways of signing in are changed only on the workspace's own page; the command line acts through an app's grant.",
-  automation: "A flow runs without the person, and a person's ways of signing in are changed only by that person on the page.",
+  automation:
+    "A flow runs without the person, and a person's ways of signing in are changed only by that person on the page.",
 } as const;
-const own = { version: 1, module: "identity", execution: "inline", openWorld: false, channels: ["http"], leftOut: ownWays } as const;
+const own = {
+  version: 1,
+  module: "identity",
+  execution: "inline",
+  openWorld: false,
+  channels: ["http"],
+  leftOut: ownWays,
+} as const;
 
 export const accountCapabilities = {
   get: {
-    ...own, id: "identity.account.get", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...own,
+    id: "identity.account.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "identity.account" }],
-    description: "The caller's own ways of signing in to an account of the workspace's own: its address, its passkeys by name, whether it has a password, whether the second step is on and how many recovery codes are left. Never a password, a key or a code.",
-    input: none, output: waysIn,
+    description:
+      "The caller's own ways of signing in to an account of the workspace's own: its address, its passkeys by name, whether it has a password, whether the second step is on and how many recovery codes are left. Never a password, a key or a code.",
+    input: none,
+    output: waysIn,
   },
   renamePasskey: {
-    ...own, id: "identity.passkey.rename", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    ...own,
+    id: "identity.passkey.rename",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "identity.credential" }],
-    description: "Renames one of the caller's passkeys, so that the person can tell their devices apart. Answers the caller's ways of signing in as identity.account.get does.",
-    input: { type: "object", required: ["id", "name"], additionalProperties: false, properties: { id, name: { type: "string", minLength: 1, maxLength: 100, description: "The passkey's new name, such as Ada's phone." } } },
+    description:
+      "Renames one of the caller's passkeys, so that the person can tell their devices apart. Answers the caller's ways of signing in as identity.account.get does.",
+    input: {
+      type: "object",
+      required: ["id", "name"],
+      additionalProperties: false,
+      properties: {
+        id,
+        name: {
+          type: "string",
+          minLength: 1,
+          maxLength: 100,
+          description: "The passkey's new name, such as Ada's phone.",
+        },
+      },
+    },
     output: waysIn,
   },
   removePasskey: {
-    ...own, id: "identity.passkey.remove", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+    ...own,
+    id: "identity.passkey.remove",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "delete", resource: "identity.credential" }],
-    description: "Removes one of the caller's passkeys: it no longer signs in. The last way in, a passkey or a password, cannot be removed. Answers the caller's ways of signing in.",
+    description:
+      "Removes one of the caller's passkeys: it no longer signs in. The last way in, a passkey or a password, cannot be removed. Answers the caller's ways of signing in.",
     input: { type: "object", required: ["id"], additionalProperties: false, properties: { id } },
     output: waysIn,
   },
   removePassword: {
-    ...own, id: "identity.password.remove", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+    ...own,
+    id: "identity.password.remove",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "delete", resource: "identity.credential" }],
-    description: "Removes the caller's password, and with it the second step, which only a password needs: the account signs in with its passkeys alone. Refused when it has none. Answers the caller's ways of signing in.",
-    input: none, output: waysIn,
+    description:
+      "Removes the caller's password, and with it the second step, which only a password needs: the account signs in with its passkeys alone. Refused when it has none. Answers the caller's ways of signing in.",
+    input: none,
+    output: waysIn,
   },
   disableSecondStep: {
-    ...own, id: "identity.secondstep.disable", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+    ...own,
+    id: "identity.secondstep.disable",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "disable", resource: "identity.credential" }],
-    description: "Turns the second step off for the caller's password and forgets its key and recovery codes. Answers the caller's ways of signing in.",
-    input: none, output: waysIn,
+    description:
+      "Turns the second step off for the caller's password and forgets its key and recovery codes. Answers the caller's ways of signing in.",
+    input: none,
+    output: waysIn,
   },
   recoveryLink: {
-    version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true, oneTimeResult: true,
-    id: "identity.account.recoverylink", kind: "command", effect: "write", idempotent: false, requires: { scopes: ["write"] },
+    version: 1,
+    module: "identity",
+    execution: "inline",
+    openWorld: false,
+    administrative: true,
+    oneTimeResult: true,
+    id: "identity.account.recoverylink",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    requires: { scopes: ["write"] },
     acts: [{ act: "issue_recovery_link", resource: "identity.account" }],
-    description: "Issues a link that signs a member of the caller's organization in once, for someone who lost their passkey or password where the workspace cannot send mail. The link is shown in this answer only, works once and ends after the deployment's administratorLinkHours; issuing and using it are in the audit log. An organization's administrator may issue one for a member of theirs who belongs to no other organization and is not a deployment administrator; an owner only by an owner.",
-    input: { type: "object", required: ["userId"], additionalProperties: false, properties: { userId: { type: "string", minLength: 1, description: "The member's user id, as organization.member.list gives it." } } },
-    output: { type: "object", required: ["link", "expiresAt"], additionalProperties: false, properties: { link: { type: "string", description: "The address to give the person, shown only here." }, expiresAt: { type: "number" } } },
+    description:
+      "Issues a link that signs a member of the caller's organization in once, for someone who lost their passkey or password where the workspace cannot send mail. The link is shown in this answer only, works once and ends after the deployment's administratorLinkHours; issuing and using it are in the audit log. An organization's administrator may issue one for a member of theirs who belongs to no other organization and is not a deployment administrator; an owner only by an owner.",
+    input: {
+      type: "object",
+      required: ["userId"],
+      additionalProperties: false,
+      properties: {
+        userId: {
+          type: "string",
+          minLength: 1,
+          description: "The member's user id, as organization.member.list gives it.",
+        },
+      },
+    },
+    output: {
+      type: "object",
+      required: ["link", "expiresAt"],
+      additionalProperties: false,
+      properties: {
+        link: { type: "string", description: "The address to give the person, shown only here." },
+        expiresAt: { type: "number" },
+      },
+    },
     channels: ["http"],
     leftOut: {
       mcp: "A recovery link signs someone in. It is issued by an administrator on the workspace's own page, never by an app or agent.",
       cli: "A recovery link signs someone in. It is issued on the workspace's own page; the last owner recovers on the server's machine with its own command.",
-      automation: "A recovery link signs someone in, so no flow issues one: an administrator does, on the page, and it is audited.",
+      automation:
+        "A recovery link signs someone in, so no flow issues one: an administrator does, on the page, and it is audited.",
     },
   },
   updateProfile: {
-    version: 1, module: "identity", execution: "inline", openWorld: false, channels: ["http", "mcp", "cli", "automation"],
-    id: "identity.account.profile.update", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    version: 1,
+    module: "identity",
+    execution: "inline",
+    openWorld: false,
+    channels: ["http", "mcp", "cli", "automation"],
+    id: "identity.account.profile.update",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "identity.account" }],
-    description: "Updates the signed-in person's display name (when allowed by the organization's identity.memberCanEditName setting, preserving it across identity provider syncs) and/or personal bio/signature, and returns the updated profile.",
+    description:
+      "Updates the signed-in person's display name (when allowed by the organization's identity.memberCanEditName setting, preserving it across identity provider syncs) and/or personal bio/signature, and returns the updated profile.",
     input: updateProfileInputSchema,
     output: profileViewSchema,
   },
   setAvatar: {
-    version: 1, module: "identity", execution: "inline", openWorld: false, channels: ["http", "mcp", "cli", "automation"],
-    id: "identity.account.avatar.set", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    version: 1,
+    module: "identity",
+    execution: "inline",
+    openWorld: false,
+    channels: ["http", "mcp", "cli", "automation"],
+    id: "identity.account.avatar.set",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "identity.account" }],
-    description: "Selects a built-in portrait by id or uploads a raster profile photo up to 2 MiB for the signed-in person. Requires identity.memberCanEditAvatar and preserves the choice across organization default changes.",
+    description:
+      "Selects a built-in portrait by id or uploads a raster profile photo up to 2 MiB for the signed-in person. Requires identity.memberCanEditAvatar and preserves the choice across organization default changes.",
     input: setAvatarInputSchema,
     output: avatarViewSchema,
   },
   removeAvatar: {
-    version: 1, module: "identity", execution: "inline", openWorld: false, channels: ["http", "mcp", "cli", "automation"],
-    id: "identity.account.avatar.remove", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+    version: 1,
+    module: "identity",
+    execution: "inline",
+    openWorld: false,
+    channels: ["http", "mcp", "cli", "automation"],
+    id: "identity.account.avatar.remove",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "delete", resource: "identity.account" }],
-    description: "Removes the signed-in person's chosen portrait or uploaded photo when allowed by identity.memberCanEditAvatar, restores the organization default, and returns the updated avatar state.",
+    description:
+      "Removes the signed-in person's chosen portrait or uploaded photo when allowed by identity.memberCanEditAvatar, restores the organization default, and returns the updated avatar state.",
     input: none,
     output: avatarViewSchema,
   },
   issueActivationBatch: {
-    version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true, audited: true, oneTimeResult: true,
-    channels: ["http", "cli"], leftOut: administrationLeftOut,
-    id: "identity.account.activation.batch", kind: "command", effect: "write", idempotent: false, requires: { scopes: ["write"] },
+    version: 1,
+    module: "identity",
+    execution: "inline",
+    openWorld: false,
+    administrative: true,
+    audited: true,
+    oneTimeResult: true,
+    channels: ["http", "cli"],
+    leftOut: administrationLeftOut,
+    id: "identity.account.activation.batch",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    requires: { scopes: ["write"] },
     acts: [{ act: "create", resource: "identity.credential" }],
-    description: "Issues one-time 8-character activation codes and single-use activation links for a batch of pre-created organization members (such as from CSV import), storing only cryptographic hashes and returning plaintext codes and links once for administrator distribution.",
+    description:
+      "Issues one-time 8-character activation codes and single-use activation links for a batch of pre-created organization members (such as from CSV import), storing only cryptographic hashes and returning plaintext codes and links once for administrator distribution.",
     input: issueActivationBatchInputSchema,
     output: issueActivationBatchOutputSchema,
   },
   revokeActivation: {
-    version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true, audited: true,
-    channels: ["http", "cli"], leftOut: administrationLeftOut,
-    id: "identity.account.activation.revoke", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+    version: 1,
+    module: "identity",
+    execution: "inline",
+    openWorld: false,
+    administrative: true,
+    audited: true,
+    channels: ["http", "cli"],
+    leftOut: administrationLeftOut,
+    id: "identity.account.activation.revoke",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "revoke", resource: "identity.credential", target: "id" }],
-    description: "Revokes a pending account activation code and its companion link in the caller's organization so they can no longer be claimed. Returns whether an active pending activation record was revoked.",
+    description:
+      "Revokes a pending account activation code and its companion link in the caller's organization so they can no longer be claimed. Returns whether an active pending activation record was revoked.",
     input: revokeActivationInputSchema,
-    output: { type: "object", required: ["revoked"], additionalProperties: false, properties: { revoked: { type: "boolean", description: "Whether a pending activation record was revoked." } } },
+    output: {
+      type: "object",
+      required: ["revoked"],
+      additionalProperties: false,
+      properties: { revoked: { type: "boolean", description: "Whether a pending activation record was revoked." } },
+    },
   },
   listActivations: {
-    version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true,
-    channels: ["http", "cli"], leftOut: administrationLeftOut,
-    id: "identity.account.activation.list", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    version: 1,
+    module: "identity",
+    execution: "inline",
+    openWorld: false,
+    administrative: true,
+    channels: ["http", "cli"],
+    leftOut: administrationLeftOut,
+    id: "identity.account.activation.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "identity.credential" }],
-    description: "Lists account activation records issued for members of the caller's organization with their lifecycle status (pending, used, revoked, or expired) and timestamps. Never exposes activation codes, links, or hashes.",
+    description:
+      "Lists account activation records issued for members of the caller's organization with their lifecycle status (pending, used, revoked, or expired) and timestamps. Never exposes activation codes, links, or hashes.",
     input: listActivationsInputSchema,
     output: listActivationsOutputSchema,
   },
@@ -659,8 +910,16 @@ export const accountCapabilities = {
 export const ACCOUNT_RESOURCE = "identity.account";
 
 const event = (verb: string, description: string, more: Record<string, JsonSchema> = {}): EventDefinition => ({
-  type: `identity.account.${verb}`, version: 1, resource: ACCOUNT_RESOURCE, description,
-  data: { type: "object", additionalProperties: false, required: ["account"], properties: { account: { type: "string", description: "The account's user id." }, ...more } },
+  type: `identity.account.${verb}`,
+  version: 1,
+  resource: ACCOUNT_RESOURCE,
+  description,
+  data: {
+    type: "object",
+    additionalProperties: false,
+    required: ["account"],
+    properties: { account: { type: "string", description: "The account's user id." }, ...more },
+  },
 });
 
 /** What happens to an account of the workspace's own. No event carries a password, a code, a key or a token. */
@@ -668,57 +927,167 @@ export const accountEvents = {
   created: event("created", "Someone made an account of the workspace's own from a link of the organization.", {
     way: { enum: ["passkey", "password"], description: "How the account signs in." },
   }),
-  changed: event("changed", "A person changed their own ways of signing in: a passkey, their password or the second step.", {
-    change: { enum: ["passkey.added", "passkey.renamed", "passkey.removed", "password.set", "password.removed", "secondstep.enabled", "secondstep.disabled"], description: "What changed." },
-  }),
-  bound: event("bound", "An account of the workspace's own was bound to the company's provider at its first sign-in there, by the organization's rule.", {
-    issuer: { type: "string", description: "The provider's issuer." },
-  }),
-  recovered: event("recovered", "Someone signed in with a recovery link: from mail, from an administrator, or from the server's machine.", {
-    by: { enum: ["mail", "administrator", "machine"], description: "Where the link came from." },
-  }),
-  passkeyRemoved: event("passkey.removed", "An administrator removed a member's passkey, for one that was lost: it no longer signs in, and the member was signed out.", {
-    passkey: { type: "string", description: "The passkey's id." },
-  }),
-  secondStepReset: event("secondstep.reset", "An administrator took a member's second step off, for someone who lost their authenticator and their recovery codes: the member's sessions ended, and they set a second step up again where their organization requires one."),
-  profileChanged: event("profile.changed", "A person updated their own profile display name, personal bio, or avatar image.", {
-    fields: { type: "array", items: { enum: ["name", "bio", "avatar"] }, description: "Which profile fields changed." },
-  }),
-  activationIssued: event("activation.issued", "An administrator issued a one-time account activation code and link for a member. Carries metadata only, never the code or link.", {
-    activationId: { type: "string", description: "The activation record id." },
-    expiresAt: { type: "number", description: "When the activation code expires, in epoch milliseconds." },
-    requireEmployeeId: { type: "boolean", description: "Whether claiming requires verifying the member's employee id." },
-  }),
-  activationClaimed: event("activation.claimed", "A member claimed a one-time account activation code or link and registered their sign-in credential.", {
-    activationId: { type: "string", description: "The activation record id." },
-    way: { enum: ["passkey", "password"], description: "How the activated account signs in." },
-  }),
+  changed: event(
+    "changed",
+    "A person changed their own ways of signing in: a passkey, their password or the second step.",
+    {
+      change: {
+        enum: [
+          "passkey.added",
+          "passkey.renamed",
+          "passkey.removed",
+          "password.set",
+          "password.removed",
+          "secondstep.enabled",
+          "secondstep.disabled",
+        ],
+        description: "What changed.",
+      },
+    },
+  ),
+  bound: event(
+    "bound",
+    "An account of the workspace's own was bound to the company's provider at its first sign-in there, by the organization's rule.",
+    {
+      issuer: { type: "string", description: "The provider's issuer." },
+    },
+  ),
+  recovered: event(
+    "recovered",
+    "Someone signed in with a recovery link: from mail, from an administrator, or from the server's machine.",
+    {
+      by: { enum: ["mail", "administrator", "machine"], description: "Where the link came from." },
+    },
+  ),
+  passkeyRemoved: event(
+    "passkey.removed",
+    "An administrator removed a member's passkey, for one that was lost: it no longer signs in, and the member was signed out.",
+    {
+      passkey: { type: "string", description: "The passkey's id." },
+    },
+  ),
+  secondStepReset: event(
+    "secondstep.reset",
+    "An administrator took a member's second step off, for someone who lost their authenticator and their recovery codes: the member's sessions ended, and they set a second step up again where their organization requires one.",
+  ),
+  profileChanged: event(
+    "profile.changed",
+    "A person updated their own profile display name, personal bio, or avatar image.",
+    {
+      fields: {
+        type: "array",
+        items: { enum: ["name", "bio", "avatar"] },
+        description: "Which profile fields changed.",
+      },
+    },
+  ),
+  activationIssued: event(
+    "activation.issued",
+    "An administrator issued a one-time account activation code and link for a member. Carries metadata only, never the code or link.",
+    {
+      activationId: { type: "string", description: "The activation record id." },
+      expiresAt: { type: "number", description: "When the activation code expires, in epoch milliseconds." },
+      requireEmployeeId: {
+        type: "boolean",
+        description: "Whether claiming requires verifying the member's employee id.",
+      },
+    },
+  ),
+  activationClaimed: event(
+    "activation.claimed",
+    "A member claimed a one-time account activation code or link and registered their sign-in credential.",
+    {
+      activationId: { type: "string", description: "The activation record id." },
+      way: { enum: ["passkey", "password"], description: "How the activated account signs in." },
+    },
+  ),
 } satisfies Record<string, EventDefinition>;
 
-const memberInput = { userId: { type: "string", minLength: 1, description: "The member's user id, as organization.member.list gives it." } } as const;
+const memberInput = {
+  userId: { type: "string", minLength: 1, description: "The member's user id, as organization.member.list gives it." },
+} as const;
 /**
  * A member's passkeys, for an administrator (BP18, ADP-011): to see who has a security key before requiring one, and
  * to remove one that was lost, so that its member can add another where a security key is required.
  */
 export const memberPasskeys = {
   list: {
-    version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true, channels: ["http", "cli"], leftOut: administrationLeftOut,
-    id: "identity.member.passkey.list", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    version: 1,
+    module: "identity",
+    execution: "inline",
+    openWorld: false,
+    administrative: true,
+    channels: ["http", "cli"],
+    leftOut: administrationLeftOut,
+    id: "identity.member.passkey.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "identity.credential" }],
-    description: "Lists the passkeys of a member of the caller's organization who has an account of the workspace's own: each one's id, name, when it was added and last used, and whether it is a security key, one whose authenticator says it cannot be synced. Never a key. For the organization's administrators.",
+    description:
+      "Lists the passkeys of a member of the caller's organization who has an account of the workspace's own: each one's id, name, when it was added and last used, and whether it is a security key, one whose authenticator says it cannot be synced. Never a key. For the organization's administrators.",
     input: { type: "object", required: ["userId"], additionalProperties: false, properties: memberInput },
-    output: { type: "object", required: ["passkeys"], additionalProperties: false, properties: { passkeys: { type: "array", items: {
-      type: "object", required: ["id", "name", "createdAt", "securityKey"], additionalProperties: false,
-      properties: { id: { type: "string" }, name: { type: "string" }, createdAt: { type: "number" }, lastUsedAt: { type: "number" }, securityKey: { type: "boolean" } },
-    } } } },
+    output: {
+      type: "object",
+      required: ["passkeys"],
+      additionalProperties: false,
+      properties: {
+        passkeys: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["id", "name", "createdAt", "securityKey"],
+            additionalProperties: false,
+            properties: {
+              id: { type: "string" },
+              name: { type: "string" },
+              createdAt: { type: "number" },
+              lastUsedAt: { type: "number" },
+              securityKey: { type: "boolean" },
+            },
+          },
+        },
+      },
+    },
   },
   remove: {
-    version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true, audited: true, channels: ["http", "cli"], leftOut: administrationLeftOut,
-    id: "identity.member.passkey.remove", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+    version: 1,
+    module: "identity",
+    execution: "inline",
+    openWorld: false,
+    administrative: true,
+    audited: true,
+    channels: ["http", "cli"],
+    leftOut: administrationLeftOut,
+    id: "identity.member.passkey.remove",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "delete", resource: "identity.credential" }],
-    description: "Removes a passkey of a member of the caller's organization, for one that was lost: it no longer signs in, and the member is signed out of each of their organizations, their apps included, as identity.session.ended says. Where a security key is required, they add another at their next sign-in; where it was their only way in, issue them a recovery link. The same administrators who take a second step off may; it cannot be undone. Answers whether a passkey was removed.",
-    input: { type: "object", required: ["userId", "id"], additionalProperties: false, properties: { ...memberInput, id: { type: "string", minLength: 1, maxLength: 1024, description: "The passkey's id, as identity.member.passkey.list gives it." } } },
-    output: { type: "object", required: ["removed"], additionalProperties: false, properties: { removed: { type: "boolean" } } },
+    description:
+      "Removes a passkey of a member of the caller's organization, for one that was lost: it no longer signs in, and the member is signed out of each of their organizations, their apps included, as identity.session.ended says. Where a security key is required, they add another at their next sign-in; where it was their only way in, issue them a recovery link. The same administrators who take a second step off may; it cannot be undone. Answers whether a passkey was removed.",
+    input: {
+      type: "object",
+      required: ["userId", "id"],
+      additionalProperties: false,
+      properties: {
+        ...memberInput,
+        id: {
+          type: "string",
+          minLength: 1,
+          maxLength: 1024,
+          description: "The passkey's id, as identity.member.passkey.list gives it.",
+        },
+      },
+    },
+    output: {
+      type: "object",
+      required: ["removed"],
+      additionalProperties: false,
+      properties: { removed: { type: "boolean" } },
+    },
   },
 } satisfies Record<string, CapabilityDefinition>;
 
@@ -727,15 +1096,29 @@ export const memberPasskeys = {
  * them, and both name them from here.
  */
 export const passwordPolicyKeys = {
-  minLength: "identity.passwordMinLength", maxLength: "identity.passwordMaxLength", reuse: "identity.passwordReuse",
-  expiryDays: "identity.passwordExpiryDays", enforceAtNextSignIn: "identity.passwordEnforceNextSignIn",
-  strong: "identity.passwordStrong", history: "identity.passwordHistory",
+  minLength: "identity.passwordMinLength",
+  maxLength: "identity.passwordMaxLength",
+  reuse: "identity.passwordReuse",
+  expiryDays: "identity.passwordExpiryDays",
+  enforceAtNextSignIn: "identity.passwordEnforceNextSignIn",
+  strong: "identity.passwordStrong",
+  history: "identity.passwordHistory",
 } as const;
 /** `strong`: common, trivial and personal passwords are refused. `history`: how many passwords, the current one included, reuse is refused against. */
-export interface PasswordPolicy { minLength: number; maxLength: number; reuse: boolean; expiryDays: number; enforceAtNextSignIn: boolean; strong: boolean; history: number }
+export interface PasswordPolicy {
+  minLength: number;
+  maxLength: number;
+  reuse: boolean;
+  expiryDays: number;
+  enforceAtNextSignIn: boolean;
+  strong: boolean;
+  history: number;
+}
 /** One account of the report: never a password, a hash or a key. `length` compares the kept length with the policy. */
 export interface PasswordReportRow {
-  userId: string; name: string; email: string;
+  userId: string;
+  name: string;
+  email: string;
   password: boolean;
   length?: "compliant" | "short" | "long" | "unknown";
   changedAt?: number;
@@ -747,23 +1130,66 @@ export interface PasswordReportRow {
 
 /** Password monitoring (BP18, ADP-021): the organization's accounts of the workspace's own against its password policy. */
 export const passwordReport = {
-  version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true, audited: true, channels: ["http", "cli"], leftOut: administrationLeftOut,
-  id: "identity.password.report", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+  version: 1,
+  module: "identity",
+  execution: "inline",
+  openWorld: false,
+  administrative: true,
+  audited: true,
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+  id: "identity.password.report",
+  kind: "query",
+  effect: "none",
+  idempotent: true,
+  requires: { scopes: ["read"] },
   acts: [{ act: "read", resource: "identity.account" }],
-  description: "Reports, for the caller's organization's administrators, each member who signs in with an account of the workspace's own against the organization's password policy: whether they have a password, whether its length is within the policy (as kept when it was chosen or last used, or unknown), when it was changed and whether it has expired, and whether the second step and a security key are on, with how many passkeys. Never a password, a hash, a key or a code. Members who sign in through the company's sign-in service are the service's and are not listed. Answers the policy in effect with the accounts.",
+  description:
+    "Reports, for the caller's organization's administrators, each member who signs in with an account of the workspace's own against the organization's password policy: whether they have a password, whether its length is within the policy (as kept when it was chosen or last used, or unknown), when it was changed and whether it has expired, and whether the second step and a security key are on, with how many passkeys. Never a password, a hash, a key or a code. Members who sign in through the company's sign-in service are the service's and are not listed. Answers the policy in effect with the accounts.",
   input: { type: "object", additionalProperties: false, properties: {} },
   output: {
-    type: "object", required: ["policy", "accounts"], additionalProperties: false,
+    type: "object",
+    required: ["policy", "accounts"],
+    additionalProperties: false,
     properties: {
-      policy: { type: "object", required: ["minLength", "maxLength", "reuse", "expiryDays", "enforceAtNextSignIn", "strong", "history"], additionalProperties: false,
-        properties: { minLength: { type: "integer" }, maxLength: { type: "integer" }, reuse: { type: "boolean" }, expiryDays: { type: "integer", description: "0: passwords do not expire." }, enforceAtNextSignIn: { type: "boolean" },
-          strong: { type: "boolean", description: "Whether common, trivial and personal passwords are refused." }, history: { type: "integer", description: "How many passwords, the current one included, a new one may not repeat where reuse is refused." } } },
-      accounts: { type: "array", items: { type: "object", required: ["userId", "name", "email", "password", "expired", "secondStep", "securityKey", "passkeys"], additionalProperties: false,
+      policy: {
+        type: "object",
+        required: ["minLength", "maxLength", "reuse", "expiryDays", "enforceAtNextSignIn", "strong", "history"],
+        additionalProperties: false,
         properties: {
-          userId: { type: "string" }, name: { type: "string" }, email: { type: "string" }, password: { type: "boolean" },
-          length: { enum: ["compliant", "short", "long", "unknown"] }, changedAt: { type: "number" }, expired: { type: "boolean" },
-          secondStep: { type: "boolean" }, securityKey: { type: "boolean" }, passkeys: { type: "integer" },
-        } } },
+          minLength: { type: "integer" },
+          maxLength: { type: "integer" },
+          reuse: { type: "boolean" },
+          expiryDays: { type: "integer", description: "0: passwords do not expire." },
+          enforceAtNextSignIn: { type: "boolean" },
+          strong: { type: "boolean", description: "Whether common, trivial and personal passwords are refused." },
+          history: {
+            type: "integer",
+            description:
+              "How many passwords, the current one included, a new one may not repeat where reuse is refused.",
+          },
+        },
+      },
+      accounts: {
+        type: "array",
+        items: {
+          type: "object",
+          required: ["userId", "name", "email", "password", "expired", "secondStep", "securityKey", "passkeys"],
+          additionalProperties: false,
+          properties: {
+            userId: { type: "string" },
+            name: { type: "string" },
+            email: { type: "string" },
+            password: { type: "boolean" },
+            length: { enum: ["compliant", "short", "long", "unknown"] },
+            changedAt: { type: "number" },
+            expired: { type: "boolean" },
+            secondStep: { type: "boolean" },
+            securityKey: { type: "boolean" },
+            passkeys: { type: "integer" },
+          },
+        },
+      },
     },
   },
 } satisfies CapabilityDefinition;
@@ -773,7 +1199,10 @@ export const passwordReport = {
  * ADP-011): the server declares them and Admin's page edits them, and both name them from here.
  */
 export const signInRequirementKeys = {
-  secondStep: "identity.secondStep", from: "identity.secondStepFrom", enrollmentDays: "identity.secondStepEnrollmentDays", securityKey: "identity.securityKey",
+  secondStep: "identity.secondStep",
+  from: "identity.secondStepFrom",
+  enrollmentDays: "identity.secondStepEnrollmentDays",
+  securityKey: "identity.securityKey",
   /** Off for a group: its members are not asked the second step the organization requires, as Google lets a group's setting override. */
   secondStepApplies: "identity.secondStepApplies",
 } as const;
@@ -783,10 +1212,37 @@ export const signInRequirementKeys = {
  * served like the rest of it; unlike a recovery link, its answer signs nobody in.
  */
 export const secondStepReset = {
-  version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true, channels: ["http", "cli"], leftOut: administrationLeftOut,
-  id: "identity.secondstep.reset", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+  version: 1,
+  module: "identity",
+  execution: "inline",
+  openWorld: false,
+  administrative: true,
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+  id: "identity.secondstep.reset",
+  kind: "command",
+  effect: "destructive",
+  idempotent: true,
+  requires: { scopes: ["write"] },
   acts: [{ act: "revoke", resource: "identity.credential" }],
-  description: "Takes the second step off the workspace account of a member of the caller's organization, for someone who lost their authenticator and their recovery codes: its key and recovery codes are forgotten, and the member is signed out of each of their organizations, every session and their apps' tokens, published as identity.session.ended. Where no second step was on, nothing changes and nobody is signed out. The member signs in with their password and, where their organization requires a second step, sets one up before anything else. It does not sign anyone in and shows no secret. Their passkeys stay. Answers whether a second step was on.",
-  input: { type: "object", required: ["userId"], additionalProperties: false, properties: { userId: { type: "string", minLength: 1, description: "The member's user id, as organization.member.list gives it." } } },
-  output: { type: "object", required: ["reset"], additionalProperties: false, properties: { reset: { type: "boolean", description: "Whether a second step was on and is now off." } } },
+  description:
+    "Takes the second step off the workspace account of a member of the caller's organization, for someone who lost their authenticator and their recovery codes: its key and recovery codes are forgotten, and the member is signed out of each of their organizations, every session and their apps' tokens, published as identity.session.ended. Where no second step was on, nothing changes and nobody is signed out. The member signs in with their password and, where their organization requires a second step, sets one up before anything else. It does not sign anyone in and shows no secret. Their passkeys stay. Answers whether a second step was on.",
+  input: {
+    type: "object",
+    required: ["userId"],
+    additionalProperties: false,
+    properties: {
+      userId: {
+        type: "string",
+        minLength: 1,
+        description: "The member's user id, as organization.member.list gives it.",
+      },
+    },
+  },
+  output: {
+    type: "object",
+    required: ["reset"],
+    additionalProperties: false,
+    properties: { reset: { type: "boolean", description: "Whether a second step was on and is now off." } },
+  },
 } satisfies CapabilityDefinition;

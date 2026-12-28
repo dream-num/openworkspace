@@ -39,7 +39,9 @@ function withoutEcho(text: string, record: string) {
   try {
     const echo = JSON.parse(text.slice(start, end + 1));
     if (JSON.stringify(echo) !== JSON.stringify(JSON.parse(body))) return text;
-  } catch { return text; }
+  } catch {
+    return text;
+  }
   const before = text.slice(0, start).replace(/(?:```(?:json)?|~~~(?:json)?|`)\s*$/i, "");
   const after = text.slice(end + 1).replace(/^\s*(?:```|~~~|`)/, "");
   return (before.trimEnd() + "\n\n" + after.trimStart()).trim();
@@ -51,16 +53,27 @@ function supportedDraft(value: unknown, review: NonNullable<AgentTask["answerRev
   if (!Array.isArray(value) || !value.length || value.length > 24) return;
   const compact = (s: string) => s.normalize("NFKC").replace(/\s/g, "");
   const source = compact(review.question);
-  const known = [review.question, ...(review.dates?.map(date => date.meaning) ?? [])].join("\n");
+  const known = [review.question, ...(review.dates?.map((date) => date.meaning) ?? [])].join("\n");
   const numbers = new Set(known.match(/\p{N}+/gu) ?? []);
   const sentences: string[] = [];
   for (const row of value) {
-    if (typeof row?.quote !== "string" || !row.quote.trim() || !source.includes(compact(row.quote)) ||
-        typeof row.text !== "string" || !row.text.trim() || markup.test(row.text)) continue;
+    if (
+      typeof row?.quote !== "string" ||
+      !row.quote.trim() ||
+      !source.includes(compact(row.quote)) ||
+      typeof row.text !== "string" ||
+      !row.text.trim() ||
+      markup.test(row.text)
+    )
+      continue;
     // A whole hour can be written as 14:00 even if the source said 14点.
     // Accept the zero minutes only on hours explicitly stated in this quote.
-    const hours = new Set([...compact(row.quote).matchAll(/(?:^|[^\d])(\d{1,2})(?=点|时|[至到–-]\d{1,2}[点时])/gu)].map(m => m[1]));
-    const checked = row.text.replace(/\b(\d{1,2})[:：]00\b/gu, (clock: string, hour: string) => hours.has(hour) ? hour : clock);
+    const hours = new Set(
+      [...compact(row.quote).matchAll(/(?:^|[^\d])(\d{1,2})(?=点|时|[至到–-]\d{1,2}[点时])/gu)].map((m) => m[1]),
+    );
+    const checked = row.text.replace(/\b(\d{1,2})[:：]00\b/gu, (clock: string, hour: string) =>
+      hours.has(hour) ? hour : clock,
+    );
     if (checked.match(/\p{N}+/gu)?.some((n: string) => !numbers.has(n))) continue;
     sentences.push(row.text.trim());
   }
@@ -81,13 +94,16 @@ function incompleteTable(text: string) {
 /** A table can anchor a second writer on a guessed status. Supply its axes
  * and recalculate the cells from the question without showing those guesses. */
 function outline(text: string) {
-  return text.split("\n").map((row, index, lines) => {
-    if (separator.test(lines[index + 1] ?? "") || separator.test(row)) return row;
-    const cells = row.trim().split("|");
-    if (cells.length < 4 || cells[0] || cells.at(-1)) return row;
-    // Brackets are rejected by the markup check if the editor echoes a cell.
-    return "|" + cells[1] + "|" + " [fill] |".repeat(cells.length - 3);
-  }).join("\n");
+  return text
+    .split("\n")
+    .map((row, index, lines) => {
+      if (separator.test(lines[index + 1] ?? "") || separator.test(row)) return row;
+      const cells = row.trim().split("|");
+      if (cells.length < 4 || cells[0] || cells.at(-1)) return row;
+      // Brackets are rejected by the markup check if the editor echoes a cell.
+      return "|" + cells[1] + "|" + " [fill] |".repeat(cells.length - 3);
+    })
+    .join("\n");
 }
 
 /** Keep the layout in the host. Only strings are editable, never the code, data
@@ -130,12 +146,16 @@ export function prepareReview(review: NonNullable<AgentTask["answerReview"]>, so
     }
     if (block?.kind === "draft" && !/^\s*[{\[]/.test(block.text)) {
       const body = passage({ kind: "draft", text: block.text });
-      parts.push(texts => ["```" + draftFence, body(texts), "```"].join("\n"));
-    } else if (block?.kind === "visual" && "items" in block.view && !/"series"\s*:/.test(raw) &&
-      ["columns", "timeline", "details", "tabs"].includes(block.view.kind)) {
+      parts.push((texts) => ["```" + draftFence, body(texts), "```"].join("\n"));
+    } else if (
+      block?.kind === "visual" &&
+      "items" in block.view &&
+      !/"series"\s*:/.test(raw) &&
+      ["columns", "timeline", "details", "tabs"].includes(block.view.kind)
+    ) {
       const view = block.view;
       const captions = view.items.map(({ label, text }) => passage({ kind: "caption", label, text }));
-      parts.push(texts => {
+      parts.push((texts) => {
         const items = view.items.map((item, i) => ({ ...item, text: captions[i](texts) }));
         const edited = ["```workspace-view", JSON.stringify({ ...view, items }), "```"].join("\n");
         return answerBlock(edited) ? edited : raw;
@@ -146,12 +166,12 @@ export function prepareReview(review: NonNullable<AgentTask["answerReview"]>, so
     offset = match.index + raw.length;
   }
   prose(original.slice(offset));
-  if (!passages.length || passages.some(p => p.kind !== "draft" && markup.test(p.text))) return;
-  const analysis = passages.map(p => p.text).join("\n");
+  if (!passages.length || passages.some((p) => p.kind !== "draft" && markup.test(p.text))) return;
+  const analysis = passages.map((p) => p.text).join("\n");
   const policy = review.policy ? "Follow the organization's policy first:\n" + review.policy + "\n" : "";
   // Treat prose around a single copied record as one explanation. A partial
   // edit could retain a conflicting claim on the other side of the record.
-  if (quotedData && parts.length === passages.length + 1 && passages.every(p => p.kind === "prose")) {
+  if (quotedData && parts.length === passages.length + 1 && passages.every((p) => p.kind === "prose")) {
     const record = quotedData;
     const messages: Message[] = [
       { role: "system", content: policy + recordRules },
@@ -168,30 +188,63 @@ export function prepareReview(review: NonNullable<AgentTask["answerReview"]>, so
       },
     };
   }
-  if (!quotedData && passages.every(p => p.kind === "prose") && (analysis.length < 70 || !/[\p{N}|]/u.test(review.question + analysis))) return;
+  if (
+    !quotedData &&
+    passages.every((p) => p.kind === "prose") &&
+    (analysis.length < 70 || !/[\p{N}|]/u.test(review.question + analysis))
+  )
+    return;
   // A proposed draft can anchor the editor on a made-up fact. Ask for new copy
   // from the supplied facts without passing the old message as a source.
-  const proseCount = passages.filter(p => p.kind === "prose").length;
+  const proseCount = passages.filter((p) => p.kind === "prose").length;
   let proseIndex = 0;
-  const fields = Object.fromEntries(passages.map((p, i) => {
-    const key = "p" + i;
-    if (p.kind === "draft") return [key, { kind: p.kind }];
-    if (p.kind === "prose" && (quotedData || ranges.length)) {
-      const role = proseCount === 1 ? "answer and explain" : proseIndex++ === 0 ? "answer in one sentence" : "support the answer with distinct reasons or requested advice";
-      return [key, { kind: p.kind, role }];
-    }
-    if (quotedData) return [key, { kind: p.kind, label: p.label }];
-    return [key, { ...p, text: outline(p.text) }];
-  }));
-  const shape = Object.fromEntries(passages.map((p, i) => ["p" + i,
-    p.kind === "draft" ? [{ quote: "exact words from question", text: "message sentence" }] : "corrected " + p.kind,
-  ]));
+  const fields = Object.fromEntries(
+    passages.map((p, i) => {
+      const key = "p" + i;
+      if (p.kind === "draft") return [key, { kind: p.kind }];
+      if (p.kind === "prose" && (quotedData || ranges.length)) {
+        const role =
+          proseCount === 1
+            ? "answer and explain"
+            : proseIndex++ === 0
+              ? "answer in one sentence"
+              : "support the answer with distinct reasons or requested advice";
+        return [key, { kind: p.kind, role }];
+      }
+      if (quotedData) return [key, { kind: p.kind, label: p.label }];
+      return [key, { ...p, text: outline(p.text) }];
+    }),
+  );
+  const shape = Object.fromEntries(
+    passages.map((p, i) => [
+      "p" + i,
+      p.kind === "draft" ? [{ quote: "exact words from question", text: "message sentence" }] : "corrected " + p.kind,
+    ]),
+  );
   const messages: Message[] = [
-    { role: "system", content: policy + rules +
-      (passages.some(p => p.kind === "draft") ? "\nWhen a time or location applies to multiple recipients, repeat the affected place, the original time range, reason and consequence in each message. Copy the source quote verbatim including punctuation and numerals. Keep the original time notation in the text." : "") +
-      (ranges.length ? "\nThe host shows the chart already. Answer and advise directly from the original data. Compare extrema with the supplied ranges. No extra tables. Describe proportions only as observations, never as impact. Give a reason for your choice. State what would be needed to measure any future effect." : "") +
-      (quotedData ? "\n" + recordRules : "") },
-    { role: "user", content: JSON.stringify({ question: review.question, dates: review.dates, ranges: ranges.length ? ranges : undefined, passages: fields, responseShape: { texts: shape } }) },
+    {
+      role: "system",
+      content:
+        policy +
+        rules +
+        (passages.some((p) => p.kind === "draft")
+          ? "\nWhen a time or location applies to multiple recipients, repeat the affected place, the original time range, reason and consequence in each message. Copy the source quote verbatim including punctuation and numerals. Keep the original time notation in the text."
+          : "") +
+        (ranges.length
+          ? "\nThe host shows the chart already. Answer and advise directly from the original data. Compare extrema with the supplied ranges. No extra tables. Describe proportions only as observations, never as impact. Give a reason for your choice. State what would be needed to measure any future effect."
+          : "") +
+        (quotedData ? "\n" + recordRules : ""),
+    },
+    {
+      role: "user",
+      content: JSON.stringify({
+        question: review.question,
+        dates: review.dates,
+        ranges: ranges.length ? ranges : undefined,
+        passages: fields,
+        responseShape: { texts: shape },
+      }),
+    },
   ];
   if (requestCost({ messages }) > materialBudget) return;
   return {
@@ -202,12 +255,15 @@ export function prepareReview(review: NonNullable<AgentTask["answerReview"]>, so
       let entries: unknown;
       try {
         entries = JSON.parse(revision.replace(/^```(?:json)?\s*\n([\s\S]*)\n```$/, "$1")).texts;
-      } catch { return; }
+      } catch {
+        return;
+      }
       if (!entries || typeof entries !== "object" || Array.isArray(entries)) return;
       const texts = passages.map((p, i) => {
         const entry = (entries as Record<string, unknown>)["p" + i];
         const value = p.kind === "draft" ? supportedDraft(entry, review) : entry;
-        if (typeof value !== "string" || !value.trim() || markup.test(value) || value.length > p.text.length * 2 + 240) return p.text;
+        if (typeof value !== "string" || !value.trim() || markup.test(value) || value.length > p.text.length * 2 + 240)
+          return p.text;
         if (p.kind === "prose") {
           if (/[?\uff1f]$/.test(value.trim()) && review.question.includes(value.trim())) return p.text;
           if (incompleteTable(value)) return p.text;
@@ -215,12 +271,16 @@ export function prepareReview(review: NonNullable<AgentTask["answerReview"]>, so
         // The edit may drop a speculative interpretation of an inline value.
         // It cannot insert new code or alter an existing example.
         const examples: string[] = p.text.match(/`[^`\n]+`/g) ?? [];
-        if (value.match(/`[^`\n]+`/g)?.some(code => !examples.includes(code) &&
-          !review.question.includes(code.slice(1, -1)))) return p.text;
+        if (
+          value
+            .match(/`[^`\n]+`/g)
+            ?.some((code) => !examples.includes(code) && !review.question.includes(code.slice(1, -1)))
+        )
+          return p.text;
         return p.kind === "draft" ? value.trim().replace(/\*\*([^*\n]+)\*\*/g, "$1") : value.trim();
       });
       if (texts.every((text, i) => text === passages[i].text)) return original;
-      return parts.map(render => render(texts)).join("\n\n");
+      return parts.map((render) => render(texts)).join("\n\n");
     },
   };
 }

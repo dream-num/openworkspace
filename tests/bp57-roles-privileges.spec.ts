@@ -13,7 +13,11 @@ import { api, call, closeAccounts, PAGE, prepareAccounts, setAccountLanguage, vi
 const madePassword = () => `${randomBytes(24).toString("base64url")}A1!`;
 
 async function inviteAndSignIn(browser: Browser, admin: Page, email: string, name: string) {
-  const invited = await call<{ link: string }>(admin, "organization.invitation.create", { email, role: "member", link: true });
+  const invited = await call<{ link: string }>(admin, "organization.invitation.create", {
+    email,
+    role: "member",
+    link: true,
+  });
   const token = /#\/join\/([\w-]+)/.exec(invited.link)![1];
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -22,7 +26,7 @@ async function inviteAndSignIn(browser: Browser, admin: Page, email: string, nam
     headers: { origin: PAGE },
   });
   expect(created.ok(), await created.text()).toBe(true);
-  const session = await (await page.request.get(api("session"))).json() as { principal: { user: { id: string } } };
+  const session = (await (await page.request.get(api("session"))).json()) as { principal: { user: { id: string } } };
   return { id: session.principal.user.id, name, email, page, context };
 }
 
@@ -36,7 +40,9 @@ async function assertNoHorizontalOverflow(page: Page, width: number, height: num
   expect(metrics.scrollWidth, `Horizontal overflow at ${width}x${height}`).toBeLessThanOrEqual(metrics.innerWidth + 1);
 }
 
-test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assignments, organization roles, inheritance resolution and SoD enforcement", async ({ browser }) => {
+test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assignments, organization roles, inheritance resolution and SoD enforcement", async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
@@ -54,7 +60,10 @@ test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assign
 
     // Seed department tree: /Sales -> /Sales/East
     const sales = await call<{ id: string }>(hedy, "organization.department.create", { name: "Sales", code: "SLS" });
-    const east = await call<{ id: string }>(hedy, "organization.department.create", { name: "East", parentId: sales.id });
+    const east = await call<{ id: string }>(hedy, "organization.department.create", {
+      name: "East",
+      parentId: sales.id,
+    });
 
     // =========================================================================
     // 1. Admin › Account › Admin roles — 8 prebuilt roles, custom role, scoped assign & revoke
@@ -181,7 +190,9 @@ test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assign
 
     // Test resolution for Finance partner in /Sales/East -> Inherited from ancestor (/Sales), Alice Finance
     const resolveSection = hedy.getByRole("region", { name: "Test role resolution" });
-    await resolveSection.getByRole("combobox", { name: "Role", exact: true }).selectOption({ label: "Finance partner" });
+    await resolveSection
+      .getByRole("combobox", { name: "Role", exact: true })
+      .selectOption({ label: "Finance partner" });
     await resolveSection.getByRole("combobox", { name: "Department", exact: true }).selectOption(east.id);
     await resolveSection.getByRole("button", { name: "Resolve" }).click();
     await expect(resolveSection).toContainText("Inherited from ancestor");
@@ -192,8 +203,12 @@ test("ROL-BP-AT-01 to ROL-BP-AT-04: prebuilt & custom admin roles, scoped assign
     const sodSection = hedy.getByRole("region", { name: "Separation of duties (SoD)" });
     await sodSection.getByRole("button", { name: "Add conflict rule" }).click();
     const sodDialog = hedy.getByRole("dialog", { name: "Add conflict rule" });
-    await sodDialog.getByRole("combobox", { name: "First role", exact: true }).selectOption({ label: "Finance partner" });
-    await sodDialog.getByRole("combobox", { name: "Conflicting role", exact: true }).selectOption({ label: "Budget owner" });
+    await sodDialog
+      .getByRole("combobox", { name: "First role", exact: true })
+      .selectOption({ label: "Finance partner" });
+    await sodDialog
+      .getByRole("combobox", { name: "Conflicting role", exact: true })
+      .selectOption({ label: "Budget owner" });
     await sodDialog.getByRole("textbox", { name: "Reason", exact: true }).fill("Dual control");
     await sodDialog.getByRole("button", { name: "Save" }).click();
     await expect(sodDialog).toBeHidden();

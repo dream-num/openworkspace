@@ -1,23 +1,29 @@
+import { execFile } from "node:child_process";
 import { randomInt } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { get } from "node:https";
 import { isIP } from "node:net";
 import { networkInterfaces } from "node:os";
-import { get } from "node:https";
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
+import { promisify } from "node:util";
 import { localServiceSecret } from "./local-service.mjs";
 
 const exec = promisify(execFile);
 const lifetime = 60;
-const validPort = port => Number.isInteger(port) && port > 0 && port <= 65535;
+const validPort = (port) => Number.isInteger(port) && port > 0 && port <= 65535;
 
 export function lanInterface(ip, interfaces = networkInterfaces()) {
   if (isIP(ip) !== 4) return;
   const octets = ip.split(".").map(Number);
-  const privatePrefix = octets[0] === 10 ? 8 : octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31 ? 12
-    : octets[0] === 192 && octets[1] === 168 ? 16 : undefined;
+  const privatePrefix =
+    octets[0] === 10
+      ? 8
+      : octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31
+        ? 12
+        : octets[0] === 192 && octets[1] === 168
+          ? 16
+          : undefined;
   if (!privatePrefix) return;
   const found = [];
   for (const [name, addresses] of Object.entries(interfaces)) {
@@ -33,18 +39,34 @@ export function lanInterface(ip, interfaces = networkInterfaces()) {
 }
 
 function httpsReady(ip, port, ca) {
-  return new Promise(resolve => {
-    const request = get({ host: ip, port, path: "/workspace-api/health/ready", ca, agent: false,
-      rejectUnauthorized: true, signal: AbortSignal.timeout(2_000) }, response => {
-      let text = "";
-      response.setEncoding("utf8");
-      response.on("data", chunk => { text += chunk; if (text.length > 4096) request.destroy(); });
-      response.on("error", () => resolve(false));
-      response.on("end", () => {
-        try { resolve(response.statusCode === 200 && JSON.parse(text).ready === true); }
-        catch { resolve(false); }
-      });
-    });
+  return new Promise((resolve) => {
+    const request = get(
+      {
+        host: ip,
+        port,
+        path: "/workspace-api/health/ready",
+        ca,
+        agent: false,
+        rejectUnauthorized: true,
+        signal: AbortSignal.timeout(2_000),
+      },
+      (response) => {
+        let text = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => {
+          text += chunk;
+          if (text.length > 4096) request.destroy();
+        });
+        response.on("error", () => resolve(false));
+        response.on("end", () => {
+          try {
+            resolve(response.statusCode === 200 && JSON.parse(text).ready === true);
+          } catch {
+            resolve(false);
+          }
+        });
+      },
+    );
     request.on("error", () => resolve(false));
   });
 }
@@ -58,7 +80,13 @@ export async function listenerRules({ data, port, readAddress, readNode, describ
   if (await ready(lan.ip, port, ca)) rules.push({ ...lan, protocol: "tcp", ports: String(port) });
   try {
     const file = readNode(join(data, "services", "media"));
-    if (!file || file.roles?.length !== 1 || file.roles[0] !== "media" || !/^127\.0\.0\.1:[0-9]{1,5}$/.test(file.address)) return rules;
+    if (
+      !file ||
+      file.roles?.length !== 1 ||
+      file.roles[0] !== "media" ||
+      !/^127\.0\.0\.1:[0-9]{1,5}$/.test(file.address)
+    )
+      return rules;
     const control = Number(file.address.split(":")[1]);
     if (!validPort(control)) return rules;
     const node = await describe("http://" + file.address, localServiceSecret(file, "media"));
@@ -69,13 +97,19 @@ export async function listenerRules({ data, port, readAddress, readNode, describ
     const { first, last } = network.ports;
     if (!validPort(first) || first < 1024 || !validPort(last) || last < first) return rules;
     rules.push({ ...lan, protocol: "udp", ports: first === last ? String(first) : first + "-" + last });
-  } catch { /* A removed, stopped or unverified local media service cannot admit traffic. */ }
+  } catch {
+    /* A removed, stopped or unverified local media service cannot admit traffic. */
+  }
   return rules;
 }
 
 async function firewall(args) {
   try {
-    const result = await exec("/usr/bin/firewall-cmd", args, { timeout: 3000, maxBuffer: 16_384, env: { PATH: "/usr/sbin:/usr/bin", LC_ALL: "C" } });
+    const result = await exec("/usr/bin/firewall-cmd", args, {
+      timeout: 3000,
+      maxBuffer: 16_384,
+      env: { PATH: "/usr/sbin:/usr/bin", LC_ALL: "C" },
+    });
     return { status: 0, stdout: result.stdout.trim(), stderr: result.stderr };
   } catch (error) {
     return { status: error.code, stdout: error.stdout?.trim() ?? "", stderr: error.stderr ?? "" };
@@ -100,7 +134,8 @@ export function firewalldLeases({ run = firewall, now = Date.now, priority = () 
   async function zoneOf(name) {
     const active = await run(["--get-zone-of-interface=" + name]);
     if (active.stdout === "no zone") throw new Error("The enrolled LAN needs an explicitly assigned firewalld zone.");
-    if (active.status !== 0 || !/^[\w-]+$/.test(active.stdout)) throw new Error("Cannot identify the active firewalld zone.");
+    if (active.status !== 0 || !/^[\w-]+$/.test(active.stdout))
+      throw new Error("Cannot identify the active firewalld zone.");
     const zone = active.stdout;
     const fallback = await command(["--get-default-zone"]);
     const interfaces = await command(["--zone=" + zone, "--list-interfaces"]);
@@ -112,21 +147,33 @@ export function firewalldLeases({ run = firewall, now = Date.now, priority = () 
     return zone;
   }
   async function sync(endpoints) {
-    const wanted = new Map(), zones = new Map();
+    const wanted = new Map(),
+      zones = new Map();
     for (const endpoint of endpoints) {
       if (!zones.has(endpoint.name)) zones.set(endpoint.name, await zoneOf(endpoint.name));
       const zone = zones.get(endpoint.name);
-      const selection = 'source address="' + endpoint.subnet + '" destination address="' + endpoint.ip +
-        '" port port="' + endpoint.ports + '" protocol="' + endpoint.protocol + '" accept';
+      const selection =
+        'source address="' +
+        endpoint.subnet +
+        '" destination address="' +
+        endpoint.ip +
+        '" port port="' +
+        endpoint.ports +
+        '" protocol="' +
+        endpoint.protocol +
+        '" accept';
       wanted.set(zone + " " + selection, { zone, selection });
     }
     for (const old of [...held.values()]) if (!wanted.has(old.key)) await remove(old);
     for (const [key, { zone, selection }] of wanted) {
-      const previous = [...held.values()].filter(entry => entry.key === key);
+      const previous = [...held.values()].filter((entry) => entry.key === key);
       let healthy = false;
       for (const entry of previous) {
-        if (entry.until > now() + 25_000 &&
-          (await command(["--zone=" + zone, "--query-rich-rule=" + entry.text], true)).status === 0) healthy = true;
+        if (
+          entry.until > now() + 25_000 &&
+          (await command(["--zone=" + zone, "--query-rich-rule=" + entry.text], true)).status === 0
+        )
+          healthy = true;
       }
       if (healthy) continue;
       const prefix = "--zone=" + zone;
@@ -150,9 +197,17 @@ export function firewalldLeases({ run = firewall, now = Date.now, priority = () 
 export async function watchFirewall(getRules, signal, onFailure, leases = firewalldLeases()) {
   try {
     while (!signal.aborted) {
-      try { await leases.sync(await getRules()); }
-      catch (error) { await leases.clear().catch(() => {}); onFailure(error); }
-      await wait(10_000, undefined, { signal }).catch(error => { if (!signal.aborted) throw error; });
+      try {
+        await leases.sync(await getRules());
+      } catch (error) {
+        await leases.clear().catch(() => {});
+        onFailure(error);
+      }
+      await wait(10_000, undefined, { signal }).catch((error) => {
+        if (!signal.aborted) throw error;
+      });
     }
-  } finally { await leases.clear(); }
+  } finally {
+    await leases.clear();
+  }
 }

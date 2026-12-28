@@ -14,16 +14,32 @@ test("a constrained planner can select, stop or abstain independently for each p
   assert.deepEqual(plannedSteps({ p0, p1: p0 }, projects), [["report", "mail"], undefined]);
 });
 
-const plan = (brief: string, ...actions: [string, string][]) => plannedSteps({
-  p0: actions.map(([step, quote]) => ({ step, quote })),
-}, [facts(brief)])[0];
+const plan = (brief: string, ...actions: [string, string][]) =>
+  plannedSteps(
+    {
+      p0: actions.map(([step, quote]) => ({ step, quote })),
+    },
+    [facts(brief)],
+  )[0];
 
 test("a project brief can prepare work but a handoff is a stop, not evidence that it succeeded", () => {
-  assert.deepEqual(plan("Draft terms, submit for approval, then send mail",
-    ["contract", "Draft terms"], ["approval", "submit for approval"], ["mail", "send mail"]), ["contract", "approval"]);
-  assert.deepEqual(plan("Collect responses before writing a report", ["form", "Collect responses"], ["report", "writing a report"]), ["form"]);
-  assert.deepEqual(plannedSteps({ p0: { first: "none", next: "none", last: "none" } },
-    [facts("Schedule a meeting before deciding")]), [["meeting"]]);
+  assert.deepEqual(
+    plan(
+      "Draft terms, submit for approval, then send mail",
+      ["contract", "Draft terms"],
+      ["approval", "submit for approval"],
+      ["mail", "send mail"],
+    ),
+    ["contract", "approval"],
+  );
+  assert.deepEqual(
+    plan("Collect responses before writing a report", ["form", "Collect responses"], ["report", "writing a report"]),
+    ["form"],
+  );
+  assert.deepEqual(
+    plannedSteps({ p0: { first: "none", next: "none", last: "none" } }, [facts("Schedule a meeting before deciding")]),
+    [["meeting"]],
+  );
   assert.deepEqual(plan("在已有周报中追加本次进展"), ["update"]);
   assert.deepEqual(plan("和团队确认到货情况"), ["chat"]);
   assert.deepEqual(plan("复查合同条款，列出待协商事项"), ["contract"]);
@@ -55,5 +71,8 @@ test("ignore fabricated quotes, cross-project evidence, forbidden actions and ne
   assert.deepEqual(plan("Review terms. Submit for approval.", ["approval", "Submit for approval"]), ["approval"]);
   assert.deepEqual(plan("Send mail", ["mail.message.send", "Send mail"]), []);
   assert.deepEqual(plannedSteps({ p0: [] }, [facts("One"), facts("Two")]), []);
-  assert.deepEqual(plannedSteps({ p0: [{ step: "mail", quote: "Draft mail" }], p1: [] }, [facts("One"), facts("Draft mail")]), [[], []]);
+  assert.deepEqual(
+    plannedSteps({ p0: [{ step: "mail", quote: "Draft mail" }], p1: [] }, [facts("One"), facts("Draft mail")]),
+    [[], []],
+  );
 });

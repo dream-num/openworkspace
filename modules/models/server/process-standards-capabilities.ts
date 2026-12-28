@@ -53,18 +53,32 @@ export function processStandardsCapabilitiesOf(service: ProcessStandardsService)
         audited: true,
         requires: { scopes: ["write"] },
         acts: [{ act: "export", resource: "models.process" }],
-        description: "Exports workspace process events, rights-filtered decisions, evidence items (Z.17 E.13), and payload-free external record references in OCEL 2.0 (JSON or SQLite), XES (IEEE 1849), or stated-partial BPMN 2.0 XML. Works with zero AI model configured and applies S.1 de-identification by default.",
+        description:
+          "Exports workspace process events, rights-filtered decisions, evidence items (Z.17 E.13), and payload-free external record references in OCEL 2.0 (JSON or SQLite), XES (IEEE 1849), or stated-partial BPMN 2.0 XML. Works with zero AI model configured and applies S.1 de-identification by default.",
         input: {
           type: "object",
           additionalProperties: false,
           required: ["format"],
           properties: {
             format: { type: "string", enum: formatEnum, description: "Target process standard format." },
-            processId: { type: "string", minLength: 1, maxLength: 200, description: "Optional process ID or slug filter." },
-            flowId: { type: "string", minLength: 1, maxLength: 200, description: "Optional Open Workflow DSL 1.0 flow ID for stated-partial BPMN 2.0 export." },
+            processId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional process ID or slug filter.",
+            },
+            flowId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional Open Workflow DSL 1.0 flow ID for stated-partial BPMN 2.0 export.",
+            },
             sinceMs: { type: "integer", minimum: 0, description: "Optional inclusive start timestamp (epoch ms)." },
             untilMs: { type: "integer", minimum: 0, description: "Optional inclusive end timestamp (epoch ms)." },
-            includePersonalData: { type: "boolean", description: "Only honored for unrestricted administrators; defaults to false (S.1 de-identified)." },
+            includePersonalData: {
+              type: "boolean",
+              description: "Only honored for unrestricted administrators; defaults to false (S.1 de-identified).",
+            },
           },
         },
         output: {
@@ -123,17 +137,37 @@ export function processStandardsCapabilitiesOf(service: ProcessStandardsService)
         audited: true,
         requires: { scopes: ["write"] },
         acts: [{ act: "create", resource: "models.process" }],
-        description: "Imports an OCEL 2.0 (JSON or base64 SQLite), XES (IEEE 1849), or BPMN 2.0 XML file into the M.2 process catalog and imported case store with ontology mapping and XXE/size-bound protection. Works with zero AI model configured.",
+        description:
+          "Imports an OCEL 2.0 (JSON or base64 SQLite), XES (IEEE 1849), or BPMN 2.0 XML file into the M.2 process catalog and imported case store with ontology mapping and XXE/size-bound protection. Works with zero AI model configured.",
         input: {
           type: "object",
           additionalProperties: false,
           required: ["format", "payload", "sourceName"],
           properties: {
             format: { type: "string", enum: formatEnum, description: "Source file standard format." },
-            payload: { type: "string", minLength: 1, description: "UTF-8 JSON/XML text, or base64-encoded SQLite binary for ocel2_sqlite." },
-            sourceName: { type: "string", minLength: 1, maxLength: 260, description: "Original source file or system name." },
-            processName: { type: "string", minLength: 1, maxLength: 200, description: "Optional display name for the catalogued process." },
-            processSlug: { type: "string", minLength: 1, maxLength: 100, description: "Optional stable slug for the catalogued process." },
+            payload: {
+              type: "string",
+              minLength: 1,
+              description: "UTF-8 JSON/XML text, or base64-encoded SQLite binary for ocel2_sqlite.",
+            },
+            sourceName: {
+              type: "string",
+              minLength: 1,
+              maxLength: 260,
+              description: "Original source file or system name.",
+            },
+            processName: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional display name for the catalogued process.",
+            },
+            processSlug: {
+              type: "string",
+              minLength: 1,
+              maxLength: 100,
+              description: "Optional stable slug for the catalogued process.",
+            },
           },
         },
         output: {
@@ -183,7 +217,8 @@ export function processStandardsCapabilitiesOf(service: ProcessStandardsService)
         idempotent: true,
         requires: { scopes: ["read"] },
         acts: [{ act: "read", resource: "models.process" }],
-        description: "Lists previous OCEL 2.0, XES, and BPMN 2.0 process imports recorded for the organization. Works with zero AI model configured.",
+        description:
+          "Lists previous OCEL 2.0, XES, and BPMN 2.0 process imports recorded for the organization. Works with zero AI model configured.",
         input: {
           type: "object",
           additionalProperties: false,

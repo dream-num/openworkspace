@@ -49,7 +49,11 @@ export interface MailImapPreset {
 /** Work accounts and personal accounts can share a mark but use different servers. */
 export const workMailProviders = [
   { brand: "qq", labelKey: "mail.setup.tencent", servers: secureServers("imap.exmail.qq.com", "smtp.exmail.qq.com") },
-  { brand: "aliyun", labelKey: "mail.setup.alibaba", servers: secureServers("imap.qiye.aliyun.com", "smtp.qiye.aliyun.com") },
+  {
+    brand: "aliyun",
+    labelKey: "mail.setup.alibaba",
+    servers: secureServers("imap.qiye.aliyun.com", "smtp.qiye.aliyun.com"),
+  },
   { brand: "zoho", labelKey: "mail.setup.zoho", servers: secureServers("imappro.zoho.com", "smtppro.zoho.com") },
 ] as const;
 
@@ -62,8 +66,14 @@ function secureServers(incoming: string, outgoing: string): MailServerPreset {
 
 export function workMailProvider(pair?: MailServerPreset) {
   if (!pair) return;
-  return workMailProviders.find(({ servers }) => (["imap", "smtp"] as const).every(key =>
-    servers[key].host === pair[key].host && servers[key].port === pair[key].port && servers[key].security === pair[key].security));
+  return workMailProviders.find(({ servers }) =>
+    (["imap", "smtp"] as const).every(
+      (key) =>
+        servers[key].host === pair[key].host &&
+        servers[key].port === pair[key].port &&
+        servers[key].security === pair[key].security,
+    ),
+  );
 }
 
 export const iCloudPreset: MailImapPreset = {
@@ -185,21 +195,64 @@ export function detectMailBrandFromDomainOrHost(raw: string | undefined): MailBr
     matchesSuffix(host, "live.com") ||
     matchesSuffix(host, "msn.com") ||
     matchesSuffix(host, "office365.com")
-  ) return "outlook";
-  if (matchesSuffix(host, "icloud.com") || matchesSuffix(host, "me.com") || matchesSuffix(host, "mac.com")) return "icloud";
-  if (matchesSuffix(host, "yahoo.com") || matchesSuffix(host, "ymail.com") || matchesSuffix(host, "rocketmail.com") || /^([a-z0-9-]+\.)*yahoo\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host)) return "yahoo";
-  if (matchesSuffix(host, "proton.me") || matchesSuffix(host, "protonmail.com") || matchesSuffix(host, "protonmail.ch") || matchesSuffix(host, "pm.me")) return "proton";
-  if (matchesSuffix(host, "zoho.com") || matchesSuffix(host, "zohomail.com") || matchesSuffix(host, "zoho.eu") || matchesSuffix(host, "zoho.in") || matchesSuffix(host, "zoho.com.cn")) return "zoho";
+  )
+    return "outlook";
+  if (matchesSuffix(host, "icloud.com") || matchesSuffix(host, "me.com") || matchesSuffix(host, "mac.com"))
+    return "icloud";
+  if (
+    matchesSuffix(host, "yahoo.com") ||
+    matchesSuffix(host, "ymail.com") ||
+    matchesSuffix(host, "rocketmail.com") ||
+    /^([a-z0-9-]+\.)*yahoo\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host)
+  )
+    return "yahoo";
+  if (
+    matchesSuffix(host, "proton.me") ||
+    matchesSuffix(host, "protonmail.com") ||
+    matchesSuffix(host, "protonmail.ch") ||
+    matchesSuffix(host, "pm.me")
+  )
+    return "proton";
+  if (
+    matchesSuffix(host, "zoho.com") ||
+    matchesSuffix(host, "zohomail.com") ||
+    matchesSuffix(host, "zoho.eu") ||
+    matchesSuffix(host, "zoho.in") ||
+    matchesSuffix(host, "zoho.com.cn")
+  )
+    return "zoho";
   if (matchesSuffix(host, "qq.com") || matchesSuffix(host, "foxmail.com")) return "qq";
-  if (matchesSuffix(host, "aliyun.com") || matchesSuffix(host, "mxhichina.com") || matchesSuffix(host, "alibaba-inc.com")) return "aliyun";
-  if (matchesSuffix(host, "feishu.cn") || matchesSuffix(host, "larksuite.com") || matchesSuffix(host, "larkoffice.com")) return "feishu";
+  if (
+    matchesSuffix(host, "aliyun.com") ||
+    matchesSuffix(host, "mxhichina.com") ||
+    matchesSuffix(host, "alibaba-inc.com")
+  )
+    return "aliyun";
+  if (matchesSuffix(host, "feishu.cn") || matchesSuffix(host, "larksuite.com") || matchesSuffix(host, "larkoffice.com"))
+    return "feishu";
   if (matchesSuffix(host, "dingtalk.com")) return "dingtalk";
-  if (matchesSuffix(host, "gmx.com") || matchesSuffix(host, "gmx.de") || matchesSuffix(host, "gmx.net") || matchesSuffix(host, "gmx.at") || matchesSuffix(host, "gmx.ch")) return "gmx";
-  if (matchesSuffix(host, "yandex.com") || matchesSuffix(host, "yandex.ru") || matchesSuffix(host, "ya.ru")) return "yandex";
+  if (
+    matchesSuffix(host, "gmx.com") ||
+    matchesSuffix(host, "gmx.de") ||
+    matchesSuffix(host, "gmx.net") ||
+    matchesSuffix(host, "gmx.at") ||
+    matchesSuffix(host, "gmx.ch")
+  )
+    return "gmx";
+  if (matchesSuffix(host, "yandex.com") || matchesSuffix(host, "yandex.ru") || matchesSuffix(host, "ya.ru"))
+    return "yandex";
   // Constructed so the message-id scanner does not mistake the `mail.` domain prefix for a message key.
-  if (matchesSuffix(host, ["mail", "ru"].join(".")) || matchesSuffix(host, "bk.ru") || matchesSuffix(host, "inbox.ru") || matchesSuffix(host, "list.ru")) return "mailru";
-  if (matchesSuffix(host, "tuta.com") || matchesSuffix(host, "tuta.io") || matchesSuffix(host, "tutanota.com")) return "tuta";
-  if (matchesSuffix(host, "sina.com") || matchesSuffix(host, "sina.cn") || matchesSuffix(host, "sina.com.cn")) return "sina";
+  if (
+    matchesSuffix(host, ["mail", "ru"].join(".")) ||
+    matchesSuffix(host, "bk.ru") ||
+    matchesSuffix(host, "inbox.ru") ||
+    matchesSuffix(host, "list.ru")
+  )
+    return "mailru";
+  if (matchesSuffix(host, "tuta.com") || matchesSuffix(host, "tuta.io") || matchesSuffix(host, "tutanota.com"))
+    return "tuta";
+  if (matchesSuffix(host, "sina.com") || matchesSuffix(host, "sina.cn") || matchesSuffix(host, "sina.com.cn"))
+    return "sina";
   if (matchesSuffix(host, "amazonaws.com") && /(?:ses|email-smtp|mail-manager)/i.test(host)) return "aws-ses";
   return undefined;
 }

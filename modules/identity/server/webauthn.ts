@@ -37,18 +37,26 @@ export function readCbor(bytes: Buffer, at = 0, depth = 0): { value: Cbor; next:
   let length: number;
   let next = at + 1;
   if (minor < 24) length = minor;
-  else if (minor === 24) { length = bytes.readUInt8(next); next += 1; }
-  else if (minor === 25) { length = bytes.readUInt16BE(next); next += 2; }
-  else if (minor === 26) { length = bytes.readUInt32BE(next); next += 4; }
-  else if (minor === 27) {
+  else if (minor === 24) {
+    length = bytes.readUInt8(next);
+    next += 1;
+  } else if (minor === 25) {
+    length = bytes.readUInt16BE(next);
+    next += 2;
+  } else if (minor === 26) {
+    length = bytes.readUInt32BE(next);
+    next += 4;
+  } else if (minor === 27) {
     const big = bytes.readBigUInt64BE(next);
     next += 8;
     if (big > BigInt(Number.MAX_SAFE_INTEGER)) throw refuse("A number is too large.");
     length = Number(big);
   } else throw refuse("Indefinite lengths are not used by WebAuthn.");
   switch (major) {
-    case 0: return { value: length, next };
-    case 1: return { value: -1 - length, next };
+    case 0:
+      return { value: length, next };
+    case 1:
+      return { value: -1 - length, next };
     case 2:
     case 3: {
       if (next + length > bytes.length) throw refuse("The data ends too soon.");
@@ -99,8 +107,10 @@ export function coseToJwk(key: Map<Cbor, Cbor>): { jwk: Record<string, string>; 
   const kty = key.get(1);
   const algorithm = key.get(3);
   let jwk: Record<string, string>;
-  if (kty === 2 && algorithm === -7 && key.get(-1) === 1) jwk = { kty: "EC", crv: "P-256", x: b64(key.get(-2)), y: b64(key.get(-3)) };
-  else if (kty === 1 && algorithm === -8 && key.get(-1) === 6) jwk = { kty: "OKP", crv: "Ed25519", x: b64(key.get(-2)) };
+  if (kty === 2 && algorithm === -7 && key.get(-1) === 1)
+    jwk = { kty: "EC", crv: "P-256", x: b64(key.get(-2)), y: b64(key.get(-3)) };
+  else if (kty === 1 && algorithm === -8 && key.get(-1) === 6)
+    jwk = { kty: "OKP", crv: "Ed25519", x: b64(key.get(-2)) };
   else if (kty === 3 && algorithm === -257) jwk = { kty: "RSA", n: b64(key.get(-1)), e: b64(key.get(-2)) };
   else throw refuse("The passkey uses a kind of key this workspace does not take: ES256, EdDSA or RS256.");
   try {
@@ -127,7 +137,11 @@ export function readAuthenticatorData(data: Buffer): AuthenticatorData {
   if (data.length < 37) throw refuse("The authenticator's data is too short.");
   const flags = data[32];
   const result: AuthenticatorData = {
-    rpIdHash: data.subarray(0, 32), userPresent: Boolean(flags & 0x01), userVerified: Boolean(flags & 0x04), backupEligible: Boolean(flags & 0x08), signCount: data.readUInt32BE(33),
+    rpIdHash: data.subarray(0, 32),
+    userPresent: Boolean(flags & 0x01),
+    userVerified: Boolean(flags & 0x04),
+    backupEligible: Boolean(flags & 0x08),
+    signCount: data.readUInt32BE(33),
   };
   if (flags & 0x40) {
     if (data.length < 55) throw refuse("The authenticator's data is too short.");
@@ -145,7 +159,8 @@ export function readAuthenticatorData(data: Buffer): AuthenticatorData {
 
 const sha256 = (value: Buffer | string) => createHash("sha256").update(value).digest();
 const bytes = (value: unknown, what: string) => {
-  if (typeof value !== "string" || !/^[\w-]*$/.test(value) || value.length > 65536) throw refuse(`${what} is not base64url.`);
+  if (typeof value !== "string" || !/^[\w-]*$/.test(value) || value.length > 65536)
+    throw refuse(`${what} is not base64url.`);
   return Buffer.from(value, "base64url");
 };
 
@@ -156,9 +171,17 @@ export interface Expected {
   rpId: string;
 }
 
-interface ClientData { type: string; challenge: string; origin: string }
+interface ClientData {
+  type: string;
+  challenge: string;
+  origin: string;
+}
 /** The client data, read and checked against the ceremony and the page. Answers it with the challenge it carries. */
-export function clientDataOf(encoded: unknown, type: "webauthn.create" | "webauthn.get", expected: Expected): ClientData {
+export function clientDataOf(
+  encoded: unknown,
+  type: "webauthn.create" | "webauthn.get",
+  expected: Expected,
+): ClientData {
   let data: ClientData;
   try {
     data = JSON.parse(bytes(encoded, "clientDataJSON").toString("utf8")) as ClientData;
@@ -188,11 +211,23 @@ function checkFlags(data: AuthenticatorData, expected: Expected) {
 }
 
 /** A registered passkey, as it is kept. */
-export interface RegisteredPasskey { id: string; publicKey: string; algorithm: number; signCount: number; transports: string[]; backupEligible: boolean }
+export interface RegisteredPasskey {
+  id: string;
+  publicKey: string;
+  algorithm: number;
+  signCount: number;
+  transports: string[];
+  backupEligible: boolean;
+}
 
 /** Verifies a new passkey (section 7.1) against the challenge given. Answers what is kept of it. */
-export function verifyRegistration(answer: PasskeyAttestation, challenge: string, expected: Expected): RegisteredPasskey {
-  if (answer?.type !== "public-key" || typeof answer.response !== "object" || !answer.response) throw refuse("That is not a passkey's answer.");
+export function verifyRegistration(
+  answer: PasskeyAttestation,
+  challenge: string,
+  expected: Expected,
+): RegisteredPasskey {
+  if (answer?.type !== "public-key" || typeof answer.response !== "object" || !answer.response)
+    throw refuse("That is not a passkey's answer.");
   const client = clientDataOf(answer.response.clientDataJSON, "webauthn.create", expected);
   if (client.challenge !== challenge) throw refuse("The passkey answered another challenge.");
   const attestation = readCbor(bytes(answer.response.attestationObject, "attestationObject")).value;
@@ -201,7 +236,9 @@ export function verifyRegistration(answer: PasskeyAttestation, challenge: string
   const statement = attestation.get("attStmt");
   const authData = attestation.get("authData");
   if (format !== "none" || !(statement instanceof Map) || statement.size !== 0) {
-    throw refuse("Only passkeys without attestation are taken. Create the passkey again; your browser offers that by default.");
+    throw refuse(
+      "Only passkeys without attestation are taken. Create the passkey again; your browser offers that by default.",
+    );
   }
   if (!Buffer.isBuffer(authData)) throw refuse("The attestation has no authenticator data.");
   const data = readAuthenticatorData(authData);
@@ -211,13 +248,29 @@ export function verifyRegistration(answer: PasskeyAttestation, challenge: string
   if (typeof answer.id !== "string" || answer.id !== id) throw refuse("The passkey's id does not match its key.");
   const { jwk, algorithm } = coseToJwk(data.credential.publicKey);
   const transports = Array.isArray(answer.response.transports)
-    ? answer.response.transports.filter((entry): entry is string => typeof entry === "string" && /^[a-z-]{1,20}$/.test(entry)).slice(0, 8) : [];
-  return { id, publicKey: JSON.stringify(jwk), algorithm, signCount: data.signCount, transports, backupEligible: data.backupEligible };
+    ? answer.response.transports
+        .filter((entry): entry is string => typeof entry === "string" && /^[a-z-]{1,20}$/.test(entry))
+        .slice(0, 8)
+    : [];
+  return {
+    id,
+    publicKey: JSON.stringify(jwk),
+    algorithm,
+    signCount: data.signCount,
+    transports,
+    backupEligible: data.backupEligible,
+  };
 }
 
 /** Verifies signing in with a passkey (section 7.2). Answers its new signature counter and whether it says, this time, that it may be synced. */
-export function verifyAssertion(answer: PasskeyAssertion, challenge: string, stored: { id: string; publicKey: string; algorithm: number; signCount: number }, expected: Expected): { signCount: number; backupEligible: boolean } {
-  if (answer?.type !== "public-key" || typeof answer.response !== "object" || !answer.response) throw refuse("That is not a passkey's answer.");
+export function verifyAssertion(
+  answer: PasskeyAssertion,
+  challenge: string,
+  stored: { id: string; publicKey: string; algorithm: number; signCount: number },
+  expected: Expected,
+): { signCount: number; backupEligible: boolean } {
+  if (answer?.type !== "public-key" || typeof answer.response !== "object" || !answer.response)
+    throw refuse("That is not a passkey's answer.");
   if (answer.id !== stored.id) throw refuse("The passkey is not the one asked for.");
   const client = clientDataOf(answer.response.clientDataJSON, "webauthn.get", expected);
   if (client.challenge !== challenge) throw refuse("The passkey answered another challenge.");

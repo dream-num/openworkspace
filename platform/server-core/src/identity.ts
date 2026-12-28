@@ -56,10 +56,15 @@ export function localIdentity(workspace: () => Promise<WorkspaceSummary>): Ident
   // A workspace of one's own has one person, who is also the one who administers it.
   const user = { id: LOCAL_USER, name: "Local user" };
   const methods: SignInMethod[] = [{ id: "local", kind: "local", name: "Local workspace" }];
-  const identify = async (): Promise<Principal> => ({ user, kind: "person", scopes: ["read", "write", "admin"], workspace: await workspace() });
+  const identify = async (): Promise<Principal> => ({
+    user,
+    kind: "person",
+    scopes: ["read", "write", "admin"],
+    workspace: await workspace(),
+  });
   return {
     identify,
-    isDeploymentAdministrator: async id => id === LOCAL_USER,
+    isDeploymentAdministrator: async (id) => id === LOCAL_USER,
     methods: () => methods,
     async session() {
       const principal = await identify();

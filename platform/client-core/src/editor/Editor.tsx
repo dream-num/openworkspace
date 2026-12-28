@@ -1,50 +1,119 @@
 import { Menu } from "@base-ui/react/menu";
-import { PersonChip } from "../people/PersonCard";
-import { openedPartnerPlace } from "../account";
-import { ArrowLeft, CircleAlert, CloudCheck, CloudUpload, Ellipsis, EllipsisVertical, Eye, FolderInput, History, MessageSquareText, ProgressActivity, Star, StarFilled } from "../ui/icons";
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type RefObject } from "react";
 import type { FileCapabilities } from "@open-workspace/core/access";
-import type { FileSyncFreshness } from "@open-workspace/core/data-sync";
-import type { ReturnTarget } from "@open-workspace/core/navigation";
-import { memberPicture } from "@open-workspace/core/member-portraits";
-import { callCapability, partsRefused } from "../capabilities";
-import { AccountMenu, Avatar } from "../AccountMenu";
-import { AppPanels } from "../panels";
-import { declareMessages, getLocale, loadLocale, nounParams, translate, translateText, useLocale } from "../i18n";
-import { chooseInterfaceLocale } from "../localization";
-import { coverAfterEditing } from "../covers";
-import { appName, appOfKind, describe, editorFor, kindById, messagesOf, returnLabel, type FileViewProps } from "../apps";
-import { useFormFactor, type FormFactor } from "../formFactor";
-import { DetailsDialog } from "../FileDetails";
-import { can, formatActivity, portableSnapshot, type Kind, type WorkspaceFile } from "../model";
-import { session as whoIsHere, useSession } from "../account";
-import { EditorGoalSlot } from "../project-identity";
-import { PanelButtons, usePanelApps } from "../panels";
-import { LoadingBar } from "../ui/LoadingBar";
-import { provideSurface } from "../surface";
-import { composing, limited, limitedInput, NAME_LENGTH } from "../text";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
+import type { FileSyncFreshness } from "@open-workspace/core/data-sync";
 import { CHANGED_ELSEWHERE, contentRevision, type DraftReason, type FileDraft } from "@open-workspace/core/files";
+import { memberPicture } from "@open-workspace/core/member-portraits";
+import type { ReturnTarget } from "@open-workspace/core/navigation";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import {
-  createFile, discardDraft, discardFreshFile, draftAsCopy, draftOf, duplicateFile, fileAsNow, filesChanged, filesPlace, isFreshFile, keepDraft, keepFreshFile, listFiles,
-  markFreshFile, openForCollaboration, readContent, readDraft, saveContent, sharingHere, updateFile,
-} from "../storage";
-import { entryLabel, isAvailable, menuTexts, reasonFor, reasonText, shortcutText, type MenuAction, type MenuEntry, type MenuGroup } from "../ui/menu";
-import { arrangeEditor } from "./arrangement";
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type RefObject,
+} from "react";
+import { openedPartnerPlace } from "../account";
+import { session as whoIsHere, useSession } from "../account";
+import { AccountMenu, Avatar } from "../AccountMenu";
+import {
+  appName,
+  appOfKind,
+  describe,
+  editorFor,
+  kindById,
+  messagesOf,
+  returnLabel,
+  type FileViewProps,
+} from "../apps";
+import { callCapability, partsRefused } from "../capabilities";
+import { coverAfterEditing } from "../covers";
+import { DetailsDialog } from "../FileDetails";
+import { useFormFactor, type FormFactor } from "../formFactor";
 import { editorFrame } from "../frames/own";
 import { PageSurface } from "../frames/PageSurface";
+import { useOfflineFiles } from "../home/offline";
+import { declareMessages, getLocale, loadLocale, nounParams, translate, translateText, useLocale } from "../i18n";
+import { currentPack, loadSkinPart } from "../interface";
+import { chooseInterfaceLocale } from "../localization";
+import { can, formatActivity, portableSnapshot, type Kind, type WorkspaceFile } from "../model";
+import { AppPanels } from "../panels";
+import { PanelButtons, usePanelApps } from "../panels";
+import { PersonChip } from "../people/PersonCard";
+import { EditorGoalSlot } from "../project-identity";
+import { serverStatus, workspaceLink } from "../server";
+import { ShareButton, useSharing } from "../sharing";
+import { download, FileDialog, Popover, ProductIcon } from "../shell";
+import {
+  createFile,
+  discardDraft,
+  discardFreshFile,
+  draftAsCopy,
+  draftOf,
+  duplicateFile,
+  fileAsNow,
+  filesChanged,
+  filesPlace,
+  isFreshFile,
+  keepDraft,
+  keepFreshFile,
+  listFiles,
+  markFreshFile,
+  openForCollaboration,
+  readContent,
+  readDraft,
+  saveContent,
+  sharingHere,
+  updateFile,
+} from "../storage";
+import { provideSurface } from "../surface";
+import { composing, limited, limitedInput, NAME_LENGTH } from "../text";
 import { claimEditorFocus } from "../ui/focus";
+import {
+  ArrowLeft,
+  CircleAlert,
+  CloudCheck,
+  CloudUpload,
+  Ellipsis,
+  EllipsisVertical,
+  Eye,
+  FolderInput,
+  History,
+  MessageSquareText,
+  ProgressActivity,
+  Star,
+  StarFilled,
+} from "../ui/icons";
+import { LoadingBar } from "../ui/LoadingBar";
+import {
+  entryLabel,
+  isAvailable,
+  menuTexts,
+  reasonFor,
+  reasonText,
+  shortcutText,
+  type MenuAction,
+  type MenuEntry,
+  type MenuGroup,
+} from "../ui/menu";
 import { MenuBar, MenuButton } from "../ui/MenuBar";
 import { Toolbar, toolTexts, type ToolEntry } from "../ui/Toolbar";
-import { currentPack, loadSkinPart } from "../interface";
-import { download, FileDialog, Popover, ProductIcon } from "../shell";
-import { ShareButton, useSharing } from "../sharing";
-import { useOfflineFiles } from "../home/offline";
-import { serverStatus, workspaceLink } from "../server";
-import type { AppActions, EditorChrome, EditorContext, EditorDialogProps, EditorModule, EditorSession, SelectionFormat } from "./session";
-import { useFileImport, useImportNotice } from "./use-file-import";
+import { arrangeEditor } from "./arrangement";
 import { DraftDialog, type DraftPlace } from "./DraftDialog";
+import type {
+  AppActions,
+  EditorChrome,
+  EditorContext,
+  EditorDialogProps,
+  EditorModule,
+  EditorSession,
+  SelectionFormat,
+} from "./session";
+import { useFileImport, useImportNotice } from "./use-file-import";
 
 void loadSkinPart("editor");
 const PartsRefused = lazy(() => import("../PartsRefused"));
@@ -52,13 +121,23 @@ const PartsRefused = lazy(() => import("../PartsRefused"));
 type Control = () => unknown;
 /** `connecting`: a collaborated document waits for its connection to the server, as after a reload. */
 type SaveState = "saved" | "saving" | "connecting" | "error";
-interface Loaded { session: EditorSession; product: EditorModule }
+interface Loaded {
+  session: EditorSession;
+  product: EditorModule;
+}
 /**
  * What the person changed when saving was refused or kept failing (ENT-001, ENT-002): the editor's content then, where it
  * is kept, and whether this open editor is the one that met it. Held in memory only, never in the browser's storage: the
  * server keeps it as a draft beside the file (storage.ts).
  */
-interface Unsaved { reason: DraftReason; place: DraftPlace; content?: unknown; preview: string; live: boolean; open: boolean }
+interface Unsaved {
+  reason: DraftReason;
+  place: DraftPlace;
+  content?: unknown;
+  preview: string;
+  live: boolean;
+  open: boolean;
+}
 /** How many failed saves in a row count as saving that keeps failing (ENT-002). */
 const FAILING = 3;
 /** How often changes not yet kept as a draft are handed to the server again, in milliseconds. */
@@ -91,14 +170,24 @@ function menuAllowed(id: string, file: WorkspaceFile) {
   if (id.startsWith("view.watermark.")) return can(file, "canEdit");
   if (id === "file.rename") return can(file, "canEdit");
   if (hasReviewToolbar(file) || file.kind === "sheet") {
-    if (file.kind === "sheet" && (id.startsWith("data.") || id.startsWith("view.freeze.")
-      || id.startsWith("view.group.") || id === "view.show.gridlines")) return can(file, "canEdit");
+    if (
+      file.kind === "sheet" &&
+      (id.startsWith("data.") ||
+        id.startsWith("view.freeze.") ||
+        id.startsWith("view.group.") ||
+        id === "view.show.gridlines")
+    )
+      return can(file, "canEdit");
     if (id === "insert.comment") return can(file, "canComment");
     if (id === "file.move") return can(file, "canMove");
     if (id === "file.trash") return can(file, "canTrash");
     if (id === "edit.cut") return can(file, "canCopy") && can(file, "canEdit");
-    if (/^(insert|format|slide|arrange)\./.test(id) || /^edit\.(undo|redo|paste|delete|duplicate)/.test(id)
-      || ["file.rename", "file.page-setup", "view.motion"].includes(id)) return can(file, "canEdit");
+    if (
+      /^(insert|format|slide|arrange)\./.test(id) ||
+      /^edit\.(undo|redo|paste|delete|duplicate)/.test(id) ||
+      ["file.rename", "file.page-setup", "view.motion"].includes(id)
+    )
+      return can(file, "canEdit");
   }
   if (id === "edit.copy" || id === "edit.cut") return can(file, "canCopy");
   if (id === "file.print") return can(file, "canPrint");
@@ -110,23 +199,33 @@ function menuAllowed(id: string, file: WorkspaceFile) {
 }
 
 function restrictMenus(entries: MenuEntry<EditorContext>[], file: WorkspaceFile, panels: ReadonlySet<string>) {
-  return entries.filter(entry => entry === "separator" || !entry.requiresPanel || panels.has(entry.requiresPanel))
-    .map(entry => restrictMenu(entry, file, panels));
+  return entries
+    .filter((entry) => entry === "separator" || !entry.requiresPanel || panels.has(entry.requiresPanel))
+    .map((entry) => restrictMenu(entry, file, panels));
 }
 
-function restrictMenu(entry: MenuEntry<EditorContext>, file: WorkspaceFile, panels: ReadonlySet<string>): MenuEntry<EditorContext> {
+function restrictMenu(
+  entry: MenuEntry<EditorContext>,
+  file: WorkspaceFile,
+  panels: ReadonlySet<string>,
+): MenuEntry<EditorContext> {
   if (entry === "separator") return entry;
-  if (entry.children) return {
-    ...entry, children: restrictMenus(entry.children, file, panels),
-    ...(entry.id === "view.watermark" && !can(file, "canEdit") ? { reason: "access" as const } : {}),
-    ...(entry.id === "file.download" && !can(file, "canDownload") && !can(file, "canExport") ? { reason: "access" as const } : {}),
-  };
+  if (entry.children)
+    return {
+      ...entry,
+      children: restrictMenus(entry.children, file, panels),
+      ...(entry.id === "view.watermark" && !can(file, "canEdit") ? { reason: "access" as const } : {}),
+      ...(entry.id === "file.download" && !can(file, "canDownload") && !can(file, "canExport")
+        ? { reason: "access" as const }
+        : {}),
+    };
   return menuAllowed(entry.id, file) ? entry : { ...entry, run: undefined, panel: undefined, reason: "access" };
 }
 
 function restrictTool(entry: ToolEntry<EditorContext>, file: WorkspaceFile): ToolEntry<EditorContext> {
   return entry !== "separator" && entry.type === "button" && entry.id === "tool.print" && !can(file, "canPrint")
-    ? { ...entry, run: undefined, reason: "access" } : entry;
+    ? { ...entry, run: undefined, reason: "access" }
+    : entry;
 }
 
 function readFormat(session: EditorSession): SelectionFormat {
@@ -145,7 +244,7 @@ function readFormat(session: EditorSession): SelectionFormat {
 export default function EditorShell({ file, back, returnTo }: FileViewProps) {
   const locale = useLocale();
   const closing = useRef(Promise.resolve());
-  const access = kindById(file.kind)?.mountCapabilities?.map(key => can(file, key)) ?? [];
+  const access = kindById(file.kind)?.mountCapabilities?.map((key) => can(file, key)) ?? [];
   const sharing = useSharing(listFiles);
   const viewport = useFormFactor();
   const [dialogForm, setDialogForm] = useState<FormFactor>();
@@ -155,8 +254,21 @@ export default function EditorShell({ file, back, returnTo }: FileViewProps) {
   if (heldForm !== viewport && !sharing.isOpen && !sharing.busy) setHeldForm(viewport);
   const form = dialogForm ?? heldForm;
   const reviewOnPhone = form === "mobile" && hasReviewToolbar(file) && !can(file, "canEdit");
-  return <Editor key={JSON.stringify([locale, form, reviewOnPhone, ...access])} sharing={sharing} form={form} setDialogForm={setDialogForm}
-    reviewOnPhone={reviewOnPhone} file={file} kind={file.kind} back={back} closing={closing} returnTo={returnTo} importNotice={importNotice}/>;
+  return (
+    <Editor
+      key={JSON.stringify([locale, form, reviewOnPhone, ...access])}
+      sharing={sharing}
+      form={form}
+      setDialogForm={setDialogForm}
+      reviewOnPhone={reviewOnPhone}
+      file={file}
+      kind={file.kind}
+      back={back}
+      closing={closing}
+      returnTo={returnTo}
+      importNotice={importNotice}
+    />
+  );
 }
 
 /** The module that edits a kind of file, as the kind's app declares it. */
@@ -171,9 +283,27 @@ async function loadEditor(kind: Kind, form: FormFactor) {
 }
 
 /** The frame around one open file: title bar, menu bar, toolbar, saving, and the editor's own canvas. */
-function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, form, setDialogForm, importNotice }: {
-  sharing: ReturnType<typeof useSharing>; reviewOnPhone: boolean; file: WorkspaceFile; kind: Kind; back: string; returnTo?: ReturnTarget;
-  closing: RefObject<Promise<void>>; form: FormFactor; setDialogForm(form?: FormFactor): void;
+function Editor({
+  file,
+  kind,
+  back,
+  closing,
+  returnTo,
+  reviewOnPhone,
+  sharing,
+  form,
+  setDialogForm,
+  importNotice,
+}: {
+  sharing: ReturnType<typeof useSharing>;
+  reviewOnPhone: boolean;
+  file: WorkspaceFile;
+  kind: Kind;
+  back: string;
+  returnTo?: ReturnTarget;
+  closing: RefObject<Promise<void>>;
+  form: FormFactor;
+  setDialogForm(form?: FormFactor): void;
   importNotice: ReturnType<typeof useImportNotice>;
 }) {
   const locale = useLocale();
@@ -199,23 +329,31 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const currentSession = useSession();
   const workspace = currentSession?.principal?.workspace?.id ?? DEFAULT_WORKSPACE;
-  const [aiMark, setAiMark] = useState<{ activeText: boolean; editedHistory: boolean; containsAi: boolean }>({ activeText: false, editedHistory: false, containsAi: false });
+  const [aiMark, setAiMark] = useState<{ activeText: boolean; editedHistory: boolean; containsAi: boolean }>({
+    activeText: false,
+    editedHistory: false,
+    containsAi: false,
+  });
   useEffect(() => {
     if (!currentSession?.principal) return;
     let alive = true;
     void callCapability<{ containsAiGenerated?: boolean; textMarks?: { humanEdited: boolean }[] }>(
       "models.disclosure.inspect",
       { fileId: file.id },
-    ).then((res) => {
-      if (!alive || !res) return;
-      const marks = res.textMarks ?? [];
-      setAiMark({
-        activeText: marks.some((m) => !m.humanEdited),
-        editedHistory: marks.length > 0 && marks.every((m) => m.humanEdited),
-        containsAi: Boolean(res.containsAiGenerated),
-      });
-    }).catch(() => undefined);
-    return () => { alive = false; };
+    )
+      .then((res) => {
+        if (!alive || !res) return;
+        const marks = res.textMarks ?? [];
+        setAiMark({
+          activeText: marks.some((m) => !m.humanEdited),
+          editedHistory: marks.length > 0 && marks.every((m) => m.humanEdited),
+          containsAi: Boolean(res.containsAiGenerated),
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
   }, [currentSession?.principal, file.id, saveState]);
   // What is selected in the open file, for a reader such as Copilot: the editor says it when it can (surface.ts).
   useEffect(() => {
@@ -226,9 +364,16 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
     return provideSurface(() => {
       const own = describe(saveState === "saved");
       return {
-        moduleId: app?.service ?? app?.id ?? "workspace", surfaceId: `${kind}:${file.id}`, resources: [ref], revision: String(contentRevision(file)),
-        providerId: own.providerId, ...(own.selection === undefined ? {} : { selection: own.selection }), ...(own.viewState === undefined ? {} : { viewState: own.viewState }),
-        ...(own.contentRefs?.length ? { contentRefs: own.contentRefs.map((entry) => ({ ...entry, resource: ref })) } : {}),
+        moduleId: app?.service ?? app?.id ?? "workspace",
+        surfaceId: `${kind}:${file.id}`,
+        resources: [ref],
+        revision: String(contentRevision(file)),
+        providerId: own.providerId,
+        ...(own.selection === undefined ? {} : { selection: own.selection }),
+        ...(own.viewState === undefined ? {} : { viewState: own.viewState }),
+        ...(own.contentRefs?.length
+          ? { contentRefs: own.contentRefs.map((entry) => ({ ...entry, resource: ref })) }
+          : {}),
       };
     }, "editor");
   }, [loaded, file, kind, workspace, saveState]);
@@ -243,7 +388,10 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if (composing(event)) return;
-      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === "KeyF") { event.preventDefault(); setMenusHidden((hidden) => !hidden); }
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === "KeyF") {
+        event.preventDefault();
+        setMenusHidden((hidden) => !hidden);
+      }
     };
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
@@ -275,8 +423,18 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
       if (event.defaultPrevented || composing(event) || dialogOpen) return;
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.code !== "KeyA") return;
       const target = event.target;
-      if (target instanceof Element && target.closest('input, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="dialog"], .side-panel')) return;
-      if (target === document.body || target === document.documentElement || (target instanceof Node && shell.current?.contains(target))) {
+      if (
+        target instanceof Element &&
+        target.closest(
+          'input, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="dialog"], .side-panel',
+        )
+      )
+        return;
+      if (
+        target === document.body ||
+        target === document.documentElement ||
+        (target instanceof Node && shell.current?.contains(target))
+      ) {
         event.preventDefault();
         selectAllRef.current?.();
       }
@@ -286,11 +444,17 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   }, [dialogOpen]);
   useEffect(() => {
     if (canCopy && canPrint) return;
-    const fromEditor = (event: Event) => (event.target instanceof Node && host.current?.contains(event.target))
+    const fromEditor = (event: Event) =>
+      (event.target instanceof Node && host.current?.contains(event.target)) ||
       // Sheets can listen at the page when no cell or other control has focus.
-      || (!dialogOpen && event.target === document.body && document.activeElement === document.body);
-    const block = (event: Event) => { event.preventDefault(); event.stopImmediatePropagation(); };
-    const clipboard = (event: ClipboardEvent) => { if (fromEditor(event)) block(event); };
+      (!dialogOpen && event.target === document.body && document.activeElement === document.body);
+    const block = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    const clipboard = (event: ClipboardEvent) => {
+      if (fromEditor(event)) block(event);
+    };
     const shortcut = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || !fromEditor(event)) return;
       const key = event.key.toLowerCase();
@@ -329,19 +493,33 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
       else if (now.role !== file.role || JSON.stringify(now.capabilities) !== permissions) filesChanged();
     };
     const timer = window.setInterval(() => void check(), 3000);
-    return () => { live = false; window.clearInterval(timer); };
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+    };
   }, [file.id, file.role, permissions]);
   const [note, setNote] = useState("");
   // BP52 section 4.2: sync freshness bar on synced spreadsheets and smart tables (last synced time, flow name, and Sync now).
   const [freshness, setFreshness] = useState<FileSyncFreshness>();
   const [syncingNow, setSyncingNow] = useState(false);
   useEffect(() => {
-    if (!sharingHere() || (kind !== "sheet" && kind !== "base")) { setFreshness(undefined); return; }
+    if (!sharingHere() || (kind !== "sheet" && kind !== "base")) {
+      setFreshness(undefined);
+      return;
+    }
     let live = true;
-    void callCapability<{ synced: boolean; freshness?: FileSyncFreshness }>("automation.sync.freshness.get", { fileId: file.id })
-      .then((res) => { if (live) setFreshness(res.synced ? res.freshness : undefined); })
-      .catch(() => { if (live) setFreshness(undefined); });
-    return () => { live = false; };
+    void callCapability<{ synced: boolean; freshness?: FileSyncFreshness }>("automation.sync.freshness.get", {
+      fileId: file.id,
+    })
+      .then((res) => {
+        if (live) setFreshness(res.synced ? res.freshness : undefined);
+      })
+      .catch(() => {
+        if (live) setFreshness(undefined);
+      });
+    return () => {
+      live = false;
+    };
   }, [file.id, kind]);
   const triggerSyncNow = async () => {
     if (!freshness || syncingNow) return;
@@ -350,7 +528,10 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
     try {
       await callCapability("automation.sync.now", { fileId: file.id });
       setNote("workspace.sync.started");
-      const updated = await callCapability<{ synced: boolean; freshness?: FileSyncFreshness }>("automation.sync.freshness.get", { fileId: file.id }).catch(() => undefined);
+      const updated = await callCapability<{ synced: boolean; freshness?: FileSyncFreshness }>(
+        "automation.sync.freshness.get",
+        { fileId: file.id },
+      ).catch(() => undefined);
       if (updated?.synced && updated.freshness) setFreshness(updated.freshness);
     } catch (error) {
       setActionError(error instanceof Error ? error.message : String(error));
@@ -366,26 +547,43 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   useEffect(() => {
     if (!sharingHere() || file.protected) return;
     let live = true;
-    void draftOf(file.id).then((found) => { if (live) setOffered(found); }).catch(() => undefined);
-    return () => { live = false; };
+    void draftOf(file.id)
+      .then((found) => {
+        if (live) setOffered(found);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
   }, [file.id, file.protected]);
   // Changes the server has not kept yet are handed to it again until it takes them (ENT-002); this tab holds them meanwhile.
   const handing = unsaved?.place === "pending" ? unsaved : undefined;
   useEffect(() => {
     if (!handing) return;
     let live = true;
-    const hand = () => keepDraft(file.id, handing.content, handing.preview, handing.reason).then((kept) => {
-      if (!live) return;
-      live = false;
-      setOffered(kept);
-      setUnsaved((now) => now?.place === "pending" ? { ...now, place: "kept" } : now);
-    }, () => undefined);
+    const hand = () =>
+      keepDraft(file.id, handing.content, handing.preview, handing.reason).then(
+        (kept) => {
+          if (!live) return;
+          live = false;
+          setOffered(kept);
+          setUnsaved((now) => (now?.place === "pending" ? { ...now, place: "kept" } : now));
+        },
+        () => undefined,
+      );
     void hand();
-    const timer = window.setInterval(() => { if (live) void hand(); }, DRAFT_RETRY);
-    return () => { live = false; window.clearInterval(timer); };
+    const timer = window.setInterval(() => {
+      if (live) void hand();
+    }, DRAFT_RETRY);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+    };
   }, [handing, file.id]);
 
-  useEffect(() => { setTitle(file.name); }, [file.name]);
+  useEffect(() => {
+    setTitle(file.name);
+  }, [file.name]);
   useEffect(() => {
     if (!note) return;
     const timer = window.setTimeout(() => setNote(""), 2600);
@@ -398,8 +596,12 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   }, [belongsTo, kind, file.id]);
   useEffect(() => {
     let live = true;
-    void serverStatus().then((status) => { if (live) setServer(Boolean(status?.ok)); });
-    return () => { live = false; };
+    void serverStatus().then((status) => {
+      if (live) setServer(Boolean(status?.ok));
+    });
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -439,7 +641,14 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
       const place: DraftPlace = entry.protected ? "protected" : together ? "pending" : "local";
       void active.readOnly?.(true);
       setSaveState("error");
-      setUnsaved({ reason, place, content: place === "protected" ? undefined : content, preview, live: true, open: true });
+      setUnsaved({
+        reason,
+        place,
+        content: place === "protected" ? undefined : content,
+        preview,
+        live: true,
+        open: true,
+      });
     }
 
     async function flush(finalize = false): Promise<void> {
@@ -457,25 +666,33 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
 
       const revision = version;
       const active = engine;
-      pending = Promise.resolve().then(() => saveContent(entry.id, active.save(), active.preview())).then(() => {
-        committed = revision;
-        failures = 0;
-        if (alive && committed === version) setSaveState("saved");
-      }).catch((error: unknown) => {
-        if (alive) {
-          setSaveState("error");
-          setActionError(error instanceof Error ? error.message : String(error));
-          // Refused because the file moved on, or failing again and again: what was changed here is kept (ENT-001, ENT-002).
-          failures += 1;
-          const refused = error instanceof Error && error.message === CHANGED_ELSEWHERE;
-          if (refused || failures >= FAILING) holdChanges(refused ? "conflict" : "failed", active);
-        }
-        throw error;
-      }).finally(() => { pending = undefined; });
+      pending = Promise.resolve()
+        .then(() => saveContent(entry.id, active.save(), active.preview()))
+        .then(() => {
+          committed = revision;
+          failures = 0;
+          if (alive && committed === version) setSaveState("saved");
+        })
+        .catch((error: unknown) => {
+          if (alive) {
+            setSaveState("error");
+            setActionError(error instanceof Error ? error.message : String(error));
+            // Refused because the file moved on, or failing again and again: what was changed here is kept (ENT-001, ENT-002).
+            failures += 1;
+            const refused = error instanceof Error && error.message === CHANGED_ELSEWHERE;
+            if (refused || failures >= FAILING) holdChanges(refused ? "conflict" : "failed", active);
+          }
+          throw error;
+        })
+        .finally(() => {
+          pending = undefined;
+        });
       await pending;
       if (finalize && alive && committed !== version) await flush(true);
     }
-    function flushInBackground() { void flush().catch(() => {}); }
+    function flushInBackground() {
+      void flush().catch(() => {});
+    }
     function markDirty() {
       version++;
       if (alive) setSaveState("saving");
@@ -526,150 +743,180 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
     // On a workspace server the editors collaborate (W8): the server's unit is the document, and its content is only
     // read here when an Office file still waits to be converted.
     const together = sharingHere();
-    const opening = closing.current.then(async () => {
-      if (!alive) return;
-      // When the server converts an uploaded file directly into Drive parts and a collaboration unit (e.g. PDF),
-      // skip downloading the raw bytes to the browser and let `openForCollaboration` perform the conversion in place.
-      const serverConverts = Boolean(together && kindById(kind)?.serverImport && entry.importName && writable);
-      const [product, early, who] = await Promise.all([
-        loadEditor(kind, form),
-        together && (!entry.importName || serverConverts) ? Promise.resolve(undefined) : readContent(entry.id),
-        together ? whoIsHere() : undefined,
-      ]);
-      if (!alive) return;
-      // An editor that does not collaborate has no unit on the server: its content is the file's own there too, and
-      // is read once the editor is known to be such a one (the image editor is, modules/media).
-      const stored = together && (!entry.importName || serverConverts) && !product.collaborates
-        ? await readContent(entry.id)
-        : early;
-      if (!alive) return;
-      // An upload not converted yet has no unit; someone who may not edit it reads a conversion made here instead.
-      const person = together && product.collaborates && !(stored instanceof Blob && !writable) ? who?.principal?.user : undefined;
-      let snapshot = stored;
-      const converted = stored instanceof Blob;
-      if (stored instanceof Blob) {
-        // An uploaded Office or PDF file opened with this editor. The exchange client belongs to an editor
-        // instance, so a short-lived one converts the bytes; the result then replaces them as the content.
-        const converter = await product.mount(container, entry, undefined, { locale: getLocale(), formFactor: form });
-        try {
-          snapshot = await converter.exchange?.importFile?.(new File([stored], entry.importName ?? entry.name));
-        } finally {
-          converter.dispose();
-          container.replaceChildren();
+    const opening = closing.current
+      .then(async () => {
+        if (!alive) return;
+        // When the server converts an uploaded file directly into Drive parts and a collaboration unit (e.g. PDF),
+        // skip downloading the raw bytes to the browser and let `openForCollaboration` perform the conversion in place.
+        const serverConverts = Boolean(together && kindById(kind)?.serverImport && entry.importName && writable);
+        const [product, early, who] = await Promise.all([
+          loadEditor(kind, form),
+          together && (!entry.importName || serverConverts) ? Promise.resolve(undefined) : readContent(entry.id),
+          together ? whoIsHere() : undefined,
+        ]);
+        if (!alive) return;
+        // An editor that does not collaborate has no unit on the server: its content is the file's own there too, and
+        // is read once the editor is known to be such a one (the image editor is, modules/media).
+        const stored =
+          together && (!entry.importName || serverConverts) && !product.collaborates
+            ? await readContent(entry.id)
+            : early;
+        if (!alive) return;
+        // An upload not converted yet has no unit; someone who may not edit it reads a conversion made here instead.
+        const person =
+          together && product.collaborates && !(stored instanceof Blob && !writable) ? who?.principal?.user : undefined;
+        let snapshot = stored;
+        const converted = stored instanceof Blob;
+        if (stored instanceof Blob) {
+          // An uploaded Office or PDF file opened with this editor. The exchange client belongs to an editor
+          // instance, so a short-lived one converts the bytes; the result then replaces them as the content.
+          const converter = await product.mount(container, entry, undefined, { locale: getLocale(), formFactor: form });
+          try {
+            snapshot = await converter.exchange?.importFile?.(new File([stored], entry.importName ?? entry.name));
+          } finally {
+            converter.dispose();
+            container.replaceChildren();
+          }
+          if (!alive) return;
+          if (!snapshot) throw new Error(translate("workspace.theFileCouldNotBeImported", getLocale()));
+          // Someone who may not change the file reads the conversion and leaves the file as it came.
+          if (writable && !person) {
+            await saveContent(entry.id, snapshot, "");
+            await updateFile(entry.id, { importName: undefined });
+          }
+          if (!alive) return;
         }
-        if (!alive) return;
-        if (!snapshot) throw new Error(translate("workspace.theFileCouldNotBeImported", getLocale()));
-        // Someone who may not change the file reads the conversion and leaves the file as it came.
-        if (writable && !person) {
-          await saveContent(entry.id, snapshot, "");
-          await updateFile(entry.id, { importName: undefined });
+        // A new file from a template starts its unit with the template, as Google copies a template's file: a
+        // short-lived editor fills it, as one converts an upload, and the server keeps the result as the first
+        // version. One that has a unit already keeps it; the server ignores what it is handed then.
+        const templated = Boolean(person && entry.templateId && !entry.savedAt && !converted);
+        if (templated) {
+          const maker = await product.mount(container, entry, undefined, { locale: getLocale(), formFactor: form });
+          try {
+            maker.prepareSave?.();
+            snapshot = maker.save();
+          } finally {
+            maker.dispose();
+            container.replaceChildren();
+          }
+          if (!alive) return;
         }
-        if (!alive) return;
-      }
-      // A new file from a template starts its unit with the template, as Google copies a template's file: a
-      // short-lived editor fills it, as one converts an upload, and the server keeps the result as the first
-      // version. One that has a unit already keeps it; the server ignores what it is handed then.
-      const templated = Boolean(person && entry.templateId && !entry.savedAt && !converted);
-      if (templated) {
-        const maker = await product.mount(container, entry, undefined, { locale: getLocale(), formFactor: form });
-        try {
-          maker.prepareSave?.();
-          snapshot = maker.save();
-        } finally {
-          maker.dispose();
-          container.replaceChildren();
-        }
-        if (!alive) return;
-      }
-      if (!alive || discardingIdRef.current === entry.id) return;
-      // The unit is made from what the server keeps, or from the conversion or the template just made.
-      const opened = person ? await openForCollaboration(entry.id, converted || templated ? snapshot : undefined) : undefined;
-      if (person && converted && writable) await updateFile(entry.id, { importName: undefined });
-      else if (serverConverts) filesChanged();
-      if (!alive || discardingIdRef.current === entry.id) return;
-      const session: EditorSession = await product.mount(container, entry, person ? undefined : snapshot, {
-        // The native phone workbenches expose authoring controls. Readers use the permission-filtered workspace toolbar.
-        locale: getLocale(), formFactor: reviewOnPhone ? "desktop" : form,
-        ...(person && opened ? { collaboration: { user: { id: person.id, name: person.name, avatar: memberPicture(person.id, person.picture, who?.defaultAvatarStyle) } } } : {}),
-      });
-      if (!alive || discardingIdRef.current === entry.id) {
-        session.dispose();
-        return;
-      }
-      engine = session;
-      if (entry.kind === "doc" || entry.kind === "smartdoc") void openedPartnerPlace({ type: FILE_RESOURCE, id: entry.id });
-      session.watermark?.(entry.watermark);
-      if (!writable && !session.collaboration) void session.readOnly?.(true);
-      // A collaborated document is kept by the server: the shell shows how far it is and saves nothing itself.
-      let following = session.collaboration?.watch((state) => {
-        if (!alive) return;
-        if (state === "saving" && touched) keepFreshFile(entry.id);
-        // An editor that tells its conflicts is answered there, where it says whether changes of the person's waited.
-        if (state === "conflict" && session.collaboration!.conflicts) return;
-        // A document out of step with the server (the SDK's conflict: a change it could not apply, as one a closing
-        // tab sent arriving after the new tab read the document) opens again from the server's copy, when nothing
-        // of the person's waits to be sent. Twice at most, so that a document that cannot be opened says so.
-        if (state === "conflict" && !session.collaboration!.pending() && reopened.current < 2) {
-          reopened.current += 1;
-          setAttempt((count) => count + 1);
+        if (!alive || discardingIdRef.current === entry.id) return;
+        // The unit is made from what the server keeps, or from the conversion or the template just made.
+        const opened = person
+          ? await openForCollaboration(entry.id, converted || templated ? snapshot : undefined)
+          : undefined;
+        if (person && converted && writable) await updateFile(entry.id, { importName: undefined });
+        else if (serverConverts) filesChanged();
+        if (!alive || discardingIdRef.current === entry.id) return;
+        const session: EditorSession = await product.mount(container, entry, person ? undefined : snapshot, {
+          // The native phone workbenches expose authoring controls. Readers use the permission-filtered workspace toolbar.
+          locale: getLocale(),
+          formFactor: reviewOnPhone ? "desktop" : form,
+          ...(person && opened
+            ? {
+                collaboration: {
+                  user: {
+                    id: person.id,
+                    name: person.name,
+                    avatar: memberPicture(person.id, person.picture, who?.defaultAvatarStyle),
+                  },
+                },
+              }
+            : {}),
+        });
+        if (!alive || discardingIdRef.current === entry.id) {
+          session.dispose();
           return;
         }
-        setSaveState(state === "saved" ? "saved" : state === "saving" ? "saving" : state === "offline" ? "connecting" : "error");
-      });
-      // A conflict with changes of the person's that the server had not taken keeps them as a draft (ENT-001); one
-      // without opens the document again from the server's copy, twice at most.
-      const conflicts = session.collaboration?.conflicts?.((conflict) => {
-        if (!alive) return;
-        if (conflict.unsaved) return holdChanges("conflict", session);
-        if (reopened.current < 2) {
-          reopened.current += 1;
-          setAttempt((count) => count + 1);
-        } else setSaveState("error");
-      });
-      if (conflicts) {
-        const watching = following;
-        following = () => { conflicts(); watching?.(); };
-      }
-      const collaboration = session.collaboration;
-      if (collaboration) flushRef.current = async (options) => {
-        session.prepareSave?.();
-        await collaboration.flush(options);
-        // A successful Retry save clears a previous local cache write error, even without another edit.
-        if (alive && !collaboration.pending()) setSaveState((current) => current === "error" ? "saved" : current);
-      };
-      unwatch = session.watch({
-        edited: () => {
-          if (touched && writable) {
-            keepFreshFile(entry.id);
-            if (!session.collaboration) markDirty();
+        engine = session;
+        if (entry.kind === "doc" || entry.kind === "smartdoc")
+          void openedPartnerPlace({ type: FILE_RESOURCE, id: entry.id });
+        session.watermark?.(entry.watermark);
+        if (!writable && !session.collaboration) void session.readOnly?.(true);
+        // A collaborated document is kept by the server: the shell shows how far it is and saves nothing itself.
+        let following = session.collaboration?.watch((state) => {
+          if (!alive) return;
+          if (state === "saving" && touched) keepFreshFile(entry.id);
+          // An editor that tells its conflicts is answered there, where it says whether changes of the person's waited.
+          if (state === "conflict" && session.collaboration!.conflicts) return;
+          // A document out of step with the server (the SDK's conflict: a change it could not apply, as one a closing
+          // tab sent arriving after the new tab read the document) opens again from the server's copy, when nothing
+          // of the person's waits to be sent. Twice at most, so that a document that cannot be opened says so.
+          if (state === "conflict" && !session.collaboration!.pending() && reopened.current < 2) {
+            reopened.current += 1;
+            setAttempt((count) => count + 1);
+            return;
           }
-        },
-        mutation: () => {
-          if (touched && writable) keepFreshFile(entry.id);
-        },
-        acted: refresh,
-        // An editor registers many of its commands only once it has rendered or settled.
-        grew: () => { if (alive) setStage((stage) => stage + 1); },
-        flush: () => flush(true),
+          setSaveState(
+            state === "saved" ? "saved" : state === "saving" ? "saving" : state === "offline" ? "connecting" : "error",
+          );
+        });
+        // A conflict with changes of the person's that the server had not taken keeps them as a draft (ENT-001); one
+        // without opens the document again from the server's copy, twice at most.
+        const conflicts = session.collaboration?.conflicts?.((conflict) => {
+          if (!alive) return;
+          if (conflict.unsaved) return holdChanges("conflict", session);
+          if (reopened.current < 2) {
+            reopened.current += 1;
+            setAttempt((count) => count + 1);
+          } else setSaveState("error");
+        });
+        if (conflicts) {
+          const watching = following;
+          following = () => {
+            conflicts();
+            watching?.();
+          };
+        }
+        const collaboration = session.collaboration;
+        if (collaboration)
+          flushRef.current = async (options) => {
+            session.prepareSave?.();
+            await collaboration.flush(options);
+            // A successful Retry save clears a previous local cache write error, even without another edit.
+            if (alive && !collaboration.pending()) setSaveState((current) => (current === "error" ? "saved" : current));
+          };
+        unwatch = session.watch({
+          edited: () => {
+            if (touched && writable) {
+              keepFreshFile(entry.id);
+              if (!session.collaboration) markDirty();
+            }
+          },
+          mutation: () => {
+            if (touched && writable) keepFreshFile(entry.id);
+          },
+          acted: refresh,
+          // An editor registers many of its commands only once it has rendered or settled.
+          grew: () => {
+            if (alive) setStage((stage) => stage + 1);
+          },
+          flush: () => flush(true),
+        });
+        setLoaded({ session, product });
+        // A new file is saved once so it has content; a converted one so its card gets a preview.
+        if ((!snapshot || converted) && writable && !session.collaboration) markDirty();
+        const stopFollowing = following;
+        if (stopFollowing) {
+          const stopWatching = unwatch;
+          unwatch = () => {
+            stopFollowing();
+            stopWatching?.();
+          };
+        }
+        if (!alive || discardingIdRef.current === entry.id) return;
+        void updateFile(entry.id, { openedAt: Date.now() }).catch((error: unknown) => {
+          if (alive && discardingIdRef.current !== entry.id)
+            setActionError(error instanceof Error ? error.message : String(error));
+        });
+      })
+      .catch((error: unknown) => {
+        if (discardingIdRef.current === entry.id) return;
+        // The reason stays in the console too, with where it came from, for whoever looks into it.
+        console.error(error);
+        if (alive) setInitializationError(error instanceof Error ? error.message : String(error));
       });
-      setLoaded({ session, product });
-      // A new file is saved once so it has content; a converted one so its card gets a preview.
-      if ((!snapshot || converted) && writable && !session.collaboration) markDirty();
-      const stopFollowing = following;
-      if (stopFollowing) {
-        const stopWatching = unwatch;
-        unwatch = () => { stopFollowing(); stopWatching?.(); };
-      }
-      if (!alive || discardingIdRef.current === entry.id) return;
-      void updateFile(entry.id, { openedAt: Date.now() }).catch((error: unknown) => {
-        if (alive && discardingIdRef.current !== entry.id) setActionError(error instanceof Error ? error.message : String(error));
-      });
-    }).catch((error: unknown) => {
-      if (discardingIdRef.current === entry.id) return;
-      // The reason stays in the console too, with where it came from, for whoever looks into it.
-      console.error(error);
-      if (alive) setInitializationError(error instanceof Error ? error.message : String(error));
-    });
 
     document.addEventListener("visibilitychange", persistWhenHidden);
     window.addEventListener("beforeunload", warnUnsaved);
@@ -681,7 +928,8 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
       alive = false;
       const active = engine;
       const discarding = discardingIdRef.current === entry.id;
-      const discardOnLeave = !discarding && isFreshFile(entry.id) && !window.location.hash.startsWith(`#/file/${entry.id}`);
+      const discardOnLeave =
+        !discarding && isFreshFile(entry.id) && !window.location.hash.startsWith(`#/file/${entry.id}`);
       const skipPersist = discarding || discardOnLeave;
       let savedSnapshot = Promise.resolve();
       try {
@@ -690,9 +938,12 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
           if (active && version > committed && !held) {
             const data = active.save();
             const preview = active.preview();
-            savedSnapshot = Promise.resolve(pending).catch(() => {}).then(() => {
-              if (version > committed) return saveContent(entry.id, data, preview);
-            }).catch((error: unknown) => console.error("Workspace save failed", error));
+            savedSnapshot = Promise.resolve(pending)
+              .catch(() => {})
+              .then(() => {
+                if (version > committed) return saveContent(entry.id, data, preview);
+              })
+              .catch((error: unknown) => console.error("Workspace save failed", error));
           }
         }
       } finally {
@@ -702,12 +953,21 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
         window.clearTimeout(timer);
         cancelAnimationFrame(frame);
         // A collaborated document hands the server what it has not had yet before it goes.
-        const sent = !skipPersist && active?.collaboration ? active.collaboration.flush({ allowOffline: true }).catch(() => undefined) : Promise.resolve();
+        const sent =
+          !skipPersist && active?.collaboration
+            ? active.collaboration.flush({ allowOffline: true }).catch(() => undefined)
+            : Promise.resolve();
         // A replacement editor must read the committed snapshot and cannot share the old SDK connection.
-        closing.current = Promise.all([opening, savedSnapshot, sent]).then(async () => {
-          try { active?.dispose(); } finally { container.remove(); }
-          if (discardOnLeave) await discardFreshFile(entry.id).catch(() => undefined);
-        }).catch((error: unknown) => console.error("Workspace editor cleanup failed", error));
+        closing.current = Promise.all([opening, savedSnapshot, sent])
+          .then(async () => {
+            try {
+              active?.dispose();
+            } finally {
+              container.remove();
+            }
+            if (discardOnLeave) await discardFreshFile(entry.id).catch(() => undefined);
+          })
+          .catch((error: unknown) => console.error("Workspace editor cleanup failed", error));
       }
     };
   }, [attempt, kind]);
@@ -716,18 +976,28 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   // The interface pack may arrange the commands otherwise; the menus' search still finds every one of them (arrange.ts).
   const panelApps = usePanelApps();
   const view = useMemo(() => {
-    const panels = new Set(panelApps.map(app => app.id));
+    const panels = new Set(panelApps.map((app) => app.id));
     if (!loaded) return undefined;
-    const placed = arrangeEditor(kind, loaded.product.menus(loaded.session), loaded.product.toolbar(loaded.session), loaded.product.actions?.(loaded.session) ?? []);
-    const restricted = (groups: MenuGroup<EditorContext>[]) => groups.map((group) => ({ ...group, entries: restrictMenus(group.entries, file, panels) }));
+    const placed = arrangeEditor(
+      kind,
+      loaded.product.menus(loaded.session),
+      loaded.product.toolbar(loaded.session),
+      loaded.product.actions?.(loaded.session) ?? [],
+    );
+    const restricted = (groups: MenuGroup<EditorContext>[]) =>
+      groups.map((group) => ({ ...group, entries: restrictMenus(group.entries, file, panels) }));
     const menus = restricted(placed.menus);
-    const toolbar = hasReviewToolbar(file) || file.kind === "sheet" ? placed.toolbar.filter(entry => {
-      if (entry === "separator") return can(file, "canEdit");
-      if (entry.id === "tool.comment") return can(file, "canComment");
-      return can(file, "canEdit") || entry.id === "tool.zoom" || entry.id === "tool.print";
-    }) : placed.toolbar;
+    const toolbar =
+      hasReviewToolbar(file) || file.kind === "sheet"
+        ? placed.toolbar.filter((entry) => {
+            if (entry === "separator") return can(file, "canEdit");
+            if (entry.id === "tool.comment") return can(file, "canComment");
+            return can(file, "canEdit") || entry.id === "tool.zoom" || entry.id === "tool.print";
+          })
+        : placed.toolbar;
     return {
-      menus, searchable: placed.searchable === placed.menus ? menus : restricted(placed.searchable),
+      menus,
+      searchable: placed.searchable === placed.menus ? menus : restricted(placed.searchable),
       tools: toolbar.map((entry) => restrictTool(entry, file)),
       actions: placed.actions.map((entry) => restrictTool(entry, file)),
     };
@@ -736,19 +1006,27 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   function handleError(error: unknown) {
     // What was refused for the document's protected parts names them, and offers to ask for access to each.
     const protectedParts = partsRefused(error);
-    if (protectedParts) { setRefusedParts(protectedParts); return; }
+    if (protectedParts) {
+      setRefusedParts(protectedParts);
+      return;
+    }
     // A browser lets a page reach the clipboard from a menu only while the page has focus and permission.
-    const clipboard = error instanceof DOMException && error.name === "NotAllowedError"
-      && /clipboard|not focused|permission denied/i.test(error.message);
-    setActionError(clipboard ? t("workspace.yourBrowserBlockedAccessToThe")
-      : error instanceof Error ? error.message : String(error));
+    const clipboard =
+      error instanceof DOMException &&
+      error.name === "NotAllowedError" &&
+      /clipboard|not focused|permission denied/i.test(error.message);
+    setActionError(
+      clipboard ? t("workspace.yourBrowserBlockedAccessToThe") : error instanceof Error ? error.message : String(error),
+    );
   }
   function run(action: Control) {
     setActionError("");
     try {
-      void Promise.resolve(action()).then((result) => {
-        if (result === false) setActionError(t("workspace.thisActionIsUnavailableForThe"));
-      }).catch(handleError);
+      void Promise.resolve(action())
+        .then((result) => {
+          if (result === false) setActionError(t("workspace.thisActionIsUnavailableForThe"));
+        })
+        .catch(handleError);
     } catch (error) {
       handleError(error);
     }
@@ -756,7 +1034,10 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   function rename() {
     // A name that was still being composed when the field was left is held to the limit here.
     const name = limited(title.trim(), NAME_LENGTH);
-    if (!name) { setTitle(file.name); return; }
+    if (!name) {
+      setTitle(file.name);
+      return;
+    }
     if (name !== file.name) {
       keepFreshFile(file.id);
       void updateFile(file.id, { name }).catch((error: unknown) => {
@@ -775,8 +1056,10 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
     keepFreshFile(file.id);
     await flushRef.current();
     await requireFileAccess("canDownload");
-    download(new Blob([portableSnapshot(kind, file.name, loaded.session.save())], { type: "application/json" }),
-      `${file.name}.univer.json`);
+    download(
+      new Blob([portableSnapshot(kind, file.name, loaded.session.save())], { type: "application/json" }),
+      `${file.name}.univer.json`,
+    );
   }
   /** Saves pending edits (or discards an untouched newly-created file), runs `next`, then navigates to the route it returns. */
   async function leave(next: () => Promise<string> | string) {
@@ -792,17 +1075,21 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   }
 
   const app: AppActions = {
-    newFile: (next, options) => leave(async () => {
-      const created = await createFile(next, file.parentId, {
-        ...(options?.templateId ? { templateId: options.templateId } : {}),
-        name: options?.name ?? t(describe(next).title),
-      });
-      markFreshFile(created.id);
-      return `#/file/${created.id}`;
-    }),
+    newFile: (next, options) =>
+      leave(async () => {
+        const created = await createFile(next, file.parentId, {
+          ...(options?.templateId ? { templateId: options.templateId } : {}),
+          name: options?.name ?? t(describe(next).title),
+        });
+        markFreshFile(created.id);
+        return `#/file/${created.id}`;
+      }),
     openFile: (id) => leave(() => `#/file/${id}`),
     openFiles: () => leave(() => back),
-    openDialog: (dialog) => { keepFreshFile(file.id); setProductDialog(() => dialog); },
+    openDialog: (dialog) => {
+      keepFreshFile(file.id);
+      setProductDialog(() => dialog);
+    },
     makeCopy: () => {
       keepFreshFile(file.id);
       return leave(async () => {
@@ -813,26 +1100,48 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
     rename: () => {
       if (menusHidden) {
         setMenusHidden(false);
-        requestAnimationFrame(() => { claimEditorFocus(nameInput.current, () => nameInput.current?.select()); });
+        requestAnimationFrame(() => {
+          claimEditorFocus(nameInput.current, () => nameInput.current?.select());
+        });
       } else {
         claimEditorFocus(nameInput.current, () => nameInput.current?.select());
       }
     },
     move: () => run(async () => setPanel({ type: "move", files: await listFiles() })),
     details: () => run(async () => setPanel({ type: "details", files: await listFiles() })),
-    ...(sharingHere() ? { share: () => { keepFreshFile(file.id); void sharing.open("manage", file); } } : {}),
-    copyLink: () => { keepFreshFile(file.id); return sharing.open("copy", file); },
-    trash: () => { keepFreshFile(file.id); return leave(async () => { await updateFile(file.id, { trashedAt: Date.now() }); return back; }); },
+    ...(sharingHere()
+      ? {
+          share: () => {
+            keepFreshFile(file.id);
+            void sharing.open("manage", file);
+          },
+        }
+      : {}),
+    copyLink: () => {
+      keepFreshFile(file.id);
+      return sharing.open("copy", file);
+    },
+    trash: () => {
+      keepFreshFile(file.id);
+      return leave(async () => {
+        await updateFile(file.id, { trashedAt: Date.now() });
+        return back;
+      });
+    },
     download: exportFile,
-    fullScreen: () => document.fullscreenElement ? document.exitFullscreen() : shell.current?.requestFullscreen(),
-    setLocale: language => chooseInterfaceLocale(language, async () => {
-      await loaded?.product.prepareLocale?.(language, Boolean(loaded.session.collaboration));
-      if (editable && !lost) {
-        loaded?.session.prepareSave?.();
-        await flushRef.current({ allowOffline: true });
-      }
-    }),
-    zoom: (ratio) => { setZoom(ratio); return loaded?.session.zoom(ratio); },
+    fullScreen: () => (document.fullscreenElement ? document.exitFullscreen() : shell.current?.requestFullscreen()),
+    setLocale: (language) =>
+      chooseInterfaceLocale(language, async () => {
+        await loaded?.product.prepareLocale?.(language, Boolean(loaded.session.collaboration));
+        if (editable && !lost) {
+          loaded?.session.prepareSave?.();
+          await flushRef.current({ allowOffline: true });
+        }
+      }),
+    zoom: (ratio) => {
+      setZoom(ratio);
+      return loaded?.session.zoom(ratio);
+    },
     saveAs: async (content, extension) => {
       keepFreshFile(file.id);
       await requireFileAccess("canExport");
@@ -844,17 +1153,20 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
       loaded?.session.watermark?.(text);
     },
     importFile: () => importer.open?.(),
-    exportAs: (extension) => working("workspace.exporting", async () => {
-      keepFreshFile(file.id);
-      const convert = loaded?.session.exchange?.exports[extension];
-      if (!convert) return false;
-      await flushRef.current();
-      await requireFileAccess("canExport");
-      // Refresh the export quota even when the editor reports a format-specific error.
-      const result = await convert().finally(() => { void serverStatus(true); });
-      if (!result) throw new Error(t("workspace.theFileCouldNotBeExported"));
-      download(result, `${file.name}.${extension}`);
-    }),
+    exportAs: (extension) =>
+      working("workspace.exporting", async () => {
+        keepFreshFile(file.id);
+        const convert = loaded?.session.exchange?.exports[extension];
+        if (!convert) return false;
+        await flushRef.current();
+        await requireFileAccess("canExport");
+        // Refresh the export quota even when the editor reports a format-specific error.
+        const result = await convert().finally(() => {
+          void serverStatus(true);
+        });
+        if (!result) throw new Error(t("workspace.theFileCouldNotBeExported"));
+        download(result, `${file.name}.${extension}`);
+      }),
   };
   /** The draft's content: what this tab holds, or what the server kept. */
   async function draftContent() {
@@ -886,45 +1198,94 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
     // Taking the changes out as a file is a download: the file's settings decide it, and the server is asked again.
     download: async () => {
       await requireFileAccess("canDownload");
-      download(new Blob([portableSnapshot(kind, file.name, await draftContent())], { type: "application/json" }),
-        `${copyName}.univer.json`);
+      download(
+        new Blob([portableSnapshot(kind, file.name, await draftContent())], { type: "application/json" }),
+        `${copyName}.univer.json`,
+      );
     },
-    review: () => setUnsaved({ reason: offered?.reason ?? "conflict", place: "kept", preview: offered?.preview ?? "", live: false, open: true }),
+    review: () =>
+      setUnsaved({
+        reason: offered?.reason ?? "conflict",
+        place: "kept",
+        preview: offered?.preview ?? "",
+        live: false,
+        open: true,
+      }),
   };
   /** Shows a status while a conversion runs on the server, which can take a few seconds. */
   async function working<T>(label: string, task: () => Promise<T>) {
     setBusy(label);
-    try { return await task(); } finally { setBusy(""); }
+    try {
+      return await task();
+    } finally {
+      setBusy("");
+    }
   }
   const context: EditorContext | undefined = loaded && {
-    session: loaded.session, file, kind, locale, zoom, format: readFormat(loaded.session), server, app,
+    session: loaded.session,
+    file,
+    kind,
+    locale,
+    zoom,
+    format: readFormat(loaded.session),
+    server,
+    app,
   };
-  const selectAllEntry = context && view ? findEntry(view.searchable.flatMap((group) => group.entries), "edit.select-all") : undefined;
-  shortcutRef.current = context && view && !dialogOpen && !lost ? event => {
-    const edit = context.session.handleShortcut?.(event, (shortcut, group) => {
-      for (const menu of view.searchable) {
-        if (group && group !== menu.id) continue;
-        const entry = shortcutEntry(menu.entries, shortcut, context);
-        if (!entry) continue;
-        // Consume a disabled binding too. A different SDK action must not receive the same key.
-        if (entry.run && isAvailable(entry, context)) run(() => entry.run!(context));
-        return true;
-      }
-      return false;
-    });
-    if (editable && edit) run(edit);
-  } : undefined;
-  selectAllRef.current = context && selectAllEntry && isAvailable(selectAllEntry, context)
-    ? () => run(() => selectAllEntry.run!(context))
-    : loaded?.session.selectAll
-      ? () => run(() => loaded.session.selectAll!())
+  const selectAllEntry =
+    context && view
+      ? findEntry(
+          view.searchable.flatMap((group) => group.entries),
+          "edit.select-all",
+        )
       : undefined;
+  shortcutRef.current =
+    context && view && !dialogOpen && !lost
+      ? (event) => {
+          const edit = context.session.handleShortcut?.(event, (shortcut, group) => {
+            for (const menu of view.searchable) {
+              if (group && group !== menu.id) continue;
+              const entry = shortcutEntry(menu.entries, shortcut, context);
+              if (!entry) continue;
+              // Consume a disabled binding too. A different SDK action must not receive the same key.
+              if (entry.run && isAvailable(entry, context)) run(() => entry.run!(context));
+              return true;
+            }
+            return false;
+          });
+          if (editable && edit) run(edit);
+        }
+      : undefined;
+  selectAllRef.current =
+    context && selectAllEntry && isAvailable(selectAllEntry, context)
+      ? () => run(() => selectAllEntry.run!(context))
+      : loaded?.session.selectAll
+        ? () => run(() => loaded.session.selectAll!())
+        : undefined;
   const kindLabel = t(describe(kind).label);
   // The comments button of the title bar runs the product's own View › Comments entry, where it has one.
-  const parts = context && view ? findEntry(view.searchable.flatMap((group) => group.entries), "file.parts") : undefined;
-  const comments = context && view ? findEntry(view.searchable.flatMap((group) => group.entries), "view.comments") : undefined;
-  const status = busy ? t(busy) : saveState === "saved" ? t(filesPlace().saved) : saveState === "saving" ? t("workspace.saving")
-    : saveState === "connecting" ? t("workspace.connecting") : t("workspace.retrySave");
+  const parts =
+    context && view
+      ? findEntry(
+          view.searchable.flatMap((group) => group.entries),
+          "file.parts",
+        )
+      : undefined;
+  const comments =
+    context && view
+      ? findEntry(
+          view.searchable.flatMap((group) => group.entries),
+          "view.comments",
+        )
+      : undefined;
+  const status = busy
+    ? t(busy)
+    : saveState === "saved"
+      ? t(filesPlace().saved)
+      : saveState === "saving"
+        ? t("workspace.saving")
+        : saveState === "connecting"
+          ? t("workspace.connecting")
+          : t("workspace.retrySave");
   const owner = appOfKind(kind);
   const home = returnTo ? `#${returnTo.route}` : owner ? `#/${owner.id}` : back;
   const messages = owner ? messagesOf(owner) : "workspace";
@@ -933,16 +1294,28 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
     : translate("workspace.productHome", locale, { name: owner ? appName(owner, locale) : "" });
   // Every text the menus and toolbars can show is declared as soon as they are built, shown or not (GLB-021).
   useEffect(() => {
-    if (context && view) declareMessages([...menuTexts(messages, view.searchable, context), ...(view.searchable === view.menus ? [] : menuTexts(messages, view.menus, context)), ...toolTexts(messages, [...view.tools, ...view.actions], context)]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (context && view)
+      declareMessages([
+        ...menuTexts(messages, view.searchable, context),
+        ...(view.searchable === view.menus ? [] : menuTexts(messages, view.menus, context)),
+        ...toolTexts(messages, [...view.tools, ...view.actions], context),
+      ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
 
   // On a phone the frame is one row for an editor that draws its own controls there, and the desktop frame otherwise.
   const phoneFrame = form === "mobile" && (loaded ? loaded.product.phone === true : true);
   const chrome: EditorChrome = phoneFrame ? "full" : (loaded?.product.chrome ?? kindById(kind)?.chrome ?? "full");
   const nativeReviewControls = phoneFrame ? undefined : loaded?.product.nativeReviewControls;
-  const phoneActions = phoneFrame && view ? view.searchable.flatMap(group => group.entries.filter(
-    (entry): entry is MenuAction<EditorContext> => entry !== "separator" && (Boolean(entry.phone) || (reviewOnPhone && entry.id === "view.comments")))) : [];
+  const phoneActions =
+    phoneFrame && view
+      ? view.searchable.flatMap((group) =>
+          group.entries.filter(
+            (entry): entry is MenuAction<EditorContext> =>
+              entry !== "separator" && (Boolean(entry.phone) || (reviewOnPhone && entry.id === "view.comments")),
+          ),
+        )
+      : [];
   const Frame = editorFrame();
   const fileFrameOwnsWorkspacePlaces = currentPack()?.capabilities?.fileFrameOwnsWorkspacePlaces !== false;
   const holdEditorFocus = (active: boolean) => {
@@ -951,253 +1324,650 @@ function Editor({ file, kind, back, closing, returnTo, reviewOnPhone, sharing, f
   };
   const menuLabel = translate("workspace.productMenu", locale, { name: owner ? appName(owner, locale) : kindLabel });
   // The hidden copy of the name gives the field the width of its text.
-  const nameField = <span className="editor-name"><span aria-hidden>{title || " "}</span>
-    <input ref={nameInput} aria-label={t("workspace.fileName")} value={title} dir="auto" readOnly={!editable} onChange={(event) => setTitle(limitedInput(event, NAME_LENGTH))}
-      onBlur={rename} onKeyDown={(event) => { if (event.key === "Enter" && !composing(event)) event.currentTarget.blur(); }}/>
-  </span>;
-  const aiDisclosure = <>
-    {aiMark.activeText && (
-      <span className="editor-view-only" data-testid="office-ai-text-mark" title={t("workspace.aiDisclosure.activeTextMeans")}>
-        {t("workspace.aiDisclosure.activeText")}
+  const nameField = (
+    <span className="editor-name">
+      <span aria-hidden>{title || " "}</span>
+      <input
+        ref={nameInput}
+        aria-label={t("workspace.fileName")}
+        value={title}
+        dir="auto"
+        readOnly={!editable}
+        onChange={(event) => setTitle(limitedInput(event, NAME_LENGTH))}
+        onBlur={rename}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !composing(event)) event.currentTarget.blur();
+        }}
+      />
+    </span>
+  );
+  const aiDisclosure = (
+    <>
+      {aiMark.activeText && (
+        <span
+          className="editor-view-only"
+          data-testid="office-ai-text-mark"
+          title={t("workspace.aiDisclosure.activeTextMeans")}
+        >
+          {t("workspace.aiDisclosure.activeText")}
+        </span>
+      )}
+      {!aiMark.activeText && aiMark.editedHistory && (
+        <span
+          className="editor-view-only"
+          data-testid="office-ai-text-history"
+          title={t("workspace.aiDisclosure.editedHistoryMeans")}
+        >
+          {t("workspace.aiDisclosure.editedHistory")}
+        </span>
+      )}
+      {!aiMark.activeText && !aiMark.editedHistory && aiMark.containsAi && (
+        <span
+          className="editor-view-only"
+          data-testid="office-ai-media-mark"
+          title={t("workspace.aiDisclosure.containsAiMeans")}
+        >
+          {t("workspace.aiDisclosure.containsAi")}
+        </span>
+      )}
+    </>
+  );
+  const accessBadge =
+    !editable &&
+    (can(file, "canComment") ? (
+      <span className="editor-view-only" title={t("workspace.commentOnlyMeans")}>
+        <MessageSquareText size={18} />
+        {t("workspace.commentOnly")}
       </span>
-    )}
-    {!aiMark.activeText && aiMark.editedHistory && (
-      <span className="editor-view-only" data-testid="office-ai-text-history" title={t("workspace.aiDisclosure.editedHistoryMeans")}>
-        {t("workspace.aiDisclosure.editedHistory")}
+    ) : (
+      <span className="editor-view-only" title={t("workspace.viewOnlyMeans")}>
+        <Eye size={18} />
+        {t("workspace.viewOnly")}
       </span>
-    )}
-    {!aiMark.activeText && !aiMark.editedHistory && aiMark.containsAi && (
-      <span className="editor-view-only" data-testid="office-ai-media-mark" title={t("workspace.aiDisclosure.containsAiMeans")}>
-        {t("workspace.aiDisclosure.containsAi")}
-      </span>
-    )}
-  </>;
-  const accessBadge = !editable && (can(file, "canComment")
-    ? <span className="editor-view-only" title={t("workspace.commentOnlyMeans")}><MessageSquareText size={18}/>{t("workspace.commentOnly")}</span>
-    : <span className="editor-view-only" title={t("workspace.viewOnlyMeans")}><Eye size={18}/>{t("workspace.viewOnly")}</span>);
+    ));
   // Opened from a Chat thread or another app's page: the way back, which saves first (CHAT-043).
   const backLabel = returnTo && t(returnLabel(returnTo));
-  const backLink = returnTo && <a className="editor-return" href={`#${returnTo.route}`} aria-label={backLabel} data-tooltip={backLabel} onClick={(event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    void leave(() => home).catch(handleError);
-  }}><ArrowLeft size={18} className="ow-mirror"/><span>{backLabel}</span></a>;
-  const projectControl = !lost && !audienceMode && <EditorGoalSlot fileId={file.id} fileName={file.name} fileKind={file.kind}
-    canEdit={editable} compact={phoneFrame || chrome === "floating"}/>;
+  const backLink = returnTo && (
+    <a
+      className="editor-return"
+      href={`#${returnTo.route}`}
+      aria-label={backLabel}
+      data-tooltip={backLabel}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        void leave(() => home).catch(handleError);
+      }}
+    >
+      <ArrowLeft size={18} className="ow-mirror" />
+      <span>{backLabel}</span>
+    </a>
+  );
+  const projectControl = !lost && !audienceMode && (
+    <EditorGoalSlot
+      fileId={file.id}
+      fileName={file.name}
+      fileKind={file.kind}
+      canEdit={editable}
+      compact={phoneFrame || chrome === "floating"}
+    />
+  );
   const badgeState = busy ? "saving" : saveState;
   const iconOnly = chrome === "floating" || badgeState === "saved";
-  const statusLabel = <span className={iconOnly ? "sr-only" : badgeState === "connecting" ? "ow-connecting" : undefined}>{status}</span>;
-  const saveBadge = loaded && <span className="save-status" role="status" title={status}>
-    {badgeState === "error" ? <button className="icon-button" onClick={() => run(() => flushRef.current())}>
-      <CircleAlert size={16}/>{statusLabel}
-    </button> : <>
-      {badgeState === "saved" ? <CloudCheck size={18}/>
-        : chrome === "floating" ? <ProgressActivity size={18} className="ow-save-progress"/> : <CloudUpload size={18}/>}
-      {statusLabel}
-    </>}
-  </span>;
-  const peoplePopover = people.length > 0 && !lost && <Popover focus={roster} label={translate("workspace.editor.peopleHere", locale, { count: people.length })} icon={<Avatar user={people[0]} size={32}/>}>
-    <ul ref={roster} tabIndex={-1} className="editor-people" aria-label={t("workspace.editor.otherPeople")}>
-      {people.map(person => <li key={person.id}><PersonChip id={person.id} name={person.name}/></li>)}
-    </ul>
-  </Popover>;
-  const sharePopover = <ShareButton sharing={sharing} target={file} beforeOpen={open => { keepFreshFile(file.id); open(); }}/>;
-  const panelNodes = fileFrameOwnsWorkspacePlaces ? <><AppPanels current={owner?.id ?? kind}/><PanelButtons/></> : <AppPanels current={owner?.id ?? kind}/>;
-  const accountNode = fileFrameOwnsWorkspacePlaces ? <AccountMenu/> : undefined;
+  const statusLabel = (
+    <span className={iconOnly ? "sr-only" : badgeState === "connecting" ? "ow-connecting" : undefined}>{status}</span>
+  );
+  const saveBadge = loaded && (
+    <span className="save-status" role="status" title={status}>
+      {badgeState === "error" ? (
+        <button className="icon-button" onClick={() => run(() => flushRef.current())}>
+          <CircleAlert size={16} />
+          {statusLabel}
+        </button>
+      ) : (
+        <>
+          {badgeState === "saved" ? (
+            <CloudCheck size={18} />
+          ) : chrome === "floating" ? (
+            <ProgressActivity size={18} className="ow-save-progress" />
+          ) : (
+            <CloudUpload size={18} />
+          )}
+          {statusLabel}
+        </>
+      )}
+    </span>
+  );
+  const peoplePopover = people.length > 0 && !lost && (
+    <Popover
+      focus={roster}
+      label={translate("workspace.editor.peopleHere", locale, { count: people.length })}
+      icon={<Avatar user={people[0]} size={32} />}
+    >
+      <ul ref={roster} tabIndex={-1} className="editor-people" aria-label={t("workspace.editor.otherPeople")}>
+        {people.map((person) => (
+          <li key={person.id}>
+            <PersonChip id={person.id} name={person.name} />
+          </li>
+        ))}
+      </ul>
+    </Popover>
+  );
+  const sharePopover = (
+    <ShareButton
+      sharing={sharing}
+      target={file}
+      beforeOpen={(open) => {
+        keepFreshFile(file.id);
+        open();
+      }}
+    />
+  );
+  const panelNodes = fileFrameOwnsWorkspacePlaces ? (
+    <>
+      <AppPanels current={owner?.id ?? kind} />
+      <PanelButtons />
+    </>
+  ) : (
+    <AppPanels current={owner?.id ?? kind} />
+  );
+  const accountNode = fileFrameOwnsWorkspacePlaces ? <AccountMenu /> : undefined;
   const floatingLeading: MenuEntry<EditorContext>[] = [
     {
-      id: "file.home", label: returnTo ? t(returnLabel(returnTo)) : homeLabel, literal: true, icon: ArrowLeft,
+      id: "file.home",
+      label: returnTo ? t(returnLabel(returnTo)) : homeLabel,
+      literal: true,
+      icon: ArrowLeft,
       run: () => leave(() => home),
     },
     {
-      id: "file.star", label: t(file.starred ? "workspace.removeStar" : "workspace.addStar"), literal: true,
+      id: "file.star",
+      label: t(file.starred ? "workspace.removeStar" : "workspace.addStar"),
+      literal: true,
       icon: file.starred ? StarFilled : Star,
-      run: () => { keepFreshFile(file.id); return updateFile(file.id, { starred: !file.starred }); },
+      run: () => {
+        keepFreshFile(file.id);
+        return updateFile(file.id, { starred: !file.starred });
+      },
     },
   ];
-  const floatingBar = chrome === "floating" && !audienceMode ? (
-    <div className="editor-float">
-      {context && view && view.menus.length > 0 ? <MenuButton
-        groups={view.menus} leading={floatingLeading} context={context} run={run}
-        label={menuLabel} tooltip={menuLabel} messages={messages} align="start" sideOffset={12} className="editor-float-menu"
-        onActive={holdEditorFocus}
-        trigger={<><ProductIcon kind={kind} size={24}/><svg className="editor-caret" width={16} height={16} viewBox="0 0 18 18" aria-hidden><path d="M5 7.5l4 4 4-4z"/></svg></>}/>
-        : <a className="editor-float-menu" href={home} aria-label={homeLabel} data-tooltip={returnTo ? t(returnLabel(returnTo)) : homeLabel} onClick={(event) => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          void leave(() => home).catch(handleError);
-        }}><ProductIcon kind={kind} size={24}/></a>}
-      {backLink}
-      <span className="editor-float-divider" aria-hidden/>
-      {nameField}
-      {aiDisclosure}
-      {accessBadge}
-      {saveBadge}
-      <span className="editor-float-divider" aria-hidden/>
-      {projectControl}
-      {peoplePopover}
-      {sharePopover}
-      {fileFrameOwnsWorkspacePlaces ? <><span className="editor-float-divider" aria-hidden/>{panelNodes}{accountNode}</> : panelNodes}
-    </div>
-  ) : undefined;
-  return <PageSurface mode="file" app={owner} title={file.name} chrome={{ bar: false }}>
-    <Frame root={shell} kind={kind} phone={phoneFrame} chrome={chrome}
-      floatingBar={floatingBar && <div className="editor-float-area" style={{ marginInlineStart: floatInset }}>{floatingBar}</div>}
-      menusHidden={(chrome === "full" && menusHidden) || audienceMode} printRestricted={!canPrint || lost}
-    // Opening a related file makes its product mark a way back to the source.
-    home={<a className="editor-home" href={home} aria-label={homeLabel} data-tooltip={returnTo ? t(returnLabel(returnTo)) : homeLabel} onClick={(event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      void leave(() => home).catch(handleError);
-    }}><ProductIcon kind={kind} size={chrome === "compact" ? 28 : 36}/></a>}
-    name={nameField}
-    fileActions={<>
-      <button className={`editor-tool ${file.starred ? "starred" : ""}`} type="button" data-tooltip={t(file.starred ? "workspace.removeStar" : "workspace.addStar")}
-        aria-label={t(file.starred ? "workspace.removeStar" : "workspace.addStar")} aria-pressed={Boolean(file.starred)}
-        onClick={() => { keepFreshFile(file.id); run(() => updateFile(file.id, { starred: !file.starred })); }}>{file.starred ? <StarFilled size={18}/> : <Star size={18}/>}</button>
-      <button className="editor-tool" type="button" data-tooltip={can(file, "canMove") ? t("workspace.move") : undefined}
-        title={can(file, "canMove") ? undefined : t("workspace.askForAccess")} aria-label={t("workspace.move")}
-        disabled={!can(file, "canMove")} onClick={() => app.move()}><FolderInput size={18}/></button>
-      {aiDisclosure}
-    </>}
-    access={accessBadge}
-    back={backLink}
-    saveState={saveBadge}
-    // While a menu is open the editor leaves the keyboard alone: one that is still settling after it opened would
-    // otherwise take the focus for its canvas, which closes the submenu someone has just opened. An editor that can hold
-    // back is asked to. One that cannot is made inert, which is cruder: a claim on the keyboard made against `inert`
-    // fails, and the Univer editors never made theirs again.
-    menus={chrome === "full" && context && view && <MenuBar groups={view.menus} context={context} run={run} label={t("workspace.menuBar")} messages={messages}
-      onActive={holdEditorFocus}/>}
-    actions={<>
-      {projectControl}
-      {peoplePopover}
-      {context && phoneActions.length > 0 && <Popover label={t("workspace.editorActions")} icon={<EllipsisVertical size={20}/>}>
-        {phoneActions.map(entry => <button key={entry.id} type="button" disabled={!isAvailable(entry, context)}
-          title={!isAvailable(entry, context) ? reasonText(entry, locale, context) : undefined}
-          onClick={() => run(() => entry.run!(context))}>{entryLabel(messages, entry, locale, context)}</button>)}
-      </Popover>}
-      {!nativeReviewControls?.history && (() => {
-        // Versions are the collaboration service's: there to open for someone who may see them.
-        const history = loaded?.session.collaboration?.history;
-        const why = !history ? t("workspace.availableOnceTheServerIsConnected") : can(file, "canReadHistory") ? "" : t("workspace.askForAccess");
-        return <button type="button" className="editor-round" disabled={Boolean(why)} aria-label={t("workspace.versionHistory")}
-          data-tooltip={why ? undefined : t("workspace.versionHistory")}
-          title={why ? `${t("workspace.versionHistory")}: ${why}` : undefined} onClick={() => run(() => history!())}><History size={20}/></button>;
-      })()}
-      {!nativeReviewControls?.comments && comments && context && isAvailable(comments, context) && <button type="button" className="editor-round" aria-label={t("workspace.comments")} data-tooltip={t("workspace.comments")}
-        onMouseDown={(event) => event.preventDefault()} onClick={() => run(() => comments.run!(context))}><MessageSquareText size={20}/></button>}
-      {context && view?.actions.map((action) => {
-        if (action === "separator") return null;
-        if (action.type === "button") {
-          const label = translateText(`${messages}.menu.${action.id}`, action.label, locale);
-          const blocked = action.blocked?.(context);
-          const disabled = !action.run || Boolean(blocked);
-          const reason = (action.run && blocked) || action.reason;
-          return <button key={action.id} type="button" className="secondary" disabled={disabled}
-            title={disabled && reason ? reasonFor(reason, locale) : undefined} onClick={() => !disabled && run(() => action.run!(context))}>
-            <action.icon size={18}/> {phoneFrame ? <span className="sr-only">{label}</span> : label}
-          </button>;
+  const floatingBar =
+    chrome === "floating" && !audienceMode ? (
+      <div className="editor-float">
+        {context && view && view.menus.length > 0 ? (
+          <MenuButton
+            groups={view.menus}
+            leading={floatingLeading}
+            context={context}
+            run={run}
+            label={menuLabel}
+            tooltip={menuLabel}
+            messages={messages}
+            align="start"
+            sideOffset={12}
+            className="editor-float-menu"
+            onActive={holdEditorFocus}
+            trigger={
+              <>
+                <ProductIcon kind={kind} size={24} />
+                <svg className="editor-caret" width={16} height={16} viewBox="0 0 18 18" aria-hidden>
+                  <path d="M5 7.5l4 4 4-4z" />
+                </svg>
+              </>
+            }
+          />
+        ) : (
+          <a
+            className="editor-float-menu"
+            href={home}
+            aria-label={homeLabel}
+            data-tooltip={returnTo ? t(returnLabel(returnTo)) : homeLabel}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              void leave(() => home).catch(handleError);
+            }}
+          >
+            <ProductIcon kind={kind} size={24} />
+          </a>
+        )}
+        {backLink}
+        <span className="editor-float-divider" aria-hidden />
+        {nameField}
+        {aiDisclosure}
+        {accessBadge}
+        {saveBadge}
+        <span className="editor-float-divider" aria-hidden />
+        {projectControl}
+        {peoplePopover}
+        {sharePopover}
+        {fileFrameOwnsWorkspacePlaces ? (
+          <>
+            <span className="editor-float-divider" aria-hidden />
+            {panelNodes}
+            {accountNode}
+          </>
+        ) : (
+          panelNodes
+        )}
+      </div>
+    ) : undefined;
+  return (
+    <PageSurface mode="file" app={owner} title={file.name} chrome={{ bar: false }}>
+      <Frame
+        root={shell}
+        kind={kind}
+        phone={phoneFrame}
+        chrome={chrome}
+        floatingBar={
+          floatingBar && (
+            <div className="editor-float-area" style={{ marginInlineStart: floatInset }}>
+              {floatingBar}
+            </div>
+          )
         }
-        if (action.type === "menu") {
-          const label = translateText(`${messages}.menu.${action.id}`, action.label, locale);
-          const Icon = action.iconFor?.(context) ?? action.icon;
-          const blocked = action.blocked?.(context);
-          const disabled = Boolean(blocked);
-          const moreLabel = `${label}: ${t("workspace.moreOptions2")}`;
-          const caret = <svg className="editor-caret" width={18} height={18} viewBox="0 0 18 18" aria-hidden><path d="M5 7.5l4 4 4-4z"/></svg>;
-          return <span key={action.id} className="editor-action-split">
-            {action.primary && <button type="button" className="secondary editor-action-main" disabled={disabled}
-              title={blocked ? reasonFor(blocked, locale) : undefined}
-              onMouseDown={(event) => event.preventDefault()} onClick={() => !disabled && run(() => action.primary!(context))}>
-              {Icon && <Icon size={18}/>} {phoneFrame && Icon ? <span className="sr-only">{label}</span> : label}
-            </button>}
-            <Menu.Root modal={false}>
-              <Menu.Trigger className={action.primary ? "secondary editor-action-caret" : "secondary"} disabled={disabled}
-                aria-label={action.primary ? moreLabel : label} data-tooltip={disabled ? undefined : (action.primary ? moreLabel : undefined)}
-                title={blocked ? reasonFor(blocked, locale) : undefined}
-                onMouseDown={(event) => event.preventDefault()}>
-                {!action.primary && Icon && <Icon size={18}/>}
-                {!action.primary && label}
-                {caret}
-              </Menu.Trigger>
-              <Menu.Portal>
-                <Menu.Positioner className="ow-layer" side="bottom" align="end" sideOffset={4}>
-                  <Menu.Popup className="ow-popup ow-list" aria-label={label}>
-                    {(action.entries ?? []).map((item, index) => {
-                      if (item === "separator") return <Menu.Separator key={`separator-${index}`} className="ow-menu-separator"/>;
-                      const variant = item.labelFor?.(context);
-                      const itemLabel = item.literal ? (variant?.label ?? item.label)
-                        : variant ? translateText(`${messages}.menu.${item.id}.${variant.key}`, variant.label, locale)
-                        : translateText(`${messages}.menu.${item.id}`, item.label, locale);
-                      const itemBlocked = item.blocked?.(context);
-                      return <Menu.Item key={item.id} className="ow-list-item" disabled={Boolean(itemBlocked)}
-                        title={itemBlocked ? reasonFor(itemBlocked, locale) : undefined}
-                        onClick={() => !itemBlocked && run(() => item.run(context))}>
-                        <span className="ow-list-mark">{item.icon && <item.icon size={18}/>}</span>
-                        <span>{itemLabel}</span>
-                        {item.shortcut && <kbd className="ow-list-shortcut" aria-hidden>{shortcutText(item.shortcut)}</kbd>}
-                      </Menu.Item>;
-                    })}
-                  </Menu.Popup>
-                </Menu.Positioner>
-              </Menu.Portal>
-            </Menu.Root>
-          </span>;
+        menusHidden={(chrome === "full" && menusHidden) || audienceMode}
+        printRestricted={!canPrint || lost}
+        // Opening a related file makes its product mark a way back to the source.
+        home={
+          <a
+            className="editor-home"
+            href={home}
+            aria-label={homeLabel}
+            data-tooltip={returnTo ? t(returnLabel(returnTo)) : homeLabel}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              void leave(() => home).catch(handleError);
+            }}
+          >
+            <ProductIcon kind={kind} size={chrome === "compact" ? 28 : 36} />
+          </a>
         }
-        return null;
-      })}
-      {sharePopover}
-      {chrome === "compact" && context && view && view.menus.length > 0 && <MenuButton
-        groups={view.menus} context={context} run={run}
-        label={t("workspace.editorActions")} tooltip={t("workspace.editorActions")}
-        messages={messages} align="end" sideOffset={10} className="editor-round editor-more"
-        onActive={holdEditorFocus}
-        trigger={<Ellipsis size={20}/>}/>}
-    </>}
-    panels={panelNodes}
-    account={accountNode}
-    // Products that keep the SDK's own layout, such as Base and Board, define no application toolbar.
-    toolbar={!audienceMode && context && view && view.tools.length > 0 && <Toolbar entries={view.tools} menus={view.searchable} context={context} run={run} label={t("workspace.editingToolbar")} messages={messages}
-      modes={editable && loaded?.product.modes} collapsed={menusHidden} onCollapse={setMenusHidden}/>}
-    error={<>
-      {actionError && <p className="editor-error" role="alert">{t(actionError)}</p>}
-      {freshness && !lost && <div className="editor-freshness" role="region" aria-label={t("workspace.sync.freshnessLabel")}>
-        <span>
-          {translate("workspace.sync.lastSynced", locale, { time: formatActivity(freshness.syncedAt, locale), flow: freshness.flowName })}
-          {" · "}
-          {translate("workspace.sync.rowCount", locale, { count: String(freshness.rowCount) })}
-          {freshness.status === "paused_schema_drift" ? ` · ${t("workspace.sync.pausedDrift")}` : freshness.status === "failed" ? ` · ${t("workspace.sync.failed")}` : ""}
-        </span>
-        {freshness.canSyncNow && <button type="button" className="text-button" disabled={syncingNow} onClick={() => void triggerSyncNow()}>
-          {t(syncingNow ? "workspace.sync.syncing" : "workspace.sync.syncNow")}
-        </button>}
-      </div>}
-      {offered && !unsaved?.open && !lost && <div className="editor-draft" role="region" aria-label={t("workspace.draft.label")}>
-        <span>{translate("workspace.draft.offered", locale, { time: formatActivity(offered.keptAt, locale) })}</span>
-        <button type="button" className="text-button" onClick={drafts.review}>{t("workspace.draft.review")}</button>
-        <button type="button" className="text-button" onClick={() => run(drafts.keepTheirs)}>{t("workspace.draft.discard")}</button>
-      </div>}
-    </>}
-    status={initializationError ? <div className="message editor-message" role="alert"><h1>{t("workspace.editorCouldNotLoad")}</h1><p>{initializationError}</p>
-      <button className="secondary" onClick={() => { setInitializationError(""); setAttempt(attempt + 1); }}>{t("workspace.tryAgain")}</button>
-    </div> : !loaded && !lost && <LoadingBar label={translate("workspace.openingKind", locale, nounParams(kindLabel))}/>}
-    canvas={<div ref={host} className="univer-host" data-phone-review={reviewOnPhone || undefined} data-can-edit={editable} aria-label={translate("workspace.kindCanvas", locale, nounParams(kindLabel))} inert={lost || undefined}/>}
-    overlays={<>
-      {lost && <div className="message editor-message editor-lost" role="alert"><h1>{t("workspace.accessRemoved")}</h1><p>{t("workspace.accessRemovedHint")}</p>
-        <a className="secondary" href={back}>{t("workspace.backToFiles")}</a></div>}
-      {!lost && importer.view}
-      {note && <div className="editor-toast" role="note">{t(note)}</div>}
-      {!lost && loaded?.session.overlay?.({ locale, file, flush: () => flushRef.current(), openDialog: app.openDialog })}
-      {unsaved?.open && !lost && <DraftDialog reason={unsaved.reason} place={unsaved.place} contents={drafts.contents} compare={loaded?.product.compare}
-        canDownload={can(file, "canDownload") && !file.protected} onKeepTheirs={drafts.keepTheirs} onKeepMine={drafts.keepMine} onDownload={drafts.download}
-        onLater={unsaved.place === "kept" ? () => setUnsaved({ ...unsaved, open: false }) : undefined} run={run}/>}
-      {refusedParts && !lost && <Suspense fallback={<LoadingBar placement="dialog"/>}><PartsRefused refusal={refusedParts} onClose={() => setRefusedParts(undefined)}/></Suspense>}
-      {ProductDialog && !lost && <ProductDialog file={file} flush={() => flushRef.current()} onClose={() => setProductDialog(undefined)}/>}
-      {panel?.type === "move" && <FileDialog action={{ type: "move", files: [file] }} files={panel.files} onClose={() => setPanel(undefined)}
-        onSubmit={async (destination) => { keepFreshFile(file.id); await updateFile(file.id, { parentId: destination || null }); setNote("workspace.fileMoved"); }}/>}
-      {panel?.type === "details" && <DetailsDialog file={file} files={panel.files} onClose={() => setPanel(undefined)}/>}
-      {sharing.renderOverlay(parts && context && isAvailable(parts, context) ? () => run(() => parts.run!(context)) : undefined)}
-    </>}/>
-  </PageSurface>;
+        name={nameField}
+        fileActions={
+          <>
+            <button
+              className={`editor-tool ${file.starred ? "starred" : ""}`}
+              type="button"
+              data-tooltip={t(file.starred ? "workspace.removeStar" : "workspace.addStar")}
+              aria-label={t(file.starred ? "workspace.removeStar" : "workspace.addStar")}
+              aria-pressed={Boolean(file.starred)}
+              onClick={() => {
+                keepFreshFile(file.id);
+                run(() => updateFile(file.id, { starred: !file.starred }));
+              }}
+            >
+              {file.starred ? <StarFilled size={18} /> : <Star size={18} />}
+            </button>
+            <button
+              className="editor-tool"
+              type="button"
+              data-tooltip={can(file, "canMove") ? t("workspace.move") : undefined}
+              title={can(file, "canMove") ? undefined : t("workspace.askForAccess")}
+              aria-label={t("workspace.move")}
+              disabled={!can(file, "canMove")}
+              onClick={() => app.move()}
+            >
+              <FolderInput size={18} />
+            </button>
+            {aiDisclosure}
+          </>
+        }
+        access={accessBadge}
+        back={backLink}
+        saveState={saveBadge}
+        // While a menu is open the editor leaves the keyboard alone: one that is still settling after it opened would
+        // otherwise take the focus for its canvas, which closes the submenu someone has just opened. An editor that can hold
+        // back is asked to. One that cannot is made inert, which is cruder: a claim on the keyboard made against `inert`
+        // fails, and the Univer editors never made theirs again.
+        menus={
+          chrome === "full" &&
+          context &&
+          view && (
+            <MenuBar
+              groups={view.menus}
+              context={context}
+              run={run}
+              label={t("workspace.menuBar")}
+              messages={messages}
+              onActive={holdEditorFocus}
+            />
+          )
+        }
+        actions={
+          <>
+            {projectControl}
+            {peoplePopover}
+            {context && phoneActions.length > 0 && (
+              <Popover label={t("workspace.editorActions")} icon={<EllipsisVertical size={20} />}>
+                {phoneActions.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    disabled={!isAvailable(entry, context)}
+                    title={!isAvailable(entry, context) ? reasonText(entry, locale, context) : undefined}
+                    onClick={() => run(() => entry.run!(context))}
+                  >
+                    {entryLabel(messages, entry, locale, context)}
+                  </button>
+                ))}
+              </Popover>
+            )}
+            {!nativeReviewControls?.history &&
+              (() => {
+                // Versions are the collaboration service's: there to open for someone who may see them.
+                const history = loaded?.session.collaboration?.history;
+                const why = !history
+                  ? t("workspace.availableOnceTheServerIsConnected")
+                  : can(file, "canReadHistory")
+                    ? ""
+                    : t("workspace.askForAccess");
+                return (
+                  <button
+                    type="button"
+                    className="editor-round"
+                    disabled={Boolean(why)}
+                    aria-label={t("workspace.versionHistory")}
+                    data-tooltip={why ? undefined : t("workspace.versionHistory")}
+                    title={why ? `${t("workspace.versionHistory")}: ${why}` : undefined}
+                    onClick={() => run(() => history!())}
+                  >
+                    <History size={20} />
+                  </button>
+                );
+              })()}
+            {!nativeReviewControls?.comments && comments && context && isAvailable(comments, context) && (
+              <button
+                type="button"
+                className="editor-round"
+                aria-label={t("workspace.comments")}
+                data-tooltip={t("workspace.comments")}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => run(() => comments.run!(context))}
+              >
+                <MessageSquareText size={20} />
+              </button>
+            )}
+            {context &&
+              view?.actions.map((action) => {
+                if (action === "separator") return null;
+                if (action.type === "button") {
+                  const label = translateText(`${messages}.menu.${action.id}`, action.label, locale);
+                  const blocked = action.blocked?.(context);
+                  const disabled = !action.run || Boolean(blocked);
+                  const reason = (action.run && blocked) || action.reason;
+                  return (
+                    <button
+                      key={action.id}
+                      type="button"
+                      className="secondary"
+                      disabled={disabled}
+                      title={disabled && reason ? reasonFor(reason, locale) : undefined}
+                      onClick={() => !disabled && run(() => action.run!(context))}
+                    >
+                      <action.icon size={18} /> {phoneFrame ? <span className="sr-only">{label}</span> : label}
+                    </button>
+                  );
+                }
+                if (action.type === "menu") {
+                  const label = translateText(`${messages}.menu.${action.id}`, action.label, locale);
+                  const Icon = action.iconFor?.(context) ?? action.icon;
+                  const blocked = action.blocked?.(context);
+                  const disabled = Boolean(blocked);
+                  const moreLabel = `${label}: ${t("workspace.moreOptions2")}`;
+                  const caret = (
+                    <svg className="editor-caret" width={18} height={18} viewBox="0 0 18 18" aria-hidden>
+                      <path d="M5 7.5l4 4 4-4z" />
+                    </svg>
+                  );
+                  return (
+                    <span key={action.id} className="editor-action-split">
+                      {action.primary && (
+                        <button
+                          type="button"
+                          className="secondary editor-action-main"
+                          disabled={disabled}
+                          title={blocked ? reasonFor(blocked, locale) : undefined}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => !disabled && run(() => action.primary!(context))}
+                        >
+                          {Icon && <Icon size={18} />}{" "}
+                          {phoneFrame && Icon ? <span className="sr-only">{label}</span> : label}
+                        </button>
+                      )}
+                      <Menu.Root modal={false}>
+                        <Menu.Trigger
+                          className={action.primary ? "secondary editor-action-caret" : "secondary"}
+                          disabled={disabled}
+                          aria-label={action.primary ? moreLabel : label}
+                          data-tooltip={disabled ? undefined : action.primary ? moreLabel : undefined}
+                          title={blocked ? reasonFor(blocked, locale) : undefined}
+                          onMouseDown={(event) => event.preventDefault()}
+                        >
+                          {!action.primary && Icon && <Icon size={18} />}
+                          {!action.primary && label}
+                          {caret}
+                        </Menu.Trigger>
+                        <Menu.Portal>
+                          <Menu.Positioner className="ow-layer" side="bottom" align="end" sideOffset={4}>
+                            <Menu.Popup className="ow-popup ow-list" aria-label={label}>
+                              {(action.entries ?? []).map((item, index) => {
+                                if (item === "separator")
+                                  return <Menu.Separator key={`separator-${index}`} className="ow-menu-separator" />;
+                                const variant = item.labelFor?.(context);
+                                const itemLabel = item.literal
+                                  ? (variant?.label ?? item.label)
+                                  : variant
+                                    ? translateText(`${messages}.menu.${item.id}.${variant.key}`, variant.label, locale)
+                                    : translateText(`${messages}.menu.${item.id}`, item.label, locale);
+                                const itemBlocked = item.blocked?.(context);
+                                return (
+                                  <Menu.Item
+                                    key={item.id}
+                                    className="ow-list-item"
+                                    disabled={Boolean(itemBlocked)}
+                                    title={itemBlocked ? reasonFor(itemBlocked, locale) : undefined}
+                                    onClick={() => !itemBlocked && run(() => item.run(context))}
+                                  >
+                                    <span className="ow-list-mark">{item.icon && <item.icon size={18} />}</span>
+                                    <span>{itemLabel}</span>
+                                    {item.shortcut && (
+                                      <kbd className="ow-list-shortcut" aria-hidden>
+                                        {shortcutText(item.shortcut)}
+                                      </kbd>
+                                    )}
+                                  </Menu.Item>
+                                );
+                              })}
+                            </Menu.Popup>
+                          </Menu.Positioner>
+                        </Menu.Portal>
+                      </Menu.Root>
+                    </span>
+                  );
+                }
+                return null;
+              })}
+            {sharePopover}
+            {chrome === "compact" && context && view && view.menus.length > 0 && (
+              <MenuButton
+                groups={view.menus}
+                context={context}
+                run={run}
+                label={t("workspace.editorActions")}
+                tooltip={t("workspace.editorActions")}
+                messages={messages}
+                align="end"
+                sideOffset={10}
+                className="editor-round editor-more"
+                onActive={holdEditorFocus}
+                trigger={<Ellipsis size={20} />}
+              />
+            )}
+          </>
+        }
+        panels={panelNodes}
+        account={accountNode}
+        // Products that keep the SDK's own layout, such as Base and Board, define no application toolbar.
+        toolbar={
+          !audienceMode &&
+          context &&
+          view &&
+          view.tools.length > 0 && (
+            <Toolbar
+              entries={view.tools}
+              menus={view.searchable}
+              context={context}
+              run={run}
+              label={t("workspace.editingToolbar")}
+              messages={messages}
+              modes={editable && loaded?.product.modes}
+              collapsed={menusHidden}
+              onCollapse={setMenusHidden}
+            />
+          )
+        }
+        error={
+          <>
+            {actionError && (
+              <p className="editor-error" role="alert">
+                {t(actionError)}
+              </p>
+            )}
+            {freshness && !lost && (
+              <div className="editor-freshness" role="region" aria-label={t("workspace.sync.freshnessLabel")}>
+                <span>
+                  {translate("workspace.sync.lastSynced", locale, {
+                    time: formatActivity(freshness.syncedAt, locale),
+                    flow: freshness.flowName,
+                  })}
+                  {" · "}
+                  {translate("workspace.sync.rowCount", locale, { count: String(freshness.rowCount) })}
+                  {freshness.status === "paused_schema_drift"
+                    ? ` · ${t("workspace.sync.pausedDrift")}`
+                    : freshness.status === "failed"
+                      ? ` · ${t("workspace.sync.failed")}`
+                      : ""}
+                </span>
+                {freshness.canSyncNow && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={syncingNow}
+                    onClick={() => void triggerSyncNow()}
+                  >
+                    {t(syncingNow ? "workspace.sync.syncing" : "workspace.sync.syncNow")}
+                  </button>
+                )}
+              </div>
+            )}
+            {offered && !unsaved?.open && !lost && (
+              <div className="editor-draft" role="region" aria-label={t("workspace.draft.label")}>
+                <span>
+                  {translate("workspace.draft.offered", locale, { time: formatActivity(offered.keptAt, locale) })}
+                </span>
+                <button type="button" className="text-button" onClick={drafts.review}>
+                  {t("workspace.draft.review")}
+                </button>
+                <button type="button" className="text-button" onClick={() => run(drafts.keepTheirs)}>
+                  {t("workspace.draft.discard")}
+                </button>
+              </div>
+            )}
+          </>
+        }
+        status={
+          initializationError ? (
+            <div className="message editor-message" role="alert">
+              <h1>{t("workspace.editorCouldNotLoad")}</h1>
+              <p>{initializationError}</p>
+              <button
+                className="secondary"
+                onClick={() => {
+                  setInitializationError("");
+                  setAttempt(attempt + 1);
+                }}
+              >
+                {t("workspace.tryAgain")}
+              </button>
+            </div>
+          ) : (
+            !loaded && !lost && <LoadingBar label={translate("workspace.openingKind", locale, nounParams(kindLabel))} />
+          )
+        }
+        canvas={
+          <div
+            ref={host}
+            className="univer-host"
+            data-phone-review={reviewOnPhone || undefined}
+            data-can-edit={editable}
+            aria-label={translate("workspace.kindCanvas", locale, nounParams(kindLabel))}
+            inert={lost || undefined}
+          />
+        }
+        overlays={
+          <>
+            {lost && (
+              <div className="message editor-message editor-lost" role="alert">
+                <h1>{t("workspace.accessRemoved")}</h1>
+                <p>{t("workspace.accessRemovedHint")}</p>
+                <a className="secondary" href={back}>
+                  {t("workspace.backToFiles")}
+                </a>
+              </div>
+            )}
+            {!lost && importer.view}
+            {note && (
+              <div className="editor-toast" role="note">
+                {t(note)}
+              </div>
+            )}
+            {!lost &&
+              loaded?.session.overlay?.({ locale, file, flush: () => flushRef.current(), openDialog: app.openDialog })}
+            {unsaved?.open && !lost && (
+              <DraftDialog
+                reason={unsaved.reason}
+                place={unsaved.place}
+                contents={drafts.contents}
+                compare={loaded?.product.compare}
+                canDownload={can(file, "canDownload") && !file.protected}
+                onKeepTheirs={drafts.keepTheirs}
+                onKeepMine={drafts.keepMine}
+                onDownload={drafts.download}
+                onLater={unsaved.place === "kept" ? () => setUnsaved({ ...unsaved, open: false }) : undefined}
+                run={run}
+              />
+            )}
+            {refusedParts && !lost && (
+              <Suspense fallback={<LoadingBar placement="dialog" />}>
+                <PartsRefused refusal={refusedParts} onClose={() => setRefusedParts(undefined)} />
+              </Suspense>
+            )}
+            {ProductDialog && !lost && (
+              <ProductDialog file={file} flush={() => flushRef.current()} onClose={() => setProductDialog(undefined)} />
+            )}
+            {panel?.type === "move" && (
+              <FileDialog
+                action={{ type: "move", files: [file] }}
+                files={panel.files}
+                onClose={() => setPanel(undefined)}
+                onSubmit={async (destination) => {
+                  keepFreshFile(file.id);
+                  await updateFile(file.id, { parentId: destination || null });
+                  setNote("workspace.fileMoved");
+                }}
+              />
+            )}
+            {panel?.type === "details" && (
+              <DetailsDialog file={file} files={panel.files} onClose={() => setPanel(undefined)} />
+            )}
+            {sharing.renderOverlay(
+              parts && context && isAvailable(parts, context) ? () => run(() => parts.run!(context)) : undefined,
+            )}
+          </>
+        }
+      />
+    </PageSurface>
+  );
 }

@@ -2,9 +2,18 @@ import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
-  RETENTION_ID, RETENTION_MAX_DAYS, normalizeRetentionScope, normalizeTargetList, retentionEvents,
-  type LegalHold, type RetentionAction, type RetentionApp, type RetentionCheckInput, type RetentionDecision,
-  type RetentionDeletionInput, type RetentionRule,
+  RETENTION_ID,
+  RETENTION_MAX_DAYS,
+  normalizeRetentionScope,
+  normalizeTargetList,
+  retentionEvents,
+  type LegalHold,
+  type RetentionAction,
+  type RetentionApp,
+  type RetentionCheckInput,
+  type RetentionDecision,
+  type RetentionDeletionInput,
+  type RetentionRule,
 } from "@open-workspace/core/retention";
 import type { AuditRepository } from "../audit.ts";
 import type { Events } from "../events/bus.ts";
@@ -76,10 +85,10 @@ function holdMatches(hold: LegalHold, input: RetentionCheckInput): boolean {
   const hasResources = Boolean(hold.targetResources && hold.targetResources.length > 0);
   if (!hasUsers && !hasResources) return true;
   const userMatch = hasUsers && Boolean(input.userIds?.some((userId) => hold.targetUsers!.includes(userId)));
-  const resourceMatch = hasResources && (
-    hold.targetResources!.includes(input.resourceId)
-    || (input.containerId !== undefined && hold.targetResources!.includes(input.containerId))
-  );
+  const resourceMatch =
+    hasResources &&
+    (hold.targetResources!.includes(input.resourceId) ||
+      (input.containerId !== undefined && hold.targetResources!.includes(input.containerId)));
   // Fail-closed when both user and resource targets are listed on a hold: matching either protects the item.
   return userMatch || resourceMatch;
 }
@@ -105,7 +114,10 @@ export function createRetentionService(options: RetentionServiceOptions): Retent
       if (typeof asOf !== "number" || !Number.isFinite(asOf) || asOf < 0) {
         throw new WorkspaceError("invalid_input", "Evaluation timestamp asOf must be a finite non-negative number.");
       }
-      if (input.createdAt !== undefined && (typeof input.createdAt !== "number" || !Number.isFinite(input.createdAt) || input.createdAt < 0)) {
+      if (
+        input.createdAt !== undefined &&
+        (typeof input.createdAt !== "number" || !Number.isFinite(input.createdAt) || input.createdAt < 0)
+      ) {
         throw new WorkspaceError("invalid_input", "Resource timestamp createdAt must be a finite non-negative number.");
       }
       const containerId = normalizeRetentionScope(input.containerId);
@@ -183,8 +195,9 @@ export function createRetentionService(options: RetentionServiceOptions): Retent
         const appSpecific = expireRules.filter((rule) => rule.app === normalizedInput.app);
         const byApp = appSpecific.length > 0 ? appSpecific : expireRules;
         const scoped = byApp.filter((rule) => Boolean(rule.scope));
-        const candidates = (scoped.length > 0 ? scoped : byApp)
-          .sort((left, right) => right.retentionDays - left.retentionDays || left.id.localeCompare(right.id));
+        const candidates = (scoped.length > 0 ? scoped : byApp).sort(
+          (left, right) => right.retentionDays - left.retentionDays || left.id.localeCompare(right.id),
+        );
         const governing = candidates[0];
         if (ageMs === undefined) {
           return {
@@ -228,14 +241,19 @@ export function createRetentionService(options: RetentionServiceOptions): Retent
         throw new WorkspaceError("invalid_input", "Policy deletion count must be a positive whole number.");
       }
       const reason = input.reason?.trim() || undefined;
-      await events?.publish(ctx, retentionEvents.deleted.type, {
-        app: input.app,
-        resourceType,
-        resourceId,
-        ...(input.ruleId ? { ruleId: input.ruleId } : {}),
-        ...(reason ? { reason } : {}),
-        count,
-      }, { subject: resourceId });
+      await events?.publish(
+        ctx,
+        retentionEvents.deleted.type,
+        {
+          app: input.app,
+          resourceType,
+          resourceId,
+          ...(input.ruleId ? { ruleId: input.ruleId } : {}),
+          ...(reason ? { reason } : {}),
+          count,
+        },
+        { subject: resourceId },
+      );
       await audit?.add({
         id: randomUUID(),
         workspace: ctx.workspace,
@@ -283,10 +301,20 @@ export function createRetentionService(options: RetentionServiceOptions): Retent
       if (!name) throw new WorkspaceError("invalid_input", "A retention rule needs a name.");
       const id = input.id !== undefined ? input.id.trim() : randomUUID();
       if (!RETENTION_ID.test(id)) {
-        throw new WorkspaceError("invalid_input", "Retention rule id may contain only letters, digits, hyphens and underscores.");
+        throw new WorkspaceError(
+          "invalid_input",
+          "Retention rule id may contain only letters, digits, hyphens and underscores.",
+        );
       }
-      if (!Number.isInteger(input.retentionDays) || input.retentionDays < 0 || input.retentionDays > RETENTION_MAX_DAYS) {
-        throw new WorkspaceError("invalid_input", `Retention days must be a whole number between 0 and ${RETENTION_MAX_DAYS}.`);
+      if (
+        !Number.isInteger(input.retentionDays) ||
+        input.retentionDays < 0 ||
+        input.retentionDays > RETENTION_MAX_DAYS
+      ) {
+        throw new WorkspaceError(
+          "invalid_input",
+          `Retention days must be a whole number between 0 and ${RETENTION_MAX_DAYS}.`,
+        );
       }
       if (input.action === "expire" && input.retentionDays < 1) {
         throw new WorkspaceError("invalid_input", "An expiry retention rule requires at least 1 day.");
@@ -307,28 +335,38 @@ export function createRetentionService(options: RetentionServiceOptions): Retent
         updatedBy: ctx.actor.id,
         updatedAt: timestamp,
       });
-      await events?.publish(ctx, retentionEvents.ruleChanged.type, {
-        id: rule.id,
-        app: rule.app,
-        action: rule.action,
-        retentionDays: rule.retentionDays,
-        enabled: rule.enabled,
-        change: created ? "created" : "updated",
-      }, { subject: rule.id });
+      await events?.publish(
+        ctx,
+        retentionEvents.ruleChanged.type,
+        {
+          id: rule.id,
+          app: rule.app,
+          action: rule.action,
+          retentionDays: rule.retentionDays,
+          enabled: rule.enabled,
+          change: created ? "created" : "updated",
+        },
+        { subject: rule.id },
+      );
       return rule;
     },
 
     async deleteRule(ctx, id) {
       const deleted = await repository.deleteRule(ctx.workspace, id);
       if (!deleted) throw new WorkspaceError("not_found", "There is no retention rule with that id.");
-      await events?.publish(ctx, retentionEvents.ruleChanged.type, {
-        id: deleted.id,
-        app: deleted.app,
-        action: deleted.action,
-        retentionDays: deleted.retentionDays,
-        enabled: deleted.enabled,
-        change: "deleted",
-      }, { subject: deleted.id });
+      await events?.publish(
+        ctx,
+        retentionEvents.ruleChanged.type,
+        {
+          id: deleted.id,
+          app: deleted.app,
+          action: deleted.action,
+          retentionDays: deleted.retentionDays,
+          enabled: deleted.enabled,
+          change: "deleted",
+        },
+        { subject: deleted.id },
+      );
       return { deleted: deleted.id };
     },
 
@@ -359,13 +397,18 @@ export function createRetentionService(options: RetentionServiceOptions): Retent
         createdBy: ctx.actor.id,
         createdAt: now(),
       });
-      await events?.publish(ctx, retentionEvents.holdChanged.type, {
-        id: hold.id,
-        app: hold.app,
-        name: hold.name,
-        state: hold.state,
-        change: "created",
-      }, { subject: hold.id });
+      await events?.publish(
+        ctx,
+        retentionEvents.holdChanged.type,
+        {
+          id: hold.id,
+          app: hold.app,
+          name: hold.name,
+          state: hold.state,
+          change: "created",
+        },
+        { subject: hold.id },
+      );
       return hold;
     },
 
@@ -380,13 +423,18 @@ export function createRetentionService(options: RetentionServiceOptions): Retent
         ...(releaseReason ? { releaseReason } : {}),
       });
       if (!released) throw new WorkspaceError("not_found", "There is no legal hold with that id.");
-      await events?.publish(ctx, retentionEvents.holdChanged.type, {
-        id: released.id,
-        app: released.app,
-        name: released.name,
-        state: released.state,
-        change: "released",
-      }, { subject: released.id });
+      await events?.publish(
+        ctx,
+        retentionEvents.holdChanged.type,
+        {
+          id: released.id,
+          app: released.app,
+          name: released.name,
+          state: released.state,
+          change: "released",
+        },
+        { subject: released.id },
+      );
       return released;
     },
   };

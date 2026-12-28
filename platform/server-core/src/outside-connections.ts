@@ -62,15 +62,27 @@ export interface OutsideReadRequest extends OutsideDlpContext {
 
 export interface OutsideConnectionsService {
   /** Lists enabled X6/X8 outside connections visible to the caller, optionally filtered by category. */
-  list(context: ExecutionContext, filter?: { category?: OutsideConnectionCategory }): Promise<OutsideConnectionSummary[]>;
+  list(
+    context: ExecutionContext,
+    filter?: { category?: OutsideConnectionCategory },
+  ): Promise<OutsideConnectionSummary[]>;
   /** Looks up CRM contacts, accounts, opportunities, and recent activity through accessible X6/X8 CRM connections. */
-  lookupCrm(context: ExecutionContext, input: OutsideCrmLookupRequest): Promise<{ results: CrmContextResult[]; citations: OutsideConnectionCitation[] }>;
+  lookupCrm(
+    context: ExecutionContext,
+    input: OutsideCrmLookupRequest,
+  ): Promise<{ results: CrmContextResult[]; citations: OutsideConnectionCitation[] }>;
   /** Searches or reads code through accessible X6/X8 GitHub or uploaded-code connections. */
-  queryCode(context: ExecutionContext, input: OutsideCodeLookupRequest): Promise<{ results: CodeContextResult[]; citations: OutsideConnectionCitation[] }>;
+  queryCode(
+    context: ExecutionContext,
+    input: OutsideCodeLookupRequest,
+  ): Promise<{ results: CodeContextResult[]; citations: OutsideConnectionCitation[] }>;
   /** Runs web search / reading queries through accessible X6/X8 search preset or MCP search connections. */
   search(context: ExecutionContext, input: OutsideSearchRequest): Promise<OutsideSearchResult[]>;
   /** Calls one allowed read-only operation on an accessible X6/X8 connection with full V.4/V.5/V.6 enforcement. */
-  read(context: ExecutionContext, input: OutsideReadRequest): Promise<{ data: unknown; citation: OutsideConnectionCitation; records?: unknown[] }>;
+  read(
+    context: ExecutionContext,
+    input: OutsideReadRequest,
+  ): Promise<{ data: unknown; citation: OutsideConnectionCitation; records?: unknown[] }>;
 }
 
 export const OUTSIDE_CONNECTIONS_PORT = token<OutsideConnectionsService>(

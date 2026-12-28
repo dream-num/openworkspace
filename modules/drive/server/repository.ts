@@ -2,11 +2,22 @@ import type { ContentKind } from "@open-workspace/core/api";
 import type { LabelDefinition, LabelFieldValue } from "@open-workspace/core/document-management";
 import type { DriveOrganizePlan } from "@open-workspace/core/drive-ai";
 import type {
-  FileApprovalHistoryKind, FileApprovalMemberDecision, FileApprovalMode, FileApprovalStatus,
-  FileApprovalStepDecision, FileApprovalTargetKind, FileLockReason,
+  FileApprovalHistoryKind,
+  FileApprovalMemberDecision,
+  FileApprovalMode,
+  FileApprovalStatus,
+  FileApprovalStepDecision,
+  FileApprovalTargetKind,
+  FileLockReason,
 } from "@open-workspace/core/drive-approvals";
-import type { DrivePublishStatus, DrivePublishSubmission, TeamDrive, TeamDriveGovernance, TeamDriveMember } from "@open-workspace/core/team-drives";
 import type { DraftReason, WorkspaceFile } from "@open-workspace/core/files";
+import type {
+  DrivePublishStatus,
+  DrivePublishSubmission,
+  TeamDrive,
+  TeamDriveGovernance,
+  TeamDriveMember,
+} from "@open-workspace/core/team-drives";
 import { token } from "@open-workspace/server-core/module";
 import type { PendingState } from "@open-workspace/server-core/storage";
 
@@ -22,7 +33,14 @@ import type { PendingState } from "@open-workspace/server-core/storage";
  * (`BlobStorage`), under `blob`, with their size and SHA-256 as they were counted on arrival (DRV-03, DRV-09); content
  * stored before N1 names no key, and its bytes are under the file's id.
  */
-export interface StoredContent { kind: ContentKind; body?: string; mediaType?: string; blob?: string; size?: number; sha256?: string }
+export interface StoredContent {
+  kind: ContentKind;
+  body?: string;
+  mediaType?: string;
+  blob?: string;
+  size?: number;
+  sha256?: string;
+}
 
 /**
  * A part of a file as it is stored (OD1, decision 0093): named bytes the file owns beside its content. The bytes are
@@ -70,14 +88,25 @@ export interface StoredSentPlace {
 export type OwnedFile = WorkspaceFile & { owner: string; ownerName?: string };
 
 /** One person's own marks on a file, which nobody else sees (W5). */
-export interface FileMark { starred?: boolean; openedAt?: number }
+export interface FileMark {
+  starred?: boolean;
+  openedAt?: number;
+}
 
 /** The Drive's policy and the queried user's membership, including an explicit removal. */
 export type StoredTeamDrive = Omit<TeamDrive, "members"> & { trashedAt?: number; removed: boolean };
 
 /** The entry a resumable upload makes once its bytes are verified (K4). */
 /** A positive provenance mark is private to the upload session. A program's writer permanently clears it. */
-export interface UploadEntry { personalUpload?: true; kind: string; name: string; parentId: string | null; mediaType?: string; importName?: string; preview?: string }
+export interface UploadEntry {
+  personalUpload?: true;
+  kind: string;
+  name: string;
+  parentId: string | null;
+  mediaType?: string;
+  importName?: string;
+  preview?: string;
+}
 
 /**
  * A resumable upload (K4): one caller's, in one organization, until it expires. `pending` is what the store of bytes
@@ -120,7 +149,10 @@ export interface StoredDraft {
   keptAt: number;
 }
 
-export interface FirstDayPair { guide: string; checklist: string }
+export interface FirstDayPair {
+  guide: string;
+  checklist: string;
+}
 
 /** A classification label attached to a Drive file (BP30, DOCM-002). */
 export interface StoredFileLabel {
@@ -245,7 +277,13 @@ export interface FilesRepository {
   firstDayWithdrawn(workspace: string, user: string): Promise<boolean>;
   withdrawFirstDay(workspace: string, user: string): Promise<void>;
   minutesDocument(workspace: string, user: string, summary: string, revision: number): Promise<string | undefined>;
-  rememberMinutesDocument(workspace: string, user: string, summary: string, revision: number, file: string): Promise<void>;
+  rememberMinutesDocument(
+    workspace: string,
+    user: string,
+    summary: string,
+    revision: number,
+    file: string,
+  ): Promise<void>;
   firstDayPair(workspace: string, user: string): Promise<FirstDayPair | undefined>;
   /** The first pair for this person wins. File deletion does not release its ids for adoption. */
   claimFirstDayPair(workspace: string, user: string, pair: FirstDayPair): Promise<boolean>;
@@ -257,9 +295,17 @@ export interface FilesRepository {
   /** A removed member is kept without a role, so inherited grants cannot silently let them back in. */
   putTeamDriveMember(workspace: string, id: string, user: string, role: TeamDriveMember["role"] | null): Promise<void>;
   /** Advances the version only if the caller used the current settings. */
-  putTeamDriveSettings(workspace: string, drive: Pick<TeamDrive, "id" | "settings" | "locks" | "settingsVersion">): Promise<boolean>;
+  putTeamDriveSettings(
+    workspace: string,
+    drive: Pick<TeamDrive, "id" | "settings" | "locks" | "settingsVersion">,
+  ): Promise<boolean>;
   /** Updates a shared drive's governance policy when `expectedVersion` matches `settings_version`, advancing the version. */
-  putTeamDriveGovernance(workspace: string, driveId: string, governance: TeamDriveGovernance, expectedVersion: number): Promise<boolean>;
+  putTeamDriveGovernance(
+    workspace: string,
+    driveId: string,
+    governance: TeamDriveGovernance,
+    expectedVersion: number,
+  ): Promise<boolean>;
   /** Looks up any file in the deployment by its globally unique id, returning its workspace and entry (for cross-organization access checks). */
   findFileWorkspace(fileId: string): Promise<{ workspace: string; file: OwnedFile } | undefined>;
   /** Controlled publishing submissions into governed shared drives (migration 701). */
@@ -273,7 +319,9 @@ export interface FilesRepository {
   updatePublishSubmission(
     workspace: string,
     id: string,
-    patch: Partial<Pick<DrivePublishSubmission, "status" | "approvedCount" | "publishedFileId" | "decidedAt" | "updatedAt">>,
+    patch: Partial<
+      Pick<DrivePublishSubmission, "status" | "approvedCount" | "publishedFileId" | "decidedAt" | "updatedAt">
+    >,
   ): Promise<DrivePublishSubmission | undefined>;
   /** One person's own files in one organization. */
   list(workspace: string, owner: string): Promise<WorkspaceFile[]>;
@@ -282,7 +330,12 @@ export interface FilesRepository {
   /** A superset for an ordinary reader's listing. Include owned entries, grants, mounts and shared drives, their subtrees and every ancestor. */
   catalogForReader?(workspace: string, reader: string, shared: string[]): Promise<OwnedFile[]>;
   /** Keyset page of source IDs for a background scan, without materializing file metadata or their owners. */
-  catalogIds(workspace: string, after: string, limit: number, match?: { query: string; type?: string }): Promise<string[]>;
+  catalogIds(
+    workspace: string,
+    after: string,
+    limit: number,
+    match?: { query: string; type?: string },
+  ): Promise<string[]>;
   /**
    * Adds an entry, as `owner`'s, or replaces the one with the same id in the organization, which keeps its owner.
    * Another organization's entry is never replaced. Stars and openings are not the entry's: they are marks.
@@ -332,13 +385,24 @@ export interface FilesRepository {
    * Keeps `folder` as that place's folder: when `previous` is undefined only if there is none yet, otherwise only if it
    * is still `previous`. Answers whether it was kept, so that of two calls at once one wins and the other reads it.
    */
-  claimUploadFolder(workspace: string, user: string, app: string, place: string, folder: string, previous?: string): Promise<boolean>;
+  claimUploadFolder(
+    workspace: string,
+    user: string,
+    app: string,
+    place: string,
+    folder: string,
+    previous?: string,
+  ): Promise<boolean>;
   /**
    * Records that `by` sent a file of the organization in an app's place at `at` (OD3): a new record the first time,
    * otherwise the place's name, the last time and one more time. A file of another organization, or none, records
    * nothing; answers whether it recorded. The records go with their file.
    */
-  recordSent(workspace: string, fileId: string, sent: { app: string; place: string; resource: string; name?: string; by: string; at: number }): Promise<boolean>;
+  recordSent(
+    workspace: string,
+    fileId: string,
+    sent: { app: string; place: string; resource: string; name?: string; by: string; at: number },
+  ): Promise<boolean>;
   /** Where a file of the organization was sent, the most recent first. */
   sentInApp(workspace: string, app: string): Promise<StoredSentPlace[]>;
   sentPlaces(workspace: string, fileId: string): Promise<StoredSentPlace[]>;
@@ -348,14 +412,25 @@ export interface FilesRepository {
    * Takes these parts from a file of the organization, for someone freeing its space (OD2), and answers the ones that
    * were there, the oldest first. Their bytes stay named by the freed parts until `settleFreedParts`.
    */
-  freeParts(workspace: string, fileId: string, names: readonly string[], by: string, at: number): Promise<StoredFilePart[]>;
+  freeParts(
+    workspace: string,
+    fileId: string,
+    names: readonly string[],
+    by: string,
+    at: number,
+  ): Promise<StoredFilePart[]>;
   /**
    * Ends a freeing for the freed parts of these names whose bytes are still named: those in `back` are parts of the
    * file again, unless it has a part of the name by now, and the others are gone for good. Answers both, the oldest
    * first, and the keys of bytes nothing names any more, which the repository the module works with releases once the
    * change committed (blobs.ts, `releasing`). A name the file has a part of by now is in neither.
    */
-  settleFreedParts(workspace: string, fileId: string, names: readonly string[], back: readonly string[]): Promise<{ back: StoredFilePart[]; gone: StoredFilePart[]; released: string[] }>;
+  settleFreedParts(
+    workspace: string,
+    fileId: string,
+    names: readonly string[],
+    back: readonly string[],
+  ): Promise<{ back: StoredFilePart[]; gone: StoredFilePart[]; released: string[] }>;
   /** The freed parts of a file of the organization, the oldest first, then by name. */
   freedParts(workspace: string, fileId: string): Promise<FreedPart[]>;
   /** One freed part of a file of the organization, by the name it had. */
@@ -370,9 +445,21 @@ export interface FilesRepository {
    * Holds an unfinished upload for `writer` until `until`: when nobody holds it, its holder's time ran out before `now`,
    * or `writer` already holds it, which renews it. Answers whether `writer` holds it.
    */
-  claimUpload(workspace: string, id: string, writer: string, now: number, until: number, clearPersonalUpload?: boolean): Promise<boolean>;
+  claimUpload(
+    workspace: string,
+    id: string,
+    writer: string,
+    now: number,
+    until: number,
+    clearPersonalUpload?: boolean,
+  ): Promise<boolean>;
   /** Records what `writer` kept and lets the upload go. Answers whether `writer` still held it. */
-  recordUpload(workspace: string, id: string, writer: string, kept: { received: number; pending: PendingState }): Promise<boolean>;
+  recordUpload(
+    workspace: string,
+    id: string,
+    writer: string,
+    kept: { received: number; pending: PendingState },
+  ): Promise<boolean>;
   /** Marks the upload `writer` holds as finished at `at`, once. Answers whether it was. */
   finishUpload(workspace: string, id: string, writer: string, at: number): Promise<boolean>;
   removeUpload(workspace: string, id: string): Promise<void>;
@@ -397,7 +484,10 @@ export interface FilesRepository {
   fileLabels(workspace: string, fileId: string): Promise<StoredFileLabel[]>;
   allFileLabels(workspace: string, fileIds?: readonly string[]): Promise<StoredFileLabel[]>;
   /** Active policy rules in label order, optionally scoped to part of the catalog. */
-  fileLabelRules(workspace: string, fileIds?: readonly string[]): Promise<(Pick<LabelDefinition, "name" | "rules"> & { fileId: string })[]>;
+  fileLabelRules(
+    workspace: string,
+    fileIds?: readonly string[],
+  ): Promise<(Pick<LabelDefinition, "name" | "rules"> & { fileId: string })[]>;
   putFileLabel(workspace: string, record: StoredFileLabel): Promise<void>;
   removeFileLabel(workspace: string, fileId: string, labelId: string): Promise<boolean>;
   /** Exact byte size per file_id in file_contents (bytes size or UTF-8 snapshot length), for pooled storage accounting. */
@@ -428,13 +518,19 @@ export interface FilesRepository {
   /** The files locked now, optionally among the named ones only. */
   allLockedFiles(workspace: string, fileIds?: readonly string[]): Promise<StoredFileLock[]>;
   putFileLock(workspace: string, lock: StoredFileLock): Promise<void>;
-  fileApprovals(workspace: string, filter?: { fileId?: string; status?: FileApprovalStatus; limit?: number }): Promise<StoredFileApproval[]>;
+  fileApprovals(
+    workspace: string,
+    filter?: { fileId?: string; status?: FileApprovalStatus; limit?: number },
+  ): Promise<StoredFileApproval[]>;
   fileApproval(workspace: string, id: string): Promise<StoredFileApproval | undefined>;
   putFileApproval(workspace: string, approval: StoredFileApproval): Promise<void>;
   fileApprovalSteps(workspace: string, approvalId: string): Promise<StoredFileApprovalStep[]>;
   allFileApprovalSteps(workspace: string, approvalIds: string[]): Promise<StoredFileApprovalStep[]>;
   putFileApprovalStep(workspace: string, step: StoredFileApprovalStep): Promise<void>;
-  fileApprovalHistory(workspace: string, filter: { fileId?: string; approvalId?: string }): Promise<StoredFileApprovalHistory[]>;
+  fileApprovalHistory(
+    workspace: string,
+    filter: { fileId?: string; approvalId?: string },
+  ): Promise<StoredFileApprovalHistory[]>;
   addFileApprovalHistory(workspace: string, entry: StoredFileApprovalHistory): Promise<void>;
   /**
    * Set by a store that only reads, such as an outside drive shared without write permission. What would
@@ -454,7 +550,8 @@ export interface FilesRepository {
 
 /** The most files one question names by id. What is asked about more is read with the whole organization's. */
 export const NAMED_FILES = 1000;
-export const namedFiles = (files: readonly { id: string }[]) => files.length <= NAMED_FILES ? files.map((file) => file.id) : undefined;
+export const namedFiles = (files: readonly { id: string }[]) =>
+  files.length <= NAMED_FILES ? files.map((file) => file.id) : undefined;
 
 /** The file catalog's store. The server entry binds the database layer's answer to it. */
 export const FILES_REPOSITORY = token<FilesRepository>("drive.files-repository", "the store of the file catalog");

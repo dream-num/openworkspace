@@ -15,7 +15,8 @@ function check(rooms: MediaLease[]) {
 
 test("100,000 device leases across 50 rooms fit the RPC limit without losing a room or a device", () => {
   const rooms = Array.from({ length: 50 }, (_, epoch) => ({
-    callId: "call-" + epoch, epoch: epoch + 1,
+    callId: "call-" + epoch,
+    epoch: epoch + 1,
     endpoints: Array.from({ length: 2000 }, (_, i) => String(epoch * 2000 + i).padStart(36, "0")),
   }));
   const batches = check(rooms);
@@ -29,7 +30,10 @@ test("renewals count UTF-8 bytes, preserve an empty room and split even a single
   const parts = check([room, empty]).flat();
   assert.deepEqual(parts.pop(), empty);
   assert.ok(parts.length > 1);
-  assert.ok(parts.every(part => part.callId === room.callId && part.epoch === room.epoch));
-  assert.deepEqual(parts.flatMap(part => part.endpoints), room.endpoints);
+  assert.ok(parts.every((part) => part.callId === room.callId && part.epoch === room.epoch));
+  assert.deepEqual(
+    parts.flatMap((part) => part.endpoints),
+    room.endpoints,
+  );
   assert.deepEqual(check([]), []);
 });

@@ -33,7 +33,11 @@ export interface MovedFile {
 }
 
 /** What differs for one file: what the source said and what Drive keeps. */
-export interface MoveDifference { field: "missing" | "place" | "name" | "kind" | "sha256" | "revision" | "content"; source?: unknown; target?: unknown }
+export interface MoveDifference {
+  field: "missing" | "place" | "name" | "kind" | "sha256" | "revision" | "content";
+  source?: unknown;
+  target?: unknown;
+}
 
 export interface MoveReport {
   /** Whether every file is where and as the source had it. */
@@ -69,7 +73,8 @@ export function moveVerification(options: { repository: FilesRepository; access:
     const digest = counted.digest("hex");
     // Recorded only if the content is still what was read: a save in between keeps its own hash.
     await repository.atomically(async (store) => {
-      if (isDeepStrictEqual(await store.content(caller.workspace, id), stored)) await store.putContent(caller.workspace, id, { ...stored, sha256: digest });
+      if (isDeepStrictEqual(await store.content(caller.workspace, id), stored))
+        await store.putContent(caller.workspace, id, { ...stored, sha256: digest });
     });
     return digest;
   }
@@ -77,8 +82,10 @@ export function moveVerification(options: { repository: FilesRepository; access:
   async function verify(caller: Caller, files: MovedFile[], ids: Record<string, string>): Promise<MoveReport> {
     const seen = new Set<string>();
     for (const file of files) {
-      if (typeof file.id !== "string" || seen.has(file.id)) throw new WorkspaceError("invalid_input", "Each file of the source is named once, by its id.");
-      if (file.sha256 !== undefined && !HASH.test(file.sha256.toLowerCase())) throw new WorkspaceError("invalid_input", `The SHA-256 of ${file.id} is not 64 hexadecimal digits.`);
+      if (typeof file.id !== "string" || seen.has(file.id))
+        throw new WorkspaceError("invalid_input", "Each file of the source is named once, by its id.");
+      if (file.sha256 !== undefined && !HASH.test(file.sha256.toLowerCase()))
+        throw new WorkspaceError("invalid_input", `The SHA-256 of ${file.id} is not 64 hexadecimal digits.`);
       seen.add(file.id);
     }
     const { views } = await access.visible(caller);
@@ -94,16 +101,20 @@ export function moveVerification(options: { repository: FilesRepository; access:
       }
       const parent = file.parentId === null ? null : target(file.parentId);
       if (parent !== there.parentId) differences.push({ field: "place", source: parent, target: there.parentId });
-      if (file.name !== undefined && file.name !== there.name) differences.push({ field: "name", source: file.name, target: there.name });
-      if (file.kind !== undefined && file.kind !== there.kind) differences.push({ field: "kind", source: file.kind, target: there.kind });
+      if (file.name !== undefined && file.name !== there.name)
+        differences.push({ field: "name", source: file.name, target: there.name });
+      if (file.kind !== undefined && file.kind !== there.kind)
+        differences.push({ field: "kind", source: file.kind, target: there.kind });
       if (file.sha256 !== undefined || file.revision !== undefined) {
         const stored = await repository.content(caller.workspace, there.id);
         if (!stored) differences.push({ field: "content", source: "kept", target: "none" });
         else {
           const hash = file.sha256 === undefined ? undefined : await hashOf(caller, there.id, stored);
-          if (file.sha256 !== undefined && file.sha256.toLowerCase() !== hash) differences.push({ field: "sha256", source: file.sha256.toLowerCase(), target: hash });
+          if (file.sha256 !== undefined && file.sha256.toLowerCase() !== hash)
+            differences.push({ field: "sha256", source: file.sha256.toLowerCase(), target: hash });
           const revision = stored.kind === "snapshot" ? revisionOf(stored.body) : undefined;
-          if (file.revision !== undefined && file.revision !== revision) differences.push({ field: "revision", source: file.revision, target: revision });
+          if (file.revision !== undefined && file.revision !== revision)
+            differences.push({ field: "revision", source: file.revision, target: revision });
         }
       }
       report.push({ id: file.id, target: there.id, differences });
@@ -112,42 +123,91 @@ export function moveVerification(options: { repository: FilesRepository; access:
   }
 
   const movedSchema: JsonSchema = {
-    type: "object", required: ["id", "parentId"], additionalProperties: false,
+    type: "object",
+    required: ["id", "parentId"],
+    additionalProperties: false,
     properties: {
       id: { type: "string", description: "The file's id in the source." },
       parentId: { type: ["string", "null"], description: "Its folder's id in the source; null at the top." },
       name: { type: "string", description: "Its name in the source." },
       kind: { type: "string", description: "What it is: folder, sheet, doc, upload and so on." },
-      sha256: { type: "string", description: "The SHA-256 of its original bytes, or of its snapshot's JSON text, as 64 hexadecimal digits." },
+      sha256: {
+        type: "string",
+        description: "The SHA-256 of its original bytes, or of its snapshot's JSON text, as 64 hexadecimal digits.",
+      },
       revision: { type: "integer", description: "The rev of its Univer snapshot." },
     },
   };
   const definition: CapabilityDefinition = {
-    id: "drive.move.verify", version: 1, module: "drive", kind: "query", effect: "none", idempotent: true, openWorld: false, execution: "inline",
+    id: "drive.move.verify",
+    version: 1,
+    module: "drive",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    openWorld: false,
+    execution: "inline",
     acts: [{ act: "read", resource: "drive.file" }],
-    channels: ["http", "mcp", "cli"], requires: { scopes: ["read"] },
-    leftOut: { automation: "A move is begun by the page or a program that holds the source's description; a flow has no source to describe, so it has nothing to compare." },
-    description: "Proves a move of files to the workspace (ENT-004): give what the source held, each file's id, folder, name, kind, the SHA-256 of its bytes or snapshot and the rev of its snapshot, with the new ids the move gave to files whose own were taken. Answers, for each file, every difference from what Drive keeps, and whether there is none. Asking again changes nothing.",
+    channels: ["http", "mcp", "cli"],
+    requires: { scopes: ["read"] },
+    leftOut: {
+      automation:
+        "A move is begun by the page or a program that holds the source's description; a flow has no source to describe, so it has nothing to compare.",
+    },
+    description:
+      "Proves a move of files to the workspace (ENT-004): give what the source held, each file's id, folder, name, kind, the SHA-256 of its bytes or snapshot and the rev of its snapshot, with the new ids the move gave to files whose own were taken. Answers, for each file, every difference from what Drive keeps, and whether there is none. Asking again changes nothing.",
     input: {
-      type: "object", required: ["files"], additionalProperties: false,
+      type: "object",
+      required: ["files"],
+      additionalProperties: false,
       properties: {
-        files: { type: "array", maxItems: 10_000, items: movedSchema, description: "What the source held, one entry per file." },
-        ids: { type: "object", additionalProperties: { type: "string" }, description: "The new id of each file whose own was taken, as the move answered: source id to Drive id." },
+        files: {
+          type: "array",
+          maxItems: 10_000,
+          items: movedSchema,
+          description: "What the source held, one entry per file.",
+        },
+        ids: {
+          type: "object",
+          additionalProperties: { type: "string" },
+          description: "The new id of each file whose own was taken, as the move answered: source id to Drive id.",
+        },
       },
-      examples: [{ files: [{ id: "folder-1", parentId: null, name: "Plans", kind: "folder" }, { id: "sheet-1", parentId: "folder-1", kind: "sheet", revision: 12 }] }],
+      examples: [
+        {
+          files: [
+            { id: "folder-1", parentId: null, name: "Plans", kind: "folder" },
+            { id: "sheet-1", parentId: "folder-1", kind: "sheet", revision: 12 },
+          ],
+        },
+      ],
     },
     output: {
-      type: "object", required: ["same", "checked", "files"],
+      type: "object",
+      required: ["same", "checked", "files"],
       properties: {
         same: { type: "boolean", description: "Whether every file is where and as the source had it." },
         checked: { type: "integer", description: "How many files were compared." },
         files: {
-          type: "array", items: {
-            type: "object", required: ["id", "target", "differences"],
+          type: "array",
+          items: {
+            type: "object",
+            required: ["id", "target", "differences"],
             properties: {
               id: { type: "string", description: "The file's id in the source." },
               target: { type: "string", description: "Its id in Drive." },
-              differences: { type: "array", items: { type: "object", required: ["field"], properties: { field: { type: "string", description: "missing, place, name, kind, sha256, revision or content." }, source: { description: "What the source said." }, target: { description: "What Drive keeps." } } } },
+              differences: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["field"],
+                  properties: {
+                    field: { type: "string", description: "missing, place, name, kind, sha256, revision or content." },
+                    source: { description: "What the source said." },
+                    target: { description: "What Drive keeps." },
+                  },
+                },
+              },
             },
           },
         },

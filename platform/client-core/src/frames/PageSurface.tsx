@@ -1,25 +1,40 @@
 import { createContext, useContext, useRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { useT } from "../i18n";
-import { Search, SlidersHorizontal, X } from "../ui/icons";
 import { composing } from "../text";
+import { Search, SlidersHorizontal, X } from "../ui/icons";
 import { pageSurfaceFrame } from "./own";
 import type { PageSurfaceProps } from "./places";
 import { useRegisterPageSurface } from "./shell-store";
 
 /** The pack may already put the action in its header. Otherwise only the list below it scrolls. */
-export function SurfaceSidebar({ as: Tag = "nav", action, listClassName, children, ...props }: HTMLAttributes<HTMLElement> & {
+export function SurfaceSidebar({
+  as: Tag = "nav",
+  action,
+  listClassName,
+  children,
+  ...props
+}: HTMLAttributes<HTMLElement> & {
   as?: "nav" | "aside" | "div";
   action?: ReactNode;
   listClassName?: string;
 }) {
-  return <Tag {...props}>
-    {action}
-    <div className={listClassName ? `ow-sidebar-list ${listClassName}` : "ow-sidebar-list"}>{children}</div>
-  </Tag>;
+  return (
+    <Tag {...props}>
+      {action}
+      <div className={listClassName ? `ow-sidebar-list ${listClassName}` : "ow-sidebar-list"}>{children}</div>
+    </Tag>
+  );
 }
 
 /** Standard search input used in `PageSurface` `barSearch` places (renders as `.ph-search` in inline bars and lifts cleanly to topBar in persistent shells). */
-export function SurfaceSearchBox({ label, value, maxLength, onChange, onSearch, advanced }: {
+export function SurfaceSearchBox({
+  label,
+  value,
+  maxLength,
+  onChange,
+  onSearch,
+  advanced,
+}: {
   label: string;
   value: string;
   maxLength?: number;
@@ -31,12 +46,18 @@ export function SurfaceSearchBox({ label, value, maxLength, onChange, onSearch, 
   const fallback = useRef<HTMLInputElement>(null);
   const field = advanced?.input ?? fallback;
   return (
-    <form className="ph-search" role="search" onSubmit={event => {
-      event.preventDefault();
-      field.current?.focus();
-      if (value.trim()) onSearch?.();
-    }}>
-      <button type="submit" aria-label={t("workspace.search")} title={t("workspace.search")}><Search size={24}/></button>
+    <form
+      className="ph-search"
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        field.current?.focus();
+        if (value.trim()) onSearch?.();
+      }}
+    >
+      <button type="submit" aria-label={t("workspace.search")} title={t("workspace.search")}>
+        <Search size={24} />
+      </button>
       <input
         ref={field}
         type="search"
@@ -45,7 +66,7 @@ export function SurfaceSearchBox({ label, value, maxLength, onChange, onSearch, 
         maxLength={maxLength}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        onKeyDown={event => {
+        onKeyDown={(event) => {
           if (advanced && event.key === "Escape" && !composing(event)) {
             event.preventDefault();
             onChange("");
@@ -57,13 +78,25 @@ export function SurfaceSearchBox({ label, value, maxLength, onChange, onSearch, 
           type="button"
           aria-label={t("workspace.clearSearch")}
           title={t("workspace.clearSearch")}
-          onClick={() => { onChange(""); field.current?.focus(); }}
+          onClick={() => {
+            onChange("");
+            field.current?.focus();
+          }}
         >
-          <X size={24}/>
+          <X size={24} />
         </button>
       )}
-      {advanced && <button type="button" aria-label={t("workspace.search.advanced")} title={t("workspace.search.advanced")}
-        aria-expanded={advanced.open} onClick={advanced.toggle}><SlidersHorizontal size={24}/></button>}
+      {advanced && (
+        <button
+          type="button"
+          aria-label={t("workspace.search.advanced")}
+          title={t("workspace.search.advanced")}
+          aria-expanded={advanced.open}
+          onClick={advanced.toggle}
+        >
+          <SlidersHorizontal size={24} />
+        </button>
+      )}
     </form>
   );
 }
@@ -120,7 +153,7 @@ export function PageSurface(props: PageSurfaceProps) {
   const Frame = pageSurfaceFrame();
   return (
     <InsidePageSurface.Provider value={true}>
-      <Frame {...props}/>
+      <Frame {...props} />
     </InsidePageSurface.Provider>
   );
 }

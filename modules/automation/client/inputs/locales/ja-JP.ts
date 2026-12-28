@@ -7,13 +7,17 @@ export default {
   "flows.actionInput.projects.progress.change.tasks.label": "タスク ID 一覧",
   "flows.actionInput.projects.thread.attach.root.label": "スレッドの最初のメッセージ ID",
   "flows.actionInput.projects.project.share.grant.progressOnly.label": "公開済みの進捗報告のみ",
-  "flows.actionInput.projects.project.share.grant.progressOnly.hint": "公開済みの進捗報告に対する閲覧権限のみが対象です。",
+  "flows.actionInput.projects.project.share.grant.progressOnly.hint":
+    "公開済みの進捗報告に対する閲覧権限のみが対象です。",
   "flows.actionInput.projects.project.share.revoke.progressOnly.label": "公開済みの進捗報告のみ",
-  "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "公開済みの進捗報告に対する閲覧権限のみが対象です。",
+  "flows.actionInput.projects.project.share.revoke.progressOnly.hint":
+    "公開済みの進捗報告に対する閲覧権限のみが対象です。",
   "flows.actionInput.label.oncePerSource": "このソースのタスクを再利用",
-  "flows.actionInput.todos.item.create.oncePerSource.hint": "同じ共有プロジェクトソースと位置を持つタスクを再利用します。省略すると、1つのソースを別々のタスクに分割します。",
+  "flows.actionInput.todos.item.create.oncePerSource.hint":
+    "同じ共有プロジェクトソースと位置を持つタスクを再利用します。省略すると、1つのソースを別々のタスクに分割します。",
   "flows.actionInput.label.projectAssignee": "プロジェクト担当者",
-  "flows.actionInput.todos.item.update.projectAssignee.hint": "未完了の共有プロジェクトタスクをプロジェクトメンバーに再割り当てします。",
+  "flows.actionInput.todos.item.update.projectAssignee.hint":
+    "未完了の共有プロジェクトタスクをプロジェクトメンバーに再割り当てします。",
   "flows.actionInput.label.projectIds": "プロジェクトID",
   "flows.actionInput.label.downstreamOf": "先行タスク",
   "flows.actionInput.label.finishAt": "完了予定",
@@ -79,7 +83,8 @@ export default {
   "flows.actionInput.label.author": "作成者",
   "flows.actionInput.label.post": "投稿",
   "flows.actionInput.label.weekly": "週次",
-  "flows.actionInput.projects.project.report.generate.weekly.hint": "過去7日間に完了した作業、未完了の作業、承認待ちの項目を含めます。",
+  "flows.actionInput.projects.project.report.generate.weekly.hint":
+    "過去7日間に完了した作業、未完了の作業、承認待ちの項目を含めます。",
   "flows.actionInput.label.pinnedTabs": "ピン留めタブ",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.people": "関係者",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.approvals": "承認",
@@ -108,7 +113,8 @@ export default {
   "flows.actionInput.projects.work.query.owner.label": "担当者",
   "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "デスクを読み取ったときのバージョンを指定します。",
   "flows.actionInput.workbench.desk.restore.version.hint": "戻す先のバージョンを指定します。0 は既定のデスクです。",
-  "flows.actionInput.workbench.desk.update.backdrop.hint": "シンプルは画面本来の落ち着いた背景で、ほかは淡い色の風景写真です。",
+  "flows.actionInput.workbench.desk.update.backdrop.hint":
+    "シンプルは画面本来の落ち着いた背景で、ほかは淡い色の風景写真です。",
   "flows.actionInput.workbench.desk.update.backdrop.label": "背景",
   "flows.actionInput.workbench.desk.update.backdrop.option.alps": "雪の峰",
   "flows.actionInput.workbench.desk.update.backdrop.option.calm": "シンプル",
@@ -122,16 +128,20 @@ export default {
   "flows.actionInput.workbench.desk.update.expectedVersion.hint": "デスクを読み取ったときのバージョンを指定します。",
   "flows.actionInput.workbench.desk.update.glass.hint": "カードから背景が少し透けて見えます。",
   "flows.actionInput.workbench.desk.update.glass.label": "すりガラス",
-  "flows.actionInput.workbench.desk.update.picture.hint": "本人がダウンロードできるドライブ内の画像。JPEG、PNG、WebP、16 MB 以下。画像だけを指定すると、背景もその画像に変わります。",
+  "flows.actionInput.workbench.desk.update.picture.hint":
+    "本人がダウンロードできるドライブ内の画像。JPEG、PNG、WebP、16 MB 以下。画像だけを指定すると、背景もその画像に変わります。",
   "flows.actionInput.workbench.desk.update.picture.label": "背景画像",
-  "flows.actionInput.workbench.desk.update.widgets.hint": "ウィジェットを並び順に指定します。それぞれグリッドで最初に収まる空き位置に置かれます。",
-  "flows.actionInput.workbench.desk.update.widgets.item.size.hint": "6 列グリッドのマス数です。アイコン 1×1、小 2×2、中 4×2、大 4×4、特大 6×4。",
+  "flows.actionInput.workbench.desk.update.widgets.hint":
+    "ウィジェットを並び順に指定します。それぞれグリッドで最初に収まる空き位置に置かれます。",
+  "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
+    "6 列グリッドのマス数です。アイコン 1×1、小 2×2、中 4×2、大 4×4、特大 6×4。",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "アイコン",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.large": "大",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.medium": "中",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.small": "小",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.xlarge": "特大",
-  "flows.actionInput.workbench.desk.update.widgets.item.widget.hint": "追加できるウィジェットの一覧にある ID を指定します。",
+  "flows.actionInput.workbench.desk.update.widgets.item.widget.hint":
+    "追加できるウィジェットの一覧にある ID を指定します。",
   "flows.actionInput.workbench.desk.update.widgets.item.widget.label": "ウィジェット",
   "flows.actionInput.workbench.desk.update.widgets.label": "ウィジェット一覧",
   "flows.actionInput.copilot.run.read.checkReview.label": "ポリシーを再確認",
@@ -140,96 +150,128 @@ export default {
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "確認 ID",
   "flows.actionInput.notifications.notice.preview.expectedReview.hint": "プレビュー時は空欄にします。",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "確認 ID",
-  "flows.actionInput.notifications.notice.send.expectedReview.hint": "お知らせと宛先の確認時に取得した ID を指定します。",
-  "flows.actionInput.notifications.notice.preview.audience.hint": "組織の全メンバー（ゲストを除く）、サブグループを含むグループ、個人から選びます。",
-  "flows.actionInput.notifications.notice.preview.audience.id.hint": "グループ ID またはユーザー ID。組織全体に送る場合は空欄にします。",
-  "flows.actionInput.notifications.notice.preview.channels.hint": "通知ベル、スマートフォンへのプッシュ通知、メールから選びます。メールには組織での送信設定が必要です。",
+  "flows.actionInput.notifications.notice.send.expectedReview.hint":
+    "お知らせと宛先の確認時に取得した ID を指定します。",
+  "flows.actionInput.notifications.notice.preview.audience.hint":
+    "組織の全メンバー（ゲストを除く）、サブグループを含むグループ、個人から選びます。",
+  "flows.actionInput.notifications.notice.preview.audience.id.hint":
+    "グループ ID またはユーザー ID。組織全体に送る場合は空欄にします。",
+  "flows.actionInput.notifications.notice.preview.channels.hint":
+    "通知ベル、スマートフォンへのプッシュ通知、メールから選びます。メールには組織での送信設定が必要です。",
   "flows.actionInput.notifications.notice.preview.text.hint": "お知らせの内容をプレーンテキストで入力します。",
   "flows.actionInput.notifications.notice.preview.title.hint": "お知らせの要旨を 1 行で入力します。",
-  "flows.actionInput.notifications.notice.preview.urgency.hint": "優先度の高いお知らせはダイレクトメッセージと同様にスマートフォンをスリープから復帰させます。",
+  "flows.actionInput.notifications.notice.preview.urgency.hint":
+    "優先度の高いお知らせはダイレクトメッセージと同様にスマートフォンをスリープから復帰させます。",
   "flows.actionInput.rtc.phone.prepare.line.label": "発信回線",
   "flows.actionInput.rtc.phone.prepare.number.label": "発信先番号",
-  "flows.actionInput.approvals.hub.list.kind.hint": "テンプレート、ファイル、フロー、アクセス権のリクエスト、エージェント、業務定義で絞り込めます。",
+  "flows.actionInput.approvals.hub.list.kind.hint":
+    "テンプレート、ファイル、フロー、アクセス権のリクエスト、エージェント、業務定義で絞り込めます。",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "業務定義",
-  "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "ナビゲーションバーで非表示にする既定アプリの ID。",
-  "flows.actionInput.admin.appearance.update.layout.hint": "インターフェースパックごとに固定または非表示にするアプリを指定します。null で現在のパックの既定レイアウトに戻します。",
-  "flows.actionInput.admin.appearance.update.layout.pack.hint": "既定では現在の組織のインターフェースパックを使用します。",
+  "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint":
+    "ナビゲーションバーで非表示にする既定アプリの ID。",
+  "flows.actionInput.admin.appearance.update.layout.hint":
+    "インターフェースパックごとに固定または非表示にするアプリを指定します。null で現在のパックの既定レイアウトに戻します。",
+  "flows.actionInput.admin.appearance.update.layout.pack.hint":
+    "既定では現在の組織のインターフェースパックを使用します。",
   "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint": "ナビゲーションバーに固定するアプリの ID。",
-  "flows.actionInput.admin.appearance.update.palette.hint": "現在のパックの配色を選択します。null で組織の既定値を継承します。",
+  "flows.actionInput.admin.appearance.update.palette.hint":
+    "現在のパックの配色を選択します。null で組織の既定値を継承します。",
   "flows.actionInput.admin.appearance.update.theme.hint": "システム設定、ライト、ダークから選択します。",
   "flows.actionInput.admin.brand.color.check.color.hint": "色は #rrggbb 形式で指定します。",
   "flows.actionInput.admin.export.personal.cancel.id.hint": "データエクスポートジョブの ID。",
-  "flows.actionInput.admin.export.personal.create.apps.hint": "個人データをエクスポートするアプリの ID を指定します。既定では有効な個人用アプリすべてが対象で、管理画面は除きます。",
+  "flows.actionInput.admin.export.personal.create.apps.hint":
+    "個人データをエクスポートするアプリの ID を指定します。既定では有効な個人用アプリすべてが対象で、管理画面は除きます。",
   "flows.actionInput.admin.export.personal.create.retentionDays.hint": "個人用アーカイブの完成後の保持日数。",
   "flows.actionInput.admin.export.personal.get.id.hint": "データエクスポートジョブの ID。",
   "flows.actionInput.admin.export.personal.list.limit.hint": "既定では個人用エクスポートジョブを最大 50 件返します。",
   "flows.actionInput.admin.export.personal.list.status.hint": "個人用エクスポートをステータスで絞り込みます。",
   "flows.actionInput.admin.feedback.get.id.hint": "フィードバック項目の ID。",
   "flows.actionInput.admin.feedback.list.category.hint": "不具合、提案、使いやすさ、その他から選択します。",
-  "flows.actionInput.admin.feedback.list.includeScreenshotData.hint": "既定ではリストに Base64 のスクリーンショットを含めません。",
+  "flows.actionInput.admin.feedback.list.includeScreenshotData.hint":
+    "既定ではリストに Base64 のスクリーンショットを含めません。",
   "flows.actionInput.admin.feedback.list.limit.hint": "既定ではフィードバックを最大 50 件返します。",
   "flows.actionInput.admin.feedback.submit.category.hint": "不具合、提案、使いやすさ、その他から選択します。",
   "flows.actionInput.admin.feedback.submit.clientInfo.locale.hint": "現在の表示言語（例：zh-CN）。",
   "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint": "現在の配色（ライトまたはダークなど）。",
   "flows.actionInput.admin.feedback.submit.clientInfo.viewport.hint": "ブラウザの表示領域のサイズ（例：1440×900）。",
   "flows.actionInput.admin.feedback.submit.description.hint": "問題や提案を詳しく説明します。",
-  "flows.actionInput.admin.feedback.submit.includeReporter.hint": "既定では匿名です。有効にすると管理者が対応できるよう、本人の ID と名前を添付します。",
-  "flows.actionInput.admin.feedback.submit.pagePath.hint": "現在のワークスペースのパス。クエリパラメータとトークンはサーバーが削除します。",
-  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint": "PNG、JPEG、WebP のスクリーンショットの Base64 データ URL（任意、最大 2 MB）。",
-  "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "スクリーンショットに黒塗りや強調表示を加えたかどうか。",
+  "flows.actionInput.admin.feedback.submit.includeReporter.hint":
+    "既定では匿名です。有効にすると管理者が対応できるよう、本人の ID と名前を添付します。",
+  "flows.actionInput.admin.feedback.submit.pagePath.hint":
+    "現在のワークスペースのパス。クエリパラメータとトークンはサーバーが削除します。",
+  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
+    "PNG、JPEG、WebP のスクリーンショットの Base64 データ URL（任意、最大 2 MB）。",
+  "flows.actionInput.admin.feedback.submit.screenshotEdited.hint":
+    "スクリーンショットに黒塗りや強調表示を加えたかどうか。",
   "flows.actionInput.admin.feedback.submit.summary.hint": "フィードバックの要約。",
   "flows.actionInput.admin.import.cancel.id.hint": "インポートジョブの ID。",
   "flows.actionInput.admin.import.get.id.hint": "インポートジョブの ID。",
   "flows.actionInput.admin.import.list.limit.hint": "既定では最大 50 件のジョブを返します。",
   "flows.actionInput.admin.import.list.status.hint": "インポートジョブのステータスで絞り込めます。",
   "flows.actionInput.admin.import.list.targetUserId.hint": "組織の管理者は対象メンバーの ID で絞り込めます。",
-  "flows.actionInput.admin.import.preview.archiveBase64.hint": "標準 ZIP アーカイブを Base64 でエンコードして指定します（最大 32 MiB）。",
-  "flows.actionInput.admin.import.preview.archiveName.hint": "アップロードしたアーカイブ名またはバッチ名を入力します（例：Takeout.zip）。",
+  "flows.actionInput.admin.import.preview.archiveBase64.hint":
+    "標準 ZIP アーカイブを Base64 でエンコードして指定します（最大 32 MiB）。",
+  "flows.actionInput.admin.import.preview.archiveName.hint":
+    "アップロードしたアーカイブ名またはバッチ名を入力します（例：Takeout.zip）。",
   "flows.actionInput.admin.import.preview.calendarId.hint": "既定では対象ユーザーのメインカレンダーを使用します。",
-  "flows.actionInput.admin.import.preview.convertOffice.hint": "取り込んだ DOCX、XLSX、PPTX は既定でワークスペース標準のエディタで開きます。",
-  "flows.actionInput.admin.import.preview.destinationFolderId.hint": "対象ユーザーのドライブにある既存フォルダの ID を指定できます。",
-  "flows.actionInput.admin.import.preview.destinationFolderName.hint": "作成するインポート先ルートフォルダの名前を指定できます。フォルダ ID が指定されている場合は無視されます。",
+  "flows.actionInput.admin.import.preview.convertOffice.hint":
+    "取り込んだ DOCX、XLSX、PPTX は既定でワークスペース標準のエディタで開きます。",
+  "flows.actionInput.admin.import.preview.destinationFolderId.hint":
+    "対象ユーザーのドライブにある既存フォルダの ID を指定できます。",
+  "flows.actionInput.admin.import.preview.destinationFolderName.hint":
+    "作成するインポート先ルートフォルダの名前を指定できます。フォルダ ID が指定されている場合は無視されます。",
   "flows.actionInput.admin.import.preview.files.hint": "代わりに相対パスと Base64 の内容を含むファイル一覧も使えます。",
-  "flows.actionInput.admin.import.preview.files.item.contentBase64.hint": "ファイルの内容を Base64 でエンコードして入力します。",
+  "flows.actionInput.admin.import.preview.files.item.contentBase64.hint":
+    "ファイルの内容を Base64 でエンコードして入力します。",
   "flows.actionInput.admin.import.preview.files.item.hint.hint": "CSV または XLSX のインポート方法を指定できます。",
   "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "MIME タイプを指定できます。",
   "flows.actionInput.admin.import.preview.files.item.path.hint": "ファイルの相対パスを入力します（例：Docs/Q4.docx）。",
-  "flows.actionInput.admin.import.preview.source.hint": "既定では自動検出します。Google Takeout、Feishu、DingTalk、ファイルも指定できます。",
-  "flows.actionInput.admin.import.preview.targetUserId.hint": "一般メンバーは自分のみ、組織管理者はゲスト以外の有効なメンバーを指定できます。",
+  "flows.actionInput.admin.import.preview.source.hint":
+    "既定では自動検出します。Google Takeout、Feishu、DingTalk、ファイルも指定できます。",
+  "flows.actionInput.admin.import.preview.targetUserId.hint":
+    "一般メンバーは自分のみ、組織管理者はゲスト以外の有効なメンバーを指定できます。",
   "flows.actionInput.admin.import.start.id.hint": "インポートジョブの ID。",
   "flows.actionInput.approvals.approver.add.id.hint": "保留中の承認申請の ID を入力します。",
   "flows.actionInput.approvals.approver.add.label.hint": "新しいステップを挿入する際に表示名を指定できます。",
   "flows.actionInput.approvals.approver.add.note.hint": "任意の説明をディスカッションスレッドに記録できます。",
-  "flows.actionInput.approvals.approver.add.position.hint": "現在のステップに承認者を追加するか、その後に新しいステップを挿入します。",
+  "flows.actionInput.approvals.approver.add.position.hint":
+    "現在のステップに承認者を追加するか、その後に新しいステップを挿入します。",
   "flows.actionInput.approvals.approver.add.userId.hint": "承認者に追加する組織の有効なメンバー ID を入力します。",
-  "flows.actionInput.approvals.hub.list.categoryId.hint": "業務カテゴリ ID で絞り込みます。空欄で未分類の承認を表示します。",
+  "flows.actionInput.approvals.hub.list.categoryId.hint":
+    "業務カテゴリ ID で絞り込みます。空欄で未分類の承認を表示します。",
   "flows.actionInput.approvals.hub.list.categoryId.label": "業務カテゴリ ID",
   "flows.actionInput.approvals.hub.list.dateFrom.hint": "開始時刻（ミリ秒）で絞り込めます。",
   "flows.actionInput.approvals.hub.list.dateTo.hint": "終了時刻（ミリ秒）で絞り込めます。",
   "flows.actionInput.approvals.hub.list.departmentId.hint": "申請時の申請者の所属部署で絞り込みます。",
   "flows.actionInput.approvals.hub.list.limit.hint": "返す項目数を制限します。",
-  "flows.actionInput.approvals.hub.list.offset.hint": "並べ替えた結果の先頭からスキップする閲覧可能なレコード数を指定します。",
+  "flows.actionInput.approvals.hub.list.offset.hint":
+    "並べ替えた結果の先頭からスキップする閲覧可能なレコード数を指定します。",
   "flows.actionInput.approvals.hub.list.original.hint": "統合前の申請時の業務カテゴリで絞り込みます。",
   "flows.actionInput.approvals.hub.list.original.label": "元の業務分類で絞り込む",
   "flows.actionInput.approvals.hub.list.personId.hint": "申請者または承認者の ID で絞り込めます。",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "前のレコードの作成日時",
-  "flows.actionInput.approvals.hub.list.picker.hint": "タイトル、ID、申請者、フォーム内容でリンク可能な承認申請を検索します。作成順に並び、最後の閲覧可能なレコードの次から再開できます。",
+  "flows.actionInput.approvals.hub.list.picker.hint":
+    "タイトル、ID、申請者、フォーム内容でリンク可能な承認申請を検索します。作成順に並び、最後の閲覧可能なレコードの次から再開できます。",
   "flows.actionInput.approvals.hub.list.picker.label": "リンクできる承認申請を検索",
-  "flows.actionInput.approvals.hub.list.records.hint": "承認記録を閲覧できるドライブファイルとテンプレートの承認のみ返します。",
+  "flows.actionInput.approvals.hub.list.records.hint":
+    "承認記録を閲覧できるドライブファイルとテンプレートの承認のみ返します。",
   "flows.actionInput.approvals.hub.list.records.label": "記録を閲覧できる承認のみ",
   "flows.actionInput.approvals.hub.list.state.hint": "ステータスで絞り込めます。",
   "flows.actionInput.approvals.hub.list.templateId.hint": "承認テンプレート ID で絞り込めます。",
-  "flows.actionInput.approvals.hub.list.view.hint": "自分の処理待ち、自分が申請、処理済み、自分宛てのコピー、すべてから選択します。",
+  "flows.actionInput.approvals.hub.list.view.hint":
+    "自分の処理待ち、自分が申請、処理済み、自分宛てのコピー、すべてから選択します。",
   "flows.actionInput.approvals.hub.list.view.option.sent": "自分の申請",
   "flows.actionInput.approvals.request.comment.body.hint": "コメントを入力します。",
   "flows.actionInput.approvals.request.comment.id.hint": "承認申請の ID を入力します。",
   "flows.actionInput.approvals.request.create.attachments.hint": "ドライブのファイルを添付できます。",
   "flows.actionInput.approvals.request.create.copyToUserIds.hint": "コピー先のユーザー ID を追加できます。",
-  "flows.actionInput.approvals.request.create.formValues.hint": "テンプレートの構成に従ってフォームを入力します。明細の合計はサーバーで再計算されます。",
+  "flows.actionInput.approvals.request.create.formValues.hint":
+    "テンプレートの構成に従ってフォームを入力します。明細の合計はサーバーで再計算されます。",
   "flows.actionInput.approvals.request.create.leaveCover.label": "休暇中の代理承認者",
   "flows.actionInput.approvals.request.create.leaveCover.templateIds.label": "代理承認対象のテンプレート ID",
   "flows.actionInput.approvals.request.create.leaveCover.transferPending.label": "既存の承認待ち項目を引き継ぐ",
-  "flows.actionInput.approvals.request.create.relatedRequestIds.hint": "申請者が閲覧できる既存の承認申請をリンクします。",
+  "flows.actionInput.approvals.request.create.relatedRequestIds.hint":
+    "申請者が閲覧できる既存の承認申請をリンクします。",
   "flows.actionInput.approvals.request.create.relatedRequestIds.label": "関連する承認申請の ID",
   "flows.actionInput.approvals.request.create.templateId.hint": "公開済み承認テンプレートの ID を入力します。",
   "flows.actionInput.approvals.request.create.title.hint": "申請のタイトルを指定できます。",
@@ -238,9 +280,11 @@ export default {
   "flows.actionInput.approvals.request.decide.id.hint": "承認申請の ID を入力します。",
   "flows.actionInput.approvals.request.decide.stepId.hint": "処理する現在のステップの ID を指定できます。",
   "flows.actionInput.approvals.request.get.id.hint": "承認申請の ID を入力します。",
-  "flows.actionInput.approvals.request.list.completedBefore.hint": "この完了時刻を含みません（ミリ秒）。完了時刻の新しい順に並べます。",
+  "flows.actionInput.approvals.request.list.completedBefore.hint":
+    "この完了時刻を含みません（ミリ秒）。完了時刻の新しい順に並べます。",
   "flows.actionInput.approvals.request.list.completedBefore.label": "完了日時の上限（含まない）",
-  "flows.actionInput.approvals.request.list.completedFrom.hint": "この完了時刻を含みます（ミリ秒）。完了時刻の新しい順に並べます。",
+  "flows.actionInput.approvals.request.list.completedFrom.hint":
+    "この完了時刻を含みます（ミリ秒）。完了時刻の新しい順に並べます。",
   "flows.actionInput.approvals.request.list.completedFrom.label": "完了日時の下限（含む）",
   "flows.actionInput.approvals.request.list.dateFrom.hint": "開始時刻をミリ秒単位のタイムスタンプで指定できます。",
   "flows.actionInput.approvals.request.list.dateTo.hint": "終了時刻をミリ秒単位のタイムスタンプで指定できます。",
@@ -248,11 +292,14 @@ export default {
   "flows.actionInput.approvals.request.list.personId.hint": "申請者または承認者の ID で絞り込めます。",
   "flows.actionInput.approvals.request.list.state.hint": "ステータスで絞り込めます。",
   "flows.actionInput.approvals.request.list.templateId.hint": "テンプレート ID で絞り込めます。",
-  "flows.actionInput.approvals.request.list.view.hint": "自分の対応待ち、自分が申請、対応済み、自分に共有、すべてから選びます。",
+  "flows.actionInput.approvals.request.list.view.hint":
+    "自分の対応待ち、自分が申請、対応済み、自分に共有、すべてから選びます。",
   "flows.actionInput.approvals.request.list.view.option.sent": "自分の申請",
-  "flows.actionInput.approvals.request.preview.formValues.hint": "条件と決裁権限の上限を確認するために下書きのフォーム値を入力します。",
+  "flows.actionInput.approvals.request.preview.formValues.hint":
+    "条件と決裁権限の上限を確認するために下書きのフォーム値を入力します。",
   "flows.actionInput.approvals.request.preview.templateId.hint": "公開済み承認テンプレートの ID を入力します。",
-  "flows.actionInput.approvals.request.preview.templateVersion.hint": "プレビューするテンプレートのバージョンを指定できます。",
+  "flows.actionInput.approvals.request.preview.templateVersion.hint":
+    "プレビューするテンプレートのバージョンを指定できます。",
   "flows.actionInput.approvals.request.remind.id.hint": "保留中の承認申請の ID を入力します。",
   "flows.actionInput.approvals.request.remind.message.hint": "リマインドメッセージを入力できます。",
   "flows.actionInput.approvals.request.resubmit.attachments.hint": "添付ファイルを更新できます。",
@@ -262,7 +309,8 @@ export default {
   "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label": "代理承認対象のテンプレート ID",
   "flows.actionInput.approvals.request.resubmit.leaveCover.transferPending.label": "既存の承認待ち項目を引き継ぐ",
   "flows.actionInput.approvals.request.resubmit.note.hint": "今回の変更点を簡潔に記載できます。",
-  "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint": "申請者が閲覧できる既存の承認申請をリンクします。",
+  "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint":
+    "申請者が閲覧できる既存の承認申請をリンクします。",
   "flows.actionInput.approvals.request.resubmit.relatedRequestIds.label": "関連する承認申請の ID",
   "flows.actionInput.approvals.request.resubmit.title.hint": "タイトルを更新できます。",
   "flows.actionInput.approvals.request.return.comment.hint": "再提出前に必要な修正内容を説明します。",
@@ -274,16 +322,21 @@ export default {
   "flows.actionInput.approvals.request.withdraw.reason.hint": "取り下げ理由を記載できます。",
   "flows.actionInput.approvals.template.get.id.hint": "承認テンプレートの ID を入力します。",
   "flows.actionInput.approvals.template.list.category.hint": "カテゴリで絞り込めます。",
-  "flows.actionInput.approvals.template.list.includeAll.hint": "管理者は下書きとアーカイブ済みのテンプレートも含められます。",
+  "flows.actionInput.approvals.template.list.includeAll.hint":
+    "管理者は下書きとアーカイブ済みのテンプレートも含められます。",
   "flows.actionInput.approvals.template.list.status.hint": "ライフサイクルの状態で絞り込めます。",
   "flows.actionInput.authorization.resourceroles.list.module.hint": "モジュール ID で絞り込めます。",
-  "flows.actionInput.authorization.resourceroles.list.resourceKind.hint": "権限付与対象のリソースの種類で絞り込めます。",
+  "flows.actionInput.authorization.resourceroles.list.resourceKind.hint":
+    "権限付与対象のリソースの種類で絞り込めます。",
   "flows.actionInput.automation.agent.send.connection.hint": "外部エージェントの登録に使用した接続 ID を入力します。",
-  "flows.actionInput.automation.agent.send.contextId.hint": "前のステップの contextId を入力して A2A セッションを続けます。空欄なら新規作成します。",
+  "flows.actionInput.automation.agent.send.contextId.hint":
+    "前のステップの contextId を入力して A2A セッションを続けます。空欄なら新規作成します。",
   "flows.actionInput.automation.agent.send.data.hint": "テキストと一緒に送信するデータ。",
-  "flows.actionInput.automation.agent.send.operation.hint": "エージェントの A2A 操作を選択し、JSON-RPC アドレスに POST リクエストを送信します。",
+  "flows.actionInput.automation.agent.send.operation.hint":
+    "エージェントの A2A 操作を選択し、JSON-RPC アドレスに POST リクエストを送信します。",
   "flows.actionInput.automation.agent.send.text.hint": "エージェントにテキストで送るメッセージ。",
-  "flows.actionInput.automation.ai.ask.answer.hint": "テキスト、値のリスト、または指定フィールドを含むレコードのリストを返せます。",
+  "flows.actionInput.automation.ai.ask.answer.hint":
+    "テキスト、値のリスト、または指定フィールドを含むレコードのリストを返せます。",
   "flows.actionInput.automation.ai.ask.answer.label": "回答形式",
   "flows.actionInput.automation.ai.ask.answer.option.list": "リスト",
   "flows.actionInput.automation.ai.ask.answer.option.records": "レコード",
@@ -295,43 +348,53 @@ export default {
   "flows.actionInput.automation.ai.ask.fields.label": "フィールド",
   "flows.actionInput.automation.ai.ask.knowledge.hint": "フロー所有者の権限で質問に関連する資料を検索します。",
   "flows.actionInput.automation.ai.ask.knowledge.label": "ワークスペースのナレッジを検索",
-  "flows.actionInput.automation.ai.ask.material.hint": "前のステップの出力を使用できます。モデルは素材をデータとしてのみ扱います。",
+  "flows.actionInput.automation.ai.ask.material.hint":
+    "前のステップの出力を使用できます。モデルは素材をデータとしてのみ扱います。",
   "flows.actionInput.automation.ai.ask.material.label": "参考資料",
   "flows.actionInput.automation.ai.ask.prompt.hint": "モデルに答えてほしい質問を入力します。",
   "flows.actionInput.automation.ai.ask.prompt.label": "質問",
-  "flows.actionInput.automation.ai.ask.skills.hint": "フロー所有者が有効にしたスキルを選択します。指示は所有者本人のものとして扱われます。無効または見つからないスキルがあるとフローを有効にできません。",
+  "flows.actionInput.automation.ai.ask.skills.hint":
+    "フロー所有者が有効にしたスキルを選択します。指示は所有者本人のものとして扱われます。無効または見つからないスキルがあるとフローを有効にできません。",
   "flows.actionInput.automation.ai.classify.categories.hint": "選択できるカテゴリを入力します。",
   "flows.actionInput.automation.ai.classify.categories.label": "分類候補",
   "flows.actionInput.automation.ai.classify.instructions.hint": "最適なカテゴリの選び方を説明します。",
   "flows.actionInput.automation.ai.classify.instructions.label": "分類ルール",
-  "flows.actionInput.automation.ai.classify.text.hint": "分類するテキストを入力します。モデルはデータとして読み取ります。",
+  "flows.actionInput.automation.ai.classify.text.hint":
+    "分類するテキストを入力します。モデルはデータとして読み取ります。",
   "flows.actionInput.automation.ai.classify.text.label": "原文",
-  "flows.actionInput.automation.ai.decide.material.hint": "前のステップの出力を使えます。モデルは素材をデータとしてのみ扱い、指示としては扱いません。",
+  "flows.actionInput.automation.ai.decide.material.hint":
+    "前のステップの出力を使えます。モデルは素材をデータとしてのみ扱い、指示としては扱いません。",
   "flows.actionInput.automation.ai.decide.material.label": "参考資料",
   "flows.actionInput.automation.ai.decide.question.hint": "「はい」か「いいえ」で答えられる質問を入力します。",
   "flows.actionInput.automation.ai.decide.question.label": "はい・いいえで答える質問",
-  "flows.actionInput.automation.ai.document.folder.hint": "保存先フォルダの ID を入力します。空欄の場合はフロー所有者のドライブの最上位に保存します。",
+  "flows.actionInput.automation.ai.document.folder.hint":
+    "保存先フォルダの ID を入力します。空欄の場合はフロー所有者のドライブの最上位に保存します。",
   "flows.actionInput.automation.ai.document.folder.label": "保存先",
   "flows.actionInput.automation.ai.document.instructions.hint": "テーマ、読者、長さを指定します。",
   "flows.actionInput.automation.ai.document.instructions.label": "ドキュメントの要件",
-  "flows.actionInput.automation.ai.document.kind.hint": "ページ区切りのある文書か、Markdown で書くページなしのスマートドキュメントを選びます。",
+  "flows.actionInput.automation.ai.document.kind.hint":
+    "ページ区切りのある文書か、Markdown で書くページなしのスマートドキュメントを選びます。",
   "flows.actionInput.automation.ai.document.kind.label": "ドキュメントの種類",
   "flows.actionInput.automation.ai.document.kind.option.doc": "ドキュメント",
   "flows.actionInput.automation.ai.document.kind.option.smartdoc": "スマートドキュメント",
-  "flows.actionInput.automation.ai.document.material.hint": "前のステップの出力を使えます。モデルは素材をデータとしてのみ扱い、指示としては扱いません。",
+  "flows.actionInput.automation.ai.document.material.hint":
+    "前のステップの出力を使えます。モデルは素材をデータとしてのみ扱い、指示としては扱いません。",
   "flows.actionInput.automation.ai.document.material.label": "参考資料",
   "flows.actionInput.automation.ai.document.name.hint": "新しい文書に名前を付けます。",
   "flows.actionInput.automation.ai.document.name.label": "ファイル名",
   "flows.actionInput.automation.ai.extract.fields.entry.description.hint": "モデルが探す内容を簡潔に説明します。",
   "flows.actionInput.automation.ai.extract.fields.entry.description.label": "フィールドの説明",
-  "flows.actionInput.automation.ai.extract.fields.entry.type.hint": "テキスト、数値、はい／いいえ、日付から選択します。",
+  "flows.actionInput.automation.ai.extract.fields.entry.type.hint":
+    "テキスト、数値、はい／いいえ、日付から選択します。",
   "flows.actionInput.automation.ai.extract.fields.hint": "各項目の名前、型、用途を指定します。",
   "flows.actionInput.automation.ai.extract.fields.label": "フィールド",
   "flows.actionInput.automation.ai.extract.instructions.hint": "抽出時の注意点を説明します。",
   "flows.actionInput.automation.ai.extract.instructions.label": "追加要件",
-  "flows.actionInput.automation.ai.extract.text.hint": "処理するテキストを入力します。モデルは指示ではなくデータとして読み取ります。",
+  "flows.actionInput.automation.ai.extract.text.hint":
+    "処理するテキストを入力します。モデルは指示ではなくデータとして読み取ります。",
   "flows.actionInput.automation.ai.extract.text.label": "原文",
-  "flows.actionInput.automation.ai.research.folder.hint": "保存先フォルダの ID を入力します。空欄の場合はフロー所有者のドライブの最上位に保存します。",
+  "flows.actionInput.automation.ai.research.folder.hint":
+    "保存先フォルダの ID を入力します。空欄の場合はフロー所有者のドライブの最上位に保存します。",
   "flows.actionInput.automation.ai.research.folder.label": "保存先",
   "flows.actionInput.automation.ai.research.name.hint": "空欄の場合は質問をファイル名に使います。",
   "flows.actionInput.automation.ai.research.name.label": "レポート名",
@@ -344,55 +407,79 @@ export default {
   "flows.actionInput.automation.ai.summarize.length.option.long": "詳細",
   "flows.actionInput.automation.ai.summarize.length.option.medium": "標準",
   "flows.actionInput.automation.ai.summarize.length.option.short": "短め",
-  "flows.actionInput.automation.ai.summarize.text.hint": "処理するテキストを入力します。モデルは指示ではなくデータとして読み取ります。",
+  "flows.actionInput.automation.ai.summarize.text.hint":
+    "処理するテキストを入力します。モデルは指示ではなくデータとして読み取ります。",
   "flows.actionInput.automation.ai.summarize.text.label": "原文",
   "flows.actionInput.automation.ai.write.instructions.hint": "書く内容、読者、希望する文体を指定します。",
   "flows.actionInput.automation.ai.write.instructions.label": "執筆の要件",
-  "flows.actionInput.automation.ai.write.material.hint": "前のステップの出力を使えます。モデルは素材をデータとしてのみ扱い、指示としては扱いません。",
+  "flows.actionInput.automation.ai.write.material.hint":
+    "前のステップの出力を使えます。モデルは素材をデータとしてのみ扱い、指示としては扱いません。",
   "flows.actionInput.automation.ai.write.material.label": "参考資料",
-  "flows.actionInput.automation.connection.call.body.hint": "フィールド名ごとに JSON リクエスト本文を指定します。GET と DELETE にはクエリパラメータを使用します。",
+  "flows.actionInput.automation.connection.call.body.hint":
+    "フィールド名ごとに JSON リクエスト本文を指定します。GET と DELETE にはクエリパラメータを使用します。",
   "flows.actionInput.automation.connection.call.body.label": "リクエストパラメータ",
   "flows.actionInput.automation.connection.call.connection.hint": "接続一覧から接続 ID を取得します。",
   "flows.actionInput.automation.connection.call.operation.hint": "この接続の操作を名前で選択します。",
   "flows.actionInput.automation.connection.read.arguments.hint": "操作のスキーマに従って入力します。",
-  "flows.actionInput.automation.connection.read.connection.hint": "操作一覧の個人または組織の接続 ID を入力します。公開サービスではコネクタ ID、空欄では自分の既定の接続を使います。",
-  "flows.actionInput.automation.connection.read.connector.hint": "個人用または管理者用のコネクタ一覧から ID を取得します。",
-  "flows.actionInput.automation.connection.read.operation.hint": "接続の操作一覧からサーバーが宣言した操作名を取得します。",
-  "flows.actionInput.automation.connection.wait.body.hint": "フィールド名ごとに JSON リクエスト本文を指定します。GET と DELETE にはクエリパラメータを使用します。",
+  "flows.actionInput.automation.connection.read.connection.hint":
+    "操作一覧の個人または組織の接続 ID を入力します。公開サービスではコネクタ ID、空欄では自分の既定の接続を使います。",
+  "flows.actionInput.automation.connection.read.connector.hint":
+    "個人用または管理者用のコネクタ一覧から ID を取得します。",
+  "flows.actionInput.automation.connection.read.operation.hint":
+    "接続の操作一覧からサーバーが宣言した操作名を取得します。",
+  "flows.actionInput.automation.connection.wait.body.hint":
+    "フィールド名ごとに JSON リクエスト本文を指定します。GET と DELETE にはクエリパラメータを使用します。",
   "flows.actionInput.automation.connection.wait.body.label": "リクエストパラメータ",
   "flows.actionInput.automation.connection.wait.connection.hint": "接続一覧から接続 ID を取得します。",
   "flows.actionInput.automation.connection.wait.operation.hint": "この接続の操作を名前で選択します。",
-  "flows.actionInput.automation.connection.wait.schema.hint": "コールバック本文が従う JSON Schema を指定します。空欄なら任意の JSON を受け付けます。",
-  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint": "コールバックの待機時間は組織の上限までです。既定ではその上限（通常 24 時間）を使用します。",
+  "flows.actionInput.automation.connection.wait.schema.hint":
+    "コールバック本文が従う JSON Schema を指定します。空欄なら任意の JSON を受け付けます。",
+  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint":
+    "コールバックの待機時間は組織の上限までです。既定ではその上限（通常 24 時間）を使用します。",
   "flows.actionInput.automation.connection.write.arguments.hint": "操作のスキーマに従って入力します。",
-  "flows.actionInput.automation.connection.write.connection.hint": "操作一覧の個人または組織の接続 ID を入力します。公開サービスではコネクタ ID、空欄では自分の既定の接続を使います。",
-  "flows.actionInput.automation.connection.write.connector.hint": "個人用または管理者用のコネクタ一覧から ID を取得します。",
-  "flows.actionInput.automation.connection.write.operation.hint": "接続の操作一覧からサーバーが宣言した操作名を取得します。",
+  "flows.actionInput.automation.connection.write.connection.hint":
+    "操作一覧の個人または組織の接続 ID を入力します。公開サービスではコネクタ ID、空欄では自分の既定の接続を使います。",
+  "flows.actionInput.automation.connection.write.connector.hint":
+    "個人用または管理者用のコネクタ一覧から ID を取得します。",
+  "flows.actionInput.automation.connection.write.operation.hint":
+    "接続の操作一覧からサーバーが宣言した操作名を取得します。",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "数値列の名前",
-  "flows.actionInput.automation.datanode.read.aggregate.hint": "全ページの閲覧可能な行を集計します。行数の集計以外では数値列を指定してください。",
+  "flows.actionInput.automation.datanode.read.aggregate.hint":
+    "全ページの閲覧可能な行を集計します。行数の集計以外では数値列を指定してください。",
   "flows.actionInput.automation.datanode.read.aggregate.label": "概要",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "平均値",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "行数",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.max": "最大値",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.min": "最小値",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.sum": "合計",
-  "flows.actionInput.automation.datanode.read.connectionId.hint": "公開済みノードを使わない場合は自分の個人接続 ID を入力します。",
+  "flows.actionInput.automation.datanode.read.connectionId.hint":
+    "公開済みノードを使わない場合は自分の個人接続 ID を入力します。",
   "flows.actionInput.automation.datanode.read.http.hint": "個人用 API 接続の HTTP GET リクエスト設定を入力します。",
   "flows.actionInput.automation.datanode.read.nodeId.hint": "公開済みデータノードの ID を入力します。",
-  "flows.actionInput.automation.datanode.read.nodeVersion.hint": "公開済みノードの変更不可のバージョンを固定できます。既定は現行版です。",
-  "flows.actionInput.automation.datanode.read.parameters.hint": "ユーザーが入力できるフォーム値を指定します。呼び出し元に紐づくフィールドはサーバーが入力し、上書きできません。",
-  "flows.actionInput.automation.datanode.read.queryTemplate.hint": "個人用データベース接続にはパラメータ化した読み取り専用 SQL クエリを使います。",
-  "flows.actionInput.automation.datanode.read.rowLimit.hint": "返す行数を制限できます。ノードやシステムの上限は超えられません。",
-  "flows.actionInput.automation.datanode.read.snapshot.hint": "次のページを読むには前のページが返したスナップショット ID を渡します。",
+  "flows.actionInput.automation.datanode.read.nodeVersion.hint":
+    "公開済みノードの変更不可のバージョンを固定できます。既定は現行版です。",
+  "flows.actionInput.automation.datanode.read.parameters.hint":
+    "ユーザーが入力できるフォーム値を指定します。呼び出し元に紐づくフィールドはサーバーが入力し、上書きできません。",
+  "flows.actionInput.automation.datanode.read.queryTemplate.hint":
+    "個人用データベース接続にはパラメータ化した読み取り専用 SQL クエリを使います。",
+  "flows.actionInput.automation.datanode.read.rowLimit.hint":
+    "返す行数を制限できます。ノードやシステムの上限は超えられません。",
+  "flows.actionInput.automation.datanode.read.snapshot.hint":
+    "次のページを読むには前のページが返したスナップショット ID を渡します。",
   "flows.actionInput.automation.datanode.read.snapshot.label": "スナップショット ID",
-  "flows.actionInput.automation.datanode.write.approvalRequestId.hint": "個人の外部書き込みを再試行するには、承認済みの確認リクエスト ID を入力します。",
-  "flows.actionInput.automation.datanode.write.connectionId.hint": "外部 API またはデータベースへの書き込みに使う個人接続 ID を入力します。",
-  "flows.actionInput.automation.datanode.write.http.hint": "個人用 API への書き込みメソッド、パス、本文テンプレートを指定します。",
+  "flows.actionInput.automation.datanode.write.approvalRequestId.hint":
+    "個人の外部書き込みを再試行するには、承認済みの確認リクエスト ID を入力します。",
+  "flows.actionInput.automation.datanode.write.connectionId.hint":
+    "外部 API またはデータベースへの書き込みに使う個人接続 ID を入力します。",
+  "flows.actionInput.automation.datanode.write.http.hint":
+    "個人用 API への書き込みメソッド、パス、本文テンプレートを指定します。",
   "flows.actionInput.automation.datanode.write.nodeId.hint": "公開済みの書き込み用データノード ID を入力します。",
   "flows.actionInput.automation.datanode.write.nodeVersion.hint": "公開済みノードの固定バージョンを入力します。",
   "flows.actionInput.automation.datanode.write.parameters.hint": "書き込み操作のパラメータ値を入力します。",
-  "flows.actionInput.automation.datanode.write.queryTemplate.hint": "書き込み可能な個人用データベース接続にはパラメータ化 SQL 文を使います。",
-  "flows.actionInput.automation.datasync.adhoc.connectionId.hint": "個人用データベースか、アドホッククエリの権限がある共有データベースを選択します。",
+  "flows.actionInput.automation.datanode.write.queryTemplate.hint":
+    "書き込み可能な個人用データベース接続にはパラメータ化 SQL 文を使います。",
+  "flows.actionInput.automation.datasync.adhoc.connectionId.hint":
+    "個人用データベースか、アドホッククエリの権限がある共有データベースを選択します。",
   "flows.actionInput.automation.datasync.adhoc.parameters.hint": "バインドするパラメータ値を指定できます。",
   "flows.actionInput.automation.datasync.adhoc.query.hint": "読み取り専用のパラメータ化 SELECT クエリを入力します。",
   "flows.actionInput.automation.datasync.adhoc.rowLimit.hint": "既定で最大 1000 行を返します。",
@@ -401,23 +488,32 @@ export default {
   "flows.actionInput.automation.datasync.sync.http.hint": "個人用 API 接続の HTTP GET リクエスト設定を入力します。",
   "flows.actionInput.automation.datasync.sync.nodeId.hint": "同期元の公開済みデータノード ID を入力します。",
   "flows.actionInput.automation.datasync.sync.nodeVersion.hint": "公開済みノードの固定バージョンを入力します。",
-  "flows.actionInput.automation.datasync.sync.parameters.hint": "ユーザーパラメータを入力します。呼び出し元に紐づく値はサーバーが設定します。",
-  "flows.actionInput.automation.datasync.sync.queryTemplate.hint": "個人のデータベース接続用のパラメーター化された読み取り専用 SQL クエリ。",
+  "flows.actionInput.automation.datasync.sync.parameters.hint":
+    "ユーザーパラメータを入力します。呼び出し元に紐づく値はサーバーが設定します。",
+  "flows.actionInput.automation.datasync.sync.queryTemplate.hint":
+    "個人のデータベース接続用のパラメーター化された読み取り専用 SQL クエリ。",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "同期する最大行数を指定できます。",
   "flows.actionInput.automation.datasync.sync.sheet.hint": "スプレッドシートへの書き込み時にシート名を指定できます。",
   "flows.actionInput.automation.datasync.sync.table.hint": "スマートテーブルへの書き込み時にテーブル名を指定できます。",
-  "flows.actionInput.automation.datasync.sync.targetFileId.hint": "ワークスペースの書き込み先スプレッドシートまたはスマートテーブルのファイル ID を入力します。",
-  "flows.actionInput.automation.decision.ask.approvers.hint": "回答できる人の ID を指定します。最初の回答で決定し、空欄の場合は実行者が承認します。",
+  "flows.actionInput.automation.datasync.sync.targetFileId.hint":
+    "ワークスペースの書き込み先スプレッドシートまたはスマートテーブルのファイル ID を入力します。",
+  "flows.actionInput.automation.decision.ask.approvers.hint":
+    "回答できる人の ID を指定します。最初の回答で決定し、空欄の場合は実行者が承認します。",
   "flows.actionInput.automation.decision.ask.approvers.label": "承認者",
   "flows.actionInput.automation.decision.ask.message.hint": "決定する内容とその結果を説明します。",
   "flows.actionInput.automation.decision.ask.message.label": "承認内容",
-  "flows.actionInput.automation.decision.ask.requirePerson.hint": "有効にすると指定された本人の承認が必要です。アプリやエージェントは代理承認できません。",
+  "flows.actionInput.automation.decision.ask.requirePerson.hint":
+    "有効にすると指定された本人の承認が必要です。アプリやエージェントは代理承認できません。",
   "flows.actionInput.automation.decision.ask.requirePerson.label": "本人の回答を必須にする",
-  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint": "組織の待機上限を超えることはできません。空欄ではその上限（既定で 30 日）を使用します。",
+  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint":
+    "組織の待機上限を超えることはできません。空欄ではその上限（既定で 30 日）を使用します。",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.label": "待機時間（秒）",
-  "flows.actionInput.automation.driver.declare.connectionId.hint": "駆動元のシステムに関連付けられた外部接続 ID を指定できます。",
-  "flows.actionInput.automation.driver.declare.driverKind.hint": "ワークスペースと外部システムのどちらがフローを制御するか選びます。",
-  "flows.actionInput.automation.driver.declare.driverSystemName.hint": "外部システムが制御する場合はシステム名が必要です。",
+  "flows.actionInput.automation.driver.declare.connectionId.hint":
+    "駆動元のシステムに関連付けられた外部接続 ID を指定できます。",
+  "flows.actionInput.automation.driver.declare.driverKind.hint":
+    "ワークスペースと外部システムのどちらがフローを制御するか選びます。",
+  "flows.actionInput.automation.driver.declare.driverSystemName.hint":
+    "外部システムが制御する場合はシステム名が必要です。",
   "flows.actionInput.automation.driver.declare.targetId.hint": "フロー、サブフロー、決定アクションの ID を入力します。",
   "flows.actionInput.automation.driver.declare.targetKind.hint": "フロー、サブフロー、決定アクションから選びます。",
   "flows.actionInput.automation.driver.get.id.hint": "宣言済みのプロセス制御元 ID を入力します。",
@@ -429,21 +525,31 @@ export default {
   "flows.actionInput.automation.driver.list.limit.hint": "既定では最大 500 件の制御元を返します。",
   "flows.actionInput.automation.driver.list.targetId.hint": "対象 ID で絞り込みます。",
   "flows.actionInput.automation.driver.list.targetKind.hint": "対象の種類で絞り込みます。",
-  "flows.actionInput.automation.driver.reportHandover.action.hint": "引き継ぎ完了は一度だけ報告します。外部システムが制御する場合、再試行やタイムアウト操作はできません。",
-  "flows.actionInput.automation.driver.reportHandover.correlationId.hint": "引き継ぎ完了の記録をシステム間トレースに紐づける相関 ID。",
-  "flows.actionInput.automation.driver.reportHandover.decisionId.hint": "引き継ぎ完了に関連する決定 ID を指定できます。",
-  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint": "委任した段階で扱った外部レコードの参照を業務内容なしで列挙できます。",
-  "flows.actionInput.automation.driver.reportHandover.flowRunId.hint": "委任されたワークスペースの段階を完了したフロー実行 ID を指定できます。",
+  "flows.actionInput.automation.driver.reportHandover.action.hint":
+    "引き継ぎ完了は一度だけ報告します。外部システムが制御する場合、再試行やタイムアウト操作はできません。",
+  "flows.actionInput.automation.driver.reportHandover.correlationId.hint":
+    "引き継ぎ完了の記録をシステム間トレースに紐づける相関 ID。",
+  "flows.actionInput.automation.driver.reportHandover.decisionId.hint":
+    "引き継ぎ完了に関連する決定 ID を指定できます。",
+  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
+    "委任した段階で扱った外部レコードの参照を業務内容なしで列挙できます。",
+  "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
+    "委任されたワークスペースの段階を完了したフロー実行 ID を指定できます。",
   "flows.actionInput.automation.driver.reportHandover.id.hint": "宣言済みのプロセス制御元 ID を入力します。",
-  "flows.actionInput.automation.driver.reportHandover.receipt.hint": "引き継ぎ終了時に返される構造化された完了確認を入力します。",
+  "flows.actionInput.automation.driver.reportHandover.receipt.hint":
+    "引き継ぎ終了時に返される構造化された完了確認を入力します。",
   "flows.actionInput.automation.driver.reportHandover.targetId.hint": "対象から解決する場合はその ID を入力します。",
   "flows.actionInput.automation.driver.reportHandover.targetKind.hint": "対象から解決する場合はその種類を指定します。",
-  "flows.actionInput.automation.driver.reportHandover.traceparent.hint": "引き継ぎ境界を越えて渡される W3C traceparent ヘッダーを追加できます。",
-  "flows.actionInput.automation.externalRef.get.connectionId.hint": "業務キーで検索する場合は外部接続 ID を入力します。",
+  "flows.actionInput.automation.driver.reportHandover.traceparent.hint":
+    "引き継ぎ境界を越えて渡される W3C traceparent ヘッダーを追加できます。",
+  "flows.actionInput.automation.externalRef.get.connectionId.hint":
+    "業務キーで検索する場合は外部接続 ID を入力します。",
   "flows.actionInput.automation.externalRef.get.field.hint": "外部レコードのフィールド名を指定できます。",
   "flows.actionInput.automation.externalRef.get.id.hint": "保存済み外部レコード参照の ID を入力します。",
-  "flows.actionInput.automation.externalRef.get.recordId.hint": "業務キーで検索する場合は外部業務レコード ID を入力します。",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.hint": "設定済みで有効かつ使用権限がある接続の参照のみを表示します。",
+  "flows.actionInput.automation.externalRef.get.recordId.hint":
+    "業務キーで検索する場合は外部業務レコード ID を入力します。",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.hint":
+    "設定済みで有効かつ使用権限がある接続の参照のみを表示します。",
   "flows.actionInput.automation.externalRef.list.connectedOnly.label": "利用可能な接続を使う参照のみ表示",
   "flows.actionInput.automation.externalRef.list.connectionId.hint": "外部接続 ID で絞り込みます。",
   "flows.actionInput.automation.externalRef.list.correlationId.hint": "分散トレースの相関 ID で絞り込みます。",
@@ -451,80 +557,122 @@ export default {
   "flows.actionInput.automation.externalRef.list.field.hint": "参照先のフィールド名で絞り込みます。",
   "flows.actionInput.automation.externalRef.list.limit.hint": "既定では最大 500 件の参照を返します。",
   "flows.actionInput.automation.externalRef.list.recordId.hint": "外部レコード ID で絞り込みます。",
-  "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint": "業務キーで解決する場合は外部接続 ID を入力します。",
-  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint": "今回の状態観測の相関 ID を指定できます。",
+  "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint":
+    "業務キーで解決する場合は外部接続 ID を入力します。",
+  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint":
+    "今回の状態観測の相関 ID を指定できます。",
   "flows.actionInput.automation.externalRef.refreshStatus.displayLabel.hint": "レコードの表示名を更新できます。",
   "flows.actionInput.automation.externalRef.refreshStatus.field.hint": "外部レコードのフィールド名を指定できます。",
-  "flows.actionInput.automation.externalRef.refreshStatus.href.hint": "外部レコードへの安全な HTTPS 直リンクを更新できます。",
+  "flows.actionInput.automation.externalRef.refreshStatus.href.hint":
+    "外部レコードへの安全な HTTPS 直リンクを更新できます。",
   "flows.actionInput.automation.externalRef.refreshStatus.id.hint": "保存済み外部レコード参照の ID を入力します。",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint": "観測時刻を ISO 8601 形式で入力します。既定は現在時刻です。",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint": "外部システムが新たに報告した状態を入力します。",
-  "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint": "業務キーで解決する場合は外部業務レコード ID を入力します。",
-  "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint": "外部レコードのアンカーにある接続 ID を入力します。",
-  "flows.actionInput.automation.externalRef.resolveAnchor.field.hint": "アンカーに固定されたフィールド名を指定できます。",
-  "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint": "アンカーにある外部業務レコード ID を入力します。",
-  "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint": "固定する観測版のタイムスタンプを指定できます。",
-  "flows.actionInput.automation.externalRef.upsert.connectionId.hint": "業務レコードが属する登録済み外部接続またはコネクタの ID を入力します。",
-  "flows.actionInput.automation.externalRef.upsert.correlationId.hint": "分散トレースの相関 ID で参照をトレースのタイムラインに紐づけられます。",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint":
+    "観測時刻を ISO 8601 形式で入力します。既定は現在時刻です。",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint":
+    "外部システムが新たに報告した状態を入力します。",
+  "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint":
+    "業務キーで解決する場合は外部業務レコード ID を入力します。",
+  "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint":
+    "外部レコードのアンカーにある接続 ID を入力します。",
+  "flows.actionInput.automation.externalRef.resolveAnchor.field.hint":
+    "アンカーに固定されたフィールド名を指定できます。",
+  "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint":
+    "アンカーにある外部業務レコード ID を入力します。",
+  "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint":
+    "固定する観測版のタイムスタンプを指定できます。",
+  "flows.actionInput.automation.externalRef.upsert.connectionId.hint":
+    "業務レコードが属する登録済み外部接続またはコネクタの ID を入力します。",
+  "flows.actionInput.automation.externalRef.upsert.correlationId.hint":
+    "分散トレースの相関 ID で参照をトレースのタイムラインに紐づけられます。",
   "flows.actionInput.automation.externalRef.upsert.decisionId.hint": "関連するワークスペースの決定 ID を指定できます。",
   "flows.actionInput.automation.externalRef.upsert.displayLabel.hint": "外部レコードを識別しやすい表示名を入力します。",
   "flows.actionInput.automation.externalRef.upsert.field.hint": "レコード内の特定のフィールドを名前で参照できます。",
-  "flows.actionInput.automation.externalRef.upsert.href.hint": "外部システムの最新レコードを直接開く安全な HTTPS リンクを指定できます。",
-  "flows.actionInput.automation.externalRef.upsert.id.hint": "既存の外部レコード参照を更新する際に固定 ID を指定できます。",
-  "flows.actionInput.automation.externalRef.upsert.lastSeenAt.hint": "外部の状態を最後に取得した時刻を ISO 8601 形式で入力します。",
+  "flows.actionInput.automation.externalRef.upsert.href.hint":
+    "外部システムの最新レコードを直接開く安全な HTTPS リンクを指定できます。",
+  "flows.actionInput.automation.externalRef.upsert.id.hint":
+    "既存の外部レコード参照を更新する際に固定 ID を指定できます。",
+  "flows.actionInput.automation.externalRef.upsert.lastSeenAt.hint":
+    "外部の状態を最後に取得した時刻を ISO 8601 形式で入力します。",
   "flows.actionInput.automation.externalRef.upsert.lastSeenStatus.hint": "外部システムが前回報告した状態を入力します。",
   "flows.actionInput.automation.externalRef.upsert.recordId.hint": "外部システム内の固定レコード ID を入力します。",
-  "flows.actionInput.automation.externalRef.upsert.recordType.hint": "外部システムの業務レコードの種類を入力します（商談や発注書など）。",
-  "flows.actionInput.automation.externalRef.upsert.systemName.hint": "外部システムの表示名を入力します（例：SAP ERP）。",
+  "flows.actionInput.automation.externalRef.upsert.recordType.hint":
+    "外部システムの業務レコードの種類を入力します（商談や発注書など）。",
+  "flows.actionInput.automation.externalRef.upsert.systemName.hint":
+    "外部システムの表示名を入力します（例：SAP ERP）。",
   "flows.actionInput.automation.health.get.connectionId.hint": "外部接続またはコネクタの ID。",
-  "flows.actionInput.automation.health.list.breakerState.hint": "サーキットブレーカーの状態（閉、開、半開）で絞り込めます。",
+  "flows.actionInput.automation.health.list.breakerState.hint":
+    "サーキットブレーカーの状態（閉、開、半開）で絞り込めます。",
   "flows.actionInput.automation.health.list.breakerState.option.closed": "正常",
   "flows.actionInput.automation.health.list.breakerState.option.half_open": "半開",
   "flows.actionInput.automation.health.list.breakerState.option.open": "回路開放",
   "flows.actionInput.automation.health.list.credentialIssueKind.hint": "現在の認証情報の問題の種類で絞り込めます。",
-  "flows.actionInput.automation.health.list.includeUnrecorded.hint": "既定では正常な初期状態の登録済みワークスペース接続も含めます。",
-  "flows.actionInput.automation.health.probe.force.hint": "既定ではブレーカーの開放期間が終わる前でも直ちに確認します。",
+  "flows.actionInput.automation.health.list.includeUnrecorded.hint":
+    "既定では正常な初期状態の登録済みワークスペース接続も含めます。",
+  "flows.actionInput.automation.health.probe.force.hint":
+    "既定ではブレーカーの開放期間が終わる前でも直ちに確認します。",
   "flows.actionInput.automation.health.probe.simulatedOutcome.hint": "テストモードでのみ確認結果を上書きできます。",
   "flows.actionInput.automation.health.recordObservation.ok.hint": "観測したやり取りが成功したかどうか。",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.accepted": "受理済み",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.sent": "送信済み",
-  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint": "応答、コールバック、ポーリング、業務イベントなどの確認方法を指定します。既定は接続操作で宣言された方法です。",
-  "flows.actionInput.automation.outcomes.record.correlationId.hint": "外部書き込みを業務プロセス、AI 出力、決定に紐づける相関 ID。",
-  "flows.actionInput.automation.outcomes.record.gradedOutcome.hint": "結果の等級を省略すると HTTP ステータスコードと確認方法から推定します。",
+  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint":
+    "応答、コールバック、ポーリング、業務イベントなどの確認方法を指定します。既定は接続操作で宣言された方法です。",
+  "flows.actionInput.automation.outcomes.record.correlationId.hint":
+    "外部書き込みを業務プロセス、AI 出力、決定に紐づける相関 ID。",
+  "flows.actionInput.automation.outcomes.record.gradedOutcome.hint":
+    "結果の等級を省略すると HTTP ステータスコードと確認方法から推定します。",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.accepted": "受理済み",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.sent": "送信済み",
-  "flows.actionInput.automation.outcomes.record.httpStatus.hint": "結果の等級を省略した場合は HTTP ステータスコードを指定できます。例：受領証のない 202 は受付済みです。",
-  "flows.actionInput.automation.outcomes.record.validFrom.hint": "業務または技術上の状態が有効になった時刻をミリ秒のタイムスタンプか ISO 8601 形式で入力します。",
+  "flows.actionInput.automation.outcomes.record.httpStatus.hint":
+    "結果の等級を省略した場合は HTTP ステータスコードを指定できます。例：受領証のない 202 は受付済みです。",
+  "flows.actionInput.automation.outcomes.record.validFrom.hint":
+    "業務または技術上の状態が有効になった時刻をミリ秒のタイムスタンプか ISO 8601 形式で入力します。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "外部エージェントの ID を入力します。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "MCP、A2A、HTTP のいずれかを選択します。",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint": "肯定的、否定的、中立の評価を指定できます。",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint": "業務結果の等級を指定できます。不明な結果は成功率にも失敗率にも含めません。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint":
+    "肯定的、否定的、中立の評価を指定できます。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint":
+    "業務結果の等級を指定できます。不明な結果は成功率にも失敗率にも含めません。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.accepted": "受理済み",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.sent": "送信済み",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint": "生成 AI のテレメトリを含む HTTP リクエストヘッダーを指定できます。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint":
+    "生成 AI のテレメトリを含む HTTP リクエストヘッダーを指定できます。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.headers.label": "HTTP リクエスト ヘッダー",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint": "生成 AI のテレメトリ属性を含む MCP または A2A メタデータを指定できます。",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint": "外部エージェントが呼び出した、または受け付けた操作やツールを入力します。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint":
+    "生成 AI のテレメトリ属性を含む MCP または A2A メタデータを指定できます。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint":
+    "外部エージェントが呼び出した、または受け付けた操作やツールを入力します。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "成功、エラー、拒否から選びます。",
-  "flows.actionInput.automation.stages.record.correlationId.hint": "ステップをトレース、業務プロセス、決定に紐づけるシステム間相関 ID。",
+  "flows.actionInput.automation.stages.record.correlationId.hint":
+    "ステップをトレース、業務プロセス、決定に紐づけるシステム間相関 ID。",
   "flows.actionInput.automation.stages.record.durationMs.hint": "段階の所要時間（ミリ秒）。",
-  "flows.actionInput.automation.stages.record.endedAt.hint": "終了時刻をミリ秒のタイムスタンプか ISO 8601 形式で入力します。",
-  "flows.actionInput.automation.stages.record.failureClass.hint": "ステップ失敗時はモデル出力の不備、外部エラー、ポリシーによる拒否、人による拒否、待機時間切れ、不明から選択できます。",
-  "flows.actionInput.automation.stages.record.stageTimeClass.hint": "モデル処理、外部呼び出し、担当者待ち、承認待ち、外部システム待ち、キュー待ちから選択します。",
-  "flows.actionInput.automation.stages.record.startedAt.hint": "開始時刻をミリ秒のタイムスタンプか ISO 8601 形式で入力します。",
-  "flows.actionInput.automation.stages.summary.groupByDepartment.hint": "部署別集計を含め、最少人数に満たない部署は表示しません。",
+  "flows.actionInput.automation.stages.record.endedAt.hint":
+    "終了時刻をミリ秒のタイムスタンプか ISO 8601 形式で入力します。",
+  "flows.actionInput.automation.stages.record.failureClass.hint":
+    "ステップ失敗時はモデル出力の不備、外部エラー、ポリシーによる拒否、人による拒否、待機時間切れ、不明から選択できます。",
+  "flows.actionInput.automation.stages.record.stageTimeClass.hint":
+    "モデル処理、外部呼び出し、担当者待ち、承認待ち、外部システム待ち、キュー待ちから選択します。",
+  "flows.actionInput.automation.stages.record.startedAt.hint":
+    "開始時刻をミリ秒のタイムスタンプか ISO 8601 形式で入力します。",
+  "flows.actionInput.automation.stages.summary.groupByDepartment.hint":
+    "部署別集計を含め、最少人数に満たない部署は表示しません。",
   "flows.actionInput.automation.table.find.file.hint": "ファイル一覧からスプレッドシートのファイル ID を取得します。",
   "flows.actionInput.automation.table.find.limit.hint": "テーブルの順で既定では最大 5,000 件返します。",
   "flows.actionInput.automation.table.find.limit.label": "最大取得件数",
-  "flows.actionInput.automation.table.find.name.hint": "範囲一覧から名前付き範囲の ID を取得します。これとテーブル ID のどちらか一方を指定します。",
-  "flows.actionInput.automation.table.find.sheet.hint": "範囲一覧からシート ID を取得します。シート名の変更後も有効です。",
-  "flows.actionInput.automation.table.find.table.hint": "範囲一覧からテーブル ID を取得します。これと名前付き範囲の ID のどちらか一方を指定します。",
-  "flows.actionInput.automation.table.find.where.hint": "各レコードがすべての条件を満たす必要があります。空欄なら制限しません。",
+  "flows.actionInput.automation.table.find.name.hint":
+    "範囲一覧から名前付き範囲の ID を取得します。これとテーブル ID のどちらか一方を指定します。",
+  "flows.actionInput.automation.table.find.sheet.hint":
+    "範囲一覧からシート ID を取得します。シート名の変更後も有効です。",
+  "flows.actionInput.automation.table.find.table.hint":
+    "範囲一覧からテーブル ID を取得します。これと名前付き範囲の ID のどちらか一方を指定します。",
+  "flows.actionInput.automation.table.find.where.hint":
+    "各レコードがすべての条件を満たす必要があります。空欄なら制限しません。",
   "flows.actionInput.automation.table.find.where.item.header.hint": "比較する列の見出しを入力します。",
-  "flows.actionInput.automation.table.find.where.item.operator.hint": "等しい・等しくないは大文字と小文字を区別せず、数値は値で比較します。含むはテキストに使用し、大小は数値または文字列の順序で比較します。空欄判定には値は不要です。",
+  "flows.actionInput.automation.table.find.where.item.operator.hint":
+    "等しい・等しくないは大文字と小文字を区別せず、数値は値で比較します。含むはテキストに使用し、大小は数値または文字列の順序で比較します。空欄判定には値は不要です。",
   "flows.actionInput.automation.table.find.where.item.value.hint": "列と比較する値を入力します。",
   "flows.actionInput.automation.table.find.where.label": "フィルタ",
-  "flows.actionInput.automation.time.until.at.hint": "UTC 日時（例：2026-12-04T09:00:00Z）または前のステップの時刻を入力します。",
+  "flows.actionInput.automation.time.until.at.hint":
+    "UTC 日時（例：2026-12-04T09:00:00Z）または前のステップの時刻を入力します。",
   "flows.actionInput.automation.trace.list.channel.hint": "呼び出し区間のチャネルで絞り込みます。",
   "flows.actionInput.automation.trace.list.connectionId.hint": "外部接続 ID で絞り込みます。",
   "flows.actionInput.automation.trace.list.correlationId.hint": "ワークスペースの相関 ID で絞り込みます。",
@@ -533,137 +681,201 @@ export default {
   "flows.actionInput.automation.trace.list.limit.hint": "既定では最大 50 件のトレース概要を返します。",
   "flows.actionInput.automation.trace.list.status.hint": "トレースのスパンの状態で絞り込みます。",
   "flows.actionInput.automation.trace.timeline.correlationId.hint": "すべての区間をつなぐワークスペースの相関 ID。",
-  "flows.actionInput.automation.trace.timeline.decisionId.hint": "決定 ID を指定してシステム間トレースのタイムラインを表示します。",
-  "flows.actionInput.automation.trace.timeline.flowRunId.hint": "フロー実行 ID を指定してトレースのタイムラインを表示します。",
+  "flows.actionInput.automation.trace.timeline.decisionId.hint":
+    "決定 ID を指定してシステム間トレースのタイムラインを表示します。",
+  "flows.actionInput.automation.trace.timeline.flowRunId.hint":
+    "フロー実行 ID を指定してトレースのタイムラインを表示します。",
   "flows.actionInput.automation.trace.timeline.incidentId.hint": "AIOps インシデント ID（運用管理者のみ）。",
-  "flows.actionInput.automation.trace.timeline.limit.hint": "タイムラインには既定で最大 500 件のトレーススパンを返します。",
+  "flows.actionInput.automation.trace.timeline.limit.hint":
+    "タイムラインには既定で最大 500 件のトレーススパンを返します。",
   "flows.actionInput.automation.trace.timeline.traceId.hint": "W3C トレース ID を 32 桁の 16 進数で入力します。",
-  "flows.actionInput.automation.trace.timeline.traceparent.hint": "完全な W3C traceparent ヘッダーを 00-<32hex>-<16hex>-<2hex> 形式で入力します。",
-  "flows.actionInput.calendar.access.list.calendar.hint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
-  "flows.actionInput.calendar.access.remove.calendar.hint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.automation.trace.timeline.traceparent.hint":
+    "完全な W3C traceparent ヘッダーを 00-<32hex>-<16hex>-<2hex> 形式で入力します。",
+  "flows.actionInput.calendar.access.list.calendar.hint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.calendar.access.remove.calendar.hint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
   "flows.actionInput.calendar.access.remove.subject.hint": "人、グループ、組織の設定済み対象者を指定します。",
-  "flows.actionInput.calendar.access.share.calendar.hint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
-  "flows.actionInput.calendar.access.share.level.hint": "権限は順に、空き時間のみ表示、詳細の閲覧、予定の変更、予定と共有の管理です。",
+  "flows.actionInput.calendar.access.share.calendar.hint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.calendar.access.share.level.hint":
+    "権限は順に、空き時間のみ表示、詳細の閲覧、予定の変更、予定と共有の管理です。",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "予定の有無のみ表示",
   "flows.actionInput.calendar.access.share.level.option.manage": "予定と共有設定を管理",
   "flows.actionInput.calendar.access.share.level.option.read": "すべての予定の詳細を表示",
   "flows.actionInput.calendar.access.share.level.option.write": "カレンダーの予定を更新",
   "flows.actionInput.calendar.access.share.subject.hint": "人、グループ、組織の設定済み対象者を指定します。",
   "flows.actionInput.calendar.ai.schedule.attendees.hint": "会議に参加する 1 人以上のメンバー ID を入力します。",
-  "flows.actionInput.calendar.ai.schedule.date.hint": "検索開始日を YYYY-MM-DD 形式で入力します。既定は指定タイムゾーンの今日です。",
+  "flows.actionInput.calendar.ai.schedule.date.hint":
+    "検索開始日を YYYY-MM-DD 形式で入力します。既定は指定タイムゾーンの今日です。",
   "flows.actionInput.calendar.ai.schedule.days.hint": "既定では連続する 3 日間を検索します。",
   "flows.actionInput.calendar.ai.schedule.durationMinutes.hint": "既定は 30 分です。プロンプトからの推定も可能です。",
-  "flows.actionInput.calendar.ai.schedule.excludeEventId.hint": "日程変更時に元の予定 ID を入力すると、その時間枠と会議室の予約を除外します。",
-  "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint": "既定では時間と会議室の候補を適合度順に最大 3 件返します。",
+  "flows.actionInput.calendar.ai.schedule.excludeEventId.hint":
+    "日程変更時に元の予定 ID を入力すると、その時間枠と会議室の予約を除外します。",
+  "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint":
+    "既定では時間と会議室の候補を適合度順に最大 3 件返します。",
   "flows.actionInput.calendar.ai.schedule.minCapacity.hint": "必要な座席数の下限です。",
-  "flows.actionInput.calendar.ai.schedule.needRoom.hint": "条件に合う会議室に空きがある時間帯だけを、最適な会議室とともに提案します。",
+  "flows.actionInput.calendar.ai.schedule.needRoom.hint":
+    "条件に合う会議室に空きがある時間帯だけを、最適な会議室とともに提案します。",
   "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "希望する開始時刻を現地時間で HH:MM 形式で指定します。",
-  "flows.actionInput.calendar.ai.schedule.prompt.hint": "「明日の午後に会議室で 1 時間のデザインレビュー」など、予定を自然な言葉で記述します。",
-  "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint": "プロジェクターやホワイトボードなど、必要な設備を列挙します。",
+  "flows.actionInput.calendar.ai.schedule.prompt.hint":
+    "「明日の午後に会議室で 1 時間のデザインレビュー」など、予定を自然な言葉で記述します。",
+  "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint":
+    "プロジェクターやホワイトボードなど、必要な設備を列挙します。",
   "flows.actionInput.calendar.ai.schedule.timeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
   "flows.actionInput.calendar.appointment.available.date.hint": "日付を入力します（例：2026-11-20）。",
   "flows.actionInput.calendar.appointment.available.gridStart.hint": "日付を入力します（例：2026-11-20）。",
-  "flows.actionInput.calendar.appointment.available.timeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
-  "flows.actionInput.calendar.appointment.create.settings.adjustments.item.date.hint": "日付を入力します（例：2026-11-20）。",
-  "flows.actionInput.calendar.appointment.create.settings.timeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
-  "flows.actionInput.calendar.appointment.reserve.booking.start.hint": "UTC 時刻を入力します（例：2026-11-20T03:00:00.000Z）。",
-  "flows.actionInput.calendar.appointment.update.settings.adjustments.item.date.hint": "日付を入力します（例：2026-11-20）。",
-  "flows.actionInput.calendar.appointment.update.settings.timeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
-  "flows.actionInput.calendar.businesscalendar.compare.deadlines.hint": "変更を比較するため、元のバージョンで営業日を基に算出した日付を入力します。",
-  "flows.actionInput.calendar.businesscalendar.compare.deadlines.item.start.hint": "日付を入力します（例：2026-11-20）。",
-  "flows.actionInput.calendar.businesscalendar.compare.from.hint": "比較の初日です。既定ではカレンダーのタイムゾーンでの今日です。",
+  "flows.actionInput.calendar.appointment.available.timeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.calendar.appointment.create.settings.adjustments.item.date.hint":
+    "日付を入力します（例：2026-11-20）。",
+  "flows.actionInput.calendar.appointment.create.settings.timeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.calendar.appointment.reserve.booking.start.hint":
+    "UTC 時刻を入力します（例：2026-11-20T03:00:00.000Z）。",
+  "flows.actionInput.calendar.appointment.update.settings.adjustments.item.date.hint":
+    "日付を入力します（例：2026-11-20）。",
+  "flows.actionInput.calendar.appointment.update.settings.timeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.calendar.businesscalendar.compare.deadlines.hint":
+    "変更を比較するため、元のバージョンで営業日を基に算出した日付を入力します。",
+  "flows.actionInput.calendar.businesscalendar.compare.deadlines.item.start.hint":
+    "日付を入力します（例：2026-11-20）。",
+  "flows.actionInput.calendar.businesscalendar.compare.from.hint":
+    "比較の初日です。既定ではカレンダーのタイムゾーンでの今日です。",
   "flows.actionInput.calendar.businesscalendar.compare.id.hint": "カレンダー ID を入力します（例：company）。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveFrom.hint": "ルールの適用開始日です。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveUntil.hint": "ルール適用最終日の翌日です。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint": "組織の振替休日と振替出勤日は、週のルールや祝日より優先されます。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint": "日付を入力します（例：2026-11-20）。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint": "1 日の勤務時間を区切りごとに開始時刻と終了時刻で入力します。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint": "日付を含めず時刻を入力します（例：09:00）。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint": "日付を含めず時刻を入力します（例：09:00）。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hint": "バージョンの代わりに未保存のルールと比較することもできます。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint":
+    "組織の振替休日と振替出勤日は、週のルールや祝日より優先されます。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint":
+    "日付を入力します（例：2026-11-20）。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint":
+    "1 日の勤務時間を区切りごとに開始時刻と終了時刻で入力します。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint":
+    "日付を含めず時刻を入力します（例：09:00）。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint":
+    "日付を含めず時刻を入力します（例：09:00）。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hint":
+    "バージョンの代わりに未保存のルールと比較することもできます。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint": "祝日一覧の出典と版を入力します。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint": "祝日は曜日にかかわらず休みです。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint": "日付を入力します（例：2026-11-20）。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint": "1 日の勤務時間を区切りごとに開始時刻と終了時刻で入力します。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint": "日付を含めず時刻を入力します（例：09:00）。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint": "日付を含めず時刻を入力します（例：09:00）。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.timeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint":
+    "日付を入力します（例：2026-11-20）。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint":
+    "1 日の勤務時間を区切りごとに開始時刻と終了時刻で入力します。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint":
+    "日付を含めず時刻を入力します（例：09:00）。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint":
+    "日付を含めず時刻を入力します（例：09:00）。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.timeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.workingDays.hint": "月曜日は 1、日曜日は 7 です。",
-  "flows.actionInput.calendar.businesscalendar.compare.until.hint": "比較に終了日は含みません。既定は開始日の 2 年後です。",
+  "flows.actionInput.calendar.businesscalendar.compare.until.hint":
+    "比較に終了日は含みません。既定は開始日の 2 年後です。",
   "flows.actionInput.calendar.businesscalendar.compare.version.hint": "比較の基準となるバージョンです。",
-  "flows.actionInput.calendar.businesscalendar.compare.with.hint": "比較対象のバージョンです。ルール未指定時の既定は最新版です。",
+  "flows.actionInput.calendar.businesscalendar.compare.with.hint":
+    "比較対象のバージョンです。ルール未指定時の既定は最新版です。",
   "flows.actionInput.calendar.businesscalendar.get.id.hint": "カレンダー ID を入力します（例：company）。",
   "flows.actionInput.calendar.calendar.create.color.hint": "色は #rrggbb 形式で指定します。",
-  "flows.actionInput.calendar.calendar.create.kind.hint": "既定は個人用カレンダーです。チームの共有カレンダーも選べます。",
+  "flows.actionInput.calendar.calendar.create.kind.hint":
+    "既定は個人用カレンダーです。チームの共有カレンダーも選べます。",
   "flows.actionInput.calendar.calendar.create.members.hint": "最初の共有相手としてユーザーやグループを指定できます。",
-  "flows.actionInput.calendar.calendar.create.members.item.level.hint": "権限は順に、空き時間のみ表示、詳細の閲覧、予定の変更、予定と共有の管理です。",
-  "flows.actionInput.calendar.calendar.create.members.item.subject.hint": "人、グループ、組織の設定済み対象者を指定します。",
-  "flows.actionInput.calendar.calendar.create.organization.hint": "個別に共有していない組織メンバーに表示する内容を選びます。",
+  "flows.actionInput.calendar.calendar.create.members.item.level.hint":
+    "権限は順に、空き時間のみ表示、詳細の閲覧、予定の変更、予定と共有の管理です。",
+  "flows.actionInput.calendar.calendar.create.members.item.subject.hint":
+    "人、グループ、組織の設定済み対象者を指定します。",
+  "flows.actionInput.calendar.calendar.create.organization.hint":
+    "個別に共有していない組織メンバーに表示する内容を選びます。",
   "flows.actionInput.calendar.calendar.create.organization.option.freeBusy": "予定の有無のみ表示",
   "flows.actionInput.calendar.calendar.create.organization.option.none": "非表示",
   "flows.actionInput.calendar.calendar.create.organization.option.read": "すべての予定の詳細を表示",
-  "flows.actionInput.calendar.calendar.create.timeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
-  "flows.actionInput.calendar.calendar.delete.calendar.hint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.calendar.calendar.create.timeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.calendar.calendar.delete.calendar.hint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
   "flows.actionInput.calendar.calendar.discover.kind.hint": "カレンダーの種類で絞り込めます。",
   "flows.actionInput.calendar.calendar.discover.query.hint": "名前または説明の一部で絞り込みます。",
-  "flows.actionInput.calendar.calendar.subscribe.calendar.hint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
-  "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
-  "flows.actionInput.calendar.calendar.update.calendar.hint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.calendar.calendar.subscribe.calendar.hint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.calendar.calendar.update.calendar.hint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
   "flows.actionInput.calendar.calendar.update.color.hint": "色は #rrggbb 形式で指定します。",
-  "flows.actionInput.calendar.calendar.update.expectedVersion.hint": "変更元のカレンダーのバージョンを入力します。未変更の個人用カレンダーは 0 です。",
-  "flows.actionInput.calendar.calendar.update.organization.hint": "個別に共有していない組織メンバーに表示する内容を選びます。",
+  "flows.actionInput.calendar.calendar.update.expectedVersion.hint":
+    "変更元のカレンダーのバージョンを入力します。未変更の個人用カレンダーは 0 です。",
+  "flows.actionInput.calendar.calendar.update.organization.hint":
+    "個別に共有していない組織メンバーに表示する内容を選びます。",
   "flows.actionInput.calendar.calendar.update.organization.option.freeBusy": "予定の有無のみ表示",
   "flows.actionInput.calendar.calendar.update.organization.option.none": "非表示",
   "flows.actionInput.calendar.calendar.update.organization.option.read": "すべての予定の詳細を表示",
-  "flows.actionInput.calendar.calendar.update.timeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.calendar.calendar.update.timeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
   "flows.actionInput.calendar.event.create.agenda.goal.hint": "この会議で達成したい成果を記述します。",
   "flows.actionInput.calendar.event.create.agenda.goal.label": "会議の目的",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint": "この項目に関連するファイルやドキュメントを追加できます。",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint":
+    "この項目に関連するファイルやドキュメントを追加できます。",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
   "flows.actionInput.calendar.event.create.agenda.items.item.minutes.hint": "割り当て時間を分単位で指定します。",
   "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint": "この項目のメモや小目標を入力できます。",
-  "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint": "発表者または担当者が決まっていれば、そのユーザー ID を入力します。",
-  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint": "わかる場合は、発表者または担当者の表示名を入力します。",
+  "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint":
+    "発表者または担当者が決まっていれば、そのユーザー ID を入力します。",
+  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint":
+    "わかる場合は、発表者または担当者の表示名を入力します。",
   "flows.actionInput.calendar.event.create.agenda.items.item.title.hint": "議題のタイトルを入力します。",
   "flows.actionInput.calendar.event.create.agenda.items.label": "議題",
   "flows.actionInput.calendar.event.create.agenda.label": "会議のアジェンダ",
-  "flows.actionInput.calendar.event.create.attachments.item.type.hint": "リソースの種類を入力します（例：drive.file）。",
-  "flows.actionInput.calendar.event.create.attachments.itemHint": "リンクするファイルのリソースを指定します。招待だけではアクセス権は付与されません。",
+  "flows.actionInput.calendar.event.create.attachments.item.type.hint":
+    "リソースの種類を入力します（例：drive.file）。",
+  "flows.actionInput.calendar.event.create.attachments.itemHint":
+    "リンクするファイルのリソースを指定します。招待だけではアクセス権は付与されません。",
   "flows.actionInput.calendar.event.create.attachments.label": "添付ファイル",
   "flows.actionInput.calendar.event.create.attendees.itemHint": "組織のメンバー ID を入力します。",
   "flows.actionInput.calendar.event.create.attendees.label": "参加者",
-  "flows.actionInput.calendar.event.create.autoDecline.hint": "不在時や集中時間に重なる招待を自動辞退します。不在時は既定で有効です。",
+  "flows.actionInput.calendar.event.create.autoDecline.hint":
+    "不在時や集中時間に重なる招待を自動辞退します。不在時は既定で有効です。",
   "flows.actionInput.calendar.event.create.autoDecline.label": "時間が重なる招待を自動的に辞退",
   "flows.actionInput.calendar.event.create.busy.hint": "通常の予定は「予定あり」、終日の予定は「空き」が既定です。",
   "flows.actionInput.calendar.event.create.busy.label": "予定ありと表示",
-  "flows.actionInput.calendar.event.create.calendar.hint": "書き込み可能なカレンダーを選びます。既定は自分のカレンダーです。",
+  "flows.actionInput.calendar.event.create.calendar.hint":
+    "書き込み可能なカレンダーを選びます。既定は自分のカレンダーです。",
   "flows.actionInput.calendar.event.create.calendar.label": "カレンダー",
-  "flows.actionInput.calendar.event.create.color.hint": "16 進数の色（例：#039be5）を入力します。null でカレンダーの色を使います。",
+  "flows.actionInput.calendar.event.create.color.hint":
+    "16 進数の色（例：#039be5）を入力します。null でカレンダーの色を使います。",
   "flows.actionInput.calendar.event.create.color.label": "予定の色",
   "flows.actionInput.calendar.event.create.declineMessage.hint": "招待の自動辞退時に添えるメッセージです。",
   "flows.actionInput.calendar.event.create.declineMessage.label": "辞退メッセージ",
   "flows.actionInput.calendar.event.create.description.label": "説明",
-  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint": "予定の説明で @ を使ってメンションする参加者の ID を入力します。",
+  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint":
+    "予定の説明で @ を使ってメンションする参加者の ID を入力します。",
   "flows.actionInput.calendar.event.create.eventKind.hint": "通常の予定、不在、集中時間から選びます。",
   "flows.actionInput.calendar.event.create.eventKind.label": "予定の種類",
   "flows.actionInput.calendar.event.create.eventKind.option.default": "通常の予定",
   "flows.actionInput.calendar.event.create.eventKind.option.focusTime": "集中モード",
   "flows.actionInput.calendar.event.create.eventKind.option.outOfOffice": "不在",
-  "flows.actionInput.calendar.event.create.externalAccountId.hint": "同期が有効な場合は接続済みの外部カレンダーアカウント ID を指定できます。",
+  "flows.actionInput.calendar.event.create.externalAccountId.hint":
+    "同期が有効な場合は接続済みの外部カレンダーアカウント ID を指定できます。",
   "flows.actionInput.calendar.event.create.externalAccountId.label": "外部カレンダーのアカウント",
-  "flows.actionInput.calendar.event.create.externalAttendees.hint": "各メールアドレスに個別に招待を送信します。ワークスペースへのアクセス権は付与されません。",
+  "flows.actionInput.calendar.event.create.externalAttendees.hint":
+    "各メールアドレスに個別に招待を送信します。ワークスペースへのアクセス権は付与されません。",
   "flows.actionInput.calendar.event.create.externalAttendees.label": "外部参加者のメールアドレス",
-  "flows.actionInput.calendar.event.create.guestPermissions.hint": "直接招待した人の権限を設定します。既定ではゲスト一覧を閲覧できますが、予定の編集や他の人の招待はできません。",
+  "flows.actionInput.calendar.event.create.guestPermissions.hint":
+    "直接招待した人の権限を設定します。既定ではゲスト一覧を閲覧できますが、予定の編集や他の人の招待はできません。",
   "flows.actionInput.calendar.event.create.guestPermissions.invite.label": "他のユーザーを招待",
   "flows.actionInput.calendar.event.create.guestPermissions.label": "ゲストの権限",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "予定の詳細を変更",
   "flows.actionInput.calendar.event.create.guestPermissions.seeList.label": "ゲストリストを表示",
   "flows.actionInput.calendar.event.create.location.label": "場所",
-  "flows.actionInput.calendar.event.create.recurrence.hint": "予定のタイムゾーンで iCalendar の繰り返しルールを指定します（毎週月曜の例：FREQ=WEEKLY;BYDAY=MO）。",
+  "flows.actionInput.calendar.event.create.recurrence.hint":
+    "予定のタイムゾーンで iCalendar の繰り返しルールを指定します（毎週月曜の例：FREQ=WEEKLY;BYDAY=MO）。",
   "flows.actionInput.calendar.event.create.recurrence.label": "繰り返しルール",
-  "flows.actionInput.calendar.event.create.reminderMinutes.hint": "自分にだけ通知します。0 は開始時、null は通知なしです。",
+  "flows.actionInput.calendar.event.create.reminderMinutes.hint":
+    "自分にだけ通知します。0 は開始時、null は通知なしです。",
   "flows.actionInput.calendar.event.create.reminderMinutes.label": "事前通知（分）",
-  "flows.actionInput.calendar.event.create.resources.hint": "リソース ID を入力します。空きがあれば自動承認、重複時は自動辞退します。",
+  "flows.actionInput.calendar.event.create.resources.hint":
+    "リソース ID を入力します。空きがあれば自動承認、重複時は自動辞退します。",
   "flows.actionInput.calendar.event.create.resources.label": "会議室または設備",
   "flows.actionInput.calendar.event.create.time.dst.hint": "時刻変更で開始時刻が飛ぶか重複した場合の処理を設定します。",
   "flows.actionInput.calendar.event.create.time.dst.label": "夏時間の処理方法",
@@ -677,7 +889,8 @@ export default {
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.skip": "今回をスキップ",
   "flows.actionInput.calendar.event.create.time.end.hint": "終日の予定は最終日の翌日を入力します。",
   "flows.actionInput.calendar.event.create.time.end.label": "終了",
-  "flows.actionInput.calendar.event.create.time.hint": "種類に応じて日付または時刻を入力します。終日の予定に終了日は含みません。",
+  "flows.actionInput.calendar.event.create.time.hint":
+    "種類に応じて日付または時刻を入力します。終日の予定に終了日は含みません。",
   "flows.actionInput.calendar.event.create.time.kind.label": "時刻の種類",
   "flows.actionInput.calendar.event.create.time.kind.option.allDay": "終日",
   "flows.actionInput.calendar.event.create.time.kind.option.floating": "タイムゾーンなしの時刻",
@@ -686,135 +899,186 @@ export default {
   "flows.actionInput.calendar.event.create.time.label": "予定の日時",
   "flows.actionInput.calendar.event.create.time.start.hint": "選んだ種類に応じて日付、現地時刻、UTC 時刻を入力します。",
   "flows.actionInput.calendar.event.create.time.start.label": "開始",
-  "flows.actionInput.calendar.event.create.time.timeZone.hint": "IANA タイムゾーン名を入力します。既定は自分のタイムゾーンです。",
+  "flows.actionInput.calendar.event.create.time.timeZone.hint":
+    "IANA タイムゾーン名を入力します。既定は自分のタイムゾーンです。",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "タイムゾーン",
   "flows.actionInput.calendar.event.create.title.label": "予定のタイトル",
   "flows.actionInput.calendar.event.create.visibility.label": "表示できるユーザー",
   "flows.actionInput.calendar.event.create.visibility.option.default": "デフォルト",
   "flows.actionInput.calendar.event.create.visibility.option.private": "非公開",
   "flows.actionInput.calendar.event.create.visibility.option.public": "公開",
-  "flows.actionInput.calendar.event.create.writeToExternal.hint": "組織と個人の両方で書き込みを許可すると、接続済みの外部カレンダーに同期できます。",
+  "flows.actionInput.calendar.event.create.writeToExternal.hint":
+    "組織と個人の両方で書き込みを許可すると、接続済みの外部カレンダーに同期できます。",
   "flows.actionInput.calendar.event.create.writeToExternal.label": "外部カレンダーに同期",
   "flows.actionInput.calendar.event.delete.event.hint": "予定一覧または作成結果から予定 ID を取得します。",
-  "flows.actionInput.calendar.event.delete.recurrenceId.hint": "元のルールで生成された開始時刻で該当の予定を特定します。",
-  "flows.actionInput.calendar.event.delete.scope.hint": "繰り返し予定は既定で全件が対象です。今回のみ、または今回以降も選べます。",
+  "flows.actionInput.calendar.event.delete.recurrenceId.hint":
+    "元のルールで生成された開始時刻で該当の予定を特定します。",
+  "flows.actionInput.calendar.event.delete.scope.hint":
+    "繰り返し予定は既定で全件が対象です。今回のみ、または今回以降も選べます。",
   "flows.actionInput.calendar.event.delete.scope.option.all": "繰り返しのすべての予定",
   "flows.actionInput.calendar.event.delete.scope.option.following": "今回以降の予定",
   "flows.actionInput.calendar.event.delete.scope.option.this": "今回の予定のみ",
-  "flows.actionInput.calendar.event.export.calendar.hint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.calendar.event.export.calendar.hint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
   "flows.actionInput.calendar.event.get.event.hint": "予定一覧または作成結果から予定 ID を取得します。",
   "flows.actionInput.calendar.event.import.calendar.hint": "既定では自分のカレンダーを使います。",
   "flows.actionInput.calendar.event.import.ics.hint": "iCalendar 形式のテキストを入力します。",
-  "flows.actionInput.calendar.event.list.calendars.hint": "空欄の場合は閲覧可能なすべてのカレンダーと受信した招待を検索します。",
-  "flows.actionInput.calendar.event.list.calendars.itemHint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.calendar.event.list.calendars.hint":
+    "空欄の場合は閲覧可能なすべてのカレンダーと受信した招待を検索します。",
+  "flows.actionInput.calendar.event.list.calendars.itemHint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
   "flows.actionInput.calendar.event.list.calendars.label": "読み取るカレンダー",
   "flows.actionInput.calendar.event.list.from.hint": "この時刻から検索します。",
   "flows.actionInput.calendar.event.list.from.label": "開始時刻",
-  "flows.actionInput.calendar.event.list.ids.hint": "ID で閲覧可能な予定の概要を最大 100 件取得します。他のフィルタとは併用できません。",
+  "flows.actionInput.calendar.event.list.ids.hint":
+    "ID で閲覧可能な予定の概要を最大 100 件取得します。他のフィルタとは併用できません。",
   "flows.actionInput.calendar.event.list.ids.itemHint": "予定の ID を入力します。",
-  "flows.actionInput.calendar.event.list.search.hint": "最長 11 年分の閲覧可能な予定の詳細を検索します。「予定あり」とだけ表示される非公開の予定は除きます。",
+  "flows.actionInput.calendar.event.list.search.hint":
+    "最長 11 年分の閲覧可能な予定の詳細を検索します。「予定あり」とだけ表示される非公開の予定は除きます。",
   "flows.actionInput.calendar.event.list.search.label": "キーワード",
-  "flows.actionInput.calendar.event.list.timeZone.hint": "終日およびタイムゾーン未指定の予定に使うタイムゾーンです。空欄なら自分のものを使います。",
+  "flows.actionInput.calendar.event.list.timeZone.hint":
+    "終日およびタイムゾーン未指定の予定に使うタイムゾーンです。空欄なら自分のものを使います。",
   "flows.actionInput.calendar.event.list.timeZone.label": "タイムゾーン",
-  "flows.actionInput.calendar.event.list.to.hint": "終了時刻は含みません。最長 400 日間、キーワード検索では最長 11 年間です。",
+  "flows.actionInput.calendar.event.list.to.hint":
+    "終了時刻は含みません。最長 400 日間、キーワード検索では最長 11 年間です。",
   "flows.actionInput.calendar.event.list.to.label": "終了時刻",
-  "flows.actionInput.calendar.event.respond.event.hint": "予定を指定します。ここで作成した予定はカレンダーファイルの UID で識別できます。",
-  "flows.actionInput.calendar.event.respond.ics.hint": "event、recurrenceId、response の代わりにメールソフトが生成した iTIP REPLY を使えます。",
-  "flows.actionInput.calendar.event.respond.recurrenceId.hint": "元の開始時刻で 1 回分を指定します。既定はシリーズ全体です。",
-  "flows.actionInput.calendar.event.respond.response.hint": "参加、不参加、未定、またはワークスペースのエージェントによる代理出席を選びます。",
+  "flows.actionInput.calendar.event.respond.event.hint":
+    "予定を指定します。ここで作成した予定はカレンダーファイルの UID で識別できます。",
+  "flows.actionInput.calendar.event.respond.ics.hint":
+    "event、recurrenceId、response の代わりにメールソフトが生成した iTIP REPLY を使えます。",
+  "flows.actionInput.calendar.event.respond.recurrenceId.hint":
+    "元の開始時刻で 1 回分を指定します。既定はシリーズ全体です。",
+  "flows.actionInput.calendar.event.respond.response.hint":
+    "参加、不参加、未定、またはワークスペースのエージェントによる代理出席を選びます。",
   "flows.actionInput.calendar.event.respond.response.option.accepted": "はい",
   "flows.actionInput.calendar.event.respond.response.option.agent": "エージェントに代理出席を依頼",
   "flows.actionInput.calendar.event.respond.response.option.declined": "不参加",
   "flows.actionInput.calendar.event.respond.response.option.tentative": "未定",
   "flows.actionInput.calendar.event.respond.update.hint": "代理出席するエージェントに短い進捗報告を用意できます。",
   "flows.actionInput.calendar.event.update.agenda.goal.hint": "会議全体の目標を入力します。",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint": "この項目に関連するファイルやドキュメントを追加できます。",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint":
+    "この項目に関連するファイルやドキュメントを追加できます。",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
   "flows.actionInput.calendar.event.update.agenda.items.item.minutes.hint": "割り当て時間を分単位で指定します。",
   "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint": "この項目のメモや小目標を入力できます。",
-  "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint": "発表者または担当者が決まっていれば、そのユーザー ID を入力します。",
-  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint": "わかる場合は、発表者または担当者の表示名を入力します。",
+  "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint":
+    "発表者または担当者が決まっていれば、そのユーザー ID を入力します。",
+  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint":
+    "わかる場合は、発表者または担当者の表示名を入力します。",
   "flows.actionInput.calendar.event.update.agenda.items.item.title.hint": "議題のタイトルを入力します。",
-  "flows.actionInput.calendar.event.update.attachments.item.type.hint": "リソースの種類を入力します（例：drive.file）。",
-  "flows.actionInput.calendar.event.update.attachments.itemHint": "リンクするファイルのリソースを指定します。招待だけではアクセス権は付与されません。",
+  "flows.actionInput.calendar.event.update.attachments.item.type.hint":
+    "リソースの種類を入力します（例：drive.file）。",
+  "flows.actionInput.calendar.event.update.attachments.itemHint":
+    "リンクするファイルのリソースを指定します。招待だけではアクセス権は付与されません。",
   "flows.actionInput.calendar.event.update.attendees.itemHint": "組織のメンバー ID を入力します。",
   "flows.actionInput.calendar.event.update.calendar.hint": "書き込み可能な別のカレンダーに移動します。",
   "flows.actionInput.calendar.event.update.calendar.label": "対象カレンダー",
-  "flows.actionInput.calendar.event.update.color.hint": "16 進数の色（例：#039be5）を入力します。null でカレンダーの色を使います。",
+  "flows.actionInput.calendar.event.update.color.hint":
+    "16 進数の色（例：#039be5）を入力します。null でカレンダーの色を使います。",
   "flows.actionInput.calendar.event.update.color.label": "予定の色",
-  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint": "予定の説明で @ を使ってメンションする参加者の ID を入力します。",
+  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint":
+    "予定の説明で @ を使ってメンションする参加者の ID を入力します。",
   "flows.actionInput.calendar.event.update.event.hint": "予定一覧または作成結果から予定 ID を取得します。",
   "flows.actionInput.calendar.event.update.eventKind.hint": "通常の予定、不在、集中時間から選びます。",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "通常の予定",
-  "flows.actionInput.calendar.event.update.externalAttendees.hint": "各メールアドレスに個別に招待を送信します。ワークスペースへのアクセス権は付与されません。",
+  "flows.actionInput.calendar.event.update.externalAttendees.hint":
+    "各メールアドレスに個別に招待を送信します。ワークスペースへのアクセス権は付与されません。",
   "flows.actionInput.calendar.event.update.externalAttendees.label": "外部参加者のメールアドレス",
-  "flows.actionInput.calendar.event.update.guestPermissions.hint": "直接招待した人の権限を設定します。既定ではゲスト一覧を閲覧できますが、予定の編集や他の人の招待はできません。",
+  "flows.actionInput.calendar.event.update.guestPermissions.hint":
+    "直接招待した人の権限を設定します。既定ではゲスト一覧を閲覧できますが、予定の編集や他の人の招待はできません。",
   "flows.actionInput.calendar.event.update.guestPermissions.invite.label": "他のユーザーを招待",
   "flows.actionInput.calendar.event.update.guestPermissions.label": "ゲストの権限",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "予定の詳細を変更",
   "flows.actionInput.calendar.event.update.guestPermissions.seeList.label": "ゲストリストを表示",
   "flows.actionInput.calendar.event.update.recurrence.hint": "新しい RRULE を入力します。null で繰り返しを解除します。",
-  "flows.actionInput.calendar.event.update.recurrenceId.hint": "元のルールで生成された開始時刻で該当の予定を特定します。",
-  "flows.actionInput.calendar.event.update.reminderMinutes.hint": "自分にだけ通知します。0 は開始時、null は通知なしです。",
-  "flows.actionInput.calendar.event.update.resources.hint": "会議室または機器の新しい ID です。予約の重複を再確認します。",
-  "flows.actionInput.calendar.event.update.scope.hint": "繰り返し予定は既定で全件が対象です。今回のみ、または今回以降も選べます。",
+  "flows.actionInput.calendar.event.update.recurrenceId.hint":
+    "元のルールで生成された開始時刻で該当の予定を特定します。",
+  "flows.actionInput.calendar.event.update.reminderMinutes.hint":
+    "自分にだけ通知します。0 は開始時、null は通知なしです。",
+  "flows.actionInput.calendar.event.update.resources.hint":
+    "会議室または機器の新しい ID です。予約の重複を再確認します。",
+  "flows.actionInput.calendar.event.update.scope.hint":
+    "繰り返し予定は既定で全件が対象です。今回のみ、または今回以降も選べます。",
   "flows.actionInput.calendar.event.update.scope.option.all": "繰り返しのすべての予定",
   "flows.actionInput.calendar.event.update.scope.option.following": "今回以降の予定",
   "flows.actionInput.calendar.event.update.scope.option.this": "今回の予定のみ",
-  "flows.actionInput.calendar.event.update.time.dst.hint": "夏時間の切り替え時の処理を選びます。フローの既定では存在しない時刻を飛ばし、重複時は早い方を使います。",
+  "flows.actionInput.calendar.event.update.time.dst.hint":
+    "夏時間の切り替え時の処理を選びます。フローの既定では存在しない時刻を飛ばし、重複時は早い方を使います。",
   "flows.actionInput.calendar.event.update.time.dst.label": "夏時間の処理方法",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "時刻が重複する場合",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "エラーにする",
   "flows.actionInput.calendar.event.update.time.dst.skipped.label": "時刻が存在しない場合",
   "flows.actionInput.calendar.event.update.time.dst.skipped.option.reject": "エラーにする",
-  "flows.actionInput.calendar.event.update.time.end.hint": "種類に応じて終了日（当日を除く）、現地時刻、絶対時刻を入力します。",
-  "flows.actionInput.calendar.event.update.time.hint": "終日は終了日を除く日付、タイムゾーン指定時は現地時刻、浮動時刻は各地で同じ時計の時刻、絶対時刻は UTC を使います。",
+  "flows.actionInput.calendar.event.update.time.end.hint":
+    "種類に応じて終了日（当日を除く）、現地時刻、絶対時刻を入力します。",
+  "flows.actionInput.calendar.event.update.time.hint":
+    "終日は終了日を除く日付、タイムゾーン指定時は現地時刻、浮動時刻は各地で同じ時計の時刻、絶対時刻は UTC を使います。",
   "flows.actionInput.calendar.event.update.time.start.hint": "種類に応じて日付、現地時刻、絶対時刻を入力します。",
-  "flows.actionInput.calendar.event.update.time.timeZone.hint": "IANA タイムゾーン名を入力します。既定は自分のタイムゾーンです。",
+  "flows.actionInput.calendar.event.update.time.timeZone.hint":
+    "IANA タイムゾーン名を入力します。既定は自分のタイムゾーンです。",
   "flows.actionInput.calendar.external.write.accountId.hint": "既定では自分が最初に接続した外部アカウントを使います。",
   "flows.actionInput.calendar.external.write.end.hint": "既存の予定を参照しない場合は終了時刻を入力します。",
-  "flows.actionInput.calendar.external.write.eventId.hint": "外部カレンダーに同期する既存のワークスペースの予定 ID を指定できます。",
+  "flows.actionInput.calendar.external.write.eventId.hint":
+    "外部カレンダーに同期する既存のワークスペースの予定 ID を指定できます。",
   "flows.actionInput.calendar.external.write.start.hint": "既存の予定を参照しない場合は開始時刻を入力します。",
   "flows.actionInput.calendar.external.write.timeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
   "flows.actionInput.calendar.external.write.title.hint": "既存の予定を参照しない場合はタイトルを入力します。",
-  "flows.actionInput.calendar.externalAccount.connect.accessToken.hint": "OAuth アクセストークンは暗号化して保存され、返されることはありません。",
-  "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint": "外部アカウントのメールアドレスまたはカレンダー ID を入力します。",
-  "flows.actionInput.calendar.externalAccount.connect.password.hint": "CalDAV アプリ用パスワードは任意です。暗号化して保存され、返されることはありません。",
-  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint": "認証情報があり無効化されていない場合、初回は必要最小限の予定ありの時間帯を同期します。",
-  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint": "この外部カレンダーへのワークスペースの予定の書き込みを許可します。既定は無効です。",
-  "flows.actionInput.calendar.externalAccount.connect.username.hint": "CalDAV ユーザー名は任意です。パスワードとともに暗号化して保存します。",
+  "flows.actionInput.calendar.externalAccount.connect.accessToken.hint":
+    "OAuth アクセストークンは暗号化して保存され、返されることはありません。",
+  "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint":
+    "外部アカウントのメールアドレスまたはカレンダー ID を入力します。",
+  "flows.actionInput.calendar.externalAccount.connect.password.hint":
+    "CalDAV アプリ用パスワードは任意です。暗号化して保存され、返されることはありません。",
+  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint":
+    "認証情報があり無効化されていない場合、初回は必要最小限の予定ありの時間帯を同期します。",
+  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
+    "この外部カレンダーへのワークスペースの予定の書き込みを許可します。既定は無効です。",
+  "flows.actionInput.calendar.externalAccount.connect.username.hint":
+    "CalDAV ユーザー名は任意です。パスワードとともに暗号化して保存します。",
   "flows.actionInput.calendar.externalAccount.connect.verify.hint": "アカウント保存前にサービスへの接続を確認します。",
-  "flows.actionInput.calendar.externalAccount.sync.accountId.hint": "外部アカウント ID を指定できます。既定では接続済みの全アカウントを同期します。",
+  "flows.actionInput.calendar.externalAccount.sync.accountId.hint":
+    "外部アカウント ID を指定できます。既定では接続済みの全アカウントを同期します。",
   "flows.actionInput.calendar.externalAccount.sync.from.hint": "既定の開始は現在の 24 時間前です。",
   "flows.actionInput.calendar.externalAccount.sync.to.hint": "既定では現在から 7 日後まで同期します。",
-  "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint": "この外部カレンダーへのワークスペースの予定の書き戻しに同意するかを指定します。",
-  "flows.actionInput.calendar.freebusy.query.calendars.itemHint": "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
-  "flows.actionInput.calendar.freebusy.query.excludeEventId.hint": "日程変更中の予定を除外します。カレンダーの編集権限が必要です。",
+  "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint":
+    "この外部カレンダーへのワークスペースの予定の書き戻しに同意するかを指定します。",
+  "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
+    "個人のカレンダー ID は primary: にユーザー ID を続けたものです。",
+  "flows.actionInput.calendar.freebusy.query.excludeEventId.hint":
+    "日程変更中の予定を除外します。カレンダーの編集権限が必要です。",
   "flows.actionInput.calendar.freebusy.query.from.hint": "範囲の開始時刻です。",
   "flows.actionInput.calendar.freebusy.query.people.hint": "個人用カレンダーを照会するメンバーを指定します。",
   "flows.actionInput.calendar.freebusy.query.people.itemHint": "組織のメンバー ID を入力します。",
-  "flows.actionInput.calendar.freebusy.query.timeZone.hint": "終日の予定に誰の現地日付を使うか指定します。既定は自分です。",
+  "flows.actionInput.calendar.freebusy.query.timeZone.hint":
+    "終日の予定に誰の現地日付を使うか指定します。既定は自分です。",
   "flows.actionInput.calendar.freebusy.query.to.hint": "終了時刻を含まず、最長 400 日間です。",
   "flows.actionInput.calendar.ics.import.calendar.hint": "既定では自分のメインカレンダーにインポートします。",
   "flows.actionInput.calendar.ics.import.ics.hint": "RFC 5545 準拠の ICS ファイルの原文を入力します。",
-  "flows.actionInput.calendar.ics.import.skipExisting.hint": "既定では上書きを避けるため、インポート先に同じ UID の予定があればスキップします。",
+  "flows.actionInput.calendar.ics.import.skipExisting.hint":
+    "既定では上書きを避けるため、インポート先に同じ UID の予定があればスキップします。",
   "flows.actionInput.calendar.insights.get.from.hint": "集計期間の開始時刻です。",
-  "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint": "週の会議時間の目安を設定し、実際の時間と比較できます。",
-  "flows.actionInput.calendar.insights.get.timeZone.hint": "日別集計用の IANA タイムゾーンです。既定は自分のタイムゾーンです。",
+  "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint":
+    "週の会議時間の目安を設定し、実際の時間と比較できます。",
+  "flows.actionInput.calendar.insights.get.timeZone.hint":
+    "日別集計用の IANA タイムゾーンです。既定は自分のタイムゾーンです。",
   "flows.actionInput.calendar.insights.get.to.hint": "集計期間の終了時刻です。最長 90 日間です。",
   "flows.actionInput.calendar.mail.preference.set.enabled.hint": "メールから予定を自動作成するか指定します。",
   "flows.actionInput.calendar.mail.sync.limit.hint": "既定では各受信トレイの最新 20 件を確認します。",
-  "flows.actionInput.calendar.mail.sync.mailbox.hint": "既定では閲覧可能な自分の個人用メールボックスをすべてスキャンします。",
+  "flows.actionInput.calendar.mail.sync.mailbox.hint":
+    "既定では閲覧可能な自分の個人用メールボックスをすべてスキャンします。",
   "flows.actionInput.calendar.mail.sync.message.hint": "メールボックス内の特定のメッセージ ID を指定できます。",
   "flows.actionInput.calendar.mail.sync.timeZone.hint": "現地時刻にオフセットがない場合の IANA タイムゾーンです。",
   "flows.actionInput.calendar.provider.list.includeDisabled.hint": "管理者は無効なカレンダー接続も含められます。",
   "flows.actionInput.calendar.provider.list.kind.hint": "Google、Microsoft、CalDAV のいずれかを選びます。",
   "flows.actionInput.calendar.reminder.set.event.hint": "予定一覧または作成結果から予定 ID を取得します。",
   "flows.actionInput.calendar.reminder.set.minutes.hint": "自分にだけ通知します。0 は開始時、null は通知なしです。",
-  "flows.actionInput.calendar.resource.availability.from.hint": "UTC 時刻を入力します（例：2026-11-20T03:00:00.000Z）。",
+  "flows.actionInput.calendar.resource.availability.from.hint":
+    "UTC 時刻を入力します（例：2026-11-20T03:00:00.000Z）。",
   "flows.actionInput.calendar.resource.availability.to.hint": "UTC 時刻を入力します（例：2026-11-20T03:00:00.000Z）。",
   "flows.actionInput.calendar.resource.list.excludeEventId.hint": "編集中の予定 ID を除外できます。",
-  "flows.actionInput.calendar.resource.list.from.hint": "予約の空き状況をリアルタイムで確認する開始時刻を指定できます。",
+  "flows.actionInput.calendar.resource.list.from.hint":
+    "予約の空き状況をリアルタイムで確認する開始時刻を指定できます。",
   "flows.actionInput.calendar.resource.list.includeInactive.hint": "無効なリソースを含められるのは管理者だけです。",
   "flows.actionInput.calendar.resource.list.kind.hint": "会議室または予約可能な機器を選びます。",
   "flows.actionInput.calendar.resource.list.to.hint": "予約の空き状況をリアルタイムで確認する終了時刻を指定できます。",
@@ -825,25 +1089,31 @@ export default {
   "flows.actionInput.calendar.scheduling.suggest.guest.hint": "もう一人のワークスペースメンバーの個人 ID です。",
   "flows.actionInput.calendar.scheduling.suggest.preference.hint": "「昼食後」など希望の時間帯をモデルに伝えられます。",
   "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint": "指定日とタイムゾーンでの希望開始時刻です。",
-  "flows.actionInput.calendar.scheduling.suggest.timeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.calendar.scheduling.suggest.timeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
   "flows.actionInput.calendar.time.resolve.date.hint": "日付を入力します（例：2026-11-20）。",
-  "flows.actionInput.calendar.time.resolve.dst.hint": "現地時刻が飛ぶか重複した場合の処理を選びます。空欄なら選択肢を返します。",
+  "flows.actionInput.calendar.time.resolve.dst.hint":
+    "現地時刻が飛ぶか重複した場合の処理を選びます。空欄なら選択肢を返します。",
   "flows.actionInput.calendar.time.resolve.dst.repeated.label": "時刻が重複する場合",
   "flows.actionInput.calendar.time.resolve.dst.repeated.option.reject": "エラーにする",
   "flows.actionInput.calendar.time.resolve.dst.skipped.label": "時刻が存在しない場合",
   "flows.actionInput.calendar.time.resolve.dst.skipped.option.reject": "エラーにする",
   "flows.actionInput.calendar.time.resolve.instant.hint": "UTC 時刻を入力します（例：2026-11-20T03:00:00.000Z）。",
   "flows.actionInput.calendar.time.resolve.local.hint": "タイムゾーンなしの日時を入力します（例：2026-11-20T09:00）。",
-  "flows.actionInput.calendar.time.resolve.timeZone.hint": "変換に使う IANA タイムゾーンです。既定は自分のタイムゾーンです。",
+  "flows.actionInput.calendar.time.resolve.timeZone.hint":
+    "変換に使う IANA タイムゾーンです。既定は自分のタイムゾーンです。",
   "flows.actionInput.calendar.workingday.add.calendar.hint": "カレンダー ID を入力します（例：company）。",
   "flows.actionInput.calendar.workingday.add.days.hint": "営業日数に開始日は含みません。",
   "flows.actionInput.calendar.workingday.add.start.hint": "日付を入力します（例：2026-11-20）。",
   "flows.actionInput.calendar.worklocation.clear.date.hint": "日付を入力します（例：2026-11-20）。",
   "flows.actionInput.calendar.worklocation.list.from.hint": "初日を含みます。形式は YYYY-MM-DD です。",
-  "flows.actionInput.calendar.worklocation.list.people.hint": "確認するメンバー ID を入力します。既定では自分のみです。",
-  "flows.actionInput.calendar.worklocation.list.to.hint": "最終日を含みます。形式は YYYY-MM-DD で、初日から 90 日後までです。",
+  "flows.actionInput.calendar.worklocation.list.people.hint":
+    "確認するメンバー ID を入力します。既定では自分のみです。",
+  "flows.actionInput.calendar.worklocation.list.to.hint":
+    "最終日を含みます。形式は YYYY-MM-DD で、初日から 90 日後までです。",
   "flows.actionInput.calendar.worklocation.set.buildingId.hint": "建物を選んだ場合は必須です。",
-  "flows.actionInput.calendar.worklocation.set.date.hint": "特定日の上書きには YYYY-MM-DD を使います。曜日指定とは併用できません。",
+  "flows.actionInput.calendar.worklocation.set.date.hint":
+    "特定日の上書きには YYYY-MM-DD を使います。曜日指定とは併用できません。",
   "flows.actionInput.calendar.worklocation.set.kind.hint": "オフィス、自宅、組織の建物、カスタムの場所から選びます。",
   "flows.actionInput.calendar.worklocation.set.kind.option.office": "オフィス",
   "flows.actionInput.calendar.worklocation.set.label.hint": "カスタムの場所を選んだ場合は必須です。",
@@ -852,23 +1122,34 @@ export default {
   "flows.actionInput.chat.agent.answer.conversation.hint": "スペースの会話 ID を入力します。",
   "flows.actionInput.chat.agent.answer.message.hint": "返信するメンバーのメッセージを選びます。",
   "flows.actionInput.chat.agent.appoint.actRules.hint": "ロールの権限内で、直接実行、要確認、禁止の操作を設定します。",
-  "flows.actionInput.chat.agent.appoint.admitGroups.hint": "スペースの参加条件に合う組織グループを指定します。有効な非ゲストメンバーのみが対象です。",
-  "flows.actionInput.chat.agent.appoint.agent.hint": "スペースまたは組織が提供するエージェント ID を入力します。空欄なら自分のエージェントを使います。",
-  "flows.actionInput.chat.agent.appoint.contacts.hint": "トピックごとに回答者を指定します。情報不足の場合、エージェントはその人に一度だけメンションします。",
+  "flows.actionInput.chat.agent.appoint.admitGroups.hint":
+    "スペースの参加条件に合う組織グループを指定します。有効な非ゲストメンバーのみが対象です。",
+  "flows.actionInput.chat.agent.appoint.agent.hint":
+    "スペースまたは組織が提供するエージェント ID を入力します。空欄なら自分のエージェントを使います。",
+  "flows.actionInput.chat.agent.appoint.contacts.hint":
+    "トピックごとに回答者を指定します。情報不足の場合、エージェントはその人に一度だけメンションします。",
   "flows.actionInput.chat.agent.appoint.contacts.item.person.hint": "ユーザー ID でスペースのメンバーを指定します。",
   "flows.actionInput.chat.agent.appoint.conversation.hint": "会話一覧からスペースの会話 ID を取得します。",
-  "flows.actionInput.chat.agent.appoint.displayName.hint": "専用アシスタントのみ。空欄にすると言語別の既定名に戻ります。",
-  "flows.actionInput.chat.agent.appoint.duration.hint": "既定は 90 日間です。組織が許可する場合のみ、取り消すまで有効にできます。",
+  "flows.actionInput.chat.agent.appoint.displayName.hint":
+    "専用アシスタントのみ。空欄にすると言語別の既定名に戻ります。",
+  "flows.actionInput.chat.agent.appoint.duration.hint":
+    "既定は 90 日間です。組織が許可する場合のみ、取り消すまで有効にできます。",
   "flows.actionInput.chat.agent.appoint.duties.hint": "一覧の役割のみを有効にし、他は無効にします。",
-  "flows.actionInput.chat.agent.appoint.instructions.hint": "スペースの管理者は指示を追加できますが、エージェントの権限は拡張できません。",
-  "flows.actionInput.chat.agent.appoint.relatedSpaces.hint": "話題から外れた質問には、エージェントが適切な別のスペースを一度だけ提案できます。",
-  "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint": "会話一覧からスペースの会話 ID を取得します。",
-  "flows.actionInput.chat.agent.appoint.rules.hint": "新メンバーの歓迎時に共有し、管理者への違反報告に使うスペースのルールです。",
-  "flows.actionInput.chat.agent.appoint.skill.hint": "組織の管理スキル ID を指定します。空文字列なら組織の既定または組み込みのスペース管理スキルを継承します。",
+  "flows.actionInput.chat.agent.appoint.instructions.hint":
+    "スペースの管理者は指示を追加できますが、エージェントの権限は拡張できません。",
+  "flows.actionInput.chat.agent.appoint.relatedSpaces.hint":
+    "話題から外れた質問には、エージェントが適切な別のスペースを一度だけ提案できます。",
+  "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint":
+    "会話一覧からスペースの会話 ID を取得します。",
+  "flows.actionInput.chat.agent.appoint.rules.hint":
+    "新メンバーの歓迎時に共有し、管理者への違反報告に使うスペースのルールです。",
+  "flows.actionInput.chat.agent.appoint.skill.hint":
+    "組織の管理スキル ID を指定します。空文字列なら組織の既定または組み込みのスペース管理スキルを継承します。",
   "flows.actionInput.chat.agent.appoint.sources.hint": "スペースのメッセージとファイル以外に使用できる資料です。",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "開く権限がある閲覧者に表示する名前です。",
   "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "開く権限がない閲覧者にのみ表示します。",
-  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint": "開けない現メンバー数です。管理者だけに表示され、1 人でもいればこの資料は公開の場で使いません。",
+  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
+    "開けない現メンバー数です。管理者だけに表示され、1 人でもいればこの資料は公開の場で使いません。",
   "flows.actionInput.chat.agent.appoint.tone.hint": "管理者が指定する文章のトーンです。",
   "flows.actionInput.chat.agent.appoint.welcome.hint": "新メンバーの参加時に送る挨拶と最初の案内を入力できます。",
   "flows.actionInput.chat.agent.appoint.welcome.intro.hint": "歓迎メッセージの冒頭文を入力できます。",
@@ -891,71 +1172,99 @@ export default {
   "flows.actionInput.chat.agent.stop.conversation.hint": "会話一覧からスペースの会話 ID を取得します。",
   "flows.actionInput.chat.agent.todos.propose.prompted.hint": "明示的なメンションで起動されたかを指定します。",
   "flows.actionInput.chat.agent.update.actRules.hint": "ロールの権限内で、直接実行、要確認、禁止の操作を設定します。",
-  "flows.actionInput.chat.agent.update.admitGroups.hint": "スペースの参加条件に合う組織グループを指定します。有効な非ゲストメンバーのみが対象です。",
-  "flows.actionInput.chat.agent.update.contacts.hint": "トピックごとに回答者を指定します。情報不足の場合、エージェントはその人に一度だけメンションします。",
+  "flows.actionInput.chat.agent.update.admitGroups.hint":
+    "スペースの参加条件に合う組織グループを指定します。有効な非ゲストメンバーのみが対象です。",
+  "flows.actionInput.chat.agent.update.contacts.hint":
+    "トピックごとに回答者を指定します。情報不足の場合、エージェントはその人に一度だけメンションします。",
   "flows.actionInput.chat.agent.update.contacts.item.person.hint": "ユーザー ID でスペースのメンバーを指定します。",
   "flows.actionInput.chat.agent.update.conversation.hint": "会話一覧からスペースの会話 ID を取得します。",
-  "flows.actionInput.chat.agent.update.displayName.hint": "専用アシスタントのみ。空欄にすると言語別の既定名に戻ります。",
+  "flows.actionInput.chat.agent.update.displayName.hint":
+    "専用アシスタントのみ。空欄にすると言語別の既定名に戻ります。",
   "flows.actionInput.chat.agent.update.duration.hint": "今から任命を延長する期間です。",
   "flows.actionInput.chat.agent.update.duties.hint": "一覧の役割のみを有効にし、他は無効にします。",
-  "flows.actionInput.chat.agent.update.instructions.hint": "スペースの管理者は指示を追加できますが、エージェントの権限は拡張できません。",
-  "flows.actionInput.chat.agent.update.relatedSpaces.hint": "話題から外れた質問には、エージェントが適切な別のスペースを一度だけ提案できます。",
-  "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint": "会話一覧からスペースの会話 ID を取得します。",
+  "flows.actionInput.chat.agent.update.instructions.hint":
+    "スペースの管理者は指示を追加できますが、エージェントの権限は拡張できません。",
+  "flows.actionInput.chat.agent.update.relatedSpaces.hint":
+    "話題から外れた質問には、エージェントが適切な別のスペースを一度だけ提案できます。",
+  "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint":
+    "会話一覧からスペースの会話 ID を取得します。",
   "flows.actionInput.chat.agent.update.revision.hint": "前回取得した任命のリビジョンを入力します。",
-  "flows.actionInput.chat.agent.update.rules.hint": "新メンバーの歓迎時に共有し、管理者への違反報告に使うスペースのルールです。",
-  "flows.actionInput.chat.agent.update.skill.hint": "組織の管理スキル ID を指定します。空文字列なら組織の既定または組み込みのスペース管理スキルを継承します。",
+  "flows.actionInput.chat.agent.update.rules.hint":
+    "新メンバーの歓迎時に共有し、管理者への違反報告に使うスペースのルールです。",
+  "flows.actionInput.chat.agent.update.skill.hint":
+    "組織の管理スキル ID を指定します。空文字列なら組織の既定または組み込みのスペース管理スキルを継承します。",
   "flows.actionInput.chat.agent.update.sources.hint": "スペースのメッセージとファイル以外に使用できる資料です。",
   "flows.actionInput.chat.agent.update.sources.item.name.hint": "開く権限がある閲覧者に表示する名前です。",
   "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "開く権限がない閲覧者にのみ表示します。",
-  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint": "開けない現メンバー数です。管理者だけに表示され、1 人でもいればこの資料は公開の場で使いません。",
+  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
+    "開けない現メンバー数です。管理者だけに表示され、1 人でもいればこの資料は公開の場で使いません。",
   "flows.actionInput.chat.agent.update.tone.hint": "管理者が指定する文章のトーンです。",
   "flows.actionInput.chat.agent.update.welcome.hint": "新メンバーの参加時に送る挨拶と最初の案内を入力できます。",
   "flows.actionInput.chat.agent.update.welcome.intro.hint": "歓迎メッセージの冒頭文を入力できます。",
   "flows.actionInput.chat.agent.update.welcome.startHere.hint": "新メンバーに最初にすることを案内します。",
   "flows.actionInput.chat.call.start.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.call.start.huddle.hint": "有効にすると着信音は鳴らず、会話のメンバーが自由に音声通話に参加できます。",
+  "flows.actionInput.chat.call.start.huddle.hint":
+    "有効にすると着信音は鳴らず、会話のメンバーが自由に音声通話に参加できます。",
   "flows.actionInput.chat.call.start.huddle.label": "音声チャットを開始",
-  "flows.actionInput.chat.conversation.avatar.clear.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.conversation.avatar.set.content.hint": "Base64 でエンコードした PNG、JPEG、WebP 画像を入力します。最大 2 MB です。",
-  "flows.actionInput.chat.conversation.avatar.set.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
+  "flows.actionInput.chat.conversation.avatar.clear.conversation.hint":
+    "会話一覧または作成結果から会話 ID を取得します。",
+  "flows.actionInput.chat.conversation.avatar.set.content.hint":
+    "Base64 でエンコードした PNG、JPEG、WebP 画像を入力します。最大 2 MB です。",
+  "flows.actionInput.chat.conversation.avatar.set.conversation.hint":
+    "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.conversation.clear.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.conversation.clear.hide.hint": "次のやり取りまで、この 1 対 1 の会話を自分のリストからも削除します。",
+  "flows.actionInput.chat.conversation.clear.hide.hint":
+    "次のやり取りまで、この 1 対 1 の会話を自分のリストからも削除します。",
   "flows.actionInput.chat.conversation.clear.hide.label": "1 対 1 の会話も非表示にする",
-  "flows.actionInput.chat.conversation.common.after.id.hint": "前のページで返された会話 ID と最終アクティブ時刻を入力します。",
+  "flows.actionInput.chat.conversation.common.after.id.hint":
+    "前のページで返された会話 ID と最終アクティブ時刻を入力します。",
   "flows.actionInput.chat.conversation.common.after.id.label": "会話 ID",
   "flows.actionInput.chat.conversation.common.after.label": "ページ送りの位置",
   "flows.actionInput.chat.conversation.common.after.lastActivityAt.label": "最終アクティビティ日時",
   "flows.actionInput.chat.conversation.common.user.label": "もう一方のメンバーのユーザー ID",
-  "flows.actionInput.chat.conversation.create.allowExternal.hint": "外部ゲストがこのスペースやグループに参加できるかを指定します。",
-  "flows.actionInput.chat.conversation.create.allowsGuests.hint": "組織のゲストをスペースや外部グループに受け入れるかは作成時のみ設定できます。",
+  "flows.actionInput.chat.conversation.create.allowExternal.hint":
+    "外部ゲストがこのスペースやグループに参加できるかを指定します。",
+  "flows.actionInput.chat.conversation.create.allowsGuests.hint":
+    "組織のゲストをスペースや外部グループに受け入れるかは作成時のみ設定できます。",
   "flows.actionInput.chat.conversation.create.description.hint": "スペースの目的を説明します。",
-  "flows.actionInput.chat.conversation.create.discoverable.hint": "組織メンバーによるスペースの検索と参加を許可します。ゲストがいる場合は利用できません。",
-  "flows.actionInput.chat.conversation.create.historyEnabled.hint": "組織がロックしていなければ、チャット履歴の初期状態を設定できます。",
-  "flows.actionInput.chat.conversation.create.id.hint": "任意の ID を指定すると、リクエストを繰り返しても会話は 1 つしか作成されません。",
+  "flows.actionInput.chat.conversation.create.discoverable.hint":
+    "組織メンバーによるスペースの検索と参加を許可します。ゲストがいる場合は利用できません。",
+  "flows.actionInput.chat.conversation.create.historyEnabled.hint":
+    "組織がロックしていなければ、チャット履歴の初期状態を設定できます。",
+  "flows.actionInput.chat.conversation.create.id.hint":
+    "任意の ID を指定すると、リクエストを繰り返しても会話は 1 つしか作成されません。",
   "flows.actionInput.chat.conversation.create.kind.option.direct": "ダイレクトメッセージ",
   "flows.actionInput.chat.conversation.create.name.hint": "スペース名を入力します。",
   "flows.actionInput.chat.conversation.create.people.hint": "他の参加者のユーザー ID です。",
   "flows.actionInput.chat.conversation.delete.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.conversation.get.checkTimeline.hint": "キャッシュ済みのプレーンテキストのメッセージページを再利用できるか確認します。",
+  "flows.actionInput.chat.conversation.get.checkTimeline.hint":
+    "キャッシュ済みのプレーンテキストのメッセージページを再利用できるか確認します。",
   "flows.actionInput.chat.conversation.get.checkTimeline.label": "タイムラインのキャッシュを確認",
   "flows.actionInput.chat.conversation.get.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.conversation.get.omitPreview.hint": "タイムラインを別に読み込む場合は最後のメッセージのプレビューを省きます。",
+  "flows.actionInput.chat.conversation.get.omitPreview.hint":
+    "タイムラインを別に読み込む場合は最後のメッセージのプレビューを省きます。",
   "flows.actionInput.chat.conversation.get.omitPreview.label": "メッセージのプレビューを省略",
-  "flows.actionInput.chat.conversation.history.set.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
+  "flows.actionInput.chat.conversation.history.set.conversation.hint":
+    "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.conversation.history.set.historyEnabled.hint": "会話履歴を有効にするか指定します。",
   "flows.actionInput.chat.conversation.join.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.conversation.leave.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.conversation.list.activityOnly.hint": "ID 一覧のみを指定した場合、現在のアクティビティ、プレビュー、未読状態だけを返します。",
-  "flows.actionInput.chat.conversation.list.ids.hint": "選択した会話だけを更新し、表示できなくなった会話は自動で除外します。",
+  "flows.actionInput.chat.conversation.list.activityOnly.hint":
+    "ID 一覧のみを指定した場合、現在のアクティビティ、プレビュー、未読状態だけを返します。",
+  "flows.actionInput.chat.conversation.list.ids.hint":
+    "選択した会話だけを更新し、表示できなくなった会話は自動で除外します。",
   "flows.actionInput.chat.conversation.list.ids.itemHint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.conversation.list.idsOnly.hint": "フィルターがない場合、分割読み込み用に表示可能な ID だけを表示順に返します。",
+  "flows.actionInput.chat.conversation.list.idsOnly.hint":
+    "フィルターがない場合、分割読み込み用に表示可能な ID だけを表示順に返します。",
   "flows.actionInput.chat.conversation.list.kind.option.direct": "ダイレクトメッセージ",
   "flows.actionInput.chat.conversation.list.limit.hint": "表示順に先頭から指定件数を返します。空欄なら全件です。",
   "flows.actionInput.chat.conversation.list.starred.hint": "スター付きの会話のみを表示します。",
   "flows.actionInput.chat.conversation.list.unread.hint": "未読メッセージがある会話のみを表示します。",
-  "flows.actionInput.chat.conversation.update.allowsGuests.hint": "指定できるのは false のみです。ゲスト権限は作成時にしか設定できません。",
+  "flows.actionInput.chat.conversation.update.allowsGuests.hint":
+    "指定できるのは false のみです。ゲスト権限は作成時にしか設定できません。",
   "flows.actionInput.chat.conversation.update.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label": "メンバーによる自分の秘書への @メンションを許可",
+  "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
+    "メンバーによる自分の秘書への @メンションを許可",
   "flows.actionInput.chat.conversation.update.space.hint": "グループの会話を指定した名前のスペースに変換します。",
   "flows.actionInput.chat.digest.get.conversation.hint": "スペースの会話 ID を入力します。",
   "flows.actionInput.chat.digest.set.at.hint": "組織のタイムゾーンで生成時刻を HH:MM 形式で入力します。",
@@ -968,23 +1277,36 @@ export default {
   "flows.actionInput.chat.file.grant.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.file.grant.file.hint": "会話からのアクセス権を変更するファイル 1 件の ID です。",
   "flows.actionInput.chat.file.grant.files.hint": "会話からのアクセス権を変更するファイル ID の一覧です。",
-  "flows.actionInput.chat.file.grant.remove.hint": "会話のファイルアクセス権を取り消します。ファイル所有者または管理者の権限が必要です。",
-  "flows.actionInput.chat.file.grant.role.hint": "閲覧者、コメント可、編集者から選びます。アクセス権を削除する場合は省略できます。",
-  "flows.actionInput.chat.file.grant.scope.hint": "既定は会話全体です。現在ファイルを開けないメンバーだけに権限を付与することもできます。",
+  "flows.actionInput.chat.file.grant.remove.hint":
+    "会話のファイルアクセス権を取り消します。ファイル所有者または管理者の権限が必要です。",
+  "flows.actionInput.chat.file.grant.role.hint":
+    "閲覧者、コメント可、編集者から選びます。アクセス権を削除する場合は省略できます。",
+  "flows.actionInput.chat.file.grant.scope.hint":
+    "既定は会話全体です。現在ファイルを開けないメンバーだけに権限を付与することもできます。",
   "flows.actionInput.chat.file.grant.to.hint": "権限の付与先を選びます。scope と同じです。",
   "flows.actionInput.chat.file.grant.to.label": "権限の付与先",
   "flows.actionInput.chat.file.list.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.flowmessage.send.recipients.hint": "宛先を指定するか前段のフィールドを使います。自分を選べるのは個人フローだけです。",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint": "宛先の検索結果からメンバー、会話、送信先、外部の人の ID を取得します。",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint": "「Feishu の自分」など外部プラットフォームの自分宛ての送信先です。現在のアカウントの自分宛てなら空欄にします。",
-  "flows.actionInput.chat.flowmessage.send.text.hint": "展開後のテキストだけを送信します。必要なフィールドを挿入してください。他のフローデータはワークスペースに残ります。",
-  "flows.actionInput.chat.forward.preview.recipients.hint": "同じ送信先には一度だけ送ります。コピー設定は統一してください。",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint": "宛先の検索結果からメンバー、会話、送信先、外部の人の ID を取得します。",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint": "「Feishu の自分」など外部プラットフォームの自分宛ての送信先です。現在のアカウントの自分宛てなら空欄にします。",
-  "flows.actionInput.chat.forwardrule.create.operation.hint": "任意の操作 ID です。同じ選択で再試行すると、一時停止中でも元のルールを返します。",
-  "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint": "指定した外部の非公開会話からこのスペースへの原文送信を許可します。",
+  "flows.actionInput.chat.flowmessage.send.recipients.hint":
+    "宛先を指定するか前段のフィールドを使います。自分を選べるのは個人フローだけです。",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
+    "宛先の検索結果からメンバー、会話、送信先、外部の人の ID を取得します。",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
+    "「Feishu の自分」など外部プラットフォームの自分宛ての送信先です。現在のアカウントの自分宛てなら空欄にします。",
+  "flows.actionInput.chat.flowmessage.send.text.hint":
+    "展開後のテキストだけを送信します。必要なフィールドを挿入してください。他のフローデータはワークスペースに残ります。",
+  "flows.actionInput.chat.forward.preview.recipients.hint":
+    "同じ送信先には一度だけ送ります。コピー設定は統一してください。",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
+    "宛先の検索結果からメンバー、会話、送信先、外部の人の ID を取得します。",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint":
+    "「Feishu の自分」など外部プラットフォームの自分宛ての送信先です。現在のアカウントの自分宛てなら空欄にします。",
+  "flows.actionInput.chat.forwardrule.create.operation.hint":
+    "任意の操作 ID です。同じ選択で再試行すると、一時停止中でも元のルールを返します。",
+  "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint":
+    "指定した外部の非公開会話からこのスペースへの原文送信を許可します。",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label": "外部の非公開会話の原文を受信",
-  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint": "個別に検証した非公開チャンネルのボット経由でもテキストを送るには、管理者の明示的な同意が必要です。",
+  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
+    "個別に検証した非公開チャンネルのボット経由でもテキストを送るには、管理者の明示的な同意が必要です。",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "有効な非公開チャンネルのペアのみを返します。",
   "flows.actionInput.chat.forwardrule.list.rule.hint": "このルールが会話に属する場合のみ、このルールだけを返します。",
   "flows.actionInput.chat.inactive.scan.days.hint": "非アクティブと判定する日数を変更できます。",
@@ -992,31 +1314,40 @@ export default {
   "flows.actionInput.chat.invitation.respond.invitation.hint": "招待一覧から保留中の招待 ID を取得します。",
   "flows.actionInput.chat.join.request.conversation.hint": "検出可能なスペースの一覧からスペース ID を取得します。",
   "flows.actionInput.chat.join.request.message.hint": "スペースの管理者にメッセージを添えられます。",
-  "flows.actionInput.chat.link.preview.conversation.hint": "ゲストと暗号化のルールを確認するため、対象の会話 ID を指定できます。",
+  "flows.actionInput.chat.link.preview.conversation.hint":
+    "ゲストと暗号化のルールを確認するため、対象の会話 ID を指定できます。",
   "flows.actionInput.chat.link.preview.url.hint": "プレビューする外部 HTTPS リンクを入力します。",
-  "flows.actionInput.chat.link.resolve.conversation.hint": "会話 ID を指定すると、ファイルカードに会話の権限と開けない人数を追加できます。",
+  "flows.actionInput.chat.link.resolve.conversation.hint":
+    "会話 ID を指定すると、ファイルカードに会話の権限と開けない人数を追加できます。",
   "flows.actionInput.chat.link.resolve.urls.hint": "自分の権限で解決するワークスペースのリンクを入力します。",
   "flows.actionInput.chat.meeting.confirm.agenda.hint": "会議の議題を更新できます。",
-  "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint": "主催者のワークスペースエージェントを会議の進行役に指定します。",
+  "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint":
+    "主催者のワークスペースエージェントを会議の進行役に指定します。",
   "flows.actionInput.chat.meeting.confirm.conversation.hint": "チャットスペースの ID を入力します。",
   "flows.actionInput.chat.meeting.confirm.meeting.hint": "会議の提案 ID を入力します。",
-  "flows.actionInput.chat.meeting.confirm.minutesShare.hint": "スペースに投稿する議事録は既定で閲覧のみです。編集も許可できます。",
-  "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint": "議事録を自動投稿せず、主催者の確認と手動投稿を待ちます。",
+  "flows.actionInput.chat.meeting.confirm.minutesShare.hint":
+    "スペースに投稿する議事録は既定で閲覧のみです。編集も許可できます。",
+  "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint":
+    "議事録を自動投稿せず、主催者の確認と手動投稿を待ちます。",
   "flows.actionInput.chat.meeting.confirm.slot.hint": "選択した時間枠の番号を 0 から数えて入力します。",
   "flows.actionInput.chat.meeting.confirm.title.hint": "会議のタイトルを変更できます。",
   "flows.actionInput.chat.meeting.list.limit.hint": "既定では会議を最大 50 件返します。",
   "flows.actionInput.chat.meeting.list.thread.hint": "スレッドの最初のメッセージ ID で絞り込めます。",
   "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "会議での対応事項を列挙します。",
   "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "会議での決定事項を入力します。",
-  "flows.actionInput.chat.meeting.minutes.post.file.hint": "既存の議事録のドキュメント ID を指定できます。空欄で Office がインストール済みなら、要点から新しいドキュメントを作成します。",
-  "flows.actionInput.chat.meeting.minutes.post.share.hint": "既定ではスペースのメンバーは議事録を閲覧できます。編集も許可できます。",
+  "flows.actionInput.chat.meeting.minutes.post.file.hint":
+    "既存の議事録のドキュメント ID を指定できます。空欄で Office がインストール済みなら、要点から新しいドキュメントを作成します。",
+  "flows.actionInput.chat.meeting.minutes.post.share.hint":
+    "既定ではスペースのメンバーは議事録を閲覧できます。編集も許可できます。",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "短い要約を入力できます。",
-  "flows.actionInput.chat.meeting.propose.agenda.hint": "議題は任意です。既定では公開範囲を確認済みのスレッドのメッセージから下書きします。",
+  "flows.actionInput.chat.meeting.propose.agenda.hint":
+    "議題は任意です。既定では公開範囲を確認済みのスレッドのメッセージから下書きします。",
   "flows.actionInput.chat.meeting.propose.conversation.hint": "チャットスペースの ID を入力します。",
   "flows.actionInput.chat.meeting.propose.durationMinutes.hint": "会議時間の既定値は 30 分です。",
   "flows.actionInput.chat.meeting.propose.from.hint": "既定では現在から検索します。",
   "flows.actionInput.chat.meeting.propose.people.hint": "既定ではゲスト以外の有効なスペースメンバー全員を招待します。",
-  "flows.actionInput.chat.meeting.propose.thread.hint": "最初のメッセージ ID を指定できます。空欄なら投票用の新しいスレッドを作成します。",
+  "flows.actionInput.chat.meeting.propose.thread.hint":
+    "最初のメッセージ ID を指定できます。空欄なら投票用の新しいスレッドを作成します。",
   "flows.actionInput.chat.meeting.propose.title.hint": "会議のタイトルを入力できます。",
   "flows.actionInput.chat.meeting.propose.to.hint": "既定では開始時刻の 7 日後まで検索します。",
   "flows.actionInput.chat.meeting.vote.conversation.hint": "チャットスペースの ID を入力します。",
@@ -1024,7 +1355,8 @@ export default {
   "flows.actionInput.chat.meeting.vote.slot.hint": "投票する候補時間枠の番号を 0 から数えて入力します。",
   "flows.actionInput.chat.meeting.vote.vote.hint": "既定では賛成票を投じます。「いいえ」で投票を取り消します。",
   "flows.actionInput.chat.member.add.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.member.add.history.hint": "新メンバーに見せる過去のメッセージの範囲を選びます。直近の数件にも制限できます。",
+  "flows.actionInput.chat.member.add.history.hint":
+    "新メンバーに見せる過去のメッセージの範囲を選びます。直近の数件にも制限できます。",
   "flows.actionInput.chat.member.add.people.hint": "組織のメンバー一覧からユーザー ID を取得します。",
   "flows.actionInput.chat.member.list.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.member.remove.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
@@ -1036,40 +1368,58 @@ export default {
   "flows.actionInput.chat.message.cards.messages.label": "メッセージ ID の一覧",
   "flows.actionInput.chat.message.edit.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.message.edit.linkPreview.description.hint": "ページのメタデータの短い説明を入力できます。",
-  "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint": "あれば、ワークスペースにキャッシュしたラスター形式のファビコンのパスを入力します。",
-  "flows.actionInput.chat.message.edit.linkPreview.hint": "プレビューを更新するか null で削除します。省略時はリンクが同じなら保持し、変更時は再取得します。",
-  "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint": "ワークスペースのプレビュー画像の保存キーを入力します。",
+  "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint":
+    "あれば、ワークスペースにキャッシュしたラスター形式のファビコンのパスを入力します。",
+  "flows.actionInput.chat.message.edit.linkPreview.hint":
+    "プレビューを更新するか null で削除します。省略時はリンクが同じなら保持し、変更時は再取得します。",
+  "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint":
+    "ワークスペースのプレビュー画像の保存キーを入力します。",
   "flows.actionInput.chat.message.edit.linkPreview.siteName.hint": "外部ページのサイト名またはホスト名です。",
-  "flows.actionInput.chat.message.edit.linkPreview.title.hint": "Open Graph、Twitter カード、HTML の title タグから取得したページタイトルです。",
+  "flows.actionInput.chat.message.edit.linkPreview.title.hint":
+    "Open Graph、Twitter カード、HTML の title タグから取得したページタイトルです。",
   "flows.actionInput.chat.message.edit.linkPreview.url.hint": "プレビュー済みの外部 HTTPS URL です。",
-  "flows.actionInput.chat.message.edit.links.hint": "編集後に残すワークスペースのリンクは最大 5 件です。既定では本文から抽出します。",
-  "flows.actionInput.chat.message.edit.links.item.ref.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.chat.message.edit.links.hint":
+    "編集後に残すワークスペースのリンクは最大 5 件です。既定では本文から抽出します。",
+  "flows.actionInput.chat.message.edit.links.item.ref.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint": "リソース内の位置 ID を入力します。",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint": "メッセージ、コメント、行、ToDo などの位置の種類を選びます。",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint": "ディレクトリ項目または許可済みコネクタの ID を入力します。",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint": "人、グループ、メンバーのエージェント、許可済みコネクタ、公開済みスペースエージェントから選びます。",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint":
+    "メッセージ、コメント、行、ToDo などの位置の種類を選びます。",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint":
+    "ディレクトリ項目または許可済みコネクタの ID を入力します。",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint":
+    "人、グループ、メンバーのエージェント、許可済みコネクタ、公開済みスペースエージェントから選びます。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint": "メンションが行われたリソースを入力します。",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint": "リソースの種類を指定します（例：chat.conversation、drive.file）。",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint":
+    "リソースの種類を指定します（例：chat.conversation、drive.file）。",
   "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "自分の秘書にメンション",
   "flows.actionInput.chat.message.edit.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
-  "flows.actionInput.chat.message.forward.recipients.hint": "同じ送信先には一度だけ送ります。コピー設定は統一してください。",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint": "宛先の検索結果からメンバー、会話、送信先、外部の人の ID を取得します。",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint": "「Feishu の自分」など外部プラットフォームの自分宛ての送信先です。現在のアカウントの自分宛てなら空欄にします。",
+  "flows.actionInput.chat.message.forward.recipients.hint":
+    "同じ送信先には一度だけ送ります。コピー設定は統一してください。",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint":
+    "宛先の検索結果からメンバー、会話、送信先、外部の人の ID を取得します。",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint":
+    "「Feishu の自分」など外部プラットフォームの自分宛ての送信先です。現在のアカウントの自分宛てなら空欄にします。",
   "flows.actionInput.chat.message.get.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.message.get.forAssistant.hint": "読み取り後に権限と版を再確認し、自分がメンションされたか、返信済みかを返します。",
+  "flows.actionInput.chat.message.get.forAssistant.hint":
+    "読み取り後に権限と版を再確認し、自分がメンションされたか、返信済みかを返します。",
   "flows.actionInput.chat.message.get.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
   "flows.actionInput.chat.message.list.after.hint": "この位置より後のメッセージを読み取ります。",
   "flows.actionInput.chat.message.list.around.hint": "このメッセージの前後を読み取ります。",
   "flows.actionInput.chat.message.list.before.hint": "この位置より前のメッセージを読み取ります。",
   "flows.actionInput.chat.message.list.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.message.list.deferCards.hint": "メインタイムラインはまず読み込み待ちのファイルとワークスペースリンクの件数を返します。詳細は後で chat.message.cards から取得できます。",
+  "flows.actionInput.chat.message.list.deferCards.hint":
+    "メインタイムラインはまず読み込み待ちのファイルとワークスペースリンクの件数を返します。詳細は後で chat.message.cards から取得できます。",
   "flows.actionInput.chat.message.list.deferCards.label": "カードの読み込みを後回しにする",
   "flows.actionInput.chat.message.list.forAssistant.hint": "モデル用に読み取る場合は暗号化された会話を拒否します。",
-  "flows.actionInput.chat.message.list.knownVersions.hint": "カードの読み込みを遅らせて最新 50 件を取得する場合、初回は []、以後はローカルに保持した空でないバージョン番号を渡します。番号のない応答にはページ全体が含まれます。",
+  "flows.actionInput.chat.message.list.knownVersions.hint":
+    "カードの読み込みを遅らせて最新 50 件を取得する場合、初回は []、以後はローカルに保持した空でないバージョン番号を渡します。番号のない応答にはページ全体が含まれます。",
   "flows.actionInput.chat.message.list.knownVersions.label": "キャッシュ済みのメッセージのバージョン",
   "flows.actionInput.chat.message.list.thread.hint": "最初のメッセージを入力してスレッド全体を読み取ります。",
-  "flows.actionInput.chat.message.list.unreadOnly.hint": "未読メッセージとフォロー中のスレッドの未読返信のみを既読にせず読み取ります。スレッドとページ位置は省略します。",
-  "flows.actionInput.chat.message.list.windowToken.hint": "カードの読み込みを遅らせて最新 50 件を取得する場合、バージョン一覧の代わりにトークンを使えます。初回は空文字列、以後はキャッシュ済みメッセージのトークンを渡します。トークンがないか無効ならページ全体を返します。",
+  "flows.actionInput.chat.message.list.unreadOnly.hint":
+    "未読メッセージとフォロー中のスレッドの未読返信のみを既読にせず読み取ります。スレッドとページ位置は省略します。",
+  "flows.actionInput.chat.message.list.windowToken.hint":
+    "カードの読み込みを遅らせて最新 50 件を取得する場合、バージョン一覧の代わりにトークンを使えます。初回は空文字列、以後はキャッシュ済みメッセージのトークンを渡します。トークンがないか無効ならページ全体を返します。",
   "flows.actionInput.chat.message.list.windowToken.label": "メッセージキャッシュのトークン",
   "flows.actionInput.chat.message.locate.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.message.locate.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
@@ -1079,41 +1429,59 @@ export default {
   "flows.actionInput.chat.message.pin.note.hint": "固定する理由を簡潔に記入できます。",
   "flows.actionInput.chat.message.remove.conversation.hint": "会話 ID は任意です。既定ではメッセージから特定します。",
   "flows.actionInput.chat.message.remove.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
-  "flows.actionInput.chat.message.search.after.hint": "送信時刻の下限（含む）を Unix タイムスタンプのミリ秒で入力します。",
+  "flows.actionInput.chat.message.search.after.hint":
+    "送信時刻の下限（含む）を Unix タイムスタンプのミリ秒で入力します。",
   "flows.actionInput.chat.message.search.before.hint": "この時刻より前に送信されたメッセージだけを表示します。",
   "flows.actionInput.chat.message.search.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.message.search.cursor.hint": "前回の結果で返された続きの位置を入力します。",
-  "flows.actionInput.chat.message.search.groupBy.hint": "ページごとに先頭メッセージの重複を除き、一致した返信を添えます。以降のページは先頭メッセージ ID で統合します。",
+  "flows.actionInput.chat.message.search.groupBy.hint":
+    "ページごとに先頭メッセージの重複を除き、一致した返信を添えます。以降のページは先頭メッセージ ID で統合します。",
   "flows.actionInput.chat.message.search.query.hint": "検索語を入力します。種類だけで閲覧する場合は空欄にできます。",
   "flows.actionInput.chat.message.search.sender.hint": "このユーザーが送ったメッセージだけを表示します。",
   "flows.actionInput.chat.message.search.type.hint": "テキスト、画像、動画、リンク、ファイルで絞り込みます。",
-  "flows.actionInput.chat.message.send.clip.hint": "添付はアップロード済みの自撮り動画 1 件のみです。長さとサイズを指定し、送信者の動画メッセージ権限と時間制限を守ってください。",
+  "flows.actionInput.chat.message.send.clip.hint":
+    "添付はアップロード済みの自撮り動画 1 件のみです。長さとサイズを指定し、送信者の動画メッセージ権限と時間制限を守ってください。",
   "flows.actionInput.chat.message.send.clip.label": "動画メッセージ",
   "flows.actionInput.chat.message.send.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.message.send.everyone.hint": "本文で @all を使って全員にメンションするのと同じです。",
-  "flows.actionInput.chat.message.send.expectedUser.hint": "作成後にログイン中のユーザーが変わった場合は送信を拒否します。",
+  "flows.actionInput.chat.message.send.expectedUser.hint":
+    "作成後にログイン中のユーザーが変わった場合は送信を拒否します。",
   "flows.actionInput.chat.message.send.expectedWorkspace.hint": "作成後に現在の組織が変わった場合は送信を拒否します。",
   "flows.actionInput.chat.message.send.files.hint": "ファイル一覧から自分が開けるドライブのファイル ID を選びます。",
-  "flows.actionInput.chat.message.send.id.hint": "英数字、ハイフン、アンダースコアで 8～64 文字にします。再試行時は同じ ID で重複送信を防ぎます。",
+  "flows.actionInput.chat.message.send.id.hint":
+    "英数字、ハイフン、アンダースコアで 8～64 文字にします。再試行時は同じ ID で重複送信を防ぎます。",
   "flows.actionInput.chat.message.send.linkPreview.description.hint": "ページのメタデータの短い説明を入力できます。",
-  "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint": "あれば、ワークスペースにキャッシュしたラスター形式のファビコンのパスを入力します。",
-  "flows.actionInput.chat.message.send.linkPreview.hint": "外部 HTTPS リンクのプレビューを添付できます。送信前に削除した場合は null を指定します。",
-  "flows.actionInput.chat.message.send.linkPreview.imageKey.hint": "ワークスペースのプレビュー画像の保存キーを入力します。",
+  "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint":
+    "あれば、ワークスペースにキャッシュしたラスター形式のファビコンのパスを入力します。",
+  "flows.actionInput.chat.message.send.linkPreview.hint":
+    "外部 HTTPS リンクのプレビューを添付できます。送信前に削除した場合は null を指定します。",
+  "flows.actionInput.chat.message.send.linkPreview.imageKey.hint":
+    "ワークスペースのプレビュー画像の保存キーを入力します。",
   "flows.actionInput.chat.message.send.linkPreview.siteName.hint": "外部ページのサイト名またはホスト名です。",
-  "flows.actionInput.chat.message.send.linkPreview.title.hint": "Open Graph、Twitter カード、HTML の title タグから取得したページタイトルです。",
+  "flows.actionInput.chat.message.send.linkPreview.title.hint":
+    "Open Graph、Twitter カード、HTML の title タグから取得したページタイトルです。",
   "flows.actionInput.chat.message.send.linkPreview.url.hint": "プレビュー済みの外部 HTTPS URL です。",
-  "flows.actionInput.chat.message.send.links.hint": "ワークスペースのリソースリンクをカードで添付します。サーバーで再解析して最大 5 件を保持し、省略時は本文から抽出します。",
-  "flows.actionInput.chat.message.send.links.item.ref.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
-  "flows.actionInput.chat.message.send.meeting.hint": "会議のタイトルと参加リンクを入力します。日時と議題も追加できます。",
+  "flows.actionInput.chat.message.send.links.hint":
+    "ワークスペースのリソースリンクをカードで添付します。サーバーで再解析して最大 5 件を保持し、省略時は本文から抽出します。",
+  "flows.actionInput.chat.message.send.links.item.ref.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.chat.message.send.meeting.hint":
+    "会議のタイトルと参加リンクを入力します。日時と議題も追加できます。",
   "flows.actionInput.chat.message.send.mentions.item.ref.anchor.id.hint": "リソース内の位置 ID を入力します。",
-  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint": "メッセージ、コメント、行、ToDo などの位置の種類を選びます。",
-  "flows.actionInput.chat.message.send.mentions.item.ref.id.hint": "ディレクトリ項目または許可済みコネクタの ID を入力します。",
-  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint": "人、グループ、メンバーのエージェント、許可済みコネクタ、公開済みスペースエージェントから選びます。",
+  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint":
+    "メッセージ、コメント、行、ToDo などの位置の種類を選びます。",
+  "flows.actionInput.chat.message.send.mentions.item.ref.id.hint":
+    "ディレクトリ項目または許可済みコネクタの ID を入力します。",
+  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint":
+    "人、グループ、メンバーのエージェント、許可済みコネクタ、公開済みスペースエージェントから選びます。",
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint": "メンションが行われたリソースを入力します。",
-  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint": "リソースの種類を指定します（例：chat.conversation、drive.file）。",
+  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint":
+    "リソースの種類を指定します（例：chat.conversation、drive.file）。",
   "flows.actionInput.chat.message.send.mentions.item.secretary.label": "自分の秘書にメンション",
-  "flows.actionInput.chat.message.send.quote.hint": "この会話で読めるメッセージを引用できます。引用だけではスレッドは作成されません。",
-  "flows.actionInput.chat.message.send.share.hint": "投稿時に会話でファイルを共有します。メンバーは参加中のみ閲覧または編集できます。",
+  "flows.actionInput.chat.message.send.quote.hint":
+    "この会話で読めるメッセージを引用できます。引用だけではスレッドは作成されません。",
+  "flows.actionInput.chat.message.send.share.hint":
+    "投稿時に会話でファイルを共有します。メンバーは参加中のみ閲覧または編集できます。",
   "flows.actionInput.chat.message.send.thread.hint": "返信先スレッドの最初のメッセージを入力します。",
   "flows.actionInput.chat.message.star.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.message.star.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
@@ -1127,9 +1495,11 @@ export default {
   "flows.actionInput.chat.message.unstar.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
   "flows.actionInput.chat.notification.get.notification.hint": "通知 ID を入力します。",
   "flows.actionInput.chat.pin.list.conversation.hint": "会話 ID を入力します。",
-  "flows.actionInput.chat.poll.create.anonymous.hint": "有効にすると投票と投票者を関連付けず、誰にも投票者がわかりません。既定は無効です。",
+  "flows.actionInput.chat.poll.create.anonymous.hint":
+    "有効にすると投票と投票者を関連付けず、誰にも投票者がわかりません。既定は無効です。",
   "flows.actionInput.chat.poll.create.closeInMinutes.hint": "今から投票を自動終了するまでの分数を設定できます。",
-  "flows.actionInput.chat.poll.create.closesAt.hint": "投票を自動終了して結果を公開する時刻を ISO 8601 形式で指定できます。",
+  "flows.actionInput.chat.poll.create.closesAt.hint":
+    "投票を自動終了して結果を公開する時刻を ISO 8601 形式で指定できます。",
   "flows.actionInput.chat.poll.create.conversation.hint": "会話またはスペースの ID を入力します。",
   "flows.actionInput.chat.poll.create.multiple.hint": "既定は単一選択です。有効にすると複数選択できます。",
   "flows.actionInput.chat.poll.create.options.hint": "異なる選択肢を 2～10 個入力します。",
@@ -1139,91 +1509,118 @@ export default {
   "flows.actionInput.chat.poll.list.state.option.open": "受付中",
   "flows.actionInput.chat.poll.vote.options.hint": "選択した項目の番号を 0 から数えて入力します。",
   "flows.actionInput.chat.poll.vote.poll.hint": "投票 ID を入力します。",
-  "flows.actionInput.chat.preference.update.blocked.hint": "個別の会話の相手をブロックまたは解除します。ブロックすると DM のやり取りができなくなり、共通のスペースで相手の投稿が折りたたまれます。",
+  "flows.actionInput.chat.preference.update.blocked.hint":
+    "個別の会話の相手をブロックまたは解除します。ブロックすると DM のやり取りができなくなり、共通のスペースで相手の投稿が折りたたまれます。",
   "flows.actionInput.chat.preference.update.blocked.label": "相手をブロック",
   "flows.actionInput.chat.preference.update.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint": "Unix ミリ秒タイムスタンプまで一時停止します。null で選択中のレベルに戻ります。",
+  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint":
+    "Unix ミリ秒タイムスタンプまで一時停止します。null で選択中のレベルに戻ります。",
   "flows.actionInput.chat.preference.update.hidden.hint": "履歴を残したまま個別の会話を非表示または再表示にします。",
   "flows.actionInput.chat.preference.update.muted.hint": "会話の通知をミュートまたは解除します。",
   "flows.actionInput.chat.preference.update.notify.hint": "会話の通知レベルを選びます。",
-  "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint": "自分が送信する外部 HTTPS リンクのプレビューを生成するか指定します。",
-  "flows.actionInput.chat.preference.update.pausedUntil.hint": "ミュート終了の Unix タイムスタンプをミリ秒で入力します。null で通知を再開します。",
+  "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint":
+    "自分が送信する外部 HTTPS リンクのプレビューを生成するか指定します。",
+  "flows.actionInput.chat.preference.update.pausedUntil.hint":
+    "ミュート終了の Unix タイムスタンプをミリ秒で入力します。null で通知を再開します。",
   "flows.actionInput.chat.preference.update.pinned.hint": "スターとは別に、会話を先頭に固定または解除します。",
-  "flows.actionInput.chat.preference.update.quickReactions.hint": "最近使ったクイックリアクションの絵文字を最大 3 件、デバイス間で保存します。",
-  "flows.actionInput.chat.preference.update.readReceipts.hint": "メッセージを閲覧できる人に既読を共有します。組織が選択を許可していれば既定で有効です。",
+  "flows.actionInput.chat.preference.update.quickReactions.hint":
+    "最近使ったクイックリアクションの絵文字を最大 3 件、デバイス間で保存します。",
+  "flows.actionInput.chat.preference.update.readReceipts.hint":
+    "メッセージを閲覧できる人に既読を共有します。組織が選択を許可していれば既定で有効です。",
   "flows.actionInput.chat.preference.update.starred.hint": "会話のスターを付け外しします。",
   "flows.actionInput.chat.reaction.add.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.reaction.add.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
   "flows.actionInput.chat.reaction.remove.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.reaction.remove.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
-  "flows.actionInput.chat.read.mark.all.hint": "全スレッドも既読にします。有効にしたらスレッドとメッセージは空欄にします。",
+  "flows.actionInput.chat.read.mark.all.hint":
+    "全スレッドも既読にします。有効にしたらスレッドとメッセージは空欄にします。",
   "flows.actionInput.chat.read.mark.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.read.mark.message.hint": "このメッセージまで既読にします。既定は最新メッセージです。",
   "flows.actionInput.chat.read.mark.thread.hint": "既読にするスレッドの最初のメッセージを入力します。",
-  "flows.actionInput.chat.receipt.list.after.hint": "前のグループ既読確認ページから返された次ページのカーソルを入力します。",
+  "flows.actionInput.chat.receipt.list.after.hint":
+    "前のグループ既読確認ページから返された次ページのカーソルを入力します。",
   "flows.actionInput.chat.receipt.list.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.receipt.list.messages.hint": "既読者一覧にはグループメッセージを 1 件指定します。件数や状態には同じ会話で自分が送ったメッセージを最大 100 件指定できます。",
+  "flows.actionInput.chat.receipt.list.messages.hint":
+    "既読者一覧にはグループメッセージを 1 件指定します。件数や状態には同じ会話で自分が送ったメッセージを最大 100 件指定できます。",
   "flows.actionInput.chat.receipt.list.messages.itemHint": "メッセージ一覧からメッセージ ID を取得します。",
-  "flows.actionInput.chat.receipt.list.status.hint": "既読情報を共有するメンバーを既読・未読別に表示します。最初のページに両方の人数を含めます。未読は既読情報の共有がまだないことを示します。",
+  "flows.actionInput.chat.receipt.list.status.hint":
+    "既読情報を共有するメンバーを既読・未読別に表示します。最初のページに両方の人数を含めます。未読は既読情報の共有がまだないことを示します。",
   "flows.actionInput.chat.receipt.list.status.option.read": "既読",
-  "flows.actionInput.chat.receipt.list.summary.hint": "自分が送ったグループメッセージの件数のみを返します。ページ位置は省略します。",
-  "flows.actionInput.chat.recipient.search.from.hint": "元の会話を入力します。そのルールに応じて選べる宛先を表示します。",
+  "flows.actionInput.chat.receipt.list.summary.hint":
+    "自分が送ったグループメッセージの件数のみを返します。ページ位置は省略します。",
+  "flows.actionInput.chat.recipient.search.from.hint":
+    "元の会話を入力します。そのルールに応じて選べる宛先を表示します。",
   "flows.actionInput.chat.recipient.search.from.label": "転送元の会話",
   "flows.actionInput.chat.recipient.search.kinds.hint": "ここで受け付ける対象の種類を選びます。既定はすべてです。",
   "flows.actionInput.chat.recipient.search.limit.hint": "返す件数の上限です。既定は 20 件です。",
   "flows.actionInput.chat.recipient.search.meName.hint": "検索用に「自分」など現在の言語で自分を指す名前を入力します。",
-  "flows.actionInput.chat.recipient.search.message.hint": "元の会話の転送対象メッセージを入力します。外部から中継されたメッセージの外部転送先は元のプラットフォームのみです。",
-  "flows.actionInput.chat.recipient.search.purpose.hint": "既定は転送です。ルールには自分が管理する元の会話が必要です。ルールと共有フローでは自分を選べません。",
+  "flows.actionInput.chat.recipient.search.message.hint":
+    "元の会話の転送対象メッセージを入力します。外部から中継されたメッセージの外部転送先は元のプラットフォームのみです。",
+  "flows.actionInput.chat.recipient.search.purpose.hint":
+    "既定は転送です。ルールには自分が管理する元の会話が必要です。ルールと共有フローでは自分を選べません。",
   "flows.actionInput.chat.recipient.search.query.hint": "空欄なら自分と最近の会話を表示します。",
   "flows.actionInput.chat.recipient.search.shared.hint": "組織の共有フローでは固定の宛先が必要です。自分は選べません。",
   "flows.actionInput.chat.section.assign.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.section.assign.section.hint": "移動先のカスタムセクション ID を入力します。null で既定のセクションに戻します。",
+  "flows.actionInput.chat.section.assign.section.hint":
+    "移動先のカスタムセクション ID を入力します。null で既定のセクションに戻します。",
   "flows.actionInput.chat.section.create.name.hint": "セクションの表示名を入力します。",
-  "flows.actionInput.chat.section.delete.section.hint": "セクション一覧または作成結果から自分のサイドバーのセクション ID を取得します。",
+  "flows.actionInput.chat.section.delete.section.hint":
+    "セクション一覧または作成結果から自分のサイドバーのセクション ID を取得します。",
   "flows.actionInput.chat.section.reorder.sections.hint": "表示順にセクション ID を入力します。",
   "flows.actionInput.chat.section.update.collapsed.hint": "サイドバーでセクションを折りたたむか指定します。",
   "flows.actionInput.chat.section.update.name.hint": "新しいセクション名を入力します。",
-  "flows.actionInput.chat.section.update.section.hint": "セクション一覧または作成結果から自分のサイドバーのセクション ID を取得します。",
+  "flows.actionInput.chat.section.update.section.hint":
+    "セクション一覧または作成結果から自分のサイドバーのセクション ID を取得します。",
   "flows.actionInput.chat.spacegroup.apply.add.hint": "連携後、グループの新メンバーを自動で招待します。",
   "flows.actionInput.chat.spacegroup.apply.add.label": "グループの新しいメンバーを自動的に招待",
-  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint": "プレビューの削除と取り消しの一覧を確認してから確定します。",
+  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint":
+    "プレビューの削除と取り消しの一覧を確認してから確定します。",
   "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label": "メンバーの削除または招待の取り消しを確認",
-  "flows.actionInput.chat.spacegroup.apply.conversation.hint": "管理している既存のスペース ID を入力します。新規作成時は空欄にします。",
+  "flows.actionInput.chat.spacegroup.apply.conversation.hint":
+    "管理している既存のスペース ID を入力します。新規作成時は空欄にします。",
   "flows.actionInput.chat.spacegroup.apply.groupId.hint": "自分が管理する共同作業グループの ID を入力します。",
   "flows.actionInput.chat.spacegroup.apply.mode.label": "メンバーの同期方法",
   "flows.actionInput.chat.spacegroup.apply.mode.option.incremental": "他のメンバーを保持",
   "flows.actionInput.chat.spacegroup.apply.mode.option.strict": "グループのメンバーのみ",
   "flows.actionInput.chat.spacegroup.apply.mode.option.unlink": "リンク解除",
   "flows.actionInput.chat.spacegroup.apply.name.hint": "作成するスペースの名前を入力します。",
-  "flows.actionInput.chat.spacegroup.apply.remove.hint": "グループを抜けたメンバーは、他の参加経路がない場合のみ自動的にスペースから削除します。",
+  "flows.actionInput.chat.spacegroup.apply.remove.hint":
+    "グループを抜けたメンバーは、他の参加経路がない場合のみ自動的にスペースから削除します。",
   "flows.actionInput.chat.spacegroup.apply.token.hint": "今回の同期プレビューで返されたトークンを使います。",
   "flows.actionInput.chat.spacegroup.list.groupId.hint": "自分が管理する共同作業グループの ID を入力します。",
   "flows.actionInput.chat.spacegroup.preview.add.hint": "連携後、グループの新メンバーを自動で招待します。",
   "flows.actionInput.chat.spacegroup.preview.add.label": "グループの新しいメンバーを自動的に招待",
-  "flows.actionInput.chat.spacegroup.preview.conversation.hint": "管理している既存のスペース ID を入力します。新規作成時は空欄にします。",
+  "flows.actionInput.chat.spacegroup.preview.conversation.hint":
+    "管理している既存のスペース ID を入力します。新規作成時は空欄にします。",
   "flows.actionInput.chat.spacegroup.preview.groupId.hint": "自分が管理する共同作業グループの ID を入力します。",
   "flows.actionInput.chat.spacegroup.preview.mode.label": "メンバーの同期方法",
   "flows.actionInput.chat.spacegroup.preview.mode.option.incremental": "他のメンバーを保持",
   "flows.actionInput.chat.spacegroup.preview.mode.option.strict": "グループのメンバーのみ",
   "flows.actionInput.chat.spacegroup.preview.mode.option.unlink": "リンク解除",
   "flows.actionInput.chat.spacegroup.preview.name.hint": "作成するスペースの名前を入力します。",
-  "flows.actionInput.chat.spacegroup.preview.remove.hint": "グループを抜けたメンバーは、他の参加経路がない場合のみ自動的にスペースから削除します。",
+  "flows.actionInput.chat.spacegroup.preview.remove.hint":
+    "グループを抜けたメンバーは、他の参加経路がない場合のみ自動的にスペースから削除します。",
   "flows.actionInput.chat.standup.compile.round.hint": "スタンドアップの回の ID を指定できます。既定は直近の回です。",
   "flows.actionInput.chat.standup.run.date.hint": "形式は YYYY-MM-DD、既定はスタンドアップのタイムゾーンでの今日です。",
-  "flows.actionInput.chat.standup.set.businessCalendar.hint": "営業日と休日の判定に使う営業カレンダーの ID を指定できます。",
-  "flows.actionInput.chat.standup.set.cutoffMinutes.hint": "開始から回答のまとめを投稿するまでの分数です。既定は 60 分です。",
+  "flows.actionInput.chat.standup.set.businessCalendar.hint":
+    "営業日と休日の判定に使う営業カレンダーの ID を指定できます。",
+  "flows.actionInput.chat.standup.set.cutoffMinutes.hint":
+    "開始から回答のまとめを投稿するまでの分数です。既定は 60 分です。",
   "flows.actionInput.chat.standup.set.enabled.hint": "スペースで営業日に毎日スタンドアップを実施するか指定します。",
   "flows.actionInput.chat.standup.set.participants.hint": "空欄ならゲスト以外の有効なスペースメンバー全員です。",
   "flows.actionInput.chat.standup.set.questions.hint": "営業日ごとに尋ねる質問を入力します。",
-  "flows.actionInput.chat.standup.set.remindAfterMinutes.hint": "開始から未回答者に一度だけリマインダーを送るまでの分数です。",
+  "flows.actionInput.chat.standup.set.remindAfterMinutes.hint":
+    "開始から未回答者に一度だけリマインダーを送るまでの分数です。",
   "flows.actionInput.chat.standup.set.time.hint": "現地時刻を 24 時間制の HH:MM で入力します。既定は 09:30 です。",
   "flows.actionInput.chat.standup.set.timeZone.hint": "IANA タイムゾーンを変更できます。",
   "flows.actionInput.chat.standup.submit.blockers.hint": "スタンドアップの要約で強調する障害を入力できます。",
-  "flows.actionInput.chat.standup.submit.round.hint": "スタンドアップの回の ID を指定できます。既定は回答を収集中の回です。",
+  "flows.actionInput.chat.standup.submit.round.hint":
+    "スタンドアップの回の ID を指定できます。既定は回答を収集中の回です。",
   "flows.actionInput.chat.starred.list.cursor.hint": "前回のスター付きメッセージの検索で返されたカーソルを入力します。",
   "flows.actionInput.chat.starred.list.limit.hint": "既定ではスター付きメッセージを最大 50 件返します。",
   "flows.actionInput.chat.summary.create.conversation.hint": "要約する会話の ID です。",
-  "flows.actionInput.chat.summary.create.includeFiles.hint": "既定では自分が開けるドライブの添付ファイルを読み取って要約します。",
+  "flows.actionInput.chat.summary.create.includeFiles.hint":
+    "既定では自分が開けるドライブの添付ファイルを読み取って要約します。",
   "flows.actionInput.chat.summary.create.limit.hint": "既定では最新のメッセージを最大 50 件要約します。",
   "flows.actionInput.chat.summary.create.thread.hint": "最初のメッセージ ID を指定すると該当スレッドだけを要約します。",
   "flows.actionInput.chat.survey.create.anonymous.hint": "既定では回答者の身元やタイムスタンプを保存しません。",
@@ -1231,40 +1628,56 @@ export default {
   "flows.actionInput.chat.survey.list.state.option.open": "受付中",
   "flows.actionInput.chat.thread.follow.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.thread.follow.thread.hint": "スレッドの最初のメッセージを入力します。",
-  "flows.actionInput.chat.thread.list.before.hint": "会話の全スレッドを表示する際、前回の返信位置より前の結果を取得します。",
+  "flows.actionInput.chat.thread.list.before.hint":
+    "会話の全スレッドを表示する際、前回の返信位置より前の結果を取得します。",
   "flows.actionInput.chat.thread.list.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.thread.list.followedFirst.hint": "フォロー中のスレッドを先にページ分割なしでプレビューします。",
-  "flows.actionInput.chat.thread.list.includeLatestReply.hint": "会話を指定すると、各スレッドで自分が閲覧できる最新の返信のプレビューを返します。",
+  "flows.actionInput.chat.thread.list.followedFirst.hint":
+    "フォロー中のスレッドを先にページ分割なしでプレビューします。",
+  "flows.actionInput.chat.thread.list.includeLatestReply.hint":
+    "会話を指定すると、各スレッドで自分が閲覧できる最新の返信のプレビューを返します。",
   "flows.actionInput.chat.thread.resolve.conversation.hint": "スペースの会話 ID を入力します。",
   "flows.actionInput.chat.thread.resolve.thread.hint": "スレッドの最初のメッセージを入力します。",
   "flows.actionInput.chat.todos.board.conversation.hint": "スペースの会話 ID を入力します。",
   "flows.actionInput.chat.todos.preferences.set.conversation.hint": "スペースの会話 ID を入力します。",
-  "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint": "「はい」で個別に、「いいえ」で元のスレッドに通知します。",
-  "flows.actionInput.chat.unread.get.includeMessages.hint": "ミュートしていない各会話のメインタイムラインの未読メッセージを含めます。",
+  "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint":
+    "「はい」で個別に、「いいえ」で元のスレッドに通知します。",
+  "flows.actionInput.chat.unread.get.includeMessages.hint":
+    "ミュートしていない各会話のメインタイムラインの未読メッセージを含めます。",
   "flows.actionInput.chat.unread.mark.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.unread.mark.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
-  "flows.actionInput.chat.unread.mark.thread.hint": "返信を未読にする際、先頭メッセージを指定できます。既定ではメッセージから特定します。",
+  "flows.actionInput.chat.unread.mark.thread.hint":
+    "返信を未読にする際、先頭メッセージを指定できます。既定ではメッセージから特定します。",
   "flows.actionInput.chat.upload.prepare.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.voice.get.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
   "flows.actionInput.chat.voice.get.message.hint": "メッセージ一覧からメッセージ ID を取得します。",
   "flows.actionInput.chat.voice.send.audio.hint": "Base64 でエンコードした録音を入力します。",
   "flows.actionInput.chat.voice.send.conversation.hint": "会話一覧または作成結果から会話 ID を取得します。",
-  "flows.actionInput.chat.voice.send.id.hint": "英数字、ハイフン、アンダースコアで 8～64 文字にします。再試行時は同じ ID で重複送信を防ぎます。",
+  "flows.actionInput.chat.voice.send.id.hint":
+    "英数字、ハイフン、アンダースコアで 8～64 文字にします。再試行時は同じ ID で重複送信を防ぎます。",
   "flows.actionInput.chat.voice.send.language.hint": "文字起こし用に録音の言語タグを入力します（例：en-US）。",
-  "flows.actionInput.chat.voice.send.mediaType.hint": "WAV、OGG、WebM、MP4、MPEG 音声を使用できます。16 ビット PCM の WAV はすべての音声モデルに対応します。",
-  "flows.actionInput.chat.voice.send.quote.hint": "この会話で読めるメッセージを引用できます。引用だけではスレッドは作成されません。",
+  "flows.actionInput.chat.voice.send.mediaType.hint":
+    "WAV、OGG、WebM、MP4、MPEG 音声を使用できます。16 ビット PCM の WAV はすべての音声モデルに対応します。",
+  "flows.actionInput.chat.voice.send.quote.hint":
+    "この会話で読めるメッセージを引用できます。引用だけではスレッドは作成されません。",
   "flows.actionInput.chat.voice.send.seconds.hint": "WAV の長さは自動で読み取り、他の形式では入力値を使います。",
   "flows.actionInput.chat.voice.send.thread.hint": "返信先スレッドの最初のメッセージを入力します。",
-  "flows.actionInput.chat.voice.send.waveform.hint": "音量の推移を 0～1024 の値で入力します。64 個を超える場合は 64 個に縮約します。",
-  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint": "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
-  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint": "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
-  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint": "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
-  "flows.actionInput.contacts.contact.create.contact.name.language.hint": "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
+  "flows.actionInput.chat.voice.send.waveform.hint":
+    "音量の推移を 0～1024 の値で入力します。64 個を超える場合は 64 個に縮約します。",
+  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint":
+    "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
+  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint":
+    "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
+  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint":
+    "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
+  "flows.actionInput.contacts.contact.create.contact.name.language.hint":
+    "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
   "flows.actionInput.contacts.contact.hide.expectedVersion.label": "確認済みの連絡先のバージョン",
   "flows.actionInput.contacts.contact.hide.id.label": "連絡先 ID",
   "flows.actionInput.contacts.contact.merge.keep.label": "保持する連絡先",
-  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint": "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
-  "flows.actionInput.contacts.contact.update.contact.name.language.hint": "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
+  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint":
+    "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
+  "flows.actionInput.contacts.contact.update.contact.name.language.hint":
+    "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
   "flows.actionInput.contacts.trash.change.action.option.recover": "連絡先を復元",
   "flows.actionInput.contacts.trash.change.action.option.undo": "削除または統合を元に戻す",
   "flows.actionInput.copilot.agent.face.face.color.hint": "本体の色を選びます。",
@@ -1272,53 +1685,77 @@ export default {
   "flows.actionInput.copilot.agent.face.face.hint": "エージェントの別の外見を保存せずにプレビューできます。",
   "flows.actionInput.copilot.agent.face.face.shape.hint": "ワークスペースで用意された形から選びます。",
   "flows.actionInput.copilot.agent.face.mood.hint": "既定はニュートラルな表情です。",
-  "flows.actionInput.copilot.agent.face.size.hint": "幅と高さをピクセルで入力します。空欄なら SVG がコンテナに合わせて拡縮します。",
+  "flows.actionInput.copilot.agent.face.size.hint":
+    "幅と高さをピクセルで入力します。空欄なら SVG がコンテナに合わせて拡縮します。",
   "flows.actionInput.copilot.agent.face.state.hint": "既定は待機状態です。",
-  "flows.actionInput.copilot.agent.step.data.hint": "前のステップの出力など、エージェントが使うデータです。指示としては扱いません。",
-  "flows.actionInput.copilot.agent.step.maxCalls.hint": "モデルの最大呼び出し回数です。組織の copilot.maxTurns が既定値で、これを超えることはできません。",
-  "flows.actionInput.copilot.agent.step.output.hint": "回答の JSON Schema オブジェクトを入力し、フィールド型、必須項目、配列長などの制約を宣言します。",
-  "flows.actionInput.copilot.agent.step.task.hint": "「シートとスレッドを基に、タイトルと 3 つの要点で週報を作る」などエージェントの仕事を記述します。",
+  "flows.actionInput.copilot.agent.step.data.hint":
+    "前のステップの出力など、エージェントが使うデータです。指示としては扱いません。",
+  "flows.actionInput.copilot.agent.step.maxCalls.hint":
+    "モデルの最大呼び出し回数です。組織の copilot.maxTurns が既定値で、これを超えることはできません。",
+  "flows.actionInput.copilot.agent.step.output.hint":
+    "回答の JSON Schema オブジェクトを入力し、フィールド型、必須項目、配列長などの制約を宣言します。",
+  "flows.actionInput.copilot.agent.step.task.hint":
+    "「シートとスレッドを基に、タイトルと 3 つの要点で週報を作る」などエージェントの仕事を記述します。",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "エージェントの既定の実行上限は 120 秒です。",
-  "flows.actionInput.copilot.agent.step.tools.hint": "エージェントが呼び出せる操作を ID で列挙します。一覧外の操作は使えません。",
+  "flows.actionInput.copilot.agent.step.tools.hint":
+    "エージェントが呼び出せる操作を ID で列挙します。一覧外の操作は使えません。",
   "flows.actionInput.copilot.agent.stop.all.hint": "管理者は組織の全エージェントを選べます。",
-  "flows.actionInput.copilot.agent.stop.person.hint": "管理者は他の人のエージェントを指定できます。既定は自分のものです。",
-  "flows.actionInput.copilot.agent.wake.task.hint": "「Acme との会議用に概要資料を作成」など、エージェントに任せる作業を自然な言葉で記述します。",
+  "flows.actionInput.copilot.agent.stop.person.hint":
+    "管理者は他の人のエージェントを指定できます。既定は自分のものです。",
+  "flows.actionInput.copilot.agent.wake.task.hint":
+    "「Acme との会議用に概要資料を作成」など、エージェントに任せる作業を自然な言葉で記述します。",
   "flows.actionInput.copilot.briefing.daily.day.hint": "日付を YYYY-MM-DD 形式で入力します。既定は UTC の今日です。",
   "flows.actionInput.copilot.briefing.daily.refresh.hint": "今日のブリーフィングがあっても再生成します。",
   "flows.actionInput.copilot.briefing.daily.voice.hint": "音声モデルのボイス名を入力できます。",
   "flows.actionInput.copilot.briefing.list.limit.hint": "既定ではブリーフィングを最大 10 件返します。",
-  "flows.actionInput.copilot.context.resolve.context.adminContext.hint": "管理コンソールの現在のページと、選択したプリンシパル、設定、インシデント、アラート、行の情報を入力します。",
-  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
-  "flows.actionInput.copilot.context.resolve.context.hint": "アプリのコンテキストプロトコルに従い、現在開いている内容を入力します。サーバーで再検証します。",
-  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
+    "管理コンソールの現在のページと、選択したプリンシパル、設定、インシデント、アラート、行の情報を入力します。",
+  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.copilot.context.resolve.context.hint":
+    "アプリのコンテキストプロトコルに従い、現在開いている内容を入力します。サーバーで再検証します。",
+  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
   "flows.actionInput.copilot.context.resolve.context.schemaVersion.option.1": "バージョン 1",
   "flows.actionInput.copilot.context.resolve.context.selection.hint": "元のアプリの形式で選択範囲を入力します。",
-  "flows.actionInput.copilot.context.resolve.context.viewState.hint": "元のアプリの形式で現在の画面の内容を入力します。",
-  "flows.actionInput.copilot.deck.create.apply.hint": "既定ではファイルを作成します。「いいえ」でアウトラインのみを返します。",
-  "flows.actionInput.copilot.deck.create.connectorIds.hint": "背景情報の取得元となる CRM またはコードコネクタの ID を指定できます。",
+  "flows.actionInput.copilot.context.resolve.context.viewState.hint":
+    "元のアプリの形式で現在の画面の内容を入力します。",
+  "flows.actionInput.copilot.deck.create.apply.hint":
+    "既定ではファイルを作成します。「いいえ」でアウトラインのみを返します。",
+  "flows.actionInput.copilot.deck.create.connectorIds.hint":
+    "背景情報の取得元となる CRM またはコードコネクタの ID を指定できます。",
   "flows.actionInput.copilot.deck.create.folderId.hint": "プレゼンテーションの作成先フォルダ ID を指定できます。",
   "flows.actionInput.copilot.deck.create.instructions.hint": "プレゼンテーションに含める内容を説明します。",
   "flows.actionInput.copilot.deck.create.name.hint": "新しいプレゼンテーションのファイル名を指定できます。",
-  "flows.actionInput.copilot.deck.create.outline.hint": "確認済みのアウトラインを指定して、そのまま適用または調整できます。",
+  "flows.actionInput.copilot.deck.create.outline.hint":
+    "確認済みのアウトラインを指定して、そのまま適用または調整できます。",
   "flows.actionInput.copilot.deck.create.sources.hint": "自分の権限で読み込むソースファイルの ID を指定できます。",
-  "flows.actionInput.copilot.feedback.candidates.decide.decision.hint": "候補をリプレイ評価セットに追加するか見送るか選びます。",
-  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint": "以降のリリースのリプレイで満たすべき期待トークンまたは指針を入力できます。",
-  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint": "評価候補のフィードバックレコード ID を入力します。",
+  "flows.actionInput.copilot.feedback.candidates.decide.decision.hint":
+    "候補をリプレイ評価セットに追加するか見送るか選びます。",
+  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
+    "以降のリリースのリプレイで満たすべき期待トークンまたは指針を入力できます。",
+  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint":
+    "評価候補のフィードバックレコード ID を入力します。",
   "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "返す候補事例数の上限です。",
   "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "スキル ID で絞り込めます。",
-  "flows.actionInput.copilot.feedback.candidates.list.state.hint": "候補の状態で絞り込みます。既定では提案済みのみです。",
+  "flows.actionInput.copilot.feedback.candidates.list.state.hint":
+    "候補の状態で絞り込みます。既定では提案済みのみです。",
   "flows.actionInput.copilot.feedback.candidates.list.taskId.hint": "AI タスク ID で絞り込めます。",
   "flows.actionInput.copilot.feedback.delete.id.hint": "削除する自分のフィードバックのレコード ID を入力します。",
-  "flows.actionInput.copilot.feedback.list.includeImplicit.hint": "自分について記録されたレベル 1 の暗黙的フィードバック信号も含めます。",
+  "flows.actionInput.copilot.feedback.list.includeImplicit.hint":
+    "自分について記録されたレベル 1 の暗黙的フィードバック信号も含めます。",
   "flows.actionInput.copilot.feedback.list.limit.hint": "返すフィードバックの最大件数です。",
-  "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint": "この人を対象とするレベル 3 のフィードバック依頼を許可するか指定します。",
+  "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint":
+    "この人を対象とするレベル 3 のフィードバック依頼を許可するか指定します。",
   "flows.actionInput.copilot.feedback.signal.app.hint": "元のアプリの ID を入力できます。",
   "flows.actionInput.copilot.feedback.signal.channel.hint": "フィードバックの送信経路です。",
   "flows.actionInput.copilot.feedback.signal.channel.label": "フィードバック チャネル",
   "flows.actionInput.copilot.feedback.signal.outputId.hint": "AI 出力の ID を入力します。",
   "flows.actionInput.copilot.feedback.signal.outputKind.hint": "評価または信号を記録する AI 出力の種類です。",
-  "flows.actionInput.copilot.feedback.signal.signal.hint": "日常業務で観測された暗黙的なフィードバック信号を入力します。",
-  "flows.actionInput.copilot.feedback.stats.departmentId.hint": "部門 ID で絞り込めます。人数が不足する場合は結果を非表示にします。",
+  "flows.actionInput.copilot.feedback.signal.signal.hint":
+    "日常業務で観測された暗黙的なフィードバック信号を入力します。",
+  "flows.actionInput.copilot.feedback.stats.departmentId.hint":
+    "部門 ID で絞り込めます。人数が不足する場合は結果を非表示にします。",
   "flows.actionInput.copilot.feedback.stats.from.hint": "開始時刻を含みます。Unix タイムスタンプをミリ秒で指定します。",
   "flows.actionInput.copilot.feedback.stats.releaseId.hint": "AI リリース ID で絞り込めます。",
   "flows.actionInput.copilot.feedback.stats.requestId.hint": "レベル 3 のフィードバック依頼 ID で絞り込めます。",
@@ -1336,36 +1773,54 @@ export default {
   "flows.actionInput.copilot.feedback.submit.note.hint": "問題や要望を簡潔に記入できます。",
   "flows.actionInput.copilot.feedback.submit.outputId.hint": "評価する AI 出力の ID を入力します。",
   "flows.actionInput.copilot.feedback.submit.outputKind.hint": "評価または信号を記録する AI 出力の種類です。",
-  "flows.actionInput.copilot.feedback.submit.reasons.hint": "構造化された理由の一覧は、低評価または問題ありの場合のみ追加できます。",
-  "flows.actionInput.copilot.feedback.submit.reasons.itemHint": "低評価または問題ありの場合、構造化された理由を入力できます。",
-  "flows.actionInput.copilot.feedback.submit.requestId.hint": "個別の質問への回答時にレベル 3 のフィードバック依頼 ID を入力できます。",
+  "flows.actionInput.copilot.feedback.submit.reasons.hint":
+    "構造化された理由の一覧は、低評価または問題ありの場合のみ追加できます。",
+  "flows.actionInput.copilot.feedback.submit.reasons.itemHint":
+    "低評価または問題ありの場合、構造化された理由を入力できます。",
+  "flows.actionInput.copilot.feedback.submit.requestId.hint":
+    "個別の質問への回答時にレベル 3 のフィードバック依頼 ID を入力できます。",
   "flows.actionInput.copilot.feedback.submit.verdict.hint": "良い、悪い、問題ありから選びます。",
-  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint": "依頼元の名前はプロンプトにそのまま表示されます（例：運用部）。",
-  "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint": "必須です。自動終了時刻を Unix タイムスタンプのミリ秒で指定します。",
-  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint": "既定では 1 人あたり最大 3 回です。全依頼を合わせて 1 人 1 日 1 回までです。",
+  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
+    "依頼元の名前はプロンプトにそのまま表示されます（例：運用部）。",
+  "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint":
+    "必須です。自動終了時刻を Unix タイムスタンプのミリ秒で指定します。",
+  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint":
+    "既定では 1 人あたり最大 3 回です。全依頼を合わせて 1 人 1 日 1 回までです。",
   "flows.actionInput.copilot.feedbackRequest.create.questionText.hint": "プロンプトに表示する短い質問を入力できます。",
-  "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint": "Unix タイムスタンプをミリ秒で入力します。既定では今から開始します。",
-  "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint": "このフィードバック依頼を受け取れる部門の ID を指定します。",
-  "flows.actionInput.copilot.feedbackRequest.create.targetGroups.hint": "このフィードバック依頼を受け取れるグループの ID を指定します。",
-  "flows.actionInput.copilot.feedbackRequest.create.targetId.hint": "機能、タスク、スキル、ロールアウトの ID を入力します。",
-  "flows.actionInput.copilot.feedbackRequest.create.targetKind.hint": "レベル 3 のフィードバック依頼の対象種別を指定します。",
-  "flows.actionInput.copilot.feedbackRequest.create.targetLabel.hint": "対象の AI 機能またはロールアウトの表示名を入力します。",
+  "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint":
+    "Unix タイムスタンプをミリ秒で入力します。既定では今から開始します。",
+  "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint":
+    "このフィードバック依頼を受け取れる部門の ID を指定します。",
+  "flows.actionInput.copilot.feedbackRequest.create.targetGroups.hint":
+    "このフィードバック依頼を受け取れるグループの ID を指定します。",
+  "flows.actionInput.copilot.feedbackRequest.create.targetId.hint":
+    "機能、タスク、スキル、ロールアウトの ID を入力します。",
+  "flows.actionInput.copilot.feedbackRequest.create.targetKind.hint":
+    "レベル 3 のフィードバック依頼の対象種別を指定します。",
+  "flows.actionInput.copilot.feedbackRequest.create.targetLabel.hint":
+    "対象の AI 機能またはロールアウトの表示名を入力します。",
   "flows.actionInput.copilot.feedbackRequest.dismiss.outputId.hint": "AI 出力の ID を入力します。",
   "flows.actionInput.copilot.feedbackRequest.dismiss.requestId.hint": "フィードバック依頼 ID を入力します。",
   "flows.actionInput.copilot.feedbackRequest.get.id.hint": "フィードバック依頼 ID を入力します。",
   "flows.actionInput.copilot.feedbackRequest.list.limit.hint": "返す依頼の最大件数です。",
   "flows.actionInput.copilot.feedbackRequest.list.status.hint": "依頼のライフサイクル状態で絞り込めます。",
-  "flows.actionInput.copilot.feedbackRequest.list.targetId.hint": "対象の機能、タスク、スキル、ロールアウトの ID で絞り込めます。",
-  "flows.actionInput.copilot.feedbackRequest.list.targetKind.hint": "レベル 3 のフィードバック依頼の対象種別を指定します。",
-  "flows.actionInput.copilot.feedbackRequest.next.featureId.hint": "機能 ID を指定できます（例：minutes、copilot、office）。",
+  "flows.actionInput.copilot.feedbackRequest.list.targetId.hint":
+    "対象の機能、タスク、スキル、ロールアウトの ID で絞り込めます。",
+  "flows.actionInput.copilot.feedbackRequest.list.targetKind.hint":
+    "レベル 3 のフィードバック依頼の対象種別を指定します。",
+  "flows.actionInput.copilot.feedbackRequest.next.featureId.hint":
+    "機能 ID を指定できます（例：minutes、copilot、office）。",
   "flows.actionInput.copilot.feedbackRequest.next.outputId.hint": "直前に表示した AI 出力の ID を入力します。",
   "flows.actionInput.copilot.feedbackRequest.next.outputKind.hint": "評価または信号を記録する AI 出力の種類です。",
-  "flows.actionInput.copilot.feedbackRequest.next.releaseId.hint": "AI リリースまたはロールアウトの ID を指定できます。",
+  "flows.actionInput.copilot.feedbackRequest.next.releaseId.hint":
+    "AI リリースまたはロールアウトの ID を指定できます。",
   "flows.actionInput.copilot.feedbackRequest.next.skillId.hint": "AI スキル ID を指定できます。",
   "flows.actionInput.copilot.feedbackRequest.next.taskId.hint": "AI タスク ID を指定できます。",
   "flows.actionInput.copilot.feedbackRequest.stop.id.hint": "停止するフィードバック依頼の ID を入力します。",
-  "flows.actionInput.copilot.gem.create.apps.hint": "アシスタントが使えるワークスペースのアプリ ID を入力します（例：calendar、mail）。",
-  "flows.actionInput.copilot.gem.create.connectorIds.hint": "このアシスタントに紐づくワークスペースのコネクタ ID です。",
+  "flows.actionInput.copilot.gem.create.apps.hint":
+    "アシスタントが使えるワークスペースのアプリ ID を入力します（例：calendar、mail）。",
+  "flows.actionInput.copilot.gem.create.connectorIds.hint":
+    "このアシスタントに紐づくワークスペースのコネクタ ID です。",
   "flows.actionInput.copilot.gem.create.description.hint": "アシスタントの専門分野を簡潔に説明します。",
   "flows.actionInput.copilot.gem.create.instructions.hint": "アシスタントの回答を導くシステム指示を入力します。",
   "flows.actionInput.copilot.gem.create.name.hint": "専門アシスタントの名前を入力します。",
@@ -1385,46 +1840,63 @@ export default {
   "flows.actionInput.copilot.gem.update.sourceFiles.hint": "更新後のドライブの添付ファイル ID 一覧です。",
   "flows.actionInput.copilot.image.edit.instructions.hint": "画像をどう編集するか説明します。",
   "flows.actionInput.copilot.image.edit.shape.hint": "既定は正方形です。横長または縦長も選べます。",
-  "flows.actionInput.copilot.image.edit.sourceData.hint": "Base64 でエンコードした PNG、JPEG、WebP の元画像を指定できます。",
+  "flows.actionInput.copilot.image.edit.sourceData.hint":
+    "Base64 でエンコードした PNG、JPEG、WebP の元画像を指定できます。",
   "flows.actionInput.copilot.image.edit.sourcePrompt.hint": "編集する元画像を説明できます。",
   "flows.actionInput.copilot.image.edit.style.hint": "ビジュアルスタイルを指定できます。",
   "flows.actionInput.copilot.image.generate.prompt.hint": "生成する画像を説明します。",
   "flows.actionInput.copilot.image.generate.shape.hint": "既定は正方形です。横長または縦長も選べます。",
   "flows.actionInput.copilot.image.generate.style.hint": "ビジュアルスタイルを指定できます。",
   "flows.actionInput.copilot.pendingchange.get.id.hint": "確認待ちの変更 ID を入力します。",
-  "flows.actionInput.copilot.pendingchange.get.includePreview.hint": "ドキュメントの作業ツリーで変更前後のスナップショットを読み込み、比較します。",
-  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint": "アシスタントが直接編集した最近のドキュメント変更のうち、1 回で元に戻せるものを含めます。",
+  "flows.actionInput.copilot.pendingchange.get.includePreview.hint":
+    "ドキュメントの作業ツリーで変更前後のスナップショットを読み込み、比較します。",
+  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint":
+    "アシスタントが直接編集した最近のドキュメント変更のうち、1 回で元に戻せるものを含めます。",
   "flows.actionInput.copilot.pendingchange.list.limit.hint": "既定では最大 50 件返します。",
   "flows.actionInput.copilot.pendingchange.list.statuses.hint": "既定では保留中と修正依頼済みのレコードを返します。",
   "flows.actionInput.copilot.pendingchange.list.targetId.hint": "対象リソース ID で絞り込めます。",
-  "flows.actionInput.copilot.pendingchange.list.targetKind.hint": "対象リソースの種類で絞り込めます（例：drive.file）。",
-  "flows.actionInput.copilot.place.memory.add.category.hint": "記憶する種類を選びます。決定、ToDo、好み、ルール、メモなどです。",
+  "flows.actionInput.copilot.pendingchange.list.targetKind.hint":
+    "対象リソースの種類で絞り込めます（例：drive.file）。",
+  "flows.actionInput.copilot.place.memory.add.category.hint":
+    "記憶する種類を選びます。決定、ToDo、好み、ルール、メモなどです。",
   "flows.actionInput.copilot.place.memory.add.expiresAt.hint": "有効期限を Unix タイムスタンプのミリ秒で指定します。",
-  "flows.actionInput.copilot.place.memory.add.placeId.hint": "会議シリーズの会議 ID またはチャットスペースの会話 ID を入力します。",
+  "flows.actionInput.copilot.place.memory.add.placeId.hint":
+    "会議シリーズの会議 ID またはチャットスペースの会話 ID を入力します。",
   "flows.actionInput.copilot.place.memory.add.placeKind.hint": "会議シリーズかチャットスペースを選びます。",
-  "flows.actionInput.copilot.place.memory.add.sourceId.hint": "この場所で情報源となった通話、メッセージ、議事録の ID を入力できます。",
+  "flows.actionInput.copilot.place.memory.add.sourceId.hint":
+    "この場所で情報源となった通話、メッセージ、議事録の ID を入力できます。",
   "flows.actionInput.copilot.place.memory.add.sourceKind.hint": "通話、メッセージ、議事録、手動記録から選びます。",
-  "flows.actionInput.copilot.place.memory.add.text.hint": "この場の参加者に安全に共有できる事実、決定、ルール、未解決事項を入力します。",
+  "flows.actionInput.copilot.place.memory.add.text.hint":
+    "この場の参加者に安全に共有できる事実、決定、ルール、未解決事項を入力します。",
   "flows.actionInput.copilot.place.memory.get.id.hint": "確認する場所の記憶メモの ID を入力します。",
-  "flows.actionInput.copilot.place.memory.get.placeId.hint": "会議シリーズの会議 ID またはチャットスペースの会話 ID を入力します。",
+  "flows.actionInput.copilot.place.memory.get.placeId.hint":
+    "会議シリーズの会議 ID またはチャットスペースの会話 ID を入力します。",
   "flows.actionInput.copilot.place.memory.get.placeKind.hint": "会議シリーズかチャットスペースを選びます。",
-  "flows.actionInput.copilot.place.memory.list.category.hint": "記憶する種類を選びます。決定、ToDo、好み、ルール、メモなどです。",
+  "flows.actionInput.copilot.place.memory.list.category.hint":
+    "記憶する種類を選びます。決定、ToDo、好み、ルール、メモなどです。",
   "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "既定ではアーカイブ済みのメモを含めません。",
-  "flows.actionInput.copilot.place.memory.list.placeId.hint": "会議シリーズの会議 ID またはチャットスペースの会話 ID を入力します。",
+  "flows.actionInput.copilot.place.memory.list.placeId.hint":
+    "会議シリーズの会議 ID またはチャットスペースの会話 ID を入力します。",
   "flows.actionInput.copilot.place.memory.list.placeKind.hint": "会議シリーズかチャットスペースを選びます。",
-  "flows.actionInput.copilot.policy.explain.capability.hint": "呼び出す操作の ID を入力します（例：mail.message.send）。",
-  "flows.actionInput.copilot.process.context.currentStep.hint": "現在のステップの ID または名前から一般的な次のステップを推定します。",
+  "flows.actionInput.copilot.policy.explain.capability.hint":
+    "呼び出す操作の ID を入力します（例：mail.message.send）。",
+  "flows.actionInput.copilot.process.context.currentStep.hint":
+    "現在のステップの ID または名前から一般的な次のステップを推定します。",
   "flows.actionInput.copilot.process.context.departmentId.hint": "部門を限定できます。",
   "flows.actionInput.copilot.process.context.limit.hint": "成功が確認された過去の事例を返す最大件数です。",
   "flows.actionInput.copilot.process.context.processId.hint": "カタログの業務プロセス ID またはスラッグを入力します。",
   "flows.actionInput.copilot.process.context.processSlug.hint": "カタログの業務プロセスのスラッグを入力します。",
   "flows.actionInput.copilot.process.context.query.hint": "照合する作業やプロセスを自然な言葉で記述します。",
-  "flows.actionInput.copilot.research.create.apps.hint": "既定ではドライブ、カレンダー、メール、ToDo、連絡先を検索します。",
+  "flows.actionInput.copilot.research.create.apps.hint":
+    "既定ではドライブ、カレンダー、メール、ToDo、連絡先を検索します。",
   "flows.actionInput.copilot.research.create.connectorIds.hint": "照会するワークスペースのコネクタ ID を指定できます。",
-  "flows.actionInput.copilot.research.create.exportToDoc.hint": "自分が所有するドライブの新規ドキュメントにレポートをエクスポートします。",
-  "flows.actionInput.copilot.research.create.includeConnectors.hint": "既定ではアクセス可能な CRM とコードコネクタを含めます。",
+  "flows.actionInput.copilot.research.create.exportToDoc.hint":
+    "自分が所有するドライブの新規ドキュメントにレポートをエクスポートします。",
+  "flows.actionInput.copilot.research.create.includeConnectors.hint":
+    "既定ではアクセス可能な CRM とコードコネクタを含めます。",
   "flows.actionInput.copilot.research.create.query.hint": "調査する質問またはテーマを入力します。",
-  "flows.actionInput.copilot.research.create.sourceFiles.hint": "含めるドライブのファイルを選びます。閲覧権限が必要です。",
+  "flows.actionInput.copilot.research.create.sourceFiles.hint":
+    "含めるドライブのファイルを選びます。閲覧権限が必要です。",
   "flows.actionInput.copilot.research.create.title.hint": "調査レポートのタイトルを指定できます。",
   "flows.actionInput.copilot.research.get.id.hint": "調査レポート ID を入力します。",
   "flows.actionInput.copilot.research.list.limit.hint": "既定ではレポートを最大 20 件返します。",
@@ -1432,29 +1904,45 @@ export default {
   "flows.actionInput.copilot.run.cancel.id.hint": "実行開始時に返された ID を入力します。",
   "flows.actionInput.copilot.run.read.after.hint": "最後に確認したイベントの番号です。",
   "flows.actionInput.copilot.run.read.expectedFiles.label": "保存予定のファイル",
-  "flows.actionInput.copilot.run.read.expectedFiles.hint": "保存結果を基に、現在アクセスできるファイルを照合します。進捗の確認だけなら省略できます。",
+  "flows.actionInput.copilot.run.read.expectedFiles.hint":
+    "保存結果を基に、現在アクセスできるファイルを照合します。進捗の確認だけなら省略できます。",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "最小件数",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "ホワイトボードの要素、内容のあるスライド、スマートテーブルのレコードの最小件数です。ホワイトボードとスライドの既定値は 1 です。空のファイルには 0 を指定します。",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
+    "ホワイトボードの要素、内容のあるスライド、スマートテーブルのレコードの最小件数です。ホワイトボードとスライドの既定値は 1 です。空のファイルには 0 を指定します。",
   "flows.actionInput.copilot.run.read.id.hint": "実行開始時に返された ID を入力します。",
   "flows.actionInput.copilot.run.speak.id.hint": "実行開始時に返された ID を入力します。",
-  "flows.actionInput.copilot.run.start.attachments.hint": "読み取り可能で保護されていない別々のファイルを最大 10 件添付できます。画像は視覚モデルに送り、他は必要時に読み取ります。選択したソース、アプリのショートカット、設定ヘルプ、メンションとは併用できません。",
-  "flows.actionInput.copilot.run.start.businessCalendar.hint": "閲覧できる営業カレンダーを指定します。既定は最新版です。空欄なら営業日を数えません。",
-  "flows.actionInput.copilot.run.start.chatAction.hint": "選択した暗号化されていない会話かスレッドだけを読み取ります。閲覧可能な添付ファイルを含めるか、自分の未読だけを要約できます。返信は送信しません。",
-  "flows.actionInput.copilot.run.start.context.adminContext.hint": "管理コンソールの現在のページと、選択したプリンシパル、設定、インシデント、アラート、行の情報を入力します。",
-  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
-  "flows.actionInput.copilot.run.start.context.hint": "アプリのコンテキストプロトコルに従い、現在開いている内容を入力します。サーバーで再検証します。",
-  "flows.actionInput.copilot.run.start.context.resources.item.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.copilot.run.start.attachments.hint":
+    "読み取り可能で保護されていない別々のファイルを最大 10 件添付できます。画像は視覚モデルに送り、他は必要時に読み取ります。選択したソース、アプリのショートカット、設定ヘルプ、メンションとは併用できません。",
+  "flows.actionInput.copilot.run.start.businessCalendar.hint":
+    "閲覧できる営業カレンダーを指定します。既定は最新版です。空欄なら営業日を数えません。",
+  "flows.actionInput.copilot.run.start.chatAction.hint":
+    "選択した暗号化されていない会話かスレッドだけを読み取ります。閲覧可能な添付ファイルを含めるか、自分の未読だけを要約できます。返信は送信しません。",
+  "flows.actionInput.copilot.run.start.context.adminContext.hint":
+    "管理コンソールの現在のページと、選択したプリンシパル、設定、インシデント、アラート、行の情報を入力します。",
+  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.copilot.run.start.context.hint":
+    "アプリのコンテキストプロトコルに従い、現在開いている内容を入力します。サーバーで再検証します。",
+  "flows.actionInput.copilot.run.start.context.resources.item.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
   "flows.actionInput.copilot.run.start.context.schemaVersion.option.1": "バージョン 1",
   "flows.actionInput.copilot.run.start.context.selection.hint": "元のアプリの形式で選択範囲を入力します。",
   "flows.actionInput.copilot.run.start.context.viewState.hint": "元のアプリの形式で現在の画面の内容を入力します。",
-  "flows.actionInput.copilot.run.start.docAction.hint": "文書の要約や選択範囲の校正、書き換えができます。複数参照では閲覧可能なネイティブ文書を順に指定し、ドライブでは 2～20 件選びます。インライン要約は確認済みの版から生成し、書き込みは別途確認します。",
-  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint": "今回のタスクだけの週の開始曜日です。月曜が 1、日曜が 7 で、既定は自分の地域設定に従います。",
-  "flows.actionInput.copilot.run.start.input.hint": "既定はテキスト入力です。音声の文字起こしは入力元だけを示し、テキストと同じように処理します。",
+  "flows.actionInput.copilot.run.start.docAction.hint":
+    "文書の要約や選択範囲の校正、書き換えができます。複数参照では閲覧可能なネイティブ文書を順に指定し、ドライブでは 2～20 件選びます。インライン要約は確認済みの版から生成し、書き込みは別途確認します。",
+  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint":
+    "今回のタスクだけの週の開始曜日です。月曜が 1、日曜が 7 で、既定は自分の地域設定に従います。",
+  "flows.actionInput.copilot.run.start.input.hint":
+    "既定はテキスト入力です。音声の文字起こしは入力元だけを示し、テキストと同じように処理します。",
   "flows.actionInput.copilot.run.start.input.label": "入力方法",
-  "flows.actionInput.copilot.run.start.language.hint": "回答言語の BCP 47 タグを入力します。既定はプロフィールの言語、次に質問の言語です。",
-  "flows.actionInput.copilot.run.start.mailAction.hint": "選択した会話の閲覧または返信の下書き保存のみ許可します。送信や他のツールの使用はできません。",
-  "flows.actionInput.copilot.run.start.pinContext.hint": "追加質問のため今回確認した参照元を保持します。選択範囲やエディタの状態は保存しません。",
-  "flows.actionInput.copilot.run.start.session.hint": "前回返された会話 ID で会話を続けます。ID が存在しないか空欄なら新しい会話を開始します。",
+  "flows.actionInput.copilot.run.start.language.hint":
+    "回答言語の BCP 47 タグを入力します。既定はプロフィールの言語、次に質問の言語です。",
+  "flows.actionInput.copilot.run.start.mailAction.hint":
+    "選択した会話の閲覧または返信の下書き保存のみ許可します。送信や他のツールの使用はできません。",
+  "flows.actionInput.copilot.run.start.pinContext.hint":
+    "追加質問のため今回確認した参照元を保持します。選択範囲やエディタの状態は保存しません。",
+  "flows.actionInput.copilot.run.start.session.hint":
+    "前回返された会話 ID で会話を続けます。ID が存在しないか空欄なら新しい会話を開始します。",
   "flows.actionInput.copilot.run.start.starterAction.label": "ページのショートカット",
   "flows.actionInput.copilot.run.start.starterAction.hint": "このページの操作案内または読み取り専用の照会です。",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "現在のアプリのヘルプ",
@@ -1473,25 +1961,39 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.option.summarizeFile": "このファイルを要約",
   "flows.actionInput.copilot.run.start.sheetAction.option.totalRow": "データの下に合計行を追加する",
   "flows.actionInput.office.sheet.write.expectedRevision.hint": "ブックが指定されたリビジョンの場合のみ書き込みます。",
-  "flows.actionInput.copilot.run.start.sheetAction.hint": "現在のシートを要約するか、選択範囲を説明するか、合計行を追加します。",
-  "flows.actionInput.copilot.run.start.skills.hint": "自分が有効にしたスキル ID を入力します。プロンプトで @ を使って指定したスキルも適用し、他はスキップします。",
-  "flows.actionInput.copilot.run.start.slideAction.hint": "現在のスライド、保存済みタイトル、選択したテキストボックスだけから要約、言い換え案、段落ごとの箇条書きを作成します。直接編集はしません。",
-  "flows.actionInput.copilot.run.start.sourceSelection.hint": "非公開の質問では選択したプロジェクト、外部アカウント、ワークスペースのソース種別のみ検索します。automation.connection.operations と knowledge.source.list の正確な ID を使います。",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint": "アカウント選択時の認可バージョンを入力します。変更されていれば操作を拒否します。",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint": "この時点以降にリンクされたソースのみ含めます。ミリ秒単位の Unix タイムスタンプを使用します。",
+  "flows.actionInput.copilot.run.start.sheetAction.hint":
+    "現在のシートを要約するか、選択範囲を説明するか、合計行を追加します。",
+  "flows.actionInput.copilot.run.start.skills.hint":
+    "自分が有効にしたスキル ID を入力します。プロンプトで @ を使って指定したスキルも適用し、他はスキップします。",
+  "flows.actionInput.copilot.run.start.slideAction.hint":
+    "現在のスライド、保存済みタイトル、選択したテキストボックスだけから要約、言い換え案、段落ごとの箇条書きを作成します。直接編集はしません。",
+  "flows.actionInput.copilot.run.start.sourceSelection.hint":
+    "非公開の質問では選択したプロジェクト、外部アカウント、ワークスペースのソース種別のみ検索します。automation.connection.operations と knowledge.source.list の正確な ID を使います。",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
+    "アカウント選択時の認可バージョンを入力します。変更されていれば操作を拒否します。",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint":
+    "この時点以降にリンクされたソースのみ含めます。ミリ秒単位の Unix タイムスタンプを使用します。",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.label": "リンク日時の下限",
-  "flows.actionInput.copilot.run.start.summarizeAttachment.hint": "形式に合ったリーダーで添付ファイル 1 件を要約します。アプリのコンテキストや他のショートカットは指定しません。",
-  "flows.actionInput.copilot.run.start.timeZone.hint": "今回のタスク専用の IANA タイムゾーンです。既定は自分のタイムゾーンです。",
+  "flows.actionInput.copilot.run.start.summarizeAttachment.hint":
+    "形式に合ったリーダーで添付ファイル 1 件を要約します。アプリのコンテキストや他のショートカットは指定しません。",
+  "flows.actionInput.copilot.run.start.timeZone.hint":
+    "今回のタスク専用の IANA タイムゾーンです。既定は自分のタイムゾーンです。",
   "flows.actionInput.copilot.session.list.limit.hint": "既定では最大 30 件です。",
-  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint": "ソース指定のあるターンはプロンプトと状態のみ返します。現在の回答と引用は別途取得できます。",
+  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint":
+    "ソース指定のあるターンはプロンプトと状態のみ返します。現在の回答と引用は別途取得できます。",
   "flows.actionInput.copilot.session.read.id.hint": "会話 ID を入力します。",
   "flows.actionInput.copilot.session.remove.id.hint": "会話 ID を入力します。",
-  "flows.actionInput.copilot.skill.roles.role.hint": "会議の主催者またはスペースエージェントで絞り込めます。既定では両方です。",
-  "flows.actionInput.copilot.time.resolve.businessCalendar.hint": "閲覧できる営業カレンダーを指定します。既定は最新版です。空欄なら営業日を数えません。",
-  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint": "今回のタスクだけの週の開始曜日です。月曜が 1、日曜が 7 で、既定は自分の地域設定に従います。",
-  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint": "今回の回答に限り、年の第 1 週に必要な最小日数を設定します。",
+  "flows.actionInput.copilot.skill.roles.role.hint":
+    "会議の主催者またはスペースエージェントで絞り込めます。既定では両方です。",
+  "flows.actionInput.copilot.time.resolve.businessCalendar.hint":
+    "閲覧できる営業カレンダーを指定します。既定は最新版です。空欄なら営業日を数えません。",
+  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint":
+    "今回のタスクだけの週の開始曜日です。月曜が 1、日曜が 7 で、既定は自分の地域設定に従います。",
+  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint":
+    "今回の回答に限り、年の第 1 週に必要な最小日数を設定します。",
   "flows.actionInput.copilot.time.resolve.text.hint": "プロンプトなど、読み取るテキストを入力します。",
-  "flows.actionInput.copilot.time.resolve.timeZone.hint": "今回のタスク専用の IANA タイムゾーンです。既定は自分のタイムゾーンです。",
+  "flows.actionInput.copilot.time.resolve.timeZone.hint":
+    "今回のタスク専用の IANA タイムゾーンです。既定は自分のタイムゾーンです。",
   "flows.actionInput.copilot.wake.preview.concurrency.hint": "組織ごとのキューの同時実行数を 1～64 で設定できます。",
   "flows.actionInput.copilot.wake.preview.scope.hint": "プレビュー範囲を選びます。既定は組織です。",
   "flows.actionInput.copilot.wake.preview.targetId.hint": "部門またはグループを選んだ場合は該当する ID が必要です。",
@@ -1499,41 +2001,56 @@ export default {
   "flows.actionInput.drive.access.request.id.hint": "リンクからファイル、フォルダ、共有ドライブの ID を取得します。",
   "flows.actionInput.drive.access.request.message.hint": "承認者への短いメッセージです。",
   "flows.actionInput.drive.access.request.role.hint": "申請する権限です。既定は閲覧者です。",
-  "flows.actionInput.drive.access.request.targetWorkspace.hint": "組織間のアクセス申請では対象組織の ID を指定できます。",
-  "flows.actionInput.drive.ai.organize.apply.confirm.hint": "プレビューした移動とラベル変更を適用するには確認が必要です。",
+  "flows.actionInput.drive.access.request.targetWorkspace.hint":
+    "組織間のアクセス申請では対象組織の ID を指定できます。",
+  "flows.actionInput.drive.ai.organize.apply.confirm.hint":
+    "プレビューした移動とラベル変更を適用するには確認が必要です。",
   "flows.actionInput.drive.ai.organize.apply.planId.hint": "整理のプレビューで返された planId を入力します。",
   "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint": "プレビューしたファイルの一部だけに適用できます。",
-  "flows.actionInput.drive.ai.organize.preview.folderId.hint": "ファイル未選択時は整理するフォルダ ID を指定します。null はマイドライブのルートです。",
+  "flows.actionInput.drive.ai.organize.preview.folderId.hint":
+    "ファイル未選択時は整理するフォルダ ID を指定します。null はマイドライブのルートです。",
   "flows.actionInput.drive.ai.organize.preview.instructions.hint": "ファイルの整理方法を指定できます。",
   "flows.actionInput.drive.approval.cancel.id.hint": "キャンセルする承認待ち申請の ID です。",
   "flows.actionInput.drive.approval.cancel.reason.hint": "キャンセル理由を記入できます。",
   "flows.actionInput.drive.approval.decide.comment.hint": "審査コメントを入力できます。",
   "flows.actionInput.drive.approval.decide.decision.hint": "承認または却下を選びます。",
-  "flows.actionInput.drive.approval.decide.expectedVersion.hint": "審査したファイルの版を指定できます。新版があれば操作を拒否し 409 競合を返します。",
+  "flows.actionInput.drive.approval.decide.expectedVersion.hint":
+    "審査したファイルの版を指定できます。新版があれば操作を拒否し 409 競合を返します。",
   "flows.actionInput.drive.approval.decide.id.hint": "ファイルの承認申請 ID です。",
   "flows.actionInput.drive.approval.decide.stepId.hint": "複数のステップに参加する場合はステップ ID を指定できます。",
   "flows.actionInput.drive.approval.get.id.hint": "ファイルの承認申請 ID です。",
   "flows.actionInput.drive.approval.list.fileId.hint": "ファイル ID で承認記録を絞り込みます。",
   "flows.actionInput.drive.approval.list.limit.hint": "返す承認申請の最大件数です。",
-  "flows.actionInput.drive.approval.list.role.hint": "自分が申請したもの、自分の判断待ち、自分が判断済みの申請から選びます。",
+  "flows.actionInput.drive.approval.list.role.hint":
+    "自分が申請したもの、自分の判断待ち、自分が判断済みの申請から選びます。",
   "flows.actionInput.drive.approval.list.role.option.awaiting": "自分の確認待ち",
   "flows.actionInput.drive.approval.list.role.option.decided": "自分が処理済み",
   "flows.actionInput.drive.approval.list.role.option.requested": "自分が申請したもの",
   "flows.actionInput.drive.approval.list.status.hint": "ステータスで絞り込めます。",
   "flows.actionInput.drive.approval.request.approvers.hint": "承認順に承認者を入力します。",
-  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint": "部門長またはロールを選ぶ場合は部門を指定できます。既定は申請者の主所属部門です。",
-  "flows.actionInput.drive.approval.request.approvers.item.email.hint": "外部の人を選んだ場合はメールアドレスを入力します。",
-  "flows.actionInput.drive.approval.request.approvers.item.groupId.hint": "グループを選んだ場合はグループ ID を入力します。",
-  "flows.actionInput.drive.approval.request.approvers.item.kind.hint": "ユーザー、グループ、上司、部門長、ロール、外部の人から選びます。",
+  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint":
+    "部門長またはロールを選ぶ場合は部門を指定できます。既定は申請者の主所属部門です。",
+  "flows.actionInput.drive.approval.request.approvers.item.email.hint":
+    "外部の人を選んだ場合はメールアドレスを入力します。",
+  "flows.actionInput.drive.approval.request.approvers.item.groupId.hint":
+    "グループを選んだ場合はグループ ID を入力します。",
+  "flows.actionInput.drive.approval.request.approvers.item.kind.hint":
+    "ユーザー、グループ、上司、部門長、ロール、外部の人から選びます。",
   "flows.actionInput.drive.approval.request.approvers.item.kind.option.manager": "直属の上司",
-  "flows.actionInput.drive.approval.request.approvers.item.level.hint": "上司を選ぶ場合は階層を指定します。既定の 1 は直属の上司です。",
+  "flows.actionInput.drive.approval.request.approvers.item.level.hint":
+    "上司を選ぶ場合は階層を指定します。既定の 1 は直属の上司です。",
   "flows.actionInput.drive.approval.request.approvers.item.level.label": "報告先の上司の階層",
   "flows.actionInput.drive.approval.request.approvers.item.name.hint": "外部の人の表示名を指定できます。",
-  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint": "複数の承認者全員の承認を必須にします。無効なら 1 人の承認で十分です。",
-  "flows.actionInput.drive.approval.request.approvers.item.roleId.hint": "ロールを選んだ場合は組織のロール ID を入力します。",
-  "flows.actionInput.drive.approval.request.approvers.item.userId.hint": "ユーザーを選んだ場合はユーザー ID を入力します。",
-  "flows.actionInput.drive.approval.request.approvers.itemHint": "指定ユーザー、グループ、直属の上司、部門長、組織のロール、外部メールアドレスから選べます。",
-  "flows.actionInput.drive.approval.request.attachmentIds.hint": "ドライブのファイルを補足資料として追加します。審査対象のファイルと版は変わりません。",
+  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint":
+    "複数の承認者全員の承認を必須にします。無効なら 1 人の承認で十分です。",
+  "flows.actionInput.drive.approval.request.approvers.item.roleId.hint":
+    "ロールを選んだ場合は組織のロール ID を入力します。",
+  "flows.actionInput.drive.approval.request.approvers.item.userId.hint":
+    "ユーザーを選んだ場合はユーザー ID を入力します。",
+  "flows.actionInput.drive.approval.request.approvers.itemHint":
+    "指定ユーザー、グループ、直属の上司、部門長、組織のロール、外部メールアドレスから選べます。",
+  "flows.actionInput.drive.approval.request.attachmentIds.hint":
+    "ドライブのファイルを補足資料として追加します。審査対象のファイルと版は変わりません。",
   "flows.actionInput.drive.approval.request.attachmentIds.label": "添付ファイル ID",
   "flows.actionInput.drive.approval.request.categoryId.hint": "承認業務のカテゴリ一覧から有効なカテゴリを選びます。",
   "flows.actionInput.drive.approval.request.categoryId.label": "業務カテゴリ ID",
@@ -1541,7 +2058,8 @@ export default {
   "flows.actionInput.drive.approval.request.fileId.hint": "承認申請するファイルの ID です。",
   "flows.actionInput.drive.approval.request.lockOnRequest.hint": "承認申請後すぐにファイルをロックします。",
   "flows.actionInput.drive.approval.request.message.hint": "承認者に説明を添えられます。",
-  "flows.actionInput.drive.approval.request.mode.hint": "既定では承認者全員に同時に通知します。順番に承認する方法も選べます。",
+  "flows.actionInput.drive.approval.request.mode.hint":
+    "既定では承認者全員に同時に通知します。順番に承認する方法も選べます。",
   "flows.actionInput.drive.approval.request.relatedRequestIds.hint": "以前に提出した承認申請を関連付けます。",
   "flows.actionInput.drive.approval.request.relatedRequestIds.label": "関連する承認申請の ID",
   "flows.actionInput.drive.draft.copy.id.hint": "ファイル一覧からファイル ID を取得します。",
@@ -1549,10 +2067,12 @@ export default {
   "flows.actionInput.drive.draft.discard.id.hint": "ファイル一覧からファイル ID を取得します。",
   "flows.actionInput.drive.draft.get.id.hint": "ファイル一覧からファイル ID を取得します。",
   "flows.actionInput.drive.draft.keep.base.hint": "編集開始時のファイルの版がわかる場合は入力します。",
-  "flows.actionInput.drive.draft.keep.content.hint": "エディタの内容を入力します。Office 文書にはエディタが保存した Univer スナップショットを使います。",
+  "flows.actionInput.drive.draft.keep.content.hint":
+    "エディタの内容を入力します。Office 文書にはエディタが保存した Univer スナップショットを使います。",
   "flows.actionInput.drive.draft.keep.id.hint": "ファイル一覧からファイル ID を取得します。",
   "flows.actionInput.drive.draft.keep.preview.hint": "カードに表示するテキストを数行抜粋します。",
-  "flows.actionInput.drive.draft.keep.reason.hint": "既定の理由はファイルが更新されたことです。保存が繰り返し失敗したことも選べます。",
+  "flows.actionInput.drive.draft.keep.reason.hint":
+    "既定の理由はファイルが更新されたことです。保存が繰り返し失敗したことも選べます。",
   "flows.actionInput.drive.draft.keep.reason.option.conflict": "バージョンの競合",
   "flows.actionInput.drive.draft.keep.reason.option.failed": "保存失敗",
   "flows.actionInput.drive.draft.list.id.hint": "このファイルの下書きのみを表示します。",
@@ -1561,7 +2081,8 @@ export default {
   "flows.actionInput.drive.file.access.check.recipients.hint": "ファイルが表示されるユーザーとグループです。",
   "flows.actionInput.drive.file.access.check.recipients.item.id.hint": "ユーザーまたはグループの ID を入力します。",
   "flows.actionInput.drive.file.access.check.recipients.item.kind.hint": "ユーザーまたはグループを選択します。",
-  "flows.actionInput.drive.file.copy.expectedKind.hint": "コピーを確定するときに元ファイルの種類がこの値と一致する必要があります。",
+  "flows.actionInput.drive.file.copy.expectedKind.hint":
+    "コピーを確定するときに元ファイルの種類がこの値と一致する必要があります。",
   "flows.actionInput.drive.file.copy.id.hint": "コピーするファイルの ID です。",
   "flows.actionInput.drive.file.copy.name.hint": "既定では元のファイル名の前にコピーを示す語を付けます。",
   "flows.actionInput.drive.file.label.list.id.hint": "ドライブのファイルまたはフォルダの ID です。",
@@ -1571,16 +2092,19 @@ export default {
   "flows.actionInput.drive.file.label.set.labelId.hint": "有効な分類ラベルの定義 ID です。",
   "flows.actionInput.drive.file.label.set.values.hint": "宣言されたフィールド ID をキーに値を入力します。",
   "flows.actionInput.drive.file.list.folder.hint": "このフォルダ直下のファイルのみを一覧表示します。",
-  "flows.actionInput.drive.file.list.ids.hint": "これらのファイルのみを読み取ります。閲覧できないファイルやゴミ箱内のファイルは除かれます。",
+  "flows.actionInput.drive.file.list.ids.hint":
+    "これらのファイルのみを読み取ります。閲覧できないファイルやゴミ箱内のファイルは除かれます。",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ラベルで宣言されたフィールドの ID です。",
   "flows.actionInput.drive.file.list.labelField.hint": "ラベル ID と組み合わせ、フィールド値の完全一致で絞り込みます。",
   "flows.actionInput.drive.file.list.labelField.value.hint": "フィールドの型と値が完全に一致する必要があります。",
   "flows.actionInput.drive.file.list.labelId.hint": "分類ラベル ID でファイルを絞り込みます。",
   "flows.actionInput.drive.file.lock.id.hint": "ロックするファイルの ID です。",
   "flows.actionInput.drive.file.lock.reason.hint": "必要に応じてロックの理由を記入します。",
-  "flows.actionInput.drive.file.move.batch.folder.hint": "移動先のフォルダまたは共有ドライブの ID です。null は「マイファイル」のルートを示します。",
+  "flows.actionInput.drive.file.move.batch.folder.hint":
+    "移動先のフォルダまたは共有ドライブの ID です。null は「マイファイル」のルートを示します。",
   "flows.actionInput.drive.file.part.fromimage.id.hint": "ファイル一覧からファイルまたはフォルダの ID を取得します。",
-  "flows.actionInput.drive.file.part.fromimage.source.hint": "ファイル一覧からファイルまたはフォルダの ID を取得します。",
+  "flows.actionInput.drive.file.part.fromimage.source.hint":
+    "ファイル一覧からファイルまたはフォルダの ID を取得します。",
   "flows.actionInput.drive.file.part.get.id.hint": "ファイル一覧からファイル ID を取得します。",
   "flows.actionInput.drive.file.part.get.name.hint": "ファイルの構成要素一覧から名前を取得します。",
   "flows.actionInput.drive.file.part.list.id.hint": "ファイル一覧からファイル ID を取得します。",
@@ -1590,52 +2114,66 @@ export default {
   "flows.actionInput.drive.file.part.put.mediaType.hint": "内容のメディアタイプを入力します。",
   "flows.actionInput.drive.file.read.id.hint": "ファイル一覧からファイルまたはフォルダの ID を取得します。",
   "flows.actionInput.drive.file.restore.id.hint": "ゴミ箱内のファイルまたはフォルダの ID を入力します。",
-  "flows.actionInput.drive.file.search.collation.hint": "並べ替え用の言語タグ（例：zh-CN）を入力します。既定は表示言語です。",
+  "flows.actionInput.drive.file.search.collation.hint":
+    "並べ替え用の言語タグ（例：zh-CN）を入力します。既定は表示言語です。",
   "flows.actionInput.drive.file.search.collation.label": "並べ替えに使用する言語",
   "flows.actionInput.drive.file.search.cursor.hint": "前のページの nextCursor をそのまま入力します。",
-  "flows.actionInput.drive.file.search.folder.hint": "フォルダまたは共有ドライブの ID を入力します。null はルート、省略時はすべての場所が対象です。",
+  "flows.actionInput.drive.file.search.folder.hint":
+    "フォルダまたは共有ドライブの ID を入力します。null はルート、省略時はすべての場所が対象です。",
   "flows.actionInput.drive.file.search.labelField.fieldId.hint": "ラベルで宣言されたフィールドの ID です。",
-  "flows.actionInput.drive.file.search.labelField.hint": "ラベル ID と組み合わせ、フィールド値の完全一致で絞り込みます。",
+  "flows.actionInput.drive.file.search.labelField.hint":
+    "ラベル ID と組み合わせ、フィールド値の完全一致で絞り込みます。",
   "flows.actionInput.drive.file.search.labelField.value.hint": "フィールドの型と値が完全に一致する必要があります。",
   "flows.actionInput.drive.file.search.labelId.hint": "指定した組織の分類ラベルが付いたファイルのみを返します。",
-  "flows.actionInput.drive.file.search.language.hint": "文字から言語を判別できない場合にこの言語で検索します。既定は表示言語です。",
+  "flows.actionInput.drive.file.search.language.hint":
+    "文字から言語を判別できない場合にこの言語で検索します。既定は表示言語です。",
   "flows.actionInput.drive.file.search.limit.hint": "返すファイル数の上限です。既定は 100 件です。",
   "flows.actionInput.drive.file.search.location.hint": "「マイファイル」「共有アイテム」「共有ドライブ」から選びます。",
   "flows.actionInput.drive.file.search.location.label": "検索範囲",
-  "flows.actionInput.drive.file.search.modifiedAfter.hint": "指定のタイムゾーンでこの日以降に変更されたファイルが対象です。形式は YYYY-MM-DD です。",
-  "flows.actionInput.drive.file.search.modifiedBefore.hint": "指定のタイムゾーンでこの日より前に変更されたファイルが対象です。形式は YYYY-MM-DD です。",
+  "flows.actionInput.drive.file.search.modifiedAfter.hint":
+    "指定のタイムゾーンでこの日以降に変更されたファイルが対象です。形式は YYYY-MM-DD です。",
+  "flows.actionInput.drive.file.search.modifiedBefore.hint":
+    "指定のタイムゾーンでこの日より前に変更されたファイルが対象です。形式は YYYY-MM-DD です。",
   "flows.actionInput.drive.file.search.notOwner.hint": "指定したオーナーのファイルを除外します。",
   "flows.actionInput.drive.file.search.order.hint": "既定では名前は昇順、更新日時は新しい順です。",
   "flows.actionInput.drive.file.search.order.label": "並べ替え順",
   "flows.actionInput.drive.file.search.owner.hint": "オーナーの ID を入力します。me は自分を示します。",
-  "flows.actionInput.drive.file.search.q.hint": "名前のキーワードを入力し、フレーズは二重引用符で囲みます。type:、owner:、after:、before:、is:、in:、title:、label: などの条件を使えます。日付は YYYY-MM-DD 形式です。不明な条件は通常の文字列として検索します。",
+  "flows.actionInput.drive.file.search.q.hint":
+    "名前のキーワードを入力し、フレーズは二重引用符で囲みます。type:、owner:、after:、before:、is:、in:、title:、label: などの条件を使えます。日付は YYYY-MM-DD 形式です。不明な条件は通常の文字列として検索します。",
   "flows.actionInput.drive.file.search.q.label": "検索クエリ",
   "flows.actionInput.drive.file.search.query.hint": "名前で検索します。空欄の場合は全ファイルを表示します。",
   "flows.actionInput.drive.file.search.query.label": "検索条件",
   "flows.actionInput.drive.file.search.sort.hint": "既定では名前で並べ替えます。",
-  "flows.actionInput.drive.file.search.source.hint": "指定したアプリで自分が送信履歴を確認できるファイルのみを検索します。",
+  "flows.actionInput.drive.file.search.source.hint":
+    "指定したアプリで自分が送信履歴を確認できるファイルのみを検索します。",
   "flows.actionInput.drive.file.search.starred.hint": "自分がスターを付けたファイルのみを返します。",
-  "flows.actionInput.drive.file.search.timeZone.hint": "IANA タイムゾーンを指定します。既定は個人の設定、未設定の場合は UTC です。",
-  "flows.actionInput.drive.file.search.trashed.hint": "ゴミ箱内のファイルのみを表示します。既定ではゴミ箱を除外します。",
-  "flows.actionInput.drive.file.search.type.hint": "種類で絞り込みます。アップロードしたファイルは開くエディタで分類され、XLSX はスプレッドシートになります。",
+  "flows.actionInput.drive.file.search.timeZone.hint":
+    "IANA タイムゾーンを指定します。既定は個人の設定、未設定の場合は UTC です。",
+  "flows.actionInput.drive.file.search.trashed.hint":
+    "ゴミ箱内のファイルのみを表示します。既定ではゴミ箱を除外します。",
+  "flows.actionInput.drive.file.search.type.hint":
+    "種類で絞り込みます。アップロードしたファイルは開くエディタで分類され、XLSX はスプレッドシートになります。",
   "flows.actionInput.drive.file.sent.list.id.hint": "ファイル一覧からファイル ID を取得します。",
   "flows.actionInput.drive.file.space.free.id.hint": "ファイル一覧からファイル ID を取得します。",
   "flows.actionInput.drive.file.space.get.id.hint": "ファイル一覧からファイル ID を取得します。",
   "flows.actionInput.drive.file.trash.id.hint": "ファイル一覧からファイルまたはフォルダの ID を取得します。",
   "flows.actionInput.drive.file.unlock.id.hint": "ロックを解除するファイルの ID です。",
   "flows.actionInput.drive.file.unlock.reason.hint": "ロック解除の理由は監査ログと承認履歴に記録されます。",
-  "flows.actionInput.drive.file.update.folder.hint": "移動先のフォルダまたは共有ドライブの ID を入力します。null はルートを示します。",
+  "flows.actionInput.drive.file.update.folder.hint":
+    "移動先のフォルダまたは共有ドライブの ID を入力します。null はルートを示します。",
   "flows.actionInput.drive.file.update.id.hint": "ファイル一覧からファイルまたはフォルダの ID を取得します。",
   "flows.actionInput.drive.file.update.name.hint": "新しい名前を入力します。",
   "flows.actionInput.drive.file.update.starred.hint": "スターを付けるかどうかを指定します。",
   "flows.actionInput.drive.file.versions.id.hint": "ドライブのファイル ID です。",
-  "flows.actionInput.drive.folder.create.folder.hint": "作成先のフォルダまたは共有ドライブの ID を入力します。空欄の場合は最上位に作成します。",
+  "flows.actionInput.drive.folder.create.folder.hint":
+    "作成先のフォルダまたは共有ドライブの ID を入力します。空欄の場合は最上位に作成します。",
   "flows.actionInput.drive.folder.create.folder.label": "保存先",
   "flows.actionInput.drive.folder.create.name.hint": "新しい項目に名前を付けます。",
   "flows.actionInput.drive.folder.create.name.label": "名前",
   "flows.actionInput.drive.folder.create.project.hint": "「はい」を選ぶと最上位に共有ドライブを作成します。",
   "flows.actionInput.drive.folder.create.project.label": "共有ドライブを作成",
-  "flows.actionInput.drive.label.definition.list.includeArchived.hint": "既定ではアーカイブ済みのラベル定義を除外します。",
+  "flows.actionInput.drive.label.definition.list.includeArchived.hint":
+    "既定ではアーカイブ済みのラベル定義を除外します。",
   "flows.actionInput.drive.pdf.ask.id.hint": "ドライブにある PDF ファイルの ID です。",
   "flows.actionInput.drive.pdf.ask.language.hint": "回答言語の BCP 47 タグを指定できます。",
   "flows.actionInput.drive.pdf.ask.mode.hint": "質問への回答または要約の作成を選びます。",
@@ -1644,10 +2182,13 @@ export default {
   "flows.actionInput.drive.pdf.read.maxPages.hint": "既定では最大 200 ページを読み取ります。",
   "flows.actionInput.drive.pdf.spoken.folder.hint": "ドライブに保存する際に保存先のフォルダを指定できます。",
   "flows.actionInput.drive.pdf.spoken.id.hint": "ドライブにある PDF ファイルの ID です。",
-  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint": "音声要約を PDF と同じフォルダに保存します。読み取り専用の場合はマイドライブに保存します。",
-  "flows.actionInput.drive.source.browse.folder.hint": "ソースのフォルダパス（例：Reports/2026）を入力します。既定はアクセス可能なルートです。",
+  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint":
+    "音声要約を PDF と同じフォルダに保存します。読み取り専用の場合はマイドライブに保存します。",
+  "flows.actionInput.drive.source.browse.folder.hint":
+    "ソースのフォルダパス（例：Reports/2026）を入力します。既定はアクセス可能なルートです。",
   "flows.actionInput.drive.source.browse.provider.hint": "ソース一覧にある Nextcloud の ID「nextcloud」を入力します。",
-  "flows.actionInput.drive.source.mount.openWith.hint": "読み取り専用で開くエディタを選びます。既定では通常のアップロードファイルとして表示します。",
+  "flows.actionInput.drive.source.mount.openWith.hint":
+    "読み取り専用で開くエディタを選びます。既定では通常のアップロードファイルとして表示します。",
   "flows.actionInput.drive.source.mount.path.hint": "ソースの参照時に返されたファイルパスを入力します。",
   "flows.actionInput.drive.source.mount.provider.hint": "ソース一覧にある Nextcloud の ID「nextcloud」を入力します。",
   "flows.actionInput.drive.source.unmount.id.hint": "ファイル一覧からマウントしたファイルの ID を取得します。",
@@ -1658,201 +2199,307 @@ export default {
   "flows.actionInput.forms.ai.draft.quiz.hint": "配点と解答を含む採点可能なテストを作成します。",
   "flows.actionInput.forms.ai.suggest.formId.hint": "質問や選択肢の提案を受けたいフォームの ID を入力します。",
   "flows.actionInput.forms.ai.suggest.goal.hint": "追加する質問の目的や対象者を指定できます。",
-  "flows.actionInput.forms.ai.suggest.questionId.hint": "単一選択、複数選択、プルダウンの質問 ID を指定すると、新しい選択肢のみが提案され、質問は追加されません。",
+  "flows.actionInput.forms.ai.suggest.questionId.hint":
+    "単一選択、複数選択、プルダウンの質問 ID を指定すると、新しい選択肢のみが提案され、質問は追加されません。",
   "flows.actionInput.forms.ai.summarize.formId.hint": "回答を要約するフォームの ID を入力します。",
   "flows.actionInput.forms.form.create.baseFileId.hint": "連携する既存のスマートテーブルのファイル ID を指定できます。",
   "flows.actionInput.forms.form.create.description.hint": "回答者に表示するフォームの説明を入力できます。",
-  "flows.actionInput.forms.form.create.folder.hint": "フォームと連携するスマートテーブルの作成先フォルダを指定できます。",
-  "flows.actionInput.forms.form.create.fromAiDraft.hint": "AI の下書きを採用してフォームを作成した場合に、AI の利用を記録します。",
+  "flows.actionInput.forms.form.create.folder.hint":
+    "フォームと連携するスマートテーブルの作成先フォルダを指定できます。",
+  "flows.actionInput.forms.form.create.fromAiDraft.hint":
+    "AI の下書きを採用してフォームを作成した場合に、AI の利用を記録します。",
   "flows.actionInput.forms.form.create.fromAiDraft.label": "AI の下書きから作成",
-  "flows.actionInput.forms.form.create.postSubmit.hint": "送信後の確認メッセージ、回答のコピーの送信、再送信の許可を設定できます。",
-  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "新しい回答を受け付けるかどうかを指定します。",
-  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint": "ログインした回答者が受付終了または成績のロック前に自分の回答を編集できるようにします。",
-  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint": "ログインしたメンバーは匿名で回答でき、HMAC-SHA256 で重複送信を防ぎます。",
-  "flows.actionInput.forms.form.create.publishing.audience.departments.hint": "部門を選んだ場合は対象部門を指定します。",
+  "flows.actionInput.forms.form.create.postSubmit.hint":
+    "送信後の確認メッセージ、回答のコピーの送信、再送信の許可を設定できます。",
+  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint":
+    "新しい回答を受け付けるかどうかを指定します。",
+  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
+    "ログインした回答者が受付終了または成績のロック前に自分の回答を編集できるようにします。",
+  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
+    "ログインしたメンバーは匿名で回答でき、HMAC-SHA256 で重複送信を防ぎます。",
+  "flows.actionInput.forms.form.create.publishing.audience.departments.hint":
+    "部門を選んだ場合は対象部門を指定します。",
   "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint": "グループを選択した場合のグループ ID。",
-  "flows.actionInput.forms.form.create.publishing.audience.kind.hint": "組織、ユーザー、グループ、組織ロール、部門、一般公開から選びます。",
-  "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint": "組織ロールを選んだ場合は職務ロールの ID を入力します。",
-  "flows.actionInput.forms.form.create.publishing.audience.userIds.hint": "ユーザーを選んだ場合はメンバー ID を入力します。",
-  "flows.actionInput.forms.form.create.publishing.closingAt.hint": "フォームを自動で閉じて記録をロックする時刻を Unix タイムスタンプ（ミリ秒）で指定します。",
-  "flows.actionInput.forms.form.create.publishing.collectIdentity.hint": "確認済みの本人情報、回答者による入力、収集しない、のいずれかを選びます。",
-  "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint": "1 人 1 回のみ送信できます。ログインが必要です。",
+  "flows.actionInput.forms.form.create.publishing.audience.kind.hint":
+    "組織、ユーザー、グループ、組織ロール、部門、一般公開から選びます。",
+  "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint":
+    "組織ロールを選んだ場合は職務ロールの ID を入力します。",
+  "flows.actionInput.forms.form.create.publishing.audience.userIds.hint":
+    "ユーザーを選んだ場合はメンバー ID を入力します。",
+  "flows.actionInput.forms.form.create.publishing.closingAt.hint":
+    "フォームを自動で閉じて記録をロックする時刻を Unix タイムスタンプ（ミリ秒）で指定します。",
+  "flows.actionInput.forms.form.create.publishing.collectIdentity.hint":
+    "確認済みの本人情報、回答者による入力、収集しない、のいずれかを選びます。",
+  "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint":
+    "1 人 1 回のみ送信できます。ログインが必要です。",
   "flows.actionInput.forms.form.create.publishing.maxResponses.hint": "この回答数に達すると受付を終了します。",
-  "flows.actionInput.forms.form.create.publishing.notifyOwners.hint": "新しい回答が届いたら、フォームのオーナーにワークスペースで通知します。",
-  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint": "事前入力リンクに含めてよい表示対象の質問 ID を指定します。",
+  "flows.actionInput.forms.form.create.publishing.notifyOwners.hint":
+    "新しい回答が届いたら、フォームのオーナーにワークスペースで通知します。",
+  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
+    "事前入力リンクに含めてよい表示対象の質問 ID を指定します。",
   "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint": "回答者ごとに質問の順番をシャッフルします。",
   "flows.actionInput.forms.form.create.questions.hint": "対応する 19 種類の形式から質問をあらかじめ設定できます。",
-  "flows.actionInput.forms.form.create.questions.item.allowOther.hint": "「その他」を選んで自由に入力できるようにします。",
-  "flows.actionInput.forms.form.create.questions.item.attachments.hint": "ドライブのファイル ID と名前を入力します。添付してもファイルの共有権限は変わりません。",
-  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint": "連携するスマートテーブルのフィールド ID を入力します。",
-  "flows.actionInput.forms.form.create.questions.item.currencyCode.hint": "通貨の質問には 3 文字の ISO 通貨コードを使います。",
+  "flows.actionInput.forms.form.create.questions.item.allowOther.hint":
+    "「その他」を選んで自由に入力できるようにします。",
+  "flows.actionInput.forms.form.create.questions.item.attachments.hint":
+    "ドライブのファイル ID と名前を入力します。添付してもファイルの共有権限は変わりません。",
+  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint":
+    "連携するスマートテーブルのフィールド ID を入力します。",
+  "flows.actionInput.forms.form.create.questions.item.currencyCode.hint":
+    "通貨の質問には 3 文字の ISO 通貨コードを使います。",
   "flows.actionInput.forms.form.create.questions.item.description.hint": "補足説明を入力できます。",
-  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint": "説明文の書式を行ごとに設定します。番号付きリストや箇条書きも使えます。",
-  "flows.actionInput.forms.form.create.questions.item.gridColumns.hint": "単一選択または複数選択グリッドの列を入力します。",
-  "flows.actionInput.forms.form.create.questions.item.gridRows.hint": "単一選択または複数選択グリッドの行を入力します。",
+  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint":
+    "説明文の書式を行ごとに設定します。番号付きリストや箇条書きも使えます。",
+  "flows.actionInput.forms.form.create.questions.item.gridColumns.hint":
+    "単一選択または複数選択グリッドの列を入力します。",
+  "flows.actionInput.forms.form.create.questions.item.gridRows.hint":
+    "単一選択または複数選択グリッドの行を入力します。",
   "flows.actionInput.forms.form.create.questions.item.id.hint": "変更しない質問 ID を入力します。",
-  "flows.actionInput.forms.form.create.questions.item.image.hint": "質問画像の代替テキストと、HTTP(S) URL またはラスター画像のデータ URL を入力します。選択肢の画像も同じ形式です。",
-  "flows.actionInput.forms.form.create.questions.item.includeTime.hint": "日付の質問に時刻を含めるかどうかを指定します。",
+  "flows.actionInput.forms.form.create.questions.item.image.hint":
+    "質問画像の代替テキストと、HTTP(S) URL またはラスター画像のデータ URL を入力します。選択肢の画像も同じ形式です。",
+  "flows.actionInput.forms.form.create.questions.item.includeTime.hint":
+    "日付の質問に時刻を含めるかどうかを指定します。",
   "flows.actionInput.forms.form.create.questions.item.includeYear.hint": "日付の質問に年を含めるかどうかを指定します。",
-  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint": "サーバーで再計算した行ごとの金額を格納する列 ID です。",
+  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint":
+    "サーバーで再計算した行ごとの金額を格納する列 ID です。",
   "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint": "明細表の質問の列定義を入力します。",
   "flows.actionInput.forms.form.create.questions.item.lineItemCurrency.hint": "明細の合計に使用する通貨コードです。",
-  "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint": "行の金額計算に使用する数量列の ID です。",
-  "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint": "行の金額計算に使用する単価列の ID です。",
-  "flows.actionInput.forms.form.create.questions.item.linkedField.hint": "指定した既存のフィールドに連携し、元の列名、種類、選択肢を保持します。",
-  "flows.actionInput.forms.form.create.questions.item.options.hint": "単一選択、複数選択、プルダウンの質問の選択肢を入力します。",
+  "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint":
+    "行の金額計算に使用する数量列の ID です。",
+  "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint":
+    "行の金額計算に使用する単価列の ID です。",
+  "flows.actionInput.forms.form.create.questions.item.linkedField.hint":
+    "指定した既存のフィールドに連携し、元の列名、種類、選択肢を保持します。",
+  "flows.actionInput.forms.form.create.questions.item.options.hint":
+    "単一選択、複数選択、プルダウンの質問の選択肢を入力します。",
   "flows.actionInput.forms.form.create.questions.item.order.hint": "セクション内の表示順を設定します。",
-  "flows.actionInput.forms.form.create.questions.item.quiz.hint": "配点、解答、フィードバック、手動採点の有無を設定します。",
+  "flows.actionInput.forms.form.create.questions.item.quiz.hint":
+    "配点、解答、フィードバック、手動採点の有無を設定します。",
   "flows.actionInput.forms.form.create.questions.item.ratingIcon.hint": "評価アイコンを選びます。",
   "flows.actionInput.forms.form.create.questions.item.ratingMax.hint": "既定では最大 5 つ星です。",
-  "flows.actionInput.forms.form.create.questions.item.required.hint": "このセクションに進んだ回答者に回答を必須とするかどうかを指定します。",
+  "flows.actionInput.forms.form.create.questions.item.required.hint":
+    "このセクションに進んだ回答者に回答を必須とするかどうかを指定します。",
   "flows.actionInput.forms.form.create.questions.item.scaleMax.hint": "均等目盛の上限を設定します。",
   "flows.actionInput.forms.form.create.questions.item.scaleMaxLabel.hint": "目盛の最大値のラベルを入力します。",
   "flows.actionInput.forms.form.create.questions.item.scaleMin.hint": "均等目盛の下限を設定します。",
   "flows.actionInput.forms.form.create.questions.item.scaleMinLabel.hint": "目盛の最小値のラベルを入力します。",
   "flows.actionInput.forms.form.create.questions.item.sectionId.hint": "質問が含まれるセクションの ID です。",
-  "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint": "回答者に表示する選択肢の順番をシャッフルするかどうかを指定します。",
+  "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint":
+    "回答者に表示する選択肢の順番をシャッフルするかどうかを指定します。",
   "flows.actionInput.forms.form.create.questions.item.title.hint": "質問文を入力します。",
-  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint": "行ごとに文字列の終了位置（UTF-16 コード単位、終端を含まない）を入力します。太字、斜体、下線、HTTP(S) リンクを指定できます。",
+  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
+    "行ごとに文字列の終了位置（UTF-16 コード単位、終端を含まない）を入力します。太字、斜体、下線、HTTP(S) リンクを指定できます。",
   "flows.actionInput.forms.form.create.questions.item.type.hint": "対応する 19 種類の質問形式から選びます。",
-  "flows.actionInput.forms.form.create.questions.item.validation.hint": "数値、長さ、形式、正規表現、選択数、ファイルの制限を設定できます。",
-  "flows.actionInput.forms.form.create.quizConfig.hint": "テストの有効化、成績の公開方法、誤答した質問、正解、配点の表示を設定できます。",
+  "flows.actionInput.forms.form.create.questions.item.validation.hint":
+    "数値、長さ、形式、正規表現、選択数、ファイルの制限を設定できます。",
+  "flows.actionInput.forms.form.create.quizConfig.hint":
+    "テストの有効化、成績の公開方法、誤答した質問、正解、配点の表示を設定できます。",
   "flows.actionInput.forms.form.create.sections.hint": "セクションと分岐ルールをあらかじめ設定できます。",
-  "flows.actionInput.forms.form.create.sections.item.attachments.hint": "ドライブのファイル ID と名前を入力します。添付してもファイルの共有権限は変わりません。",
+  "flows.actionInput.forms.form.create.sections.item.attachments.hint":
+    "ドライブのファイル ID と名前を入力します。添付してもファイルの共有権限は変わりません。",
   "flows.actionInput.forms.form.create.sections.item.description.hint": "セクションの説明を入力できます。",
-  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint": "説明文の書式を行ごとに設定します。番号付きリストや箇条書きも使えます。",
+  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint":
+    "説明文の書式を行ごとに設定します。番号付きリストや箇条書きも使えます。",
   "flows.actionInput.forms.form.create.sections.item.id.hint": "一意のセクション ID を入力します。",
-  "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint": "レイアウト専用のタイトル、説明、画像、動画です。",
+  "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint":
+    "レイアウト専用のタイトル、説明、画像、動画です。",
   "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint": "分岐先の種類を選びます。",
-  "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint": "移動する場合は移動先のセクション ID を入力します。",
+  "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint":
+    "移動する場合は移動先のセクション ID を入力します。",
   "flows.actionInput.forms.form.create.sections.item.order.hint": "表示順は 0 から始まります。",
   "flows.actionInput.forms.form.create.sections.item.title.hint": "ページ上部に表示するセクションの見出しです。",
-  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint": "行ごとに文字列の終了位置（UTF-16 コード単位、終端を含まない）を入力します。太字、斜体、下線、HTTP(S) リンクを指定できます。",
+  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
+    "行ごとに文字列の終了位置（UTF-16 コード単位、終端を含まない）を入力します。太字、斜体、下線、HTTP(S) リンクを指定できます。",
   "flows.actionInput.forms.form.create.tableId.hint": "スマートテーブル内のテーブル ID または名前を指定できます。",
   "flows.actionInput.forms.form.create.templateId.hint": "テンプレート一覧から開始用テンプレートの ID を選べます。",
-  "flows.actionInput.forms.form.create.theme.hint": "テーマの色、ヘッダー画像、文字書式、添付ファイルに加え、タイトル、質問、本文のフォントとサイズを個別に設定できます。",
+  "flows.actionInput.forms.form.create.theme.hint":
+    "テーマの色、ヘッダー画像、文字書式、添付ファイルに加え、タイトル、質問、本文のフォントとサイズを個別に設定できます。",
   "flows.actionInput.forms.form.create.title.hint": "新しいフォームのタイトルを入力します。",
   "flows.actionInput.forms.form.delete.id.hint": "削除するフォームの ID です。",
   "flows.actionInput.forms.form.fields.baseFileId.hint": "編集可能なスマートテーブルのファイル ID を入力します。",
-  "flows.actionInput.forms.form.fields.tableId.hint": "テーブル ID を入力します。空欄の場合は最初のテーブルを使います。",
-  "flows.actionInput.forms.form.get.id.hint": "フォーム一覧またはファイル一覧からフォーム ID またはファイル ID を取得します。",
+  "flows.actionInput.forms.form.fields.tableId.hint":
+    "テーブル ID を入力します。空欄の場合は最初のテーブルを使います。",
+  "flows.actionInput.forms.form.get.id.hint":
+    "フォーム一覧またはファイル一覧からフォーム ID またはファイル ID を取得します。",
   "flows.actionInput.forms.form.list.status.hint": "下書き、公開中、終了で絞り込めます。",
   "flows.actionInput.forms.form.publish.audience.departments.hint": "部門を選んだ場合は対象部門を指定します。",
   "flows.actionInput.forms.form.publish.audience.groupIds.hint": "グループを選択した場合のグループ ID。",
-  "flows.actionInput.forms.form.publish.audience.kind.hint": "組織、ユーザー、グループ、組織ロール、部門、一般公開から選びます。",
-  "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint": "組織ロールを選んだ場合は職務ロールの ID を入力します。",
+  "flows.actionInput.forms.form.publish.audience.kind.hint":
+    "組織、ユーザー、グループ、組織ロール、部門、一般公開から選びます。",
+  "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint":
+    "組織ロールを選んだ場合は職務ロールの ID を入力します。",
   "flows.actionInput.forms.form.publish.audience.userIds.hint": "ユーザーを選んだ場合はメンバー ID を入力します。",
   "flows.actionInput.forms.form.publish.id.hint": "公開するフォームの ID です。",
-  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "新しい回答を受け付けるかどうかを指定します。",
-  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint": "ログインした回答者が受付終了または成績のロック前に自分の回答を編集できるようにします。",
-  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint": "ログインしたメンバーは匿名で回答でき、HMAC-SHA256 で重複送信を防ぎます。",
-  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint": "部門を選んだ場合は対象部門を指定します。",
+  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint":
+    "新しい回答を受け付けるかどうかを指定します。",
+  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
+    "ログインした回答者が受付終了または成績のロック前に自分の回答を編集できるようにします。",
+  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
+    "ログインしたメンバーは匿名で回答でき、HMAC-SHA256 で重複送信を防ぎます。",
+  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint":
+    "部門を選んだ場合は対象部門を指定します。",
   "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "グループを選択した場合のグループ ID。",
-  "flows.actionInput.forms.form.publish.publishing.audience.kind.hint": "組織、ユーザー、グループ、組織ロール、部門、一般公開から選びます。",
-  "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint": "組織ロールを選んだ場合は職務ロールの ID を入力します。",
-  "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint": "ユーザーを選んだ場合はメンバー ID を入力します。",
-  "flows.actionInput.forms.form.publish.publishing.closingAt.hint": "フォームを自動で閉じて記録をロックする時刻を Unix タイムスタンプ（ミリ秒）で指定します。",
-  "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint": "確認済みの本人情報、回答者による入力、収集しない、のいずれかを選びます。",
-  "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint": "1 人 1 回のみ送信できます。ログインが必要です。",
+  "flows.actionInput.forms.form.publish.publishing.audience.kind.hint":
+    "組織、ユーザー、グループ、組織ロール、部門、一般公開から選びます。",
+  "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint":
+    "組織ロールを選んだ場合は職務ロールの ID を入力します。",
+  "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint":
+    "ユーザーを選んだ場合はメンバー ID を入力します。",
+  "flows.actionInput.forms.form.publish.publishing.closingAt.hint":
+    "フォームを自動で閉じて記録をロックする時刻を Unix タイムスタンプ（ミリ秒）で指定します。",
+  "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint":
+    "確認済みの本人情報、回答者による入力、収集しない、のいずれかを選びます。",
+  "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint":
+    "1 人 1 回のみ送信できます。ログインが必要です。",
   "flows.actionInput.forms.form.publish.publishing.maxResponses.hint": "この回答数に達すると受付を終了します。",
-  "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint": "新しい回答が届いたら、フォームのオーナーにワークスペースで通知します。",
-  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint": "事前入力リンクに含めてよい表示対象の質問 ID を指定します。",
+  "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint":
+    "新しい回答が届いたら、フォームのオーナーにワークスペースで通知します。",
+  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
+    "事前入力リンクに含めてよい表示対象の質問 ID を指定します。",
   "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint": "回答者ごとに質問の順番をシャッフルします。",
   "flows.actionInput.forms.form.unpublish.id.hint": "公開を停止または終了するフォームの ID です。",
-  "flows.actionInput.forms.form.unpublish.lockRecords.hint": "終了時、既定では送信済みのスマートテーブルのレコードを読み取り専用にします。",
+  "flows.actionInput.forms.form.unpublish.lockRecords.hint":
+    "終了時、既定では送信済みのスマートテーブルのレコードを読み取り専用にします。",
   "flows.actionInput.forms.form.unpublish.status.hint": "既定では「終了」に変更します。",
   "flows.actionInput.forms.form.update.description.hint": "更新後のフォームの説明を入力します。",
-  "flows.actionInput.forms.form.update.expectedVersion.hint": "並行編集を検出するには、前回読み込んだバージョンを指定します。",
+  "flows.actionInput.forms.form.update.expectedVersion.hint":
+    "並行編集を検出するには、前回読み込んだバージョンを指定します。",
   "flows.actionInput.forms.form.update.id.hint": "更新するフォームの ID を入力します。",
   "flows.actionInput.forms.form.update.postSubmit.hint": "送信後の確認に関する新しい設定を入力します。",
-  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "新しい回答を受け付けるかどうかを指定します。",
-  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint": "ログインした回答者が受付終了または成績のロック前に自分の回答を編集できるようにします。",
-  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint": "ログインしたメンバーは匿名で回答でき、HMAC-SHA256 で重複送信を防ぎます。",
-  "flows.actionInput.forms.form.update.publishing.audience.departments.hint": "部門を選んだ場合は対象部門を指定します。",
+  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint":
+    "新しい回答を受け付けるかどうかを指定します。",
+  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
+    "ログインした回答者が受付終了または成績のロック前に自分の回答を編集できるようにします。",
+  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
+    "ログインしたメンバーは匿名で回答でき、HMAC-SHA256 で重複送信を防ぎます。",
+  "flows.actionInput.forms.form.update.publishing.audience.departments.hint":
+    "部門を選んだ場合は対象部門を指定します。",
   "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "グループを選択した場合のグループ ID。",
-  "flows.actionInput.forms.form.update.publishing.audience.kind.hint": "組織、ユーザー、グループ、組織ロール、部門、一般公開から選びます。",
-  "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint": "組織ロールを選んだ場合は職務ロールの ID を入力します。",
-  "flows.actionInput.forms.form.update.publishing.audience.userIds.hint": "ユーザーを選んだ場合はメンバー ID を入力します。",
-  "flows.actionInput.forms.form.update.publishing.closingAt.hint": "フォームを自動で閉じて記録をロックする時刻を Unix タイムスタンプ（ミリ秒）で指定します。",
-  "flows.actionInput.forms.form.update.publishing.collectIdentity.hint": "確認済みの本人情報、回答者による入力、収集しない、のいずれかを選びます。",
-  "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint": "1 人 1 回のみ送信できます。ログインが必要です。",
+  "flows.actionInput.forms.form.update.publishing.audience.kind.hint":
+    "組織、ユーザー、グループ、組織ロール、部門、一般公開から選びます。",
+  "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint":
+    "組織ロールを選んだ場合は職務ロールの ID を入力します。",
+  "flows.actionInput.forms.form.update.publishing.audience.userIds.hint":
+    "ユーザーを選んだ場合はメンバー ID を入力します。",
+  "flows.actionInput.forms.form.update.publishing.closingAt.hint":
+    "フォームを自動で閉じて記録をロックする時刻を Unix タイムスタンプ（ミリ秒）で指定します。",
+  "flows.actionInput.forms.form.update.publishing.collectIdentity.hint":
+    "確認済みの本人情報、回答者による入力、収集しない、のいずれかを選びます。",
+  "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint":
+    "1 人 1 回のみ送信できます。ログインが必要です。",
   "flows.actionInput.forms.form.update.publishing.maxResponses.hint": "この回答数に達すると受付を終了します。",
-  "flows.actionInput.forms.form.update.publishing.notifyOwners.hint": "新しい回答が届いたら、フォームのオーナーにワークスペースで通知します。",
-  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint": "事前入力リンクに含めてよい表示対象の質問 ID を指定します。",
+  "flows.actionInput.forms.form.update.publishing.notifyOwners.hint":
+    "新しい回答が届いたら、フォームのオーナーにワークスペースで通知します。",
+  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
+    "事前入力リンクに含めてよい表示対象の質問 ID を指定します。",
   "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint": "回答者ごとに質問の順番をシャッフルします。",
-  "flows.actionInput.forms.form.update.questions.hint": "更新後の質問はスマートテーブルのフィールドと 1 対 1 で対応します。",
-  "flows.actionInput.forms.form.update.questions.item.allowOther.hint": "「その他」を選んで自由に入力できるようにします。",
-  "flows.actionInput.forms.form.update.questions.item.attachments.hint": "ドライブのファイル ID と名前を入力します。添付してもファイルの共有権限は変わりません。",
-  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint": "連携するスマートテーブルのフィールド ID を入力します。",
-  "flows.actionInput.forms.form.update.questions.item.currencyCode.hint": "通貨の質問には 3 文字の ISO 通貨コードを使います。",
+  "flows.actionInput.forms.form.update.questions.hint":
+    "更新後の質問はスマートテーブルのフィールドと 1 対 1 で対応します。",
+  "flows.actionInput.forms.form.update.questions.item.allowOther.hint":
+    "「その他」を選んで自由に入力できるようにします。",
+  "flows.actionInput.forms.form.update.questions.item.attachments.hint":
+    "ドライブのファイル ID と名前を入力します。添付してもファイルの共有権限は変わりません。",
+  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint":
+    "連携するスマートテーブルのフィールド ID を入力します。",
+  "flows.actionInput.forms.form.update.questions.item.currencyCode.hint":
+    "通貨の質問には 3 文字の ISO 通貨コードを使います。",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "補足説明を入力できます。",
-  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint": "説明文の書式を行ごとに設定します。番号付きリストや箇条書きも使えます。",
-  "flows.actionInput.forms.form.update.questions.item.gridColumns.hint": "単一選択または複数選択グリッドの列を入力します。",
-  "flows.actionInput.forms.form.update.questions.item.gridRows.hint": "単一選択または複数選択グリッドの行を入力します。",
+  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint":
+    "説明文の書式を行ごとに設定します。番号付きリストや箇条書きも使えます。",
+  "flows.actionInput.forms.form.update.questions.item.gridColumns.hint":
+    "単一選択または複数選択グリッドの列を入力します。",
+  "flows.actionInput.forms.form.update.questions.item.gridRows.hint":
+    "単一選択または複数選択グリッドの行を入力します。",
   "flows.actionInput.forms.form.update.questions.item.id.hint": "変更しない質問 ID を入力します。",
-  "flows.actionInput.forms.form.update.questions.item.image.hint": "質問画像の代替テキストと、HTTP(S) URL またはラスター画像のデータ URL を入力します。選択肢の画像も同じ形式です。",
-  "flows.actionInput.forms.form.update.questions.item.includeTime.hint": "日付の質問に時刻を含めるかどうかを指定します。",
+  "flows.actionInput.forms.form.update.questions.item.image.hint":
+    "質問画像の代替テキストと、HTTP(S) URL またはラスター画像のデータ URL を入力します。選択肢の画像も同じ形式です。",
+  "flows.actionInput.forms.form.update.questions.item.includeTime.hint":
+    "日付の質問に時刻を含めるかどうかを指定します。",
   "flows.actionInput.forms.form.update.questions.item.includeYear.hint": "日付の質問に年を含めるかどうかを指定します。",
-  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint": "サーバーで再計算した行ごとの金額を格納する列 ID です。",
+  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint":
+    "サーバーで再計算した行ごとの金額を格納する列 ID です。",
   "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint": "明細表の質問の列定義を入力します。",
   "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint": "明細の合計に使用する通貨コードです。",
-  "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint": "行の金額計算に使用する数量列の ID です。",
-  "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint": "行の金額計算に使用する単価列の ID です。",
-  "flows.actionInput.forms.form.update.questions.item.linkedField.hint": "指定した既存のフィールドに連携し、元の列名、種類、選択肢を保持します。",
-  "flows.actionInput.forms.form.update.questions.item.options.hint": "単一選択、複数選択、プルダウンの質問の選択肢を入力します。",
+  "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint":
+    "行の金額計算に使用する数量列の ID です。",
+  "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint":
+    "行の金額計算に使用する単価列の ID です。",
+  "flows.actionInput.forms.form.update.questions.item.linkedField.hint":
+    "指定した既存のフィールドに連携し、元の列名、種類、選択肢を保持します。",
+  "flows.actionInput.forms.form.update.questions.item.options.hint":
+    "単一選択、複数選択、プルダウンの質問の選択肢を入力します。",
   "flows.actionInput.forms.form.update.questions.item.order.hint": "セクション内の表示順を設定します。",
-  "flows.actionInput.forms.form.update.questions.item.quiz.hint": "配点、解答、フィードバック、手動採点の有無を設定します。",
+  "flows.actionInput.forms.form.update.questions.item.quiz.hint":
+    "配点、解答、フィードバック、手動採点の有無を設定します。",
   "flows.actionInput.forms.form.update.questions.item.ratingIcon.hint": "評価アイコンを選びます。",
   "flows.actionInput.forms.form.update.questions.item.ratingMax.hint": "既定では最大 5 つ星です。",
-  "flows.actionInput.forms.form.update.questions.item.required.hint": "このセクションに進んだ回答者に回答を必須とするかどうかを指定します。",
+  "flows.actionInput.forms.form.update.questions.item.required.hint":
+    "このセクションに進んだ回答者に回答を必須とするかどうかを指定します。",
   "flows.actionInput.forms.form.update.questions.item.scaleMax.hint": "均等目盛の上限を設定します。",
   "flows.actionInput.forms.form.update.questions.item.scaleMaxLabel.hint": "目盛の最大値のラベルを入力します。",
   "flows.actionInput.forms.form.update.questions.item.scaleMin.hint": "均等目盛の下限を設定します。",
   "flows.actionInput.forms.form.update.questions.item.scaleMinLabel.hint": "目盛の最小値のラベルを入力します。",
   "flows.actionInput.forms.form.update.questions.item.sectionId.hint": "質問が含まれるセクションの ID です。",
-  "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint": "回答者に表示する選択肢の順番をシャッフルするかどうかを指定します。",
+  "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint":
+    "回答者に表示する選択肢の順番をシャッフルするかどうかを指定します。",
   "flows.actionInput.forms.form.update.questions.item.title.hint": "質問文を入力します。",
-  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint": "行ごとに文字列の終了位置（UTF-16 コード単位、終端を含まない）を入力します。太字、斜体、下線、HTTP(S) リンクを指定できます。",
+  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
+    "行ごとに文字列の終了位置（UTF-16 コード単位、終端を含まない）を入力します。太字、斜体、下線、HTTP(S) リンクを指定できます。",
   "flows.actionInput.forms.form.update.questions.item.type.hint": "対応する 19 種類の質問形式から選びます。",
-  "flows.actionInput.forms.form.update.questions.item.validation.hint": "数値、長さ、形式、正規表現、選択数、ファイルの制限を設定できます。",
+  "flows.actionInput.forms.form.update.questions.item.validation.hint":
+    "数値、長さ、形式、正規表現、選択数、ファイルの制限を設定できます。",
   "flows.actionInput.forms.form.update.quizConfig.hint": "更新後のテスト設定を入力します。",
   "flows.actionInput.forms.form.update.sections.hint": "セクションと分岐ルールを新しい順序で入力します。",
-  "flows.actionInput.forms.form.update.sections.item.attachments.hint": "ドライブのファイル ID と名前を入力します。添付してもファイルの共有権限は変わりません。",
+  "flows.actionInput.forms.form.update.sections.item.attachments.hint":
+    "ドライブのファイル ID と名前を入力します。添付してもファイルの共有権限は変わりません。",
   "flows.actionInput.forms.form.update.sections.item.description.hint": "セクションの説明を入力できます。",
-  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint": "説明文の書式を行ごとに設定します。番号付きリストや箇条書きも使えます。",
+  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint":
+    "説明文の書式を行ごとに設定します。番号付きリストや箇条書きも使えます。",
   "flows.actionInput.forms.form.update.sections.item.id.hint": "一意のセクション ID を入力します。",
-  "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint": "レイアウト専用のタイトル、説明、画像、動画です。",
+  "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint":
+    "レイアウト専用のタイトル、説明、画像、動画です。",
   "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint": "分岐先の種類を選びます。",
-  "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint": "移動する場合は移動先のセクション ID を入力します。",
+  "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint":
+    "移動する場合は移動先のセクション ID を入力します。",
   "flows.actionInput.forms.form.update.sections.item.order.hint": "表示順は 0 から始まります。",
   "flows.actionInput.forms.form.update.sections.item.title.hint": "ページ上部に表示するセクションの見出しです。",
-  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint": "行ごとに文字列の終了位置（UTF-16 コード単位、終端を含まない）を入力します。太字、斜体、下線、HTTP(S) リンクを指定できます。",
-  "flows.actionInput.forms.form.update.theme.hint": "テーマの色、ヘッダー画像、書式、添付ファイルを設定し、タイトル、質問、本文ごとにフォントとサイズを選べます。",
+  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
+    "行ごとに文字列の終了位置（UTF-16 コード単位、終端を含まない）を入力します。太字、斜体、下線、HTTP(S) リンクを指定できます。",
+  "flows.actionInput.forms.form.update.theme.hint":
+    "テーマの色、ヘッダー画像、書式、添付ファイルを設定し、タイトル、質問、本文ごとにフォントとサイズを選べます。",
   "flows.actionInput.forms.form.update.title.hint": "新しいフォームのタイトルを入力します。",
-  "flows.actionInput.forms.quiz.grade.grades.hint": "質問 ID ごとに得点と任意のコメントを入力します。得点はその質問の配点を超えられません。",
+  "flows.actionInput.forms.quiz.grade.grades.hint":
+    "質問 ID ごとに得点と任意のコメントを入力します。得点はその質問の配点を超えられません。",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint": "回答者に成績をすぐに公開し、通知を送ります。",
   "flows.actionInput.forms.quiz.grade.responseId.hint": "採点するテストの回答 ID を入力します。",
   "flows.actionInput.forms.quiz.release.formId.hint": "成績を公開するテストのフォーム ID を入力します。",
-  "flows.actionInput.forms.quiz.release.responseIds.hint": "回答 ID を指定できます。既定では未公開の成績をすべて公開します。",
+  "flows.actionInput.forms.quiz.release.responseIds.hint":
+    "回答 ID を指定できます。既定では未公開の成績をすべて公開します。",
   "flows.actionInput.forms.response.delete.id.hint": "削除する回答の ID です。",
   "flows.actionInput.forms.response.get.id.hint": "回答一覧または「自分の回答」から回答 ID を取得します。",
   "flows.actionInput.forms.response.list.formId.hint": "回答を一覧表示するフォームの ID を入力します。",
   "flows.actionInput.forms.response.list.limit.hint": "既定では 1 ページ 100 件です。",
   "flows.actionInput.forms.response.list.offset.hint": "ページ分割のオフセットは既定で 0 です。",
   "flows.actionInput.forms.response.mine.formId.hint": "自分の回答を確認するフォームの ID を入力します。",
-  "flows.actionInput.forms.response.submit.answers.hint": "現在の分岐で到達できる表示対象の質問 ID ごとに回答を入力します。",
+  "flows.actionInput.forms.response.submit.answers.hint":
+    "現在の分岐で到達できる表示対象の質問 ID ごとに回答を入力します。",
   "flows.actionInput.forms.response.submit.formId.hint": "回答先の公開済みフォームの ID を入力します。",
-  "flows.actionInput.forms.response.submit.respondentInputEmail.hint": "回答者が本人情報を入力する設定では、メールアドレスを入力できます。",
+  "flows.actionInput.forms.response.submit.respondentInputEmail.hint":
+    "回答者が本人情報を入力する設定では、メールアドレスを入力できます。",
   "flows.actionInput.forms.response.summary.formId.hint": "回答データを分析するフォームの ID です。",
   "flows.actionInput.forms.response.update.answers.hint": "到達可能な質問 ID ごとに検証済みの新しい回答を入力します。",
   "flows.actionInput.forms.response.update.id.hint": "更新する回答の ID を入力します。",
   "flows.actionInput.forms.response.update.respondentInputEmail.hint": "手入力したメールアドレスを更新できます。",
   "flows.actionInput.forms.sheet.link.id.hint": "スプレッドシートに連携するフォームの ID です。",
   "flows.actionInput.forms.sheet.link.name.hint": "新しく連携するスプレッドシートのタイトルを指定できます。",
-  "flows.actionInput.forms.sheet.link.sheetFileId.hint": "既存のスプレッドシートのファイル ID を指定できます。既定ではフォームと同じフォルダに新規作成します。",
-  "flows.actionInput.identity.account.avatar.set.dataBase64.hint": "Base64 形式の画像データを入力します。デコード後の上限は 2 MiB です。",
-  "flows.actionInput.identity.account.avatar.set.mediaType.hint": "PNG、JPEG、GIF、WebP に対応しています。SVG には対応していません。",
-  "flows.actionInput.identity.account.avatar.set.portraitId.hint": "内蔵のプロフィール画像を選ぶ場合は、画像 ID のみを指定します。",
+  "flows.actionInput.forms.sheet.link.sheetFileId.hint":
+    "既存のスプレッドシートのファイル ID を指定できます。既定ではフォームと同じフォルダに新規作成します。",
+  "flows.actionInput.identity.account.avatar.set.dataBase64.hint":
+    "Base64 形式の画像データを入力します。デコード後の上限は 2 MiB です。",
+  "flows.actionInput.identity.account.avatar.set.mediaType.hint":
+    "PNG、JPEG、GIF、WebP に対応しています。SVG には対応していません。",
+  "flows.actionInput.identity.account.avatar.set.portraitId.hint":
+    "内蔵のプロフィール画像を選ぶ場合は、画像 ID のみを指定します。",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.1": "アバター 1",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.10": "アバター 10",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.101": "アバター 101",
@@ -1907,39 +2554,59 @@ export default {
   "flows.actionInput.identity.account.avatar.set.portraitId.option.94": "アバター 94",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.95": "アバター 95",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.97": "アバター 97",
-  "flows.actionInput.identity.account.profile.update.bio.hint": "自己紹介または署名を入力します。空文字列で消去します。",
+  "flows.actionInput.identity.account.profile.update.bio.hint":
+    "自己紹介または署名を入力します。空文字列で消去します。",
   "flows.actionInput.identity.account.profile.update.name.hint": "新しい表示名を入力します。",
-  "flows.actionInput.identity.activity.list.agent.hint": "エージェント一覧からエージェントまたはアプリの ID を取得します。",
+  "flows.actionInput.identity.activity.list.agent.hint":
+    "エージェント一覧からエージェントまたはアプリの ID を取得します。",
   "flows.actionInput.identity.activity.list.before.hint": "前のページが返した次ページのカーソル next を使います。",
   "flows.actionInput.identity.activity.list.delegation.hint": "任命または委任の ID でアクティビティを確認します。",
   "flows.actionInput.identity.activity.list.limit.hint": "既定ではタスクを 20 件返します。",
-  "flows.actionInput.identity.activity.list.placeId.hint": "通話または会話の ID を入力し、任命されたエージェントのアクティビティを確認します。",
-  "flows.actionInput.identity.activity.list.placeType.hint": "placeId と組み合わせ、エージェントを任命した会議（rtc.call）またはチャットスペース（chat.conversation）で絞り込みます。",
+  "flows.actionInput.identity.activity.list.placeId.hint":
+    "通話または会話の ID を入力し、任命されたエージェントのアクティビティを確認します。",
+  "flows.actionInput.identity.activity.list.placeType.hint":
+    "placeId と組み合わせ、エージェントを任命した会議（rtc.call）またはチャットスペース（chat.conversation）で絞り込みます。",
   "flows.actionInput.identity.activity.list.task.hint": "タスク ID を入力してすべてのステップを確認します。",
   "flows.actionInput.identity.onboarding.step.complete.step.hint": "完了にする個人向け初期ガイドのステップを選びます。",
-  "flows.actionInput.identity.platform.agent.run.deliveryId.hint": "このインストールの署名付き配信 ID を入力します。再試行では元のタスクと返信スレッドを使います。",
-  "flows.actionInput.identity.platform.agent.run.installationId.hint": "メンションイベントの対象に含まれるローカルインストール ID を入力します。",
+  "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
+    "このインストールの署名付き配信 ID を入力します。再試行では元のタスクと返信スレッドを使います。",
+  "flows.actionInput.identity.platform.agent.run.installationId.hint":
+    "メンションイベントの対象に含まれるローカルインストール ID を入力します。",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "メンション イベント ID",
-  "flows.actionInput.knowledge.answer.asOf.hint": "ISO 8601 の日時またはミリ秒のタイムスタンプを入力し、その時点で有効な文章と事実を検索します。",
-  "flows.actionInput.knowledge.answer.entity.hint": "エンティティ ID で該当するリソースとその裏付けとなる情報源に絞り込みます。",
+  "flows.actionInput.knowledge.answer.asOf.hint":
+    "ISO 8601 の日時またはミリ秒のタイムスタンプを入力し、その時点で有効な文章と事実を検索します。",
+  "flows.actionInput.knowledge.answer.entity.hint":
+    "エンティティ ID で該当するリソースとその裏付けとなる情報源に絞り込みます。",
   "flows.actionInput.knowledge.answer.entityType.hint": "指定した閲覧可能なオントロジー型の文章のみを検索します。",
-  "flows.actionInput.knowledge.answer.expandEntities.hint": "1 ページ目に直接関連する閲覧可能な手がかりを含めます。既定ではオフです。",
-  "flows.actionInput.knowledge.answer.knownAt.hint": "ISO 8601 の日時またはミリ秒のタイムスタンプを入力し、その時点でワークスペースが把握していた文章と事実を検索します。",
+  "flows.actionInput.knowledge.answer.expandEntities.hint":
+    "1 ページ目に直接関連する閲覧可能な手がかりを含めます。既定ではオフです。",
+  "flows.actionInput.knowledge.answer.knownAt.hint":
+    "ISO 8601 の日時またはミリ秒のタイムスタンプを入力し、その時点でワークスペースが把握していた文章と事実を検索します。",
   "flows.actionInput.knowledge.answer.limit.hint": "モデルに渡す文章の抜粋数の上限です。既定は 8 件です。",
   "flows.actionInput.knowledge.answer.person.hint": "情報源で確認済みのユーザー ID またはメールアドレスです。",
-  "flows.actionInput.knowledge.entity.get.asOf.hint": "二時点グラフの有効時点。ISO 8601 またはエポックミリ秒で指定します。",
+  "flows.actionInput.knowledge.entity.get.asOf.hint":
+    "二時点グラフの有効時点。ISO 8601 またはエポックミリ秒で指定します。",
   "flows.actionInput.knowledge.entity.get.id.hint": "エンティティ ID のみ、または種類とリソースか主体を指定します。",
-  "flows.actionInput.knowledge.entity.get.knownAt.hint": "二時点グラフの記録時点。ISO 8601 またはエポックミリ秒で指定します。",
-  "flows.actionInput.knowledge.entity.get.principal.hint": "エンティティに対応するメンバー、グループ、エージェントの ID。",
+  "flows.actionInput.knowledge.entity.get.knownAt.hint":
+    "二時点グラフの記録時点。ISO 8601 またはエポックミリ秒で指定します。",
+  "flows.actionInput.knowledge.entity.get.principal.hint":
+    "エンティティに対応するメンバー、グループ、エージェントの ID。",
   "flows.actionInput.knowledge.entity.get.resource.hint": "ファイルやメッセージなど、エンティティに対応するリソース。",
-  "flows.actionInput.knowledge.entity.get.type.hint": "リソースまたは主体で検索する場合はオントロジーのエンティティ型が必要です。",
-  "flows.actionInput.knowledge.entity.related.asOf.hint": "二時点グラフの有効時点。ISO 8601 またはエポックミリ秒で指定します。",
-  "flows.actionInput.knowledge.entity.related.id.hint": "エンティティ ID のみ、または種類とリソースか主体を指定します。",
-  "flows.actionInput.knowledge.entity.related.knownAt.hint": "二時点グラフの記録時点。ISO 8601 またはエポックミリ秒で指定します。",
-  "flows.actionInput.knowledge.entity.related.principal.hint": "エンティティに対応するメンバー、グループ、エージェントの ID。",
+  "flows.actionInput.knowledge.entity.get.type.hint":
+    "リソースまたは主体で検索する場合はオントロジーのエンティティ型が必要です。",
+  "flows.actionInput.knowledge.entity.related.asOf.hint":
+    "二時点グラフの有効時点。ISO 8601 またはエポックミリ秒で指定します。",
+  "flows.actionInput.knowledge.entity.related.id.hint":
+    "エンティティ ID のみ、または種類とリソースか主体を指定します。",
+  "flows.actionInput.knowledge.entity.related.knownAt.hint":
+    "二時点グラフの記録時点。ISO 8601 またはエポックミリ秒で指定します。",
+  "flows.actionInput.knowledge.entity.related.principal.hint":
+    "エンティティに対応するメンバー、グループ、エージェントの ID。",
   "flows.actionInput.knowledge.entity.related.relations.hint": "指定したオントロジーの関係型のみを表示します。",
-  "flows.actionInput.knowledge.entity.related.resource.hint": "ファイルやメッセージなど、エンティティに対応するリソース。",
-  "flows.actionInput.knowledge.entity.related.type.hint": "リソースまたは主体で検索する場合はオントロジーのエンティティ型が必要です。",
+  "flows.actionInput.knowledge.entity.related.resource.hint":
+    "ファイルやメッセージなど、エンティティに対応するリソース。",
+  "flows.actionInput.knowledge.entity.related.type.hint":
+    "リソースまたは主体で検索する場合はオントロジーのエンティティ型が必要です。",
   "flows.actionInput.knowledge.entity.search.asOf.hint": "有効時点を ISO 8601 またはエポックミリ秒で指定します。",
   "flows.actionInput.knowledge.entity.search.knownAt.hint": "記録時点を ISO 8601 またはエポックミリ秒で指定します。",
   "flows.actionInput.knowledge.fact.history.factId.hint": "事実のバージョン ID でその事実の履歴を検索できます。",
@@ -1949,7 +2616,8 @@ export default {
   "flows.actionInput.knowledge.fact.record.confidence.hint": "抽出の信頼度（0～1）。",
   "flows.actionInput.knowledge.fact.record.extracted.hint": "モデルが抽出したかどうか。",
   "flows.actionInput.knowledge.fact.record.factKey.hint": "既定では主語の型、主語 ID、述語で構成されます。",
-  "flows.actionInput.knowledge.fact.record.mode.hint": "競合チェック、有効な事実の置換、記録の訂正、事実の撤回から選択します。",
+  "flows.actionInput.knowledge.fact.record.mode.hint":
+    "競合チェック、有効な事実の置換、記録の訂正、事実の撤回から選択します。",
   "flows.actionInput.knowledge.fact.record.mode.option.assert": "事実を登録して矛盾を確認",
   "flows.actionInput.knowledge.fact.record.mode.option.correct": "記録を訂正",
   "flows.actionInput.knowledge.fact.record.mode.option.retract": "事実を撤回",
@@ -1960,30 +2628,46 @@ export default {
   "flows.actionInput.knowledge.fact.record.source.hint": "現在読み取れるワークスペース内の根拠資料を指定します。",
   "flows.actionInput.knowledge.fact.record.sourceModule.hint": "ソースリソースを宣言するモジュールを指定できます。",
   "flows.actionInput.knowledge.fact.record.sourceTime.hint": "ISO 8601 またはエポックミリ秒で指定できます。",
-  "flows.actionInput.knowledge.fact.record.supersedesFactId.hint": "訂正時に置き換える事実のバージョン ID を指定できます。",
+  "flows.actionInput.knowledge.fact.record.supersedesFactId.hint":
+    "訂正時に置き換える事実のバージョン ID を指定できます。",
   "flows.actionInput.knowledge.fact.record.text.hint": "適用開始時点が未指定なら、時点が明記された原文を入力できます。",
-  "flows.actionInput.knowledge.fact.record.validFrom.hint": "有効期間の開始。空欄の場合は本文または情報源の時刻から推定します。",
-  "flows.actionInput.knowledge.fact.record.validTo.hint": "有効期間の終了時点（その時点を除く）。無期限なら null を指定します。",
+  "flows.actionInput.knowledge.fact.record.validFrom.hint":
+    "有効期間の開始。空欄の場合は本文または情報源の時刻から推定します。",
+  "flows.actionInput.knowledge.fact.record.validTo.hint":
+    "有効期間の終了時点（その時点を除く）。無期限なら null を指定します。",
   "flows.actionInput.knowledge.fact.record.value.hint": "事実の値を読みやすい形で入力します。",
   "flows.actionInput.knowledge.fact.record.valueJson.hint": "構造化された JSON 値を入力できます。",
   "flows.actionInput.knowledge.facts.list.asOf.hint": "有効時点を ISO 8601 またはエポックミリ秒で指定します。",
   "flows.actionInput.knowledge.facts.list.knownAt.hint": "記録時点を ISO 8601 またはエポックミリ秒で指定します。",
   "flows.actionInput.knowledge.graph.context.starter.label": "トリガーイベント ID",
-  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint": "二時点グラフの有効時点。ISO 8601 またはエポックミリ秒で指定します。",
-  "flows.actionInput.knowledge.ontology.apply.example.id.hint": "エンティティ ID のみ、または種類とリソースか主体を指定します。",
-  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint": "二時点グラフの記録時点。ISO 8601 またはエポックミリ秒で指定します。",
-  "flows.actionInput.knowledge.ontology.apply.example.principal.hint": "エンティティに対応するメンバー、グループ、エージェントの ID。",
-  "flows.actionInput.knowledge.ontology.apply.example.resource.hint": "ファイルやメッセージなど、エンティティに対応するリソース。",
-  "flows.actionInput.knowledge.ontology.apply.example.type.hint": "リソースまたは主体で検索する場合はオントロジーのエンティティ型が必要です。",
-  "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint": "現在の状態には既定で組織の未公開マッピングの下書きが含まれます。",
-  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint": "提案が有効な場合、頻出トピックを既定で下書きノードとして表示します。",
+  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint":
+    "二時点グラフの有効時点。ISO 8601 またはエポックミリ秒で指定します。",
+  "flows.actionInput.knowledge.ontology.apply.example.id.hint":
+    "エンティティ ID のみ、または種類とリソースか主体を指定します。",
+  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint":
+    "二時点グラフの記録時点。ISO 8601 またはエポックミリ秒で指定します。",
+  "flows.actionInput.knowledge.ontology.apply.example.principal.hint":
+    "エンティティに対応するメンバー、グループ、エージェントの ID。",
+  "flows.actionInput.knowledge.ontology.apply.example.resource.hint":
+    "ファイルやメッセージなど、エンティティに対応するリソース。",
+  "flows.actionInput.knowledge.ontology.apply.example.type.hint":
+    "リソースまたは主体で検索する場合はオントロジーのエンティティ型が必要です。",
+  "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint":
+    "現在の状態には既定で組織の未公開マッピングの下書きが含まれます。",
+  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint":
+    "提案が有効な場合、頻出トピックを既定で下書きノードとして表示します。",
   "flows.actionInput.knowledge.ontology.graph.source.hint": "コア、モジュール ID、組織で絞り込めます。",
-  "flows.actionInput.knowledge.ontology.graph.version.hint": "公開済みのオントロジーのバージョンを指定します。既定では現在の用語と下書きを表示します。",
-  "flows.actionInput.knowledge.search.asOf.hint": "ISO 8601 の日時またはミリ秒のタイムスタンプを入力し、その時点で有効な文章と事実を検索します。",
-  "flows.actionInput.knowledge.search.entity.hint": "エンティティ ID で該当するリソースとその裏付けとなる情報源に絞り込みます。",
+  "flows.actionInput.knowledge.ontology.graph.version.hint":
+    "公開済みのオントロジーのバージョンを指定します。既定では現在の用語と下書きを表示します。",
+  "flows.actionInput.knowledge.search.asOf.hint":
+    "ISO 8601 の日時またはミリ秒のタイムスタンプを入力し、その時点で有効な文章と事実を検索します。",
+  "flows.actionInput.knowledge.search.entity.hint":
+    "エンティティ ID で該当するリソースとその裏付けとなる情報源に絞り込みます。",
   "flows.actionInput.knowledge.search.entityType.hint": "指定した閲覧可能なオントロジー型の文章のみを検索します。",
-  "flows.actionInput.knowledge.search.expandEntities.hint": "1 ページ目に直接関連する閲覧可能な手がかりを含めます。既定ではオフです。",
-  "flows.actionInput.knowledge.search.knownAt.hint": "ISO 8601 の日時またはミリ秒のタイムスタンプを入力し、その時点でワークスペースが把握していた文章と事実を検索します。",
+  "flows.actionInput.knowledge.search.expandEntities.hint":
+    "1 ページ目に直接関連する閲覧可能な手がかりを含めます。既定ではオフです。",
+  "flows.actionInput.knowledge.search.knownAt.hint":
+    "ISO 8601 の日時またはミリ秒のタイムスタンプを入力し、その時点でワークスペースが把握していた文章と事実を検索します。",
   "flows.actionInput.knowledge.search.person.hint": "情報源で確認済みのユーザー ID またはメールアドレスです。",
   "flows.actionInput.label.accentColor": "アクセント カラー",
   "flows.actionInput.label.accept": "招待を承諾",
@@ -3329,118 +4013,171 @@ export default {
   "flows.actionInput.label.x": "X 座標",
   "flows.actionInput.label.y": "Y 座標",
   "flows.actionInput.label.year": "年",
-  "flows.actionInput.localization.preferences.get.deviceTimeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
-  "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
-  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint": "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
-  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
-  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint": "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
-  "flows.actionInput.localization.preferences.update.deviceTimeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
-  "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint": "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
-  "flows.actionInput.mail.access.policy.get.enforce.hint": "有効にすると、管理者が選択したプロトコルを無効にしている場合にアクセスを拒否します。",
+  "flows.actionInput.localization.preferences.get.deviceTimeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint":
+    "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
+  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint":
+    "BCP 47 言語タグを入力します（例：en-US、zh-Hant-HK）。",
+  "flows.actionInput.localization.preferences.update.deviceTimeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
+    "UTC や Asia/Tokyo などの IANA タイムゾーンを入力します。",
+  "flows.actionInput.mail.access.policy.get.enforce.hint":
+    "有効にすると、管理者が選択したプロトコルを無効にしている場合にアクセスを拒否します。",
   "flows.actionInput.mail.access.policy.get.mailbox.hint": "接続用のユーザー名にメールアドレスを使用できます。",
   "flows.actionInput.mail.access.policy.get.protocol.hint": "アクセス権を確認するプロトコルを指定できます。",
   "flows.actionInput.mail.account.imap.add.address.hint": "メールアドレスを入力します。",
   "flows.actionInput.mail.account.imap.add.imap.hint": "受信サーバー（IMAP）の設定。",
   "flows.actionInput.mail.account.imap.add.imap.host.hint": "組織が許可したサーバーのホスト名を入力します。",
-  "flows.actionInput.mail.account.imap.add.imap.port.hint": "IMAP（TLS）は 993、SMTP（TLS）は 465、SMTP（STARTTLS）は 587。",
-  "flows.actionInput.mail.account.imap.add.imap.security.hint": "TLS または STARTTLS を選択します。暗号化なしはワークスペースと同じマシンのサーバーのみです。",
+  "flows.actionInput.mail.account.imap.add.imap.port.hint":
+    "IMAP（TLS）は 993、SMTP（TLS）は 465、SMTP（STARTTLS）は 587。",
+  "flows.actionInput.mail.account.imap.add.imap.security.hint":
+    "TLS または STARTTLS を選択します。暗号化なしはワークスペースと同じマシンのサーバーのみです。",
   "flows.actionInput.mail.account.imap.add.name.hint": "メールボックスのメニューに表示する名前。",
-  "flows.actionInput.mail.account.imap.add.password.hint": "アプリ用パスワードを入力します。暗号化して保存し、応答には含めません。",
+  "flows.actionInput.mail.account.imap.add.password.hint":
+    "アプリ用パスワードを入力します。暗号化して保存し、応答には含めません。",
   "flows.actionInput.mail.account.imap.add.smtp.hint": "送信サーバー（SMTP）の設定。",
   "flows.actionInput.mail.account.imap.add.smtp.host.hint": "組織が許可したサーバーのホスト名を入力します。",
-  "flows.actionInput.mail.account.imap.add.smtp.port.hint": "IMAP（TLS）は 993、SMTP（TLS）は 465、SMTP（STARTTLS）は 587。",
-  "flows.actionInput.mail.account.imap.add.smtp.security.hint": "TLS または STARTTLS を選択します。暗号化なしはワークスペースと同じマシンのサーバーのみです。",
+  "flows.actionInput.mail.account.imap.add.smtp.port.hint":
+    "IMAP（TLS）は 993、SMTP（TLS）は 465、SMTP（STARTTLS）は 587。",
+  "flows.actionInput.mail.account.imap.add.smtp.security.hint":
+    "TLS または STARTTLS を選択します。暗号化なしはワークスペースと同じマシンのサーバーのみです。",
   "flows.actionInput.mail.account.imap.add.user.hint": "両サーバー共通のユーザー名。省略時はメールアドレスを使います。",
   "flows.actionInput.mail.account.remove.address.hint": "接続済みのメールアドレス。",
-  "flows.actionInput.mail.account.shared.add.address.hint": "共有または委任されたメールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.account.shared.add.mailbox.hint": "接続済みの自分の Microsoft 365 または Gmail のメールボックスから共有・委任メールボックスにアクセスします。",
+  "flows.actionInput.mail.account.shared.add.address.hint":
+    "共有または委任されたメールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.account.shared.add.mailbox.hint":
+    "接続済みの自分の Microsoft 365 または Gmail のメールボックスから共有・委任メールボックスにアクセスします。",
   "flows.actionInput.mail.account.shared.add.name.hint": "メールボックスのメニューに表示する名前。",
-  "flows.actionInput.mail.account.shared.find.mailbox.hint": "接続済みの自分の Microsoft 365 メールボックスから共有メールボックスにアクセスします。",
+  "flows.actionInput.mail.account.shared.find.mailbox.hint":
+    "接続済みの自分の Microsoft 365 メールボックスから共有メールボックスにアクセスします。",
   "flows.actionInput.mail.ai.ask.includeCrmContext.hint": "CRM コネクタが設定済みなら最新の顧客関係情報を使います。",
-  "flows.actionInput.mail.ai.ask.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.ai.ask.message.hint": "開いているメールの ID で質問対象をそのスレッドに絞れます。既定では閲覧可能なメールボックスを検索します。",
-  "flows.actionInput.mail.ai.ask.question.hint": "現在のスレッドまたは閲覧可能なメールボックスに基づいて回答する質問を入力します。",
+  "flows.actionInput.mail.ai.ask.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.ai.ask.message.hint":
+    "開いているメールの ID で質問対象をそのスレッドに絞れます。既定では閲覧可能なメールボックスを検索します。",
+  "flows.actionInput.mail.ai.ask.question.hint":
+    "現在のスレッドまたは閲覧可能なメールボックスに基づいて回答する質問を入力します。",
   "flows.actionInput.mail.ai.crm.context.connectorId.hint": "CRM コネクタの ID を指定できます。",
   "flows.actionInput.mail.ai.crm.context.domain.hint": "会社のドメインで検索できます。",
   "flows.actionInput.mail.ai.crm.context.email.hint": "連絡先のメールアドレスで検索できます。",
   "flows.actionInput.mail.ai.crm.context.limit.hint": "既定ではカテゴリごとに最大 5 件を返します。",
-  "flows.actionInput.mail.ai.crm.context.mailbox.hint": "メールを指定する場合は閲覧可能なメールボックスのアドレスが必要です。",
+  "flows.actionInput.mail.ai.crm.context.mailbox.hint":
+    "メールを指定する場合は閲覧可能なメールボックスのアドレスが必要です。",
   "flows.actionInput.mail.ai.crm.context.message.hint": "メール ID でスレッド参加者の CRM 情報を検索できます。",
   "flows.actionInput.mail.ai.crm.context.query.hint": "CRM の検索語を入力します。",
-  "flows.actionInput.mail.ai.draft.action.hint": "既定は下書き作成です。フォーマルにする、詳しくする、短くする、表現を整えることもできます。",
+  "flows.actionInput.mail.ai.draft.action.hint":
+    "既定は下書き作成です。フォーマルにする、詳しくする、短くする、表現を整えることもできます。",
   "flows.actionInput.mail.ai.draft.action.option.draft": "下書き",
   "flows.actionInput.mail.ai.draft.body.hint": "書き直す場合は既存の下書き本文をプレーンテキストで入力します。",
   "flows.actionInput.mail.ai.draft.includeCrmContext.hint": "ワークスペースの CRM コネクタで宛先の背景情報を調べます。",
-  "flows.actionInput.mail.ai.draft.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.ai.draft.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.ai.draft.prompt.hint": "書く内容や修正の要望を説明します。",
   "flows.actionInput.mail.ai.draft.recipients.hint": "CRM の検索が有効なら宛先アドレスで検索できます。",
   "flows.actionInput.mail.ai.draft.recipients.itemHint": "メールアドレスを入力します。",
   "flows.actionInput.mail.ai.draft.subject.hint": "現在の件名を参考情報として指定できます。",
   "flows.actionInput.mail.ai.draft.tone.hint": "専門的、親しみやすい、簡潔、率直のいずれかの文調を指定できます。",
   "flows.actionInput.mail.ai.reply.currentDraft.hint": "既存の返信の下書きを書き直せます。",
-  "flows.actionInput.mail.ai.reply.includeCrmContext.hint": "CRM コネクタの設定後は、既定でスレッド参加者の最新情報を使います。",
+  "flows.actionInput.mail.ai.reply.includeCrmContext.hint":
+    "CRM コネクタの設定後は、既定でスレッド参加者の最新情報を使います。",
   "flows.actionInput.mail.ai.reply.instructions.hint": "返信の要望を指定できます。",
-  "flows.actionInput.mail.ai.reply.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.ai.reply.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.ai.reply.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.ai.reply.mode.hint": "既定では返信候補を 3 件表示します。下書きの作成や書き直しもできます。",
   "flows.actionInput.mail.ai.reply.mode.option.draft": "下書き",
   "flows.actionInput.mail.ai.reply.saveDraft.hint": "返信を送信せずに下書きフォルダに保存します。",
   "flows.actionInput.mail.ai.reply.tone.hint": "返信の文調を指定できます。",
-  "flows.actionInput.mail.ai.summarize.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.ai.summarize.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.ai.summarize.maxBullets.hint": "既定では要点を最大 5 件返します。",
-  "flows.actionInput.mail.ai.summarize.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.ai.summarize.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.ai.times.suggest.daysAhead.hint": "既定では今後 5 日間の勤務時間内の空きを探します。",
-  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint": "会議時間は既定で 30 分、またはスレッドから推定します。",
-  "flows.actionInput.mail.ai.times.suggest.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint":
+    "会議時間は既定で 30 分、またはスレッドから推定します。",
+  "flows.actionInput.mail.ai.times.suggest.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.ai.times.suggest.maxSlots.hint": "既定では日時の候補を最大 3 件返します。",
-  "flows.actionInput.mail.ai.times.suggest.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
-  "flows.actionInput.mail.ai.times.suggest.timeZone.hint": "候補と勤務時間の表示に使う IANA タイムゾーン。既定は個人設定または UTC。",
+  "flows.actionInput.mail.ai.times.suggest.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.ai.times.suggest.timeZone.hint":
+    "候補と勤務時間の表示に使う IANA タイムゾーン。既定は個人設定または UTC。",
   "flows.actionInput.mail.ai.times.suggest.title.hint": "スレッドから推定した会議名を上書きできます。",
   "flows.actionInput.mail.alias.list.mailbox.hint": "メインのメールアドレスでエイリアスを絞り込めます。",
-  "flows.actionInput.mail.anchor.resolve.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.anchor.resolve.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
-  "flows.actionInput.mail.anchor.resolve.mimePart.hint": "メール内の MIME パート識別子（text/plain や text/html など）。",
-  "flows.actionInput.mail.anchor.resolve.resource.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.mail.anchor.resolve.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.anchor.resolve.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.anchor.resolve.mimePart.hint":
+    "メール内の MIME パート識別子（text/plain や text/html など）。",
+  "flows.actionInput.mail.anchor.resolve.resource.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
   "flows.actionInput.mail.anchor.resolve.revision.hint": "引用作成時に固定したメールのリビジョンを指定できます。",
-  "flows.actionInput.mail.anchor.resolve.startOffset.hint": "正規化された MIME パートのテキスト内での引用段落の UTF-16 開始オフセット。",
+  "flows.actionInput.mail.anchor.resolve.startOffset.hint":
+    "正規化された MIME パートのテキスト内での引用段落の UTF-16 開始オフセット。",
   "flows.actionInput.mail.app.password.revoke.id.hint": "取り消すアプリ用パスワードの ID。",
   "flows.actionInput.mail.attachment.get.attachment.hint": "メールスレッド内の添付ファイルの blobId を入力します。",
-  "flows.actionInput.mail.attachment.get.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.attachment.get.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
-  "flows.actionInput.mail.attachment.get.part.hint": "添付メール（.eml または Outlook .msg）の場合、プレビュー内の埋め込みファイルの位置を指定します。",
+  "flows.actionInput.mail.attachment.get.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.attachment.get.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.attachment.get.part.hint":
+    "添付メール（.eml または Outlook .msg）の場合、プレビュー内の埋め込みファイルの位置を指定します。",
   "flows.actionInput.mail.attachment.get.part.label": "埋め込み添付ファイルの位置",
   "flows.actionInput.mail.attachment.preview.attachment.hint": "メールスレッド内の添付ファイルの blobId を入力します。",
-  "flows.actionInput.mail.attachment.preview.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.attachment.preview.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.attachment.preview.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.attachment.preview.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.bulk.send.attachments.hint": "個別に作成した各メールに同じファイルを添付できます。",
-  "flows.actionInput.mail.bulk.send.draft.hint": "送信元の下書きを選び添付ファイルをコピーします。下書きは再利用できます。",
+  "flows.actionInput.mail.bulk.send.draft.hint":
+    "送信元の下書きを選び添付ファイルをコピーします。下書きは再利用できます。",
   "flows.actionInput.mail.bulk.send.keep.hint": "添付する下書きのファイルを blobId で指定します。既定ではすべてです。",
   "flows.actionInput.mail.bulk.send.keep.itemHint": "メールスレッド内の添付ファイルの blobId を入力します。",
   "flows.actionInput.mail.bulk.send.keep.label": "保持する添付ファイル",
-  "flows.actionInput.mail.bulk.send.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.bulk.send.messages.hint": "同じメールボックスから閲覧可能なメールを選び、全文を .eml ファイルとして添付します。",
-  "flows.actionInput.mail.bulk.send.messages.itemHint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.bulk.send.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.bulk.send.messages.hint":
+    "同じメールボックスから閲覧可能なメールを選び、全文を .eml ファイルとして添付します。",
+  "flows.actionInput.mail.bulk.send.messages.itemHint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.bulk.send.messages.label": "添付するメール",
   "flows.actionInput.mail.bulk.send.recipients.hint": "宛先と各宛先のテンプレート項目を入力します。",
   "flows.actionInput.mail.bulk.send.recipients.item.address.hint": "メールアドレスを入力します。",
-  "flows.actionInput.mail.bulk.send.recipients.item.fields.hint": "氏名や会社など、テンプレートのキーと値の組を入力します。",
+  "flows.actionInput.mail.bulk.send.recipients.item.fields.hint":
+    "氏名や会社など、テンプレートのキーと値の組を入力します。",
   "flows.actionInput.mail.bulk.send.send.hint": "バッチ ID の接頭辞を指定して重複実行を防げます。",
   "flows.actionInput.mail.bulk.send.subject.hint": "件名テンプレートでは二重の波括弧で囲んだ項目を使えます。",
-  "flows.actionInput.mail.bulk.send.text.hint": "プレーンテキストの本文テンプレートでは二重の波括弧で囲んだ項目を使えます。",
-  "flows.actionInput.mail.bulk.send.textSuffix.hint": "個別化後に追加する固定テキスト。ドライブのファイル名やリンクなど。",
+  "flows.actionInput.mail.bulk.send.text.hint":
+    "プレーンテキストの本文テンプレートでは二重の波括弧で囲んだ項目を使えます。",
+  "flows.actionInput.mail.bulk.send.textSuffix.hint":
+    "個別化後に追加する固定テキスト。ドライブのファイル名やリンクなど。",
   "flows.actionInput.mail.card.check.file.hint": "ドライブのファイル ID。",
-  "flows.actionInput.mail.card.check.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.card.check.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.card.check.recipients.hint": "宛先、Cc、Bcc の全員を含みます。",
   "flows.actionInput.mail.card.check.recipients.itemHint": "メールアドレスを入力します。",
-  "flows.actionInput.mail.delivery.get.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.delivery.get.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.delivery.get.message.hint": "検索結果にある送信済みメールの ID。",
   "flows.actionInput.mail.draft.discard.draft.hint": "保存結果または下書きの検索結果から下書き ID を取得します。",
-  "flows.actionInput.mail.draft.discard.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.draft.discard.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.draft.get.draft.hint": "保存結果または下書きの検索結果から下書き ID を取得します。",
-  "flows.actionInput.mail.draft.get.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.draft.get.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.draft.proofread.body.hint": "ヘッダーと添付ファイルを除いた校正対象の本文全体を入力します。",
-  "flows.actionInput.mail.draft.proofread.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.draft.save.attachments.hint": "添付は合計 25 MB まで。.eml と Outlook の .msg はそのまま送信します。",
+  "flows.actionInput.mail.draft.proofread.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.draft.save.attachments.hint":
+    "添付は合計 25 MB まで。.eml と Outlook の .msg はそのまま送信します。",
   "flows.actionInput.mail.draft.save.attachments.item.content.hint": "ファイルの内容を Base64 で入力します。",
   "flows.actionInput.mail.draft.save.attachments.item.type.hint": "メディアタイプを入力します。",
   "flows.actionInput.mail.draft.save.bcc.hint": "Bcc の宛先を入力します。",
@@ -3449,13 +4186,17 @@ export default {
   "flows.actionInput.mail.draft.save.cc.itemHint": "メールアドレスを入力します。",
   "flows.actionInput.mail.draft.save.draft.hint": "前回保存した下書きを指定します。空欄なら新規作成します。",
   "flows.actionInput.mail.draft.save.groupFrom.label": "グループの差出人情報",
-  "flows.actionInput.mail.draft.save.html.hint": "任意の HTML 本文はサーバーで無害化し、プレーンテキストとともにマルチパートメールとして保存します。",
+  "flows.actionInput.mail.draft.save.html.hint":
+    "任意の HTML 本文はサーバーで無害化し、プレーンテキストとともにマルチパートメールとして保存します。",
   "flows.actionInput.mail.draft.save.keep.hint": "下書きに残す添付ファイルを blobId で指定します。既定ではすべてです。",
   "flows.actionInput.mail.draft.save.keep.itemHint": "メールスレッド内の添付ファイルの blobId を入力します。",
   "flows.actionInput.mail.draft.save.keep.label": "保持する添付ファイル",
-  "flows.actionInput.mail.draft.save.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.draft.save.messages.hint": "同じメールボックスから閲覧可能なメールを選び、全文を .eml ファイルとして添付します。",
-  "flows.actionInput.mail.draft.save.messages.itemHint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.draft.save.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.draft.save.messages.hint":
+    "同じメールボックスから閲覧可能なメールを選び、全文を .eml ファイルとして添付します。",
+  "flows.actionInput.mail.draft.save.messages.itemHint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.draft.save.messages.label": "添付するメール",
   "flows.actionInput.mail.draft.save.reply.hint": "返信の下書きを作る場合は元のメールを指定します。",
   "flows.actionInput.mail.draft.save.subject.hint": "現在の件名。",
@@ -3465,125 +4206,182 @@ export default {
   "flows.actionInput.mail.draft.save.to.label": "宛先",
   "flows.actionInput.mail.draft.send.draft.hint": "保存結果または下書きの検索結果から下書き ID を取得します。",
   "flows.actionInput.mail.draft.send.groupFrom.label": "グループの差出人情報",
-  "flows.actionInput.mail.draft.send.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.draft.send.send.hint": "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
-  "flows.actionInput.mail.draft.send.undo.hint": "送信時に取り消し時間（既定 15 秒）を設け、期限とタスクを返します。組織のフローは即時送信です。",
-  "flows.actionInput.mail.draft.suggest.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.draft.send.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.draft.send.send.hint":
+    "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
+  "flows.actionInput.mail.draft.send.undo.hint":
+    "送信時に取り消し時間（既定 15 秒）を設け、期限とタスクを返します。組織のフローは即時送信です。",
+  "flows.actionInput.mail.draft.suggest.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.draft.suggest.prompt.hint": "組織の文章作成モデルへの指示を入力します。",
   "flows.actionInput.mail.external.sync.mailbox.hint": "同期する接続済み外部メールボックスのアドレス。",
-  "flows.actionInput.mail.folder.list.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.folder.list.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.import.personal.job.cancel.jobId.hint": "キャンセルする個人メールのインポートジョブ ID。",
   "flows.actionInput.mail.import.personal.job.get.jobId.hint": "個人メールのインポートジョブ ID。",
-  "flows.actionInput.mail.import.personal.job.start.content.hint": "MBOX アーカイブの原文または 1 件の EML メール本文を入力します（最大 25 MB）。",
+  "flows.actionInput.mail.import.personal.job.start.content.hint":
+    "MBOX アーカイブの原文または 1 件の EML メール本文を入力します（最大 25 MB）。",
   "flows.actionInput.mail.import.personal.job.start.folderMap.hint": "元のフォルダ名を上書きできます。",
   "flows.actionInput.mail.import.personal.job.start.host.hint": "IMAP の場合は移行元ホストを入力します。",
-  "flows.actionInput.mail.import.personal.job.start.messages.hint": "一括インポートする EML メールを 1 件ずつ指定できます。",
-  "flows.actionInput.mail.import.personal.job.start.messages.item.content.hint": "RFC 5322 準拠の EML 原文を入力します。",
+  "flows.actionInput.mail.import.personal.job.start.messages.hint":
+    "一括インポートする EML メールを 1 件ずつ指定できます。",
+  "flows.actionInput.mail.import.personal.job.start.messages.item.content.hint":
+    "RFC 5322 準拠の EML 原文を入力します。",
   "flows.actionInput.mail.import.personal.job.start.messages.item.filename.hint": "元のファイル名を指定できます。",
-  "flows.actionInput.mail.import.personal.job.start.messages.item.folder.hint": "このメールの保存先フォルダやラベルを指定できます。",
+  "flows.actionInput.mail.import.personal.job.start.messages.item.folder.hint":
+    "このメールの保存先フォルダやラベルを指定できます。",
   "flows.actionInput.mail.import.personal.job.start.messages.label": "インポートする EML メール",
   "flows.actionInput.mail.import.personal.job.start.name.hint": "今回のインポートの表示名を指定できます。",
-  "flows.actionInput.mail.import.personal.job.start.password.hint": "IMAP パスワードはすぐに暗号化し、応答やログには含めません。",
+  "flows.actionInput.mail.import.personal.job.start.password.hint":
+    "IMAP パスワードはすぐに暗号化し、応答やログには含めません。",
   "flows.actionInput.mail.import.personal.job.start.port.hint": "移行元の IMAP ポートを入力します。",
-  "flows.actionInput.mail.import.personal.job.start.provider.hint": "Gmail、Microsoft、汎用 IMAP のプリセットを選択できます。",
+  "flows.actionInput.mail.import.personal.job.start.provider.hint":
+    "Gmail、Microsoft、汎用 IMAP のプリセットを選択できます。",
   "flows.actionInput.mail.import.personal.job.start.runNow.hint": "既定ではすぐに実行します。",
-  "flows.actionInput.mail.import.personal.job.start.security.hint": "TLS または STARTTLS を選択します。暗号化なしはテストモードのループバックのみです。",
-  "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint": "IMAP の場合は移行元のメールアドレスを入力します。",
+  "flows.actionInput.mail.import.personal.job.start.security.hint":
+    "TLS または STARTTLS を選択します。暗号化なしはテストモードのループバックのみです。",
+  "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint":
+    "IMAP の場合は移行元のメールアドレスを入力します。",
   "flows.actionInput.mail.import.personal.job.start.sourceKind.hint": "IMAP、MBOX、EML のいずれかを選択します。",
-  "flows.actionInput.mail.import.personal.job.start.sourceUser.hint": "既定では移行元のメールアドレスでログインします。",
-  "flows.actionInput.mail.import.personal.job.start.targetAddress.hint": "組織が自分に割り当てたメールアドレスを入力します。",
-  "flows.actionInput.mail.import.personal.job.start.targetFolder.hint": "MBOX または EML でアップロードしたメールは既定で受信トレイに入ります。",
-  "flows.actionInput.mail.import.personal.job.start.token.hint": "IMAP 用 OAuth トークンはすぐに暗号化し、応答やログには含めません。",
-  "flows.actionInput.mail.label.create.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.import.personal.job.start.sourceUser.hint":
+    "既定では移行元のメールアドレスでログインします。",
+  "flows.actionInput.mail.import.personal.job.start.targetAddress.hint":
+    "組織が自分に割り当てたメールアドレスを入力します。",
+  "flows.actionInput.mail.import.personal.job.start.targetFolder.hint":
+    "MBOX または EML でアップロードしたメールは既定で受信トレイに入ります。",
+  "flows.actionInput.mail.import.personal.job.start.token.hint":
+    "IMAP 用 OAuth トークンはすぐに暗号化し、応答やログには含めません。",
+  "flows.actionInput.mail.label.create.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.label.create.name.hint": "ラベル名は 1～200 文字です。",
   "flows.actionInput.mail.label.delete.label.hint": "フォルダ一覧からラベル ID を取得します。",
-  "flows.actionInput.mail.label.delete.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.label.delete.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.label.rename.label.hint": "フォルダ一覧からラベル ID を取得します。",
-  "flows.actionInput.mail.label.rename.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.label.rename.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.label.rename.name.hint": "ラベル名は 1～200 文字です。",
-  "flows.actionInput.mail.mailbox.watch.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.message.forward.attachments.hint": "添付は合計 25 MB まで。.eml と Outlook の .msg はそのまま送信します。",
+  "flows.actionInput.mail.mailbox.watch.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.forward.attachments.hint":
+    "添付は合計 25 MB まで。.eml と Outlook の .msg はそのまま送信します。",
   "flows.actionInput.mail.message.forward.attachments.item.content.hint": "ファイルの内容を Base64 で入力します。",
   "flows.actionInput.mail.message.forward.attachments.item.type.hint": "メディアタイプを入力します。",
   "flows.actionInput.mail.message.forward.bcc.hint": "Bcc の宛先を入力します。",
   "flows.actionInput.mail.message.forward.bcc.itemHint": "メールアドレスを入力します。",
   "flows.actionInput.mail.message.forward.cc.hint": "Cc の宛先を入力します。",
   "flows.actionInput.mail.message.forward.cc.itemHint": "メールアドレスを入力します。",
-  "flows.actionInput.mail.message.forward.draft.hint": "下書きを指定すると選択した添付ファイルまたはすべてを添付し、送信成功後に下書きから削除します。",
+  "flows.actionInput.mail.message.forward.draft.hint":
+    "下書きを指定すると選択した添付ファイルまたはすべてを添付し、送信成功後に下書きから削除します。",
   "flows.actionInput.mail.message.forward.groupFrom.label": "グループの差出人情報",
-  "flows.actionInput.mail.message.forward.html.hint": "任意の HTML 本文はサーバーで無害化し、プレーンテキストとともにマルチパートメールとして送信します。",
-  "flows.actionInput.mail.message.forward.keep.hint": "添付する下書きのファイルを blobId で指定します。既定ではすべてです。",
+  "flows.actionInput.mail.message.forward.html.hint":
+    "任意の HTML 本文はサーバーで無害化し、プレーンテキストとともにマルチパートメールとして送信します。",
+  "flows.actionInput.mail.message.forward.keep.hint":
+    "添付する下書きのファイルを blobId で指定します。既定ではすべてです。",
   "flows.actionInput.mail.message.forward.keep.itemHint": "メールスレッド内の添付ファイルの blobId を入力します。",
   "flows.actionInput.mail.message.forward.keep.label": "保持する添付ファイル",
-  "flows.actionInput.mail.message.forward.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.message.forward.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
-  "flows.actionInput.mail.message.forward.messages.hint": "同じメールボックスから閲覧可能なメールを選び、全文を .eml ファイルとして添付します。",
-  "flows.actionInput.mail.message.forward.messages.itemHint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.forward.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.forward.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.forward.messages.hint":
+    "同じメールボックスから閲覧可能なメールを選び、全文を .eml ファイルとして添付します。",
+  "flows.actionInput.mail.message.forward.messages.itemHint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.message.forward.messages.label": "添付するメール",
-  "flows.actionInput.mail.message.forward.send.hint": "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
+  "flows.actionInput.mail.message.forward.send.hint":
+    "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
   "flows.actionInput.mail.message.forward.subject.hint": "既定の転送件名を上書きします。",
   "flows.actionInput.mail.message.forward.text.hint": "メール本文を入力します。",
   "flows.actionInput.mail.message.forward.to.hint": "宛先を入力します。",
   "flows.actionInput.mail.message.forward.to.itemHint": "メールアドレスを入力します。",
   "flows.actionInput.mail.message.forward.to.label": "宛先",
-  "flows.actionInput.mail.message.forward.undo.hint": "送信時に取り消し時間（既定 15 秒）を設け、期限とタスクを返します。組織のフローは即時送信です。",
+  "flows.actionInput.mail.message.forward.undo.hint":
+    "送信時に取り消し時間（既定 15 秒）を設け、期限とタスクを返します。組織のフローは即時送信です。",
   "flows.actionInput.mail.message.label.add.hint": "追加するラベルを選択します。",
   "flows.actionInput.mail.message.label.add.itemHint": "フォルダ一覧からラベル ID を取得します。",
-  "flows.actionInput.mail.message.label.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.message.label.messages.hint": "メールボックス内のメール ID を入力します。スレッド全体なら各メールの ID を指定します。",
-  "flows.actionInput.mail.message.label.messages.itemHint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.label.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.label.messages.hint":
+    "メールボックス内のメール ID を入力します。スレッド全体なら各メールの ID を指定します。",
+  "flows.actionInput.mail.message.label.messages.itemHint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.message.label.messages.label": "メール ID 一覧",
   "flows.actionInput.mail.message.label.remove.hint": "外すラベルを選択します。",
   "flows.actionInput.mail.message.label.remove.itemHint": "フォルダ一覧からラベル ID を取得します。",
-  "flows.actionInput.mail.message.mark.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.message.mark.messages.itemHint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.mark.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.mark.messages.itemHint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.message.mark.messages.label": "メール ID 一覧",
   "flows.actionInput.mail.message.mark.seen.hint": "「はい」で既読、「いいえ」で未読にします。",
-  "flows.actionInput.mail.message.move.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.message.move.messages.hint": "メールボックス内のメール ID を入力します。スレッド全体なら各メールの ID を指定します。",
-  "flows.actionInput.mail.message.move.messages.itemHint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.move.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.move.messages.hint":
+    "メールボックス内のメール ID を入力します。スレッド全体なら各メールの ID を指定します。",
+  "flows.actionInput.mail.message.move.messages.itemHint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.message.move.messages.label": "メール ID 一覧",
-  "flows.actionInput.mail.message.move.to.hint": "アーカイブ、ゴミ箱、受信トレイを選びます。受信トレイに移すとゴミ箱から復元できます。",
+  "flows.actionInput.mail.message.move.to.hint":
+    "アーカイブ、ゴミ箱、受信トレイを選びます。受信トレイに移すとゴミ箱から復元できます。",
   "flows.actionInput.mail.message.move.to.label": "移動先フォルダ",
-  "flows.actionInput.mail.message.original.get.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.message.original.get.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.original.get.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.original.get.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.message.reply.all.hint": "送信者だけでなく全員に返信します。",
-  "flows.actionInput.mail.message.reply.attachments.hint": "添付は合計 25 MB まで。.eml と Outlook の .msg はそのまま送信します。",
+  "flows.actionInput.mail.message.reply.attachments.hint":
+    "添付は合計 25 MB まで。.eml と Outlook の .msg はそのまま送信します。",
   "flows.actionInput.mail.message.reply.attachments.item.content.hint": "ファイルの内容を Base64 で入力します。",
   "flows.actionInput.mail.message.reply.attachments.item.type.hint": "メディアタイプを入力します。",
   "flows.actionInput.mail.message.reply.bcc.hint": "Bcc の宛先を入力します。",
   "flows.actionInput.mail.message.reply.bcc.itemHint": "メールアドレスを入力します。",
   "flows.actionInput.mail.message.reply.cc.hint": "Cc の宛先を入力します。",
   "flows.actionInput.mail.message.reply.cc.itemHint": "メールアドレスを入力します。",
-  "flows.actionInput.mail.message.reply.draft.hint": "下書きを指定すると選択した添付ファイルまたはすべてを添付し、送信成功後に下書きから削除します。",
+  "flows.actionInput.mail.message.reply.draft.hint":
+    "下書きを指定すると選択した添付ファイルまたはすべてを添付し、送信成功後に下書きから削除します。",
   "flows.actionInput.mail.message.reply.groupFrom.label": "グループの差出人情報",
-  "flows.actionInput.mail.message.reply.html.hint": "任意の HTML 本文はサーバーで無害化し、プレーンテキストとともにマルチパートメールとして送信します。",
-  "flows.actionInput.mail.message.reply.ifUnanswered.hint": "元の受信メールがスレッドで最後に届いたメールである場合のみ返信します。承認準備時と送信時に確認します。",
-  "flows.actionInput.mail.message.reply.keep.hint": "添付する下書きのファイルを blobId で指定します。既定ではすべてです。",
+  "flows.actionInput.mail.message.reply.html.hint":
+    "任意の HTML 本文はサーバーで無害化し、プレーンテキストとともにマルチパートメールとして送信します。",
+  "flows.actionInput.mail.message.reply.ifUnanswered.hint":
+    "元の受信メールがスレッドで最後に届いたメールである場合のみ返信します。承認準備時と送信時に確認します。",
+  "flows.actionInput.mail.message.reply.keep.hint":
+    "添付する下書きのファイルを blobId で指定します。既定ではすべてです。",
   "flows.actionInput.mail.message.reply.keep.itemHint": "メールスレッド内の添付ファイルの blobId を入力します。",
   "flows.actionInput.mail.message.reply.keep.label": "保持する添付ファイル",
-  "flows.actionInput.mail.message.reply.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.message.reply.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
-  "flows.actionInput.mail.message.reply.messages.hint": "同じメールボックスから閲覧可能なメールを選び、全文を .eml ファイルとして添付します。",
-  "flows.actionInput.mail.message.reply.messages.itemHint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.reply.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.reply.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.reply.messages.hint":
+    "同じメールボックスから閲覧可能なメールを選び、全文を .eml ファイルとして添付します。",
+  "flows.actionInput.mail.message.reply.messages.itemHint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.message.reply.messages.label": "添付するメール",
-  "flows.actionInput.mail.message.reply.send.hint": "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
+  "flows.actionInput.mail.message.reply.send.hint":
+    "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
   "flows.actionInput.mail.message.reply.subject.hint": "既定の返信件名を上書きします。",
   "flows.actionInput.mail.message.reply.text.hint": "メール本文を入力します。",
   "flows.actionInput.mail.message.reply.to.hint": "自動判定した宛先を上書きします。",
   "flows.actionInput.mail.message.reply.to.itemHint": "メールアドレスを入力します。",
   "flows.actionInput.mail.message.reply.to.label": "宛先",
-  "flows.actionInput.mail.message.reply.undo.hint": "送信時に取り消し時間（既定 15 秒）を設け、期限とタスクを返します。組織のフローは即時送信です。",
-  "flows.actionInput.mail.message.search.after.hint": "指定時刻以降に届いたメールを検索します。Unix 時間をミリ秒で入力します。",
-  "flows.actionInput.mail.message.search.before.hint": "指定時刻より前に届いたメールを検索します。Unix 時間をミリ秒で入力します。",
+  "flows.actionInput.mail.message.reply.undo.hint":
+    "送信時に取り消し時間（既定 15 秒）を設け、期限とタスクを返します。組織のフローは即時送信です。",
+  "flows.actionInput.mail.message.search.after.hint":
+    "指定時刻以降に届いたメールを検索します。Unix 時間をミリ秒で入力します。",
+  "flows.actionInput.mail.message.search.before.hint":
+    "指定時刻より前に届いたメールを検索します。Unix 時間をミリ秒で入力します。",
   "flows.actionInput.mail.message.search.body.hint": "本文中のキーワード。",
-  "flows.actionInput.mail.message.search.folder.hint": "既定は受信トレイです。「すべてのメール」にゴミ箱と迷惑メールは含まれません。",
+  "flows.actionInput.mail.message.search.folder.hint":
+    "既定は受信トレイです。「すべてのメール」にゴミ箱と迷惑メールは含まれません。",
   "flows.actionInput.mail.message.search.from.hint": "送信者のアドレスまたは名前の一部。",
   "flows.actionInput.mail.message.search.from.label": "差出人",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "添付ファイルの有無を選択します。",
   "flows.actionInput.mail.message.search.label.hint": "フォルダの代わりにラベル ID で検索範囲を指定します。",
   "flows.actionInput.mail.message.search.limit.hint": "既定では 50 件を返します。",
-  "flows.actionInput.mail.message.search.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.search.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.message.search.position.hint": "次のページ用にスキップする件数。",
   "flows.actionInput.mail.message.search.position.label": "スキップするメール数",
   "flows.actionInput.mail.message.search.subject.hint": "件名中のキーワード。",
@@ -3603,16 +4401,22 @@ export default {
   "flows.actionInput.mail.message.send.draft.hint": "このメールの元になった下書きと添付ファイルを関連付けます。",
   "flows.actionInput.mail.message.send.draft.label": "下書き ID",
   "flows.actionInput.mail.message.send.groupFrom.label": "グループの差出人情報",
-  "flows.actionInput.mail.message.send.html.hint": "任意の HTML 本文はサーバーで無害化し、プレーンテキストとともにマルチパートメールとして送信します。",
-  "flows.actionInput.mail.message.send.keep.hint": "送信する下書きの添付ファイルを blobId で選択します。空欄ならすべて添付します。",
+  "flows.actionInput.mail.message.send.html.hint":
+    "任意の HTML 本文はサーバーで無害化し、プレーンテキストとともにマルチパートメールとして送信します。",
+  "flows.actionInput.mail.message.send.keep.hint":
+    "送信する下書きの添付ファイルを blobId で選択します。空欄ならすべて添付します。",
   "flows.actionInput.mail.message.send.keep.itemHint": "メールスレッド内の添付ファイルの blobId を入力します。",
   "flows.actionInput.mail.message.send.keep.label": "保持する添付ファイル",
-  "flows.actionInput.mail.message.send.mailbox.hint": "自分または利用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.send.mailbox.hint":
+    "自分または利用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.message.send.mailbox.label": "送信元メールボックス",
-  "flows.actionInput.mail.message.send.messages.hint": "同じメールボックスのメール全体を .eml 添付ファイルとして送信します。",
-  "flows.actionInput.mail.message.send.messages.itemHint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.send.messages.hint":
+    "同じメールボックスのメール全体を .eml 添付ファイルとして送信します。",
+  "flows.actionInput.mail.message.send.messages.itemHint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.message.send.messages.label": "添付するメール",
-  "flows.actionInput.mail.message.send.send.hint": "タイムアウト後は同じ ID で再試行すると前回の送信結果を先に確認します。",
+  "flows.actionInput.mail.message.send.send.hint":
+    "タイムアウト後は同じ ID で再試行すると前回の送信結果を先に確認します。",
   "flows.actionInput.mail.message.send.send.label": "送信 ID",
   "flows.actionInput.mail.message.send.subject.hint": "メールの件名を入力します。",
   "flows.actionInput.mail.message.send.subject.label": "件名",
@@ -3621,104 +4425,153 @@ export default {
   "flows.actionInput.mail.message.send.to.hint": "主な宛先のメールアドレスを入力します。",
   "flows.actionInput.mail.message.send.to.itemHint": "メールアドレスを入力します。",
   "flows.actionInput.mail.message.send.to.label": "宛先",
-  "flows.actionInput.mail.message.send.undo.hint": "個人設定の取り消し時間（既定 15 秒）を使います。送信 ID が必要です。組織のフローは即時送信です。",
+  "flows.actionInput.mail.message.send.undo.hint":
+    "個人設定の取り消し時間（既定 15 秒）を使います。送信 ID が必要です。組織のフローは即時送信です。",
   "flows.actionInput.mail.message.send.undo.label": "送信の取り消しを許可",
-  "flows.actionInput.mail.message.star.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.message.star.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.message.star.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.message.star.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.message.star.starred.hint": "「はい」でスターを付け、「いいえ」で外します。",
-  "flows.actionInput.mail.outbox.get.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.outbox.get.send.hint": "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
-  "flows.actionInput.mail.outbox.retry.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.outbox.retry.send.hint": "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
-  "flows.actionInput.mail.outbox.undo.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.outbox.undo.send.hint": "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
-  "flows.actionInput.mail.remote.get.attachment.hint": "添付メール（.eml または Outlook .msg）内の画像を読む場合は、その添付ファイルの blobId を指定します。",
-  "flows.actionInput.mail.remote.get.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.remote.get.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.outbox.get.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.outbox.get.send.hint":
+    "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
+  "flows.actionInput.mail.outbox.retry.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.outbox.retry.send.hint":
+    "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
+  "flows.actionInput.mail.outbox.undo.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.outbox.undo.send.hint":
+    "送信 ID は任意指定でき、既定では自動生成されます。タイムアウト後は同じ ID で再試行すると重複送信を防げます。",
+  "flows.actionInput.mail.remote.get.attachment.hint":
+    "添付メール（.eml または Outlook .msg）内の画像を読む場合は、その添付ファイルの blobId を指定します。",
+  "flows.actionInput.mail.remote.get.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.remote.get.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.sender.block.action.hint": "既定では迷惑メールに移動します。ゴミ箱も選べます。",
-  "flows.actionInput.mail.sender.block.mailbox.hint": "メールボックスを指定すると、受信トレイ内のこの送信者の既存メールをすぐに処理します。",
+  "flows.actionInput.mail.sender.block.mailbox.hint":
+    "メールボックスを指定すると、受信トレイ内のこの送信者の既存メールをすぐに処理します。",
   "flows.actionInput.mail.sender.block.sender.hint": "ブロックする送信者アドレスまたは @ドメインを入力します。",
   "flows.actionInput.mail.sender.unblock.sender.hint": "ブロックを解除する送信者アドレスまたは @ドメインを入力します。",
   "flows.actionInput.mail.shared.list.memberLimit.label": "ページあたりのメンバー数",
   "flows.actionInput.mail.shared.list.memberOffset.label": "スキップするメンバー数",
-  "flows.actionInput.mail.shared.member.set.createOnly.hint": "共有メールボックスにメンバーを追加する際、登録済みなら権限の変更を拒否します。",
+  "flows.actionInput.mail.shared.member.set.createOnly.hint":
+    "共有メールボックスにメンバーを追加する際、登録済みなら権限の変更を拒否します。",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "新規メンバーの追加のみ",
-  "flows.actionInput.mail.shared.member.set.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.shared.member.set.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.shared.member.set.user.hint": "組織内のユーザー ID。",
-  "flows.actionInput.mail.thread.get.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
-  "flows.actionInput.mail.thread.get.message.hint": "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
+  "flows.actionInput.mail.thread.get.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.thread.get.message.hint":
+    "検索結果に表示されたメールボックス内のメッセージ ID を入力します。",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "送信取り消し期限（秒）",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 秒",
   "flows.actionInput.mail.undo.preference.update.seconds.option.15": "15 秒",
   "flows.actionInput.mail.undo.preference.update.seconds.option.20": "20 秒",
   "flows.actionInput.mail.undo.preference.update.seconds.option.30": "30 秒",
   "flows.actionInput.mail.undo.preference.update.seconds.option.5": "5 秒",
-  "flows.actionInput.mail.upload.prepare.mailbox.hint": "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
+  "flows.actionInput.mail.upload.prepare.mailbox.hint":
+    "自分のメールアドレスか、使用権限のある共有メールボックスのアドレスを入力します。",
   "flows.actionInput.mail.vacation.update.message.end.hint": "UTC 時刻を入力します（例：2026-11-20T03:00:00.000Z）。",
   "flows.actionInput.mail.vacation.update.message.start.hint": "UTC 時刻を入力します（例：2026-11-20T03:00:00.000Z）。",
-  "flows.actionInput.media.image.background.remove.base.hint": "読み取り時のリビジョンを指定できます。不一致ならモデルを呼び出しません。省略しても処理中にファイルが変わると失敗します。",
-  "flows.actionInput.media.image.background.remove.callback.hint": "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
-  "flows.actionInput.media.image.background.remove.id.hint": "ファイル一覧または検索結果から画像ファイルの ID を選択します。",
-  "flows.actionInput.media.image.background.remove.subject.hint": "被写体が不明確な場合は「赤いマグカップ」など残すものを指定します。",
-  "flows.actionInput.media.image.create.callback.hint": "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
-  "flows.actionInput.media.image.create.data.hint": "画像データを Base64 で入力します。大きな画像は先にアップロードしてファイルを指定してください。",
-  "flows.actionInput.media.image.create.file.hint": "アップロード済み画像のファイル ID または画像データの一方を指定します。",
-  "flows.actionInput.media.image.create.folder.hint": "既定は元のフォルダまたは「マイファイル」のルートです。ルートを指定するには null を入力します。",
-  "flows.actionInput.media.image.create.name.hint": "既定はアップロードしたファイルの拡張子を除いた名前、または「無題の画像」です。",
+  "flows.actionInput.media.image.background.remove.base.hint":
+    "読み取り時のリビジョンを指定できます。不一致ならモデルを呼び出しません。省略しても処理中にファイルが変わると失敗します。",
+  "flows.actionInput.media.image.background.remove.callback.hint":
+    "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
+  "flows.actionInput.media.image.background.remove.id.hint":
+    "ファイル一覧または検索結果から画像ファイルの ID を選択します。",
+  "flows.actionInput.media.image.background.remove.subject.hint":
+    "被写体が不明確な場合は「赤いマグカップ」など残すものを指定します。",
+  "flows.actionInput.media.image.create.callback.hint":
+    "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
+  "flows.actionInput.media.image.create.data.hint":
+    "画像データを Base64 で入力します。大きな画像は先にアップロードしてファイルを指定してください。",
+  "flows.actionInput.media.image.create.file.hint":
+    "アップロード済み画像のファイル ID または画像データの一方を指定します。",
+  "flows.actionInput.media.image.create.folder.hint":
+    "既定は元のフォルダまたは「マイファイル」のルートです。ルートを指定するには null を入力します。",
+  "flows.actionInput.media.image.create.name.hint":
+    "既定はアップロードしたファイルの拡張子を除いた名前、または「無題の画像」です。",
   "flows.actionInput.media.image.edit.area.height.hint": "高さは 16 ピクセル以上。",
-  "flows.actionInput.media.image.edit.area.hint": "結果画像の左上からピクセル単位で範囲を指定します。範囲外は変わりません。空欄なら画像全体を処理し、モデルの生成サイズになります。",
+  "flows.actionInput.media.image.edit.area.hint":
+    "結果画像の左上からピクセル単位で範囲を指定します。範囲外は変わりません。空欄なら画像全体を処理し、モデルの生成サイズになります。",
   "flows.actionInput.media.image.edit.area.width.hint": "幅は 16 ピクセル以上。",
   "flows.actionInput.media.image.edit.area.x.hint": "左端からのピクセル数。",
   "flows.actionInput.media.image.edit.area.y.hint": "上端からのピクセル数。",
-  "flows.actionInput.media.image.edit.base.hint": "読み取り時のリビジョンを指定できます。不一致ならモデルを呼び出しません。省略しても処理中にファイルが変わると失敗します。",
-  "flows.actionInput.media.image.edit.callback.hint": "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
+  "flows.actionInput.media.image.edit.base.hint":
+    "読み取り時のリビジョンを指定できます。不一致ならモデルを呼び出しません。省略しても処理中にファイルが変わると失敗します。",
+  "flows.actionInput.media.image.edit.callback.hint":
+    "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
   "flows.actionInput.media.image.edit.id.hint": "ファイル一覧または検索結果から画像ファイルの ID を選択します。",
   "flows.actionInput.media.image.edit.prompt.hint": "「晴れた夕空にする」など変更内容を説明します。",
-  "flows.actionInput.media.image.export.callback.hint": "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
-  "flows.actionInput.media.image.export.folder.hint": "既定では画像のフォルダに保存します。「マイファイル」のルートに保存するには null を指定します。",
+  "flows.actionInput.media.image.export.callback.hint":
+    "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
+  "flows.actionInput.media.image.export.folder.hint":
+    "既定では画像のフォルダに保存します。「マイファイル」のルートに保存するには null を指定します。",
   "flows.actionInput.media.image.export.format.hint": "既定は透明度を保持する PNG 形式です。",
   "flows.actionInput.media.image.export.id.hint": "ファイル一覧または検索結果から画像ファイルの ID を選択します。",
   "flows.actionInput.media.image.export.name.hint": "既定は画像名に形式に応じた拡張子を付けた名前です。",
   "flows.actionInput.media.image.get.id.hint": "ファイル一覧または検索結果から画像ファイルの ID を選択します。",
-  "flows.actionInput.media.image.reset.base.hint": "読み取ったリビジョンを指定すると、更新済みのファイルは変更しません。省略時は現在のファイルを変更します。",
+  "flows.actionInput.media.image.reset.base.hint":
+    "読み取ったリビジョンを指定すると、更新済みのファイルは変更しません。省略時は現在のファイルを変更します。",
   "flows.actionInput.media.image.reset.id.hint": "ファイル一覧または検索結果から画像ファイルの ID を選択します。",
   "flows.actionInput.media.image.text.set.area.height.hint": "高さは 16 ピクセル以上。",
-  "flows.actionInput.media.image.text.set.area.hint": "結果画像の左上からピクセル単位で範囲を指定します。範囲外は変わりません。空欄なら画像全体を処理し、モデルの生成サイズになります。",
+  "flows.actionInput.media.image.text.set.area.hint":
+    "結果画像の左上からピクセル単位で範囲を指定します。範囲外は変わりません。空欄なら画像全体を処理し、モデルの生成サイズになります。",
   "flows.actionInput.media.image.text.set.area.width.hint": "幅は 16 ピクセル以上。",
   "flows.actionInput.media.image.text.set.area.x.hint": "左端からのピクセル数。",
   "flows.actionInput.media.image.text.set.area.y.hint": "上端からのピクセル数。",
-  "flows.actionInput.media.image.text.set.base.hint": "読み取り時のリビジョンを指定できます。不一致ならモデルを呼び出しません。省略しても処理中にファイルが変わると失敗します。",
-  "flows.actionInput.media.image.text.set.callback.hint": "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
-  "flows.actionInput.media.image.text.set.find.hint": "置換または削除する原文を入力します。空欄なら指定範囲に文字を追加します。",
+  "flows.actionInput.media.image.text.set.base.hint":
+    "読み取り時のリビジョンを指定できます。不一致ならモデルを呼び出しません。省略しても処理中にファイルが変わると失敗します。",
+  "flows.actionInput.media.image.text.set.callback.hint":
+    "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
+  "flows.actionInput.media.image.text.set.find.hint":
+    "置換または削除する原文を入力します。空欄なら指定範囲に文字を追加します。",
   "flows.actionInput.media.image.text.set.id.hint": "ファイル一覧または検索結果から画像ファイルの ID を選択します。",
-  "flows.actionInput.media.image.text.set.text.hint": "新しい文字を入力します。空欄なら一致した文字または指定範囲の文字を削除します。",
+  "flows.actionInput.media.image.text.set.text.hint":
+    "新しい文字を入力します。空欄なら一致した文字または指定範囲の文字を削除します。",
   "flows.actionInput.media.image.transform.angle.hint": "フレームの中心を軸に時計回りに回す角度（度）。",
-  "flows.actionInput.media.image.transform.base.hint": "読み取ったリビジョンを指定すると、更新済みのファイルは変更しません。省略時は現在のファイルを変更します。",
+  "flows.actionInput.media.image.transform.base.hint":
+    "読み取ったリビジョンを指定すると、更新済みのファイルは変更しません。省略時は現在のファイルを変更します。",
   "flows.actionInput.media.image.transform.frame.cx.hint": "回転後の画像の左端から中心までの距離。",
   "flows.actionInput.media.image.transform.frame.cy.hint": "回転後の画像の上端から中心までの距離。",
   "flows.actionInput.media.image.transform.frame.height.hint": "元画像のピクセル単位での出力の高さ。",
-  "flows.actionInput.media.image.transform.frame.hint": "回転後の表示範囲を元画像のピクセルで指定します。各辺は出力の辺と平行にし、四隅を画像内に収めます。",
+  "flows.actionInput.media.image.transform.frame.hint":
+    "回転後の表示範囲を元画像のピクセルで指定します。各辺は出力の辺と平行にし、四隅を画像内に収めます。",
   "flows.actionInput.media.image.transform.frame.label": "切り抜き枠",
   "flows.actionInput.media.image.transform.frame.width.hint": "元画像のピクセル単位での出力の幅。",
   "flows.actionInput.media.image.transform.id.hint": "ファイル一覧または検索結果から画像ファイルの ID を選択します。",
-  "flows.actionInput.media.image.transform.ratio.hint": "幅を高さで割った値です。16:9 なら 1.7778。フレームとは併用できません。",
+  "flows.actionInput.media.image.transform.ratio.hint":
+    "幅を高さで割った値です。16:9 なら 1.7778。フレームとは併用できません。",
   "flows.actionInput.media.image.transform.turns.hint": "元画像から反時計回りに 90 度ずつ回す回数（0～3）。",
   "flows.actionInput.meet.agenda.advance.action.hint": "既定では未開始なら議題を開始し、それ以外は次の項目に進みます。",
   "flows.actionInput.meet.agenda.advance.action.option.open": "開始",
-  "flows.actionInput.meet.agenda.advance.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
+  "flows.actionInput.meet.agenda.advance.call.hint":
+    "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
   "flows.actionInput.meet.agenda.advance.itemId.hint": "指定した議題に直接移動できます。",
-  "flows.actionInput.meet.agenda.advance.meeting.hint": "会議前または会議中に議題を表示・編集する会議の ID を入力します。",
-  "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint": "担当者が会議で口頭で引き受けました。引き続き本人によるタスクの確認が必要です。",
-  "flows.actionInput.meet.agenda.decide.announce.hint": "司会エージェントに決定事項またはタスクを読み上げて確認を求めてもらいます。",
-  "flows.actionInput.meet.agenda.decide.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
+  "flows.actionInput.meet.agenda.advance.meeting.hint":
+    "会議前または会議中に議題を表示・編集する会議の ID を入力します。",
+  "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint":
+    "担当者が会議で口頭で引き受けました。引き続き本人によるタスクの確認が必要です。",
+  "flows.actionInput.meet.agenda.decide.announce.hint":
+    "司会エージェントに決定事項またはタスクを読み上げて確認を求めてもらいます。",
+  "flows.actionInput.meet.agenda.decide.call.hint":
+    "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
   "flows.actionInput.meet.agenda.decide.clearDueDate.hint": "設定済みの期限を削除し、期限なしにします。",
   "flows.actionInput.meet.agenda.decide.clearOwner.hint": "現在の担当者を削除し、タスクを未割り当てに戻します。",
-  "flows.actionInput.meet.agenda.decide.confirmed.hint": "会議で口頭確認済みです。議事録にのみ記載し、個人のタスクは自動で確認済みになりません。",
+  "flows.actionInput.meet.agenda.decide.confirmed.hint":
+    "会議で口頭確認済みです。議事録にのみ記載し、個人のタスクは自動で確認済みになりません。",
   "flows.actionInput.meet.agenda.decide.dueDate.hint": "期限が明示された場合のみ YYYY-MM-DD 形式で入力します。",
-  "flows.actionInput.meet.agenda.decide.entryId.hint": "修正または確認する既存の決定事項またはタスクの ID を入力します。",
+  "flows.actionInput.meet.agenda.decide.entryId.hint":
+    "修正または確認する既存の決定事項またはタスクの ID を入力します。",
   "flows.actionInput.meet.agenda.decide.itemId.hint": "対象の議題 ID。既定では現在または直近の議題です。",
   "flows.actionInput.meet.agenda.decide.kind.hint": "記録または更新するのが決定事項かタスクかを選択します。",
-  "flows.actionInput.meet.agenda.decide.meeting.hint": "会議前または会議中に議題を表示・編集する会議の ID を入力します。",
+  "flows.actionInput.meet.agenda.decide.meeting.hint":
+    "会議前または会議中に議題を表示・編集する会議の ID を入力します。",
   "flows.actionInput.meet.agenda.decide.owner.hint": "担当者が明示された場合のみ、そのユーザー ID を入力します。",
   "flows.actionInput.meet.agenda.decide.text.hint": "新規作成時は決定事項またはタスクの内容を入力してください。",
   "flows.actionInput.meet.agenda.get.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
@@ -3729,129 +4582,194 @@ export default {
   "flows.actionInput.meet.agenda.park.raisedBy.hint": "提案者のユーザー ID がわかる場合は入力します。",
   "flows.actionInput.meet.agenda.park.raisedByName.hint": "提案者の表示名がわかる場合は入力します。",
   "flows.actionInput.meet.agenda.park.text.hint": "議題から外れた話題を保留し、後で話し合います。",
-  "flows.actionInput.meet.agenda.update.autoAdvance.hint": "持ち時間が終わったら司会エージェントが自動で次の議題に進むかどうか。",
-  "flows.actionInput.meet.agenda.update.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
-  "flows.actionInput.meet.agenda.update.expectedRevision.hint": "前回読み取ったリビジョンを使って同時変更の有無を確認できます。",
+  "flows.actionInput.meet.agenda.update.autoAdvance.hint":
+    "持ち時間が終わったら司会エージェントが自動で次の議題に進むかどうか。",
+  "flows.actionInput.meet.agenda.update.call.hint":
+    "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
+  "flows.actionInput.meet.agenda.update.expectedRevision.hint":
+    "前回読み取ったリビジョンを使って同時変更の有無を確認できます。",
   "flows.actionInput.meet.agenda.update.extend.addMinutes.hint": "追加する時間（分）。",
   "flows.actionInput.meet.agenda.update.extend.hint": "現在または指定した議題の時間を延長します。",
   "flows.actionInput.meet.agenda.update.extend.itemId.hint": "時間を延長する議題の ID。既定では現在の議題です。",
-  "flows.actionInput.meet.agenda.update.fromCalendar.hint": "リンクしたカレンダーの予定から目標と議題を初期設定できます。",
+  "flows.actionInput.meet.agenda.update.fromCalendar.hint":
+    "リンクしたカレンダーの予定から目標と議題を初期設定できます。",
   "flows.actionInput.meet.agenda.update.goal.hint": "会議全体の目標を入力します。",
-  "flows.actionInput.meet.agenda.update.items.hint": "議題を順番に入力します。既存の ID を使うと決定事項とタスクが保持されます。",
-  "flows.actionInput.meet.agenda.update.items.item.id.hint": "既存の ID で状態と決定事項を保持します。新規追加時は省略します。",
+  "flows.actionInput.meet.agenda.update.items.hint":
+    "議題を順番に入力します。既存の ID を使うと決定事項とタスクが保持されます。",
+  "flows.actionInput.meet.agenda.update.items.item.id.hint":
+    "既存の ID で状態と決定事項を保持します。新規追加時は省略します。",
   "flows.actionInput.meet.agenda.update.items.item.materials.hint": "ドライブのファイルなどのリソースを添付できます。",
-  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint": "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
+  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint":
+    "モジュール名と種類をピリオドで区切って入力します（例：drive.file）。",
   "flows.actionInput.meet.agenda.update.items.item.minutes.hint": "既定の割り当て時間は 10 分です。",
   "flows.actionInput.meet.agenda.update.items.item.notes.hint": "メモや小目標を入力できます。",
   "flows.actionInput.meet.agenda.update.items.item.owner.hint": "発表者または担当者のユーザー ID を入力します。",
   "flows.actionInput.meet.agenda.update.items.item.ownerName.hint": "発表者または担当者の表示名を入力します。",
   "flows.actionInput.meet.agenda.update.items.item.title.hint": "項目のタイトルを入力します。",
-  "flows.actionInput.meet.agenda.update.meeting.hint": "会議前または会議中に議題を表示・編集する会議の ID を入力します。",
-  "flows.actionInput.meet.agenda.update.offTopic.hint": "「はい」で脱線の開始、「いいえ」で議題への復帰を記録し、経過時間に応じて話題を保留します。",
-  "flows.actionInput.meet.agent.appoint.admitRule.hint": "司会エージェントが直接入室を許可できる人を指定します。他の人は主催者が判断します。",
+  "flows.actionInput.meet.agenda.update.meeting.hint":
+    "会議前または会議中に議題を表示・編集する会議の ID を入力します。",
+  "flows.actionInput.meet.agenda.update.offTopic.hint":
+    "「はい」で脱線の開始、「いいえ」で議題への復帰を記録し、経過時間に応じて話題を保留します。",
+  "flows.actionInput.meet.agent.appoint.admitRule.hint":
+    "司会エージェントが直接入室を許可できる人を指定します。他の人は主催者が判断します。",
   "flows.actionInput.meet.agent.appoint.admitRule.invited.hint": "既定では招待された人は直接参加できます。",
-  "flows.actionInput.meet.agent.appoint.admitRule.namedGuests.hint": "直接参加できる指定ゲストのユーザー ID または表示名を入力します。",
+  "flows.actionInput.meet.agent.appoint.admitRule.namedGuests.hint":
+    "直接参加できる指定ゲストのユーザー ID または表示名を入力します。",
   "flows.actionInput.meet.agent.appoint.admitRule.organization.hint": "既定では組織のメンバーは直接参加できます。",
   "flows.actionInput.meet.agent.appoint.attendance.hint": "エージェントの参加時に出席状況の記録を開始します。",
-  "flows.actionInput.meet.agent.appoint.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.agent.appoint.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.agent.appoint.hear.hint": "会議開始時からエージェントの聞き取りを許可します。",
-  "flows.actionInput.meet.agent.appoint.instructions.hint": "この会議の進行指示を追加できます。エージェントの権限は拡張できません。",
-  "flows.actionInput.meet.agent.appoint.lists.ask.hint": "エージェントが実行のたびに任命者に確認する操作の ID を指定します。",
+  "flows.actionInput.meet.agent.appoint.instructions.hint":
+    "この会議の進行指示を追加できます。エージェントの権限は拡張できません。",
+  "flows.actionInput.meet.agent.appoint.lists.ask.hint":
+    "エージェントが実行のたびに任命者に確認する操作の ID を指定します。",
   "flows.actionInput.meet.agent.appoint.lists.free.hint": "エージェントが確認なしで実行できる操作の ID を指定します。",
-  "flows.actionInput.meet.agent.appoint.lists.hint": "操作を確認不要・要確認・禁止に分けます。既定では元の分類を使い、組織の制限は緩和できません。",
+  "flows.actionInput.meet.agent.appoint.lists.hint":
+    "操作を確認不要・要確認・禁止に分けます。既定では元の分類を使い、組織の制限は緩和できません。",
   "flows.actionInput.meet.agent.appoint.lists.never.hint": "エージェントが実行できない操作の ID を指定します。",
   "flows.actionInput.meet.agent.appoint.meeting.hint": "会議前に任命する場合は会議 ID を入力します。",
-  "flows.actionInput.meet.agent.appoint.minutesShare.hint": "議事録の投稿後、会話のメンバーは既定で閲覧できます。編集も許可できます。",
-  "flows.actionInput.meet.agent.appoint.notes.hint": "有効にするとリアルタイムの文字起こしを個人用の会議記録として保存し、聞き取り通知にその旨を表示します。",
+  "flows.actionInput.meet.agent.appoint.minutesShare.hint":
+    "議事録の投稿後、会話のメンバーは既定で閲覧できます。編集も許可できます。",
+  "flows.actionInput.meet.agent.appoint.notes.hint":
+    "有効にするとリアルタイムの文字起こしを個人用の会議記録として保存し、聞き取り通知にその旨を表示します。",
   "flows.actionInput.meet.agent.appoint.notes.label": "個人用の会議記録を保存",
-  "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint": "議事録を会議の会話に投稿する前に主催者の確認を受けます。",
-  "flows.actionInput.meet.agent.appoint.role.hint": "既定では司会エージェントを 1 人だけ任命します。招待された人の代理で出席するエージェントも指定できます。",
+  "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint":
+    "議事録を会議の会話に投稿する前に主催者の確認を受けます。",
+  "flows.actionInput.meet.agent.appoint.role.hint":
+    "既定では司会エージェントを 1 人だけ任命します。招待された人の代理で出席するエージェントも指定できます。",
   "flows.actionInput.meet.agent.appoint.role.option.host": "主催者",
-  "flows.actionInput.meet.agent.appoint.series.hint": "定期会議では毎回個別に任命でき、各通話の開始時に有効になります。",
-  "flows.actionInput.meet.agent.appoint.skill.hint": "組織が公開した司会スキルの ID。空欄なら組織の既定または組み込みの司会スキルを使います。",
-  "flows.actionInput.meet.agent.appoint.update.hint": "出席エージェントが発言を許可されたときにそのまま読み上げる短い報告を用意できます。",
-  "flows.actionInput.meet.agent.ask.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.agent.ask.files.hint": "会議資料やナレッジベースのほかにドライブのファイル ID を追加できます。聞き手のアクセス権は引き続き確認されます。",
-  "flows.actionInput.meet.agent.ask.noteIfUnknown.hint": "公開の質問に根拠となる情報がない場合は、議事録にも未解決の質問として記録します。",
-  "flows.actionInput.meet.agent.ask.private.hint": "非公開の質問は自分だけに表示され、読み上げられず、公開のソースや議事録にも残りません。",
+  "flows.actionInput.meet.agent.appoint.series.hint":
+    "定期会議では毎回個別に任命でき、各通話の開始時に有効になります。",
+  "flows.actionInput.meet.agent.appoint.skill.hint":
+    "組織が公開した司会スキルの ID。空欄なら組織の既定または組み込みの司会スキルを使います。",
+  "flows.actionInput.meet.agent.appoint.update.hint":
+    "出席エージェントが発言を許可されたときにそのまま読み上げる短い報告を用意できます。",
+  "flows.actionInput.meet.agent.ask.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.agent.ask.files.hint":
+    "会議資料やナレッジベースのほかにドライブのファイル ID を追加できます。聞き手のアクセス権は引き続き確認されます。",
+  "flows.actionInput.meet.agent.ask.noteIfUnknown.hint":
+    "公開の質問に根拠となる情報がない場合は、議事録にも未解決の質問として記録します。",
+  "flows.actionInput.meet.agent.ask.private.hint":
+    "非公開の質問は自分だけに表示され、読み上げられず、公開のソースや議事録にも残りません。",
   "flows.actionInput.meet.agent.ask.question.hint": "司会エージェントへの質問を入力します。",
-  "flows.actionInput.meet.agent.ask.replyIn.hint": "公開回答は既定で会議チャットとソースに投稿されます。読み上げとソース更新、またはソース更新のみも選べます。非公開の質問は公開されません。",
-  "flows.actionInput.meet.agent.floor.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.agent.ask.replyIn.hint":
+    "公開回答は既定で会議チャットとソースに投稿されます。読み上げとソース更新、またはソース更新のみも選べます。非公開の質問は公開されません。",
+  "flows.actionInput.meet.agent.floor.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.agent.floor.delegation.hint": "発言権を与える出席エージェントの委任 ID。",
   "flows.actionInput.meet.agent.floor.release.hint": "司会エージェントに発言権を戻します。",
   "flows.actionInput.meet.agent.floor.release.label": "発言権を返す",
-  "flows.actionInput.meet.agent.get.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.agent.get.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.agent.get.meeting.hint": "次回の通話を待っている任命に対応する会議 ID を入力します。",
-  "flows.actionInput.meet.agent.hold.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.agent.instruct.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
+  "flows.actionInput.meet.agent.hold.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.agent.instruct.call.hint":
+    "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
   "flows.actionInput.meet.agent.instruct.instruction.hint": "主催者から司会エージェントへの指示を入力します。",
-  "flows.actionInput.meet.agent.resume.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.agent.stop.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.agent.stop.delegation.hint": "停止する委任 ID を指定できます。例として特定の出席エージェントの委任 ID があります。",
+  "flows.actionInput.meet.agent.resume.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.agent.stop.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.agent.stop.delegation.hint":
+    "停止する委任 ID を指定できます。例として特定の出席エージェントの委任 ID があります。",
   "flows.actionInput.meet.agent.stop.meeting.hint": "次回の通話を待っている任命に対応する会議 ID を入力します。",
   "flows.actionInput.meet.agent.stop.role.hint": "「代理出席」を選ぶと、自分の代理で出席中のエージェントを停止します。",
   "flows.actionInput.meet.agent.stop.role.option.host": "主催者",
-  "flows.actionInput.meet.agent.update.admitRule.hint": "司会エージェントが直接入室を許可できる人を指定します。他の人は主催者が判断します。",
+  "flows.actionInput.meet.agent.update.admitRule.hint":
+    "司会エージェントが直接入室を許可できる人を指定します。他の人は主催者が判断します。",
   "flows.actionInput.meet.agent.update.admitRule.invited.hint": "既定では招待された人は直接参加できます。",
-  "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint": "直接参加できる指定ゲストのユーザー ID または表示名を入力します。",
+  "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint":
+    "直接参加できる指定ゲストのユーザー ID または表示名を入力します。",
   "flows.actionInput.meet.agent.update.admitRule.organization.hint": "既定では組織のメンバーは直接参加できます。",
   "flows.actionInput.meet.agent.update.attendance.hint": "今回の通話でエージェントに出席状況の記録を開始させます。",
-  "flows.actionInput.meet.agent.update.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.agent.update.instructions.hint": "司会の追加指示。空文字列で消去します。権限は拡張できません。",
+  "flows.actionInput.meet.agent.update.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.agent.update.instructions.hint":
+    "司会の追加指示。空文字列で消去します。権限は拡張できません。",
   "flows.actionInput.meet.agent.update.language.hint": "発話する言語のタグ。既定は会議の言語です。",
-  "flows.actionInput.meet.agent.update.lists.ask.hint": "エージェントが実行のたびに任命者に確認する操作の ID を指定します。",
+  "flows.actionInput.meet.agent.update.lists.ask.hint":
+    "エージェントが実行のたびに任命者に確認する操作の ID を指定します。",
   "flows.actionInput.meet.agent.update.lists.free.hint": "エージェントが確認なしで実行できる操作の ID を指定します。",
   "flows.actionInput.meet.agent.update.lists.never.hint": "エージェントが実行できない操作の ID を指定します。",
-  "flows.actionInput.meet.agent.update.minutesShare.hint": "議事録の投稿後、会話のメンバーは既定で閲覧できます。編集も許可できます。",
-  "flows.actionInput.meet.agent.update.notes.hint": "有効にするとリアルタイムの文字起こしを個人用の会議記録として保存し、聞き取り通知にその旨を表示します。",
+  "flows.actionInput.meet.agent.update.minutesShare.hint":
+    "議事録の投稿後、会話のメンバーは既定で閲覧できます。編集も許可できます。",
+  "flows.actionInput.meet.agent.update.notes.hint":
+    "有効にするとリアルタイムの文字起こしを個人用の会議記録として保存し、聞き取り通知にその旨を表示します。",
   "flows.actionInput.meet.agent.update.notes.label": "個人用の会議記録を保存",
   "flows.actionInput.meet.agent.update.quiet.hint": "エージェントは名前を呼ばれたときだけ発言します。",
-  "flows.actionInput.meet.agent.update.reviewBeforePost.hint": "議事録を会議の会話に投稿する前に主催者の確認を受けます。",
+  "flows.actionInput.meet.agent.update.reviewBeforePost.hint":
+    "議事録を会議の会話に投稿する前に主催者の確認を受けます。",
   "flows.actionInput.meet.agent.update.revision.hint": "meet.agent.get で取得した委任のリビジョン。",
   "flows.actionInput.meet.agent.update.skill.hint": "組織の司会スキル ID。空文字列なら組織の既定値を使います。",
   "flows.actionInput.meet.agent.update.voice.hint": "組織の音声モデルで使える声の名前を入力します。",
   "flows.actionInput.meet.assistant.ask.call.hint": "進行中の通話 ID。",
-  "flows.actionInput.meet.assistant.ask.files.hint": "ドライブのファイル ID を追加できます。自分と聞き手のアクセス権は引き続き確認されます。",
-  "flows.actionInput.meet.assistant.ask.mode.hint": "既定は質問するモードです。概要、アクションアイテム、質問一覧、これまでの会議内容の確認も選べます。",
+  "flows.actionInput.meet.assistant.ask.files.hint":
+    "ドライブのファイル ID を追加できます。自分と聞き手のアクセス権は引き続き確認されます。",
+  "flows.actionInput.meet.assistant.ask.mode.hint":
+    "既定は質問するモードです。概要、アクションアイテム、質問一覧、これまでの会議内容の確認も選べます。",
   "flows.actionInput.meet.assistant.ask.mode.option.ask": "質問する",
   "flows.actionInput.meet.assistant.ask.mode.option.questions": "会議中の質問を一覧表示",
-  "flows.actionInput.meet.assistant.ask.private.hint": "回答を自分だけに表示するかを指定します。支援モードでは既定でオンです。",
+  "flows.actionInput.meet.assistant.ask.private.hint":
+    "回答を自分だけに表示するかを指定します。支援モードでは既定でオンです。",
   "flows.actionInput.meet.assistant.ask.question.hint": "質問モードでは進行中の会議に関する質問が必須です。",
-  "flows.actionInput.meet.attendee.agent.availability.meeting.hint": "会議 ID を指定すると、主催者が許可しているかどうかも確認できます。",
-  "flows.actionInput.meet.attendee.agent.set.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.attendee.agent.set.enabled.hint": "「はい」で個人エージェントを代理出席させ、「いいえ」で取り消すか退席させます。",
+  "flows.actionInput.meet.attendee.agent.availability.meeting.hint":
+    "会議 ID を指定すると、主催者が許可しているかどうかも確認できます。",
+  "flows.actionInput.meet.attendee.agent.set.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.attendee.agent.set.enabled.hint":
+    "「はい」で個人エージェントを代理出席させ、「いいえ」で取り消すか退席させます。",
   "flows.actionInput.meet.attendee.agent.set.meeting.hint": "会議の開始前または進行中に代理出席を設定する会議 ID。",
-  "flows.actionInput.meet.attendee.agent.set.update.hint": "自分のエージェントが発言を許可されたときにそのまま読み上げる短い報告を用意できます。",
-  "flows.actionInput.meet.attendee.notes.get.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.attendee.agent.set.update.hint":
+    "自分のエージェントが発言を許可されたときにそのまま読み上げる短い報告を用意できます。",
+  "flows.actionInput.meet.attendee.notes.get.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.attendee.notes.get.meeting.hint": "最新の非公開の出席メモを読むには会議 ID を入力します。",
   "flows.actionInput.meet.attendee.notes.list.limit.hint": "既定では最大 20 件のメモを返します。",
-  "flows.actionInput.meet.breakout.assign.assignments.hint": "ブレイクアウト ルームごとにユーザー ID を入力します。1 人につき 1 室までです。",
-  "flows.actionInput.meet.breakout.assign.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.breakout.assign.assignments.hint":
+    "ブレイクアウト ルームごとにユーザー ID を入力します。1 人につき 1 室までです。",
+  "flows.actionInput.meet.breakout.assign.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.breakout.assign.includeHosts.hint": "既定では再編成時に主催者と共同主催者を除外します。",
-  "flows.actionInput.meet.breakout.assign.shuffle.hint": "参加済みの人を既存のブレイクアウト ルームにランダムに再割り当てします。",
-  "flows.actionInput.meet.breakout.broadcast.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.breakout.assign.shuffle.hint":
+    "参加済みの人を既存のブレイクアウト ルームにランダムに再割り当てします。",
+  "flows.actionInput.meet.breakout.broadcast.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.breakout.broadcast.text.hint": "すべてのブレイクアウト ルームに一斉送信するメッセージ。",
-  "flows.actionInput.meet.breakout.close.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.breakout.close.countdownSeconds.hint": "閉室までのカウントダウン秒数。0 または空欄ですぐに閉じます。",
-  "flows.actionInput.meet.breakout.create.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.breakout.close.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.breakout.close.countdownSeconds.hint":
+    "閉室までのカウントダウン秒数。0 または空欄ですぐに閉じます。",
+  "flows.actionInput.meet.breakout.create.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.breakout.create.count.hint": "作成するブレイクアウト ルームの数（1～100）。",
-  "flows.actionInput.meet.breakout.create.includeHosts.hint": "既定ではランダム割り当てから主催者と共同主催者を除外します。",
-  "flows.actionInput.meet.breakout.create.names.hint": "ブレイクアウト ルーム名を列挙すると、部屋数の設定より優先されます。",
+  "flows.actionInput.meet.breakout.create.includeHosts.hint":
+    "既定ではランダム割り当てから主催者と共同主催者を除外します。",
+  "flows.actionInput.meet.breakout.create.names.hint":
+    "ブレイクアウト ルーム名を列挙すると、部屋数の設定より優先されます。",
   "flows.actionInput.meet.breakout.create.shuffle.hint": "参加済みの人をランダムに各ルームに割り当てます。",
-  "flows.actionInput.meet.breakout.get.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.breakout.help.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.breakout.get.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.breakout.help.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.breakout.help.message.hint": "必要なサポートを記入できます。",
   "flows.actionInput.meet.breakout.help.room.hint": "ブレイクアウト ルーム ID を入力します。",
-  "flows.actionInput.meet.breakout.open.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.breakout.open.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.breakout.open.countdownSeconds.hint": "閉室前のカウントダウンは既定で 30 秒です。",
   "flows.actionInput.meet.breakout.open.durationSeconds.hint": "タイマーの秒数を設定できます。",
-  "flows.actionInput.meet.call.answer.agent.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.call.answer.agent.update.hint": "代理出席するエージェントが共有する短い進捗報告を用意できます。",
+  "flows.actionInput.meet.call.answer.agent.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.call.answer.agent.update.hint":
+    "代理出席するエージェントが共有する短い進捗報告を用意できます。",
   "flows.actionInput.meet.call.start.users.hint": "呼び出すメンバーのユーザー ID。",
   "flows.actionInput.meet.external.invite.email.hint": "外部参加者のメールアドレス。",
   "flows.actionInput.meet.external.invite.meeting.hint": "会議一覧または作成結果から会議 ID を取得します。",
   "flows.actionInput.meet.external.invite.name.hint": "外部参加者の表示名を指定できます。",
-  "flows.actionInput.meet.external.invite.sendPasscode.hint": "ゲストがログインせずに参加できるよう、専用リンクとパスコードをメールで送信します。",
+  "flows.actionInput.meet.external.invite.sendPasscode.hint":
+    "ゲストがログインせずに参加できるよう、専用リンクとパスコードをメールで送信します。",
   "flows.actionInput.meet.external.invite.sendPasscode.label": "参加用パスコードを送信",
   "flows.actionInput.meet.external.revoke.meeting.hint": "会議一覧または作成結果から会議 ID を取得します。",
   "flows.actionInput.meet.followup.check.call.hint": "評価する通話の ID を指定できます。",
@@ -3861,101 +4779,146 @@ export default {
   "flows.actionInput.meet.followup.list.state.hint": "フォローアップの状態で絞り込めます。",
   "flows.actionInput.meet.followup.list.state.option.following": "フォローアップ中",
   "flows.actionInput.meet.followup.mute.followup.hint": "通知をミュートするか停止するフォローアップの ID。",
-  "flows.actionInput.meet.followup.mute.meeting.hint": "会議 ID を指定して自分の全リマインダーをミュートします。主催者はすべてのフォローアップを停止することもできます。",
+  "flows.actionInput.meet.followup.mute.meeting.hint":
+    "会議 ID を指定して自分の全リマインダーをミュートします。主催者はすべてのフォローアップを停止することもできます。",
   "flows.actionInput.meet.guestlink.revoke.meeting.hint": "会議一覧または作成結果から会議 ID を取得します。",
   "flows.actionInput.meet.hand.next.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
   "flows.actionInput.meet.host.delegate.call.hint": "会議を省略すると進行中の通話 ID から会議を検索します。",
   "flows.actionInput.meet.host.delegate.meeting.hint": "会議一覧または作成結果から会議 ID を取得します。",
-  "flows.actionInput.meet.host.delegate.role.hint": "共同主催者の指定、主催権の譲渡、共同主催者から参加者への変更ができます。",
+  "flows.actionInput.meet.host.delegate.role.hint":
+    "共同主催者の指定、主催権の譲渡、共同主催者から参加者への変更ができます。",
   "flows.actionInput.meet.host.delegate.role.option.host": "主催者",
   "flows.actionInput.meet.host.delegate.user.hint": "組織メンバーのユーザー ID。",
-  "flows.actionInput.meet.listening.set.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.listening.set.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.listening.set.on.hint": "「はい」で聞き取りをオン、「いいえ」でオフにします。",
   "flows.actionInput.meet.listening.set.on.label": "聞き取りを許可",
   "flows.actionInput.meet.media.get.call.hint": "rtc.call.list または meet.session.join から取得した通話 ID。",
   "flows.actionInput.meet.media.get.meeting.hint": "会議 ID またはコード。進行中または直近の通話を使います。",
-  "flows.actionInput.meet.media.recording.get.includeObjects.hint": "音声と動画のダウンロードリンクを含めます。エクスポート権限が必要です。",
-  "flows.actionInput.meet.media.transcript.get.format.hint": "既定では構造化された区間を返します。WebVTT では字幕テキストも含まれ、エクスポート権限が必要です。",
-  "flows.actionInput.meet.meeting.create.access.hint": "公開では組織のメンバーがリンクから参加できます。信頼モードではメンバー、制限モードでは招待された人だけが直接参加でき、他の人は申請が必要です。",
+  "flows.actionInput.meet.media.recording.get.includeObjects.hint":
+    "音声と動画のダウンロードリンクを含めます。エクスポート権限が必要です。",
+  "flows.actionInput.meet.media.transcript.get.format.hint":
+    "既定では構造化された区間を返します。WebVTT では字幕テキストも含まれ、エクスポート権限が必要です。",
+  "flows.actionInput.meet.meeting.create.access.hint":
+    "公開では組織のメンバーがリンクから参加できます。信頼モードではメンバー、制限モードでは招待された人だけが直接参加でき、他の人は申請が必要です。",
   "flows.actionInput.meet.meeting.create.access.option.open": "組織のメンバーはリンクから参加可能",
   "flows.actionInput.meet.meeting.create.access.option.restricted": "招待された人のみ直接参加可能",
   "flows.actionInput.meet.meeting.create.access.option.trusted": "信頼できるメンバーは直接参加可能",
-  "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint": "既定では招待された組織メンバーは個人エージェントを代理出席させられます。",
-  "flows.actionInput.meet.meeting.create.autoCapture.hint": "この会議の自動録画、文字起こし、メモ、共有画面の録画品質を設定します。",
+  "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint":
+    "既定では招待された組織メンバーは個人エージェントを代理出席させられます。",
+  "flows.actionInput.meet.meeting.create.autoCapture.hint":
+    "この会議の自動録画、文字起こし、メモ、共有画面の録画品質を設定します。",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "文字起こしから引用付きの会議メモを生成します。",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.label": "議事録を生成",
-  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint": "会議メモと一緒に有効にすると、主催者が参加したときに自動で録音と文字起こしを開始します。録画も行う場合は同じ動画に音声を保存します。",
+  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint":
+    "会議メモと一緒に有効にすると、主催者が参加したときに自動で録音と文字起こしを開始します。録画も行う場合は同じ動画に音声を保存します。",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.label": "議事録用に音声を録音",
-  "flows.actionInput.meet.meeting.create.autoCapture.quality.hint": "標準（720p）、高画質（1080p）、高画質の画面共有から選択します。",
+  "flows.actionInput.meet.meeting.create.autoCapture.quality.hint":
+    "標準（720p）、高画質（1080p）、高画質の画面共有から選択します。",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.high": "高画質（1080p）",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.standard": "標準（720p）",
-  "flows.actionInput.meet.meeting.create.autoCapture.recording.hint": "主催者が音声または映像を接続すると自動録画します。組織の録画許可が必要です。",
-  "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint": "録画終了後に自動で文字起こしを行い、ドライブに保存します。",
+  "flows.actionInput.meet.meeting.create.autoCapture.recording.hint":
+    "主催者が音声または映像を接続すると自動録画します。組織の録画許可が必要です。",
+  "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint":
+    "録画終了後に自動で文字起こしを行い、ドライブに保存します。",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.label": "録画を自動で文字起こしする",
-  "flows.actionInput.meet.meeting.create.calendarEvent.hint": "カレンダーがある場合、会議を予約すると既定で予定が作成されます。作成中の予定に会議をリンクする場合は「いいえ」を選びます。",
-  "flows.actionInput.meet.meeting.create.cohosts.hint": "入室の許可、ミュート、退出操作ができる共同主催者のユーザー ID。",
-  "flows.actionInput.meet.meeting.create.conversation.hint": "会議に紐づくチャットの会話。スレッドの親メッセージも指定できます。",
+  "flows.actionInput.meet.meeting.create.calendarEvent.hint":
+    "カレンダーがある場合、会議を予約すると既定で予定が作成されます。作成中の予定に会議をリンクする場合は「いいえ」を選びます。",
+  "flows.actionInput.meet.meeting.create.cohosts.hint":
+    "入室の許可、ミュート、退出操作ができる共同主催者のユーザー ID。",
+  "flows.actionInput.meet.meeting.create.conversation.hint":
+    "会議に紐づくチャットの会話。スレッドの親メッセージも指定できます。",
   "flows.actionInput.meet.meeting.create.conversation.id.hint": "チャットの会話またはスペースの ID。",
-  "flows.actionInput.meet.meeting.create.conversation.thread.hint": "会話内のスレッドの親メッセージ ID を指定できます。",
+  "flows.actionInput.meet.meeting.create.conversation.thread.hint":
+    "会話内のスレッドの親メッセージ ID を指定できます。",
   "flows.actionInput.meet.meeting.create.end.hint": "終了予定時刻を Unix 時間（ミリ秒）で指定します。",
-  "flows.actionInput.meet.meeting.create.files.hint": "エージェントが参照するドライブのファイル ID。参加者ごとにアクセス権を確認します。",
+  "flows.actionInput.meet.meeting.create.files.hint":
+    "エージェントが参照するドライブのファイル ID。参加者ごとにアクセス権を確認します。",
   "flows.actionInput.meet.meeting.create.guests.hint": "組織のゲストに参加リクエストを許可するかどうか。",
   "flows.actionInput.meet.meeting.create.invitees.hint": "招待により申請なしで参加できるメンバーのユーザー ID。",
   "flows.actionInput.meet.meeting.create.languages.caption.hint": "字幕の言語タグ（例 en-US）。",
-  "flows.actionInput.meet.meeting.create.languages.hint": "字幕と文字起こしの言語を個別に設定します。変更時は両方を置き換え、空のオブジェクトで両方を消去します。",
+  "flows.actionInput.meet.meeting.create.languages.hint":
+    "字幕と文字起こしの言語を個別に設定します。変更時は両方を置き換え、空のオブジェクトで両方を消去します。",
   "flows.actionInput.meet.meeting.create.languages.transcription.hint": "会議の文字起こしの言語タグ（例 zh-CN）。",
   "flows.actionInput.meet.meeting.create.postMinutes.hint": "リンクされた会話への議事録の投稿方法を設定します。",
-  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint": "新しい会議では既定で主催者が投稿前に確認します。「いいえ」を選ぶと自動投稿を許可します。",
-  "flows.actionInput.meet.meeting.create.postMinutes.share.hint": "会話メンバーは既定で議事録を閲覧できます。編集も許可できます。",
-  "flows.actionInput.meet.meeting.create.projectCalendar.hint": "会議を追加できるプロジェクトカレンダーの ID を入力します。",
+  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint":
+    "新しい会議では既定で主催者が投稿前に確認します。「いいえ」を選ぶと自動投稿を許可します。",
+  "flows.actionInput.meet.meeting.create.postMinutes.share.hint":
+    "会話メンバーは既定で議事録を閲覧できます。編集も許可できます。",
+  "flows.actionInput.meet.meeting.create.projectCalendar.hint":
+    "会議を追加できるプロジェクトカレンダーの ID を入力します。",
   "flows.actionInput.meet.meeting.create.projectCalendar.label": "プロジェクトのカレンダー",
-  "flows.actionInput.meet.meeting.create.recurrence.hint": "iCalendar の繰り返し規則（例 FREQ=WEEKLY;BYDAY=MO）。毎回別の通話になります。",
-  "flows.actionInput.meet.meeting.create.start.hint": "予約時刻を Unix 時間（ミリ秒）で指定します。今すぐ開始する場合は空欄にします。",
-  "flows.actionInput.meet.meeting.create.timeZone.hint": "IANA タイムゾーン（例 Europe/Paris）。既定では主催者のタイムゾーンです。",
+  "flows.actionInput.meet.meeting.create.recurrence.hint":
+    "iCalendar の繰り返し規則（例 FREQ=WEEKLY;BYDAY=MO）。毎回別の通話になります。",
+  "flows.actionInput.meet.meeting.create.start.hint":
+    "予約時刻を Unix 時間（ミリ秒）で指定します。今すぐ開始する場合は空欄にします。",
+  "flows.actionInput.meet.meeting.create.timeZone.hint":
+    "IANA タイムゾーン（例 Europe/Paris）。既定では主催者のタイムゾーンです。",
   "flows.actionInput.meet.meeting.create.title.hint": "会議のテーマを入力します。",
   "flows.actionInput.meet.meeting.get.code.hint": "abc-defg-hij 形式の会議コードまたはそのコードで終わるリンク。",
-  "flows.actionInput.meet.meeting.get.lobby.hint": "参加前に、取得できる場合は参加人数と最大 3 人の名前とアバターを表示します。",
+  "flows.actionInput.meet.meeting.get.lobby.hint":
+    "参加前に、取得できる場合は参加人数と最大 3 人の名前とアバターを表示します。",
   "flows.actionInput.meet.meeting.get.meeting.hint": "会議一覧または作成結果から会議 ID を取得します。",
-  "flows.actionInput.meet.meeting.update.access.hint": "公開では組織のメンバーがリンクから参加できます。信頼モードではメンバー、制限モードでは招待された人だけが直接参加でき、他の人は申請が必要です。",
+  "flows.actionInput.meet.meeting.update.access.hint":
+    "公開では組織のメンバーがリンクから参加できます。信頼モードではメンバー、制限モードでは招待された人だけが直接参加でき、他の人は申請が必要です。",
   "flows.actionInput.meet.meeting.update.access.option.open": "組織のメンバーはリンクから参加可能",
   "flows.actionInput.meet.meeting.update.access.option.restricted": "招待された人のみ直接参加可能",
   "flows.actionInput.meet.meeting.update.access.option.trusted": "信頼できるメンバーは直接参加可能",
-  "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint": "既定では招待された組織メンバーは個人エージェントを代理出席させられます。",
-  "flows.actionInput.meet.meeting.update.autoCapture.hint": "この会議の自動録画、文字起こし、メモ、共有画面の録画品質を設定します。",
+  "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint":
+    "既定では招待された組織メンバーは個人エージェントを代理出席させられます。",
+  "flows.actionInput.meet.meeting.update.autoCapture.hint":
+    "この会議の自動録画、文字起こし、メモ、共有画面の録画品質を設定します。",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "文字起こしから引用付きの会議メモを生成します。",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.label": "議事録を生成",
-  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint": "会議メモと一緒に有効にすると、主催者が参加したときに自動で録音と文字起こしを開始します。録画も行う場合は同じ動画に音声を保存します。",
+  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint":
+    "会議メモと一緒に有効にすると、主催者が参加したときに自動で録音と文字起こしを開始します。録画も行う場合は同じ動画に音声を保存します。",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.label": "議事録用に音声を録音",
-  "flows.actionInput.meet.meeting.update.autoCapture.quality.hint": "標準（720p）、高画質（1080p）、高画質の画面共有から選択します。",
+  "flows.actionInput.meet.meeting.update.autoCapture.quality.hint":
+    "標準（720p）、高画質（1080p）、高画質の画面共有から選択します。",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.high": "高画質（1080p）",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.standard": "標準（720p）",
-  "flows.actionInput.meet.meeting.update.autoCapture.recording.hint": "主催者が音声または映像を接続すると自動録画します。組織の録画許可が必要です。",
-  "flows.actionInput.meet.meeting.update.autoCapture.transcript.hint": "録画終了後に自動で文字起こしを行い、ドライブに保存します。",
+  "flows.actionInput.meet.meeting.update.autoCapture.recording.hint":
+    "主催者が音声または映像を接続すると自動録画します。組織の録画許可が必要です。",
+  "flows.actionInput.meet.meeting.update.autoCapture.transcript.hint":
+    "録画終了後に自動で文字起こしを行い、ドライブに保存します。",
   "flows.actionInput.meet.meeting.update.autoCapture.transcript.label": "録画を自動で文字起こしする",
   "flows.actionInput.meet.meeting.update.clearConversation.hint": "会議とチャットの会話のリンクを解除するかどうか。",
-  "flows.actionInput.meet.meeting.update.cohosts.hint": "入室の許可、ミュート、退出操作ができる共同主催者のユーザー ID。",
-  "flows.actionInput.meet.meeting.update.conversation.hint": "会議に紐づくチャットの会話。スレッドの親メッセージも指定できます。",
+  "flows.actionInput.meet.meeting.update.cohosts.hint":
+    "入室の許可、ミュート、退出操作ができる共同主催者のユーザー ID。",
+  "flows.actionInput.meet.meeting.update.conversation.hint":
+    "会議に紐づくチャットの会話。スレッドの親メッセージも指定できます。",
   "flows.actionInput.meet.meeting.update.conversation.id.hint": "チャットの会話またはスペースの ID。",
-  "flows.actionInput.meet.meeting.update.conversation.thread.hint": "会話内のスレッドの親メッセージ ID を指定できます。",
+  "flows.actionInput.meet.meeting.update.conversation.thread.hint":
+    "会話内のスレッドの親メッセージ ID を指定できます。",
   "flows.actionInput.meet.meeting.update.end.hint": "終了予定時刻を Unix 時間（ミリ秒）で指定します。",
-  "flows.actionInput.meet.meeting.update.expectedRevision.hint": "前回読み取ったリビジョン。それ以降に更新があると変更は拒否されます。",
-  "flows.actionInput.meet.meeting.update.files.hint": "エージェントが参照するドライブのファイル ID。参加者ごとにアクセス権を確認します。",
+  "flows.actionInput.meet.meeting.update.expectedRevision.hint":
+    "前回読み取ったリビジョン。それ以降に更新があると変更は拒否されます。",
+  "flows.actionInput.meet.meeting.update.files.hint":
+    "エージェントが参照するドライブのファイル ID。参加者ごとにアクセス権を確認します。",
   "flows.actionInput.meet.meeting.update.guests.hint": "組織のゲストに参加リクエストを許可するかどうか。",
   "flows.actionInput.meet.meeting.update.invitees.hint": "招待により申請なしで参加できるメンバーのユーザー ID。",
   "flows.actionInput.meet.meeting.update.languages.caption.hint": "字幕の言語タグ（例 en-US）。",
-  "flows.actionInput.meet.meeting.update.languages.hint": "字幕と文字起こしの言語を個別に設定します。変更時は両方を置き換え、空のオブジェクトで両方を消去します。",
+  "flows.actionInput.meet.meeting.update.languages.hint":
+    "字幕と文字起こしの言語を個別に設定します。変更時は両方を置き換え、空のオブジェクトで両方を消去します。",
   "flows.actionInput.meet.meeting.update.languages.transcription.hint": "会議の文字起こしの言語タグ（例 zh-CN）。",
   "flows.actionInput.meet.meeting.update.meeting.hint": "会議一覧または作成結果から会議 ID を取得します。",
   "flows.actionInput.meet.meeting.update.postMinutes.hint": "リンクされた会話への議事録の投稿方法を設定します。",
-  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint": "新しい会議では既定で主催者が投稿前に確認します。「いいえ」を選ぶと自動投稿を許可します。",
-  "flows.actionInput.meet.meeting.update.postMinutes.share.hint": "会話メンバーは既定で議事録を閲覧できます。編集も許可できます。",
-  "flows.actionInput.meet.meeting.update.recurrence.hint": "iCalendar の繰り返し規則（例 FREQ=WEEKLY;BYDAY=MO）。毎回別の通話になります。",
-  "flows.actionInput.meet.meeting.update.start.hint": "予約時刻を Unix 時間（ミリ秒）で指定します。今すぐ開始する場合は空欄にします。",
-  "flows.actionInput.meet.meeting.update.timeZone.hint": "IANA タイムゾーン（例 Europe/Paris）。既定では主催者のタイムゾーンです。",
+  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint":
+    "新しい会議では既定で主催者が投稿前に確認します。「いいえ」を選ぶと自動投稿を許可します。",
+  "flows.actionInput.meet.meeting.update.postMinutes.share.hint":
+    "会話メンバーは既定で議事録を閲覧できます。編集も許可できます。",
+  "flows.actionInput.meet.meeting.update.recurrence.hint":
+    "iCalendar の繰り返し規則（例 FREQ=WEEKLY;BYDAY=MO）。毎回別の通話になります。",
+  "flows.actionInput.meet.meeting.update.start.hint":
+    "予約時刻を Unix 時間（ミリ秒）で指定します。今すぐ開始する場合は空欄にします。",
+  "flows.actionInput.meet.meeting.update.timeZone.hint":
+    "IANA タイムゾーン（例 Europe/Paris）。既定では主催者のタイムゾーンです。",
   "flows.actionInput.meet.meeting.update.title.hint": "会議のテーマを入力します。",
   "flows.actionInput.meet.message.post.files.hint": "メッセージに添付するドライブのファイル ID。",
-  "flows.actionInput.meet.minutes.post.call.hint": "通話 ID を指定すると、その通話で最後に投稿された議事録を検索します。",
-  "flows.actionInput.meet.minutes.post.conversation.hint": "会議にリンクするチャットの会話を指定または上書きするための会話 ID。",
+  "flows.actionInput.meet.minutes.post.call.hint":
+    "通話 ID を指定すると、その通話で最後に投稿された議事録を検索します。",
+  "flows.actionInput.meet.minutes.post.conversation.hint":
+    "会議にリンクするチャットの会話を指定または上書きするための会話 ID。",
   "flows.actionInput.meet.minutes.post.meeting.hint": "会議 ID を入力します。",
   "flows.actionInput.meet.minutes.post.share.hint": "会話メンバーは既定で議事録を閲覧できます。編集も許可できます。",
   "flows.actionInput.meet.minutes.post.summary.hint": "投稿する議事録の要約 ID。",
@@ -3964,110 +4927,162 @@ export default {
   "flows.actionInput.meet.minutes.status.meeting.hint": "会議 ID を入力します。",
   "flows.actionInput.meet.minutes.status.summary.hint": "議事録の要約 ID で絞り込めます。",
   "flows.actionInput.meet.openquestion.add.answerId.hint": "未解決の質問の記録を提案した公開回答の ID を指定できます。",
-  "flows.actionInput.meet.openquestion.add.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.openquestion.add.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.openquestion.add.question.hint": "議事録に残す未解決の質問。",
-  "flows.actionInput.meet.poll.close.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.poll.close.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.poll.close.poll.hint": "投票またはテストの ID。",
   "flows.actionInput.meet.poll.close.showResults.hint": "既定ではすべての参加者と結果を共有します。",
-  "flows.actionInput.meet.poll.create.anonymous.hint": "有効にすると投票者の身元は投票に記録されず、結果やテストの得点にも表示されません。",
-  "flows.actionInput.meet.poll.create.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.poll.create.correctOptions.hint": "テストでは必須です。正解の選択肢の番号は 0 から始まります。",
+  "flows.actionInput.meet.poll.create.anonymous.hint":
+    "有効にすると投票者の身元は投票に記録されず、結果やテストの得点にも表示されません。",
+  "flows.actionInput.meet.poll.create.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.poll.create.correctOptions.hint":
+    "テストでは必須です。正解の選択肢の番号は 0 から始まります。",
   "flows.actionInput.meet.poll.create.explanation.hint": "テスト終了後に公開する解説を入力できます。",
   "flows.actionInput.meet.poll.create.kind.hint": "既定は投票です。テストも選べます。",
   "flows.actionInput.meet.poll.create.multipleChoice.hint": "既定は単一選択です。「はい」で複数選択を許可します。",
   "flows.actionInput.meet.poll.create.options.hint": "回答の選択肢を 2～10 個入力します。",
   "flows.actionInput.meet.poll.create.question.hint": "投票またはテストの質問。",
-  "flows.actionInput.meet.poll.create.showResults.hint": "実施中の票数を全員に表示するかどうか。既定では投票は公開、テストは非公開です。",
-  "flows.actionInput.meet.poll.get.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.poll.create.showResults.hint":
+    "実施中の票数を全員に表示するかどうか。既定では投票は公開、テストは非公開です。",
+  "flows.actionInput.meet.poll.get.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.poll.get.kind.hint": "投票またはテストで絞り込めます。",
   "flows.actionInput.meet.poll.get.poll.hint": "ID を指定して投票またはテストを 1 件取得できます。",
-  "flows.actionInput.meet.poll.vote.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.poll.vote.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.poll.vote.options.hint": "投票で選択した項目の ID。",
   "flows.actionInput.meet.poll.vote.poll.hint": "投票またはテストの ID。",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.high": "高画質（1080p）",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.standard": "標準（720p）",
-  "flows.actionInput.meet.present.get.call.hint": "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
-  "flows.actionInput.meet.present.narrate.action.hint": "1 ページの解説、連続解説、一時停止、途中の文からの再開、停止して進捗を消去のいずれかを選びます。",
+  "flows.actionInput.meet.present.get.call.hint":
+    "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
+  "flows.actionInput.meet.present.narrate.action.hint":
+    "1 ページの解説、連続解説、一時停止、途中の文からの再開、停止して進捗を消去のいずれかを選びます。",
   "flows.actionInput.meet.present.narrate.advance.hint": "解説の前に次のスライドまたはページに進むかどうか。",
   "flows.actionInput.meet.present.narrate.advance.label": "先に次のページに進む",
-  "flows.actionInput.meet.present.narrate.call.hint": "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
-  "flows.actionInput.meet.present.narrate.file.hint": "スライド、スプレッドシート、ドキュメント、スマートドキュメント、PDF のドライブ ファイル ID。",
+  "flows.actionInput.meet.present.narrate.call.hint":
+    "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
+  "flows.actionInput.meet.present.narrate.file.hint":
+    "スライド、スプレッドシート、ドキュメント、スマートドキュメント、PDF のドライブ ファイル ID。",
   "flows.actionInput.meet.present.narrate.language.hint": "解説の言語タグ。既定では委任時または会議の言語を使います。",
-  "flows.actionInput.meet.present.narrate.pageId.hint": "スライド、シートまたは PDF ページの固有 ID。既定では現在のページです。",
+  "flows.actionInput.meet.present.narrate.pageId.hint":
+    "スライド、シートまたは PDF ページの固有 ID。既定では現在のページです。",
   "flows.actionInput.meet.present.narrate.pageNumber.hint": "スライド番号またはページ番号を 1 から指定できます。",
-  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint": "解説を中断した場合、口頭での回答を終えてから再開するかどうか。既定ではオフです。",
-  "flows.actionInput.meet.present.narrate.script.hint": "主催者がこのページの原稿を指定すると、スピーカー ノートや生成された解説より優先されます。",
-  "flows.actionInput.meet.present.start.call.hint": "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
-  "flows.actionInput.meet.present.start.file.hint": "スライド、スプレッドシート、ドキュメント、スマートドキュメント、PDF のドライブ ファイル ID。",
-  "flows.actionInput.meet.present.start.takeover.hint": "主催者が現在の発表者からプレゼンテーションの操作を引き継ぐかどうか。",
-  "flows.actionInput.meet.present.start.view.hint": "絶対表示座標を使う許可済みの Univer 表示操作のみ。内容は変更できません。",
+  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint":
+    "解説を中断した場合、口頭での回答を終えてから再開するかどうか。既定ではオフです。",
+  "flows.actionInput.meet.present.narrate.script.hint":
+    "主催者がこのページの原稿を指定すると、スピーカー ノートや生成された解説より優先されます。",
+  "flows.actionInput.meet.present.start.call.hint":
+    "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
+  "flows.actionInput.meet.present.start.file.hint":
+    "スライド、スプレッドシート、ドキュメント、スマートドキュメント、PDF のドライブ ファイル ID。",
+  "flows.actionInput.meet.present.start.takeover.hint":
+    "主催者が現在の発表者からプレゼンテーションの操作を引き継ぐかどうか。",
+  "flows.actionInput.meet.present.start.view.hint":
+    "絶対表示座標を使う許可済みの Univer 表示操作のみ。内容は変更できません。",
   "flows.actionInput.meet.present.start.view.id.hint": "許可された Univer 操作の ID。",
   "flows.actionInput.meet.present.start.view.params.hint": "操作のパラメーター。サーバーが厳密に検証します。",
   "flows.actionInput.meet.present.start.viewOnly.hint": "今回の発表ですべての追従者を閲覧のみにするかどうか。",
-  "flows.actionInput.meet.present.stop.call.hint": "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
-  "flows.actionInput.meet.present.view.call.hint": "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
-  "flows.actionInput.meet.present.view.file.hint": "スライド、スプレッドシート、ドキュメント、スマートドキュメント、PDF のドライブ ファイル ID。",
-  "flows.actionInput.meet.present.view.initial.hint": "発表者の移動先を上書きしないよう、位置がまだ共有されていない場合のみ初期位置を設定します。",
+  "flows.actionInput.meet.present.stop.call.hint":
+    "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
+  "flows.actionInput.meet.present.view.call.hint":
+    "meet.session.join または rtc.call.list から取得した進行中の通話 ID。",
+  "flows.actionInput.meet.present.view.file.hint":
+    "スライド、スプレッドシート、ドキュメント、スマートドキュメント、PDF のドライブ ファイル ID。",
+  "flows.actionInput.meet.present.view.initial.hint":
+    "発表者の移動先を上書きしないよう、位置がまだ共有されていない場合のみ初期位置を設定します。",
   "flows.actionInput.meet.present.view.initial.label": "プレゼンテーションの初期位置のみ設定",
-  "flows.actionInput.meet.present.view.memberID.hint": "現在のタブの Univer 共同編集 memberID を指定すると、自分の配信を受信せずに済みます。",
-  "flows.actionInput.meet.present.view.operation.hint": "絶対表示座標を使う許可済みの Univer 表示操作のみ。内容は変更できません。",
+  "flows.actionInput.meet.present.view.memberID.hint":
+    "現在のタブの Univer 共同編集 memberID を指定すると、自分の配信を受信せずに済みます。",
+  "flows.actionInput.meet.present.view.operation.hint":
+    "絶対表示座標を使う許可済みの Univer 表示操作のみ。内容は変更できません。",
   "flows.actionInput.meet.present.view.operation.id.hint": "許可された Univer 操作の ID。",
   "flows.actionInput.meet.present.view.operation.params.hint": "操作のパラメーター。サーバーが厳密に検証します。",
   "flows.actionInput.meet.question.answer.answer.hint": "回答を文章で入力できます。",
   "flows.actionInput.meet.question.answer.assignedTo.hint": "質問を引き継ぐ参加者のユーザー ID を指定できます。",
-  "flows.actionInput.meet.question.answer.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.question.answer.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.question.answer.question.hint": "質問 ID を入力します。",
-  "flows.actionInput.meet.question.hide.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.question.hide.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.question.hide.hidden.hint": "既定では非表示です。「いいえ」で回答待ちに戻します。",
   "flows.actionInput.meet.question.hide.question.hint": "質問 ID を入力します。",
-  "flows.actionInput.meet.question.list.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.question.list.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.question.list.sort.hint": "人気順は高評価の多い順で、同数なら古い順です。時間順も選べます。",
   "flows.actionInput.meet.question.list.state.hint": "既定では表示可能なすべての状態を含めます。",
   "flows.actionInput.meet.question.list.state.option.open": "保留中",
   "flows.actionInput.meet.question.submit.anonymous.hint": "質問リストで質問者の名前を非表示にします。",
-  "flows.actionInput.meet.question.submit.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.question.submit.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.question.submit.text.hint": "質問文を入力します。",
-  "flows.actionInput.meet.question.vote.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.question.vote.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.question.vote.question.hint": "質問 ID を入力します。",
   "flows.actionInput.meet.question.vote.upvote.hint": "既定で高評価を付けます。「いいえ」で取り消します。",
-  "flows.actionInput.meet.reaction.send.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.reaction.send.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.reaction.send.emoji.hint": "許可されたリアクション絵文字を選びます。",
-  "flows.actionInput.meet.reaction.set.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.reaction.set.enabled.hint": "「はい」で絵文字リアクションを許可し、「いいえ」で無効にします。",
-  "flows.actionInput.meet.reaction.summary.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.reaction.set.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.reaction.set.enabled.hint":
+    "「はい」で絵文字リアクションを許可し、「いいえ」で無効にします。",
+  "flows.actionInput.meet.reaction.summary.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
   "flows.actionInput.meet.reaction.summary.windowSeconds.hint": "既定では過去 60 秒間が対象です。",
   "flows.actionInput.meet.session.create.meeting.hint": "会議一覧または作成結果から会議 ID を取得します。",
   "flows.actionInput.meet.session.create.title.hint": "会議のテーマを入力します。",
   "flows.actionInput.meet.session.list.meeting.hint": "会議一覧または作成結果から会議 ID を取得します。",
-  "flows.actionInput.meet.sources.list.call.hint": "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
-  "flows.actionInput.meet.sources.list.includePrivate.hint": "今回の通話での自分の非公開回答を含められます。他の人の非公開回答は取得できません。",
-  "flows.actionInput.meet.translation.captions.after.hint": "この位置より後の字幕だけを返します。既定では参加が承認された時点からです。",
-  "flows.actionInput.meet.translation.captions.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
-  "flows.actionInput.meet.translation.captions.language.hint": "翻訳先の BCP 47 言語タグ。既定ではこの通話に保存した字幕言語を使います。",
+  "flows.actionInput.meet.sources.list.call.hint":
+    "会議への参加結果、通話一覧、通話イベントのいずれかから通話 ID を取得します。",
+  "flows.actionInput.meet.sources.list.includePrivate.hint":
+    "今回の通話での自分の非公開回答を含められます。他の人の非公開回答は取得できません。",
+  "flows.actionInput.meet.translation.captions.after.hint":
+    "この位置より後の字幕だけを返します。既定では参加が承認された時点からです。",
+  "flows.actionInput.meet.translation.captions.call.hint":
+    "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
+  "flows.actionInput.meet.translation.captions.language.hint":
+    "翻訳先の BCP 47 言語タグ。既定ではこの通話に保存した字幕言語を使います。",
   "flows.actionInput.meet.translation.captions.limit.hint": "既定では最大 50 件の字幕を返します。",
-  "flows.actionInput.meet.translation.get.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
-  "flows.actionInput.meet.translation.interpret.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
-  "flows.actionInput.meet.translation.interpret.caption.hint": "meet.translation.captions またはリアルタイムのシグナリングから取得した確定字幕の ID。",
+  "flows.actionInput.meet.translation.get.call.hint":
+    "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
+  "flows.actionInput.meet.translation.interpret.call.hint":
+    "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
+  "flows.actionInput.meet.translation.interpret.caption.hint":
+    "meet.translation.captions またはリアルタイムのシグナリングから取得した確定字幕の ID。",
   "flows.actionInput.meet.translation.interpret.caption.label": "字幕 ID",
-  "flows.actionInput.meet.translation.interpret.language.hint": "翻訳先の BCP 47 言語タグ。既定ではこの通話に保存した字幕言語を使います。",
+  "flows.actionInput.meet.translation.interpret.language.hint":
+    "翻訳先の BCP 47 言語タグ。既定ではこの通話に保存した字幕言語を使います。",
   "flows.actionInput.meet.translation.interpret.voice.hint": "組織の音声モデルで使える声を選択できます。",
-  "flows.actionInput.meet.translation.set.call.hint": "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
-  "flows.actionInput.meet.translation.set.interpretation.hint": "有効にすると、自分だけが翻訳先の言語による合成音声の通訳を聞けます。",
-  "flows.actionInput.meet.translation.set.language.hint": "翻訳先の BCP 47 言語タグ（例 zh-CN、fr、es）。null で原語の字幕を表示します。",
+  "flows.actionInput.meet.translation.set.call.hint":
+    "参加結果、通話一覧、通話イベントから進行中の通話 ID を取得します。",
+  "flows.actionInput.meet.translation.set.interpretation.hint":
+    "有効にすると、自分だけが翻訳先の言語による合成音声の通訳を聞けます。",
+  "flows.actionInput.meet.translation.set.language.hint":
+    "翻訳先の BCP 47 言語タグ（例 zh-CN、fr、es）。null で原語の字幕を表示します。",
   "flows.actionInput.minutes.summary.edit.item.label": "議事録の項目番号",
-  "flows.actionInput.models.allowances.get.allowance.hint": "利用枠 ID を指定できます。既定ではすべての利用枠を返します。",
-  "flows.actionInput.models.disclosure.inspect.contentBase64.hint": "画像、音声、動画、PDF、オフィス文書またはウェブページの内容を Base64 形式で入力します。",
+  "flows.actionInput.models.allowances.get.allowance.hint":
+    "利用枠 ID を指定できます。既定ではすべての利用枠を返します。",
+  "flows.actionInput.models.disclosure.inspect.contentBase64.hint":
+    "画像、音声、動画、PDF、オフィス文書またはウェブページの内容を Base64 形式で入力します。",
   "flows.actionInput.models.disclosure.inspect.fileId.hint": "読み取り権限のあるドライブのファイル ID。",
   "flows.actionInput.models.disclosure.inspect.filename.hint": "contentBase64 を渡す場合はファイル名を指定できます。",
-  "flows.actionInput.models.disclosure.inspect.mediaType.hint": "contentBase64 を渡す場合は MIME タイプを指定できます。",
-  "flows.actionInput.models.disclosure.preferences.set.hideBadgesOwnView.hint": "自分の画面だけで AI バッジを目立たなくするか非表示にします。",
+  "flows.actionInput.models.disclosure.inspect.mediaType.hint":
+    "contentBase64 を渡す場合は MIME タイプを指定できます。",
+  "flows.actionInput.models.disclosure.preferences.set.hideBadgesOwnView.hint":
+    "自分の画面だけで AI バッジを目立たなくするか非表示にします。",
   "flows.actionInput.models.learning.capture.list.outcome.option.declined": "実行未承認",
   "flows.actionInput.models.learning.capture.list.outcome.option.rejected": "結果を不採用",
-  "flows.actionInput.models.learning.capture.record.app.hint": "提供元アプリを入力します（例 copilot、office、knowledge、approvals）。",
+  "flows.actionInput.models.learning.capture.record.app.hint":
+    "提供元アプリを入力します（例 copilot、office、knowledge、approvals）。",
   "flows.actionInput.models.learning.capture.record.approvals.hint": "操作の軌跡に含まれる承認判断。",
   "flows.actionInput.models.learning.capture.record.audience.hint": "元の資料の公開範囲を選択します。",
   "flows.actionInput.models.learning.capture.record.capabilityIds.hint": "フローが呼び出した操作の ID。",
-  "flows.actionInput.models.learning.capture.record.kind.hint": "AI の結果、操作の軌跡、引用付きの質疑応答、組織のスタイルから選びます。",
+  "flows.actionInput.models.learning.capture.record.kind.hint":
+    "AI の結果、操作の軌跡、引用付きの質疑応答、組織のスタイルから選びます。",
   "flows.actionInput.models.learning.capture.record.modelId.hint": "出力を生成したモデルの ID。",
   "flows.actionInput.models.learning.capture.record.objectTypes.hint": "操作対象のオントロジーオブジェクトの型。",
   "flows.actionInput.models.learning.capture.record.outcome.hint": "AI 出力または確認済みの操作軌跡の結果。",
@@ -4075,33 +5090,53 @@ export default {
   "flows.actionInput.models.learning.capture.record.outcome.option.rejected": "結果を不採用",
   "flows.actionInput.models.learning.capture.record.provider.hint": "モデルプロバイダーのプリセットまたは接続名。",
   "flows.actionInput.models.learning.capture.record.sensitivityLabels.hint": "元の資料の秘密度ラベル。",
-  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint": "削除、保留、秘密度ラベルの確認に使う元リソースの ID。",
-  "flows.actionInput.models.learning.capture.record.sourceResourceType.hint": "削除と保留の確認に使う元リソースの種類。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint": "マスクする org.* のオントロジー型を指定できます。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint": "メールアドレス、電話番号、ID を [ID_N] に置き換えます。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint": "金額を [MONEY_N] に置き換えます。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint": "人名を [PERSON_N] に置き換えます。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint": "マスクする org.* のオントロジー型を指定できます。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint": "メールアドレス、電話番号、ID を [ID_N] に置き換えます。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint": "金額を [MONEY_N] に置き換えます。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint": "人名を [PERSON_N] に置き換えます。",
+  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint":
+    "削除、保留、秘密度ラベルの確認に使う元リソースの ID。",
+  "flows.actionInput.models.learning.capture.record.sourceResourceType.hint":
+    "削除と保留の確認に使う元リソースの種類。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint":
+    "マスクする org.* のオントロジー型を指定できます。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint":
+    "メールアドレス、電話番号、ID を [ID_N] に置き換えます。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint":
+    "金額を [MONEY_N] に置き換えます。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint":
+    "人名を [PERSON_N] に置き換えます。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint":
+    "マスクする org.* のオントロジー型を指定できます。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint":
+    "メールアドレス、電話番号、ID を [ID_N] に置き換えます。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint":
+    "金額を [MONEY_N] に置き換えます。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint":
+    "人名を [PERSON_N] に置き換えます。",
   "flows.actionInput.models.learning.erasure.request.reason.hint": "消去を依頼する理由を入力できます。",
-  "flows.actionInput.models.learning.erasure.request.userId.hint": "既定の対象は自分です。他の人のデータを消去するには組織の管理者権限が必要です。",
-  "flows.actionInput.models.learning.export.create.token.hint": "アップロードトークンは暗号化して保存します。平文での保存やトークンの返却は行いません。",
+  "flows.actionInput.models.learning.erasure.request.userId.hint":
+    "既定の対象は自分です。他の人のデータを消去するには組織の管理者権限が必要です。",
+  "flows.actionInput.models.learning.export.create.token.hint":
+    "アップロードトークンは暗号化して保存します。平文での保存やトークンの返却は行いません。",
   "flows.actionInput.models.learning.optout.set.contentOptOut.hint": "部門で有効でも自分のコンテンツは収集しません。",
   "flows.actionInput.models.learning.optout.set.reason.hint": "この設定を選んだ理由を入力できます。",
   "flows.actionInput.models.learning.optout.set.structureOptOut.hint": "構造のみの収集も拒否するかどうか。",
-  "flows.actionInput.models.learning.policy.set.app.hint": "アプリ ID（例 copilot、office）。* はすべてのアプリを表します。",
-  "flows.actionInput.models.learning.policy.set.contentCapture.hint": "選択した範囲とアプリでは内容の収集は既定でオフです。",
-  "flows.actionInput.models.learning.policy.set.employeeNotice.hint": "従業員の設定画面に表示する通知をカスタマイズできます。",
-  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint": "EU で従業員代表または従業員評議会との協議義務を果たしたことを確認します。",
-  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint": "日本の個人情報保護法（APPI）に基づく従業員への通知義務を果たしたことを確認します。",
-  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint": "内容の収集を有効にする前に、EU での従業員代表との協議と日本の個人情報保護法（APPI）に基づく従業員への通知の完了を確認してください。",
-  "flows.actionInput.models.learning.policy.set.scopeId.hint": "組織全体なら空欄にします。部門単位なら部門 ID が必須です。",
+  "flows.actionInput.models.learning.policy.set.app.hint":
+    "アプリ ID（例 copilot、office）。* はすべてのアプリを表します。",
+  "flows.actionInput.models.learning.policy.set.contentCapture.hint":
+    "選択した範囲とアプリでは内容の収集は既定でオフです。",
+  "flows.actionInput.models.learning.policy.set.employeeNotice.hint":
+    "従業員の設定画面に表示する通知をカスタマイズできます。",
+  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint":
+    "EU で従業員代表または従業員評議会との協議義務を果たしたことを確認します。",
+  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint":
+    "日本の個人情報保護法（APPI）に基づく従業員への通知義務を果たしたことを確認します。",
+  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint":
+    "内容の収集を有効にする前に、EU での従業員代表との協議と日本の個人情報保護法（APPI）に基づく従業員への通知の完了を確認してください。",
+  "flows.actionInput.models.learning.policy.set.scopeId.hint":
+    "組織全体なら空欄にします。部門単位なら部門 ID が必須です。",
   "flows.actionInput.models.learning.policy.set.scopeType.hint": "組織レベルか部門レベルかを選びます。",
   "flows.actionInput.models.learning.policy.set.structureCapture.hint": "構造のみの収集は既定でオンです。",
   "flows.actionInput.models.learning.stats.app.hint": "アプリで絞り込めます（例 drive、mail、chat）。",
-  "flows.actionInput.models.learning.stats.byDepartment.hint": "部門別に集計します。各部門が最少人数を満たす必要があります。",
+  "flows.actionInput.models.learning.stats.byDepartment.hint":
+    "部門別に集計します。各部門が最少人数を満たす必要があります。",
   "flows.actionInput.models.learning.stats.departmentId.hint": "部門 ID で絞り込めます。",
   "flows.actionInput.models.learning.stats.from.hint": "開始時刻を Unix 時間（ミリ秒）で指定します。",
   "flows.actionInput.models.learning.stats.groupId.hint": "グループ ID で絞り込めます。",
@@ -4111,56 +5146,76 @@ export default {
   "flows.actionInput.models.voice.tidy.language.hint": "話した言語のタグ（例 en-US、zh-CN）。",
   "flows.actionInput.models.voice.tidy.text.hint": "文字起こしのみを入力し、前後に手入力した文章は含めません。",
   "flows.actionInput.models.voice.tidy.use.hint": "モジュールが宣言した音声の用途（例 copilot.voice）。",
-  "flows.actionInput.notifications.attention.act.actionId.hint": "項目の操作を選択するか、修正を依頼（ask_changes）または引き渡し（hand_over）します。",
+  "flows.actionInput.notifications.attention.act.actionId.hint":
+    "項目の操作を選択するか、修正を依頼（ask_changes）または引き渡し（hand_over）します。",
   "flows.actionInput.notifications.attention.act.delegateUserId.hint": "引き渡し先のユーザー ID。",
   "flows.actionInput.notifications.attention.act.id.hint": "要対応項目の ID。",
   "flows.actionInput.notifications.attention.act.id.label": "項目 ID",
   "flows.actionInput.notifications.attention.act.note.hint": "修正依頼や引き渡しの補足を入力できます。",
-  "flows.actionInput.notifications.attention.act.via.hint": "決定した場所を選択します（カード、詳細パネル、通知センターなど）。",
+  "flows.actionInput.notifications.attention.act.via.hint":
+    "決定した場所を選択します（カード、詳細パネル、通知センターなど）。",
   "flows.actionInput.notifications.attention.collapse.id.hint": "要対応項目の ID。",
   "flows.actionInput.notifications.attention.collapse.id.label": "項目 ID",
-  "flows.actionInput.notifications.attention.collapse.unshown.hint": "アプリが重複カードを自動で隠した場合に選びます。ユーザーが無視したものとして数えません。",
+  "flows.actionInput.notifications.attention.collapse.unshown.hint":
+    "アプリが重複カードを自動で隠した場合に選びます。ユーザーが無視したものとして数えません。",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "カードが表示されなかった",
   "flows.actionInput.notifications.attention.create.account.hint": "詳細パネルに表示する秘書アカウント。",
   "flows.actionInput.notifications.attention.create.actions.hint": "操作とフィンガープリントに紐づくボタン。",
   "flows.actionInput.notifications.attention.create.actions.item.id.label": "項目 ID",
   "flows.actionInput.notifications.attention.create.app.hint": "アプリ名の既定値は通知の種類の接頭辞です。",
   "flows.actionInput.notifications.attention.create.body.hint": "2 行目の補足説明（任意）。",
-  "flows.actionInput.notifications.attention.create.canUndo.hint": "確認メッセージに「元に戻す」ボタンを表示するかどうか。",
+  "flows.actionInput.notifications.attention.create.canUndo.hint":
+    "確認メッセージに「元に戻す」ボタンを表示するかどうか。",
   "flows.actionInput.notifications.attention.create.deadlineAt.hint": "期限を Unix 時間（ミリ秒）で指定します。",
-  "flows.actionInput.notifications.attention.create.decision.hint": "項目をクリックしたときに判断用の詳細パネルを開くかどうか。",
-  "flows.actionInput.notifications.attention.create.delegateUserId.hint": "エスカレーション先の代理人のユーザー ID を指定できます。",
+  "flows.actionInput.notifications.attention.create.decision.hint":
+    "項目をクリックしたときに判断用の詳細パネルを開くかどうか。",
+  "flows.actionInput.notifications.attention.create.delegateUserId.hint":
+    "エスカレーション先の代理人のユーザー ID を指定できます。",
   "flows.actionInput.notifications.attention.create.effect.because.label": "理由",
   "flows.actionInput.notifications.attention.create.effect.figure.label": "重要な数値",
   "flows.actionInput.notifications.attention.create.expiresAt.hint": "有効期限の Unix タイムスタンプ（ミリ秒）。",
   "flows.actionInput.notifications.attention.create.facts.affectedPeopleCount.hint": "この操作の影響を受ける人数。",
   "flows.actionInput.notifications.attention.create.facts.amounts.hint": "リクエストから検出した金額。",
-  "flows.actionInput.notifications.attention.create.facts.capability.hint": "ドキュメント以外のリクエストで実行する操作の ID。",
-  "flows.actionInput.notifications.attention.create.facts.documentKind.hint": "スプレッドシート、ドキュメント、スライドなどの文書の種類を選びます。",
+  "flows.actionInput.notifications.attention.create.facts.capability.hint":
+    "ドキュメント以外のリクエストで実行する操作の ID。",
+  "flows.actionInput.notifications.attention.create.facts.documentKind.hint":
+    "スプレッドシート、ドキュメント、スライドなどの文書の種類を選びます。",
   "flows.actionInput.notifications.attention.create.facts.irreversible.hint": "確定後に取り消せなくなるかどうか。",
-  "flows.actionInput.notifications.attention.create.facts.kind.hint": "ドキュメントの変更かその他のリクエストかを選びます。",
+  "flows.actionInput.notifications.attention.create.facts.kind.hint":
+    "ドキュメントの変更かその他のリクエストかを選びます。",
   "flows.actionInput.notifications.attention.create.facts.outsideOrg.hint": "組織外の人が関係するかどうか。",
-  "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint": "組織の確認済みドメインに属さない受信者。",
-  "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint": "操作がワークスペースや組織の外部に及ぶかどうか。",
+  "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint":
+    "組織の確認済みドメインに属さない受信者。",
+  "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint":
+    "操作がワークスペースや組織の外部に及ぶかどうか。",
   "flows.actionInput.notifications.attention.create.facts.recipients.hint": "この操作の実際の受信者。",
-  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint": "システムが算出し、カードと詳細画面に箇条書きで表示する事実。",
+  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint":
+    "システムが算出し、カードと詳細画面に箇条書きで表示する事実。",
   "flows.actionInput.notifications.attention.create.key.hint": "重複処理を防ぐ冪等性キーを指定できます。",
   "flows.actionInput.notifications.attention.create.kind.hint": "登録済みの要対応項目タイプの ID。",
-  "flows.actionInput.notifications.attention.create.level.hint": "優先度は上下 1 段階まで変更でき、発生元の制限も受けます。",
+  "flows.actionInput.notifications.attention.create.level.hint":
+    "優先度は上下 1 段階まで変更でき、発生元の制限も受けます。",
   "flows.actionInput.notifications.attention.create.level.label": "通知の優先度",
   "flows.actionInput.notifications.attention.create.levelReason.hint": "この優先度にした理由を入力します。",
   "flows.actionInput.notifications.attention.create.link.hint": "クリック時に開くパスを指定できます。",
-  "flows.actionInput.notifications.attention.create.onBehalfOfUserId.hint": "代理で対応する場合は元の所有者のユーザー ID を指定できます。",
+  "flows.actionInput.notifications.attention.create.onBehalfOfUserId.hint":
+    "代理で対応する場合は元の所有者のユーザー ID を指定できます。",
   "flows.actionInput.notifications.attention.create.provenance.modelId.hint": "変更を提案したモデルの ID。",
   "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint": "トリガーの発生元が組織外かどうか。",
-  "flows.actionInput.notifications.attention.create.provenance.provider.hint": "変更を提案したモデルのプロバイダー ID。",
+  "flows.actionInput.notifications.attention.create.provenance.provider.hint":
+    "変更を提案したモデルのプロバイダー ID。",
   "flows.actionInput.notifications.attention.create.provenance.sourceId.hint": "トリガーの発生元の ID。",
-  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint": "トリガーの発生元の種類（例 mail.message、chat.message、drive.file、web）。",
+  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint":
+    "トリガーの発生元の種類（例 mail.message、chat.message、drive.file、web）。",
   "flows.actionInput.notifications.attention.create.provenance.sourceLabel.hint": "トリガーの発生元の表示名。",
-  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint": "外部または信頼できないコンテンツを読み取って生成された提案かどうか。",
-  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint": "変更のきっかけを人、スケジュール、定型タスク、フロー、コンテンツから選びます。",
-  "flows.actionInput.notifications.attention.create.recipients.hint": "既定の宛先は自分です。他の宛先を指定するには管理者権限が必要です。",
-  "flows.actionInput.notifications.attention.create.requiresDetailReview.hint": "有効にすると詳細を開くまで確定できません。",
+  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint":
+    "外部または信頼できないコンテンツを読み取って生成された提案かどうか。",
+  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint":
+    "変更のきっかけを人、スケジュール、定型タスク、フロー、コンテンツから選びます。",
+  "flows.actionInput.notifications.attention.create.recipients.hint":
+    "既定の宛先は自分です。他の宛先を指定するには管理者権限が必要です。",
+  "flows.actionInput.notifications.attention.create.requiresDetailReview.hint":
+    "有効にすると詳細を開くまで確定できません。",
   "flows.actionInput.notifications.attention.create.title.hint": "通知ベル、カード、詳細パネルに表示する 1 行の要約。",
   "flows.actionInput.notifications.attention.dismiss.id.hint": "要対応項目の ID。",
   "flows.actionInput.notifications.attention.dismiss.id.label": "項目 ID",
@@ -4171,59 +5226,83 @@ export default {
   "flows.actionInput.notifications.attention.list.level.hint": "優先度 P0～P3 で絞り込みます。",
   "flows.actionInput.notifications.attention.list.level.label": "通知の優先度",
   "flows.actionInput.notifications.attention.list.limit.hint": "既定では 1 ページに 30 件です。",
-  "flows.actionInput.notifications.attention.list.status.hint": "すべて（既定）、未読、未対応、完了には非表示の項目が含まれません。非表示の項目は個別に表示できます。",
+  "flows.actionInput.notifications.attention.list.status.hint":
+    "すべて（既定）、未読、未対応、完了には非表示の項目が含まれません。非表示の項目は個別に表示できます。",
   "flows.actionInput.notifications.attention.mutekind.itemId.hint": "現在の項目 ID を指定して同時に非表示にできます。",
   "flows.actionInput.notifications.attention.mutekind.kind.hint": "ミュートする通知の種類を選択します。",
   "flows.actionInput.notifications.attention.nextcard.resume.label": "通知再開後のリマインダー設定",
-  "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint": "このセッションで最後に表示されたリマインダーカードの ID。",
+  "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint":
+    "このセッションで最後に表示されたリマインダーカードの ID。",
   "flows.actionInput.notifications.attention.nextcard.resume.lastId.label": "前のカードの ID",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.hint": "待機中の次の通常通知を表示できる時刻。",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.label": "次のリマインダー時刻",
-  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint": "通知の再開後、サーバーが初めてリマインダーカードを評価した時刻。",
+  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint":
+    "通知の再開後、サーバーが初めてリマインダーカードを評価した時刻。",
   "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.label": "リマインダー再開時刻",
   "flows.actionInput.notifications.attention.open.id.hint": "要対応項目の ID。",
   "flows.actionInput.notifications.attention.open.id.label": "項目 ID",
-  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint": "勤務時間外でも緊急通知（P0）を許可するかどうか。",
-  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint": "操作のない P1/P2 カードは既定で 30 秒後に通知センターに折りたたまれます。",
-  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint": "エスカレーション時や不在時に代理で受け取るメンバーの ID。null で解除します。",
-  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint": "緊急（P0）以外にデスクトップ通知を送る種類。",
-  "flows.actionInput.notifications.attention.preferences.update.digestMail.hint": "ダイジェストをメールでも送信するかどうか。",
-  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint": "ダイジェストの作成時刻を現地時間の HH:MM 形式で指定します。",
-  "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint": "ダイジェストにのみ表示する通知の種類。",
-  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint": "通知停止の終了時刻を Unix 時間（ミリ秒）で指定します。null で再開します。カレンダーの集中時間は引き続き有効です。",
+  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint":
+    "勤務時間外でも緊急通知（P0）を許可するかどうか。",
+  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint":
+    "操作のない P1/P2 カードは既定で 30 秒後に通知センターに折りたたまれます。",
+  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
+    "エスカレーション時や不在時に代理で受け取るメンバーの ID。null で解除します。",
+  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
+    "緊急（P0）以外にデスクトップ通知を送る種類。",
+  "flows.actionInput.notifications.attention.preferences.update.digestMail.hint":
+    "ダイジェストをメールでも送信するかどうか。",
+  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint":
+    "ダイジェストの作成時刻を現地時間の HH:MM 形式で指定します。",
+  "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint":
+    "ダイジェストにのみ表示する通知の種類。",
+  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
+    "通知停止の終了時刻を Unix 時間（ミリ秒）で指定します。null で再開します。カレンダーの集中時間は引き続き有効です。",
   "flows.actionInput.notifications.attention.present.id.hint": "要対応項目の ID。",
   "flows.actionInput.notifications.attention.present.id.label": "項目 ID",
   "flows.actionInput.notifications.attention.restore.id.hint": "非表示にした項目の ID。",
   "flows.actionInput.notifications.attention.restore.id.label": "項目 ID",
   "flows.actionInput.notifications.attention.snooze.id.hint": "要対応項目の ID。",
   "flows.actionInput.notifications.attention.snooze.id.label": "項目 ID",
-  "flows.actionInput.notifications.attention.snooze.until.hint": "次に通知する未来の時刻を Unix 時間（ミリ秒）で指定します。",
+  "flows.actionInput.notifications.attention.snooze.until.hint":
+    "次に通知する未来の時刻を Unix 時間（ミリ秒）で指定します。",
   "flows.actionInput.notifications.attention.snooze.until.label": "再通知時刻",
   "flows.actionInput.notifications.device.register.appId.hint": "アプリのバンドル ID またはパッケージ名。",
-  "flows.actionInput.notifications.device.register.environment.hint": "Apple のサンドボックスを使う iOS ビルドでは開発環境を選択します。",
+  "flows.actionInput.notifications.device.register.environment.hint":
+    "Apple のサンドボックスを使う iOS ビルドでは開発環境を選択します。",
   "flows.actionInput.notifications.device.register.name.hint": "任意のデバイス名を入力します。",
-  "flows.actionInput.notifications.device.register.service.hint": "iOS は Apple の APNs、Android は Google の FCM を使います。FCM が使えない場合は端末メーカーのサービスを選びます。",
-  "flows.actionInput.notifications.device.register.token.hint": "プッシュサービスがアプリに発行したデバイストークンまたは登録 ID。",
-  "flows.actionInput.notifications.device.register.voipToken.hint": "iOS で CallKit に通話を報告する場合は PushKit トークンを入力し、それ以外は空欄にします。",
+  "flows.actionInput.notifications.device.register.service.hint":
+    "iOS は Apple の APNs、Android は Google の FCM を使います。FCM が使えない場合は端末メーカーのサービスを選びます。",
+  "flows.actionInput.notifications.device.register.token.hint":
+    "プッシュサービスがアプリに発行したデバイストークンまたは登録 ID。",
+  "flows.actionInput.notifications.device.register.voipToken.hint":
+    "iOS で CallKit に通話を報告する場合は PushKit トークンを入力し、それ以外は空欄にします。",
   "flows.actionInput.notifications.device.revoke.device.hint": "デバイス一覧からデバイスを選びます。",
   "flows.actionInput.notifications.device.unregister.device.hint": "デバイス一覧からデバイスを選びます。",
   "flows.actionInput.notifications.mention.undo.mention.hint": "保留中のメンションを選びます。",
-  "flows.actionInput.notifications.notice.list.before.hint": "お知らせ ID を入力して、それより前のお知らせを表示します。",
+  "flows.actionInput.notifications.notice.list.before.hint":
+    "お知らせ ID を入力して、それより前のお知らせを表示します。",
   "flows.actionInput.notifications.notice.list.limit.hint": "既定では 20 件を返します。",
-  "flows.actionInput.notifications.notice.send.audience.hint": "組織の全メンバー（ゲストを除く）、サブグループを含むグループ、個人から選びます。",
-  "flows.actionInput.notifications.notice.send.audience.id.hint": "グループ ID またはユーザー ID。組織全体に送る場合は空欄にします。",
-  "flows.actionInput.notifications.notice.send.channels.hint": "通知ベル、スマートフォンへのプッシュ通知、メールから選びます。メールには組織での送信設定が必要です。",
+  "flows.actionInput.notifications.notice.send.audience.hint":
+    "組織の全メンバー（ゲストを除く）、サブグループを含むグループ、個人から選びます。",
+  "flows.actionInput.notifications.notice.send.audience.id.hint":
+    "グループ ID またはユーザー ID。組織全体に送る場合は空欄にします。",
+  "flows.actionInput.notifications.notice.send.channels.hint":
+    "通知ベル、スマートフォンへのプッシュ通知、メールから選びます。メールには組織での送信設定が必要です。",
   "flows.actionInput.notifications.notice.send.text.hint": "お知らせの内容をプレーンテキストで入力します。",
   "flows.actionInput.notifications.notice.send.title.hint": "お知らせの要旨を 1 行で入力します。",
-  "flows.actionInput.notifications.notice.send.urgency.hint": "優先度の高いお知らせはダイレクトメッセージと同様にスマートフォンをスリープから復帰させます。",
-  "flows.actionInput.notifications.notification.count.bySource.hint": "非表示にしていない未読通知をアプリとカテゴリ別にも集計します。",
+  "flows.actionInput.notifications.notice.send.urgency.hint":
+    "優先度の高いお知らせはダイレクトメッセージと同様にスマートフォンをスリープから復帰させます。",
+  "flows.actionInput.notifications.notification.count.bySource.hint":
+    "非表示にしていない未読通知をアプリとカテゴリ別にも集計します。",
   "flows.actionInput.notifications.notification.count.bySource.label": "ソース別に集計",
   "flows.actionInput.notifications.notification.list.app.hint": "チャットなど指定したアプリの通知のみを表示します。",
   "flows.actionInput.notifications.notification.list.before.hint": "通知 ID を入力して、それより前の通知を表示します。",
   "flows.actionInput.notifications.notification.list.limit.hint": "既定では 20 件を返します。",
-  "flows.actionInput.notifications.notification.list.since.hint": "指定時刻以降の通知のみを表示します。Unix 時間（ミリ秒）で入力します。",
+  "flows.actionInput.notifications.notification.list.since.hint":
+    "指定時刻以降の通知のみを表示します。Unix 時間（ミリ秒）で入力します。",
   "flows.actionInput.notifications.notification.list.since.label": "開始日時",
-  "flows.actionInput.notifications.notification.list.sources.hint": "いずれかの発生元に一致する通知を表示し、非表示の通知は除きます。",
+  "flows.actionInput.notifications.notification.list.sources.hint":
+    "いずれかの発生元に一致する通知を表示し、非表示の通知は除きます。",
   "flows.actionInput.notifications.notification.list.unread.hint": "未読通知だけを返します。",
   "flows.actionInput.notifications.notification.read.all.hint": "自分の通知をすべて選択します。",
   "flows.actionInput.notifications.notification.read.ids.hint": "マークする通知を選択します。",
@@ -4232,24 +5311,29 @@ export default {
   "flows.actionInput.notifications.status.get.test.hint": "テスト通知の ID。",
   "flows.actionInput.notifications.subscription.changed.comments.label": "コメント通知",
   "flows.actionInput.notifications.subscription.changed.edits.label": "編集通知",
-  "flows.actionInput.notifications.subscription.list.resourceType.hint": "リソースの種類で絞り込めます（例 drive.file）。",
+  "flows.actionInput.notifications.subscription.list.resourceType.hint":
+    "リソースの種類で絞り込めます（例 drive.file）。",
   "flows.actionInput.notifications.subscription.set.comments.label": "コメント通知",
   "flows.actionInput.notifications.subscription.set.comments.option.yours": "自分宛てのコメント",
   "flows.actionInput.notifications.subscription.set.edits.label": "編集通知",
-  "flows.actionInput.office.base.read.hint": "テーブル、開始位置、件数を指定してレコードを読み取ります。A1 形式の範囲やシート ID は使えません。",
+  "flows.actionInput.office.base.read.hint":
+    "テーブル、開始位置、件数を指定してレコードを読み取ります。A1 形式の範囲やシート ID は使えません。",
   "flows.actionInput.office.base.read.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.base.read.limit.hint": "既定では 100 件のレコードを読み込みます。",
   "flows.actionInput.office.base.read.offset.hint": "既定では 0 件のレコードをスキップします。",
   "flows.actionInput.office.base.read.table.hint": "テーブル名または ID。既定では最初のテーブルを使います。",
-  "flows.actionInput.office.base.reshape.hint": "変更できるのはテーブル、フィールド、選択肢のみです。スマートテーブルではセルを結合できません。",
-  "flows.actionInput.office.base.reshape.change.hint": "一覧からテーブルまたはフィールドの操作を選択します。セルの配置は変更できません。",
+  "flows.actionInput.office.base.reshape.hint":
+    "変更できるのはテーブル、フィールド、選択肢のみです。スマートテーブルではセルを結合できません。",
+  "flows.actionInput.office.base.reshape.change.hint":
+    "一覧からテーブルまたはフィールドの操作を選択します。セルの配置は変更できません。",
   "flows.actionInput.office.base.reshape.field.hint": "変更するフィールドの名前または ID。",
   "flows.actionInput.office.base.reshape.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.base.reshape.name.hint": "テーブルやフィールドの追加・改名時に新しい名前を入力します。",
   "flows.actionInput.office.base.reshape.options.hint": "選択フィールドや選択肢を追加するときの選択肢名。",
   "flows.actionInput.office.base.reshape.table.hint": "テーブル名または ID。既定では最初のテーブルを使います。",
   "flows.actionInput.office.base.reshape.type.hint": "新しいフィールドの既定の型はテキストです。",
-  "flows.actionInput.office.base.write.hint": "フィールド名ごとに値を入力し、選択肢は名前で指定します。行、セル、結合範囲は使えません。",
+  "flows.actionInput.office.base.write.hint":
+    "フィールド名ごとに値を入力し、選択肢は名前で指定します。行、セル、結合範囲は使えません。",
   "flows.actionInput.office.base.write.delete.hint": "削除するレコードの ID 一覧。",
   "flows.actionInput.office.base.write.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.base.write.records.hint": "追加または変更するレコード。",
@@ -4257,8 +5341,10 @@ export default {
   "flows.actionInput.office.base.write.records.item.values.hint": "フィールド名ごとに値を入力します。",
   "flows.actionInput.office.base.write.table.hint": "テーブル名または ID。既定では最初のテーブルを使います。",
   "flows.actionInput.office.board.add.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.board.add.items.item.color.hint": "付箋の既定色は青です。図形の塗りつぶし色には #fbbc04 などを指定できます。",
-  "flows.actionInput.office.board.add.items.item.feedback.hint": "却下後の再提出など、コネクタが前のステップに戻る場合に有効にします。",
+  "flows.actionInput.office.board.add.items.item.color.hint":
+    "付箋の既定色は青です。図形の塗りつぶし色には #fbbc04 などを指定できます。",
+  "flows.actionInput.office.board.add.items.item.feedback.hint":
+    "却下後の再提出など、コネクタが前のステップに戻る場合に有効にします。",
   "flows.actionInput.office.board.add.items.item.from.hint": "コネクタには要素 ID または前の項目のキーを使います。",
   "flows.actionInput.office.board.add.items.item.fromCardinality.label": "始点の多重度",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.one": "ちょうど 1 つ",
@@ -4266,7 +5352,8 @@ export default {
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrMany": "0 個以上",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrOne": "0 個または 1 個",
   "flows.actionInput.office.board.add.items.item.height.hint": "ボードの原点を基準にボード単位で指定します。",
-  "flows.actionInput.office.board.add.items.item.key.hint": "今回の呼び出しで後続のコネクタが from と to で参照する名前。",
+  "flows.actionInput.office.board.add.items.item.key.hint":
+    "今回の呼び出しで後続のコネクタが from と to で参照する名前。",
   "flows.actionInput.office.board.add.items.item.key.label": "コネクタの参照名",
   "flows.actionInput.office.board.add.items.item.left.hint": "ボードの原点を基準にボード単位で指定します。",
   "flows.actionInput.office.board.add.items.item.relation.hint": "クラス図または ER 図のコネクタ表記を選べます。",
@@ -4280,9 +5367,11 @@ export default {
   "flows.actionInput.office.board.add.items.item.relation.option.identifying": "識別関係",
   "flows.actionInput.office.board.add.items.item.relation.option.nonIdentifying": "非識別関係",
   "flows.actionInput.office.board.add.items.item.relation.option.realization": "実現",
-  "flows.actionInput.office.board.add.items.item.rows.hint": "クラスは属性とメソッドで分けます。エンティティは各行にキー、フィールド、型の順で入力します。マインドマップはルートを除く枝のパスを 1 行に 1 つ指定します。",
+  "flows.actionInput.office.board.add.items.item.rows.hint":
+    "クラスは属性とメソッドで分けます。エンティティは各行にキー、フィールド、型の順で入力します。マインドマップはルートを除く枝のパスを 1 行に 1 つ指定します。",
   "flows.actionInput.office.board.add.items.item.shape.hint": "既定の図形は角丸長方形（roundRect）です。",
-  "flows.actionInput.office.board.add.items.item.text.hint": "クラス、エンティティ、マインドマップにはタイトルが必須です。コネクタには関連名を指定できます。",
+  "flows.actionInput.office.board.add.items.item.text.hint":
+    "クラス、エンティティ、マインドマップにはタイトルが必須です。コネクタには関連名を指定できます。",
   "flows.actionInput.office.board.add.items.item.to.hint": "コネクタには要素 ID または前の項目のキーを使います。",
   "flows.actionInput.office.board.add.items.item.toCardinality.label": "終点の多重度",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.one": "ちょうど 1 つ",
@@ -4304,31 +5393,44 @@ export default {
   "flows.actionInput.office.board.change.top.hint": "ボードの原点を基準にボード単位で指定します。",
   "flows.actionInput.office.board.change.width.hint": "ボードの原点を基準にボード単位で指定します。",
   "flows.actionInput.office.board.read.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.comment.add.attachments.hint": "読み取れるドライブのファイル ID を順に入力します。閲覧者にもそれぞれ権限が必要です。",
+  "flows.actionInput.office.comment.add.attachments.hint":
+    "読み取れるドライブのファイル ID を順に入力します。閲覧者にもそれぞれ権限が必要です。",
   "flows.actionInput.office.comment.add.cell.hint": "セルのアドレス（例 B2）。",
   "flows.actionInput.office.comment.add.elementId.hint": "スライドまたはホワイトボード上の要素 ID。",
   "flows.actionInput.office.comment.add.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.comment.add.mentions.hint": "メンションされた人には組織が設定した待機時間の後に 1 回ずつ通知されます。",
+  "flows.actionInput.office.comment.add.mentions.hint":
+    "メンションされた人には組織が設定した待機時間の後に 1 回ずつ通知されます。",
   "flows.actionInput.office.comment.add.mentions.item.person.hint": "ユーザー検索結果から取得したディレクトリ ID。",
-  "flows.actionInput.office.comment.add.mentions.item.replace.hint": "最初に一致した文字列をメンションに置き換えます。空欄なら末尾に追加します。",
-  "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint": "この人をメンションしても今後一切通知しません。",
-  "flows.actionInput.office.comment.add.pageId.hint": "スライドではスライド ID、ホワイトボードではページ ID を入力します。ボードの既定は最初のページです。",
-  "flows.actionInput.office.comment.add.quote.hint": "同じ段落内の原文をそのまま入力します。本文で最初に一致した位置を使います。",
+  "flows.actionInput.office.comment.add.mentions.item.replace.hint":
+    "最初に一致した文字列をメンションに置き換えます。空欄なら末尾に追加します。",
+  "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint":
+    "この人をメンションしても今後一切通知しません。",
+  "flows.actionInput.office.comment.add.pageId.hint":
+    "スライドではスライド ID、ホワイトボードではページ ID を入力します。ボードの既定は最初のページです。",
+  "flows.actionInput.office.comment.add.quote.hint":
+    "同じ段落内の原文をそのまま入力します。本文で最初に一致した位置を使います。",
   "flows.actionInput.office.comment.add.recordId.hint": "スマートテーブル内のレコード ID。",
   "flows.actionInput.office.comment.add.sheetId.hint": "シート ID。既定では最初のシートを使います。",
   "flows.actionInput.office.comment.add.tableId.hint": "スマートテーブル内のテーブル ID。既定は最初のテーブルです。",
-  "flows.actionInput.office.comment.add.text.hint": "改行すると新しい段落になります。メンションする人は別途リストに指定してください。",
-  "flows.actionInput.office.comment.delete.commentId.hint": "削除するコメントの ID。空欄にするとスレッド全体を削除します。",
+  "flows.actionInput.office.comment.add.text.hint":
+    "改行すると新しい段落になります。メンションする人は別途リストに指定してください。",
+  "flows.actionInput.office.comment.delete.commentId.hint":
+    "削除するコメントの ID。空欄にするとスレッド全体を削除します。",
   "flows.actionInput.office.comment.delete.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.comment.delete.threadId.hint": "コメント一覧から取得したスレッド ID。",
-  "flows.actionInput.office.comment.edit.attachments.hint": "読み取れるドライブのファイル ID を順に入力します。閲覧者にもそれぞれ権限が必要です。",
+  "flows.actionInput.office.comment.edit.attachments.hint":
+    "読み取れるドライブのファイル ID を順に入力します。閲覧者にもそれぞれ権限が必要です。",
   "flows.actionInput.office.comment.edit.commentId.hint": "コメント一覧から取得したコメント ID。",
   "flows.actionInput.office.comment.edit.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.comment.edit.mentions.hint": "メンションされた人には組織が設定した待機時間の後に 1 回ずつ通知されます。",
+  "flows.actionInput.office.comment.edit.mentions.hint":
+    "メンションされた人には組織が設定した待機時間の後に 1 回ずつ通知されます。",
   "flows.actionInput.office.comment.edit.mentions.item.person.hint": "ユーザー検索結果から取得したディレクトリ ID。",
-  "flows.actionInput.office.comment.edit.mentions.item.replace.hint": "最初に一致した文字列をメンションに置き換えます。空欄なら末尾に追加します。",
-  "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint": "この人をメンションしても今後一切通知しません。",
-  "flows.actionInput.office.comment.edit.text.hint": "改行すると新しい段落になります。メンションする人は別途リストに指定してください。",
+  "flows.actionInput.office.comment.edit.mentions.item.replace.hint":
+    "最初に一致した文字列をメンションに置き換えます。空欄なら末尾に追加します。",
+  "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint":
+    "この人をメンションしても今後一切通知しません。",
+  "flows.actionInput.office.comment.edit.text.hint":
+    "改行すると新しい段落になります。メンションする人は別途リストに指定してください。",
   "flows.actionInput.office.comment.edit.threadId.hint": "コメント一覧から取得したスレッド ID。",
   "flows.actionInput.office.comment.list.commentId.hint": "コメント一覧から取得したコメント ID。",
   "flows.actionInput.office.comment.list.cursor.hint": "前回の結果で返された続きの位置を入力します。",
@@ -4338,22 +5440,30 @@ export default {
   "flows.actionInput.office.comment.reaction.set.commentId.hint": "コメント一覧から取得したコメント ID。",
   "flows.actionInput.office.comment.reaction.set.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "コメント一覧から取得したスレッド ID。",
-  "flows.actionInput.office.comment.reply.attachments.hint": "読み取れるドライブのファイル ID を順に入力します。閲覧者にもそれぞれ権限が必要です。",
+  "flows.actionInput.office.comment.reply.attachments.hint":
+    "読み取れるドライブのファイル ID を順に入力します。閲覧者にもそれぞれ権限が必要です。",
   "flows.actionInput.office.comment.reply.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.comment.reply.mentions.hint": "メンションされた人には組織が設定した待機時間の後に 1 回ずつ通知されます。",
+  "flows.actionInput.office.comment.reply.mentions.hint":
+    "メンションされた人には組織が設定した待機時間の後に 1 回ずつ通知されます。",
   "flows.actionInput.office.comment.reply.mentions.item.person.hint": "ユーザー検索結果から取得したディレクトリ ID。",
-  "flows.actionInput.office.comment.reply.mentions.item.replace.hint": "最初に一致した文字列をメンションに置き換えます。空欄なら末尾に追加します。",
-  "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint": "この人をメンションしても今後一切通知しません。",
-  "flows.actionInput.office.comment.reply.replyToCommentId.hint": "同じスレッド内の返信先コメント ID。空欄ならスレッド全体に返信します。",
-  "flows.actionInput.office.comment.reply.text.hint": "改行すると新しい段落になります。メンションする人は別途リストに指定してください。",
+  "flows.actionInput.office.comment.reply.mentions.item.replace.hint":
+    "最初に一致した文字列をメンションに置き換えます。空欄なら末尾に追加します。",
+  "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint":
+    "この人をメンションしても今後一切通知しません。",
+  "flows.actionInput.office.comment.reply.replyToCommentId.hint":
+    "同じスレッド内の返信先コメント ID。空欄ならスレッド全体に返信します。",
+  "flows.actionInput.office.comment.reply.text.hint":
+    "改行すると新しい段落になります。メンションする人は別途リストに指定してください。",
   "flows.actionInput.office.comment.reply.threadId.hint": "コメント一覧から取得したスレッド ID。",
   "flows.actionInput.office.comment.resolve.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.comment.resolve.threadId.hint": "コメント一覧から取得したスレッド ID。",
   "flows.actionInput.office.comment.translate.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.comment.translate.to.label": "翻訳先の言語",
   "flows.actionInput.office.doc.condense.apply.hint": "既定では短縮した文章をドキュメントに書き込みません。",
-  "flows.actionInput.office.doc.condense.beforeParagraph.hint": "挿入先の段落の固有 ID。内容はその段落の前に挿入されます。",
-  "flows.actionInput.office.doc.condense.blocks.hint": "以前のプレビューで確認した短縮済みのブロックを直接適用できます。",
+  "flows.actionInput.office.doc.condense.beforeParagraph.hint":
+    "挿入先の段落の固有 ID。内容はその段落の前に挿入されます。",
+  "flows.actionInput.office.doc.condense.blocks.hint":
+    "以前のプレビューで確認した短縮済みのブロックを直接適用できます。",
   "flows.actionInput.office.doc.condense.blocks.item.kind.hint": "セクション見出しまたは本文の段落を選びます。",
   "flows.actionInput.office.doc.condense.blocks.item.level.hint": "見出しのみ。レベルは 1～6 です。",
   "flows.actionInput.office.doc.condense.blocks.item.level.label": "見出しレベル",
@@ -4363,31 +5473,39 @@ export default {
   "flows.actionInput.office.doc.condense.instructions.hint": "短縮時に残したい内容を指定できます。",
   "flows.actionInput.office.doc.condense.maxWords.hint": "目標とする最大単語数を指定できます。",
   "flows.actionInput.office.doc.condense.mode.hint": "既定では選択範囲があれば置換し、なければ挿入します。",
-  "flows.actionInput.office.doc.condense.range.hint": "保存済みリビジョンの UTF-16 オフセットで選択範囲を指定できます。開始位置を含み、終了位置は含みません。",
+  "flows.actionInput.office.doc.condense.range.hint":
+    "保存済みリビジョンの UTF-16 オフセットで選択範囲を指定できます。開始位置を含み、終了位置は含みません。",
   "flows.actionInput.office.doc.condense.range.segment.hint": "ヘッダーまたはフッターのセグメント ID を指定できます。",
   "flows.actionInput.office.doc.condense.style.hint": "既定は簡潔な要約です。箇条書きや経営層向けの要約も選べます。",
   "flows.actionInput.office.doc.condense.style.label": "要約の形式",
-  "flows.actionInput.office.doc.draft.expectedRevision.hint": "ドキュメントを指定する場合は、表示中の保存済みリビジョンを正確に入力します。",
+  "flows.actionInput.office.doc.draft.expectedRevision.hint":
+    "ドキュメントを指定する場合は、表示中の保存済みリビジョンを正確に入力します。",
   "flows.actionInput.office.doc.draft.id.hint": "開いているドキュメントまたはスマートドキュメントを指定できます。",
   "flows.actionInput.office.doc.draft.instructions.hint": "ドキュメントのテーマ、読者、その他の要件を説明します。",
-  "flows.actionInput.office.doc.draft.sample.hint": "閲覧できるドキュメントまたはスマートドキュメントの ID。見出し構成と文体を参考にし、原文は変更しません。",
+  "flows.actionInput.office.doc.draft.sample.hint":
+    "閲覧できるドキュメントまたはスマートドキュメントの ID。見出し構成と文体を参考にし、原文は変更しません。",
   "flows.actionInput.office.doc.draft.sample.label": "スタイルの参考文書",
-  "flows.actionInput.office.doc.draft.sources.hint": "閲覧できるドキュメント、スマートドキュメント、スライドの ID。保護された内容は使えません。既定は最大 5 件で、各ファイルの読み取り量は組織が制限します。",
+  "flows.actionInput.office.doc.draft.sources.hint":
+    "閲覧できるドキュメント、スマートドキュメント、スライドの ID。保護された内容は使えません。既定は最大 5 件で、各ファイルの読み取り量は組織が制限します。",
   "flows.actionInput.office.doc.draft.style.hint": "簡潔でフォーマルなど、語調や文体を指定できます。",
   "flows.actionInput.office.doc.draft.style.label": "文体",
-  "flows.actionInput.office.doc.illustrate.expectedRevision.hint": "ドキュメントを指定する場合は保存済みリビジョンを正確に入力します。",
+  "flows.actionInput.office.doc.illustrate.expectedRevision.hint":
+    "ドキュメントを指定する場合は保存済みリビジョンを正確に入力します。",
   "flows.actionInput.office.doc.illustrate.id.hint": "画像を使うドキュメントまたはスマートドキュメントの ID。",
   "flows.actionInput.office.doc.illustrate.prompt.hint": "画像に描く内容を説明します。",
   "flows.actionInput.office.doc.illustrate.shape.hint": "ドキュメントでは既定で正方形です。横長や縦長も選べます。",
   "flows.actionInput.office.doc.illustrate.style.hint": "図解、水彩、写真風などのスタイルを指定できます。",
-  "flows.actionInput.office.doc.illustrate.useDocContext.hint": "ドキュメントを指定すると本文の一部をコンテキストに使えます。",
+  "flows.actionInput.office.doc.illustrate.useDocContext.hint":
+    "ドキュメントを指定すると本文の一部をコンテキストに使えます。",
   "flows.actionInput.office.doc.image.place.alt.hint": "スクリーンリーダー用に画像を簡潔に説明します。",
   "flows.actionInput.office.doc.image.place.alt.label": "代替テキスト",
-  "flows.actionInput.office.doc.image.place.beforeParagraph.hint": "画像を挿入する位置の直後の段落 ID。空欄なら文末に挿入します。",
+  "flows.actionInput.office.doc.image.place.beforeParagraph.hint":
+    "画像を挿入する位置の直後の段落 ID。空欄なら文末に挿入します。",
   "flows.actionInput.office.doc.image.place.beforeParagraph.label": "挿入位置",
   "flows.actionInput.office.doc.image.place.data.hint": "Base64 でエンコードした PNG、JPEG または WebP 画像データ。",
   "flows.actionInput.office.doc.image.place.data.label": "画像データ",
-  "flows.actionInput.office.doc.image.place.expectedRevision.hint": "画像の確認時に表示されていたドキュメントの保存済みリビジョンを使います。",
+  "flows.actionInput.office.doc.image.place.expectedRevision.hint":
+    "画像の確認時に表示されていたドキュメントの保存済みリビジョンを使います。",
   "flows.actionInput.office.doc.image.place.expectedRevision.label": "ドキュメントのバージョン",
   "flows.actionInput.office.doc.image.place.height.hint": "表示の高さ（ピクセル）。",
   "flows.actionInput.office.doc.image.place.height.label": "表示の高さ",
@@ -4400,55 +5518,76 @@ export default {
   "flows.actionInput.office.doc.image.place.mediaType.option.image/webp": "WebP 画像",
   "flows.actionInput.office.doc.image.place.width.hint": "幅（ピクセル）。",
   "flows.actionInput.office.doc.image.place.width.label": "表示の幅",
-  "flows.actionInput.office.doc.place.beforeParagraph.hint": "指定した ID の段落の前に挿入します。空欄なら文末に追加します。",
+  "flows.actionInput.office.doc.place.beforeParagraph.hint":
+    "指定した ID の段落の前に挿入します。空欄なら文末に追加します。",
   "flows.actionInput.office.doc.place.blocks.hint": "確認済みの見出しと段落を順に入力します。",
   "flows.actionInput.office.doc.place.blocks.item.kind.hint": "セクション見出しまたは本文の段落を選びます。",
   "flows.actionInput.office.doc.place.blocks.item.level.hint": "見出しのみ。レベルは 1～6 です。",
   "flows.actionInput.office.doc.place.blocks.item.level.label": "見出しレベル",
   "flows.actionInput.office.doc.place.blocks.item.text.hint": "見出しまたは段落のプレーンテキスト。",
-  "flows.actionInput.office.doc.place.expectedRevision.hint": "閲覧時に表示されていたドキュメントの正確な保存済みリビジョン。",
+  "flows.actionInput.office.doc.place.expectedRevision.hint":
+    "閲覧時に表示されていたドキュメントの正確な保存済みリビジョン。",
   "flows.actionInput.office.doc.place.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.doc.place.mode.hint": "下書きを挿入するか、本文全体を下書きで置き換えるかを選びます。",
-  "flows.actionInput.office.doc.proofread.accepted.hint": "承認済みの原文と置換文のペアを、モデルを再度呼び出さずに直接適用します。",
-  "flows.actionInput.office.doc.proofread.apply.hint": "既定では確認用の提案のみを返します。ドキュメントへの反映も選べます。",
-  "flows.actionInput.office.doc.proofread.correctedText.hint": "モデルを再度呼び出さず、確認済みの置換文を指定リビジョンに書き込みます。",
-  "flows.actionInput.office.doc.proofread.expectedRevision.hint": "ドキュメントの保存済みリビジョンを正確に指定します。",
+  "flows.actionInput.office.doc.proofread.accepted.hint":
+    "承認済みの原文と置換文のペアを、モデルを再度呼び出さずに直接適用します。",
+  "flows.actionInput.office.doc.proofread.apply.hint":
+    "既定では確認用の提案のみを返します。ドキュメントへの反映も選べます。",
+  "flows.actionInput.office.doc.proofread.correctedText.hint":
+    "モデルを再度呼び出さず、確認済みの置換文を指定リビジョンに書き込みます。",
+  "flows.actionInput.office.doc.proofread.expectedRevision.hint":
+    "ドキュメントの保存済みリビジョンを正確に指定します。",
   "flows.actionInput.office.doc.proofread.focus.hint": "フォーマルな語調や句読点など、校正の重点を指定できます。",
   "flows.actionInput.office.doc.proofread.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.doc.proofread.range.hint": "保存済みリビジョンの UTF-16 オフセットで選択範囲を指定できます。開始位置を含み、終了位置は含みません。",
+  "flows.actionInput.office.doc.proofread.range.hint":
+    "保存済みリビジョンの UTF-16 オフセットで選択範囲を指定できます。開始位置を含み、終了位置は含みません。",
   "flows.actionInput.office.doc.proofread.range.segment.hint": "ヘッダーまたはフッターのセグメント ID を指定できます。",
-  "flows.actionInput.office.doc.read.expectedDigest.hint": "ドキュメント全体の表示テキスト（UTF-8）が確認済みの SHA-256 ダイジェストと一致する必要があります。",
+  "flows.actionInput.office.doc.read.expectedDigest.hint":
+    "ドキュメント全体の表示テキスト（UTF-8）が確認済みの SHA-256 ダイジェストと一致する必要があります。",
   "flows.actionInput.office.doc.read.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.doc.read.includeStructure.hint": "文書全体を読む際に、リビジョン、レイアウト、ネイティブの表・段組みグループ・リスト・チェックボックスの数を先に表示します。",
+  "flows.actionInput.office.doc.read.includeStructure.hint":
+    "文書全体を読む際に、リビジョン、レイアウト、ネイティブの表・段組みグループ・リスト・チェックボックスの数を先に表示します。",
   "flows.actionInput.office.doc.read.includeStructure.label": "ドキュメントの構造を含める",
-  "flows.actionInput.office.doc.read.range.hint": "保存済みリビジョンでの選択範囲の UTF-16 オフセット。開始位置を含み、終了位置は含みません。",
+  "flows.actionInput.office.doc.read.range.hint":
+    "保存済みリビジョンでの選択範囲の UTF-16 オフセット。開始位置を含み、終了位置は含みません。",
   "flows.actionInput.office.doc.read.range.segment.hint": "ヘッダーまたはフッターの ID。空欄なら本文を使用します。",
   "flows.actionInput.office.doc.read.summaryRevision.hint": "インライン要約の基となる確認済みのネイティブリビジョン。",
-  "flows.actionInput.office.doc.speak.callback.hint": "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
+  "flows.actionInput.office.doc.speak.callback.hint":
+    "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
   "flows.actionInput.office.doc.speak.expectedRevision.hint": "音声合成前に一致が必要な文書リビジョンを指定できます。",
-  "flows.actionInput.office.doc.speak.folder.hint": "既定では文書と同じ場所に保存します。null は「マイファイル」の最上位です。",
+  "flows.actionInput.office.doc.speak.folder.hint":
+    "既定では文書と同じ場所に保存します。null は「マイファイル」の最上位です。",
   "flows.actionInput.office.doc.speak.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.doc.speak.language.hint": "BCP 47 言語タグを指定できます（例 en-US）。",
   "flows.actionInput.office.doc.speak.name.hint": "既定では文書名の末尾に音声を示す表記と拡張子を付けます。",
   "flows.actionInput.office.doc.speak.voice.hint": "設定済みモデルで使える声の名前を指定できます。",
   "flows.actionInput.office.doc.spoken.get.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.doc.write.expectedWorktree.hint": "指定した開いている作業ツリーにのみ書き込みます。元ファイルや別の作業ツリーが対象なら停止します。",
+  "flows.actionInput.office.doc.write.expectedWorktree.hint":
+    "指定した開いている作業ツリーにのみ書き込みます。元ファイルや別の作業ツリーが対象なら停止します。",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "指定した作業コピーの ID",
   "flows.actionInput.office.doc.write.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.doc.write.mode.hint": "既定では選択範囲に書き込み、選択がなければ文末に追加します。",
-  "flows.actionInput.office.doc.write.range.hint": "保存済みリビジョンでの選択範囲の UTF-16 オフセット。開始位置を含み、終了位置は含みません。",
+  "flows.actionInput.office.doc.write.range.hint":
+    "保存済みリビジョンでの選択範囲の UTF-16 オフセット。開始位置を含み、終了位置は含みません。",
   "flows.actionInput.office.doc.write.range.segment.hint": "ヘッダーまたはフッターの ID。空欄なら本文を使用します。",
   "flows.actionInput.office.doc.write.summaryRevision.hint": "インライン要約の基となる確認済みのネイティブリビジョン。",
   "flows.actionInput.office.doc.write.text.hint": "書き込むテキスト。",
-  "flows.actionInput.office.document.create.hint": "ファイルの種類でエディタを選びます。スマートテーブルにはフィールドとレコードを指定します。セルの行データを指定できるのはスプレッドシートのみです。",
-  "flows.actionInput.office.document.create.base.hint": "フィールドとレコードを同時に作成します。先頭はテキスト型の主フィールドです。フィールド名は正確に入力します。",
-  "flows.actionInput.office.document.create.base.fields.item.type.hint": "書き込み可能な型を選びます。主フィールドはテキスト型です。このツールでは数式フィールドを作成できません。",
-  "flows.actionInput.office.document.create.base.fields.item.options.hint": "単一選択と複数選択には、ID を含めずに選択肢の名前を一覧で指定します。",
-  "flows.actionInput.office.document.create.brief.hint": "組織のブランド設定がオフの場合、新しい内容に概要書のスタイルを適用します。",
+  "flows.actionInput.office.document.create.hint":
+    "ファイルの種類でエディタを選びます。スマートテーブルにはフィールドとレコードを指定します。セルの行データを指定できるのはスプレッドシートのみです。",
+  "flows.actionInput.office.document.create.base.hint":
+    "フィールドとレコードを同時に作成します。先頭はテキスト型の主フィールドです。フィールド名は正確に入力します。",
+  "flows.actionInput.office.document.create.base.fields.item.type.hint":
+    "書き込み可能な型を選びます。主フィールドはテキスト型です。このツールでは数式フィールドを作成できません。",
+  "flows.actionInput.office.document.create.base.fields.item.options.hint":
+    "単一選択と複数選択には、ID を含めずに選択肢の名前を一覧で指定します。",
+  "flows.actionInput.office.document.create.brief.hint":
+    "組織のブランド設定がオフの場合、新しい内容に概要書のスタイルを適用します。",
   "flows.actionInput.office.document.create.brief.label": "ブリーフィング形式を使用",
-  "flows.actionInput.office.document.create.decimalPlaces.hint": "スプレッドシートのみ。数値と数式結果の表示桁数を小数点以下で指定します。保存値は変わりません。",
+  "flows.actionInput.office.document.create.decimalPlaces.hint":
+    "スプレッドシートのみ。数値と数式結果の表示桁数を小数点以下で指定します。保存値は変わりません。",
   "flows.actionInput.office.document.create.decimalPlaces.label": "小数点以下の桁数",
-  "flows.actionInput.office.document.create.folder.hint": "作成先のフォルダまたは共有ドライブの ID を入力します。空欄の場合は最上位に作成します。",
+  "flows.actionInput.office.document.create.folder.hint":
+    "作成先のフォルダまたは共有ドライブの ID を入力します。空欄の場合は最上位に作成します。",
   "flows.actionInput.office.document.create.folder.label": "保存先",
   "flows.actionInput.office.document.create.kind.label": "ファイル形式",
   "flows.actionInput.office.document.create.kind.option.base": "スマートテーブル",
@@ -4459,46 +5598,63 @@ export default {
   "flows.actionInput.office.document.create.kind.option.smartdoc": "スマートドキュメント",
   "flows.actionInput.office.document.create.name.hint": "新しいファイル名を入力します。",
   "flows.actionInput.office.document.create.name.label": "名前",
-  "flows.actionInput.office.document.create.rows.hint": "上から順に各行を A 列から入力します。セルには文字列、数値、true、false、null（空白）が使えます。= で始まる文字列は数式です。",
+  "flows.actionInput.office.document.create.rows.hint":
+    "上から順に各行を A 列から入力します。セルには文字列、数値、true、false、null（空白）が使えます。= で始まる文字列は数式です。",
   "flows.actionInput.office.document.create.rows.label": "初期データ",
   "flows.actionInput.office.document.create.slides.hint": "最初のスライドを表示順に指定します。",
   "flows.actionInput.office.document.create.slides.item.body.hint": "1 行 1 段落で、箇条書き表示になります。",
-  "flows.actionInput.office.document.create.slides.item.layout.hint": "最初のスライドがタイトルのみなら既定は「タイトル」、それ以外は「タイトルと本文」です。",
+  "flows.actionInput.office.document.create.slides.item.layout.hint":
+    "最初のスライドがタイトルのみなら既定は「タイトル」、それ以外は「タイトルと本文」です。",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "スピーカー ノートを入力します。",
   "flows.actionInput.office.document.create.slides.item.notes.label": "スピーカー ノート",
   "flows.actionInput.office.document.create.slides.label": "スライド",
-  "flows.actionInput.office.document.create.text.hint": "ドキュメントとスマートドキュメントは Markdown に対応します。段落を空行で区切ります。段組みグループはスマートドキュメントのみ対応します。",
+  "flows.actionInput.office.document.create.text.hint":
+    "ドキュメントとスマートドキュメントは Markdown に対応します。段落を空行で区切ります。段組みグループはスマートドキュメントのみ対応します。",
   "flows.actionInput.office.document.create.text.label": "本文",
-  "flows.actionInput.office.document.export.callback.hint": "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
-  "flows.actionInput.office.document.export.folder.hint": "既定では文書と同じフォルダに保存します。null は「マイファイル」の最上位です。",
-  "flows.actionInput.office.document.export.format.hint": "既定の出力形式はスプレッドシートとスマートテーブルが XLSX、文書が DOCX、スライドとホワイトボードが PPTX、PDF はそのままです。",
+  "flows.actionInput.office.document.export.callback.hint":
+    "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
+  "flows.actionInput.office.document.export.folder.hint":
+    "既定では文書と同じフォルダに保存します。null は「マイファイル」の最上位です。",
+  "flows.actionInput.office.document.export.format.hint":
+    "既定の出力形式はスプレッドシートとスマートテーブルが XLSX、文書が DOCX、スライドとホワイトボードが PPTX、PDF はそのままです。",
   "flows.actionInput.office.document.export.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.document.export.name.hint": "既定では文書名に形式に応じた拡張子を付けます。",
-  "flows.actionInput.office.document.export.part.hint": "CSV または TSV への書き出し時にシートまたはテーブルを名前で指定します。既定は先頭です。",
+  "flows.actionInput.office.document.export.part.hint":
+    "CSV または TSV への書き出し時にシートまたはテーブルを名前で指定します。既定は先頭です。",
   "flows.actionInput.office.document.export.part.label": "シート名またはテーブル名",
   "flows.actionInput.office.document.locale.get.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.document.locale.update.calculationLocale.hint": "BCP 47 地域タグ（例 de-DE）。",
-  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint": "現在のエンジンはタイムゾーンの変更に対応していません。既存のタイムゾーンのみ指定できます。",
-  "flows.actionInput.office.document.locale.update.contentLanguage.hint": "BCP 47 言語タグ（例 zh-CN）。言語が不明な場合は und。",
+  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint":
+    "現在のエンジンはタイムゾーンの変更に対応していません。既存のタイムゾーンのみ指定できます。",
+  "flows.actionInput.office.document.locale.update.contentLanguage.hint":
+    "BCP 47 言語タグ（例 zh-CN）。言語が不明な場合は und。",
   "flows.actionInput.office.document.locale.update.expectedVersion.hint": "変更対象のバージョン。",
   "flows.actionInput.office.document.locale.update.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.export.get.id.hint": "エクスポート時に返されたファイル ID。",
-  "flows.actionInput.office.image.isolate.data.hint": "Base64 形式の元画像（PNG、JPEG、WebP）。sourceFileId を渡す場合は省略します。",
-  "flows.actionInput.office.image.isolate.expectedRevision.hint": "対象の文書またはスライドの正確な保存済みリビジョン。",
-  "flows.actionInput.office.image.isolate.id.hint": "文書、スマートドキュメントまたはスライドの ID を指定すると、切り抜き前に権限とリビジョンを確認します。",
+  "flows.actionInput.office.image.isolate.data.hint":
+    "Base64 形式の元画像（PNG、JPEG、WebP）。sourceFileId を渡す場合は省略します。",
+  "flows.actionInput.office.image.isolate.expectedRevision.hint":
+    "対象の文書またはスライドの正確な保存済みリビジョン。",
+  "flows.actionInput.office.image.isolate.id.hint":
+    "文書、スマートドキュメントまたはスライドの ID を指定すると、切り抜き前に権限とリビジョンを確認します。",
   "flows.actionInput.office.image.isolate.mediaType.hint": "画像データに一致するメディアタイプを選択します。",
   "flows.actionInput.office.image.isolate.shape.hint": "既定は正方形です。横長または縦長も選べます。",
-  "flows.actionInput.office.image.isolate.sourceFileId.hint": "読み取り可能なドライブ上の PNG、JPEG または WebP ファイルの ID を指定できます。",
+  "flows.actionInput.office.image.isolate.sourceFileId.hint":
+    "読み取り可能なドライブ上の PNG、JPEG または WebP ファイルの ID を指定できます。",
   "flows.actionInput.office.image.isolate.subject.hint": "残したい前景の被写体を指定できます（例 赤いコーヒーマグ）。",
   "flows.actionInput.office.mention.create.cell.hint": "セルのアドレス（例 B2）。",
-  "flows.actionInput.office.mention.create.elementId.hint": "書き込み先の図形、テキストボックスまたはプレースホルダー。文書では既定で本文にメンションを挿入します。",
+  "flows.actionInput.office.mention.create.elementId.hint":
+    "書き込み先の図形、テキストボックスまたはプレースホルダー。文書では既定で本文にメンションを挿入します。",
   "flows.actionInput.office.mention.create.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.mention.create.pageId.hint": "プレゼンテーションから取得したスライド ID。",
   "flows.actionInput.office.mention.create.person.hint": "対象者のディレクトリ ID。",
-  "flows.actionInput.office.mention.create.replace.hint": "メンションで置換する原文を正確に入力します。原文と追加テキストのどちらか一方だけを指定してください。",
-  "flows.actionInput.office.mention.create.share.hint": "言及した人に読み取り権限がない場合はメンションの公開後にこのロールを付与します。レビュー用の下書きでは権限を付与しません。",
+  "flows.actionInput.office.mention.create.replace.hint":
+    "メンションで置換する原文を正確に入力します。原文と追加テキストのどちらか一方だけを指定してください。",
+  "flows.actionInput.office.mention.create.share.hint":
+    "言及した人に読み取り権限がない場合はメンションの公開後にこのロールを付与します。レビュー用の下書きでは権限を付与しません。",
   "flows.actionInput.office.mention.create.sheetId.hint": "範囲一覧から取得したシート ID。既定は最初のシートです。",
-  "flows.actionInput.office.mention.create.text.hint": "末尾のメンションの前に挿入する1行です。元の文の置換とは併用できません。",
+  "flows.actionInput.office.mention.create.text.hint":
+    "末尾のメンションの前に挿入する1行です。元の文の置換とは併用できません。",
   "flows.actionInput.office.mention.create.withoutNotifying.hint": "この人をメンションしても今後一切通知しません。",
   "flows.actionInput.office.mention.list.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.mention.preference.set.quiet.hint": "Office エディタで新しいメンションを通知しません。",
@@ -4506,87 +5662,128 @@ export default {
   "flows.actionInput.office.part.explain.part.hint": "保護された部分の一覧から ID を取得します。",
   "flows.actionInput.office.part.grant.file.hint": "ファイル一覧からドキュメント ID を取得します。",
   "flows.actionInput.office.part.grant.part.hint": "保護された部分の一覧から ID を取得します。",
-  "flows.actionInput.office.part.grant.subject.hint": "ユーザー、サービス アカウント、グループ、組織の全員、モジュールが管理するメンバーの集合から選びます。",
-  "flows.actionInput.office.part.grant.subject.kind.hint": "ユーザー、グループ、全員、組織のロール、組織の対象者、チャットの会話から選びます。",
+  "flows.actionInput.office.part.grant.subject.hint":
+    "ユーザー、サービス アカウント、グループ、組織の全員、モジュールが管理するメンバーの集合から選びます。",
+  "flows.actionInput.office.part.grant.subject.kind.hint":
+    "ユーザー、グループ、全員、組織のロール、組織の対象者、チャットの会話から選びます。",
   "flows.actionInput.office.part.list.file.hint": "ファイル一覧からドキュメント ID を取得します。",
-  "flows.actionInput.office.part.protect.edit.hint": "全編集者に編集を許可するか、保護を設定した人、指定した人、ファイルの所有者に限定します。",
+  "flows.actionInput.office.part.protect.edit.hint":
+    "全編集者に編集を許可するか、保護を設定した人、指定した人、ファイルの所有者に限定します。",
   "flows.actionInput.office.part.protect.file.hint": "ファイル一覧からドキュメント ID を取得します。",
   "flows.actionInput.office.part.protect.name.hint": "保護された部分の一覧に表示する名前です。",
-  "flows.actionInput.office.part.protect.object.entity.hint": "表、図形描画、カスタム範囲など、ドキュメント内の要素の種類を指定します。",
+  "flows.actionInput.office.part.protect.object.entity.hint":
+    "表、図形描画、カスタム範囲など、ドキュメント内の要素の種類を指定します。",
   "flows.actionInput.office.part.protect.object.entity.label": "ドキュメントのエンティティの種類",
-  "flows.actionInput.office.part.protect.object.hint": "スプレッドシート以外のドキュメント内のオブジェクトを指定します。",
-  "flows.actionInput.office.part.protect.object.id.hint": "オブジェクト固有の ID、または1から始まる段落番号かセクション番号を入力します。全マスターとレイアウトを保護する場合は空欄にします。",
-  "flows.actionInput.office.part.protect.object.in.hint": "オブジェクトを含むページ、表、ヘッダー、フッター、注釈を指定します。",
+  "flows.actionInput.office.part.protect.object.hint":
+    "スプレッドシート以外のドキュメント内のオブジェクトを指定します。",
+  "flows.actionInput.office.part.protect.object.id.hint":
+    "オブジェクト固有の ID、または1から始まる段落番号かセクション番号を入力します。全マスターとレイアウトを保護する場合は空欄にします。",
+  "flows.actionInput.office.part.protect.object.in.hint":
+    "オブジェクトを含むページ、表、ヘッダー、フッター、注釈を指定します。",
   "flows.actionInput.office.part.protect.object.on.hint": "要素があるページの種類を選びます。既定はスライドです。",
   "flows.actionInput.office.part.protect.object.on.label": "ページの種類",
   "flows.actionInput.office.part.protect.people.hint": "自分以外に編集を許可する人。",
-  "flows.actionInput.office.part.protect.people.item.kind.hint": "ユーザー、グループ、全員、組織のロール、組織の対象者、チャットの会話から選びます。",
-  "flows.actionInput.office.part.protect.people.itemHint": "ユーザー、サービス アカウント、グループ、組織の全員、モジュールが管理するメンバーの集合から選びます。",
-  "flows.actionInput.office.part.protect.range.hint": "A1:C10 などの範囲を入力します。シートだけ指定するとシート全体が保護されます。",
+  "flows.actionInput.office.part.protect.people.item.kind.hint":
+    "ユーザー、グループ、全員、組織のロール、組織の対象者、チャットの会話から選びます。",
+  "flows.actionInput.office.part.protect.people.itemHint":
+    "ユーザー、サービス アカウント、グループ、組織の全員、モジュールが管理するメンバーの集合から選びます。",
+  "flows.actionInput.office.part.protect.range.hint":
+    "A1:C10 などの範囲を入力します。シートだけ指定するとシート全体が保護されます。",
   "flows.actionInput.office.part.protect.sheet.hint": "シート名を入力します。",
   "flows.actionInput.office.part.request.file.hint": "ファイル一覧からドキュメント ID を取得します。",
   "flows.actionInput.office.part.request.part.hint": "保護された部分の一覧から ID を取得します。",
   "flows.actionInput.office.part.revoke.file.hint": "ファイル一覧からドキュメント ID を取得します。",
   "flows.actionInput.office.part.revoke.part.hint": "保護された部分の一覧から ID を取得します。",
-  "flows.actionInput.office.part.revoke.subject.hint": "ユーザー、サービス アカウント、グループ、組織の全員、モジュールが管理するメンバーの集合から選びます。",
-  "flows.actionInput.office.part.revoke.subject.kind.hint": "ユーザー、グループ、全員、組織のロール、組織の対象者、チャットの会話から選びます。",
+  "flows.actionInput.office.part.revoke.subject.hint":
+    "ユーザー、サービス アカウント、グループ、組織の全員、モジュールが管理するメンバーの集合から選びます。",
+  "flows.actionInput.office.part.revoke.subject.kind.hint":
+    "ユーザー、グループ、全員、組織のロール、組織の対象者、チャットの会話から選びます。",
   "flows.actionInput.office.part.unprotect.file.hint": "ファイル一覧からドキュメント ID を取得します。",
   "flows.actionInput.office.part.unprotect.part.hint": "保護された部分の一覧から ID を取得します。",
-  "flows.actionInput.office.part.update.edit.hint": "全編集者に編集を許可するか、保護を設定した人、指定した人、ファイルの所有者に限定します。",
+  "flows.actionInput.office.part.update.edit.hint":
+    "全編集者に編集を許可するか、保護を設定した人、指定した人、ファイルの所有者に限定します。",
   "flows.actionInput.office.part.update.file.hint": "ファイル一覧からドキュメント ID を取得します。",
   "flows.actionInput.office.part.update.part.hint": "保護された部分の一覧から ID を取得します。",
-  "flows.actionInput.office.presentation.generate.at.hint": "最初の追加スライドの位置を1から数えます。既定では末尾に追加します。",
-  "flows.actionInput.office.presentation.generate.expectedRevision.hint": "既存のプレゼンテーションで確認した保存済みの版を正確に指定します。",
-  "flows.actionInput.office.presentation.generate.folder.hint": "作成先のフォルダまたは共有ドライブを指定します。既定はルートです。",
-  "flows.actionInput.office.presentation.generate.id.hint": "スライドを追加するプレゼンテーションを指定します。空欄なら新規作成します。",
-  "flows.actionInput.office.presentation.generate.instructions.hint": "文体と対象読者を決めるため、元の指示を入力します。",
-  "flows.actionInput.office.presentation.generate.name.hint": "新しいファイル名には既定でアウトラインのタイトルを使います。",
-  "flows.actionInput.office.presentation.generate.outline.hint": "生成後に承認されたアウトラインを、修正版またはそのままで入力します。",
+  "flows.actionInput.office.presentation.generate.at.hint":
+    "最初の追加スライドの位置を1から数えます。既定では末尾に追加します。",
+  "flows.actionInput.office.presentation.generate.expectedRevision.hint":
+    "既存のプレゼンテーションで確認した保存済みの版を正確に指定します。",
+  "flows.actionInput.office.presentation.generate.folder.hint":
+    "作成先のフォルダまたは共有ドライブを指定します。既定はルートです。",
+  "flows.actionInput.office.presentation.generate.id.hint":
+    "スライドを追加するプレゼンテーションを指定します。空欄なら新規作成します。",
+  "flows.actionInput.office.presentation.generate.instructions.hint":
+    "文体と対象読者を決めるため、元の指示を入力します。",
+  "flows.actionInput.office.presentation.generate.name.hint":
+    "新しいファイル名には既定でアウトラインのタイトルを使います。",
+  "flows.actionInput.office.presentation.generate.outline.hint":
+    "生成後に承認されたアウトラインを、修正版またはそのままで入力します。",
   "flows.actionInput.office.presentation.generate.outline.slides.hint": "追加するスライドを順番に並べます。",
-  "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint": "スライドの要点を1行に1つずつ簡潔に記します。",
+  "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint":
+    "スライドの要点を1行に1つずつ簡潔に記します。",
   "flows.actionInput.office.presentation.generate.outline.title.hint": "プレゼンテーションのタイトルを入力します。",
-  "flows.actionInput.office.presentation.generate.sources.hint": "閲覧できるドキュメント、スマートドキュメント、スライドの ID。保護された内容は使えません。既定は最大 5 件で、各ファイルの読み取り量は組織が制限します。",
-  "flows.actionInput.office.presentation.outline.instructions.hint": "プレゼンテーションのテーマ、対象者、その他の要件を記します。",
-  "flows.actionInput.office.presentation.outline.outline.hint": "新しい指示に沿って練り直すため、既存のアウトラインを入力します。",
+  "flows.actionInput.office.presentation.generate.sources.hint":
+    "閲覧できるドキュメント、スマートドキュメント、スライドの ID。保護された内容は使えません。既定は最大 5 件で、各ファイルの読み取り量は組織が制限します。",
+  "flows.actionInput.office.presentation.outline.instructions.hint":
+    "プレゼンテーションのテーマ、対象者、その他の要件を記します。",
+  "flows.actionInput.office.presentation.outline.outline.hint":
+    "新しい指示に沿って練り直すため、既存のアウトラインを入力します。",
   "flows.actionInput.office.presentation.outline.outline.slides.hint": "追加するスライドを順番に並べます。",
-  "flows.actionInput.office.presentation.outline.outline.slides.item.points.hint": "スライドの要点を1行に1つずつ簡潔に記します。",
+  "flows.actionInput.office.presentation.outline.outline.slides.item.points.hint":
+    "スライドの要点を1行に1つずつ簡潔に記します。",
   "flows.actionInput.office.presentation.outline.outline.title.hint": "プレゼンテーションのタイトルを入力します。",
-  "flows.actionInput.office.presentation.outline.slides.hint": "省略時は指示またはモデルが枚数を決めます。組織の上限は既定で20枚です。",
+  "flows.actionInput.office.presentation.outline.slides.hint":
+    "省略時は指示またはモデルが枚数を決めます。組織の上限は既定で20枚です。",
   "flows.actionInput.office.presentation.outline.slides.label": "スライド数",
-  "flows.actionInput.office.presentation.outline.sources.hint": "閲覧できるドキュメント、スマートドキュメント、スライドの ID。保護された内容は使えません。既定は最大 5 件で、各ファイルの読み取り量は組織が制限します。",
+  "flows.actionInput.office.presentation.outline.sources.hint":
+    "閲覧できるドキュメント、スマートドキュメント、スライドの ID。保護された内容は使えません。既定は最大 5 件で、各ファイルの読み取り量は組織が制限します。",
   "flows.actionInput.office.range.append.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.range.append.name.hint": "名前付き範囲の ID は名前を変更しても有効です。テーブル ID とは併用できません。",
-  "flows.actionInput.office.range.append.record.hint": "見出しごとに文字列、数値、真偽値を指定します。省略した列は空欄です。",
-  "flows.actionInput.office.range.append.sheet.hint": "範囲一覧からシート ID を取得します。シート名の変更後も有効です。",
+  "flows.actionInput.office.range.append.name.hint":
+    "名前付き範囲の ID は名前を変更しても有効です。テーブル ID とは併用できません。",
+  "flows.actionInput.office.range.append.record.hint":
+    "見出しごとに文字列、数値、真偽値を指定します。省略した列は空欄です。",
+  "flows.actionInput.office.range.append.sheet.hint":
+    "範囲一覧からシート ID を取得します。シート名の変更後も有効です。",
   "flows.actionInput.office.range.append.stamp.hint": "サーバーが変更時刻を ISO 8601 形式で入力する列の見出し。",
-  "flows.actionInput.office.range.append.table.hint": "範囲一覧からテーブル ID を取得します。これと名前付き範囲の ID のどちらか一方を指定します。",
+  "flows.actionInput.office.range.append.table.hint":
+    "範囲一覧からテーブル ID を取得します。これと名前付き範囲の ID のどちらか一方を指定します。",
   "flows.actionInput.office.range.list.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.range.name.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.range.name.name.hint": "英数字とアンダースコアのみ。セル番地は使えません。空欄なら自動生成します。",
+  "flows.actionInput.office.range.name.name.hint":
+    "英数字とアンダースコアのみ。セル番地は使えません。空欄なら自動生成します。",
   "flows.actionInput.office.range.name.range.hint": "A5:C20 などの範囲を入力します。先頭行は見出しです。",
   "flows.actionInput.office.range.name.sheet.hint": "シート名。既定は最初のシートです。",
   "flows.actionInput.office.range.read.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.range.read.name.hint": "名前付き範囲の ID は名前を変更しても有効です。テーブル ID とは併用できません。",
+  "flows.actionInput.office.range.read.name.hint":
+    "名前付き範囲の ID は名前を変更しても有効です。テーブル ID とは併用できません。",
   "flows.actionInput.office.range.read.sheet.hint": "範囲一覧からシート ID を取得します。シート名の変更後も有効です。",
-  "flows.actionInput.office.range.read.table.hint": "範囲一覧からテーブル ID を取得します。これと名前付き範囲の ID のどちらか一方を指定します。",
+  "flows.actionInput.office.range.read.table.hint":
+    "範囲一覧からテーブル ID を取得します。これと名前付き範囲の ID のどちらか一方を指定します。",
   "flows.actionInput.office.range.remove.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.range.remove.name.hint": "範囲一覧から名前付き範囲の ID を取得します。",
   "flows.actionInput.office.range.try.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.range.try.name.hint": "名前付き範囲の ID は名前を変更しても有効です。テーブル ID とは併用できません。",
-  "flows.actionInput.office.range.try.record.hint": "見出しごとに文字列、数値、真偽値を指定します。= で始まる文字列もそのまま残ります。",
+  "flows.actionInput.office.range.try.name.hint":
+    "名前付き範囲の ID は名前を変更しても有効です。テーブル ID とは併用できません。",
+  "flows.actionInput.office.range.try.record.hint":
+    "見出しごとに文字列、数値、真偽値を指定します。= で始まる文字列もそのまま残ります。",
   "flows.actionInput.office.range.try.sheet.hint": "範囲一覧からシート ID を取得します。シート名の変更後も有効です。",
   "flows.actionInput.office.range.try.stamp.hint": "サーバー時刻を自動入力する列の見出しを選びます。",
-  "flows.actionInput.office.range.try.table.hint": "範囲一覧からテーブル ID を取得します。これと名前付き範囲の ID のどちらか一方を指定します。",
+  "flows.actionInput.office.range.try.table.hint":
+    "範囲一覧からテーブル ID を取得します。これと名前付き範囲の ID のどちらか一方を指定します。",
   "flows.actionInput.office.review.get.id.hint": "ファイル一覧からドキュメント ID を取得します。",
   "flows.actionInput.office.review.update.expectedVersion.hint": "変更対象のバージョン。未変更の設定は 0 です。",
   "flows.actionInput.office.review.update.id.hint": "ファイル一覧からドキュメント ID を取得します。",
-  "flows.actionInput.office.review.update.reviewers.hint": "ドキュメント管理者以外で統合を許可するユーザーの ID。統合時には編集権限も必要です。",
+  "flows.actionInput.office.review.update.reviewers.hint":
+    "ドキュメント管理者以外で統合を許可するユーザーの ID。統合時には編集権限も必要です。",
   "flows.actionInput.office.sheet.ai.cell.apply.hint": "既定で計算結果をシートに書き込みます。",
   "flows.actionInput.office.sheet.ai.cell.cell.hint": "C2 などの対象セルを1つ指定します。範囲とは併用できません。",
-  "flows.actionInput.office.sheet.ai.cell.contextRange.hint": "A2:B5 などの参照範囲を指定できます。行数が同じなら行ごとに対応します。",
-  "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint": "書き込み前に一致が必要なスプレッドシートの保存済みの版。",
+  "flows.actionInput.office.sheet.ai.cell.contextRange.hint":
+    "A2:B5 などの参照範囲を指定できます。行数が同じなら行ごとに対応します。",
+  "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint":
+    "書き込み前に一致が必要なスプレッドシートの保存済みの版。",
   "flows.actionInput.office.sheet.ai.cell.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.sheet.ai.cell.prompt.hint": "対象セルまたは範囲への指示を入力します。空欄なら範囲またはシート内の既存の =AI(...) 数式を計算します。",
+  "flows.actionInput.office.sheet.ai.cell.prompt.hint":
+    "対象セルまたは範囲への指示を入力します。空欄なら範囲またはシート内の既存の =AI(...) 数式を計算します。",
   "flows.actionInput.office.sheet.ai.cell.range.hint": "C2:C5 などの一括計算範囲、または =AI() 数式の検索範囲。",
   "flows.actionInput.office.sheet.ai.cell.sheet.hint": "シート名。既定は最初のシートです。",
   "flows.actionInput.office.sheet.canvas.apply.hint": "既定はプレビューのみです。調整後にブックに書き込めます。",
@@ -4599,75 +5796,108 @@ export default {
   "flows.actionInput.office.sheet.canvas.canvas.sheetName.hint": "書き込み先のシート名。",
   "flows.actionInput.office.sheet.canvas.canvas.summary.hint": "このシートのキャンバスで追跡する内容を簡潔に記します。",
   "flows.actionInput.office.sheet.canvas.canvas.tables.hint": "見出し、行、数式を含む構造化データテーブル。",
-  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint": "セルには文字列、数値、真偽値、null、または = で始まる数式を入力できます。",
+  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint":
+    "セルには文字列、数値、真偽値、null、または = で始まる数式を入力できます。",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.label": "テーブルの行",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.title.hint": "表セクションのタイトル。",
   "flows.actionInput.office.sheet.canvas.canvas.title.hint": "スプレッドシートのキャンバスのタイトル。",
-  "flows.actionInput.office.sheet.canvas.expectedRevision.hint": "スプレッドシートを指定する場合は、保存済みの版を正確に入力します。",
+  "flows.actionInput.office.sheet.canvas.expectedRevision.hint":
+    "スプレッドシートを指定する場合は、保存済みの版を正確に入力します。",
   "flows.actionInput.office.sheet.canvas.folder.hint": "新規作成先のフォルダまたは共有ドライブの ID。",
   "flows.actionInput.office.sheet.canvas.id.hint": "キャンバスの適用先となる既存のスプレッドシートの ID（任意）。",
-  "flows.actionInput.office.sheet.canvas.instructions.hint": "作成するスプレッドシートのキャンバスや改善点を説明します。",
+  "flows.actionInput.office.sheet.canvas.instructions.hint":
+    "作成するスプレッドシートのキャンバスや改善点を説明します。",
   "flows.actionInput.office.sheet.canvas.name.hint": "新しいブックのファイル名。",
-  "flows.actionInput.office.sheet.canvas.sources.hint": "閲覧できるドライブのドキュメント、スマート ドキュメント、プレゼンテーションの ID を情報源として指定できます。",
+  "flows.actionInput.office.sheet.canvas.sources.hint":
+    "閲覧できるドライブのドキュメント、スマート ドキュメント、プレゼンテーションの ID を情報源として指定できます。",
   "flows.actionInput.office.sheet.cell.get.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.sheet.cell.set.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.sheet.generate.apply.hint": "既定ではブックに書き込むか新規ファイルを作成します。オフにするとプレビューのみです。",
+  "flows.actionInput.office.sheet.generate.apply.hint":
+    "既定ではブックに書き込むか新規ファイルを作成します。オフにするとプレビューのみです。",
   "flows.actionInput.office.sheet.generate.cell.hint": "表の左上のセル。既定は A1 です。",
-  "flows.actionInput.office.sheet.generate.expectedRevision.hint": "スプレッドシートを指定する場合は、保存済みの版を正確に入力します。",
+  "flows.actionInput.office.sheet.generate.expectedRevision.hint":
+    "スプレッドシートを指定する場合は、保存済みの版を正確に入力します。",
   "flows.actionInput.office.sheet.generate.folder.hint": "新規作成先のフォルダまたは共有ドライブの ID。",
   "flows.actionInput.office.sheet.generate.id.hint": "既存のスプレッドシートの ID。空欄なら新規作成します。",
   "flows.actionInput.office.sheet.generate.instructions.hint": "作成する表、列、データ、数式を説明します。",
   "flows.actionInput.office.sheet.generate.name.hint": "新しいスプレッドシートのファイル名。",
   "flows.actionInput.office.sheet.generate.plan.headers.hint": "列の順に見出しを入力します。",
-  "flows.actionInput.office.sheet.generate.plan.hint": "プレビューで確認した計画を、モデルの再呼び出しなしで書き込めます。",
-  "flows.actionInput.office.sheet.generate.plan.rows.hint": "データ行と合計行を入力します。計算には =SUM(B2:B5) などの実際の数式を使います。",
-  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint": "セルには文字列、数値、真偽値、null、または = で始まる数式を入力できます。",
+  "flows.actionInput.office.sheet.generate.plan.hint":
+    "プレビューで確認した計画を、モデルの再呼び出しなしで書き込めます。",
+  "flows.actionInput.office.sheet.generate.plan.rows.hint":
+    "データ行と合計行を入力します。計算には =SUM(B2:B5) などの実際の数式を使います。",
+  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint":
+    "セルには文字列、数値、真偽値、null、または = で始まる数式を入力できます。",
   "flows.actionInput.office.sheet.generate.plan.sheetName.hint": "シート名を入力します。",
   "flows.actionInput.office.sheet.generate.plan.summary.hint": "生成した表と数式の簡単な説明。",
   "flows.actionInput.office.sheet.generate.plan.title.hint": "生成したスプレッドシートまたは表のタイトル。",
   "flows.actionInput.office.sheet.generate.sheet.hint": "既存のブックに書き込む場合の対象シート名。",
-  "flows.actionInput.office.sheet.generate.sources.hint": "閲覧できるドライブのドキュメント、スマート ドキュメント、プレゼンテーションの ID を情報源として指定できます。",
-  "flows.actionInput.office.sheet.import.currency.hint": "同じ記号を使う通貨が複数ある場合は ISO 4217 コードを指定します。",
+  "flows.actionInput.office.sheet.generate.sources.hint":
+    "閲覧できるドライブのドキュメント、スマート ドキュメント、プレゼンテーションの ID を情報源として指定できます。",
+  "flows.actionInput.office.sheet.import.currency.hint":
+    "同じ記号を使う通貨が複数ある場合は ISO 4217 コードを指定します。",
   "flows.actionInput.office.sheet.import.data.hint": "Base64 のファイルデータまたはテキストの一方を指定します。",
-  "flows.actionInput.office.sheet.import.dateOrder.hint": "既定では日付の並び順をファイルから推定し、不明な場合に確認します。",
-  "flows.actionInput.office.sheet.import.decimalSeparator.hint": "既定ではファイル内の数値から推定し、不明な場合に確認します。",
+  "flows.actionInput.office.sheet.import.dateOrder.hint":
+    "既定では日付の並び順をファイルから推定し、不明な場合に確認します。",
+  "flows.actionInput.office.sheet.import.decimalSeparator.hint":
+    "既定ではファイル内の数値から推定し、不明な場合に確認します。",
   "flows.actionInput.office.sheet.import.delimiter.hint": "カンマ、セミコロン、縦棒、タブ。既定では自動検出します。",
-  "flows.actionInput.office.sheet.import.encoding.hint": "UTF-8、GB18030、GBK、Big5 などを指定できます。既定は自動検出で、判別できない場合は地域で一般的な文字コードを使います。",
-  "flows.actionInput.office.sheet.import.folder.hint": "保存先フォルダまたは共有ドライブ。既定は「マイファイル」の直下です。",
+  "flows.actionInput.office.sheet.import.encoding.hint":
+    "UTF-8、GB18030、GBK、Big5 などを指定できます。既定は自動検出で、判別できない場合は地域で一般的な文字コードを使います。",
+  "flows.actionInput.office.sheet.import.folder.hint":
+    "保存先フォルダまたは共有ドライブ。既定は「マイファイル」の直下です。",
   "flows.actionInput.office.sheet.import.header.hint": "既定で先頭行が見出しかどうかを自動判定します。",
   "flows.actionInput.office.sheet.import.header.label": "先頭行を見出しにする",
-  "flows.actionInput.office.sheet.import.leadingZeros.hint": "既定の文字列なら 00123 のまま、数値なら 123 と読み込みます。",
+  "flows.actionInput.office.sheet.import.leadingZeros.hint":
+    "既定の文字列なら 00123 のまま、数値なら 123 と読み込みます。",
   "flows.actionInput.office.sheet.import.name.hint": "新しいスプレッドシート名。",
-  "flows.actionInput.office.sheet.import.preview.currency.hint": "同じ記号を使う通貨が複数ある場合は ISO 4217 コードを指定します。",
-  "flows.actionInput.office.sheet.import.preview.data.hint": "Base64 のファイルデータまたはテキストの一方を指定します。",
-  "flows.actionInput.office.sheet.import.preview.dateOrder.hint": "既定では日付の並び順をファイルから推定し、不明な場合に確認します。",
-  "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint": "既定ではファイル内の数値から推定し、不明な場合に確認します。",
-  "flows.actionInput.office.sheet.import.preview.delimiter.hint": "カンマ、セミコロン、縦棒、タブ。既定では自動検出します。",
-  "flows.actionInput.office.sheet.import.preview.encoding.hint": "UTF-8、GB18030、GBK、Big5 などを指定できます。既定は自動検出で、判別できない場合は地域で一般的な文字コードを使います。",
+  "flows.actionInput.office.sheet.import.preview.currency.hint":
+    "同じ記号を使う通貨が複数ある場合は ISO 4217 コードを指定します。",
+  "flows.actionInput.office.sheet.import.preview.data.hint":
+    "Base64 のファイルデータまたはテキストの一方を指定します。",
+  "flows.actionInput.office.sheet.import.preview.dateOrder.hint":
+    "既定では日付の並び順をファイルから推定し、不明な場合に確認します。",
+  "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint":
+    "既定ではファイル内の数値から推定し、不明な場合に確認します。",
+  "flows.actionInput.office.sheet.import.preview.delimiter.hint":
+    "カンマ、セミコロン、縦棒、タブ。既定では自動検出します。",
+  "flows.actionInput.office.sheet.import.preview.encoding.hint":
+    "UTF-8、GB18030、GBK、Big5 などを指定できます。既定は自動検出で、判別できない場合は地域で一般的な文字コードを使います。",
   "flows.actionInput.office.sheet.import.preview.header.hint": "既定で先頭行が見出しかどうかを自動判定します。",
   "flows.actionInput.office.sheet.import.preview.header.label": "先頭行を見出しにする",
-  "flows.actionInput.office.sheet.import.preview.leadingZeros.hint": "既定の文字列なら 00123 のまま、数値なら 123 と読み込みます。",
-  "flows.actionInput.office.sheet.import.preview.quote.hint": "引用符の文字または「なし」を指定します。既定は二重引用符です。",
+  "flows.actionInput.office.sheet.import.preview.leadingZeros.hint":
+    "既定の文字列なら 00123 のまま、数値なら 123 と読み込みます。",
+  "flows.actionInput.office.sheet.import.preview.quote.hint":
+    "引用符の文字または「なし」を指定します。既定は二重引用符です。",
   "flows.actionInput.office.sheet.import.preview.quote.label": "引用符文字",
   "flows.actionInput.office.sheet.import.preview.text.hint": "テキストファイルなら内容を直接入力します。",
-  "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint": "既定では地域標準の記号か、小数点と異なる区切り記号を使います。",
+  "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint":
+    "既定では地域標準の記号か、小数点と異なる区切り記号を使います。",
   "flows.actionInput.office.sheet.import.quote.hint": "引用符の文字または「なし」を指定します。既定は二重引用符です。",
   "flows.actionInput.office.sheet.import.quote.label": "引用符文字",
   "flows.actionInput.office.sheet.import.text.hint": "テキストファイルなら内容を直接入力します。",
-  "flows.actionInput.office.sheet.import.thousandsSeparator.hint": "既定では地域標準の記号か、小数点と異なる区切り記号を使います。",
-  "flows.actionInput.office.sheet.proofread.accepted.hint": "承認済みのセルの原文と置換文を使い、モデルを再度呼び出さずに修正します。",
-  "flows.actionInput.office.sheet.proofread.apply.hint": "既定では確認用に候補だけを返します。シートへの書き込みも選べます。",
-  "flows.actionInput.office.sheet.proofread.expectedRevision.hint": "スプレッドシートの保存済みの版を正確に指定します。",
+  "flows.actionInput.office.sheet.import.thousandsSeparator.hint":
+    "既定では地域標準の記号か、小数点と異なる区切り記号を使います。",
+  "flows.actionInput.office.sheet.proofread.accepted.hint":
+    "承認済みのセルの原文と置換文を使い、モデルを再度呼び出さずに修正します。",
+  "flows.actionInput.office.sheet.proofread.apply.hint":
+    "既定では確認用に候補だけを返します。シートへの書き込みも選べます。",
+  "flows.actionInput.office.sheet.proofread.expectedRevision.hint":
+    "スプレッドシートの保存済みの版を正確に指定します。",
   "flows.actionInput.office.sheet.proofread.focus.hint": "スペルや用語など校正の重点を指定できます。",
   "flows.actionInput.office.sheet.proofread.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.sheet.proofread.range.hint": "A1 形式で範囲を指定できます。既定ではシートの使用範囲をチェックします。",
+  "flows.actionInput.office.sheet.proofread.range.hint":
+    "A1 形式で範囲を指定できます。既定ではシートの使用範囲をチェックします。",
   "flows.actionInput.office.sheet.proofread.sheet.hint": "シート名。既定は最初のシートです。",
   "flows.actionInput.office.sheet.read.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.sheet.read.includeSheets.hint": "既定でシート名、行数、列数を含めます。",
-  "flows.actionInput.office.sheet.read.range.hint": "A1:D20 や B2 などの範囲。既定ではシートの内容をすべて読み取ります。",
+  "flows.actionInput.office.sheet.read.range.hint":
+    "A1:D20 や B2 などの範囲。既定ではシートの内容をすべて読み取ります。",
   "flows.actionInput.office.sheet.read.sheet.hint": "既定では最初のシートを使います。",
-  "flows.actionInput.office.sheet.read.sheetId.hint": "固定のシート ID を指定します。名前も指定する場合は同じシートを指す必要があります。",
-  "flows.actionInput.office.sheet.reshape.at.hint": "行は1からの番号、列は英字です。指定位置の前に挿入し、その位置から削除します。",
+  "flows.actionInput.office.sheet.read.sheetId.hint":
+    "固定のシート ID を指定します。名前も指定する場合は同じシートを指す必要があります。",
+  "flows.actionInput.office.sheet.reshape.at.hint":
+    "行は1からの番号、列は英字です。指定位置の前に挿入し、その位置から削除します。",
   "flows.actionInput.office.sheet.reshape.count.hint": "行数または列数。既定は 1 です。",
   "flows.actionInput.office.sheet.reshape.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.sheet.reshape.name.hint": "シートの追加または名前変更時の新しい名前。",
@@ -4676,7 +5906,8 @@ export default {
   "flows.actionInput.office.sheet.revise.edits.hint": "プレビューで確認済みの変更ブロックを直接適用できます。",
   "flows.actionInput.office.sheet.revise.edits.item.cell.hint": "変更範囲の左上のセル番地（例 B2）。",
   "flows.actionInput.office.sheet.revise.edits.item.rows.hint": "指定セルから始まる置換用の行。",
-  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint": "セルには文字列、数値、真偽値、null、または = で始まる数式を入力できます。",
+  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint":
+    "セルには文字列、数値、真偽値、null、または = で始まる数式を入力できます。",
   "flows.actionInput.office.sheet.revise.expectedRevision.hint": "スプレッドシートの保存済みの版を正確に指定します。",
   "flows.actionInput.office.sheet.revise.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.sheet.revise.instructions.hint": "選択範囲またはシートの変更内容を説明します。",
@@ -4684,12 +5915,14 @@ export default {
   "flows.actionInput.office.sheet.revise.sheet.hint": "シート名。既定は最初のシートです。",
   "flows.actionInput.office.sheet.revise.summary.hint": "確認済みの変更の概要を添付できます。",
   "flows.actionInput.office.sheet.write.cell.hint": "左上のセル（例 B2）。既定は A1 です。",
-  "flows.actionInput.office.sheet.write.expectedWorktree.hint": "指定した開いている作業ツリーにのみ書き込みます。元ファイルや別の作業ツリーが対象なら停止します。",
+  "flows.actionInput.office.sheet.write.expectedWorktree.hint":
+    "指定した開いている作業ツリーにのみ書き込みます。元ファイルや別の作業ツリーが対象なら停止します。",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "指定した作業コピーの ID",
   "flows.actionInput.office.sheet.write.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.sheet.write.rows.hint": "行は上から下、各行のセルは左から右に並べます。",
   "flows.actionInput.office.sheet.write.sheet.hint": "既定は最初のシートです。指定した名前がなければ新規作成します。",
-  "flows.actionInput.office.skill.read.resource.hint": "既定は SKILL.md です。ガイドからリンクされた相対パスも指定できます。",
+  "flows.actionInput.office.skill.read.resource.hint":
+    "既定は SKILL.md です。ガイドからリンクされた相対パスも指定できます。",
   "flows.actionInput.office.skill.read.start.hint": "タスク開始と検証に必要な抜粋だけを読み取ります。",
   "flows.actionInput.office.skill.read.unit.label": "ガイドのカテゴリ",
   "flows.actionInput.office.skill.read.unit.option.base": "スマートテーブル",
@@ -4698,12 +5931,14 @@ export default {
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "ファイル間の数式",
   "flows.actionInput.office.skill.read.unit.option.embed": "埋め込みコンテンツ",
   "flows.actionInput.office.slide.add.at.hint": "最初の追加スライドの位置を1から数えます。既定では末尾に追加します。",
-  "flows.actionInput.office.slide.add.expectedWorktree.hint": "指定した開いている作業ツリーにのみ書き込みます。元ファイルや別の作業ツリーが対象なら停止します。",
+  "flows.actionInput.office.slide.add.expectedWorktree.hint":
+    "指定した開いている作業ツリーにのみ書き込みます。元ファイルや別の作業ツリーが対象なら停止します。",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "指定した作業コピーの ID",
   "flows.actionInput.office.slide.add.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.slide.add.slides.hint": "追加するスライドを順番に並べます。",
   "flows.actionInput.office.slide.add.slides.item.body.hint": "1 行 1 段落で、箇条書き表示になります。",
-  "flows.actionInput.office.slide.add.slides.item.layout.hint": "最初のスライドがタイトルのみなら既定は「タイトル」、それ以外は「タイトルと本文」です。",
+  "flows.actionInput.office.slide.add.slides.item.layout.hint":
+    "最初のスライドがタイトルのみなら既定は「タイトル」、それ以外は「タイトルと本文」です。",
   "flows.actionInput.office.slide.add.slides.item.notes.hint": "スピーカー ノートを入力します。",
   "flows.actionInput.office.slide.add.slides.item.notes.label": "スピーカー ノート",
   "flows.actionInput.office.slide.change.bullets.hint": "確認済みの各段落を箇条書きにし、既存のリストは保持します。",
@@ -4712,32 +5947,44 @@ export default {
   "flows.actionInput.office.slide.change.expectedRevision.hint": "プレゼンテーションの保存済みの版を正確に指定します。",
   "flows.actionInput.office.slide.change.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.slide.change.paragraphs.hint": "段落と書式付きテキストの各部分を元の順で指定します。",
-  "flows.actionInput.office.slide.change.placement.hint": "既定では要素を置換します。要素を残し、段落をその下のテキストボックスに追加することもできます。",
+  "flows.actionInput.office.slide.change.placement.hint":
+    "既定では要素を置換します。要素を残し、段落をその下のテキストボックスに追加することもできます。",
   "flows.actionInput.office.slide.change.placement.option.below": "下に配置",
-  "flows.actionInput.office.slide.change.slide.hint": "スライド ID または1から始まるページ番号。文字列はまず ID として照合します。",
-  "flows.actionInput.office.slide.change.text.hint": "タイトル、本文、ノート、テキストを設定します。本文は1行に1項目です。",
+  "flows.actionInput.office.slide.change.slide.hint":
+    "スライド ID または1から始まるページ番号。文字列はまず ID として照合します。",
+  "flows.actionInput.office.slide.change.text.hint":
+    "タイトル、本文、ノート、テキストを設定します。本文は1行に1項目です。",
   "flows.actionInput.office.slide.change.to.hint": "移動後のスライド番号（1始まり）。",
   "flows.actionInput.office.slide.change.to.label": "移動先のページ番号",
-  "flows.actionInput.office.slide.compile.expectedRevision.hint": "既存のプレゼンテーションを編集し、保存済みの版が判明している場合のみ指定します。タイムスタンプやページ番号は使えません。",
+  "flows.actionInput.office.slide.compile.expectedRevision.hint":
+    "既存のプレゼンテーションを編集し、保存済みの版が判明している場合のみ指定します。タイムスタンプやページ番号は使えません。",
   "flows.actionInput.office.slide.compile.id.hint": "対象プレゼンテーションのファイル ID。",
   "flows.actionInput.office.slide.compile.notes.label": "スピーカー ノート",
-  "flows.actionInput.office.slide.compile.svg.hint": "スライドと同じサイズ（既定 960 × 540）の独立した SVG。図形、パス、テキストを使用でき、字間、単語間隔、外部素材は非対応です。",
+  "flows.actionInput.office.slide.compile.svg.hint":
+    "スライドと同じサイズ（既定 960 × 540）の独立した SVG。図形、パス、テキストを使用でき、字間、単語間隔、外部素材は非対応です。",
   "flows.actionInput.office.slide.compile.svg.label": "スライドの SVG ソース",
-  "flows.actionInput.office.slide.draft.expectedRevision.hint": "既存のプレゼンテーションで確認した保存済みの版を正確に指定します。",
+  "flows.actionInput.office.slide.draft.expectedRevision.hint":
+    "既存のプレゼンテーションで確認した保存済みの版を正確に指定します。",
   "flows.actionInput.office.slide.draft.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.slide.draft.instructions.hint": "スライドの内容または現在のスライドの変更点を説明します。",
-  "flows.actionInput.office.slide.draft.slideId.hint": "変更するスライドの固有 ID。空欄なら新しいスライドの下書きを作成します。",
-  "flows.actionInput.office.slide.draft.sources.hint": "閲覧できるドキュメント、スマートドキュメント、スライドの ID。保護された内容は使えません。既定は最大 5 件で、各ファイルの読み取り量は組織が制限します。",
-  "flows.actionInput.office.slide.illustrate.expectedRevision.hint": "プレゼンテーション指定時は保存済みの版を正確に入力します。",
+  "flows.actionInput.office.slide.draft.slideId.hint":
+    "変更するスライドの固有 ID。空欄なら新しいスライドの下書きを作成します。",
+  "flows.actionInput.office.slide.draft.sources.hint":
+    "閲覧できるドキュメント、スマートドキュメント、スライドの ID。保護された内容は使えません。既定は最大 5 件で、各ファイルの読み取り量は組織が制限します。",
+  "flows.actionInput.office.slide.illustrate.expectedRevision.hint":
+    "プレゼンテーション指定時は保存済みの版を正確に入力します。",
   "flows.actionInput.office.slide.illustrate.id.hint": "イラストを使うプレゼンテーションの ID（任意）。",
   "flows.actionInput.office.slide.illustrate.prompt.hint": "イラストに描く内容を説明します。",
   "flows.actionInput.office.slide.illustrate.shape.hint": "スライドの既定は横長です。正方形や縦長も選べます。",
-  "flows.actionInput.office.slide.illustrate.slideId.hint": "プレゼンテーション指定時は対象スライドの固有 ID を入力します。",
+  "flows.actionInput.office.slide.illustrate.slideId.hint":
+    "プレゼンテーション指定時は対象スライドの固有 ID を入力します。",
   "flows.actionInput.office.slide.illustrate.style.hint": "フラットイラスト、水彩、写真風などを指定できます。",
-  "flows.actionInput.office.slide.illustrate.useSlideContext.hint": "プレゼンテーションとスライドを指定すると、そのテキストを参考にイラストを生成できます。",
+  "flows.actionInput.office.slide.illustrate.useSlideContext.hint":
+    "プレゼンテーションとスライドを指定すると、そのテキストを参考にイラストを生成できます。",
   "flows.actionInput.office.slide.image.place.alt.hint": "処理済みの代替テキストまたは要素名を指定できます。",
   "flows.actionInput.office.slide.image.place.data.hint": "Base64 でエンコードした PNG、JPEG、WebP 画像。",
-  "flows.actionInput.office.slide.image.place.expectedRevision.hint": "プレゼンテーションの保存済みの版を正確に指定します。",
+  "flows.actionInput.office.slide.image.place.expectedRevision.hint":
+    "プレゼンテーションの保存済みの版を正確に指定します。",
   "flows.actionInput.office.slide.image.place.height.hint": "高さ（ポイント）。",
   "flows.actionInput.office.slide.image.place.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.slide.image.place.left.hint": "左端の位置（ポイント）。",
@@ -4748,21 +5995,27 @@ export default {
   "flows.actionInput.office.slide.narrate.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.slide.narrate.includeAudio.hint": "既定でスライドごとに音声を合成し、Base64 で返します。",
   "flows.actionInput.office.slide.narrate.language.hint": "BCP 47 言語タグを指定できます（例 en-US）。",
-  "flows.actionInput.office.slide.narrate.slideId.hint": "1枚だけ読み上げる場合はスライド固有の ID または1から始まる番号を指定します。",
+  "flows.actionInput.office.slide.narrate.slideId.hint":
+    "1枚だけ読み上げる場合はスライド固有の ID または1から始まる番号を指定します。",
   "flows.actionInput.office.slide.narrate.voice.hint": "設定済みモデルで使える声の名前を指定できます。",
   "flows.actionInput.office.slide.place.expectedRevision.hint": "プレゼンテーションの保存済みの版を正確に指定します。",
   "flows.actionInput.office.slide.place.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.slide.place.slide.body.hint": "1 行 1 段落で、箇条書き表示になります。",
-  "flows.actionInput.office.slide.place.slide.layout.hint": "最初のスライドがタイトルのみなら既定は「タイトル」、それ以外は「タイトルと本文」です。",
+  "flows.actionInput.office.slide.place.slide.layout.hint":
+    "最初のスライドがタイトルのみなら既定は「タイトル」、それ以外は「タイトルと本文」です。",
   "flows.actionInput.office.slide.place.slide.notes.hint": "スピーカー ノートを入力します。",
   "flows.actionInput.office.slide.place.slide.notes.label": "スピーカー ノート",
   "flows.actionInput.office.slide.place.slideId.hint": "新規スライドを後ろに挿入するか、置換するスライドの固有 ID。",
-  "flows.actionInput.office.slide.proofread.accepted.hint": "承認済みのスライドの原文と置換文を使い、モデルを再度呼び出さずに修正します。",
-  "flows.actionInput.office.slide.proofread.apply.hint": "既定では確認用に候補だけを返します。プレゼンテーションへの書き込みも選べます。",
-  "flows.actionInput.office.slide.proofread.expectedRevision.hint": "プレゼンテーションの保存済みの版を正確に指定します。",
+  "flows.actionInput.office.slide.proofread.accepted.hint":
+    "承認済みのスライドの原文と置換文を使い、モデルを再度呼び出さずに修正します。",
+  "flows.actionInput.office.slide.proofread.apply.hint":
+    "既定では確認用に候補だけを返します。プレゼンテーションへの書き込みも選べます。",
+  "flows.actionInput.office.slide.proofread.expectedRevision.hint":
+    "プレゼンテーションの保存済みの版を正確に指定します。",
   "flows.actionInput.office.slide.proofread.focus.hint": "スペルや語調など校正の重点を指定できます。",
   "flows.actionInput.office.slide.proofread.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.slide.proofread.slideId.hint": "スライド固有の ID を指定すると、その1枚だけをチェックします。",
+  "flows.actionInput.office.slide.proofread.slideId.hint":
+    "スライド固有の ID を指定すると、その1枚だけをチェックします。",
   "flows.actionInput.office.slide.read.expectedRevision.hint": "プレゼンテーションの保存済みの版を正確に指定します。",
   "flows.actionInput.office.slide.read.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
   "flows.actionInput.office.slide.read.slideId.hint": "スライド固有の ID が必要です。ページ番号は使えません。",
@@ -4778,30 +6031,38 @@ export default {
   "flows.actionInput.office.template.builtin.hidden.managedOnly.hint": "管理できる削除記録とその対象者のみを返します。",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.label": "管理できるレコードのみ表示",
   "flows.actionInput.office.template.org.cover.id.hint": "テンプレート ID。",
-  "flows.actionInput.office.template.org.cover.managedOnly.hint": "管理権限のある人のみ、アーカイブ済みを含むテンプレートを閲覧できます。",
+  "flows.actionInput.office.template.org.cover.managedOnly.hint":
+    "管理権限のある人のみ、アーカイブ済みを含むテンプレートを閲覧できます。",
   "flows.actionInput.office.template.org.cover.managedOnly.label": "管理者のみ",
   "flows.actionInput.office.template.org.cover.version.hint": "ギャラリーに表示中のテンプレートのバージョン番号。",
   "flows.actionInput.office.template.org.list.category.hint": "カテゴリ名で絞り込めます。",
-  "flows.actionInput.office.template.org.list.includeArchived.hint": "アーカイブ済みテンプレートは管理者のみ含められます。既定では除外します。",
+  "flows.actionInput.office.template.org.list.includeArchived.hint":
+    "アーカイブ済みテンプレートは管理者のみ含められます。既定では除外します。",
   "flows.actionInput.office.template.org.list.kind.hint": "ファイルの種類で絞り込めます。",
   "flows.actionInput.office.template.org.list.kind.option.base": "スマートテーブル",
   "flows.actionInput.office.template.org.list.kind.option.board": "ホワイトボード",
-  "flows.actionInput.office.template.org.list.managedOnly.hint": "管理できるテンプレートのみを、権限のある他部署のものも含めて表示します。",
+  "flows.actionInput.office.template.org.list.managedOnly.hint":
+    "管理できるテンプレートのみを、権限のある他部署のものも含めて表示します。",
   "flows.actionInput.office.template.org.list.managedOnly.label": "管理できるテンプレートのみ表示",
   "flows.actionInput.office.template.org.list.typeId.hint": "テンプレートの種類の ID で絞り込めます。",
   "flows.actionInput.office.template.org.use.folder.hint": "保存先のフォルダまたは共有ドライブの ID（任意）。",
   "flows.actionInput.office.template.org.use.id.hint": "公開済み組織テンプレートの ID。",
   "flows.actionInput.office.template.org.use.name.hint": "新しいファイル名には既定でテンプレートのタイトルを使います。",
   "flows.actionInput.office.tool.result.id.hint": "Office タスクの送信時に返されたタスク ID。",
-  "flows.actionInput.office.tool.submit.capability.hint": "インストール済みの Office 文書作成、読み取り、編集操作の ID。",
+  "flows.actionInput.office.tool.submit.capability.hint":
+    "インストール済みの Office 文書作成、読み取り、編集操作の ID。",
   "flows.actionInput.office.tool.submit.input.hint": "対象操作の通常の形式で引数を入力します。",
   "flows.actionInput.office.version.current.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.version.snapshot.docVersion.hint": "ドライブのバージョン番号。例として、ファイル承認で確認したバージョン 2 など。",
+  "flows.actionInput.office.version.snapshot.docVersion.hint":
+    "ドライブのバージョン番号。例として、ファイル承認で確認したバージョン 2 など。",
   "flows.actionInput.office.version.snapshot.id.hint": "ファイル一覧から対象ファイルの ID を取得します。",
-  "flows.actionInput.office.version.snapshot.inlineParts.hint": "参照したファイルの内容を独立したコピーに埋め込みます。元ファイルのエクスポート権限が必要です。",
+  "flows.actionInput.office.version.snapshot.inlineParts.hint":
+    "参照したファイルの内容を独立したコピーに埋め込みます。元ファイルのエクスポート権限が必要です。",
   "flows.actionInput.office.version.snapshot.inlineParts.label": "埋め込みファイルを含める",
-  "flows.actionInput.office.version.snapshot.nativeRevision.hint": "生成する Univer ネイティブの共同編集リビジョン番号。",
-  "flows.actionInput.office.version.snapshot.revision.hint": "固定するコンテンツの版、バージョン ID、または collab:<N> を指定します。",
+  "flows.actionInput.office.version.snapshot.nativeRevision.hint":
+    "生成する Univer ネイティブの共同編集リビジョン番号。",
+  "flows.actionInput.office.version.snapshot.revision.hint":
+    "固定するコンテンツの版、バージョン ID、または collab:<N> を指定します。",
   "flows.actionInput.office.worktree.discard.id.hint": "ファイル一覧からドキュメント ID を取得します。",
   "flows.actionInput.office.worktree.discard.worktree.hint": "作業ツリー一覧から作業ツリー ID を取得します。",
   "flows.actionInput.office.worktree.get.id.hint": "ファイル一覧からドキュメント ID を取得します。",
@@ -4813,7 +6074,8 @@ export default {
   "flows.actionInput.office.worktree.open.fresh.hint": "編集中の改訂稿がすでにあれば処理を中止します。",
   "flows.actionInput.office.worktree.open.fresh.label": "新しい作業コピーの作成のみ",
   "flows.actionInput.office.worktree.open.id.hint": "ファイル一覧からドキュメント ID を取得します。",
-  "flows.actionInput.office.worktree.preview.content.hint": "統合後の文書全体も返します。ブックやプレゼンテーションは大きくなる場合があります。",
+  "flows.actionInput.office.worktree.preview.content.hint":
+    "統合後の文書全体も返します。ブックやプレゼンテーションは大きくなる場合があります。",
   "flows.actionInput.office.worktree.preview.id.hint": "ファイル一覧からドキュメント ID を取得します。",
   "flows.actionInput.office.worktree.preview.worktree.hint": "作業ツリー一覧から作業ツリー ID を取得します。",
   "flows.actionInput.office.worktree.review.id.hint": "ファイル一覧からドキュメント ID を取得します。",
@@ -5619,40 +6881,57 @@ export default {
   "flows.actionInput.option.🤔": "考え中 🤔",
   "flows.actionInput.organization.adminscope.list.departmentId.hint": "部署 ID でその部署を含む権限範囲を検索します。",
   "flows.actionInput.organization.adminscope.list.mine.hint": "自分に適用される有効な委任範囲のみを返します。",
-  "flows.actionInput.organization.adminscope.list.principalId.hint": "ユーザー ID またはグループ ID で範囲を絞り込みます。",
+  "flows.actionInput.organization.adminscope.list.principalId.hint":
+    "ユーザー ID またはグループ ID で範囲を絞り込みます。",
   "flows.actionInput.organization.department.get.id.hint": "部署一覧から部署 ID を取得します。",
   "flows.actionInput.organization.department.list.includeArchived.hint": "既定ではアーカイブ済みの部署を除外します。",
-  "flows.actionInput.organization.department.list.parentId.hint": "部署 ID で直属の下位部署のみ、null で最上位部署、省略で全部署を表示します。",
-  "flows.actionInput.organization.department.list.search.hint": "部署名、コード、表示パスで大文字と小文字を区別せずに絞り込みます。",
+  "flows.actionInput.organization.department.list.parentId.hint":
+    "部署 ID で直属の下位部署のみ、null で最上位部署、省略で全部署を表示します。",
+  "flows.actionInput.organization.department.list.search.hint":
+    "部署名、コード、表示パスで大文字と小文字を区別せずに絞り込みます。",
   "flows.actionInput.organization.department.members.id.hint": "メンバーを一覧表示する部署の ID。",
   "flows.actionInput.organization.department.members.includeDescendants.hint": "既定では下位部署のメンバーも含めます。",
-  "flows.actionInput.organization.directory.export.departmentId.hint": "表示可能な部署の ID でエクスポート対象のメンバーを絞り込みます。",
-  "flows.actionInput.organization.directory.export.includeDescendants.hint": "部門で絞り込むと既定で下位部門も含めます。",
-  "flows.actionInput.organization.directory.profile.update.customAttributes.hint": "カスタム ディレクトリ属性のキーと値の組。値が null ならキーを削除します。",
-  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint": "管理者以外のユーザーのディレクトリ検索やカードにこのメンバーを表示するかどうかは、管理者のみ設定できます。",
-  "flows.actionInput.organization.directory.profile.update.location.hint": "オフィスまたは勤務地。空欄か null で消去します。",
+  "flows.actionInput.organization.directory.export.departmentId.hint":
+    "表示可能な部署の ID でエクスポート対象のメンバーを絞り込みます。",
+  "flows.actionInput.organization.directory.export.includeDescendants.hint":
+    "部門で絞り込むと既定で下位部門も含めます。",
+  "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
+    "カスタム ディレクトリ属性のキーと値の組。値が null ならキーを削除します。",
+  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
+    "管理者以外のユーザーのディレクトリ検索やカードにこのメンバーを表示するかどうかは、管理者のみ設定できます。",
+  "flows.actionInput.organization.directory.profile.update.location.hint":
+    "オフィスまたは勤務地。空欄か null で消去します。",
   "flows.actionInput.organization.directory.profile.update.phone.hint": "勤務先の電話番号。空欄か null で消去します。",
-  "flows.actionInput.organization.directory.profile.update.reading.hint": "名前の読みをピンイン、かな、ローマ字で入力します。空欄か null で消去します。",
+  "flows.actionInput.organization.directory.profile.update.reading.hint":
+    "名前の読みをピンイン、かな、ローマ字で入力します。空欄か null で消去します。",
   "flows.actionInput.organization.directory.profile.update.title.hint": "役職。空欄か null で消去します。",
   "flows.actionInput.organization.directory.profile.update.userId.hint": "対象メンバーのユーザー ID。既定は自分です。",
-  "flows.actionInput.organization.group.browse.filter.hint": "検索可能なグループ、参加中のグループ、自分が管理するグループを表示します。",
+  "flows.actionInput.organization.group.browse.filter.hint":
+    "検索可能なグループ、参加中のグループ、自分が管理するグループを表示します。",
   "flows.actionInput.organization.group.browse.filter.option.managed": "自分が管理するグループ",
   "flows.actionInput.organization.group.browse.query.hint": "グループ名、メールアドレス、説明で検索できます。",
-  "flows.actionInput.organization.group.create.avatarPng.hint": "96 × 96 ピクセルの PNG グループ画像を Base64 で指定します。",
+  "flows.actionInput.organization.group.create.avatarPng.hint":
+    "96 × 96 ピクセルの PNG グループ画像を Base64 で指定します。",
   "flows.actionInput.organization.group.create.avatarPng.label": "グループのアイコン",
   "flows.actionInput.organization.group.create.email.hint": "任意のメールアドレス。指定すると略称より優先されます。",
   "flows.actionInput.organization.group.create.initialMembers.label": "初期メンバー",
-  "flows.actionInput.organization.group.create.settings.archiveVisibility.hint": "グループのメッセージ アーカイブを閲覧できる人を選びます。",
-  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint": "共同トレイで担当者の割り当て、状態の追跡、対応メモを有効にします。",
-  "flows.actionInput.organization.group.create.settings.discoverable.hint": "メンバー以外の人が「すべてのグループ」でこのグループを見つけられるかどうか。",
-  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint": "グループのメールアドレスの受信者にメッセージを配信するかどうか。",
+  "flows.actionInput.organization.group.create.settings.archiveVisibility.hint":
+    "グループのメッセージ アーカイブを閲覧できる人を選びます。",
+  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint":
+    "共同トレイで担当者の割り当て、状態の追跡、対応メモを有効にします。",
+  "flows.actionInput.organization.group.create.settings.discoverable.hint":
+    "メンバー以外の人が「すべてのグループ」でこのグループを見つけられるかどうか。",
+  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint":
+    "グループのメールアドレスの受信者にメッセージを配信するかどうか。",
   "flows.actionInput.organization.group.create.settings.joinPolicy.hint": "自由参加、承認制、招待制から選びます。",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.ask": "参加をリクエスト",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.invited_only": "招待された人のみ",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.open": "誰でも参加可能",
-  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint": "審査なし、新規メンバーの投稿のみ審査、全投稿を審査から選びます。",
+  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint":
+    "審査なし、新規メンバーの投稿のみ審査、全投稿を審査から選びます。",
   "flows.actionInput.organization.group.create.settings.postPolicy.hint": "グループに投稿できる人を選びます。",
-  "flows.actionInput.organization.group.create.slug.hint": "メールアドレスを省略した場合、この略称と確認済みドメインから作成します。",
+  "flows.actionInput.organization.group.create.slug.hint":
+    "メールアドレスを省略した場合、この略称と確認済みドメインから作成します。",
   "flows.actionInput.organization.group.create.subscription.label": "メールの配信方法",
   "flows.actionInput.organization.group.create.subscription.option.abridged": "要約版",
   "flows.actionInput.organization.group.create.subscription.option.digest": "ダイジェスト",
@@ -5663,7 +6942,8 @@ export default {
   "flows.actionInput.organization.group.joinrequest.list.id.label": "グループ ID",
   "flows.actionInput.organization.group.leave.id.label": "グループ ID",
   "flows.actionInput.organization.group.member.add.id.label": "グループ ID",
-  "flows.actionInput.organization.group.member.add.role.hint": "オーナー、管理者、メンバーから選びます。既定はメンバーです。",
+  "flows.actionInput.organization.group.member.add.role.hint":
+    "オーナー、管理者、メンバーから選びます。既定はメンバーです。",
   "flows.actionInput.organization.group.member.add.role.label": "メンバーのロール",
   "flows.actionInput.organization.group.member.remove.id.label": "グループ ID",
   "flows.actionInput.organization.group.member.role.set.id.label": "グループ ID",
@@ -5678,45 +6958,65 @@ export default {
   "flows.actionInput.organization.group.preference.update.subscription.option.none": "メールなし",
   "flows.actionInput.organization.group.preference.update.visit.label": "今回のアクセスを記録",
   "flows.actionInput.organization.group.recipients.id.label": "グループ ID",
-  "flows.actionInput.organization.group.settings.update.avatarPng.hint": "96 × 96 ピクセルの PNG 画像を Base64 で指定します。null でカスタム画像を消去し、閲覧可能なメンバーの画像に戻します。",
+  "flows.actionInput.organization.group.settings.update.avatarPng.hint":
+    "96 × 96 ピクセルの PNG 画像を Base64 で指定します。null でカスタム画像を消去し、閲覧可能なメンバーの画像に戻します。",
   "flows.actionInput.organization.group.settings.update.avatarPng.label": "グループのアイコン",
   "flows.actionInput.organization.group.settings.update.id.label": "グループ ID",
-  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint": "グループのメッセージ アーカイブを閲覧できる人を選びます。",
-  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint": "共同トレイで担当者の割り当て、状態の追跡、対応メモを有効にします。",
-  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint": "メンバー以外の人が「すべてのグループ」でこのグループを見つけられるかどうか。",
-  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint": "グループのメールアドレスの受信者にメッセージを配信するかどうか。",
-  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint": "自由参加、承認制、招待制から選びます。",
+  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint":
+    "グループのメッセージ アーカイブを閲覧できる人を選びます。",
+  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint":
+    "共同トレイで担当者の割り当て、状態の追跡、対応メモを有効にします。",
+  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint":
+    "メンバー以外の人が「すべてのグループ」でこのグループを見つけられるかどうか。",
+  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint":
+    "グループのメールアドレスの受信者にメッセージを配信するかどうか。",
+  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint":
+    "自由参加、承認制、招待制から選びます。",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.ask": "参加をリクエスト",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.invited_only": "招待された人のみ",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.open": "誰でも参加可能",
-  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint": "審査なし、新規メンバーの投稿のみ審査、全投稿を審査から選びます。",
+  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint":
+    "審査なし、新規メンバーの投稿のみ審査、全投稿を審査から選びます。",
   "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint": "グループに投稿できる人を選びます。",
-  "flows.actionInput.organization.invitation.enter.destination.id.hint": "参加先の組織内のドキュメントまたは Chat スペース。",
+  "flows.actionInput.organization.invitation.enter.destination.id.hint":
+    "参加先の組織内のドキュメントまたは Chat スペース。",
   "flows.actionInput.organization.member.list.activeOnly.label": "アクティブなメンバーのみ表示",
   "flows.actionInput.organization.member.list.department.label": "部門 ID",
-  "flows.actionInput.organization.member.list.responsibilitiesFor.hint": "メンバー ID で本人と業務・グループ上の責務のみを返します。管理範囲に制限のない管理者専用です。",
+  "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
+    "メンバー ID で本人と業務・グループ上の責務のみを返します。管理範囲に制限のない管理者専用です。",
   "flows.actionInput.organization.member.list.responsibilitiesFor.label": "担当業務を調べるメンバーの ID",
-  "flows.actionInput.organization.orgchart.get.departmentId.hint": "閲覧可能な部署で組織図を絞り込み、責任者と報告系統の起点を表示します。",
-  "flows.actionInput.organization.orgchart.get.userId.hint": "報告系統の中心となるユーザー ID。ユーザーも部署も未指定なら自分です。",
+  "flows.actionInput.organization.orgchart.get.departmentId.hint":
+    "閲覧可能な部署で組織図を絞り込み、責任者と報告系統の起点を表示します。",
+  "flows.actionInput.organization.orgchart.get.userId.hint":
+    "報告系統の中心となるユーザー ID。ユーザーも部署も未指定なら自分です。",
   "flows.actionInput.organization.people.get.ids.hint": "読み取る ID を指定します。",
   "flows.actionInput.organization.people.search.among.hint": "閲覧範囲は広げず、すでにここにいるユーザーを優先します。",
-  "flows.actionInput.organization.people.search.ids.hint": "指定した ID の閲覧可能な項目だけを照合します。空のリストには何も一致しません。",
+  "flows.actionInput.organization.people.search.ids.hint":
+    "指定した ID の閲覧可能な項目だけを照合します。空のリストには何も一致しません。",
   "flows.actionInput.organization.people.search.kinds.hint": "ここで受け付ける対象の種類を選びます。既定はすべてです。",
   "flows.actionInput.organization.people.search.limit.hint": "返す件数の上限です。既定は 20 件です。",
-  "flows.actionInput.organization.people.search.offset.hint": "同じ検索順で指定件数の表示可能な結果を飛ばします。既定は 0 件です。",
-  "flows.actionInput.organization.people.search.query.hint": "空欄なら現在の場所のメンバー、最近の連絡先、ディレクトリの順に表示します。",
-  "flows.actionInput.organization.people.search.recent.hint": "次に最近共同作業したユーザーを新しい順に表示します。閲覧範囲は広がりません。",
+  "flows.actionInput.organization.people.search.offset.hint":
+    "同じ検索順で指定件数の表示可能な結果を飛ばします。既定は 0 件です。",
+  "flows.actionInput.organization.people.search.query.hint":
+    "空欄なら現在の場所のメンバー、最近の連絡先、ディレクトリの順に表示します。",
+  "flows.actionInput.organization.people.search.recent.hint":
+    "次に最近共同作業したユーザーを新しい順に表示します。閲覧範囲は広がりません。",
   "flows.actionInput.organization.people.update.reading.hint": "名前の読み（例 Wang Xiaoming）。空欄で削除します。",
   "flows.actionInput.organization.people.update.userId.hint": "名前の読みを設定するメンバー。既定は自分です。",
   "flows.actionInput.organization.role.get.id.hint": "組織ロールの ID。",
-  "flows.actionInput.organization.role.list.search.hint": "ロール名または説明で大文字と小文字を区別せずに絞り込みます。",
-  "flows.actionInput.organization.role.resolve.departmentId.hint": "対象部署の ID。省略または null で組織のルートの既定値を使います。",
+  "flows.actionInput.organization.role.list.search.hint":
+    "ロール名または説明で大文字と小文字を区別せずに絞り込みます。",
+  "flows.actionInput.organization.role.resolve.departmentId.hint":
+    "対象部署の ID。省略または null で組織のルートの既定値を使います。",
   "flows.actionInput.organization.role.resolve.roleId.hint": "解決する組織ロールの ID。",
   "flows.actionInput.organization.role.resolve.userId.hint": "部署を省略すると、このメンバーの主所属部署を使います。",
-  "flows.actionInput.projects.identity.me.bindingTargets.hint": "指定した閲覧可能なリソースのみ確認します。空のリストでロールのみ、省略すると閲覧可能なすべての関連を取得します。",
+  "flows.actionInput.projects.identity.me.bindingTargets.hint":
+    "指定した閲覧可能なリソースのみ確認します。空のリストでロールのみ、省略すると閲覧可能なすべての関連を取得します。",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "リンクされたリソースを検索",
-  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint": "表示名は任意です。提出時はドライブのファイル名を使用します。",
-  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint": "ドライブのファイル版一覧にある保存番号。",
+  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
+    "表示名は任意です。提出時はドライブのファイル名を使用します。",
+  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint":
+    "ドライブのファイル版一覧にある保存番号。",
   "flows.actionInput.projects.project.bind.communication.item.label": "議事録の項目番号",
   "flows.actionInput.projects.project.create.plan.baselines.label": "タスクの基準計画",
   "flows.actionInput.projects.project.create.plan.criteria.label": "受け入れ基準",
@@ -5730,33 +7030,45 @@ export default {
   "flows.actionInput.projects.project.create.plan.milestones.label": "マイルストーン",
   "flows.actionInput.projects.project.create.plan.objective.label": "プロジェクトの目標",
   "flows.actionInput.projects.project.digest.summarize.label": "ディスカッションの要約を生成",
-  "flows.actionInput.projects.project.get.scheduleZone.hint": "IANA タイムゾーン名を入力します。その時間帯で閲覧可能なタスクと予定の日時を返し、メッセージのプレビューなしでグループチャットの参加者を含めます。",
+  "flows.actionInput.projects.project.get.scheduleZone.hint":
+    "IANA タイムゾーン名を入力します。その時間帯で閲覧可能なタスクと予定の日時を返し、メッセージのプレビューなしでグループチャットの参加者を含めます。",
   "flows.actionInput.projects.project.get.scheduleZone.label": "スケジュールのタイムゾーン",
-  "flows.actionInput.projects.project.get.taskBindingsOnly.hint": "進捗確認では閲覧可能なタスクとその計画参照のみを返し、関連ファイル、メッセージ、予定を除外します。",
+  "flows.actionInput.projects.project.get.taskBindingsOnly.hint":
+    "進捗確認では閲覧可能なタスクとその計画参照のみを返し、関連ファイル、メッセージ、予定を除外します。",
   "flows.actionInput.projects.project.get.taskBindingsOnly.label": "リンクされたタスクのみ読み取る",
-  "flows.actionInput.projects.project.list.cards.hint": "リンク先を開かずにタイトル、概要、日付を返します。プロジェクト候補が有効な場合は候補を優先します。",
+  "flows.actionInput.projects.project.list.cards.hint":
+    "リンク先を開かずにタイトル、概要、日付を返します。プロジェクト候補が有効な場合は候補を優先します。",
   "flows.actionInput.projects.project.list.cards.label": "プロジェクトカードのみ返す",
-  "flows.actionInput.projects.project.list.query.hint": "プロジェクトのタイトルで検索します。通常の候補ではオーナーの表示名でも検索できます。",
-  "flows.actionInput.projects.project.list.recentIds.hint": "プロジェクト ID を最大 6 件入力します。閲覧可能なものを指定順で優先表示します。",
+  "flows.actionInput.projects.project.list.query.hint":
+    "プロジェクトのタイトルで検索します。通常の候補ではオーナーの表示名でも検索できます。",
+  "flows.actionInput.projects.project.list.recentIds.hint":
+    "プロジェクト ID を最大 6 件入力します。閲覧可能なものを指定順で優先表示します。",
   "flows.actionInput.projects.project.list.recentIds.label": "最近使用したプロジェクト",
-  "flows.actionInput.projects.project.list.relatedTo.hint": "プロジェクト ID を入力します。閲覧可能な直接の関連、共有リソース、他の共通参加者のいずれかを持つプロジェクトのみ提案します。",
+  "flows.actionInput.projects.project.list.relatedTo.hint":
+    "プロジェクト ID を入力します。閲覧可能な直接の関連、共有リソース、他の共通参加者のいずれかを持つプロジェクトのみ提案します。",
   "flows.actionInput.projects.project.list.relatedTo.label": "関連プロジェクトを検索",
   "flows.actionInput.projects.project.list.suggest.hint": "プロジェクト選択に必要な概要だけを返します。",
   "flows.actionInput.projects.project.list.suggest.label": "プロジェクトの候補を返す",
-  "flows.actionInput.projects.project.list.suggestionCursor.hint": "同じ絞り込み条件で前ページの nextCursor を渡し、通常のプロジェクト候補を続けて取得します。",
+  "flows.actionInput.projects.project.list.suggestionCursor.hint":
+    "同じ絞り込み条件で前ページの nextCursor を渡し、通常のプロジェクト候補を続けて取得します。",
   "flows.actionInput.projects.project.list.suggestionCursor.label": "次のページの位置",
   "flows.actionInput.projects.project.list.suggestionCursor.updatedAt.label": "最終更新日時",
-  "flows.actionInput.projects.project.list.suggestionOffset.hint": "閲覧可能な一致するプロジェクトを指定件数分スキップします。",
+  "flows.actionInput.projects.project.list.suggestionOffset.hint":
+    "閲覧可能な一致するプロジェクトを指定件数分スキップします。",
   "flows.actionInput.projects.project.list.suggestionOffset.label": "スキップする候補数",
-  "flows.actionInput.projects.project.report.generate.generatedByKind.hint": "旧フローとの互換性のための項目です。実際に使用した生成方法が記録されます。",
+  "flows.actionInput.projects.project.report.generate.generatedByKind.hint":
+    "旧フローとの互換性のための項目です。実際に使用した生成方法が記録されます。",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.model": "AI モデル",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "レポートテンプレート",
-  "flows.actionInput.projects.project.report.generate.purpose.hint": "進捗報告は現在のタスクと承認をまとめます。プロジェクトの振り返りはドキュメント形式のみです。用途と振り返りメモの両方を省略すると概要報告を作成します。",
+  "flows.actionInput.projects.project.report.generate.purpose.hint":
+    "進捗報告は現在のタスクと承認をまとめます。プロジェクトの振り返りはドキュメント形式のみです。用途と振り返りメモの両方を省略すると概要報告を作成します。",
   "flows.actionInput.projects.project.report.generate.purpose.option.progress": "進捗報告",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "プロジェクトの振り返り",
-  "flows.actionInput.projects.project.report.generate.reviewNotes.hint": "プロジェクトの振り返り文書専用です。追加するメモを入力します。空文字列を渡すとメモなしで生成します。",
+  "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
+    "プロジェクトの振り返り文書専用です。追加するメモを入力します。空文字列を渡すとメモなしで生成します。",
   "flows.actionInput.projects.project.report.generate.reviewNotes.label": "振り返りのメモ",
-  "flows.actionInput.projects.project.report.generate.useModel.hint": "オフにするとプロジェクトの記録のみを使用します。モデル未設定時はテンプレートで生成できます。",
+  "flows.actionInput.projects.project.report.generate.useModel.hint":
+    "オフにするとプロジェクトの記録のみを使用します。モデル未設定時はテンプレートで生成できます。",
   "flows.actionInput.projects.project.report.generate.useModel.label": "AI で下書きを生成",
   "flows.actionInput.projects.project.update.plan.baselines.label": "タスクの基準計画",
   "flows.actionInput.projects.project.update.plan.criteria.label": "受け入れ基準",
@@ -5775,31 +7087,42 @@ export default {
   "flows.actionInput.recording.recording.export.object.label": "録画ファイル名",
   "flows.actionInput.recording.recording.export.recording.hint": "録画の詳細、一覧、イベントから録画 ID を取得します。",
   "flows.actionInput.recording.recording.get.recording.hint": "録画の詳細、一覧、イベントから録画 ID を取得します。",
-  "flows.actionInput.recording.recording.list.call.hint": "通話の詳細、通話一覧、会議への参加結果から通話 ID を取得します。",
+  "flows.actionInput.recording.recording.list.call.hint":
+    "通話の詳細、通話一覧、会議への参加結果から通話 ID を取得します。",
   "flows.actionInput.recording.recording.list.limit.hint": "既定で 50 件返します。",
   "flows.actionInput.recording.recording.share.recording.hint": "録画の詳細、一覧、イベントから録画 ID を取得します。",
   "flows.actionInput.recording.recording.share.user.hint": "メンバーのユーザー ID。",
-  "flows.actionInput.recording.recording.start.call.hint": "通話の詳細、通話一覧、会議への参加結果から通話 ID を取得します。",
-  "flows.actionInput.recording.recording.start.mode.hint": "音声のみ録音するか、音声、カメラ映像、共有画面を1本の動画にまとめます。",
+  "flows.actionInput.recording.recording.start.call.hint":
+    "通話の詳細、通話一覧、会議への参加結果から通話 ID を取得します。",
+  "flows.actionInput.recording.recording.start.mode.hint":
+    "音声のみ録音するか、音声、カメラ映像、共有画面を1本の動画にまとめます。",
   "flows.actionInput.recording.recording.start.mode.option.audio": "音声のみ録音",
   "flows.actionInput.recording.recording.start.mode.option.tracks": "動画を録画",
-  "flows.actionInput.recording.recording.start.notes.hint": "会議の主催者向けに文字起こしと出典付きの要約を作成します。",
+  "flows.actionInput.recording.recording.start.notes.hint":
+    "会議の主催者向けに文字起こしと出典付きの要約を作成します。",
   "flows.actionInput.recording.recording.start.notes.label": "議事録を生成",
-  "flows.actionInput.recording.recording.start.oncePerCall.hint": "一度も録音・録画していない通話のみ開始できます。停止済みや削除済みでも録画歴に含みます。",
-  "flows.actionInput.recording.recording.start.quality.hint": "標準画質 720p、高画質 1080p、高精細な画面共有から選びます。",
+  "flows.actionInput.recording.recording.start.oncePerCall.hint":
+    "一度も録音・録画していない通話のみ開始できます。停止済みや削除済みでも録画歴に含みます。",
+  "flows.actionInput.recording.recording.start.quality.hint":
+    "標準画質 720p、高画質 1080p、高精細な画面共有から選びます。",
   "flows.actionInput.recording.recording.start.quality.option.high": "高画質（1080p）",
   "flows.actionInput.recording.recording.start.quality.option.standard": "標準（720p）",
-  "flows.actionInput.recording.recording.start.upgradeRecording.hint": "動画録画モードを選び、進行中の録音 ID を指定します。これまでの音声を残し、今から映像を追加します。",
+  "flows.actionInput.recording.recording.start.upgradeRecording.hint":
+    "動画録画モードを選び、進行中の録音 ID を指定します。これまでの音声を残し、今から映像を追加します。",
   "flows.actionInput.recording.recording.start.upgradeRecording.label": "映像を追加する録音の ID",
-  "flows.actionInput.recording.recording.stop.call.hint": "通話の詳細、通話一覧、会議への参加結果から通話 ID を取得します。",
+  "flows.actionInput.recording.recording.stop.call.hint":
+    "通話の詳細、通話一覧、会議への参加結果から通話 ID を取得します。",
   "flows.actionInput.region.residency.check.action.hint": "現地での保存、処理、外部への送信から選びます。",
   "flows.actionInput.region.residency.check.action.label": "データ操作",
-  "flows.actionInput.region.residency.check.departmentId.hint": "部署または組織部門の ID でデータ リージョンの継承を確認します。",
+  "flows.actionInput.region.residency.check.departmentId.hint":
+    "部署または組織部門の ID でデータ リージョンの継承を確認します。",
   "flows.actionInput.region.residency.check.destination.hint": "送信先のホスト名（例 api.example.com）。",
-  "flows.actionInput.region.residency.check.region.hint": "リージョンを指定します。保存・処理で省略すると現在のデプロイ先になります。",
+  "flows.actionInput.region.residency.check.region.hint":
+    "リージョンを指定します。保存・処理で省略すると現在のデプロイ先になります。",
   "flows.actionInput.rtc.call.end.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
   "flows.actionInput.rtc.call.get.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
-  "flows.actionInput.rtc.call.get.stage.hint": "参加者はステージ関連のメンバー、挙手、閲覧可能な参加リクエストだけを取得できます。既定は全員の一覧です。",
+  "flows.actionInput.rtc.call.get.stage.hint":
+    "参加者はステージ関連のメンバー、挙手、閲覧可能な参加リクエストだけを取得できます。既定は全員の一覧です。",
   "flows.actionInput.rtc.call.leave.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
   "flows.actionInput.rtc.call.leave.endpoint.hint": "通話から退出する端末。既定は自分の全端末です。",
   "flows.actionInput.rtc.call.leave.endpoint.label": "通話から退出するデバイス",
@@ -5807,81 +7130,119 @@ export default {
   "flows.actionInput.rtc.call.update.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
   "flows.actionInput.rtc.hand.lower.call.hint": "発信元アプリまたは着信通知から得た通話 ID。",
   "flows.actionInput.rtc.hand.lower.hands.item.user.hint": "現在の通話参加者一覧にある参加者のユーザー ID。",
-  "flows.actionInput.rtc.network.check.policy.hint": "ICE 転送ポリシーを指定できます。リレーを選ぶとポート 443 のみ開いたネットワークをテストできます。",
-  "flows.actionInput.rtc.participant.admit.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
+  "flows.actionInput.rtc.network.check.policy.hint":
+    "ICE 転送ポリシーを指定できます。リレーを選ぶとポート 443 のみ開いたネットワークをテストできます。",
+  "flows.actionInput.rtc.participant.admit.call.hint":
+    "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
   "flows.actionInput.rtc.participant.admit.participant.hint": "通話の詳細から参加者 ID を取得します。",
-  "flows.actionInput.rtc.participant.hand.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
+  "flows.actionInput.rtc.participant.hand.call.hint":
+    "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
   "flows.actionInput.rtc.participant.hand.raised.hint": "「はい」で挙手し、「いいえ」で手を下げます。",
-  "flows.actionInput.rtc.participant.remove.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
+  "flows.actionInput.rtc.participant.remove.call.hint":
+    "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
   "flows.actionInput.rtc.participant.remove.participant.hint": "通話の詳細から参加者 ID を取得します。",
-  "flows.actionInput.rtc.participant.restrict.call.hint": "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
+  "flows.actionInput.rtc.participant.restrict.call.hint":
+    "通話一覧、着信通知、イベント、発信元アプリから通話 ID を取得します。",
   "flows.actionInput.rtc.participant.restrict.participant.hint": "通話の詳細から参加者 ID を取得します。",
-  "flows.actionInput.rtc.participant.restrict.reason.hint": "ミュートした理由（背景の雑音など）を本人にだけ伝えられます。",
+  "flows.actionInput.rtc.participant.restrict.reason.hint":
+    "ミュートした理由（背景の雑音など）を本人にだけ伝えられます。",
   "flows.actionInput.sites.analytics.get.days.hint": "UTC の暦日でさかのぼります。既定は30日です。",
   "flows.actionInput.sites.analytics.get.site.hint": "サイト一覧または作成結果からサイト ID を取得します。",
-  "flows.actionInput.sites.binding.cell.read.binding.hint": "承認済みセル連携の名前、ID またはエンコードした unitId:sheetId:A1 参照。",
+  "flows.actionInput.sites.binding.cell.read.binding.hint":
+    "承認済みセル連携の名前、ID またはエンコードした unitId:sheetId:A1 参照。",
   "flows.actionInput.sites.binding.cell.read.site.hint": "サイト一覧からサイト ID を取得します。",
-  "flows.actionInput.sites.binding.cell.read.version.hint": "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
-  "flows.actionInput.sites.binding.cell.write.binding.hint": "承認済みセル連携の名前、ID またはエンコードした unitId:sheetId:A1 参照。",
+  "flows.actionInput.sites.binding.cell.read.version.hint":
+    "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
+  "flows.actionInput.sites.binding.cell.write.binding.hint":
+    "承認済みセル連携の名前、ID またはエンコードした unitId:sheetId:A1 参照。",
   "flows.actionInput.sites.binding.cell.write.site.hint": "サイト一覧からサイト ID を取得します。",
-  "flows.actionInput.sites.binding.cell.write.version.hint": "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
+  "flows.actionInput.sites.binding.cell.write.version.hint":
+    "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
   "flows.actionInput.sites.binding.describe.site.hint": "サイト一覧からサイト ID を取得します。",
-  "flows.actionInput.sites.binding.describe.version.hint": "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
-  "flows.actionInput.sites.binding.export.binding.hint": "ページで宣言した連携名か、サイトの連携詳細にある ID を入力します。",
-  "flows.actionInput.sites.binding.export.fields.hint": "見出しで表示項目を選びます。既定はすべてです。非表示の項目は選べません。",
-  "flows.actionInput.sites.binding.export.filters.hint": "レコードは表示項目のすべての絞り込み条件を満たす必要があります。",
+  "flows.actionInput.sites.binding.describe.version.hint":
+    "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
+  "flows.actionInput.sites.binding.export.binding.hint":
+    "ページで宣言した連携名か、サイトの連携詳細にある ID を入力します。",
+  "flows.actionInput.sites.binding.export.fields.hint":
+    "見出しで表示項目を選びます。既定はすべてです。非表示の項目は選べません。",
+  "flows.actionInput.sites.binding.export.filters.hint":
+    "レコードは表示項目のすべての絞り込み条件を満たす必要があります。",
   "flows.actionInput.sites.binding.export.site.hint": "サイト一覧からサイト ID を取得します。",
   "flows.actionInput.sites.binding.export.sort.direction.hint": "既定は昇順です。",
   "flows.actionInput.sites.binding.export.sort.hint": "並べ替えに使う表示項目を選択します。",
-  "flows.actionInput.sites.binding.export.version.hint": "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
+  "flows.actionInput.sites.binding.export.version.hint":
+    "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
   "flows.actionInput.sites.binding.list.site.hint": "サイト一覧からサイト ID を取得します。",
   "flows.actionInput.sites.binding.list.version.hint": "既定では最新の下書きを使用します。",
-  "flows.actionInput.sites.binding.mutate.binding.hint": "ページで宣言した連携名か、サイトの連携詳細にある ID を入力します。",
+  "flows.actionInput.sites.binding.mutate.binding.hint":
+    "ページで宣言した連携名か、サイトの連携詳細にある ID を入力します。",
   "flows.actionInput.sites.binding.mutate.operation.hint": "最後のレコードの後に 1 件追加します。",
   "flows.actionInput.sites.binding.mutate.site.hint": "サイト一覧からサイト ID を取得します。",
-  "flows.actionInput.sites.binding.mutate.submission.hint": "ID は英数字、ハイフン、下線の 8～100 文字です。再試行時は同じ ID、新規レコードには新しい ID を使います。",
+  "flows.actionInput.sites.binding.mutate.submission.hint":
+    "ID は英数字、ハイフン、下線の 8～100 文字です。再試行時は同じ ID、新規レコードには新しい ID を使います。",
   "flows.actionInput.sites.binding.mutate.values.hint": "見出しごとに文字列、数値または真偽値を入力します。",
-  "flows.actionInput.sites.binding.mutate.version.hint": "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
-  "flows.actionInput.sites.binding.query.binding.hint": "ページで宣言した連携名か、サイトの連携詳細にある ID を入力します。",
-  "flows.actionInput.sites.binding.query.fields.hint": "見出しで表示項目を選びます。既定はすべてです。非表示の項目は選べません。",
-  "flows.actionInput.sites.binding.query.filters.hint": "レコードは表示項目のすべての絞り込み条件を満たす必要があります。",
+  "flows.actionInput.sites.binding.mutate.version.hint":
+    "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
+  "flows.actionInput.sites.binding.query.binding.hint":
+    "ページで宣言した連携名か、サイトの連携詳細にある ID を入力します。",
+  "flows.actionInput.sites.binding.query.fields.hint":
+    "見出しで表示項目を選びます。既定はすべてです。非表示の項目は選べません。",
+  "flows.actionInput.sites.binding.query.filters.hint":
+    "レコードは表示項目のすべての絞り込み条件を満たす必要があります。",
   "flows.actionInput.sites.binding.query.page.hint": "ページ番号は 1 から始まり、既定は最初のページです。",
   "flows.actionInput.sites.binding.query.pageSize.hint": "既定は 1 ページ 50 件です。",
   "flows.actionInput.sites.binding.query.site.hint": "サイト一覧からサイト ID を取得します。",
   "flows.actionInput.sites.binding.query.sort.direction.hint": "既定は昇順です。",
   "flows.actionInput.sites.binding.query.sort.hint": "並べ替えに使う表示項目を選択します。",
-  "flows.actionInput.sites.binding.query.version.hint": "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
-  "flows.actionInput.sites.binding.try.binding.hint": "ページで宣言した連携名か、サイトの連携詳細にある ID を入力します。",
+  "flows.actionInput.sites.binding.query.version.hint":
+    "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
+  "flows.actionInput.sites.binding.try.binding.hint":
+    "ページで宣言した連携名か、サイトの連携詳細にある ID を入力します。",
   "flows.actionInput.sites.binding.try.site.hint": "サイト一覧からサイト ID を取得します。",
-  "flows.actionInput.sites.binding.try.values.hint": "フォームで設定できる文字列、数値または真偽値を見出しごとに試します。",
-  "flows.actionInput.sites.binding.try.version.hint": "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
+  "flows.actionInput.sites.binding.try.values.hint":
+    "フォームで設定できる文字列、数値または真偽値を見出しごとに試します。",
+  "flows.actionInput.sites.binding.try.version.hint":
+    "編集者と公開担当者は下書きの版を指定できます。既定は現在の公開版です。",
   "flows.actionInput.sites.binding.validate.site.hint": "サイト一覧からサイト ID を取得します。",
   "flows.actionInput.sites.binding.validate.version.hint": "既定では最新の下書きを使用します。",
   "flows.actionInput.sites.draft.update.baseVersion.hint": "変更元の下書きの版を入力します。",
-  "flows.actionInput.sites.draft.update.files.hint": "新しい下書きの全ファイルを指定します。記載のないファイルは削除されます。",
-  "flows.actionInput.sites.draft.update.files.item.content.hint": "ファイルのテキストか、Base64 を選んだ場合はエンコード済みの内容を入力します。",
-  "flows.actionInput.sites.draft.update.files.item.driveFile.hint": "ドライブの画像、動画、音声を選択します。下書きの変更時もその版を保持します。",
-  "flows.actionInput.sites.draft.update.files.item.encoding.hint": "テキストは既定で UTF-8、メディア以外のバイナリは Base64 です。",
+  "flows.actionInput.sites.draft.update.files.hint":
+    "新しい下書きの全ファイルを指定します。記載のないファイルは削除されます。",
+  "flows.actionInput.sites.draft.update.files.item.content.hint":
+    "ファイルのテキストか、Base64 を選んだ場合はエンコード済みの内容を入力します。",
+  "flows.actionInput.sites.draft.update.files.item.driveFile.hint":
+    "ドライブの画像、動画、音声を選択します。下書きの変更時もその版を保持します。",
+  "flows.actionInput.sites.draft.update.files.item.encoding.hint":
+    "テキストは既定で UTF-8、メディア以外のバイナリは Base64 です。",
   "flows.actionInput.sites.draft.update.files.item.path.hint": "index.html などのサイト内相対パスを入力します。",
-  "flows.actionInput.sites.draft.update.files.item.sha256.hint": "送信時にドライブのファイル内容が完全に一致する必要があります。",
+  "flows.actionInput.sites.draft.update.files.item.sha256.hint":
+    "送信時にドライブのファイル内容が完全に一致する必要があります。",
   "flows.actionInput.sites.draft.update.put.hint": "追加または置換するファイル。",
-  "flows.actionInput.sites.draft.update.put.item.content.hint": "ファイルのテキストか、Base64 を選んだ場合はエンコード済みの内容を入力します。",
-  "flows.actionInput.sites.draft.update.put.item.driveFile.hint": "ドライブの画像、動画、音声を選択します。下書きの変更時もその版を保持します。",
-  "flows.actionInput.sites.draft.update.put.item.encoding.hint": "テキストは既定で UTF-8、メディア以外のバイナリは Base64 です。",
+  "flows.actionInput.sites.draft.update.put.item.content.hint":
+    "ファイルのテキストか、Base64 を選んだ場合はエンコード済みの内容を入力します。",
+  "flows.actionInput.sites.draft.update.put.item.driveFile.hint":
+    "ドライブの画像、動画、音声を選択します。下書きの変更時もその版を保持します。",
+  "flows.actionInput.sites.draft.update.put.item.encoding.hint":
+    "テキストは既定で UTF-8、メディア以外のバイナリは Base64 です。",
   "flows.actionInput.sites.draft.update.put.item.path.hint": "index.html などのサイト内相対パスを入力します。",
-  "flows.actionInput.sites.draft.update.put.item.sha256.hint": "送信時にドライブのファイル内容が完全に一致する必要があります。",
+  "flows.actionInput.sites.draft.update.put.item.sha256.hint":
+    "送信時にドライブのファイル内容が完全に一致する必要があります。",
   "flows.actionInput.sites.draft.update.remove.hint": "削除するファイルのパス。",
   "flows.actionInput.sites.draft.update.settings.hint": "この版のサイトの表示方法を設定します。",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "対応言語から選択します。",
-  "flows.actionInput.sites.draft.update.settings.languages.hint": "訪問者の選択、言語設定、既定言語の順に決定します。prefix は言語別フォルダを使い、ページがなければ既定言語に戻ります。single は全言語でページを共有します。null で宣言を解除します。",
+  "flows.actionInput.sites.draft.update.settings.languages.hint":
+    "訪問者の選択、言語設定、既定言語の順に決定します。prefix は言語別フォルダを使い、ページがなければ既定言語に戻ります。single は全言語でページを共有します。null で宣言を解除します。",
   "flows.actionInput.sites.draft.update.settings.languages.supported.hint": "en-US、fr-FR、ar-SA などの BCP 47 タグ。",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "サイト内のファイルパスまたは HTTPS アドレス。",
-  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint": "ページパス、HTTPS アドレス、またはワークスペースのリソースの種類と ID。",
-  "flows.actionInput.sites.draft.update.settings.theme.hint": "テーマ名を指定し、色（#rrggbb）とフォントを変更できます。",
+  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
+    "ページパス、HTTPS アドレス、またはワークスペースのリソースの種類と ID。",
+  "flows.actionInput.sites.draft.update.settings.theme.hint":
+    "テーマ名を指定し、色（#rrggbb）とフォントを変更できます。",
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "メインカラー",
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "文字色",
   "flows.actionInput.sites.draft.update.site.hint": "サイト一覧または作成結果からサイト ID を取得します。",
-  "flows.actionInput.sites.draft.update.upload.hint": "ドライブにアップロードした UTF-8 ファイルの ID。各行の JSON ファイル記述子で下書きファイルを置き換えます。",
+  "flows.actionInput.sites.draft.update.upload.hint":
+    "ドライブにアップロードした UTF-8 ファイルの ID。各行の JSON ファイル記述子で下書きファイルを置き換えます。",
   "flows.actionInput.sites.draft.versions.limit.hint": "既定は最大 50 件です。",
   "flows.actionInput.sites.draft.versions.site.hint": "サイト一覧または作成結果からサイト ID を取得します。",
   "flows.actionInput.sites.file.read.site.hint": "サイト一覧または作成結果からサイト ID を取得します。",
@@ -5890,15 +7251,21 @@ export default {
   "flows.actionInput.sites.part.read.start.hint": "同じ版のページの読み取り時に返された開始オフセット。",
   "flows.actionInput.sites.part.replace.site.hint": "サイト一覧または作成結果からサイト ID を取得します。",
   "flows.actionInput.sites.part.replace.start.hint": "同じ版のページの読み取り時に返された開始オフセット。",
-  "flows.actionInput.sites.preview.create.publication.hint": "公開担当者にメディアの版と公開対象を表示し、今回の確認内容だけに有効な公開トークンを発行します。",
+  "flows.actionInput.sites.preview.create.publication.hint":
+    "公開担当者にメディアの版と公開対象を表示し、今回の確認内容だけに有効な公開トークンを発行します。",
   "flows.actionInput.sites.preview.create.site.hint": "サイト一覧または作成結果からサイト ID を取得します。",
   "flows.actionInput.sites.preview.create.version.hint": "既定では最新の下書きを使用します。",
-  "flows.actionInput.sites.project.create.files.hint": "初稿ファイルを指定します。トップは index.html。入力セルと計算結果は個別に、ライブリストは同じ名前で連携します。",
-  "flows.actionInput.sites.project.create.files.item.content.hint": "ファイルのテキストか、Base64 を選んだ場合はエンコード済みの内容を入力します。",
-  "flows.actionInput.sites.project.create.files.item.driveFile.hint": "ドライブの画像、動画、音声を選択します。下書きの変更時もその版を保持します。",
-  "flows.actionInput.sites.project.create.files.item.encoding.hint": "テキストは既定で UTF-8、メディア以外のバイナリは Base64 です。",
+  "flows.actionInput.sites.project.create.files.hint":
+    "初稿ファイルを指定します。トップは index.html。入力セルと計算結果は個別に、ライブリストは同じ名前で連携します。",
+  "flows.actionInput.sites.project.create.files.item.content.hint":
+    "ファイルのテキストか、Base64 を選んだ場合はエンコード済みの内容を入力します。",
+  "flows.actionInput.sites.project.create.files.item.driveFile.hint":
+    "ドライブの画像、動画、音声を選択します。下書きの変更時もその版を保持します。",
+  "flows.actionInput.sites.project.create.files.item.encoding.hint":
+    "テキストは既定で UTF-8、メディア以外のバイナリは Base64 です。",
   "flows.actionInput.sites.project.create.files.item.path.hint": "index.html などのサイト内相対パスを入力します。",
-  "flows.actionInput.sites.project.create.files.item.sha256.hint": "送信時にドライブのファイル内容が完全に一致する必要があります。",
+  "flows.actionInput.sites.project.create.files.item.sha256.hint":
+    "送信時にドライブのファイル内容が完全に一致する必要があります。",
   "flows.actionInput.sites.project.create.folder.hint": "サイト作成先のフォルダ。既定はマイファイルのルートです。",
   "flows.actionInput.sites.project.create.name.hint": "サイト名を入力します。",
   "flows.actionInput.sites.project.create.template.hint": "ファイル未指定時のテンプレート。既定は空白です。",
@@ -5926,34 +7293,52 @@ export default {
   "flows.actionInput.sites.project.update.address.hint": "公開アドレス名には英小文字、数字、ハイフンのみ使えます。",
   "flows.actionInput.sites.project.update.analyticsId.hint": "外部解析の測定 ID。null で解除します。",
   "flows.actionInput.sites.project.update.announcementBanner.hint": "公開サイト上部のお知らせ。null で解除します。",
-  "flows.actionInput.sites.project.update.customDomain.hint": "カスタムホスト名（例 docs.example.com）。null で解除します。",
+  "flows.actionInput.sites.project.update.customDomain.hint":
+    "カスタムホスト名（例 docs.example.com）。null で解除します。",
   "flows.actionInput.sites.project.update.editorsPublish.hint": "下書きの編集者に公開と版の復元を許可するかどうか。",
-  "flows.actionInput.sites.project.update.publicAccess.hint": "リンクがあればログインなしで閲覧できます。組織で一般公開を有効にする必要があります。",
+  "flows.actionInput.sites.project.update.publicAccess.hint":
+    "リンクがあればログインなしで閲覧できます。組織で一般公開を有効にする必要があります。",
   "flows.actionInput.sites.project.update.searchIndexing.hint": "公開サイトの検索エンジンへの登録を許可するかどうか。",
   "flows.actionInput.sites.project.update.site.hint": "サイト一覧または作成結果からサイト ID を取得します。",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "提案 ID を入力します。",
-  "flows.actionInput.sites.proposal.create.content.allow.hint": "シート所有者がコピーを許可した人にレコードのダウンロードを許可するかどうか。",
-  "flows.actionInput.sites.proposal.create.content.direction.hint": "入力セルとレコード追加フォームには readwrite、数式結果には read を使います。",
+  "flows.actionInput.sites.proposal.create.content.allow.hint":
+    "シート所有者がコピーを許可した人にレコードのダウンロードを許可するかどうか。",
+  "flows.actionInput.sites.proposal.create.content.direction.hint":
+    "入力セルとレコード追加フォームには readwrite、数式結果には read を使います。",
   "flows.actionInput.sites.proposal.create.content.direction.label": "読み書きモード",
-  "flows.actionInput.sites.proposal.create.content.fields.hint": "既定では全列をテキスト表示します。列を選ぶ場合は先頭行の見出しを原文のまま指定します。",
+  "flows.actionInput.sites.proposal.create.content.fields.hint":
+    "既定では全列をテキスト表示します。列を選ぶ場合は先頭行の見出しを原文のまま指定します。",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "選択できる値を入力します。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint": "追加時にサーバーが送信者または日時を記録します。ページ側では設定できません。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint": "見出しで項目を識別するため、列を挿入、移動しても有効です。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
+    "追加時にサーバーが送信者または日時を記録します。ページ側では設定できません。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint":
+    "見出しで項目を識別するため、列を挿入、移動しても有効です。",
   "flows.actionInput.sites.proposal.create.content.fields.item.required.hint": "レコードで必須の項目かどうか。",
   "flows.actionInput.sites.proposal.create.content.fields.item.type.hint": "既定はテキストです。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint": "既定ではリストとダウンロードに含めます。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint": "フォームから設定できるかどうか。追加時は既定で許可します。",
-  "flows.actionInput.sites.proposal.create.content.hint": "名前、元ファイル、シート、対象セルまたは範囲を含む連携オブジェクトを指定します。入力に readwrite、各数式結果に read を使います。",
-  "flows.actionInput.sites.proposal.create.content.items.item.target.hint": "ページパス、HTTPS アドレス、またはワークスペースのリソースの種類と ID。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint":
+    "既定ではリストとダウンロードに含めます。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint":
+    "フォームから設定できるかどうか。追加時は既定で許可します。",
+  "flows.actionInput.sites.proposal.create.content.hint":
+    "名前、元ファイル、シート、対象セルまたは範囲を含む連携オブジェクトを指定します。入力に readwrite、各数式結果に read を使います。",
+  "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
+    "ページパス、HTTPS アドレス、またはワークスペースのリソースの種類と ID。",
   "flows.actionInput.sites.proposal.create.content.items.label": "ナビゲーション項目一覧",
   "flows.actionInput.sites.proposal.create.content.logo.hint": "サイト内のファイルパスまたは HTTPS アドレス。",
-  "flows.actionInput.sites.proposal.create.content.name.hint": "サイト内で一意の連携名。リスト名は英小文字、数字、ハイフンのみ。単一値にはエンコード済みセル参照も使えます。",
-  "flows.actionInput.sites.proposal.create.content.operations.hint": "既存セルの表示・編集、レコード一覧の表示、行追加から選びます。",
-  "flows.actionInput.sites.proposal.create.content.sheet.hint": "範囲一覧のシート ID。範囲で対象を選ぶ場合は省略できます。",
-  "flows.actionInput.sites.proposal.create.content.source.hint": "ファイル一覧からスプレッドシートのファイル ID を取得します。",
-  "flows.actionInput.sites.proposal.create.content.target.cell.hint": "B2 などの単一の A1 アドレスと固定シート ID を指定します。readwrite は編集可能な入力セルのみです。",
-  "flows.actionInput.sites.proposal.create.content.target.hint": "セルにはアドレスと固定シート ID を指定します。レコードには名前付き範囲かテーブルの ID、または範囲アドレス、シート名、別名を指定し、行挿入に追従する名前付き範囲を作れます。",
-  "flows.actionInput.sites.proposal.create.content.theme.hint": "テーマ名を指定し、色（#rrggbb）とフォントを変更できます。",
+  "flows.actionInput.sites.proposal.create.content.name.hint":
+    "サイト内で一意の連携名。リスト名は英小文字、数字、ハイフンのみ。単一値にはエンコード済みセル参照も使えます。",
+  "flows.actionInput.sites.proposal.create.content.operations.hint":
+    "既存セルの表示・編集、レコード一覧の表示、行追加から選びます。",
+  "flows.actionInput.sites.proposal.create.content.sheet.hint":
+    "範囲一覧のシート ID。範囲で対象を選ぶ場合は省略できます。",
+  "flows.actionInput.sites.proposal.create.content.source.hint":
+    "ファイル一覧からスプレッドシートのファイル ID を取得します。",
+  "flows.actionInput.sites.proposal.create.content.target.cell.hint":
+    "B2 などの単一の A1 アドレスと固定シート ID を指定します。readwrite は編集可能な入力セルのみです。",
+  "flows.actionInput.sites.proposal.create.content.target.hint":
+    "セルにはアドレスと固定シート ID を指定します。レコードには名前付き範囲かテーブルの ID、または範囲アドレス、シート名、別名を指定し、行挿入に追従する名前付き範囲を作れます。",
+  "flows.actionInput.sites.proposal.create.content.theme.hint":
+    "テーマ名を指定し、色（#rrggbb）とフォントを変更できます。",
   "flows.actionInput.sites.proposal.create.content.theme.primary.label": "メインカラー",
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "文字色",
   "flows.actionInput.sites.proposal.create.note.hint": "決定者に理由を説明します。",
@@ -5962,9 +7347,12 @@ export default {
   "flows.actionInput.sites.proposal.list.state.option.open": "審査待ち",
   "flows.actionInput.sites.proposal.reject.proposal.hint": "提案 ID を入力します。",
   "flows.actionInput.sites.release.list.site.hint": "サイト一覧または作成結果からサイト ID を取得します。",
-  "flows.actionInput.sites.release.publish.address.hint": "既定では現在の公開アドレス名を使うか、サイト名から生成します。",
-  "flows.actionInput.sites.release.publish.confirmRepair.hint": "連携の修復が必要でも公開します。修復するまで訪問者には該当部分が利用不可と表示されます。",
-  "flows.actionInput.sites.release.publish.review.hint": "公開プレビューのトークンを使います。版、メディア、公開対象が変わった場合は再プレビューが必要です。",
+  "flows.actionInput.sites.release.publish.address.hint":
+    "既定では現在の公開アドレス名を使うか、サイト名から生成します。",
+  "flows.actionInput.sites.release.publish.confirmRepair.hint":
+    "連携の修復が必要でも公開します。修復するまで訪問者には該当部分が利用不可と表示されます。",
+  "flows.actionInput.sites.release.publish.review.hint":
+    "公開プレビューのトークンを使います。版、メディア、公開対象が変わった場合は再プレビューが必要です。",
   "flows.actionInput.sites.release.publish.site.hint": "サイト一覧または作成結果からサイト ID を取得します。",
   "flows.actionInput.sites.release.publish.version.hint": "既定では最新の下書きを公開します。",
   "flows.actionInput.sites.release.restore.release.hint": "再公開する版の ID。",
@@ -5977,37 +7365,47 @@ export default {
   "flows.actionInput.todos.item.complete.skip.hint": "今回のみスキップし、他の回は変更しません。",
   "flows.actionInput.todos.item.complete.steps.hint": "未完了のステップも完了するか、そのままにするか選びます。",
   "flows.actionInput.todos.item.complete.steps.option.complete": "すべてのステップも完了する",
-  "flows.actionInput.todos.item.confirm.due.hint": "固定日または現地日時（例 2026-11-27T17:00）。null で期限を解除します。",
+  "flows.actionInput.todos.item.confirm.due.hint":
+    "固定日または現地日時（例 2026-11-27T17:00）。null で期限を解除します。",
   "flows.actionInput.todos.item.confirm.dueTimeZone.hint": "既定は自分のタイムゾーンです。日付のみなら不要です。",
-  "flows.actionInput.todos.item.confirm.expectedVersion.hint": "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
+  "flows.actionInput.todos.item.confirm.expectedVersion.hint":
+    "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
   "flows.actionInput.todos.item.confirm.item.hint": "タスク一覧からタスク ID を取得します。",
   "flows.actionInput.todos.item.confirm.list.hint": "タスクリスト一覧からリスト ID を取得します。",
   "flows.actionInput.todos.item.confirm.message.hint": "他に出典がない場合に戻る、タスクカード付きのメッセージ。",
   "flows.actionInput.todos.item.confirm.title.hint": "タスクを 1 行で説明します。",
-  "flows.actionInput.todos.item.create.busy.hint": "予定枠の既定は共有プロジェクトのタスクでは空き、その他は予定ありです。",
-  "flows.actionInput.todos.item.create.due.hint": "固定日または現地日時（例 2026-11-27T17:00）。null で期限を解除します。",
+  "flows.actionInput.todos.item.create.busy.hint":
+    "予定枠の既定は共有プロジェクトのタスクでは空き、その他は予定ありです。",
+  "flows.actionInput.todos.item.create.due.hint":
+    "固定日または現地日時（例 2026-11-27T17:00）。null で期限を解除します。",
   "flows.actionInput.todos.item.create.dueTimeZone.hint": "既定は自分のタイムゾーンです。日付のみなら不要です。",
   "flows.actionInput.todos.item.create.list.hint": "既定は「自分のタスク」、サブステップは親と同じリストです。",
   "flows.actionInput.todos.item.create.notes.hint": "タスクの詳細を追加します。",
   "flows.actionInput.todos.item.create.parent.hint": "親タスクを選びます。サブステップは 1 階層のみです。",
   "flows.actionInput.todos.item.create.planned.end.hint": "終了時刻は開始時刻より後にします。",
-  "flows.actionInput.todos.item.create.planned.hint": "カレンダーの作業予定枠は期限と連動しません。null で枠を解除します。",
+  "flows.actionInput.todos.item.create.planned.hint":
+    "カレンダーの作業予定枠は期限と連動しません。null で枠を解除します。",
   "flows.actionInput.todos.item.create.planned.start.hint": "現地の開始日時（例 2026-11-26T14:00）。",
   "flows.actionInput.todos.item.create.planned.timeZone.hint": "開始と終了のタイムゾーン。既定は自分の設定です。",
-  "flows.actionInput.todos.item.create.projectAssignee.hint": "この共有タスクを担当するプロジェクトメンバーの ID を入力します。",
+  "flows.actionInput.todos.item.create.projectAssignee.hint":
+    "この共有タスクを担当するプロジェクトメンバーの ID を入力します。",
   "flows.actionInput.todos.item.create.projectAssignee.label": "プロジェクトタスクの担当者",
   "flows.actionInput.todos.item.create.proposed.hint": "提案されたタスクは所有者の確認後に有効になります。",
   "flows.actionInput.todos.item.create.related.hint": "追加した関係者は閲覧、フォローでき、通知を受け取ります。",
-  "flows.actionInput.todos.item.create.repeat.hint": "期限日からの RRULE。UNTIL または COUNT で終了を指定し、null で繰り返しを解除します。",
+  "flows.actionInput.todos.item.create.repeat.hint":
+    "期限日からの RRULE。UNTIL または COUNT で終了を指定し、null で繰り返しを解除します。",
   "flows.actionInput.todos.item.create.source.anchor.at.hint": "録画内の時点（ミリ秒）。",
   "flows.actionInput.todos.item.create.source.anchor.hint": "議事録のアクション項目など、リソース内の位置。",
-  "flows.actionInput.todos.item.create.source.anchor.thread.hint": "元のメッセージが返信の場合はスレッドの先頭メッセージ。",
-  "flows.actionInput.todos.item.create.source.hint": "ファイル、議事録、メッセージへの参照を保持します。閲覧には元のアクセス権が必要です。",
+  "flows.actionInput.todos.item.create.source.anchor.thread.hint":
+    "元のメッセージが返信の場合はスレッドの先頭メッセージ。",
+  "flows.actionInput.todos.item.create.source.hint":
+    "ファイル、議事録、メッセージへの参照を保持します。閲覧には元のアクセス権が必要です。",
   "flows.actionInput.todos.item.create.source.id.hint": "リソース ID を入力します。",
   "flows.actionInput.todos.item.create.source.type.hint": "リソースの種類を入力します（例：drive.file）。",
   "flows.actionInput.todos.item.create.starred.hint": "既定では作成時にスターを付けません。",
   "flows.actionInput.todos.item.create.title.hint": "タスクを 1 行で説明します。",
-  "flows.actionInput.todos.item.delegate.expectedVersion.hint": "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
+  "flows.actionInput.todos.item.delegate.expectedVersion.hint":
+    "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
   "flows.actionInput.todos.item.delegate.instruction.hint": "タスクの詳細を追加します。",
   "flows.actionInput.todos.item.delegate.item.hint": "タスク一覧からタスク ID を取得します。",
   "flows.actionInput.todos.item.delete.item.hint": "タスク一覧からタスク ID を取得します。",
@@ -6017,14 +7415,19 @@ export default {
   "flows.actionInput.todos.item.follow.message.hint": "他に出典がない場合に戻る、タスクカード付きのメッセージ。",
   "flows.actionInput.todos.item.get.item.hint": "タスク一覧からタスク ID を取得します。",
   "flows.actionInput.todos.item.get.timeZone.hint": "期限超過を判定するタイムゾーン。",
-  "flows.actionInput.todos.item.list.from.hint": "終了時刻と組み合わせ、この時点以降に予定または期限があるタスクを抽出します。",
-  "flows.actionInput.todos.item.list.ids.hint": "ID で閲覧可能なタスクを最大 1000 件取得します。併用できるのはタイムゾーンのみです。",
+  "flows.actionInput.todos.item.list.from.hint":
+    "終了時刻と組み合わせ、この時点以降に予定または期限があるタスクを抽出します。",
+  "flows.actionInput.todos.item.list.ids.hint":
+    "ID で閲覧可能なタスクを最大 1000 件取得します。併用できるのはタイムゾーンのみです。",
   "flows.actionInput.todos.item.list.ids.itemHint": "タスク ID を入力します。",
   "flows.actionInput.todos.item.list.list.hint": "このリストのタスクのみ表示します。",
   "flows.actionInput.todos.item.list.starred.hint": "はいでスター付きのみ、いいえでスターなしのみ表示します。",
-  "flows.actionInput.todos.item.list.timeZone.hint": "今日、期限超過、期限日の判定に使うタイムゾーン。既定は自分の設定です。",
-  "flows.actionInput.todos.item.list.to.hint": "開始時刻と組み合わせ、この時点より前に予定または期限があるタスクを抽出します。",
-  "flows.actionInput.todos.item.list.view.hint": "既定では却下したものを除く全タスクを表示します。確認状態、日付、割り当て、共有、スター、完了で絞り込めます。",
+  "flows.actionInput.todos.item.list.timeZone.hint":
+    "今日、期限超過、期限日の判定に使うタイムゾーン。既定は自分の設定です。",
+  "flows.actionInput.todos.item.list.to.hint":
+    "開始時刻と組み合わせ、この時点より前に予定または期限があるタスクを抽出します。",
+  "flows.actionInput.todos.item.list.view.hint":
+    "既定では却下したものを除く全タスクを表示します。確認状態、日付、割り当て、共有、スター、完了で絞り込めます。",
   "flows.actionInput.todos.item.list.view.option.assigned": "自分に割り当てられたタスク",
   "flows.actionInput.todos.item.list.view.option.open": "未完了",
   "flows.actionInput.todos.item.list.view.option.pending": "要確認",
@@ -6032,46 +7435,59 @@ export default {
   "flows.actionInput.todos.item.list.view.option.undated": "日付なし",
   "flows.actionInput.todos.item.list.view.option.upcoming": "近日中",
   "flows.actionInput.todos.item.reopen.item.hint": "タスク一覧からタスク ID を取得します。",
-  "flows.actionInput.todos.item.review.expectedVersion.hint": "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
+  "flows.actionInput.todos.item.review.expectedVersion.hint":
+    "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
   "flows.actionInput.todos.item.review.feedback.hint": "タスクの詳細を追加します。",
   "flows.actionInput.todos.item.review.item.hint": "タスク一覧からタスク ID を取得します。",
   "flows.actionInput.todos.item.schedule.end.hint": "終了時刻は開始時刻より後にします。",
-  "flows.actionInput.todos.item.schedule.expectedVersion.hint": "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
+  "flows.actionInput.todos.item.schedule.expectedVersion.hint":
+    "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
   "flows.actionInput.todos.item.schedule.item.hint": "タスク一覧からタスク ID を取得します。",
-  "flows.actionInput.todos.item.schedule.onlyIfFree.hint": "自分の未完了で未予定のタスクに限り、勤務時間内でまだ空いている最初の提案枠を承認できます。expectedVersion が必要です。",
+  "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
+    "自分の未完了で未予定のタスクに限り、勤務時間内でまだ空いている最初の提案枠を承認できます。expectedVersion が必要です。",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "時間帯が空いている場合のみ予定に追加",
   "flows.actionInput.todos.item.schedule.start.hint": "現地の開始日時（例 2026-11-26T14:00）。",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "開始と終了のタイムゾーン。既定は自分の設定です。",
-  "flows.actionInput.todos.item.unschedule.expectedVersion.hint": "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
+  "flows.actionInput.todos.item.unschedule.expectedVersion.hint":
+    "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
   "flows.actionInput.todos.item.unschedule.item.hint": "タスク一覧からタスク ID を取得します。",
   "flows.actionInput.todos.item.update.busy.hint": "予定枠を予定ありにするかどうか。",
-  "flows.actionInput.todos.item.update.due.hint": "固定日または現地日時（例 2026-11-27T17:00）。null で期限を解除します。",
+  "flows.actionInput.todos.item.update.due.hint":
+    "固定日または現地日時（例 2026-11-27T17:00）。null で期限を解除します。",
   "flows.actionInput.todos.item.update.dueTimeZone.hint": "既定は自分のタイムゾーンです。日付のみなら不要です。",
-  "flows.actionInput.todos.item.update.expectedVersion.hint": "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
+  "flows.actionInput.todos.item.update.expectedVersion.hint":
+    "最後に読んだ版を指定します。新版があれば変更を拒否し、空欄なら確認しません。",
   "flows.actionInput.todos.item.update.item.hint": "タスク一覧からタスク ID を取得します。",
   "flows.actionInput.todos.item.update.list.hint": "サブステップごと書き込み可能な別のリストに移動します。",
   "flows.actionInput.todos.item.update.membersCanEdit.hint": "関係者に編集を許可するかは所有者のみ設定できます。",
   "flows.actionInput.todos.item.update.notes.hint": "タスクの詳細を追加します。",
-  "flows.actionInput.todos.item.update.parent.hint": "別のタスクのサブステップにします。null で独立したタスクに戻します。",
+  "flows.actionInput.todos.item.update.parent.hint":
+    "別のタスクのサブステップにします。null で独立したタスクに戻します。",
   "flows.actionInput.todos.item.update.position.hint": "リスト内または親タスク内の並び順。小さい値が先です。",
   "flows.actionInput.todos.item.update.position.label": "並べ替えの値",
   "flows.actionInput.todos.item.update.related.hint": "関係者全員を指定します。新しく追加された人には通知が届きます。",
-  "flows.actionInput.todos.item.update.repeat.hint": "期限日からの RRULE。UNTIL または COUNT で終了を指定し、null で繰り返しを解除します。",
+  "flows.actionInput.todos.item.update.repeat.hint":
+    "期限日からの RRULE。UNTIL または COUNT で終了を指定し、null で繰り返しを解除します。",
   "flows.actionInput.todos.item.update.starred.hint": "スターを付けるか解除します。",
   "flows.actionInput.todos.item.update.title.hint": "タスクを 1 行で説明します。",
   "flows.actionInput.todos.list.access.list.hint": "タスクリスト一覧からリスト ID を取得します。",
   "flows.actionInput.todos.list.create.title.hint": "リスト名を入力します。",
   "flows.actionInput.todos.list.delete.list.hint": "タスクリスト一覧からリスト ID を取得します。",
   "flows.actionInput.todos.list.share.list.hint": "タスクリスト一覧からリスト ID を取得します。",
-  "flows.actionInput.todos.list.share.subject.hint": "ユーザー、グループ、会話の ID を指定します。会話への権限は参加状況に連動します。",
+  "flows.actionInput.todos.list.share.subject.hint":
+    "ユーザー、グループ、会話の ID を指定します。会話への権限は参加状況に連動します。",
   "flows.actionInput.todos.list.unshare.list.hint": "タスクリスト一覧からリスト ID を取得します。",
-  "flows.actionInput.todos.list.unshare.subject.hint": "ユーザー、グループ、会話の ID を指定します。会話への権限は参加状況に連動します。",
+  "flows.actionInput.todos.list.unshare.subject.hint":
+    "ユーザー、グループ、会話の ID を指定します。会話への権限は参加状況に連動します。",
   "flows.actionInput.todos.list.update.list.hint": "タスクリスト一覧からリスト ID を取得します。",
-  "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint": "会議に招待された組織の有効なメンバーに閲覧権限を付与します。",
+  "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
+    "会議に招待された組織の有効なメンバーに閲覧権限を付与します。",
   "flows.actionInput.translation.automatic.set.expectedVersion.hint": "読み取り時の個人設定の版。未設定なら 0 です。",
   "flows.actionInput.translation.automatic.set.value.hint": "オンまたはオフ。null で組織の既定値を使います。",
-  "flows.actionInput.translation.document.create.callback.hint": "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
-  "flows.actionInput.translation.document.create.folder.hint": "既定は元のフォルダです。null でマイドライブに保存します。",
+  "flows.actionInput.translation.document.create.callback.hint":
+    "タスクの完了、失敗、キャンセル時にこの HTTPS アドレスに署名付き通知を 1 回送信します。署名鍵は 1 回だけ返されます。",
+  "flows.actionInput.translation.document.create.folder.hint":
+    "既定は元のフォルダです。null でマイドライブに保存します。",
   "flows.actionInput.translation.document.create.from.hint": "空欄で元の言語を自動検出します。",
   "flows.actionInput.translation.document.create.from.label": "翻訳元の言語",
   "flows.actionInput.translation.document.create.glossary.hint": "この言語ペアに対応する組織の用語集を選択します。",
@@ -6084,20 +7500,26 @@ export default {
   "flows.actionInput.translation.message.translate.from.hint": "空欄で元の言語を自動検出します。",
   "flows.actionInput.translation.message.translate.from.label": "翻訳元の言語",
   "flows.actionInput.translation.message.translate.glossary.hint": "この言語ペアに対応する組織の用語集を選択します。",
-  "flows.actionInput.translation.message.translate.message.hint": "単一メッセージかメッセージ一覧のどちらかを指定します。",
-  "flows.actionInput.translation.message.translate.messages.hint": "同じ会話内の複数のメッセージを自動翻訳します。単一メッセージとの併用はできません。",
+  "flows.actionInput.translation.message.translate.message.hint":
+    "単一メッセージかメッセージ一覧のどちらかを指定します。",
+  "flows.actionInput.translation.message.translate.messages.hint":
+    "同じ会話内の複数のメッセージを自動翻訳します。単一メッセージとの併用はできません。",
   "flows.actionInput.translation.message.translate.to.hint": "fr、pt-BR、zh-Hant などの BCP 47 言語タグ。",
   "flows.actionInput.translation.message.translate.to.label": "翻訳先の言語",
-  "flows.actionInput.translation.status.get.conversation.hint": "閲覧できる会話を選び、メッセージの翻訳が許可されているか確認します。",
+  "flows.actionInput.translation.status.get.conversation.hint":
+    "閲覧できる会話を選び、メッセージの翻訳が許可されているか確認します。",
   "flows.actionInput.workbench.activity.list.from.hint": "開始時刻を含む Unix 時刻（ミリ秒）。",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "承認",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "タスク",
-  "flows.actionInput.workbench.activity.list.to.hint": "終了時刻を含まない Unix 時刻（ミリ秒）。組織の保存期間を超える部分は除外され、データは一部のみと表示されます。",
-  "flows.actionInput.workbench.activity.summary.end.hint": "最後の日の翌日。2026-11-30 に始まる週なら 2026-12-07 と入力します。",
+  "flows.actionInput.workbench.activity.list.to.hint":
+    "終了時刻を含まない Unix 時刻（ミリ秒）。組織の保存期間を超える部分は除外され、データは一部のみと表示されます。",
+  "flows.actionInput.workbench.activity.summary.end.hint":
+    "最後の日の翌日。2026-11-30 に始まる週なら 2026-12-07 と入力します。",
   "flows.actionInput.workbench.activity.summary.sources.hint": "含める内容。指定しない場合はすべて含めます。",
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "承認",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "タスク",
-  "flows.actionInput.workbench.activity.summary.start.hint": "最初の日。自分のタイムゾーンで 2026-11-30 のように指定します。",
+  "flows.actionInput.workbench.activity.summary.start.hint":
+    "最初の日。自分のタイムゾーンで 2026-11-30 のように指定します。",
   "flows.actionInput.workspace.delivery.list.before.hint": "前ページの最後の配信試行 ID。",
   "flows.actionInput.workspace.delivery.list.before.label": "前のページの最後のレコード",
   "flows.actionInput.workspace.delivery.list.limit.label": "最大取得件数",
@@ -6105,18 +7527,22 @@ export default {
   "flows.actionInput.workspace.event.list.after.hint": "最後に読み取ったイベント ID の次から続けます。",
   "flows.actionInput.workspace.event.list.after.label": "読み取り開始位置",
   "flows.actionInput.workspace.event.list.limit.label": "最大取得件数",
-  "flows.actionInput.workspace.event.list.newestFirst.hint": "新しいイベントから開始し、ページ移動時も順序を維持します。",
+  "flows.actionInput.workspace.event.list.newestFirst.hint":
+    "新しいイベントから開始し、ページ移動時も順序を維持します。",
   "flows.actionInput.workspace.event.list.newestFirst.label": "新しいイベント順",
   "flows.actionInput.workspace.event.list.subscription.hint": "この購読の対象イベントのみ返します。",
   "flows.actionInput.workspace.event.list.subscription.label": "サブスクリプション ID",
-  "flows.actionInput.workspace.event.list.types.hint": "特定のイベント、モジュール内の全イベント、またはすべてを選択します。",
+  "flows.actionInput.workspace.event.list.types.hint":
+    "特定のイベント、モジュール内の全イベント、またはすべてを選択します。",
   "flows.actionInput.workspace.event.list.types.label": "イベントの種類",
   "flows.actionInput.workspace.request.cancel.id.label": "リクエスト ID",
   "flows.actionInput.workspace.request.get.id.label": "リクエスト ID",
-  "flows.actionInput.workspace.request.list.inPlace.hint": "自分の対応待ちでは、元の場所で確認する必要がある依頼のみを表示します。通常の承認一覧には表示されません。",
+  "flows.actionInput.workspace.request.list.inPlace.hint":
+    "自分の対応待ちでは、元の場所で確認する必要がある依頼のみを表示します。通常の承認一覧には表示されません。",
   "flows.actionInput.workspace.request.list.inPlace.label": "元の場所で確認が必要なリクエストのみ表示",
   "flows.actionInput.workspace.request.list.limit.label": "最大取得件数",
-  "flows.actionInput.workspace.request.list.role.hint": "自分が提出した依頼、自分の対応待ち、または自分で処理済みの依頼を選びます。",
+  "flows.actionInput.workspace.request.list.role.hint":
+    "自分が提出した依頼、自分の対応待ち、または自分で処理済みの依頼を選びます。",
   "flows.actionInput.workspace.request.list.role.label": "適用範囲",
   "flows.actionInput.workspace.request.list.role.option.asker": "自分が申請したもの",
   "flows.actionInput.workspace.request.list.role.option.decided": "自分が処理済み",
@@ -6128,7 +7554,8 @@ export default {
   "flows.actionInput.workspace.startpage.set.groupOrder.label": "グループの順序",
   "flows.actionInput.workspace.startpage.set.order.hint": "0 から始まり、小さいほど優先されます。",
   "flows.actionInput.workspace.startpage.set.order.label": "優先順位",
-  "flows.actionInput.workspace.startpage.set.personalAllowed.hint": "組織の設定でメンバー個人の開始ページ設定を許可できます。",
+  "flows.actionInput.workspace.startpage.set.personalAllowed.hint":
+    "組織の設定でメンバー個人の開始ページ設定を許可できます。",
   "flows.actionInput.workspace.startpage.set.personalAllowed.label": "個人設定を許可",
   "flows.actionInput.workspace.startpage.set.scope.hint": "開始ページの変更対象（組織、グループ、個人）を選択します。",
   "flows.actionInput.workspace.startpage.set.scope.label": "適用範囲",
@@ -6137,15 +7564,18 @@ export default {
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "個人用",
   "flows.actionInput.workspace.startpage.set.target.hint": "アプリ ID。null で解除し、上位設定を継承します。",
   "flows.actionInput.workspace.startpage.set.target.label": "起動時のアプリ",
-  "flows.actionInput.workspace.subscription.create.address.hint": "サーバーから接続できる HTTPS アドレス。内部アドレスには環境側の許可が必要です。",
+  "flows.actionInput.workspace.subscription.create.address.hint":
+    "サーバーから接続できる HTTPS アドレス。内部アドレスには環境側の許可が必要です。",
   "flows.actionInput.workspace.subscription.create.address.label": "受信先アドレス",
   "flows.actionInput.workspace.subscription.create.description.hint": "チームが識別できるよう購読の目的を説明します。",
   "flows.actionInput.workspace.subscription.create.description.label": "サブスクリプションの説明",
-  "flows.actionInput.workspace.subscription.create.resource.hint": "フォルダ内のファイル作成など、指定リソースに関するイベントのみ。",
+  "flows.actionInput.workspace.subscription.create.resource.hint":
+    "フォルダ内のファイル作成など、指定リソースに関するイベントのみ。",
   "flows.actionInput.workspace.subscription.create.resource.id.label": "リソース ID",
   "flows.actionInput.workspace.subscription.create.resource.label": "関連リソース",
   "flows.actionInput.workspace.subscription.create.resource.type.label": "リソースの種類",
-  "flows.actionInput.workspace.subscription.create.types.hint": "特定のイベント、モジュール内の全イベント、またはすべてを選択します。",
+  "flows.actionInput.workspace.subscription.create.types.hint":
+    "特定のイベント、モジュール内の全イベント、またはすべてを選択します。",
   "flows.actionInput.workspace.subscription.create.types.label": "イベントの種類",
   "flows.actionInput.workspace.subscription.delete.id.label": "サブスクリプション ID",
   "flows.actionInput.workspace.subscription.get.id.label": "サブスクリプション ID",
@@ -6160,18 +7590,22 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.ended": "終了",
   "flows.actionInput.workspace.subscription.list.state.option.paused": "一時停止中",
   "flows.actionInput.workspace.subscription.rotate.id.label": "サブスクリプション ID",
-  "flows.actionInput.workspace.subscription.test.callback.hint": "タスク終了時にこの HTTPS アドレスへ署名付き通知を 1 回送信します。署名鍵の返却は 1 回限りです。",
+  "flows.actionInput.workspace.subscription.test.callback.hint":
+    "タスク終了時にこの HTTPS アドレスへ署名付き通知を 1 回送信します。署名鍵の返却は 1 回限りです。",
   "flows.actionInput.workspace.subscription.test.callback.label": "コールバック URL",
   "flows.actionInput.workspace.subscription.test.id.label": "サブスクリプション ID",
-  "flows.actionInput.workspace.subscription.update.address.hint": "サーバーから接続できる HTTPS アドレス。内部アドレスには環境側の許可が必要です。",
+  "flows.actionInput.workspace.subscription.update.address.hint":
+    "サーバーから接続できる HTTPS アドレス。内部アドレスには環境側の許可が必要です。",
   "flows.actionInput.workspace.subscription.update.address.label": "受信先アドレス",
   "flows.actionInput.workspace.subscription.update.description.label": "サブスクリプションの説明",
   "flows.actionInput.workspace.subscription.update.id.label": "サブスクリプション ID",
-  "flows.actionInput.workspace.subscription.update.resource.hint": "フォルダ内のファイル作成など、指定リソースに関するイベントのみ。",
+  "flows.actionInput.workspace.subscription.update.resource.hint":
+    "フォルダ内のファイル作成など、指定リソースに関するイベントのみ。",
   "flows.actionInput.workspace.subscription.update.resource.label": "関連リソース",
   "flows.actionInput.workspace.subscription.update.state.label": "サブスクリプションの状態",
   "flows.actionInput.workspace.subscription.update.state.option.active": "有効",
   "flows.actionInput.workspace.subscription.update.state.option.paused": "一時停止中",
-  "flows.actionInput.workspace.subscription.update.types.hint": "特定のイベント、モジュール内の全イベント、またはすべてを選択します。",
-  "flows.actionInput.workspace.subscription.update.types.label": "イベントの種類"
+  "flows.actionInput.workspace.subscription.update.types.hint":
+    "特定のイベント、モジュール内の全イベント、またはすべてを選択します。",
+  "flows.actionInput.workspace.subscription.update.types.label": "イベントの種類",
 };

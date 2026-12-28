@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { refractor } from "refractor/core";
 import bash from "refractor/bash";
+import { refractor } from "refractor/core";
 import cpp from "refractor/cpp";
 import csharp from "refractor/csharp";
 import css from "refractor/css";
@@ -15,7 +15,8 @@ import tsx from "refractor/tsx";
 import yaml from "refractor/yaml";
 
 // TSX registers TypeScript, JavaScript, JSX and markup along with its own grammar.
-for (const syntax of [tsx, bash, cpp, csharp, css, diff, go, java, json, python, rust, sql, yaml]) refractor.register(syntax);
+for (const syntax of [tsx, bash, cpp, csharp, css, diff, go, java, json, python, rust, sql, yaml])
+  refractor.register(syntax);
 
 type Tokens = ReturnType<typeof refractor.highlight>["children"];
 
@@ -25,12 +26,19 @@ function render(tokens: Tokens): ReactNode {
     if (token.type === "text") return token.value;
     if (token.type !== "element") return null;
     const names = token.properties.className;
-    return <span key={index} data-token={Array.isArray(names) ? names.join(" ") : undefined}>{render(token.children)}</span>;
+    return (
+      <span key={index} data-token={Array.isArray(names) ? names.join(" ") : undefined}>
+        {render(token.children)}
+      </span>
+    );
   });
 }
 
 export default function CodeSyntax({ language, text }: { language: string; text: string }) {
   if (!refractor.registered(language)) return text;
-  try { return render(refractor.highlight(text, language).children); }
-  catch { return text; }
+  try {
+    return render(refractor.highlight(text, language).children);
+  } catch {
+    return text;
+  }
 }

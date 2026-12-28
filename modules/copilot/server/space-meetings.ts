@@ -33,7 +33,9 @@ const agendaOutput = {
   },
 } as const;
 
-export function spaceMeetingPlanner(deps: { models?: Pick<ModelService, "available" | "generate">; use?: string; log?(error: unknown): void } = {}): SpaceMeetingPlanner {
+export function spaceMeetingPlanner(
+  deps: { models?: Pick<ModelService, "available" | "generate">; use?: string; log?(error: unknown): void } = {},
+): SpaceMeetingPlanner {
   const use = deps.use ?? "copilot.chat";
   return {
     async proposeSlots(_context, input) {
@@ -51,29 +53,47 @@ export function spaceMeetingPlanner(deps: { models?: Pick<ModelService, "availab
       const t = await copilotMessages({ localization });
       const subject = input.title?.trim();
       const fallbackTitle = subject || t("copilot.meeting.defaultTitle");
-      const fallbackAgenda = draftAgendaFromMessages(input.messages)
-        || `• ${subject ? t("copilot.meeting.discuss", { title: subject }) : t("copilot.meeting.next")}`;
+      const fallbackAgenda =
+        draftAgendaFromMessages(input.messages) ||
+        `• ${subject ? t("copilot.meeting.discuss", { title: subject }) : t("copilot.meeting.next")}`;
       if (!deps.models || !input.messages.length) return { title: fallbackTitle, agenda: fallbackAgenda };
       try {
         const availability = await deps.models.available(use, context);
         if (availability.state !== "ready") return { title: fallbackTitle, agenda: fallbackAgenda };
-        const language = interfaceLanguages.find(entry => entry.tag === localization.uiLocale);
-        const response = await deps.models.generate({
-          use,
-          messages: [
-            { role: "system", content: agendaInstructions },
-            { role: "user", content: JSON.stringify({
-              language: localization.uiLocale, languageName: language?.name, title: input.title, messages: input.messages.slice(-20),
-            }) },
-          ],
-          output: agendaOutput,
-        }, context);
+        const language = interfaceLanguages.find((entry) => entry.tag === localization.uiLocale);
+        const response = await deps.models.generate(
+          {
+            use,
+            messages: [
+              { role: "system", content: agendaInstructions },
+              {
+                role: "user",
+                content: JSON.stringify({
+                  language: localization.uiLocale,
+                  languageName: language?.name,
+                  title: input.title,
+                  messages: input.messages.slice(-20),
+                }),
+              },
+            ],
+            output: agendaOutput,
+          },
+          context,
+        );
         const out = response.output as { title?: unknown; agenda?: unknown } | undefined;
-        const title = typeof out?.title === "string" && out.title.trim() ? out.title.trim().slice(0, 160) : fallbackTitle;
+        const title =
+          typeof out?.title === "string" && out.title.trim() ? out.title.trim().slice(0, 160) : fallbackTitle;
         // Providers may flatten line breaks in strings. Render each point on its own line here.
-        const items = Array.isArray(out?.agenda) ? out.agenda.filter((item): item is string => typeof item === "string" && !!item.trim()) : [];
-        const agenda = items.length < 2 ? fallbackAgenda : items.slice(0, 5)
-          .map(item => `• ${item.trim().replace(/^•\s*/, "").replace(/\s+/g, " ").slice(0, 395)}`).join("\n");
+        const items = Array.isArray(out?.agenda)
+          ? out.agenda.filter((item): item is string => typeof item === "string" && !!item.trim())
+          : [];
+        const agenda =
+          items.length < 2
+            ? fallbackAgenda
+            : items
+                .slice(0, 5)
+                .map((item) => `• ${item.trim().replace(/^•\s*/, "").replace(/\s+/g, " ").slice(0, 395)}`)
+                .join("\n");
         return { title: subject || title, agenda };
       } catch (error) {
         deps.log?.(error);

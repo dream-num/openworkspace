@@ -1,12 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  ancestorIdsOf, DEFAULT_DEPARTMENT_DEPTH_LIMIT, departmentCapabilities, departmentDepth, departmentEvents,
-  departmentIdPath, formatDepartmentPath, isDepartmentPath, isDescendantPath, isValidCsvDepartmentImportResult,
-  isValidDepartment, isValidDepartmentAudience, isValidDepartmentHead, isValidDepartmentMember,
-  isValidMemberProfileFields, isValidOrgChartView, mapScimDepartmentPath, mapScimEnterpriseUser,
-  normalizeDepartmentAudience, normalizeDepartmentCode, normalizeDepartmentName, parseDepartmentPath,
-  rewriteSubtreePath, SCIM_ENTERPRISE_USER_SCHEMA,
+  ancestorIdsOf,
+  DEFAULT_DEPARTMENT_DEPTH_LIMIT,
+  departmentCapabilities,
+  departmentDepth,
+  departmentEvents,
+  departmentIdPath,
+  formatDepartmentPath,
+  isDepartmentPath,
+  isDescendantPath,
+  isValidCsvDepartmentImportResult,
+  isValidDepartment,
+  isValidDepartmentAudience,
+  isValidDepartmentHead,
+  isValidDepartmentMember,
+  isValidMemberProfileFields,
+  isValidOrgChartView,
+  mapScimDepartmentPath,
+  mapScimEnterpriseUser,
+  normalizeDepartmentAudience,
+  normalizeDepartmentCode,
+  normalizeDepartmentName,
+  parseDepartmentPath,
+  rewriteSubtreePath,
+  SCIM_ENTERPRISE_USER_SCHEMA,
 } from "./departments.ts";
 
 test("department path parsing, formatting and validation follow Google-style /Sales/East", () => {
@@ -57,18 +75,49 @@ test("ancestor-id path helpers compute depth, descendants and subtree rewrites",
 
 test("runtime schemas and audience defaults validate core department models", () => {
   assert.equal(DEFAULT_DEPARTMENT_DEPTH_LIMIT, 15);
-  assert.deepEqual(normalizeDepartmentAudience({ departmentId: " d-1 " }), { departmentId: "d-1", includeDescendants: true });
-  assert.deepEqual(normalizeDepartmentAudience({ departmentId: "d-1", includeDescendants: false }), { departmentId: "d-1", includeDescendants: false });
+  assert.deepEqual(normalizeDepartmentAudience({ departmentId: " d-1 " }), {
+    departmentId: "d-1",
+    includeDescendants: true,
+  });
+  assert.deepEqual(normalizeDepartmentAudience({ departmentId: "d-1", includeDescendants: false }), {
+    departmentId: "d-1",
+    includeDescendants: false,
+  });
 
-  assert.equal(isValidDepartment({
-    id: "d-1", workspaceId: "default", parentId: null, name: "Sales", sortOrder: 0, path: "/d-1",
-    displayPath: "/Sales", state: "active", createdAt: 1, updatedAt: 1, version: 1,
-  }), true);
+  assert.equal(
+    isValidDepartment({
+      id: "d-1",
+      workspaceId: "default",
+      parentId: null,
+      name: "Sales",
+      sortOrder: 0,
+      path: "/d-1",
+      displayPath: "/Sales",
+      state: "active",
+      createdAt: 1,
+      updatedAt: 1,
+      version: 1,
+    }),
+    true,
+  );
   assert.equal(isValidDepartment({ id: "", workspaceId: "default" }), false);
 
   assert.equal(isValidDepartmentHead({ departmentId: "d-1", memberId: "u-1", sortOrder: 0, name: "Ada" }), true);
-  assert.equal(isValidDepartmentMember({ departmentId: "d-1", memberId: "u-1", isPrimary: true, addedAt: 1, name: "Ada", title: "VP" }), true);
-  assert.equal(isValidMemberProfileFields({ title: "Staff Engineer", managerId: "u-2", employeeId: "E-42", costCenter: "CC-100" }), true);
+  assert.equal(
+    isValidDepartmentMember({
+      departmentId: "d-1",
+      memberId: "u-1",
+      isPrimary: true,
+      addedAt: 1,
+      name: "Ada",
+      title: "VP",
+    }),
+    true,
+  );
+  assert.equal(
+    isValidMemberProfileFields({ title: "Staff Engineer", managerId: "u-2", employeeId: "E-42", costCenter: "CC-100" }),
+    true,
+  );
   assert.equal(isValidMemberProfileFields({ title: null, managerId: null }), true);
   assert.equal(isValidDepartmentAudience({ departmentId: "d-1" }), true);
   assert.equal(isValidDepartmentAudience({ departmentId: "d-1", includeDescendants: false }), true);
@@ -77,33 +126,58 @@ test("runtime schemas and audience defaults validate core department models", ()
   assert.equal(Object.keys(departmentCapabilities).length, 13);
   assert.equal(Object.keys(departmentEvents).length, 6);
 
-  assert.equal(isValidOrgChartView({
-    focus: { userId: "u-1", name: "Ada", directReportCount: 1, title: "VP", primaryDepartment: { id: "d-1", name: "Sales", displayPath: "/Sales" } },
-    managers: [],
-    peers: [],
-    directReports: [{ userId: "u-2", name: "Bob", directReportCount: 0, managerId: "u-1" }],
-    roots: [{ userId: "u-1", name: "Ada", directReportCount: 1 }],
-  }), true);
+  assert.equal(
+    isValidOrgChartView({
+      focus: {
+        userId: "u-1",
+        name: "Ada",
+        directReportCount: 1,
+        title: "VP",
+        primaryDepartment: { id: "d-1", name: "Sales", displayPath: "/Sales" },
+      },
+      managers: [],
+      peers: [],
+      directReports: [{ userId: "u-2", name: "Bob", directReportCount: 0, managerId: "u-1" }],
+      roots: [{ userId: "u-1", name: "Ada", directReportCount: 1 }],
+    }),
+    true,
+  );
 
-  assert.equal(isValidCsvDepartmentImportResult({
-    dryRun: true,
-    applied: false,
-    summary: {
-      rows: 1, departmentsCreated: 1, departmentsUpdated: 0, departmentsMoved: 0, departmentsUnchanged: 0,
-      membersUpdated: 0, membersUnchanged: 0, warningCount: 0, errorCount: 0,
-    },
-    departments: [{ row: 2, action: "create", displayPath: "/Sales/East", code: "SLS-E" }],
-    members: [],
-    warnings: [],
-    errors: [],
-  }), true);
+  assert.equal(
+    isValidCsvDepartmentImportResult({
+      dryRun: true,
+      applied: false,
+      summary: {
+        rows: 1,
+        departmentsCreated: 1,
+        departmentsUpdated: 0,
+        departmentsMoved: 0,
+        departmentsUnchanged: 0,
+        membersUpdated: 0,
+        membersUnchanged: 0,
+        warningCount: 0,
+        errorCount: 0,
+      },
+      departments: [{ row: 2, action: "create", displayPath: "/Sales/East", code: "SLS-E" }],
+      members: [],
+      warnings: [],
+      errors: [],
+    }),
+    true,
+  );
 });
 
 test("SCIM 2.0 department path and enterprise user mapping normalize strings, arrays and full payloads (DEP-027)", () => {
-  assert.deepEqual(mapScimDepartmentPath("Engineering/Backend"), { segments: ["Engineering", "Backend"], displayPath: "/Engineering/Backend" });
+  assert.deepEqual(mapScimDepartmentPath("Engineering/Backend"), {
+    segments: ["Engineering", "Backend"],
+    displayPath: "/Engineering/Backend",
+  });
   assert.deepEqual(mapScimDepartmentPath("/Sales/East/"), { segments: ["Sales", "East"], displayPath: "/Sales/East" });
   assert.deepEqual(mapScimDepartmentPath("Sales\\West"), { segments: ["Sales", "West"], displayPath: "/Sales/West" });
-  assert.deepEqual(mapScimDepartmentPath(["Engineering", " Platform "]), { segments: ["Engineering", "Platform"], displayPath: "/Engineering/Platform" });
+  assert.deepEqual(mapScimDepartmentPath(["Engineering", " Platform "]), {
+    segments: ["Engineering", "Platform"],
+    displayPath: "/Engineering/Platform",
+  });
   assert.equal(mapScimDepartmentPath(""), undefined);
   assert.equal(mapScimDepartmentPath("/"), undefined);
   assert.equal(mapScimDepartmentPath([]), undefined);

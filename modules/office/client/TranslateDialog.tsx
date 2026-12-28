@@ -1,9 +1,3 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { Availability } from "@open-workspace/core/capability";
-import type { GlossarySummary } from "@open-workspace/core/glossaries";
-import { administers } from "@open-workspace/core/organization";
-import { finished, type TaskView } from "@open-workspace/core/task";
-import { translationCapabilities, type TranslateDocumentInput } from "@open-workspace/core/translation";
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import type { EditorDialogProps } from "@open-workspace/client-core/editor/session";
@@ -11,11 +5,17 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { translate, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { can } from "@open-workspace/client-core/model";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import type { Availability } from "@open-workspace/core/capability";
+import type { GlossarySummary } from "@open-workspace/core/glossaries";
+import { administers } from "@open-workspace/core/organization";
+import { finished, type TaskView } from "@open-workspace/core/task";
+import { translationCapabilities, type TranslateDocumentInput } from "@open-workspace/core/translation";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import "./translation.css";
 
 const capability = translationCapabilities.document.id;
 const glossaryListCapability = translationCapabilities.glossaries.id;
-const messageOf = (error: unknown) => error instanceof Error ? error.message : String(error);
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Standard BCP-47 target languages offered in the translation dropdown (aligned with provider tags). */
 const TARGET_LANGUAGES = [
@@ -103,7 +103,9 @@ export function TranslateDialog({ file, flush, onClose }: EditorDialogProps) {
         if (active) setAllGlossaries([]);
       },
     );
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const hasOrgGlossaries = allGlossaries.length > 0;
@@ -112,25 +114,31 @@ export function TranslateDialog({ file, flush, onClose }: EditorDialogProps) {
   useEffect(() => {
     if (!hasOrgGlossaries) return;
     let active = true;
-    const timer = window.setTimeout(() => {
-      setLoadingGlossaries(true);
-      const filter: { to?: string; query?: string; limit: number } = { limit: 50 };
-      if (target) filter.to = target;
-      if (glossaryQuery.trim()) filter.query = glossaryQuery.trim();
-      void callCapability<{ glossaries: GlossarySummary[] }>(glossaryListCapability, filter).then(
-        (res) => {
-          if (!active) return;
-          const list = Array.isArray(res?.glossaries) ? res.glossaries : [];
-          setMatchingGlossaries(list);
-          setGlossary((current) => (current && !list.some((item) => item.id === current) ? "" : current));
-          setLoadingGlossaries(false);
-        },
-        () => {
-          if (active) setLoadingGlossaries(false);
-        },
-      );
-    }, glossaryQuery.trim() ? 150 : 0);
-    return () => { active = false; window.clearTimeout(timer); };
+    const timer = window.setTimeout(
+      () => {
+        setLoadingGlossaries(true);
+        const filter: { to?: string; query?: string; limit: number } = { limit: 50 };
+        if (target) filter.to = target;
+        if (glossaryQuery.trim()) filter.query = glossaryQuery.trim();
+        void callCapability<{ glossaries: GlossarySummary[] }>(glossaryListCapability, filter).then(
+          (res) => {
+            if (!active) return;
+            const list = Array.isArray(res?.glossaries) ? res.glossaries : [];
+            setMatchingGlossaries(list);
+            setGlossary((current) => (current && !list.some((item) => item.id === current) ? "" : current));
+            setLoadingGlossaries(false);
+          },
+          () => {
+            if (active) setLoadingGlossaries(false);
+          },
+        );
+      },
+      glossaryQuery.trim() ? 150 : 0,
+    );
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [hasOrgGlossaries, target, glossaryQuery]);
 
   const languageOptions = useMemo(() => {
@@ -156,7 +164,10 @@ export function TranslateDialog({ file, flush, onClose }: EditorDialogProps) {
       }
     }
     void poll();
-    return () => { active = false; window.clearTimeout(timer); };
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [taskId, check]);
 
   async function send(event: FormEvent) {
@@ -194,85 +205,170 @@ export function TranslateDialog({ file, flush, onClose }: EditorDialogProps) {
   const failure = task && finished(task.state) && !done;
   const access = can(file, "canDuplicate");
   const ready = availability?.state === "ready" && access;
-  const title = file.kind === "sheet" ? "office.translation.sheet" : file.kind === "slide" ? "office.translation.slide" : "office.translation.document";
+  const title =
+    file.kind === "sheet"
+      ? "office.translation.sheet"
+      : file.kind === "slide"
+        ? "office.translation.slide"
+        : "office.translation.document";
   const showAdminLink = isAdmin && (availability?.state === "not_enabled" || availability?.state === "not_configured");
 
-  return <Dialog className="office-translation" title={t(title)} onClose={() => { if (!submitting.current) onClose(); }}>
-    {taskId ? <>
-      {done ? <p className="office-translation-status office-translation-done" role="status"><a href={`#/file/${encodeURIComponent(output.id!)}`}>{output.name || t("office.translation.open")}</a></p>
-        : failure ? <p className="error" role="alert">{task.error?.message ?? t("office.translation.stopped")}</p>
-          : <p className="office-translation-status" role="status">{task?.waitingFor ?? t("office.translation.progress")}</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-      <div className="dialog-actions">
-        {error && <button type="button" className="secondary" onClick={() => setCheck(value => value + 1)}>{t("office.translation.check")}</button>}
-        {failure && <button type="button" className="secondary" onClick={() => { setTaskId(undefined); setTask(undefined); setError(""); }}>{t("workspace.tryAgain")}</button>}
-        <button type="button" className="text-button" onClick={onClose}>{t("workspace.close")}</button>
-      </div>
-    </> : <form onSubmit={send}>
-      <label>
-        <span>{t("office.translation.title")}</span>
-        <input value={name} maxLength={200} onChange={event => setName(event.target.value)}/>
-      </label>
+  return (
+    <Dialog
+      className="office-translation"
+      title={t(title)}
+      onClose={() => {
+        if (!submitting.current) onClose();
+      }}
+    >
+      {taskId ? (
+        <>
+          {done ? (
+            <p className="office-translation-status office-translation-done" role="status">
+              <a href={`#/file/${encodeURIComponent(output.id!)}`}>{output.name || t("office.translation.open")}</a>
+            </p>
+          ) : failure ? (
+            <p className="error" role="alert">
+              {task.error?.message ?? t("office.translation.stopped")}
+            </p>
+          ) : (
+            <p className="office-translation-status" role="status">
+              {task?.waitingFor ?? t("office.translation.progress")}
+            </p>
+          )}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="dialog-actions">
+            {error && (
+              <button type="button" className="secondary" onClick={() => setCheck((value) => value + 1)}>
+                {t("office.translation.check")}
+              </button>
+            )}
+            {failure && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  setTaskId(undefined);
+                  setTask(undefined);
+                  setError("");
+                }}
+              >
+                {t("workspace.tryAgain")}
+              </button>
+            )}
+            <button type="button" className="text-button" onClick={onClose}>
+              {t("workspace.close")}
+            </button>
+          </div>
+        </>
+      ) : (
+        <form onSubmit={send}>
+          <label>
+            <span>{t("office.translation.title")}</span>
+            <input value={name} maxLength={200} onChange={(event) => setName(event.target.value)} />
+          </label>
 
-      <label>
-        <span>{t("office.translation.language")}</span>
-        <SelectControl className="ow-ui-select" value={target} required onChange={event => setTarget(event.target.value)}>
-          <option value="">{t("office.translation.chooseLanguage")}</option>
-          {languageOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </SelectControl>
-      </label>
+          <label>
+            <span>{t("office.translation.language")}</span>
+            <SelectControl
+              className="ow-ui-select"
+              value={target}
+              required
+              onChange={(event) => setTarget(event.target.value)}
+            >
+              <option value="">{t("office.translation.chooseLanguage")}</option>
+              {languageOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </SelectControl>
+          </label>
 
-      {hasOrgGlossaries && <div className="office-translation-glossary">
-        <label>
-          <span>{t("office.translation.glossary")}</span>
-          <input
-            type="search"
-            value={glossaryQuery}
-            placeholder={t("office.translation.glossarySearch")}
-            aria-label={t("office.translation.glossarySearch")}
-            onChange={event => setGlossaryQuery(event.target.value)}
-          />
-        </label>
-        <SelectControl
-          className="ow-ui-select"
-          aria-label={t("office.translation.glossary")}
-          value={glossary}
-          disabled={loadingGlossaries}
-          onChange={event => {
-            const chosen = event.target.value;
-            setGlossary(chosen);
-            const found = matchingGlossaries.find((item) => item.id === chosen);
-            if (found && !target) setTarget(found.to);
-          }}
-        >
-          <option value="">{t("office.translation.glossaryNone")}</option>
-          {matchingGlossaries.map((item) => (
-            <option key={item.id} value={item.id}>
-              {t("office.translation.glossaryOption", { id: item.id, from: item.from, to: item.to, count: item.termCount })}
-            </option>
-          ))}
-        </SelectControl>
-        {!loadingGlossaries && matchingGlossaries.length === 0 && (
-          <small className="office-translation-hint">{t("office.translation.glossaryEmpty")}</small>
-        )}
-      </div>}
+          {hasOrgGlossaries && (
+            <div className="office-translation-glossary">
+              <label>
+                <span>{t("office.translation.glossary")}</span>
+                <input
+                  type="search"
+                  value={glossaryQuery}
+                  placeholder={t("office.translation.glossarySearch")}
+                  aria-label={t("office.translation.glossarySearch")}
+                  onChange={(event) => setGlossaryQuery(event.target.value)}
+                />
+              </label>
+              <SelectControl
+                className="ow-ui-select"
+                aria-label={t("office.translation.glossary")}
+                value={glossary}
+                disabled={loadingGlossaries}
+                onChange={(event) => {
+                  const chosen = event.target.value;
+                  setGlossary(chosen);
+                  const found = matchingGlossaries.find((item) => item.id === chosen);
+                  if (found && !target) setTarget(found.to);
+                }}
+              >
+                <option value="">{t("office.translation.glossaryNone")}</option>
+                {matchingGlossaries.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {t("office.translation.glossaryOption", {
+                      id: item.id,
+                      from: item.from,
+                      to: item.to,
+                      count: item.termCount,
+                    })}
+                  </option>
+                ))}
+              </SelectControl>
+              {!loadingGlossaries && matchingGlossaries.length === 0 && (
+                <small className="office-translation-hint">{t("office.translation.glossaryEmpty")}</small>
+              )}
+            </div>
+          )}
 
-      {!access && <p className="office-translation-status" role="status">{t("workspace.askForAccess")}</p>}
-      {access && availability && !ready && <p className="office-translation-status" role="status">
-        <span>{availability.reason ?? t("office.translation.unavailable")}</span>
-        {showAdminLink && <>
-          {" "}
-          <a href="#/admin/models" onClick={onClose}>{t("office.tools.openModelsAdmin")}</a>
-        </>}
-      </p>}
-      {error && <p className="error" role="alert">{error}</p>}
-      <div className="dialog-actions">
-        <button type="button" className="text-button" disabled={starting} onClick={onClose}>{t("workspace.cancel")}</button>
-        {availability && !ready && access && <button type="button" className="secondary" onClick={() => setCheck(value => value + 1)}>{t("office.translation.check")}</button>}
-        <button className="primary" type="submit" disabled={!ready || starting || !target.trim()}>{t("office.translation.submit")}</button>
-      </div>
-    </form>}
-  </Dialog>;
+          {!access && (
+            <p className="office-translation-status" role="status">
+              {t("workspace.askForAccess")}
+            </p>
+          )}
+          {access && availability && !ready && (
+            <p className="office-translation-status" role="status">
+              <span>{availability.reason ?? t("office.translation.unavailable")}</span>
+              {showAdminLink && (
+                <>
+                  {" "}
+                  <a href="#/admin/models" onClick={onClose}>
+                    {t("office.tools.openModelsAdmin")}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="dialog-actions">
+            <button type="button" className="text-button" disabled={starting} onClick={onClose}>
+              {t("workspace.cancel")}
+            </button>
+            {availability && !ready && access && (
+              <button type="button" className="secondary" onClick={() => setCheck((value) => value + 1)}>
+                {t("office.translation.check")}
+              </button>
+            )}
+            <button className="primary" type="submit" disabled={!ready || starting || !target.trim()}>
+              {t("office.translation.submit")}
+            </button>
+          </div>
+        </form>
+      )}
+    </Dialog>
+  );
 }

@@ -34,11 +34,14 @@ export default {
   "calendar.desk.skip": "불참",
   "calendar.desk.span": "{hours, plural, =0 {} other {#시간}}{minutes, plural, =0 {} other { #분}}",
   "calendar.desk.underWay": "진행 중, {left}분 남음",
-  "calendar.widget.agenda.description": "오늘 날짜와 남은 일정, 다음 일정과 시작까지 남은 시간, 또는 앞으로 며칠간의 일정.",
+  "calendar.widget.agenda.description":
+    "오늘 날짜와 남은 일정, 다음 일정과 시작까지 남은 시간, 또는 앞으로 며칠간의 일정.",
   "calendar.widget.agenda.label": "캘린더",
-  "calendar.widget.focus.description": "오늘 방해 없이 쓸 수 있는 시간이 얼마나 남았는지 보여 주고, 한 번 눌러 확보합니다.",
+  "calendar.widget.focus.description":
+    "오늘 방해 없이 쓸 수 있는 시간이 얼마나 남았는지 보여 주고, 한 번 눌러 확보합니다.",
   "calendar.widget.focus.label": "집중 시간",
-  "calendar.widget.tasks.description": "지금 할 일과 오늘 및 이후의 일정을 보여 주며, 그 자리에서 완료 표시, 날짜 변경, 제목 수정을 할 수 있습니다.",
+  "calendar.widget.tasks.description":
+    "지금 할 일과 오늘 및 이후의 일정을 보여 주며, 그 자리에서 완료 표시, 날짜 변경, 제목 수정을 할 수 있습니다.",
   "calendar.widget.tasks.label": "할 일",
   "calendar.addDescription": "설명 추가",
   "calendar.addGuests": "참석자 추가",
@@ -88,7 +91,8 @@ export default {
   "calendar.agent.hostDisabled": "호스트가 이 회의에서 에이전트의 대리 참석을 사용 중지했습니다.",
   "calendar.agent.saved": "저장했습니다. 에이전트가 대신 참석하고 비공개 메모를 회원님에게만 보냅니다.",
   "calendar.agent.saveUpdate": "진행 상황 저장",
-  "calendar.agent.updateHint": "에이전트는 발언 기회를 받으면 이 내용만 읽습니다. 투표하거나 약속하지 않으며 비공개 메모를 회원님에게만 보냅니다.",
+  "calendar.agent.updateHint":
+    "에이전트는 발언 기회를 받으면 이 내용만 읽습니다. 투표하거나 약속하지 않으며 비공개 메모를 회원님에게만 보냅니다.",
   "calendar.agent.updateLabel": "미리 작성한 진행 상황(선택사항)",
   "calendar.agent.updatePlaceholder": "에이전트가 발언을 요청받으면 읽을 짧은 진행 상황을 작성하세요…",
   "calendar.ai.findSlots": "최적의 시간 찾기",
@@ -110,7 +114,8 @@ export default {
   "calendar.app.tasks.name": "할 일",
   "calendar.applied.earlier": "시계를 뒤로 돌리면 시작 시간이 두 번 나타납니다. 첫 번째 시간을 사용합니다.",
   "calendar.applied.later": "시계를 뒤로 돌리면 시작 시간이 두 번 나타납니다. 두 번째 시간을 사용합니다.",
-  "calendar.applied.shiftForward": "시계를 앞으로 돌릴 때 건너뛰는 시간대에 시작 시간이 포함되므로 시간을 조정한 후에 일정이 시작됩니다.",
+  "calendar.applied.shiftForward":
+    "시계를 앞으로 돌릴 때 건너뛰는 시간대에 시작 시간이 포함되므로 시간을 조정한 후에 일정이 시작됩니다.",
   "calendar.attachFile": "드라이브에서 첨부파일 추가",
   "calendar.attachments": "첨부파일",
   "calendar.backToCalendar": "캘린더로 돌아가기",
@@ -120,7 +125,8 @@ export default {
   "calendar.booking.cancelAppointment": "예약 취소",
   "calendar.booking.cancelled": "예약 취소됨",
   "calendar.booking.cancelQuestion": "예약을 취소할까요?",
-  "calendar.booking.cannotSchedule": "여기서는 회의 일정을 잡을 수 없습니다. 캘린더 수정 권한과 회의 서비스 이용 가능 여부를 확인하세요.",
+  "calendar.booking.cannotSchedule":
+    "여기서는 회의 일정을 잡을 수 없습니다. 캘린더 수정 권한과 회의 서비스 이용 가능 여부를 확인하세요.",
   "calendar.booking.change": "변경이 필요하신가요?",
   "calendar.booking.confirmCancel": "예약 취소 확인",
   "calendar.booking.confirmed": "예약 확정됨",
@@ -141,8 +147,10 @@ export default {
   "calendar.booking.noDate": "{date}, 예약 가능한 시간 없음",
   "calendar.booking.page": "약속 예약",
   "calendar.booking.powered": "Open Workspace 캘린더 제공",
-  "calendar.booking.projectArchived": "이 프로젝트는 보관처리되었습니다. 회의 일정을 잡으려면 진행 중인 프로젝트를 선택하세요.",
-  "calendar.booking.projectCancelled": "이 프로젝트는 취소되었습니다. 회의 일정을 잡으려면 진행 중인 프로젝트를 선택하세요.",
+  "calendar.booking.projectArchived":
+    "이 프로젝트는 보관처리되었습니다. 회의 일정을 잡으려면 진행 중인 프로젝트를 선택하세요.",
+  "calendar.booking.projectCancelled":
+    "이 프로젝트는 취소되었습니다. 회의 일정을 잡으려면 진행 중인 프로젝트를 선택하세요.",
   "calendar.booking.projectReadOnly": "이 프로젝트의 캘린더에 회의 일정을 잡으려면 프로젝트 수정 권한이 필요합니다.",
   "calendar.booking.rangeEmpty": "이 기간에는 예약 가능한 시간이 없습니다",
   "calendar.booking.rateLimited": "예약 요청이 너무 많습니다. 잠시 후 다시 시도하세요.",
@@ -157,7 +165,8 @@ export default {
   "calendar.booking.unavailable": "이 예약 링크를 사용할 수 없습니다.",
   "calendar.booking.verification": "인증: {prompt}",
   "calendar.booking.verificationLoading": "인증 질문 불러오는 중…",
-  "calendar.booking.verifiedOnly": "여기서는 이메일 주소를 인증한 수신자만 예약을 열 수 있습니다. 확인 이메일의 게스트 전용 링크를 사용해도 됩니다.",
+  "calendar.booking.verifiedOnly":
+    "여기서는 이메일 주소를 인증한 수신자만 예약을 열 수 있습니다. 확인 이메일의 게스트 전용 링크를 사용해도 됩니다.",
   "calendar.booking.videoHint": "Open Meet · 참여 방법이 이메일로 전송됩니다",
   "calendar.booking.yearEmpty": "향후 1년간 예약 가능한 시간이 없습니다",
   "calendar.busy": "바쁨",
@@ -199,16 +208,19 @@ export default {
   "calendar.coex.admin.enabled": "사용 설정됨",
   "calendar.coex.admin.endpointOptionalPlaceholder": "맞춤 API 기본 URL(선택사항)",
   "calendar.coex.admin.endpointUrl": "엔드포인트 URL",
-  "calendar.coex.admin.privacyBoundary": "알림 시점 조절과 일정 관리에 필요한 최소한의 바쁜 시간대 정보만 캐시합니다. 외부 일정 제목, 스크립트, 채팅 기록은 수집하지 않습니다.",
+  "calendar.coex.admin.privacyBoundary":
+    "알림 시점 조절과 일정 관리에 필요한 최소한의 바쁜 시간대 정보만 캐시합니다. 외부 일정 제목, 스크립트, 채팅 기록은 수집하지 않습니다.",
   "calendar.coex.admin.providerKind": "서비스 제공업체",
   "calendar.coex.admin.secretSealed": "보안 비밀이 암호화됨",
-  "calendar.coex.admin.subtitle": "Google Calendar, Microsoft 365 또는 CalDAV를 연결하여 알림 시점을 조절하고 양방향으로 가능한 시간을 확인하세요. 일정 다시 쓰기도 선택할 수 있습니다.",
+  "calendar.coex.admin.subtitle":
+    "Google Calendar, Microsoft 365 또는 CalDAV를 연결하여 알림 시점을 조절하고 양방향으로 가능한 시간을 확인하세요. 일정 다시 쓰기도 선택할 수 있습니다.",
   "calendar.coex.admin.title": "캘린더 제공업체",
   "calendar.coex.admin.toggleEnabledFor": "{name} 사용 설정",
   "calendar.coex.admin.toggleOrgWriteFor": "{name}에 다시 쓰기 허용",
   "calendar.coex.admin.updated": "캘린더 제공업체를 업데이트했습니다",
   "calendar.coex.alsoWriteExternal": "{label}에 사본 만들기(이후 변경사항은 Open Calendar에만 저장됨)",
-  "calendar.coex.awaitingSync": "계정을 저장했습니다. 계정 옆의 새로고침 버튼을 눌러 첫 번째 가능 시간 동기화를 다시 시도하세요.",
+  "calendar.coex.awaitingSync":
+    "계정을 저장했습니다. 계정 옆의 새로고침 버튼을 눌러 첫 번째 가능 시간 동기화를 다시 시도하세요.",
   "calendar.coex.busySpanSummary": "유효한 바쁜 시간대 {count, number}개를 캐시했습니다",
   "calendar.coex.chooseCalendar": "캘린더 선택",
   "calendar.coex.chooseTime": "이번 일정의 시간 선택",
@@ -226,7 +238,8 @@ export default {
   "calendar.coex.meetingsRefreshed": "회의와 가능한 시간을 새로고침했습니다",
   "calendar.coex.newAccessToken": "새 Google 액세스 토큰",
   "calendar.coex.noAccounts": "아직 연결된 외부 캘린더가 없습니다.",
-  "calendar.coex.noOrgProviders": "조직에서 사용 설정한 외부 캘린더 제공업체가 없습니다. 관리자가 관리 › 앱 › 캘린더에서 Google Calendar, Microsoft 365 또는 CalDAV를 연결할 수 있습니다.",
+  "calendar.coex.noOrgProviders":
+    "조직에서 사용 설정한 외부 캘린더 제공업체가 없습니다. 관리자가 관리 › 앱 › 캘린더에서 Google Calendar, Microsoft 365 또는 CalDAV를 연결할 수 있습니다.",
   "calendar.coex.notSupported": "지원되지 않음",
   "calendar.coex.oauth.active": "자동 갱신 사용 중",
   "calendar.coex.oauth.changed": "연결 설정을 확인하고 원래 Google 계정을 선택하세요.",
@@ -234,14 +247,18 @@ export default {
   "calendar.coex.oauth.connected": "Google Calendar에 연결했습니다",
   "calendar.coex.oauth.denied": "Google 로그인을 취소했습니다. 캘린더 설정은 변경되지 않았습니다.",
   "calendar.coex.oauth.failed": "연결할 수 없습니다. 다시 로그인하고 요청된 캘린더 권한을 허용하세요.",
-  "calendar.coex.oauth.hint": "로그인하여 가능한 시간을 동기화하세요. 연결 후 회의 양방향 동기화를 별도로 설정할 수 있습니다.",
+  "calendar.coex.oauth.hint":
+    "로그인하여 가능한 시간을 동기화하세요. 연결 후 회의 양방향 동기화를 별도로 설정할 수 있습니다.",
   "calendar.coex.oauth.reconnect": "Google과 다시 연결",
   "calendar.coex.oauth.redirect": "Google Cloud 승인된 리디렉션 URI",
   "calendar.coex.oauth.renewed": "{time}에 자동 갱신됨",
-  "calendar.coex.orgWriteOffHint": "조직의 다시 쓰기가 사용 중지되어 있습니다. 관리자가 사용 설정할 때까지 일정은 Open Workspace에만 저장됩니다.",
+  "calendar.coex.orgWriteOffHint":
+    "조직의 다시 쓰기가 사용 중지되어 있습니다. 관리자가 사용 설정할 때까지 일정은 Open Workspace에만 저장됩니다.",
   "calendar.coex.password": "앱 비밀번호",
-  "calendar.coex.pendingMeetings": "아직 처리 대기 중인 회의가 {count, number}개 있습니다. 자세한 내용은 알림을 확인하세요.",
-  "calendar.coex.privacyNote": "기본적으로 바쁜 시간대만 저장합니다. 비공개 워크스페이스 캘린더에 일정 세부정보를 저장하려면 회의 양방향 동기화를 별도로 사용 설정하세요.",
+  "calendar.coex.pendingMeetings":
+    "아직 처리 대기 중인 회의가 {count, number}개 있습니다. 자세한 내용은 알림을 확인하세요.",
+  "calendar.coex.privacyNote":
+    "기본적으로 바쁜 시간대만 저장합니다. 비공개 워크스페이스 캘린더에 일정 세부정보를 저장하려면 회의 양방향 동기화를 별도로 사용 설정하세요.",
   "calendar.coex.privateMeetings": "비공개 워크스페이스 캘린더와 회의 세부정보, 참석자, 응답을 양방향으로 동기화",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
@@ -377,7 +394,8 @@ export default {
   "calendar.lanes.locate": "일정이 겹치는 다음 참여자 표시",
   "calendar.lanes.me": "나 · ",
   "calendar.lanes.more": "참여자 더보기",
-  "calendar.lanes.move": "드래그하여 시간을 선택하세요. 위아래 화살표 키로 이동하고 Shift 키를 누른 채 종료 시간을 변경하세요.",
+  "calendar.lanes.move":
+    "드래그하여 시간을 선택하세요. 위아래 화살표 키로 이동하고 Shift 키를 누른 채 종료 시간을 변경하세요.",
   "calendar.lanes.prior": "이전 참여자",
   "calendar.lanes.reset": "{count}분으로 설정",
   "calendar.lanes.retry": "가능한 시간 다시 확인",
@@ -406,7 +424,8 @@ export default {
   "calendar.mail.provenance": "메일에서 추가됨: {subject}",
   "calendar.mail.scanning": "메일 검사 중…",
   "calendar.mail.scanNow": "지금 메일 검사",
-  "calendar.mail.scanSummary": "메일 {scanned}개를 검사했습니다. 일정 {created}개를 추가했고 {skipped}개는 이미 캘린더에 있습니다.",
+  "calendar.mail.scanSummary":
+    "메일 {scanned}개를 검사했습니다. 일정 {created}개를 추가했고 {skipped}개는 이미 캘린더에 있습니다.",
   "calendar.mail.syncedToast": "메일에서 일정 {count, number}개를 추가했습니다",
   "calendar.mail.title": "메일의 일정",
   "calendar.mainMenu": "기본 메뉴",
@@ -481,7 +500,8 @@ export default {
   "calendar.project.unpin": "일정 트랙으로 되돌리기",
   "calendar.range.duration": "{hours, number}시간 {minutes, number}분",
   "calendar.reminder.custom": "맞춤 시간",
-  "calendar.reminder.lead": "{minutes, select, 0 {시작 시} 60 {1시간 전} 1440 {1일 전} 10080 {1주 전} other {{minutes, number}분 전}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {시작 시} 60 {1시간 전} 1440 {1일 전} 10080 {1주 전} other {{minutes, number}분 전}}",
   "calendar.reminder.minutes": "각 일정 시작 몇 분 전",
   "calendar.reminder.off": "알림 없음",
   "calendar.reminder.save": "내 알림 저장",
@@ -498,7 +518,8 @@ export default {
   "calendar.repeat.yearly": "매년",
   "calendar.repeatInterval": "반복 간격",
   "calendar.repeats": "반복",
-  "calendar.repeatUnit": "{count, plural, other {{unit, select, DAILY {일} WEEKLY {주} MONTHLY {개월} YEARLY {년} HOURLY {시간} other {분}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, other {{unit, select, DAILY {일} WEEKLY {주} MONTHLY {개월} YEARLY {년} HOURLY {시간} other {분}}}}",
   "calendar.resource.addPrompt": "회의실 또는 장비 추가",
   "calendar.resource.busyTag": "바쁨",
   "calendar.resource.capacity": "정원 {count}명",
@@ -585,7 +606,8 @@ export default {
   "calendar.schedule.link": "링크 삽입",
   "calendar.schedule.linkText": "표시할 텍스트",
   "calendar.schedule.loading": "예약 페이지 불러오는 중…",
-  "calendar.schedule.longDescription": "설명을 줄이거나 서식을 간소화하세요. 링크 주소를 포함해 최대 8,000자까지 입력할 수 있습니다.",
+  "calendar.schedule.longDescription":
+    "설명을 줄이거나 서식을 간소화하세요. 링크 주소를 포함해 최대 8,000자까지 입력할 수 있습니다.",
   "calendar.schedule.mail": "확인 이메일",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "미팅 방식을 선택하세요.",
@@ -746,7 +768,8 @@ export default {
   "calendar.tasks.off": "이 서버 또는 조직에서 할 일을 사용할 수 없습니다.",
   "calendar.tasks.openDetails": "세부정보 및 일정",
   "calendar.tasks.openNamedSource": "출처 열기({name})",
-  "calendar.tasks.openStepsQuestion": "이 할 일에 완료되지 않은 하위 할 일이 {count, number}개 있습니다. 함께 완료할까요?",
+  "calendar.tasks.openStepsQuestion":
+    "이 할 일에 완료되지 않은 하위 할 일이 {count, number}개 있습니다. 함께 완료할까요?",
   "calendar.tasks.overdueOn": "기한 지남, 원래 기한: {when}",
   "calendar.tasks.pendingCount": "확인할 할 일 {count, number}개",
   "calendar.tasks.planned": "일정",
@@ -764,7 +787,8 @@ export default {
   "calendar.tasks.rule.organizedMeeting": "내가 주최한 회의에서 나온 기한 있는 조치 항목 확인",
   "calendar.tasks.rule.weeklyPlan": "이번 주가 기한인 할 일을 내 근무 시간에 배정",
   "calendar.tasks.ruleAccept": "추천 수락",
-  "calendar.tasks.ruleBy.organizedMeeting": "{agent}이(가) 회의 주최자 규칙에 따라 기한이 있는 이 조치 항목을 확인했습니다.",
+  "calendar.tasks.ruleBy.organizedMeeting":
+    "{agent}이(가) 회의 주최자 규칙에 따라 기한이 있는 이 조치 항목을 확인했습니다.",
   "calendar.tasks.ruleBy.weeklyPlan": "{agent}이(가) 내 근무 시간에 이 시간대를 배정했습니다.",
   "calendar.tasks.ruleConfirm": "내가 주최한 회의에서 나온 이 기한 있는 조치 항목 확인",
   "calendar.tasks.ruleFailed": "추천을 불러오지 못했습니다.",
@@ -909,5 +933,5 @@ export default {
   "calendar.workloc.thisDay": "이 날만",
   "calendar.workloc.title": "근무 위치",
   "calendar.workloc.weekdays": "반복 요일",
-  "calendar.workloc.weeklyRepeat": "주간 일정"
+  "calendar.workloc.weeklyRepeat": "주간 일정",
 };

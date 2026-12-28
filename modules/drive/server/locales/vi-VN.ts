@@ -11,5 +11,5 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Thư mục",
   "drive.creation.kind.upload": "Tải tệp lên",
-  "drive.approvals.categoryUnavailable": "Không có danh mục kinh doanh nào khả dụng. Hãy xóa danh mục và thử lại."
+  "drive.approvals.categoryUnavailable": "Không có danh mục kinh doanh nào khả dụng. Hãy xóa danh mục và thử lại.",
 };

@@ -9,7 +9,8 @@ import { EngineRefusal, type EngineProducer, type MediaEngine } from "./engine.t
  * which are open, and answers `canConsume` by the codec names, as a router would by its capabilities.
  */
 
-const mimes = (codecs: MediaRtpCodec[] | undefined) => (codecs ?? []).map((codec) => String(codec.mimeType).toLowerCase());
+const mimes = (codecs: MediaRtpCodec[] | undefined) =>
+  (codecs ?? []).map((codec) => String(codec.mimeType).toLowerCase());
 export const testCodecs: MediaRtpCodec[] = [
   { kind: "audio", mimeType: "audio/opus", clockRate: 48000, channels: 2 },
   { kind: "video", mimeType: "video/VP8", clockRate: 90000 },
@@ -25,9 +26,15 @@ export function fakeEngine(workers = 1) {
   const entries = new Map<string, { producer: string; source: { ip: string; port: number } }>();
   let entryPort = 45_000;
   let slow: Promise<void> | undefined;
-  const make = (kind: string) => { const id = `${kind}-${randomUUID()}`; open.add(id); return id; };
+  const make = (kind: string) => {
+    const id = `${kind}-${randomUUID()}`;
+    open.add(id);
+    return id;
+  };
   const engine: MediaEngine = {
-    name: "fake", version: "0", workers,
+    name: "fake",
+    version: "0",
+    workers,
     async createRoom(_worker, tell) {
       await slow;
       const room = make("router");
@@ -39,9 +46,13 @@ export function fakeEngine(workers = 1) {
           transports.set(id, closed);
           let connected = false;
           return {
-            id, iceParameters: { usernameFragment: id }, iceCandidates: [], dtlsParameters: { role: "auto" },
+            id,
+            iceParameters: { usernameFragment: id },
+            iceCandidates: [],
+            dtlsParameters: { role: "auto" },
             async connect(dtlsParameters) {
-              if (!Array.isArray(dtlsParameters.fingerprints)) throw new EngineRefusal("dtlsParameters need fingerprints.");
+              if (!Array.isArray(dtlsParameters.fingerprints))
+                throw new EngineRefusal("dtlsParameters need fingerprints.");
               if (connected) throw new Error("connect() already called");
               connected = true;
             },
@@ -51,11 +62,23 @@ export function fakeEngine(workers = 1) {
               if (!supported.length) throw new EngineRefusal("The router has none of these codecs.");
               const producer = make("producer");
               sent.set(producer, rtpParameters);
-              return { id: producer, kind, async pause() {}, async resume() {}, close: () => void open.delete(producer) };
+              return {
+                id: producer,
+                kind,
+                async pause() {},
+                async resume() {},
+                close: () => void open.delete(producer),
+              };
             },
             async consume({ producer }) {
               const consumer = make("consumer");
-              return { id: consumer, kind: producer.kind, rtpParameters: sent.get(producer.id) ?? {}, async resume() {}, close: () => void open.delete(consumer) };
+              return {
+                id: consumer,
+                kind: producer.kind,
+                rtpParameters: sent.get(producer.id) ?? {},
+                async resume() {},
+                close: () => void open.delete(consumer),
+              };
             },
             close: () => void open.delete(id),
           };
@@ -63,21 +86,43 @@ export function fakeEngine(workers = 1) {
         async createExit({ producer, srtp }) {
           const exit = make("exit");
           exits.set(exit, { producer: producer.id, resumed: false });
-          return { id: exit, kind: producer.kind, rtpParameters: sent.get(producer.id) ?? {},
-            ...(srtp && { sendSrtp: { cryptoSuite: srtp.cryptoSuite, keyBase64: randomBytes(30).toString("base64") } }), async resume() { exits.get(exit)!.resumed = true; }, close: () => { open.delete(exit); exits.delete(exit); } };
+          return {
+            id: exit,
+            kind: producer.kind,
+            rtpParameters: sent.get(producer.id) ?? {},
+            ...(srtp && { sendSrtp: { cryptoSuite: srtp.cryptoSuite, keyBase64: randomBytes(30).toString("base64") } }),
+            async resume() {
+              exits.get(exit)!.resumed = true;
+            },
+            close: () => {
+              open.delete(exit);
+              exits.delete(exit);
+            },
+          };
         },
         async createEntry({ source, kind, rtpParameters, srtp }) {
           const supported = mimes(rtpParameters.codecs).filter((mime) => mimes(testCodecs).includes(mime));
           if (!supported.length) throw new EngineRefusal("The router has none of these codecs.");
-          const entry = make("entry"), producer = make("producer");
+          const entry = make("entry"),
+            producer = make("producer");
           sent.set(producer, rtpParameters);
           entries.set(entry, { producer, source });
           return {
             id: entry,
-            producer: { id: producer, kind, async pause() {}, async resume() {}, close: () => void open.delete(producer) },
+            producer: {
+              id: producer,
+              kind,
+              async pause() {},
+              async resume() {},
+              close: () => void open.delete(producer),
+            },
             target: { ip: "127.0.0.1", port: entryPort++ },
             ...(srtp && { sendSrtp: { cryptoSuite: srtp.cryptoSuite, keyBase64: randomBytes(30).toString("base64") } }),
-            close: () => { open.delete(entry); open.delete(producer); entries.delete(entry); },
+            close: () => {
+              open.delete(entry);
+              open.delete(producer);
+              entries.delete(entry);
+            },
           };
         },
         canConsume: (producer: EngineProducer, capabilities: MediaRtpCapabilities) =>
@@ -85,7 +130,9 @@ export function fakeEngine(workers = 1) {
         close: () => void open.delete(room),
       };
     },
-    async close() { open.clear(); },
+    async close() {
+      open.clear();
+    },
   };
   return {
     engine,
@@ -96,20 +143,37 @@ export function fakeEngine(workers = 1) {
     /** The ids of what the engine still holds open. */
     open: () => [...open],
     /** Makes the next rooms wait until the answer's function is called. */
-    hold() { let release!: () => void; slow = new Promise<void>((resolve) => { release = resolve; }); return () => { slow = undefined; release(); }; },
+    hold() {
+      let release!: () => void;
+      slow = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return () => {
+        slow = undefined;
+        release();
+      };
+    },
     /** A worker dies: every room is lost. */
-    crash(reason = "worker_died") { for (const tell of [...lost.values()]) tell(reason); lost.clear(); },
+    crash(reason = "worker_died") {
+      for (const tell of [...lost.values()]) tell(reason);
+      lost.clear();
+    },
     /** A peer ends its DTLS. */
-    hangUp(transport: string) { transports.get(transport)?.("dtls_closed"); },
+    hangUp(transport: string) {
+      transports.get(transport)?.("dtls_closed");
+    },
   };
 }
 
 /** Where Linux begins to choose ports for outgoing connections and for listeners on port 0. macOS begins at 49152. */
 const SYSTEM_PORTS = 32_768;
 // Each process of tests begins at a place of its own, and gives no port twice: a worker may still be letting go of one.
-let nextPort = 20_000 + process.pid % 600 * 20;
+let nextPort = 20_000 + (process.pid % 600) * 20;
 
-const opens = (server: { once(event: "error", listener: () => void): unknown; close(done: () => void): unknown }, open: (opened: () => void) => unknown) =>
+const opens = (
+  server: { once(event: "error", listener: () => void): unknown; close(done: () => void): unknown },
+  open: (opened: () => void) => unknown,
+) =>
   new Promise<boolean>((resolve) => {
     server.once("error", () => resolve(false));
     open(() => server.close(() => resolve(true)));
@@ -120,10 +184,16 @@ export async function mediaPorts(count: number): Promise<number> {
   for (;;) {
     const ports = Array.from({ length: count }, () => nextPort++);
     if (nextPort > SYSTEM_PORTS) throw new Error("No port below those the system chooses is free for this test.");
-    const free = await Promise.all(ports.flatMap((port) => {
-      const tcp = createServer(), udp = createSocket("udp4");
-      return [opens(tcp, (opened) => tcp.listen(port, "127.0.0.1", opened)), opens(udp, (opened) => udp.bind(port, "127.0.0.1", opened))];
-    }));
+    const free = await Promise.all(
+      ports.flatMap((port) => {
+        const tcp = createServer(),
+          udp = createSocket("udp4");
+        return [
+          opens(tcp, (opened) => tcp.listen(port, "127.0.0.1", opened)),
+          opens(udp, (opened) => udp.bind(port, "127.0.0.1", opened)),
+        ];
+      }),
+    );
     if (free.every(Boolean)) return ports[0];
   }
 }

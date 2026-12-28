@@ -6,12 +6,12 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import pg from "pg";
 import { openBlobStores } from "@open-workspace/connector-storage";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import type { StoredBlob } from "@open-workspace/server-core/storage";
 import { readConfig } from "@open-workspace/server-core/config";
+import type { StoredBlob } from "@open-workspace/server-core/storage";
+import pg from "pg";
 import { compose } from "./server.ts";
 
 for (const kind of ["sqlite", "postgres"] as const) {
@@ -19,12 +19,22 @@ for (const kind of ["sqlite", "postgres"] as const) {
     const data = await mkdtemp(join(tmpdir(), "workspace-office-outbox-"));
     const postgres = kind === "postgres" ? await startTestPostgres() : undefined;
     const url = await postgres?.database();
-    const storageEnvironment = Object.fromEntries(Object.entries(process.env).filter(([key]) => key === "WORKSPACE_STORAGE" || key.startsWith("WORKSPACE_S3_")));
+    const storageEnvironment = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => key === "WORKSPACE_STORAGE" || key.startsWith("WORKSPACE_S3_")),
+    );
     const prefix = `t1-recovery-${kind}-${randomUUID()}`;
-    const config = (worker: string, modules?: string) => readConfig({
-      ...storageEnvironment, WORKSPACE_S3_PREFIX: prefix, WORKSPACE_DATA: data, WORKSPACE_DATABASE: kind, WORKSPACE_DATABASE_URL: url, WORKSPACE_WORKER: worker,
-      WORKSPACE_MODULES: modules, WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process", WORKSPACE_WORKER_INTERVAL: "50",
-    });
+    const config = (worker: string, modules?: string) =>
+      readConfig({
+        ...storageEnvironment,
+        WORKSPACE_S3_PREFIX: prefix,
+        WORKSPACE_DATA: data,
+        WORKSPACE_DATABASE: kind,
+        WORKSPACE_DATABASE_URL: url,
+        WORKSPACE_WORKER: worker,
+        WORKSPACE_MODULES: modules,
+        WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
+        WORKSPACE_WORKER_INTERVAL: "50",
+      });
     const { stores } = openBlobStores(config("off").storage, data);
     const blobs = stores.area("blobs");
     const objects = async () => {
@@ -36,19 +46,30 @@ for (const kind of ["sqlite", "postgres"] as const) {
     const pgClient = url ? new pg.Client({ connectionString: url }) : undefined;
     const sqlite = url ? undefined : new DatabaseSync(join(data, "workspace.sqlite"));
     await pgClient?.connect();
-    const exec = async (query: string) => pgClient ? (await pgClient.query(query)).rows : sqlite!.exec(query);
-    const failEvent = async (name: "office.document.changed" | "office.document.exported" | "office.sheet.range.changed") => {
+    const exec = async (query: string) => (pgClient ? (await pgClient.query(query)).rows : sqlite!.exec(query));
+    const failEvent = async (
+      name: "office.document.changed" | "office.document.exported" | "office.sheet.range.changed",
+    ) => {
       if (pgClient) {
         await exec(`CREATE OR REPLACE FUNCTION reject_office_event() RETURNS trigger LANGUAGE plpgsql AS $$
           BEGIN IF NEW.type = '${name}' THEN RAISE EXCEPTION 'simulated outbox failure'; END IF; RETURN NEW; END $$`);
-        await exec("CREATE TRIGGER reject_office BEFORE INSERT ON outbox FOR EACH ROW EXECUTE FUNCTION reject_office_event()");
+        await exec(
+          "CREATE TRIGGER reject_office BEFORE INSERT ON outbox FOR EACH ROW EXECUTE FUNCTION reject_office_event()",
+        );
       } else {
-        await exec(`CREATE TRIGGER reject_office BEFORE INSERT ON outbox WHEN NEW.type = '${name}' BEGIN SELECT RAISE(ABORT, 'simulated outbox failure'); END`);
+        await exec(
+          `CREATE TRIGGER reject_office BEFORE INSERT ON outbox WHEN NEW.type = '${name}' BEGIN SELECT RAISE(ABORT, 'simulated outbox failure'); END`,
+        );
       }
     };
     const restore = () => exec(pgClient ? "DROP TRIGGER reject_office ON outbox" : "DROP TRIGGER reject_office");
-    const call = (id: string, input: object, key?: string) => api.app.inject({ method: "POST", url: `/workspace-api/capabilities/${id}`, payload: input,
-      headers: key ? { "idempotency-key": key } : undefined });
+    const call = (id: string, input: object, key?: string) =>
+      api.app.inject({
+        method: "POST",
+        url: `/workspace-api/capabilities/${id}`,
+        payload: input,
+        headers: key ? { "idempotency-key": key } : undefined,
+      });
     const ok = async (id: string, input: object, key?: string) => {
       const response = await call(id, input, key);
       assert.equal(response.statusCode, 200, `${id}: ${response.body}`);
@@ -56,7 +77,10 @@ for (const kind of ["sqlite", "postgres"] as const) {
     };
     const until = async (query: () => Promise<boolean>) => {
       const deadline = Date.now() + 30_000;
-      while (!await query()) { assert.ok(Date.now() < deadline, "Timed out waiting for the worker"); await wait(50); }
+      while (!(await query())) {
+        assert.ok(Date.now() < deadline, "Timed out waiting for the worker");
+        await wait(50);
+      }
     };
     try {
       const file = await ok("office.document.create", { kind: "doc", name: "Notes", text: "Start" });
@@ -65,7 +89,10 @@ for (const kind of ["sqlite", "postgres"] as const) {
       const text = await ok("office.doc.write", append, "one-change");
       assert.equal(await ok("office.doc.write", append, "one-change"), text);
       assert.equal((await ok("office.doc.read", { id: file.id })).split("Only once").length, 2);
-      const events = async (type: string, subject = file.id) => (await ok("admin.event.list", { type, limit: 100 })).filter((event: { subject: string }) => event.subject === subject);
+      const events = async (type: string, subject = file.id) =>
+        (await ok("admin.event.list", { type, limit: 100 })).filter(
+          (event: { subject: string }) => event.subject === subject,
+        );
       assert.equal((await events("office.document.changed")).length, 0);
       await api.close();
       await restore();
@@ -92,7 +119,8 @@ for (const kind of ["sqlite", "postgres"] as const) {
       const task = await ok("office.document.export", { id: file.id }, "one-export");
       const status = async () => ok("workspace.task.get", { id: task.id });
       await until(async () => (await status()).state === "retrying");
-      const copies = async () => (await ok("drive.file.list", {})).filter((entry: { name: string }) => entry.name === "Notes.docx");
+      const copies = async () =>
+        (await ok("drive.file.list", {})).filter((entry: { name: string }) => entry.name === "Notes.docx");
       assert.equal((await copies()).length, 0);
       assert.deepEqual(await objects(), []);
       await restore();
@@ -108,14 +136,21 @@ for (const kind of ["sqlite", "postgres"] as const) {
       const digest = createHash("sha256");
       for await (const chunk of await blobs.read(object.key)) digest.update(chunk);
       const rowQuery = "SELECT blob_key, size, sha256 FROM file_contents WHERE file_id = ";
-      const row = pgClient ? (await pgClient.query(rowQuery + "$1", [copy.id])).rows[0] : sqlite!.prepare(rowQuery + "?").get(copy.id)!;
+      const row = pgClient
+        ? (await pgClient.query(rowQuery + "$1", [copy.id])).rows[0]
+        : sqlite!.prepare(rowQuery + "?").get(copy.id)!;
       assert.deepEqual([row.blob_key, Number(row.size), row.sha256], [object.key, object.size, digest.digest("hex")]);
       assert.equal((await copies()).length, 1);
       assert.equal((await events("office.document.exported")).length, 1);
       // The original actor can still follow a queue entry made under the older capability-wide key after upgrading.
-      await exec("UPDATE tasks SET idempotency_key = 'office.document.export:one-export' WHERE kind = 'workspace.capability.run'");
+      await exec(
+        "UPDATE tasks SET idempotency_key = 'office.document.export:one-export' WHERE kind = 'workspace.capability.run'",
+      );
       assert.equal((await ok("office.document.export", { id: file.id }, "one-export")).id, task.id);
-      assert.equal((await call("office.document.export", { id: file.id, name: "Other" }, "one-export")).statusCode, 409);
+      assert.equal(
+        (await call("office.document.export", { id: file.id, name: "Other" }, "one-export")).statusCode,
+        409,
+      );
       assert.equal((await copies()).length, 1);
 
       await api.close();

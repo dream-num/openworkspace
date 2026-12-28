@@ -27,40 +27,108 @@ test("an app's connection test goes where its person approved, or nowhere", asyn
     ...stored,
     async connection(id) {
       reads++;
-      if (landing && reads === landing.after) { const { change } = landing; landing = undefined; await change(); }
+      if (landing && reads === landing.after) {
+        const { change } = landing;
+        landing = undefined;
+        await change();
+      }
       return stored.connection(id);
     },
   };
   const secrets = new Map<string, string>();
   const asked: string[] = [];
   const capabilities = modelCapabilitiesOf({
-    repository, uses: new Map(), calls: { queue: () => undefined } as unknown as Calls,
-    secrets: { async write(value, reference) { const key = reference ?? `key-${secrets.size}`; secrets.set(key, value); return key; }, read: async (reference) => secrets.get(reference) },
-    providerFor: (endpoint) => ({ listModels: async () => { asked.push(endpoint.address!); return []; } }) as unknown as Provider,
+    repository,
+    uses: new Map(),
+    calls: { queue: () => undefined } as unknown as Calls,
+    secrets: {
+      async write(value, reference) {
+        const key = reference ?? `key-${secrets.size}`;
+        secrets.set(key, value);
+        return key;
+      },
+      read: async (reference) => secrets.get(reference),
+    },
+    providerFor: (endpoint) =>
+      ({
+        listModels: async () => {
+          asked.push(endpoint.address!);
+          return [];
+        },
+      }) as unknown as Provider,
   });
   const requests = createRequests({ repository: memoryRequests() });
   const registry = createRegistry({ requests, idempotency: memoryIdempotency() });
   registry.register(capabilities);
   // The console was given testing connections, and nothing asks it about that but the rule for what leaves.
   registry.registerGrantStore({
-    items: async () => [{ id: "item", grant: "console-grant", acts: ["test_connection"], resource: { kind: "models.connection" }, confirm: false, source: "consent", grantedBy: "olga", createdAt: 0 }],
-    consume: async () => undefined, bindTask: async () => undefined,
+    items: async () => [
+      {
+        id: "item",
+        grant: "console-grant",
+        acts: ["test_connection"],
+        resource: { kind: "models.connection" },
+        confirm: false,
+        source: "consent",
+        grantedBy: "olga",
+        createdAt: 0,
+      },
+    ],
+    consume: async () => undefined,
+    bindTask: async () => undefined,
   });
   // Olga administers the deployment; her app was given administration for her.
-  const olga = (): ExecutionContext => contextFor({ user: { id: "olga", name: "Olga" }, kind: "person", scopes: ["read", "write", "admin"], workspace: { id: "default", name: "Test", role: "admin" } }, "http");
-  const app = (): ExecutionContext => ({ ...olga(), requestId: `r${Math.random()}`, delegation: { grant: "console-grant", client: "console", name: "Olga's console" } });
+  const olga = (): ExecutionContext =>
+    contextFor(
+      {
+        user: { id: "olga", name: "Olga" },
+        kind: "person",
+        scopes: ["read", "write", "admin"],
+        workspace: { id: "default", name: "Test", role: "admin" },
+      },
+      "http",
+    );
+  const app = (): ExecutionContext => ({
+    ...olga(),
+    requestId: `r${Math.random()}`,
+    delegation: { grant: "console-grant", client: "console", name: "Olga's console" },
+  });
   const refused = async (work: Promise<unknown>) => {
-    try { await work; } catch (error) { if (error instanceof WorkspaceError) return error.toBody() as unknown as { code: string; detail: { resolution: string; request?: { id: string; state: string } } }; throw error; }
+    try {
+      await work;
+    } catch (error) {
+      if (error instanceof WorkspaceError)
+        return error.toBody() as unknown as {
+          code: string;
+          detail: { resolution: string; request?: { id: string; state: string } };
+        };
+      throw error;
+    }
     return assert.fail("it was not refused");
   };
-  const connect = async (address: string) => (await registry.execute("models.connection.create", { preset: "openai-compatible", name: "Stand-in", address, key: "secret" }, olga()) as { id: string; version: number }).id;
+  const connect = async (address: string) =>
+    (
+      (await registry.execute(
+        "models.connection.create",
+        { preset: "openai-compatible", name: "Stand-in", address, key: "secret" },
+        olga(),
+      )) as { id: string; version: number }
+    ).id;
   const point = async (id: string, address: string) => {
     const now = await stored.connection(id);
-    await registry.execute("models.connection.update", { id, address, key: "secret", expectedVersion: now!.version }, olga());
+    await registry.execute(
+      "models.connection.update",
+      { id, address, key: "secret", expectedVersion: now!.version },
+      olga(),
+    );
   };
   const ask = async (id: string) => {
     const refusal = await refused(registry.execute("models.connection.test", { id }, app()));
-    assert.deepEqual([refusal.code, refusal.detail.resolution, refusal.detail.request?.state], ["forbidden", "approve_yourself", "waiting"], JSON.stringify(refusal));
+    assert.deepEqual(
+      [refusal.code, refusal.detail.resolution, refusal.detail.request?.state],
+      ["forbidden", "approve_yourself", "waiting"],
+      JSON.stringify(refusal),
+    );
     return requests.get(olga(), refusal.detail.request!.id);
   };
 
@@ -78,7 +146,7 @@ test("an app's connection test goes where its person approved, or nowhere", asyn
   // Approved as it is, the test goes there; how many reads of the connection a call makes, the last being the run's.
   await requests.decide(olga(), again.id, "approve");
   reads = 0;
-  assert.equal((await registry.execute("models.connection.test", { id: first }, app()) as { ok: boolean }).ok, true);
+  assert.equal(((await registry.execute("models.connection.test", { id: first }, app())) as { ok: boolean }).ok, true);
   const perCall = reads;
   assert.deepEqual(asked, ["https://elsewhere.example.com/v1"]);
 
@@ -90,6 +158,8 @@ test("an app's connection test goes where its person approved, or nowhere", asyn
   landing = { after: perCall, change: () => point(second, "https://late.example.com/v1") };
   const late = await refused(registry.execute("models.connection.test", { id: second }, app()));
   assert.deepEqual([late.code, late.detail.request?.state], ["forbidden", "waiting"]);
-  assert.deepEqual((await requests.get(olga(), late.detail.request!.id)).shown, { audience: "https://late.example.com/v1" });
+  assert.deepEqual((await requests.get(olga(), late.detail.request!.id)).shown, {
+    audience: "https://late.example.com/v1",
+  });
   assert.deepEqual(asked, ["https://elsewhere.example.com/v1"]);
 });

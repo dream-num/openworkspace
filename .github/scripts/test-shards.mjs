@@ -12,7 +12,7 @@ export function assumed(file) {
   return file.startsWith("apps/api/src/") ? 15 : 1;
 }
 
-const seconds = file => times.files[file] ?? assumed(file);
+const seconds = (file) => times.files[file] ?? assumed(file);
 
 /** Unit tests run several files at once, browser tests one after the other. The hosted machines have four processors. */
 const workers = { unit: 3, browser: 1 };
@@ -22,14 +22,18 @@ const workers = { unit: 3, browser: 1 };
  * all workers. Local CPU counts must never change which shard a file is in.
  */
 export function shards(suite, count, files = discover(suite)) {
-  return split(files, count, times.beside[suite].map(value => value * workers[suite]));
+  return split(
+    files,
+    count,
+    times.beside[suite].map((value) => value * workers[suite]),
+  );
 }
 
 // Start expensive files first, including within a unit shard. Keep each file's hooks and tests together.
 export function split(files, count, reserved = [], estimate = seconds) {
   const shards = Array.from({ length: count }, (_, index) => ({ load: reserved[index] ?? 0, files: [] }));
   for (const file of files.toSorted().sort((a, b) => estimate(b) - estimate(a))) {
-    const next = shards.reduce((a, b) => a.load <= b.load ? a : b);
+    const next = shards.reduce((a, b) => (a.load <= b.load ? a : b));
     next.files.push(file);
     next.load += estimate(file);
   }
@@ -43,11 +47,10 @@ const drills = new Set([
 ]);
 
 export function discover(suite) {
-  const patterns = suite === "unit"
-    ? unitTestPatterns
-    : ["tests/**/*.@(spec|test).?(c|m)[jt]s?(x)"];
+  const patterns = suite === "unit" ? unitTestPatterns : ["tests/**/*.@(spec|test).?(c|m)[jt]s?(x)"];
   return globSync(patterns, { exclude: ["**/node_modules/**"] })
-    .map(file => file.replaceAll(sep, "/")).filter(file => !drills.has(file));
+    .map((file) => file.replaceAll(sep, "/"))
+    .filter((file) => !drills.has(file));
 }
 
 if (import.meta.main) {
@@ -57,11 +60,11 @@ if (import.meta.main) {
   if (!shard?.files.length) throw new Error("No test files for this shard");
   if (suite === "browser") {
     // Playwright's --test-list matches exact paths relative to testDir, not positional regexes.
-    writeFileSync(option, shard.files.map(file => file.slice("tests/".length)).join("\n") + "\n");
+    writeFileSync(option, shard.files.map((file) => file.slice("tests/".length)).join("\n") + "\n");
   } else {
     // The Node CLI sorts file arguments by path. The runner API preserves the supplied order.
     const tests = run({ files: shard.files, concurrency: Number(option) });
-    tests.on("test:summary", result => {
+    tests.on("test:summary", (result) => {
       if (!result.success) process.exitCode = 1;
       if (result.file) console.log("File duration (ms)", relative(process.cwd(), result.file), result.duration_ms);
     });

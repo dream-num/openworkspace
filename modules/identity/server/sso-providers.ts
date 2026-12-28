@@ -1,16 +1,23 @@
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
-import type { FastifyInstance } from "fastify";
-import * as client from "openid-client";
 import { SIGN_IN_ERROR, type SignInError, type User } from "@open-workspace/core/api";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import {
-  OIDC_SIGN_IN_FAILED_AUDIT, OIDC_SIGN_IN_SUCCEEDED_AUDIT, SAML_SIGN_IN_FAILED_AUDIT, SAML_SIGN_IN_SUCCEEDED_AUDIT,
-  SSO_PROVIDER_RESOURCE, ssoProtocols, ssoProviderCapabilities, ssoProviderEvents, ssoRoutes,
-  type PublicSsoProvider, type SsoProtocol, type SsoProvider,
+  OIDC_SIGN_IN_FAILED_AUDIT,
+  OIDC_SIGN_IN_SUCCEEDED_AUDIT,
+  SAML_SIGN_IN_FAILED_AUDIT,
+  SAML_SIGN_IN_SUCCEEDED_AUDIT,
+  SSO_PROVIDER_RESOURCE,
+  ssoProtocols,
+  ssoProviderCapabilities,
+  ssoProviderEvents,
+  ssoRoutes,
+  type PublicSsoProvider,
+  type SsoProtocol,
+  type SsoProvider,
 } from "@open-workspace/core/sso";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -21,9 +28,16 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import { checkAddress, guardedLookup, type AddressRules } from "@open-workspace/server-core/subscriptions/webhooks";
 import type { TransportRequest } from "@open-workspace/server-core/transport";
+import type { FastifyInstance } from "fastify";
+import * as client from "openid-client";
 import type { AccountsRepository, ExternalIdentity, SignInWay } from "./repository.ts";
 import {
-  buildAuthnRequestUrl, buildSpMetadata, SAML_CLOCK_SKEW_MS, SamlError, validateCertificatePem, verifySamlResponse,
+  buildAuthnRequestUrl,
+  buildSpMetadata,
+  SAML_CLOCK_SKEW_MS,
+  SamlError,
+  validateCertificatePem,
+  verifySamlResponse,
 } from "./saml.ts";
 import type { SsoProvidersRepository, StoredSsoProvider } from "./sso-repository.ts";
 
@@ -43,8 +57,9 @@ const loopback = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const domainPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 const strictEmailLocal = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$/;
 
-const text = (value: unknown) => typeof value === "string" && value.trim() ? value.trim() : undefined;
-const inside = (value: unknown) => typeof value === "string" && value.length < 2048 && /^#\/[\w\-./~%]*(\?[\w\-.~%=&+]*)?$/.test(value) ? value : "";
+const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
+const inside = (value: unknown) =>
+  typeof value === "string" && value.length < 2048 && /^#\/[\w\-./~%]*(\?[\w\-.~%=&+]*)?$/.test(value) ? value : "";
 
 /** Constant-time equality check for CSRF state / RelayState cookies. */
 function statesMatch(left: string | undefined, right: string | undefined): boolean {
@@ -96,9 +111,12 @@ function normalizeScopes(raw: unknown): string[] {
   if (!Array.isArray(raw) || raw.length > 10) {
     throw new WorkspaceError("invalid_input", "Provide at most 10 OIDC scopes.");
   }
-  const list = raw.map((entry) => typeof entry === "string" ? entry.trim() : "").filter(Boolean);
+  const list = raw.map((entry) => (typeof entry === "string" ? entry.trim() : "")).filter(Boolean);
   if (list.some((scope) => /\s/.test(scope) || scope.length > 64)) {
-    throw new WorkspaceError("invalid_input", "OIDC scopes cannot contain whitespace and must be at most 64 characters.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "OIDC scopes cannot contain whitespace and must be at most 64 characters.",
+    );
   }
   const unique = [...new Set(list)];
   if (!unique.includes("openid")) unique.unshift("openid");
@@ -116,7 +134,10 @@ function validateExternalUrl(raw: unknown, label: string, allowLoopback: boolean
   }
   if (parsed.protocol === "https:") return value;
   if (parsed.protocol === "http:" && allowLoopback && loopback.has(parsed.hostname)) return value;
-  throw new WorkspaceError("invalid_input", `${label} must use HTTPS${allowLoopback ? " (plain HTTP is allowed only on loopback addresses)" : ""}.`);
+  throw new WorkspaceError(
+    "invalid_input",
+    `${label} must use HTTPS${allowLoopback ? " (plain HTTP is allowed only on loopback addresses)" : ""}.`,
+  );
 }
 
 function validateName(raw: unknown): string {
@@ -141,7 +162,9 @@ function guardedOidcFetch(rules: AddressRules): client.CustomFetch {
     const headers: Record<string, string> = {};
     if (init?.headers) {
       const normalized = new Headers(init.headers);
-      normalized.forEach((value, key) => { headers[key] = value; });
+      normalized.forEach((value, key) => {
+        headers[key] = value;
+      });
     }
     let bodyBuf: Buffer | undefined;
     if (init?.body !== undefined && init.body !== null) {
@@ -165,38 +188,45 @@ function guardedOidcFetch(rules: AddressRules): client.CustomFetch {
         else resolve(response!);
       };
 
-      const req = requestFn(target, {
-        method: init?.method ?? "GET",
-        headers,
-        lookup: guardedLookup(rules),
-      }, (res) => {
-        const status = res.statusCode ?? 0;
-        if (status >= 300 && status < 400) {
-          res.resume();
-          return done(new Error("OIDC provider returned an unverified redirect, which is refused."));
-        }
-        const chunks: Buffer[] = [];
-        let total = 0;
-        res.on("data", (chunk: Buffer) => {
-          total += chunk.length;
-          if (total > OIDC_MAX_RESPONSE_BYTES) {
-            req.destroy();
-            done(new Error("OIDC provider response exceeded maximum allowed size."));
-            return;
+      const req = requestFn(
+        target,
+        {
+          method: init?.method ?? "GET",
+          headers,
+          lookup: guardedLookup(rules),
+        },
+        (res) => {
+          const status = res.statusCode ?? 0;
+          if (status >= 300 && status < 400) {
+            res.resume();
+            return done(new Error("OIDC provider returned an unverified redirect, which is refused."));
           }
-          chunks.push(chunk);
-        });
-        res.on("end", () => {
-          const responseHeaders = new Headers();
-          for (const [key, value] of Object.entries(res.headers)) {
-            if (Array.isArray(value)) for (const item of value) responseHeaders.append(key, item);
-            else if (value !== undefined) responseHeaders.set(key, value);
-          }
-          const body = status === 204 || status === 304 ? null : Buffer.concat(chunks);
-          done(undefined, new Response(body, { status, statusText: res.statusMessage ?? "", headers: responseHeaders }));
-        });
-        res.on("error", (error) => done(error));
-      });
+          const chunks: Buffer[] = [];
+          let total = 0;
+          res.on("data", (chunk: Buffer) => {
+            total += chunk.length;
+            if (total > OIDC_MAX_RESPONSE_BYTES) {
+              req.destroy();
+              done(new Error("OIDC provider response exceeded maximum allowed size."));
+              return;
+            }
+            chunks.push(chunk);
+          });
+          res.on("end", () => {
+            const responseHeaders = new Headers();
+            for (const [key, value] of Object.entries(res.headers)) {
+              if (Array.isArray(value)) for (const item of value) responseHeaders.append(key, item);
+              else if (value !== undefined) responseHeaders.set(key, value);
+            }
+            const body = status === 204 || status === 304 ? null : Buffer.concat(chunks);
+            done(
+              undefined,
+              new Response(body, { status, statusText: res.statusMessage ?? "", headers: responseHeaders }),
+            );
+          });
+          res.on("error", (error) => done(error));
+        },
+      );
 
       const onAbort = () => {
         req.destroy();
@@ -227,7 +257,14 @@ export interface OrgSsoOptions {
   secrets?: SecretStore;
   events?: Events;
   audit?: AuditRepository;
-  startSession(userId: string, now: number, lifetime?: number, store?: AccountsRepository, request?: IncomingMessage, method?: SignInWay): Promise<{ cookie: string; id: string }>;
+  startSession(
+    userId: string,
+    now: number,
+    lifetime?: number,
+    store?: AccountsRepository,
+    request?: IncomingMessage,
+    method?: SignInWay,
+  ): Promise<{ cookie: string; id: string }>;
   requireEncrypted?: (workspace: string, request?: TransportRequest) => Promise<void>;
   /** Bound notification callback when an own-account binds to an org provider. */
   onBound?(user: User, issuer: string, organizations: string[]): Promise<void>;
@@ -241,7 +278,9 @@ export function orgSsoService(options: OrgSsoOptions) {
   const allowLoopback = !secure && loopback.has(page.hostname);
 
   async function addressRules(): Promise<AddressRules> {
-    const privateNetworks = Boolean(await configuration?.value<boolean>("workspace.webhooks.privateAddresses").catch(() => false));
+    const privateNetworks = Boolean(
+      await configuration?.value<boolean>("workspace.webhooks.privateAddresses").catch(() => false),
+    );
     return { privateNetworks, loopback: allowLoopback };
   }
 
@@ -266,7 +305,11 @@ export function orgSsoService(options: OrgSsoOptions) {
   function view(entry: StoredSsoProvider): SsoProvider {
     let certInfo: { fingerprint256: string; validTo?: number } | undefined;
     if (entry.protocol === "saml" && entry.certificatePem) {
-      try { certInfo = validateCertificatePem(entry.certificatePem); } catch { certInfo = undefined; }
+      try {
+        certInfo = validateCertificatePem(entry.certificatePem);
+      } catch {
+        certInfo = undefined;
+      }
     }
     return {
       id: entry.id,
@@ -275,20 +318,27 @@ export function orgSsoService(options: OrgSsoOptions) {
       name: entry.name,
       enabled: entry.enabled,
       domains: entry.domains,
-      ...(entry.protocol === "oidc" ? {
-        ...(entry.issuer ? { issuer: entry.issuer } : {}),
-        ...(entry.clientId ? { clientId: entry.clientId } : {}),
-        hasClientSecret: Boolean(entry.clientSecretRef),
-        scopes: entry.scopes ?? [...DEFAULT_OIDC_SCOPES],
-        callbackUrl: oidcCallbackUrlOf(entry.id),
-      } : {
-        ...(entry.idpEntityId ? { idpEntityId: entry.idpEntityId } : {}),
-        ...(entry.ssoUrl ? { ssoUrl: entry.ssoUrl } : {}),
-        ...(certInfo ? { certificateFingerprint: certInfo.fingerprint256, ...(certInfo.validTo !== undefined ? { certificateValidTo: certInfo.validTo } : {}) } : {}),
-        spEntityId: spEntityIdOf(entry.id),
-        acsUrl: acsUrlOf(entry.id),
-        metadataUrl: metadataUrlOf(entry.id),
-      }),
+      ...(entry.protocol === "oidc"
+        ? {
+            ...(entry.issuer ? { issuer: entry.issuer } : {}),
+            ...(entry.clientId ? { clientId: entry.clientId } : {}),
+            hasClientSecret: Boolean(entry.clientSecretRef),
+            scopes: entry.scopes ?? [...DEFAULT_OIDC_SCOPES],
+            callbackUrl: oidcCallbackUrlOf(entry.id),
+          }
+        : {
+            ...(entry.idpEntityId ? { idpEntityId: entry.idpEntityId } : {}),
+            ...(entry.ssoUrl ? { ssoUrl: entry.ssoUrl } : {}),
+            ...(certInfo
+              ? {
+                  certificateFingerprint: certInfo.fingerprint256,
+                  ...(certInfo.validTo !== undefined ? { certificateValidTo: certInfo.validTo } : {}),
+                }
+              : {}),
+            spEntityId: spEntityIdOf(entry.id),
+            acsUrl: acsUrlOf(entry.id),
+            metadataUrl: metadataUrlOf(entry.id),
+          }),
       version: entry.version,
       createdAt: entry.createdAt,
       updatedAt: entry.updatedAt,
@@ -297,7 +347,10 @@ export function orgSsoService(options: OrgSsoOptions) {
 
   const administering = (context: ExecutionContext) => {
     if (!administers(context.role) && !context.scopes.includes("admin")) {
-      throw new WorkspaceError("forbidden", "Only the organization's administrators manage single sign-on identity providers.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Only the organization's administrators manage single sign-on identity providers.",
+      );
     }
     if (context.actor.kind === "service") {
       throw new WorkspaceError("forbidden", "A service account cannot manage single sign-on identity providers.");
@@ -308,20 +361,30 @@ export function orgSsoService(options: OrgSsoOptions) {
     for (const domain of domains) {
       const owner = await memberships.domainOwner?.(domain);
       if (owner?.verified && owner.workspace !== workspace) {
-        throw new WorkspaceError("forbidden", `Domain "${domain}" is verified by another organization and cannot be claimed here.`);
+        throw new WorkspaceError(
+          "forbidden",
+          `Domain "${domain}" is verified by another organization and cannot be claimed here.`,
+        );
       }
       // Refuse claiming a domain already configured by another organization's SSO provider unless this org owns it verified.
       if (!(owner?.verified && owner.workspace === workspace)) {
         const competing = await sso.byDomain(domain, true);
         if (competing.some((entry) => entry.workspace !== workspace)) {
-          throw new WorkspaceError("forbidden", `Domain "${domain}" is already configured for single sign-on by another organization. Verify ownership of the domain to claim it.`);
+          throw new WorkspaceError(
+            "forbidden",
+            `Domain "${domain}" is already configured for single sign-on by another organization. Verify ownership of the domain to claim it.`,
+          );
         }
       }
     }
   }
 
   async function sealSecret(secret: string): Promise<string> {
-    if (!secrets) throw new WorkspaceError("unavailable", "This server has no sealed secret store configured to keep OIDC client secrets.");
+    if (!secrets)
+      throw new WorkspaceError(
+        "unavailable",
+        "This server has no sealed secret store configured to keep OIDC client secrets.",
+      );
     return secrets.write(secret);
   }
 
@@ -329,34 +392,69 @@ export function orgSsoService(options: OrgSsoOptions) {
     if (ref && secrets) await secrets.write("", ref).catch(() => undefined);
   }
 
-  async function auditSignIn(workspace: string, capability: string, outcome: "done" | "forbidden" | "invalid_input",
-    providerId: string, requestId: string, now: number, actor: ExecutionContext["actor"], reason?: string) {
-    await audit?.add({
-      id: randomUUID(), workspace, at: now, actor, channel: "http", capability, outcome, requestId,
-      operation: {
-        service: "identity",
-        resource: { workspace, type: SSO_PROVIDER_RESOURCE, id: providerId },
-        ...(reason ? { reason } : {}),
-      },
-    }).catch(() => undefined);
+  async function auditSignIn(
+    workspace: string,
+    capability: string,
+    outcome: "done" | "forbidden" | "invalid_input",
+    providerId: string,
+    requestId: string,
+    now: number,
+    actor: ExecutionContext["actor"],
+    reason?: string,
+  ) {
+    await audit
+      ?.add({
+        id: randomUUID(),
+        workspace,
+        at: now,
+        actor,
+        channel: "http",
+        capability,
+        outcome,
+        requestId,
+        operation: {
+          service: "identity",
+          resource: { workspace, type: SSO_PROVIDER_RESOURCE, id: providerId },
+          ...(reason ? { reason } : {}),
+        },
+      })
+      .catch(() => undefined);
   }
 
-  async function publishSamlEvent(workspace: string, type: string, providerId: string, data: Record<string, unknown>, requestId: string, actor = SYSTEM_ACTOR) {
+  async function publishSamlEvent(
+    workspace: string,
+    type: string,
+    providerId: string,
+    data: Record<string, unknown>,
+    requestId: string,
+    actor = SYSTEM_ACTOR,
+  ) {
     const context: ExecutionContext = { workspace, actor, scopes: [], channel: "http", requestId };
-    await events?.publish(context, type, { provider: providerId, ...data }, { subject: providerId }).catch(() => undefined);
+    await events
+      ?.publish(context, type, { provider: providerId, ...data }, { subject: providerId })
+      .catch(() => undefined);
   }
 
   /** Checks whether `userId` is a protected account (deployment admin, org owner, or member of another organization). */
   async function assertNotProtectedAccount(userId: string, workspace: string) {
     if (await accounts.isAdministrator(userId)) {
-      throw new SamlError("protected_account", "Deployment administrator accounts cannot be signed in through an organization SSO provider.");
+      throw new SamlError(
+        "protected_account",
+        "Deployment administrator accounts cannot be signed in through an organization SSO provider.",
+      );
     }
     const orgs = await memberships.of(userId);
     if (orgs.some((entry) => entry.id !== workspace)) {
-      throw new SamlError("protected_account", "An account belonging to another organization cannot be signed in through this organization SSO provider.");
+      throw new SamlError(
+        "protected_account",
+        "An account belonging to another organization cannot be signed in through this organization SSO provider.",
+      );
     }
     if (orgs.some((entry) => entry.id === workspace && entry.role === "owner")) {
-      throw new SamlError("protected_account", "Organization owner accounts cannot be signed in through an organization-managed SSO provider.");
+      throw new SamlError(
+        "protected_account",
+        "Organization owner accounts cannot be signed in through an organization-managed SSO provider.",
+      );
     }
     return orgs;
   }
@@ -376,7 +474,10 @@ export function orgSsoService(options: OrgSsoOptions) {
   async function admitOrgSso(provider: StoredSsoProvider, who: ExternalIdentity, now: number): Promise<User> {
     const parsedEmail = parseBareEmail(who.email);
     if (!who.emailVerified || !parsedEmail || !provider.domains.includes(parsedEmail.domain)) {
-      throw new SamlError("domain_mismatch", "The email address returned by the identity provider is not in an allowed domain for this provider.");
+      throw new SamlError(
+        "domain_mismatch",
+        "The email address returned by the identity provider is not in an allowed domain for this provider.",
+      );
     }
     const { email, domain: emailDomain } = parsedEmail;
     const domainOwner = await memberships.domainOwner?.(emailDomain);
@@ -400,9 +501,13 @@ export function orgSsoService(options: OrgSsoOptions) {
       const orgs = await assertNotProtectedAccount(existingOwn.userId, provider.workspace);
       if (!known) {
         const inOrg = orgs.find((entry) => entry.id === provider.workspace);
-        const bindingRule = await configuration?.value<string>("identity.providerBinding", { organization: provider.workspace }).catch(() => "off");
+        const bindingRule = await configuration
+          ?.value<string>("identity.providerBinding", { organization: provider.workspace })
+          .catch(() => "off");
         if (bindingRule === "address" && inOrg && inOrg.role !== "guest") {
-          const hasCredential = Boolean(await accounts.password(existingOwn.userId)) || (await accounts.passkeys(existingOwn.userId)).length > 0;
+          const hasCredential =
+            Boolean(await accounts.password(existingOwn.userId)) ||
+            (await accounts.passkeys(existingOwn.userId)).length > 0;
           if (hasCredential) boundUserId = existingOwn.userId;
         }
       }
@@ -467,8 +572,11 @@ export function orgSsoService(options: OrgSsoOptions) {
     }
     const secret = provider.clientSecretRef && secrets ? await secrets.read(provider.clientSecretRef) : undefined;
     const ways = discovered.serverMetadata().token_endpoint_auth_methods_supported ?? ["client_secret_basic"];
-    const proof = !secret ? client.None()
-      : ways.includes("client_secret_basic") ? client.ClientSecretBasic(secret) : client.ClientSecretPost(secret);
+    const proof = !secret
+      ? client.None()
+      : ways.includes("client_secret_basic")
+        ? client.ClientSecretBasic(secret)
+        : client.ClientSecretPost(secret);
     const configured = new client.Configuration(discovered.serverMetadata(), provider.clientId, undefined, proof);
     configured[client.customFetch] = customFetch;
     for (const apply of execute) apply(configured);
@@ -477,18 +585,38 @@ export function orgSsoService(options: OrgSsoOptions) {
 
   /* ---- Capabilities ---- */
 
-  const capability = <Input,>(definition: Capability["definition"], run: (input: Input, context: ExecutionContext) => unknown): Capability =>
-    ({ definition, run: run as Capability["run"] });
+  const capability = <Input>(
+    definition: Capability["definition"],
+    run: (input: Input, context: ExecutionContext) => unknown,
+  ): Capability => ({ definition, run: run as Capability["run"] });
 
   interface CreateInput {
-    protocol: SsoProtocol; name: string; domains: string[]; enabled?: boolean;
-    issuer?: string; clientId?: string; clientSecret?: string; scopes?: string[];
-    idpEntityId?: string; ssoUrl?: string; certificate?: string;
+    protocol: SsoProtocol;
+    name: string;
+    domains: string[];
+    enabled?: boolean;
+    issuer?: string;
+    clientId?: string;
+    clientSecret?: string;
+    scopes?: string[];
+    idpEntityId?: string;
+    ssoUrl?: string;
+    certificate?: string;
   }
   interface UpdateInput {
-    id: string; expectedVersion: number; name?: string; domains?: string[]; enabled?: boolean;
-    issuer?: string; clientId?: string; clientSecret?: string; clearClientSecret?: boolean; scopes?: string[];
-    idpEntityId?: string; ssoUrl?: string; certificate?: string;
+    id: string;
+    expectedVersion: number;
+    name?: string;
+    domains?: string[];
+    enabled?: boolean;
+    issuer?: string;
+    clientId?: string;
+    clientSecret?: string;
+    clearClientSecret?: boolean;
+    scopes?: string[];
+    idpEntityId?: string;
+    ssoUrl?: string;
+    certificate?: string;
   }
 
   const capabilities: Capability[] = [
@@ -499,12 +627,14 @@ export function orgSsoService(options: OrgSsoOptions) {
     capability<{ id: string }>(ssoProviderCapabilities.get, async (input, context) => {
       administering(context);
       const found = await sso.get(input.id);
-      if (!found || found.workspace !== context.workspace) throw new WorkspaceError("not_found", "There is no such SSO provider in this organization.");
+      if (!found || found.workspace !== context.workspace)
+        throw new WorkspaceError("not_found", "There is no such SSO provider in this organization.");
       return view(found);
     }),
     capability<CreateInput>(ssoProviderCapabilities.create, async (input, context) => {
       administering(context);
-      if (!ssoProtocols.includes(input.protocol)) throw new WorkspaceError("invalid_input", "Protocol must be oidc or saml.");
+      if (!ssoProtocols.includes(input.protocol))
+        throw new WorkspaceError("invalid_input", "Protocol must be oidc or saml.");
       const name = validateName(input.name);
       const domains = normalizeDomains(input.domains);
       await ensureDomainsAllowed(context.workspace, domains);
@@ -516,38 +646,74 @@ export function orgSsoService(options: OrgSsoOptions) {
       if (input.protocol === "oidc") {
         const issuer = await validateOidcIssuer(input.issuer);
         const clientId = text(input.clientId);
-        if (!clientId || clientId.length > 256) throw new WorkspaceError("invalid_input", "OIDC clientId is required (1 to 256 characters).");
+        if (!clientId || clientId.length > 256)
+          throw new WorkspaceError("invalid_input", "OIDC clientId is required (1 to 256 characters).");
         const scopes = normalizeScopes(input.scopes);
         if (typeof input.clientSecret === "string" && input.clientSecret.length > 0) {
           sealedRef = await sealSecret(input.clientSecret);
         }
         entry = {
-          id, workspace: context.workspace, protocol: "oidc", name, enabled: input.enabled !== false, domains,
-          issuer, clientId, ...(sealedRef ? { clientSecretRef: sealedRef } : {}), scopes,
-          version: 1, createdBy: context.actor.id, createdAt: now, updatedAt: now,
+          id,
+          workspace: context.workspace,
+          protocol: "oidc",
+          name,
+          enabled: input.enabled !== false,
+          domains,
+          issuer,
+          clientId,
+          ...(sealedRef ? { clientSecretRef: sealedRef } : {}),
+          scopes,
+          version: 1,
+          createdBy: context.actor.id,
+          createdAt: now,
+          updatedAt: now,
         };
       } else {
         const idpEntityId = text(input.idpEntityId);
-        if (!idpEntityId || idpEntityId.length > 2000) throw new WorkspaceError("invalid_input", "SAML IdP Entity ID is required.");
+        if (!idpEntityId || idpEntityId.length > 2000)
+          throw new WorkspaceError("invalid_input", "SAML IdP Entity ID is required.");
         const ssoUrl = validateExternalUrl(input.ssoUrl, "SAML SSO URL", allowLoopback);
         if (typeof input.certificate !== "string" || !input.certificate.trim()) {
-          throw new WorkspaceError("invalid_input", "A SAML IdP public X.509 signing certificate in PEM format is required.");
+          throw new WorkspaceError(
+            "invalid_input",
+            "A SAML IdP public X.509 signing certificate in PEM format is required.",
+          );
         }
         let certPem: string;
-        try { certPem = validateCertificatePem(input.certificate).pem; } catch (error) {
-          throw new WorkspaceError("invalid_input", error instanceof Error ? error.message : "Invalid X.509 certificate.");
+        try {
+          certPem = validateCertificatePem(input.certificate).pem;
+        } catch (error) {
+          throw new WorkspaceError(
+            "invalid_input",
+            error instanceof Error ? error.message : "Invalid X.509 certificate.",
+          );
         }
         entry = {
-          id, workspace: context.workspace, protocol: "saml", name, enabled: input.enabled !== false, domains,
-          idpEntityId, ssoUrl, certificatePem: certPem,
-          version: 1, createdBy: context.actor.id, createdAt: now, updatedAt: now,
+          id,
+          workspace: context.workspace,
+          protocol: "saml",
+          name,
+          enabled: input.enabled !== false,
+          domains,
+          idpEntityId,
+          ssoUrl,
+          certificatePem: certPem,
+          version: 1,
+          createdBy: context.actor.id,
+          createdAt: now,
+          updatedAt: now,
         };
       }
 
       try {
         await sso.atomically(async (store) => {
           await store.create(entry);
-          await events?.publish(context, ssoProviderEvents.created.type, { provider: entry.id, protocol: entry.protocol }, { subject: entry.id });
+          await events?.publish(
+            context,
+            ssoProviderEvents.created.type,
+            { provider: entry.id, protocol: entry.protocol },
+            { subject: entry.id },
+          );
         });
       } catch (error) {
         await forgetSecret(sealedRef);
@@ -580,7 +746,8 @@ export function orgSsoService(options: OrgSsoOptions) {
         if (input.issuer !== undefined) next.issuer = await validateOidcIssuer(input.issuer);
         if (input.clientId !== undefined) {
           const clientId = text(input.clientId);
-          if (!clientId || clientId.length > 256) throw new WorkspaceError("invalid_input", "OIDC clientId must be 1 to 256 characters.");
+          if (!clientId || clientId.length > 256)
+            throw new WorkspaceError("invalid_input", "OIDC clientId must be 1 to 256 characters.");
           next.clientId = clientId;
         }
         if (input.scopes !== undefined) next.scopes = normalizeScopes(input.scopes);
@@ -597,20 +764,37 @@ export function orgSsoService(options: OrgSsoOptions) {
       } else {
         if (input.idpEntityId !== undefined) {
           const idpEntityId = text(input.idpEntityId);
-          if (!idpEntityId || idpEntityId.length > 2000) throw new WorkspaceError("invalid_input", "SAML IdP Entity ID is required.");
+          if (!idpEntityId || idpEntityId.length > 2000)
+            throw new WorkspaceError("invalid_input", "SAML IdP Entity ID is required.");
           next.idpEntityId = idpEntityId;
         }
         if (input.ssoUrl !== undefined) next.ssoUrl = validateExternalUrl(input.ssoUrl, "SAML SSO URL", allowLoopback);
         if (input.certificate !== undefined) {
-          try { next.certificatePem = validateCertificatePem(input.certificate).pem; } catch (error) {
-            throw new WorkspaceError("invalid_input", error instanceof Error ? error.message : "Invalid X.509 certificate.");
+          try {
+            next.certificatePem = validateCertificatePem(input.certificate).pem;
+          } catch (error) {
+            throw new WorkspaceError(
+              "invalid_input",
+              error instanceof Error ? error.message : "Invalid X.509 certificate.",
+            );
           }
         }
       }
 
       const fields: string[] = [];
-      for (const field of ["name", "enabled", "domains", "issuer", "clientId", "scopes", "idpEntityId", "ssoUrl", "certificatePem"] as const) {
-        if (JSON.stringify(next[field] ?? null) !== JSON.stringify(current[field] ?? null)) fields.push(field === "certificatePem" ? "certificate" : field);
+      for (const field of [
+        "name",
+        "enabled",
+        "domains",
+        "issuer",
+        "clientId",
+        "scopes",
+        "idpEntityId",
+        "ssoUrl",
+        "certificatePem",
+      ] as const) {
+        if (JSON.stringify(next[field] ?? null) !== JSON.stringify(current[field] ?? null))
+          fields.push(field === "certificatePem" ? "certificate" : field);
       }
       if (replaceSecret) fields.push("clientSecret");
 
@@ -622,12 +806,20 @@ export function orgSsoService(options: OrgSsoOptions) {
       const updated = await sso.atomically(async (store) => {
         const ok = await store.update(next, input.expectedVersion);
         if (!ok) return false;
-        await events?.publish(context, ssoProviderEvents.changed.type, { provider: current.id, fields }, { subject: current.id });
+        await events?.publish(
+          context,
+          ssoProviderEvents.changed.type,
+          { provider: current.id, fields },
+          { subject: current.id },
+        );
         return true;
       });
       if (!updated) {
         await forgetSecret(newSecretRef);
-        throw new WorkspaceError("conflict", "Someone changed this SSO provider after you opened it. Reload to see their change.");
+        throw new WorkspaceError(
+          "conflict",
+          "Someone changed this SSO provider after you opened it. Reload to see their change.",
+        );
       }
       await forgetSecret(oldSecretRefToForget);
       return view((await sso.get(current.id))!);
@@ -638,7 +830,13 @@ export function orgSsoService(options: OrgSsoOptions) {
       if (!current || current.workspace !== context.workspace) return { removed: false };
       const removed = await sso.atomically(async (store) => {
         const ok = await store.remove(context.workspace, current.id);
-        if (ok) await events?.publish(context, ssoProviderEvents.removed.type, { provider: current.id }, { subject: current.id });
+        if (ok)
+          await events?.publish(
+            context,
+            ssoProviderEvents.removed.type,
+            { provider: current.id },
+            { subject: current.id },
+          );
         return ok;
       });
       if (removed) await forgetSecret(current.clientSecretRef);
@@ -650,178 +848,302 @@ export function orgSsoService(options: OrgSsoOptions) {
 
   function serve(app: FastifyInstance) {
     // Domain-scoped SSO provider discovery for the sign-in screen (never leaks private org provider lists).
-    app.post<{ Body: { email?: string; domain?: string } }>(ssoRoutes.discover, {
-      schema: {
-        summary: "Discover organization SSO providers by email domain",
-        description: "Returns enabled external SSO providers matching the supplied email address's domain without revealing unrelated organizations or account existence.",
-        tags: ["identity"],
-        body: { type: "object", properties: { email: { type: "string" }, domain: { type: "string" } } },
+    app.post<{ Body: { email?: string; domain?: string } }>(
+      ssoRoutes.discover,
+      {
+        schema: {
+          summary: "Discover organization SSO providers by email domain",
+          description:
+            "Returns enabled external SSO providers matching the supplied email address's domain without revealing unrelated organizations or account existence.",
+          tags: ["identity"],
+          body: { type: "object", properties: { email: { type: "string" }, domain: { type: "string" } } },
+        },
       },
-    }, async (request, reply) => {
-      reply.header("Cache-Control", "no-store");
-      const rawEmail = text(request.body?.email);
-      const rawDomain = text(request.body?.domain);
-      const domain = rawEmail !== undefined
-        ? parseBareEmail(rawEmail)?.domain
-        : rawDomain && domainPattern.test(rawDomain.toLowerCase()) ? rawDomain.toLowerCase() : undefined;
-      if (!domain) return reply.send({ providers: [] satisfies PublicSsoProvider[] });
-      const domainOwner = await memberships.domainOwner?.(domain);
-      const matches = (await sso.byDomain(domain))
-        // If an organization has verified ownership of this domain, suppress any stale provider from another org.
-        .filter((entry) => !domainOwner?.verified || entry.workspace === domainOwner.workspace);
-      const providers: PublicSsoProvider[] = matches.map((entry) => ({
-        id: entry.id,
-        protocol: entry.protocol,
-        name: entry.name,
-        start: entry.protocol === "saml" ? ssoRoutes.samlStart(entry.id) : ssoRoutes.oidcStart(entry.id),
-      }));
-      return reply.send({ providers });
-    });
+      async (request, reply) => {
+        reply.header("Cache-Control", "no-store");
+        const rawEmail = text(request.body?.email);
+        const rawDomain = text(request.body?.domain);
+        const domain =
+          rawEmail !== undefined
+            ? parseBareEmail(rawEmail)?.domain
+            : rawDomain && domainPattern.test(rawDomain.toLowerCase())
+              ? rawDomain.toLowerCase()
+              : undefined;
+        if (!domain) return reply.send({ providers: [] satisfies PublicSsoProvider[] });
+        const domainOwner = await memberships.domainOwner?.(domain);
+        const matches = (await sso.byDomain(domain))
+          // If an organization has verified ownership of this domain, suppress any stale provider from another org.
+          .filter((entry) => !domainOwner?.verified || entry.workspace === domainOwner.workspace);
+        const providers: PublicSsoProvider[] = matches.map((entry) => ({
+          id: entry.id,
+          protocol: entry.protocol,
+          name: entry.name,
+          start: entry.protocol === "saml" ? ssoRoutes.samlStart(entry.id) : ssoRoutes.oidcStart(entry.id),
+        }));
+        return reply.send({ providers });
+      },
+    );
 
     // Org OIDC start
-    app.get<{ Params: { id: string }; Querystring: { return?: string } }>(ssoRoutes.oidcStart(":id"), {
-      schema: { summary: "Start organization OIDC sign-in", tags: ["identity"], params: { type: "object", required: ["id"], properties: { id: { type: "string" } } } },
-    }, async (request, reply) => {
-      reply.header("Cache-Control", "no-store");
-      const provider = await sso.get(request.params.id);
-      if (!provider || provider.protocol !== "oidc" || !provider.enabled) {
-        return reply.code(404).send({ message: "There is no enabled OIDC identity provider with that id." });
-      }
-      try {
-        await options.requireEncrypted?.(provider.workspace, request.raw);
-      } catch (error) {
-        if (isWorkspaceError(error)) return reply.code(error.code === "unavailable" ? 503 : 403).send(error.toBody());
-        throw error;
-      }
-      const returnTo = inside(request.query.return);
-      try {
-        const now = Date.now();
-        const configured = await oidcConfiguration(provider);
-        const verifier = client.randomPKCECodeVerifier();
-        const state = client.randomState();
-        const nonce = client.randomNonce();
-        const url = client.buildAuthorizationUrl(configured, {
-          redirect_uri: oidcCallbackUrlOf(provider.id),
-          scope: (provider.scopes ?? DEFAULT_OIDC_SCOPES).join(" "),
-          state, nonce,
-          code_challenge: await client.calculatePKCECodeChallenge(verifier),
-          code_challenge_method: "S256",
-        });
-        await accounts.sweep(now, now - ATTEMPT_LIFE);
-        await accounts.putAttempt({
-          state, method: `org-oidc:${provider.id}`,
-          memo: JSON.stringify({ verifier, nonce, workspace: provider.workspace }),
-          returnTo, createdAt: now,
-        });
-        return reply.header("Set-Cookie", cookie(oidcCookieName, state, { seconds: ATTEMPT_LIFE / 1000, secure })).redirect(url.href);
-      } catch (error) {
-        await auditSignIn(provider.workspace, OIDC_SIGN_IN_FAILED_AUDIT, "invalid_input", provider.id, request.id, Date.now(), SYSTEM_ACTOR, "start_failed");
-        console.warn(`Organization OIDC sign-in ${provider.id} could not start: ${error instanceof Error ? error.message : String(error)}`);
-        return reply.redirect(pageAt(returnTo, "failed"));
-      }
-    });
+    app.get<{ Params: { id: string }; Querystring: { return?: string } }>(
+      ssoRoutes.oidcStart(":id"),
+      {
+        schema: {
+          summary: "Start organization OIDC sign-in",
+          tags: ["identity"],
+          params: { type: "object", required: ["id"], properties: { id: { type: "string" } } },
+        },
+      },
+      async (request, reply) => {
+        reply.header("Cache-Control", "no-store");
+        const provider = await sso.get(request.params.id);
+        if (!provider || provider.protocol !== "oidc" || !provider.enabled) {
+          return reply.code(404).send({ message: "There is no enabled OIDC identity provider with that id." });
+        }
+        try {
+          await options.requireEncrypted?.(provider.workspace, request.raw);
+        } catch (error) {
+          if (isWorkspaceError(error)) return reply.code(error.code === "unavailable" ? 503 : 403).send(error.toBody());
+          throw error;
+        }
+        const returnTo = inside(request.query.return);
+        try {
+          const now = Date.now();
+          const configured = await oidcConfiguration(provider);
+          const verifier = client.randomPKCECodeVerifier();
+          const state = client.randomState();
+          const nonce = client.randomNonce();
+          const url = client.buildAuthorizationUrl(configured, {
+            redirect_uri: oidcCallbackUrlOf(provider.id),
+            scope: (provider.scopes ?? DEFAULT_OIDC_SCOPES).join(" "),
+            state,
+            nonce,
+            code_challenge: await client.calculatePKCECodeChallenge(verifier),
+            code_challenge_method: "S256",
+          });
+          await accounts.sweep(now, now - ATTEMPT_LIFE);
+          await accounts.putAttempt({
+            state,
+            method: `org-oidc:${provider.id}`,
+            memo: JSON.stringify({ verifier, nonce, workspace: provider.workspace }),
+            returnTo,
+            createdAt: now,
+          });
+          return reply
+            .header("Set-Cookie", cookie(oidcCookieName, state, { seconds: ATTEMPT_LIFE / 1000, secure }))
+            .redirect(url.href);
+        } catch (error) {
+          await auditSignIn(
+            provider.workspace,
+            OIDC_SIGN_IN_FAILED_AUDIT,
+            "invalid_input",
+            provider.id,
+            request.id,
+            Date.now(),
+            SYSTEM_ACTOR,
+            "start_failed",
+          );
+          console.warn(
+            `Organization OIDC sign-in ${provider.id} could not start: ${error instanceof Error ? error.message : String(error)}`,
+          );
+          return reply.redirect(pageAt(returnTo, "failed"));
+        }
+      },
+    );
 
     // Org OIDC callback
-    app.get<{ Params: { id: string } }>(ssoRoutes.oidcCallback(":id"), {
-      schema: { summary: "Finish organization OIDC sign-in", tags: ["identity"], params: { type: "object", required: ["id"], properties: { id: { type: "string" } } } },
-    }, async (request, reply) => {
-      reply.header("Cache-Control", "no-store");
-      const forget = cookie(oidcCookieName, "", { seconds: 0, secure });
-      const provider = await sso.get(request.params.id);
-      if (!provider || provider.protocol !== "oidc" || !provider.enabled) {
-        return reply.header("Set-Cookie", forget).code(404).send({ message: "There is no enabled OIDC identity provider with that id." });
-      }
-      try {
-        await options.requireEncrypted?.(provider.workspace, request.raw);
-      } catch (error) {
-        if (isWorkspaceError(error)) return reply.header("Set-Cookie", forget).code(error.code === "unavailable" ? 503 : 403).send(error.toBody());
-        throw error;
-      }
-      const now = Date.now();
-      const answer = new URL(request.url, page.origin);
-      const cookieState = readCookie(request.headers.cookie, oidcCookieName);
-      const queryState = answer.searchParams.get("state") ?? undefined;
-      const attempt = cookieState && statesMatch(cookieState, queryState) ? await accounts.takeAttempt(cookieState) : undefined;
-      if (!cookieState || !attempt || attempt.method !== `org-oidc:${provider.id}` || now - attempt.createdAt > ATTEMPT_LIFE) {
-        await auditSignIn(provider.workspace, OIDC_SIGN_IN_FAILED_AUDIT, "forbidden", provider.id, request.id, now, SYSTEM_ACTOR, "state_mismatch");
-        return reply.header("Set-Cookie", forget).redirect(pageAt("", "failed"));
-      }
-      try {
-        if (answer.searchParams.get("error") === "access_denied") {
-          await auditSignIn(provider.workspace, OIDC_SIGN_IN_FAILED_AUDIT, "forbidden", provider.id, request.id, now, SYSTEM_ACTOR, "denied");
-          return reply.header("Set-Cookie", forget).redirect(pageAt(attempt.returnTo, "denied"));
+    app.get<{ Params: { id: string } }>(
+      ssoRoutes.oidcCallback(":id"),
+      {
+        schema: {
+          summary: "Finish organization OIDC sign-in",
+          tags: ["identity"],
+          params: { type: "object", required: ["id"], properties: { id: { type: "string" } } },
+        },
+      },
+      async (request, reply) => {
+        reply.header("Cache-Control", "no-store");
+        const forget = cookie(oidcCookieName, "", { seconds: 0, secure });
+        const provider = await sso.get(request.params.id);
+        if (!provider || provider.protocol !== "oidc" || !provider.enabled) {
+          return reply
+            .header("Set-Cookie", forget)
+            .code(404)
+            .send({ message: "There is no enabled OIDC identity provider with that id." });
         }
-        const { verifier, nonce } = JSON.parse(attempt.memo) as { verifier: string; nonce: string };
-        const configured = await oidcConfiguration(provider);
-        const tokens = await client.authorizationCodeGrant(configured, answer, {
-          pkceCodeVerifier: verifier, expectedState: cookieState, expectedNonce: nonce, idTokenExpected: true,
-        });
-        const claims = tokens.claims();
-        if (!claims) throw new SamlError("invalid_token", "The OIDC provider answered without an ID token.");
-        let profile: Record<string, unknown> = claims;
-        if ((!text(claims.name) || !text(claims.email)) && configured.serverMetadata().userinfo_endpoint) {
-          profile = { ...claims, ...await client.fetchUserInfo(configured, tokens.access_token, claims.sub) };
+        try {
+          await options.requireEncrypted?.(provider.workspace, request.raw);
+        } catch (error) {
+          if (isWorkspaceError(error))
+            return reply
+              .header("Set-Cookie", forget)
+              .code(error.code === "unavailable" ? 503 : 403)
+              .send(error.toBody());
+          throw error;
         }
-        const email = text(profile.email);
-        const user = await admitOrgSso(provider, {
-          issuer: claims.iss, subject: claims.sub, email, emailVerified: profile.email_verified === true,
-          picture: text(profile.picture), name: text(profile.name) ?? text(profile.preferred_username) ?? email ?? "Member",
-        }, now);
-        const started = await options.startSession(user.id, now, SESSION_LIFE, accounts, request.raw, "provider");
-        await accounts.setSessionWorkspace(started.id, provider.workspace);
-        await auditSignIn(provider.workspace, OIDC_SIGN_IN_SUCCEEDED_AUDIT, "done", provider.id, request.id, now, { id: user.id, name: user.name, kind: "person" });
-        return reply.header("Set-Cookie", [forget, started.cookie]).redirect(pageAt(attempt.returnTo));
-      } catch (error) {
-        const reason = error instanceof SamlError ? error.reason : "exchange_failed";
-        const uiError: SignInError = error instanceof SamlError && ["domain_mismatch", "not_member", "suspended", "protected_account"].includes(error.reason) ? "not-allowed" : "failed";
-        await auditSignIn(provider.workspace, OIDC_SIGN_IN_FAILED_AUDIT, "forbidden", provider.id, request.id, now, SYSTEM_ACTOR, reason);
-        return reply.header("Set-Cookie", forget).redirect(pageAt(attempt.returnTo, uiError));
-      }
-    });
+        const now = Date.now();
+        const answer = new URL(request.url, page.origin);
+        const cookieState = readCookie(request.headers.cookie, oidcCookieName);
+        const queryState = answer.searchParams.get("state") ?? undefined;
+        const attempt =
+          cookieState && statesMatch(cookieState, queryState) ? await accounts.takeAttempt(cookieState) : undefined;
+        if (
+          !cookieState ||
+          !attempt ||
+          attempt.method !== `org-oidc:${provider.id}` ||
+          now - attempt.createdAt > ATTEMPT_LIFE
+        ) {
+          await auditSignIn(
+            provider.workspace,
+            OIDC_SIGN_IN_FAILED_AUDIT,
+            "forbidden",
+            provider.id,
+            request.id,
+            now,
+            SYSTEM_ACTOR,
+            "state_mismatch",
+          );
+          return reply.header("Set-Cookie", forget).redirect(pageAt("", "failed"));
+        }
+        try {
+          if (answer.searchParams.get("error") === "access_denied") {
+            await auditSignIn(
+              provider.workspace,
+              OIDC_SIGN_IN_FAILED_AUDIT,
+              "forbidden",
+              provider.id,
+              request.id,
+              now,
+              SYSTEM_ACTOR,
+              "denied",
+            );
+            return reply.header("Set-Cookie", forget).redirect(pageAt(attempt.returnTo, "denied"));
+          }
+          const { verifier, nonce } = JSON.parse(attempt.memo) as { verifier: string; nonce: string };
+          const configured = await oidcConfiguration(provider);
+          const tokens = await client.authorizationCodeGrant(configured, answer, {
+            pkceCodeVerifier: verifier,
+            expectedState: cookieState,
+            expectedNonce: nonce,
+            idTokenExpected: true,
+          });
+          const claims = tokens.claims();
+          if (!claims) throw new SamlError("invalid_token", "The OIDC provider answered without an ID token.");
+          let profile: Record<string, unknown> = claims;
+          if ((!text(claims.name) || !text(claims.email)) && configured.serverMetadata().userinfo_endpoint) {
+            profile = { ...claims, ...(await client.fetchUserInfo(configured, tokens.access_token, claims.sub)) };
+          }
+          const email = text(profile.email);
+          const user = await admitOrgSso(
+            provider,
+            {
+              issuer: claims.iss,
+              subject: claims.sub,
+              email,
+              emailVerified: profile.email_verified === true,
+              picture: text(profile.picture),
+              name: text(profile.name) ?? text(profile.preferred_username) ?? email ?? "Member",
+            },
+            now,
+          );
+          const started = await options.startSession(user.id, now, SESSION_LIFE, accounts, request.raw, "provider");
+          await accounts.setSessionWorkspace(started.id, provider.workspace);
+          await auditSignIn(provider.workspace, OIDC_SIGN_IN_SUCCEEDED_AUDIT, "done", provider.id, request.id, now, {
+            id: user.id,
+            name: user.name,
+            kind: "person",
+          });
+          return reply.header("Set-Cookie", [forget, started.cookie]).redirect(pageAt(attempt.returnTo));
+        } catch (error) {
+          const reason = error instanceof SamlError ? error.reason : "exchange_failed";
+          const uiError: SignInError =
+            error instanceof SamlError &&
+            ["domain_mismatch", "not_member", "suspended", "protected_account"].includes(error.reason)
+              ? "not-allowed"
+              : "failed";
+          await auditSignIn(
+            provider.workspace,
+            OIDC_SIGN_IN_FAILED_AUDIT,
+            "forbidden",
+            provider.id,
+            request.id,
+            now,
+            SYSTEM_ACTOR,
+            reason,
+          );
+          return reply.header("Set-Cookie", forget).redirect(pageAt(attempt.returnTo, uiError));
+        }
+      },
+    );
 
     // SAML 2.0 SP Metadata XML
-    app.get<{ Params: { id: string } }>(ssoRoutes.samlMetadata(":id"), {
-      schema: { summary: "SAML 2.0 Service Provider metadata XML", tags: ["identity"], params: { type: "object", required: ["id"], properties: { id: { type: "string" } } } },
-    }, async (request, reply) => {
-      const provider = await sso.get(request.params.id);
-      if (!provider || provider.protocol !== "saml") {
-        return reply.code(404).send({ message: "There is no SAML 2.0 identity provider with that id." });
-      }
-      const xml = buildSpMetadata({ spEntityId: spEntityIdOf(provider.id), acsUrl: acsUrlOf(provider.id) });
-      return reply.type("application/samlmetadata+xml; charset=utf-8").header("Cache-Control", "no-store").send(xml);
-    });
+    app.get<{ Params: { id: string } }>(
+      ssoRoutes.samlMetadata(":id"),
+      {
+        schema: {
+          summary: "SAML 2.0 Service Provider metadata XML",
+          tags: ["identity"],
+          params: { type: "object", required: ["id"], properties: { id: { type: "string" } } },
+        },
+      },
+      async (request, reply) => {
+        const provider = await sso.get(request.params.id);
+        if (!provider || provider.protocol !== "saml") {
+          return reply.code(404).send({ message: "There is no SAML 2.0 identity provider with that id." });
+        }
+        const xml = buildSpMetadata({ spEntityId: spEntityIdOf(provider.id), acsUrl: acsUrlOf(provider.id) });
+        return reply.type("application/samlmetadata+xml; charset=utf-8").header("Cache-Control", "no-store").send(xml);
+      },
+    );
 
     // SAML 2.0 SP-initiated sign-in (HTTP-Redirect AuthnRequest)
-    app.get<{ Params: { id: string }; Querystring: { return?: string } }>(ssoRoutes.samlStart(":id"), {
-      schema: { summary: "Start SAML 2.0 SP-initiated sign-in", tags: ["identity"], params: { type: "object", required: ["id"], properties: { id: { type: "string" } } } },
-    }, async (request, reply) => {
-      reply.header("Cache-Control", "no-store");
-      const provider = await sso.get(request.params.id);
-      if (!provider || provider.protocol !== "saml" || !provider.enabled || !provider.ssoUrl) {
-        return reply.code(404).send({ message: "There is no enabled SAML 2.0 identity provider with that id." });
-      }
-      try {
-        await options.requireEncrypted?.(provider.workspace, request.raw);
-      } catch (error) {
-        if (isWorkspaceError(error)) return reply.code(error.code === "unavailable" ? 503 : 403).send(error.toBody());
-        throw error;
-      }
-      const returnTo = inside(request.query.return);
-      const now = Date.now();
-      const requestId = `_${randomBytes(16).toString("hex")}`;
-      const state = randomBytes(24).toString("base64url");
-      const { url } = buildAuthnRequestUrl({
-        id: requestId, spEntityId: spEntityIdOf(provider.id), ssoUrl: provider.ssoUrl, acsUrl: acsUrlOf(provider.id), relayState: state, now,
-      });
-      await accounts.sweep(now, now - ATTEMPT_LIFE);
-      await sso.sweepAssertions(now).catch(() => undefined);
-      await accounts.putAttempt({
-        state, method: `org-saml:${provider.id}`,
-        memo: JSON.stringify({ requestId, workspace: provider.workspace }),
-        returnTo, createdAt: now,
-      });
-      return reply.header("Set-Cookie", samlAttemptCookieHeader(samlCookieName, state, ATTEMPT_LIFE / 1000, secure)).redirect(url);
-    });
+    app.get<{ Params: { id: string }; Querystring: { return?: string } }>(
+      ssoRoutes.samlStart(":id"),
+      {
+        schema: {
+          summary: "Start SAML 2.0 SP-initiated sign-in",
+          tags: ["identity"],
+          params: { type: "object", required: ["id"], properties: { id: { type: "string" } } },
+        },
+      },
+      async (request, reply) => {
+        reply.header("Cache-Control", "no-store");
+        const provider = await sso.get(request.params.id);
+        if (!provider || provider.protocol !== "saml" || !provider.enabled || !provider.ssoUrl) {
+          return reply.code(404).send({ message: "There is no enabled SAML 2.0 identity provider with that id." });
+        }
+        try {
+          await options.requireEncrypted?.(provider.workspace, request.raw);
+        } catch (error) {
+          if (isWorkspaceError(error)) return reply.code(error.code === "unavailable" ? 503 : 403).send(error.toBody());
+          throw error;
+        }
+        const returnTo = inside(request.query.return);
+        const now = Date.now();
+        const requestId = `_${randomBytes(16).toString("hex")}`;
+        const state = randomBytes(24).toString("base64url");
+        const { url } = buildAuthnRequestUrl({
+          id: requestId,
+          spEntityId: spEntityIdOf(provider.id),
+          ssoUrl: provider.ssoUrl,
+          acsUrl: acsUrlOf(provider.id),
+          relayState: state,
+          now,
+        });
+        await accounts.sweep(now, now - ATTEMPT_LIFE);
+        await sso.sweepAssertions(now).catch(() => undefined);
+        await accounts.putAttempt({
+          state,
+          method: `org-saml:${provider.id}`,
+          memo: JSON.stringify({ requestId, workspace: provider.workspace }),
+          returnTo,
+          createdAt: now,
+        });
+        return reply
+          .header("Set-Cookie", samlAttemptCookieHeader(samlCookieName, state, ATTEMPT_LIFE / 1000, secure))
+          .redirect(url);
+      },
+    );
 
     // SAML 2.0 Assertion Consumer Service (HTTP-POST binding)
     void app.register(async (scope) => {
@@ -832,78 +1154,137 @@ export function orgSsoService(options: OrgSsoOptions) {
           done(null, Object.fromEntries(new URLSearchParams(body as string)));
         },
       );
-      scope.post<{ Params: { id: string }; Body: { SAMLResponse?: string; RelayState?: string } }>(ssoRoutes.samlAcs(":id"), {
-        schema: {
-          summary: "SAML 2.0 Assertion Consumer Service (HTTP-POST)",
-          tags: ["identity"],
-          params: { type: "object", required: ["id"], properties: { id: { type: "string" } } },
+      scope.post<{ Params: { id: string }; Body: { SAMLResponse?: string; RelayState?: string } }>(
+        ssoRoutes.samlAcs(":id"),
+        {
+          schema: {
+            summary: "SAML 2.0 Assertion Consumer Service (HTTP-POST)",
+            tags: ["identity"],
+            params: { type: "object", required: ["id"], properties: { id: { type: "string" } } },
+          },
         },
-      }, async (request, reply) => {
-        reply.header("Cache-Control", "no-store");
-        const forget = samlAttemptCookieHeader(samlCookieName, "", 0, secure);
-        const provider = await sso.get(request.params.id);
-        if (!provider || provider.protocol !== "saml" || !provider.enabled || !provider.idpEntityId || !provider.certificatePem) {
-          return reply.header("Set-Cookie", forget).code(404).send({ message: "There is no enabled SAML 2.0 identity provider with that id." });
-        }
-        try {
-          await options.requireEncrypted?.(provider.workspace, request.raw);
-        } catch (error) {
-          if (isWorkspaceError(error)) return reply.header("Set-Cookie", forget).code(error.code === "unavailable" ? 503 : 403).send(error.toBody());
-          throw error;
-        }
+        async (request, reply) => {
+          reply.header("Cache-Control", "no-store");
+          const forget = samlAttemptCookieHeader(samlCookieName, "", 0, secure);
+          const provider = await sso.get(request.params.id);
+          if (
+            !provider ||
+            provider.protocol !== "saml" ||
+            !provider.enabled ||
+            !provider.idpEntityId ||
+            !provider.certificatePem
+          ) {
+            return reply
+              .header("Set-Cookie", forget)
+              .code(404)
+              .send({ message: "There is no enabled SAML 2.0 identity provider with that id." });
+          }
+          try {
+            await options.requireEncrypted?.(provider.workspace, request.raw);
+          } catch (error) {
+            if (isWorkspaceError(error))
+              return reply
+                .header("Set-Cookie", forget)
+                .code(error.code === "unavailable" ? 503 : 403)
+                .send(error.toBody());
+            throw error;
+          }
 
-        const now = Date.now();
-        const relayState = typeof request.body?.RelayState === "string" ? request.body.RelayState : "";
-        const samlResponseB64 = typeof request.body?.SAMLResponse === "string" ? request.body.SAMLResponse : "";
-        const cookieState = readCookie(request.headers.cookie, samlCookieName);
-        const attempt = cookieState && statesMatch(cookieState, relayState) ? await accounts.takeAttempt(cookieState) : undefined;
+          const now = Date.now();
+          const relayState = typeof request.body?.RelayState === "string" ? request.body.RelayState : "";
+          const samlResponseB64 = typeof request.body?.SAMLResponse === "string" ? request.body.SAMLResponse : "";
+          const cookieState = readCookie(request.headers.cookie, samlCookieName);
+          const attempt =
+            cookieState && statesMatch(cookieState, relayState) ? await accounts.takeAttempt(cookieState) : undefined;
 
-        const fail = async (reason: string, returnTo: string, uiError: SignInError = "failed") => {
-          await auditSignIn(provider.workspace, SAML_SIGN_IN_FAILED_AUDIT, "forbidden", provider.id, request.id, now, SYSTEM_ACTOR, reason);
-          await publishSamlEvent(provider.workspace, ssoProviderEvents.samlSignInFailed.type, provider.id, { reason }, request.id);
-          return reply.header("Set-Cookie", forget).redirect(pageAt(returnTo, uiError));
-        };
+          const fail = async (reason: string, returnTo: string, uiError: SignInError = "failed") => {
+            await auditSignIn(
+              provider.workspace,
+              SAML_SIGN_IN_FAILED_AUDIT,
+              "forbidden",
+              provider.id,
+              request.id,
+              now,
+              SYSTEM_ACTOR,
+              reason,
+            );
+            await publishSamlEvent(
+              provider.workspace,
+              ssoProviderEvents.samlSignInFailed.type,
+              provider.id,
+              { reason },
+              request.id,
+            );
+            return reply.header("Set-Cookie", forget).redirect(pageAt(returnTo, uiError));
+          };
 
-        if (!cookieState || !attempt || attempt.method !== `org-saml:${provider.id}` || now - attempt.createdAt > ATTEMPT_LIFE) {
-          return fail("state_mismatch", "");
-        }
-        if (!samlResponseB64 || samlResponseB64.length > MAX_SAML_B64_LENGTH) {
-          return fail("malformed_xml", attempt.returnTo);
-        }
+          if (
+            !cookieState ||
+            !attempt ||
+            attempt.method !== `org-saml:${provider.id}` ||
+            now - attempt.createdAt > ATTEMPT_LIFE
+          ) {
+            return fail("state_mismatch", "");
+          }
+          if (!samlResponseB64 || samlResponseB64.length > MAX_SAML_B64_LENGTH) {
+            return fail("malformed_xml", attempt.returnTo);
+          }
 
-        try {
-          const { requestId } = JSON.parse(attempt.memo) as { requestId: string };
-          const xml = Buffer.from(samlResponseB64.replace(/\s+/g, ""), "base64").toString("utf8");
-          const verified = verifySamlResponse({
-            xml,
-            certificatePem: provider.certificatePem,
-            spEntityId: spEntityIdOf(provider.id),
-            idpEntityId: provider.idpEntityId,
-            acsUrl: acsUrlOf(provider.id),
-            expectedInResponseTo: requestId,
-            now,
-          });
-          // Single-use assertion replay protection persisted in DB.
-          const replayUntil = Math.max(verified.notOnOrAfter + SAML_CLOCK_SKEW_MS, now + 60 * 60 * 1000);
-          const fresh = await sso.claimAssertion(provider.id, verified.assertionId, replayUntil, now);
-          if (!fresh) throw new SamlError("replay", "This SAML assertion has already been used.");
+          try {
+            const { requestId } = JSON.parse(attempt.memo) as { requestId: string };
+            const xml = Buffer.from(samlResponseB64.replace(/\s+/g, ""), "base64").toString("utf8");
+            const verified = verifySamlResponse({
+              xml,
+              certificatePem: provider.certificatePem,
+              spEntityId: spEntityIdOf(provider.id),
+              idpEntityId: provider.idpEntityId,
+              acsUrl: acsUrlOf(provider.id),
+              expectedInResponseTo: requestId,
+              now,
+            });
+            // Single-use assertion replay protection persisted in DB.
+            const replayUntil = Math.max(verified.notOnOrAfter + SAML_CLOCK_SKEW_MS, now + 60 * 60 * 1000);
+            const fresh = await sso.claimAssertion(provider.id, verified.assertionId, replayUntil, now);
+            if (!fresh) throw new SamlError("replay", "This SAML assertion has already been used.");
 
-          const user = await admitOrgSso(provider, {
-            issuer: verified.issuer, subject: verified.nameId, email: verified.email, emailVerified: true, name: verified.name,
-          }, now);
-          const started = await options.startSession(user.id, now, SESSION_LIFE, accounts, request.raw, "provider");
-          await accounts.setSessionWorkspace(started.id, provider.workspace);
-          await auditSignIn(provider.workspace, SAML_SIGN_IN_SUCCEEDED_AUDIT, "done", provider.id, request.id, now, { id: user.id, name: user.name, kind: "person" });
-          await publishSamlEvent(provider.workspace, ssoProviderEvents.samlSignInSucceeded.type, provider.id, { account: user.id }, request.id,
-            { id: user.id, name: user.name, kind: "person" });
-          return reply.header("Set-Cookie", [forget, started.cookie]).redirect(pageAt(attempt.returnTo));
-        } catch (error) {
-          const reason = error instanceof SamlError ? error.reason : "verification_failed";
-          const uiError: SignInError = error instanceof SamlError && ["domain_mismatch", "not_member", "suspended", "protected_account"].includes(error.reason)
-            ? "not-allowed" : "failed";
-          return fail(reason, attempt.returnTo, uiError);
-        }
-      });
+            const user = await admitOrgSso(
+              provider,
+              {
+                issuer: verified.issuer,
+                subject: verified.nameId,
+                email: verified.email,
+                emailVerified: true,
+                name: verified.name,
+              },
+              now,
+            );
+            const started = await options.startSession(user.id, now, SESSION_LIFE, accounts, request.raw, "provider");
+            await accounts.setSessionWorkspace(started.id, provider.workspace);
+            await auditSignIn(provider.workspace, SAML_SIGN_IN_SUCCEEDED_AUDIT, "done", provider.id, request.id, now, {
+              id: user.id,
+              name: user.name,
+              kind: "person",
+            });
+            await publishSamlEvent(
+              provider.workspace,
+              ssoProviderEvents.samlSignInSucceeded.type,
+              provider.id,
+              { account: user.id },
+              request.id,
+              { id: user.id, name: user.name, kind: "person" },
+            );
+            return reply.header("Set-Cookie", [forget, started.cookie]).redirect(pageAt(attempt.returnTo));
+          } catch (error) {
+            const reason = error instanceof SamlError ? error.reason : "verification_failed";
+            const uiError: SignInError =
+              error instanceof SamlError &&
+              ["domain_mismatch", "not_member", "suspended", "protected_account"].includes(error.reason)
+                ? "not-allowed"
+                : "failed";
+            return fail(reason, attempt.returnTo, uiError);
+          }
+        },
+      );
     });
   }
 

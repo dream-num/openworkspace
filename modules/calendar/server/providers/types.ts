@@ -1,4 +1,3 @@
-import type { GoogleMeetingTransport } from "./google-meetings.ts";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
@@ -17,6 +16,7 @@ import {
   refusedAddress,
   type AddressRules,
 } from "@open-workspace/server-core/subscriptions/webhooks";
+import type { GoogleMeetingTransport } from "./google-meetings.ts";
 
 /*
  * Calendar provider contract (BP81; Part CL — CL.1; COX-BP-001).
@@ -117,7 +117,10 @@ export function normalizeProviderEndpoint(
   const trimmed = raw.trim();
   const parsed = addressForm(trimmed, rules);
   if (parsed.search || parsed.hash) {
-    throw new WorkspaceError("invalid_input", `${providerName} endpoint URL must not contain a query string or fragment.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `${providerName} endpoint URL must not contain a query string or fragment.`,
+    );
   }
   const host = hostOf(parsed);
   if (!rules.loopback && (host === "localhost" || host.endsWith(".localhost"))) {
@@ -172,7 +175,9 @@ export function guardedProviderFetch(
     const headers: Record<string, string> = {};
     if (init?.headers) {
       const normalized = new Headers(init.headers);
-      normalized.forEach((value, key) => { headers[key] = value; });
+      normalized.forEach((value, key) => {
+        headers[key] = value;
+      });
     }
     let bodyBuf: Buffer | undefined;
     if (init?.body !== undefined && init.body !== null) {
@@ -207,12 +212,19 @@ export function guardedProviderFetch(
           const status = res.statusCode ?? 0;
           if (status >= 300 && status < 400) {
             res.resume();
-            return done(new WorkspaceError("unavailable", "External calendar provider returned a redirect, which is refused."));
+            return done(
+              new WorkspaceError("unavailable", "External calendar provider returned a redirect, which is refused."),
+            );
           }
           const declaredLen = Number(res.headers["content-length"]);
           if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
             req.destroy();
-            return done(new WorkspaceError("unavailable", `External calendar provider response exceeded maximum allowed size (${maxBytes} bytes).`));
+            return done(
+              new WorkspaceError(
+                "unavailable",
+                `External calendar provider response exceeded maximum allowed size (${maxBytes} bytes).`,
+              ),
+            );
           }
           const chunks: Buffer[] = [];
           let total = 0;
@@ -220,7 +232,12 @@ export function guardedProviderFetch(
             total += chunk.length;
             if (total > maxBytes) {
               req.destroy();
-              done(new WorkspaceError("unavailable", `External calendar provider response exceeded maximum allowed size (${maxBytes} bytes).`));
+              done(
+                new WorkspaceError(
+                  "unavailable",
+                  `External calendar provider response exceeded maximum allowed size (${maxBytes} bytes).`,
+                ),
+              );
               return;
             }
             chunks.push(chunk);
@@ -232,7 +249,10 @@ export function guardedProviderFetch(
               else if (value !== undefined) responseHeaders.set(key, value);
             }
             const body = status === 204 || status === 304 ? null : Buffer.concat(chunks);
-            done(undefined, new Response(body, { status, statusText: res.statusMessage ?? "", headers: responseHeaders }));
+            done(
+              undefined,
+              new Response(body, { status, statusText: res.statusMessage ?? "", headers: responseHeaders }),
+            );
           });
           res.on("error", (error) => done(error));
         },
@@ -275,12 +295,18 @@ export async function readBoundedResponseBytes(
   const declaredLen = Number(response.headers.get("content-length"));
   if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
     await response.body?.cancel().catch(() => undefined);
-    throw new WorkspaceError("unavailable", `${providerName} response exceeded maximum allowed size (${maxBytes} bytes).`);
+    throw new WorkspaceError(
+      "unavailable",
+      `${providerName} response exceeded maximum allowed size (${maxBytes} bytes).`,
+    );
   }
   if (!response.body) {
     const buf = new Uint8Array(await response.arrayBuffer());
     if (buf.byteLength > maxBytes) {
-      throw new WorkspaceError("unavailable", `${providerName} response exceeded maximum allowed size (${maxBytes} bytes).`);
+      throw new WorkspaceError(
+        "unavailable",
+        `${providerName} response exceeded maximum allowed size (${maxBytes} bytes).`,
+      );
     }
     return buf;
   }
@@ -295,7 +321,10 @@ export async function readBoundedResponseBytes(
       total += value.byteLength;
       if (total > maxBytes) {
         await reader.cancel().catch(() => undefined);
-        throw new WorkspaceError("unavailable", `${providerName} response exceeded maximum allowed size (${maxBytes} bytes).`);
+        throw new WorkspaceError(
+          "unavailable",
+          `${providerName} response exceeded maximum allowed size (${maxBytes} bytes).`,
+        );
       }
       chunks.push(value);
     }
@@ -336,7 +365,7 @@ export async function readBoundedResponseJson<T>(
 
 /** Common Windows timezone identifiers returned by Microsoft Graph mapped to canonical IANA IDs. */
 const WINDOWS_TZ_ALIASES: Record<string, TimeZoneId> = {
-  "utc": "UTC",
+  utc: "UTC",
   "coordinated universal time": "UTC",
   "gmt standard time": "Europe/London",
   "greenwich standard time": "Atlantic/Reykjavik",

@@ -22,28 +22,41 @@ const MAX_SANITIZE_DEPTH = 6;
 const MAX_ARG_STRING_LEN = 1_000;
 
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const MONEY_RE = /(?:[$€£¥]|(?:USD|EUR|GBP|CNY|RMB|JPY)\s?)\s?\d[\d,]*(?:\.\d{1,2})?|\b\d[\d,]*(?:\.\d{1,2})?\s?(?:USD|EUR|GBP|CNY|RMB|JPY)\b/gi;
+const MONEY_RE =
+  /(?:[$€£¥]|(?:USD|EUR|GBP|CNY|RMB|JPY)\s?)\s?\d[\d,]*(?:\.\d{1,2})?|\b\d[\d,]*(?:\.\d{1,2})?\s?(?:USD|EUR|GBP|CNY|RMB|JPY)\b/gi;
 const GOV_OR_CARD_ID_RE = /\b\d{3}-\d{2}-\d{4}\b|\b\d{17}[\dXx]\b|\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b/g;
 
 function collectStrings(value: unknown, out: string[], state: { chars: number; seen: Set<object> }, depth = 0): void {
   if (value == null) return;
   if (depth > MAX_SCAN_DEPTH) {
-    throw new WorkspaceError("invalid_input", "Outbound connection arguments exceed the maximum nesting depth allowed for DLP inspection.", {
-      detail: { reason: "dlp_scan_depth_exceeded", maxDepth: MAX_SCAN_DEPTH },
-    });
+    throw new WorkspaceError(
+      "invalid_input",
+      "Outbound connection arguments exceed the maximum nesting depth allowed for DLP inspection.",
+      {
+        detail: { reason: "dlp_scan_depth_exceeded", maxDepth: MAX_SCAN_DEPTH },
+      },
+    );
   }
   const pushString = (text: string) => {
     if (!text.trim()) return;
     if (out.length >= MAX_SCAN_STRINGS) {
-      throw new WorkspaceError("invalid_input", "Outbound connection arguments exceed the maximum number of inspectable fields allowed for DLP inspection.", {
-        detail: { reason: "dlp_scan_budget_exceeded", maxStrings: MAX_SCAN_STRINGS },
-      });
+      throw new WorkspaceError(
+        "invalid_input",
+        "Outbound connection arguments exceed the maximum number of inspectable fields allowed for DLP inspection.",
+        {
+          detail: { reason: "dlp_scan_budget_exceeded", maxStrings: MAX_SCAN_STRINGS },
+        },
+      );
     }
     state.chars += text.length;
     if (state.chars > MAX_SCAN_TOTAL_CHARS) {
-      throw new WorkspaceError("invalid_input", "Outbound connection arguments exceed the maximum payload size allowed for DLP inspection.", {
-        detail: { reason: "dlp_scan_size_exceeded", maxChars: MAX_SCAN_TOTAL_CHARS },
-      });
+      throw new WorkspaceError(
+        "invalid_input",
+        "Outbound connection arguments exceed the maximum payload size allowed for DLP inspection.",
+        {
+          detail: { reason: "dlp_scan_size_exceeded", maxChars: MAX_SCAN_TOTAL_CHARS },
+        },
+      );
     }
     out.push(text);
   };

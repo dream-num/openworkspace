@@ -1,14 +1,20 @@
-import { displayDate } from "@open-workspace/client-core/model";
-import { useCallback, useEffect, useState } from "react";
-import { accountRoutes, type PasskeyCreation, type SecondStepSetup, type WaysIn } from "@open-workspace/core/accounts";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { accountStep, createPasskey, failureText, passkeysHere, RESET_TICKET } from "@open-workspace/client-core/own-account";
+import { displayDate } from "@open-workspace/client-core/model";
+import {
+  accountStep,
+  createPasskey,
+  failureText,
+  passkeysHere,
+  RESET_TICKET,
+} from "@open-workspace/client-core/own-account";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { Info, KeyRound, Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { accountRoutes, type PasskeyCreation, type SecondStepSetup, type WaysIn } from "@open-workspace/core/accounts";
+import { useCallback, useEffect, useState } from "react";
 import { BrowsersSection } from "./BrowsersSection";
 import "./connect.css";
 
@@ -50,106 +56,288 @@ export default function Security({ app }: AppPageProps) {
     }
   }
 
-  const addPasskey = () => attempt(async () => {
-    const options = await accountStep<PasskeyCreation>(accountRoutes.passkeyCreation, {});
-    return accountStep<WaysIn>(accountRoutes.passkeys, { name: t("identity.security.newPasskey"), credential: await createPasskey(options) });
-  }, "identity.security.passkeyAdded");
-  const choosePassword = () => attempt(async () => {
-    const answer = await accountStep<WaysIn>(accountRoutes.setPassword, { password: next, ...(reset ? { reset } : { current }) }, "PUT");
-    sessionStorage.removeItem(RESET_TICKET);
-    setChoosing(false);
-    setCurrent("");
-    setNext("");
-    return answer;
-  }, "identity.security.passwordChanged");
-  const startSecondStep = () => attempt(async () => { setSetup(await accountStep<SecondStepSetup>(accountRoutes.secondStep, {})); });
-  const confirmSecondStep = () => attempt(async () => {
-    const answer = await accountStep<{ recoveryCodes: string[] }>(accountRoutes.secondStep, { code: code.trim() }, "PUT");
-    setCodes(answer.recoveryCodes);
-    setSetup(undefined);
-    setCode("");
-  });
+  const addPasskey = () =>
+    attempt(async () => {
+      const options = await accountStep<PasskeyCreation>(accountRoutes.passkeyCreation, {});
+      return accountStep<WaysIn>(accountRoutes.passkeys, {
+        name: t("identity.security.newPasskey"),
+        credential: await createPasskey(options),
+      });
+    }, "identity.security.passkeyAdded");
+  const choosePassword = () =>
+    attempt(async () => {
+      const answer = await accountStep<WaysIn>(
+        accountRoutes.setPassword,
+        { password: next, ...(reset ? { reset } : { current }) },
+        "PUT",
+      );
+      sessionStorage.removeItem(RESET_TICKET);
+      setChoosing(false);
+      setCurrent("");
+      setNext("");
+      return answer;
+    }, "identity.security.passwordChanged");
+  const startSecondStep = () =>
+    attempt(async () => {
+      setSetup(await accountStep<SecondStepSetup>(accountRoutes.secondStep, {}));
+    });
+  const confirmSecondStep = () =>
+    attempt(async () => {
+      const answer = await accountStep<{ recoveryCodes: string[] }>(
+        accountRoutes.secondStep,
+        { code: code.trim() },
+        "PUT",
+      );
+      setCodes(answer.recoveryCodes);
+      setSetup(undefined);
+      setCode("");
+    });
 
-  return <div className="ph ca-shell">
-    <ProductBar app={app}/>
-    <main className="ac-page ca-page">
-      <h1>{t("identity.security.title")}</h1>
-      <p className="ac-lead">{t("identity.security.lead")}</p>
-      {failure && <p className="ca-error" role="alert">{t(failure)}</p>}
-      {done && <p className="ca-row" role="status">{t(done)}</p>}
-      {ways === null && <p className="ca-info"><Info size={20} aria-hidden/>{t("identity.security.notOwn")}</p>}
-      {ways && <>
-        {ways.boundTo && <p className="ca-info"><Info size={20} aria-hidden/>{t("identity.security.boundTo", { provider: ways.boundTo })}</p>}
-        <section className="ca-card" aria-labelledby="sec-passkeys">
-          <header><KeyRound size={24}/><div><h2 id="sec-passkeys">{t("identity.security.passkeys")}</h2><p>{t("identity.security.passkeysLead")}</p></div></header>
-          <ul className="ca-apps" aria-label={t("identity.security.passkeys")}>
-            {ways.passkeys.map((passkey) => <li key={passkey.id} className="ca-row">
-              {renaming?.id === passkey.id
-                ? <form onSubmit={(event) => { event.preventDefault(); void attempt(() => callCapability<WaysIn>("identity.passkey.rename", renaming)).then(() => setRenaming(undefined)); }}>
-                  <TextField label={t("identity.security.passkeyName")} value={renaming.name} autoFocus onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}/>
-                  <Button type="submit" variant="filled">{t("identity.security.save")}</Button>
+  return (
+    <div className="ph ca-shell">
+      <ProductBar app={app} />
+      <main className="ac-page ca-page">
+        <h1>{t("identity.security.title")}</h1>
+        <p className="ac-lead">{t("identity.security.lead")}</p>
+        {failure && (
+          <p className="ca-error" role="alert">
+            {t(failure)}
+          </p>
+        )}
+        {done && (
+          <p className="ca-row" role="status">
+            {t(done)}
+          </p>
+        )}
+        {ways === null && (
+          <p className="ca-info">
+            <Info size={20} aria-hidden />
+            {t("identity.security.notOwn")}
+          </p>
+        )}
+        {ways && (
+          <>
+            {ways.boundTo && (
+              <p className="ca-info">
+                <Info size={20} aria-hidden />
+                {t("identity.security.boundTo", { provider: ways.boundTo })}
+              </p>
+            )}
+            <section className="ca-card" aria-labelledby="sec-passkeys">
+              <header>
+                <KeyRound size={24} />
+                <div>
+                  <h2 id="sec-passkeys">{t("identity.security.passkeys")}</h2>
+                  <p>{t("identity.security.passkeysLead")}</p>
+                </div>
+              </header>
+              <ul className="ca-apps" aria-label={t("identity.security.passkeys")}>
+                {ways.passkeys.map((passkey) => (
+                  <li key={passkey.id} className="ca-row">
+                    {renaming?.id === passkey.id ? (
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void attempt(() => callCapability<WaysIn>("identity.passkey.rename", renaming)).then(() =>
+                            setRenaming(undefined),
+                          );
+                        }}
+                      >
+                        <TextField
+                          label={t("identity.security.passkeyName")}
+                          value={renaming.name}
+                          autoFocus
+                          onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}
+                        />
+                        <Button type="submit" variant="filled">
+                          {t("identity.security.save")}
+                        </Button>
+                      </form>
+                    ) : (
+                      <div>
+                        <strong>{passkey.name}</strong>
+                        <span>
+                          {t("identity.security.created", { date: date(passkey.createdAt) })}
+                          {passkey.usedAt
+                            ? ` · ${t("identity.security.lastUsed", { date: date(passkey.usedAt) })}`
+                            : ""}
+                        </span>
+                      </div>
+                    )}
+                    <span>
+                      <Button
+                        aria-label={t("identity.security.renameOf", { name: passkey.name })}
+                        onClick={() => setRenaming({ id: passkey.id, name: passkey.name })}
+                      >
+                        {t("identity.security.rename")}
+                      </Button>
+                      <Button
+                        aria-label={t("identity.security.removeOf", { name: passkey.name })}
+                        onClick={() =>
+                          void attempt(() => callCapability<WaysIn>("identity.passkey.remove", { id: passkey.id }))
+                        }
+                      >
+                        {t("identity.security.remove")}
+                      </Button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="ca-row">
+                <Button
+                  disabled={!passkeysHere()}
+                  title={passkeysHere() ? undefined : t("identity.security.noPasskeysHere")}
+                  onClick={() => void addPasskey()}
+                >
+                  {t("identity.security.createPasskey")}
+                </Button>
+              </div>
+            </section>
+
+            <section className="ca-card" aria-labelledby="sec-password">
+              <header>
+                <Lock size={24} />
+                <div>
+                  <h2 id="sec-password">{t("identity.security.password")}</h2>
+                  <p>
+                    {ways.password
+                      ? t("identity.security.passwordChangedOn", { date: date(ways.password.changedAt) })
+                      : t("identity.security.noPassword")}
+                  </p>
+                </div>
+              </header>
+              {!choosing && (
+                <div className="ca-row">
+                  <span>
+                    <Button onClick={() => setChoosing(true)}>
+                      {ways.password ? t("identity.security.changePassword") : t("identity.security.choosePassword")}
+                    </Button>
+                    {ways.password && (
+                      <Button onClick={() => void attempt(() => callCapability<WaysIn>("identity.password.remove"))}>
+                        {t("identity.security.removePassword")}
+                      </Button>
+                    )}
+                  </span>
+                </div>
+              )}
+              {choosing && (
+                <form
+                  className="ca-row"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void choosePassword();
+                  }}
+                >
+                  {ways.password && !reset && (
+                    <TextField
+                      label={t("identity.security.currentPassword")}
+                      type="password"
+                      autoComplete="current-password"
+                      value={current}
+                      onChange={(event) => setCurrent(event.target.value)}
+                    />
+                  )}
+                  <TextField
+                    label={t("identity.security.newPassword")}
+                    type="password"
+                    autoComplete="new-password"
+                    value={next}
+                    onChange={(event) => setNext(event.target.value)}
+                  />
+                  <p className="ca-note">{t("workspace.account.passwordHint")}</p>
+                  <span>
+                    <Button type="submit" variant="filled">
+                      {t("identity.security.save")}
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        setChoosing(false);
+                        setCurrent("");
+                        setNext("");
+                      }}
+                    >
+                      {t("identity.security.cancel")}
+                    </Button>
+                  </span>
                 </form>
-                : <div>
-                  <strong>{passkey.name}</strong>
-                  <span>{t("identity.security.created", { date: date(passkey.createdAt) })}{passkey.usedAt ? ` · ${t("identity.security.lastUsed", { date: date(passkey.usedAt) })}` : ""}</span>
-                </div>}
-              <span>
-                <Button aria-label={t("identity.security.renameOf", { name: passkey.name })} onClick={() => setRenaming({ id: passkey.id, name: passkey.name })}>{t("identity.security.rename")}</Button>
-                <Button aria-label={t("identity.security.removeOf", { name: passkey.name })}
-                  onClick={() => void attempt(() => callCapability<WaysIn>("identity.passkey.remove", { id: passkey.id }))}>{t("identity.security.remove")}</Button>
-              </span>
-            </li>)}
-          </ul>
-          <div className="ca-row">
-            <Button disabled={!passkeysHere()} title={passkeysHere() ? undefined : t("identity.security.noPasskeysHere")} onClick={() => void addPasskey()}>
-              {t("identity.security.createPasskey")}
-            </Button>
-          </div>
-        </section>
+              )}
+            </section>
 
-        <section className="ca-card" aria-labelledby="sec-password">
-          <header><Lock size={24}/><div><h2 id="sec-password">{t("identity.security.password")}</h2>
-            <p>{ways.password ? t("identity.security.passwordChangedOn", { date: date(ways.password.changedAt) }) : t("identity.security.noPassword")}</p></div></header>
-          {!choosing && <div className="ca-row">
-            <span>
-              <Button onClick={() => setChoosing(true)}>{ways.password ? t("identity.security.changePassword") : t("identity.security.choosePassword")}</Button>
-              {ways.password && <Button onClick={() => void attempt(() => callCapability<WaysIn>("identity.password.remove"))}>{t("identity.security.removePassword")}</Button>}
-            </span>
-          </div>}
-          {choosing && <form className="ca-row" onSubmit={(event) => { event.preventDefault(); void choosePassword(); }}>
-            {ways.password && !reset && <TextField label={t("identity.security.currentPassword")} type="password" autoComplete="current-password" value={current} onChange={(event) => setCurrent(event.target.value)}/>}
-            <TextField label={t("identity.security.newPassword")} type="password" autoComplete="new-password" value={next} onChange={(event) => setNext(event.target.value)}/>
-            <p className="ca-note">{t("workspace.account.passwordHint")}</p>
-            <span><Button type="submit" variant="filled">{t("identity.security.save")}</Button>
-              <Button onClick={() => { setChoosing(false); setCurrent(""); setNext(""); }}>{t("identity.security.cancel")}</Button></span>
-          </form>}
-        </section>
-
-        <section className="ca-card" aria-labelledby="sec-second">
-          <header><ShieldCheck size={24}/><div><h2 id="sec-second">{t("identity.security.twoStep")}</h2>
-            <p>{ways.secondStep ? t("identity.security.twoStepOn", { date: date(ways.secondStep.since), count: ways.secondStep.recoveryCodesLeft }) : t("identity.security.twoStepOff")}</p></div></header>
-          {codes && <div className="ca-row" role="status">
-            <h3>{t("identity.security.backupCodes")}</h3>
-            <p>{t("identity.security.backupCodesLead")}</p>
-            <code aria-label={t("identity.security.backupCodes")} className="sec-codes">{codes.join("\n")}</code>
-          </div>}
-          {setup && <form className="ca-row" onSubmit={(event) => { event.preventDefault(); void confirmSecondStep(); }}>
-            <p>{t("identity.security.scanLead")}</p>
-            <code aria-label={t("identity.security.setupKey")}>{setup.secret}</code>
-            <a href={setup.uri}>{t("identity.security.openInApp")}</a>
-            <TextField label={t("workspace.account.enterCode")} inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value)}/>
-            <span><Button type="submit" variant="filled">{t("identity.security.turnOn")}</Button></span>
-          </form>}
-          {!setup && <div className="ca-row">
-            {ways.secondStep
-              ? <span><Button onClick={() => void attempt(() => callCapability<WaysIn>("identity.secondstep.disable"))}>{t("identity.security.turnOff")}</Button></span>
-              : <span><Button disabled={!ways.password} title={ways.password ? undefined : t("identity.security.twoStepNeedsPassword")} onClick={() => void startSecondStep()}>
-                {t("identity.security.setUp")}
-              </Button></span>}
-          </div>}
-        </section>
-      </>}
-      <BrowsersSection/>
-    </main>
-  </div>;
+            <section className="ca-card" aria-labelledby="sec-second">
+              <header>
+                <ShieldCheck size={24} />
+                <div>
+                  <h2 id="sec-second">{t("identity.security.twoStep")}</h2>
+                  <p>
+                    {ways.secondStep
+                      ? t("identity.security.twoStepOn", {
+                          date: date(ways.secondStep.since),
+                          count: ways.secondStep.recoveryCodesLeft,
+                        })
+                      : t("identity.security.twoStepOff")}
+                  </p>
+                </div>
+              </header>
+              {codes && (
+                <div className="ca-row" role="status">
+                  <h3>{t("identity.security.backupCodes")}</h3>
+                  <p>{t("identity.security.backupCodesLead")}</p>
+                  <code aria-label={t("identity.security.backupCodes")} className="sec-codes">
+                    {codes.join("\n")}
+                  </code>
+                </div>
+              )}
+              {setup && (
+                <form
+                  className="ca-row"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void confirmSecondStep();
+                  }}
+                >
+                  <p>{t("identity.security.scanLead")}</p>
+                  <code aria-label={t("identity.security.setupKey")}>{setup.secret}</code>
+                  <a href={setup.uri}>{t("identity.security.openInApp")}</a>
+                  <TextField
+                    label={t("workspace.account.enterCode")}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={code}
+                    onChange={(event) => setCode(event.target.value)}
+                  />
+                  <span>
+                    <Button type="submit" variant="filled">
+                      {t("identity.security.turnOn")}
+                    </Button>
+                  </span>
+                </form>
+              )}
+              {!setup && (
+                <div className="ca-row">
+                  {ways.secondStep ? (
+                    <span>
+                      <Button onClick={() => void attempt(() => callCapability<WaysIn>("identity.secondstep.disable"))}>
+                        {t("identity.security.turnOff")}
+                      </Button>
+                    </span>
+                  ) : (
+                    <span>
+                      <Button
+                        disabled={!ways.password}
+                        title={ways.password ? undefined : t("identity.security.twoStepNeedsPassword")}
+                        onClick={() => void startSecondStep()}
+                      >
+                        {t("identity.security.setUp")}
+                      </Button>
+                    </span>
+                  )}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+        <BrowsersSection />
+      </main>
+    </div>
+  );
 }

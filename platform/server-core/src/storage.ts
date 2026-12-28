@@ -15,13 +15,20 @@ import { token } from "./module.ts";
  */
 
 /** What a committed object is, as the store counted it while the bytes arrived. */
-export interface BlobFacts { size: number; sha256: string }
+export interface BlobFacts {
+  size: number;
+  sha256: string;
+}
 
 /**
  * What is recorded of a pending object so that another request, or another process, picks it up where the last one
  * stopped (K4). `offset` is how many bytes the store has kept; `store` is the store's own, as JSON.
  */
-export interface PendingState { key: string; offset: number; store: Record<string, unknown> }
+export interface PendingState {
+  key: string;
+  offset: number;
+  store: Record<string, unknown>;
+}
 
 /** An object being written. Nothing reads it until it is committed. */
 export interface PendingBlob {
@@ -43,7 +50,11 @@ export interface PendingBlob {
 }
 
 /** A committed object, as a listing names it. */
-export interface StoredBlob { key: string; size: number; modifiedAt: number }
+export interface StoredBlob {
+  key: string;
+  size: number;
+  modifiedAt: number;
+}
 
 /**
  * One area of the store: a folder of the data directory, or a prefix in the bucket. A key is a plain name, of
@@ -84,4 +95,7 @@ export interface BlobStores {
 export const BLOB_KEY = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/;
 
 /** The deployment's store of bytes. The server entry binds it, from the connector the settings choose. */
-export const BLOB_STORAGE = token<BlobStores>("workspace.blob-storage", "where bytes are kept: the data directory or an object store");
+export const BLOB_STORAGE = token<BlobStores>(
+  "workspace.blob-storage",
+  "where bytes are kept: the data directory or an object store",
+);

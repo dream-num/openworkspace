@@ -1,8 +1,4 @@
-import {
-  resolvePinnedAnchor,
-  type AnchorResolutionResult,
-  type PinnedAnchor,
-} from "@open-workspace/core/anchors";
+import { resolvePinnedAnchor, type AnchorResolutionResult, type PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { PassageAnchor, SourcePassage } from "@open-workspace/core/knowledge";
 import { administers } from "@open-workspace/core/organization";
@@ -14,10 +10,10 @@ import {
 } from "@open-workspace/core/trace-propagation";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { IndexedSource } from "@open-workspace/server-core/knowledge";
 import { needsProductGrant } from "@open-workspace/server-core/knowledge-query";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import type { AutomationRepository } from "./repository.ts";
 
@@ -121,7 +117,9 @@ export async function canAccessConnectionLive(
   const connector = await deps.automationRepository.connector(context.workspace, connectionId).catch(() => undefined);
   if (connector) {
     if (!connector.enabled) return false;
-    const links = await deps.automationRepository.connectorLinks(context.workspace, { connector: connector.id }).catch(() => []);
+    const links = await deps.automationRepository
+      .connectorLinks(context.workspace, { connector: connector.id })
+      .catch(() => []);
     const personalLinks = links.filter((link) => link.kind === "personal" && link.person?.id === uid);
     if (personalLinks.some((link) => link.state === "off")) return false;
 
@@ -165,9 +163,7 @@ export async function isExternalReferenceReadableLive(
  * Builds Automation's canonical `PassageSource` producing strictly schema-valid `kind: "outsideRecord"`
  * anchors (`{ kind: "outsideRecord", connectionId, recordId, field? }`) for external record references (Z.17 E.8, E.9).
  */
-export function createOutsideRecordPassageSource(
-  options: OutsideRecordPassageSourceOptions,
-): IndexedSource {
+export function createOutsideRecordPassageSource(options: OutsideRecordPassageSourceOptions): IndexedSource {
   const { repository } = options;
 
   return {
@@ -210,7 +206,9 @@ export function createOutsideRecordPassageSource(
         `${stored.systemName} ${stored.recordType} (${stored.recordId})`,
         stored.field ? `Field: ${stored.field}` : undefined,
         statusLine,
-      ].filter((part): part is string => Boolean(part)).join(" — ");
+      ]
+        .filter((part): part is string => Boolean(part))
+        .join(" — ");
 
       const passages: SourcePassage[] = [
         {
@@ -241,7 +239,12 @@ export function createOutsideRecordPassageSource(
       const needsGrant = needsProductGrant(context);
       const registry = needsGrant ? options.capabilities?.() : undefined;
       for (const ref of resources) {
-        if (!enabled || ref.type !== OUTSIDE_RECORD_ANCHOR_RESOURCE || ref.workspace !== context.workspace || ref.source) {
+        if (
+          !enabled ||
+          ref.type !== OUTSIDE_RECORD_ANCHOR_RESOURCE ||
+          ref.workspace !== context.workspace ||
+          ref.source
+        ) {
           out.push(undefined);
           continue;
         }
@@ -291,9 +294,15 @@ export function createOutsideRecordAnchorResolver(
 
       const canReadConnection = await canAccessConnectionLive(context, connectionId, options);
       const stored = canReadConnection
-        ? await repository.findExternalReference(context.workspace, { connectionId, recordId, ...(field ? { field } : {}) })
+        ? await repository.findExternalReference(context.workspace, {
+            connectionId,
+            recordId,
+            ...(field ? { field } : {}),
+          })
         : undefined;
-      const readable = Boolean(canReadConnection && (!stored || (await isExternalReferenceReadableLive(context, stored, options))));
+      const readable = Boolean(
+        canReadConnection && (!stored || (await isExternalReferenceReadableLive(context, stored, options))),
+      );
 
       const pinned: PinnedAnchor = {
         resource: {

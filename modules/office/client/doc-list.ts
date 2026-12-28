@@ -1,8 +1,22 @@
 import {
-  BuildTextUtils, generateRandomId, getRichTextEditPath, ICommandService, IUniverInstanceService, JSONX,
-  LifecycleService, LifecycleStages, MemoryCursor, resolveDocumentParagraphBullet, TextX, TextXActionType,
-  UniverInstanceType, UpdateDocsAttributeType,
-  type DocumentDataModel, type IAccessor, type Injector, type IParagraph,
+  BuildTextUtils,
+  generateRandomId,
+  getRichTextEditPath,
+  ICommandService,
+  IUniverInstanceService,
+  JSONX,
+  LifecycleService,
+  LifecycleStages,
+  MemoryCursor,
+  resolveDocumentParagraphBullet,
+  TextX,
+  TextXActionType,
+  UniverInstanceType,
+  UpdateDocsAttributeType,
+  type DocumentDataModel,
+  type IAccessor,
+  type Injector,
+  type IParagraph,
 } from "@univerjs/core";
 import { DocSelectionManagerService, RichTextEditingMutation } from "@univerjs/docs";
 import { ChangeListTypeCommand, ListOperationCommand } from "@univerjs/docs-ui";
@@ -100,12 +114,14 @@ function executeFilteredList(
 
   const jsonX = JSONX.getInstance();
   const path = getRichTextEditPath(document, segmentId);
-  return Boolean(commands.syncExecuteCommand(RichTextEditingMutation.id, {
-    unitId: document.getUnitId(),
-    actions: jsonX.editOp(textX.serialize(), path),
-    textRanges: docRanges,
-    isEditing: false,
-  }));
+  return Boolean(
+    commands.syncExecuteCommand(RichTextEditingMutation.id, {
+      unitId: document.getUnitId(),
+      actions: jsonX.editOp(textX.serialize(), path),
+      textRanges: docRanges,
+      isEditing: false,
+    }),
+  );
 }
 
 /**
@@ -136,8 +152,11 @@ export function registerDocListCommands(injector: Injector) {
   };
   install();
   if (!installed) {
-    void injector.get(LifecycleService).onStage(LifecycleStages.Rendered).then(install, () => {
-      /* A document closed before it rendered. */
-    });
+    void injector
+      .get(LifecycleService)
+      .onStage(LifecycleStages.Rendered)
+      .then(install, () => {
+        /* A document closed before it rendered. */
+      });
   }
 }

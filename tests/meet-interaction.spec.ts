@@ -7,14 +7,18 @@ import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts"
  * and quick quizzes with score reveal — verified on desktop (1440×900) and phone (390×844) with zero bar overflow.
  */
 
-test("desktop & phone: polls, Q&A queue, emoji reactions, breakout rooms and quick quizzes work with no model", async ({ browser }, info) => {
+test("desktop & phone: polls, Q&A queue, emoji reactions, breakout rooms and quick quizzes work with no model", async ({
+  browser,
+}, info) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [host, member] = pages;
   try {
     await host.setViewportSize({ width: 1440, height: 900 });
     await member.setViewportSize({ width: 390, height: 844 });
 
-    const { meeting } = await call<{ meeting: { link: string } }>(host, "meet.meeting.create", { title: "MA7 Interaction Review" });
+    const { meeting } = await call<{ meeting: { link: string } }>(host, "meet.meeting.create", {
+      title: "MA7 Interaction Review",
+    });
     for (const page of pages) {
       await visit(page, meeting.link);
       await page.getByRole("button", { name: "Join now" }).click();
@@ -22,7 +26,10 @@ test("desktop & phone: polls, Q&A queue, emoji reactions, breakout rooms and qui
     }
 
     // Verify ZERO horizontal overflow on .mc-bar at BOTH desktop (1440×900) and phone (390×844)!
-    for (const [label, page] of [["desktop", host], ["phone", member]] as const) {
+    for (const [label, page] of [
+      ["desktop", host],
+      ["phone", member],
+    ] as const) {
       const overflow = await page.evaluate(() => {
         const bar = document.querySelector(".mc-bar") as HTMLElement | null;
         return {
@@ -62,10 +69,20 @@ test("desktop & phone: polls, Q&A queue, emoji reactions, breakout rooms and qui
     await member.getByRole("button", { name: "Activities", exact: true }).click();
     const activitiesBox = await host.getByRole("complementary", { name: "Activities" }).boundingBox();
     expect(activitiesBox).toBeTruthy();
-    const fmt = (b: { width: number; height: number } | null) => (b ? `${Math.round(b.width)}×${Math.round(b.height)}` : "none");
-    console.log(`Meet interaction CSS px — desktop(1440×900): bar ${fmt(desktopBar)}, reactBtn ${fmt(desktopReactBtn)}, strip ${fmt(desktopStripBox)}, activities ${fmt(activitiesBox)}; phone(390×844): bar ${fmt(phoneBar)}, strip ${fmt(stripBox)}`);
+    const fmt = (b: { width: number; height: number } | null) =>
+      b ? `${Math.round(b.width)}×${Math.round(b.height)}` : "none";
+    console.log(
+      `Meet interaction CSS px — desktop(1440×900): bar ${fmt(desktopBar)}, reactBtn ${fmt(desktopReactBtn)}, strip ${fmt(desktopStripBox)}, activities ${fmt(activitiesBox)}; phone(390×844): bar ${fmt(phoneBar)}, strip ${fmt(stripBox)}`,
+    );
     await info.attach("meet-interaction-measures", {
-      body: JSON.stringify({ desktopBar, desktopReactBtn, desktopStripBox, activitiesPanel: activitiesBox, phoneBar, phoneReactionStrip: stripBox }),
+      body: JSON.stringify({
+        desktopBar,
+        desktopReactBtn,
+        desktopStripBox,
+        activitiesPanel: activitiesBox,
+        phoneBar,
+        phoneReactionStrip: stripBox,
+      }),
       contentType: "application/json",
     });
 

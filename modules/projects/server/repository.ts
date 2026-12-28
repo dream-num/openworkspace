@@ -24,8 +24,8 @@ import type {
   WorkFailureClass,
 } from "@open-workspace/core/project-records";
 import type { ExternalRecordReference, ResourceRef } from "@open-workspace/core/resource";
-import type { DecisionProposalOptionInput, DecisionSourceKind } from "@open-workspace/server-core/projects";
 import { token } from "@open-workspace/server-core/module";
+import type { DecisionProposalOptionInput, DecisionSourceKind } from "@open-workspace/server-core/projects";
 
 /*
  * Repository contract for `modules/projects` (BP73; migrations 705-707).
@@ -220,7 +220,10 @@ export interface ProjectRecordsRepository {
   deleteOption(workspaceId: string, decisionId: string, optionId: string): Promise<boolean>;
 
   putOptionVersion(version: StoredDecisionOptionVersion): Promise<void>;
-  listOptionVersions(workspaceId: string, decisionId: string | readonly string[]): Promise<StoredDecisionOptionVersion[]>;
+  listOptionVersions(
+    workspaceId: string,
+    decisionId: string | readonly string[],
+  ): Promise<StoredDecisionOptionVersion[]>;
 
   putMaterial(material: StoredDecisionMaterial): Promise<void>;
   getMaterial(workspaceId: string, decisionId: string, materialId: string): Promise<StoredDecisionMaterial | undefined>;
@@ -231,7 +234,11 @@ export interface ProjectRecordsRepository {
   listActions(workspaceId: string, decisionId: string | readonly string[]): Promise<StoredDecisionAction[]>;
 
   putSourceLink(link: StoredDecisionSourceLink): Promise<void>;
-  getSourceLinkByRef(workspaceId: string, sourceType: string, sourceId: string): Promise<StoredDecisionSourceLink | undefined>;
+  getSourceLinkByRef(
+    workspaceId: string,
+    sourceType: string,
+    sourceId: string,
+  ): Promise<StoredDecisionSourceLink | undefined>;
   listSourceLinksForDecision(workspaceId: string, decisionId: string): Promise<StoredDecisionSourceLink[]>;
 
   putProposal(proposal: StoredDecisionProposal): Promise<void>;
@@ -244,7 +251,10 @@ export interface ProjectRecordsRepository {
     rationale?: string,
   ): Promise<boolean>;
   getProposal(workspaceId: string, id: string): Promise<StoredDecisionProposal | undefined>;
-  findProposalByExternalKey(workspaceId: string, externalSourceKey: string): Promise<StoredDecisionProposal | undefined>;
+  findProposalByExternalKey(
+    workspaceId: string,
+    externalSourceKey: string,
+  ): Promise<StoredDecisionProposal | undefined>;
   listProposals(workspaceId: string, filter?: StoredProposalFilter): Promise<StoredDecisionProposal[]>;
 }
 
@@ -292,7 +302,9 @@ export function materializeMaterial(stored: StoredDecisionMaterial): DecisionMat
     decisionId: stored.decisionId,
     kind: stored.kind,
     title: stored.title,
-    ...(stored.sourceResourceType && stored.sourceResourceId ? { sourceResourceType: stored.sourceResourceType, sourceResourceId: stored.sourceResourceId } : {}),
+    ...(stored.sourceResourceType && stored.sourceResourceId
+      ? { sourceResourceType: stored.sourceResourceType, sourceResourceId: stored.sourceResourceId }
+      : {}),
     ...(stored.pinned ? { pinned: stored.pinned } : {}),
     ...(stored.knownAt ? { knownAt: stored.knownAt } : {}),
     ...(stored.externalRecord ? { externalRecord: stored.externalRecord } : {}),
@@ -346,8 +358,11 @@ export function memoryProjectRecordsRepository(): ProjectRecordsRepository {
       return row ? structuredClone(row) : undefined;
     },
     async listDecisionIdsForIndex(workspaceId, after, limit) {
-      return [...decisions.values()].filter(row => row.workspaceId === workspaceId && row.id > after)
-        .map(row => row.id).sort().slice(0, limit);
+      return [...decisions.values()]
+        .filter((row) => row.workspaceId === workspaceId && row.id > after)
+        .map((row) => row.id)
+        .sort()
+        .slice(0, limit);
     },
     async listDecisions(workspaceId, filter = {}) {
       let rows = [...decisions.values()].filter((d) => d.workspaceId === workspaceId);
@@ -357,10 +372,13 @@ export function memoryProjectRecordsRepository(): ProjectRecordsRepository {
       if (filter.projectId) rows = rows.filter((d) => d.projectId === filter.projectId);
       if (filter.departmentId) rows = rows.filter((d) => d.departmentId === filter.departmentId);
       if (filter.sourcePath) rows = rows.filter((d) => d.sourcePath === filter.sourcePath);
-      if (filter.deadlineBefore) rows = rows.filter((d) => d.deadlineAt !== null && d.deadlineAt <= filter.deadlineBefore!);
+      if (filter.deadlineBefore)
+        rows = rows.filter((d) => d.deadlineAt !== null && d.deadlineAt <= filter.deadlineBefore!);
       if (filter.beforeUpdatedAt !== undefined && filter.beforeId !== undefined) {
         rows = rows.filter(
-          (d) => d.updatedAt < filter.beforeUpdatedAt! || (d.updatedAt === filter.beforeUpdatedAt! && d.id > filter.beforeId!),
+          (d) =>
+            d.updatedAt < filter.beforeUpdatedAt! ||
+            (d.updatedAt === filter.beforeUpdatedAt! && d.id > filter.beforeId!),
         );
       }
       rows.sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id));
@@ -436,7 +454,11 @@ export function memoryProjectRecordsRepository(): ProjectRecordsRepository {
 
     async putSourceLink(link) {
       for (const [k, existing] of sourceLinks) {
-        if (existing.workspaceId === link.workspaceId && existing.sourceType === link.sourceType && existing.sourceId === link.sourceId) {
+        if (
+          existing.workspaceId === link.workspaceId &&
+          existing.sourceType === link.sourceType &&
+          existing.sourceId === link.sourceId
+        ) {
           sourceLinks.delete(k);
         }
       }
@@ -491,7 +513,9 @@ export function memoryProjectRecordsRepository(): ProjectRecordsRepository {
       if (filter.sourceKind) rows = rows.filter((p) => p.sourceKind === filter.sourceKind);
       if (filter.beforeCreatedAt !== undefined && filter.beforeId !== undefined) {
         rows = rows.filter(
-          (p) => p.createdAt < filter.beforeCreatedAt! || (p.createdAt === filter.beforeCreatedAt! && p.id > filter.beforeId!),
+          (p) =>
+            p.createdAt < filter.beforeCreatedAt! ||
+            (p.createdAt === filter.beforeCreatedAt! && p.id > filter.beforeId!),
         );
       }
       rows.sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));

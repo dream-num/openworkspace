@@ -17,8 +17,21 @@ export interface OpenedStores {
 // Include disabled modules in offline copies. An allowlist excludes deployment keys,
 // the external revocation journal and exports sent to a customer-selected bucket.
 export const workspaceAreas = [
-  "blobs", "brand", "agent-faces", "agent-voice", "chat-voice", "chat-avatars", "chat-emoji", "chat-link-previews",
-  "covers", "exports", "imports", "learning-exports", "learning-exports-s3", "recording", "recording-speech",
+  "blobs",
+  "brand",
+  "agent-faces",
+  "agent-voice",
+  "chat-voice",
+  "chat-avatars",
+  "chat-emoji",
+  "chat-link-previews",
+  "covers",
+  "exports",
+  "imports",
+  "learning-exports",
+  "learning-exports-s3",
+  "recording",
+  "recording-speech",
 ] as const;
 
 /** Both offline moves and backups use the same destinations. Preserve historical backup area names. */
@@ -35,7 +48,12 @@ export function objectAreas({ stores, objects }: OpenedStores) {
 export function openBlobStores(storage: StorageSettings, data: string): OpenedStores {
   if (storage.kind === "local") return { stores: localBlobStores(data) };
   const { s3 } = storage;
-  const objects = { client: s3Client(s3), bucket: s3.bucket, ...(s3.prefix ? { prefix: s3.prefix } : {}), ...(s3.endpoint ? { endpoint: s3.endpoint } : {}) };
+  const objects = {
+    client: s3Client(s3),
+    bucket: s3.bucket,
+    ...(s3.prefix ? { prefix: s3.prefix } : {}),
+    ...(s3.endpoint ? { endpoint: s3.endpoint } : {}),
+  };
   return { stores: s3BlobStores({ ...objects, owned: true }), objects };
 }
 

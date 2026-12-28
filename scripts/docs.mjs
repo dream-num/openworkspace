@@ -10,10 +10,36 @@ const staged = process.argv.includes("--staged");
 // Limit the diff itself to publication inputs. The generated licenses are
 // managed separately by license:sync and must stay out of diagnostic output.
 const reviewed = [
-  "--", "*.md", "*.mdx", "*.txt", "*.ts", "*.tsx", "*.mts", "*.js", "*.jsx", "*.mjs", "*.cjs",
-  "*.rs", "*.sql", "*.css", "*.html", "*.json", "*.jsonc", "*.toml", "*.yaml", "*.yml", "*.lock",
-  "*.sh", "*.ps1", "*.wxs", "*.template", "*Dockerfile", "*.env.example", "*.npmrc",
-  ":(exclude)platform/core/src/license.ts", ":(exclude)platform/server-core/src/license.ts",
+  "--",
+  "*.md",
+  "*.mdx",
+  "*.txt",
+  "*.ts",
+  "*.tsx",
+  "*.mts",
+  "*.js",
+  "*.jsx",
+  "*.mjs",
+  "*.cjs",
+  "*.rs",
+  "*.sql",
+  "*.css",
+  "*.html",
+  "*.json",
+  "*.jsonc",
+  "*.toml",
+  "*.yaml",
+  "*.yml",
+  "*.lock",
+  "*.sh",
+  "*.ps1",
+  "*.wxs",
+  "*.template",
+  "*Dockerfile",
+  "*.env.example",
+  "*.npmrc",
+  ":(exclude)platform/core/src/license.ts",
+  ":(exclude)platform/server-core/src/license.ts",
 ];
 
 function git(...args) {
@@ -42,8 +68,21 @@ const changes = new Map();
 // With renames disabled, each raw record has one NUL-delimited path, in patch
 // order. Patch headers can quote paths or append a tab to names with spaces.
 // New files are checked in full below. Keep large new catalogs out of the buffered patch.
-const [raw, patch = ""] = git("diff", "--diff-filter=a", "--raw", "-z", "--patch", "-U0", "--no-renames", "--no-color",
-  "--no-ext-diff", "--no-textconv", ...(staged ? ["--cached"] : []), base, ...reviewed).split("\0\0");
+const [raw, patch = ""] = git(
+  "diff",
+  "--diff-filter=a",
+  "--raw",
+  "-z",
+  "--patch",
+  "-U0",
+  "--no-renames",
+  "--no-color",
+  "--no-ext-diff",
+  "--no-textconv",
+  ...(staged ? ["--cached"] : []),
+  base,
+  ...reviewed,
+).split("\0\0");
 const paths = raw.split("\0").filter((_, i) => i % 2 === 1);
 let nextPath = 0;
 let changed;

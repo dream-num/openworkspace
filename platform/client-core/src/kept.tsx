@@ -1,6 +1,6 @@
-import { LoadingBar } from "./ui/LoadingBar";
 import { Suspense, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { LoadingBar } from "./ui/LoadingBar";
 
 /*
  * What keeps running while the person moves through the workspace (CAP-003): a call now, a recording later. A module
@@ -16,7 +16,11 @@ import { createPortal } from "react-dom";
  * person; `keep` with another key replaces what was held.
  */
 
-interface Held { key: string; node: ReactNode; element: HTMLDivElement }
+interface Held {
+  key: string;
+  node: ReactNode;
+  element: HTMLDivElement;
+}
 
 const held = new Map<string, Held>();
 const places = new Map<string, HTMLElement>();
@@ -24,8 +28,16 @@ const listeners = new Set<() => void>();
 let version = 0;
 let dock: HTMLElement | null = null;
 
-const changed = () => { version += 1; for (const listener of listeners) listener(); };
-const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+const changed = () => {
+  version += 1;
+  for (const listener of listeners) listener();
+};
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
 const current = () => version;
 
 /** Puts a slot's element where it belongs now: its place when one is shown, the dock otherwise. */
@@ -87,7 +99,7 @@ export function KeptPlace({ slot }: { slot: string }) {
       changed();
     };
   }, [slot]);
-  return <div ref={place} className="ow-kept-place" data-kept-place={slot}/>;
+  return <div ref={place} className="ow-kept-place" data-kept-place={slot} />;
 }
 
 /** The shell's part: the dock, and every kept part drawn into its own element. Rendered once, beside the routes. */
@@ -97,10 +109,16 @@ export function KeptHost() {
   useLayoutEffect(() => {
     dock = own.current;
     for (const slot of held.keys()) settle(slot);
-    return () => { dock = null; };
+    return () => {
+      dock = null;
+    };
   }, []);
-  return <>
-    <div ref={own} className="ow-kept-dock"/>
-    {[...held].map(([slot, part]) => createPortal(<Suspense fallback={<LoadingBar/>}>{part.node}</Suspense>, part.element, `${slot}:${part.key}`))}
-  </>;
+  return (
+    <>
+      <div ref={own} className="ow-kept-dock" />
+      {[...held].map(([slot, part]) =>
+        createPortal(<Suspense fallback={<LoadingBar />}>{part.node}</Suspense>, part.element, `${slot}:${part.key}`),
+      )}
+    </>
+  );
 }

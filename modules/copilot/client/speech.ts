@@ -1,7 +1,13 @@
-import { useSyncExternalStore } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import {
+  COPILOT_SPEECH_USE,
+  spokenText,
+  type ReadAloudChoice,
+  type RunView,
+  type SpokenAnswer,
+} from "@open-workspace/copilot-contracts";
 import { SPEECH_STATE, speechExcerpt, type SpeechState, type VoiceEngine } from "@open-workspace/core/voice";
-import { COPILOT_SPEECH_USE, spokenText, type ReadAloudChoice, type RunView, type SpokenAnswer } from "@open-workspace/copilot-contracts";
+import { useSyncExternalStore } from "react";
 
 /*
  * Copilot's answers read aloud (V5; VOI-022; docs/design/voice-input.md, section 7). One answer is read at a time,
@@ -41,8 +47,14 @@ export interface Reading {
 
 let state: Reading = {};
 const listeners = new Set<() => void>();
-const set = (next: Reading) => { state = next; for (const listener of listeners) listener(); };
-const subscribe = (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener); };
+const set = (next: Reading) => {
+  state = next;
+  for (const listener of listeners) listener();
+};
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
 export const useReading = () => useSyncExternalStore(subscribe, () => state);
 
 /** What is speaking now, and how to silence it. */
@@ -62,10 +74,12 @@ export function recheckSpokenSource(owner: symbol, id: string, answer?: string) 
 let callConversation: symbol | undefined;
 export function followCallAnswers(owner: symbol) {
   callConversation = owner;
-  return () => { if (callConversation === owner) callConversation = undefined; };
+  return () => {
+    if (callConversation === owner) callConversation = undefined;
+  };
 }
 
-const synthesis = () => typeof speechSynthesis === "undefined" ? undefined : speechSynthesis;
+const synthesis = () => (typeof speechSynthesis === "undefined" ? undefined : speechSynthesis);
 
 /** The device's voices. Browsers fill the list a moment after the page loads, so an empty one is asked once more. */
 async function deviceVoices(): Promise<SpeechSynthesisVoice[]> {
@@ -74,15 +88,21 @@ async function deviceVoices(): Promise<SpeechSynthesisVoice[]> {
   const now = speech.getVoices();
   if (now.length) return now;
   return new Promise((resolve) => {
-    const done = () => { clearTimeout(timer); speech.removeEventListener?.("voiceschanged", done); resolve(speech.getVoices()); };
+    const done = () => {
+      clearTimeout(timer);
+      speech.removeEventListener?.("voiceschanged", done);
+      resolve(speech.getVoices());
+    };
     const timer = setTimeout(done, 300);
     speech.addEventListener?.("voiceschanged", done);
   });
 }
 
 /** Which kinds of voice this device has: one that reads on the device, one of its maker's service. */
-const kindsOf = (voices: SpeechSynthesisVoice[]): VoiceEngine[] =>
-  [...(voices.some((voice) => voice.localService) ? ["device" as const] : []), ...(voices.some((voice) => !voice.localService) ? ["vendor" as const] : [])];
+const kindsOf = (voices: SpeechSynthesisVoice[]): VoiceEngine[] => [
+  ...(voices.some((voice) => voice.localService) ? ["device" as const] : []),
+  ...(voices.some((voice) => !voice.localService) ? ["vendor" as const] : []),
+];
 
 /**
  * The voice to read with: one that works on the device unless the maker's service was allowed, in the page's
@@ -91,17 +111,26 @@ const kindsOf = (voices: SpeechSynthesisVoice[]): VoiceEngine[] =>
 function voiceFor(voices: SpeechSynthesisVoice[], engine: VoiceEngine): SpeechSynthesisVoice | undefined {
   const allowed = voices.filter((voice) => engine === "vendor" || voice.localService);
   const language = (document.documentElement.lang || navigator.language).toLowerCase();
-  const speaks = (voice: SpeechSynthesisVoice, tag: string) => voice.lang.toLowerCase().replace("_", "-").startsWith(tag);
-  return allowed.find((voice) => voice.localService && speaks(voice, language)) ?? allowed.find((voice) => speaks(voice, language))
-    ?? allowed.find((voice) => voice.localService && speaks(voice, language.split("-")[0])) ?? allowed.find((voice) => speaks(voice, language.split("-")[0]))
-    ?? allowed.find((voice) => voice.localService && voice.default) ?? allowed.find((voice) => voice.localService) ?? allowed[0];
+  const speaks = (voice: SpeechSynthesisVoice, tag: string) =>
+    voice.lang.toLowerCase().replace("_", "-").startsWith(tag);
+  return (
+    allowed.find((voice) => voice.localService && speaks(voice, language)) ??
+    allowed.find((voice) => speaks(voice, language)) ??
+    allowed.find((voice) => voice.localService && speaks(voice, language.split("-")[0])) ??
+    allowed.find((voice) => speaks(voice, language.split("-")[0])) ??
+    allowed.find((voice) => voice.localService && voice.default) ??
+    allowed.find((voice) => voice.localService) ??
+    allowed[0]
+  );
 }
 
 /** Asks the workspace what would read now, with the voices this device has. */
 export async function refreshReading(): Promise<SpeechState | undefined> {
   const voices = kindsOf(await deviceVoices());
   const [available, choice] = await Promise.all([
-    callCapability<SpeechState>(SPEECH_STATE, { use: COPILOT_SPEECH_USE, ...(voices.length ? { voices } : {}) }).catch(() => undefined),
+    callCapability<SpeechState>(SPEECH_STATE, { use: COPILOT_SPEECH_USE, ...(voices.length ? { voices } : {}) }).catch(
+      () => undefined,
+    ),
     callCapability<ReadAloudChoice>("copilot.speech.get", {}).catch(() => undefined),
   ]);
   set({ ...state, available, choice: choice ?? state.choice });
@@ -125,7 +154,9 @@ export function read(run: ReadableAnswer, owner: symbol) {
 
 /** The server derives the invitation's opening from the owner's current notice. */
 export function readCallOpening(id: string, deviceGreeting: string, owner: symbol) {
-  return speak({ id, answer: deviceGreeting }, owner, () => callCapability<SpokenAnswer>("copilot.agent.call.speak", { id }));
+  return speak({ id, answer: deviceGreeting }, owner, () =>
+    callCapability<SpokenAnswer>("copilot.agent.call.speak", { id }),
+  );
 }
 
 async function speak(run: ReadableAnswer, owner: symbol, fromServer: () => Promise<SpokenAnswer>) {
@@ -135,8 +166,19 @@ async function speak(run: ReadableAnswer, owner: symbol, fromServer: () => Promi
   const mine = ++turn;
   // What the workspace last said holds through a reading; only what is read changes.
   const kept = () => ({ available: state.available, choice: state.choice });
-  const fail = (problem: ReadingProblem, reason?: string) => { if (mine === turn) { speaking?.stop(); speaking = undefined; set({ ...kept(), run: run.id, problem, ...(reason ? { reason } : {}) }); } };
-  const ended = () => { if (mine === turn) { speaking = undefined; set(kept()); } };
+  const fail = (problem: ReadingProblem, reason?: string) => {
+    if (mine === turn) {
+      speaking?.stop();
+      speaking = undefined;
+      set({ ...kept(), run: run.id, problem, ...(reason ? { reason } : {}) });
+    }
+  };
+  const ended = () => {
+    if (mine === turn) {
+      speaking = undefined;
+      set(kept());
+    }
+  };
   set({ ...kept(), run: run.id, phase: "loading" });
   const available = await refreshReading();
   if (mine !== turn) return;
@@ -149,11 +191,25 @@ async function speak(run: ReadableAnswer, owner: symbol, fromServer: () => Promi
       const bytes = Uint8Array.from(atob(spoken.audio), (character) => character.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: spoken.mediaType }));
       const audio = new Audio(url);
-      speaking = { stop() { audio.onended = audio.onerror = null; audio.pause(); audio.removeAttribute("src"); URL.revokeObjectURL(url); } };
-      audio.onended = () => { URL.revokeObjectURL(url); ended(); };
-      audio.onerror = () => { URL.revokeObjectURL(url); fail("failed"); };
+      speaking = {
+        stop() {
+          audio.onended = audio.onerror = null;
+          audio.pause();
+          audio.removeAttribute("src");
+          URL.revokeObjectURL(url);
+        },
+      };
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        ended();
+      };
+      audio.onerror = () => {
+        URL.revokeObjectURL(url);
+        fail("failed");
+      };
       await audio.play();
-      if (mine === turn) set({ ...kept(), run: run.id, phase: "speaking", engine, ...(spoken.complete ? {} : { partial: true }) });
+      if (mine === turn)
+        set({ ...kept(), run: run.id, phase: "speaking", engine, ...(spoken.complete ? {} : { partial: true }) });
       return;
     }
     const speech = synthesis();
@@ -172,19 +228,32 @@ async function speak(run: ReadableAnswer, owner: symbol, fromServer: () => Promi
     utterance.lang = voice.lang;
     utterance.onend = ended;
     // Cancelling is how a reading is stopped, and not a failure of the voice.
-    utterance.onerror = (event) => { if (event.error === "canceled" || event.error === "interrupted") ended(); else fail("failed"); };
-    speaking = { stop() { speech.cancel(); } };
+    utterance.onerror = (event) => {
+      if (event.error === "canceled" || event.error === "interrupted") ended();
+      else fail("failed");
+    };
+    speaking = {
+      stop() {
+        speech.cancel();
+      },
+    };
     speech.cancel();
     speech.speak(utterance);
     set({ ...kept(), run: run.id, phase: "speaking", engine, ...(excerpt.complete ? {} : { partial: true }) });
   } catch (error) {
-    fail("failed", error instanceof Error && error.name !== "NotAllowedError" && error.name !== "NotSupportedError" ? error.message : undefined);
+    fail(
+      "failed",
+      error instanceof Error && error.name !== "NotAllowedError" && error.name !== "NotSupportedError"
+        ? error.message
+        : undefined,
+    );
   }
 }
 
 /** An answer arrived while its person follows the conversation: it is read if they chose to have answers read. */
 export function answered(run: ReadableAnswer, owner: symbol) {
-  if (owner !== callConversation && attending.has(owner) && state.choice?.readAloud && run.answer.trim()) void read(run, owner);
+  if (owner !== callConversation && attending.has(owner) && state.choice?.readAloud && run.answer.trim())
+    void read(run, owner);
 }
 
 /** Saves the person's choice of having each new answer read aloud; a choice turned off ends the reading. */
@@ -203,7 +272,9 @@ export async function chooseReading(readAloud: boolean) {
 export function attend(owner: symbol): () => void {
   attending.set(owner, (attending.get(owner) ?? 0) + 1);
   void refreshReading();
-  const refresh = () => { void refreshReading(); };
+  const refresh = () => {
+    void refreshReading();
+  };
   window.addEventListener("focus", refresh);
   return () => {
     window.removeEventListener("focus", refresh);

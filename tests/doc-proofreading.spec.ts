@@ -5,7 +5,9 @@ import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { saved } from "./support/workspace";
 
-test("Docs and Smart Docs proofread an editable selection and wait for the author to apply it", async ({ page }, info) => {
+test("Docs and Smart Docs proofread an editable selection and wait for the author to apply it", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
@@ -20,7 +22,12 @@ test("Docs and Smart Docs proofread an editable selection and wait for the autho
       expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
       return response.json();
     };
-    const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Proofreader", address: model.url, key: STUB_KEY });
+    const connection = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Proofreader",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
     await turnOnWithDefaults(call, ["copilot.assistant"]);
@@ -33,11 +40,20 @@ test("Docs and Smart Docs proofread an editable selection and wait for the autho
       const { id } = await call("office.document.create", { kind, name: "Workshop instructions", text: body });
       await page.goto(site.origin + "/#/file/" + id);
       await saved(page);
-      await page.locator(".univer-host canvas:visible").last().click({ position: { x: 550, y: 100 } });
+      await page
+        .locator(".univer-host canvas:visible")
+        .last()
+        .click({ position: { x: 550, y: 100 } });
       for (let i = 0; i < body.length; i++) await page.keyboard.press("ArrowLeft");
       for (let i = 0; i < original.length; i++) await page.keyboard.press("Shift+ArrowRight");
-      const context = page.waitForResponse(async response => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok() &&
-        (await response.json()).contentRefs?.some((entry: { input: { range?: { end: number } } }) => entry.input.range?.end === original.length));
+      const context = page.waitForResponse(
+        async (response) =>
+          response.url().endsWith("/capabilities/copilot.context.resolve") &&
+          response.ok() &&
+          (await response.json()).contentRefs?.some(
+            (entry: { input: { range?: { end: number } } }) => entry.input.range?.end === original.length,
+          ),
+      );
       await page.locator('button[data-panel="copilot"]').click();
       const source = (await (await context).json()).contentRefs[0].input;
       const side = page.getByRole("complementary", { name: /^Ask / });
@@ -47,18 +63,25 @@ test("Docs and Smart Docs proofread an editable selection and wait for the autho
       const apply = side.getByRole("button", { name: "Apply corrections" });
       const run = async (expected: string) => {
         await page.request.post(control + "reset");
-        await page.request.post(control + "script", { data: { model: "gpt-4.1", responses: [
-          { toolCalls: [{ name: "office_doc_read", arguments: { id } }] },
-          { toolCalls: [{ name: "office_doc_read", arguments: source }] },
-          { text: JSON.stringify({ text: expected }) },
-        ] } });
+        await page.request.post(control + "script", {
+          data: {
+            model: "gpt-4.1",
+            responses: [
+              { toolCalls: [{ name: "office_doc_read", arguments: { id } }] },
+              { toolCalls: [{ name: "office_doc_read", arguments: source }] },
+              { text: JSON.stringify({ text: expected }) },
+            ],
+          },
+        });
         await prompt.click();
         await expect(side.locator(".cp-turn").last()).toHaveAttribute("data-state", "done");
       };
       await run(corrected);
       await expect(side.locator(".cp-text").last()).toHaveText(corrected);
       expect(await call("office.doc.read", { id })).toBe(body);
-      const requests = (await (await page.request.get(control + "requests")).json() as { path: string; tools: string[] }[]).filter(r => r.path === "/v1/chat/completions");
+      const requests = (
+        (await (await page.request.get(control + "requests")).json()) as { path: string; tools: string[] }[]
+      ).filter((r) => r.path === "/v1/chat/completions");
       expect(requests[0].tools).toEqual(["office_doc_read"]);
       expect(JSON.stringify(requests[0])).not.toContain(original);
       expect(requests.at(-1)?.tools).toEqual([]);
@@ -91,12 +114,18 @@ test("Docs and Smart Docs proofread an editable selection and wait for the autho
         const recent = "A second author saved this revision.";
         await call("office.doc.write", { id, mode: "replace", text: recent });
         await apply.click();
-        await expect(side.getByRole("status").filter({ hasText: /selection changed|passage could not be changed/i })).toBeVisible();
+        await expect(
+          side.getByRole("status").filter({ hasText: /selection changed|passage could not be changed/i }),
+        ).toBeVisible();
         expect(await call("office.doc.read", { id })).toBe(recent);
       }
       await side.getByRole("button", { name: "Close", exact: true }).click();
     }
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });

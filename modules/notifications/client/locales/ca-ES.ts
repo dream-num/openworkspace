@@ -13,10 +13,12 @@ export default {
   "notifications.admin.alertAcked": "Alerta de límit P0 confirmada.",
   "notifications.admin.capAlertsEmpty": "No s’han registrat alertes per excés del límit P0.",
   "notifications.admin.capAlertsHeading": "Alertes per excés del límit P0",
-  "notifications.admin.capAlertsLead": "S’avisa cada cop que algú rep més elements P0 en un dia dels permesos, perquè els administradors puguin endurir els criteris P0.",
+  "notifications.admin.capAlertsLead":
+    "S’avisa cada cop que algú rep més elements P0 en un dia dels permesos, perquè els administradors puguin endurir els criteris P0.",
   "notifications.admin.cardCollapseSeconds": "Temps predeterminat per contreure targetes en segons (5–300)",
   "notifications.admin.cardsEnabled": "Mostra les targetes a baix a la dreta de la pàgina",
-  "notifications.admin.cardsNote": "Si ho desactives, ningú no veurà targetes. Tot es mantindrà a la campana i als telèfons.",
+  "notifications.admin.cardsNote":
+    "Si ho desactives, ningú no veurà targetes. Tot es mantindrà a la campana i als telèfons.",
   "notifications.admin.channel": "Canal de lliurament",
   "notifications.admin.colAction": "Acció",
   "notifications.admin.colAvgDecision": "Temps mitjà de decisió",
@@ -38,13 +40,16 @@ export default {
   "notifications.admin.diagnostics": "Comprova els serveis push i prova l’enviament",
   "notifications.admin.findKind": "Filtra els tipus de notificació",
   "notifications.admin.invalidRange": "Introdueix un nombre enter entre {min} i {max}.",
-  "notifications.admin.mentionDelayNote": "A Gmail, el termini per desfer l’enviament és de 5 segons per defecte i de 30 com a màxim.",
+  "notifications.admin.mentionDelayNote":
+    "A Gmail, el termini per desfer l’enviament és de 5 segons per defecte i de 30 com a màxim.",
   "notifications.admin.mentionDelaySeconds": "Retard de les mencions en segons (0–{most}, 0 per avisar a l’instant)",
   "notifications.admin.mentionsHeading": "Mencions i targetes",
-  "notifications.admin.mentionsLead": "Les mencions es notifiquen amb retard perquè l’autor les pugui desfer. Després apareixen a la campana i, si hi ha targetes activades, també com a targeta.",
+  "notifications.admin.mentionsLead":
+    "Les mencions es notifiquen amb retard perquè l’autor les pugui desfer. Després apareixen a la campana i, si hi ha targetes activades, també com a targeta.",
   "notifications.admin.metricsEmpty": "Encara no s’han registrat mètriques agregades d’avisos.",
   "notifications.admin.metricsHeading": "Mètriques agregades d’avisos",
-  "notifications.admin.metricsLead": "Només es mostren dades agregades per departament i tipus dels darrers 30 dies. Els grups per sota del mínim ({min}) sempre s’amaguen.",
+  "notifications.admin.metricsLead":
+    "Només es mostren dades agregades per departament i tipus dels darrers 30 dies. Els grups per sota del mínim ({min}) sempre s’amaguen.",
   "notifications.admin.notifications.push.name": "Notificacions push mòbils",
   "notifications.admin.notifications.settings.name": "Notificacions",
   "notifications.admin.orgUnassigned": "Tota l’organització",
@@ -54,23 +59,30 @@ export default {
   "notifications.admin.p0DailyCap": "Límit diari d’interrupcions P0 (1–50)",
   "notifications.admin.p0EscalationMinutes": "Interval d’escalat P0 en minuts (1–240)",
   "notifications.admin.policyHeading": "Política d’avisos",
-  "notifications.admin.policyLead": "Configura els límits diaris d’interrupcions P0, els terminis d’escalat i la contracció automàtica de targetes. Pots canviar la prioritat per tipus.",
+  "notifications.admin.policyLead":
+    "Configura els límits diaris d’interrupcions P0, els terminis d’escalat i la contracció automàtica de targetes. Pots canviar la prioritat per tipus.",
   "notifications.admin.policySaved": "S’ha desat la política d’avisos.",
   "notifications.admin.retry": "Torna-ho a provar",
   "notifications.admin.runSweep": "Comprova els escalats",
   "notifications.admin.save": "Desa",
   "notifications.admin.suppressedCohort": "Menys de {count} persones",
-  "notifications.admin.sweepDone": "Comprovació acabada. Reenviaments: {repushed}, escalats: {escalated}, reactivacions: {woken}, caducats: {expired}.",
+  "notifications.admin.sweepDone":
+    "Comprovació acabada. Reenviaments: {repushed}, escalats: {escalated}, reactivacions: {woken}, caducats: {expired}.",
   "notifications.admin.tabs.alerts": "Alertes de límits",
-  "notifications.admin.tabs.alertsHelp": "Revisa els límits diaris assolits pels membres i després confirma les alertes.",
+  "notifications.admin.tabs.alertsHelp":
+    "Revisa els límits diaris assolits pels membres i després confirma les alertes.",
   "notifications.admin.tabs.attention": "Prioritat",
-  "notifications.admin.tabs.attentionHelp": "Defineix límits diaris d’interrupcions i regles d’escalat per a cada tipus de notificació.",
+  "notifications.admin.tabs.attentionHelp":
+    "Defineix límits diaris d’interrupcions i regles d’escalat per a cada tipus de notificació.",
   "notifications.admin.tabs.general": "Lliurament",
-  "notifications.admin.tabs.generalHelp": "Tria com es lliuren les mencions, les targetes d’atenció i els correus de notificació.",
+  "notifications.admin.tabs.generalHelp":
+    "Tria com es lliuren les mencions, les targetes d’atenció i els correus de notificació.",
   "notifications.admin.tabs.metrics": "Mètriques",
-  "notifications.admin.tabs.metricsHelp": "Consulta com gestiona l’organització les notificacions i quant es triga a respondre.",
+  "notifications.admin.tabs.metricsHelp":
+    "Consulta com gestiona l’organització les notificacions i quant es triga a respondre.",
   "notifications.admin.tabs.push": "Notificacions push mòbils",
-  "notifications.admin.tabs.pushHelp": "Les notificacions push requereixen una aplicació instal·lada i un dispositiu registrat. Configura només els serveis de lliurament que facin servir les aplicacions.",
+  "notifications.admin.tabs.pushHelp":
+    "Les notificacions push requereixen una aplicació instal·lada i un dispositiu registrat. Configura només els serveis de lliurament que facin servir les aplicacions.",
   "notifications.admin.title": "Notificacions i avisos",
   "notifications.admin.unacknowledged": "Sense confirmar",
   "notifications.admin.useDefault": "Valor predeterminat del mòdul",
@@ -91,20 +103,24 @@ export default {
   "notifications.attention.addDigestTimeLabel": "Afegeix una hora de resum",
   "notifications.attention.allKinds": "Tots els tipus",
   "notifications.attention.allowP0OutsideHours": "Permet interrupcions P0 fora de l’horari laboral",
-  "notifications.attention.allowP0OutsideHoursHint": "Desactivat per defecte. Activa-ho perquè els avisos urgents P0 et puguin interrompre fora de l’horari laboral del calendari.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "Desactivat per defecte. Activa-ho perquè els avisos urgents P0 et puguin interrompre fora de l’horari laboral del calendari.",
   "notifications.attention.buildDigest": "Crea un resum",
   "notifications.attention.cannotUndo": "Un cop confirmat, no es pot desfer.",
   "notifications.attention.cardCollapseSeconds": "Temps per contreure automàticament les targetes (segons)",
-  "notifications.attention.cardCollapseSecondsHint": "Les targetes P1/P2 sense interacció es contrauen a la campana passat el temps indicat (5–300 segons). Les P0 mai no es contrauen automàticament.",
+  "notifications.attention.cardCollapseSecondsHint":
+    "Les targetes P1/P2 sense interacció es contrauen a la campana passat el temps indicat (5–300 segons). Les P0 mai no es contrauen automàticament.",
   "notifications.attention.contentTriggered": "Activat pel contingut",
   "notifications.attention.delegateClear": "Treu el delegat",
   "notifications.attention.delegateCurrent": "Delegat actual: {name}",
   "notifications.attention.delegateHeading": "Delegat per a absències i escalats",
-  "notifications.attention.delegateHint": "Persona de l’equip que rep en nom teu els avisos P0 escalats o els avisos durant la teva absència.",
+  "notifications.attention.delegateHint":
+    "Persona de l’equip que rep en nom teu els avisos P0 escalats o els avisos durant la teva absència.",
   "notifications.attention.delegatePickerLabel": "Tria el delegat d’avisos",
   "notifications.attention.delegatePlaceholder": "Cerca un company…",
   "notifications.attention.desktopKinds": "Tipus de notificació d’escriptori addicionals",
-  "notifications.attention.desktopKindsHint": "Els elements P0 es notifiquen automàticament a l’escriptori. Tria quins altres tipus hi vols rebre.",
+  "notifications.attention.desktopKindsHint":
+    "Els elements P0 es notifiquen automàticament a l’escriptori. Tria quins altres tipus hi vols rebre.",
   "notifications.attention.digestCreated": "Resum creat. Elements: {count}.",
   "notifications.attention.digestEmpty": "No hi ha avisos informatius ni elements contrets pendents per al resum.",
   "notifications.attention.digestMail": "Envia el resum per correu",
@@ -167,21 +183,29 @@ export default {
   "notifications.channel.oppo": "OPPO",
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
-  "notifications.desk.day.allQuiet": "{count, plural, one {L’única que ha arribat només ha anat a la llista} other {Totes # només han anat a la llista}}",
-  "notifications.desk.day.app": "{app}: {count, plural, one {# interrupció} other {# interrupcions}}, {quiet, plural, one {# només a la llista} other {# només a la llista}}. Obre’n les notificacions",
-  "notifications.desk.day.chart": "Avui per hores: {total, plural, one {# notificació} other {# notificacions}}, {count, plural, one {# interrupció} other {# interrupcions}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, one {# interrupció} other {# interrupcions}}, {quiet, plural, one {# només a la llista} other {# només a la llista}}",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {Avui res no t’ha interromput} one {T’ha interromput una vegada} other {T’han interromput # vegades}}",
+  "notifications.desk.day.allQuiet":
+    "{count, plural, one {L’única que ha arribat només ha anat a la llista} other {Totes # només han anat a la llista}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, one {# interrupció} other {# interrupcions}}, {quiet, plural, one {# només a la llista} other {# només a la llista}}. Obre’n les notificacions",
+  "notifications.desk.day.chart":
+    "Avui per hores: {total, plural, one {# notificació} other {# notificacions}}, {count, plural, one {# interrupció} other {# interrupcions}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, one {# interrupció} other {# interrupcions}}, {quiet, plural, one {# només a la llista} other {# només a la llista}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {Avui res no t’ha interromput} one {T’ha interromput una vegada} other {T’han interromput # vegades}}",
   "notifications.desk.day.listOnly": "Només a la llista",
   "notifications.desk.day.loud": "T’han interromput",
   "notifications.desk.day.means": "Mostrades com a targeta o enviades al telèfon",
   "notifications.desk.day.noneQuiet": "Tot el que ha arribat t’ha interromput",
-  "notifications.desk.day.quiet": "{count, plural, one {# més només ha anat a la llista} other {# més només han anat a la llista}}",
+  "notifications.desk.day.quiet":
+    "{count, plural, one {# més només ha anat a la llista} other {# més només han anat a la llista}}",
   "notifications.desk.day.requests": "Sol·licituds",
   "notifications.desk.day.silence": "Envia només a la llista",
   "notifications.desk.day.silenced": "{kind}: a partir d’ara només a la llista",
-  "notifications.desk.day.suggest": "{kind}: t’ha interromput {count, plural, one {una vegada} other {# vegades}} i n’has deixat {ignored} sense atendre",
-  "notifications.desk.day.suggestAll": "{kind}: t’ha interromput {count, plural, one {una vegada} other {# vegades}} i no n’has atès cap",
+  "notifications.desk.day.suggest":
+    "{kind}: t’ha interromput {count, plural, one {una vegada} other {# vegades}} i n’has deixat {ignored} sense atendre",
+  "notifications.desk.day.suggestAll":
+    "{kind}: t’ha interromput {count, plural, one {una vegada} other {# vegades}} i no n’has atès cap",
   "notifications.desk.day.times": "{count, plural, one {interrupció} other {interrupcions}}",
   "notifications.desk.day.total": "{count, plural, one {# notificació} other {# notificacions}} avui",
   "notifications.desk.decided": "{action}: {title}",
@@ -214,7 +238,8 @@ export default {
   "notifications.desk.sample.person": "Li Wei",
   "notifications.desk.sample.quote": "Vols enviar ara el pressupost a Globex?",
   "notifications.desk.sample.quoteLabel": "Total del pressupost",
-  "notifications.desk.sample.quoteText": "L’agent suggereix enviar la versió 3. Surt de l’empresa i no es pot recuperar.",
+  "notifications.desk.sample.quoteText":
+    "L’agent suggereix enviar la versió 3. Surt de l’empresa i no es pot recuperar.",
   "notifications.desk.sample.sales": "Vendes",
   "notifications.desk.sample.send": "Sí, envia’l",
   "notifications.desk.sample.use": "Fes-lo servir",
@@ -222,13 +247,16 @@ export default {
   "notifications.desk.snoozed": "Torna {when}",
   "notifications.desk.waiting": "{count, plural, one {# decisió t’espera} other {# decisions t’esperen}}",
   "notifications.desktop.ask": "El navegador et preguntarà si aquest lloc pot mostrar notificacions.",
-  "notifications.desktop.blocked": "Aquest navegador bloqueja les notificacions del lloc. Permet-les primer a la configuració del lloc del navegador.",
+  "notifications.desktop.blocked":
+    "Aquest navegador bloqueja les notificacions del lloc. Permet-les primer a la configuració del lloc del navegador.",
   "notifications.desktop.label": "Mostra notificacions a l’escriptori",
-  "notifications.desktop.note": "Aquest navegador mostra cada notificació nova mentre hi tinguis obert l’espai de treball.",
+  "notifications.desktop.note":
+    "Aquest navegador mostra cada notificació nova mentre hi tinguis obert l’espai de treball.",
   "notifications.desktop.title": "Notificacions d’escriptori",
   "notifications.desktop.unsupported": "Aquest navegador no pot mostrar notificacions d’escriptori.",
   "notifications.devices.none": "No hi ha cap telèfon registrat.",
-  "notifications.devices.note": "Les aplicacions mòbils registren el telèfon quan inicies la sessió. Si treus un telèfon, no rebrà res fins que l’aplicació el torni a registrar.",
+  "notifications.devices.note":
+    "Les aplicacions mòbils registren el telèfon quan inicies la sessió. Si treus un telèfon, no rebrà res fins que l’aplicació el torni a registrar.",
   "notifications.devices.remove": "Suprimeix",
   "notifications.devices.removeNamed": "Suprimeix {name}",
   "notifications.devices.revoked.grant": "l’aplicació ja no té accés al teu compte",
@@ -241,7 +269,8 @@ export default {
   "notifications.dismissed": "Notificació ignorada",
   "notifications.feedError": "No s’han pogut carregar les notificacions.",
   "notifications.files.none": "Encara no hi ha fitxers amb notificacions personalitzades.",
-  "notifications.files.note": "Documents, fulls de càlcul i altres fitxers on has personalitzat els avisos de comentaris o canvis.",
+  "notifications.files.note":
+    "Documents, fulls de càlcul i altres fitxers on has personalitzat els avisos de comentaris o canvis.",
   "notifications.files.reset": "Restableix els valors predeterminats",
   "notifications.files.resetDone": "S’han restablert els valors predeterminats de les notificacions del fitxer.",
   "notifications.files.summary": "Comentaris: {comments} · Canvis: {edits}",
@@ -255,7 +284,8 @@ export default {
   "notifications.markUnread": "Marca com a no llegit",
   "notifications.moreActions": "Més accions",
   "notifications.noTasks": "No hi ha tasques ni decisions pendents.",
-  "notifications.none": "Encara no hi ha notificacions. Aquí apareixeran les mencions, els missatges, les trucades i les invitacions.",
+  "notifications.none":
+    "Encara no hi ha notificacions. Aquí apareixeran les mencions, els missatges, les trucades i les invitacions.",
   "notifications.noneDismissed": "No hi ha notificacions ignorades.",
   "notifications.noneUnread": "Estàs al dia.",
   "notifications.push.configure": "Configura les credencials del proveïdor",
@@ -264,14 +294,20 @@ export default {
   "notifications.push.disabled": "Les notificacions push mòbils estan desactivades per a aquesta organització.",
   "notifications.push.enabled": "Les notificacions push mòbils estan activades per a aquesta organització.",
   "notifications.push.gateway.checking": "S’està comprovant la passarel·la…",
-  "notifications.push.gateway.incomplete": "Configura l’URL de la passarel·la i el testimoni Bearer i torna-ho a comprovar.",
-  "notifications.push.gateway.ready": "La passarel·la ha acceptat les credencials i admet el protocol de trucades natiu.",
-  "notifications.push.gateway.rejected": "La passarel·la ha rebutjat les credencials o el protocol. Revisa’n la configuració.",
+  "notifications.push.gateway.incomplete":
+    "Configura l’URL de la passarel·la i el testimoni Bearer i torna-ho a comprovar.",
+  "notifications.push.gateway.ready":
+    "La passarel·la ha acceptat les credencials i admet el protocol de trucades natiu.",
+  "notifications.push.gateway.rejected":
+    "La passarel·la ha rebutjat les credencials o el protocol. Revisa’n la configuració.",
   "notifications.push.gateway.unavailable": "La passarel·la està ocupada o no respon. Torna-ho a provar.",
   "notifications.push.gatewayCheck": "Comprova la passarel·la de trucades",
-  "notifications.push.gatewayMissing": "Les trucades del fabricant estan activades, però falta l’URL de la passarel·la o el testimoni Bearer.",
-  "notifications.push.gatewayOff": "Les trucades del fabricant fan servir notificacions push normals. Activa una passarel·la dedicada per als canals de trucades natius aprovats.",
-  "notifications.push.gatewayOn": "Les trucades del fabricant fan servir la passarel·la dedicada. Verifica el canal de trucades natiu a cada telèfon.",
+  "notifications.push.gatewayMissing":
+    "Les trucades del fabricant estan activades, però falta l’URL de la passarel·la o el testimoni Bearer.",
+  "notifications.push.gatewayOff":
+    "Les trucades del fabricant fan servir notificacions push normals. Activa una passarel·la dedicada per als canals de trucades natius aprovats.",
+  "notifications.push.gatewayOn":
+    "Les trucades del fabricant fan servir la passarel·la dedicada. Verifica el canal de trucades natiu a cada telèfon.",
   "notifications.push.less": "Amaga els serveis que no s’utilitzen",
   "notifications.push.missing": "Incomplet",
   "notifications.push.more": "Mostra altres serveis d’Android",
@@ -283,13 +319,17 @@ export default {
   "notifications.push.receipt.gone": "Registre del dispositiu caducat",
   "notifications.push.receipt.pending": "S’està esperant la confirmació del proveïdor",
   "notifications.push.refresh": "Actualitza els resultats",
-  "notifications.push.statusNote": "L’estat de les credencials indica quins proveïdors tenen tots els paràmetres necessaris. Envia una prova per comprovar la connexió.",
+  "notifications.push.statusNote":
+    "L’estat de les credencials indica quins proveïdors tenen tots els paràmetres necessaris. Envia una prova per comprovar la connexió.",
   "notifications.push.testHeading": "Prova l’enviament als teus telèfons",
-  "notifications.push.testNotCreated": "Activa les notificacions de prova dins de l’aplicació a la configuració de notificacions i torna-ho a provar.",
-  "notifications.push.testNote": "El procés en segon pla registra la resposta de cada proveïdor. Comprova la recepció i el comportament de les trucades entrants al telèfon.",
+  "notifications.push.testNotCreated":
+    "Activa les notificacions de prova dins de l’aplicació a la configuració de notificacions i torna-ho a provar.",
+  "notifications.push.testNote":
+    "El procés en segon pla registra la resposta de cada proveïdor. Comprova la recepció i el comportament de les trucades entrants al telèfon.",
   "notifications.push.title": "Notificacions push mòbils",
   "notifications.restore": "Restaura",
-  "notifications.restoreFailed": "No s’ha pogut restaurar la notificació. Revisa les notificacions ignorades i torna-ho a provar.",
+  "notifications.restoreFailed":
+    "No s’ha pogut restaurar la notificació. Revisa les notificacions ignorades i torna-ho a provar.",
   "notifications.review.hide": "Mantén a les notificacions",
   "notifications.scrollMore": "Desplaça’t cap avall per carregar-ne més",
   "notifications.seeAll": "Mostra totes les notificacions",
@@ -304,12 +344,15 @@ export default {
   "notifications.source.todos": "Tasques",
   "notifications.test.send": "Envia una notificació de prova",
   "notifications.test.sent": "Enviada. Apareix a la teva llista.",
-  "notifications.test.sentDevices": "Afegida a la llista. En cua per a {count, plural, one {# telèfon} other {# telèfons}}.",
+  "notifications.test.sentDevices":
+    "Afegida a la llista. En cua per a {count, plural, one {# telèfon} other {# telèfons}}.",
   "notifications.title": "Notificacions",
   "notifications.unread": "Sense llegir",
   "notifications.unreadOnly": "Sense llegir",
-  "notifications.widget.decisions.description": "El que espera la teva decisió: la xifra clau, la pregunta i els botons per decidir-ho aquí.",
+  "notifications.widget.decisions.description":
+    "El que espera la teva decisió: la xifra clau, la pregunta i els botons per decidir-ho aquí.",
   "notifications.widget.decisions.label": "Decisions",
-  "notifications.widget.statistics.description": "Quantes vegades t’han interromput avui les notificacions, per hora i per aplicació, i un suggeriment per tenir més calma.",
-  "notifications.widget.statistics.label": "Estadístiques de notificacions"
+  "notifications.widget.statistics.description":
+    "Quantes vegades t’han interromput avui les notificacions, per hora i per aplicació, i un suggeriment per tenir més calma.",
+  "notifications.widget.statistics.label": "Estadístiques de notificacions",
 };

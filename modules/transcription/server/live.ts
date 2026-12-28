@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import type { Caption, LiveTranscriptSource } from "@open-workspace/core/call-agent";
+import type { TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { writeOggOpus } from "@open-workspace/core/ogg-opus";
@@ -30,22 +30,42 @@ const UTTERANCE_MAX_MS = 30_000;
 const PCM = { mediaType: "audio/L16", sampleRate: 16_000, channels: 1 } as const;
 
 /** The context recognition is asked in: the organization's own, for the call, metered as a workspace service. */
-const systemContext = (workspace: string, call: string): ExecutionContext =>
-  ({ workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "page", requestId: randomUUID(), correlationId: `rtc.call:${call}` });
+const systemContext = (workspace: string, call: string): ExecutionContext => ({
+  workspace,
+  actor: SYSTEM_ACTOR,
+  scopes: [],
+  channel: "page",
+  requestId: randomUUID(),
+  correlationId: `rtc.call:${call}`,
+});
 
 /** A queue of PCM pieces a streaming recognition reads as they come. */
 function pieces() {
   const queue: Uint8Array[] = [];
-  let wake: (() => void) | undefined, ended = false;
+  let wake: (() => void) | undefined,
+    ended = false;
   return {
-    push(piece: Uint8Array) { if (!ended) { queue.push(piece); wake?.(); } },
-    end() { ended = true; wake?.(); },
+    push(piece: Uint8Array) {
+      if (!ended) {
+        queue.push(piece);
+        wake?.();
+      }
+    },
+    end() {
+      ended = true;
+      wake?.();
+    },
     async *read() {
       for (;;) {
         const next = queue.shift();
-        if (next) { yield next; continue; }
+        if (next) {
+          yield next;
+          continue;
+        }
         if (ended) return;
-        await new Promise<void>((resolve) => { wake = resolve; });
+        await new Promise<void>((resolve) => {
+          wake = resolve;
+        });
         wake = undefined;
       }
     },
@@ -73,17 +93,33 @@ export interface LiveTranscriptKeeper {
   append(workspace: string, source: LiveTranscriptSource, segment: TranscriptSegment): Promise<void>;
 }
 
-export function liveRecognition(models: ModelService, log: (error: unknown, message: string) => void, now: () => number = Date.now, keeper?: LiveTranscriptKeeper): CallHearing {
+export function liveRecognition(
+  models: ModelService,
+  log: (error: unknown, message: string) => void,
+  now: () => number = Date.now,
+  keeper?: LiveTranscriptKeeper,
+): CallHearing {
   return {
     async ready(context, tracks) {
       const availability = await models.available(LIVE_USE, context);
-      if (availability.state !== "ready") return { ready: false, reason: availability.reason ?? "Live captions are not turned on for this organization." };
+      if (availability.state !== "ready")
+        return {
+          ready: false,
+          reason: availability.reason ?? "Live captions are not turned on for this organization.",
+        };
       if (!models.hearing) return { ready: false, reason: "This workspace's models module cannot hear a call." };
       let how: { streams: boolean; concurrency: number };
-      try { how = await models.hearing(LIVE_USE, context); } catch (error) { return { ready: false, reason: error instanceof Error ? error.message : String(error) }; }
+      try {
+        how = await models.hearing(LIVE_USE, context);
+      } catch (error) {
+        return { ready: false, reason: error instanceof Error ? error.message : String(error) };
+      }
       // Each microphone streamed holds a place on the connection while its person speaks: the call must fit (AGH-304).
       if (how.streams && tracks > how.concurrency) {
-        return { ready: false, reason: `The speech model's connection takes ${how.concurrency} stream${how.concurrency === 1 ? "" : "s"} at once for this organization, and this call has ${tracks} microphones. An administrator raises its concurrency, or chooses another model.` };
+        return {
+          ready: false,
+          reason: `The speech model's connection takes ${how.concurrency} stream${how.concurrency === 1 ? "" : "s"} at once for this organization, and this call has ${tracks} microphones. An administrator raises its concurrency, or chooses another model.`,
+        };
       }
       return { ready: true };
     },
@@ -92,10 +128,12 @@ export function liveRecognition(models: ModelService, log: (error: unknown, mess
       const { workspace, signal } = session;
       const call = session.call.id;
       const context = systemContext(workspace, call);
-      if (!models.hearing) throw new WorkspaceError("unsupported", "This workspace's models module cannot hear a call.");
+      if (!models.hearing)
+        throw new WorkspaceError("unsupported", "This workspace's models module cannot hear a call.");
       const how = await models.hearing(LIVE_USE, context);
-      const questions = session.canHearPcm && await models.supports?.(LIVE_VOICE_USE, "live-voice", context);
-      const interpret = session.canHearPcm && await models.supports?.(LIVE_INTERPRETATION_USE, "live-interpretation", context);
+      const questions = session.canHearPcm && (await models.supports?.(LIVE_VOICE_USE, "live-voice", context));
+      const interpret =
+        session.canHearPcm && (await models.supports?.(LIVE_INTERPRETATION_USE, "live-interpretation", context));
       const live = questions || interpret;
       await session.hearIn(how.streams || live ? "pcm16" : "opus");
       const speaking = new Map<string, Utterance>();
@@ -115,31 +153,68 @@ export function liveRecognition(models: ModelService, log: (error: unknown, mess
         const startMs = caption.startAt - source.startedAt;
         const endMs = Math.max(startMs + 1, (caption.endAt ?? now()) - source.startedAt);
         const segment: TranscriptSegment = {
-          segmentId: caption.id, sourceTrack: track, startMs, endMs,
-          speaker: { endpointId: caption.participant }, text: caption.text, language: caption.language?.trim() || "und",
+          segmentId: caption.id,
+          sourceTrack: track,
+          startMs,
+          endMs,
+          speaker: { endpointId: caption.participant },
+          text: caption.text,
+          language: caption.language?.trim() || "und",
         };
-        await keeper.append(workspace, source, segment).catch((error) => log(error, "Keeping a live transcript passage failed"));
+        await keeper
+          .append(workspace, source, segment)
+          .catch((error) => log(error, "Keeping a live transcript passage failed"));
       };
 
       /** Recognizes an utterance sent whole, once its voice ended: one final caption. */
       async function whole(utterance: Utterance) {
         if (!utterance.packets.length) return;
         const pcm = utterance.rawPcm ? Buffer.concat(utterance.packets) : undefined;
-        const { bytes, durationMs } = pcm ? { bytes: pcm, durationMs: pcm.length / 32 } : writeOggOpus(utterance.packets);
+        const { bytes, durationMs } = pcm
+          ? { bytes: pcm, durationMs: pcm.length / 32 }
+          : writeOggOpus(utterance.packets);
         utterance.packets = [];
-        const result = await models.transcribe({
-          use: LIVE_USE, priority: "interactive", signal,
-          audio: { bytes, mediaType: pcm ? "audio/L16" : "audio/ogg", live: true, durationMs, async authorize() { if (signal.aborted) throw new WorkspaceError("forbidden", "The call is no longer heard."); } },
-        }, context);
+        const result = await models.transcribe(
+          {
+            use: LIVE_USE,
+            priority: "interactive",
+            signal,
+            audio: {
+              bytes,
+              mediaType: pcm ? "audio/L16" : "audio/ogg",
+              live: true,
+              durationMs,
+              async authorize() {
+                if (signal.aborted) throw new WorkspaceError("forbidden", "The call is no longer heard.");
+              },
+            },
+          },
+          context,
+        );
         const text = result.text.trim();
-        if (text) await show({ id: utterance.id, participant: utterance.participant, text, final: true, startAt: utterance.startAt, endAt: now(), ...(result.language ? { language: result.language } : {}) }, utterance.track, utterance.lease && !utterance.lease.aborted ? pcm : undefined, utterance.lease);
+        if (text)
+          await show(
+            {
+              id: utterance.id,
+              participant: utterance.participant,
+              text,
+              final: true,
+              startAt: utterance.startAt,
+              endAt: now(),
+              ...(result.language ? { language: result.language } : {}),
+            },
+            utterance.track,
+            utterance.lease && !utterance.lease.aborted ? pcm : undefined,
+            utterance.lease,
+          );
       }
       /** Recognizes an utterance as it streams: partial captions of each segment, then final ones. */
       async function streamed(utterance: Utterance, stream: TranscriptStream) {
         const shown = new Map<number, { text: string; final: boolean }>();
         let final: Caption | undefined;
         for await (const piece of stream.text) {
-          const segment = piece.segment ?? 0, text = piece.text.trim();
+          const segment = piece.segment ?? 0,
+            text = piece.text.trim();
           const last = shown.get(segment);
           // A retried final must not wake the agent twice or displace buffered audio.
           if (!text || (last?.final && !piece.final) || (last?.text === text && last.final === piece.final)) continue;
@@ -151,7 +226,14 @@ export function liveRecognition(models: ModelService, log: (error: unknown, mess
             final = undefined;
             utterance.pcm = undefined;
           }
-          const caption = { id: `${utterance.id}-${segment}`, participant: utterance.participant, text, final: piece.final, startAt: utterance.startAt, ...(piece.final ? { endAt: now() } : {}) };
+          const caption = {
+            id: `${utterance.id}-${segment}`,
+            participant: utterance.participant,
+            text,
+            final: piece.final,
+            startAt: utterance.startAt,
+            ...(piece.final ? { endAt: now() } : {}),
+          };
           if (piece.final && utterance.ended && segment === 0 && shown.size === 1 && utterance.pcm) final = caption;
           else {
             if (piece.final) utterance.pcm = undefined;
@@ -159,10 +241,22 @@ export function liveRecognition(models: ModelService, log: (error: unknown, mess
           }
         }
         await stream.done;
-        if (final) await show(final, utterance.track, utterance.pcm && !utterance.lease?.aborted ? Buffer.concat(utterance.pcm) : undefined, utterance.lease);
+        if (final)
+          await show(
+            final,
+            utterance.track,
+            utterance.pcm && !utterance.lease?.aborted ? Buffer.concat(utterance.pcm) : undefined,
+            utterance.lease,
+          );
       }
       function begin(heard: Extract<Heard, { type: "audio" }>): Utterance {
-        const utterance: Utterance = { id: randomUUID(), participant: heard.participant, track: heard.track, startAt: now(), packets: [] };
+        const utterance: Utterance = {
+          id: randomUUID(),
+          participant: heard.participant,
+          track: heard.track,
+          startAt: now(),
+          packets: [],
+        };
         speaking.set(heard.track, utterance);
         if (heard.format === "pcm16" && live) {
           utterance.rawPcm = true;
@@ -172,9 +266,12 @@ export function liveRecognition(models: ModelService, log: (error: unknown, mess
         if (heard.format === "pcm16" && (how.streams || !live)) {
           const stream = pieces();
           utterance.stream = stream;
-          utterance.reading = models.streamTranscribe({ use: LIVE_USE, format: PCM, audio: stream.read(), signal }, context)
+          utterance.reading = models
+            .streamTranscribe({ use: LIVE_USE, format: PCM, audio: stream.read(), signal }, context)
             .then((text) => streamed(utterance, text))
-            .catch((error) => { if (!signal.aborted) log(error, "Recognizing an utterance failed"); });
+            .catch((error) => {
+              if (!signal.aborted) log(error, "Recognizing an utterance failed");
+            });
         }
         return utterance;
       }
@@ -185,7 +282,9 @@ export function liveRecognition(models: ModelService, log: (error: unknown, mess
         utterance.ended = true;
         const work = utterance.stream
           ? (utterance.stream.end(), utterance.reading!)
-          : whole(utterance).catch((error) => { if (!signal.aborted) log(error, "Recognizing an utterance failed"); });
+          : whole(utterance).catch((error) => {
+              if (!signal.aborted) log(error, "Recognizing an utterance failed");
+            });
         pending.add(work);
         void work.finally(() => pending.delete(work));
       }
@@ -197,8 +296,7 @@ export function liveRecognition(models: ModelService, log: (error: unknown, mess
             if (utterance.lease?.aborted) utterance.pcm = undefined;
             utterance.pcm?.push(heard.payload.slice());
             utterance.stream.push(heard.payload);
-          }
-          else utterance.packets.push(heard.payload.slice());
+          } else utterance.packets.push(heard.payload.slice());
           if (now() - utterance.startAt >= UTTERANCE_MAX_MS) end(heard.track);
         } else if (heard.type === "voice") {
           if (!heard.speaking) end(heard.track);

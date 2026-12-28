@@ -71,14 +71,8 @@ export interface OutcomeLabelsServiceOptions {
 }
 
 export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions) {
-  const {
-    modelsRepository,
-    processOpsRepository,
-    learningRepository,
-    adminPrivileges,
-    memberships,
-    aiFeedback,
-  } = options;
+  const { modelsRepository, processOpsRepository, learningRepository, adminPrivileges, memberships, aiFeedback } =
+    options;
   const crossOutcomes = options.crossSystemOutcomes ?? memoryCrossSystemOutcomes();
   const now = options.now ?? Date.now;
 
@@ -161,7 +155,9 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
       aiFeedback?.()?.listOutputsByCorrelation
         ? aiFeedback()!.listOutputsByCorrelation!(workspaceId, outcome.correlationId).catch(() => [])
         : Promise.resolve([]),
-      processOpsRepository.listCallTraces(workspaceId, { correlationId: outcome.correlationId, limit: 200 }).catch(() => []),
+      processOpsRepository
+        .listCallTraces(workspaceId, { correlationId: outcome.correlationId, limit: 200 })
+        .catch(() => []),
       crossOutcomes.listStageTimings(workspaceId, { correlationId: outcome.correlationId, limit: 500 }).catch(() => []),
     ]);
 
@@ -212,9 +208,7 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
     if (!canProduceLearningLabel(outcome.gradedOutcome)) {
       return {
         attributed: false,
-        reason: outcome.gradedOutcome === "unknown"
-          ? "unknown_outcome_excluded"
-          : "outcome_not_business_confirmed",
+        reason: outcome.gradedOutcome === "unknown" ? "unknown_outcome_excluded" : "outcome_not_business_confirmed",
       };
     }
 
@@ -226,13 +220,15 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
     return serializeAttribution(`${context.workspace}:${outcome.id}`, async () => {
       const targets = await resolveCorrelationTargets(context.workspace, outcome);
       const confirmationTimeMs = Math.max(outcome.validFrom, outcome.recordedAt);
-      const lagDays = targets.earliestLeadingMs !== undefined && confirmationTimeMs >= targets.earliestLeadingMs
-        ? Number(((confirmationTimeMs - targets.earliestLeadingMs) / DAY_MS).toFixed(2))
-        : 0;
+      const lagDays =
+        targets.earliestLeadingMs !== undefined && confirmationTimeMs >= targets.earliestLeadingMs
+          ? Number(((confirmationTimeMs - targets.earliestLeadingMs) / DAY_MS).toFixed(2))
+          : 0;
 
       // Determine the contributor whose AI output led to this business outcome (or the recording person if none).
-      const contributorUserId = targets.primaryUserId
-        ?? (context.actor.kind === "person" && context.role !== "guest" ? context.actor.id : undefined);
+      const contributorUserId =
+        targets.primaryUserId ??
+        (context.actor.kind === "person" && context.role !== "guest" ? context.actor.id : undefined);
 
       // Finding #8a: Check erasure & opt-out for `targets.primaryUserId` in BOTH person and system/webhook branches
       // (and also for the recording person when no distinct primaryUserId exists)!
@@ -254,11 +250,7 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
       }
 
       // Finding #8b: Enforce org + department-chain `structureCapture` policy and resolve `departmentId`!
-      const effectivePolicy = await resolveEffectiveStructurePolicy(
-        context.workspace,
-        contributorUserId,
-        "automation",
-      );
+      const effectivePolicy = await resolveEffectiveStructurePolicy(context.workspace, contributorUserId, "automation");
       if (!effectivePolicy.structureCapture) {
         return { attributed: false, reason: "capture_disabled_by_policy" };
       }
@@ -275,16 +267,15 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
         ...targets.aiOutputIds.map((id) => `ai_output:${id}`),
       ];
 
-      const capabilityIds = [
-        "automation.outcomes.record",
-        ...targets.taskIds,
-      ];
+      const capabilityIds = ["automation.outcomes.record", ...targets.taskIds];
 
       // Finding #8c: True idempotency per `(workspaceId, outcome.id)` — reuse existing capture instead of duplicating!
-      const existingCaptures = await learningRepository.listCaptures(context.workspace, { app: "automation", limit: 2000 });
-      const existingForOutcome = existingCaptures.filter((c) =>
-        c.objectTypes.includes("label:completed_in_business_terms")
-        && c.objectTypes.includes(outcomeTag),
+      const existingCaptures = await learningRepository.listCaptures(context.workspace, {
+        app: "automation",
+        limit: 2000,
+      });
+      const existingForOutcome = existingCaptures.filter(
+        (c) => c.objectTypes.includes("label:completed_in_business_terms") && c.objectTypes.includes(outcomeTag),
       );
 
       const captureIds: string[] = existingForOutcome.map((c) => c.id);
@@ -358,7 +349,9 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
       limit: filter.limit ?? 200,
     });
 
-    const captures = await learningRepository.listCaptures(workspaceId, { app: "automation", limit: 2000 }).catch(() => []);
+    const captures = await learningRepository
+      .listCaptures(workspaceId, { app: "automation", limit: 2000 })
+      .catch(() => []);
     const results: AttributedBusinessOutcomeLabel[] = [];
 
     for (const outcome of outcomes) {
@@ -377,9 +370,10 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
         .map((c) => c.id);
 
       const confirmationTimeMs = Math.max(outcome.validFrom, outcome.recordedAt);
-      const lagDays = targets.earliestLeadingMs !== undefined && confirmationTimeMs >= targets.earliestLeadingMs
-        ? Number(((confirmationTimeMs - targets.earliestLeadingMs) / DAY_MS).toFixed(2))
-        : 0;
+      const lagDays =
+        targets.earliestLeadingMs !== undefined && confirmationTimeMs >= targets.earliestLeadingMs
+          ? Number(((confirmationTimeMs - targets.earliestLeadingMs) / DAY_MS).toFixed(2))
+          : 0;
 
       results.push({
         outcomeId: outcome.id,
@@ -453,7 +447,7 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
     },
   };
 
-  const cap = <Input,>(
+  const cap = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => unknown,
   ): Capability => ({
@@ -479,141 +473,159 @@ export function createOutcomeLabelsService(options: OutcomeLabelsServiceOptions)
   });
 
   const capabilities: Capability[] = [
-    cap<Record<string, never>>({
-      id: MODELS_OUTCOME_LABEL_CAPABILITIES.table,
-      version: 1,
-      module: "models",
-      kind: "query",
-      effect: "none",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "models.learning" }],
-      description: "Returns the extended N.6 / Y.9 learning label weight table where completed_in_business_terms (confirmed by the system of record) sits strictly above human confirmation as the highest-weight signal while excluding unknown outcomes.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {},
-      },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["highestSignalKind", "excludedGrades", "entries"],
-        properties: {
-          highestSignalKind: { const: "completed_in_business_terms" },
-          excludedGrades: { type: "array", items: nonempty },
-          entries: { type: "array", items: n6LabelWeightEntrySchema },
+    cap<Record<string, never>>(
+      {
+        id: MODELS_OUTCOME_LABEL_CAPABILITIES.table,
+        version: 1,
+        module: "models",
+        kind: "query",
+        effect: "none",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "models.learning" }],
+        description:
+          "Returns the extended N.6 / Y.9 learning label weight table where completed_in_business_terms (confirmed by the system of record) sits strictly above human confirmation as the highest-weight signal while excluding unknown outcomes.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {},
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["highestSignalKind", "excludedGrades", "entries"],
+          properties: {
+            highestSignalKind: { const: "completed_in_business_terms" },
+            excludedGrades: { type: "array", items: nonempty },
+            entries: { type: "array", items: n6LabelWeightEntrySchema },
+          },
         },
       },
-    }, async () => ({
-      highestSignalKind: "completed_in_business_terms" as const,
-      excludedGrades: ["unknown"],
-      entries: [...N6_LABEL_WEIGHT_TABLE],
-    })),
+      async () => ({
+        highestSignalKind: "completed_in_business_terms" as const,
+        excludedGrades: ["unknown"],
+        entries: [...N6_LABEL_WEIGHT_TABLE],
+      }),
+    ),
 
-    cap<{ correlationId?: string; decisionId?: string; aiOutputId?: string; limit?: number }>({
-      id: MODELS_OUTCOME_LABEL_CAPABILITIES.list,
-      version: 1,
-      module: "models",
-      kind: "query",
-      effect: "none",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      administrative: true,
-      audited: true,
-      channels: [...adminChannels],
-      leftOut: { mcp: administrationLeftOut.mcp },
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "models.learning" }],
-      description: "Lists highest-weight Y.9 business outcome labels attributed back via correlationId to leading AI outputs, model call traces, tasks, and decisions (even weeks later), strictly excluding unknown outcomes. Restricted to organization administrators and models.learning.manage holders.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          correlationId: { type: "string", minLength: 1, maxLength: 200 },
-          decisionId: { type: "string", minLength: 1, maxLength: 200 },
-          aiOutputId: { type: "string", minLength: 1, maxLength: 200 },
-          limit: { type: "integer", minimum: 1, maximum: 500 },
+    cap<{ correlationId?: string; decisionId?: string; aiOutputId?: string; limit?: number }>(
+      {
+        id: MODELS_OUTCOME_LABEL_CAPABILITIES.list,
+        version: 1,
+        module: "models",
+        kind: "query",
+        effect: "none",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        administrative: true,
+        audited: true,
+        channels: [...adminChannels],
+        leftOut: { mcp: administrationLeftOut.mcp },
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "models.learning" }],
+        description:
+          "Lists highest-weight Y.9 business outcome labels attributed back via correlationId to leading AI outputs, model call traces, tasks, and decisions (even weeks later), strictly excluding unknown outcomes. Restricted to organization administrators and models.learning.manage holders.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            correlationId: { type: "string", minLength: 1, maxLength: 200 },
+            decisionId: { type: "string", minLength: 1, maxLength: 200 },
+            aiOutputId: { type: "string", minLength: 1, maxLength: 200 },
+            limit: { type: "integer", minimum: 1, maximum: 500 },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["labels"],
+          properties: {
+            labels: { type: "array", items: attributedLabelSchema },
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["labels"],
-        properties: {
-          labels: { type: "array", items: attributedLabelSchema },
-        },
+      async (input, context) => {
+        await requireLearningAdmin(context);
+        return {
+          labels: await listAttributedLabels(context.workspace, input),
+        };
       },
-    }, async (input, context) => {
-      await requireLearningAdmin(context);
-      return {
-        labels: await listAttributedLabels(context.workspace, input),
-      };
-    }),
+    ),
 
-    cap<{ outcomeId?: string; correlationId?: string }>({
-      id: MODELS_OUTCOME_LABEL_CAPABILITIES.attribute,
-      version: 1,
-      module: "models",
-      kind: "command",
-      effect: "write",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      administrative: true,
-      audited: true,
-      channels: [...adminChannels],
-      leftOut: { mcp: administrationLeftOut.mcp },
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "models.learning" }],
-      description: "Idempotently attributes a confirmed completed_in_business_terms outcome back via correlationId to its leading AI outputs, model call traces, tasks, and decision as the highest-weight N.6 label; refuses unknown or unconfirmed outcomes. Restricted to organization administrators and models.learning.manage holders.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          outcomeId: { type: "string", minLength: 1, maxLength: 200 },
-          correlationId: { type: "string", minLength: 1, maxLength: 200 },
+    cap<{ outcomeId?: string; correlationId?: string }>(
+      {
+        id: MODELS_OUTCOME_LABEL_CAPABILITIES.attribute,
+        version: 1,
+        module: "models",
+        kind: "command",
+        effect: "write",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        administrative: true,
+        audited: true,
+        channels: [...adminChannels],
+        leftOut: { mcp: administrationLeftOut.mcp },
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "models.learning" }],
+        description:
+          "Idempotently attributes a confirmed completed_in_business_terms outcome back via correlationId to its leading AI outputs, model call traces, tasks, and decision as the highest-weight N.6 label; refuses unknown or unconfirmed outcomes. Restricted to organization administrators and models.learning.manage holders.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            outcomeId: { type: "string", minLength: 1, maxLength: 200 },
+            correlationId: { type: "string", minLength: 1, maxLength: 200 },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["attributed"],
+          properties: {
+            attributed: { type: "boolean" },
+            reason: { type: "string" },
+            label: attributedLabelSchema,
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["attributed"],
-        properties: {
-          attributed: { type: "boolean" },
-          reason: { type: "string" },
-          label: attributedLabelSchema,
-        },
+      async (input, context) => {
+        await requireLearningAdmin(context);
+        let target: OutsideGradedOutcomeRecord | undefined;
+        if (input.outcomeId) {
+          target = await crossOutcomes.getGradedOutcome(context.workspace, input.outcomeId);
+        } else if (input.correlationId) {
+          const list = await crossOutcomes.listGradedOutcomes(context.workspace, {
+            correlationId: input.correlationId,
+            includeSuperseded: false,
+            limit: 50,
+          });
+          target = list.find((o) => o.gradedOutcome === "completed_in_business_terms") ?? list[0];
+        } else {
+          throw new WorkspaceError("invalid_input", "Provide outcomeId or correlationId.");
+        }
+        if (!target) {
+          throw new WorkspaceError("not_found", "Matching outside graded outcome was not found.");
+        }
+        if (target.gradedOutcome === "unknown") {
+          throw new WorkspaceError(
+            "invalid_input",
+            "Unknown graded outcomes are strictly excluded from N.6 learning labels and evaluation sets (Y.3 / Y.9).",
+          );
+        }
+        if (target.gradedOutcome !== "completed_in_business_terms") {
+          throw new WorkspaceError(
+            "invalid_input",
+            `Only completed_in_business_terms outcomes qualify for highest-weight business label attribution (got "${target.gradedOutcome}").`,
+          );
+        }
+        return attributeBusinessOutcome(context, target);
       },
-    }, async (input, context) => {
-      await requireLearningAdmin(context);
-      let target: OutsideGradedOutcomeRecord | undefined;
-      if (input.outcomeId) {
-        target = await crossOutcomes.getGradedOutcome(context.workspace, input.outcomeId);
-      } else if (input.correlationId) {
-        const list = await crossOutcomes.listGradedOutcomes(context.workspace, {
-          correlationId: input.correlationId,
-          includeSuperseded: false,
-          limit: 50,
-        });
-        target = list.find((o) => o.gradedOutcome === "completed_in_business_terms") ?? list[0];
-      } else {
-        throw new WorkspaceError("invalid_input", "Provide outcomeId or correlationId.");
-      }
-      if (!target) {
-        throw new WorkspaceError("not_found", "Matching outside graded outcome was not found.");
-      }
-      if (target.gradedOutcome === "unknown") {
-        throw new WorkspaceError("invalid_input", "Unknown graded outcomes are strictly excluded from N.6 learning labels and evaluation sets (Y.3 / Y.9).");
-      }
-      if (target.gradedOutcome !== "completed_in_business_terms") {
-        throw new WorkspaceError("invalid_input", `Only completed_in_business_terms outcomes qualify for highest-weight business label attribution (got "${target.gradedOutcome}").`);
-      }
-      return attributeBusinessOutcome(context, target);
-    }),
+    ),
   ];
 
   return {

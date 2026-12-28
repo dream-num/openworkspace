@@ -1,20 +1,32 @@
 export default {
   "models.connect.key": "Penyedia menolak kunci (401). Tidak ada data yang disimpan. Periksa kunci API lalu coba lagi.",
-  "models.connect.denied": "Penyedia menolak akses (403). Tidak ada data yang disimpan. Periksa apakah kunci memiliki izin untuk menggunakan model ini.",
-  "models.connect.limit": "Penyedia membatasi frekuensi permintaan (429). Tidak ada data yang disimpan. Coba lagi nanti.",
-  "models.connect.status": "Penyedia mengembalikan kode HTTP {status}. Tidak ada data yang disimpan. Periksa alamat API dan akses ke model.",
-  "models.connect.failed": "Koneksi ke model tidak dapat diverifikasi. Tidak ada data yang disimpan. Periksa alamat API dan jaringan, lalu coba lagi.",
-  "models.connect.noChat": "{provider} tidak menawarkan model obrolan. Tidak ada data yang disimpan. Pilih penyedia lain atau tambahkan koneksi secara manual.",
-  "models.connect.noAnswer": "{model} mengembalikan jawaban kosong. Tidak ada data yang disimpan. Coba penyedia lain atau tambahkan koneksi secara manual.",
+  "models.connect.denied":
+    "Penyedia menolak akses (403). Tidak ada data yang disimpan. Periksa apakah kunci memiliki izin untuk menggunakan model ini.",
+  "models.connect.limit":
+    "Penyedia membatasi frekuensi permintaan (429). Tidak ada data yang disimpan. Coba lagi nanti.",
+  "models.connect.status":
+    "Penyedia mengembalikan kode HTTP {status}. Tidak ada data yang disimpan. Periksa alamat API dan akses ke model.",
+  "models.connect.failed":
+    "Koneksi ke model tidak dapat diverifikasi. Tidak ada data yang disimpan. Periksa alamat API dan jaringan, lalu coba lagi.",
+  "models.connect.noChat":
+    "{provider} tidak menawarkan model obrolan. Tidak ada data yang disimpan. Pilih penyedia lain atau tambahkan koneksi secara manual.",
+  "models.connect.noAnswer":
+    "{model} mengembalikan jawaban kosong. Tidak ada data yang disimpan. Coba penyedia lain atau tambahkan koneksi secara manual.",
   "models.feature.allOff": "Semua penggunaan {name} dinonaktifkan.",
   "models.feature.changed": "Rekomendasi berubah. Tinjau kembali fitur AI yang tersedia.",
-  "models.feature.noModel": "Belum ada model yang dipilih untuk mendukung {name}. Administrator dapat memilihnya di Admin › Aplikasi › Model dan kebijakan AI › Fitur.",
-  "models.feature.off": "{name} dinonaktifkan untuk organisasi Anda. Administrator dapat mengaktifkannya di Admin › Aplikasi › Model dan kebijakan AI › Fitur.",
-  "models.feature.queues": "Server ini tidak menjalankan antrean (WORKSPACE_WORKER nonaktif), padahal model dipanggil melalui antrean.",
-  "models.feature.withheld": "Penerapan ini tidak menawarkan {name}. Administrator dapat menyediakannya dengan menghapus {id} dari {setting}.",
-  "models.learning.erasure.notify.body": "Seorang kontributor meminta penghapusan data pembelajarannya. Jumlah versi ekspor yang terdampak: {count, number} ({releases}). Versi mendatang akan mengecualikan data ini. Model eksternal yang telah dilatih dengan data ini perlu dilatih ulang.",
+  "models.feature.noModel":
+    "Belum ada model yang dipilih untuk mendukung {name}. Administrator dapat memilihnya di Admin › Aplikasi › Model dan kebijakan AI › Fitur.",
+  "models.feature.off":
+    "{name} dinonaktifkan untuk organisasi Anda. Administrator dapat mengaktifkannya di Admin › Aplikasi › Model dan kebijakan AI › Fitur.",
+  "models.feature.queues":
+    "Server ini tidak menjalankan antrean (WORKSPACE_WORKER nonaktif), padahal model dipanggil melalui antrean.",
+  "models.feature.withheld":
+    "Penerapan ini tidak menawarkan {name}. Administrator dapat menyediakannya dengan menghapus {id} dari {setting}.",
+  "models.learning.erasure.notify.body":
+    "Seorang kontributor meminta penghapusan data pembelajarannya. Jumlah versi ekspor yang terdampak: {count, number} ({releases}). Versi mendatang akan mengecualikan data ini. Model eksternal yang telah dilatih dengan data ini perlu dilatih ulang.",
   "models.learning.erasure.notify.title": "Penghapusan data pembelajaran memengaruhi versi set data yang diekspor",
-  "models.learning.proposal.flow.body": "Anda menjalankan {label} setiap {weekday} selama {count, number} minggu berturut-turut. Tinjau dan terima usulan di Data pembelajaran Anda untuk membuat draf alur terjadwal.",
+  "models.learning.proposal.flow.body":
+    "Anda menjalankan {label} setiap {weekday} selama {count, number} minggu berturut-turut. Tinjau dan terima usulan di Data pembelajaran Anda untuk membuat draf alur terjadwal.",
   "models.learning.proposal.flow.friday": "Jumat",
   "models.learning.proposal.flow.monday": "Senin",
   "models.learning.proposal.flow.saturday": "Sabtu",
@@ -25,9 +37,11 @@ export default {
   "models.learning.proposal.flow.wednesday": "Rabu",
   "models.member.denied": "Model pribadi tidak dapat diakses. Periksa kebijakan organisasi atau buka kembali setelan.",
   "models.member.failed": "Model pribadi tidak dapat diverifikasi atau dijangkau. Periksa kunci dan model.",
-  "models.provider.degraded.body": "Penyedia model untuk {use} saat ini tidak tersedia. Aturan rutin tetap berjalan tanpa model AI.",
+  "models.provider.degraded.body":
+    "Penyedia model untuk {use} saat ini tidak tersedia. Aturan rutin tetap berjalan tanpa model AI.",
   "models.provider.degraded.title": "Model AI tidak tersedia, hanya aturan yang aktif",
-  "models.release.guardrail.breach.body": "Batas proses atau perhatian terlampaui dan peluncuran di departemen dibatalkan sekaligus. Lihat riwayat rilis AI untuk detailnya.",
+  "models.release.guardrail.breach.body":
+    "Batas proses atau perhatian terlampaui dan peluncuran di departemen dibatalkan sekaligus. Lihat riwayat rilis AI untuk detailnya.",
   "models.release.guardrail.breach.title": "P0: Rilis AI {release} dibatalkan secara otomatis",
   "models.refusal.choice": "Anda tidak dapat lagi memilih {model}. Pilih model lain.",
   "models.refusal.evaluateFirst": "Evaluasi model ini sebelum mempromosikannya.",
@@ -36,7 +50,10 @@ export default {
   "models.learning.erasure.open": "Buka data pembelajaran",
   "models.release.open": "Buka rilis AI",
   "models.provider.open": "Buka koneksi AI",
-  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {Rasio keberhasilan pada upaya pertama} overdueShare {Proporsi keterlambatan} discardRate {Tingkat pembuangan} cardConfirmRate {Tingkat konfirmasi kartu} escalationRate {Tingkat eskalasi P0} detailOpenRate {Tingkat pembukaan detail} badFeedbackRate {Persentase penilaian “Buruk”} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (batas {limit, number, ::percent .#})",
-  "models.release.guardrail.breach.number": "{measure, select, cycleTime {Waktu siklus dalam menit} costPerCase {Biaya per kasus dalam USD} satisfaction {Skor kepuasan} throughput {Kasus per orang per minggu} p0Alerts {Peringatan P0 per orang per hari} timeToDecision {Waktu hingga keputusan dalam menit} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (batas {limit, number})",
-  "models.refusal.replayBudget": "Pemutaran ulang ini akan memakan biaya sekitar {cost}, dan sisa anggaran pemutaran ulang bulan ini {left}. Administrator dapat menaikkan anggarannya.",
+  "models.release.guardrail.breach.share":
+    "{measure, select, firstPassYield {Rasio keberhasilan pada upaya pertama} overdueShare {Proporsi keterlambatan} discardRate {Tingkat pembuangan} cardConfirmRate {Tingkat konfirmasi kartu} escalationRate {Tingkat eskalasi P0} detailOpenRate {Tingkat pembukaan detail} badFeedbackRate {Persentase penilaian “Buruk”} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number, ::percent .#} (batas {limit, number, ::percent .#})",
+  "models.release.guardrail.breach.number":
+    "{measure, select, cycleTime {Waktu siklus dalam menit} costPerCase {Biaya per kasus dalam USD} satisfaction {Skor kepuasan} throughput {Kasus per orang per minggu} p0Alerts {Peringatan P0 per orang per hari} timeToDecision {Waktu hingga keputusan dalam menit} other {{measure}}}{scope, select, process { · {process}} other {}}: {value, number} (batas {limit, number})",
+  "models.refusal.replayBudget":
+    "Pemutaran ulang ini akan memakan biaya sekitar {cost}, dan sisa anggaran pemutaran ulang bulan ini {left}. Administrator dapat menaikkan anggarannya.",
 };

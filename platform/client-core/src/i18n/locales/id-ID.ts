@@ -1751,9 +1751,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "Batalkan tugas ruang kerja",
   "workspace.capability.workspace.task.get": "Lihat tugas ruang kerja",
   "workspace.capability.workspace.task.list": "Tampilkan daftar tugas ruang kerja",
-  "workspace.learning.notice": "Untuk membantu meningkatkan alur kerja organisasi, secara default Open Workspace hanya mencatat data struktural penggunaan AI (ID kemampuan, jenis objek ontologi, hasil penerimaan, pengeditan atau penolakan, dan informasi waktu). Perintah, draf, perubahan, atau isi dokumen tidak direkam kecuali administrator mengaktifkan perekaman konten untuk departemen dan aplikasi Anda. Anda dapat berhenti berpartisipasi atau meminta penghapusan data kapan saja.",
+  "workspace.learning.notice":
+    "Untuk membantu meningkatkan alur kerja organisasi, secara default Open Workspace hanya mencatat data struktural penggunaan AI (ID kemampuan, jenis objek ontologi, hasil penerimaan, pengeditan atau penolakan, dan informasi waktu). Perintah, draf, perubahan, atau isi dokumen tidak direkam kecuali administrator mengaktifkan perekaman konten untuk departemen dan aplikasi Anda. Anda dapat berhenti berpartisipasi atau meminta penghapusan data kapan saja.",
   "workspace.learning.eraseTitle": "Hapus data pembelajaran?",
-  "workspace.learning.eraseBody": "Catatan pembelajaran mentah Anda akan segera dihapus dan dikecualikan dari set data mendatang. Tindakan ini tidak dapat diurungkan.",
+  "workspace.learning.eraseBody":
+    "Catatan pembelajaran mentah Anda akan segera dihapus dan dikecualikan dari set data mendatang. Tindakan ini tidak dapat diurungkan.",
   "workspace.learning.erase": "Hapus data",
   "workspace.date.choose": "Pilih tanggal",
   "workspace.time.choose": "Pilih waktu",
@@ -1898,7 +1900,8 @@ export default {
   "workspace.fileNotifications.comments.all": "Semua komentar",
   "workspace.fileNotifications.comments.all.hint": "Anda akan diberi tahu tentang semua komentar dan balasan baru",
   "workspace.fileNotifications.comments.yours": "Komentar untuk Anda",
-  "workspace.fileNotifications.comments.yours.hint": "Anda akan diberi tahu tentang @sebutan dan balasan pada komentar Anda",
+  "workspace.fileNotifications.comments.yours.hint":
+    "Anda akan diberi tahu tentang @sebutan dan balasan pada komentar Anda",
   "workspace.fileNotifications.comments.none": "Tidak ada",
   "workspace.fileNotifications.edits.none": "Tidak ada",
   "workspace.fileNotifications.comments.none.hint": "Anda tidak akan menerima notifikasi komentar untuk file ini",
@@ -1972,14 +1975,19 @@ export default {
   "workspace.attention.defaultText.openDecision": "Buka keputusan",
   "workspace.attention.defaultText.pendingChanges": "Perubahan tertunda",
   "workspace.attention.defaultText.requestEffect": "Setujui atau tolak permintaan tertunda ini.",
-  "workspace.attention.defaultText.undoConfirmed": "Setelah dikonfirmasi, tindakan ini dapat diurungkan dalam satu langkah.",
-  "workspace.attention.defaultText.undoChange": "Gunakan Urungkan untuk membatalkan perubahan yang telah dikonfirmasi ini.",
+  "workspace.attention.defaultText.undoConfirmed":
+    "Setelah dikonfirmasi, tindakan ini dapat diurungkan dalam satu langkah.",
+  "workspace.attention.defaultText.undoChange":
+    "Gunakan Urungkan untuk membatalkan perubahan yang telah dikonfirmasi ini.",
   "workspace.attention.defaultText.noUndo": "Tindakan ini tidak dapat diurungkan.",
   "workspace.attention.defaultText.noUndoApproved": "Tidak dapat diurungkan setelah disetujui.",
   "workspace.attention.defaultText.noUndoConfirmed": "Tidak dapat diurungkan setelah dikonfirmasi.",
-  "workspace.attention.defaultText.undoDocument": "Perubahan dokumen yang telah dikonfirmasi dapat diurungkan dalam satu langkah.",
-  "workspace.attention.defaultText.reopenDecision": "Keputusan yang sudah dibuat dapat dibuka kembali jika kondisi berubah.",
-  "workspace.attention.defaultText.expiredDraft": "Draf yang kedaluwarsa tidak dapat dipulihkan. Jika perlu, minta agen membuat draf baru.",
+  "workspace.attention.defaultText.undoDocument":
+    "Perubahan dokumen yang telah dikonfirmasi dapat diurungkan dalam satu langkah.",
+  "workspace.attention.defaultText.reopenDecision":
+    "Keputusan yang sudah dibuat dapat dibuka kembali jika kondisi berubah.",
+  "workspace.attention.defaultText.expiredDraft":
+    "Draf yang kedaluwarsa tidak dapat dipulihkan. Jika perlu, minta agen membuat draf baru.",
   "workspace.attention.factType.request": "Permintaan",
   "workspace.attention.factType.document": "Dokumen",
   "workspace.interface.createDoc": "Dokumen",
@@ -1994,7 +2002,8 @@ export default {
   "workspace.attention.via.panel": "Panel detail",
   "workspace.attention.via.push": "Notifikasi push",
   "workspace.attention.via.app": "Aplikasi",
-  "workspace.search.partial": "Beberapa sumber tidak tersedia untuk sementara ({sources}). Ulangi penelusuran untuk mencoba lagi.",
+  "workspace.search.partial":
+    "Beberapa sumber tidak tersedia untuk sementara ({sources}). Ulangi penelusuran untuk mencoba lagi.",
   "workspace.search.openSource": "Buka sumber",
   "workspace.search.allSources": "Semua sumber",
   "workspace.search.title": "Cari konten ruang kerja",
@@ -2030,7 +2039,8 @@ export default {
   "workspace.history.retry": "Coba lagi",
   "workspace.resourceCard.retry": "Coba lagi",
   "workspace.search.tryAgain": "Coba kata kunci lain atau hapus filter.",
-  "workspace.search.hint": "Masukkan kata kunci untuk menelusuri berbagai aplikasi atau pilih jenis file untuk menjelajahi Drive.",
+  "workspace.search.hint":
+    "Masukkan kata kunci untuk menelusuri berbagai aplikasi atau pilih jenis file untuk menjelajahi Drive.",
   "workspace.search.close": "Tutup",
   "workspace.close": "Tutup",
   "workspace.picker.close": "Tutup",
@@ -2085,7 +2095,8 @@ export default {
   "workspace.editor.otherPeople": "Orang lain dalam file ini",
   "workspace.firstDay.findColleague": "Cari rekan kerja",
   "workspace.firstDay.guide": "Memulai Open Workspace",
-  "workspace.firstDay.guideText": "File Anda tersimpan di Drive. Buka file untuk mengerjakannya atau gunakan Bagikan untuk mengundang seseorang ke file tersebut. Buka Agen untuk meninjau usulannya. Anda yang menentukan usulan mana yang dijalankan.",
+  "workspace.firstDay.guideText":
+    "File Anda tersimpan di Drive. Buka file untuk mengerjakannya atau gunakan Bagikan untuk mengundang seseorang ke file tersebut. Buka Agen untuk meninjau usulannya. Anda yang menentukan usulan mana yang dijalankan.",
   "workspace.firstDay.unavailable": "Link ini tidak tersedia di ruang kerja Anda.",
   "workspace.editorActions": "Tindakan lainnya",
   "workspace.embedConflict": "File telah berubah. Muat ulang untuk membuka versi terbaru.",
@@ -2113,7 +2124,8 @@ export default {
   "workspace.embedSearch": "Cari file",
   "workspace.embedSelect": "Pilih",
   "workspace.picker.select": "Pilih",
-  "workspace.embedUnavailable": "File tidak lagi dapat dibuka di sesi ini. Kembali ke aplikasi Anda untuk membukanya lagi.",
+  "workspace.embedUnavailable":
+    "File tidak lagi dapat dibuka di sesi ini. Kembali ke aplikasi Anda untuk membukanya lagi.",
   "workspace.embedUpload": "Upload",
   "workspace.picker.upload": "Upload",
   "workspace.embedUploadUnavailable": "Di sesi ini, Anda hanya dapat memilih file yang sudah ada.",
@@ -2138,18 +2150,22 @@ export default {
   "workspace.voice.reviewed": "Transkrip siap ditinjau",
   "workspace.voice.limit": "Batas waktu input suara tercapai. Tinjau transkrip sebelum mengirim.",
   "workspace.voice.cancelled": "Input suara dibatalkan",
-  "workspace.voice.permission": "Akses mikrofon ditolak. Izinkan mikrofon di setelan browser untuk situs ini, lalu coba lagi.",
+  "workspace.voice.permission":
+    "Akses mikrofon ditolak. Izinkan mikrofon di setelan browser untuk situs ini, lalu coba lagi.",
   "workspace.voice.microphone": "Mikrofon tidak tersedia. Hubungkan mikrofon dan coba lagi.",
   "workspace.voice.interrupted": "Mikrofon berhenti. Anda dapat meninjau kata-kata yang dikenali.",
   "workspace.voice.connection": "Koneksi terputus. Anda dapat meninjau kata-kata yang dikenali.",
   "workspace.voice.unavailable": "Input suara tidak tersedia.",
-  "workspace.voice.deviceFailed": "Browser ini tidak dapat mengenali ucapan di perangkat ini. Anda dapat meninjau kata-kata yang dikenali.",
-  "workspace.voice.packNeeded": "Pengenalan ucapan untuk {language} belum terpasang di perangkat ini. Unduh di setelan input suara.",
+  "workspace.voice.deviceFailed":
+    "Browser ini tidak dapat mengenali ucapan di perangkat ini. Anda dapat meninjau kata-kata yang dikenali.",
+  "workspace.voice.packNeeded":
+    "Pengenalan ucapan untuk {language} belum terpasang di perangkat ini. Unduh di setelan input suara.",
   "workspace.voice.install": "Unduh pengenalan ucapan untuk {language}",
   "workspace.voice.installing": "Mengunduh pengenalan ucapan untuk {language}",
   "workspace.voice.installFailed": "Download belum selesai. Coba lagi.",
   "workspace.accessRemoved": "Anda tidak lagi memiliki akses ke file ini",
-  "workspace.accessRemovedHint": "Pemilik atau pengelola mengubah siapa yang dapat membukanya. Minta akses kepada mereka untuk melanjutkan pekerjaan.",
+  "workspace.accessRemovedHint":
+    "Pemilik atau pengelola mengubah siapa yang dapat membukanya. Minta akses kepada mereka untuk melanjutkan pekerjaan.",
   "workspace.localUser": "Pengguna lokal",
   "workspace.account": "Akun",
   "workspace.actionsForName": "Tindakan untuk {name}",
@@ -2168,7 +2184,8 @@ export default {
   "workspace.availableOffline": "Tersedia offline",
   "workspace.madeAvailableOffline": "Tersedia secara offline di perangkat ini",
   "workspace.removedFromOffline": "Akses offline dihapus",
-  "workspace.offlineProtectedNote": "File yang dilindungi tidak dapat disimpan untuk digunakan secara offline di perangkat ini.",
+  "workspace.offlineProtectedNote":
+    "File yang dilindungi tidak dapat disimpan untuk digunakan secara offline di perangkat ini.",
   "workspace.availableOnceTheServerIsConnected": "Tersedia setelah terhubung ke server",
   "workspace.unavailable.server": "Tersedia setelah terhubung ke server",
   "workspace.back": "Kembali",
@@ -2197,7 +2214,8 @@ export default {
   "workspace.pauseDurationHours": "{count, number} jam",
   "workspace.doNotDisturb": "Jangan ganggu",
   "workspace.doNotDisturbOn": "Jangan ganggu aktif",
-  "workspace.quiet.hint": "Jeda pop-up dan notifikasi push ruang kerja. Pesan tetap tersedia dan asisten Anda terus bekerja.",
+  "workspace.quiet.hint":
+    "Jeda pop-up dan notifikasi push ruang kerja. Pesan tetap tersedia dan asisten Anda terus bekerja.",
   "workspace.quiet.minutesLeft": "Tersisa sekitar {minutes} mnt",
   "workspace.quiet.hoursLeft": "Tersisa sekitar {hours} jam",
   "workspace.quiet.hoursMinutesLeft": "Tersisa sekitar {hours} jam {minutes} mnt",
@@ -2218,7 +2236,8 @@ export default {
   "workspace.annotator.cancel": "Batal",
   "workspace.clearSearch": "Hapus penelusuran",
   "workspace.commentOnly": "Hanya komentar",
-  "workspace.commentOnlyMeans": "Anda dapat melihat dan mengomentari file ini, tetapi tidak dapat mengubahnya. Minta akses edit kepada pemilik.",
+  "workspace.commentOnlyMeans":
+    "Anda dapat melihat dan mengomentari file ini, tetapi tidak dapat mengubahnya. Minta akses edit kepada pemilik.",
   "workspace.connectADevice": "Hubungkan perangkat",
   "workspace.connecting": "Mencoba menghubungkan…",
   "workspace.consentAccount": "Login sebagai {account}",
@@ -2229,9 +2248,11 @@ export default {
   "workspace.consentDeclined": "Akses tidak diberikan",
   "workspace.consentDone": "Anda sudah login",
   "workspace.consentIn": "Di {name}",
-  "workspace.consentOrganizationOnly": "{app} hanya akan berfungsi di {organization}. Untuk menggunakannya di organisasi Anda yang lain, izinkan juga di sana.",
+  "workspace.consentOrganizationOnly":
+    "{app} hanya akan berfungsi di {organization}. Untuk menggunakannya di organisasi Anda yang lain, izinkan juga di sana.",
   "workspace.grantDuration": "Durasi",
-  "workspace.grantNotice": "Aplikasi ini hanya dapat melakukan tindakan yang Anda pilih di bawah, sesuai izin Anda. Anda dapat mencabut akses ke tiap item nanti di akun Anda.",
+  "workspace.grantNotice":
+    "Aplikasi ini hanya dapat melakukan tindakan yang Anda pilih di bawah, sesuai izin Anda. Anda dapat mencabut akses ke tiap item nanti di akun Anda.",
   "workspace.grantSelect": "Pilih yang dapat diakses {app}",
   "workspace.grantSelectAll": "Pilih semua",
   "workspace.grantDetails": "Lihat detail akses",
@@ -2250,8 +2271,10 @@ export default {
   "workspace.grantAllowOnce": "Izinkan sekali: {action}",
   "workspace.grantAllowDays": "Izinkan selama {count, number} hari: {action}",
   "workspace.grantAllowUntilRevoked": "Izinkan hingga dicabut: {action}",
-  "workspace.grantEverything": "Izinkan {app} melakukan semua tindakan yang dicakup izin di atas pada semua yang dapat Anda akses di {organization}",
-  "workspace.grantEverythingWarning": "Cakupan izin ini luas. Karena {app} tidak menyebutkan item tertentu, aplikasi tidak akan bertanya lagi. Selama izin ini berlaku, aplikasi dapat membaca, mengubah, mengirim, dan menghapus apa pun yang dicakup izin tersebut di setiap aplikasi. Hapus centang untuk menghubungkan {app} tanpa memberikan akses. Aplikasi kemudian harus meminta izin untuk setiap item yang diperlukan.",
+  "workspace.grantEverything":
+    "Izinkan {app} melakukan semua tindakan yang dicakup izin di atas pada semua yang dapat Anda akses di {organization}",
+  "workspace.grantEverythingWarning":
+    "Cakupan izin ini luas. Karena {app} tidak menyebutkan item tertentu, aplikasi tidak akan bertanya lagi. Selama izin ini berlaku, aplikasi dapat membaca, mengubah, mengirim, dan menghapus apa pun yang dicakup izin tersebut di setiap aplikasi. Hapus centang untuk menghubungkan {app} tanpa memberikan akses. Aplikasi kemudian harus meminta izin untuk setiap item yang diperlukan.",
   "workspace.grantEverythingAction": "semua tindakan yang dicakup izin ini",
   "workspace.grantConnectOnly": "Hubungkan tanpa akses",
   "workspace.grantAct.reach": "{form, select, other {Jelajahi {resource}}}",
@@ -2336,9 +2359,11 @@ export default {
   "workspace.grantRecipients": "Penerima: {names}",
   "workspace.grantConfirm": "Konfirmasi setiap penggunaan",
   "workspace.consentRead": "Melihat file Anda, isinya, dan direktori organisasi Anda",
-  "workspace.consentTrust": "Pastikan Anda memercayai {app}. Anda dapat memeriksa dan mencabut aksesnya kapan saja di akun Anda.",
+  "workspace.consentTrust":
+    "Pastikan Anda memercayai {app}. Anda dapat memeriksa dan mencabut aksesnya kapan saja di akun Anda.",
   "workspace.trustTerminal": "Percayai terminal ini",
-  "workspace.trustTerminalHelp": "Selama Anda memercayai terminal ini, {app} akan melakukan tindakan yang biasanya perlu dikonfirmasi tanpa bertanya, seperti menghapus secara permanen atau mengirim ke luar ruang kerja. Larangan organisasi tetap berlaku. Anda dapat mencabut kepercayaan kapan saja di Izin dan persetujuan.",
+  "workspace.trustTerminalHelp":
+    "Selama Anda memercayai terminal ini, {app} akan melakukan tindakan yang biasanya perlu dikonfirmasi tanpa bertanya, seperti menghapus secara permanen atau mengirim ke luar ruang kerja. Larangan organisasi tetap berlaku. Anda dapat mencabut kepercayaan kapan saja di Izin dan persetujuan.",
   "workspace.trustFor": "Selama",
   "workspace.trust.PT1H": "1 jam",
   "workspace.trust.PT8H": "8 jam",
@@ -2352,14 +2377,17 @@ export default {
   "workspace.consentGroups": "Melihat grup yang Anda ikuti di {name}",
   "workspace.consentOpenid": "Mengetahui identitas Anda di {product}",
   "workspace.consentProfile": "Melihat nama dan foto profil Anda",
-  "workspace.consentSignInAgain": "{app} meminta Anda login ulang sebelum masuk ke aplikasi. Setelah itu Anda akan kembali ke sini.",
-  "workspace.consentSignInOnly": "{app} ditambahkan oleh administrator {organization} dan hanya mengizinkan anggota organisasi tersebut untuk login.",
+  "workspace.consentSignInAgain":
+    "{app} meminta Anda login ulang sebelum masuk ke aplikasi. Setelah itu Anda akan kembali ke sini.",
+  "workspace.consentSignInOnly":
+    "{app} ditambahkan oleh administrator {organization} dan hanya mengizinkan anggota organisasi tersebut untuk login.",
   "workspace.consentSignInTo": "Login ke {app}",
   "workspace.consentSigningIn": "Sedang login ke {app}…",
   "workspace.consentWillShare": "{product} akan membagikan hal berikut kepada {app}:",
   "workspace.endSessionFailed": "Anda tidak dapat logout. Coba lagi.",
   "workspace.endSessionLead": "Aplikasi tempat Anda login meminta agar Anda juga logout dari {product}.",
-  "workspace.endSessionNote": "Logout di sini mengakhiri sesi {product} di browser ini. Sesi Anda di aplikasi lain tetap aktif.",
+  "workspace.endSessionNote":
+    "Logout di sini mengakhiri sesi {product} di browser ini. Sesi Anda di aplikasi lain tetap aktif.",
   "workspace.endSessionSignOut": "Logout",
   "workspace.signOut": "Logout",
   "workspace.owed.signOut": "Logout",
@@ -2405,8 +2433,10 @@ export default {
   "workspace.fileName": "Nama file",
   "workspace.fileUnavailable": "File tidak tersedia",
   "workspace.fileWillBeDeleted": "“{name}” akan dihapus secara permanen dan tidak dapat dipulihkan.",
-  "workspace.filesOwnedByOtherPeopleAppear": "File milik orang lain akan muncul di sini setelah ruang kerja terhubung ke server.",
-  "workspace.folderWillBeDeleted": "“{name}” beserta seluruh isinya akan dihapus secara permanen dan tidak dapat dipulihkan.",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "File milik orang lain akan muncul di sini setelah ruang kerja terhubung ke server.",
+  "workspace.folderWillBeDeleted":
+    "“{name}” beserta seluruh isinya akan dihapus secara permanen dan tidak dapat dipulihkan.",
   "workspace.gridView": "Tampilan petak",
   "workspace.helpFeedback": "Bantuan dan masukan",
   "workspace.hideAllTemplates": "Sembunyikan semua template",
@@ -2478,7 +2508,8 @@ export default {
   "workspace.noKindsYet": "Belum ada {lowerNoun}",
   "workspace.noMatchingKinds": "Tidak ada {lowerNoun} yang cocok",
   "workspace.noOrganization": "Anda belum tergabung dalam organisasi",
-  "workspace.noOrganizationLead": "Anda sudah login, tetapi belum menjadi anggota organisasi mana pun di ruang kerja ini. Minta administrator mengundang alamat yang Anda gunakan untuk login.",
+  "workspace.noOrganizationLead":
+    "Anda sudah login, tetapi belum menjadi anggota organisasi mana pun di ruang kerja ini. Minta administrator mengundang alamat yang Anda gunakan untuk login.",
   "workspace.notSupportedByTheInstalledEditor": "Belum didukung oleh editor yang terpasang",
   "workspace.offline": "Offline",
   "workspace.openAFile": "Buka file",
@@ -2501,10 +2532,12 @@ export default {
   "workspace.place.local.saved": "Disimpan secara lokal",
   "workspace.place.server.kept": "Disimpan di server",
   "workspace.place.server.name": "Server ruang kerja",
-  "workspace.place.server.note": "File disimpan di server ruang kerja dan dapat dibuka di browser apa pun yang dapat mengakses server tersebut.",
+  "workspace.place.server.note":
+    "File disimpan di server ruang kerja dan dapat dibuka di browser apa pun yang dapat mengakses server tersebut.",
   "workspace.place.server.saved": "Disimpan di Drive",
   "workspace.planned.notYet": "Belum tersedia",
-  "workspace.planned.note": "Tempatnya di ruang kerja sudah disiapkan, tetapi fiturnya belum dibuat. Tidak ada data yang disimpan di sini.",
+  "workspace.planned.note":
+    "Tempatnya di ruang kerja sudah disiapkan, tetapi fiturnya belum dibuat. Tidak ada data yang disimpan di sini.",
   "workspace.planned.title": "{app} akan segera hadir",
   "workspace.productHome": "Beranda {name}",
   "workspace.productMenu": "Menu {name}",
@@ -2513,9 +2546,11 @@ export default {
   "workspace.removeStar": "Hapus bintang",
   "workspace.rename": "Ganti nama",
   "workspace.retrySave": "Coba simpan lagi",
-  "workspace.coversUnconfigured": "Ikon file ditampilkan. Administrator deployment dapat menghubungkan layanan sampul opsional.",
+  "workspace.coversUnconfigured":
+    "Ikon file ditampilkan. Administrator deployment dapat menghubungkan layanan sampul opsional.",
   "workspace.coversUnavailable": "Layanan sampul tidak tersedia. Ikon file ditampilkan hingga layanan kembali aktif.",
-  "workspace.runPnpmBuildRenderOnceAnd": "Layanan sampul memerlukan halaman render. Buat halaman tersebut dengan pnpm build:render.",
+  "workspace.runPnpmBuildRenderOnceAnd":
+    "Layanan sampul memerlukan halaman render. Buat halaman tersebut dengan pnpm build:render.",
   "workspace.searchResults": "Hasil penelusuran",
   "workspace.picker.results": "Hasil penelusuran",
   "workspace.searchShortcut": "Tekan / atau {key} untuk mencari file di halaman ini.",
@@ -2536,8 +2571,10 @@ export default {
   "workspace.share.anyoneInAudience": "Siapa saja di {name}",
   "workspace.share.anyoneInOrganization.commenter": "Siapa pun di organisasi ini yang memiliki link dapat berkomentar",
   "workspace.share.anyoneInOrganization.editor": "Siapa pun di organisasi ini yang memiliki link dapat mengedit",
-  "workspace.share.anyoneInOrganization.manager": "Siapa pun di organisasi ini yang memiliki link dapat mengelola sumber daya",
-  "workspace.share.anyoneInOrganization.viewer": "Siapa pun di organisasi ini yang memiliki link dapat melihat sumber daya",
+  "workspace.share.anyoneInOrganization.manager":
+    "Siapa pun di organisasi ini yang memiliki link dapat mengelola sumber daya",
+  "workspace.share.anyoneInOrganization.viewer":
+    "Siapa pun di organisasi ini yang memiliki link dapat melihat sumber daya",
   "workspace.share.atLeast.commenter": "Pengomentar ke atas",
   "workspace.share.atLeast.editor": "Editor ke atas",
   "workspace.share.atLeast.manager": "Hanya pengelola",
@@ -2552,8 +2589,10 @@ export default {
   "workspace.share.fromFolder": "Dari “{name}”",
   "workspace.share.generalAccess": "Akses umum",
   "workspace.share.help": "Bantuan",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name} ({email}) bukan anggota ruang kerja dan {domain} tidak termasuk domain mitra tepercaya organisasi Anda. Tambahkan {domain} di Admin › Keamanan › Domain tepercaya sebelum mengundangnya sebagai tamu.",
-  "workspace.share.inviteAsGuestFirst": "Undang sebagai tamu terlebih dahulu. {name} ({email}) belum menjadi anggota ruang kerja ini. Sebelum membagikan file, undang orang tersebut sebagai tamu sesuai kebijakan domain tepercaya organisasi Anda.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name} ({email}) bukan anggota ruang kerja dan {domain} tidak termasuk domain mitra tepercaya organisasi Anda. Tambahkan {domain} di Admin › Keamanan › Domain tepercaya sebelum mengundangnya sebagai tamu.",
+  "workspace.share.inviteAsGuestFirst":
+    "Undang sebagai tamu terlebih dahulu. {name} ({email}) belum menjadi anggota ruang kerja ini. Sebelum membagikan file, undang orang tersebut sebagai tamu sesuai kebijakan domain tepercaya organisasi Anda.",
   "workspace.share.limitedByDrive": "Dibatasi oleh Drive bersama",
   "workspace.share.limitedByFolder": "Dibatasi oleh “{name}”",
   "workspace.share.limitedByPolicy": "Dibatasi oleh kebijakan organisasi Anda",
@@ -2565,7 +2604,8 @@ export default {
   "workspace.share.onlyManagersChangeSettings": "Hanya pengelola yang dapat mengubah setelan ini.",
   "workspace.share.onlyPeopleWithAccess": "Hanya orang yang memiliki akses yang dapat membuka melalui link",
   "workspace.share.peopleWithAccess": "Orang yang memiliki akses",
-  "workspace.share.projectAccessRemains": "Jika Anda menghapus akses langsung di sini, orang yang memiliki akses melalui Drive bersama tetap dapat mengaksesnya.",
+  "workspace.share.projectAccessRemains":
+    "Jika Anda menghapus akses langsung di sini, orang yang memiliki akses melalui Drive bersama tetap dapat mengaksesnya.",
   "workspace.share.removeDirectAccess": "Hapus akses langsung",
   "workspace.share.removeName": "Hapus {name}",
   "workspace.recipients.remove": "Hapus {name}",
@@ -2593,39 +2633,50 @@ export default {
   "workspace.brand.pillar.context": "Konteks AI bersama",
   "workspace.brand.pillar.record": "Keputusan dan jejak audit",
   "workspace.brand.pillar.sovereign": "Dihosting dan dikelola sendiri",
-  "workspace.brand.positioning": "Satu tempat bagi tim Anda dan agen AI untuk bekerja bersama, di infrastruktur Anda sendiri.",
+  "workspace.brand.positioning":
+    "Satu tempat bagi tim Anda dan agen AI untuk bekerja bersama, di infrastruktur Anda sendiri.",
   "workspace.brand.showcaseLabel": "Tentang {product}",
   "workspace.signIn": "Login",
   "workspace.signInError.denied": "Login dibatalkan.",
   "workspace.signInError.failed": "Login gagal. Coba lagi.",
-  "workspace.signInError.notAllowed": "Akun ini tidak dapat menggunakan ruang kerja ini. Minta akses kepada pengelolanya.",
+  "workspace.signInError.notAllowed":
+    "Akun ini tidak dapat menggunakan ruang kerja ini. Minta akses kepada pengelolanya.",
   "workspace.sort.modified": "Terakhir diubah",
   "workspace.sort.modifiedByMe": "Terakhir saya ubah",
   "workspace.sort.opened": "Terakhir saya buka",
   "workspace.sort.title": "Judul",
   "workspace.sortOptions": "Opsi pengurutan",
   "workspace.startANewKind": "Mulai {lowerNoun} baru",
-  "workspace.startTheWorkspaceServerPnpmServe": "Jalankan server ruang kerja (pnpm serve) untuk melihat sampul yang dibuat dari isi setiap file.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "Jalankan server ruang kerja (pnpm serve) untuk melihat sampul yang dibuat dari isi setiap file.",
   "workspace.switchOrganization": "Ganti organisasi",
   "workspace.templateGallery": "Galeri template",
   "workspace.theAppThatOpensThisFile": "Aplikasi untuk membuka file ini tidak terinstal",
-  "workspace.theFileCouldNotBeExported": "File tidak dapat diekspor. Pastikan server ruang kerja berjalan dan masih memiliki kuota ekspor.",
-  "workspace.theFileCouldNotBeImported": "File tidak dapat diimpor. Periksa formatnya dan pastikan server ruang kerja berjalan.",
-  "workspace.theWorkspaceServerDrawsAFiles": "Setelah file diedit dan ditutup, server ruang kerja membuat sampul file dari konten yang disimpan.",
-  "workspace.theWorkspaceServerNeedsChromeChromium": "Layanan sampul memerlukan Chrome atau Chromium untuk membuat sampul file.",
+  "workspace.theFileCouldNotBeExported":
+    "File tidak dapat diekspor. Pastikan server ruang kerja berjalan dan masih memiliki kuota ekspor.",
+  "workspace.theFileCouldNotBeImported":
+    "File tidak dapat diimpor. Periksa formatnya dan pastikan server ruang kerja berjalan.",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "Setelah file diedit dan ditutup, server ruang kerja membuat sampul file dari konten yang disimpan.",
+  "workspace.theWorkspaceServerNeedsChromeChromium":
+    "Layanan sampul memerlukan Chrome atau Chromium untuk membuat sampul file.",
   "workspace.thisActionIsUnavailableForThe": "Tindakan ini tidak tersedia untuk pilihan saat ini.",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "Ruang kerja ini tidak memiliki akun. Semua orang yang membukanya bekerja sebagai pengguna yang sama.",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "Ruang kerja ini tidak memiliki akun. Semua orang yang membukanya bekerja sebagai pengguna yang sama.",
   "workspace.thisWorkspaceHasNoWayOf": "Belum ada metode login yang disiapkan untuk ruang kerja ini.",
   "workspace.toContinueToOpenWorkspace": "untuk melanjutkan ke {product}",
   "workspace.panelLoading": "Membuka panel…",
   "workspace.panelLoadFailed": "Panel ini tidak dapat dimuat.",
-  "workspace.panelReloadRequired": "Panel gagal diunduh. Simpan pekerjaan Anda, lalu muat ulang halaman untuk mencoba lagi.",
+  "workspace.panelReloadRequired":
+    "Panel gagal diunduh. Simpan pekerjaan Anda, lalu muat ulang halaman untuk mencoba lagi.",
   "workspace.panelResize": "Ubah ukuran panel samping",
   "workspace.tryAgain": "Coba lagi",
-  "workspace.unavailable.agent": "Halaman ini digunakan oleh aplikasi. Buka sendiri dokumen untuk melakukan tindakan ini.",
+  "workspace.unavailable.agent":
+    "Halaman ini digunakan oleh aplikasi. Buka sendiri dokumen untuk melakukan tindakan ini.",
   "workspace.unavailable.files": "Tersedia dari daftar file",
   "workspace.unavailable.offline": "Jalankan server ruang kerja (pnpm serve) untuk menggunakan fitur ini",
-  "workspace.unavailable.organization": "Organisasi Anda tidak menyediakan fitur ini. Administrator dapat mengaktifkannya di Admin.",
+  "workspace.unavailable.organization":
+    "Organisasi Anda tidak menyediakan fitur ini. Administrator dapat mengaktifkannya di Admin.",
   "workspace.unavailable.pageless": "Tersedia dalam format tanpa halaman",
   "workspace.unavailable.pages": "Tersedia jika dokumen memiliki halaman",
   "workspace.unavailable.planned": "Direncanakan untuk tahap berikutnya",
@@ -2638,18 +2689,22 @@ export default {
   "workspace.upload.image": "Gambar {type}",
   "workspace.upload.video": "Video {type}",
   "workspace.versionHistory": "Histori versi",
-  "workspace.viewOnlyMeans": "Anda dapat melihat file ini, tetapi tidak dapat mengubahnya. Minta akses edit kepada pemilik.",
+  "workspace.viewOnlyMeans":
+    "Anda dapat melihat file ini, tetapi tidak dapat mengubahnya. Minta akses edit kepada pemilik.",
   "workspace.waitingInvitations": "Undangan yang menunggu jawaban Anda",
   "workspace.whereFilesAreSaved": "Lokasi penyimpanan file",
-  "workspace.wordExcelAndPowerPointFilesBecome": "File Word, Excel, dan PowerPoint diubah ke format editor saat diupload. Jika tidak, format aslinya dipertahankan dan file dapat dibuka dengan editor nanti.",
-  "workspace.yourBrowserBlockedAccessToThe": "Browser memblokir akses ke papan klip. Gunakan pintasan keyboard untuk memotong, menyalin, dan menempel.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "File Word, Excel, dan PowerPoint diubah ke format editor saat diupload. Jika tidak, format aslinya dipertahankan dan file dapat dibuka dengan editor nanti.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "Browser memblokir akses ke papan klip. Gunakan pintasan keyboard untuk memotong, menyalin, dan menempel.",
   "workspace.account.passkeyCancelled": "Kunci sandi tidak digunakan. Coba lagi atau gunakan sandi.",
   "workspace.account.wrong": "Sandi salah. Coba lagi atau klik “Lupa sandi?” untuk meresetnya.",
   "workspace.account.slowDown": "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.",
   "workspace.account.provider": "Organisasi Anda menggunakan {provider} untuk login. Lanjutkan dengan {provider}.",
   "workspace.account.used": "Link ini sudah digunakan, dicabut, atau kedaluwarsa. Minta link baru.",
   "workspace.account.exists": "Akun dengan alamat ini sudah ada. Login dengan akun tersebut.",
-  "workspace.account.passwordShort": "Sandi ini terlalu pendek menurut aturan organisasi Anda. Gabungan beberapa kata mudah diingat.",
+  "workspace.account.passwordShort":
+    "Sandi ini terlalu pendek menurut aturan organisasi Anda. Gabungan beberapa kata mudah diingat.",
   "workspace.account.passwordLong": "Sandi ini terlalu panjang menurut aturan organisasi Anda.",
   "workspace.account.passwordCommon": "Sandi ini terlalu umum. Pilih yang sulit ditebak orang lain.",
   "workspace.account.passwordPersonal": "Jangan gunakan nama atau alamat email Anda sebagai sandi.",
@@ -2670,11 +2725,14 @@ export default {
   "workspace.account.forgotPassword": "Lupa sandi?",
   "workspace.account.twoStep": "Verifikasi 2 langkah",
   "workspace.owed.twoStepTitle": "Aktifkan verifikasi 2 langkah",
-  "workspace.owed.twoStepLead": "{organization} mewajibkan Verifikasi 2 Langkah. Tambahkan kunci sandi atau siapkan aplikasi autentikator sebelum melanjutkan.",
+  "workspace.owed.twoStepLead":
+    "{organization} mewajibkan Verifikasi 2 Langkah. Tambahkan kunci sandi atau siapkan aplikasi autentikator sebelum melanjutkan.",
   "workspace.owed.keyTitle": "Tambahkan kunci keamanan",
   "workspace.owed.addKey": "Tambahkan kunci keamanan",
-  "workspace.owed.keyLead": "{organization} mewajibkan login dengan kunci keamanan. Tambahkan kunci sebelum melanjutkan.",
-  "workspace.owed.keyNote": "Gunakan kunci keamanan fisik. Kunci sandi yang disinkronkan ponsel atau komputer ke perangkat lain tidak memenuhi syarat.",
+  "workspace.owed.keyLead":
+    "{organization} mewajibkan login dengan kunci keamanan. Tambahkan kunci sebelum melanjutkan.",
+  "workspace.owed.keyNote":
+    "Gunakan kunci keamanan fisik. Kunci sandi yang disinkronkan ponsel atau komputer ke perangkat lain tidak memenuhi syarat.",
   "workspace.owed.addPasskey": "Tambahkan kunci sandi",
   "workspace.owed.useApp": "Gunakan aplikasi autentikator",
   "workspace.owed.noPasskeysHere": "Browser ini tidak dapat membuat kunci sandi.",
@@ -2682,33 +2740,45 @@ export default {
   "workspace.owed.keyName": "Kunci keamanan",
   "workspace.owed.passkeyFailed": "Tidak ada kunci yang ditambahkan. Coba lagi atau gunakan kunci lain.",
   "workspace.owed.appTitle": "Siapkan aplikasi autentikator",
-  "workspace.owed.appLead": "Tambahkan kunci ini ke aplikasi autentikator, lalu masukkan kode 6 digit yang ditampilkan.",
+  "workspace.owed.appLead":
+    "Tambahkan kunci ini ke aplikasi autentikator, lalu masukkan kode 6 digit yang ditampilkan.",
   "workspace.owed.setupKey": "Kunci penyiapan",
   "workspace.owed.openInApp": "Buka di aplikasi autentikator",
   "workspace.owed.codesTitle": "Kode cadangan Anda",
-  "workspace.owed.codesLead": "Simpan kode ini di tempat aman. Jika kehilangan akses ke autentikator, tiap kode dapat digunakan untuk login satu kali. Kode hanya ditampilkan sekarang.",
+  "workspace.owed.codesLead":
+    "Simpan kode ini di tempat aman. Jika kehilangan akses ke autentikator, tiap kode dapat digunakan untuk login satu kali. Kode hanya ditampilkan sekarang.",
   "workspace.owed.continue": "Lanjutkan",
   "workspace.account.continue": "Lanjutkan",
   "workspace.onboarding.continue": "Lanjutkan",
-  "workspace.owed.presentLead": "{organization} mewajibkan Verifikasi 2 Langkah. Masukkan kode dari aplikasi autentikator atau salah satu kode cadangan Anda.",
-  "workspace.owed.signInWithPasskey": "{organization} mewajibkan Verifikasi 2 Langkah. Login ulang dengan kunci sandi yang sudah terdaftar di akun Anda.",
-  "workspace.owed.signInWithKey": "{organization} mewajibkan kunci keamanan. Login ulang dengan kunci yang sudah terdaftar di akun Anda.",
+  "workspace.owed.presentLead":
+    "{organization} mewajibkan Verifikasi 2 Langkah. Masukkan kode dari aplikasi autentikator atau salah satu kode cadangan Anda.",
+  "workspace.owed.signInWithPasskey":
+    "{organization} mewajibkan Verifikasi 2 Langkah. Login ulang dengan kunci sandi yang sudah terdaftar di akun Anda.",
+  "workspace.owed.signInWithKey":
+    "{organization} mewajibkan kunci keamanan. Login ulang dengan kunci yang sudah terdaftar di akun Anda.",
   "workspace.owed.signInAgain": "Login lagi",
   "workspace.owed.changeTitle": "Ubah sandi Anda",
-  "workspace.owed.changeExpired": "Sandi Anda kedaluwarsa. {organization} meminta Anda memilih sandi baru sebelum melanjutkan.",
-  "workspace.owed.changePolicy": "{organization} mengubah aturan sandi dan sandi Anda tidak lagi memenuhi syarat. Pilih sandi baru sebelum melanjutkan.",
+  "workspace.owed.changeExpired":
+    "Sandi Anda kedaluwarsa. {organization} meminta Anda memilih sandi baru sebelum melanjutkan.",
+  "workspace.owed.changePolicy":
+    "{organization} mengubah aturan sandi dan sandi Anda tidak lagi memenuhi syarat. Pilih sandi baru sebelum melanjutkan.",
   "workspace.owed.currentPassword": "Sandi saat ini",
   "workspace.owed.newPassword": "Sandi baru",
   "workspace.owed.changePassword": "Ubah sandi",
-  "workspace.owed.signInAgainReason": "Akun Anda memiliki metode login yang lebih aman daripada yang digunakan di sesi ini. Login ulang dengan metode tersebut.",
+  "workspace.owed.signInAgainReason":
+    "Akun Anda memiliki metode login yang lebih aman daripada yang digunakan di sesi ini. Login ulang dengan metode tersebut.",
   "workspace.account.passwordReused": "Anda pernah memakai sandi ini. Pilih sandi baru.",
-  "workspace.account.twoStepLead": "Masukkan kode 6 digit dari aplikasi autentikator atau salah satu kode cadangan Anda.",
+  "workspace.account.twoStepLead":
+    "Masukkan kode 6 digit dari aplikasi autentikator atau salah satu kode cadangan Anda.",
   "workspace.account.enterCode": "Masukkan kode",
   "workspace.account.recovery": "Pemulihan akun",
-  "workspace.account.recoveryLead": "Dapatkan link login sekali pakai melalui email agar Anda dapat menambahkan kunci sandi atau memilih sandi baru.",
+  "workspace.account.recoveryLead":
+    "Dapatkan link login sekali pakai melalui email agar Anda dapat menambahkan kunci sandi atau memilih sandi baru.",
   "workspace.account.sendLink": "Kirim link",
-  "workspace.account.linkOnItsWay": "Jika ada akun yang menggunakan alamat ini, link akan segera dikirim. Link hanya dapat digunakan sekali dan berlaku sebentar.",
-  "workspace.account.noMail": "Ruang kerja ini tidak dapat mengirim email. Minta link pemulihan kepada administrator organisasi Anda.",
+  "workspace.account.linkOnItsWay":
+    "Jika ada akun yang menggunakan alamat ini, link akan segera dikirim. Link hanya dapat digunakan sekali dan berlaku sebentar.",
+  "workspace.account.noMail":
+    "Ruang kerja ini tidak dapat mengirim email. Minta link pemulihan kepada administrator organisasi Anda.",
   "workspace.account.openingLink": "Membuka link…",
   "workspace.account.linkEnded": "Link ini tidak berfungsi",
   "workspace.account.toSignIn": "Buka halaman login",
@@ -2721,20 +2791,24 @@ export default {
   "workspace.account.invitedLead": "{name} mengundang Anda ke {product}. Buat akun untuk bergabung.",
   "workspace.account.setupLead": "Anda adalah administrator pertama ruang kerja ini. Buat akun untuk memulai.",
   "workspace.account.signedInAlready": "Anda sudah login. Link ini untuk akun baru.",
-  "workspace.account.signInToJoin": "Anda sudah memiliki akun dengan alamat ini. Login, lalu buka kembali link ini untuk bergabung.",
+  "workspace.account.signInToJoin":
+    "Anda sudah memiliki akun dengan alamat ini. Login, lalu buka kembali link ini untuk bergabung.",
   "workspace.account.enterName": "Masukkan nama Anda.",
   "workspace.account.passwordsDiffer": "Sandi tidak cocok. Coba lagi.",
   "workspace.account.firstPasskey": "Kunci sandi pertama",
   "workspace.account.yourName": "Nama Anda",
   "workspace.account.createPassword": "Buat sandi",
-  "workspace.account.passwordHint": "Gunakan minimal 8 karakter atau sesuai jumlah yang diminta organisasi Anda. Gabungan beberapa kata mudah diingat.",
-  "workspace.account.passkeyLead": "Kunci sandi memungkinkan Anda login dengan sidik jari, wajah, atau kunci layar. Tidak ada yang perlu diingat dan kunci ini tidak dapat dicuri melalui phishing.",
+  "workspace.account.passwordHint":
+    "Gunakan minimal 8 karakter atau sesuai jumlah yang diminta organisasi Anda. Gabungan beberapa kata mudah diingat.",
+  "workspace.account.passkeyLead":
+    "Kunci sandi memungkinkan Anda login dengan sidik jari, wajah, atau kunci layar. Tidak ada yang perlu diingat dan kunci ini tidak dapat dicuri melalui phishing.",
   "workspace.account.usePasskeyInstead": "Gunakan kunci sandi sebagai gantinya",
   "workspace.account.usePasswordInstead": "Gunakan sandi sebagai gantinya",
   "workspace.account.createAccount": "Buat akun",
   "workspace.account.createPasskey": "Buat kunci sandi",
   "workspace.account.recoverTitle": "Pulihkan akses akun Anda",
-  "workspace.account.recoverLead": "Halo, {name}. Link ini dapat digunakan untuk login satu kali. Setelah itu, tambahkan kunci sandi atau pilih sandi baru.",
+  "workspace.account.recoverLead":
+    "Halo, {name}. Link ini dapat digunakan untuk login satu kali. Setelah itu, tambahkan kunci sandi atau pilih sandi baru.",
   "workspace.account.activateAccount": "Aktifkan akun baru",
   "workspace.account.activateTitle": "Aktifkan akun Anda",
   "workspace.account.activateLookupLead": "Masukkan email kantor dan kode aktivasi 8 karakter dari administrator Anda.",
@@ -2799,9 +2873,11 @@ export default {
   "workspace.onboarding.step.agent": "Kenali agen Anda",
   "workspace.onboarding.step.skills": "Pekerjaan dan keterampilan",
   "workspace.onboarding.profileTitle": "Siapkan profil Anda",
-  "workspace.onboarding.profileLead": "Pilih tampilan profil Anda bagi rekan di {organization}. Anda dapat mengubahnya kapan saja dari menu akun.",
+  "workspace.onboarding.profileLead":
+    "Pilih tampilan profil Anda bagi rekan di {organization}. Anda dapat mengubahnya kapan saja dari menu akun.",
   "workspace.onboarding.guestBadge": "Akses tamu",
-  "workspace.onboarding.guestHint": "Anda bergabung ke {organization} sebagai tamu eksternal. Konfirmasi tampilan profil Anda bagi kolaborator, lalu masuk ke ruang kerja.",
+  "workspace.onboarding.guestHint":
+    "Anda bergabung ke {organization} sebagai tamu eksternal. Konfirmasi tampilan profil Anda bagi kolaborator, lalu masuk ke ruang kerja.",
   "workspace.onboarding.photoHint": "PNG, JPEG, GIF, atau WebP hingga 2 MiB. Otomatis dipangkas menjadi persegi.",
   "workspace.onboarding.emailLabel": "Email kantor",
   "workspace.onboarding.jobTitle": "Jabatan (opsional)",
@@ -2809,7 +2885,8 @@ export default {
   "workspace.onboarding.skipForNow": "Lewati untuk saat ini",
   "workspace.onboarding.saveAndEnter": "Simpan dan masuk ke ruang kerja",
   "workspace.onboarding.readyTitle": "Anda siap memulai",
-  "workspace.onboarding.readyLead": "Penyiapan pribadi Anda untuk {organization} sudah selesai. Anda dapat membuka kembali profil kapan saja dari menu akun.",
+  "workspace.onboarding.readyLead":
+    "Penyiapan pribadi Anda untuk {organization} sudah selesai. Anda dapat membuka kembali profil kapan saja dari menu akun.",
   "workspace.onboarding.organizationSkillsHint": "Rekomendasi untuk Anda di {organization}:",
   "workspace.people.agentOf": "Agen {name}",
   "workspace.people.formerAgentOf": "Mantan agen {name} · Tidak aktif",
@@ -2884,7 +2961,8 @@ export default {
   "workspace.productFeedback.undo": "Urungkan",
   "workspace.annotator.undo": "Urungkan",
   "workspace.mention.undone": "Diurungkan. Tidak ada yang diberi tahu.",
-  "workspace.mention.undoneDelivered": "Diurungkan. {count, plural, =1 {{name} tidak akan menerima notifikasi sebutan, tetapi tetap dapat melihat pesan.} other {Tidak ada yang akan menerima notifikasi sebutan, tetapi pesan tetap terlihat.}}",
+  "workspace.mention.undoneDelivered":
+    "Diurungkan. {count, plural, =1 {{name} tidak akan menerima notifikasi sebutan, tetapi tetap dapat melihat pesan.} other {Tidak ada yang akan menerima notifikasi sebutan, tetapi pesan tetap terlihat.}}",
   "workspace.mention.undoKeys": "Urungkan dengan {keys}",
   "workspace.mention.tooLate": "Terlambat untuk mengurungkan. Notifikasi sudah dikirim.",
   "workspace.recipients.me": "Saya",
@@ -2902,11 +2980,16 @@ export default {
   "workspace.draft.label": "Draf Anda",
   "workspace.draft.keptTitle": "Perubahan Anda disimpan sebagai draf",
   "workspace.draft.unsavedTitle": "Perubahan Anda tidak dapat disimpan",
-  "workspace.draft.conflictText": "File ini berubah di tempat lain saat Anda mengeditnya, sehingga perubahan terakhir Anda tidak dapat disimpan. Perubahan disimpan di samping file sebagai draf yang hanya dapat Anda lihat.",
-  "workspace.draft.failedText": "Penyimpanan berulang kali gagal, jadi perubahan terakhir Anda disimpan di samping file sebagai draf yang hanya dapat Anda lihat.",
-  "workspace.draft.pendingText": "Perubahan Anda belum disimpan di server. Tab ini menyimpannya sementara dan terus mencoba. Jangan tutup tab hingga perubahan tersimpan.",
-  "workspace.draft.protectedText": "File ini dilindungi. Perubahan Anda tidak disimpan di mana pun, baik di browser ini maupun di server. Catat perubahan sebelum melanjutkan dengan versi file saat ini.",
-  "workspace.draft.localText": "Perubahan Anda tidak dapat disimpan di browser ini. Download perubahan agar tidak hilang, lalu lanjutkan dengan versi file saat ini.",
+  "workspace.draft.conflictText":
+    "File ini berubah di tempat lain saat Anda mengeditnya, sehingga perubahan terakhir Anda tidak dapat disimpan. Perubahan disimpan di samping file sebagai draf yang hanya dapat Anda lihat.",
+  "workspace.draft.failedText":
+    "Penyimpanan berulang kali gagal, jadi perubahan terakhir Anda disimpan di samping file sebagai draf yang hanya dapat Anda lihat.",
+  "workspace.draft.pendingText":
+    "Perubahan Anda belum disimpan di server. Tab ini menyimpannya sementara dan terus mencoba. Jangan tutup tab hingga perubahan tersimpan.",
+  "workspace.draft.protectedText":
+    "File ini dilindungi. Perubahan Anda tidak disimpan di mana pun, baik di browser ini maupun di server. Catat perubahan sebelum melanjutkan dengan versi file saat ini.",
+  "workspace.draft.localText":
+    "Perubahan Anda tidak dapat disimpan di browser ini. Download perubahan agar tidak hilang, lalu lanjutkan dengan versi file saat ini.",
   "workspace.draft.compare": "Bandingkan",
   "workspace.draft.compareLabel": "Perbandingan draf Anda dengan file",
   "workspace.draft.comparing": "Membandingkan…",
@@ -2917,7 +3000,8 @@ export default {
   "workspace.draft.theirs": "Di file saat ini",
   "workspace.draft.mine": "Di draf Anda",
   "workspace.draft.download": "Download perubahan saya",
-  "workspace.draft.downloadNotAllowed": "Setelan file tidak mengizinkan download. Draf tetap ada hingga Anda memilih untuk mempertahankan file apa adanya atau menyimpan perubahan sebagai salinan.",
+  "workspace.draft.downloadNotAllowed":
+    "Setelan file tidak mengizinkan download. Draf tetap ada hingga Anda memilih untuk mempertahankan file apa adanya atau menyimpan perubahan sebagai salinan.",
   "workspace.draft.keepMine": "Simpan versi saya sebagai salinan",
   "workspace.draft.copyNeedsServer": "Tersedia setelah server menerima draf Anda",
   "workspace.draft.later": "Nanti",
@@ -2926,7 +3010,8 @@ export default {
   "workspace.attention.later": "Nanti",
   "workspace.interface.later": "Nanti",
   "workspace.draft.keepTheirs": "Pertahankan versi mereka",
-  "workspace.draft.offered": "Anda memiliki draf file ini dari {time} yang disimpan saat perubahan Anda gagal disimpan.",
+  "workspace.draft.offered":
+    "Anda memiliki draf file ini dari {time} yang disimpan saat perubahan Anda gagal disimpan.",
   "workspace.draft.review": "Tinjau",
   "workspace.draft.copyName": "{name} (perubahan saya)",
   "workspace.setup.tabSteps": "Langkah",
@@ -2936,21 +3021,26 @@ export default {
   "workspace.setup.progress": "{done} dari {total} selesai",
   "workspace.setup.track.workspace": "Ruang kerja",
   "workspace.setup.track.personal": "Agen Anda",
-  "workspace.setup.insecureMedia": "Browser memblokir kamera dan mikrofon di alamat ini. Untuk menggunakannya, buka ruang kerja lewat koneksi HTTPS tepercaya.",
+  "workspace.setup.insecureMedia":
+    "Browser memblokir kamera dan mikrofon di alamat ini. Untuk menggunakannya, buka ruang kerja lewat koneksi HTTPS tepercaya.",
   "workspace.setup.insecureMediaLink": "Siapkan kepercayaan HTTPS lokal dan kode QR ponsel",
   "workspace.setup.opening": "Membuka penyiapan…",
-  "workspace.setup.unavailable": "Penyiapan tidak dapat diakses. Pastikan server ruang kerja berjalan, lalu muat ulang.",
+  "workspace.setup.unavailable":
+    "Penyiapan tidak dapat diakses. Pastikan server ruang kerja berjalan, lalu muat ulang.",
   "workspace.setup.resume": "Lanjutkan penyiapan",
-  "workspace.setup.resumeLead": "Kembali ke tab awal atau tempel link lengkap yang muncul saat server dimulai di bawah ini. Membuka link lagi tidak membuatnya kedaluwarsa.",
+  "workspace.setup.resumeLead":
+    "Kembali ke tab awal atau tempel link lengkap yang muncul saat server dimulai di bawah ini. Membuka link lagi tidak membuatnya kedaluwarsa.",
   "workspace.setup.fullLink": "Link penyiapan lengkap",
   "workspace.setup.invalidLink": "Tempel link lengkap untuk server ini, termasuk bagian setelah #/setup/.",
-  "workspace.setup.linkRejected": "Server tidak lagi menerima link tersebut. Lanjutkan di tab tempat Anda mengirim formulir administrator atau gunakan link terbaru dari proses startup server.",
+  "workspace.setup.linkRejected":
+    "Server tidak lagi menerima link tersebut. Lanjutkan di tab tempat Anda mengirim formulir administrator atau gunakan link terbaru dari proses startup server.",
   "workspace.setup.continue": "Teruskan penyiapan",
   "workspace.setup.signIn": "Login untuk melanjutkan penyiapan",
   "workspace.setup.notAdministrator": "Hanya administrator ruang kerja yang dapat menyiapkannya.",
   "workspace.setup.finishedTitle": "Ruang kerja Anda siap",
   "workspace.setup.finishedLead": "Semua langkah selesai.",
-  "workspace.setup.leftLead": "Langkah yang ditunda: {count}. Di bagian atas Admin terdapat daftar langkah dan hal yang menunggu penyelesaian setiap langkah.",
+  "workspace.setup.leftLead":
+    "Langkah yang ditunda: {count}. Di bagian atas Admin terdapat daftar langkah dan hal yang menunggu penyelesaian setiap langkah.",
   "workspace.setup.open": "Buka ruang kerja",
   "workspace.setup.personalize": "Sesuaikan profil dan agen Anda",
   "workspace.setup.personalizeProfile": "Sesuaikan profil Anda",
@@ -2958,13 +3048,15 @@ export default {
   "workspace.setup.state.todo": "Perlu dilakukan",
   "workspace.setup.state.waiting": "Menunggu",
   "workspace.setup.administrator.title": "Administrator dan organisasi",
-  "workspace.setup.administrator.lead": "Anda akan mengelola ruang kerja ini. Pilih cara login dan beri nama organisasi Anda.",
+  "workspace.setup.administrator.lead":
+    "Anda akan mengelola ruang kerja ini. Pilih cara login dan beri nama organisasi Anda.",
   "workspace.setup.administrator.email": "Alamat email Anda",
   "workspace.setup.administrator.organization": "Nama organisasi",
   "workspace.setup.administrator.enterEmail": "Masukkan alamat email yang akan digunakan untuk login.",
   "workspace.setup.administrator.enterOrganization": "Masukkan nama organisasi Anda.",
   "workspace.setup.personal.language": "Bahasa antarmuka Anda",
-  "workspace.setup.personal.saveFailed": "Akun Anda siap. Bahasa antarmuka tidak dapat disimpan. Coba lagi atau ubah nanti dari menu akun.",
+  "workspace.setup.personal.saveFailed":
+    "Akun Anda siap. Bahasa antarmuka tidak dapat disimpan. Coba lagi atau ubah nanti dari menu akun.",
   "workspace.setup.administrator.wayIn": "Akun {email} telah dibuat. Pilih cara login untuk menyelesaikan penyiapan.",
   "workspace.sso.companySso": "Login dengan SSO perusahaan",
   "workspace.sso.noneForDomain": "Belum ada penyedia login tunggal yang dikonfigurasi untuk domain tersebut.",
@@ -3008,7 +3100,8 @@ export default {
   "workspace.templates.organizationEmpty": "Belum ada template organisasi yang dipublikasikan untuk produk ini.",
   "workspace.creationDisabled": "Organisasi Anda menonaktifkan pembuatan file baru.",
   "workspace.import.stepUpload": "Pilih arsip ekspor atau file",
-  "workspace.import.lead": "Impor file, kalender (.ics), dan kontak (.vcf, .csv, .xlsx) dari Google Takeout, Feishu, DingTalk, atau folder mana saja. Setiap impor disimulasikan untuk menampilkan pratinjau sebelum masuk antrean.",
+  "workspace.import.lead":
+    "Impor file, kalender (.ics), dan kontak (.vcf, .csv, .xlsx) dari Google Takeout, Feishu, DingTalk, atau folder mana saja. Setiap impor disimulasikan untuk menampilkan pratinjau sebelum masuk antrean.",
   "workspace.import.sourceLabel": "Format sumber",
   "workspace.import.source.auto": "Deteksi otomatis",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3022,8 +3115,10 @@ export default {
   "workspace.import.filePickerLabel": "Arsip ekspor (.zip) atau file",
   "workspace.import.selectedSummary": "{count} file dipilih ({size})",
   "workspace.import.convertOffice": "Konversi file Office (.docx, .xlsx, .pptx) untuk editor bawaan",
-  "workspace.import.chatExcludedNote": "File histori chat tidak pernah diimpor dan akan ditandai sebagai dilewati dalam pratinjau simulasi.",
-  "workspace.import.pickFilesFirst": "Pilih arsip .zip atau setidaknya satu file sebelum menjalankan pratinjau simulasi.",
+  "workspace.import.chatExcludedNote":
+    "File histori chat tidak pernah diimpor dan akan ditandai sebagai dilewati dalam pratinjau simulasi.",
+  "workspace.import.pickFilesFirst":
+    "Pilih arsip .zip atau setidaknya satu file sebelum menjalankan pratinjau simulasi.",
   "workspace.import.archiveTooLarge": "Arsip .zip yang dipilih melebihi ukuran maksimum {limit}.",
   "workspace.import.fileTooLarge": "File “{name}” melebihi ukuran maksimum per file sebesar {limit}.",
   "workspace.import.batchTooLarge": "Ukuran total file yang dipilih melebihi batas {limit}.",
@@ -3054,7 +3149,8 @@ export default {
   "workspace.import.itemStatus.skipped": "Dilewati",
   "workspace.import.statSucceeded": "Berhasil",
   "workspace.import.itemStatus.succeeded": "Berhasil",
-  "workspace.import.quotaExceededFallback": "Satu atau beberapa file dalam arsip ini akan membuat kuota penyimpanan terlampaui.",
+  "workspace.import.quotaExceededFallback":
+    "Satu atau beberapa file dalam arsip ini akan membuat kuota penyimpanan terlampaui.",
   "workspace.import.startQueuedImport": "Mulai impor dalam antrean",
   "workspace.import.cancelPreview": "Batalkan pratinjau",
   "workspace.import.cancelJob": "Batalkan impor",
@@ -3121,7 +3217,8 @@ export default {
   "workspace.attention.canUndoHint": "Anda dapat mengurungkan tindakan ini dari bilah konfirmasi.",
   "workspace.attention.provenanceInitiation": "Cara memulai: {initiation}",
   "workspace.attention.contentTriggeredBadge": "Dipicu oleh konten",
-  "workspace.attention.outsideOrgWarning": "Dipicu oleh konten dari luar organisasi Anda. Tinjau dengan cermat sebelum mengonfirmasi.",
+  "workspace.attention.outsideOrgWarning":
+    "Dipicu oleh konten dari luar organisasi Anda. Tinjau dengan cermat sebelum mengonfirmasi.",
   "workspace.attention.askChanges": "Minta perubahan",
   "workspace.attention.askChangesPlaceholder": "Jelaskan revisi yang Anda inginkan…",
   "workspace.attention.sendChanges": "Kirim catatan revisi",
@@ -3144,13 +3241,17 @@ export default {
   "workspace.attention.snoozed": "Pengingat ditunda.",
   "workspace.attention.dismissed": "Item diabaikan.",
   "workspace.emergencyStop.active": "Penghentian darurat aktif",
-  "workspace.emergencyStop.detail": "Semua aktivasi proaktif agen dan tindakan AIOps otomatis dijeda hingga administrator mencabut penghentian ini.",
+  "workspace.emergencyStop.detail":
+    "Semua aktivasi proaktif agen dan tindakan AIOps otomatis dijeda hingga administrator mencabut penghentian ini.",
   "workspace.aiDisclosure.activeText": "Teks buatan AI",
-  "workspace.aiDisclosure.activeTextMeans": "Berisi teks yang ditulis AI. Tanda ini hilang setelah diedit, tetapi asal teks tetap tercatat dalam histori.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "Berisi teks yang ditulis AI. Tanda ini hilang setelah diedit, tetapi asal teks tetap tercatat dalam histori.",
   "workspace.aiDisclosure.editedHistory": "Dibantu AI (diedit)",
-  "workspace.aiDisclosure.editedHistoryMeans": "Dokumen ini awalnya berisi teks buatan AI yang kemudian diedit oleh manusia. Asal teks tetap tercatat dalam histori dan hasil ekspor.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "Dokumen ini awalnya berisi teks buatan AI yang kemudian diedit oleh manusia. Asal teks tetap tercatat dalam histori dan hasil ekspor.",
   "workspace.aiDisclosure.containsAi": "Berisi konten buatan AI",
-  "workspace.aiDisclosure.containsAiMeans": "Dokumen ini menyertakan media buatan AI dengan metadata asal C2PA / GB 45438.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "Dokumen ini menyertakan media buatan AI dengan metadata asal C2PA / GB 45438.",
   "workspace.feedback.controlsLabel": "Nilai hasil AI ini",
   "workspace.feedback.good": "Baik",
   "workspace.feedback.bad": "Buruk",
@@ -3186,7 +3287,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "Ringkas file ini",
   "workspace.resourceCard.restricted": "Anda tidak memiliki akses",
   "workspace.parts.refusedTitle": "File ini memiliki bagian yang dilindungi",
-  "workspace.parts.refused": "Menyalin atau mendownload file akan menghilangkan perlindungan bagian yang tidak dapat Anda ubah. Minta akses ke bagian tersebut atau minta bantuan orang yang memilikinya.",
+  "workspace.parts.refused":
+    "Menyalin atau mendownload file akan menghilangkan perlindungan bagian yang tidak dapat Anda ubah. Minta akses ke bagian tersebut atau minta bantuan orang yang memilikinya.",
   "workspace.parts.list": "Bagian terlindungi yang tidak dapat Anda ubah",
   "workspace.parts.unnamed": "Bagian terlindungi tanpa nama",
   "workspace.parts.ask": "Minta akses",
@@ -3223,7 +3325,8 @@ export default {
   "workspace.productFeedback.menuEntry": "Kirim masukan",
   "workspace.productFeedback.title": "Kirim masukan",
   "workspace.productFeedback.submit": "Kirim masukan",
-  "workspace.productFeedback.lead": "Laporkan bug, beri catatan tentang kemudahan penggunaan, atau ajukan saran. Data pribadi hanya dikirim jika Anda memilih untuk menyertakan nama.",
+  "workspace.productFeedback.lead":
+    "Laporkan bug, beri catatan tentang kemudahan penggunaan, atau ajukan saran. Data pribadi hanya dikirim jika Anda memilih untuk menyertakan nama.",
   "workspace.productFeedback.category": "Kategori",
   "workspace.productFeedback.category.bug": "Laporan bug",
   "workspace.productFeedback.category.suggestion": "Saran",
@@ -3237,7 +3340,8 @@ export default {
   "workspace.productFeedback.editorTools": "Alat anotasi screenshot",
   "workspace.productFeedback.toolRedact": "Samarkan",
   "workspace.productFeedback.toolHighlight": "Sorot",
-  "workspace.productFeedback.canvasHint": "Seret di pratinjau untuk menutupi informasi sensitif dengan warna hitam atau menyorot area.",
+  "workspace.productFeedback.canvasHint":
+    "Seret di pratinjau untuk menutupi informasi sensitif dengan warna hitam atau menyorot area.",
   "workspace.productFeedback.screenshotEditedBadge": "Diedit",
   "workspace.productFeedback.includeReporter": "Sertakan nama saya agar administrator dapat menindaklanjuti",
   "workspace.productFeedback.whatWillBeSent": "Yang akan dikirim",
@@ -3254,81 +3358,120 @@ export default {
   "workspace.productFeedback.sentTitle": "Masukan dikirim",
   "workspace.productFeedback.sentLead": "Laporan Anda dicatat dengan label “feedback”.",
   "workspace.productFeedback.sentAnonymous": "Dikirim secara anonim tanpa data pribadi.",
-  "workspace.productFeedback.sentWithReporter": "Nama Anda disertakan agar administrator ruang kerja dapat menindaklanjuti.",
+  "workspace.productFeedback.sentWithReporter":
+    "Nama Anda disertakan agar administrator ruang kerja dapat menindaklanjuti.",
   "workspace.help.title": "Pusat Bantuan",
   "workspace.help.gettingStartedMenu": "Panduan memulai",
   "workspace.help.heroTitle": "Cara kerja Open Workspace",
-  "workspace.help.heroLead": "Pelajari Proyek, Sekretaris Anda, Perubahan tertunda, Perhatian, Alur, dan Paket fitur. Gunakan daftar periksa untuk memulai atau menyiapkan ruang kerja.",
-  "workspace.help.modelFreeNote": "Mode tanpa model aktif. Semua fitur inti kolaborasi, keputusan, alur, dan ekspor berfungsi tanpa menghubungkan model AI.",
+  "workspace.help.heroLead":
+    "Pelajari Proyek, Sekretaris Anda, Perubahan tertunda, Perhatian, Alur, dan Paket fitur. Gunakan daftar periksa untuk memulai atau menyiapkan ruang kerja.",
+  "workspace.help.modelFreeNote":
+    "Mode tanpa model aktif. Semua fitur inti kolaborasi, keputusan, alur, dan ekspor berfungsi tanpa menghubungkan model AI.",
   "workspace.help.searchPlaceholder": "Cari konsep, panduan, atau fitur…",
   "workspace.help.filterLabel": "Filter panduan menurut audiens",
   "workspace.help.filter.admin": "Administrator",
   "workspace.help.audience.admin": "Administrator",
   "workspace.help.conceptsHeading": "Konsep inti",
-  "workspace.help.conceptsLead": "Mulai dengan enam komponen dasar yang menghubungkan pekerjaan sehari-hari dengan keputusan organisasi jangka panjang.",
-  "workspace.help.noResults": "Tidak ada panduan yang cocok dengan “{query}”. Coba Proyek, Perhatian, Alur, atau Paket fitur.",
+  "workspace.help.conceptsLead":
+    "Mulai dengan enam komponen dasar yang menghubungkan pekerjaan sehari-hari dengan keputusan organisasi jangka panjang.",
+  "workspace.help.noResults":
+    "Tidak ada panduan yang cocok dengan “{query}”. Coba Proyek, Perhatian, Alur, atau Paket fitur.",
   "workspace.help.open": "Buka",
-  "workspace.help.concept.projects.summary": "Kumpulkan materi, berkoordinasi dengan orang lain, pantau persetujuan, dan siapkan tinjauan.",
-  "workspace.help.concept.projects.bullet.0": "Saat membuat proyek, pilih proyek yang diarsipkan untuk melihat daftar periksa persiapan.",
-  "workspace.help.concept.projects.bullet.1": "Pilih versi file atau tambahkan percakapan dari aplikasi asal. Akses mengikuti izin awal.",
+  "workspace.help.concept.projects.summary":
+    "Kumpulkan materi, berkoordinasi dengan orang lain, pantau persetujuan, dan siapkan tinjauan.",
+  "workspace.help.concept.projects.bullet.0":
+    "Saat membuat proyek, pilih proyek yang diarsipkan untuk melihat daftar periksa persiapan.",
+  "workspace.help.concept.projects.bullet.1":
+    "Pilih versi file atau tambahkan percakapan dari aplikasi asal. Akses mengikuti izin awal.",
   "workspace.help.concept.projects.keywords": "proyek file versi laporan persetujuan alur kerja kalender tinjauan",
   "workspace.help.concept.projects.action": "Buka Proyek",
   "workspace.help.concept.secretary.title": "Sekretaris Anda dan pemberitahuan penggunaan AI",
-  "workspace.help.concept.secretary.summary": "Saat organisasi menghubungkan model AI, sekretaris pribadi Anda membantu menyusun ringkasan dan draf dengan penanda penggunaan AI yang jelas serta opsi masukan yang tidak mengganggu.",
-  "workspace.help.concept.secretary.bullet.0": "Bagian buatan AI diberi tanda yang terlihat dan informasi asal agar rekan kerja selalu tahu bagian yang ditulis AI.",
-  "workspace.help.concept.secretary.bullet.1": "Belum ada model yang disiapkan? Open Workspace dapat berjalan sepenuhnya tanpa model dan tanpa gangguan dari AI.",
-  "workspace.help.concept.secretary.keywords": "sekretaris Copilot agen AI pemberitahuan tanda masukan tenang tanpa model",
+  "workspace.help.concept.secretary.summary":
+    "Saat organisasi menghubungkan model AI, sekretaris pribadi Anda membantu menyusun ringkasan dan draf dengan penanda penggunaan AI yang jelas serta opsi masukan yang tidak mengganggu.",
+  "workspace.help.concept.secretary.bullet.0":
+    "Bagian buatan AI diberi tanda yang terlihat dan informasi asal agar rekan kerja selalu tahu bagian yang ditulis AI.",
+  "workspace.help.concept.secretary.bullet.1":
+    "Belum ada model yang disiapkan? Open Workspace dapat berjalan sepenuhnya tanpa model dan tanpa gangguan dari AI.",
+  "workspace.help.concept.secretary.keywords":
+    "sekretaris Copilot agen AI pemberitahuan tanda masukan tenang tanpa model",
   "workspace.help.concept.secretary.action": "Buka Asisten",
   "workspace.help.concept.pendingChanges.title": "Perubahan tertunda dan persetujuan",
-  "workspace.help.concept.pendingChanges.summary": "Agen mengusulkan pengeditan dan tindakan sebelum mengubah dokumen bersama atau sistem eksternal, sehingga kendali tetap di tangan pengguna.",
-  "workspace.help.concept.pendingChanges.bullet.0": "Periksa perbedaan secara terperinci dan asalnya sebelum mengonfirmasi atau meminta revisi.",
-  "workspace.help.concept.pendingChanges.bullet.1": "Persetujuan formal mengikuti peran, aturan delegasi, dan pemisahan tugas di organisasi Anda.",
-  "workspace.help.concept.pendingChanges.keywords": "perubahan tertunda persetujuan usulan tinjauan konfirmasi pohon kerja agen",
+  "workspace.help.concept.pendingChanges.summary":
+    "Agen mengusulkan pengeditan dan tindakan sebelum mengubah dokumen bersama atau sistem eksternal, sehingga kendali tetap di tangan pengguna.",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "Periksa perbedaan secara terperinci dan asalnya sebelum mengonfirmasi atau meminta revisi.",
+  "workspace.help.concept.pendingChanges.bullet.1":
+    "Persetujuan formal mengikuti peran, aturan delegasi, dan pemisahan tugas di organisasi Anda.",
+  "workspace.help.concept.pendingChanges.keywords":
+    "perubahan tertunda persetujuan usulan tinjauan konfirmasi pohon kerja agen",
   "workspace.help.concept.pendingChanges.action": "Buka Persetujuan",
   "workspace.help.concept.attention.title": "Perhatian dan ringkasan harian",
-  "workspace.help.concept.attention.summary": "Pemilahan berdasarkan prioritas menonjolkan keputusan mendesak dan mengelompokkan pembaruan rutin agar tidak mengganggu.",
-  "workspace.help.concept.attention.bullet.0": "Item dikelompokkan sebagai P0 (segera), P1 (hari yang sama), atau P2 (ringkasan gabungan), dengan dukungan jam tenang.",
-  "workspace.help.concept.attention.bullet.1": "Atur perwakilan dan jalur eskalasi agar urusan mendesak tetap berjalan saat Anda pergi.",
-  "workspace.help.concept.attention.keywords": "perhatian ringkasan harian notifikasi P0 P1 P2 jam tenang perwakilan eskalasi",
+  "workspace.help.concept.attention.summary":
+    "Pemilahan berdasarkan prioritas menonjolkan keputusan mendesak dan mengelompokkan pembaruan rutin agar tidak mengganggu.",
+  "workspace.help.concept.attention.bullet.0":
+    "Item dikelompokkan sebagai P0 (segera), P1 (hari yang sama), atau P2 (ringkasan gabungan), dengan dukungan jam tenang.",
+  "workspace.help.concept.attention.bullet.1":
+    "Atur perwakilan dan jalur eskalasi agar urusan mendesak tetap berjalan saat Anda pergi.",
+  "workspace.help.concept.attention.keywords":
+    "perhatian ringkasan harian notifikasi P0 P1 P2 jam tenang perwakilan eskalasi",
   "workspace.help.concept.attention.action": "Buka Preferensi",
   "workspace.help.concept.flows.title": "Alur dan koneksi eksternal",
-  "workspace.help.concept.flows.summary": "Hubungkan CRM, ERP, dan alat eksternal melalui alur persisten dengan pemeriksaan kondisi tiap koneksi, pemutus sirkuit, dan standar proses terbuka.",
-  "workspace.help.concept.flows.bullet.0": "Terima webhook CloudEvents 1.0, tulis kembali hasil dengan aman, dan ikuti satu jejak di berbagai sistem.",
-  "workspace.help.concept.flows.bullet.1": "Ekspor jejak proses lengkap sebagai OCEL 2.0 JSON atau SQLite tanpa memerlukan model AI.",
-  "workspace.help.concept.flows.keywords": "alur otomatisasi koneksi eksternal webhook kondisi pemutus sirkuit OCEL CloudEvents jejak",
+  "workspace.help.concept.flows.summary":
+    "Hubungkan CRM, ERP, dan alat eksternal melalui alur persisten dengan pemeriksaan kondisi tiap koneksi, pemutus sirkuit, dan standar proses terbuka.",
+  "workspace.help.concept.flows.bullet.0":
+    "Terima webhook CloudEvents 1.0, tulis kembali hasil dengan aman, dan ikuti satu jejak di berbagai sistem.",
+  "workspace.help.concept.flows.bullet.1":
+    "Ekspor jejak proses lengkap sebagai OCEL 2.0 JSON atau SQLite tanpa memerlukan model AI.",
+  "workspace.help.concept.flows.keywords":
+    "alur otomatisasi koneksi eksternal webhook kondisi pemutus sirkuit OCEL CloudEvents jejak",
   "workspace.help.concept.flows.action": "Buka Alur",
   "workspace.help.concept.featureSuites.title": "Paket fitur dan kebijakan",
-  "workspace.help.concept.featureSuites.summary": "Mulai dengan ruang kerja sederhana untuk sehari-hari. Saat tim siap, aktifkan Tata kelola lanjutan, Kebijakan berlaku, Operasi AI, atau Ekstraksi bukti.",
-  "workspace.help.concept.featureSuites.bullet.0": "Kelola 8 paket standar di Admin › Akun › Paket fitur dengan pemeriksaan dependensi otomatis.",
-  "workspace.help.concept.featureSuites.bullet.1": "Paket yang memerlukan model AI otomatis disembunyikan hingga koneksi model diaktifkan.",
+  "workspace.help.concept.featureSuites.summary":
+    "Mulai dengan ruang kerja sederhana untuk sehari-hari. Saat tim siap, aktifkan Tata kelola lanjutan, Kebijakan berlaku, Operasi AI, atau Ekstraksi bukti.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "Kelola 8 paket standar di Admin › Akun › Paket fitur dengan pemeriksaan dependensi otomatis.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "Paket yang memerlukan model AI otomatis disembunyikan hingga koneksi model diaktifkan.",
   "workspace.help.concept.featureSuites.keywords": "paket fitur kebijakan tata kelola admin pengaktifan bertahap model",
   "workspace.help.concept.featureSuites.action": "Buka Paket fitur",
   "workspace.help.guidesHeading": "Daftar periksa untuk memulai",
-  "workspace.help.guidesLead": "Panduan interaktif langkah demi langkah disimpan di browser ini tanpa pop-up yang mengganggu pekerjaan Anda.",
+  "workspace.help.guidesLead":
+    "Panduan interaktif langkah demi langkah disimpan di browser ini tanpa pop-up yang mengganggu pekerjaan Anda.",
   "workspace.help.memberGuide.title": "Panduan login pertama (anggota)",
   "workspace.help.memberGuide.lead": "Lima langkah cepat untuk mengenal Open Workspace.",
   "workspace.help.memberGuide.step.drive.title": "Jelajahi Drive dan Office",
-  "workspace.help.memberGuide.step.drive.desc": "Buka File saya atau Drive bersama dan buat dokumen, spreadsheet, slide, atau tabel pintar.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "Buka File saya atau Drive bersama dan buat dokumen, spreadsheet, slide, atau tabel pintar.",
   "workspace.help.memberGuide.step.attention.title": "Periksa Perhatian dan jam tenang",
-  "workspace.help.memberGuide.step.attention.desc": "Tinjau preferensi notifikasi agar Anda menerima peringatan P0 tanpa terganggu oleh pemberitahuan rutin.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "Tinjau preferensi notifikasi agar Anda menerima peringatan P0 tanpa terganggu oleh pemberitahuan rutin.",
   "workspace.help.memberGuide.step.decision.title": "Tambahkan pesan ke proyek",
-  "workspace.help.memberGuide.step.decision.desc": "Cari proyek yang dapat Anda edit. Di Chat atau Email, buka menu pesan dan pilih Tambahkan ke proyek.",
+  "workspace.help.memberGuide.step.decision.desc":
+    "Cari proyek yang dapat Anda edit. Di Chat atau Email, buka menu pesan dan pilih Tambahkan ke proyek.",
   "workspace.help.memberGuide.step.personalize.title": "Sesuaikan bahasa dan halaman awal",
-  "workspace.help.memberGuide.step.personalize.desc": "Pilih bahasa antarmuka dan halaman pertama yang dibuka setelah login.",
+  "workspace.help.memberGuide.step.personalize.desc":
+    "Pilih bahasa antarmuka dan halaman pertama yang dibuka setelah login.",
   "workspace.help.memberGuide.step.feedback.title": "Coba “Kirim masukan”",
-  "workspace.help.memberGuide.step.feedback.desc": "Laporkan masalah atau kirim saran kapan saja dari menu akun. Anda juga dapat melampirkan tangkapan layar dengan informasi sensitif yang disamarkan.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "Laporkan masalah atau kirim saran kapan saja dari menu akun. Anda juga dapat melampirkan tangkapan layar dengan informasi sensitif yang disamarkan.",
   "workspace.help.adminGuide.title": "Panduan penyiapan awal (administrator)",
   "workspace.help.adminGuide.lead": "Lima tahap penting untuk memulai uji coba tim selama empat minggu.",
   "workspace.help.adminGuide.step.suites.title": "Tinjau paket fitur",
-  "workspace.help.adminGuide.step.suites.desc": "Periksa Admin › Akun › Paket fitur dan biarkan paket lanjutan nonaktif hingga tim membutuhkannya.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "Periksa Admin › Akun › Paket fitur dan biarkan paket lanjutan nonaktif hingga tim membutuhkannya.",
   "workspace.help.adminGuide.step.models.title": "Hubungkan model AI (opsional)",
-  "workspace.help.adminGuide.step.models.desc": "Tambahkan koneksi model jika diinginkan, atau jalankan uji coba penuh tanpa model dan tanpa menyiapkan AI.",
+  "workspace.help.adminGuide.step.models.desc":
+    "Tambahkan koneksi model jika diinginkan, atau jalankan uji coba penuh tanpa model dan tanpa menyiapkan AI.",
   "workspace.help.adminGuide.step.people.title": "Undang orang dan atur departemen",
-  "workspace.help.adminGuide.step.people.desc": "Tambahkan anggota tim, atur departemen, dan tinjau peran administrator yang didelegasikan.",
-  "workspace.help.adminGuide.step.connections.title": "Hubungkan layanan eksternal dan atur penggunaan kalender secara berdampingan",
-  "workspace.help.adminGuide.step.connections.desc": "Siapkan webhook, aplikasi MCP, atau penggunaan kalender eksternal secara berdampingan untuk alat yang sudah ada.",
+  "workspace.help.adminGuide.step.people.desc":
+    "Tambahkan anggota tim, atur departemen, dan tinjau peran administrator yang didelegasikan.",
+  "workspace.help.adminGuide.step.connections.title":
+    "Hubungkan layanan eksternal dan atur penggunaan kalender secara berdampingan",
+  "workspace.help.adminGuide.step.connections.desc":
+    "Siapkan webhook, aplikasi MCP, atau penggunaan kalender eksternal secara berdampingan untuk alat yang sudah ada.",
   "workspace.help.adminGuide.step.trial.title": "Mulai uji coba tim dan ikuti daftar periksa mulai cepat",
-  "workspace.help.adminGuide.step.trial.desc": "Buka daftar periksa mulai cepat ruang kerja untuk menyelesaikan langkah penyiapan yang tersisa.",
+  "workspace.help.adminGuide.step.trial.desc":
+    "Buka daftar periksa mulai cepat ruang kerja untuk menyelesaikan langkah penyiapan yang tersisa.",
   "workspace.annotator.title": "Edit gambar",
   "workspace.annotator.tools": "Alat",
   "workspace.annotator.tool.crop": "Pangkas",
@@ -3337,12 +3480,14 @@ export default {
   "workspace.annotator.tool.pen": "Pena",
   "workspace.annotator.tool.text": "Teks",
   "workspace.annotator.tool.mosaic": "Mosaik",
-  "workspace.annotator.hint.crop": "Seret pada gambar untuk mempertahankan bagian itu saja. Klik sekali untuk mempertahankan seluruh gambar.",
+  "workspace.annotator.hint.crop":
+    "Seret pada gambar untuk mempertahankan bagian itu saja. Klik sekali untuk mempertahankan seluruh gambar.",
   "workspace.annotator.hint.rectangle": "Seret untuk menggambar persegi panjang.",
   "workspace.annotator.hint.arrow": "Seret dari pangkal panah ke titik yang ingin ditunjuk.",
   "workspace.annotator.hint.pen": "Seret untuk menggambar.",
   "workspace.annotator.hint.text": "Klik lokasi teks, ketik, lalu tekan Enter.",
-  "workspace.annotator.hint.mosaic": "Seret pada bagian yang tidak boleh terbaca. Bagian tersebut tidak dapat dipulihkan dari gambar.",
+  "workspace.annotator.hint.mosaic":
+    "Seret pada bagian yang tidak boleh terbaca. Bagian tersebut tidak dapat dipulihkan dari gambar.",
   "workspace.annotator.color": "Warna",
   "workspace.annotator.color.red": "Merah",
   "workspace.annotator.color.yellow": "Kuning",
@@ -3367,7 +3512,8 @@ export default {
   "workspace.picker.protected": "Dilindungi: buka di browser yang disetujui",
   "workspace.picker.already": "Sudah ditambahkan",
   "workspace.picker.limitReached": "Anda dapat menambahkan hingga {limit, number} file",
-  "workspace.picker.notUploaded": "Anda dapat menambahkan hingga {limit, number} file. {count, number} file tidak diupload.",
+  "workspace.picker.notUploaded":
+    "Anda dapat menambahkan hingga {limit, number} file. {count, number} file tidak diupload.",
   "workspace.picker.oneOnly": "Anda dapat menambahkan satu file. Hanya file pertama yang diupload.",
   "workspace.picker.dropHere": "Seret file ke sini",
   "workspace.picker.browse": "Jelajahi",
@@ -3381,7 +3527,8 @@ export default {
   "workspace.picker.unreached": "Server tidak dapat dijangkau. Periksa koneksi Anda dan coba lagi.",
   "workspace.fileAccess.title": "Bagikan kepada mereka?",
   "workspace.fileAccess.externalTitle": "Ada orang dari luar organisasi Anda di sini",
-  "workspace.fileAccess.external": "Beberapa orang di sini berasal dari luar organisasi Anda. Periksa apa yang Anda bagikan.",
+  "workspace.fileAccess.external":
+    "Beberapa orang di sini berasal dari luar organisasi Anda. Periksa apa yang Anda bagikan.",
   "workspace.fileAccess.whoCannot": "Siapa yang tidak dapat membuka file",
   "workspace.fileAccess.cannotTitle": "Sebagian orang tidak dapat membuka file",
   "workspace.fileAccess.unknownTitle": "Sebagian orang mungkin tidak dapat membuka file",
@@ -3406,7 +3553,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "Hijau zamrud",
   "workspace.appearance.palette.slack.plum": "Ungu plum",
   "workspace.appearance.paletteLocked": "Terkunci",
-  "workspace.interface.packChanged": "Organisasi Anda beralih ke antarmuka {pack}. Muat ulang jika sudah siap menerapkan tata letak baru.",
+  "workspace.interface.packChanged":
+    "Organisasi Anda beralih ke antarmuka {pack}. Muat ulang jika sudah siap menerapkan tata letak baru.",
   "workspace.interface.reloadNow": "Muat ulang sekarang",
   "workspace.interface.toggleRail": "Tampilkan atau sembunyikan bilah navigasi",
   "workspace.interface.workspaceNav": "Navigasi ruang kerja",
@@ -3448,7 +3596,8 @@ export default {
   "workspace.send.note": "Tambahkan pesan (opsional)",
   "workspace.send.permission": "Yang dapat mereka lakukan",
   "workspace.send.reply": "Hanya merespons",
-  "workspace.send.restricted": "Hanya audiens yang dipublikasikan yang dapat merespons. Tidak ada akses tambahan ke respons.",
+  "workspace.send.restricted":
+    "Hanya audiens yang dipublikasikan yang dapat merespons. Tidak ada akses tambahan ke respons.",
   "workspace.send.unpublished": "Publikasikan formulir dan terima respons untuk mengirim link pengisian.",
   "workspace.send.follow": "Akses mengikuti keanggotaan obrolan. Akses yang lebih tinggi tetap dipertahankan.",
   "workspace.send.submit": "Kirim",
@@ -3473,8 +3622,10 @@ export default {
   "workspace.send.remove": "Hapus {name}",
   "workspace.send.viewHint": "Membuka dan membaca file.",
   "workspace.send.editHint": "Mengubah isi file ini.",
-  "workspace.send.manageBase": "Izin ini mencakup seluruh tabel respons. Atur siapa yang dapat merespons di Publikasikan.",
-  "workspace.send.directGrant": "Ini hanya mengubah akses. Gunakan Opsi berbagi untuk mengirim pesan atau membuat draf email.",
+  "workspace.send.manageBase":
+    "Izin ini mencakup seluruh tabel respons. Atur siapa yang dapat merespons di Publikasikan.",
+  "workspace.send.directGrant":
+    "Ini hanya mengubah akses. Gunakan Opsi berbagi untuk mengirim pesan atau membuat draf email.",
   "workspace.send.chat": "Kirim ke obrolan",
   "workspace.send.email": "Kirim melalui email",
   "workspace.send.options": "Opsi berbagi",
@@ -3482,7 +3633,8 @@ export default {
   "workspace.public.enabled": "Aktif",
   "workspace.public.stopped": "Nonaktif",
   "workspace.public.title": "Link publik · Hanya baca",
-  "workspace.public.explain": "Siapa pun yang memiliki link dapat membaca teks yang terlihat tanpa login. Menyimpan revisi baru akan membatalkan link. Salin link sebelum menutup.",
+  "workspace.public.explain":
+    "Siapa pun yang memiliki link dapat membaca teks yang terlihat tanpa login. Menyimpan revisi baru akan membatalkan link. Salin link sebelum menutup.",
   "workspace.public.disabled": "Organisasi Anda menonaktifkan link publik.",
   "workspace.public.active": "Kedaluwarsa {date}",
   "workspace.public.inactive": "Nonaktif · {date}",
@@ -3501,8 +3653,10 @@ export default {
   "workspace.share.directoryHint": "Cari berdasarkan nama, email, grup, departemen, atau peran organisasi",
   "workspace.share.parts": "Kelola bagian yang dilindungi",
   "workspace.share.ask": "Tanya sekretaris tentang akses",
-  "workspace.share.helpText": "Editor ke atas mencakup editor dan pengelola. Menyalin konten berlaku untuk teks atau sel yang dipilih. Mengunduh, mengekspor, mencetak, dan membuat salinan berlaku untuk seluruh file. Mengundang orang tidak memberikan kontrol atas setelan ini.",
-  "workspace.share.askPrompt": "@sharing-permissions Periksa akses ke file ini. Siapa yang dapat menyalin konten, mengunduh file, atau mengundang orang? Jelaskan setiap pembatasan. Berikan saran perubahan saja. Jangan ubah akses atau kirim apa pun.",
+  "workspace.share.helpText":
+    "Editor ke atas mencakup editor dan pengelola. Menyalin konten berlaku untuk teks atau sel yang dipilih. Mengunduh, mengekspor, mencetak, dan membuat salinan berlaku untuk seluruh file. Mengundang orang tidak memberikan kontrol atas setelan ini.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions Periksa akses ke file ini. Siapa yang dapat menyalin konten, mengunduh file, atau mengundang orang? Jelaskan setiap pembatasan. Berikan saran perubahan saja. Jangan ubah akses atau kirim apa pun.",
   "workspace.share.collaboration": "Berbagi dan visibilitas",
   "workspace.share.settingsHint": "Pilih peran minimum untuk setiap tindakan. Perubahan langsung berlaku.",
   "workspace.share.setting.collaborators_invite": "Siapa yang dapat mengundang orang lain",

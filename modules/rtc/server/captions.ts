@@ -1,7 +1,7 @@
 import { namesAgent } from "@open-workspace/core/agent-delegation";
+import { callOver } from "@open-workspace/core/call";
 import { CAPTION_LIMITS, captionsSince, type Caption, type CaptionTranslation } from "@open-workspace/core/call-agent";
 import type { CallTranslationPreference } from "@open-workspace/core/call-translation";
-import { callOver } from "@open-workspace/core/call";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Bus } from "@open-workspace/server-core/bus";
@@ -45,25 +45,38 @@ export interface CaptionsOptions {
 
 export function createCaptions({ repository, bus, admit, heard, wake, now = Date.now, log }: CaptionsOptions) {
   const listeners = new Set<(message: CaptionsMessage) => void>();
-  const tell = (message: CaptionsMessage) => { for (const listener of [...listeners]) listener(message); };
+  const tell = (message: CaptionsMessage) => {
+    for (const listener of [...listeners]) listener(message);
+  };
   const stop = bus?.subscribe(CAPTIONS_CHANNEL, (text) => {
     let message: CaptionsMessage;
-    try { message = JSON.parse(text) as CaptionsMessage; } catch { return; }
+    try {
+      message = JSON.parse(text) as CaptionsMessage;
+    } catch {
+      return;
+    }
     if (typeof message?.workspace === "string" && typeof message.call === "string") tell(message);
   });
   async function send(message: CaptionsMessage) {
     if (!bus) return tell(message);
-    if (!await bus.publish(CAPTIONS_CHANNEL, JSON.stringify(message)).catch(() => false)) tell(message);
+    if (!(await bus.publish(CAPTIONS_CHANNEL, JSON.stringify(message)).catch(() => false))) tell(message);
   }
 
   /** The caller's own participant in the call, admitted now: captions and live translation are for a human participant alone (AGH-026). */
   async function admitted(store: RtcRepository, context: ExecutionContext, call: string) {
     if (namesAgent(context)) {
-      throw new WorkspaceError("forbidden", "Captions and live translation are for a person admitted to the call, never an agent.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Captions and live translation are for a person admitted to the call, never an agent.",
+      );
     }
     const found = await store.call(context.workspace, call);
-    const participant = found && !callOver(found.state) ? await store.participantOf(context.workspace, call, context.actor.id) : undefined;
-    if (!participant || participant.admission !== "admitted" || participant.kind === "agent") throw new WorkspaceError("forbidden", "Captions are for a person admitted to the call, for themselves.");
+    const participant =
+      found && !callOver(found.state)
+        ? await store.participantOf(context.workspace, call, context.actor.id)
+        : undefined;
+    if (!participant || participant.admission !== "admitted" || participant.kind === "agent")
+      throw new WorkspaceError("forbidden", "Captions are for a person admitted to the call, for themselves.");
     return participant;
   }
 
@@ -71,16 +84,28 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
   async function readers(store: RtcRepository, workspace: string, call: string): Promise<Set<string>> {
     const rows = await store.captionReaders(workspace, call);
     if (!rows.length) return new Set();
-    const present = new Map((await store.participants(workspace, call)).map((participant) => [participant.id, participant]));
-    return new Set(rows.filter((row) => present.get(row.participant)?.admission === "admitted").map((row) => row.participant));
+    const present = new Map(
+      (await store.participants(workspace, call)).map((participant) => [participant.id, participant]),
+    );
+    return new Set(
+      rows.filter((row) => present.get(row.participant)?.admission === "admitted").map((row) => row.participant),
+    );
   }
 
   /** Admitted participants' live translation preferences in the call (MA11; AGH-195 to AGH-197). */
-  async function preferences(store: RtcRepository, workspace: string, call: string): Promise<Map<string, CaptionPreferenceRecord>> {
+  async function preferences(
+    store: RtcRepository,
+    workspace: string,
+    call: string,
+  ): Promise<Map<string, CaptionPreferenceRecord>> {
     const rows = await store.captionPreferences(workspace, call);
     if (!rows.length) return new Map();
-    const present = new Map((await store.participants(workspace, call)).map((participant) => [participant.id, participant]));
-    return new Map(rows.filter((row) => present.get(row.participant)?.admission === "admitted").map((row) => [row.participant, row]));
+    const present = new Map(
+      (await store.participants(workspace, call)).map((participant) => [participant.id, participant]),
+    );
+    return new Map(
+      rows.filter((row) => present.get(row.participant)?.admission === "admitted").map((row) => [row.participant, row]),
+    );
   }
 
   const preferenceView = (row?: CaptionPreferenceRecord): CallTranslationPreference => ({
@@ -93,7 +118,8 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
     readers: (workspace: string, call: string) => readers(repository, workspace, call),
     preferences: (workspace: string, call: string) => preferences(repository, workspace, call),
     /** Whether anyone admitted reads captions in the call, in the caller's transaction. */
-    read: async (store: RtcRepository, workspace: string, call: string) => (await readers(store, workspace, call)).size > 0,
+    read: async (store: RtcRepository, workspace: string, call: string) =>
+      (await readers(store, workspace, call)).size > 0,
     /** Whether anyone admitted has live spoken interpretation turned on, in the caller's transaction (AGH-196). */
     interpreting: async (store: RtcRepository, workspace: string, call: string) => {
       for (const pref of (await preferences(store, workspace, call)).values()) {
@@ -115,7 +141,13 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
       await repository.atomically(async (store) => {
         const participant = await admitted(store, context, call);
         if (!on) return store.removeCaptionReader(context.workspace, call, participant.id);
-        await store.putCaptionReader({ workspace: context.workspace, call, participant: participant.id, user: context.actor.id, since: now() });
+        await store.putCaptionReader({
+          workspace: context.workspace,
+          call,
+          participant: participant.id,
+          user: context.actor.id,
+          since: now(),
+        });
       });
       if (on) await wake(context.workspace, call);
       await send({ type: "readers", workspace: context.workspace, call });
@@ -132,12 +164,27 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
      * The final captions after a position, oldest first, for a person admitted to the call who reads captions:
      * nothing said before they were admitted (AGH-011). The position to ask after next is the last one given.
      */
-    async after(context: ExecutionContext, call: string, after = 0, limit = DEFAULT_PAGE): Promise<{ captions: Caption[]; position: number }> {
+    async after(
+      context: ExecutionContext,
+      call: string,
+      after = 0,
+      limit = DEFAULT_PAGE,
+    ): Promise<{ captions: Caption[]; position: number }> {
       const participant = await admitted(repository, context, call);
-      if (!(await readers(repository, context.workspace, call)).has(participant.id)) throw new WorkspaceError("forbidden", "Turn captions on to read them.");
+      if (!(await readers(repository, context.workspace, call)).has(participant.id))
+        throw new WorkspaceError("forbidden", "Turn captions on to read them.");
       const since = participant.joinedAt ?? now();
-      const rows = await repository.captions(context.workspace, call, Math.max(0, after), Math.min(Math.max(1, limit), CAPTION_LIMITS.page), since);
-      const captions = captionsSince(rows.map(({ workspace: _w, call: _c, ...caption }) => caption), since);
+      const rows = await repository.captions(
+        context.workspace,
+        call,
+        Math.max(0, after),
+        Math.min(Math.max(1, limit), CAPTION_LIMITS.page),
+        since,
+      );
+      const captions = captionsSince(
+        rows.map(({ workspace: _w, call: _c, ...caption }) => caption),
+        since,
+      );
       return { captions, position: rows.at(-1)?.position ?? Math.max(0, after) };
     },
 
@@ -163,9 +210,12 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
         const participant = await admitted(store, context, call);
         const existing = await store.captionPreference(context.workspace, call, participant.id);
         const nextLanguage = input.language === undefined ? existing?.language : (input.language ?? undefined);
-        const nextInterpretation = input.interpretation === undefined
-          ? (nextLanguage ? Boolean(existing?.interpretation) : false)
-          : input.interpretation;
+        const nextInterpretation =
+          input.interpretation === undefined
+            ? nextLanguage
+              ? Boolean(existing?.interpretation)
+              : false
+            : input.interpretation;
         if (nextInterpretation && !nextLanguage) {
           throw new WorkspaceError("invalid_input", "Choose a target language before enabling spoken interpretation.");
         }
@@ -178,9 +228,12 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
         const participant = await admitted(store, context, call);
         const existing = await store.captionPreference(context.workspace, call, participant.id);
         const nextLanguage = input.language === undefined ? existing?.language : (input.language ?? undefined);
-        const nextInterpretation = input.interpretation === undefined
-          ? (nextLanguage ? Boolean(existing?.interpretation) : false)
-          : input.interpretation;
+        const nextInterpretation =
+          input.interpretation === undefined
+            ? nextLanguage
+              ? Boolean(existing?.interpretation)
+              : false
+            : input.interpretation;
         if (nextInterpretation && !nextLanguage) {
           throw new WorkspaceError("invalid_input", "Choose a target language before enabling spoken interpretation.");
         }
@@ -205,11 +258,25 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
      * Final captions after a position for an admitted participant of the call (since their admission, AGH-011),
      * used by live translation capabilities across HTTP, MCP, CLI and flows (MA11).
      */
-    async admittedAfter(context: ExecutionContext, call: string, after = 0, limit = DEFAULT_PAGE): Promise<{ captions: Caption[]; position: number }> {
+    async admittedAfter(
+      context: ExecutionContext,
+      call: string,
+      after = 0,
+      limit = DEFAULT_PAGE,
+    ): Promise<{ captions: Caption[]; position: number }> {
       const participant = await admitted(repository, context, call);
       const since = participant.joinedAt ?? now();
-      const rows = await repository.captions(context.workspace, call, Math.max(0, after), Math.min(Math.max(1, limit), CAPTION_LIMITS.page), since);
-      const captions = captionsSince(rows.map(({ workspace: _w, call: _c, ...caption }) => caption), since);
+      const rows = await repository.captions(
+        context.workspace,
+        call,
+        Math.max(0, after),
+        Math.min(Math.max(1, limit), CAPTION_LIMITS.page),
+        since,
+      );
+      const captions = captionsSince(
+        rows.map(({ workspace: _w, call: _c, ...caption }) => caption),
+        since,
+      );
       return { captions, position: rows.at(-1)?.position ?? Math.max(0, after) };
     },
 
@@ -223,17 +290,35 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
       return caption;
     },
 
-    async cachedTranslation(workspace: string, call: string, captionId: string, targetLanguage: string): Promise<CaptionTranslation | undefined> {
+    async cachedTranslation(
+      workspace: string,
+      call: string,
+      captionId: string,
+      targetLanguage: string,
+    ): Promise<CaptionTranslation | undefined> {
       const row = await repository.captionTranslation(workspace, call, captionId, targetLanguage);
       if (!row) return undefined;
-      return { language: row.targetLanguage, text: row.text, ...(row.sourceLanguage ? { from: row.sourceLanguage } : {}) };
+      return {
+        language: row.targetLanguage,
+        text: row.text,
+        ...(row.sourceLanguage ? { from: row.sourceLanguage } : {}),
+      };
     },
 
-    async putTranslation(workspace: string, call: string, captionId: string, translation: CaptionTranslation): Promise<void> {
+    async putTranslation(
+      workspace: string,
+      call: string,
+      captionId: string,
+      translation: CaptionTranslation,
+    ): Promise<void> {
       await repository.putCaptionTranslation({
-        workspace, call, captionId, targetLanguage: translation.language,
+        workspace,
+        call,
+        captionId,
+        targetLanguage: translation.language,
         ...(translation.from ? { sourceLanguage: translation.from } : {}),
-        text: translation.text, createdAt: now(),
+        text: translation.text,
+        createdAt: now(),
       });
     },
 
@@ -252,8 +337,17 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
           const session = await store.voiceSession(workspace, call);
           if (!session || session.fence !== fence || session.state !== "held") return undefined;
           const known = await store.caption(workspace, call, stamped.id);
-          if (known) { const { workspace: _w, call: _c, ...kept } = known; return kept; }
-          const record: CaptionRecord = { ...stamped, workspace, call, final: true, position: await store.lastCaptionPosition(workspace, call) + 1 };
+          if (known) {
+            const { workspace: _w, call: _c, ...kept } = known;
+            return kept;
+          }
+          const record: CaptionRecord = {
+            ...stamped,
+            workspace,
+            call,
+            final: true,
+            position: (await store.lastCaptionPosition(workspace, call)) + 1,
+          };
           await store.putCaption(record);
           const { workspace: _w, call: _c, ...kept } = record;
           return kept;
@@ -268,24 +362,38 @@ export function createCaptions({ repository, bus, admit, heard, wake, now = Date
 
     /** The final captions after a position for the agent's loop after a takeover: everything the call kept. */
     kept: async (workspace: string, call: string, after = 0, limit: number = CAPTION_LIMITS.page) =>
-      (await repository.captions(workspace, call, after, limit)).map(({ workspace: _w, call: _c, ...caption }) => caption),
+      (await repository.captions(workspace, call, after, limit)).map(
+        ({ workspace: _w, call: _c, ...caption }) => caption,
+      ),
 
     /** Broadcasts a `sources.updated` live signaling hint to admitted participants in the call (MA6; AGH-151). */
     notifySources: (workspace: string, call: string, answer: string, at: number) =>
       send({ type: "sources", workspace, call, answer, at }),
 
     /** Forgets what a call's hearing kept: the call is over (AGH-114). */
-    async forget(workspace: string, call: string) { await repository.forgetHearing(workspace, call); },
+    async forget(workspace: string, call: string) {
+      await repository.forgetHearing(workspace, call);
+    },
     /** Forgets the hearing of calls that are over, which a process that stopped at the wrong moment left behind. */
     async sweep() {
       for (const { workspace, call } of await repository.heardCallsOver(100)) {
-        await repository.forgetHearing(workspace, call).catch((error) => log(error, "Forgetting a call's captions failed"));
+        await repository
+          .forgetHearing(workspace, call)
+          .catch((error) => log(error, "Forgetting a call's captions failed"));
       }
     },
 
     /** Calls `listener` with each caption and each change of who reads them, from every machine. */
-    listen(listener: (message: CaptionsMessage) => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    close() { stop?.(); listeners.clear(); },
+    listen(listener: (message: CaptionsMessage) => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    close() {
+      stop?.();
+      listeners.clear();
+    },
   };
 }
 export type Captions = ReturnType<typeof createCaptions>;

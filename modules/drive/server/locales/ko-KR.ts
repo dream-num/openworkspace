@@ -11,5 +11,5 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "폴더",
   "drive.creation.kind.upload": "파일 업로드",
-  "drive.approvals.categoryUnavailable": "업무 카테고리를 사용할 수 없습니다. 카테고리를 지우고 다시 시도하세요."
+  "drive.approvals.categoryUnavailable": "업무 카테고리를 사용할 수 없습니다. 카테고리를 지우고 다시 시도하세요.",
 };

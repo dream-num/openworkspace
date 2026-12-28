@@ -10,8 +10,20 @@ import type { Duplex } from "node:stream";
  */
 
 const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
-const TEXT = 0x1, BINARY = 0x2, CONTINUATION = 0x0, CLOSE = 0x8, PING = 0x9, PONG = 0xa;
-export const closeCodes = { normal: 1000, goingAway: 1001, protocolError: 1002, policy: 1008, tooBig: 1009, internal: 1011 } as const;
+const TEXT = 0x1,
+  BINARY = 0x2,
+  CONTINUATION = 0x0,
+  CLOSE = 0x8,
+  PING = 0x9,
+  PONG = 0xa;
+export const closeCodes = {
+  normal: 1000,
+  goingAway: 1001,
+  protocolError: 1002,
+  policy: 1008,
+  tooBig: 1009,
+  internal: 1011,
+} as const;
 
 export interface StreamSocket {
   readonly open: boolean;
@@ -22,39 +34,76 @@ export interface StreamSocket {
   /** Says why, and ends the connection. */
   close(code?: number, reason?: string): void;
 }
-export interface StreamHandlers { text(text: string): void; binary(bytes: Buffer): void; closed(): void }
+export interface StreamHandlers {
+  text(text: string): void;
+  binary(bytes: Buffer): void;
+  closed(): void;
+}
 
 function frame(opcode: number, payload: Uint8Array) {
   const length = payload.byteLength;
   const head = Buffer.alloc(length < 126 ? 2 : length < 65_536 ? 4 : 10);
   head[0] = 0x80 | opcode;
   if (length < 126) head[1] = length;
-  else if (length < 65_536) { head[1] = 126; head.writeUInt16BE(length, 2); }
-  else { head[1] = 127; head.writeBigUInt64BE(BigInt(length), 2); }
+  else if (length < 65_536) {
+    head[1] = 126;
+    head.writeUInt16BE(length, 2);
+  } else {
+    head[1] = 127;
+    head.writeBigUInt64BE(BigInt(length), 2);
+  }
   return Buffer.concat([head, payload]);
 }
 
 /** Whether a request asks for a WebSocket this side speaks. */
 export function isWebSocketRequest(request: IncomingMessage) {
   const key = request.headers["sec-websocket-key"];
-  const connection = String(request.headers.connection ?? "").toLowerCase().split(",").map((part) => part.trim());
-  return request.method === "GET" && String(request.headers.upgrade ?? "").toLowerCase() === "websocket" && connection.includes("upgrade")
-    && typeof key === "string" && Buffer.from(key, "base64").length === 16 && request.headers["sec-websocket-version"] === "13";
+  const connection = String(request.headers.connection ?? "")
+    .toLowerCase()
+    .split(",")
+    .map((part) => part.trim());
+  return (
+    request.method === "GET" &&
+    String(request.headers.upgrade ?? "").toLowerCase() === "websocket" &&
+    connection.includes("upgrade") &&
+    typeof key === "string" &&
+    Buffer.from(key, "base64").length === 16 &&
+    request.headers["sec-websocket-version"] === "13"
+  );
 }
 
 /** Answers a handshake the caller already found acceptable, and reads the connection from then on. */
-export function acceptWebSocket(request: IncomingMessage, socket: Duplex, head: Buffer, maxMessageBytes: number, handlers: (socket: StreamSocket) => StreamHandlers): StreamSocket {
-  const accept = createHash("sha1").update(String(request.headers["sec-websocket-key"]) + GUID).digest("base64");
-  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+export function acceptWebSocket(
+  request: IncomingMessage,
+  socket: Duplex,
+  head: Buffer,
+  maxMessageBytes: number,
+  handlers: (socket: StreamSocket) => StreamHandlers,
+): StreamSocket {
+  const accept = createHash("sha1")
+    .update(String(request.headers["sec-websocket-key"]) + GUID)
+    .digest("base64");
+  socket.write(
+    `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`,
+  );
   (socket as { setNoDelay?(on: boolean): void }).setNoDelay?.(true);
   (socket as { setTimeout?(ms: number): void }).setTimeout?.(0);
 
-  let open = true, ended = false;
+  let open = true,
+    ended = false;
   const connection: StreamSocket = {
-    get open() { return open && socket.writable; },
-    get buffered() { return socket.writableLength; },
-    sendText(text) { if (connection.open) socket.write(frame(TEXT, Buffer.from(text, "utf8"))); },
-    sendBinary(bytes) { if (connection.open) socket.write(frame(BINARY, bytes)); },
+    get open() {
+      return open && socket.writable;
+    },
+    get buffered() {
+      return socket.writableLength;
+    },
+    sendText(text) {
+      if (connection.open) socket.write(frame(TEXT, Buffer.from(text, "utf8")));
+    },
+    sendBinary(bytes) {
+      if (connection.open) socket.write(frame(BINARY, bytes));
+    },
     close(code = closeCodes.normal, reason = "") {
       if (!open) return;
       open = false;
@@ -69,40 +118,58 @@ export function acceptWebSocket(request: IncomingMessage, socket: Duplex, head: 
     },
   };
   const handle = handlers(connection);
-  const end = () => { if (ended) return; ended = true; open = false; handle.closed(); };
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    open = false;
+    handle.closed();
+  };
 
   let pending: Buffer = Buffer.alloc(0);
-  let parts: Buffer[] | undefined, partsLength = 0, partsBinary = false;
+  let parts: Buffer[] | undefined,
+    partsLength = 0,
+    partsBinary = false;
   function read(chunk: Buffer) {
     if (!open) return;
     pending = pending.length ? Buffer.concat([pending, chunk]) : chunk;
     while (pending.length >= 2 && open) {
-      const fin = (pending[0] & 0x80) !== 0, opcode = pending[0] & 0x0f;
+      const fin = (pending[0] & 0x80) !== 0,
+        opcode = pending[0] & 0x0f;
       if (pending[0] & 0x70) return connection.close(closeCodes.protocolError, "No extension was agreed on.");
-      if (!(pending[1] & 0x80)) return connection.close(closeCodes.protocolError, "A client masks every frame it sends.");
-      let length = pending[1] & 0x7f, offset = 2;
+      if (!(pending[1] & 0x80))
+        return connection.close(closeCodes.protocolError, "A client masks every frame it sends.");
+      let length = pending[1] & 0x7f,
+        offset = 2;
       if (length === 126) {
         if (pending.length < 4) return;
-        length = pending.readUInt16BE(2); offset = 4;
+        length = pending.readUInt16BE(2);
+        offset = 4;
       } else if (length === 127) {
         if (pending.length < 10) return;
         const long = pending.readBigUInt64BE(2);
         if (long > BigInt(maxMessageBytes)) return connection.close(closeCodes.tooBig, "The message is too large.");
-        length = Number(long); offset = 10;
+        length = Number(long);
+        offset = 10;
       }
       const control = opcode >= 0x8;
-      if (control && (length > 125 || !fin)) return connection.close(closeCodes.protocolError, "A control frame is short and whole.");
-      if (!control && partsLength + length > maxMessageBytes) return connection.close(closeCodes.tooBig, "The message is too large.");
+      if (control && (length > 125 || !fin))
+        return connection.close(closeCodes.protocolError, "A control frame is short and whole.");
+      if (!control && partsLength + length > maxMessageBytes)
+        return connection.close(closeCodes.tooBig, "The message is too large.");
       if (pending.length < offset + 4 + length) return;
       const mask = pending.subarray(offset, offset + 4);
       const payload = Buffer.from(pending.subarray(offset + 4, offset + 4 + length));
       for (let index = 0; index < payload.length; index++) payload[index] ^= mask[index & 3];
       pending = pending.subarray(offset + 4 + length);
 
-      if (opcode === PING) { socket.write(frame(PONG, payload)); continue; }
+      if (opcode === PING) {
+        socket.write(frame(PONG, payload));
+        continue;
+      }
       if (opcode === PONG) continue;
       if (opcode === CLOSE) return connection.close(closeCodes.normal);
-      if (opcode === CONTINUATION ? !parts : opcode !== TEXT && opcode !== BINARY || parts !== undefined) return connection.close(closeCodes.protocolError, "The frames of a message are out of order.");
+      if (opcode === CONTINUATION ? !parts : (opcode !== TEXT && opcode !== BINARY) || parts !== undefined)
+        return connection.close(closeCodes.protocolError, "The frames of a message are out of order.");
       if (opcode !== CONTINUATION) partsBinary = opcode === BINARY;
       if (!fin || parts) {
         (parts ??= []).push(payload);
@@ -110,7 +177,8 @@ export function acceptWebSocket(request: IncomingMessage, socket: Duplex, head: 
         if (!fin) continue;
       }
       const message = parts ? Buffer.concat(parts, partsLength) : payload;
-      parts = undefined; partsLength = 0;
+      parts = undefined;
+      partsLength = 0;
       if (partsBinary) handle.binary(message);
       else handle.text(message.toString("utf8"));
     }

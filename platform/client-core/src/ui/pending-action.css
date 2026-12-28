@@ -6,7 +6,9 @@ button[data-ow-pending]:disabled {
   -webkit-text-fill-color: transparent;
   text-shadow: none;
 }
-button[data-ow-pending]:disabled > * { opacity: 0; }
+button[data-ow-pending]:disabled > * {
+  opacity: 0;
+}
 button[data-ow-pending]:disabled::after {
   content: "";
   position: absolute;
@@ -21,7 +23,13 @@ button[data-ow-pending]:disabled::after {
   border-radius: 50%;
   animation: ow-action-spin 750ms linear infinite;
 }
-@keyframes ow-action-spin { to { transform: rotate(1turn); } }
+@keyframes ow-action-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  button[data-ow-pending]:disabled::after { animation: none; }
+  button[data-ow-pending]:disabled::after {
+    animation: none;
+  }
 }

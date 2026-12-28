@@ -9,8 +9,14 @@ describe("client rebindSnapshotUnitId", () => {
     const snapshot = {
       id: oldId,
       resources: [
-        { name: "SHEET_DRAWING_PLUGIN", data: JSON.stringify({ s1: { data: { d1: { unitId: oldId, drawingId: "d1" } } } }) },
-        { name: "SHEET_CHART_PLUGIN", data: JSON.stringify({ s1: [{ id: "d1", rangeInfo: { rangeInfo: { unitId: oldId } } }] }) },
+        {
+          name: "SHEET_DRAWING_PLUGIN",
+          data: JSON.stringify({ s1: { data: { d1: { unitId: oldId, drawingId: "d1" } } } }),
+        },
+        {
+          name: "SHEET_CHART_PLUGIN",
+          data: JSON.stringify({ s1: [{ id: "d1", rangeInfo: { rangeInfo: { unitId: oldId } } }] }),
+        },
       ],
     };
     const rebound = rebindSnapshotUnitId(snapshot, previewId);

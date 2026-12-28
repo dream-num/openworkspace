@@ -1,10 +1,3 @@
-import { useEffect, useRef, useState, type MutableRefObject, type ReactElement } from "react";
-import type {
-  WorkbookCompareRangeHighlight,
-  WorkbookCompareSheetGapConfig,
-} from "./workbook-comparison-model.js";
-import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
-import { UNIT_TYPE_SHEET } from "../unit-types.js";
 import {
   getIntersectRange,
   ICommandService,
@@ -20,24 +13,25 @@ import {
 } from "@univerjs/core";
 import { IRenderManagerService, SHEET_VIEWPORT_KEY } from "@univerjs/engine-render";
 import { SheetsSelectionsService } from "@univerjs/sheets";
-import { FWorkbook, type FWorksheet } from "@univerjs/sheets/facade";
 import {
   ISheetSelectionRenderService,
   SetScrollOperation,
   SheetScrollManagerService,
   SheetSkeletonManagerService,
 } from "@univerjs/sheets-ui";
+import { FWorkbook, type FWorksheet } from "@univerjs/sheets/facade";
+import { useEffect, useRef, useState, type MutableRefObject, type ReactElement } from "react";
+import type { IUnitComparisonUniverInstance, UnitComparisonUniverFactory } from "../comparison-types.js";
 import { useUnitComparisonViewerMessages } from "../i18n/messages.js";
-import { registerFormulaTextDisplay } from "./formula-text-display.js";
 import {
   createNativeComparisonHighlightController,
   type NativeComparisonHighlightController,
 } from "../native/native-highlights.js";
 import { compactHighlightRanges } from "../shared/compact-highlight-ranges.js";
-import type {
-  IUnitComparisonUniverInstance,
-  UnitComparisonUniverFactory,
-} from "../comparison-types.js";
+import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
+import { UNIT_TYPE_SHEET } from "../unit-types.js";
+import { registerFormulaTextDisplay } from "./formula-text-display.js";
+import type { WorkbookCompareRangeHighlight, WorkbookCompareSheetGapConfig } from "./workbook-comparison-model.js";
 
 import "@univerjs/engine-formula/facade";
 import "@univerjs/sheets/facade";
@@ -152,8 +146,7 @@ export function ReadonlyUniverWorkbookView(input: {
         const workbookModel = injector
           .get(IUniverInstanceService)
           .getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET);
-        const activeWorkbook =
-          workbookModel == null ? null : injector.createInstance(FWorkbook, workbookModel);
+        const activeWorkbook = workbookModel == null ? null : injector.createInstance(FWorkbook, workbookModel);
         const targetSheet =
           activeSheetIdRef.current === null
             ? null
@@ -192,8 +185,7 @@ export function ReadonlyUniverWorkbookView(input: {
 
           const renderManagerService = univer.__getInjector().get(IRenderManagerService);
           const workbookId = activeWorkbook.getId();
-          const activeSheetId =
-            (targetSheet ?? activeWorkbook.getActiveSheet())?.getSheetId() ?? null;
+          const activeSheetId = (targetSheet ?? activeWorkbook.getActiveSheet())?.getSheetId() ?? null;
           cleanup.push(
             ...attachReadonlyPaneEvents({
               activeWorkbook,
@@ -252,10 +244,7 @@ export function ReadonlyUniverWorkbookView(input: {
             if (selectionGuardsAttached) {
               return gapConfigApplied && scrollEventsAttached;
             }
-            const selectionRenderService = readSelectionRenderService(
-              renderManagerService,
-              workbookId,
-            );
+            const selectionRenderService = readSelectionRenderService(renderManagerService, workbookId);
             if (selectionRenderService === null) {
               return false;
             }
@@ -355,12 +344,10 @@ export function ReadonlyUniverWorkbookView(input: {
   ]);
 
   useEffect(() => {
-    comparisonHighlightRef.current
-      ?.setSelectedItem(input.comparison?.selectedItemId)
-      .catch((error: unknown) => {
-        console.error("Failed to update workbook object comparison highlight", error);
-        setRenderError(error instanceof Error ? error.message : String(error));
-      });
+    comparisonHighlightRef.current?.setSelectedItem(input.comparison?.selectedItemId).catch((error: unknown) => {
+      console.error("Failed to update workbook object comparison highlight", error);
+      setRenderError(error instanceof Error ? error.message : String(error));
+    });
   }, [input.comparison?.selectedItemId]);
 
   useEffect(() => {
@@ -368,15 +355,8 @@ export function ReadonlyUniverWorkbookView(input: {
     try {
       formulaDisplayRef.current?.dispose();
       formulaDisplayRef.current = null;
-      if (
-        showFormulaTextRef.current &&
-        univerRef.current !== null &&
-        activeWorkbookRef.current !== null
-      ) {
-        formulaDisplayRef.current = registerFormulaTextDisplay(
-          univerRef.current,
-          activeWorkbookRef.current,
-        );
+      if (showFormulaTextRef.current && univerRef.current !== null && activeWorkbookRef.current !== null) {
+        formulaDisplayRef.current = registerFormulaTextDisplay(univerRef.current, activeWorkbookRef.current);
       }
     } catch (error) {
       console.error("Failed to update workbook formula display", error);
@@ -426,11 +406,7 @@ export function ReadonlyUniverWorkbookView(input: {
   }, [input.activeSheetId, input.gapConfig, input.highlights]);
 
   useEffect(() => {
-    applySelectedRange(
-      activeWorkbookRef.current,
-      input.activeSheetId ?? null,
-      input.selectedRange ?? null,
-    );
+    applySelectedRange(activeWorkbookRef.current, input.activeSheetId ?? null, input.selectedRange ?? null);
   }, [
     input.activeSheetId,
     input.selectedRange?.endColumn,
@@ -505,13 +481,7 @@ export function ReadonlyUniverWorkbookView(input: {
 
   if (renderError !== null) throw new Error(messages.renderFailed);
 
-  return (
-    <div
-      className="h-full min-h-0 min-w-0"
-      data-testid="readonly-workbook-view"
-      ref={containerRef}
-    />
-  );
+  return <div className="h-full min-h-0 min-w-0" data-testid="readonly-workbook-view" ref={containerRef} />;
 }
 
 export interface ReadonlyWorkbookControlledSelection extends IRange {
@@ -615,17 +585,12 @@ function applySheetGapConfig(input: {
   return true;
 }
 
-function applySelectedRange(
-  activeWorkbook: FWorkbook | null,
-  sheetId: string | null,
-  range: IRange | null,
-): void {
+function applySelectedRange(activeWorkbook: FWorkbook | null, sheetId: string | null, range: IRange | null): void {
   if (activeWorkbook === null || range === null) {
     return;
   }
 
-  const targetSheet =
-    sheetId === null ? activeWorkbook.getActiveSheet() : activeWorkbook.getSheetBySheetId(sheetId);
+  const targetSheet = sheetId === null ? activeWorkbook.getActiveSheet() : activeWorkbook.getSheetBySheetId(sheetId);
   if (targetSheet === null) {
     return;
   }
@@ -648,17 +613,9 @@ function createSelectedRangeHighlight(
   });
   if (visibleRange == null) return null;
   const color =
-    kind === "delete"
-      ? "rgba(220,38,38,0.86)"
-      : kind === "insert"
-        ? "rgba(22,163,74,0.86)"
-        : "rgba(37,99,235,0.86)";
+    kind === "delete" ? "rgba(220,38,38,0.86)" : kind === "insert" ? "rgba(22,163,74,0.86)" : "rgba(37,99,235,0.86)";
   const fill =
-    kind === "delete"
-      ? "rgba(239,68,68,0.40)"
-      : kind === "insert"
-        ? "rgba(34,197,94,0.40)"
-        : "rgba(59,130,246,0.36)";
+    kind === "delete" ? "rgba(239,68,68,0.40)" : kind === "insert" ? "rgba(34,197,94,0.40)" : "rgba(59,130,246,0.36)";
   const facadeRange = sheet.getRange(
     visibleRange.startRow,
     visibleRange.startColumn,
@@ -710,10 +667,7 @@ export function applyControlledScroll(input: {
   const scroll = input.controlledScroll;
   if (scroll === null) return true;
   if (input.univer === null || input.currentWorkbookId === null) return false;
-  if (
-    input.lastAppliedScrollKeyRef.current === scroll.key ||
-    input.lastEmittedScrollKeyRef.current === scroll.key
-  ) {
+  if (input.lastAppliedScrollKeyRef.current === scroll.key || input.lastEmittedScrollKeyRef.current === scroll.key) {
     return true;
   }
   if (!hasSheetScrollManager(input.univer, input.currentWorkbookId)) return false;
@@ -732,10 +686,7 @@ export function applyControlledScroll(input: {
 }
 
 function hasSheetScrollManager(univer: Univer, workbookId: string): boolean {
-  const renderUnit = univer
-    .__getInjector()
-    .get(IRenderManagerService)
-    .getRenderUnitById(workbookId);
+  const renderUnit = univer.__getInjector().get(IRenderManagerService).getRenderUnitById(workbookId);
   if (renderUnit == null) return false;
   try {
     // Desktop sheet UI registers SheetScrollManagerService at Rendered. Before that, `.with`
@@ -839,10 +790,7 @@ function readSelectionPayload(
     return null;
   }
 
-  const activeCellLabel = formatCellAddress(
-    currentCellRange.startRow,
-    currentCellRange.startColumn,
-  );
+  const activeCellLabel = formatCellAddress(currentCellRange.startRow, currentCellRange.startColumn);
   const selectionLabel = formatSelectionLabel(selectionRange);
   const key = [
     activeSheet.getSheetId(),
@@ -853,10 +801,7 @@ function readSelectionPayload(
     currentCellRange.startRow,
     currentCellRange.startColumn,
   ].join(":");
-  const activeCellValue = activeSheet.getRange(
-    currentCellRange.startRow,
-    currentCellRange.startColumn,
-  );
+  const activeCellValue = activeSheet.getRange(currentCellRange.startRow, currentCellRange.startColumn);
   const formula = String(activeCellValue.getFormula() ?? "");
   const displayValue = stringifyCellDisplayValue(activeCellValue.getDisplayValue());
 
@@ -905,26 +850,18 @@ function readFacadeRange(targetSheet: FWorksheet, range: IRange) {
   );
 }
 
-function applySelectionRangeInteractionGuards(
-  selectionRenderService: ISheetSelectionRenderService,
-): Array<() => void> {
+function applySelectionRangeInteractionGuards(selectionRenderService: ISheetSelectionRenderService): Array<() => void> {
   const interceptPoints = selectionRenderService.interceptor.getInterceptPoints();
-  const disposeRangeMove = selectionRenderService.interceptor.intercept(
-    interceptPoints.RANGE_MOVE_PERMISSION_CHECK,
-    {
-      ...interceptPoints.RANGE_MOVE_PERMISSION_CHECK,
-      handler: () => false,
-      priority: 1_000,
-    },
-  );
-  const disposeRangeFill = selectionRenderService.interceptor.intercept(
-    interceptPoints.RANGE_FILL_PERMISSION_CHECK,
-    {
-      ...interceptPoints.RANGE_FILL_PERMISSION_CHECK,
-      handler: () => false,
-      priority: 1_000,
-    },
-  );
+  const disposeRangeMove = selectionRenderService.interceptor.intercept(interceptPoints.RANGE_MOVE_PERMISSION_CHECK, {
+    ...interceptPoints.RANGE_MOVE_PERMISSION_CHECK,
+    handler: () => false,
+    priority: 1_000,
+  });
+  const disposeRangeFill = selectionRenderService.interceptor.intercept(interceptPoints.RANGE_FILL_PERMISSION_CHECK, {
+    ...interceptPoints.RANGE_FILL_PERMISSION_CHECK,
+    handler: () => false,
+    priority: 1_000,
+  });
 
   return [disposeRangeMove, disposeRangeFill];
 }
@@ -934,9 +871,7 @@ function readSelectionRenderService(
   workbookId: string,
 ): ISheetSelectionRenderService | null {
   try {
-    return (
-      renderManagerService.getRenderUnitById(workbookId)?.with(ISheetSelectionRenderService) ?? null
-    );
+    return renderManagerService.getRenderUnitById(workbookId)?.with(ISheetSelectionRenderService) ?? null;
   } catch {
     return null;
   }

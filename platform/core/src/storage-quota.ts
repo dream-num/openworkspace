@@ -26,16 +26,16 @@ export const DRIVE_STORAGE_RESOURCE = "drive.storage";
 export const STORAGE_QUOTA_EXCEEDED = "STORAGE_QUOTA_EXCEEDED";
 
 export const storageApps = ["drive", "mail", "chat", "meet"] as const;
-export type StorageApp = typeof storageApps[number];
+export type StorageApp = (typeof storageApps)[number];
 
 export const storageAlertLevels = ["ok", "warning", "critical", "exceeded"] as const;
-export type StorageAlertLevel = typeof storageAlertLevels[number];
+export type StorageAlertLevel = (typeof storageAlertLevels)[number];
 
 export const storageScopes = ["organization", "user", "drive"] as const;
-export type StorageQuotaScope = typeof storageScopes[number];
+export type StorageQuotaScope = (typeof storageScopes)[number];
 
 export const storageSubjectKinds = ["user", "drive", "organization"] as const;
-export type StorageSubjectKind = typeof storageSubjectKinds[number];
+export type StorageSubjectKind = (typeof storageSubjectKinds)[number];
 
 export interface StorageAppBreakdown {
   drive: number;
@@ -232,7 +232,10 @@ export function storagePercent(usedBytes: number, limitBytes: number | null): nu
 }
 
 /** Formats a byte quantity into a concise human-readable storage label (B, KB, MB, GB, TB). */
-export function formatStorageBytes(bytes: number, number = (value: number, digits: number) => value.toFixed(digits)): string {
+export function formatStorageBytes(
+  bytes: number,
+  number = (value: number, digits: number) => value.toFixed(digits),
+): string {
   const safe = Math.max(0, Number.isFinite(bytes) ? bytes : 0);
   function scaled(divisor: number, unit: string) {
     const value = safe / divisor;
@@ -262,14 +265,25 @@ export function defaultStorageQuotaConfig(workspace: string): StorageQuotaConfig
 }
 
 const adminCommon = {
-  version: 1, module: "admin", execution: "inline", openWorld: false, administrative: true,
-  channels: ["http", "cli"], leftOut: administrationLeftOut,
+  version: 1,
+  module: "admin",
+  execution: "inline",
+  openWorld: false,
+  administrative: true,
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
 } as const;
 
 const appBreakdownSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["drive", "mail", "chat", "meet"],
+  type: "object",
+  additionalProperties: false,
+  required: ["drive", "mail", "chat", "meet"],
   properties: {
-    drive: { type: "number", minimum: 0, description: "Bytes used by Drive files, snapshots, uploads, drafts and Trash." },
+    drive: {
+      type: "number",
+      minimum: 0,
+      description: "Bytes used by Drive files, snapshots, uploads, drafts and Trash.",
+    },
     mail: { type: "number", minimum: 0, description: "Bytes used by Mail mailboxes and attachments." },
     chat: { type: "number", minimum: 0, description: "Bytes used by Chat voice messages and attachments." },
     meet: { type: "number", minimum: 0, description: "Bytes used by Meet call recordings." },
@@ -277,28 +291,71 @@ const appBreakdownSchema: JsonSchema = {
 };
 
 export const storageQuotaConfigSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
-  required: ["workspace", "perSeatBytes", "extraPoolBytes", "defaultUserLimitBytes", "warningPercent", "criticalPercent", "enforceHardLimit"],
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "workspace",
+    "perSeatBytes",
+    "extraPoolBytes",
+    "defaultUserLimitBytes",
+    "warningPercent",
+    "criticalPercent",
+    "enforceHardLimit",
+  ],
   properties: {
     workspace: { type: "string", description: "Organization id owning this storage configuration." },
-    perSeatBytes: { type: "number", minimum: 0, maximum: MAX_STORAGE_BYTES, description: "Pooled storage bytes allocated per active licensed seat (defaults to 5 TB)." },
-    extraPoolBytes: { type: "number", minimum: 0, maximum: MAX_STORAGE_BYTES, description: "Additional administrator-configured pool expansion capacity in bytes." },
-    defaultUserLimitBytes: { type: ["number", "null"], minimum: 0, maximum: MAX_STORAGE_BYTES, description: "Organization default per-user storage limit in bytes, or null for unlimited within the pool." },
-    warningPercent: { type: "integer", minimum: 1, maximum: 99, description: "Soft warning threshold percentage (default 80)." },
-    criticalPercent: { type: "integer", minimum: 1, maximum: 100, description: "Critical warning threshold percentage (default 95)." },
-    enforceHardLimit: { type: "boolean", description: "Whether writes and uploads are blocked at 100% usage while deletions stay allowed." },
+    perSeatBytes: {
+      type: "number",
+      minimum: 0,
+      maximum: MAX_STORAGE_BYTES,
+      description: "Pooled storage bytes allocated per active licensed seat (defaults to 5 TB).",
+    },
+    extraPoolBytes: {
+      type: "number",
+      minimum: 0,
+      maximum: MAX_STORAGE_BYTES,
+      description: "Additional administrator-configured pool expansion capacity in bytes.",
+    },
+    defaultUserLimitBytes: {
+      type: ["number", "null"],
+      minimum: 0,
+      maximum: MAX_STORAGE_BYTES,
+      description: "Organization default per-user storage limit in bytes, or null for unlimited within the pool.",
+    },
+    warningPercent: {
+      type: "integer",
+      minimum: 1,
+      maximum: 99,
+      description: "Soft warning threshold percentage (default 80).",
+    },
+    criticalPercent: {
+      type: "integer",
+      minimum: 1,
+      maximum: 100,
+      description: "Critical warning threshold percentage (default 95).",
+    },
+    enforceHardLimit: {
+      type: "boolean",
+      description: "Whether writes and uploads are blocked at 100% usage while deletions stay allowed.",
+    },
     updatedBy: { type: "string", description: "User id of the administrator who last changed this configuration." },
     updatedAt: { type: "number", description: "Timestamp in milliseconds of the last configuration change." },
   },
 };
 
 export const storageUserLimitSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["workspace", "userId", "limitBytes", "updatedBy", "updatedAt"],
   properties: {
     workspace: { type: "string", description: "Organization id." },
     userId: { type: "string", description: "Member user id with an explicit quota override." },
-    limitBytes: { type: ["number", "null"], minimum: 0, maximum: MAX_STORAGE_BYTES, description: "Per-user limit in bytes, or null when cleared." },
+    limitBytes: {
+      type: ["number", "null"],
+      minimum: 0,
+      maximum: MAX_STORAGE_BYTES,
+      description: "Per-user limit in bytes, or null when cleared.",
+    },
     note: { type: "string", description: "Optional administrator note explaining the override." },
     updatedBy: { type: "string", description: "User id of the administrator who set the override." },
     updatedAt: { type: "number", description: "Timestamp in milliseconds when the override was updated." },
@@ -306,12 +363,18 @@ export const storageUserLimitSchema: JsonSchema = {
 };
 
 export const storageDriveLimitSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["workspace", "driveId", "limitBytes", "updatedBy", "updatedAt"],
   properties: {
     workspace: { type: "string", description: "Organization id." },
     driveId: { type: "string", description: "Shared drive id with an explicit quota limit." },
-    limitBytes: { type: ["number", "null"], minimum: 0, maximum: MAX_STORAGE_BYTES, description: "Shared drive quota limit in bytes, or null when unlimited within the pool." },
+    limitBytes: {
+      type: ["number", "null"],
+      minimum: 0,
+      maximum: MAX_STORAGE_BYTES,
+      description: "Shared drive quota limit in bytes, or null when unlimited within the pool.",
+    },
     note: { type: "string", description: "Optional administrator note explaining the shared-drive quota." },
     updatedBy: { type: "string", description: "User id of the administrator who set the limit." },
     updatedAt: { type: "number", description: "Timestamp in milliseconds when the limit was updated." },
@@ -319,25 +382,43 @@ export const storageDriveLimitSchema: JsonSchema = {
 };
 
 export const storageUserUsageSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["userId", "name", "usedBytes", "byApp", "effectiveLimitBytes", "hasOverride", "percentUsed", "status"],
   properties: {
     userId: { type: "string", description: "Member user id." },
     name: { type: "string", description: "Display name of the member." },
     email: { type: "string", description: "Member email address when available." },
-    usedBytes: { type: "number", minimum: 0, description: "Total personal bytes used across Drive, Mail, Chat and Meet." },
+    usedBytes: {
+      type: "number",
+      minimum: 0,
+      description: "Total personal bytes used across Drive, Mail, Chat and Meet.",
+    },
     byApp: appBreakdownSchema,
-    effectiveLimitBytes: { type: ["number", "null"], minimum: 0, description: "Effective personal quota in bytes, or null when sharing the organization pool." },
+    effectiveLimitBytes: {
+      type: ["number", "null"],
+      minimum: 0,
+      description: "Effective personal quota in bytes, or null when sharing the organization pool.",
+    },
     hasOverride: { type: "boolean", description: "True when an explicit per-user quota override is active." },
-    overrideLimitBytes: { type: ["number", "null"], minimum: 0, description: "Explicit per-user limit override in bytes, if configured." },
+    overrideLimitBytes: {
+      type: ["number", "null"],
+      minimum: 0,
+      description: "Explicit per-user limit override in bytes, if configured.",
+    },
     overrideNote: { type: "string", description: "Optional administrator note on the per-user override." },
     percentUsed: { type: "number", minimum: 0, description: "Percentage of effective limit or pool used." },
-    status: { type: "string", enum: [...storageAlertLevels], description: "Alert status (ok, warning, critical or exceeded)." },
+    status: {
+      type: "string",
+      enum: [...storageAlertLevels],
+      description: "Alert status (ok, warning, critical or exceeded).",
+    },
   },
 };
 
 export const storageDriveUsageSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["driveId", "name", "usedBytes", "fileCount", "trashedBytes", "limitBytes", "percentUsed", "status"],
   properties: {
     driveId: { type: "string", description: "Shared drive identifier." },
@@ -345,18 +426,31 @@ export const storageDriveUsageSchema: JsonSchema = {
     usedBytes: { type: "number", minimum: 0, description: "Total bytes stored in this shared drive, including Trash." },
     fileCount: { type: "integer", minimum: 0, description: "Number of files stored in this shared drive." },
     trashedBytes: { type: "number", minimum: 0, description: "Bytes held in Trash inside this shared drive." },
-    limitBytes: { type: ["number", "null"], minimum: 0, description: "Configured shared-drive quota in bytes, or null if unlimited within the pool." },
+    limitBytes: {
+      type: ["number", "null"],
+      minimum: 0,
+      description: "Configured shared-drive quota in bytes, or null if unlimited within the pool.",
+    },
     note: { type: "string", description: "Optional administrator note on this shared drive's quota." },
     percentUsed: { type: "number", minimum: 0, description: "Percentage of shared-drive limit or pool used." },
-    status: { type: "string", enum: [...storageAlertLevels], description: "Alert status (ok, warning, critical or exceeded)." },
+    status: {
+      type: "string",
+      enum: [...storageAlertLevels],
+      description: "Alert status (ok, warning, critical or exceeded).",
+    },
   },
 };
 
 export const storageCleanupItemSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["kind", "id", "name", "bytes", "recommendation"],
   properties: {
-    kind: { type: "string", enum: ["large_file", "trash", "drafts_and_versions"], description: "Category of cleanup recommendation." },
+    kind: {
+      type: "string",
+      enum: ["large_file", "trash", "drafts_and_versions"],
+      description: "Category of cleanup recommendation.",
+    },
     id: { type: "string", description: "Identifier of the file or cleanup category." },
     name: { type: "string", description: "Display name of the file or cleanup item." },
     ownerId: { type: "string", description: "Owner user id when applicable." },
@@ -368,68 +462,168 @@ export const storageCleanupItemSchema: JsonSchema = {
 };
 
 export const storageCleanupSummarySchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["totalReclaimableBytes", "trashedBytes", "trashedCount", "draftsBytes", "draftsCount", "largestFiles"],
   properties: {
-    totalReclaimableBytes: { type: "number", minimum: 0, description: "Total bytes reclaimable by emptying Trash and clearing old drafts." },
+    totalReclaimableBytes: {
+      type: "number",
+      minimum: 0,
+      description: "Total bytes reclaimable by emptying Trash and clearing old drafts.",
+    },
     trashedBytes: { type: "number", minimum: 0, description: "Total bytes currently sitting in Drive Trash." },
     trashedCount: { type: "integer", minimum: 0, description: "Number of files currently in Drive Trash." },
     draftsBytes: { type: "number", minimum: 0, description: "Total bytes held by saved conflict/recovery drafts." },
     draftsCount: { type: "integer", minimum: 0, description: "Number of conflict/recovery drafts stored." },
     worktreesBytes: { type: "number", minimum: 0, description: "Total bytes held by active Office agent worktrees." },
     worktreesCount: { type: "integer", minimum: 0, description: "Number of active Office agent worktrees stored." },
-    largestFiles: { type: "array", items: storageCleanupItemSchema, description: "Largest files in the organization ordered by size descending." },
+    largestFiles: {
+      type: "array",
+      items: storageCleanupItemSchema,
+      description: "Largest files in the organization ordered by size descending.",
+    },
   },
 };
 
 export const storagePoolOverviewSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
-  required: ["workspace", "licensedSeats", "perSeatBytes", "extraPoolBytes", "poolTotalBytes", "usedBytes", "remainingBytes", "percentUsed", "status", "byApp", "limits", "topUsers", "topDrives", "cleanup"],
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "workspace",
+    "licensedSeats",
+    "perSeatBytes",
+    "extraPoolBytes",
+    "poolTotalBytes",
+    "usedBytes",
+    "remainingBytes",
+    "percentUsed",
+    "status",
+    "byApp",
+    "limits",
+    "topUsers",
+    "topDrives",
+    "cleanup",
+  ],
   properties: {
     workspace: { type: "string", description: "Organization id." },
-    licensedSeats: { type: "integer", minimum: 1, description: "Number of active licensed seats contributing to the pool." },
+    licensedSeats: {
+      type: "integer",
+      minimum: 1,
+      description: "Number of active licensed seats contributing to the pool.",
+    },
     perSeatBytes: { type: "number", minimum: 0, description: "Pooled storage allocation per licensed seat in bytes." },
     extraPoolBytes: { type: "number", minimum: 0, description: "Administrator-configured pool expansion bytes." },
-    poolTotalBytes: { type: "number", minimum: 0, description: "Total organization storage pool capacity in bytes (licensedSeats * perSeatBytes + extraPoolBytes)." },
-    usedBytes: { type: "number", minimum: 0, description: "Total bytes currently used across all apps in the organization." },
-    remainingBytes: { type: "number", minimum: 0, description: "Remaining available bytes in the organization storage pool." },
+    poolTotalBytes: {
+      type: "number",
+      minimum: 0,
+      description: "Total organization storage pool capacity in bytes (licensedSeats * perSeatBytes + extraPoolBytes).",
+    },
+    usedBytes: {
+      type: "number",
+      minimum: 0,
+      description: "Total bytes currently used across all apps in the organization.",
+    },
+    remainingBytes: {
+      type: "number",
+      minimum: 0,
+      description: "Remaining available bytes in the organization storage pool.",
+    },
     percentUsed: { type: "number", minimum: 0, description: "Percentage of the organization pool used." },
-    status: { type: "string", enum: [...storageAlertLevels], description: "Pool alert status (ok, warning, critical or exceeded)." },
+    status: {
+      type: "string",
+      enum: [...storageAlertLevels],
+      description: "Pool alert status (ok, warning, critical or exceeded).",
+    },
     byApp: appBreakdownSchema,
     limits: storageQuotaConfigSchema,
-    topUsers: { type: "array", items: storageUserUsageSchema, description: "Top storage-consuming members in the organization." },
-    topDrives: { type: "array", items: storageDriveUsageSchema, description: "Top storage-consuming shared drives in the organization." },
+    topUsers: {
+      type: "array",
+      items: storageUserUsageSchema,
+      description: "Top storage-consuming members in the organization.",
+    },
+    topDrives: {
+      type: "array",
+      items: storageDriveUsageSchema,
+      description: "Top storage-consuming shared drives in the organization.",
+    },
     cleanup: storageCleanupSummarySchema,
   },
 };
 
 export const storageLimitsViewSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["config", "userLimits", "driveLimits"],
   properties: {
     config: storageQuotaConfigSchema,
     userLimits: { type: "array", items: storageUserLimitSchema, description: "Explicit per-user quota overrides." },
-    driveLimits: { type: "array", items: storageDriveLimitSchema, description: "Explicit per-shared-drive quota limits." },
+    driveLimits: {
+      type: "array",
+      items: storageDriveLimitSchema,
+      description: "Explicit per-shared-drive quota limits.",
+    },
   },
 };
 
 export const personalStorageSummarySchema: JsonSchema = {
-  type: "object", additionalProperties: false,
-  required: ["userId", "usedBytes", "byApp", "limitBytes", "effectiveQuotaBytes", "remainingBytes", "percentUsed", "status", "enforced", "trashedBytes", "orgPool"],
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "userId",
+    "usedBytes",
+    "byApp",
+    "limitBytes",
+    "effectiveQuotaBytes",
+    "remainingBytes",
+    "percentUsed",
+    "status",
+    "enforced",
+    "trashedBytes",
+    "orgPool",
+  ],
   properties: {
     userId: { type: "string", description: "Caller's user id." },
-    usedBytes: { type: "number", minimum: 0, description: "Total personal bytes used by the caller across Drive, Mail, Chat and Meet." },
+    usedBytes: {
+      type: "number",
+      minimum: 0,
+      description: "Total personal bytes used by the caller across Drive, Mail, Chat and Meet.",
+    },
     byApp: appBreakdownSchema,
-    limitBytes: { type: ["number", "null"], minimum: 0, description: "Effective personal quota limit in bytes, or null when sharing the organization pool." },
-    effectiveQuotaBytes: { type: "number", minimum: 0, description: "Concrete effective quota ceiling in bytes (personal limit or organization pool)." },
-    remainingBytes: { type: "number", minimum: 0, description: "Remaining bytes available before hitting the effective quota or pool ceiling." },
+    limitBytes: {
+      type: ["number", "null"],
+      minimum: 0,
+      description: "Effective personal quota limit in bytes, or null when sharing the organization pool.",
+    },
+    effectiveQuotaBytes: {
+      type: "number",
+      minimum: 0,
+      description: "Concrete effective quota ceiling in bytes (personal limit or organization pool).",
+    },
+    remainingBytes: {
+      type: "number",
+      minimum: 0,
+      description: "Remaining bytes available before hitting the effective quota or pool ceiling.",
+    },
     percentUsed: { type: "number", minimum: 0, description: "Percentage of effective quota used." },
     status: { type: "string", enum: [...storageAlertLevels], description: "Caller's current storage alert level." },
     enforced: { type: "boolean", description: "Whether hard upload/write refusal at 100% is enabled." },
-    trashedBytes: { type: "number", minimum: 0, description: "Bytes in the caller's Drive Trash that can be reclaimed." },
+    trashedBytes: {
+      type: "number",
+      minimum: 0,
+      description: "Bytes in the caller's Drive Trash that can be reclaimed.",
+    },
     orgPool: {
-      type: "object", additionalProperties: false,
-      required: ["totalBytes", "usedBytes", "remainingBytes", "percentUsed", "licensedSeats", "perSeatBytes", "extraPoolBytes"],
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "totalBytes",
+        "usedBytes",
+        "remainingBytes",
+        "percentUsed",
+        "licensedSeats",
+        "perSeatBytes",
+        "extraPoolBytes",
+      ],
       properties: {
         totalBytes: { type: "number", minimum: 0, description: "Organization total storage pool in bytes." },
         usedBytes: { type: "number", minimum: 0, description: "Organization total bytes used across all apps." },
@@ -446,76 +640,178 @@ export const personalStorageSummarySchema: JsonSchema = {
 
 export const adminStorageCapabilities = {
   overview: {
-    ...adminCommon, id: "admin.storage.overview", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...adminCommon,
+    id: "admin.storage.overview",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_STORAGE_RESOURCE }],
-    description: "Returns the organization's pooled storage overview: total pool capacity (active licensed seats times per-seat allocation plus expansion), used and remaining bytes, breakdown across Drive, Mail, Chat and Meet, top users, top shared drives, configured limits and cleanup recommendations. For organization administrators.",
+    description:
+      "Returns the organization's pooled storage overview: total pool capacity (active licensed seats times per-seat allocation plus expansion), used and remaining bytes, breakdown across Drive, Mail, Chat and Meet, top users, top shared drives, configured limits and cleanup recommendations. For organization administrators.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: storagePoolOverviewSchema,
   },
   limitsGet: {
-    ...adminCommon, id: "admin.storage.limits.get", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...adminCommon,
+    id: "admin.storage.limits.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_STORAGE_RESOURCE }],
-    description: "Reads the organization's pooled storage configuration (per-seat bytes, expansion bytes, default per-user limit, warning/critical percentages and hard enforcement flag) along with all per-user and per-shared-drive quota overrides. For organization administrators.",
+    description:
+      "Reads the organization's pooled storage configuration (per-seat bytes, expansion bytes, default per-user limit, warning/critical percentages and hard enforcement flag) along with all per-user and per-shared-drive quota overrides. For organization administrators.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: storageLimitsViewSchema,
   },
   limitsSet: {
-    ...adminCommon, id: "admin.storage.limits.set", kind: "command", effect: "write", idempotent: true, audited: true, requires: { scopes: ["write"] },
+    ...adminCommon,
+    id: "admin.storage.limits.set",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    audited: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "set_policy", resource: ADMIN_STORAGE_RESOURCE }],
-    description: "Updates the organization's pooled storage configuration (per-seat allocation, extra pool expansion capacity, default per-user quota, warning/critical thresholds, hard enforcement) and/or sets or clears a per-user or per-shared-drive storage quota override. Publishes admin.storage.limit.changed. For organization administrators.",
+    description:
+      "Updates the organization's pooled storage configuration (per-seat allocation, extra pool expansion capacity, default per-user quota, warning/critical thresholds, hard enforcement) and/or sets or clears a per-user or per-shared-drive storage quota override. Publishes admin.storage.limit.changed. For organization administrators.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        perSeatBytes: { type: "number", minimum: 1, maximum: MAX_STORAGE_BYTES, description: "Pooled storage allocation per active licensed seat in bytes (defaults to 5 TB)." },
-        extraPoolBytes: { type: "number", minimum: 0, maximum: MAX_STORAGE_BYTES, description: "Additional administrator-configured pool expansion bytes added to the organization pool." },
-        defaultUserLimitBytes: { type: ["number", "null"], minimum: 0, maximum: MAX_STORAGE_BYTES, description: "Default per-user storage limit in bytes, or null to allow users to draw directly from the organization pool." },
-        warningPercent: { type: "integer", minimum: 1, maximum: 99, description: "Soft warning threshold percentage (1 to 99, must be less than or equal to criticalPercent)." },
-        criticalPercent: { type: "integer", minimum: 1, maximum: 100, description: "Critical warning threshold percentage (1 to 100)." },
-        enforceHardLimit: { type: "boolean", description: "Whether to refuse new uploads and file writes at 100% usage while always permitting deletions." },
+        perSeatBytes: {
+          type: "number",
+          minimum: 1,
+          maximum: MAX_STORAGE_BYTES,
+          description: "Pooled storage allocation per active licensed seat in bytes (defaults to 5 TB).",
+        },
+        extraPoolBytes: {
+          type: "number",
+          minimum: 0,
+          maximum: MAX_STORAGE_BYTES,
+          description: "Additional administrator-configured pool expansion bytes added to the organization pool.",
+        },
+        defaultUserLimitBytes: {
+          type: ["number", "null"],
+          minimum: 0,
+          maximum: MAX_STORAGE_BYTES,
+          description:
+            "Default per-user storage limit in bytes, or null to allow users to draw directly from the organization pool.",
+        },
+        warningPercent: {
+          type: "integer",
+          minimum: 1,
+          maximum: 99,
+          description: "Soft warning threshold percentage (1 to 99, must be less than or equal to criticalPercent).",
+        },
+        criticalPercent: {
+          type: "integer",
+          minimum: 1,
+          maximum: 100,
+          description: "Critical warning threshold percentage (1 to 100).",
+        },
+        enforceHardLimit: {
+          type: "boolean",
+          description: "Whether to refuse new uploads and file writes at 100% usage while always permitting deletions.",
+        },
         userLimit: {
-          type: "object", additionalProperties: false, required: ["userId", "limitBytes"],
-          description: "Optional per-user quota override to set or clear (pass limitBytes: null to remove the override).",
+          type: "object",
+          additionalProperties: false,
+          required: ["userId", "limitBytes"],
+          description:
+            "Optional per-user quota override to set or clear (pass limitBytes: null to remove the override).",
           properties: {
             userId: { type: "string", minLength: 1, maxLength: 128, description: "Target member user id." },
-            limitBytes: { type: ["number", "null"], minimum: 0, maximum: MAX_STORAGE_BYTES, description: "Per-user limit in bytes, or null to remove the override." },
-            note: { type: "string", maxLength: 240, description: "Optional note explaining the per-user quota override." },
+            limitBytes: {
+              type: ["number", "null"],
+              minimum: 0,
+              maximum: MAX_STORAGE_BYTES,
+              description: "Per-user limit in bytes, or null to remove the override.",
+            },
+            note: {
+              type: "string",
+              maxLength: 240,
+              description: "Optional note explaining the per-user quota override.",
+            },
           },
         },
         driveLimit: {
-          type: "object", additionalProperties: false, required: ["driveId", "limitBytes"],
-          description: "Optional per-shared-drive quota limit to set or clear (pass limitBytes: null to remove the limit).",
+          type: "object",
+          additionalProperties: false,
+          required: ["driveId", "limitBytes"],
+          description:
+            "Optional per-shared-drive quota limit to set or clear (pass limitBytes: null to remove the limit).",
           properties: {
             driveId: { type: "string", minLength: 1, maxLength: 128, description: "Target shared drive id." },
-            limitBytes: { type: ["number", "null"], minimum: 0, maximum: MAX_STORAGE_BYTES, description: "Shared drive quota in bytes, or null to remove the limit." },
+            limitBytes: {
+              type: ["number", "null"],
+              minimum: 0,
+              maximum: MAX_STORAGE_BYTES,
+              description: "Shared drive quota in bytes, or null to remove the limit.",
+            },
             note: { type: "string", maxLength: 240, description: "Optional note explaining the shared drive quota." },
           },
         },
-        expectedWorkspace: { type: "string", minLength: 1, maxLength: 128, description: "The organization shown when the page was loaded." },
+        expectedWorkspace: {
+          type: "string",
+          minLength: 1,
+          maxLength: 128,
+          description: "The organization shown when the page was loaded.",
+        },
       },
     },
     output: storageLimitsViewSchema,
   },
   usersList: {
-    ...adminCommon, id: "admin.storage.users.list", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...adminCommon,
+    id: "admin.storage.users.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_STORAGE_RESOURCE }],
-    description: "Lists members in the organization with their pooled storage consumption broken down by Drive, Mail, Chat and Meet, their effective quota limit, override status and alert state, ordered by highest usage first. For organization administrators.",
+    description:
+      "Lists members in the organization with their pooled storage consumption broken down by Drive, Mail, Chat and Meet, their effective quota limit, override status and alert state, ordered by highest usage first. For organization administrators.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        limit: { type: "integer", minimum: 1, maximum: 500, description: "Maximum number of users to return (defaults to 100)." },
-        query: { type: "string", maxLength: 120, description: "Optional filter matching member name, email or user id." },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 500,
+          description: "Maximum number of users to return (defaults to 100).",
+        },
+        query: {
+          type: "string",
+          maxLength: 120,
+          description: "Optional filter matching member name, email or user id.",
+        },
       },
     },
     output: { type: "array", items: storageUserUsageSchema },
   },
   drivesList: {
-    ...adminCommon, id: "admin.storage.drives.list", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...adminCommon,
+    id: "admin.storage.drives.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_STORAGE_RESOURCE }],
-    description: "Lists shared drives in the organization with their total storage usage, file count, Trash bytes, configured quota limit and alert state, ordered by highest usage first. For organization administrators.",
+    description:
+      "Lists shared drives in the organization with their total storage usage, file count, Trash bytes, configured quota limit and alert state, ordered by highest usage first. For organization administrators.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        limit: { type: "integer", minimum: 1, maximum: 500, description: "Maximum number of shared drives to return (defaults to 100)." },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 500,
+          description: "Maximum number of shared drives to return (defaults to 100).",
+        },
         query: { type: "string", maxLength: 120, description: "Optional filter matching shared drive name or id." },
       },
     },
@@ -535,21 +831,34 @@ export const driveStorageSummaryCapability: CapabilityDefinition = {
   channels: ["http", "mcp", "cli", "automation"],
   requires: { scopes: ["read"] },
   acts: [{ act: "read", resource: DRIVE_STORAGE_RESOURCE }],
-  description: "Returns the caller's personal storage usage broken down by Drive, Mail, Chat and Meet, their effective personal quota or shared organization storage pool capacity, Trash reclaimable bytes, warning or exceeded state and remediation guidance.",
+  description:
+    "Returns the caller's personal storage usage broken down by Drive, Mail, Chat and Meet, their effective personal quota or shared organization storage pool capacity, Trash reclaimable bytes, warning or exceeded state and remediation guidance.",
   input: { type: "object", additionalProperties: false, properties: {} },
   output: personalStorageSummarySchema,
 };
 
 export const storageEvents = {
   limitChanged: {
-    type: "admin.storage.limit.changed", version: 1, resource: ADMIN_STORAGE_RESOURCE,
-    description: "An administrator updated the organization's pooled storage capacity, default quota, thresholds or a per-user/per-shared-drive limit.",
+    type: "admin.storage.limit.changed",
+    version: 1,
+    resource: ADMIN_STORAGE_RESOURCE,
+    description:
+      "An administrator updated the organization's pooled storage capacity, default quota, thresholds or a per-user/per-shared-drive limit.",
     data: {
-      type: "object", additionalProperties: false, required: ["scope", "targetId", "perSeatBytes", "extraPoolBytes", "enforceHardLimit"],
+      type: "object",
+      additionalProperties: false,
+      required: ["scope", "targetId", "perSeatBytes", "extraPoolBytes", "enforceHardLimit"],
       properties: {
-        scope: { type: "string", enum: [...storageScopes], description: "Which storage scope changed: organization, user or drive." },
+        scope: {
+          type: "string",
+          enum: [...storageScopes],
+          description: "Which storage scope changed: organization, user or drive.",
+        },
         targetId: { type: "string", description: "Workspace id, user id or shared drive id whose quota changed." },
-        limitBytes: { type: ["number", "null"], description: "New limit in bytes when a user, drive or default user limit changed." },
+        limitBytes: {
+          type: ["number", "null"],
+          description: "New limit in bytes when a user, drive or default user limit changed.",
+        },
         perSeatBytes: { type: "number", minimum: 0, description: "Current per-seat allocation in bytes." },
         extraPoolBytes: { type: "number", minimum: 0, description: "Current pool expansion capacity in bytes." },
         enforceHardLimit: { type: "boolean", description: "Whether hard quota enforcement at 100% is active." },
@@ -557,12 +866,21 @@ export const storageEvents = {
     },
   },
   thresholdReached: {
-    type: "admin.storage.threshold.reached", version: 1, resource: ADMIN_STORAGE_RESOURCE,
-    description: "An organization pool, member or shared drive reached a storage warning, critical or exceeded threshold.",
+    type: "admin.storage.threshold.reached",
+    version: 1,
+    resource: ADMIN_STORAGE_RESOURCE,
+    description:
+      "An organization pool, member or shared drive reached a storage warning, critical or exceeded threshold.",
     data: {
-      type: "object", additionalProperties: false, required: ["scope", "targetId", "level", "usedBytes", "limitBytes", "percentUsed"],
+      type: "object",
+      additionalProperties: false,
+      required: ["scope", "targetId", "level", "usedBytes", "limitBytes", "percentUsed"],
       properties: {
-        scope: { type: "string", enum: [...storageScopes], description: "Scope that crossed a threshold: organization, user or drive." },
+        scope: {
+          type: "string",
+          enum: [...storageScopes],
+          description: "Scope that crossed a threshold: organization, user or drive.",
+        },
         targetId: { type: "string", description: "Workspace id, user id or shared drive id." },
         level: { type: "string", enum: ["warning", "critical", "exceeded"], description: "Threshold level reached." },
         usedBytes: { type: "number", minimum: 0, description: "Current or projected bytes used." },

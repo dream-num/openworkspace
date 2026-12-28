@@ -42,7 +42,8 @@ export default {
   "drive.setup.samplesCreate": "샘플 파일 만들기",
   "drive.setup.samplesCreating": "파일 만드는 중…",
   "drive.setup.sampleGuide": "시작 가이드 문서",
-  "drive.setup.sampleSnapshot": "이 체크리스트는 스냅샷입니다. 이 서버에서는 업데이트 저장 시 누가 볼 수 있는지 확인할 수 없습니다.",
+  "drive.setup.sampleSnapshot":
+    "이 체크리스트는 스냅샷입니다. 이 서버에서는 업데이트 저장 시 누가 볼 수 있는지 확인할 수 없습니다.",
   "drive.setup.samplePaused": "이 체크리스트의 자동 업데이트가 일시중지되었습니다.",
   "drive.setup.sampleAdminSteps": "관리자 페이지에서 현재 단계 확인",
   "drive.setup.sampleChecklist": "설정 체크리스트 시트",
@@ -69,7 +70,8 @@ export default {
   "drive.adminFiles.choosePerson": "사용자 선택",
   "drive.adminFiles.created": "생성일",
   "drive.adminFiles.details": "파일 정보",
-  "drive.adminFiles.detailsLead": "파일 정보와 액세스 권한이 있는 사용자를 표시합니다. 내용은 표시되지 않으며 파일을 관리해도 액세스 권한이 부여되지 않습니다.",
+  "drive.adminFiles.detailsLead":
+    "파일 정보와 액세스 권한이 있는 사용자를 표시합니다. 내용은 표시되지 않으며 파일을 관리해도 액세스 권한이 부여되지 않습니다.",
   "drive.adminFiles.everyone": "조직 내 모든 사용자",
   "drive.adminFiles.excludedBy.drive": "공유 드라이브에서 허용되지 않음",
   "drive.adminFiles.excludedBy.folder": "폴더에서 허용되지 않음",
@@ -81,7 +83,8 @@ export default {
   "drive.adminFiles.from.policy": "조직 정책",
   "drive.adminFiles.fromFolder": "상위 폴더",
   "drive.adminFiles.inTrash": "휴지통에 있음",
-  "drive.adminFiles.lead": "소유자에 관계없이 조직의 모든 파일, 폴더, 공유 드라이브를 찾을 수 있습니다. 항목을 열지 않고도 액세스 권한이 있는 사용자와 설정을 확인하고 설정을 변경하거나 잠글 수 있으며, 액세스 권한을 삭제하고 소유권을 이전할 수 있습니다. 조회 및 변경 내용은 감사 로그에 기록됩니다.",
+  "drive.adminFiles.lead":
+    "소유자에 관계없이 조직의 모든 파일, 폴더, 공유 드라이브를 찾을 수 있습니다. 항목을 열지 않고도 액세스 권한이 있는 사용자와 설정을 확인하고 설정을 변경하거나 잠글 수 있으며, 액세스 권한을 삭제하고 소유권을 이전할 수 있습니다. 조회 및 변경 내용은 감사 로그에 기록됩니다.",
   "drive.adminFiles.location": "위치",
   "drive.adminFiles.lock": "잠금",
   "drive.adminFiles.lockName": "{setting} 잠금",
@@ -118,7 +121,8 @@ export default {
   "drive.adminFiles.top": "소유자 파일의 최상위",
   "drive.adminFiles.transfer": "소유권 이전",
   "drive.adminFiles.transferButton": "이전",
-  "drive.adminFiles.transferLead": "소유자가 퇴사했거나 연락이 닿지 않는 파일에 사용합니다. 새 소유자에게 파일이 이전되며 이전 소유자도 조직에 속한 동안 수정할 수 있습니다. 폴더 안의 항목은 소유자가 바뀌지 않습니다.",
+  "drive.adminFiles.transferLead":
+    "소유자가 퇴사했거나 연락이 닿지 않는 파일에 사용합니다. 새 소유자에게 파일이 이전되며 이전 소유자도 조직에 속한 동안 수정할 수 있습니다. 폴더 안의 항목은 소유자가 바뀌지 않습니다.",
   "drive.adminFiles.type": "유형",
   "drive.adminFiles.unlock": "잠금 해제",
   "drive.adminFiles.value": "허용 대상",
@@ -160,7 +164,8 @@ export default {
   "drive.filterDrivesByName": "이름으로 필터링",
   "drive.fileUpload": "파일 업로드",
   "drive.fileUploaded": "파일을 업로드했습니다",
-  "drive.filesAreStoredInThisBrowser": "파일은 이 브라우저에 저장되며, 브라우저가 이 사이트에 허용한 용량까지만 저장할 수 있습니다.",
+  "drive.filesAreStoredInThisBrowser":
+    "파일은 이 브라우저에 저장되며, 브라우저가 이 사이트에 허용한 용량까지만 저장할 수 있습니다.",
   "drive.filesOthersShareAppearHere": "다른 사람이 나와 공유한 파일과 폴더가 여기에 표시됩니다.",
   "drive.filesUploaded": "파일 {count, number}개를 업로드했습니다",
   "drive.folder": "폴더",
@@ -252,7 +257,8 @@ export default {
   "drive.askAccess.nothing": "여기에는 액세스를 요청할 파일이 없습니다.",
   "drive.askAccess.already": "이미 액세스 권한이 있습니다. 페이지를 새로고침하여 여세요.",
   "drive.askAccess.failed": "요청하지 못했습니다. 다시 시도하세요.",
-  "drive.sharingNeedsTheServer": "공유하려면 워크스페이스 서버가 필요합니다. 이 브라우저에 저장한 파일은 본인만 사용할 수 있습니다.",
+  "drive.sharingNeedsTheServer":
+    "공유하려면 워크스페이스 서버가 필요합니다. 이 브라우저에 저장한 파일은 본인만 사용할 수 있습니다.",
   "drive.notificationSettings": "알림 설정",
   "drive.notificationSettingsSaved": "알림 설정이 저장되었습니다",
   "drive.someoneElse": "다른 사용자",
@@ -261,7 +267,8 @@ export default {
   "drive.startTheWorkspaceServerPnpmServe": "사용하려면 워크스페이스 서버를 시작하세요(pnpm serve)",
   "drive.storageUsed": "{quota} 중 {used} 사용",
   "drive.suggestedFiles": "추천 파일",
-  "drive.thePreviewShowsTheBeginningOf": "미리보기에는 파일의 시작 부분만 표시됩니다. 나머지 내용을 보려면 다운로드하세요.",
+  "drive.thePreviewShowsTheBeginningOf":
+    "미리보기에는 파일의 시작 부분만 표시됩니다. 나머지 내용을 보려면 다운로드하세요.",
   "drive.thisFileHasNoSavedContent": "파일에 저장된 내용이 없습니다. 먼저 한 번 열어 주세요.",
   "drive.thisYear": "올해({year}년)",
   "drive.today": "오늘",
@@ -323,7 +330,8 @@ export default {
   "drive.protected": "보호됨. 승인된 브라우저에서만 열 수 있습니다.",
   "drive.askForThisBrowser": "이 브라우저에서 열기 요청",
   "drive.protected.title": "보호된 파일",
-  "drive.protected.lead": "보호된 공유 드라이브, 폴더 또는 파일의 콘텐츠는 승인자가 허용한 브라우저에서만 열 수 있습니다. 보안 키 또는 기기 잠금으로 주기적으로 재인증해야 합니다. 앱, 에이전트, 명령줄에서는 콘텐츠에 액세스할 수 없지만 목록에는 이름이 표시됩니다.",
+  "drive.protected.lead":
+    "보호된 공유 드라이브, 폴더 또는 파일의 콘텐츠는 승인자가 허용한 브라우저에서만 열 수 있습니다. 보안 키 또는 기기 잠금으로 주기적으로 재인증해야 합니다. 앱, 에이전트, 명령줄에서는 콘텐츠에 액세스할 수 없지만 목록에는 이름이 표시됩니다.",
   "drive.protected.places": "보호된 위치",
   "drive.protected.place": "공유 드라이브, 폴더 또는 스프레드시트",
   "drive.protected.choose": "선택…",
@@ -389,7 +397,8 @@ export default {
   "drive.labels.fieldType.date": "날짜",
   "drive.labels.fieldType.boolean": "예 / 아니요",
   "drive.labels.admin.title": "분류 라벨",
-  "drive.labels.admin.lead": "멤버가 드라이브 파일에 추가하고 필터링할 수 있도록 조직의 라벨과 유형별 필드를 정의하세요.",
+  "drive.labels.admin.lead":
+    "멤버가 드라이브 파일에 추가하고 필터링할 수 있도록 조직의 라벨과 유형별 필드를 정의하세요.",
   "drive.labels.admin.createHeading": "새 분류 라벨",
   "drive.labels.admin.editHeading": "분류 라벨 수정",
   "drive.labels.admin.name": "라벨 이름",
@@ -466,7 +475,8 @@ export default {
   "drive.space.nothing": "현재 파일이 모든 이미지를 사용 중이므로 확보된 공간이 없습니다.",
   "drive.space.confirmTitle": "{size}를 확보할까요?",
   "drive.space.confirmCurrent": "현재 콘텐츠는 그대로 유지됩니다.",
-  "drive.space.confirmVersions": "이 이미지는 이전 버전에서 삭제된 것으로 표시됩니다. 이전 버전을 복원하거나 삭제를 실행 취소하거나 전에 잘라낸 이미지를 붙여넣어도 마찬가지입니다.",
+  "drive.space.confirmVersions":
+    "이 이미지는 이전 버전에서 삭제된 것으로 표시됩니다. 이전 버전을 복원하거나 삭제를 실행 취소하거나 전에 잘라낸 이미지를 붙여넣어도 마찬가지입니다.",
   "drive.space.confirmForGood": "이 작업은 실행 취소할 수 없습니다.",
   "drive.approvals.heading": "승인 및 버전 기록",
   "drive.approvals.requestAction": "승인 요청",
@@ -579,7 +589,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "승인자로 추가할 사용자 검색…",
   "drive.teamDrives.governance.removeApprover": "승인자에서 {name}님 삭제",
   "drive.teamDrives.governance.requiredApprovals": "필요한 승인 수(N)",
-  "drive.teamDrives.governance.accessQuorumHint": "{count, plural, other {자격을 갖춘 승인자 #명}}이 각각 승인하면 액세스할 수 있습니다.",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "{count, plural, other {자격을 갖춘 승인자 #명}}이 각각 승인하면 액세스할 수 있습니다.",
   "drive.teamDrives.governance.allowCrossDepartment": "부서 간 액세스 요청 허용",
   "drive.teamDrives.governance.allowCrossOrganization": "조직 간 액세스 요청 허용",
   "drive.teamDrives.governance.crossOrgGuestsHint": "‘조직 게스트 허용’도 사용 설정해야 합니다.",
@@ -587,7 +598,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "멤버가 게시할 초안을 제출하도록 허용",
   "drive.teamDrives.governance.publishApproverSource": "게시 승인자 출처",
   "drive.teamDrives.governance.publishRequiredApprovals": "게시 시 필요한 승인 수(N)",
-  "drive.teamDrives.governance.publishQuorumHint": "{count, plural, other {자격을 갖춘 승인자 #명}}이 각각 승인하면 이 공유 드라이브에 파일이 게시됩니다.",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "{count, plural, other {자격을 갖춘 승인자 #명}}이 각각 승인하면 이 공유 드라이브에 파일이 게시됩니다.",
   "drive.teamDrives.governance.defaultLabel": "기본 분류 라벨",
   "drive.teamDrives.governance.defaultLabelNone": "없음",
   "drive.teamDrives.governance.lockOnPublish": "게시한 파일을 읽기 전용으로 자동 잠금",
@@ -614,9 +626,11 @@ export default {
   "drive.publish.viewRequest": "승인 요청 보기",
   "drive.publish.errorSelectDrive": "제출하기 전에 대상 공유 드라이브를 선택하세요.",
   "drive.aiDisclosure.containsAi": "AI 생성 콘텐츠 포함",
-  "drive.aiDisclosure.means": "이 파일에는 AI 생성 콘텐츠의 출처를 나타내는 C2PA 또는 GB 45438 메타데이터가 포함되어 있습니다.",
+  "drive.aiDisclosure.means":
+    "이 파일에는 AI 생성 콘텐츠의 출처를 나타내는 C2PA 또는 GB 45438 메타데이터가 포함되어 있습니다.",
   "drive.preview.originalBadge": "{format} · 원본 · 읽기 전용",
-  "drive.preview.originalTooltip": "원본 파일의 읽기 전용 미리보기입니다. 수정하면 원본은 그대로 두고 공동작업용 사본을 만듭니다.",
+  "drive.preview.originalTooltip":
+    "원본 파일의 읽기 전용 미리보기입니다. 수정하면 원본은 그대로 두고 공동작업용 사본을 만듭니다.",
   "drive.preview.edit": "수정",
   "drive.preview.editWithApp": "{app}에서 수정",
   "drive.preview.editOptions": "다른 편집 앱",
@@ -627,7 +641,8 @@ export default {
   "drive.preview.openOriginal": "원본 미리보기(읽기 전용)",
   "drive.preview.editAsCopy": "{app}에서 수정(사본 만들기)",
   "drive.copyDialog.title": "수정 가능한 사본을 만들까요?",
-  "drive.copyDialog.body": "원본 파일 ‘{name}’은 그대로 유지됩니다. 새 탭에서 {app} 앱으로 편집 가능한 사본이 열립니다.",
+  "drive.copyDialog.body":
+    "원본 파일 ‘{name}’은 그대로 유지됩니다. 새 탭에서 {app} 앱으로 편집 가능한 사본이 열립니다.",
   "drive.copyDialog.nameLabel": "사본 이름",
   "drive.copyDialog.appLabel": "연결 앱",
   "drive.copyDialog.confirm": "사본 만들기 및 수정",
@@ -708,14 +723,17 @@ export default {
   "drive.desk.sample.launch": "출시 발표 자료",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.report": "부하 테스트 보고서",
-  "drive.desk.sample.reportText": "초당 1,240건의 요청을 안정적으로 처리하며, 이전 버전보다 18% 높습니다.\n결과\n계획대로 확대 공개할 수 있습니다. 최대 부하 시 연결의 81%가 사용되었습니다.",
+  "drive.desk.sample.reportText":
+    "초당 1,240건의 요청을 안정적으로 처리하며, 이전 버전보다 18% 높습니다.\n결과\n계획대로 확대 공개할 수 있습니다. 최대 부하 시 연결의 81%가 사용되었습니다.",
   "drive.desk.sample.scope": "출시 범위",
-  "drive.desk.sample.scopeText": "이번 출시에는 세 가지가 담깁니다. 나머지는 1월로 옮깁니다.\n포함 항목\n결제: 세 가지 결제 방식이 모두 작동하며, 환불 페이지 문구만 남았습니다.\n홈페이지: 제목은 확정되었고, 이미지는 디자인을 기다립니다.\n오프라인 캐시: 느린 네트워크에서 4.2초에서 줄어든 1.1초 만에 열립니다.",
+  "drive.desk.sample.scopeText":
+    "이번 출시에는 세 가지가 담깁니다. 나머지는 1월로 옮깁니다.\n포함 항목\n결제: 세 가지 결제 방식이 모두 작동하며, 환불 페이지 문구만 남았습니다.\n홈페이지: 제목은 확정되었고, 이미지는 디자인을 기다립니다.\n오프라인 캐시: 느린 네트워크에서 4.2초에서 줄어든 1.1초 만에 열립니다.",
   "drive.desk.sample.suppliers": "공급업체",
   "drive.desk.sample.walk": "홈페이지 둘러보기",
   "drive.desk.star": "{name}에 별표 표시",
   "drive.desk.unstar": "{name}의 별표 삭제",
-  "drive.widget.recent.description": "이어서 작업할 파일이나 최근에 작업한 파일을 페이지 형태로 보여 주며, 열기, 별표 표시, 이름 바꾸기를 할 수 있습니다.",
+  "drive.widget.recent.description":
+    "이어서 작업할 파일이나 최근에 작업한 파일을 페이지 형태로 보여 주며, 열기, 별표 표시, 이름 바꾸기를 할 수 있습니다.",
   "drive.widget.recent.label": "최근 파일",
   "drive.public.readOnly": "공개 텍스트 보기 · 읽기 전용",
   "drive.public.limited": "시도 횟수가 너무 많습니다. 나중에 다시 시도하세요.",
@@ -729,5 +747,5 @@ export default {
   "drive.adminFiles.setting.download": "다운로드",
   "drive.adminFiles.setting.export": "내보내기",
   "drive.adminFiles.setting.print": "인쇄",
-  "drive.adminFiles.setting.duplicate": "사본 만들기"
+  "drive.adminFiles.setting.duplicate": "사본 만들기",
 };

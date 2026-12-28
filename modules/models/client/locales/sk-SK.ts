@@ -1,21 +1,28 @@
 export default {
   "models.connections.start": "Nastaviť AI",
   "models.connections.verify": "Pripojiť a pokračovať",
-  "models.connections.guide": "Požiadame model o krátky pozdrav a pripojenie uložíme, len ak odpovie. Potom vyberiete funkcie, ktoré chcete zapnúť.",
-  "models.connections.startHint": "Nastavte AI, otestujte poskytovateľa, skontrolujte navrhované modely a vyberte funkcie.",
-  "models.connections.testHint": "Otestujte pripojenie a načítajte modely. Potom otvorte rýchle nastavenie a vyberte modely a funkcie.",
+  "models.connections.guide":
+    "Požiadame model o krátky pozdrav a pripojenie uložíme, len ak odpovie. Potom vyberiete funkcie, ktoré chcete zapnúť.",
+  "models.connections.startHint":
+    "Nastavte AI, otestujte poskytovateľa, skontrolujte navrhované modely a vyberte funkcie.",
+  "models.connections.testHint":
+    "Otestujte pripojenie a načítajte modely. Potom otvorte rýchle nastavenie a vyberte modely a funkcie.",
   "models.tab.advanced": "Rozšírené nastavenia",
-  "models.usage.noPrice": "Pri niektorých volaniach chýba odhad nákladov. V časti Modely nastavte vstupné a výstupné ceny za milión tokenov na odhad budúcich nákladov.",
+  "models.usage.noPrice":
+    "Pri niektorých volaniach chýba odhad nákladov. V časti Modely nastavte vstupné a výstupné ceny za milión tokenov na odhad budúcich nákladov.",
   "models.usage.noMatch": "Týmto filtrom nezodpovedá žiadne volanie.",
-  "models.usage.firstCall": "Testy pripojenia a uvítacie správy pri nastavovaní sa nezapočítavajú. Zapnite a použite funkciu AI a tu uvidíte jej volania.",
-  "models.setup.suggested": "Hlavný model odpovedá na otázky. Môžete ponechať navrhované modely a potom vybrať funkcie, ktoré chcete zapnúť.",
+  "models.usage.firstCall":
+    "Testy pripojenia a uvítacie správy pri nastavovaní sa nezapočítavajú. Zapnite a použite funkciu AI a tu uvidíte jej volania.",
+  "models.setup.suggested":
+    "Hlavný model odpovedá na otázky. Môžete ponechať navrhované modely a potom vybrať funkcie, ktoré chcete zapnúť.",
   "models.setup.otherRoles": "Rozšírené nastavenia (počet pridelených ďalších rolí: {count})",
   "models.setup.chooseMain": "Pokračujte výberom hlavného modelu.",
   "models.setup.customize": "Vybrať funkcie ručne",
   "models.setup.tryAssistant": "Vyskúšať Copilot",
   "models.setup.noCompatible": "Nie je dostupný žiadny kompatibilný model",
   "models.setup.chooseRole": "Vyberte aspoň jeden model a zobrazia sa funkcie, ktoré môžete zapnúť.",
-  "models.setup.enabled": "Počet zapnutých funkcií AI: {count}. Po použití funkcie sa jej volania zobrazia v časti Využitie.",
+  "models.setup.enabled":
+    "Počet zapnutých funkcií AI: {count}. Po použití funkcie sa jej volania zobrazia v časti Využitie.",
   "models.actions": "Akcie",
   "models.admin.models.ai.name": "Modely a pravidlá AI",
   "models.admin.models.disclosure.name": "Označovanie obsahu AI",
@@ -23,13 +30,18 @@ export default {
   "models.admin.preset.google.model.gemini-3.1-flash-tts-preview.note": "Ukážka Gemini 3.1 Flash TTS",
   "models.admin.preset.google.model.gemini-3.8-flash-lite-tts.note": "Cenovo výhodná reč s nízkou latenciou",
   "models.admin.preset.google.model.gemini-3.8-flash-tts.note": "Viacjazyčná reč v štúdiovej kvalite",
-  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note": "Rýchle ASR v čínštine a angličtine (SiliconFlow / FunASR)",
-  "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note": "Ovládateľná syntéza reči (TTS) kompatibilná s OpenAI",
-  "models.admin.preset.openai-compatible.model.kokoro.note": "Kokoro TTS s otvorenými váhami (Speaches / Kokoro-FastAPI)",
-  "models.admin.preset.openai-compatible.model.tts-1-hd.note": "Vysokokvalitná syntéza reči (TTS) kompatibilná s OpenAI",
+  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
+    "Rýchle ASR v čínštine a angličtine (SiliconFlow / FunASR)",
+  "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note":
+    "Ovládateľná syntéza reči (TTS) kompatibilná s OpenAI",
+  "models.admin.preset.openai-compatible.model.kokoro.note":
+    "Kokoro TTS s otvorenými váhami (Speaches / Kokoro-FastAPI)",
+  "models.admin.preset.openai-compatible.model.tts-1-hd.note":
+    "Vysokokvalitná syntéza reči (TTS) kompatibilná s OpenAI",
   "models.admin.preset.openai-compatible.model.tts-1.note": "Štandardná syntéza reči (TTS) kompatibilná s OpenAI",
   "models.admin.preset.openai-compatible.model.whisper-1.note": "Štandardný Whisper kompatibilný s OpenAI",
-  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note": "Rýchly viacjazyčný Whisper (Groq / vLLM / SiliconFlow)",
+  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note":
+    "Rýchly viacjazyčný Whisper (Groq / vLLM / SiliconFlow)",
   "models.admin.preset.openai-compatible.model.whisper-large-v3.note": "Vysoko presný viacjazyčný Whisper",
   "models.admin.preset.openai.model.gpt-4o-mini-transcribe.note": "Rýchly, presný a lacný",
   "models.admin.preset.openai.model.gpt-4o-mini-tts.note": "Prirodzená, nastaviteľná reč s nízkymi nákladmi",
@@ -41,7 +53,8 @@ export default {
   "models.admin.preset.openrouter.model.elevenlabs.eleven-v4-turbo.note": "ElevenLabs v4 Turbo, výrazný prejav",
   "models.admin.preset.openrouter.model.fish-audio.s3-pro.note": "Fish Audio S3 Pro, čínština a angličtina",
   "models.admin.preset.openrouter.model.google.gemini-3.1-flash-tts-preview.note": "Ukážka Gemini 3.1 Flash TTS",
-  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note": "Gemini 3.8 Flash-Lite TTS s nízkou latenciou",
+  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note":
+    "Gemini 3.8 Flash-Lite TTS s nízkou latenciou",
   "models.admin.preset.openrouter.model.google.gemini-3.8-flash-tts.note": "Viacjazyčný Gemini 3.8 Flash TTS",
   "models.admin.preset.openrouter.model.microsoft.mai-voice-2.1-flash.note": "Microsoft MAI-Voice 2.1 Flash",
   "models.admin.preset.openrouter.model.openai.gpt-4o-mini-transcribe.note": "Rýchly, presný a lacný",
@@ -66,111 +79,158 @@ export default {
   "models.admin.preset.self-hosted.model.whisper-large-v3.note": "Vysoko presný viacjazyčný Whisper",
   "models.admin.use.approvals.design.description": "Navrhuje zmeny krokov a polí schvaľovania na kontrolu.",
   "models.admin.use.approvals.design.label": "Návrhár schvaľovania",
-  "models.admin.use.automation.document.description": "Napíše dokument podľa pokynov kroku a hodnôt predchádzajúcich krokov. Krok ho uloží ako nový súbor na Disku vlastníka.",
+  "models.admin.use.automation.document.description":
+    "Napíše dokument podľa pokynov kroku a hodnôt predchádzajúcich krokov. Krok ho uloží ako nový súbor na Disku vlastníka.",
   "models.admin.use.automation.document.label": "Dokumenty napísané tokmi",
-  "models.admin.use.automation.draft.description": "Podľa cieľa a dostupného katalógu navrhne tok alebo odporučí krok. Používateľ si vyberie, čo ponechať.",
+  "models.admin.use.automation.draft.description":
+    "Podľa cieľa a dostupného katalógu navrhne tok alebo odporučí krok. Používateľ si vyberie, čo ponechať.",
   "models.admin.use.automation.draft.label": "Tvorba postupov z opisu",
-  "models.admin.use.automation.research.description": "Napíše správu k otázke kroku z pasáží znalostí pracovného priestoru, ktoré môže čítať vlastník toku.",
+  "models.admin.use.automation.research.description":
+    "Napíše správu k otázke kroku z pasáží znalostí pracovného priestoru, ktoré môže čítať vlastník toku.",
   "models.admin.use.automation.research.label": "Prieskum v postupoch",
-  "models.admin.use.automation.step.description": "Vykoná kroky Opýtať sa, Extrahovať, Zhrnúť, Klasifikovať, Napísať a Rozhodnúť podľa pokynov kroku a údajov toku, napríklad textu e-mailu.",
+  "models.admin.use.automation.step.description":
+    "Vykoná kroky Opýtať sa, Extrahovať, Zhrnúť, Klasifikovať, Napísať a Rozhodnúť podľa pokynov kroku a údajov toku, napríklad textu e-mailu.",
   "models.admin.use.automation.step.label": "Kroky AI v postupoch",
-  "models.admin.use.calendar.scheduling.description": "Odporúča časy, miestnosti a návrhy stretnutí podľa spoločných voľných termínov, pracovných hodín a miest účastníkov.",
+  "models.admin.use.calendar.scheduling.description":
+    "Odporúča časy, miestnosti a návrhy stretnutí podľa spoločných voľných termínov, pracovných hodín a miest účastníkov.",
   "models.admin.use.calendar.scheduling.label": "Návrhy plánovania v kalendári",
-  "models.admin.use.chat.catchUp.description": "Súkromne zhrnie neprečítané správy v priestore, ku ktorým má čitateľ prístup, a ku každému bodu uvedie zdrojové správy.",
+  "models.admin.use.chat.catchUp.description":
+    "Súkromne zhrnie neprečítané správy v priestore, ku ktorým má čitateľ prístup, a ku každému bodu uvedie zdrojové správy.",
   "models.admin.use.chat.catchUp.label": "Súhrn neprečítaných správ v čete",
-  "models.admin.use.chat.spaceAsync.description": "Zhrnie anonymné písomné odpovede v prieskumoch a hlásenia z denných porád v priestore četu. Hlasovania aj prieskumy fungujú bez modelu.",
+  "models.admin.use.chat.spaceAsync.description":
+    "Zhrnie anonymné písomné odpovede v prieskumoch a hlásenia z denných porád v priestore četu. Hlasovania aj prieskumy fungujú bez modelu.",
   "models.admin.use.chat.spaceAsync.label": "Prieskumy a krátke porady agenta priestoru",
-  "models.admin.use.chat.spaceSummaries.description": "Pre agenta priestoru tvorí a zverejňuje denné či týždenné súhrny a závery vyriešených vlákien len zo správ dostupných všetkým. Osobné súhrny rešpektujú práva každého člena.",
+  "models.admin.use.chat.spaceSummaries.description":
+    "Pre agenta priestoru tvorí a zverejňuje denné či týždenné súhrny a závery vyriešených vlákien len zo správ dostupných všetkým. Osobné súhrny rešpektujú práva každého člena.",
   "models.admin.use.chat.spaceSummaries.label": "Súhrny agenta priestoru",
-  "models.admin.use.chat.spaceTodos.description": "Rozpozná osobné záväzky v správach priestoru četu, aby jeho agent mohol navrhnúť úlohy zodpovedným osobám na potvrdenie.",
+  "models.admin.use.chat.spaceTodos.description":
+    "Rozpozná osobné záväzky v správach priestoru četu, aby jeho agent mohol navrhnúť úlohy zodpovedným osobám na potvrdenie.",
   "models.admin.use.chat.spaceTodos.label": "Úlohy agenta priestoru",
-  "models.admin.use.chat.voice.description": "Prepisuje reč do poľa četu, pri podpore streamovania v reálnom čase. Text odošle ako bežnú správu a zvuk neuchováva.",
+  "models.admin.use.chat.voice.description":
+    "Prepisuje reč do poľa četu, pri podpore streamovania v reálnom čase. Text odošle ako bežnú správu a zvuk neuchováva.",
   "models.admin.use.chat.voice.label": "Hlasový vstup v čete",
-  "models.admin.use.chat.voiceMessage.description": "Po odoslaní prepíše hlasovú správu na pozadí. Prepis sa stane textom správy, ktorý možno otvoriť a vyhľadať.",
+  "models.admin.use.chat.voiceMessage.description":
+    "Po odoslaní prepíše hlasovú správu na pozadí. Prepis sa stane textom správy, ktorý možno otvoriť a vyhľadať.",
   "models.admin.use.chat.voiceMessage.label": "Prepisy hlasových správ v čete",
-  "models.admin.use.copilot.autonomous.description": "Agent pracovného priestoru koná samostatne v mene používateľa podľa plánu v pracovnom čase a pri dôležitých udalostiach. Používa funkcie priestoru v súlade so svojimi pravidlami.",
+  "models.admin.use.copilot.autonomous.description":
+    "Agent pracovného priestoru koná samostatne v mene používateľa podľa plánu v pracovnom čase a pri dôležitých udalostiach. Používa funkcie priestoru v súlade so svojimi pravidlami.",
   "models.admin.use.copilot.autonomous.label": "Samostatná práca agenta pracovného priestoru",
-  "models.admin.use.copilot.callHost.description": "Riadi prejav agenta počas živého hovoru len s využitím zdrojov dostupných všetkým a úkonov zverených hostiteľom.",
+  "models.admin.use.copilot.callHost.description":
+    "Riadi prejav agenta počas živého hovoru len s využitím zdrojov dostupných všetkým a úkonov zverených hostiteľom.",
   "models.admin.use.copilot.callHost.label": "Agent moderujúci hovor",
-  "models.admin.use.copilot.callTurn.description": "Rozhodne, či má agent moderujúci hovor reagovať na poznámku bez adresáta, aby sa hlavný model spustil len v prípade potreby.",
+  "models.admin.use.copilot.callTurn.description":
+    "Rozhodne, či má agent moderujúci hovor reagovať na poznámku bez adresáta, aby sa hlavný model spustil len v prípade potreby.",
   "models.admin.use.copilot.callTurn.label": "Rozhodnutie o vstupe moderátora do hovoru",
-  "models.admin.use.copilot.chat.description": "Odpovedá na paneli Copilot a ako asistent koná v mene používateľa pomocou funkcií pracovného priestoru.",
+  "models.admin.use.copilot.chat.description":
+    "Odpovedá na paneli Copilot a ako asistent koná v mene používateľa pomocou funkcií pracovného priestoru.",
   "models.admin.use.copilot.chat.label": "Konverzácie v nástroji Copilot",
-  "models.admin.use.copilot.image.description": "Vytvára a upravuje obrázky podľa výziev v nástroji Copilot pomocou štandardného obrazového modelu organizácie.",
+  "models.admin.use.copilot.image.description":
+    "Vytvára a upravuje obrázky podľa výziev v nástroji Copilot pomocou štandardného obrazového modelu organizácie.",
   "models.admin.use.copilot.image.label": "Tvorba obrázkov v Copilot",
-  "models.admin.use.copilot.speech.description": "Na požiadanie prečíta odpoveď nástroja Copilot. Dostane len text bez volaní nástrojov a výsledkov. Zvuk neuchováva. Bez modelu použije hlas zariadenia, ak organizácia povoľuje miestne nástroje syntézy.",
+  "models.admin.use.copilot.speech.description":
+    "Na požiadanie prečíta odpoveď nástroja Copilot. Dostane len text bez volaní nástrojov a výsledkov. Zvuk neuchováva. Bez modelu použije hlas zariadenia, ak organizácia povoľuje miestne nástroje syntézy.",
   "models.admin.use.copilot.speech.label": "Čítanie odpovedí Copilot nahlas",
-  "models.admin.use.copilot.triage.description": "Triedi zmeny týkajúce sa používateľa od poslednej kontroly a hlavný model volá len vtedy, keď agent musí konať.",
+  "models.admin.use.copilot.triage.description":
+    "Triedi zmeny týkajúce sa používateľa od poslednej kontroly a hlavný model volá len vtedy, keď agent musí konať.",
   "models.admin.use.copilot.triage.label": "Triedenie zmien agentom pracovného priestoru",
-  "models.admin.use.copilot.voice.description": "Premení reč na výzvu v poli Copilot, pri podpore streamovania v reálnom čase. Text odošle ako správu používateľa a zvuk neuchováva.",
+  "models.admin.use.copilot.voice.description":
+    "Premení reč na výzvu v poli Copilot, pri podpore streamovania v reálnom čase. Text odošle ako správu používateľa a zvuk neuchováva.",
   "models.admin.use.copilot.voice.label": "Hlasový vstup pre Copilot",
-  "models.admin.use.drive.ai.description": "Odpovedá na otázky o PDF s odkazmi na strany a navrhuje usporiadanie súborov na Disku pomocou priečinkov a štítkov.",
+  "models.admin.use.drive.ai.description":
+    "Odpovedá na otázky o PDF s odkazmi na strany a navrhuje usporiadanie súborov na Disku pomocou priečinkov a štítkov.",
   "models.admin.use.drive.ai.label": "Asistent AI pre Disk",
   "models.admin.use.drive.speech.description": "Pomocou syntézy reči vytvorí zvukové zhrnutie dokumentu PDF na Disku.",
   "models.admin.use.drive.speech.label": "Zvukové zhrnutie PDF",
-  "models.admin.use.forms.draft.description": "Podľa pokynu v prirodzenom jazyku vytvorí návrh formulára so sekciami, otázkami, možnosťami, overením a voliteľným kľúčom odpovedí.",
+  "models.admin.use.forms.draft.description":
+    "Podľa pokynu v prirodzenom jazyku vytvorí návrh formulára so sekciami, otázkami, možnosťami, overením a voliteľným kľúčom odpovedí.",
   "models.admin.use.forms.draft.label": "Návrhy formulárov podľa opisu",
-  "models.admin.use.forms.suggest.description": "Navrhuje súvisiace doplňujúce otázky a vylepšenia existujúceho formulára.",
+  "models.admin.use.forms.suggest.description":
+    "Navrhuje súvisiace doplňujúce otázky a vylepšenia existujúceho formulára.",
   "models.admin.use.forms.suggest.label": "Návrhy otázok do formulára",
   "models.admin.use.forms.summarize.description": "Zhrnie odpovede z formulára a zoskupí otvorené odpovede podľa tém.",
   "models.admin.use.forms.summarize.label": "Súhrn odpovedí z formulára",
-  "models.admin.use.knowledge.answer.description": "Odpovedá podľa pasáží, ktoré smie používateľ čítať, a uvádza, z ktorých vychádza.",
+  "models.admin.use.knowledge.answer.description":
+    "Odpovedá podľa pasáží, ktoré smie používateľ čítať, a uvádza, z ktorých vychádza.",
   "models.admin.use.knowledge.answer.label": "Odpovede na základe znalostí",
-  "models.admin.use.knowledge.embedding.description": "Vyjadrí indexované pasáže vektormi na vyhľadávanie podľa významu.",
+  "models.admin.use.knowledge.embedding.description":
+    "Vyjadrí indexované pasáže vektormi na vyhľadávanie podľa významu.",
   "models.admin.use.knowledge.embedding.label": "Vektorové reprezentácie znalostí",
-  "models.admin.use.knowledge.extract.description": "Rozpozná rozhodnutia a kroky s odkazmi v zápisniciach a pomenované entity v prístupných správach četu.",
+  "models.admin.use.knowledge.extract.description":
+    "Rozpozná rozhodnutia a kroky s odkazmi v zápisniciach a pomenované entity v prístupných správach četu.",
   "models.admin.use.knowledge.extract.label": "Extrakcia znalostí",
-  "models.admin.use.mail.assistant.description": "Zhrnie e-mailové vlákna, navrhne odpovede podľa kontextu, odpovie na otázky o dostupnej pošte a rozpozná zámer naplánovať stretnutie.",
+  "models.admin.use.mail.assistant.description":
+    "Zhrnie e-mailové vlákna, navrhne odpovede podľa kontextu, odpovie na otázky o dostupnej pošte a rozpozná zámer naplánovať stretnutie.",
   "models.admin.use.mail.assistant.label": "Asistent pošty",
-  "models.admin.use.mail.compose.description": "Navrhuje text e-mailu podľa pokynov autora, upravuje tón či dĺžku alebo kontroluje text odoslaného konceptu.",
+  "models.admin.use.mail.compose.description":
+    "Navrhuje text e-mailu podľa pokynov autora, upravuje tón či dĺžku alebo kontroluje text odoslaného konceptu.",
   "models.admin.use.mail.compose.label": "Písanie e-mailov",
-  "models.admin.use.media.background.description": "V editore obrázkov odstráni pozadie a ponechá objekt na priehľadnom pozadí.",
+  "models.admin.use.media.background.description":
+    "V editore obrázkov odstráni pozadie a ponechá objekt na priehľadnom pozadí.",
   "models.admin.use.media.background.label": "Odstránenie pozadia obrázka",
   "models.admin.use.media.edit.description": "V editore zmení obrázok alebo jeho časť podľa opisu používateľa.",
   "models.admin.use.media.edit.label": "Zmena obrázka podľa opisu",
-  "models.admin.use.meet.agentLive.description": "Odpovedá na verejne položené ústne otázky pomocou natívneho zvukového modelu.",
+  "models.admin.use.meet.agentLive.description":
+    "Odpovedá na verejne položené ústne otázky pomocou natívneho zvukového modelu.",
   "models.admin.use.meet.agentLive.label": "Hlasové otázky a odpovede na stretnutí",
-  "models.admin.use.meet.agentSpeech.description": "Syntetizuje hlas agenta vedúceho stretnutie pre všetkých účastníkov hovoru.",
+  "models.admin.use.meet.agentSpeech.description":
+    "Syntetizuje hlas agenta vedúceho stretnutie pre všetkých účastníkov hovoru.",
   "models.admin.use.meet.agentSpeech.label": "Hlas agenta moderátora",
-  "models.admin.use.meet.captionTranslation.description": "Prekladá živé titulky do jazykov požadovaných účastníkmi stretnutia.",
+  "models.admin.use.meet.captionTranslation.description":
+    "Prekladá živé titulky do jazykov požadovaných účastníkmi stretnutia.",
   "models.admin.use.meet.captionTranslation.label": "Preklad titulkov stretnutia",
-  "models.admin.use.meet.interpretation.description": "Z preložených titulkov stretnutia vytvorí súkromný zvukový tlmočený prenos pre tých, čo si ho zapli.",
+  "models.admin.use.meet.interpretation.description":
+    "Z preložených titulkov stretnutia vytvorí súkromný zvukový tlmočený prenos pre tých, čo si ho zapli.",
   "models.admin.use.meet.interpretation.label": "Hlasové tlmočenie stretnutia",
-  "models.admin.use.meet.liveInterpretation.description": "Preloží prejav do súkromného zvukového prenosu pre poslucháčov.",
+  "models.admin.use.meet.liveInterpretation.description":
+    "Preloží prejav do súkromného zvukového prenosu pre poslucháčov.",
   "models.admin.use.meet.liveInterpretation.label": "Priamy preklad reči",
   "models.admin.use.minutes.summary.description": "Pripraví návrh zápisnice s odkazmi na povolené pasáže prepisu.",
   "models.admin.use.minutes.summary.label": "Zápisnice zo stretnutí",
-  "models.admin.use.models.voiceTidy.description": "Ak organizácia zapne úpravu tohto hlasového vstupu, pred odoslaním odstráni výplnkové slová a nedokončené začiatky a opraví interpunkciu. Dostane len vyslovené slová a výsledok sa použije iba bez pridaných slov.",
+  "models.admin.use.models.voiceTidy.description":
+    "Ak organizácia zapne úpravu tohto hlasového vstupu, pred odoslaním odstráni výplnkové slová a nedokončené začiatky a opraví interpunkciu. Dostane len vyslovené slová a výsledok sa použije iba bez pridaných slov.",
   "models.admin.use.models.voiceTidy.label": "Úprava diktovaného textu",
-  "models.admin.use.modelsfixture.document.description": "Zhrnie dokument do jednej vety. Deklarované v testovacom prostredí modulu modelov.",
+  "models.admin.use.modelsfixture.document.description":
+    "Zhrnie dokument do jednej vety. Deklarované v testovacom prostredí modulu modelov.",
   "models.admin.use.modelsfixture.document.label": "Test súhrnov dokumentov",
-  "models.admin.use.modelsfixture.index.description": "Konvertuje texty na vektory. Deklarované v testovacom prostredí modulu modelov.",
+  "models.admin.use.modelsfixture.index.description":
+    "Konvertuje texty na vektory. Deklarované v testovacom prostredí modulu modelov.",
   "models.admin.use.modelsfixture.index.label": "Testovací index",
-  "models.admin.use.modelsfixture.picture.description": "Nakreslí obrázok podľa opisu. Deklarované v testovacom prostredí modulu modelov.",
+  "models.admin.use.modelsfixture.picture.description":
+    "Nakreslí obrázok podľa opisu. Deklarované v testovacom prostredí modulu modelov.",
   "models.admin.use.modelsfixture.picture.label": "Test vytvárania obrázkov",
-  "models.admin.use.modelsfixture.summary.description": "Zhrnie text do jednej vety. Deklarované v testovacom prostredí modulu modelov.",
+  "models.admin.use.modelsfixture.summary.description":
+    "Zhrnie text do jednej vety. Deklarované v testovacom prostredí modulu modelov.",
   "models.admin.use.modelsfixture.summary.label": "Test súhrnov",
-  "models.admin.use.modelsfixture.voice.description": "Prevedie reč na text v poli na písanie. Deklarované v testovacom prostredí modulu modelov.",
+  "models.admin.use.modelsfixture.voice.description":
+    "Prevedie reč na text v poli na písanie. Deklarované v testovacom prostredí modulu modelov.",
   "models.admin.use.modelsfixture.voice.label": "Test hlasového zadávania",
-  "models.admin.use.office.draft.description": "Pripravuje plán prezentácie podľa pokynov a určených dokumentov. Podľa schváleného plánu píše text a poznámky rečníka ku každej snímke, vytvára alebo mení jednotlivé snímky a navrhuje, koriguje či skracuje dokumenty.",
+  "models.admin.use.office.draft.description":
+    "Pripravuje plán prezentácie podľa pokynov a určených dokumentov. Podľa schváleného plánu píše text a poznámky rečníka ku každej snímke, vytvára alebo mení jednotlivé snímky a navrhuje, koriguje či skracuje dokumenty.",
   "models.admin.use.office.draft.label": "Generovanie prezentácií",
-  "models.admin.use.office.illustration.description": "Kreslí ilustráciu na snímku alebo do dokumentu podľa opisu a prípadne kontextu otvorenej snímky alebo dokumentu.",
+  "models.admin.use.office.illustration.description":
+    "Kreslí ilustráciu na snímku alebo do dokumentu podľa opisu a prípadne kontextu otvorenej snímky alebo dokumentu.",
   "models.admin.use.office.illustration.label": "Ilustrácie a obrázky",
-  "models.admin.use.office.imageIsolate.description": "Oddelí hlavný objekt obrázka a odstráni pozadie, čím vytvorí priehľadný PNG pre Dokumenty a Prezentácie.",
+  "models.admin.use.office.imageIsolate.description":
+    "Oddelí hlavný objekt obrázka a odstráni pozadie, čím vytvorí priehľadný PNG pre Dokumenty a Prezentácie.",
   "models.admin.use.office.imageIsolate.label": "Izolovať objekt na obrázku",
-  "models.admin.use.office.sheetAi.description": "Vyhodnocuje výzvy a rozsahy buniek pre =AI(), vytvára a upravuje tabuľky so vzorcami a vytvára upraviteľné plátna tabuliek.",
+  "models.admin.use.office.sheetAi.description":
+    "Vyhodnocuje výzvy a rozsahy buniek pre =AI(), vytvára a upravuje tabuľky so vzorcami a vytvára upraviteľné plátna tabuliek.",
   "models.admin.use.office.sheetAi.label": "AI v tabuľkách",
-  "models.admin.use.office.speech.description": "Číta dokument po sekciách, ukladá zvukový súbor vedľa originálu na Disku a číta komentár ku každej snímke.",
+  "models.admin.use.office.speech.description":
+    "Číta dokument po sekciách, ukladá zvukový súbor vedľa originálu na Disku a číta komentár ku každej snímke.",
   "models.admin.use.office.speech.label": "Čítanie dokumentov a komentár k snímkam",
-  "models.admin.use.projects.brief.description": "Zhrnie pokrok a pripraví návrhy správ o projekte len zo zdrojov prístupných čitateľovi.",
+  "models.admin.use.projects.brief.description":
+    "Zhrnie pokrok a pripraví návrhy správ o projekte len zo zdrojov prístupných čitateľovi.",
   "models.admin.use.projects.brief.label": "Súhrny a správy o projektoch",
-  "models.admin.use.transcription.live.description": "V reálnom čase rozpozná, čo každý účastník hovoru hovorí do mikrofónu.",
+  "models.admin.use.transcription.live.description":
+    "V reálnom čase rozpozná, čo každý účastník hovoru hovorí do mikrofónu.",
   "models.admin.use.transcription.live.label": "Živé titulky",
   "models.admin.use.transcription.speech.description": "Rozpozná reč v nahrávkach z mikrofónov a vráti časové značky.",
   "models.admin.use.transcription.speech.label": "Prepis stretnutia",
   "models.admin.use.translation.document.description": "Prekladá text dokumentu, tabuľky alebo prezentácie.",
   "models.admin.use.translation.document.label": "Preklad dokumentov",
-  "models.admin.use.translation.message.description": "Prekladá správy četu na žiadosť čitateľa a pri zapnutom automatickom preklade aj cudzojazyčné správy pri zobrazení.",
+  "models.admin.use.translation.message.description":
+    "Prekladá správy četu na žiadosť čitateľa a pri zapnutom automatickom preklade aj cudzojazyčné správy pri zobrazení.",
   "models.admin.use.translation.message.label": "Preklad správ",
   "models.app.my-learning.name": "Moja práca použitá na učenie",
   "models.cancel": "Zrušiť",
@@ -189,7 +249,8 @@ export default {
   "models.close": "Zavrieť",
   "models.connections.add": "Pridať pripojenie",
   "models.connections.addAction": "Pridať",
-  "models.connections.addLead": "Pripojte účet u poskytovateľa modelov, sprostredkovateľskú službu alebo vlastný server modelov. Potom otestujte pripojenie a získajte modely.",
+  "models.connections.addLead":
+    "Pripojte účet u poskytovateľa modelov, sprostredkovateľskú službu alebo vlastný server modelov. Potom otestujte pripojenie a získajte modely.",
   "models.connections.address": "Adresa",
   "models.connections.addressHint": "https://models.example.com/v1",
   "models.connections.advanced": "Rozšírené nastavenia pripojenia",
@@ -205,10 +266,12 @@ export default {
   "models.connections.keyNotSet": "Nenastavené",
   "models.connections.keySet": "Nastavené",
   "models.connections.kind": "Poskytovateľ",
-  "models.connections.lead": "Poskytovatelia modelov, sprostredkovateľské služby a vlastné servery modelov dostupné v tomto pracovnom priestore. Pridávať a meniť ich môžu iba správcovia nasadenia.",
+  "models.connections.lead":
+    "Poskytovatelia modelov, sprostredkovateľské služby a vlastné servery modelov dostupné v tomto pracovnom priestore. Pridávať a meniť ich môžu iba správcovia nasadenia.",
   "models.connections.leaves": "Opúšťajú firmu",
   "models.connections.models": "Modely (voliteľné)",
-  "models.connections.modelsHint": "Pre servery bez /v1/models môžete zadať ID modelov oddelené čiarkami. Test obnoví zoznam zo servera.",
+  "models.connections.modelsHint":
+    "Pre servery bez /v1/models môžete zadať ID modelov oddelené čiarkami. Test obnoví zoznam zo servera.",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
   "models.connections.newKey": "Nový kľúč API",
   "models.connections.none": "Zatiaľ nie je pripojený žiadny poskytovateľ modelov.",
@@ -216,7 +279,8 @@ export default {
   "models.connections.private": "Beží na našich zariadeniach",
   "models.connections.region": "Región",
   "models.connections.reload": "Znova načítať pripojenie",
-  "models.connections.removeLead": "Modely a kľúč pripojenia sa odstránia. Použitia s týmito modelmi prejdú na náhradné modely.",
+  "models.connections.removeLead":
+    "Modely a kľúč pripojenia sa odstránia. Použitia s týmito modelmi prejdú na náhradné modely.",
   "models.connections.removeName": "Odstrániť {name}",
   "models.connections.removeTitle": "Odstrániť „{name}“?",
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
@@ -227,7 +291,8 @@ export default {
   "models.connections.testName": "Otestovať {name}",
   "models.connections.timeout": "Časový limit (sekundy)",
   "models.connections.untested": "Neotestované",
-  "models.connections.working": "Funguje · {count, plural, one {# model} few {# modely} many {# modelu} other {# modelov}}",
+  "models.connections.working":
+    "Funguje · {count, plural, one {# model} few {# modely} many {# modelu} other {# modelov}}",
   "models.data.documents": "Dokumenty",
   "models.data.files": "Obsah súborov prečítaný na indexovanie",
   "models.data.messages": "Správy",
@@ -240,20 +305,23 @@ export default {
   "models.disclosure.auditColUse": "Účel modelu",
   "models.disclosure.auditEmpty": "Tomuto filtru zatiaľ nezodpovedajú žiadne záznamy o označení AI.",
   "models.disclosure.auditHeading": "Audit generovania a označovania",
-  "models.disclosure.auditPrivacyNote": "Zaznamenáva sa iba účel modelu a typ obsahu. V záznamoch o označení sa nikdy neukladajú ID ani mená jednotlivých používateľov.",
+  "models.disclosure.auditPrivacyNote":
+    "Zaznamenáva sa iba účel modelu a typ obsahu. V záznamoch o označení sa nikdy neukladajú ID ani mená jednotlivých používateľov.",
   "models.disclosure.auditTotal": "Celkový počet záznamov",
   "models.disclosure.colCustomLabel": "Vlastné označenie",
   "models.disclosure.colKind": "Typ obsahu",
   "models.disclosure.colPlacement": "Umiestnenie",
   "models.disclosure.colStyle": "Štýl",
   "models.disclosure.defaultLabelPlaceholder": "Vytvorené pomocou AI",
-  "models.disclosure.explicitHelp": "Zobrazuje viditeľné označenia na obrázkoch, dokumentoch, zvukových súboroch a zverejnených stránkach vygenerovaných AI.",
+  "models.disclosure.explicitHelp":
+    "Zobrazuje viditeľné označenia na obrázkoch, dokumentoch, zvukových súboroch a zverejnených stránkach vygenerovaných AI.",
   "models.disclosure.explicitLabel": "Jasne viditeľné označenia",
   "models.disclosure.filterApply": "Filtrovať",
   "models.disclosure.filterContentKind": "Filtrovať podľa typu obsahu",
   "models.disclosure.filterModelUse": "Filtrovať podľa účelu modelu (napr. office.slide.illustrate)",
   "models.disclosure.forbidden": "Správa označovania obsahu AI vyžaduje oprávnenia správcu organizácie.",
-  "models.disclosure.implicitHelp": "Vkladá poverenia obsahu C2PA JUMBF a metaúdaje AIGC podľa GB 45438-2025 do vygenerovaných a exportovaných súborov.",
+  "models.disclosure.implicitHelp":
+    "Vkladá poverenia obsahu C2PA JUMBF a metaúdaje AIGC podľa GB 45438-2025 do vygenerovaných a exportovaných súborov.",
   "models.disclosure.implicitLabel": "Skryté strojovo čitateľné metaúdaje (C2PA + GB 45438)",
   "models.disclosure.inspectAction": "Skontrolovať súbor",
   "models.disclosure.inspectDetected": "Obsahuje obsah vytvorený pomocou AI",
@@ -262,10 +330,12 @@ export default {
   "models.disclosure.inspectModelUse": "Účel modelu",
   "models.disclosure.inspectNone": "Nenašli sa metaúdaje o pôvode z AI",
   "models.disclosure.inspectorHeading": "Kontrola pôvodu súboru",
-  "models.disclosure.inspectorLead": "Skontrolujte, či súbor na Disku alebo nahraný súbor obsahuje poverenia obsahu C2PA, metaúdaje AIGC podľa GB 45438-2025 alebo údaje o pôvode IPTC/XMP.",
+  "models.disclosure.inspectorLead":
+    "Skontrolujte, či súbor na Disku alebo nahraný súbor obsahuje poverenia obsahu C2PA, metaúdaje AIGC podľa GB 45438-2025 alebo údaje o pôvode IPTC/XMP.",
   "models.disclosure.inspectStandards": "Zistené normy",
   "models.disclosure.inspectUploadAction": "Skontrolovať lokálny súbor…",
-  "models.disclosure.interactionHelp": "Označuje asistentov AI na stretnutiach, v čete, pošte, schváleniach, komentároch a pripojených četových platformách.",
+  "models.disclosure.interactionHelp":
+    "Označuje asistentov AI na stretnutiach, v čete, pošte, schváleniach, komentároch a pripojených četových platformách.",
   "models.disclosure.interactionLabel": "Označovanie interakcií s AI",
   "models.disclosure.kind.audio": "Zvuk a hlasové súhrny",
   "models.disclosure.kind.interaction": "Interakcie s AI (Stretnutia, Čet, Pošta, platformy)",
@@ -273,17 +343,22 @@ export default {
   "models.disclosure.kind.published": "Zverejnené webové lokality, formuláre a zdieľané odkazy",
   "models.disclosure.kind.text": "Text napísaný AI v editore",
   "models.disclosure.labelFor": "Vlastné označenie pre „{kind}“",
-  "models.disclosure.lead": "Nastavte viditeľné označenia obsahu generovaného AI a interakcií s AI, poverenia obsahu C2PA a skryté metaúdaje podľa čínskej normy GB 45438-2025.",
+  "models.disclosure.lead":
+    "Nastavte viditeľné označenia obsahu generovaného AI a interakcií s AI, poverenia obsahu C2PA a skryté metaúdaje podľa čínskej normy GB 45438-2025.",
   "models.disclosure.loading": "Načítavajú sa pravidlá označovania obsahu AI…",
   "models.disclosure.lockedByPolicy": "Zamknuté regionálnymi pravidlami",
   "models.disclosure.no": "Nie",
-  "models.disclosure.noModelNotice": "Nie je nastavený žiadny model AI. Pracovný priestor nič negeneruje ani neoznačuje. Kontrola pôvodu nižšie stále číta označenia C2PA a GB 45438 v prijatých súboroch.",
-  "models.disclosure.noRemovalNote": "Open Workspace neponúka možnosť odstrániť označenia AI ani metaúdaje o pôvode podľa C2PA a GB 45438.",
+  "models.disclosure.noModelNotice":
+    "Nie je nastavený žiadny model AI. Pracovný priestor nič negeneruje ani neoznačuje. Kontrola pôvodu nižšie stále číta označenia C2PA a GB 45438 v prijatých súboroch.",
+  "models.disclosure.noRemovalNote":
+    "Open Workspace neponúka možnosť odstrániť označenia AI ani metaúdaje o pôvode podľa C2PA a GB 45438.",
   "models.disclosure.origin.exported": "Exportované",
   "models.disclosure.origin.generated": "Vygenerované na platforme",
   "models.disclosure.origin.uploaded": "Nahrané zvonka",
-  "models.disclosure.ownViewBoundary": "Platí len pre vašu obrazovku. Obsah zdieľaný s inými alebo odoslaný iným si vždy zachováva označenia organizácie a metaúdaje C2PA / GB 45438.",
-  "models.disclosure.ownViewLead": "Vyberte, či sa majú v zobrazení vášho pracovného priestoru skryť nenápadné odznaky AI.",
+  "models.disclosure.ownViewBoundary":
+    "Platí len pre vašu obrazovku. Obsah zdieľaný s inými alebo odoslaný iným si vždy zachováva označenia organizácie a metaúdaje C2PA / GB 45438.",
+  "models.disclosure.ownViewLead":
+    "Vyberte, či sa majú v zobrazení vášho pracovného priestoru skryť nenápadné odznaky AI.",
   "models.disclosure.ownViewSaved": "Nastavenie odznakov AI vo vašom zobrazení sa uložilo.",
   "models.disclosure.ownViewTitle": "Predvoľby zobrazenia označení AI",
   "models.disclosure.ownViewToggle": "Skryť odznaky AI v mojom zobrazení",
@@ -295,7 +370,8 @@ export default {
   "models.disclosure.placement.top-right": "Vpravo hore",
   "models.disclosure.placementFor": "Umiestnenie pre „{kind}“",
   "models.disclosure.policyHeading": "Pravidlá označovania v organizácii",
-  "models.disclosure.providerCodeHelp": "Vkladá sa do skrytých metaúdajov GB 45438-2025. Nikdy neobsahuje ID ani mená jednotlivých používateľov.",
+  "models.disclosure.providerCodeHelp":
+    "Vkladá sa do skrytých metaúdajov GB 45438-2025. Nikdy neobsahuje ID ani mená jednotlivých používateľov.",
   "models.disclosure.providerCodeLabel": "Kód poskytovateľa služby (ContentProducer / ContentPropagator)",
   "models.disclosure.providerCodePlaceholder": "Napr. OW-CN-0001",
   "models.disclosure.providerCodeRequired": "Povinné v pevninskej Číne",
@@ -321,7 +397,8 @@ export default {
   "models.disclosure.title": "Označovanie obsahu vygenerovaného AI",
   "models.disclosure.yes": "Áno",
   "models.edit": "Upraviť",
-  "models.features.arrived": "{count, plural, one {K dispozícii je nová funkcia AI: {names}. Kým ju nezapnete, zostane vypnutá.} few {K dispozícii sú # nové funkcie AI: {names}. Kým ich nezapnete, zostanú vypnuté.} other {K dispozícii je # nových funkcií AI: {names}. Kým ich nezapnete, zostanú vypnuté.}}",
+  "models.features.arrived":
+    "{count, plural, one {K dispozícii je nová funkcia AI: {names}. Kým ju nezapnete, zostane vypnutá.} few {K dispozícii sú # nové funkcie AI: {names}. Kým ich nezapnete, zostanú vypnuté.} other {K dispozícii je # nových funkcií AI: {names}. Kým ich nezapnete, zostanú vypnuté.}}",
   "models.features.calls": "Volania za 30 dní",
   "models.features.callsValue": "{count, plural, one {# volanie} few {# volania} many {# volania} other {# volaní}}",
   "models.features.choose": "Vybrať model",
@@ -333,7 +410,8 @@ export default {
   "models.features.followRoleUse": "Obnoviť preberanie roly pre {use}",
   "models.features.followsRole": "Preberá rolu {role}",
   "models.features.gotIt": "Rozumiem",
-  "models.features.lead": "Všetky funkcie AI nainštalovaných modulov, čo posielajú modelu a kedy sa spúšťajú. Každá zostane vypnutá, kým ju nezapnete a nepotvrdíte jej modely.",
+  "models.features.lead":
+    "Všetky funkcie AI nainštalovaných modulov, čo posielajú modelu a kedy sa spúšťajú. Každá zostane vypnutá, kým ju nezapnete a nepotvrdíte jej modely.",
   "models.features.manageRoles": "Spravovať roly",
   "models.features.needsModel": "Pred zapnutím funkcie musí mať každé použitie model.",
   "models.features.new": "Nové",
@@ -352,7 +430,8 @@ export default {
   "models.features.proposedFollows": "Návrh: prevziať rolu {role} ({model})",
   "models.features.ready": "Pripravené",
   "models.features.review": "Skontrolovať",
-  "models.features.rolesNotice": "Zapnuté funkcie preberajú model roly, ak ho nenahradíte. Roly nastavte na karte Roly.",
+  "models.features.rolesNotice":
+    "Zapnuté funkcie preberajú model roly, ak ho nenahradíte. Roly nastavte na karte Roly.",
   "models.features.runs.asked": "Na požiadanie",
   "models.features.runs.asked.about": "Spustí sa na žiadosť osoby alebo programu.",
   "models.features.runs.itself": "Automatické spustenie",
@@ -383,7 +462,8 @@ export default {
   "models.feedback.candidateAccepted": "Prípad bol prijatý na kontroly prehratím v izolovanom prostredí.",
   "models.feedback.candidateDismissed": "Kandidát bol ignorovaný.",
   "models.feedback.candidateFilter": "Stav",
-  "models.feedback.candidatesLead": "Negatívne hodnotenia s poznámkami sa navrhujú ako anonymné regresné testy na prehratie v izolovanom prostredí. Totožnosť autora sa nezobrazuje a úryvky výstupu vidno iba vtedy, ak bol zapnutý zber obsahu.",
+  "models.feedback.candidatesLead":
+    "Negatívne hodnotenia s poznámkami sa navrhujú ako anonymné regresné testy na prehratie v izolovanom prostredí. Totožnosť autora sa nezobrazuje a úryvky výstupu vidno iba vtedy, ak bol zapnutý zber obsahu.",
   "models.feedback.candidateState.accepted": "Prijaté",
   "models.feedback.candidateState.dismissed": "Ignorované",
   "models.feedback.candidateState.none": "Žiadne",
@@ -426,7 +506,8 @@ export default {
   "models.feedback.questionText": "Otázka (nepovinné)",
   "models.feedback.refresh": "Obnoviť",
   "models.feedback.requestCreated": "Cielená žiadosť o spätnú väzbu bola spustená.",
-  "models.feedback.requestsLead": "Požiadajte vybrané oddelenia alebo skupiny o krátku spätnú väzbu k funkcii, úlohe, zručnosti alebo nasadeniu vydania bez blokovania práce. Platforma povoľuje najviac 1 výzvu na osobu denne a neruší stretnutia, čas na sústredenie ani hodiny pokoja.",
+  "models.feedback.requestsLead":
+    "Požiadajte vybrané oddelenia alebo skupiny o krátku spätnú väzbu k funkcii, úlohe, zručnosti alebo nasadeniu vydania bez blokovania práce. Platforma povoľuje najviac 1 výzvu na osobu denne a neruší stretnutia, čas na sústredenie ani hodiny pokoja.",
   "models.feedback.requestStatus.active": "Prebieha",
   "models.feedback.requestStatus.ended": "Ukončené",
   "models.feedback.requestStatus.stopped": "Zastavené",
@@ -434,11 +515,14 @@ export default {
   "models.feedback.requestStopped": "Žiadosť o spätnú väzbu bola zastavená.",
   "models.feedback.selectDepartment": "Vybrať oddelenie",
   "models.feedback.selectGroup": "Vybrať skupinu",
-  "models.feedback.statsLead": "Podiely pozitívnych a negatívnych hodnotení a hlavné dôvody podľa úloh, vydaní, zručností, oddelení a žiadostí o spätnú väzbu. Skupiny pod hranicou ochrany súkromia sa automaticky skryjú a totožnosť osôb sa nezverejní.",
+  "models.feedback.statsLead":
+    "Podiely pozitívnych a negatívnych hodnotení a hlavné dôvody podľa úloh, vydaní, zručností, oddelení a žiadostí o spätnú väzbu. Skupiny pod hranicou ochrany súkromia sa automaticky skryjú a totožnosť osôb sa nezverejní.",
   "models.feedback.statsTitle": "Hodnotenia výstupov AI a dôvody",
   "models.feedback.stopRequest": "Zastaviť",
-  "models.feedback.suppressed": "Skryté ({count, plural, one {menej ako # osoba} few {menej ako # osoby} other {menej ako # osôb}})",
-  "models.feedback.suppressedBreakdowns": "Členenie podľa úloh, vydaní, zručností, oddelení a žiadostí o spätnú väzbu zostane skryté, kým pracovný priestor nedosiahne hranicu ochrany súkromia.",
+  "models.feedback.suppressed":
+    "Skryté ({count, plural, one {menej ako # osoba} few {menej ako # osoby} other {menej ako # osôb}})",
+  "models.feedback.suppressedBreakdowns":
+    "Členenie podľa úloh, vydaní, zručností, oddelení a žiadostí o spätnú väzbu zostane skryté, kým pracovný priestor nedosiahne hranicu ochrany súkromia.",
   "models.feedback.tagRelease": "Vydanie: {id}",
   "models.feedback.tagSkill": "Zručnosť: {id}",
   "models.feedback.tagTask": "Úloha: {id}",
@@ -464,10 +548,12 @@ export default {
   "models.keys.drive": "Disk",
   "models.keys.everyone": "Všetci členovia",
   "models.keys.full": "Úplný prístup ku Copilot",
-  "models.keys.hint": "Členovia platia svojmu poskytovateľovi. Platia existujúce oprávnenia a pravidlá schvaľovania pracovného priestoru.",
+  "models.keys.hint":
+    "Členovia platia svojmu poskytovateľovi. Platia existujúce oprávnenia a pravidlá schvaľovania pracovného priestoru.",
   "models.keys.limited": "Zoznam povolených pripojení vašej organizácie blokuje osobné služby.",
   "models.keys.mail": "Pošta",
-  "models.keys.notice": "Členovia môžu vybranému poskytovateľovi odosielať údaje pracovného priestoru, ku ktorým majú prístup.",
+  "models.keys.notice":
+    "Členovia môžu vybranému poskytovateľovi odosielať údaje pracovného priestoru, ku ktorým majú prístup.",
   "models.keys.off": "Vypnuté",
   "models.keys.providers": "Schválení poskytovatelia",
   "models.keys.scope": "Iba skupiny a priami členovia oddelení",
@@ -486,7 +572,8 @@ export default {
   "models.learning.cohortPeople": "{name}, {count, plural, one {# osoba} few {# osoby} other {# osôb}}",
   "models.learning.confirmRate": "Miera potvrdení",
   "models.learning.consentAcksTitle": "Zaznamenané potvrdenia regionálnych povinností",
-  "models.learning.contentCapture": "Zapnúť zber obsahu pre tento rozsah a aplikáciu (rešpektuje odmietnutie zamestnancov)",
+  "models.learning.contentCapture":
+    "Zapnúť zber obsahu pre tento rozsah a aplikáciu (rešpektuje odmietnutie zamestnancov)",
   "models.learning.contentCaptureShort": "Zber obsahu",
   "models.learning.createDataset": "Vytvoriť definíciu súboru údajov",
   "models.learning.createRollout": "Spustiť nasadenie",
@@ -513,7 +600,8 @@ export default {
   "models.learning.evalName": "Názov hodnotenia",
   "models.learning.evalNamePlaceholder": "Hodnotenie kandidátskeho modelu",
   "models.learning.evalRolloutTitle": "Hodnotenie modelov a nasadenie podľa oddelení",
-  "models.learning.evalSummary": "Kandidát {candScore} % oproti základu {baseScore} % (výhry kandidáta: {wins, number}/{total, number})",
+  "models.learning.evalSummary":
+    "Kandidát {candScore} % oproti základu {baseScore} % (výhry kandidáta: {wins, number}/{total, number})",
   "models.learning.excludedProviders": "Vylúčení poskytovatelia (oddelení čiarkami)",
   "models.learning.excludedProvidersPlaceholder": "openai, anthropic",
   "models.learning.exportConnection": "Pripojenie k poskytovateľovi",
@@ -529,7 +617,8 @@ export default {
   "models.learning.exportsTitle": "Balíky exportu",
   "models.learning.exportTarget": "Cieľ doručenia",
   "models.learning.exportToken": "Token nahrávania (zapečatený, nikdy sa neukladá ako obyčajný text)",
-  "models.learning.fewerThanPeople": "{count, plural, one {Menej ako # osoba} few {Menej ako # osoby} other {Menej ako # osôb}}",
+  "models.learning.fewerThanPeople":
+    "{count, plural, one {Menej ako # osoba} few {Menej ako # osoby} other {Menej ako # osôb}}",
   "models.learning.filterApps": "Filter aplikácií (oddelené čiarkami)",
   "models.learning.filterAppsPlaceholder": "copilot, office",
   "models.learning.filterDepartments": "Filter oddelení (ID oddelené čiarkami)",
@@ -540,7 +629,8 @@ export default {
   "models.learning.kind.org_style": "Štýl a šablóny organizácie",
   "models.learning.kind.preference_pairs": "Páry preferencií (úpravy a schválenia)",
   "models.learning.kind.trajectories": "Postupy používania nástrojov (učenie s učiteľom)",
-  "models.learning.lead": "Spravujte súbory údajov organizácie na učenie, pred exportom do TRL a Croissant-RAI ich nechajte skontrolovať ľuďmi, porovnajte natrénované modely a nasaďte ich po oddeleniach s okamžitým návratom späť.",
+  "models.learning.lead":
+    "Spravujte súbory údajov organizácie na učenie, pred exportom do TRL a Croissant-RAI ich nechajte skontrolovať ľuďmi, porovnajte natrénované modely a nasaďte ich po oddeleniach s okamžitým návratom späť.",
   "models.learning.manageReleases": "Otvoriť vydania",
   "models.learning.mode.content": "Obsah",
   "models.learning.mode.structure_only": "Iba štruktúra",
@@ -552,11 +642,13 @@ export default {
   "models.learning.on": "Zapnuté",
   "models.learning.ontologyVersion": "Ontológia",
   "models.learning.openReviewQueue": "Skontrolovať vzorky",
-  "models.learning.overviewLead": "Súhrnné miery potvrdení, úprav a zahodení podľa organizácie a oddelení. Skupiny pod prahom ochrany súkromia sú skryté.",
+  "models.learning.overviewLead":
+    "Súhrnné miery potvrdení, úprav a zahodení podľa organizácie a oddelení. Skupiny pod prahom ochrany súkromia sú skryté.",
   "models.learning.overviewTitle": "Prehľad cyklu učenia",
   "models.learning.periodEnd": "Koniec obdobia (UTC)",
   "models.learning.periodStart": "Začiatok obdobia (UTC)",
-  "models.learning.policyLead": "Predvolene sa zbiera iba štruktúra bez ukladania výziev alebo obsahu. Zber obsahu je predvolene vypnutý a zapína sa podľa oddelenia a aplikácie.",
+  "models.learning.policyLead":
+    "Predvolene sa zbiera iba štruktúra bez ukladania výziev alebo obsahu. Zber obsahu je predvolene vypnutý a zapína sa podľa oddelenia a aplikácie.",
   "models.learning.policySaved": "Politika zberu bola uložená.",
   "models.learning.policyTitle": "Politiky zberu údajov",
   "models.learning.proposalAccept": "Prijať a vytvoriť koncept",
@@ -564,22 +656,28 @@ export default {
   "models.learning.proposalDecline": "Odmietnuť",
   "models.learning.proposalDeclined": "Návrh bol odmietnutý. Ďalšie návrhy budú menej časté.",
   "models.learning.proposalsScan": "Vyhľadať návrhy",
-  "models.learning.proposalsScanned": "Potvrdená práca skontrolovaná: {count, plural, one {# nový návrh} few {# nové návrhy} other {# nových návrhov}}.",
+  "models.learning.proposalsScanned":
+    "Potvrdená práca skontrolovaná: {count, plural, one {# nový návrh} few {# nové návrhy} other {# nových návrhov}}.",
   "models.learning.proposalsTitle": "Návrhy zručností a tokov rýchleho cyklu",
   "models.learning.readinessCost": "Aktuálne výdavky: {cost}/mes. · Odhad úspory: {saving}/mes.",
   "models.learning.readinessKeepFast": "Pokračovať v rýchlom cykle",
-  "models.learning.readinessLead": "Malé organizácie zvyčajne používajú rýchly cyklus (zručnosti, výzvy a toky) niekoľko mesiacov, kým sa oplatí trénovať špecializovaný model.",
+  "models.learning.readinessLead":
+    "Malé organizácie zvyčajne používajú rýchly cyklus (zručnosti, výzvy a toky) niekoľko mesiacov, kým sa oplatí trénovať špecializovaný model.",
   "models.learning.readinessQuality": "Aktuálna kvalita {current} % → odhad pre špecializovaný model {est} %",
   "models.learning.readinessReady": "Pripravené na tréning",
-  "models.learning.readinessSamples": "{confirmed, plural, one {# potvrdená vzorka} few {# potvrdené vzorky} other {# potvrdených vzoriek}} · {pairs, plural, one {# pár preferencií} few {# páry preferencií} other {# párov preferencií}}",
+  "models.learning.readinessSamples":
+    "{confirmed, plural, one {# potvrdená vzorka} few {# potvrdené vzorky} other {# potvrdených vzoriek}} · {pairs, plural, one {# pár preferencií} few {# páry preferencií} other {# párov preferencií}}",
   "models.learning.readinessTitle": "Pripravenosť na tréning špecializovaného modelu podľa úlohy",
   "models.learning.recentReleasesTitle": "Nedávne vydania konfigurácie AI",
-  "models.learning.regionalDutiesConfirm": "Potvrdiť konzultácie so zástupcami zamestnancov v EÚ a oznámenie zamestnancom podľa japonského APPI",
-  "models.learning.regionalDutiesLead": "Pred zapnutím zberu obsahu potvrďte konzultácie so zástupcami zamestnancov alebo zamestnaneckou radou v príslušných jurisdikciách EÚ a splnenie informačných povinností voči zamestnancom podľa japonského zákona APPI.",
+  "models.learning.regionalDutiesConfirm":
+    "Potvrdiť konzultácie so zástupcami zamestnancov v EÚ a oznámenie zamestnancom podľa japonského APPI",
+  "models.learning.regionalDutiesLead":
+    "Pred zapnutím zberu obsahu potvrďte konzultácie so zástupcami zamestnancov alebo zamestnaneckou radou v príslušných jurisdikciách EÚ a splnenie informačných povinností voči zamestnancom podľa japonského zákona APPI.",
   "models.learning.regionalDutiesTitle": "Vyžaduje sa potvrdenie regionálnych zákonných povinností (časť L.6)",
   "models.learning.rejectSample": "Zamietnuť",
   "models.learning.releaseApproved": "Vydanie bolo schválené na export.",
-  "models.learning.releaseBuilt": "Zostavené vydanie v{version}. {count, plural, one {# vzorka bez identifikátorov} few {# vzorky bez identifikátorov} other {# vzoriek bez identifikátorov}}.",
+  "models.learning.releaseBuilt":
+    "Zostavené vydanie v{version}. {count, plural, one {# vzorka bez identifikátorov} few {# vzorky bez identifikátorov} other {# vzoriek bez identifikátorov}}.",
   "models.learning.releaseCol": "Vydanie",
   "models.learning.releasesTitle": "Vydania",
   "models.learning.reviewQueue": "Rad na manuálnu kontrolu",
@@ -602,7 +700,8 @@ export default {
   "models.learning.selectRelease": "Vybrať vydanie",
   "models.learning.selectUse": "Vybrať použitie AI",
   "models.learning.startExport": "Exportovať balík",
-  "models.learning.structureCapture": "Zbierať iba štruktúru (ID funkcií, typy objektov ontológie, výsledky a trvanie, nikdy nie obsah)",
+  "models.learning.structureCapture":
+    "Zbierať iba štruktúru (ID funkcií, typy objektov ontológie, výsledky a trvanie, nikdy nie obsah)",
   "models.learning.structureCaptureShort": "Zber štruktúry",
   "models.learning.target.download": "Stiahnuť",
   "models.learning.target.huggingface": "Hugging Face",
@@ -624,10 +723,12 @@ export default {
   "models.mine.contentState": "Zber obsahu: {state}",
   "models.mine.department": "Vaše oddelenie: {name}",
   "models.mine.erasedActive": "Vymazanie je aktívne. Vaša práca je vylúčená zo súborov údajov na učenie",
-  "models.mine.erasureLead": "Požiadajte o vymazanie záznamov zhromaždených na učenie. Nespracované údaje sa okamžite odstránia, neexportované vydania sa nahradia a vaše údaje sa vylúčia z budúcich súborov údajov.",
+  "models.mine.erasureLead":
+    "Požiadajte o vymazanie záznamov zhromaždených na učenie. Nespracované údaje sa okamžite odstránia, neexportované vydania sa nahradia a vaše údaje sa vylúčia z budúcich súborov údajov.",
   "models.mine.erasureReason": "Dôvod (nepovinné)",
   "models.mine.erasureReasonPlaceholder": "Voliteľná poznámka k záznamu o vymazaní",
-  "models.mine.erasureRequested": "Vymazanie zaznamenané. Počet odstránených nespracovaných záznamov: {purged, plural, other {#}}. Počet dotknutých vydaní: {affected, plural, other {#}}.",
+  "models.mine.erasureRequested":
+    "Vymazanie zaznamenané. Počet odstránených nespracovaných záznamov: {purged, plural, other {#}}. Počet dotknutých vydaní: {affected, plural, other {#}}.",
   "models.mine.erasureTitle": "Vymazať moje údaje na učenie",
   "models.mine.feedbackColNote": "Poznámka",
   "models.mine.feedbackColOutput": "Výstup AI",
@@ -636,18 +737,24 @@ export default {
   "models.mine.feedbackDelete": "Odstrániť",
   "models.mine.feedbackDeleted": "Spätná väzba bola odstránená zo všetkých súborov údajov.",
   "models.mine.feedbackEmpty": "Zatiaľ ste neodoslali spätnú väzbu k výstupom AI.",
-  "models.mine.feedbackListLead": "Skontrolujte alebo odstráňte odoslanú spätnú väzbu k výstupom AI. Odstránený záznam sa natrvalo vymaže zo všetkých súborov údajov na učenie a hodnotenie.",
+  "models.mine.feedbackListLead":
+    "Skontrolujte alebo odstráňte odoslanú spätnú väzbu k výstupom AI. Odstránený záznam sa natrvalo vymaže zo všetkých súborov údajov na učenie a hodnotenie.",
   "models.mine.feedbackListTitle": "Moja spätná väzba k AI",
-  "models.mine.feedbackPrefsLead": "Vyberte, či organizácia môže občas zobrazovať žiadosti o spätnú väzbu na konci výstupov AI.",
+  "models.mine.feedbackPrefsLead":
+    "Vyberte, či organizácia môže občas zobrazovať žiadosti o spätnú väzbu na konci výstupov AI.",
   "models.mine.feedbackPrefsSaved": "Nastavenie žiadostí o spätnú väzbu sa uložilo.",
   "models.mine.feedbackPrefsTitle": "Výzvy na spätnú väzbu",
-  "models.mine.feedbackRequestsHint": "Vypnutím žiadostí o spätnú väzbu sa zastavia cielené výzvy. Tlačidlá „Dobré“ a „Zlé“ budú pri výstupoch AI naďalej dostupné bez upozornení.",
+  "models.mine.feedbackRequestsHint":
+    "Vypnutím žiadostí o spätnú väzbu sa zastavia cielené výzvy. Tlačidlá „Dobré“ a „Zlé“ budú pri výstupoch AI naďalej dostupné bez upozornení.",
   "models.mine.feedbackRequestsToggle": "Povoliť cielené žiadosti o spätnú väzbu",
-  "models.mine.flowDisabledNote": "Uložené ako vypnutý koncept v aplikácii Postupy. Skontrolujte ho a zapnite, keď bude pripravený.",
+  "models.mine.flowDisabledNote":
+    "Uložené ako vypnutý koncept v aplikácii Postupy. Skontrolujte ho a zapnite, keď bude pripravený.",
   "models.mine.flowDraftCreated": "Koncept postupu bol vytvorený",
-  "models.mine.lead": "Vaša práca sa nikdy nepoužije na individuálne hodnotenie. Skontrolujte nastavenia zberu vo svojom oddelení, spravujte odmietnutia a prezrite si návrhy osobných zručností alebo tokov.",
+  "models.mine.lead":
+    "Vaša práca sa nikdy nepoužije na individuálne hodnotenie. Skontrolujte nastavenia zberu vo svojom oddelení, spravujte odmietnutia a prezrite si návrhy osobných zručností alebo tokov.",
   "models.mine.noContentApps": "Zber obsahu je vypnutý pre všetky aplikácie.",
-  "models.mine.noModelBody": "V tomto pracovnom priestore nie je nastavený model AI, preto sú zber tréningových údajov, návrhy a ovládanie spätnej väzby neaktívne.",
+  "models.mine.noModelBody":
+    "V tomto pracovnom priestore nie je nastavený model AI, preto sú zber tréningových údajov, návrhy a ovládanie spätnej väzby neaktívne.",
   "models.mine.noModelTitle": "Nie je nastavený žiadny model AI",
   "models.mine.noProposals": "Nečakajú na vás žiadne návrhy osobných zručností ani tokov.",
   "models.mine.openFlowEditor": "Otvoriť v editore postupov",
@@ -670,10 +777,12 @@ export default {
   "models.models.can": "Schopnosti",
   "models.models.connection": "Pripojenie",
   "models.models.corrected": "Nastavené správcom",
-  "models.models.editLead": "Ak sú údaje v katalógu nesprávne, opravte schopnosti modelu a nastavte cenu na odhad nákladov. Test pripojenia zachová nastavenia.",
+  "models.models.editLead":
+    "Ak sú údaje v katalógu nesprávne, opravte schopnosti modelu a nastavte cenu na odhad nákladov. Test pripojenia zachová nastavenia.",
   "models.models.editName": "Upraviť {name}",
   "models.models.editTitle": "Upraviť {name}",
-  "models.models.lead": "Modely dostupné cez vaše pripojenia a ich schopnosti. Vypnutím modelu zabránite jeho použitiu na akýkoľvek účel.",
+  "models.models.lead":
+    "Modely dostupné cez vaše pripojenia a ich schopnosti. Vypnutím modelu zabránite jeho použitiu na akýkoľvek účel.",
   "models.models.model": "Model",
   "models.models.none": "Zatiaľ žiadne modely. Otestujte pripojenie a získajte modely.",
   "models.models.on": "Zapnuté",
@@ -687,22 +796,28 @@ export default {
   "models.network.default": "Predvolené nastavenie servera",
   "models.network.direct": "Priame pripojenie",
   "models.network.envHint": "Používa HTTPS_PROXY alebo HTTP_PROXY na serveri. K cieľom v NO_PROXY sa pripája priamo.",
-  "models.network.help": "Platí len pre toto pripojenie k poskytovateľovi na serveri OWS. Uložte ho a otestujte na porovnanie časov načítania zoznamu modelov.",
+  "models.network.help":
+    "Platí len pre toto pripojenie k poskytovateľovi na serveri OWS. Uložte ho a otestujte na porovnanie časov načítania zoznamu modelov.",
   "models.network.label": "Nastavenia proxy",
-  "models.network.macHint": "Používa lokálny proxy server HTTPS na Macu s OWS. Zmeny portu platia pre nové požiadavky. Ak sa proxy server zastaví, požiadavky zlyhajú.",
+  "models.network.macHint":
+    "Používa lokálny proxy server HTTPS na Macu s OWS. Zmeny portu platia pre nové požiadavky. Ak sa proxy server zastaví, požiadavky zlyhajú.",
   "models.network.macos": "Použiť lokálny proxy server macOS",
   "models.network.missing": "Trasa nie je dostupná · vyberte inú",
   "models.network.named": "Vybrať uložený proxy server",
-  "models.network.namedHint": "Server uchováva adresu a poverenia proxy servera. Uložte nastavenia a otestujte pripojenie.",
-  "models.network.none": "Na Macu s OWS zapnite lokálny proxy server HTTPS a znova otvorte toto okno alebo na serveri nastavte HTTPS_PROXY.",
-  "models.network.private": "Ak chcete používať proxy server, vyberte verejné pripojenie HTTPS. Ak chcete obísť proxy servera, vyberte „Priame pripojenie“.",
+  "models.network.namedHint":
+    "Server uchováva adresu a poverenia proxy servera. Uložte nastavenia a otestujte pripojenie.",
+  "models.network.none":
+    "Na Macu s OWS zapnite lokálny proxy server HTTPS a znova otvorte toto okno alebo na serveri nastavte HTTPS_PROXY.",
+  "models.network.private":
+    "Ak chcete používať proxy server, vyberte verejné pripojenie HTTPS. Ak chcete obísť proxy servera, vyberte „Priame pripojenie“.",
   "models.network.profile": "Proxy server · {name}",
   "models.network.profileName": "Uložený proxy server",
   "models.network.system": "Použiť proxy z prostredia servera",
   "models.network.test": "{route} · zoznam modelov za {ms} ms",
   "models.network.unavailable": "Lokálny proxy server sa nenašiel",
   "models.noModelTab.action": "Otvoriť Pripojenia",
-  "models.noModelTab.body": "Ak chcete používať časti Roly, Tréningové údaje a Vydania, najprv nastavte pripojenie k modelu AI.",
+  "models.noModelTab.body":
+    "Ak chcete používať časti Roly, Tréningové údaje a Vydania, najprv nastavte pripojenie k modelu AI.",
   "models.noServer": "Server pracovného priestoru neodpovedá.",
   "models.notAdministrator": "Modely AI organizácie môžu spravovať iba jej správcovia.",
   "models.off": "Vypnuté",
@@ -713,7 +828,8 @@ export default {
   "models.outcome.rate_limited": "Obmedzená frekvencia",
   "models.outcome.timeout": "Čas vypršal",
   "models.outcome.waited": "Príliš dlhé čakanie",
-  "models.policies.agentLimits": "Každá položka agenta sa zastaví pri vlastnom limite. Pre položky s limitom nastavte cenu modelu. Na samostatnú prácu sa vzťahuje aj denný limit volaní.",
+  "models.policies.agentLimits":
+    "Každá položka agenta sa zastaví pri vlastnom limite. Pre položky s limitom nastavte cenu modelu. Na samostatnú prácu sa vzťahuje aj denný limit volaní.",
   "models.policies.allow": "Povoliť {name} z {connection}",
   "models.policies.allowance.docStyleImitation": "Napodobnenie formátovania alebo štýlu dokumentu (mesačne)",
   "models.policies.allowance.driveOrganize": "Usporiadanie súborov na Disku pomocou modelu (mesačne)",
@@ -723,33 +839,41 @@ export default {
   "models.policies.allowance.sheetCanvas": "Tvorba plátna tabuľky (mesačne)",
   "models.policies.allowance.sheetGeneration": "Tvorba a úprava tabuliek (mesačne)",
   "models.policies.allowances": "Kvóty AI",
-  "models.policies.allowancesLead": "Osobné limity tvorby obsahu, predvolene podľa Google Workspace Business Plus. Počítadlá sa vynulujú na začiatku mesiaca alebo dňa (UTC). Na pozastavenie nastavte 0.",
+  "models.policies.allowancesLead":
+    "Osobné limity tvorby obsahu, predvolene podľa Google Workspace Business Plus. Počítadlá sa vynulujú na začiatku mesiaca alebo dňa (UTC). Na pozastavenie nastavte 0.",
   "models.policies.allowed": "Povolené",
   "models.policies.budget": "Rozpočty",
-  "models.policies.budgetLead": "Rozpočty platia na kalendárny mesiac v UTC. Vyčerpanie rozpočtu organizácie alebo celkovej osobnej kvóty pozastaví prácu na pozadí. Interaktívne úlohy sa riadia nastavením vyššie.",
+  "models.policies.budgetLead":
+    "Rozpočty platia na kalendárny mesiac v UTC. Vyčerpanie rozpočtu organizácie alebo celkovej osobnej kvóty pozastaví prácu na pozadí. Interaktívne úlohy sa riadia nastavením vyššie.",
   "models.policies.byMeter": "Tento mesiac podľa priradenia nákladov",
   "models.policies.conversationLimit": "Konverzácie na osobu mesačne (USD)",
   "models.policies.data": "Povolené ciele prenosu údajov",
   "models.policies.dataKinds": "Ponechať na serveroch firmy",
-  "models.policies.dataLead": "Označené údaje smerujú iba k pripojeniam označeným ako súkromné na vlastných strojoch firmy. Volanie nikdy neprejde k externému poskytovateľovi. Počká alebo zlyhá s uvedením dôvodu.",
-  "models.policies.diagnosis": "Výzvy ani odpovede sa nikde neukladajú. Dočasné uchovanie na diagnostiku zatiaľ nie je dostupné.",
+  "models.policies.dataLead":
+    "Označené údaje smerujú iba k pripojeniam označeným ako súkromné na vlastných strojoch firmy. Volanie nikdy neprejde k externému poskytovateľovi. Počká alebo zlyhá s uvedením dôvodu.",
+  "models.policies.diagnosis":
+    "Výzvy ani odpovede sa nikde neukladajú. Dočasné uchovanie na diagnostiku zatiaľ nie je dostupné.",
   "models.policies.interactive": "Úlohy, na ktoré používatelia čakajú pri vyčerpaní rozpočtu",
   "models.policies.interactive.refuse": "Odmietnuť",
   "models.policies.interactive.warn": "Upozorniť a pokračovať",
-  "models.policies.lead": "Organizácia určuje povolené modely AI, možnosť vlastného výberu, údaje ponechané na vlastných serveroch a povolené mesačné výdavky. Nastavenia a ich zdroje nájdete v časti Správcovská konzola › Aplikácie › Modely.",
+  "models.policies.lead":
+    "Organizácia určuje povolené modely AI, možnosť vlastného výberu, údaje ponechané na vlastných serveroch a povolené mesačné výdavky. Nastavenia a ich zdroje nájdete v časti Správcovská konzola › Aplikácie › Modely.",
   "models.policies.limit": "Mesačný rozpočet (USD)",
   "models.policies.limitModels": "Povoliť iba modely zapnuté nižšie",
   "models.policies.locked": "Nastavené nasadením: {reason}",
   "models.policies.meetingLimit": "Rozpočet na stretnutie (USD)",
   "models.policies.models": "Povolené modely",
-  "models.policies.modelsLead": "Na použitia, náhrady aj osobný výber sú k dispozícii len tu povolené modely. Ak sú vylúčené všetky modely pre dané použitie, nebude dostupné a zobrazí sa dôvod.",
+  "models.policies.modelsLead":
+    "Na použitia, náhrady aj osobný výber sú k dispozícii len tu povolené modely. Ak sú vylúčené všetky modely pre dané použitie, nebude dostupné a zobrazí sa dôvod.",
   "models.policies.no": "Nepovolené",
   "models.policies.none": "Žiadne",
   "models.policies.ownWorkLimit": "Samostatná práca na osobu mesačne (USD)",
   "models.policies.personal": "Vlastný výber modelu",
-  "models.policies.personalLead": "Pre Copilot a pomoc s písaním z povolených modelov. Ak už výber nie je povolený, použije sa model organizácie a používateľ dostane upozornenie.",
+  "models.policies.personalLead":
+    "Pre Copilot a pomoc s písaním z povolených modelov. Ak už výber nie je povolený, použije sa model organizácie a používateľ dostane upozornenie.",
   "models.policies.quota": "Mesačná kvóta na osobu (USD)",
-  "models.policies.regions": "Oblasti spracovania a odosielania údajov určuje politika umiestnenia údajov organizácie (Správcovská konzola › Účet › Oblasti údajov). Kontroluje sa pri každom volaní modelu.",
+  "models.policies.regions":
+    "Oblasti spracovania a odosielania údajov určuje politika umiestnenia údajov organizácie (Správcovská konzola › Účet › Oblasti údajov). Kontroluje sa pri každom volaní modelu.",
   "models.policies.replayLimit": "Mesačný rozpočet na prehratia v izolácii (USD)",
   "models.policies.spaceLimit": "Mesačný rozpočet na priestor (USD)",
   "models.policies.spent": "{month}: podľa cien modelov sa minulo približne {spent} z {limit}.",
@@ -769,7 +893,8 @@ export default {
   "models.preset.google.name": "Google Gemini",
   "models.preset.grok.description": "Modely Grok od xAI.",
   "models.preset.grok.name": "xAI · Grok",
-  "models.preset.openai-compatible.description": "Ľubovoľná služba alebo vlastný server modelov s API kompatibilným s OpenAI, napríklad vLLM, SGLang, Ollama či Xinference.",
+  "models.preset.openai-compatible.description":
+    "Ľubovoľná služba alebo vlastný server modelov s API kompatibilným s OpenAI, napríklad vLLM, SGLang, Ollama či Xinference.",
   "models.preset.openai-compatible.name": "Server kompatibilný s OpenAI",
   "models.preset.openai.description": "Modely GPT, vektorové reprezentácie a hlasové služby od OpenAI.",
   "models.preset.openai.name": "OpenAI",
@@ -777,12 +902,14 @@ export default {
   "models.preset.openrouter.name": "OpenRouter",
   "models.preset.qwen.description": "Modely Qwen cez kompatibilné API služby Alibaba Cloud Model Studio.",
   "models.preset.qwen.name": "Alibaba Qwen (Bailian)",
-  "models.preset.self-hosted.description": "Server modelov prevádzkovaný vašou organizáciou (vLLM, SGLang, Ollama, Xinference alebo miestna služba services/llm v Open Workspace). Možno naň posielať údaje aj pri pravidlách povoľujúcich len súkromné servery.",
+  "models.preset.self-hosted.description":
+    "Server modelov prevádzkovaný vašou organizáciou (vLLM, SGLang, Ollama, Xinference alebo miestna služba services/llm v Open Workspace). Možno naň posielať údaje aj pri pravidlách povoľujúcich len súkromné servery.",
   "models.preset.self-hosted.name": "Vlastný server modelov",
   "models.processes.aiBadge": "Úloha AI",
   "models.processes.aiopsOutsideErrors": "Externé chyby (AIOps): {count}",
   "models.processes.aiParticipation": "Úlohy AI v tomto procese",
-  "models.processes.aiTaskSummary": "{calls, plural, one {# volanie} few {# volania} other {# volaní}} · spolu {cost} · kvalita {quality} %",
+  "models.processes.aiTaskSummary":
+    "{calls, plural, one {# volanie} few {# volania} other {# volaní}} · spolu {cost} · kvalita {quality} %",
   "models.processes.casesPerPersonWeek": "Prípady na osobu za týždeň",
   "models.processes.catalogTitle": "Katalóg procesov",
   "models.processes.costPerCase": "Náklady na prípad",
@@ -793,11 +920,13 @@ export default {
   "models.processes.firstPassYield": "Úspešnosť na prvý pokus",
   "models.processes.hideTraces": "Skryť stopy",
   "models.processes.inspect": "Skontrolovať mapu a ukazovatele",
-  "models.processes.lead": "Sledujte procesy naprieč aplikáciami, ukazovatele výsledkov, ciele SLO a mapy procesov s úzkymi miestami a zapojením úloh AI.",
+  "models.processes.lead":
+    "Sledujte procesy naprieč aplikáciami, ukazovatele výsledkov, ciele SLO a mapy procesov s úzkymi miestami a zapojením úloh AI.",
   "models.processes.llmopsErrorRate": "Miera chýb AI (LLMOps): {percent} % ({count})",
   "models.processes.mapTitle": "Mapa procesu",
   "models.processes.metricsTitle": "Ukazovatele výsledkov",
-  "models.processes.none": "Zatiaľ neboli zistené ani zaregistrované žiadne procesy. Spustite zisťovanie alebo zaregistrujte proces.",
+  "models.processes.none":
+    "Zatiaľ neboli zistené ani zaregistrované žiadne procesy. Spustite zisťovanie alebo zaregistrujte proces.",
   "models.processes.noTraces": "Tomuto filtru nezodpovedajú žiadne stopy volaní modelov.",
   "models.processes.outcomesFailed": "Neúspešné: {count}",
   "models.processes.outcomesSucceeded": "Potvrdené: {count}",
@@ -825,9 +954,12 @@ export default {
   "models.processes.standards.colSummary": "Súhrn",
   "models.processes.standards.downloadFile": "Stiahnuť súbor",
   "models.processes.standards.exportButton": "Exportovať pre nástroje na analýzu procesov",
-  "models.processes.standards.exportCounts": "{events, plural, one {# udalosť} few {# udalosti} other {# udalostí}} · {objects, plural, one {# objekt} few {# objekty} other {# objektov}} · {cases, plural, one {# prípad} few {# prípady} other {# prípadov}} · {decisions, plural, one {# rozhodnutie} few {# rozhodnutia} other {# rozhodnutí}} · {evidence, plural, one {# dôkaz} few {# dôkazy} other {# dôkazov}}",
-  "models.processes.standards.exportHint": "Stiahnite si aktivitu, rozhodnutia a dôkazy z pracovného priestoru pre externé nástroje na analýzu procesov alebo exportujte čiastočný diagram procesu. Osobné identifikátory sa predvolene deidentifikujú.",
-  "models.processes.standards.exportReady": "Export pripravený: {fileName} ({bytes, plural, one {# bajt} few {# bajty} other {# bajtov}})",
+  "models.processes.standards.exportCounts":
+    "{events, plural, one {# udalosť} few {# udalosti} other {# udalostí}} · {objects, plural, one {# objekt} few {# objekty} other {# objektov}} · {cases, plural, one {# prípad} few {# prípady} other {# prípadov}} · {decisions, plural, one {# rozhodnutie} few {# rozhodnutia} other {# rozhodnutí}} · {evidence, plural, one {# dôkaz} few {# dôkazy} other {# dôkazov}}",
+  "models.processes.standards.exportHint":
+    "Stiahnite si aktivitu, rozhodnutia a dôkazy z pracovného priestoru pre externé nástroje na analýzu procesov alebo exportujte čiastočný diagram procesu. Osobné identifikátory sa predvolene deidentifikujú.",
+  "models.processes.standards.exportReady":
+    "Export pripravený: {fileName} ({bytes, plural, one {# bajt} few {# bajty} other {# bajtov}})",
   "models.processes.standards.exportScopeAll": "Všetka aktivita v pracovnom priestore",
   "models.processes.standards.exportScopeLabel": "Čo zahrnúť",
   "models.processes.standards.exportScopeSelected": "Len vybraný proces",
@@ -843,10 +975,13 @@ export default {
   "models.processes.standards.format.xes": "Denník udalostí podľa prípadov (XES)",
   "models.processes.standards.formatLabel": "Formát súboru (rozšírené)",
   "models.processes.standards.importButton": "Importovať denník alebo diagram procesu",
-  "models.processes.standards.importDone": "Importoval sa proces „{process}“ ({cases, plural, one {# prípad} few {# prípady} other {# prípadov}}, {events, plural, one {# udalosť} few {# udalosti} other {# udalostí}}, {objects, plural, one {# objekt} few {# objekty} other {# objektov}}).",
-  "models.processes.standards.importHint": "Importujte denník aktivít alebo diagram procesu z iného nástroja a pridajte alebo aktualizujte proces v katalógu.",
+  "models.processes.standards.importDone":
+    "Importoval sa proces „{process}“ ({cases, plural, one {# prípad} few {# prípady} other {# prípadov}}, {events, plural, one {# udalosť} few {# udalosti} other {# udalostí}}, {objects, plural, one {# objekt} few {# objekty} other {# objektov}}).",
+  "models.processes.standards.importHint":
+    "Importujte denník aktivít alebo diagram procesu z iného nástroja a pridajte alebo aktualizujte proces v katalógu.",
   "models.processes.standards.importTitle": "Importovať denník alebo diagram procesu",
-  "models.processes.standards.partialNotice": "Čiastočný export diagramu. Spustiteľným formátom zostáva Open Workflow. Vynechané podrobnosti:",
+  "models.processes.standards.partialNotice":
+    "Čiastočný export diagramu. Spustiteľným formátom zostáva Open Workflow. Vynechané podrobnosti:",
   "models.processes.standards.payloadLabel": "Alebo prilepte obsah súboru (JSON, XML alebo SQLite v Base64)",
   "models.processes.standards.processNameLabel": "Názov procesu (nepovinné)",
   "models.processes.standards.recentImports": "Nedávne importy",
@@ -857,15 +992,18 @@ export default {
   "models.processes.traceCost": "Náklady",
   "models.processes.traceDetailTitle": "Podrobnosti stopy",
   "models.processes.traceFallbackUsed": "Použité náhradné riešenie",
-  "models.processes.traceIoWithheld": "Súhrny vstupov a výstupov so skrytými údajmi sa nezobrazujú, pretože zber obsahu je v tomto oddelení vypnutý.",
+  "models.processes.traceIoWithheld":
+    "Súhrny vstupov a výstupov so skrytými údajmi sa nezobrazujú, pretože zber obsahu je v tomto oddelení vypnutý.",
   "models.processes.traceLatency": "Latencia",
   "models.processes.traceLatencyValue": "{ms} ms",
-  "models.processes.traceMeta": "Model {model} · Vstupné / výstupné tokeny: {tokensIn, number} / {tokensOut, number} · {latency, number} ms · {cost}",
+  "models.processes.traceMeta":
+    "Model {model} · Vstupné / výstupné tokeny: {tokensIn, number} / {tokensOut, number} · {latency, number} ms · {cost}",
   "models.processes.traceModel": "Model",
   "models.processes.traceOutput": "Súhrn výstupu so skrytými údajmi",
   "models.processes.tracePrompt": "Súhrn pokynu so skrytými údajmi",
   "models.processes.tracesAllStatuses": "Všetky stavy",
-  "models.processes.tracesPrivacyHint": "Údaje v stopách sa skrývajú podľa ontológie a stopy podliehajú auditu. Filtrovanie podľa osôb je vypnuté.",
+  "models.processes.tracesPrivacyHint":
+    "Údaje v stopách sa skrývajú podľa ontológie a stopy podliehajú auditu. Filtrovanie podľa osôb je vypnuté.",
   "models.processes.tracesRefresh": "Obnoviť stopy",
   "models.processes.tracesScope": "Rozsah sledovania",
   "models.processes.tracesScopeAll": "Všetky procesy",
@@ -894,7 +1032,8 @@ export default {
   "models.releases.assetSensitivity": "ID označenia citlivosti",
   "models.releases.assetsTitle": "Prostriedky natrénovaných špecializovaných modelov",
   "models.releases.baseline": "Základné vydanie",
-  "models.releases.budgetPreview": "Odhad rozpočtu na prehratie: {cost} za {total, plural, one {# prípad} few {# prípady} other {# prípadov}} (zachytené: {captured, number}, simulované: {simulated, number}). Bez skutočných následkov.",
+  "models.releases.budgetPreview":
+    "Odhad rozpočtu na prehratie: {cost} za {total, plural, one {# prípad} few {# prípady} other {# prípadov}} (zachytené: {captured, number}, simulované: {simulated, number}). Bez skutočných následkov.",
   "models.releases.candidate": "Kandidátske vydanie",
   "models.releases.checkGuardrails": "Skontrolovať ochranné pravidlá",
   "models.releases.compare": "Porovnať",
@@ -904,13 +1043,16 @@ export default {
   "models.releases.evaluateAb": "Overiť významnosť A/B",
   "models.releases.failingCases": "Neúspešné prípady prehratia",
   "models.releases.feedbackDefaultAsker": "Tím vydaní AI",
-  "models.releases.feedbackOfferLead": "Spustilo sa nasadenie „{release}“. Získajte krátku spätnú väzbu od zapojených oddelení a sledujte ochranné pravidlá.",
+  "models.releases.feedbackOfferLead":
+    "Spustilo sa nasadenie „{release}“. Získajte krátku spätnú väzbu od zapojených oddelení a sledujte ochranné pravidlá.",
   "models.releases.feedbackOfferTitle": "Získať spätnú väzbu k nasadeniu",
   "models.releases.feedbackRequestStarted": "Spustila sa žiadosť o spätnú väzbu pre oddelenia zapojené do nasadenia.",
-  "models.releases.guardrailsBreached": "Porušené ochranné pravidlo: {count, plural, one {# nasadenie bolo automaticky vrátené} few {# nasadenia boli automaticky vrátené} other {# nasadení bolo automaticky vrátených}} s upozornením P0.",
+  "models.releases.guardrailsBreached":
+    "Porušené ochranné pravidlo: {count, plural, one {# nasadenie bolo automaticky vrátené} few {# nasadenia boli automaticky vrátené} other {# nasadení bolo automaticky vrátených}} s upozornením P0.",
   "models.releases.guardrailsOk": "Všetky ochranné pravidlá aktívnych nasadení sú v poriadku.",
   "models.releases.keepCurrent": "Ponechať aktuálny model",
-  "models.releases.lead": "Spravujte verzie celej konfigurácie AI organizácie (roly modelov, náhrady, zručnosti, výzvy a politiky), prehrávajte zmeny v izolovanom prostredí, nasadzujte po oddeleniach s ochrannými pravidlami či testami A/B a vráťte zmeny jedným krokom.",
+  "models.releases.lead":
+    "Spravujte verzie celej konfigurácie AI organizácie (roly modelov, náhrady, zručnosti, výzvy a politiky), prehrávajte zmeny v izolovanom prostredí, nasadzujte po oddeleniach s ochrannými pravidlami či testami A/B a vráťte zmeny jedným krokom.",
   "models.releases.listTitle": "Vydania konfigurácie AI",
   "models.releases.maxAttentionP0": "Max. upozornení P0 na osobu denne",
   "models.releases.maxBadFeedbackPlaceholder": "Napr. 25",
@@ -944,11 +1086,16 @@ export default {
   "models.releases.proposed": "Navrhnuté vydanie v{version}.",
   "models.releases.proposeTitle": "Navrhnúť nové vydanie",
   "models.releases.registerAsset": "Zaregistrovať natrénovaný prostriedok",
-  "models.releases.replayBudgetCapNote": "Mesačný rozpočet na prehratie: minuté {spent} z {limit} (zostáva {remaining}).",
-  "models.releases.replayFailed": "Prehratie v izolácii neprešlo kontrolou ({failed, plural, one {# prípad zhoršenia} few {# prípady zhoršenia} other {# prípadov zhoršenia}}). Povýšenie zablokované.",
-  "models.releases.replayFailedSummary": "{acc} % (neúspešné, {count, plural, one {# prípad} few {# prípady} other {# prípadov}})",
-  "models.releases.replayPassed": "Prehratie v izolácii úspešné (presnosť {acc} %, {intercepted, plural, one {# simulovaný vedľajší účinok} few {# simulované vedľajšie účinky} other {# simulovaných vedľajších účinkov}}, vykonané 0).",
-  "models.releases.replayPassedSummary": "{acc} % (úspešné, {count, plural, one {# prípad} few {# prípady} other {# prípadov}})",
+  "models.releases.replayBudgetCapNote":
+    "Mesačný rozpočet na prehratie: minuté {spent} z {limit} (zostáva {remaining}).",
+  "models.releases.replayFailed":
+    "Prehratie v izolácii neprešlo kontrolou ({failed, plural, one {# prípad zhoršenia} few {# prípady zhoršenia} other {# prípadov zhoršenia}}). Povýšenie zablokované.",
+  "models.releases.replayFailedSummary":
+    "{acc} % (neúspešné, {count, plural, one {# prípad} few {# prípady} other {# prípadov}})",
+  "models.releases.replayPassed":
+    "Prehratie v izolácii úspešné (presnosť {acc} %, {intercepted, plural, one {# simulovaný vedľajší účinok} few {# simulované vedľajšie účinky} other {# simulovaných vedľajších účinkov}}, vykonané 0).",
+  "models.releases.replayPassedSummary":
+    "{acc} % (úspešné, {count, plural, one {# prípad} few {# prípady} other {# prípadov}})",
   "models.releases.replayScore": "Posledné prehratie",
   "models.releases.replayShortFail": "{acc} % (neúspešné)",
   "models.releases.replayShortPass": "{acc} % (úspešné)",
@@ -959,7 +1106,8 @@ export default {
   "models.releases.rolloutTitle": "Nasadenie podľa oddelenia a experiment A/B",
   "models.releases.runReplay": "Prehrať v izolovanom prostredí",
   "models.releases.selectRelease": "Vybrať vydanie s úspešným prehratím",
-  "models.releases.smallOrgProcessNote": "V malých organizáciách môžu živé metriky procesov meškať a kolísať. Pred štatistickými testami A/B použite prehratie v izolácii a nasadenie po oddeleniach s ochrannými pravidlami.",
+  "models.releases.smallOrgProcessNote":
+    "V malých organizáciách môžu živé metriky procesov meškať a kolísať. Pred štatistickými testami A/B použite prehratie v izolácii a nasadenie po oddeleniach s ochrannými pravidlami.",
   "models.releases.startFeedbackRequest": "Požiadať o spätnú väzbu oddelenia zapojené do nasadenia",
   "models.releases.startRollout": "Spustiť nasadenie",
   "models.releases.status": "Stav",
@@ -968,14 +1116,17 @@ export default {
   "models.roles.change": "Zmeniť",
   "models.roles.changeName": "Zmeniť {role}",
   "models.roles.chat": "Hlavný model",
-  "models.roles.chat.about": "Model asistenta pre Copilot, samostatnú prácu, pomoc s písaním, zápisnice, toky a odpovede na základe znalostí",
-  "models.roles.editLead": "Zmena roly naraz aktualizuje všetky zapnuté funkcie, ktoré ju preberajú. Výslovné náhrady si ponechajú vlastné modely.",
+  "models.roles.chat.about":
+    "Model asistenta pre Copilot, samostatnú prácu, pomoc s písaním, zápisnice, toky a odpovede na základe znalostí",
+  "models.roles.editLead":
+    "Zmena roly naraz aktualizuje všetky zapnuté funkcie, ktoré ju preberajú. Výslovné náhrady si ponechajú vlastné modely.",
   "models.roles.editTitle": "Zmeniť {role}",
   "models.roles.embedding": "Vektorové reprezentácie",
   "models.roles.embedding.about": "Prevedie text na vektory na vyhľadávanie znalostí",
   "models.roles.fallback": "Náhradný model",
   "models.roles.fast": "Rýchly model",
-  "models.roles.fast.about": "Rýchly a lacnejší model na triedenie, rozhodovanie o vstupe do hovoru a úpravu diktovaného textu",
+  "models.roles.fast.about":
+    "Rýchly a lacnejší model na triedenie, rozhodovanie o vstupe do hovoru a úpravu diktovaného textu",
   "models.roles.following": "Preberanie a náhrady",
   "models.roles.followingCount": "{count, plural, one {# funkcia} few {# funkcie} other {# funkcií}}",
   "models.roles.fromDefault": "Z predvolieb nasadenia",
@@ -983,16 +1134,20 @@ export default {
   "models.roles.handlesImagesIn": "Spracúva aj vstupné obrázky",
   "models.roles.image": "Výstupné obrázky",
   "models.roles.image.about": "Vytvára obrázky a ilustrácie",
-  "models.roles.impactAffected": "{count, plural, one {# zapnutá funkcia ihneď prejde na tento model: {names}} few {# zapnuté funkcie ihneď prejdú na tento model: {names}} other {# zapnutých funkcií ihneď prejde na tento model: {names}}}",
+  "models.roles.impactAffected":
+    "{count, plural, one {# zapnutá funkcia ihneď prejde na tento model: {names}} few {# zapnuté funkcie ihneď prejdú na tento model: {names}} other {# zapnutých funkcií ihneď prejde na tento model: {names}}}",
   "models.roles.impactCost": "Odhad nákladov na 30 dní: {current} → {projected} ({delta})",
   "models.roles.impactLoading": "Vypočítava sa vplyv…",
   "models.roles.impactNone": "Žiadna zapnutá funkcia nepreberá túto rolu. Uloženie roly nič nezapne.",
   "models.roles.impactNoPrice": "Výdavky za 30 dní: {current}. Na karte Modely nastavte ceny na odhad zmeny nákladov.",
-  "models.roles.impactOverrides": "{count, plural, one {# výslovná náhrada si ponechá svoj model.} few {# výslovné náhrady si ponechajú svoje modely.} other {# výslovných náhrad si ponechá svoje modely.}}",
+  "models.roles.impactOverrides":
+    "{count, plural, one {# výslovná náhrada si ponechá svoj model.} few {# výslovné náhrady si ponechajú svoje modely.} other {# výslovných náhrad si ponechá svoje modely.}}",
   "models.roles.impactTitle": "Súhrn vplyvov",
-  "models.roles.lead": "Vyberte model pre každú rolu. Každá funkcia AI preberá model svojej roly, ak ho nenahradíte. Nastavenie roly nič nezapne.",
+  "models.roles.lead":
+    "Vyberte model pre každú rolu. Každá funkcia AI preberá model svojej roly, ak ho nenahradíte. Nastavenie roly nič nezapne.",
   "models.roles.model": "Model",
-  "models.roles.noConnections": "Zatiaľ nie je pripojený poskytovateľ modelov. Pred priradením modelov rolám pridajte pripojenie.",
+  "models.roles.noConnections":
+    "Zatiaľ nie je pripojený poskytovateľ modelov. Pred priradením modelov rolám pridajte pripojenie.",
   "models.roles.noFallback": "Žiadne",
   "models.roles.overrideBy": "Nastavil používateľ {who}",
   "models.roles.overrideNoReason": "dôvod nebol uvedený",
@@ -1000,8 +1155,10 @@ export default {
   "models.roles.overridesOf": "Zobraziť náhrady roly {role}",
   "models.roles.reasoningEffortBadge": "Intenzita: {effort}",
   "models.roles.replayFirst": "Najprv prehrať",
-  "models.roles.replayFirstFailed": "Kandidátske vydanie v{version} neprešlo prehratím v izolácii ({failed, plural, one {# prípad zhoršenia} few {# prípady zhoršenia} other {# prípadov zhoršenia}}). Pred povýšením skontrolujte nižšie neúspešné prípady.",
-  "models.roles.replayFirstPassed": "Kandidátske vydanie v{version} prešlo prehratím v izolácii (presnosť {acc} %, {intercepted, plural, one {# simulovaný vedľajší účinok} few {# simulované vedľajšie účinky} other {# simulovaných vedľajších účinkov}}). Nižšie ho skontrolujte a nasaďte alebo povýšte.",
+  "models.roles.replayFirstFailed":
+    "Kandidátske vydanie v{version} neprešlo prehratím v izolácii ({failed, plural, one {# prípad zhoršenia} few {# prípady zhoršenia} other {# prípadov zhoršenia}}). Pred povýšením skontrolujte nižšie neúspešné prípady.",
+  "models.roles.replayFirstPassed":
+    "Kandidátske vydanie v{version} prešlo prehratím v izolácii (presnosť {acc} %, {intercepted, plural, one {# simulovaný vedľajší účinok} few {# simulované vedľajšie účinky} other {# simulovaných vedľajších účinkov}}). Nižšie ho skontrolujte a nasaďte alebo povýšte.",
   "models.roles.replaying": "Prehráva sa…",
   "models.roles.replayReleaseDescription": "Kandidátske vydanie meniace {role} na {model}",
   "models.roles.replayReleaseName": "Aktualizovať {role}",
@@ -1033,7 +1190,8 @@ export default {
   "models.setup.boundaries.currentEffect": "Aktuálne platí: {value}",
   "models.setup.boundaries.inherit": "Použiť predvoľbu pracovného priestoru",
   "models.setup.boundaries.locked": "Uzamknuté politikou nasadenia: {reason}",
-  "models.setup.boundaries.note": "Agenti pripravujú a odporúčajú. Samostatné kroky predvolene čakajú ako zmeny na kontrolu.",
+  "models.setup.boundaries.note":
+    "Agenti pripravujú a odporúčajú. Samostatné kroky predvolene čakajú ako zmeny na kontrolu.",
   "models.setup.boundaries.personalSkills.false": "Iba zručnosti organizácie — osobné zručnosti vypnuté",
   "models.setup.boundaries.personalSkills.label": "Osobné zručnosti vytvorené členmi",
   "models.setup.boundaries.personalSkills.true": "Povolené — členovia môžu vytvárať a používať osobné zručnosti",
@@ -1045,9 +1203,11 @@ export default {
   "models.setup.confirm": "Zapnúť začiarknuté funkcie",
   "models.setup.confirmMain": "Potvrdiť hlavný model",
   "models.setup.connect": "Pripojiť",
-  "models.setup.connection.description": "Máte kľúč poskytovateľa alebo lokálny model? Pripojte ho nižšie. Pripojenie uložíme, až keď model odpovie.",
+  "models.setup.connection.description":
+    "Máte kľúč poskytovateľa alebo lokálny model? Pripojte ho nižšie. Pripojenie uložíme, až keď model odpovie.",
   "models.setup.connection.meanwhile": "Agenti nemôžu odpovedať a nedá sa zapnúť žiadna funkcia AI.",
-  "models.setup.connection.optionalNote": "Pracovný priestor a príklady z odvetví môžete používať aj bez AI. Asistenta neskôr pridáte v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI.",
+  "models.setup.connection.optionalNote":
+    "Pracovný priestor a príklady z odvetví môžete používať aj bez AI. Asistenta neskôr pridáte v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI.",
   "models.setup.connection.skip": "Zatiaľ preskočiť nastavenie AI",
   "models.setup.connection.title": "Funkčný model",
   "models.setup.fast": "Rýchly model (voliteľné)",
@@ -1058,11 +1218,14 @@ export default {
   "models.setup.features.batchRecommended": "Vybrať odporúčané funkcie na požiadanie",
   "models.setup.features.clear": "Vymazať",
   "models.setup.features.clearGroup": "Zrušiť výber v skupine {group}",
-  "models.setup.features.confirm": "{count, plural, one {Zapnúť # funkciu} few {Zapnúť # funkcie} other {Zapnúť # funkcií}}",
-  "models.setup.features.description": "Skontrolujte navrhované funkcie a odosielané údaje. Po potvrdení ich budú môcť používať členovia. Mikrofóny zostanú vypnuté až do použitia počas hovoru. Vyberte odporúčanú skupinu alebo jednotlivé funkcie.",
+  "models.setup.features.confirm":
+    "{count, plural, one {Zapnúť # funkciu} few {Zapnúť # funkcie} other {Zapnúť # funkcií}}",
+  "models.setup.features.description":
+    "Skontrolujte navrhované funkcie a odosielané údaje. Po potvrdení ich budú môcť používať členovia. Mikrofóny zostanú vypnuté až do použitia počas hovoru. Vyberte odporúčanú skupinu alebo jednotlivé funkcie.",
   "models.setup.features.followsRole": "Preberá rolu {role} ({model})",
   "models.setup.features.groupBackground": "Automatické funkcie na pozadí",
-  "models.setup.features.groupBackgroundHint": "Spúšťajú sa automaticky podľa plánu alebo udalostí. Nikdy nie sú vopred vybrané. Pred zapnutím skontrolujte, aké údaje každá odosiela.",
+  "models.setup.features.groupBackgroundHint":
+    "Spúšťajú sa automaticky podľa plánu alebo udalostí. Nikdy nie sú vopred vybrané. Pred zapnutím skontrolujte, aké údaje každá odosiela.",
   "models.setup.features.groupOnDemand": "Funkcie AI na požiadanie",
   "models.setup.features.groupOnDemandHint": "Spúšťajú sa len na výslovnú žiadosť člena alebo programu.",
   "models.setup.features.itself": "Spúšťa sa automaticky a odosiela {sends}. Nikdy nie je vopred vybrané.",
@@ -1071,7 +1234,8 @@ export default {
   "models.setup.features.missingRole": "Vyžaduje model pre rolu {role}",
   "models.setup.features.model": "Používa {model}",
   "models.setup.features.noModel": "Zatiaľ bez vhodného modelu",
-  "models.setup.features.noneReady": "So súčasnými modelmi ešte nie sú pripravené ďalšie funkcie AI. Môžete pokračovať a zapnúť ich neskôr v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI.",
+  "models.setup.features.noneReady":
+    "So súčasnými modelmi ešte nie sú pripravené ďalšie funkcie AI. Môžete pokračovať a zapnúť ich neskôr v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI.",
   "models.setup.features.selectAll": "Vybrať všetko",
   "models.setup.features.selectAllGroup": "Vybrať všetko v skupine {group}",
   "models.setup.features.selectedCount": "Vybrané {selected} z {ready} dostupných",
@@ -1081,25 +1245,33 @@ export default {
   "models.setup.keyHint": "Uloží sa zašifrovaný na serveri a už sa nezobrazí.",
   "models.setup.keyOptional": "Kľúč API, ak je potrebný",
   "models.setup.later": "Neskôr",
-  "models.setup.lead": "Skontrolujte, čo jednotlivé funkcie odosielajú. Zapnite odporúčané funkcie alebo si vyberte vlastné. Funkcie na pozadí nie sú vopred začiarknuté.",
+  "models.setup.lead":
+    "Skontrolujte, čo jednotlivé funkcie odosielajú. Zapnite odporúčané funkcie alebo si vyberte vlastné. Funkcie na pozadí nie sú vopred začiarknuté.",
   "models.setup.main": "Hlavný model",
-  "models.setup.mainHint": "Na konverzácie s nástrojom Copilot, pomoc s písaním, hĺbkovú analýzu a zápisnice zo stretnutí.",
-  "models.setup.mainLead": "Návrh z pripojenia {connection}. Funkcie použijú tento model po zapnutí. Samotné potvrdenie nič nezapne.",
+  "models.setup.mainHint":
+    "Na konverzácie s nástrojom Copilot, pomoc s písaním, hĺbkovú analýzu a zápisnice zo stretnutí.",
+  "models.setup.mainLead":
+    "Návrh z pripojenia {connection}. Funkcie použijú tento model po zapnutí. Samotné potvrdenie nič nezapne.",
   "models.setup.mainTitle": "Hlavný model",
-  "models.setup.moreLead": "Pred potvrdením skontrolujte navrhnuté modely. Zmeniť ich a nastaviť náhrady môžete v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI.",
+  "models.setup.moreLead":
+    "Pred potvrdením skontrolujte navrhnuté modely. Zmeniť ich a nastaviť náhrady môžete v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI.",
   "models.setup.nextFeatures": "Uložiť roly a pokračovať",
   "models.setup.none": "Zatiaľ žiadny",
-  "models.setup.offer": "Pridanie pripojenia nezapne žiadnu funkciu AI. V rýchlom nastavení vyberte funkcie na zapnutie a ich modely.",
+  "models.setup.offer":
+    "Pridanie pripojenia nezapne žiadnu funkciu AI. V rýchlom nastavení vyberte funkcie na zapnutie a ich modely.",
   "models.setup.open": "Rýchle nastavenie",
   "models.setup.provider": "Poskytovateľ",
   "models.setup.reasoningEffort": "Intenzita uvažovania",
-  "models.setup.reasoningEffortHint": "Určuje, ako hlboko model uvažuje pred odpoveďou. Neskôr ju môžete zmeniť pre každú rolu v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI.",
-  "models.setup.recommendations.allowRecording": "Povoľte oprávneným hostiteľom vo všetkých organizáciách nahrávať stretnutia. Toto samostatné nastavenie nasadenia automaticky nespustí nahrávanie.",
+  "models.setup.reasoningEffortHint":
+    "Určuje, ako hlboko model uvažuje pred odpoveďou. Neskôr ju môžete zmeniť pre každú rolu v časti Správcovská konzola › Aplikácie › Modely a pravidlá AI.",
+  "models.setup.recommendations.allowRecording":
+    "Povoľte oprávneným hostiteľom vo všetkých organizáciách nahrávať stretnutia. Toto samostatné nastavenie nasadenia automaticky nespustí nahrávanie.",
   "models.setup.recommendations.data": "Tieto funkcie môžu odosielať modelom {models} tieto údaje: {data}.",
   "models.setup.recommendations.done": "Odporúčané funkcie sú povolené.",
   "models.setup.recommendations.enable": "Povoliť odporúčané funkcie",
   "models.setup.recommendations.list": "Odporúčania pre vašu organizáciu: {names}.",
-  "models.setup.recommendations.meetings": "Prepisy a zápisnice zo stretnutí možno vytvárať na požiadanie alebo podľa existujúcich pravidiel automatizácie. Nastavenia automatického nahrávania sa nemenia.",
+  "models.setup.recommendations.meetings":
+    "Prepisy a zápisnice zo stretnutí možno vytvárať na požiadanie alebo podľa existujúcich pravidiel automatizácie. Nastavenia automatického nahrávania sa nemenia.",
   "models.setup.rolesLead": "Najprv vyberte modely pre roly organizácie. Nastavenie rolí nezapne žiadnu funkciu.",
   "models.setup.scope.deployment": "Nastavenie nasadenia · platí pre celý pracovný priestor",
   "models.setup.scope.organization": "Nastavenie organizácie · platí pre všetkých členov",
@@ -1107,25 +1279,31 @@ export default {
   "models.setup.speech.connectDedicated": "Pripojiť samostatnú hlasovú službu",
   "models.setup.speech.continue": "Pokračovať",
   "models.setup.speech.customModelId": "Vlastné ID modelu prepisu",
-  "models.setup.speech.customModelIdHint": "Zadajte ID modelu prepisu podporovaného koncovým bodom /audio/transcriptions tohto poskytovateľa.",
-  "models.setup.speech.description": "Preveďte hlasový vstup a záznamy stretnutí na text. Vyberte model z existujúceho pripojenia alebo pripojte poskytovateľa rozpoznávania reči. Môžete to urobiť aj neskôr.",
+  "models.setup.speech.customModelIdHint":
+    "Zadajte ID modelu prepisu podporovaného koncovým bodom /audio/transcriptions tohto poskytovateľa.",
+  "models.setup.speech.description":
+    "Preveďte hlasový vstup a záznamy stretnutí na text. Vyberte model z existujúceho pripojenia alebo pripojte poskytovateľa rozpoznávania reči. Môžete to urobiť aj neskôr.",
   "models.setup.speech.meanwhile": "Hlasový vstup nie je dostupný. Zobrazí sa upozornenie, že je potrebný model reči.",
   "models.setup.speech.model": "Model prevodu reči na text",
   "models.setup.speech.modelAuto": "Automaticky zistiť u poskytovateľa",
   "models.setup.speech.modelChoice": "Model prepisu",
-  "models.setup.speech.modelChoiceHint": "Vyberte vstavaný model poskytovateľa, použite automatické rozpoznanie zo zoznamu alebo zadajte vlastné ID modelu.",
+  "models.setup.speech.modelChoiceHint":
+    "Vyberte vstavaný model poskytovateľa, použite automatické rozpoznanie zo zoznamu alebo zadajte vlastné ID modelu.",
   "models.setup.speech.modelCustomOption": "Vlastné ID modelu…",
-  "models.setup.speech.modelIdPlaceholder": "napr. whisper-large-v3-turbo, gpt-4o-mini-transcribe alebo qwen3-asr-flash",
+  "models.setup.speech.modelIdPlaceholder":
+    "napr. whisper-large-v3-turbo, gpt-4o-mini-transcribe alebo qwen3-asr-flash",
   "models.setup.speech.modelOption": "{id} — {note}",
   "models.setup.speech.modelRecommended": "{id} (odporúčané) — {note}",
-  "models.setup.speech.none": "Žiadne aktuálne pripojenie neponúka model prepisu reči. Napríklad DeepSeek a Anthropic neposkytujú /audio/transcriptions. Pripojte nižšie samostatnú hlasovú službu alebo to urobte neskôr.",
+  "models.setup.speech.none":
+    "Žiadne aktuálne pripojenie neponúka model prepisu reči. Napríklad DeepSeek a Anthropic neposkytujú /audio/transcriptions. Pripojte nižšie samostatnú hlasovú službu alebo to urobte neskôr.",
   "models.setup.speech.probing": "Pred uložením sa testuje /audio/transcriptions s 0,5 sekundy ticha…",
   "models.setup.speech.provider": "Poskytovateľ prepisu reči",
   "models.setup.speech.testAndConnect": "Overiť a pripojiť",
   "models.setup.speech.testing": "Overuje sa prepis…",
   "models.setup.speech.title": "Model prevodu reči na text",
   "models.setup.speech.useExisting": "Vybrať z existujúcich pripojení",
-  "models.setup.speech.verifiedDetail": "Model {model} cez {connection} odpovedal na skúšku prepisu za {ms} ms a je nastavený na hlasový vstup a prepis stretnutí.",
+  "models.setup.speech.verifiedDetail":
+    "Model {model} cez {connection} odpovedal na skúšku prepisu za {ms} ms a je nastavený na hlasový vstup a prepis stretnutí.",
   "models.setup.speech.verifiedTitle": "Model prepisu reči overený",
   "models.setup.stepFeatures": "Krok 2 z 2: vybrať funkcie",
   "models.setup.stepRoles": "Krok 1 z 2: potvrďte modely",
@@ -1136,14 +1314,18 @@ export default {
   "models.setup.tts.connectOption": "Pripojiť službu syntézy reči…",
   "models.setup.tts.customModelId": "Vlastné ID modelu syntézy reči",
   "models.setup.tts.customModelIdHint": "Zadajte ID modelu syntézy reči podporovaného týmto poskytovateľom.",
-  "models.setup.tts.description": "Voliteľné. Na čítanie nahlas, tlmočenie stretnutí a hlasy agentov. Výberom možnosti Žiadny preskočíte syntézu reči.",
+  "models.setup.tts.description":
+    "Voliteľné. Na čítanie nahlas, tlmočenie stretnutí a hlasy agentov. Výberom možnosti Žiadny preskočíte syntézu reči.",
   "models.setup.tts.key": "Kľúč API syntézy reči",
   "models.setup.tts.keyOptional": "Kľúč API syntézy reči, ak je potrebný",
   "models.setup.tts.model": "Model čítania nahlas",
   "models.setup.tts.modelChoice": "Model syntézy reči",
-  "models.setup.tts.modelChoiceHint": "Vyberte vstavaný model čítania nahlas, použite automatické rozpoznanie zo zoznamu poskytovateľa alebo zadajte vlastné ID modelu.",
-  "models.setup.tts.modelIdPlaceholder": "napr. gpt-4o-mini-tts, gemini-3.8-flash-tts alebo google/gemini-3.8-flash-tts",
-  "models.setup.tts.noneHint": "Žiadne aktuálne pripojenie neponúka model syntézy reči. Čítanie nahlas podporujú OpenAI, Google Gemini, OpenRouter a servery kompatibilné s OpenAI. Zatiaľ tento krok preskočte alebo vyššie vyberte „Pripojiť službu syntézy reči…“.",
+  "models.setup.tts.modelChoiceHint":
+    "Vyberte vstavaný model čítania nahlas, použite automatické rozpoznanie zo zoznamu poskytovateľa alebo zadajte vlastné ID modelu.",
+  "models.setup.tts.modelIdPlaceholder":
+    "napr. gpt-4o-mini-tts, gemini-3.8-flash-tts alebo google/gemini-3.8-flash-tts",
+  "models.setup.tts.noneHint":
+    "Žiadne aktuálne pripojenie neponúka model syntézy reči. Čítanie nahlas podporujú OpenAI, Google Gemini, OpenRouter a servery kompatibilné s OpenAI. Zatiaľ tento krok preskočte alebo vyššie vyberte „Pripojiť službu syntézy reči…“.",
   "models.setup.tts.noneOption": "Žiadny (zatiaľ preskočiť)",
   "models.setup.tts.probing": "Prebieha krátka živá skúška syntézy reči pred uložením…",
   "models.setup.tts.provider": "Poskytovateľ syntézy reči",
@@ -1153,7 +1335,8 @@ export default {
   "models.setup.tts.testAndConnect": "Overiť a pripojiť hlasovú službu",
   "models.setup.tts.testing": "Overuje sa syntéza reči…",
   "models.setup.tts.title": "Čítanie nahlas (syntéza reči)",
-  "models.setup.tts.verifiedDetail": "Model {model} cez {connection} odpovedal na skúšku syntézy reči za {ms} ms a je nastavený na čítanie nahlas.",
+  "models.setup.tts.verifiedDetail":
+    "Model {model} cez {connection} odpovedal na skúšku syntézy reči za {ms} ms a je nastavený na čítanie nahlas.",
   "models.setup.tts.verifiedTitle": "Model čítania nahlas overený",
   "models.state.accepted": "Prijaté",
   "models.state.active": "Aktívne",
@@ -1185,7 +1368,8 @@ export default {
   "models.state.unavailable": "Nedostupné",
   "models.state.unsupported": "Zatiaľ nepodporované",
   "models.suiteDisabledTab.action": "Otvoriť balíky funkcií",
-  "models.suiteDisabledTab.body": "Ak chcete používať časti Tréningové údaje a Vydania, zapnite balík „Prevádzka AI a množiny údajov“ v časti Správcovská konzola › Účet › Balíky funkcií.",
+  "models.suiteDisabledTab.body":
+    "Ak chcete používať časti Tréningové údaje a Vydania, zapnite balík „Prevádzka AI a množiny údajov“ v časti Správcovská konzola › Účet › Balíky funkcií.",
   "models.tab.connections": "Pripojenia",
   "models.tab.features": "Funkcie",
   "models.tab.learning": "Tréningové údaje",
@@ -1204,7 +1388,8 @@ export default {
   "models.usage.more": "Zobraziť viac",
   "models.usage.none": "Zatiaľ nebol volaný žiadny model.",
   "models.usage.outcome": "Výsledok",
-  "models.usage.outside": "Externí agenti používajú vlastné modely bez nákladov na model pre organizáciu. Pod ich aplikáciou sa uvádzajú len volané služby pracovného priestoru.",
+  "models.usage.outside":
+    "Externí agenti používajú vlastné modely bez nákladov na model pre organizáciu. Pod ich aplikáciou sa uvádzajú len volané služby pracovného priestoru.",
   "models.usage.refresh": "Obnoviť",
   "models.usage.seconds": "{seconds} s",
   "models.usage.through": "cez {app}",
@@ -1221,5 +1406,5 @@ export default {
   "models.uses.removeFallback": "Odstrániť náhradný model {model}",
   "models.uses.status": "Stav",
   "models.uses.turn": "Použiť AI na „{use}“",
-  "models.uses.use": "Použitie"
+  "models.uses.use": "Použitie",
 };

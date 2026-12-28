@@ -10,12 +10,15 @@ export function useMeetingScheduler() {
   const session = useSession();
   const scope = sessionScope(session);
   const off = session?.servicesOff;
-  const provider = apps().find(app => app.meetingScheduler && app.state !== "planned" && !turnedOff(app, off));
+  const provider = apps().find((app) => app.meetingScheduler && app.state !== "planned" && !turnedOff(app, off));
   const contribution = provider?.meetingScheduler;
-  const enabled = !!session?.principal && session.principal.workspace?.role !== "guest" && contribution?.requires.every(id => {
-    const app = appById(id);
-    return !!app && app.state !== "planned" && !turnedOff(app, off);
-  });
+  const enabled =
+    !!session?.principal &&
+    session.principal.workspace?.role !== "guest" &&
+    contribution?.requires.every((id) => {
+      const app = appById(id);
+      return !!app && app.state !== "planned" && !turnedOff(app, off);
+    });
   const [draft, setDraft] = useState<{ scope: typeof scope; request: MeetingRequest }>();
   const [notice, setNotice] = useState<{ scope: typeof scope; result: Parameters<MeetingSchedulerProps["onSaved"]> }>();
   useEffect(() => {
@@ -31,12 +34,33 @@ export function useMeetingScheduler() {
   const [message, action] = notice?.result ?? [];
   return {
     open: Dialog ? open : undefined,
-    view: Dialog && draft && scope === draft.scope
-      ? <Suspense fallback={<LoadingBar placement="dialog"/>}>
-        <Dialog request={draft.request} onClose={() => setDraft(undefined)}
-          onSaved={(...result) => { setDraft(undefined); setNotice({ scope, result }); }}/>
-      </Suspense>
-      : message && notice?.scope === scope && createPortal(<Snackbar className="toast" message={message}
-        actionLabel={action?.label} onAction={() => { setNotice(undefined); action?.open(); }}/>, document.body),
+    view:
+      Dialog && draft && scope === draft.scope ? (
+        <Suspense fallback={<LoadingBar placement="dialog" />}>
+          <Dialog
+            request={draft.request}
+            onClose={() => setDraft(undefined)}
+            onSaved={(...result) => {
+              setDraft(undefined);
+              setNotice({ scope, result });
+            }}
+          />
+        </Suspense>
+      ) : (
+        message &&
+        notice?.scope === scope &&
+        createPortal(
+          <Snackbar
+            className="toast"
+            message={message}
+            actionLabel={action?.label}
+            onAction={() => {
+              setNotice(undefined);
+              action?.open();
+            }}
+          />,
+          document.body,
+        )
+      ),
   };
 }

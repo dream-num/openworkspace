@@ -229,7 +229,8 @@ export default {
   "workspace.capability.automation.admin.connection.update": "Cập nhật kết nối của tổ chức",
   "workspace.capability.automation.admin.connector.connection.create": "Thêm kết nối vào trình kết nối của tổ chức",
   "workspace.capability.automation.admin.connector.connection.remove": "Xoá kết nối khỏi trình kết nối của tổ chức",
-  "workspace.capability.automation.admin.connector.connection.update": "Cập nhật kết nối của trình kết nối thuộc tổ chức",
+  "workspace.capability.automation.admin.connector.connection.update":
+    "Cập nhật kết nối của trình kết nối thuộc tổ chức",
   "workspace.capability.automation.admin.connector.connections": "Liệt kê kết nối của trình kết nối thuộc tổ chức",
   "workspace.capability.automation.admin.connector.create": "Tạo trình kết nối của tổ chức",
   "workspace.capability.automation.admin.connector.get": "Xem trình kết nối của tổ chức",
@@ -328,7 +329,8 @@ export default {
   "workspace.capability.automation.outcomes.record": "Ghi lại kết quả của luồng",
   "workspace.capability.automation.outcomes.summary": "Xem số liệu thống kê kết quả của luồng",
   "workspace.capability.automation.outsideAgents.telemetry.record": "Ghi lại mức sử dụng tác nhân bên ngoài",
-  "workspace.capability.automation.outsideAgents.telemetry.summary": "Xem thông tin tóm tắt về mức sử dụng tác nhân bên ngoài",
+  "workspace.capability.automation.outsideAgents.telemetry.summary":
+    "Xem thông tin tóm tắt về mức sử dụng tác nhân bên ngoài",
   "workspace.capability.automation.run.cancel": "Huỷ lượt chạy luồng",
   "workspace.capability.automation.run.get": "Xem lượt chạy luồng",
   "workspace.capability.automation.run.list": "Liệt kê lượt chạy luồng",
@@ -1291,7 +1293,8 @@ export default {
   "workspace.capability.models.learning.release.list": "Liệt kê phiên bản tập dữ liệu học tập",
   "workspace.capability.models.learning.rollout.create": "Tạo đợt triển khai dần mô hình đã huấn luyện",
   "workspace.capability.models.learning.rollout.list": "Liệt kê các đợt triển khai dần mô hình đã huấn luyện",
-  "workspace.capability.models.learning.rollout.rollback": "Khôi phục trạng thái trước khi triển khai dần mô hình đã huấn luyện",
+  "workspace.capability.models.learning.rollout.rollback":
+    "Khôi phục trạng thái trước khi triển khai dần mô hình đã huấn luyện",
   "workspace.capability.models.learning.rollout.update": "Cập nhật đợt triển khai dần mô hình đã huấn luyện",
   "workspace.capability.models.learning.sample.list": "Liệt kê mẫu học tập",
   "workspace.capability.models.learning.sample.review": "Xem xét mẫu học tập",
@@ -1751,9 +1754,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "Hủy tác vụ trong không gian làm việc",
   "workspace.capability.workspace.task.get": "Xem tác vụ trong không gian làm việc",
   "workspace.capability.workspace.task.list": "Liệt kê tác vụ trong không gian làm việc",
-  "workspace.learning.notice": "Để giúp cải thiện quy trình làm việc của tổ chức, theo mặc định Open Workspace chỉ ghi lại thông tin cấu trúc về việc sử dụng AI (mã tính năng, loại đối tượng trong bản thể luận, kết quả chấp nhận, chỉnh sửa hoặc từ chối và thông tin thời gian). Lời nhắc, bản nháp, nội dung chỉnh sửa và nội dung tài liệu chỉ được thu thập nếu quản trị viên bật tính năng thu thập nội dung cho phòng ban và ứng dụng của bạn. Bạn có thể ngừng tham gia hoặc yêu cầu xoá dữ liệu bất cứ lúc nào.",
+  "workspace.learning.notice":
+    "Để giúp cải thiện quy trình làm việc của tổ chức, theo mặc định Open Workspace chỉ ghi lại thông tin cấu trúc về việc sử dụng AI (mã tính năng, loại đối tượng trong bản thể luận, kết quả chấp nhận, chỉnh sửa hoặc từ chối và thông tin thời gian). Lời nhắc, bản nháp, nội dung chỉnh sửa và nội dung tài liệu chỉ được thu thập nếu quản trị viên bật tính năng thu thập nội dung cho phòng ban và ứng dụng của bạn. Bạn có thể ngừng tham gia hoặc yêu cầu xoá dữ liệu bất cứ lúc nào.",
   "workspace.learning.eraseTitle": "Xoá dữ liệu học tập?",
-  "workspace.learning.eraseBody": "Các bản ghi học tập thô của bạn sẽ bị xoá ngay và loại khỏi các tập dữ liệu sau này. Bạn không thể hoàn tác thao tác này.",
+  "workspace.learning.eraseBody":
+    "Các bản ghi học tập thô của bạn sẽ bị xoá ngay và loại khỏi các tập dữ liệu sau này. Bạn không thể hoàn tác thao tác này.",
   "workspace.learning.erase": "Xoá dữ liệu",
   "workspace.date.choose": "Chọn ngày",
   "workspace.time.choose": "Chọn giờ",
@@ -1898,7 +1903,8 @@ export default {
   "workspace.fileNotifications.comments.all": "Mọi nhận xét",
   "workspace.fileNotifications.comments.all.hint": "Bạn sẽ nhận được thông báo về mọi nhận xét và câu trả lời mới",
   "workspace.fileNotifications.comments.yours": "Nhận xét dành cho bạn",
-  "workspace.fileNotifications.comments.yours.hint": "Bạn sẽ nhận thông báo khi có người @nhắc đến bạn hoặc trả lời nhận xét của bạn",
+  "workspace.fileNotifications.comments.yours.hint":
+    "Bạn sẽ nhận thông báo khi có người @nhắc đến bạn hoặc trả lời nhận xét của bạn",
   "workspace.fileNotifications.comments.none": "Không có",
   "workspace.fileNotifications.edits.none": "Không có",
   "workspace.fileNotifications.comments.none.hint": "Bạn sẽ không nhận thông báo về nhận xét trong tệp này",
@@ -1977,9 +1983,11 @@ export default {
   "workspace.attention.defaultText.noUndo": "Không thể hoàn tác thao tác này.",
   "workspace.attention.defaultText.noUndoApproved": "Không thể hoàn tác sau khi phê duyệt.",
   "workspace.attention.defaultText.noUndoConfirmed": "Không thể hoàn tác sau khi xác nhận.",
-  "workspace.attention.defaultText.undoDocument": "Bạn có thể hoàn tác các thay đổi đã xác nhận trong tài liệu chỉ trong một bước.",
+  "workspace.attention.defaultText.undoDocument":
+    "Bạn có thể hoàn tác các thay đổi đã xác nhận trong tài liệu chỉ trong một bước.",
   "workspace.attention.defaultText.reopenDecision": "Bạn có thể mở lại quyết định đã đưa ra nếu điều kiện thay đổi.",
-  "workspace.attention.defaultText.expiredDraft": "Không thể khôi phục bản nháp đã hết hạn. Nếu cần, hãy yêu cầu tác nhân tạo bản nháp mới.",
+  "workspace.attention.defaultText.expiredDraft":
+    "Không thể khôi phục bản nháp đã hết hạn. Nếu cần, hãy yêu cầu tác nhân tạo bản nháp mới.",
   "workspace.attention.factType.request": "Yêu cầu",
   "workspace.attention.factType.document": "Tài liệu",
   "workspace.interface.createDoc": "Tài liệu",
@@ -2085,7 +2093,8 @@ export default {
   "workspace.editor.otherPeople": "Những người khác đang mở tệp này",
   "workspace.firstDay.findColleague": "Tìm đồng nghiệp",
   "workspace.firstDay.guide": "Bắt đầu sử dụng Open Workspace",
-  "workspace.firstDay.guideText": "Tệp của bạn nằm trong Drive. Mở tệp để làm việc hoặc dùng tính năng Chia sẻ để mời người khác vào tệp. Mở Tác nhân để xem các đề xuất. Bạn quyết định tác nhân sẽ thực hiện đề xuất nào.",
+  "workspace.firstDay.guideText":
+    "Tệp của bạn nằm trong Drive. Mở tệp để làm việc hoặc dùng tính năng Chia sẻ để mời người khác vào tệp. Mở Tác nhân để xem các đề xuất. Bạn quyết định tác nhân sẽ thực hiện đề xuất nào.",
   "workspace.firstDay.unavailable": "Đường liên kết này không có sẵn trong không gian làm việc của bạn.",
   "workspace.editorActions": "Thao tác khác",
   "workspace.embedConflict": "Tệp đã thay đổi. Hãy tải lại để mở phiên bản mới nhất.",
@@ -2138,18 +2147,22 @@ export default {
   "workspace.voice.reviewed": "Bản chép lời đã sẵn sàng để xem lại",
   "workspace.voice.limit": "Đã hết thời gian nhập bằng giọng nói. Hãy xem lại bản chép lời trước khi gửi.",
   "workspace.voice.cancelled": "Đã huỷ nhập bằng giọng nói",
-  "workspace.voice.permission": "Quyền truy cập micrô đã bị từ chối. Hãy cho phép dùng micrô trong phần cài đặt của trang web này trên trình duyệt rồi thử lại.",
+  "workspace.voice.permission":
+    "Quyền truy cập micrô đã bị từ chối. Hãy cho phép dùng micrô trong phần cài đặt của trang web này trên trình duyệt rồi thử lại.",
   "workspace.voice.microphone": "Không có micrô nào khả dụng. Hãy kết nối micrô rồi thử lại.",
   "workspace.voice.interrupted": "Micrô đã dừng. Bạn có thể xem lại các từ đã nhận dạng.",
   "workspace.voice.connection": "Đã mất kết nối. Bạn có thể xem lại các từ đã nhận dạng.",
   "workspace.voice.unavailable": "Không thể nhập bằng giọng nói.",
-  "workspace.voice.deviceFailed": "Trình duyệt này không thể nhận dạng giọng nói trên thiết bị này. Bạn có thể xem lại các từ đã nhận dạng.",
-  "workspace.voice.packNeeded": "Thiết bị này chưa có tính năng nhận dạng giọng nói cho ngôn ngữ {language}. Hãy tải xuống trong phần cài đặt nhập bằng giọng nói.",
+  "workspace.voice.deviceFailed":
+    "Trình duyệt này không thể nhận dạng giọng nói trên thiết bị này. Bạn có thể xem lại các từ đã nhận dạng.",
+  "workspace.voice.packNeeded":
+    "Thiết bị này chưa có tính năng nhận dạng giọng nói cho ngôn ngữ {language}. Hãy tải xuống trong phần cài đặt nhập bằng giọng nói.",
   "workspace.voice.install": "Tải tính năng nhận dạng giọng nói cho {language}",
   "workspace.voice.installing": "Đang tải tính năng nhận dạng giọng nói cho {language}",
   "workspace.voice.installFailed": "Quá trình tải xuống chưa hoàn tất. Hãy thử lại.",
   "workspace.accessRemoved": "Bạn không còn quyền truy cập vào tệp này",
-  "workspace.accessRemovedHint": "Chủ sở hữu hoặc người quản lý đã thay đổi đối tượng có thể mở tệp. Hãy yêu cầu họ cấp quyền truy cập để tiếp tục làm việc.",
+  "workspace.accessRemovedHint":
+    "Chủ sở hữu hoặc người quản lý đã thay đổi đối tượng có thể mở tệp. Hãy yêu cầu họ cấp quyền truy cập để tiếp tục làm việc.",
   "workspace.localUser": "Người dùng cục bộ",
   "workspace.account": "Tài khoản",
   "workspace.actionsForName": "Thao tác cho {name}",
@@ -2197,7 +2210,8 @@ export default {
   "workspace.pauseDurationHours": "{count, number} giờ",
   "workspace.doNotDisturb": "Không làm phiền",
   "workspace.doNotDisturbOn": "Đã bật chế độ Không làm phiền",
-  "workspace.quiet.hint": "Tạm dừng cửa sổ bật lên và thông báo đẩy của không gian làm việc. Bạn vẫn có thể xem tin nhắn và trợ lý vẫn tiếp tục làm việc.",
+  "workspace.quiet.hint":
+    "Tạm dừng cửa sổ bật lên và thông báo đẩy của không gian làm việc. Bạn vẫn có thể xem tin nhắn và trợ lý vẫn tiếp tục làm việc.",
   "workspace.quiet.minutesLeft": "Còn khoảng {minutes} phút",
   "workspace.quiet.hoursLeft": "Còn khoảng {hours} giờ",
   "workspace.quiet.hoursMinutesLeft": "Còn khoảng {hours} giờ {minutes} phút",
@@ -2218,7 +2232,8 @@ export default {
   "workspace.annotator.cancel": "Hủy",
   "workspace.clearSearch": "Xóa tìm kiếm",
   "workspace.commentOnly": "Chỉ nhận xét",
-  "workspace.commentOnlyMeans": "Bạn có thể xem và nhận xét về tệp này nhưng không thể sửa đổi. Hãy yêu cầu chủ sở hữu cấp quyền chỉnh sửa.",
+  "workspace.commentOnlyMeans":
+    "Bạn có thể xem và nhận xét về tệp này nhưng không thể sửa đổi. Hãy yêu cầu chủ sở hữu cấp quyền chỉnh sửa.",
   "workspace.connectADevice": "Kết nối thiết bị",
   "workspace.connecting": "Đang thử kết nối…",
   "workspace.consentAccount": "Đã đăng nhập với tài khoản {account}",
@@ -2229,9 +2244,11 @@ export default {
   "workspace.consentDeclined": "Chưa cấp quyền truy cập",
   "workspace.consentDone": "Bạn đã đăng nhập",
   "workspace.consentIn": "Trong {name}",
-  "workspace.consentOrganizationOnly": "{app} sẽ chỉ hoạt động trong {organization}. Để sử dụng trong tổ chức khác của bạn, hãy cấp quyền tại đó.",
+  "workspace.consentOrganizationOnly":
+    "{app} sẽ chỉ hoạt động trong {organization}. Để sử dụng trong tổ chức khác của bạn, hãy cấp quyền tại đó.",
   "workspace.grantDuration": "Thời lượng",
-  "workspace.grantNotice": "Ứng dụng chỉ có thể thực hiện những việc bạn chọn bên dưới trong phạm vi quyền của bạn. Sau này, bạn có thể thu hồi quyền truy cập từng mục trong tài khoản.",
+  "workspace.grantNotice":
+    "Ứng dụng chỉ có thể thực hiện những việc bạn chọn bên dưới trong phạm vi quyền của bạn. Sau này, bạn có thể thu hồi quyền truy cập từng mục trong tài khoản.",
   "workspace.grantSelect": "Chọn nội dung {app} được phép truy cập",
   "workspace.grantSelectAll": "Chọn tất cả",
   "workspace.grantDetails": "Xem chi tiết quyền truy cập",
@@ -2250,8 +2267,10 @@ export default {
   "workspace.grantAllowOnce": "Cho phép một lần: {action}",
   "workspace.grantAllowDays": "Cho phép trong {count, number} ngày: {action}",
   "workspace.grantAllowUntilRevoked": "Cho phép đến khi thu hồi: {action}",
-  "workspace.grantEverything": "Cho phép {app} thực hiện mọi thao tác thuộc các quyền trên đối với mọi nội dung bạn có thể truy cập trong {organization}",
-  "workspace.grantEverythingWarning": "Phạm vi quyền này rất rộng. Vì {app} không chỉ định mục cụ thể nào nên ứng dụng sẽ không hỏi lại. Trong thời gian quyền có hiệu lực, ứng dụng có thể đọc, thay đổi, gửi và xoá mọi nội dung thuộc các quyền này trong mọi ứng dụng. Bỏ chọn để kết nối {app} mà không cấp quyền truy cập. Khi đó ứng dụng phải xin phép bạn cho từng mục cần dùng.",
+  "workspace.grantEverything":
+    "Cho phép {app} thực hiện mọi thao tác thuộc các quyền trên đối với mọi nội dung bạn có thể truy cập trong {organization}",
+  "workspace.grantEverythingWarning":
+    "Phạm vi quyền này rất rộng. Vì {app} không chỉ định mục cụ thể nào nên ứng dụng sẽ không hỏi lại. Trong thời gian quyền có hiệu lực, ứng dụng có thể đọc, thay đổi, gửi và xoá mọi nội dung thuộc các quyền này trong mọi ứng dụng. Bỏ chọn để kết nối {app} mà không cấp quyền truy cập. Khi đó ứng dụng phải xin phép bạn cho từng mục cần dùng.",
   "workspace.grantEverythingAction": "mọi thao tác thuộc các quyền này",
   "workspace.grantConnectOnly": "Kết nối mà không cấp quyền truy cập",
   "workspace.grantAct.reach": "{form, select, other {Duyệt {resource}}}",
@@ -2336,9 +2355,11 @@ export default {
   "workspace.grantRecipients": "Người nhận: {names}",
   "workspace.grantConfirm": "Xác nhận mỗi lần sử dụng",
   "workspace.consentRead": "Xem tệp của bạn, nội dung trong tệp và danh bạ của tổ chức bạn",
-  "workspace.consentTrust": "Hãy đảm bảo bạn tin tưởng {app}. Bạn có thể xem và thu hồi quyền truy cập của ứng dụng trong tài khoản bất cứ lúc nào.",
+  "workspace.consentTrust":
+    "Hãy đảm bảo bạn tin tưởng {app}. Bạn có thể xem và thu hồi quyền truy cập của ứng dụng trong tài khoản bất cứ lúc nào.",
   "workspace.trustTerminal": "Tin cậy thiết bị đầu cuối này",
-  "workspace.trustTerminalHelp": "Khi bạn tin cậy thiết bị đầu cuối này, {app} sẽ tự thực hiện các thao tác thường cần bạn xác nhận, như xoá vĩnh viễn hoặc gửi ra ngoài không gian làm việc. Các lệnh cấm của tổ chức vẫn có hiệu lực. Bạn có thể ngừng tin cậy bất cứ lúc nào trong phần Quyền và phê duyệt.",
+  "workspace.trustTerminalHelp":
+    "Khi bạn tin cậy thiết bị đầu cuối này, {app} sẽ tự thực hiện các thao tác thường cần bạn xác nhận, như xoá vĩnh viễn hoặc gửi ra ngoài không gian làm việc. Các lệnh cấm của tổ chức vẫn có hiệu lực. Bạn có thể ngừng tin cậy bất cứ lúc nào trong phần Quyền và phê duyệt.",
   "workspace.trustFor": "Trong",
   "workspace.trust.PT1H": "1 giờ",
   "workspace.trust.PT8H": "8 giờ",
@@ -2352,14 +2373,17 @@ export default {
   "workspace.consentGroups": "Xem bạn tham gia những nhóm nào trong {name}",
   "workspace.consentOpenid": "Biết danh tính của bạn trong {product}",
   "workspace.consentProfile": "Xem tên và ảnh hồ sơ của bạn",
-  "workspace.consentSignInAgain": "{app} yêu cầu bạn đăng nhập lại trước khi cho phép bạn vào ứng dụng. Sau đó, bạn sẽ quay lại đây.",
-  "workspace.consentSignInOnly": "Quản trị viên của {organization} đã thêm {app}. Chỉ thành viên của tổ chức này mới có thể đăng nhập.",
+  "workspace.consentSignInAgain":
+    "{app} yêu cầu bạn đăng nhập lại trước khi cho phép bạn vào ứng dụng. Sau đó, bạn sẽ quay lại đây.",
+  "workspace.consentSignInOnly":
+    "Quản trị viên của {organization} đã thêm {app}. Chỉ thành viên của tổ chức này mới có thể đăng nhập.",
   "workspace.consentSignInTo": "Đăng nhập vào {app}",
   "workspace.consentSigningIn": "Đang đăng nhập vào {app}…",
   "workspace.consentWillShare": "{product} sẽ chia sẻ với {app}:",
   "workspace.endSessionFailed": "Không thể đăng xuất. Hãy thử lại.",
   "workspace.endSessionLead": "Một ứng dụng bạn đã đăng nhập yêu cầu đăng xuất bạn khỏi cả {product}.",
-  "workspace.endSessionNote": "Đăng xuất ở đây sẽ kết thúc phiên {product} trên trình duyệt này. Bạn vẫn đăng nhập trong các ứng dụng khác.",
+  "workspace.endSessionNote":
+    "Đăng xuất ở đây sẽ kết thúc phiên {product} trên trình duyệt này. Bạn vẫn đăng nhập trong các ứng dụng khác.",
   "workspace.endSessionSignOut": "Đăng xuất",
   "workspace.signOut": "Đăng xuất",
   "workspace.owed.signOut": "Đăng xuất",
@@ -2405,8 +2429,10 @@ export default {
   "workspace.fileName": "Tên tệp",
   "workspace.fileUnavailable": "Tệp không khả dụng",
   "workspace.fileWillBeDeleted": "“{name}” sẽ bị xoá vĩnh viễn và bạn sẽ không thể khôi phục.",
-  "workspace.filesOwnedByOtherPeopleAppear": "Tệp thuộc sở hữu của người khác sẽ xuất hiện ở đây khi không gian làm việc kết nối với máy chủ.",
-  "workspace.folderWillBeDeleted": "“{name}” và toàn bộ nội dung bên trong sẽ bị xoá vĩnh viễn và bạn sẽ không thể khôi phục.",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "Tệp thuộc sở hữu của người khác sẽ xuất hiện ở đây khi không gian làm việc kết nối với máy chủ.",
+  "workspace.folderWillBeDeleted":
+    "“{name}” và toàn bộ nội dung bên trong sẽ bị xoá vĩnh viễn và bạn sẽ không thể khôi phục.",
   "workspace.gridView": "Chế độ lưới",
   "workspace.helpFeedback": "Trợ giúp và phản hồi",
   "workspace.hideAllTemplates": "Ẩn tất cả mẫu",
@@ -2478,7 +2504,8 @@ export default {
   "workspace.noKindsYet": "Chưa có {lowerNoun}",
   "workspace.noMatchingKinds": "Không có {lowerNoun} phù hợp",
   "workspace.noOrganization": "Bạn chưa tham gia tổ chức nào",
-  "workspace.noOrganizationLead": "Bạn đã đăng nhập nhưng chưa thuộc tổ chức nào trong không gian làm việc này. Hãy yêu cầu quản trị viên gửi lời mời đến địa chỉ bạn đã dùng để đăng nhập.",
+  "workspace.noOrganizationLead":
+    "Bạn đã đăng nhập nhưng chưa thuộc tổ chức nào trong không gian làm việc này. Hãy yêu cầu quản trị viên gửi lời mời đến địa chỉ bạn đã dùng để đăng nhập.",
   "workspace.notSupportedByTheInstalledEditor": "Trình chỉnh sửa đã cài đặt chưa hỗ trợ",
   "workspace.offline": "Ngoại tuyến",
   "workspace.openAFile": "Mở tệp",
@@ -2496,15 +2523,19 @@ export default {
   "workspace.owner.others": "Không thuộc sở hữu của tôi",
   "workspace.place.local.kept": "Đã lưu trên thiết bị này",
   "workspace.place.local.name": "Không gian làm việc cục bộ",
-  "workspace.place.local.note": "Tệp trong không gian làm việc này được lưu trên thiết bị này và có thể mở khi không có mạng.",
-  "workspace.unavailable.local": "Tệp trong không gian làm việc này được lưu trên thiết bị này và có thể mở khi không có mạng.",
+  "workspace.place.local.note":
+    "Tệp trong không gian làm việc này được lưu trên thiết bị này và có thể mở khi không có mạng.",
+  "workspace.unavailable.local":
+    "Tệp trong không gian làm việc này được lưu trên thiết bị này và có thể mở khi không có mạng.",
   "workspace.place.local.saved": "Đã lưu cục bộ",
   "workspace.place.server.kept": "Được lưu trên máy chủ",
   "workspace.place.server.name": "Máy chủ không gian làm việc",
-  "workspace.place.server.note": "Tệp được lưu trên máy chủ của không gian làm việc và có thể mở bằng mọi trình duyệt kết nối được với máy chủ.",
+  "workspace.place.server.note":
+    "Tệp được lưu trên máy chủ của không gian làm việc và có thể mở bằng mọi trình duyệt kết nối được với máy chủ.",
   "workspace.place.server.saved": "Đã lưu vào Drive",
   "workspace.planned.notYet": "Chưa khả dụng",
-  "workspace.planned.note": "Đã dành chỗ trong không gian làm việc nhưng tính năng này chưa được xây dựng. Không có dữ liệu nào được lưu ở đây.",
+  "workspace.planned.note":
+    "Đã dành chỗ trong không gian làm việc nhưng tính năng này chưa được xây dựng. Không có dữ liệu nào được lưu ở đây.",
   "workspace.planned.title": "{app} sắp ra mắt",
   "workspace.productHome": "Trang chủ {name}",
   "workspace.productMenu": "Trình đơn {name}",
@@ -2513,9 +2544,12 @@ export default {
   "workspace.removeStar": "Bỏ dấu sao",
   "workspace.rename": "Đổi tên",
   "workspace.retrySave": "Thử lưu lại",
-  "workspace.coversUnconfigured": "Đang hiển thị biểu tượng tệp. Quản trị viên triển khai có thể kết nối dịch vụ ảnh bìa không bắt buộc.",
-  "workspace.coversUnavailable": "Dịch vụ ảnh bìa không khả dụng. Biểu tượng tệp sẽ hiển thị cho đến khi dịch vụ hoạt động trở lại.",
-  "workspace.runPnpmBuildRenderOnceAnd": "Dịch vụ ảnh bìa cần trang kết xuất. Hãy tạo trang bằng lệnh pnpm build:render.",
+  "workspace.coversUnconfigured":
+    "Đang hiển thị biểu tượng tệp. Quản trị viên triển khai có thể kết nối dịch vụ ảnh bìa không bắt buộc.",
+  "workspace.coversUnavailable":
+    "Dịch vụ ảnh bìa không khả dụng. Biểu tượng tệp sẽ hiển thị cho đến khi dịch vụ hoạt động trở lại.",
+  "workspace.runPnpmBuildRenderOnceAnd":
+    "Dịch vụ ảnh bìa cần trang kết xuất. Hãy tạo trang bằng lệnh pnpm build:render.",
   "workspace.searchResults": "Kết quả tìm kiếm",
   "workspace.picker.results": "Kết quả tìm kiếm",
   "workspace.searchShortcut": "Nhấn / hoặc {key} để tìm tệp trên trang này.",
@@ -2552,8 +2586,10 @@ export default {
   "workspace.share.fromFolder": "Từ “{name}”",
   "workspace.share.generalAccess": "Quyền truy cập chung",
   "workspace.share.help": "Trợ giúp",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name} ({email}) không phải là thành viên của không gian làm việc và {domain} không thuộc các miền đối tác đáng tin cậy của tổ chức bạn. Hãy thêm {domain} trong phần Quản trị › Bảo mật › Miền đáng tin cậy trước khi mời người này với tư cách khách.",
-  "workspace.share.inviteAsGuestFirst": "Hãy mời với tư cách khách trước. {name} ({email}) chưa phải là thành viên của không gian làm việc này. Trước khi chia sẻ tệp, hãy mời người này với tư cách khách theo chính sách miền đáng tin cậy của tổ chức.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name} ({email}) không phải là thành viên của không gian làm việc và {domain} không thuộc các miền đối tác đáng tin cậy của tổ chức bạn. Hãy thêm {domain} trong phần Quản trị › Bảo mật › Miền đáng tin cậy trước khi mời người này với tư cách khách.",
+  "workspace.share.inviteAsGuestFirst":
+    "Hãy mời với tư cách khách trước. {name} ({email}) chưa phải là thành viên của không gian làm việc này. Trước khi chia sẻ tệp, hãy mời người này với tư cách khách theo chính sách miền đáng tin cậy của tổ chức.",
   "workspace.share.limitedByDrive": "Bị giới hạn bởi bộ nhớ dùng chung",
   "workspace.share.limitedByFolder": "Bị giới hạn bởi “{name}”",
   "workspace.share.limitedByPolicy": "Bị giới hạn bởi chính sách của tổ chức bạn",
@@ -2565,7 +2601,8 @@ export default {
   "workspace.share.onlyManagersChangeSettings": "Chỉ người quản lý mới có thể thay đổi các chế độ cài đặt này.",
   "workspace.share.onlyPeopleWithAccess": "Chỉ người có quyền truy cập mới mở được bằng đường liên kết",
   "workspace.share.peopleWithAccess": "Người có quyền truy cập",
-  "workspace.share.projectAccessRemains": "Khi bạn xoá quyền truy cập trực tiếp ở đây, những người có quyền truy cập thông qua bộ nhớ dùng chung vẫn giữ quyền đó.",
+  "workspace.share.projectAccessRemains":
+    "Khi bạn xoá quyền truy cập trực tiếp ở đây, những người có quyền truy cập thông qua bộ nhớ dùng chung vẫn giữ quyền đó.",
   "workspace.share.removeDirectAccess": "Xoá quyền truy cập trực tiếp",
   "workspace.share.removeName": "Xóa {name}",
   "workspace.recipients.remove": "Xóa {name}",
@@ -2593,28 +2630,35 @@ export default {
   "workspace.brand.pillar.context": "Ngữ cảnh AI dùng chung",
   "workspace.brand.pillar.record": "Quyết định và nhật ký kiểm tra",
   "workspace.brand.pillar.sovereign": "Tự lưu trữ và làm chủ",
-  "workspace.brand.positioning": "Một nơi để nhóm của bạn và các tác nhân AI cùng làm việc, trên hạ tầng của riêng bạn.",
+  "workspace.brand.positioning":
+    "Một nơi để nhóm của bạn và các tác nhân AI cùng làm việc, trên hạ tầng của riêng bạn.",
   "workspace.brand.showcaseLabel": "Giới thiệu về {product}",
   "workspace.signIn": "Đăng nhập",
   "workspace.signInError.denied": "Đã hủy đăng nhập.",
   "workspace.signInError.failed": "Đăng nhập không thành công. Hãy thử lại.",
-  "workspace.signInError.notAllowed": "Tài khoản này không thể dùng không gian làm việc này. Hãy yêu cầu quản trị viên cấp quyền truy cập.",
+  "workspace.signInError.notAllowed":
+    "Tài khoản này không thể dùng không gian làm việc này. Hãy yêu cầu quản trị viên cấp quyền truy cập.",
   "workspace.sort.modified": "Sửa đổi lần cuối",
   "workspace.sort.modifiedByMe": "Lần cuối tôi sửa đổi",
   "workspace.sort.opened": "Lần cuối tôi mở",
   "workspace.sort.title": "Tiêu đề",
   "workspace.sortOptions": "Tùy chọn sắp xếp",
   "workspace.startANewKind": "Tạo {lowerNoun} mới",
-  "workspace.startTheWorkspaceServerPnpmServe": "Khởi động máy chủ không gian làm việc (pnpm serve) để xem ảnh bìa được tạo từ nội dung từng tệp.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "Khởi động máy chủ không gian làm việc (pnpm serve) để xem ảnh bìa được tạo từ nội dung từng tệp.",
   "workspace.switchOrganization": "Chuyển tổ chức",
   "workspace.templateGallery": "Thư viện mẫu",
   "workspace.theAppThatOpensThisFile": "Chưa cài đặt ứng dụng để mở tệp này",
-  "workspace.theFileCouldNotBeExported": "Không thể xuất tệp. Kiểm tra xem máy chủ không gian làm việc có đang chạy và còn hạn mức xuất hay không.",
-  "workspace.theFileCouldNotBeImported": "Không thể nhập tệp. Hãy kiểm tra định dạng tệp và đảm bảo máy chủ không gian làm việc đang chạy.",
-  "workspace.theWorkspaceServerDrawsAFiles": "Sau khi bạn chỉnh sửa và đóng tệp, máy chủ không gian làm việc sẽ tạo ảnh bìa từ nội dung đã lưu.",
+  "workspace.theFileCouldNotBeExported":
+    "Không thể xuất tệp. Kiểm tra xem máy chủ không gian làm việc có đang chạy và còn hạn mức xuất hay không.",
+  "workspace.theFileCouldNotBeImported":
+    "Không thể nhập tệp. Hãy kiểm tra định dạng tệp và đảm bảo máy chủ không gian làm việc đang chạy.",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "Sau khi bạn chỉnh sửa và đóng tệp, máy chủ không gian làm việc sẽ tạo ảnh bìa từ nội dung đã lưu.",
   "workspace.theWorkspaceServerNeedsChromeChromium": "Dịch vụ ảnh bìa cần Chrome hoặc Chromium để tạo ảnh bìa tệp.",
   "workspace.thisActionIsUnavailableForThe": "Không thể thực hiện thao tác này với lựa chọn hiện tại.",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "Không gian làm việc này không có tài khoản. Tất cả những ai mở đều làm việc dưới cùng một danh tính.",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "Không gian làm việc này không có tài khoản. Tất cả những ai mở đều làm việc dưới cùng một danh tính.",
   "workspace.thisWorkspaceHasNoWayOf": "Không gian làm việc này chưa thiết lập cách đăng nhập.",
   "workspace.toContinueToOpenWorkspace": "để tiếp tục tới {product}",
   "workspace.panelLoading": "Đang mở bảng điều khiển…",
@@ -2625,7 +2669,8 @@ export default {
   "workspace.unavailable.agent": "Trang này dành cho một ứng dụng. Hãy tự mở tài liệu để thực hiện thao tác này.",
   "workspace.unavailable.files": "Có thể dùng từ danh sách tệp",
   "workspace.unavailable.offline": "Khởi động máy chủ không gian làm việc (pnpm serve) để dùng tính năng này",
-  "workspace.unavailable.organization": "Tổ chức của bạn không cung cấp tính năng này. Quản trị viên có thể bật trong phần Quản trị.",
+  "workspace.unavailable.organization":
+    "Tổ chức của bạn không cung cấp tính năng này. Quản trị viên có thể bật trong phần Quản trị.",
   "workspace.unavailable.pageless": "Dùng được ở định dạng không phân trang",
   "workspace.unavailable.pages": "Dùng được khi tài liệu có phân trang",
   "workspace.unavailable.planned": "Dự kiến triển khai ở giai đoạn sau",
@@ -2638,18 +2683,23 @@ export default {
   "workspace.upload.image": "Hình ảnh {type}",
   "workspace.upload.video": "Video {type}",
   "workspace.versionHistory": "Nhật ký phiên bản",
-  "workspace.viewOnlyMeans": "Bạn có thể xem tệp này nhưng không thể sửa đổi. Hãy yêu cầu chủ sở hữu cấp quyền chỉnh sửa.",
+  "workspace.viewOnlyMeans":
+    "Bạn có thể xem tệp này nhưng không thể sửa đổi. Hãy yêu cầu chủ sở hữu cấp quyền chỉnh sửa.",
   "workspace.waitingInvitations": "Lời mời đang chờ bạn phản hồi",
   "workspace.whereFilesAreSaved": "Nơi lưu tệp",
-  "workspace.wordExcelAndPowerPointFilesBecome": "Tệp Word, Excel và PowerPoint được chuyển sang định dạng trình chỉnh sửa khi tải lên. Nếu không, tệp giữ định dạng gốc và bạn có thể mở bằng trình chỉnh sửa sau.",
-  "workspace.yourBrowserBlockedAccessToThe": "Trình duyệt đã chặn quyền truy cập vào bảng nhớ tạm. Hãy dùng phím tắt để cắt, sao chép và dán.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "Tệp Word, Excel và PowerPoint được chuyển sang định dạng trình chỉnh sửa khi tải lên. Nếu không, tệp giữ định dạng gốc và bạn có thể mở bằng trình chỉnh sửa sau.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "Trình duyệt đã chặn quyền truy cập vào bảng nhớ tạm. Hãy dùng phím tắt để cắt, sao chép và dán.",
   "workspace.account.passkeyCancelled": "Khoá truy cập chưa được sử dụng. Hãy thử lại hoặc dùng mật khẩu.",
   "workspace.account.wrong": "Mật khẩu không đúng. Hãy thử lại hoặc nhấp vào “Quên mật khẩu?” để đặt lại.",
   "workspace.account.slowDown": "Bạn đã thử quá nhiều lần. Hãy đợi vài phút rồi thử lại.",
   "workspace.account.provider": "Tổ chức của bạn dùng {provider} để đăng nhập. Hãy tiếp tục bằng {provider}.",
-  "workspace.account.used": "Đường liên kết này đã được sử dụng, bị thu hồi hoặc hết hạn. Hãy yêu cầu đường liên kết mới.",
+  "workspace.account.used":
+    "Đường liên kết này đã được sử dụng, bị thu hồi hoặc hết hạn. Hãy yêu cầu đường liên kết mới.",
   "workspace.account.exists": "Đã có tài khoản dùng địa chỉ này. Hãy đăng nhập bằng tài khoản đó.",
-  "workspace.account.passwordShort": "Mật khẩu này quá ngắn so với yêu cầu của tổ chức. Ghép vài từ lại sẽ giúp bạn dễ nhớ hơn.",
+  "workspace.account.passwordShort":
+    "Mật khẩu này quá ngắn so với yêu cầu của tổ chức. Ghép vài từ lại sẽ giúp bạn dễ nhớ hơn.",
   "workspace.account.passwordLong": "Mật khẩu này quá dài so với quy định của tổ chức.",
   "workspace.account.passwordCommon": "Mật khẩu này quá phổ biến. Hãy chọn mật khẩu mà người khác khó đoán.",
   "workspace.account.passwordPersonal": "Đừng dùng tên hoặc địa chỉ email của bạn làm mật khẩu.",
@@ -2670,11 +2720,13 @@ export default {
   "workspace.account.forgotPassword": "Quên mật khẩu?",
   "workspace.account.twoStep": "Xác minh 2 bước",
   "workspace.owed.twoStepTitle": "Bật tính năng xác minh 2 bước",
-  "workspace.owed.twoStepLead": "{organization} yêu cầu xác minh 2 bước. Hãy thêm khoá truy cập hoặc thiết lập ứng dụng xác thực trước khi tiếp tục.",
+  "workspace.owed.twoStepLead":
+    "{organization} yêu cầu xác minh 2 bước. Hãy thêm khoá truy cập hoặc thiết lập ứng dụng xác thực trước khi tiếp tục.",
   "workspace.owed.keyTitle": "Thêm khoá bảo mật",
   "workspace.owed.addKey": "Thêm khoá bảo mật",
   "workspace.owed.keyLead": "{organization} yêu cầu đăng nhập bằng khoá bảo mật. Hãy thêm khoá trước khi tiếp tục.",
-  "workspace.owed.keyNote": "Hãy dùng khoá bảo mật vật lý. Khoá truy cập mà điện thoại hoặc máy tính đồng bộ hoá với thiết bị khác không đáp ứng yêu cầu.",
+  "workspace.owed.keyNote":
+    "Hãy dùng khoá bảo mật vật lý. Khoá truy cập mà điện thoại hoặc máy tính đồng bộ hoá với thiết bị khác không đáp ứng yêu cầu.",
   "workspace.owed.addPasskey": "Thêm khoá truy cập",
   "workspace.owed.useApp": "Dùng ứng dụng xác thực",
   "workspace.owed.noPasskeysHere": "Trình duyệt này không thể tạo khoá truy cập.",
@@ -2686,29 +2738,39 @@ export default {
   "workspace.owed.setupKey": "Khoá thiết lập",
   "workspace.owed.openInApp": "Mở trong ứng dụng xác thực",
   "workspace.owed.codesTitle": "Mã dự phòng của bạn",
-  "workspace.owed.codesLead": "Hãy lưu các mã này ở nơi an toàn. Nếu mất quyền truy cập vào ứng dụng xác thực, bạn có thể dùng mỗi mã để đăng nhập một lần. Các mã chỉ hiển thị lần này.",
+  "workspace.owed.codesLead":
+    "Hãy lưu các mã này ở nơi an toàn. Nếu mất quyền truy cập vào ứng dụng xác thực, bạn có thể dùng mỗi mã để đăng nhập một lần. Các mã chỉ hiển thị lần này.",
   "workspace.owed.continue": "Tiếp tục",
   "workspace.account.continue": "Tiếp tục",
   "workspace.onboarding.continue": "Tiếp tục",
-  "workspace.owed.presentLead": "{organization} yêu cầu xác minh 2 bước. Nhập mã từ ứng dụng xác thực hoặc một trong các mã dự phòng.",
-  "workspace.owed.signInWithPasskey": "{organization} yêu cầu xác minh 2 bước. Hãy đăng nhập lại bằng khoá truy cập đã có trong tài khoản.",
-  "workspace.owed.signInWithKey": "{organization} yêu cầu khoá bảo mật. Hãy đăng nhập lại bằng khoá đã có trong tài khoản.",
+  "workspace.owed.presentLead":
+    "{organization} yêu cầu xác minh 2 bước. Nhập mã từ ứng dụng xác thực hoặc một trong các mã dự phòng.",
+  "workspace.owed.signInWithPasskey":
+    "{organization} yêu cầu xác minh 2 bước. Hãy đăng nhập lại bằng khoá truy cập đã có trong tài khoản.",
+  "workspace.owed.signInWithKey":
+    "{organization} yêu cầu khoá bảo mật. Hãy đăng nhập lại bằng khoá đã có trong tài khoản.",
   "workspace.owed.signInAgain": "Đăng nhập lại",
   "workspace.owed.changeTitle": "Thay đổi mật khẩu của bạn",
-  "workspace.owed.changeExpired": "Mật khẩu của bạn đã hết hạn. {organization} yêu cầu bạn chọn mật khẩu mới trước khi tiếp tục.",
-  "workspace.owed.changePolicy": "{organization} đã thay đổi quy tắc mật khẩu và mật khẩu của bạn không còn đáp ứng yêu cầu. Hãy chọn mật khẩu mới trước khi tiếp tục.",
+  "workspace.owed.changeExpired":
+    "Mật khẩu của bạn đã hết hạn. {organization} yêu cầu bạn chọn mật khẩu mới trước khi tiếp tục.",
+  "workspace.owed.changePolicy":
+    "{organization} đã thay đổi quy tắc mật khẩu và mật khẩu của bạn không còn đáp ứng yêu cầu. Hãy chọn mật khẩu mới trước khi tiếp tục.",
   "workspace.owed.currentPassword": "Mật khẩu hiện tại",
   "workspace.owed.newPassword": "Mật khẩu mới",
   "workspace.owed.changePassword": "Đổi mật khẩu",
-  "workspace.owed.signInAgainReason": "Tài khoản của bạn có cách đăng nhập an toàn hơn cách dùng trong phiên này. Hãy đăng nhập lại bằng cách đó.",
+  "workspace.owed.signInAgainReason":
+    "Tài khoản của bạn có cách đăng nhập an toàn hơn cách dùng trong phiên này. Hãy đăng nhập lại bằng cách đó.",
   "workspace.account.passwordReused": "Bạn đã dùng mật khẩu này. Hãy chọn mật khẩu mới.",
   "workspace.account.twoStepLead": "Nhập mã gồm 6 chữ số từ ứng dụng xác thực hoặc một trong các mã dự phòng.",
   "workspace.account.enterCode": "Nhập mã",
   "workspace.account.recovery": "Khôi phục tài khoản",
-  "workspace.account.recoveryLead": "Nhận đường liên kết đăng nhập một lần qua email để thêm khoá truy cập hoặc chọn mật khẩu mới.",
+  "workspace.account.recoveryLead":
+    "Nhận đường liên kết đăng nhập một lần qua email để thêm khoá truy cập hoặc chọn mật khẩu mới.",
   "workspace.account.sendLink": "Gửi đường liên kết",
-  "workspace.account.linkOnItsWay": "Nếu có tài khoản dùng địa chỉ này, bạn sẽ sớm nhận được đường liên kết. Liên kết chỉ dùng được một lần trong thời gian ngắn.",
-  "workspace.account.noMail": "Không gian làm việc này không thể gửi email. Hãy yêu cầu quản trị viên của tổ chức cung cấp đường liên kết khôi phục.",
+  "workspace.account.linkOnItsWay":
+    "Nếu có tài khoản dùng địa chỉ này, bạn sẽ sớm nhận được đường liên kết. Liên kết chỉ dùng được một lần trong thời gian ngắn.",
+  "workspace.account.noMail":
+    "Không gian làm việc này không thể gửi email. Hãy yêu cầu quản trị viên của tổ chức cung cấp đường liên kết khôi phục.",
   "workspace.account.openingLink": "Đang mở đường liên kết…",
   "workspace.account.linkEnded": "Đường liên kết này không hoạt động",
   "workspace.account.toSignIn": "Chuyển đến trang đăng nhập",
@@ -2721,20 +2783,24 @@ export default {
   "workspace.account.invitedLead": "{name} đã mời bạn tham gia {product}. Hãy tạo tài khoản để tham gia.",
   "workspace.account.setupLead": "Bạn là quản trị viên đầu tiên của không gian làm việc. Hãy tạo tài khoản để bắt đầu.",
   "workspace.account.signedInAlready": "Bạn đã đăng nhập. Đường liên kết này dành cho tài khoản mới.",
-  "workspace.account.signInToJoin": "Bạn đã có tài khoản dùng địa chỉ này. Hãy đăng nhập rồi mở lại đường liên kết này để tham gia.",
+  "workspace.account.signInToJoin":
+    "Bạn đã có tài khoản dùng địa chỉ này. Hãy đăng nhập rồi mở lại đường liên kết này để tham gia.",
   "workspace.account.enterName": "Nhập tên của bạn.",
   "workspace.account.passwordsDiffer": "Mật khẩu không khớp. Hãy thử lại.",
   "workspace.account.firstPasskey": "Khoá truy cập đầu tiên",
   "workspace.account.yourName": "Tên của bạn",
   "workspace.account.createPassword": "Tạo mật khẩu",
-  "workspace.account.passwordHint": "Dùng ít nhất 8 ký tự hoặc số ký tự mà tổ chức yêu cầu. Ghép vài từ lại sẽ giúp bạn dễ nhớ hơn.",
-  "workspace.account.passkeyLead": "Khoá truy cập cho phép bạn đăng nhập bằng vân tay, khuôn mặt hoặc phương thức khoá màn hình. Bạn không cần ghi nhớ gì và không ai có thể lấy cắp khoá bằng cách lừa đảo.",
+  "workspace.account.passwordHint":
+    "Dùng ít nhất 8 ký tự hoặc số ký tự mà tổ chức yêu cầu. Ghép vài từ lại sẽ giúp bạn dễ nhớ hơn.",
+  "workspace.account.passkeyLead":
+    "Khoá truy cập cho phép bạn đăng nhập bằng vân tay, khuôn mặt hoặc phương thức khoá màn hình. Bạn không cần ghi nhớ gì và không ai có thể lấy cắp khoá bằng cách lừa đảo.",
   "workspace.account.usePasskeyInstead": "Dùng khoá truy cập thay thế",
   "workspace.account.usePasswordInstead": "Dùng mật khẩu thay thế",
   "workspace.account.createAccount": "Tạo tài khoản",
   "workspace.account.createPasskey": "Tạo khoá truy cập",
   "workspace.account.recoverTitle": "Lấy lại quyền truy cập tài khoản",
-  "workspace.account.recoverLead": "Xin chào {name}. Đường liên kết này cho phép bạn đăng nhập một lần. Sau đó hãy thêm khoá truy cập hoặc chọn mật khẩu mới.",
+  "workspace.account.recoverLead":
+    "Xin chào {name}. Đường liên kết này cho phép bạn đăng nhập một lần. Sau đó hãy thêm khoá truy cập hoặc chọn mật khẩu mới.",
   "workspace.account.activateAccount": "Kích hoạt tài khoản mới",
   "workspace.account.activateTitle": "Kích hoạt tài khoản của bạn",
   "workspace.account.activateLookupLead": "Nhập email công việc và mã kích hoạt gồm 8 ký tự do quản trị viên cung cấp.",
@@ -2799,9 +2865,11 @@ export default {
   "workspace.onboarding.step.agent": "Làm quen với tác nhân của bạn",
   "workspace.onboarding.step.skills": "Công việc và kỹ năng",
   "workspace.onboarding.profileTitle": "Thiết lập hồ sơ",
-  "workspace.onboarding.profileLead": "Chọn cách bạn xuất hiện với đồng nghiệp tại {organization}. Bạn có thể thay đổi bất cứ lúc nào trong trình đơn tài khoản.",
+  "workspace.onboarding.profileLead":
+    "Chọn cách bạn xuất hiện với đồng nghiệp tại {organization}. Bạn có thể thay đổi bất cứ lúc nào trong trình đơn tài khoản.",
   "workspace.onboarding.guestBadge": "Quyền truy cập của khách",
-  "workspace.onboarding.guestHint": "Bạn đã tham gia {organization} với tư cách khách bên ngoài. Xác nhận cách cộng tác viên nhìn thấy bạn rồi vào không gian làm việc.",
+  "workspace.onboarding.guestHint":
+    "Bạn đã tham gia {organization} với tư cách khách bên ngoài. Xác nhận cách cộng tác viên nhìn thấy bạn rồi vào không gian làm việc.",
   "workspace.onboarding.photoHint": "PNG, JPEG, GIF hoặc WebP tối đa 2 MiB. Tự động cắt thành hình vuông.",
   "workspace.onboarding.emailLabel": "Email công việc",
   "workspace.onboarding.jobTitle": "Chức danh (không bắt buộc)",
@@ -2809,7 +2877,8 @@ export default {
   "workspace.onboarding.skipForNow": "Tạm bỏ qua",
   "workspace.onboarding.saveAndEnter": "Lưu và vào không gian làm việc",
   "workspace.onboarding.readyTitle": "Bạn đã sẵn sàng bắt đầu",
-  "workspace.onboarding.readyLead": "Bạn đã hoàn tất việc thiết lập cá nhân cho {organization}. Bạn có thể xem lại hồ sơ bất cứ lúc nào từ trình đơn tài khoản.",
+  "workspace.onboarding.readyLead":
+    "Bạn đã hoàn tất việc thiết lập cá nhân cho {organization}. Bạn có thể xem lại hồ sơ bất cứ lúc nào từ trình đơn tài khoản.",
   "workspace.onboarding.organizationSkillsHint": "Đề xuất cho bạn trong {organization}:",
   "workspace.people.agentOf": "Tác nhân của {name}",
   "workspace.people.formerAgentOf": "Tác nhân cũ của {name} · Không hoạt động",
@@ -2884,7 +2953,8 @@ export default {
   "workspace.productFeedback.undo": "Hoàn tác",
   "workspace.annotator.undo": "Hoàn tác",
   "workspace.mention.undone": "Đã hoàn tác. Không ai nhận được thông báo.",
-  "workspace.mention.undoneDelivered": "Đã hoàn tác. {count, plural, =1 {{name} sẽ không nhận được thông báo về lượt nhắc đến nhưng vẫn có thể xem tin nhắn.} other {Không ai nhận được thông báo về lượt nhắc đến nhưng họ vẫn có thể xem tin nhắn.}}",
+  "workspace.mention.undoneDelivered":
+    "Đã hoàn tác. {count, plural, =1 {{name} sẽ không nhận được thông báo về lượt nhắc đến nhưng vẫn có thể xem tin nhắn.} other {Không ai nhận được thông báo về lượt nhắc đến nhưng họ vẫn có thể xem tin nhắn.}}",
   "workspace.mention.undoKeys": "Hoàn tác bằng {keys}",
   "workspace.mention.tooLate": "Đã quá muộn để hoàn tác. Thông báo đã được gửi.",
   "workspace.recipients.me": "Tôi",
@@ -2896,17 +2966,23 @@ export default {
   "workspace.recipients.space": "Không gian · {count, number} thành viên",
   "workspace.recipients.group": "Cuộc trò chuyện nhóm · {count, number} người",
   "workspace.recipients.outsideOn": "Cuộc trò chuyện bên ngoài trên {platform}",
-  "workspace.recipients.encrypted": "Cuộc trò chuyện này được mã hoá nên tin nhắn sẽ chỉ nằm trong không gian làm việc.",
+  "workspace.recipients.encrypted":
+    "Cuộc trò chuyện này được mã hoá nên tin nhắn sẽ chỉ nằm trong không gian làm việc.",
   "workspace.recipients.failed": "Hiện không thể tìm người nhận. Hãy thử lại.",
   "workspace.recipients.none": "Không tìm thấy gì",
   "workspace.draft.label": "Bản nháp của bạn",
   "workspace.draft.keptTitle": "Đã lưu các thay đổi của bạn dưới dạng bản nháp",
   "workspace.draft.unsavedTitle": "Không thể lưu các thay đổi của bạn",
-  "workspace.draft.conflictText": "Tệp đã thay đổi ở nơi khác trong lúc bạn chỉnh sửa nên không thể lưu những thay đổi cuối cùng. Các thay đổi được giữ trong bản nháp bên cạnh tệp mà chỉ bạn mới thấy.",
-  "workspace.draft.failedText": "Sau nhiều lần lưu không thành công, những thay đổi cuối cùng được giữ trong bản nháp bên cạnh tệp mà chỉ bạn mới thấy.",
-  "workspace.draft.pendingText": "Các thay đổi chưa được lưu trên máy chủ. Thẻ này giữ các thay đổi và tiếp tục thử lưu. Đừng đóng thẻ cho đến khi lưu xong.",
-  "workspace.draft.protectedText": "Tệp này được bảo vệ nên thay đổi của bạn không được lưu ở bất cứ đâu, kể cả trong trình duyệt này và trên máy chủ. Hãy ghi lại những gì đã thay đổi trước khi tiếp tục với phiên bản hiện tại của tệp.",
-  "workspace.draft.localText": "Không thể lưu các thay đổi trong trình duyệt này. Hãy tải xuống để giữ lại rồi tiếp tục làm việc với phiên bản hiện tại của tệp.",
+  "workspace.draft.conflictText":
+    "Tệp đã thay đổi ở nơi khác trong lúc bạn chỉnh sửa nên không thể lưu những thay đổi cuối cùng. Các thay đổi được giữ trong bản nháp bên cạnh tệp mà chỉ bạn mới thấy.",
+  "workspace.draft.failedText":
+    "Sau nhiều lần lưu không thành công, những thay đổi cuối cùng được giữ trong bản nháp bên cạnh tệp mà chỉ bạn mới thấy.",
+  "workspace.draft.pendingText":
+    "Các thay đổi chưa được lưu trên máy chủ. Thẻ này giữ các thay đổi và tiếp tục thử lưu. Đừng đóng thẻ cho đến khi lưu xong.",
+  "workspace.draft.protectedText":
+    "Tệp này được bảo vệ nên thay đổi của bạn không được lưu ở bất cứ đâu, kể cả trong trình duyệt này và trên máy chủ. Hãy ghi lại những gì đã thay đổi trước khi tiếp tục với phiên bản hiện tại của tệp.",
+  "workspace.draft.localText":
+    "Không thể lưu các thay đổi trong trình duyệt này. Hãy tải xuống để giữ lại rồi tiếp tục làm việc với phiên bản hiện tại của tệp.",
   "workspace.draft.compare": "So sánh",
   "workspace.draft.compareLabel": "So sánh bản nháp với tệp",
   "workspace.draft.comparing": "Đang so sánh…",
@@ -2917,7 +2993,8 @@ export default {
   "workspace.draft.theirs": "Trong tệp hiện tại",
   "workspace.draft.mine": "Trong bản nháp của bạn",
   "workspace.draft.download": "Tải các thay đổi của tôi xuống",
-  "workspace.draft.downloadNotAllowed": "Chế độ cài đặt của tệp không cho phép tải xuống. Bản nháp sẽ được giữ lại cho đến khi bạn chọn giữ nguyên tệp hoặc lưu các thay đổi thành bản sao.",
+  "workspace.draft.downloadNotAllowed":
+    "Chế độ cài đặt của tệp không cho phép tải xuống. Bản nháp sẽ được giữ lại cho đến khi bạn chọn giữ nguyên tệp hoặc lưu các thay đổi thành bản sao.",
   "workspace.draft.keepMine": "Giữ phiên bản của tôi dưới dạng bản sao",
   "workspace.draft.copyNeedsServer": "Có thể dùng khi máy chủ nhận được bản nháp",
   "workspace.draft.later": "Để sau",
@@ -2936,35 +3013,43 @@ export default {
   "workspace.setup.progress": "Đã hoàn tất {done}/{total}",
   "workspace.setup.track.workspace": "Không gian làm việc",
   "workspace.setup.track.personal": "Tác nhân của bạn",
-  "workspace.setup.insecureMedia": "Trình duyệt chặn máy ảnh và micrô tại địa chỉ này. Để dùng chúng, hãy mở không gian làm việc qua kết nối HTTPS đáng tin cậy.",
+  "workspace.setup.insecureMedia":
+    "Trình duyệt chặn máy ảnh và micrô tại địa chỉ này. Để dùng chúng, hãy mở không gian làm việc qua kết nối HTTPS đáng tin cậy.",
   "workspace.setup.insecureMediaLink": "Thiết lập tin cậy HTTPS cục bộ và mã QR cho điện thoại",
   "workspace.setup.opening": "Đang mở phần thiết lập…",
-  "workspace.setup.unavailable": "Không thể truy cập phần thiết lập. Kiểm tra xem máy chủ không gian làm việc có đang chạy không rồi tải lại.",
+  "workspace.setup.unavailable":
+    "Không thể truy cập phần thiết lập. Kiểm tra xem máy chủ không gian làm việc có đang chạy không rồi tải lại.",
   "workspace.setup.resume": "Tiếp tục thiết lập",
-  "workspace.setup.resumeLead": "Quay lại thẻ ban đầu hoặc dán đường liên kết đầy đủ hiển thị khi máy chủ khởi động vào bên dưới. Việc mở lại không làm liên kết mất hiệu lực.",
+  "workspace.setup.resumeLead":
+    "Quay lại thẻ ban đầu hoặc dán đường liên kết đầy đủ hiển thị khi máy chủ khởi động vào bên dưới. Việc mở lại không làm liên kết mất hiệu lực.",
   "workspace.setup.fullLink": "Đường liên kết thiết lập đầy đủ",
   "workspace.setup.invalidLink": "Dán đường liên kết đầy đủ của máy chủ này, gồm cả phần sau #/setup/.",
-  "workspace.setup.linkRejected": "Máy chủ không còn chấp nhận đường liên kết đó. Tiếp tục trong thẻ bạn đã gửi biểu mẫu quản trị viên hoặc dùng đường liên kết mới nhất hiển thị khi máy chủ khởi động.",
+  "workspace.setup.linkRejected":
+    "Máy chủ không còn chấp nhận đường liên kết đó. Tiếp tục trong thẻ bạn đã gửi biểu mẫu quản trị viên hoặc dùng đường liên kết mới nhất hiển thị khi máy chủ khởi động.",
   "workspace.setup.continue": "Tiếp tục thiết lập",
   "workspace.setup.signIn": "Đăng nhập để tiếp tục thiết lập",
   "workspace.setup.notAdministrator": "Chỉ quản trị viên không gian làm việc mới có thể thiết lập.",
   "workspace.setup.finishedTitle": "Không gian làm việc đã sẵn sàng",
   "workspace.setup.finishedLead": "Đã hoàn tất mọi bước.",
-  "workspace.setup.leftLead": "Số bước để lại sau: {count}. Phần Quản trị liệt kê các bước này ở trên cùng cùng với những việc phải chờ từng bước hoàn tất.",
+  "workspace.setup.leftLead":
+    "Số bước để lại sau: {count}. Phần Quản trị liệt kê các bước này ở trên cùng cùng với những việc phải chờ từng bước hoàn tất.",
   "workspace.setup.open": "Mở không gian làm việc",
   "workspace.setup.personalize": "Cá nhân hoá hồ sơ và tác nhân",
   "workspace.setup.personalizeProfile": "Cá nhân hoá hồ sơ",
-  "workspace.setup.byCapabilities": "Hoàn tất bước này trong phần Quản trị hoặc qua một chương trình bằng những tính năng sau:",
+  "workspace.setup.byCapabilities":
+    "Hoàn tất bước này trong phần Quản trị hoặc qua một chương trình bằng những tính năng sau:",
   "workspace.setup.state.todo": "Cần làm",
   "workspace.setup.state.waiting": "Đang chờ",
   "workspace.setup.administrator.title": "Quản trị viên và tổ chức",
-  "workspace.setup.administrator.lead": "Bạn sẽ quản trị không gian làm việc này. Hãy chọn cách đăng nhập và đặt tên cho tổ chức.",
+  "workspace.setup.administrator.lead":
+    "Bạn sẽ quản trị không gian làm việc này. Hãy chọn cách đăng nhập và đặt tên cho tổ chức.",
   "workspace.setup.administrator.email": "Địa chỉ email của bạn",
   "workspace.setup.administrator.organization": "Tên tổ chức",
   "workspace.setup.administrator.enterEmail": "Nhập địa chỉ email bạn sẽ dùng để đăng nhập.",
   "workspace.setup.administrator.enterOrganization": "Nhập tên tổ chức của bạn.",
   "workspace.setup.personal.language": "Ngôn ngữ giao diện của bạn",
-  "workspace.setup.personal.saveFailed": "Tài khoản đã sẵn sàng. Không thể lưu ngôn ngữ giao diện. Hãy thử lại hoặc đổi sau trong trình đơn tài khoản.",
+  "workspace.setup.personal.saveFailed":
+    "Tài khoản đã sẵn sàng. Không thể lưu ngôn ngữ giao diện. Hãy thử lại hoặc đổi sau trong trình đơn tài khoản.",
   "workspace.setup.administrator.wayIn": "Đã tạo tài khoản {email}. Chọn cách đăng nhập để hoàn tất.",
   "workspace.sso.companySso": "Đăng nhập bằng SSO của công ty",
   "workspace.sso.noneForDomain": "Miền đó chưa được thiết lập nhà cung cấp dịch vụ đăng nhập một lần.",
@@ -3008,7 +3093,8 @@ export default {
   "workspace.templates.organizationEmpty": "Chưa có mẫu nào của tổ chức được xuất bản cho sản phẩm này.",
   "workspace.creationDisabled": "Tổ chức của bạn đã tắt tính năng tạo tệp mới.",
   "workspace.import.stepUpload": "Chọn tệp lưu trữ đã xuất hoặc các tệp",
-  "workspace.import.lead": "Nhập tệp, lịch (.ics) và danh bạ (.vcf, .csv, .xlsx) từ Google Takeout, Feishu, DingTalk hoặc thư mục bất kỳ. Mỗi lần nhập đều được chạy thử để xem trước khi đưa vào hàng đợi.",
+  "workspace.import.lead":
+    "Nhập tệp, lịch (.ics) và danh bạ (.vcf, .csv, .xlsx) từ Google Takeout, Feishu, DingTalk hoặc thư mục bất kỳ. Mỗi lần nhập đều được chạy thử để xem trước khi đưa vào hàng đợi.",
   "workspace.import.sourceLabel": "Định dạng nguồn",
   "workspace.import.source.auto": "Tự động phát hiện",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3022,7 +3108,8 @@ export default {
   "workspace.import.filePickerLabel": "Tệp lưu trữ đã xuất (.zip) hoặc các tệp",
   "workspace.import.selectedSummary": "Đã chọn {count} tệp ({size})",
   "workspace.import.convertOffice": "Chuyển đổi tệp Office (.docx, .xlsx, .pptx) cho trình chỉnh sửa tích hợp",
-  "workspace.import.chatExcludedNote": "Tệp lịch sử trò chuyện không bao giờ được nhập và sẽ được đánh dấu là bỏ qua trong bản xem trước khi chạy thử.",
+  "workspace.import.chatExcludedNote":
+    "Tệp lịch sử trò chuyện không bao giờ được nhập và sẽ được đánh dấu là bỏ qua trong bản xem trước khi chạy thử.",
   "workspace.import.pickFilesFirst": "Chọn một tệp lưu trữ .zip hoặc ít nhất một tệp trước khi chạy thử để xem trước.",
   "workspace.import.archiveTooLarge": "Tệp lưu trữ .zip đã chọn vượt quá kích thước tối đa {limit}.",
   "workspace.import.fileTooLarge": "Tệp “{name}” vượt quá giới hạn {limit} cho từng tệp.",
@@ -3031,7 +3118,8 @@ export default {
   "workspace.import.runPreview": "Chạy thử để xem trước",
   "workspace.import.previewing": "Đang kiểm tra tệp lưu trữ…",
   "workspace.import.reset": "Bắt đầu lại",
-  "workspace.import.previewReadyNotice": "Bản xem trước khi chạy thử đã sẵn sàng. Chưa có tệp, sự kiện hay thông tin liên hệ nào được ghi.",
+  "workspace.import.previewReadyNotice":
+    "Bản xem trước khi chạy thử đã sẵn sàng. Chưa có tệp, sự kiện hay thông tin liên hệ nào được ghi.",
   "workspace.import.startedNotice": "Đã đưa tác vụ nhập vào hàng đợi để chạy trong nền.",
   "workspace.import.cancelledNotice": "Đã huỷ nhập.",
   "workspace.import.previewReportSection": "Bản xem trước và báo cáo nhập",
@@ -3054,7 +3142,8 @@ export default {
   "workspace.import.itemStatus.skipped": "Đã bỏ qua",
   "workspace.import.statSucceeded": "Thành công",
   "workspace.import.itemStatus.succeeded": "Thành công",
-  "workspace.import.quotaExceededFallback": "Một hoặc nhiều tệp trong kho lưu trữ này sẽ khiến dung lượng lưu trữ vượt hạn mức.",
+  "workspace.import.quotaExceededFallback":
+    "Một hoặc nhiều tệp trong kho lưu trữ này sẽ khiến dung lượng lưu trữ vượt hạn mức.",
   "workspace.import.startQueuedImport": "Bắt đầu nhập từ hàng đợi",
   "workspace.import.cancelPreview": "Huỷ xem trước",
   "workspace.import.cancelJob": "Huỷ nhập",
@@ -3115,13 +3204,15 @@ export default {
   "workspace.attention.yes": "Có",
   "workspace.attention.deadline": "Hạn chót: {when}",
   "workspace.attention.effectAffected": "Bị ảnh hưởng",
-  "workspace.attention.effectOutsideOrg": "Thao tác này tác động đến những người hoặc hệ thống bên ngoài tổ chức của bạn.",
+  "workspace.attention.effectOutsideOrg":
+    "Thao tác này tác động đến những người hoặc hệ thống bên ngoài tổ chức của bạn.",
   "workspace.attention.effectConflicts": "Xung đột",
   "workspace.attention.cannotUndo": "Sau khi xác nhận, bạn không thể hoàn tác thao tác này.",
   "workspace.attention.canUndoHint": "Bạn có thể hoàn tác thao tác này trong thanh thông báo xác nhận.",
   "workspace.attention.provenanceInitiation": "Cách khởi tạo: {initiation}",
   "workspace.attention.contentTriggeredBadge": "Do nội dung kích hoạt",
-  "workspace.attention.outsideOrgWarning": "Do nội dung bên ngoài tổ chức kích hoạt. Hãy xem xét kỹ trước khi xác nhận.",
+  "workspace.attention.outsideOrgWarning":
+    "Do nội dung bên ngoài tổ chức kích hoạt. Hãy xem xét kỹ trước khi xác nhận.",
   "workspace.attention.askChanges": "Yêu cầu thay đổi",
   "workspace.attention.askChangesPlaceholder": "Mô tả những nội dung bạn muốn sửa…",
   "workspace.attention.sendChanges": "Gửi ghi chú chỉnh sửa",
@@ -3144,13 +3235,17 @@ export default {
   "workspace.attention.snoozed": "Đã hoãn lời nhắc.",
   "workspace.attention.dismissed": "Đã bỏ qua mục.",
   "workspace.emergencyStop.active": "Đã bật chế độ dừng khẩn cấp",
-  "workspace.emergencyStop.detail": "Mọi lần chủ động kích hoạt tác nhân và thao tác AIOps tự động đều tạm dừng cho đến khi quản trị viên gỡ chế độ này.",
+  "workspace.emergencyStop.detail":
+    "Mọi lần chủ động kích hoạt tác nhân và thao tác AIOps tự động đều tạm dừng cho đến khi quản trị viên gỡ chế độ này.",
   "workspace.aiDisclosure.activeText": "Văn bản do AI tạo",
-  "workspace.aiDisclosure.activeTextMeans": "Có văn bản do AI viết. Dấu này sẽ mất khi bạn chỉnh sửa nhưng thông tin về nguồn gốc vẫn còn trong nhật ký.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "Có văn bản do AI viết. Dấu này sẽ mất khi bạn chỉnh sửa nhưng thông tin về nguồn gốc vẫn còn trong nhật ký.",
   "workspace.aiDisclosure.editedHistory": "Có AI hỗ trợ (đã chỉnh sửa)",
-  "workspace.aiDisclosure.editedHistoryMeans": "Tài liệu này ban đầu có văn bản do AI tạo, sau đó đã được người dùng chỉnh sửa. Thông tin nguồn gốc vẫn có trong nhật ký và tệp xuất.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "Tài liệu này ban đầu có văn bản do AI tạo, sau đó đã được người dùng chỉnh sửa. Thông tin nguồn gốc vẫn có trong nhật ký và tệp xuất.",
   "workspace.aiDisclosure.containsAi": "Có nội dung do AI tạo",
-  "workspace.aiDisclosure.containsAiMeans": "Tài liệu này có nội dung đa phương tiện nhúng do AI tạo với siêu dữ liệu nguồn gốc C2PA / GB 45438.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "Tài liệu này có nội dung đa phương tiện nhúng do AI tạo với siêu dữ liệu nguồn gốc C2PA / GB 45438.",
   "workspace.feedback.controlsLabel": "Đánh giá kết quả AI này",
   "workspace.feedback.good": "Tốt",
   "workspace.feedback.bad": "Kém",
@@ -3186,7 +3281,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "Tóm tắt tệp này",
   "workspace.resourceCard.restricted": "Bạn không có quyền truy cập",
   "workspace.parts.refusedTitle": "Tệp này có các phần được bảo vệ",
-  "workspace.parts.refused": "Việc sao chép hoặc tải xuống sẽ làm mất lớp bảo vệ của các phần bạn không được phép thay đổi. Hãy yêu cầu quyền truy cập vào các phần đó hoặc nhờ người có quyền trợ giúp.",
+  "workspace.parts.refused":
+    "Việc sao chép hoặc tải xuống sẽ làm mất lớp bảo vệ của các phần bạn không được phép thay đổi. Hãy yêu cầu quyền truy cập vào các phần đó hoặc nhờ người có quyền trợ giúp.",
   "workspace.parts.list": "Các phần được bảo vệ mà bạn không thể thay đổi",
   "workspace.parts.unnamed": "Phần được bảo vệ chưa đặt tên",
   "workspace.parts.ask": "Yêu cầu quyền truy cập",
@@ -3223,7 +3319,8 @@ export default {
   "workspace.productFeedback.menuEntry": "Gửi phản hồi",
   "workspace.productFeedback.title": "Gửi phản hồi",
   "workspace.productFeedback.submit": "Gửi phản hồi",
-  "workspace.productFeedback.lead": "Báo lỗi, nhận xét về tính dễ sử dụng hoặc gửi đề xuất. Dữ liệu cá nhân chỉ được gửi khi bạn chọn kèm tên mình.",
+  "workspace.productFeedback.lead":
+    "Báo lỗi, nhận xét về tính dễ sử dụng hoặc gửi đề xuất. Dữ liệu cá nhân chỉ được gửi khi bạn chọn kèm tên mình.",
   "workspace.productFeedback.category": "Danh mục",
   "workspace.productFeedback.category.bug": "Báo cáo lỗi",
   "workspace.productFeedback.category.suggestion": "Đề xuất",
@@ -3237,7 +3334,8 @@ export default {
   "workspace.productFeedback.editorTools": "Công cụ chú thích ảnh chụp màn hình",
   "workspace.productFeedback.toolRedact": "Che thông tin",
   "workspace.productFeedback.toolHighlight": "Đánh dấu",
-  "workspace.productFeedback.canvasHint": "Kéo trên bản xem trước để bôi đen thông tin nhạy cảm hoặc đánh dấu một vùng.",
+  "workspace.productFeedback.canvasHint":
+    "Kéo trên bản xem trước để bôi đen thông tin nhạy cảm hoặc đánh dấu một vùng.",
   "workspace.productFeedback.screenshotEditedBadge": "Đã chỉnh sửa",
   "workspace.productFeedback.includeReporter": "Kèm tên tôi để quản trị viên có thể liên hệ sau",
   "workspace.productFeedback.whatWillBeSent": "Nội dung sẽ gửi",
@@ -3248,87 +3346,129 @@ export default {
   "workspace.productFeedback.privacyScreenshotOff": "Không đính kèm",
   "workspace.productFeedback.privacyDisplay": "Ngữ cảnh hiển thị",
   "workspace.productFeedback.privacyPersonalData": "Dữ liệu cá nhân",
-  "workspace.productFeedback.privacyPersonalNone": "Không có, gửi ẩn danh (không có mã người dùng, email, tên hay dữ liệu phiên)",
-  "workspace.productFeedback.privacyPersonalOptIn": "Mã người dùng và tên hiển thị của bạn trong không gian làm việc (khi đồng ý)",
+  "workspace.productFeedback.privacyPersonalNone":
+    "Không có, gửi ẩn danh (không có mã người dùng, email, tên hay dữ liệu phiên)",
+  "workspace.productFeedback.privacyPersonalOptIn":
+    "Mã người dùng và tên hiển thị của bạn trong không gian làm việc (khi đồng ý)",
   "workspace.productFeedback.sending": "Đang gửi…",
   "workspace.productFeedback.sentTitle": "Đã gửi phản hồi",
   "workspace.productFeedback.sentLead": "Ý kiến của bạn đã được ghi nhận dưới dạng vấn đề có nhãn “feedback”.",
   "workspace.productFeedback.sentAnonymous": "Đã gửi ẩn danh, không kèm dữ liệu cá nhân.",
-  "workspace.productFeedback.sentWithReporter": "Đã kèm tên bạn để quản trị viên không gian làm việc có thể liên hệ sau.",
+  "workspace.productFeedback.sentWithReporter":
+    "Đã kèm tên bạn để quản trị viên không gian làm việc có thể liên hệ sau.",
   "workspace.help.title": "Trung tâm trợ giúp",
   "workspace.help.gettingStartedMenu": "Hướng dẫn bắt đầu",
   "workspace.help.heroTitle": "Cách hoạt động của Open Workspace",
-  "workspace.help.heroLead": "Khám phá Dự án, Thư ký, Thay đổi đang chờ xử lý, Mục cần chú ý, Luồng và Bộ tính năng. Dùng danh sách kiểm tra để bắt đầu hoặc thiết lập không gian làm việc.",
-  "workspace.help.modelFreeNote": "Đã bật chế độ không dùng mô hình. Mọi tính năng cốt lõi về cộng tác, quyết định, luồng và xuất dữ liệu đều hoạt động mà không cần kết nối mô hình AI.",
+  "workspace.help.heroLead":
+    "Khám phá Dự án, Thư ký, Thay đổi đang chờ xử lý, Mục cần chú ý, Luồng và Bộ tính năng. Dùng danh sách kiểm tra để bắt đầu hoặc thiết lập không gian làm việc.",
+  "workspace.help.modelFreeNote":
+    "Đã bật chế độ không dùng mô hình. Mọi tính năng cốt lõi về cộng tác, quyết định, luồng và xuất dữ liệu đều hoạt động mà không cần kết nối mô hình AI.",
   "workspace.help.searchPlaceholder": "Tìm khái niệm, hướng dẫn hoặc tính năng…",
   "workspace.help.filterLabel": "Lọc hướng dẫn theo đối tượng",
   "workspace.help.filter.admin": "Quản trị viên",
   "workspace.help.audience.admin": "Quản trị viên",
   "workspace.help.conceptsHeading": "Khái niệm cốt lõi",
-  "workspace.help.conceptsLead": "Bắt đầu với sáu thành phần nền tảng kết nối công việc hằng ngày với các quyết định lâu dài của tổ chức.",
-  "workspace.help.noResults": "Không có hướng dẫn nào khớp với “{query}”. Hãy thử Dự án, Mục cần chú ý, Luồng hoặc Bộ tính năng.",
+  "workspace.help.conceptsLead":
+    "Bắt đầu với sáu thành phần nền tảng kết nối công việc hằng ngày với các quyết định lâu dài của tổ chức.",
+  "workspace.help.noResults":
+    "Không có hướng dẫn nào khớp với “{query}”. Hãy thử Dự án, Mục cần chú ý, Luồng hoặc Bộ tính năng.",
   "workspace.help.open": "Mở",
-  "workspace.help.concept.projects.summary": "Thu thập tài liệu, phối hợp với mọi người, theo dõi phê duyệt và chuẩn bị đánh giá.",
-  "workspace.help.concept.projects.bullet.0": "Khi tạo dự án, hãy chọn một dự án đã lưu trữ để xem danh sách việc cần chuẩn bị.",
-  "workspace.help.concept.projects.bullet.1": "Chọn phiên bản tệp hoặc thêm cuộc trò chuyện từ ứng dụng gốc. Quyền truy cập tuân theo quyền ban đầu.",
+  "workspace.help.concept.projects.summary":
+    "Thu thập tài liệu, phối hợp với mọi người, theo dõi phê duyệt và chuẩn bị đánh giá.",
+  "workspace.help.concept.projects.bullet.0":
+    "Khi tạo dự án, hãy chọn một dự án đã lưu trữ để xem danh sách việc cần chuẩn bị.",
+  "workspace.help.concept.projects.bullet.1":
+    "Chọn phiên bản tệp hoặc thêm cuộc trò chuyện từ ứng dụng gốc. Quyền truy cập tuân theo quyền ban đầu.",
   "workspace.help.concept.projects.keywords": "dự án tệp phiên bản báo cáo phê duyệt quy trình lịch đánh giá",
   "workspace.help.concept.projects.action": "Mở Dự án",
   "workspace.help.concept.secretary.title": "Thư ký của bạn và việc công khai sử dụng AI",
-  "workspace.help.concept.secretary.summary": "Khi tổ chức kết nối mô hình AI, thư ký cá nhân giúp bạn chuẩn bị bản tin và bản nháp với dấu hiệu rõ ràng về việc dùng AI cùng cách gửi phản hồi không gây gián đoạn.",
-  "workspace.help.concept.secretary.bullet.0": "Các đoạn do AI tạo có dấu hiệu hiển thị và thông tin nguồn gốc để đồng nghiệp luôn biết phần nào do AI soạn.",
-  "workspace.help.concept.secretary.bullet.1": "Chưa thiết lập mô hình? Open Workspace hoạt động hoàn toàn không cần mô hình và không có thông báo AI gây phiền.",
-  "workspace.help.concept.secretary.keywords": "thư ký Copilot tác nhân AI công khai dấu hiệu phản hồi yên tĩnh không dùng mô hình",
+  "workspace.help.concept.secretary.summary":
+    "Khi tổ chức kết nối mô hình AI, thư ký cá nhân giúp bạn chuẩn bị bản tin và bản nháp với dấu hiệu rõ ràng về việc dùng AI cùng cách gửi phản hồi không gây gián đoạn.",
+  "workspace.help.concept.secretary.bullet.0":
+    "Các đoạn do AI tạo có dấu hiệu hiển thị và thông tin nguồn gốc để đồng nghiệp luôn biết phần nào do AI soạn.",
+  "workspace.help.concept.secretary.bullet.1":
+    "Chưa thiết lập mô hình? Open Workspace hoạt động hoàn toàn không cần mô hình và không có thông báo AI gây phiền.",
+  "workspace.help.concept.secretary.keywords":
+    "thư ký Copilot tác nhân AI công khai dấu hiệu phản hồi yên tĩnh không dùng mô hình",
   "workspace.help.concept.secretary.action": "Mở Trợ lý",
   "workspace.help.concept.pendingChanges.title": "Thay đổi đang chờ xử lý và phê duyệt",
-  "workspace.help.concept.pendingChanges.summary": "Tác nhân đề xuất các chỉnh sửa và thao tác trước khi thay đổi tài liệu dùng chung hoặc hệ thống bên ngoài để người dùng luôn nắm quyền kiểm soát.",
-  "workspace.help.concept.pendingChanges.bullet.0": "Kiểm tra kỹ các điểm khác biệt và nguồn gốc trước khi xác nhận hoặc yêu cầu chỉnh sửa.",
-  "workspace.help.concept.pendingChanges.bullet.1": "Quy trình phê duyệt chính thức tuân theo vai trò, quy tắc uỷ quyền và phân tách nhiệm vụ của tổ chức.",
-  "workspace.help.concept.pendingChanges.keywords": "thay đổi đang chờ xử lý phê duyệt đề xuất xem xét xác nhận cây làm việc tác nhân",
+  "workspace.help.concept.pendingChanges.summary":
+    "Tác nhân đề xuất các chỉnh sửa và thao tác trước khi thay đổi tài liệu dùng chung hoặc hệ thống bên ngoài để người dùng luôn nắm quyền kiểm soát.",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "Kiểm tra kỹ các điểm khác biệt và nguồn gốc trước khi xác nhận hoặc yêu cầu chỉnh sửa.",
+  "workspace.help.concept.pendingChanges.bullet.1":
+    "Quy trình phê duyệt chính thức tuân theo vai trò, quy tắc uỷ quyền và phân tách nhiệm vụ của tổ chức.",
+  "workspace.help.concept.pendingChanges.keywords":
+    "thay đổi đang chờ xử lý phê duyệt đề xuất xem xét xác nhận cây làm việc tác nhân",
   "workspace.help.concept.pendingChanges.action": "Mở Phê duyệt",
   "workspace.help.concept.attention.title": "Mục cần chú ý và bản tin hằng ngày",
-  "workspace.help.concept.attention.summary": "Việc phân loại theo mức ưu tiên giúp bạn thấy ngay các quyết định khẩn cấp và gộp các cập nhật thường lệ để giảm gián đoạn.",
-  "workspace.help.concept.attention.bullet.0": "Các mục được phân loại thành P0 (ngay lập tức), P1 (trong ngày) hoặc P2 (bản tin tổng hợp), có hỗ trợ giờ yên tĩnh.",
-  "workspace.help.concept.attention.bullet.1": "Thiết lập người được uỷ quyền và quy trình chuyển cấp để việc khẩn cấp không bị đình trệ khi bạn vắng mặt.",
-  "workspace.help.concept.attention.keywords": "mục cần chú ý bản tin hằng ngày thông báo P0 P1 P2 giờ yên tĩnh uỷ quyền chuyển cấp",
+  "workspace.help.concept.attention.summary":
+    "Việc phân loại theo mức ưu tiên giúp bạn thấy ngay các quyết định khẩn cấp và gộp các cập nhật thường lệ để giảm gián đoạn.",
+  "workspace.help.concept.attention.bullet.0":
+    "Các mục được phân loại thành P0 (ngay lập tức), P1 (trong ngày) hoặc P2 (bản tin tổng hợp), có hỗ trợ giờ yên tĩnh.",
+  "workspace.help.concept.attention.bullet.1":
+    "Thiết lập người được uỷ quyền và quy trình chuyển cấp để việc khẩn cấp không bị đình trệ khi bạn vắng mặt.",
+  "workspace.help.concept.attention.keywords":
+    "mục cần chú ý bản tin hằng ngày thông báo P0 P1 P2 giờ yên tĩnh uỷ quyền chuyển cấp",
   "workspace.help.concept.attention.action": "Mở Tuỳ chọn",
   "workspace.help.concept.flows.title": "Luồng và kết nối bên ngoài",
-  "workspace.help.concept.flows.summary": "Kết nối CRM, ERP và công cụ bên ngoài qua các luồng bền vững có kiểm tra tình trạng từng kết nối, cơ chế ngắt mạch và các tiêu chuẩn quy trình mở.",
-  "workspace.help.concept.flows.bullet.0": "Nhận webhook CloudEvents 1.0, ghi trả kết quả an toàn và theo dõi một dấu vết xuyên suốt các hệ thống.",
-  "workspace.help.concept.flows.bullet.1": "Xuất toàn bộ dấu vết quy trình dưới dạng OCEL 2.0 JSON hoặc SQLite mà không cần mô hình AI.",
-  "workspace.help.concept.flows.keywords": "luồng tự động hoá kết nối bên ngoài webhook tình trạng ngắt mạch OCEL CloudEvents dấu vết",
+  "workspace.help.concept.flows.summary":
+    "Kết nối CRM, ERP và công cụ bên ngoài qua các luồng bền vững có kiểm tra tình trạng từng kết nối, cơ chế ngắt mạch và các tiêu chuẩn quy trình mở.",
+  "workspace.help.concept.flows.bullet.0":
+    "Nhận webhook CloudEvents 1.0, ghi trả kết quả an toàn và theo dõi một dấu vết xuyên suốt các hệ thống.",
+  "workspace.help.concept.flows.bullet.1":
+    "Xuất toàn bộ dấu vết quy trình dưới dạng OCEL 2.0 JSON hoặc SQLite mà không cần mô hình AI.",
+  "workspace.help.concept.flows.keywords":
+    "luồng tự động hoá kết nối bên ngoài webhook tình trạng ngắt mạch OCEL CloudEvents dấu vết",
   "workspace.help.concept.flows.action": "Mở Luồng",
   "workspace.help.concept.featureSuites.title": "Bộ tính năng và chính sách",
-  "workspace.help.concept.featureSuites.summary": "Bắt đầu với không gian làm việc đơn giản cho công việc hằng ngày. Khi nhóm sẵn sàng, hãy bật Quản trị nâng cao, Chính sách có hiệu lực, Vận hành AI hoặc Trích xuất bằng chứng.",
-  "workspace.help.concept.featureSuites.bullet.0": "Quản lý cả 8 bộ tiêu chuẩn trong phần Quản trị › Tài khoản › Bộ tính năng với tính năng tự động kiểm tra phần phụ thuộc.",
-  "workspace.help.concept.featureSuites.bullet.1": "Các bộ tính năng yêu cầu mô hình AI sẽ tự động được ẩn cho đến khi bạn bật kết nối mô hình.",
-  "workspace.help.concept.featureSuites.keywords": "bộ tính năng chính sách quản trị quản lý kích hoạt từng bước mô hình",
+  "workspace.help.concept.featureSuites.summary":
+    "Bắt đầu với không gian làm việc đơn giản cho công việc hằng ngày. Khi nhóm sẵn sàng, hãy bật Quản trị nâng cao, Chính sách có hiệu lực, Vận hành AI hoặc Trích xuất bằng chứng.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "Quản lý cả 8 bộ tiêu chuẩn trong phần Quản trị › Tài khoản › Bộ tính năng với tính năng tự động kiểm tra phần phụ thuộc.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "Các bộ tính năng yêu cầu mô hình AI sẽ tự động được ẩn cho đến khi bạn bật kết nối mô hình.",
+  "workspace.help.concept.featureSuites.keywords":
+    "bộ tính năng chính sách quản trị quản lý kích hoạt từng bước mô hình",
   "workspace.help.concept.featureSuites.action": "Mở Bộ tính năng",
   "workspace.help.guidesHeading": "Danh sách kiểm tra khi bắt đầu",
-  "workspace.help.guidesLead": "Hướng dẫn tương tác từng bước được lưu trong trình duyệt này, không có cửa sổ bật lên che mất công việc của bạn.",
+  "workspace.help.guidesLead":
+    "Hướng dẫn tương tác từng bước được lưu trong trình duyệt này, không có cửa sổ bật lên che mất công việc của bạn.",
   "workspace.help.memberGuide.title": "Hướng dẫn đăng nhập lần đầu (thành viên)",
   "workspace.help.memberGuide.lead": "Năm bước nhanh để làm quen với Open Workspace.",
   "workspace.help.memberGuide.step.drive.title": "Khám phá Drive và Office",
-  "workspace.help.memberGuide.step.drive.desc": "Mở Tệp của tôi hoặc bộ nhớ dùng chung và tạo tài liệu, bảng tính, trang trình bày hoặc bảng thông minh.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "Mở Tệp của tôi hoặc bộ nhớ dùng chung và tạo tài liệu, bảng tính, trang trình bày hoặc bảng thông minh.",
   "workspace.help.memberGuide.step.attention.title": "Kiểm tra mục cần chú ý và giờ yên tĩnh",
-  "workspace.help.memberGuide.step.attention.desc": "Xem lại tuỳ chọn thông báo để nhận cảnh báo P0 mà không bị các mục thường lệ làm gián đoạn.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "Xem lại tuỳ chọn thông báo để nhận cảnh báo P0 mà không bị các mục thường lệ làm gián đoạn.",
   "workspace.help.memberGuide.step.decision.title": "Thêm tin nhắn vào dự án",
-  "workspace.help.memberGuide.step.decision.desc": "Tìm dự án bạn có thể chỉnh sửa. Trong Chat hoặc Thư, mở trình đơn của tin nhắn và chọn Thêm vào dự án.",
+  "workspace.help.memberGuide.step.decision.desc":
+    "Tìm dự án bạn có thể chỉnh sửa. Trong Chat hoặc Thư, mở trình đơn của tin nhắn và chọn Thêm vào dự án.",
   "workspace.help.memberGuide.step.personalize.title": "Tuỳ chỉnh ngôn ngữ và trang bắt đầu",
   "workspace.help.memberGuide.step.personalize.desc": "Chọn ngôn ngữ giao diện và trang mở đầu tiên sau khi đăng nhập.",
   "workspace.help.memberGuide.step.feedback.title": "Dùng thử tính năng “Gửi phản hồi”",
-  "workspace.help.memberGuide.step.feedback.desc": "Báo cáo sự cố hoặc gửi đề xuất bất cứ lúc nào từ trình đơn tài khoản. Bạn có thể đính kèm ảnh chụp màn hình đã che thông tin nhạy cảm.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "Báo cáo sự cố hoặc gửi đề xuất bất cứ lúc nào từ trình đơn tài khoản. Bạn có thể đính kèm ảnh chụp màn hình đã che thông tin nhạy cảm.",
   "workspace.help.adminGuide.title": "Hướng dẫn thiết lập lần đầu (dành cho quản trị viên)",
   "workspace.help.adminGuide.lead": "Năm mốc quan trọng để triển khai chương trình dùng thử bốn tuần cho nhóm.",
   "workspace.help.adminGuide.step.suites.title": "Xem lại các bộ tính năng",
-  "workspace.help.adminGuide.step.suites.desc": "Kiểm tra phần Quản trị › Tài khoản › Bộ tính năng và chỉ bật các bộ nâng cao khi các nhóm cần dùng.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "Kiểm tra phần Quản trị › Tài khoản › Bộ tính năng và chỉ bật các bộ nâng cao khi các nhóm cần dùng.",
   "workspace.help.adminGuide.step.models.title": "Kết nối mô hình AI (không bắt buộc)",
-  "workspace.help.adminGuide.step.models.desc": "Bạn có thể thêm kết nối đến mô hình nếu muốn hoặc hoàn tất toàn bộ đợt dùng thử mà không cần mô hình hay thiết lập AI.",
+  "workspace.help.adminGuide.step.models.desc":
+    "Bạn có thể thêm kết nối đến mô hình nếu muốn hoặc hoàn tất toàn bộ đợt dùng thử mà không cần mô hình hay thiết lập AI.",
   "workspace.help.adminGuide.step.people.title": "Mời thành viên và tổ chức các phòng ban",
-  "workspace.help.adminGuide.step.people.desc": "Thêm thành viên vào nhóm, thiết lập các phòng ban và xem lại những vai trò quản trị viên đã uỷ quyền.",
-  "workspace.help.adminGuide.step.connections.title": "Kết nối dịch vụ bên ngoài và thiết lập sử dụng song song các lịch",
-  "workspace.help.adminGuide.step.connections.desc": "Thiết lập webhook, ứng dụng MCP hoặc chế độ sử dụng song song lịch bên ngoài cho các công cụ hiện có.",
-  "workspace.help.adminGuide.step.trial.title": "Bắt đầu dùng thử theo nhóm và hoàn thành danh sách kiểm tra bắt đầu nhanh",
-  "workspace.help.adminGuide.step.trial.desc": "Mở danh sách kiểm tra bắt đầu nhanh của không gian làm việc để hoàn tất các bước thiết lập còn lại.",
+  "workspace.help.adminGuide.step.people.desc":
+    "Thêm thành viên vào nhóm, thiết lập các phòng ban và xem lại những vai trò quản trị viên đã uỷ quyền.",
+  "workspace.help.adminGuide.step.connections.title":
+    "Kết nối dịch vụ bên ngoài và thiết lập sử dụng song song các lịch",
+  "workspace.help.adminGuide.step.connections.desc":
+    "Thiết lập webhook, ứng dụng MCP hoặc chế độ sử dụng song song lịch bên ngoài cho các công cụ hiện có.",
+  "workspace.help.adminGuide.step.trial.title":
+    "Bắt đầu dùng thử theo nhóm và hoàn thành danh sách kiểm tra bắt đầu nhanh",
+  "workspace.help.adminGuide.step.trial.desc":
+    "Mở danh sách kiểm tra bắt đầu nhanh của không gian làm việc để hoàn tất các bước thiết lập còn lại.",
   "workspace.annotator.title": "Chỉnh sửa ảnh",
   "workspace.annotator.tools": "Công cụ",
   "workspace.annotator.tool.crop": "Cắt",
@@ -3342,7 +3482,8 @@ export default {
   "workspace.annotator.hint.arrow": "Kéo từ điểm đầu mũi tên đến nơi muốn chỉ.",
   "workspace.annotator.hint.pen": "Kéo để vẽ.",
   "workspace.annotator.hint.text": "Nhấp vào vị trí cần đặt văn bản, nhập rồi nhấn Enter.",
-  "workspace.annotator.hint.mosaic": "Kéo qua phần cần che để không ai đọc được. Không thể khôi phục nội dung đó từ ảnh.",
+  "workspace.annotator.hint.mosaic":
+    "Kéo qua phần cần che để không ai đọc được. Không thể khôi phục nội dung đó từ ảnh.",
   "workspace.annotator.color": "Màu",
   "workspace.annotator.color.red": "Đỏ",
   "workspace.annotator.color.yellow": "Vàng",
@@ -3367,7 +3508,8 @@ export default {
   "workspace.picker.protected": "Được bảo vệ: mở bằng trình duyệt đã được phê duyệt",
   "workspace.picker.already": "Đã thêm",
   "workspace.picker.limitReached": "Bạn có thể thêm tối đa {limit, number} tệp",
-  "workspace.picker.notUploaded": "Bạn có thể thêm tối đa {limit, number} tệp. Có {count, number} tệp chưa được tải lên.",
+  "workspace.picker.notUploaded":
+    "Bạn có thể thêm tối đa {limit, number} tệp. Có {count, number} tệp chưa được tải lên.",
   "workspace.picker.oneOnly": "Bạn chỉ có thể thêm một tệp. Chỉ tệp đầu tiên được tải lên.",
   "workspace.picker.dropHere": "Kéo tệp vào đây",
   "workspace.picker.browse": "Duyệt",
@@ -3406,7 +3548,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "Xanh ngọc lục bảo",
   "workspace.appearance.palette.slack.plum": "Tím mận",
   "workspace.appearance.paletteLocked": "Đã khóa",
-  "workspace.interface.packChanged": "Tổ chức đã chuyển giao diện sang {pack}. Hãy tải lại trang khi bạn sẵn sàng áp dụng bố cục mới.",
+  "workspace.interface.packChanged":
+    "Tổ chức đã chuyển giao diện sang {pack}. Hãy tải lại trang khi bạn sẵn sàng áp dụng bố cục mới.",
   "workspace.interface.reloadNow": "Tải lại ngay",
   "workspace.interface.toggleRail": "Bật hoặc tắt thanh điều hướng",
   "workspace.interface.workspaceNav": "Điều hướng không gian làm việc",
@@ -3450,7 +3593,8 @@ export default {
   "workspace.send.reply": "Chỉ trả lời",
   "workspace.send.restricted": "Chỉ đối tượng đã xuất bản mới có thể trả lời. Không cấp thêm quyền xem câu trả lời.",
   "workspace.send.unpublished": "Xuất bản biểu mẫu và bật nhận câu trả lời để gửi đường liên kết trả lời.",
-  "workspace.send.follow": "Quyền truy cập thay đổi theo thành viên nhóm trò chuyện. Quyền cao hơn hiện có được giữ nguyên.",
+  "workspace.send.follow":
+    "Quyền truy cập thay đổi theo thành viên nhóm trò chuyện. Quyền cao hơn hiện có được giữ nguyên.",
   "workspace.send.submit": "Gửi",
   "workspace.send.success": "Đã gửi tới {name}",
   "workspace.send.open": "Mở cuộc trò chuyện",
@@ -3473,8 +3617,10 @@ export default {
   "workspace.send.remove": "Xóa {name}",
   "workspace.send.viewHint": "Mở và đọc tệp.",
   "workspace.send.editHint": "Chỉnh sửa nội dung của tệp này.",
-  "workspace.send.manageBase": "Các quyền này bao gồm toàn bộ bảng câu trả lời. Thiết lập người có thể trả lời trong phần Xuất bản.",
-  "workspace.send.directGrant": "Thao tác này chỉ thay đổi quyền truy cập. Hãy dùng Tùy chọn chia sẻ để gửi tin nhắn hoặc soạn email nháp.",
+  "workspace.send.manageBase":
+    "Các quyền này bao gồm toàn bộ bảng câu trả lời. Thiết lập người có thể trả lời trong phần Xuất bản.",
+  "workspace.send.directGrant":
+    "Thao tác này chỉ thay đổi quyền truy cập. Hãy dùng Tùy chọn chia sẻ để gửi tin nhắn hoặc soạn email nháp.",
   "workspace.send.chat": "Gửi vào trò chuyện",
   "workspace.send.email": "Gửi qua email",
   "workspace.send.options": "Tùy chọn chia sẻ",
@@ -3482,7 +3628,8 @@ export default {
   "workspace.public.enabled": "Đang hoạt động",
   "workspace.public.stopped": "Không hoạt động",
   "workspace.public.title": "Đường liên kết công khai · Chỉ đọc",
-  "workspace.public.explain": "Bất kỳ ai có đường liên kết đều có thể đọc phần văn bản hiển thị mà không cần đăng nhập. Khi lưu bản sửa đổi mới, đường liên kết sẽ hết hiệu lực. Hãy sao chép trước khi đóng.",
+  "workspace.public.explain":
+    "Bất kỳ ai có đường liên kết đều có thể đọc phần văn bản hiển thị mà không cần đăng nhập. Khi lưu bản sửa đổi mới, đường liên kết sẽ hết hiệu lực. Hãy sao chép trước khi đóng.",
   "workspace.public.disabled": "Tổ chức của bạn đã tắt đường liên kết công khai.",
   "workspace.public.active": "Hết hạn vào {date}",
   "workspace.public.inactive": "Không hoạt động · {date}",
@@ -3501,8 +3648,10 @@ export default {
   "workspace.share.directoryHint": "Tìm theo tên, email, nhóm, phòng ban hoặc vai trò trong tổ chức",
   "workspace.share.parts": "Quản lý phần được bảo vệ",
   "workspace.share.ask": "Hỏi thư ký về quyền truy cập",
-  "workspace.share.helpText": "Người chỉnh sửa trở lên bao gồm người chỉnh sửa và người quản lý. Việc sao chép nội dung áp dụng cho văn bản hoặc ô đã chọn. Việc tải xuống, xuất, in và tạo bản sao áp dụng cho toàn bộ tệp. Quyền mời người khác không đi kèm quyền thay đổi các chế độ cài đặt này.",
-  "workspace.share.askPrompt": "@sharing-permissions Kiểm tra quyền truy cập vào tệp này. Ai có thể sao chép nội dung, tải xuống tệp hoặc mời người khác? Giải thích mọi hạn chế. Chỉ đề xuất thay đổi, không sửa quyền truy cập hay gửi tin nhắn.",
+  "workspace.share.helpText":
+    "Người chỉnh sửa trở lên bao gồm người chỉnh sửa và người quản lý. Việc sao chép nội dung áp dụng cho văn bản hoặc ô đã chọn. Việc tải xuống, xuất, in và tạo bản sao áp dụng cho toàn bộ tệp. Quyền mời người khác không đi kèm quyền thay đổi các chế độ cài đặt này.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions Kiểm tra quyền truy cập vào tệp này. Ai có thể sao chép nội dung, tải xuống tệp hoặc mời người khác? Giải thích mọi hạn chế. Chỉ đề xuất thay đổi, không sửa quyền truy cập hay gửi tin nhắn.",
   "workspace.share.collaboration": "Chia sẻ và chế độ hiển thị",
   "workspace.share.settingsHint": "Chọn vai trò tối thiểu cho từng thao tác. Thay đổi có hiệu lực ngay.",
   "workspace.share.setting.collaborators_invite": "Ai có thể mời người khác",

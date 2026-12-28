@@ -4,8 +4,8 @@ import { X509Certificate } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { initializeLanHttps, readLanInfo } from "../platform/server-core/src/tls/lan.ts";
 import { lanTrustArtifact, type EnrollmentFormat } from "../platform/server-core/src/tls/enrollment.ts";
+import { initializeLanHttps, readLanInfo } from "../platform/server-core/src/tls/lan.ts";
 
 const [command, ...rest] = process.argv.slice(2);
 const { values } = parseArgs({

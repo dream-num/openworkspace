@@ -1,6 +1,22 @@
-import { CustomRangeType, DataStreamTreeTokenType, TextX, TextXActionType, type ICustomRange, type IDocumentBody, type ITextStyle } from "@univerjs/core";
 import { mentionQueryAt } from "@open-workspace/client-core/people/mentions";
-import { OFFICE_MENTION_FIELD, OFFICE_MENTION_ID, OFFICE_MENTION_STYLE, officeMentionPerson, officeMentionProperties, writableMentionName, type OfficeMentionWriting } from "@open-workspace/core/office-mention";
+import {
+  OFFICE_MENTION_FIELD,
+  OFFICE_MENTION_ID,
+  OFFICE_MENTION_STYLE,
+  officeMentionPerson,
+  officeMentionProperties,
+  writableMentionName,
+  type OfficeMentionWriting,
+} from "@open-workspace/core/office-mention";
+import {
+  CustomRangeType,
+  DataStreamTreeTokenType,
+  TextX,
+  TextXActionType,
+  type ICustomRange,
+  type IDocumentBody,
+  type ITextStyle,
+} from "@univerjs/core";
 
 /*
  * A mention in an editor's text, without the editor (MN2; decision 0094, point 4): where an @ asks for a person, the
@@ -9,13 +25,21 @@ import { OFFICE_MENTION_FIELD, OFFICE_MENTION_ID, OFFICE_MENTION_STYLE, officeMe
  */
 
 /** The question an @ asks: where the @ is, the caret after what was typed, and what was typed after it. */
-export interface MentionQuery { start: number; caret: number; search: string }
+export interface MentionQuery {
+  start: number;
+  caret: number;
+  search: string;
+}
 
 /**
  * The question the caret is in, in a text: an @ that begins a word, as in Chat and To-dos (client-core's mention rule),
  * and not inside a field or a link already there. In a cell, nothing while the cell is a formula or forced text.
  */
-export function mentionQuery(body: IDocumentBody | undefined, caret: number, sheetCell: boolean): MentionQuery | undefined {
+export function mentionQuery(
+  body: IDocumentBody | undefined,
+  caret: number,
+  sheetCell: boolean,
+): MentionQuery | undefined {
   const stream = body?.dataStream;
   if (!stream || caret < 1 || caret > stream.length) return undefined;
   if (sheetCell && /^[=＝'＇]/.test(stream)) return undefined;
@@ -26,16 +50,18 @@ export function mentionQuery(body: IDocumentBody | undefined, caret: number, she
 }
 
 /** Whether a range is a mention's field. */
-export const isMentionField = (range: ICustomRange) => range.rangeType === CustomRangeType.FIELD
-  && (range.properties as { fieldType?: unknown } | undefined)?.fieldType === OFFICE_MENTION_FIELD
-  && Boolean(officeMentionPerson((range.properties as { instruction?: unknown }).instruction));
+export const isMentionField = (range: ICustomRange) =>
+  range.rangeType === CustomRangeType.FIELD &&
+  (range.properties as { fieldType?: unknown } | undefined)?.fieldType === OFFICE_MENTION_FIELD &&
+  Boolean(officeMentionPerson((range.properties as { instruction?: unknown }).instruction));
 
 /** Whether a text holds a mention. */
 export const holdsMention = (body: IDocumentBody | undefined) => Boolean(body?.customRanges?.some(isMentionField));
 
 /** Include both field marks when a selection, caret or deletion cuts into a picked name. */
 export function wholeMention(body: IDocumentBody | undefined, start: number, end: number) {
-  let left = start, right = end;
+  let left = start,
+    right = end;
   for (const range of body?.customRanges ?? []) {
     if (range.endIndex < start || range.startIndex >= end || !isMentionField(range)) continue;
     left = Math.min(left, range.startIndex);
@@ -54,10 +80,16 @@ export function mentionBody(person: { id: string; name: string }, writing: Offic
   const field = `${DataStreamTreeTokenType.CUSTOM_RANGE_START}${label}${DataStreamTreeTokenType.CUSTOM_RANGE_END}`;
   return {
     dataStream: `${field} `,
-    customRanges: [{
-      rangeType: CustomRangeType.FIELD, rangeId: writing.mentionId, startIndex: 0, endIndex: field.length - 1, wholeEntity: false,
-      properties: officeMentionProperties(person.id, writing),
-    }],
+    customRanges: [
+      {
+        rangeType: CustomRangeType.FIELD,
+        rangeId: writing.mentionId,
+        startIndex: 0,
+        endIndex: field.length - 1,
+        wholeEntity: false,
+        properties: officeMentionProperties(person.id, writing),
+      },
+    ],
     textRuns: [{ st: 0, ed: field.length, ts: OFFICE_MENTION_STYLE as ITextStyle }],
   };
 }
@@ -77,7 +109,8 @@ export const mentionIdOf = (range: ICustomRange) => {
  */
 export function mentionSpans(body: IDocumentBody | undefined, mentionId: string): { start: number; end: number }[] {
   if (!body) return [];
-  return (body.customRanges ?? []).filter((range) => isMentionField(range) && mentionIdOf(range) === mentionId)
+  return (body.customRanges ?? [])
+    .filter((range) => isMentionField(range) && mentionIdOf(range) === mentionId)
     .sort((left, right) => right.startIndex - left.startIndex)
     .map((range) => {
       const end = range.endIndex + 1;

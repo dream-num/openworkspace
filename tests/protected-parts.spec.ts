@@ -10,12 +10,19 @@ import { editorMenu, menu, saved } from "./support/workspace";
  */
 
 let accounts: Page[];
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Grace Hopper", "Ada Lovelace"); });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Grace Hopper", "Ada Lovelace");
+});
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
-interface Listed { parts: { id: string; name: string; kind: string; people?: { name: string }[] }[] }
+interface Listed {
+  parts: { id: string; name: string; kind: string; people?: { name: string }[] }[];
+}
 const parts = async (page: Page, file: string) => (await call<Listed>(page, "office.part.list", { file })).parts;
-const cell = async (page: Page, id: string, range: string) => (await call<{ values: unknown[][] }>(page, "office.sheet.read", { id, range: `${range}:${range}` })).values[0]?.[0];
+const cell = async (page: Page, id: string, range: string) =>
+  (await call<{ values: unknown[][] }>(page, "office.sheet.read", { id, range: `${range}:${range}` })).values[0]?.[0];
 const typeInto = async (page: Page, position: { x: number; y: number }, text: string) => {
   await page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position });
   await page.keyboard.type(text);
@@ -50,7 +57,11 @@ test("Sheets: a range the owner protects is closed to another editor, who asks f
   const id = await make(hedy, "sheet", name);
   try {
     await call(hedy, "office.sheet.write", { id, cell: "A1", rows: [["Total", 100]] });
-    await call(hedy, "drive.access.grant", { id, subject: { kind: "user", id: await sessionUserId(grace) }, role: "editor" });
+    await call(hedy, "drive.access.grant", {
+      id,
+      subject: { kind: "user", id: await sessionUserId(grace) },
+      role: "editor",
+    });
     await visit(hedy, `#/file/${id}`);
     await saved(hedy, 60_000);
     await hedy.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position: A1 });
@@ -59,7 +70,9 @@ test("Sheets: a range the owner protects is closed to another editor, who asks f
     await hedy.getByPlaceholder("Enter permission description").fill("Totals");
     await test.info().attach("sheets-panel.png", { contentType: "image/png", body: await hedy.screenshot() });
     await hedy.getByRole("button", { name: "Confirm", exact: true }).click();
-    await expect.poll(async () => (await parts(hedy, id)).map((part) => [part.kind, part.name])).toEqual([["sheet.range", "Totals"]]);
+    await expect
+      .poll(async () => (await parts(hedy, id)).map((part) => [part.kind, part.name]))
+      .toEqual([["sheet.range", "Totals"]]);
 
     await visit(grace, `#/file/${id}`);
     await saved(grace, 60_000);
@@ -89,7 +102,9 @@ test("Sheets: a range the owner protects is closed to another editor, who asks f
       await typeInto(grace, A1, "Ours");
       expect(await cell(hedy, id, "A1")).toBe("Ours");
     }).toPass({ timeout: 60_000, intervals: [2000] });
-  } finally { await remove(hedy, id); }
+  } finally {
+    await remove(hedy, id);
+  }
 });
 
 test("Sheets: an editor who protects a range names people on it and removes the protection, and whom they name does neither (PP1-AT-03)", async () => {
@@ -97,7 +112,12 @@ test("Sheets: an editor who protects a range names people on it and removes the 
   const [hedy, grace, ada] = accounts;
   const id = await make(hedy, "sheet", `Forecast ${Date.now()}`);
   try {
-    for (const page of [grace, ada]) await call(hedy, "drive.access.grant", { id, subject: { kind: "user", id: await sessionUserId(page) }, role: "editor" });
+    for (const page of [grace, ada])
+      await call(hedy, "drive.access.grant", {
+        id,
+        subject: { kind: "user", id: await sessionUserId(page) },
+        role: "editor",
+      });
     await visit(grace, `#/file/${id}`);
     await saved(grace, 60_000);
     await grace.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position: A1 });
@@ -131,7 +151,9 @@ test("Sheets: an editor who protects a range names people on it and removes the 
     await row.getByRole("button", { name: "Remove the protection of Outlook" }).click();
     await expect(dialog.getByText("Outlook")).toHaveCount(0);
     expect(await parts(hedy, id)).toEqual([]);
-  } finally { await remove(hedy, id); }
+  } finally {
+    await remove(hedy, id);
+  }
 });
 
 test("Docs: a section the owner protects is closed to another editor until the owner names them (PP1-AT-06)", async () => {
@@ -140,11 +162,18 @@ test("Docs: a section the owner protects is closed to another editor until the o
   const id = await make(hedy, "doc", `Brief ${Date.now()}`);
   const text = async () => JSON.stringify(await call(hedy, "office.doc.read", { id }));
   try {
-    await call(hedy, "drive.access.grant", { id, subject: { kind: "user", id: await sessionUserId(grace) }, role: "editor" });
+    await call(hedy, "drive.access.grant", {
+      id,
+      subject: { kind: "user", id: await sessionUserId(grace) },
+      role: "editor",
+    });
     await visit(hedy, `#/file/${id}`);
     await saved(hedy, 60_000);
     const typeAt = async (page: Page, words: string) => {
-      await page.locator('.univer-host canvas').first().click({ position: { x: 720, y: 170 } });
+      await page
+        .locator(".univer-host canvas")
+        .first()
+        .click({ position: { x: 720, y: 170 } });
       await page.keyboard.type(words);
     };
     await typeAt(hedy, "Agreed terms. ");
@@ -182,13 +211,27 @@ test("Docs: a section the owner protects is closed to another editor until the o
       await typeAt(grace, "Countersigned. ");
       expect(await text()).toContain("Countersigned.");
     }).toPass({ timeout: 60_000, intervals: [2000] });
-  } finally { await remove(hedy, id); }
+  } finally {
+    await remove(hedy, id);
+  }
 });
 
 const others = [
-  { kind: "slide", seed: ["office.slide.add", { slides: [{ title: "Results", body: "Up" }] }], object: (read: any) => ({ kind: "slide.page", id: read.slides.at(-1).id }) },
-  { kind: "base", seed: ["office.base.write", { records: [{ values: { Name: "First" } }] }], object: (read: any) => ({ kind: "base.record", id: read.records[0].id }) },
-  { kind: "board", seed: ["office.board.add", { items: [{ type: "sticky", text: "Agreed" }] }], object: (read: any) => ({ kind: "board.element", id: read.elements[0].id }) },
+  {
+    kind: "slide",
+    seed: ["office.slide.add", { slides: [{ title: "Results", body: "Up" }] }],
+    object: (read: any) => ({ kind: "slide.page", id: read.slides.at(-1).id }),
+  },
+  {
+    kind: "base",
+    seed: ["office.base.write", { records: [{ values: { Name: "First" } }] }],
+    object: (read: any) => ({ kind: "base.record", id: read.records[0].id }),
+  },
+  {
+    kind: "board",
+    seed: ["office.board.add", { items: [{ type: "sticky", text: "Agreed" }] }],
+    object: (read: any) => ({ kind: "board.element", id: read.elements[0].id }),
+  },
 ] as const;
 test("Slides, smart tables and whiteboards ask for each protected part as itself, and each person gets their own answer (PP1-AT-08)", async () => {
   test.setTimeout(240_000);
@@ -201,18 +244,39 @@ test("Slides, smart tables and whiteboards ask for each protected part as itself
       made.push(id);
       await call(hedy, seed[0], { id, ...seed[1] });
       await call(hedy, "drive.access.grant", { id, subject: { kind: "user", id: who }, role: "editor" });
-      const part = await call<{ id: string }>(hedy, "office.part.protect", { file: id, object: object(await call(hedy, `office.${kind}.read`, { id })), name: "Agreed" });
-      for (const [page, allowed] of [[hedy, true], [grace, false]] as const) {
-        const answered = page.waitForResponse(async (response) => response.url().includes("/batch_allowed") && (response.request().postData() ?? "").includes(part.id), { timeout: 90_000 });
+      const part = await call<{ id: string }>(hedy, "office.part.protect", {
+        file: id,
+        object: object(await call(hedy, `office.${kind}.read`, { id })),
+        name: "Agreed",
+      });
+      for (const [page, allowed] of [
+        [hedy, true],
+        [grace, false],
+      ] as const) {
+        const answered = page.waitForResponse(
+          async (response) =>
+            response.url().includes("/batch_allowed") && (response.request().postData() ?? "").includes(part.id),
+          { timeout: 90_000 },
+        );
         await visit(page, `#/file/${id}`);
-        const { objectActions } = await (await answered).json() as { objectActions: { objectID: string; actions: { action: number; allowed: boolean }[] }[] };
+        const { objectActions } = (await (await answered).json()) as {
+          objectActions: { objectID: string; actions: { action: number; allowed: boolean }[] }[];
+        };
         // 1 is the SDK's UnitAction.Edit.
-        expect(objectActions.find(({ objectID }) => objectID === part.id)?.actions.find(({ action }) => action === 1)?.allowed, kind).toBe(allowed);
+        expect(
+          objectActions.find(({ objectID }) => objectID === part.id)?.actions.find(({ action }) => action === 1)
+            ?.allowed,
+          kind,
+        ).toBe(allowed);
       }
       if (kind === "slide") await menu(grace, "File", "Protected parts");
       else await editorMenu(grace, "Protected parts");
-      await expect(grace.getByRole("dialog", { name: "Protected parts" }).getByRole("listitem", { name: "Agreed" })).toContainText("You can't change it");
+      await expect(
+        grace.getByRole("dialog", { name: "Protected parts" }).getByRole("listitem", { name: "Agreed" }),
+      ).toContainText("You can't change it");
       await test.info().attach(`${kind}-parts.png`, { contentType: "image/png", body: await grace.screenshot() });
     }
-  } finally { await remove(hedy, ...made); }
+  } finally {
+    await remove(hedy, ...made);
+  }
 });

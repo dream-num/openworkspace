@@ -1,6 +1,7 @@
 import type { PlatformCredentials } from "@open-workspace/core/chat-platform";
 
-export const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+export const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 export const id = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 
 export function parsed(text: string): Record<string, unknown> | undefined {
@@ -31,4 +32,7 @@ export const serviceAccount = /^[a-z0-9][a-z0-9.-]*@[a-z0-9][a-z0-9.-]*\.gservic
 export const spaceName = /^spaces\/[A-Za-z0-9_-]+$/;
 export const userName = /^users\/[0-9]{1,40}$/;
 export const within = (space: string, kind: "messages" | "threads", name: unknown): name is string =>
-  spaceName.test(space) && typeof name === "string" && name.startsWith(space + "/" + kind + "/") && /^(?!\.{1,2}$)[A-Za-z0-9_.-]+$/.test(name.slice(space.length + kind.length + 2));
+  spaceName.test(space) &&
+  typeof name === "string" &&
+  name.startsWith(space + "/" + kind + "/") &&
+  /^(?!\.{1,2}$)[A-Za-z0-9_.-]+$/.test(name.slice(space.length + kind.length + 2));

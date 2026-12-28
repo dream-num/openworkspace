@@ -1,6 +1,6 @@
 import { inflateSync } from "node:zlib";
-import { WorkspaceError } from "@open-workspace/core/errors";
 import { MAX_PDF_BYTES, MAX_PDF_CHARS, MAX_PDF_PAGES, type PdfPageText } from "@open-workspace/core/drive-ai";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import type { SourcePassage } from "@open-workspace/core/knowledge";
 
 /*
@@ -13,7 +13,15 @@ import type { SourcePassage } from "@open-workspace/core/knowledge";
  */
 
 export interface PdfPassagesReader {
-  read(bytes: Uint8Array): Promise<{ passages: SourcePassage[]; pageCount: number; ocrPages: number[]; redacted?: boolean; firstPageOrientation?: ExtractedPdf["firstPageOrientation"] }>;
+  read(
+    bytes: Uint8Array,
+  ): Promise<{
+    passages: SourcePassage[];
+    pageCount: number;
+    ocrPages: number[];
+    redacted?: boolean;
+    firstPageOrientation?: ExtractedPdf["firstPageOrientation"];
+  }>;
 }
 
 export interface ExtractedPdf {
@@ -53,12 +61,18 @@ function decodePdfLiteralString(raw: string): string {
     else if (esc === "b") out += "\b";
     else if (esc === "f") out += "\f";
     else if (esc === "(" || esc === ")" || esc === "\\") out += esc;
-    else if (esc === "\r" && raw[i + 1] === "\n") { i += 1; }
-    else if (esc === "\n" || esc === "\r") { /* line continuation */ }
-    else if (esc >= "0" && esc <= "7") {
+    else if (esc === "\r" && raw[i + 1] === "\n") {
+      i += 1;
+    } else if (esc === "\n" || esc === "\r") {
+      /* line continuation */
+    } else if (esc >= "0" && esc <= "7") {
       let oct = esc;
-      if (i + 1 < raw.length && raw[i + 1] >= "0" && raw[i + 1] <= "7") { oct += raw[++i]; }
-      if (i + 1 < raw.length && raw[i + 1] >= "0" && raw[i + 1] <= "7") { oct += raw[++i]; }
+      if (i + 1 < raw.length && raw[i + 1] >= "0" && raw[i + 1] <= "7") {
+        oct += raw[++i];
+      }
+      if (i + 1 < raw.length && raw[i + 1] >= "0" && raw[i + 1] <= "7") {
+        oct += raw[++i];
+      }
       out += String.fromCharCode(parseInt(oct, 8) & 0xff);
     } else {
       out += esc;
@@ -84,12 +98,19 @@ function decodePdfHexString(hex: string): string {
 
 function isPdfDelimiterOrSpace(code: number): boolean {
   // Whitespace (<= 0x20) or PDF delimiters: ( ) < > [ ] { } / %
-  return code <= 32
-    || code === 40 || code === 41
-    || code === 60 || code === 62
-    || code === 91 || code === 93
-    || code === 123 || code === 125
-    || code === 47 || code === 37;
+  return (
+    code <= 32 ||
+    code === 40 ||
+    code === 41 ||
+    code === 60 ||
+    code === 62 ||
+    code === 91 ||
+    code === 93 ||
+    code === 123 ||
+    code === 125 ||
+    code === 47 ||
+    code === 37
+  );
 }
 
 function hasPdfTokenBoundary(text: string, start: number, end: number): boolean {
@@ -102,7 +123,10 @@ function skipPdfLiteral(text: string, openIndex: number): number {
   let depth = 1;
   let j = openIndex + 1;
   while (j < text.length && depth > 0) {
-    if (text[j] === "\\") { j += 2; continue; }
+    if (text[j] === "\\") {
+      j += 2;
+      continue;
+    }
     if (text[j] === "(") depth += 1;
     else if (text[j] === ")") depth -= 1;
     j += 1;
@@ -308,7 +332,10 @@ export function extractPdfTextFallback(bytes: Uint8Array, maxPages = MAX_PDF_PAG
         totalInflatedBytes += inflated.byteLength;
         decoded = inflated.toString("latin1");
       } catch (err) {
-        if (err instanceof RangeError || (err && typeof err === "object" && "code" in err && err.code === "ERR_BUFFER_TOO_LARGE")) {
+        if (
+          err instanceof RangeError ||
+          (err && typeof err === "object" && "code" in err && err.code === "ERR_BUFFER_TOO_LARGE")
+        ) {
           totalInflatedBytes += streamCap;
           truncated = true;
           if (totalInflatedBytes >= MAX_TOTAL_INFLATE_BYTES) break;
@@ -359,7 +386,10 @@ export async function extractPdfPagesFromBytes(
     throw new WorkspaceError("invalid_input", "This PDF file is empty.");
   }
   if (bytes.byteLength > MAX_PDF_BYTES) {
-    throw new WorkspaceError("invalid_input", `PDF files up to ${Math.floor(MAX_PDF_BYTES / (1024 * 1024))} MB can be read by Drive AI.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `PDF files up to ${Math.floor(MAX_PDF_BYTES / (1024 * 1024))} MB can be read by Drive AI.`,
+    );
   }
   if (!hasPdfHeader(bytes)) {
     throw new WorkspaceError("invalid_input", "This file is not a valid PDF document.");
@@ -371,8 +401,8 @@ export async function extractPdfPagesFromBytes(
   // Never retry a parsed page through the stream parser. It cannot see the engine's layer and redaction decisions.
   const result = await pdfPassages.read(bytes).catch(() => undefined);
   if (!result) return extractPdfTextFallback(bytes, maxPages);
-  const recognized = options.recognize && !result.redacted && result.ocrPages.length
-    ? await options.recognize(result) : undefined;
+  const recognized =
+    options.recognize && !result.redacted && result.ocrPages.length ? await options.recognize(result) : undefined;
   const byPage = new Map<number, string[]>();
   for (const passage of recognized?.length ? recognized : result.passages) {
     if (passage.anchor.kind !== "page") continue;
@@ -416,7 +446,10 @@ export async function extractPdfPagesFromBytes(
   };
 }
 
-interface SnapshotPdfRun { text?: string; visualOnly?: boolean }
+interface SnapshotPdfRun {
+  text?: string;
+  visualOnly?: boolean;
+}
 interface SnapshotPdfStory {
   blocks?: Array<{ runIds?: string[] }>;
   runs?: Record<string, SnapshotPdfRun | undefined>;
@@ -456,18 +489,22 @@ export function extractPdfPagesFromSnapshot(snapshot: unknown, maxPages = MAX_PD
   const objects = doc.objects ?? {};
   const stories = doc.textStories ?? {};
   const runsText = (runs: (SnapshotPdfRun | undefined)[] = []) =>
-    runs.filter((run) => run && !run.visualOnly && typeof run.text === "string").map((run) => run!.text!).join("");
+    runs
+      .filter((run) => run && !run.visualOnly && typeof run.text === "string")
+      .map((run) => run!.text!)
+      .join("");
   const storyText = (id: string | undefined) => {
     const story = id ? stories[id] : undefined;
     if (!story?.blocks?.length) return "";
     return story.blocks.map((block) => runsText((block.runIds ?? []).map((key) => story.runs?.[key]))).join("\n");
   };
   const isRedaction = (obj: SnapshotPdfObject | undefined) =>
-    Boolean(obj && (
-      String(obj.type).toLowerCase() === "redaction"
-      || String(obj.annotationType ?? "").toLowerCase() === "redact"
-      || obj.metadata?.pdfSubtype === "/Redact"
-    ));
+    Boolean(
+      obj &&
+      (String(obj.type).toLowerCase() === "redaction" ||
+        String(obj.annotationType ?? "").toLowerCase() === "redact" ||
+        obj.metadata?.pdfSubtype === "/Redact"),
+    );
 
   const redacted = Object.values(objects).some(isRedaction);
   const pages: PdfPageText[] = [];

@@ -58,7 +58,11 @@ const MOST_ID = 128;
  * id is none is no mention, and says nothing about the others.
  */
 export const isOfficeMentionId = (value: unknown, most = MOST_ID): value is string =>
-  typeof value === "string" && value.length > 0 && value.length <= most && !/[\u0000-\u001f\u007f]/.test(value) && !/\p{Surrogate}/u.test(value);
+  typeof value === "string" &&
+  value.length > 0 &&
+  value.length <= most &&
+  !/[\u0000-\u001f\u007f]/.test(value) &&
+  !/\p{Surrogate}/u.test(value);
 
 /** The person a field's instruction names; `undefined` when it is not a mention's instruction. */
 export function officeMentionPerson(instruction: unknown): string | undefined {
@@ -83,8 +87,11 @@ export interface OfficeMentionWriting {
 
 /** The properties of the `FIELD` range a mention is. */
 export const officeMentionProperties = (person: string, writing: OfficeMentionWriting): Record<string, unknown> => ({
-  fieldType: OFFICE_MENTION_FIELD, instruction: officeMentionInstruction(person), sourceKind: "complex",
-  [OFFICE_MENTION_PICKED_IN]: writing.unit, [OFFICE_MENTION_ID]: writing.mentionId,
+  fieldType: OFFICE_MENTION_FIELD,
+  instruction: officeMentionInstruction(person),
+  sourceKind: "complex",
+  [OFFICE_MENTION_PICKED_IN]: writing.unit,
+  [OFFICE_MENTION_ID]: writing.mentionId,
   ...(writing.withoutNotifying ? { [OFFICE_MENTION_WITHOUT_NOTIFYING]: true } : {}),
 });
 
@@ -95,7 +102,8 @@ export const officeMentionProperties = (person: string, writing: OfficeMentionWr
 export const OFFICE_MENTION_STYLE = { cl: { rgb: "#0b57d0" }, bg: { rgb: "#e9eef6" } } as const;
 
 /** Whether a name can be written in a field: not empty, and without control characters or line separators. */
-export const writableMentionName = (name: string) => Boolean(name.trim()) && !/[\u0000-\u001f\u007f\u2028\u2029]/.test(name);
+export const writableMentionName = (name: string) =>
+  Boolean(name.trim()) && !/[\u0000-\u001f\u007f\u2028\u2029]/.test(name);
 
 /** The kind of place a mention is in: a document's text, a cell's text, the text of a shape, wherever the shape is, or a comment. */
 export type OfficeMentionPlace = "text" | "cell" | "shape" | "comment";
@@ -111,8 +119,11 @@ export interface OfficeMentionAnchor {
 }
 
 /** The properties of the `MENTION` range a mention in a comment is. The person is its `rangeId`, not among them. */
-export const officeCommentMentionProperties = (writing: Pick<OfficeMentionWriting, "unit" | "mentionId" | "withoutNotifying">): Record<string, unknown> => ({
-  [OFFICE_MENTION_PICKED_IN]: writing.unit, [OFFICE_MENTION_ID]: writing.mentionId,
+export const officeCommentMentionProperties = (
+  writing: Pick<OfficeMentionWriting, "unit" | "mentionId" | "withoutNotifying">,
+): Record<string, unknown> => ({
+  [OFFICE_MENTION_PICKED_IN]: writing.unit,
+  [OFFICE_MENTION_ID]: writing.mentionId,
   ...(writing.withoutNotifying ? { [OFFICE_MENTION_WITHOUT_NOTIFYING]: true } : {}),
 });
 
@@ -146,7 +157,7 @@ export function officeMentionAnchorOf(anchor: MentionAnchor | undefined): Office
  * The kind a mention's notification is kept under, by its anchor's kind. The kinds of text of a document are one: a
  * mention moved from the text to a shape is the same mention, so what takes it out there finds what was held here.
  */
-export const mentionKeyKind = (kind: string): string => kind === "cell" || kind === "shape" ? "text" : kind;
+export const mentionKeyKind = (kind: string): string => (kind === "cell" || kind === "shape" ? "text" : kind);
 
 /** The capabilities for programs: a document's mentions listed, and one written. */
 export const officeMentionCapabilities = { list: "office.mention.list", create: "office.mention.create" } as const;
@@ -183,11 +194,27 @@ export interface OfficeMentions {
 const string = { type: "string" } as const;
 
 export const officeMentionSchema: JsonSchema = {
-  type: "object", required: ["person", "anchor", "place"],
+  type: "object",
+  required: ["person", "anchor", "place"],
   properties: {
-    person: { type: "object", required: ["id", "name"], properties: { id: string, name: string }, description: "Whom it names: the directory id and the current name." },
-    anchor: { type: "object", required: ["kind", "id"], properties: { kind: string, id: string }, description: "The mention's anchor, as office.mention.created names it." },
-    place: { type: "string", enum: [...officeMentionPlaces], description: "text in a document, cell in a sheet, shape for the text of a shape or a text box, comment for a comment, in any of them." },
+    person: {
+      type: "object",
+      required: ["id", "name"],
+      properties: { id: string, name: string },
+      description: "Whom it names: the directory id and the current name.",
+    },
+    anchor: {
+      type: "object",
+      required: ["kind", "id"],
+      properties: { kind: string, id: string },
+      description: "The mention's anchor, as office.mention.created names it.",
+    },
+    place: {
+      type: "string",
+      enum: [...officeMentionPlaces],
+      description:
+        "text in a document, cell in a sheet, shape for the text of a shape or a text box, comment for a comment, in any of them.",
+    },
     segment: { type: "string", description: "For text: body, or the header's or footer's id." },
     sheetId: { type: "string", description: "For a cell, and for a shape on a sheet: the worksheet's stable id." },
     cell: { type: "string", description: "For a cell: its address, such as B2." },

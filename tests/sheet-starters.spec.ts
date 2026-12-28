@@ -5,13 +5,16 @@ import { downloadSnapshot, openProduct, resource, saved, startEmpty } from "./su
 
 test.beforeEach(startEmpty);
 
-test("a missing Chinese starter can be retried on the same file and is not needed on reopen", async ({ page, request }) => {
+test("a missing Chinese starter can be retried on the same file and is not needed on reopen", async ({
+  page,
+  request,
+}) => {
   test.slow();
   await setLanguage(request, "zh-CN");
   try {
     let downloads = 0;
     const pending = Promise.withResolvers<void>();
-    await page.route("**/assets/zh-CN-*.js*", async route => {
+    await page.route("**/assets/zh-CN-*.js*", async (route) => {
       const response = await route.fetch();
       if (!(await response.text()).includes("请在下方填写目标和各区域销售额。")) return route.fulfill({ response });
       downloads++;
@@ -24,7 +27,10 @@ test("a missing Chinese starter can be retried on the same file and is not neede
     await page.goto("/#/sheet");
     await page.getByRole("button", { name: "模板库" }).click();
     expect(downloads).toBe(0);
-    await page.locator(".ph-template").filter({ has: page.getByText("销售目标", { exact: true }) }).click();
+    await page
+      .locator(".ph-template")
+      .filter({ has: page.getByText("销售目标", { exact: true }) })
+      .click();
     await expect.poll(() => downloads).toBe(1);
     const url = page.url();
     const started = await page.evaluate(() => performance.timeOrigin);
@@ -44,13 +50,19 @@ test("a missing Chinese starter can be retried on the same file and is not neede
   }
 });
 
-test("a Japanese sales workbook retains its labels and recalculates in an English session", async ({ page, request }) => {
+test("a Japanese sales workbook retains its labels and recalculates in an English session", async ({
+  page,
+  request,
+}) => {
   test.slow();
   await setLanguage(request, "ja-JP");
   try {
     await page.goto("/#/sheet");
     await page.getByRole("button", { name: "テンプレート ギャラリー" }).click();
-    await page.locator(".ph-template").filter({ has: page.getByText("売上目標", { exact: true }) }).click();
+    await page
+      .locator(".ph-template")
+      .filter({ has: page.getByText("売上目標", { exact: true }) })
+      .click();
     await expect(page.locator(".save-status")).toContainText("ドライブに保存しました", { timeout: 45_000 });
     await setLanguage(request, "en-US");
     await page.reload();
@@ -59,7 +71,7 @@ test("a Japanese sales workbook retains its labels and recalculates in an Englis
     const sheet = original.data.sheets[original.data.sheetOrder[0]];
     expect(sheet.cellData[1][1].v).toBe("売上実績");
     expect(sheet.cellData[1][6].v).toContain("USD");
-    expect([2, 3, 7, 8].map(col => sheet.cellData[15][col].v)).toEqual(["目標", "実績", "差異", "達成率"]);
+    expect([2, 3, 7, 8].map((col) => sheet.cellData[15][col].v)).toEqual(["目標", "実績", "差異", "達成率"]);
     await edit(page, sheet, 17, 5, "41000");
     await page.reload();
     await saved(page);
@@ -75,14 +87,18 @@ test("a Japanese sales workbook retains its labels and recalculates in an Englis
 async function openStarter(page: Page, name: string) {
   await openProduct(page, "Sheets");
   await page.getByRole("button", { name: "Template gallery" }).click();
-  await page.locator(".ph-template").filter({ has: page.getByText(name, { exact: true }) }).click();
+  await page
+    .locator(".ph-template")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .click();
   await saved(page);
   return downloadSnapshot(page);
 }
 
 // Click the actual grid using its saved dimensions. These templates have different header and column widths.
 async function edit(page: Page, sheet: IWorksheetData, row: number, column: number, value: string) {
-  let x = sheet.rowHeader.width + 12, y = sheet.columnHeader.height + 12;
+  let x = sheet.rowHeader.width + 12,
+    y = sheet.columnHeader.height + 12;
   for (let i = 0; i < column - 1; i++) x += sheet.columnData[i]?.w ?? sheet.defaultColumnWidth;
   for (let i = 0; i < row - 1; i++) y += sheet.rowData[i]?.h ?? sheet.defaultRowHeight;
   await page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position: { x, y } });
@@ -111,7 +127,9 @@ test("sales targets recalculate both series and keep the edited figures on reope
   expect(charts).toHaveLength(1);
   expect(charts[0].context.seriesIndexes).toEqual([1, 2]);
   expect(charts[0].rangeInfo.rangeInfo).toMatchObject({
-    unitId: reopened.data.id, subUnitId: sheet.id, range: { startRow: 15, endRow: 27, startColumn: 1, endColumn: 3 },
+    unitId: reopened.data.id,
+    subUnitId: sheet.id,
+    range: { startRow: 15, endRow: 27, startColumn: 1, endColumn: 3 },
   });
 });
 
@@ -148,7 +166,7 @@ test("moving a milestone shifts its two-week bar while keeping the other phase i
   await edit(page, sheet, 6, 4, "3");
   const changed = await downloadSnapshot(page);
   const cells = changed.data.sheets[sheet.id].cellData;
-  expect([5, 6, 7, 8, 9].map(col => cells[5][col].v)).toEqual(["", "", "━━", "━━", ""]);
+  expect([5, 6, 7, 8, 9].map((col) => cells[5][col].v)).toEqual(["", "", "━━", "━━", ""]);
   expect(cells[10][8].v).toBe("━━");
   expect(resource(changed, "SHEET_CONDITIONAL_FORMATTING_PLUGIN")).toContain("=F6=");
 });

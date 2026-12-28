@@ -3,13 +3,15 @@ export default {
   "workbench.desk.added": "{widget}: añadido",
   "workbench.desk.already": "Ya añadido",
   "workbench.desk.apps": "Aplicaciones",
-  "workbench.desk.changed": "El diseño ha cambiado en otra ventana o lo ha cambiado tu agente. Estás viendo la última versión.",
+  "workbench.desk.changed":
+    "El diseño ha cambiado en otra ventana o lo ha cambiado tu agente. Estás viendo la última versión.",
   "workbench.desk.done": "Hecho",
   "workbench.desk.earlier": "Mover antes",
   "workbench.desk.edit": "Editar la disposición",
   "workbench.desk.empty": "Todavía no hay widgets aquí.",
   "workbench.desk.general": "General",
-  "workbench.desk.help": "Las teclas de flecha mueven este widget. Usa el menú de opciones para cambiar su tamaño o quitarlo.",
+  "workbench.desk.help":
+    "Las teclas de flecha mueven este widget. Usa el menú de opciones para cambiar su tamaño o quitarlo.",
   "workbench.desk.later": "Mover después",
   "workbench.desk.moved": "{widget} se ha movido a la posición {position} de {count}",
   "workbench.desk.arrange": "Arrastra para mover. Usa ⋯ para cambiar el tamaño o quitar.",
@@ -53,11 +55,13 @@ export default {
   "workbench.rhythm.files": "Archivos modificados",
   "workbench.rhythm.none": "Tu trabajo registrado aparecerá aquí",
   "workbench.rhythm.tasks": "Tareas completadas",
-  "workbench.rhythm.total": "{count, plural, one {# cosa hecha} other {# cosas hechas}} en {weeks, plural, one {# semana} other {# semanas}}",
+  "workbench.rhythm.total":
+    "{count, plural, one {# cosa hecha} other {# cosas hechas}} en {weeks, plural, one {# semana} other {# semanas}}",
   "workbench.rhythm.week": "Esta semana",
   "workbench.rhythm.ask": "Resume lo que he hecho esta semana",
   "workbench.noDesk": "«Mi trabajo» no está disponible para esta cuenta.",
-  "workbench.widget.rhythm.description": "Doce semanas de tu trabajo registrado en un mapa de calor, un cuadrado por día.",
+  "workbench.widget.rhythm.description":
+    "Doce semanas de tu trabajo registrado en un mapa de calor, un cuadrado por día.",
   "workbench.widget.rhythm.label": "Ritmo de trabajo",
   "workbench.app.workbench.name": "Panel de trabajo",
   "workbench.backdrop.alps": "Pico nevado",
@@ -87,7 +91,8 @@ export default {
   "workbench.manage.drive": "Unidades compartidas",
   "workbench.manage.editor": "Editor",
   "workbench.manage.empty": "Cuando asumas una responsabilidad, aquí verás los recursos que gestionas.",
-  "workbench.manage.failed": "Algunos resultados no están disponibles. Actualiza la página para volver a intentarlo ({apps}).",
+  "workbench.manage.failed":
+    "Algunos resultados no están disponibles. Actualiza la página para volver a intentarlo ({apps}).",
   "workbench.manage.filter": "Filtrar por aplicación",
   "workbench.manage.flows": "Automatizaciones",
   "workbench.manage.groups": "Grupos",
@@ -116,17 +121,22 @@ export default {
   "workbench.search": "Buscar en este espacio de trabajo",
   "workbench.template.everyday.description": "Un poco de todo: lo que te espera, el día, las personas y los archivos.",
   "workbench.template.everyday.label": "Día a día",
-  "workbench.template.lead.description": "Para quienes los demás esperan: primero las decisiones, luego el estado de los proyectos.",
+  "workbench.template.lead.description":
+    "Para quienes los demás esperan: primero las decisiones, luego el estado de los proyectos.",
   "workbench.template.lead.label": "Dirección",
-  "workbench.template.maker.description": "Para diseño e ingeniería: primero el tiempo sin reuniones, tu trabajo en grande y el resto en pequeño.",
+  "workbench.template.maker.description":
+    "Para diseño e ingeniería: primero el tiempo sin reuniones, tu trabajo en grande y el resto en pequeño.",
   "workbench.template.maker.label": "Creación",
-  "workbench.template.people.description": "Para ventas, soporte y personas: chat y correo en grande, con la próxima reunión al lado.",
+  "workbench.template.people.description":
+    "Para ventas, soporte y personas: chat y correo en grande, con la próxima reunión al lado.",
   "workbench.template.people.label": "Conversaciones",
   "workbench.template.project.description": "Para producto y proyectos: cómo van, qué viene después y los archivos.",
   "workbench.template.project.label": "Proyectos",
-  "workbench.template.quiet.description": "Tu lista, la próxima reunión y el archivo en el que estabas. El resto son unos pocos números.",
+  "workbench.template.quiet.description":
+    "Tu lista, la próxima reunión y el archivo en el que estabas. El resto son unos pocos números.",
   "workbench.template.quiet.label": "Tranquilo",
-  "workbench.template.week.description": "Para días llenos de reuniones: la semana como horario, con el hueco que le queda a cada día.",
+  "workbench.template.week.description":
+    "Para días llenos de reuniones: la semana como horario, con el hueco que le queda a cada día.",
   "workbench.template.week.label": "Calendario lleno",
   "workbench.untitled": "Sin título",
 };

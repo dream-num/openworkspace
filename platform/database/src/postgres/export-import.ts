@@ -14,7 +14,10 @@ import {
 } from "../schema/export-import.ts";
 import type { PostgresDatabase } from "./database.ts";
 
-const numbered = (text: string) => { let index = 0; return text.replace(/\?/g, () => `$${++index}`); };
+const numbered = (text: string) => {
+  let index = 0;
+  return text.replace(/\?/g, () => `$${++index}`);
+};
 const insertJobSql = numbered(insertExportImportJob);
 const insertItemSql = numbered(insertExportImportItem);
 
@@ -56,9 +59,18 @@ export function postgresExportImports(database: PostgresDatabase): ExportImportR
       const limit = options.limit ?? 50;
       const where = ["workspace_id = $1"];
       const values: unknown[] = [workspace];
-      if (options.requestedById) { values.push(options.requestedById); where.push(`requested_by_id = $${values.length}`); }
-      if (options.targetUserId) { values.push(options.targetUserId); where.push(`target_user_id = $${values.length}`); }
-      if (options.status) { values.push(options.status); where.push(`status = $${values.length}`); }
+      if (options.requestedById) {
+        values.push(options.requestedById);
+        where.push(`requested_by_id = $${values.length}`);
+      }
+      if (options.targetUserId) {
+        values.push(options.targetUserId);
+        where.push(`target_user_id = $${values.length}`);
+      }
+      if (options.status) {
+        values.push(options.status);
+        where.push(`status = $${values.length}`);
+      }
       values.push(limit);
       const { rows } = await database.pool.query<ExportImportJobRow>(
         `SELECT * FROM archive_import_jobs WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT $${values.length}`,
@@ -114,10 +126,10 @@ export function postgresExportImports(database: PostgresDatabase): ExportImportR
       );
     },
     async removeJob(workspace, id) {
-      const result = await database.pool.query(
-        "DELETE FROM archive_import_jobs WHERE workspace_id = $1 AND id = $2",
-        [workspace, id],
-      );
+      const result = await database.pool.query("DELETE FROM archive_import_jobs WHERE workspace_id = $1 AND id = $2", [
+        workspace,
+        id,
+      ]);
       return (result.rowCount ?? 0) > 0;
     },
     async expiredPreviews(now, limit) {

@@ -10,7 +10,9 @@ import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support
 
 const TURN_SECRET = "synthetic-e2e-bp43-turn-secret-at-least-32-bytes";
 
-test("TRN-AT-02: administrator tests TURN relays in Admin and participant runs Meet in-page network check", async ({ page }) => {
+test("TRN-AT-02: administrator tests TURN relays in Admin and participant runs Meet in-page network check", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const turn = await turnStandIn({ secret: TURN_SECRET });
   const server = await freshServer(`${CORE},rtc,meet`, "off", { WORKSPACE_TESTING: "1" });
@@ -19,10 +21,17 @@ test("TRN-AT-02: administrator tests TURN relays in Admin and participant runs M
     await makeAdministrator(page);
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
-    await expect.poll(async () => (await (await page.request.get(`${server.origin}/workspace-api/session`)).json()).principal?.workspace?.id).toBe("default");
+    await expect
+      .poll(
+        async () =>
+          (await (await page.request.get(`${server.origin}/workspace-api/session`)).json()).principal?.workspace?.id,
+      )
+      .toBe("default");
 
     // 1. Create a meeting and verify the lobby Network check BEFORE TURN is configured (relay-only disabled with reason).
-    const created = await page.request.post(`${server.origin}/workspace-api/capabilities/meet.meeting.create`, { data: {} });
+    const created = await page.request.post(`${server.origin}/workspace-api/capabilities/meet.meeting.create`, {
+      data: {},
+    });
     expect(created.ok()).toBeTruthy();
     const { meeting } = (await created.json()) as { meeting: { code: string } };
 
@@ -78,10 +87,14 @@ test("TRN-AT-02: administrator tests TURN relays in Admin and participant runs M
     // Display digits follow the format region. Relay URLs, transports and ports stay copyable.
     const api = server.origin + "/workspace-api/capabilities/localization.preferences.";
     const prefs = (await (await page.request.post(api + "get", { data: {} })).json()).preferences;
-    const updated = await page.request.post(api + "update", { data: { changes: {
-      uiLocale: { value: "ar-SA", expectedVersion: prefs.uiLocale.version },
-      formatLocale: { value: "en-US-u-nu-arab", expectedVersion: prefs.formatLocale.version },
-    } } });
+    const updated = await page.request.post(api + "update", {
+      data: {
+        changes: {
+          uiLocale: { value: "ar-SA", expectedVersion: prefs.uiLocale.version },
+          formatLocale: { value: "en-US-u-nu-arab", expectedVersion: prefs.formatLocale.version },
+        },
+      },
+    });
     expect(updated.ok()).toBeTruthy();
     await page.goto(server.origin + "/#/admin/p/rtc.settings");
     await page.reload();
@@ -95,9 +108,14 @@ test("TRN-AT-02: administrator tests TURN relays in Admin and participant runs M
     await expect(localized).toContainText(`TCP:${turn.tcpPort}`);
     await expect(localized).not.toContainText(TURN_SECRET);
     const saved = (await updated.json()).preferences;
-    const reset = await page.request.post(api + "reset", { data: { expectedVersions: {
-      uiLocale: saved.uiLocale.version, formatLocale: saved.formatLocale.version,
-    } } });
+    const reset = await page.request.post(api + "reset", {
+      data: {
+        expectedVersions: {
+          uiLocale: saved.uiLocale.version,
+          formatLocale: saved.formatLocale.version,
+        },
+      },
+    });
     expect(reset.ok()).toBeTruthy();
     await page.reload();
 

@@ -16,8 +16,14 @@ interface SharedProps {
 }
 
 export type ButtonProps =
-  | (SharedProps & { href?: undefined; ref?: Ref<HTMLButtonElement | HTMLElement> } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof SharedProps | "ref">)
-  | (SharedProps & { href: string; type?: never; ref?: Ref<HTMLAnchorElement | HTMLElement> } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof SharedProps | "href" | "ref">);
+  | (SharedProps & { href?: undefined; ref?: Ref<HTMLButtonElement | HTMLElement> } & Omit<
+        ButtonHTMLAttributes<HTMLButtonElement>,
+        keyof SharedProps | "ref"
+      >)
+  | (SharedProps & { href: string; type?: never; ref?: Ref<HTMLAnchorElement | HTMLElement> } & Omit<
+        AnchorHTMLAttributes<HTMLAnchorElement>,
+        keyof SharedProps | "href" | "ref"
+      >);
 
 /**
  * Shared action button (U7a). Renders a semantic `<button>` (or `<a>` when `href` is set) styled entirely by the
@@ -52,15 +58,27 @@ export function Button(props: ButtonProps) {
         href={disabled ? undefined : href}
         className={cls}
         aria-disabled={disabled ? true : undefined}
-        onClick={disabled ? (event) => { event.preventDefault(); } : onClick}
+        onClick={
+          disabled
+            ? (event) => {
+                event.preventDefault();
+              }
+            : onClick
+        }
         {...dataAttrs}
       >
-        {Icon && <Icon size={iconSize} filled={active} aria-hidden/>}
+        {Icon && <Icon size={iconSize} filled={active} aria-hidden />}
         {children}
       </a>
     );
   }
-  const { type = "button", ref, ...buttonRest } = rest as Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof SharedProps | "ref"> & { ref?: Ref<HTMLButtonElement | HTMLElement> };
+  const {
+    type = "button",
+    ref,
+    ...buttonRest
+  } = rest as Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof SharedProps | "ref"> & {
+    ref?: Ref<HTMLButtonElement | HTMLElement>;
+  };
   return (
     <button
       {...buttonRest}
@@ -70,7 +88,7 @@ export function Button(props: ButtonProps) {
       className={cls}
       {...dataAttrs}
     >
-      {Icon && <Icon size={iconSize} filled={active} aria-hidden/>}
+      {Icon && <Icon size={iconSize} filled={active} aria-hidden />}
       {children}
     </button>
   );

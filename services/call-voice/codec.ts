@@ -30,12 +30,18 @@ export interface VoiceCodec {
 export function opusCodec(log?: (line: string) => void): VoiceCodec | undefined {
   const require = createRequire(import.meta.url);
   try {
-    const { OpusEncoder } = require("@discordjs/opus") as { OpusEncoder: new (rate: number, channels: number) => { decode(packet: Buffer): Buffer; encode(pcm: Buffer): Buffer } };
+    const { OpusEncoder } = require("@discordjs/opus") as {
+      OpusEncoder: new (
+        rate: number,
+        channels: number,
+      ) => { decode(packet: Buffer): Buffer; encode(pcm: Buffer): Buffer };
+    };
     const { version } = require("@discordjs/opus/package.json") as { version: string };
     // The addon's one class holds a decoder too. Made once here, so that a broken build is known at start.
     new OpusEncoder(VOICE_PCM.hearRate, VOICE_PCM.channels);
     return {
-      name: "libopus (@discordjs/opus)", version,
+      name: "libopus (@discordjs/opus)",
+      version,
       decoder() {
         const opus = new OpusEncoder(VOICE_PCM.hearRate, VOICE_PCM.channels);
         return { decode: (packet) => opus.decode(Buffer.from(packet.buffer, packet.byteOffset, packet.byteLength)) };
@@ -46,7 +52,9 @@ export function opusCodec(log?: (line: string) => void): VoiceCodec | undefined 
       },
     };
   } catch (error) {
-    log?.(`The Opus codec is not available, so tracks are passed through as Opus only: ${(error as Error)?.message ?? error}`);
+    log?.(
+      `The Opus codec is not available, so tracks are passed through as Opus only: ${(error as Error)?.message ?? error}`,
+    );
     return undefined;
   }
 }

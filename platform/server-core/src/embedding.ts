@@ -1,5 +1,5 @@
-import type { EmbedRequest } from "@open-workspace/core/embedding";
 import type { Actor } from "@open-workspace/core/context";
+import type { EmbedRequest } from "@open-workspace/core/embedding";
 
 /** The database stores this grant under the hash of its opaque frame credential. */
 export interface EmbedRecord {

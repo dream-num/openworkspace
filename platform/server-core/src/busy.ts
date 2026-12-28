@@ -14,7 +14,10 @@ import { token } from "./module.ts";
  */
 
 /** A span of busy time, from an instant until another. */
-export interface BusySpan { start: Instant; end: Instant }
+export interface BusySpan {
+  start: Instant;
+  end: Instant;
+}
 
 /** One module's busy time. */
 export interface BusySource {
@@ -24,14 +27,24 @@ export interface BusySource {
    * The spans these people are busy for between two instants, by person id, in no order. The caller has already been
    * allowed to see these people's free and busy; the source answers for each, without anything that says what.
    */
-  busy(context: ExecutionContext, people: string[], range: { from: Instant; to: Instant; excludeOwnTask?: string }): Promise<Map<string, BusySpan[]>>;
+  busy(
+    context: ExecutionContext,
+    people: string[],
+    range: { from: Instant; to: Instant; excludeOwnTask?: string },
+  ): Promise<Map<string, BusySpan[]>>;
 }
 
 export interface BusyTime {
   register(source: BusySource): void;
   /** Working openings on the caller's primary calendar, omitting only their named task while replanning it. */
-  taskOpenings?(context: ExecutionContext, range: { from: number; to: number; zone: string; item: string; duration: number }): Promise<[number, number][] | undefined>;
+  taskOpenings?(
+    context: ExecutionContext,
+    range: { from: number; to: number; zone: string; item: string; duration: number },
+  ): Promise<[number, number][] | undefined>;
 }
 
 /** The calendar module provides it. */
-export const BUSY_TIME = token<BusyTime>("workspace.busy", "busy time other modules than the calendar keep, counted in free and busy");
+export const BUSY_TIME = token<BusyTime>(
+  "workspace.busy",
+  "busy time other modules than the calendar keep, counted in free and busy",
+);

@@ -38,7 +38,8 @@ export default {
   "approvals.subject.definition": "Business definition",
   "approvals.definition.title": "Update a business definition",
   "approvals.definition.review": "Review changes",
-  "approvals.definition.notice": "An organization administrator reviews the change before it applies across the organization. Keep project agreements in the project.",
+  "approvals.definition.notice":
+    "An organization administrator reviews the change before it applies across the organization. Keep project agreements in the project.",
   "approvals.definition.type": "Business object",
   "approvals.definition.description": "Definition",
   "approvals.definition.aliases": "Other names",
@@ -47,7 +48,8 @@ export default {
   "approvals.definition.watch": "States that need attention",
   "approvals.definition.reason": "Reason (optional)",
   "approvals.definition.submit": "Submit for approval",
-  "approvals.definition.invalid": "Use up to 16 unique names of 120 characters and 32 unique states of 80 characters each.",
+  "approvals.definition.invalid":
+    "Use up to 16 unique names of 120 characters and 32 unique states of 80 characters each.",
   "approvals.definition.failed": "Couldn’t load your business definitions. Try again.",
   "approvals.definition.retry": "Try again",
   "approvals.definition.failedSubmit": "Couldn’t submit this change. Try again.",
@@ -56,7 +58,8 @@ export default {
   "approvals.author.again": "Run again",
   "approvals.author.examples": "Try a sample value",
   "approvals.author.overrideApplied": "Department rules applied for {name}",
-  "approvals.author.overrideHelp": "Choose a department to copy the current route. Its route can then be edited independently. A closer department takes priority over an ancestor.",
+  "approvals.author.overrideHelp":
+    "Choose a department to copy the current route. Its route can then be edited independently. A closer department takes priority over an ancestor.",
   "approvals.author.addOverride": "Add a department route",
   "approvals.author.removeOverride": "Remove department exception",
   "approvals.author.inherited": "Uses the main route.",
@@ -68,10 +71,12 @@ export default {
   "approvals.author.timing": "Set the timeout later than the reminder.",
   "approvals.author.openRoute": "Edit these steps in advanced setup",
   "approvals.author.insights": "Suggestions for the selected period",
-  "approvals.author.backlog": "{step} has {count, number} overdue. Check reviewer availability and the reminder schedule.",
+  "approvals.author.backlog":
+    "{step} has {count, number} overdue. Check reviewer availability and the reminder schedule.",
   "approvals.author.returns": "{template} has {count, number} returned. Review the instructions and required fields.",
   "approvals.author.details": "Fields and workflow rules",
-  "approvals.author.schedule": "Remind after {reminder, number} hours. Handle timeouts after {escalation, number} hours.",
+  "approvals.author.schedule":
+    "Remind after {reminder, number} hours. Handle timeouts after {escalation, number} hours.",
   "approvals.author.awayOn": "Away delegation is enabled.",
   "approvals.author.awayOff": "Away delegation is off.",
   "approvals.author.include": "Remove exclusion",
@@ -91,13 +96,18 @@ export default {
   "approvals.author.redo": "Redo",
   "approvals.author.back": "Back to flow",
   "approvals.author.guide": "Choose a step to edit it, or select + to insert one here.",
-  "approvals.author.help.manager": "Send only to the specified manager. Level 1 means the direct manager. Level 2 skips the direct manager.",
+  "approvals.author.help.manager":
+    "Send only to the specified manager. Level 1 means the direct manager. Level 2 skips the direct manager.",
   "approvals.author.help.manager_chain": "Each manager reviews in order until the stopping rule is met.",
   "approvals.author.help.users": "Choose named members. Their assignments stay fixed when teams change.",
-  "approvals.author.help.department_head": "Use the requester’s department or select a fixed department. Its current head reviews.",
-  "approvals.author.help.department_heads": "Choose at least two departments. Selecting a parent does not include its children.",
-  "approvals.author.help.branch": "Check from top to bottom. Only the first matching path runs. All other requests take the Otherwise path.",
-  "approvals.author.help.organization_head": "Use the designated business head. An eligible reviewer is required even when fallback is enabled.",
+  "approvals.author.help.department_head":
+    "Use the requester’s department or select a fixed department. Its current head reviews.",
+  "approvals.author.help.department_heads":
+    "Choose at least two departments. Selecting a parent does not include its children.",
+  "approvals.author.help.branch":
+    "Check from top to bottom. Only the first matching path runs. All other requests take the Otherwise path.",
+  "approvals.author.help.organization_head":
+    "Use the designated business head. An eligible reviewer is required even when fallback is enabled.",
   "approvals.author.help.group": "Use active members of a group at submission.",
   "approvals.author.help.role": "Look up the people holding the selected role at submission.",
   "approvals.author.help.template_admins": "Send to this template’s administrators.",
@@ -113,12 +123,15 @@ export default {
   "approvals.author.until_department_level": "Follow the department tree toward the root, including the target level.",
   "approvals.author.until_approval_limit": "Reviewers approve in sequence until one has a sufficient limit.",
   "approvals.author.basis": "Amount from {field} · {currency}",
-  "approvals.author.exceptions": "No one can approve their own request. Reviewers who hold conflicting roles may be blocked. Reminders never make a decision. Away cover depends on the delegate’s dates and scope.",
+  "approvals.author.exceptions":
+    "No one can approve their own request. Reviewers who hold conflicting roles may be blocked. Reminders never make a decision. Away cover depends on the delegate’s dates and scope.",
   "approvals.author.addCondition": "Add condition",
   "approvals.author.assistant": "Draft with assistant",
   "approvals.author.goal": "Describe what to add or change",
-  "approvals.author.prompt": "For example, after manager review, add legal review when the request involves external sharing.",
-  "approvals.author.notice": "The configured AI model receives your instructions, template name, field labels and reviewer rules. Review suggestions before applying them.",
+  "approvals.author.prompt":
+    "For example, after manager review, add legal review when the request involves external sharing.",
+  "approvals.author.notice":
+    "The configured AI model receives your instructions, template name, field labels and reviewer rules. Review suggestions before applying them.",
   "approvals.author.generate": "Suggest changes",
   "approvals.author.apply": "Apply to draft",
   "approvals.author.simulation": "Simulate",
@@ -126,7 +139,8 @@ export default {
   "approvals.author.publish": "Confirm publication",
   "approvals.author.version": "Current version {version, number}. Only new requests will use this change.",
   "approvals.author.unpublished": "This creates the first published version. No requests will be submitted.",
-  "approvals.author.testHelp": "Use current organization data and delegates. No requests, tasks or notifications will be created.",
+  "approvals.author.testHelp":
+    "Use current organization data and delegates. No requests, tasks or notifications will be created.",
   "approvals.author.run": "Run simulation",
   "approvals.author.me": "Use me as requester",
   "approvals.author.as": "Sample requester",
@@ -172,7 +186,8 @@ export default {
   "approvals.report.stageHint": "Template stages ranked by average time to decision.",
   "approvals.report.drill": "Select a name to see requests you have permission to open.",
   "approvals.report.empty": "No activity matches these filters.",
-  "approvals.report.note": "Overdue rate uses pending requests. Average time uses completed requests. Returns count each request once.",
+  "approvals.report.note":
+    "Overdue rate uses pending requests. Average time uses completed requests. Returns count each request once.",
   "approvals.report.export": "Export CSV",
   "approvals.report.save": "Save report",
   "approvals.report.saved": "Saved reports",
@@ -183,7 +198,8 @@ export default {
   "approvals.report.off": "No summaries",
   "approvals.report.weekly": "Weekly",
   "approvals.report.monthly": "Monthly",
-  "approvals.report.private": "Only you can see this report. Summaries use your current permissions. Leave the dates blank for a rolling 30-day period.",
+  "approvals.report.private":
+    "Only you can see this report. Summaries use your current permissions. Leave the dates blank for a rolling 30-day period.",
   "approvals.recordsHint": "Only requests you can open are listed. Analytics may include additional requests.",
   "approvals.denied": "You don’t have permission to view this report.",
   "approvals.grouping": "Group categories",
@@ -211,14 +227,16 @@ export default {
   "approvals.catalog.usage": "{count, plural, one {# template} other {# templates}}",
   "approvals.catalog.inactive": "Disabled",
   "approvals.catalog.saved": "Categories updated",
-  "approvals.catalog.history": "Existing requests keep the name shown when submitted. Older requests without a category remain unclassified.",
+  "approvals.catalog.history":
+    "Existing requests keep the name shown when submitted. Older requests without a category remain unclassified.",
   "approvals.catalog.name": "Category name",
   "approvals.catalog.icon": "Icon",
   "approvals.catalog.merge": "Merge category",
   "approvals.catalog.disable": "Disable",
   "approvals.catalog.enable": "Enable",
   "approvals.catalog.inUse": "Used by {count, number} templates. Move them or merge this category before disabling it.",
-  "approvals.catalog.mergeHint": "Merge “{name}” and its {count, number} templates into another category. Future requests and combined reports will use the destination. This cannot be undone.",
+  "approvals.catalog.mergeHint":
+    "Merge “{name}” and its {count, number} templates into another category. Future requests and combined reports will use the destination. This cannot be undone.",
   "approvals.catalog.target": "Merge into",
   "approvals.catalog.choose": "Choose a category",
   "approvals.catalog.confirmDisable": "Hide “{name}” for new requests? It will remain available in reports.",
@@ -270,7 +288,8 @@ export default {
   "approvals.routing.up": "Move up",
   "approvals.routing.down": "Move down",
   "approvals.routing.test": "Try this route",
-  "approvals.routing.sample": "Enter example values to check the order. Names and exceptions are resolved when a request is started.",
+  "approvals.routing.sample":
+    "Enter example values to check the order. Names and exceptions are resolved when a request is started.",
   "approvals.routing.empty": "No review step matches these values.",
   "approvals.routing.sequence": "Manager, then department head",
   "approvals.routing.method": "Who reviews this request?",
@@ -308,7 +327,8 @@ export default {
   "approvals.cover.source": "View approved leave",
   "approvals.progress.notes": "Routing details",
   "approvals.cover.title": "Delegate approvals during leave",
-  "approvals.cover.hint": "After approval, your delegate handles incoming requests for these dates. Your own leave follows the normal approval process.",
+  "approvals.cover.hint":
+    "After approval, your delegate handles incoming requests for these dates. Your own leave follows the normal approval process.",
   "approvals.cover.limit": "Limit to selected templates",
   "approvals.cover.transfer": "Include my pending approvals",
   "approvals.cover.choose": "Choose at least one template.",
@@ -349,7 +369,8 @@ export default {
   "approvals.materials.hiddenFile": "Restricted or unavailable file",
   "approvals.materials.hiddenRequest": "Restricted or unavailable approval",
   "approvals.materials.access": "Files and linked approvals keep their existing access settings.",
-  "approvals.materials.driveAccess": "File access is checked before sending. Linked approvals keep their existing permissions.",
+  "approvals.materials.driveAccess":
+    "File access is checked before sending. Linked approvals keep their existing permissions.",
   "approvals.designer.chooseUser": "Select at least one approver.",
   "approvals.target.users": "Specific people",
   "approvals.detail.openReference": "Open referenced approval",
@@ -369,7 +390,8 @@ export default {
   "approvals.draft.branch": "Condition branch",
   "approvals.draft.escalated": "Escalated approval",
   "approvals.new.openTemplates": "Go to templates",
-  "approvals.new.askAdmin": "No templates have been published. Ask an administrator to publish one before starting a request.",
+  "approvals.new.askAdmin":
+    "No templates have been published. Ask an administrator to publish one before starting a request.",
   "approvals.loading": "Loading approvals…",
   "approvals.yes": "Yes",
   "approvals.no": "No",
@@ -512,7 +534,8 @@ export default {
   "approvals.form.previousSection": "Previous section",
   "approvals.form.nextSection": "Next section",
   "approvals.new.title": "New approval request",
-  "approvals.new.noTemplates": "No published approval templates are available yet. Publish a template from the Templates section first.",
+  "approvals.new.noTemplates":
+    "No published approval templates are available yet. Publish a template from the Templates section first.",
   "approvals.new.template": "Approval template",
   "approvals.new.customTitle": "Request title",
   "approvals.new.customTitlePlaceholder": "Leave blank to generate from template and form",
@@ -554,7 +577,8 @@ export default {
   "approvals.templates.subtitle": "Choose a one-step template or customize the form and approval stages.",
   "approvals.templates.create": "New template",
   "approvals.templates.yourTemplates": "Organization & department templates",
-  "approvals.templates.empty": "No approval templates created yet. Pick a Discover starter below or create one from scratch.",
+  "approvals.templates.empty":
+    "No approval templates created yet. Pick a Discover starter below or create one from scratch.",
   "approvals.templates.startersHeading": "Discover starter templates",
   "approvals.templates.usePublish": "Use & publish",
   "approvals.templates.customize": "Customize",
@@ -581,7 +605,7 @@ export default {
   "approvals.designer.branchSubmit": "Submit form",
   "approvals.designer.branchGoTo": "Go to {section}",
   "approvals.designer.addOption": "Add option",
-  "approvals.designer.allowOther": "Allow \"Other\"",
+  "approvals.designer.allowOther": 'Allow "Other"',
   "approvals.designer.scaleMin": "Min",
   "approvals.designer.scaleMax": "Max",
   "approvals.designer.ratingMax": "Max rating",
@@ -612,7 +636,8 @@ export default {
   "approvals.designer.condValue": "Threshold value",
   "approvals.designer.specialCasesHeading": "Special cases & SLA policy",
   "approvals.designer.reportingHeading": "Read-only reporting smart table (optional)",
-  "approvals.designer.reportingHelp": "Operational approval records stay in dedicated storage with strict record visibility. Optionally sync a read-only summary copy to an admin-owned Base smart table for dashboards.",
+  "approvals.designer.reportingHelp":
+    "Operational approval records stay in dedicated storage with strict record visibility. Optionally sync a read-only summary copy to an admin-owned Base smart table for dashboards.",
   "approvals.designer.reportingFileId": "Base smart table file ID",
   "approvals.designer.reportingTableId": "Table ID (optional)",
   "approvals.designer.syncNow": "Sync reporting now",
@@ -644,7 +669,8 @@ export default {
   "approvals.delegation.title": "Approval delegations",
   "approvals.delegation.awayTab": "Away delegate",
   "approvals.delegation.agentTab": "Personal agent (AX1)",
-  "approvals.delegation.awayHelp": "Route approvals arriving while you are out of office to a colleague. Their decisions are recorded on your behalf.",
+  "approvals.delegation.awayHelp":
+    "Route approvals arriving while you are out of office to a colleague. Their decisions are recorded on your behalf.",
   "approvals.delegation.delegatePerson": "Delegate",
   "approvals.delegation.delegatePlaceholder": "Search colleague to act on your behalf…",
   "approvals.delegation.startDate": "Start date",
@@ -654,7 +680,8 @@ export default {
   "approvals.delegation.clear": "Clear delegate",
   "approvals.delegation.saved": "Away delegate saved.",
   "approvals.delegation.cleared": "Away delegate cleared.",
-  "approvals.delegation.agentHelp": "Approve and Decline are blocked for AI agents by default. Only grant explicit per-template delegation here if you want your personal Workspace Agent to decide specific low-risk requests.",
+  "approvals.delegation.agentHelp":
+    "Approve and Decline are blocked for AI agents by default. Only grant explicit per-template delegation here if you want your personal Workspace Agent to decide specific low-risk requests.",
   "approvals.delegation.allowApprove": "Allow Approve",
   "approvals.delegation.allowDecline": "Allow Decline",
   "approvals.delegation.maxAmount": "Max amount cap",

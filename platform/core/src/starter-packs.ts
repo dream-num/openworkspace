@@ -9,13 +9,19 @@ import {
 import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 import { interfaceLanguages } from "./localization.ts";
+import { northstarSamples } from "./northstar-samples.ts";
+import { SIMULATED_COMPANY } from "./simulated-company.ts";
 import { industryCase, type StarterPackReview } from "./starter-pack-cases.ts";
 import { starterPackFields } from "./starter-pack-fields.ts";
 import { packLanguage, starterLanguage, starterPackTag, type StarterPackLanguage } from "./starter-pack-text.ts";
-import { northstarSamples } from "./northstar-samples.ts";
-import { SIMULATED_COMPANY } from "./simulated-company.ts";
 
-export { starterCompany, starterTeamScenario, starterTeamSize, type StarterTeamRequest, type StarterTeamScenario } from "./starter-team.ts";
+export {
+  starterCompany,
+  starterTeamScenario,
+  starterTeamSize,
+  type StarterTeamRequest,
+  type StarterTeamScenario,
+} from "./starter-team.ts";
 export { starterLanguage, starterPackTag, type StarterPackLanguage };
 
 /*
@@ -50,13 +56,7 @@ export const starterPackIds = [
 ] as const;
 export type StarterPackId = (typeof starterPackIds)[number];
 
-export const starterPackComponents = [
-  "departments",
-  "policiesDrive",
-  "skills",
-  "approvals",
-  "samples",
-] as const;
+export const starterPackComponents = ["departments", "policiesDrive", "skills", "approvals", "samples"] as const;
 export type StarterPackComponent = (typeof starterPackComponents)[number];
 
 export const starterPackStatuses = ["applied", "removed"] as const;
@@ -269,7 +269,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Sets up a flat 4-team structure, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) seeded with a remote/hybrid handbook, expense rules, and security guide, weekly execution skills, and core approvals.",
-      "zh-CN": "配置 4 个核心职能团队、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，预置远程混合办公手册、报销规范与信息安全指南）、周报与决策备忘录技能以及常用报销与请假审批。",
+      "zh-CN":
+        "配置 4 个核心职能团队、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，预置远程混合办公手册、报销规范与信息安全指南）、周报与决策备忘录技能以及常用报销与请假审批。",
     },
     audience: { en: "Startups & growing teams (10–50 people)", "zh-CN": "初创公司与 10–50 人成长型团队" },
     defaultComponents: ALL_COMPONENTS,
@@ -283,13 +284,19 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "team-lead",
         name: { en: "Team Lead", "zh-CN": "团队负责人" },
-        description: { en: "Approves leave requests and routine team spend.", "zh-CN": "负责团队请假及日常小额费用审批。" },
+        description: {
+          en: "Approves leave requests and routine team spend.",
+          "zh-CN": "负责团队请假及日常小额费用审批。",
+        },
         approvalLimit: { amount: 2000, currency: "USD" },
       },
       {
         key: "ops-owner",
         name: { en: "Operations Owner", "zh-CN": "运营与财务负责人" },
-        description: { en: "Reviews reimbursements, vendor invoices, and office purchases.", "zh-CN": "负责报销复核、供应商结算与日常采购审批。" },
+        description: {
+          en: "Reviews reimbursements, vendor invoices, and office purchases.",
+          "zh-CN": "负责报销复核、供应商结算与日常采购审批。",
+        },
         approvalLimit: { amount: 15000, currency: "USD" },
       },
     ],
@@ -306,7 +313,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Remote & Hybrid Operating Handbook\n\n## 1. Handbook-First & Async Communication\n- Default to written updates in shared Drive documents and project spaces before scheduling live meetings.\n- Every recurring meeting requires a written agenda 24 hours ahead and recorded decisions with one Directly Responsible Individual (DRI) within 24 hours after.\n- Treat chat as interruptible; keep lasting norms, project plans, and policies in the governed Policies Drive.\n\n## 2. Core Collaboration Overlap & Flexibility\n- Core overlap window: 10:00–16:00 local team time on business days; outside that window, asynchronous replies within 1 business day are expected.\n- Update your calendar working hours and out-of-office status when shifting schedules or traveling.\n\n## 3. Time Off & Coverage\n- Submit planned leave of 1–3 days at least 3 business days ahead via Approvals, and 4+ days at least 10 business days ahead with a named backup owner.\n- Ownership: Leadership reviews this handbook semi-annually.",
-            "zh-CN": "# 远程与混合办公协作手册\n\n## 一、手册优先与异步沟通\n- 优先通过共享云盘文档与项目空间进行书面异步同步，避免无议程的临时会议。\n- 所有例会须提前 24 小时发布书面议程，并在会后 24 小时内沉淀决策结论与唯一直接责任人（DRI）。\n- 即时聊天用于短平快对齐；长期有效的规范、项目计划与制度统一沉淀至受治理的制度库。\n\n## 二、核心协同时间与弹性安排\n- 工作日核心协同重叠时段为 10:00–16:00；其余时间遵循 1 个工作日内异步回复原则。\n- 调整办公时间、居家办公或差旅期间，请及时更新日历工作时段与外出状态。\n\n## 三、休假与工作交接\n- 1–3 天计划休假请至少提前 3 个工作日通过审批中心提交；4 天及以上须提前 10 个工作日提交并注明交接人。\n- 本手册由管理层每半年复核更新一次。",
+            "zh-CN":
+              "# 远程与混合办公协作手册\n\n## 一、手册优先与异步沟通\n- 优先通过共享云盘文档与项目空间进行书面异步同步，避免无议程的临时会议。\n- 所有例会须提前 24 小时发布书面议程，并在会后 24 小时内沉淀决策结论与唯一直接责任人（DRI）。\n- 即时聊天用于短平快对齐；长期有效的规范、项目计划与制度统一沉淀至受治理的制度库。\n\n## 二、核心协同时间与弹性安排\n- 工作日核心协同重叠时段为 10:00–16:00；其余时间遵循 1 个工作日内异步回复原则。\n- 调整办公时间、居家办公或差旅期间，请及时更新日历工作时段与外出状态。\n\n## 三、休假与工作交接\n- 1–3 天计划休假请至少提前 3 个工作日通过审批中心提交；4 天及以上须提前 10 个工作日提交并注明交接人。\n- 本手册由管理层每半年复核更新一次。",
           },
         },
         {
@@ -318,7 +326,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Expense & Travel Reimbursement Policy\n\n## 1. Guiding Principle\nSpend company funds as you would your own: optimize for mission impact, transparency, and fair market rates.\n\n## 2. Pre-Approval & Limits\n- Routine supplies or client meals up to $500: Team Lead review upon submission.\n- Software subscriptions, contractors, or hardware above $500: prior written approval in Approvals before purchase.\n- Lodging cap: up to $220/night (major metros) or $150/night (standard cities); economy class for flights under 6 hours.\n\n## 3. Receipts & Monthly Settlement\n- Attach itemized receipts showing vendor, date, and currency for every expense above $25.\n- Submit claims within 30 days of incurrence. Approved claims submitted by the 25th settle at month-end.\n- Ownership: Operations Owner maintains this policy.",
-            "zh-CN": "# 费用报销与差旅管理制度\n\n## 一、基本原则\n本着合理、透明、务实的原则使用公司资金，优先保障业务交付与客户价值。\n\n## 二、事前审批与限额标准\n- 3,000 元以内的常规办公支出或客户招待：报销时由团队负责人审核。\n- 超过 3,000 元的软件订阅、外包服务或硬件设备采购：须在采购前通过审批中心完成事前立项。\n- 差旅住宿上限：一线城市 750 元/晚，其他城市 500 元/晚；6 小时以内航程默认经济舱。\n\n## 三、票据与结算周期\n- 单笔超过 150 元的费用均须附合规明细发票或电子凭证。\n- 费用发生后 30 日内提交报销；每月 25 日前审批完成的单据于当月底统一打款结算。\n- 本制度由运营与财务负责人维护。",
+            "zh-CN":
+              "# 费用报销与差旅管理制度\n\n## 一、基本原则\n本着合理、透明、务实的原则使用公司资金，优先保障业务交付与客户价值。\n\n## 二、事前审批与限额标准\n- 3,000 元以内的常规办公支出或客户招待：报销时由团队负责人审核。\n- 超过 3,000 元的软件订阅、外包服务或硬件设备采购：须在采购前通过审批中心完成事前立项。\n- 差旅住宿上限：一线城市 750 元/晚，其他城市 500 元/晚；6 小时以内航程默认经济舱。\n\n## 三、票据与结算周期\n- 单笔超过 150 元的费用均须附合规明细发票或电子凭证。\n- 费用发生后 30 日内提交报销；每月 25 日前审批完成的单据于当月底统一打款结算。\n- 本制度由运营与财务负责人维护。",
           },
         },
         {
@@ -330,7 +339,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Information Security & Acceptable Use Policy\n\n## 1. Account & Endpoint Baseline\n- Enable MFA or passkeys on every workspace, code, cloud, and finance account; never share credentials.\n- Enable full-disk encryption, automatic screen lock (<= 5 minutes), and timely OS security patches on every work device.\n\n## 2. Data Classification & Sharing\n- **Public**: Approved marketing or public docs. **Internal**: Team plans and handbooks. **Confidential**: Customer data, payroll, contracts, and credentials.\n- Never upload Confidential files or raw customer records to unapproved personal cloud drives or external AI services.\n\n## 3. Incident Reporting\n- Report lost/stolen devices, suspected phishing, or accidental external shares to Operations & Security within 2 hours so sessions can be revoked promptly.",
-            "zh-CN": "# 信息安全与合规使用规范\n\n## 一、账号与终端基线\n- 所有工作空间、代码仓库、云平台与财务账号必须启用多因素认证（MFA）或通行密钥，严禁共用账号密码。\n- 所有办公终端须开启全盘加密、5 分钟以内自动锁屏并及时安装系统安全补丁。\n\n## 二、数据分级与共享红线\n- **公开**：经批准对外发布的宣传与文档；**内部**：团队计划与手册；**机密**：客户数据、薪酬、合同与密钥凭据。\n- 严禁将机密文件或客户原始记录上传至未经授权的个人网盘或外部 AI 服务。\n\n## 三、安全事件上报\n- 如发生设备遗失、疑似钓鱼攻击或误共享外部链接，须在 2 小时内通知运营与安全负责人以便立即吊销会话。",
+            "zh-CN":
+              "# 信息安全与合规使用规范\n\n## 一、账号与终端基线\n- 所有工作空间、代码仓库、云平台与财务账号必须启用多因素认证（MFA）或通行密钥，严禁共用账号密码。\n- 所有办公终端须开启全盘加密、5 分钟以内自动锁屏并及时安装系统安全补丁。\n\n## 二、数据分级与共享红线\n- **公开**：经批准对外发布的宣传与文档；**内部**：团队计划与手册；**机密**：客户数据、薪酬、合同与密钥凭据。\n- 严禁将机密文件或客户原始记录上传至未经授权的个人网盘或外部 AI 服务。\n\n## 三、安全事件上报\n- 如发生设备遗失、疑似钓鱼攻击或误共享外部链接，须在 2 小时内通知运营与安全负责人以便立即吊销会话。",
           },
         },
       ],
@@ -345,7 +355,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Compile a concise weekly team digest with four sections: Wins Shipped, In Progress (with owners), Blockers Needing Decisions, and Next Week Priorities. Keep every bullet under 20 words and preserve exact dates and numbers.",
-          "zh-CN": "按四个部分整理精炼的团队周报：本周交付成果、进行中事项（注明负责人）、待决策阻塞项、下周重点。每条控制在 30 字以内，完整保留原始日期与数字。",
+          "zh-CN":
+            "按四个部分整理精炼的团队周报：本周交付成果、进行中事项（注明负责人）、待决策阻塞项、下周重点。每条控制在 30 字以内，完整保留原始日期与数字。",
         },
       },
       {
@@ -357,7 +368,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Draft a one-page decision memo containing: Context & Goal, Options Considered (table with pros, cons, and effort), Recommended Option, Owner & Target Date, and Open Risks. Avoid filler and state assumptions explicitly.",
-          "zh-CN": "起草一页纸决策备忘录，包含：背景与目标、备选方案对比（优势、风险、工作量）、推荐方案、责任人与节点、主要风险。避免空泛表述，明确列出前提假设。",
+          "zh-CN":
+            "起草一页纸决策备忘录，包含：背景与目标、备选方案对比（优势、风险、工作量）、推荐方案、责任人与节点、主要风险。避免空泛表述，明确列出前提假设。",
         },
       },
     ],
@@ -373,34 +385,59 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Pre-configures FP&A, Accounting, Treasury, and Internal Audit departments, tiered approval-limit roles, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with T&E, DoA, and month-end close policies, and finance review skills.",
-      "zh-CN": "预置财务规划、会计核算、资金与内审部门，配置分级审批额度角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含差旅报销、授权矩阵与关账归档制度），以及费用预审与方差分析技能。",
+      "zh-CN":
+        "预置财务规划、会计核算、资金与内审部门，配置分级审批额度角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含差旅报销、授权矩阵与关账归档制度），以及费用预审与方差分析技能。",
     },
     audience: { en: "Finance teams, controllers & internal audit", "zh-CN": "财务部、费用管控与内控审计团队" },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "fin-root", code: "FIN", name: { en: "Finance", "zh-CN": "财务中心" } },
-      { key: "fin-fpa", code: "FPA", parentKey: "fin-root", name: { en: "FP&A & Budgeting", "zh-CN": "财务规划与预算" } },
-      { key: "fin-accounting", code: "ACCT", parentKey: "fin-root", name: { en: "Accounting & Close", "zh-CN": "会计核算与关账" } },
-      { key: "fin-treasury", code: "TRES", parentKey: "fin-root", name: { en: "Treasury & AP", "zh-CN": "资金与应付管理" } },
+      {
+        key: "fin-fpa",
+        code: "FPA",
+        parentKey: "fin-root",
+        name: { en: "FP&A & Budgeting", "zh-CN": "财务规划与预算" },
+      },
+      {
+        key: "fin-accounting",
+        code: "ACCT",
+        parentKey: "fin-root",
+        name: { en: "Accounting & Close", "zh-CN": "会计核算与关账" },
+      },
+      {
+        key: "fin-treasury",
+        code: "TRES",
+        parentKey: "fin-root",
+        name: { en: "Treasury & AP", "zh-CN": "资金与应付管理" },
+      },
       { key: "fin-audit", code: "IAUD", name: { en: "Internal Audit & Controls", "zh-CN": "内审与合规风控" } },
     ],
     orgRoles: [
       {
         key: "cost-center-owner",
         name: { en: "Cost Center Owner", "zh-CN": "成本中心负责人" },
-        description: { en: "First-line budget owner for department expense claims and purchases.", "zh-CN": "部门费用报销与常规采购的一线预算审批人。" },
+        description: {
+          en: "First-line budget owner for department expense claims and purchases.",
+          "zh-CN": "部门费用报销与常规采购的一线预算审批人。",
+        },
         approvalLimit: { amount: 5000, currency: "USD" },
       },
       {
         key: "finance-controller",
         name: { en: "Finance Controller", "zh-CN": "财务控制总监" },
-        description: { en: "Approves policy exceptions, capital spend, and monthly close sign-offs.", "zh-CN": "负责超标费用例外、资本性支出及月度关账复核审批。" },
+        description: {
+          en: "Approves policy exceptions, capital spend, and monthly close sign-offs.",
+          "zh-CN": "负责超标费用例外、资本性支出及月度关账复核审批。",
+        },
         approvalLimit: { amount: 50000, currency: "USD" },
       },
       {
         key: "internal-auditor",
         name: { en: "Internal Auditor", "zh-CN": "内控审计专员" },
-        description: { en: "Reviews separation-of-duties controls and exception audit trails.", "zh-CN": "负责职责分离审查与内控例外抽查。" },
+        description: {
+          en: "Reviews separation-of-duties controls and exception audit trails.",
+          "zh-CN": "负责职责分离审查与内控例外抽查。",
+        },
       },
     ],
     policiesDrive: {
@@ -416,19 +453,24 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Global Travel & Expense Reimbursement Policy\n\n## 1. Lodging, Flights & Meals\n- Standard lodging cap: $250/night (tier-1 cities) and $160/night (standard cities) excluding taxes.\n- Daily meal allowance: up to $75/day with itemized receipts; alcohol requires client-entertainment tagging.\n- Airfare: book economy at least 14 days before departure when feasible; rail preferred for trips under 4 hours.\n\n## 2. Documentation & Escalation Controls\n- Itemized receipts are mandatory for every expense above $25.\n- Claims exceeding $2,000, exceeding category caps, or lacking pre-approved travel requests route automatically to Finance Controller.\n- Duplicate receipt numbers, weekend personal charges, and split transactions are flagged during AP pre-review.\n\n## 3. Settlement & Audit\n- Submit expense reports within 30 calendar days of return; Internal Audit samples 10% of approved claims quarterly.",
-            "zh-CN": "# 企业差旅与费用报销管理制度\n\n## 一、住宿、交通与餐饮标准\n- 一线城市住宿上限 800 元/晚，其他城市 500 元/晚（不含税费）。\n- 差旅餐费补贴上限 200 元/天，须提供合规明细发票；业务招待须注明客户名称与参与人数。\n- 交通：原则上提前 14 天预订经济舱，4 小时以内行程优先选择高铁二等座。\n\n## 二、票据核验与升级风控\n- 单笔超过 100 元的报销必须附完整合规票据及消费明细。\n- 单笔超过 10,000 元、超标费用或无事前出差申请的报销单自动升级至财务控制总监审批。\n- 应付预审环节自动排查重复发票号、拆单避审与非公务周末消费。\n\n## 三、报销时效与内审抽查\n- 差旅结束后 30 个自然日内提交报销；内审部每季度对已批报销单执行 10% 抽查。",
+            "zh-CN":
+              "# 企业差旅与费用报销管理制度\n\n## 一、住宿、交通与餐饮标准\n- 一线城市住宿上限 800 元/晚，其他城市 500 元/晚（不含税费）。\n- 差旅餐费补贴上限 200 元/天，须提供合规明细发票；业务招待须注明客户名称与参与人数。\n- 交通：原则上提前 14 天预订经济舱，4 小时以内行程优先选择高铁二等座。\n\n## 二、票据核验与升级风控\n- 单笔超过 100 元的报销必须附完整合规票据及消费明细。\n- 单笔超过 10,000 元、超标费用或无事前出差申请的报销单自动升级至财务控制总监审批。\n- 应付预审环节自动排查重复发票号、拆单避审与非公务周末消费。\n\n## 三、报销时效与内审抽查\n- 差旅结束后 30 个自然日内提交报销；内审部每季度对已批报销单执行 10% 抽查。",
           },
         },
         {
           key: "doa-matrix",
-          title: { en: "Delegation of Authority (DoA) & Controls Matrix", "zh-CN": "财务审批权责矩阵（DoA）与内控规范" },
+          title: {
+            en: "Delegation of Authority (DoA) & Controls Matrix",
+            "zh-CN": "财务审批权责矩阵（DoA）与内控规范",
+          },
           summary: {
             en: "Monetary approval bands, vendor master dual-control rules, and separation-of-duties boundaries.",
             "zh-CN": "分级金额审批权限、供应商主数据双人复核规则与不相容岗位分离要求。",
           },
           body: {
             en: "# Delegation of Authority (DoA) & Controls Matrix\n\n## 1. Spend Approval Bands\n- Up to $5,000 (budgeted): Cost Center Owner approval.\n- $5,001 to $50,000 (or any unbudgeted item): Cost Center Owner + Finance Controller approval.\n- Above $50,000 (or multi-year commitments): Executive Finance Committee sign-off plus Legal contract review.\n\n## 2. Separation of Duties (SoD)\n- Requesters may never approve their own expense claims, purchase requisitions, or journal entries.\n- Vendor bank-account creation/changes require dual verification by Treasury and Accounting outside email.\n\n## 3. Review Cadence\n- Finance Controller and Internal Audit verify role holder assignments and approval limits every quarter.",
-            "zh-CN": "# 财务审批权责矩阵（DoA）与内控规范\n\n## 一、分级金额审批权限\n- 30,000 元以内（预算内）：成本中心负责人审批。\n- 30,001 至 300,000 元（或任何预算外支出）：成本中心负责人 + 财务控制总监会签。\n- 300,000 元以上（或跨年长期承诺）：管理层财务委员会签批并经法务合同审查。\n\n## 二、不相容岗位分离（SoD）\n- 申请人不得审批本人报销单、采购申请或手工会计凭证。\n- 供应商银行账户新增与变更须经资金与会计双人独立回拨核验，严禁仅凭邮件修改付款账号。\n\n## 三、季度复核机制\n- 财务控制总监与内审部每季度复核一次组织角色持有人及审批额度配置。",
+            "zh-CN":
+              "# 财务审批权责矩阵（DoA）与内控规范\n\n## 一、分级金额审批权限\n- 30,000 元以内（预算内）：成本中心负责人审批。\n- 30,001 至 300,000 元（或任何预算外支出）：成本中心负责人 + 财务控制总监会签。\n- 300,000 元以上（或跨年长期承诺）：管理层财务委员会签批并经法务合同审查。\n\n## 二、不相容岗位分离（SoD）\n- 申请人不得审批本人报销单、采购申请或手工会计凭证。\n- 供应商银行账户新增与变更须经资金与会计双人独立回拨核验，严禁仅凭邮件修改付款账号。\n\n## 三、季度复核机制\n- 财务控制总监与内审部每季度复核一次组织角色持有人及审批额度配置。",
           },
         },
         {
@@ -440,7 +482,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Month-End Close & Financial Evidence Policy\n\n## 1. Standard Close Calendar\n- BD+1: AP subledger, payroll inputs, and expense cutoffs close at 18:00 UTC.\n- BD+2: Unbilled revenue, prepaid amortizations, and vendor accruals >= $2,500 posted with supporting schedules.\n- BD+3: Bank, corporate card, and intercompany reconciliations completed and reviewed by a second preparer.\n- BD+5: Finance Controller signs off trial balance and distributes executive variance pack.\n\n## 2. Evidence Retention\n- Store signed reconciliations, manual journal support, and board reporting packages in immutable close folders for at least 7 years.",
-            "zh-CN": "# 月度关账与财务凭证归档规范\n\n## 一、标准月结日历\n- BD+1：18:00 前完成应付子账、薪酬计提数据与报销单据截止。\n- BD+2：完成未开票收入确认、待摊费用摊销及单笔 >= 15,000 元的供应商费用预提，并附明细底稿。\n- BD+3：完成银行余额调节表、公务卡及关联往来核对，并由第二人交叉复核。\n- BD+5：财务控制总监签批试算平衡表并发布管理层预算差异报告。\n\n## 二、审计底稿留存\n- 所有签批后的对账表、手工凭证附件及管理报表须按月归档留存不少于 7 年。",
+            "zh-CN":
+              "# 月度关账与财务凭证归档规范\n\n## 一、标准月结日历\n- BD+1：18:00 前完成应付子账、薪酬计提数据与报销单据截止。\n- BD+2：完成未开票收入确认、待摊费用摊销及单笔 >= 15,000 元的供应商费用预提，并附明细底稿。\n- BD+3：完成银行余额调节表、公务卡及关联往来核对，并由第二人交叉复核。\n- BD+5：财务控制总监签批试算平衡表并发布管理层预算差异报告。\n\n## 二、审计底稿留存\n- 所有签批后的对账表、手工凭证附件及管理报表须按月归档留存不少于 7 年。",
           },
         },
       ],
@@ -455,7 +498,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Check each line item against the Travel & Expense Policy: verify receipt presence, lodging/meal caps, category accuracy, and potential duplicate charges. Output a structured checklist marking Pass, Flag, or Escalate with cited policy clauses.",
-          "zh-CN": "逐项核对报销明细与差旅报销制度：检查发票完整性、住宿与餐饮上限、费用科目准确性及疑似重复报销。输出结构化预审结论，标注「通过」「需补充」或「升级审批」并引用制度条款。",
+          "zh-CN":
+            "逐项核对报销明细与差旅报销制度：检查发票完整性、住宿与餐饮上限、费用科目准确性及疑似重复报销。输出结构化预审结论，标注「通过」「需补充」或「升级审批」并引用制度条款。",
         },
       },
       {
@@ -467,7 +511,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Summarize budget vs. actual figures by cost center: highlight variances exceeding +/-10%, separate timing differences from structural overspend, preserve exact currency figures, and list 3 concrete actions for the next close.",
-          "zh-CN": "按成本中心汇总预算与实际差异：重点标出偏差超过 ±10% 的科目，区分时间性差异与结构性超支，精确保留货币金额，并给出下月关账前的 3 项具体管控建议。",
+          "zh-CN":
+            "按成本中心汇总预算与实际差异：重点标出偏差超过 ±10% 的科目，区分时间性差异与结构性超支，精确保留货币金额，并给出下月关账前的 3 项具体管控建议。",
         },
       },
       {
@@ -479,7 +524,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Produce a close-readiness report grouped into Completed Tasks, Open Reconciliations (with owners and age), Pending Accruals, and Audit Risks. Flag any blocker older than 48 hours.",
-          "zh-CN": "按已完成事项、未完成对账（含责任人与挂账天数）、待确认预提、审计风险四个部分输出关账进度摘要，对超过 48 小时的阻塞项重点标红提示。",
+          "zh-CN":
+            "按已完成事项、未完成对账（含责任人与挂账天数）、待确认预提、审计风险四个部分输出关账进度摘要，对超过 48 小时的阻塞项重点标红提示。",
         },
       },
     ],
@@ -495,13 +541,22 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Organizes Production, Quality Assurance, Supply Chain, and EHS teams with a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) for safety, quality, and supplier SOPs, CAPA & supplier-audit skills, and purchase approvals.",
-      "zh-CN": "配置生产制造、质量保证、供应链与 EHS 部门架构，建立受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含安全生产、质量异常与来料检验 SOP）、8D/CAPA 分析与供应商评审技能及采购审批模板。",
+      "zh-CN":
+        "配置生产制造、质量保证、供应链与 EHS 部门架构，建立受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含安全生产、质量异常与来料检验 SOP）、8D/CAPA 分析与供应商评审技能及采购审批模板。",
     },
-    audience: { en: "Factories, hardware makers & supply chain ops", "zh-CN": "制造工厂、硬件研发生产与供应链运营团队" },
+    audience: {
+      en: "Factories, hardware makers & supply chain ops",
+      "zh-CN": "制造工厂、硬件研发生产与供应链运营团队",
+    },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "mfg-ops", code: "MFG", name: { en: "Plant Operations", "zh-CN": "生产制造中心" } },
-      { key: "mfg-prod", code: "PROD", parentKey: "mfg-ops", name: { en: "Production & Maintenance", "zh-CN": "生产与设备维护" } },
+      {
+        key: "mfg-prod",
+        code: "PROD",
+        parentKey: "mfg-ops",
+        name: { en: "Production & Maintenance", "zh-CN": "生产与设备维护" },
+      },
       { key: "mfg-qa", code: "QA", name: { en: "Quality Assurance", "zh-CN": "质量保证部" } },
       { key: "mfg-scm", code: "SCM", name: { en: "Supply Chain & Procurement", "zh-CN": "供应链与采购部" } },
       { key: "mfg-ehs", code: "EHS", name: { en: "EHS & Plant Safety", "zh-CN": "EHS 安全环保部" } },
@@ -510,13 +565,19 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "plant-manager",
         name: { en: "Plant Manager", "zh-CN": "工厂厂长" },
-        description: { en: "Approves production line maintenance, shift changes, and plant spend.", "zh-CN": "负责产线维护、排班变更及工厂日常采购审批。" },
+        description: {
+          en: "Approves production line maintenance, shift changes, and plant spend.",
+          "zh-CN": "负责产线维护、排班变更及工厂日常采购审批。",
+        },
         approvalLimit: { amount: 20000, currency: "USD" },
       },
       {
         key: "quality-release-lead",
         name: { en: "Quality Release Authority", "zh-CN": "质量放行负责人" },
-        description: { en: "Signs off non-conformance dispositions, CAPA closures, and supplier audits.", "zh-CN": "负责不合格品处置、CAPA 闭环与供应商质量审核签批。" },
+        description: {
+          en: "Signs off non-conformance dispositions, CAPA closures, and supplier audits.",
+          "zh-CN": "负责不合格品处置、CAPA 闭环与供应商质量审核签批。",
+        },
       },
     ],
     policiesDrive: {
@@ -532,7 +593,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Non-Conformance & CAPA Escalation SOP\n\n## 1. Containment & Quarantine\n- Immediate containment and red-tag quarantine within 4 hours for any critical defect affecting safety, regulatory compliance, or customer shipment.\n- Record lot number, machine ID, shift, and suspect quantity before moving material to the MRB cage.\n\n## 2. Root Cause & Corrective Action\n- Submit D1–D3 containment summary within 24 hours and full 5-Why / 8D root-cause plan within 5 business days.\n- Verify corrective-action effectiveness across 3 consecutive production lots before closing CAPA.\n\n## 3. Release Authority\n- Only Quality Release Authority may lift a production lot hold or approve rework/concession dispositions.",
-            "zh-CN": "# 不合格品与 CAPA 异常升级规范\n\n## 一、现场围堵与隔离\n- 涉及客户安全、法规合规或重大交付缺陷的异常须在 4 小时内完成现场围堵与红牌隔离。\n- 物料转入不合格品隔离区（MRB）前须完整登记批次号、机台号、班次与可疑数量。\n\n## 二、根因分析与纠正闭环\n- 24 小时内提交 D1–D3 围堵报告，5 个工作日内提交完整 5-Why / 8D 根因分析与永久纠正计划。\n- 须连续跟踪 3 个生产批次验证有效性后方可关闭 CAPA。\n\n## 三、放行权限\n- 批次冻结解除及返工/让步接收处置必须由质量放行负责人书面签批。",
+            "zh-CN":
+              "# 不合格品与 CAPA 异常升级规范\n\n## 一、现场围堵与隔离\n- 涉及客户安全、法规合规或重大交付缺陷的异常须在 4 小时内完成现场围堵与红牌隔离。\n- 物料转入不合格品隔离区（MRB）前须完整登记批次号、机台号、班次与可疑数量。\n\n## 二、根因分析与纠正闭环\n- 24 小时内提交 D1–D3 围堵报告，5 个工作日内提交完整 5-Why / 8D 根因分析与永久纠正计划。\n- 须连续跟踪 3 个生产批次验证有效性后方可关闭 CAPA。\n\n## 三、放行权限\n- 批次冻结解除及返工/让步接收处置必须由质量放行负责人书面签批。",
           },
         },
         {
@@ -544,7 +606,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Shop-Floor EHS & Lockout-Tagout Policy\n\n## 1. Life-Saving Controls\n- Zero equipment servicing, clearing, or calibration without physical Lockout-Tagout (LOTO) and zero-energy verification.\n- Mandatory PPE (safety glasses, steel-toe footwear, hearing protection) applies in all marked production and warehouse aisles.\n- Hot-work, confined-space, and working-at-height tasks require a signed daily EHS permit.\n\n## 2. Near-Miss & Stop-Work Right\n- Every worker has unconditional authority to stop an unsafe operation without penalty.\n- Log every safety near-miss within the same shift so corrective checks complete before shift handover.",
-            "zh-CN": "# 车间 EHS 安全与上锁挂牌制度\n\n## 一、生命红线管控\n- 严禁在未执行物理上锁挂牌（LOTO）与零能量验证的情况下开展设备检维修、清障或校准作业。\n- 进入标示产线与仓储通道须全程规范佩戴安全眼镜、防砸劳保鞋及听力防护用品。\n- 动火、受限空间及高处作业必须办理当日书面 EHS 作业许可证。\n\n## 二、未遂上报与停工权\n- 每位员工均享有发现安全隐患时无条件叫停作业的权利。\n- 所有安全未遂事件须在当班内完成登记，确保交接班前落实排查整改。",
+            "zh-CN":
+              "# 车间 EHS 安全与上锁挂牌制度\n\n## 一、生命红线管控\n- 严禁在未执行物理上锁挂牌（LOTO）与零能量验证的情况下开展设备检维修、清障或校准作业。\n- 进入标示产线与仓储通道须全程规范佩戴安全眼镜、防砸劳保鞋及听力防护用品。\n- 动火、受限空间及高处作业必须办理当日书面 EHS 作业许可证。\n\n## 二、未遂上报与停工权\n- 每位员工均享有发现安全隐患时无条件叫停作业的权利。\n- 所有安全未遂事件须在当班内完成登记，确保交接班前落实排查整改。",
           },
         },
         {
@@ -556,7 +619,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Supplier Quality & Incoming Inspection Standard\n\n## 1. Incoming Inspection & First-Article\n- Inspect critical components per ISO 2859-1 AQL 0.65 (major) / 2.5 (minor); require Certificate of Analysis (CoA) on every batch.\n- Engineering or tooling changes at a supplier require written First-Article Inspection (FAI) approval prior to mass shipment.\n\n## 2. Quarterly Scorecard & Escalation\n- Target benchmarks: On-Time In-Full (OTIF) >= 96% and incoming defect rate <= 500 PPM.\n- Issue a formal Supplier Corrective Action Request (SCAR) whenever a lot is rejected or two consecutive months fall below target.",
-            "zh-CN": "# 供应商质量与来料检验规范\n\n## 一、来料检验与首件确认\n- 关键物料按 ISO 2859-1 标准执行 AQL 0.65（重缺陷）/ 2.5（轻缺陷）抽检，每批次须附出厂检验报告（CoA）。\n- 供应商涉及工艺、材料或模具变更时，量产发货前必须通过首件检验（FAI）书面批准。\n\n## 二、季度考核与整改触发\n- 考核基线：准时足额交付率（OTIF）>= 96%，来料不良率 <= 500 PPM。\n- 出现整批退货或连续两月未达基线时，由质量部正式签发供应商纠正措施要求（SCAR）。",
+            "zh-CN":
+              "# 供应商质量与来料检验规范\n\n## 一、来料检验与首件确认\n- 关键物料按 ISO 2859-1 标准执行 AQL 0.65（重缺陷）/ 2.5（轻缺陷）抽检，每批次须附出厂检验报告（CoA）。\n- 供应商涉及工艺、材料或模具变更时，量产发货前必须通过首件检验（FAI）书面批准。\n\n## 二、季度考核与整改触发\n- 考核基线：准时足额交付率（OTIF）>= 96%，来料不良率 <= 500 PPM。\n- 出现整批退货或连续两月未达基线时，由质量部正式签发供应商纠正措施要求（SCAR）。",
           },
         },
       ],
@@ -571,7 +635,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Structure the defect notes into D1 Team, D2 Problem Description (with lot numbers and defect rates), D3 Containment Actions, D4 Root Cause, D5 Permanent Corrective Actions, D6 Verification Plan, D7 Preventive Updates, and D8 Closure Criteria. Flag any missing lot numbers or verification evidence.",
-          "zh-CN": "将现场异常记录整理为标准 8D 结构：D1 团队、D2 问题描述（含批次号与不良率）、D3 围堵措施、D4 根本原因、D5 永久纠正措施、D6 效果验证、D7 预防再发、D8 关闭标准。若缺少批次信息或验证证据需明确提示。",
+          "zh-CN":
+            "将现场异常记录整理为标准 8D 结构：D1 团队、D2 问题描述（含批次号与不良率）、D3 围堵措施、D4 根本原因、D5 永久纠正措施、D6 效果验证、D7 预防再发、D8 关闭标准。若缺少批次信息或验证证据需明确提示。",
         },
       },
       {
@@ -583,7 +648,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Summarize supplier metrics covering On-Time In-Full (OTIF), incoming defect PPM, lead-time drift, and single-source bottlenecks. Rank suppliers needing immediate corrective action plans.",
-          "zh-CN": "从准时足额交付率（OTIF）、来料不良率（PPM）、交期波动及单一来源风险四个维度生成供应商评审简报，并按优先级列出需启动整改的供应商清单。",
+          "zh-CN":
+            "从准时足额交付率（OTIF）、来料不良率（PPM）、交期波动及单一来源风险四个维度生成供应商评审简报，并按优先级列出需启动整改的供应商清单。",
         },
       },
     ],
@@ -599,14 +665,25 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Creates Product, Engineering, Infrastructure/SRE, and Security teams, sets up a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) for incident response, secure SDLC, and RFC governance, and adds RFC, postmortem, and release-note skills.",
-      "zh-CN": "预置产品、研发、基础架构/SRE 与安全部门，建立受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含应急响应、安全研发与 RFC 决策治理规范），并配备技术 RFC 评审、故障复盘与版本发布说明技能。",
+      "zh-CN":
+        "预置产品、研发、基础架构/SRE 与安全部门，建立受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含应急响应、安全研发与 RFC 决策治理规范），并配备技术 RFC 评审、故障复盘与版本发布说明技能。",
     },
     audience: { en: "Software R&D, SaaS & product organizations", "zh-CN": "软件研发、SaaS 与互联网产品团队" },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "eng-root", code: "ENG", name: { en: "Engineering", "zh-CN": "研发中心" } },
-      { key: "eng-platform", code: "PLAT", parentKey: "eng-root", name: { en: "Platform & SRE", "zh-CN": "基础架构与 SRE" } },
-      { key: "eng-app", code: "APP", parentKey: "eng-root", name: { en: "Application Engineering", "zh-CN": "应用研发部" } },
+      {
+        key: "eng-platform",
+        code: "PLAT",
+        parentKey: "eng-root",
+        name: { en: "Platform & SRE", "zh-CN": "基础架构与 SRE" },
+      },
+      {
+        key: "eng-app",
+        code: "APP",
+        parentKey: "eng-root",
+        name: { en: "Application Engineering", "zh-CN": "应用研发部" },
+      },
       { key: "eng-prod", code: "PM", name: { en: "Product & Design", "zh-CN": "产品与设计部" } },
       { key: "eng-sec", code: "SEC", name: { en: "Security & Privacy", "zh-CN": "安全与隐私合规部" } },
     ],
@@ -614,13 +691,19 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "eng-manager",
         name: { en: "Engineering Manager", "zh-CN": "研发经理" },
-        description: { en: "Approves tooling purchases, training, and team leave.", "zh-CN": "负责研发工具采购、培训费用与团队请假审批。" },
+        description: {
+          en: "Approves tooling purchases, training, and team leave.",
+          "zh-CN": "负责研发工具采购、培训费用与团队请假审批。",
+        },
         approvalLimit: { amount: 5000, currency: "USD" },
       },
       {
         key: "security-reviewer",
         name: { en: "Security Reviewer", "zh-CN": "安全评审负责人" },
-        description: { en: "Signs off architecture changes handling sensitive data or third-party vendors.", "zh-CN": "负责涉敏架构变更与第三方接入的安全评审。" },
+        description: {
+          en: "Signs off architecture changes handling sensitive data or third-party vendors.",
+          "zh-CN": "负责涉敏架构变更与第三方接入的安全评审。",
+        },
       },
     ],
     policiesDrive: {
@@ -629,26 +712,34 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       documents: [
         {
           key: "incident-response-policy",
-          title: { en: "Production Incident Response & Postmortem Policy", "zh-CN": "生产故障应急响应与无指责复盘制度" },
+          title: {
+            en: "Production Incident Response & Postmortem Policy",
+            "zh-CN": "生产故障应急响应与无指责复盘制度",
+          },
           summary: {
             en: "Severity definitions (SEV1–SEV3), Incident Commander roles, update cadence, and blameless postmortems.",
             "zh-CN": "故障定级标准（SEV1–SEV3）、指挥官职责、通报节奏与无指责复盘要求。",
           },
           body: {
             en: "# Production Incident Response & Postmortem Policy\n\n## 1. Severity Tiers & Response SLAs\n- **SEV1 (Critical)**: Customer-wide outage, data loss risk, or active security event — acknowledge within 15 minutes; update stakeholders every 30 minutes.\n- **SEV2 (Major)**: Degraded core workflow without workaround — acknowledge within 30 minutes; update every 2 hours.\n- **SEV3 (Minor)**: Localized defect with workaround — triage within 1 business day.\n\n## 2. Command & Safe Mitigation\n- Appoint an Incident Commander (IC) and Communications Lead immediately for SEV1/SEV2.\n- Prioritize customer recovery (feature-flag kill switch or rollback) before deep forensic debugging; production hotfixes require peer review or immediate post-merge audit.\n\n## 3. Blameless Postmortem\n- Publish a blameless postmortem within 3 business days with root cause, timeline (UTC), and owner-assigned preventive actions.",
-            "zh-CN": "# 生产故障应急响应与无指责复盘制度\n\n## 一、故障定级与响应时效\n- **SEV1（严重）**：核心服务大面积中断、数据风险或安全事件 —— 15 分钟内响应，每 30 分钟通报一次进展。\n- **SEV2（高优）**：核心链路受损且无绕行方案 —— 30 分钟内响应，每 2 小时同步一次进展。\n- **SEV3（一般）**：局部异常且有临时规避方式 —— 1 个工作日内定级排期。\n\n## 二、应急指挥与止损优先\n- SEV1/SEV2 发生后立即指定故障指挥官（IC）与对外通报负责人。\n- 优先通过特性开关降级或版本回滚恢复业务，再深入定位根因；生产热修复须经同行评审或在紧急合入后立即补审。\n\n## 三、无指责复盘机制\n- 故障恢复后 3 个工作日内完成无指责复盘文档，聚焦系统与流程改进并明确改进责任人与完成期限。",
+            "zh-CN":
+              "# 生产故障应急响应与无指责复盘制度\n\n## 一、故障定级与响应时效\n- **SEV1（严重）**：核心服务大面积中断、数据风险或安全事件 —— 15 分钟内响应，每 30 分钟通报一次进展。\n- **SEV2（高优）**：核心链路受损且无绕行方案 —— 30 分钟内响应，每 2 小时同步一次进展。\n- **SEV3（一般）**：局部异常且有临时规避方式 —— 1 个工作日内定级排期。\n\n## 二、应急指挥与止损优先\n- SEV1/SEV2 发生后立即指定故障指挥官（IC）与对外通报负责人。\n- 优先通过特性开关降级或版本回滚恢复业务，再深入定位根因；生产热修复须经同行评审或在紧急合入后立即补审。\n\n## 三、无指责复盘机制\n- 故障恢复后 3 个工作日内完成无指责复盘文档，聚焦系统与流程改进并明确改进责任人与完成期限。",
           },
         },
         {
           key: "secure-sdlc-guide",
-          title: { en: "Information Security, Secure SDLC & Secrets Policy", "zh-CN": "信息安全、安全研发与密钥管理规范" },
+          title: {
+            en: "Information Security, Secure SDLC & Secrets Policy",
+            "zh-CN": "信息安全、安全研发与密钥管理规范",
+          },
           summary: {
             en: "Zero committed secrets, least-privilege production access, dependency license checks, and patch SLAs.",
             "zh-CN": "严禁密钥入库、最小权限生产访问、开源许可证合规与漏洞修复时效。",
           },
           body: {
             en: "# Information Security, Secure SDLC & Secrets Policy\n\n## 1. Secrets & Credentials\n- Never commit API keys, private certificates, tokens, or customer records into source control, logs, or tickets.\n- Rotate leaked credentials immediately and store deployment secrets only in approved secret managers.\n\n## 2. Dependencies & Code Controls\n- Every production change requires automated CI checks plus at least one qualified peer review.\n- New third-party libraries require license verification and vulnerability scanning prior to release.\n\n## 3. Production Access & Vulnerability SLAs\n- Production data access is time-bound, auditable, and strictly least-privilege.\n- Patch Critical CVEs within 72 hours and High CVEs within 14 days.",
-            "zh-CN": "# 信息安全、安全研发与密钥管理规范\n\n## 一、密钥与敏感数据红线\n- 严禁将 API 密钥、私钥证书、令牌或客户真实数据提交至代码仓库、日志或工单系统。\n- 发现凭据泄露须立即轮换吊销，所有生产密钥统一托管于受控密钥服务。\n\n## 二、依赖与代码门禁\n- 所有进入生产环境的变更须通过自动化 CI 校验与至少一位合格同行评审。\n- 引入第三方开源依赖须提前通过许可证合规与安全漏洞扫描。\n\n## 三、生产访问与漏洞修复时效\n- 生产环境访问遵循最小权限、限时申请与全程审计留痕原则。\n- 严重漏洞（Critical）须在 72 小时内修复，高危漏洞（High）须在 14 天内修复。",
+            "zh-CN":
+              "# 信息安全、安全研发与密钥管理规范\n\n## 一、密钥与敏感数据红线\n- 严禁将 API 密钥、私钥证书、令牌或客户真实数据提交至代码仓库、日志或工单系统。\n- 发现凭据泄露须立即轮换吊销，所有生产密钥统一托管于受控密钥服务。\n\n## 二、依赖与代码门禁\n- 所有进入生产环境的变更须通过自动化 CI 校验与至少一位合格同行评审。\n- 引入第三方开源依赖须提前通过许可证合规与安全漏洞扫描。\n\n## 三、生产访问与漏洞修复时效\n- 生产环境访问遵循最小权限、限时申请与全程审计留痕原则。\n- 严重漏洞（Critical）须在 72 小时内修复，高危漏洞（High）须在 14 天内修复。",
           },
         },
         {
@@ -660,7 +751,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Decision & RFC Governance Guide\n\n## 1. When an RFC Is Required\nWrite a concise RFC before coding whenever a change introduces a new public API contract, destructive data migration, cross-module architecture shift, security boundary change, or third-party vendor dependency.\n\n## 2. Async Review & DRI Ownership\n- Every RFC names one Directly Responsible Individual (DRI) who collects feedback and makes the final call.\n- Allow an async review window of 72 business hours so distributed engineers can review without synchronous bottleneck meetings.\n- Record alternatives considered, explicit non-goals, and operational cost.\n\n## 3. Rollout & Rollback Gate\n- Every approved RFC must include a progressive rollout plan, observability metrics, and a tested rollback path.",
-            "zh-CN": "# 技术决策与 RFC 评审治理规范\n\n## 一、须提交 RFC 的场景\n凡涉及新增公开 API 契约、数据结构重大变更、跨模块架构调整、权限安全边界变更或引入第三方核心组件，均须在编码前提交精炼 RFC。\n\n## 二、异步评审与 DRI 决策制\n- 每篇 RFC 明确一位直接责任人（DRI），负责汇总意见并做出最终技术决策。\n- 默认开放 72 小时异步评审窗口，确保跨时区研发充分参与且避免低效拉会。\n- 文档须明确列出备选方案权衡、显式非目标（Non-Goals）及运维成本。\n\n## 三、灰度发布与回滚门禁\n- 通过评审的 RFC 必须附带分阶段灰度计划、关键监控指标与可验证的回滚方案。",
+            "zh-CN":
+              "# 技术决策与 RFC 评审治理规范\n\n## 一、须提交 RFC 的场景\n凡涉及新增公开 API 契约、数据结构重大变更、跨模块架构调整、权限安全边界变更或引入第三方核心组件，均须在编码前提交精炼 RFC。\n\n## 二、异步评审与 DRI 决策制\n- 每篇 RFC 明确一位直接责任人（DRI），负责汇总意见并做出最终技术决策。\n- 默认开放 72 小时异步评审窗口，确保跨时区研发充分参与且避免低效拉会。\n- 文档须明确列出备选方案权衡、显式非目标（Non-Goals）及运维成本。\n\n## 三、灰度发布与回滚门禁\n- 通过评审的 RFC 必须附带分阶段灰度计划、关键监控指标与可验证的回滚方案。",
           },
         },
       ],
@@ -675,7 +767,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Write a blameless postmortem with: Customer Impact & Duration, Chronological Timeline (UTC), Root Cause & Contributing Factors, What Went Well, What Went Poorly, and Action Items (owner, priority, target date). Focus on system gaps rather than blaming individuals.",
-          "zh-CN": "撰写无指责故障复盘报告，包含：影响范围与持续时长、时间线、根本原因与诱因、做得好的方面、待改进项以及行动计划（明确责任人、优先级与完成时间）。聚焦系统机制改进，不指责个人。",
+          "zh-CN":
+            "撰写无指责故障复盘报告，包含：影响范围与持续时长、时间线、根本原因与诱因、做得好的方面、待改进项以及行动计划（明确责任人、优先级与完成时间）。聚焦系统机制改进，不指责个人。",
         },
       },
       {
@@ -687,7 +780,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Review the technical proposal across five dimensions: Problem Clarity & Non-Goals, Data Model & Migration Safety, Security & Authorization Boundaries, Failure Modes & Rollback Plan, and Operational Cost. List concrete questions grouped by Blocking vs. Advisory.",
-          "zh-CN": "从五个维度评审技术方案：问题定义与非目标、数据模型与迁移安全性、权限与安全边界、故障模式与回滚方案、运维成本。将问题区分为「阻塞项」与「建议项」输出。",
+          "zh-CN":
+            "从五个维度评审技术方案：问题定义与非目标、数据模型与迁移安全性、权限与安全边界、故障模式与回滚方案、运维成本。将问题区分为「阻塞项」与「建议项」输出。",
         },
       },
       {
@@ -699,7 +793,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Group changes into Highlights, Improvements, Fixes, and Breaking/Admin Actions. Write in plain user-facing language explaining customer benefit rather than internal code symbols.",
-          "zh-CN": "按核心亮点、体验优化、问题修复、管理员注意事项四类整理版本更新说明，使用面向最终用户的平实语言说明价值，避免直接暴露内部代码符号。",
+          "zh-CN":
+            "按核心亮点、体验优化、问题修复、管理员注意事项四类整理版本更新说明，使用面向最终用户的平实语言说明价值，避免直接暴露内部代码符号。",
         },
       },
     ],
@@ -715,7 +810,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Sets up Sales, Solutions Engineering, Customer Success, and Support teams, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with discount, SLA, and CRM hygiene rules, deal-review and QBR skills, and contract/trip approvals.",
-      "zh-CN": "建立销售、售前解决方案、客户成功与技术支持部门，预置受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含报价折扣、SLA 与 CRM 运营规范）、商机复盘与客户季度复盘技能，以及合同与差旅审批。",
+      "zh-CN":
+        "建立销售、售前解决方案、客户成功与技术支持部门，预置受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含报价折扣、SLA 与 CRM 运营规范）、商机复盘与客户季度复盘技能，以及合同与差旅审批。",
     },
     audience: { en: "Revenue, B2B sales & customer support teams", "zh-CN": "B2B 销售、售前及客户成功团队" },
     defaultComponents: ALL_COMPONENTS,
@@ -729,13 +825,19 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "sales-director",
         name: { en: "Sales Director", "zh-CN": "销售总监" },
-        description: { en: "Approves non-standard quotes, customer travel, and commercial terms.", "zh-CN": "负责非标报价折扣、客户拜访差旅及商务条款审批。" },
+        description: {
+          en: "Approves non-standard quotes, customer travel, and commercial terms.",
+          "zh-CN": "负责非标报价折扣、客户拜访差旅及商务条款审批。",
+        },
         approvalLimit: { amount: 25000, currency: "USD" },
       },
       {
         key: "deal-desk-owner",
         name: { en: "Deal Desk & Renewal Lead", "zh-CN": "交易支持与续约负责人" },
-        description: { en: "Validates order forms, multi-year pricing, and renewal schedules.", "zh-CN": "负责订单合规校验、多年期报价与续约排期审核。" },
+        description: {
+          en: "Validates order forms, multi-year pricing, and renewal schedules.",
+          "zh-CN": "负责订单合规校验、多年期报价与续约排期审核。",
+        },
       },
     ],
     policiesDrive: {
@@ -751,7 +853,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Pricing, Discount & Deal Desk Approval Policy\n\n## 1. Discount Authority Tiers\n- 0%–10% discount on standard annual plans: Account Executive self-service using published price list.\n- 11%–20% discount or Net-60 payment terms: Sales Director written approval prior to quote dispatch.\n- Above 20% discount, multi-year price locks, or custom SLA/opt-out clauses: Deal Desk + Legal & Finance contract review.\n\n## 2. Quote Integrity\n- Never commit custom product roadmap dates in order forms without Product & Engineering written sign-off.\n- Renewal quotes issue at least 60 days prior to contract anniversary.",
-            "zh-CN": "# 报价、折扣与交易支持审批规范\n\n## 一、折扣审批权限分档\n- 标准年付方案 0%–10% 折扣：客户经理可按公示价目表自主报价。\n- 11%–20% 折扣或 60 天账期：发送正式报价前须获销售总监书面审批。\n- 超过 20% 折扣、跨年锁价或定制 SLA/解约条款：须提交交易支持并经法务与财务合同评审。\n\n## 二、报价合规底线\n- 未经产品与研发书面确认，严禁在订单中承诺未发布功能的具体交付日期。\n- 续约报价须在合同到期前至少 60 天正式发出。",
+            "zh-CN":
+              "# 报价、折扣与交易支持审批规范\n\n## 一、折扣审批权限分档\n- 标准年付方案 0%–10% 折扣：客户经理可按公示价目表自主报价。\n- 11%–20% 折扣或 60 天账期：发送正式报价前须获销售总监书面审批。\n- 超过 20% 折扣、跨年锁价或定制 SLA/解约条款：须提交交易支持并经法务与财务合同评审。\n\n## 二、报价合规底线\n- 未经产品与研发书面确认，严禁在订单中承诺未发布功能的具体交付日期。\n- 续约报价须在合同到期前至少 60 天正式发出。",
           },
         },
         {
@@ -763,7 +866,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Customer Support SLA & Escalation Playbook\n\n## 1. Response & Update Targets\n- **P1 (Production Down)**: 1-hour first response, 4-hour status cadence until mitigated.\n- **P2 (Major Degradation)**: 4-hour first response, daily update.\n- **P3/P4 (Questions & Enhancements)**: 1 business day first response.\n\n## 2. Engineering Escalation Packet\n- Every escalation to Engineering must include affected tenant ID, exact timestamps, reproduction steps, expected vs. actual behavior, and business impact.\n- Notify Customer Success Manager immediately on any P1 affecting a strategic renewal account.",
-            "zh-CN": "# 客户支持 SLA 与升级响应手册\n\n## 一、响应与同步时效目标\n- **P1（核心生产中断）**：1 小时内首响，每 4 小时同步进展直至恢复。\n- **P2（主要功能受损）**：4 小时内首响，每日同步处理状态。\n- **P3/P4（咨询与优化建议）**：1 个工作日内响应。\n\n## 二、转交研发资料包要求\n- 升级至研发的工单须完整附带受影响租户 ID、精确时间点、复现步骤、预期与实际表现及业务影响。\n- 涉及重点续约客户的 P1 事件须同步通知对应客户成功经理（CSM）。",
+            "zh-CN":
+              "# 客户支持 SLA 与升级响应手册\n\n## 一、响应与同步时效目标\n- **P1（核心生产中断）**：1 小时内首响，每 4 小时同步进展直至恢复。\n- **P2（主要功能受损）**：4 小时内首响，每日同步处理状态。\n- **P3/P4（咨询与优化建议）**：1 个工作日内响应。\n\n## 二、转交研发资料包要求\n- 升级至研发的工单须完整附带受影响租户 ID、精确时间点、复现步骤、预期与实际表现及业务影响。\n- 涉及重点续约客户的 P1 事件须同步通知对应客户成功经理（CSM）。",
           },
         },
         {
@@ -775,7 +879,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Customer Data & CRM Hygiene Standard\n\n## 1. Pipeline Hygiene & Handoffs\n- Update close dates, ARR, and next mutual action every Friday by 16:00 local time.\n- Closed-Won handoff to Customer Success occurs within 2 business days with signed order form, success goals, and executive sponsor listed.\n\n## 2. Privacy & Security\n- Obtain explicit consent before recording customer calls.\n- Never export raw customer contact lists to personal devices or unapproved spreadsheets.",
-            "zh-CN": "# 客户数据保护与 CRM 运营规范\n\n## 一、商机卫生与交付交接\n- 每周五 16:00 前须更新预计结单日、预计 ARR 及下一步双方行动计划。\n- 赢单后 2 个工作日内完成向客户成功团队的交接，附已签订单、客户成功目标及高层赞助人清单。\n\n## 二、隐私与名录安全\n- 录制客户沟通会议前须征得参会各方明确同意。\n- 严禁将客户完整通讯录导出至个人设备或未经授权的外部表格。",
+            "zh-CN":
+              "# 客户数据保护与 CRM 运营规范\n\n## 一、商机卫生与交付交接\n- 每周五 16:00 前须更新预计结单日、预计 ARR 及下一步双方行动计划。\n- 赢单后 2 个工作日内完成向客户成功团队的交接，附已签订单、客户成功目标及高层赞助人清单。\n\n## 二、隐私与名录安全\n- 录制客户沟通会议前须征得参会各方明确同意。\n- 严禁将客户完整通讯录导出至个人设备或未经授权的外部表格。",
           },
         },
       ],
@@ -790,7 +895,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Create an account brief covering: Adoption & Value Delivered, Open Support Risks, Executive Stakeholders, Renewal Date & Expansion Opportunities, and 30-Day Action Plan. Cite exact usage metrics and dates from the provided notes.",
-          "zh-CN": "生成客户季度复盘简报，包含：产品使用与价值成果、未决支持风险、关键决策人、续约节点与增购机会、未来 30 天行动计划。完整保留源材料中的数据与日期。",
+          "zh-CN":
+            "生成客户季度复盘简报，包含：产品使用与价值成果、未决支持风险、关键决策人、续约节点与增购机会、未来 30 天行动计划。完整保留源材料中的数据与日期。",
         },
       },
       {
@@ -802,7 +908,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Analyze the opportunity using Pain & Metrics, Economic Buyer, Decision Criteria & Process, Competition, Risks/Gaps, and Next Mutual Action with dates. Explicitly highlight missing qualification evidence.",
-          "zh-CN": "从核心痛点与量化指标、预算决策人、评估标准与流程、竞争态势、潜在缺口及下一步双方行动（含日期）六个维度评审商机，明确指出尚未验证的关键信息。",
+          "zh-CN":
+            "从核心痛点与量化指标、预算决策人、评估标准与流程、竞争态势、潜在缺口及下一步双方行动（含日期）六个维度评审商机，明确指出尚未验证的关键信息。",
         },
       },
     ],
@@ -818,13 +925,19 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Sets up People Operations, Recruiting, IT Workplace, and Facilities departments, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with leave, onboarding, and remote/hybrid handbooks, HR drafting skills, and leave/purchase approvals.",
-      "zh-CN": "预置人力资源、招聘、办公 IT 与行政设施部门，配置受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含休假、入职引导与远程混合办公手册）、岗位 JD 与入职计划技能及请假与采购审批。",
+      "zh-CN":
+        "预置人力资源、招聘、办公 IT 与行政设施部门，配置受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含休假、入职引导与远程混合办公手册）、岗位 JD 与入职计划技能及请假与采购审批。",
     },
     audience: { en: "HR, People Ops & workplace admin teams", "zh-CN": "人力资源、人才发展与行政办公团队" },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "hr-people", code: "HR", name: { en: "People Operations", "zh-CN": "人力资源部" } },
-      { key: "hr-recruiting", code: "TA", parentKey: "hr-people", name: { en: "Talent Acquisition", "zh-CN": "招聘与人才引进" } },
+      {
+        key: "hr-recruiting",
+        code: "TA",
+        parentKey: "hr-people",
+        name: { en: "Talent Acquisition", "zh-CN": "招聘与人才引进" },
+      },
       { key: "hr-admin-ops", code: "ADMIN", name: { en: "Workplace & Facilities", "zh-CN": "行政与办公环境" } },
       { key: "hr-it", code: "IT", name: { en: "Workplace IT", "zh-CN": "办公 IT 支持部" } },
     ],
@@ -832,12 +945,18 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "hrbp",
         name: { en: "HR Business Partner", "zh-CN": "人力资源业务伙伴（HRBP）" },
-        description: { en: "Reviews employee lifecycle requests, extended leave, and onboarding exceptions.", "zh-CN": "负责员工入转调离、特殊休假与入职例外审批。" },
+        description: {
+          en: "Reviews employee lifecycle requests, extended leave, and onboarding exceptions.",
+          "zh-CN": "负责员工入转调离、特殊休假与入职例外审批。",
+        },
       },
       {
         key: "workplace-admin-lead",
         name: { en: "Workplace Operations Lead", "zh-CN": "行政与设备负责人" },
-        description: { en: "Approves office supplies, IT hardware provisioning, and facilities requests.", "zh-CN": "负责办公物资、IT 设备领用与行政采购审批。" },
+        description: {
+          en: "Approves office supplies, IT hardware provisioning, and facilities requests.",
+          "zh-CN": "负责办公物资、IT 设备领用与行政采购审批。",
+        },
         approvalLimit: { amount: 10000, currency: "USD" },
       },
     ],
@@ -854,7 +973,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Leave, Holidays & Attendance Policy\n\n## 1. Planned Annual Leave\n- 1–3 business days: submit via Approvals at least 3 business days in advance.\n- 4+ consecutive business days: submit at least 10 business days ahead with a written handover note and backup owner.\n\n## 2. Sick, Parental & Compassionate Leave\n- Sick leave: notify your manager on the same morning and record in Approvals upon return; medical note required for absences exceeding 3 consecutive days.\n- Parental and compassionate leave follow local statutory entitlements or enhanced company schedules via HRBP.\n\n## 3. Public Holidays\n- Members observe public holidays of their primary work jurisdiction.",
-            "zh-CN": "# 员工休假与考勤管理制度\n\n## 一、计划年假申请\n- 1–3 个工作日年假：至少提前 3 个工作日通过审批中心提交。\n- 4 个及以上连续工作日休假：至少提前 10 个工作日提交，并附书面交接清单与代理负责人。\n\n## 二、病假、育儿假与丧假\n- 病假须于当日上午通知直属主管，返岗后补交审批；连续病假超过 3 天须提供医院证明。\n- 育儿假、产假及丧假按当地法定标准及公司补充福利由 HRBP 协助办理。\n\n## 三、法定节假日\n- 成员按主要工作所在地的法定公共假期休假。",
+            "zh-CN":
+              "# 员工休假与考勤管理制度\n\n## 一、计划年假申请\n- 1–3 个工作日年假：至少提前 3 个工作日通过审批中心提交。\n- 4 个及以上连续工作日休假：至少提前 10 个工作日提交，并附书面交接清单与代理负责人。\n\n## 二、病假、育儿假与丧假\n- 病假须于当日上午通知直属主管，返岗后补交审批；连续病假超过 3 天须提供医院证明。\n- 育儿假、产假及丧假按当地法定标准及公司补充福利由 HRBP 协助办理。\n\n## 三、法定节假日\n- 成员按主要工作所在地的法定公共假期休假。",
           },
         },
         {
@@ -866,7 +986,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# New Hire 30-60-90 Onboarding Guide\n\n## Pre-Boarding (T-5 Days)\n- Workplace IT ships laptop and prepares workspace account; manager assigns an onboarding buddy and drafts the 30-60-90 plan.\n\n## Day 1 to Day 30 (Learn & Connect)\n- Activate workspace account, complete directory profile, read core Policies Drive handbooks, and complete security training.\n- Ship one bounded first deliverable and hold a Day-30 feedback check-in.\n\n## Day 60 to Day 90 (Own & Deliver)\n- Take ownership of recurring team workflows, complete probation milestone review at Day 90, and agree on a 6-month growth plan.",
-            "zh-CN": "# 新员工 30-60-90 天入职引导规范\n\n## 入职前准备（T-5 工作日）\n- 办公 IT 完成电脑配置与账号创建；主管指定入职导师并起草 30-60-90 天计划。\n\n## 第 1 至 30 天（融入与熟悉）\n- 完成账号激活与通讯录资料完善，通读制度库核心规范并完成信息安全培训。\n- 独立交付首个明确边界的任务，并完成第 30 天主管反馈沟通。\n\n## 第 60 至 90 天（独立负责与转正评估）\n- 承接团队常规职责模块，在第 90 天完成试用期目标评估并确认未来半年发展计划。",
+            "zh-CN":
+              "# 新员工 30-60-90 天入职引导规范\n\n## 入职前准备（T-5 工作日）\n- 办公 IT 完成电脑配置与账号创建；主管指定入职导师并起草 30-60-90 天计划。\n\n## 第 1 至 30 天（融入与熟悉）\n- 完成账号激活与通讯录资料完善，通读制度库核心规范并完成信息安全培训。\n- 独立交付首个明确边界的任务，并完成第 30 天主管反馈沟通。\n\n## 第 60 至 90 天（独立负责与转正评估）\n- 承接团队常规职责模块，在第 90 天完成试用期目标评估并确认未来半年发展计划。",
           },
         },
         {
@@ -878,7 +999,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Remote & Hybrid Work Handbook\n\n## 1. Work Modes & Ergonomics\n- Hybrid teams coordinate anchor office days quarterly; remote members receive a one-time $600 home-office ergonomic setup allowance via Expense Approval.\n\n## 2. Inclusive Hybrid Meetings\n- Whenever one attendee is remote, every participant joins with a dedicated audio/video link and captures notes in a shared doc so no corridor decisions get lost.\n\n## 3. Equipment Stewardship\n- Company laptops and monitors remain company assets tracked by Workplace IT and are returned via prepaid courier upon offboarding.",
-            "zh-CN": "# 远程与混合办公管理手册\n\n## 一、办公模式与人体工学支持\n- 混合办公团队按季度约定线下协同日；全远程成员可通过费用审批申请一次性 3,500 元居家办公人体工学津贴。\n\n## 二、平等包容的混合会议\n- 只要有一位参会者远程接入，所有参会者均应使用清晰音视频接入并在共享文档同步纪要，避免线下口头决策遗漏。\n\n## 三、设备资产管理\n- 公司配发的笔记本电脑与显示器由办公 IT 登记建账，离职时通过公司预付快递统一回收。",
+            "zh-CN":
+              "# 远程与混合办公管理手册\n\n## 一、办公模式与人体工学支持\n- 混合办公团队按季度约定线下协同日；全远程成员可通过费用审批申请一次性 3,500 元居家办公人体工学津贴。\n\n## 二、平等包容的混合会议\n- 只要有一位参会者远程接入，所有参会者均应使用清晰音视频接入并在共享文档同步纪要，避免线下口头决策遗漏。\n\n## 三、设备资产管理\n- 公司配发的笔记本电脑与显示器由办公 IT 登记建账，离职时通过公司预付快递统一回收。",
           },
         },
       ],
@@ -893,7 +1015,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Draft a clear, bias-free job description with: Role Mission, Key Outcomes in the First 6 Months, Core Requirements (strictly essential skills), Nice-to-Have Skills, and Team Context. Keep language direct and avoid unnecessary jargon.",
-          "zh-CN": "起草清晰、客观且无偏见的岗位描述，包含：岗位使命、入职前 6 个月核心产出、必备条件（仅列真正必需项）、加分项及团队背景，表述简洁务实。",
+          "zh-CN":
+            "起草清晰、客观且无偏见的岗位描述，包含：岗位使命、入职前 6 个月核心产出、必备条件（仅列真正必需项）、加分项及团队背景，表述简洁务实。",
         },
       },
       {
@@ -905,7 +1028,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Build a structured 30-60-90 day onboarding plan listing key people to meet, policies/docs to read, measurable first milestones, and manager check-in dates.",
-          "zh-CN": "制定结构化的 30-60-90 天新员工入职计划，列出需拜访的关键协作者、必读制度文档、可衡量的首月/三月里程碑及主管定期回顾节点。",
+          "zh-CN":
+            "制定结构化的 30-60-90 天新员工入职计划，列出需拜访的关键协作者、必读制度文档、可衡量的首月/三月里程碑及主管定期回顾节点。",
         },
       },
     ],
@@ -921,7 +1045,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Creates Legal, Compliance & Privacy, and Strategic Procurement departments, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with contract, vendor-intake, and infosec rules, clause-review & RFP skills, and contract/purchase approvals.",
-      "zh-CN": "配置法务、合规隐私与战略采购部门，建立受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含合同审查红线、供应商准入与信息安全规范），配备条款风控摘要与招采比价技能及合同与采购审批流。",
+      "zh-CN":
+        "配置法务、合规隐私与战略采购部门，建立受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含合同审查红线、供应商准入与信息安全规范），配备条款风控摘要与招采比价技能及合同与采购审批流。",
     },
     audience: { en: "Legal counsel, procurement & GRC teams", "zh-CN": "法务合规、招采与内控治理团队" },
     defaultComponents: ALL_COMPONENTS,
@@ -934,12 +1059,18 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "legal-counsel",
         name: { en: "Legal Counsel", "zh-CN": "法务顾问" },
-        description: { en: "Reviews custom contract liability, IP, and data-processing addenda.", "zh-CN": "负责非标合同责任条款、知识产权与数据处理协议审核。" },
+        description: {
+          en: "Reviews custom contract liability, IP, and data-processing addenda.",
+          "zh-CN": "负责非标合同责任条款、知识产权与数据处理协议审核。",
+        },
       },
       {
         key: "procurement-lead",
         name: { en: "Procurement Lead", "zh-CN": "采购审批负责人" },
-        description: { en: "Approves vendor onboarding, competitive bids, and purchase requisitions.", "zh-CN": "负责供应商准入、招采比价及采购申请审批。" },
+        description: {
+          en: "Approves vendor onboarding, competitive bids, and purchase requisitions.",
+          "zh-CN": "负责供应商准入、招采比价及采购申请审批。",
+        },
         approvalLimit: { amount: 30000, currency: "USD" },
       },
     ],
@@ -956,7 +1087,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Commercial Contract Review & Redline Playbook\n\n## 1. Standard Commercial Positions\n- Standard liability cap: 12 months of fees paid or payable; exclude consequential and indirect damages.\n- Governing law: default to company home jurisdiction; approved neutral venues require Legal Counsel confirmation.\n- Payment & renewal: standard Net-30; auto-renewal notices must be at least 30 days.\n\n## 2. Mandatory Legal Escalation Triggers\n- Unlimited indemnity, non-standard IP ownership, exclusivity, MFN clauses, or total contract value >= $50,000 require Legal Counsel written sign-off.\n- Any vendor processing employee or customer personal data must execute the Data Processing Addendum (DPA) before go-live.",
-            "zh-CN": "# 商务合同审查与红线指引\n\n## 一、标准商务立场\n- 标准违约与赔偿责任上限：不超过 12 个月合同费用，排除间接与衍生损失。\n- 管辖法律与争议解决：默认适用公司注册地法律，第三方中立仲裁地须法务确认。\n- 付款与续约：标准 30 天账期；自动续约提前通知期不少于 30 天。\n\n## 二、法务必审触发红线\n- 涉及无限连带赔偿、非标知识产权归属、排他条款、最惠国待遇或合同总额 >= 30 万元的协议须经法务顾问书面签批。\n- 凡处理员工或客户个人数据的供应商，上线前必须签署数据处理附录（DPA）。",
+            "zh-CN":
+              "# 商务合同审查与红线指引\n\n## 一、标准商务立场\n- 标准违约与赔偿责任上限：不超过 12 个月合同费用，排除间接与衍生损失。\n- 管辖法律与争议解决：默认适用公司注册地法律，第三方中立仲裁地须法务确认。\n- 付款与续约：标准 30 天账期；自动续约提前通知期不少于 30 天。\n\n## 二、法务必审触发红线\n- 涉及无限连带赔偿、非标知识产权归属、排他条款、最惠国待遇或合同总额 >= 30 万元的协议须经法务顾问书面签批。\n- 凡处理员工或客户个人数据的供应商，上线前必须签署数据处理附录（DPA）。",
           },
         },
         {
@@ -968,7 +1100,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Vendor Onboarding & Competitive Bidding Policy\n\n## 1. Competitive Sourcing Thresholds\n- Purchases >= $10,000 require at least three comparable written vendor quotes unless a written sole-source justification is approved by Procurement Lead and Finance.\n- Splitting a single requirement into smaller purchase orders to bypass thresholds is strictly prohibited.\n\n## 2. Due Diligence & Ethics\n- All new vendors complete tax registration, sanctions screening, and security/privacy questionnaires prior to contract signature.\n- Employees must disclose any personal or family financial interest in a prospective vendor prior to evaluation.",
-            "zh-CN": "# 供应商准入与比价采购规范\n\n## 一、竞争性比价阈值\n- 单次采购金额 >= 50,000 元原则上须提供不少于三家可比书面报价；单一来源采购须经采购负责人与财务联合审批。\n- 严禁将同一采购需求拆分下单以规避比价或审批额度。\n\n## 二、尽职调查与廉洁声明\n- 新供应商签约前须完成工商税务核验、制裁名单筛查及信息安全问卷评估。\n- 参与评估或决策的员工如与候选供应商存在关联利益，须事前书面申报并回避。",
+            "zh-CN":
+              "# 供应商准入与比价采购规范\n\n## 一、竞争性比价阈值\n- 单次采购金额 >= 50,000 元原则上须提供不少于三家可比书面报价；单一来源采购须经采购负责人与财务联合审批。\n- 严禁将同一采购需求拆分下单以规避比价或审批额度。\n\n## 二、尽职调查与廉洁声明\n- 新供应商签约前须完成工商税务核验、制裁名单筛查及信息安全问卷评估。\n- 参与评估或决策的员工如与候选供应商存在关联利益，须事前书面申报并回避。",
           },
         },
         {
@@ -980,7 +1113,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Information Security & Data Governance Policy\n\n## 1. Data Classification\n- Classify records as Public, Internal, Confidential, or Restricted (PII, regulated health/financial data, legal privilege).\n- Restricted records require role-based access control, encryption at rest and in transit, and annual access reviews.\n\n## 2. Legal Hold & Breach Notification\n- Upon receiving a Legal Hold notice, immediately suspend routine deletion of covered files and communications.\n- Report suspected personal-data breaches to Compliance & Privacy within 2 hours to meet statutory 72-hour regulatory windows.",
-            "zh-CN": "# 信息安全与数据合规治理制度\n\n## 一、数据分级管理\n- 企业数据分为公开、内部、机密与绝密（含个人敏感信息、受监管财务/医疗数据及法律特权文件）四级。\n- 绝密与机密数据须落实最小权限授权、传输与存储加密及年度权限复核。\n\n## 二、法律保全与泄露通报\n- 收到法务证据保全（Legal Hold）通知后，须立即暂停相关文件与消息的常规清理。\n- 疑似发生个人数据泄露须在 2 小时内报告合规与数据隐私部，以满足法定 72 小时监管通报要求。",
+            "zh-CN":
+              "# 信息安全与数据合规治理制度\n\n## 一、数据分级管理\n- 企业数据分为公开、内部、机密与绝密（含个人敏感信息、受监管财务/医疗数据及法律特权文件）四级。\n- 绝密与机密数据须落实最小权限授权、传输与存储加密及年度权限复核。\n\n## 二、法律保全与泄露通报\n- 收到法务证据保全（Legal Hold）通知后，须立即暂停相关文件与消息的常规清理。\n- 疑似发生个人数据泄露须在 2 小时内报告合规与数据隐私部，以满足法定 72 小时监管通报要求。",
           },
         },
       ],
@@ -995,7 +1129,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Extract a structured contract review table covering: Term & Auto-Renewal, Payment Terms, Liability Cap & Indemnity, IP Ownership, Data Privacy / DPA, and Termination Rights. Flag deviations from the Commercial Contract Review Playbook and note that final sign-off belongs to Legal Counsel.",
-          "zh-CN": "提取结构化合同审查表，涵盖：期限与自动续约、付款条款、责任上限与赔偿、知识产权归属、数据隐私与 DPA、解除条件。标出偏离公司合同审查红线的条款，并注明最终法律意见以法务顾问为准。",
+          "zh-CN":
+            "提取结构化合同审查表，涵盖：期限与自动续约、付款条款、责任上限与赔偿、知识产权归属、数据隐私与 DPA、解除条件。标出偏离公司合同审查红线的条款，并注明最终法律意见以法务顾问为准。",
         },
       },
       {
@@ -1007,7 +1142,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Build a side-by-side comparison table across Total 3-Year Cost, Implementation Timeline, Functional Fit, Security/Compliance Posture, and Contract Exceptions. Highlight hidden fees and open questions for vendor negotiation.",
-          "zh-CN": "从三年总拥有成本、交付周期、功能匹配度、安全合规资质与商务偏离项五个维度构建供应商对比矩阵，重点提示隐藏费用与谈判追问清单。",
+          "zh-CN":
+            "从三年总拥有成本、交付周期、功能匹配度、安全合规资质与商务偏离项五个维度构建供应商对比矩阵，重点提示隐藏费用与谈判追问清单。",
         },
       },
     ],
@@ -1023,9 +1159,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Organizes Merchandising, E-Commerce, Regional Store Operations, and Fulfillment teams with a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) for store SOPs, promo rules, and returns standards, campaign & store-audit skills, and store approvals.",
-      "zh-CN": "配置商品企划、电商运营、区域门店与履约物流部门，预置受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含门店营运、大促规则与全渠道退换货规范）、门店巡检汇总与活动复盘技能及报销与请假审批。",
+      "zh-CN":
+        "配置商品企划、电商运营、区域门店与履约物流部门，预置受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含门店营运、大促规则与全渠道退换货规范）、门店巡检汇总与活动复盘技能及报销与请假审批。",
     },
-    audience: { en: "Retail chains, DTC brands & omnichannel operators", "zh-CN": "连锁零售、电商与全渠道门店运营团队" },
+    audience: {
+      en: "Retail chains, DTC brands & omnichannel operators",
+      "zh-CN": "连锁零售、电商与全渠道门店运营团队",
+    },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "ret-stores", code: "STORES", name: { en: "Store Operations", "zh-CN": "门店运营部" } },
@@ -1037,13 +1177,19 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "regional-manager",
         name: { en: "Regional Store Manager", "zh-CN": "区域督导经理" },
-        description: { en: "Approves store maintenance spend, shift swaps, and regional travel.", "zh-CN": "负责门店应急维修、排班调休及区域巡店差旅审批。" },
+        description: {
+          en: "Approves store maintenance spend, shift swaps, and regional travel.",
+          "zh-CN": "负责门店应急维修、排班调休及区域巡店差旅审批。",
+        },
         approvalLimit: { amount: 5000, currency: "USD" },
       },
       {
         key: "merch-controller",
         name: { en: "Merchandising Controller", "zh-CN": "商品与促销审批人" },
-        description: { en: "Approves promotional markdowns, restock orders, and supplier credits.", "zh-CN": "负责大促折扣方案、紧急补货及供应商返利确认。" },
+        description: {
+          en: "Approves promotional markdowns, restock orders, and supplier credits.",
+          "zh-CN": "负责大促折扣方案、紧急补货及供应商返利确认。",
+        },
         approvalLimit: { amount: 25000, currency: "USD" },
       },
     ],
@@ -1060,7 +1206,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Store Opening, Cash & Inventory SOP\n\n## 1. Opening & Safety Verification\n- Unlock 30 minutes prior to trading; verify fire exits, POS terminals, lighting, and promotional signage against current planogram.\n\n## 2. Cash Handling & Shrinkage Controls\n- Complete dual-signed POS cash-drawer reconciliation at every shift close; escalate cash variances above $20 to Regional Store Manager the same day.\n- Cycle-count top 50 high-velocity SKUs every Monday before opening and investigate variance > 1.5%.",
-            "zh-CN": "# 门店开闭店、收银与盘点规范\n\n## 一、开店准备与安全检查\n- 营业前 30 分钟到店，核验消防通道、POS 收银终端、照明设施及当期陈列物料与价签一致。\n\n## 二、收银日结与防损盘点\n- 每班次闭店执行双人复核 POS 收银日结，长短款超过 100 元须当日上报区域督导经理。\n- 每周一营业前完成 Top 50 动销 SKU 循环盘点，差异超过 1.5% 须立即排查原因。",
+            "zh-CN":
+              "# 门店开闭店、收银与盘点规范\n\n## 一、开店准备与安全检查\n- 营业前 30 分钟到店，核验消防通道、POS 收银终端、照明设施及当期陈列物料与价签一致。\n\n## 二、收银日结与防损盘点\n- 每班次闭店执行双人复核 POS 收银日结，长短款超过 100 元须当日上报区域督导经理。\n- 每周一营业前完成 Top 50 动销 SKU 循环盘点，差异超过 1.5% 须立即排查原因。",
           },
         },
         {
@@ -1072,7 +1219,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Promotion Launch & Price Integrity Policy\n\n## 1. T-48 Hour Launch Freeze\n- Lock campaign pricing, bundle rules, and SKU stock buffers 48 hours prior to campaign start.\n- Run end-to-end cart and POS barcode tests on at least 10 featured SKUs before publishing.\n\n## 2. Price Accuracy & Store Briefing\n- Publish return, exchange, and coupon-stacking rules to all stores and customer support at least 24 hours before launch.",
-            "zh-CN": "# 大促活动上线与价格合规规范\n\n## 一、上线前 48 小时锁定机制\n- 活动上线前 48 小时完成促销价校验、满减组合规则与安全库存锁定。\n- 正式发布前须抽取不少于 10 个主推 SKU 完成线上购物车与门店 POS 扫码全链路测试。\n\n## 二、价格合规与一线宣贯\n- 活动开始前至少 24 小时向全体门店与客服同步退换货口径与优惠券叠加规则。",
+            "zh-CN":
+              "# 大促活动上线与价格合规规范\n\n## 一、上线前 48 小时锁定机制\n- 活动上线前 48 小时完成促销价校验、满减组合规则与安全库存锁定。\n- 正式发布前须抽取不少于 10 个主推 SKU 完成线上购物车与门店 POS 扫码全链路测试。\n\n## 二、价格合规与一线宣贯\n- 活动开始前至少 24 小时向全体门店与客服同步退换货口径与优惠券叠加规则。",
           },
         },
         {
@@ -1084,7 +1232,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Omnichannel Returns & Escalation Standard\n\n## 1. Standard Return Window\n- Unworn, tagged merchandise with receipt or order number may be returned or exchanged online or in-store within 30 days.\n- Defective items are replaced immediately or refunded in full with prepaid return shipping.\n\n## 2. Goodwill Authority & Escalations\n- Store managers may issue up to $50 goodwill vouchers to resolve service hiccups on the spot; higher credits or media/regulatory complaints escalate to Regional Store Manager within 4 hours.",
-            "zh-CN": "# 全渠道退换货与客诉处理规范\n\n## 一、标准退换货政策\n- 保留吊牌且未影响二次销售的商品，凭订单号或小票支持 30 天内线上线下通退通换。\n- 质量瑕疵商品支持立即换新或全额退款，并由品牌承担往返运费。\n\n## 二、一线关怀授权与客诉升级\n- 店长享有单笔 300 元以内的即时关怀券授权以快速化解现场问题；更高补偿或监管/舆情客诉须在 4 小时内升级至区域督导经理。",
+            "zh-CN":
+              "# 全渠道退换货与客诉处理规范\n\n## 一、标准退换货政策\n- 保留吊牌且未影响二次销售的商品，凭订单号或小票支持 30 天内线上线下通退通换。\n- 质量瑕疵商品支持立即换新或全额退款，并由品牌承担往返运费。\n\n## 二、一线关怀授权与客诉升级\n- 店长享有单笔 300 元以内的即时关怀券授权以快速化解现场问题；更高补偿或监管/舆情客诉须在 4 小时内升级至区域督导经理。",
           },
         },
       ],
@@ -1099,7 +1248,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Summarize campaign performance by GMV vs. target, conversion rate, gross margin impact, top/bottom SKUs, stockouts, and fulfillment SLA. End with 3 concrete adjustments for the next campaign.",
-          "zh-CN": "按 GMV 达成率、转化率、毛利影响、畅滞销 SKU、缺货情况与履约时效总结大促表现，并给出下一场活动的 3 条具体优化建议。",
+          "zh-CN":
+            "按 GMV 达成率、转化率、毛利影响、畅滞销 SKU、缺货情况与履约时效总结大促表现，并给出下一场活动的 3 条具体优化建议。",
         },
       },
       {
@@ -1111,7 +1261,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Aggregate store inspection notes into Safety/Compliance Issues (fix within 24h), Inventory & Merchandising Gaps, and Best Practices worth replicating across regions.",
-          "zh-CN": "将门店巡检记录归纳为安全与合规红线项（24 小时整改）、库存与陈列改进项以及值得跨区推广的优秀门店做法。",
+          "zh-CN":
+            "将门店巡检记录归纳为安全与合规红线项（24 小时整改）、库存与陈列改进项以及值得跨区推广的优秀门店做法。",
         },
       },
     ],
@@ -1127,9 +1278,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Provisions Partners & Strategy, Client Delivery, Accounts & Growth, and Billing & Operations departments, DoA partner/lead roles, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with SOW, confidentiality, and billing policies, SOW & status skills, engagement approvals, and client delivery templates.",
-      "zh-CN": "配置合伙人与战略、客户交付、客户拓展与计费运营部门，设立分级授权角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含 SOW 交付、客户保密与工时计费规范）、SOW 简报与客户周报技能、项目立项折扣审批及项目追踪模板。",
+      "zh-CN":
+        "配置合伙人与战略、客户交付、客户拓展与计费运营部门，设立分级授权角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含 SOW 交付、客户保密与工时计费规范）、SOW 简报与客户周报技能、项目立项折扣审批及项目追踪模板。",
     },
-    audience: { en: "Management consulting, agencies & client advisory firms", "zh-CN": "管理咨询、代理机构与专业顾问团队" },
+    audience: {
+      en: "Management consulting, agencies & client advisory firms",
+      "zh-CN": "管理咨询、代理机构与专业顾问团队",
+    },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "cons-partners", code: "PART", name: { en: "Partners & Strategy", "zh-CN": "合伙人与战略部" } },
@@ -1141,19 +1296,28 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "engagement-partner",
         name: { en: "Engagement Partner", "zh-CN": "项目合伙人" },
-        description: { en: "Approves new client engagements, rate-card discounts, and strategic SOW terms.", "zh-CN": "负责新客户立项、费率折扣与重点 SOW 条款终审。" },
+        description: {
+          en: "Approves new client engagements, rate-card discounts, and strategic SOW terms.",
+          "zh-CN": "负责新客户立项、费率折扣与重点 SOW 条款终审。",
+        },
         approvalLimit: { amount: 50000, currency: "USD" },
       },
       {
         key: "practice-lead",
         name: { en: "Practice Lead", "zh-CN": "业务线负责人" },
-        description: { en: "Approves staffing plans, subcontractor engagements, and scope change requests.", "zh-CN": "负责项目人员排期、外协顾问引入及范围变更审批。" },
+        description: {
+          en: "Approves staffing plans, subcontractor engagements, and scope change requests.",
+          "zh-CN": "负责项目人员排期、外协顾问引入及范围变更审批。",
+        },
         approvalLimit: { amount: 15000, currency: "USD" },
       },
       {
         key: "project-manager",
         name: { en: "Project Manager", "zh-CN": "项目经理" },
-        description: { en: "Approves routine billable travel, client workshops, and weekly timesheets.", "zh-CN": "负责常规可计费差旅、客户工作坊及周度工时复核。" },
+        description: {
+          en: "Approves routine billable travel, client workshops, and weekly timesheets.",
+          "zh-CN": "负责常规可计费差旅、客户工作坊及周度工时复核。",
+        },
         approvalLimit: { amount: 5000, currency: "USD" },
       },
     ],
@@ -1170,7 +1334,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Engagement Delivery & SOW Standard\n\n## 1. Mandatory SOW Gate\n- No billable delivery begins without a countersigned Statement of Work (SOW) specifying deliverables, acceptance criteria, assumptions, payment milestones, and out-of-scope boundaries.\n- Any rate-card discount exceeding 15% or fixed-fee engagement above $50,000 requires Engagement Partner sign-off before client issue.\n\n## 2. Delivery Cadence & Scope Control\n- Send a written weekly Client Status Report every Friday covering milestones met, risks/RAID items, and client dependencies.\n- Material scope additions require a written Change Order signed by the client sponsor before work starts.\n\n## 3. Engagement Closure\n- Archive final deliverables, client acceptance sign-off, and anonymized lessons learned within 5 business days of project close.",
-            "zh-CN": "# 项目交付与工作说明书（SOW）规范\n\n## 一、SOW 立项门禁\n- 未签署正式工作说明书（SOW）不得启动正式交付；SOW 须写明交付物清单、验收标准、前提假设、付款里程碑与范围边界。\n- 标准费率折扣超过 15% 或固定总价超过 50,000 美元的项目须提前获项目合伙人签批。\n\n## 二、周度交付与变更管控\n- 每周五向客户发送书面项目周报，明确里程碑达成、风险与待客户配合事项。\n- 任何超出原范围的需求须先签署书面变更单（Change Order）再投入工时。\n\n## 三、项目结项沉淀\n- 结项后 5 个工作日内归档终版交付物、客户验收确认单及脱敏复盘记录。",
+            "zh-CN":
+              "# 项目交付与工作说明书（SOW）规范\n\n## 一、SOW 立项门禁\n- 未签署正式工作说明书（SOW）不得启动正式交付；SOW 须写明交付物清单、验收标准、前提假设、付款里程碑与范围边界。\n- 标准费率折扣超过 15% 或固定总价超过 50,000 美元的项目须提前获项目合伙人签批。\n\n## 二、周度交付与变更管控\n- 每周五向客户发送书面项目周报，明确里程碑达成、风险与待客户配合事项。\n- 任何超出原范围的需求须先签署书面变更单（Change Order）再投入工时。\n\n## 三、项目结项沉淀\n- 结项后 5 个工作日内归档终版交付物、客户验收确认单及脱敏复盘记录。",
           },
         },
         {
@@ -1182,19 +1347,24 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Client Confidentiality & Conflict Check Policy\n\n## 1. Mandatory Conflict Check\n- Complete a firm-wide conflict check before accepting a new mandate or accessing competitor data.\n- Where a permitted conflict requires separation, Billing & Operations establishes an explicit ethical wall restricting Drive folders and Chat spaces to cleared staff only.\n\n## 2. Information Handling\n- Keep each client's documents inside its dedicated engagement folder; never reuse client-identifiable slides or spreadsheets for another client.\n- Anonymize benchmark data before saving templates to internal knowledge libraries.",
-            "zh-CN": "# 客户保密与利益冲突核查制度\n\n## 一、利益冲突前置核查\n- 承接新项目或接触敏感竞品资料前须完成全所范围的利益冲突检索。\n- 确需设立信息隔离墙的项目，由计费与运营部在云盘与聊天空间配置严格访问隔离，仅授权项目组成员可见。\n\n## 二、客户资料保密规范\n- 严禁跨客户复用包含客户名称、财务数据或商业机密的演示文稿与表格。\n- 沉淀至内部方法论库前须彻底脱敏并经项目经理复核。",
+            "zh-CN":
+              "# 客户保密与利益冲突核查制度\n\n## 一、利益冲突前置核查\n- 承接新项目或接触敏感竞品资料前须完成全所范围的利益冲突检索。\n- 确需设立信息隔离墙的项目，由计费与运营部在云盘与聊天空间配置严格访问隔离，仅授权项目组成员可见。\n\n## 二、客户资料保密规范\n- 严禁跨客户复用包含客户名称、财务数据或商业机密的演示文稿与表格。\n- 沉淀至内部方法论库前须彻底脱敏并经项目经理复核。",
           },
         },
         {
           key: "consulting-time-billing-guide",
-          title: { en: "Time Tracking, Utilization & Expense Billing Policy", "zh-CN": "工时记录、利用率与客户费用计费规范" },
+          title: {
+            en: "Time Tracking, Utilization & Expense Billing Policy",
+            "zh-CN": "工时记录、利用率与客户费用计费规范",
+          },
           summary: {
             en: "Weekly timesheet cutoff, billable vs. internal codes, pass-through expenses, and invoicing cycle.",
             "zh-CN": "每周工时截止时间、可计费与内部工时编码、代垫费用报销与月度开票节奏。",
           },
           body: {
             en: "# Time Tracking, Utilization & Expense Billing Policy\n\n## 1. Timesheet Discipline\n- Log billable and non-billable hours against the exact engagement code every Friday by 17:00 local time.\n- Project Managers review and approve timesheets by Monday 12:00 so Billing & Operations can reconcile WIP accurately.\n\n## 2. Pass-Through Client Expenses\n- Client-billable travel and workshop expenses require pre-approval under the SOW cap and itemized receipts attached within 10 business days.",
-            "zh-CN": "# 工时记录、利用率与客户费用计费规范\n\n## 一、工时填报纪律\n- 每周五 17:00 前须按准确项目编码完成可计费与内部工时填报。\n- 项目经理须于下周一 12:00 前完成工时审核，确保计费与运营部准确核算在制品（WIP）。\n\n## 二、客户代垫费用管理\n- 可向客户实报实销的差旅与工作坊费用须符合 SOW 约定上限，并在发生后 10 个工作日内附明细票据提交审批。",
+            "zh-CN":
+              "# 工时记录、利用率与客户费用计费规范\n\n## 一、工时填报纪律\n- 每周五 17:00 前须按准确项目编码完成可计费与内部工时填报。\n- 项目经理须于下周一 12:00 前完成工时审核，确保计费与运营部准确核算在制品（WIP）。\n\n## 二、客户代垫费用管理\n- 可向客户实报实销的差旅与工作坊费用须符合 SOW 约定上限，并在发生后 10 个工作日内附明细票据提交审批。",
           },
         },
       ],
@@ -1209,7 +1379,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Draft a structured engagement brief covering: Client Objectives, Scope & Concrete Deliverables, Out-of-Scope Boundaries, Staffing & Timeline by Phase, Fee Structure & Payment Milestones, and Key Risks/Assumptions. Flag any missing client sign-off criteria.",
-          "zh-CN": "起草结构化的项目立项与 SOW 简报，涵盖：客户目标、项目范围与明确交付物、范围外边界、分阶段排期与人员配置、费用与付款里程碑、核心假设与风险。若缺少客户验收口径须明确提示。",
+          "zh-CN":
+            "起草结构化的项目立项与 SOW 简报，涵盖：客户目标、项目范围与明确交付物、范围外边界、分阶段排期与人员配置、费用与付款里程碑、核心假设与风险。若缺少客户验收口径须明确提示。",
         },
       },
       {
@@ -1221,7 +1392,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Produce a crisp executive client status report with: Overall RAG Status (Green/Amber/Red) & Summary, Completed This Week, Planned Next Week, RAID Log (Risks, Actions, Issues, Decisions needing client input), and Budget/Hours Burn vs. Plan. Keep tone objective and client-appropriate.",
-          "zh-CN": "生成面向客户高管的精炼项目周报，包含：总体健康度（绿/黄/红）与摘要、本周完成事项、下周计划、RAID 事项清单（需客户决策的风险与依赖）、工时与预算消耗进度。措辞专业客观。",
+          "zh-CN":
+            "生成面向客户高管的精炼项目周报，包含：总体健康度（绿/黄/红）与摘要、本周完成事项、下周计划、RAID 事项清单（需客户决策的风险与依赖）、工时与预算消耗进度。措辞专业客观。",
         },
       },
     ],
@@ -1237,17 +1409,48 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           fields: [
             { id: "clientName", label: "Client name", type: "short_text", required: true },
             { id: "engagementTitle", label: "Engagement title", type: "short_text", required: true },
-            { id: "feeStructure", label: "Fee structure", type: "single_select", required: true, options: ["Time & Materials", "Fixed Fee", "Retainer", "Milestone-Based"] },
-            { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP"] },
+            {
+              id: "feeStructure",
+              label: "Fee structure",
+              type: "single_select",
+              required: true,
+              options: ["Time & Materials", "Fixed Fee", "Retainer", "Milestone-Based"],
+            },
+            {
+              id: "currency",
+              label: "Currency",
+              type: "single_select",
+              required: true,
+              options: ["USD", "CNY", "EUR", "GBP"],
+            },
             { id: "contractValue", label: "Total contract value", type: "currency", required: true, min: 0 },
-            { id: "discountPercent", label: "Rate-card discount (%)", type: "number", required: true, min: 0, max: 100 },
-            { id: "conflictCleared", label: "Conflict check completed", type: "single_select", required: true, options: ["Yes", "Pending Review"] },
+            {
+              id: "discountPercent",
+              label: "Rate-card discount (%)",
+              type: "number",
+              required: true,
+              min: 0,
+              max: 100,
+            },
+            {
+              id: "conflictCleared",
+              label: "Conflict check completed",
+              type: "single_select",
+              required: true,
+              options: ["Yes", "Pending Review"],
+            },
             { id: "scopeSummary", label: "Deliverables, staffing & margin notes", type: "paragraph", required: true },
           ],
         },
         chainSpec: {
           nodes: [
-            { id: "step-practice-lead", kind: "step", label: "Practice lead review", mode: "any_one", target: { kind: "manager", level: 1 } },
+            {
+              id: "step-practice-lead",
+              kind: "step",
+              label: "Practice lead review",
+              mode: "any_one",
+              target: { kind: "manager", level: 1 },
+            },
             {
               id: "branch-partner-signoff",
               kind: "branch",
@@ -1264,7 +1467,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
                     ],
                   },
                   steps: [
-                    { id: "step-partner", kind: "step", label: "Engagement partner sign-off", mode: "any_one", target: { kind: "department_head" } },
+                    {
+                      id: "step-partner",
+                      kind: "step",
+                      label: "Engagement partner sign-off",
+                      mode: "any_one",
+                      target: { kind: "department_head" },
+                    },
                   ],
                 },
               ],
@@ -1286,7 +1495,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Sets up Brand & Creative, Demand Generation, Content & PR, and Marketing Ops departments, Brand Director and Campaign Lead roles, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with brand, PR, and spend rules, campaign brief & competitive skills, campaign budget/release approvals, and launch templates.",
-      "zh-CN": "预置品牌创意、增长获客、内容公关与市场运营部门，设立品牌总监与活动负责人角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含品牌视觉、对外公关与预算归因规范）、活动简报与竞品评审技能、营销预算与发布审批及活动 ROI 模板。",
+      "zh-CN":
+        "预置品牌创意、增长获客、内容公关与市场运营部门，设立品牌总监与活动负责人角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含品牌视觉、对外公关与预算归因规范）、活动简报与竞品评审技能、营销预算与发布审批及活动 ROI 模板。",
     },
     audience: { en: "Brand marketing, demand gen & creative studios", "zh-CN": "品牌市场、增长营销与创意内容团队" },
     defaultComponents: ALL_COMPONENTS,
@@ -1300,13 +1510,19 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "brand-director",
         name: { en: "Brand Director", "zh-CN": "品牌总监" },
-        description: { en: "Approves major campaign budgets, agency retainers, press releases, and brand identity changes.", "zh-CN": "负责大型活动预算、代理商合作、新闻稿及品牌规范变更审批。" },
+        description: {
+          en: "Approves major campaign budgets, agency retainers, press releases, and brand identity changes.",
+          "zh-CN": "负责大型活动预算、代理商合作、新闻稿及品牌规范变更审批。",
+        },
         approvalLimit: { amount: 30000, currency: "USD" },
       },
       {
         key: "campaign-lead",
         name: { en: "Campaign Lead", "zh-CN": "营销活动负责人" },
-        description: { en: "Approves paid media tests, event sponsorships, and regional campaign assets.", "zh-CN": "负责投放测试预算、线下活动赞助及区域营销物料审批。" },
+        description: {
+          en: "Approves paid media tests, event sponsorships, and regional campaign assets.",
+          "zh-CN": "负责投放测试预算、线下活动赞助及区域营销物料审批。",
+        },
         approvalLimit: { amount: 10000, currency: "USD" },
       },
     ],
@@ -1323,7 +1539,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Brand Identity & Tone Guidelines\n\n## 1. Visual Standards\n- Always pull approved SVG logos, color tokens, and slide masters from the Brand folder; never stretch, recolor, or recreate trademarks.\n- Maintain WCAG AA text contrast (>= 4.5:1) across landing pages, event banners, and social graphics.\n\n## 2. Voice & Messaging Principles\n- Write clearly, concretely, and respectfully: lead with customer outcomes rather than hype or superlatives.\n- Every quantitative product claim must cite a verified benchmark or dated internal dataset.",
-            "zh-CN": "# 品牌视觉识别与表达调性规范\n\n## 一、视觉识别标准\n- 所有标志矢量文件、标准色值与演示母版统一从品牌素材库获取，严禁拉伸、擅自变色或重绘商标。\n- 落地页、活动海报与社媒配图文字对比度须符合 WCAG AA 标准（>= 4.5:1）。\n\n## 二、表达调性与文案原则\n- 坚持清晰、具体、克制的沟通风格，以客户真实收益为核心，避免浮夸与绝对化用语。\n- 所有量化数据宣称必须标注来源或内部实测日期。",
+            "zh-CN":
+              "# 品牌视觉识别与表达调性规范\n\n## 一、视觉识别标准\n- 所有标志矢量文件、标准色值与演示母版统一从品牌素材库获取，严禁拉伸、擅自变色或重绘商标。\n- 落地页、活动海报与社媒配图文字对比度须符合 WCAG AA 标准（>= 4.5:1）。\n\n## 二、表达调性与文案原则\n- 坚持清晰、具体、克制的沟通风格，以客户真实收益为核心，避免浮夸与绝对化用语。\n- 所有量化数据宣称必须标注来源或内部实测日期。",
           },
         },
         {
@@ -1335,7 +1552,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# External PR & Social Media Policy\n\n## 1. Publishing & Customer References\n- Press releases, analyst briefings, and tier-1 product announcements require Brand Director and Legal/Product fact-check before publication.\n- Never publish a customer name, quote, or logo without written customer approval stored in Drive.\n\n## 2. Crisis & Sensitive Media Inquiries\n- Route all unsolicited journalist requests and public incident statements to Content & PR; do not speculate on active outages or financial projections on social channels.",
-            "zh-CN": "# 对外公关与社交媒体发布制度\n\n## 一、发布审核与客户背书授权\n- 官方新闻稿、行业分析机构简报及重大产品发布须经品牌总监及产品/法务事实核验后方可发布。\n- 未取得客户书面授权并留档前，严禁对外使用客户名称、徽标或引言。\n\n## 二、媒体问询与危机公关\n- 所有突发媒体采访及敏感公共回应统一转交内容与公关部统筹，严禁在社交平台就未结案故障或财务预测发表个人猜测。",
+            "zh-CN":
+              "# 对外公关与社交媒体发布制度\n\n## 一、发布审核与客户背书授权\n- 官方新闻稿、行业分析机构简报及重大产品发布须经品牌总监及产品/法务事实核验后方可发布。\n- 未取得客户书面授权并留档前，严禁对外使用客户名称、徽标或引言。\n\n## 二、媒体问询与危机公关\n- 所有突发媒体采访及敏感公共回应统一转交内容与公关部统筹，严禁在社交平台就未结案故障或财务预测发表个人猜测。",
           },
         },
         {
@@ -1347,7 +1565,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Campaign Budget & Attribution Governance\n\n## 1. Tracking & Pacing\n- Every paid link, webinar registration, and partner placement must carry standardized UTM parameters (`utm_source`, `utm_medium`, `utm_campaign`) registered in Marketing Ops.\n- Campaigns with budgets > $10,000 require weekly pacing reviews and a stop-loss CAC threshold.\n\n## 2. Post-Campaign Review\n- Publish a 1-page ROI & pipeline attribution recap within 10 business days of campaign completion.",
-            "zh-CN": "# 市场投放预算与归因管理规范\n\n## 一、追踪规范与节奏监控\n- 所有付费推广链接、线上研讨会报名页与渠道合作位均须配置在市场运营部备案的标准 UTM 参数。\n- 单次预算超过 10,000 美元的活动须每周复核消耗进度，并设定获客成本（CAC）止损阈值。\n\n## 二、活动结案复盘\n- 活动结束后 10 个工作日内输出一页纸 ROI 与商机归因复盘报告。",
+            "zh-CN":
+              "# 市场投放预算与归因管理规范\n\n## 一、追踪规范与节奏监控\n- 所有付费推广链接、线上研讨会报名页与渠道合作位均须配置在市场运营部备案的标准 UTM 参数。\n- 单次预算超过 10,000 美元的活动须每周复核消耗进度，并设定获客成本（CAC）止损阈值。\n\n## 二、活动结案复盘\n- 活动结束后 10 个工作日内输出一页纸 ROI 与商机归因复盘报告。",
           },
         },
       ],
@@ -1362,7 +1581,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Create a complete campaign brief with: Objective & Target KPIs, Target Audience & Persona Pain Points, Core Message & Proof Points, Channel Mix & Content Deliverables, Budget & Timeline Milestones, and Legal/Brand Review Checklist.",
-          "zh-CN": "输出完整的营销活动策划简报，包含：核心目标与量化 KPI、目标受众与痛点、核心传播主张与证据点、渠道组合与内容物料清单、预算与排期里程碑、品牌与法务审核检查项。",
+          "zh-CN":
+            "输出完整的营销活动策划简报，包含：核心目标与量化 KPI、目标受众与痛点、核心传播主张与证据点、渠道组合与内容物料清单、预算与排期里程碑、品牌与法务审核检查项。",
         },
       },
       {
@@ -1374,7 +1594,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Compare messaging across Positioning Claim, Target Buyer, Differentiated Proof Points, Objection Handling, and Tone Clarity. Separate verified facts from assumptions and recommend 3 sharper value-proposition edits without disparaging competitors.",
-          "zh-CN": "从核心定位、目标受众、差异化证据点、常见异议回应与表达清晰度五个维度对比分析，区分已验证事实与假设，并给出 3 条更具说服力的文案优化建议，保持客观专业不贬损竞品。",
+          "zh-CN":
+            "从核心定位、目标受众、差异化证据点、常见异议回应与表达清晰度五个维度对比分析，区分已验证事实与假设，并给出 3 条更具说服力的文案优化建议，保持客观专业不贬损竞品。",
         },
       },
     ],
@@ -1389,17 +1610,47 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           currencyFieldId: "currency",
           fields: [
             { id: "campaignName", label: "Campaign or release title", type: "short_text", required: true },
-            { id: "channel", label: "Primary channel", type: "single_select", required: true, options: ["Paid Search / Social", "Press Release / PR", "Event / Webinar", "Product Launch", "Partner Co-Marketing"] },
+            {
+              id: "channel",
+              label: "Primary channel",
+              type: "single_select",
+              required: true,
+              options: [
+                "Paid Search / Social",
+                "Press Release / PR",
+                "Event / Webinar",
+                "Product Launch",
+                "Partner Co-Marketing",
+              ],
+            },
             { id: "launchDate", label: "Planned launch date", type: "date", required: true },
-            { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP"] },
+            {
+              id: "currency",
+              label: "Currency",
+              type: "single_select",
+              required: true,
+              options: ["USD", "CNY", "EUR", "GBP"],
+            },
             { id: "budgetAmount", label: "Total campaign budget", type: "currency", required: true, min: 0 },
-            { id: "externalRelease", label: "Includes press release or customer logo?", type: "single_select", required: true, options: ["Yes", "No"] },
+            {
+              id: "externalRelease",
+              label: "Includes press release or customer logo?",
+              type: "single_select",
+              required: true,
+              options: ["Yes", "No"],
+            },
             { id: "kpiAndBrief", label: "Target KPIs, audience & asset summary", type: "paragraph", required: true },
           ],
         },
         chainSpec: {
           nodes: [
-            { id: "step-campaign-lead", kind: "step", label: "Campaign lead review", mode: "any_one", target: { kind: "manager", level: 1 } },
+            {
+              id: "step-campaign-lead",
+              kind: "step",
+              label: "Campaign lead review",
+              mode: "any_one",
+              target: { kind: "manager", level: 1 },
+            },
             {
               id: "branch-brand-director",
               kind: "branch",
@@ -1416,7 +1667,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
                     ],
                   },
                   steps: [
-                    { id: "step-brand-director", kind: "step", label: "Brand director sign-off", mode: "any_one", target: { kind: "department_head" } },
+                    {
+                      id: "step-brand-director",
+                      kind: "step",
+                      label: "Brand director sign-off",
+                      mode: "any_one",
+                      target: { kind: "department_head" },
+                    },
                   ],
                 },
               ],
@@ -1438,9 +1695,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Configures Warehouse Operations, Fleet & Dispatch, Procurement & Customs, and Inventory Planning departments, Supply Chain Director and Warehouse Supervisor roles, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with receiving, carrier SLA, and customs SOPs, escalation & SLA skills, freight approvals, and dispatch templates.",
-      "zh-CN": "配置仓储作业、车队调度、采购关务与库存计划部门，设立供应链总监与仓储主管角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含仓库安全收货、承运商 SLA 与盘点关务规范）、延误升级与 SLA 审计技能、承运商与加急运费审批及货运台账模板。",
+      "zh-CN":
+        "配置仓储作业、车队调度、采购关务与库存计划部门，设立供应链总监与仓储主管角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含仓库安全收货、承运商 SLA 与盘点关务规范）、延误升级与 SLA 审计技能、承运商与加急运费审批及货运台账模板。",
     },
-    audience: { en: "3PL warehouses, freight operators & distribution networks", "zh-CN": "仓储物流、干线运输与供应链履约团队" },
+    audience: {
+      en: "3PL warehouses, freight operators & distribution networks",
+      "zh-CN": "仓储物流、干线运输与供应链履约团队",
+    },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "log-warehouse", code: "WH", name: { en: "Warehouse Operations", "zh-CN": "仓储作业部" } },
@@ -1452,13 +1713,19 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "supply-chain-director",
         name: { en: "Supply Chain Director", "zh-CN": "供应链总监" },
-        description: { en: "Approves carrier contracts, emergency air/expedite freight, and safety-stock policy changes.", "zh-CN": "负责承运商准入合同、紧急空运加急运费及安全库存策略调整审批。" },
+        description: {
+          en: "Approves carrier contracts, emergency air/expedite freight, and safety-stock policy changes.",
+          "zh-CN": "负责承运商准入合同、紧急空运加急运费及安全库存策略调整审批。",
+        },
         approvalLimit: { amount: 40000, currency: "USD" },
       },
       {
         key: "warehouse-supervisor",
         name: { en: "Warehouse Supervisor", "zh-CN": "仓储主管" },
-        description: { en: "Approves dock overtime, packaging replenishment, and daily inventory adjustments.", "zh-CN": "负责月台加班排班、包材补货及日常库存盘盈亏核销审批。" },
+        description: {
+          en: "Approves dock overtime, packaging replenishment, and daily inventory adjustments.",
+          "zh-CN": "负责月台加班排班、包材补货及日常库存盘盈亏核销审批。",
+        },
         approvalLimit: { amount: 8000, currency: "USD" },
       },
     ],
@@ -1475,7 +1742,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Warehouse Safety & Receiving SOP\n\n## 1. Dock & Forklift Safety\n- Chock trailer wheels and verify dock-lock engagement before any forklift enters a container.\n- High-visibility vests and safety footwear are mandatory on the warehouse floor; pedestrians stay inside marked walkways.\n\n## 2. Inbound Receiving & Discrepancy Handling\n- Verify seal numbers, pallet counts, and carton condition against the Bill of Lading (BoL) before signing.\n- Photograph any shortage or visible damage on the dock, note exceptions on the Proof of Delivery (PoD), and open a discrepancy ticket within 2 hours.\n- Complete WMS scan and put-away within 8 business hours of dock receipt.",
-            "zh-CN": "# 仓库安全与收货入库标准作业规范\n\n## 一、月台与叉车作业安全\n- 叉车进入货柜前必须放置车轮止动器并确认月台锁止指示正常。\n- 仓库作业区全程穿戴高可见反光背心与防砸劳保鞋，行人严格走人行通道。\n\n## 二、收货清点与异常处理\n- 签收前核对封条号、托盘件数及外箱完好度是否与提单（BoL）一致。\n- 发现短少或破损须在月台现场拍照留证并在签收单（PoD）注明异常，2 小时内发起异常单。\n- 收货完成后 8 个工作小时内完成系统扫码入库与上架。",
+            "zh-CN":
+              "# 仓库安全与收货入库标准作业规范\n\n## 一、月台与叉车作业安全\n- 叉车进入货柜前必须放置车轮止动器并确认月台锁止指示正常。\n- 仓库作业区全程穿戴高可见反光背心与防砸劳保鞋，行人严格走人行通道。\n\n## 二、收货清点与异常处理\n- 签收前核对封条号、托盘件数及外箱完好度是否与提单（BoL）一致。\n- 发现短少或破损须在月台现场拍照留证并在签收单（PoD）注明异常，2 小时内发起异常单。\n- 收货完成后 8 个工作小时内完成系统扫码入库与上架。",
           },
         },
         {
@@ -1487,19 +1755,24 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Carrier SLA & Freight Claims Policy\n\n## 1. Carrier Service Benchmarks\n- Standard linehaul on-time pickup and delivery SLA: >= 97%; expedited shipments: >= 99%.\n- Carriers must transmit milestone scans (Picked Up, In Transit, Out for Delivery, PoD) within 4 hours of each event.\n\n## 2. Claims & Emergency Rerouting\n- File formal freight loss/damage claims with photos, commercial invoice, and annotated PoD within 5 business days of delivery.\n- Emergency air or dedicated-truck expedites exceeding $5,000 require Supply Chain Director approval prior to dispatch.",
-            "zh-CN": "# 承运商 SLA 与货运理赔管理制度\n\n## 一、承运商履约基线\n- 标准干线准时提货与送达率 SLA >= 97%；加急件准时率 >= 99%。\n- 承运商须在揽收、在途、派送、签收节点发生后 4 小时内回传状态轨迹。\n\n## 二、货损理赔与紧急改派\n- 发生货损或丢件须在送达后 5 个工作日内附现场照片、商业发票与异常签收单正式发起理赔。\n- 单票超过 5,000 美元的紧急空运或专车加急调拨须经供应链总监事前审批。",
+            "zh-CN":
+              "# 承运商 SLA 与货运理赔管理制度\n\n## 一、承运商履约基线\n- 标准干线准时提货与送达率 SLA >= 97%；加急件准时率 >= 99%。\n- 承运商须在揽收、在途、派送、签收节点发生后 4 小时内回传状态轨迹。\n\n## 二、货损理赔与紧急改派\n- 发生货损或丢件须在送达后 5 个工作日内附现场照片、商业发票与异常签收单正式发起理赔。\n- 单票超过 5,000 美元的紧急空运或专车加急调拨须经供应链总监事前审批。",
           },
         },
         {
           key: "cold-chain-customs-compliance",
-          title: { en: "Inventory Cycle Count & Customs Documentation Standard", "zh-CN": "库存循环盘点与关务单证合规规范" },
+          title: {
+            en: "Inventory Cycle Count & Customs Documentation Standard",
+            "zh-CN": "库存循环盘点与关务单证合规规范",
+          },
           summary: {
             en: "ABC cycle-count cadence, shrinkage reconciliation, HS-code verification, and export document archive.",
             "zh-CN": "ABC 分类循环盘点周期、账实差异复核、HS 编码校验与进出口报关单证归档。",
           },
           body: {
             en: "# Inventory Cycle Count & Customs Documentation Standard\n\n## 1. ABC Cycle Counting\n- Count Class-A SKUs monthly, Class-B quarterly, and Class-C semi-annually; maintain inventory record accuracy >= 99.5%.\n- Adjustments exceeding $2,500 require Warehouse Supervisor review and Finance notification.\n\n## 2. Customs & Trade Compliance\n- Verify HS tariff codes, country of origin, and commercial invoice values at least 24 hours before international tender.\n- Retain customs declarations, packing lists, and certificates of origin for 5 years.",
-            "zh-CN": "# 库存循环盘点与关务单证合规规范\n\n## 一、ABC 分类循环盘点\n- A 类高价值/高频 SKU 按月盘点，B 类按季盘点，C 类每半年盘点，库存账实准确率目标 >= 99.5%。\n- 单次盘盈亏金额超过 2,500 美元须经仓储主管复核并抄送财务部。\n\n## 二、关务单证合规\n- 跨境发运前至少 24 小时复核商品 HS 税则号、原产地声明与商业发票金额。\n- 报关单、装箱单及原产地证明须归档保存不少于 5 年。",
+            "zh-CN":
+              "# 库存循环盘点与关务单证合规规范\n\n## 一、ABC 分类循环盘点\n- A 类高价值/高频 SKU 按月盘点，B 类按季盘点，C 类每半年盘点，库存账实准确率目标 >= 99.5%。\n- 单次盘盈亏金额超过 2,500 美元须经仓储主管复核并抄送财务部。\n\n## 二、关务单证合规\n- 跨境发运前至少 24 小时复核商品 HS 税则号、原产地声明与商业发票金额。\n- 报关单、装箱单及原产地证明须归档保存不少于 5 年。",
           },
         },
       ],
@@ -1514,7 +1787,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Summarize delayed shipments with: Shipment/PO IDs, Root Cause (carrier, customs, dock), Customer or Production Impact, Recovery Options (with incremental cost and revised ETA), and Immediate Owner Actions. Highlight any expedite needing director sign-off.",
-          "zh-CN": "整理货运延误升级简报，涵盖：运单/订单编号、延误根因（承运商/清关/月台）、对客户或产线的影响、备选补救方案（含额外运费与更新 ETA）及责任人立即行动项，并标出需总监审批的加急调拨。",
+          "zh-CN":
+            "整理货运延误升级简报，涵盖：运单/订单编号、延误根因（承运商/清关/月台）、对客户或产线的影响、备选补救方案（含额外运费与更新 ETA）及责任人立即行动项，并标出需总监审批的加急调拨。",
         },
       },
       {
@@ -1526,7 +1800,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Evaluate each carrier/vendor across On-Time Delivery %, Damage/Claim Rate, Invoice Accuracy, and Lane Cost Variance. Identify underperforming lanes, quantify claim recoveries due, and propose concrete quarterly review actions.",
-          "zh-CN": "从准时送达率、货损理赔率、运费账单准确率及线路成本偏差四个维度评估承运商表现，识别薄弱线路、测算待追偿理赔金额，并输出季度复盘改进措施。",
+          "zh-CN":
+            "从准时送达率、货损理赔率、运费账单准确率及线路成本偏差四个维度评估承运商表现，识别薄弱线路、测算待追偿理赔金额，并输出季度复盘改进措施。",
         },
       },
     ],
@@ -1540,18 +1815,47 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           amountFieldId: "estimatedCost",
           currencyFieldId: "currency",
           fields: [
-            { id: "requestType", label: "Request type", type: "single_select", required: true, options: ["Carrier Onboarding", "Emergency Air Freight", "Dedicated Truck Expedite", "Customs Brokerage Waiver"] },
+            {
+              id: "requestType",
+              label: "Request type",
+              type: "single_select",
+              required: true,
+              options: [
+                "Carrier Onboarding",
+                "Emergency Air Freight",
+                "Dedicated Truck Expedite",
+                "Customs Brokerage Waiver",
+              ],
+            },
             { id: "carrierName", label: "Carrier / logistics partner", type: "short_text", required: true },
             { id: "routeLane", label: "Origin -> destination lane", type: "short_text", required: true },
-            { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP"] },
-            { id: "estimatedCost", label: "Estimated freight or annual spend", type: "currency", required: true, min: 0 },
+            {
+              id: "currency",
+              label: "Currency",
+              type: "single_select",
+              required: true,
+              options: ["USD", "CNY", "EUR", "GBP"],
+            },
+            {
+              id: "estimatedCost",
+              label: "Estimated freight or annual spend",
+              type: "currency",
+              required: true,
+              min: 0,
+            },
             { id: "slaCommit", label: "Committed transit ETA / SLA", type: "short_text", required: true },
             { id: "justification", label: "Operational impact & root cause", type: "paragraph", required: true },
           ],
         },
         chainSpec: {
           nodes: [
-            { id: "step-wh-supervisor", kind: "step", label: "Warehouse / dispatch supervisor review", mode: "any_one", target: { kind: "manager", level: 1 } },
+            {
+              id: "step-wh-supervisor",
+              kind: "step",
+              label: "Warehouse / dispatch supervisor review",
+              mode: "any_one",
+              target: { kind: "manager", level: 1 },
+            },
             {
               id: "branch-sc-director",
               kind: "branch",
@@ -1568,7 +1872,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
                     ],
                   },
                   steps: [
-                    { id: "step-sc-director", kind: "step", label: "Supply chain director approval", mode: "any_one", target: { kind: "department_head" } },
+                    {
+                      id: "step-sc-director",
+                      kind: "step",
+                      label: "Supply chain director approval",
+                      mode: "any_one",
+                      target: { kind: "department_head" },
+                    },
                   ],
                 },
               ],
@@ -1590,9 +1900,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Establishes Site Operations, Quantity Surveying & Costing, HSE Safety & QA, and Subcontracting & Procurement departments, Project Director/HSE/QS roles, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with HSE, variation-order, and QA manuals, site-report & VO skills, variation/payment approvals, and BOQ/inspection templates.",
-      "zh-CN": "配置现场施工、造价合约、HSE 安全质量与分包采购部门，设立工程总监、现场安全官与首席造价师角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含施工 HSE 手册、变更签证与分包验收制度）、施工日报与签证摘要技能、变更签证与进度款审批及 BOQ 造价模板。",
+      "zh-CN":
+        "配置现场施工、造价合约、HSE 安全质量与分包采购部门，设立工程总监、现场安全官与首席造价师角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含施工 HSE 手册、变更签证与分包验收制度）、施工日报与签证摘要技能、变更签证与进度款审批及 BOQ 造价模板。",
     },
-    audience: { en: "General contractors, EPC firms & civil engineering teams", "zh-CN": "建筑总包、EPC 工程与施工项目管理团队" },
+    audience: {
+      en: "General contractors, EPC firms & civil engineering teams",
+      "zh-CN": "建筑总包、EPC 工程与施工项目管理团队",
+    },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "con-site", code: "SITE", name: { en: "Site Operations", "zh-CN": "现场施工管理部" } },
@@ -1604,18 +1918,27 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "project-director",
         name: { en: "Project Director", "zh-CN": "工程项目总监" },
-        description: { en: "Approves variation orders, interim payment certificates, and major subcontract awards.", "zh-CN": "负责工程变更签证、进度款支付证书及重大分包合同审批。" },
+        description: {
+          en: "Approves variation orders, interim payment certificates, and major subcontract awards.",
+          "zh-CN": "负责工程变更签证、进度款支付证书及重大分包合同审批。",
+        },
         approvalLimit: { amount: 100000, currency: "USD" },
       },
       {
         key: "site-hse-officer",
         name: { en: "Site HSE Officer", "zh-CN": "现场安全官（HSE）" },
-        description: { en: "Issues permit-to-work clearances, audits jobsite compliance, and holds stop-work authority.", "zh-CN": "负责高危作业许可签发、现场安全巡查并享有直接停工整改权。" },
+        description: {
+          en: "Issues permit-to-work clearances, audits jobsite compliance, and holds stop-work authority.",
+          "zh-CN": "负责高危作业许可签发、现场安全巡查并享有直接停工整改权。",
+        },
       },
       {
         key: "lead-qs",
         name: { en: "Lead Quantity Surveyor", "zh-CN": "首席造价工程师" },
-        description: { en: "Verifies BOQ measurements, variation valuations, and subcontractor progress claims.", "zh-CN": "负责工程量清单核量、变更签证核价及分包进度款审定。" },
+        description: {
+          en: "Verifies BOQ measurements, variation valuations, and subcontractor progress claims.",
+          "zh-CN": "负责工程量清单核量、变更签证核价及分包进度款审定。",
+        },
         approvalLimit: { amount: 25000, currency: "USD" },
       },
     ],
@@ -1632,7 +1955,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Jobsite HSE Safety Manual\n\n## 1. Site Induction & Daily Controls\n- Zero site entry without completed HSE safety induction, hard hat, high-visibility vest, and steel-toe boots.\n- Foremen run and log a 10-minute toolbox talk at the start of every shift covering active crane lifts, excavations, and weather hazards.\n\n## 2. Permit-to-Work (PTW) High-Risk Activities\n- Excavation > 1.5m, working at height > 2m, hot work, and heavy crane lifts require a daily PTW countersigned by the Site HSE Officer.\n- Any worker or supervisor may exercise immediate Stop-Work Authority when unsafe conditions arise; report every near-miss or injury within 1 hour.",
-            "zh-CN": "# 施工现场 HSE 安全生产手册\n\n## 一、入场安全交底与日常管控\n- 未完成入场安全培训或未规范佩戴安全帽、反光背心与防砸劳保鞋的人员严禁进入作业区。\n- 各班组长每班开工前须组织 10 分钟班前安全交底并签到，重点提示吊装、基坑及天气风险。\n\n## 二、高危作业许可（PTW）\n- 深度超过 1.5 米基坑作业、2 米以上高处作业、动火及大型吊装必须办理现场安全官会签的当日作业许可。\n- 现场任何人员发现重大安全隐患均有权立即叫停作业；所有未遂或伤害事件须在 1 小时内上报。",
+            "zh-CN":
+              "# 施工现场 HSE 安全生产手册\n\n## 一、入场安全交底与日常管控\n- 未完成入场安全培训或未规范佩戴安全帽、反光背心与防砸劳保鞋的人员严禁进入作业区。\n- 各班组长每班开工前须组织 10 分钟班前安全交底并签到，重点提示吊装、基坑及天气风险。\n\n## 二、高危作业许可（PTW）\n- 深度超过 1.5 米基坑作业、2 米以上高处作业、动火及大型吊装必须办理现场安全官会签的当日作业许可。\n- 现场任何人员发现重大安全隐患均有权立即叫停作业；所有未遂或伤害事件须在 1 小时内上报。",
           },
         },
         {
@@ -1644,19 +1968,24 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Variation Order & Change Control Policy\n\n## 1. No Verbal Variations\n- Site teams never execute extra-contractual work without a written Engineer's Instruction or Emergency Safety Directive.\n- Submit preliminary cost and critical-path schedule impact within 7 calendar days of instruction.\n\n## 2. Valuation & Certification\n- Lead Quantity Surveyor prices every Variation Order (VO) against contracted BOQ rates first, or transparent star-rate build-ups with 3 supplier quotes.\n- Variation Orders and Interim Payment Certificates (IPCs) above $25,000 require Project Director approval prior to client or subcontractor release.",
-            "zh-CN": "# 工程变更签证（VO）与索赔控制制度\n\n## 一、杜绝口头变更\n- 除紧急抢险安全指令外，未收到书面工程变更指令前严禁擅自施工合同外内容。\n- 收到变更指令后 7 个自然日内须提交初步造价测算与关键线路工期影响评估。\n\n## 二、核价与进度款签批\n- 首席造价工程师优先按原合同 BOQ 综合单价核价；无对应子目时须附三家询价底稿形成补充单价。\n- 金额超过 25,000 美元的变更签证或进度款支付证书须经工程项目总监签批后方可对外发出。",
+            "zh-CN":
+              "# 工程变更签证（VO）与索赔控制制度\n\n## 一、杜绝口头变更\n- 除紧急抢险安全指令外，未收到书面工程变更指令前严禁擅自施工合同外内容。\n- 收到变更指令后 7 个自然日内须提交初步造价测算与关键线路工期影响评估。\n\n## 二、核价与进度款签批\n- 首席造价工程师优先按原合同 BOQ 综合单价核价；无对应子目时须附三家询价底稿形成补充单价。\n- 金额超过 25,000 美元的变更签证或进度款支付证书须经工程项目总监签批后方可对外发出。",
           },
         },
         {
           key: "subcontractor-qa-handover",
-          title: { en: "Subcontractor Qualification & Quality Inspection Standard", "zh-CN": "分包商准入与工程质量验收规范" },
+          title: {
+            en: "Subcontractor Qualification & Quality Inspection Standard",
+            "zh-CN": "分包商准入与工程质量验收规范",
+          },
           summary: {
             en: "License and insurance verification, hold-point QA sign-offs, RFI turnaround, and punch-list closure.",
             "zh-CN": "分包资质与保险核验、隐蔽工程停工待检点（Hold Point）、RFI 响应与尾项销项管理。",
           },
           body: {
             en: "# Subcontractor Qualification & Quality Inspection Standard\n\n## 1. Pre-Mobilization Qualification\n- Verify trade licenses, workers' compensation insurance, and prior HSE record before issuing Notice to Proceed.\n\n## 2. Hold-Point Inspections & Punch Lists\n- Concealed works (rebar, waterproofing, MEP pressure tests) require documented QA sign-off and date-stamped photos before pour or closure.\n- Track handover defects on a central snag/punch list with 7-day remediation SLA before releasing retention.",
-            "zh-CN": "# 分包商准入与工程质量验收规范\n\n## 一、进场前资质审核\n- 签发进场通知前须核验分包商专业承包资质、安全生产许可证、工程保险及过往安全记录。\n\n## 二、隐蔽工程停工待检与销项闭环\n- 钢筋绑扎、防水及机电试压等隐蔽工程封闭前必须完成质量停工待检点签字及带时间戳影像留存。\n- 竣工移交前建立统一缺陷销项清单，7 日内完成整改复验后方可释放质保金。",
+            "zh-CN":
+              "# 分包商准入与工程质量验收规范\n\n## 一、进场前资质审核\n- 签发进场通知前须核验分包商专业承包资质、安全生产许可证、工程保险及过往安全记录。\n\n## 二、隐蔽工程停工待检与销项闭环\n- 钢筋绑扎、防水及机电试压等隐蔽工程封闭前必须完成质量停工待检点签字及带时间戳影像留存。\n- 竣工移交前建立统一缺陷销项清单，7 日内完成整改复验后方可释放质保金。",
           },
         },
       ],
@@ -1671,7 +2000,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Produce a structured Site Daily Progress Brief with: Weather & Workforce Headcount by Trade, Work Completed Today by WBS Zone, HSE & Quality Observations (flagging any stop-work or open PTW), Material Deliveries & Equipment Status, and Blockers / RFIs Requiring Decision.",
-          "zh-CN": "按标准结构生成施工日报：天气与各工种出勤人数、按 WBS 区域划分的当日完成工程量、HSE 安全与质量巡查情况（标出停工项或待批作业许可）、物资到场与机械状态、待协调阻塞项与 RFI。",
+          "zh-CN":
+            "按标准结构生成施工日报：天气与各工种出勤人数、按 WBS 区域划分的当日完成工程量、HSE 安全与质量巡查情况（标出停工项或待批作业许可）、物资到场与机械状态、待协调阻塞项与 RFI。",
         },
       },
       {
@@ -1683,7 +2013,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Summarize the Variation Order covering: Reference & Originating Instruction, Technical Scope Delta, BOQ Cost Breakdown vs. Contract Contingency, Critical-Path Schedule Impact (days), Supporting Evidence Check (drawings, quotes, site photos), and Recommended Commercial Disposition.",
-          "zh-CN": "整理变更签证摘要，涵盖：签证编号与指令来源、技术范围变化、BOQ 造价明细及对预备费影响、关键线路工期影响（天）、附件完整性检查（图纸/询价单/现场照片）及商务审批建议。",
+          "zh-CN":
+            "整理变更签证摘要，涵盖：签证编号与指令来源、技术范围变化、BOQ 造价明细及对预备费影响、关键线路工期影响（天）、附件完整性检查（图纸/询价单/现场照片）及商务审批建议。",
         },
       },
     ],
@@ -1698,9 +2029,21 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           currencyFieldId: "currency",
           fields: [
             { id: "projectCode", label: "Project / WBS code", type: "short_text", required: true },
-            { id: "certificateType", label: "Certificate type", type: "single_select", required: true, options: ["Variation Order (VO)", "Interim Payment Certificate (IPC)", "Retention Release"] },
+            {
+              id: "certificateType",
+              label: "Certificate type",
+              type: "single_select",
+              required: true,
+              options: ["Variation Order (VO)", "Interim Payment Certificate (IPC)", "Retention Release"],
+            },
             { id: "contractor", label: "Subcontractor / trade package", type: "short_text", required: true },
-            { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP"] },
+            {
+              id: "currency",
+              label: "Currency",
+              type: "single_select",
+              required: true,
+              options: ["USD", "CNY", "EUR", "GBP"],
+            },
             { id: "claimAmount", label: "Verified net amount", type: "currency", required: true, min: 0 },
             { id: "scheduleImpactDays", label: "Schedule impact (days)", type: "number", required: true, min: 0 },
             { id: "qsVerification", label: "QS measurement & QA sign-off summary", type: "paragraph", required: true },
@@ -1708,7 +2051,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         chainSpec: {
           nodes: [
-            { id: "step-qs-review", kind: "step", label: "Lead QS / site manager verification", mode: "any_one", target: { kind: "manager", level: 1 } },
+            {
+              id: "step-qs-review",
+              kind: "step",
+              label: "Lead QS / site manager verification",
+              mode: "any_one",
+              target: { kind: "manager", level: 1 },
+            },
             {
               id: "branch-project-director",
               kind: "branch",
@@ -1725,7 +2074,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
                     ],
                   },
                   steps: [
-                    { id: "step-project-director", kind: "step", label: "Project director approval", mode: "any_one", target: { kind: "department_head" } },
+                    {
+                      id: "step-project-director",
+                      kind: "step",
+                      label: "Project director approval",
+                      mode: "any_one",
+                      target: { kind: "department_head" },
+                    },
                   ],
                 },
               ],
@@ -1747,9 +2102,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Configures Clinical Operations, Nursing & Patient Care, Medical Records & Privacy, and Pharmacy & Supplies departments, Medical Director/Ops/Privacy roles, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with privacy, sterilization, and cold-chain policies, handover & FAQ skills, medical supply/incident approvals, and roster/intake templates.",
-      "zh-CN": "配置临床医疗、护理服务、病案隐私与药房耗材部门，设立医疗总监、运营经理与隐私合规官角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含患者隐私、院感消毒与药品冷链规范）、交接简报与患者指引技能、耗材请购与不良事件审批及排班库存模板。",
+      "zh-CN":
+        "配置临床医疗、护理服务、病案隐私与药房耗材部门，设立医疗总监、运营经理与隐私合规官角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含患者隐私、院感消毒与药品冷链规范）、交接简报与患者指引技能、耗材请购与不良事件审批及排班库存模板。",
     },
-    audience: { en: "Outpatient clinics, medical groups & wellness practices", "zh-CN": "门诊医疗机构、专科诊所与健康管理团队" },
+    audience: {
+      en: "Outpatient clinics, medical groups & wellness practices",
+      "zh-CN": "门诊医疗机构、专科诊所与健康管理团队",
+    },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "hc-clinical", code: "CLIN", name: { en: "Clinical Operations", "zh-CN": "临床医疗部" } },
@@ -1761,19 +2120,28 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "medical-director",
         name: { en: "Medical Director", "zh-CN": "医疗总监" },
-        description: { en: "Approves clinical protocols, controlled supply requisitions, and clinical incident reviews.", "zh-CN": "负责临床诊疗规范、重点医疗耗材采购及临床不良事件复核审批。" },
+        description: {
+          en: "Approves clinical protocols, controlled supply requisitions, and clinical incident reviews.",
+          "zh-CN": "负责临床诊疗规范、重点医疗耗材采购及临床不良事件复核审批。",
+        },
         approvalLimit: { amount: 25000, currency: "USD" },
       },
       {
         key: "clinic-ops-manager",
         name: { en: "Clinic Operations Manager", "zh-CN": "诊所运营经理" },
-        description: { en: "Approves routine clinic supplies, nurse/front-desk shift coverage, and facility maintenance.", "zh-CN": "负责日常耗材补货、护理与前台排班调休及诊所设施维护审批。" },
+        description: {
+          en: "Approves routine clinic supplies, nurse/front-desk shift coverage, and facility maintenance.",
+          "zh-CN": "负责日常耗材补货、护理与前台排班调休及诊所设施维护审批。",
+        },
         approvalLimit: { amount: 10000, currency: "USD" },
       },
       {
         key: "privacy-compliance-officer",
         name: { en: "Privacy Compliance Officer", "zh-CN": "隐私与医疗合规官" },
-        description: { en: "Audits patient record access, disclosure requests, and privacy incident containment.", "zh-CN": "负责患者病历访问审计、信息调阅合规与隐私事件处置审查。" },
+        description: {
+          en: "Audits patient record access, disclosure requests, and privacy incident containment.",
+          "zh-CN": "负责患者病历访问审计、信息调阅合规与隐私事件处置审查。",
+        },
       },
     ],
     policiesDrive: {
@@ -1789,7 +2157,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Patient Privacy & Record Handling Policy\n\n## 1. Minimum Necessary Access\n- Access patient records solely for active clinical care, billing, or authorized quality audits; never look up family, colleagues, or non-assigned patients.\n- Verify two patient identifiers (full name + date of birth) before releasing test results or updating contact details.\n\n## 2. Clean Communication & Breach Response\n- Never place identifiable patient details (PHI) in general chat rooms, unencrypted personal devices, or external AI prompts.\n- Report any misdirected record, lost chart, or unauthorized access to the Privacy Compliance Officer within 2 hours.",
-            "zh-CN": "# 患者隐私保护与病历管理制度\n\n## 一、最小必要访问与身份核验\n- 仅限因当次诊疗、结算或授权质控需要查阅患者病历，严禁私自查询亲友、同事或非经管患者档案。\n- 交付检查报告或变更联系方式前须核验至少两项患者身份标识（姓名 + 出生日期）。\n\n## 二、脱敏沟通与隐私事件响应\n- 严禁在公共群聊、未加密个人设备或外部 AI 工具中粘贴可识别患者身份的健康信息。\n- 发生报告误发、病历遗失或越权访问须在 2 小时内上报隐私与医疗合规官。",
+            "zh-CN":
+              "# 患者隐私保护与病历管理制度\n\n## 一、最小必要访问与身份核验\n- 仅限因当次诊疗、结算或授权质控需要查阅患者病历，严禁私自查询亲友、同事或非经管患者档案。\n- 交付检查报告或变更联系方式前须核验至少两项患者身份标识（姓名 + 出生日期）。\n\n## 二、脱敏沟通与隐私事件响应\n- 严禁在公共群聊、未加密个人设备或外部 AI 工具中粘贴可识别患者身份的健康信息。\n- 发生报告误发、病历遗失或越权访问须在 2 小时内上报隐私与医疗合规官。",
           },
         },
         {
@@ -1801,19 +2170,24 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Clinical Quality & Sterilization SOP\n\n## 1. Infection Prevention & Turnover\n- Perform alcohol-rub or soap hand hygiene before and after every patient encounter.\n- Sanitize exam tables, vitals cuffs, and high-touch surfaces with hospital-grade disinfectant between every patient.\n\n## 2. Instrument Sterilization & Sharps\n- Log every autoclave cycle with chemical indicator strip results; run weekly biological spore tests and quarantine loads on any failed indicator.\n- Seal and replace sharps containers at the 3/4 fill line.",
-            "zh-CN": "# 临床质量控制与院感消毒规范\n\n## 一、院感防控与诊室消毒\n- 严格执行接触患者前后手卫生规范。\n- 坚持「一患一消」原则，每位患者离开后使用医用级消毒剂擦拭诊疗床、血压袖带及高频接触表面。\n\n## 二、器械灭菌与锐器管理\n- 每次高压蒸汽灭菌须记录化学指示卡结果，每周开展生物孢子监测，监测异常批次立即隔离复消。\n- 锐器盒盛满至四分之三警示线时须立即封口更换。",
+            "zh-CN":
+              "# 临床质量控制与院感消毒规范\n\n## 一、院感防控与诊室消毒\n- 严格执行接触患者前后手卫生规范。\n- 坚持「一患一消」原则，每位患者离开后使用医用级消毒剂擦拭诊疗床、血压袖带及高频接触表面。\n\n## 二、器械灭菌与锐器管理\n- 每次高压蒸汽灭菌须记录化学指示卡结果，每周开展生物孢子监测，监测异常批次立即隔离复消。\n- 锐器盒盛满至四分之三警示线时须立即封口更换。",
           },
         },
         {
           key: "medication-cold-chain-policy",
-          title: { en: "Medication Cold-Chain & Incident Escalation Policy", "zh-CN": "药品冷链存储与不良事件上报规范" },
+          title: {
+            en: "Medication Cold-Chain & Incident Escalation Policy",
+            "zh-CN": "药品冷链存储与不良事件上报规范",
+          },
           summary: {
             en: "Twice-daily refrigerator logging, FEFO expiry checks, controlled stock counts, and non-punitive incident reporting.",
             "zh-CN": "每日两次冷藏温控登记、近效期先出（FEFO）、精麻物资盘点与非惩罚性不良事件上报。",
           },
           body: {
             en: "# Medication Cold-Chain & Incident Escalation Policy\n\n## 1. Cold-Chain & Expiry Control\n- Log vaccine and biologic refrigerator temperatures (2°C–8°C) twice daily (08:30 and 16:30); quarantine stock and alert Pharmacy Lead immediately on any excursion.\n- Rotate supplies using First-Expired, First-Out (FEFO) and pull items within 30 days of expiration.\n\n## 2. Clinical Incident Learning\n- Submit any medication error, patient fall, or equipment malfunction via Clinical Incident Review within the same shift in a non-punitive safety culture.",
-            "zh-CN": "# 药品冷链存储与不良事件上报规范\n\n## 一、冷链温控与效期管理\n- 每日 08:30 与 16:30 两次登记疫苗与生物制剂冷藏箱温度（2°C–8°C），发生超温立即隔离药品并通报药房负责人。\n- 耗材与药品严格遵循「近效期先出（FEFO）」原则，提前 30 天下架近效期品项。\n\n## 二、非惩罚性不良事件上报\n- 发生用药差错、患者跌倒或设备故障须于当班内提交临床不良事件复核，秉持安全改进而非指责文化。",
+            "zh-CN":
+              "# 药品冷链存储与不良事件上报规范\n\n## 一、冷链温控与效期管理\n- 每日 08:30 与 16:30 两次登记疫苗与生物制剂冷藏箱温度（2°C–8°C），发生超温立即隔离药品并通报药房负责人。\n- 耗材与药品严格遵循「近效期先出（FEFO）」原则，提前 30 天下架近效期品项。\n\n## 二、非惩罚性不良事件上报\n- 发生用药差错、患者跌倒或设备故障须于当班内提交临床不良事件复核，秉持安全改进而非指责文化。",
           },
         },
       ],
@@ -1828,7 +2202,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Compile an operational clinic shift handover covering: Appointment Volume & Wait-Time Bottlenecks, Room/Equipment Readiness, Cold-Chain & Supply Alerts, Open Follow-Up Tasks (using visit codes only — never include patient names or identifiable PHI), and Escalations for the Medical Director.",
-          "zh-CN": "整理诊所班次运营交接简报，涵盖：门诊量与候诊拥堵点、诊室与设备就绪状态、冷链温控与耗材低库存预警、待跟进事项（仅使用脱敏就诊号，严禁包含患者姓名或隐私信息）及需医疗总监关注事项。",
+          "zh-CN":
+            "整理诊所班次运营交接简报，涵盖：门诊量与候诊拥堵点、诊室与设备就绪状态、冷链温控与耗材低库存预警、待跟进事项（仅使用脱敏就诊号，严禁包含患者姓名或隐私信息）及需医疗总监关注事项。",
         },
       },
       {
@@ -1840,7 +2215,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Write clear, empathetic, plain-language patient guidance organized into Before Your Visit, What to Bring, Check-In & Wait Expectations, Billing/Insurance Basics, and When to Seek Urgent Care. Add a reminder that clinical instructions are subject to Medical Director approval before distribution.",
-          "zh-CN": "以清晰、温和、通俗的语言编写患者就诊指南，按就诊前准备、需携带证件、签到与候诊说明、费用与医保说明、紧急情况就医提示组织结构，并提醒正式发放前须经医疗总监审核。",
+          "zh-CN":
+            "以清晰、温和、通俗的语言编写患者就诊指南，按就诊前准备、需携带证件、签到与候诊说明、费用与医保说明、紧急情况就医提示组织结构，并提醒正式发放前须经医疗总监审核。",
         },
       },
     ],
@@ -1854,17 +2230,52 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           amountFieldId: "totalCost",
           currencyFieldId: "currency",
           fields: [
-            { id: "clinicUnit", label: "Clinic unit", type: "single_select", required: true, options: ["Primary Care", "Nursing & Procedure", "Pharmacy", "Lab & Diagnostics"] },
-            { id: "urgency", label: "Urgency", type: "single_select", required: true, options: ["Routine Restock", "Priority (48h)", "Emergency"] },
-            { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP"] },
+            {
+              id: "clinicUnit",
+              label: "Clinic unit",
+              type: "single_select",
+              required: true,
+              options: ["Primary Care", "Nursing & Procedure", "Pharmacy", "Lab & Diagnostics"],
+            },
+            {
+              id: "urgency",
+              label: "Urgency",
+              type: "single_select",
+              required: true,
+              options: ["Routine Restock", "Priority (48h)", "Emergency"],
+            },
+            {
+              id: "currency",
+              label: "Currency",
+              type: "single_select",
+              required: true,
+              options: ["USD", "CNY", "EUR", "GBP"],
+            },
             { id: "totalCost", label: "Estimated order total", type: "currency", required: true, min: 0 },
-            { id: "coldChainRequired", label: "Cold-chain storage required?", type: "single_select", required: true, options: ["Yes (2-8C)", "No"] },
-            { id: "clinicalJustification", label: "Items, lot/par justification & supplier", type: "paragraph", required: true },
+            {
+              id: "coldChainRequired",
+              label: "Cold-chain storage required?",
+              type: "single_select",
+              required: true,
+              options: ["Yes (2-8C)", "No"],
+            },
+            {
+              id: "clinicalJustification",
+              label: "Items, lot/par justification & supplier",
+              type: "paragraph",
+              required: true,
+            },
           ],
         },
         chainSpec: {
           nodes: [
-            { id: "step-ops-manager", kind: "step", label: "Clinic operations / pharmacy review", mode: "any_one", target: { kind: "manager", level: 1 } },
+            {
+              id: "step-ops-manager",
+              kind: "step",
+              label: "Clinic operations / pharmacy review",
+              mode: "any_one",
+              target: { kind: "manager", level: 1 },
+            },
             {
               id: "branch-medical-director",
               kind: "branch",
@@ -1881,7 +2292,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
                     ],
                   },
                   steps: [
-                    { id: "step-medical-director", kind: "step", label: "Medical director approval", mode: "any_one", target: { kind: "department_head" } },
+                    {
+                      id: "step-medical-director",
+                      kind: "step",
+                      label: "Medical director approval",
+                      mode: "any_one",
+                      target: { kind: "department_head" },
+                    },
                   ],
                 },
               ],
@@ -1898,17 +2315,46 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         formSchema: {
           fields: [
             { id: "incidentDate", label: "Incident date", type: "date", required: true },
-            { id: "severity", label: "Severity level", type: "single_select", required: true, options: ["Near Miss", "Minor (No Harm)", "Moderate", "Critical / Sentinel"] },
+            {
+              id: "severity",
+              label: "Severity level",
+              type: "single_select",
+              required: true,
+              options: ["Near Miss", "Minor (No Harm)", "Moderate", "Critical / Sentinel"],
+            },
             { id: "departmentUnit", label: "Clinical area", type: "short_text", required: true },
-            { id: "patientPrivacyCheck", label: "Confirmed zero identifiable PHI in form?", type: "single_select", required: true, options: ["Yes - De-identified"] },
-            { id: "summary", label: "De-identified event summary & immediate containment", type: "paragraph", required: true },
+            {
+              id: "patientPrivacyCheck",
+              label: "Confirmed zero identifiable PHI in form?",
+              type: "single_select",
+              required: true,
+              options: ["Yes - De-identified"],
+            },
+            {
+              id: "summary",
+              label: "De-identified event summary & immediate containment",
+              type: "paragraph",
+              required: true,
+            },
             { id: "preventiveAction", label: "Proposed preventive update", type: "paragraph", required: true },
           ],
         },
         chainSpec: {
           nodes: [
-            { id: "step-nurse-ops", kind: "step", label: "Unit supervisor review", mode: "any_one", target: { kind: "manager", level: 1 } },
-            { id: "step-med-director", kind: "step", label: "Medical director & quality closure", mode: "any_one", target: { kind: "department_head" } },
+            {
+              id: "step-nurse-ops",
+              kind: "step",
+              label: "Unit supervisor review",
+              mode: "any_one",
+              target: { kind: "manager", level: 1 },
+            },
+            {
+              id: "step-med-director",
+              kind: "step",
+              label: "Medical director & quality closure",
+              mode: "any_one",
+              target: { kind: "department_head" },
+            },
           ],
         },
         specialCases: defaultSpecialCases(),
@@ -1925,9 +2371,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Sets up Curriculum & Faculty, Admissions & Enrollment, Student Success, and Campus Operations departments, Academic Dean/Admissions/Coordinator roles, a governed Policies Organization Shared Drive (Policies, Templates & Standards — read-only for all members with controlled publishing) with grading, conduct/refund, and course standards, syllabus & cohort skills, course-launch & refund approvals, and enrollment/blueprint templates.",
-      "zh-CN": "配置教研师资、招生报名、学员服务与校区教务部门，设立教务长、招生负责人与班主任协调员角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含教学评分、学员准则与退费及新课评审规范）、大纲生成与班级进度技能、新课立项与奖学金退费审批及招生蓝图模板。",
+      "zh-CN":
+        "配置教研师资、招生报名、学员服务与校区教务部门，设立教务长、招生负责人与班主任协调员角色、受治理的「公司制度」组织共享盘（制度、模板与规范，全员只读且受控发布，含教学评分、学员准则与退费及新课评审规范）、大纲生成与班级进度技能、新课立项与奖学金退费审批及招生蓝图模板。",
     },
-    audience: { en: "Schools, corporate academies & vocational training institutes", "zh-CN": "教培机构、职业学院与企业大学教研团队" },
+    audience: {
+      en: "Schools, corporate academies & vocational training institutes",
+      "zh-CN": "教培机构、职业学院与企业大学教研团队",
+    },
     defaultComponents: ALL_COMPONENTS,
     departments: [
       { key: "edu-faculty", code: "FAC", name: { en: "Curriculum & Faculty", "zh-CN": "教研与师资部" } },
@@ -1939,19 +2389,28 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       {
         key: "academic-dean",
         name: { en: "Academic Dean", "zh-CN": "教务长" },
-        description: { en: "Approves new course launches, faculty contracts, and academic policy exceptions.", "zh-CN": "负责新课程立项开班、师资聘用及教学考核例外审批。" },
+        description: {
+          en: "Approves new course launches, faculty contracts, and academic policy exceptions.",
+          "zh-CN": "负责新课程立项开班、师资聘用及教学考核例外审批。",
+        },
         approvalLimit: { amount: 20000, currency: "USD" },
       },
       {
         key: "admissions-lead",
         name: { en: "Admissions Lead", "zh-CN": "招生负责人" },
-        description: { en: "Approves scholarship grants, tuition refunds, and cohort enrollment caps.", "zh-CN": "负责奖学金发放、学费退费及班级招生名额调整审批。" },
+        description: {
+          en: "Approves scholarship grants, tuition refunds, and cohort enrollment caps.",
+          "zh-CN": "负责奖学金发放、学费退费及班级招生名额调整审批。",
+        },
         approvalLimit: { amount: 8000, currency: "USD" },
       },
       {
         key: "program-coordinator",
         name: { en: "Program Coordinator", "zh-CN": "教务班主任负责人" },
-        description: { en: "Approves classroom supplies, cohort events, and student schedule transfers.", "zh-CN": "负责教学物资申领、班级活动支出及学员转班申请审批。" },
+        description: {
+          en: "Approves classroom supplies, cohort events, and student schedule transfers.",
+          "zh-CN": "负责教学物资申领、班级活动支出及学员转班申请审批。",
+        },
         approvalLimit: { amount: 3000, currency: "USD" },
       },
     ],
@@ -1968,7 +2427,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Academic Standards & Grading Policy\n\n## 1. Grading Transparency & Feedback SLA\n- Every syllabus must publish grading weights and rubric criteria before Day 1 of the cohort.\n- Instructors return graded assignments and written feedback within 5 business days of submission.\n\n## 2. Completion & Academic Integrity\n- Certificate completion requires >= 80% attendance and >= 75% weighted assessment score unless an approved accommodation applies.\n- Plagiarism or unauthorized impersonation triggers Academic Dean review with clear appeal rights.",
-            "zh-CN": "# 教学质量标准与考核评分制度\n\n## 一、评分透明与批改时效\n- 所有课程须在开班前公布考核权重与评分标准量规。\n- 授课教师与助教须在学员提交作业后 5 个工作日内完成批改并给出书面反馈。\n\n## 二、结业条件与学术诚信\n- 除经批准的特殊豁免外，获取结业证书须同时满足出勤率 >= 80% 且综合考核成绩 >= 75 分。\n- 发现抄袭或代考行为须提交教务长复核，并保障学员书面申诉权利。",
+            "zh-CN":
+              "# 教学质量标准与考核评分制度\n\n## 一、评分透明与批改时效\n- 所有课程须在开班前公布考核权重与评分标准量规。\n- 授课教师与助教须在学员提交作业后 5 个工作日内完成批改并给出书面反馈。\n\n## 二、结业条件与学术诚信\n- 除经批准的特殊豁免外，获取结业证书须同时满足出勤率 >= 80% 且综合考核成绩 >= 75 分。\n- 发现抄袭或代考行为须提交教务长复核，并保障学员书面申诉权利。",
           },
         },
         {
@@ -1980,7 +2440,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Student Code of Conduct & Refund Policy\n\n## 1. Community Conduct\n- Foster a respectful, inclusive classroom and online forum; harassment, disruption, or unauthorized redistribution of copyrighted courseware is prohibited.\n\n## 2. Tuition Refunds & Cohort Deferrals\n- Full refund (100%): requested >= 7 days prior to cohort start.\n- Partial refund (75%): requested within the first 7 calendar days after cohort launch; prorated or deferral credit thereafter.\n- All scholarships and refunds above $1,000 require Admissions Lead and Finance approval.",
-            "zh-CN": "# 学员行为准则与退费管理制度\n\n## 一、学习社区行为准则\n- 维护尊重、友善、互助的课堂与线上社区氛围，严禁骚扰、扰乱教学秩序或私自传播受版权保护的课程讲义。\n\n## 二、阶梯退费与延期政策\n- 开班前 7 日及以上申请退费：退还 100% 学费。\n- 开班后 7 个自然日内申请退费：退还 75% 学费；超出窗口期原则上按剩余课时折算或提供一次免费延期转班。\n- 所有奖学金及超过 1,000 美元的退费须经招生负责人与财务审批。",
+            "zh-CN":
+              "# 学员行为准则与退费管理制度\n\n## 一、学习社区行为准则\n- 维护尊重、友善、互助的课堂与线上社区氛围，严禁骚扰、扰乱教学秩序或私自传播受版权保护的课程讲义。\n\n## 二、阶梯退费与延期政策\n- 开班前 7 日及以上申请退费：退还 100% 学费。\n- 开班后 7 个自然日内申请退费：退还 75% 学费；超出窗口期原则上按剩余课时折算或提供一次免费延期转班。\n- 所有奖学金及超过 1,000 美元的退费须经招生负责人与财务审批。",
           },
         },
         {
@@ -1992,7 +2453,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Course Approval & Instructional Material Standard\n\n## 1. New Course Readiness Gate\n- Submit syllabus outline, learning outcomes, assessment plan, and instructor bio for Academic Dean approval at least 30 days before admissions launch.\n\n## 2. Materials & Continuous Improvement\n- Use properly licensed media and readable slide fonts (>= 18pt); review end-of-cohort NPS and completion metrics within 10 business days to schedule curriculum updates.",
-            "zh-CN": "# 新课评审与讲义版权管理规范\n\n## 一、新课开班准入门禁\n- 招生启动前至少 30 天须提交课程大纲、学习目标、考核方案与讲师资质供教务长审批。\n\n## 二、讲义合规与教学迭代\n- 课件配图与案例须确保合法版权授权且字号清晰（>= 18pt）；每期结课后 10 个工作日内复盘学员 NPS 与完课率并迭代教研内容。",
+            "zh-CN":
+              "# 新课评审与讲义版权管理规范\n\n## 一、新课开班准入门禁\n- 招生启动前至少 30 天须提交课程大纲、学习目标、考核方案与讲师资质供教务长审批。\n\n## 二、讲义合规与教学迭代\n- 课件配图与案例须确保合法版权授权且字号清晰（>= 18pt）；每期结课后 10 个工作日内复盘学员 NPS 与完课率并迭代教研内容。",
           },
         },
       ],
@@ -2007,7 +2469,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Draft a structured syllabus with: Target Learner Profile & Prerequisites, Measurable Learning Outcomes, Module-by-Module Schedule (topics, activities, estimated study hours), Assessment & Grading Rubric, and Required Readings/Tools.",
-          "zh-CN": "生成结构化课程大纲，包含：目标学员画像与先修要求、可衡量的学习目标、分模块课时安排（主题、互动练习与学时）、考核与评分量规、推荐资料与工具清单。",
+          "zh-CN":
+            "生成结构化课程大纲，包含：目标学员画像与先修要求、可衡量的学习目标、分模块课时安排（主题、互动练习与学时）、考核与评分量规、推荐资料与工具清单。",
         },
       },
       {
@@ -2019,7 +2482,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Summarize cohort health covering: Attendance & Assignment Completion Rates vs. Target, Top Learning Highlights, At-Risk Learner Flags (use anonymized student IDs and concrete support actions), Upcoming Deadlines, and Instructor/Ops Follow-Ups.",
-          "zh-CN": "生成班级教学进度周报，包含：出勤率与作业完成率对比基线、本周教学亮点、滞后学员预警（使用学号并注明帮扶动作）、近期考核节点及教务与讲师待办事项。",
+          "zh-CN":
+            "生成班级教学进度周报，包含：出勤率与作业完成率对比基线、本周教学亮点、滞后学员预警（使用学号并注明帮扶动作）、近期考核节点及教务与讲师待办事项。",
         },
       },
     ],
@@ -2032,17 +2496,40 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         formSchema: {
           fields: [
             { id: "courseTitle", label: "Course title", type: "short_text", required: true },
-            { id: "modality", label: "Delivery format", type: "single_select", required: true, options: ["In-Person", "Live Online", "Hybrid", "Self-Paced + Coaching"] },
+            {
+              id: "modality",
+              label: "Delivery format",
+              type: "single_select",
+              required: true,
+              options: ["In-Person", "Live Online", "Hybrid", "Self-Paced + Coaching"],
+            },
             { id: "targetCohortSize", label: "Target cohort seats", type: "number", required: true, min: 1, max: 500 },
             { id: "launchDate", label: "Planned cohort start date", type: "date", required: true },
             { id: "instructorLead", label: "Lead instructor", type: "short_text", required: true },
-            { id: "syllabusSummary", label: "Learning outcomes, duration & assessment summary", type: "paragraph", required: true },
+            {
+              id: "syllabusSummary",
+              label: "Learning outcomes, duration & assessment summary",
+              type: "paragraph",
+              required: true,
+            },
           ],
         },
         chainSpec: {
           nodes: [
-            { id: "step-faculty-lead", kind: "step", label: "Curriculum lead review", mode: "any_one", target: { kind: "manager", level: 1 } },
-            { id: "step-academic-dean", kind: "step", label: "Academic dean sign-off", mode: "any_one", target: { kind: "department_head" } },
+            {
+              id: "step-faculty-lead",
+              kind: "step",
+              label: "Curriculum lead review",
+              mode: "any_one",
+              target: { kind: "manager", level: 1 },
+            },
+            {
+              id: "step-academic-dean",
+              kind: "step",
+              label: "Academic dean sign-off",
+              mode: "any_one",
+              target: { kind: "department_head" },
+            },
           ],
         },
         specialCases: defaultSpecialCases(),
@@ -2055,17 +2542,41 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           amountFieldId: "amount",
           currencyFieldId: "currency",
           fields: [
-            { id: "requestKind", label: "Request kind", type: "single_select", required: true, options: ["Merit Scholarship", "Need-Based Aid", "Full Tuition Refund", "Partial Tuition Refund"] },
+            {
+              id: "requestKind",
+              label: "Request kind",
+              type: "single_select",
+              required: true,
+              options: ["Merit Scholarship", "Need-Based Aid", "Full Tuition Refund", "Partial Tuition Refund"],
+            },
             { id: "cohortCode", label: "Cohort / course code", type: "short_text", required: true },
-            { id: "currency", label: "Currency", type: "single_select", required: true, options: ["USD", "CNY", "EUR", "GBP"] },
+            {
+              id: "currency",
+              label: "Currency",
+              type: "single_select",
+              required: true,
+              options: ["USD", "CNY", "EUR", "GBP"],
+            },
             { id: "amount", label: "Grant or refund amount", type: "currency", required: true, min: 0 },
-            { id: "policyBasis", label: "Policy eligibility window", type: "single_select", required: true, options: ["Within Standard Window", "Exception Requested"] },
+            {
+              id: "policyBasis",
+              label: "Policy eligibility window",
+              type: "single_select",
+              required: true,
+              options: ["Within Standard Window", "Exception Requested"],
+            },
             { id: "rationale", label: "Supporting rationale & student ID", type: "paragraph", required: true },
           ],
         },
         chainSpec: {
           nodes: [
-            { id: "step-coordinator", kind: "step", label: "Program coordinator / admissions review", mode: "any_one", target: { kind: "manager", level: 1 } },
+            {
+              id: "step-coordinator",
+              kind: "step",
+              label: "Program coordinator / admissions review",
+              mode: "any_one",
+              target: { kind: "manager", level: 1 },
+            },
             {
               id: "branch-admissions-dean",
               kind: "branch",
@@ -2082,7 +2593,13 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
                     ],
                   },
                   steps: [
-                    { id: "step-dean-admissions", kind: "step", label: "Admissions lead / dean sign-off", mode: "any_one", target: { kind: "department_head" } },
+                    {
+                      id: "step-dean-admissions",
+                      kind: "step",
+                      label: "Admissions lead / dean sign-off",
+                      mode: "any_one",
+                      target: { kind: "department_head" },
+                    },
                   ],
                 },
               ],
@@ -2104,7 +2621,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
     },
     description: {
       en: "Compare the order and addendum with Sales, check the forecast with Finance and review the launch date with Engineering. The sample files include a memo, a working spreadsheet and six slides. The optional Policies Organization Shared Drive uses controlled publishing.",
-      "zh-CN": "与销售比对订单和补充协议，与财务核实预测，再和工程团队确认上线日期。示例文件包含一份备忘录、一张可编辑的测算表和六页演示文稿。可选的「公司制度」组织共享盘采用受控发布。",
+      "zh-CN":
+        "与销售比对订单和补充协议，与财务核实预测，再和工程团队确认上线日期。示例文件包含一份备忘录、一张可编辑的测算表和六页演示文稿。可选的「公司制度」组织共享盘采用受控发布。",
     },
     audience: { en: "Product demos, training & AI evaluation sandboxes", "zh-CN": "产品演示、团队培训与 AI 评测沙箱" },
     defaultComponents: ALL_COMPONENTS,
@@ -2118,12 +2636,14 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
       key: role.id,
       name: { en: role.name.en, "zh-CN": role.name["zh-CN"] },
       description: {
-        en: role.approvalLimitUsd !== undefined
-          ? `Northstar Meridian functional role with approval authority up to $${role.approvalLimitUsd.toLocaleString("en-US")}.`
-          : `Northstar Meridian functional reviewer role (${role.name.en}).`,
-        "zh-CN": role.approvalLimitUsd !== undefined
-          ? `北辰经纬职能审批角色，审批额度上限 ${role.approvalLimitUsd.toLocaleString("en-US")} 美元。`
-          : `北辰经纬职能评审角色（${role.name["zh-CN"]}）。`,
+        en:
+          role.approvalLimitUsd !== undefined
+            ? `Northstar Meridian functional role with approval authority up to $${role.approvalLimitUsd.toLocaleString("en-US")}.`
+            : `Northstar Meridian functional reviewer role (${role.name.en}).`,
+        "zh-CN":
+          role.approvalLimitUsd !== undefined
+            ? `北辰经纬职能审批角色，审批额度上限 ${role.approvalLimitUsd.toLocaleString("en-US")} 美元。`
+            : `北辰经纬职能评审角色（${role.name["zh-CN"]}）。`,
       },
       ...(role.approvalLimitUsd !== undefined
         ? { approvalLimit: { amount: role.approvalLimitUsd, currency: "USD" } }
@@ -2142,7 +2662,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Northstar Meridian Travel & Expense Policy\n\n## 1. Receipt & Lodging Limits\n- Itemized receipts are required for every expense above $25.\n- Standard lodging cap: $250/night excluding taxes.\n\n## 2. Escalation & Audit Controls\n- Claims above $2,000 escalate automatically to Finance Partner.\n- Duplicate receipts and split claims are automatically flagged during pre-review.",
-            "zh-CN": "# 北辰经纬差旅与费用报销制度\n\n## 一、票据与住宿标准\n- 单笔超过 25 美元须提供合规明细发票。\n- 标准住宿上限 250 美元/晚（不含税）。\n\n## 二、升级审批与风控\n- 超过 2,000 美元的报销单须升级至财务合作伙伴审批。\n- 预审阶段自动核查重复票据与拆单报销。",
+            "zh-CN":
+              "# 北辰经纬差旅与费用报销制度\n\n## 一、票据与住宿标准\n- 单笔超过 25 美元须提供合规明细发票。\n- 标准住宿上限 250 美元/晚（不含税）。\n\n## 二、升级审批与风控\n- 超过 2,000 美元的报销单须升级至财务合作伙伴审批。\n- 预审阶段自动核查重复票据与拆单报销。",
           },
         },
         {
@@ -2154,7 +2675,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Contract Review Routing Playbook\n\n## 1. Standard Routing\n- Standard mutual NDAs without redlines route directly to Sales Ops for same-day signature.\n\n## 2. Legal & Finance Escalation\n- Contracts >= $50,000 or containing custom indemnity/liability clauses route to Legal Counsel and Finance Partner for joint sign-off.",
-            "zh-CN": "# 合同审查路由手册\n\n## 一、常规快速通道\n- 无修改的标准双向保密协议（NDA）由销售运营当日直接处理。\n\n## 二、法务与财务会签通道\n- 合同金额 >= 50,000 美元或含定制赔偿/责任条款的协议须路由至法务顾问与财务合作伙伴联合会签。",
+            "zh-CN":
+              "# 合同审查路由手册\n\n## 一、常规快速通道\n- 无修改的标准双向保密协议（NDA）由销售运营当日直接处理。\n\n## 二、法务与财务会签通道\n- 合同金额 >= 50,000 美元或含定制赔偿/责任条款的协议须路由至法务顾问与财务合作伙伴联合会签。",
           },
         },
         {
@@ -2166,7 +2688,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
           },
           body: {
             en: "# Northstar Meridian Remote Work & Information Security Handbook\n\n## 1. Written-First Collaboration\n- Document cross-team decisions in shared Drive docs with one named owner and effective date.\n\n## 2. Security & Data Boundaries\n- Enable MFA on every work account and store customer contracts only in governed workspace drives.\n- Report suspected security incidents or lost devices within 2 hours.",
-            "zh-CN": "# 北辰经纬远程办公与信息安全手册\n\n## 一、书面优先协作\n- 跨部门决策统一沉淀在共享云盘文档中，明确唯一责任人与生效日期。\n\n## 二、安全与数据红线\n- 所有工作账号须开启多因素认证，客户合同与报价文件仅存于受治理的工作空间云盘。\n- 疑似安全事件或设备遗失须在 2 小时内上报。",
+            "zh-CN":
+              "# 北辰经纬远程办公与信息安全手册\n\n## 一、书面优先协作\n- 跨部门决策统一沉淀在共享云盘文档中，明确唯一责任人与生效日期。\n\n## 二、安全与数据红线\n- 所有工作账号须开启多因素认证，客户合同与报价文件仅存于受治理的工作空间云盘。\n- 疑似安全事件或设备遗失须在 2 小时内上报。",
           },
         },
       ],
@@ -2181,7 +2704,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Evaluate the expense claim against Northstar Meridian policy: receipt required > $25, hotel cap $250/night, escalate > $2,000 to Finance Partner, and flag duplicate receipts. Output decision (approve, flag, or escalate) with clear rationale.",
-          "zh-CN": "对照北辰经纬报销制度审查申请：单笔 > 25 美元须附票据、住宿上限 250 美元/晚、> 2,000 美元升级至财务合作伙伴，并排查重复票据。给出「通过 / 标记 / 升级」结论及依据。",
+          "zh-CN":
+            "对照北辰经纬报销制度审查申请：单笔 > 25 美元须附票据、住宿上限 250 美元/晚、> 2,000 美元升级至财务合作伙伴，并排查重复票据。给出「通过 / 标记 / 升级」结论及依据。",
         },
       },
       {
@@ -2193,7 +2717,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Inspect contract type, total contract value, and indemnity/liability redlines. Route standard NDAs to Sales Ops; route custom indemnity or deals >= $50,000 to Legal Counsel and Finance Partner.",
-          "zh-CN": "识别合同类型、总金额及赔偿/责任修订条款：标准 NDA 路由至销售运营；含定制赔偿条款或金额 >= 50,000 美元的合同路由至法务顾问与财务合作伙伴。",
+          "zh-CN":
+            "识别合同类型、总金额及赔偿/责任修订条款：标准 NDA 路由至销售运营；含定制赔偿条款或金额 >= 50,000 美元的合同路由至法务顾问与财务合作伙伴。",
         },
       },
       {
@@ -2205,7 +2730,8 @@ export const STARTER_PACKS: readonly StarterPackDefinition[] = [
         },
         instructions: {
           en: "Synthesize Sales pipeline totals, renewal risks, and pending Finance/Legal approvals into a 1-page Monday leadership brief with explicit owners and dates.",
-          "zh-CN": "汇总销售管道总额、续约风险及待批财务与法务事项，输出一页纸周一管理层简报，注明责任人与关键时间节点。",
+          "zh-CN":
+            "汇总销售管道总额、续约风险及待批财务与法务事项，输出一页纸周一管理层简报，注明责任人与关键时间节点。",
         },
       },
     ],
@@ -2238,7 +2764,7 @@ export async function loadStarterPackLanguage(locale?: string): Promise<StarterP
       }
     }
   }
-  return packLanguage(tag, field => {
+  return packLanguage(tag, (field) => {
     const id = fieldIds.get(field);
     return id ? labels[id] : approvals.get(field);
   });
@@ -2263,17 +2789,17 @@ export function previewStarterPack(
 
   const departments = includeDepartments ? pack.departments.map((d) => localizeStarterPackText(d.name, locale)) : [];
   const orgRoles = includeDepartments ? pack.orgRoles.map((r) => localizeStarterPackText(r.name, locale)) : [];
-  const policiesDriveName = includePolicies && pack.policiesDrive
-    ? localizeStarterPackText(pack.policiesDrive.driveName, locale)
-    : undefined;
-  const policyDocs = includePolicies && pack.policiesDrive
-    ? pack.policiesDrive.documents.map((d) => localizeStarterPackText(d.title, locale))
-    : [];
+  const policiesDriveName =
+    includePolicies && pack.policiesDrive ? localizeStarterPackText(pack.policiesDrive.driveName, locale) : undefined;
+  const policyDocs =
+    includePolicies && pack.policiesDrive
+      ? pack.policiesDrive.documents.map((d) => localizeStarterPackText(d.title, locale))
+      : [];
   const skills = includeSkills ? pack.skills.map((s) => localizeStarterPackText(s.name, locale)) : [];
   const approvals = includeApprovals
     ? [
-        ...pack.approvals.map(slug => {
-          const starter = approvalStarterTemplates.find(item => item.slug === slug);
+        ...pack.approvals.map((slug) => {
+          const starter = approvalStarterTemplates.find((item) => item.slug === slug);
           return starter ? starterSummary(starter, starterLanguage(locale).tag).name : slug;
         }),
         ...(pack.customApprovals ?? []).map((item) => localizeStarterPackText(item.name, locale)),
@@ -2307,14 +2833,14 @@ export function previewStarterPack(
 
 /* ---- Capabilities & Events ---- */
 
-const packLocales = interfaceLanguages.map(language => language.tag);
+const packLocales = interfaceLanguages.map((language) => language.tag);
 const localizedTextSchema: JsonSchema = {
   type: "object",
   required: ["en", "zh-CN"],
   additionalProperties: false,
   properties: {
     en: { type: "string" },
-    ...Object.fromEntries(packLocales.map(tag => [tag, { type: "string" }])),
+    ...Object.fromEntries(packLocales.map((tag) => [tag, { type: "string" }])),
   },
 };
 
@@ -2331,15 +2857,22 @@ const appliedResourcesSchema: JsonSchema = {
     approvalTemplateIds: { type: "array", items: { type: "string" } },
     sampleFileIds: { type: "array", items: { type: "string" } },
     team: {
-      type: "object", additionalProperties: false, required: ["locale", "memberIds", "directIds", "eventIds"],
+      type: "object",
+      additionalProperties: false,
+      required: ["locale", "memberIds", "directIds", "eventIds"],
       properties: {
         locale: { type: "string", enum: packLocales },
         memberIds: { type: "array", items: { type: "string" } },
         directIds: { type: "array", items: { type: "string" } },
         eventIds: { type: "array", items: { type: "string" } },
-        groupId: { type: "string" }, spaceId: { type: "string" }, roomId: { type: "string" }, deskVersion: { type: "integer" },
-        projectId: { type: "string" }, flowId: { type: "string" },
-        projectIds: { type: "array", items: { type: "string" } }, requestIds: { type: "array", items: { type: "string" } },
+        groupId: { type: "string" },
+        spaceId: { type: "string" },
+        roomId: { type: "string" },
+        deskVersion: { type: "integer" },
+        projectId: { type: "string" },
+        flowId: { type: "string" },
+        projectIds: { type: "array", items: { type: "string" } },
+        requestIds: { type: "array", items: { type: "string" } },
       },
     },
   },
@@ -2411,10 +2944,13 @@ const starterPackSummarySchema: JsonSchema = {
     audience: localizedTextSchema,
     defaultComponents: { type: "array", items: { enum: [...starterPackComponents] } },
     simulatedCompanyId: { type: "string" },
-    counts: starterPackPreviewSchema.properties && (starterPackPreviewSchema.properties as Record<string, JsonSchema>).counts,
+    counts:
+      starterPackPreviewSchema.properties && (starterPackPreviewSchema.properties as Record<string, JsonSchema>).counts,
     applied: appliedStarterPackSchema,
     sharing: {
-      type: "object", required: ["prompt"], additionalProperties: false,
+      type: "object",
+      required: ["prompt"],
+      additionalProperties: false,
       properties: {
         prompt: { enum: ["first", "minimized", "hidden"] },
       },
@@ -2442,12 +2978,17 @@ export const starterPackCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "organization.organization" }],
-    description: "Lists all 16 available enterprise starter packs with their bilingual descriptions, default components, resource counts, and whether each pack is currently applied or removed in the caller's organization.",
+    description:
+      "Lists all 16 available enterprise starter packs with their bilingual descriptions, default components, resource counts, and whether each pack is currently applied or removed in the caller's organization.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
-        locale: { type: "string", maxLength: 35, description: "Pack language for summaries. Defaults to the organization language, with English as fallback." },
+        locale: {
+          type: "string",
+          maxLength: 35,
+          description: "Pack language for summaries. Defaults to the organization language, with English as fallback.",
+        },
       },
     },
     output: {
@@ -2456,7 +2997,11 @@ export const starterPackCapabilities = {
       additionalProperties: false,
       properties: {
         packs: { type: "array", items: starterPackSummarySchema },
-        defaultLocale: { type: "string", enum: packLocales, description: "The organization's default starter pack language." },
+        defaultLocale: {
+          type: "string",
+          enum: packLocales,
+          description: "The organization's default starter pack language.",
+        },
         canStartTeam: { type: "boolean" },
       },
     },
@@ -2469,7 +3014,8 @@ export const starterPackCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "preview", resource: "organization.organization" }],
-    description: "Returns a dry-run preview of the exact departments, functional organization roles, governed Policies Organization Shared Drive (Policies, Templates & Standards, read-only for all members with controlled publishing) documents, organization skills, starter approvals, and sample files that applying a starter pack would create without modifying workspace state.",
+    description:
+      "Returns a dry-run preview of the exact departments, functional organization roles, governed Policies Organization Shared Drive (Policies, Templates & Standards, read-only for all members with controlled publishing) documents, organization skills, starter approvals, and sample files that applying a starter pack would create without modifying workspace state.",
     input: {
       type: "object",
       required: ["packId"],
@@ -2482,7 +3028,11 @@ export const starterPackCapabilities = {
           items: { enum: [...starterPackComponents] },
           description: "Optional subset of components to preview; defaults to the pack's defaultComponents.",
         },
-        locale: { type: "string", maxLength: 35, description: "Pack language for previews. Defaults to the organization language, with English as fallback." },
+        locale: {
+          type: "string",
+          maxLength: 35,
+          description: "Pack language for previews. Defaults to the organization language, with English as fallback.",
+        },
       },
     },
     output: starterPackPreviewSchema,
@@ -2496,22 +3046,37 @@ export const starterPackCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "organization.organization", undo: "organization.starterpack.remove" }],
-    description: "Applies an enterprise starter pack and its selected components (departments and functional roles, a governed Policies Organization Shared Drive for Policies, Templates & Standards read-only for all members with controlled publishing, organization skills, starter approval templates, and sample files) to the caller's organization, recording every created resource id for clean removal.",
+    description:
+      "Applies an enterprise starter pack and its selected components (departments and functional roles, a governed Policies Organization Shared Drive for Policies, Templates & Standards read-only for all members with controlled publishing, organization skills, starter approval templates, and sample files) to the caller's organization, recording every created resource id for clean removal.",
     input: {
       type: "object",
       required: ["packId"],
       additionalProperties: false,
       properties: {
         packId: { enum: [...starterPackIds], description: "Starter pack identifier to apply." },
-        withTeam: { type: "boolean", description: "Add the selected industry’s sample team and conversations via HTTP to a single-member organization. Each employee counts as an active member. Requires a new pack, sample files and built-in Chat." },
+        withTeam: {
+          type: "boolean",
+          description:
+            "Add the selected industry’s sample team and conversations via HTTP to a single-member organization. Each employee counts as an active member. Requires a new pack, sample files and built-in Chat.",
+        },
         components: {
           type: "array",
           uniqueItems: true,
           items: { enum: [...starterPackComponents] },
           description: "Optional subset of components to apply; defaults to the pack's defaultComponents.",
         },
-        locale: { type: "string", maxLength: 35, description: "Pack language for new content and sample teammates. Defaults to the organization language, with English as fallback." },
-        timeZone: { type: "string", maxLength: 64, description: "IANA time zone whose working hours and days the sample meetings and to-dos keep to. Defaults to the caller's own." },
+        locale: {
+          type: "string",
+          maxLength: 35,
+          description:
+            "Pack language for new content and sample teammates. Defaults to the organization language, with English as fallback.",
+        },
+        timeZone: {
+          type: "string",
+          maxLength: 64,
+          description:
+            "IANA time zone whose working hours and days the sample meetings and to-dos keep to. Defaults to the caller's own.",
+        },
       },
     },
     output: appliedStarterPackSchema,
@@ -2525,9 +3090,12 @@ export const starterPackCapabilities = {
     idempotent: false,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "organization.organization" }],
-    description: "Minimize or hide the requesting administrator's sample account prompt. Passwords are issued only on the signed-in account page.",
+    description:
+      "Minimize or hide the requesting administrator's sample account prompt. Passwords are issued only on the signed-in account page.",
     input: {
-      type: "object", required: ["packId", "spaceId", "action"], additionalProperties: false,
+      type: "object",
+      required: ["packId", "spaceId", "action"],
+      additionalProperties: false,
       properties: {
         packId: { enum: [...starterPackIds] },
         spaceId: { type: "string", minLength: 1, maxLength: 256, description: "Installed sample team space." },
@@ -2545,7 +3113,8 @@ export const starterPackCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "delete", resource: "organization.organization" }],
-    description: "Removes a previously applied enterprise starter pack from the caller's organization by cleaning up only the recorded pack-owned resources (samples, skills, approval templates, policies, roles, and empty departments) while preserving user-created data.",
+    description:
+      "Removes a previously applied enterprise starter pack from the caller's organization by cleaning up only the recorded pack-owned resources (samples, skills, approval templates, policies, roles, and empty departments) while preserving user-created data.",
     input: {
       type: "object",
       required: ["packId"],
@@ -2566,7 +3135,9 @@ export const starterPackEvents = {
     resource: "organization.organization",
     description: "An administrator issued or revoked temporary sample member access or dismissed the prompt.",
     data: {
-      type: "object", required: ["packId", "action"], additionalProperties: false,
+      type: "object",
+      required: ["packId", "action"],
+      additionalProperties: false,
       properties: {
         packId: { enum: [...starterPackIds] },
         memberId: { type: "string" },
@@ -2585,7 +3156,11 @@ export const starterPackEvents = {
       additionalProperties: false,
       properties: {
         packId: { enum: [...starterPackIds], description: "The starter pack applied." },
-        components: { type: "array", items: { enum: [...starterPackComponents] }, description: "Components that were applied." },
+        components: {
+          type: "array",
+          items: { enum: [...starterPackComponents] },
+          description: "Components that were applied.",
+        },
       },
     },
   },

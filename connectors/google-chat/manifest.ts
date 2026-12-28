@@ -1,5 +1,5 @@
-import { privateSpaceScopes } from "./hosts.ts";
 import type { PlatformManifestOptions } from "@open-workspace/core/chat-platform";
+import { privateSpaceScopes } from "./hosts.ts";
 
 const description = "Your own Workspace Agent";
 
@@ -21,7 +21,9 @@ export function googleChatManifest({ appName, requestUrl, privateChannelMessages
       chatApiConfiguration: {
         buildAsWorkspaceAddOn: false,
         // The console takes up to 25 characters for the name and 40 for the description.
-        appName: appName.slice(0, 25), avatarUrl: "Optional: an HTTPS address of a square PNG or JPEG image", description,
+        appName: appName.slice(0, 25),
+        avatarUrl: "Optional: an HTTPS address of a square PNG or JPEG image",
+        description,
         // New apps read text as Markdown by default; every request also says Chat's syntax, which overrides it.
         markupSyntax: "Chat",
         interactiveFeatures: true,
@@ -30,7 +32,13 @@ export function googleChatManifest({ appName, requestUrl, privateChannelMessages
         visibility: "Specific people and groups in your domain",
       },
       serviceAccount: { roles: [], key: "JSON" },
-      ...(privateChannelMessages && { privateSpaceSource: { requiredAdminApprovedScopes: privateSpaceScopes, method: "spaces.spaceEvents.list", membership: "Add the app to the named private space and pair it with one OWS space." } }),
+      ...(privateChannelMessages && {
+        privateSpaceSource: {
+          requiredAdminApprovedScopes: privateSpaceScopes,
+          method: "spaces.spaceEvents.list",
+          membership: "Add the app to the named private space and pair it with one OWS space.",
+        },
+      }),
     },
     credentials: {
       projectNumber: "Project number (IAM & Admin › Settings)",

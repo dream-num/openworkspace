@@ -1,18 +1,9 @@
-import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from "react";
 import { LocaleType } from "@univerjs/core";
-import {
-  enUSUnitComparisonViewerMessages,
-  resolveUnitComparisonViewerMessages,
-} from "./locale-registry.js";
-import type {
-  IUnitComparisonViewerMessages,
-  UnitComparisonViewerMessageOverrides,
-} from "./types.js";
+import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from "react";
+import { enUSUnitComparisonViewerMessages, resolveUnitComparisonViewerMessages } from "./locale-registry.js";
+import type { IUnitComparisonViewerMessages, UnitComparisonViewerMessageOverrides } from "./types.js";
 
-export type {
-  IUnitComparisonViewerMessages,
-  UnitComparisonViewerMessageOverrides,
-} from "./types.js";
+export type { IUnitComparisonViewerMessages, UnitComparisonViewerMessageOverrides } from "./types.js";
 export { resolveUnitComparisonViewerMessages } from "./locale-registry.js";
 
 export const defaultUnitComparisonViewerMessages = enUSUnitComparisonViewerMessages;
@@ -29,9 +20,7 @@ export function UnitComparisonMessagesProvider(input: {
     [input.locale, input.messages],
   );
   return (
-    <UnitComparisonMessagesContext.Provider value={messages}>
-      {input.children}
-    </UnitComparisonMessagesContext.Provider>
+    <UnitComparisonMessagesContext.Provider value={messages}>{input.children}</UnitComparisonMessagesContext.Provider>
   );
 }
 

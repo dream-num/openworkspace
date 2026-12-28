@@ -1,10 +1,10 @@
-import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { useState } from "react";
-import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-feedback";
+import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
+import { useState } from "react";
 import { capability } from "./availability";
 import { docRevisionNow, type OpenDoc } from "./DocDraft";
 import { revisionNow, type OpenDeck } from "./PresentationPlan";
@@ -34,11 +34,9 @@ interface Preview {
   beforeParagraph?: string;
 }
 
-export type IllustrationTarget =
-  | { kind: "slide"; deck: OpenDeck }
-  | { kind: "doc"; doc: OpenDoc };
+export type IllustrationTarget = { kind: "slide"; deck: OpenDeck } | { kind: "doc"; doc: OpenDoc };
 
-const message = (error: unknown) => error instanceof Error ? error.message : String(error);
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export function IllustrationDraft({ target, onClose }: { target: IllustrationTarget; onClose(): void }) {
   const t = useT();
@@ -61,7 +59,11 @@ export function IllustrationDraft({ target, onClose }: { target: IllustrationTar
     try {
       if (target.kind === "slide") {
         const now = revisionNow(target.deck);
-        if ("reason" in now) { setError(t(now.reason)); setBusy(undefined); return; }
+        if ("reason" in now) {
+          setError(t(now.reason));
+          setBusy(undefined);
+          return;
+        }
         const answer = await callCapability<{ image: GeneratedImage; slideId?: string; notices?: string[] }>(
           capability("office.slide.illustrate"),
           {
@@ -82,7 +84,11 @@ export function IllustrationDraft({ target, onClose }: { target: IllustrationTar
         if (regenerating) void recordImplicitFeedbackSignal(outputId, "regenerated", "generated_image");
       } else {
         const now = docRevisionNow(target.doc);
-        if ("reason" in now) { setError(t(now.reason)); setBusy(undefined); return; }
+        if ("reason" in now) {
+          setError(t(now.reason));
+          setBusy(undefined);
+          return;
+        }
         const answer = await callCapability<{ image: GeneratedImage; notices?: string[] }>(
           capability("office.doc.illustrate"),
           {
@@ -141,63 +147,107 @@ export function IllustrationDraft({ target, onClose }: { target: IllustrationTar
   }
 
   if (inserted) {
-    return <section className="cp-plan" aria-label={t(titleKey)}>
-      <h2 className="cp-plan-title">{t(titleKey)}</h2>
-      <p role="status">{t(isSlide ? "copilot.illustration.slide.inserted" : "copilot.illustration.doc.inserted")}</p>
-      <AiFeedbackControls outputId={outputId} outputKind="generated_image"/>
-      <button type="button" className="cp-chip" onClick={onClose}>{t("copilot.deck.close")}</button>
-    </section>;
+    return (
+      <section className="cp-plan" aria-label={t(titleKey)}>
+        <h2 className="cp-plan-title">{t(titleKey)}</h2>
+        <p role="status">{t(isSlide ? "copilot.illustration.slide.inserted" : "copilot.illustration.doc.inserted")}</p>
+        <AiFeedbackControls outputId={outputId} outputKind="generated_image" />
+        <button type="button" className="cp-chip" onClick={onClose}>
+          {t("copilot.deck.close")}
+        </button>
+      </section>
+    );
   }
 
-  return <section className="cp-plan" aria-label={t(titleKey)}>
-    <h2 className="cp-plan-title">{t(titleKey)}</h2>
-    <label className="cp-plan-field"><span>{t("copilot.illustration.about")}</span>
-      <textarea
-        rows={3}
-        value={prompt}
-        maxLength={2000}
-        disabled={Boolean(busy)}
-        placeholder={t(isSlide ? "copilot.illustration.slide.example" : "copilot.illustration.doc.example")}
-        onChange={(event) => setPrompt(event.target.value)}
-      />
-    </label>
-    <label className="cp-plan-field"><span>{t("copilot.illustration.style")}</span>
-      <input
-        type="text"
-        value={style}
-        maxLength={200}
-        disabled={Boolean(busy)}
-        placeholder={t("copilot.illustration.styleExample")}
-        onChange={(event) => setStyle(event.target.value)}
-      />
-    </label>
-    <label className="cp-plan-field"><span>{t("copilot.illustration.shape")}</span>
-      <SelectControl value={shape} disabled={Boolean(busy)} onChange={(event) => setShape(event.target.value as ImageShape)}>
-        <option value="landscape">{t("copilot.illustration.shape.landscape")}</option>
-        <option value="square">{t("copilot.illustration.shape.square")}</option>
-        <option value="portrait">{t("copilot.illustration.shape.portrait")}</option>
-      </SelectControl>
-    </label>
-    <label className="cp-plan-check">
-      <input type="checkbox" checked={useContext} disabled={Boolean(busy)} onChange={(event) => setUseContext(event.target.checked)}/>
-      {t(isSlide ? "copilot.illustration.slide.useContext" : "copilot.illustration.doc.useContext")}
-    </label>
-    {preview && <article className="cp-image-preview" aria-label={t("copilot.illustration.preview")}>
-      <img src={`data:${preview.image.mediaType};base64,${preview.image.data}`} alt={preview.image.alt}/>
-      <p className="cp-plan-note">{preview.image.alt}</p>
-      {preview.notices?.map((notice) => <p key={notice} className="cp-plan-note">{notice}</p>)}
-      <AiFeedbackControls outputId={outputId} outputKind="generated_image"/>
-    </article>}
-    {error && <p role="alert" className="cp-plan-error">{error}</p>}
-    {busy && <p role="status">{t(busy === "drawing" ? "copilot.illustration.drawing" : "copilot.illustration.placing")}</p>}
-    <div className="cp-plan-actions">
-      <button type="button" className="cp-chip" {...pendingButton(busy === "drawing", Boolean(busy) || !prompt.trim())} onClick={() => void ask()}>
-        {t(preview ? "copilot.illustration.again" : "copilot.illustration.create")}
-      </button>
-      {preview && <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "placing", Boolean(busy))} onClick={() => void insert()}>
-        {t("copilot.illustration.insert")}
-      </button>}
-      <button type="button" className="cp-chip" disabled={busy === "placing"} onClick={onClose}>{t("copilot.deck.cancel")}</button>
-    </div>
-  </section>;
+  return (
+    <section className="cp-plan" aria-label={t(titleKey)}>
+      <h2 className="cp-plan-title">{t(titleKey)}</h2>
+      <label className="cp-plan-field">
+        <span>{t("copilot.illustration.about")}</span>
+        <textarea
+          rows={3}
+          value={prompt}
+          maxLength={2000}
+          disabled={Boolean(busy)}
+          placeholder={t(isSlide ? "copilot.illustration.slide.example" : "copilot.illustration.doc.example")}
+          onChange={(event) => setPrompt(event.target.value)}
+        />
+      </label>
+      <label className="cp-plan-field">
+        <span>{t("copilot.illustration.style")}</span>
+        <input
+          type="text"
+          value={style}
+          maxLength={200}
+          disabled={Boolean(busy)}
+          placeholder={t("copilot.illustration.styleExample")}
+          onChange={(event) => setStyle(event.target.value)}
+        />
+      </label>
+      <label className="cp-plan-field">
+        <span>{t("copilot.illustration.shape")}</span>
+        <SelectControl
+          value={shape}
+          disabled={Boolean(busy)}
+          onChange={(event) => setShape(event.target.value as ImageShape)}
+        >
+          <option value="landscape">{t("copilot.illustration.shape.landscape")}</option>
+          <option value="square">{t("copilot.illustration.shape.square")}</option>
+          <option value="portrait">{t("copilot.illustration.shape.portrait")}</option>
+        </SelectControl>
+      </label>
+      <label className="cp-plan-check">
+        <input
+          type="checkbox"
+          checked={useContext}
+          disabled={Boolean(busy)}
+          onChange={(event) => setUseContext(event.target.checked)}
+        />
+        {t(isSlide ? "copilot.illustration.slide.useContext" : "copilot.illustration.doc.useContext")}
+      </label>
+      {preview && (
+        <article className="cp-image-preview" aria-label={t("copilot.illustration.preview")}>
+          <img src={`data:${preview.image.mediaType};base64,${preview.image.data}`} alt={preview.image.alt} />
+          <p className="cp-plan-note">{preview.image.alt}</p>
+          {preview.notices?.map((notice) => (
+            <p key={notice} className="cp-plan-note">
+              {notice}
+            </p>
+          ))}
+          <AiFeedbackControls outputId={outputId} outputKind="generated_image" />
+        </article>
+      )}
+      {error && (
+        <p role="alert" className="cp-plan-error">
+          {error}
+        </p>
+      )}
+      {busy && (
+        <p role="status">{t(busy === "drawing" ? "copilot.illustration.drawing" : "copilot.illustration.placing")}</p>
+      )}
+      <div className="cp-plan-actions">
+        <button
+          type="button"
+          className="cp-chip"
+          {...pendingButton(busy === "drawing", Boolean(busy) || !prompt.trim())}
+          onClick={() => void ask()}
+        >
+          {t(preview ? "copilot.illustration.again" : "copilot.illustration.create")}
+        </button>
+        {preview && (
+          <button
+            type="button"
+            className="cp-chip cp-plan-approve"
+            {...pendingButton(busy === "placing", Boolean(busy))}
+            onClick={() => void insert()}
+          >
+            {t("copilot.illustration.insert")}
+          </button>
+        )}
+        <button type="button" className="cp-chip" disabled={busy === "placing"} onClick={onClose}>
+          {t("copilot.deck.cancel")}
+        </button>
+      </div>
+    </section>
+  );
 }

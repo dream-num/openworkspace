@@ -1,7 +1,13 @@
 import { X509Certificate } from "node:crypto";
 import { deflateRawSync } from "node:zlib";
 import {
-  attrValue, childElements, findAllElements, parseXml, textContent, verifyEnvelopedSignature, XmlSecurityError,
+  attrValue,
+  childElements,
+  findAllElements,
+  parseXml,
+  textContent,
+  verifyEnvelopedSignature,
+  XmlSecurityError,
   type XmlElement,
 } from "./saml-xml.ts";
 
@@ -81,13 +87,15 @@ function escapeXmlText(value: string): string {
 
 /** Generates standards-compliant SAML 2.0 Service Provider Metadata XML. */
 export function buildSpMetadata(options: { spEntityId: string; acsUrl: string }): string {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n`
-    + `<md:EntityDescriptor xmlns:md="${SAML_METADATA_NS}" entityID="${escapeXmlAttr(options.spEntityId)}">`
-    + `<md:SPSSODescriptor AuthnRequestsSigned="false" WantAssertionsSigned="true" protocolSupportEnumeration="${SAML_PROTOCOL_NS}">`
-    + `<md:NameIDFormat>${SAML_EMAIL_NAMEID_FORMAT}</md:NameIDFormat>`
-    + `<md:AssertionConsumerService Binding="${SAML_POST_BINDING}" Location="${escapeXmlAttr(options.acsUrl)}" index="0" isDefault="true"/>`
-    + `</md:SPSSODescriptor>`
-    + `</md:EntityDescriptor>`;
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<md:EntityDescriptor xmlns:md="${SAML_METADATA_NS}" entityID="${escapeXmlAttr(options.spEntityId)}">` +
+    `<md:SPSSODescriptor AuthnRequestsSigned="false" WantAssertionsSigned="true" protocolSupportEnumeration="${SAML_PROTOCOL_NS}">` +
+    `<md:NameIDFormat>${SAML_EMAIL_NAMEID_FORMAT}</md:NameIDFormat>` +
+    `<md:AssertionConsumerService Binding="${SAML_POST_BINDING}" Location="${escapeXmlAttr(options.acsUrl)}" index="0" isDefault="true"/>` +
+    `</md:SPSSODescriptor>` +
+    `</md:EntityDescriptor>`
+  );
 }
 
 /** Builds a SAML 2.0 AuthnRequest HTTP-Redirect URL (Deflate + base64 `SAMLRequest` + `RelayState`). */
@@ -100,13 +108,14 @@ export function buildAuthnRequestUrl(options: {
   now?: number;
 }): { url: string; xml: string } {
   const issueInstant = new Date(options.now ?? Date.now()).toISOString();
-  const xml = `<samlp:AuthnRequest xmlns:samlp="${SAML_PROTOCOL_NS}" xmlns:saml="${SAML_ASSERTION_NS}"`
-    + ` ID="${escapeXmlAttr(options.id)}" Version="2.0" IssueInstant="${issueInstant}"`
-    + ` Destination="${escapeXmlAttr(options.ssoUrl)}" ProtocolBinding="${SAML_POST_BINDING}"`
-    + ` AssertionConsumerServiceURL="${escapeXmlAttr(options.acsUrl)}">`
-    + `<saml:Issuer>${escapeXmlText(options.spEntityId)}</saml:Issuer>`
-    + `<samlp:NameIDPolicy Format="${SAML_EMAIL_NAMEID_FORMAT}" AllowCreate="true"/>`
-    + `</samlp:AuthnRequest>`;
+  const xml =
+    `<samlp:AuthnRequest xmlns:samlp="${SAML_PROTOCOL_NS}" xmlns:saml="${SAML_ASSERTION_NS}"` +
+    ` ID="${escapeXmlAttr(options.id)}" Version="2.0" IssueInstant="${issueInstant}"` +
+    ` Destination="${escapeXmlAttr(options.ssoUrl)}" ProtocolBinding="${SAML_POST_BINDING}"` +
+    ` AssertionConsumerServiceURL="${escapeXmlAttr(options.acsUrl)}">` +
+    `<saml:Issuer>${escapeXmlText(options.spEntityId)}</saml:Issuer>` +
+    `<samlp:NameIDPolicy Format="${SAML_EMAIL_NAMEID_FORMAT}" AllowCreate="true"/>` +
+    `</samlp:AuthnRequest>`;
   const encoded = deflateRawSync(Buffer.from(xml, "utf8")).toString("base64");
   const target = new URL(options.ssoUrl);
   target.searchParams.set("SAMLRequest", encoded);
@@ -142,8 +151,19 @@ const NAME_ATTR_NAMES = new Set([
   "urn:oid:2.16.840.1.113730.3.1.241",
   "urn:oid:2.5.4.3",
 ]);
-const GIVEN_NAME_ATTRS = new Set(["givenname", "firstname", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname", "urn:oid:2.5.4.42"]);
-const SURNAME_ATTRS = new Set(["surname", "sn", "lastname", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname", "urn:oid:2.5.4.4"]);
+const GIVEN_NAME_ATTRS = new Set([
+  "givenname",
+  "firstname",
+  "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname",
+  "urn:oid:2.5.4.42",
+]);
+const SURNAME_ATTRS = new Set([
+  "surname",
+  "sn",
+  "lastname",
+  "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname",
+  "urn:oid:2.5.4.4",
+]);
 
 function extractAttributes(assertion: XmlElement): Map<string, string[]> {
   const map = new Map<string, string[]>();
@@ -215,11 +235,17 @@ export function verifySamlResponse(options: VerifySamlOptions): VerifiedSamlAsse
   // Verify Destination & InResponseTo on Response.
   const destination = attrValue(root, "Destination");
   if (!destination || destination !== options.acsUrl) {
-    throw new SamlError("destination_mismatch", "SAML Response Destination does not match this Assertion Consumer Service URL.");
+    throw new SamlError(
+      "destination_mismatch",
+      "SAML Response Destination does not match this Assertion Consumer Service URL.",
+    );
   }
   const responseInResponseTo = attrValue(root, "InResponseTo");
   if (!responseInResponseTo || responseInResponseTo !== options.expectedInResponseTo) {
-    throw new SamlError("in_response_to_mismatch", "SAML Response InResponseTo does not match the pending sign-in request.");
+    throw new SamlError(
+      "in_response_to_mismatch",
+      "SAML Response InResponseTo does not match the pending sign-in request.",
+    );
   }
 
   // Verify Response Issuer if present.
@@ -240,7 +266,10 @@ export function verifySamlResponse(options: VerifySamlOptions): VerifiedSamlAsse
 
   // XSW Defense: Reject any document that contains zero or more than one <saml:Assertion> anywhere,
   // or whose sole Assertion is not a direct child of the root <samlp:Response>.
-  const allAssertions = findAllElements(root, (node) => node.localName === "Assertion" && node.namespaceUri === SAML_ASSERTION_NS);
+  const allAssertions = findAllElements(
+    root,
+    (node) => node.localName === "Assertion" && node.namespaceUri === SAML_ASSERTION_NS,
+  );
   const directAssertions = childElements(root, "Assertion", SAML_ASSERTION_NS);
   if (allAssertions.length !== 1 || directAssertions.length !== 1 || allAssertions[0] !== directAssertions[0]) {
     throw new SamlError("xsw_rejected", "SAML Response must contain exactly one top-level Assertion.");
@@ -294,8 +323,9 @@ export function verifySamlResponse(options: VerifySamlOptions): VerifiedSamlAsse
     throw new SamlError("missing_subject", "SAML Assertion Subject is missing a NameID.");
   }
 
-  const confirmations = childElements(subject, "SubjectConfirmation", SAML_ASSERTION_NS)
-    .filter((entry) => attrValue(entry, "Method") === SAML_BEARER_METHOD);
+  const confirmations = childElements(subject, "SubjectConfirmation", SAML_ASSERTION_NS).filter(
+    (entry) => attrValue(entry, "Method") === SAML_BEARER_METHOD,
+  );
   let validConfirmation = false;
   let confirmationFailure: SamlError | undefined;
   for (const confirmation of confirmations) {
@@ -303,12 +333,18 @@ export function verifySamlResponse(options: VerifySamlOptions): VerifiedSamlAsse
     if (!data) continue;
     const recipient = attrValue(data, "Recipient");
     if (recipient !== options.acsUrl) {
-      confirmationFailure = new SamlError("recipient_mismatch", "SAML SubjectConfirmationData Recipient does not match ACS URL.");
+      confirmationFailure = new SamlError(
+        "recipient_mismatch",
+        "SAML SubjectConfirmationData Recipient does not match ACS URL.",
+      );
       continue;
     }
     const inResponseTo = attrValue(data, "InResponseTo");
     if (inResponseTo !== options.expectedInResponseTo) {
-      confirmationFailure = new SamlError("in_response_to_mismatch", "SAML SubjectConfirmationData InResponseTo does not match.");
+      confirmationFailure = new SamlError(
+        "in_response_to_mismatch",
+        "SAML SubjectConfirmationData InResponseTo does not match.",
+      );
       continue;
     }
     const notOnOrAfter = parseSamlTimestamp(attrValue(data, "NotOnOrAfter"), "SubjectConfirmationData/@NotOnOrAfter");
@@ -320,7 +356,10 @@ export function verifySamlResponse(options: VerifySamlOptions): VerifiedSamlAsse
     break;
   }
   if (!validConfirmation) {
-    throw confirmationFailure ?? new SamlError("recipient_mismatch", "SAML Assertion lacks a valid bearer SubjectConfirmationData.");
+    throw (
+      confirmationFailure ??
+      new SamlError("recipient_mismatch", "SAML Assertion lacks a valid bearer SubjectConfirmationData.")
+    );
   }
 
   // Verify Conditions: NotBefore, NotOnOrAfter, AudienceRestriction.
@@ -346,17 +385,27 @@ export function verifySamlResponse(options: VerifySamlOptions): VerifiedSamlAsse
     throw new SamlError("audience_mismatch", "SAML Assertion is missing AudienceRestriction.");
   }
   const audienceMatched = audienceRestrictions.every((restriction) =>
-    childElements(restriction, "Audience", SAML_ASSERTION_NS)
-      .some((audience) => textContent(audience).trim() === options.spEntityId));
+    childElements(restriction, "Audience", SAML_ASSERTION_NS).some(
+      (audience) => textContent(audience).trim() === options.spEntityId,
+    ),
+  );
   if (!audienceMatched) {
-    throw new SamlError("audience_mismatch", "SAML Assertion AudienceRestriction does not match this Service Provider.");
+    throw new SamlError(
+      "audience_mismatch",
+      "SAML Assertion AudienceRestriction does not match this Service Provider.",
+    );
   }
 
   // Extract email & display name from attributes or NameID (strict single bare address).
   const attrs = extractAttributes(assertion);
   const rawEmail = firstOf(attrs, EMAIL_ATTR_NAMES) ?? (nameId.includes("@") ? nameId : undefined);
   const email = rawEmail?.trim().toLowerCase();
-  if (!email || email.length > 320 || /[\s<>",;\\()[\]\u0000-\u001f\u007f]/.test(email) || email.split("@").length !== 2) {
+  if (
+    !email ||
+    email.length > 320 ||
+    /[\s<>",;\\()[\]\u0000-\u001f\u007f]/.test(email) ||
+    email.split("@").length !== 2
+  ) {
     throw new SamlError("missing_email", "SAML Assertion did not provide a valid email address.");
   }
   const given = firstOf(attrs, GIVEN_NAME_ATTRS);

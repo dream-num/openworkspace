@@ -33,11 +33,7 @@ export interface AiopsRepository {
   atomically<T>(work: (store: AiopsRepository) => Promise<T>): Promise<T>;
   getIncident(workspaceId: string, id: string): Promise<Incident | undefined>;
   listIncidents(workspaceId: string, filter?: IncidentFilter): Promise<Incident[]>;
-  findCorrelatableIncident(
-    workspaceId: string,
-    correlationKey: string,
-    sinceMs: number,
-  ): Promise<Incident | undefined>;
+  findCorrelatableIncident(workspaceId: string, correlationKey: string, sinceMs: number): Promise<Incident | undefined>;
   saveIncident(incident: Incident): Promise<Incident>;
   getRunbookStat(workspaceId: string, runbookSkill: OpsRunbookSkillId): Promise<RunbookEffectivenessStat | undefined>;
   listRunbookStats(workspaceId: string): Promise<RunbookEffectivenessStat[]>;

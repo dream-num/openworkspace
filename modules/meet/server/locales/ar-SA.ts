@@ -12,8 +12,10 @@ export default {
   "meet.minutesPost.recap": "ملخص {name}: {title}",
   "meet.minutesPost.title": "محضر اجتماع «{title}»",
   "meet.minutesPost.untitled": "ملخص اجتماع {name}",
-  "meet.narration.empty": "هذه {kind, select, slide {الشريحة} sheet {الورقة} other {الصفحة}} {number, number} من {totalPages, number} في «{fileName}».",
-  "meet.narration.page": "{kind, select, slide {الشريحة} sheet {الورقة} other {الصفحة}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
+  "meet.narration.empty":
+    "هذه {kind, select, slide {الشريحة} sheet {الورقة} other {الصفحة}} {number, number} من {totalPages, number} في «{fileName}».",
+  "meet.narration.page":
+    "{kind, select, slide {الشريحة} sheet {الورقة} other {الصفحة}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
   "meet.notify.agentMuted": "كتم {agent} ميكروفونك ({reason}). يمكنك إعادة تشغيله في أي وقت.",
   "meet.notify.agentMutedDefault": "كتم {agent} ميكروفونك. يمكنك إعادة تشغيله في أي وقت.",
   "meet.notify.followupDue": "تذكير من {agent}: موعد استحقاق «{title}» هو {due}",
@@ -21,5 +23,5 @@ export default {
   "meet.notify.followupOverdue": "{agent}: تأخرت «{title}» ({owner}) عن موعدها المحدد في {due}",
   "meet.notify.minutesReview": "محضر اجتماع «{title}» جاهز للمراجعة قبل النشر",
   "meet.notify.waitingGuest": "ينتظر {name} الانضمام إلى الاجتماع. راجع طلب {agent} للسماح بالدخول.",
-  "meet.speech.introduction": "أنا {name}، مساعد الذكاء الاصطناعي الخاص بـ{owner}."
+  "meet.speech.introduction": "أنا {name}، مساعد الذكاء الاصطناعي الخاص بـ{owner}.",
 };

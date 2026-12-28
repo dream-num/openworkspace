@@ -3,7 +3,10 @@ import type { BaseTexts } from "./base-texts.ts";
 
 export const schedules: Record<string, (text: BaseTexts) => Collection> = {
   meridian: ({ meridian: t }) => ({
-    name: t.title, primary: t.primary, view: "gantt", group: "stream",
+    name: t.title,
+    primary: t.primary,
+    view: "gantt",
+    group: "stream",
     columns: [
       ["stream", t.stream, { platform: t.platform, design: t.design, research: t.research, launch: t.launch }],
       ["start", t.start, "date"],
@@ -29,10 +32,15 @@ export const schedules: Record<string, (text: BaseTexts) => Collection> = {
       [t.preview, "launch", 26, 33, 0, "Toni"],
       [t.readout, "research", 32, 36, 0, "Rae"],
     ],
-    focus: [t.focus, "stream", "platform"], dates: ["start", "finish"],
+    focus: [t.focus, "stream", "platform"],
+    dates: ["start", "finish"],
   }),
   daylight: ({ daylight: t }) => ({
-    name: t.title, primary: t.primary, view: "kanban", group: "stage", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "kanban",
+    group: "stage",
+    by: t.by,
     columns: [
       ["stage", t.stage, { queued: t.queued, progress: t.progress, review: t.review, delivered: t.delivered }],
       ["priority", t.priority, { high: t.high, normal: t.normal, low: t.low }],
@@ -54,10 +62,14 @@ export const schedules: Record<string, (text: BaseTexts) => Collection> = {
       [t.demo, "review", "high", "Teo", 80, 16],
       [t.budget, "delivered", "normal", "Ana", 100, 2],
     ],
-    focus: [t.focus, "priority", "high"], dates: ["due"],
+    focus: [t.focus, "priority", "high"],
+    dates: ["due"],
   }),
   bookings: ({ bookings: t }) => ({
-    name: t.title, primary: t.primary, view: "calendar", group: "discipline",
+    name: t.title,
+    primary: t.primary,
+    view: "calendar",
+    group: "discipline",
     columns: [
       ["discipline", t.discipline, { photo: t.photo, film: t.film, design: t.design, sound: t.sound }],
       ["start", t.start, "date"],
@@ -85,10 +97,15 @@ export const schedules: Record<string, (text: BaseTexts) => Collection> = {
       [t.proofs, "design", 26, 28, "Mei", "north"],
       [t.live, "sound", 27, 28, "Uma", "mix"],
     ],
-    focus: [t.focus, "discipline", "photo"], dates: ["start", "end"],
+    focus: [t.focus, "discipline", "photo"],
+    dates: ["start", "end"],
   }),
   triage: ({ triage: t }) => ({
-    name: t.title, primary: t.primary, view: "kanban", group: "state", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "kanban",
+    group: "state",
+    by: t.by,
     columns: [
       ["state", t.state, { new: t.new, assigned: t.assigned, verify: t.verify, fixed: t.fixed }],
       ["severity", t.severity, { blocker: t.blocker, major: t.major, minor: t.minor }],
@@ -113,7 +130,11 @@ export const schedules: Record<string, (text: BaseTexts) => Collection> = {
     focus: [t.focus, "severity", "blocker"],
   }),
   feedback: ({ feedback: t }) => ({
-    name: t.title, primary: t.primary, view: "grid", group: "followUp", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "grid",
+    group: "followUp",
+    by: t.by,
     columns: [
       ["score", t.score, "rating"],
       ["topic", t.topic, { delivery: t.delivery, service: t.service, quality: t.quality, returns: t.returns }],
@@ -140,6 +161,7 @@ export const schedules: Record<string, (text: BaseTexts) => Collection> = {
       ["CX–3115", 3, "delivery", "investigate", t.text, "Noor", 16],
       ["CX–3116", 4, "returns", "closed", t.refund, "Pia", 17],
     ],
-    focus: [t.focus, "followUp", "callBack"], dates: ["survey"],
+    focus: [t.focus, "followUp", "callBack"],
+    dates: ["survey"],
   }),
 };

@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "Brouillon",
   "office.menu.view.watermark.name": "Nom du fichier",
   "office.menu.view.watermark.none": "Sans filigrane",
-  "office.menu.view.zoom": "Zoom"
+  "office.menu.view.zoom": "Zoom",
 };

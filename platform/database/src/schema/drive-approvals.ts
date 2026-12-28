@@ -161,13 +161,29 @@ export interface FileVersionRow {
 }
 
 export const fileVersionColumns = [
-  "workspace_id", "id", "file_id", "version_number", "content_revision",
-  "content_hash", "size", "created_by", "created_at", "note",
+  "workspace_id",
+  "id",
+  "file_id",
+  "version_number",
+  "content_revision",
+  "content_hash",
+  "size",
+  "created_by",
+  "created_at",
+  "note",
 ] as const;
 
 export const fileVersionValues = (workspace: string, v: StoredFileVersion) => [
-  workspace, v.id, v.fileId, v.versionNumber, v.contentRevision,
-  v.contentHash ?? null, v.size ?? null, v.createdBy, v.createdAt, v.note ?? null,
+  workspace,
+  v.id,
+  v.fileId,
+  v.versionNumber,
+  v.contentRevision,
+  v.contentHash ?? null,
+  v.size ?? null,
+  v.createdBy,
+  v.createdAt,
+  v.note ?? null,
 ];
 
 export const fileVersionFromRow = (row: FileVersionRow): StoredFileVersion => ({
@@ -197,15 +213,31 @@ export interface FileLockRow {
 }
 
 export const fileLockColumns = [
-  "workspace_id", "file_id", "locked", "locked_by", "locked_at", "lock_reason",
-  "locked_for_approval_id", "note", "unlocked_by", "unlocked_at", "unlock_reason",
+  "workspace_id",
+  "file_id",
+  "locked",
+  "locked_by",
+  "locked_at",
+  "lock_reason",
+  "locked_for_approval_id",
+  "note",
+  "unlocked_by",
+  "unlocked_at",
+  "unlock_reason",
 ] as const;
 
 export const fileLockValues = (workspace: string, lock: StoredFileLock) => [
-  workspace, lock.fileId, lock.locked ? 1 : 0,
-  lock.lockedBy ?? null, lock.lockedAt ?? null, lock.lockReason ?? null,
-  lock.lockedForApprovalId ?? null, lock.note ?? null,
-  lock.unlockedBy ?? null, lock.unlockedAt ?? null, lock.unlockReason ?? null,
+  workspace,
+  lock.fileId,
+  lock.locked ? 1 : 0,
+  lock.lockedBy ?? null,
+  lock.lockedAt ?? null,
+  lock.lockReason ?? null,
+  lock.lockedForApprovalId ?? null,
+  lock.note ?? null,
+  lock.unlockedBy ?? null,
+  lock.unlockedAt ?? null,
+  lock.unlockReason ?? null,
 ];
 
 export const fileLockFromRow = (row: FileLockRow): StoredFileLock => ({
@@ -245,17 +277,51 @@ export interface FileApprovalRow {
 }
 
 export const fileApprovalColumns = [
-  "workspace_id", "id", "file_id", "status", "mode", "version_number", "version_id",
-  "content_revision", "content_hash", "requested_by", "message", "due_at", "lock_on_request",
-  "request_id", "reset_count", "approval_summary", "classification_json", "created_at", "updated_at", "completed_at",
+  "workspace_id",
+  "id",
+  "file_id",
+  "status",
+  "mode",
+  "version_number",
+  "version_id",
+  "content_revision",
+  "content_hash",
+  "requested_by",
+  "message",
+  "due_at",
+  "lock_on_request",
+  "request_id",
+  "reset_count",
+  "approval_summary",
+  "classification_json",
+  "created_at",
+  "updated_at",
+  "completed_at",
 ] as const;
 
 export const fileApprovalValues = (workspace: string, a: StoredFileApproval) => [
-  workspace, a.id, a.fileId, a.status, a.mode, a.versionNumber, a.versionId,
-  a.contentRevision, a.contentHash ?? null, a.requestedBy, a.message ?? null, a.dueAt ?? null,
-  a.lockOnRequest ? 1 : 0, a.requestId ?? null, a.resetCount, a.approvalSummary ?? null,
-  a.classification || a.requesterDepartmentId ? JSON.stringify({ classification: a.classification, requesterDepartmentId: a.requesterDepartmentId }) : null,
-  a.createdAt, a.updatedAt, a.completedAt ?? null,
+  workspace,
+  a.id,
+  a.fileId,
+  a.status,
+  a.mode,
+  a.versionNumber,
+  a.versionId,
+  a.contentRevision,
+  a.contentHash ?? null,
+  a.requestedBy,
+  a.message ?? null,
+  a.dueAt ?? null,
+  a.lockOnRequest ? 1 : 0,
+  a.requestId ?? null,
+  a.resetCount,
+  a.approvalSummary ?? null,
+  a.classification || a.requesterDepartmentId
+    ? JSON.stringify({ classification: a.classification, requesterDepartmentId: a.requesterDepartmentId })
+    : null,
+  a.createdAt,
+  a.updatedAt,
+  a.completedAt ?? null,
 ];
 
 export const fileApprovalFromRow = (row: FileApprovalRow): StoredFileApproval => ({
@@ -299,15 +365,39 @@ export interface FileApprovalStepRow {
 }
 
 export const fileApprovalStepColumns = [
-  "workspace_id", "id", "approval_id", "step_order", "target_kind", "target_id", "target_label",
-  "require_all", "resolved_users_json", "decision", "comment", "decided_by", "decided_at",
-  "request_id", "member_decisions_json",
+  "workspace_id",
+  "id",
+  "approval_id",
+  "step_order",
+  "target_kind",
+  "target_id",
+  "target_label",
+  "require_all",
+  "resolved_users_json",
+  "decision",
+  "comment",
+  "decided_by",
+  "decided_at",
+  "request_id",
+  "member_decisions_json",
 ] as const;
 
 export const fileApprovalStepValues = (workspace: string, s: StoredFileApprovalStep) => [
-  workspace, s.id, s.approvalId, s.stepOrder, s.targetKind, s.targetId ?? null, s.targetLabel ?? null,
-  s.requireAll ? 1 : 0, JSON.stringify(s.resolvedUserIds), s.decision, s.comment ?? null,
-  s.decidedBy ?? null, s.decidedAt ?? null, s.requestId ?? null, JSON.stringify(s.memberDecisions ?? []),
+  workspace,
+  s.id,
+  s.approvalId,
+  s.stepOrder,
+  s.targetKind,
+  s.targetId ?? null,
+  s.targetLabel ?? null,
+  s.requireAll ? 1 : 0,
+  JSON.stringify(s.resolvedUserIds),
+  s.decision,
+  s.comment ?? null,
+  s.decidedBy ?? null,
+  s.decidedAt ?? null,
+  s.requestId ?? null,
+  JSON.stringify(s.memberDecisions ?? []),
 ];
 
 export const fileApprovalStepFromRow = (row: FileApprovalStepRow): StoredFileApprovalStep => ({
@@ -340,13 +430,27 @@ export interface FileApprovalHistoryRow {
 }
 
 export const fileApprovalHistoryColumns = [
-  "workspace_id", "id", "approval_id", "file_id", "version_number",
-  "event_kind", "actor_id", "detail_json", "created_at",
+  "workspace_id",
+  "id",
+  "approval_id",
+  "file_id",
+  "version_number",
+  "event_kind",
+  "actor_id",
+  "detail_json",
+  "created_at",
 ] as const;
 
 export const fileApprovalHistoryValues = (workspace: string, h: StoredFileApprovalHistory) => [
-  workspace, h.id, h.approvalId ?? null, h.fileId, h.versionNumber,
-  h.eventKind, h.actorId, h.detail ? JSON.stringify(h.detail) : null, h.createdAt,
+  workspace,
+  h.id,
+  h.approvalId ?? null,
+  h.fileId,
+  h.versionNumber,
+  h.eventKind,
+  h.actorId,
+  h.detail ? JSON.stringify(h.detail) : null,
+  h.createdAt,
 ];
 
 export const fileApprovalHistoryFromRow = (row: FileApprovalHistoryRow): StoredFileApprovalHistory => ({

@@ -1,5 +1,5 @@
-import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
+import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
@@ -9,9 +9,12 @@ const MAX_ENTRY_BYTES = 64 * 1024;
 const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
 
 function isZip(bytes) {
-  return bytes.byteLength >= 22
-    && bytes[0] === 0x50 && bytes[1] === 0x4b
-    && ((bytes[2] === 0x03 && bytes[3] === 0x04) || (bytes[2] === 0x05 && bytes[3] === 0x06));
+  return (
+    bytes.byteLength >= 22 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    ((bytes[2] === 0x03 && bytes[3] === 0x04) || (bytes[2] === 0x05 && bytes[3] === 0x06))
+  );
 }
 
 function isOsJunk(rawName) {
@@ -80,8 +83,10 @@ function parseZip(bytes) {
     if (!base) continue;
     const key = base.toLowerCase();
     if (key !== "license.txt" && key !== "licensekey.txt") continue;
-    if (uncompressedSize === 0 || uncompressedSize > MAX_ENTRY_BYTES || compressedSize > bytes.byteLength) throw new Error("invalid");
-    if (localOffset + 30 > bytes.byteLength || view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("invalid");
+    if (uncompressedSize === 0 || uncompressedSize > MAX_ENTRY_BYTES || compressedSize > bytes.byteLength)
+      throw new Error("invalid");
+    if (localOffset + 30 > bytes.byteLength || view.getUint32(localOffset, true) !== 0x04034b50)
+      throw new Error("invalid");
     const localNameLength = view.getUint16(localOffset + 26, true);
     const localExtraLength = view.getUint16(localOffset + 28, true);
     const dataStart = localOffset + 30 + localNameLength + localExtraLength;
@@ -114,15 +119,28 @@ function parseZip(bytes) {
 
 function parse(input) {
   if (input instanceof Uint8Array && isZip(input)) {
-    try { return parseZip(input); } catch {
-      throw new Error("Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty license and licenseKey strings.");
+    try {
+      return parseZip(input);
+    } catch {
+      throw new Error(
+        "Supply a Univer license ZIP (license.txt and licenseKey.txt) or JSON with nonempty license and licenseKey strings.",
+      );
     }
   }
   const text = input instanceof Uint8Array ? Buffer.from(input).toString("utf8") : input;
   let value;
-  try { value = JSON.parse(text); } catch { /* Use one message without echoing input. */ }
-  if (!value || typeof value.license !== "string" || !value.license.trim() ||
-      typeof value.licenseKey !== "string" || !value.licenseKey.trim()) {
+  try {
+    value = JSON.parse(text);
+  } catch {
+    /* Use one message without echoing input. */
+  }
+  if (
+    !value ||
+    typeof value.license !== "string" ||
+    !value.license.trim() ||
+    typeof value.licenseKey !== "string" ||
+    !value.licenseKey.trim()
+  ) {
     throw new Error("Supply JSON with nonempty license and licenseKey strings.");
   }
   return { license: value.license.trim(), licenseKey: value.licenseKey.trim() };
@@ -147,8 +165,12 @@ export async function saveLicense(data, input) {
 export async function loadLicense(data, env) {
   if (env.UNIVER_LICENSE || env.UNIVER_LICENSE_KEY) return;
   let text;
-  try { text = await readFile(join(data, "license.json"), "utf8"); }
-  catch (error) { if (error.code === "ENOENT") return; throw error; }
+  try {
+    text = await readFile(join(data, "license.json"), "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return;
+    throw error;
+  }
   const { license, licenseKey } = parse(text);
   env.UNIVER_LICENSE = license;
   env.UNIVER_LICENSE_KEY = licenseKey;

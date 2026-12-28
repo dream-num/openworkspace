@@ -3,22 +3,43 @@ import { chatApi, tokenOrigin } from "./hosts.ts";
 import { googleChatSigningKeys } from "./keys.ts";
 import { googleChatManifest } from "./manifest.ts";
 import { googleChatDeliveryId, googleChatPlatform, readGoogleChat } from "./receive.ts";
-import { googleChatAuthorized, googleChatBot, googleChatIdentified, googleChatMember, googleChatRequests, googleChatSent } from "./requests.ts";
+import {
+  googleChatAuthorized,
+  googleChatBot,
+  googleChatIdentified,
+  googleChatMember,
+  googleChatRequests,
+  googleChatSent,
+} from "./requests.ts";
 import { googleChatKeyKnown, validGoogleChatDelivery } from "./token.ts";
 
 export { googleChatPlatform } from "./receive.ts";
 export { buildGoogleChatStanceCard, parseGoogleChatStanceAction } from "./stances.ts";
 
 /** Google Chat takes files from an app through its media upload, which this connector does not build. */
-export const googleChatSupport = { identify: true, privateReplies: true, threads: true, editAnswer: true, states: true, directMessages: true, files: false, links: true } as const;
+export const googleChatSupport = {
+  identify: true,
+  privateReplies: true,
+  threads: true,
+  editAnswer: true,
+  states: true,
+  directMessages: true,
+  files: false,
+  links: true,
+} as const;
 
 /**
  * What the Google Cloud console and the Admin console show, and the service account's key. The project number is
  * also the installation's id; the customer ID and the domain ID are the Google Workspace account the installation
  * serves, the first as its spaces name it and the second as its people do.
  */
-export const googleChatCredentials = [{ id: "projectNumber", secret: false }, { id: "serviceAccountEmail", secret: false },
-  { id: "privateKey", secret: true }, { id: "customerId", secret: false }, { id: "domainId", secret: false }] as const;
+export const googleChatCredentials = [
+  { id: "projectNumber", secret: false },
+  { id: "serviceAccountEmail", secret: false },
+  { id: "privateKey", secret: true },
+  { id: "customerId", secret: false },
+  { id: "domainId", secret: false },
+] as const;
 
 /** `now` is the clock an assertion is issued by, in Unix milliseconds: the interface hands `authorize` none. */
 export function googleChatConnector(_botUserId?: string, now: () => number = Date.now): ChatPlatformConnector {

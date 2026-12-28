@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit, workTogetherInNewOrganization } from "./support/accounts";
+import {
+  call,
+  closeAccounts,
+  prepareAccounts,
+  sessionUserId,
+  setAccountLanguage,
+  visit,
+  workTogetherInNewOrganization,
+} from "./support/accounts";
 
 test("the Chinese library shows default categories and previews before opening an editor", async ({ browser }) => {
   const pages = await prepareAccounts(browser);
@@ -18,7 +26,9 @@ test("the Chinese library shows default categories and previews before opening a
     await expect(groups).not.toContainText("财务");
     await groups.getByRole("button", { name: /活动/ }).first().click();
     await admin.setViewportSize({ width: 390, height: 844 });
-    await expect.poll(() => admin.locator(".ad-main").evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    await expect
+      .poll(() => admin.locator(".ad-main").evaluate((node) => node.scrollWidth - node.clientWidth))
+      .toBeLessThanOrEqual(1);
     await admin.getByRole("button", { name: "新建分类" }).click();
     const dialog = admin.getByRole("dialog", { name: "新建分类" });
     await dialog.getByRole("searchbox").fill("志愿者");
@@ -55,7 +65,9 @@ test("a library type can publish an upload that a member finds, previews and cop
     await admin.getByLabel("Template title").fill(title);
     await admin.getByLabel("Description", { exact: true }).fill("Use after a field visit.");
     await admin.getByLabel("Upload a template file").setInputFiles({
-      name: "field.txt", mimeType: "text/plain", buffer: Buffer.from("Morning count\nWe spotted nine swifts."),
+      name: "field.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Morning count\nWe spotted nine swifts."),
     });
     await admin.getByLabel(/I can share this content/).check();
     await admin.getByRole("button", { name: "Publish template" }).click();
@@ -91,14 +103,21 @@ test("built-ins keep their defaults and only populated categories appear to memb
   const [admin, member] = pages;
   const name = "Registration desk";
   const kind = "form";
-  const visibility = (hidden: boolean) => call(admin, "office.template.builtin.visibility", {
-    id: "event-registration", kind, scope: "organization", hidden,
-  });
+  const visibility = (hidden: boolean) =>
+    call(admin, "office.template.builtin.visibility", {
+      id: "event-registration",
+      kind,
+      scope: "organization",
+      hidden,
+    });
   try {
     await workTogetherInNewOrganization(admin, member, `Starter library ${Date.now()}`);
     const unavailable = "Previous starters";
     await call(admin, "office.template.type.create", {
-      name: unavailable, kind, scope: "organization", starterIds: ["previous-starter"],
+      name: unavailable,
+      kind,
+      scope: "organization",
+      starterIds: ["previous-starter"],
     });
     await visit(admin, "#/admin/p/office.document-management");
     await admin.getByRole("button", { name: "Template categories" }).click();
@@ -120,7 +139,12 @@ test("built-ins keep their defaults and only populated categories appear to memb
     await admin.getByRole("button", { name: "New category" }).click();
     await admin.getByLabel("Category name").fill(name);
     await admin.getByRole("checkbox", { name: "Event registration", exact: true }).check();
-    await test.info().attach("assign-starters", { contentType: "image/png", body: await admin.screenshot({ animations: "disabled" }) });
+    await test
+      .info()
+      .attach("assign-starters", {
+        contentType: "image/png",
+        body: await admin.screenshot({ animations: "disabled" }),
+      });
     await admin.getByRole("button", { name: "Create category" }).click();
     await expect(admin.getByText("Template category saved.")).toBeVisible();
     const type = member.getByRole("group", { name: "Template category" });
@@ -134,7 +158,9 @@ test("built-ins keep their defaults and only populated categories appear to memb
     await expect(member.locator(".ph-template-choice")).toHaveCount(20);
     await type.getByRole("button", { name: "Reports", exact: true }).click();
     await expect(member.getByRole("button", { name: /^Annual report / })).toBeVisible();
-    await member.locator(".ph-template-choice img").evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+    await member
+      .locator(".ph-template-choice img")
+      .evaluateAll((images) => Promise.all(images.map((image) => (image as HTMLImageElement).decode())));
     await test.info().attach("doc-reports", { contentType: "image/png", body: await member.screenshot() });
     await gallery("#/forms");
     await expect(member.locator(".ph-template-choice")).toHaveCount(20);
@@ -148,8 +174,13 @@ test("built-ins keep their defaults and only populated categories appear to memb
     const band = member.locator(".fm-gallery-band");
     const covers = band.locator(".ph-template-preview img");
     await expect(covers).toHaveCount(20);
-    await covers.evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
-    await test.info().attach("forms-categories-zh", { contentType: "image/png", body: await band.screenshot({ animations: "disabled" }) });
+    await covers.evaluateAll((images) => Promise.all(images.map((image) => (image as HTMLImageElement).decode())));
+    await test
+      .info()
+      .attach("forms-categories-zh", {
+        contentType: "image/png",
+        body: await band.screenshot({ animations: "disabled" }),
+      });
     await setAccountLanguage(member, "en-US");
     await gallery("#/forms");
     await type.getByRole("button", { name: "Team events · Organization", exact: true }).click();
@@ -162,10 +193,14 @@ test("built-ins keep their defaults and only populated categories appear to memb
     await visibility(true);
     await member.emulateMedia({ reducedMotion: "reduce" });
     const resume = Promise.withResolvers<void>();
-    await member.route("**/capabilities/office.template.builtin.gallery", async route => {
-      await resume.promise;
-      await route.fulfill({ status: 503, json: { message: "Unavailable" } });
-    }, { times: 1 });
+    await member.route(
+      "**/capabilities/office.template.builtin.gallery",
+      async (route) => {
+        await resume.promise;
+        await route.fulfill({ status: 503, json: { message: "Unavailable" } });
+      },
+      { times: 1 },
+    );
     const progress = member.getByRole("progressbar", { name: "Template gallery" });
     const featuredTitles = member.locator(".fm-featured .fm-template-title");
     try {
@@ -242,12 +277,14 @@ test("removing a built-in from the organization gallery leaves existing files in
     for (const width of [1920, 768, 390]) {
       await admin.setViewportSize({ width, height: 844 });
       await expect(table).toBeVisible();
-      await expect.poll(() => pane.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
-      const available = await pane.evaluate(node => {
+      await expect.poll(() => pane.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+      const available = await pane.evaluate((node) => {
         const style = getComputedStyle(node);
         return node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       });
-      await expect.poll(() => table.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(available - 4);
+      await expect
+        .poll(() => table.evaluate((node) => node.getBoundingClientRect().width))
+        .toBeGreaterThan(available - 4);
     }
     await admin.getByLabel("All templates").selectOption("builtin");
     await expect(pane.getByText("1–12 of 180", { exact: true })).toBeVisible();
@@ -272,20 +309,26 @@ test("removing a built-in from the organization gallery leaves existing files in
   }
 });
 
-test("a mixed upload keeps successful files exactly once and supports replacement, archive and deletion", async ({ browser }) => {
+test("a mixed upload keeps successful files exactly once and supports replacement, archive and deletion", async ({
+  browser,
+}) => {
   test.slow();
   const pages = await prepareAccounts(browser);
   const [admin] = pages;
   const prefix = `Dispatch ${Date.now()}`;
-  const textFile = (name: string, text: string) => ({ name: `${prefix} ${name}.txt`, mimeType: "text/plain", buffer: Buffer.from(text) });
+  const textFile = (name: string, text: string) => ({
+    name: `${prefix} ${name}.txt`,
+    mimeType: "text/plain",
+    buffer: Buffer.from(text),
+  });
   const first = `${prefix} East`;
   const second = `${prefix} West`;
   try {
     await visit(admin, "#/admin/p/office.document-management");
     await admin.getByRole("button", { name: "Add templates" }).click();
-    await admin.getByLabel("Upload a template file").setInputFiles([
-      textFile("East", "Morning count"), textFile("Empty", ""), textFile("West", "Evening count"),
-    ]);
+    await admin
+      .getByLabel("Upload a template file")
+      .setInputFiles([textFile("East", "Morning count"), textFile("Empty", ""), textFile("West", "Evening count")]);
     const dialog = admin.getByRole("dialog");
     await dialog.getByLabel(/I can share this content/).check();
     await dialog.getByRole("button", { name: "Publish 3 templates" }).click();
@@ -309,7 +352,7 @@ test("a mixed upload keeps successful files exactly once and supports replacemen
     await dialog.getByRole("button", { name: "Save changes" }).click();
     await expect(dialog).toHaveCount(0);
     const list = await call<{ title: string; preview: string }[]>(admin, "office.template.org.list");
-    expect(list.find(entry => entry.title === first)?.preview).toContain("Revised count");
+    expect(list.find((entry) => entry.title === first)?.preview).toContain("Revised count");
     const actions = (title: string) => admin.getByRole("button", { name: `Actions for ${title}` });
     await actions(first).click();
     await admin.getByRole("button", { name: "Archive", exact: true }).click();
@@ -335,10 +378,15 @@ test("a delegated template manager can open the library but cannot enter documen
   try {
     await workTogetherInNewOrganization(owner, manager, `Templates ${Date.now()}`);
     const role = await call<{ id: string }>(owner, "admin.role.create", {
-      name: "Template manager", description: "Manage shared templates", privileges: ["office.library.manage"],
+      name: "Template manager",
+      description: "Manage shared templates",
+      privileges: ["office.library.manage"],
     });
     await call(owner, "admin.role.assignment.assign", {
-      roleId: role.id, principalKind: "user", principalId: await sessionUserId(manager), scopeKind: "organization",
+      roleId: role.id,
+      principalKind: "user",
+      principalId: await sessionUserId(manager),
+      scopeKind: "organization",
     });
     await visit(manager, "#/admin/p/office.document-management");
     await expect(manager.getByRole("heading", { name: "Template library", level: 1 })).toBeVisible();
@@ -346,12 +394,17 @@ test("a delegated template manager can open the library but cannot enter documen
     await expect(manager.getByRole("link", { name: "Document branding" })).toHaveCount(0);
     await visit(manager, "#/admin/p/office.document-branding");
     await expect(manager.getByRole("alert")).toHaveText("You do not have permission to open this Admin page.");
-    for (const [locale, label, category] of [["en-US", "Add templates", "General"], ["zh-CN", "添加模板", "通用"]]) {
+    for (const [locale, label, category] of [
+      ["en-US", "Add templates", "General"],
+      ["zh-CN", "添加模板", "通用"],
+    ]) {
       await setAccountLanguage(manager, locale);
       await visit(manager, "#/admin/p/office.document-management");
       const add = manager.getByRole("button", { name: label });
       await add.press("Enter");
-      await expect(manager.getByRole("dialog").getByRole("textbox", { name: /^(Category|分类)$/ })).toHaveValue(category);
+      await expect(manager.getByRole("dialog").getByRole("textbox", { name: /^(Category|分类)$/ })).toHaveValue(
+        category,
+      );
       await manager.keyboard.press("Escape");
       await expect(add).toBeFocused();
     }

@@ -76,7 +76,8 @@ export default {
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
   "models.connections.models": "模型（可选）",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
-  "models.connections.modelsHint": "可选，用逗号分隔的模型 ID，用于不提供 /v1/models 列表的服务器。测试连接后会从服务器刷新列表。",
+  "models.connections.modelsHint":
+    "可选，用逗号分隔的模型 ID，用于不提供 /v1/models 列表的服务器。测试连接后会从服务器刷新列表。",
   "models.connections.concurrency": "并发调用数",
   "models.connections.data": "数据",
   "models.connections.editName": "编辑 {name}",
@@ -89,12 +90,14 @@ export default {
   "models.connections.keyNotSet": "未设置",
   "models.connections.keySet": "已设置",
   "models.connections.kind": "服务商",
-  "models.connections.lead": "此工作区可以调用的模型服务商、中转服务和您自己的模型服务器。只有部署的管理员可以添加或更改。",
+  "models.connections.lead":
+    "此工作区可以调用的模型服务商、中转服务和您自己的模型服务器。只有部署的管理员可以添加或更改。",
   "models.connections.leaves": "离开公司",
   "models.connections.newKey": "新的 API 密钥",
   "models.connections.start": "设置 AI",
   "models.connections.verify": "验证并继续",
-  "models.connections.guide": "我们会请模型回复一句问候，收到回复后才保存连接。接下来你可以确认模型并选择要开启的功能。",
+  "models.connections.guide":
+    "我们会请模型回复一句问候，收到回复后才保存连接。接下来你可以确认模型并选择要开启的功能。",
   "models.connections.none": "尚未连接模型服务商。",
   "models.connections.startHint": "先验证连接，再确认推荐模型并选择要开启的功能。",
   "models.connections.testHint": "点击“测试”获取模型列表，然后在“快速设置”中选择模型和要开启的功能。",
@@ -136,7 +139,8 @@ export default {
   "models.models.can": "能力",
   "models.models.connection": "连接",
   "models.models.corrected": "由管理员设置",
-  "models.models.editLead": "如果目录有误，请说明此模型能做什么，并设置其价格以估算用量费用。测试连接时会保留您的设置。",
+  "models.models.editLead":
+    "如果目录有误，请说明此模型能做什么，并设置其价格以估算用量费用。测试连接时会保留您的设置。",
   "models.models.editName": "编辑 {name}",
   "models.models.editTitle": "编辑 {name}",
   "models.models.lead": "您的连接提供的模型及其能力。关闭某个模型后，任何用途都不会使用它。",
@@ -209,7 +213,8 @@ export default {
   "models.uses.turn": "为{use}使用 AI",
   "models.uses.use": "用途",
   "models.tab.features": "功能",
-  "models.features.lead": "已安装模块的所有 AI 功能，以及每项功能发送给模型的内容和运行时机。每项功能在您开启并确认其模型之前都保持关闭。",
+  "models.features.lead":
+    "已安装模块的所有 AI 功能，以及每项功能发送给模型的内容和运行时机。每项功能在您开启并确认其模型之前都保持关闭。",
   "models.features.none": "已安装的模块中没有 AI 功能。",
   "models.features.of": "{module} 的 AI 功能",
   "models.features.feature": "功能",
@@ -239,14 +244,17 @@ export default {
   "models.features.send.recordings": "录音",
   "models.features.send.typed": "用户输入或说出的内容",
   "models.features.send.files": "用于索引的文件内容",
-  "models.features.arrived": "{count, plural, other {有 # 项新的 AI 功能可以开启：{names}。在您开启之前，它们保持关闭。}}",
+  "models.features.arrived":
+    "{count, plural, other {有 # 项新的 AI 功能可以开启：{names}。在您开启之前，它们保持关闭。}}",
   "models.features.review": "查看",
   "models.features.gotIt": "知道了",
   "models.setup.recommendations.enable": "一键启用推荐配置",
   "models.setup.recommendations.list": "为你的组织推荐以下功能：{names}。",
   "models.setup.recommendations.data": "这些功能可将{data}发送给模型 {models}。",
-  "models.setup.recommendations.meetings": "会议转写和纪要可按需运行，也会遵循已有的自动化策略。启用推荐配置不会更改自动录制设置。",
-  "models.setup.recommendations.allowRecording": "允许所有组织中有权限的主持人录制会议。这项部署设置需单独勾选，不会开启自动录制。",
+  "models.setup.recommendations.meetings":
+    "会议转写和纪要可按需运行，也会遵循已有的自动化策略。启用推荐配置不会更改自动录制设置。",
+  "models.setup.recommendations.allowRecording":
+    "允许所有组织中有权限的主持人录制会议。这项部署设置需单独勾选，不会开启自动录制。",
   "models.setup.recommendations.done": "已启用推荐配置。",
   "models.setup.suggested": "主模型负责回答问题。可以保留推荐模型，下一步再选择要开启的功能。",
   "models.setup.otherRoles": "高级设置（已为其他 {count} 项用途选择模型）",
@@ -258,25 +266,31 @@ export default {
   "models.setup.enabled": "已开启 {count} 项 AI 功能。使用后可在“用量”中查看调用记录。",
   "models.setup.open": "快速设置",
   "models.setup.title": "快速设置",
-  "models.setup.lead": "请查看每项功能会发送哪些数据。可以直接开启推荐功能，也可以自行勾选。后台自动运行的功能默认不勾选。",
+  "models.setup.lead":
+    "请查看每项功能会发送哪些数据。可以直接开启推荐功能，也可以自行勾选。后台自动运行的功能默认不勾选。",
   "models.setup.confirm": "开启勾选的功能",
   "models.setup.allOn": "所有功能均已开启。",
   "models.setup.offer": "添加连接不会开启任何 AI 功能。请在快速设置中选择要开启的功能及其模型。",
-  "models.policies.lead": "贵组织对 AI 模型的规定：允许哪些模型、是否允许用户自选模型、哪些数据只留在公司自有服务器上，以及每月可花费多少。每一项都是组织的设置，可在“管理控制台 › 应用 › 模型”中查看其来源。",
+  "models.policies.lead":
+    "贵组织对 AI 模型的规定：允许哪些模型、是否允许用户自选模型、哪些数据只留在公司自有服务器上，以及每月可花费多少。每一项都是组织的设置，可在“管理控制台 › 应用 › 模型”中查看其来源。",
   "models.policies.models": "允许的模型",
-  "models.policies.modelsLead": "各用途、其备用模型以及用户自选的模型只能使用此处允许的模型。如果某用途的模型全部被排除，该用途将不再提供，并说明原因。",
+  "models.policies.modelsLead":
+    "各用途、其备用模型以及用户自选的模型只能使用此处允许的模型。如果某用途的模型全部被排除，该用途将不再提供，并说明原因。",
   "models.policies.limitModels": "仅允许下方已开启的模型",
   "models.policies.allowed": "允许",
   "models.policies.allow": "允许 {connection} 的 {name}",
   "models.policies.yes": "已允许",
   "models.policies.no": "不允许",
   "models.policies.personal": "用户可自选模型",
-  "models.policies.personalLead": "用于 Copilot 和写作帮助，仅限允许的模型。不再允许的选择会改用组织的模型，并告知用户。",
+  "models.policies.personalLead":
+    "用于 Copilot 和写作帮助，仅限允许的模型。不再允许的选择会改用组织的模型，并告知用户。",
   "models.policies.locked": "由部署设定：{reason}",
   "models.policies.data": "数据可去往何处",
-  "models.policies.dataLead": "勾选的数据类型只会发送到标记为私有、运行在公司自有机器上的连接。发送这些数据的调用绝不会改用外部提供商：它会等待，或失败并说明原因。",
+  "models.policies.dataLead":
+    "勾选的数据类型只会发送到标记为私有、运行在公司自有机器上的连接。发送这些数据的调用绝不会改用外部提供商：它会等待，或失败并说明原因。",
   "models.policies.dataKinds": "保留在公司自有服务器上",
-  "models.policies.regions": "数据可在哪些区域处理和发送，由组织的数据驻留政策决定（管理控制台 › 账号 › 数据区域）。每次调用模型都会据此检查。",
+  "models.policies.regions":
+    "数据可在哪些区域处理和发送，由组织的数据驻留政策决定（管理控制台 › 账号 › 数据区域）。每次调用模型都会据此检查。",
   "models.data.messages": "消息",
   "models.data.documents": "文档",
   "models.data.recordings": "录音和录像",
@@ -294,15 +308,18 @@ export default {
   "models.policies.conversationLimit": "每人每月对话上限（美元）",
   "models.policies.meetingLimit": "每场会议预算（美元）",
   "models.policies.spaceLimit": "每个空间每月预算（美元）",
-  "models.policies.agentLimits": "主动工作与对话分别在达到各自上限时暂停。使用设有上限的项目，需要先设置模型价格。主动工作同时遵守每日调用次数。",
+  "models.policies.agentLimits":
+    "主动工作与对话分别在达到各自上限时暂停。使用设有上限的项目，需要先设置模型价格。主动工作同时遵守每日调用次数。",
   "models.policies.warn": "提醒阈值（预算的百分比）",
   "models.policies.interactive": "达到预算时，用户等待的工作",
   "models.policies.interactive.warn": "提醒并继续",
   "models.policies.interactive.refuse": "拒绝",
   "models.policies.none": "无",
-  "models.policies.budgetLead": "预算按 UTC 自然月计算。组织预算或个人总配额用完时，后台工作暂停。交互任务达到这两项上限时，按上方设置处理。",
+  "models.policies.budgetLead":
+    "预算按 UTC 自然月计算。组织预算或个人总配额用完时，后台工作暂停。交互任务达到这两项上限时，按上方设置处理。",
   "models.policies.allowances": "AI 用量配额",
-  "models.policies.allowancesLead": "各项内容生成功能的每人使用上限，默认采用 Google Workspace Business Plus 公布的配额。计数在每个 UTC 自然月或自然日开始时重置。设为 0 可暂停该功能。",
+  "models.policies.allowancesLead":
+    "各项内容生成功能的每人使用上限，默认采用 Google Workspace Business Plus 公布的配额。计数在每个 UTC 自然月或自然日开始时重置。设为 0 可暂停该功能。",
   "models.policies.allowance.docStyleImitation": "模仿文档格式或写作风格（每月）",
   "models.policies.allowance.imageGeneration": "生成图片（每月）",
   "models.policies.allowance.presentationGeneration": "生成演示文稿（每日）",
@@ -312,7 +329,8 @@ export default {
   "models.policies.allowance.driveOrganize": "AI 整理云端硬盘文件（每月）",
   "models.policies.diagnosis": "提示和回答不会被保存。暂不支持为诊断而限时保存它们。",
   "models.setup.connection.title": "可用的模型",
-  "models.setup.connection.description": "已有服务商密钥或本地模型？可以在下方连接。只有模型成功回答后，系统才会保存连接。",
+  "models.setup.connection.description":
+    "已有服务商密钥或本地模型？可以在下方连接。只有模型成功回答后，系统才会保存连接。",
   "models.setup.connection.meanwhile": "智能体无法回应，也无法开启任何 AI 功能。",
   "models.preset.openai.name": "OpenAI",
   "models.preset.openai.description": "使用 OpenAI 的 GPT 模型、向量嵌入和语音服务。",
@@ -331,9 +349,11 @@ export default {
   "models.preset.qwen.name": "阿里云百炼（通义千问）",
   "models.preset.qwen.description": "通过阿里云百炼的兼容接口使用通义千问模型。",
   "models.preset.openai-compatible.name": "兼容 OpenAI 的服务器",
-  "models.preset.openai-compatible.description": "连接兼容 OpenAI API 的服务或自有模型服务器，例如 vLLM、SGLang、Ollama 和 Xinference。",
+  "models.preset.openai-compatible.description":
+    "连接兼容 OpenAI API 的服务或自有模型服务器，例如 vLLM、SGLang、Ollama 和 Xinference。",
   "models.preset.self-hosted.name": "自托管模型服务器",
-  "models.preset.self-hosted.description": "连接组织自行管理的模型服务器，例如 vLLM、SGLang、Ollama、Xinference 或 Open Workspace 本地的 services/llm。仅限私有模型的策略也允许将数据发送到此服务器。",
+  "models.preset.self-hosted.description":
+    "连接组织自行管理的模型服务器，例如 vLLM、SGLang、Ollama、Xinference 或 Open Workspace 本地的 services/llm。仅限私有模型的策略也允许将数据发送到此服务器。",
   "models.setup.provider": "提供方",
   "models.setup.address": "API 地址",
   "models.setup.addressExample": "http://models.example.internal/v1",
@@ -353,22 +373,27 @@ export default {
   "models.setup.moreLead": "确认前请核对推荐模型。稍后可在管理控制台 › 应用 › AI 模型与策略中更换模型或设置备用模型。",
   "models.setup.confirmMain": "确认主模型",
   "models.setup.speech.title": "语音转文字模型",
-  "models.setup.speech.description": "用于语音输入与会议转写，将语音转为文字。可从已有连接中选择模型，或在下方直接连接专用语音转写服务商。此步骤可以稍后进行。",
+  "models.setup.speech.description":
+    "用于语音输入与会议转写，将语音转为文字。可从已有连接中选择模型，或在下方直接连接专用语音转写服务商。此步骤可以稍后进行。",
   "models.setup.speech.meanwhile": "语音输入暂不可用，界面会提示需要配置语音模型。",
-  "models.setup.speech.none": "当前已连接的模型服务商不提供语音转文字模型（例如 DeepSeek 与 Anthropic 不提供 /audio/transcriptions 接口）。可在下方直接连接专用语音服务商，或稍后再配置。",
+  "models.setup.speech.none":
+    "当前已连接的模型服务商不提供语音转文字模型（例如 DeepSeek 与 Anthropic 不提供 /audio/transcriptions 接口）。可在下方直接连接专用语音服务商，或稍后再配置。",
   "models.setup.speech.model": "语音转文字模型",
   "models.setup.speech.confirm": "确认",
   "models.setup.features.title": "功能，只选最重要的几项",
-  "models.setup.features.description": "请确认推荐功能和发送的数据。确认后成员即可按需使用，配置过程不会打开麦克风。可以使用推荐配置，也可以逐项选择。",
+  "models.setup.features.description":
+    "请确认推荐功能和发送的数据。确认后成员即可按需使用，配置过程不会打开麦克风。可以使用推荐配置，也可以逐项选择。",
   "models.setup.features.meanwhile": "尚未开启任何 AI 功能。",
   "models.setup.features.model": "使用 {model}",
   "models.setup.features.noModel": "暂无可用的模型",
   "models.setup.features.itself": "将自动运行并发送{sends}；绝不会为您预先勾选。",
   "models.setup.features.confirm": "{count, plural, other {开启 # 项功能}}",
   "models.tab.learning": "学习数据",
-  "models.learning.lead": "管理组织自有的学习数据集，导出前进行人工审核并按 TRL 与 Croissant-RAI 标准打包，对训练后的模型进行并排评测并按部门灰度发布与一键回滚。",
+  "models.learning.lead":
+    "管理组织自有的学习数据集，导出前进行人工审核并按 TRL 与 Croissant-RAI 标准打包，对训练后的模型进行并排评测并按部门灰度发布与一键回滚。",
   "models.learning.policyTitle": "采集策略",
-  "models.learning.policyLead": "默认仅开启结构化信号采集，不保存任何提示词或正文内容。内容采集默认关闭，需由管理员按部门和应用显式开启。",
+  "models.learning.policyLead":
+    "默认仅开启结构化信号采集，不保存任何提示词或正文内容。内容采集默认关闭，需由管理员按部门和应用显式开启。",
   "models.learning.policySaved": "采集策略已保存。",
   "models.learning.scope": "范围",
   "models.learning.scopeOrg": "整个组织",
@@ -521,7 +546,8 @@ export default {
   "models.app.my-learning.name": "我的哪些工作用于学习",
   "models.tab.releases": "发布版本",
   "models.learning.overviewTitle": "学习闭环概览",
-  "models.learning.overviewLead": "按组织与部门汇总确认率、修改率与放弃率。人数少于隐私阈值的群体将被隐藏，永不用于个人评估。",
+  "models.learning.overviewLead":
+    "按组织与部门汇总确认率、修改率与放弃率。人数少于隐私阈值的群体将被隐藏，永不用于个人评估。",
   "models.learning.fewerThanPeople": "{count, plural, other {少于 # 人}}",
   "models.learning.cohortPeople": "{name}，{count, plural, other {共 # 人}}",
   "models.learning.headcount": "人数",
@@ -530,7 +556,8 @@ export default {
   "models.learning.discardRate": "放弃率",
   "models.learning.totalCaptures": "采集量",
   "models.learning.regionalDutiesTitle": "开启内容采集前需确认区域合规义务（L.6）",
-  "models.learning.regionalDutiesLead": "开启内容采集前，请确认已完成适用欧盟地区的员工代表/工会协商义务，以及日本《个人信息保护法》（APPI）要求的员工告知义务。",
+  "models.learning.regionalDutiesLead":
+    "开启内容采集前，请确认已完成适用欧盟地区的员工代表/工会协商义务，以及日本《个人信息保护法》（APPI）要求的员工告知义务。",
   "models.learning.regionalDutiesConfirm": "我已确认完成欧盟员工代表协商及日本 APPI 员工告知义务",
   "models.learning.consentAcksTitle": "已记录的区域合规确认",
   "models.learning.proposalsTitle": "快循环技能与流程提议",
@@ -542,15 +569,18 @@ export default {
   "models.learning.proposalAccepted": "已接受提议并生成草稿。",
   "models.learning.proposalDeclined": "已拒绝该提议，后续将降低此类提议频率。",
   "models.learning.readinessTitle": "各任务专有模型训练就绪度",
-  "models.learning.readinessLead": "小型组织通常会在快循环（技能、提示词与流程）上运行数月，直到样本与费用达到专有模型投入门槛。",
-  "models.learning.readinessSamples": "{confirmed, plural, other {# 条已确认样本}} · {pairs, plural, other {# 对偏好样本}}",
+  "models.learning.readinessLead":
+    "小型组织通常会在快循环（技能、提示词与流程）上运行数月，直到样本与费用达到专有模型投入门槛。",
+  "models.learning.readinessSamples":
+    "{confirmed, plural, other {# 条已确认样本}} · {pairs, plural, other {# 对偏好样本}}",
   "models.learning.readinessCost": "当前月费：{cost}/月 · 预计节省：{saving}/月",
   "models.learning.readinessQuality": "当前质量 {current}% -> 预计专有模型 {est}%",
   "models.learning.readinessKeepFast": "继续使用快循环",
   "models.learning.readinessReady": "已具备训练条件",
   "models.learning.recentReleasesTitle": "最近的 AI 配置发布版本",
   "models.learning.manageReleases": "前往发布管理",
-  "models.releases.lead": "将整个组织的 AI 配置（模型角色、覆盖项、技能、提示词与策略）作为一个版本管理；先在隔离沙箱回放验证，再按部门带护栏灰度或 A/B 测试，并支持一步回滚。",
+  "models.releases.lead":
+    "将整个组织的 AI 配置（模型角色、覆盖项、技能、提示词与策略）作为一个版本管理；先在隔离沙箱回放验证，再按部门带护栏灰度或 A/B 测试，并支持一步回滚。",
   "models.releases.proposeTitle": "提议新发布版本",
   "models.releases.name": "发布版本名称",
   "models.releases.namePlaceholder": "例如：费用报销预审提示词 v2",
@@ -569,8 +599,10 @@ export default {
   "models.releases.replayScore": "最近回放结果",
   "models.releases.previewReplay": "预估回放预算",
   "models.releases.runReplay": "运行沙箱回放",
-  "models.releases.budgetPreview": "预计回放费用：{cost}，{total, plural, other {共 # 条用例}}（{captured, number} 条真实脱敏，{simulated, number} 条模拟），不会产生实际影响。",
-  "models.releases.replayPassed": "沙箱回放通过（准确率 {acc}%，已拦截 {intercepted, plural, other {# 次副作用调用}}，真实执行 0 次）。",
+  "models.releases.budgetPreview":
+    "预计回放费用：{cost}，{total, plural, other {共 # 条用例}}（{captured, number} 条真实脱敏，{simulated, number} 条模拟），不会产生实际影响。",
+  "models.releases.replayPassed":
+    "沙箱回放通过（准确率 {acc}%，已拦截 {intercepted, plural, other {# 次副作用调用}}，真实执行 0 次）。",
   "models.releases.replayFailed": "沙箱回放未通过门禁（{failed, plural, other {# 条用例退化}}，已阻止发布）。",
   "models.releases.diffTitle": "比较发布版本差异",
   "models.releases.baseline": "基线版本",
@@ -624,7 +656,8 @@ export default {
   "models.releases.replayShortPass": "{acc}%（通过）",
   "models.releases.replayShortFail": "{acc}%（未通过）",
   "models.releases.abMinSamplePerArm": "每组至少 {count} 条样本",
-  "models.releases.smallOrgProcessNote": "提示：在小型组织中，线上流程指标积累较慢且波动较大；建议优先依靠沙箱回放与带护栏的部门灰度发布，再考虑统计显著性 A/B 实验。",
+  "models.releases.smallOrgProcessNote":
+    "提示：在小型组织中，线上流程指标积累较慢且波动较大；建议优先依靠沙箱回放与带护栏的部门灰度发布，再考虑统计显著性 A/B 实验。",
   "models.processes.title": "流程",
   "models.processes.lead": "监控跨应用业务流程、结果指标、SLO 目标以及展示瓶颈环节与 AI 参与情况的流程图谱。",
   "models.processes.discover": "发现流程",
@@ -651,7 +684,8 @@ export default {
   "models.processes.aiParticipation": "流程中的 AI 任务",
   "models.processes.aiTaskSummary": "{calls, plural, other {# 次调用}} · 累计 {cost} · 质量 {quality}%",
   "models.mine.title": "我的哪些工作用于学习",
-  "models.mine.lead": "学习数据绝不用于评估个人绩效。你可以在此查看适用于你所在部门的采集开关、管理个人退出选项，以及审阅来自你日常工作的技能与流程提议。",
+  "models.mine.lead":
+    "学习数据绝不用于评估个人绩效。你可以在此查看适用于你所在部门的采集开关、管理个人退出选项，以及审阅来自你日常工作的技能与流程提议。",
   "models.mine.switchesTitle": "适用于你的采集开关",
   "models.mine.department": "所属部门：{name}",
   "models.mine.structureState": "仅结构化采集：{state}",
@@ -675,8 +709,10 @@ export default {
   "models.roles.saveImmediately": "立即保存",
   "models.roles.replayReleaseName": "更新{role}",
   "models.roles.replayReleaseDescription": "将{role}更改为 {model} 的候选发布",
-  "models.roles.replayFirstPassed": "候选版本 v{version} 已通过沙箱回放（准确率 {acc}%，已拦截 {intercepted, plural, other {# 次副作用调用}}）。可在下方灰度或正式发布。",
-  "models.roles.replayFirstFailed": "候选版本 v{version} 未通过沙箱回放（{failed, plural, other {# 条用例退化}}）。请在下方查看失败用例。",
+  "models.roles.replayFirstPassed":
+    "候选版本 v{version} 已通过沙箱回放（准确率 {acc}%，已拦截 {intercepted, plural, other {# 次副作用调用}}）。可在下方灰度或正式发布。",
+  "models.roles.replayFirstFailed":
+    "候选版本 v{version} 未通过沙箱回放（{failed, plural, other {# 条用例退化}}）。请在下方查看失败用例。",
   "models.processes.sloMaxCycleHours": "最长周期（小时）",
   "models.processes.sloMaxCostUsd": "最高单笔成本（美元）",
   "models.processes.viewTraces": "查看脱敏追踪",
@@ -700,7 +736,8 @@ export default {
   "models.processes.traceCost": "费用",
   "models.processes.traceFallbackUsed": "已使用回退",
   "models.processes.traceDetailTitle": "追踪详情",
-  "models.processes.traceMeta": "模型 {model} · 输入/输出 token：{tokensIn, number} / {tokensOut, number} · {latency, number} 毫秒 · {cost}",
+  "models.processes.traceMeta":
+    "模型 {model} · 输入/输出 token：{tokensIn, number} / {tokensOut, number} · {latency, number} 毫秒 · {cost}",
   "models.processes.tracePrompt": "脱敏提示词摘要",
   "models.processes.traceOutput": "脱敏输出摘要",
   "models.processes.traceIoWithheld": "因当前部门未开启内容采集，脱敏输入/输出摘要已隐藏。",
@@ -724,12 +761,14 @@ export default {
   "models.mine.noContentApps": "所有应用的内容采集均为关闭状态。",
   "models.mine.applicablePoliciesTitle": "适用于你的采集策略",
   "models.mine.erasureTitle": "删除我的学习数据",
-  "models.mine.erasureLead": "请求删除你的学习采集记录。原始记录将立即清除，未导出的发布版本将被取代，且后续数据集构建将自动排除你的数据。",
+  "models.mine.erasureLead":
+    "请求删除你的学习采集记录。原始记录将立即清除，未导出的发布版本将被取代，且后续数据集构建将自动排除你的数据。",
   "models.mine.erasedActive": "删除已生效 — 你的工作已从学习数据集中排除",
   "models.mine.erasureReason": "原因（可选）",
   "models.mine.erasureReasonPlaceholder": "可选填写删除记录备注",
   "models.mine.requestErasure": "请求删除数据",
-  "models.mine.erasureRequested": "已记录删除请求：清除 {purged, plural, other {# 条原始采集记录}}，影响 {affected, plural, other {# 个发布版本}}。",
+  "models.mine.erasureRequested":
+    "已记录删除请求：清除 {purged, plural, other {# 条原始采集记录}}，影响 {affected, plural, other {# 个发布版本}}。",
   "models.mine.flowDraftCreated": "已创建草稿流程",
   "models.mine.flowDisabledNote": "已以停用草稿形式保存至流程应用，审阅确认后再启用。",
   "models.mine.openFlowEditor": "在流程编辑器中打开",
@@ -739,7 +778,8 @@ export default {
   // BP65 Requirement W: AI content marking & disclosure
   "models.admin.models.disclosure.name": "AI 内容标识与披露",
   "models.disclosure.title": "AI 生成内容标识与披露",
-  "models.disclosure.lead": "配置 AI 生成合成内容与 AI 交互的显式可见标识，以及 C2PA 内容凭证与国家标准 GB 45438-2025 隐式标识元数据。",
+  "models.disclosure.lead":
+    "配置 AI 生成合成内容与 AI 交互的显式可见标识，以及 C2PA 内容凭证与国家标准 GB 45438-2025 隐式标识元数据。",
   "models.disclosure.loading": "正在加载 AI 内容标识策略…",
   "models.disclosure.forbidden": "管理 AI 内容标识与披露策略需要组织管理员权限。",
   "models.disclosure.saved": "AI 内容标识策略已保存。",
@@ -793,7 +833,8 @@ export default {
   "models.disclosure.placement.top-banner": "顶部横幅",
   "models.disclosure.placement.inline": "行内",
   "models.disclosure.inspectorHeading": "文件溯源元数据检测器",
-  "models.disclosure.inspectorLead": "检测任意云盘文件或本地上传文件是否携带 C2PA 内容凭证、GB 45438-2025 AIGC 或 IPTC/XMP 标识元数据。",
+  "models.disclosure.inspectorLead":
+    "检测任意云盘文件或本地上传文件是否携带 C2PA 内容凭证、GB 45438-2025 AIGC 或 IPTC/XMP 标识元数据。",
   "models.disclosure.inspectFileIdPlaceholder": "输入云盘文件 ID",
   "models.disclosure.inspectAction": "检测文件",
   "models.disclosure.inspectUploadAction": "选择本地文件检测…",
@@ -821,20 +862,25 @@ export default {
   "models.disclosure.ownViewTitle": "个人视角 AI 标识显示偏好",
   "models.disclosure.ownViewLead": "控制是否在您自己的工作区视图中隐藏界面上的 AI 标识徽章。",
   "models.disclosure.ownViewToggle": "仅在我的视图中隐藏 AI 标识徽章",
-  "models.disclosure.ownViewBoundary": "仅影响您自己的屏幕显示。分享或发送给他人的内容始终保留组织标识及 C2PA / GB 45438 元数据。",
+  "models.disclosure.ownViewBoundary":
+    "仅影响您自己的屏幕显示。分享或发送给他人的内容始终保留组织标识及 C2PA / GB 45438 元数据。",
   "models.disclosure.ownViewSaved": "已保存您的个人视角 AI 标识显示偏好。",
-  "models.disclosure.noModelNotice": "当前未配置 AI 模型。本工作区不会生成或标注任何 AI 内容；下方的溯源检测器仍可读取外部传入文件的 C2PA 与 GB 45438 标识。",
+  "models.disclosure.noModelNotice":
+    "当前未配置 AI 模型。本工作区不会生成或标注任何 AI 内容；下方的溯源检测器仍可读取外部传入文件的 C2PA 与 GB 45438 标识。",
   "models.noModelTab.body": "请先配置 AI 模型连接，再使用模型角色、学习数据与发布管理功能。",
   "models.noModelTab.action": "前往连接设置",
-  "models.suiteDisabledTab.body": "请在「管理控制台 › 账户 › 功能套件」中启用「AI 运维与数据集」功能套件，以使用学习数据与发布管理功能。",
+  "models.suiteDisabledTab.body":
+    "请在「管理控制台 › 账户 › 功能套件」中启用「AI 运维与数据集」功能套件，以使用学习数据与发布管理功能。",
   "models.suiteDisabledTab.action": "打开功能套件",
   "models.mine.noModelTitle": "未配置 AI 模型",
   "models.mine.noModelBody": "当前工作区未配置 AI 模型，学习数据采集、建议提案与反馈控制均未启用。",
   "models.feedback.statsTitle": "AI 输出反馈质量与原因",
-  "models.feedback.statsLead": "按任务、发布版本、技能、部门和反馈征集汇总正面/负面反馈比例及主要原因。人数低于隐私下限的分组会自动隐藏，绝不暴露个人身份。",
+  "models.feedback.statsLead":
+    "按任务、发布版本、技能、部门和反馈征集汇总正面/负面反馈比例及主要原因。人数低于隐私下限的分组会自动隐藏，绝不暴露个人身份。",
   "models.feedback.refresh": "刷新",
   "models.feedback.suppressed": "已隐藏（{count, plural, other {少于 # 人}}）",
-  "models.feedback.suppressedBreakdowns": "在工作区人数达到隐私下限前，按任务、发布版本、技能、部门及反馈征集的细分数据均保持隐藏。",
+  "models.feedback.suppressedBreakdowns":
+    "在工作区人数达到隐私下限前，按任务、发布版本、技能、部门及反馈征集的细分数据均保持隐藏。",
   "models.feedback.colGroup": "分组",
   "models.feedback.colGood": "好评",
   "models.feedback.colBad": "差评",
@@ -847,7 +893,8 @@ export default {
   "models.feedback.byRequest": "按反馈征集",
   "models.feedback.emptyStats": "此维度下暂无显式反馈记录。",
   "models.feedback.requestsTitle": "定向反馈征集",
-  "models.feedback.requestsLead": "向指定部门或群组发起针对特定功能、任务、技能或灰度发布版本的限时内联反馈征集。平台仍强制每人每天最多提示 1 次，且绝不打断会议、专注或免打扰时段。",
+  "models.feedback.requestsLead":
+    "向指定部门或群组发起针对特定功能、任务、技能或灰度发布版本的限时内联反馈征集。平台仍强制每人每天最多提示 1 次，且绝不打断会议、专注或免打扰时段。",
   "models.feedback.askerLabel": "发起方名称",
   "models.feedback.askerPlaceholder": "例如：IT 团队",
   "models.feedback.targetKind": "目标类型",
@@ -880,7 +927,8 @@ export default {
   "models.feedback.requestStatus.ended": "已结束",
   "models.feedback.stopRequest": "停止",
   "models.feedback.candidatesTitle": "候选评测用例",
-  "models.feedback.candidatesLead": "附带文字说明的差评会自动生成脱敏候选评测用例，采纳后将纳入沙箱回放回归校验。绝不展示反馈人身份，仅在开启内容采集时附带输出节选。",
+  "models.feedback.candidatesLead":
+    "附带文字说明的差评会自动生成脱敏候选评测用例，采纳后将纳入沙箱回放回归校验。绝不展示反馈人身份，仅在开启内容采集时附带输出节选。",
   "models.feedback.candidateFilter": "状态",
   "models.feedback.candidateState.none": "无",
   "models.feedback.candidateState.offered": "待审核",
@@ -920,17 +968,20 @@ export default {
   "models.releases.maxBadFeedbackRate": "最高“差评”反馈率（%）",
   "models.releases.maxBadFeedbackPlaceholder": "例如：25",
   "models.releases.feedbackOfferTitle": "收集灰度发布反馈",
-  "models.releases.feedbackOfferLead": "已为「{release}」启动灰度发布。可在监控护栏的同时，向灰度部门发起简短的定向反馈征集。",
+  "models.releases.feedbackOfferLead":
+    "已为「{release}」启动灰度发布。可在监控护栏的同时，向灰度部门发起简短的定向反馈征集。",
   "models.releases.startFeedbackRequest": "为灰度部门发起反馈征集",
   "models.releases.feedbackDefaultAsker": "AI 发布团队",
   "models.releases.feedbackRequestStarted": "已为灰度发布部门发起定向反馈征集。",
   "models.mine.feedbackPrefsTitle": "定向反馈征集提示",
   "models.mine.feedbackPrefsLead": "控制是否允许组织在 AI 输出末尾偶尔展示内联定向反馈征集。",
   "models.mine.feedbackRequestsToggle": "允许接收定向反馈征集提示",
-  "models.mine.feedbackRequestsHint": "关闭后将停止展示定向反馈征集提示，但 AI 输出末尾的安静“有帮助 / 有待改进”按钮仍可随时使用。",
+  "models.mine.feedbackRequestsHint":
+    "关闭后将停止展示定向反馈征集提示，但 AI 输出末尾的安静“有帮助 / 有待改进”按钮仍可随时使用。",
   "models.mine.feedbackPrefsSaved": "已保存反馈征集偏好设置。",
   "models.mine.feedbackListTitle": "我的 AI 反馈",
-  "models.mine.feedbackListLead": "查看或删除您自己提交的 AI 输出反馈。删除后该记录将从所有学习和评测数据集中彻底移除。",
+  "models.mine.feedbackListLead":
+    "查看或删除您自己提交的 AI 输出反馈。删除后该记录将从所有学习和评测数据集中彻底移除。",
   "models.mine.feedbackEmpty": "您尚未提交过任何 AI 输出反馈。",
   "models.mine.feedbackColOutput": "AI 输出类型",
   "models.mine.feedbackColVerdict": "评价",
@@ -940,12 +991,14 @@ export default {
   "models.mine.feedbackDeleted": "已从所有数据集中彻底删除该条反馈。",
   "models.setup.scope.deployment": "部署级设置 · 应用于整个工作区",
   "models.setup.scope.organization": "组织级设置 · 对全体成员生效",
-  "models.setup.connection.optionalNote": "不配置 AI 也能使用工作区、体验行业案例。以后需要个人助手时，可在管理控制台 › 应用 › AI 模型与策略中连接模型。",
+  "models.setup.connection.optionalNote":
+    "不配置 AI 也能使用工作区、体验行业案例。以后需要个人助手时，可在管理控制台 › 应用 › AI 模型与策略中连接模型。",
   "models.setup.connection.skip": "暂不配置 AI，继续体验",
   "models.setup.mainHint": "用于 Copilot 对话、写作辅助、深度分析与会议纪要。",
   "models.setup.fastHint": "用于快速回复、听写润色，以及未配置专用翻译模型时的实时翻译。",
   "models.setup.reasoningEffort": "推理强度",
-  "models.setup.reasoningEffortHint": "控制该模型在作答前的思考深度。您随时可以在“管理 › 应用 › AI 模型与策略”中按角色调整。",
+  "models.setup.reasoningEffortHint":
+    "控制该模型在作答前的思考深度。您随时可以在“管理 › 应用 › AI 模型与策略”中按角色调整。",
   "models.reasoningEffort.default": "服务商默认",
   "models.reasoningEffort.off": "关闭",
   "models.reasoningEffort.low": "低",
@@ -961,7 +1014,8 @@ export default {
   "models.setup.speech.modelRecommended": "{id}（推荐）— {note}",
   "models.setup.speech.modelOption": "{id} — {note}",
   "models.setup.speech.modelCustomOption": "自定义模型 ID…",
-  "models.setup.speech.modelChoiceHint": "可选择该服务商内置的常用转写模型、自动从服务商模型列表检测，或手动输入自定义模型 ID。",
+  "models.setup.speech.modelChoiceHint":
+    "可选择该服务商内置的常用转写模型、自动从服务商模型列表检测，或手动输入自定义模型 ID。",
   "models.setup.speech.customModelId": "自定义转写模型 ID",
   "models.setup.speech.modelIdPlaceholder": "例如 whisper-large-v3-turbo、gpt-4o-mini-transcribe 或 qwen3-asr-flash",
   "models.setup.speech.customModelIdHint": "输入该服务商 /audio/transcriptions 接口支持的任意转写模型 ID。",
@@ -970,7 +1024,8 @@ export default {
   "models.setup.tts.model": "语音播报模型",
   "models.setup.tts.noneOption": "无（暂不配置）",
   "models.setup.tts.connectOption": "连接语音播报服务商…",
-  "models.setup.tts.noneHint": "当前已连接的模型服务商暂未提供语音播报模型。OpenAI、Google Gemini、OpenRouter 与 OpenAI 兼容服务均支持语音播报——可先跳过，或在上方选择“连接语音播报服务商…”。",
+  "models.setup.tts.noneHint":
+    "当前已连接的模型服务商暂未提供语音播报模型。OpenAI、Google Gemini、OpenRouter 与 OpenAI 兼容服务均支持语音播报——可先跳过，或在上方选择“连接语音播报服务商…”。",
   "models.setup.tts.saveExisting": "保存语音播报模型",
   "models.setup.tts.saving": "正在保存…",
   "models.setup.tts.savedDetail": "已将 {model} 设为语音播报模型。",
@@ -979,7 +1034,8 @@ export default {
   "models.setup.tts.key": "语音播报 API 密钥",
   "models.setup.tts.keyOptional": "语音播报 API 密钥（如需要）",
   "models.setup.tts.modelChoice": "语音播报模型 ID",
-  "models.setup.tts.modelChoiceHint": "可选择该服务商内置的常用播报模型、自动从服务商模型列表检测，或手动输入自定义模型 ID。",
+  "models.setup.tts.modelChoiceHint":
+    "可选择该服务商内置的常用播报模型、自动从服务商模型列表检测，或手动输入自定义模型 ID。",
   "models.setup.tts.customModelId": "自定义语音播报模型 ID",
   "models.setup.tts.modelIdPlaceholder": "例如 gpt-4o-mini-tts、gemini-3.8-flash-tts 或 google/gemini-3.8-flash-tts",
   "models.setup.tts.customModelIdHint": "输入该服务商支持的任意语音播报模型 ID。",
@@ -987,12 +1043,14 @@ export default {
   "models.setup.tts.testing": "正在验证语音播报…",
   "models.setup.tts.testAndConnect": "验证并连接播报模型",
   "models.setup.tts.verifiedTitle": "语音播报模型已验证通过",
-  "models.setup.tts.verifiedDetail": "{connection} 上的 {model} 已通过实时语音合成探测（耗时 {ms} 毫秒），并已设为语音播报模型。",
+  "models.setup.tts.verifiedDetail":
+    "{connection} 上的 {model} 已通过实时语音合成探测（耗时 {ms} 毫秒），并已设为语音播报模型。",
   "models.setup.speech.testAndConnect": "验证并连接",
   "models.setup.speech.testing": "正在验证语音转写…",
   "models.setup.speech.probing": "正在向 /audio/transcriptions 发送 0.5 秒静音音频进行实时连通性测试，通过后才会保存…",
   "models.setup.speech.verifiedTitle": "语音转文字模型已验证通过",
-  "models.setup.speech.verifiedDetail": "{connection} 上的 {model} 已通过实时转写探测（耗时 {ms} 毫秒），并已设为语音输入与会议转写模型。",
+  "models.setup.speech.verifiedDetail":
+    "{connection} 上的 {model} 已通过实时转写探测（耗时 {ms} 毫秒），并已设为语音输入与会议转写模型。",
   "models.setup.speech.continue": "继续",
   "models.setup.features.batchRecommended": "选择建议的按需功能",
   "models.setup.features.batchAllOnDemand": "全选按需功能",
@@ -1009,7 +1067,8 @@ export default {
   "models.setup.features.unavailableSummary": "还需配置的功能（{count} 项）",
   "models.setup.features.missingRole": "需要配置「{role}」模型",
   "models.setup.features.missingCapabilities": "需要{needs}能力（当前{role}模型 {model} 未声明该能力）",
-  "models.setup.features.noneReady": "当前模型下暂无更多就绪的 AI 功能。您可以直接继续，稍后在“管理 › 应用 › AI 模型与策略”中配置并开启。",
+  "models.setup.features.noneReady":
+    "当前模型下暂无更多就绪的 AI 功能。您可以直接继续，稍后在“管理 › 应用 › AI 模型与策略”中配置并开启。",
   "models.setup.boundaries.title": "组织 AI 安全边界",
   "models.setup.boundaries.note": "智能体负责准备与建议；默认情况下，自主操作会作为待审阅更改等待人工确认。",
   "models.setup.boundaries.inherit": "使用工作区默认策略",
@@ -1040,7 +1099,8 @@ export default {
   "models.processes.outcomesFailed": "失败：{count}",
   "models.processes.outcomesUnknown": "未知：{count}（{percent}%）",
   "models.processes.standards.exportTitle": "导出给流程分析工具",
-  "models.processes.standards.exportHint": "下载工作区活动、决策与证据供外部流程分析工具使用，或导出部分流程示意图。默认对个人标识进行去标识化处理。",
+  "models.processes.standards.exportHint":
+    "下载工作区活动、决策与证据供外部流程分析工具使用，或导出部分流程示意图。默认对个人标识进行去标识化处理。",
   "models.processes.standards.exportScopeLabel": "导出范围",
   "models.processes.standards.exportScopeAll": "全部工作区活动",
   "models.processes.standards.exportScopeSelected": "仅当前选中的流程",
@@ -1055,7 +1115,8 @@ export default {
   "models.processes.standards.flowIdPlaceholder": "留空则导出当前选中的流程",
   "models.processes.standards.exportButton": "导出给流程分析工具",
   "models.processes.standards.exportReady": "导出已就绪：{fileName}（{bytes, plural, other {# 字节}}）",
-  "models.processes.standards.exportCounts": "{events, plural, other {# 条事件}} · {objects, plural, other {# 个对象}} · {cases, plural, other {# 个案例}} · {decisions, plural, other {# 项决策}} · {evidence, plural, other {# 条证据}}",
+  "models.processes.standards.exportCounts":
+    "{events, plural, other {# 条事件}} · {objects, plural, other {# 个对象}} · {cases, plural, other {# 个案例}} · {decisions, plural, other {# 项决策}} · {evidence, plural, other {# 条证据}}",
   "models.processes.standards.partialNotice": "部分示意图导出：Open Workflow 仍为可执行格式。已省略的内容：",
   "models.processes.standards.downloadFile": "下载文件",
   "models.processes.standards.importTitle": "导入流程日志或示意图",
@@ -1065,7 +1126,8 @@ export default {
   "models.processes.standards.fileUploadLabel": "选择文件",
   "models.processes.standards.payloadLabel": "或粘贴文件内容（JSON、XML 或 Base64 SQLite）",
   "models.processes.standards.importButton": "导入流程日志或示意图",
-  "models.processes.standards.importDone": "已导入“{process}”（{cases, plural, other {# 个案例}}、{events, plural, other {# 条事件}}、{objects, plural, other {# 个对象}}）。",
+  "models.processes.standards.importDone":
+    "已导入“{process}”（{cases, plural, other {# 个案例}}、{events, plural, other {# 条事件}}、{objects, plural, other {# 个对象}}）。",
   "models.processes.standards.warningsTitle": "导入提示",
   "models.processes.standards.recentImports": "最近导入记录",
   "models.processes.standards.colSource": "来源",
@@ -1106,10 +1168,12 @@ export default {
   "models.admin.preset.openai-compatible.model.tts-1.note": "兼容 OpenAI 的标准语音合成",
   "models.admin.preset.openai-compatible.model.tts-1-hd.note": "兼容 OpenAI 的高清语音合成",
   "models.admin.preset.openai-compatible.model.kokoro.note": "开放权重的 Kokoro TTS（Speaches / Kokoro-FastAPI）",
-  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note": "快速多语言 Whisper（Groq / vLLM / SiliconFlow）",
+  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note":
+    "快速多语言 Whisper（Groq / vLLM / SiliconFlow）",
   "models.admin.preset.openai-compatible.model.whisper-large-v3.note": "高准确度多语言 Whisper",
   "models.admin.preset.openai-compatible.model.whisper-1.note": "兼容 OpenAI 的标准 Whisper",
-  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note": "快速中英文语音识别（SiliconFlow / FunASR）",
+  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
+    "快速中英文语音识别（SiliconFlow / FunASR）",
   "models.admin.preset.self-hosted.model.kokoro.note": "开放权重的 Kokoro TTS",
   "models.admin.preset.self-hosted.model.tts-1.note": "兼容 OpenAI 的本地语音合成别名",
   "models.admin.preset.self-hosted.model.tts-1-hd.note": "本地高清语音合成别名",
@@ -1123,25 +1187,31 @@ export default {
   "models.admin.use.drive.speech.label": "PDF 语音摘要",
   "models.admin.use.drive.speech.description": "将云端硬盘中的 PDF 文档摘要合成为语音。",
   "models.admin.use.office.draft.label": "生成演示文稿",
-  "models.admin.use.office.draft.description": "根据用户的说明和指定的源文档拟定演示文稿大纲，按已批准的大纲编写各页文字和演讲者备注，逐页起草或修改幻灯片，也可起草、校对或精简文档。",
+  "models.admin.use.office.draft.description":
+    "根据用户的说明和指定的源文档拟定演示文稿大纲，按已批准的大纲编写各页文字和演讲者备注，逐页起草或修改幻灯片，也可起草、校对或精简文档。",
   "models.admin.use.office.sheetAi.label": "表格中的 AI",
-  "models.admin.use.office.sheetAi.description": "处理电子表格中 =AI() 引用的单元格提示和范围，生成和修改带公式的电子表格，并创建可编辑的电子表格画布。",
+  "models.admin.use.office.sheetAi.description":
+    "处理电子表格中 =AI() 引用的单元格提示和范围，生成和修改带公式的电子表格，并创建可编辑的电子表格画布。",
   "models.admin.use.office.speech.label": "文档朗读与幻灯片旁白",
-  "models.admin.use.office.speech.description": "逐节朗读文档，将音频文件保存在云端硬盘中的原文档旁，并朗读各页幻灯片的旁白稿。",
+  "models.admin.use.office.speech.description":
+    "逐节朗读文档，将音频文件保存在云端硬盘中的原文档旁，并朗读各页幻灯片的旁白稿。",
   "models.admin.use.office.illustration.label": "幻灯片插图与文档配图",
-  "models.admin.use.office.illustration.description": "根据用户描述及可选的当前幻灯片或文档上下文，绘制幻灯片插图或文档配图。",
+  "models.admin.use.office.illustration.description":
+    "根据用户描述及可选的当前幻灯片或文档上下文，绘制幻灯片插图或文档配图。",
   "models.admin.use.office.imageIsolate.label": "图像主体抠图",
   "models.admin.use.office.imageIsolate.description": "为文档和幻灯片提取图像主体并去除背景，生成透明 PNG。",
   "models.admin.use.knowledge.embedding.label": "知识向量嵌入",
   "models.admin.use.knowledge.embedding.description": "将已编入索引的段落表示为向量，用于语义搜索。",
   "models.admin.use.knowledge.extract.label": "知识提取",
-  "models.admin.use.knowledge.extract.description": "识别会议纪要中有据可查的决策与行动，以及有权访问的聊天消息中提到的主体。",
+  "models.admin.use.knowledge.extract.description":
+    "识别会议纪要中有据可查的决策与行动，以及有权访问的聊天消息中提到的主体。",
   "models.admin.use.knowledge.answer.label": "知识问答",
   "models.admin.use.knowledge.answer.description": "根据用户有权阅读的段落回答问题，并列出回答所依据的段落。",
   "models.admin.use.translation.document.label": "文档翻译",
   "models.admin.use.translation.document.description": "翻译文档、电子表格或演示文稿中的文字。",
   "models.admin.use.translation.message.label": "消息翻译",
-  "models.admin.use.translation.message.description": "为读者翻译指定的聊天消息。开启自动翻译后，还会在显示其他语言的消息时翻译。",
+  "models.admin.use.translation.message.description":
+    "为读者翻译指定的聊天消息。开启自动翻译后，还会在显示其他语言的消息时翻译。",
   "models.admin.use.media.background.label": "移除图片背景",
   "models.admin.use.media.background.description": "在图片编辑器中移除图片背景，将主体保留在透明背景上。",
   "models.admin.use.media.edit.label": "按描述修改图片",
@@ -1149,21 +1219,28 @@ export default {
   "models.admin.use.mail.compose.label": "邮件撰写",
   "models.admin.use.mail.compose.description": "根据撰写者的说明拟写邮件，调整语气或篇幅，或校对提交的草稿正文。",
   "models.admin.use.mail.assistant.label": "邮件助手",
-  "models.admin.use.mail.assistant.description": "总结邮件会话，根据上下文建议回复，回答关于可读邮件的问题，并提取安排会议的意图。",
+  "models.admin.use.mail.assistant.description":
+    "总结邮件会话，根据上下文建议回复，回答关于可读邮件的问题，并提取安排会议的意图。",
   "models.admin.use.calendar.scheduling.label": "日历智能排程助手",
-  "models.admin.use.calendar.scheduling.description": "根据参与者共同空闲的时段、工作时间和工作地点推荐合适的会议时段、会议室和草稿。",
+  "models.admin.use.calendar.scheduling.description":
+    "根据参与者共同空闲的时段、工作时间和工作地点推荐合适的会议时段、会议室和草稿。",
   "models.admin.use.chat.voice.label": "聊天语音输入",
-  "models.admin.use.chat.voice.description": "将用户说的话转为聊天输入框中的文字。支持流式识别时边说边转写。文字作为普通消息发出，不保留音频。",
+  "models.admin.use.chat.voice.description":
+    "将用户说的话转为聊天输入框中的文字。支持流式识别时边说边转写。文字作为普通消息发出，不保留音频。",
   "models.admin.use.chat.voiceMessage.label": "聊天语音消息转写",
-  "models.admin.use.chat.voiceMessage.description": "语音消息发送后在后台转写。转写结果是消息的文字内容，可供读者查看和搜索。",
+  "models.admin.use.chat.voiceMessage.description":
+    "语音消息发送后在后台转写。转写结果是消息的文字内容，可供读者查看和搜索。",
   "models.admin.use.chat.catchUp.label": "聊天未读摘要",
   "models.admin.use.chat.catchUp.description": "仅为当前读者总结其有权查看的空间未读消息，每个要点都注明依据的消息。",
   "models.admin.use.chat.spaceSummaries.label": "空间智能体摘要",
-  "models.admin.use.chat.spaceSummaries.description": "根据所有成员都有权查看的空间消息撰写并发布每日或每周摘要及已解决话题的结论，也可按个人阅读权限生成个人摘要。",
+  "models.admin.use.chat.spaceSummaries.description":
+    "根据所有成员都有权查看的空间消息撰写并发布每日或每周摘要及已解决话题的结论，也可按个人阅读权限生成个人摘要。",
   "models.admin.use.chat.spaceTodos.label": "空间智能体待办",
-  "models.admin.use.chat.spaceTodos.description": "识别聊天空间消息中的个人承诺，让空间智能体向相关人员提议待办事项并请其确认。",
+  "models.admin.use.chat.spaceTodos.description":
+    "识别聊天空间消息中的个人承诺，让空间智能体向相关人员提议待办事项并请其确认。",
   "models.admin.use.chat.spaceAsync.label": "空间智能体问卷与站会",
-  "models.admin.use.chat.spaceAsync.description": "总结聊天空间中的匿名文字问卷答复和每日站会更新。投票和问卷无需模型也可使用。",
+  "models.admin.use.chat.spaceAsync.description":
+    "总结聊天空间中的匿名文字问卷答复和每日站会更新。投票和问卷无需模型也可使用。",
   "models.admin.use.meet.agentLive.label": "会议实时语音问答",
   "models.admin.use.meet.agentLive.description": "通过原生音频模型回答公开提出的语音问题。",
   "models.admin.use.meet.liveInterpretation.label": "会议语音直译",
@@ -1181,7 +1258,8 @@ export default {
   "models.admin.use.minutes.summary.label": "会议纪要",
   "models.admin.use.minutes.summary.description": "根据有权使用的转写段落起草会议纪要，并附上依据。",
   "models.admin.use.models.voiceTidy.label": "整理说出的话",
-  "models.admin.use.models.voiceTidy.description": "在组织为该语音输入开启整理后，发送前会去除口头填充词和开头的口误并修正标点。只发送原话，仅在结果未新增词语时采用。",
+  "models.admin.use.models.voiceTidy.description":
+    "在组织为该语音输入开启整理后，发送前会去除口头填充词和开头的口误并修正标点。只发送原话，仅在结果未新增词语时采用。",
   "models.admin.use.modelsfixture.summary.label": "测试摘要",
   "models.admin.use.modelsfixture.summary.description": "将文本概括成一句话。由模型模块的测试夹具声明。",
   "models.admin.use.modelsfixture.index.label": "测试索引",
@@ -1193,17 +1271,21 @@ export default {
   "models.admin.use.modelsfixture.picture.label": "测试图片生成",
   "models.admin.use.modelsfixture.picture.description": "根据描述绘制图片。由模型模块的测试夹具声明。",
   "models.admin.use.forms.draft.label": "根据描述起草表单",
-  "models.admin.use.forms.draft.description": "根据自然语言提示起草结构化表单，包含分节、问题、选项、验证规则和可选的测验答案。",
+  "models.admin.use.forms.draft.description":
+    "根据自然语言提示起草结构化表单，包含分节、问题、选项、验证规则和可选的测验答案。",
   "models.admin.use.forms.suggest.label": "建议表单问题",
   "models.admin.use.forms.suggest.description": "为现有表单建议相关的补充问题和改进措施。",
   "models.admin.use.forms.summarize.label": "总结表单答复",
   "models.admin.use.forms.summarize.description": "总结表单答复，并按主题归纳开放式问题的回答。",
   "models.admin.use.automation.step.label": "流程中的 AI 步骤",
-  "models.admin.use.automation.step.description": "根据步骤说明和流程收集的内容（如邮件正文），执行提问、提取、总结、分类、写作和决策步骤。",
+  "models.admin.use.automation.step.description":
+    "根据步骤说明和流程收集的内容（如邮件正文），执行提问、提取、总结、分类、写作和决策步骤。",
   "models.admin.use.automation.document.label": "流程撰写的文档",
-  "models.admin.use.automation.document.description": "根据流程步骤说明和前面步骤的值撰写文档，由该步骤将其作为新文件保存到所有者的云端硬盘。",
+  "models.admin.use.automation.document.description":
+    "根据流程步骤说明和前面步骤的值撰写文档，由该步骤将其作为新文件保存到所有者的云端硬盘。",
   "models.admin.use.automation.research.label": "流程中的调研",
-  "models.admin.use.automation.research.description": "针对流程步骤提出的问题，根据流程所有者可读的工作区知识段落撰写报告。",
+  "models.admin.use.automation.research.description":
+    "针对流程步骤提出的问题，根据流程所有者可读的工作区知识段落撰写报告。",
   "models.admin.use.automation.draft.label": "用文字描述流程",
   "models.admin.use.automation.draft.description": "根据目标和可用目录起草流程或推荐步骤，由用户选择保留的内容。",
   "models.admin.use.approvals.design.label": "审批设计助手",
@@ -1213,17 +1295,23 @@ export default {
   "models.admin.use.copilot.chat.label": "Copilot 对话",
   "models.admin.use.copilot.chat.description": "在 Copilot 面板中回答用户问题，并通过工作区功能代用户执行操作。",
   "models.admin.use.copilot.voice.label": "Copilot 语音输入",
-  "models.admin.use.copilot.voice.description": "将用户说的话转为 Copilot 输入框中的提示。支持流式识别时边说边转写。文字作为用户消息发出，不保留音频。",
+  "models.admin.use.copilot.voice.description":
+    "将用户说的话转为 Copilot 输入框中的提示。支持流式识别时边说边转写。文字作为用户消息发出，不保留音频。",
   "models.admin.use.copilot.speech.label": "朗读 Copilot 的回答",
-  "models.admin.use.copilot.speech.description": "应用户要求朗读 Copilot 的回答。仅发送回答文字，不含工具调用或其结果，不保留音频。未配置模型时，若组织允许使用设备引擎则由设备朗读。",
+  "models.admin.use.copilot.speech.description":
+    "应用户要求朗读 Copilot 的回答。仅发送回答文字，不含工具调用或其结果，不保留音频。未配置模型时，若组织允许使用设备引擎则由设备朗读。",
   "models.admin.use.copilot.autonomous.label": "工作区智能体自主运行",
-  "models.admin.use.copilot.autonomous.description": "工作区智能体在用户工作时间内按计划运行，或在有相关事项时自主运行，遵守智能体规则并通过工作区功能代用户执行操作。",
+  "models.admin.use.copilot.autonomous.description":
+    "工作区智能体在用户工作时间内按计划运行，或在有相关事项时自主运行，遵守智能体规则并通过工作区功能代用户执行操作。",
   "models.admin.use.copilot.triage.label": "工作区智能体筛选变化",
-  "models.admin.use.copilot.triage.description": "整理智能体上次查看后与用户相关的变化，判断是否需要行动，以便仅在必要时调用主模型。",
+  "models.admin.use.copilot.triage.description":
+    "整理智能体上次查看后与用户相关的变化，判断是否需要行动，以便仅在必要时调用主模型。",
   "models.admin.use.copilot.callTurn.label": "会议主持发言判断",
-  "models.admin.use.copilot.callTurn.description": "判断通话中未指明对象的发言是否需要主持智能体回应，以便仅在主持需要时调用主模型。",
+  "models.admin.use.copilot.callTurn.description":
+    "判断通话中未指明对象的发言是否需要主持智能体回应，以便仅在主持需要时调用主模型。",
   "models.admin.use.copilot.callHost.label": "会议主持智能体",
-  "models.admin.use.copilot.callHost.description": "在实时通话中为主持智能体生成发言，只使用所有参会者都有权阅读的来源，执行主持人委托的操作。",
+  "models.admin.use.copilot.callHost.description":
+    "在实时通话中为主持智能体生成发言，只使用所有参会者都有权阅读的来源，执行主持人委托的操作。",
   "models.admin.use.copilot.image.label": "Copilot 图像生成",
   "models.admin.use.copilot.image.description": "根据 Copilot 中的提示，使用组织的标准图像模型生成和编辑图片。",
 } satisfies Record<string, string>;

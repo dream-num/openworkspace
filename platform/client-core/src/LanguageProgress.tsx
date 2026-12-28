@@ -14,7 +14,10 @@ export function LanguageProgress() {
   useEffect(() => {
     if (!locale) return;
     const timer = window.setTimeout(() => setSlow(locale), 1000);
-    return () => { clearTimeout(timer); setSlow(undefined); };
+    return () => {
+      clearTimeout(timer);
+      setSlow(undefined);
+    };
   }, [locale]);
   useEffect(() => {
     window.addEventListener("hashchange", cancelLanguageChange);
@@ -25,13 +28,21 @@ export function LanguageProgress() {
   const label = t("workspace.languageChange.loading", { language });
   // Keep retry reachable inside the active modal's focus boundary.
   const target = document.querySelector('[role="dialog"]:not([aria-hidden="true"])') ?? document.body;
-  return createPortal(<div className="ow-language-progress">
-    {change.state === "failed"
-      ? <Snackbar message={t("workspace.languageChange.failed", { language })}
-        actionLabel={t("workspace.languageChange.retry")} onAction={change.retry}/>
-      : <>
-        <LoadingBar label={label}/>
-        {slow === locale && <Snackbar message={label}/>}
-      </>}
-  </div>, target);
+  return createPortal(
+    <div className="ow-language-progress">
+      {change.state === "failed" ? (
+        <Snackbar
+          message={t("workspace.languageChange.failed", { language })}
+          actionLabel={t("workspace.languageChange.retry")}
+          onAction={change.retry}
+        />
+      ) : (
+        <>
+          <LoadingBar label={label} />
+          {slow === locale && <Snackbar message={label} />}
+        </>
+      )}
+    </div>,
+    target,
+  );
 }

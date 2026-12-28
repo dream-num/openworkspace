@@ -1,21 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
 import type { CallView, ParticipantView } from "@open-workspace/core/call";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { WorkspaceFile } from "@open-workspace/core/files";
 import type { EventEnvelope } from "@open-workspace/core/event";
+import type { WorkspaceFile } from "@open-workspace/core/files";
+import type { HostAct, HostActs } from "@open-workspace/server-core/agent-delegations";
+import { withAppointment } from "@open-workspace/server-core/agent-delegations";
+import { createBusNetwork, type Bus } from "@open-workspace/server-core/bus";
 import type { PresentationCollab } from "@open-workspace/server-core/call-presentations";
 import type { Calls } from "@open-workspace/server-core/calls";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
-import type { HostAct, HostActs } from "@open-workspace/server-core/agent-delegations";
-import { withAppointment } from "@open-workspace/server-core/agent-delegations";
-import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
-import type { AgentAppointmentRecord } from "./repository.ts";
-import { createBusNetwork, type Bus } from "@open-workspace/server-core/bus";
 import { createPresentationService } from "./presentation.ts";
+import type { AgentAppointmentRecord } from "./repository.ts";
 
-function harness(bus?: Bus, speech?: (text: string, signal?: AbortSignal) => Promise<{ utterance: string; interrupted?: "voice" }>) {
+function harness(
+  bus?: Bus,
+  speech?: (text: string, signal?: AbortSignal) => Promise<{ utterance: string; interrupted?: "voice" }>,
+) {
   let clock = 1_000_000;
   const listeners: Array<(event: EventEnvelope) => void> = [];
   const emitted: Array<{ type: string; data: Record<string, unknown> }> = [];
@@ -24,15 +27,69 @@ function harness(bus?: Bus, speech?: (text: string, signal?: AbortSignal) => Pro
   const ensured: string[] = [];
 
   const call: CallView = {
-    id: "call-1", workspace: "ws-1", origin: { type: "meet.meeting", id: "m1" }, mode: "meeting", state: "active",
-    createdBy: "ada", createdAt: clock, policy: { locked: false, publish: { audio: "everyone", video: "everyone", screen: "everyone" }, endsWithStarter: false },
-    policyRevision: 1, revision: 1, mediaEpoch: 1,
+    id: "call-1",
+    workspace: "ws-1",
+    origin: { type: "meet.meeting", id: "m1" },
+    mode: "meeting",
+    state: "active",
+    createdBy: "ada",
+    createdAt: clock,
+    policy: {
+      locked: false,
+      publish: { audio: "everyone", video: "everyone", screen: "everyone" },
+      endsWithStarter: false,
+    },
+    policyRevision: 1,
+    revision: 1,
+    mediaEpoch: 1,
   };
   const participants = new Map<string, ParticipantView>([
-    ["ada", { id: "p-ada", user: { id: "ada", name: "Ada" }, role: "host", admission: "admitted", endpoints: [], stopped: { audio: false, video: false, screen: false } }],
-    ["bob", { id: "p-bob", user: { id: "bob", name: "Bob" }, role: "participant", admission: "admitted", endpoints: [], stopped: { audio: false, video: false, screen: false } }],
-    ["gus", { id: "p-gus", user: { id: "gus", name: "Gus" }, role: "guest", admission: "admitted", endpoints: [], stopped: { audio: false, video: false, screen: false } }],
-    ["agent-ada", { id: "p-mochi", user: { id: "agent-ada", name: "Mochi · Ada's agent" }, kind: "agent", agent: { of: "ada", hosting: true }, role: "cohost", admission: "admitted", endpoints: [], stopped: { audio: false, video: false, screen: false } }],
+    [
+      "ada",
+      {
+        id: "p-ada",
+        user: { id: "ada", name: "Ada" },
+        role: "host",
+        admission: "admitted",
+        endpoints: [],
+        stopped: { audio: false, video: false, screen: false },
+      },
+    ],
+    [
+      "bob",
+      {
+        id: "p-bob",
+        user: { id: "bob", name: "Bob" },
+        role: "participant",
+        admission: "admitted",
+        endpoints: [],
+        stopped: { audio: false, video: false, screen: false },
+      },
+    ],
+    [
+      "gus",
+      {
+        id: "p-gus",
+        user: { id: "gus", name: "Gus" },
+        role: "guest",
+        admission: "admitted",
+        endpoints: [],
+        stopped: { audio: false, video: false, screen: false },
+      },
+    ],
+    [
+      "agent-ada",
+      {
+        id: "p-mochi",
+        user: { id: "agent-ada", name: "Mochi · Ada's agent" },
+        kind: "agent",
+        agent: { of: "ada", hosting: true },
+        role: "cohost",
+        admission: "admitted",
+        endpoints: [],
+        stopped: { audio: false, video: false, screen: false },
+      },
+    ],
   ]);
 
   const files = new Map<string, WorkspaceFile>([
@@ -73,9 +130,7 @@ function harness(bus?: Bus, speech?: (text: string, signal?: AbortSignal) => Pro
   };
   let agentHeld = false;
   const inForce = async (workspace: string, callId: string) =>
-    workspace === "ws-1" && callId === "call-1"
-      ? { row: appointmentRow, delegation }
-      : undefined;
+    workspace === "ws-1" && callId === "call-1" ? { row: appointmentRow, delegation } : undefined;
   const agents = {
     async get(workspace: string, callId: string, delegationId: string) {
       if (workspace !== "ws-1" || callId !== "call-1" || delegationId !== delegation.id) return undefined;
@@ -119,14 +174,26 @@ function harness(bus?: Bus, speech?: (text: string, signal?: AbortSignal) => Pro
 
   const collab: PresentationCollab = {
     async readPages(_caller, fileId) {
-      return { fileId, name: "Demo", kind: "slide", pages: [
-        { id: "s1", number: 1, text: "", notes: "First sentence. Second sentence." },
-        { id: "s2", number: 2, text: "", notes: "Final slide." },
-      ] };
+      return {
+        fileId,
+        name: "Demo",
+        kind: "slide",
+        pages: [
+          { id: "s1", number: 1, text: "", notes: "First sentence. Second sentence." },
+          { id: "s2", number: 2, text: "", notes: "Final slide." },
+        ],
+      };
     },
-    async ensureUnit(_caller, fileId) { ensured.push(fileId); return { revision: 1 }; },
-    async publishOperation(input) { publishedOps.push(input); },
-    async evictUnauthorized(workspace, unitID, userIDs) { evicted.push({ workspace, unitID, userIDs }); },
+    async ensureUnit(_caller, fileId) {
+      ensured.push(fileId);
+      return { revision: 1 };
+    },
+    async publishOperation(input) {
+      publishedOps.push(input);
+    },
+    async evictUnauthorized(workspace, unitID, userIDs) {
+      evicted.push({ workspace, unitID, userIDs });
+    },
   };
 
   const events = {
@@ -135,26 +202,46 @@ function harness(bus?: Bus, speech?: (text: string, signal?: AbortSignal) => Pro
     },
     listen(fn: (e: EventEnvelope) => void) {
       listeners.push(fn);
-      return () => { const i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); };
+      return () => {
+        const i = listeners.indexOf(fn);
+        if (i >= 0) listeners.splice(i, 1);
+      };
     },
   } as unknown as Events;
 
   const fire = (type: string, data: Record<string, unknown>) => {
-    const env = { id: "e1", workspace: "ws-1", type, version: 1, at: clock, subject: call.id, data } as unknown as EventEnvelope;
+    const env = {
+      id: "e1",
+      workspace: "ws-1",
+      type,
+      version: 1,
+      at: clock,
+      subject: call.id,
+      data,
+    } as unknown as EventEnvelope;
     for (const l of [...listeners]) l(env);
   };
 
   const service = createPresentationService({
-    calls, bus,
-    ...(speech ? {
-      models: () => ({ async available() { return { state: "ready" }; } }) as never,
-      capabilities: () => ({
-        async execute(id: string, input: { text: string }, _ctx: ExecutionContext, signal?: AbortSignal) {
-          assert.equal(id, "meet.agent.say");
-          return speech(input.text, signal);
-        },
-      }) as never,
-    } : {}),
+    calls,
+    bus,
+    ...(speech
+      ? {
+          models: () =>
+            ({
+              async available() {
+                return { state: "ready" };
+              },
+            }) as never,
+          capabilities: () =>
+            ({
+              async execute(id: string, input: { text: string }, _ctx: ExecutionContext, signal?: AbortSignal) {
+                assert.equal(id, "meet.agent.say");
+                return speech(input.text, signal);
+              },
+            }) as never,
+        }
+      : {}),
     documents: () => documents,
     collab: () => collab,
     events,
@@ -164,15 +251,30 @@ function harness(bus?: Bus, speech?: (text: string, signal?: AbortSignal) => Pro
   });
 
   return {
-    service, ctx, collab, call, participants, publishedOps, evicted, ensured, emitted, fire, inForce, agents,
-    setHeld: (held: boolean) => { agentHeld = held; },
-    advance: (ms: number) => { clock += ms; },
+    service,
+    ctx,
+    collab,
+    call,
+    participants,
+    publishedOps,
+    evicted,
+    ensured,
+    emitted,
+    fire,
+    inForce,
+    agents,
+    setHeld: (held: boolean) => {
+      agentHeld = held;
+    },
+    advance: (ms: number) => {
+      clock += ms;
+    },
   };
 }
 
 test("narration localizes the fallback and preserves slide content and supplied scripts", async () => {
   const spoken: string[] = [];
-  const h = harness(undefined, async text => {
+  const h = harness(undefined, async (text) => {
     spoken.push(text);
     return { utterance: "spoken" };
   });
@@ -195,76 +297,94 @@ test("narration localizes the fallback and preserves slide content and supplied 
   ]);
 });
 
-test("a lecture survives client disconnect, pauses on a voice and resumes at the unfinished sentence", { timeout: 3000 }, async () => {
-  const heard: string[] = [];
-  const h = harness(undefined, async text => {
-    heard.push(text);
-    return heard.length === 2 ? { utterance: "second", interrupted: "voice" } : { utterance: "spoken" };
-  });
-  const call = "call-1";
-  const host = h.ctx("ada");
-  const snapshot = () => h.service.port.get("ws-1", call)?.narration;
-  await h.service.start(host, { call, file: "deck-1" });
-  await assert.rejects(h.service.narrate(host, { call, action: "lecture", file: "sheet-1" }), /file changed/);
-  await assert.rejects(h.service.narrate(h.ctx("bob"), { call, action: "lecture" }), /Only the appointed/);
-  await assert.rejects(h.service.narrate(h.ctx("ada", { id: "agent-ada", name: "Mochi" }), { call, action: "lecture" }), /in person/);
-  const request = new AbortController();
-  assert.equal((await h.service.narrate(host, { call, action: "lecture" }, request.signal)).narration.lecture, "playing");
-  request.abort();
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(snapshot()?.lecture, "paused");
-  assert.equal(snapshot()?.ended, "barge_in");
-  const playback = () => h.service.port.get("ws-1", call)?.view?.operations["slide.operation.presentation.go-to-slide"];
-  assert.equal(playback()?.params.slideId, "s1");
-  assert.equal(h.service.port.afterQuestion?.("ws-1", call, "del-1"), undefined);
-  assert.doesNotMatch(JSON.stringify([snapshot(), h.emitted]), /sentence/);
-  h.setHeld(true);
-  await assert.rejects(h.service.narrate(host, { call, action: "resume" }), /held/);
-  h.setHeld(false);
-  await h.service.narrate(host, { call, action: "resume" });
-  await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(heard, ["First sentence.", "Second sentence.", "Second sentence.", "Final slide."]);
-  assert.equal(snapshot()?.lecture, undefined);
-  assert.equal(snapshot()?.pageId, "s2");
-  assert.equal(playback()?.params.slideId, "s2");
-  assert.equal(snapshot()?.ended, "completed");
-});
+test(
+  "a lecture survives client disconnect, pauses on a voice and resumes at the unfinished sentence",
+  { timeout: 3000 },
+  async () => {
+    const heard: string[] = [];
+    const h = harness(undefined, async (text) => {
+      heard.push(text);
+      return heard.length === 2 ? { utterance: "second", interrupted: "voice" } : { utterance: "spoken" };
+    });
+    const call = "call-1";
+    const host = h.ctx("ada");
+    const snapshot = () => h.service.port.get("ws-1", call)?.narration;
+    await h.service.start(host, { call, file: "deck-1" });
+    await assert.rejects(h.service.narrate(host, { call, action: "lecture", file: "sheet-1" }), /file changed/);
+    await assert.rejects(h.service.narrate(h.ctx("bob"), { call, action: "lecture" }), /Only the appointed/);
+    await assert.rejects(
+      h.service.narrate(h.ctx("ada", { id: "agent-ada", name: "Mochi" }), { call, action: "lecture" }),
+      /in person/,
+    );
+    const request = new AbortController();
+    assert.equal(
+      (await h.service.narrate(host, { call, action: "lecture" }, request.signal)).narration.lecture,
+      "playing",
+    );
+    request.abort();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(snapshot()?.lecture, "paused");
+    assert.equal(snapshot()?.ended, "barge_in");
+    const playback = () =>
+      h.service.port.get("ws-1", call)?.view?.operations["slide.operation.presentation.go-to-slide"];
+    assert.equal(playback()?.params.slideId, "s1");
+    assert.equal(h.service.port.afterQuestion?.("ws-1", call, "del-1"), undefined);
+    assert.doesNotMatch(JSON.stringify([snapshot(), h.emitted]), /sentence/);
+    h.setHeld(true);
+    await assert.rejects(h.service.narrate(host, { call, action: "resume" }), /held/);
+    h.setHeld(false);
+    await h.service.narrate(host, { call, action: "resume" });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(heard, ["First sentence.", "Second sentence.", "Second sentence.", "Final slide."]);
+    assert.equal(snapshot()?.lecture, undefined);
+    assert.equal(snapshot()?.pageId, "s2");
+    assert.equal(playback()?.params.slideId, "s2");
+    assert.equal(snapshot()?.ended, "completed");
+  },
+);
 
 test("only the interrupted lecture can continue once after an answer and manual controls win", async () => {
   const heard: string[] = [];
-  const h = harness(undefined, async text => {
+  const h = harness(undefined, async (text) => {
     heard.push(text);
-    return heard.length === 2 || heard.length === 3 ? { utterance: "second", interrupted: "voice" } : { utterance: "spoken" };
+    return heard.length === 2 || heard.length === 3
+      ? { utterance: "second", interrupted: "voice" }
+      : { utterance: "spoken" };
   });
-  const call = "call-1", host = h.ctx("ada");
+  const call = "call-1",
+    host = h.ctx("ada");
   await h.service.start(host, { call, file: "deck-1" });
   await h.service.narrate(host, { call, action: "lecture", resumeAfterQuestions: true });
-  await new Promise(resolve => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
   const afterQuestion = h.service.port.afterQuestion!;
   assert.equal(afterQuestion("ws-1", call, "wrong"), undefined);
   const first = afterQuestion("ws-1", call, "del-1")!;
   first();
-  await new Promise(resolve => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
   first();
   const second = afterQuestion("ws-1", call, "del-1")!;
   assert.ok(second);
   await h.service.narrate(host, { call, action: "pause" });
   second();
   assert.equal(afterQuestion("ws-1", call, "del-1"), undefined);
-  await new Promise(resolve => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(heard, ["First sentence.", "Second sentence.", "Second sentence."]);
   await h.service.narrate(host, { call, action: "resume" });
-  await new Promise(resolve => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
   assert.equal(heard.at(-1), "Final slide.");
 });
 
 test("returning to the editor on the same slide cancels an outstanding lecture continuation", async () => {
   const h = harness(undefined, async () => ({ utterance: "first", interrupted: "voice" }));
-  const call = "call-1", host = h.ctx("ada");
+  const call = "call-1",
+    host = h.ctx("ada");
   await h.service.start(host, { call, file: "deck-1" });
   await h.service.narrate(host, { call, action: "lecture", resumeAfterQuestions: true });
-  await new Promise(resolve => setImmediate(resolve));
-  const seed = await h.service.view(host, { call, file: "deck-1", initial: true,
+  await new Promise((resolve) => setImmediate(resolve));
+  const seed = await h.service.view(host, {
+    call,
+    file: "deck-1",
+    initial: true,
     operation: { id: "slide.operation.set-active-slide", params: { unitId: "deck-1", subUnitId: "s1" } },
   });
   assert.equal(seed.view.operations["slide.operation.presentation.go-to-slide"]?.params.slideId, "s1");
@@ -280,14 +400,14 @@ test("returning to the editor on the same slide cancels an outstanding lecture c
 
 test("stopping before synthesis produces audio is a clean interruption", { timeout: 3000 }, async () => {
   const h = harness(undefined, async (_text, signal) => {
-    await new Promise(resolve => signal!.addEventListener("abort", resolve, { once: true }));
+    await new Promise((resolve) => signal!.addEventListener("abort", resolve, { once: true }));
     throw new Error("Synthesis cancelled");
   });
   const call = "call-1";
   const host = h.ctx("ada");
   await h.service.start(host, { call, file: "deck-1" });
   const response = h.service.narrate(host, { call });
-  await new Promise(resolve => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
   await h.service.narrate(host, { call, action: "stop" });
   assert.equal((await response).interrupted, "stopped");
 });
@@ -296,18 +416,18 @@ test("pause cuts live lecture speech and stop discards the checkpoint", { timeou
   const signals: AbortSignal[] = [];
   const h = harness(undefined, async (_text, signal) => {
     signals.push(signal!);
-    await new Promise(resolve => signal!.addEventListener("abort", resolve, { once: true }));
+    await new Promise((resolve) => signal!.addEventListener("abort", resolve, { once: true }));
     return { utterance: "cancelled" };
   });
   const call = "call-1";
   const host = h.ctx("ada");
   await h.service.start(host, { call, file: "deck-1" });
   await h.service.narrate(host, { call, action: "lecture" });
-  await new Promise(resolve => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
   assert.equal((await h.service.narrate(host, { call, action: "pause" })).narration.lecture, "paused");
   assert.ok(signals[0].aborted);
   await h.service.narrate(host, { call, action: "resume" });
-  await new Promise(resolve => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
   await h.service.narrate(host, { call, action: "stop" });
   assert.ok(signals[1].aborted);
   await assert.rejects(h.service.narrate(host, { call, action: "resume" }), /No paused lecture/);
@@ -324,12 +444,22 @@ test("presenter starts, broadcasts whitelisted operations, enforces single prese
   await assert.rejects(() => h.service.start(h.ctx("ada"), { call: "call-1", file: "sheet-1" }), /already presenting/);
   // Non-presenter cannot send view operations.
   await assert.rejects(
-    () => h.service.view(h.ctx("ada"), { call: "call-1", file: "deck-1", operation: { id: "slide.operation.set-active-slide", params: { unitId: "deck-1", subUnitId: "s2" } } }),
+    () =>
+      h.service.view(h.ctx("ada"), {
+        call: "call-1",
+        file: "deck-1",
+        operation: { id: "slide.operation.set-active-slide", params: { unitId: "deck-1", subUnitId: "s2" } },
+      }),
     /Only the current presenter/,
   );
   // Mutations and unlisted operations are refused.
   await assert.rejects(
-    () => h.service.view(h.ctx("bob"), { call: "call-1", file: "deck-1", operation: { id: "slide.mutation.add-slide-page", params: { unitId: "deck-1" } } }),
+    () =>
+      h.service.view(h.ctx("bob"), {
+        call: "call-1",
+        file: "deck-1",
+        operation: { id: "slide.mutation.add-slide-page", params: { unitId: "deck-1" } },
+      }),
     /not allowed/,
   );
 
@@ -354,7 +484,10 @@ test("presenter starts, broadcasts whitelisted operations, enforces single prese
   const tookOver = await h.service.start(h.ctx("ada"), { call: "call-1", file: "sheet-1", takeover: true });
   assert.equal(tookOver.presentation.presenter.participant, "p-ada");
   assert.equal(tookOver.presentation.file.id, "sheet-1");
-  assert.equal(h.evicted.some((e) => e.unitID === "deck-1"), true);
+  assert.equal(
+    h.evicted.some((e) => e.unitID === "deck-1"),
+    true,
+  );
 });
 
 test("temporary presentation view grant holds only while admitted and presentation runs, and evicts on stop or leave (AGH-131)", async () => {
@@ -370,7 +503,10 @@ test("temporary presentation view grant holds only while admitted and presentati
   h.participants.set("gus", { ...h.participants.get("gus")!, admission: "left" });
   h.fire("rtc.participant.left", { call: "call-1", participant: "p-gus", user: "gus" });
   assert.equal(await h.service.port.mayViewPresented(h.ctx("gus"), "deck-1"), false);
-  assert.equal(h.evicted.some((e) => e.unitID === "deck-1" && e.userIDs?.includes("gus")), true);
+  assert.equal(
+    h.evicted.some((e) => e.unitID === "deck-1" && e.userIDs?.includes("gus")),
+    true,
+  );
   assert.equal(await h.service.port.mayViewPresented(h.ctx("bob"), "deck-1"), true);
 
   // Stopping presentation immediately revokes access and evicts viewers.
@@ -383,7 +519,10 @@ test("hosting agent uses the same presentation capabilities and host can stop or
   const h = harness();
   const agentCtx = h.ctx("ada", { id: "agent-ada", name: "Mochi" });
   // Unmarked agent context and held agent are refused (AX1).
-  await assert.rejects(() => h.service.start(h.ctx("ada", { id: "agent-ada", name: "Mochi" }, false), { call: "call-1", file: "deck-1" }), /appointed hosting agent/);
+  await assert.rejects(
+    () => h.service.start(h.ctx("ada", { id: "agent-ada", name: "Mochi" }, false), { call: "call-1", file: "deck-1" }),
+    /appointed hosting agent/,
+  );
   h.setHeld(true);
   await assert.rejects(() => h.service.start(agentCtx, { call: "call-1", file: "deck-1" }), /held/);
   h.setHeld(false);
@@ -395,7 +534,10 @@ test("hosting agent uses the same presentation capabilities and host can stop or
   await h.service.view(agentCtx, {
     call: "call-1",
     file: "deck-1",
-    operation: { id: "slides-ui.operation.set-pointer", params: { unitId: "deck-1", subUnitId: "s1", pointer: { x: 100, y: 200 } } },
+    operation: {
+      id: "slides-ui.operation.set-pointer",
+      params: { unitId: "deck-1", subUnitId: "s1", pointer: { x: 100, y: 200 } },
+    },
   });
   assert.equal(h.publishedOps.length, 1);
 
@@ -417,11 +559,12 @@ test("rate limit blocks rapid view floods and host act guard checks audience rea
     });
   }
   await assert.rejects(
-    () => h.service.view(h.ctx("ada"), {
-      call: "call-1",
-      file: "deck-1",
-      operation: { id: "slide.operation.set-active-slide", params: { unitId: "deck-1", subUnitId: "s-over" } },
-    }),
+    () =>
+      h.service.view(h.ctx("ada"), {
+        call: "call-1",
+        file: "deck-1",
+        operation: { id: "slide.operation.set-active-slide", params: { unitId: "deck-1", subUnitId: "s-over" } },
+      }),
     /Too many presentation view updates/,
   );
   // After 100 ms, tokens refill and the next update succeeds.
@@ -438,21 +581,38 @@ test("rate limit blocks rapid view floods and host act guard checks audience rea
   const hostActs: HostActs = { register: (a) => registered.push(a), of: () => registered, act: () => registered };
   h.service.registerHostActs(hostActs);
   h.service.registerHostActs(hostActs);
-  assert.deepEqual(registered.map((a) => a.capability), ["meet.present.start", "meet.present.view", "meet.present.stop", "meet.present.narrate"]);
+  assert.deepEqual(
+    registered.map((a) => a.capability),
+    ["meet.present.start", "meet.present.view", "meet.present.stop", "meet.present.narrate"],
+  );
 });
 
 test("late-starting AGENT_DELEGATIONS binds lazily, ends agent presentation on delegation end, and unsubscribes on close (B2)", async () => {
-  let delegationPort: { onEnd(fn: (d: { workspace: string; place: { type: string; id: string }; agent: { id: string } }) => void): () => void } | undefined;
-  let onEndListener: ((d: { workspace: string; place: { type: string; id: string }; agent: { id: string } }) => void) | undefined;
+  let delegationPort:
+    | {
+        onEnd(
+          fn: (d: { workspace: string; place: { type: string; id: string }; agent: { id: string } }) => void,
+        ): () => void;
+      }
+    | undefined;
+  let onEndListener:
+    | ((d: { workspace: string; place: { type: string; id: string }; agent: { id: string } }) => void)
+    | undefined;
   let unsubscribed = 0;
   const h = harness();
   // Create a second presentation service whose delegations port is undefined at construction time (simulating identity starting after meet).
   const calls = {
-    async get() { return h.call; },
-    async participant(c: ExecutionContext) { return h.participants.get(c.actor.agent?.id ?? c.actor.id); },
+    async get() {
+      return h.call;
+    },
+    async participant(c: ExecutionContext) {
+      return h.participants.get(c.actor.agent?.id ?? c.actor.id);
+    },
   } as unknown as Calls;
   const documents = {
-    async find() { return { id: "deck-1", name: "Q3 Deck", kind: "slide" as const, parentId: null, createdAt: 1, modifiedAt: 1 }; },
+    async find() {
+      return { id: "deck-1", name: "Q3 Deck", kind: "slide" as const, parentId: null, createdAt: 1, modifiedAt: 1 };
+    },
   } as unknown as Documents;
   const service = createPresentationService({
     calls,
@@ -466,7 +626,10 @@ test("late-starting AGENT_DELEGATIONS binds lazily, ends agent presentation on d
   delegationPort = {
     onEnd(fn) {
       onEndListener = fn;
-      return () => { unsubscribed++; onEndListener = undefined; };
+      return () => {
+        unsubscribed++;
+        onEndListener = undefined;
+      };
     },
   };
 
@@ -493,7 +656,9 @@ test("narrate concurrency and caller abort: superseding draft never clobbers rep
   let draftCount = 0;
 
   const collab: PresentationCollab = {
-    async ensureUnit() { return { revision: 1 }; },
+    async ensureUnit() {
+      return { revision: 1 };
+    },
     async publishOperation() {},
     async evictUnauthorized() {},
     async readPages(_caller, fileId) {
@@ -509,15 +674,23 @@ test("narrate concurrency and caller abort: superseding draft never clobbers rep
     },
   };
 
-  const models = { async available() { return { state: "ready" as const }; } };
+  const models = {
+    async available() {
+      return { state: "ready" as const };
+    },
+  };
   const audiences = {
-    async of() { return { revision: "rev-1", people: ["ada", "bob"] }; },
+    async of() {
+      return { revision: "rev-1", people: ["ada", "bob"] };
+    },
     async readable(_audience: unknown, resources: ReadonlyArray<unknown>) {
       return resources.map((resource) => ({ resource, readable: true }));
     },
   };
   const callAnswers = {
-    async answer() { return { status: "unknown" as const, answer: "", citations: [], checked: [] }; },
+    async answer() {
+      return { status: "unknown" as const, answer: "", citations: [], checked: [] };
+    },
     async draftNarration(_req: unknown, signal?: AbortSignal) {
       draftCount++;
       if (draftCount === 1) {
@@ -537,7 +710,9 @@ test("narrate concurrency and caller abort: superseding draft never clobbers rep
       if (id === "meet.agent.say") {
         sayCalls.push(input);
         if (input.text === "Speaker notes for slide 2.") {
-          await new Promise<void>((resolve) => { releaseSay2 = resolve; });
+          await new Promise<void>((resolve) => {
+            releaseSay2 = resolve;
+          });
         }
         return { utterance: `utt-${sayCalls.length}`, playedMs: 250 };
       }
@@ -547,12 +722,19 @@ test("narrate concurrency and caller abort: superseding draft never clobbers rep
 
   const service = createPresentationService({
     calls: {
-      async get() { return h.call; },
-      async participant(c: ExecutionContext) { return h.participants.get(c.actor.agent?.id ?? c.actor.id); },
+      async get() {
+        return h.call;
+      },
+      async participant(c: ExecutionContext) {
+        return h.participants.get(c.actor.agent?.id ?? c.actor.id);
+      },
     } as unknown as Calls,
-    documents: () => ({
-      async find() { return { id: "deck-1", name: "Q3 Deck", kind: "slide" as const, parentId: null, createdAt: 1, modifiedAt: 1 }; },
-    }) as unknown as Documents,
+    documents: () =>
+      ({
+        async find() {
+          return { id: "deck-1", name: "Q3 Deck", kind: "slide" as const, parentId: null, createdAt: 1, modifiedAt: 1 };
+        },
+      }) as unknown as Documents,
     collab: () => collab,
     agents: () => ({ ...h.agents, speakingAvailable: async () => ({ state: "ready" as const }) }) as never,
     models: () => models as never,
@@ -578,7 +760,11 @@ test("narrate concurrency and caller abort: superseding draft never clobbers rep
   const firstRes = await firstRun;
   assert.equal(firstRes.narration.active, false);
   const liveDuringSlide2 = service.port.get("ws-1", "call-1");
-  assert.equal(liveDuringSlide2?.narration?.active, true, "cancelled draft must not clobber superseding active narration");
+  assert.equal(
+    liveDuringSlide2?.narration?.active,
+    true,
+    "cancelled draft must not clobber superseding active narration",
+  );
   assert.equal(liveDuringSlide2?.narration?.pageNumber, 2);
 
   // Release slide 2 and verify ONLY slide 2 called meet.agent.say, AND (B3) passed `sources` for AX2 re-check!
@@ -586,7 +772,11 @@ test("narrate concurrency and caller abort: superseding draft never clobbers rep
   const secondRes = await secondRun;
   assert.equal(secondRes.narration.ended, "completed");
   assert.equal(sayCalls.length, 1, "superseded draft never called meet.agent.say");
-  assert.deepEqual(sayCalls[0].sources, [{ workspace: "ws-1", type: "drive.file", id: "deck-1" }], "unasked agent narration passes file in sources for AX2 pre-TTS & in-stream re-check");
+  assert.deepEqual(
+    sayCalls[0].sources,
+    [{ workspace: "ws-1", type: "drive.file", id: "deck-1" }],
+    "unasked agent narration passes file in sources for AX2 pre-TTS & in-stream re-check",
+  );
 
   // (B4b) Aborting caller signal during draftNarration yields cleanly without calling meet.agent.say.
   const callerAbort = new AbortController();
@@ -603,34 +793,77 @@ test("narrate concurrency and caller abort: superseding draft never clobbers rep
 test("MP1 (AGH-136, AGH-137): effectiveRights reflects own Drive capabilities, temporary viewer, presenter viewOnly, org view_only, and activeMeetingTitle", async () => {
   const h = harness();
   let orgPolicy: "own" | "view_only" = "own";
-  const capsByUser: Record<string, {
-    canRead: boolean; canEdit: boolean; canComment: boolean; canManageAccess: boolean;
-    canCopy: boolean; canPrint: boolean; canDownload: boolean; canReadHistory: boolean;
-  } | undefined> = {
-    ada: { canRead: true, canEdit: true, canComment: true, canManageAccess: true, canCopy: true, canPrint: true, canDownload: true, canReadHistory: true },
-    bob: { canRead: true, canEdit: true, canComment: true, canManageAccess: false, canCopy: true, canPrint: false, canDownload: true, canReadHistory: true },
+  const capsByUser: Record<
+    string,
+    | {
+        canRead: boolean;
+        canEdit: boolean;
+        canComment: boolean;
+        canManageAccess: boolean;
+        canCopy: boolean;
+        canPrint: boolean;
+        canDownload: boolean;
+        canReadHistory: boolean;
+      }
+    | undefined
+  > = {
+    ada: {
+      canRead: true,
+      canEdit: true,
+      canComment: true,
+      canManageAccess: true,
+      canCopy: true,
+      canPrint: true,
+      canDownload: true,
+      canReadHistory: true,
+    },
+    bob: {
+      canRead: true,
+      canEdit: true,
+      canComment: true,
+      canManageAccess: false,
+      canCopy: true,
+      canPrint: false,
+      canDownload: true,
+      canReadHistory: true,
+    },
     gus: undefined,
   };
   const docs = {
     async find(caller: { user: string }, id: string) {
       if (id !== "deck-1") return undefined;
-      return capsByUser[caller.user]?.canRead ? { id: "deck-1", name: "Q3 Deck", kind: "slide", parentId: null, createdAt: 1, modifiedAt: 1 } : undefined;
+      return capsByUser[caller.user]?.canRead
+        ? { id: "deck-1", name: "Q3 Deck", kind: "slide", parentId: null, createdAt: 1, modifiedAt: 1 }
+        : undefined;
     },
     async capabilities(caller: { user: string }, id: string) {
       if (id !== "deck-1") return undefined;
       const c = capsByUser[caller.user];
       if (!c) return undefined;
       return {
-        ...c, canCreateChild: c.canEdit, canMove: c.canManageAccess, canTrash: c.canManageAccess, canDelete: c.canManageAccess,
-        canSeeAccess: true, canShare: c.canEdit, canDuplicate: c.canDownload, canExport: c.canDownload,
+        ...c,
+        canCreateChild: c.canEdit,
+        canMove: c.canManageAccess,
+        canTrash: c.canManageAccess,
+        canDelete: c.canManageAccess,
+        canSeeAccess: true,
+        canShare: c.canEdit,
+        canDuplicate: c.canDownload,
+        canExport: c.canDownload,
       };
     },
   } as unknown as Documents;
 
   const calls = {
-    async get(c: ExecutionContext, id: string) { return id === "call-1" && h.participants.has(c.actor.id) ? h.call : undefined; },
-    async participant(c: ExecutionContext, id: string) { return id === "call-1" ? h.participants.get(c.actor.id) : undefined; },
-    async participants(_ws: string, id: string) { return id === "call-1" ? [...h.participants.values()] : []; },
+    async get(c: ExecutionContext, id: string) {
+      return id === "call-1" && h.participants.has(c.actor.id) ? h.call : undefined;
+    },
+    async participant(c: ExecutionContext, id: string) {
+      return id === "call-1" ? h.participants.get(c.actor.id) : undefined;
+    },
+    async participants(_ws: string, id: string) {
+      return id === "call-1" ? [...h.participants.values()] : [];
+    },
   } as unknown as Calls;
 
   const service = createPresentationService({
@@ -650,13 +883,25 @@ test("MP1 (AGH-136, AGH-137): effectiveRights reflects own Drive capabilities, t
   await service.start(h.ctx("ada"), { call: "call-1", file: "deck-1" });
   const bobOwn = await service.get(h.ctx("bob"), { call: "call-1" });
   assert.deepEqual(bobOwn.effectiveRights, {
-    access: "own", role: "editor", canEdit: true, canComment: true,
-    canCopy: true, canPrint: false, canDownload: true, canViewHistory: true,
+    access: "own",
+    role: "editor",
+    canEdit: true,
+    canComment: true,
+    canCopy: true,
+    canPrint: false,
+    canDownload: true,
+    canViewHistory: true,
   });
   const gusTemp = await service.get(h.ctx("gus"), { call: "call-1" });
   assert.deepEqual(gusTemp.effectiveRights, {
-    access: "temporary", role: "viewer", canEdit: false, canComment: false,
-    canCopy: false, canPrint: false, canDownload: false, canViewHistory: false,
+    access: "temporary",
+    role: "viewer",
+    canEdit: false,
+    canComment: false,
+    canCopy: false,
+    canPrint: false,
+    canDownload: false,
+    canViewHistory: false,
     viewOnlyReason: "temporary",
   });
   assert.equal(await service.port.activeMeetingTitle?.("ws-1", "bob", "deck-1"), "Q3 Planning Sync");
@@ -685,15 +930,23 @@ test("MP1 (AGH-136, AGH-137): effectiveRights reflects own Drive capabilities, t
   assert.equal(bobOrgRo.effectiveRights?.canComment, false);
 });
 
-test("an admitted viewer on a peer reads the current slide without creating a stale file grant", async t => {
-  const network = createBusNetwork(), origin = harness(network.connect()), peer = harness(network.connect());
-  t.after(() => { origin.service.close(); peer.service.close(); });
+test("an admitted viewer on a peer reads the current slide without creating a stale file grant", async (t) => {
+  const network = createBusNetwork(),
+    origin = harness(network.connect()),
+    peer = harness(network.connect());
+  t.after(() => {
+    origin.service.close();
+    peer.service.close();
+  });
   const deck = { call: "call-1", file: "deck-1" };
   const read = () => peer.service.get(peer.ctx("gus"), { call: deck.call });
   await origin.service.start(origin.ctx("bob"), deck);
   const id = "slide.operation.set-active-slide";
   for (const subUnitId of ["s1", "s2"]) {
-    await origin.service.view(origin.ctx("bob"), { ...deck, operation: { id, params: { unitId: deck.file, subUnitId } } });
+    await origin.service.view(origin.ctx("bob"), {
+      ...deck,
+      operation: { id, params: { unitId: deck.file, subUnitId } },
+    });
     const replies = await Promise.all([read(), read()]);
     for (const reply of replies) assert.equal(reply.presentation?.view?.operations[id].params.subUnitId, subUnitId);
     assert.equal(peer.service.port.get("ws-1", deck.call), undefined);

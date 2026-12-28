@@ -23,7 +23,10 @@ async function callCap(id: string, input: object) {
   return { status: res.status, body: await res.json().catch(() => ({})) };
 }
 
-test("correlated incidents appear on Admin Home and Alert Center with diagnosis, confirmed remediation, and daily patrol", async ({ page, request }) => {
+test("correlated incidents appear on Admin Home and Alert Center with diagnosis, confirmed remediation, and daily patrol", async ({
+  page,
+  request,
+}) => {
   // Isolate from any incidents left open by earlier specs sharing the dev E2E server.
   const clearOpenIncidents = async () => {
     for (const state of ["open", "investigating", "mitigated"] as const) {
@@ -42,15 +45,26 @@ test("correlated incidents appear on Admin Home and Alert Center with diagnosis,
   try {
     const now = Date.now();
     const s1 = await callCap("admin.incident.correlate", {
-      signals: [{ kind: "mail.tls_expiring", title: "Mail TLS certificate expires in 5 days", severity: "p1", occurredAt: now }],
+      signals: [
+        { kind: "mail.tls_expiring", title: "Mail TLS certificate expires in 5 days", severity: "p1", occurredAt: now },
+      ],
     });
     expect(s1.status).toBe(200);
     const s2 = await callCap("admin.incident.correlate", {
-      signals: [{ kind: "mail.bounce_spike", title: "Outbound mail bounce spike (18%)", severity: "p0", occurredAt: now + 60_000 }],
+      signals: [
+        {
+          kind: "mail.bounce_spike",
+          title: "Outbound mail bounce spike (18%)",
+          severity: "p0",
+          occurredAt: now + 60_000,
+        },
+      ],
     });
     expect(s2.status).toBe(200);
     const s3 = await callCap("admin.incident.correlate", {
-      signals: [{ kind: "mail.dns_dkim_changed", title: "DKIM TXT record mismatch", severity: "p1", occurredAt: now + 120_000 }],
+      signals: [
+        { kind: "mail.dns_dkim_changed", title: "DKIM TXT record mismatch", severity: "p1", occurredAt: now + 120_000 },
+      ],
     });
     expect(s3.status).toBe(200);
     expect(s3.body.incident.id).toBe(s1.body.incident.id);
@@ -81,7 +95,9 @@ test("correlated incidents appear on Admin Home and Alert Center with diagnosis,
 
     // Queue incident where live probe confirms healthy queues passes verification genuinely!
     const q1 = await callCap("admin.incident.correlate", {
-      signals: [{ kind: "queue.backlog_high", title: "Transient worker backlog", severity: "p1", occurredAt: now + 180_000 }],
+      signals: [
+        { kind: "queue.backlog_high", title: "Transient worker backlog", severity: "p1", occurredAt: now + 180_000 },
+      ],
     });
     expect(q1.status).toBe(200);
     await page.goto("/#/admin/p/console.alerts");
@@ -116,7 +132,9 @@ test("correlated incidents appear on Admin Home and Alert Center with diagnosis,
     expect(batch.status).toBe(200);
     await setLanguage(request, "ja-JP");
     await page.reload();
-    await expect(section.locator(`tr[data-incident-id="${batch.body.incident.id}"]`)).toContainText("メール配信インシデント（関連シグナル: 2 件）");
+    await expect(section.locator(`tr[data-incident-id="${batch.body.incident.id}"]`)).toContainText(
+      "メール配信インシデント（関連シグナル: 2 件）",
+    );
     await expect(qRow).toContainText("Transient worker backlog");
   } finally {
     await resetPreferences({ request });
@@ -124,7 +142,9 @@ test("correlated incidents appear on Admin Home and Alert Center with diagnosis,
   }
 });
 
-test("organization-wide Emergency Stop displays a persistent banner across Admin and Drive until lifted", async ({ page }) => {
+test("organization-wide Emergency Stop displays a persistent banner across Admin and Drive until lifted", async ({
+  page,
+}) => {
   await page.goto("/#/admin/p/console.alerts");
   const card = page.getByTestId("emergency-stop-card");
   await expect(card).toBeVisible();
@@ -162,11 +182,16 @@ test("organization-wide Emergency Stop displays a persistent banner across Admin
   await expect(page.getByTestId("emergency-stop-banner")).toHaveCount(0);
 });
 
-test("Admin settings explain their effective layer & lock and open the secretary with full ContextEnvelope attached", async ({ page, request }) => {
+test("Admin settings explain their effective layer & lock and open the secretary with full ContextEnvelope attached", async ({
+  page,
+  request,
+}) => {
   // Lock files.maxUploadMegabytes at the organization layer.
   const listRes = await callCap("admin.setting.list", { scope: "organization" });
   expect(listRes.status).toBe(200);
-  const current = (listRes.body as { key: string; own?: { version?: number } }[]).find((s) => s.key === "files.maxUploadMegabytes");
+  const current = (listRes.body as { key: string; own?: { version?: number } }[]).find(
+    (s) => s.key === "files.maxUploadMegabytes",
+  );
   const version = current?.own?.version ?? 0;
 
   const lockRes = await callCap("admin.setting.change", {
@@ -196,7 +221,12 @@ test("Admin settings explain their effective layer & lock and open the secretary
     const ask = settingSection.getByRole("button", { name: "Ask the secretary" });
     await expect(ask.locator("img")).toHaveAttribute("src", star!);
     await expect(ask.locator("img")).toHaveCSS("width", "16px");
-    await test.info().attach("admin-secretary-setting", { body: await page.locator(".ad-setting").first().screenshot(), contentType: "image/png" });
+    await test
+      .info()
+      .attach("admin-secretary-setting", {
+        body: await page.locator(".ad-setting").first().screenshot(),
+        contentType: "image/png",
+      });
 
     // Inline "Why?" explanation returns exact source layer & lock reason.
     await settingSection.locator('[data-explain-setting="files.maxUploadMegabytes"]').click();
@@ -236,7 +266,9 @@ test("Admin settings explain their effective layer & lock and open the secretary
     await callCap("models.connection.remove", { id: stubConnId }).catch(() => undefined);
     // Restore setting to inherited default so later tests stay clean.
     const latest = await callCap("admin.setting.list", { scope: "organization" });
-    const row = (latest.body as { key: string; own?: { version?: number } }[]).find((s) => s.key === "files.maxUploadMegabytes");
+    const row = (latest.body as { key: string; own?: { version?: number } }[]).find(
+      (s) => s.key === "files.maxUploadMegabytes",
+    );
     await callCap("admin.setting.change", {
       key: "files.maxUploadMegabytes",
       lock: null,

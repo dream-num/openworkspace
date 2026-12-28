@@ -15,7 +15,9 @@ import { menuItem } from "./support/workspace";
 
 const groups = "#/admin/p/organization.groups";
 
-test("the group page finds people as one types, by name and by reading, and names show the person card (PAT-03, PAT-09)", async ({ browser }) => {
+test("the group page finds people as one types, by name and by reading, and names show the person card (PAT-03, PAT-09)", async ({
+  browser,
+}) => {
   test.setTimeout(150_000);
   const pages = await prepareAccounts(browser, "Grace Hopper", "Katherine Johnson");
   const [hedy, grace] = pages;
@@ -32,15 +34,25 @@ test("the group page finds people as one types, by name and by reading, and name
     await expect(person.getByRole("dialog")).toBeHidden();
     await hedy.setViewportSize({ width: 390, height: 844 });
     const users = hedy.getByRole("table", { name: "Users" });
-    expect(await users.evaluate(table => table.scrollWidth - table.clientWidth)).toBeLessThanOrEqual(1);
-    expect(await hedy.locator(".og-heading > div:first-child").evaluate(heading =>
-      heading.getBoundingClientRect().bottom - heading.lastElementChild!.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+    expect(await users.evaluate((table) => table.scrollWidth - table.clientWidth)).toBeLessThanOrEqual(1);
+    expect(
+      await hedy
+        .locator(".og-heading > div:first-child")
+        .evaluate(
+          (heading) =>
+            heading.getBoundingClientRect().bottom - heading.lastElementChild!.getBoundingClientRect().bottom,
+        ),
+    ).toBeLessThanOrEqual(1);
     await hedy.setViewportSize({ width: 1440, height: 900 });
     await hedy.getByRole("button", { name: "How Grace Hopper is read" }).click();
     await hedy.getByRole("dialog").getByLabel("Reading").fill("Ge Lei Si");
     await hedy.getByRole("dialog").getByRole("button", { name: "Save" }).click();
-    await expect(hedy.getByRole("table", { name: "Users" }).getByRole("row", { name: /Grace Hopper/ })).toContainText("Ge Lei Si");
-    expect((await call<{ reading?: string }>(grace, "organization.people.update", { reading: "Ge Lei Si" })).reading).toBe("Ge Lei Si");
+    await expect(hedy.getByRole("table", { name: "Users" }).getByRole("row", { name: /Grace Hopper/ })).toContainText(
+      "Ge Lei Si",
+    );
+    expect(
+      (await call<{ reading?: string }>(grace, "organization.people.update", { reading: "Ge Lei Si" })).reading,
+    ).toBe("Ge Lei Si");
 
     const group = await call<{ id: string }>(hedy, "organization.group.save", { name: `Navigators ${Date.now()}` });
     made.push(group.id);
@@ -73,7 +85,10 @@ test("the group page finds people as one types, by name and by reading, and name
     // From the keyboard: two characters of the address, the first option is active, Enter picks it.
     await picker.fill("ka");
     await expect(picker).toHaveAttribute("aria-activedescendant", /.+/);
-    await expect(hedy.getByRole("listbox").getByRole("option", { name: /Katherine Johnson/ })).toHaveAttribute("aria-selected", "true");
+    await expect(hedy.getByRole("listbox").getByRole("option", { name: /Katherine Johnson/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await picker.press("Enter");
     await expect(members.getByRole("row", { name: /Katherine Johnson/ })).toBeVisible();
     // Whoever is in the group already is not offered again.
@@ -98,7 +113,10 @@ test("the group page finds people as one types, by name and by reading, and name
     await expect(hedy.getByRole("tooltip")).toHaveText("Copy email");
     await hedy.keyboard.press("Escape");
     await expect(card).toBeHidden();
-    await members.getByRole("row", { name: /Katherine Johnson/ }).getByText("Katherine Johnson", { exact: true }).hover();
+    await members
+      .getByRole("row", { name: /Katherine Johnson/ })
+      .getByText("Katherine Johnson", { exact: true })
+      .hover();
     await expect(hedy.getByRole("dialog", { name: "Katherine Johnson" })).toContainText("katherine@example.com");
 
     // On a phone the same field picks.
@@ -107,13 +125,20 @@ test("the group page finds people as one types, by name and by reading, and name
     await expect(hedy.getByRole("listbox").getByRole("option", { name: /Hedy Lamarr/ })).toBeVisible();
     await hedy.setViewportSize({ width: 320, height: 844 });
     const panels = hedy.locator(".ad-main, .ad-scroll, .pp-field, .pp-popup").filter({ visible: true });
-    expect(await panels.evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
+    expect(await panels.evaluateAll((nodes) => nodes.every((node) => node.scrollWidth <= node.clientWidth + 1))).toBe(
+      true,
+    );
     await picker.press("Escape");
     await visit(hedy, groups);
     // The list shows 20 groups at a time, and other files leave theirs behind.
     await hedy.getByRole("searchbox", { name: "Search groups" }).fill("Navigators");
     await expect(hedy.getByRole("link", { name: /^Navigators / }).first()).toBeVisible();
-    expect(await hedy.locator(".ad-scroll").first().evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    expect(
+      await hedy
+        .locator(".ad-scroll")
+        .first()
+        .evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBeLessThanOrEqual(1);
   } finally {
     for (const id of made) await call(hedy, "organization.group.delete", { id }).catch(() => undefined);
     await call(grace, "organization.people.update", { reading: "" }).catch(() => undefined);
@@ -129,7 +154,10 @@ test("a guest is offered only the people of the places they share (PAT-02)", asy
   const id = (name: string) => people.find((person) => person.name === name)!.userId;
   try {
     await call(hedy, "organization.member.update", { userId: id("Katherine Johnson"), role: "guest" });
-    const offered = async (query: string) => (await call<PeopleSearchResult>(katherine, "organization.people.search", { query })).results.map((entry) => entry.name);
+    const offered = async (query: string) =>
+      (await call<PeopleSearchResult>(katherine, "organization.people.search", { query })).results.map(
+        (entry) => entry.name,
+      );
     expect(await offered("gr")).toEqual([]);
     expect(await offered("hedy")).toEqual([]);
     // Katherine and Grace come to share a place, as a conversation or a document would make them.
@@ -138,11 +166,22 @@ test("a guest is offered only the people of the places they share (PAT-02)", asy
     expect(await offered("hedy")).toEqual([]);
     // Naming someone as being in the place does not make them found.
     // ("h" finds Grace Hopper, whom Katherine shares a place with; Hedy is not found for being named.)
-    expect((await call<PeopleSearchResult>(katherine, "organization.people.search", { query: "h", among: [id("Hedy Lamarr")] })).results.map((entry) => entry.name)).toEqual(["Grace Hopper"]);
+    expect(
+      (
+        await call<PeopleSearchResult>(katherine, "organization.people.search", {
+          query: "h",
+          among: [id("Hedy Lamarr")],
+        })
+      ).results.map((entry) => entry.name),
+    ).toEqual(["Grace Hopper"]);
     // The card of someone hidden and of no one at all are the same answer.
-    expect(await call(katherine, "organization.people.get", { ids: [id("Hedy Lamarr")] })).toEqual(await call(katherine, "organization.people.get", { ids: ["nobody"] }));
+    expect(await call(katherine, "organization.people.get", { ids: [id("Hedy Lamarr")] })).toEqual(
+      await call(katherine, "organization.people.get", { ids: ["nobody"] }),
+    );
   } finally {
-    await call(hedy, "organization.member.update", { userId: id("Katherine Johnson"), role: "member" }).catch(() => undefined);
+    await call(hedy, "organization.member.update", { userId: id("Katherine Johnson"), role: "member" }).catch(
+      () => undefined,
+    );
     await closeAccounts(pages);
   }
 });
@@ -150,7 +189,11 @@ test("a guest is offered only the people of the places they share (PAT-02)", asy
 /** Opens the Share dialog of a file in the folder the page shows, once who has access has arrived. */
 async function shareDialog(page: Page, name: string) {
   // In the grid the cards sit in a row that takes their name too: the card is the last of the two.
-  await page.getByRole("gridcell", { name, exact: true }).or(page.getByRole("row", { name, exact: true })).last().click({ button: "right" });
+  await page
+    .getByRole("gridcell", { name, exact: true })
+    .or(page.getByRole("row", { name, exact: true }))
+    .last()
+    .click({ button: "right" });
   await menuItem(page, "Share").hover();
   await page.getByRole("menu", { name: "Share" }).getByRole("menuitem", { name: "Share", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: `Share \u201c${name}\u201d` });
@@ -159,7 +202,9 @@ async function shareDialog(page: Page, name: string) {
   return dialog;
 }
 
-test("a group shows one card wherever it is named, with its members only where the organization lets the reader see them (PAT-11)", async ({ browser }) => {
+test("a group shows one card wherever it is named, with its members only where the organization lets the reader see them (PAT-11)", async ({
+  browser,
+}) => {
   test.setTimeout(240_000);
   // Katherine stands for the scenario's Bob: she is in Sales. Grace administers Sales without being in it; Hedy, the
   // organization's owner, is in East, which Sales holds. Ada is in neither.
@@ -172,7 +217,10 @@ test("a group shows one card wherever it is named, with its members only where t
   try {
     const people = await call<{ userId: string; name: string }[]>(hedy, "organization.member.list");
     const id = (name: string) => people.find((person) => person.name === name)!.userId;
-    const sales = await call<{ id: string }>(hedy, "organization.group.save", { name: salesName, description: "Closes deals" });
+    const sales = await call<{ id: string }>(hedy, "organization.group.save", {
+      name: salesName,
+      description: "Closes deals",
+    });
     const east = await call<{ id: string }>(hedy, "organization.group.save", { name: `East ${stamp}` });
     groups.push(sales.id, east.id);
     await call(hedy, "organization.group.add", { id: sales.id, kind: "user", member: id("Katherine Johnson") });
@@ -184,7 +232,12 @@ test("a group shows one card wherever it is named, with its members only where t
     const plan = `Plan ${stamp}`;
     const file = await make(ada, "doc", plan, folder);
     files.push(file, folder);
-    for (const [subject, role] of [[{ kind: "group", id: sales.id }, "viewer"], [{ kind: "user", id: id("Katherine Johnson") }, "viewer"], [{ kind: "user", id: id("Grace Hopper") }, "editor"], [{ kind: "user", id: id("Hedy Lamarr") }, "viewer"]] as const) {
+    for (const [subject, role] of [
+      [{ kind: "group", id: sales.id }, "viewer"],
+      [{ kind: "user", id: id("Katherine Johnson") }, "viewer"],
+      [{ kind: "user", id: id("Grace Hopper") }, "editor"],
+      [{ kind: "user", id: id("Hedy Lamarr") }, "viewer"],
+    ] as const) {
       await call(ada, "drive.access.grant", { id: file, subject, role });
     }
 

@@ -1,8 +1,8 @@
-import { clickOnceWhilePending } from "./support/pending-action";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { clickOnceWhilePending } from "./support/pending-action";
 
 const saveRoute = "**/workspace-api/capabilities/mail.draft.save";
 
@@ -19,15 +19,22 @@ async function holdSavedDraft(page: Page, text: string) {
       committed.resolve((await response.json()).draft.id);
       await resume.promise;
       await route.fulfill({ response });
-    } catch (error) { committed.reject(error); throw error; }
-    finally { delivered.resolve(); }
+    } catch (error) {
+      committed.reject(error);
+      throw error;
+    } finally {
+      delivered.resolve();
+    }
   };
   await page.route(saveRoute, handler);
-  return { id: committed.promise, release: async () => {
-    resume.resolve();
-    await delivered.promise;
-    await page.unroute(saveRoute, handler);
-  } };
+  return {
+    id: committed.promise,
+    release: async () => {
+      resume.resolve();
+      await delivered.promise;
+      await page.unroute(saveRoute, handler);
+    },
+  };
 }
 
 test("a writer reviews proposed text for a new email and inserts it without sending", async ({ page }, info) => {
@@ -40,15 +47,21 @@ test("a writer reviews proposed text for a new email and inserts it without send
     await page.goto(site.link);
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "A model that works" })).toBeVisible();
-    const post = (id: string, data: object = {}) => page.request.post(site.origin + "/workspace-api/capabilities/" + id, { data });
+    const post = (id: string, data: object = {}) =>
+      page.request.post(site.origin + "/workspace-api/capabilities/" + id, { data });
     const call = async (id: string, data: object = {}) => {
       const response = await post(id, data);
       expect(response.status(), id).toBe(200);
       return response.json();
     };
-    const alice = "alice@openworkspace.test", bob = "bob@openworkspace.test";
+    const alice = "alice@openworkspace.test",
+      bob = "bob@openworkspace.test";
     mail = await firstDayInbox();
-    for (const [key, value] of [["mail.native.mode", "test"], ["mail.native.url", mail.url], ["mail.native.secret", mail.secret]]) {
+    for (const [key, value] of [
+      ["mail.native.mode", "test"],
+      ["mail.native.url", mail.url],
+      ["mail.native.secret", mail.secret],
+    ]) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
     const session = await (await page.request.get(site.origin + "/workspace-api/session")).json();
@@ -56,7 +69,13 @@ test("a writer reviews proposed text for a new email and inserts it without send
     const inbox = site.origin + "/#/mail/" + encodeURIComponent(alice) + "/inbox";
     const shared = "support@openworkspace.test";
     await call("mail.shared.create", { address: shared, name: "Support" });
-    await call("mail.shared.member.set", { mailbox: shared, user: session.principal.user.id, read: true, sendAs: false, manage: false });
+    await call("mail.shared.member.set", {
+      mailbox: shared,
+      user: session.principal.user.id,
+      read: true,
+      sendAs: false,
+      manage: false,
+    });
     await page.goto(site.origin + "/#/mail/" + encodeURIComponent(shared) + "/inbox");
     await expect(page.getByRole("button", { name: "Mailbox: " + shared })).toBeVisible();
     await page.goto(inbox);
@@ -69,7 +88,9 @@ test("a writer reviews proposed text for a new email and inserts it without send
       const first = "Pending on the personal mailbox.";
       const revised = "Edited after returning to the personal mailbox.";
       const pending = await holdSavedDraft(page, first);
-      const update = page.waitForRequest(request => request.url().endsWith("/capabilities/mail.draft.save") && request.postDataJSON().text === revised);
+      const update = page.waitForRequest(
+        (request) => request.url().endsWith("/capabilities/mail.draft.save") && request.postDataJSON().text === revised,
+      );
       let firstId: string;
       try {
         await page.getByPlaceholder("Subject").fill("History draft");
@@ -81,7 +102,9 @@ test("a writer reviews proposed text for a new email and inserts it without send
         await page.goForward();
         await expect(message).toHaveValue(first);
         await message.fill(revised);
-      } finally { await pending.release(); }
+      } finally {
+        await pending.release();
+      }
       await page.getByRole("button", { name: "Save & close" }).click();
       expect((await update).postDataJSON().draft).toBe(firstId);
       await expect(page.locator(".ml-composer")).toHaveCount(0);
@@ -95,24 +118,44 @@ test("a writer reviews proposed text for a new email and inserts it without send
     });
 
     model = await startModelStub();
-    const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Mail writing model", address: model.url, key: STUB_KEY });
+    const connection = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Mail writing model",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
     await call("models.feature.enable", { feature: "mail.writing", expectedVersion: 0 });
     const control = "http://127.0.0.1:" + model.port + "/stub/";
     await page.request.post(control + "reset");
     const proposal = "Please join me for lunch on Friday.";
-    const script = () => page.request.post(control + "script", { data: { model: "gpt-4.1", responses: [{ text: proposal }] } });
-    const calls = async () => (await (await page.request.get(control + "requests")).json()).filter((entry: { path: string }) => entry.path === "/v1/chat/completions");
-    const folder = async (name: string) => (await call("mail.message.search", { mailbox: alice, folder: name })).messages as { id: string; subject: string }[];
-    expect((await post("mail.draft.suggest", { mailbox: "stranger@example.test", prompt: "Lunch" })).status()).toBe(403);
+    const script = () =>
+      page.request.post(control + "script", { data: { model: "gpt-4.1", responses: [{ text: proposal }] } });
+    const calls = async () =>
+      (await (await page.request.get(control + "requests")).json()).filter(
+        (entry: { path: string }) => entry.path === "/v1/chat/completions",
+      );
+    const folder = async (name: string) =>
+      (await call("mail.message.search", { mailbox: alice, folder: name })).messages as {
+        id: string;
+        subject: string;
+      }[];
+    expect((await post("mail.draft.suggest", { mailbox: "stranger@example.test", prompt: "Lunch" })).status()).toBe(
+      403,
+    );
     expect(await calls()).toHaveLength(0);
 
     const prompt = "Invite my colleague to lunch on Friday.";
     await script();
     const program = await page.request.post(site.origin + "/workspace-api/mcp?toolsets=all", {
-      headers: { accept: "application/json, text/event-stream" }, data: { jsonrpc: "2.0", id: 1, method: "tools/call",
-        params: { name: "mail_draft_suggest", arguments: { mailbox: alice, prompt } } },
+      headers: { accept: "application/json, text/event-stream" },
+      data: {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "mail_draft_suggest", arguments: { mailbox: alice, prompt } },
+      },
     });
     const result = (await program.json()).result;
     expect(result.isError).not.toBe(true);
@@ -144,9 +187,13 @@ test("a writer reviews proposed text for a new email and inserts it without send
     expect(requests).toHaveLength(3);
     for (const entry of requests) {
       expect(entry.tools).toEqual([]);
-      expect(entry.messages.filter((message: { role: string }) => message.role === "user")).toEqual([{ role: "user", content: prompt }]);
+      expect(entry.messages.filter((message: { role: string }) => message.role === "user")).toEqual([
+        { role: "user", content: prompt },
+      ]);
       for (const privateText of [alice, bob, "XY-923", "signature", "New manual wording."]) {
-        expect(JSON.stringify(entry.messages.filter((message: { role: string }) => message.role !== "system"))).not.toContain(privateText);
+        expect(
+          JSON.stringify(entry.messages.filter((message: { role: string }) => message.role !== "system")),
+        ).not.toContain(privateText);
       }
     }
     const finalBody = proposal + "\n\nNew manual wording.";
@@ -160,32 +207,45 @@ test("a writer reviews proposed text for a new email and inserts it without send
       savedId = await pendingClose.id;
       await dialog.getByRole("button", { name: "Save & close" }).click();
       await expect(page.locator(".ml-composer")).toHaveAttribute("aria-busy", "true");
-    } finally { await pendingClose.release(); }
+    } finally {
+      await pendingClose.release();
+    }
     await expect(page.locator(".ml-composer")).toHaveCount(0);
-    expect((await folder("drafts")).filter(row => row.subject === "Private subject XY-923").map(row => row.id)).toEqual([savedId]);
+    expect(
+      (await folder("drafts")).filter((row) => row.subject === "Private subject XY-923").map((row) => row.id),
+    ).toEqual([savedId]);
     expect((await call("mail.draft.get", { mailbox: alice, draft: savedId })).draft.text).toBe(finalBody);
 
     await test.step("a refused save keeps the wording and the previous provider draft", async () => {
       await compose.click();
       await expect(body).toHaveValue(finalBody);
       await body.fill("Keep this edit after a refused save.");
-      await page.route(saveRoute, route => route.fulfill({ status: 503, json: { code: "unavailable", message: "Draft store unavailable" } }));
+      await page.route(saveRoute, (route) =>
+        route.fulfill({ status: 503, json: { code: "unavailable", message: "Draft store unavailable" } }),
+      );
       try {
         await dialog.getByRole("button", { name: "Save & close" }).click();
         await expect(dialog.getByText("Draft not saved: Draft store unavailable", { exact: true })).toBeVisible();
         await expect(body).toHaveValue("Keep this edit after a refused save.");
         expect((await call("mail.draft.get", { mailbox: alice, draft: savedId })).draft.text).toBe(finalBody);
-      } finally { await page.unroute(saveRoute); }
+      } finally {
+        await page.unroute(saveRoute);
+      }
       await dialog.getByRole("button", { name: "Save & close" }).click();
       await expect(page.locator(".ml-composer")).toHaveCount(0);
-      const drafts = (await folder("drafts")).filter(row => row.subject === "Private subject XY-923");
+      const drafts = (await folder("drafts")).filter((row) => row.subject === "Private subject XY-923");
       expect(drafts).toHaveLength(1);
-      expect((await call("mail.draft.get", { mailbox: alice, draft: drafts[0].id })).draft.text).toBe("Keep this edit after a refused save.");
+      expect((await call("mail.draft.get", { mailbox: alice, draft: drafts[0].id })).draft.text).toBe(
+        "Keep this edit after a refused save.",
+      );
     });
     await test.step("opening another draft joins the outgoing write; discard removes its actual saved copy", async () => {
       const otherText = "A different provider draft.";
       await call("mail.draft.save", { mailbox: alice, subject: "Second provider draft", text: otherText, to: [bob] });
-      await page.getByRole("navigation", { name: "Mail folders" }).getByRole("link", { name: /Drafts/ }).click();
+      await page
+        .getByRole("navigation", { name: "Mail folders" })
+        .getByRole("link", { name: /Drafts/ })
+        .click();
       await compose.click();
       const outgoing = "Keep this when the other draft opens.";
       const opening = await holdSavedDraft(page, outgoing);
@@ -193,9 +253,14 @@ test("a writer reviews proposed text for a new email and inserts it without send
       try {
         await body.fill(outgoing);
         outgoingId = await opening.id;
-        await page.getByRole("list", { name: "Messages" }).getByRole("link", { name: /Second provider draft/ }).click();
+        await page
+          .getByRole("list", { name: "Messages" })
+          .getByRole("link", { name: /Second provider draft/ })
+          .click();
         await expect(page.locator(".ml-composer")).toHaveAttribute("aria-busy", "true");
-      } finally { await opening.release(); }
+      } finally {
+        await opening.release();
+      }
       await expect(body).toHaveValue(otherText);
       expect((await call("mail.draft.get", { mailbox: alice, draft: outgoingId })).draft.text).toBe(outgoing);
 
@@ -206,12 +271,22 @@ test("a writer reviews proposed text for a new email and inserts it without send
         await discarding.id;
         await dialog.getByRole("button", { name: "Discard draft" }).click();
         await expect(page.locator(".ml-composer")).toHaveAttribute("aria-busy", "true");
-      } finally { await discarding.release(); }
+      } finally {
+        await discarding.release();
+      }
       await expect(page.locator(".ml-composer")).toHaveCount(0);
-      expect((await folder("drafts")).map(row => row.id)).toEqual([outgoingId]);
+      expect((await folder("drafts")).map((row) => row.id)).toEqual([outgoingId]);
     });
     expect(await folder("sent")).toEqual(before);
   } finally {
-    try { await model?.close(); } finally { try { await mail?.stop(); } finally { await site.stop(); } }
+    try {
+      await model?.close();
+    } finally {
+      try {
+        await mail?.stop();
+      } finally {
+        await site.stop();
+      }
+    }
   }
 });

@@ -1,12 +1,12 @@
-import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { useCallback, useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { MeetingMinutesPostView } from "@open-workspace/core/call-after-meeting";
 import { conversationRoute } from "@open-workspace/core/navigation";
+import { useCallback, useEffect, useState } from "react";
 import { MEET_EVENTS, type MeetingView } from "./common";
 
 /*
@@ -42,16 +42,17 @@ export function AfterMeetingControls({
 
   useEffect(() => {
     let active = true;
-    void callCapability<ChatConversationOption[]>("chat.conversation.list", {})
-      .then(
-        (result) => {
-          if (active) setConversations(result.filter((item) => !item.encrypted));
-        },
-        () => {
-          if (active) setConversations([]);
-        },
-      );
-    return () => { active = false; };
+    void callCapability<ChatConversationOption[]>("chat.conversation.list", {}).then(
+      (result) => {
+        if (active) setConversations(result.filter((item) => !item.encrypted));
+      },
+      () => {
+        if (active) setConversations([]);
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (meeting.you !== "host") return null;
@@ -86,7 +87,9 @@ export function AfterMeetingControls({
 
   return (
     <section className="mam-panel" aria-labelledby="mam-heading" data-testid="after-meeting-controls">
-      <h3 id="mam-heading" className={call ? undefined : "sr-only"}>{t("meet.afterMeeting.title")}</h3>
+      <h3 id="mam-heading" className={call ? undefined : "sr-only"}>
+        {t("meet.afterMeeting.title")}
+      </h3>
       <label className="mam-field">
         <span>{t("meet.afterMeeting.conversation")}</span>
         <SelectControl
@@ -137,7 +140,8 @@ export function AfterMeetingControls({
           value={share}
           disabled={busy}
           onChange={(event) => {
-            const nextShare = event.target.value === "editor" || event.target.value === "commenter" ? event.target.value : "viewer";
+            const nextShare =
+              event.target.value === "editor" || event.target.value === "commenter" ? event.target.value : "viewer";
             void updateMeeting(
               { postMinutes: { reviewBeforePost, share: nextShare } },
               { reviewBeforePost, minutesShare: nextShare },
@@ -150,8 +154,12 @@ export function AfterMeetingControls({
         </SelectControl>
       </label>
 
-      {call && <MinutesPosts meeting={meeting} call={call}/>}
-      {problem && <p className="mp-problem" role="alert">{problem}</p>}
+      {call && <MinutesPosts meeting={meeting} call={call} />}
+      {problem && (
+        <p className="mp-problem" role="alert">
+          {problem}
+        </p>
+      )}
     </section>
   );
 }
@@ -198,44 +206,60 @@ export function MinutesPosts({ meeting, call }: { meeting: MeetingView; call?: s
   const pendingPosts = posts.filter((post) => post.state === "pending_review");
   const postedPosts = posts.filter((post) => post.state === "posted");
 
-  return <>
-    {pendingPosts.map((post) => (
-      <div key={`${post.call}:${post.summary}`} className="mam-card mam-pending" data-testid="minutes-pending-review" role="status">
-        <p className="mam-card-title">{t("meet.afterMeeting.pendingReview")}</p>
-        <div className="mam-card-actions">
-          {post.file && (
-            <a className="mam-link" href={`#/file/${encodeURIComponent(post.file)}`}>
-              {t("meet.minutes.openDoc")}
-            </a>
-          )}
-          <button
-            type="button"
-            className="mh-appoint"
-            data-testid="approve-post-minutes"
-            {...approvals.click(post.call + ":" + post.summary, () => approvePost(post))}
-          >
-            {t("meet.afterMeeting.approveAndPost")}
-          </button>
+  return (
+    <>
+      {pendingPosts.map((post) => (
+        <div
+          key={`${post.call}:${post.summary}`}
+          className="mam-card mam-pending"
+          data-testid="minutes-pending-review"
+          role="status"
+        >
+          <p className="mam-card-title">{t("meet.afterMeeting.pendingReview")}</p>
+          <div className="mam-card-actions">
+            {post.file && (
+              <a className="mam-link" href={`#/file/${encodeURIComponent(post.file)}`}>
+                {t("meet.minutes.openDoc")}
+              </a>
+            )}
+            <button
+              type="button"
+              className="mh-appoint"
+              data-testid="approve-post-minutes"
+              {...approvals.click(post.call + ":" + post.summary, () => approvePost(post))}
+            >
+              {t("meet.afterMeeting.approveAndPost")}
+            </button>
+          </div>
         </div>
-      </div>
-    ))}
+      ))}
 
-    {postedPosts.map((post) => (
-      <div key={`${post.call}:${post.summary}`} className="mam-card mam-posted" data-testid="minutes-posted" role="status">
-        <p className="mam-card-title">{t("meet.afterMeeting.posted")}</p>
-        <div className="mam-card-actions">
-          <a className="mam-link" href={`#${conversationRoute(post.conversation)}`}>
-            {t("meet.afterMeeting.openConversation")}
-          </a>
-          {post.file && (
-            <a className="mam-link" href={`#/file/${encodeURIComponent(post.file)}`}>
-              {t("meet.minutes.openDoc")}
+      {postedPosts.map((post) => (
+        <div
+          key={`${post.call}:${post.summary}`}
+          className="mam-card mam-posted"
+          data-testid="minutes-posted"
+          role="status"
+        >
+          <p className="mam-card-title">{t("meet.afterMeeting.posted")}</p>
+          <div className="mam-card-actions">
+            <a className="mam-link" href={`#${conversationRoute(post.conversation)}`}>
+              {t("meet.afterMeeting.openConversation")}
             </a>
-          )}
+            {post.file && (
+              <a className="mam-link" href={`#/file/${encodeURIComponent(post.file)}`}>
+                {t("meet.minutes.openDoc")}
+              </a>
+            )}
+          </div>
         </div>
-      </div>
-    ))}
+      ))}
 
-    {problem && <p className="mp-problem" role="alert">{problem}</p>}
-  </>;
+      {problem && (
+        <p className="mp-problem" role="alert">
+          {problem}
+        </p>
+      )}
+    </>
+  );
 }

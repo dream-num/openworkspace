@@ -24,23 +24,35 @@ test("native mail cleans up only its own objects in a path-style S3 bucket", asy
   });
   assert.ok(seeded.ok);
 
-  const verify = (overrides = {}) => run("cargo", [
-    "test", "--locked", "-p", "open-workspace-mail", "--test", "stage2_verify",
-    "live_s3_blob_store_zstd_dedup_range_bomb_and_gc", "--", "--exact",
-  ], {
-    cwd: import.meta.dirname + "/..",
-    env: {
-      ...process.env,
-      WORKSPACE_TEST_REQUIRE_S3: "1",
-      WORKSPACE_TEST_S3_ENDPOINT: gateway.url,
-      WORKSPACE_TEST_S3_BUCKET: "workspace",
-      WORKSPACE_TEST_S3_REGION: "us-east-1",
-      WORKSPACE_TEST_S3_FORCE_PATH_STYLE: "true",
-      WORKSPACE_TEST_S3_ACCESS_KEY_ID: STAND_IN_KEY.accessKeyId,
-      WORKSPACE_TEST_S3_SECRET_ACCESS_KEY: STAND_IN_KEY.secretAccessKey,
-      ...overrides,
-    },
-  });
+  const verify = (overrides = {}) =>
+    run(
+      "cargo",
+      [
+        "test",
+        "--locked",
+        "-p",
+        "open-workspace-mail",
+        "--test",
+        "stage2_verify",
+        "live_s3_blob_store_zstd_dedup_range_bomb_and_gc",
+        "--",
+        "--exact",
+      ],
+      {
+        cwd: import.meta.dirname + "/..",
+        env: {
+          ...process.env,
+          WORKSPACE_TEST_REQUIRE_S3: "1",
+          WORKSPACE_TEST_S3_ENDPOINT: gateway.url,
+          WORKSPACE_TEST_S3_BUCKET: "workspace",
+          WORKSPACE_TEST_S3_REGION: "us-east-1",
+          WORKSPACE_TEST_S3_FORCE_PATH_STYLE: "true",
+          WORKSPACE_TEST_S3_ACCESS_KEY_ID: STAND_IN_KEY.accessKeyId,
+          WORKSPACE_TEST_S3_SECRET_ACCESS_KEY: STAND_IN_KEY.secretAccessKey,
+          ...overrides,
+        },
+      },
+    );
   // A partial test configuration must never pick up a deployment endpoint.
   await assert.rejects(verify({ WORKSPACE_TEST_S3_ENDPOINT: undefined, WORKSPACE_S3_ENDPOINT: gateway.url }), {
     stdout: /WORKSPACE_TEST_S3_.* credentials are required/,

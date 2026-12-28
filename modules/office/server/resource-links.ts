@@ -1,5 +1,13 @@
-import { sanitizeResolvedCard, type ResolvedCard, type ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
-import type { ResourceLinkModuleResolver, ResourceLinkResolveItem, ResourceLinks } from "@open-workspace/server-core/resource-links";
+import {
+  sanitizeResolvedCard,
+  type ResolvedCard,
+  type ResourceLinkDeclaration,
+} from "@open-workspace/core/resource-links";
+import type {
+  ResourceLinkModuleResolver,
+  ResourceLinkResolveItem,
+  ResourceLinks,
+} from "@open-workspace/server-core/resource-links";
 
 /*
  * Office resource link declarations and resolver (LK1; CHAT-129, CHAT-135).
@@ -39,7 +47,9 @@ function restrictedCard(item: ResourceLinkResolveItem): ResolvedCard {
   });
 }
 
-export function officeResourceLinkResolver({ resourceLinks }: OfficeResourceLinkResolverOptions): ResourceLinkModuleResolver {
+export function officeResourceLinkResolver({
+  resourceLinks,
+}: OfficeResourceLinkResolverOptions): ResourceLinkModuleResolver {
   return {
     declaration: officeResourceLinks,
     async resolve(context, items): Promise<readonly ResolvedCard[]> {
@@ -71,11 +81,11 @@ export function officeResourceLinkResolver({ resourceLinks }: OfficeResourceLink
           const card = cards[k];
           output[index] = card
             ? sanitizeResolvedCard({
-              ...card,
-              ref: item.ref,
-              ...(item.target ? { target: item.target } : {}),
-              ...(item.url ? { url: item.url } : {}),
-            })
+                ...card,
+                ref: item.ref,
+                ...(item.target ? { target: item.target } : {}),
+                ...(item.url ? { url: item.url } : {}),
+              })
             : restrictedCard(item);
         }
       }

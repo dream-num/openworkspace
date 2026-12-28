@@ -1,13 +1,16 @@
 export default {
-  "mail.accounts.application": "Die Organisation hat ihre App bei {provider} noch nicht eingerichtet. Die Administration kann dies unter Verwaltung › Apps › E-Mail tun.",
+  "mail.accounts.application":
+    "Die Organisation hat ihre App bei {provider} noch nicht eingerichtet. Die Administration kann dies unter Verwaltung › Apps › E-Mail tun.",
   "mail.accounts.disabled": "Die Administration Ihrer Organisation hat externe E-Mail-Konten deaktiviert.",
-  "mail.accounts.imap": "Die Organisation lässt noch keine IMAP-Server zu. Die Administration legt sie unter Verwaltung › Apps › E-Mail fest.",
+  "mail.accounts.imap":
+    "Die Organisation lässt noch keine IMAP-Server zu. Die Administration legt sie unter Verwaltung › Apps › E-Mail fest.",
   "mail.accounts.providerDisabled": "Die Organisation erlaubt hier keine Verbindung mit Postfächern.",
   "mail.accounts.secrets": "Dieser Server speichert keine verschlüsselten Geheimnisse.",
   "mail.delivery.gmail": "Gmail teilt nicht mit, was nach der Annahme mit einer Nachricht geschieht.",
   "mail.delivery.imap": "SMTP bestätigt nur die Annahme durch den Server. Der weitere Verlauf bleibt unbekannt.",
   "mail.delivery.microsoft": "Microsoft Graph teilt nicht mit, was nach der Annahme mit einer Nachricht geschieht.",
-  "mail.delivery.missingRecord": "Im Arbeitsbereich gibt es keinen Zustelleintrag für diese Nachricht. Sie wurde außerhalb gesendet oder die Aufbewahrungsfrist der Organisation für Zustelleinträge ist abgelaufen.",
+  "mail.delivery.missingRecord":
+    "Im Arbeitsbereich gibt es keinen Zustelleintrag für diese Nachricht. Sie wurde außerhalb gesendet oder die Aufbewahrungsfrist der Organisation für Zustelleinträge ist abgelaufen.",
   "mail.gateway.connected": "Verbindung zu {host}:{port} ({security}) hergestellt.",
   "mail.gateway.failed": "Die SMTP-Verbindung zum konfigurierten Gateway konnte nicht hergestellt werden.",
   "mail.gateway.hostedOnly": "Wählen Sie eine Domain aus, die auf dem Mailserver dieser Organisation gehostet wird.",
@@ -17,16 +20,21 @@ export default {
   "mail.import.notify.started": "{actor} hat mit dem Kopieren Ihres Postfachs begonnen.",
   "mail.outbound.problem.credentials": "Die Adresse des integrierten Mailservers darf keine Zugangsdaten enthalten.",
   "mail.outbound.problem.empty": "Die Adresse des integrierten Mailservers darf nicht leer sein.",
-  "mail.outbound.problem.local": "Der lokale Test lauscht nur auf diesem Rechner. Verwenden Sie 127.0.0.1, localhost oder einen unix://-Socket.",
+  "mail.outbound.problem.local":
+    "Der lokale Test lauscht nur auf diesem Rechner. Verwenden Sie 127.0.0.1, localhost oder einen unix://-Socket.",
   "mail.outbound.problem.noAnswer": "Der integrierte Mailserver der Organisation antwortet nicht: {detail}",
-  "mail.outbound.problem.noServer": "Die Organisation hat keinen Mailserver. Administratoren richten den integrierten Maildienst unter Verwaltung › Apps › E-Mail ein.",
+  "mail.outbound.problem.noServer":
+    "Die Organisation hat keinen Mailserver. Administratoren richten den integrierten Maildienst unter Verwaltung › Apps › E-Mail ein.",
   "mail.outbound.problem.notReady": "Der integrierte Mailserver meldet, dass er noch nicht bereit ist.",
   "mail.outbound.problem.protocol": "Der integrierte Mailserver ist über unix://, HTTP oder HTTPS erreichbar.",
-  "mail.outbound.problem.remote": "Nutzen Sie für eine Instanz auf einem anderen Rechner HTTPS oder einen unix://-Socket.",
-  "mail.outbound.problem.socket": "Eine unix://-Adresse muss einen absoluten Socket-Pfad wie unix:///var/run/open-workspace-mail.sock angeben.",
+  "mail.outbound.problem.remote":
+    "Nutzen Sie für eine Instanz auf einem anderen Rechner HTTPS oder einen unix://-Socket.",
+  "mail.outbound.problem.socket":
+    "Eine unix://-Adresse muss einen absoluten Socket-Pfad wie unix:///var/run/open-workspace-mail.sock angeben.",
   "mail.outbound.problem.space": "Die Adresse des integrierten Mailservers darf keine Leerraumzeichen enthalten.",
   "mail.outbound.problem.syntax": "Die Adresse des integrierten Mailservers ist ungültig.",
-  "mail.outbound.problem.unset": "Die Mailserveradresse fehlt. Administratoren legen sie unter Verwaltung › Apps › E-Mail fest.",
+  "mail.outbound.problem.unset":
+    "Die Mailserveradresse fehlt. Administratoren legen sie unter Verwaltung › Apps › E-Mail fest.",
   "mail.sync.arrival": "Sie haben neue E-Mail.",
   "mail.welcome.guide": "Einführungsleitfaden lesen",
   "mail.welcome.hello": "Ich bin Ihr Arbeitsbereichsagent.",
@@ -34,11 +42,14 @@ export default {
   "mail.welcome.people": "Kollegen finden",
   "mail.welcome.phone": "Arbeitsbereich auf dem Smartphone öffnen",
   "mail.welcome.subject": "Willkommen in Ihrem Open Workspace",
-  "mail.welcome.work": "Sobald die Administration ein Modell verbunden hat, öffnen Sie „Agent“. Ich kann eine hochgeladene Datei lesen, Ihre Woche planen oder eine Einladung ans Team entwerfen.",
+  "mail.welcome.work":
+    "Sobald die Administration ein Modell verbunden hat, öffnen Sie „Agent“. Ich kann eine hochgeladene Datei lesen, Ihre Woche planen oder eine Einladung ans Team entwerfen.",
   "mail.refusal.notConnected": "Sie haben das Postfach {address} nicht verbunden.",
-  "mail.refusal.gmailShared": "Gmail listet die für Sie freigegebenen Postfächer nicht auf. Geben Sie stattdessen die Adresse des Postfachs ein.",
+  "mail.refusal.gmailShared":
+    "Gmail listet die für Sie freigegebenen Postfächer nicht auf. Geben Sie stattdessen die Adresse des Postfachs ein.",
   "mail.refusal.mailbox": "Sie haben keinen Zugriff auf das Postfach {address}.",
   "mail.refusal.draft": "Diese Nachricht ist kein Entwurf.",
   "mail.refusal.shared": "Es gibt kein freigegebenes Postfach {address}.",
-  "mail.refusal.noMailbox": "Diese Person hat noch kein Postfach auf dem Mailserver der Organisation. Weisen Sie ihr zuerst eines zu.",
+  "mail.refusal.noMailbox":
+    "Diese Person hat noch kein Postfach auf dem Mailserver der Organisation. Weisen Sie ihr zuerst eines zu.",
 };

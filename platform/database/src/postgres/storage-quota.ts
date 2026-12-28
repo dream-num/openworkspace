@@ -1,7 +1,13 @@
 import type { StorageQuotaRepository } from "@open-workspace/server-core/storage-quota/repository";
 import {
-  storageDriveLimitOf, storageQuotaConfigOf, storageUsageSnapshotOf, storageUserLimitOf,
-  type StorageDriveLimitRow, type StorageQuotaConfigRow, type StorageUsageSnapshotRow, type StorageUserLimitRow,
+  storageDriveLimitOf,
+  storageQuotaConfigOf,
+  storageUsageSnapshotOf,
+  storageUserLimitOf,
+  type StorageDriveLimitRow,
+  type StorageQuotaConfigRow,
+  type StorageUsageSnapshotRow,
+  type StorageUserLimitRow,
 } from "../schema/storage-quota.ts";
 import type { PostgresDatabase } from "./database.ts";
 
@@ -115,15 +121,16 @@ export function postgresStorageQuota(database: PostgresDatabase): StorageQuotaRe
       return (result.rowCount ?? 0) > 0;
     },
     async listUsageSnapshots(workspace, app) {
-      const { rows } = app === undefined
-        ? await database.pool.query<StorageUsageSnapshotRow>(
-          "SELECT * FROM workspace_storage_usage_snapshots WHERE workspace_id = $1 ORDER BY app ASC, subject_kind ASC, subject_id ASC",
-          [workspace],
-        )
-        : await database.pool.query<StorageUsageSnapshotRow>(
-          "SELECT * FROM workspace_storage_usage_snapshots WHERE workspace_id = $1 AND app = $2 ORDER BY subject_kind ASC, subject_id ASC",
-          [workspace, app],
-        );
+      const { rows } =
+        app === undefined
+          ? await database.pool.query<StorageUsageSnapshotRow>(
+              "SELECT * FROM workspace_storage_usage_snapshots WHERE workspace_id = $1 ORDER BY app ASC, subject_kind ASC, subject_id ASC",
+              [workspace],
+            )
+          : await database.pool.query<StorageUsageSnapshotRow>(
+              "SELECT * FROM workspace_storage_usage_snapshots WHERE workspace_id = $1 AND app = $2 ORDER BY subject_kind ASC, subject_id ASC",
+              [workspace, app],
+            );
       return rows.map(storageUsageSnapshotOf);
     },
     async putUsageSnapshot(snapshot) {

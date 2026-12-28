@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { api, call, prepareAccounts, sessionUserId, setAccountLanguage, visit } from "./support/accounts";
-import { finishProjects } from "./support/projects";
 import { expectReadableHover } from "./support/contrast";
+import { finishProjects } from "./support/projects";
 
 test("a project starts with one owner and only offers people who have not been picked", async ({ browser }, info) => {
   test.slow();
@@ -55,18 +55,22 @@ test("a project starts with one owner and only offers people who have not been p
     await group.uncheck();
     const submit = dialog.getByRole("button", { name: "Create", exact: true });
     for (const theme of ["light", "dark"]) {
-      await ada.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await ada.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await expectReadableHover(submit);
     }
-    const created = ada.waitForResponse(response => response.url().endsWith("/projects.project.create"));
+    const created = ada.waitForResponse((response) => response.url().endsWith("/projects.project.create"));
     await submit.click();
     const project = await (await created).json();
     active.push(project.id);
     expect(project.participants).toHaveLength(2);
-    expect(project.participants).toEqual(expect.arrayContaining([
-      expect.objectContaining({ userId: await sessionUserId(ada), role: "owner" }),
-      expect.objectContaining({ userId: await sessionUserId(grace), role: "contributor" }),
-    ]));
+    expect(project.participants).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ userId: await sessionUserId(ada), role: "owner" }),
+        expect.objectContaining({ userId: await sessionUserId(grace), role: "contributor" }),
+      ]),
+    );
 
     await ada.locator(".prj-overflow").click();
     await ada.locator(".prj-menu").getByRole("button", { name: "Members & access", exact: true }).click();
@@ -92,14 +96,18 @@ test("an observer can browse a project calendar without starting a draft", async
   const active: string[] = [];
   try {
     const project = await call<{ id: string }>(ada, "projects.project.create", {
-      title: "Launch review", participants: [{ userId: await sessionUserId(observer), role: "observer" }],
+      title: "Launch review",
+      participants: [{ userId: await sessionUserId(observer), role: "observer" }],
     });
     active.push(project.id);
     await visit(observer, "#/projects/p/" + project.id + "?section=progress");
     await observer.locator(".pt-switch").getByRole("button", { name: "Calendar" }).click();
     const calendar = observer.locator(".cal-embedded");
     await expect(calendar.getByText("View only", { exact: true })).toBeVisible();
-    await calendar.locator(".cal-column").first().click({ position: { x: 20, y: 480 } });
+    await calendar
+      .locator(".cal-column")
+      .first()
+      .click({ position: { x: 20, y: 480 } });
     await expect(observer.getByTestId("cal-ghost-timed")).toHaveCount(0);
     await expect(observer.locator(".cal-quick-popover")).toHaveCount(0);
   } finally {
@@ -107,13 +115,16 @@ test("an observer can browse a project calendar without starting a draft", async
   }
 });
 
-test("the execution group grants reversible task access and publications have a separate audience", async ({ browser }, info) => {
+test("the execution group grants reversible task access and publications have a separate audience", async ({
+  browser,
+}, info) => {
   test.slow();
   const accounts = await prepareAccounts(browser, "Grace Hopper", "Katherine Johnson");
   const [owner, editor, observer] = accounts;
   let teamId: string | undefined;
   const active: string[] = [];
-  const shot = (page: typeof owner, name: string) => page.screenshot({ path: info.outputPath(name + ".png"), animations: "disabled" });
+  const shot = (page: typeof owner, name: string) =>
+    page.screenshot({ path: info.outputPath(name + ".png"), animations: "disabled" });
   try {
     const member = await sessionUserId(editor);
     await visit(owner, "#/projects");
@@ -128,28 +139,37 @@ test("the execution group grants reversible task access and publications have a 
     await shot(owner, "team-01-create");
     await dialog.getByRole("button", { name: "Create", exact: true }).scrollIntoViewIfNeeded();
     await shot(owner, "team-01b-options");
-    const response = owner.waitForResponse(r => r.url().endsWith("/projects.project.create"));
+    const response = owner.waitForResponse((r) => r.url().endsWith("/projects.project.create"));
     await dialog.getByRole("button", { name: "Create", exact: true }).click();
     const project = await (await response).json();
     const projectId = project.id;
     active.push(projectId);
     await expect(dialog).toBeHidden();
     expect(project.participants).toHaveLength(1);
-    const goal = () => call<{ progress: { teamId: string; roomId: string }; teamMembers: { userId: string }[] }>(owner, "projects.project.get", { projectId });
+    const goal = () =>
+      call<{ progress: { teamId: string; roomId: string }; teamMembers: { userId: string }[] }>(
+        owner,
+        "projects.project.get",
+        { projectId },
+      );
     const { progress, teamMembers } = await goal();
     teamId = progress.teamId;
     expect(progress.roomId).toBeTruthy();
-    expect(teamMembers.map(row => row.userId)).toContain(member);
+    expect(teamMembers.map((row) => row.userId)).toContain(member);
     const current = await call<{ version: number }>(owner, "projects.project.get", { projectId });
     const work = {
       stages: [{ id: "review", name: "Review", color: "blue" }],
       fields: [{ id: "lead", kind: "person", name: "Lead", defaults: [member], options: [] }],
-      gates: [{ stage: "review", owner: member }], views: [], rows: [],
+      gates: [{ stage: "review", owner: member }],
+      views: [],
+      rows: [],
     };
     await call(owner, "projects.project.update", { projectId, expectedVersion: current.version, work });
     await call(owner, "todos.item.create", { title: "Prepare the cover", list: project.scheduleId });
     const task = await call<{ id: string }>(owner, "todos.item.create", {
-      title: "Review the internal manuscript", list: project.scheduleId, projectAssignee: member,
+      title: "Review the internal manuscript",
+      list: project.scheduleId,
+      projectAssignee: member,
     });
     const route = "#/projects/p/" + projectId + "?section=";
     await visit(editor, route + "overview");
@@ -182,8 +202,15 @@ test("the execution group grants reversible task access and publications have a 
     await owner.setViewportSize({ width: 1440, height: 1100 });
     await expect(owner.getByText("Published updates only", { exact: true }).last()).toBeVisible();
     await shot(owner, "team-04-permissions");
-    await call(owner, "projects.progress.change", { projectId, version: 2, action: "publish", text: "Ready for editorial review.",
-      health: "onTrack", confirm: true, tasks: [task.id] });
+    await call(owner, "projects.progress.change", {
+      projectId,
+      version: 2,
+      action: "publish",
+      text: "Ready for editorial review.",
+      health: "onTrack",
+      confirm: true,
+      tasks: [task.id],
+    });
     await setAccountLanguage(observer, "zh-CN");
     await visit(observer, route + "overview");
     await expect(observer.locator(".pc-public")).toContainText("Ready for editorial review.");
@@ -197,7 +224,8 @@ test("the execution group grants reversible task access and publications have a 
     await expect(observer.locator(".pc-public")).toHaveCount(0);
     await shot(observer, "team-06-revoked");
     const group = { id: progress.teamId, kind: "user", member };
-    const canRead = async () => (await editor.request.post(api("capabilities/projects.project.get"), { data: { projectId } })).ok();
+    const canRead = async () =>
+      (await editor.request.post(api("capabilities/projects.project.get"), { data: { projectId } })).ok();
     await call(owner, "organization.group.member.remove", group);
     await expect.poll(canRead).toBe(false);
     expect((await goal()).teamMembers).toEqual([]);
@@ -211,7 +239,9 @@ test("the execution group grants reversible task access and publications have a 
     const newRole = { fields: [...work.fields, { ...work.fields[0], id: "reviewer", name: "Reviewer" }] };
     expect((await update({ stages: [{ ...work.stages[0], name: "Review again" }] })).ok()).toBe(true);
     expect((await update(newRole)).status()).toBe(400);
-    expect((await update({ gates: [...work.gates, { stage: "review", taskId: task.id, owner: member }] })).status()).toBe(400);
+    expect(
+      (await update({ gates: [...work.gates, { stage: "review", taskId: task.id, owner: member }] })).status(),
+    ).toBe(400);
     await call(owner, "organization.group.member.add", { ...group, role: "member" });
     await expect.poll(canRead).toBe(true);
     expect((await update(newRole)).ok()).toBe(true);

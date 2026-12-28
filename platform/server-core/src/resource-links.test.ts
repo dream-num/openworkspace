@@ -74,10 +74,12 @@ test("createResourceLinks parses module patterns, batches resolution, and isolat
   });
 
   const danCards = await links.resolve(makeContext("org-1", "dan"), [parsed!]);
-  assert.deepEqual(danCards, [{
-    ref: { workspace: "org-1", type: "sample.item", id: "s1" },
-    target: { heading: "intro" },
-    url: "https://app.example.com/#/sample/s1?heading=intro",
-    state: "restricted",
-  }]);
+  assert.deepEqual(danCards, [
+    {
+      ref: { workspace: "org-1", type: "sample.item", id: "s1" },
+      target: { heading: "intro" },
+      url: "https://app.example.com/#/sample/s1?heading=intro",
+      state: "restricted",
+    },
+  ]);
 });

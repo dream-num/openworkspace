@@ -1,7 +1,13 @@
 import type { RetentionRepository } from "@open-workspace/server-core/retention/repository";
 import {
-  legalHoldColumns, legalHoldOf, legalHoldValues, retentionRuleColumns, retentionRuleOf, retentionRuleValues,
-  type LegalHoldRow, type RetentionRuleRow,
+  legalHoldColumns,
+  legalHoldOf,
+  legalHoldValues,
+  retentionRuleColumns,
+  retentionRuleOf,
+  retentionRuleValues,
+  type LegalHoldRow,
+  type RetentionRuleRow,
 } from "../schema/retention.ts";
 import type { SqliteDatabase } from "./database.ts";
 
@@ -21,7 +27,9 @@ export function sqliteRetention(database: SqliteDatabase): RetentionRepository {
     RETURNING *
   `);
   const selectRule = database.prepare("SELECT * FROM workspace_retention_rules WHERE workspace_id = ? AND id = ?");
-  const deleteRule = database.prepare("DELETE FROM workspace_retention_rules WHERE workspace_id = ? AND id = ? RETURNING *");
+  const deleteRule = database.prepare(
+    "DELETE FROM workspace_retention_rules WHERE workspace_id = ? AND id = ? RETURNING *",
+  );
   const saveRuleTx = database.transaction((rule: Parameters<typeof retentionRuleValues>[0]) => {
     const existed = Boolean(selectRule.get(rule.workspace, rule.id));
     const row = upsertRule.get(...retentionRuleValues(rule)) as RetentionRuleRow;
@@ -44,11 +52,19 @@ export function sqliteRetention(database: SqliteDatabase): RetentionRepository {
     async listRules(workspace, filter = {}) {
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (filter.app !== undefined) { where.push("app = ?"); values.push(filter.app); }
-      if (filter.enabled !== undefined) { where.push("enabled = ?"); values.push(filter.enabled ? 1 : 0); }
-      const rows = database.prepare(
-        `SELECT * FROM workspace_retention_rules WHERE ${where.join(" AND ")} ORDER BY app ASC, name ASC, id ASC`,
-      ).all(...values) as RetentionRuleRow[];
+      if (filter.app !== undefined) {
+        where.push("app = ?");
+        values.push(filter.app);
+      }
+      if (filter.enabled !== undefined) {
+        where.push("enabled = ?");
+        values.push(filter.enabled ? 1 : 0);
+      }
+      const rows = database
+        .prepare(
+          `SELECT * FROM workspace_retention_rules WHERE ${where.join(" AND ")} ORDER BY app ASC, name ASC, id ASC`,
+        )
+        .all(...values) as RetentionRuleRow[];
       return rows.map(retentionRuleOf);
     },
 
@@ -69,11 +85,17 @@ export function sqliteRetention(database: SqliteDatabase): RetentionRepository {
     async listHolds(workspace, filter = {}) {
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (filter.app !== undefined) { where.push("app = ?"); values.push(filter.app); }
-      if (filter.state !== undefined) { where.push("state = ?"); values.push(filter.state); }
-      const rows = database.prepare(
-        `SELECT * FROM workspace_legal_holds WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC`,
-      ).all(...values) as LegalHoldRow[];
+      if (filter.app !== undefined) {
+        where.push("app = ?");
+        values.push(filter.app);
+      }
+      if (filter.state !== undefined) {
+        where.push("state = ?");
+        values.push(filter.state);
+      }
+      const rows = database
+        .prepare(`SELECT * FROM workspace_legal_holds WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC`)
+        .all(...values) as LegalHoldRow[];
       return rows.map(legalHoldOf);
     },
 
@@ -89,7 +111,11 @@ export function sqliteRetention(database: SqliteDatabase): RetentionRepository {
 
     async releaseHold(workspace, id, patch) {
       const updated = releaseActiveHold.get(
-        patch.releasedBy, patch.releasedAt, patch.releaseReason ?? null, workspace, id,
+        patch.releasedBy,
+        patch.releasedAt,
+        patch.releaseReason ?? null,
+        workspace,
+        id,
       ) as LegalHoldRow | undefined;
       if (updated) return legalHoldOf(updated);
       const existing = selectHold.get(workspace, id) as LegalHoldRow | undefined;

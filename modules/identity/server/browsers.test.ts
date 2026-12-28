@@ -14,7 +14,13 @@ function jwt(header: object, claims: object, encoding: "ieee-p1363" | "der" = "i
   return `${head}.${sign("sha256", Buffer.from(head), { key: privateKey, dsaEncoding: encoding }).toString("base64url")}`;
 }
 const now = 1_800_000_000_000;
-const claims = { jti: "abcdefgh12", htm: "GET", htu: "https://workspace.example/workspace-api/files/f1/content", iat: now / 1000, nonce: "n1" };
+const claims = {
+  jti: "abcdefgh12",
+  htm: "GET",
+  htu: "https://workspace.example/workspace-api/files/f1/content",
+  iat: now / 1000,
+  nonce: "n1",
+};
 const target = { method: "GET", path: "/workspace-api/files/f1/content", origin: "https://workspace.example", now };
 const refused = (work: () => unknown) => assert.throws(work, ProofError);
 
@@ -24,10 +30,17 @@ test("a proof is a JWT of type dpop+jwt, signed with ES256 by the public key its
   assert.equal(read.claims.jti, "abcdefgh12");
   refused(() => readSignedJwt(jwt({ typ: "JWT", alg: "ES256", jwk }, claims), "dpop+jwt"));
   refused(() => readSignedJwt(jwt({ typ: "dpop+jwt", alg: "none", jwk }, claims), "dpop+jwt"));
-  refused(() => readSignedJwt(jwt({ typ: "dpop+jwt", alg: "ES256", jwk: { ...jwk, d: "secret" } }, claims), "dpop+jwt"));
+  refused(() =>
+    readSignedJwt(jwt({ typ: "dpop+jwt", alg: "ES256", jwk: { ...jwk, d: "secret" } }, claims), "dpop+jwt"),
+  );
   refused(() => readSignedJwt(jwt({ typ: "dpop+jwt", alg: "ES256", jwk }, claims, "der"), "dpop+jwt"));
   const other = generateKeyPairSync("ec", { namedCurve: "P-256" }).publicKey.export({ format: "jwk" }) as JsonWebKey;
-  refused(() => readSignedJwt(jwt({ typ: "dpop+jwt", alg: "ES256", jwk: { kty: "EC", crv: "P-256", x: other.x, y: other.y } }, claims), "dpop+jwt"));
+  refused(() =>
+    readSignedJwt(
+      jwt({ typ: "dpop+jwt", alg: "ES256", jwk: { kty: "EC", crv: "P-256", x: other.x, y: other.y } }, claims),
+      "dpop+jwt",
+    ),
+  );
   refused(() => readSignedJwt("not.a.jwt!", "dpop+jwt"));
   refused(() => readSignedJwt(undefined, "dpop+jwt"));
 });
@@ -35,10 +48,17 @@ test("a proof is a JWT of type dpop+jwt, signed with ES256 by the public key its
 test("a proof names this request's method and address, is recent, and carries a nonce and a once-only id", () => {
   assert.deepEqual(checkProofClaims(claims, target), { jti: "abcdefgh12", nonce: "n1" });
   // The query is not part of the address a proof names (RFC 9449, section 4.2).
-  assert.deepEqual(checkProofClaims(claims, { ...target, path: "/workspace-api/files/f1/content" }), { jti: "abcdefgh12", nonce: "n1" });
+  assert.deepEqual(checkProofClaims(claims, { ...target, path: "/workspace-api/files/f1/content" }), {
+    jti: "abcdefgh12",
+    nonce: "n1",
+  });
   refused(() => checkProofClaims({ ...claims, htm: "POST" }, target));
-  refused(() => checkProofClaims({ ...claims, htu: "https://workspace.example/workspace-api/files/f2/content" }, target));
-  refused(() => checkProofClaims({ ...claims, htu: "https://elsewhere.example/workspace-api/files/f1/content" }, target));
+  refused(() =>
+    checkProofClaims({ ...claims, htu: "https://workspace.example/workspace-api/files/f2/content" }, target),
+  );
+  refused(() =>
+    checkProofClaims({ ...claims, htu: "https://elsewhere.example/workspace-api/files/f1/content" }, target),
+  );
   refused(() => checkProofClaims({ ...claims, iat: (now - 3 * 60_000) / 1000 }, target));
   refused(() => checkProofClaims({ ...claims, iat: (now + 60_000) / 1000 }, target));
   refused(() => checkProofClaims({ ...claims, nonce: undefined }, target));

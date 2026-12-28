@@ -11,7 +11,8 @@ test.beforeAll(async ({ browser }) => {
   for (const page of accounts) await workIn(page, "default");
   const [, ada, grace] = accounts;
   const project = await call<{ id: string }>(ada, "projects.project.create", {
-    title: "Plan the release", participants: [{ userId: await sessionUserId(grace), role: "contributor" }],
+    title: "Plan the release",
+    participants: [{ userId: await sessionUserId(grace), role: "contributor" }],
   });
   projectId = project.id;
 });
@@ -30,7 +31,11 @@ test("comment menus on the panel and the cell offer project links without decisi
   const stamp = Date.now();
   for (const page of accounts) await page.setViewportSize({ width: 1440, height: 900 });
   const sheet = await make(ada, "sheet", `Comment menu ${stamp}`);
-  await call(ada, "drive.access.grant", { id: sheet, subject: { kind: "user", id: await sessionUserId(grace) }, role: "editor" });
+  await call(ada, "drive.access.grant", {
+    id: sheet,
+    subject: { kind: "user", id: await sessionUserId(grace) },
+    role: "editor",
+  });
   const text = `Is ${stamp} final?`;
   await visit(ada, `#/file/${sheet}`);
   await saved(ada, 60_000);
@@ -53,7 +58,7 @@ test("comment menus on the panel and the cell offer project links without decisi
       await expect(evidence(page)).toHaveCount(1);
       await page.keyboard.press("Escape");
       await expect(evidence(page)).toHaveCount(0);
-      if (!await card.isVisible()) await grid(page).click({ position: A1 });
+      if (!(await card.isVisible())) await grid(page).click({ position: A1 });
     }
   }
 
@@ -108,13 +113,24 @@ test("a phone's comment menu holds the entry too", async ({ browser }) => {
   const post = ada.getByRole("button", { name: "Comment", exact: true }).filter({ visible: true }).last();
   await expect(post).toBeVisible();
   await expect(async () => {
-    await ada.locator('[id^="CELL-"], [id^="PANEL-"]').filter({ has: ada.locator("canvas"), visible: true }).first().locator("canvas").first().click({ timeout: 2_000 });
+    await ada
+      .locator('[id^="CELL-"], [id^="PANEL-"]')
+      .filter({ has: ada.locator("canvas"), visible: true })
+      .first()
+      .locator("canvas")
+      .first()
+      .click({ timeout: 2_000 });
     await ada.keyboard.type("Is this right?");
     await expect(post).toBeEnabled({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   await post.click();
 
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, storageState: await ada.context().storageState() });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    storageState: await ada.context().storageState(),
+  });
   const phone = await context.newPage();
   await visit(phone, `#/file/${board}`);
   await phone.getByRole("button", { name: "Tools", exact: true }).click({ timeout: 60_000 });
@@ -124,7 +140,9 @@ test("a phone's comment menu holds the entry too", async ({ browser }) => {
   await card.getByText("Is this right?", { exact: true }).click();
   await card.getByRole("button", { name: "More options" }).first().click();
   await evidence(phone).click();
-  await expect(phone.getByRole("dialog", { name: "Add to project" }).locator("blockquote")).toContainText("Is this right?");
+  await expect(phone.getByRole("dialog", { name: "Add to project" }).locator("blockquote")).toContainText(
+    "Is this right?",
+  );
   await context.close();
   await remove(ada, board);
 });

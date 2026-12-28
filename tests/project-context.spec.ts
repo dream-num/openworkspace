@@ -1,21 +1,32 @@
 import { expect, test, type Page } from "@playwright/test";
-import { menu, saved } from "./support/workspace";
-import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { turnOnWithDefaults } from "./support/features";
+import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
+import { menu, saved } from "./support/workspace";
 
-test("project references, traceable relationships, scoped follow-ups and revocation", async ({ page, browser }, info) => {
+test("project references, traceable relationships, scoped follow-ups and revocation", async ({
+  page,
+  browser,
+}, info) => {
   test.setTimeout(210_000);
-  const modules = CORE + ",files,drive,office,exchange,features,models,copilot,chat,knowledge,automation,rtc,meet,recording,transcription,minutes,projects,todos,calendar";
+  const modules =
+    CORE +
+    ",files,drive,office,exchange,features,models,copilot,chat,knowledge,automation,rtc,meet,recording,transcription,minutes,projects,todos,calendar";
   const server = await freshServer(modules, "embedded", { WORKSPACE_DATABASE: "sqlite", WORKSPACE_TESTING: "1" });
   const model = await startModelStub();
   const reader = await browser.newPage({ viewport: { width: 1440, height: 930 } });
-  const call = (who: Page) => async (id: string, data: object = {}) => {
-    const response = await who.request.post(server.origin + "/workspace-api/capabilities/" + id, { data, headers: { origin: server.origin } });
-    expect(response.ok(), id + ": " + await response.text()).toBe(true);
-    return response.json();
-  };
-  const admin = call(page), mine = call(reader);
+  const call =
+    (who: Page) =>
+    async (id: string, data: object = {}) => {
+      const response = await who.request.post(server.origin + "/workspace-api/capabilities/" + id, {
+        data,
+        headers: { origin: server.origin },
+      });
+      expect(response.ok(), id + ": " + (await response.text())).toBe(true);
+      return response.json();
+    };
+  const admin = call(page),
+    mine = call(reader);
   const capture = async (name: string, view = reader) => {
     const path = info.outputPath(name + ".png");
     if (view === reader && reader.viewportSize()?.width === 1440) await reader.mouse.move(1020, 80);
@@ -24,16 +35,25 @@ test("project references, traceable relationships, scoped follow-ups and revocat
       const input = await reader.locator(".cp-panel .cp-composer").boundingBox();
       const menu = name === "04-prompt" ? null : await reader.locator(".cp-panel .cp-composer-menu").boundingBox();
       const top = (menu ?? input)!.y - 14;
-      await reader.screenshot({ path: info.outputPath(name + "-detail.png"), animations: "disabled",
-        clip: { x: input!.x - 14, y: top, width: input!.width + 28, height: input!.y + input!.height + 14 - top } });
+      await reader.screenshot({
+        path: info.outputPath(name + "-detail.png"),
+        animations: "disabled",
+        clip: { x: input!.x - 14, y: top, width: input!.width + 28, height: input!.y + input!.height + 14 - top },
+      });
     }
     await info.attach(name, { path, contentType: "image/png" });
   };
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: /A model that works|Your workspace is ready/ })).toBeVisible({ timeout: 30_000 });
-    const { link } = await admin("organization.invitation.create", { email: "lan@example.test", role: "member", link: true });
+    await expect(page.getByRole("heading", { name: /A model that works|Your workspace is ready/ })).toBeVisible({
+      timeout: 30_000,
+    });
+    const { link } = await admin("organization.invitation.create", {
+      email: "lan@example.test",
+      role: "member",
+      link: true,
+    });
     await reader.goto(link);
     await reader.getByLabel("Your name").fill("\u6797\u5c9a");
     const instead = reader.getByRole("button", { name: "Use a password instead" });
@@ -41,61 +61,136 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await reader.getByLabel("Create a password").fill("river birch bronze clover");
     await reader.getByLabel("Confirm", { exact: true }).fill("river birch bronze clover");
     await reader.getByRole("button", { name: "Create account" }).click();
-    const session = async () => (await (await reader.request.get(server.origin + "/workspace-api/session")).json()).principal;
+    const session = async () =>
+      (await (await reader.request.get(server.origin + "/workspace-api/session")).json()).principal;
     await expect.poll(async () => (await session())?.workspace?.id).toBe("default");
     const subject = { kind: "user", id: (await session()).user.id };
-    const connection = await admin("models.connection.create", { preset: "openai-compatible", name: "Local model", address: model.url, key: STUB_KEY });
+    const connection = await admin("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Local model",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await admin("models.connection.test", { id: connection.id });
-    for (const [kind, name] of [["chat", "gpt-4.1"], ["fast", "gpt-4.1-mini"]])
+    for (const [kind, name] of [
+      ["chat", "gpt-4.1"],
+      ["fast", "gpt-4.1-mini"],
+    ])
       await admin("models.default.set", { kind, model: { connection: connection.id, model: name } });
     await turnOnWithDefaults(admin, ["copilot.assistant", "copilot.agentWork", "projects.assistant"]);
     const { preferences } = await mine("localization.preferences.get");
-    await mine("localization.preferences.update", { changes: {
-      uiLocale: { value: "zh-CN", expectedVersion: preferences.uiLocale.version },
-      formatLocale: { value: "zh-CN", expectedVersion: preferences.formatLocale.version },
-    } });
-    const skill = await mine("copilot.skill.create", { markdown: "---\nname: \u9879\u76ee\u5c0f\u7ed3\ndescription: \u6574\u7406\u9879\u76ee\u8fdb\u5c55\u4e0e\u5f85\u529e\u4e8b\u9879\u3002\n---\n\nWrite a concise recap." });
+    await mine("localization.preferences.update", {
+      changes: {
+        uiLocale: { value: "zh-CN", expectedVersion: preferences.uiLocale.version },
+        formatLocale: { value: "zh-CN", expectedVersion: preferences.formatLocale.version },
+      },
+    });
+    const skill = await mine("copilot.skill.create", {
+      markdown:
+        "---\nname: \u9879\u76ee\u5c0f\u7ed3\ndescription: \u6574\u7406\u9879\u76ee\u8fdb\u5c55\u4e0e\u5f85\u529e\u4e8b\u9879\u3002\n---\n\nWrite a concise recap.",
+    });
     await mine("copilot.skill.turnon", { id: skill.id });
 
     const create = (title: string, summary?: string) => admin("projects.project.create", { title, summary });
-    const release = await create("\u4f01\u4e1a\u7248\u53d1\u5e03", "\u5b8c\u6210\u4f01\u4e1a\u7248\u8fc1\u79fb\u9a8c\u8bc1\uff0c\u53d1\u5e03\u524d\u8865\u9f50\u8fc1\u79fb\u6307\u5357\u548c\u56de\u6eda\u65b9\u6848\u3002");
-    const delivery = await create("\u5ba2\u6237 A \u4ea4\u4ed8", "\u4ea4\u4ed8\u524d\u9700\u6838\u5bf9\u4f01\u4e1a\u7248\u8fc1\u79fb\u6e05\u5355\u3002");
-    await admin("projects.project.update", { projectId: delivery.id, expectedVersion: delivery.version,
-      plan: { objective: "Pilot handover", criteria: "Migration checklist signed", dependencies: [],
-        milestones: [{ id: "review", title: "Customer signoff", date: "2027-03-04", done: false, taskIds: [] }] } });
+    const release = await create(
+      "\u4f01\u4e1a\u7248\u53d1\u5e03",
+      "\u5b8c\u6210\u4f01\u4e1a\u7248\u8fc1\u79fb\u9a8c\u8bc1\uff0c\u53d1\u5e03\u524d\u8865\u9f50\u8fc1\u79fb\u6307\u5357\u548c\u56de\u6eda\u65b9\u6848\u3002",
+    );
+    const delivery = await create(
+      "\u5ba2\u6237 A \u4ea4\u4ed8",
+      "\u4ea4\u4ed8\u524d\u9700\u6838\u5bf9\u4f01\u4e1a\u7248\u8fc1\u79fb\u6e05\u5355\u3002",
+    );
+    await admin("projects.project.update", {
+      projectId: delivery.id,
+      expectedVersion: delivery.version,
+      plan: {
+        objective: "Pilot handover",
+        criteria: "Migration checklist signed",
+        dependencies: [],
+        milestones: [{ id: "review", title: "Customer signoff", date: "2027-03-04", done: false, taskIds: [] }],
+      },
+    });
     const archived = await create(delivery.title);
     const hidden = await create(delivery.title, "unrelated confidential instructions");
     await admin("projects.project.archive", { projectId: archived.id, note: "Completed" });
-    const bind = (projectId: string, type: string, id: string, title: string) => admin("projects.project.bind", {
-      projectId, resource: { workspace: "default", type, id }, bindingRole: type === "drive.file" ? "primary_artifact" : "supporting", title,
+    const bind = (projectId: string, type: string, id: string, title: string) =>
+      admin("projects.project.bind", {
+        projectId,
+        resource: { workspace: "default", type, id },
+        bindingRole: type === "drive.file" ? "primary_artifact" : "supporting",
+        title,
+      });
+    const sheet = await admin("office.document.create", {
+      kind: "sheet",
+      name: "\u4f01\u4e1a\u7248\u8fc1\u79fb\u6e05\u5355",
+      rows: [
+        ["Step", "State"],
+        ["Migration", "Pending"],
+      ],
     });
-    const sheet = await admin("office.document.create", { kind: "sheet", name: "\u4f01\u4e1a\u7248\u8fc1\u79fb\u6e05\u5355", rows: [["Step", "State"], ["Migration", "Pending"]] });
     await admin("office.sheet.write", { id: sheet.id, cell: "A2", rows: [["Migration", "Ready"]] });
     await admin("drive.access.grant", { id: sheet.id, subject, role: "viewer" });
     await bind(release.id, "drive.file", sheet.id, sheet.name);
     await admin("office.sheet.write", { id: sheet.id, cell: "A3", rows: [["Delivery", "Pending"]] });
     await bind(delivery.id, "drive.file", sheet.id, sheet.name);
-    const space = await admin("chat.conversation.create", { kind: "space", name: "\u4f01\u4e1a\u7248\u53d1\u5e03\u5de5\u4f5c\u7fa4", people: [subject.id] });
-    await admin("chat.message.send", { conversation: space.id, text: "\u534e\u4e1c\u533a\u7684\u517c\u5bb9\u6027\u6d4b\u8bd5\u5df2\u901a\u8fc7\uff0c\u7b2c\u4e8c\u6279\u5ba2\u6237\u540d\u5355\u5df2\u66f4\u65b0\u3002" });
-    await admin("chat.message.send", { conversation: space.id, text: "\u9884\u53d1\u5e03\u73af\u5883\u7684\u8bbf\u95ee\u6743\u9650\u4ecd\u672a\u5f00\u901a\uff0c\u8054\u8c03\u6709\u5ef6\u671f\u98ce\u9669\u3002" });
-    await admin("chat.message.send", { conversation: space.id, text: "\u8fc1\u79fb\u6307\u5357\u8865\u9f50\u540e\u518d\u5b89\u6392\u7070\u5ea6\u53d1\u5e03\uff0c\u56de\u6eda\u6f14\u7ec3\u5728\u5468\u56db\u8fdb\u884c\u3002" });
-    await admin("projects.project.bind", { projectId: release.id, resource: { workspace: "default", type: "chat.conversation", id: space.id }, bindingRole: "chat_space", title: space.name });
-    for (const project of [release, delivery, archived]) await admin("projects.project.share.grant", { projectId: project.id, subject, role: "viewer" });
+    const space = await admin("chat.conversation.create", {
+      kind: "space",
+      name: "\u4f01\u4e1a\u7248\u53d1\u5e03\u5de5\u4f5c\u7fa4",
+      people: [subject.id],
+    });
+    await admin("chat.message.send", {
+      conversation: space.id,
+      text: "\u534e\u4e1c\u533a\u7684\u517c\u5bb9\u6027\u6d4b\u8bd5\u5df2\u901a\u8fc7\uff0c\u7b2c\u4e8c\u6279\u5ba2\u6237\u540d\u5355\u5df2\u66f4\u65b0\u3002",
+    });
+    await admin("chat.message.send", {
+      conversation: space.id,
+      text: "\u9884\u53d1\u5e03\u73af\u5883\u7684\u8bbf\u95ee\u6743\u9650\u4ecd\u672a\u5f00\u901a\uff0c\u8054\u8c03\u6709\u5ef6\u671f\u98ce\u9669\u3002",
+    });
+    await admin("chat.message.send", {
+      conversation: space.id,
+      text: "\u8fc1\u79fb\u6307\u5357\u8865\u9f50\u540e\u518d\u5b89\u6392\u7070\u5ea6\u53d1\u5e03\uff0c\u56de\u6eda\u6f14\u7ec3\u5728\u5468\u56db\u8fdb\u884c\u3002",
+    });
+    await admin("projects.project.bind", {
+      projectId: release.id,
+      resource: { workspace: "default", type: "chat.conversation", id: space.id },
+      bindingRole: "chat_space",
+      title: space.name,
+    });
+    for (const project of [release, delivery, archived])
+      await admin("projects.project.share.grant", { projectId: project.id, subject, role: "viewer" });
     const candidates = await mine("projects.project.list", { suggest: true, query: "\u5ba2\u6237" });
     expect(candidates.suggestions.map((p: { id: string }) => p.id).sort()).toEqual([delivery.id, archived.id].sort());
     for (const project of [delivery, archived]) {
-      expect(candidates.suggestions).toContainEqual(expect.objectContaining({ id: project.id, ownerId: project.ownerId }));
+      expect(candidates.suggestions).toContainEqual(
+        expect.objectContaining({ id: project.id, ownerId: project.ownerId }),
+      );
     }
     expect(JSON.stringify(candidates)).not.toContain(hidden.id);
     expect(candidates.goals).toEqual([]);
     const digest = await mine("projects.project.digest", { projectId: release.id });
     expect(digest.signals.map((s: { kind: string }) => s.kind)).toEqual(["progress", "difference", "risk"]);
-    const summary = JSON.stringify({ signals: [
-      { kind: "difference", index: 0, text: "\u7070\u5ea6\u53d1\u5e03\u7684\u524d\u63d0\u662f\u8865\u9f50\u8fc1\u79fb\u6307\u5357\u3002\u56de\u6eda\u6f14\u7ec3\u5b89\u6392\u5728\u5468\u56db\u3002" },
-      { kind: "risk", index: 1, text: "\u9884\u53d1\u5e03\u73af\u5883\u5c1a\u672a\u5f00\u901a\u8bbf\u95ee\u6743\u9650\uff0c\u8054\u8c03\u5b58\u5728\u5ef6\u671f\u98ce\u9669\u3002" },
-      { kind: "progress", index: 2, text: "\u534e\u4e1c\u533a\u517c\u5bb9\u6027\u6d4b\u8bd5\u5df2\u901a\u8fc7\uff0c\u7b2c\u4e8c\u6279\u5ba2\u6237\u540d\u5355\u5df2\u66f4\u65b0\u3002" },
-    ] });
-    await reader.request.post("http://127.0.0.1:" + model.port + "/stub/script", { data: { model: "gpt-4.1", responses: [{ text: summary }] } });
+    const summary = JSON.stringify({
+      signals: [
+        {
+          kind: "difference",
+          index: 0,
+          text: "\u7070\u5ea6\u53d1\u5e03\u7684\u524d\u63d0\u662f\u8865\u9f50\u8fc1\u79fb\u6307\u5357\u3002\u56de\u6eda\u6f14\u7ec3\u5b89\u6392\u5728\u5468\u56db\u3002",
+        },
+        {
+          kind: "risk",
+          index: 1,
+          text: "\u9884\u53d1\u5e03\u73af\u5883\u5c1a\u672a\u5f00\u901a\u8bbf\u95ee\u6743\u9650\uff0c\u8054\u8c03\u5b58\u5728\u5ef6\u671f\u98ce\u9669\u3002",
+        },
+        {
+          kind: "progress",
+          index: 2,
+          text: "\u534e\u4e1c\u533a\u517c\u5bb9\u6027\u6d4b\u8bd5\u5df2\u901a\u8fc7\uff0c\u7b2c\u4e8c\u6279\u5ba2\u6237\u540d\u5355\u5df2\u66f4\u65b0\u3002",
+        },
+      ],
+    });
+    await reader.request.post("http://127.0.0.1:" + model.port + "/stub/script", {
+      data: { model: "gpt-4.1", responses: [{ text: summary }] },
+    });
     await reader.goto(server.origin + "/#/projects/p/" + release.id);
     await reader.reload();
     reader.setDefaultTimeout(10_000);
@@ -103,12 +198,16 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await expect(reader.locator(".po-summary")).toContainText(sheet.name);
     await expect(reader.locator(".po-chat")).toContainText("\u56de\u6eda\u6f14\u7ec3");
     const briefing = reader.locator(".pb");
-    await expect(briefing.locator("[data-kind=difference] a")).toContainText("\u7070\u5ea6\u53d1\u5e03\u7684\u524d\u63d0\u662f");
+    await expect(briefing.locator("[data-kind=difference] a")).toContainText(
+      "\u7070\u5ea6\u53d1\u5e03\u7684\u524d\u63d0\u662f",
+    );
     await expect(briefing.locator("[data-kind=risk] a")).toContainText("\u5ef6\u671f\u98ce\u9669");
     const more = briefing.locator(".pb-more");
     await expect(more).toHaveAttribute("aria-expanded", "false");
     await more.click();
-    const chatProgress = briefing.locator("[data-kind=progress] a").filter({ hasText: "\u517c\u5bb9\u6027\u6d4b\u8bd5" });
+    const chatProgress = briefing
+      .locator("[data-kind=progress] a")
+      .filter({ hasText: "\u517c\u5bb9\u6027\u6d4b\u8bd5" });
     await expect(chatProgress).toBeVisible();
     await expect(chatProgress).toHaveAttribute("href", new RegExp(space.id));
     await more.click();
@@ -153,12 +252,48 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await expect(field).toHaveValue(/^@\u4f01\u4e1a\u7248\u53d1\u5e03 @\u5ba2\u6237 A \u4ea4\u4ed8 /);
     // Seed through the real service. The first result page must stay bounded
     // even when the target and the other shared projects are on the last page.
-    const locations = ["\u5317\u4eac", "\u4e0a\u6d77", "\u5e7f\u5dde", "\u6df1\u5733", "\u676d\u5dde", "\u6210\u90fd", "\u5357\u4eac", "\u957f\u6c99", "\u53a6\u95e8", "\u82cf\u5dde"];
-    const plans = ["\u8fc1\u79fb\u9a8c\u6536", "\u4e0a\u7ebf\u6392\u671f", "\u6570\u636e\u770b\u677f", "\u6e20\u9053\u5efa\u8bbe", "\u670d\u52a1\u5347\u7ea7", "\u7528\u6237\u8c03\u7814", "\u4f19\u4f34\u57f9\u8bad", "\u8bd5\u70b9\u590d\u76d8", "\u7248\u672c\u56de\u5f52", "\u751f\u6001\u5408\u4f5c", "\u8bbe\u5907\u66f4\u65b0", "\u9500\u552e\u590d\u76d8"];
+    const locations = [
+      "\u5317\u4eac",
+      "\u4e0a\u6d77",
+      "\u5e7f\u5dde",
+      "\u6df1\u5733",
+      "\u676d\u5dde",
+      "\u6210\u90fd",
+      "\u5357\u4eac",
+      "\u957f\u6c99",
+      "\u53a6\u95e8",
+      "\u82cf\u5dde",
+    ];
+    const plans = [
+      "\u8fc1\u79fb\u9a8c\u6536",
+      "\u4e0a\u7ebf\u6392\u671f",
+      "\u6570\u636e\u770b\u677f",
+      "\u6e20\u9053\u5efa\u8bbe",
+      "\u670d\u52a1\u5347\u7ea7",
+      "\u7528\u6237\u8c03\u7814",
+      "\u4f19\u4f34\u57f9\u8bad",
+      "\u8bd5\u70b9\u590d\u76d8",
+      "\u7248\u672c\u56de\u5f52",
+      "\u751f\u6001\u5408\u4f5c",
+      "\u8bbe\u5907\u66f4\u65b0",
+      "\u9500\u552e\u590d\u76d8",
+    ];
     for (let i = 0; i < 118; i++) {
-      await mine("projects.project.create", { title: locations[i % locations.length] + plans[Math.floor(i / locations.length)] });
+      await mine("projects.project.create", {
+        title: locations[i % locations.length] + plans[Math.floor(i / locations.length)],
+      });
     }
-    for (const area of ["\u57f9\u8bad", "\u57fa\u7840\u8bbe\u65bd", "\u6570\u636e\u6cbb\u7406", "\u4ea7\u54c1\u8fd0\u8425", "\u7814\u53d1", "\u6e20\u9053\u5408\u4f5c", "\u5e02\u573a\u63a8\u5e7f", "\u534e\u4e1c\u533a", "\u4f01\u4e1a\u4e1a\u52a1"])
+    for (const area of [
+      "\u57f9\u8bad",
+      "\u57fa\u7840\u8bbe\u65bd",
+      "\u6570\u636e\u6cbb\u7406",
+      "\u4ea7\u54c1\u8fd0\u8425",
+      "\u7814\u53d1",
+      "\u6e20\u9053\u5408\u4f5c",
+      "\u5e02\u573a\u63a8\u5e7f",
+      "\u534e\u4e1c\u533a",
+      "\u4f01\u4e1a\u4e1a\u52a1",
+    ])
       await mine("projects.project.create", { title: area + "\u5b63\u5ea6\u9884\u7b97" });
     await editor.press("ControlOrMeta+a");
     await editor.press("Backspace");
@@ -170,8 +305,10 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     // A user may navigate the already loaded app rows before project results arrive.
     const lookup = "**/capabilities/projects.project.list";
     let resume!: () => void;
-    const held = new Promise<void>(resolve => { resume = resolve; });
-    await reader.route(lookup, async route => {
+    const held = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    await reader.route(lookup, async (route) => {
       if (route.request().postDataJSON().suggest) await held;
       await route.continue();
     });
@@ -182,7 +319,9 @@ test("project references, traceable relationships, scoped follow-ups and revocat
       await expect(mentionList.getByRole("group", { name: "\u6280\u80fd" })).toBeVisible();
       await field.press("ArrowUp");
       await expect(apps.locator('[aria-selected="true"]')).toBeVisible();
-    } finally { resume(); }
+    } finally {
+      resume();
+    }
     await expect(projects.locator(".cp-mention-project")).toHaveCount(2);
     await expect(apps.locator('[aria-selected="true"]')).toBeVisible();
     await reader.unroute(lookup);
@@ -210,12 +349,16 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     };
     const entries = picker.getByRole("menuitemcheckbox");
     const pages: Promise<number>[] = [];
-    reader.on("response", response => {
-      if (response.url().endsWith("/capabilities/projects.project.list") && response.request().postDataJSON().suggest && pages.length < 7)
-        pages.push(response.json().then(body => body.suggestions.length));
+    reader.on("response", (response) => {
+      if (
+        response.url().endsWith("/capabilities/projects.project.list") &&
+        response.request().postDataJSON().suggest &&
+        pages.length < 7
+      )
+        pages.push(response.json().then((body) => body.suggestions.length));
     });
     const requestsForProjects: { suggestionCursor?: object; query?: string; limit: number }[] = [];
-    reader.on("request", event => {
+    reader.on("request", (event) => {
       if (!event.url().endsWith("/capabilities/projects.project.list")) return;
       const args = event.postDataJSON();
       if (args.suggest) requestsForProjects.push(args);
@@ -235,15 +378,19 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     const listBox = await scroll.boundingBox();
     expect(listBox!.height).toBeLessThanOrEqual(rowBox!.height * 6 + 1);
     for (const count of [40, 60, 80, 100, 120, 130]) {
-      await scroll.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      await scroll.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
       await expect(entries).toHaveCount(count);
     }
     expect(requestsForProjects).toHaveLength(7);
     const lengths = await Promise.all(pages);
     expect(lengths).toEqual([20, 20, 20, 20, 20, 20, 10]);
     await info.attach("Authorized rows per page", { body: JSON.stringify(lengths), contentType: "application/json" });
-    expect(new Set(requestsForProjects.slice(1).map(r => JSON.stringify(r.suggestionCursor))).size).toBe(6);
-    await scroll.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    expect(new Set(requestsForProjects.slice(1).map((r) => JSON.stringify(r.suggestionCursor))).size).toBe(6);
+    await scroll.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
     await expect(entries.last()).toBeInViewport();
     await expect(entries.filter({ hasText: "\u5ba2\u6237 A \u4ea4\u4ed8" })).toHaveCount(2);
     await capture("15-last-page");
@@ -309,7 +456,10 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await mine("projects.project.create", { title: "\u9879\u76ee\u5c0f\u7ed3" });
     await field.fill("\u8bf7\u7528 @\u9879\u76ee\u5c0f");
     await expect(projects.getByRole("option", { name: /\u9879\u76ee\u5c0f\u7ed3/ })).toBeVisible();
-    await mentionList.getByRole("group", { name: "\u6280\u80fd" }).getByRole("option", { name: /\u9879\u76ee\u5c0f\u7ed3/ }).click();
+    await mentionList
+      .getByRole("group", { name: "\u6280\u80fd" })
+      .getByRole("option", { name: /\u9879\u76ee\u5c0f\u7ed3/ })
+      .click();
     await expect(field).toHaveValue("\u8bf7\u7528 @\u9879\u76ee\u5c0f\u7ed3 ");
     await reader.keyboard.insertText("\u6bd4\u8f83@\u4f01\u4e1a\u7248");
     await expect(panel.locator(".cp-mention-project")).toHaveCount(1);
@@ -320,18 +470,30 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await panel.locator(".cp-mention-project").filter({ hasText: "\u8fdb\u884c\u4e2d" }).click();
     await reader.keyboard.insertText("\u7684\u8fc1\u79fb\u51c6\u5907\u60c5\u51b5\u3002");
     await expect(panel.locator(".cp-prompt-field .cp-inline-project")).toHaveCount(2);
-    await expect(field).toHaveValue("\u8bf7\u7528 @\u9879\u76ee\u5c0f\u7ed3 \u6bd4\u8f83@\u4f01\u4e1a\u7248\u53d1\u5e03 \u548c @\u5ba2\u6237 A \u4ea4\u4ed8 \u7684\u8fc1\u79fb\u51c6\u5907\u60c5\u51b5\u3002");
+    await expect(field).toHaveValue(
+      "\u8bf7\u7528 @\u9879\u76ee\u5c0f\u7ed3 \u6bd4\u8f83@\u4f01\u4e1a\u7248\u53d1\u5e03 \u548c @\u5ba2\u6237 A \u4ea4\u4ed8 \u7684\u8fc1\u79fb\u51c6\u5907\u60c5\u51b5\u3002",
+    );
     await capture("04-prompt");
-    const answer = "\u4e24\u4e2a\u9879\u76ee\u90fd\u5173\u8054\u4e86\u300a\u4f01\u4e1a\u7248\u8fc1\u79fb\u6e05\u5355\u300b[S1]\u3002\u4f01\u4e1a\u7248\u53d1\u5e03\u524d\u8fd8\u9700\u8981\u8865\u9f50\u8fc1\u79fb\u6307\u5357\u548c\u56de\u6eda\u65b9\u6848\u3002";
-    const reply = (answer: string) => ({ text: JSON.stringify({ purpose: "answer", period: "",
-      decision: { mode: "none", verdict: "none", checks: [], next: "" }, answer,
-      inputs: [{ source: "S1", quote: "Migration", role: "evidence", subject: "", period: "", unit: "" }] }) });
+    const answer =
+      "\u4e24\u4e2a\u9879\u76ee\u90fd\u5173\u8054\u4e86\u300a\u4f01\u4e1a\u7248\u8fc1\u79fb\u6e05\u5355\u300b[S1]\u3002\u4f01\u4e1a\u7248\u53d1\u5e03\u524d\u8fd8\u9700\u8981\u8865\u9f50\u8fc1\u79fb\u6307\u5357\u548c\u56de\u6eda\u65b9\u6848\u3002";
+    const reply = (answer: string) => ({
+      text: JSON.stringify({
+        purpose: "answer",
+        period: "",
+        decision: { mode: "none", verdict: "none", checks: [], next: "" },
+        answer,
+        inputs: [{ source: "S1", quote: "Migration", role: "evidence", subject: "", period: "", unit: "" }],
+      }),
+    });
     await reader.request.post("http://127.0.0.1:" + model.port + "/stub/script", {
-      data: { model: "gpt-4.1", responses: [reply(answer), reply("\u8bf7\u6838\u5bf9\u8fc1\u79fb\u6e05\u5355\u3002[S1]")] },
+      data: {
+        model: "gpt-4.1",
+        responses: [reply(answer), reply("\u8bf7\u6838\u5bf9\u8fc1\u79fb\u6e05\u5355\u3002[S1]")],
+      },
     });
     const ids: string[] = [];
     const submit = async () => {
-      const started = reader.waitForResponse(r => r.url().endsWith("/capabilities/copilot.run.start"));
+      const started = reader.waitForResponse((r) => r.url().endsWith("/capabilities/copilot.run.start"));
       await panel.locator(".cp-composer [aria-autocomplete=list]:visible").first().press("Enter");
       const response = await started;
       expect(response.ok(), await response.text()).toBe(true);
@@ -339,11 +501,19 @@ test("project references, traceable relationships, scoped follow-ups and revocat
       return response.request().postDataJSON();
     };
     const request = await submit();
-    expect(request.sourceSelection.map((item: { projectId: string }) => item.projectId)).toEqual([release.id, delivery.id]);
+    expect(request.sourceSelection.map((item: { projectId: string }) => item.projectId)).toEqual([
+      release.id,
+      delivery.id,
+    ]);
     expect(request.context).toBeUndefined();
-    expect(request.prompt).toBe("\u8bf7\u7528 @\u9879\u76ee\u5c0f\u7ed3 \u6bd4\u8f83 @\u4f01\u4e1a\u7248\u53d1\u5e03 \u548c @\u5ba2\u6237 A \u4ea4\u4ed8 \u7684\u8fc1\u79fb\u51c6\u5907\u60c5\u51b5\u3002");
-    expect(request.sourceSelection.map((p: { mentions: { start: number; end: number }[] }) =>
-      request.prompt.slice(p.mentions[0].start, p.mentions[0].end))).toEqual(["@\u4f01\u4e1a\u7248\u53d1\u5e03", "@\u5ba2\u6237 A \u4ea4\u4ed8"]);
+    expect(request.prompt).toBe(
+      "\u8bf7\u7528 @\u9879\u76ee\u5c0f\u7ed3 \u6bd4\u8f83 @\u4f01\u4e1a\u7248\u53d1\u5e03 \u548c @\u5ba2\u6237 A \u4ea4\u4ed8 \u7684\u8fc1\u79fb\u51c6\u5907\u60c5\u51b5\u3002",
+    );
+    expect(
+      request.sourceSelection.map((p: { mentions: { start: number; end: number }[] }) =>
+        request.prompt.slice(p.mentions[0].start, p.mentions[0].end),
+      ),
+    ).toEqual(["@\u4f01\u4e1a\u7248\u53d1\u5e03", "@\u5ba2\u6237 A \u4ea4\u4ed8"]);
     await expect(panel.getByText(/\u4e24\u4e2a\u9879\u76ee\u90fd\u5173\u8054/)).toBeVisible({ timeout: 20000 });
     await expect(panel.locator(".cp-prompt a.cp-inline-project")).toHaveCount(2);
     await expect(panel.locator(".cp-prompt .cp-skill-token")).toHaveText("\u9879\u76ee\u5c0f\u7ed3");
@@ -351,7 +521,9 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await capture("05-answer");
     await field.fill("\u4e0b\u4e00\u6b65\u5462\uff1f");
     const follow = await submit();
-    expect(follow.sourceSelection).toEqual([release, delivery].map(project => ({ kind: "project", projectId: project.id })));
+    expect(follow.sourceSelection).toEqual(
+      [release, delivery].map((project) => ({ kind: "project", projectId: project.id })),
+    );
     await expect(panel.getByText(/\u8bf7\u6838\u5bf9\u8fc1\u79fb\u6e05\u5355/)).toBeVisible();
     await panel.getByRole("button", { name: "\u9000\u51fa\u8303\u56f4" }).click();
     await expect(panel.locator(".cp-project-scope")).toContainText("\u5de5\u4f5c\u533a\u5168\u5c40");
@@ -433,14 +605,17 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await expect(briefing).toContainText("\u8fc1\u79fb\u6307\u5357");
     await expect(reader.getByRole("button", { name: "\u68b3\u7406\u8ba8\u8bba" })).toHaveCount(0);
     await capture("08-discussion");
-    await admin("chat.message.send", { conversation: space.id, text: "\u56de\u6eda\u6f14\u7ec3\u811a\u672c\u5df2\u7ecf\u66f4\u65b0\u3002" });
+    await admin("chat.message.send", {
+      conversation: space.id,
+      text: "\u56de\u6eda\u6f14\u7ec3\u811a\u672c\u5df2\u7ecf\u66f4\u65b0\u3002",
+    });
     await expect(briefing).toContainText("\u56de\u6eda\u6f14\u7ec3\u811a\u672c");
     expect((await mine("projects.project.get", { projectId: release.id })).decisionIds).toBeUndefined();
     await capture("08-summary");
 
     // Even a project owner never sees a decision prompt in a conversation.
     const polling: string[] = [];
-    page.on("request", request => {
+    page.on("request", (request) => {
       if (/stance-proposals|projects\.stance\.list/.test(request.url())) polling.push(request.url());
     });
     await page.goto(server.origin + "/#/chat/c/" + space.id);
@@ -457,7 +632,9 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     const comment = "Please include the rollback checklist.";
     await page.goto(server.origin + "/#/file/" + sheet.id);
     await saved(page, 30_000);
-    await page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position: { x: 76, y: 35 }, timeout: 15_000 });
+    await page
+      .locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]')
+      .click({ position: { x: 76, y: 35 }, timeout: 15_000 });
     await menu(page, "Insert", "Comment");
     // Insert the complete quote in one input event. A sheet refresh during
     // individual key presses can reset the caret in the comment editor.
@@ -465,7 +642,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     await page.getByRole("button", { name: "Comment", exact: true }).click({ timeout: 15_000 });
     await saved(page, 20_000);
     const card = page.locator('[id^="PANEL-"], [id^="CELL-"]').filter({ hasText: comment, visible: true }).first();
-    if (!await card.isVisible()) await menu(page, "View", "Comments");
+    if (!(await card.isVisible())) await menu(page, "View", "Comments");
     await card.getByText(comment, { exact: true }).click({ timeout: 15_000 });
     await card.getByRole("button", { name: "More options" }).first().click();
     await expect(page.getByTestId("office-comment-use-as-evidence").filter({ visible: true })).toHaveCount(1);
@@ -483,11 +660,17 @@ test("project references, traceable relationships, scoped follow-ups and revocat
 
     // An owner can grant a reader just the review document after project access has ended.
     const owner = (await admin("localization.preferences.get")).preferences;
-    await admin("localization.preferences.update", { changes: {
-      uiLocale: { value: "zh-CN", expectedVersion: owner.uiLocale.version },
-      formatLocale: { value: "zh-CN", expectedVersion: owner.formatLocale.version },
-    } });
-    const review = await admin("projects.project.report.generate", { projectId: delivery.id, format: "doc", title: "\u5ba2\u6237 A \u4ea4\u4ed8\u590d\u76d8" });
+    await admin("localization.preferences.update", {
+      changes: {
+        uiLocale: { value: "zh-CN", expectedVersion: owner.uiLocale.version },
+        formatLocale: { value: "zh-CN", expectedVersion: owner.formatLocale.version },
+      },
+    });
+    const review = await admin("projects.project.report.generate", {
+      projectId: delivery.id,
+      format: "doc",
+      title: "\u5ba2\u6237 A \u4ea4\u4ed8\u590d\u76d8",
+    });
     await page.goto(server.origin + "/#/projects/p/" + delivery.id + "?section=review");
     await page.reload();
     await page.getByRole("button", { name: "\u5ba1\u9605\u5e76\u5206\u4eab" }).click({ timeout: 15_000 });
@@ -527,7 +710,7 @@ test("project references, traceable relationships, scoped follow-ups and revocat
     const booking = page.locator(".cal-event-dialog");
     await expect(booking.locator(".cal-title-field")).toHaveValue(release.title);
     await expect(booking.locator(".ml-person")).toHaveCount(1);
-    const created = page.waitForResponse(response => response.url().endsWith("/capabilities/calendar.event.create"));
+    const created = page.waitForResponse((response) => response.url().endsWith("/capabilities/calendar.event.create"));
     await booking.getByRole("button", { name: "\u4fdd\u5b58", exact: true }).click();
     const meeting = await (await created).json();
     expect(meeting.calendar).toBe(release.scheduleId);

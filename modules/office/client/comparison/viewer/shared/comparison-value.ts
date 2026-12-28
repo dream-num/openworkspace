@@ -1,8 +1,5 @@
 import type { IUnitComparisonChange } from "../comparison-types.js";
-import {
-  defaultUnitComparisonViewerMessages,
-  type IUnitComparisonViewerMessages,
-} from "../i18n/messages.js";
+import { defaultUnitComparisonViewerMessages, type IUnitComparisonViewerMessages } from "../i18n/messages.js";
 
 /** Human-readable values shared by the comparison sidebar's change descriptions. */
 export function formatComparisonValue(
@@ -35,14 +32,9 @@ export function formatComparisonValue(
   const record = asRecord(value);
   if (record === undefined) return String(value);
   const primitive = [record.rgb, record.v, record.value, record.text].find(
-    (candidate) =>
-      typeof candidate === "string" ||
-      typeof candidate === "number" ||
-      typeof candidate === "boolean",
+    (candidate) => typeof candidate === "string" || typeof candidate === "number" || typeof candidate === "boolean",
   );
-  return primitive === undefined
-    ? messages.propertyCount(Object.keys(record).length)
-    : String(primitive);
+  return primitive === undefined ? messages.propertyCount(Object.keys(record).length) : String(primitive);
 }
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {

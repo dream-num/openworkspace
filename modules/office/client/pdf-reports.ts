@@ -1,8 +1,9 @@
-import type { PdfTexts } from "./pdf-texts";
 import { dark, serif, white, type Publication } from "./pdf-layout";
+import type { PdfTexts } from "./pdf-texts";
 
 export function uplands({ page }: Publication, { uplands: t }: PdfTexts) {
-  const green = "#104538", lime = "#d7ef35";
+  const green = "#104538",
+    lime = "#d7ef35";
   const a = page();
   a.rect(0, 0, 595, 253, green);
   a.rect(0, 253, 595, 12, lime);
@@ -30,7 +31,8 @@ export function uplands({ page }: Publication, { uplands: t }: PdfTexts) {
 }
 
 export function bluewater({ page }: Publication, { bluewater: t }: PdfTexts) {
-  const ink = "#06364b", mist = "#beece7";
+  const ink = "#06364b",
+    mist = "#beece7";
   const a = page(true);
   a.rect(0, 0, 842, 595, ink);
   a.photo("reef", 293, 0, 549, 595);
@@ -60,13 +62,19 @@ export function bluewater({ page }: Publication, { bluewater: t }: PdfTexts) {
 }
 
 export function hirebrief({ page }: Publication, { hirebrief: t }: PdfTexts) {
-  const ink = "#162745", sea = "#067c75", amber = "#ffba45";
+  const ink = "#162745",
+    sea = "#067c75",
+    amber = "#ffba45";
   const a = page();
   a.rect(0, 0, 595, 157, ink);
   a.text(t.series, 36, 29, 332, 13, white, true);
   a.text(t.quarter, 478, 29, 91, 13, white, true);
   a.text(t.title, 33, 68, 529, 46, white, true);
-  const kpis = [["6", t.open], [t.days, t.time], ["80%", t.acceptance]];
+  const kpis = [
+    ["6", t.open],
+    [t.days, t.time],
+    ["80%", t.acceptance],
+  ];
   kpis.forEach(([value, label], i) => {
     const x = 35 + i * 179;
     a.rect(x, 180, 166, 101, "#def4ee");
@@ -75,14 +83,20 @@ export function hirebrief({ page }: Publication, { hirebrief: t }: PdfTexts) {
   });
   a.text(t.funnel, 35, 319, 379, 23, ink, true);
   a.text(t.counts, 426, 329, 141, 11, ink, true);
-  const stages = [[t.applied, 160], [t.screened, 84], [t.interviews, 40], [t.offered, 10], [t.hired, 8]] as const;
+  const stages = [
+    [t.applied, 160],
+    [t.screened, 84],
+    [t.interviews, 40],
+    [t.offered, 10],
+    [t.hired, 8],
+  ] as const;
   stages.forEach(([label, n], i) => {
     const y = 383 + 49 * i;
     a.text(label, 35, y, 110, 14, ink);
     a.rect(156, y, 256, 20, "#eef1f3");
     a.rect(156, y, n * 1.6, 20, i === 4 ? amber : sea);
     a.text(String(n), 435, y, 48, 14, ink, true);
-    a.text(`${Math.round(n / 160 * 1000) / 10}%`, 501, y, 69, 14, ink);
+    a.text(`${Math.round((n / 160) * 1000) / 10}%`, 501, y, 69, 14, ink);
   });
   a.rect(35, 645, 526, 2, ink);
   a.text(t.action, 35, 681, 521, 19, sea, true);
@@ -90,7 +104,8 @@ export function hirebrief({ page }: Publication, { hirebrief: t }: PdfTexts) {
 }
 
 export function quarterly({ page }: Publication, { quarterly: t }: PdfTexts) {
-  const lake = "#1153b2", sky = "#dff2fb";
+  const lake = "#1153b2",
+    sky = "#dff2fb";
   const a = page(true);
   a.rect(0, 0, 842, 595, sky);
   a.photo("wind", 441, 0, 401, 595);
@@ -111,14 +126,17 @@ export function quarterly({ page }: Publication, { quarterly: t }: PdfTexts) {
   rows.forEach((row, i) => {
     const y = 201 + i * 48;
     b.rect(35, y, 771, 47, i === 0 ? lake : i === 4 ? sky : "#f4f7fa");
-    row.forEach((value, j) => b.text(value, [49, 389, 531, 680][j], y + 13, j ? 116 : 314, 16, i ? dark : white, i === 4 || !i));
+    row.forEach((value, j) =>
+      b.text(value, [49, 389, 531, 680][j], y + 13, j ? 116 : 314, 16, i ? dark : white, i === 4 || !i),
+    );
   });
   b.text(t.outlook, 35, 491, 215, 21, lake, true);
   b.paragraph(t.plan, 264, 489, 527, 16);
 }
 
 export function milestones({ page }: Publication, { milestones: t }: PdfTexts) {
-  const midnight = "#0f3858", coral = "#b6432f";
+  const midnight = "#0f3858",
+    coral = "#b6432f";
   const a = page();
   a.rect(0, 0, 595, 842, "#fff7e9");
   a.text(t.series, 32, 32, 526, 13, coral, true);

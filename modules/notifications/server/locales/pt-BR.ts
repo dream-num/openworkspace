@@ -1,18 +1,23 @@
 export default {
-  "notifications.digest.account": "{count, plural, one {# item informativo ou recolhido reunido} other {# itens informativos ou recolhidos reunidos}}.",
-  "notifications.notice.delivery.upgrade": "Envio interrompido após a atualização. Não foi possível verificar a lista original. Confira quem já recebeu o aviso antes de reenviar.",
+  "notifications.digest.account":
+    "{count, plural, one {# item informativo ou recolhido reunido} other {# itens informativos ou recolhidos reunidos}}.",
+  "notifications.notice.delivery.upgrade":
+    "Envio interrompido após a atualização. Não foi possível verificar a lista original. Confira quem já recebeu o aviso antes de reenviar.",
   "notifications.notice.delivery.audience": "Os destinatários mudaram. Revise o aviso novamente.",
   "notifications.notice.delivery.author": "O autor não pode mais enviar avisos.",
   "notifications.notice.delivery.cancelled": "O envio foi cancelado.",
-  "notifications.notice.delivery.stopped": "Envio interrompido. Confira as permissões e o aviso antes de tentar novamente.",
+  "notifications.notice.delivery.stopped":
+    "Envio interrompido. Confira as permissões e o aviso antes de tentar novamente.",
   "notifications.request.review": "{who} solicitou a análise das alterações em “{name}”",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Transferido: {title}",
   "notifications.call.missed": "Chamada perdida de {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor} está ligando para você",
-  "notifications.chat.title": "{reason, select, direct {{actor} enviou uma mensagem para você} mention {{actor} mencionou você no chat} thread {{actor} respondeu em uma conversa que você acompanha} other {{actor} publicou uma mensagem}}",
-  "notifications.chat.unnamed": "{reason, select, direct {Nova mensagem direta} mention {Você foi mencionado no chat} thread {Nova resposta em uma conversa que você acompanha} other {Nova mensagem no chat}}",
+  "notifications.chat.title":
+    "{reason, select, direct {{actor} enviou uma mensagem para você} mention {{actor} mencionou você no chat} thread {{actor} respondeu em uma conversa que você acompanha} other {{actor} publicou uma mensagem}}",
+  "notifications.chat.unnamed":
+    "{reason, select, direct {Nova mensagem direta} mention {Você foi mencionado no chat} thread {Nova resposta em uma conversa que você acompanha} other {Nova mensagem no chat}}",
   "notifications.commentAdded": "{actor} comentou em um arquivo que você acompanha",
   "notifications.commentReply": "{actor} respondeu ao seu comentário",
   "notifications.delegateNeedsAccess": "Escolha um colega com permissão para tratar deste item.",
@@ -21,24 +26,33 @@ export default {
   "notifications.documentEdited": "{actor} editou um arquivo que você acompanha",
   "notifications.fileShared": "{actor} compartilhou um arquivo ou uma pasta com você",
   "notifications.labelCount": "{label} ({count, number})",
-  "notifications.mail.footer": "Você recebeu este e-mail conforme as configurações do espaço de trabalho. Altere suas preferências em Notificações.",
+  "notifications.mail.footer":
+    "Você recebeu este e-mail conforme as configurações do espaço de trabalho. Altere suas preferências em Notificações.",
   "notifications.mail.open": "Abrir: {link}",
-  "notifications.mention.hidden": "Você ainda não pode abrir o conteúdo da menção. Peça a {actor} que o compartilhe com você.",
-  "notifications.mention.title": "{where, select, comment {{actor} mencionou você em um comentário} message {{actor} mencionou você em uma mensagem} todo {{actor} mencionou você em uma tarefa} other {{actor} mencionou você}}",
+  "notifications.mention.hidden":
+    "Você ainda não pode abrir o conteúdo da menção. Peça a {actor} que o compartilhe com você.",
+  "notifications.mention.title":
+    "{where, select, comment {{actor} mencionou você em um comentário} message {{actor} mencionou você em uma mensagem} todo {{actor} mencionou você em uma tarefa} other {{actor} mencionou você}}",
   "notifications.notice.body": "{text}",
   "notifications.notice.title": "{organization}: {title}",
-  "notifications.outbound.problem.address": "Falta o endereço do remetente. Verifique um domínio da organização ou configure o remetente.",
+  "notifications.outbound.problem.address":
+    "Falta o endereço do remetente. Verifique um domínio da organização ou configure o remetente.",
   "notifications.outbound.problem.host": "O host do relay SMTP não foi definido.",
   "notifications.outbound.problem.notReady": "O servidor de e-mail da organização não está pronto.",
-  "notifications.outbound.problem.off": "Nenhum método de envio escolhido. Selecione o servidor de e-mail da organização ou um relay SMTP.",
+  "notifications.outbound.problem.off":
+    "Nenhum método de envio escolhido. Selecione o servidor de e-mail da organização ou um relay SMTP.",
   "notifications.outbound.problem.password": "A senha do relay SMTP não foi definida.",
   "notifications.outbound.problem.tls": "Sem TLS, só é possível acessar um relay local. Escolha STARTTLS ou TLS.",
-  "notifications.outbound.problem.unavailable": "Nenhum app oferece um servidor de e-mail próprio para a organização. Escolha um relay SMTP.",
+  "notifications.outbound.problem.unavailable":
+    "Nenhum app oferece um servidor de e-mail próprio para a organização. Escolha um relay SMTP.",
   "notifications.outbound.test.subject": "Mensagem de teste de {organization}",
-  "notifications.outbound.test.text": "Esta mensagem verifica o envio de e-mails do espaço de trabalho de {organization}. Foi enviada de {from} {route, select, server {pelo servidor de e-mail da organização} other {pelo relay SMTP {host}}}.\n\nSe você a recebeu, convites, notificações por e-mail e avisos chegarão da mesma forma. Não é necessário fazer mais nada.",
+  "notifications.outbound.test.text":
+    "Esta mensagem verifica o envio de e-mails do espaço de trabalho de {organization}. Foi enviada de {from} {route, select, server {pelo servidor de e-mail da organização} other {pelo relay SMTP {host}}}.\n\nSe você a recebeu, convites, notificações por e-mail e avisos chegarão da mesma forma. Não é necessário fazer mais nada.",
   "notifications.request.about": "{text}",
-  "notifications.request.asked": "{kind, select, confirmation {{who} pede que você confirme uma ação} access {{named, select, yes {{who} solicita acesso a {name}} other {{who} solicita acesso a um arquivo}}} grant {{who} solicita uma permissão} exception {{who} solicita uma exceção a uma regra} other {{who} pede que você tome uma decisão}}",
-  "notifications.request.ended": "{state, select, approved {{kind, select, access {{named, select, yes {Agora você tem acesso a {name}} other {Sua solicitação de acesso foi aprovada}}} other {Sua solicitação foi aprovada}}} declined {Sua solicitação foi recusada} lapsed {Sua solicitação expirou porque ninguém decidiu a tempo} cancelled {Sua solicitação foi retirada} other {Sua solicitação foi encerrada}}",
+  "notifications.request.asked":
+    "{kind, select, confirmation {{who} pede que você confirme uma ação} access {{named, select, yes {{who} solicita acesso a {name}} other {{who} solicita acesso a um arquivo}}} grant {{who} solicita uma permissão} exception {{who} solicita uma exceção a uma regra} other {{who} pede que você tome uma decisão}}",
+  "notifications.request.ended":
+    "{state, select, approved {{kind, select, access {{named, select, yes {Agora você tem acesso a {name}} other {Sua solicitação de acesso foi aprovada}}} other {Sua solicitação foi aprovada}}} declined {Sua solicitação foi recusada} lapsed {Sua solicitação expirou porque ninguém decidiu a tempo} cancelled {Sua solicitação foi retirada} other {Sua solicitação foi encerrada}}",
   "notifications.request.reason": "Motivo: {text}",
   "notifications.someone": "Alguém",
   "notifications.test.body": "Enviada às {time}. Se você está vendo esta notificação, o dispositivo está configurado.",
@@ -49,5 +63,6 @@ export default {
   "notifications.attention.reason.delegatedWith": "Você está substituindo um colega ausente. {reason}",
   "notifications.attention.reason.handedOver": "Transferido por {person}.",
   "notifications.attention.reason.handedOverNote": "Transferido por {person}: {note}",
-  "notifications.attention.reason.escalated": "Ninguém cuidou disso em {minutes, plural, one {# minuto} other {# minutos}}.",
+  "notifications.attention.reason.escalated":
+    "Ninguém cuidou disso em {minutes, plural, one {# minuto} other {# minutos}}.",
 };

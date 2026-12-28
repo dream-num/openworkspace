@@ -72,7 +72,10 @@ interface GraphCreatedEvent {
   iCalUId?: string;
 }
 
-function classifyMicrosoftShowAs(showAs: string | undefined, categories: readonly string[] | undefined): ExternalBusyKind | undefined {
+function classifyMicrosoftShowAs(
+  showAs: string | undefined,
+  categories: readonly string[] | undefined,
+): ExternalBusyKind | undefined {
   const status = (showAs ?? "busy").toLowerCase();
   if (status === "free" || status === "workingelsewhere" || status === "unknown") return undefined;
   if (status === "oof") return "out_of_office";
@@ -106,9 +109,13 @@ export function microsoftCalendarProvider(
   const tokenOf = (ctx: CalendarProviderContext) => {
     const token = ctx.credential?.accessToken?.trim();
     if (!token) {
-      throw new WorkspaceError("precondition_failed", "Microsoft 365 calendar account has no access token configured.", {
-        detail: { reconnect: true, provider: "microsoft" },
-      });
+      throw new WorkspaceError(
+        "precondition_failed",
+        "Microsoft 365 calendar account has no access token configured.",
+        {
+          detail: { reconnect: true, provider: "microsoft" },
+        },
+      );
     }
     return token;
   };
@@ -134,7 +141,9 @@ export function microsoftCalendarProvider(
       });
     } catch (error) {
       if (error instanceof WorkspaceError) throw error;
-      throw new WorkspaceError("unavailable", `Microsoft 365 did not answer: ${(error as Error).message}`, { retryable: true });
+      throw new WorkspaceError("unavailable", `Microsoft 365 did not answer: ${(error as Error).message}`, {
+        retryable: true,
+      });
     }
     if (response.status >= 300 && response.status < 400) {
       await response.body?.cancel().catch(() => undefined);
@@ -142,25 +151,42 @@ export function microsoftCalendarProvider(
     }
     if (response.status === 401) {
       await response.body?.cancel().catch(() => undefined);
-      throw new WorkspaceError("precondition_failed", "Microsoft 365 rejected the account credential; reconnect required.", {
-        detail: { reconnect: true, provider: "microsoft", status: 401 },
-      });
+      throw new WorkspaceError(
+        "precondition_failed",
+        "Microsoft 365 rejected the account credential; reconnect required.",
+        {
+          detail: { reconnect: true, provider: "microsoft", status: 401 },
+        },
+      );
     }
     if (response.status === 403) {
-      const body = await readBoundedResponseJson<{ error?: { message?: string } }>(response, Math.min(maxBytes, 64 * 1024), "Microsoft 365")
-        .catch(() => ({} as { error?: { message?: string } }));
-      throw new WorkspaceError("forbidden", `Microsoft 365 refused the calendar request: ${body.error?.message ?? "403"}.`);
+      const body = await readBoundedResponseJson<{ error?: { message?: string } }>(
+        response,
+        Math.min(maxBytes, 64 * 1024),
+        "Microsoft 365",
+      ).catch(() => ({}) as { error?: { message?: string } });
+      throw new WorkspaceError(
+        "forbidden",
+        `Microsoft 365 refused the calendar request: ${body.error?.message ?? "403"}.`,
+      );
     }
     if (response.status === 404) {
       await response.body?.cancel().catch(() => undefined);
       throw new WorkspaceError("not_found", "Microsoft 365 calendar endpoint was not found.");
     }
     if (!response.ok) {
-      const body = await readBoundedResponseJson<{ error?: { message?: string } }>(response, Math.min(maxBytes, 64 * 1024), "Microsoft 365")
-        .catch(() => ({} as { error?: { message?: string } }));
-      throw new WorkspaceError("unavailable", `Microsoft 365 answered ${response.status}: ${body.error?.message ?? "error"}.`, {
-        retryable: response.status >= 500 || response.status === 429,
-      });
+      const body = await readBoundedResponseJson<{ error?: { message?: string } }>(
+        response,
+        Math.min(maxBytes, 64 * 1024),
+        "Microsoft 365",
+      ).catch(() => ({}) as { error?: { message?: string } });
+      throw new WorkspaceError(
+        "unavailable",
+        `Microsoft 365 answered ${response.status}: ${body.error?.message ?? "error"}.`,
+        {
+          retryable: response.status >= 500 || response.status === 429,
+        },
+      );
     }
     if (response.status === 204) return {} as T;
     return readBoundedResponseJson<T>(response, maxBytes, "Microsoft 365");
@@ -179,7 +205,10 @@ export function microsoftCalendarProvider(
       }
     },
 
-    async fetchFreeBusy(ctx: CalendarProviderContext, range: { from: number; to: number }): Promise<CalendarBusySpan[]> {
+    async fetchFreeBusy(
+      ctx: CalendarProviderContext,
+      range: { from: number; to: number },
+    ): Promise<CalendarBusySpan[]> {
       const scheduleTarget = ctx.accountLabel.trim() || "me";
       const answer = await graph<GraphGetScheduleResponse>(ctx, "/v1.0/me/calendar/getSchedule", {
         method: "POST",
@@ -209,18 +238,19 @@ export function microsoftCalendarProvider(
       return normalizeBusySpans(spans, range);
     },
 
-    async listWindowBusy(ctx: CalendarProviderContext, range: { from: number; to: number }): Promise<CalendarBusySpan[]> {
+    async listWindowBusy(
+      ctx: CalendarProviderContext,
+      range: { from: number; to: number },
+    ): Promise<CalendarBusySpan[]> {
       const params = new URLSearchParams({
         startDateTime: new Date(range.from).toISOString(),
         endDateTime: new Date(range.to).toISOString(),
         $select: "start,end,showAs,isCancelled,categories",
       });
       try {
-        const answer = await graph<GraphCalendarViewResponse>(
-          ctx,
-          `/v1.0/me/calendarView?${params.toString()}`,
-          { headers: { prefer: 'outlook.timezone="UTC"' } },
-        );
+        const answer = await graph<GraphCalendarViewResponse>(ctx, `/v1.0/me/calendarView?${params.toString()}`, {
+          headers: { prefer: 'outlook.timezone="UTC"' },
+        });
         const spans: CalendarBusySpan[] = [];
         for (const item of answer.value ?? []) {
           if (item.isCancelled) continue;

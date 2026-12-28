@@ -29,7 +29,8 @@ export default {
   "mail.add.close": "關閉",
   "mail.add.delegated": "在 Gmail 中委派給你的郵箱",
   "mail.add.delegatedAddress": "受委派的郵箱",
-  "mail.add.delegatedHint": "Gmail 會確認郵箱擁有者是否已將郵箱委派給你，以及你是否已接受。你可以按 Gmail 的委派權限閱讀、傳送和刪除電郵。你傳送的電郵會顯示你為寄件人。",
+  "mail.add.delegatedHint":
+    "Gmail 會確認郵箱擁有者是否已將郵箱委派給你，以及你是否已接受。你可以按 Gmail 的委派權限閱讀、傳送和刪除電郵。你傳送的電郵會顯示你為寄件人。",
   "mail.add.detectedProvider": "偵測到 {provider}",
   "mail.add.finding": "正在搜尋共用郵箱…",
   "mail.add.found": "你可開啟的共用郵箱",
@@ -87,7 +88,8 @@ export default {
   "mail.admin.aliases.title": "郵箱別名",
   "mail.admin.allDepartments": "所有可見部門",
   "mail.admin.alreadyMember": "此人已是郵箱成員。請在成員清單中編輯其權限。",
-  "mail.admin.appleGuide": "請同時允許 {imap} 和 {smtp}。在「郵件」選擇「其他電郵服務 (IMAP)」，再選擇 iCloud Mail，並輸入應用程式專用密碼。",
+  "mail.admin.appleGuide":
+    "請同時允許 {imap} 和 {smtp}。在「郵件」選擇「其他電郵服務 (IMAP)」，再選擇 iCloud Mail，並輸入應用程式專用密碼。",
   "mail.admin.askForDomain": "請網域管理員加入網域並提供 TXT 記錄。",
   "mail.admin.check.domains": "只限示範網域",
   "mail.admin.check.outside": "拒絕寄往其他網域的電郵",
@@ -100,7 +102,8 @@ export default {
   "mail.admin.chooseSender": "選擇服務帳戶",
   "mail.admin.connect": "連接現有的電郵伺服器",
   "mail.admin.connected": "已連線",
-  "mail.admin.connected.hint": "成員在 Gmail、Microsoft 365 或可透過 IMAP 和 SMTP 存取的伺服器上已有的郵箱。請在下方設定機構的應用程式及允許的伺服器。",
+  "mail.admin.connected.hint":
+    "成員在 Gmail、Microsoft 365 或可透過 IMAP 和 SMTP 存取的伺服器上已有的郵箱。請在下方設定機構的應用程式及允許的伺服器。",
   "mail.admin.connected.title": "成員自行連接的郵箱",
   "mail.admin.connectedMailboxes": "已連接的郵箱",
   "mail.admin.connectHint": "機構現時運行的執行個體，可透過 HTTPS 存取。",
@@ -127,9 +130,11 @@ export default {
   "mail.admin.deliverability.mailHostPlaceholder": "mail.example.com",
   "mail.admin.deliverability.outboundIp": "外寄 IP（非必填）",
   "mail.admin.deliverability.outboundIpPlaceholder": "198.51.101.25",
-  "mail.admin.deliverability.preflightNote": "DNS 有 {count, number} 個項目待檢查。請在收件人的收件箱確認電郵是否送達。",
+  "mail.admin.deliverability.preflightNote":
+    "DNS 有 {count, number} 個項目待檢查。請在收件人的收件箱確認電郵是否送達。",
   "mail.admin.deliverability.recommended": "建議",
-  "mail.admin.deliverability.recordsHint": "複製這些記錄並貼到 DNS 服務供應商的設定中，待更改完全生效後再執行即時 DNS 檢查。",
+  "mail.admin.deliverability.recordsHint":
+    "複製這些記錄並貼到 DNS 服務供應商的設定中，待更改完全生效後再執行即時 DNS 檢查。",
   "mail.admin.deliverability.recordsTable": "預期的 DNS 記錄",
   "mail.admin.deliverability.recordsTitle": "要發佈的 DNS 記錄",
   "mail.admin.deliverability.refreshRecords": "顯示預期記錄",
@@ -154,7 +159,8 @@ export default {
   "mail.admin.delivery.before": "傳送截止日期",
   "mail.admin.delivery.find": "搜尋",
   "mail.admin.delivery.from": "寄件人",
-  "mail.admin.delivery.hint": "查看從機構電郵伺服器傳送的電郵對每位收件人的傳送結果。搜尋會記入審核紀錄，不會保留主旨或內文。",
+  "mail.admin.delivery.hint":
+    "查看從機構電郵伺服器傳送的電郵對每位收件人的傳送結果。搜尋會記入審核紀錄，不會保留主旨或內文。",
   "mail.admin.delivery.kept": "傳送紀錄會保留 {days} 天（見下方的 mail.delivery.retentionDays）。",
   "mail.admin.delivery.messageId": "Message-ID",
   "mail.admin.delivery.nothing": "找不到符合條件的已傳送電郵。",
@@ -167,7 +173,8 @@ export default {
   "mail.admin.delivery.updated": "上次更改",
   "mail.admin.department": "按部門篩選",
   "mail.admin.domainAdd": "在「帳戶 › 網域」加入網域，然後複製 TXT 記錄。",
-  "mail.admin.domainRoute": "將已驗證的網域加入電郵伺服器，並按伺服器的 MX 設定指示操作。單是驗證擁有權並不會設定電郵路由。",
+  "mail.admin.domainRoute":
+    "將已驗證的網域加入電郵伺服器，並按伺服器的 MX 設定指示操作。單是驗證擁有權並不會設定電郵路由。",
   "mail.admin.domains": "網域",
   "mail.admin.domainsHint": "伺服器託管的電郵網域。",
   "mail.admin.domainUnverified": "未驗證",
@@ -204,7 +211,8 @@ export default {
   "mail.admin.googleGuide": "設定 Google OAuth 用戶端，並註冊下方的回調網址。成員隨後即可使用 Google 登入。",
   "mail.admin.imapServers": "允許的 IMAP 及 SMTP 伺服器：{servers}",
   "mail.admin.imapSettings": "iCloud 及其他 IMAP 帳戶",
-  "mail.admin.importScopes": "如要匯入舊電郵，請在 Google 應用程式允許 {google}，或在 Microsoft Entra 允許委派權限 {microsoft} 及離線存取。",
+  "mail.admin.importScopes":
+    "如要匯入舊電郵，請在 Google 應用程式允許 {google}，或在 Microsoft Entra 允許委派權限 {microsoft} 及離線存取。",
   "mail.admin.incomplete": "設定未完成",
   "mail.admin.lead": "機構的電郵伺服器採用 Open Workspace 原生電郵服務，只供工作區伺服器存取。",
   "mail.admin.loading": "正在載入…",
@@ -287,7 +295,8 @@ export default {
   "mail.admin.security.action.reject": "拒收電郵",
   "mail.admin.security.action.spam": "傳遞至「垃圾郵件」",
   "mail.admin.security.blockExecutables": "封鎖可執行附件（.exe、.bat、.vbs）",
-  "mail.admin.security.hint": "設定垃圾郵件篩選、封鎖受感染附件、附件大小上限（預設寄件 25 MB、收件 50 MB），以及每封外寄電郵都必須附加的法律聲明。",
+  "mail.admin.security.hint":
+    "設定垃圾郵件篩選、封鎖受感染附件、附件大小上限（預設寄件 25 MB、收件 50 MB），以及每封外寄電郵都必須附加的法律聲明。",
   "mail.admin.security.legalHint": "伺服器會自動附加至純文字和 HTML 外寄電郵的末尾，寄件者無法移除。",
   "mail.admin.security.legalPlaceholder": "附加至所有外寄電郵末尾的保密聲明…",
   "mail.admin.security.legalSignature": "強制附加法律聲明",
@@ -315,8 +324,10 @@ export default {
   "mail.admin.sharedHint": "成員可使用自己的帳戶開啟 support@ 等郵箱。閱讀電郵、以該地址發信及管理成員的權限分別授予。",
   "mail.admin.sharedName": "名稱",
   "mail.admin.startTest": "開始本機測試",
-  "mail.admin.startTestHint": "在此電腦上以 Alice 和 Bob 測試示範網域 openworkspace.test 的電郵。電郵不會傳送至互聯網。",
-  "mail.admin.startTestThen": "在執行工作區的電腦上開啟終端機執行此指令，然後重新啟動工作區。再次執行會保留現有帳戶和電郵。",
+  "mail.admin.startTestHint":
+    "在此電腦上以 Alice 和 Bob 測試示範網域 openworkspace.test 的電郵。電郵不會傳送至互聯網。",
+  "mail.admin.startTestThen":
+    "在執行工作區的電腦上開啟終端機執行此指令，然後重新啟動工作區。再次執行會保留現有帳戶和電郵。",
   "mail.admin.state": "狀態",
   "mail.admin.successorMailbox": "接任人的郵箱",
   "mail.admin.tabs.delivery": "傳遞",
@@ -503,7 +514,8 @@ export default {
   "mail.compose.linkPlaceholder": "https://example.com",
   "mail.compose.linkText": "顯示文字",
   "mail.compose.linkUrl": "網址或電郵地址",
-  "mail.compose.localTestWarning": "此測試郵箱只限於 openworkspace.test 內傳送電郵。如未連接正式電郵伺服器、外寄 SMTP 閘道或個人郵箱，外部地址（{addresses}）將被拒絕。",
+  "mail.compose.localTestWarning":
+    "此測試郵箱只限於 openworkspace.test 內傳送電郵。如未連接正式電郵伺服器、外寄 SMTP 閘道或個人郵箱，外部地址（{addresses}）將被拒絕。",
   "mail.compose.minimize": "縮小",
   "mail.compose.notSaved": "未儲存草稿：{reason}",
   "mail.compose.numberedList": "編號清單",
@@ -572,7 +584,8 @@ export default {
   "mail.desk.sample.notesText": "星期二的會議紀錄已整理好，有沒有遺漏？",
   "mail.desk.sample.offer": "關於報價的兩條問題",
   "mail.desk.sample.offerFrom": "Globex 採購部",
-  "mail.desk.sample.offerText": "多謝你的報價。整體沒有問題，尚有兩點有待確認。\n款項是分兩期支付，還是交貨後一次付清？另外，能否在 2 月 20 日前交貨？\n請在星期一前回覆，以便我們批核。",
+  "mail.desk.sample.offerText":
+    "多謝你的報價。整體沒有問題，尚有兩點有待確認。\n款項是分兩期支付，還是交貨後一次付清？另外，能否在 2 月 20 日前交貨？\n請在星期一前回覆，以便我們批核。",
   "mail.desk.send": "傳送回覆",
   "mail.desk.sent": "已回覆 {name}",
   "mail.desk.text": "電郵內容",
@@ -613,12 +626,17 @@ export default {
   "mail.import.credential": "專用密碼或權杖",
   "mail.import.customImap": "其他 IMAP 伺服器",
   "mail.import.cutover": "改用此伺服器接收電郵",
-  "mail.import.cutover.delivery": "從獨立的外部郵箱傳送一封電郵，再從網頁版郵件回覆。確認雙方都能收到電郵，比對兩個郵箱各資料夾的電郵數目，並抽查附件。",
+  "mail.import.cutover.delivery":
+    "從獨立的外部郵箱傳送一封電郵，再從網頁版郵件回覆。確認雙方都能收到電郵，比對兩個郵箱各資料夾的電郵數目，並抽查附件。",
   "mail.import.cutover.end": "確認舊伺服器已停止收信且雙向收發正常後，選擇「結束匯入」清除工作副本和匯入專用的憑證。",
-  "mail.import.cutover.preflight": "檢查電郵主機名稱、固定公用 IP、反向 DNS (PTR)、TLS 憑證、SPF、DKIM 和 DMARC。測試 SMTP 收件連接埠 25，再測試寄件連接埠 25 或已設定的驗證式中繼服務。",
-  "mail.import.cutover.sample": "執行匯入後，在網頁版郵件抽查幾封電郵，檢查附件、資料夾和標記。切換傳遞路由前，請先處理失敗項目。",
-  "mail.import.cutover.switch": "將網域的 MX 指向已驗證的電郵主機名稱，並讓舊伺服器繼續收信。重複選擇「再次執行」，直至匯入時沒有複製任何新電郵，亦沒有未解決的失敗項目。",
-  "mail.import.cutover.ttl": "記下目前 MX 記錄的目標、優先次序和 TTL。在 DNS 供應商處調低 TTL，然後等候原本的 TTL 到期。",
+  "mail.import.cutover.preflight":
+    "檢查電郵主機名稱、固定公用 IP、反向 DNS (PTR)、TLS 憑證、SPF、DKIM 和 DMARC。測試 SMTP 收件連接埠 25，再測試寄件連接埠 25 或已設定的驗證式中繼服務。",
+  "mail.import.cutover.sample":
+    "執行匯入後，在網頁版郵件抽查幾封電郵，檢查附件、資料夾和標記。切換傳遞路由前，請先處理失敗項目。",
+  "mail.import.cutover.switch":
+    "將網域的 MX 指向已驗證的電郵主機名稱，並讓舊伺服器繼續收信。重複選擇「再次執行」，直至匯入時沒有複製任何新電郵，亦沒有未解決的失敗項目。",
+  "mail.import.cutover.ttl":
+    "記下目前 MX 記錄的目標、優先次序和 TTL。在 DNS 供應商處調低 TTL，然後等候原本的 TTL 到期。",
   "mail.import.end": "結束匯入",
   "mail.import.erase": "清除工作副本並結束",
   "mail.import.eraseHelp": "結束匯入會清除私人工作副本和檢查點。兩個郵箱內的電郵都會保留。",
@@ -702,14 +720,16 @@ export default {
   "mail.import.wizard.csvApply": "載入 CSV 資料行",
   "mail.import.wizard.csvEmpty": "CSV 中找不到有效的郵箱對應資料行。",
   "mail.import.wizard.csvFile": "CSV 檔案",
-  "mail.import.wizard.csvHelp": "每個郵箱一行，格式為 sourceAddress,targetAddress[,sourceUser[,password]]。每項工作最多 100 個郵箱。",
+  "mail.import.wizard.csvHelp":
+    "每個郵箱一行，格式為 sourceAddress,targetAddress[,sourceUser[,password]]。每項工作最多 100 個郵箱。",
   "mail.import.wizard.csvLoaded": "已從 CSV 載入 {count, number} 項郵箱對應資料。",
   "mail.import.wizard.csvPaste": "貼上 CSV 資料行",
   "mail.import.wizard.csvPlaceholder": "source@legacy.example,alice@openworkspace.test",
   "mail.import.wizard.csvToggle": "上載或貼上 CSV 郵箱對應資料",
   "mail.import.wizard.folderMap": "資料夾對應（非必填）",
   "mail.import.wizard.folderMapPlaceholder": "OldProjects=Projects",
-  "mail.import.wizard.hint": "一次可從網頁版郵件或 IMAP 伺服器遷移最多 100 個郵箱，保留資料夾結構、略過重複電郵，並逐一追蹤每個郵箱的錯誤。",
+  "mail.import.wizard.hint":
+    "一次可從網頁版郵件或 IMAP 伺服器遷移最多 100 個郵箱，保留資料夾結構、略過重複電郵，並逐一追蹤每個郵箱的錯誤。",
   "mail.import.wizard.hostPlaceholder": "imap.example.com",
   "mail.import.wizard.jobName": "遷移名稱",
   "mail.import.wizard.jobNamePlaceholder": "第四季團隊電郵遷移",
@@ -874,7 +894,8 @@ export default {
   "mail.routing.groupSender": "以群組名義發信",
   "mail.routing.guide": "如何選擇範圍或請助理協助",
   "mail.routing.guideAgent": "在私人對話中，先請助理檢查此範圍。助理會使用你的帳戶權限。複製要求後不會自動傳送。",
-  "mail.routing.guideScope": "如要管理郵寄清單本身，請選擇「群組地址」。如要更改個人郵箱，請選擇「群組成員」、「部門」或「人員」。儲存前請先核對更改。",
+  "mail.routing.guideScope":
+    "如要管理郵寄清單本身，請選擇「群組地址」。如要更改個人郵箱，請選擇「群組成員」、「部門」或「人員」。儲存前請先核對更改。",
   "mail.routing.hint": "設定誰可收發外部電郵。群組地址有獨立規則，與成員的郵箱規則分開。",
   "mail.routing.inactive": "暫未啟用外部傳遞",
   "mail.routing.inbound": "收件規則",
@@ -916,7 +937,8 @@ export default {
   "mail.routing.replyGroup": "回覆群組",
   "mail.routing.replyHint": "系統會檢查原始電郵和收件者。主旨僅以 Re: 開頭並不足夠。",
   "mail.routing.replySender": "回覆寄件者",
-  "mail.routing.request": "@admin-group-mail 請檢查 {scope}（{target}）的外部電郵權限。說明誰可收發電郵、回覆會傳送給誰，以及適用哪些規則。請先列出建議的更改。不要更改設定或發送電郵。",
+  "mail.routing.request":
+    "@admin-group-mail 請檢查 {scope}（{target}）的外部電郵權限。說明誰可收發電郵、回覆會傳送給誰，以及適用哪些規則。請先列出建議的更改。不要更改設定或發送電郵。",
   "mail.routing.reset": "重設",
   "mail.routing.reviewUnavailable": "無法核實成員權限。請在群組目錄檢查存取權。",
   "mail.routing.save": "儲存變更",
@@ -947,7 +969,8 @@ export default {
   "mail.services.checkMx": "允許外部郵件。請檢查 MX 與投遞情形。",
   "mail.services.confirm": "移除 {domain} 的郵件服務？",
   "mail.services.cutover": "檢查收件服務",
-  "mail.services.cutoverHint": "先測試試用郵箱，保留原 MX 紀錄以便還原。在網域供應商變更 DNS 後再次檢查，並從外部地址寄信確認。",
+  "mail.services.cutoverHint":
+    "先測試試用郵箱，保留原 MX 紀錄以便還原。在網域供應商變更 DNS 後再次檢查，並從外部地址寄信確認。",
   "mail.services.disable": "停用",
   "mail.services.disabled": "已停用",
   "mail.services.discard": "捨棄草稿",
@@ -974,12 +997,15 @@ export default {
   "mail.services.scopeHint": "預設所有人可用。選取部門（含子部門）或成員即可限制存取。",
   "mail.services.scopeSend": "只變更組織預設值，部門與成員的例外規則仍適用。",
   "mail.services.sesApply": "使用 SES SMTP 端點",
-  "mail.services.sesHint": "請在 SES 驗證寄件網域與 DKIM，使用該區域的 SMTP 憑證。傳送至未驗證的地址前請申請正式環境存取權。",
-  "mail.services.sesReceive": "使用 Amazon SES Mail Manager 時，將傳入端點設為 MX 目標。先建立轉送至獨立 OWS 主機的規則，測試投遞後再變更 DNS。",
+  "mail.services.sesHint":
+    "請在 SES 驗證寄件網域與 DKIM，使用該區域的 SMTP 憑證。傳送至未驗證的地址前請申請正式環境存取權。",
+  "mail.services.sesReceive":
+    "使用 Amazon SES Mail Manager 時，將傳入端點設為 MX 目標。先建立轉送至獨立 OWS 主機的規則，測試投遞後再變更 DNS。",
   "mail.services.sesRegion": "Amazon SES 區域",
   "mail.services.setPrimary": "設為主要郵箱",
   "mail.services.target": "預期的 MX 主機",
-  "mail.services.totals": "受管理的服務 {services, number} · 代管帳戶 {native, number} · 已連接帳戶 {connected, number} · 共用郵箱 {shared, number} · 需重新連線 {reconnect, number}",
+  "mail.services.totals":
+    "受管理的服務 {services, number} · 代管帳戶 {native, number} · 已連接帳戶 {connected, number} · 共用郵箱 {shared, number} · 需重新連線 {reconnect, number}",
   "mail.services.unfinished": "設定尚未完成",
   "mail.setup.accepted": "SMTP 中繼服務已接收電郵。請查看 {to} 的收件箱。",
   "mail.setup.access": "允許電郵用戶端存取",
@@ -1013,7 +1039,8 @@ export default {
   "mail.setup.confirm": "機構預設設定",
   "mail.setup.connectServer": "分配地址前，請先連接 OWS 電郵服務並確認此網域由該服務託管。",
   "mail.setup.copyFailed": "請選取此值並手動複製。",
-  "mail.setup.cutover": "確認路由運作正常後，才可將閘道或電郵主機設為 MX 目標。請保留現有的寄件者記錄，並合併寄件服務供應商要求的更改。",
+  "mail.setup.cutover":
+    "確認路由運作正常後，才可將閘道或電郵主機設為 MX 目標。請保留現有的寄件者記錄，並合併寄件服務供應商要求的更改。",
   "mail.setup.defaults": "向員工推薦郵箱",
   "mail.setup.direct": "直接接收",
   "mail.setup.directHelp": "OWS 會接收來自互聯網的電郵。請先檢查垃圾郵件及惡意軟件防護設定。",
@@ -1032,21 +1059,24 @@ export default {
   "mail.setup.employee.relay": "從 OWS 發信。請在原有收件箱查看寄到此網域的電郵。",
   "mail.setup.employee.signIn": "使用公司帳戶登入並授予存取權。",
   "mail.setup.enable": "為有需要的員工啟用 IMAP 及 SMTP。",
-  "mail.setup.example": "請將範例主機換成你的服務地址。只將所需的設定套用至 OWS 電郵服務，然後重新啟動該服務並檢查日誌。",
+  "mail.setup.example":
+    "請將範例主機換成你的服務地址。只將所需的設定套用至 OWS 電郵服務，然後重新啟動該服務並檢查日誌。",
   "mail.setup.exceptions": "檢查例外設定",
   "mail.setup.existing": "連接現有郵箱",
   "mail.setup.existingHint": "電郵仍由你的服務供應商接收。員工在 OWS 閱讀和傳送電郵。",
   "mail.setup.expectedMx": "預期的 MX 主機（非必填）",
   "mail.setup.explain": "「{title}」說明",
   "mail.setup.failing": "上次傳遞失敗",
-  "mail.setup.failMode": "如果 Rspamd 無法使用，closed 會傳回暫時性 SMTP 錯誤，以便重試。預設值 open 則會在沒有掃描結果的情況下繼續傳送。",
+  "mail.setup.failMode":
+    "如果 Rspamd 無法使用，closed 會傳回暫時性 SMTP 錯誤，以便重試。預設值 open 則會在沒有掃描結果的情況下繼續傳送。",
   "mail.setup.finish": "返回概覽",
   "mail.setup.flow": "電郵流程",
   "mail.setup.forward": "將已接收的電郵轉寄至 OWS",
   "mail.setup.forwardHint": "請使用 OWS 專用的 SMTP 主機。轉寄至公開的 MX 主機可能引致循環轉寄。",
   "mail.setup.fromHint": "留空即可保留各寄件人的地址。如指定固定地址，所有透過中繼服務傳送的電郵都會使用該地址。",
   "mail.setup.gateway": "使用保安閘道",
-  "mail.setup.gatewayHelp": "閘道會先篩選電郵，再轉寄至 OWS，例如 Amazon SES Mail Manager 和 Proofpoint Email Protection。",
+  "mail.setup.gatewayHelp":
+    "閘道會先篩選電郵，再轉寄至 OWS，例如 Amazon SES Mail Manager 和 Proofpoint Email Protection。",
   "mail.setup.gatewayHost": "閘道 MX 主機",
   "mail.setup.heading.connect": "你的電郵由哪項服務託管？",
   "mail.setup.heading.domain": "設定網域並分配郵箱",
@@ -1058,7 +1088,8 @@ export default {
   "mail.setup.hosted": "由 OWS 託管郵箱",
   "mail.setup.hostedHint": "分配郵箱，並選擇收信方式及透過 SMTP 發信的方式。",
   "mail.setup.identity": "授權通知寄件者",
-  "mail.setup.identityHint": "如使用獨立的 SMTP 中繼服務，請驗證寄件者地址或網域，並取得連線資料。如使用 OWS 電郵伺服器，請跳過此步驟。",
+  "mail.setup.identityHint":
+    "如使用獨立的 SMTP 中繼服務，請驗證寄件者地址或網域，並取得連線資料。如使用 OWS 電郵伺服器，請跳過此步驟。",
   "mail.setup.imapExample": "imap.example.com",
   "mail.setup.imapSettings": "IMAP 及 SMTP 設定",
   "mail.setup.ingress": "SMTP 監聽器",
@@ -1112,9 +1143,11 @@ export default {
   "mail.setup.register": "註冊 OAuth 應用程式，加入下方的重新導向 URI，並授予所需的電郵權限。",
   "mail.setup.relay": "使用 SMTP 中繼服務",
   "mail.setup.relayDelivery": "透過 SMTP 中繼服務傳送",
-  "mail.setup.relayDeliveryHint": "此選項只適用於在其他地方收信的網域。網頁版郵件會透過中繼服務發信，不會在本地收件箱保留副本。",
+  "mail.setup.relayDeliveryHint":
+    "此選項只適用於在其他地方收信的網域。網頁版郵件會透過中繼服務發信，不會在本地收件箱保留副本。",
   "mail.setup.relayDns": "檢查目前的 MX、SPF 及 DMARC 記錄。向中繼服務供應商確認簽署及反向 DNS 設定。",
-  "mail.setup.relayHelp": "中繼服務會代表員工發信。即使 From 欄位是員工地址，收件人仍可能看到「via」及服務供應商的網域。請向供應商確認網域簽署 (DKIM) 及退信地址 (MAIL FROM)。",
+  "mail.setup.relayHelp":
+    "中繼服務會代表員工發信。即使 From 欄位是員工地址，收件人仍可能看到「via」及服務供應商的網域。請向供應商確認網域簽署 (DKIM) 及退信地址 (MAIL FROM)。",
   "mail.setup.relayRecords": "更改前請先將這些範例與服務供應商的記錄作比較。",
   "mail.setup.relayTest": "此測試一律使用中繼服務。如要檢查網域路由，請從員工郵箱傳送電郵。",
   "mail.setup.remove": "移除建議",
@@ -1131,8 +1164,10 @@ export default {
   "mail.setup.scanHint": "透過私人網絡連接掃描服務。",
   "mail.setup.scannerConfig": "進階設定 · 掃描服務設定",
   "mail.setup.sender": "選擇寄件者和路由",
-  "mail.setup.senderHint": "請在「工作區電郵」選擇 OWS 伺服器或獨立的 SMTP 中繼服務，並在該處設定寄件者名稱和地址。員工的電郵傳遞設定維持不變。",
-  "mail.setup.sendTest": "請在「工作區電郵」傳送測試電郵至你可存取的地址，並確認收到電郵。重新整理此頁以查看寄件者狀態。",
+  "mail.setup.senderHint":
+    "請在「工作區電郵」選擇 OWS 伺服器或獨立的 SMTP 中繼服務，並在該處設定寄件者名稱和地址。員工的電郵傳遞設定維持不變。",
+  "mail.setup.sendTest":
+    "請在「工作區電郵」傳送測試電郵至你可存取的地址，並確認收到電郵。重新整理此頁以查看寄件者狀態。",
   "mail.setup.smtp": "SMTP 設定",
   "mail.setup.smtpExample": "smtp.example.com",
   "mail.setup.smtpHost": "SMTP 主機",
@@ -1160,12 +1195,14 @@ export default {
   "mail.setup.unsaved": "切換步驟前，請先儲存或捨棄更改。",
   "mail.setup.verify": "驗證網域",
   "mail.setup.verifyDomain": "證明網域擁有權",
-  "mail.setup.verifyHint": "驗證前請先確認網域擁有權。部署管理員可不經 DNS 查詢直接驗證。機構也可能根據此網域判斷成員資格。",
+  "mail.setup.verifyHint":
+    "驗證前請先確認網域擁有權。部署管理員可不經 DNS 查詢直接驗證。機構也可能根據此網域判斷成員資格。",
   "mail.setup.virus": "惡意軟件掃描",
   "mail.setup.work": "連接我的工作郵箱",
   "mail.setup.workHint": "你的機構推薦 · {host}",
   "mail.setup.zoho": "Zoho Mail",
-  "mail.signature.help": "網頁版郵件會在你從 {mailbox} 傳送的新電郵、回覆及轉寄電郵加入這段文字。清空欄位即可移除簽名。",
+  "mail.signature.help":
+    "網頁版郵件會在你從 {mailbox} 傳送的新電郵、回覆及轉寄電郵加入這段文字。清空欄位即可移除簽名。",
   "mail.signature.missing": "已開啟草稿，但未加入簽名。{reason}",
   "mail.signature.text": "簽名文字",
   "mail.signature.title": "簽名",
@@ -1328,5 +1365,5 @@ export default {
   "mail.writing.tooLong": "校對功能支援最多 {count, number} 個字元的完整草稿。",
   "mail.writing.unavailable": "無法使用電郵撰寫功能。",
   "mail.writing.unchanged": "沒有修正建議",
-  "mail.writing.working": "正在撰寫…"
+  "mail.writing.working": "正在撰寫…",
 };

@@ -1,7 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { BLOB_KEY, type BlobFacts, type BlobStorage, type BlobStores, type PendingBlob, type PendingState } from "./storage.ts";
+import {
+  BLOB_KEY,
+  type BlobFacts,
+  type BlobStorage,
+  type BlobStores,
+  type PendingBlob,
+  type PendingState,
+} from "./storage.ts";
 
 /*
  * A store of bytes held in memory, for tests of the modules that keep bytes: it passes the same contract as the
@@ -9,14 +16,18 @@ import { BLOB_KEY, type BlobFacts, type BlobStorage, type BlobStores, type Pendi
  */
 
 export function checkedKey(key: string) {
-  if (!BLOB_KEY.test(key)) throw new WorkspaceError("invalid_input", `${JSON.stringify(key)} is not a key a store keeps.`);
+  if (!BLOB_KEY.test(key))
+    throw new WorkspaceError("invalid_input", `${JSON.stringify(key)} is not a key a store keeps.`);
   return key;
 }
 
 /** Byte ranges are inclusive. A store clips the end at EOF and refuses a start beyond the last byte. */
 export function checkedRange(range: { start: number; end?: number }) {
-  if (!Number.isSafeInteger(range.start) || range.start < 0 ||
-    (range.end !== undefined && (!Number.isSafeInteger(range.end) || range.end < range.start))) {
+  if (
+    !Number.isSafeInteger(range.start) ||
+    range.start < 0 ||
+    (range.end !== undefined && (!Number.isSafeInteger(range.end) || range.end < range.start))
+  ) {
     throw new WorkspaceError("invalid_input", "The byte range is invalid.");
   }
 }
@@ -27,7 +38,10 @@ export function verify(facts: BlobFacts, expect: Partial<BlobFacts> = {}) {
     throw new WorkspaceError("invalid_input", `${facts.size} bytes arrived where ${expect.size} were announced.`);
   }
   if (expect.sha256 !== undefined && facts.sha256 !== expect.sha256.toLowerCase()) {
-    throw new WorkspaceError("invalid_input", "The bytes that arrived are not the ones announced: their SHA-256 differs.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "The bytes that arrived are not the ones announced: their SHA-256 differs.",
+    );
   }
   return facts;
 }
@@ -42,7 +56,7 @@ export function memoryBlobStores(): BlobStores {
     area(name) {
       checkedKey(name);
       let area = areas.get(name);
-      if (!area) areas.set(name, area = memoryArea());
+      if (!area) areas.set(name, (area = memoryArea()));
       return area;
     },
     async ping() {},
@@ -52,8 +66,14 @@ export function memoryBlobStores(): BlobStores {
 
 function memoryArea(): BlobStorage {
   const objects = new Map<string, { bytes: Buffer; modifiedAt: number }>();
-  const pending = new Map<string, { key: string; chunks: Buffer[]; begunAt: number; offset: number; writing: boolean }>();
-  const facts = (bytes: Buffer): BlobFacts => ({ size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
+  const pending = new Map<
+    string,
+    { key: string; chunks: Buffer[]; begunAt: number; offset: number; writing: boolean }
+  >();
+  const facts = (bytes: Buffer): BlobFacts => ({
+    size: bytes.length,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+  });
   function handle(id: string): PendingBlob {
     const entry = () => {
       const found = pending.get(id);
@@ -68,7 +88,9 @@ function memoryArea(): BlobStorage {
       return target;
     };
     return {
-      get state() { return state(); },
+      get state() {
+        return state();
+      },
       async write(bytes) {
         const target = idle();
         target.writing = true;
@@ -87,13 +109,16 @@ function memoryArea(): BlobStorage {
       async commit(expect) {
         const { key, chunks } = idle();
         pending.delete(id);
-        if (objects.has(key)) throw new WorkspaceError("conflict", "The destination already contains a committed object.");
+        if (objects.has(key))
+          throw new WorkspaceError("conflict", "The destination already contains a committed object.");
         const bytes = Buffer.concat(chunks);
         const made = verify(facts(bytes), expect);
         objects.set(key, { bytes, modifiedAt: Date.now() });
         return made;
       },
-      async abort() { pending.delete(id); },
+      async abort() {
+        pending.delete(id);
+      },
     };
   }
   return {
@@ -113,9 +138,12 @@ function memoryArea(): BlobStorage {
       if (!found) throw missing(key);
       if (range) {
         checkedRange(range);
-        if (range.start >= found.bytes.length) throw new WorkspaceError("invalid_input", "The byte range starts beyond the last byte.");
+        if (range.start >= found.bytes.length)
+          throw new WorkspaceError("invalid_input", "The byte range starts beyond the last byte.");
       }
-      const bytes = range ? found.bytes.subarray(range.start, range.end === undefined ? undefined : range.end + 1) : found.bytes;
+      const bytes = range
+        ? found.bytes.subarray(range.start, range.end === undefined ? undefined : range.end + 1)
+        : found.bytes;
       return Readable.from([Buffer.from(bytes)]);
     },
     async stat(key) {
@@ -131,13 +159,19 @@ function memoryArea(): BlobStorage {
       objects.set(to, { bytes: found.bytes, modifiedAt });
       return { key: to, size: found.bytes.length, modifiedAt };
     },
-    async remove(key) { objects.delete(checkedKey(key)); },
+    async remove(key) {
+      objects.delete(checkedKey(key));
+    },
     async *list() {
       for (const [key, { bytes, modifiedAt }] of objects) yield { key, size: bytes.length, modifiedAt };
     },
     async abandon(before) {
       let count = 0;
-      for (const [id, entry] of pending) if (entry.begunAt < before) { pending.delete(id); count += 1; }
+      for (const [id, entry] of pending)
+        if (entry.begunAt < before) {
+          pending.delete(id);
+          count += 1;
+        }
       return count;
     },
   };

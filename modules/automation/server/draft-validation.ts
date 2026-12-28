@@ -1,10 +1,27 @@
 import type { FlowDocument } from "@open-workspace/automation-contracts";
-import { expressionBody, isExpression, parse, pathOf, references, valueOf, writePath, type Piece, type Reference } from "@open-workspace/automation-contracts/expression";
-import { isAvailable, readFlow, slotOf, variablesAt, walk, type Variable } from "@open-workspace/automation-contracts/tree";
+import {
+  expressionBody,
+  isExpression,
+  parse,
+  pathOf,
+  references,
+  valueOf,
+  writePath,
+  type Piece,
+  type Reference,
+} from "@open-workspace/automation-contracts/expression";
+import {
+  isAvailable,
+  readFlow,
+  slotOf,
+  variablesAt,
+  walk,
+  type Variable,
+} from "@open-workspace/automation-contracts/tree";
 import type { CatalogEntry } from "@open-workspace/core/capability";
+import type { EventDefinition } from "@open-workspace/core/event";
 import { knowledgeGraphCapabilities } from "@open-workspace/core/knowledge";
 import type { BusinessIntent } from "./business-constraints.ts";
-import type { EventDefinition } from "@open-workspace/core/event";
 import type { draftIntent } from "./draft-intent.ts";
 
 type Schema = Record<string, unknown>;
@@ -12,11 +29,14 @@ type Schema = Record<string, unknown>;
 /** Follow the same scope as the editor. Open schemas and computed expressions are left to the flow verifier. */
 function lookup(ref: Reference, variables: Variable[], problems: string[]): Schema | undefined {
   if (!isAvailable(ref, variables)) {
-    problems.push(`${writePath(ref)} is unavailable on this path. Use a declared input or an earlier step in the same scope.`);
+    problems.push(
+      `${writePath(ref)} is unavailable on this path. Use a declared input or an earlier step in the same scope.`,
+    );
     return;
   }
-  const base = variables.findLast(v => v.reference.variable === ref.variable &&
-    v.reference.path.every((part, i) => ref.path[i] === part));
+  const base = variables.findLast(
+    (v) => v.reference.variable === ref.variable && v.reference.path.every((part, i) => ref.path[i] === part),
+  );
   if (!base) return;
   let schema = base.schema;
   for (const part of ref.path.slice(base.reference.path.length)) {
@@ -27,14 +47,17 @@ function lookup(ref: Reference, variables: Variable[], problems: string[]): Sche
     }
     if (schema.type === "array") {
       if (typeof part !== "number") {
-        problems.push(`${writePath(ref)} reads a property of an array. Loop over the array itself and read the property on $item.`);
+        problems.push(
+          `${writePath(ref)} reads a property of an array. Loop over the array itself and read the property on $item.`,
+        );
         return;
       }
       schema = schema.items as Schema;
     } else {
       const fields = schema.properties as Record<string, Schema> | undefined;
       if (!fields || !Object.hasOwn(fields, part)) {
-        if (schema.additionalProperties === false) problems.push(`${writePath(ref)} does not exist. Choose from ${Object.keys(fields ?? {}).join(", ")}.`);
+        if (schema.additionalProperties === false)
+          problems.push(`${writePath(ref)} does not exist. Choose from ${Object.keys(fields ?? {}).join(", ")}.`);
         return;
       }
       schema = fields[part];
@@ -49,8 +72,13 @@ function composeText(text: string, variables: Variable[]) {
   let offset = 0;
   for (const match of text.matchAll(/\$\{([^{}]+)\}/g)) {
     const ref = pathOf(parse(match[1].trim()));
-    if (!ref || !variables.some(v => v.reference.variable === ref.variable &&
-      v.reference.path.every((part, i) => ref.path[i] === part))) return;
+    if (
+      !ref ||
+      !variables.some(
+        (v) => v.reference.variable === ref.variable && v.reference.path.every((part, i) => ref.path[i] === part),
+      )
+    )
+      return;
     pieces.push(text.slice(offset, match.index), ref);
     offset = match.index + match[0].length;
   }
@@ -58,15 +86,23 @@ function composeText(text: string, variables: Variable[]) {
 }
 
 /** Check the built tree, including writes inside branches. A failure is feedback to the planner, never an action. */
-export function validateDraft(document: FlowDocument, intent: ReturnType<typeof draftIntent>, entries: Map<string, CatalogEntry>, events: Map<string, EventDefinition>, offered: ReadonlySet<string>, business?: BusinessIntent, historical = false) {
+export function validateDraft(
+  document: FlowDocument,
+  intent: ReturnType<typeof draftIntent>,
+  entries: Map<string, CatalogEntry>,
+  events: Map<string, EventDefinition>,
+  offered: ReadonlySet<string>,
+  business?: BusinessIntent,
+  historical = false,
+) {
   const problems: string[] = [];
   const effects: string[] = [];
   const hostPattern = /https?:\/\/[^\s"'\\/{}]+/gi;
-  const hosts = new Set(Array.from(intent.description.matchAll(hostPattern), match => match[0].toLowerCase()));
+  const hosts = new Set(Array.from(intent.description.matchAll(hostPattern), (match) => match[0].toLowerCase()));
   const pending = new Set(intent.required);
   if (intent.approvalRequired) pending.add("automation.decision.ask");
   const event = document.schedule?.on?.one?.with.type;
-  const data = event ? events.get(event)?.data as Schema : undefined;
+  const data = event ? (events.get(event)?.data as Schema) : undefined;
   const shape = (name: string) => {
     const entry = entries.get(name.split(":")[0]);
     if (entry) return { name, input: entry.input, output: entry.output as Schema };
@@ -91,17 +127,20 @@ export function validateDraft(document: FlowDocument, intent: ReturnType<typeof 
           if (ref.variable === "context" && typeof ref.path[0] === "string") {
             if (grounded.has(ref.path[0])) usesEvidence = true;
           } else if (ref.variable === "item") {
-            const loop = [...loops.keys()].findLast(prefix => node.pointer.startsWith(prefix + "/"));
+            const loop = [...loops.keys()].findLast((prefix) => node.pointer.startsWith(prefix + "/"));
             if (loop && loops.get(loop)) usesEvidence = true;
           }
         }
         if (direct) return schema;
-      } catch { /* verifyFlow diagnoses malformed expressions. */ }
+      } catch {
+        /* verifyFlow diagnoses malformed expressions. */
+      }
     };
     if (node.kind === "loop") {
       const source = check(node.task.for.in);
       loops.set(node.sequence, usesEvidence);
-      if (typeof source?.type === "string" && source.type !== "array") problems.push(`Loop ${node.name} needs an array. Choose an array field of the output.`);
+      if (typeof source?.type === "string" && source.type !== "array")
+        problems.push(`Loop ${node.name} needs an array. Choose an array field of the output.`);
     } else if (node.kind === "branch") {
       for (const path of node.paths) if (path.when) check(path.when);
     } else if (node.kind === "call") {
@@ -114,13 +153,17 @@ export function validateDraft(document: FlowDocument, intent: ReturnType<typeof 
       if (intent.forbidden.has(id)) effects.push(`Remove ${id}. The request explicitly excludes this operation.`);
       if (entry && entry.effect !== "none") {
         if (intent.readOnly) effects.push(`${id} has side effects. Keep the requested flow read-only.`);
-        else if (!offered.has(id)) effects.push(`${id} changes state outside the proposed catalog. Use only listed actions.`);
+        else if (!offered.has(id))
+          effects.push(`${id} changes state outside the proposed catalog. Use only listed actions.`);
       }
-      const input = "with" in node.task ? node.task.with ?? {} : {};
+      const input = "with" in node.task ? (node.task.with ?? {}) : {};
       if (intent.requirePerson && id === "automation.decision.ask") input.requirePerson = true;
       if (id === knowledgeGraphCapabilities.context.id) {
         // A label occurring in a prompt is never sufficient evidence for a graph ID.
-        for (const [key, resolved] of [["entity", business?.entity], ["type", business?.term?.id]] as const) {
+        for (const [key, resolved] of [
+          ["entity", business?.entity],
+          ["type", business?.term?.id],
+        ] as const) {
           const value = input[key];
           if (value !== undefined && !isExpression(value) && value !== resolved) {
             problems.push("Use query for a display name. Only the server can resolve graph identifiers.");
@@ -134,7 +177,8 @@ export function validateDraft(document: FlowDocument, intent: ReturnType<typeof 
         }
         if (typeof value !== "string") return value;
         for (const match of value.matchAll(/\{\{[^{}]*\}\}/g)) {
-          if (!intent.description.includes(match[0])) problems.push("Unbound template in " + field + ". Use declared fields for dynamic content.");
+          if (!intent.description.includes(match[0]))
+            problems.push("Unbound template in " + field + ". Use declared fields for dynamic content.");
         }
         for (const match of value.matchAll(hostPattern)) {
           if (!hosts.has(match[0].toLowerCase())) {
@@ -149,23 +193,40 @@ export function validateDraft(document: FlowDocument, intent: ReturnType<typeof 
         let bound = value;
         if (!isExpression(value) || /^\s*\$\{[^{}]*\}[\s\S]*\$\{/.test(value)) {
           let compiled;
-          try { compiled = composeText(value, variables); } catch { /* Ask for an unambiguous binding below. */ }
+          try {
+            compiled = composeText(value, variables);
+          } catch {
+            /* Ask for an unambiguous binding below. */
+          }
           if (!compiled) {
-            problems.push(node.name + "." + field + " contains unresolved expressions. Use one whole-field expression and visible variables.");
+            problems.push(
+              node.name +
+                "." +
+                field +
+                " contains unresolved expressions. Use one whole-field expression and visible variables.",
+            );
             return value;
           }
           bound = compiled;
         }
         // Only repair a missing envelope for fields on this event, never a different event or a manual input.
         const shorthand = /^\$\{\s*\$workflow\.input(?:\[0\])?\.(?:data\.)?(\w+)\s*\}$/.exec(bound);
-        if (shorthand && !["actorid", "subject"].includes(shorthand[1]) && data?.properties && Object.hasOwn(data.properties, shorthand[1]) &&
-            variables.some(v => v.reference.variable === "workflow" && v.reference.path[2] === "data")) {
+        if (
+          shorthand &&
+          !["actorid", "subject"].includes(shorthand[1]) &&
+          data?.properties &&
+          Object.hasOwn(data.properties, shorthand[1]) &&
+          variables.some((v) => v.reference.variable === "workflow" && v.reference.path[2] === "data")
+        ) {
           bound = valueOf([{ variable: "workflow", path: ["input", 0, "data", shorthand[1]] }]);
         }
         const schema = check(bound);
         const material = id.startsWith("automation.ai.") && ["text", "material"].includes(field);
-        if (schema && (material || (id === "automation.decision.ask" && field === "message")) &&
-            ["object", "array", "number", "integer", "boolean"].includes(String(schema.type))) {
+        if (
+          schema &&
+          (material || (id === "automation.decision.ask" && field === "message")) &&
+          ["object", "array", "number", "integer", "boolean"].includes(String(schema.type))
+        ) {
           return "${ " + expressionBody(bound) + " | tostring }";
         }
         return bound;
@@ -176,14 +237,27 @@ export function validateDraft(document: FlowDocument, intent: ReturnType<typeof 
         root = node.name;
         grounded.add(root);
       } else if (root && !usesEvidence) {
-        if (id.startsWith("automation.ai.")) problems.push("Use the scoped lookup result as AI material. Do not supply unrelated evidence.");
-        if (entry?.effect === "none" && (historical || /\.(list|search|list[A-Z]\w*)$/.test(id)) && !id.startsWith("automation.ai.")) {
-          problems.push("Use the relations of the first graph read. Do not independently search or list unrelated records.");
+        if (id.startsWith("automation.ai."))
+          problems.push("Use the scoped lookup result as AI material. Do not supply unrelated evidence.");
+        if (
+          entry?.effect === "none" &&
+          (historical || /\.(list|search|list[A-Z]\w*)$/.test(id)) &&
+          !id.startsWith("automation.ai.")
+        ) {
+          problems.push(
+            "Use the relations of the first graph read. Do not independently search or list unrelated records.",
+          );
         }
       }
     }
   }
-  if (pending.delete("automation.decision.ask")) effects.unshift("Collect the requested human approval with automation.decision.ask. AI cannot approve for a person.");
-  for (const id of pending) effects.unshift(`The requested creation is missing. Use ${id} for the requested resource and remove substitute actions.`);
-  return { problems: [...effects, ...problems], reason: effects.length ? "effects" as const : "binding" as const };
+  if (pending.delete("automation.decision.ask"))
+    effects.unshift(
+      "Collect the requested human approval with automation.decision.ask. AI cannot approve for a person.",
+    );
+  for (const id of pending)
+    effects.unshift(
+      `The requested creation is missing. Use ${id} for the requested resource and remove substitute actions.`,
+    );
+  return { problems: [...effects, ...problems], reason: effects.length ? ("effects" as const) : ("binding" as const) };
 }

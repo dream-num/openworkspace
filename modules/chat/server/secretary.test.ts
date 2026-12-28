@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { matchesPostText, SECRETARY_TASK } from "@open-workspace/chat-contracts";
-import { secretaryReplyPreview } from "./secretary.ts";
 import { parsePost, preparePost, publishedPost, wantsPost } from "./secretary-post.ts";
+import { secretaryReplyPreview } from "./secretary.ts";
 
 test("an agent's Chat activity requires its full private review, including the choices (AGP-031)", () => {
   const action = SECRETARY_TASK;
@@ -23,7 +23,12 @@ test("only an explicit rich post uses the workspace resources supplied to the mo
   assert.ok(wantsPost("请写一张图文邀请卡片"));
   assert.equal(wantsPost("Summarize this"), false);
   const resources = ["https://example.test/#/sites/walk", "https://example.test/#/forms/signup"];
-  const value = { title: "Lake walk", lead: "Join us", points: [{ label: "Meet", detail: "East gate" }], resources: [1, 0, 1] };
+  const value = {
+    title: "Lake walk",
+    lead: "Join us",
+    points: [{ label: "Meet", detail: "East gate" }],
+    resources: [1, 0, 1],
+  };
   const draft = preparePost({ ...value, image: "https://other.example.test/", action: "approve" }, resources);
   assert.ok(draft);
   assert.deepEqual(parsePost(JSON.stringify(value), resources), draft);
@@ -42,8 +47,16 @@ test("only an explicit rich post uses the workspace resources supplied to the mo
   assert.equal(draft?.text, "Lake walk\nJoin us\n- Meet · East gate\n" + resources[1] + "\n" + resources[0]);
   assert.equal(preparePost({ ...value, resources: [] }, [])?.text, "Lake walk\nJoin us\n- Meet · East gate");
   for (const change of [
-    { resources: [0, 9] }, { resources: ["0"] }, { resources: [-1] }, { title: " ".repeat(5) },
-    { lead: "https://other.example.test" }, { title: "<a>test</a>" }, { points: [] }, { points: [null] },
-    { points: Array(7).fill(value.points[0]) }, { points: [{ label: "Meet", detail: "First\nSecond" }] },
-  ]) assert.equal(preparePost({ ...value, ...change }, resources), undefined);
+    { resources: [0, 9] },
+    { resources: ["0"] },
+    { resources: [-1] },
+    { title: " ".repeat(5) },
+    { lead: "https://other.example.test" },
+    { title: "<a>test</a>" },
+    { points: [] },
+    { points: [null] },
+    { points: Array(7).fill(value.points[0]) },
+    { points: [{ label: "Meet", detail: "First\nSecond" }] },
+  ])
+    assert.equal(preparePost({ ...value, ...change }, resources), undefined);
 });

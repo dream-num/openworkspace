@@ -1,6 +1,7 @@
 export default {
   "approvals.error.authorityStep": "Ten krok wymaga uprawnionej osoby zatwierdzającej. Dodaj recenzenta po tym kroku.",
-  "approvals.design.limitChanged": "Limit wersji roboczej nie pasuje już do roli lub przepływu. Cofnij zmianę i sprawdź aktualny limit.",
+  "approvals.design.limitChanged":
+    "Limit wersji roboczej nie pasuje już do roli lub przepływu. Cofnij zmianę i sprawdź aktualny limit.",
   "approvals.route.fallbackRole": "{role} (zatwierdzenie zastępcze)",
   "approvals.design.limitManager": "Administrator ról musi sprawdzić i opublikować oczekujące limity.",
   "approvals.design.fallback": "Przypisz aktywną osobę i porównywalny limit do roli zastępczej {role}.",
@@ -20,12 +21,14 @@ export default {
   "approvals.structure.questionSection": "Pytanie „{title}” odwołuje się do nieznanej sekcji „{id}”.",
   "approvals.structure.pattern": "Wzorzec walidacji jest nieprawidłowy lub niebezpieczny.",
   "approvals.structure.option": "Opcja „{title}” prowadzi do nieznanej sekcji „{id}”.",
-  "approvals.design.unconfirmed": "Nie udało się potwierdzić proponowanego recenzenta na podstawie instrukcji. Podaj pełne imię i nazwisko lub służbowy e-mail i spróbuj ponownie.",
+  "approvals.design.unconfirmed":
+    "Nie udało się potwierdzić proponowanego recenzenta na podstawie instrukcji. Podaj pełne imię i nazwisko lub służbowy e-mail i spróbuj ponownie.",
   "approvals.design.requester": "Ta osoba nie może wysyłać wniosków z tego szablonu. Wybierz uprawnioną osobę.",
   "approvals.design.override": "W dziale może obowiązywać tylko jedna ścieżka. Scal duplikaty.",
   "approvals.design.person": "Podaj służbowy e-mail użytkownika {name}, aby wskazać jednego aktywnego recenzenta.",
   "approvals.design.name": "Wpisz nazwę szablonu.",
-  "approvals.design.heads": "Każdy wybrany dział musi mieć aktywnego kierownika. Wspólna ocena wymaga co najmniej dwóch różnych osób.",
+  "approvals.design.heads":
+    "Każdy wybrany dział musi mieć aktywnego kierownika. Wspólna ocena wymaga co najmniej dwóch różnych osób.",
   "approvals.design.inactive": "Recenzent jest niedostępny. Wybierz aktywnego członka.",
   "approvals.design.structure": "Sprawdź pola, osoby zatwierdzające i strukturę rozgałęzień.",
   "approvals.design.fields": "Dodaj pole i nadaj każdemu polu unikatowy identyfikator.",
@@ -43,7 +46,8 @@ export default {
   "approvals.design.empty": "Dodaj krok zatwierdzania.",
   "approvals.design.changed": "Szablon się zmienił. Otwórz go ponownie i sprawdź ostatnie zmiany przed zapisaniem.",
   "approvals.design.model": "Asystent nie mógł przygotować zmiany. Podaj kroki i recenzentów lub edytuj ręcznie.",
-  "approvals.design.noModel": "Poproś administratora o włączenie szkiców zatwierdzania w modelach AI lub edytuj ręcznie.",
+  "approvals.design.noModel":
+    "Poproś administratora o włączenie szkiców zatwierdzania w modelach AI lub edytuj ręcznie.",
   "approvals.design.missing": "Wybrany krok nie jest już dostępny. Odśwież szkic.",
   "approvals.design.ambiguous": "Wybierz jednoznacznie dział w katalogu organizacji.",
   "approvals.design.review": "Przed publikacją sprawdź tę wersję szkicu.",
@@ -68,10 +72,12 @@ export default {
   "approvals.error.reportName": "Wpisz unikatową nazwę raportu.",
   "approvals.error.reportDates": "Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.",
   "approvals.error.reportingNotifications": "Włącz powiadomienia, aby otrzymywać podsumowania raportów.",
-  "approvals.route.departments": "Krok „{step}” wymaga uprawnionych recenzentów z co najmniej dwóch działów. Sprawdź kierowników i powtarzające się przydziały.",
+  "approvals.route.departments":
+    "Krok „{step}” wymaga uprawnionych recenzentów z co najmniej dwóch działów. Sprawdź kierowników i powtarzające się przydziały.",
   "approvals.error.awayConflict": "Wybrany zastępca jest wtedy nieobecny. Wybierz inną osobę.",
   "approvals.error.coverScope": "Do delegowania wybierz opublikowany szablon.",
-  "approvals.error.existingCover": "Zaplanowano już zastępstwo. Sprawdź je w centrum zatwierdzeń przed wyznaczeniem kolejnego.",
+  "approvals.error.existingCover":
+    "Zaplanowano już zastępstwo. Sprawdź je w centrum zatwierdzeń przed wyznaczeniem kolejnego.",
   "approvals.route.awayConflict": "Zastępca też jest nieobecny. Zachowano pierwotnego recenzenta ({step}).",
   "approvals.progress.upcoming": "Nadchodząca weryfikacja",
   "approvals.attention.needed": "Wymagane zatwierdzenie: {title} ({step})",
@@ -86,7 +92,8 @@ export default {
   "approvals.error.attachment": "Wybierz plik do załączenia.",
   "approvals.error.requestMissing": "Nie znaleziono wniosku o zatwierdzenie lub nie masz do niego dostępu.",
   "approvals.error.management": "Zarządzanie szablonami zatwierdzeń wymaga uprawnienia approvals.templates.manage.",
-  "approvals.error.departmentScope": "Administratorzy działów mogą zarządzać tylko szablonami przypisanymi powierzonym im działom (podaj scopeDepartmentId).",
+  "approvals.error.departmentScope":
+    "Administratorzy działów mogą zarządzać tylko szablonami przypisanymi powierzonym im działom (podaj scopeDepartmentId).",
   "approvals.error.departmentMissing": "Dział docelowy nie istnieje.",
   "approvals.error.name": "Nazwa szablonu jest wymagana.",
   "approvals.error.fields": "W formSchema szablonu trzeba zdefiniować co najmniej jedno pole lub pytanie.",
@@ -96,7 +103,8 @@ export default {
   "approvals.error.submitDenied": "Nie masz uprawnień do składania wniosków z tego szablonu zatwierdzeń.",
   "approvals.error.unpublished": "Wnioski można składać tylko z opublikowanych szablonów zatwierdzeń.",
   "approvals.error.audience": "Nie należysz do osób uprawnionych do składania wniosków z tego szablonu.",
-  "approvals.error.paused": "Twój osobisty agent obszaru roboczego jest wstrzymany lub nieaktywny i nie może rozpatrywać wniosków.",
+  "approvals.error.paused":
+    "Twój osobisty agent obszaru roboczego jest wstrzymany lub nieaktywny i nie może rozpatrywać wniosków.",
   "approvals.error.adHoc": "Bez jawnego upoważnienia dla szablonu agenci nie mogą rozpatrywać doraźnych wniosków.",
   "approvals.error.expired": "Upoważnienie agenta do zatwierdzania dla tego szablonu wygasło.",
   "approvals.error.agent": "Twoje jawne upoważnienie do zatwierdzania nie obejmuje tego agenta.",
@@ -116,22 +124,26 @@ export default {
   "approvals.error.version": "Ponowne złożenie wymaga zablokowanej wersji szablonu.",
   "approvals.error.withdrawDenied": "Tylko wnioskodawca może wycofać ten wniosek.",
   "approvals.error.addSignIn": "Tylko zalogowana osoba może dodać zatwierdzającego do aktywnego obiegu.",
-  "approvals.error.addDenied": "Tylko aktywna osoba zatwierdzająca lub administrator szablonu może dodać zatwierdzającego.",
+  "approvals.error.addDenied":
+    "Tylko aktywna osoba zatwierdzająca lub administrator szablonu może dodać zatwierdzającego.",
   "approvals.error.addSelf": "Nie można dodać wnioskodawcy jako zatwierdzającego. Samozatwierdzanie jest zabronione.",
   "approvals.error.member": "Dodawana osoba zatwierdzająca musi być aktywnym członkiem organizacji bez statusu gościa.",
   "approvals.error.duplicate": "Ta osoba jest już przypisana do bieżącego kroku.",
   "approvals.error.comment": "Wpisz treść komentarza.",
   "approvals.error.noPending": "Żadna aktywna osoba zatwierdzająca nie ma oczekujących działań.",
   "approvals.error.allDecided": "Wszystkie osoby wyznaczone do zatwierdzania w tym kroku już zdecydowały.",
-  "approvals.error.reporting": "Podaj ID pliku inteligentnej tabeli raportowej (baseFileId) lub powiąż go najpierw z szablonem.",
+  "approvals.error.reporting":
+    "Podaj ID pliku inteligentnej tabeli raportowej (baseFileId) lub powiąż go najpierw z szablonem.",
   "approvals.error.office": "Synchronizacja raportów w inteligentnych tabelach wymaga modułu Office.",
   "approvals.error.away": "Zastępstwo na czas nieobecności trzeba ustawić osobiście. Agentom nie wolno tego robić.",
   "approvals.error.delegateSelf": "Nie możesz delegować zatwierdzania sobie.",
   "approvals.error.delegateMember": "Zastępca musi być aktywnym członkiem organizacji bez statusu gościa.",
   "approvals.error.delegateDate": "W delegowaniu endsAt musi być późniejsze niż startsAt.",
-  "approvals.error.delegateAgent": "Delegowanie zatwierdzania agentowi trzeba ustawić osobiście. Agentom nie wolno tego robić.",
+  "approvals.error.delegateAgent":
+    "Delegowanie zatwierdzania agentowi trzeba ustawić osobiście. Agentom nie wolno tego robić.",
   "approvals.error.maxAmount": "W upoważnieniu agenta maxAmount musi być skończoną liczbą nieujemną.",
-  "approvals.error.retention": "Usługa retencji i blokad prawnych jest niedostępna. Odmówiono usunięcia rejestru zatwierdzeń.",
+  "approvals.error.retention":
+    "Usługa retencji i blokad prawnych jest niedostępna. Odmówiono usunięcia rejestru zatwierdzeń.",
   "approvals.error.cardSignIn": "Tylko zalogowana osoba może podjąć decyzję na karcie zatwierdzenia w czacie.",
   "approvals.error.cardMissing": "Nie znaleziono karty zatwierdzenia lub nie pasuje ona do tej wiadomości.",
   "approvals.error.cardOwner": "Tę kartę wystawiono dla innej osoby zatwierdzającej.",
@@ -142,15 +154,19 @@ export default {
   "approvals.error.withdraw": "Nie można wycofać wniosku o statusie „{status}”.",
   "approvals.error.add": "Nie można dodać osoby zatwierdzającej do wniosku o statusie „{status}”.",
   "approvals.error.remind": "Nie można przypomnieć zatwierdzającym o wniosku o statusie „{status}”.",
-  "approvals.error.scope": "Dział „{scopeDepartmentId}” nie jest objęty Twoimi delegowanymi uprawnieniami administracyjnymi.",
+  "approvals.error.scope":
+    "Dział „{scopeDepartmentId}” nie jest objęty Twoimi delegowanymi uprawnieniami administracyjnymi.",
   "approvals.error.duplicateSlug": "Szablon zatwierdzenia ze slugiem „{slug}” już istnieje.",
   "approvals.error.currency": "Waluta upoważnienia ({expectedCurrency}) różni się od waluty wniosku ({reqCurrency}).",
-  "approvals.error.exceeded": "Kwota wniosku ({reqAmount} {reqCurrency}) przekracza limit upoważnienia agenta ({maxAmount} {expectedCurrency}).",
+  "approvals.error.exceeded":
+    "Kwota wniosku ({reqAmount} {reqCurrency}) przekracza limit upoważnienia agenta ({maxAmount} {expectedCurrency}).",
   "approvals.error.agentDenied": "Agent nie może zatwierdzać ani odrzucać bez jawnego upoważnienia dla tego szablonu.",
-  "approvals.error.sod": "Rozdział obowiązków blokuje decyzję w tym kroku, bo masz już zatwierdzony krok ze sprzeczną rolą{reason}.",
+  "approvals.error.sod":
+    "Rozdział obowiązków blokuje decyzję w tym kroku, bo masz już zatwierdzony krok ze sprzeczną rolą{reason}.",
   "approvals.error.sodAdd": "Rozdział obowiązków uniemożliwia dodanie osoby zatwierdzającej ({reason}).",
   "approvals.error.roleConflict": "sprzeczne role",
-  "approvals.record.autoComment": "Zatwierdzono automatycznie. Osoba {name} zatwierdziła już wcześniejszy krok wniosku.",
+  "approvals.record.autoComment":
+    "Zatwierdzono automatycznie. Osoba {name} zatwierdziła już wcześniejszy krok wniosku.",
   "approvals.hub.file": "Zatwierdzenie pliku: {name}",
   "approvals.hub.fileId": "Zatwierdzenie pliku ({id})",
   "approvals.hub.version": "Wersja {version}",
@@ -163,10 +179,12 @@ export default {
   "approvals.record.added": "Dodano osobę zatwierdzającą {user}. Autor: {actor}",
   "approvals.record.inserted": "Wstawiono przez {actor}",
   "approvals.record.additional": "Dodatkowa weryfikacja",
-  "approvals.record.addedNote": "Dodano osobę zatwierdzającą ({position, select, current_step {bieżący krok} other {następny krok}}).",
+  "approvals.record.addedNote":
+    "Dodano osobę zatwierdzającą ({position, select, current_step {bieżący krok} other {następny krok}}).",
   "approvals.record.reminded": "Wysłano przypomnienie osobom, które nie podjęły decyzji w kroku „{step}”.",
   "approvals.record.none": "Poza wnioskodawcą nie ma uprawnionych osób. Samozatwierdzanie jest zabronione.",
-  "approvals.record.noneAfter": "Po ponownym złożeniu poza wnioskodawcą nie ma uprawnionych osób. Samozatwierdzanie jest zabronione.",
+  "approvals.record.noneAfter":
+    "Po ponownym złożeniu poza wnioskodawcą nie ma uprawnionych osób. Samozatwierdzanie jest zabronione.",
   "approvals.route.level": "{step} (poziom {level})",
   "approvals.route.roles": "Usługa ról organizacji jest niedostępna.",
   "approvals.route.inherited": "Odziedziczono z działu {department}",
@@ -180,14 +198,17 @@ export default {
   "approvals.route.exchange": "Krok „{step}”: brak kursu przeliczenia kwoty z {from} na walutę DoA {to}.",
   "approvals.route.covered": "{step} (wystarczające uprawnienia DoA)",
   "approvals.route.manager": "{step} (przełożony poziomu {level})",
-  "approvals.route.limit": "Limit zatwierdzenia {amount} {currency} ({covers, select, yes {pokrywa} other {poniżej}} {required} {unit})",
+  "approvals.route.limit":
+    "Limit zatwierdzenia {amount} {currency} ({covers, select, yes {pokrywa} other {poniżej}} {required} {unit})",
   "approvals.route.escalate": "Brak przyznanego limitu DoA. Eskalacja dla kwoty {required} {unit}",
   "approvals.route.authority": "{role} (uprawnienia DoA)",
   "approvals.route.roleCovers": "Limit roli DoA {amount} {currency} pokrywa {required} {unit}",
-  "approvals.route.compare": "Krok „{step}”: brak kursu do porównania {amount} {from} z limitami ról DoA w {currencies}.",
+  "approvals.route.compare":
+    "Krok „{step}”: brak kursu do porównania {amount} {from} z limitami ról DoA w {currencies}.",
   "approvals.route.noLimit": "W obiegu nie ma osoby z limitem DoA co najmniej {required} {unit}.",
   "approvals.route.roleLimit": "Limit roli: {amount} {currency}",
-  "approvals.route.noHolder": "Eskalacja według roli DoA nie wykazała aktywnej osoby z limitem co najmniej {required} {unit}.",
+  "approvals.route.noHolder":
+    "Eskalacja według roli DoA nie wykazała aktywnej osoby z limitem co najmniej {required} {unit}.",
   "approvals.route.separation": "Konflikt rozdziału obowiązków między „{first}” i „{second}”{reason}",
   "approvals.route.away": "Pominięto zastępcę użytkownika {user}, bo jest wnioskodawcą.",
   "approvals.route.delegate": "Przekazano do {delegate} w zastępstwie za {original} (nieobecność)",
@@ -196,35 +217,43 @@ export default {
   "approvals.route.department": "Ścieżka rezerwowa: przekazano wyżej do kierownika działu {department}",
   "approvals.route.supervisor": "Ścieżka rezerwowa: przekazano przełożonemu wnioskodawcy",
   "approvals.route.admins": "Ścieżka rezerwowa: przekazano administratorom szablonu",
-  "approvals.route.selfEscalated": "Wnioskodawca był zatwierdzającym. Przekazano przełożonemu (samozatwierdzanie zabronione)",
+  "approvals.route.selfEscalated":
+    "Wnioskodawca był zatwierdzającym. Przekazano przełożonemu (samozatwierdzanie zabronione)",
   "approvals.route.selfRemoved": "Usunięto wnioskodawcę z zatwierdzających (brak przełożonego)",
   "approvals.route.selfSkipped": "Pominięto wnioskodawcę jako zatwierdzającego (samozatwierdzanie zabronione)",
   "approvals.route.conflict": "Krok „{step}”: wykluczono użytkownika {user}. Powód: {reason}.",
   "approvals.route.excluded": "Powód wykluczenia: {reason}",
   "approvals.route.skipped": "Zatwierdzający jest wnioskodawcą (pominięto)",
-  "approvals.route.missing": "W kroku „{step}” nie ma uprawnionego zatwierdzającego. Przed wysłaniem przypisz przełożonego lub osobę w danej roli albo zaktualizuj reguły obiegu szablonu.",
+  "approvals.route.missing":
+    "W kroku „{step}” nie ma uprawnionego zatwierdzającego. Przed wysłaniem przypisz przełożonego lub osobę w danej roli albo zaktualizuj reguły obiegu szablonu.",
   "approvals.route.fallback": "W kroku „{step}” zabrakło bezpośredniego zatwierdzającego. Użyto ścieżki rezerwowej.",
-  "approvals.route.unresolved": "Nawet na ścieżce rezerwowej kroku „{step}” nie znaleziono uprawnionych osób poza wnioskodawcą.",
+  "approvals.route.unresolved":
+    "Nawet na ścieżce rezerwowej kroku „{step}” nie znaleziono uprawnionych osób poza wnioskodawcą.",
   "approvals.route.duplicate": "Możliwe automatyczne zatwierdzenie: osoba występuje już we wcześniejszym kroku",
   "approvals.route.fallbackStep": "Rezerwowa ścieżka zatwierdzania",
   "approvals.route.rerouted": "Pominięto wszystkie ustawione kroki. Przekazano zastępcy innemu niż wnioskodawca.",
   "approvals.route.fallbackApproval": "Zatwierdzenie zastępcze",
-  "approvals.route.fallbackRequired": "Pominięto wszystkie kroki. Potrzebny jest zastępca (samozatwierdzanie zabronione).",
-  "approvals.route.self": "Po ustaleniu obiegu poza wnioskodawcą nie ma uprawnionych osób. Samozatwierdzanie jest zabronione.",
+  "approvals.route.fallbackRequired":
+    "Pominięto wszystkie kroki. Potrzebny jest zastępca (samozatwierdzanie zabronione).",
+  "approvals.route.self":
+    "Po ustaleniu obiegu poza wnioskodawcą nie ma uprawnionych osób. Samozatwierdzanie jest zabronione.",
   "approvals.summary.flow": "Przepływ: {name}",
   "approvals.summary.flowApproval": "Zatwierdzenie przepływu",
   "approvals.summary.total": "Łączna kwota zweryfikowana przez serwer: {amount}",
   "approvals.summary.high": "Wniosek na wysoką kwotę ({amount} przekracza próg {limit}).",
   "approvals.summary.returned": "Wniosek zwrócono i ponownie złożono {count, plural, one {# raz} other {# razy}}.",
   "approvals.summary.overdue": "Bieżący krok „{step}” przekroczył termin SLA.",
-  "approvals.summary.delegated": "Aktywne zastępstwo na czas nieobecności. Decyzję zapisano w imieniu pierwotnego zatwierdzającego.",
+  "approvals.summary.delegated":
+    "Aktywne zastępstwo na czas nieobecności. Decyzję zapisano w imieniu pierwotnego zatwierdzającego.",
   "approvals.summary.duplicate": "Automatycznie zatwierdzono krok z powtarzającym się zatwierdzającym.",
   "approvals.summary.separation": "Zablokowano samozatwierdzanie i sprawdzono rozdział obowiązków.",
   "approvals.summary.default": "Zatwierdzenie",
-  "approvals.summary.description": "{template} „{title}”. Wnioskodawca: {requester} (status: {status}, ukończone kroki: {completed, number}/{count, number}{hasAmount, select, yes {, suma: {amount}} other {}}{waiting, select, yes {, oczekiwanie na „{step}”} other {}}).",
+  "approvals.summary.description":
+    "{template} „{title}”. Wnioskodawca: {requester} (status: {status}, ukończone kroki: {completed, number}/{count, number}{hasAmount, select, yes {, suma: {amount}} other {}}{waiting, select, yes {, oczekiwanie na „{step}”} other {}}).",
   "approvals.summary.confirm": "Sprawdzono „{title}”. Potwierdź: {risk}",
   "approvals.summary.complete": "Sprawdzono „{title}”. Pola formularza i kontrole zasad wydają się kompletne.",
-  "approvals.summary.notice": "Asystent może podsumowywać i przypominać. Bez jawnego upoważnienia dla tego szablonu decyzję o zatwierdzeniu lub odrzuceniu podejmuje człowiek.",
+  "approvals.summary.notice":
+    "Asystent może podsumowywać i przypominać. Bez jawnego upoważnienia dla tego szablonu decyzję o zatwierdzeniu lub odrzuceniu podejmuje człowiek.",
   "approvals.summary.status.pending": "Oczekuje",
   "approvals.summary.status.returned": "Zwrócono",
   "approvals.summary.status.approved": "zatwierdzono",
@@ -235,7 +264,8 @@ export default {
   "approvals.notify.assigned": "Wymagane zatwierdzenie: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Otrzymujesz kopię wniosku o zatwierdzenie: {title}",
-  "approvals.notify.completed": "Wniosek: {outcome, select, approved {zatwierdzony} declined {odrzucony} returned {zwrócony} expired {wygasł} withdrawn {wycofany} other {rozpatrzony}} · {title}",
+  "approvals.notify.completed":
+    "Wniosek: {outcome, select, approved {zatwierdzony} declined {odrzucony} returned {zwrócony} expired {wygasł} withdrawn {wycofany} other {rozpatrzony}} · {title}",
   "approvals.notify.returned": "Wniosek o zatwierdzenie zwrócony do poprawy: {title}",
-  "approvals.notify.reminder": "Przypomnienie: „{title}” ({step}) czeka na Twoje zatwierdzenie"
+  "approvals.notify.reminder": "Przypomnienie: „{title}” ({step}) czeka na Twoje zatwierdzenie",
 };

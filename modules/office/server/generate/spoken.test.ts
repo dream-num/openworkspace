@@ -1,12 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  detectAudioMediaType, extensionForAudio, fallbackSlideScript, joinAudio, MAX_SPOKEN_AUDIO_BYTES, narrationBatches, parsedSlideNarrations,
-  slideNarrationMessages, splitDocumentSections, splitIntoChunks,
-} from "./spoken.ts";
 import type { SlideView } from "../tools/slides.ts";
+import {
+  detectAudioMediaType,
+  extensionForAudio,
+  fallbackSlideScript,
+  joinAudio,
+  MAX_SPOKEN_AUDIO_BYTES,
+  narrationBatches,
+  parsedSlideNarrations,
+  slideNarrationMessages,
+  splitDocumentSections,
+  splitIntoChunks,
+} from "./spoken.ts";
 
-function sampleWav(samples: number, options: { audioFormat?: number; channels?: number; sampleRate?: number; bitsPerSample?: number } = {}): Uint8Array {
+function sampleWav(
+  samples: number,
+  options: { audioFormat?: number; channels?: number; sampleRate?: number; bitsPerSample?: number } = {},
+): Uint8Array {
   const audioFormat = options.audioFormat ?? 1;
   const channels = options.channels ?? 1;
   const sampleRate = options.sampleRate ?? 8000;
@@ -33,10 +44,18 @@ function sampleWav(samples: number, options: { audioFormat?: number; channels?: 
 }
 
 test("splitDocumentSections splits headings into ordered sections and preserves leading text", () => {
-  const sections = splitDocumentSections("# Intro\nWelcome everyone.\n## Progress\nMilestones done.\n## Next Steps\nLaunch Monday.");
+  const sections = splitDocumentSections(
+    "# Intro\nWelcome everyone.\n## Progress\nMilestones done.\n## Next Steps\nLaunch Monday.",
+  );
   assert.equal(sections.length, 3);
-  assert.deepEqual(sections.map((s) => s.heading), ["Intro", "Progress", "Next Steps"]);
-  assert.deepEqual(sections.map((s) => s.index), [1, 2, 3]);
+  assert.deepEqual(
+    sections.map((s) => s.heading),
+    ["Intro", "Progress", "Next Steps"],
+  );
+  assert.deepEqual(
+    sections.map((s) => s.index),
+    [1, 2, 3],
+  );
   assert.equal(sections[0].text, "Intro\nWelcome everyone.");
   assert.equal(sections[2].text, "Next Steps\nLaunch Monday.");
 
@@ -82,9 +101,11 @@ test("joinAudio strips repeated ID3v2 headers when concatenating MP3 clips", () 
   const frameA = Uint8Array.from([0xff, 0xfb, 0x90, 0x00, 10, 20]);
   const frameB = Uint8Array.from([0xff, 0xfb, 0x90, 0x00, 30, 40]);
   const clip1 = new Uint8Array(id3.length + frameA.length);
-  clip1.set(id3, 0); clip1.set(frameA, id3.length);
+  clip1.set(id3, 0);
+  clip1.set(frameA, id3.length);
   const clip2 = new Uint8Array(id3.length + frameB.length);
-  clip2.set(id3, 0); clip2.set(frameB, id3.length);
+  clip2.set(id3, 0);
+  clip2.set(frameB, id3.length);
 
   assert.equal(detectAudioMediaType(clip1, "audio/mpeg"), "audio/mpeg");
   const joined = joinAudio([
@@ -97,10 +118,20 @@ test("joinAudio strips repeated ID3v2 headers when concatenating MP3 clips", () 
 
 test("slide narration prompts isolate slide content and parsedSlideNarrations falls back cleanly", () => {
   const slide: SlideView = {
-    id: "s-2", number: 2,
+    id: "s-2",
+    number: 2,
     elements: [
       { id: "e1", type: "placeholder", role: "title", text: "Budget Summary", left: 0, top: 0, width: 100, height: 30 },
-      { id: "e2", type: "placeholder", role: "body", text: "Revenue grew 12%\nCosts held flat", left: 0, top: 40, width: 100, height: 60 },
+      {
+        id: "e2",
+        type: "placeholder",
+        role: "body",
+        text: "Revenue grew 12%\nCosts held flat",
+        left: 0,
+        top: 40,
+        width: 100,
+        height: 60,
+      },
     ],
   };
   const messages = slideNarrationMessages({ deckName: "Q3 Review", slides: [slide] }, "abcd1234");
@@ -108,15 +139,28 @@ test("slide narration prompts isolate slide content and parsedSlideNarrations fa
   assert.match(String(messages[1].content), /<slides-abcd1234>/);
   assert.match(String(messages[1].content), /Budget Summary/);
 
-  const parsed = parsedSlideNarrations({ scripts: [{ slideId: "s-2", script: "Revenue grew 12 percent while costs held flat." }] }, [slide]);
+  const parsed = parsedSlideNarrations(
+    { scripts: [{ slideId: "s-2", script: "Revenue grew 12 percent while costs held flat." }] },
+    [slide],
+  );
   assert.equal(parsed.get("s-2"), "Revenue grew 12 percent while costs held flat.");
 
-  const invented = parsedSlideNarrations({ scripts: [{ slideId: slide.id, script: "Sales doubled to 24%." }] }, [slide]);
+  const invented = parsedSlideNarrations({ scripts: [{ slideId: slide.id, script: "Sales doubled to 24%." }] }, [
+    slide,
+  ]);
   assert.equal(invented.get(slide.id), fallbackSlideScript(slide));
-  const copies = [0, 1, 2].map(index => ({
-    ...slide, id: String(index), elements: [{ ...slide.elements[0], text: "Slide " + index }, { ...slide.elements[1], text: "Sales rose. ".repeat(20) + "Sales rose." }],
+  const copies = [0, 1, 2].map((index) => ({
+    ...slide,
+    id: String(index),
+    elements: [
+      { ...slide.elements[0], text: "Slide " + index },
+      { ...slide.elements[1], text: "Sales rose. ".repeat(20) + "Sales rose." },
+    ],
   }));
-  assert.deepEqual(narrationBatches("Report", [...copies, slide])[0].map(group => group.length), [3, 1]);
+  assert.deepEqual(
+    narrationBatches("Report", [...copies, slide])[0].map((group) => group.length),
+    [3, 1],
+  );
   const repeated = parsedSlideNarrations({ scripts: [{ slideId: "0", script: "The team hired new staff." }] }, copies);
   assert.equal(repeated.get("0"), "Sales rose.");
 
@@ -139,10 +183,11 @@ test("joinAudio rejects malformed, non-PCM, or incompatible WAV headers cleanly"
   }
   // Incompatible sample rates across sections refuse instead of concatenating raw headers.
   assert.throws(
-    () => joinAudio([
-      { bytes: sampleWav(10, { sampleRate: 8000 }), mediaType: "audio/wav" },
-      { bytes: sampleWav(10, { sampleRate: 16000 }), mediaType: "audio/wav" },
-    ]),
+    () =>
+      joinAudio([
+        { bytes: sampleWav(10, { sampleRate: 8000 }), mediaType: "audio/wav" },
+        { bytes: sampleWav(10, { sampleRate: 16000 }), mediaType: "audio/wav" },
+      ]),
     /incompatible WAV/,
   );
 });
@@ -156,10 +201,11 @@ test("joinAudio enforces MAX_SPOKEN_AUDIO_BYTES on single-clip and multi-clip in
   const bigWavA = sampleWav(halfSamples);
   const bigWavB = sampleWav(halfSamples);
   assert.throws(
-    () => joinAudio([
-      { bytes: bigWavA, mediaType: "audio/wav" },
-      { bytes: bigWavB, mediaType: "audio/wav" },
-    ]),
+    () =>
+      joinAudio([
+        { bytes: bigWavA, mediaType: "audio/wav" },
+        { bytes: bigWavB, mediaType: "audio/wav" },
+      ]),
     /exceeds the 25 MB limit/,
   );
 });

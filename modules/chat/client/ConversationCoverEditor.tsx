@@ -119,7 +119,11 @@ export function ConversationCoverEditor({
         )}
       </div>
       {!allowed && refusal && <p className="ch-note">{refusal}</p>}
-      {error && <p className="ch-error" role="alert">{error}</p>}
+      {error && (
+        <p className="ch-error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

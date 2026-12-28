@@ -1,5 +1,13 @@
-import type { PendingChangePriority, PendingChangeStatus, PromptInjectionFlagStatus } from "@open-workspace/core/pending-changes";
-import type { DirectSecretaryEditRecord, PendingChangeRecord, PromptInjectionFlagRecord } from "@open-workspace/server-core/pending-changes";
+import type {
+  PendingChangePriority,
+  PendingChangeStatus,
+  PromptInjectionFlagStatus,
+} from "@open-workspace/core/pending-changes";
+import type {
+  DirectSecretaryEditRecord,
+  PendingChangeRecord,
+  PromptInjectionFlagRecord,
+} from "@open-workspace/server-core/pending-changes";
 import type { Migration } from "./migration.ts";
 
 /*
@@ -112,11 +120,36 @@ const reviewReferences = `
 `;
 
 export const pendingChangesMigrations: Migration[] = [
-  { id: 645, name: "copilot: unified pending changes metadata (BP60 Part N)", sqlite: migration645("INTEGER"), postgres: migration645("BIGINT") },
-  { id: 646, name: "copilot: prompt-injection flags for untrusted content sources (BP60 Part N)", sqlite: migration646("INTEGER"), postgres: migration646("BIGINT") },
-  { id: 647, name: "office: direct secretary edits with one-step undo snapshots (BP60 Part N)", sqlite: migration647("INTEGER"), postgres: migration647("BIGINT") },
-  { id: 648, name: "copilot: content hash digest on prompt-injection flags (BP60 Part N)", sqlite: migration648(), postgres: migration648() },
-  { id: 881, name: "copilot: personal review references between project bindings", sqlite: reviewReferences, postgres: reviewReferences },
+  {
+    id: 645,
+    name: "copilot: unified pending changes metadata (BP60 Part N)",
+    sqlite: migration645("INTEGER"),
+    postgres: migration645("BIGINT"),
+  },
+  {
+    id: 646,
+    name: "copilot: prompt-injection flags for untrusted content sources (BP60 Part N)",
+    sqlite: migration646("INTEGER"),
+    postgres: migration646("BIGINT"),
+  },
+  {
+    id: 647,
+    name: "office: direct secretary edits with one-step undo snapshots (BP60 Part N)",
+    sqlite: migration647("INTEGER"),
+    postgres: migration647("BIGINT"),
+  },
+  {
+    id: 648,
+    name: "copilot: content hash digest on prompt-injection flags (BP60 Part N)",
+    sqlite: migration648(),
+    postgres: migration648(),
+  },
+  {
+    id: 881,
+    name: "copilot: personal review references between project bindings",
+    sqlite: reviewReferences,
+    postgres: reviewReferences,
+  },
 ];
 
 export const pendingChangesTables = [
@@ -167,21 +200,79 @@ export interface PendingChangeRow {
 }
 
 export const pendingChangeColumns = [
-  "workspace_id", "id", "owner_user_id", "worktree_id", "request_id", "target_kind", "target_id", "target_label",
-  "summary", "priority", "computed_facts_json", "provenance_json", "requires_detail_review", "require_detail_reasons_json",
-  "detail_opened_at", "comparison_opened_at", "can_undo", "status", "shown_snapshot_json", "fingerprint",
-  "decision_label_json", "storage_bytes", "last_synced_at", "reminded_at", "discarded_at", "confirmed_at", "undone_at",
-  "undo_payload_json", "changes_requested_note", "changes_requested_count", "edited_before_confirm", "conflict_message",
-  "known_at", "created_at", "updated_at",
+  "workspace_id",
+  "id",
+  "owner_user_id",
+  "worktree_id",
+  "request_id",
+  "target_kind",
+  "target_id",
+  "target_label",
+  "summary",
+  "priority",
+  "computed_facts_json",
+  "provenance_json",
+  "requires_detail_review",
+  "require_detail_reasons_json",
+  "detail_opened_at",
+  "comparison_opened_at",
+  "can_undo",
+  "status",
+  "shown_snapshot_json",
+  "fingerprint",
+  "decision_label_json",
+  "storage_bytes",
+  "last_synced_at",
+  "reminded_at",
+  "discarded_at",
+  "confirmed_at",
+  "undone_at",
+  "undo_payload_json",
+  "changes_requested_note",
+  "changes_requested_count",
+  "edited_before_confirm",
+  "conflict_message",
+  "known_at",
+  "created_at",
+  "updated_at",
 ] as const;
 
 export const pendingChangeValues = (r: PendingChangeRecord): unknown[] => [
-  r.workspaceId, r.id, r.ownerUserId, r.worktreeId ?? null, r.requestId ?? null, r.targetKind, r.targetId, r.targetLabel ?? null,
-  r.summary, r.priority, r.computedFactsJson, r.provenanceJson, r.requiresDetailReview ? 1 : 0, r.requireDetailReasonsJson,
-  r.detailOpenedAt ?? null, r.comparisonOpenedAt ?? null, r.canUndo ? 1 : 0, r.status, r.shownSnapshotJson, r.fingerprint,
-  r.decisionLabelJson ?? null, r.storageBytes, r.lastSyncedAt ?? null, r.remindedAt ?? null, r.discardedAt ?? null, r.confirmedAt ?? null, r.undoneAt ?? null,
-  r.undoPayloadJson ?? null, r.changesRequestedNote ?? null, r.changesRequestedCount, r.editedBeforeConfirm ? 1 : 0, r.conflictMessage ?? null,
-  r.knownAt ?? null, r.createdAt, r.updatedAt,
+  r.workspaceId,
+  r.id,
+  r.ownerUserId,
+  r.worktreeId ?? null,
+  r.requestId ?? null,
+  r.targetKind,
+  r.targetId,
+  r.targetLabel ?? null,
+  r.summary,
+  r.priority,
+  r.computedFactsJson,
+  r.provenanceJson,
+  r.requiresDetailReview ? 1 : 0,
+  r.requireDetailReasonsJson,
+  r.detailOpenedAt ?? null,
+  r.comparisonOpenedAt ?? null,
+  r.canUndo ? 1 : 0,
+  r.status,
+  r.shownSnapshotJson,
+  r.fingerprint,
+  r.decisionLabelJson ?? null,
+  r.storageBytes,
+  r.lastSyncedAt ?? null,
+  r.remindedAt ?? null,
+  r.discardedAt ?? null,
+  r.confirmedAt ?? null,
+  r.undoneAt ?? null,
+  r.undoPayloadJson ?? null,
+  r.changesRequestedNote ?? null,
+  r.changesRequestedCount,
+  r.editedBeforeConfirm ? 1 : 0,
+  r.conflictMessage ?? null,
+  r.knownAt ?? null,
+  r.createdAt,
+  r.updatedAt,
 ];
 
 export const pendingChangeFromRow = (row: PendingChangeRow): PendingChangeRecord => ({
@@ -239,13 +330,35 @@ export interface PromptInjectionFlagRow {
 }
 
 export const promptInjectionFlagColumns = [
-  "workspace_id", "id", "source_kind", "source_id", "outside_org", "matched_rules_json",
-  "excerpt_redacted", "content_hash", "status", "flagged_at", "cleared_by", "cleared_at", "clear_reason",
+  "workspace_id",
+  "id",
+  "source_kind",
+  "source_id",
+  "outside_org",
+  "matched_rules_json",
+  "excerpt_redacted",
+  "content_hash",
+  "status",
+  "flagged_at",
+  "cleared_by",
+  "cleared_at",
+  "clear_reason",
 ] as const;
 
 export const promptInjectionFlagValues = (r: PromptInjectionFlagRecord): unknown[] => [
-  r.workspaceId, r.id, r.sourceKind, r.sourceId, r.outsideOrg ? 1 : 0, r.matchedRulesJson,
-  r.excerptRedacted, r.contentHash ?? "", r.status, r.flaggedAt, r.clearedBy ?? null, r.clearedAt ?? null, r.clearReason ?? null,
+  r.workspaceId,
+  r.id,
+  r.sourceKind,
+  r.sourceId,
+  r.outsideOrg ? 1 : 0,
+  r.matchedRulesJson,
+  r.excerptRedacted,
+  r.contentHash ?? "",
+  r.status,
+  r.flaggedAt,
+  r.clearedBy ?? null,
+  r.clearedAt ?? null,
+  r.clearReason ?? null,
 ];
 
 export const promptInjectionFlagFromRow = (row: PromptInjectionFlagRow): PromptInjectionFlagRecord => ({
@@ -282,15 +395,37 @@ export interface DirectSecretaryEditRow {
 }
 
 export const directSecretaryEditColumns = [
-  "workspace_id", "id", "file_id", "file_kind", "file_name", "user_id",
-  "agent_id", "agent_name", "capability", "before_revision", "after_revision",
-  "before_snapshot_json", "undone_at", "created_at",
+  "workspace_id",
+  "id",
+  "file_id",
+  "file_kind",
+  "file_name",
+  "user_id",
+  "agent_id",
+  "agent_name",
+  "capability",
+  "before_revision",
+  "after_revision",
+  "before_snapshot_json",
+  "undone_at",
+  "created_at",
 ] as const;
 
 export const directSecretaryEditValues = (r: DirectSecretaryEditRecord): unknown[] => [
-  r.workspaceId, r.id, r.fileId, r.fileKind, r.fileName ?? null, r.userId,
-  r.agentId ?? null, r.agentName ?? null, r.capability, r.beforeRevision, r.afterRevision,
-  r.beforeSnapshotJson, r.undoneAt ?? null, r.createdAt,
+  r.workspaceId,
+  r.id,
+  r.fileId,
+  r.fileKind,
+  r.fileName ?? null,
+  r.userId,
+  r.agentId ?? null,
+  r.agentName ?? null,
+  r.capability,
+  r.beforeRevision,
+  r.afterRevision,
+  r.beforeSnapshotJson,
+  r.undoneAt ?? null,
+  r.createdAt,
 ];
 
 export const directSecretaryEditFromRow = (row: DirectSecretaryEditRow): DirectSecretaryEditRecord => ({

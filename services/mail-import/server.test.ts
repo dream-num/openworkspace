@@ -7,19 +7,29 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { createImportWorker } from "./server.ts";
 
-test("a private grant rotates once across workers, resumes its native checkpoint past an hour, and is erased on revocation or ending", async t => {
+test("a private grant rotates once across workers, resumes its native checkpoint past an hour, and is erased on revocation or ending", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "workspace-import-renewal-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   let now = Date.now();
-  const token = randomUUID(), id = randomUUID(), sourceVersion = randomUUID(), refresh = randomUUID();
-  const entered: string[] = [], runs = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
-  const worker = await createImportWorker({ directory, token, binary: "unused", now: () => now, copy: async options => {
-    assert.equal("grant" in options.source, false);
-    entered.push(options.source.token!);
-    runs[entered.length - 1].resolve();
-    await once(options.signal!, "abort");
-    return { read: {}, written: {} };
-  } });
+  const token = randomUUID(),
+    id = randomUUID(),
+    sourceVersion = randomUUID(),
+    refresh = randomUUID();
+  const entered: string[] = [],
+    runs = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+  const worker = await createImportWorker({
+    directory,
+    token,
+    binary: "unused",
+    now: () => now,
+    copy: async (options) => {
+      assert.equal("grant" in options.source, false);
+      entered.push(options.source.token!);
+      runs[entered.length - 1].resolve();
+      await once(options.signal!, "abort");
+      return { read: {}, written: {} };
+    },
+  });
   t.after(() => worker.close());
   worker.server.listen(0, "127.0.0.1");
   await once(worker.server, "listening");
@@ -27,12 +37,20 @@ test("a private grant rotates once across workers, resumes its native checkpoint
   assert.ok(address && typeof address === "object");
   const base = "http://127.0.0.1:" + address.port + "/jobs/" + id;
   const request = async (action: string, body: object = {}) => {
-    const response = await fetch(base + action, { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-      body: JSON.stringify({ revision: 2, sourceVersion, ...body }) });
+    const response = await fetch(base + action, {
+      method: "POST",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ revision: 2, sourceVersion, ...body }),
+    });
     return { status: response.status, data: await response.json() };
   };
   const grant = { refresh, expiresAt: now + 3_600_000, renewAt: now + 3_540_000, application: "selected-app" };
-  const source = { server: { host: "imap.gmail.com", port: 993, security: "tls" }, user: "owner@example.test", token: "first", grant };
+  const source = {
+    server: { host: "imap.gmail.com", port: 993, security: "tls" },
+    user: "owner@example.test",
+    token: "first",
+    grant,
+  };
   const target = { url: "http://127.0.0.1", user: "new", account: "new", password: "fixture" };
   await request("/source", { source, revision: 1 });
   assert.deepEqual((await request("/grant")).data, { renewAt: grant.renewAt });
@@ -45,8 +63,12 @@ test("a private grant rotates once across workers, resumes its native checkpoint
   assert.equal(claim.refresh, refresh);
   assert.equal((await request("/refresh", { claim: "stale", access: "unused", grant })).status, 409);
   const rotated = { ...grant, refresh: randomUUID(), renewAt: now + 3_540_000, expiresAt: now + 3_600_000 };
-  assert.deepEqual((await request("/refresh", { claim: claim.claim, access: "second", grant: rotated })).data, { renewAt: rotated.renewAt });
-  assert.deepEqual((await request("/refresh", { claim: claim.claim, access: "second", grant: rotated })).data, { renewAt: rotated.renewAt });
+  assert.deepEqual((await request("/refresh", { claim: claim.claim, access: "second", grant: rotated })).data, {
+    renewAt: rotated.renewAt,
+  });
+  assert.deepEqual((await request("/refresh", { claim: claim.claim, access: "second", grant: rotated })).data, {
+    renewAt: rotated.renewAt,
+  });
   assert.deepEqual((await request("/renew")).data, { revision: 2, state: "stopped", reason: "interrupted" });
   assert.equal((await request("/resume", { target })).status, 202);
   await runs[1].promise;
@@ -65,22 +87,33 @@ test("a private grant rotates once across workers, resumes its native checkpoint
 
 test("a revision starts one copy, a stop drains the child and ending removes the private archive across restarts", async () => {
   const directory = await mkdtemp(join(tmpdir(), "workspace-import-control-"));
-  const token = randomUUID(), id = randomUUID();
-  const pair = { source: { server: { host: "127.0.0.1", port: 143, security: "none" }, user: "old", password: "source-private" },
-    target: { url: "http://127.0.0.1", user: "new", account: "new", password: "target-private" } };
-  const entered = Promise.withResolvers<void>(), aborted = Promise.withResolvers<void>(), finish = Promise.withResolvers<void>();
+  const token = randomUUID(),
+    id = randomUUID();
+  const pair = {
+    source: { server: { host: "127.0.0.1", port: 143, security: "none" }, user: "old", password: "source-private" },
+    target: { url: "http://127.0.0.1", user: "new", account: "new", password: "target-private" },
+  };
+  const entered = Promise.withResolvers<void>(),
+    aborted = Promise.withResolvers<void>(),
+    finish = Promise.withResolvers<void>();
   let starts = 0;
-  const options = { directory, token, binary: "unused", copy: async ({ signal }: { signal?: AbortSignal }) => {
-    starts++;
-    entered.resolve();
-    if (starts === 1) {
-      signal!.addEventListener("abort", () => aborted.resolve(), { once: true });
-      await finish.promise;
-    }
-    return { read: {}, written: {} };
-  } };
+  const options = {
+    directory,
+    token,
+    binary: "unused",
+    copy: async ({ signal }: { signal?: AbortSignal }) => {
+      starts++;
+      entered.resolve();
+      if (starts === 1) {
+        signal!.addEventListener("abort", () => aborted.resolve(), { once: true });
+        await finish.promise;
+      }
+      return { read: {}, written: {} };
+    },
+  };
   let worker = await createImportWorker(options);
-  for (const name of ["worker.lock", "jobs.sqlite"]) assert.equal((await stat(join(directory, name))).mode & 0o777, 0o600);
+  for (const name of ["worker.lock", "jobs.sqlite"])
+    assert.equal((await stat(join(directory, name))).mode & 0o777, 0o600);
   async function listen() {
     worker.server.listen(0, "127.0.0.1");
     await once(worker.server, "listening");
@@ -90,7 +123,11 @@ test("a revision starts one copy, a stop drains the child and ending removes the
   }
   let url = await listen();
   const post = async (action: string, body: object) => {
-    const response = await fetch(url + action, { method: "POST", headers: { authorization: "Bearer " + token }, body: JSON.stringify(body) });
+    const response = await fetch(url + action, {
+      method: "POST",
+      headers: { authorization: "Bearer " + token },
+      body: JSON.stringify(body),
+    });
     return { status: response.status, result: await response.json() };
   };
   try {
@@ -119,15 +156,26 @@ test("a revision starts one copy, a stop drains the child and ending removes the
     assert.equal((await post("", { revision: 5, ...pair })).status, 409);
     const state = await readFile(join(directory, "jobs.sqlite"));
     for (const value of [token, pair.source.password, pair.target.password]) assert.equal(state.includes(value), false);
-  } finally { finish.resolve(); await worker.close(); await rm(directory, { recursive: true, force: true }); }
+  } finally {
+    finish.resolve();
+    await worker.close();
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test("a process restart resumes only its interrupted generation, and retention erases the completed private archive", async () => {
   const directory = await mkdtemp(join(tmpdir(), "workspace-import-retention-"));
-  const token = randomUUID(), id = randomUUID();
-  let clock = Date.now(), attempts = 0;
+  const token = randomUUID(),
+    id = randomUUID();
+  let clock = Date.now(),
+    attempts = 0;
   const entered = Promise.withResolvers<void>();
-  const options = { directory, token, binary: "unused", retentionDays: 1, now: () => clock,
+  const options = {
+    directory,
+    token,
+    binary: "unused",
+    retentionDays: 1,
+    now: () => clock,
     async copy({ signal }: { signal?: AbortSignal }) {
       if (++attempts === 1) {
         entered.resolve();
@@ -135,8 +183,13 @@ test("a process restart resumes only its interrupted generation, and retention e
         signal!.throwIfAborted();
       }
       return { read: {}, written: {} };
-    } };
-  const pair = { revision: 1, source: { server: { host: "127.0.0.1" }, user: "a", password: "private-source" }, target: { account: "b", password: "private-target" } };
+    },
+  };
+  const pair = {
+    revision: 1,
+    source: { server: { host: "127.0.0.1" }, user: "a", password: "private-source" },
+    target: { account: "b", password: "private-target" },
+  };
   let worker = await createImportWorker(options);
   async function listen() {
     worker.server.listen(0, "127.0.0.1");
@@ -147,7 +200,11 @@ test("a process restart resumes only its interrupted generation, and retention e
   }
   let url = await listen();
   const call = async (action: string, body?: object) => {
-    const response = await fetch(url + action, { method: body ? "POST" : "GET", headers: { authorization: "Bearer " + token }, ...(body && { body: JSON.stringify(body) }) });
+    const response = await fetch(url + action, {
+      method: body ? "POST" : "GET",
+      headers: { authorization: "Bearer " + token },
+      ...(body && { body: JSON.stringify(body) }),
+    });
     return { status: response.status, result: await response.json() };
   };
   try {
@@ -168,13 +225,18 @@ test("a process restart resumes only its interrupted generation, and retention e
     assert.deepEqual((await call("")).result, { revision: 1, state: "ended" });
     await assert.rejects(stat(join(directory, id)), { code: "ENOENT" });
     assert.equal((await call("", { ...pair, revision: 2 })).status, 409);
-  } finally { await worker.close(); await rm(directory, { recursive: true, force: true }); }
+  } finally {
+    await worker.close();
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
-test("an end racing an import-only sign-in erases it at the same generation and refuses later re-enrollment", async t => {
+test("an end racing an import-only sign-in erases it at the same generation and refuses later re-enrollment", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "workspace-import-sign-in-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const id = randomUUID(), token = randomUUID(), sourceVersion = randomUUID();
+  const id = randomUUID(),
+    token = randomUUID(),
+    sourceVersion = randomUUID();
   const worker = await createImportWorker({ directory, token, binary: "unused" });
   worker.server.listen(0, "127.0.0.1");
   await once(worker.server, "listening");
@@ -182,11 +244,18 @@ test("an end racing an import-only sign-in erases it at the same generation and 
   const address = worker.server.address();
   assert.ok(address && typeof address === "object");
   const url = "http://127.0.0.1:" + address.port + "/jobs/" + id;
-  const send = (action: string, body: object) => fetch(url + action, { method: "POST",
-    headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: JSON.stringify({ revision: 1, ...body }) });
+  const send = (action: string, body: object) =>
+    fetch(url + action, {
+      method: "POST",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ revision: 1, ...body }),
+    });
   const source = { server: { host: "127.0.0.1", port: 143, security: "none" }, user: "source", password: randomUUID() };
   assert.equal((await send("/source", { source, sourceVersion })).status, 200);
-  assert.equal((await send("/source", { sourceVersion, source: { ...source, password: "a-different-input" } })).status, 409);
+  assert.equal(
+    (await send("/source", { sourceVersion, source: { ...source, password: "a-different-input" } })).status,
+    409,
+  );
   const path = join(directory, id, "source-" + sourceVersion + ".sealed");
   assert.equal((await stat(path)).mode & 0o777, 0o600);
   assert.equal((await readFile(path, "utf8")).includes(source.password), false);

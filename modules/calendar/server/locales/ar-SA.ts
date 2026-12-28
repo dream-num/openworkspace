@@ -11,7 +11,8 @@ export default {
   "calendar.bookMail.passcode": "رمز دخول الاجتماع: {password}",
   "calendar.bookMail.privacy": "احتفظ بهذه الرسالة لنفسك. يمكن لأي شخص لديه رابط الضيف إلغاء موعدك.",
   "calendar.bookMail.reminder": "{title} — تذكير بالموعد",
-  "calendar.bookMail.visitorReminder": "استخدِم رابط الاجتماع الخاص ورمز الدخول الواردين في تأكيد الحجز للانضمام بدون تسجيل الدخول.",
+  "calendar.bookMail.visitorReminder":
+    "استخدِم رابط الاجتماع الخاص ورمز الدخول الواردين في تأكيد الحجز للانضمام بدون تسجيل الدخول.",
   "calendar.import.booking": "حجز فندق",
   "calendar.import.confirmation": "التأكيد: {code}",
   "calendar.import.event": "حدث",
@@ -28,7 +29,8 @@ export default {
   "calendar.invitation.changedOccurrence": "غيّر {actor} وقت أحد مواعيد {hasTitle, select, yes {«{title}»} other {حدث}}",
   "calendar.invitation.new": "دعاك {actor} إلى {hasTitle, select, yes {«{title}»} other {حدث}}",
   "calendar.invitation.newOccurrence": "دعاك {actor} إلى أحد مواعيد {hasTitle, select, yes {«{title}»} other {حدث}}",
-  "calendar.invitation.when": "{allDay, select, yes {{start}، طوال اليوم} other {{start}}}{repeats, select, yes {، متكرر} other {}}",
+  "calendar.invitation.when":
+    "{allDay, select, yes {{start}، طوال اليوم} other {{start}}}{repeats, select, yes {، متكرر} other {}}",
   "calendar.invitationMail.cancelled": "تم الإلغاء: {title}",
   "calendar.invitationMail.subject": "دعوة: {title}",
   "calendar.locationDisabled": "تم إيقاف ميزة مواقع العمل في مؤسستك.",
@@ -36,11 +38,15 @@ export default {
   "calendar.reconnect.title": "إعادة ربط {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {حدث في التقويم}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}، طوال اليوم} other {يبدأ في {start}}}",
-  "calendar.syncConflict.address": "{dated, select, yes {الموعد: {occurrence}. } other {}}لمزامنة الاجتماع، أضِف عنوان بريد إلكتروني لكل عضو مدعو من مساحة العمل.",
-  "calendar.syncConflict.body": "{dated, select, yes {الموعد: {occurrence}. } other {}}تختلف التعديلات بين OWS و«تقويم Google». تم الاحتفاظ بالنسختين، وتستمر مزامنة الاجتماعات الأخرى.",
+  "calendar.syncConflict.address":
+    "{dated, select, yes {الموعد: {occurrence}. } other {}}لمزامنة الاجتماع، أضِف عنوان بريد إلكتروني لكل عضو مدعو من مساحة العمل.",
+  "calendar.syncConflict.body":
+    "{dated, select, yes {الموعد: {occurrence}. } other {}}تختلف التعديلات بين OWS و«تقويم Google». تم الاحتفاظ بالنسختين، وتستمر مزامنة الاجتماعات الأخرى.",
   "calendar.syncConflict.paused": "توقفت المزامنة مؤقتًا · {named, select, yes {{title}} other {اجتماع بلا عنوان}}",
-  "calendar.syncConflict.recurrence": "{dated, select, yes {الموعد: {occurrence}. } other {}}يتعذّر على OWS استيراد قاعدة التكرار هذه. راجع السلسلة في «تقويم Google».",
-  "calendar.syncConflict.roster": "{dated, select, yes {الموعد: {occurrence}. } other {}}أعاد Google قائمة ضيوف غير مكتملة. عدّل قائمة الضيوف في «تقويم Google».",
+  "calendar.syncConflict.recurrence":
+    "{dated, select, yes {الموعد: {occurrence}. } other {}}يتعذّر على OWS استيراد قاعدة التكرار هذه. راجع السلسلة في «تقويم Google».",
+  "calendar.syncConflict.roster":
+    "{dated, select, yes {الموعد: {occurrence}. } other {}}أعاد Google قائمة ضيوف غير مكتملة. عدّل قائمة الضيوف في «تقويم Google».",
   "calendar.syncConflict.title": "تعارض في مزامنة التقويم · {named, select, yes {{title}} other {اجتماع بلا عنوان}}",
   "calendar.refusal.calendar": "لا يوجد هذا التقويم، أو لم تتم مشاركته معك.",
   "calendar.refusal.event": "لا يوجد هذا الحدث، أو لا يمكنك رؤيته.",

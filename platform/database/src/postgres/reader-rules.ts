@@ -26,32 +26,41 @@ const statement = `SELECT r.id, coalesce(v.revision::text, '-') AS revision,
 export function readerRules(primary: Queryable) {
   const entries = new Map<string, Snapshot>();
   const prove = authorizationRevisions(primary);
-  const load = primaryBatch(primary, async (on, partition, requests: string[][]) => {
-    const [workspace, type] = JSON.parse(partition) as [string, string];
-    const ids = [...new Set(requests.flat())];
-    const keys = ids.map(id => JSON.stringify([workspace, type, id]));
-    const known = new Map(ids.map((id, index) => [id, on === primary ? entries.get(keys[index]) : undefined]));
-    const { rows } = await on.query<Result>(statement, [workspace, type, ids, ids.map(id => known.get(id)?.revision ?? "")]);
-    const results = new Map<string, Rules>();
-    for (const { id, revision, body } of rows) {
-      const previous = known.get(id);
-      if (previous && previous.revision === revision) {
-        results.set(id, previous.rules);
-        continue;
+  const load = primaryBatch(
+    primary,
+    async (on, partition, requests: string[][]) => {
+      const [workspace, type] = JSON.parse(partition) as [string, string];
+      const ids = [...new Set(requests.flat())];
+      const keys = ids.map((id) => JSON.stringify([workspace, type, id]));
+      const known = new Map(ids.map((id, index) => [id, on === primary ? entries.get(keys[index]) : undefined]));
+      const { rows } = await on.query<Result>(statement, [
+        workspace,
+        type,
+        ids,
+        ids.map((id) => known.get(id)?.revision ?? ""),
+      ]);
+      const results = new Map<string, Rules>();
+      for (const { id, revision, body } of rows) {
+        const previous = known.get(id);
+        if (previous && previous.revision === revision) {
+          results.set(id, previous.rules);
+          continue;
+        }
+        if (body === null) throw new Error("Missing authorization snapshot.");
+        const [grants, settings]: [GrantDbRow[] | null, SettingDbRow[] | null] = JSON.parse(body);
+        const rules = { grants: (grants ?? []).map(grantRow), settings: (settings ?? []).map(settingRow) };
+        results.set(id, rules);
+        if (on !== primary || (revision === "-" && (grants || settings))) continue;
+        const key = JSON.stringify([workspace, type, id]);
+        entries.delete(key);
+        if (key.length + body.length > 4096) continue;
+        if (entries.size >= 1024) entries.delete(entries.keys().next().value!);
+        entries.set(key, { revision, rules });
       }
-      if (body === null) throw new Error("Missing authorization snapshot.");
-      const [grants, settings]: [GrantDbRow[] | null, SettingDbRow[] | null] = JSON.parse(body);
-      const rules = { grants: (grants ?? []).map(grantRow), settings: (settings ?? []).map(settingRow) };
-      results.set(id, rules);
-      if (on !== primary || (revision === "-" && (grants || settings))) continue;
-      const key = JSON.stringify([workspace, type, id]);
-      entries.delete(key);
-      if (key.length + body.length > 4096) continue;
-      if (entries.size >= 1024) entries.delete(entries.keys().next().value!);
-      entries.set(key, { revision, rules });
-    }
-    return results;
-  }, ids => ids.length);
+      return results;
+    },
+    (ids) => ids.length,
+  );
   return async (on: Queryable, workspace: string, type: string, ids: string[]) => {
     const result: Rules = { grants: [], settings: [] };
     if (!ids.length) return result;
@@ -59,7 +68,7 @@ export function readerRules(primary: Queryable) {
     // repositories. A missing marker represents an empty, untouched slot.
     if (on === primary && ids.length === 1) {
       const cached = entries.get(JSON.stringify([workspace, type, ids[0]]));
-      if (cached && (await prove(workspace, "rules", ids[0]) ?? "-") === cached.revision) {
+      if (cached && ((await prove(workspace, "rules", ids[0])) ?? "-") === cached.revision) {
         return cached.rules.grants.length || cached.rules.settings.length ? structuredClone(cached.rules) : result;
       }
     }

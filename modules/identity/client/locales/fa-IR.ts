@@ -10,7 +10,8 @@ export default {
   "identity.transport.verify": "بررسی اتصال مدیر",
   "identity.transport.verified": "HTTPS تأیید شد",
   "identity.transport.blocked": "دسترسی HTTPS تأیید نشده",
-  "identity.transport.reconnect": "صفحه را باز نگه دارید. با نشانی HTTPS مدیر سامانه دوباره وارد شوید و پیش از اجبار HTTPS این صفحه را بررسی کنید.",
+  "identity.transport.reconnect":
+    "صفحه را باز نگه دارید. با نشانی HTTPS مدیر سامانه دوباره وارد شوید و پیش از اجبار HTTPS این صفحه را بررسی کنید.",
   "identity.transport.certificates": "HTTPS و اعتماد به دستگاه",
   "identity.transport.enable": "الزام HTTPS در سازمان",
   "identity.transport.disable": "اجازه اتصال بدون رمزگذاری",
@@ -20,7 +21,8 @@ export default {
   "identity.request.definition.approve": "تأیید و انتشار",
   "identity.request.definition.approved": "منتشر شد",
   "identity.request.definition.back": "مرکز تأیید",
-  "identity.request.definition.effect": "پس از تأیید، این تغییرات در سراسر سازمان منتشر می‌شوند. مجوزهای دسترسی به رکوردهای اصلی تغییری نمی‌کنند.",
+  "identity.request.definition.effect":
+    "پس از تأیید، این تغییرات در سراسر سازمان منتشر می‌شوند. مجوزهای دسترسی به رکوردهای اصلی تغییری نمی‌کنند.",
   "identity.request.definition.pending": "در انتظار بررسی مدیر سازمان. تعریف فعلی همچنان معتبر است.",
   "identity.request.definition.done": "برای کل سازمان منتشر شد. مجوزهای دسترسی تغییر نکردند.",
   "identity.request.definition.ended": "این درخواست تعریف کسب‌وکار سازمان را تغییر نداد.",
@@ -52,7 +54,8 @@ export default {
   "identity.shared.discardAction": "صرف‌نظر",
   "identity.shared.unsaved": "تغییرات شما در این نمایه ذخیره نشده‌اند.",
   "identity.shared.saveFirst": "پیش از تغییر دسترسی، تغییرات نمایه را ذخیره یا لغو کنید.",
-  "identity.shared.lead": "حساب‌های سرویسی را که بر عهده دارید مدیریت کنید. عامل شخصی شما، گفتگوها و مجوزهای آن جدا می‌مانند.",
+  "identity.shared.lead":
+    "حساب‌های سرویسی را که بر عهده دارید مدیریت کنید. عامل شخصی شما، گفتگوها و مجوزهای آن جدا می‌مانند.",
   "identity.shared.root": "سازمان",
   "identity.shared.unit": "وابسته به",
   "identity.shared.create": "ایجاد عامل مشترک",
@@ -64,7 +67,8 @@ export default {
   "identity.shared.remove": "حذف {name}",
   "identity.shared.pick": "جستجوی اعضای سازمان",
   "identity.shared.application": "حساب سرویسی بدون کلید ورود ایجاد می‌شود. دسترسی به فایل‌ها و فضاها را جداگانه بدهید.",
-  "identity.shared.access": "نگه‌داری مجوز دسترسی به اطلاعات ورود، فایل‌ها یا گردش‌های کار را نمی‌دهد. هر منبع را در محل اشتراک‌گذاری آن مدیریت کنید.",
+  "identity.shared.access":
+    "نگه‌داری مجوز دسترسی به اطلاعات ورود، فایل‌ها یا گردش‌های کار را نمی‌دهد. هر منبع را در محل اشتراک‌گذاری آن مدیریت کنید.",
   "identity.shared.unavailable": "بخش در دسترس نیست",
   "identity.shared.spaceUnavailable": "فضای فعلی در دسترس نیست",
   "identity.shared.inactive": "فرد مسئول غیرفعال است. مسئولیت را به عضوی فعال واگذار کنید.",
@@ -87,13 +91,16 @@ export default {
   "identity.shared.noSpace": "بدون فضای اصلی",
   "identity.shared.missing": "این عامل دیگر در دسترس شما نیست.",
   "identity.apps.off": "مدیریت دسترسی برنامه‌ها در دسترس نیست",
-  "identity.apps.offHint": "این فضای کاری از مجوزدهی به برنامه‌ها پشتیبانی نمی‌کند. دربارهٔ تنظیمات استقرار از مدیرتان بپرسید.",
-  "identity.sa.unavailable": "حساب‌های سرویس به برنامه‌ها امکان می‌دهند از طرف سازمان شما کار کنند. از مدیر استقرار بخواهید بررسی کند که حساب‌های سازمانی و مدیریت حساب‌های سرویس فعال باشند. سپس مدیران می‌توانند اینجا حساب سرویس ایجاد کنند.",
+  "identity.apps.offHint":
+    "این فضای کاری از مجوزدهی به برنامه‌ها پشتیبانی نمی‌کند. دربارهٔ تنظیمات استقرار از مدیرتان بپرسید.",
+  "identity.sa.unavailable":
+    "حساب‌های سرویس به برنامه‌ها امکان می‌دهند از طرف سازمان شما کار کنند. از مدیر استقرار بخواهید بررسی کند که حساب‌های سازمانی و مدیریت حساب‌های سرویس فعال باشند. سپس مدیران می‌توانند اینجا حساب سرویس ایجاد کنند.",
   "identity.apps.checkFailed": "بررسی گزینه‌های موجود برای کنترل دسترسی ممکن نبود.",
   "identity.apps.retry": "تلاش دوباره",
   "identity.apps.access": "دسترسی",
   "identity.apps.accessOf": "دسترسی {app}",
-  "identity.apps.allowedToolsetsHint": "نام ماژول‌ها یا مجموعه‌ابزارها را با ویرگول انگلیسی جدا کنید (مانند drive, office). برای مجاز کردن همه، خالی بگذارید.",
+  "identity.apps.allowedToolsetsHint":
+    "نام ماژول‌ها یا مجموعه‌ابزارها را با ویرگول انگلیسی جدا کنید (مانند drive, office). برای مجاز کردن همه، خالی بگذارید.",
   "identity.apps.allowedToolsetsLabel": "مجموعه‌ابزارهای مجاز",
   "identity.apps.allowedToolsetsPlaceholder": "drive, office",
   "identity.apps.app": "برنامه",
@@ -104,12 +111,14 @@ export default {
   "identity.apps.audienceRestricted": "فقط افراد، گروه‌ها یا بخش‌های انتخاب‌شده",
   "identity.apps.audienceUsers": "شناسه‌های کاربران مجاز (جداشده با ویرگول انگلیسی)",
   "identity.apps.blocked": "مسدود",
-  "identity.apps.blockedLabelsHint": "نام یا شناسهٔ برچسب‌های حساسیتی را که این برنامه یا عامل خارجی نمی‌تواند بخواند یا فهرست کند با ویرگول انگلیسی جدا کنید.",
+  "identity.apps.blockedLabelsHint":
+    "نام یا شناسهٔ برچسب‌های حساسیتی را که این برنامه یا عامل خارجی نمی‌تواند بخواند یا فهرست کند با ویرگول انگلیسی جدا کنید.",
   "identity.apps.blockedLabelsLabel": "برچسب‌های حساسیت مسدودشده",
   "identity.apps.blockedLabelsPlaceholder": "محرمانه, محدود",
   "identity.apps.editRules": "ویرایش قوانین",
   "identity.apps.editRulesOf": "ویرایش قوانین {app}",
-  "identity.apps.lead": "برنامه‌هایی که اعضای سازمان به آن‌ها اجازهٔ دسترسی به حسابشان را داده‌اند. برنامه‌های مورد اعتماد حتی وقتی سازمان فقط چنین برنامه‌هایی را مجاز می‌داند قابل استفاده‌اند. برنامهٔ مسدودشده بلافاصله برای همه از کار می‌افتد.",
+  "identity.apps.lead":
+    "برنامه‌هایی که اعضای سازمان به آن‌ها اجازهٔ دسترسی به حسابشان را داده‌اند. برنامه‌های مورد اعتماد حتی وقتی سازمان فقط چنین برنامه‌هایی را مجاز می‌داند قابل استفاده‌اند. برنامهٔ مسدودشده بلافاصله برای همه از کار می‌افتد.",
   "identity.apps.none": "هنوز کسی در سازمان شما به برنامه‌ای اجازهٔ دسترسی نداده است.",
   "identity.apps.people": "تعداد کاربران",
   "identity.apps.readOnlyHint": "مجوزهای نوشتن و مدیریت را حذف می‌کند و همهٔ عملیات به‌جز خواندن را رد می‌کند.",
@@ -131,7 +140,8 @@ export default {
   "identity.sa.actions": "اقدام‌ها",
   "identity.sa.active": "فعال",
   "identity.sa.administerClosed": "مجوز مدیریت اعمال نمی‌شود چون سازمان شما مدیریت از طریق برنامه‌ها را مجاز نکرده است.",
-  "identity.sa.administerNote": "فقط زمانی اعمال می‌شود که سازمان مدیریت از طریق برنامه‌ها را مجاز بداند (مدیریت از طریق MCP).",
+  "identity.sa.administerNote":
+    "فقط زمانی اعمال می‌شود که سازمان مدیریت از طریق برنامه‌ها را مجاز بداند (مدیریت از طریق MCP).",
   "identity.sa.cancel": "لغو",
   "identity.sa.chooseResponsible": "انتخاب عضو",
   "identity.sa.clientId": "شناسهٔ کارخواه",
@@ -152,13 +162,16 @@ export default {
   "identity.sa.editTitle": "ویرایش {name}",
   "identity.sa.enable": "فعال کردن",
   "identity.sa.enableOf": "فعال کردن {name}",
-  "identity.sa.howToSignIn": "برنامه با grant_type=client_credentials از نقطهٔ پایانی توکن درخواست توکن می‌کند و با آن API یا MCP یا خط فرمان را فراخوانی می‌کند. توکن یک ساعت معتبر است.",
+  "identity.sa.howToSignIn":
+    "برنامه با grant_type=client_credentials از نقطهٔ پایانی توکن درخواست توکن می‌کند و با آن API یا MCP یا خط فرمان را فراخوانی می‌کند. توکن یک ساعت معتبر است.",
   "identity.sa.issuedTitle": "اطلاعات ورود {name}",
   "identity.sa.key": "جفت کلید",
-  "identity.sa.keyNote": "برنامه کلید خصوصی را نگه می‌دارد و با یک گواهی امضاشده وارد می‌شود. اینجا فقط کلید عمومی ثبت می‌شود.",
+  "identity.sa.keyNote":
+    "برنامه کلید خصوصی را نگه می‌دارد و با یک گواهی امضاشده وارد می‌شود. اینجا فقط کلید عمومی ثبت می‌شود.",
   "identity.sa.keyRegistered": "کلید عمومی ثبت شد. برنامه با گواهی امضاشده با کلید خصوصی خود وارد می‌شود.",
   "identity.sa.lastCalled": "آخرین فراخوانی",
-  "identity.sa.lead": "حساب سرویس هویت برنامه‌ای است که از طرف سازمان و مستقل از افراد فراخوانی انجام می‌دهد. این حساب جای عضوی را نمی‌گیرد، امکان ورود به صفحه را ندارد و فقط به منابعی دسترسی دارد که صریحاً به آن اختصاص یافته‌اند.",
+  "identity.sa.lead":
+    "حساب سرویس هویت برنامه‌ای است که از طرف سازمان و مستقل از افراد فراخوانی انجام می‌دهد. این حساب جای عضوی را نمی‌گیرد، امکان ورود به صفحه را ندارد و فقط به منابعی دسترسی دارد که صریحاً به آن اختصاص یافته‌اند.",
   "identity.sa.loading": "در حال بارگیری…",
   "identity.sa.may": "مجوزها",
   "identity.sa.name": "نام",
@@ -174,15 +187,18 @@ export default {
   "identity.sa.publicKey": "کلید عمومی (JSON Web Key)",
   "identity.sa.publicKeyInvalid": "قالب ورودی JSON نیست. کلید عمومی را با قالب JSON Web Key جای‌گذاری کنید.",
   "identity.sa.purpose": "کاربرد",
-  "identity.sa.reachLead": "منابعی که در آن‌ها مستقیماً به این حساب سرویس نقش داده شده است. نقش‌ها را در تنظیمات اشتراک‌گذاری فایل یا پوشه بدهید یا پس بگیرید.",
+  "identity.sa.reachLead":
+    "منابعی که در آن‌ها مستقیماً به این حساب سرویس نقش داده شده است. نقش‌ها را در تنظیمات اشتراک‌گذاری فایل یا پوشه بدهید یا پس بگیرید.",
   "identity.sa.reachNone": "هنوز مجوزی داده نشده است، بنابراین حساب به هیچ منبعی دسترسی ندارد.",
-  "identity.sa.reachNote": "حساب سرویس تا زمانی که مستقیماً برای فایل، پوشه یا منبع دیگری نقشی نگیرد، به چیزی دسترسی ندارد.",
+  "identity.sa.reachNote":
+    "حساب سرویس تا زمانی که مستقیماً برای فایل، پوشه یا منبع دیگری نقشی نگیرد، به چیزی دسترسی ندارد.",
   "identity.sa.reachOf": "منابع در دسترس {name}",
   "identity.sa.reachTitle": "منابع در دسترس {name}",
   "identity.sa.resource": "منبع",
   "identity.sa.responsible": "فرد مسئول",
   "identity.sa.revoke": "لغو اعتبار اطلاعات ورود",
-  "identity.sa.revokeNotice": "همهٔ اطلاعات ورود {name} و توکن‌های ایجادشده با آن‌ها فوراً باطل می‌شوند. مجوزها حفظ می‌شوند. برای صدور اطلاعات ورود جدید، چرخش را انجام دهید.",
+  "identity.sa.revokeNotice":
+    "همهٔ اطلاعات ورود {name} و توکن‌های ایجادشده با آن‌ها فوراً باطل می‌شوند. مجوزها حفظ می‌شوند. برای صدور اطلاعات ورود جدید، چرخش را انجام دهید.",
   "identity.sa.revokeOf": "لغو اعتبار اطلاعات ورود {name}",
   "identity.sa.revokeTitle": "اطلاعات ورود {name} باطل شود؟",
   "identity.sa.role.commenter": "نظر‌دهنده",
@@ -191,8 +207,10 @@ export default {
   "identity.sa.role.viewer": "بیننده",
   "identity.sa.roleGiven": "نقش",
   "identity.sa.rotate": "چرخش اطلاعات ورود",
-  "identity.sa.rotateAlready": "اطلاعات ورود جایگزین‌شدهٔ قبلی تا {date} معتبرند اما از مدت انتخابی زیر بیشتر اعتبار نخواهند داشت.",
-  "identity.sa.rotateLead": "حساب سرویس اطلاعات ورود جدید دریافت می‌کند. اطلاعات فعلی برای مدت انتخابی معتبر می‌مانند و سپس منقضی می‌شوند.",
+  "identity.sa.rotateAlready":
+    "اطلاعات ورود جایگزین‌شدهٔ قبلی تا {date} معتبرند اما از مدت انتخابی زیر بیشتر اعتبار نخواهند داشت.",
+  "identity.sa.rotateLead":
+    "حساب سرویس اطلاعات ورود جدید دریافت می‌کند. اطلاعات فعلی برای مدت انتخابی معتبر می‌مانند و سپس منقضی می‌شوند.",
   "identity.sa.rotateOf": "چرخش اطلاعات ورود {name}",
   "identity.sa.rotateTitle": "چرخش اطلاعات ورود {name}",
   "identity.sa.save": "ذخیره",
@@ -201,7 +219,8 @@ export default {
   "identity.sa.scopeWrite": "نوشتن",
   "identity.sa.secret": "رمز محرمانه",
   "identity.sa.secretNote": "فضای کاری یک رمز محرمانه ایجاد می‌کند و آن را فقط یک بار نشان می‌دهد.",
-  "identity.sa.secretOnce": "اکنون رمز محرمانه را کپی کنید. فقط همین بار نمایش داده می‌شود. فضای کاری تنها مقدار هش آن را نگه می‌دارد و نمی‌تواند رمز را دوباره نشان دهد.",
+  "identity.sa.secretOnce":
+    "اکنون رمز محرمانه را کپی کنید. فقط همین بار نمایش داده می‌شود. فضای کاری تنها مقدار هش آن را نگه می‌دارد و نمی‌تواند رمز را دوباره نشان دهد.",
   "identity.sa.state": "وضعیت",
   "identity.sa.title": "حساب‌های سرویس",
   "identity.sa.tokenEndpoint": "نقطهٔ پایانی توکن",
@@ -232,8 +251,10 @@ export default {
   "identity.platformSetup.addressLater": "با وارد کردن «{field}» در پایین، نشانی درخواست اینجا نمایش داده می‌شود.",
   "identity.platformSetup.create": "تولید پیکربندی",
   "identity.platformSetup.configuration": "پیکربندی برنامه",
-  "identity.platformSetup.copyInstructions": "با این مانیفست برنامه را در پلتفرم ایجاد کنید. اگر پلتفرم نشانی رویدادها را خواست، نشانی درخواست را کپی کنید.",
-  "identity.platformSetup.privateChannelMessages": "پیام‌های کانال‌های خصوصی پیوندخوردهٔ {platform} را دریافت کنید. پیش از پیوند کانال، مجوزهای به‌روز برنامه را در {platform} اعمال کنید.",
+  "identity.platformSetup.copyInstructions":
+    "با این مانیفست برنامه را در پلتفرم ایجاد کنید. اگر پلتفرم نشانی رویدادها را خواست، نشانی درخواست را کپی کنید.",
+  "identity.platformSetup.privateChannelMessages":
+    "پیام‌های کانال‌های خصوصی پیوندخوردهٔ {platform} را دریافت کنید. پیش از پیوند کانال، مجوزهای به‌روز برنامه را در {platform} اعمال کنید.",
   "identity.platformSetup.manifest": "مانیفست برنامه",
   "identity.platformSetup.address": "نشانی درخواست",
   "identity.platformSetup.copyOf": "کپی {label}",
@@ -282,17 +303,21 @@ export default {
   "identity.platformCredential.discord.botToken": "Bot Token",
   "identity.platformCredential.discord.guildIds": "شناسه‌های سرورها",
   "identity.platformSetup.connectedNow": "متصل",
-  "identity.platformSetup.note.public_bot": "هرکس نشانی ربات را داشته باشد می‌تواند آن را به سرور خودش اضافه کند. در تنظیمات توسعه‌دهندهٔ پلتفرم، Public Bot را خاموش کنید. این نصب فقط در سرورهای مشخص‌شده پاسخ می‌دهد.",
-  "identity.platformSetup.keptConnection": "{platform} از اتصالی استفاده می‌کند که فرایندهای پس‌زمینهٔ فضای کاری باز نگه می‌دارند، بنابراین این نصب نشانی درخواست ندارد.",
+  "identity.platformSetup.note.public_bot":
+    "هرکس نشانی ربات را داشته باشد می‌تواند آن را به سرور خودش اضافه کند. در تنظیمات توسعه‌دهندهٔ پلتفرم، Public Bot را خاموش کنید. این نصب فقط در سرورهای مشخص‌شده پاسخ می‌دهد.",
+  "identity.platformSetup.keptConnection":
+    "{platform} از اتصالی استفاده می‌کند که فرایندهای پس‌زمینهٔ فضای کاری باز نگه می‌دارند، بنابراین این نصب نشانی درخواست ندارد.",
   "identity.platformSetup.connection": "اتصال",
   "identity.platformSetup.connected": "متصل از {time}",
   "identity.platformSetup.reconnecting": "در حال اتصال مجدد: {reason}",
   "identity.platformSetup.connectionOff": "هنگامی که نصب در حال دریافت پیام نیست بسته است",
   "identity.platformSetup.reason.starting": "یک فرایند پس‌زمینه در حال باز کردن اتصال است.",
-  "identity.platformSetup.reason.unheld": "هیچ فرایند پس‌زمینه‌ای اتصال را نگه نمی‌دارد. یک فرایند اتصال را باز می‌کند یا کمی پس از توقف فرایند قبلی آن را به عهده می‌گیرد.",
+  "identity.platformSetup.reason.unheld":
+    "هیچ فرایند پس‌زمینه‌ای اتصال را نگه نمی‌دارد. یک فرایند اتصال را باز می‌کند یا کمی پس از توقف فرایند قبلی آن را به عهده می‌گیرد.",
   "identity.platformSetup.reason.dropped": "اتصال بسته شد و در حال باز شدن مجدد است.",
   "identity.platformSetup.reason.unreachable": "اتصال به پلتفرم ممکن نبود.",
-  "identity.platformSetup.reason.intents": "پلتفرم درخواست دریافت داده از طریق این اتصال را رد کرد. تنظیمات ربات را در پلتفرم بررسی کنید.",
+  "identity.platformSetup.reason.intents":
+    "پلتفرم درخواست دریافت داده از طریق این اتصال را رد کرد. تنظیمات ربات را در پلتفرم بررسی کنید.",
   "identity.platformSetup.reason.rate_limited": "پلتفرم درخواست کرده است کمی صبر کنید.",
   "identity.platformSetup.reason.session_limit": "سقف روزانهٔ اتصال‌های جدید پلتفرم پر شده است.",
   "identity.platformSetup.reason.another_application": "توکن ربات متعلق به برنامه‌ای غیر از برنامهٔ این نصب است.",
@@ -315,7 +340,8 @@ export default {
   "identity.platformSetup.turnOff": "خاموش کردن",
   "identity.platformSetup.remove": "حذف",
   "identity.platformSetup.removeNamed": "«{name}» حذف شود؟",
-  "identity.platformSetup.removeNote": "با حذف این نصب، اطلاعات ورود و سوابق تحویل ذخیره‌شدهٔ آن حذف می‌شوند. نشانی درخواست دیگر رویدادی دریافت نمی‌کند.",
+  "identity.platformSetup.removeNote":
+    "با حذف این نصب، اطلاعات ورود و سوابق تحویل ذخیره‌شدهٔ آن حذف می‌شوند. نشانی درخواست دیگر رویدادی دریافت نمی‌کند.",
   "identity.platformSetup.cancel": "لغو",
   "identity.platformSetup.loading": "در حال بارگیری پلتفرم‌های گپ…",
   "identity.platformSetup.missing": "این نصب یا پلتفرم در دسترس نیست.",
@@ -330,38 +356,50 @@ export default {
   "identity.connect.vscode": "VS Code · .vscode/mcp.json",
   "identity.connect.claudeCode": "Claude Code · پایانه",
   "identity.connect.address": "نشانی",
-  "identity.connect.cliLead": "برای عامل‌های برنامه‌نویسی، اسکریپت‌ها و سامانه‌های CI که فرمان اجرا می‌کنند. خط فرمان فهرست ابزارها را در زمینهٔ عامل نگه نمی‌دارد و راهنما را فقط با درخواست نمایش می‌دهد.",
+  "identity.connect.cliLead":
+    "برای عامل‌های برنامه‌نویسی، اسکریپت‌ها و سامانه‌های CI که فرمان اجرا می‌کنند. خط فرمان فهرست ابزارها را در زمینهٔ عامل نگه نمی‌دارد و راهنما را فقط با درخواست نمایش می‌دهد.",
   "identity.connect.cliTitle": "از طریق خط فرمان",
   "identity.connect.copyFailed": "کپی ممکن نبود. متن را انتخاب و دستی کپی کنید.",
   "identity.connect.copied": "کپی شد",
   "identity.connect.copy": "کپی",
   "identity.connect.copyOf": "کپی {what}",
   "identity.connect.fromCopy": "ورود از نسخه‌ای از مخزن",
-  "identity.connect.deviceCode": "پیوند نمایش‌داده‌شده در پایانه را باز کنید، کد را وارد کنید و سازمان را تأیید کنید. این فرمان دسترسی خواندن می‌خواهد. برای ویرایش فایل‌ها دوباره با --scope \"read write\" وارد شوید.",
-  "identity.connect.localCli": "نیازی به ورود نیست. فرمان زیر را در پایانه‌ای اجرا کنید که در آن از سایر فضاهای کاری خارج شده‌اید. در PowerShell ابتدا $env:WORKSPACE_SERVER را روی نشانی فضای کاری تنظیم کنید، سپس pnpm cli skills get core را اجرا کنید.",
+  "identity.connect.deviceCode":
+    'پیوند نمایش‌داده‌شده در پایانه را باز کنید، کد را وارد کنید و سازمان را تأیید کنید. این فرمان دسترسی خواندن می‌خواهد. برای ویرایش فایل‌ها دوباره با --scope "read write" وارد شوید.',
+  "identity.connect.localCli":
+    "نیازی به ورود نیست. فرمان زیر را در پایانه‌ای اجرا کنید که در آن از سایر فضاهای کاری خارج شده‌اید. در PowerShell ابتدا $env:WORKSPACE_SERVER را روی نشانی فضای کاری تنظیم کنید، سپس pnpm cli skills get core را اجرا کنید.",
   "identity.connect.install": "نصب",
-  "identity.connect.installLater": "ابزار خط فرمان هنوز در مخزن عمومی بسته‌ها نیست. در مخزن dream-num/openworkspace از Node.js 24.7.0 یا جدیدتر و pnpm استفاده کنید. یک بار pnpm install --frozen-lockfile را اجرا کنید، سپس از pnpm cli استفاده کنید.",
+  "identity.connect.installLater":
+    "ابزار خط فرمان هنوز در مخزن عمومی بسته‌ها نیست. در مخزن dream-num/openworkspace از Node.js 24.7.0 یا جدیدتر و pnpm استفاده کنید. یک بار pnpm install --frozen-lockfile را اجرا کنید، سپس از pnpm cli استفاده کنید.",
   "identity.connect.lead": "دستیاری را با MCP متصل یا CLI را در پایانه اجرا کنید.",
-  "identity.connect.mcpLead": "این نشانی را به هر دستیاری، حتی در برنامهٔ گپ یا تلفن همراه، بدهید. نیازی به نصب چیزی نیست.",
+  "identity.connect.mcpLead":
+    "این نشانی را به هر دستیاری، حتی در برنامهٔ گپ یا تلفن همراه، بدهید. نیازی به نصب چیزی نیست.",
   "identity.connect.mcpTitle": "از طریق MCP",
   "identity.connect.noTokens": "این فضای کاری حساب ندارد، پس هیچ برنامه‌ای توکنی برای آن ندارد.",
   "identity.connect.scopes": "مجوزهای درخواستی",
   "identity.connect.signIn": "ورود",
-  "identity.connect.signInAccounts": "دستیار صفحه‌ای از این فضای کاری باز می‌کند تا یک بار وارد شوید و مجوزهای درخواستی را بدهید:",
-  "identity.connect.signInLocal": "این فضای کاری حساب ندارد. دستیارهای این رایانه بدون ورود متصل می‌شوند و نشانی فقط در همین رایانه پاسخ می‌دهد.",
+  "identity.connect.signInAccounts":
+    "دستیار صفحه‌ای از این فضای کاری باز می‌کند تا یک بار وارد شوید و مجوزهای درخواستی را بدهید:",
+  "identity.connect.signInLocal":
+    "این فضای کاری حساب ندارد. دستیارهای این رایانه بدون ورود متصل می‌شوند و نشانی فقط در همین رایانه پاسخ می‌دهد.",
   "identity.connect.skills": "مهارت‌ها",
-  "identity.connect.skillsLead": "فضای کاری دستورالعمل‌های ویژهٔ این نسخهٔ سرور را به عامل‌ها می‌دهد. هر عامل پیش از نخستین تغییر آن‌ها را می‌خواند.",
+  "identity.connect.skillsLead":
+    "فضای کاری دستورالعمل‌های ویژهٔ این نسخهٔ سرور را به عامل‌ها می‌دهد. هر عامل پیش از نخستین تغییر آن‌ها را می‌خواند.",
   "identity.connect.title": "تنظیمات MCP / CLI",
   "identity.connect.tools": "ابزارهای فهرست‌شده",
-  "identity.connect.toolAccess": "انتخاب همهٔ ابزارها فقط فهرست را تغییر می‌دهد. مجوزهای حساب، دسترسی‌هایی که می‌دهید و تنظیمات سازمان تعیین می‌کنند دستیار از کدام ابزارها استفاده کند.",
+  "identity.connect.toolAccess":
+    "انتخاب همهٔ ابزارها فقط فهرست را تغییر می‌دهد. مجوزهای حساب، دسترسی‌هایی که می‌دهید و تنظیمات سازمان تعیین می‌کنند دستیار از کدام ابزارها استفاده کند.",
   "identity.connect.toolsAll": "همهٔ ابزارها",
   "identity.connect.toolsCore": "ابزارهای اصلی: فایل‌ها، سندها و صفحه‌گسترده‌ها (پیشنهادی)",
   "identity.security.title": "ورود و امنیت",
-  "identity.security.lead": "روش ورود به Open Workspace را انتخاب کنید. کلید عبور امن‌ترین روش است. برای گذرواژه می‌توانید مرحلهٔ دوم اضافه کنید.",
-  "identity.security.notOwn": "این حساب گذرواژه یا کلید عبور مخصوص فضای کاری ندارد و از روش دیگری مانند سرویس ورود سازمان استفاده می‌کند.",
+  "identity.security.lead":
+    "روش ورود به Open Workspace را انتخاب کنید. کلید عبور امن‌ترین روش است. برای گذرواژه می‌توانید مرحلهٔ دوم اضافه کنید.",
+  "identity.security.notOwn":
+    "این حساب گذرواژه یا کلید عبور مخصوص فضای کاری ندارد و از روش دیگری مانند سرویس ورود سازمان استفاده می‌کند.",
   "identity.security.boundTo": "حساب شما به {provider} متصل است. ممکن است سازمان از شما بخواهد از آنجا وارد شوید.",
   "identity.security.passkeys": "کلیدهای عبور",
-  "identity.security.passkeysLead": "با کلید عبور از طریق اثر انگشت، چهره یا قفل صفحه وارد شوید. هر کلید را به نام دستگاهی که کلید در آن ذخیره شده نام‌گذاری کنید.",
+  "identity.security.passkeysLead":
+    "با کلید عبور از طریق اثر انگشت، چهره یا قفل صفحه وارد شوید. هر کلید را به نام دستگاهی که کلید در آن ذخیره شده نام‌گذاری کنید.",
   "identity.security.passkeyName": "نام",
   "identity.security.save": "ذخیره",
   "identity.security.cancel": "لغو",
@@ -391,15 +429,18 @@ export default {
   "identity.security.setUp": "راه‌اندازی",
   "identity.security.turnOn": "روشن کردن",
   "identity.security.turnOff": "خاموش کردن",
-  "identity.security.scanLead": "این کلید را به برنامهٔ احراز هویت اضافه کنید یا در آن باز کنید و سپس کد نمایش‌داده‌شده را وارد کنید.",
+  "identity.security.scanLead":
+    "این کلید را به برنامهٔ احراز هویت اضافه کنید یا در آن باز کنید و سپس کد نمایش‌داده‌شده را وارد کنید.",
   "identity.security.setupKey": "کلید راه‌اندازی",
   "identity.security.openInApp": "باز کردن در برنامهٔ احراز هویت",
   "identity.security.backupCodes": "کدهای پشتیبان",
-  "identity.security.backupCodesLead": "کدها را در جای امنی نگه دارید. اگر تلفنتان را گم کنید، هر کد یک بار امکان ورود می‌دهد. کدها دوباره نمایش داده نمی‌شوند.",
+  "identity.security.backupCodesLead":
+    "کدها را در جای امنی نگه دارید. اگر تلفنتان را گم کنید، هر کد یک بار امکان ورود می‌دهد. کدها دوباره نمایش داده نمی‌شوند.",
   "identity.sso.title": "برنامه‌های وب و تلفن همراه",
   "identity.sso.heading": "برنامه‌هایی با امکان ورود از طریق Open Workspace",
   "identity.sso.add": "افزودن برنامه",
-  "identity.sso.lead": "اعضای سازمان می‌توانند با حساب Open Workspace از طریق OpenID Connect وارد دیگر ابزارهای شرکت شوند. هر ابزار را اینجا با نشانی‌های بازگشت و داده‌هایی که مجاز به دریافت آن‌هاست اضافه کنید. ابزار فقط همین داده‌ها را دریافت می‌کند و فقط اعضای فعال سازمان می‌توانند وارد آن شوند.",
+  "identity.sso.lead":
+    "اعضای سازمان می‌توانند با حساب Open Workspace از طریق OpenID Connect وارد دیگر ابزارهای شرکت شوند. هر ابزار را اینجا با نشانی‌های بازگشت و داده‌هایی که مجاز به دریافت آن‌هاست اضافه کنید. ابزار فقط همین داده‌ها را دریافت می‌کند و فقط اعضای فعال سازمان می‌توانند وارد آن شوند.",
   "identity.sso.issuer": "صادرکننده برای تنظیم در هر ابزار: {issuer}",
   "identity.sso.none": "هنوز هیچ برنامه‌ای از ورود با Open Workspace استفاده نمی‌کند.",
   "identity.sso.name": "نام",
@@ -412,9 +453,11 @@ export default {
   "identity.sso.claimEmail": "نشانی ایمیل",
   "identity.sso.claimGroups": "گروه‌هایی که کاربر عضو آن‌هاست",
   "identity.sso.public": "برنامهٔ عمومی",
-  "identity.sso.publicNote": "برای برنامه‌ای در مرورگر یا دستگاه که نمی‌تواند رمز محرمانه را امن نگه دارد. تأیید فقط با PKCE انجام می‌شود.",
+  "identity.sso.publicNote":
+    "برای برنامه‌ای در مرورگر یا دستگاه که نمی‌تواند رمز محرمانه را امن نگه دارد. تأیید فقط با PKCE انجام می‌شود.",
   "identity.sso.confidential": "سرور دارای رمز محرمانهٔ کارخواه",
-  "identity.sso.confidentialNote": "برای ابزاری که روی سرور اجرا می‌شود و رمز محرمانهٔ کارخواه را همان‌جا نگه می‌دارد. گزینهٔ پیشنهادی.",
+  "identity.sso.confidentialNote":
+    "برای ابزاری که روی سرور اجرا می‌شود و رمز محرمانهٔ کارخواه را همان‌جا نگه می‌دارد. گزینهٔ پیشنهادی.",
   "identity.sso.kind": "نوع برنامه",
   "identity.sso.on": "منبع",
   "identity.sso.off": "خاموش",
@@ -425,33 +468,42 @@ export default {
   "identity.sso.rotate": "رمز محرمانهٔ جدید",
   "identity.sso.rotateOf": "رمز محرمانهٔ جدید برای {name}",
   "identity.sso.rotateTitle": "برای {name} رمز محرمانهٔ جدیدی ایجاد شود؟",
-  "identity.sso.rotateNotice": "{name} رمز محرمانهٔ جدیدی برای کارخواه دریافت می‌کند و رمز فعلی فوراً باطل می‌شود. رمز جدید را بلافاصله در ابزار وارد کنید.",
+  "identity.sso.rotateNotice":
+    "{name} رمز محرمانهٔ جدیدی برای کارخواه دریافت می‌کند و رمز فعلی فوراً باطل می‌شود. رمز جدید را بلافاصله در ابزار وارد کنید.",
   "identity.sso.remove": "حذف",
   "identity.sso.removeOf": "حذف {name}",
   "identity.sso.removeTitle": "«{name}» حذف شود؟",
-  "identity.sso.removeNotice": "دیگر کسی نمی‌تواند از طریق {name} وارد شود و مجوزهایی که کاربران داده‌اند حذف می‌شوند. با افزودن دوبارهٔ ابزار، شناسهٔ کارخواه جدیدی دریافت می‌کند.",
+  "identity.sso.removeNotice":
+    "دیگر کسی نمی‌تواند از طریق {name} وارد شود و مجوزهایی که کاربران داده‌اند حذف می‌شوند. با افزودن دوبارهٔ ابزار، شناسهٔ کارخواه جدیدی دریافت می‌کند.",
   "identity.sso.homePage": "صفحهٔ اصلی (اختیاری)",
   "identity.sso.redirectUris": "نشانی‌های بازگشت پس از ورود، هر نشانی در یک خط",
   "identity.sso.logoutUris": "نشانی‌های بازگشت پس از خروج، هر نشانی در یک خط (اختیاری)",
-  "identity.sso.addressesNote": "هر نشانی باید دقیقاً مطابقت داشته باشد. از HTTPS استفاده کنید. برای ابزار روی همین رایانه، HTTP با نشانی 127.0.0.1 یا localhost هم مجاز است.",
+  "identity.sso.addressesNote":
+    "هر نشانی باید دقیقاً مطابقت داشته باشد. از HTTPS استفاده کنید. برای ابزار روی همین رایانه، HTTP با نشانی 127.0.0.1 یا localhost هم مجاز است.",
   "identity.sso.issuedTitle": "پیکربندی {name}",
-  "identity.sso.secretOnce": "اکنون رمز محرمانهٔ کارخواه را کپی کنید. فقط همین بار نمایش داده می‌شود. فضای کاری تنها مقدار هش را نگه می‌دارد و نمی‌تواند رمز را دوباره نشان دهد.",
+  "identity.sso.secretOnce":
+    "اکنون رمز محرمانهٔ کارخواه را کپی کنید. فقط همین بار نمایش داده می‌شود. فضای کاری تنها مقدار هش را نگه می‌دارد و نمی‌تواند رمز را دوباره نشان دهد.",
   "identity.sso.publicIssued": "این برنامه رمز محرمانه ذخیره نمی‌کند. شناسهٔ کارخواه و صادرکننده را به آن بدهید.",
   "identity.sso.issuerLabel": "صادرکننده",
-  "identity.sso.howToConfigure": "در ابزار، OpenID Connect را انتخاب کنید، صادرکننده، شناسهٔ کارخواه و رمز محرمانه را وارد کنید و محدوده‌های openid، profile، email یا groups را درخواست کنید. ابزار بقیهٔ اطلاعات را از مسیر /.well-known/openid-configuration صادرکننده می‌گیرد.",
+  "identity.sso.howToConfigure":
+    "در ابزار، OpenID Connect را انتخاب کنید، صادرکننده، شناسهٔ کارخواه و رمز محرمانه را وارد کنید و محدوده‌های openid، profile، email یا groups را درخواست کنید. ابزار بقیهٔ اطلاعات را از مسیر /.well-known/openid-configuration صادرکننده می‌گیرد.",
   "identity.browsers.title": "مرورگرهای فایل‌های محافظت‌شده",
-  "identity.browsers.lead": "فایل‌های محافظت‌شده فقط در مرورگرهایی باز می‌شوند که تأییدکننده مجاز دانسته باشد. هر مرورگر یک بار با کلید امنیتی یا قفل دستگاه درخواست می‌دهد و هر چند وقت یک بار دوباره تأیید می‌شود.",
+  "identity.browsers.lead":
+    "فایل‌های محافظت‌شده فقط در مرورگرهایی باز می‌شوند که تأییدکننده مجاز دانسته باشد. هر مرورگر یک بار با کلید امنیتی یا قفل دستگاه درخواست می‌دهد و هر چند وقت یک بار دوباره تأیید می‌شود.",
   "identity.browsers.askTitle": "درخواست باز کردن فایل‌های محافظت‌شده در این مرورگر",
-  "identity.browsers.askLead": "{count, number} مکان محافظت‌شده به تأیید این مرورگر نیاز دارند. با کلید امنیتی یا قفل دستگاه احراز هویت کنید تا تأییدکننده مرورگر را تأیید کند.",
+  "identity.browsers.askLead":
+    "{count, number} مکان محافظت‌شده به تأیید این مرورگر نیاز دارند. با کلید امنیتی یا قفل دستگاه احراز هویت کنید تا تأییدکننده مرورگر را تأیید کند.",
   "identity.browsers.ask": "درخواست تأیید",
   "identity.browsers.asked": "درخواست ارسال شد. تأییدکننده این مرورگر را تأیید خواهد کرد.",
-  "identity.browsers.noAuthenticator": "این مرورگر نمی‌تواند از کلید امنیتی یا قفل دستگاه استفاده کند، بنابراین قابل تأیید نیست.",
+  "identity.browsers.noAuthenticator":
+    "این مرورگر نمی‌تواند از کلید امنیتی یا قفل دستگاه استفاده کند، بنابراین قابل تأیید نیست.",
   "identity.browsers.unavailable": "مرورگرهای فایل‌های محافظت‌شده در این فضای کاری در دسترس نیستند.",
   "identity.browsers.none": "هیچ‌یک از مرورگرهای شما درخواست باز کردن فایل‌های محافظت‌شده نداده‌اند.",
   "identity.browsers.generic": "مرورگر",
   "identity.browsers.unknownSystem": "سیستم ناشناخته",
   "identity.browsers.noKey": "این مرورگر هنوز کلیدی ندارد.",
-  "identity.browsers.revokeNeedsAuthenticator": "برای لغو دسترسی مرورگر از تأییدکننده‌ای استفاده کنید که قبلاً ثبت کرده‌اید.",
+  "identity.browsers.revokeNeedsAuthenticator":
+    "برای لغو دسترسی مرورگر از تأییدکننده‌ای استفاده کنید که قبلاً ثبت کرده‌اید.",
   "identity.browsers.serverError": "سرور فضای کاری خطایی برگرداند (HTTP {status}).",
   "identity.browsers.failed": "تأیید مرورگر کامل نشد. دوباره تلاش کنید.",
   "identity.browsers.name": "{name} در {system}",
@@ -468,7 +520,8 @@ export default {
   "identity.browsers.revoke": "خروج",
   "identity.browsers.revokeOf": "خروج از {name} در {system}",
   "identity.browsers.revokedNow": "خارج شدید. آن مرورگر دیگر نمی‌تواند فایل‌های محافظت‌شده را باز کند.",
-  "identity.browsers.howToAsk": "برای تأیید این مرورگر، یک فایل محافظت‌شده را اینجا باز کنید تا گزینهٔ درخواست نمایش داده شود.",
+  "identity.browsers.howToAsk":
+    "برای تأیید این مرورگر، یک فایل محافظت‌شده را اینجا باز کنید تا گزینهٔ درخواست نمایش داده شود.",
   "identity.platformLink.title": "پیوند دادن حساب گپ",
   "identity.platformLink.review": "بررسی حساب‌های مورد نظر برای پیوند",
   "identity.platformLink.speaker": "حساب گپ",
@@ -481,8 +534,10 @@ export default {
   "identity.platformLink.declined": "دسترسی رد شد. می‌توانید این صفحه را ببندید.",
   "identity.platformLink.loading": "در حال بررسی پیوند…",
   "identity.platformLink.done": "حساب گپ شما پیوند خورد. می‌توانید به گفتگو برگردید.",
-  "identity.platformLink.unavailable": "این پیوند استفاده شده، منقضی شده یا در این سازمان در دسترس نیست. برای دریافت پیوند جدید دوباره از برنامه نام ببرید.",
-  "identity.platformLink.changed": "حساب یا دسترسی درخواستی شما تغییر کرد. برای بررسی دوباره، این صفحه را بازخوانی کنید.",
+  "identity.platformLink.unavailable":
+    "این پیوند استفاده شده، منقضی شده یا در این سازمان در دسترس نیست. برای دریافت پیوند جدید دوباره از برنامه نام ببرید.",
+  "identity.platformLink.changed":
+    "حساب یا دسترسی درخواستی شما تغییر کرد. برای بررسی دوباره، این صفحه را بازخوانی کنید.",
   "identity.platformLink.failed": "فضای کاری نتوانست پیوند را بررسی کند. برای تلاش مجدد، صفحه را بازخوانی کنید.",
   "identity.platformTask.title": "کار",
   "identity.platformTask.namedTitle": "کار مشترک با {name}",
@@ -511,7 +566,8 @@ export default {
   "identity.platformTask.actionFailed": "به‌روزرسانی کار ممکن نبود. وضعیت آن را بررسی و دوباره تلاش کنید.",
   "identity.platformTask.input": "محتوای مورد استفاده",
   "identity.platformTask.answer": "پاسخ عامل شما",
-  "identity.platformTask.private": "عامل شما اینجا خصوصی پاسختان را داده است. تا آن را منتشر نکنید، دیگران در گفتگو پاسخ را نخواهند دید.",
+  "identity.platformTask.private":
+    "عامل شما اینجا خصوصی پاسختان را داده است. تا آن را منتشر نکنید، دیگران در گفتگو پاسخ را نخواهند دید.",
   "identity.platformTask.post": "انتشار در گفتگو",
   "identity.platformTask.posted": "پاسختان در حال انتشار در گفتگو است.",
   "identity.request.heading": "درخواست‌ها",
@@ -539,7 +595,8 @@ export default {
   "identity.request.title.exception": "{who} برای یک قانون درخواست استثنا دارد",
   "identity.request.title.grant": "{who} درخواست مجوز دارد",
   "identity.request.title.plan": "{who} از شما می‌خواهد برنامه‌ای را تأیید کنید",
-  "identity.request.title.access": "{who} درخواست {access, select, edit {ویرایش} comment {نظر دادن دربارهٔ} other {باز کردن}} {named, select, yes {«{name}»} other {یک فایل}} را دارد",
+  "identity.request.title.access":
+    "{who} درخواست {access, select, edit {ویرایش} comment {نظر دادن دربارهٔ} other {باز کردن}} {named, select, yes {«{name}»} other {یک فایل}} را دارد",
   "identity.request.message": "پیام درخواست‌کننده",
   "identity.request.reply.body": "پاسخ آمادهٔ ارسال",
   "identity.request.reply.revise": "گپ خصوصی با دستیار را باز کنید تا این پاسخ را کوتاه و دوباره درخواست تأیید کنید.",
@@ -556,18 +613,23 @@ export default {
   "identity.request.mail.preview": "پیش‌نمایش ایمیل",
   "identity.request.mail.noSubject": "(بدون موضوع)",
   "identity.request.meeting.highlights": "نکات مهم جلسه برای ارسال",
-  "identity.request.meeting.unavailable": "متن تأییدشده در دسترس نیست. برای درخواست بازبینی نسخهٔ فعلی، صورت‌جلسه را دوباره باز کنید.",
+  "identity.request.meeting.unavailable":
+    "متن تأییدشده در دسترس نیست. برای درخواست بازبینی نسخهٔ فعلی، صورت‌جلسه را دوباره باز کنید.",
   "identity.request.mail.body": "متن ایمیل",
   "identity.request.mail.empty": "(پیام خالی)",
-  "identity.request.mail.unavailable": "متن کامل ایمیل در دسترس نیست. درخواست را دوباره بارگیری کنید. اگر هنوز پیش‌نمایش را نمی‌بینید، از فرستنده بخواهید درخواست را دوباره ارسال کند.",
+  "identity.request.mail.unavailable":
+    "متن کامل ایمیل در دسترس نیست. درخواست را دوباره بارگیری کنید. اگر هنوز پیش‌نمایش را نمی‌بینید، از فرستنده بخواهید درخواست را دوباره ارسال کند.",
   "identity.request.decider.taskOwner": "مسئول تعیین‌شده برای کار یا در صورت خالی بودن این سمت، مدیران کنونی سازمان",
   "identity.request.fact.guests": "مهمانان",
-  "identity.request.calendar.title": "{who} می‌خواهد رویدادی را {action, select, create {زمان‌بندی} update {ویرایش} other {لغو}} کند",
+  "identity.request.calendar.title":
+    "{who} می‌خواهد رویدادی را {action, select, create {زمان‌بندی} update {ویرایش} other {لغو}} کند",
   "identity.request.calendar.approve": "تأیید {action, select, create {زمان‌بندی} update {تغییرات} other {لغو}}",
-  "identity.request.calendar.effect": "پس از تأیید، {action, select, create {این رویداد به تقویم اضافه می‌شود.} update {تغییرات نمایش‌داده‌شده روی این رویداد اعمال می‌شود.} other {این رویداد لغو می‌شود.}} هر تغییری در درخواست به تأیید دوباره نیاز دارد.",
+  "identity.request.calendar.effect":
+    "پس از تأیید، {action, select, create {این رویداد به تقویم اضافه می‌شود.} update {تغییرات نمایش‌داده‌شده روی این رویداد اعمال می‌شود.} other {این رویداد لغو می‌شود.}} هر تغییری در درخواست به تأیید دوباره نیاز دارد.",
   "identity.request.calendar.untitled": "رویداد بدون عنوان",
   "identity.request.calendar.scope": "دامنهٔ اعمال",
-  "identity.request.calendar.scopeValue": "{scope, select, this {فقط همین نوبت} following {این نوبت و نوبت‌های بعدی} other {همهٔ نوبت‌ها}}",
+  "identity.request.calendar.scopeValue":
+    "{scope, select, this {فقط همین نوبت} following {این نوبت و نوبت‌های بعدی} other {همهٔ نوبت‌ها}}",
   "identity.request.fact.review": "دلیل نیاز به تأیید",
   "identity.request.organizationReview": "این کار سازمانی به تصمیم بازبین تعیین‌شده نیاز دارد.",
   "identity.request.calendar.name": "تقویم",
@@ -594,7 +656,8 @@ export default {
   "identity.request.file.effect": "تصمیم شما برای این نسخه اعمال می‌شود. پس از دریافت همهٔ تأییدهای لازم، فایل قفل می‌شود.",
   "identity.request.fact.targetVersion": "نسخه‌ای که تغییر می‌کند",
   "identity.request.fact.rule": "قاعده",
-  "identity.request.fact.ruleLevel": "{rule} ({level, select, deployment {تنظیم‌شده در سطح استقرار} organization {تنظیم‌شده توسط سازمان} group {تنظیم‌شده توسط گروه} person {تنظیم‌شده توسط شما} other {پیش‌فرض}})",
+  "identity.request.fact.ruleLevel":
+    "{rule} ({level, select, deployment {تنظیم‌شده در سطح استقرار} organization {تنظیم‌شده توسط سازمان} group {تنظیم‌شده توسط گروه} person {تنظیم‌شده توسط شما} other {پیش‌فرض}})",
   "identity.request.fact.deciders": "تصمیم‌گیرنده",
   "identity.request.fact.until": "انتظار تا",
   "identity.request.fact.decidedBy": "تصمیم‌گرفته‌شده توسط",
@@ -610,12 +673,15 @@ export default {
   "identity.request.state.approved": "تأیید شد",
   "identity.request.state.lapsed": "هیچ‌کس به‌موقع تصمیم نگرفت و درخواست منقضی شد.",
   "identity.request.state.cancelled": "پس گرفته شد",
-  "identity.request.effect.confirmation": "با تأیید شما فقط همین کار یک بار انجام می‌شود. در صورت هرگونه تغییر، دوباره از شما تأیید خواسته می‌شود.",
-  "identity.request.effect.mail": "پس از تأیید، ایمیل بالا یک بار ارسال می‌شود. تغییر محتوا یا گیرندگان به تأیید دوباره نیاز دارد.",
+  "identity.request.effect.confirmation":
+    "با تأیید شما فقط همین کار یک بار انجام می‌شود. در صورت هرگونه تغییر، دوباره از شما تأیید خواسته می‌شود.",
+  "identity.request.effect.mail":
+    "پس از تأیید، ایمیل بالا یک بار ارسال می‌شود. تغییر محتوا یا گیرندگان به تأیید دوباره نیاز دارد.",
   "identity.request.effect.exception": "با تأیید شما این کار فقط یک بار به‌عنوان استثنای قاعده انجام می‌شود.",
   "identity.request.effect.grant": "با تأیید شما، مجوز درخواستی اعطا می‌شود.",
   "identity.request.effect.access": "با تأیید شما، فایل با همین سطح دسترسی با آن‌ها به اشتراک گذاشته می‌شود.",
-  "identity.request.effect.plan": "با تأیید شما هر یک از این کارها یک بار، به همین ترتیب و از طرف شما انجام می‌شود. هر کار دیگری نیاز به تأیید جداگانه دارد.",
+  "identity.request.effect.plan":
+    "با تأیید شما هر یک از این کارها یک بار، به همین ترتیب و از طرف شما انجام می‌شود. هر کار دیگری نیاز به تأیید جداگانه دارد.",
   "identity.request.plan.acts": "کارهایی که انجام می‌شود",
   "identity.request.plan.why": "دلیل: {why}",
   "identity.request.plan.on": "روی {type} {id}",
@@ -627,10 +693,13 @@ export default {
   "identity.request.approve.mail": "تأیید ارسال به {count, plural, =1 {{recipient}} other {# گیرنده}}",
   "identity.request.approve.once.to": "اجازهٔ ارسال به {recipients} فقط برای این بار",
   "identity.request.approve.plan": "اجازهٔ انجام این {count, number} کار",
-  "identity.request.approve.access": "اجازه به {who} برای {access, select, edit {ویرایش فایل} comment {نظر دادن دربارهٔ فایل} other {باز کردن فایل}}",
+  "identity.request.approve.access":
+    "اجازه به {who} برای {access, select, edit {ویرایش فایل} comment {نظر دادن دربارهٔ فایل} other {باز کردن فایل}}",
   "identity.agents.title": "مجوزها و تأییدها",
-  "identity.agents.lead": "مشخص کنید دستیارها و برنامه‌های متصل چه کارهایی را می‌توانند از طرف شما انجام دهند و چه زمانی باید تأیید بگیرند.",
-  "identity.agents.noAccounts": "این فضای کاری حساب ندارد. همهٔ برنامه‌های این رایانه بدون ورود به سیستم از طرف شما عمل می‌کنند، پس اینجا فقط عامل خودتان قابل تشخیص است.",
+  "identity.agents.lead":
+    "مشخص کنید دستیارها و برنامه‌های متصل چه کارهایی را می‌توانند از طرف شما انجام دهند و چه زمانی باید تأیید بگیرند.",
+  "identity.agents.noAccounts":
+    "این فضای کاری حساب ندارد. همهٔ برنامه‌های این رایانه بدون ورود به سیستم از طرف شما عمل می‌کنند، پس اینجا فقط عامل خودتان قابل تشخیص است.",
   "identity.agents.loading": "در حال بارگیری…",
   "identity.agents.tab.activity": "گزارش فعالیت",
   "identity.agents.none": "هنوز هیچ عامل یا برنامه‌ای از طرف شما کاری انجام نمی‌دهد.",
@@ -642,10 +711,12 @@ export default {
   "identity.agents.state.active": "فعال",
   "identity.agents.state.paused": "متوقف موقت",
   "identity.agents.state.suspended": "تعلیق‌شده",
-  "identity.agents.pausedSince": "گفتگو و کارهای پس‌زمینه از {date} موقتاً متوقف شده‌اند. همچنان می‌توانید کارهای گذشته را در گزارش فعالیت ببینید.",
+  "identity.agents.pausedSince":
+    "گفتگو و کارهای پس‌زمینه از {date} موقتاً متوقف شده‌اند. همچنان می‌توانید کارهای گذشته را در گزارش فعالیت ببینید.",
   "identity.agents.suspended": "تا زمانی که عضو فعال این سازمان نباشید، در حالت تعلیق می‌ماند.",
   "identity.agents.insideMay": "عامل شما طبق قواعد زیر از دسترسی شما استفاده می‌کند.",
-  "identity.agents.pauseEffect": "با توقف موقت {agent}، گفتگو و کارهای پس‌زمینه غیرفعال می‌شوند و مأموریت‌های فعال پایان می‌یابند.",
+  "identity.agents.pauseEffect":
+    "با توقف موقت {agent}، گفتگو و کارهای پس‌زمینه غیرفعال می‌شوند و مأموریت‌های فعال پایان می‌یابند.",
   "identity.agents.pauseOf": "توقف موقت {agent}",
   "identity.agents.resumeOf": "ازسرگیری کار {agent}",
   "identity.agents.elsewhere": "برای تغییر این مورد به {organization} بروید.",
@@ -665,13 +736,17 @@ export default {
   "identity.agents.ends": "پایان در {date}",
   "identity.agents.untilRevoked": "تا زمانی که آن را پس بگیرید",
   "identity.agents.appointments": "مأموریت‌ها",
-  "identity.agents.appointmentsLead": "ببینید عامل در یک جلسه یا فضای مشخص کدام کارها را از طرف شما بدون پرسش انجام می‌دهد، برای کدام کارها ابتدا اجازه می‌گیرد و کدام را هرگز انجام نمی‌دهد. لغو مأموریت از کار بعدی اعمال می‌شود.",
+  "identity.agents.appointmentsLead":
+    "ببینید عامل در یک جلسه یا فضای مشخص کدام کارها را از طرف شما بدون پرسش انجام می‌دهد، برای کدام کارها ابتدا اجازه می‌گیرد و کدام را هرگز انجام نمی‌دهد. لغو مأموریت از کار بعدی اعمال می‌شود.",
   "identity.agents.appointmentsEnded": "{count, number} مأموریت پایان یافت",
-  "identity.agents.appointment.title": "{role, select, host {میزبانی} attendee {حضور به‌جای شما در} spaceAgent {مدیریت} other {فعالیت در}} {place}",
+  "identity.agents.appointment.title":
+    "{role, select, host {میزبانی} attendee {حضور به‌جای شما در} spaceAgent {مدیریت} other {فعالیت در}} {place}",
   "identity.agents.appointment.place.rtc.call": "یک جلسه",
   "identity.agents.appointment.place.chat.conversation": "یک فضای گفتگو",
-  "identity.agents.appointment.source": "مأموریت {source, select, consent {از سوی شما} administrator {از سوی مدیر} other {بر اساس قاعده}}",
-  "identity.agents.appointment.ended": "پایان در {date}: {reason, select, stopped {لغو شد} expired {زمان آن تمام شد} place_ended {جلسه یا فضای گفتگو پایان یافت} appointer_left {مأموریت‌دهنده دیگر مجوز ندارد} agent_paused {عامل شما موقتاً متوقف شد} removed {عامل شما حذف شد} replaced {مأموریت دیگری جایگزین شد} other {پایان یافت}}",
+  "identity.agents.appointment.source":
+    "مأموریت {source, select, consent {از سوی شما} administrator {از سوی مدیر} other {بر اساس قاعده}}",
+  "identity.agents.appointment.ended":
+    "پایان در {date}: {reason, select, stopped {لغو شد} expired {زمان آن تمام شد} place_ended {جلسه یا فضای گفتگو پایان یافت} appointer_left {مأموریت‌دهنده دیگر مجوز ندارد} agent_paused {عامل شما موقتاً متوقف شد} removed {عامل شما حذف شد} replaced {مأموریت دیگری جایگزین شد} other {پایان یافت}}",
   "identity.agents.appointment.free": "بدون پرسش: {acts}",
   "identity.agents.appointment.ask": "با پرسش قبلی: {acts}",
   "identity.agents.appointment.never": "هرگز: {acts}",
@@ -683,7 +758,8 @@ export default {
   "identity.agents.narrow": "محدود کردن",
   "identity.agents.narrowOf": "محدود کردن برای {agent} در {organization}: {what}",
   "identity.agents.narrowTitle": "محدود کردن این مجوز",
-  "identity.agents.narrowLead": "فقط می‌توانید دامنهٔ مجوز را محدودتر کنید. برای گسترش آن، برنامه دوباره از شما اجازه می‌گیرد.",
+  "identity.agents.narrowLead":
+    "فقط می‌توانید دامنهٔ مجوز را محدودتر کنید. برای گسترش آن، برنامه دوباره از شما اجازه می‌گیرد.",
   "identity.agents.narrowActs": "حفظ این کارها",
   "identity.agents.narrowEnd": "تاریخ پایان",
   "identity.agents.narrowConfirm": "پیش از هر بار استفاده از من بپرس",
@@ -694,7 +770,8 @@ export default {
   "identity.agents.expired": "تاریخ انقضا: {date}",
   "identity.agents.disconnect": "قطع اتصال",
   "identity.agents.trustedUntil": "مورد اعتماد تا {time}",
-  "identity.agents.trustedLead": "شما به پایانهٔ استفاده‌شده برای ورود اعتماد کرده‌اید. تا آن زمان کارهایی مثل حذف دائمی یا ارسال به بیرون از فضای کاری که معمولاً نیاز به تأیید دارند، بدون پرسش انجام می‌شوند. کارهای ممنوع همچنان ممنوع می‌مانند.",
+  "identity.agents.trustedLead":
+    "شما به پایانهٔ استفاده‌شده برای ورود اعتماد کرده‌اید. تا آن زمان کارهایی مثل حذف دائمی یا ارسال به بیرون از فضای کاری که معمولاً نیاز به تأیید دارند، بدون پرسش انجام می‌شوند. کارهای ممنوع همچنان ممنوع می‌مانند.",
   "identity.agents.stopTrusting": "لغو اعتماد",
   "identity.agents.stopTrustingOf": "لغو اعتماد به پایانهٔ {agent} در {organization}",
   "identity.agents.step.trusted": "چون به پایانهٔ مبدأ اعتماد کرده بودید، بدون پرسش انجام شد.",
@@ -703,7 +780,8 @@ export default {
   "identity.agents.filterRules": "پالایش قواعد",
   "identity.agents.noRules": "قاعده‌ای مطابق با جستجوی شما یافت نشد.",
   "identity.agents.rules": "قواعد عامل‌های شما",
-  "identity.agents.rulesLead": "این قواعد برای همهٔ عامل‌ها و برنامه‌هایی است که در {organization} از طرف شما عمل می‌کنند. سخت‌گیرانه‌ترین قاعده اولویت دارد.",
+  "identity.agents.rulesLead":
+    "این قواعد برای همهٔ عامل‌ها و برنامه‌هایی است که در {organization} از طرف شما عمل می‌کنند. سخت‌گیرانه‌ترین قاعده اولویت دارد.",
   "identity.agents.effect.none": "خواندن",
   "identity.agents.effect.write": "تغییرات در فضای کاری",
   "identity.agents.effect.external": "کارهای اثرگذار در بیرون از فضای کاری",
@@ -773,7 +851,8 @@ export default {
   "identity.agents.step.recipients": "به {names}",
   "identity.agents.step.outside": "از طریق اتصال {connection}",
   "identity.agents.step.revision": "نسخهٔ {revision}",
-  "identity.agents.step.attempts": "{count} بار ثبت شده است. این‌ها تلاش‌های تکراری برای یک کارند، نه {count} کار جداگانه.",
+  "identity.agents.step.attempts":
+    "{count} بار ثبت شده است. این‌ها تلاش‌های تکراری برای یک کارند، نه {count} کار جداگانه.",
   "identity.agents.step.queued": "به‌صورت کار {task} اجرا شد",
   "identity.agents.step.queuedState": "به‌صورت کار {task} اجرا شد. وضعیت کنونی: {state}",
   "identity.agents.step.request": "در انتظار تصمیم برای درخواست {request}. در صفحهٔ بررسی درخواست‌ها پاسخ دهید.",
@@ -795,16 +874,20 @@ export default {
   "identity.agents.sa.activityOf": "فعالیت {name}",
   "identity.agents.sa.none": "این حساب سرویس هنوز کاری انجام نداده است.",
   "identity.connect.agentsTitle": "کارهای مجاز برای دستیارهای شما",
-  "identity.connect.agentsLead": "دسترسی هر دستیار یا برنامه را بررسی کنید، مجوزهایش را تغییر دهید یا اتصال آن را قطع کنید.",
+  "identity.connect.agentsLead":
+    "دسترسی هر دستیار یا برنامه را بررسی کنید، مجوزهایش را تغییر دهید یا اتصال آن را قطع کنید.",
   "identity.connect.agentsOpen": "مجوزها و تأییدها",
   "identity.agents.scopes": "مجوزهای توکن‌ها: {scopes}",
   "identity.agents.step.sources": "عامل برای تصمیم‌گیری {count, number} منبع را خواند.",
   "identity.agents.unnamed": "منبعی که اینجا نمی‌توانید ببینید",
-  "identity.agents.activityIn": "کارهایی که عامل‌هایتان از طرف شما در {organization} انجام داده‌اند. برای مشاهدهٔ فعالیت سازمانی دیگر، از منوی حساب سازمان را عوض کنید.",
+  "identity.agents.activityIn":
+    "کارهایی که عامل‌هایتان از طرف شما در {organization} انجام داده‌اند. برای مشاهدهٔ فعالیت سازمانی دیگر، از منوی حساب سازمان را عوض کنید.",
   "identity.agents.step.resource": "منبع",
-  "identity.platformSetup.lead": "سرویس‌های گپ شرکت خود را متصل کنید. وب‌هوک در یک گفتگو پیام می‌فرستد. برنامهٔ نصب‌شده در حساب شرکت می‌تواند به چند گفتگو پیام بفرستد و اشاره‌ها را دریافت کند.",
+  "identity.platformSetup.lead":
+    "سرویس‌های گپ شرکت خود را متصل کنید. وب‌هوک در یک گفتگو پیام می‌فرستد. برنامهٔ نصب‌شده در حساب شرکت می‌تواند به چند گفتگو پیام بفرستد و اشاره‌ها را دریافت کند.",
   "identity.platformTarget.title": "مقصدها",
-  "identity.platformTarget.lead": "گفتگوهایی در بسترهای گپ که اعضا می‌توانند به آن‌ها پیام بفرستند. اعضا فقط نام‌ها را می‌بینند و نشانی یا شناسه نمایش داده نمی‌شود.",
+  "identity.platformTarget.lead":
+    "گفتگوهایی در بسترهای گپ که اعضا می‌توانند به آن‌ها پیام بفرستند. اعضا فقط نام‌ها را می‌بینند و نشانی یا شناسه نمایش داده نمی‌شود.",
   "identity.platformTarget.addWebhook": "افزودن وب‌هوک",
   "identity.platformTarget.addConversation": "افزودن گفتگو از برنامه",
   "identity.platformTarget.empty": "سازمان شما مقصد گپ ندارد.",
@@ -830,12 +913,15 @@ export default {
   "identity.platformTarget.why.connection_off": "برنامهٔ نصب‌شده غیرفعال است یا هنوز آماده نیست.",
   "identity.platformTarget.why.unreachable": "اتصال به پلتفرم ممکن نشد.",
   "identity.platformTarget.audience.rulesNamed": "قواعد ایجادشده توسط اعضای {groups}",
-  "identity.platformTarget.audience.ruleGroups": "اعضای گروه‌های انتخاب‌شده می‌توانند برای این مقصد قاعده بسازند. اگر گروهی انتخاب نشود، همهٔ اعضا می‌توانند قاعده بسازند.",
-  "identity.platformTarget.why.missing_permission": "برنامه مجوز لازم را ندارد. دامنه‌های دسترسی را در پلتفرم به‌روز کنید و برنامه را دوباره نصب کنید.",
+  "identity.platformTarget.audience.ruleGroups":
+    "اعضای گروه‌های انتخاب‌شده می‌توانند برای این مقصد قاعده بسازند. اگر گروهی انتخاب نشود، همهٔ اعضا می‌توانند قاعده بسازند.",
+  "identity.platformTarget.why.missing_permission":
+    "برنامه مجوز لازم را ندارد. دامنه‌های دسترسی را در پلتفرم به‌روز کنید و برنامه را دوباره نصب کنید.",
   "identity.platformTarget.why.not_allowed": "فرستنده دیگر اجازهٔ ارسال به این مقصد را ندارد.",
   "identity.platformTarget.why.unknown": "تحویل تأیید نشد. پیش از اقدام بعدی گفتگوی اصلی را بررسی کنید.",
   "identity.platformTarget.secret.signingSecret": "رمز محرمانهٔ امضا",
-  "identity.platformTarget.webhookLead": "نشانی وب‌هوک ورودی را که پلتفرم داده است جای‌گذاری کنید و گفتگوی مقصد را نام‌گذاری کنید. وب‌هوک فقط می‌تواند پیام بفرستد.",
+  "identity.platformTarget.webhookLead":
+    "نشانی وب‌هوک ورودی را که پلتفرم داده است جای‌گذاری کنید و گفتگوی مقصد را نام‌گذاری کنید. وب‌هوک فقط می‌تواند پیام بفرستد.",
   "identity.platformTarget.address": "نشانی وب‌هوک",
   "identity.platformTarget.addressNote": "محرمانه می‌ماند و دیگر به شما یا شخص دیگری نمایش داده نمی‌شود.",
   "identity.platformTarget.secretRequired": "{name}",
@@ -855,28 +941,39 @@ export default {
   "identity.platformTarget.addNamed": "افزودن {name}",
   "identity.platformTarget.test": "آزمایش",
   "identity.platformTarget.sendTest": "ارسال پیام آزمایشی",
-  "identity.platformTarget.scopeNote.googlechat": "برای مشخص شدن خصوصی بودن فضا، Google مجوز مدیریت فضاها را لازم می‌داند. OWS از این اطلاعات احراز هویت فقط برای خواندن استفاده می‌کند.",
+  "identity.platformTarget.scopeNote.googlechat":
+    "برای مشخص شدن خصوصی بودن فضا، Google مجوز مدیریت فضاها را لازم می‌داند. OWS از این اطلاعات احراز هویت فقط برای خواندن استفاده می‌کند.",
   "identity.platformTarget.privateText": "دریافت متن فضای خصوصی",
   "identity.platformTarget.requiresPairing": "نیاز به جفت‌سازی فضا",
-  "identity.platformTarget.sourceWhy.not_allowed": "فضایی متعلق به سازمان پیکربندی‌شده انتخاب کنید که فقط با دعوت بتوان وارد آن شد و کاربران بیرونی را نپذیرد.",
-  "identity.platformTarget.sourceWhy.unknown": "ارائه‌دهنده نتوانست دسترسی را تأیید کند. تنظیمات نصب را بررسی کنید و دوباره تلاش کنید.",
+  "identity.platformTarget.sourceWhy.not_allowed":
+    "فضایی متعلق به سازمان پیکربندی‌شده انتخاب کنید که فقط با دعوت بتوان وارد آن شد و کاربران بیرونی را نپذیرد.",
+  "identity.platformTarget.sourceWhy.unknown":
+    "ارائه‌دهنده نتوانست دسترسی را تأیید کند. تنظیمات نصب را بررسی کنید و دوباره تلاش کنید.",
   "identity.platformTarget.sourceTitle": "منبع رویدادهای فضای خصوصی",
   "identity.platformTarget.writeTitle": "ارسال به این کانال خصوصی",
-  "identity.platformTarget.write.off": "دریافت می‌تواند مستقل کار کند. ارسال ربات را برای این کانال فعال کنید تا مدیران فضا بتوانند قواعد تبادل دوطرفهٔ متن ایجاد کنند.",
-  "identity.platformTarget.write.waiting": "در {platform} یک پست اصلی تازه در این کانال خصوصی ایجاد کنید. به ربات نصب‌شده اشاره کنید و سپس این فرمان را جای‌گذاری کنید. فرمان پس از ۱۵ دقیقه منقضی می‌شود.",
-  "identity.platformTarget.write.received": "فعالیتی از ربات دریافت شد. آن را با پست اصلی کانال مقایسه کنید و برای فعال‌سازی این مسیر یک پیام آزمایشی بفرستید.",
-  "identity.platformTarget.write.checking": "برای ارسال آزمایشی تلاش شد. رسید را دوباره بررسی کنید. تا نتیجه مشخص نشود، OWS نسخهٔ دیگری نمی‌فرستد.",
-  "identity.platformTarget.write.ready": "پست آزمایشی ربات در این کانال خصوصی تأیید شد. مدیر فضای OWS اکنون می‌تواند هنگام ایجاد قاعده، تبادل دوطرفهٔ متن را فعال کند.",
+  "identity.platformTarget.write.off":
+    "دریافت می‌تواند مستقل کار کند. ارسال ربات را برای این کانال فعال کنید تا مدیران فضا بتوانند قواعد تبادل دوطرفهٔ متن ایجاد کنند.",
+  "identity.platformTarget.write.waiting":
+    "در {platform} یک پست اصلی تازه در این کانال خصوصی ایجاد کنید. به ربات نصب‌شده اشاره کنید و سپس این فرمان را جای‌گذاری کنید. فرمان پس از ۱۵ دقیقه منقضی می‌شود.",
+  "identity.platformTarget.write.received":
+    "فعالیتی از ربات دریافت شد. آن را با پست اصلی کانال مقایسه کنید و برای فعال‌سازی این مسیر یک پیام آزمایشی بفرستید.",
+  "identity.platformTarget.write.checking":
+    "برای ارسال آزمایشی تلاش شد. رسید را دوباره بررسی کنید. تا نتیجه مشخص نشود، OWS نسخهٔ دیگری نمی‌فرستد.",
+  "identity.platformTarget.write.ready":
+    "پست آزمایشی ربات در این کانال خصوصی تأیید شد. مدیر فضای OWS اکنون می‌تواند هنگام ایجاد قاعده، تبادل دوطرفهٔ متن را فعال کند.",
   "identity.platformTarget.write.expired": "فرمان راه‌اندازی منقضی شد. بررسی تازه‌ای آغاز کنید.",
   "identity.platformTarget.writeBegin": "راه‌اندازی ارسال ربات",
   "identity.platformTarget.writeCheck": "ارسال آزمایشی و فعال‌سازی",
   "identity.platformTarget.writeRefresh": "بررسی رسید",
   "identity.platformTarget.writeDisable": "غیرفعال کردن ارسال ربات",
   "identity.platformTarget.writeUpdate": "بررسی فعالیت ربات",
-  "identity.platformTarget.writeError": "تأیید کانال خصوصی، عضویت در شرکت و پیام اصلی ربات ممکن نشد. نصب و مجوزها را بررسی کنید و دوباره تلاش کنید.",
+  "identity.platformTarget.writeError":
+    "تأیید کانال خصوصی، عضویت در شرکت و پیام اصلی ربات ممکن نشد. نصب و مجوزها را بررسی کنید و دوباره تلاش کنید.",
   "identity.platformTarget.sourceCheck": "بررسی دسترسی خواندن",
-  "identity.platformTarget.sourceScopes": "مدیر پلتفرم باید این مجوزها را تأیید و برنامه را به این فضای خصوصی اضافه کند.",
-  "identity.platformTarget.sourceReady": "برنامه می‌تواند این فضای خصوصی و رویدادهایش را بخواند. مدیر فضا می‌تواند آن را با یک فضای OWS جفت کند.",
+  "identity.platformTarget.sourceScopes":
+    "مدیر پلتفرم باید این مجوزها را تأیید و برنامه را به این فضای خصوصی اضافه کند.",
+  "identity.platformTarget.sourceReady":
+    "برنامه می‌تواند این فضای خصوصی و رویدادهایش را بخواند. مدیر فضا می‌تواند آن را با یک فضای OWS جفت کند.",
   "identity.platformTarget.testNote": "پیام کوتاهی می‌فرستد که افراد حاضر در گفتگو بتوانند آن را تشخیص دهند.",
   "identity.platformTarget.sent": "پیام آزمایشی ارسال شد.",
   "identity.platformTarget.notSent": "ارسال نشد: {reason}",
@@ -896,10 +993,13 @@ export default {
   "identity.platformTarget.setHidden": "تنظیم شد، دوباره نمایش داده نمی‌شود",
   "identity.platformTarget.replace": "جایگزینی",
   "identity.platformTarget.saveAudience": "ذخیره",
-  "identity.platformTarget.removeNote": "دیگر کسی نمی‌تواند از فضای کاری به این گفتگو پیام بفرستد. نشانی و اطلاعات محرمانهٔ وب‌هوک حذف می‌شوند.",
+  "identity.platformTarget.removeNote":
+    "دیگر کسی نمی‌تواند از فضای کاری به این گفتگو پیام بفرستد. نشانی و اطلاعات محرمانهٔ وب‌هوک حذف می‌شوند.",
   "identity.platformTarget.missing": "این مقصد در دسترس نیست.",
-  "identity.platformTarget.error.invalid": "ورودی‌ها را بررسی کنید. نشانی باید نشانی وب‌هوک خود پلتفرم باشد و پیوند به گفتگویی برسد که برنامه به آن دسترسی دارد.",
-  "identity.platformTarget.error.conflict": "مقصد دیگری همین نام را دارد یا به همین گفتگو می‌رسد. نامی انتخاب کنید که این دو را متمایز کند.",
+  "identity.platformTarget.error.invalid":
+    "ورودی‌ها را بررسی کنید. نشانی باید نشانی وب‌هوک خود پلتفرم باشد و پیوند به گفتگویی برسد که برنامه به آن دسترسی دارد.",
+  "identity.platformTarget.error.conflict":
+    "مقصد دیگری همین نام را دارد یا به همین گفتگو می‌رسد. نامی انتخاب کنید که این دو را متمایز کند.",
   "identity.platformTarget.error.unsupported": "برنامهٔ این پلتفرم از این قابلیت پشتیبانی نمی‌کند.",
   "identity.platformTarget.error.unavailable": "پلتفرم پاسخ نداد. دوباره تلاش کنید.",
   "identity.platformTarget.error.missing": "نصب یا مقصد دیگر وجود ندارد. صفحه را بازخوانی کنید.",
@@ -913,19 +1013,24 @@ export default {
   "identity.sessions.hours": "{count, number} ساعت",
   "identity.sessions.days": "{count, number} روز",
   "identity.sessions.web.title": "کنترل نشست‌های فضای کاری",
-  "identity.sessions.web.lead": "مدت ورود به فضای کاری در مرورگر پیش از نیاز به ورود دوباره. در هر دستگاه، نشست قدیمی‌تر از این مدت با درخواست بعدی پایان می‌یابد.",
+  "identity.sessions.web.lead":
+    "مدت ورود به فضای کاری در مرورگر پیش از نیاز به ورود دوباره. در هر دستگاه، نشست قدیمی‌تر از این مدت با درخواست بعدی پایان می‌یابد.",
   "identity.sessions.web.label": "مدت نشست وب",
   "identity.sessions.apps.title": "برنامه‌ها و نرم‌افزارهای متصل",
-  "identity.sessions.apps.lead": "مدت استفاده از برنامه، دستیار یا خط فرمان متصل پیش از نیاز به ورود دوباره. سپس توکن‌ها رد می‌شوند و برنامه از کاربر می‌خواهد دوباره وارد شود. مجوزهای قبلی معتبر می‌مانند. حساب‌های سرویس با اطلاعات احراز هویت خود وارد می‌شوند و تحت تأثیر قرار نمی‌گیرند.",
+  "identity.sessions.apps.lead":
+    "مدت استفاده از برنامه، دستیار یا خط فرمان متصل پیش از نیاز به ورود دوباره. سپس توکن‌ها رد می‌شوند و برنامه از کاربر می‌خواهد دوباره وارد شود. مجوزهای قبلی معتبر می‌مانند. حساب‌های سرویس با اطلاعات احراز هویت خود وارد می‌شوند و تحت تأثیر قرار نمی‌گیرند.",
   "identity.sessions.apps.scope": "دامنهٔ اعمال",
   "identity.sessions.apps.scope.administration": "برنامه‌های دارای دسترسی مدیریتی",
   "identity.sessions.apps.scope.all": "همهٔ برنامه‌های متصل",
-  "identity.sessions.apps.scopeNote": "برنامه‌های دیگر از مدت نشست وب پیروی می‌کنند. پایانهٔ مورد اعتماد تا پایان دورهٔ اعتماد خودش معتبر است، مگر اینکه دسترسی مدیریتی داشته باشد.",
+  "identity.sessions.apps.scopeNote":
+    "برنامه‌های دیگر از مدت نشست وب پیروی می‌کنند. پایانهٔ مورد اعتماد تا پایان دورهٔ اعتماد خودش معتبر است، مگر اینکه دسترسی مدیریتی داشته باشد.",
   "identity.sessions.apps.label": "ورود دوباره هر",
   "identity.sessions.apps.exempt": "معافیت برنامه‌های مورد اعتماد",
-  "identity.sessions.apps.exemptNote": "برنامه‌هایی که در «کنترل دسترسی برنامه‌ها» مورد اعتماد علامت خورده‌اند تا پایان اعتبار مجوزشان کار می‌کنند.",
+  "identity.sessions.apps.exemptNote":
+    "برنامه‌هایی که در «کنترل دسترسی برنامه‌ها» مورد اعتماد علامت خورده‌اند تا پایان اعتبار مجوزشان کار می‌کنند.",
   "identity.sessions.members.title": "دستگاه‌های واردشده",
-  "identity.sessions.members.lead": "ببینید عضو از کجا وارد این سازمان شده است. او را از یک مرورگر یا از همهٔ مرورگرها و برنامه‌هایی که در این سازمان متصل کرده خارج کنید. نشست‌های سازمان‌های دیگر نمایش داده نمی‌شوند و تغییر نمی‌کنند. عضو می‌تواند بلافاصله دوباره وارد شود. برای جلوگیری از این کار در بخش «کاربران» او را تعلیق یا حذف کنید.",
+  "identity.sessions.members.lead":
+    "ببینید عضو از کجا وارد این سازمان شده است. او را از یک مرورگر یا از همهٔ مرورگرها و برنامه‌هایی که در این سازمان متصل کرده خارج کنید. نشست‌های سازمان‌های دیگر نمایش داده نمی‌شوند و تغییر نمی‌کنند. عضو می‌تواند بلافاصله دوباره وارد شود. برای جلوگیری از این کار در بخش «کاربران» او را تعلیق یا حذف کنید.",
   "identity.sessions.members.member": "عضو",
   "identity.sessions.members.choose": "انتخاب عضو",
   "identity.sessions.members.none": "{name} در هیچ دستگاهی وارد این سازمان نشده است.",
@@ -938,9 +1043,11 @@ export default {
   "identity.sessions.members.signOut": "خروج",
   "identity.sessions.members.signOutOf": "خروج {name} از {device}",
   "identity.sessions.members.signOutAll": "خروج از این سازمان",
-  "identity.sessions.members.apps": "{count, plural, =0 {هیچ برنامه‌ای در این سازمان متصل نیست.} other {# برنامه در این سازمان متصل است.}}",
+  "identity.sessions.members.apps":
+    "{count, plural, =0 {هیچ برنامه‌ای در این سازمان متصل نیست.} other {# برنامه در این سازمان متصل است.}}",
   "identity.sessions.members.allTitle": "{name} از این سازمان خارج شود؟",
-  "identity.sessions.members.allNotice": "{name} باید در همهٔ مرورگرهای متصل به این سازمان دوباره وارد شود. دیگر نمی‌توان از نشست قبلی سازمانی دیگر به این سازمان رفت. برنامه‌های متصل در این سازمان و کارهای در صفشان تا ورود دوباره متوقف می‌شوند. مجوزهای آن‌ها معتبر می‌مانند و نشست‌های سازمان‌های دیگر تغییری نمی‌کنند.",
+  "identity.sessions.members.allNotice":
+    "{name} باید در همهٔ مرورگرهای متصل به این سازمان دوباره وارد شود. دیگر نمی‌توان از نشست قبلی سازمانی دیگر به این سازمان رفت. برنامه‌های متصل در این سازمان و کارهای در صفشان تا ورود دوباره متوقف می‌شوند. مجوزهای آن‌ها معتبر می‌مانند و نشست‌های سازمان‌های دیگر تغییری نمی‌کنند.",
   "identity.sessions.deviceOn": "{browser} در {system}",
   "identity.sessions.deviceUnknown": "دستگاه ناشناس",
   "identity.sessions.endedOne": "{name} از آن دستگاه خارج شد.",
@@ -948,7 +1055,8 @@ export default {
   "identity.auth.title": "احراز هویت",
   "identity.auth.saved": "ذخیره شد. تغییر از درخواست بعدی هر کاربر اعمال می‌شود.",
   "identity.auth.twoStep": "تأیید دومرحله‌ای",
-  "identity.auth.twoStepLead": "از اعضایی که با گذرواژهٔ فضای کاری وارد می‌شوند گام دوم بخواهید، با کد برنامهٔ احراز هویت یا کلید عبور. کسانی که هنوز آن را تنظیم نکرده‌اند باید در ورود بعدی پیش از هر کار آن را تنظیم کنند. ورود از طریق سرویس شرکت تغییری نمی‌کند.",
+  "identity.auth.twoStepLead":
+    "از اعضایی که با گذرواژهٔ فضای کاری وارد می‌شوند گام دوم بخواهید، با کد برنامهٔ احراز هویت یا کلید عبور. کسانی که هنوز آن را تنظیم نکرده‌اند باید در ورود بعدی پیش از هر کار آن را تنظیم کنند. ورود از طریق سرویس شرکت تغییری نمی‌کند.",
   "identity.auth.enforcement": "الزام",
   "identity.auth.off": "خاموش",
   "identity.auth.required": "روشن",
@@ -959,52 +1067,63 @@ export default {
   "identity.auth.enrollmentNote": "فاصلهٔ زمانی از ایجاد حساب عضو جدید تا اعمال این الزامات برای او.",
   "identity.auth.none": "هیچ‌کدام",
   "identity.auth.keys": "کلیدهای امنیتی",
-  "identity.auth.keysLead": "کلید امنیتی را الزامی کنید، یعنی کلید عبوری که طبق اعلام احرازکننده امکان پشتیبان‌گیری یا همگام‌سازی ندارد. در این حالت گذرواژه، کد یا کلید عبور همگام‌شده کافی نیست. معمولاً این تنظیم برای گروهی است که به آن نیاز دارد.",
+  "identity.auth.keysLead":
+    "کلید امنیتی را الزامی کنید، یعنی کلید عبوری که طبق اعلام احرازکننده امکان پشتیبان‌گیری یا همگام‌سازی ندارد. در این حالت گذرواژه، کد یا کلید عبور همگام‌شده کافی نیست. معمولاً این تنظیم برای گروهی است که به آن نیاز دارد.",
   "identity.auth.keyRequired": "الزام کلید امنیتی",
   "identity.auth.groups": "گروه‌ها",
-  "identity.auth.groupsLead": "گروه می‌تواند الزامات سخت‌گیرانه‌تری از سازمان داشته باشد اما نمی‌تواند آن‌ها را کاهش دهد. هر عضو باید الزامات همهٔ گروه‌هایش را رعایت کند.",
+  "identity.auth.groupsLead":
+    "گروه می‌تواند الزامات سخت‌گیرانه‌تری از سازمان داشته باشد اما نمی‌تواند آن‌ها را کاهش دهد. هر عضو باید الزامات همهٔ گروه‌هایش را رعایت کند.",
   "identity.auth.group": "گروه",
   "identity.auth.chooseGroup": "انتخاب گروه",
   "identity.auth.noGroups": "سازمان هنوز گروهی ندارد. گروه‌ها را در «فهرست راهنما › گروه‌ها» ایجاد کنید.",
   "identity.auth.groupTwoStep": "تأیید دومرحله‌ای برای {group}",
   "identity.auth.groupKey": "کلید امنیتی برای {group}",
   "identity.auth.help": "کمک به عضوی که دسترسی ندارد",
-  "identity.auth.helpLead": "برای عضوی که هم برنامهٔ احراز هویت و هم کدهای پشتیبانش را از دست داده است. گام دوم غیرفعال می‌شود و همهٔ نشست‌هایش پایان می‌یابد. اگر گام دوم الزامی باشد، باید هنگام ورود بعدی دوباره آن را تنظیم کند. کدی نمایش داده نمی‌شود و کسی وارد سیستم نمی‌شود.",
+  "identity.auth.helpLead":
+    "برای عضوی که هم برنامهٔ احراز هویت و هم کدهای پشتیبانش را از دست داده است. گام دوم غیرفعال می‌شود و همهٔ نشست‌هایش پایان می‌یابد. اگر گام دوم الزامی باشد، باید هنگام ورود بعدی دوباره آن را تنظیم کند. کدی نمایش داده نمی‌شود و کسی وارد سیستم نمی‌شود.",
   "identity.auth.reset": "خاموش کردن تأیید دومرحله‌ای",
   "identity.auth.pickMember": "ابتدا یک عضو انتخاب کنید.",
   "identity.auth.resetTitle": "تأیید دومرحله‌ای برای {name} خاموش شود؟",
-  "identity.auth.resetNotice": "کلید برنامهٔ احراز هویت و کدهای پشتیبان حذف می‌شوند و عضو از همه‌جا از جمله برنامه‌ها خارج می‌شود. کلیدهای عبور باقی می‌مانند. ابتدا مطمئن شوید خود عضو این درخواست را داده است.",
+  "identity.auth.resetNotice":
+    "کلید برنامهٔ احراز هویت و کدهای پشتیبان حذف می‌شوند و عضو از همه‌جا از جمله برنامه‌ها خارج می‌شود. کلیدهای عبور باقی می‌مانند. ابتدا مطمئن شوید خود عضو این درخواست را داده است.",
   "identity.auth.resetDone": "تأیید دومرحله‌ای برای {name} خاموش شد و نشست‌هایش پایان یافت.",
   "identity.auth.resetNone": "تأیید دومرحله‌ای برای {name} فعال نبود. تغییری ایجاد نشد.",
   "identity.auth.exempt": "معافیت {group} از تأیید دومرحله‌ای",
-  "identity.auth.exemptNote": "مثل Google Workspace تنظیم گروه اولویت دارد. حتی اگر سازمان گام دوم را الزامی کرده باشد، از اعضای گروه خواسته نمی‌شود آن را انجام دهند. الزام کلید امنیتی همچنان برقرار است.",
+  "identity.auth.exemptNote":
+    "مثل Google Workspace تنظیم گروه اولویت دارد. حتی اگر سازمان گام دوم را الزامی کرده باشد، از اعضای گروه خواسته نمی‌شود آن را انجام دهند. الزام کلید امنیتی همچنان برقرار است.",
   "identity.auth.passkeys": "کلیدهای عبور",
   "identity.auth.noPasskeys": "این عضو کلید عبور ندارد.",
   "identity.auth.isKey": "کلید امنیتی",
   "identity.auth.isPasskey": "کلید عبور",
   "identity.auth.removePasskey": "حذف",
   "identity.auth.removeTitle": "کلید عبور «{name}» حذف شود؟",
-  "identity.auth.removeNotice": "دیگر نمی‌توان با این کلید وارد شد و عضو از همه‌جا از جمله برنامه‌ها خارج می‌شود. اگر کلید امنیتی الزامی باشد، عضو در ورود بعدی باید کلید دیگری اضافه کند. اگر این تنها راه ورودش بوده، برایش پیوند بازیابی صادر کنید. ابتدا مطمئن شوید خود عضو این درخواست را داده است.",
+  "identity.auth.removeNotice":
+    "دیگر نمی‌توان با این کلید وارد شد و عضو از همه‌جا از جمله برنامه‌ها خارج می‌شود. اگر کلید امنیتی الزامی باشد، عضو در ورود بعدی باید کلید دیگری اضافه کند. اگر این تنها راه ورودش بوده، برایش پیوند بازیابی صادر کنید. ابتدا مطمئن شوید خود عضو این درخواست را داده است.",
   "identity.auth.passkeyRemoved": "کلید عبور «{name}» از حساب {member} حذف شد و نشست‌هایش پایان یافت.",
   "identity.auth.keylessTitle": "کلید امنیتی برای همه الزامی شود؟",
-  "identity.auth.keylessNotice": "مدیران بدون کلید امنیتی ({count, number}): {names}. پس از الزامی شدن کلید فقط به مرحلهٔ افزودن کلید دسترسی خواهند داشت. اگر کسی کلیدش را گم کند، مدیر دیگری باید آن را حذف کند.",
+  "identity.auth.keylessNotice":
+    "مدیران بدون کلید امنیتی ({count, number}): {names}. پس از الزامی شدن کلید فقط به مرحلهٔ افزودن کلید دسترسی خواهند داشت. اگر کسی کلیدش را گم کند، مدیر دیگری باید آن را حذف کند.",
   "identity.auth.requireAnyway": "در هر صورت الزامی شود",
   "identity.passwords.title": "مدیریت گذرواژه‌ها",
   "identity.passwords.saved": "ذخیره شد. تغییر در ورود یا تغییر گذرواژهٔ بعدی هر عضو اعمال می‌شود.",
   "identity.passwords.policy": "خط‌مشی گذرواژه",
-  "identity.passwords.policyLead": "برای اعضایی که با گذرواژهٔ فضای کاری وارد می‌شوند. ورود از طریق سرویس شرکت تغییری نمی‌کند. برای اعضای چند سازمان سخت‌گیرانه‌ترین خط‌مشی اعمال می‌شود.",
+  "identity.passwords.policyLead":
+    "برای اعضایی که با گذرواژهٔ فضای کاری وارد می‌شوند. ورود از طریق سرویس شرکت تغییری نمی‌کند. برای اعضای چند سازمان سخت‌گیرانه‌ترین خط‌مشی اعمال می‌شود.",
   "identity.passwords.minLength": "حداقل طول",
   "identity.passwords.maxLength": "حداکثر طول",
   "identity.passwords.lengthNote": "بین ۸ تا ۱۲۸ نویسه، با مقدار پیش‌فرض ۸.",
   "identity.passwords.saveLengths": "ذخیرهٔ محدودهٔ طول",
   "identity.passwords.reuse": "اجازهٔ استفادهٔ دوباره از گذرواژه",
-  "identity.passwords.reuseNote": "با خاموش شدن این گزینه، گذرواژه‌های به‌خاطرسپرده‌شده طبق تنظیم زیر را نمی‌توان دوباره انتخاب کرد.",
+  "identity.passwords.reuseNote":
+    "با خاموش شدن این گزینه، گذرواژه‌های به‌خاطرسپرده‌شده طبق تنظیم زیر را نمی‌توان دوباره انتخاب کرد.",
   "identity.passwords.expiry": "انقضا",
   "identity.passwords.never": "بدون انقضا",
   "identity.passwords.enforce": "الزام خط‌مشی گذرواژه در ورود بعدی",
-  "identity.passwords.enforceNote": "عضوی که گذرواژه‌اش با خط‌مشی سازگار نیست باید در ورود بعدی ابتدا آن را عوض کند. اگر این گزینه خاموش باشد، خط‌مشی فقط هنگام تغییر بعدی گذرواژه اعمال می‌شود.",
+  "identity.passwords.enforceNote":
+    "عضوی که گذرواژه‌اش با خط‌مشی سازگار نیست باید در ورود بعدی ابتدا آن را عوض کند. اگر این گزینه خاموش باشد، خط‌مشی فقط هنگام تغییر بعدی گذرواژه اعمال می‌شود.",
   "identity.passwords.report": "گزارش گذرواژه‌ها",
-  "identity.passwords.reportLead": "رعایت خط‌مشی سازمان برای اعضایی که با گذرواژهٔ فضای کاری وارد می‌شوند. گذرواژه‌ها هرگز نمایش داده نمی‌شوند و به شکل خوانا ذخیره نمی‌شوند.",
+  "identity.passwords.reportLead":
+    "رعایت خط‌مشی سازمان برای اعضایی که با گذرواژهٔ فضای کاری وارد می‌شوند. گذرواژه‌ها هرگز نمایش داده نمی‌شوند و به شکل خوانا ذخیره نمی‌شوند.",
   "identity.passwords.none": "هیچ عضوی از این سازمان با گذرواژهٔ فضای کاری وارد نمی‌شود.",
   "identity.passwords.member": "عضو",
   "identity.passwords.lengthColumn": "طول",
@@ -1020,17 +1139,21 @@ export default {
   "identity.passwords.on": "روشن",
   "identity.passwords.off": "خاموش",
   "identity.passwords.strong": "الزام گذرواژهٔ قوی",
-  "identity.passwords.strongNote": "گذرواژه‌های رایج، آسان برای حدس زدن یا ساخته‌شده از نام یا نشانی عضو با هر طولی رد می‌شوند.",
+  "identity.passwords.strongNote":
+    "گذرواژه‌های رایج، آسان برای حدس زدن یا ساخته‌شده از نام یا نشانی عضو با هر طولی رد می‌شوند.",
   "identity.passwords.history": "گذرواژه‌های به‌خاطرسپرده‌شده",
   "identity.passwords.historyCount": "{count, plural, =1 {گذرواژهٔ فعلی} other {# گذرواژهٔ اخیر}}",
   "identity.transport.title": "اتصال‌های رمزگذاری‌شده",
   "identity.transport.saved": "ذخیره شد. از درخواست بعدی اعمال می‌شود.",
   "identity.transport.policy": "خط‌مشی انتقال",
-  "identity.transport.policyLead": "برای هر ورود، درخواست توکن OAuth و فراخوانی API این سازمان، استفاده از TLS را الزامی کنید.",
+  "identity.transport.policyLead":
+    "برای هر ورود، درخواست توکن OAuth و فراخوانی API این سازمان، استفاده از TLS را الزامی کنید.",
   "identity.transport.require": "الزام اتصال رمزگذاری‌شده (HTTPS)",
-  "identity.transport.requireNote": "با فعال‌سازی، درخواست‌های HTTP رمزگذاری‌نشده با ذکر دلیل رد می‌شوند و پاسخ‌های رمزگذاری‌شده Strict-Transport-Security می‌فرستند. پشت پراکسی معکوس، X-Forwarded-Proto فقط از طرف‌های فهرست‌شده در WORKSPACE_TRUSTED_PROXIES پذیرفته می‌شود.",
+  "identity.transport.requireNote":
+    "با فعال‌سازی، درخواست‌های HTTP رمزگذاری‌نشده با ذکر دلیل رد می‌شوند و پاسخ‌های رمزگذاری‌شده Strict-Transport-Security می‌فرستند. پشت پراکسی معکوس، X-Forwarded-Proto فقط از طرف‌های فهرست‌شده در WORKSPACE_TRUSTED_PROXIES پذیرفته می‌شود.",
   "identity.transport.posture": "اتصال فعلی و پراکسی‌های مورد اعتماد",
-  "identity.transport.postureLead": "مسیر رسیدن این درخواست به سرور فضای کاری و پراکسی‌های معکوس مورد اعتماد این استقرار.",
+  "identity.transport.postureLead":
+    "مسیر رسیدن این درخواست به سرور فضای کاری و پراکسی‌های معکوس مورد اعتماد این استقرار.",
   "identity.transport.current": "درخواست فعلی",
   "identity.transport.via.tls": "رمزگذاری‌شده (TLS مستقیم)",
   "identity.transport.via.trusted_proxy": "رمزگذاری‌شده (HTTPS از طریق پراکسی مورد اعتماد)",
@@ -1041,18 +1164,22 @@ export default {
   "identity.sso.template": "پیش‌تنظیم فهرست برنامه‌ها (اختیاری)",
   "identity.sso.templateCustom": "برنامهٔ سفارشی OIDC",
   "identity.ssoPage.title": "ورود یکپارچه",
-  "identity.ssoPage.lead": "ورود یکپارچهٔ دوطرفه را تنظیم کنید. اعضا می‌توانند از طریق ارائه‌دهندهٔ هویت OpenID Connect یا SAML 2.0 شرکت وارد شوند و با حساب Open Workspace به ابزارهای دیگر شرکت دسترسی پیدا کنند.",
+  "identity.ssoPage.lead":
+    "ورود یکپارچهٔ دوطرفه را تنظیم کنید. اعضا می‌توانند از طریق ارائه‌دهندهٔ هویت OpenID Connect یا SAML 2.0 شرکت وارد شوند و با حساب Open Workspace به ابزارهای دیگر شرکت دسترسی پیدا کنند.",
   "identity.ssoPage.providersHeading": "ارائه‌دهندگان هویت شرکت",
-  "identity.ssoPage.providersLead": "اعضا از طریق ارائه‌دهندهٔ هویت بیرونی OpenID Connect یا SAML 2.0 که با دامنهٔ ایمیلشان مطابقت دارد وارد می‌شوند.",
+  "identity.ssoPage.providersLead":
+    "اعضا از طریق ارائه‌دهندهٔ هویت بیرونی OpenID Connect یا SAML 2.0 که با دامنهٔ ایمیلشان مطابقت دارد وارد می‌شوند.",
   "identity.ssoPage.addProvider": "افزودن ارائه‌دهندهٔ هویت",
   "identity.ssoPage.noneProviders": "هنوز ارائه‌دهندهٔ هویت بیرونی برای این سازمان تنظیم نشده است.",
   "identity.ssoPage.protocol": "پروتکل",
   "identity.ssoPage.protocolSaml": "SAML 2.0",
-  "identity.ssoPage.protocolSamlNote": "ارائه‌دهندهٔ خدمت سبک (HTTP-Redirect AuthnRequest و HTTP-POST ACS با بررسی امضای X.509).",
+  "identity.ssoPage.protocolSamlNote":
+    "ارائه‌دهندهٔ خدمت سبک (HTTP-Redirect AuthnRequest و HTTP-POST ACS با بررسی امضای X.509).",
   "identity.ssoPage.protocolOidc": "OpenID Connect",
   "identity.ssoPage.protocolOidcNote": "جریان کد مجوز با PKCE از طریق صادرکنندهٔ OIDC شرکت.",
   "identity.ssoPage.domains": "دامنه‌های ایمیل",
-  "identity.ssoPage.domainsNote": "دامنه‌ها را با ویرگول انگلیسی جدا کنید (مثلاً acme.example). فقط نشانی‌های تأییدشدهٔ این دامنه‌ها پذیرفته می‌شوند.",
+  "identity.ssoPage.domainsNote":
+    "دامنه‌ها را با ویرگول انگلیسی جدا کنید (مثلاً acme.example). فقط نشانی‌های تأییدشدهٔ این دامنه‌ها پذیرفته می‌شوند.",
   "identity.ssoPage.configuration": "پیکربندی",
   "identity.ssoPage.secretSet": "راز کارخواه مهر و موم شد",
   "identity.ssoPage.publicClient": "کارخواه عمومی (PKCE)",
@@ -1060,7 +1187,8 @@ export default {
   "identity.ssoPage.setup": "اطلاعات راه‌اندازی",
   "identity.ssoPage.setupOf": "اطلاعات راه‌اندازی {name}",
   "identity.ssoPage.setupTitle": "راه‌اندازی ارائه‌دهندهٔ خدمت برای {name}",
-  "identity.ssoPage.samlSetupLead": "مقادیر ارائه‌دهندهٔ خدمت را در کنسول ارائه‌دهندهٔ هویت SAML 2.0 کپی کنید یا XML فراداده را وارد کنید.",
+  "identity.ssoPage.samlSetupLead":
+    "مقادیر ارائه‌دهندهٔ خدمت را در کنسول ارائه‌دهندهٔ هویت SAML 2.0 کپی کنید یا XML فراداده را وارد کنید.",
   "identity.ssoPage.oidcSetupLead": "این نشانی تغییر مسیر را نزد ارائه‌دهندهٔ هویت OpenID Connect ثبت کنید.",
   "identity.ssoPage.spEntityId": "شناسهٔ موجودیت SP",
   "identity.ssoPage.acsUrl": "نشانی سرویس دریافت گزاره (ACS)",
@@ -1076,7 +1204,8 @@ export default {
   "identity.ssoPage.certificate": "گواهی امضای X.509 برای IdP (PEM)",
   "identity.ssoPage.certKeepHint": "برای حفظ گواهی فعلی خالی بگذارید",
   "identity.ssoPage.enableNow": "فعال‌سازی ورود از طریق این ارائه‌دهنده",
-  "identity.ssoPage.removeProviderNotice": "{name} و هر راز مهر و موم‌شدهٔ کارخواه حذف می‌شوند. اعضا دیگر نمی‌توانند از طریق این ارائه‌دهنده وارد شوند.",
+  "identity.ssoPage.removeProviderNotice":
+    "{name} و هر راز مهر و موم‌شدهٔ کارخواه حذف می‌شوند. اعضا دیگر نمی‌توانند از طریق این ارائه‌دهنده وارد شوند.",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
@@ -1088,15 +1217,19 @@ export default {
   "identity.agents.filterAll": "همهٔ فعالیت‌ها",
   "identity.agents.filterPlaces": "جلسه‌ها و فضاها",
   "identity.scim.title": "تأمین حساب با SCIM",
-  "identity.scim.lead": "برای ایجاد خودکار کاربران، بخش‌ها و گروه‌ها و لغو فوری نشست‌های کاربران هنگام غیرفعال شدن حساب، از طریق SCIM 2.0 به Okta، Microsoft Entra ID یا Google Cloud Identity متصل شوید.",
+  "identity.scim.lead":
+    "برای ایجاد خودکار کاربران، بخش‌ها و گروه‌ها و لغو فوری نشست‌های کاربران هنگام غیرفعال شدن حساب، از طریق SCIM 2.0 به Okta، Microsoft Entra ID یا Google Cloud Identity متصل شوید.",
   "identity.scim.endpointHeading": "نقطهٔ پایانی SCIM 2.0",
-  "identity.scim.endpointLead": "در تنظیمات آماده‌سازی SCIM 2.0 ارائه‌دهندهٔ هویت، این نشانی پایه و یک توکن Bearer محدود به سازمان را وارد کنید.",
+  "identity.scim.endpointLead":
+    "در تنظیمات آماده‌سازی SCIM 2.0 ارائه‌دهندهٔ هویت، این نشانی پایه و یک توکن Bearer محدود به سازمان را وارد کنید.",
   "identity.scim.baseUrlLabel": "نشانی پایهٔ SCIM 2.0",
-  "identity.scim.idpGuide": "نقاط پایانی پشتیبانی‌شده: /ServiceProviderConfig، /Schemas، /ResourceTypes، /Users (با افزونهٔ Enterprise User برای department، costCenter، employeeNumber، manager) و /Groups. با Okta، Microsoft Entra ID و Google Cloud Identity سازگار است.",
+  "identity.scim.idpGuide":
+    "نقاط پایانی پشتیبانی‌شده: /ServiceProviderConfig، /Schemas، /ResourceTypes، /Users (با افزونهٔ Enterprise User برای department، costCenter، employeeNumber، manager) و /Groups. با Okta، Microsoft Entra ID و Google Cloud Identity سازگار است.",
   "identity.scim.copy": "کپی",
   "identity.scim.copied": "کپی شد",
   "identity.scim.tokensHeading": "توکن‌های Bearer",
-  "identity.scim.tokensLead": "هر توکن فقط به این سازمان وابسته است، یک بار هنگام ایجاد نمایش داده می‌شود و فقط هش SHA-256 آن با نمک ذخیره می‌شود.",
+  "identity.scim.tokensLead":
+    "هر توکن فقط به این سازمان وابسته است، یک بار هنگام ایجاد نمایش داده می‌شود و فقط هش SHA-256 آن با نمک ذخیره می‌شود.",
   "identity.scim.createToken": "ایجاد توکن SCIM",
   "identity.scim.none": "هنوز هیچ توکن Bearer برای SCIM وجود ندارد.",
   "identity.scim.colName": "نام",
@@ -1117,16 +1250,21 @@ export default {
   "identity.scim.expiresDaysLabel": "مدت اعتبار به روز (اختیاری)",
   "identity.scim.expiresDaysHint": "برای توکن بدون انقضا این قسمت را خالی بگذارید یا مدتی بین ۱ تا ۷۳۰ روز وارد کنید.",
   "identity.scim.issuedTitle": "توکن SCIM برای {name}",
-  "identity.scim.issuedOnceWarning": "این توکن Bearer را اکنون کپی کنید. فقط همین یک بار نمایش داده می‌شود و پس از بستن این پنجره قابل بازیابی نیست.",
+  "identity.scim.issuedOnceWarning":
+    "این توکن Bearer را اکنون کپی کنید. فقط همین یک بار نمایش داده می‌شود و پس از بستن این پنجره قابل بازیابی نیست.",
   "identity.scim.bearerTokenLabel": "توکن Bearer برای SCIM",
   "identity.scim.revokeTitle": "{name} لغو شود؟",
-  "identity.scim.revokeNotice": "با لغو {name} همهٔ درخواست‌های SCIM 2.0 که از این توکن استفاده می‌کنند بلافاصله مسدود می‌شوند.",
+  "identity.scim.revokeNotice":
+    "با لغو {name} همهٔ درخواست‌های SCIM 2.0 که از این توکن استفاده می‌کنند بلافاصله مسدود می‌شوند.",
   "identity.scim.deptOwnershipHeading": "اختیار مدیریت درخت بخش‌ها",
-  "identity.scim.deptOwnershipLead": "اگر این گزینه روشن و توکن SCIM فعال باشد، داده‌های ورودی آماده‌سازی SCIM مرجع درخت بخش‌ها خواهند بود و امکان ایجاد، ویرایش، جابه‌جایی یا بایگانی دستی بخش‌ها وجود نخواهد داشت.",
+  "identity.scim.deptOwnershipLead":
+    "اگر این گزینه روشن و توکن SCIM فعال باشد، داده‌های ورودی آماده‌سازی SCIM مرجع درخت بخش‌ها خواهند بود و امکان ایجاد، ویرایش، جابه‌جایی یا بایگانی دستی بخش‌ها وجود نخواهد داشت.",
   "identity.scim.ownsDepartmentTreeLabel": "مدیریت درخت بخش‌ها با SCIM",
-  "identity.scim.ownsDepartmentTreeNeedsToken": "قفل به‌محض تنظیم دست‌کم یک توکن Bearer فعال برای SCIM در زیر اعمال می‌شود.",
+  "identity.scim.ownsDepartmentTreeNeedsToken":
+    "قفل به‌محض تنظیم دست‌کم یک توکن Bearer فعال برای SCIM در زیر اعمال می‌شود.",
   "identity.agents.tab.pending": "تغییرات در انتظار تأیید",
-  "identity.agents.pending.lead": "تغییراتی که عامل‌های بیرونی یا عامل فضای کاری آماده کرده‌اند، پس از بازبینی و تأیید شما اعمال می‌شوند.",
+  "identity.agents.pending.lead":
+    "تغییراتی که عامل‌های بیرونی یا عامل فضای کاری آماده کرده‌اند، پس از بازبینی و تأیید شما اعمال می‌شوند.",
   "identity.agents.pending.empty": "هیچ تغییری در انتظار بازبینی نیست.",
   "identity.agents.pending.viewDetails": "مشاهدهٔ جزئیات",
   "identity.agents.pending.hideDetails": "پنهان کردن جزئیات",
@@ -1136,7 +1274,8 @@ export default {
   "identity.agents.pending.undo": "واگرد",
   "identity.agents.pending.openToConfirm": "برای تأیید این تغییر ابتدا جزئیات را باز کنید.",
   "identity.agents.pending.cannotUndo": "پس از تأیید، امکان واگرد وجود ندارد.",
-  "identity.agents.pending.conflict": "پس از آماده‌سازی این تغییر، فایل ویرایش شده است. پیش از تأیید جزئیات را بررسی کنید.",
+  "identity.agents.pending.conflict":
+    "پس از آماده‌سازی این تغییر، فایل ویرایش شده است. پیش از تأیید جزئیات را بررسی کنید.",
   "identity.agents.pending.confirmedNotice": "تغییر تأیید و اعمال شد.",
   "identity.agents.pending.discardedNotice": "تغییر در انتظار تأیید کنار گذاشته شد.",
   "identity.agents.pending.undoneNotice": "تغییر واگردانی شد.",
@@ -1159,28 +1298,39 @@ export default {
   "identity.admin.identity.sso.name": "ورود یکپارچه",
   "identity.admin.identity.scim.name": "تأمین حساب با SCIM",
   "identity.setup.administrator.title": "مدیر و سازمان",
-  "identity.setup.administrator.description": "مدیر فضای کاری و روش ورود او، نام سازمان، زبان، قالب‌ها و منطقه زمانی را تنظیم کنید.",
+  "identity.setup.administrator.description":
+    "مدیر فضای کاری و روش ورود او، نام سازمان، زبان، قالب‌ها و منطقه زمانی را تنظیم کنید.",
   "identity.platformSetup.choose": "انتخاب پلتفرم",
   "identity.platformSetup.createApp": "ایجاد برنامه",
   "identity.platformSetup.enterCredentials": "وارد کردن اطلاعات ورود",
   "identity.platformSetup.verify": "تأیید اتصال",
   "identity.platformSetup.progress": "پیشرفت راه‌اندازی ربات",
   "identity.platformSetup.prepare": "پیش از اتصال به {platform}",
-  "identity.platformSetup.workspace": "فضای کاری‌ای را انتخاب کنید که در آن بتوانید برنامه نصب کنید یا درخواست تأیید بدهید.",
-  "identity.platformSetup.slackPrepare": "ابتدا پیکربندی را اینجا بسازید. در گام بعد، از مانیفست برای ایجاد برنامهٔ Slack یا به‌روزرسانی برنامهٔ موجود استفاده کنید.",
-  "identity.platformSetup.feishuPrepare": "App ID و App Secret را در بخش Credentials & Basic Info پیدا کنید و در گام بعد اینجا وارد کنید.",
-  "identity.platformSetup.network": "یک پردازشگر پس‌زمینه را با دسترسی خروجی HTTPS و WebSocket فعال نگه دارید. اعضا باید بتوانند نشانی وب فضای کاری را باز کنند.",
-  "identity.platformSetup.callbackHelp": "زمانی این گزینه را انتخاب کنید که پلتفرم بتواند به نقطهٔ پایانی HTTPS عمومی شما دسترسی داشته باشد.",
+  "identity.platformSetup.workspace":
+    "فضای کاری‌ای را انتخاب کنید که در آن بتوانید برنامه نصب کنید یا درخواست تأیید بدهید.",
+  "identity.platformSetup.slackPrepare":
+    "ابتدا پیکربندی را اینجا بسازید. در گام بعد، از مانیفست برای ایجاد برنامهٔ Slack یا به‌روزرسانی برنامهٔ موجود استفاده کنید.",
+  "identity.platformSetup.feishuPrepare":
+    "App ID و App Secret را در بخش Credentials & Basic Info پیدا کنید و در گام بعد اینجا وارد کنید.",
+  "identity.platformSetup.network":
+    "یک پردازشگر پس‌زمینه را با دسترسی خروجی HTTPS و WebSocket فعال نگه دارید. اعضا باید بتوانند نشانی وب فضای کاری را باز کنند.",
+  "identity.platformSetup.callbackHelp":
+    "زمانی این گزینه را انتخاب کنید که پلتفرم بتواند به نقطهٔ پایانی HTTPS عمومی شما دسترسی داشته باشد.",
   "identity.platformSetup.import": "درون‌ریزی به Slack",
-  "identity.platformSetup.slackKeys": "پس از نصب برنامه، Bot User OAuth Token (xoxb-) را از بخش OAuth & Permissions دریافت کنید.",
-  "identity.platformSetup.feishuKeys": "App ID و App Secret را از بخش Credentials & Basic Info برای همان برنامهٔ سفارشی کپی کنید.",
-  "identity.platformSetup.secretHint": "پس از وارد کردن اطلاعات ورود لازم، ذخیره کردن هویت ربات را بررسی می‌کند. رمزهای ذخیره‌شده هرگز دوباره نمایش داده نمی‌شوند.",
+  "identity.platformSetup.slackKeys":
+    "پس از نصب برنامه، Bot User OAuth Token (xoxb-) را از بخش OAuth & Permissions دریافت کنید.",
+  "identity.platformSetup.feishuKeys":
+    "App ID و App Secret را از بخش Credentials & Basic Info برای همان برنامهٔ سفارشی کپی کنید.",
+  "identity.platformSetup.secretHint":
+    "پس از وارد کردن اطلاعات ورود لازم، ذخیره کردن هویت ربات را بررسی می‌کند. رمزهای ذخیره‌شده هرگز دوباره نمایش داده نمی‌شوند.",
   "identity.platformSetup.apply": "درخواست مجوزها",
-  "identity.platformSetup.applyHint": "در بخش Permissions، گزینهٔ مجوزهای مستأجر (tenant permissions) را انتخاب کنید و هر یک از کدهای زیر را جستجو کنید. در صورت نیاز برای تأیید ارسال کنید.",
+  "identity.platformSetup.applyHint":
+    "در بخش Permissions، گزینهٔ مجوزهای مستأجر (tenant permissions) را انتخاب کنید و هر یک از کدهای زیر را جستجو کنید. در صورت نیاز برای تأیید ارسال کنید.",
   "identity.platformSetup.tenantScopes": "مجوزهای مستأجر ({count})",
   "identity.platformSetup.botScopes": "محدوده‌های توکن ربات ({count})",
   "identity.platformSetup.events": "اشتراک‌های رویداد",
-  "identity.platformSetup.slackEvents": "در Event Subscriptions، رویدادها را فعال کنید و Subscribe to bot events را بررسی کنید. Socket Mode را روشن نگه دارید.",
+  "identity.platformSetup.slackEvents":
+    "در Event Subscriptions، رویدادها را فعال کنید و Subscribe to bot events را بررسی کنید. Socket Mode را روشن نگه دارید.",
   "identity.platformSetup.viewManifest": "مشاهدهٔ JSON پیکربندی",
   "identity.platformSetup.mentions": "خواندن اشاره‌ها به ربات",
   "identity.platformSetup.direct": "خواندن پیام‌های ارسال‌شده به‌طور مستقیم به ربات",
@@ -1198,49 +1348,73 @@ export default {
   "identity.platformSetup.checkedAt": "وضعیت در {time} بررسی شد",
   "identity.platformSetup.checking": "در حال بررسی…",
   "identity.platformSetup.confirm": "بررسی تحویل رویدادها",
-  "identity.platformSetup.worker": "در انتظار پردازشگر پس‌زمینه. وضعیت اتصال بالا را بررسی کنید و پس از رفع مشکلات صفحه را بازخوانی کنید.",
-  "identity.platformSetup.verifyAddress": "در انتظار تأیید این نشانی درخواست توسط پلتفرم. نشانی را در کنسول توسعه‌دهنده ذخیره کنید.",
-  "identity.platformSetup.transportReady": "اتصال تأیید شد. اشتراک‌های رویداد را بررسی کنید، سپس پیامی را در برنامه آزمایش کنید.",
+  "identity.platformSetup.worker":
+    "در انتظار پردازشگر پس‌زمینه. وضعیت اتصال بالا را بررسی کنید و پس از رفع مشکلات صفحه را بازخوانی کنید.",
+  "identity.platformSetup.verifyAddress":
+    "در انتظار تأیید این نشانی درخواست توسط پلتفرم. نشانی را در کنسول توسعه‌دهنده ذخیره کنید.",
+  "identity.platformSetup.transportReady":
+    "اتصال تأیید شد. اشتراک‌های رویداد را بررسی کنید، سپس پیامی را در برنامه آزمایش کنید.",
   "identity.platformSetup.manual": "پاسخ را در برنامهٔ گپ بررسی کنید. این صفحه پیام آزمایشی ارسال نمی‌کند.",
-  "identity.platformSetup.testInvite": "به {app} پیام مستقیم بدهید، یا آن را به یک گروه داخلی دعوت کنید و با @ به آن اشاره کنید.",
-  "identity.platformSetup.testLink": "در نخستین استفاده، پیوند خصوصی را باز کنید، وارد فضای کاری شوید و اجازهٔ پاسخ‌دهی بدهید.",
-  "identity.platformSetup.testReply": "پیام دیگری بفرستید و پاسخ را بررسی کنید. پاسخ‌های مبتنی بر داده‌های فضای کاری تا زمانی که آن‌ها را به اشتراک نگذارید خصوصی می‌مانند.",
-  "identity.platformSetup.testHelp": "پیوندی دریافت نشد؟ دامنهٔ دسترسی برنامه و رویدادها را بررسی کنید. پس از پیوند پاسخی نیامد؟ مدل گفتگوی فضای کاری را بررسی کنید.",
+  "identity.platformSetup.testInvite":
+    "به {app} پیام مستقیم بدهید، یا آن را به یک گروه داخلی دعوت کنید و با @ به آن اشاره کنید.",
+  "identity.platformSetup.testLink":
+    "در نخستین استفاده، پیوند خصوصی را باز کنید، وارد فضای کاری شوید و اجازهٔ پاسخ‌دهی بدهید.",
+  "identity.platformSetup.testReply":
+    "پیام دیگری بفرستید و پاسخ را بررسی کنید. پاسخ‌های مبتنی بر داده‌های فضای کاری تا زمانی که آن‌ها را به اشتراک نگذارید خصوصی می‌مانند.",
+  "identity.platformSetup.testHelp":
+    "پیوندی دریافت نشد؟ دامنهٔ دسترسی برنامه و رویدادها را بررسی کنید. پس از پیوند پاسخی نیامد؟ مدل گفتگوی فضای کاری را بررسی کنید.",
   "identity.platformSetup.details": "قابلیت‌ها و اطلاعات ورود",
   "identity.platformSetup.both": "اتصال پایدار یا فراخوانی HTTPS",
   "identity.platformSetup.transport": "روش اتصال",
   "identity.platformSetup.socket": "اتصال پایدار",
   "identity.platformSetup.callback": "فراخوانی HTTPS",
   "identity.platformSetup.socketHint": "برای شبکه‌های خصوصی پیشنهاد می‌شود. نیازی به نشانی عمومی فراخوانی نیست.",
-  "identity.platformSetup.callbackHint": "پیش از تولید پیکربندی، WORKSPACE_URL را روی نشانی HTTPS عمومی فضای کاری خود تنظیم کنید.",
+  "identity.platformSetup.callbackHint":
+    "پیش از تولید پیکربندی، WORKSPACE_URL را روی نشانی HTTPS عمومی فضای کاری خود تنظیم کنید.",
   "identity.platformSetup.change": "تغییر روش اتصال",
-  "identity.platformSetup.switchNote": "این کار اتصال فعلی را متوقف و اطلاعات ورود اختصاصی آن را پاک می‌کند. اطلاعات ورود مشترک و حساب‌های پیوندخورده باقی می‌مانند. تنظیمات برنامه را در پلتفرم نیز به‌روز کنید.",
+  "identity.platformSetup.switchNote":
+    "این کار اتصال فعلی را متوقف و اطلاعات ورود اختصاصی آن را پاک می‌کند. اطلاعات ورود مشترک و حساب‌های پیوندخورده باقی می‌مانند. تنظیمات برنامه را در پلتفرم نیز به‌روز کنید.",
   "identity.platformSetup.connecting": "در انتظار اتصال",
   "identity.platformSetup.console": "باز کردن کنسول توسعه‌دهندگان {platform}",
-  "identity.platformSetup.teamHint": "Slack را در مرورگر باز کنید و بخش T… را از نشانی app.slack.com/client/T…/C… کپی کنید.",
-  "identity.platformSetup.slackApp": "گزینهٔ Create New App → From a manifest را انتخاب کنید، فضای کاری متناظر را برگزینید و JSON را جای‌گذاری کنید. برای برنامهٔ موجود، App Manifest را به‌روز کنید.",
-  "identity.platformSetup.slackSocket": "Socket Mode را فعال کنید. در Basic Information → App-Level Tokens، توکنی با این محدوده ایجاد کنید.",
-  "identity.platformSetup.slackCallback": "Socket Mode را غیرفعال کنید. پیش از تأیید نشانی درخواست در Event Subscriptions، Signing Secret را از Basic Information اینجا ذخیره کنید.",
-  "identity.platformSetup.slackInstall": "مجوزهای ربات را بررسی کنید، سپس برنامه را نصب یا بازنصب کنید. در صورت درخواست، از مدیر Slack تأیید بگیرید.",
-  "identity.platformSetup.feishuApp": "در کنسول توسعه‌دهنده یک برنامهٔ سفارشی بسازید. در بخش Add features، گزینهٔ Bot را فعال کنید.",
-  "identity.platformSetup.feishuSubscribe": "در بخش Events & Callbacks، اتصال پایدار را انتخاب کنید و این رویدادها را بیفزایید.",
-  "identity.platformSetup.feishuSocket": "پس از برقراری اتصال، به Events & Callbacks بروید، اتصال پایدار را انتخاب کنید و این رویدادها را بیفزایید.",
-  "identity.platformSetup.feishuCallback": "ابتدا Verification Token و Encrypt Key را اینجا ذخیره کنید. در بخش Events & Callbacks، نشانی درخواست تولیدشده را وارد کنید و این رویدادها را بیفزایید.",
-  "identity.platformSetup.feishuInstall": "یک نسخه ایجاد کنید، مشخص کنید چه کسانی می‌توانند از برنامه استفاده کنند و آن را برای انتشار ارسال کنید.",
+  "identity.platformSetup.teamHint":
+    "Slack را در مرورگر باز کنید و بخش T… را از نشانی app.slack.com/client/T…/C… کپی کنید.",
+  "identity.platformSetup.slackApp":
+    "گزینهٔ Create New App → From a manifest را انتخاب کنید، فضای کاری متناظر را برگزینید و JSON را جای‌گذاری کنید. برای برنامهٔ موجود، App Manifest را به‌روز کنید.",
+  "identity.platformSetup.slackSocket":
+    "Socket Mode را فعال کنید. در Basic Information → App-Level Tokens، توکنی با این محدوده ایجاد کنید.",
+  "identity.platformSetup.slackCallback":
+    "Socket Mode را غیرفعال کنید. پیش از تأیید نشانی درخواست در Event Subscriptions، Signing Secret را از Basic Information اینجا ذخیره کنید.",
+  "identity.platformSetup.slackInstall":
+    "مجوزهای ربات را بررسی کنید، سپس برنامه را نصب یا بازنصب کنید. در صورت درخواست، از مدیر Slack تأیید بگیرید.",
+  "identity.platformSetup.feishuApp":
+    "در کنسول توسعه‌دهنده یک برنامهٔ سفارشی بسازید. در بخش Add features، گزینهٔ Bot را فعال کنید.",
+  "identity.platformSetup.feishuSubscribe":
+    "در بخش Events & Callbacks، اتصال پایدار را انتخاب کنید و این رویدادها را بیفزایید.",
+  "identity.platformSetup.feishuSocket":
+    "پس از برقراری اتصال، به Events & Callbacks بروید، اتصال پایدار را انتخاب کنید و این رویدادها را بیفزایید.",
+  "identity.platformSetup.feishuCallback":
+    "ابتدا Verification Token و Encrypt Key را اینجا ذخیره کنید. در بخش Events & Callbacks، نشانی درخواست تولیدشده را وارد کنید و این رویدادها را بیفزایید.",
+  "identity.platformSetup.feishuInstall":
+    "یک نسخه ایجاد کنید، مشخص کنید چه کسانی می‌توانند از برنامه استفاده کنند و آن را برای انتشار ارسال کنید.",
   "identity.platformSetup.tryBot": "آزمایش در گپ",
   "identity.platformSetup.reference": "بررسی مجوزها و رویدادها ({count} محدودهٔ ربات)",
-  "identity.platformSetup.checkCredentials": "بررسی کنید که اطلاعات ورود برنامه و ربات متعلق به فضای کاری انتخاب‌شده باشد و دوباره تلاش کنید.",
+  "identity.platformSetup.checkCredentials":
+    "بررسی کنید که اطلاعات ورود برنامه و ربات متعلق به فضای کاری انتخاب‌شده باشد و دوباره تلاش کنید.",
   "identity.platformCredential.slack.appToken": "توکن سطح برنامه (xapp-)",
   "identity.platformLink.accounts": "حساب‌های گپ پیوندخورده",
-  "identity.platformLink.start": "برای پیوند دادن حساب، به ربات سازمانتان پیام بدهید یا در یک کانال داخلی به آن اشاره کنید. پیوند یک‌بارمصرفی را که فقط برای شما ارسال شده است باز کنید. اگر منقضی شد، دوباره از ربات بخواهید.",
+  "identity.platformLink.start":
+    "برای پیوند دادن حساب، به ربات سازمانتان پیام بدهید یا در یک کانال داخلی به آن اشاره کنید. پیوند یک‌بارمصرفی را که فقط برای شما ارسال شده است باز کنید. اگر منقضی شد، دوباره از ربات بخواهید.",
   "identity.platformLink.remove": "لغو پیوند",
-  "identity.platformLink.stop": "این حساب گپ دسترسی به عامل شما را از دست می‌دهد. برای اتصال دوباره، دوباره به ربات اشاره کنید.",
+  "identity.platformLink.stop":
+    "این حساب گپ دسترسی به عامل شما را از دست می‌دهد. برای اتصال دوباره، دوباره به ربات اشاره کنید.",
   "identity.platformLink.confirmRemove": "تأیید لغو پیوند",
-  "identity.platformLink.privacy": "به ربات اجازه بدهید به پیام‌های مستقیم و اشاره‌های شما در گروه‌ها پاسخ بدهد. عامل شما از مجوزهای فضای کاری خودتان استفاده می‌کند. پاسخ‌های مبتنی بر داده‌های فضای کاری تا زمانی که خودتان آن‌ها را به اشتراک نگذارید خصوصی می‌مانند.",
-  "identity.platformLink.next": "درخواستتان را دوباره ارسال کنید. در گروه، هر بار به ربات اشاره کنید. برای بازبینی اقدام‌ها یا اشتراک‌گذاری پاسخ از پیوند خصوصی کار استفاده کنید.",
+  "identity.platformLink.privacy":
+    "به ربات اجازه بدهید به پیام‌های مستقیم و اشاره‌های شما در گروه‌ها پاسخ بدهد. عامل شما از مجوزهای فضای کاری خودتان استفاده می‌کند. پاسخ‌های مبتنی بر داده‌های فضای کاری تا زمانی که خودتان آن‌ها را به اشتراک نگذارید خصوصی می‌مانند.",
+  "identity.platformLink.next":
+    "درخواستتان را دوباره ارسال کنید. در گروه، هر بار به ربات اشاره کنید. برای بازبینی اقدام‌ها یا اشتراک‌گذاری پاسخ از پیوند خصوصی کار استفاده کنید.",
   "identity.platformLink.manage": "مدیریت حساب‌های گپ در «عامل‌های من»",
   "identity.platformName.dingtalk": "DingTalk",
   "identity.platformTask.kept": "این پاسخ را خصوصی نگه داشتید.",
   "identity.platformTask.review": "بازبینی پیش از اشتراک‌گذاری",
-  "identity.platformTask.keep": "خصوصی نگه داشتن"
+  "identity.platformTask.keep": "خصوصی نگه داشتن",
 };

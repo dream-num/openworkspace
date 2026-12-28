@@ -3,13 +3,13 @@ import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { configureMinutes } from "../apps/api/src/minutes.testing.ts";
-import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
 import { finishedRecording } from "../apps/api/src/transcription.testing.ts";
-import { clickOnceWhilePending } from "./support/pending-action";
+import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
 import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./support/accounts.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run.ts";
 import { watchCapture, type Recorded } from "./support/meet-capture.ts";
 import { startModelStub } from "./support/model-stub.mjs";
+import { clickOnceWhilePending } from "./support/pending-action";
 
 /*
  * BP27: Meet media and meeting management in Chrome (Issue #1128; resumes R3 & R4).
@@ -29,12 +29,16 @@ test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-
 
 const recorderScript = fileURLToPath(new URL("./support/recorder.ts", import.meta.url));
 
-interface CaptureWindow extends Window { recorded: Recorded }
+interface CaptureWindow extends Window {
+  recorded: Recorded;
+}
 async function audioTracks(page: Page) {
-  return page.evaluate(() => (window as CaptureWindow).recorded
-    .flatMap((entry) => entry.tracks)
-    .filter((track) => track.kind === "audio")
-    .map((track) => ({ id: track.id, state: track.readyState, noise: track.getSettings().noiseSuppression })));
+  return page.evaluate(() =>
+    (window as CaptureWindow).recorded
+      .flatMap((entry) => entry.tracks)
+      .filter((track) => track.kind === "audio")
+      .map((track) => ({ id: track.id, state: track.readyState, noise: track.getSettings().noiseSuppression })),
+  );
 }
 
 async function startRecorderStandIn(secret: string) {
@@ -52,15 +56,18 @@ async function startRecorderStandIn(secret: string) {
   });
   return {
     url,
-    stop: () => new Promise<void>((resolve) => {
-      if (child.exitCode !== null) return resolve();
-      child.once("exit", () => resolve());
-      child.kill();
-    }),
+    stop: () =>
+      new Promise<void>((resolve) => {
+        if (child.exitCode !== null) return resolve();
+        child.once("exit", () => resolve());
+        child.kill();
+      }),
   };
 }
 
-test("video calls, protected waiting room admission, host delegation, raised hands and 24-hour max duration", async ({ browser }, info) => {
+test("video calls, protected waiting room admission, host delegation, raised hands and 24-hour max duration", async ({
+  browser,
+}, info) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [host, member, secondMember] = pages;
   try {
@@ -68,10 +75,14 @@ test("video calls, protected waiting room admission, host delegation, raised han
     await member.setViewportSize({ width: 1280, height: 800 });
     await secondMember.setViewportSize({ width: 1280, height: 800 });
 
-    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(host, "meet.meeting.create", {
-      title: "Protected Board Sync",
-      access: "restricted",
-    });
+    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(
+      host,
+      "meet.meeting.create",
+      {
+        title: "Protected Board Sync",
+        access: "restricted",
+      },
+    );
 
     // Host joins first.
     await visit(host, meeting.link);
@@ -159,7 +170,10 @@ test("video calls, protected waiting room admission, host delegation, raised han
 test("external guest invitation flow honors organization trusted domains and guest controls", async ({ page }) => {
   const server = await freshServer(CORE + ",rtc,meet");
   const post = async (id: string, data: object) => {
-    const res = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, { data, headers: { origin: server.origin } });
+    const res = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, {
+      data,
+      headers: { origin: server.origin },
+    });
     expect(res.ok(), `${id}: ${await res.text()}`).toBe(true);
     return res.json();
   };
@@ -173,7 +187,11 @@ test("external guest invitation flow honors organization trusted domains and gue
     await post("admin.setting.change", { key: "organization.trustedDomainsOnly", value: true, expectedVersion: 0 });
     await post("organization.trusteddomain.add", { domain: "partner.example" });
 
-    const { meeting } = await post("meet.meeting.create", { title: "Cross-Org Review", access: "trusted", guests: true });
+    const { meeting } = await post("meet.meeting.create", {
+      title: "Cross-Org Review",
+      access: "trusted",
+      guests: true,
+    });
     await page.goto(new URL(meeting.link, server.origin).href);
     await page.getByRole("button", { name: "Join now" }).click();
     await expect(page.getByRole("button", { name: "Leave call" })).toBeVisible();
@@ -211,7 +229,9 @@ test("external guest invitation flow honors organization trusted domains and gue
   }
 });
 
-test("microphone noise suppression, studio sound, video lighting and appearance touch-up persist before and during a call", async ({ page }, info) => {
+test("microphone noise suppression, studio sound, video lighting and appearance touch-up persist before and during a call", async ({
+  page,
+}, info) => {
   const server = await freshServer(CORE + ",rtc,meet");
   try {
     await watchCapture(page, server.origin);
@@ -231,17 +251,25 @@ test("microphone noise suppression, studio sound, video lighting and appearance 
     // Green Room: Noise cancellation toggles live WebRTC audio constraint.
     const noiseBox = page.getByRole("checkbox", { name: "Noise cancellation" });
     const more = page.getByRole("button", { name: "More options" });
-    const videoSettings = page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name: "Video", exact: true });
+    const videoSettings = page
+      .getByRole("dialog", { name: "Settings" })
+      .getByRole("button", { name: "Video", exact: true });
     await page.getByRole("button", { name: "Turn on microphone" }).click();
-    await expect.poll(() => audioTracks(page).then((tracks) => tracks.filter((tr) => tr.state === "live").map((tr) => tr.noise))).toEqual([true]);
+    await expect
+      .poll(() => audioTracks(page).then((tracks) => tracks.filter((tr) => tr.state === "live").map((tr) => tr.noise)))
+      .toEqual([true]);
     await more.click();
     await expect(noiseBox).toBeChecked();
     await noiseBox.click();
     await expect(noiseBox).not.toBeChecked();
-    await expect.poll(() => audioTracks(page).then((tracks) => tracks.filter((tr) => tr.state === "live").map((tr) => tr.noise))).toEqual([false]);
+    await expect
+      .poll(() => audioTracks(page).then((tracks) => tracks.filter((tr) => tr.state === "live").map((tr) => tr.noise)))
+      .toEqual([false]);
     await noiseBox.click();
     await expect(noiseBox).toBeChecked();
-    await expect.poll(() => audioTracks(page).then((tracks) => tracks.filter((tr) => tr.state === "live").map((tr) => tr.noise))).toEqual([true]);
+    await expect
+      .poll(() => audioTracks(page).then((tracks) => tracks.filter((tr) => tr.state === "live").map((tr) => tr.noise)))
+      .toEqual([true]);
 
     // Green Room: Studio sound, video lighting adjustment & appearance touch-up.
     await page.getByTestId("studio-sound-toggle").check();
@@ -289,18 +317,27 @@ test("microphone noise suppression, studio sound, video lighting and appearance 
         headers: { origin: server.origin },
       });
       expect(updated.ok()).toBe(true);
-      const reread = await (await page.request.post(`${server.origin}/workspace-api/capabilities/meet.preferences.get`, {
-        data: {},
-        headers: { origin: server.origin },
-      })).json();
-      expect(reread.preferences).toMatchObject({ noiseSuppression: true, studioSound: false, lightingAdjustment: true, appearanceTouchUp: "subtle" });
+      const reread = await (
+        await page.request.post(`${server.origin}/workspace-api/capabilities/meet.preferences.get`, {
+          data: {},
+          headers: { origin: server.origin },
+        })
+      ).json();
+      expect(reread.preferences).toMatchObject({
+        noiseSuppression: true,
+        studioSound: false,
+        lightingAdjustment: true,
+        appearanceTouchUp: "subtle",
+      });
     }
   } finally {
     await server.stop();
   }
 });
 
-test("shared-screen recording quality, automatic capture controls, Drive transcript filing and programmatic media access", async ({ page }, info) => {
+test("shared-screen recording quality, automatic capture controls, Drive transcript filing and programmatic media access", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const recorderSecret = randomBytes(32).toString("hex");
   const recorder = await startRecorderStandIn(recorderSecret);
@@ -315,14 +352,22 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
     },
   );
   const post = async (id: string, data: object) => {
-    const res = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, { data, headers: { origin: server.origin } });
+    const res = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, {
+      data,
+      headers: { origin: server.origin },
+    });
     expect(res.ok(), `${id}: ${await res.text()}`).toBe(true);
     return { status: res.status(), body: await res.json() };
   };
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect.poll(async () => (await (await page.request.get(`${server.origin}/workspace-api/session`)).json()).principal?.user?.name).toBe("Ada Lovelace");
+    await expect
+      .poll(
+        async () =>
+          (await (await page.request.get(`${server.origin}/workspace-api/session`)).json()).principal?.user?.name,
+      )
+      .toBe("Ada Lovelace");
     const session = await (await page.request.get(`${server.origin}/workspace-api/session`)).json();
     const ownerId = session.principal.user.id as string;
 
@@ -333,19 +378,36 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "whisper-1",
-        responses: [{
-          transcript: {
-            task: "transcribe",
-            text: spoken,
-            language: "en",
-            duration: 0.12,
-            segments: [{ id: 0, seek: 0, start: 0.01, end: 0.08, text: spoken, tokens: [1], temperature: 0, avg_logprob: -0.2, compression_ratio: 1, no_speech_prob: 0 }],
+        responses: [
+          {
+            transcript: {
+              task: "transcribe",
+              text: spoken,
+              language: "en",
+              duration: 0.12,
+              segments: [
+                {
+                  id: 0,
+                  seek: 0,
+                  start: 0.01,
+                  end: 0.08,
+                  text: spoken,
+                  tokens: [1],
+                  temperature: 0,
+                  avg_logprob: -0.2,
+                  compression_ratio: 1,
+                  no_speech_prob: 0,
+                },
+              ],
+            },
           },
-        }],
+        ],
       }),
     });
 
-    const { body: { meeting } } = await post("meet.meeting.create", { title: "Architecture Walkthrough" });
+    const {
+      body: { meeting },
+    } = await post("meet.meeting.create", { title: "Architecture Walkthrough" });
     await page.goto(new URL(meeting.link, server.origin).href);
     await page.getByRole("button", { name: "Join now" }).click();
     await expect(page.getByRole("button", { name: "Leave call" })).toBeVisible();
@@ -360,20 +422,27 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
     await expect(page.getByTestId("autocapture-recording")).not.toBeChecked();
     await page.getByTestId("autocapture-recording").click();
     await page.getByTestId("autocapture-quality").selectOption("screen_hd");
-    await expect.poll(async () => (await post("meet.meeting.get", { meeting: meeting.id })).body.meeting.autoCapture).toEqual({
-      recording: true,
-      notesAudio: true,
-      notes: true,
-      quality: "screen_hd",
-    });
+    await expect
+      .poll(async () => (await post("meet.meeting.get", { meeting: meeting.id })).body.meeting.autoCapture)
+      .toEqual({
+        recording: true,
+        notesAudio: true,
+        notes: true,
+        quality: "screen_hd",
+      });
 
     // A host on another page cancels notes while the video switch is being saved.
-    await page.route("**/capabilities/meet.meeting.update", async route => {
-      await post("meet.meeting.update", {
-        meeting: meeting.id, autoCapture: { notes: false, notesAudio: false, recording: false },
-      });
-      await route.continue();
-    }, { times: 1 });
+    await page.route(
+      "**/capabilities/meet.meeting.update",
+      async (route) => {
+        await post("meet.meeting.update", {
+          meeting: meeting.id,
+          autoCapture: { notes: false, notesAudio: false, recording: false },
+        });
+        await route.continue();
+      },
+      { times: 1 },
+    );
     const conflict = page.waitForResponse("**/capabilities/meet.meeting.update");
     await page.getByTestId("autocapture-recording").click();
     expect((await conflict).status()).toBe(409);
@@ -381,7 +450,8 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
     await expect(page.getByTestId("autocapture-notes")).not.toBeChecked();
     await expect(page.getByTestId("autocapture-recording")).toHaveCount(0);
     await expect(page.getByTestId("autocapture-quality")).toHaveCount(0);
-    await expect.poll(async () => (await post("meet.meeting.get", { meeting: meeting.id })).body.meeting.autoCapture)
+    await expect
+      .poll(async () => (await post("meet.meeting.get", { meeting: meeting.id })).body.meeting.autoCapture)
       .toMatchObject({ notes: false, notesAudio: false, recording: false, quality: "screen_hd" });
 
     // In-call video and its quality are subordinate to the notes request.
@@ -402,7 +472,9 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
     }
 
     // Seed a finished recording for this meeting with quality = screen_hd, transcribe it, file transcript to Drive from UI, and verify Meet Media API!
-    const { body: { calls } } = await post("meet.session.list", { meeting: meeting.id });
+    const {
+      body: { calls },
+    } = await post("meet.session.list", { meeting: meeting.id });
     const callId = calls[0].id as string;
     const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", {
       directory: server.data,
@@ -422,8 +494,14 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
       await db.close();
     }
 
-    const { body: { transcript: transcriptId } } = await post("transcription.transcript.create", { recording: recordingId });
-    await expect.poll(async () => (await post("transcription.transcript.get", { transcript: transcriptId })).body.state, { timeout: 20_000 }).toBe("ready");
+    const {
+      body: { transcript: transcriptId },
+    } = await post("transcription.transcript.create", { recording: recordingId });
+    await expect
+      .poll(async () => (await post("transcription.transcript.get", { transcript: transcriptId })).body.state, {
+        timeout: 20_000,
+      })
+      .toBe("ready");
 
     // Open the recording in Drive viewer and click "Save transcript to Drive" -> clickable Drive link appears!
     await page.goto("about:blank");
@@ -451,7 +529,9 @@ test("shared-screen recording quality, automatic capture controls, Drive transcr
   }
 });
 
-test("in-call AI assistant answers questions about the meeting in progress with grounded citations and audience safety", async ({ browser }, info) => {
+test("in-call AI assistant answers questions about the meeting in progress with grounded citations and audience safety", async ({
+  browser,
+}, info) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [host, member] = pages;
   try {
@@ -459,18 +539,35 @@ test("in-call AI assistant answers questions about the meeting in progress with 
     await member.setViewportSize({ width: 1280, height: 800 });
 
     // Host creates a shared file (readable by Ada) and a private file (Hedy only).
-    const sharedDoc = await call<{ id: string }>(host, "office.document.create", { kind: "doc", name: "Launch Checklist" });
-    await call(host, "office.doc.write", { id: sharedDoc.id, text: "Launch date confirmed as December 18 with zero-downtime migration." });
+    const sharedDoc = await call<{ id: string }>(host, "office.document.create", {
+      kind: "doc",
+      name: "Launch Checklist",
+    });
+    await call(host, "office.doc.write", {
+      id: sharedDoc.id,
+      text: "Launch date confirmed as December 18 with zero-downtime migration.",
+    });
     const memberId = await sessionUserId(member);
-    await call(host, "drive.access.grant", { id: sharedDoc.id, subject: { kind: "user", id: memberId }, role: "viewer" });
+    await call(host, "drive.access.grant", {
+      id: sharedDoc.id,
+      subject: { kind: "user", id: memberId },
+      role: "viewer",
+    });
 
-    const privateDoc = await call<{ id: string }>(host, "office.document.create", { kind: "doc", name: "Private Board Note" });
+    const privateDoc = await call<{ id: string }>(host, "office.document.create", {
+      kind: "doc",
+      name: "Private Board Note",
+    });
     await call(host, "office.doc.write", { id: privateDoc.id, text: "SECRET-CANARY-7731 private board reserve." });
 
-    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(host, "meet.meeting.create", {
-      title: "Launch Readiness",
-      files: [sharedDoc.id, privateDoc.id],
-    });
+    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(
+      host,
+      "meet.meeting.create",
+      {
+        title: "Launch Readiness",
+        files: [sharedDoc.id, privateDoc.id],
+      },
+    );
 
     for (const page of pages) {
       await visit(page, meeting.link);
@@ -480,11 +577,31 @@ test("in-call AI assistant answers questions about the meeting in progress with 
 
     const { calls } = await call<{ calls: { id: string }[] }>(host, "meet.session.list", { meeting: meeting.id });
     const callId = calls[0].id;
-    await call(host, "meet.message.post", { call: callId, text: "Confirmed December 18 launch date; Ada will finalize the rollback checklist." });
-    await call(host, "meet.agenda.update", { call: callId, goal: "Confirm launch", items: [{ title: "Migration", minutes: 10 }] });
+    await call(host, "meet.message.post", {
+      call: callId,
+      text: "Confirmed December 18 launch date; Ada will finalize the rollback checklist.",
+    });
+    await call(host, "meet.agenda.update", {
+      call: callId,
+      goal: "Confirm launch",
+      items: [{ title: "Migration", minutes: 10 }],
+    });
     const { agenda } = await call<{ agenda: { items: { id: string }[] } }>(host, "meet.agenda.get", { call: callId });
-    await call(host, "meet.agenda.decide", { call: callId, itemId: agenda.items[0].id, kind: "decision", text: "Ship on December 18", confirmed: true });
-    await call(host, "meet.agenda.decide", { call: callId, itemId: agenda.items[0].id, kind: "action", text: "Ada finalizes rollback checklist", owner: memberId, confirmed: true });
+    await call(host, "meet.agenda.decide", {
+      call: callId,
+      itemId: agenda.items[0].id,
+      kind: "decision",
+      text: "Ship on December 18",
+      confirmed: true,
+    });
+    await call(host, "meet.agenda.decide", {
+      call: callId,
+      itemId: agenda.items[0].id,
+      kind: "action",
+      text: "Ada finalizes rollback checklist",
+      owner: memberId,
+      confirmed: true,
+    });
     await call(member, "meet.openquestion.add", { call: callId, question: "Is APAC failover tested?" });
 
     // Ada opens the in-call AI assistant panel and uses quick assistance modes + Ask about this meeting!
@@ -495,7 +612,9 @@ test("in-call AI assistant answers questions about the meeting in progress with 
       await expect(member.getByTestId("assistant-mode-actions")).toBeDisabled();
       await expect(member.getByTestId("assistant-mode-actions")).not.toHaveAttribute("aria-busy");
     });
-    await expect(member.getByTestId("assistant-reply").first()).toContainText(/December 18|Confirm launch/i, { timeout: 8000 });
+    await expect(member.getByTestId("assistant-reply").first()).toContainText(/December 18|Confirm launch/i, {
+      timeout: 8000,
+    });
 
     await member.getByTestId("assistant-mode-actions").click();
     await expect(member.getByTestId("assistant-reply").first()).toContainText(/rollback checklist/i, { timeout: 8000 });

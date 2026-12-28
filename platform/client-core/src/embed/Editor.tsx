@@ -1,19 +1,32 @@
+import {
+  EMBED_PROTOCOL,
+  embedRoutes,
+  type EmbedContent,
+  type EmbedErrorCode,
+  type EmbedMutation,
+  type EmbedResource,
+  type EmbedWrite,
+} from "@open-workspace/core/embedding";
 import { fileRef } from "@open-workspace/core/files";
 import { useEffect, useRef, useState } from "react";
-import { EMBED_PROTOCOL, embedRoutes, type EmbedContent, type EmbedErrorCode, type EmbedMutation, type EmbedResource, type EmbedWrite } from "@open-workspace/core/embedding";
 import { editorFor, kindById } from "../apps";
 import type { EditorSession } from "../editor/session";
 import { formFactor } from "../formFactor";
 import { getLocale, loadLocale, useT } from "../i18n";
 import { ProductIcon } from "../shell";
-import { LoadingBar } from "../ui/LoadingBar";
 import { ArrowLeft } from "../ui/icons";
+import { LoadingBar } from "../ui/LoadingBar";
 import { EmbedRequestError, type EmbedConnection } from "./connection";
 
 type State = "loading" | "ready" | "saving" | "saved" | "error" | "conflict" | "unavailable";
 const labels: Record<State, string> = {
-  loading: "workspace.embedLoading", ready: "workspace.embedReady", saving: "workspace.embedSaving", saved: "workspace.embedSaved",
-  error: "workspace.embedSaveFailed", conflict: "workspace.embedConflict", unavailable: "workspace.embedUnavailable",
+  loading: "workspace.embedLoading",
+  ready: "workspace.embedReady",
+  saving: "workspace.embedSaving",
+  saved: "workspace.embedSaved",
+  error: "workspace.embedSaveFailed",
+  conflict: "workspace.embedConflict",
+  unavailable: "workspace.embedUnavailable",
 };
 type Props = { connection: EmbedConnection; workspace: string; file: EmbedResource; access: "edit" | "read" };
 
@@ -43,7 +56,9 @@ export default function EmbeddedEditor({ connection, workspace, file: { id, kind
     const mutations: EmbedMutation[] = [];
     let content: EmbedContent;
     let awaitingReceipt: EmbedWrite | undefined;
-    const touch = () => { touched = true; };
+    const touch = () => {
+      touched = true;
+    };
     const inputs = ["pointerdown", "keydown", "paste", "drop", "compositionstart"] as const;
     for (const type of inputs) container.addEventListener(type, touch, true);
 
@@ -86,7 +101,12 @@ export default function EmbeddedEditor({ connection, workspace, file: { id, kind
         if (signal.aborted) return;
         awaitingReceipt = undefined;
         content.revision = result.revision;
-        connection.send({ protocol: EMBED_PROTOCOL, type: "saved", resource: fileRef(workspace, id), revision: result.revision });
+        connection.send({
+          protocol: EMBED_PROTOCOL,
+          type: "saved",
+          resource: fileRef(workspace, id),
+          revision: result.revision,
+        });
         setState("saved");
       } catch (error) {
         fail(error);
@@ -127,7 +147,13 @@ export default function EmbeddedEditor({ connection, workspace, file: { id, kind
         else await flush();
       }
       if (signal.aborted) return;
-      connection.send({ protocol: EMBED_PROTOCOL, type: "closed", resource: fileRef(workspace, id), ...(session ? { revision: content.revision } : {}), saved: !pending() });
+      connection.send({
+        protocol: EMBED_PROTOCOL,
+        type: "closed",
+        resource: fileRef(workspace, id),
+        ...(session ? { revision: content.revision } : {}),
+        saved: !pending(),
+      });
       closing = false;
     };
     connection.onClose(() => void close.current());
@@ -139,14 +165,29 @@ export default function EmbeddedEditor({ connection, workspace, file: { id, kind
       const product = kindById(kind);
       const form = formFactor();
       const loader = product && editorFor(product, form);
-      if (!loader) { setState("unavailable"); report("unavailable"); return; }
-      const [module, fetched] = await Promise.all([loader(), connection.request<EmbedContent>(embedRoutes.content, undefined, signal)]);
+      if (!loader) {
+        setState("unavailable");
+        report("unavailable");
+        return;
+      }
+      const [module, fetched] = await Promise.all([
+        loader(),
+        connection.request<EmbedContent>(embedRoutes.content, undefined, signal),
+      ]);
       await loadLocale();
       if (signal.aborted) return;
       content = fetched;
       // Embeds are mounted from the scoped endpoint. The normal workspace session and its recovery cache belong to the main editor.
-      const engine = await module.mount(container, { id, kind, name: title.current, parentId: null, createdAt: 0, modifiedAt: 0 }, content.snapshot, { locale: getLocale(), formFactor: form });
-      if (signal.aborted) { engine.dispose(); return; }
+      const engine = await module.mount(
+        container,
+        { id, kind, name: title.current, parentId: null, createdAt: 0, modifiedAt: 0 },
+        content.snapshot,
+        { locale: getLocale(), formFactor: form },
+      );
+      if (signal.aborted) {
+        engine.dispose();
+        return;
+      }
       session = engine;
       if (!editable) {
         if (engine.readOnly) await engine.readOnly(true);
@@ -154,9 +195,20 @@ export default function EmbeddedEditor({ connection, workspace, file: { id, kind
       }
       if (signal.aborted) return;
       stop = engine.watch({
-        edited() { if (editable && touched && content.writeMode === "snapshot") { dirty = true; schedule(); } },
-        mutation(change) { if (editable && touched && content.writeMode === "mutations") { mutations.push(change); schedule(); } },
-        acted() {}, grew() {},
+        edited() {
+          if (editable && touched && content.writeMode === "snapshot") {
+            dirty = true;
+            schedule();
+          }
+        },
+        mutation(change) {
+          if (editable && touched && content.writeMode === "mutations") {
+            mutations.push(change);
+            schedule();
+          }
+        },
+        acted() {},
+        grew() {},
       });
       setState("ready");
     };
@@ -169,7 +221,17 @@ export default function EmbeddedEditor({ connection, workspace, file: { id, kind
     return () => {
       // Edits this editor could not save are lost with it: a host that asks to close afterwards hears so.
       const unsaved = pending();
-      connection.onClose(unsaved ? () => connection.send({ protocol: EMBED_PROTOCOL, type: "closed", resource: fileRef(workspace, id), saved: false }) : undefined);
+      connection.onClose(
+        unsaved
+          ? () =>
+              connection.send({
+                protocol: EMBED_PROTOCOL,
+                type: "closed",
+                resource: fileRef(workspace, id),
+                saved: false,
+              })
+          : undefined,
+      );
       controller.abort();
       clearTimeout(timer);
       window.removeEventListener("beforeunload", warn);
@@ -180,17 +242,37 @@ export default function EmbeddedEditor({ connection, workspace, file: { id, kind
     };
   }, [connection, workspace, id, kind, access, attempt]);
 
-  return <main className="emb-editor">
-    <header>
-      {/* In an app's WebView the head carries the way back, as the phone editors' does; a portal has its own. */}
-      {connection.host === "app" && <button className="emb-back" type="button" aria-label={t("workspace.close")} title={t("workspace.close")}
-        onClick={() => close.current()}><ArrowLeft size={24} className="ow-mirror"/></button>}
-      <ProductIcon kind={kind} size={28}/><h1>{name}</h1>
-      {state !== "loading" && <span role="status">{t(state === "ready" && access === "read" ? "workspace.embedReadOnly" : labels[state])}</span>}
-      {access === "edit" && ["ready", "saved", "error", "saving"].includes(state) && <button onClick={() => save.current()}>{t("workspace.embedSave")}</button>}
-      {state === "conflict" && <button onClick={() => setAttempt((value) => value + 1)}>{t("workspace.embedReload")}</button>}
-    </header>
-    {state === "loading" && <LoadingBar label={t(labels.loading)}/>}
-    <div className="emb-canvas" ref={host} hidden={state === "unavailable"}/>
-  </main>;
+  return (
+    <main className="emb-editor">
+      <header>
+        {/* In an app's WebView the head carries the way back, as the phone editors' does; a portal has its own. */}
+        {connection.host === "app" && (
+          <button
+            className="emb-back"
+            type="button"
+            aria-label={t("workspace.close")}
+            title={t("workspace.close")}
+            onClick={() => close.current()}
+          >
+            <ArrowLeft size={24} className="ow-mirror" />
+          </button>
+        )}
+        <ProductIcon kind={kind} size={28} />
+        <h1>{name}</h1>
+        {state !== "loading" && (
+          <span role="status">
+            {t(state === "ready" && access === "read" ? "workspace.embedReadOnly" : labels[state])}
+          </span>
+        )}
+        {access === "edit" && ["ready", "saved", "error", "saving"].includes(state) && (
+          <button onClick={() => save.current()}>{t("workspace.embedSave")}</button>
+        )}
+        {state === "conflict" && (
+          <button onClick={() => setAttempt((value) => value + 1)}>{t("workspace.embedReload")}</button>
+        )}
+      </header>
+      {state === "loading" && <LoadingBar label={t(labels.loading)} />}
+      <div className="emb-canvas" ref={host} hidden={state === "unavailable"} />
+    </main>
+  );
 }

@@ -6,8 +6,11 @@ import { authorizationDetailType, validAuthorizationDetails } from "./grant.ts";
 
 test("a platform grant requests a reply for its client and a delegated mention names the linked account", () => {
   assert.deepEqual(platformMentionReply, { act: "reply", resource: "identity.app" });
-  const reply: PlatformMentionReplyDetail = { type: authorizationDetailType, actions: [platformMentionReply.act],
-    resource: { kind: platformMentionReply.resource, id: "installation-client" } };
+  const reply: PlatformMentionReplyDetail = {
+    type: authorizationDetailType,
+    actions: [platformMentionReply.act],
+    resource: { kind: platformMentionReply.resource, id: "installation-client" },
+  };
   assert.ok(validAuthorizationDetails([reply]));
   const { properties, dependencies } = chatPlatformEvents.mention.data;
   assert.deepEqual(dependencies.delegation, ["account"]);

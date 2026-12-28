@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import type { Session } from "@open-workspace/core/api";
 import type { FeedbackOutputKind, ImplicitFeedbackSignal } from "@open-workspace/core/ai-feedback";
+import type { Session } from "@open-workspace/core/api";
+import { useEffect, useState } from "react";
 import { session as readSession, useSession } from "./account";
 import { callCapability, capabilityAvailability } from "./capabilities";
 export { Flag, ThumbDown, ThumbUp } from "./ui/icons";
@@ -28,10 +28,7 @@ function isEligibleSession(who: Session | null | undefined): boolean {
 }
 
 /** Checks whether a feedback capability is currently `ready` in the active workspace catalog. */
-export async function checkFeedbackCapabilityReady(
-  id: string,
-  sessionRef?: Session | null,
-): Promise<boolean> {
+export async function checkFeedbackCapabilityReady(id: string, sessionRef?: Session | null): Promise<boolean> {
   const who = sessionRef !== undefined ? sessionRef : await readSession();
   if (!isEligibleSession(who)) return false;
   return (await capabilityAvailability(id).catch(() => undefined))?.state === "ready";

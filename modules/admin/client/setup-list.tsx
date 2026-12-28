@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
-import { ChevronDown } from "@open-workspace/client-core/ui/icons";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
 import { setupStepAvailable } from "@open-workspace/client-core/admin";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { displayFormats } from "@open-workspace/client-core/localization";
 import { translateText, useT } from "@open-workspace/client-core/i18n";
+import { displayFormats } from "@open-workspace/client-core/localization";
+import { ChevronDown } from "@open-workspace/client-core/ui/icons";
 import { setupCapabilities, type SetupStepView, type SetupView } from "@open-workspace/core/setup";
+import { useCallback, useEffect, useState } from "react";
 
 /*
  * What is left of the first set-up, at the top of Admin's home (FR1, SET-003, SET-053): one line per step neither done
@@ -13,48 +13,73 @@ import { setupCapabilities, type SetupStepView, type SetupView } from "@open-wor
  * once every step is done or dismissed. "Continue" opens the step on the set-up pages.
  */
 
-const named = (step: SetupStepView, field: "title" | "meanwhile") => translateText(`${step.module}.setup.${step.id.split(".")[1]}.${field}`, step[field] ?? "");
+const named = (step: SetupStepView, field: "title" | "meanwhile") =>
+  translateText(`${step.module}.setup.${step.id.split(".")[1]}.${field}`, step[field] ?? "");
 
 export function SetupList() {
   const t = useT();
   const modelReady = useModelsConfigured();
   const [expanded, setExpanded] = useState(true);
   const [view, setView] = useState<SetupView | null>();
-  const load = useCallback(() => void callCapability<SetupView>(setupCapabilities.get.id, {}).then(setView, () => setView(null)), []);
+  const load = useCallback(
+    () => void callCapability<SetupView>(setupCapabilities.get.id, {}).then(setView, () => setView(null)),
+    [],
+  );
   useEffect(load, [load]);
   if (!view || !view.left) return null;
-  const left = view.steps.filter(step => step.state !== "done" && step.state !== "dismissed" && setupStepAvailable(step.id, modelReady));
+  const left = view.steps.filter(
+    (step) => step.state !== "done" && step.state !== "dismissed" && setupStepAvailable(step.id, modelReady),
+  );
   if (!left.length) return null;
-  const dismiss = (step: SetupStepView) => void callCapability(setupCapabilities.dismiss.id, { step: step.id }).then(load, load);
+  const dismiss = (step: SetupStepView) =>
+    void callCapability(setupCapabilities.dismiss.id, { step: step.id }).then(load, load);
   function state(step: SetupStepView) {
     if (!step.waitingFor.length) return step.state === "later" ? t("admin.setup.later") : t("admin.setup.todo");
-    const titles = step.waitingFor.map(id => {
-      const prerequisite = view?.steps.find(entry => entry.id === id);
+    const titles = step.waitingFor.map((id) => {
+      const prerequisite = view?.steps.find((entry) => entry.id === id);
       return prerequisite ? named(prerequisite, "title") : id;
     });
     return t("admin.setup.waitingFor", { steps: displayFormats()?.list(titles) ?? titles.join(", ") });
   }
-  return <section className="ad-setup" aria-labelledby="ad-setup-title">
-    <div className="ad-setup-header">
-      <div>
-        <h2 id="ad-setup-title">{t("admin.setup.title")}</h2>
-        <p className="ad-lead">{t("admin.setup.lead", { count: left.length })}</p>
-      </div>
-      <button type="button" className="ad-text-button" aria-labelledby="ad-setup-title" aria-expanded={expanded}
-        aria-controls="ad-setup-steps" onClick={() => setExpanded(!expanded)}><ChevronDown size={20}/></button>
-    </div>
-    <ul id="ad-setup-steps" hidden={!expanded}>
-      {left.map((step) => <li key={step.id} data-state={step.state}>
+  return (
+    <section className="ad-setup" aria-labelledby="ad-setup-title">
+      <div className="ad-setup-header">
         <div>
-          <strong>{named(step, "title")}</strong>
-          <span>{state(step)}</span>
-          {step.state === "later" && step.meanwhile && <small>{named(step, "meanwhile")}</small>}
+          <h2 id="ad-setup-title">{t("admin.setup.title")}</h2>
+          <p className="ad-lead">{t("admin.setup.lead", { count: left.length })}</p>
         </div>
-        <div className="ad-setup-actions">
-          {!step.required && <button type="button" className="ad-text-button" onClick={() => dismiss(step)}>{t("admin.setup.dismiss")}</button>}
-          <a className="ad-button" href={`#/setup?step=${encodeURIComponent(step.id)}`}>{t("admin.setup.continue")}</a>
-        </div>
-      </li>)}
-    </ul>
-  </section>;
+        <button
+          type="button"
+          className="ad-text-button"
+          aria-labelledby="ad-setup-title"
+          aria-expanded={expanded}
+          aria-controls="ad-setup-steps"
+          onClick={() => setExpanded(!expanded)}
+        >
+          <ChevronDown size={20} />
+        </button>
+      </div>
+      <ul id="ad-setup-steps" hidden={!expanded}>
+        {left.map((step) => (
+          <li key={step.id} data-state={step.state}>
+            <div>
+              <strong>{named(step, "title")}</strong>
+              <span>{state(step)}</span>
+              {step.state === "later" && step.meanwhile && <small>{named(step, "meanwhile")}</small>}
+            </div>
+            <div className="ad-setup-actions">
+              {!step.required && (
+                <button type="button" className="ad-text-button" onClick={() => dismiss(step)}>
+                  {t("admin.setup.dismiss")}
+                </button>
+              )}
+              <a className="ad-button" href={`#/setup?step=${encodeURIComponent(step.id)}`}>
+                {t("admin.setup.continue")}
+              </a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }

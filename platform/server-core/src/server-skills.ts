@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import type { ExecutionContext } from "@open-workspace/core/context";
 import { toolName } from "@open-workspace/core/capability";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import type { HintChannel } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import { token } from "./module.ts";
@@ -53,8 +53,9 @@ export type SkillReader = Pick<ExecutionContext, "role" | "scopes" | "delegation
  * or the scope a deployment's administrator has. An app acting for someone may only when its grant gives it
  * `administer`: its person's role alone is not the app's.
  */
-export const mayAdminister = (reader: SkillReader) => (!reader.delegation || reader.delegation.administer === true)
-  && (administers(reader.role) || reader.scopes.includes("admin") || reader.adminAccess === true);
+export const mayAdminister = (reader: SkillReader) =>
+  (!reader.delegation || reader.delegation.administer === true) &&
+  (administers(reader.role) || reader.scopes.includes("admin") || reader.adminAccess === true);
 
 /** The frontmatter of a SKILL.md: plain `key: value` lines, and one level of nested keys, as the skills here write it. */
 export function frontmatterOf(text: string): Record<string, unknown> {
@@ -62,7 +63,7 @@ export function frontmatterOf(text: string): Record<string, unknown> {
   if (!found) throw new Error("A SKILL.md starts with its frontmatter between --- lines.");
   const values: Record<string, unknown> = {};
   let nested: Record<string, unknown> | undefined;
-  const value = (raw: string) => /^".*"$/.test(raw.trim()) ? JSON.parse(raw.trim()) as string : raw.trim();
+  const value = (raw: string) => (/^".*"$/.test(raw.trim()) ? (JSON.parse(raw.trim()) as string) : raw.trim());
   for (const line of found[1].split("\n")) {
     const pair = /^(\s*)([A-Za-z][\w-]*):\s*(.*)$/.exec(line);
     if (!pair) continue;
@@ -83,17 +84,26 @@ export const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SKILL_DESCRIPTION_LIMIT = 1024;
 
 /** The capabilities a skill names, by id, in the order it names them, each once. */
-export const capabilitiesNamed = (text: string) => [...new Set([...text.matchAll(/`capability:([a-z][a-z0-9]*(?:\.[a-z][a-zA-Z0-9]*)+)`/g)].map((match) => match[1]))];
+export const capabilitiesNamed = (text: string) => [
+  ...new Set([...text.matchAll(/`capability:([a-z][a-z0-9]*(?:\.[a-z][a-zA-Z0-9]*)+)`/g)].map((match) => match[1])),
+];
 /** The settings a skill names, by key. */
-export const settingsNamed = (text: string) => [...new Set([...text.matchAll(/`setting:([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_]+)+)`/g)].map((match) => match[1]))];
+export const settingsNamed = (text: string) => [
+  ...new Set([...text.matchAll(/`setting:([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_]+)+)`/g)].map((match) => match[1])),
+];
 
 /**
  * A skill's text in the terms of one way in, as hints are (core/errors.ts, hintFor): a capability is a tool over MCP
  * and a command on the command line, and stays its id over HTTP. A setting stays its key.
  */
-export const skillText = (text: string, channel: HintChannel) => text
-  .replace(/`capability:([a-z][a-z0-9]*(?:\.[a-z][a-zA-Z0-9]*)+)`/g, (_, id: string) => `\`${channel === "mcp" ? toolName(id) : channel === "cli" ? `ows ${id.split(".").join(" ")}` : id}\``)
-  .replace(/`setting:([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_]+)+)`/g, "`$1`");
+export const skillText = (text: string, channel: HintChannel) =>
+  text
+    .replace(
+      /`capability:([a-z][a-z0-9]*(?:\.[a-z][a-zA-Z0-9]*)+)`/g,
+      (_, id: string) =>
+        `\`${channel === "mcp" ? toolName(id) : channel === "cli" ? `ows ${id.split(".").join(" ")}` : id}\``,
+    )
+    .replace(/`setting:([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_]+)+)`/g, "`$1`");
 
 /**
  * One SKILL.md as the server serves it, or the reasons it cannot: a skill whose frontmatter does not say what it is
@@ -109,15 +119,20 @@ export function readSkill(part: string, name: string, raw: string, version: stri
     throw new Error(`${where}: ${error instanceof Error ? error.message : String(error)}`);
   }
   const problems: string[] = [];
-  if (!SKILL_NAME.test(name) || name.length > 64) problems.push("a skill's name is lower case letters, digits and single hyphens, at most 64 characters");
-  if (frontmatter.name !== name) problems.push(`it names itself ${String(frontmatter.name)}: a skill's name is its folder's`);
+  if (!SKILL_NAME.test(name) || name.length > 64)
+    problems.push("a skill's name is lower case letters, digits and single hyphens, at most 64 characters");
+  if (frontmatter.name !== name)
+    problems.push(`it names itself ${String(frontmatter.name)}: a skill's name is its folder's`);
   const description = typeof frontmatter.description === "string" ? frontmatter.description.trim() : "";
   if (!description) problems.push("it needs a description: what it is for and when to read it");
-  if (description.length > SKILL_DESCRIPTION_LIMIT) problems.push(`its description is at most ${SKILL_DESCRIPTION_LIMIT} characters`);
+  if (description.length > SKILL_DESCRIPTION_LIMIT)
+    problems.push(`its description is at most ${SKILL_DESCRIPTION_LIMIT} characters`);
   const metadata = (frontmatter.metadata ?? {}) as Record<string, unknown>;
-  if (!raw.includes('version: "{{version}}"') || metadata.version !== version) problems.push('metadata.version is "{{version}}": a skill is written for the server version it comes with');
+  if (!raw.includes('version: "{{version}}"') || metadata.version !== version)
+    problems.push('metadata.version is "{{version}}": a skill is written for the server version it comes with');
   const audience = metadata.audience as SkillAudience;
-  if (!skillAudiences.includes(audience)) problems.push(`metadata.audience says who it is for: ${skillAudiences.join(" or ")}`);
+  if (!skillAudiences.includes(audience))
+    problems.push(`metadata.audience says who it is for: ${skillAudiences.join(" or ")}`);
   if (problems.length) throw new Error(`${where}: ${problems.join("; ")}.`);
   return { name, description, audience, part, frontmatter, text };
 }
@@ -136,7 +151,8 @@ export interface ServerSkills {
 /** The registry of one server, whose skills carry its version. */
 export function serverSkills(version: string): ServerSkills {
   const skills = new Map<string, ServerSkill>();
-  const sorted = () => [...skills.values()].sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0);
+  const sorted = () =>
+    [...skills.values()].sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
   const told = (skill: ServerSkill, reader: SkillReader) => skill.audience === "everyone" || mayAdminister(reader);
   return {
     add(part, folder) {
@@ -148,7 +164,8 @@ export function serverSkills(version: string): ServerSkills {
         if (!existsSync(file)) throw new Error(`${part}: skills/${entry.name} has no SKILL.md.`);
         const skill = readSkill(part, entry.name, readFileSync(file, "utf8"), version);
         const other = skills.get(skill.name);
-        if (other) throw new Error(`${part}: the skill ${skill.name} is ${other.part}'s already: a skill's name is one part's.`);
+        if (other)
+          throw new Error(`${part}: the skill ${skill.name} is ${other.part}'s already: a skill's name is one part's.`);
         skills.set(skill.name, skill);
       }
     },
@@ -164,4 +181,7 @@ export function serverSkills(version: string): ServerSkills {
 /** The platform's own skills, for what no module owns: the cluster, backup and restore. The server entry adds them. */
 export const platformSkills = new URL("../skills/", import.meta.url);
 
-export const SERVER_SKILLS = token<ServerSkills>("workspace.skills", "the skills the server gives agents, to which each part adds its own");
+export const SERVER_SKILLS = token<ServerSkills>(
+  "workspace.skills",
+  "the skills the server gives agents, to which each part adds its own",
+);

@@ -1,38 +1,90 @@
 import { translate } from "@open-workspace/client-core/i18n";
-import { createElement } from "react";
-import { of } from "rxjs";
+import { capability, providerId } from "@open-workspace/client-core/surface";
 import {
-  ArrangeTypeEnum, BooleanNumber, BuildTextUtils, CommandType, CustomCommandExecutionError,
-  DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING, DEFAULT_DOCUMENT_PARAGRAPH_SPACE_ABOVE, DEFAULT_DOCUMENT_PARAGRAPH_SPACE_BELOW,
-  HorizontalAlign, IAuthzIoService, ICommandService, IImageIoService, IMentionIOService, IPermissionService,
-  IUndoRedoService, IUniverInstanceService, mergeLocales, mergeOverrideWithDependencies, RichTextValue, SpacingRule, Univer, UniverInstanceType,
-  VerticalAlign, type DocumentDataModel, type Injector,
-} from "@univerjs/core";
-import { UnitAction } from "@univerjs/protocol";
-import { FUniver } from "@univerjs/core/facade";
-import { isConnectorShape, ShapeArrowTypeEnum, ShapeFillEnum, ShapeLineTypeEnum, ShapeTypeEnum } from "@univerjs-pro/engine-shape";
+  isConnectorShape,
+  ShapeArrowTypeEnum,
+  ShapeFillEnum,
+  ShapeLineTypeEnum,
+  ShapeTypeEnum,
+} from "@univerjs-pro/engine-shape";
 import { UniverLicensePlugin } from "@univerjs-pro/license";
 import {
-  AddSlidePageCommand, createSlideByLayout, RemoveSlidePageCommand, setSlidePermissionValue, SetSlideZoomRatioOperation,
-  PageElementTypeEnum, PlaceholderTypeEnum, resolveSlideElementTextDocument, SlidePageLayoutTypeEnum, SlidePageSizePresetEnum, UniverSlidesPlugin, type ISlideData,
+  AddSlidePageCommand,
+  createSlideByLayout,
+  RemoveSlidePageCommand,
+  setSlidePermissionValue,
+  SetSlideZoomRatioOperation,
+  PageElementTypeEnum,
+  PlaceholderTypeEnum,
+  resolveSlideElementTextDocument,
+  SlidePageLayoutTypeEnum,
+  SlidePageSizePresetEnum,
+  UniverSlidesPlugin,
+  type ISlideData,
 } from "@univerjs-pro/slides";
-import type { FSlide } from "@univerjs-pro/slides/facade";
 import { UniverSlidesChartPlugin } from "@univerjs-pro/slides-chart";
 import { OpenSlideChartPanelOperation, UniverSlidesChartUIPlugin } from "@univerjs-pro/slides-chart-ui";
+import { UniverSlidesExchangeClientPlugin } from "@univerjs-pro/slides-exchange-client";
 import { UniverSlidesPrintPlugin } from "@univerjs-pro/slides-print";
 import { UniverSlidesTablePlugin } from "@univerjs-pro/slides-table";
 import { SlideTableSelectionService, UniverSlidesTableUIPlugin } from "@univerjs-pro/slides-table-ui";
 import { UniverSlidesThreadCommentUIPlugin } from "@univerjs-pro/slides-thread-comment-ui";
-import { EndSlideTextEditingCommand, hasActiveSlideTextEditor, ISlideDrawingStateService, ISlideRulerStateService, UniverSlidesUIPlugin } from "@univerjs-pro/slides-ui";
+import {
+  EndSlideTextEditingCommand,
+  hasActiveSlideTextEditor,
+  ISlideDrawingStateService,
+  ISlideRulerStateService,
+  UniverSlidesUIPlugin,
+} from "@univerjs-pro/slides-ui";
+import type { FSlide } from "@univerjs-pro/slides/facade";
+import {
+  ArrangeTypeEnum,
+  BooleanNumber,
+  BuildTextUtils,
+  CommandType,
+  CustomCommandExecutionError,
+  DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING,
+  DEFAULT_DOCUMENT_PARAGRAPH_SPACE_ABOVE,
+  DEFAULT_DOCUMENT_PARAGRAPH_SPACE_BELOW,
+  HorizontalAlign,
+  IAuthzIoService,
+  ICommandService,
+  IImageIoService,
+  IMentionIOService,
+  IPermissionService,
+  IUndoRedoService,
+  IUniverInstanceService,
+  mergeLocales,
+  mergeOverrideWithDependencies,
+  RichTextValue,
+  SpacingRule,
+  Univer,
+  UniverInstanceType,
+  VerticalAlign,
+  type DocumentDataModel,
+  type Injector,
+} from "@univerjs/core";
+import { FUniver } from "@univerjs/core/facade";
 import { DocSelectionManagerService, UniverDocsPlugin } from "@univerjs/docs";
 import {
-  AlignCenterCommand, AlignLeftCommand, AlignRightCommand, DeleteLeftCommand, DocSelectAllCommand,
-  SetInlineFormatBoldCommand, SetInlineFormatFontFamilyCommand, SetInlineFormatFontSizeCommand, SetInlineFormatItalicCommand,
-  SetInlineFormatStrikethroughCommand, SetInlineFormatTextColorCommand, SetInlineFormatUnderlineCommand, UniverDocsUIPlugin,
+  AlignCenterCommand,
+  AlignLeftCommand,
+  AlignRightCommand,
+  DeleteLeftCommand,
+  DocSelectAllCommand,
+  SetInlineFormatBoldCommand,
+  SetInlineFormatFontFamilyCommand,
+  SetInlineFormatFontSizeCommand,
+  SetInlineFormatItalicCommand,
+  SetInlineFormatStrikethroughCommand,
+  SetInlineFormatTextColorCommand,
+  SetInlineFormatUnderlineCommand,
+  UniverDocsUIPlugin,
 } from "@univerjs/docs-ui";
 import { UniverDrawingPlugin } from "@univerjs/drawing";
 import { UniverDrawingUIPlugin } from "@univerjs/drawing-ui";
 import { UniverRenderEnginePlugin } from "@univerjs/engine-render";
+import { UnitAction } from "@univerjs/protocol";
 import { UniverUIPlugin } from "@univerjs/ui";
 import "@univerjs/design/lib/index.css";
 import "@univerjs/ui/lib/index.css";
@@ -53,205 +105,363 @@ import "@univerjs-pro/slides/facade";
 import "@univerjs-pro/slides-chart/facade";
 import "@univerjs-pro/slides-table/facade";
 import "@univerjs-pro/slides-print/facade";
-import { UniverSlidesExchangeClientPlugin } from "@univerjs-pro/slides-exchange-client";
+import { createElement } from "react";
 import "@univerjs-pro/slides-exchange-client/facade";
-import { commentSidebar, dressComments } from "./comment-look";
-import { localTemplate, templateStyles } from "./templates";
-import { prepareStarter, starterLocale } from "./starter-locale";
-import { loadSlideTexts } from "./slide-texts";
-import { resolveLicense } from "./license";
-import { registerExchangeClient } from "./pro";
+import { of } from "rxjs";
 import { commandBridge, packLanguage, univerLocale } from "./commands";
+import { commentSidebar, dressComments } from "./comment-look";
 import { pickFormatParagraph } from "./doc-list-plan";
-import { watchPermissionAlerts } from "./permission-alerts";
+import { resolveLicense } from "./license";
 import { editorLocale, markContentLanguage } from "./locale";
-import { editorTheme, syncEditorTheme } from "./theme";
-import { capability, providerId } from "@open-workspace/client-core/surface";
-import { paragraphAlignment, selectionTextStyle, selectionTools, shapeFormatTabs, type SelectionTools } from "./SelectionMenu";
-import type { EditorSession, MountEditor, SelectionFormat } from "./session";
-import { selectedTable } from "./slide-table-format";
-import { formatShapeText } from "./shapes";
 import { shapeTexts } from "./mention-shapes";
-import { phoneFor, registerForPhone } from "./phone";
-import { rebindSnapshotUnitId } from "./snapshot-unit";
-import type { SelectedShape } from "./ShapeGallery";
 import { SlideSpellingPanel, type PanelToggleControls } from "./OfficeSpellingPanel";
+import { watchPermissionAlerts } from "./permission-alerts";
+import { phoneFor, registerForPhone } from "./phone";
+import { registerExchangeClient } from "./pro";
+import {
+  paragraphAlignment,
+  selectionTextStyle,
+  selectionTools,
+  shapeFormatTabs,
+  type SelectionTools,
+} from "./SelectionMenu";
+import type { EditorSession, MountEditor, SelectionFormat } from "./session";
+import type { SelectedShape } from "./ShapeGallery";
+import { formatShapeText } from "./shapes";
+import { selectedTable } from "./slide-table-format";
+import { loadSlideTexts } from "./slide-texts";
+import { rebindSnapshotUnitId } from "./snapshot-unit";
+import { prepareStarter, starterLocale } from "./starter-locale";
+import { localTemplate, templateStyles } from "./templates";
+import { editorTheme, syncEditorTheme } from "./theme";
 
 export { actions, menus, toolbar } from "./slide.menus";
 
 // Each plugin that renders UI text ships its own locale pack; only the active language is loaded.
 export const localePacks = {
-  "en-US": () => Promise.all([
-    import("@univerjs/design/locale/en-US"), import("@univerjs/ui/locale/en-US"), import("@univerjs/docs-ui/locale/en-US"),
-    import("@univerjs/drawing-ui/locale/en-US"), import("@univerjs/thread-comment-ui/locale/en-US"),
-    import("@univerjs-pro/slides/locale/en-US"), import("@univerjs-pro/slides-ui/locale/en-US"),
-    import("@univerjs-pro/chart-ui/locale/en-US"), import("@univerjs-pro/engine-chart/locale/en-US"),
-    import("@univerjs-pro/shape-editor-ui/locale/en-US"), import("@univerjs-pro/slides-chart-ui/locale/en-US"),
-    import("@univerjs-pro/slides-table-ui/locale/en-US"), import("@univerjs-pro/slides-thread-comment-ui/locale/en-US"),
-    import("@univerjs-pro/slides-print/locale/en-US"),
-  ]),
-  "zh-CN": () => Promise.all([
-    import("@univerjs/design/locale/zh-CN"), import("@univerjs/ui/locale/zh-CN"), import("@univerjs/docs-ui/locale/zh-CN"),
-    import("@univerjs/drawing-ui/locale/zh-CN"), import("@univerjs/thread-comment-ui/locale/zh-CN"),
-    import("@univerjs-pro/slides/locale/zh-CN"), import("@univerjs-pro/slides-ui/locale/zh-CN"),
-    import("@univerjs-pro/chart-ui/locale/zh-CN"), import("@univerjs-pro/engine-chart/locale/zh-CN"),
-    import("@univerjs-pro/shape-editor-ui/locale/zh-CN"), import("@univerjs-pro/slides-chart-ui/locale/zh-CN"),
-    import("@univerjs-pro/slides-table-ui/locale/zh-CN"), import("@univerjs-pro/slides-thread-comment-ui/locale/zh-CN"),
-    import("@univerjs-pro/slides-print/locale/zh-CN"),
-  ]),
-  "ja-JP": () => Promise.all([
-    import("@univerjs/design/locale/ja-JP"), import("@univerjs/ui/locale/ja-JP"), import("@univerjs/docs-ui/locale/ja-JP"),
-    import("@univerjs/drawing-ui/locale/ja-JP"), import("@univerjs/thread-comment-ui/locale/ja-JP"),
-    import("@univerjs-pro/slides/locale/ja-JP"), import("@univerjs-pro/slides-ui/locale/ja-JP"),
-    import("@univerjs-pro/chart-ui/locale/ja-JP"), import("@univerjs-pro/engine-chart/locale/ja-JP"),
-    import("@univerjs-pro/shape-editor-ui/locale/ja-JP"), import("@univerjs-pro/slides-chart-ui/locale/ja-JP"),
-    import("@univerjs-pro/slides-table-ui/locale/ja-JP"), import("@univerjs-pro/slides-thread-comment-ui/locale/ja-JP"),
-    import("@univerjs-pro/slides-print/locale/ja-JP"),
-  ]),
-  "zh-TW": () => Promise.all([
-    import("@univerjs/design/locale/zh-TW"), import("@univerjs/ui/locale/zh-TW"), import("@univerjs/docs-ui/locale/zh-TW"),
-    import("@univerjs/drawing-ui/locale/zh-TW"), import("@univerjs/thread-comment-ui/locale/zh-TW"),
-    import("@univerjs-pro/slides/locale/zh-TW"), import("@univerjs-pro/slides-ui/locale/zh-TW"),
-    import("@univerjs-pro/chart-ui/locale/zh-TW"), import("@univerjs-pro/engine-chart/locale/zh-TW"),
-    import("@univerjs-pro/shape-editor-ui/locale/zh-TW"), import("@univerjs-pro/slides-chart-ui/locale/zh-TW"),
-    import("@univerjs-pro/slides-table-ui/locale/zh-TW"), import("@univerjs-pro/slides-thread-comment-ui/locale/zh-TW"),
-    import("@univerjs-pro/slides-print/locale/zh-TW"),
-  ]),
-  "ko-KR": () => Promise.all([
-    import("@univerjs/design/locale/ko-KR"), import("@univerjs/ui/locale/ko-KR"), import("@univerjs/docs-ui/locale/ko-KR"),
-    import("@univerjs/drawing-ui/locale/ko-KR"), import("@univerjs/thread-comment-ui/locale/ko-KR"),
-    import("@univerjs-pro/slides/locale/ko-KR"), import("@univerjs-pro/slides-ui/locale/ko-KR"),
-    import("@univerjs-pro/chart-ui/locale/ko-KR"), import("@univerjs-pro/engine-chart/locale/ko-KR"),
-    import("@univerjs-pro/shape-editor-ui/locale/ko-KR"), import("@univerjs-pro/slides-chart-ui/locale/ko-KR"),
-    import("@univerjs-pro/slides-table-ui/locale/ko-KR"), import("@univerjs-pro/slides-thread-comment-ui/locale/ko-KR"),
-    import("@univerjs-pro/slides-print/locale/ko-KR"),
-  ]),
-  "fr-FR": () => Promise.all([
-    import("@univerjs/design/locale/fr-FR"), import("@univerjs/ui/locale/fr-FR"), import("@univerjs/docs-ui/locale/fr-FR"),
-    import("@univerjs/drawing-ui/locale/fr-FR"), import("@univerjs/thread-comment-ui/locale/fr-FR"),
-    import("@univerjs-pro/slides/locale/fr-FR"), import("@univerjs-pro/slides-ui/locale/fr-FR"),
-    import("@univerjs-pro/chart-ui/locale/fr-FR"), import("@univerjs-pro/engine-chart/locale/fr-FR"),
-    import("@univerjs-pro/shape-editor-ui/locale/fr-FR"), import("@univerjs-pro/slides-chart-ui/locale/fr-FR"),
-    import("@univerjs-pro/slides-table-ui/locale/fr-FR"), import("@univerjs-pro/slides-thread-comment-ui/locale/fr-FR"),
-    import("@univerjs-pro/slides-print/locale/fr-FR"),
-  ]),
-  "es-ES": () => Promise.all([
-    import("@univerjs/design/locale/es-ES"), import("@univerjs/ui/locale/es-ES"), import("@univerjs/docs-ui/locale/es-ES"),
-    import("@univerjs/drawing-ui/locale/es-ES"), import("@univerjs/thread-comment-ui/locale/es-ES"),
-    import("@univerjs-pro/slides/locale/es-ES"), import("@univerjs-pro/slides-ui/locale/es-ES"),
-    import("@univerjs-pro/chart-ui/locale/es-ES"), import("@univerjs-pro/engine-chart/locale/es-ES"),
-    import("@univerjs-pro/shape-editor-ui/locale/es-ES"), import("@univerjs-pro/slides-chart-ui/locale/es-ES"),
-    import("@univerjs-pro/slides-table-ui/locale/es-ES"), import("@univerjs-pro/slides-thread-comment-ui/locale/es-ES"),
-    import("@univerjs-pro/slides-print/locale/es-ES"),
-  ]),
-  "de-DE": () => Promise.all([
-    import("@univerjs/design/locale/de-DE"), import("@univerjs/ui/locale/de-DE"), import("@univerjs/docs-ui/locale/de-DE"),
-    import("@univerjs/drawing-ui/locale/de-DE"), import("@univerjs/thread-comment-ui/locale/de-DE"),
-    import("@univerjs-pro/slides/locale/de-DE"), import("@univerjs-pro/slides-ui/locale/de-DE"),
-    import("@univerjs-pro/chart-ui/locale/de-DE"), import("@univerjs-pro/engine-chart/locale/de-DE"),
-    import("@univerjs-pro/shape-editor-ui/locale/de-DE"), import("@univerjs-pro/slides-chart-ui/locale/de-DE"),
-    import("@univerjs-pro/slides-table-ui/locale/de-DE"), import("@univerjs-pro/slides-thread-comment-ui/locale/de-DE"),
-    import("@univerjs-pro/slides-print/locale/de-DE"),
-  ]),
-  "pt-BR": () => Promise.all([
-    import("@univerjs/design/locale/pt-BR"), import("@univerjs/ui/locale/pt-BR"), import("@univerjs/docs-ui/locale/pt-BR"),
-    import("@univerjs/drawing-ui/locale/pt-BR"), import("@univerjs/thread-comment-ui/locale/pt-BR"),
-    import("@univerjs-pro/slides/locale/pt-BR"), import("@univerjs-pro/slides-ui/locale/pt-BR"),
-    import("@univerjs-pro/chart-ui/locale/pt-BR"), import("@univerjs-pro/engine-chart/locale/pt-BR"),
-    import("@univerjs-pro/shape-editor-ui/locale/pt-BR"), import("@univerjs-pro/slides-chart-ui/locale/pt-BR"),
-    import("@univerjs-pro/slides-table-ui/locale/pt-BR"), import("@univerjs-pro/slides-thread-comment-ui/locale/pt-BR"),
-    import("@univerjs-pro/slides-print/locale/pt-BR"),
-  ]),
-  "ar-SA": () => Promise.all([
-    import("@univerjs/design/locale/ar-SA"), import("@univerjs/ui/locale/ar-SA"), import("@univerjs/docs-ui/locale/ar-SA"),
-    import("@univerjs/drawing-ui/locale/ar-SA"), import("@univerjs/thread-comment-ui/locale/ar-SA"),
-    import("@univerjs-pro/slides/locale/ar-SA"), import("@univerjs-pro/slides-ui/locale/ar-SA"),
-    import("@univerjs-pro/chart-ui/locale/ar-SA"), import("@univerjs-pro/engine-chart/locale/ar-SA"),
-    import("@univerjs-pro/shape-editor-ui/locale/ar-SA"), import("@univerjs-pro/slides-chart-ui/locale/ar-SA"),
-    import("@univerjs-pro/slides-table-ui/locale/ar-SA"), import("@univerjs-pro/slides-thread-comment-ui/locale/ar-SA"),
-    import("@univerjs-pro/slides-print/locale/ar-SA"),
-  ]),
-  "zh-HK": () => Promise.all([
-    import("@univerjs/design/locale/zh-HK"), import("@univerjs/ui/locale/zh-HK"), import("@univerjs/docs-ui/locale/zh-HK"),
-    import("@univerjs/drawing-ui/locale/zh-HK"), import("@univerjs/thread-comment-ui/locale/zh-HK"),
-    import("@univerjs-pro/slides/locale/zh-HK"), import("@univerjs-pro/slides-ui/locale/zh-HK"),
-    import("@univerjs-pro/chart-ui/locale/zh-HK"), import("@univerjs-pro/engine-chart/locale/zh-HK"),
-    import("@univerjs-pro/shape-editor-ui/locale/zh-HK"), import("@univerjs-pro/slides-chart-ui/locale/zh-HK"),
-    import("@univerjs-pro/slides-table-ui/locale/zh-HK"), import("@univerjs-pro/slides-thread-comment-ui/locale/zh-HK"),
-    import("@univerjs-pro/slides-print/locale/zh-HK"),
-  ]),
-  "ca-ES": () => Promise.all([
-    import("@univerjs/design/locale/ca-ES"), import("@univerjs/ui/locale/ca-ES"), import("@univerjs/docs-ui/locale/ca-ES"),
-    import("@univerjs/drawing-ui/locale/ca-ES"), import("@univerjs/thread-comment-ui/locale/ca-ES"),
-    import("@univerjs-pro/slides/locale/ca-ES"), import("@univerjs-pro/slides-ui/locale/ca-ES"),
-    import("@univerjs-pro/chart-ui/locale/ca-ES"), import("@univerjs-pro/engine-chart/locale/ca-ES"),
-    import("@univerjs-pro/shape-editor-ui/locale/ca-ES"), import("@univerjs-pro/slides-chart-ui/locale/ca-ES"),
-    import("@univerjs-pro/slides-table-ui/locale/ca-ES"), import("@univerjs-pro/slides-thread-comment-ui/locale/ca-ES"),
-    import("@univerjs-pro/slides-print/locale/ca-ES"),
-  ]),
-  "it-IT": () => Promise.all([
-    import("@univerjs/design/locale/it-IT"), import("@univerjs/ui/locale/it-IT"), import("@univerjs/docs-ui/locale/it-IT"),
-    import("@univerjs/drawing-ui/locale/it-IT"), import("@univerjs/thread-comment-ui/locale/it-IT"),
-    import("@univerjs-pro/slides/locale/it-IT"), import("@univerjs-pro/slides-ui/locale/it-IT"),
-    import("@univerjs-pro/chart-ui/locale/it-IT"), import("@univerjs-pro/engine-chart/locale/it-IT"),
-    import("@univerjs-pro/shape-editor-ui/locale/it-IT"), import("@univerjs-pro/slides-chart-ui/locale/it-IT"),
-    import("@univerjs-pro/slides-table-ui/locale/it-IT"), import("@univerjs-pro/slides-thread-comment-ui/locale/it-IT"),
-    import("@univerjs-pro/slides-print/locale/it-IT"),
-  ]),
-  "ru-RU": () => Promise.all([
-    import("@univerjs/design/locale/ru-RU"), import("@univerjs/ui/locale/ru-RU"), import("@univerjs/docs-ui/locale/ru-RU"),
-    import("@univerjs/drawing-ui/locale/ru-RU"), import("@univerjs/thread-comment-ui/locale/ru-RU"),
-    import("@univerjs-pro/slides/locale/ru-RU"), import("@univerjs-pro/slides-ui/locale/ru-RU"),
-    import("@univerjs-pro/chart-ui/locale/ru-RU"), import("@univerjs-pro/engine-chart/locale/ru-RU"),
-    import("@univerjs-pro/shape-editor-ui/locale/ru-RU"), import("@univerjs-pro/slides-chart-ui/locale/ru-RU"),
-    import("@univerjs-pro/slides-table-ui/locale/ru-RU"), import("@univerjs-pro/slides-thread-comment-ui/locale/ru-RU"),
-    import("@univerjs-pro/slides-print/locale/ru-RU"),
-  ]),
-  "pl-PL": () => Promise.all([
-    import("@univerjs/design/locale/pl-PL"), import("@univerjs/ui/locale/pl-PL"), import("@univerjs/docs-ui/locale/pl-PL"),
-    import("@univerjs/drawing-ui/locale/pl-PL"), import("@univerjs/thread-comment-ui/locale/pl-PL"),
-    import("@univerjs-pro/slides/locale/pl-PL"), import("@univerjs-pro/slides-ui/locale/pl-PL"),
-    import("@univerjs-pro/chart-ui/locale/pl-PL"), import("@univerjs-pro/engine-chart/locale/pl-PL"),
-    import("@univerjs-pro/shape-editor-ui/locale/pl-PL"), import("@univerjs-pro/slides-chart-ui/locale/pl-PL"),
-    import("@univerjs-pro/slides-table-ui/locale/pl-PL"), import("@univerjs-pro/slides-thread-comment-ui/locale/pl-PL"),
-    import("@univerjs-pro/slides-print/locale/pl-PL"),
-  ]),
-  "sk-SK": () => Promise.all([
-    import("@univerjs/design/locale/sk-SK"), import("@univerjs/ui/locale/sk-SK"), import("@univerjs/docs-ui/locale/sk-SK"),
-    import("@univerjs/drawing-ui/locale/sk-SK"), import("@univerjs/thread-comment-ui/locale/sk-SK"),
-    import("@univerjs-pro/slides/locale/sk-SK"), import("@univerjs-pro/slides-ui/locale/sk-SK"),
-    import("@univerjs-pro/chart-ui/locale/sk-SK"), import("@univerjs-pro/engine-chart/locale/sk-SK"),
-    import("@univerjs-pro/shape-editor-ui/locale/sk-SK"), import("@univerjs-pro/slides-chart-ui/locale/sk-SK"),
-    import("@univerjs-pro/slides-table-ui/locale/sk-SK"), import("@univerjs-pro/slides-thread-comment-ui/locale/sk-SK"),
-    import("@univerjs-pro/slides-print/locale/sk-SK"),
-  ]),
-  "id-ID": () => Promise.all([
-    import("@univerjs/design/locale/id-ID"), import("@univerjs/ui/locale/id-ID"), import("@univerjs/docs-ui/locale/id-ID"),
-    import("@univerjs/drawing-ui/locale/id-ID"), import("@univerjs/thread-comment-ui/locale/id-ID"),
-    import("@univerjs-pro/slides/locale/id-ID"), import("@univerjs-pro/slides-ui/locale/id-ID"),
-    import("@univerjs-pro/chart-ui/locale/id-ID"), import("@univerjs-pro/engine-chart/locale/id-ID"),
-    import("@univerjs-pro/shape-editor-ui/locale/id-ID"), import("@univerjs-pro/slides-chart-ui/locale/id-ID"),
-    import("@univerjs-pro/slides-table-ui/locale/id-ID"), import("@univerjs-pro/slides-thread-comment-ui/locale/id-ID"),
-    import("@univerjs-pro/slides-print/locale/id-ID"),
-  ]),
-  "vi-VN": () => Promise.all([
-    import("@univerjs/design/locale/vi-VN"), import("@univerjs/ui/locale/vi-VN"), import("@univerjs/docs-ui/locale/vi-VN"),
-    import("@univerjs/drawing-ui/locale/vi-VN"), import("@univerjs/thread-comment-ui/locale/vi-VN"),
-    import("@univerjs-pro/slides/locale/vi-VN"), import("@univerjs-pro/slides-ui/locale/vi-VN"),
-    import("@univerjs-pro/chart-ui/locale/vi-VN"), import("@univerjs-pro/engine-chart/locale/vi-VN"),
-    import("@univerjs-pro/shape-editor-ui/locale/vi-VN"), import("@univerjs-pro/slides-chart-ui/locale/vi-VN"),
-    import("@univerjs-pro/slides-table-ui/locale/vi-VN"), import("@univerjs-pro/slides-thread-comment-ui/locale/vi-VN"),
-    import("@univerjs-pro/slides-print/locale/vi-VN"),
-  ]),
-  "fa-IR": () => Promise.all([
-    import("@univerjs/design/locale/fa-IR"), import("@univerjs/ui/locale/fa-IR"), import("@univerjs/docs-ui/locale/fa-IR"),
-    import("@univerjs/drawing-ui/locale/fa-IR"), import("@univerjs/thread-comment-ui/locale/fa-IR"),
-    import("@univerjs-pro/slides/locale/fa-IR"), import("@univerjs-pro/slides-ui/locale/fa-IR"),
-    import("@univerjs-pro/chart-ui/locale/fa-IR"), import("@univerjs-pro/engine-chart/locale/fa-IR"),
-    import("@univerjs-pro/shape-editor-ui/locale/fa-IR"), import("@univerjs-pro/slides-chart-ui/locale/fa-IR"),
-    import("@univerjs-pro/slides-table-ui/locale/fa-IR"), import("@univerjs-pro/slides-thread-comment-ui/locale/fa-IR"),
-    import("@univerjs-pro/slides-print/locale/fa-IR"),
-  ]),
+  "en-US": () =>
+    Promise.all([
+      import("@univerjs/design/locale/en-US"),
+      import("@univerjs/ui/locale/en-US"),
+      import("@univerjs/docs-ui/locale/en-US"),
+      import("@univerjs/drawing-ui/locale/en-US"),
+      import("@univerjs/thread-comment-ui/locale/en-US"),
+      import("@univerjs-pro/slides/locale/en-US"),
+      import("@univerjs-pro/slides-ui/locale/en-US"),
+      import("@univerjs-pro/chart-ui/locale/en-US"),
+      import("@univerjs-pro/engine-chart/locale/en-US"),
+      import("@univerjs-pro/shape-editor-ui/locale/en-US"),
+      import("@univerjs-pro/slides-chart-ui/locale/en-US"),
+      import("@univerjs-pro/slides-table-ui/locale/en-US"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/en-US"),
+      import("@univerjs-pro/slides-print/locale/en-US"),
+    ]),
+  "zh-CN": () =>
+    Promise.all([
+      import("@univerjs/design/locale/zh-CN"),
+      import("@univerjs/ui/locale/zh-CN"),
+      import("@univerjs/docs-ui/locale/zh-CN"),
+      import("@univerjs/drawing-ui/locale/zh-CN"),
+      import("@univerjs/thread-comment-ui/locale/zh-CN"),
+      import("@univerjs-pro/slides/locale/zh-CN"),
+      import("@univerjs-pro/slides-ui/locale/zh-CN"),
+      import("@univerjs-pro/chart-ui/locale/zh-CN"),
+      import("@univerjs-pro/engine-chart/locale/zh-CN"),
+      import("@univerjs-pro/shape-editor-ui/locale/zh-CN"),
+      import("@univerjs-pro/slides-chart-ui/locale/zh-CN"),
+      import("@univerjs-pro/slides-table-ui/locale/zh-CN"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/zh-CN"),
+      import("@univerjs-pro/slides-print/locale/zh-CN"),
+    ]),
+  "ja-JP": () =>
+    Promise.all([
+      import("@univerjs/design/locale/ja-JP"),
+      import("@univerjs/ui/locale/ja-JP"),
+      import("@univerjs/docs-ui/locale/ja-JP"),
+      import("@univerjs/drawing-ui/locale/ja-JP"),
+      import("@univerjs/thread-comment-ui/locale/ja-JP"),
+      import("@univerjs-pro/slides/locale/ja-JP"),
+      import("@univerjs-pro/slides-ui/locale/ja-JP"),
+      import("@univerjs-pro/chart-ui/locale/ja-JP"),
+      import("@univerjs-pro/engine-chart/locale/ja-JP"),
+      import("@univerjs-pro/shape-editor-ui/locale/ja-JP"),
+      import("@univerjs-pro/slides-chart-ui/locale/ja-JP"),
+      import("@univerjs-pro/slides-table-ui/locale/ja-JP"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/ja-JP"),
+      import("@univerjs-pro/slides-print/locale/ja-JP"),
+    ]),
+  "zh-TW": () =>
+    Promise.all([
+      import("@univerjs/design/locale/zh-TW"),
+      import("@univerjs/ui/locale/zh-TW"),
+      import("@univerjs/docs-ui/locale/zh-TW"),
+      import("@univerjs/drawing-ui/locale/zh-TW"),
+      import("@univerjs/thread-comment-ui/locale/zh-TW"),
+      import("@univerjs-pro/slides/locale/zh-TW"),
+      import("@univerjs-pro/slides-ui/locale/zh-TW"),
+      import("@univerjs-pro/chart-ui/locale/zh-TW"),
+      import("@univerjs-pro/engine-chart/locale/zh-TW"),
+      import("@univerjs-pro/shape-editor-ui/locale/zh-TW"),
+      import("@univerjs-pro/slides-chart-ui/locale/zh-TW"),
+      import("@univerjs-pro/slides-table-ui/locale/zh-TW"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/zh-TW"),
+      import("@univerjs-pro/slides-print/locale/zh-TW"),
+    ]),
+  "ko-KR": () =>
+    Promise.all([
+      import("@univerjs/design/locale/ko-KR"),
+      import("@univerjs/ui/locale/ko-KR"),
+      import("@univerjs/docs-ui/locale/ko-KR"),
+      import("@univerjs/drawing-ui/locale/ko-KR"),
+      import("@univerjs/thread-comment-ui/locale/ko-KR"),
+      import("@univerjs-pro/slides/locale/ko-KR"),
+      import("@univerjs-pro/slides-ui/locale/ko-KR"),
+      import("@univerjs-pro/chart-ui/locale/ko-KR"),
+      import("@univerjs-pro/engine-chart/locale/ko-KR"),
+      import("@univerjs-pro/shape-editor-ui/locale/ko-KR"),
+      import("@univerjs-pro/slides-chart-ui/locale/ko-KR"),
+      import("@univerjs-pro/slides-table-ui/locale/ko-KR"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/ko-KR"),
+      import("@univerjs-pro/slides-print/locale/ko-KR"),
+    ]),
+  "fr-FR": () =>
+    Promise.all([
+      import("@univerjs/design/locale/fr-FR"),
+      import("@univerjs/ui/locale/fr-FR"),
+      import("@univerjs/docs-ui/locale/fr-FR"),
+      import("@univerjs/drawing-ui/locale/fr-FR"),
+      import("@univerjs/thread-comment-ui/locale/fr-FR"),
+      import("@univerjs-pro/slides/locale/fr-FR"),
+      import("@univerjs-pro/slides-ui/locale/fr-FR"),
+      import("@univerjs-pro/chart-ui/locale/fr-FR"),
+      import("@univerjs-pro/engine-chart/locale/fr-FR"),
+      import("@univerjs-pro/shape-editor-ui/locale/fr-FR"),
+      import("@univerjs-pro/slides-chart-ui/locale/fr-FR"),
+      import("@univerjs-pro/slides-table-ui/locale/fr-FR"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/fr-FR"),
+      import("@univerjs-pro/slides-print/locale/fr-FR"),
+    ]),
+  "es-ES": () =>
+    Promise.all([
+      import("@univerjs/design/locale/es-ES"),
+      import("@univerjs/ui/locale/es-ES"),
+      import("@univerjs/docs-ui/locale/es-ES"),
+      import("@univerjs/drawing-ui/locale/es-ES"),
+      import("@univerjs/thread-comment-ui/locale/es-ES"),
+      import("@univerjs-pro/slides/locale/es-ES"),
+      import("@univerjs-pro/slides-ui/locale/es-ES"),
+      import("@univerjs-pro/chart-ui/locale/es-ES"),
+      import("@univerjs-pro/engine-chart/locale/es-ES"),
+      import("@univerjs-pro/shape-editor-ui/locale/es-ES"),
+      import("@univerjs-pro/slides-chart-ui/locale/es-ES"),
+      import("@univerjs-pro/slides-table-ui/locale/es-ES"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/es-ES"),
+      import("@univerjs-pro/slides-print/locale/es-ES"),
+    ]),
+  "de-DE": () =>
+    Promise.all([
+      import("@univerjs/design/locale/de-DE"),
+      import("@univerjs/ui/locale/de-DE"),
+      import("@univerjs/docs-ui/locale/de-DE"),
+      import("@univerjs/drawing-ui/locale/de-DE"),
+      import("@univerjs/thread-comment-ui/locale/de-DE"),
+      import("@univerjs-pro/slides/locale/de-DE"),
+      import("@univerjs-pro/slides-ui/locale/de-DE"),
+      import("@univerjs-pro/chart-ui/locale/de-DE"),
+      import("@univerjs-pro/engine-chart/locale/de-DE"),
+      import("@univerjs-pro/shape-editor-ui/locale/de-DE"),
+      import("@univerjs-pro/slides-chart-ui/locale/de-DE"),
+      import("@univerjs-pro/slides-table-ui/locale/de-DE"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/de-DE"),
+      import("@univerjs-pro/slides-print/locale/de-DE"),
+    ]),
+  "pt-BR": () =>
+    Promise.all([
+      import("@univerjs/design/locale/pt-BR"),
+      import("@univerjs/ui/locale/pt-BR"),
+      import("@univerjs/docs-ui/locale/pt-BR"),
+      import("@univerjs/drawing-ui/locale/pt-BR"),
+      import("@univerjs/thread-comment-ui/locale/pt-BR"),
+      import("@univerjs-pro/slides/locale/pt-BR"),
+      import("@univerjs-pro/slides-ui/locale/pt-BR"),
+      import("@univerjs-pro/chart-ui/locale/pt-BR"),
+      import("@univerjs-pro/engine-chart/locale/pt-BR"),
+      import("@univerjs-pro/shape-editor-ui/locale/pt-BR"),
+      import("@univerjs-pro/slides-chart-ui/locale/pt-BR"),
+      import("@univerjs-pro/slides-table-ui/locale/pt-BR"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/pt-BR"),
+      import("@univerjs-pro/slides-print/locale/pt-BR"),
+    ]),
+  "ar-SA": () =>
+    Promise.all([
+      import("@univerjs/design/locale/ar-SA"),
+      import("@univerjs/ui/locale/ar-SA"),
+      import("@univerjs/docs-ui/locale/ar-SA"),
+      import("@univerjs/drawing-ui/locale/ar-SA"),
+      import("@univerjs/thread-comment-ui/locale/ar-SA"),
+      import("@univerjs-pro/slides/locale/ar-SA"),
+      import("@univerjs-pro/slides-ui/locale/ar-SA"),
+      import("@univerjs-pro/chart-ui/locale/ar-SA"),
+      import("@univerjs-pro/engine-chart/locale/ar-SA"),
+      import("@univerjs-pro/shape-editor-ui/locale/ar-SA"),
+      import("@univerjs-pro/slides-chart-ui/locale/ar-SA"),
+      import("@univerjs-pro/slides-table-ui/locale/ar-SA"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/ar-SA"),
+      import("@univerjs-pro/slides-print/locale/ar-SA"),
+    ]),
+  "zh-HK": () =>
+    Promise.all([
+      import("@univerjs/design/locale/zh-HK"),
+      import("@univerjs/ui/locale/zh-HK"),
+      import("@univerjs/docs-ui/locale/zh-HK"),
+      import("@univerjs/drawing-ui/locale/zh-HK"),
+      import("@univerjs/thread-comment-ui/locale/zh-HK"),
+      import("@univerjs-pro/slides/locale/zh-HK"),
+      import("@univerjs-pro/slides-ui/locale/zh-HK"),
+      import("@univerjs-pro/chart-ui/locale/zh-HK"),
+      import("@univerjs-pro/engine-chart/locale/zh-HK"),
+      import("@univerjs-pro/shape-editor-ui/locale/zh-HK"),
+      import("@univerjs-pro/slides-chart-ui/locale/zh-HK"),
+      import("@univerjs-pro/slides-table-ui/locale/zh-HK"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/zh-HK"),
+      import("@univerjs-pro/slides-print/locale/zh-HK"),
+    ]),
+  "ca-ES": () =>
+    Promise.all([
+      import("@univerjs/design/locale/ca-ES"),
+      import("@univerjs/ui/locale/ca-ES"),
+      import("@univerjs/docs-ui/locale/ca-ES"),
+      import("@univerjs/drawing-ui/locale/ca-ES"),
+      import("@univerjs/thread-comment-ui/locale/ca-ES"),
+      import("@univerjs-pro/slides/locale/ca-ES"),
+      import("@univerjs-pro/slides-ui/locale/ca-ES"),
+      import("@univerjs-pro/chart-ui/locale/ca-ES"),
+      import("@univerjs-pro/engine-chart/locale/ca-ES"),
+      import("@univerjs-pro/shape-editor-ui/locale/ca-ES"),
+      import("@univerjs-pro/slides-chart-ui/locale/ca-ES"),
+      import("@univerjs-pro/slides-table-ui/locale/ca-ES"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/ca-ES"),
+      import("@univerjs-pro/slides-print/locale/ca-ES"),
+    ]),
+  "it-IT": () =>
+    Promise.all([
+      import("@univerjs/design/locale/it-IT"),
+      import("@univerjs/ui/locale/it-IT"),
+      import("@univerjs/docs-ui/locale/it-IT"),
+      import("@univerjs/drawing-ui/locale/it-IT"),
+      import("@univerjs/thread-comment-ui/locale/it-IT"),
+      import("@univerjs-pro/slides/locale/it-IT"),
+      import("@univerjs-pro/slides-ui/locale/it-IT"),
+      import("@univerjs-pro/chart-ui/locale/it-IT"),
+      import("@univerjs-pro/engine-chart/locale/it-IT"),
+      import("@univerjs-pro/shape-editor-ui/locale/it-IT"),
+      import("@univerjs-pro/slides-chart-ui/locale/it-IT"),
+      import("@univerjs-pro/slides-table-ui/locale/it-IT"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/it-IT"),
+      import("@univerjs-pro/slides-print/locale/it-IT"),
+    ]),
+  "ru-RU": () =>
+    Promise.all([
+      import("@univerjs/design/locale/ru-RU"),
+      import("@univerjs/ui/locale/ru-RU"),
+      import("@univerjs/docs-ui/locale/ru-RU"),
+      import("@univerjs/drawing-ui/locale/ru-RU"),
+      import("@univerjs/thread-comment-ui/locale/ru-RU"),
+      import("@univerjs-pro/slides/locale/ru-RU"),
+      import("@univerjs-pro/slides-ui/locale/ru-RU"),
+      import("@univerjs-pro/chart-ui/locale/ru-RU"),
+      import("@univerjs-pro/engine-chart/locale/ru-RU"),
+      import("@univerjs-pro/shape-editor-ui/locale/ru-RU"),
+      import("@univerjs-pro/slides-chart-ui/locale/ru-RU"),
+      import("@univerjs-pro/slides-table-ui/locale/ru-RU"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/ru-RU"),
+      import("@univerjs-pro/slides-print/locale/ru-RU"),
+    ]),
+  "pl-PL": () =>
+    Promise.all([
+      import("@univerjs/design/locale/pl-PL"),
+      import("@univerjs/ui/locale/pl-PL"),
+      import("@univerjs/docs-ui/locale/pl-PL"),
+      import("@univerjs/drawing-ui/locale/pl-PL"),
+      import("@univerjs/thread-comment-ui/locale/pl-PL"),
+      import("@univerjs-pro/slides/locale/pl-PL"),
+      import("@univerjs-pro/slides-ui/locale/pl-PL"),
+      import("@univerjs-pro/chart-ui/locale/pl-PL"),
+      import("@univerjs-pro/engine-chart/locale/pl-PL"),
+      import("@univerjs-pro/shape-editor-ui/locale/pl-PL"),
+      import("@univerjs-pro/slides-chart-ui/locale/pl-PL"),
+      import("@univerjs-pro/slides-table-ui/locale/pl-PL"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/pl-PL"),
+      import("@univerjs-pro/slides-print/locale/pl-PL"),
+    ]),
+  "sk-SK": () =>
+    Promise.all([
+      import("@univerjs/design/locale/sk-SK"),
+      import("@univerjs/ui/locale/sk-SK"),
+      import("@univerjs/docs-ui/locale/sk-SK"),
+      import("@univerjs/drawing-ui/locale/sk-SK"),
+      import("@univerjs/thread-comment-ui/locale/sk-SK"),
+      import("@univerjs-pro/slides/locale/sk-SK"),
+      import("@univerjs-pro/slides-ui/locale/sk-SK"),
+      import("@univerjs-pro/chart-ui/locale/sk-SK"),
+      import("@univerjs-pro/engine-chart/locale/sk-SK"),
+      import("@univerjs-pro/shape-editor-ui/locale/sk-SK"),
+      import("@univerjs-pro/slides-chart-ui/locale/sk-SK"),
+      import("@univerjs-pro/slides-table-ui/locale/sk-SK"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/sk-SK"),
+      import("@univerjs-pro/slides-print/locale/sk-SK"),
+    ]),
+  "id-ID": () =>
+    Promise.all([
+      import("@univerjs/design/locale/id-ID"),
+      import("@univerjs/ui/locale/id-ID"),
+      import("@univerjs/docs-ui/locale/id-ID"),
+      import("@univerjs/drawing-ui/locale/id-ID"),
+      import("@univerjs/thread-comment-ui/locale/id-ID"),
+      import("@univerjs-pro/slides/locale/id-ID"),
+      import("@univerjs-pro/slides-ui/locale/id-ID"),
+      import("@univerjs-pro/chart-ui/locale/id-ID"),
+      import("@univerjs-pro/engine-chart/locale/id-ID"),
+      import("@univerjs-pro/shape-editor-ui/locale/id-ID"),
+      import("@univerjs-pro/slides-chart-ui/locale/id-ID"),
+      import("@univerjs-pro/slides-table-ui/locale/id-ID"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/id-ID"),
+      import("@univerjs-pro/slides-print/locale/id-ID"),
+    ]),
+  "vi-VN": () =>
+    Promise.all([
+      import("@univerjs/design/locale/vi-VN"),
+      import("@univerjs/ui/locale/vi-VN"),
+      import("@univerjs/docs-ui/locale/vi-VN"),
+      import("@univerjs/drawing-ui/locale/vi-VN"),
+      import("@univerjs/thread-comment-ui/locale/vi-VN"),
+      import("@univerjs-pro/slides/locale/vi-VN"),
+      import("@univerjs-pro/slides-ui/locale/vi-VN"),
+      import("@univerjs-pro/chart-ui/locale/vi-VN"),
+      import("@univerjs-pro/engine-chart/locale/vi-VN"),
+      import("@univerjs-pro/shape-editor-ui/locale/vi-VN"),
+      import("@univerjs-pro/slides-chart-ui/locale/vi-VN"),
+      import("@univerjs-pro/slides-table-ui/locale/vi-VN"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/vi-VN"),
+      import("@univerjs-pro/slides-print/locale/vi-VN"),
+    ]),
+  "fa-IR": () =>
+    Promise.all([
+      import("@univerjs/design/locale/fa-IR"),
+      import("@univerjs/ui/locale/fa-IR"),
+      import("@univerjs/docs-ui/locale/fa-IR"),
+      import("@univerjs/drawing-ui/locale/fa-IR"),
+      import("@univerjs/thread-comment-ui/locale/fa-IR"),
+      import("@univerjs-pro/slides/locale/fa-IR"),
+      import("@univerjs-pro/slides-ui/locale/fa-IR"),
+      import("@univerjs-pro/chart-ui/locale/fa-IR"),
+      import("@univerjs-pro/engine-chart/locale/fa-IR"),
+      import("@univerjs-pro/shape-editor-ui/locale/fa-IR"),
+      import("@univerjs-pro/slides-chart-ui/locale/fa-IR"),
+      import("@univerjs-pro/slides-table-ui/locale/fa-IR"),
+      import("@univerjs-pro/slides-thread-comment-ui/locale/fa-IR"),
+      import("@univerjs-pro/slides-print/locale/fa-IR"),
+    ]),
 };
 
 export { SlidePageLayoutTypeEnum };
@@ -342,11 +552,24 @@ class ReviewSlidesUIPlugin extends UniverSlidesUIPlugin {
   }
 }
 
-export function registerSlideCanvas(univer: import("@univerjs/core").Univer, container: HTMLElement, editorLicense: string, collaborating: boolean, review = false) {
+export function registerSlideCanvas(
+  univer: import("@univerjs/core").Univer,
+  container: HTMLElement,
+  editorLicense: string,
+  collaborating: boolean,
+  review = false,
+) {
   // The license goes first: Pro plugins that depend on it would otherwise register it without a key.
   univer.registerPlugin(UniverLicensePlugin, { license: editorLicense });
   univer.registerPlugin(UniverRenderEnginePlugin);
-  univer.registerPlugin(UniverUIPlugin, { container, header: false, headerMenu: false, toolbar: false, footer: false, override: commentSidebar });
+  univer.registerPlugin(UniverUIPlugin, {
+    container,
+    header: false,
+    headerMenu: false,
+    toolbar: false,
+    footer: false,
+    override: commentSidebar,
+  });
   univer.registerPlugin(UniverDocsPlugin);
   univer.registerPlugin(UniverDocsUIPlugin, { toc: false });
   // A collaborated file keeps its pictures on the server: the collaboration client takes their storage over.
@@ -373,8 +596,19 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
   const together = options.collaboration ? await import("./collaboration") : undefined;
   const type = univerLocale(locale);
   const packs = await prepareLocale(locale);
-  const phone = !options.readOnly && await phoneFor(formFactor, () => import("./phone.slide"));
-  const joined = together && await together.collaborationPlugins("slide", container, true, file.protected, file.id, options.view, options.presentation, file.capabilities);
+  const phone = !options.readOnly && (await phoneFor(formFactor, () => import("./phone.slide")));
+  const joined =
+    together &&
+    (await together.collaborationPlugins(
+      "slide",
+      container,
+      true,
+      file.protected,
+      file.id,
+      options.view,
+      options.presentation,
+      file.capabilities,
+    ));
   const [resolvedLocale, editorLicense] = await Promise.all([placed, resolvedLicense]);
   const univer = new Univer({
     ...editorTheme(),
@@ -382,7 +616,15 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
     ...resolvedLocale,
     locales: { [type]: mergeLocales(...packs.map((pack) => pack.default)) },
     // Undo across people, permissions and mentions are the collaboration client's.
-    ...(together ? { override: [[IUndoRedoService, null], [IAuthzIoService, null], [IMentionIOService, null]] } : {}),
+    ...(together
+      ? {
+          override: [
+            [IUndoRedoService, null],
+            [IAuthzIoService, null],
+            [IMentionIOService, null],
+          ],
+        }
+      : {}),
   });
   if (phone) registerForPhone(univer, phone);
 
@@ -404,34 +646,50 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       const { registerPresentationTarget } = await import("./collaboration");
       registerPresentationTarget(container, univer, "slide", file.id);
     }
-    const loaded = together && await together.loadUnit(univer, "slide", file.id, !options.view) ? api.getPresentation(file.id) : null;
+    const loaded =
+      together && (await together.loadUnit(univer, "slide", file.id, !options.view))
+        ? api.getPresentation(file.id)
+        : null;
     if (together && !loaded) throw new Error(translate("office.loadFailure.slide", locale));
     const template = localTemplate(file.templateId, locale);
-    const templatePages = !together && !data && template?.kind === "slide"
-      ? template.slides?.map(({ title }) => createSlideByLayout({ layoutType: SlidePageLayoutTypeEnum.Blank, name: title }))
-        ?? await prepareStarter(locale, async () => {
-          const { uiLocale } = await starterLocale(file.id, locale);
-          const [starters, text] = await Promise.all([import("./slide-starters"), loadSlideTexts(uiLocale)]);
-          return starters.starterSlides(template.id, text);
-        })
-      : undefined;
+    const templatePages =
+      !together && !data && template?.kind === "slide"
+        ? (template.slides?.map(({ title }) =>
+            createSlideByLayout({ layoutType: SlidePageLayoutTypeEnum.Blank, name: title }),
+          ) ??
+          (await prepareStarter(locale, async () => {
+            const { uiLocale } = await starterLocale(file.id, locale);
+            const [starters, text] = await Promise.all([import("./slide-starters"), loadSlideTexts(uiLocale)]);
+            return starters.starterSlides(template.id, text);
+          })))
+        : undefined;
     const initial = data ? rebindSnapshotUnitId(data as ISlideData, file.id) : undefined;
-    const deck = loaded || api.createPresentation({
-      ...initial,
-      ...(templatePages && {
-        slides: Object.fromEntries(templatePages.map((page) => [page.id, page])),
-        slideOrder: templatePages.map((page) => page.id),
-      }),
-      id: file.id,
-      name: file.name,
-    });
+    const deck =
+      loaded ||
+      api.createPresentation({
+        ...initial,
+        ...(templatePages && {
+          slides: Object.fromEntries(templatePages.map((page) => [page.id, page])),
+          slideOrder: templatePages.map((page) => page.id),
+        }),
+        id: file.id,
+        name: file.name,
+      });
     if (options.review || !deck.getActiveSlide()) {
       const first = deck.getSlideByIndex(0);
       if (first) deck.setActiveSlide(first);
     }
     const injector = univer.__getInjector();
 
-    function textBox(slide: FSlide, content: string, left: number, top: number, width: number, size: number, color = "#000000") {
+    function textBox(
+      slide: FSlide,
+      content: string,
+      left: number,
+      top: number,
+      width: number,
+      size: number,
+      color = "#000000",
+    ) {
       const shape = slide.insertShape({
         shapeType: api.Enum.ShapeTypeEnum.Rect,
         transform: { left, top, width, height: size * 2 },
@@ -452,8 +710,8 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         if (!slide) return;
         const { width, height } = slide.getPageSize();
         slide.setBackground({ type: api.Enum.SlideBackgroundTypeEnum.Solid, color: tint });
-        textBox(slide, entry.title, width * .1, height * .3, width * .8, 46, accent);
-        textBox(slide, entry.subtitle, width * .1, height * .55, width * .8, 24, accent);
+        textBox(slide, entry.title, width * 0.1, height * 0.3, width * 0.8, 46, accent);
+        textBox(slide, entry.subtitle, width * 0.1, height * 0.55, width * 0.8, 24, accent);
       });
     }
 
@@ -468,7 +726,8 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
     const docSelections = injector.get(DocSelectionManagerService);
     const selectedIds = () => drawings.getSnapshot().selectedIds;
     const isEditingText = () => hasActiveSlideTextEditor(injector, file.id);
-    const activeTextDoc = () => isEditingText() ? instances.getCurrentUnitOfType<DocumentDataModel>(UniverInstanceType.UNIVER_DOC) : null;
+    const activeTextDoc = () =>
+      isEditingText() ? instances.getCurrentUnitOfType<DocumentDataModel>(UniverInstanceType.UNIVER_DOC) : null;
     function selectedElements() {
       const slide = deck.getActiveSlide();
       return slide ? selectedIds().flatMap((id) => slide.getElementById(id) ?? []) : [];
@@ -483,10 +742,12 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
     }
     function selectedTexts() {
       const slide = deck.getActiveSlide();
-      return slide ? selectedIds().flatMap((id) => {
-        const shape = slide.getShape(id);
-        return shape && "getText" in shape ? [shape.getText()] : [];
-      }) : [];
+      return slide
+        ? selectedIds().flatMap((id) => {
+            const shape = slide.getShape(id);
+            return shape && "getText" in shape ? [shape.getText()] : [];
+          })
+        : [];
     }
     const selectedGroupCount = () => {
       const slide = deck.getActiveSlide();
@@ -494,9 +755,11 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       const ids = selectedIds();
       return slide.getGroups().filter((group) => ids.includes(group.getId())).length;
     };
-    const hasTextTarget = () => isEditingText() || Boolean(tableSelection()) || selectedTexts().some((text) => Boolean(text.getRichText()));
-    const hasTextParagraphs = () => isEditingText()
-      || selectedTexts().some((text) => Boolean(text.getRichText()?.getData().body?.paragraphs?.length));
+    const hasTextTarget = () =>
+      isEditingText() || Boolean(tableSelection()) || selectedTexts().some((text) => Boolean(text.getRichText()));
+    const hasTextParagraphs = () =>
+      isEditingText() ||
+      selectedTexts().some((text) => Boolean(text.getRichText()?.getData().body?.paragraphs?.length));
     const canInsertLink = () => {
       if (!activeTextDoc()) return false;
       const ranges = docSelections.getTextRanges();
@@ -511,15 +774,21 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         const body = doc.getBody();
         if (body) {
           const activeRange = range ?? activeRanges[0] ?? { startOffset: 0, endOffset: 0, collapsed: true };
-          const text = selectionTextStyle(body, activeRange, { ff: "Arial", fs: 18, ...doc.getDocumentStyle().textStyle });
-          const paragraphs = activeRanges.length > 0
-            ? BuildTextUtils.range.getParagraphsInRanges(activeRanges, body.paragraphs ?? [], body.dataStream ?? "")
-            : [];
+          const text = selectionTextStyle(body, activeRange, {
+            ff: "Arial",
+            fs: 18,
+            ...doc.getDocumentStyle().textStyle,
+          });
+          const paragraphs =
+            activeRanges.length > 0
+              ? BuildTextUtils.range.getParagraphsInRanges(activeRanges, body.paragraphs ?? [], body.dataStream ?? "")
+              : [];
           const representative = pickFormatParagraph(paragraphs, body.dataStream ?? "") ?? body.paragraphs?.[0];
           const paragraphStyle = representative?.paragraphStyle;
-          const lineSpacing = paragraphStyle?.spacingRule === SpacingRule.EXACT
-            ? undefined
-            : paragraphStyle?.lineSpacing ?? DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING;
+          const lineSpacing =
+            paragraphStyle?.spacingRule === SpacingRule.EXACT
+              ? undefined
+              : (paragraphStyle?.lineSpacing ?? DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING);
           return {
             bold: text.bl === BooleanNumber.TRUE,
             italic: text.it === BooleanNumber.TRUE,
@@ -539,12 +808,14 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       if (table) return table.read();
       const data = selectedTexts()[0]?.getRichText()?.getData();
       if (!data) return {};
-      const paragraphStyle = data.body?.paragraphs?.find((paragraph) => paragraph.paragraphStyle)?.paragraphStyle
-        ?? data.body?.paragraphs?.[0]?.paragraphStyle;
+      const paragraphStyle =
+        data.body?.paragraphs?.find((paragraph) => paragraph.paragraphStyle)?.paragraphStyle ??
+        data.body?.paragraphs?.[0]?.paragraphStyle;
       const run = data.body?.textRuns?.[0]?.ts ?? paragraphStyle?.textStyle ?? data.documentStyle?.textStyle;
-      const lineSpacing = paragraphStyle?.spacingRule === SpacingRule.EXACT
-        ? undefined
-        : paragraphStyle?.lineSpacing ?? DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING;
+      const lineSpacing =
+        paragraphStyle?.spacingRule === SpacingRule.EXACT
+          ? undefined
+          : (paragraphStyle?.lineSpacing ?? DEFAULT_DOCUMENT_PARAGRAPH_LINE_SPACING);
       return {
         bold: Boolean(run?.bl),
         italic: Boolean(run?.it),
@@ -581,7 +852,12 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
     // Shapes and other page elements expose position through differently named Facade methods.
     function box(element: SelectedElement) {
       const transform = element.getTransform();
-      return { left: transform?.left ?? 0, top: transform?.top ?? 0, width: transform?.width ?? 0, height: transform?.height ?? 0 };
+      return {
+        left: transform?.left ?? 0,
+        top: transform?.top ?? 0,
+        width: transform?.width ?? 0,
+        height: transform?.height ?? 0,
+      };
     }
     function moveTo(element: SelectedElement, left: number, top: number) {
       if ("setAbsolutePosition" in element) element.setAbsolutePosition(left, top);
@@ -591,20 +867,29 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
     const vertical = { top: VerticalAlign.TOP, middle: VerticalAlign.MIDDLE, bottom: VerticalAlign.BOTTOM };
 
     function prepareSave() {
-      if (hasActiveSlideTextEditor(injector, file.id)) api.syncExecuteCommand(EndSlideTextEditingCommand.id, { unitId: file.id });
+      if (hasActiveSlideTextEditor(injector, file.id))
+        api.syncExecuteCommand(EndSlideTextEditingCommand.id, { unitId: file.id });
     }
 
     const fresh = () => crypto.randomUUID().slice(0, 8);
     const arrange = {
-      front: ArrangeTypeEnum.front, back: ArrangeTypeEnum.back, forward: ArrangeTypeEnum.forward, backward: ArrangeTypeEnum.backward,
+      front: ArrangeTypeEnum.front,
+      back: ArrangeTypeEnum.back,
+      forward: ArrangeTypeEnum.forward,
+      backward: ArrangeTypeEnum.backward,
     };
 
     const permissionService = injector.get(IPermissionService);
     if (options.readOnly) {
       setSlidePermissionValue(permissionService, file.id, file.id, UnitAction.Edit, false);
       setSlidePermissionValue(permissionService, file.id, file.id, UnitAction.Comment, false);
-      injector.get(ICommandService).beforeCommandExecuted(command => {
-        if (command.type === CommandType.MUTATION && command.params && "unitId" in command.params && command.params.unitId === file.id) {
+      injector.get(ICommandService).beforeCommandExecuted((command) => {
+        if (
+          command.type === CommandType.MUTATION &&
+          command.params &&
+          "unitId" in command.params &&
+          command.params.unitId === file.id
+        ) {
           throw new CustomCommandExecutionError("This presentation is read-only.");
         }
       });
@@ -626,7 +911,9 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       },
       subscribe(listener: () => void) {
         proofreadListeners.add(listener);
-        return () => { proofreadListeners.delete(listener); };
+        return () => {
+          proofreadListeners.delete(listener);
+        };
       },
     };
 
@@ -653,15 +940,18 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         if (tableSelection()) return "table";
         if (selectedIds().length && !hasTextTarget()) return "drawing";
       },
-      formatShortcut: key => {
+      formatShortcut: (key) => {
         if (selectedShape()) return formatShapeText(session, key);
         if (!hasTextTarget()) return;
         if (key === "left" || key === "center" || key === "right") return session.formatText({ align: key });
         return session.formatText({ [key]: !readSelectionFormat()[key] });
       },
-      api, injector: univer.__getInjector(), commands: commandBridge(univer),
+      api,
+      injector: univer.__getInjector(),
+      commands: commandBridge(univer),
       proofread,
-      overlay: ({ file: currentFile, flush }) => createElement(SlideSpellingPanel, { file: currentFile, flush, session, controls: proofread }),
+      overlay: ({ file: currentFile, flush }) =>
+        createElement(SlideSpellingPanel, { file: currentFile, flush, session, controls: proofread }),
       focusSlideElement(slideId, elementId) {
         const slide = deck.getSlideById(slideId);
         if (!slide || slide.getData().visible === false) return false;
@@ -676,17 +966,45 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       readOnly: (locked) => setSlidePermissionValue(permissionService, file.id, file.id, UnitAction.Edit, !locked),
       ...(together ? { collaboration: together.collaborationState(univer, api, file.id, joined!.openHistory) } : {}),
       // @ in a shape, a text box, a placeholder or a table's cell, on a presentation shared through the workspace server (MN2).
-      ...(together && !options.view && !options.presentation ? { mentionHost: { kind: "slide" as const, isCommentEditor, injector, shapes: () => shapeTexts(api, deck.getSlides().flatMap((slide) => [
-        ...slide.getElements(),
-        ...slide.getTables().flatMap((table) => Array.from({ length: table.getRowCount() * table.getColumnCount() }, (_, at) => table.getCell(Math.floor(at / table.getColumnCount()), at % table.getColumnCount()))
-          .filter((cell) => cell !== null)),
-      ])) } } : {}),
+      ...(together && !options.view && !options.presentation
+        ? {
+            mentionHost: {
+              kind: "slide" as const,
+              isCommentEditor,
+              injector,
+              shapes: () =>
+                shapeTexts(
+                  api,
+                  deck
+                    .getSlides()
+                    .flatMap((slide) => [
+                      ...slide.getElements(),
+                      ...slide
+                        .getTables()
+                        .flatMap((table) =>
+                          Array.from({ length: table.getRowCount() * table.getColumnCount() }, (_, at) =>
+                            table.getCell(Math.floor(at / table.getColumnCount()), at % table.getColumnCount()),
+                          ).filter((cell) => cell !== null),
+                        ),
+                    ]),
+                ),
+            },
+          }
+        : {}),
       focusPassage({ anchor }) {
         if (anchor.kind !== "slide") return false;
         const slide = deck.getSlideById(anchor.slideId);
-        if (!slide || slide.getData().visible === false || (anchor.elementId && !slide.getElementById(anchor.elementId))) return false;
+        if (
+          !slide ||
+          slide.getData().visible === false ||
+          (anchor.elementId && !slide.getElementById(anchor.elementId))
+        )
+          return false;
         deck.setActiveSlide(slide);
-        drawings.selectDrawings({ unitId: file.id, subUnitId: anchor.slideId }, anchor.elementId ? [anchor.elementId] : []);
+        drawings.selectDrawings(
+          { unitId: file.id, subUnitId: anchor.slideId },
+          anchor.elementId ? [anchor.elementId] : [],
+        );
         return true;
       },
       focusSelectionAnchor(anchor) {
@@ -715,41 +1033,106 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         deck.setActiveSlide(slide);
         return true;
       },
-      surface: saved => {
+      surface: (saved) => {
         const active = deck.getActiveSlide();
         const page = active?.getData();
-        const title = page?.elementOrder?.map(id => page.elements[id]).find(element =>
-          element?.type === PageElementTypeEnum.Placeholder &&
-          (element.placeholder.type === PlaceholderTypeEnum.Title || element.placeholder.type === PlaceholderTypeEnum.CenterTitle));
-        const canReview = title?.type === PageElementTypeEnum.Placeholder && title.text?.trim() &&
-          !title.placeholder.textConfig?.textData && !title.placeholder.textConfig?.textDataByLevel;
+        const title = page?.elementOrder
+          ?.map((id) => page.elements[id])
+          .find(
+            (element) =>
+              element?.type === PageElementTypeEnum.Placeholder &&
+              (element.placeholder.type === PlaceholderTypeEnum.Title ||
+                element.placeholder.type === PlaceholderTypeEnum.CenterTitle),
+          );
+        const canReview =
+          title?.type === PageElementTypeEnum.Placeholder &&
+          title.text?.trim() &&
+          !title.placeholder.textConfig?.textData &&
+          !title.placeholder.textConfig?.textDataByLevel;
         const selection = selectedIds();
         const selected = selection.length === 1 ? page?.elements[selection[0]] : undefined;
-        const box = selected && selected.visible !== false && resolveSlideElementTextDocument(selected, { placeholderLevel: "slide" })?.body?.dataStream.trim() ? selected.id : undefined;
+        const box =
+          selected &&
+          selected.visible !== false &&
+          resolveSlideElementTextDocument(selected, { placeholderLevel: "slide" })?.body?.dataStream.trim()
+            ? selected.id
+            : undefined;
         return {
           providerId: providerId("office", "slide"),
           ...(active ? { selection: { slide: active.getId(), ...(box && { element: box }) } } : {}),
           // The saved revision generated slides are added at (BP19), where the service counts revisions; while the
           // person's own changes are still being saved there is none yet, and a standalone snapshot never has one.
-          viewState: { presentation: together ? saved ? { revision: deck.getPresentation().getRev() } : { unsaved: true } : { standalone: true } },
+          viewState: {
+            presentation: together
+              ? saved
+                ? { revision: deck.getPresentation().getRev() }
+                : { unsaved: true }
+              : { standalone: true },
+          },
           contentRefs: [
             capability("office.slide.read", { id: file.id }, "The slides and speaker notes of the open presentation"),
-            ...(active ? [capability("office.slide.read", { id: file.id, slideId: active.getId() }, "The active slide and its speaker notes")] : []),
-            ...(active && saved && together && box ? [capability("office.slide.read",
-              { id: file.id, slideId: active.getId(), element: box, expectedRevision: deck.getPresentation().getRev() }, "The saved text of the selected slide element")] : []),
-            ...(active && saved && together && canReview ? [capability("office.slide.read",
-              { id: file.id, slideId: active.getId(), titleRevision: deck.getPresentation().getRev() }, "The saved title of the active slide")] : []),
+            ...(active
+              ? [
+                  capability(
+                    "office.slide.read",
+                    { id: file.id, slideId: active.getId() },
+                    "The active slide and its speaker notes",
+                  ),
+                ]
+              : []),
+            ...(active && saved && together && box
+              ? [
+                  capability(
+                    "office.slide.read",
+                    {
+                      id: file.id,
+                      slideId: active.getId(),
+                      element: box,
+                      expectedRevision: deck.getPresentation().getRev(),
+                    },
+                    "The saved text of the selected slide element",
+                  ),
+                ]
+              : []),
+            ...(active && saved && together && canReview
+              ? [
+                  capability(
+                    "office.slide.read",
+                    { id: file.id, slideId: active.getId(), titleRevision: deck.getPresentation().getRev() },
+                    "The saved title of the active slide",
+                  ),
+                ]
+              : []),
           ],
         };
       },
-      save: () => deck.save(), dispose: () => { stopTheme?.(); univer.dispose(); }, prepareSave,
+      save: () => deck.save(),
+      dispose: () => {
+        stopTheme?.();
+        univer.dispose();
+      },
+      prepareSave,
       exchange: {
         imports: ["pptx", "ppt"],
         importFile: (source) => api.importSlideToSnapshotAsync(source),
-        exports: { pptx: () => { prepareSave(); return api.exportSlideBySnapshotAsync(deck.save()); } },
+        exports: {
+          pptx: () => {
+            prepareSave();
+            return api.exportSlideBySnapshotAsync(deck.save());
+          },
+        },
       },
-      text: () => deck.getSlides().map((slide) => slide.getElements().flatMap((element) =>
-        "getText" in element ? [element.getText().getPlainText() ?? ""] : []).filter(Boolean).join("\n")).join("\n\n") + "\n",
+      text: () =>
+        deck
+          .getSlides()
+          .map((slide) =>
+            slide
+              .getElements()
+              .flatMap((element) => ("getText" in element ? [element.getText().getPlainText() ?? ""] : []))
+              .filter(Boolean)
+              .join("\n"),
+          )
+          .join("\n\n") + "\n",
       watchSelection(listener) {
         const stopTools = tools.watchSelection(listener);
         let lastKey = "";
@@ -762,36 +1145,56 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         const textSub = docSelections.textSelection$.subscribe(() => {
           if (isEditingText()) listener();
         });
-        return () => { stopTools(); drawingSub.unsubscribe(); textSub.unsubscribe(); };
+        return () => {
+          stopTools();
+          drawingSub.unsubscribe();
+          textSub.unsubscribe();
+        };
       },
-      preview: () => (deck.getSlideByIndex(0)?.getElements().flatMap((element) =>
-        "getText" in element ? [element.getText().getPlainText() ?? ""] : []) ?? []).filter(Boolean).join("\n").slice(0, 300),
-      previewPages: options.review ? {
-        count: deck.getSlides().length,
-        show(index) {
-          const slide = deck.getSlideByIndex(index);
-          if (slide) deck.setActiveSlide(slide);
-        },
-      } : undefined,
-      fitPreview: options.review ? async () => {
-        const host = container.querySelector<HTMLElement>("[data-slide-canvas-host='true']");
-        if (!host?.clientWidth || !host.clientHeight || !host.querySelector("canvas")) return false;
-        const page = deck.getActiveSlide()?.getPageSize() ?? deck.getPageSize();
-        // Slides scales its 40-unit canvas margins with the page. Fit both to avoid a second scroll surface.
-        const margin = 40;
-        const zoomRatio = Math.min(
-          host.clientWidth / (page.width + 2 * margin),
-          host.clientHeight / (page.height + 2 * margin),
-        );
-        await injector.get(ICommandService).executeCommand(SetSlideZoomRatioOperation.id,
-          { unitId: file.id, zoomRatio }, { onlyLocal: true });
-        return true;
-      } : undefined,
+      preview: () =>
+        (
+          deck
+            .getSlideByIndex(0)
+            ?.getElements()
+            .flatMap((element) => ("getText" in element ? [element.getText().getPlainText() ?? ""] : [])) ?? []
+        )
+          .filter(Boolean)
+          .join("\n")
+          .slice(0, 300),
+      previewPages: options.review
+        ? {
+            count: deck.getSlides().length,
+            show(index) {
+              const slide = deck.getSlideByIndex(index);
+              if (slide) deck.setActiveSlide(slide);
+            },
+          }
+        : undefined,
+      fitPreview: options.review
+        ? async () => {
+            const host = container.querySelector<HTMLElement>("[data-slide-canvas-host='true']");
+            if (!host?.clientWidth || !host.clientHeight || !host.querySelector("canvas")) return false;
+            const page = deck.getActiveSlide()?.getPageSize() ?? deck.getPageSize();
+            // Slides scales its 40-unit canvas margins with the page. Fit both to avoid a second scroll surface.
+            const margin = 40;
+            const zoomRatio = Math.min(
+              host.clientWidth / (page.width + 2 * margin),
+              host.clientHeight / (page.height + 2 * margin),
+            );
+            await injector
+              .get(ICommandService)
+              .executeCommand(SetSlideZoomRatioOperation.id, { unitId: file.id, zoomRatio }, { onlyLocal: true });
+            return true;
+          }
+        : undefined,
       zoom: (ratio) => api.executeCommand(SetSlideZoomRatioOperation.id, { unitId: file.id, zoomRatio: ratio }),
       addSlide: (layout) => {
         prepareSave();
-        return deck.setActiveSlide(layout === undefined ? deck.appendSlide()
-          : deck.appendSlide(createSlideByLayout({ layoutType: layout, name: "" })));
+        return deck.setActiveSlide(
+          layout === undefined
+            ? deck.appendSlide()
+            : deck.appendSlide(createSlideByLayout({ layoutType: layout, name: "" })),
+        );
       },
       // Adding and removing slides go through the SDK's commands so that Undo restores them.
       duplicateSlide: () => {
@@ -800,7 +1203,9 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         if (!active) return false;
         // Element IDs are scoped to their slide, so the copy keeps them and only the slide gets a new ID.
         return api.executeCommand(AddSlidePageCommand.id, {
-          unitId: file.id, insertIndex: activeIndex() + 1, setActive: true,
+          unitId: file.id,
+          insertIndex: activeIndex() + 1,
+          setActive: true,
           slide: { ...structuredClone(active.getData()), id: fresh() },
         });
       },
@@ -826,7 +1231,11 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       },
       addImage: async (source, part) => {
         prepareSave();
-        return await deck.getActiveSlide()?.insertImageAsync(source, part ? { imageSourceType: api.Enum.ImageSourceType.UUID } : undefined) ?? false;
+        return (
+          (await deck
+            .getActiveSlide()
+            ?.insertImageAsync(source, part ? { imageSourceType: api.Enum.ImageSourceType.UUID } : undefined)) ?? false
+        );
       },
       addText: () => {
         prepareSave();
@@ -838,19 +1247,21 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         const spec: SelectedShape = typeof chosen === "object" ? chosen : { type: chosen };
         const type = spec.type;
         const isLine = type === ShapeTypeEnum.Line || isConnectorShape(type);
-        const arrow = (enabled?: boolean) => enabled ? { type: ShapeArrowTypeEnum.Arrow } : undefined;
+        const arrow = (enabled?: boolean) => (enabled ? { type: ShapeArrowTypeEnum.Arrow } : undefined);
         const hasArrows = Boolean(spec.startArrow || spec.endArrow);
-        return deck.getActiveSlide()?.insertShape({
-          shapeType: type,
-          transform: { left: 130, top: 170, width: 225, height: type === ShapeTypeEnum.Line ? 0 : 115 },
-          shapeData: isLine
-            ? {
-              fill: { fillType: ShapeFillEnum.NoFill },
-              stroke: { lineStrokeType: ShapeLineTypeEnum.SolidLine, color: "#1f1f1f", width: 2 },
-              ...(hasArrows ? { ln: { startArrow: arrow(spec.startArrow), endArrow: arrow(spec.endArrow) } } : {}),
-            }
-            : { fill: { fillType: api.Enum.ShapeFillEnum.SolidFill, color: "#b7d9c7" } },
-        }) ?? false;
+        return (
+          deck.getActiveSlide()?.insertShape({
+            shapeType: type,
+            transform: { left: 130, top: 170, width: 225, height: type === ShapeTypeEnum.Line ? 0 : 115 },
+            shapeData: isLine
+              ? {
+                  fill: { fillType: ShapeFillEnum.NoFill },
+                  stroke: { lineStrokeType: ShapeLineTypeEnum.SolidLine, color: "#1f1f1f", width: 2 },
+                  ...(hasArrows ? { ln: { startArrow: arrow(spec.startArrow), endArrow: arrow(spec.endArrow) } } : {}),
+                }
+              : { fill: { fillType: api.Enum.ShapeFillEnum.SolidFill, color: "#b7d9c7" } },
+          }) ?? false
+        );
       },
       addTable: (rows, columns) => {
         prepareSave();
@@ -877,7 +1288,11 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       editChart: () => {
         const slide = deck.getActiveSlide();
         if (slide && tools.selectionTab("slides-ui.ribbon.chartFormat")) {
-          return session.commands.execute(OpenSlideChartPanelOperation.id, { unitId: file.id, subUnitId: slide.getId(), drawingId: selectedIds()[0] });
+          return session.commands.execute(OpenSlideChartPanelOperation.id, {
+            unitId: file.id,
+            subUnitId: slide.getId(),
+            drawingId: selectedIds()[0],
+          });
         }
       },
       selectedImage: () => {
@@ -903,7 +1318,8 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
             for (const childId of element.children ?? []) groupedChildren.add(childId);
           }
         }
-        const ids = slide.getElements()
+        const ids = slide
+          .getElements()
           .map((element) => element.getId())
           .filter((id) => !groupedChildren.has(id));
         return drawings.selectDrawings({ unitId: file.id, subUnitId: slide.getId() }, ids);
@@ -941,12 +1357,18 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         if (editing) {
           let ran = false;
           if (style.bold !== undefined) ran = Boolean(await api.executeCommand(SetInlineFormatBoldCommand.id)) || ran;
-          if (style.italic !== undefined) ran = Boolean(await api.executeCommand(SetInlineFormatItalicCommand.id)) || ran;
-          if (style.underline !== undefined) ran = Boolean(await api.executeCommand(SetInlineFormatUnderlineCommand.id)) || ran;
-          if (style.strikethrough !== undefined) ran = Boolean(await api.executeCommand(SetInlineFormatStrikethroughCommand.id)) || ran;
-          if (style.color) ran = Boolean(await api.executeCommand(SetInlineFormatTextColorCommand.id, { value: style.color })) || ran;
-          if (style.size) ran = Boolean(await api.executeCommand(SetInlineFormatFontSizeCommand.id, { value: style.size })) || ran;
-          if (style.font) ran = Boolean(await api.executeCommand(SetInlineFormatFontFamilyCommand.id, { value: style.font })) || ran;
+          if (style.italic !== undefined)
+            ran = Boolean(await api.executeCommand(SetInlineFormatItalicCommand.id)) || ran;
+          if (style.underline !== undefined)
+            ran = Boolean(await api.executeCommand(SetInlineFormatUnderlineCommand.id)) || ran;
+          if (style.strikethrough !== undefined)
+            ran = Boolean(await api.executeCommand(SetInlineFormatStrikethroughCommand.id)) || ran;
+          if (style.color)
+            ran = Boolean(await api.executeCommand(SetInlineFormatTextColorCommand.id, { value: style.color })) || ran;
+          if (style.size)
+            ran = Boolean(await api.executeCommand(SetInlineFormatFontSizeCommand.id, { value: style.size })) || ran;
+          if (style.font)
+            ran = Boolean(await api.executeCommand(SetInlineFormatFontFamilyCommand.id, { value: style.font })) || ran;
           if (style.align === "left") ran = Boolean(await api.executeCommand(AlignLeftCommand.id)) || ran;
           if (style.align === "center") ran = Boolean(await api.executeCommand(AlignCenterCommand.id)) || ran;
           if (style.align === "right") ran = Boolean(await api.executeCommand(AlignRightCommand.id)) || ran;
@@ -1005,9 +1427,22 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         const page = slide.getPageSize();
         for (const element of elements) {
           const { left, top, width, height } = box(element);
-          moveTo(element,
-            edge === "left" ? 0 : edge === "center" ? (page.width - width) / 2 : edge === "right" ? page.width - width : left,
-            edge === "top" ? 0 : edge === "middle" ? (page.height - height) / 2 : edge === "bottom" ? page.height - height : top,
+          moveTo(
+            element,
+            edge === "left"
+              ? 0
+              : edge === "center"
+                ? (page.width - width) / 2
+                : edge === "right"
+                  ? page.width - width
+                  : left,
+            edge === "top"
+              ? 0
+              : edge === "middle"
+                ? (page.height - height) / 2
+                : edge === "bottom"
+                  ? page.height - height
+                  : top,
           );
         }
         return true;
@@ -1015,8 +1450,10 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       distribute: (axis) => {
         const elements = selectedElements();
         if (elements.length < 3) return false;
-        const [start, size] = axis === "horizontal" ? ["left", "width"] as const : ["top", "height"] as const;
-        const sorted = elements.map((element) => ({ element, box: box(element) })).sort((a, b) => a.box[start] - b.box[start]);
+        const [start, size] = axis === "horizontal" ? (["left", "width"] as const) : (["top", "height"] as const);
+        const sorted = elements
+          .map((element) => ({ element, box: box(element) }))
+          .sort((a, b) => a.box[start] - b.box[start]);
         const first = sorted[0].box;
         const last = sorted[sorted.length - 1].box;
         const occupied = sorted.reduce((total, { box }) => total + box[size], 0);
@@ -1030,7 +1467,8 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
       },
       rotate: (degrees) => {
         const elements = selectedElements();
-        for (const element of elements) element.setTransform({ rotation: ((element.getTransform()?.rotation ?? 0) + degrees + 360) % 360 });
+        for (const element of elements)
+          element.setTransform({ rotation: ((element.getTransform()?.rotation ?? 0) + degrees + 360) % 360 });
         return elements.length > 0;
       },
       flip: (axis) => {
@@ -1046,7 +1484,10 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         const ids = selectedIds();
         if (!slide || !ids.length) return false;
         return api.executeCommand("slide.operation.arrange-drawing", {
-          unitId: file.id, subUnitId: slide.getId(), drawingIds: ids, arrangeType: arrange[to],
+          unitId: file.id,
+          subUnitId: slide.getId(),
+          drawingIds: ids,
+          arrangeType: arrange[to],
         });
       },
       group: () => {
@@ -1062,8 +1503,11 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         const slide = deck.getActiveSlide();
         const groups = slide?.getGroups().filter((group) => selectedIds().includes(group.getId())) ?? [];
         if (!slide || !groups.length) return false;
-        const released = groups.flatMap(group => slide.ungroup(group));
-        drawings.selectDrawings({ unitId: file.id, subUnitId: slide.getId() }, released.map(element => element.getId()));
+        const released = groups.flatMap((group) => slide.ungroup(group));
+        drawings.selectDrawings(
+          { unitId: file.id, subUnitId: slide.getId() },
+          released.map((element) => element.getId()),
+        );
         return true;
       },
     };

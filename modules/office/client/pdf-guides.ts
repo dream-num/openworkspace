@@ -1,8 +1,10 @@
-import type { PdfTexts } from "./pdf-texts";
 import { dark, white, type Publication } from "./pdf-layout";
+import type { PdfTexts } from "./pdf-texts";
 
 export function designweek({ page }: Publication, { designweek: t }: PdfTexts) {
-  const lime = "#ddec55", ink = "#182d21", salmon = "#ff723e";
+  const lime = "#ddec55",
+    ink = "#182d21",
+    salmon = "#ff723e";
   const a = page(true);
   a.rect(0, 0, 842, 595, "#f3eee7");
   a.photo("arches", 25, 26, 411, 478);
@@ -22,8 +24,7 @@ export function designweek({ page }: Publication, { designweek: t }: PdfTexts) {
     const x = 27 + i * 402;
     b.rect(x, 30, 383, 75, i ? salmon : lime);
     b.text(day, x + 17, 49, 350, 28, ink, true);
-    const events = i ? [t.type, t.print, t.light, t.critiques]
-      : [t.remarks, t.public, t.materials, t.archive];
+    const events = i ? [t.type, t.print, t.light, t.critiques] : [t.remarks, t.public, t.materials, t.archive];
     events.forEach((title, j) => {
       const y = 144 + j * 94;
       b.text(["09.30", "11.00", "14.00", "16.30"][j], x, y + 4, 72, 14, ink, true);
@@ -36,7 +37,8 @@ export function designweek({ page }: Publication, { designweek: t }: PdfTexts) {
 }
 
 export function identity({ page }: Publication, { identity: t }: PdfTexts) {
-  const navy = "#0f2544", yellow = "#ffcf24";
+  const navy = "#0f2544",
+    yellow = "#ffcf24";
   const a = page();
   a.rect(0, 0, 595, 842, yellow);
   a.rect(0, 741, 595, 101, navy);
@@ -86,7 +88,8 @@ export function facilitate({ page }: Publication, { facilitate: t }: PdfTexts) {
 }
 
 export function summer({ page }: Publication, { summer: t }: PdfTexts) {
-  const blue = "#102e51", gold = "#ffcf30";
+  const blue = "#102e51",
+    gold = "#ffcf30";
   const a = page();
   a.rect(0, 0, 595, 842, blue);
   a.rect(423, 0, 172, 422, gold);
@@ -118,7 +121,8 @@ export function summer({ page }: Publication, { summer: t }: PdfTexts) {
 }
 
 export function seasons({ page }: Publication, { seasons: t }: PdfTexts) {
-  const violet = "#2b2366", lilac = "#d2c7ff";
+  const violet = "#2b2366",
+    lilac = "#d2c7ff";
   const a = page(true);
   a.rect(0, 0, 842, 595, violet);
   a.text(t.series, 32, 32, 456, 14, lilac, true);

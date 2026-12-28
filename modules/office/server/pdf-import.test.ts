@@ -1,17 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ImageSourceType, UniverInstanceType } from "@univerjs/core";
+import { readConfig } from "@open-workspace/server-core/config";
 import { configureExchange, ExchangeFormat, exportToBuffer } from "@univerjs-pro/exchange-node";
 import "@univerjs-pro/exchange-node/pdf";
-import { readConfig } from "@open-workspace/server-core/config";
+import { ImageSourceType, UniverInstanceType } from "@univerjs/core";
 import { importPdfForFile, inlinePdfStreamsToParts } from "./pdf-import.ts";
 
 /** Builds a minimal valid 1-page PDF containing a 2x2 RGB bitmap XObject (like a scanned PDF). */
 function buildImagePdf(): Uint8Array {
-  const imageBytes = Buffer.from([
-    255, 0, 0, 0, 0, 255,
-    0, 0, 255, 255, 0, 0,
-  ]);
+  const imageBytes = Buffer.from([255, 0, 0, 0, 0, 255, 0, 0, 255, 255, 0, 0]);
   const contentStream = "q 200 0 0 200 100 400 cm /Im0 Do Q\n";
   const objects = [
     "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
@@ -90,7 +87,10 @@ describe("PDF import with Drive file parts", () => {
   });
 
   it("externalizes inline-base64 PDF streams and binds images, rasters, and fonts", async () => {
-    const pngBytes = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+    const pngBytes = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+      "base64",
+    );
     const fontBytes = Buffer.from("OTTO0001");
     const snapshot: Record<string, unknown> = {
       schema: "univer-pdf-unit",
@@ -101,9 +101,24 @@ describe("PDF import with Drive file parts", () => {
           images: { "img-1": { id: "img-1", decodedAssetId: "stream-img-1" } },
           fonts: { "font-1": { id: "font-1", fontFileStreamAssetId: "stream-font-1" } },
           streams: {
-            "stream-img-1": { id: "stream-img-1", storage: "inline-base64", mimeType: "image/png", value: pngBytes.toString("base64") },
-            "raster-1": { id: "raster-1", storage: "inline-base64", mimeType: "image/png", value: pngBytes.toString("base64") },
-            "stream-font-1": { id: "stream-font-1", storage: "inline-base64", mimeType: "font/otf", value: fontBytes.toString("base64") },
+            "stream-img-1": {
+              id: "stream-img-1",
+              storage: "inline-base64",
+              mimeType: "image/png",
+              value: pngBytes.toString("base64"),
+            },
+            "raster-1": {
+              id: "raster-1",
+              storage: "inline-base64",
+              mimeType: "image/png",
+              value: pngBytes.toString("base64"),
+            },
+            "stream-font-1": {
+              id: "stream-font-1",
+              storage: "inline-base64",
+              mimeType: "font/otf",
+              value: fontBytes.toString("base64"),
+            },
           },
         },
       },
@@ -111,7 +126,10 @@ describe("PDF import with Drive file parts", () => {
     let seq = 0;
     const moved = await inlinePdfStreamsToParts(snapshot, async () => `part-${++seq}`);
     assert.equal(moved, 3);
-    const bindings = snapshot.resourceBindings as Record<string, { kind: string; source: string; imageSourceType: string }>;
+    const bindings = snapshot.resourceBindings as Record<
+      string,
+      { kind: string; source: string; imageSourceType: string }
+    >;
     assert.equal(bindings["img-1"]?.kind, "universer-resource");
     assert.equal(bindings["img-1"]?.source, "part-1");
     assert.equal(bindings["page-1"]?.source, "part-2");

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { contentLanguage, indexText, searchQuery, searchRules, type AliasProvider, type IndexedText } from "./search.ts";
+import {
+  contentLanguage,
+  indexText,
+  searchQuery,
+  searchRules,
+  type AliasProvider,
+  type IndexedText,
+} from "./search.ts";
 
 /*
  * Search per content language (G5; GLB-048; GAT-26): the original text is kept, each language cuts and folds by
@@ -8,7 +15,8 @@ import { contentLanguage, indexText, searchQuery, searchRules, type AliasProvide
  */
 
 /** Whether a question finds a name, searched in the name's own language as a reader of `preferred` would. */
-const finds = (question: string, name: string, preferred = "en-US") => Boolean(searchQuery(question).match([indexText("name", name, contentLanguage(name, preferred))]));
+const finds = (question: string, name: string, preferred = "en-US") =>
+  Boolean(searchQuery(question).match([indexText("name", name, contentLanguage(name, preferred))]));
 
 test("GAT-26: the original text is kept, and only a derived index is folded", () => {
   const original = "Résumé FINAL_v2.docx";
@@ -107,13 +115,23 @@ test("GAT-26: a short text's language follows its script, and the reader's langu
 
 test("GAT-26: an alias is a derived entry of its own, named as one, and never replaces the original", () => {
   // A stand-in for a deployment's table of readings: two names and how they are read in Latin letters.
-  const readings: AliasProvider = (value) => ({ "季度报告": ["jidu baogao"], "東京の地図": ["toukyou no chizu"] })[value] ?? [];
+  const readings: AliasProvider = (value) =>
+    ({ 季度报告: ["jidu baogao"], 東京の地図: ["toukyou no chizu"] })[value] ?? [];
   const entriesOf = (name: string, preferred: string): IndexedText[] => {
     const language = contentLanguage(name, preferred);
-    return [indexText("name", name, language), ...readings(name, language).map((alias) => indexText("alias", alias, "und"))];
+    return [
+      indexText("name", name, language),
+      ...readings(name, language).map((alias) => indexText("alias", alias, "und")),
+    ];
   };
   const report = entriesOf("季度报告", "zh-CN");
-  assert.deepEqual(report.map(({ field, original }) => [field, original]), [["name", "季度报告"], ["alias", "jidu baogao"]]);
+  assert.deepEqual(
+    report.map(({ field, original }) => [field, original]),
+    [
+      ["name", "季度报告"],
+      ["alias", "jidu baogao"],
+    ],
+  );
   const byReading = searchQuery("baogao").match(report);
   assert.equal(byReading?.field, "alias");
   assert.equal(byReading?.original, "jidu baogao");

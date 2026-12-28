@@ -8,7 +8,7 @@ const batchSize = 3;
 
 function deadline(root: ChatMessage) {
   const reply = root.replies?.latestReply;
-  return Math.min(root.expiresAt ?? Infinity, reply?.state === "available" ? reply.expiresAt ?? Infinity : Infinity);
+  return Math.min(root.expiresAt ?? Infinity, reply?.state === "available" ? (reply.expiresAt ?? Infinity) : Infinity);
 }
 
 // A feed delta replaces just the affected conversation. Keep only pages authorized for the same view.
@@ -41,9 +41,12 @@ export function useHomeThreads(conversations: ConversationView[] | undefined) {
       }
       const kept = new Map(results);
       for (const [view, threads] of kept) {
-        if (!threads.some(root => deadline(root) <= now)) continue;
+        if (!threads.some((root) => deadline(root) <= now)) continue;
         requests.current.delete(view);
-        kept.set(view, threads.filter(root => deadline(root) > now));
+        kept.set(
+          view,
+          threads.filter((root) => deadline(root) > now),
+        );
       }
       setResults(kept);
       setCutoff(now);
@@ -59,7 +62,7 @@ export function useHomeThreads(conversations: ConversationView[] | undefined) {
   }, [conversations, results, cutoff]);
 
   useEffect(() => {
-    const rooms = conversations?.filter(view => view.hasThreads) ?? [];
+    const rooms = conversations?.filter((view) => view.hasThreads) ?? [];
     let live = true;
     let problem = "";
     let remaining = false;
@@ -71,9 +74,15 @@ export function useHomeThreads(conversations: ConversationView[] | undefined) {
       let before: number | undefined;
       // Keep the same depth when opening an older topic advances this room's read marker.
       for (let index = 0; live && index < depth; index++) {
-        const pending = pages.get(before) ?? chatApi.threads({
-          conversation: view.id, followedOnly: view.muted, includeLatestReply: true, before, limit: pageSize,
-        });
+        const pending =
+          pages.get(before) ??
+          chatApi.threads({
+            conversation: view.id,
+            followedOnly: view.muted,
+            includeLatestReply: true,
+            before,
+            limit: pageSize,
+          });
         pages.set(before, pending);
         try {
           const page = await pending;
@@ -103,17 +112,19 @@ export function useHomeThreads(conversations: ConversationView[] | undefined) {
       }
     }
     void load();
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [conversations, depth, cutoff]);
 
   useEffect(() => {
     const target = more.current;
     if (!target || !hasMore || loading || error || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) setDepth(value => value + 1);
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setDepth((value) => value + 1);
     });
     observer.observe(target);
     return () => observer.disconnect();
   }, [hasMore, loading, results, error]);
-  return { results, error, loading, more, hasMore, loadMore: () => setDepth(value => value + 1) };
+  return { results, error, loading, more, hasMore, loadMore: () => setDepth((value) => value + 1) };
 }

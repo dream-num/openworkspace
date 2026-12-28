@@ -4,11 +4,7 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
-import {
-  collaborationAuthorId,
-  parseDelegatedAuthorId,
-  peopleOf,
-} from "./people.ts";
+import { collaborationAuthorId, parseDelegatedAuthorId, peopleOf } from "./people.ts";
 
 const directory = {
   async people(_workspace: string, ids: string[]) {
@@ -17,7 +13,9 @@ const directory = {
 } as unknown as Memberships;
 const asked: string[][] = [];
 const serviceAccounts: ServiceAccounts = {
-  async of() { return undefined; },
+  async of() {
+    return undefined;
+  },
   async people(workspace, ids) {
     asked.push(ids);
     return workspace === "acme" ? ids.filter((id) => id === "sa-1").map((id) => ({ id, name: "Invoices import" })) : [];
@@ -87,6 +85,8 @@ test("the editors name service accounts, personal Workspace Agents, and delegate
     "agent-mochi",
   );
   // Without optional ports, people are named as before.
-  assert.deepEqual(await peopleOf(directory, undefined)("acme", ["ada", "sa-1"]), [{ id: "ada", name: "Ada", email: "ada@example.com" }]);
+  assert.deepEqual(await peopleOf(directory, undefined)("acme", ["ada", "sa-1"]), [
+    { id: "ada", name: "Ada", email: "ada@example.com" },
+  ]);
   assert.deepEqual(await people("acme", []), []);
 });

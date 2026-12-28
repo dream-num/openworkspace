@@ -1,7 +1,7 @@
-import type { CSSProperties } from "react";
 import type { MiniatureProps } from "@open-workspace/client-core/apps";
-import { PlainMiniature } from "@open-workspace/client-core/Miniature";
 import { useLocale } from "@open-workspace/client-core/i18n";
+import { PlainMiniature } from "@open-workspace/client-core/Miniature";
+import type { CSSProperties } from "react";
 import { starterCovers } from "./starter-covers";
 import { localTemplate, templateStyles } from "./templates";
 
@@ -16,7 +16,8 @@ type Cell = string | number;
  */
 function display(rows: Cell[][], cell: Cell, depth = 0): Cell {
   if (typeof cell !== "string" || !cell.startsWith("=") || depth > 8) return cell;
-  const at = (column: string, row: string) => display(rows, rows[Number(row) - 1]?.[column.charCodeAt(0) - 65] ?? "", depth + 1);
+  const at = (column: string, row: string) =>
+    display(rows, rows[Number(row) - 1]?.[column.charCodeAt(0) - 65] ?? "", depth + 1);
   const number = (column: string, row: string) => Number(at(column, row)) || 0;
   const range = (column: string, from: string, to: string) =>
     Array.from({ length: Number(to) - Number(from) + 1 }, (_, index) => at(column, String(Number(from) + index)));
@@ -40,39 +41,72 @@ export function Thumbnail({ kind, templateId, preview }: MiniatureProps) {
   const template = localTemplate(templateId, locale);
   if (preview === undefined && template?.kind === kind && Object.hasOwn(starterCovers, template.id)) {
     const cover = starterCovers[template.id];
-    return <img src={cover} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }}/>;
+    return <img src={cover} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
   }
   const colors = template && templateStyles[template.style];
-  const style = colors && { "--accent": colors.accent, "--tint": colors.tint } as CSSProperties;
+  const style = colors && ({ "--accent": colors.accent, "--tint": colors.tint } as CSSProperties);
 
   if (kind === "doc" || kind === "smartdoc") {
-    const [title, ...lines] = preview !== undefined ? preview.split("\n") : template?.lines ?? [];
-    return <span className="ph-thumb" style={style} aria-hidden><span className="ph-thumb-doc">
-      {title && <strong>{title}</strong>}
-      {lines.slice(0, 12).map((line, index) => isHeading(line) ? <b key={index}>{line}</b> : <span key={index}>{line}</span>)}
-    </span></span>;
+    const [title, ...lines] = preview !== undefined ? preview.split("\n") : (template?.lines ?? []);
+    return (
+      <span className="ph-thumb" style={style} aria-hidden>
+        <span className="ph-thumb-doc">
+          {title && <strong>{title}</strong>}
+          {lines
+            .slice(0, 12)
+            .map((line, index) => (isHeading(line) ? <b key={index}>{line}</b> : <span key={index}>{line}</span>))}
+        </span>
+      </span>
+    );
   }
   if (kind === "sheet") {
-    const rows: Cell[][] = preview ? preview.split("\n").map((line) => line.split("\t")) : template?.rows ?? [];
+    const rows: Cell[][] = preview ? preview.split("\n").map((line) => line.split("\t")) : (template?.rows ?? []);
     const columns = Math.max(5, ...rows.map((row) => row.length));
     // Empty rows continue the grid to the bottom edge, as a spreadsheet does.
-    const grid = Array.from({ length: 24 }, (_, row) => Array.from({ length: columns }, (_, column) => rows[row]?.[column] ?? ""));
-    return <span className="ph-thumb" style={style} aria-hidden><table className={`ph-thumb-sheet ${template ? "styled" : ""}`}><tbody>
-      {grid.map((row, index) => <tr key={index}>{row.slice(0, 6).map((cell, column) =>
-        <td key={column}>{display(rows, cell)}</td>)}</tr>)}
-    </tbody></table></span>;
+    const grid = Array.from({ length: 24 }, (_, row) =>
+      Array.from({ length: columns }, (_, column) => rows[row]?.[column] ?? ""),
+    );
+    return (
+      <span className="ph-thumb" style={style} aria-hidden>
+        <table className={`ph-thumb-sheet ${template ? "styled" : ""}`}>
+          <tbody>
+            {grid.map((row, index) => (
+              <tr key={index}>
+                {row.slice(0, 6).map((cell, column) => (
+                  <td key={column}>{display(rows, cell)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </span>
+    );
   }
   if (kind === "slide") {
-    const [title, subtitle] = preview ? preview.split("\n") : [template?.slides?.[0]?.title, template?.slides?.[0]?.subtitle];
-    return <span className="ph-thumb" style={style} aria-hidden><span className={`ph-thumb-slide ${template ? "styled" : ""}`}>
-      {title && <strong>{title}</strong>}
-      {subtitle && <span>{subtitle}</span>}
-    </span></span>;
+    const [title, subtitle] = preview
+      ? preview.split("\n")
+      : [template?.slides?.[0]?.title, template?.slides?.[0]?.subtitle];
+    return (
+      <span className="ph-thumb" style={style} aria-hidden>
+        <span className={`ph-thumb-slide ${template ? "styled" : ""}`}>
+          {title && <strong>{title}</strong>}
+          {subtitle && <span>{subtitle}</span>}
+        </span>
+      </span>
+    );
   }
   // A Smart Table saves the names of its tables; they sit as tabs under the glyph. Whiteboards and PDFs save no
   // content preview yet.
   const names = kind === "base" && preview ? preview.split("\n").filter(Boolean).slice(0, 3) : [];
-  return <PlainMiniature kind={kind}>
-    {names.length > 0 && <span className="ph-thumb-tabs">{names.map((name, index) => <i key={index}>{name}</i>)}</span>}
-  </PlainMiniature>;
+  return (
+    <PlainMiniature kind={kind}>
+      {names.length > 0 && (
+        <span className="ph-thumb-tabs">
+          {names.map((name, index) => (
+            <i key={index}>{name}</i>
+          ))}
+        </span>
+      )}
+    </PlainMiniature>
+  );
 }

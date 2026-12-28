@@ -13,9 +13,9 @@ import { fileURLToPath } from "node:url";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ClusterView, NodeView } from "@open-workspace/core/cluster";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { readConfig } from "@open-workspace/server-core/config";
 import { memoryCluster } from "@open-workspace/server-core/cluster/repository";
 import { nodeRecord } from "@open-workspace/server-core/cluster/testing";
+import { readConfig } from "@open-workspace/server-core/config";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
 import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
 import { joinCluster, runCluster, upgradeMember } from "./cluster-cli.ts";
@@ -47,8 +47,19 @@ const runs = new Map<number, number>();
  * process for a while, one call at a time, as a machine at its capacity would.
  */
 const definition = (id: string, description: string): CapabilityDefinition => ({
-  acts: [{ act: "edit", resource: "test.fixture" }], id, version: 1, module: "upgradefixture", kind: "command", effect: "write", idempotent: true, execution: "inline", channels: ["http", "mcp", "cli"],
-  leftOut: { automation: "A fixture of the tests of upgrades." }, openWorld: false, requires: { scopes: ["write"] }, description,
+  acts: [{ act: "edit", resource: "test.fixture" }],
+  id,
+  version: 1,
+  module: "upgradefixture",
+  kind: "command",
+  effect: "write",
+  idempotent: true,
+  execution: "inline",
+  channels: ["http", "mcp", "cli"],
+  leftOut: { automation: "A fixture of the tests of upgrades." },
+  openWorld: false,
+  requires: { scopes: ["write"] },
+  description,
   input: { type: "object", properties: { n: { type: "integer" } }, required: ["n"], additionalProperties: false },
   output: { type: "object", properties: { task: { type: "string" }, n: { type: "integer" } } },
 });
@@ -56,9 +67,18 @@ const fixture: ServerModule = {
   manifest: { id: "upgradefixture", version: "0.0.0", platform: PLATFORM_API, testing: true, requires: [TASKS] },
   start(_context, services) {
     const tasks = services.get(TASKS);
-    tasks.defineQueue({ name: "upgradefixture", concurrency: 4, timeoutMs: 60_000, maxWaiting: 10_000, maxWaitingPerOrganization: 10_000, organizationShare: 1 });
+    tasks.defineQueue({
+      name: "upgradefixture",
+      concurrency: 4,
+      timeoutMs: 60_000,
+      maxWaiting: 10_000,
+      maxWaitingPerOrganization: 10_000,
+      organizationShare: 1,
+    });
     tasks.define({
-      kind: "upgradefixture.work.run", queue: "upgradefixture", description: "Counts that it ran, for the tests of upgrades.",
+      kind: "upgradefixture.work.run",
+      queue: "upgradefixture",
+      description: "Counts that it ran, for the tests of upgrades.",
       async run(input: { n: number }) {
         await wait(60);
         runs.set(input.n, (runs.get(input.n) ?? 0) + 1);
@@ -67,18 +87,33 @@ const fixture: ServerModule = {
     });
     let busy = Promise.resolve();
     return {
-      capabilities: [{
-        definition: definition("upgradefixture.work.start", "Queues a task that counts that it ran, for the tests of upgrades. Answers the task's id."),
-        run: async (input, context) => ({ task: (await tasks.enqueue("upgradefixture.work.run", input, context, { idempotencyKey: `work-${(input as { n: number }).n}` })).id }),
-      }, {
-        definition: definition("upgradefixture.work.hold", "Holds this process for one call at a time, as a machine at its capacity would, for the tests of scale."),
-        run: (input) => {
-          // Keep the simulated API work slower than the shared test database even on a busy runner.
-          const turn = busy.then(() => wait(300));
-          busy = turn;
-          return turn.then(() => ({ n: (input as { n: number }).n }));
+      capabilities: [
+        {
+          definition: definition(
+            "upgradefixture.work.start",
+            "Queues a task that counts that it ran, for the tests of upgrades. Answers the task's id.",
+          ),
+          run: async (input, context) => ({
+            task: (
+              await tasks.enqueue("upgradefixture.work.run", input, context, {
+                idempotencyKey: `work-${(input as { n: number }).n}`,
+              })
+            ).id,
+          }),
         },
-      }],
+        {
+          definition: definition(
+            "upgradefixture.work.hold",
+            "Holds this process for one call at a time, as a machine at its capacity would, for the tests of scale.",
+          ),
+          run: (input) => {
+            // Keep the simulated API work slower than the shared test database even on a busy runner.
+            const turn = busy.then(() => wait(300));
+            busy = turn;
+            return turn.then(() => ({ n: (input as { n: number }).n }));
+          },
+        },
+      ],
     };
   },
 };
@@ -90,7 +125,10 @@ let postgres: Awaited<ReturnType<typeof startTestPostgres>> | undefined;
 before(async () => {
   const child = spawn(process.execPath, [standInPath], { stdio: ["ignore", "pipe", "inherit"] });
   const lines = createInterface({ input: child.stdout! });
-  const line = await new Promise<string>((resolve, reject) => { lines.once("line", resolve); child.once("error", reject); });
+  const line = await new Promise<string>((resolve, reject) => {
+    lines.once("line", resolve);
+    child.once("error", reject);
+  });
   lines.close();
   standIn = { url: `http://127.0.0.1:${(JSON.parse(line) as { port: number }).port}`, stop: () => child.kill() };
 });
@@ -109,9 +147,15 @@ test("a machine's turn to be upgraded waits until every other is heard from, ser
 
   // beta stops: its process drains, then leaves no route at all; a worker machine is judged by its heartbeat.
   await repository.serve("b", "pb", [{ role: "api", address: "10.0.0.2:3010" }], "draining", clock, 0);
-  assert.match((await upgradeTurn(repository, "a")).away.map((away) => away.reason).join(" "), /A process of beta is stopping/);
+  assert.match(
+    (await upgradeTurn(repository, "a")).away.map((away) => away.reason).join(" "),
+    /A process of beta is stopping/,
+  );
   await repository.withdraw("b", "pb");
-  assert.match((await upgradeTurn(repository, "a")).away.map((away) => away.reason).join(" "), /beta serves nothing now/);
+  assert.match(
+    (await upgradeTurn(repository, "a")).away.map((away) => away.reason).join(" "),
+    /beta serves nothing now/,
+  );
   clock += 31_000;
   await repository.heartbeat("a", clock, {});
   await repository.heartbeat("b", clock, {});
@@ -128,15 +172,27 @@ test("a machine's turn to be upgraded waits until every other is heard from, ser
 
   // Back: the row says the release, a heartbeat after the restart, and every process ready.
   const since = clock;
-  await assert.rejects(waitUntilBack(repository, "a", NEXT, { since, timeoutMs: 30, everyMs: 5 }), /still says 1\.0\.0, not 99\.0\.0/);
+  await assert.rejects(
+    waitUntilBack(repository, "a", NEXT, { since, timeoutMs: 30, everyMs: 5 }),
+    /still says 1\.0\.0, not 99\.0\.0/,
+  );
   await repository.setNodeRelease("a", { version: NEXT, features: [] });
-  await assert.rejects(waitUntilBack(repository, "a", NEXT, { since: since + 1, timeoutMs: 30, everyMs: 5 }), /not been heard from since it restarted/);
+  await assert.rejects(
+    waitUntilBack(repository, "a", NEXT, { since: since + 1, timeoutMs: 30, everyMs: 5 }),
+    /not been heard from since it restarted/,
+  );
   clock += 1_000;
   await repository.heartbeat("a", clock, {});
   await repository.serve("a", "pa", [{ role: "api", address: "10.0.0.1:3010" }], "draining", clock, 0);
-  await assert.rejects(waitUntilBack(repository, "a", NEXT, { since: since + 1, timeoutMs: 30, everyMs: 5 }), /a process of it is not ready yet/);
+  await assert.rejects(
+    waitUntilBack(repository, "a", NEXT, { since: since + 1, timeoutMs: 30, everyMs: 5 }),
+    /a process of it is not ready yet/,
+  );
   await repository.serve("a", "pa", [{ role: "api", address: "10.0.0.1:3010" }], "ready", clock, 0);
-  assert.deepEqual((await waitUntilBack(repository, "a", NEXT, { since: since + 1, timeoutMs: 30, everyMs: 5 })).ready, 1);
+  assert.deepEqual(
+    (await waitUntilBack(repository, "a", NEXT, { since: since + 1, timeoutMs: 30, everyMs: 5 })).ready,
+    1,
+  );
 });
 
 test("the upgrade's turn is held by one machine at a time: another waits for it, and takes it over once a holder that stopped let it lapse (N7)", async () => {
@@ -146,7 +202,15 @@ test("the upgrade's turn is held by one machine at a time: another waits for it,
   const quick = { leaseMs: 300, renewMs: 50, everyMs: 20 };
   const settled = async (promise: Promise<unknown>, ms: number) => {
     const marker = Symbol("waiting");
-    return await Promise.race([promise.then(() => true, () => true), wait(ms, marker)]) !== marker;
+    return (
+      (await Promise.race([
+        promise.then(
+          () => true,
+          () => true,
+        ),
+        wait(ms, marker),
+      ])) !== marker
+    );
   };
 
   // alpha holds the turn and renews it: beta waits, past twice the lease's length, and is told who it waits for.
@@ -172,8 +236,14 @@ test("the upgrade's turn is held by one machine at a time: another waits for it,
   assert.equal((await repository.lease(UPGRADE_LEASE))?.holder, "b");
 
   // Held and renewed, beta gives alpha no turn; alpha gives up after the time it was given, saying why.
-  await assert.rejects(holdUpgradeTurn(repository, "a", { ...quick, waitMs: 150 }),
-    (error: unknown) => error instanceof Error && /beta is being upgraded and holds the upgrade's turn: machines of a cluster are upgraded one at a time/.test(error.message));
+  await assert.rejects(
+    holdUpgradeTurn(repository, "a", { ...quick, waitMs: 150 }),
+    (error: unknown) =>
+      error instanceof Error &&
+      /beta is being upgraded and holds the upgrade's turn: machines of a cluster are upgraded one at a time/.test(
+        error.message,
+      ),
+  );
 
   // A holder whose renewals stopped for longer than the lease, and whose turn another took, knows it lost it.
   const lost: string[] = [];
@@ -185,23 +255,40 @@ test("the upgrade's turn is held by one machine at a time: another waits for it,
   assert.deepEqual([renewing.held(), lost], [false, ["alpha"]]);
   await renewing.release();
   await takenOver.release();
-  assert.equal((await repository.lease(UPGRADE_LEASE))?.holder, "a", "letting go of a turn it no longer holds leaves the holder's");
+  assert.equal(
+    (await repository.lease(UPGRADE_LEASE))?.holder,
+    "a",
+    "letting go of a turn it no longer holds leaves the holder's",
+  );
 });
 
 /** Asks as a browser at the workspace's address would, through the gateway. */
 function ask(port: number, method: string, path: string, headers: Headers = {}, body?: object) {
   const text = body === undefined ? undefined : JSON.stringify(body);
   return new Promise<{ status: number; body: any }>((resolve) => {
-    const sent = request({
-      host: "127.0.0.1", port, path, method,
-      headers: { host: new URL(PAGE).host, ...headers, ...(text ? { "content-type": "application/json", "content-length": Buffer.byteLength(text) } : {}) },
-    }, (answer) => {
-      const chunks: Buffer[] = [];
-      answer.on("data", (chunk: Buffer) => chunks.push(chunk)).on("end", () => {
-        const raw = Buffer.concat(chunks).toString();
-        resolve({ status: answer.statusCode ?? 0, body: raw.startsWith("{") ? JSON.parse(raw) : raw });
-      }).on("error", () => resolve({ status: 0, body: {} }));
-    });
+    const sent = request(
+      {
+        host: "127.0.0.1",
+        port,
+        path,
+        method,
+        headers: {
+          host: new URL(PAGE).host,
+          ...headers,
+          ...(text ? { "content-type": "application/json", "content-length": Buffer.byteLength(text) } : {}),
+        },
+      },
+      (answer) => {
+        const chunks: Buffer[] = [];
+        answer
+          .on("data", (chunk: Buffer) => chunks.push(chunk))
+          .on("end", () => {
+            const raw = Buffer.concat(chunks).toString();
+            resolve({ status: answer.statusCode ?? 0, body: raw.startsWith("{") ? JSON.parse(raw) : raw });
+          })
+          .on("error", () => resolve({ status: 0, body: {} }));
+      },
+    );
     sent.on("error", () => resolve({ status: 0, body: {} }));
     sent.end(text);
   });
@@ -217,7 +304,9 @@ async function freePort() {
     nextListenerPort = port === listenerPorts.last ? listenerPorts.first : port + 1;
     try {
       await new Promise<void>((resolve, reject) => {
-        const probe = createServer().once("error", reject).listen(port, "127.0.0.1", () => probe.close(() => resolve()));
+        const probe = createServer()
+          .once("error", reject)
+          .listen(port, "127.0.0.1", () => probe.close(() => resolve()));
       });
       return port;
     } catch (error) {
@@ -235,56 +324,131 @@ async function cluster(t: TestContext, modules = MODULES) {
   // Each cluster gets an empty database. PostgreSQL stays up until every member has closed.
   postgres ??= await startTestPostgres();
   const stores = {
-    WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await postgres.database(),
-    WORKSPACE_BUS: await clusterBus(t), WORKSPACE_STORAGE: "s3", WORKSPACE_S3_FORCE_PATH_STYLE: "true", WORKSPACE_S3_ENDPOINT: standIn!.url, WORKSPACE_S3_BUCKET: "workspace", WORKSPACE_S3_PREFIX: `n7-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    WORKSPACE_S3_ACCESS_KEY_ID: "stand-in-key", WORKSPACE_S3_SECRET_ACCESS_KEY: "stand-in-secret",
+    WORKSPACE_DATABASE: "postgres",
+    WORKSPACE_DATABASE_URL: await postgres.database(),
+    WORKSPACE_BUS: await clusterBus(t),
+    WORKSPACE_STORAGE: "s3",
+    WORKSPACE_S3_FORCE_PATH_STYLE: "true",
+    WORKSPACE_S3_ENDPOINT: standIn!.url,
+    WORKSPACE_S3_BUCKET: "workspace",
+    WORKSPACE_S3_PREFIX: `n7-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    WORKSPACE_S3_ACCESS_KEY_ID: "stand-in-key",
+    WORKSPACE_S3_SECRET_ACCESS_KEY: "stand-in-secret",
   };
   const directory = (name: string) => {
     const made = mkdtempSync(join(tmpdir(), `workspace-${name}-`));
     t.after(() => rmSync(made, { recursive: true, force: true }));
     return made;
   };
-  const common = { WORKSPACE_MODULES: modules, WORKSPACE_TESTING: "1", WORKSPACE_WORKER: "", WORKSPACE_DRAIN_SECONDS: "5", WORKSPACE_WORKER_INTERVAL: "100" };
+  const common = {
+    WORKSPACE_MODULES: modules,
+    WORKSPACE_TESTING: "1",
+    WORKSPACE_WORKER: "",
+    WORKSPACE_DRAIN_SECONDS: "5",
+    WORKSPACE_WORKER_INTERVAL: "100",
+  };
   const setup = await accountsServer(t, { ...common, ...stores }, available);
   const firstData = setup.data;
-  const terminal = { out: () => {}, err: () => {}, fetch: (async () => { throw new Error("not used"); }) as typeof fetch };
-  assert.equal(await runCluster(["init", "--address", `127.0.0.1:${await freePort()}`, "--name", "first"], { WORKSPACE_DATA: firstData, WORKSPACE_URL: PAGE, WORKSPACE_AUTH: "oidc", ...stores }, terminal), 0);
+  const terminal = {
+    out: () => {},
+    err: () => {},
+    fetch: (async () => {
+      throw new Error("not used");
+    }) as typeof fetch,
+  };
+  assert.equal(
+    await runCluster(
+      ["init", "--address", `127.0.0.1:${await freePort()}`, "--name", "first"],
+      { WORKSPACE_DATA: firstData, WORKSPACE_URL: PAGE, WORKSPACE_AUTH: "oidc", ...stores },
+      terminal,
+    ),
+    0,
+  );
 
   /** A machine: its row's id, its data directory with its node file, its port, the release it runs and its own settings. */
-  type Machine = { name: string; node: string; data: string; port: number; release: string; variables: Record<string, string>; server: Awaited<ReturnType<typeof accountsServer>> };
+  type Machine = {
+    name: string;
+    node: string;
+    data: string;
+    port: number;
+    release: string;
+    variables: Record<string, string>;
+    server: Awaited<ReturnType<typeof accountsServer>>;
+  };
   const start = async (machine: Omit<Machine, "server">) => {
-    const server = await accountsServer(t, { ...common, ...machine.variables, WORKSPACE_DATA: machine.data, PORT: String(machine.port) }, available, { version: machine.release });
+    const server = await accountsServer(
+      t,
+      { ...common, ...machine.variables, WORKSPACE_DATA: machine.data, PORT: String(machine.port) },
+      available,
+      { version: machine.release },
+    );
     await server.server.app.listen({ port: machine.port, host: "127.0.0.1" });
     return { ...machine, server };
   };
   const firstNode = (await setup.database.cluster.nodes()).find((node) => node.name === "first")!.id;
   // The first machine's stores are in its environment; the others' came with their node file when they joined.
-  const first = await start({ name: "first", node: firstNode, data: firstData, port: await freePort(), release: version, variables: { ...stores, WORKSPACE_ROLES: "api,collab,worker" } });
+  const first = await start({
+    name: "first",
+    node: firstNode,
+    data: firstData,
+    port: await freePort(),
+    release: version,
+    variables: { ...stores, WORKSPACE_ROLES: "api,collab,worker" },
+  });
   await first.server.database.accounts.addAdministrator("olga@example.com", Date.now());
   const olga = await first.server.person("olga", "admin");
   await first.server.database.accounts.claimAdministrator("olga@example.com", "olga");
-  const capability = async <T,>(id: string, input: object): Promise<T> => {
+  const capability = async <T>(id: string, input: object): Promise<T> => {
     const answer = await first.server.capability(id, input, olga);
     assert.equal(answer.status, 200, `${id}: ${JSON.stringify(answer.body)}`);
     return answer.body as T;
   };
   const view = await capability<ClusterView>("workspace.cluster.get", {});
   const fetchOf: typeof fetch = (async (url: string | URL, init?: RequestInit) => {
-    const answer = await first.server.server.app.inject({ method: "POST", url: new URL(url).pathname, payload: init?.body as string, headers: { "content-type": "application/json", host: new URL(PAGE).host } });
+    const answer = await first.server.server.app.inject({
+      method: "POST",
+      url: new URL(url).pathname,
+      payload: init?.body as string,
+      headers: { "content-type": "application/json", host: new URL(PAGE).host },
+    });
     return new Response(answer.body, { status: answer.statusCode });
   }) as typeof fetch;
   const joinAs = async (roles: NodeView["roles"], name: string) => {
     const token = (await capability<{ token: string }>("workspace.cluster.token.create", { roles })).token;
     const data = directory(name);
-    const joined = await joinCluster({ url: PAGE, token, roles, name, address: `127.0.0.1:${await freePort()}`, data, version: view.version, features: view.features }, { fetch: fetchOf });
+    const joined = await joinCluster(
+      {
+        url: PAGE,
+        token,
+        roles,
+        name,
+        address: `127.0.0.1:${await freePort()}`,
+        data,
+        version: view.version,
+        features: view.features,
+      },
+      { fetch: fetchOf },
+    );
     return { name, node: joined.node, data };
   };
-  const machine = async (roles: NodeView["roles"], name: string) => start({ ...await joinAs(roles, name), port: await freePort(), release: version, variables: {} });
+  const machine = async (roles: NodeView["roles"], name: string) =>
+    start({ ...(await joinAs(roles, name)), port: await freePort(), release: version, variables: {} });
 
   const gatewayMachine = await joinAs(["gateway"], "gateway");
-  const gateway = await startGatewayProcess(readConfig({ WORKSPACE_DATA: gatewayMachine.data, PORT: "0", WORKSPACE_DRAIN_SECONDS: "1" }), { error: () => {}, warn: () => {} });
+  const gateway = await startGatewayProcess(
+    readConfig({ WORKSPACE_DATA: gatewayMachine.data, PORT: "0", WORKSPACE_DRAIN_SECONDS: "1" }),
+    { error: () => {}, warn: () => {} },
+  );
   t.after(() => gateway.close());
-  return { first, olga, machine, start, gateway, repository: first.server.database.cluster, database: first.server.database };
+  return {
+    first,
+    olga,
+    machine,
+    start,
+    gateway,
+    repository: first.server.database.cluster,
+    database: first.server.database,
+  };
 }
 
 /** Sends a command until it is answered, as a client that retries does; answers how many tries it took and the last answer. */
@@ -309,16 +473,33 @@ test("a worker leaves tasks queued by a finishing request for the next worker wh
       return fixture.start(context, services);
     },
   };
-  const { server, person, database } = await accountsServer(t, {
-    WORKSPACE_MODULES: MODULES, WORKSPACE_TESTING: "1", WORKSPACE_WORKER: "", WORKSPACE_DRAIN_SECONDS: "0",
-  }, [...installed, observed]);
+  const { server, person, database } = await accountsServer(
+    t,
+    {
+      WORKSPACE_MODULES: MODULES,
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_WORKER: "",
+      WORKSPACE_DRAIN_SECONDS: "0",
+    },
+    [...installed, observed],
+  );
   await person("olga", "admin");
   let taskId = "";
   server.app.addHook("preClose", async () => {
     // The last request commits its work while HTTP is still closing. Force a poll before the next process starts.
-    taskId = (await tasks.enqueue("upgradefixture.work.run", { n: -1 }, {
-      workspace: "default", actor: { kind: "person", id: "olga", name: "olga" }, scopes: ["write"], channel: "http", requestId: "last",
-    })).id;
+    taskId = (
+      await tasks.enqueue(
+        "upgradefixture.work.run",
+        { n: -1 },
+        {
+          workspace: "default",
+          actor: { kind: "person", id: "olga", name: "olga" },
+          scopes: ["write"],
+          channel: "http",
+          requestId: "last",
+        },
+      )
+    ).id;
     await tasks.tick();
   });
   await server.app.ready();
@@ -332,20 +513,43 @@ test("postgres: CL-05: every machine upgraded one at a time while people send co
   runs.clear();
   let working = true;
   let work: Promise<void> | undefined;
-  t.after(async () => { working = false; await work; });
+  t.after(async () => {
+    working = false;
+    await work;
+  });
   const { first, olga, machine, start, gateway, repository, database } = await cluster(t);
   const second = await machine(["api", "worker"], "second");
   await gateway.gateway.reload();
-  assert.deepEqual(gateway.gateway.current().api.map((entry) => entry.name).sort(), ["first", "second"]);
+  assert.deepEqual(
+    gateway.gateway
+      .current()
+      .api.map((entry) => entry.name)
+      .sort(),
+    ["first", "second"],
+  );
 
   // A bounded number of distinct commands can await their worker. Keep sending through the gateway even when it is full.
   const sent: { n: number; attempts: number; status: number; task: unknown; reason?: string }[] = [];
   const principals = new Set<string | undefined>();
   let next = 0;
   const send = async (n: number) => {
-    const answered = await untilAnswered(() => ask(gateway.port, "POST", "/workspace-api/capabilities/upgradefixture.work.start", { ...olga, "idempotency-key": `n7-${n}` }, { n }));
+    const answered = await untilAnswered(() =>
+      ask(
+        gateway.port,
+        "POST",
+        "/workspace-api/capabilities/upgradefixture.work.start",
+        { ...olga, "idempotency-key": `n7-${n}` },
+        { n },
+      ),
+    );
     const { status, body } = answered.last;
-    sent.push({ n, attempts: answered.attempts, status, task: body?.task, ...(status !== 200 && { reason: body?.message }) });
+    sent.push({
+      n,
+      attempts: answered.attempts,
+      status,
+      task: body?.task,
+      ...(status !== 200 && { reason: body?.message }),
+    });
     return status === 200;
   };
   work = (async () => {
@@ -369,47 +573,77 @@ test("postgres: CL-05: every machine upgraded one at a time while people send co
   for (const name of ["first", "second"] as const) {
     const current = machines[name];
     const other = machines[name === "first" ? "second" : "first"];
-    const upgraded = await upgradeMember(async () => {
-      await current.server.server.close();
-      // The surviving machine must accept new work and answer its replay while its peer is actually offline.
-      const whileAway = next++;
-      await send(whileAway);
-      await send(whileAway);
-      let installed = false;
-      await assert.rejects(upgradeMember(async () => { installed = true; return NEXT; }, { env: { ...other.variables, WORKSPACE_DATA: other.data }, terminal }),
-        (error: unknown) => error instanceof Error && new RegExp(`one at a time, and ${name} is away`).test(error.message));
-      assert.equal(installed, false, `while ${name} is away, ${other.name} is not upgraded`);
-      machines = { ...machines, [name]: await start({ ...current, release: NEXT }) };
-      return NEXT;
-    }, { env: { ...current.variables, WORKSPACE_DATA: current.data }, terminal, timeoutMs: 20_000, everyMs: 100 });
+    const upgraded = await upgradeMember(
+      async () => {
+        await current.server.server.close();
+        // The surviving machine must accept new work and answer its replay while its peer is actually offline.
+        const whileAway = next++;
+        await send(whileAway);
+        await send(whileAway);
+        let installed = false;
+        await assert.rejects(
+          upgradeMember(
+            async () => {
+              installed = true;
+              return NEXT;
+            },
+            { env: { ...other.variables, WORKSPACE_DATA: other.data }, terminal },
+          ),
+          (error: unknown) =>
+            error instanceof Error && new RegExp(`one at a time, and ${name} is away`).test(error.message),
+        );
+        assert.equal(installed, false, `while ${name} is away, ${other.name} is not upgraded`);
+        machines = { ...machines, [name]: await start({ ...current, release: NEXT }) };
+        return NEXT;
+      },
+      { env: { ...current.variables, WORKSPACE_DATA: current.data }, terminal, timeoutMs: 20_000, everyMs: 100 },
+    );
     assert.deepEqual(upgraded, { release: NEXT, member: true });
     assert.equal((await repository.node(current.node))?.version, NEXT);
     const cluster = await database.cluster.cluster();
-    assert.equal(cluster?.version, name === "first" ? version : NEXT, name === "first" ? "the cluster stays while another runs the release before" : "the last machine carries the cluster");
+    assert.equal(
+      cluster?.version,
+      name === "first" ? version : NEXT,
+      name === "first"
+        ? "the cluster stays while another runs the release before"
+        : "the last machine carries the cluster",
+    );
     await gateway.gateway.reload();
     const target = next + 10;
     const until = Date.now() + 20_000;
     while (next < target && Date.now() < until) await wait(20);
     assert.ok(next >= target, `work continued after ${name} returned`);
   }
-  assert.ok(said.some((line) => /first is back in the cluster with 99\.0\.0, serving from 1 process/.test(line)), said.join("\n"));
-  assert.deepEqual((await repository.nodes()).filter((node) => node.state === "active" && node.roles.includes("api")).map((node) => node.version), [NEXT, NEXT]);
+  assert.ok(
+    said.some((line) => /first is back in the cluster with 99\.0\.0, serving from 1 process/.test(line)),
+    said.join("\n"),
+  );
+  assert.deepEqual(
+    (await repository.nodes())
+      .filter((node) => node.state === "active" && node.roles.includes("api"))
+      .map((node) => node.version),
+    [NEXT, NEXT],
+  );
 
   working = false;
   await work;
   // Nothing lost: every command answered; nothing done twice: each task ran once, however often its command was sent.
   assert.ok(next > 20, `people kept working: ${next} distinct commands`);
-  assert.deepEqual(sent.filter((entry) => entry.status !== 200), [], "every command was answered, retried where it had to be");
+  assert.deepEqual(
+    sent.filter((entry) => entry.status !== 200),
+    [],
+    "every command was answered, retried where it had to be",
+  );
   const deadline = Date.now() + 20_000;
   const records = () => database.work.tasks.list({ workspace: "default", queue: "upgradefixture", limit: next + 1 });
   let tasks = await records();
-  while (tasks.some(task => task.state !== "done") && Date.now() < deadline) {
+  while (tasks.some((task) => task.state !== "done") && Date.now() < deadline) {
     await wait(100);
     tasks = await records();
   }
   assert.equal(tasks.length, next, "one stored task per distinct command, however often it was sent");
   assert.equal(runs.size, next, "only the submitted commands ran");
-  const byId = new Map(tasks.map(task => [task.id, task]));
+  const byId = new Map(tasks.map((task) => [task.id, task]));
   for (const { n, task: id } of sent) {
     assert.equal(runs.get(n), 1, `command ${n} ran exactly once`);
     assert.ok(typeof id === "string", `command ${n} returned a task id`);
@@ -418,36 +652,64 @@ test("postgres: CL-05: every machine upgraded one at a time while people send co
     assert.deepEqual(task.output, { n }, `every receipt for command ${n} resolves to its result`);
   }
   assert.deepEqual([...principals], ["olga"], "signed in all along");
-  t.diagnostic(`${next} distinct commands in ${sent.length} submissions; ${sent.filter((entry) => entry.attempts > 1).length} needed more than one try`);
+  t.diagnostic(
+    `${next} distinct commands in ${sent.length} submissions; ${sent.filter((entry) => entry.attempts > 1).length} needed more than one try`,
+  );
 });
 
 test("postgres: the responsible person approves pending mail through the gateway after its first API node stops", async (t) => {
   const { firstDayInbox } = await import(new URL("../../../tests/support/first-day-inbox.ts", import.meta.url).href);
   const inbox = await firstDayInbox();
   t.after(() => inbox.stop());
-  const { first, olga, machine, gateway } = await cluster(t, "organization,authorization,admin,files,drive,automation,mail,notifications");
+  const { first, olga, machine, gateway } = await cluster(
+    t,
+    "organization,authorization,admin,files,drive,automation,mail,notifications",
+  );
   const reviewer = await first.server.person("bob", "member");
-  const call = (id: string, input: object, who: Headers) => ask(gateway.port, "POST", "/workspace-api/capabilities/" + id, who, input);
+  const call = (id: string, input: object, who: Headers) =>
+    ask(gateway.port, "POST", "/workspace-api/capabilities/" + id, who, input);
   async function ok(id: string, input: object, who = olga) {
     const answer = await call(id, input, who);
     assert.equal(answer.status, 200, id + ": " + JSON.stringify(answer.body));
     return answer.body;
   }
-  for (const [name, value] of [["mode", "test"], ["url", inbox.url], ["secret", inbox.secret]]) {
+  for (const [name, value] of [
+    ["mode", "test"],
+    ["url", inbox.url],
+    ["secret", inbox.secret],
+  ]) {
     await ok("admin.setting.change", { key: "mail.native." + name, value, expectedVersion: 0 });
   }
-  const { account } = await ok("identity.serviceaccount.create", { name: "Operations", responsible: "bob", purpose: "Send reviewed reports" });
-  const message = { mailbox: "alice@openworkspace.test", to: ["bob@openworkspace.test"], subject: "Weekly report", text: "The approved report." };
+  const { account } = await ok("identity.serviceaccount.create", {
+    name: "Operations",
+    responsible: "bob",
+    purpose: "Send reviewed reports",
+  });
+  const message = {
+    mailbox: "alice@openworkspace.test",
+    to: ["bob@openworkspace.test"],
+    subject: "Weekly report",
+    text: "The approved report.",
+  };
   await ok("mail.admin.binding.set", { serviceAccount: account.id, address: message.mailbox, bound: true });
   await ok("mail.admin.binding.set", { user: "bob", address: message.to[0], bound: true });
-  const flow = await ok("automation.flow.create", { definition: {
-    document: { dsl: "1.0.0", namespace: "default", name: "weekly-report", version: "1.0.0" },
-    do: [{ send: { call: "mail.message.send:1@default", with: message } }],
-  } });
-  await ok("automation.flow.turnon", { id: flow.id, revision: flow.draftRevision, serviceAccount: account.id, taskOwner: "bob" });
+  const flow = await ok("automation.flow.create", {
+    definition: {
+      document: { dsl: "1.0.0", namespace: "default", name: "weekly-report", version: "1.0.0" },
+      do: [{ send: { call: "mail.message.send:1@default", with: message } }],
+    },
+  });
+  await ok("automation.flow.turnon", {
+    id: flow.id,
+    revision: flow.draftRevision,
+    serviceAccount: account.id,
+    taskOwner: "bob",
+  });
   const { run } = await ok("automation.flow.run", { id: flow.id, mode: "live" });
   const view = () => ok("automation.run.get", { id: run });
-  const received = async () => (await ok("mail.message.search", { mailbox: message.to[0], folder: "inbox", subject: message.subject }, reviewer)).messages;
+  const received = async () =>
+    (await ok("mail.message.search", { mailbox: message.to[0], folder: "inbox", subject: message.subject }, reviewer))
+      .messages;
   await t.waitFor(async () => assert.equal((await view()).state, "waiting"), { timeout: 20_000 });
   const request = (await view()).steps[0].awaiting.request;
   assert.deepEqual((await ok("workspace.request.get", { id: request }, reviewer)).shown.recipients, message.to);
@@ -455,7 +717,13 @@ test("postgres: the responsible person approves pending mail through the gateway
 
   await machine(["api", "worker"], "second");
   await gateway.gateway.reload();
-  assert.deepEqual(gateway.gateway.current().api.map(entry => entry.name).sort(), ["first", "second"]);
+  assert.deepEqual(
+    gateway.gateway
+      .current()
+      .api.map((entry) => entry.name)
+      .sort(),
+    ["first", "second"],
+  );
   await first.server.server.close();
 
   assert.equal((await ask(gateway.port, "GET", "/workspace-api/session", reviewer)).body.principal.user.id, "bob");
@@ -468,7 +736,10 @@ test("postgres: the responsible person approves pending mail through the gateway
   await t.waitFor(async () => assert.equal((await received()).length, 1), { timeout: 10_000 });
   const [delivered] = await received();
   const thread = await ok("mail.thread.get", { mailbox: message.to[0], message: delivered.id }, reviewer);
-  assert.deepEqual([delivered.from, thread.messages[0].to, thread.messages[0].text.trim()], [message.mailbox, message.to, message.text]);
+  assert.deepEqual(
+    [delivered.from, thread.messages[0].to, thread.messages[0].text.trim()],
+    [message.mailbox, message.to, message.text],
+  );
   assert.equal((await ok("workspace.request.get", { id: request }, reviewer)).decidedBy.id, "bob");
 });
 
@@ -477,7 +748,13 @@ test("postgres: CL-09: api machines go from two to four under load: throughput r
   // The first machine and one more are the two api machines; two more join under load.
   const machines = [await machine(["api"], "api-2")];
   await gateway.gateway.reload();
-  assert.deepEqual(gateway.gateway.current().api.map((entry) => entry.name).sort(), ["api-2", "first"]);
+  assert.deepEqual(
+    gateway.gateway
+      .current()
+      .api.map((entry) => entry.name)
+      .sort(),
+    ["api-2", "first"],
+  );
 
   /** Twelve people sending at once for `ms`: how many calls were answered, and by whom, as each is signed in. */
   const load = async (ms: number) => {
@@ -485,13 +762,17 @@ test("postgres: CL-09: api machines go from two to four under load: throughput r
     const statuses: number[] = [];
     let n = 0;
     let answered = 0;
-    await Promise.all(Array.from({ length: 12 }, async () => {
-      while (Date.now() < until) {
-        const answer = await ask(gateway.port, "POST", "/workspace-api/capabilities/upgradefixture.work.hold", olga, { n: n++ });
-        statuses.push(answer.status);
-        if (Date.now() <= until && answer.status === 200) answered++;
-      }
-    }));
+    await Promise.all(
+      Array.from({ length: 12 }, async () => {
+        while (Date.now() < until) {
+          const answer = await ask(gateway.port, "POST", "/workspace-api/capabilities/upgradefixture.work.hold", olga, {
+            n: n++,
+          });
+          statuses.push(answer.status);
+          if (Date.now() <= until && answer.status === 200) answered++;
+        }
+      }),
+    );
     return { answered, statuses };
   };
   const two = await load(4_500);
@@ -501,9 +782,16 @@ test("postgres: CL-09: api machines go from two to four under load: throughput r
   assert.equal(gateway.gateway.current().api.length, 4);
   const four = await load(4_500);
   t.diagnostic(`answered in 4.5 s: ${two.answered} with two api machines, ${four.answered} with four`);
-  assert.deepEqual([...new Set([...two.statuses, ...four.statuses])], [200], "every call was answered, as someone signed in");
+  assert.deepEqual(
+    [...new Set([...two.statuses, ...four.statuses])],
+    [200],
+    "every call was answered, as someone signed in",
+  );
   assert.ok(two.answered > 0, "two machines answered requests during the measurement");
-  assert.ok(four.answered >= two.answered * 1.5, `throughput rises: ${two.answered} with two, ${four.answered} with four`);
+  assert.ok(
+    four.answered >= two.answered * 1.5,
+    `throughput rises: ${two.answered} with two, ${four.answered} with four`,
+  );
   const session = await ask(gateway.port, "GET", "/workspace-api/session", olga);
   assert.equal(session.body.principal?.user?.id, "olga", "still signed in");
 });

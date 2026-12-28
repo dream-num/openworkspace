@@ -1,11 +1,20 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
-import type { FastifyInstance } from "fastify";
 import {
-  MAX_LAYERS, MAX_PIXELS, MAX_SIDE, PICTURE_ORDER, PICTURE_SOURCE_SIZE, pictureRoutes, sniffed,
-  type PictureOrder, type PictureRefusal, type PictureServiceRefusal, type PictureServiceStatus,
+  MAX_LAYERS,
+  MAX_PIXELS,
+  MAX_SIDE,
+  PICTURE_ORDER,
+  PICTURE_SOURCE_SIZE,
+  pictureRoutes,
+  sniffed,
+  type PictureOrder,
+  type PictureRefusal,
+  type PictureServiceRefusal,
+  type PictureServiceStatus,
 } from "@open-workspace/media-contracts/pictures";
+import type { FastifyInstance } from "fastify";
 import { heicAsPng, type HeicDecoder } from "./heic.ts";
 import { heldBy, limited } from "./limited.ts";
 
@@ -34,9 +43,17 @@ export interface PictureLimits {
   waiting: number;
 }
 /** The limits, and the HEIC reader this service's operator installed, if any (heic.ts). */
-export interface PictureOptions extends PictureLimits { heic?: HeicDecoder }
+export interface PictureOptions extends PictureLimits {
+  heic?: HeicDecoder;
+}
 export const defaultPictureLimits: PictureLimits = {
-  maxBytes: 100 * 1024 * 1024, maxSide: MAX_SIDE, maxPixels: MAX_PIXELS, timeoutMs: 120_000, maxMemoryBytes: 2 * 1024 * 1024 * 1024, concurrency: 2, waiting: 8,
+  maxBytes: 100 * 1024 * 1024,
+  maxSide: MAX_SIDE,
+  maxPixels: MAX_PIXELS,
+  timeoutMs: 120_000,
+  maxMemoryBytes: 2 * 1024 * 1024 * 1024,
+  concurrency: 2,
+  waiting: 8,
 };
 
 /** The limits a deployment sets, over the defaults. A value that is not a whole number above zero stops the service with its name. */
@@ -63,12 +80,21 @@ export function pictureLimitsFrom(env: NodeJS.ProcessEnv): PictureLimits {
 const REFUSALS: PictureRefusal[] = ["type", "heic", "animated", "pages", "large", "decode", "time", "memory"];
 export class PictureRefused extends Error {
   readonly reason: PictureRefusal;
-  constructor(reason: PictureRefusal) { super(reason); this.reason = reason; }
+  constructor(reason: PictureRefusal) {
+    super(reason);
+    this.reason = reason;
+  }
 }
 
 /** Draws one picture in a process of its own. Refused with the reason, ended when a limit is passed or `signal` aborts. */
-export async function drawPicture(bytes: Uint8Array, order: PictureOrder, options: PictureOptions, signal?: AbortSignal) {
-  const { heic, maxSide, maxPixels, maxMemoryBytes } = options, until = Date.now() + options.timeoutMs;
+export async function drawPicture(
+  bytes: Uint8Array,
+  order: PictureOrder,
+  options: PictureOptions,
+  signal?: AbortSignal,
+) {
+  const { heic, maxSide, maxPixels, maxMemoryBytes } = options,
+    until = Date.now() + options.timeoutMs;
   let given = bytes;
   if (sniffed(bytes) === "image/heic") {
     // A HEIC is read once, when its image file is made, and nothing is laid over it then.
@@ -79,13 +105,21 @@ export async function drawPicture(bytes: Uint8Array, order: PictureOrder, option
     given = read;
   }
   const job = JSON.stringify({ order, maxSide, maxPixels, turned: given !== bytes && heic?.turns });
-  const child = spawn(process.execPath, [
-    "--experimental-strip-types", "--no-warnings", `--max-old-space-size=${Math.ceil(maxMemoryBytes / 1048576)}`,
-    join(import.meta.dirname, "picture-draw.ts"), job,
-  ], { env: {}, stdio: ["pipe", "ignore", "ignore", "pipe"] });
+  const child = spawn(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      "--no-warnings",
+      `--max-old-space-size=${Math.ceil(maxMemoryBytes / 1048576)}`,
+      join(import.meta.dirname, "picture-draw.ts"),
+      job,
+    ],
+    { env: {}, stdio: ["pipe", "ignore", "ignore", "pipe"] },
+  );
   // The result comes on a pipe of its own, since a library may write to standard output. It is no longer than a
   // picture of these limits can be without any compression: what goes on beyond that is no picture.
-  const chunks: Buffer[] = [], most = maxPixels * 4 + maxSide + 1024 * 1024;
+  const chunks: Buffer[] = [],
+    most = maxPixels * 4 + maxSide + 1024 * 1024;
   let length = 0;
   (child.stdio[3] as Readable).on("data", (chunk: Buffer) => {
     length += chunk.length;
@@ -96,33 +130,82 @@ export async function drawPicture(bytes: Uint8Array, order: PictureOrder, option
   child.stdin!.once("error", () => undefined);
   child.stdin!.end(given);
   const { code, ended } = await limited(child, {
-    until, signal, end: () => child.kill("SIGKILL"),
-    passed: async () => (await heldBy(child.pid!) ?? 0) > maxMemoryBytes ? "memory" : undefined,
+    until,
+    signal,
+    end: () => child.kill("SIGKILL"),
+    passed: async () => (((await heldBy(child.pid!)) ?? 0) > maxMemoryBytes ? "memory" : undefined),
   });
   const out = Buffer.concat(chunks);
-  if (code === 0 && !ended && length <= most && sniffed(out.subarray(8)) === order.type) return { bytes: out.subarray(8), width: out.readUInt32BE(0), height: out.readUInt32BE(4) };
+  if (code === 0 && !ended && length <= most && sniffed(out.subarray(8)) === order.type)
+    return { bytes: out.subarray(8), width: out.readUInt32BE(0), height: out.readUInt32BE(4) };
   // A decoder that broke on a file breaks on it again, so the file is refused rather than tried once more.
   throw new PictureRefused(ended ?? REFUSALS.find((reason) => reason === out.toString("latin1")) ?? "decode");
 }
 
-const side = { type: "number", minimum: 1 }, centre = { type: "number" };
-const size = { type: "object", required: ["width", "height"], additionalProperties: false, properties: { width: side, height: side } };
+const side = { type: "number", minimum: 1 },
+  centre = { type: "number" };
+const size = {
+  type: "object",
+  required: ["width", "height"],
+  additionalProperties: false,
+  properties: { width: side, height: side },
+};
 const whole = { type: "integer", minimum: 1 };
-const place = { type: "object", required: ["x", "y", "width", "height"], additionalProperties: false, properties: { x: centre, y: centre, width: { type: "number", exclusiveMinimum: 0 }, height: { type: "number", exclusiveMinimum: 0 } } };
-const orderSchema = {
-  type: "object", required: ["type"], additionalProperties: false,
+const place = {
+  type: "object",
+  required: ["x", "y", "width", "height"],
+  additionalProperties: false,
   properties: {
-    type: { enum: ["image/png", "image/jpeg", "image/webp"] }, source: size, width: whole,
-    canvas: { type: "object", required: ["width", "height"], additionalProperties: false, properties: { width: whole, height: whole } },
+    x: centre,
+    y: centre,
+    width: { type: "number", exclusiveMinimum: 0 },
+    height: { type: "number", exclusiveMinimum: 0 },
+  },
+};
+const orderSchema = {
+  type: "object",
+  required: ["type"],
+  additionalProperties: false,
+  properties: {
+    type: { enum: ["image/png", "image/jpeg", "image/webp"] },
+    source: size,
+    width: whole,
+    canvas: {
+      type: "object",
+      required: ["width", "height"],
+      additionalProperties: false,
+      properties: { width: whole, height: whole },
+    },
     over: {
-      type: "array", minItems: 1, maxItems: MAX_LAYERS,
-      items: { type: "object", required: ["bytes", "to"], additionalProperties: false, properties: { bytes: whole, from: place, to: place, replaces: { type: "boolean" }, soft: { type: "number", minimum: 0 } } },
+      type: "array",
+      minItems: 1,
+      maxItems: MAX_LAYERS,
+      items: {
+        type: "object",
+        required: ["bytes", "to"],
+        additionalProperties: false,
+        properties: {
+          bytes: whole,
+          from: place,
+          to: place,
+          replaces: { type: "boolean" },
+          soft: { type: "number", minimum: 0 },
+        },
+      },
     },
     transform: {
-      type: "object", required: ["turns", "angle", "frame"], additionalProperties: false,
+      type: "object",
+      required: ["turns", "angle", "frame"],
+      additionalProperties: false,
       properties: {
-        turns: { enum: [0, 1, 2, 3] }, angle: { type: "number", minimum: -90, maximum: 90 },
-        frame: { type: "object", required: ["cx", "cy", "width", "height"], additionalProperties: false, properties: { cx: centre, cy: centre, width: side, height: side } },
+        turns: { enum: [0, 1, 2, 3] },
+        angle: { type: "number", minimum: -90, maximum: 90 },
+        frame: {
+          type: "object",
+          required: ["cx", "cy", "width", "height"],
+          additionalProperties: false,
+          properties: { cx: centre, cy: centre, width: side, height: side },
+        },
       },
     },
   },
@@ -135,32 +218,52 @@ export const DECODED = ["image/png", "image/jpeg", "image/webp", "image/bmp", "i
 export function servePictures(app: FastifyInstance, limits: PictureOptions = defaultPictureLimits) {
   let drawing = 0;
   const line: (() => void)[] = [];
-  app.get("/" + pictureRoutes.ready, async (): Promise<PictureServiceStatus> => ({ ready: true, sources: limits.heic ? [...DECODED, "image/heic"] : DECODED }));
+  app.get("/" + pictureRoutes.ready, async (): Promise<PictureServiceStatus> => ({
+    ready: true,
+    sources: limits.heic ? [...DECODED, "image/heic"] : DECODED,
+  }));
   app.post<{ Body: Buffer }>("/" + pictureRoutes.draw, { bodyLimit: limits.maxBytes }, async (request, reply) => {
     let order: PictureOrder;
-    try { order = JSON.parse(String(request.headers[PICTURE_ORDER] ?? "")) as PictureOrder; } catch { return reply.code(400).send({ message: `${PICTURE_ORDER} is the order as JSON.` }); }
+    try {
+      order = JSON.parse(String(request.headers[PICTURE_ORDER] ?? "")) as PictureOrder;
+    } catch {
+      return reply.code(400).send({ message: `${PICTURE_ORDER} is the order as JSON.` });
+    }
     const valid = request.compileValidationSchema(orderSchema);
     if (!valid(order)) return reply.code(400).send({ message: "The order is not one this renderer takes." });
-    if (!Buffer.isBuffer(request.body) || !request.body.length) return reply.code(400).send({ message: "Send the picture's bytes as application/octet-stream." });
-    if ((order.over ?? []).reduce((sum, layer) => sum + layer.bytes, 0) >= request.body.length) return reply.code(400).send({ message: "The body holds the source's bytes and then those of each layer, as the order counts them." });
+    if (!Buffer.isBuffer(request.body) || !request.body.length)
+      return reply.code(400).send({ message: "Send the picture's bytes as application/octet-stream." });
+    if ((order.over ?? []).reduce((sum, layer) => sum + layer.bytes, 0) >= request.body.length)
+      return reply
+        .code(400)
+        .send({ message: "The body holds the source's bytes and then those of each layer, as the order counts them." });
     // Whoever asked has gone, as a cancelled task has: the picture is not drawn for nobody.
     const gone = new AbortController();
-    reply.raw.once("close", () => { if (!reply.raw.writableFinished) gone.abort(new Error("The caller has gone.")); });
+    reply.raw.once("close", () => {
+      if (!reply.raw.writableFinished) gone.abort(new Error("The caller has gone."));
+    });
     if (drawing < limits.concurrency) drawing++;
     else {
-      if (line.length >= limits.waiting) return reply.code(429).header("retry-after", "2").send({ message: "The picture renderer is busy." });
+      if (line.length >= limits.waiting)
+        return reply.code(429).header("retry-after", "2").send({ message: "The picture renderer is busy." });
       // Whoever finishes hands its place over, so nobody who arrives in between takes it.
       await new Promise<void>((go) => line.push(go));
     }
     try {
       const drawn = await drawPicture(request.body, order, limits, gone.signal);
-      return reply.type(order.type).header("cache-control", "no-store").header(PICTURE_SOURCE_SIZE, `${drawn.width},${drawn.height}`).send(drawn.bytes);
+      return reply
+        .type(order.type)
+        .header("cache-control", "no-store")
+        .header(PICTURE_SOURCE_SIZE, `${drawn.width},${drawn.height}`)
+        .send(drawn.bytes);
     } catch (error) {
-      if (error instanceof PictureRefused) return reply.code(422).send({ reason: error.reason } satisfies PictureServiceRefusal);
+      if (error instanceof PictureRefused)
+        return reply.code(422).send({ reason: error.reason } satisfies PictureServiceRefusal);
       return reply.code(503).send({ message: "The picture could not be drawn." });
     } finally {
       const next = line.shift();
-      if (next) next(); else drawing--;
+      if (next) next();
+      else drawing--;
     }
   });
 }

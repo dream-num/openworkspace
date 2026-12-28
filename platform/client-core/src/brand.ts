@@ -14,7 +14,10 @@ import { useAppearance } from "./interface.ts";
  * pack's color first and the company's a moment later.
  */
 
-export interface BrandLink { label: string; href: string }
+export interface BrandLink {
+  label: string;
+  href: string;
+}
 /** A brand as an app hands it to the frame. Every part is optional: what is missing stays the pack's. */
 export interface Brand {
   productName?: string | null;
@@ -57,14 +60,17 @@ export const TOKENS_CHANGED = "ow-tokens";
 const COLOR = /^#[0-9a-f]{6}$/i;
 const CONTEXT = /^[a-z][a-z0-9-]{0,31}$/;
 const STEP = /^\d{1,4}$/;
-const context = (value: string | null | undefined) => value && value !== "default" && CONTEXT.test(value) ? value : undefined;
+const context = (value: string | null | undefined) =>
+  value && value !== "default" && CONTEXT.test(value) ? value : undefined;
 
 /** An address the page may draw or follow: on its own origin for a picture, a page of the workspace or https for a link. */
 function ownAddress(url: string | undefined): string | undefined {
   if (!url) return undefined;
   try {
     const address = new URL(url, window.location.origin);
-    return address.origin === window.location.origin && !address.pathname.startsWith("//") ? address.pathname + address.search : undefined;
+    return address.origin === window.location.origin && !address.pathname.startsWith("//")
+      ? address.pathname + address.search
+      : undefined;
   } catch {
     return undefined;
   }
@@ -79,8 +85,13 @@ const followable = (href: string) => href.startsWith("#/") || /^https:\/\//i.tes
  * What a brand writes on the root element: the custom properties of its ramp, and the attributes that name the pack's
  * contexts. Only what has the form of a color or of a context's name is written, whatever the source said.
  */
-export function brandTokens(brand: Brand | undefined): { properties: Record<string, string>; attributes: { brandColor?: string; shape?: string; font?: string } } {
-  const steps = Object.entries(brand?.ramp ?? {}).filter(([step, color]) => STEP.test(step) && typeof color === "string" && COLOR.test(color));
+export function brandTokens(brand: Brand | undefined): {
+  properties: Record<string, string>;
+  attributes: { brandColor?: string; shape?: string; font?: string };
+} {
+  const steps = Object.entries(brand?.ramp ?? {}).filter(
+    ([step, color]) => STEP.test(step) && typeof color === "string" && COLOR.test(color),
+  );
   const shape = context(brand?.shape);
   const font = context(brand?.font);
   return {
@@ -97,12 +108,18 @@ const listeners = new Set<() => void>();
 export function applyBrand(brand: Brand | undefined) {
   current = brand && {
     ...brand,
-    sharedLogo: picture(brand.sharedLogo), sharedLogoDark: picture(brand.sharedLogoDark),
-    logo: picture(brand.logo), logoDark: picture(brand.logoDark),
-    mark: picture(brand.mark), markDark: picture(brand.markDark),
-    signInLogo: picture(brand.signInLogo), signInLogoDark: picture(brand.signInLogoDark),
+    sharedLogo: picture(brand.sharedLogo),
+    sharedLogoDark: picture(brand.sharedLogoDark),
+    logo: picture(brand.logo),
+    logoDark: picture(brand.logoDark),
+    mark: picture(brand.mark),
+    markDark: picture(brand.markDark),
+    signInLogo: picture(brand.signInLogo),
+    signInLogoDark: picture(brand.signInLogoDark),
     favicon: picture(brand.favicon),
-    navigation: (brand.navigation ?? []).filter((link) => link && typeof link.label === "string" && typeof link.href === "string" && followable(link.href)),
+    navigation: (brand.navigation ?? []).filter(
+      (link) => link && typeof link.label === "string" && typeof link.href === "string" && followable(link.href),
+    ),
   };
   const root = document.documentElement;
   const { properties, attributes } = brandTokens(brand);
@@ -111,10 +128,12 @@ export function applyBrand(brand: Brand | undefined) {
   written = Object.keys(properties);
   for (const name of ["brandColor", "shape", "font"] as const) {
     const value = attributes[name];
-    if (value === undefined) delete root.dataset[name]; else root.dataset[name] = value;
+    if (value === undefined) delete root.dataset[name];
+    else root.dataset[name] = value;
   }
   const soundPack = brand?.sound && CONTEXT.test(brand.sound) ? brand.sound : undefined;
-  if (soundPack === undefined) delete root.dataset.sound; else root.dataset.sound = soundPack;
+  if (soundPack === undefined) delete root.dataset.sound;
+  else root.dataset.sound = soundPack;
   window.dispatchEvent(new Event(TOKENS_CHANGED));
   listeners.forEach((listener) => listener());
 }
@@ -122,7 +141,7 @@ export function applyBrand(brand: Brand | undefined) {
 /** Resolve at display time so replacing a shared image never rewrites a location's settings. */
 export function brandForTheme(brand: Brand, theme: "light" | "dark"): Brand {
   const dark = theme === "dark";
-  const shared = dark ? brand.sharedLogoDark ?? brand.sharedLogo : brand.sharedLogo ?? brand.sharedLogoDark;
+  const shared = dark ? (brand.sharedLogoDark ?? brand.sharedLogo) : (brand.sharedLogo ?? brand.sharedLogoDark);
   // A location with only a regular override keeps that image in both themes.
   const image = (regular: Brand["logo"], variant: Brand["logo"]) => (dark ? variant : undefined) ?? regular ?? shared;
   return {
@@ -137,7 +156,16 @@ export function brandForTheme(brand: Brand, theme: "light" | "dark"): Brand {
 /** The brand in effect, for the parts of the page that draw its name, its marks and its links. */
 export function useBrand(): Brand | undefined {
   const { resolvedTheme } = useAppearance();
-  const brand = useSyncExternalStore((listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => current, () => undefined);
+  const brand = useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    () => current,
+    () => undefined,
+  );
   return useMemo(() => brand && brandForTheme(brand, resolvedTheme), [brand, resolvedTheme]);
 }
 
@@ -154,7 +182,9 @@ function keep(scope: string, brand: Brand | undefined) {
   try {
     if (brand) window.localStorage.setItem(KEPT, JSON.stringify({ scope, brand }));
     else window.localStorage.removeItem(KEPT);
-  } catch { /* a browser that keeps nothing reads the brand each time */ }
+  } catch {
+    /* a browser that keeps nothing reads the brand each time */
+  }
 }
 
 /**
@@ -168,13 +198,24 @@ export function followBrand(scope: string, source: BrandSource): { reload(): voi
   if (before) applyBrand(before);
   const reload = () => {
     const turn = ++asked;
-    void source.read().then((brand) => {
-      // An answer that arrives after a later one, or after the organization changed, is not worn.
-      if (!live || turn !== asked) return;
-      keep(scope, brand);
-      applyBrand(brand);
-    }, () => { /* the page keeps what it wears */ });
+    void source.read().then(
+      (brand) => {
+        // An answer that arrives after a later one, or after the organization changed, is not worn.
+        if (!live || turn !== asked) return;
+        keep(scope, brand);
+        applyBrand(brand);
+      },
+      () => {
+        /* the page keeps what it wears */
+      },
+    );
   };
   reload();
-  return { reload, stop() { live = false; applyBrand(undefined); } };
+  return {
+    reload,
+    stop() {
+      live = false;
+      applyBrand(undefined);
+    },
+  };
 }

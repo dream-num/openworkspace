@@ -12,43 +12,70 @@ import { memoryModels } from "./memory.ts";
 import { modelNetwork } from "./network.ts";
 import { providerFor } from "./providers/index.ts";
 
-test("only deployment admins choose a named route, and a legacy edit keeps it", async t => {
-  const network = modelNetwork({ profiles: JSON.stringify({ office: "http://operator:private-password@127.0.0.1:8080" }) });
+test("only deployment admins choose a named route, and a legacy edit keeps it", async (t) => {
+  const network = modelNetwork({
+    profiles: JSON.stringify({ office: "http://operator:private-password@127.0.0.1:8080" }),
+  });
   t.after(() => network.close());
   const repository = memoryModels();
   const registry = createRegistry();
-  registry.register(modelCapabilitiesOf({
-    network, repository, uses: new Map(), calls: { queue: () => undefined } as unknown as Calls,
-    secrets: { async write() { return "sealed"; }, async read() { return undefined; } },
-  }));
-  const person = (admin: boolean) => contextFor({
-    user: { id: admin ? "olga" : "mika", name: "Test" }, kind: "person",
-    scopes: admin ? ["read", "write", "admin"] : ["read", "write"],
-    workspace: { id: "default", name: "Test", role: "admin" },
-  }, "http");
+  registry.register(
+    modelCapabilitiesOf({
+      network,
+      repository,
+      uses: new Map(),
+      calls: { queue: () => undefined } as unknown as Calls,
+      secrets: {
+        async write() {
+          return "sealed";
+        },
+        async read() {
+          return undefined;
+        },
+      },
+    }),
+  );
+  const person = (admin: boolean) =>
+    contextFor(
+      {
+        user: { id: admin ? "olga" : "mika", name: "Test" },
+        kind: "person",
+        scopes: admin ? ["read", "write", "admin"] : ["read", "write"],
+        workspace: { id: "default", name: "Test", role: "admin" },
+      },
+      "http",
+    );
   const presets = JSON.stringify(await registry.execute("models.preset.list", {}, person(true)));
   assert.match(presets, /"office"/);
   assert.doesNotMatch(presets, /private-password|127\.0\.0\.1:8080/);
   assert.doesNotMatch(JSON.stringify(await registry.execute("models.preset.list", {}, person(false))), /"office"/);
   const input = { preset: "openrouter", route: "office", key: "test-value" };
-  const create = (route: string, admin = true) => registry.execute("models.connection.create", { ...input, route }, person(admin));
+  const create = (route: string, admin = true) =>
+    registry.execute("models.connection.create", { ...input, route }, person(admin));
   await assert.rejects(create("office", false));
   await assert.rejects(create("unregistered"));
   await assert.rejects(create("http://other.invalid"));
-  const connection = await create("office") as { id: string; version: number; route: string };
+  const connection = (await create("office")) as { id: string; version: number; route: string };
   assert.equal(connection.route, "office");
   const change = { id: connection.id, expectedVersion: connection.version };
   await assert.rejects(registry.execute("models.connection.update", { ...change, route: "direct" }, person(false)));
   await assert.rejects(registry.execute("models.connection.update", { ...change, private: true }, person(true)));
-  await registry.execute("models.connection.update", { ...change, limits: { concurrency: 2, timeoutMs: 5000 } }, person(true));
+  await registry.execute(
+    "models.connection.update",
+    { ...change, limits: { concurrency: 2, timeoutMs: 5000 } },
+    person(true),
+  );
   assert.equal((await repository.connection(connection.id))?.limits.route, "office");
-  assert.doesNotMatch(JSON.stringify(await registry.execute("models.connection.list", {}, person(false))), /office|private-password|test-value/);
-  const second = await create("direct") as { id: string };
+  assert.doesNotMatch(
+    JSON.stringify(await registry.execute("models.connection.list", {}, person(false))),
+    /office|private-password|test-value/,
+  );
+  const second = (await create("direct")) as { id: string };
   assert.equal((await repository.connection(second.id))?.limits.route, "direct");
   assert.equal((await repository.connection(connection.id))?.limits.route, "office");
 });
 
-test("scoped HTTPS and realtime requests use the proxy without sending a model key in CONNECT or retrying directly", async t => {
+test("scoped HTTPS and realtime requests use the proxy without sending a model key in CONNECT or retrying directly", async (t) => {
   const tunnels: string[] = [];
   const proxy = createServer();
   proxy.on("connect", (req, socket) => {
@@ -58,14 +85,17 @@ test("scoped HTTPS and realtime requests use the proxy without sending a model k
   });
   proxy.listen(0, "127.0.0.1");
   await once(proxy, "listening");
-  t.after(() => { proxy.close(); });
+  t.after(() => {
+    proxy.close();
+  });
   const bind = proxy.address();
   assert.ok(bind && typeof bind === "object");
   const uri = "http://127.0.0.1:" + bind.port;
   const network = modelNetwork({ profiles: JSON.stringify({ local: uri }), httpsProxy: uri });
   t.after(() => network.close());
   const address = "https://127.0.0.1:54917/api/v1";
-  const connect = (route: string) => network.transport({ private: false, limits: { route, concurrency: 1, timeoutMs: 1000 } }, address);
+  const connect = (route: string) =>
+    network.transport({ private: false, limits: { route, concurrency: 1, timeoutMs: 1000 } }, address);
   const transport = (await connect("local"))!;
   assert.equal(await connect("local"), transport);
   assert.notEqual(await connect("direct"), transport);
@@ -76,11 +106,16 @@ test("scoped HTTPS and realtime requests use the proxy without sending a model k
   assert.throws(() => modelNetwork({ profiles: '{"bad":"file:///example"}' }), /WORKSPACE_MODEL_PROXIES/);
   await assert.rejects(transport.send(address, { headers: { Authorization: "Bearer test" } }));
   await assert.rejects((await connect("system"))!.send(address));
-  const socket = liveSocket({ address, family: "openai-compatible", preset: "openrouter", key: "test", transport }, "test");
+  const socket = liveSocket(
+    { address, family: "openai-compatible", preset: "openrouter", key: "test", transport },
+    "test",
+  );
   await once(socket, "error");
   const speech = speechEngineFor({ address, family: "openai", preset: "openai", key: "test", transport });
   const stream = await speech.stream({ model: "gpt-realtime-whisper", signal: AbortSignal.timeout(3000) });
-  await assert.rejects(async () => { for await (const event of stream.events) assert.fail(event.type); });
+  await assert.rejects(async () => {
+    for await (const event of stream.events) assert.fail(event.type);
+  });
   assert.deepEqual(tunnels, Array(4).fill("127.0.0.1:54917"));
 });
 
@@ -89,18 +124,27 @@ test("macOS discovery accepts only an enabled static loopback HTTPS proxy", () =
   assert.equal(localHttpsProxy(settings), "http://127.0.0.1:7897");
   assert.equal(localHttpsProxy(settings.replace("localhost", "::1")), "http://[::1]:7897");
   for (const invalid of [
-    settings.replace("localhost", "proxy.example"), settings.replace("localhost", "127.0.0.1@proxy.example"),
-    settings.replace("7897", "65536"), settings.replace("7897", "0"), settings.replace("Enable : 1", "Enable : 0"),
-    settings + "\n  ProxyAutoConfigEnable : 1", settings + "\n  ProxyAutoDiscoveryEnable : 1",
-  ]) assert.equal(localHttpsProxy(invalid), undefined);
+    settings.replace("localhost", "proxy.example"),
+    settings.replace("localhost", "127.0.0.1@proxy.example"),
+    settings.replace("7897", "65536"),
+    settings.replace("7897", "0"),
+    settings.replace("Enable : 1", "Enable : 0"),
+    settings + "\n  ProxyAutoConfigEnable : 1",
+    settings + "\n  ProxyAutoDiscoveryEnable : 1",
+  ])
+    assert.equal(localHttpsProxy(invalid), undefined);
 });
 
-test("following the host reuses a local tunnel, follows port changes and never falls back to direct", async t => {
+test("following the host reuses a local tunnel, follows port changes and never falls back to direct", async (t) => {
   let proxy: string | undefined = "http://127.0.0.1:7897";
   let reads = 0;
-  const network = modelNetwork({}, async () => { reads++; return proxy; });
+  const network = modelNetwork({}, async () => {
+    reads++;
+    return proxy;
+  });
   t.after(() => network.close());
-  const connect = (route: string) => network.transport({ private: false, limits: { route, concurrency: 1, timeoutMs: 1000 } }, "https://example.org");
+  const connect = (route: string) =>
+    network.transport({ private: false, limits: { route, concurrency: 1, timeoutMs: 1000 } }, "https://example.org");
   await connect("default");
   await connect("direct");
   assert.equal(reads, 0);
@@ -117,15 +161,19 @@ test("following the host reuses a local tunnel, follows port changes and never f
   assert.throws(() => modelNetwork().validate("macos", "https://example.org", false));
 });
 
-test("Bailian discovers ASR and sends both microphone PCM and call Opus through the selected route", async t => {
+test("Bailian discovers ASR and sends both microphone PCM and call Opus through the selected route", async (t) => {
   const network = modelNetwork({});
   t.after(() => network.close());
   const address = "https://speech.example.test/v1/";
-  const route = await network.transport({ private: false, limits: { route: "direct", concurrency: 1, timeoutMs: 1000 } }, address);
+  const route = await network.transport(
+    { private: false, limits: { route: "direct", concurrency: 1, timeoutMs: 1000 } },
+    address,
+  );
   assert.ok(route);
   const signal = AbortSignal.timeout(3000);
   const model = "qwen3-asr-flash";
-  let reply = () => Response.json({ choices: [{ message: { content: " Hello ", annotations: [{ language: "en" }] } }] });
+  let reply = () =>
+    Response.json({ choices: [{ message: { content: " Hello ", annotations: [{ language: "en" }] } }] });
   const sent: string[] = [];
   const send: typeof fetch = async (url, init) => {
     assert.equal(init?.signal, signal);
@@ -140,7 +188,7 @@ test("Bailian discovers ASR and sends both microphone PCM and call Opus through 
     return reply();
   };
   const endpoint = { address, family: "openai-compatible" as const, preset: "qwen", transport: { ...route, send } };
-  assert.ok((await providerFor(endpoint).listModels(signal)).some(entry => entry.id === model));
+  assert.ok((await providerFor(endpoint).listModels(signal)).some((entry) => entry.id === model));
   const engine = speechEngineFor(endpoint);
   const input = { model, signal, language: "en-US" };
   const pcm = Buffer.alloc(320);

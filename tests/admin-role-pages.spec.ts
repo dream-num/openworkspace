@@ -11,7 +11,11 @@ const NO_ACCESS = "You do not have permission to open this Admin page.";
 
 async function memberWithRole(browser: Browser, admin: Page, role: string) {
   const email = `${role.replace("_", "")}.${Date.now()}@example.com`;
-  const invited = await call<{ link: string }>(admin, "organization.invitation.create", { email, role: "member", link: true });
+  const invited = await call<{ link: string }>(admin, "organization.invitation.create", {
+    email,
+    role: "member",
+    link: true,
+  });
   const token = /#\/join\/([\w-]+)/.exec(invited.link)![1];
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -20,9 +24,14 @@ async function memberWithRole(browser: Browser, admin: Page, role: string) {
     headers: { origin: PAGE },
   });
   expect(created.ok(), await created.text()).toBe(true);
-  const { principal } = await (await page.request.get(api("session"))).json() as { principal: { user: { id: string } } };
+  const { principal } = (await (await page.request.get(api("session"))).json()) as {
+    principal: { user: { id: string } };
+  };
   const assignment = await call<{ id: string }>(admin, "admin.role.assignment.assign", {
-    roleId: `prebuilt:${role}`, principalKind: "user", principalId: principal.user.id, scopeKind: "organization",
+    roleId: `prebuilt:${role}`,
+    principalKind: "user",
+    principalId: principal.user.id,
+    scopeKind: "organization",
   });
   return { page, context, assignment: assignment.id, id: principal.user.id, email };
 }
@@ -30,35 +39,78 @@ async function memberWithRole(browser: Browser, admin: Page, role: string) {
 const offered = async (page: Page) => {
   await visit(page, "#/admin");
   await expect(page.locator("nav.ad-nav a[href^='#/admin/']").first()).toBeAttached();
-  return page.locator("nav.ad-nav a[href^='#/admin/']").evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  return page
+    .locator("nav.ad-nav a[href^='#/admin/']")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
 };
 
 test("a member given an admin role finds the pages the role reaches, and no others", async ({ browser }) => {
   test.setTimeout(600_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
-  const organization = await call<{ id: string }>(hedy, "organization.organization.create", { name: `Role pages ${Date.now()}` });
+  const organization = await call<{ id: string }>(hedy, "organization.organization.create", {
+    name: `Role pages ${Date.now()}`,
+  });
   await workIn(hedy, organization.id);
 
   const expected: Record<string, { has: string[]; not: string[] }> = {
     user_management: {
-      has: ["organization.users", "organization.csvImport", "organization.units", "organization.account", "organization.domains"],
-      not: ["console.roles", "console.audit", "chat.settings", "identity.authentication", "console.apps", "organization.starterPacks"],
+      has: [
+        "organization.users",
+        "organization.csvImport",
+        "organization.units",
+        "organization.account",
+        "organization.domains",
+      ],
+      not: [
+        "console.roles",
+        "console.audit",
+        "chat.settings",
+        "identity.authentication",
+        "console.apps",
+        "organization.starterPacks",
+      ],
     },
-    groups: { has: ["organization.groups", "organization.audiences"], not: ["identity.authentication", "organization.users", "console.roles"] },
-    department_admin: { has: ["organization.users", "organization.units", "console.reports"], not: ["identity.authentication", "organization.account"] },
-    help_desk: { has: ["organization.users", "identity.sessions"], not: ["console.roles", "organization.account", "identity.authentication"] },
+    groups: {
+      has: ["organization.groups", "organization.audiences"],
+      not: ["identity.authentication", "organization.users", "console.roles"],
+    },
+    department_admin: {
+      has: ["organization.users", "organization.units", "console.reports"],
+      not: ["identity.authentication", "organization.account"],
+    },
+    help_desk: {
+      has: ["organization.users", "identity.sessions"],
+      not: ["console.roles", "organization.account", "identity.authentication"],
+    },
     security: {
-      has: ["identity.authentication", "identity.sso", "console.alerts", "console.audit", "console.roles", "security.apps"],
+      has: [
+        "identity.authentication",
+        "identity.sso",
+        "console.alerts",
+        "console.audit",
+        "console.roles",
+        "security.apps",
+      ],
       not: ["organization.users", "chat.settings", "console.brand"],
     },
-    services: { has: ["console.apps", "chat.settings", "mail.settings", "models.ai", "copilot.agents", "console.brand"], not: ["organization.users", "console.roles", "identity.authentication"] },
-    audit_reader: { has: ["console.audit", "console.reports", "console.access"], not: ["organization.users", "console.roles", "chat.settings"] },
+    services: {
+      has: ["console.apps", "chat.settings", "mail.settings", "models.ai", "copilot.agents", "console.brand"],
+      not: ["organization.users", "console.roles", "identity.authentication"],
+    },
+    audit_reader: {
+      has: ["console.audit", "console.reports", "console.access"],
+      not: ["organization.users", "console.roles", "chat.settings"],
+    },
   };
 
   // The Workspace Agent page is only offered when the organization has a model.
   const connection = await call<{ id: string }>(hedy, "models.connection.create", {
-    preset: "self-hosted", name: "Role pages stand-in", address: "http://127.0.0.1:1/v1", models: ["stub-chat"], private: true,
+    preset: "self-hosted",
+    name: "Role pages stand-in",
+    address: "http://127.0.0.1:1/v1",
+    models: ["stub-chat"],
+    private: true,
   });
   try {
     await visit(hedy, "#/admin/p/copilot.agents");
@@ -73,20 +125,21 @@ test("a member given an admin role finds the pages the role reaches, and no othe
       // What nothing has built yet is for the organization's administrators to see.
       expect(links).not.toContain("#/admin/p/devices.endpoints");
 
-      for (const href of links) await test.step(`${role} opens ${href}`, async () => {
-        await visit(page, href);
-        await expect(page.locator(".ad-main h1").first()).toBeVisible();
-        await page.waitForTimeout(400);
-        await expect(page.locator(".ad-main [role=alert]")).toHaveCount(0);
-        if (role === "services" && href === "#/admin/p/copilot.agents") {
-          await expect(page.getByRole("heading", { name: "Organization agents" })).toHaveCount(0);
-        }
-        if (role === "services" && href === "#/admin/p/mail.settings") {
-          await page.getByRole("tab", { name: "Mail services", exact: true }).click();
-          await expect(page.locator("main")).toContainText("Ask an administrator who manages domains");
-          await expect(page.locator('main a[href="#/admin/p/organization.domains"]')).toHaveCount(0);
-        }
-      });
+      for (const href of links)
+        await test.step(`${role} opens ${href}`, async () => {
+          await visit(page, href);
+          await expect(page.locator(".ad-main h1").first()).toBeVisible();
+          await page.waitForTimeout(400);
+          await expect(page.locator(".ad-main [role=alert]")).toHaveCount(0);
+          if (role === "services" && href === "#/admin/p/copilot.agents") {
+            await expect(page.getByRole("heading", { name: "Organization agents" })).toHaveCount(0);
+          }
+          if (role === "services" && href === "#/admin/p/mail.settings") {
+            await page.getByRole("tab", { name: "Mail services", exact: true }).click();
+            await expect(page.locator("main")).toContainText("Ask an administrator who manages domains");
+            await expect(page.locator('main a[href="#/admin/p/organization.domains"]')).toHaveCount(0);
+          }
+        });
 
       await visit(page, `#/admin/p/${not[0]}`);
       await expect(page.getByRole("alert")).toHaveText(NO_ACCESS);
@@ -107,7 +160,13 @@ test("a member given an admin role finds the pages the role reaches, and no othe
         const invitee = `invitee.${Date.now()}@example.com`;
         await dialog.getByRole("textbox").first().fill(invitee);
         await dialog.getByRole("button", { name: /^(Create link|Send invitation)/ }).click();
-        await expect.poll(async () => (await call<{ email: string }[]>(hedy, "organization.invitation.list")).some((entry) => entry.email === invitee)).toBe(true);
+        await expect
+          .poll(async () =>
+            (await call<{ email: string }[]>(hedy, "organization.invitation.list")).some(
+              (entry) => entry.email === invitee,
+            ),
+          )
+          .toBe(true);
       }
       if (role === "user_management") {
         // Its holder removes a member without the step that hands over files, which is Drive's to allow.
@@ -121,11 +180,21 @@ test("a member given an admin role finds the pages the role reaches, and no othe
         await expect(removal).toContainText("Your admin role cannot hand over files.");
         await removal.getByRole("button", { name: "Remove from organization" }).click();
         await expect(page.getByRole("dialog")).toHaveCount(0);
-        await expect.poll(async () => (await call<{ userId: string; state: string }[]>(hedy, "organization.member.list")).some((entry) => entry.userId === other.id && entry.state === "active")).toBe(false);
+        await expect
+          .poll(async () =>
+            (await call<{ userId: string; state: string }[]>(hedy, "organization.member.list")).some(
+              (entry) => entry.userId === other.id && entry.state === "active",
+            ),
+          )
+          .toBe(false);
       }
       if (role === "security") {
         // The policy is shown as it stands, though this role cannot change it.
-        await call(hedy, "admin.setting.change", { key: "organization.trustedDomainsOnly", value: true, expectedVersion: 0 });
+        await call(hedy, "admin.setting.change", {
+          key: "organization.trustedDomainsOnly",
+          value: true,
+          expectedVersion: 0,
+        });
         await visit(page, "#/admin/p/organization.trustedDomains");
         await expect(page.locator(".ad-main input[type=checkbox]").first()).toBeChecked();
       }
@@ -145,17 +214,29 @@ test("a member given an admin role finds the pages the role reaches, and no othe
   }
 });
 
-test("a member given the Super administrator role works in the whole console, in both languages", async ({ browser }) => {
+test("a member given the Super administrator role works in the whole console, in both languages", async ({
+  browser,
+}) => {
   test.setTimeout(240_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
-  const organization = await call<{ id: string }>(hedy, "organization.organization.create", { name: `Assigned super ${Date.now()}` });
+  const organization = await call<{ id: string }>(hedy, "organization.organization.create", {
+    name: `Assigned super ${Date.now()}`,
+  });
   await workIn(hedy, organization.id);
   const holder = await memberWithRole(browser, hedy, "super_admin");
   const { page } = holder;
   try {
     const links = await offered(page);
-    for (const id of ["organization.users", "organization.groups", "chat.settings", "identity.authentication", "console.audit", "console.roles", "organization.account"]) {
+    for (const id of [
+      "organization.users",
+      "organization.groups",
+      "chat.settings",
+      "identity.authentication",
+      "console.audit",
+      "console.roles",
+      "organization.account",
+    ]) {
       expect(links).toContain(`#/admin/p/${id}`);
     }
     // The deployment's own pages stay with its administrators.
@@ -188,12 +269,14 @@ test("a member given the Super administrator role works in the whole console, in
     const dialog = page.getByRole("dialog", { name: "创建自定义角色" });
     const entries = dialog.locator(".og-dept-checklist label");
     await expect(entries).toHaveCount(privileges.length);
-    const labels = await entries.evaluateAll(items => items.map(item => ({
-      id: item.querySelector("code")?.textContent,
-      name: item.querySelector("strong")?.textContent,
-      description: item.querySelector(".og-reading")?.textContent,
-    })));
-    expect(labels.map(label => label.id).sort()).toEqual(privileges.map(privilege => privilege.id).sort());
+    const labels = await entries.evaluateAll((items) =>
+      items.map((item) => ({
+        id: item.querySelector("code")?.textContent,
+        name: item.querySelector("strong")?.textContent,
+        description: item.querySelector(".og-reading")?.textContent,
+      })),
+    );
+    expect(labels.map((label) => label.id).sort()).toEqual(privileges.map((privilege) => privilege.id).sort());
     for (const { id, name, description } of labels) {
       expect(name, id ?? "").toMatch(/[\u4e00-\u9fff]/);
       expect(description, id ?? "").toMatch(/[\u4e00-\u9fff]/);

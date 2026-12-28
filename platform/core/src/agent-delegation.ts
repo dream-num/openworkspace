@@ -25,7 +25,10 @@ import type { ExecutionContext } from "./context.ts";
 /** The kinds of place an agent can be appointed to, by the resource type of the place. */
 export const delegationPlaces = ["rtc.call", "chat.conversation"] as const;
 export type DelegationPlaceType = (typeof delegationPlaces)[number];
-export interface DelegationPlace { type: DelegationPlaceType; id: string }
+export interface DelegationPlace {
+  type: DelegationPlaceType;
+  id: string;
+}
 
 /**
  * What the agent is in its place, which decides the acts it is offered. `host`: it runs a call as its appointer does.
@@ -53,7 +56,15 @@ export interface DelegatedAgent {
  * its person paused the agent, or its service account was disabled. `removed`: the agent was removed from the place.
  * `replaced`: its appointer appointed anew for the same place and role.
  */
-export const delegationEnds = ["stopped", "expired", "place_ended", "appointer_left", "agent_paused", "removed", "replaced"] as const;
+export const delegationEnds = [
+  "stopped",
+  "expired",
+  "place_ended",
+  "appointer_left",
+  "agent_paused",
+  "removed",
+  "replaced",
+] as const;
 export type DelegationEnd = (typeof delegationEnds)[number];
 export const delegationSources = ["consent", "administrator", "policy"] as const;
 
@@ -62,7 +73,11 @@ export const delegationRulings = ["free", "ask", "never"] as const;
 export type ListedRuling = (typeof delegationRulings)[number];
 /** Laxness rank of each ruling (`never` = 0, `ask` = 1, `free` = 2) for policy ceiling comparisons. */
 export const RULING_ORDER: Readonly<Record<ListedRuling, number>> = { never: 0, ask: 1, free: 2 };
-export interface DelegationLists { free: string[]; ask: string[]; never: string[] }
+export interface DelegationLists {
+  free: string[];
+  ask: string[];
+  never: string[];
+}
 
 export interface AgentDelegation extends DelegationLists {
   id: string;
@@ -89,12 +104,21 @@ export interface AgentDelegation extends DelegationLists {
 
 /** A shared Chat appointment follows the space and the service grant, never the appointing manager's personal authority. */
 export function sharedSpaceAppointment(delegation: Pick<AgentDelegation, "agent" | "place" | "role">) {
-  return delegation.place.type === "chat.conversation" && delegation.role === "spaceAgent" && delegation.agent.kind !== "personal";
+  return (
+    delegation.place.type === "chat.conversation" &&
+    delegation.role === "spaceAgent" &&
+    delegation.agent.kind !== "personal"
+  );
 }
 
 /** Whether a delegation holds at `now`: started, not ended, not past its end where it has one. */
-export const delegationInForce = (delegation: Pick<AgentDelegation, "startsAt" | "expiresAt" | "endedAt">, now: number) =>
-  delegation.endedAt === undefined && delegation.startsAt <= now && (delegation.expiresAt === undefined || now < delegation.expiresAt);
+export const delegationInForce = (
+  delegation: Pick<AgentDelegation, "startsAt" | "expiresAt" | "endedAt">,
+  now: number,
+) =>
+  delegation.endedAt === undefined &&
+  delegation.startsAt <= now &&
+  (delegation.expiresAt === undefined || now < delegation.expiresAt);
 
 /**
  * What a delegation says about one call of a capability. `free`: it may run without asking. `ask`: the appointer is
@@ -111,7 +135,8 @@ export interface DelegatedCall {
   now: number;
 }
 export function delegationRules(delegation: AgentDelegation, call: DelegatedCall): DelegationRuling {
-  if (!delegationInForce(delegation, call.now) || delegation.agent.id !== call.agent || call.marked !== delegation.id) return "outside";
+  if (!delegationInForce(delegation, call.now) || delegation.agent.id !== call.agent || call.marked !== delegation.id)
+    return "outside";
   if (delegation.place.type !== call.place.type || delegation.place.id !== call.place.id) return "outside";
   // The stricter list wins where a capability is on several: a list never widens another.
   if (delegation.never.includes(call.capability)) return "never";
@@ -131,7 +156,7 @@ export const personInPerson = (context: Pick<ExecutionContext, "actor" | "delega
   context.actor.kind === "person" && !context.actor.agent && !context.delegation;
 
 const strictness: Record<ListedRuling, number> = { free: 0, ask: 1, never: 2 };
-const stricter = (a: ListedRuling, b: ListedRuling): ListedRuling => strictness[a] >= strictness[b] ? a : b;
+const stricter = (a: ListedRuling, b: ListedRuling): ListedRuling => (strictness[a] >= strictness[b] ? a : b);
 
 /**
  * One act a role is offered. `starts` is the list a new appointment puts it on; `most` is the laxest list it may be
@@ -183,7 +208,10 @@ export interface RoleCall {
  * - The result is never laxer than the act's `most`, nor than the organization's policy now, so an act tightened
  *   during an appointment is obeyed at its next call.
  */
-export function roleActRuling(act: Pick<DelegatedAct, "most" | "guarded" | "only">, call: RoleCall): ListedRuling | undefined {
+export function roleActRuling(
+  act: Pick<DelegatedAct, "most" | "guarded" | "only">,
+  call: RoleCall,
+): ListedRuling | undefined {
   if (call.listed === "outside") return call.appointed || act.only ? "never" : undefined;
   if (call.listed === "never") return "never";
   const answered = call.guard ?? (act.guarded === undefined ? call.listed : stricter(call.listed, "ask"));
@@ -199,11 +227,18 @@ export function roleActRuling(act: Pick<DelegatedAct, "most" | "guarded" | "only
  * server's own, never a caller's input.
  */
 export type AppointmentBinding = { run: string } | { request: string };
-export const appointmentBindingKey = (binding: AppointmentBinding) => "run" in binding ? `run:${binding.run}` : `request:${binding.request}`;
+export const appointmentBindingKey = (binding: AppointmentBinding) =>
+  "run" in binding ? `run:${binding.run}` : `request:${binding.request}`;
 /** The delegation a call's run is under: its mark, else the binding of its run, else that of the request it resumes. */
-export function appointmentOf(call: { mark?: string; run?: string; request?: string }, bound: (key: string) => string | undefined): string | undefined {
-  return call.mark ?? (call.run === undefined ? undefined : bound(appointmentBindingKey({ run: call.run })))
-    ?? (call.request === undefined ? undefined : bound(appointmentBindingKey({ request: call.request })));
+export function appointmentOf(
+  call: { mark?: string; run?: string; request?: string },
+  bound: (key: string) => string | undefined,
+): string | undefined {
+  return (
+    call.mark ??
+    (call.run === undefined ? undefined : bound(appointmentBindingKey({ run: call.run }))) ??
+    (call.request === undefined ? undefined : bound(appointmentBindingKey({ request: call.request })))
+  );
 }
 
 /** The lists a new appointment starts with: every offered act on the list it starts on. */
@@ -227,7 +262,8 @@ export function delegationListProblems(chosen: DelegationLists, offer: readonly 
     if (!CAPABILITY_ID.test(id)) problems.push(`"${id}" is not a capability's id`);
     else if (all.filter((each) => each === id).length > 1) problems.push(`${id} is on more than one list`);
     else if (!act) problems.push(`${id} is not an act this role is offered`);
-    else if (strictness[given] < strictness[act.most]) problems.push(`${id} is at most ${act.most} and cannot be made ${given}`);
+    else if (strictness[given] < strictness[act.most])
+      problems.push(`${id} is at most ${act.most} and cannot be made ${given}`);
   }
   return problems;
 }
@@ -240,41 +276,73 @@ export function offerProblems(offer: readonly DelegatedAct[]): string[] {
     if (!CAPABILITY_ID.test(act.capability)) problems.push(`"${act.capability}" is not a capability's id`);
     if (seen.has(act.capability)) problems.push(`${act.capability} is offered twice`);
     seen.add(act.capability);
-    if (strictness[act.starts] < strictness[act.most]) problems.push(`${act.capability} starts as ${act.starts}, laxer than its most, ${act.most}`);
-    if (act.guarded !== undefined && act.starts === "free") problems.push(`${act.capability} is guarded and cannot start as free`);
+    if (strictness[act.starts] < strictness[act.most])
+      problems.push(`${act.capability} starts as ${act.starts}, laxer than its most, ${act.most}`);
+    if (act.guarded !== undefined && act.starts === "free")
+      problems.push(`${act.capability} is guarded and cannot start as free`);
   }
   return problems;
 }
 
 const id = { type: "string", minLength: 1, maxLength: 200 } as const;
-const capabilityIds = { type: "array", uniqueItems: true, maxItems: 200, items: { type: "string", pattern: CAPABILITY_ID.source } } as const;
+const capabilityIds = {
+  type: "array",
+  uniqueItems: true,
+  maxItems: 200,
+  items: { type: "string", pattern: CAPABILITY_ID.source },
+} as const;
 const time = { type: "integer", minimum: 0 } as const;
 
 export const delegationPlaceSchema = {
-  type: "object", required: ["type", "id"], additionalProperties: false,
-  properties: { type: { enum: [...delegationPlaces], description: "The resource type of the place: a call or a Chat conversation." }, id },
+  type: "object",
+  required: ["type", "id"],
+  additionalProperties: false,
+  properties: {
+    type: {
+      enum: [...delegationPlaces],
+      description: "The resource type of the place: a call or a Chat conversation.",
+    },
+    id,
+  },
 } as const satisfies JsonSchema;
 
 export const delegatedAgentSchema = {
-  type: "object", required: ["kind", "id", "name"], additionalProperties: false,
+  type: "object",
+  required: ["kind", "id", "name"],
+  additionalProperties: false,
   properties: {
-    kind: { enum: [...delegatedAgentKinds], description: "personal: a person's own Workspace Agent; organization: an organization's agent, a service account. space: an internal identity bound to one Chat space." },
-    id, name: id, person: { ...id, description: "The person a personal agent acts for." },
+    kind: {
+      enum: [...delegatedAgentKinds],
+      description:
+        "personal: a person's own Workspace Agent; organization: an organization's agent, a service account. space: an internal identity bound to one Chat space.",
+    },
+    id,
+    name: id,
+    person: { ...id, description: "The person a personal agent acts for." },
   },
 } as const satisfies JsonSchema;
 
 export const delegatedActSchema = {
-  type: "object", required: ["capability", "starts", "most"], additionalProperties: false,
+  type: "object",
+  required: ["capability", "starts", "most"],
+  additionalProperties: false,
   properties: {
-    capability: { type: "string", pattern: CAPABILITY_ID.source }, starts: { enum: [...delegationRulings], description: "The list a new appointment puts it on." },
+    capability: { type: "string", pattern: CAPABILITY_ID.source },
+    starts: { enum: [...delegationRulings], description: "The list a new appointment puts it on." },
     most: { enum: [...delegationRulings], description: "The laxest list it may be moved to." },
-    guarded: { type: "string", maxLength: 300, description: "What is checked of the call's input before the act is free." },
+    guarded: {
+      type: "string",
+      maxLength: 300,
+      description: "What is checked of the call's input before the act is free.",
+    },
     only: { const: true, description: "Present for an act that is the role's alone." },
   },
 } as const satisfies JsonSchema;
 
 export const delegationListsSchema = {
-  type: "object", required: ["free", "ask", "never"], additionalProperties: false,
+  type: "object",
+  required: ["free", "ask", "never"],
+  additionalProperties: false,
   properties: {
     free: { ...capabilityIds, description: "Capability ids the agent may call on the place without asking." },
     ask: { ...capabilityIds, description: "Capability ids the agent asks its appointer about before each call." },
@@ -284,17 +352,48 @@ export const delegationListsSchema = {
 
 /** A delegation as capabilities answer it and events refer to it. */
 export const agentDelegationSchema = {
-  type: "object", additionalProperties: false,
-  required: ["id", "workspace", "place", "role", "agent", "appointedBy", "free", "ask", "never", "source", "startsAt", "revision"],
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "id",
+    "workspace",
+    "place",
+    "role",
+    "agent",
+    "appointedBy",
+    "free",
+    "ask",
+    "never",
+    "source",
+    "startsAt",
+    "revision",
+  ],
   properties: {
-    id, workspace: id, place: delegationPlaceSchema, role: { enum: [...delegationRoles] }, agent: delegatedAgentSchema,
+    id,
+    workspace: id,
+    place: delegationPlaceSchema,
+    role: { enum: [...delegationRoles] },
+    agent: delegatedAgentSchema,
     appointedBy: { ...id, description: "Who appointed the agent, by user id." },
-    free: delegationListsSchema.properties.free, ask: delegationListsSchema.properties.ask, never: delegationListsSchema.properties.never,
-    source: { enum: [...delegationSources], description: "Where it came from: the appointer's own act, an administrator, or a rule that made it." },
+    free: delegationListsSchema.properties.free,
+    ask: delegationListsSchema.properties.ask,
+    never: delegationListsSchema.properties.never,
+    source: {
+      enum: [...delegationSources],
+      description: "Where it came from: the appointer's own act, an administrator, or a rule that made it.",
+    },
     startsAt: { ...time, description: "When it starts to hold, in milliseconds since 1970." },
-    expiresAt: { ...time, description: "When it ends at the latest, in milliseconds since 1970; absent for one that lasts until revoked." },
-    revision: { type: "integer", minimum: 1, description: "Raised by every change; name it when changing the delegation." },
-    endedAt: time, ended: { enum: [...delegationEnds], description: "Why it ended, once it has." },
+    expiresAt: {
+      ...time,
+      description: "When it ends at the latest, in milliseconds since 1970; absent for one that lasts until revoked.",
+    },
+    revision: {
+      type: "integer",
+      minimum: 1,
+      description: "Raised by every change; name it when changing the delegation.",
+    },
+    endedAt: time,
+    ended: { enum: [...delegationEnds], description: "Why it ended, once it has." },
     endedBy: { ...id, description: "Who ended it, by user id, when a person did." },
   },
 } as const satisfies JsonSchema;

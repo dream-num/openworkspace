@@ -1,6 +1,7 @@
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 
-export const resourceJoin = "JOIN knowledge_resources m ON m.workspace_id=p.workspace_id AND m.resource_key=p.resource_key";
+export const resourceJoin =
+  "JOIN knowledge_resources m ON m.workspace_id=p.workspace_id AND m.resource_key=p.resource_key";
 
 /** A sparse publication advances the source revision for every retained passage, including unmodified vectors. */
 export function currentPassage(row: Record<string, unknown>): KnowledgePassage {

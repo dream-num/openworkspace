@@ -1,12 +1,18 @@
-import { materialBudget, requestCost, textCost, type Message, type ToolDefinition } from "@open-workspace/server-core/models";
 import { pageBudget, READ_CONTEXT, type ContextSources } from "@open-workspace/server-core/agent-access";
+import {
+  materialBudget,
+  requestCost,
+  textCost,
+  type Message,
+  type ToolDefinition,
+} from "@open-workspace/server-core/models";
 
 /** A single note or text edit can return a whole presentation. Keep only the native readback of that edit. */
 export function savedSlideChange(result: unknown, input: { change: string; slide: unknown; element?: string }) {
   const { slide, change, element } = input;
   if (change !== "set_text" && change !== "set_notes") return result;
   if (!result || typeof result !== "object" || !("slides" in result) || !Array.isArray(result.slides)) return result;
-  const page = result.slides.find(item => typeof slide === "string" ? item.id === slide : item.number === slide);
+  const page = result.slides.find((item) => (typeof slide === "string" ? item.id === slide : item.number === slide));
   if (!page) return result;
   const current = { id: page.id, number: page.number, slideCount: result.slides.length };
   if (change === "set_notes") return { ...current, notes: page.notes ?? "" };
@@ -19,10 +25,18 @@ export function slideOverview(result: unknown) {
   if (!result || typeof result !== "object" || !("slides" in result) || !Array.isArray(result.slides)) return result;
   if (result.slides.length < 2 || result.slides.length > 20) return result;
   const slides = result.slides.map(({ id, number, notes, elements }) => ({
-    id, number, notes,
-    text: elements.flatMap((element: { id: string; text?: string }) => element.text ? [[element.id, element.text]] : []),
+    id,
+    number,
+    notes,
+    text: elements.flatMap((element: { id: string; text?: string }) =>
+      element.text ? [[element.id, element.text]] : [],
+    ),
   }));
-  return { ...result, slides, overview: "Text pairs are [element id, text]. To inspect geometry and other objects use slideId." };
+  return {
+    ...result,
+    slides,
+    overview: "Text pairs are [element id, text]. To inspect geometry and other objects use slideId.",
+  };
 }
 
 /** A small editable document can use the larger material budget before paging. */
@@ -34,8 +48,12 @@ export function wholeResult(name: string) {
 export function pageResults(messages: Message[], sources: ContextSources, required?: ReadonlySet<string>) {
   // A source page needs to stay together even if project metadata arrived in
   // the same batch. Count both against the same bounded working set.
-  let remaining = messages.some(message => message.role === "tool" && message.content.some(part =>
-    part.type === "tool-result" && wholeResult(part.name))) ? materialBudget : 3500;
+  let remaining = messages.some(
+    (message) =>
+      message.role === "tool" && message.content.some((part) => part.type === "tool-result" && wholeResult(part.name)),
+  )
+    ? materialBudget
+    : 3500;
   const siteCalls = new Map<string, string>();
   const updated = new Set<string>();
   for (const message of messages) {
@@ -68,7 +86,8 @@ export function pageResults(messages: Message[], sources: ContextSources, requir
         continue;
       }
       // Never let a complete-sheet answer proceed with missing evidence.
-      if (required?.has(part.id)) throw new Error("The complete result exceeds the context budget. Select a smaller range.");
+      if (required?.has(part.id))
+        throw new Error("The complete result exceeds the context budget. Select a smaller range.");
       if (part.name === READ_CONTEXT) {
         part.output = { omitted: "Earlier page. Repeat the read if needed." };
         continue;
@@ -79,10 +98,17 @@ export function pageResults(messages: Message[], sources: ContextSources, requir
         try {
           const page = JSON.parse(text);
           if (page.read === READ_CONTEXT && Object.hasOwn(sources, page.source)) {
-            part.output = { source: page.source, read: READ_CONTEXT, count: page.count, ...(stale && { superseded: true }) };
+            part.output = {
+              source: page.source,
+              read: READ_CONTEXT,
+              count: page.count,
+              ...(stale && { superseded: true }),
+            };
             continue;
           }
-        } catch { /* A tool may return plain text that starts like a page. */ }
+        } catch {
+          /* A tool may return plain text that starts like a page. */
+        }
       }
       const source = "result/" + part.id;
       sources[source] = async () => [{ text }];
@@ -92,15 +118,21 @@ export function pageResults(messages: Message[], sources: ContextSources, requir
 }
 
 /** Compact only the outbound copy. The original calls, authorizations and audit records stay intact. */
-export function fitConversation(messages: Message[], tools: ToolDefinition[], keep: ReadonlySet<string>, required?: ReadonlySet<string>, sources?: ContextSources) {
+export function fitConversation(
+  messages: Message[],
+  tools: ToolDefinition[],
+  keep: ReadonlySet<string>,
+  required?: ReadonlySet<string>,
+  sources?: ContextSources,
+) {
   const limit = 2 * materialBudget;
   if (requestCost({ messages, tools }) <= limit) return;
-  const essential = tools.filter(tool => keep.has(tool.name));
+  const essential = tools.filter((tool) => keep.has(tool.name));
   // A model can submit a large form, slide deck or repeated invalid payload in a single call.
   for (const message of messages) {
     if (message.role !== "assistant" || typeof message.content === "string") continue;
-    if (!message.content.some(part => part.type === "tool-call")) continue;
-    message.content = message.content.filter(part => part.type !== "text");
+    if (!message.content.some((part) => part.type === "tool-call")) continue;
+    message.content = message.content.filter((part) => part.type !== "text");
     for (const part of message.content) {
       if (part.type !== "tool-call" || textCost(JSON.stringify(part.input ?? null)) <= 400) continue;
       const fields = (part.input ?? {}) as Record<string, unknown>;
@@ -116,8 +148,8 @@ export function fitConversation(messages: Message[], tools: ToolDefinition[], ke
   // request or discard any page required for an exact readback.
   let over = requestCost({ messages, tools: essential }) - limit;
   if (over > 0) {
-    const current = messages.findLastIndex(message => message.role === "user");
-    const latest = messages.findLastIndex(message => message.role === "assistant");
+    const current = messages.findLastIndex((message) => message.role === "user");
+    const latest = messages.findLastIndex((message) => message.role === "assistant");
     const note = "Earlier turns were omitted. Check saved state before repeating any action.";
     over += 64 + textCost(note);
     const retained: Message[] = [];
@@ -127,8 +159,11 @@ export function fitConversation(messages: Message[], tools: ToolDefinition[], ke
       if (first.role === "user" && start < current && messages[i]?.role === "assistant") i++;
       while (messages[i]?.role === "tool") i++;
       const group = messages.slice(start, i);
-      const protectedTurn = first.role === "system" || start === current || (start <= latest && i > latest)
-        || group.some(m => m.role === "tool" && m.content.some(p => p.type === "tool-result" && required?.has(p.id)));
+      const protectedTurn =
+        first.role === "system" ||
+        start === current ||
+        (start <= latest && i > latest) ||
+        group.some((m) => m.role === "tool" && m.content.some((p) => p.type === "tool-result" && required?.has(p.id)));
       if (over <= 0 || protectedTurn) retained.push(...group);
       else over -= requestCost({ messages: group }) - 128;
     }
@@ -145,12 +180,19 @@ export function fitConversation(messages: Message[], tools: ToolDefinition[], ke
   }
   // Parallel slide reads can fit individually yet exceed the limit once encoded alongside the edit schemas.
   // Page only optional reads. Never hide a mutation receipt, request, denial or required source.
-  if (sources && tools.some(tool => tool.name === READ_CONTEXT) && requestCost({ messages, tools }) > limit) {
+  if (sources && tools.some((tool) => tool.name === READ_CONTEXT) && requestCost({ messages, tools }) > limit) {
     for (const message of messages) {
       if (message.role !== "tool") continue;
       for (const part of message.content) {
-        if (part.type !== "tool-result" || part.name !== "office_slide_read" || part.error ||
-            required?.has(part.id) || typeof part.output !== "string" || part.output.length < 400) continue;
+        if (
+          part.type !== "tool-result" ||
+          part.name !== "office_slide_read" ||
+          part.error ||
+          required?.has(part.id) ||
+          typeof part.output !== "string" ||
+          part.output.length < 400
+        )
+          continue;
         const text = part.output;
         const source = "result/" + part.id;
         if (Object.hasOwn(sources, source)) continue;
@@ -161,6 +203,8 @@ export function fitConversation(messages: Message[], tools: ToolDefinition[], ke
     }
   }
   if (requestCost({ messages, tools }) > limit) {
-    throw new Error("The request and required evidence exceed the context budget. Narrow the search or select a smaller range.");
+    throw new Error(
+      "The request and required evidence exceed the context budget. Narrow the search or select a smaller range.",
+    );
   }
 }

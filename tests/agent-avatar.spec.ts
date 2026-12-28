@@ -103,7 +103,11 @@ for (const viewport of [
         text: "@Mochi what is the refund window?",
         mentions: [
           {
-            ref: { kind: "agent", id: "agent-ada", resource: { workspace: "default", type: "chat.conversation", id: personalSpace.id } },
+            ref: {
+              kind: "agent",
+              id: "agent-ada",
+              resource: { workspace: "default", type: "chat.conversation", id: personalSpace.id },
+            },
             start: 0,
             length: 6,
           },
@@ -123,11 +127,15 @@ for (const viewport of [
       await expect(personalMsg.locator('[data-testid="chat-ai-badge"]')).toHaveText("AI");
 
       // 2. Organization space agent: initially renders organization initial tile, then switches live to Admin Brand mark image.
-      const createdAccount = await call<{ account: { id: string; name: string } }>(ownerPage, "identity.serviceaccount.create", {
-        name: "Atlas",
-        responsible: "owner",
-        purpose: "Organization helper",
-      });
+      const createdAccount = await call<{ account: { id: string; name: string } }>(
+        ownerPage,
+        "identity.serviceaccount.create",
+        {
+          name: "Atlas",
+          responsible: "owner",
+          purpose: "Organization helper",
+        },
+      );
       const orgSpace = await call<ConversationView>(ownerPage, "chat.conversation.create", {
         kind: "space",
         name: "Company Announcements",
@@ -161,7 +169,9 @@ for (const viewport of [
       });
 
       await ownerPage.goto(`${origin}/#/chat/c/${orgSpace.id}/t/${orgAsk.id}`);
-      const ownerOrgMsg = ownerPage.locator(".ch-thread .ch-message").filter({ hasText: "The refund window is 30 days" });
+      const ownerOrgMsg = ownerPage
+        .locator(".ch-thread .ch-message")
+        .filter({ hasText: "The refund window is 30 days" });
       await expect(ownerOrgMsg).toBeVisible({ timeout: 30_000 });
 
       const ownerOrgAvatar = ownerOrgMsg.locator('[data-testid="agent-avatar"][data-composite="true"]');
@@ -172,7 +182,12 @@ for (const viewport of [
       const badgeStyle = await ownerOrgBadge.evaluate((el) => {
         const rect = el.getBoundingClientRect();
         const style = getComputedStyle(el);
-        return { width: Math.round(rect.width), height: Math.round(rect.height), border: style.borderTopWidth, radius: style.borderTopLeftRadius };
+        return {
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          border: style.borderTopWidth,
+          radius: style.borderTopLeftRadius,
+        };
       });
       expect(badgeStyle).toEqual({ width: 16, height: 16, border: "0px", radius: "50%" });
       await expect(ownerOrgAvatar.locator("img.ow-agent-avatar-img")).toHaveCount(0);
@@ -194,7 +209,9 @@ for (const viewport of [
       // A regular member opening the org space thread also sees the organization brand mark on the composite avatar.
       await gracePage.goto(`${origin}/#/chat/c/${orgSpace.id}/t/${orgAsk.id}`);
       await gracePage.reload();
-      const graceOrgMsg = gracePage.locator(".ch-thread .ch-message").filter({ hasText: "The refund window is 30 days" });
+      const graceOrgMsg = gracePage
+        .locator(".ch-thread .ch-message")
+        .filter({ hasText: "The refund window is 30 days" });
       await expect(graceOrgMsg).toBeVisible({ timeout: 30_000 });
       const graceOrgAvatar = graceOrgMsg.locator('[data-testid="agent-avatar"][data-composite="true"]');
       await expect(graceOrgAvatar).toHaveAttribute("data-owner-kind", "organization");

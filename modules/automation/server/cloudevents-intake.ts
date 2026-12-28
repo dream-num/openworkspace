@@ -133,7 +133,9 @@ function validateSafeString(
   return { ok: true, value: trimmed || undefined };
 }
 
-function validateRfc3339Time(value: string | undefined): { ok: true; value?: string } | { ok: false; reason: string; message: string } {
+function validateRfc3339Time(
+  value: string | undefined,
+): { ok: true; value?: string } | { ok: false; reason: string; message: string } {
   if (value === undefined) return { ok: true, value: undefined };
   if (!RFC3339_RE.test(value) || !Number.isFinite(Date.parse(value))) {
     return {
@@ -153,7 +155,7 @@ function validateTraceparentExtension(
     return {
       ok: false,
       reason: "invalid_cloudevents_traceparent",
-      message: "CloudEvents distributed-tracing extension \"traceparent\" must be a valid W3C traceparent string.",
+      message: 'CloudEvents distributed-tracing extension "traceparent" must be a valid W3C traceparent string.',
     };
   }
   const parsed = parseTraceparent(value);
@@ -223,10 +225,7 @@ function checkNoForbiddenKeys(value: unknown, depth = 0): string | undefined {
  * (`Content-Type: application/cloudevents+json`) or binary mode (`ce-*` HTTP headers).
  * Returns `{ kind: "none" }` for ordinary non-CloudEvents webhooks so legacy webhooks are unaffected.
  */
-export function parseCloudEventsIntake(
-  headers: CloudEventsHeaderMap,
-  rawBody: Buffer,
-): CloudEventsIntakeResult {
+export function parseCloudEventsIntake(headers: CloudEventsHeaderMap, rawBody: Buffer): CloudEventsIntakeResult {
   const ctHeader = getHeaderSingle(headers, "content-type");
   if (!ctHeader.ok) {
     return { kind: "invalid", reason: "invalid_cloudevents_header", message: ctHeader.message };
@@ -303,7 +302,8 @@ export function parseCloudEventsIntake(
     const traceCheck = validateTraceparentExtension(obj.traceparent);
     if (!traceCheck.ok) return { kind: "invalid", reason: traceCheck.reason, message: traceCheck.message };
     const tracestateCheck = validateSafeString("tracestate", obj.tracestate, 512, false);
-    if (!tracestateCheck.ok) return { kind: "invalid", reason: tracestateCheck.reason, message: tracestateCheck.message };
+    if (!tracestateCheck.ok)
+      return { kind: "invalid", reason: tracestateCheck.reason, message: tracestateCheck.message };
 
     let correlationId: string | undefined;
     if (obj.correlationid !== undefined && obj.correlationid !== null) {
@@ -311,7 +311,7 @@ export function parseCloudEventsIntake(
         return {
           kind: "invalid",
           reason: "invalid_cloudevents_correlationid",
-          message: "CloudEvents \"correlationid\" extension must be a clean string.",
+          message: 'CloudEvents "correlationid" extension must be a clean string.',
         };
       }
       correlationId = sanitizeCorrelationId(obj.correlationid);
@@ -319,7 +319,7 @@ export function parseCloudEventsIntake(
         return {
           kind: "invalid",
           reason: "invalid_cloudevents_correlationid",
-          message: "CloudEvents \"correlationid\" extension contains invalid characters.",
+          message: 'CloudEvents "correlationid" extension contains invalid characters.',
         };
       }
     }
@@ -331,11 +331,8 @@ export function parseCloudEventsIntake(
       }
     }
 
-    const dataPayload = obj.data !== undefined
-      ? obj.data
-      : typeof obj.data_base64 === "string"
-        ? { data_base64: obj.data_base64 }
-        : {};
+    const dataPayload =
+      obj.data !== undefined ? obj.data : typeof obj.data_base64 === "string" ? { data_base64: obj.data_base64 } : {};
     const dataRawBuffer = Buffer.from(JSON.stringify(dataPayload), "utf8");
 
     const metadata: CloudEventsEnvelopeMetadata = {
@@ -413,7 +410,8 @@ export function parseCloudEventsIntake(
     const traceCheck = validateTraceparentExtension(decodedHeaders.get("ce-traceparent"));
     if (!traceCheck.ok) return { kind: "invalid", reason: traceCheck.reason, message: traceCheck.message };
     const tracestateCheck = validateSafeString("tracestate", decodedHeaders.get("ce-tracestate"), 512, false);
-    if (!tracestateCheck.ok) return { kind: "invalid", reason: tracestateCheck.reason, message: tracestateCheck.message };
+    if (!tracestateCheck.ok)
+      return { kind: "invalid", reason: tracestateCheck.reason, message: tracestateCheck.message };
 
     let correlationId: string | undefined;
     const rawCorr = decodedHeaders.get("ce-correlationid");
@@ -423,7 +421,7 @@ export function parseCloudEventsIntake(
         return {
           kind: "invalid",
           reason: "invalid_cloudevents_correlationid",
-          message: "CloudEvents header \"ce-correlationid\" contains invalid characters.",
+          message: 'CloudEvents header "ce-correlationid" contains invalid characters.',
         };
       }
     }

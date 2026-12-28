@@ -17,7 +17,17 @@ export const now = 1_800_000_000_000;
 
 export const testCredentials = { corpId, agentId, secret, token, encodingAesKey };
 
-export function directMessageXml(overrides: Partial<{ corp: string; from: string; createTime: string; msgType: string; content: string; msgId: string; agent: string }> = {}): string {
+export function directMessageXml(
+  overrides: Partial<{
+    corp: string;
+    from: string;
+    createTime: string;
+    msgType: string;
+    content: string;
+    msgId: string;
+    agent: string;
+  }> = {},
+): string {
   const {
     corp = corpId,
     from = speakerUser,
@@ -30,7 +40,18 @@ export function directMessageXml(overrides: Partial<{ corp: string; from: string
   return `<xml><ToUserName><![CDATA[${corp}]]></ToUserName><FromUserName><![CDATA[${from}]]></FromUserName><CreateTime>${createTime}</CreateTime><MsgType><![CDATA[${msgType}]]></MsgType><Content><![CDATA[${content}]]></Content><MsgId>${msgId}</MsgId><AgentID>${agent}</AgentID></xml>`;
 }
 
-export function groupMessageXml(overrides: Partial<{ corp: string; from: string; createTime: string; msgType: string; content: string; msgId: string; agent: string; chat: string }> = {}): string {
+export function groupMessageXml(
+  overrides: Partial<{
+    corp: string;
+    from: string;
+    createTime: string;
+    msgType: string;
+    content: string;
+    msgId: string;
+    agent: string;
+    chat: string;
+  }> = {},
+): string {
   const {
     corp = corpId,
     from = speakerUser,
@@ -44,7 +65,17 @@ export function groupMessageXml(overrides: Partial<{ corp: string; from: string;
   return `<xml><ToUserName><![CDATA[${corp}]]></ToUserName><FromUserName><![CDATA[${from}]]></FromUserName><CreateTime>${createTime}</CreateTime><MsgType><![CDATA[${msgType}]]></MsgType><Content><![CDATA[${content}]]></Content><MsgId>${msgId}</MsgId><AgentID>${agent}</AgentID><ChatId><![CDATA[${chat}]]></ChatId></xml>`;
 }
 
-export function groupRobotXml(overrides: Partial<{ from: string; createTime: string; msgType: string; content: string; msgId: string; chat: string; chatType: string }> = {}): string {
+export function groupRobotXml(
+  overrides: Partial<{
+    from: string;
+    createTime: string;
+    msgType: string;
+    content: string;
+    msgId: string;
+    chat: string;
+    chatType: string;
+  }> = {},
+): string {
   const {
     from = speakerUser,
     createTime = String(Math.floor(now / 1000)),
@@ -60,7 +91,15 @@ export function groupRobotXml(overrides: Partial<{ from: string; createTime: str
 /** Builds a signed and encrypted WeCom `POST` XML callback delivery. */
 export function signed(
   plainXml: string,
-  options: Partial<{ timestamp: string; nonce: string; token: string; encodingAesKey: string; receiveId: string; outerCorpId: string; agent: string }> = {},
+  options: Partial<{
+    timestamp: string;
+    nonce: string;
+    token: string;
+    encodingAesKey: string;
+    receiveId: string;
+    outerCorpId: string;
+    agent: string;
+  }> = {},
 ): PlatformDelivery {
   const ts = options.timestamp ?? String(Math.floor(now / 1000));
   const nonce = options.nonce ?? randomBytes(6).toString("hex");

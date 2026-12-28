@@ -1,16 +1,49 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { AdminRole, AdminRoleAssignment } from "@open-workspace/core/admin-roles";
-import { isDescendantPath, rewriteSubtreePath, type AdminScope, type Department, type DepartmentHead, type DepartmentMember } from "@open-workspace/core/departments";
+import {
+  isDescendantPath,
+  rewriteSubtreePath,
+  type AdminScope,
+  type Department,
+  type DepartmentHead,
+  type DepartmentMember,
+} from "@open-workspace/core/departments";
 import type { DirectoryAttributeDefinition } from "@open-workspace/core/directory-admin";
 import type { DynamicGroupRuleRecord, MemberCustomAttribute } from "@open-workspace/core/dynamic-groups";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import type { GroupPreference, GroupJoinRequest, GroupPost, GroupRole, GroupSettings, GroupTopic, TargetAudience } from "@open-workspace/core/groups";
-import type { OrganizationRole, OrganizationRoleConflict, OrganizationRoleHolder } from "@open-workspace/core/org-roles";
-import type { Group, GroupMember, Invitation, InvitationDestination, Member, Organization, OrganizationDomain } from "@open-workspace/core/organization";
+import type {
+  GroupPreference,
+  GroupJoinRequest,
+  GroupPost,
+  GroupRole,
+  GroupSettings,
+  GroupTopic,
+  TargetAudience,
+} from "@open-workspace/core/groups";
+import type {
+  OrganizationRole,
+  OrganizationRoleConflict,
+  OrganizationRoleHolder,
+} from "@open-workspace/core/org-roles";
+import type {
+  Group,
+  GroupMember,
+  Invitation,
+  InvitationDestination,
+  Member,
+  Organization,
+  OrganizationDomain,
+} from "@open-workspace/core/organization";
 import type { AppliedStarterPack } from "@open-workspace/core/starter-packs";
 import type { TrustedDomain } from "@open-workspace/core/trusted-domains";
 import { publicDestination } from "./repository.ts";
-import type { AcceptedDestination, MemberDepartureSnapshot, MemberSnapshotRecord, MembershipOf, OrganizationRepository } from "./repository.ts";
+import type {
+  AcceptedDestination,
+  MemberDepartureSnapshot,
+  MemberSnapshotRecord,
+  MembershipOf,
+  OrganizationRepository,
+} from "./repository.ts";
 
 /*
  * The store of organizations kept in memory: a second implementation of the repository, for tests and for trying the
@@ -25,7 +58,12 @@ type StoredMember = Omit<Member, "name" | "email" | "picture" | "bio"> & {
 
 export function memoryOrganization(people: Person[] = [], now = Date.now()): OrganizationRepository {
   let state = {
-    organizations: new Map<string, Organization & { createdBy: string }>([["default", { id: "default", name: "My organization", joinPolicy: "anyone", createdAt: now, createdBy: "system" }]]),
+    organizations: new Map<string, Organization & { createdBy: string }>([
+      [
+        "default",
+        { id: "default", name: "My organization", joinPolicy: "anyone", createdAt: now, createdBy: "system" },
+      ],
+    ]),
     members: new Map<string, StoredMember>(),
     invitations: new Map<string, Invitation>(),
     destinations: new Map<string, InvitationDestination>(),
@@ -33,7 +71,10 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     domains: new Map<string, OrganizationDomain>(),
     trustedDomains: new Map<string, TrustedDomain & { workspace: string }>(),
     groups: new Map<string, Omit<Group, "memberCount" | "membershipLocked" | "membershipLockSettings">>(),
-    groupMembers: new Map<string, { workspace: string; group: string; kind: GroupMember["kind"]; id: string; role: GroupRole; joinedAt?: number }>(),
+    groupMembers: new Map<
+      string,
+      { workspace: string; group: string; kind: GroupMember["kind"]; id: string; role: GroupRole; joinedAt?: number }
+    >(),
     preferences: new Map<string, Map<string, GroupPreference>>(),
     groupSettings: new Map<string, GroupSettings>(),
     groupAvatars: new Map<string, string>(),
@@ -42,9 +83,15 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     groupJoinRequests: new Map<string, Omit<GroupJoinRequest, "userName" | "userEmail">>(),
     targetAudiences: new Map<string, TargetAudience>(),
     departments: new Map<string, Omit<Department, "displayPath" | "heads" | "directMemberCount">>(),
-    departmentMembers: new Map<string, { workspace: string; departmentId: string; memberId: string; isPrimary: boolean; addedAt: number }>(),
+    departmentMembers: new Map<
+      string,
+      { workspace: string; departmentId: string; memberId: string; isPrimary: boolean; addedAt: number }
+    >(),
     organizationHeads: new Map<string, string[]>(),
-    departmentHeads: new Map<string, { workspace: string; departmentId: string; memberId: string; sortOrder: number }>(),
+    departmentHeads: new Map<
+      string,
+      { workspace: string; departmentId: string; memberId: string; sortOrder: number }
+    >(),
     adminScopes: new Map<string, Omit<AdminScope, "principalName" | "principalEmail">>(),
     adminRoles: new Map<string, AdminRole>(),
     adminRoleAssignments: new Map<string, AdminRoleAssignment>(),
@@ -60,7 +107,8 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
   };
   const key = (...parts: string[]) => parts.join("\u0000");
   const person = (id: string) => people.find((entry) => entry.id === id);
-  const byName = (left: { name: string }, right: { name: string }) => left.name.localeCompare(right.name, "en", { sensitivity: "base" });
+  const byName = (left: { name: string }, right: { name: string }) =>
+    left.name.localeCompare(right.name, "en", { sensitivity: "base" });
   const memberSnapshot = (entry: StoredMember): MemberSnapshotRecord => {
     const who = person(entry.userId);
     const { workspace: _workspace, snapshot, ...rest } = entry;
@@ -107,18 +155,23 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
   };
   const holding = (workspace: string, kind: GroupMember["kind"], id: string) => {
     const found = new Set<string>();
-    const queue = [...state.groupMembers.values()].filter((entry) => entry.workspace === workspace && entry.kind === kind && entry.id === id).map((entry) => entry.group);
+    const queue = [...state.groupMembers.values()]
+      .filter((entry) => entry.workspace === workspace && entry.kind === kind && entry.id === id)
+      .map((entry) => entry.group);
     while (queue.length) {
       const next = queue.shift()!;
       if (found.has(next)) continue;
       found.add(next);
-      for (const entry of state.groupMembers.values()) if (entry.workspace === workspace && entry.kind === "group" && entry.id === next) queue.push(entry.group);
+      for (const entry of state.groupMembers.values())
+        if (entry.workspace === workspace && entry.kind === "group" && entry.id === next) queue.push(entry.group);
     }
     return [...found].sort();
   };
   const hydrateAdminScope = (entry: Omit<AdminScope, "principalName" | "principalEmail">): AdminScope => {
-    const principalName = entry.principalKind === "user" ? person(entry.principalId)?.name : state.groups.get(entry.principalId)?.name;
-    const principalEmail = entry.principalKind === "user" ? person(entry.principalId)?.email : state.groups.get(entry.principalId)?.email;
+    const principalName =
+      entry.principalKind === "user" ? person(entry.principalId)?.name : state.groups.get(entry.principalId)?.name;
+    const principalEmail =
+      entry.principalKind === "user" ? person(entry.principalId)?.email : state.groups.get(entry.principalId)?.email;
     return {
       ...structuredClone(entry),
       ...(principalName ? { principalName } : {}),
@@ -126,41 +179,85 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     };
   };
   const linked = (linkHash: string, at: number) => {
-    const entry = [...state.invitations.values()].find((each) => each.id === state.links.get(linkHash) && each.expiresAt > at);
-    return entry && { ...structuredClone(entry), workspaceName: state.organizations.get(entry.workspace)?.name ?? entry.workspace, invitedByName: person(entry.invitedBy)?.name ?? entry.invitedBy };
+    const entry = [...state.invitations.values()].find(
+      (each) => each.id === state.links.get(linkHash) && each.expiresAt > at,
+    );
+    return (
+      entry && {
+        ...structuredClone(entry),
+        workspaceName: state.organizations.get(entry.workspace)?.name ?? entry.workspace,
+        invitedByName: person(entry.invitedBy)?.name ?? entry.invitedBy,
+      }
+    );
   };
   const store: OrganizationRepository = {
     organization: async (id) => organization(id),
-    organizations: async () => [...state.organizations.values()].sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id))
-      .map((entry) => ({ ...organization(entry.id)!, members: [...state.members.values()].filter((one) => one.workspace === entry.id && one.state === "active").length })),
-    putOrganization: async (entry) => { state.organizations.set(entry.id, structuredClone(entry)); },
-    setJoinPolicy: async (id, policy) => { const found = state.organizations.get(id); if (found) found.joinPolicy = policy; },
-    setGroupMembers: async (id, visibility) => { const found = state.organizations.get(id); if (found) found.groupMembers = visibility; },
-    rename: async (id, name) => { const found = state.organizations.get(id); if (found) found.name = name; },
-    openOrganizations: async () => [...state.organizations.values()].filter((entry) => entry.joinPolicy === "anyone").map((entry) => entry.id),
-    membershipsOf: async (userId) => [...state.members.values()].filter((entry) => entry.userId === userId)
-      .sort((left, right) => left.joinedAt - right.joinedAt || left.workspace.localeCompare(right.workspace))
-      .map((entry): MembershipOf => ({ workspace: entry.workspace, name: state.organizations.get(entry.workspace)?.name ?? entry.workspace, role: entry.role, state: entry.state })),
+    organizations: async () =>
+      [...state.organizations.values()]
+        .sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id))
+        .map((entry) => ({
+          ...organization(entry.id)!,
+          members: [...state.members.values()].filter((one) => one.workspace === entry.id && one.state === "active")
+            .length,
+        })),
+    putOrganization: async (entry) => {
+      state.organizations.set(entry.id, structuredClone(entry));
+    },
+    setJoinPolicy: async (id, policy) => {
+      const found = state.organizations.get(id);
+      if (found) found.joinPolicy = policy;
+    },
+    setGroupMembers: async (id, visibility) => {
+      const found = state.organizations.get(id);
+      if (found) found.groupMembers = visibility;
+    },
+    rename: async (id, name) => {
+      const found = state.organizations.get(id);
+      if (found) found.name = name;
+    },
+    openOrganizations: async () =>
+      [...state.organizations.values()].filter((entry) => entry.joinPolicy === "anyone").map((entry) => entry.id),
+    membershipsOf: async (userId) =>
+      [...state.members.values()]
+        .filter((entry) => entry.userId === userId)
+        .sort((left, right) => left.joinedAt - right.joinedAt || left.workspace.localeCompare(right.workspace))
+        .map((entry): MembershipOf => ({
+          workspace: entry.workspace,
+          name: state.organizations.get(entry.workspace)?.name ?? entry.workspace,
+          role: entry.role,
+          state: entry.state,
+        })),
     member: async (workspace, userId) => {
       const found = state.members.get(key(workspace, userId));
       return found && member(found);
     },
     members: async (workspace, userIds) => {
-      const entries = userIds ? [...new Set(userIds)].map((id) => state.members.get(key(workspace, id))) : [...state.members.values()];
-      return entries.filter((entry) => entry !== undefined).filter((entry) => entry.workspace === workspace).map(member).sort(byName);
+      const entries = userIds
+        ? [...new Set(userIds)].map((id) => state.members.get(key(workspace, id)))
+        : [...state.members.values()];
+      return entries
+        .filter((entry) => entry !== undefined)
+        .filter((entry) => entry.workspace === workspace)
+        .map(member)
+        .sort(byName);
     },
     async memberPage(workspace, page, userIds) {
       const members = await store.members(workspace, userIds);
       const assignments = page.department ? await store.allMemberDepartments(workspace, userIds) : undefined;
       const term = page.query?.trim().toLowerCase();
       const offset = page.offset ?? 0;
-      return members.filter(member => {
-        if (member.state === "departed" || (page.activeOnly && member.state !== "active")) return false;
-        if (term && ![member.name, member.email].some(value => value?.toLowerCase().includes(term))) return false;
-        if (!page.department) return true;
-        const assigned = assignments?.get(member.userId);
-        return assigned?.primaryDepartmentId === page.department || assigned?.secondaryDepartmentIds.includes(page.department);
-      }).slice(offset, page.limit ? offset + page.limit : undefined);
+      return members
+        .filter((member) => {
+          if (member.state === "departed" || (page.activeOnly && member.state !== "active")) return false;
+          if (term && ![member.name, member.email].some((value) => value?.toLowerCase().includes(term))) return false;
+          if (!page.department) return true;
+          const assigned = assignments?.get(member.userId);
+          return (
+            assigned?.primaryDepartmentId === page.department ||
+            assigned?.secondaryDepartmentIds.includes(page.department)
+          );
+        })
+        .slice(offset, page.limit ? offset + page.limit : undefined);
     },
     async reportIds(workspace, manager) {
       const children = new Map<string, string[]>();
@@ -186,15 +283,27 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     putMember: async (workspace, userId, role, memberState, source, joinedAt, destination) => {
       const there = state.members.get(key(workspace, userId));
       if (role === "guest" || memberState !== "active") {
-        state.organizationHeads.set(workspace, (state.organizationHeads.get(workspace) ?? []).filter(id => id !== userId));
+        state.organizationHeads.set(
+          workspace,
+          (state.organizationHeads.get(workspace) ?? []).filter((id) => id !== userId),
+        );
       }
       if (!there && destination) state.arrivals.set(key(workspace, userId), structuredClone(destination));
-      state.members.set(key(workspace, userId), there ? { ...there, role, state: memberState } : { workspace, userId, role, state: memberState, source, joinedAt });
+      state.members.set(
+        key(workspace, userId),
+        there
+          ? { ...there, role, state: memberState }
+          : { workspace, userId, role, state: memberState, source, joinedAt },
+      );
     },
-    acceptedDestination: async (workspace, userId) => state.members.get(key(workspace, userId))?.state === "active"
-      ? structuredClone(state.arrivals.get(key(workspace, userId))) : undefined,
-    arrival: async (workspace, userId) => state.members.get(key(workspace, userId))?.state === "active"
-      ? publicDestination(state.arrivals.get(key(workspace, userId))) : undefined,
+    acceptedDestination: async (workspace, userId) =>
+      state.members.get(key(workspace, userId))?.state === "active"
+        ? structuredClone(state.arrivals.get(key(workspace, userId)))
+        : undefined,
+    arrival: async (workspace, userId) =>
+      state.members.get(key(workspace, userId))?.state === "active"
+        ? publicDestination(state.arrivals.get(key(workspace, userId)))
+        : undefined,
     setReading: async (workspace, userId, reading) => {
       const there = state.members.get(key(workspace, userId));
       if (!there) return false;
@@ -203,24 +312,44 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       return true;
     },
     removeMember: async (workspace, userId) => {
-      state.organizationHeads.set(workspace, (state.organizationHeads.get(workspace) ?? []).filter(id => id !== userId));
+      state.organizationHeads.set(
+        workspace,
+        (state.organizationHeads.get(workspace) ?? []).filter((id) => id !== userId),
+      );
       state.members.delete(key(workspace, userId));
       state.arrivals.delete(key(workspace, userId));
       for (const entry of state.members.values()) {
         if (entry.workspace === workspace && entry.managerId === userId) delete entry.managerId;
       }
-      for (const [at, scope] of state.adminScopes) if (scope.workspaceId === workspace && scope.principalKind === "user" && scope.principalId === userId) state.adminScopes.delete(at);
-      for (const [at, assignment] of state.adminRoleAssignments) if (assignment.workspaceId === workspace && assignment.principalKind === "user" && assignment.principalId === userId) state.adminRoleAssignments.delete(at);
-      for (const [at, entry] of state.groupMembers) if (entry.workspace === workspace && entry.kind === "user" && entry.id === userId) state.groupMembers.delete(at);
-      for (const [at, holder] of state.orgRoleHolders) if (holder.workspaceId === workspace && holder.userId === userId) state.orgRoleHolders.delete(at);
-      for (const [at, dm] of state.departmentMembers) if (dm.workspace === workspace && dm.memberId === userId) state.departmentMembers.delete(at);
-      for (const [at, dh] of state.departmentHeads) if (dh.workspace === workspace && dh.memberId === userId) state.departmentHeads.delete(at);
-      for (const [at, req] of state.groupJoinRequests) if (req.workspace === workspace && req.userId === userId) state.groupJoinRequests.delete(at);
+      for (const [at, scope] of state.adminScopes)
+        if (scope.workspaceId === workspace && scope.principalKind === "user" && scope.principalId === userId)
+          state.adminScopes.delete(at);
+      for (const [at, assignment] of state.adminRoleAssignments)
+        if (
+          assignment.workspaceId === workspace &&
+          assignment.principalKind === "user" &&
+          assignment.principalId === userId
+        )
+          state.adminRoleAssignments.delete(at);
+      for (const [at, entry] of state.groupMembers)
+        if (entry.workspace === workspace && entry.kind === "user" && entry.id === userId)
+          state.groupMembers.delete(at);
+      for (const [at, holder] of state.orgRoleHolders)
+        if (holder.workspaceId === workspace && holder.userId === userId) state.orgRoleHolders.delete(at);
+      for (const [at, dm] of state.departmentMembers)
+        if (dm.workspace === workspace && dm.memberId === userId) state.departmentMembers.delete(at);
+      for (const [at, dh] of state.departmentHeads)
+        if (dh.workspace === workspace && dh.memberId === userId) state.departmentHeads.delete(at);
+      for (const [at, req] of state.groupJoinRequests)
+        if (req.workspace === workspace && req.userId === userId) state.groupJoinRequests.delete(at);
     },
     offboardMember: async (workspace, userId, departedBy, departedAt, snapshot) => {
       const there = state.members.get(key(workspace, userId));
       if (!there || there.state === "departed") return false;
-      state.organizationHeads.set(workspace, (state.organizationHeads.get(workspace) ?? []).filter(id => id !== userId));
+      state.organizationHeads.set(
+        workspace,
+        (state.organizationHeads.get(workspace) ?? []).filter((id) => id !== userId),
+      );
       const { erasedAt: _erasedAt, erased: _erased, ...rest } = there;
       state.members.set(key(workspace, userId), {
         ...rest,
@@ -232,12 +361,25 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       for (const entry of state.members.values()) {
         if (entry.workspace === workspace && entry.managerId === userId) delete entry.managerId;
       }
-      for (const [at, scope] of state.adminScopes) if (scope.workspaceId === workspace && scope.principalKind === "user" && scope.principalId === userId) state.adminScopes.delete(at);
-      for (const [at, assignment] of state.adminRoleAssignments) if (assignment.workspaceId === workspace && assignment.principalKind === "user" && assignment.principalId === userId) state.adminRoleAssignments.delete(at);
-      for (const [at, entry] of state.groupMembers) if (entry.workspace === workspace && entry.kind === "user" && entry.id === userId) state.groupMembers.delete(at);
-      for (const [at, holder] of state.orgRoleHolders) if (holder.workspaceId === workspace && holder.userId === userId) state.orgRoleHolders.delete(at);
-      for (const [at, dm] of state.departmentMembers) if (dm.workspace === workspace && dm.memberId === userId) state.departmentMembers.delete(at);
-      for (const [at, dh] of state.departmentHeads) if (dh.workspace === workspace && dh.memberId === userId) state.departmentHeads.delete(at);
+      for (const [at, scope] of state.adminScopes)
+        if (scope.workspaceId === workspace && scope.principalKind === "user" && scope.principalId === userId)
+          state.adminScopes.delete(at);
+      for (const [at, assignment] of state.adminRoleAssignments)
+        if (
+          assignment.workspaceId === workspace &&
+          assignment.principalKind === "user" &&
+          assignment.principalId === userId
+        )
+          state.adminRoleAssignments.delete(at);
+      for (const [at, entry] of state.groupMembers)
+        if (entry.workspace === workspace && entry.kind === "user" && entry.id === userId)
+          state.groupMembers.delete(at);
+      for (const [at, holder] of state.orgRoleHolders)
+        if (holder.workspaceId === workspace && holder.userId === userId) state.orgRoleHolders.delete(at);
+      for (const [at, dm] of state.departmentMembers)
+        if (dm.workspace === workspace && dm.memberId === userId) state.departmentMembers.delete(at);
+      for (const [at, dh] of state.departmentHeads)
+        if (dh.workspace === workspace && dh.memberId === userId) state.departmentHeads.delete(at);
       return true;
     },
     rehireMember: async (workspace, userId, role) => {
@@ -250,9 +392,20 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     eraseDepartedMember: async (workspace, userId, erasedAt) => {
       const there = state.members.get(key(workspace, userId));
       if (!there || there.state !== "departed" || there.erasedAt !== undefined) return false;
-      const { snapshot: _snap, reading: _r, title: _t, phone: _p, location: _l, employeeId: _e, costCenter: _c, customAttributes: _ca, ...rest } = there;
+      const {
+        snapshot: _snap,
+        reading: _r,
+        title: _t,
+        phone: _p,
+        location: _l,
+        employeeId: _e,
+        costCenter: _c,
+        customAttributes: _ca,
+        ...rest
+      } = there;
       state.members.set(key(workspace, userId), { ...rest, erasedAt, erased: true });
-      for (const [at, attr] of state.memberCustomAttributes) if (attr.workspaceId === workspace && attr.userId === userId) state.memberCustomAttributes.delete(at);
+      for (const [at, attr] of state.memberCustomAttributes)
+        if (attr.workspaceId === workspace && attr.userId === userId) state.memberCustomAttributes.delete(at);
       return true;
     },
     formerMembers: async (workspace, options) => {
@@ -265,12 +418,16 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
         .filter((entry) => {
           if (!q) return true;
           if (entry.erased) return false;
-          return (entry.name?.toLowerCase().includes(q) ?? false)
-            || (entry.email?.toLowerCase().includes(q) ?? false)
-            || (entry.title?.toLowerCase().includes(q) ?? false)
-            || (entry.departmentPath?.toLowerCase().includes(q) ?? false);
+          return (
+            (entry.name?.toLowerCase().includes(q) ?? false) ||
+            (entry.email?.toLowerCase().includes(q) ?? false) ||
+            (entry.title?.toLowerCase().includes(q) ?? false) ||
+            (entry.departmentPath?.toLowerCase().includes(q) ?? false)
+          );
         })
-        .sort((left, right) => (right.departedAt ?? 0) - (left.departedAt ?? 0) || left.userId.localeCompare(right.userId));
+        .sort(
+          (left, right) => (right.departedAt ?? 0) - (left.departedAt ?? 0) || left.userId.localeCompare(right.userId),
+        );
       return { members: all.slice(offset, offset + limit), total: all.length };
     },
     memberSnapshots: async (workspace, userIds) => {
@@ -281,42 +438,64 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
         .map(memberSnapshot)
         .sort(byName);
     },
-    owners: async (workspace) => [...state.members.values()].filter((entry) => entry.workspace === workspace && entry.role === "owner" && entry.state === "active").length,
-    invitations: async (workspace) => [...state.invitations.values()].filter((entry) => entry.workspace === workspace)
-      .sort((left, right) => left.createdAt - right.createdAt).map((entry) => structuredClone(entry)),
+    owners: async (workspace) =>
+      [...state.members.values()].filter(
+        (entry) => entry.workspace === workspace && entry.role === "owner" && entry.state === "active",
+      ).length,
+    invitations: async (workspace) =>
+      [...state.invitations.values()]
+        .filter((entry) => entry.workspace === workspace)
+        .sort((left, right) => left.createdAt - right.createdAt)
+        .map((entry) => structuredClone(entry)),
     invitation: async (id) => {
       const found = [...state.invitations.values()].find((entry) => entry.id === id);
       return found && structuredClone(found);
     },
-    invitationsFor: async (email, at) => [...state.invitations.values()].filter((entry) => entry.email === email.toLowerCase() && entry.expiresAt > at)
-      .sort((left, right) => left.createdAt - right.createdAt)
-      .map((entry) => ({ ...structuredClone(entry), destination: structuredClone(state.destinations.get(entry.id)), workspaceName: state.organizations.get(entry.workspace)?.name ?? entry.workspace, invitedByName: person(entry.invitedBy)?.name ?? entry.invitedBy })),
+    invitationsFor: async (email, at) =>
+      [...state.invitations.values()]
+        .filter((entry) => entry.email === email.toLowerCase() && entry.expiresAt > at)
+        .sort((left, right) => left.createdAt - right.createdAt)
+        .map((entry) => ({
+          ...structuredClone(entry),
+          destination: structuredClone(state.destinations.get(entry.id)),
+          workspaceName: state.organizations.get(entry.workspace)?.name ?? entry.workspace,
+          invitedByName: person(entry.invitedBy)?.name ?? entry.invitedBy,
+        })),
     putInvitation: async (entry, destination) => {
       // Renewing an invitation takes its link away: the new one gets its own.
       const there = state.invitations.get(key(entry.workspace, entry.email.toLowerCase()));
       if (there) state.destinations.delete(there.id);
       if (destination) state.destinations.set(entry.id, structuredClone(destination));
       for (const [hash, id] of state.links) if (id === there?.id) state.links.delete(hash);
-      state.invitations.set(key(entry.workspace, entry.email.toLowerCase()), { ...structuredClone(entry), email: entry.email.toLowerCase() });
+      state.invitations.set(key(entry.workspace, entry.email.toLowerCase()), {
+        ...structuredClone(entry),
+        email: entry.email.toLowerCase(),
+      });
     },
     removeInvitation: async (id) => {
       state.destinations.delete(id);
       for (const [at, entry] of state.invitations) if (entry.id === id) state.invitations.delete(at);
     },
-    setInvitationLink: async (id, linkHash) => { state.links.set(linkHash, id); },
+    setInvitationLink: async (id, linkHash) => {
+      state.links.set(linkHash, id);
+    },
     invitationByLink: async (linkHash, at) => linked(linkHash, at),
     // Found and removed without waiting in between, so a link is taken once.
     async takeInvitationByLink(linkHash, at) {
       const found = linked(linkHash, at);
       state.links.delete(linkHash);
-      if (found) for (const [where, entry] of state.invitations) if (entry.id === found.id) state.invitations.delete(where);
+      if (found)
+        for (const [where, entry] of state.invitations) if (entry.id === found.id) state.invitations.delete(where);
       if (!found) return undefined;
       const destination = state.destinations.get(found.id);
       state.destinations.delete(found.id);
       return destination ? { ...found, destination: structuredClone(destination) } : found;
     },
 
-    domains: async (workspace) => [...state.domains.values()].filter((entry) => entry.workspace === workspace).map((entry) => structuredClone(entry)),
+    domains: async (workspace) =>
+      [...state.domains.values()]
+        .filter((entry) => entry.workspace === workspace)
+        .map((entry) => structuredClone(entry)),
     domain: async (name) => {
       const found = state.domains.get(name.toLowerCase());
       return found && structuredClone(found);
@@ -325,13 +504,20 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       const name = entry.domain.toLowerCase();
       const there = state.domains.get(name);
       if (there && there.workspace !== entry.workspace) return;
-      state.domains.set(name, { ...structuredClone(entry), domain: name, ...(there ? { addedAt: there.addedAt } : {}) });
+      state.domains.set(name, {
+        ...structuredClone(entry),
+        domain: name,
+        ...(there ? { addedAt: there.addedAt } : {}),
+      });
     },
-    removeDomain: async (name) => { state.domains.delete(name.toLowerCase()); },
-    trustedDomains: async (workspace) => [...state.trustedDomains.values()]
-      .filter((entry) => entry.workspace === workspace)
-      .map(({ workspace: _w, ...rest }) => structuredClone(rest))
-      .sort((left, right) => left.domain.localeCompare(right.domain)),
+    removeDomain: async (name) => {
+      state.domains.delete(name.toLowerCase());
+    },
+    trustedDomains: async (workspace) =>
+      [...state.trustedDomains.values()]
+        .filter((entry) => entry.workspace === workspace)
+        .map(({ workspace: _w, ...rest }) => structuredClone(rest))
+        .sort((left, right) => left.domain.localeCompare(right.domain)),
     trustedDomain: async (workspace, name) => {
       const found = state.trustedDomains.get(key(workspace, name.toLowerCase()));
       if (!found) return undefined;
@@ -343,16 +529,19 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       state.trustedDomains.set(key(workspace, name), { workspace, ...structuredClone(entry), domain: name });
     },
     removeTrustedDomain: async (workspace, name) => state.trustedDomains.delete(key(workspace, name.toLowerCase())),
-    groups: async (workspace, groupIds) => (groupIds ? [...new Set(groupIds)].map((id) => state.groups.get(id)) : [...state.groups.values()])
-      .filter((entry) => entry !== undefined).filter((entry) => entry.workspace === workspace)
-      .map((entry) => {
-        const dyn = state.dynamicGroupRules.get(entry.id);
-        return {
-          ...structuredClone(entry),
-          memberCount: [...state.groupMembers.values()].filter((one) => one.group === entry.id).length,
-          ...(dyn ? { ruleExpression: dyn.expression, lastEvaluatedAt: dyn.lastEvaluatedAt } : {}),
-        };
-      }).sort(byName),
+    groups: async (workspace, groupIds) =>
+      (groupIds ? [...new Set(groupIds)].map((id) => state.groups.get(id)) : [...state.groups.values()])
+        .filter((entry) => entry !== undefined)
+        .filter((entry) => entry.workspace === workspace)
+        .map((entry) => {
+          const dyn = state.dynamicGroupRules.get(entry.id);
+          return {
+            ...structuredClone(entry),
+            memberCount: [...state.groupMembers.values()].filter((one) => one.group === entry.id).length,
+            ...(dyn ? { ruleExpression: dyn.expression, lastEvaluatedAt: dyn.lastEvaluatedAt } : {}),
+          };
+        })
+        .sort(byName),
     group: async (workspace, id) => (await store.groups(workspace, [id]))[0],
     groupByEmail: async (workspace, email) => {
       const target = email.trim().toLowerCase();
@@ -370,29 +559,58 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       state.preferences.delete(key(workspace, id));
       state.groupAvatars.delete(key(workspace, id));
       state.groupSettings.delete(key(workspace, id));
-      for (const [at, scope] of state.adminScopes) if (scope.workspaceId === workspace && scope.principalKind === "group" && scope.principalId === id) state.adminScopes.delete(at);
-      for (const [at, assignment] of state.adminRoleAssignments) if (assignment.workspaceId === workspace && assignment.principalKind === "group" && assignment.principalId === id) state.adminRoleAssignments.delete(at);
-      for (const [at, entry] of state.groupMembers) if (entry.group === id || (entry.workspace === workspace && entry.kind === "group" && entry.id === id)) state.groupMembers.delete(at);
-      for (const [at, entry] of state.groupTopics) if (entry.workspace === workspace && entry.groupId === id) state.groupTopics.delete(at);
-      for (const [at, entry] of state.groupPosts) if (entry.workspace === workspace && entry.groupId === id) state.groupPosts.delete(at);
-      for (const [at, entry] of state.groupJoinRequests) if (entry.workspace === workspace && entry.groupId === id) state.groupJoinRequests.delete(at);
+      for (const [at, scope] of state.adminScopes)
+        if (scope.workspaceId === workspace && scope.principalKind === "group" && scope.principalId === id)
+          state.adminScopes.delete(at);
+      for (const [at, assignment] of state.adminRoleAssignments)
+        if (
+          assignment.workspaceId === workspace &&
+          assignment.principalKind === "group" &&
+          assignment.principalId === id
+        )
+          state.adminRoleAssignments.delete(at);
+      for (const [at, entry] of state.groupMembers)
+        if (entry.group === id || (entry.workspace === workspace && entry.kind === "group" && entry.id === id))
+          state.groupMembers.delete(at);
+      for (const [at, entry] of state.groupTopics)
+        if (entry.workspace === workspace && entry.groupId === id) state.groupTopics.delete(at);
+      for (const [at, entry] of state.groupPosts)
+        if (entry.workspace === workspace && entry.groupId === id) state.groupPosts.delete(at);
+      for (const [at, entry] of state.groupJoinRequests)
+        if (entry.workspace === workspace && entry.groupId === id) state.groupJoinRequests.delete(at);
     },
-    groupMembers: async (workspace, id) => [...state.groupMembers.values()].filter((entry) => entry.workspace === workspace && entry.group === id)
-      .map((entry): GroupMember => {
-        const name = entry.kind === "user" ? person(entry.id)?.name : state.groups.get(entry.id)?.name;
-        const email = entry.kind === "user" ? person(entry.id)?.email : state.groups.get(entry.id)?.email;
-        const role = entry.kind === "user" && entry.role !== "member" ? entry.role : undefined;
-        return { kind: entry.kind, id: entry.id, name: name ?? entry.id, ...(email ? { email } : {}), ...(role ? { role } : {}) };
-      })
-      .sort((left, right) => (left.kind === right.kind ? 0 : left.kind === "user" ? -1 : 1) || byName(left, right)),
+    groupMembers: async (workspace, id) =>
+      [...state.groupMembers.values()]
+        .filter((entry) => entry.workspace === workspace && entry.group === id)
+        .map((entry): GroupMember => {
+          const name = entry.kind === "user" ? person(entry.id)?.name : state.groups.get(entry.id)?.name;
+          const email = entry.kind === "user" ? person(entry.id)?.email : state.groups.get(entry.id)?.email;
+          const role = entry.kind === "user" && entry.role !== "member" ? entry.role : undefined;
+          return {
+            kind: entry.kind,
+            id: entry.id,
+            name: name ?? entry.id,
+            ...(email ? { email } : {}),
+            ...(role ? { role } : {}),
+          };
+        })
+        .sort((left, right) => (left.kind === right.kind ? 0 : left.kind === "user" ? -1 : 1) || byName(left, right)),
     addGroupMember: async (workspace, id, kind, memberId, role) => {
       if (state.groups.get(id)?.workspace !== workspace) return;
       const existing = state.groupMembers.get(key(id, kind, memberId));
       if (existing) {
-        if (role !== undefined && kind === "user") state.groupMembers.set(key(id, kind, memberId), { ...existing, role });
+        if (role !== undefined && kind === "user")
+          state.groupMembers.set(key(id, kind, memberId), { ...existing, role });
         return;
       }
-      state.groupMembers.set(key(id, kind, memberId), { workspace, group: id, kind, id: memberId, joinedAt: Date.now(), role: kind === "user" ? (role ?? "member") : "member" });
+      state.groupMembers.set(key(id, kind, memberId), {
+        workspace,
+        group: id,
+        kind,
+        id: memberId,
+        joinedAt: Date.now(),
+        role: kind === "user" ? (role ?? "member") : "member",
+      });
     },
     setGroupMemberRole: async (workspace, id, userId, role) => {
       const existing = state.groupMembers.get(key(id, "user", userId));
@@ -404,7 +622,7 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       const others = new Set<string>();
       const duties = [];
       for (const entry of state.groupMembers.values()) {
-        if (entry.workspace !== workspace || entry.kind !== "user" || groupId && groupId !== entry.group) continue;
+        if (entry.workspace !== workspace || entry.kind !== "user" || (groupId && groupId !== entry.group)) continue;
         const { id, group, role } = entry;
         if (role !== "owner" && role !== "manager") continue;
         if (id === userId) {
@@ -414,14 +632,15 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
           if (member?.state === "active" && member.role !== "guest") others.add(group);
         }
       }
-      return duties.sort(byName).map(duty => ({ ...duty, lastOwner: duty.role === "owner" && !others.has(duty.id) }));
+      return duties.sort(byName).map((duty) => ({ ...duty, lastOwner: duty.role === "owner" && !others.has(duty.id) }));
     },
     groupMemberRole: async (workspace, id, userId) => {
       const existing = state.groupMembers.get(key(id, "user", userId));
       return existing && existing.workspace === workspace ? existing.role : undefined;
     },
     removeGroupMember: async (workspace, id, kind, memberId) => {
-      if (state.groupMembers.get(key(id, kind, memberId))?.workspace === workspace) state.groupMembers.delete(key(id, kind, memberId));
+      if (state.groupMembers.get(key(id, kind, memberId))?.workspace === workspace)
+        state.groupMembers.delete(key(id, kind, memberId));
     },
     setGroupUserMembers: async (workspace, id, userIds) => {
       if (state.groups.get(id)?.workspace !== workspace) return;
@@ -431,16 +650,25 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
         if (entry.kind !== "user" || !remaining.delete(entry.id)) state.groupMembers.delete(at);
       }
       for (const userId of remaining) {
-        state.groupMembers.set(key(id, "user", userId), { workspace, group: id, kind: "user", id: userId, role: "member", joinedAt: Date.now() });
+        state.groupMembers.set(key(id, "user", userId), {
+          workspace,
+          group: id,
+          kind: "user",
+          id: userId,
+          role: "member",
+          joinedAt: Date.now(),
+        });
       }
     },
-    allGroupMemberEdges: async (workspace) => [...state.groupMembers.values()]
-      .filter((entry) => entry.workspace === workspace)
-      .map((entry) => ({ groupId: entry.group, memberKind: entry.kind, memberId: entry.id })),
-    dynamicGroupRules: async (workspace) => [...state.dynamicGroupRules.values()]
-      .filter((entry) => entry.workspaceId === workspace)
-      .sort((a, b) => a.updatedAt - b.updatedAt || a.groupId.localeCompare(b.groupId))
-      .map((entry) => structuredClone(entry)),
+    allGroupMemberEdges: async (workspace) =>
+      [...state.groupMembers.values()]
+        .filter((entry) => entry.workspace === workspace)
+        .map((entry) => ({ groupId: entry.group, memberKind: entry.kind, memberId: entry.id })),
+    dynamicGroupRules: async (workspace) =>
+      [...state.dynamicGroupRules.values()]
+        .filter((entry) => entry.workspaceId === workspace)
+        .sort((a, b) => a.updatedAt - b.updatedAt || a.groupId.localeCompare(b.groupId))
+        .map((entry) => structuredClone(entry)),
     dynamicGroupRule: async (workspace, groupId) => {
       const found = state.dynamicGroupRules.get(groupId);
       return found && found.workspaceId === workspace ? structuredClone(found) : undefined;
@@ -455,17 +683,23 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
         state.dynamicGroupRules.set(groupId, { ...found, memberCount, lastEvaluatedAt });
       }
     },
-    memberCustomAttributes: async (workspace, userId) => [...state.memberCustomAttributes.values()]
-      .filter((entry) => entry.workspaceId === workspace && (userId === undefined || entry.userId === userId))
-      .sort((a, b) => a.userId.localeCompare(b.userId) || a.key.localeCompare(b.key))
-      .map((entry) => structuredClone(entry)),
+    memberCustomAttributes: async (workspace, userId) =>
+      [...state.memberCustomAttributes.values()]
+        .filter((entry) => entry.workspaceId === workspace && (userId === undefined || entry.userId === userId))
+        .sort((a, b) => a.userId.localeCompare(b.userId) || a.key.localeCompare(b.key))
+        .map((entry) => structuredClone(entry)),
     putMemberCustomAttribute: async (entry) => {
-      state.memberCustomAttributes.set(key(entry.workspaceId, entry.userId, entry.key.toLowerCase()), structuredClone({ ...entry, key: entry.key.toLowerCase() }));
+      state.memberCustomAttributes.set(
+        key(entry.workspaceId, entry.userId, entry.key.toLowerCase()),
+        structuredClone({ ...entry, key: entry.key.toLowerCase() }),
+      );
     },
-    removeMemberCustomAttribute: async (workspace, userId, attrKey) => state.memberCustomAttributes.delete(key(workspace, userId, attrKey.toLowerCase())),
+    removeMemberCustomAttribute: async (workspace, userId, attrKey) =>
+      state.memberCustomAttributes.delete(key(workspace, userId, attrKey.toLowerCase())),
     groupsOf: async (workspace, userId) => holding(workspace, "user", userId),
     groupsHolding: async (workspace, id) => holding(workspace, "group", id),
-    groupPreferences: async (workspace, group) => structuredClone(state.preferences.get(key(workspace, group)) ?? new Map()),
+    groupPreferences: async (workspace, group) =>
+      structuredClone(state.preferences.get(key(workspace, group)) ?? new Map()),
     putGroupPreference: async (workspace, group, user, preference) => {
       const at = key(workspace, group);
       const prefs = state.preferences.get(at) ?? new Map();
@@ -503,27 +737,32 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     putGroupSettings: async (entry) => {
       state.groupSettings.set(key(entry.workspace, entry.groupId), structuredClone(entry));
     },
-    groupTopics: async (workspace, groupId) => [...state.groupTopics.values()]
-      .filter((entry) => entry.workspace === workspace && entry.groupId === groupId)
-      .sort((a, b) => b.lastPostAt - a.lastPostAt || a.id.localeCompare(b.id))
-      .map((entry): GroupTopic => {
-        const author = person(entry.authorId);
-        const assignee = entry.assigneeId ? person(entry.assigneeId) : undefined;
-        const postCount = [...state.groupPosts.values()].filter((p) => p.workspace === workspace && p.topicId === entry.id && p.moderationState === "approved").length;
-        return {
-          ...structuredClone(entry),
-          authorName: author?.name ?? entry.authorId,
-          ...(author?.email ? { authorEmail: author.email } : {}),
-          ...(assignee?.name ? { assigneeName: assignee.name } : {}),
-          postCount,
-        };
-      }),
+    groupTopics: async (workspace, groupId) =>
+      [...state.groupTopics.values()]
+        .filter((entry) => entry.workspace === workspace && entry.groupId === groupId)
+        .sort((a, b) => b.lastPostAt - a.lastPostAt || a.id.localeCompare(b.id))
+        .map((entry): GroupTopic => {
+          const author = person(entry.authorId);
+          const assignee = entry.assigneeId ? person(entry.assigneeId) : undefined;
+          const postCount = [...state.groupPosts.values()].filter(
+            (p) => p.workspace === workspace && p.topicId === entry.id && p.moderationState === "approved",
+          ).length;
+          return {
+            ...structuredClone(entry),
+            authorName: author?.name ?? entry.authorId,
+            ...(author?.email ? { authorEmail: author.email } : {}),
+            ...(assignee?.name ? { assigneeName: assignee.name } : {}),
+            postCount,
+          };
+        }),
     groupTopic: async (workspace, groupId, topicId) => {
       const entry = state.groupTopics.get(topicId);
       if (!entry || entry.workspace !== workspace || entry.groupId !== groupId) return undefined;
       const author = person(entry.authorId);
       const assignee = entry.assigneeId ? person(entry.assigneeId) : undefined;
-      const postCount = [...state.groupPosts.values()].filter((p) => p.workspace === workspace && p.topicId === entry.id && p.moderationState === "approved").length;
+      const postCount = [...state.groupPosts.values()].filter(
+        (p) => p.workspace === workspace && p.topicId === entry.id && p.moderationState === "approved",
+      ).length;
       return {
         ...structuredClone(entry),
         authorName: author?.name ?? entry.authorId,
@@ -537,18 +776,27 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       if (existing && existing.workspace !== entry.workspace) return;
       state.groupTopics.set(entry.id, structuredClone(entry));
     },
-    groupPosts: async (workspace, groupId, topicId) => [...state.groupPosts.values()]
-      .filter((entry) => entry.workspace === workspace && entry.groupId === groupId && entry.topicId === topicId)
-      .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
-      .map((entry): GroupPost => {
-        const author = person(entry.authorId);
-        return { ...structuredClone(entry), authorName: author?.name ?? entry.authorId, ...(author?.email ? { authorEmail: author.email } : {}) };
-      }),
+    groupPosts: async (workspace, groupId, topicId) =>
+      [...state.groupPosts.values()]
+        .filter((entry) => entry.workspace === workspace && entry.groupId === groupId && entry.topicId === topicId)
+        .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
+        .map((entry): GroupPost => {
+          const author = person(entry.authorId);
+          return {
+            ...structuredClone(entry),
+            authorName: author?.name ?? entry.authorId,
+            ...(author?.email ? { authorEmail: author.email } : {}),
+          };
+        }),
     groupPost: async (workspace, groupId, postId) => {
       const entry = state.groupPosts.get(postId);
       if (!entry || entry.workspace !== workspace || entry.groupId !== groupId) return undefined;
       const author = person(entry.authorId);
-      return { ...structuredClone(entry), authorName: author?.name ?? entry.authorId, ...(author?.email ? { authorEmail: author.email } : {}) };
+      return {
+        ...structuredClone(entry),
+        authorName: author?.name ?? entry.authorId,
+        ...(author?.email ? { authorEmail: author.email } : {}),
+      };
     },
     putGroupPost: async (entry) => {
       const existing = state.groupPosts.get(entry.id);
@@ -556,35 +804,60 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       state.groupPosts.set(entry.id, structuredClone(entry));
     },
     hasApprovedGroupPost: async (workspace, groupId, userId) =>
-      [...state.groupPosts.values()].some((p) => p.workspace === workspace && p.groupId === groupId && p.authorId === userId && p.moderationState === "approved"),
-    groupJoinRequests: async (workspace, groupId, filterState) => [...state.groupJoinRequests.values()]
-      .filter((entry) => entry.workspace === workspace && entry.groupId === groupId && (!filterState || entry.state === filterState))
-      .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
-      .map((entry): GroupJoinRequest => {
-        const who = person(entry.userId);
-        return { ...structuredClone(entry), userName: who?.name ?? entry.userId, ...(who?.email ? { userEmail: who.email } : {}) };
-      }),
+      [...state.groupPosts.values()].some(
+        (p) =>
+          p.workspace === workspace &&
+          p.groupId === groupId &&
+          p.authorId === userId &&
+          p.moderationState === "approved",
+      ),
+    groupJoinRequests: async (workspace, groupId, filterState) =>
+      [...state.groupJoinRequests.values()]
+        .filter(
+          (entry) =>
+            entry.workspace === workspace && entry.groupId === groupId && (!filterState || entry.state === filterState),
+        )
+        .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
+        .map((entry): GroupJoinRequest => {
+          const who = person(entry.userId);
+          return {
+            ...structuredClone(entry),
+            userName: who?.name ?? entry.userId,
+            ...(who?.email ? { userEmail: who.email } : {}),
+          };
+        }),
     groupJoinRequest: async (workspace, groupId, requestId) => {
       const entry = state.groupJoinRequests.get(requestId);
       if (!entry || entry.workspace !== workspace || entry.groupId !== groupId) return undefined;
       const who = person(entry.userId);
-      return { ...structuredClone(entry), userName: who?.name ?? entry.userId, ...(who?.email ? { userEmail: who.email } : {}) };
+      return {
+        ...structuredClone(entry),
+        userName: who?.name ?? entry.userId,
+        ...(who?.email ? { userEmail: who.email } : {}),
+      };
     },
     pendingGroupJoinRequestFor: async (workspace, groupId, userId) => {
-      const entry = [...state.groupJoinRequests.values()].find((r) => r.workspace === workspace && r.groupId === groupId && r.userId === userId && r.state === "pending");
+      const entry = [...state.groupJoinRequests.values()].find(
+        (r) => r.workspace === workspace && r.groupId === groupId && r.userId === userId && r.state === "pending",
+      );
       if (!entry) return undefined;
       const who = person(entry.userId);
-      return { ...structuredClone(entry), userName: who?.name ?? entry.userId, ...(who?.email ? { userEmail: who.email } : {}) };
+      return {
+        ...structuredClone(entry),
+        userName: who?.name ?? entry.userId,
+        ...(who?.email ? { userEmail: who.email } : {}),
+      };
     },
     putGroupJoinRequest: async (entry) => {
       const existing = state.groupJoinRequests.get(entry.id);
       if (existing && existing.workspace !== entry.workspace) return;
       state.groupJoinRequests.set(entry.id, structuredClone(entry));
     },
-    targetAudiences: async (workspace) => [...state.targetAudiences.values()]
-      .filter((entry) => entry.workspace === workspace)
-      .sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || byName(a, b) || a.id.localeCompare(b.id))
-      .map((entry) => structuredClone(entry)),
+    targetAudiences: async (workspace) =>
+      [...state.targetAudiences.values()]
+        .filter((entry) => entry.workspace === workspace)
+        .sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || byName(a, b) || a.id.localeCompare(b.id))
+        .map((entry) => structuredClone(entry)),
     targetAudience: async (workspace, id) => {
       const entry = state.targetAudiences.get(id);
       return entry && entry.workspace === workspace ? structuredClone(entry) : undefined;
@@ -603,10 +876,18 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       const includeArchived = options?.includeArchived === true;
       return [...state.departments.values()]
         .filter((entry) => entry.workspaceId === workspace && (includeArchived || entry.state === "active"))
-        .sort((left, right) => left.path.length - right.path.length || left.sortOrder - right.sortOrder || byName(left, right) || left.id.localeCompare(right.id))
+        .sort(
+          (left, right) =>
+            left.path.length - right.path.length ||
+            left.sortOrder - right.sortOrder ||
+            byName(left, right) ||
+            left.id.localeCompare(right.id),
+        )
         .map((entry) => ({
           ...structuredClone(entry),
-          directMemberCount: [...state.departmentMembers.values()].filter((dm) => dm.workspace === workspace && dm.departmentId === entry.id).length,
+          directMemberCount: [...state.departmentMembers.values()].filter(
+            (dm) => dm.workspace === workspace && dm.departmentId === entry.id,
+          ).length,
         }));
     },
     department: async (workspace, id) => {
@@ -614,20 +895,36 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       if (!found || found.workspaceId !== workspace) return undefined;
       return {
         ...structuredClone(found),
-        directMemberCount: [...state.departmentMembers.values()].filter((dm) => dm.workspace === workspace && dm.departmentId === id).length,
+        directMemberCount: [...state.departmentMembers.values()].filter(
+          (dm) => dm.workspace === workspace && dm.departmentId === id,
+        ).length,
       };
     },
-    departmentSubtree: async (workspace, path) => [...state.departments.values()]
-      .filter((entry) => entry.workspaceId === workspace && isDescendantPath(entry.path, path))
-      .sort((left, right) => left.path.length - right.path.length || left.sortOrder - right.sortOrder || byName(left, right) || left.id.localeCompare(right.id))
-      .map((entry) => structuredClone(entry)),
+    departmentSubtree: async (workspace, path) =>
+      [...state.departments.values()]
+        .filter((entry) => entry.workspaceId === workspace && isDescendantPath(entry.path, path))
+        .sort(
+          (left, right) =>
+            left.path.length - right.path.length ||
+            left.sortOrder - right.sortOrder ||
+            byName(left, right) ||
+            left.id.localeCompare(right.id),
+        )
+        .map((entry) => structuredClone(entry)),
     createDepartment: async (entry) => {
       state.departments.set(entry.id, structuredClone(entry));
     },
     updateDepartment: async (workspace, id, fields) => {
       const found = state.departments.get(id);
       if (!found || found.workspaceId !== workspace) return;
-      const next = { ...found, name: fields.name, sortOrder: fields.sortOrder, state: fields.state, updatedAt: fields.updatedAt, version: fields.version };
+      const next = {
+        ...found,
+        name: fields.name,
+        sortOrder: fields.sortOrder,
+        state: fields.state,
+        updatedAt: fields.updatedAt,
+        version: fields.version,
+      };
       if (fields.code === undefined) delete next.code;
       else next.code = fields.code;
       state.departments.set(id, next);
@@ -656,18 +953,33 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       }
       return affected.map((entry) => entry.id);
     },
-    organizationHeads: async workspace => [...(state.organizationHeads.get(workspace) ?? [])],
-    setOrganizationHeads: async (workspace, ids) => { state.organizationHeads.set(workspace, [...ids]); },
-    departmentHeads: async (workspace, departmentId) => [...state.departmentHeads.values()]
-      .filter((entry) => entry.workspace === workspace && (departmentId === undefined || entry.departmentId === departmentId))
-      .sort((left, right) => left.departmentId.localeCompare(right.departmentId) || left.sortOrder - right.sortOrder || left.memberId.localeCompare(right.memberId))
-      .map((entry): DepartmentHead => {
-        const who = person(entry.memberId);
-        return {
-          departmentId: entry.departmentId, memberId: entry.memberId, sortOrder: entry.sortOrder,
-          name: who?.name ?? entry.memberId, ...(who?.email ? { email: who.email } : {}), ...(who?.picture ? { picture: who.picture } : {}),
-        };
-      }),
+    organizationHeads: async (workspace) => [...(state.organizationHeads.get(workspace) ?? [])],
+    setOrganizationHeads: async (workspace, ids) => {
+      state.organizationHeads.set(workspace, [...ids]);
+    },
+    departmentHeads: async (workspace, departmentId) =>
+      [...state.departmentHeads.values()]
+        .filter(
+          (entry) =>
+            entry.workspace === workspace && (departmentId === undefined || entry.departmentId === departmentId),
+        )
+        .sort(
+          (left, right) =>
+            left.departmentId.localeCompare(right.departmentId) ||
+            left.sortOrder - right.sortOrder ||
+            left.memberId.localeCompare(right.memberId),
+        )
+        .map((entry): DepartmentHead => {
+          const who = person(entry.memberId);
+          return {
+            departmentId: entry.departmentId,
+            memberId: entry.memberId,
+            sortOrder: entry.sortOrder,
+            name: who?.name ?? entry.memberId,
+            ...(who?.email ? { email: who.email } : {}),
+            ...(who?.picture ? { picture: who.picture } : {}),
+          };
+        }),
     setDepartmentHeads: async (workspace, departmentId, memberIds) => {
       for (const [at, entry] of state.departmentHeads) {
         if (entry.workspace === workspace && entry.departmentId === departmentId) state.departmentHeads.delete(at);
@@ -677,7 +989,9 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       });
     },
     departmentMemberCount: async (workspace, departmentId) =>
-      [...state.departmentMembers.values()].filter((entry) => entry.workspace === workspace && entry.departmentId === departmentId).length,
+      [...state.departmentMembers.values()].filter(
+        (entry) => entry.workspace === workspace && entry.departmentId === departmentId,
+      ).length,
     departmentMembers: async (workspace, departmentId, includeDescendants) => {
       const target = state.departments.get(departmentId);
       if (!target || target.workspaceId !== workspace) return [];
@@ -712,8 +1026,13 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
             } as DepartmentMember,
           };
         })
-        .sort((left, right) => (left.row.isPrimary === right.row.isPrimary ? 0 : left.row.isPrimary ? -1 : 1)
-          || left.pathLen - right.pathLen || byName(left.row, right.row) || left.row.memberId.localeCompare(right.row.memberId));
+        .sort(
+          (left, right) =>
+            (left.row.isPrimary === right.row.isPrimary ? 0 : left.row.isPrimary ? -1 : 1) ||
+            left.pathLen - right.pathLen ||
+            byName(left.row, right.row) ||
+            left.row.memberId.localeCompare(right.row.memberId),
+        );
       if (!includeDescendants) return rows.map((entry) => entry.row);
       const seen = new Set<string>();
       const deduped: DepartmentMember[] = [];
@@ -727,7 +1046,9 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     memberDepartments: async (workspace, userId) => {
       let primaryDepartmentId: string | null = null;
       const secondaryDepartmentIds: string[] = [];
-      for (const entry of [...state.departmentMembers.values()].filter((dm) => dm.workspace === workspace && dm.memberId === userId).sort((a, b) => a.addedAt - b.addedAt || a.departmentId.localeCompare(b.departmentId))) {
+      for (const entry of [...state.departmentMembers.values()]
+        .filter((dm) => dm.workspace === workspace && dm.memberId === userId)
+        .sort((a, b) => a.addedAt - b.addedAt || a.departmentId.localeCompare(b.departmentId))) {
         if (entry.isPrimary) primaryDepartmentId = entry.departmentId;
         else secondaryDepartmentIds.push(entry.departmentId);
       }
@@ -736,9 +1057,14 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     allMemberDepartments: async (workspace, userIds) => {
       const filter = userIds ? new Set(userIds) : undefined;
       const map = new Map<string, { primaryDepartmentId: string | null; secondaryDepartmentIds: string[] }>();
-      for (const entry of [...state.departmentMembers.values()].filter((dm) => dm.workspace === workspace && (!filter || filter.has(dm.memberId))).sort((a, b) => a.addedAt - b.addedAt || a.departmentId.localeCompare(b.departmentId))) {
+      for (const entry of [...state.departmentMembers.values()]
+        .filter((dm) => dm.workspace === workspace && (!filter || filter.has(dm.memberId)))
+        .sort((a, b) => a.addedAt - b.addedAt || a.departmentId.localeCompare(b.departmentId))) {
         let bucket = map.get(entry.memberId);
-        if (!bucket) { bucket = { primaryDepartmentId: null, secondaryDepartmentIds: [] }; map.set(entry.memberId, bucket); }
+        if (!bucket) {
+          bucket = { primaryDepartmentId: null, secondaryDepartmentIds: [] };
+          map.set(entry.memberId, bucket);
+        }
         if (entry.isPrimary) bucket.primaryDepartmentId = entry.departmentId;
         else bucket.secondaryDepartmentIds.push(entry.departmentId);
       }
@@ -749,9 +1075,21 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
         if (entry.workspace === workspace && entry.memberId === userId) state.departmentMembers.delete(atKey);
       }
       if (primaryDepartmentId !== null) {
-        state.departmentMembers.set(key(primaryDepartmentId, userId), { workspace, departmentId: primaryDepartmentId, memberId: userId, isPrimary: true, addedAt: at });
+        state.departmentMembers.set(key(primaryDepartmentId, userId), {
+          workspace,
+          departmentId: primaryDepartmentId,
+          memberId: userId,
+          isPrimary: true,
+          addedAt: at,
+        });
         for (const deptId of secondaryDepartmentIds) {
-          state.departmentMembers.set(key(deptId, userId), { workspace, departmentId: deptId, memberId: userId, isPrimary: false, addedAt: at });
+          state.departmentMembers.set(key(deptId, userId), {
+            workspace,
+            departmentId: deptId,
+            memberId: userId,
+            isPrimary: false,
+            addedAt: at,
+          });
         }
       }
     },
@@ -759,11 +1097,26 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       const there = state.members.get(key(workspace, userId));
       if (!there) return false;
       const next = { ...there };
-      if ("title" in profile) { if (profile.title) next.title = profile.title; else delete next.title; }
-      if ("managerId" in profile) { if (profile.managerId) next.managerId = profile.managerId; else delete next.managerId; }
-      if ("employeeId" in profile) { if (profile.employeeId) next.employeeId = profile.employeeId; else delete next.employeeId; }
-      if ("costCenter" in profile) { if (profile.costCenter) next.costCenter = profile.costCenter; else delete next.costCenter; }
-      if ("employeeType" in profile) { if (profile.employeeType) next.employeeType = profile.employeeType; else delete next.employeeType; }
+      if ("title" in profile) {
+        if (profile.title) next.title = profile.title;
+        else delete next.title;
+      }
+      if ("managerId" in profile) {
+        if (profile.managerId) next.managerId = profile.managerId;
+        else delete next.managerId;
+      }
+      if ("employeeId" in profile) {
+        if (profile.employeeId) next.employeeId = profile.employeeId;
+        else delete next.employeeId;
+      }
+      if ("costCenter" in profile) {
+        if (profile.costCenter) next.costCenter = profile.costCenter;
+        else delete next.costCenter;
+      }
+      if ("employeeType" in profile) {
+        if (profile.employeeType) next.employeeType = profile.employeeType;
+        else delete next.employeeType;
+      }
       state.members.set(key(workspace, userId), next);
       return true;
     },
@@ -771,8 +1124,14 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       const there = state.members.get(key(workspace, userId));
       if (!there) return false;
       const next = { ...there };
-      if ("phone" in profile) { if (profile.phone) next.phone = profile.phone; else delete next.phone; }
-      if ("location" in profile) { if (profile.location) next.location = profile.location; else delete next.location; }
+      if ("phone" in profile) {
+        if (profile.phone) next.phone = profile.phone;
+        else delete next.phone;
+      }
+      if ("location" in profile) {
+        if (profile.location) next.location = profile.location;
+        else delete next.location;
+      }
       if ("hiddenFromDirectory" in profile) {
         if (profile.hiddenFromDirectory) next.hiddenFromDirectory = true;
         else delete next.hiddenFromDirectory;
@@ -787,10 +1146,11 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       state.members.set(key(workspace, userId), next);
       return true;
     },
-    directoryAttributes: async (workspace) => [...state.directoryAttributes.values()]
-      .filter((entry) => entry.workspaceId === workspace)
-      .sort((left, right) => left.key.localeCompare(right.key))
-      .map((entry) => structuredClone(entry)),
+    directoryAttributes: async (workspace) =>
+      [...state.directoryAttributes.values()]
+        .filter((entry) => entry.workspaceId === workspace)
+        .sort((left, right) => left.key.localeCompare(right.key))
+        .map((entry) => structuredClone(entry)),
     directoryAttribute: async (workspace, attrKey) => {
       const found = state.directoryAttributes.get(key(workspace, attrKey));
       return found ? structuredClone(found) : undefined;
@@ -799,10 +1159,11 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       state.directoryAttributes.set(key(attribute.workspaceId, attribute.key), structuredClone(attribute));
     },
     removeDirectoryAttribute: async (workspace, attrKey) => state.directoryAttributes.delete(key(workspace, attrKey)),
-    adminScopes: async (workspace) => [...state.adminScopes.values()]
-      .filter((entry) => entry.workspaceId === workspace)
-      .sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id))
-      .map(hydrateAdminScope),
+    adminScopes: async (workspace) =>
+      [...state.adminScopes.values()]
+        .filter((entry) => entry.workspaceId === workspace)
+        .sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id))
+        .map(hydrateAdminScope),
     adminScope: async (workspace, id) => {
       const found = state.adminScopes.get(id);
       return found && found.workspaceId === workspace ? hydrateAdminScope(found) : undefined;
@@ -817,10 +1178,11 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       if (!existing || existing.workspaceId !== workspace) return false;
       return state.adminScopes.delete(id);
     },
-    adminRoles: async (workspace) => [...state.adminRoles.values()]
-      .filter((entry) => entry.workspaceId === workspace)
-      .sort((a, b) => byName(a, b) || a.id.localeCompare(b.id))
-      .map((entry) => structuredClone(entry)),
+    adminRoles: async (workspace) =>
+      [...state.adminRoles.values()]
+        .filter((entry) => entry.workspaceId === workspace)
+        .sort((a, b) => byName(a, b) || a.id.localeCompare(b.id))
+        .map((entry) => structuredClone(entry)),
     adminRole: async (workspace, id) => {
       const found = state.adminRoles.get(id);
       return found && found.workspaceId === workspace ? structuredClone(found) : undefined;
@@ -831,7 +1193,11 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     },
     updateAdminRole: async (role, expectedVersion) => {
       const existing = state.adminRoles.get(role.id);
-      if (!existing || existing.workspaceId !== role.workspaceId || (expectedVersion !== undefined && existing.version !== expectedVersion)) {
+      if (
+        !existing ||
+        existing.workspaceId !== role.workspaceId ||
+        (expectedVersion !== undefined && existing.version !== expectedVersion)
+      ) {
         throw new WorkspaceError("conflict", "That admin role was changed by someone else. Read it again and retry.");
       }
       state.adminRoles.set(role.id, structuredClone(role));
@@ -850,25 +1216,48 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       state.adminRoles.delete(id);
       return { deleted: true, revokedAssignments };
     },
-    adminRoleAssignments: async (workspace) => [...state.adminRoleAssignments.values()]
-      .filter((entry) => entry.workspaceId === workspace)
-      .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
-      .map((entry) => {
-        const principalName = entry.principalKind === "user" ? person(entry.principalId)?.name : state.groups.get(entry.principalId)?.name;
-        const principalEmail = entry.principalKind === "user" ? person(entry.principalId)?.email : state.groups.get(entry.principalId)?.email;
-        return { ...structuredClone(entry), ...(principalName ? { principalName } : {}), ...(principalEmail ? { principalEmail } : {}) };
-      }),
+    adminRoleAssignments: async (workspace) =>
+      [...state.adminRoleAssignments.values()]
+        .filter((entry) => entry.workspaceId === workspace)
+        .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
+        .map((entry) => {
+          const principalName =
+            entry.principalKind === "user"
+              ? person(entry.principalId)?.name
+              : state.groups.get(entry.principalId)?.name;
+          const principalEmail =
+            entry.principalKind === "user"
+              ? person(entry.principalId)?.email
+              : state.groups.get(entry.principalId)?.email;
+          return {
+            ...structuredClone(entry),
+            ...(principalName ? { principalName } : {}),
+            ...(principalEmail ? { principalEmail } : {}),
+          };
+        }),
     adminRoleAssignment: async (workspace, id) => {
       const entry = state.adminRoleAssignments.get(id);
       if (!entry || entry.workspaceId !== workspace) return undefined;
-      const principalName = entry.principalKind === "user" ? person(entry.principalId)?.name : state.groups.get(entry.principalId)?.name;
-      const principalEmail = entry.principalKind === "user" ? person(entry.principalId)?.email : state.groups.get(entry.principalId)?.email;
-      return { ...structuredClone(entry), ...(principalName ? { principalName } : {}), ...(principalEmail ? { principalEmail } : {}) };
+      const principalName =
+        entry.principalKind === "user" ? person(entry.principalId)?.name : state.groups.get(entry.principalId)?.name;
+      const principalEmail =
+        entry.principalKind === "user" ? person(entry.principalId)?.email : state.groups.get(entry.principalId)?.email;
+      return {
+        ...structuredClone(entry),
+        ...(principalName ? { principalName } : {}),
+        ...(principalEmail ? { principalEmail } : {}),
+      };
     },
     saveAdminRoleAssignment: async (entry, expectedVersion) => {
       const existing = state.adminRoleAssignments.get(entry.id);
-      if (expectedVersion !== undefined && (!existing || existing.workspaceId !== entry.workspaceId || existing.version !== expectedVersion)) {
-        throw new WorkspaceError("conflict", "That admin role assignment was changed by someone else. Read it again and retry.");
+      if (
+        expectedVersion !== undefined &&
+        (!existing || existing.workspaceId !== entry.workspaceId || existing.version !== expectedVersion)
+      ) {
+        throw new WorkspaceError(
+          "conflict",
+          "That admin role assignment was changed by someone else. Read it again and retry.",
+        );
       }
       state.adminRoleAssignments.set(entry.id, structuredClone(entry));
       if (entry.privilegesOverride === undefined) {
@@ -884,28 +1273,37 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       if (!existing || existing.workspaceId !== workspace) return false;
       return state.adminRoleAssignments.delete(id);
     },
-    orgRoles: async (workspace) => [...state.orgRoles.values()]
-      .filter((entry) => entry.workspaceId === workspace)
-      .sort((a, b) => byName(a, b) || a.id.localeCompare(b.id))
-      .map((entry) => ({
-        ...structuredClone(entry),
-        holderCount: [...state.orgRoleHolders.values()].filter((h) => h.workspaceId === workspace && h.roleId === entry.id).length,
-      })),
+    orgRoles: async (workspace) =>
+      [...state.orgRoles.values()]
+        .filter((entry) => entry.workspaceId === workspace)
+        .sort((a, b) => byName(a, b) || a.id.localeCompare(b.id))
+        .map((entry) => ({
+          ...structuredClone(entry),
+          holderCount: [...state.orgRoleHolders.values()].filter(
+            (h) => h.workspaceId === workspace && h.roleId === entry.id,
+          ).length,
+        })),
     orgRole: async (workspace, id) => {
       const entry = state.orgRoles.get(id);
       if (!entry || entry.workspaceId !== workspace) return undefined;
       return {
         ...structuredClone(entry),
-        holderCount: [...state.orgRoleHolders.values()].filter((h) => h.workspaceId === workspace && h.roleId === entry.id).length,
+        holderCount: [...state.orgRoleHolders.values()].filter(
+          (h) => h.workspaceId === workspace && h.roleId === entry.id,
+        ).length,
       };
     },
     orgRoleByName: async (workspace, name) => {
       const needle = name.toLowerCase();
-      const entry = [...state.orgRoles.values()].find((r) => r.workspaceId === workspace && r.name.toLowerCase() === needle);
+      const entry = [...state.orgRoles.values()].find(
+        (r) => r.workspaceId === workspace && r.name.toLowerCase() === needle,
+      );
       if (!entry) return undefined;
       return {
         ...structuredClone(entry),
-        holderCount: [...state.orgRoleHolders.values()].filter((h) => h.workspaceId === workspace && h.roleId === entry.id).length,
+        holderCount: [...state.orgRoleHolders.values()].filter(
+          (h) => h.workspaceId === workspace && h.roleId === entry.id,
+        ).length,
       };
     },
     createOrgRole: async (role) => {
@@ -914,13 +1312,22 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
     },
     updateOrgRole: async (role, expectedVersion) => {
       const existing = state.orgRoles.get(role.id);
-      if (!existing || existing.workspaceId !== role.workspaceId || (expectedVersion !== undefined && existing.version !== expectedVersion)) {
-        throw new WorkspaceError("conflict", "That organization role was changed by someone else. Read it again and retry.");
+      if (
+        !existing ||
+        existing.workspaceId !== role.workspaceId ||
+        (expectedVersion !== undefined && existing.version !== expectedVersion)
+      ) {
+        throw new WorkspaceError(
+          "conflict",
+          "That organization role was changed by someone else. Read it again and retry.",
+        );
       }
       state.orgRoles.set(role.id, structuredClone(role));
       return {
         ...structuredClone(role),
-        holderCount: [...state.orgRoleHolders.values()].filter((h) => h.workspaceId === role.workspaceId && h.roleId === role.id).length,
+        holderCount: [...state.orgRoleHolders.values()].filter(
+          (h) => h.workspaceId === role.workspaceId && h.roleId === role.id,
+        ).length,
       };
     },
     deleteOrgRole: async (workspace, id) => {
@@ -931,7 +1338,8 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
         if (holder.workspaceId === workspace && holder.roleId === id) state.orgRoleHolders.delete(hid);
       }
       for (const [cid, conflict] of state.orgRoleConflicts) {
-        if (conflict.workspaceId === workspace && (conflict.roleAId === id || conflict.roleBId === id)) state.orgRoleConflicts.delete(cid);
+        if (conflict.workspaceId === workspace && (conflict.roleAId === id || conflict.roleBId === id))
+          state.orgRoleConflicts.delete(cid);
       }
       return true;
     },
@@ -949,24 +1357,28 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       }
       return [...ids].sort();
     },
-    orgRoleHolders: async (workspace, filter) => [...state.orgRoleHolders.values()]
-      .filter((h) => h.workspaceId === workspace
-        && (filter?.roleId === undefined || h.roleId === filter.roleId)
-        && (filter?.departmentId === undefined || h.departmentId === filter.departmentId)
-        && (filter?.userId === undefined || h.userId === filter.userId))
-      .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
-      .map((h) => {
-        const r = state.orgRoles.get(h.roleId);
-        const d = h.departmentId ? state.departments.get(h.departmentId) : undefined;
-        const u = person(h.userId);
-        return {
-          ...structuredClone(h),
-          ...(r?.name ? { roleName: r.name } : {}),
-          ...(d?.name ? { departmentName: d.name } : {}),
-          ...(u?.name ? { userName: u.name } : {}),
-          ...(u?.email ? { userEmail: u.email } : {}),
-        };
-      }),
+    orgRoleHolders: async (workspace, filter) =>
+      [...state.orgRoleHolders.values()]
+        .filter(
+          (h) =>
+            h.workspaceId === workspace &&
+            (filter?.roleId === undefined || h.roleId === filter.roleId) &&
+            (filter?.departmentId === undefined || h.departmentId === filter.departmentId) &&
+            (filter?.userId === undefined || h.userId === filter.userId),
+        )
+        .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
+        .map((h) => {
+          const r = state.orgRoles.get(h.roleId);
+          const d = h.departmentId ? state.departments.get(h.departmentId) : undefined;
+          const u = person(h.userId);
+          return {
+            ...structuredClone(h),
+            ...(r?.name ? { roleName: r.name } : {}),
+            ...(d?.name ? { departmentName: d.name } : {}),
+            ...(u?.name ? { userName: u.name } : {}),
+            ...(u?.email ? { userEmail: u.email } : {}),
+          };
+        }),
     orgRoleHolder: async (workspace, id) => {
       const h = state.orgRoleHolders.get(id);
       if (!h || h.workspaceId !== workspace) return undefined;
@@ -982,8 +1394,13 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       };
     },
     putOrgRoleHolder: async (holder) => {
-      const existing = [...state.orgRoleHolders.values()].find((h) =>
-        h.workspaceId === holder.workspaceId && h.roleId === holder.roleId && h.departmentId === holder.departmentId && h.userId === holder.userId);
+      const existing = [...state.orgRoleHolders.values()].find(
+        (h) =>
+          h.workspaceId === holder.workspaceId &&
+          h.roleId === holder.roleId &&
+          h.departmentId === holder.departmentId &&
+          h.userId === holder.userId,
+      );
       const saved: OrganizationRoleHolder = existing
         ? { ...existing, scope: holder.scope, updatedAt: holder.updatedAt }
         : { ...holder };
@@ -1004,14 +1421,15 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       if (!existing || existing.workspaceId !== workspace) return false;
       return state.orgRoleHolders.delete(id);
     },
-    orgRoleConflicts: async (workspace) => [...state.orgRoleConflicts.values()]
-      .filter((c) => c.workspaceId === workspace)
-      .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
-      .map((c) => ({
-        ...structuredClone(c),
-        ...(state.orgRoles.get(c.roleAId)?.name ? { roleAName: state.orgRoles.get(c.roleAId)!.name } : {}),
-        ...(state.orgRoles.get(c.roleBId)?.name ? { roleBName: state.orgRoles.get(c.roleBId)!.name } : {}),
-      })),
+    orgRoleConflicts: async (workspace) =>
+      [...state.orgRoleConflicts.values()]
+        .filter((c) => c.workspaceId === workspace)
+        .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
+        .map((c) => ({
+          ...structuredClone(c),
+          ...(state.orgRoles.get(c.roleAId)?.name ? { roleAName: state.orgRoles.get(c.roleAId)!.name } : {}),
+          ...(state.orgRoles.get(c.roleBId)?.name ? { roleBName: state.orgRoles.get(c.roleBId)!.name } : {}),
+        })),
     orgRoleConflict: async (workspace, id) => {
       const c = state.orgRoleConflicts.get(id);
       if (!c || c.workspaceId !== workspace) return undefined;
@@ -1022,8 +1440,13 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       };
     },
     putOrgRoleConflict: async (conflict) => {
-      const [roleAId, roleBId] = conflict.roleAId < conflict.roleBId ? [conflict.roleAId, conflict.roleBId] : [conflict.roleBId, conflict.roleAId];
-      const existing = [...state.orgRoleConflicts.values()].find((c) => c.workspaceId === conflict.workspaceId && c.roleAId === roleAId && c.roleBId === roleBId);
+      const [roleAId, roleBId] =
+        conflict.roleAId < conflict.roleBId
+          ? [conflict.roleAId, conflict.roleBId]
+          : [conflict.roleBId, conflict.roleAId];
+      const existing = [...state.orgRoleConflicts.values()].find(
+        (c) => c.workspaceId === conflict.workspaceId && c.roleAId === roleAId && c.roleBId === roleBId,
+      );
       const saved: OrganizationRoleConflict = existing
         ? { ...existing, reason: conflict.reason }
         : { ...conflict, roleAId, roleBId };
@@ -1039,10 +1462,11 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
       if (!existing || existing.workspaceId !== workspace) return false;
       return state.orgRoleConflicts.delete(id);
     },
-    starterPacks: async (workspace) => [...state.starterPacks.values()]
-      .filter((entry) => entry.workspace === workspace)
-      .sort((a, b) => a.appliedAt - b.appliedAt || a.packId.localeCompare(b.packId))
-      .map((entry) => structuredClone(entry)),
+    starterPacks: async (workspace) =>
+      [...state.starterPacks.values()]
+        .filter((entry) => entry.workspace === workspace)
+        .sort((a, b) => a.appliedAt - b.appliedAt || a.packId.localeCompare(b.packId))
+        .map((entry) => structuredClone(entry)),
     starterPack: async (workspace, packId) => {
       const entry = state.starterPacks.get(key(workspace, packId));
       return entry ? structuredClone(entry) : undefined;
@@ -1064,7 +1488,13 @@ export function memoryOrganization(people: Person[] = [], now = Date.now()): Org
   // As the databases do, the repository refuses to be used beside the one `atomically` hands over, which would be
   // outside the transaction there.
   const transacting = new AsyncLocalStorage<boolean>();
-  return Object.fromEntries(Object.entries(store).map(([name, method]) => [name, (...args: unknown[]) => transacting.getStore()
-    ? Promise.reject(new Error("Inside `atomically`, use the repository it hands over."))
-    : (method as (...args: unknown[]) => unknown)(...args)])) as unknown as OrganizationRepository;
+  return Object.fromEntries(
+    Object.entries(store).map(([name, method]) => [
+      name,
+      (...args: unknown[]) =>
+        transacting.getStore()
+          ? Promise.reject(new Error("Inside `atomically`, use the repository it hands over."))
+          : (method as (...args: unknown[]) => unknown)(...args),
+    ]),
+  ) as unknown as OrganizationRepository;
 }

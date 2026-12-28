@@ -8,14 +8,22 @@ import { createTantivyCandidateStore, type CandidateEvent } from "./tantivy.ts";
 
 const createStore = process.env.CHAT_BENCH_BACKEND === "chat" ? createChatIndexStore : createTantivyCandidateStore;
 
-test("Chat candidates preserve literal substring matching, recency and recall across pages", async t => {
+test("Chat candidates preserve literal substring matching, recency and recall across pages", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "chat-tantivy-"));
   const store = createStore(directory);
   t.after(async () => {
-    try { await store.close(); } finally { await rm(directory, { recursive: true, force: true }); }
+    try {
+      await store.close();
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
   const event = (seq: number, searchText: string, room = "r", workspace = "w"): CandidateEvent => ({
-    workspace, room, eventId: "e" + seq, seq, searchText,
+    workspace,
+    room,
+    eventId: "e" + seq,
+    seq,
+    searchText,
   });
   const rows = [
     event(1, "ababa old %_\\\n\u{1f680}\u5317\u4eac"),
@@ -29,8 +37,14 @@ test("Chat candidates preserve literal substring matching, recency and recall ac
   await store.commit();
   async function check(tokens: string[], rooms = ["r"], before?: number, limit = 2) {
     const expected = rows
-      .filter(row => tokens.length && row.workspace === "w" && rooms.includes(row.room) &&
-        (before === undefined || row.seq < before) && tokens.every(token => row.searchText.includes(token)))
+      .filter(
+        (row) =>
+          tokens.length &&
+          row.workspace === "w" &&
+          rooms.includes(row.room) &&
+          (before === undefined || row.seq < before) &&
+          tokens.every((token) => row.searchText.includes(token)),
+      )
       .sort((a, b) => b.seq - a.seq)
       .slice(0, limit)
       .map(({ room, eventId, seq }) => ({ room, eventId, seq }));
@@ -56,14 +70,18 @@ test("Chat candidates preserve literal substring matching, recency and recall ac
   await check(["\u5317\u4eac"]);
   await check(["ababa"]);
   await check(["edited"]);
-  assert.equal((await store.stats("w")).docs, rows.filter(row => row.workspace === "w").length);
+  assert.equal((await store.stats("w")).docs, rows.filter((row) => row.workspace === "w").length);
 });
 
-test("concurrent Chat searches stay ordered while new batches publish", async t => {
+test("concurrent Chat searches stay ordered while new batches publish", async (t) => {
   const directory = await mkdtemp(join(tmpdir(), "chat-tantivy-write-"));
   const store = createStore(directory);
   t.after(async () => {
-    try { await store.close(); } finally { await rm(directory, { recursive: true, force: true }); }
+    try {
+      await store.close();
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
   const append = async (seq: number) => {
     await store.add([{ workspace: "w", room: "r", eventId: String(seq), seq, searchText: "shared text" }]);
@@ -74,7 +92,9 @@ test("concurrent Chat searches stay ordered while new batches publish", async t 
   async function write() {
     try {
       for (let i = 2; i <= 18; i++) await append(i);
-    } finally { done = true; }
+    } finally {
+      done = true;
+    }
   }
   async function observe() {
     let last = 0;

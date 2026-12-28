@@ -1,6 +1,6 @@
-import type { UnitStructuralDiffItem, UnitStructuralDiffKind } from "../shared/structural-diff.js";
 import { formatBaseDateValue, formatBaseNumberValue } from "@univerjs-pro/bases";
 import { BaseFieldType } from "@univerjs/core";
+import type { UnitStructuralDiffItem, UnitStructuralDiffKind } from "../shared/structural-diff.js";
 
 export interface BaseDiffField {
   readonly id: string;
@@ -69,9 +69,7 @@ export function buildBaseTableDiff(
   return tableIds.flatMap((tableId) => {
     const leftTable = asRecord(leftTables[tableId]) ?? null;
     const rightTable = asRecord(rightTables[tableId]) ?? null;
-    const tableItem = items.find(
-      (item) => item.entityType === "table" && item.stableId === tableId,
-    );
+    const tableItem = items.find((item) => item.entityType === "table" && item.stableId === tableId);
     const children = items.filter((item) => item.parentStableId === tableId);
     if (tableItem === undefined && children.length === 0) return [];
     const fields = buildFields(leftTable, rightTable, children);
@@ -109,11 +107,7 @@ export function getBaseDiffCell(input: {
         ? input.record.status
         : null);
   const status =
-    kind === null || kind === "update"
-      ? kind
-      : (kind === "insert") === (input.side === "right")
-        ? "insert"
-        : "delete";
+    kind === null || kind === "update" ? kind : (kind === "insert") === (input.side === "right") ? "insert" : "delete";
   return {
     displayValue: present ? formatBaseCellValue(cellValue, field ?? undefined) : "",
     present,
@@ -141,17 +135,13 @@ export function formatBaseCellValue(value: unknown, field?: Record<string, unkno
   const config = asRecord(field?.config) ?? {};
   // OWS keeps option ids in records. Each side has its own option names and configuration.
   if (field?.type === BaseFieldType.SingleSelect || field?.type === BaseFieldType.MultiSelect) {
-    if (Array.isArray(value)) return value.map(entry => formatBaseCellValue(entry, field)).join(", ");
+    if (Array.isArray(value)) return value.map((entry) => formatBaseCellValue(entry, field)).join(", ");
     if (Array.isArray(config.options)) {
-      const option = asRecord(config.options.find(entry => asRecord(entry)?.id === value));
+      const option = asRecord(config.options.find((entry) => asRecord(entry)?.id === value));
       if (typeof option?.name === "string") return option.name;
     }
   }
-  if (
-    [BaseFieldType.Date, BaseFieldType.CreatedAt, BaseFieldType.UpdatedAt].some(
-      (type) => field?.type === type,
-    )
-  ) {
+  if ([BaseFieldType.Date, BaseFieldType.CreatedAt, BaseFieldType.UpdatedAt].some((type) => field?.type === type)) {
     return formatBaseDateValue(value, config);
   }
   if (field?.type === BaseFieldType.Number || field?.type === BaseFieldType.Currency) {
@@ -168,14 +158,9 @@ export function formatBaseCellValue(value: unknown, field?: Record<string, unkno
       .join(", ");
   const record = asRecord(value);
   if (record === undefined) return String(value);
-  const humanLabel = [
-    record.name,
-    record.label,
-    record.title,
-    record.text,
-    record.url,
-    record.email,
-  ].find((candidate): candidate is string => typeof candidate === "string");
+  const humanLabel = [record.name, record.label, record.title, record.text, record.url, record.email].find(
+    (candidate): candidate is string => typeof candidate === "string",
+  );
   return humanLabel ?? JSON.stringify(value);
 }
 
@@ -242,8 +227,7 @@ function buildRecords(
     const right = asRecord(rightRecords[id]) ?? null;
     const status = changes.get(id) ?? null;
     const labelValue =
-      asRecord(asRecord(right)?.values)?.[labelFieldId ?? ""] ??
-      asRecord(asRecord(left)?.values)?.[labelFieldId ?? ""];
+      asRecord(asRecord(right)?.values)?.[labelFieldId ?? ""] ?? asRecord(asRecord(left)?.values)?.[labelFieldId ?? ""];
     return {
       id,
       left,
@@ -269,11 +253,7 @@ function resolveFieldWidth(table: BaseTableDiff, field: BaseDiffField): number {
   return Math.min(BASE_MAX_FIELD_WIDTH, Math.max(BASE_MIN_FIELD_WIDTH, Math.round(width)));
 }
 
-function viewFieldWidth(
-  table: Record<string, unknown> | null,
-  fieldId: string,
-  fieldPresent: boolean,
-): number | null {
+function viewFieldWidth(table: Record<string, unknown> | null, fieldId: string, fieldPresent: boolean): number | null {
   if (table === null || !fieldPresent) return null;
   const views = asRecord(table.views) ?? {};
   const viewIds = orderedIds(views, table.viewOrder);
@@ -310,9 +290,7 @@ function alignStableOrder(left: readonly string[], right: readonly string[]): st
       result.splice(result.indexOf(nextAnchor), 0, id);
       continue;
     }
-    const previousAnchor = [...left.slice(0, leftIndex)]
-      .reverse()
-      .find((candidate) => result.includes(candidate));
+    const previousAnchor = [...left.slice(0, leftIndex)].reverse().find((candidate) => result.includes(candidate));
     if (previousAnchor === undefined) result.push(id);
     else result.splice(result.indexOf(previousAnchor) + 1, 0, id);
   }

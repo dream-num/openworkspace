@@ -26,7 +26,9 @@ let llm: { port: number; url: string; key: string; stop(): void };
 
 before(async () => {
   const child = spawn(process.execPath, [llmStubPath], { stdio: ["ignore", "pipe", "inherit"] });
-  const [line] = await new Promise<string[]>((resolve) => createInterface({ input: child.stdout! }).once("line", (text) => resolve([text])));
+  const [line] = await new Promise<string[]>((resolve) =>
+    createInterface({ input: child.stdout! }).once("line", (text) => resolve([text])),
+  );
   const info = JSON.parse(line) as { port: number; url: string; key: string };
   llm = { ...info, stop: () => child.kill() };
 });
@@ -41,18 +43,29 @@ async function startKeylessServer() {
     req.on("end", () => {
       const path = req.url ?? "/";
       if (req.method === "POST" && path === "/v1/chat/completions") {
-        const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { model: string; messages: { role: string; content: string }[] };
+        const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as {
+          model: string;
+          messages: { role: string; content: string }[];
+        };
         seen.push({ path, auth: req.headers.authorization, model: body.model });
         const user = [...body.messages].reverse().find((m) => m.role === "user")?.content ?? "";
         res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify({
-          id: "chatcmpl-keyless",
-          object: "chat.completion",
-          created: Math.floor(Date.now() / 1000),
-          model: body.model,
-          choices: [{ index: 0, message: { role: "assistant", content: `Keyless ${body.model}: ${user}` }, finish_reason: "stop" }],
-          usage: { prompt_tokens: 4, completion_tokens: 5, total_tokens: 9 },
-        }));
+        res.end(
+          JSON.stringify({
+            id: "chatcmpl-keyless",
+            object: "chat.completion",
+            created: Math.floor(Date.now() / 1000),
+            model: body.model,
+            choices: [
+              {
+                index: 0,
+                message: { role: "assistant", content: `Keyless ${body.model}: ${user}` },
+                finish_reason: "stop",
+              },
+            ],
+            usage: { prompt_tokens: 4, completion_tokens: 5, total_tokens: 9 },
+          }),
+        );
         return;
       }
       res.writeHead(404, { "content-type": "application/json" });
@@ -96,15 +109,27 @@ for (const engine of ["sqlite", "postgres"] as const) {
       return answer.body as T;
     };
     const setting = async (key: string, value: unknown, who: Headers = hedy) => {
-      const own = ((await http<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, who)).find((entry) => entry.key === key))?.own;
-      const changed = await app.capability("admin.setting.change", { key, ...(value === undefined ? {} : { value }), expectedVersion: own?.version ?? 0 }, who);
+      const own = (
+        await http<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, who)
+      ).find((entry) => entry.key === key)?.own;
+      const changed = await app.capability(
+        "admin.setting.change",
+        { key, ...(value === undefined ? {} : { value }), expectedVersion: own?.version ?? 0 },
+        who,
+      );
       assert.equal(changed.status, 200, `${key}: ${JSON.stringify(changed.body)}`);
     };
-    const tool = async (who: { headers: Headers }, id: string, input: object, person?: Headers): Promise<{ refused: boolean; text: string; body: unknown }> => {
+    const tool = async (
+      who: { headers: Headers },
+      id: string,
+      input: object,
+      person?: Headers,
+    ): Promise<{ refused: boolean; text: string; body: unknown }> => {
       const { body } = await app.mcp("tools/call", { name: id.replaceAll(".", "_"), arguments: input }, who.headers);
       assert.ok(body.result, JSON.stringify(body));
       seenResponses.push(JSON.stringify(body));
-      if (person && body.result.isError && await app.confirm(body.result.structuredContent, person)) return tool(who, id, input);
+      if (person && body.result.isError && (await app.confirm(body.result.structuredContent, person)))
+        return tool(who, id, input);
       return {
         refused: Boolean(body.result.isError),
         text: body.result.content[0].text as string,
@@ -114,13 +139,25 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 1. Verify the commercial-use catalog endpoint on services/llm requires bearer auth and lists Apache-2.0 provenance.
     assert.equal((await fetch(`${llm.url}/catalog`)).status, 401);
-    const catalogBody = await (await fetch(`${llm.url}/catalog`, { headers: { authorization: `Bearer ${llm.key}` } })).json() as {
-      data: { id: string; license: string; version: string; source: string; installed: boolean; context_length: number }[];
+    const catalogBody = (await (
+      await fetch(`${llm.url}/catalog`, { headers: { authorization: `Bearer ${llm.key}` } })
+    ).json()) as {
+      data: {
+        id: string;
+        license: string;
+        version: string;
+        source: string;
+        installed: boolean;
+        context_length: number;
+      }[];
     };
-    assert.deepEqual(catalogBody.data.map((entry) => [entry.id, entry.license, entry.installed, entry.context_length]), [
-      ["qwen2.5-0.5b-instruct", "Apache-2.0", true, 4096],
-      ["nomic-embed-text-v1.5", "Apache-2.0", true, 2048],
-    ]);
+    assert.deepEqual(
+      catalogBody.data.map((entry) => [entry.id, entry.license, entry.installed, entry.context_length]),
+      [
+        ["qwen2.5-0.5b-instruct", "Apache-2.0", true, 4096],
+        ["nomic-embed-text-v1.5", "Apache-2.0", true, 2048],
+      ],
+    );
 
     // 2. Preset list offers `self-hosted` marked private with optional key.
     const presets = await http<{ id: string; private?: boolean; key: string }[]>("models.preset.list", {}, olga);
@@ -165,7 +202,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await http("models.default.set", { kind: "embedding", model: nomic }, olga);
 
     const { features } = await http<{ features: { id: string; version: number }[] }>("models.feature.list", {}, hedy);
-    for (const id of ["models.tidying", "modelsfixture.summaries", "modelsfixture.documents", "modelsfixture.indexing"]) {
+    for (const id of [
+      "models.tidying",
+      "modelsfixture.summaries",
+      "modelsfixture.documents",
+      "modelsfixture.indexing",
+    ]) {
       const feature = features.find((entry) => entry.id === id);
       assert.ok(feature, `missing feature ${id}`);
       await http("models.feature.enable", { feature: id, expectedVersion: feature.version }, hedy);
@@ -186,7 +228,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     });
 
     const graceApp = await app.app("Grace's assistant", grace);
-    const tidiedMcp = await tool(graceApp, "models.voice.tidy", { use: "modelsfixture.voice", text: "uh ship the build tomorrow" }, grace);
+    const tidiedMcp = await tool(
+      graceApp,
+      "models.voice.tidy",
+      { use: "modelsfixture.voice", text: "uh ship the build tomorrow" },
+      grace,
+    );
     assert.equal(tidiedMcp.refused, false, tidiedMcp.text);
     assert.deepEqual(tidiedMcp.body, {
       text: "Ship the build tomorrow.",
@@ -195,19 +242,42 @@ for (const engine of ["sqlite", "postgres"] as const) {
     });
 
     // 7. Private-only documents (`models.policy.privateData: ["documents"]`) work through the self-hosted private connection over HTTP and MCP.
-    const docHttp = await http<{ summary: string }>("modelsfixture.document.summarize", { text: "Confidential board agenda." }, grace);
+    const docHttp = await http<{ summary: string }>(
+      "modelsfixture.document.summarize",
+      { text: "Confidential board agenda." },
+      grace,
+    );
     assert.match(docHttp.summary, /Private answer from qwen2\.5-0\.5b-instruct: Confidential board agenda\./);
-    const docMcp = await tool(graceApp, "modelsfixture.document.summarize", { text: "Quarterly financial draft." }, grace);
+    const docMcp = await tool(
+      graceApp,
+      "modelsfixture.document.summarize",
+      { text: "Quarterly financial draft." },
+      grace,
+    );
     assert.equal(docMcp.refused, false, docMcp.text);
-    assert.match((docMcp.body as { summary: string }).summary, /Private answer from qwen2\.5-0\.5b-instruct: Quarterly financial draft\./);
+    assert.match(
+      (docMcp.body as { summary: string }).summary,
+      /Private answer from qwen2\.5-0\.5b-instruct: Quarterly financial draft\./,
+    );
 
     // 8. Streaming chat and 768-dim embeddings work through services/llm over HTTP and MCP.
-    const streamed = await http<{ summary: string; pieces?: number }>("modelsfixture.text.summarize", { text: "Stream check", stream: true }, grace);
+    const streamed = await http<{ summary: string; pieces?: number }>(
+      "modelsfixture.text.summarize",
+      { text: "Stream check", stream: true },
+      grace,
+    );
     assert.match(streamed.summary, /Private answer from qwen2\.5-0\.5b-instruct: Stream check/);
     assert.ok((streamed.pieces ?? 0) >= 2);
 
-    const embeddedHttp = await http<{ vectors: number[][] }>("modelsfixture.text.embed", { texts: ["private search query", "internal memo"] }, grace);
-    assert.deepEqual(embeddedHttp.vectors.map((vector) => vector.length), [768, 768]);
+    const embeddedHttp = await http<{ vectors: number[][] }>(
+      "modelsfixture.text.embed",
+      { texts: ["private search query", "internal memo"] },
+      grace,
+    );
+    assert.deepEqual(
+      embeddedHttp.vectors.map((vector) => vector.length),
+      [768, 768],
+    );
     const embeddedMcp = await tool(graceApp, "modelsfixture.text.embed", { texts: ["offline vector"] }, grace);
     assert.equal(embeddedMcp.refused, false, embeddedMcp.text);
     assert.equal((embeddedMcp.body as { vectors: number[][] }).vectors[0].length, 768);
@@ -218,9 +288,24 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { limit: 20 },
       hedy,
     );
-    assert.ok(usage.some((entry) => entry.use === "models.voiceTidy" && entry.model === "qwen2.5-0.5b-instruct" && entry.outcome === "done"));
-    assert.ok(usage.some((entry) => entry.use === "modelsfixture.document" && entry.model === "qwen2.5-0.5b-instruct" && entry.outcome === "done"));
-    assert.ok(usage.some((entry) => entry.use === "modelsfixture.index" && entry.model === "nomic-embed-text-v1.5" && entry.outcome === "done"));
+    assert.ok(
+      usage.some(
+        (entry) =>
+          entry.use === "models.voiceTidy" && entry.model === "qwen2.5-0.5b-instruct" && entry.outcome === "done",
+      ),
+    );
+    assert.ok(
+      usage.some(
+        (entry) =>
+          entry.use === "modelsfixture.document" && entry.model === "qwen2.5-0.5b-instruct" && entry.outcome === "done",
+      ),
+    );
+    assert.ok(
+      usage.some(
+        (entry) =>
+          entry.use === "modelsfixture.index" && entry.model === "nomic-embed-text-v1.5" && entry.outcome === "done",
+      ),
+    );
 
     // 10. Keyless self-hosted server with explicit initial model list (including BGE embedding) works without /v1/models.
     const keyless = await startKeylessServer();
@@ -236,14 +321,31 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { connection: ownServer.id },
       olga,
     );
-    assert.deepEqual(ownModels.map((entry) => [entry.model, entry.capabilities, entry.private]), [
-      ["bge-m3", ["embedding"], true],
-      ["qwen2.5:7b", ["chat", "tools", "structured-output"], true],
-    ]);
+    assert.deepEqual(
+      ownModels.map((entry) => [entry.model, entry.capabilities, entry.private]),
+      [
+        ["bge-m3", ["embedding"], true],
+        ["qwen2.5:7b", ["chat", "tools", "structured-output"], true],
+      ],
+    );
 
-    const summaryUse = (await http<{ uses: { id: string; version: number }[] }>("models.use.list", {}, hedy)).uses.find((u) => u.id === "modelsfixture.summary")!;
-    await http("models.use.update", { use: "modelsfixture.summary", expectedVersion: summaryUse.version, model: { connection: ownServer.id, model: "qwen2.5:7b" } }, hedy);
-    const keylessAnswer = await http<{ summary: string }>("modelsfixture.text.summarize", { text: "No auth needed" }, grace);
+    const summaryUse = (await http<{ uses: { id: string; version: number }[] }>("models.use.list", {}, hedy)).uses.find(
+      (u) => u.id === "modelsfixture.summary",
+    )!;
+    await http(
+      "models.use.update",
+      {
+        use: "modelsfixture.summary",
+        expectedVersion: summaryUse.version,
+        model: { connection: ownServer.id, model: "qwen2.5:7b" },
+      },
+      hedy,
+    );
+    const keylessAnswer = await http<{ summary: string }>(
+      "modelsfixture.text.summarize",
+      { text: "No auth needed" },
+      grace,
+    );
     assert.equal(keylessAnswer.summary, "Keyless qwen2.5:7b: No auth needed");
     assert.equal(keyless.seen[0].auth, undefined);
 
@@ -254,7 +356,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
         { preset: "self-hosted", address: keyless.url, models: [bad] },
         olga,
       );
-      assert.deepEqual([rejected.status, rejected.body.code], [400, "invalid_input"], `expected invalid_input for ${JSON.stringify(bad)}`);
+      assert.deepEqual(
+        [rejected.status, rejected.body.code],
+        [400, "invalid_input"],
+        `expected invalid_input for ${JSON.stringify(bad)}`,
+      );
     }
     for (const fixedPreset of ["google", "deepl"] as const) {
       const rejected = await app.capability(
@@ -262,11 +368,19 @@ for (const engine of ["sqlite", "postgres"] as const) {
         { preset: fixedPreset, key: "fake-key-for-validation", models: ["custom-model"] },
         olga,
       );
-      assert.deepEqual([rejected.status, rejected.body.code], [400, "invalid_input"], `expected invalid_input for fixed preset ${fixedPreset}`);
+      assert.deepEqual(
+        [rejected.status, rejected.body.code],
+        [400, "invalid_input"],
+        `expected invalid_input for fixed preset ${fixedPreset}`,
+      );
     }
 
     // 11. Setup connect with `self-hosted` marks the connection private and greets through services/llm.
-    const connected = await http<{ connection: { id: string; models: number }; greeting: string; proposal: { main?: { model: string } } }>(
+    const connected = await http<{
+      connection: { id: string; models: number };
+      greeting: string;
+      proposal: { main?: { model: string } };
+    }>(
       "models.setup.connect",
       { preset: "self-hosted", name: "Setup Local LLM", address: llm.url, key: llm.key },
       olga,
@@ -274,7 +388,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(connected.connection.models, 2);
     assert.equal(connected.proposal.main?.model, "qwen2.5-0.5b-instruct");
     assert.ok(connected.greeting.length > 0);
-    const setupConn = (await http<{ id: string; private: boolean }[]>("models.connection.list", {}, olga)).find((entry) => entry.id === connected.connection.id);
+    const setupConn = (await http<{ id: string; private: boolean }[]>("models.connection.list", {}, olga)).find(
+      (entry) => entry.id === connected.connection.id,
+    );
     assert.equal(setupConn?.private, true);
 
     // Bearer key never appears in any API or MCP response.

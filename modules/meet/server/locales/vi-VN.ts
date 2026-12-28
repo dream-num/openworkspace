@@ -1,6 +1,7 @@
 export default {
   "meet.answer.withheld": "Tôi không thể trả lời câu hỏi đó ở đây.",
-  "meet.guestMail.instructions": "Mở đường liên kết rồi nhập tên hiển thị và mật mã để tham gia mà không cần đăng nhập.",
+  "meet.guestMail.instructions":
+    "Mở đường liên kết rồi nhập tên hiển thị và mật mã để tham gia mà không cần đăng nhập.",
   "meet.guestMail.passcode": "Mật mã cuộc họp: {password}",
   "meet.guestMail.title": "Lời mời họp",
   "meet.minutesPost.accepted": "đã chấp nhận trong cuộc họp",
@@ -12,8 +13,10 @@ export default {
   "meet.minutesPost.recap": "Tóm tắt của {name}: {title}",
   "meet.minutesPost.title": "Biên bản cuộc họp “{title}”",
   "meet.minutesPost.untitled": "Tóm tắt cuộc họp của {name}",
-  "meet.narration.empty": "Đây là {kind, select, slide {trang chiếu} sheet {trang tính} other {trang}} {number, number} trên {totalPages, number} trong “{fileName}”.",
-  "meet.narration.page": "{kind, select, slide {Trang chiếu} sheet {Trang tính} other {Trang}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
+  "meet.narration.empty":
+    "Đây là {kind, select, slide {trang chiếu} sheet {trang tính} other {trang}} {number, number} trên {totalPages, number} trong “{fileName}”.",
+  "meet.narration.page":
+    "{kind, select, slide {Trang chiếu} sheet {Trang tính} other {Trang}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
   "meet.notify.agentMuted": "{agent} đã tắt micrô của bạn ({reason}). Bạn có thể tự bật lại bất cứ lúc nào.",
   "meet.notify.agentMutedDefault": "{agent} đã tắt micrô của bạn. Bạn có thể tự bật lại bất cứ lúc nào.",
   "meet.notify.followupDue": "{agent} nhắc bạn: “{title}” đến hạn vào {due}",
@@ -21,5 +24,5 @@ export default {
   "meet.notify.followupOverdue": "{agent}: “{title}” ({owner}) đã quá hạn (hạn {due})",
   "meet.notify.minutesReview": "Biên bản cuộc họp “{title}” đã sẵn sàng để xem lại trước khi đăng",
   "meet.notify.waitingGuest": "{name} đang chờ tham gia cuộc họp. Hãy xem xét yêu cầu cho phép vào của {agent}.",
-  "meet.speech.introduction": "Tôi là {name}, trợ lý AI của {owner}."
+  "meet.speech.introduction": "Tôi là {name}, trợ lý AI của {owner}.",
 };

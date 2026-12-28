@@ -116,11 +116,7 @@ export const decisionBriefsMigrations: Migration[] = [
   },
 ];
 
-export const decisionBriefsTables = [
-  "decision_briefs",
-  "decision_rationale_versions",
-  "decision_conditions",
-] as const;
+export const decisionBriefsTables = ["decision_briefs", "decision_rationale_versions", "decision_conditions"] as const;
 
 interface BriefRow {
   id: string;
@@ -368,10 +364,13 @@ export function sqliteDecisionBriefs(database: SqliteDatabase): DecisionBriefsRe
       const row = maxBriefVersion.get(workspaceId, decisionId, generatedForUserId) as { max_ver: number } | undefined;
       return Number(row?.max_ver ?? 0) + 1;
     },
-    listBriefedDecisionIds: (workspaceId) => (briefedDecisions.all(workspaceId) as { decision_id: string }[]).map((row) => row.decision_id),
+    listBriefedDecisionIds: (workspaceId) =>
+      (briefedDecisions.all(workspaceId) as { decision_id: string }[]).map((row) => row.decision_id),
     listBriefsForUser: (workspaceId, decisionId, generatedForUserId, limit = 50) => {
       const clamped = Math.min(Math.max(limit, 1), 200);
-      return (listBriefsForUser.all(workspaceId, decisionId, generatedForUserId, clamped) as BriefRow[]).map(briefFromRow);
+      return (listBriefsForUser.all(workspaceId, decisionId, generatedForUserId, clamped) as BriefRow[]).map(
+        briefFromRow,
+      );
     },
 
     insertRationaleVersion: (version) => {
@@ -466,10 +465,10 @@ export function postgresDecisionBriefs(database: PostgresDatabase): DecisionBrie
       );
     },
     getBrief: async (on, workspaceId, briefId) => {
-      const { rows } = await on.query<BriefRow>(
-        "SELECT * FROM decision_briefs WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, briefId],
-      );
+      const { rows } = await on.query<BriefRow>("SELECT * FROM decision_briefs WHERE workspace_id = $1 AND id = $2", [
+        workspaceId,
+        briefId,
+      ]);
       return rows[0] ? briefFromRow(rows[0]) : undefined;
     },
     getLatestBriefForUser: async (on, workspaceId, decisionId, generatedForUserId) => {
@@ -490,7 +489,10 @@ export function postgresDecisionBriefs(database: PostgresDatabase): DecisionBrie
       return Number(rows[0]?.max_ver ?? 0) + 1;
     },
     listBriefedDecisionIds: async (on, workspaceId) => {
-      const { rows } = await on.query<{ decision_id: string }>("SELECT DISTINCT decision_id FROM decision_briefs WHERE workspace_id = $1", [workspaceId]);
+      const { rows } = await on.query<{ decision_id: string }>(
+        "SELECT DISTINCT decision_id FROM decision_briefs WHERE workspace_id = $1",
+        [workspaceId],
+      );
       return rows.map((row) => row.decision_id);
     },
     listBriefsForUser: async (on, workspaceId, decisionId, generatedForUserId, limit = 50) => {

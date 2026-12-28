@@ -1,21 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { prebuiltAdminRoles } from "@open-workspace/core/admin-roles";
-import { delegatableAdminPrivileges } from "@open-workspace/core/departments";
 import { actions } from "@open-workspace/core/access";
 import { accessReviewViaKinds, publicationActions } from "@open-workspace/core/access-review";
-import { STARTER_PACKS } from "@open-workspace/core/starter-packs";
+import { prebuiltAdminRoles } from "@open-workspace/core/admin-roles";
+import { delegatableAdminPrivileges } from "@open-workspace/core/departments";
 import {
-  groupArchiveVisibilities, groupJoinPolicies, groupModerationPolicies, groupModerationStates, groupPostPolicies,
-  groupRoles, groupSubscriptions, groupTopicStatuses,
+  groupArchiveVisibilities,
+  groupJoinPolicies,
+  groupModerationPolicies,
+  groupModerationStates,
+  groupPostPolicies,
+  groupRoles,
+  groupSubscriptions,
+  groupTopicStatuses,
 } from "@open-workspace/core/groups";
+import { STARTER_PACKS } from "@open-workspace/core/starter-packs";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
-import { reviewResources } from "./reviewResources.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
+import { reviewResources } from "./reviewResources.ts";
 
 test("Each starter pack option has a name and description in both languages", () => {
-  for (const component of new Set(STARTER_PACKS.flatMap(pack => pack.defaultComponents))) {
+  for (const component of new Set(STARTER_PACKS.flatMap((pack) => pack.defaultComponents))) {
     const key = `organization.starterPack.component.${component}`;
     for (const catalog of [english, chinese]) {
       assert.ok(Object.hasOwn(catalog, key), key);
@@ -74,7 +80,7 @@ test("Groups views, permissions, inbox filters and membership labels exist in bo
 
 test("Access review labels cover resource types, actions, sources and publications in both languages", () => {
   const categories = {
-    type: reviewResources.map(resource => resource.type),
+    type: reviewResources.map((resource) => resource.type),
     action: actions,
     via: accessReviewViaKinds,
     link: publicationActions,

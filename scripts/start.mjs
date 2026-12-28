@@ -12,12 +12,18 @@ import { join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
-import { complete, installedFeatures, loadFeatures, without as withoutFeature } from "./features.mjs";
-import { shouldStartCoversCompanion, startLocalCoversCompanion } from "./covers.mjs";
-import { hasRecorderTools, launchRecorder, recorderDisabled, recorderHome, recorderEnabled } from "../apps/cli/src/recorder-tools.ts";
-import { readDeploymentFile } from "../platform/server-core/src/config/loader.ts";
+import {
+  hasRecorderTools,
+  launchRecorder,
+  recorderDisabled,
+  recorderHome,
+  recorderEnabled,
+} from "../apps/cli/src/recorder-tools.ts";
 import { detectPrivateIpv4, lanSuggestion, startAddresses } from "../apps/cli/src/start-addresses.ts";
+import { readDeploymentFile } from "../platform/server-core/src/config/loader.ts";
 import { isPrivateIpv4 } from "../platform/server-core/src/tls/lan.ts";
+import { shouldStartCoversCompanion, startLocalCoversCompanion } from "./covers.mjs";
+import { complete, installedFeatures, loadFeatures, without as withoutFeature } from "./features.mjs";
 import { writeModuleLists } from "./modules.mjs";
 
 const DEFAULT_PORT_START = 3010;
@@ -115,16 +121,38 @@ export function localTrustCommand(platform, scriptPath, { elevated = false } = {
 }
 
 /** Checks whether the enrolled LAN HTTPS root CA is already trusted by the current operating system. */
-export function isRootTrustedLocally({ sha1, fingerprint, platform = process.platform, run = spawnSync, exists = existsSync, readFile = readFileSync }) {
-  const normalizedSha1 = String(sha1 ?? "").replaceAll(":", "").toUpperCase();
+export function isRootTrustedLocally({
+  sha1,
+  fingerprint,
+  platform = process.platform,
+  run = spawnSync,
+  exists = existsSync,
+  readFile = readFileSync,
+}) {
+  const normalizedSha1 = String(sha1 ?? "")
+    .replaceAll(":", "")
+    .toUpperCase();
   const normalizedFp = String(fingerprint ?? "").toUpperCase();
   if (!normalizedSha1 && !normalizedFp) return false;
   try {
     if (platform === "darwin") {
-      const certs = run("security", ["find-certificate", "-a", "-Z", "/Library/Keychains/System.keychain"], { encoding: "utf8" });
-      if (certs.status !== 0 || !String(certs.stdout ?? "").toUpperCase().includes(normalizedSha1)) return false;
+      const certs = run("security", ["find-certificate", "-a", "-Z", "/Library/Keychains/System.keychain"], {
+        encoding: "utf8",
+      });
+      if (
+        certs.status !== 0 ||
+        !String(certs.stdout ?? "")
+          .toUpperCase()
+          .includes(normalizedSha1)
+      )
+        return false;
       const trust = run("security", ["dump-trust-settings", "-d"], { encoding: "utf8" });
-      return trust.status === 0 && String(trust.stdout ?? "").toUpperCase().includes(normalizedSha1);
+      return (
+        trust.status === 0 &&
+        String(trust.stdout ?? "")
+          .toUpperCase()
+          .includes(normalizedSha1)
+      );
     }
     if (platform === "win32") {
       const check = run("certutil.exe", ["-verifystore", "Root", normalizedSha1], { encoding: "utf8" });
@@ -146,7 +174,13 @@ export function isRootTrustedLocally({ sha1, fingerprint, platform = process.pla
 
 /** Parses a comma-separated feature list flag (`--only` / `--without`). */
 function parseFeatureList(raw, flag) {
-  const items = typeof raw === "string" ? raw.split(",").map((item) => item.trim()).filter(Boolean) : [];
+  const items =
+    typeof raw === "string"
+      ? raw
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : [];
   if (!items.length) {
     throw new Error(`${flag} requires a comma-separated list of features (for example: ${flag} office,chat).`);
   }
@@ -443,28 +477,54 @@ export function extractViteLocalUrl(line) {
 
 /** Formats the concise mode label shown in the startup banner. */
 function formatMode({ auth = "accounts", database = "sqlite", data = ".data" }) {
-  const authLabel = auth === "accounts"
-    ? "accounts (multi-user)"
-    : auth === "local"
-      ? "local (single-user)"
-      : auth === "oidc"
-        ? "oidc (SSO)"
-        : auth;
+  const authLabel =
+    auth === "accounts"
+      ? "accounts (multi-user)"
+      : auth === "local"
+        ? "local (single-user)"
+        : auth === "oidc"
+          ? "oidc (SSO)"
+          : auth;
   const storeLabel = database === "postgres" ? "PostgreSQL" : `SQLite (${data})`;
   return `${authLabel} · ${storeLabel}`;
 }
 
 /** Formats the uncluttered startup summary box printed once the server is ready. */
-export function formatBanner({ url, roles, host = "127.0.0.1", suggestion, setupUrl, auth = "accounts", database = "sqlite", data = ".data", https = false, fingerprint, trusted, services }) {
+export function formatBanner({
+  url,
+  roles,
+  host = "127.0.0.1",
+  suggestion,
+  setupUrl,
+  auth = "accounts",
+  database = "sqlite",
+  data = ".data",
+  https = false,
+  fingerprint,
+  trusted,
+  services,
+}) {
   const rule = "=".repeat(60);
   const web = !roles || roles.includes("api");
   const lines = [
     rule,
     "  Open Workspace is ready",
-    ...(web ? startAddresses({ launcher: "pnpm", url, host, auth, https, suggestion, collaboration: roles?.includes("collab") }) : []),
+    ...(web
+      ? startAddresses({
+          launcher: "pnpm",
+          url,
+          host,
+          auth,
+          https,
+          suggestion,
+          collaboration: roles?.includes("collab"),
+        })
+      : []),
     ...(web && setupUrl ? [`  Setup link: ${setupUrl}`] : []),
     ...(https && fingerprint
-      ? [`  HTTPS CA:   SHA-256 ${fingerprint} (${trusted ? "trusted on this device" : "not yet trusted on this device"})`]
+      ? [
+          `  HTTPS CA:   SHA-256 ${fingerprint} (${trusted ? "trusted on this device" : "not yet trusted on this device"})`,
+        ]
       : []),
     ...(https && fingerprint && !trusted
       ? ["  Trust tip:  Run `pnpm start --https --trust` once, or open Admin › HTTPS and device trust"]
@@ -513,7 +573,10 @@ export function shouldStartCompanions({ args = {}, env = {}, envFile = {}, selec
   };
   if (args.minimal || args.noMedia || args.dev) return { media: false, callVoice: false };
   if (defined("WORKSPACE_LOCAL_COMPANIONS")?.toLowerCase() === "off") return { media: false, callVoice: false };
-  const roles = defined("WORKSPACE_ROLES")?.split(",").map((r) => r.trim()).filter(Boolean);
+  const roles = defined("WORKSPACE_ROLES")
+    ?.split(",")
+    .map((r) => r.trim())
+    .filter(Boolean);
   if (roles?.length && !roles.includes("api")) return { media: false, callVoice: false };
   const hasRtc = !selectedFeatures || selectedFeatures.has("rtc") || selectedFeatures.has("meet");
   if (!hasRtc) return { media: false, callVoice: false };
@@ -532,7 +595,9 @@ export function resolveStartFeatures(root, { only, without } = {}) {
   const validate = (ids) => {
     const unknown = ids.filter((id) => !features.some((feature) => feature.id === id));
     if (unknown.length) {
-      throw new Error(`Unknown feature${unknown.length === 1 ? "" : "s"}: ${unknown.join(", ")}. Available: ${features.map((feature) => feature.id).join(", ")}.`);
+      throw new Error(
+        `Unknown feature${unknown.length === 1 ? "" : "s"}: ${unknown.join(", ")}. Available: ${features.map((feature) => feature.id).join(", ")}.`,
+      );
     }
   };
   if (only?.length) {
@@ -558,14 +623,21 @@ export function ensureLocalServiceSecrets(dataDir) {
       existing = {};
     }
   }
-  const secret = (value) => (typeof value === "string" && Buffer.byteLength(value) >= 32 ? value : randomBytes(36).toString("base64url"));
+  const secret = (value) =>
+    typeof value === "string" && Buffer.byteLength(value) >= 32 ? value : randomBytes(36).toString("base64url");
   const next = {
     mediaSecret: secret(existing.mediaSecret),
     grantKey: secret(existing.grantKey),
     callVoiceSecret: secret(existing.callVoiceSecret),
     recorderSecret: secret(existing.recorderSecret),
   };
-  if (next.recorderSecret !== existing.recorderSecret || next.mediaSecret !== existing.mediaSecret || next.grantKey !== existing.grantKey || next.callVoiceSecret !== existing.callVoiceSecret || !existsSync(filePath)) {
+  if (
+    next.recorderSecret !== existing.recorderSecret ||
+    next.mediaSecret !== existing.mediaSecret ||
+    next.grantKey !== existing.grantKey ||
+    next.callVoiceSecret !== existing.callVoiceSecret ||
+    !existsSync(filePath)
+  ) {
     writeFileSync(filePath, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
   }
   return next;
@@ -591,7 +663,13 @@ export function openInBrowser(url, platform = process.platform) {
 }
 
 /** Probes `start..end` on `host` (and any extra bind hosts) and returns the first port free on all of them. */
-export async function findFreePort(start = DEFAULT_PORT_START, end = DEFAULT_PORT_END, host = "127.0.0.1", extraHosts = [], excludePorts = []) {
+export async function findFreePort(
+  start = DEFAULT_PORT_START,
+  end = DEFAULT_PORT_END,
+  host = "127.0.0.1",
+  extraHosts = [],
+  excludePorts = [],
+) {
   const hosts = [...new Set([host, ...extraHosts].filter(Boolean))];
   const excluded = new Set(excludePorts);
   for (let port = start; port <= end; port++) {
@@ -612,7 +690,9 @@ export async function findFreePort(start = DEFAULT_PORT_START, end = DEFAULT_POR
     }
     if (free) return port;
   }
-  throw new Error(`No free port found between ${start} and ${end} on ${hosts.join(", ")}. Free a port or pass --port <number>.`);
+  throw new Error(
+    `No free port found between ${start} and ${end} on ${hosts.join(", ")}. Free a port or pass --port <number>.`,
+  );
 }
 
 /** Runs `pnpm <args>` cross-platform and resolves when the command exits with code 0. */
@@ -621,12 +701,20 @@ function runPnpm(args, { cwd, stdio = "inherit" }) {
     const child = spawn("pnpm", args, { cwd, stdio, shell: process.platform === "win32" });
     let capturedErr = "";
     if (stdio === "pipe" && child.stderr) {
-      child.stderr.on("data", (chunk) => { capturedErr += String(chunk); });
+      child.stderr.on("data", (chunk) => {
+        capturedErr += String(chunk);
+      });
     }
     child.once("error", rejectRun);
     child.once("exit", (code, signal) => {
       if (code === 0) resolveRun();
-      else rejectRun(new Error(capturedErr.trim() || `pnpm ${args.join(" ")} failed${signal ? ` (${signal})` : ` with exit code ${code ?? 1}`}.`));
+      else
+        rejectRun(
+          new Error(
+            capturedErr.trim() ||
+              `pnpm ${args.join(" ")} failed${signal ? ` (${signal})` : ` with exit code ${code ?? 1}`}.`,
+          ),
+        );
     });
   });
 }
@@ -674,13 +762,18 @@ function spawnCompanionService({ serviceDir, env, label, timeoutMs = COMPANION_R
       settled = true;
       clearTimeout(timer);
       if (err) {
-        try { child.kill("SIGTERM"); } catch {}
+        try {
+          child.kill("SIGTERM");
+        } catch {}
         rejectStart(err);
       } else {
         resolveStart(child);
       }
     };
-    const timer = setTimeout(() => finish(new Error(`${label} did not become ready within ${Math.round(timeoutMs / 1000)}s.`)), timeoutMs);
+    const timer = setTimeout(
+      () => finish(new Error(`${label} did not become ready within ${Math.round(timeoutMs / 1000)}s.`)),
+      timeoutMs,
+    );
     timer.unref?.();
     child.stderr?.on("data", (chunk) => {
       if (stderr.length < 2000) stderr += String(chunk);
@@ -741,13 +834,20 @@ async function startLocalCompanions({ root, dataDir, plan, env, envFile, apiPort
         mediaReady = true;
       }
     } catch (error) {
-      console.warn(`Meet media service skipped (${error instanceof Error ? error.message : String(error)}). Pass --minimal or --no-media to hide this.`);
+      console.warn(
+        `Meet media service skipped (${error instanceof Error ? error.message : String(error)}). Pass --minimal or --no-media to hide this.`,
+      );
     }
   }
 
   if (plan.callVoice && (mediaReady || Boolean(defined("WORKSPACE_RTC_MEDIA_URL")))) {
     try {
-      const installed = await ensureServiceInstalled(root, "call-voice", ["@open-workspace", "core"], "Meet call-voice service");
+      const installed = await ensureServiceInstalled(
+        root,
+        "call-voice",
+        ["@open-workspace", "core"],
+        "Meet call-voice service",
+      );
       if (installed) {
         const voicePort = await findFreePort(CALL_VOICE_PORT_START, CALL_VOICE_PORT_END, "127.0.0.1", [], usedPorts);
         usedPorts.push(voicePort);
@@ -773,11 +873,20 @@ async function startLocalCompanions({ root, dataDir, plan, env, envFile, apiPort
     }
   }
 
-  if (plan.recorder && !recorderDisabled(home) && (hasRecorderTools(home) || (defined("WORKSPACE_FFMPEG") && defined("WORKSPACE_FFPROBE")))) {
+  if (
+    plan.recorder &&
+    !recorderDisabled(home) &&
+    (hasRecorderTools(home) || (defined("WORKSPACE_FFMPEG") && defined("WORKSPACE_FFPROBE")))
+  ) {
     try {
       if (await ensureServiceInstalled(root, "recorder", ["@open-workspace", "core"], "Meet recorder")) {
-        const running = await launchRecorder({ entry: join(root, "services/recorder/main.ts"), home, data: dataDir,
-          secret: secrets.recorderSecret, env: { ...envFile, ...env } });
+        const running = await launchRecorder({
+          entry: join(root, "services/recorder/main.ts"),
+          home,
+          data: dataDir,
+          secret: secrets.recorderSecret,
+          env: { ...envFile, ...env },
+        });
         started.push(running.child);
         Object.assign(injectedEnv, running.env);
       }
@@ -789,7 +898,17 @@ async function startLocalCompanions({ root, dataDir, plan, env, envFile, apiPort
 }
 
 /** Summarizes active workspace capabilities for the startup banner. */
-export function formatServicesSummary({ chatIncluded = true, matrixConfigured = false, meetIncluded = true, mediaReady = false, callVoiceReady = false, recorderReady = false, externalMedia = false, minimal = false, coversStatus }) {
+export function formatServicesSummary({
+  chatIncluded = true,
+  matrixConfigured = false,
+  meetIncluded = true,
+  mediaReady = false,
+  callVoiceReady = false,
+  recorderReady = false,
+  externalMedia = false,
+  minimal = false,
+  coversStatus,
+}) {
   const parts = [];
   if (chatIncluded) parts.push(matrixConfigured ? "Chat (Matrix)" : "Chat (built-in)");
   if (meetIncluded) {
@@ -806,10 +925,12 @@ export function formatServicesSummary({ chatIncluded = true, matrixConfigured = 
 
 function isSuppressedServerLine(line) {
   const clean = stripAnsi(line).trim();
-  return clean.startsWith("Workspace server is running at ")
-    || clean.startsWith("Workspace LAN HTTPS is running at ")
-    || clean.startsWith("Set up the workspace:")
-    || clean.startsWith("The link works once, within 24 hours.");
+  return (
+    clean.startsWith("Workspace server is running at ") ||
+    clean.startsWith("Workspace LAN HTTPS is running at ") ||
+    clean.startsWith("Set up the workspace:") ||
+    clean.startsWith("The link works once, within 24 hours.")
+  );
 }
 
 /** Runs `scripts/lan-https-setup.ts` and returns trimmed stdout (throwing stderr message on failure). */
@@ -860,14 +981,20 @@ function installLocalRootTrust({ root, dataDir, ip, fingerprint, sha1, rootPemPa
     if (platform === "linux" && ran.status === 0 && rootPemPath) {
       const nssdb = join(homedir(), ".pki", "nssdb");
       if (existsSync(nssdb)) {
-        spawnSync("certutil", ["-d", `sql:${nssdb}`, "-A", "-t", "C,,", "-n", `Open Workspace local HTTPS (${ip})`, "-i", rootPemPath], {
-          stdio: "ignore",
-        });
+        spawnSync(
+          "certutil",
+          ["-d", `sql:${nssdb}`, "-A", "-t", "C,,", "-n", `Open Workspace local HTTPS (${ip})`, "-i", rootPemPath],
+          {
+            stdio: "ignore",
+          },
+        );
       }
     }
     const trusted = isRootTrustedLocally({ sha1, fingerprint, platform });
     if (!trusted) {
-      console.warn("Local HTTPS root trust was not completed. You can retry with `pnpm start --https --trust` or use Admin › HTTPS and device trust.");
+      console.warn(
+        "Local HTTPS root trust was not completed. You can retry with `pnpm start --https --trust` or use Admin › HTTPS and device trust.",
+      );
     }
     return trusted;
   } finally {
@@ -920,10 +1047,7 @@ async function main() {
   const freshDir = args.fresh ? uniqueFreshDir(root, ".data") : undefined;
   if (freshDir) mkdirSync(resolve(root, freshDir), { recursive: true });
 
-  const configuredData = freshDir
-    ?? process.env.WORKSPACE_DATA?.trim()
-    ?? envFile.WORKSPACE_DATA?.trim()
-    ?? ".data";
+  const configuredData = freshDir ?? process.env.WORKSPACE_DATA?.trim() ?? envFile.WORKSPACE_DATA?.trim() ?? ".data";
   const resolvedDataDir = resolve(root, configuredData);
 
   let lanInfo;
@@ -951,11 +1075,12 @@ async function main() {
     }
   }
 
-  const host = args.https ? "127.0.0.1" : (process.env.HOST?.trim() || envFile.HOST?.trim() || "127.0.0.1");
+  const host = args.https ? "127.0.0.1" : process.env.HOST?.trim() || envFile.HOST?.trim() || "127.0.0.1";
   const envPort = process.env.PORT?.trim() || envFile.PORT?.trim();
-  const probedPort = args.port === undefined && !envPort
-    ? await findFreePort(DEFAULT_PORT_START, DEFAULT_PORT_END, host, lanInfo ? [lanInfo.ip] : [])
-    : undefined;
+  const probedPort =
+    args.port === undefined && !envPort
+      ? await findFreePort(DEFAULT_PORT_START, DEFAULT_PORT_END, host, lanInfo ? [lanInfo.ip] : [])
+      : undefined;
   const apiPort = args.port ?? (envPort ? parsePort(envPort, "PORT") : probedPort);
 
   const companionPlan = shouldStartCompanions({
@@ -966,7 +1091,9 @@ async function main() {
   });
   const recorderEnv = { ...envFile, ...process.env };
   companionPlan.recorder = shouldStartRecorder({
-    args, env: recorderEnv, selectedFeatures: selectedFeatures ?? installedFeatures(root).selected,
+    args,
+    env: recorderEnv,
+    selectedFeatures: selectedFeatures ?? installedFeatures(root).selected,
     settings: readDeploymentFile(recorderEnv.WORKSPACE_CONFIG_FILE),
   });
   const companions = await startLocalCompanions({
@@ -989,11 +1116,11 @@ async function main() {
   });
   const coversCompanion = startCovers
     ? await startLocalCoversCompanion({
-      root,
-      env: process.env,
-      envFile,
-      excludePorts: [apiPort].filter((p) => typeof p === "number"),
-    })
+        root,
+        env: process.env,
+        envFile,
+        excludePorts: [apiPort].filter((p) => typeof p === "number"),
+      })
     : { managed: false, ready: false, env: {}, children: [], stop() {} };
 
   const { env: childEnv, summary } = resolveStartEnv({
@@ -1016,13 +1143,15 @@ async function main() {
         ? "installing browser"
         : coversCompanion.managed
           ? "Forms ready"
-          : (args.minimal || args.noCovers)
+          : args.minimal || args.noCovers
             ? "skipped"
             : undefined;
 
   const servicesSummary = formatServicesSummary({
     chatIncluded: !selectedFeatures || selectedFeatures.has("chat"),
-    matrixConfigured: Boolean(process.env.WORKSPACE_CHAT_MATRIX_URL?.trim() || envFile.WORKSPACE_CHAT_MATRIX_URL?.trim()),
+    matrixConfigured: Boolean(
+      process.env.WORKSPACE_CHAT_MATRIX_URL?.trim() || envFile.WORKSPACE_CHAT_MATRIX_URL?.trim(),
+    ),
     meetIncluded: !selectedFeatures || selectedFeatures.has("meet") || selectedFeatures.has("rtc"),
     mediaReady: companions.mediaReady,
     callVoiceReady: companions.callVoiceReady,
@@ -1032,19 +1161,22 @@ async function main() {
     coversStatus,
   });
 
-  const displayData = summary.data.startsWith(root)
-    ? (relative(root, summary.data) || ".")
-    : summary.data;
+  const displayData = summary.data.startsWith(root) ? relative(root, summary.data) || "." : summary.data;
 
-  const serverArgs = ["--env-file-if-exists=.env.local", "--experimental-strip-types", "apps/api/src/main.ts", "--startup-summary"];
+  const serverArgs = [
+    "--env-file-if-exists=.env.local",
+    "--experimental-strip-types",
+    "apps/api/src/main.ts",
+    "--startup-summary",
+  ];
   if (args.https) serverArgs.push("--serve-lan-https");
 
   const suggestion = !args.https && summary.auth === "accounts" ? await lanSuggestion(resolvedDataDir) : undefined;
-  const server = spawn(
-    process.execPath,
-    serverArgs,
-    { cwd: root, env: childEnv, stdio: ["inherit", "pipe", "inherit", "ipc"] },
-  );
+  const server = spawn(process.execPath, serverArgs, {
+    cwd: root,
+    env: childEnv,
+    stdio: ["inherit", "pipe", "inherit", "ipc"],
+  });
 
   let ready = false;
   let roles;
@@ -1056,16 +1188,18 @@ async function main() {
     if (bannerPrinted) return;
     bannerPrinted = true;
     if (bannerTimer) clearTimeout(bannerTimer);
-    console.log(`\n${formatBanner({
-      ...summary,
-      roles,
-      suggestion,
-      data: displayData,
-      setupUrl,
-      fingerprint: lanInfo?.fingerprint,
-      trusted: trustedLocally,
-      services: servicesSummary,
-    })}\n`);
+    console.log(
+      `\n${formatBanner({
+        ...summary,
+        roles,
+        suggestion,
+        data: displayData,
+        setupUrl,
+        fingerprint: lanInfo?.fingerprint,
+        trusted: trustedLocally,
+        services: servicesSummary,
+      })}\n`,
+    );
     if (args.open && roles.includes("api")) {
       openInBrowser(setupUrl ?? summary.url);
     }
@@ -1110,7 +1244,9 @@ async function main() {
     coversCompanion.stop();
     for (const child of companions.children) {
       if (child.exitCode === null && !child.killed) {
-        try { child.kill(signal); } catch {}
+        try {
+          child.kill(signal);
+        } catch {}
       }
     }
   };

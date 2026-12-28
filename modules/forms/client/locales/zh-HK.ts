@@ -290,14 +290,16 @@ export default {
   "forms.responses.recordLocked": "紀錄已鎖定",
   "forms.responses.recordLockedDeleteHint": "無法刪除已鎖定的回覆。",
   "forms.responses.sheetLinked": "已將 {count} 份回覆同步至已連結的試算表。",
-  "forms.responses.smartTableOneWayHint": "新回覆會自動同步至已連結的智能表格。直接在智能表格中編輯不會更改此處的原始提交紀錄。",
+  "forms.responses.smartTableOneWayHint":
+    "新回覆會自動同步至已連結的智能表格。直接在智能表格中編輯不會更改此處的原始提交紀錄。",
   "forms.responses.statAvg": "平均：{value}",
   "forms.responses.statMax": "最大值：{value}",
   "forms.responses.statMin": "最小值：{value}",
   "forms.responses.tabIndividual": "個別回覆",
   "forms.responses.tabQuestion": "問題",
   "forms.responses.tabSummary": "摘要",
-  "forms.runner.anonymousBanner": "這是內部匿名表格。系統會驗證你的身分，確保每人只可填寫一次。查看回覆的人不會看到你的身分。",
+  "forms.runner.anonymousBanner":
+    "這是內部匿名表格。系統會驗證你的身分，確保每人只可填寫一次。查看回覆的人不會看到你的身分。",
   "forms.runner.challengeAnswerLabel": "驗證問題的答案",
   "forms.runner.challengeFailed": "無法載入驗證問題。",
   "forms.runner.challengeHeading": "需要快速驗證",
@@ -449,5 +451,5 @@ export default {
   "forms.share.manager": "管理回覆表存取權",
   "forms.share.commenter": "在回覆表留言",
   "forms.share.viewerHint": "可閱讀整張關聯表格及全部回覆。",
-  "forms.share.editorHint": "可修改題目及關聯表格，包括所有回覆。"
+  "forms.share.editorHint": "可修改題目及關聯表格，包括所有回覆。",
 };

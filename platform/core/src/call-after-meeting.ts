@@ -113,8 +113,17 @@ export const meetingPostMinutesSettingsSchema = {
   additionalProperties: false,
   description: "How meeting minutes are posted back to the meeting's linked conversation (AGH-180).",
   properties: {
-    reviewBeforePost: { type: "boolean", description: "When true ('show me first'), hold minutes for the host's review before posting. New meetings default to review. False allows automatic posting." },
-    share: { type: "string", enum: [...minutesShareRoles], description: "Access granted to conversation members on the minutes card: 'viewer' (default), 'commenter' or 'editor'." },
+    reviewBeforePost: {
+      type: "boolean",
+      description:
+        "When true ('show me first'), hold minutes for the host's review before posting. New meetings default to review. False allows automatic posting.",
+    },
+    share: {
+      type: "string",
+      enum: [...minutesShareRoles],
+      description:
+        "Access granted to conversation members on the minutes card: 'viewer' (default), 'commenter' or 'editor'.",
+    },
   },
 } as const satisfies JsonSchema;
 
@@ -164,7 +173,19 @@ export const meetingMinutesPostPreviewSchema = {
 export const meetingMinutesPostViewSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["summary", "meeting", "call", "conversation", "host", "state", "share", "reviewBeforePost", "summaryRevision", "createdAt", "updatedAt"],
+  required: [
+    "summary",
+    "meeting",
+    "call",
+    "conversation",
+    "host",
+    "state",
+    "share",
+    "reviewBeforePost",
+    "summaryRevision",
+    "createdAt",
+    "updatedAt",
+  ],
   properties: {
     summary: id,
     meeting: id,
@@ -212,7 +233,13 @@ export const actionFollowupViewSchema = {
   },
 } as const satisfies JsonSchema;
 
-const allChannels = { channels: ["http", "mcp", "cli", "automation"], openWorld: false, module: "meet", version: 1, execution: "inline" } as const;
+const allChannels = {
+  channels: ["http", "mcp", "cli", "automation"],
+  openWorld: false,
+  module: "meet",
+  version: 1,
+  execution: "inline",
+} as const;
 
 export const callAfterMeetingCapabilities = {
   postMinutes: {
@@ -227,7 +254,8 @@ export const callAfterMeetingCapabilities = {
       { act: "share", resource: "drive.file", reaches: ["people"] },
       { act: "export", resource: "minutes.summary", target: "summary", when: "summary" },
     ],
-    description: "Posts or approves posting a meeting's minutes back to its linked Chat conversation as a Drive file card labeled as the host's agent, granting conversation members viewer (default), commenter or editor access following membership. Idempotent: repeating after posting returns the existing post without duplicating. When 'show me first' held the post for review, only the host in person may approve and post it.",
+    description:
+      "Posts or approves posting a meeting's minutes back to its linked Chat conversation as a Drive file card labeled as the host's agent, granting conversation members viewer (default), commenter or editor access following membership. Idempotent: repeating after posting returns the existing post without duplicating. When 'show me first' held the post for review, only the host in person may approve and post it.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -235,9 +263,17 @@ export const callAfterMeetingCapabilities = {
         meeting: { ...id, description: "The meeting id." },
         call: { ...id, description: "Optional call id; resolves the latest minutes post for that call." },
         summary: { ...id, description: "The minutes summary id to post." },
-        conversation: { ...id, description: "Optional Chat conversation id overriding or supplying the meeting's linked conversation." },
+        conversation: {
+          ...id,
+          description: "Optional Chat conversation id overriding or supplying the meeting's linked conversation.",
+        },
         thread: { ...id, description: "Optional thread root message id inside the conversation." },
-        share: { type: "string", enum: [...minutesShareRoles], description: "Access granted to conversation members on the minutes card: 'viewer' (default), 'commenter' or 'editor'." },
+        share: {
+          type: "string",
+          enum: [...minutesShareRoles],
+          description:
+            "Access granted to conversation members on the minutes card: 'viewer' (default), 'commenter' or 'editor'.",
+        },
       },
     },
     output: {
@@ -255,7 +291,8 @@ export const callAfterMeetingCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "meet.meeting", target: "meeting", when: "meeting" }],
-    description: "Lists the minutes post-back status (pending host review, posted with Drive file card and message id, failed or skipped) for a meeting, call, or summary.",
+    description:
+      "Lists the minutes post-back status (pending host review, posted with Drive file card and message id, failed or skipped) for a meeting, call, or summary.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -280,7 +317,8 @@ export const callAfterMeetingCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "meet.meeting", target: "meeting", when: "meeting" }],
-    description: "Lists action-item follow-ups tracked by the hosting agent for a meeting, a call, or the caller (as host or owner), including live to-do status, reminder timestamps, and follow-up window expiry.",
+    description:
+      "Lists action-item follow-ups tracked by the hosting agent for a meeting, a call, or the caller (as host or owner), including live to-do status, reminder timestamps, and follow-up window expiry.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -305,7 +343,8 @@ export const callAfterMeetingCapabilities = {
     idempotent: true,
     requires: { scopes: ["read", "write"] },
     acts: [{ act: "notify", resource: "meet.meeting", target: "meeting", reaches: ["people"], when: "meeting" }],
-    description: "Evaluates tracked action-item follow-ups for a meeting or call against the workspace clock and current to-do states: sends due-soon private reminders to owners, notifies the host of overdue items, and stops following completed, dismissed, muted, or expired items.",
+    description:
+      "Evaluates tracked action-item follow-ups for a meeting or call against the workspace clock and current to-do states: sends due-soon private reminders to owners, notifies the host of overdue items, and stops following completed, dismissed, muted, or expired items.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -334,13 +373,17 @@ export const callAfterMeetingCapabilities = {
     idempotent: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "meet.meeting", target: "meeting", when: "meeting" }],
-    description: "Stops action-item follow-up reminders for one tracked item or for all items of a meeting: an owner tells the host's agent to stop reminding them (WSA-031, notifying the host), or the host stops following an item.",
+    description:
+      "Stops action-item follow-up reminders for one tracked item or for all items of a meeting: an owner tells the host's agent to stop reminding them (WSA-031, notifying the host), or the host stops following an item.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
         followup: { ...id, description: "A specific follow-up id to mute or stop." },
-        meeting: { ...id, description: "A meeting id to mute all your reminders for (or stop all follow-ups as host)." },
+        meeting: {
+          ...id,
+          description: "A meeting id to mute all your reminders for (or stop all follow-ups as host).",
+        },
       },
     },
     output: {
@@ -359,44 +402,83 @@ const event = (
   required: string[],
   properties: Record<string, unknown>,
   extra?: { flowSubjectRead?: true },
-): EventDefinition =>
-  ({ type, version: 1, description, resource, ...extra, data: { type: "object", required, properties } });
+): EventDefinition => ({
+  type,
+  version: 1,
+  description,
+  resource,
+  ...extra,
+  data: { type: "object", required, properties },
+});
 
 export const callAfterMeetingEvents: EventDefinition[] = [
-  event("meet.minutes.held", "A meeting's minutes are ready and held for the host's review before posting to the linked Chat conversation ('show me first').", "meet.meeting", ["meeting", "call", "summary", "conversation"], {
-    meeting: { type: "string", description: "The meeting's id." },
-    call: { type: "string", description: "The call's id." },
-    summary: { type: "string", description: "The minutes summary id." },
-    conversation: { type: "string", description: "The target Chat conversation id." },
-    thread: { type: "string", description: "The target thread root message id, when linked to a thread." },
-  }, { flowSubjectRead: true }),
-  event("meet.minutes.posted", "The hosting agent posted a meeting's minutes back to its linked Chat conversation as a shared Drive file card.", "meet.meeting", ["meeting", "call", "summary", "conversation", "message", "file", "share"], {
-    meeting: { type: "string", description: "The meeting's id." },
-    call: { type: "string", description: "The call's id." },
-    summary: { type: "string", description: "The minutes summary id." },
-    conversation: { type: "string", description: "The Chat conversation id." },
-    thread: { type: "string", description: "The thread root message id, if posted in a thread." },
-    message: { type: "string", description: "The posted Chat message id." },
-    file: { type: "string", description: "The shared Drive minutes document id." },
-    share: { type: "string", enum: [...minutesShareRoles], description: "Access granted to conversation members." },
-  }),
-  event("meet.followup.reminded", "The hosting agent sent an action-item owner a private reminder before its due date.", "meet.meeting", ["followup", "meeting", "todoId", "owner"], {
-    followup: { type: "string" },
-    meeting: { type: "string" },
-    todoId: { type: "string" },
-    owner: { type: "string" },
-  }, { flowSubjectRead: true }),
-  event("meet.followup.overdue", "The hosting agent notified the meeting host that a tracked action item is overdue.", "meet.meeting", ["followup", "meeting", "todoId", "host", "owner"], {
-    followup: { type: "string" },
-    meeting: { type: "string" },
-    todoId: { type: "string" },
-    host: { type: "string" },
-    owner: { type: "string" },
-  }, { flowSubjectRead: true }),
-  event("meet.followup.stopped", "Follow-up on a meeting action item ended (completed, dismissed, muted by owner, expired, or stopped).", "meet.meeting", ["followup", "meeting", "todoId", "reason"], {
-    followup: { type: "string" },
-    meeting: { type: "string" },
-    todoId: { type: "string" },
-    reason: { type: "string", enum: ["completed", "dismissed", "muted", "expired", "stopped"] },
-  }),
+  event(
+    "meet.minutes.held",
+    "A meeting's minutes are ready and held for the host's review before posting to the linked Chat conversation ('show me first').",
+    "meet.meeting",
+    ["meeting", "call", "summary", "conversation"],
+    {
+      meeting: { type: "string", description: "The meeting's id." },
+      call: { type: "string", description: "The call's id." },
+      summary: { type: "string", description: "The minutes summary id." },
+      conversation: { type: "string", description: "The target Chat conversation id." },
+      thread: { type: "string", description: "The target thread root message id, when linked to a thread." },
+    },
+    { flowSubjectRead: true },
+  ),
+  event(
+    "meet.minutes.posted",
+    "The hosting agent posted a meeting's minutes back to its linked Chat conversation as a shared Drive file card.",
+    "meet.meeting",
+    ["meeting", "call", "summary", "conversation", "message", "file", "share"],
+    {
+      meeting: { type: "string", description: "The meeting's id." },
+      call: { type: "string", description: "The call's id." },
+      summary: { type: "string", description: "The minutes summary id." },
+      conversation: { type: "string", description: "The Chat conversation id." },
+      thread: { type: "string", description: "The thread root message id, if posted in a thread." },
+      message: { type: "string", description: "The posted Chat message id." },
+      file: { type: "string", description: "The shared Drive minutes document id." },
+      share: { type: "string", enum: [...minutesShareRoles], description: "Access granted to conversation members." },
+    },
+  ),
+  event(
+    "meet.followup.reminded",
+    "The hosting agent sent an action-item owner a private reminder before its due date.",
+    "meet.meeting",
+    ["followup", "meeting", "todoId", "owner"],
+    {
+      followup: { type: "string" },
+      meeting: { type: "string" },
+      todoId: { type: "string" },
+      owner: { type: "string" },
+    },
+    { flowSubjectRead: true },
+  ),
+  event(
+    "meet.followup.overdue",
+    "The hosting agent notified the meeting host that a tracked action item is overdue.",
+    "meet.meeting",
+    ["followup", "meeting", "todoId", "host", "owner"],
+    {
+      followup: { type: "string" },
+      meeting: { type: "string" },
+      todoId: { type: "string" },
+      host: { type: "string" },
+      owner: { type: "string" },
+    },
+    { flowSubjectRead: true },
+  ),
+  event(
+    "meet.followup.stopped",
+    "Follow-up on a meeting action item ended (completed, dismissed, muted by owner, expired, or stopped).",
+    "meet.meeting",
+    ["followup", "meeting", "todoId", "reason"],
+    {
+      followup: { type: "string" },
+      meeting: { type: "string" },
+      todoId: { type: "string" },
+      reason: { type: "string", enum: ["completed", "dismissed", "muted", "expired", "stopped"] },
+    },
+  ),
 ];

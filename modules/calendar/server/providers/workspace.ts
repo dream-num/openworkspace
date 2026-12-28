@@ -41,7 +41,11 @@ export function workspaceCalendarProvider(
 ): CalendarProvider {
   const time = deps.time ?? createTimeService();
 
-  async function projectSpans(ctx: CalendarProviderContext, range: { from: number; to: number }, classify: boolean): Promise<CalendarBusySpan[]> {
+  async function projectSpans(
+    ctx: CalendarProviderContext,
+    range: { from: number; to: number },
+    classify: boolean,
+  ): Promise<CalendarBusySpan[]> {
     const repo = deps.repository;
     if (!repo) return [];
     const cals = await repo.calendars(ctx.workspace, ctx.userId);
@@ -60,7 +64,8 @@ export function workspaceCalendarProvider(
     const window = { from: instant(range.from), to: instant(range.to), viewerZone };
     const spans: CalendarBusySpan[] = [];
     for (const ev of all) {
-      if (ev.responses?.some((r) => r.person === ctx.userId && (r.response === "declined" || r.response === "agent"))) continue;
+      if (ev.responses?.some((r) => r.person === ctx.userId && (r.response === "declined" || r.response === "agent")))
+        continue;
       const kind = busyKindOf(ev);
       if (!kind) continue;
       let occs: { startAt: number; endAt: number }[] = [];

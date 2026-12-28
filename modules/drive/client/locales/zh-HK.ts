@@ -69,7 +69,8 @@ export default {
   "drive.adminFiles.choosePerson": "選擇用戶",
   "drive.adminFiles.created": "建立時間",
   "drive.adminFiles.details": "關於檔案",
-  "drive.adminFiles.detailsLead": "這裏會顯示檔案資料及有權存取的用戶，不會顯示檔案內容。管理檔案亦不會讓你取得存取權。",
+  "drive.adminFiles.detailsLead":
+    "這裏會顯示檔案資料及有權存取的用戶，不會顯示檔案內容。管理檔案亦不會讓你取得存取權。",
   "drive.adminFiles.everyone": "機構內所有人",
   "drive.adminFiles.excludedBy.drive": "共用雲端硬碟不允許",
   "drive.adminFiles.excludedBy.folder": "資料夾不允許",
@@ -81,7 +82,8 @@ export default {
   "drive.adminFiles.from.policy": "機構政策",
   "drive.adminFiles.fromFolder": "上層資料夾",
   "drive.adminFiles.inTrash": "在垃圾桶內",
-  "drive.adminFiles.lead": "搜尋機構內任何人的檔案、資料夾或共用雲端硬碟。你無需開啟項目，即可查看誰有存取權和目前設定、更改並鎖定設定、移除他人的存取權或轉移擁有權。系統會在審核記錄中記下你查看及更改的內容。",
+  "drive.adminFiles.lead":
+    "搜尋機構內任何人的檔案、資料夾或共用雲端硬碟。你無需開啟項目，即可查看誰有存取權和目前設定、更改並鎖定設定、移除他人的存取權或轉移擁有權。系統會在審核記錄中記下你查看及更改的內容。",
   "drive.adminFiles.location": "位置",
   "drive.adminFiles.lock": "鎖定",
   "drive.adminFiles.lockName": "鎖定「{setting}」",
@@ -118,7 +120,8 @@ export default {
   "drive.adminFiles.top": "在擁有者檔案的最上層",
   "drive.adminFiles.transfer": "轉移擁有權",
   "drive.adminFiles.transferButton": "轉移",
-  "drive.adminFiles.transferLead": "適用於擁有者已離職或無法聯絡的檔案。新擁有者取得檔案後，原擁有者如仍是機構成員，就可繼續編輯。資料夾內各項目的擁有權不變。",
+  "drive.adminFiles.transferLead":
+    "適用於擁有者已離職或無法聯絡的檔案。新擁有者取得檔案後，原擁有者如仍是機構成員，就可繼續編輯。資料夾內各項目的擁有權不變。",
   "drive.adminFiles.type": "類型",
   "drive.adminFiles.unlock": "解除鎖定",
   "drive.adminFiles.value": "允許對象",
@@ -323,7 +326,8 @@ export default {
   "drive.protected": "受保護，只能在獲批准的瀏覽器開啟",
   "drive.askForThisBrowser": "申請在此瀏覽器開啟",
   "drive.protected.title": "受保護的檔案",
-  "drive.protected.lead": "受保護的共用雲端硬碟、資料夾或檔案內容只能在審批人批准的瀏覽器開啟，並須定期以安全金鑰或裝置鎖重新驗證。應用程式、代理程式及指令行均無法存取內容，但清單仍會顯示名稱。",
+  "drive.protected.lead":
+    "受保護的共用雲端硬碟、資料夾或檔案內容只能在審批人批准的瀏覽器開啟，並須定期以安全金鑰或裝置鎖重新驗證。應用程式、代理程式及指令行均無法存取內容，但清單仍會顯示名稱。",
   "drive.protected.places": "受保護的位置",
   "drive.protected.place": "共用雲端硬碟、資料夾或試算表",
   "drive.protected.choose": "選擇…",
@@ -466,7 +470,8 @@ export default {
   "drive.space.nothing": "檔案目前使用所有圖片，未有釋出任何空間。",
   "drive.space.confirmTitle": "要釋出 {size} 嗎？",
   "drive.space.confirmCurrent": "目前的內容會維持不變。",
-  "drive.space.confirmVersions": "這些圖片在舊版本中會顯示為已移除。即使還原舊版本、復原移除操作或貼上之前剪下的圖片亦一樣。",
+  "drive.space.confirmVersions":
+    "這些圖片在舊版本中會顯示為已移除。即使還原舊版本、復原移除操作或貼上之前剪下的圖片亦一樣。",
   "drive.space.confirmForGood": "此操作無法復原。",
   "drive.approvals.heading": "審批及版本記錄",
   "drive.approvals.requestAction": "申請審批",
@@ -587,7 +592,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "允許成員提交草稿以供發佈",
   "drive.teamDrives.governance.publishApproverSource": "發佈審批人來源",
   "drive.teamDrives.governance.publishRequiredApprovals": "發佈所需批准人數 (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "獲 {count, plural, other {# 名不同的合資格審批人}}批准後，檔案就會發佈至此共用雲端硬碟。",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "獲 {count, plural, other {# 名不同的合資格審批人}}批准後，檔案就會發佈至此共用雲端硬碟。",
   "drive.teamDrives.governance.defaultLabel": "預設分類標籤",
   "drive.teamDrives.governance.defaultLabelNone": "無",
   "drive.teamDrives.governance.lockOnPublish": "自動將已發佈的檔案鎖定為唯讀",
@@ -708,14 +714,17 @@ export default {
   "drive.desk.sample.launch": "發布會簡報",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.report": "壓力測試報告",
-  "drive.desk.sample.reportText": "穩定維持每秒 1,240 個要求，較上一版本高 18%。\n結果\n可按計劃擴大開放。高峰期連線使用率為 81%。",
+  "drive.desk.sample.reportText":
+    "穩定維持每秒 1,240 個要求，較上一版本高 18%。\n結果\n可按計劃擴大開放。高峰期連線使用率為 81%。",
   "drive.desk.sample.scope": "發布範圍",
-  "drive.desk.sample.scopeText": "這次發布包含三項內容，其餘移至一月。\n包含項目\n結帳：三種付款方式均可運作，只欠退款頁面的文字。\n主頁：標題已敲定，圖片等待設計部提供。\n離線快取：在訊號弱的網絡下 1.1 秒即可開啟，原先為 4.2 秒。",
+  "drive.desk.sample.scopeText":
+    "這次發布包含三項內容，其餘移至一月。\n包含項目\n結帳：三種付款方式均可運作，只欠退款頁面的文字。\n主頁：標題已敲定，圖片等待設計部提供。\n離線快取：在訊號弱的網絡下 1.1 秒即可開啟，原先為 4.2 秒。",
   "drive.desk.sample.suppliers": "供應商",
   "drive.desk.sample.walk": "主頁導覽",
   "drive.desk.star": "為「{name}」加上星號",
   "drive.desk.unstar": "移除「{name}」的星號",
-  "drive.widget.recent.description": "要繼續處理的檔案，或以頁面顯示你最近編輯過的檔案，可直接開啟、加上星號和重新命名。",
+  "drive.widget.recent.description":
+    "要繼續處理的檔案，或以頁面顯示你最近編輯過的檔案，可直接開啟、加上星號和重新命名。",
   "drive.widget.recent.label": "最近的檔案",
   "drive.public.readOnly": "公開文本 · 只讀",
   "drive.public.limited": "嘗試次數過多，請稍後再試。",
@@ -729,5 +738,5 @@ export default {
   "drive.adminFiles.setting.download": "下載",
   "drive.adminFiles.setting.export": "匯出",
   "drive.adminFiles.setting.print": "打印",
-  "drive.adminFiles.setting.duplicate": "建立副本"
+  "drive.adminFiles.setting.duplicate": "建立副本",
 };

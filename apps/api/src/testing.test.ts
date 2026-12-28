@@ -11,7 +11,11 @@ test("a fixture closes its running server when its second database cannot open",
     start({ config }) {
       // The server already holds its database. The fixture's next open needs a directory here.
       config.data = join(config.data, "workspace.sqlite");
-      return { close() { closed = true; } };
+      return {
+        close() {
+          closed = true;
+        },
+      };
     },
   };
   await context.test("the database open fails", async (fixture) => {

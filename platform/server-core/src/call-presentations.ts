@@ -1,4 +1,8 @@
-import type { CallPresentation, PresentableKind, PresentationViewOperation } from "@open-workspace/core/call-presentation";
+import type {
+  CallPresentation,
+  PresentableKind,
+  PresentationViewOperation,
+} from "@open-workspace/core/call-presentation";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Caller } from "./documents.ts";
 import { token } from "./module.ts";

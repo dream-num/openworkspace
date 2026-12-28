@@ -38,7 +38,8 @@ export default {
   "approvals.subject.definition": "업무 정의",
   "approvals.definition.title": "업무 정의 업데이트",
   "approvals.definition.review": "변경사항 검토",
-  "approvals.definition.notice": "조직 관리자가 승인하면 변경사항이 조직 전체에 적용됩니다. 프로젝트별 합의 사항은 해당 프로젝트에만 기록하세요.",
+  "approvals.definition.notice":
+    "조직 관리자가 승인하면 변경사항이 조직 전체에 적용됩니다. 프로젝트별 합의 사항은 해당 프로젝트에만 기록하세요.",
   "approvals.definition.type": "업무 객체",
   "approvals.definition.description": "업무상 정의",
   "approvals.definition.aliases": "다른 이름",
@@ -47,7 +48,8 @@ export default {
   "approvals.definition.watch": "주의가 필요한 상태",
   "approvals.definition.reason": "사유(선택사항)",
   "approvals.definition.submit": "승인 요청",
-  "approvals.definition.invalid": "중복 없이 이름은 최대 16개(각 120자 이내), 상태는 최대 32개(각 80자 이내)까지 입력하세요.",
+  "approvals.definition.invalid":
+    "중복 없이 이름은 최대 16개(각 120자 이내), 상태는 최대 32개(각 80자 이내)까지 입력하세요.",
   "approvals.definition.failed": "담당하는 업무 정의를 불러오지 못했습니다. 다시 시도하세요.",
   "approvals.definition.retry": "다시 시도",
   "approvals.definition.failedSubmit": "변경사항을 제출하지 못했습니다. 다시 시도하세요.",
@@ -56,7 +58,8 @@ export default {
   "approvals.author.again": "다시 실행",
   "approvals.author.examples": "샘플 값으로 시도",
   "approvals.author.overrideApplied": "{name} 부서 규칙 적용됨",
-  "approvals.author.overrideHelp": "부서를 선택해 현재 경로를 복사한 후 별도로 편집하세요. 신청자와 가까운 부서가 상위 부서보다 우선합니다.",
+  "approvals.author.overrideHelp":
+    "부서를 선택해 현재 경로를 복사한 후 별도로 편집하세요. 신청자와 가까운 부서가 상위 부서보다 우선합니다.",
   "approvals.author.addOverride": "부서 경로 추가",
   "approvals.author.removeOverride": "부서 예외 삭제",
   "approvals.author.inherited": "기본 경로를 사용합니다.",
@@ -91,13 +94,17 @@ export default {
   "approvals.author.redo": "다시 실행",
   "approvals.author.back": "흐름으로 돌아가기",
   "approvals.author.guide": "단계를 선택해 편집하거나 +를 선택해 여기에 삽입하세요.",
-  "approvals.author.help.manager": "지정한 관리자에게만 보냅니다. 1단계는 직속 관리자이며 2단계는 직속 관리자를 건너뜁니다.",
+  "approvals.author.help.manager":
+    "지정한 관리자에게만 보냅니다. 1단계는 직속 관리자이며 2단계는 직속 관리자를 건너뜁니다.",
   "approvals.author.help.manager_chain": "중지 조건을 충족할 때까지 관리자들이 순서대로 검토합니다.",
   "approvals.author.help.users": "특정 구성원을 선택하세요. 팀이 바뀌어도 할당은 유지됩니다.",
   "approvals.author.help.department_head": "요청자의 부서 또는 고정 부서를 선택하세요. 현재 부서장이 검토합니다.",
-  "approvals.author.help.department_heads": "부서를 두 개 이상 선택하세요. 상위 부서를 선택해도 하위 부서는 포함되지 않습니다.",
-  "approvals.author.help.branch": "위에서 아래로 확인해 처음 일치하는 경로만 실행합니다. 나머지 요청은 ‘그 외’ 경로를 따릅니다.",
-  "approvals.author.help.organization_head": "지정된 사업 책임자를 사용합니다. 대체 경로가 켜져 있어도 자격을 갖춘 검토자가 필요합니다.",
+  "approvals.author.help.department_heads":
+    "부서를 두 개 이상 선택하세요. 상위 부서를 선택해도 하위 부서는 포함되지 않습니다.",
+  "approvals.author.help.branch":
+    "위에서 아래로 확인해 처음 일치하는 경로만 실행합니다. 나머지 요청은 ‘그 외’ 경로를 따릅니다.",
+  "approvals.author.help.organization_head":
+    "지정된 사업 책임자를 사용합니다. 대체 경로가 켜져 있어도 자격을 갖춘 검토자가 필요합니다.",
   "approvals.author.help.group": "제출 시점에 활성 상태인 그룹 구성원을 사용합니다.",
   "approvals.author.help.role": "제출 시 선택한 역할을 맡은 사람을 찾습니다.",
   "approvals.author.help.template_admins": "이 템플릿의 관리자에게 보냅니다.",
@@ -111,14 +118,17 @@ export default {
   "approvals.author.levels": "2단계는 직속 관리자에 이어 그 위의 관리자가 검토함을 뜻합니다.",
   "approvals.author.until_title_or_role": "선택한 직책, 역할 또는 부서장 규칙 중 하나에 맞는 첫 관리자에서 중지합니다.",
   "approvals.author.until_department_level": "부서 트리에서 루트를 향해 이동하며 대상 수준도 포함합니다.",
-  "approvals.author.until_approval_limit": "승인자의 위임 한도가 금액을 충족할 때까지 계속합니다. 게시 전에 통화를 확인하세요.",
+  "approvals.author.until_approval_limit":
+    "승인자의 위임 한도가 금액을 충족할 때까지 계속합니다. 게시 전에 통화를 확인하세요.",
   "approvals.author.basis": "{field}의 금액 · {currency}",
-  "approvals.author.exceptions": "본인 요청은 승인할 수 없습니다. 역할이 충돌하는 검토자는 차단될 수 있습니다. 알림이 결정을 내리지는 않습니다. 부재 시 위임은 대리 기간과 범위에 따릅니다.",
+  "approvals.author.exceptions":
+    "본인 요청은 승인할 수 없습니다. 역할이 충돌하는 검토자는 차단될 수 있습니다. 알림이 결정을 내리지는 않습니다. 부재 시 위임은 대리 기간과 범위에 따릅니다.",
   "approvals.author.addCondition": "조건 추가",
   "approvals.author.assistant": "어시스턴트로 초안 작성",
   "approvals.author.goal": "추가하거나 변경할 내용 설명",
   "approvals.author.prompt": "예를 들어 외부 공유가 포함된 요청이면 관리자 검토 뒤에 법무 검토를 추가합니다.",
-  "approvals.author.notice": "설정된 AI 모델에 지시 사항, 템플릿 이름, 필드 라벨, 검토자 규칙이 전달됩니다. 적용 전 제안을 검토하세요.",
+  "approvals.author.notice":
+    "설정된 AI 모델에 지시 사항, 템플릿 이름, 필드 라벨, 검토자 규칙이 전달됩니다. 적용 전 제안을 검토하세요.",
   "approvals.author.generate": "변경 제안",
   "approvals.author.apply": "초안에 적용",
   "approvals.author.simulation": "시뮬레이션",
@@ -172,7 +182,8 @@ export default {
   "approvals.report.stageHint": "템플릿 단계를 결정까지 걸린 평균 시간순으로 정렬합니다.",
   "approvals.report.drill": "이름을 선택해 열 권한이 있는 요청을 확인하세요.",
   "approvals.report.empty": "이 필터에 맞는 활동이 없습니다.",
-  "approvals.report.note": "기한 초과율은 대기 중 요청으로, 평균 시간은 완료된 요청으로 계산합니다. 반려는 요청당 한 번만 집계합니다.",
+  "approvals.report.note":
+    "기한 초과율은 대기 중 요청으로, 평균 시간은 완료된 요청으로 계산합니다. 반려는 요청당 한 번만 집계합니다.",
   "approvals.report.export": "CSV 내보내기",
   "approvals.report.save": "보고서 저장",
   "approvals.report.saved": "저장된 보고서",
@@ -183,7 +194,8 @@ export default {
   "approvals.report.off": "요약 안 받음",
   "approvals.report.weekly": "매주",
   "approvals.report.monthly": "매월",
-  "approvals.report.private": "이 보고서는 나만 볼 수 있습니다. 요약에는 현재 권한이 적용됩니다. 날짜를 비우면 최근 30일을 기준으로 합니다.",
+  "approvals.report.private":
+    "이 보고서는 나만 볼 수 있습니다. 요약에는 현재 권한이 적용됩니다. 날짜를 비우면 최근 30일을 기준으로 합니다.",
   "approvals.recordsHint": "열 수 있는 요청만 표시됩니다. 분석에는 다른 요청도 포함될 수 있습니다.",
   "approvals.denied": "이 보고서를 볼 권한이 없습니다.",
   "approvals.grouping": "카테고리 그룹화",
@@ -211,14 +223,17 @@ export default {
   "approvals.catalog.usage": "{count, plural, other {템플릿 #개}}",
   "approvals.catalog.inactive": "사용 중지됨",
   "approvals.catalog.saved": "카테고리 업데이트됨",
-  "approvals.catalog.history": "기존 요청에는 제출 당시 이름이 유지됩니다. 카테고리가 없는 이전 요청은 미분류로 남습니다.",
+  "approvals.catalog.history":
+    "기존 요청에는 제출 당시 이름이 유지됩니다. 카테고리가 없는 이전 요청은 미분류로 남습니다.",
   "approvals.catalog.name": "카테고리 이름",
   "approvals.catalog.icon": "아이콘",
   "approvals.catalog.merge": "카테고리 병합",
   "approvals.catalog.disable": "사용 중지",
   "approvals.catalog.enable": "사용 설정",
-  "approvals.catalog.inUse": "템플릿 {count, number}개에서 사용 중입니다. 비활성화하기 전에 템플릿을 옮기거나 카테고리를 병합하세요.",
-  "approvals.catalog.mergeHint": "‘{name}’과 템플릿 {count, number}개를 다른 카테고리로 병합합니다. 향후 요청과 통합 보고서는 대상 카테고리를 사용합니다. 되돌릴 수 없습니다.",
+  "approvals.catalog.inUse":
+    "템플릿 {count, number}개에서 사용 중입니다. 비활성화하기 전에 템플릿을 옮기거나 카테고리를 병합하세요.",
+  "approvals.catalog.mergeHint":
+    "‘{name}’과 템플릿 {count, number}개를 다른 카테고리로 병합합니다. 향후 요청과 통합 보고서는 대상 카테고리를 사용합니다. 되돌릴 수 없습니다.",
   "approvals.catalog.target": "병합 대상",
   "approvals.catalog.choose": "카테고리 선택",
   "approvals.catalog.confirmDisable": "새 요청에서 ‘{name}’을 숨길까요? 보고서에서는 계속 사용할 수 있습니다.",
@@ -308,7 +323,8 @@ export default {
   "approvals.cover.source": "승인된 휴가 보기",
   "approvals.progress.notes": "경로 세부 정보",
   "approvals.cover.title": "휴가 중 승인 위임",
-  "approvals.cover.hint": "휴가가 승인되면 해당 기간에 들어온 요청을 대리인이 처리합니다. 본인 휴가는 정상 절차에 따라 승인됩니다.",
+  "approvals.cover.hint":
+    "휴가가 승인되면 해당 기간에 들어온 요청을 대리인이 처리합니다. 본인 휴가는 정상 절차에 따라 승인됩니다.",
   "approvals.cover.limit": "선택한 템플릿으로 제한",
   "approvals.cover.transfer": "내 승인 대기 요청 포함",
   "approvals.cover.choose": "템플릿을 하나 이상 선택하세요.",
@@ -612,7 +628,8 @@ export default {
   "approvals.designer.condValue": "기준값",
   "approvals.designer.specialCasesHeading": "예외 상황 및 SLA 정책",
   "approvals.designer.reportingHeading": "읽기 전용 보고용 스마트 표(선택 사항)",
-  "approvals.designer.reportingHelp": "승인 기록은 각 기록의 공개 범위를 엄격히 제한하는 전용 저장소에 보관됩니다. 대시보드용 읽기 전용 요약 사본을 관리자가 소유한 Base 스마트 표에 동기화할 수 있습니다.",
+  "approvals.designer.reportingHelp":
+    "승인 기록은 각 기록의 공개 범위를 엄격히 제한하는 전용 저장소에 보관됩니다. 대시보드용 읽기 전용 요약 사본을 관리자가 소유한 Base 스마트 표에 동기화할 수 있습니다.",
   "approvals.designer.reportingFileId": "Base 스마트 표 파일 ID",
   "approvals.designer.reportingTableId": "표 ID(선택 사항)",
   "approvals.designer.syncNow": "지금 보고서 동기화",
@@ -644,7 +661,8 @@ export default {
   "approvals.delegation.title": "승인 위임",
   "approvals.delegation.awayTab": "부재중 대리인",
   "approvals.delegation.agentTab": "개인 에이전트(AX1)",
-  "approvals.delegation.awayHelp": "부재중에 도착한 승인 요청을 동료에게 전달합니다. 동료가 대신 내린 결정은 대리 결정으로 기록됩니다.",
+  "approvals.delegation.awayHelp":
+    "부재중에 도착한 승인 요청을 동료에게 전달합니다. 동료가 대신 내린 결정은 대리 결정으로 기록됩니다.",
   "approvals.delegation.delegatePerson": "대리인",
   "approvals.delegation.delegatePlaceholder": "대신 처리할 동료 검색…",
   "approvals.delegation.startDate": "시작일",
@@ -654,7 +672,8 @@ export default {
   "approvals.delegation.clear": "대리인 해제",
   "approvals.delegation.saved": "부재중 대리인을 저장했습니다.",
   "approvals.delegation.cleared": "부재중 대리인을 해제했습니다.",
-  "approvals.delegation.agentHelp": "기본적으로 AI 에이전트는 승인과 거절을 할 수 없습니다. 개인 Workspace Agent가 특정 저위험 요청을 결정하게 하려면 여기에서 템플릿별로 명시적으로 권한을 위임하세요.",
+  "approvals.delegation.agentHelp":
+    "기본적으로 AI 에이전트는 승인과 거절을 할 수 없습니다. 개인 Workspace Agent가 특정 저위험 요청을 결정하게 하려면 여기에서 템플릿별로 명시적으로 권한을 위임하세요.",
   "approvals.delegation.allowApprove": "승인 허용",
   "approvals.delegation.allowDecline": "거절 허용",
   "approvals.delegation.maxAmount": "최대 금액 한도",
@@ -667,5 +686,6 @@ export default {
   "approvals.aiDisclosure.badge": "AI 생성",
   "approvals.app.approvals.name": "승인",
   "approvals.app.approvals.launcher": "승인 센터",
-  "approvals.app.approvals.description": "모든 승인 요청을 검토하고 추적하며 템플릿, 조건부 경로, 권한 위임(DoA) 체계를 구성합니다."
+  "approvals.app.approvals.description":
+    "모든 승인 요청을 검토하고 추적하며 템플릿, 조건부 경로, 권한 위임(DoA) 체계를 구성합니다.",
 };

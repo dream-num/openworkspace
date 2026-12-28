@@ -1,7 +1,4 @@
-import type {
-  DecisionTimeRepository,
-  StoredDecisionTimeMetadata,
-} from "@open-workspace/projects-server/time-service";
+import type { DecisionTimeRepository, StoredDecisionTimeMetadata } from "@open-workspace/projects-server/time-service";
 import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
 import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
@@ -168,61 +165,67 @@ export function sqliteDecisionTime(database: SqliteDatabase): DecisionTimeReposi
      WHERE workspace_id = ? AND supersedes_decision_id = ?`,
   );
 
-  return sqliteRepositoryOf<DecisionTimeRepository>(database, {
-    get: (workspaceId, decisionId) => {
-      const row = getStmt.get(workspaceId, decisionId) as DecisionTimeRow | undefined;
-      return row ? fromRow(row) : undefined;
+  return sqliteRepositoryOf<DecisionTimeRepository>(
+    database,
+    {
+      get: (workspaceId, decisionId) => {
+        const row = getStmt.get(workspaceId, decisionId) as DecisionTimeRow | undefined;
+        return row ? fromRow(row) : undefined;
+      },
+      listAll: (workspaceId) => {
+        const rows = listAllStmt.all(workspaceId) as DecisionTimeRow[];
+        return rows.map(fromRow);
+      },
+      upsert: (record) => {
+        upsertStmt.run(...toValues(record));
+      },
+      ensureRow: (record) => {
+        ensureStmt.run(...toValues(record));
+      },
+      claimDeadlineAlert: (workspaceId, decisionId, sentAt) => {
+        const info = claimDeadlineStmt.run(sentAt, sentAt, workspaceId, decisionId);
+        return Number(info.changes) > 0;
+      },
+      claimRenewalAlert: (workspaceId, decisionId, sentAt) => {
+        const info = claimRenewalStmt.run(sentAt, sentAt, workspaceId, decisionId);
+        return Number(info.changes) > 0;
+      },
+      setSupersededBy: (workspaceId, decisionId, supersededByDecisionId, updatedAt, updatedBy) => {
+        setSupersededByStmt.run(workspaceId, decisionId, supersededByDecisionId, updatedAt, updatedBy);
+      },
+      findBySupersedes: (workspaceId, supersedesDecisionId) => {
+        const rows = findBySupersedesStmt.all(workspaceId, supersedesDecisionId) as DecisionTimeRow[];
+        return rows.map(fromRow);
+      },
     },
-    listAll: (workspaceId) => {
-      const rows = listAllStmt.all(workspaceId) as DecisionTimeRow[];
-      return rows.map(fromRow);
+    {
+      // Allow ProjectRecordsService transactions (`decide`, `reopen`) to record/clear `superseded_by_decision_id` atomically.
+      joinMethods: ["get", "setSupersededBy"],
     },
-    upsert: (record) => {
-      upsertStmt.run(...toValues(record));
-    },
-    ensureRow: (record) => {
-      ensureStmt.run(...toValues(record));
-    },
-    claimDeadlineAlert: (workspaceId, decisionId, sentAt) => {
-      const info = claimDeadlineStmt.run(sentAt, sentAt, workspaceId, decisionId);
-      return Number(info.changes) > 0;
-    },
-    claimRenewalAlert: (workspaceId, decisionId, sentAt) => {
-      const info = claimRenewalStmt.run(sentAt, sentAt, workspaceId, decisionId);
-      return Number(info.changes) > 0;
-    },
-    setSupersededBy: (workspaceId, decisionId, supersededByDecisionId, updatedAt, updatedBy) => {
-      setSupersededByStmt.run(workspaceId, decisionId, supersededByDecisionId, updatedAt, updatedBy);
-    },
-    findBySupersedes: (workspaceId, supersedesDecisionId) => {
-      const rows = findBySupersedesStmt.all(workspaceId, supersedesDecisionId) as DecisionTimeRow[];
-      return rows.map(fromRow);
-    },
-  }, {
-    // Allow ProjectRecordsService transactions (`decide`, `reopen`) to record/clear `superseded_by_decision_id` atomically.
-    joinMethods: ["get", "setSupersededBy"],
-  });
+  );
 }
 
 export function postgresDecisionTime(database: PostgresDatabase): DecisionTimeRepository {
-  return pgRepositoryOf<DecisionTimeRepository>(database, {
-    get: async (on, workspaceId, decisionId) => {
-      const { rows } = await on.query<DecisionTimeRow>(
-        `SELECT ${COLUMNS} FROM decision_time_metadata WHERE workspace_id = $1 AND decision_id = $2`,
-        [workspaceId, decisionId],
-      );
-      return rows[0] ? fromRow(rows[0]) : undefined;
-    },
-    listAll: async (on, workspaceId) => {
-      const { rows } = await on.query<DecisionTimeRow>(
-        `SELECT ${COLUMNS} FROM decision_time_metadata WHERE workspace_id = $1`,
-        [workspaceId],
-      );
-      return rows.map(fromRow);
-    },
-    upsert: async (on, record) => {
-      await on.query(
-        `INSERT INTO decision_time_metadata (${COLUMNS})
+  return pgRepositoryOf<DecisionTimeRepository>(
+    database,
+    {
+      get: async (on, workspaceId, decisionId) => {
+        const { rows } = await on.query<DecisionTimeRow>(
+          `SELECT ${COLUMNS} FROM decision_time_metadata WHERE workspace_id = $1 AND decision_id = $2`,
+          [workspaceId, decisionId],
+        );
+        return rows[0] ? fromRow(rows[0]) : undefined;
+      },
+      listAll: async (on, workspaceId) => {
+        const { rows } = await on.query<DecisionTimeRow>(
+          `SELECT ${COLUMNS} FROM decision_time_metadata WHERE workspace_id = $1`,
+          [workspaceId],
+        );
+        return rows.map(fromRow);
+      },
+      upsert: async (on, record) => {
+        await on.query(
+          `INSERT INTO decision_time_metadata (${COLUMNS})
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
          ON CONFLICT (workspace_id, decision_id) DO UPDATE SET
            deadline_at = EXCLUDED.deadline_at,
@@ -237,57 +240,59 @@ export function postgresDecisionTime(database: PostgresDatabase): DecisionTimeRe
            renewal_alert_sent_at = EXCLUDED.renewal_alert_sent_at,
            updated_at = EXCLUDED.updated_at,
            updated_by = EXCLUDED.updated_by`,
-        toValues(record),
-      );
-    },
-    ensureRow: async (on, record) => {
-      await on.query(
-        `INSERT INTO decision_time_metadata (${COLUMNS})
+          toValues(record),
+        );
+      },
+      ensureRow: async (on, record) => {
+        await on.query(
+          `INSERT INTO decision_time_metadata (${COLUMNS})
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
          ON CONFLICT (workspace_id, decision_id) DO NOTHING`,
-        toValues(record),
-      );
-    },
-    claimDeadlineAlert: async (on, workspaceId, decisionId, sentAt) => {
-      const res = await on.query(
-        `UPDATE decision_time_metadata
+          toValues(record),
+        );
+      },
+      claimDeadlineAlert: async (on, workspaceId, decisionId, sentAt) => {
+        const res = await on.query(
+          `UPDATE decision_time_metadata
          SET deadline_alert_sent_at = $1, updated_at = $1
          WHERE workspace_id = $2 AND decision_id = $3 AND deadline_alert_sent_at IS NULL`,
-        [sentAt, workspaceId, decisionId],
-      );
-      return (res.rowCount ?? 0) > 0;
-    },
-    claimRenewalAlert: async (on, workspaceId, decisionId, sentAt) => {
-      const res = await on.query(
-        `UPDATE decision_time_metadata
+          [sentAt, workspaceId, decisionId],
+        );
+        return (res.rowCount ?? 0) > 0;
+      },
+      claimRenewalAlert: async (on, workspaceId, decisionId, sentAt) => {
+        const res = await on.query(
+          `UPDATE decision_time_metadata
          SET renewal_alert_sent_at = $1, updated_at = $1
          WHERE workspace_id = $2 AND decision_id = $3 AND renewal_alert_sent_at IS NULL`,
-        [sentAt, workspaceId, decisionId],
-      );
-      return (res.rowCount ?? 0) > 0;
-    },
-    setSupersededBy: async (on, workspaceId, decisionId, supersededByDecisionId, updatedAt, updatedBy) => {
-      await on.query(
-        `INSERT INTO decision_time_metadata (
+          [sentAt, workspaceId, decisionId],
+        );
+        return (res.rowCount ?? 0) > 0;
+      },
+      setSupersededBy: async (on, workspaceId, decisionId, supersededByDecisionId, updatedAt, updatedBy) => {
+        await on.query(
+          `INSERT INTO decision_time_metadata (
            workspace_id, decision_id, superseded_by_decision_id, updated_at, updated_by
          ) VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (workspace_id, decision_id) DO UPDATE SET
            superseded_by_decision_id = EXCLUDED.superseded_by_decision_id,
            updated_at = EXCLUDED.updated_at,
            updated_by = EXCLUDED.updated_by`,
-        [workspaceId, decisionId, supersededByDecisionId, updatedAt, updatedBy],
-      );
-    },
-    findBySupersedes: async (on, workspaceId, supersedesDecisionId) => {
-      const { rows } = await on.query<DecisionTimeRow>(
-        `SELECT ${COLUMNS} FROM decision_time_metadata
+          [workspaceId, decisionId, supersededByDecisionId, updatedAt, updatedBy],
+        );
+      },
+      findBySupersedes: async (on, workspaceId, supersedesDecisionId) => {
+        const { rows } = await on.query<DecisionTimeRow>(
+          `SELECT ${COLUMNS} FROM decision_time_metadata
          WHERE workspace_id = $1 AND supersedes_decision_id = $2`,
-        [workspaceId, supersedesDecisionId],
-      );
-      return rows.map(fromRow);
+          [workspaceId, supersedesDecisionId],
+        );
+        return rows.map(fromRow);
+      },
     },
-  }, {
-    // Allow ProjectRecordsService transactions (`decide`, `reopen`) to record/clear `superseded_by_decision_id` atomically.
-    joinMethods: ["get", "setSupersededBy"],
-  });
+    {
+      // Allow ProjectRecordsService transactions (`decide`, `reopen`) to record/clear `superseded_by_decision_id` atomically.
+      joinMethods: ["get", "setSupersededBy"],
+    },
+  );
 }

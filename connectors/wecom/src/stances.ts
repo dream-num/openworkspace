@@ -12,8 +12,7 @@ import {
  * & callback parser (Z.17 E.15).
  */
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 export function buildWecomStanceTemplateCard(
@@ -87,8 +86,7 @@ export function parseWecomStanceAction(payload: unknown, botUserId?: string): Pl
     decoded.conditionText ??
     (decoded.stance === "agree_with_conditions" ? "Condition to be added in thread" : undefined);
   const questionText =
-    decoded.questionText ??
-    (decoded.stance === "question" ? "Question to be added in thread" : undefined);
+    decoded.questionText ?? (decoded.stance === "question" ? "Question to be added in thread" : undefined);
 
   return {
     installation: corpId,

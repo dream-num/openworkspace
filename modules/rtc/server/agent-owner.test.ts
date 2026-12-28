@@ -8,8 +8,12 @@ const ADA_PICTURE = "https://avatar.example.test/ada.png";
 test("enrichParticipantViews populates ownerPicture, ownerState, and fallback forName via memberDisplay and people (AGV1)", async () => {
   const base: ParticipantView[] = [
     {
-      id: "ada-participant", user: { id: "ada", name: "Ada Lovelace" }, role: "participant",
-      admission: "admitted", endpoints: [], stopped: { audio: false, video: false, screen: false },
+      id: "ada-participant",
+      user: { id: "ada", name: "Ada Lovelace" },
+      role: "participant",
+      admission: "admitted",
+      endpoints: [],
+      stopped: { audio: false, video: false, screen: false },
     },
     {
       id: "p-active",

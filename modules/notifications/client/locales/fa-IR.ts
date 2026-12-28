@@ -13,10 +13,12 @@ export default {
   "notifications.admin.alertAcked": "هشدار سقف P0 تأیید شد.",
   "notifications.admin.capAlertsEmpty": "هشداری برای عبور از سقف P0 ثبت نشده است.",
   "notifications.admin.capAlertsHeading": "هشدارهای عبور از سقف P0",
-  "notifications.admin.capAlertsLead": "هر بار که کسی بیش از سقف روزانه مورد P0 دریافت کند، هشدار صادر می‌شود تا مدیران بتوانند معیارهای P0 را سخت‌گیرانه‌تر کنند.",
+  "notifications.admin.capAlertsLead":
+    "هر بار که کسی بیش از سقف روزانه مورد P0 دریافت کند، هشدار صادر می‌شود تا مدیران بتوانند معیارهای P0 را سخت‌گیرانه‌تر کنند.",
   "notifications.admin.cardCollapseSeconds": "زمان پیش‌فرض جمع شدن خودکار کارت به ثانیه (۵ تا ۳۰۰)",
   "notifications.admin.cardsEnabled": "نمایش کارت‌ها در پایین سمت چپ صفحه",
-  "notifications.admin.cardsNote": "با خاموش کردن این گزینه، هیچ‌کس کارت‌ها را نمی‌بیند. همهٔ اعلان‌ها در زنگوله و تلفن‌ها می‌مانند.",
+  "notifications.admin.cardsNote":
+    "با خاموش کردن این گزینه، هیچ‌کس کارت‌ها را نمی‌بیند. همهٔ اعلان‌ها در زنگوله و تلفن‌ها می‌مانند.",
   "notifications.admin.channel": "کانال ارسال",
   "notifications.admin.colAction": "اقدام",
   "notifications.admin.colAvgDecision": "میانگین زمان تصمیم",
@@ -41,10 +43,12 @@ export default {
   "notifications.admin.mentionDelayNote": "مهلت پیش‌فرض لغو ارسال در Gmail پنج ثانیه و حداکثر آن ۳۰ ثانیه است.",
   "notifications.admin.mentionDelaySeconds": "تأخیر اعلان اشاره به ثانیه (۰ تا {most}، ۰ برای ارسال فوری)",
   "notifications.admin.mentionsHeading": "اشاره‌ها و کارت‌ها",
-  "notifications.admin.mentionsLead": "اعلان اشاره با تأخیر به فرد می‌رسد تا فرستنده فرصت لغو آن را داشته باشد. سپس در زنگوله و در صورت فعال بودن کارت‌ها، به شکل کارت هم نمایش داده می‌شود.",
+  "notifications.admin.mentionsLead":
+    "اعلان اشاره با تأخیر به فرد می‌رسد تا فرستنده فرصت لغو آن را داشته باشد. سپس در زنگوله و در صورت فعال بودن کارت‌ها، به شکل کارت هم نمایش داده می‌شود.",
   "notifications.admin.metricsEmpty": "هنوز سنجهٔ تجمیعی هشدار ثبت نشده است.",
   "notifications.admin.metricsHeading": "سنجه‌های تجمیعی هشدار",
-  "notifications.admin.metricsLead": "فقط آمار تجمیعی ۳۰ روز اخیر به تفکیک بخش و نوع. گروه‌های کوچک‌تر از حداقل اندازه ({min}) همیشه پنهان می‌مانند.",
+  "notifications.admin.metricsLead":
+    "فقط آمار تجمیعی ۳۰ روز اخیر به تفکیک بخش و نوع. گروه‌های کوچک‌تر از حداقل اندازه ({min}) همیشه پنهان می‌مانند.",
   "notifications.admin.notifications.push.name": "اعلان فشاری همراه",
   "notifications.admin.notifications.settings.name": "اعلان‌ها",
   "notifications.admin.orgUnassigned": "کل سازمان",
@@ -54,23 +58,28 @@ export default {
   "notifications.admin.p0DailyCap": "سقف روزانهٔ وقفه‌های P0 (۱ تا ۵۰)",
   "notifications.admin.p0EscalationMinutes": "فاصلهٔ ارجاع P0 به دقیقه (۱ تا ۲۴۰)",
   "notifications.admin.policyHeading": "سیاست هشدارها",
-  "notifications.admin.policyLead": "سقف روزانهٔ وقفه‌های P0، زمان ارجاع و حالت پیش‌فرض جمع شدن خودکار کارت‌ها را تنظیم کنید. در صورت نیاز اولویت هر نوع را جداگانه تغییر دهید.",
+  "notifications.admin.policyLead":
+    "سقف روزانهٔ وقفه‌های P0، زمان ارجاع و حالت پیش‌فرض جمع شدن خودکار کارت‌ها را تنظیم کنید. در صورت نیاز اولویت هر نوع را جداگانه تغییر دهید.",
   "notifications.admin.policySaved": "سیاست هشدارها ذخیره شد.",
   "notifications.admin.retry": "تلاش مجدد",
   "notifications.admin.runSweep": "اجرای بررسی ارجاع‌ها",
   "notifications.admin.save": "ذخیره",
   "notifications.admin.suppressedCohort": "کمتر از {count} نفر",
-  "notifications.admin.sweepDone": "بررسی پایان یافت. ارسال مجدد: {repushed}، ارجاع: {escalated}، فعال‌سازی مجدد: {woken}، منقضی‌شده: {expired}.",
+  "notifications.admin.sweepDone":
+    "بررسی پایان یافت. ارسال مجدد: {repushed}، ارجاع: {escalated}، فعال‌سازی مجدد: {woken}، منقضی‌شده: {expired}.",
   "notifications.admin.tabs.alerts": "هشدارهای محدودیت",
-  "notifications.admin.tabs.alertsHelp": "محدودیت‌های روزانه‌ای را که اعضا به آن رسیده‌اند بررسی و سپس هشدارها را تأیید کنید.",
+  "notifications.admin.tabs.alertsHelp":
+    "محدودیت‌های روزانه‌ای را که اعضا به آن رسیده‌اند بررسی و سپس هشدارها را تأیید کنید.",
   "notifications.admin.tabs.attention": "اولویت",
-  "notifications.admin.tabs.attentionHelp": "سقف روزانهٔ وقفه‌ها و قواعد ارجاع به سطح بالاتر را برای هر نوع اعلان تعیین کنید.",
+  "notifications.admin.tabs.attentionHelp":
+    "سقف روزانهٔ وقفه‌ها و قواعد ارجاع به سطح بالاتر را برای هر نوع اعلان تعیین کنید.",
   "notifications.admin.tabs.general": "ارسال",
   "notifications.admin.tabs.generalHelp": "نحوهٔ رساندن اشاره‌ها، کارت‌های نیازمند توجه و ایمیل‌های اعلان را انتخاب کنید.",
   "notifications.admin.tabs.metrics": "سنجه‌ها",
   "notifications.admin.tabs.metricsHelp": "ببینید سازمان چگونه به اعلان‌ها رسیدگی می‌کند و افراد با چه سرعتی پاسخ می‌دهند.",
   "notifications.admin.tabs.push": "اعلان فشاری همراه",
-  "notifications.admin.tabs.pushHelp": "اعلان فشاری به برنامهٔ نصب‌شده و دستگاه ثبت‌شده نیاز دارد. فقط خدمات ارسالی را تنظیم کنید که برنامه‌هایتان استفاده می‌کنند.",
+  "notifications.admin.tabs.pushHelp":
+    "اعلان فشاری به برنامهٔ نصب‌شده و دستگاه ثبت‌شده نیاز دارد. فقط خدمات ارسالی را تنظیم کنید که برنامه‌هایتان استفاده می‌کنند.",
   "notifications.admin.title": "اعلان‌ها و هشدارها",
   "notifications.admin.unacknowledged": "تأییدنشده",
   "notifications.admin.useDefault": "پیش‌فرض ماژول",
@@ -91,20 +100,24 @@ export default {
   "notifications.attention.addDigestTimeLabel": "افزودن زمان خلاصه",
   "notifications.attention.allKinds": "همه انواع",
   "notifications.attention.allowP0OutsideHours": "اجازهٔ وقفه‌های P0 خارج از ساعت کاری",
-  "notifications.attention.allowP0OutsideHoursHint": "به‌طور پیش‌فرض خاموش است. روشن کنید تا موارد فوری P0 بتوانند خارج از ساعت کاری تقویم هم مزاحمتان شوند.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "به‌طور پیش‌فرض خاموش است. روشن کنید تا موارد فوری P0 بتوانند خارج از ساعت کاری تقویم هم مزاحمتان شوند.",
   "notifications.attention.buildDigest": "ایجاد خلاصه",
   "notifications.attention.cannotUndo": "پس از تأیید، امکان واگرد وجود ندارد.",
   "notifications.attention.cardCollapseSeconds": "زمان انتظار تا جمع شدن خودکار کارت (ثانیه)",
-  "notifications.attention.cardCollapseSecondsHint": "کارت‌های P1/P2 بدون تعامل پس از زمان مشخص‌شده (۵ تا ۳۰۰ ثانیه) در زنگوله جمع می‌شوند. P0 هرگز خودکار جمع نمی‌شود.",
+  "notifications.attention.cardCollapseSecondsHint":
+    "کارت‌های P1/P2 بدون تعامل پس از زمان مشخص‌شده (۵ تا ۳۰۰ ثانیه) در زنگوله جمع می‌شوند. P0 هرگز خودکار جمع نمی‌شود.",
   "notifications.attention.contentTriggered": "فعال‌شده با محتوا",
   "notifications.attention.delegateClear": "حذف نماینده",
   "notifications.attention.delegateCurrent": "نمایندهٔ کنونی: {name}",
   "notifications.attention.delegateHeading": "نماینده در زمان غیبت و ارجاع به سطح بالاتر",
-  "notifications.attention.delegateHint": "همکاری که موارد ارجاعی P0 یا هشدارهای هنگام غیبت شما را به جایتان دریافت می‌کند.",
+  "notifications.attention.delegateHint":
+    "همکاری که موارد ارجاعی P0 یا هشدارهای هنگام غیبت شما را به جایتان دریافت می‌کند.",
   "notifications.attention.delegatePickerLabel": "انتخاب نماینده برای هشدارها",
   "notifications.attention.delegatePlaceholder": "جستجوی همکار…",
   "notifications.attention.desktopKinds": "انواع دیگر اعلان دسکتاپ",
-  "notifications.attention.desktopKindsHint": "موارد P0 خودکار روی دسکتاپ اعلان می‌دهند. انواع دیگری را که می‌خواهید روی دسکتاپ ببینید انتخاب کنید.",
+  "notifications.attention.desktopKindsHint":
+    "موارد P0 خودکار روی دسکتاپ اعلان می‌دهند. انواع دیگری را که می‌خواهید روی دسکتاپ ببینید انتخاب کنید.",
   "notifications.attention.digestCreated": "خلاصه با {count} مورد ایجاد شد.",
   "notifications.attention.digestEmpty": "هیچ مورد اطلاع‌رسانی یا جمع‌شده‌ای در انتظار خلاصه نیست.",
   "notifications.attention.digestMail": "ارسال خلاصه با ایمیل",
@@ -167,21 +180,29 @@ export default {
   "notifications.channel.oppo": "OPPO",
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
-  "notifications.desk.day.allQuiet": "{count, plural, one {هر # مورد فقط به فهرست رفت} other {هر # مورد فقط به فهرست رفت}}",
-  "notifications.desk.day.app": "{app}: {count, plural, one {# مورد مزاحم شما شد} other {# مورد مزاحم شما شد}}، {quiet, plural, one {# مورد فقط به فهرست رفت} other {# مورد فقط به فهرست رفت}}. باز کردن اعلان‌های آن",
-  "notifications.desk.day.chart": "امروز به تفکیک ساعت: {total, plural, one {# اعلان} other {# اعلان}}، {count, plural, one {# مورد مزاحم شما شد} other {# مورد مزاحم شما شد}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, one {# مورد مزاحم شما شد} other {# مورد مزاحم شما شد}}، {quiet, plural, one {# مورد فقط به فهرست رفت} other {# مورد فقط به فهرست رفت}}",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {امروز چیزی مزاحم شما نشد} one {# بار مزاحم شما شد} other {# بار مزاحم شما شد}}",
+  "notifications.desk.day.allQuiet":
+    "{count, plural, one {هر # مورد فقط به فهرست رفت} other {هر # مورد فقط به فهرست رفت}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, one {# مورد مزاحم شما شد} other {# مورد مزاحم شما شد}}، {quiet, plural, one {# مورد فقط به فهرست رفت} other {# مورد فقط به فهرست رفت}}. باز کردن اعلان‌های آن",
+  "notifications.desk.day.chart":
+    "امروز به تفکیک ساعت: {total, plural, one {# اعلان} other {# اعلان}}، {count, plural, one {# مورد مزاحم شما شد} other {# مورد مزاحم شما شد}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, one {# مورد مزاحم شما شد} other {# مورد مزاحم شما شد}}، {quiet, plural, one {# مورد فقط به فهرست رفت} other {# مورد فقط به فهرست رفت}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {امروز چیزی مزاحم شما نشد} one {# بار مزاحم شما شد} other {# بار مزاحم شما شد}}",
   "notifications.desk.day.listOnly": "فقط فهرست",
   "notifications.desk.day.loud": "مزاحم شما شد",
   "notifications.desk.day.means": "به شکل کارت نشان داده شد یا به تلفن شما ارسال شد",
   "notifications.desk.day.noneQuiet": "هرچه رسید مزاحم شما شد",
-  "notifications.desk.day.quiet": "{count, plural, one {# مورد دیگر فقط به فهرست رفت} other {# مورد دیگر فقط به فهرست رفت}}",
+  "notifications.desk.day.quiet":
+    "{count, plural, one {# مورد دیگر فقط به فهرست رفت} other {# مورد دیگر فقط به فهرست رفت}}",
   "notifications.desk.day.requests": "درخواست‌ها",
   "notifications.desk.day.silence": "فقط به فهرست ارسال شود",
   "notifications.desk.day.silenced": "از این پس {kind} فقط به فهرست می‌رود",
-  "notifications.desk.day.suggest": "{kind} {count, plural, one {# بار} other {# بار}} مزاحم شما شد و {ignored} مورد را نادیده گرفتید",
-  "notifications.desk.day.suggestAll": "{kind} {count, plural, one {# بار} other {# بار}} مزاحم شما شد و همه را نادیده گرفتید",
+  "notifications.desk.day.suggest":
+    "{kind} {count, plural, one {# بار} other {# بار}} مزاحم شما شد و {ignored} مورد را نادیده گرفتید",
+  "notifications.desk.day.suggestAll":
+    "{kind} {count, plural, one {# بار} other {# بار}} مزاحم شما شد و همه را نادیده گرفتید",
   "notifications.desk.day.times": "{count, plural, one {وقفه} other {وقفه}}",
   "notifications.desk.day.total": "امروز {count, plural, one {# اعلان} other {# اعلان}}",
   "notifications.desk.decided": "{action}: {title}",
@@ -214,7 +235,8 @@ export default {
   "notifications.desk.sample.person": "لی وی",
   "notifications.desk.sample.quote": "پیش‌فاکتور همین حالا برای Globex ارسال شود؟",
   "notifications.desk.sample.quoteLabel": "جمع کل پیش‌فاکتور",
-  "notifications.desk.sample.quoteText": "عامل شما ارسال نسخهٔ ۳ را پیشنهاد می‌کند. از شرکت خارج می‌شود و قابل بازپس‌گیری نیست.",
+  "notifications.desk.sample.quoteText":
+    "عامل شما ارسال نسخهٔ ۳ را پیشنهاد می‌کند. از شرکت خارج می‌شود و قابل بازپس‌گیری نیست.",
   "notifications.desk.sample.sales": "فروش",
   "notifications.desk.sample.send": "بله، ارسال شود",
   "notifications.desk.sample.use": "استفاده شود",
@@ -222,13 +244,15 @@ export default {
   "notifications.desk.snoozed": "یادآوری دوباره {when}",
   "notifications.desk.waiting": "{count, plural, one {# تصمیم منتظر شماست} other {# تصمیم منتظر شماست}}",
   "notifications.desktop.ask": "مرورگر از شما می‌پرسد آیا این سایت اجازهٔ نمایش اعلان دارد.",
-  "notifications.desktop.blocked": "این مرورگر اعلان‌های سایت را مسدود کرده است. ابتدا در تنظیمات سایت در مرورگر به آن‌ها اجازه دهید.",
+  "notifications.desktop.blocked":
+    "این مرورگر اعلان‌های سایت را مسدود کرده است. ابتدا در تنظیمات سایت در مرورگر به آن‌ها اجازه دهید.",
   "notifications.desktop.label": "نمایش اعلان‌ها روی دسکتاپ",
   "notifications.desktop.note": "تا زمانی که فضای کاری در این مرورگر باز است، هر اعلان جدید را نشان می‌دهد.",
   "notifications.desktop.title": "اعلان‌های دسکتاپ",
   "notifications.desktop.unsupported": "این مرورگر نمی‌تواند اعلان‌های دسکتاپ را نشان دهد.",
   "notifications.devices.none": "تلفنی ثبت نشده است.",
-  "notifications.devices.note": "هنگام ورود، برنامهٔ همراه تلفنی را که روی آن اجرا می‌شود ثبت می‌کند. تلفن حذف‌شده تا زمان ثبت مجدد توسط برنامه اعلانی نمی‌گیرد.",
+  "notifications.devices.note":
+    "هنگام ورود، برنامهٔ همراه تلفنی را که روی آن اجرا می‌شود ثبت می‌کند. تلفن حذف‌شده تا زمان ثبت مجدد توسط برنامه اعلانی نمی‌گیرد.",
   "notifications.devices.remove": "حذف",
   "notifications.devices.removeNamed": "حذف {name}",
   "notifications.devices.revoked.grant": "برنامه دیگر به حساب شما دسترسی ندارد",
@@ -270,8 +294,10 @@ export default {
   "notifications.push.gateway.unavailable": "درگاه مشغول است یا در دسترس نیست. دوباره امتحان کنید.",
   "notifications.push.gatewayCheck": "بررسی درگاه تماس",
   "notifications.push.gatewayMissing": "تماس‌های سازنده فعال است اما نشانی URL درگاه یا توکن Bearer موجود نیست.",
-  "notifications.push.gatewayOff": "تماس‌های سازنده از اعلان فشاری عادی استفاده می‌کنند. برای کانال‌های تماس بومی تأییدشده درگاه اختصاصی را فعال کنید.",
-  "notifications.push.gatewayOn": "تماس‌های سازنده از درگاه اختصاصی استفاده می‌کنند. کانال تماس بومی را در هر تلفن بررسی کنید.",
+  "notifications.push.gatewayOff":
+    "تماس‌های سازنده از اعلان فشاری عادی استفاده می‌کنند. برای کانال‌های تماس بومی تأییدشده درگاه اختصاصی را فعال کنید.",
+  "notifications.push.gatewayOn":
+    "تماس‌های سازنده از درگاه اختصاصی استفاده می‌کنند. کانال تماس بومی را در هر تلفن بررسی کنید.",
   "notifications.push.less": "پنهان کردن خدمات بدون استفاده",
   "notifications.push.missing": "ناقص",
   "notifications.push.more": "نمایش دیگر خدمات Android",
@@ -283,10 +309,13 @@ export default {
   "notifications.push.receipt.gone": "ثبت دستگاه منقضی شده است",
   "notifications.push.receipt.pending": "در انتظار رسید ارائه‌دهنده",
   "notifications.push.refresh": "تازه‌سازی نتایج",
-  "notifications.push.statusNote": "وضعیت احراز هویت نشان می‌دهد کدام ارائه‌دهندگان همهٔ تنظیمات لازم را دارند. برای بررسی اتصال، اعلان آزمایشی بفرستید.",
+  "notifications.push.statusNote":
+    "وضعیت احراز هویت نشان می‌دهد کدام ارائه‌دهندگان همهٔ تنظیمات لازم را دارند. برای بررسی اتصال، اعلان آزمایشی بفرستید.",
   "notifications.push.testHeading": "آزمایش ارسال به تلفن‌هایتان",
-  "notifications.push.testNotCreated": "در تنظیمات اعلان، اعلان‌های آزمایشی درون‌برنامه‌ای را روشن کنید و دوباره امتحان کنید.",
-  "notifications.push.testNote": "فرایند پس‌زمینه پاسخ هر ارائه‌دهنده را ثبت می‌کند. دریافت اعلان و عملکرد تماس ورودی را روی تلفن بررسی کنید.",
+  "notifications.push.testNotCreated":
+    "در تنظیمات اعلان، اعلان‌های آزمایشی درون‌برنامه‌ای را روشن کنید و دوباره امتحان کنید.",
+  "notifications.push.testNote":
+    "فرایند پس‌زمینه پاسخ هر ارائه‌دهنده را ثبت می‌کند. دریافت اعلان و عملکرد تماس ورودی را روی تلفن بررسی کنید.",
   "notifications.push.title": "اعلان فشاری همراه",
   "notifications.restore": "بازیابی",
   "notifications.restoreFailed": "اعلان بازیابی نشد. بخش «نادیده گرفته شد» را بررسی و دوباره امتحان کنید.",
@@ -308,8 +337,10 @@ export default {
   "notifications.title": "اعلان‌ها",
   "notifications.unread": "خوانده‌نشده",
   "notifications.unreadOnly": "خوانده‌نشده",
-  "notifications.widget.decisions.description": "آنچه منتظر تصمیم شماست: رقم تعیین‌کننده، پرسش، و دکمه‌هایی برای تصمیم‌گیری در همین‌جا.",
+  "notifications.widget.decisions.description":
+    "آنچه منتظر تصمیم شماست: رقم تعیین‌کننده، پرسش، و دکمه‌هایی برای تصمیم‌گیری در همین‌جا.",
   "notifications.widget.decisions.label": "تصمیم‌ها",
-  "notifications.widget.statistics.description": "امروز اعلان‌ها چند بار مزاحم شما شدند، به تفکیک ساعت و برنامه، همراه با یک پیشنهاد برای آرام‌تر شدن.",
-  "notifications.widget.statistics.label": "آمار اعلان‌ها"
+  "notifications.widget.statistics.description":
+    "امروز اعلان‌ها چند بار مزاحم شما شدند، به تفکیک ساعت و برنامه، همراه با یک پیشنهاد برای آرام‌تر شدن.",
+  "notifications.widget.statistics.label": "آمار اعلان‌ها",
 };

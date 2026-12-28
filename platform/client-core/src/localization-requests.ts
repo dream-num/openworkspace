@@ -4,7 +4,14 @@ import { formatters } from "@open-workspace/intl/format";
 import { negotiate } from "@open-workspace/intl/negotiate";
 import { session } from "./account";
 import { callCapability } from "./capabilities";
-import { applyLocale, getLocale, leaveSetupCatalogs, loadLocale, setCatalogFallback, setOrganizationTexts } from "./i18n";
+import {
+  applyLocale,
+  getLocale,
+  leaveSetupCatalogs,
+  loadLocale,
+  setCatalogFallback,
+  setOrganizationTexts,
+} from "./i18n";
 import { changeLanguage } from "./language-change";
 import { deviceTimeZone, publishLocalization, setSignInLocales } from "./localization";
 import { serverStatus } from "./server";
@@ -47,9 +54,13 @@ export async function apply(view: LocalizationPreferencesView) {
   await loadLocale(view.context.uiLocale, { organizationPack: loading }).catch(() => {});
   const pack = await loading;
   if (request !== appliedSequence) return;
-  setOrganizationTexts(pack && {
-    locale: view.context.uiLocale, revision: view.context.catalogRevision, entries: new Map(Object.entries(pack.entries)),
-  });
+  setOrganizationTexts(
+    pack && {
+      locale: view.context.uiLocale,
+      revision: view.context.catalogRevision,
+      entries: new Map(Object.entries(pack.entries)),
+    },
+  );
   publishLocalization(view, formatters(view.context));
 }
 
@@ -57,7 +68,10 @@ export async function refresh(options?: { languageChange?: boolean }) {
   const request = ++readSequence;
   const applied = appliedSequence;
   const expectedWorkspace = (await session())?.principal?.workspace?.id;
-  const view = await callCapability<LocalizationPreferencesView>("localization.preferences.get", { deviceTimeZone: deviceTimeZone(), expectedWorkspace });
+  const view = await callCapability<LocalizationPreferencesView>("localization.preferences.get", {
+    deviceTimeZone: deviceTimeZone(),
+    expectedWorkspace,
+  });
   const latest = () => request === readSequence && applied === appliedSequence;
   if (!latest()) return view;
   // An organization setting can change the effective language for the person who saved it.
@@ -74,8 +88,10 @@ export async function refresh(options?: { languageChange?: boolean }) {
 
 export async function saveLanguage(locale: string, expectedVersion: number, expectedWorkspace: string) {
   await callCapability<LocalizationPreferencesView>("localization.preferences.update", {
-    deviceTimeZone: deviceTimeZone(), expectedWorkspace, changes: { uiLocale: { value: locale, expectedVersion } },
-  }).then(apply, async error => {
+    deviceTimeZone: deviceTimeZone(),
+    expectedWorkspace,
+    changes: { uiLocale: { value: locale, expectedVersion } },
+  }).then(apply, async (error) => {
     await refresh().catch(() => undefined);
     throw error;
   });
@@ -100,5 +116,7 @@ export async function load() {
   if (!choices) return;
   const { allowedUiLocales, fallback } = choices;
   const asked = [getLocale(), ...navigator.languages];
-  await applyLocale(negotiate(asked, allowedUiLocales, allowedUiLocales.includes(fallback) ? fallback : allowedUiLocales[0]).locale);
+  await applyLocale(
+    negotiate(asked, allowedUiLocales, allowedUiLocales.includes(fallback) ? fallback : allowedUiLocales[0]).locale,
+  );
 }

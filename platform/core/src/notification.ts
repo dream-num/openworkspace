@@ -1,6 +1,6 @@
-import type { JsonSchema } from "./capability.ts";
 import type { AgentFace, AgentOwnerBadge } from "./agent-face.ts";
 import type { AttentionLevel, AttentionState, NotificationAttentionInput } from "./attention.ts";
+import type { JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 import { instantSchema, timeZoneSchema, type Instant, type TimeZoneId } from "./localization.ts";
 
@@ -110,7 +110,13 @@ export interface NotificationView {
   resource?: { type: string; id: string };
   actor?: { id: string; name: string; picture?: string };
   /** The reader's own agent sent this. Its current name and the state of its face when shown. */
-  personalAgent?: { id: string; name: string; face?: AgentFace; owner?: AgentOwnerBadge; state: "waiting" | "done" | "blocked" };
+  personalAgent?: {
+    id: string;
+    name: string;
+    face?: AgentFace;
+    owner?: AgentOwnerBadge;
+    state: "waiting" | "done" | "blocked";
+  };
   /** When it happened, in milliseconds since the epoch. */
   at: number;
   /** When its reader read it, or absent while it is unread. */
@@ -151,7 +157,8 @@ export interface NotificationPage {
 
 /** The title and text shown by a desktop or phone when it has no separate sender field. */
 export function notificationAlert(view: Pick<NotificationView, "title" | "body" | "personalAgent">) {
-  if (view.personalAgent) return { title: view.personalAgent.name, body: [view.title, view.body].filter(Boolean).join("\n") };
+  if (view.personalAgent)
+    return { title: view.personalAgent.name, body: [view.title, view.body].filter(Boolean).join("\n") };
   return { title: view.title, ...(view.body ? { body: view.body } : {}) };
 }
 
@@ -260,7 +267,13 @@ export interface PushPayload {
   /** The person's unread notifications after this one. */
   unread: number;
   /** For `kind: "call"`: only what ringing needs (RTC-056). */
-  call?: { id: string; state: "ringing" | "stopped"; expiresAt?: number; video?: boolean; caller?: { id: string; name: string } };
+  call?: {
+    id: string;
+    state: "ringing" | "stopped";
+    expiresAt?: number;
+    video?: boolean;
+    caller?: { id: string; name: string };
+  };
   /** The recipient's own agent; image is its publicly fetchable static drawing when the workspace has an HTTPS origin. */
   personalAgent?: NonNullable<NotificationView["personalAgent"]> & { image?: string };
   /** Part K priority level and optional primary action label/id for mobile actionable push notifications. */
@@ -268,44 +281,100 @@ export interface PushPayload {
   primaryAction?: { id: string; label: string; capability: string };
 }
 
-const notificationData = (properties: Record<string, JsonSchema>, required: string[]): JsonSchema & { type: "object" } => ({ type: "object", required, properties });
-const notificationId = { type: "string", description: "The notification, as notifications.notification.list gives it." };
+const notificationData = (
+  properties: Record<string, JsonSchema>,
+  required: string[],
+): JsonSchema & { type: "object" } => ({ type: "object", required, properties });
+const notificationId = {
+  type: "string",
+  description: "The notification, as notifications.notification.list gives it.",
+};
 
 /** The events of the notifications module. Those about a notification are about its reader's inbox, which only they read. */
-export const notificationEvents: EventDefinition[] = [{
-  type: "notifications.notification.created", version: 1, resource: NOTIFICATION_INBOX,
-  description: "Someone was told something: a notification was added to their list. Its subject is the person; read it with notifications.notification.list. A mention (category `mention`) is told when the organization's delay ends (notifications.mention.delaySeconds), or never when it was undone or taken out first; another notification of the same place, such as Chat's of the message, may come before it and is then replaced by it.",
-  data: notificationData({ notification: notificationId, app: { type: "string" }, category: { type: "string" }, urgency: { type: "string", enum: ["normal", "high"] } }, ["notification", "app", "category"]),
-}, {
-  type: "notifications.notification.read", version: 1, resource: NOTIFICATION_INBOX,
-  description: "A person read notifications, marked them unread again or removed them, on one of their devices. `notifications` is absent when it was all of them.",
-  data: notificationData({ notifications: { type: "array", items: { type: "string" } }, state: { type: "string", enum: ["read", "unread", "removed"] } }, ["state"]),
-}, {
-  type: "notifications.preference.changed", version: 1, resource: NOTIFICATION_INBOX,
-  description: "A person changed what an app may tell them: in the list, on their phones.",
-  data: notificationData({ app: { type: "string" } }, ["app"]),
-}, {
-  type: "notifications.subscription.changed", version: 1, resource: NOTIFICATION_INBOX,
-  description: "A person changed their comment or edit notification level for a specific resource.",
-  data: notificationData({
-    resourceType: { type: "string" },
-    resourceId: { type: "string" },
-    comments: { type: "string", enum: [...commentNotificationLevels] },
-    edits: { type: "string", enum: [...editNotificationLevels] },
-  }, ["resourceType", "resourceId", "comments", "edits"]),
-}, {
-  type: "notifications.device.registered", version: 1, resource: NOTIFICATION_INBOX,
-  description: "A person's phone registered for push notifications, or registered again with a new token.",
-  data: notificationData({ device: { type: "string", description: "The device, as notifications.device.list gives it." }, service: { type: "string", enum: [...pushServices] } }, ["device", "service"]),
-}, {
-  type: "notifications.device.revoked", version: 1, resource: NOTIFICATION_INBOX,
-  description: "A device gets nothing any more: its person removed it, the app that registered it lost its grant, or its push service said it is gone.",
-  data: notificationData({ device: { type: "string" }, by: { type: "string", enum: ["person", "grant", "service", "membership"] } }, ["device", "by"]),
-}];
+export const notificationEvents: EventDefinition[] = [
+  {
+    type: "notifications.notification.created",
+    version: 1,
+    resource: NOTIFICATION_INBOX,
+    description:
+      "Someone was told something: a notification was added to their list. Its subject is the person; read it with notifications.notification.list. A mention (category `mention`) is told when the organization's delay ends (notifications.mention.delaySeconds), or never when it was undone or taken out first; another notification of the same place, such as Chat's of the message, may come before it and is then replaced by it.",
+    data: notificationData(
+      {
+        notification: notificationId,
+        app: { type: "string" },
+        category: { type: "string" },
+        urgency: { type: "string", enum: ["normal", "high"] },
+      },
+      ["notification", "app", "category"],
+    ),
+  },
+  {
+    type: "notifications.notification.read",
+    version: 1,
+    resource: NOTIFICATION_INBOX,
+    description:
+      "A person read notifications, marked them unread again or removed them, on one of their devices. `notifications` is absent when it was all of them.",
+    data: notificationData(
+      {
+        notifications: { type: "array", items: { type: "string" } },
+        state: { type: "string", enum: ["read", "unread", "removed"] },
+      },
+      ["state"],
+    ),
+  },
+  {
+    type: "notifications.preference.changed",
+    version: 1,
+    resource: NOTIFICATION_INBOX,
+    description: "A person changed what an app may tell them: in the list, on their phones.",
+    data: notificationData({ app: { type: "string" } }, ["app"]),
+  },
+  {
+    type: "notifications.subscription.changed",
+    version: 1,
+    resource: NOTIFICATION_INBOX,
+    description: "A person changed their comment or edit notification level for a specific resource.",
+    data: notificationData(
+      {
+        resourceType: { type: "string" },
+        resourceId: { type: "string" },
+        comments: { type: "string", enum: [...commentNotificationLevels] },
+        edits: { type: "string", enum: [...editNotificationLevels] },
+      },
+      ["resourceType", "resourceId", "comments", "edits"],
+    ),
+  },
+  {
+    type: "notifications.device.registered",
+    version: 1,
+    resource: NOTIFICATION_INBOX,
+    description: "A person's phone registered for push notifications, or registered again with a new token.",
+    data: notificationData(
+      {
+        device: { type: "string", description: "The device, as notifications.device.list gives it." },
+        service: { type: "string", enum: [...pushServices] },
+      },
+      ["device", "service"],
+    ),
+  },
+  {
+    type: "notifications.device.revoked",
+    version: 1,
+    resource: NOTIFICATION_INBOX,
+    description:
+      "A device gets nothing any more: its person removed it, the app that registered it lost its grant, or its push service said it is gone.",
+    data: notificationData(
+      { device: { type: "string" }, by: { type: "string", enum: ["person", "grant", "service", "membership"] } },
+      ["device", "by"],
+    ),
+  },
+];
 
 /** A text of a notification, as a module's schema of its own input or event may carry one. */
 export const notificationTextSchema: JsonSchema = {
-  type: "object", required: ["id"], additionalProperties: false,
+  type: "object",
+  required: ["id"],
+  additionalProperties: false,
   properties: {
     id: { type: "string", description: "A message id of the sending module's catalog." },
     params: {
@@ -313,11 +382,23 @@ export const notificationTextSchema: JsonSchema = {
       description: "Named arguments for the recipient's localized message.",
       additionalProperties: {
         oneOf: [
-          { type: "string" }, { type: "number" },
-          { type: "object", required: ["person"], additionalProperties: false, properties: { person: { type: "string" } } },
+          { type: "string" },
+          { type: "number" },
           {
-            type: "object", required: ["instant"], additionalProperties: false,
-            properties: { instant: instantSchema, timeZone: timeZoneSchema, style: { enum: ["time", "date", "dateTime"] } },
+            type: "object",
+            required: ["person"],
+            additionalProperties: false,
+            properties: { person: { type: "string" } },
+          },
+          {
+            type: "object",
+            required: ["instant"],
+            additionalProperties: false,
+            properties: {
+              instant: instantSchema,
+              timeZone: timeZoneSchema,
+              style: { enum: ["time", "date", "dateTime"] },
+            },
           },
         ],
       },
@@ -406,15 +487,32 @@ export interface NoticeView {
 }
 
 /** The events of administrators' notices. They carry ids and counts, never the notice's words. */
-export const noticeEvents: EventDefinition[] = [{
-  type: "notifications.notice.created", version: 1,
-  description: "An administrator sent a notice to everyone in the organization, a group or one person. Read it with notifications.notice.list.",
-  data: notificationData({
-    notice: { type: "string", description: "The notice, as notifications.notice.list gives it." }, audience: { type: "string", enum: ["organization", "group", "person"] },
-    channels: { type: "array", items: { type: "string", enum: [...noticeChannels] } },
-  }, ["notice", "audience", "channels"]),
-}, {
-  type: "notifications.notice.sent", version: 1,
-  description: "Everyone a notice is for was told: it is in their lists, on its way to their phones and mailboxes as chosen. `recipients` says how many people.",
-  data: notificationData({ notice: { type: "string", description: "The notice, as notifications.notice.list gives it." }, recipients: { type: "integer" } }, ["notice", "recipients"]),
-}];
+export const noticeEvents: EventDefinition[] = [
+  {
+    type: "notifications.notice.created",
+    version: 1,
+    description:
+      "An administrator sent a notice to everyone in the organization, a group or one person. Read it with notifications.notice.list.",
+    data: notificationData(
+      {
+        notice: { type: "string", description: "The notice, as notifications.notice.list gives it." },
+        audience: { type: "string", enum: ["organization", "group", "person"] },
+        channels: { type: "array", items: { type: "string", enum: [...noticeChannels] } },
+      },
+      ["notice", "audience", "channels"],
+    ),
+  },
+  {
+    type: "notifications.notice.sent",
+    version: 1,
+    description:
+      "Everyone a notice is for was told: it is in their lists, on its way to their phones and mailboxes as chosen. `recipients` says how many people.",
+    data: notificationData(
+      {
+        notice: { type: "string", description: "The notice, as notifications.notice.list gives it." },
+        recipients: { type: "integer" },
+      },
+      ["notice", "recipients"],
+    ),
+  },
+];

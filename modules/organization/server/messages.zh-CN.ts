@@ -2,12 +2,14 @@ export default {
   "organization.sod.root": "组织根目录（/）",
   "organization.sod.same": "职责分离冲突：此人不能同时担任“{first}”和“{second}”，所在位置为{place}{suffix}。",
   "organization.sod.wide": "职责分离冲突：此人的组织级角色“{first}”与角色“{second}”在{place}的范围重叠{suffix}。",
-  "organization.sod.nested": "职责分离冲突：此人的角色“{first}”在{parent}的范围与角色“{second}”在{place}的范围重叠{suffix}。",
+  "organization.sod.nested":
+    "职责分离冲突：此人的角色“{first}”在{parent}的范围与角色“{second}”在{place}的范围重叠{suffix}。",
   "organization.parse.quote": "CSV 字段未用引号括起，却包含了引号。",
   "organization.parse.unterminated": "CSV 中的字段缺少结束引号。",
   "organization.parse.empty": "CSV 必须包含表头和至少一行数据。",
   "organization.inviteMail.subject": "{name} 邀请你加入{organization}",
-  "organization.inviteMail.body": "{name} 邀请你加入 Open Workspace 上的{organization}。\n\n打开以下一次性链接即可加入，有效期至 {expiry}：\n{link}\n",
+  "organization.inviteMail.body":
+    "{name} 邀请你加入 Open Workspace 上的{organization}。\n\n打开以下一次性链接即可加入，有效期至 {expiry}：\n{link}\n",
   "organization.groupMail.subject": "（无主题）",
   "organization.groupMail.body": "（空消息）",
   "organization.csv.value.owner": "所有者",
@@ -21,7 +23,8 @@ export default {
   "organization.departmentCsv.size": "CSV 文件超过了 {limit} 字节的上限。",
   "organization.departmentCsv.data": "CSV 必须包含表头和至少一行数据。",
   "organization.departmentCsv.rows": "CSV 包含 {rows} 行，超过了 {limit} 行的上限。",
-  "organization.departmentCsv.header": "CSV 表头必须包含 department_path（或 org_unit_path、primary_department_path）、email 或 user_id 中的至少一列。",
+  "organization.departmentCsv.header":
+    "CSV 表头必须包含 department_path（或 org_unit_path、primary_department_path）、email 或 user_id 中的至少一列。",
   "organization.departmentCsv.invalid": "第 {row} 行的 Google 格式部门路径“{path}”无效，应类似 /Sales/East。",
   "organization.departmentCsv.depth": "第 {row} 行的路径“{path}”超过了组织的部门层级上限 {limit}。",
   "organization.departmentCsv.archived": "第 {row} 行的部门代码“{code}”属于已归档的部门。",
@@ -113,7 +116,8 @@ export default {
   "organization.csv.self": "成员不能担任自己的主管。",
   "organization.csv.managerInvalid": "manager_email 的值“{email}”无效。",
   "organization.refusal.lockedGroup": "此群组拥有管理员角色。只有同时拥有这些角色权限的管理员才能更改其成员。",
-  "organization.refusal.selfEditable": "成员可以自行编辑{attribute, select, title {职位} other {地点}}，因此不能用它决定群组成员。请先关闭成员自行编辑。",
+  "organization.refusal.selfEditable":
+    "成员可以自行编辑{attribute, select, title {职位} other {地点}}，因此不能用它决定群组成员。请先关闭成员自行编辑。",
   "organization.refusal.groupCreation": "在你的组织中，只有管理员可以创建群组。",
   "organization.refusal.alreadyMember": "此人已在群组中。请在成员列表中更改其角色。",
   "organization.refusal.departed": "此人已离开组织。请先让其重新加入，再进行更改。",

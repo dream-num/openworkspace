@@ -1,6 +1,11 @@
 import { API } from "./api.ts";
 import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
-import { departmentSettingIdSchema, groupSettingIdSchema, type ConfigLayer, type ConfigValue } from "./configuration.ts";
+import {
+  departmentSettingIdSchema,
+  groupSettingIdSchema,
+  type ConfigLayer,
+  type ConfigValue,
+} from "./configuration.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*
@@ -344,9 +349,21 @@ export const incidentSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "id", "workspaceId", "title", "severity", "state", "component",
-    "requiredPrivilege", "runbookSkill", "correlationKey",
-    "timeline", "evidence", "actions", "linkedAlertIds", "createdAt", "updatedAt",
+    "id",
+    "workspaceId",
+    "title",
+    "severity",
+    "state",
+    "component",
+    "requiredPrivilege",
+    "runbookSkill",
+    "correlationKey",
+    "timeline",
+    "evidence",
+    "actions",
+    "linkedAlertIds",
+    "createdAt",
+    "updatedAt",
   ],
   properties: {
     id: { type: "string" },
@@ -421,17 +438,41 @@ const signalInputSchema: JsonSchema = {
   additionalProperties: false,
   required: ["kind", "title"],
   properties: {
-    kind: { type: "string", minLength: 1, maxLength: 120, description: "Signal kind, such as mail.bounce_spike, mail.tls_expiring, mail.dns_dkim_changed, disk.usage_high, certificate.expiring, backup.failed, queue.depth_high, data_sync.error, model.provider_error, signin.anomaly, collaboration.session_error, or upgrade.failed." },
-    component: { type: "string", minLength: 1, maxLength: 120, description: "Optional workspace component name (inferred from signal kind when omitted)." },
-    title: { type: "string", minLength: 1, maxLength: 240, description: "Short summary of the observed operational signal." },
+    kind: {
+      type: "string",
+      minLength: 1,
+      maxLength: 120,
+      description:
+        "Signal kind, such as mail.bounce_spike, mail.tls_expiring, mail.dns_dkim_changed, disk.usage_high, certificate.expiring, backup.failed, queue.depth_high, data_sync.error, model.provider_error, signin.anomaly, collaboration.session_error, or upgrade.failed.",
+    },
+    component: {
+      type: "string",
+      minLength: 1,
+      maxLength: 120,
+      description: "Optional workspace component name (inferred from signal kind when omitted).",
+    },
+    title: {
+      type: "string",
+      minLength: 1,
+      maxLength: 240,
+      description: "Short summary of the observed operational signal.",
+    },
     summary: { type: "string", maxLength: 2000, description: "Detailed observation for the incident evidence log." },
     severity: { enum: [...incidentSeverities], description: "Optional signal priority level (p0, p1, or p2)." },
     occurredAt: { type: "integer", minimum: 0, description: "Observation epoch timestamp in milliseconds." },
     alertId: { type: "string", maxLength: 120, description: "Optional linked Security Alert Center alert ID." },
-    source: { type: "string", maxLength: 120, description: "Origin of the signal (monitoring, alert_center, patrol, mail, audit)." },
+    source: {
+      type: "string",
+      maxLength: 120,
+      description: "Origin of the signal (monitoring, alert_center, patrol, mail, audit).",
+    },
     metrics: { ...freeObject, description: "Structured numeric or operational measurements attached to the signal." },
     details: { ...freeObject, description: "Additional non-secret structured evidence fields." },
-    requiredPrivilege: { type: "string", maxLength: 120, description: "Optional override of the declared privilege required to handle this incident." },
+    requiredPrivilege: {
+      type: "string",
+      maxLength: 120,
+      description: "Optional override of the declared privilege required to handle this incident.",
+    },
     correlationKey: { type: "string", maxLength: 200, description: "Optional explicit correlation key." },
   },
 };
@@ -456,7 +497,18 @@ const patrolCheckSchema: JsonSchema = {
 const patrolPredictionSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "kind", "title", "summary", "daysRemaining", "projectedAt", "requiredPrivilege", "runbookSkill", "routedUserIds", "severity"],
+  required: [
+    "id",
+    "kind",
+    "title",
+    "summary",
+    "daysRemaining",
+    "projectedAt",
+    "requiredPrivilege",
+    "runbookSkill",
+    "routedUserIds",
+    "severity",
+  ],
   properties: {
     id: { type: "string" },
     kind: { enum: ["disk_full", "certificate_expiry", "budget_exhaustion", "queue_backlog"] },
@@ -506,7 +558,20 @@ export const emergencyStopSchema: JsonSchema = {
 const settingExplanationSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["key", "label", "description", "module", "scope", "effectiveSource", "locked", "floor", "narrows", "overridden", "reason", "layers"],
+  required: [
+    "key",
+    "label",
+    "description",
+    "module",
+    "scope",
+    "effectiveSource",
+    "locked",
+    "floor",
+    "narrows",
+    "overridden",
+    "reason",
+    "layers",
+  ],
   properties: {
     key: { type: "string" },
     label: { type: "string" },
@@ -570,16 +635,25 @@ export const aiopsCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_INCIDENT_RESOURCE }],
-    description: "Lists correlated operational incidents in the caller's organization that match the caller's administrative privileges, optionally filtered by state, severity, component, or owner.",
+    description:
+      "Lists correlated operational incidents in the caller's organization that match the caller's administrative privileges, optionally filtered by state, severity, component, or owner.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
-        state: { enum: [...incidentStates], description: "Filter by incident lifecycle state (open, investigating, mitigated, resolved)." },
+        state: {
+          enum: [...incidentStates],
+          description: "Filter by incident lifecycle state (open, investigating, mitigated, resolved).",
+        },
         severity: { enum: [...incidentSeverities], description: "Filter by priority level (p0, p1, p2)." },
         component: { type: "string", maxLength: 120, description: "Filter by affected component." },
         ownerUserId: { type: "string", maxLength: 120, description: "Filter by assigned owner user ID." },
-        limit: { type: "integer", minimum: 1, maximum: 200, description: "Maximum number of incidents to return (default 50)." },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 200,
+          description: "Maximum number of incidents to return (default 50).",
+        },
       },
     },
     output: { type: "array", items: incidentSchema },
@@ -593,7 +667,8 @@ export const aiopsCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_INCIDENT_RESOURCE }],
-    description: "Reads one correlated operational incident by ID, including its full timeline, correlated evidence, secretary diagnosis, remediation action history, and runbook effectiveness statistics.",
+    description:
+      "Reads one correlated operational incident by ID, including its full timeline, correlated evidence, secretary diagnosis, remediation action history, and runbook effectiveness statistics.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -622,14 +697,19 @@ export const aiopsCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: ADMIN_INCIDENT_RESOURCE }],
-    description: "Acknowledges an open operational incident, transitioning it to investigating, recording the caller on its timeline, and publishing admin.incident.changed.",
+    description:
+      "Acknowledges an open operational incident, transitioning it to investigating, recording the caller on its timeline, and publishing admin.incident.changed.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["id"],
       properties: {
         id: { type: "string", minLength: 1, maxLength: 120, description: "Incident identifier." },
-        note: { type: "string", maxLength: 1000, description: "Optional acknowledgement note added to the incident timeline." },
+        note: {
+          type: "string",
+          maxLength: 1000,
+          description: "Optional acknowledgement note added to the incident timeline.",
+        },
       },
     },
     output: incidentSchema,
@@ -644,14 +724,20 @@ export const aiopsCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "assign", resource: ADMIN_INCIDENT_RESOURCE }],
-    description: "Assigns an operational incident to an active organization member who holds the incident's required administrative privilege, records the transfer on its timeline, and publishes admin.incident.changed.",
+    description:
+      "Assigns an operational incident to an active organization member who holds the incident's required administrative privilege, records the transfer on its timeline, and publishes admin.incident.changed.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["id", "ownerUserId"],
       properties: {
         id: { type: "string", minLength: 1, maxLength: 120, description: "Incident identifier." },
-        ownerUserId: { type: "string", minLength: 1, maxLength: 120, description: "Active organization member user ID to assign as incident owner." },
+        ownerUserId: {
+          type: "string",
+          minLength: 1,
+          maxLength: 120,
+          description: "Active organization member user ID to assign as incident owner.",
+        },
         note: { type: "string", maxLength: 1000, description: "Optional hand-off note." },
       },
     },
@@ -667,7 +753,8 @@ export const aiopsCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: ADMIN_INCIDENT_RESOURCE }],
-    description: "Marks an operational incident as resolved (or mitigated when specified), records the resolution summary and resolver on its timeline, and publishes admin.incident.resolved or admin.incident.changed.",
+    description:
+      "Marks an operational incident as resolved (or mitigated when specified), records the resolution summary and resolver on its timeline, and publishes admin.incident.resolved or admin.incident.changed.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -690,14 +777,26 @@ export const aiopsCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "create", resource: ADMIN_INCIDENT_RESOURCE }],
-    description: "Ingests one or more operational signals and correlates related signals within the configured time window sharing a component or root cause into one unified incident routed strictly to holders of the required privilege via admin.whoCan.",
+    description:
+      "Ingests one or more operational signals and correlates related signals within the configured time window sharing a component or root cause into one unified incident routed strictly to holders of the required privilege via admin.whoCan.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["signals"],
       properties: {
-        signals: { type: "array", minItems: 1, maxItems: 50, items: signalInputSchema, description: "One or more operational signals to ingest and correlate." },
-        windowMinutes: { type: "integer", minimum: 1, maximum: 1440, description: "Correlation window in minutes (default 30)." },
+        signals: {
+          type: "array",
+          minItems: 1,
+          maxItems: 50,
+          items: signalInputSchema,
+          description: "One or more operational signals to ingest and correlate.",
+        },
+        windowMinutes: {
+          type: "integer",
+          minimum: 1,
+          maximum: 1440,
+          description: "Correlation window in minutes (default 30).",
+        },
       },
     },
     output: {
@@ -722,7 +821,8 @@ export const aiopsCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_INCIDENT_RESOURCE }],
-    description: "Runs the incident's operations runbook read-only diagnostic checks without asking, identifies likely root causes, and returns a human-confirmed remediation plan with effect previews and verification steps.",
+    description:
+      "Runs the incident's operations runbook read-only diagnostic checks without asking, identifies likely root causes, and returns a human-confirmed remediation plan with effect previews and verification steps.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -759,18 +859,31 @@ export const aiopsCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: ADMIN_INCIDENT_RESOURCE }],
-    description: "Executes a human-confirmed remediation step from the incident's runbook, runs post-action verification, updates runbook effectiveness statistics, proposes runbook revision on repeated failures, and refuses execution when Emergency Stop is active.",
+    description:
+      "Executes a human-confirmed remediation step from the incident's runbook, runs post-action verification, updates runbook effectiveness statistics, proposes runbook revision on repeated failures, and refuses execution when Emergency Stop is active.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["id", "stepId", "confirmed"],
       properties: {
         id: { type: "string", minLength: 1, maxLength: 120, description: "Incident identifier." },
-        stepId: { type: "string", minLength: 1, maxLength: 120, description: "Identifier of the proposed remediation step from admin.incident.diagnose." },
+        stepId: {
+          type: "string",
+          minLength: 1,
+          maxLength: 120,
+          description: "Identifier of the proposed remediation step from admin.incident.diagnose.",
+        },
         confirmed: { type: "boolean", description: "Must be true after explicit human confirmation of the plan." },
         note: { type: "string", maxLength: 1000, description: "Optional confirmation note or operator remark." },
-        stepInput: { ...freeObject, description: "Optional structured parameters passed to the runbook step's executable capability." },
-        verificationOutcome: { enum: ["auto", "pass", "fail"], description: "Post-action recovery verification mode (default auto executes real capabilities and live probes; explicit pass/fail is honored only in testing mode)." },
+        stepInput: {
+          ...freeObject,
+          description: "Optional structured parameters passed to the runbook step's executable capability.",
+        },
+        verificationOutcome: {
+          enum: ["auto", "pass", "fail"],
+          description:
+            "Post-action recovery verification mode (default auto executes real capabilities and live probes; explicit pass/fail is honored only in testing mode).",
+        },
       },
     },
     output: {
@@ -798,7 +911,8 @@ export const aiopsCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "run_once", resource: ADMIN_PATROL_RESOURCE }],
-    description: "Runs the AIOps daily operational patrol checking backups, TLS certificates (>14 days), disk capacity and linear growth projections, queue depth, failed flows, data sync errors, and model spend against budgets; routes predictive items strictly by privilege and pauses when Emergency Stop is active.",
+    description:
+      "Runs the AIOps daily operational patrol checking backups, TLS certificates (>14 days), disk capacity and linear growth projections, queue depth, failed flows, data sync errors, and model spend against budgets; routes predictive items strictly by privilege and pauses when Emergency Stop is active.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -806,7 +920,8 @@ export const aiopsCapabilities = {
         diskSamples: {
           type: "array",
           maxItems: 30,
-          description: "Optional historical disk usage samples ({ at, usedBytes, totalBytes }) for linear full-disk date projection.",
+          description:
+            "Optional historical disk usage samples ({ at, usedBytes, totalBytes }) for linear full-disk date projection.",
           items: {
             type: "object",
             additionalProperties: false,
@@ -818,12 +933,33 @@ export const aiopsCapabilities = {
             },
           },
         },
-        certificateDaysRemaining: { type: "number", minimum: 0, description: "Optional observed TLS certificate days remaining for patrol evaluation." },
+        certificateDaysRemaining: {
+          type: "number",
+          minimum: 0,
+          description: "Optional observed TLS certificate days remaining for patrol evaluation.",
+        },
         backupAgeHours: { type: "number", minimum: 0, description: "Optional hours since last verified backup." },
-        failedFlows: { type: "integer", minimum: 0, description: "Optional count of failed automation flow runs in the patrol window." },
-        syncErrors: { type: "integer", minimum: 0, description: "Optional count of data sync errors in the patrol window." },
-        budgetUsageRatio: { type: "number", minimum: 0, maximum: 10, description: "Optional model spend ratio against monthly budget (e.g. 0.92 for 92%)." },
-        openIncidents: { type: "boolean", description: "Whether patrol warnings/predictions automatically open correlated incidents (default true when Emergency Stop is inactive)." },
+        failedFlows: {
+          type: "integer",
+          minimum: 0,
+          description: "Optional count of failed automation flow runs in the patrol window.",
+        },
+        syncErrors: {
+          type: "integer",
+          minimum: 0,
+          description: "Optional count of data sync errors in the patrol window.",
+        },
+        budgetUsageRatio: {
+          type: "number",
+          minimum: 0,
+          maximum: 10,
+          description: "Optional model spend ratio against monthly budget (e.g. 0.92 for 92%).",
+        },
+        openIncidents: {
+          type: "boolean",
+          description:
+            "Whether patrol warnings/predictions automatically open correlated incidents (default true when Emergency Stop is inactive).",
+        },
       },
     },
     output: patrolRunSchema,
@@ -837,12 +973,18 @@ export const aiopsCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_PATROL_RESOURCE }],
-    description: "Lists recent AIOps daily patrol runs for the organization, newest first, including check statuses, resource exhaustion predictions, and opened incident counts.",
+    description:
+      "Lists recent AIOps daily patrol runs for the organization, newest first, including check statuses, resource exhaustion predictions, and opened incident counts.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
-        limit: { type: "integer", minimum: 1, maximum: 100, description: "Maximum number of patrol runs to return (default 20)." },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 100,
+          description: "Maximum number of patrol runs to return (default 20).",
+        },
       },
     },
     output: { type: "array", items: patrolRunSchema },
@@ -856,7 +998,8 @@ export const aiopsCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ADMIN_EMERGENCY_STOP_RESOURCE }],
-    description: "Reads the organization-wide Emergency Stop state showing whether all proactive Workspace Agent wakes and automatic AIOps remediations are currently paused, with actor, timestamp, and reason.",
+    description:
+      "Reads the organization-wide Emergency Stop state showing whether all proactive Workspace Agent wakes and automatic AIOps remediations are currently paused, with actor, timestamp, and reason.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: emergencyStopSchema,
   } satisfies CapabilityDefinition,
@@ -870,13 +1013,19 @@ export const aiopsCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "enable", resource: ADMIN_EMERGENCY_STOP_RESOURCE }],
-    description: "Activates the organization-wide Emergency Stop, immediately pausing all proactive Workspace Agent wakes and blocking automatic AIOps patrol and remediation actions until lifted. Restricted strictly to Super administrators and the Security role.",
+    description:
+      "Activates the organization-wide Emergency Stop, immediately pausing all proactive Workspace Agent wakes and blocking automatic AIOps patrol and remediation actions until lifted. Restricted strictly to Super administrators and the Security role.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["reason"],
       properties: {
-        reason: { type: "string", minLength: 1, maxLength: 500, description: "Clear operational reason why Emergency Stop is being activated." },
+        reason: {
+          type: "string",
+          minLength: 1,
+          maxLength: 500,
+          description: "Clear operational reason why Emergency Stop is being activated.",
+        },
       },
     },
     output: emergencyStopSchema,
@@ -891,12 +1040,17 @@ export const aiopsCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "disable", resource: ADMIN_EMERGENCY_STOP_RESOURCE }],
-    description: "Lifts the organization-wide Emergency Stop so proactive Workspace Agent wakes and AIOps patrol/remediation actions may resume. Restricted strictly to Super administrators and the Security role.",
+    description:
+      "Lifts the organization-wide Emergency Stop so proactive Workspace Agent wakes and AIOps patrol/remediation actions may resume. Restricted strictly to Super administrators and the Security role.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
-        note: { type: "string", maxLength: 500, description: "Optional note describing why normal autonomous operations are resuming." },
+        note: {
+          type: "string",
+          maxLength: 500,
+          description: "Optional note describing why normal autonomous operations are resuming.",
+        },
       },
     },
     output: emergencyStopSchema,
@@ -910,17 +1064,32 @@ export const aiopsCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "admin.setting" }],
-    description: "Explains why a specific workspace setting does or does not apply at the organization, department, group, or user layer, returning its exact effective value, source layer, lock state, lock reason, safety floor, and layer-by-layer trace.",
+    description:
+      "Explains why a specific workspace setting does or does not apply at the organization, department, group, or user layer, returning its exact effective value, source layer, lock state, lock reason, safety floor, and layer-by-layer trace.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["key"],
       properties: {
-        key: { type: "string", minLength: 1, maxLength: 200, description: "Configuration setting key, such as files.maxUploadMegabytes or copilot.agentAutonomy." },
-        scope: { enum: ["organization", "department", "group", "user"], description: "Target layer being inspected (defaults to department if departmentId is set, group if groupId is set, user if userId is set, else organization)." },
+        key: {
+          type: "string",
+          minLength: 1,
+          maxLength: 200,
+          description: "Configuration setting key, such as files.maxUploadMegabytes or copilot.agentAutonomy.",
+        },
+        scope: {
+          enum: ["organization", "department", "group", "user"],
+          description:
+            "Target layer being inspected (defaults to department if departmentId is set, group if groupId is set, user if userId is set, else organization).",
+        },
         departmentId: departmentSettingIdSchema,
         groupId: groupSettingIdSchema,
-        userId: { type: "string", minLength: 1, maxLength: 120, description: "Optional member user ID to inspect effective user-level policy resolution." },
+        userId: {
+          type: "string",
+          minLength: 1,
+          maxLength: 120,
+          description: "Optional member user ID to inspect effective user-level policy resolution.",
+        },
       },
     },
     output: settingExplanationSchema,
@@ -933,7 +1102,8 @@ export const aiopsEvents = {
     type: "admin.incident.opened",
     version: 1,
     resource: ADMIN_INCIDENT_RESOURCE,
-    description: "A new correlated operational incident was opened and routed to holders of its required administrative privilege.",
+    description:
+      "A new correlated operational incident was opened and routed to holders of its required administrative privilege.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -956,14 +1126,18 @@ export const aiopsEvents = {
     type: "admin.incident.changed",
     version: 1,
     resource: ADMIN_INCIDENT_RESOURCE,
-    description: "An operational incident was updated with correlated evidence, acknowledgement, reassignment, diagnosis, mitigation, or a remediation action.",
+    description:
+      "An operational incident was updated with correlated evidence, acknowledgement, reassignment, diagnosis, mitigation, or a remediation action.",
     data: {
       type: "object",
       additionalProperties: false,
       required: ["id", "change", "state", "severity"],
       properties: {
         id: { type: "string", description: "Incident ID." },
-        change: { enum: ["correlated", "acknowledged", "assigned", "diagnosed", "remediated", "mitigated"], description: "What changed on the incident." },
+        change: {
+          enum: ["correlated", "acknowledged", "assigned", "diagnosed", "remediated", "mitigated"],
+          description: "What changed on the incident.",
+        },
         state: { enum: [...incidentStates], description: "Current incident state." },
         severity: { enum: [...incidentSeverities], description: "Current incident priority." },
         ownerUserId: { type: "string", description: "Current assigned incident owner user ID." },

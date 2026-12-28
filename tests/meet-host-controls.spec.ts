@@ -19,20 +19,35 @@ const MODULES = `${WITH_AI},rtc,meet,notifications`;
 async function standIn() {
   const closing: (() => unknown)[] = [];
   const secret = randomBytes(32).toString("hex");
-  const media = await mediaStandIn({ after: (close: () => unknown) => { closing.push(close); } } as unknown as TestContext, secret);
-  return { url: media.url, secret, async close() { for (const close of closing) await close(); } };
+  const media = await mediaStandIn(
+    {
+      after: (close: () => unknown) => {
+        closing.push(close);
+      },
+    } as unknown as TestContext,
+    secret,
+  );
+  return {
+    url: media.url,
+    secret,
+    async close() {
+      for (const close of closing) await close();
+    },
+  };
 }
 
 async function signIn(page: Page, link: string) {
   await page.goto(link);
   await makeAdministrator(page);
-  await expect(page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first()).toBeVisible({ timeout: 60_000 });
+  await expect(
+    page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first(),
+  ).toBeVisible({ timeout: 60_000 });
 }
 
 async function call<T = any>(page: Page, origin: string, id: string, input: object): Promise<T> {
   const response = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
-  return await response.json() as T;
+  return (await response.json()) as T;
 }
 
 async function openAgent(page: Page, origin: string, name: string): Promise<{ label: string }> {
@@ -40,7 +55,9 @@ async function openAgent(page: Page, origin: string, name: string): Promise<{ la
   return call<{ label: string }>(page, origin, "copilot.agent.update", { name, expectedVersion: current.version });
 }
 
-test("agent host controls UI: guest waiting-room confirmation, attribution notice, per-act permissions, org policy, and take over / stop (HAT-56, HAT-58, HAT-60)", async ({ browser }, info) => {
+test("agent host controls UI: guest waiting-room confirmation, attribution notice, per-act permissions, org policy, and take over / stop (HAT-56, HAT-58, HAT-60)", async ({
+  browser,
+}, info) => {
   test.setTimeout(240_000);
   const media = await standIn();
   const server = await freshServer(MODULES, "embedded", {
@@ -59,7 +76,9 @@ test("agent host controls UI: guest waiting-room confirmation, attribution notic
 
     // Invite an external guest so joining a restricted meeting puts them in the waiting room.
     const invitation = await call<{ link: string }>(host, server.origin, "organization.invitation.create", {
-      email: "guest-grace@example.com", role: "guest", link: true,
+      email: "guest-grace@example.com",
+      role: "guest",
+      link: true,
     });
     await guest.goto(invitation.link);
     await guest.getByLabel("Your name").fill("Guest Grace");
@@ -72,9 +91,16 @@ test("agent host controls UI: guest waiting-room confirmation, attribution notic
     await guest.getByRole("button", { name: "Enter workspace" }).click();
     await expect(guest.getByRole("button", { name: /^Account: Guest Grace/ })).toBeVisible({ timeout: 30_000 });
 
-    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(host, server.origin, "meet.meeting.create", {
-      title: "Host controls E2E", access: "restricted", guests: true,
-    });
+    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(
+      host,
+      server.origin,
+      "meet.meeting.create",
+      {
+        title: "Host controls E2E",
+        access: "restricted",
+        guests: true,
+      },
+    );
     const meetingUrl = new URL(meeting.link, server.origin).href;
 
     // Host joins and appoints Mochi in Host controls.
@@ -96,7 +122,9 @@ test("agent host controls UI: guest waiting-room confirmation, attribution notic
 
     // Admin sets copilot.agentHostRemoveParticipant = "never" -> dropdown locks to "never" and disables.
     await call(host, server.origin, "admin.setting.change", {
-      key: "copilot.agentHostRemoveParticipant", value: "never", expectedVersion: 0,
+      key: "copilot.agentHostRemoveParticipant",
+      value: "never",
+      expectedVersion: 0,
     });
     await host.getByRole("button", { name: "Host controls" }).click();
     await host.getByRole("button", { name: "Host controls" }).click();

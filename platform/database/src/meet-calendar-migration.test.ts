@@ -10,10 +10,24 @@ import { openDatabase } from "./sqlite/database.ts";
 import { removeTestDirectory } from "./testing/directory.ts";
 import { startTestPostgres } from "./testing/postgres.ts";
 
-const previous = workspaceMigrations.filter(step => step.id < 832);
-const migration = workspaceMigrations.find(step => step.id === 832)!;
-const series = { uid: "legacy", time: { kind: "zoned", timeZone: "Asia/Tokyo", start: "2026-12-11T10:00:00", end: "2026-12-11T10:30:00", dst: { skipped: "shiftForward", repeated: "earlier" } } };
-const event = JSON.stringify({ series, title: "New time", attendees: ["bob"], attachments: [{ type: "meet.meeting", id: "room" }] });
+const previous = workspaceMigrations.filter((step) => step.id < 832);
+const migration = workspaceMigrations.find((step) => step.id === 832)!;
+const series = {
+  uid: "legacy",
+  time: {
+    kind: "zoned",
+    timeZone: "Asia/Tokyo",
+    start: "2026-12-11T10:00:00",
+    end: "2026-12-11T10:30:00",
+    dst: { skipped: "shiftForward", repeated: "earlier" },
+  },
+};
+const event = JSON.stringify({
+  series,
+  title: "New time",
+  attendees: ["bob"],
+  attachments: [{ type: "meet.meeting", id: "room" }],
+});
 const seed = `
   INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ('test', 'Test', 'invitation', 1, 'ada');
   INSERT INTO calendar_calendars (workspace_id,id,owner_id,is_primary,data,version,created_at,updated_at) VALUES ('test','cal','ada',1,'{}',1,1,1);
@@ -40,7 +54,10 @@ test("SQLite upgrades a previously rescheduled room from the organizer event", (
     db.exec(seed);
     db.exec(migration.sqlite);
     check(db.prepare("SELECT * FROM meet_meetings WHERE id = 'room'").get() as MeetingRow);
-  } finally { db.close(); removeTestDirectory(directory); }
+  } finally {
+    db.close();
+    removeTestDirectory(directory);
+  }
 });
 
 test("PostgreSQL upgrades a previously rescheduled room from the organizer event", async () => {
@@ -51,6 +68,10 @@ test("PostgreSQL upgrades a previously rescheduled room from the organizer event
       await db.pool.query(seed);
       await db.pool.query(migration.postgres);
       check((await db.pool.query<MeetingRow>("SELECT * FROM meet_meetings WHERE id = 'room'")).rows[0]!);
-    } finally { await db.close(); }
-  } finally { await pg.stop(); }
+    } finally {
+      await db.close();
+    }
+  } finally {
+    await pg.stop();
+  }
 });

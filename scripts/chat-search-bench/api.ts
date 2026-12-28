@@ -13,7 +13,13 @@ import { observeApi } from "./metrics.ts";
 let repository!: ChatRepository;
 let replicas!: SearchReplicas;
 const observer: ServerModule = {
-  manifest: { id: "chatbench", version: "1.0.0", platform: PLATFORM_API, requires: [CHAT_REPOSITORY, SEARCH_REPLICAS], testing: true },
+  manifest: {
+    id: "chatbench",
+    version: "1.0.0",
+    platform: PLATFORM_API,
+    requires: [CHAT_REPOSITORY, SEARCH_REPLICAS],
+    testing: true,
+  },
   start(_host, services) {
     repository = services.get(CHAT_REPOSITORY);
     replicas = services.get(SEARCH_REPLICAS);
@@ -21,18 +27,26 @@ const observer: ServerModule = {
   },
 };
 const config = readConfig({
-  ...process.env, WORKSPACE_SEARCH_ENGINE: "replicas", WORKSPACE_TESTING: "1",
-  WORKSPACE_AUTH: "oidc", WORKSPACE_URL: PAGE, WORKSPACE_OIDC_ISSUER: "http://127.0.0.1:9", WORKSPACE_OIDC_CLIENT_ID: "workspace",
+  ...process.env,
+  WORKSPACE_SEARCH_ENGINE: "replicas",
+  WORKSPACE_TESTING: "1",
+  WORKSPACE_AUTH: "oidc",
+  WORKSPACE_URL: PAGE,
+  WORKSPACE_OIDC_ISSUER: "http://127.0.0.1:9",
+  WORKSPACE_OIDC_CLIENT_ID: "workspace",
   WORKSPACE_MODULES: "organization,authorization,admin,files,drive,chat,chatbench",
 });
 assert.ok(config.node && config.database === "postgres" && process.send);
 const server = await compose(config, [...installed, observer]);
 const original = repository.searchProviderEvents;
 let sql = 0;
-repository.searchProviderEvents = (...args) => { sql++; return original.apply(repository, args); };
+repository.searchProviderEvents = (...args) => {
+  sql++;
+  return original.apply(repository, args);
+};
 const metrics = observeApi(repository, server.app.server, replicas);
 await server.app.listen({ host: config.host, port: config.port });
-process.on("message", command => {
+process.on("message", (command) => {
   if (command === "begin") {
     metrics.begin();
     process.send!("started");

@@ -1,18 +1,23 @@
 export default {
-  "chat.agentDisputed.body": "Seorang anggota menandai jawaban agen ruang sebagai keliru. Perbaiki di utas lalu tandai sebagai sudah diperbaiki.",
+  "chat.agentDisputed.body":
+    "Seorang anggota menandai jawaban agen ruang sebagai keliru. Perbaiki di utas lalu tandai sebagai sudah diperbaiki.",
   "chat.agentDisputed.title": "Jawaban agen dipertanyakan",
   "chat.agentFlag.body": "Agen ruang menandai pesan agar pengelola memeriksa kesesuaiannya dengan aturan ruang.",
   "chat.agentFlag.title": "Pesan mungkin melanggar aturan ruang",
   "chat.agentInactive.body": "Agen ruang menemukan {count, number} anggota tidak aktif untuk ditinjau pengelola.",
   "chat.agentInactive.title": "Anggota ruang yang tidak aktif perlu ditinjau",
-  "chat.agentLimit.body": "Agen mencapai batas posting mandiri di ruang. Pertanyaan yang tersisa diserahkan kepada anggota untuk dijawab.",
+  "chat.agentLimit.body":
+    "Agen mencapai batas posting mandiri di ruang. Pertanyaan yang tersisa diserahkan kepada anggota untuk dijawab.",
   "chat.agentLimit.title": "Agen ruang berhenti menjawab untuk sementara",
-  "chat.agentStopped.appointerLeft": "{agent} tidak lagi bertindak di ruang karena orang yang menunjuknya telah keluar atau bukan lagi pengelola. Pengelola lain dapat menunjuk agen.",
+  "chat.agentStopped.appointerLeft":
+    "{agent} tidak lagi bertindak di ruang karena orang yang menunjuknya telah keluar atau bukan lagi pengelola. Pengelola lain dapat menunjuk agen.",
   "chat.agentStopped.expired": "Masa penugasan {agent} di ruang telah berakhir. Pengelola dapat menunjuk agen lagi.",
   "chat.agentStopped.other": "{agent} tidak lagi bertindak di ruang. Pengelola dapat menunjuk agen lagi.",
-  "chat.agentStopped.stopped": "{agent} telah dihentikan dan tidak lagi bertindak di ruang. Pengelola dapat menunjuk agen lagi.",
+  "chat.agentStopped.stopped":
+    "{agent} telah dihentikan dan tidak lagi bertindak di ruang. Pengelola dapat menunjuk agen lagi.",
   "chat.agentStopped.title": "Agen ruang dihentikan",
-  "chat.answer.cannot": "Saya tidak bisa menjawab di sini karena tidak semua orang di ruang ini dapat membaca sumber yang diperlukan.",
+  "chat.answer.cannot":
+    "Saya tidak bisa menjawab di sini karena tidak semua orang di ruang ini dapat membaca sumber yang diperlukan.",
   "chat.answer.duplicate": "Pertanyaan ini pernah diajukan dan dibahas: {link}",
   "chat.answer.faq": "{answer}\n\nDari pertanyaan umum ruang ini: {link}",
   "chat.answer.handover": "Saya tidak menemukan jawabannya di sumber ruang ini. {who} bisa membantu terkait “{topic}”.",
@@ -43,7 +48,8 @@ export default {
   "chat.conclusion.decision": "Keputusan: {decision}",
   "chat.conclusion.heading": "Kesimpulan",
   "chat.conclusion.outcome": "Hasil: {outcome}",
-  "chat.decisionLog.card": "Log ruang ini memuat tanggal, pengambil keputusan, dan utas untuk setiap keputusan. Anggota dapat mengeditnya.",
+  "chat.decisionLog.card":
+    "Log ruang ini memuat tanggal, pengambil keputusan, dan utas untuk setiap keputusan. Anggota dapat mengeditnya.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · Diputuskan oleh {by}} other {}} · {link}",
   "chat.decisionLog.title": "Log keputusan · {space}",
   "chat.digest.daily": "Ringkasan harian · {period}",
@@ -54,7 +60,8 @@ export default {
   "chat.digest.weekly": "Ringkasan mingguan · {period}",
   "chat.digestReady.body": "Buka ruang untuk membaca ringkasan dari agennya. Hanya Anda yang dapat melihatnya.",
   "chat.digestReady.title": "Ringkasan ruang Anda sudah siap",
-  "chat.faqProposed.body": "Agen ruang mengusulkan utas yang telah diselesaikan sebagai pertanyaan umum. Terima atau hapus usulan di setelan agen ruang.",
+  "chat.faqProposed.body":
+    "Agen ruang mengusulkan utas yang telah diselesaikan sebagai pertanyaan umum. Terima atau hapus usulan di setelan agen ruang.",
   "chat.faqProposed.title": "Usulan pertanyaan umum baru",
   "chat.meeting.actions": "Tindak lanjut:",
   "chat.meeting.agenda": "Agenda:\n{agenda}",
@@ -67,9 +74,11 @@ export default {
   "chat.meeting.minutesTitle": "Notula · {title}",
   "chat.meeting.next": "Tinjau pertanyaan yang belum terjawab dalam utas dan sepakati langkah berikutnya",
   "chat.meeting.noHighlights": "Notula rapat tersedia di bawah ini.",
-  "chat.meeting.noSlots": "Tidak ada waktu luang bersama dalam jam kerja semua orang pada periode ini. Perluas periode atau persingkat rapat.",
+  "chat.meeting.noSlots":
+    "Tidak ada waktu luang bersama dalam jam kerja semua orang pada periode ini. Perluas periode atau persingkat rapat.",
   "chat.meeting.now": "“{title}” dimulai sekarang.",
-  "chat.meeting.poll": "Usulan waktu untuk “{title}” ({minutes, number} menit). Pilih waktu yang sesuai agar penyelenggara dapat mengonfirmasi:",
+  "chat.meeting.poll":
+    "Usulan waktu untuk “{title}” ({minutes, number} menit). Pilih waktu yang sesuai agar penyelenggara dapat mengonfirmasi:",
   "chat.meeting.reminder": "Pengingat: “{title}” dimulai dalam {minutes, number} menit.",
   "chat.poll.anonymousTotal": "Jumlah pemilih dalam jajak pendapat anonim: {count, number}",
   "chat.poll.closed": "**Jajak pendapat ditutup**: {question}",
@@ -99,7 +108,8 @@ export default {
   "chat.secretary.send": "Kirim balasan dari {name} ke {destination}",
   "chat.secretary.single": "Pilihan tunggal",
   "chat.secretary.survey": "Mulai survei dari {name} di {destination}",
-  "chat.server.notConfigured": "Organisasi ini belum memiliki server pesan chat. Administrator dapat menyiapkannya di Admin › Aplikasi › Chat.",
+  "chat.server.notConfigured":
+    "Organisasi ini belum memiliki server pesan chat. Administrator dapat menyiapkannya di Admin › Aplikasi › Chat.",
   "chat.spaceAgent.defaultName": "Asisten Grup",
   "chat.standup.blockerQuestion": "Ada kendala?",
   "chat.standup.blockers": "**Kendala**",
@@ -107,7 +117,8 @@ export default {
   "chat.standup.missing": "**Belum melapor**: {names}",
   "chat.standup.prompt.body": "Bagikan perkembangan Anda untuk rapat harian tanggal {date} sebelum batas waktu.",
   "chat.standup.prompt.title": "Laporan rapat harian",
-  "chat.standup.remind.body": "Pengingat: bagikan perkembangan Anda untuk rapat harian tanggal {date} sebelum batas waktu.",
+  "chat.standup.remind.body":
+    "Pengingat: bagikan perkembangan Anda untuk rapat harian tanggal {date} sebelum batas waktu.",
   "chat.standup.remind.title": "Pengingat rapat harian",
   "chat.standup.title": "**Rapat harian · {date}**",
   "chat.standup.today": "Apa yang Anda kerjakan hari ini?",
@@ -137,7 +148,8 @@ export default {
   "chat.tasks.finish": "Setelah selesai, beri reaksi ✅ atau balas “{reply}”.",
   "chat.tasks.late": "Pengingat untuk {mention}: “{title}” sudah lewat tenggat.",
   "chat.tasks.overdue": "Lewat tenggat",
-  "chat.tasks.proposed": "Saya mengusulkan “{title}” untuk {owner}. Setelah {owner} mengonfirmasi, tugas akan muncul di papan tugas ruang ini.",
+  "chat.tasks.proposed":
+    "Saya mengusulkan “{title}” untuk {owner}. Setelah {owner} mengonfirmasi, tugas akan muncul di papan tugas ruang ini.",
   "chat.tasks.reply": "selesai",
   "chat.tasks.weekly": "Tugas terbuka · {period}",
   "chat.todoReminder.before": "Pengingat: {title} segera jatuh tempo",

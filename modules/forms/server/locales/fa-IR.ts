@@ -4,5 +4,5 @@ export default {
   "forms.notify.newResponse.body": "پاسخ تازه‌ای برای «{title}» ثبت شد.",
   "forms.notify.newResponse.title": "پاسخ تازه به «{title}»",
   "forms.notify.responseCopy.body": "پاسخ شما به «{title}» ذخیره شد. برای دیدن آن پیوند را باز کنید.",
-  "forms.notify.responseCopy.title": "رونوشتی از پاسخ شما به «{title}»"
+  "forms.notify.responseCopy.title": "رونوشتی از پاسخ شما به «{title}»",
 };

@@ -1,6 +1,8 @@
 export default {
-  "approvals.error.authorityStep": "Langkah ini memerlukan pemberi persetujuan yang berwenang. Tambahkan peninjau setelah langkah ini.",
-  "approvals.design.limitChanged": "Batas draf tidak lagi sesuai dengan peran atau alur. Urungkan dan periksa batas saat ini.",
+  "approvals.error.authorityStep":
+    "Langkah ini memerlukan pemberi persetujuan yang berwenang. Tambahkan peninjau setelah langkah ini.",
+  "approvals.design.limitChanged":
+    "Batas draf tidak lagi sesuai dengan peran atau alur. Urungkan dan periksa batas saat ini.",
   "approvals.route.fallbackRole": "{role} (persetujuan cadangan)",
   "approvals.design.limitManager": "Admin peran harus meninjau dan menerbitkan batas tertunda.",
   "approvals.design.fallback": "Tetapkan pemegang aktif dan batas yang sebanding untuk peran cadangan {role}.",
@@ -20,12 +22,15 @@ export default {
   "approvals.structure.questionSection": "Pertanyaan “{title}” merujuk ke bagian “{id}” yang tidak dikenal.",
   "approvals.structure.pattern": "Pola validasi tidak valid atau tidak aman.",
   "approvals.structure.option": "Opsi “{title}” mengarah ke bagian “{id}” yang tidak dikenal.",
-  "approvals.design.unconfirmed": "Peninjau yang diusulkan tidak dapat diverifikasi dari petunjuk Anda. Coba lagi dengan nama lengkap atau email kantor.",
-  "approvals.design.requester": "Orang ini tidak dapat mengirim permintaan dengan templat ini. Pilih orang yang diizinkan mengirim.",
+  "approvals.design.unconfirmed":
+    "Peninjau yang diusulkan tidak dapat diverifikasi dari petunjuk Anda. Coba lagi dengan nama lengkap atau email kantor.",
+  "approvals.design.requester":
+    "Orang ini tidak dapat mengirim permintaan dengan templat ini. Pilih orang yang diizinkan mengirim.",
   "approvals.design.override": "Hanya satu rute yang berlaku per departemen. Gabungkan rute duplikat.",
   "approvals.design.person": "Masukkan email kantor {name} untuk mengidentifikasi satu peninjau aktif.",
   "approvals.design.name": "Masukkan nama templat.",
-  "approvals.design.heads": "Setiap departemen yang dipilih perlu kepala aktif. Peninjauan bersama memerlukan minimal dua orang berbeda.",
+  "approvals.design.heads":
+    "Setiap departemen yang dipilih perlu kepala aktif. Peninjauan bersama memerlukan minimal dua orang berbeda.",
   "approvals.design.inactive": "Peninjau tidak tersedia. Pilih anggota aktif.",
   "approvals.design.structure": "Periksa kolom, tujuan persetujuan, dan struktur cabang.",
   "approvals.design.fields": "Tambahkan kolom dan beri tiap kolom ID unik.",
@@ -42,7 +47,8 @@ export default {
   "approvals.design.repeat": "Langkah berurutan memakai aturan peninjau yang sama. Periksa apakah keduanya diperlukan.",
   "approvals.design.empty": "Tambahkan langkah persetujuan.",
   "approvals.design.changed": "Templat berubah. Buka lagi dan tinjau perubahan terbaru sebelum menyimpan.",
-  "approvals.design.model": "Asisten tidak dapat menyusun draf perubahan ini. Tentukan langkah dan peninjau atau edit manual.",
+  "approvals.design.model":
+    "Asisten tidak dapat menyusun draf perubahan ini. Tentukan langkah dan peninjau atau edit manual.",
   "approvals.design.noModel": "Minta admin mengaktifkan draf persetujuan di Model AI atau edit manual.",
   "approvals.design.missing": "Langkah yang dipilih tidak lagi tersedia. Muat ulang draf.",
   "approvals.design.ambiguous": "Pilih satu departemen yang jelas di direktori organisasi.",
@@ -68,10 +74,12 @@ export default {
   "approvals.error.reportName": "Masukkan nama laporan yang unik.",
   "approvals.error.reportDates": "Tanggal selesai tidak boleh sebelum tanggal mulai.",
   "approvals.error.reportingNotifications": "Aktifkan notifikasi untuk menerima ringkasan laporan.",
-  "approvals.route.departments": "{step} perlu peninjau yang memenuhi syarat dari minimal dua departemen. Periksa tiap kepala departemen dan penugasan yang tumpang tindih.",
+  "approvals.route.departments":
+    "{step} perlu peninjau yang memenuhi syarat dari minimal dua departemen. Periksa tiap kepala departemen dan penugasan yang tumpang tindih.",
   "approvals.error.awayConflict": "Penerima delegasi tidak ada pada tanggal tersebut. Pilih orang lain.",
   "approvals.error.coverScope": "Pilih templat yang telah diterbitkan untuk delegasi.",
-  "approvals.error.existingCover": "Delegasi sudah dijadwalkan. Tinjau di Pusat Persetujuan sebelum mengatur pengganti baru.",
+  "approvals.error.existingCover":
+    "Delegasi sudah dijadwalkan. Tinjau di Pusat Persetujuan sebelum mengatur pengganti baru.",
   "approvals.route.awayConflict": "Penerima delegasi juga tidak ada. Peninjau awal ({step}) dipertahankan.",
   "approvals.progress.upcoming": "Peninjauan mendatang",
   "approvals.attention.needed": "Perlu persetujuan: {title} ({step})",
@@ -86,7 +94,8 @@ export default {
   "approvals.error.attachment": "Pilih file untuk dilampirkan.",
   "approvals.error.requestMissing": "Permintaan persetujuan tidak ditemukan atau Anda tidak berhak melihatnya.",
   "approvals.error.management": "Pengelolaan templat persetujuan memerlukan hak approvals.templates.manage.",
-  "approvals.error.departmentScope": "Admin departemen hanya dapat mengelola templat khusus departemen yang didelegasikan kepadanya (isi scopeDepartmentId).",
+  "approvals.error.departmentScope":
+    "Admin departemen hanya dapat mengelola templat khusus departemen yang didelegasikan kepadanya (isi scopeDepartmentId).",
   "approvals.error.departmentMissing": "Departemen tujuan tidak ada.",
   "approvals.error.name": "Nama templat wajib diisi.",
   "approvals.error.fields": "formSchema templat harus menetapkan minimal satu kolom atau pertanyaan.",
@@ -96,7 +105,8 @@ export default {
   "approvals.error.submitDenied": "Anda tidak boleh mengirim permintaan dengan templat persetujuan ini.",
   "approvals.error.unpublished": "Permintaan hanya bisa dikirim dengan templat persetujuan yang sudah diterbitkan.",
   "approvals.error.audience": "Anda bukan bagian dari pengaju yang diizinkan untuk templat ini.",
-  "approvals.error.paused": "Agen ruang kerja pribadi Anda dijeda atau tidak aktif sehingga tidak bisa memutuskan permintaan persetujuan.",
+  "approvals.error.paused":
+    "Agen ruang kerja pribadi Anda dijeda atau tidak aktif sehingga tidak bisa memutuskan permintaan persetujuan.",
   "approvals.error.adHoc": "Agen tidak dapat memutuskan persetujuan ad hoc tanpa delegasi tegas untuk templat terkait.",
   "approvals.error.expired": "Delegasi persetujuan kepada agen untuk templat ini telah berakhir.",
   "approvals.error.agent": "Delegasi persetujuan eksplisit Anda tidak mencakup agen ini.",
@@ -111,13 +121,18 @@ export default {
   "approvals.error.decided": "Anda sudah mencatat persetujuan pada langkah ini.",
   "approvals.error.signIn": "Hanya pemberi persetujuan manusia yang sudah login yang dapat mengembalikan permintaan.",
   "approvals.error.reason": "Saat mengembalikan permintaan, jelaskan perubahan yang diperlukan dalam komentar.",
-  "approvals.error.returnDenied": "Hanya pemberi persetujuan aktif yang ditugaskan yang dapat mengembalikan permintaan ini.",
-  "approvals.error.resubmitDenied": "Hanya pengaju awal yang dapat mengedit dan mengirim ulang permintaan yang dikembalikan.",
+  "approvals.error.returnDenied":
+    "Hanya pemberi persetujuan aktif yang ditugaskan yang dapat mengembalikan permintaan ini.",
+  "approvals.error.resubmitDenied":
+    "Hanya pengaju awal yang dapat mengedit dan mengirim ulang permintaan yang dikembalikan.",
   "approvals.error.version": "Permintaan tidak bisa dikirim ulang tanpa versi templat yang terkunci.",
   "approvals.error.withdrawDenied": "Hanya pengaju yang dapat menarik permintaan persetujuan ini.",
-  "approvals.error.addSignIn": "Hanya orang yang sudah login yang dapat menambahkan pemberi persetujuan ke rantai aktif.",
-  "approvals.error.addDenied": "Hanya pemberi persetujuan aktif atau admin templat yang dapat menambahkan pemberi persetujuan.",
-  "approvals.error.addSelf": "Pengaju tidak dapat ditambahkan sebagai pemberi persetujuan karena persetujuan sendiri dilarang.",
+  "approvals.error.addSignIn":
+    "Hanya orang yang sudah login yang dapat menambahkan pemberi persetujuan ke rantai aktif.",
+  "approvals.error.addDenied":
+    "Hanya pemberi persetujuan aktif atau admin templat yang dapat menambahkan pemberi persetujuan.",
+  "approvals.error.addSelf":
+    "Pengaju tidak dapat ditambahkan sebagai pemberi persetujuan karena persetujuan sendiri dilarang.",
   "approvals.error.member": "Pemberi persetujuan tambahan harus anggota aktif organisasi dan bukan tamu.",
   "approvals.error.duplicate": "Orang ini sudah ditugaskan di langkah ini.",
   "approvals.error.comment": "Isi komentar wajib diisi.",
@@ -131,7 +146,8 @@ export default {
   "approvals.error.delegateDate": "Nilai endsAt delegasi harus setelah startsAt.",
   "approvals.error.delegateAgent": "Delegasi persetujuan ke agen wajib diatur sendiri. Agen tidak boleh mengaturnya.",
   "approvals.error.maxAmount": "Nilai maxAmount delegasi agen harus bilangan terhingga nonnegatif.",
-  "approvals.error.retention": "Layanan retensi dan penahanan hukum tidak tersedia. Penghapusan permanen catatan persetujuan ditolak.",
+  "approvals.error.retention":
+    "Layanan retensi dan penahanan hukum tidak tersedia. Penghapusan permanen catatan persetujuan ditolak.",
   "approvals.error.cardSignIn": "Hanya orang yang sudah login yang dapat memutuskan pada kartu persetujuan di chat.",
   "approvals.error.cardMissing": "Kartu persetujuan tidak ditemukan atau tidak cocok dengan pesan ini.",
   "approvals.error.cardOwner": "Kartu ini diterbitkan untuk pemberi persetujuan lain.",
@@ -144,10 +160,13 @@ export default {
   "approvals.error.remind": "Tidak bisa mengingatkan pemberi persetujuan untuk permintaan berstatus “{status}”.",
   "approvals.error.scope": "Wewenang pengelolaan Anda tidak mencakup departemen “{scopeDepartmentId}”.",
   "approvals.error.duplicateSlug": "Templat persetujuan dengan slug “{slug}” sudah ada.",
-  "approvals.error.currency": "Mata uang delegasi ({expectedCurrency}) berbeda dari mata uang permintaan ({reqCurrency}).",
-  "approvals.error.exceeded": "Jumlah permintaan ({reqAmount} {reqCurrency}) melebihi batas delegasi agen ({maxAmount} {expectedCurrency}).",
+  "approvals.error.currency":
+    "Mata uang delegasi ({expectedCurrency}) berbeda dari mata uang permintaan ({reqCurrency}).",
+  "approvals.error.exceeded":
+    "Jumlah permintaan ({reqAmount} {reqCurrency}) melebihi batas delegasi agen ({maxAmount} {expectedCurrency}).",
   "approvals.error.agentDenied": "Agen dilarang menyetujui atau menolak tanpa delegasi tegas untuk templat ini.",
-  "approvals.error.sod": "Pemisahan tugas mencegah Anda memutuskan karena Anda telah menyetujui langkah dengan peran yang bertentangan{reason}.",
+  "approvals.error.sod":
+    "Pemisahan tugas mencegah Anda memutuskan karena Anda telah menyetujui langkah dengan peran yang bertentangan{reason}.",
   "approvals.error.sodAdd": "Konflik pemisahan tugas mencegah penambahan pemberi persetujuan ({reason}).",
   "approvals.error.roleConflict": "peran bertentangan",
   "approvals.record.autoComment": "Lolos otomatis: {name} sudah menyetujui langkah sebelumnya dalam permintaan ini.",
@@ -163,10 +182,13 @@ export default {
   "approvals.record.added": "{actor} menambahkan {user} sebagai pemberi persetujuan",
   "approvals.record.inserted": "Disisipkan oleh {actor}",
   "approvals.record.additional": "Peninjauan tambahan",
-  "approvals.record.addedNote": "Pemberi persetujuan ditambahkan ({position, select, current_step {langkah saat ini} other {langkah berikutnya}}).",
+  "approvals.record.addedNote":
+    "Pemberi persetujuan ditambahkan ({position, select, current_step {langkah saat ini} other {langkah berikutnya}}).",
   "approvals.record.reminded": "Pengingat dikirim kepada pemberi persetujuan yang belum memutuskan di “{step}”.",
-  "approvals.record.none": "Tidak ada pemberi persetujuan yang memenuhi syarat selain pengaju. Persetujuan sendiri dilarang.",
-  "approvals.record.noneAfter": "Setelah pengiriman ulang, tidak ada pemberi persetujuan yang memenuhi syarat selain pengaju. Persetujuan sendiri dilarang.",
+  "approvals.record.none":
+    "Tidak ada pemberi persetujuan yang memenuhi syarat selain pengaju. Persetujuan sendiri dilarang.",
+  "approvals.record.noneAfter":
+    "Setelah pengiriman ulang, tidak ada pemberi persetujuan yang memenuhi syarat selain pengaju. Persetujuan sendiri dilarang.",
   "approvals.route.level": "{step} (tingkat {level})",
   "approvals.route.roles": "Layanan peran organisasi tidak tersedia.",
   "approvals.route.inherited": "Diwarisi dari departemen {department}",
@@ -177,17 +199,21 @@ export default {
   "approvals.route.top": "Langkah “{step}” mencapai puncak hierarki sebelum kriteria berhenti terpenuhi.",
   "approvals.route.depth": "{step} (tingkat departemen {level})",
   "approvals.route.negative": "Langkah “{step}”: jumlah untuk pemeriksaan batas DoA tidak boleh negatif.",
-  "approvals.route.exchange": "Langkah “{step}”: kurs untuk mengonversi jumlah dari {from} ke mata uang DoA {to} belum diatur.",
+  "approvals.route.exchange":
+    "Langkah “{step}”: kurs untuk mengonversi jumlah dari {from} ke mata uang DoA {to} belum diatur.",
   "approvals.route.covered": "{step} (wewenang DoA terpenuhi)",
   "approvals.route.manager": "{step} (manajer tingkat {level})",
-  "approvals.route.limit": "Batas persetujuan {amount} {currency} ({covers, select, yes {mencakup} other {di bawah}} {required} {unit})",
+  "approvals.route.limit":
+    "Batas persetujuan {amount} {currency} ({covers, select, yes {mencakup} other {di bawah}} {required} {unit})",
   "approvals.route.escalate": "Batas DoA belum diberikan. Eskalasi untuk {required} {unit}",
   "approvals.route.authority": "{role} (wewenang DoA)",
   "approvals.route.roleCovers": "Batas peran DoA {amount} {currency} mencakup {required} {unit}",
-  "approvals.route.compare": "Langkah “{step}”: kurs tidak tersedia untuk membandingkan {amount} {from} dengan batas peran DoA dalam {currencies}.",
+  "approvals.route.compare":
+    "Langkah “{step}”: kurs tidak tersedia untuk membandingkan {amount} {from} dengan batas peran DoA dalam {currencies}.",
   "approvals.route.noLimit": "Tidak ada pemberi persetujuan di rantai dengan batas DoA minimal {required} {unit}.",
   "approvals.route.roleLimit": "Batas peran {amount} {currency}",
-  "approvals.route.noHolder": "Eskalasi peran DoA tidak menemukan pemegang aktif dengan batas minimal {required} {unit}.",
+  "approvals.route.noHolder":
+    "Eskalasi peran DoA tidak menemukan pemegang aktif dengan batas minimal {required} {unit}.",
   "approvals.route.separation": "Konflik pemisahan tugas antara “{first}” dan “{second}”{reason}",
   "approvals.route.away": "Pengganti {user} saat pergi dilewati karena merupakan pengaju.",
   "approvals.route.delegate": "Diteruskan ke {delegate} sebagai pengganti {original} (tidak di tempat)",
@@ -196,21 +222,27 @@ export default {
   "approvals.route.department": "Jalur cadangan: dieskalasi melalui hierarki ke kepala departemen {department}",
   "approvals.route.supervisor": "Jalur cadangan: dieskalasi ke manajer pengaju",
   "approvals.route.admins": "Jalur cadangan: diteruskan ke admin templat",
-  "approvals.route.selfEscalated": "Pengaju terpilih sebagai pemberi persetujuan. Dieskalasi ke atasan (persetujuan sendiri dilarang)",
+  "approvals.route.selfEscalated":
+    "Pengaju terpilih sebagai pemberi persetujuan. Dieskalasi ke atasan (persetujuan sendiri dilarang)",
   "approvals.route.selfRemoved": "Pengaju dihapus dari pemberi persetujuan (tidak ada atasan)",
   "approvals.route.selfSkipped": "Pengaju dilewati sebagai pemberi persetujuan (persetujuan sendiri dilarang)",
   "approvals.route.conflict": "Langkah “{step}”: {user} dikecualikan karena {reason}.",
   "approvals.route.excluded": "Alasan pengecualian: {reason}",
   "approvals.route.skipped": "Pemberi persetujuan adalah pengaju (dilewati)",
-  "approvals.route.missing": "Tidak ada pemberi persetujuan yang memenuhi syarat di “{step}”. Tetapkan manajer, pemegang peran, atau perbarui aturan perutean templat sebelum mengirim.",
+  "approvals.route.missing":
+    "Tidak ada pemberi persetujuan yang memenuhi syarat di “{step}”. Tetapkan manajer, pemegang peran, atau perbarui aturan perutean templat sebelum mengirim.",
   "approvals.route.fallback": "Langkah “{step}” memakai jalur cadangan karena tidak ada pemberi persetujuan langsung.",
-  "approvals.route.unresolved": "Langkah “{step}” tidak menemukan pemberi persetujuan yang memenuhi syarat selain pengaju meski lewat jalur cadangan.",
+  "approvals.route.unresolved":
+    "Langkah “{step}” tidak menemukan pemberi persetujuan yang memenuhi syarat selain pengaju meski lewat jalur cadangan.",
   "approvals.route.duplicate": "Bisa lolos otomatis: pemberi persetujuan sudah ada di langkah sebelumnya",
   "approvals.route.fallbackStep": "Jalur persetujuan cadangan",
-  "approvals.route.rerouted": "Semua langkah yang diatur dilewati. Diteruskan ke pemberi persetujuan cadangan selain pengaju.",
+  "approvals.route.rerouted":
+    "Semua langkah yang diatur dilewati. Diteruskan ke pemberi persetujuan cadangan selain pengaju.",
   "approvals.route.fallbackApproval": "Persetujuan cadangan",
-  "approvals.route.fallbackRequired": "Semua langkah dilewati sehingga perlu pemberi persetujuan cadangan (persetujuan sendiri dilarang).",
-  "approvals.route.self": "Setelah penentuan rantai, tidak ada pemberi persetujuan yang memenuhi syarat selain pengaju. Persetujuan sendiri dilarang.",
+  "approvals.route.fallbackRequired":
+    "Semua langkah dilewati sehingga perlu pemberi persetujuan cadangan (persetujuan sendiri dilarang).",
+  "approvals.route.self":
+    "Setelah penentuan rantai, tidak ada pemberi persetujuan yang memenuhi syarat selain pengaju. Persetujuan sendiri dilarang.",
   "approvals.summary.flow": "Alur: {name}",
   "approvals.summary.flowApproval": "Persetujuan alur",
   "approvals.summary.total": "Jumlah total terverifikasi server: {amount}",
@@ -221,10 +253,12 @@ export default {
   "approvals.summary.duplicate": "Langkah dengan pemberi persetujuan duplikat otomatis lolos.",
   "approvals.summary.separation": "Persetujuan sendiri diblokir dan pemisahan tugas diverifikasi.",
   "approvals.summary.default": "Persetujuan",
-  "approvals.summary.description": "{requester} mengirim {template} “{title}” (status: {status}, langkah selesai: {completed, number}/{count, number}{hasAmount, select, yes {, total: {amount}} other {}}{waiting, select, yes {, menunggu “{step}”} other {}}).",
+  "approvals.summary.description":
+    "{requester} mengirim {template} “{title}” (status: {status}, langkah selesai: {completed, number}/{count, number}{hasAmount, select, yes {, total: {amount}} other {}}{waiting, select, yes {, menunggu “{step}”} other {}}).",
   "approvals.summary.confirm": "“{title}” telah ditinjau. Mohon konfirmasi: {risk}",
   "approvals.summary.complete": "“{title}” sudah ditinjau. Isian formulir dan pemeriksaan kebijakan tampak lengkap.",
-  "approvals.summary.notice": "Sekretaris dapat merangkum dan mengingatkan. Keputusan menyetujui atau menolak tetap di tangan pengguna kecuali didelegasikan secara tegas untuk templat ini.",
+  "approvals.summary.notice":
+    "Sekretaris dapat merangkum dan mengingatkan. Keputusan menyetujui atau menolak tetap di tangan pengguna kecuali didelegasikan secara tegas untuk templat ini.",
   "approvals.summary.status.pending": "Tertunda",
   "approvals.summary.status.returned": "Dikembalikan",
   "approvals.summary.status.approved": "menyetujui",
@@ -235,7 +269,8 @@ export default {
   "approvals.notify.assigned": "Perlu persetujuan: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Anda menerima salinan permintaan persetujuan: {title}",
-  "approvals.notify.completed": "Permintaan: {outcome, select, approved {disetujui} declined {ditolak} returned {dikembalikan} expired {kedaluwarsa} withdrawn {ditarik} other {diproses}} · {title}",
+  "approvals.notify.completed":
+    "Permintaan: {outcome, select, approved {disetujui} declined {ditolak} returned {dikembalikan} expired {kedaluwarsa} withdrawn {ditarik} other {diproses}} · {title}",
   "approvals.notify.returned": "Permintaan persetujuan dikembalikan untuk diperbaiki: {title}",
-  "approvals.notify.reminder": "Pengingat: “{title}” ({step}) menunggu persetujuan Anda"
+  "approvals.notify.reminder": "Pengingat: “{title}” ({step}) menunggu persetujuan Anda",
 };

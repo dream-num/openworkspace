@@ -9,7 +9,8 @@ export default {
   url: (field) => `Wpisz poprawny adres URL HTTP lub HTTPS w polu „${field}”.`,
   pattern: (field) => `Pole „${field}” nie pasuje do wymaganego wzorca.`,
   single: (field) => `Wybierz jedną opcję w polu „${field}”.`,
-  invalidChoice: (field, text, allowed) => `Nieprawidłowa opcja „${text}” w polu „${field}”. Dostępne opcje: ${allowed}.`,
+  invalidChoice: (field, text, allowed) =>
+    `Nieprawidłowa opcja „${text}” w polu „${field}”. Dostępne opcje: ${allowed}.`,
   other: (field, maxLength) => `Limit znaków opcji „Inne” w polu „${field}” to ${maxLength}.`,
   multiple: (field) => `Pole „${field}” musi być listą wybranych opcji.`,
   invalidOption: (field, text) => `Opcja „${text}” w polu „${field}” jest nieprawidłowa.`,

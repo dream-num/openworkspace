@@ -1,11 +1,5 @@
-import {
-  UNIT_TYPE_BASE,
-  UNIT_TYPE_BOARD,
-  UNIT_TYPE_DOC,
-  UNIT_TYPE_SLIDE,
-  type UnitType,
-} from "../unit-types.js";
 import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
+import { UNIT_TYPE_BASE, UNIT_TYPE_BOARD, UNIT_TYPE_DOC, UNIT_TYPE_SLIDE, type UnitType } from "../unit-types.js";
 
 export interface PreviewFocusTarget {
   readonly category: string;
@@ -17,13 +11,9 @@ export interface PreviewFocusHooks {
 }
 
 /** Resolve semantic comparison identity to the native object present on one rendered side. */
-export function structuralDiffFocusTarget(
-  item: UnitStructuralDiffItem,
-  side: "left" | "right",
-): PreviewFocusTarget {
+export function structuralDiffFocusTarget(item: UnitStructuralDiffItem, side: "left" | "right"): PreviewFocusTarget {
   const category =
-    item.scope?.entityType === "slide" &&
-    (item.entityType === "slide-chart" || item.entityType === "slide-table")
+    item.scope?.entityType === "slide" && (item.entityType === "slide-chart" || item.entityType === "slide-table")
       ? `slide-element:${item.scope.stableId}`
       : item.scope?.entityType === "board-page" &&
           (item.entityType === "board-chart" || item.entityType === "board-table")
@@ -64,10 +54,7 @@ interface PreviewComparisonApi {
     scrollToRecord(recordId: string): void;
   };
   getActiveBoard(): {
-    focusElement(
-      elementId: string,
-      viewportPoint: { readonly x: number; readonly y: number },
-    ): boolean;
+    focusElement(elementId: string, viewportPoint: { readonly x: number; readonly y: number }): boolean;
   } | null;
 }
 
@@ -84,18 +71,14 @@ export async function focusPreviewComparisonTarget(
     const document = api.getActiveDocument();
     if (document === null) return false;
     if (target.category === "paragraph") {
-      const paragraph = document
-        .getParagraphs()
-        .find((candidate) => candidate.getId() === target.stableId);
+      const paragraph = document.getParagraphs().find((candidate) => candidate.getId() === target.stableId);
       if (paragraph === undefined) return false;
       const info = paragraph.getInfo();
       document.setSelection(info.startOffset, info.endOffset);
       return true;
     }
     if (target.category === "section") {
-      const section = document
-        .getBody()
-        .sectionBreaks?.find((candidate) => candidate.sectionId === target.stableId);
+      const section = document.getBody().sectionBreaks?.find((candidate) => candidate.sectionId === target.stableId);
       if (section === undefined) return false;
       document.setSelection(section.startIndex, section.startIndex);
       return true;

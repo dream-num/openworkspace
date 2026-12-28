@@ -3,8 +3,17 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
-  CatalogError, DRAFT_REASONS, draftOperations, fileDraftSchema, fileEntrySchema, isDocument, isTrashed, PROTECTED_DRAFT,
-  type DraftReason, type FileDraft, type WorkspaceFile,
+  CatalogError,
+  DRAFT_REASONS,
+  draftOperations,
+  fileDraftSchema,
+  fileEntrySchema,
+  isDocument,
+  isTrashed,
+  PROTECTED_DRAFT,
+  type DraftReason,
+  type FileDraft,
+  type WorkspaceFile,
 } from "@open-workspace/core/files";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf, type Caller } from "@open-workspace/server-core/documents";
@@ -33,15 +42,36 @@ const PREVIEW = 1000;
 /** The most drafts one person keeps in an organization; the oldest beyond it go. */
 const MOST_DRAFTS = 200;
 
-const draftEvent = (type: string, description: string, properties: Record<string, unknown>) =>
-  ({ type, version: 1, description, resource: "drive.file", data: { type: "object" as const, required: Object.keys(properties), properties } });
+const draftEvent = (type: string, description: string, properties: Record<string, unknown>) => ({
+  type,
+  version: 1,
+  description,
+  resource: "drive.file",
+  data: { type: "object" as const, required: Object.keys(properties), properties },
+});
 
 /** What drafts tell the rest of the workspace. An event names the file and why, never what the draft holds. */
 export const draftEvents = [
-  draftEvent("files.draft.kept", "A person's unsaved changes to a file were kept as their draft beside it, after a conflict or a failed save. Only that person sees it.",
-    { id: { type: "string", description: "The file." }, kind: { type: "string", description: "The file's kind." }, reason: { enum: DRAFT_REASONS, description: "conflict or failed." } }),
-  draftEvent("files.draft.removed", "A person's draft of a file went: they kept the file as it is, or kept their changes as a copy, named by `copy`.",
-    { id: { type: "string", description: "The file." }, copy: { type: ["string", "null"], description: "The copy made from the draft, or null when the draft was discarded." } }),
+  draftEvent(
+    "files.draft.kept",
+    "A person's unsaved changes to a file were kept as their draft beside it, after a conflict or a failed save. Only that person sees it.",
+    {
+      id: { type: "string", description: "The file." },
+      kind: { type: "string", description: "The file's kind." },
+      reason: { enum: DRAFT_REASONS, description: "conflict or failed." },
+    },
+  ),
+  draftEvent(
+    "files.draft.removed",
+    "A person's draft of a file went: they kept the file as it is, or kept their changes as a copy, named by `copy`.",
+    {
+      id: { type: "string", description: "The file." },
+      copy: {
+        type: ["string", "null"],
+        description: "The copy made from the draft, or null when the draft was discarded.",
+      },
+    },
+  ),
 ];
 
 export interface DraftsOptions {
@@ -67,8 +97,14 @@ export interface DraftsOptions {
 export function draftsOf(options: DraftsOptions) {
   const { repository, putNewFile, access, announce, allowed, besides, taken } = options;
   const viewOf = (draft: StoredDraft, file: WorkspaceFile, withContent = false): FileDraft => ({
-    fileId: draft.fileId, name: file.name, kind: file.kind, reason: draft.reason, ...(draft.base !== undefined ? { base: draft.base } : {}),
-    keptAt: draft.keptAt, size: draft.body.length, ...(draft.preview ? { preview: draft.preview } : {}),
+    fileId: draft.fileId,
+    name: file.name,
+    kind: file.kind,
+    reason: draft.reason,
+    ...(draft.base !== undefined ? { base: draft.base } : {}),
+    keptAt: draft.keptAt,
+    size: draft.body.length,
+    ...(draft.preview ? { preview: draft.preview } : {}),
     ...(withContent ? { content: JSON.parse(draft.body) as unknown } : {}),
   });
   /** An editor's file the caller may still read, in the organization, not in Trash; refused otherwise. */
@@ -83,18 +119,27 @@ export function draftsOf(options: DraftsOptions) {
     if (await access.isProtected(caller.workspace, id)) throw new WorkspaceError("forbidden", PROTECTED_DRAFT);
   }
 
-  async function keep(caller: Caller, input: { id: string; content: unknown; preview?: string; base?: number; reason?: DraftReason }) {
+  async function keep(
+    caller: Caller,
+    input: { id: string; content: unknown; preview?: string; base?: number; reason?: DraftReason },
+  ) {
     const file = await readable(caller, input.id);
     await unprotected(caller, file.id);
-    if (input.content === undefined || input.content === null) throw new WorkspaceError("invalid_input", "A draft holds the editor's content.");
+    if (input.content === undefined || input.content === null)
+      throw new WorkspaceError("invalid_input", "A draft holds the editor's content.");
     const body = JSON.stringify(input.content);
     const existing = await repository.draft(caller.workspace, file.id, caller.user);
     const prevBytes = existing ? Buffer.byteLength(existing.body, "utf8") : 0;
     const nextBytes = Buffer.byteLength(body, "utf8");
     await options.checkQuota?.(caller, { owner: caller.user }, Math.max(0, nextBytes - prevBytes), "write");
     const draft: StoredDraft = {
-      fileId: file.id, owner: caller.user, body, preview: (input.preview ?? "").slice(0, PREVIEW),
-      reason: input.reason ?? "conflict", ...(input.base !== undefined ? { base: input.base } : {}), keptAt: Date.now(),
+      fileId: file.id,
+      owner: caller.user,
+      body,
+      preview: (input.preview ?? "").slice(0, PREVIEW),
+      reason: input.reason ?? "conflict",
+      ...(input.base !== undefined ? { base: input.base } : {}),
+      keptAt: Date.now(),
     };
     await repository.atomically(async (inside) => {
       await inside.putDraft(caller.workspace, draft);
@@ -110,7 +155,9 @@ export function draftsOf(options: DraftsOptions) {
   async function list(caller: Caller, id?: string) {
     const { views } = await access.visible(caller);
     const byId = new Map(views.map((view) => [view.id, view]));
-    const mine = id ? [await repository.draft(caller.workspace, id, caller.user)].filter((draft) => draft !== undefined) : await repository.drafts(caller.workspace, caller.user);
+    const mine = id
+      ? [await repository.draft(caller.workspace, id, caller.user)].filter((draft) => draft !== undefined)
+      : await repository.drafts(caller.workspace, caller.user);
     return mine.flatMap((draft) => {
       const file = byId.get(draft.fileId);
       return file && !isTrashed(views, file) ? [viewOf(draft, file)] : [];
@@ -153,16 +200,34 @@ export function draftsOf(options: DraftsOptions) {
     const title = (name ?? "").trim() || `${original.name} (my changes)`;
     const newId = randomUUID();
     const now = Date.now();
-    const entry: WorkspaceFile = { id: newId, kind: original.kind, name: title, parentId, createdAt: now, modifiedAt: now, savedAt: now, preview: draft.preview };
+    const entry: WorkspaceFile = {
+      id: newId,
+      kind: original.kind,
+      name: title,
+      parentId,
+      createdAt: now,
+      modifiedAt: now,
+      savedAt: now,
+      preview: draft.preview,
+    };
     if (entry.kind !== "project") await options.checkCreation?.(caller, entry.kind);
     const sourceParts = options.blobs ? await repository.parts(caller.workspace, id) : [];
     const partBytes = sourceParts.reduce((sum, part) => sum + part.size, 0);
     if (options.checkQuota) {
       const catalog = parentId ? await repository.catalog(caller.workspace, [parentId]) : [];
       const targetEntry = catalog.find((item) => item.id === parentId);
-      const targetDriveId = targetEntry ? (targetEntry.kind === "project" ? targetEntry.id : driveIdOf(catalog, targetEntry.id)) : undefined;
+      const targetDriveId = targetEntry
+        ? targetEntry.kind === "project"
+          ? targetEntry.id
+          : driveIdOf(catalog, targetEntry.id)
+        : undefined;
       if (targetDriveId) {
-        await options.checkQuota(caller, { driveId: targetDriveId }, Buffer.byteLength(draft.body, "utf8") + partBytes, "move");
+        await options.checkQuota(
+          caller,
+          { driveId: targetDriveId },
+          Buffer.byteLength(draft.body, "utf8") + partBytes,
+          "move",
+        );
       } else if (partBytes > 0) {
         // In its person's own storage the draft's body counted already when it was kept. The parts did not: they are
         // new bytes of the copy's, asked of the quota as a copy of the file asks them.
@@ -171,19 +236,33 @@ export function draftsOf(options: DraftsOptions) {
     }
     // The draft is the original's content as its person changed it, so it names the original's parts: the copy owns
     // copies of them, as a copy of the file does.
-    const staged = options.blobs && sourceParts.length
-      ? await stageParts({ blobs: options.blobs, workspace: caller.workspace, source: sourceParts, sourceId: id, target: newId, by: caller.user })
-      : undefined;
+    const staged =
+      options.blobs && sourceParts.length
+        ? await stageParts({
+            blobs: options.blobs,
+            workspace: caller.workspace,
+            source: sourceParts,
+            sourceId: id,
+            target: newId,
+            by: caller.user,
+          })
+        : undefined;
     try {
       await repository.atomically(async (inside) => {
         await access.checkMove(inside, caller, id, parentId, ["duplicate"]);
         const current = await inside.draft(caller.workspace, id, caller.user);
-        if (!current || current.keptAt !== draft.keptAt) throw new WorkspaceError("conflict", "The draft changed while it was being copied. Try again.");
+        if (!current || current.keptAt !== draft.keptAt)
+          throw new WorkspaceError("conflict", "The draft changed while it was being copied. Try again.");
         await putNewFile(inside, caller, entry);
         await inside.putContent(caller.workspace, newId, { kind: "snapshot", body: draft.body });
         await staged?.commit(inside);
         await inside.removeDraft(caller.workspace, id, caller.user);
-        await announce(caller, "files.file.created", { id: newId, kind: entry.kind, name: entry.name, parentId }, newId);
+        await announce(
+          caller,
+          "files.file.created",
+          { id: newId, kind: entry.kind, name: entry.name, parentId },
+          newId,
+        );
         await announce(caller, "files.draft.removed", { id, copy: newId }, id);
       });
     } catch (error) {
@@ -195,68 +274,137 @@ export function draftsOf(options: DraftsOptions) {
 
   const fileId: JsonSchema = { type: "string", description: "The id of the file, as drive.file.list gives it." };
   const draftOutput = fileDraftSchema as unknown as JsonSchema;
-  const base = { version: 1, module: "drive", channels: ["http", "mcp", "cli", "automation"], execution: "inline", openWorld: false } as const;
+  const base = {
+    version: 1,
+    module: "drive",
+    channels: ["http", "mcp", "cli", "automation"],
+    execution: "inline",
+    openWorld: false,
+  } as const;
   const query = { ...base, kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] } } as const;
   const command = { ...base, kind: "command", effect: "write", requires: { scopes: ["write"] } } as const;
-  const run = <Input>(definition: CapabilityDefinition, body: (input: Input, caller: Caller) => Promise<unknown>): Capability => ({
-    definition, run: (input: Input, context: ExecutionContext) => body(input, callerOf(context)),
-    // A store that only reads keeps nothing new.
-    availability: () => definition.kind === "command" && repository.readOnly ? { state: "unsupported", reason: "The store this workspace keeps its files in only reads." } : { state: "ready" },
-    // A copy kept for an idempotency key is shown again only to whoever may still read it.
-    ...(definition.id === draftOperations.copy ? { authorizeResult: async (_input: Input, context: ExecutionContext, output: unknown) => {
-      await access.check(callerOf(context), (output as { id: string }).id, "read");
-    } } : {}),
-  } as Capability);
+  const run = <Input>(
+    definition: CapabilityDefinition,
+    body: (input: Input, caller: Caller) => Promise<unknown>,
+  ): Capability =>
+    ({
+      definition,
+      run: (input: Input, context: ExecutionContext) => body(input, callerOf(context)),
+      // A store that only reads keeps nothing new.
+      availability: () =>
+        definition.kind === "command" && repository.readOnly
+          ? { state: "unsupported", reason: "The store this workspace keeps its files in only reads." }
+          : { state: "ready" },
+      // A copy kept for an idempotency key is shown again only to whoever may still read it.
+      ...(definition.id === draftOperations.copy
+        ? {
+            authorizeResult: async (_input: Input, context: ExecutionContext, output: unknown) => {
+              await access.check(callerOf(context), (output as { id: string }).id, "read");
+            },
+          }
+        : {}),
+    }) as Capability;
 
   const capabilities: Capability[] = [
-    run<{ id: string; content: unknown; preview?: string; base?: number; reason?: DraftReason }>({
-      ...command, id: draftOperations.keep, idempotent: true,
-      acts: [{ act: "edit", resource: "drive.draft" }],
-      description: "Keeps the caller's unsaved changes to a file as their draft beside it (ENT-001, ENT-002): what an editor holds when a save was refused because the file moved on, or saving kept failing. Needs read access to the file; one draft per person and file, a newer one replaces it, and only its person sees it. A protected file keeps no draft. Answers with the draft, without its content.",
-      input: {
-        type: "object", required: ["id", "content"], additionalProperties: false,
-        properties: {
-          id: fileId,
-          content: { description: "The editor's content: for the Office editors, the Univer snapshot the editor saves." },
-          preview: { type: "string", description: "A few lines of its text, for a card." },
-          base: { type: "number", description: "The revision of the file's content the changes were made from, when known." },
-          reason: { enum: DRAFT_REASONS, description: "conflict (the default): the file moved on; failed: saving kept failing." },
+    run<{ id: string; content: unknown; preview?: string; base?: number; reason?: DraftReason }>(
+      {
+        ...command,
+        id: draftOperations.keep,
+        idempotent: true,
+        acts: [{ act: "edit", resource: "drive.draft" }],
+        description:
+          "Keeps the caller's unsaved changes to a file as their draft beside it (ENT-001, ENT-002): what an editor holds when a save was refused because the file moved on, or saving kept failing. Needs read access to the file; one draft per person and file, a newer one replaces it, and only its person sees it. A protected file keeps no draft. Answers with the draft, without its content.",
+        input: {
+          type: "object",
+          required: ["id", "content"],
+          additionalProperties: false,
+          properties: {
+            id: fileId,
+            content: {
+              description: "The editor's content: for the Office editors, the Univer snapshot the editor saves.",
+            },
+            preview: { type: "string", description: "A few lines of its text, for a card." },
+            base: {
+              type: "number",
+              description: "The revision of the file's content the changes were made from, when known.",
+            },
+            reason: {
+              enum: DRAFT_REASONS,
+              description: "conflict (the default): the file moved on; failed: saving kept failing.",
+            },
+          },
+          examples: [{ id: "sheet-1", content: { id: "sheet-1", sheets: {} }, reason: "conflict" }],
         },
-        examples: [{ id: "sheet-1", content: { id: "sheet-1", sheets: {} }, reason: "conflict" }],
+        output: draftOutput,
       },
-      output: draftOutput,
-    }, (input, caller) => keep(caller, input)),
-    run<{ id?: string }>({
-      ...query, id: draftOperations.list,
-      acts: [{ act: "read", resource: "drive.draft" }],
-      description: "Lists the caller's drafts: unsaved changes kept beside files after a conflict or a failed save, newest first, of files they may still read. Each names the file, why it was kept, when, and its size, without its content. With an id, only that file's draft, or none.",
-      input: { type: "object", additionalProperties: false, properties: { id: { ...fileId, description: "Only this file's draft." } } },
-      output: { type: "array", items: draftOutput },
-    }, ({ id }, caller) => list(caller, id)),
-    run<{ id: string }>({
-      ...query, id: draftOperations.get,
-      acts: [{ act: "read", resource: "drive.draft" }],
-      description: "Reads the caller's draft of a file with its content, the editor's snapshot as it was kept, to compare it with the file. Needs read access to the file, and for a program what reading the file's content needs; a program's read is recorded in the audit as a download. A protected file has no draft.",
-      input: { type: "object", required: ["id"], additionalProperties: false, properties: { id: fileId } },
-      output: draftOutput,
-    }, ({ id }, caller) => get(caller, id)),
-    run<{ id: string }>({
-      ...command, id: draftOperations.discard, idempotent: true,
-      acts: [{ act: "delete", resource: "drive.draft" }],
-      description: "Discards the caller's draft of a file: they keep the file as it is now. Answers whether there was a draft. Running it again changes nothing.",
-      input: { type: "object", required: ["id"], additionalProperties: false, properties: { id: fileId } },
-      output: { type: "object", required: ["fileId", "removed"], properties: { fileId: { type: "string", description: "The file." }, removed: { type: "boolean", description: "Whether a draft was there to discard." } } },
-    }, ({ id }, caller) => discard(caller, id)),
-    run<{ id: string; name?: string }>({
-      ...command, id: draftOperations.copy, idempotent: false,
-      acts: [{ act: "copy", resource: "drive.draft" }],
-      description: "Keeps the caller's draft of a file as a copy: a new file next to the original (at the top of their files when they may not add to its folder) with the draft as its content, named \"<name> (my changes)\" unless a name is given. The draft goes. Needs what copying the file needs. Answers with the new file.",
-      input: {
-        type: "object", required: ["id"], additionalProperties: false,
-        properties: { id: fileId, name: { type: "string", description: "The copy's name." } },
+      (input, caller) => keep(caller, input),
+    ),
+    run<{ id?: string }>(
+      {
+        ...query,
+        id: draftOperations.list,
+        acts: [{ act: "read", resource: "drive.draft" }],
+        description:
+          "Lists the caller's drafts: unsaved changes kept beside files after a conflict or a failed save, newest first, of files they may still read. Each names the file, why it was kept, when, and its size, without its content. With an id, only that file's draft, or none.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: { id: { ...fileId, description: "Only this file's draft." } },
+        },
+        output: { type: "array", items: draftOutput },
       },
-      output: fileEntrySchema as unknown as JsonSchema,
-    }, ({ id, name }, caller) => copy(caller, id, name)),
+      ({ id }, caller) => list(caller, id),
+    ),
+    run<{ id: string }>(
+      {
+        ...query,
+        id: draftOperations.get,
+        acts: [{ act: "read", resource: "drive.draft" }],
+        description:
+          "Reads the caller's draft of a file with its content, the editor's snapshot as it was kept, to compare it with the file. Needs read access to the file, and for a program what reading the file's content needs; a program's read is recorded in the audit as a download. A protected file has no draft.",
+        input: { type: "object", required: ["id"], additionalProperties: false, properties: { id: fileId } },
+        output: draftOutput,
+      },
+      ({ id }, caller) => get(caller, id),
+    ),
+    run<{ id: string }>(
+      {
+        ...command,
+        id: draftOperations.discard,
+        idempotent: true,
+        acts: [{ act: "delete", resource: "drive.draft" }],
+        description:
+          "Discards the caller's draft of a file: they keep the file as it is now. Answers whether there was a draft. Running it again changes nothing.",
+        input: { type: "object", required: ["id"], additionalProperties: false, properties: { id: fileId } },
+        output: {
+          type: "object",
+          required: ["fileId", "removed"],
+          properties: {
+            fileId: { type: "string", description: "The file." },
+            removed: { type: "boolean", description: "Whether a draft was there to discard." },
+          },
+        },
+      },
+      ({ id }, caller) => discard(caller, id),
+    ),
+    run<{ id: string; name?: string }>(
+      {
+        ...command,
+        id: draftOperations.copy,
+        idempotent: false,
+        acts: [{ act: "copy", resource: "drive.draft" }],
+        description:
+          'Keeps the caller\'s draft of a file as a copy: a new file next to the original (at the top of their files when they may not add to its folder) with the draft as its content, named "<name> (my changes)" unless a name is given. The draft goes. Needs what copying the file needs. Answers with the new file.',
+        input: {
+          type: "object",
+          required: ["id"],
+          additionalProperties: false,
+          properties: { id: fileId, name: { type: "string", description: "The copy's name." } },
+        },
+        output: fileEntrySchema as unknown as JsonSchema,
+      },
+      ({ id, name }, caller) => copy(caller, id, name),
+    ),
   ];
   return { keep, list, get, discard, copy, capabilities };
 }

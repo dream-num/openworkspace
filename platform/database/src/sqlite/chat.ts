@@ -8,10 +8,25 @@ export function sqliteChat(database: SqliteDatabase): ChatRepository {
   const statement = (sql: string) => prepared.get(sql) ?? prepared.set(sql, database.prepare(sql)).get(sql)!;
   function run<T>(steps: Steps<T>): T {
     let next = steps.next(undefined as never);
-    while (!next.done) next = steps.next(statement(next.value.sql).all(...next.value.params) as Record<string, unknown>[]);
+    while (!next.done)
+      next = steps.next(statement(next.value.sql).all(...next.value.params) as Record<string, unknown>[]);
     return next.value;
   }
-  const statements = Object.fromEntries(Object.entries(chatStatements).map(([name, make]) =>
-    [name, (...input: unknown[]) => run((make as (...input: unknown[]) => Steps<unknown>)(...input))]));
-  return repositoryOf<ChatRepository>(database, statements as never, { readJoins: ["memberships", "conversation", "activeConversations", "message", "conversationMembership", "activeConversationMemberships"], joinMethods: ["incomingRule", "pausedUntil", "putPause"] });
+  const statements = Object.fromEntries(
+    Object.entries(chatStatements).map(([name, make]) => [
+      name,
+      (...input: unknown[]) => run((make as (...input: unknown[]) => Steps<unknown>)(...input)),
+    ]),
+  );
+  return repositoryOf<ChatRepository>(database, statements as never, {
+    readJoins: [
+      "memberships",
+      "conversation",
+      "activeConversations",
+      "message",
+      "conversationMembership",
+      "activeConversationMemberships",
+    ],
+    joinMethods: ["incomingRule", "pausedUntil", "putPause"],
+  });
 }

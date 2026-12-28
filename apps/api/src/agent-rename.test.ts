@@ -7,20 +7,37 @@ import { accountsServer } from "./testing.ts";
 
 copilotScenario("competing personal agent renames commit one name in the account and the profile", async (t, db) => {
   let reached!: () => void, resume!: () => void;
-  const reading = new Promise<void>(resolve => { reached = resolve; });
-  const hold = new Promise<void>(resolve => { resume = resolve; });
+  const reading = new Promise<void>((resolve) => {
+    reached = resolve;
+  });
+  const hold = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
   let events!: Events;
-  const api = await accountsServer(t, { ...db, WORKSPACE_MODULES: "files,drive,organization,authorization,admin,localization,models,copilot" },
-    installed.map(module => module.manifest.id !== "copilot" ? module : { ...module, start(context, services) {
-      const accounts = services.find(AGENT_ACCOUNTS)!;
-      const isMemberName = accounts.isMemberName.bind(accounts);
-      t.mock.method(accounts, "isMemberName", async (workspace: string, name: string) => {
-        if (name === "First edit") { reached(); await hold; }
-        return isMemberName(workspace, name);
-      });
-      events = services.find(EVENTS)!;
-      return module.start(context, services);
-    } }));
+  const api = await accountsServer(
+    t,
+    { ...db, WORKSPACE_MODULES: "files,drive,organization,authorization,admin,localization,models,copilot" },
+    installed.map((module) =>
+      module.manifest.id !== "copilot"
+        ? module
+        : {
+            ...module,
+            start(context, services) {
+              const accounts = services.find(AGENT_ACCOUNTS)!;
+              const isMemberName = accounts.isMemberName.bind(accounts);
+              t.mock.method(accounts, "isMemberName", async (workspace: string, name: string) => {
+                if (name === "First edit") {
+                  reached();
+                  await hold;
+                }
+                return isMemberName(workspace, name);
+              });
+              events = services.find(EVENTS)!;
+              return module.start(context, services);
+            },
+          },
+    ),
+  );
   const owner = await api.person("pat", "owner");
   const call = (id: string, input = {}) => api.capability(id, input, owner);
   const { body: initial } = await call("copilot.agent.get");
@@ -33,9 +50,11 @@ copilotScenario("competing personal agent renames commit one name in the account
   }
   const first = rename("First edit", initial.version);
   try {
-    await Promise.race([reading, first.then(result => assert.fail(JSON.stringify(result.body)))]);
+    await Promise.race([reading, first.then((result) => assert.fail(JSON.stringify(result.body)))]);
     assert.equal((await rename("Saved edit", initial.version)).status, 200);
-  } finally { resume(); }
+  } finally {
+    resume();
+  }
   assert.equal((await first).status, 409);
   await checkSavedName();
 

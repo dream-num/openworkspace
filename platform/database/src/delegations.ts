@@ -1,4 +1,10 @@
-import type { AgentDelegation, DelegatedAgent, DelegationEnd, DelegationPlaceType, DelegationRole } from "@open-workspace/core/agent-delegation";
+import type {
+  AgentDelegation,
+  DelegatedAgent,
+  DelegationEnd,
+  DelegationPlaceType,
+  DelegationRole,
+} from "@open-workspace/core/agent-delegation";
 
 /*
  * Agent delegations (AX1, modules/identity): the statements both databases run and the row they keep, so that the two
@@ -6,23 +12,56 @@ import type { AgentDelegation, DelegatedAgent, DelegationEnd, DelegationPlaceTyp
  */
 
 export interface DelegationRow {
-  id: string; workspace_id: string; place_type: string; place_id: string; role: string;
-  agent_kind: string; agent_id: string; agent_name: string; agent_person: string | null; appointed_by: string;
-  free: string; ask: string; never: string; source: string; starts_at: number | string; expires_at: number | string | null;
-  revision: number | string; created_at: number | string; ended_at: number | string | null; ended: string | null; ended_by: string | null;
+  id: string;
+  workspace_id: string;
+  place_type: string;
+  place_id: string;
+  role: string;
+  agent_kind: string;
+  agent_id: string;
+  agent_name: string;
+  agent_person: string | null;
+  appointed_by: string;
+  free: string;
+  ask: string;
+  never: string;
+  source: string;
+  starts_at: number | string;
+  expires_at: number | string | null;
+  revision: number | string;
+  created_at: number | string;
+  ended_at: number | string | null;
+  ended: string | null;
+  ended_by: string | null;
 }
 
 export const delegationOf = (row: DelegationRow): AgentDelegation => ({
-  id: row.id, workspace: row.workspace_id, place: { type: row.place_type as DelegationPlaceType, id: row.place_id }, role: row.role as DelegationRole,
-  agent: { kind: row.agent_kind as DelegatedAgent["kind"], id: row.agent_id, name: row.agent_name, ...(row.agent_person === null ? {} : { person: row.agent_person }) },
-  appointedBy: row.appointed_by, free: JSON.parse(row.free) as string[], ask: JSON.parse(row.ask) as string[], never: JSON.parse(row.never) as string[],
-  source: row.source as AgentDelegation["source"], startsAt: Number(row.starts_at), ...(row.expires_at === null ? {} : { expiresAt: Number(row.expires_at) }),
-  revision: Number(row.revision), ...(row.ended_at === null ? {} : { endedAt: Number(row.ended_at) }),
-  ...(row.ended === null ? {} : { ended: row.ended as DelegationEnd }), ...(row.ended_by === null ? {} : { endedBy: row.ended_by }),
+  id: row.id,
+  workspace: row.workspace_id,
+  place: { type: row.place_type as DelegationPlaceType, id: row.place_id },
+  role: row.role as DelegationRole,
+  agent: {
+    kind: row.agent_kind as DelegatedAgent["kind"],
+    id: row.agent_id,
+    name: row.agent_name,
+    ...(row.agent_person === null ? {} : { person: row.agent_person }),
+  },
+  appointedBy: row.appointed_by,
+  free: JSON.parse(row.free) as string[],
+  ask: JSON.parse(row.ask) as string[],
+  never: JSON.parse(row.never) as string[],
+  source: row.source as AgentDelegation["source"],
+  startsAt: Number(row.starts_at),
+  ...(row.expires_at === null ? {} : { expiresAt: Number(row.expires_at) }),
+  revision: Number(row.revision),
+  ...(row.ended_at === null ? {} : { endedAt: Number(row.ended_at) }),
+  ...(row.ended === null ? {} : { ended: row.ended as DelegationEnd }),
+  ...(row.ended_by === null ? {} : { endedBy: row.ended_by }),
 });
 
 export function delegationStatements(p: (index: number) => string) {
-  const columns = "id, workspace_id, place_type, place_id, role, agent_kind, agent_id, agent_name, agent_person, appointed_by, free, ask, never, source, starts_at, expires_at, revision, created_at";
+  const columns =
+    "id, workspace_id, place_type, place_id, role, agent_kind, agent_id, agent_name, agent_person, appointed_by, free, ask, never, source, starts_at, expires_at, revision, created_at";
   const values = Array.from({ length: 18 }, (_, index) => p(index + 1)).join(", ");
   return {
     // The partial unique indexes refuse a second delegation that has not ended: for the role and agent, and for a role one agent holds alone.
@@ -46,7 +85,33 @@ export function delegationStatements(p: (index: number) => string) {
   };
 }
 
-export const addParameters = (d: AgentDelegation, createdAt: number) => [d.id, d.workspace, d.place.type, d.place.id, d.role, d.agent.kind, d.agent.id, d.agent.name, d.agent.person ?? null,
-  d.appointedBy, JSON.stringify(d.free), JSON.stringify(d.ask), JSON.stringify(d.never), d.source, d.startsAt, d.expiresAt ?? null, d.revision, createdAt];
-export const changeParameters = (d: AgentDelegation, expectedRevision: number) => [JSON.stringify(d.free), JSON.stringify(d.ask), JSON.stringify(d.never), d.expiresAt ?? null, d.revision,
-  d.workspace, d.id, expectedRevision];
+export const addParameters = (d: AgentDelegation, createdAt: number) => [
+  d.id,
+  d.workspace,
+  d.place.type,
+  d.place.id,
+  d.role,
+  d.agent.kind,
+  d.agent.id,
+  d.agent.name,
+  d.agent.person ?? null,
+  d.appointedBy,
+  JSON.stringify(d.free),
+  JSON.stringify(d.ask),
+  JSON.stringify(d.never),
+  d.source,
+  d.startsAt,
+  d.expiresAt ?? null,
+  d.revision,
+  createdAt,
+];
+export const changeParameters = (d: AgentDelegation, expectedRevision: number) => [
+  JSON.stringify(d.free),
+  JSON.stringify(d.ask),
+  JSON.stringify(d.never),
+  d.expiresAt ?? null,
+  d.revision,
+  d.workspace,
+  d.id,
+  expectedRevision,
+];

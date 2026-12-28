@@ -19,9 +19,12 @@ test("a partner invitation names a document or a Chat space within the organizat
     assert.equal(await status({ email, role: "member", link: true, destination: { type, id: "sample" } }), 200);
   }
   for (const destination of [
-    { type: "calendar.event", id: "meeting" }, { type: "drive.file", id: "" },
-    { type: "drive.file", id: "sample", workspace: "another-organization" }, { url: "https://example.test" },
-  ]) assert.equal(await status({ email, destination }), 400);
+    { type: "calendar.event", id: "meeting" },
+    { type: "drive.file", id: "" },
+    { type: "drive.file", id: "sample", workspace: "another-organization" },
+    { url: "https://example.test" },
+  ])
+    assert.equal(await status({ email, destination }), 400);
 });
 
 test("only acceptance can carry a destination and an ordinary invitation needs none", async (context) => {
@@ -43,5 +46,8 @@ test("the short welcome reads only its own current destination", async (context)
   assert.equal(await answer({ workspace: "joined" }), 200);
   assert.equal(await answer({}), 400);
   assert.equal(await answer({ workspace: "joined", destination: { type: "chat.conversation", id: "shared" } }), 200);
-  assert.equal(await answer({ workspace: "joined", destination: { type: "drive.file", id: "guide", title: "Private" } }), 400);
+  assert.equal(
+    await answer({ workspace: "joined", destination: { type: "drive.file", id: "guide", title: "Private" } }),
+    400,
+  );
 });

@@ -1,16 +1,23 @@
 export default {
-  "chat.agentDisputed.body": "Un membre ha marcat com a incorrecta una resposta de l’agent de l’espai. Corregeix-la al fil i marca-la com a corregida.",
+  "chat.agentDisputed.body":
+    "Un membre ha marcat com a incorrecta una resposta de l’agent de l’espai. Corregeix-la al fil i marca-la com a corregida.",
   "chat.agentDisputed.title": "S’ha qüestionat la resposta d’un agent",
-  "chat.agentFlag.body": "L’agent de l’espai ha marcat un missatge perquè els administradors comprovin si compleix les regles de l’espai.",
+  "chat.agentFlag.body":
+    "L’agent de l’espai ha marcat un missatge perquè els administradors comprovin si compleix les regles de l’espai.",
   "chat.agentFlag.title": "Un missatge podria infringir una regla de l’espai",
-  "chat.agentInactive.body": "L’agent de l’espai ha detectat membres inactius que els administradors han de revisar. Total: {count, number}.",
+  "chat.agentInactive.body":
+    "L’agent de l’espai ha detectat membres inactius que els administradors han de revisar. Total: {count, number}.",
   "chat.agentInactive.title": "Revisa els membres inactius de l’espai",
-  "chat.agentLimit.body": "Ha arribat al límit de publicacions autònomes a l’espai. Les preguntes pendents les hauran de respondre els membres.",
+  "chat.agentLimit.body":
+    "Ha arribat al límit de publicacions autònomes a l’espai. Les preguntes pendents les hauran de respondre els membres.",
   "chat.agentLimit.title": "L’agent de l’espai ha deixat de respondre temporalment",
-  "chat.agentStopped.appointerLeft": "{agent} ja no actua a l’espai perquè qui el va assignar ha marxat o ja no és administrador. Un altre administrador pot assignar un agent.",
-  "chat.agentStopped.expired": "Ha vençut l’assignació de {agent} a l’espai. Un administrador pot tornar a assignar un agent.",
+  "chat.agentStopped.appointerLeft":
+    "{agent} ja no actua a l’espai perquè qui el va assignar ha marxat o ja no és administrador. Un altre administrador pot assignar un agent.",
+  "chat.agentStopped.expired":
+    "Ha vençut l’assignació de {agent} a l’espai. Un administrador pot tornar a assignar un agent.",
   "chat.agentStopped.other": "{agent} ja no actua a l’espai. Un administrador pot tornar a assignar un agent.",
-  "chat.agentStopped.stopped": "S’ha aturat {agent} i ja no actua a l’espai. Un administrador pot tornar a assignar un agent.",
+  "chat.agentStopped.stopped":
+    "S’ha aturat {agent} i ja no actua a l’espai. Un administrador pot tornar a assignar un agent.",
   "chat.agentStopped.title": "S’ha aturat l’agent d’un espai",
   "chat.answer.cannot": "No puc respondre aquí perquè no tothom en aquest espai pot llegir les fonts necessàries.",
   "chat.answer.duplicate": "Aquesta pregunta ja es va plantejar i debatre aquí: {link}",
@@ -43,7 +50,8 @@ export default {
   "chat.conclusion.decision": "Decisió: {decision}",
   "chat.conclusion.heading": "Conclusió",
   "chat.conclusion.outcome": "Resultat: {outcome}",
-  "chat.decisionLog.card": "El registre de l’espai inclou la data, la persona i el fil de cada decisió. Els membres poden editar-lo.",
+  "chat.decisionLog.card":
+    "El registre de l’espai inclou la data, la persona i el fil de cada decisió. Els membres poden editar-lo.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · Decisió de {by}} other {}} · {link}",
   "chat.decisionLog.title": "Registre de decisions · {space}",
   "chat.digest.daily": "Resum diari · {period}",
@@ -54,7 +62,8 @@ export default {
   "chat.digest.weekly": "Resum setmanal · {period}",
   "chat.digestReady.body": "Obre l’espai per llegir el resum del seu agent. Només tu el pots veure.",
   "chat.digestReady.title": "El resum de l’espai ja està disponible",
-  "chat.faqProposed.body": "L’agent d’un espai proposa afegir un fil resolt a les preguntes freqüents. Accepta o elimina la proposta a la configuració de l’agent de l’espai.",
+  "chat.faqProposed.body":
+    "L’agent d’un espai proposa afegir un fil resolt a les preguntes freqüents. Accepta o elimina la proposta a la configuració de l’agent de l’espai.",
   "chat.faqProposed.title": "S’ha proposat una pregunta freqüent",
   "chat.meeting.actions": "Accions pendents:",
   "chat.meeting.agenda": "Ordre del dia:\n{agenda}",
@@ -67,9 +76,11 @@ export default {
   "chat.meeting.minutesTitle": "Acta · {title}",
   "chat.meeting.next": "Revisar les qüestions pendents del fil i acordar els passos següents",
   "chat.meeting.noHighlights": "L’acta de la reunió està disponible a continuació.",
-  "chat.meeting.noSlots": "No hi ha cap franja lliure dins l’horari laboral de tothom. Amplia el període o escurça la reunió.",
+  "chat.meeting.noSlots":
+    "No hi ha cap franja lliure dins l’horari laboral de tothom. Amplia el període o escurça la reunió.",
   "chat.meeting.now": "«{title}» comença ara.",
-  "chat.meeting.poll": "Horaris proposats per a «{title}» ({minutes, number} min). Vota els que et vagin bé perquè l’organitzador pugui confirmar:",
+  "chat.meeting.poll":
+    "Horaris proposats per a «{title}» ({minutes, number} min). Vota els que et vagin bé perquè l’organitzador pugui confirmar:",
   "chat.meeting.reminder": "Recordatori: «{title}» comença d’aquí a {minutes, plural, one {# minut} other {# minuts}}.",
   "chat.poll.anonymousTotal": "Votants a la votació anònima: {count, number}",
   "chat.poll.closed": "**Votació tancada**: {question}",
@@ -81,7 +92,8 @@ export default {
   "chat.ruleStopped.connectionOff": "La connexió està desactivada.",
   "chat.ruleStopped.encrypted": "La conversa d’origen ara està xifrada.",
   "chat.ruleStopped.guests": "La política de l’organització exclou les converses amb convidats.",
-  "chat.ruleStopped.other": "No s’ha confirmat el lliurament. Comprova la destinació abans de reprendre el reenviament.",
+  "chat.ruleStopped.other":
+    "No s’ha confirmat el lliurament. Comprova la destinació abans de reprendre el reenviament.",
   "chat.ruleStopped.policy": "La pertinença al grup o la política actual ja no permeten el reenviament.",
   "chat.ruleStopped.targetRemoved": "La destinació ja no està disponible.",
   "chat.ruleStopped.title": "S’ha aturat el reenviament del xat",
@@ -99,7 +111,8 @@ export default {
   "chat.secretary.send": "Envia una resposta de {name} a {destination}",
   "chat.secretary.single": "Selecció única",
   "chat.secretary.survey": "Inicia una enquesta de {name} a {destination}",
-  "chat.server.notConfigured": "Aquesta organització no té cap servidor de missatges. Un administrador el pot configurar a Administració › Aplicacions › Xat.",
+  "chat.server.notConfigured":
+    "Aquesta organització no té cap servidor de missatges. Un administrador el pot configurar a Administració › Aplicacions › Xat.",
   "chat.spaceAgent.defaultName": "Assistent del grup",
   "chat.standup.blockerQuestion": "Hi ha cap impediment?",
   "chat.standup.blockers": "**Impediments**",
@@ -107,7 +120,8 @@ export default {
   "chat.standup.missing": "**Sense enviar novetats**: {names}",
   "chat.standup.prompt.body": "Comparteix els avenços per a la reunió diària del {date} abans que acabi el termini.",
   "chat.standup.prompt.title": "Informe de la reunió diària",
-  "chat.standup.remind.body": "Recordatori: comparteix els avenços per a la reunió diària del {date} abans que acabi el termini.",
+  "chat.standup.remind.body":
+    "Recordatori: comparteix els avenços per a la reunió diària del {date} abans que acabi el termini.",
   "chat.standup.remind.title": "Recordatori de la reunió diària",
   "chat.standup.title": "**Reunió diària · {date}**",
   "chat.standup.today": "En què treballes avui?",
@@ -116,7 +130,8 @@ export default {
   "chat.summary.attachment": "L’accés a un adjunt ha canviat en generar el resum. Torna’l a demanar.",
   "chat.summary.conversation": "Resumir converses requereix el servei de models d’IA, que no és en aquest servidor.",
   "chat.summary.digest": "Els resums requereixen el servei de models d’IA, que no és en aquest servidor.",
-  "chat.summary.duty": "L’agent d’aquest espai no crea resums. Un gestor els pot activar a la configuració de l’agent de l’espai.",
+  "chat.summary.duty":
+    "L’agent d’aquest espai no crea resums. Un gestor els pot activar a la configuració de l’agent de l’espai.",
   "chat.summary.encrypted": "El servidor no pot resumir converses xifrades.",
   "chat.summary.ephemeral": "El servidor no pot resumir converses efímeres.",
   "chat.summary.file": "El teu accés a un adjunt ha canviat en fer el resum de novetats. Torna’l a demanar.",
@@ -137,7 +152,8 @@ export default {
   "chat.tasks.finish": "Quan acabis, reacciona amb ✅ o respon «{reply}».",
   "chat.tasks.late": "Recordatori per a {mention}: «{title}» ha vençut.",
   "chat.tasks.overdue": "Vençuda",
-  "chat.tasks.proposed": "He proposat «{title}» a {owner}. Quan {owner} ho confirmi, apareixerà al tauler de tasques d’aquest espai.",
+  "chat.tasks.proposed":
+    "He proposat «{title}» a {owner}. Quan {owner} ho confirmi, apareixerà al tauler de tasques d’aquest espai.",
   "chat.tasks.reply": "fet",
   "chat.tasks.weekly": "Tasques pendents · {period}",
   "chat.todoReminder.before": "Recordatori: «{title}» venç aviat",

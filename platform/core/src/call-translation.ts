@@ -1,4 +1,11 @@
-import { CAPTION_LIMITS, captionSchema, spokenInterpretationSchema, type Caption, type CaptionTranslation, type SpokenInterpretation } from "./call-agent.ts";
+import {
+  CAPTION_LIMITS,
+  captionSchema,
+  spokenInterpretationSchema,
+  type Caption,
+  type CaptionTranslation,
+  type SpokenInterpretation,
+} from "./call-agent.ts";
 import type { Availability, CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
@@ -107,14 +114,39 @@ const meetingLanguagesSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    caption: { type: "string", minLength: 2, maxLength: 35, description: "The meeting's own caption language tag (GLB-050)." },
-    transcription: { type: "string", minLength: 2, maxLength: 35, description: "The meeting's own transcription language tag (GLB-050)." },
+    caption: {
+      type: "string",
+      minLength: 2,
+      maxLength: 35,
+      description: "The meeting's own caption language tag (GLB-050).",
+    },
+    transcription: {
+      type: "string",
+      minLength: 2,
+      maxLength: 35,
+      description: "The meeting's own transcription language tag (GLB-050).",
+    },
   },
 } as const satisfies JsonSchema;
 
-const callField = { type: "string", minLength: 1, maxLength: 64, description: "The running call's id, from meet.session.join, rtc.call.list or an rtc event." } as const;
-const languageTag = { type: "string", minLength: 2, maxLength: 35, description: "BCP 47 target language tag, for example zh-CN, es, fr or en." } as const;
-const allChannels = { channels: ["http", "mcp", "cli", "automation"], module: "meet", version: 1, execution: "inline" } as const;
+const callField = {
+  type: "string",
+  minLength: 1,
+  maxLength: 64,
+  description: "The running call's id, from meet.session.join, rtc.call.list or an rtc event.",
+} as const;
+const languageTag = {
+  type: "string",
+  minLength: 2,
+  maxLength: 35,
+  description: "BCP 47 target language tag, for example zh-CN, es, fr or en.",
+} as const;
+const allChannels = {
+  channels: ["http", "mcp", "cli", "automation"],
+  module: "meet",
+  version: 1,
+  execution: "inline",
+} as const;
 
 const translationStateSchema = {
   type: "object",
@@ -123,11 +155,17 @@ const translationStateSchema = {
   properties: {
     call: callField,
     language: languageTag,
-    interpretation: { type: "boolean", description: "True when private spoken interpretation is enabled for the caller alone." },
+    interpretation: {
+      type: "boolean",
+      description: "True when private spoken interpretation is enabled for the caller alone.",
+    },
     translation: availabilitySchema,
     spokenInterpretation: availabilitySchema,
     meetingLanguages: meetingLanguagesSchema,
-    transcriptPreservesOriginal: { const: true, description: "Always true: kept meeting transcripts always retain the original spoken language." },
+    transcriptPreservesOriginal: {
+      const: true,
+      description: "Always true: kept meeting transcripts always retain the original spoken language.",
+    },
   },
 } as const satisfies JsonSchema;
 
@@ -141,7 +179,8 @@ export const callTranslationCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "rtc.call", target: "call" }],
-    description: "Reads your own live caption translation language and spoken interpretation setting in a call you are admitted to, along with whether the organization's translator and speech model are ready (or why not), and the meeting's separate language fields.",
+    description:
+      "Reads your own live caption translation language and spoken interpretation setting in a call you are admitted to, along with whether the organization's translator and speech model are ready (or why not), and the meeting's separate language fields.",
     input: {
       type: "object",
       required: ["call"],
@@ -159,7 +198,8 @@ export const callTranslationCapabilities = {
     idempotent: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "participate", resource: "rtc.call", target: "call" }],
-    description: "Sets your own live caption target language (or null to return to original spoken captions) and optional private spoken interpretation toggle in a call you are admitted to. Never changes another participant's captions or the kept original-language transcript. Refused with the reason when no translator or speech model is configured.",
+    description:
+      "Sets your own live caption target language (or null to return to original spoken captions) and optional private spoken interpretation toggle in a call you are admitted to. Never changes another participant's captions or the kept original-language transcript. Refused with the reason when no translator or speech model is configured.",
     input: {
       type: "object",
       required: ["call"],
@@ -170,11 +210,13 @@ export const callTranslationCapabilities = {
           type: ["string", "null"],
           minLength: 2,
           maxLength: 35,
-          description: "Target BCP 47 language tag (for example zh-CN, fr, es), or null to show captions in their original language.",
+          description:
+            "Target BCP 47 language tag (for example zh-CN, fr, es), or null to show captions in their original language.",
         },
         interpretation: {
           type: "boolean",
-          description: "True to receive private synthesized spoken interpretation in your target language; false to turn it off.",
+          description:
+            "True to receive private synthesized spoken interpretation in your target language; false to turn it off.",
         },
       },
     },
@@ -193,16 +235,30 @@ export const callTranslationCapabilities = {
       { act: "translate", resource: "rtc.call", target: "call", reaches: ["outside"] },
       { act: "spend", resource: "models.use" },
     ],
-    description: "Reads final captions since your admission in a call you are admitted to, translated into your chosen target language (or an explicit language tag) through the organization's translator while keeping every caption's original spoken text alongside the translation. Multiple listeners choosing the same language share one cached translation.",
+    description:
+      "Reads final captions since your admission in a call you are admitted to, translated into your chosen target language (or an explicit language tag) through the organization's translator while keeping every caption's original spoken text alongside the translation. Multiple listeners choosing the same language share one cached translation.",
     input: {
       type: "object",
       required: ["call"],
       additionalProperties: false,
       properties: {
         call: callField,
-        language: { ...languageTag, description: "Optional BCP 47 target language tag override; defaults to your saved caption language for this call." },
-        after: { type: "integer", minimum: 0, description: "Return captions strictly after this position; omit to start from your admission." },
-        limit: { type: "integer", minimum: 1, maximum: CAPTION_LIMITS.page, description: "Maximum number of captions to return, 50 when omitted." },
+        language: {
+          ...languageTag,
+          description:
+            "Optional BCP 47 target language tag override; defaults to your saved caption language for this call.",
+        },
+        after: {
+          type: "integer",
+          minimum: 0,
+          description: "Return captions strictly after this position; omit to start from your admission.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: CAPTION_LIMITS.page,
+          description: "Maximum number of captions to return, 50 when omitted.",
+        },
       },
     },
     output: {
@@ -231,16 +287,31 @@ export const callTranslationCapabilities = {
       { act: "translate", resource: "rtc.call", target: "call", reaches: ["outside"] },
       { act: "spend", resource: "models.use" },
     ],
-    description: "Synthesizes private spoken interpretation audio for one final caption in a call you are admitted to, using the organization's translator and speech model. Returned only to the requesting listener, marked as machine interpretation, never mixed into the call's room audio track and never stored.",
+    description:
+      "Synthesizes private spoken interpretation audio for one final caption in a call you are admitted to, using the organization's translator and speech model. Returned only to the requesting listener, marked as machine interpretation, never mixed into the call's room audio track and never stored.",
     input: {
       type: "object",
       required: ["call", "caption"],
       additionalProperties: false,
       properties: {
         call: callField,
-        caption: { type: "string", minLength: 1, maxLength: 64, description: "The final caption id from meet.translation.captions or live signaling." },
-        language: { ...languageTag, description: "Optional BCP 47 target language tag override; defaults to your saved caption language for this call." },
-        voice: { type: "string", minLength: 1, maxLength: 100, description: "Optional voice name offered by the organization's speech model." },
+        caption: {
+          type: "string",
+          minLength: 1,
+          maxLength: 64,
+          description: "The final caption id from meet.translation.captions or live signaling.",
+        },
+        language: {
+          ...languageTag,
+          description:
+            "Optional BCP 47 target language tag override; defaults to your saved caption language for this call.",
+        },
+        voice: {
+          type: "string",
+          minLength: 1,
+          maxLength: 100,
+          description: "Optional voice name offered by the organization's speech model.",
+        },
       },
     },
     output: spokenInterpretationSchema,
@@ -252,7 +323,8 @@ export const callTranslationEvents: EventDefinition[] = [
   {
     type: "meet.translation.changed",
     version: 1,
-    description: "A participant changed their own live caption target language or private spoken interpretation setting in a call.",
+    description:
+      "A participant changed their own live caption target language or private spoken interpretation setting in a call.",
     resource: "rtc.call",
     audience: "actor",
     flowSubjectRead: true,
@@ -262,8 +334,14 @@ export const callTranslationEvents: EventDefinition[] = [
       properties: {
         call: { type: "string", description: "The call's id; read it with rtc.call.get." },
         participant: { type: "string", description: "The participant whose own translation preference changed." },
-        language: { type: ["string", "null"], description: "The chosen BCP 47 target language tag, or null when returned to the original spoken language." },
-        interpretation: { type: "boolean", description: "Whether private spoken interpretation is enabled for this participant." },
+        language: {
+          type: ["string", "null"],
+          description: "The chosen BCP 47 target language tag, or null when returned to the original spoken language.",
+        },
+        interpretation: {
+          type: "boolean",
+          description: "Whether private spoken interpretation is enabled for this participant.",
+        },
       },
     },
   },

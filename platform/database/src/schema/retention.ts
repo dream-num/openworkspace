@@ -1,5 +1,9 @@
 import type {
-  LegalHold, LegalHoldState, RetentionAction, RetentionApp, RetentionRule,
+  LegalHold,
+  LegalHoldState,
+  RetentionAction,
+  RetentionApp,
+  RetentionRule,
 } from "@open-workspace/core/retention";
 import type { Migration } from "./migration.ts";
 
@@ -122,7 +126,8 @@ export function legalHoldOf(row: LegalHoldRow): LegalHold {
   };
 }
 
-export const retentionRuleColumns = "workspace_id, id, app, name, retention_days, action, enabled, scope, created_by, created_at, updated_by, updated_at";
+export const retentionRuleColumns =
+  "workspace_id, id, app, name, retention_days, action, enabled, scope, created_by, created_at, updated_by, updated_at";
 
 export function retentionRuleValues(rule: RetentionRule) {
   return [
@@ -141,7 +146,8 @@ export function retentionRuleValues(rule: RetentionRule) {
   ];
 }
 
-export const legalHoldColumns = "workspace_id, id, name, app, target_users, target_resources, reason, state, created_by, created_at, released_by, released_at, release_reason";
+export const legalHoldColumns =
+  "workspace_id, id, name, app, target_users, target_resources, reason, state, created_by, created_at, released_by, released_at, release_reason";
 
 export function legalHoldValues(hold: LegalHold) {
   return [

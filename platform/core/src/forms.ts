@@ -49,10 +49,7 @@ export interface FormLayoutBlock {
   order: number;
 }
 
-export type FormBranchTarget =
-  | { kind: "continue" }
-  | { kind: "submit" }
-  | { kind: "goto"; sectionId: string };
+export type FormBranchTarget = { kind: "continue" } | { kind: "submit" } | { kind: "goto"; sectionId: string };
 
 export interface FormSection {
   id: string;
@@ -162,7 +159,9 @@ export function questionInCurrency<Question extends FormQuestion>(question: Ques
   if (question.type === "currency") return question.currencyCode ? question : { ...question, currencyCode: currency };
   if (question.type !== "line_items" || question.lineItemCurrency) return question;
   const columns = question.lineItemColumns;
-  return !columns?.length || columns.some((column) => column.type === "currency") ? { ...question, lineItemCurrency: currency } : question;
+  return !columns?.length || columns.some((column) => column.type === "currency")
+    ? { ...question, lineItemCurrency: currency }
+    : question;
 }
 
 export interface FormTheme {
@@ -342,15 +341,25 @@ function escapedLiteralChar(next: string): string | undefined {
 
 function broadEscapeMatcher(next: string, rawEscape: string): AtomMatcher {
   switch (next) {
-    case "w": return /\w/u;
-    case "W": return /\W/u;
-    case "d": return /\d/u;
-    case "D": return /\D/u;
-    case "s": return /\s/u;
-    case "S": return /\S/u;
+    case "w":
+      return /\w/u;
+    case "W":
+      return /\W/u;
+    case "d":
+      return /\d/u;
+    case "D":
+      return /\D/u;
+    case "s":
+      return /\s/u;
+    case "S":
+      return /\S/u;
     case "p":
     case "P":
-      try { return new RegExp(rawEscape, "u"); } catch { return "any"; }
+      try {
+        return new RegExp(rawEscape, "u");
+      } catch {
+        return "any";
+      }
     default:
       return "any";
   }
@@ -421,17 +430,25 @@ export function assertSafeRegex(pattern: string): RegExp {
 
   const enforceBranchCaps = (frame: Frame, isRoot: boolean) => {
     if (frame.branchVariableCount > MAX_VARIABLE_QUANTIFIERS_PER_BRANCH) {
-      throw new Error(`Validation pattern exceeds ${MAX_VARIABLE_QUANTIFIERS_PER_BRANCH} variable-width quantifiers in one branch (ReDoS risk).`);
+      throw new Error(
+        `Validation pattern exceeds ${MAX_VARIABLE_QUANTIFIERS_PER_BRANCH} variable-width quantifiers in one branch (ReDoS risk).`,
+      );
     }
     if (frame.overlappingUnboundedChain > MAX_OVERLAPPING_UNBOUNDED_CHAIN) {
-      throw new Error("Validation pattern contains an overlapping chain of unbounded quantifiers without disjoint delimiters (ReDoS risk).");
+      throw new Error(
+        "Validation pattern contains an overlapping chain of unbounded quantifiers without disjoint delimiters (ReDoS risk).",
+      );
     }
     if (isRoot && !rootBranchAnchored) {
       if (frame.branchUnboundedCount > MAX_UNANCHORED_UNBOUNDED) {
-        throw new Error(`Unanchored validation pattern branch cannot contain more than ${MAX_UNANCHORED_UNBOUNDED} unbounded quantifier (ReDoS risk).`);
+        throw new Error(
+          `Unanchored validation pattern branch cannot contain more than ${MAX_UNANCHORED_UNBOUNDED} unbounded quantifier (ReDoS risk).`,
+        );
       }
       if (frame.branchVariableCount > MAX_UNANCHORED_VARIABLE) {
-        throw new Error(`Unanchored validation pattern branch cannot contain more than ${MAX_UNANCHORED_VARIABLE} variable-width quantifiers (ReDoS risk).`);
+        throw new Error(
+          `Unanchored validation pattern branch cannot contain more than ${MAX_UNANCHORED_VARIABLE} variable-width quantifiers (ReDoS risk).`,
+        );
       }
     }
   };
@@ -462,10 +479,10 @@ export function assertSafeRegex(pattern: string): RegExp {
 
   const onDisjointLiteralCheck = (frame: Frame, literalChar: string | undefined) => {
     if (
-      literalChar !== undefined
-      && frame.prevUnboundedClass !== null
-      && frame.prevUnboundedClass !== "any"
-      && !frame.prevUnboundedClass.test(literalChar)
+      literalChar !== undefined &&
+      frame.prevUnboundedClass !== null &&
+      frame.prevUnboundedClass !== "any" &&
+      !frame.prevUnboundedClass.test(literalChar)
     ) {
       frame.overlappingUnboundedChain = 0;
       frame.prevUnboundedClass = null;
@@ -505,7 +522,15 @@ export function assertSafeRegex(pattern: string): RegExp {
       if (stack.length === 1) rootBranchHasAtom = true;
       const escStart = i;
       i += 1;
-      const isBroadEscape = next === "w" || next === "W" || next === "d" || next === "D" || next === "s" || next === "S" || next === "p" || next === "P";
+      const isBroadEscape =
+        next === "w" ||
+        next === "W" ||
+        next === "d" ||
+        next === "D" ||
+        next === "s" ||
+        next === "S" ||
+        next === "p" ||
+        next === "P";
       if ((next === "p" || next === "P") && pattern[i + 1] === "{") {
         const endBrace = pattern.indexOf("}", i + 2);
         if (endBrace < 0) throw new Error("Validation pattern has an unclosed unicode property escape.");
@@ -573,7 +598,10 @@ export function assertSafeRegex(pattern: string): RegExp {
       }
       frame.maxBranchVariableCount = Math.max(frame.maxBranchVariableCount, frame.branchVariableCount);
       frame.maxBranchUnboundedCount = Math.max(frame.maxBranchUnboundedCount, frame.branchUnboundedCount);
-      frame.maxOverlappingUnboundedChain = Math.max(frame.maxOverlappingUnboundedChain, frame.overlappingUnboundedChain);
+      frame.maxOverlappingUnboundedChain = Math.max(
+        frame.maxOverlappingUnboundedChain,
+        frame.overlappingUnboundedChain,
+      );
       frame.branchVariableCount = 0;
       frame.branchUnboundedCount = 0;
       frame.pendingUnbounded = false;
@@ -603,7 +631,9 @@ export function assertSafeRegex(pattern: string): RegExp {
         throw new Error("Validation pattern contains nested or alternating quantifiers that are unsafe (ReDoS risk).");
       }
       if (parent.pendingUnbounded && closed.hasUnbounded) {
-        throw new Error("Validation pattern contains adjacent or overlapping unbounded quantifiers across groups (ReDoS risk).");
+        throw new Error(
+          "Validation pattern contains adjacent or overlapping unbounded quantifiers across groups (ReDoS risk).",
+        );
       }
       if (quantified || closed.hasQuantifier) parent.hasQuantifier = true;
       if (closed.hasAlternation) parent.hasAlternation = true;
@@ -723,16 +753,9 @@ export function assertSafeRegex(pattern: string): RegExp {
 }
 
 /** Maps each of the 19 Form question types to its 1:1 Univer Bases smart table field type. */
-export function baseFieldTypeForQuestion(type: FormQuestionType):
-  | "text"
-  | "number"
-  | "currency"
-  | "rating"
-  | "date"
-  | "singleSelect"
-  | "multiSelect"
-  | "email"
-  | "phone" {
+export function baseFieldTypeForQuestion(
+  type: FormQuestionType,
+): "text" | "number" | "currency" | "rating" | "date" | "singleSelect" | "multiSelect" | "email" | "phone" {
   switch (type) {
     case "multiple_choice":
     case "dropdown":
@@ -769,8 +792,18 @@ export function isSafeHttpUrl(raw: string | undefined): boolean {
 }
 
 export type FormStructureMessage = (
-  issue: "image" | "sections" | "sectionId" | "duplicateSection" | "blockUrl" | "branch"
-    | "questionId" | "duplicateQuestion" | "questionSection" | "pattern" | "option",
+  issue:
+    | "image"
+    | "sections"
+    | "sectionId"
+    | "duplicateSection"
+    | "blockUrl"
+    | "branch"
+    | "questionId"
+    | "duplicateQuestion"
+    | "questionSection"
+    | "pattern"
+    | "option",
   params?: Record<string, string>,
 ) => string;
 
@@ -781,7 +814,10 @@ export function validateFormStructure(
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   if (form.theme?.headerImageUrl && !isSafeHttpUrl(form.theme.headerImageUrl)) {
-    issues.push({ field: "theme.headerImageUrl", message: explain?.("image") ?? "Theme header image URL must use http:// or https://." });
+    issues.push({
+      field: "theme.headerImageUrl",
+      message: explain?.("image") ?? "Theme header image URL must use http:// or https://.",
+    });
   }
   if (!Array.isArray(form.sections) || form.sections.length === 0) {
     issues.push({ field: "sections", message: explain?.("sections") ?? "A form must have at least one section." });
@@ -794,20 +830,32 @@ export function validateFormStructure(
       continue;
     }
     if (sectionIds.has(section.id)) {
-      issues.push({ field: "sections", message: explain?.("duplicateSection", { id: section.id }) ?? `Duplicate section id "${section.id}".` });
+      issues.push({
+        field: "sections",
+        message: explain?.("duplicateSection", { id: section.id }) ?? `Duplicate section id "${section.id}".`,
+      });
     }
     sectionIds.add(section.id);
     if (section.layoutBlocks) {
       for (const blk of section.layoutBlocks) {
         if (blk.url && !isSafeHttpUrl(blk.url)) {
-          issues.push({ field: "sections", message: explain?.("blockUrl", { id: blk.id }) ?? `Layout block "${blk.id}" URL must use http:// or https://.` });
+          issues.push({
+            field: "sections",
+            message:
+              explain?.("blockUrl", { id: blk.id }) ?? `Layout block "${blk.id}" URL must use http:// or https://.`,
+          });
         }
       }
     }
   }
   for (const section of form.sections) {
     if (section.nextAction?.kind === "goto" && !sectionIds.has(section.nextAction.sectionId)) {
-      issues.push({ field: "sections", message: explain?.("branch", { title: section.title, id: section.nextAction.sectionId }) ?? `Section "${section.title}" branches to unknown section "${section.nextAction.sectionId}".` });
+      issues.push({
+        field: "sections",
+        message:
+          explain?.("branch", { title: section.title, id: section.nextAction.sectionId }) ??
+          `Section "${section.title}" branches to unknown section "${section.nextAction.sectionId}".`,
+      });
     }
   }
   const questionIds = new Set<string>();
@@ -817,23 +865,39 @@ export function validateFormStructure(
       continue;
     }
     if (questionIds.has(q.id)) {
-      issues.push({ questionId: q.id, message: explain?.("duplicateQuestion", { id: q.id }) ?? `Duplicate question id "${q.id}".` });
+      issues.push({
+        questionId: q.id,
+        message: explain?.("duplicateQuestion", { id: q.id }) ?? `Duplicate question id "${q.id}".`,
+      });
     }
     questionIds.add(q.id);
     if (!sectionIds.has(q.sectionId)) {
-      issues.push({ questionId: q.id, message: explain?.("questionSection", { title: q.title, id: q.sectionId }) ?? `Question "${q.title}" references unknown section "${q.sectionId}".` });
+      issues.push({
+        questionId: q.id,
+        message:
+          explain?.("questionSection", { title: q.title, id: q.sectionId }) ??
+          `Question "${q.title}" references unknown section "${q.sectionId}".`,
+      });
     }
     if (q.validation?.pattern) {
       try {
         assertSafeRegex(q.validation.pattern);
       } catch (err) {
-        issues.push({ questionId: q.id, message: explain?.("pattern") ?? (err instanceof Error ? err.message : String(err)) });
+        issues.push({
+          questionId: q.id,
+          message: explain?.("pattern") ?? (err instanceof Error ? err.message : String(err)),
+        });
       }
     }
     if (q.options) {
       for (const opt of q.options) {
         if (opt.branch?.kind === "goto" && !sectionIds.has(opt.branch.sectionId)) {
-          issues.push({ questionId: q.id, message: explain?.("option", { title: opt.label, id: opt.branch.sectionId }) ?? `Option "${opt.label}" branches to unknown section "${opt.branch.sectionId}".` });
+          issues.push({
+            questionId: q.id,
+            message:
+              explain?.("option", { title: opt.label, id: opt.branch.sectionId }) ??
+              `Option "${opt.label}" branches to unknown section "${opt.branch.sectionId}".`,
+          });
         }
       }
     }
@@ -926,7 +990,10 @@ export function validateQuestionAnswer(
       const allowed = (question.options ?? []).map((o) => o.label);
       const matched = (question.options ?? []).find((o) => o.label === text || o.id === text);
       if (allowed.length > 0 && !matched && !question.allowOther) {
-        issues.push({ questionId: question.id, message: messages.invalidChoice(question.title, text, allowed.join(", ")) });
+        issues.push({
+          questionId: question.id,
+          message: messages.invalidChoice(question.title, text, allowed.join(", ")),
+        });
       } else if (!matched && text.length > MAX_OTHER_OPTION_LENGTH) {
         issues.push({ questionId: question.id, message: messages.other(question.title, MAX_OTHER_OPTION_LENGTH) });
       }
@@ -1026,14 +1093,18 @@ export function validateQuestionAnswer(
         issues.push({ questionId: question.id, message: messages.currency(question.title) });
       }
       if (question.currencyCode && currency !== question.currencyCode.toUpperCase()) {
-        issues.push({ questionId: question.id, message: messages.currencyCode(question.title, question.currencyCode.toUpperCase()) });
+        issues.push({
+          questionId: question.id,
+          message: messages.currencyCode(question.title, question.currencyCode.toUpperCase()),
+        });
       }
       if (v.min !== undefined && amount < v.min) {
         issues.push({
           questionId: question.id,
-          message: amount < 0 && v.min === 0
-            ? messages.negative(question.title, v.min)
-            : messages.amountMin(question.title, v.min),
+          message:
+            amount < 0 && v.min === 0
+              ? messages.negative(question.title, v.min)
+              : messages.amountMin(question.title, v.min),
         });
       }
       if (v.max !== undefined && amount > v.max) {
@@ -1146,7 +1217,10 @@ export function validateQuestionAnswer(
         }
         if (chosen.length) out[row.label] = chosen;
       }
-      if ((v.requireOnePerRow || question.required) && rows.some((r) => !(r.label in out) || out[r.label].length === 0)) {
+      if (
+        (v.requireOnePerRow || question.required) &&
+        rows.some((r) => !(r.label in out) || out[r.label].length === 0)
+      ) {
         issues.push({ questionId: question.id, message: messages.selectionRequired(question.title) });
       }
       return { value: out, issues };
@@ -1165,7 +1239,12 @@ export function validateQuestionAnswer(
       const allowedExt = (v.allowedExtensions ?? []).map((e) => e.toLowerCase().replace(/^\./, ""));
       const cleaned: FileUploadAnswerItem[] = [];
       for (const item of files) {
-        if (!item || typeof item !== "object" || typeof item.driveFileId !== "string" || typeof item.fileName !== "string") {
+        if (
+          !item ||
+          typeof item !== "object" ||
+          typeof item.driveFileId !== "string" ||
+          typeof item.fileName !== "string"
+        ) {
           issues.push({ questionId: question.id, message: messages.fileReference(question.title) });
           continue;
         }
@@ -1197,7 +1276,7 @@ export function validateQuestionAnswer(
     case "line_items": {
       const inputRows = Array.isArray(raw)
         ? raw
-        : (typeof raw === "object" && raw !== null && Array.isArray((raw as LineItemsAnswer).rows))
+        : typeof raw === "object" && raw !== null && Array.isArray((raw as LineItemsAnswer).rows)
           ? (raw as LineItemsAnswer).rows
           : null;
       if (!inputRows) {

@@ -25,17 +25,20 @@ export default {
   "ja-JP": {
     "contacts.otherContacts.autoCapture": {
       label: "その他の連絡先を自動保存",
-      description: "メンバーがメールを送信した相手、ファイルを共有した相手、カレンダーの予定に招待した相手を、そのメンバーの「その他の連絡先」に自動保存します。",
+      description:
+        "メンバーがメールを送信した相手、ファイルを共有した相手、カレンダーの予定に招待した相手を、そのメンバーの「その他の連絡先」に自動保存します。",
     },
     "contacts.carddav.enabled": {
       label: "CardDAV 同期",
-      description: "組織のメンバーがスマートフォンやパソコンの CardDAV クライアントで個人の連絡先を同期できるようにします。",
+      description:
+        "組織のメンバーがスマートフォンやパソコンの CardDAV クライアントで個人の連絡先を同期できるようにします。",
     },
   },
   "ko-KR": {
     "contacts.otherContacts.autoCapture": {
       label: "기타 연락처 자동 저장",
-      description: "구성원이 이메일을 보내거나 파일을 공유하거나 캘린더 일정에 초대한 사람을 해당 구성원의 기타 연락처에 자동 저장합니다.",
+      description:
+        "구성원이 이메일을 보내거나 파일을 공유하거나 캘린더 일정에 초대한 사람을 해당 구성원의 기타 연락처에 자동 저장합니다.",
     },
     "contacts.carddav.enabled": {
       label: "CardDAV 동기화",
@@ -45,37 +48,44 @@ export default {
   "fr-FR": {
     "contacts.otherContacts.autoCapture": {
       label: "Enregistrement automatique des autres contacts",
-      description: "Enregistrer dans les autres contacts de chaque membre les personnes à qui il écrit, avec qui il partage des fichiers ou qu’il invite à des événements de calendrier.",
+      description:
+        "Enregistrer dans les autres contacts de chaque membre les personnes à qui il écrit, avec qui il partage des fichiers ou qu’il invite à des événements de calendrier.",
     },
     "contacts.carddav.enabled": {
       label: "Synchronisation CardDAV",
-      description: "Autoriser les membres à synchroniser leurs contacts personnels avec les clients CardDAV sur téléphone et ordinateur.",
+      description:
+        "Autoriser les membres à synchroniser leurs contacts personnels avec les clients CardDAV sur téléphone et ordinateur.",
     },
   },
   "de-DE": {
     "contacts.otherContacts.autoCapture": {
       label: "Weitere Kontakte automatisch speichern",
-      description: "Personen, denen Mitglieder mailen, mit denen sie Dateien teilen oder die sie zu Terminen einladen, automatisch unter „Weitere Kontakte“ des jeweiligen Mitglieds speichern.",
+      description:
+        "Personen, denen Mitglieder mailen, mit denen sie Dateien teilen oder die sie zu Terminen einladen, automatisch unter „Weitere Kontakte“ des jeweiligen Mitglieds speichern.",
     },
     "contacts.carddav.enabled": {
       label: "CardDAV-Synchronisierung",
-      description: "Mitgliedern erlauben, persönliche Kontakte mit CardDAV-Clients auf Smartphone und Computer zu synchronisieren.",
+      description:
+        "Mitgliedern erlauben, persönliche Kontakte mit CardDAV-Clients auf Smartphone und Computer zu synchronisieren.",
     },
   },
   "es-ES": {
     "contacts.otherContacts.autoCapture": {
       label: "Guardar automáticamente otros contactos",
-      description: "Guardar en Otros contactos de cada miembro a quienes envíe correos, con quienes comparta archivos o a quienes invite a eventos del calendario.",
+      description:
+        "Guardar en Otros contactos de cada miembro a quienes envíe correos, con quienes comparta archivos o a quienes invite a eventos del calendario.",
     },
     "contacts.carddav.enabled": {
       label: "Sincronización de CardDAV",
-      description: "Permitir que los miembros sincronicen sus contactos personales con clientes CardDAV de móvil y ordenador.",
+      description:
+        "Permitir que los miembros sincronicen sus contactos personales con clientes CardDAV de móvil y ordenador.",
     },
   },
   "ca-ES": {
     "contacts.otherContacts.autoCapture": {
       label: "Desa automàticament altres contactes",
-      description: "Desa a Altres contactes de cada membre les persones a qui enviï correus, amb qui comparteixi fitxers o que convidi a esdeveniments del calendari.",
+      description:
+        "Desa a Altres contactes de cada membre les persones a qui enviï correus, amb qui comparteixi fitxers o que convidi a esdeveniments del calendari.",
     },
     "contacts.carddav.enabled": {
       label: "Sincronització amb CardDAV",
@@ -85,47 +95,56 @@ export default {
   "it-IT": {
     "contacts.otherContacts.autoCapture": {
       label: "Salva automaticamente altri contatti",
-      description: "Salva in Altri contatti di ogni membro le persone a cui scrive, con cui condivide file o che invita a eventi del calendario.",
+      description:
+        "Salva in Altri contatti di ogni membro le persone a cui scrive, con cui condivide file o che invita a eventi del calendario.",
     },
     "contacts.carddav.enabled": {
       label: "Sincronizzazione CardDAV",
-      description: "Consenti ai membri di sincronizzare i contatti personali con client CardDAV su telefono e computer.",
+      description:
+        "Consenti ai membri di sincronizzare i contatti personali con client CardDAV su telefono e computer.",
     },
   },
   "pt-BR": {
     "contacts.otherContacts.autoCapture": {
       label: "Salvar outros contatos automaticamente",
-      description: "Salvar em Outros contatos de cada membro as pessoas a quem envia e-mails, com quem compartilha arquivos ou que convida para eventos da agenda.",
+      description:
+        "Salvar em Outros contatos de cada membro as pessoas a quem envia e-mails, com quem compartilha arquivos ou que convida para eventos da agenda.",
     },
     "contacts.carddav.enabled": {
       label: "Sincronização com CardDAV",
-      description: "Permitir que os membros sincronizem contatos pessoais com clientes CardDAV no celular e no computador.",
+      description:
+        "Permitir que os membros sincronizem contatos pessoais com clientes CardDAV no celular e no computador.",
     },
   },
   "ru-RU": {
     "contacts.otherContacts.autoCapture": {
       label: "Автосохранение других контактов",
-      description: "Автоматически добавлять в «Другие контакты» участника тех, кому он пишет, с кем делится файлами или кого приглашает на мероприятия календаря.",
+      description:
+        "Автоматически добавлять в «Другие контакты» участника тех, кому он пишет, с кем делится файлами или кого приглашает на мероприятия календаря.",
     },
     "contacts.carddav.enabled": {
       label: "Синхронизация по CardDAV",
-      description: "Разрешить участникам синхронизировать личные контакты через клиенты CardDAV на телефоне и компьютере.",
+      description:
+        "Разрешить участникам синхронизировать личные контакты через клиенты CardDAV на телефоне и компьютере.",
     },
   },
   "pl-PL": {
     "contacts.otherContacts.autoCapture": {
       label: "Automatyczne zapisywanie innych kontaktów",
-      description: "Automatycznie zapisuj w innych kontaktach użytkownika osoby, do których pisze, którym udostępnia pliki lub które zaprasza na wydarzenia w kalendarzu.",
+      description:
+        "Automatycznie zapisuj w innych kontaktach użytkownika osoby, do których pisze, którym udostępnia pliki lub które zaprasza na wydarzenia w kalendarzu.",
     },
     "contacts.carddav.enabled": {
       label: "Synchronizacja CardDAV",
-      description: "Zezwól członkom na synchronizację osobistych kontaktów z klientami CardDAV na telefonie i komputerze.",
+      description:
+        "Zezwól członkom na synchronizację osobistych kontaktów z klientami CardDAV na telefonie i komputerze.",
     },
   },
   "sk-SK": {
     "contacts.otherContacts.autoCapture": {
       label: "Automaticky ukladať ďalšie kontakty",
-      description: "Automaticky uložiť medzi ďalšie kontakty člena ľudí, ktorým píše, s ktorými zdieľa súbory alebo ktorých pozýva na udalosti v kalendári.",
+      description:
+        "Automaticky uložiť medzi ďalšie kontakty člena ľudí, ktorým píše, s ktorými zdieľa súbory alebo ktorých pozýva na udalosti v kalendári.",
     },
     "contacts.carddav.enabled": {
       label: "Synchronizácia CardDAV",
@@ -135,7 +154,8 @@ export default {
   "id-ID": {
     "contacts.otherContacts.autoCapture": {
       label: "Simpan kontak lain secara otomatis",
-      description: "Otomatis simpan penerima email, orang yang diajak berbagi file, atau tamu acara kalender anggota ke Kontak lain anggota tersebut.",
+      description:
+        "Otomatis simpan penerima email, orang yang diajak berbagi file, atau tamu acara kalender anggota ke Kontak lain anggota tersebut.",
     },
     "contacts.carddav.enabled": {
       label: "Sinkronisasi CardDAV",
@@ -145,7 +165,8 @@ export default {
   "vi-VN": {
     "contacts.otherContacts.autoCapture": {
       label: "Tự động lưu người liên hệ khác",
-      description: "Tự động lưu những người mà thành viên gửi thư, chia sẻ tệp hoặc mời tham dự sự kiện lịch vào danh sách người liên hệ khác của thành viên đó.",
+      description:
+        "Tự động lưu những người mà thành viên gửi thư, chia sẻ tệp hoặc mời tham dự sự kiện lịch vào danh sách người liên hệ khác của thành viên đó.",
     },
     "contacts.carddav.enabled": {
       label: "Đồng bộ hóa CardDAV",
@@ -155,7 +176,8 @@ export default {
   "ar-SA": {
     "contacts.otherContacts.autoCapture": {
       label: "حفظ جهات الاتصال الأخرى تلقائيًا",
-      description: "احفظ تلقائيًا ضمن جهات الاتصال الأخرى لكل عضو من يراسلهم بالبريد أو يشاركهم الملفات أو يدعوهم إلى أحداث التقويم.",
+      description:
+        "احفظ تلقائيًا ضمن جهات الاتصال الأخرى لكل عضو من يراسلهم بالبريد أو يشاركهم الملفات أو يدعوهم إلى أحداث التقويم.",
     },
     "contacts.carddav.enabled": {
       label: "مزامنة CardDAV",
@@ -165,7 +187,8 @@ export default {
   "fa-IR": {
     "contacts.otherContacts.autoCapture": {
       label: "ذخیرهٔ خودکار سایر مخاطبان",
-      description: "کسانی را که عضو به آن‌ها ایمیل می‌زند، با آن‌ها فایل به اشتراک می‌گذارد یا به رویدادهای تقویم دعوت می‌کند، خودکار در سایر مخاطبان همان عضو ذخیره کنید.",
+      description:
+        "کسانی را که عضو به آن‌ها ایمیل می‌زند، با آن‌ها فایل به اشتراک می‌گذارد یا به رویدادهای تقویم دعوت می‌کند، خودکار در سایر مخاطبان همان عضو ذخیره کنید.",
     },
     "contacts.carddav.enabled": {
       label: "همگام‌سازی CardDAV",

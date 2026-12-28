@@ -11,7 +11,12 @@ export function originKept(source: Uint8Array, made: Uint8Array, type: "image/pn
   const said = inspectCoreAiProvenance(source);
   if (!said.containsAiGenerated) return made;
   return (type === "image/png" ? embedPngAiMetadata : embedJpegAiMetadata)(made, {
-    modelUse: said.modelUse ?? "unknown", generatedAt: said.generatedAt ?? new Date().toISOString(), humanEdited: said.humanEdited,
-    contentKind: said.contentKind ?? "media", mediaType: type, serviceProviderCode: said.serviceProviderCode, produceId: said.produceId,
+    modelUse: said.modelUse ?? "unknown",
+    generatedAt: said.generatedAt ?? new Date().toISOString(),
+    humanEdited: said.humanEdited,
+    contentKind: said.contentKind ?? "media",
+    mediaType: type,
+    serviceProviderCode: said.serviceProviderCode,
+    produceId: said.produceId,
   });
 }

@@ -9,7 +9,8 @@ export default {
   "workbench.desk.edit": "Edit tata letak",
   "workbench.desk.empty": "Belum ada widget di sini.",
   "workbench.desk.general": "Umum",
-  "workbench.desk.help": "Tombol panah memindahkan widget ini. Gunakan menu opsi untuk mengubah ukuran atau menghapusnya.",
+  "workbench.desk.help":
+    "Tombol panah memindahkan widget ini. Gunakan menu opsi untuk mengubah ukuran atau menghapusnya.",
   "workbench.desk.later": "Pindahkan lebih akhir",
   "workbench.desk.moved": "{widget} dipindahkan ke posisi {position} dari {count}",
   "workbench.desk.arrange": "Seret untuk memindahkan. Gunakan ⋯ untuk mengubah ukuran atau menghapus.",
@@ -57,7 +58,8 @@ export default {
   "workbench.rhythm.week": "Minggu ini",
   "workbench.rhythm.ask": "Ringkas apa yang saya kerjakan minggu ini",
   "workbench.noDesk": "“Pekerjaan saya” tidak tersedia untuk akun ini.",
-  "workbench.widget.rhythm.description": "Dua belas minggu pekerjaan Anda yang tercatat sebagai peta panas, satu kotak per hari.",
+  "workbench.widget.rhythm.description":
+    "Dua belas minggu pekerjaan Anda yang tercatat sebagai peta panas, satu kotak per hari.",
   "workbench.widget.rhythm.label": "Ritme kerja",
   "workbench.app.workbench.name": "Ruang kerja",
   "workbench.backdrop.alps": "Puncak bersalju",
@@ -114,19 +116,25 @@ export default {
   "workbench.manage.transfer": "Serah terima agen",
   "workbench.refresh": "Muat ulang",
   "workbench.search": "Cari di ruang kerja ini",
-  "workbench.template.everyday.description": "Sedikit dari semuanya: yang menunggu Anda, agenda hari ini, orang, dan file.",
+  "workbench.template.everyday.description":
+    "Sedikit dari semuanya: yang menunggu Anda, agenda hari ini, orang, dan file.",
   "workbench.template.everyday.label": "Sehari-hari",
   "workbench.template.lead.description": "Untuk mereka yang ditunggu orang lain: keputusan dulu, lalu keadaan proyek.",
   "workbench.template.lead.label": "Memimpin",
-  "workbench.template.maker.description": "Untuk desain dan rekayasa: waktu tanpa rapat lebih dulu, pekerjaan Anda sendiri besar, sisanya kecil.",
+  "workbench.template.maker.description":
+    "Untuk desain dan rekayasa: waktu tanpa rapat lebih dulu, pekerjaan Anda sendiri besar, sisanya kecil.",
   "workbench.template.maker.label": "Berkarya",
-  "workbench.template.people.description": "Untuk tim penjualan, dukungan, dan SDM: chat dan email berukuran besar, dengan rapat berikutnya di sampingnya.",
+  "workbench.template.people.description":
+    "Untuk tim penjualan, dukungan, dan SDM: chat dan email berukuran besar, dengan rapat berikutnya di sampingnya.",
   "workbench.template.people.label": "Percakapan",
-  "workbench.template.project.description": "Untuk pekerjaan produk dan proyek: perkembangan proyek, langkah berikutnya, dan file.",
+  "workbench.template.project.description":
+    "Untuk pekerjaan produk dan proyek: perkembangan proyek, langkah berikutnya, dan file.",
   "workbench.template.project.label": "Proyek",
-  "workbench.template.quiet.description": "Daftar Anda, rapat berikutnya, dan file yang terakhir Anda buka. Selebihnya hanya beberapa angka.",
+  "workbench.template.quiet.description":
+    "Daftar Anda, rapat berikutnya, dan file yang terakhir Anda buka. Selebihnya hanya beberapa angka.",
   "workbench.template.quiet.label": "Tenang",
-  "workbench.template.week.description": "Untuk hari yang penuh rapat: satu minggu sebagai jadwal, beserta sisa waktu di setiap harinya.",
+  "workbench.template.week.description":
+    "Untuk hari yang penuh rapat: satu minggu sebagai jadwal, beserta sisa waktu di setiap harinya.",
   "workbench.template.week.label": "Kalender penuh",
   "workbench.untitled": "Tanpa judul",
 };

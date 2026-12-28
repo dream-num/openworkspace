@@ -90,9 +90,8 @@ function buildListEvidenceSql(
   }
 
   const limitMark = add(filter.limit ?? 500);
-  const orderBy = dialect === "postgres"
-    ? 'ORDER BY recorded_at ASC, id COLLATE "C" ASC'
-    : "ORDER BY recorded_at ASC, id ASC";
+  const orderBy =
+    dialect === "postgres" ? 'ORDER BY recorded_at ASC, id COLLATE "C" ASC' : "ORDER BY recorded_at ASC, id ASC";
 
   return {
     query: `SELECT ${EVIDENCE_COLUMNS} FROM decision_evidence WHERE ${where.join(" AND ")} ${orderBy} LIMIT ${limitMark}`,
@@ -103,15 +102,11 @@ function buildListEvidenceSql(
 export function sqliteDecisionEvidence(database: SqliteDatabase): DecisionEvidenceRepository {
   const sql = (text: string) => database.prepare(text);
 
-  const insertEvidence = sql(
-    `INSERT INTO decision_evidence (${EVIDENCE_COLUMNS}) VALUES (${sqliteMarks(29)})`,
-  );
+  const insertEvidence = sql(`INSERT INTO decision_evidence (${EVIDENCE_COLUMNS}) VALUES (${sqliteMarks(29)})`);
   const closeEvidenceRecord = sql(
     "UPDATE decision_evidence SET superseded_at = ?, superseded_by_id = ? WHERE workspace_id = ? AND id = ? AND superseded_at IS NULL",
   );
-  const getEvidence = sql(
-    `SELECT ${EVIDENCE_COLUMNS} FROM decision_evidence WHERE workspace_id = ? AND id = ?`,
-  );
+  const getEvidence = sql(`SELECT ${EVIDENCE_COLUMNS} FROM decision_evidence WHERE workspace_id = ? AND id = ?`);
   const listInferredForAuthor = sql(
     `SELECT ${EVIDENCE_COLUMNS} FROM decision_evidence
      WHERE workspace_id = ? AND author_id = ? AND assertion = 'inferred' AND superseded_at IS NULL
@@ -141,72 +136,84 @@ export function sqliteDecisionEvidence(database: SqliteDatabase): DecisionEviden
     "DELETE FROM decision_recommendation_labels WHERE workspace_id = ? AND decision_id = ?",
   );
 
-  return sqliteRepositoryOf<DecisionEvidenceRepository>(database, {
-    insertEvidence: (item) => {
-      insertEvidence.run(...decisionEvidenceValues(item));
+  return sqliteRepositoryOf<DecisionEvidenceRepository>(
+    database,
+    {
+      insertEvidence: (item) => {
+        insertEvidence.run(...decisionEvidenceValues(item));
+      },
+      closeEvidenceRecord: (workspaceId, id, supersededAt, supersededById) =>
+        Number(closeEvidenceRecord.run(supersededAt, supersededById, workspaceId, id).changes) > 0,
+      getEvidence: (workspaceId, id) => {
+        const row = getEvidence.get(workspaceId, id) as DecisionEvidenceRow | undefined;
+        return row ? decisionEvidenceFromRow(row) : undefined;
+      },
+      listEvidence: (workspaceId, decisionId, filter = {}) => {
+        const { query, params } = buildListEvidenceSql("sqlite", workspaceId, decisionId, filter);
+        return (sql(query).all(...params) as DecisionEvidenceRow[]).map(decisionEvidenceFromRow);
+      },
+      listInferredForAuthor: (workspaceId, authorId, limit = 100) =>
+        (listInferredForAuthor.all(workspaceId, authorId, limit) as DecisionEvidenceRow[]).map(decisionEvidenceFromRow),
+      putRecommendationLabel: (label) => {
+        putRecommendationLabel.run(...recommendationLabelValues(label));
+      },
+      listRecommendationLabels: (workspaceId, decisionId) =>
+        (listRecommendationLabels.all(workspaceId, decisionId) as DecisionRecommendationLabelRow[]).map(
+          recommendationLabelFromRow,
+        ),
+      deleteRecommendationLabels: (workspaceId, decisionId) => {
+        deleteRecommendationLabels.run(workspaceId, decisionId);
+      },
     },
-    closeEvidenceRecord: (workspaceId, id, supersededAt, supersededById) =>
-      Number(closeEvidenceRecord.run(supersededAt, supersededById, workspaceId, id).changes) > 0,
-    getEvidence: (workspaceId, id) => {
-      const row = getEvidence.get(workspaceId, id) as DecisionEvidenceRow | undefined;
-      return row ? decisionEvidenceFromRow(row) : undefined;
+    {
+      // Allow ProjectRecordsService transactions (`decide`, `syncResolution`, `reopen`) to persist or clear labels atomically.
+      joinMethods: ["putRecommendationLabel", "deleteRecommendationLabels"],
     },
-    listEvidence: (workspaceId, decisionId, filter = {}) => {
-      const { query, params } = buildListEvidenceSql("sqlite", workspaceId, decisionId, filter);
-      return (sql(query).all(...params) as DecisionEvidenceRow[]).map(decisionEvidenceFromRow);
-    },
-    listInferredForAuthor: (workspaceId, authorId, limit = 100) =>
-      (listInferredForAuthor.all(workspaceId, authorId, limit) as DecisionEvidenceRow[]).map(decisionEvidenceFromRow),
-    putRecommendationLabel: (label) => {
-      putRecommendationLabel.run(...recommendationLabelValues(label));
-    },
-    listRecommendationLabels: (workspaceId, decisionId) =>
-      (listRecommendationLabels.all(workspaceId, decisionId) as DecisionRecommendationLabelRow[]).map(recommendationLabelFromRow),
-    deleteRecommendationLabels: (workspaceId, decisionId) => {
-      deleteRecommendationLabels.run(workspaceId, decisionId);
-    },
-  }, {
-    // Allow ProjectRecordsService transactions (`decide`, `syncResolution`, `reopen`) to persist or clear labels atomically.
-    joinMethods: ["putRecommendationLabel", "deleteRecommendationLabels"],
-  });
+  );
 }
 
 export function postgresDecisionEvidence(database: PostgresDatabase): DecisionEvidenceRepository {
-  return postgresRepositoryOf<DecisionEvidenceRepository>(database, {
-    insertEvidence: async (on, item) => {
-      await on.query(
-        `INSERT INTO decision_evidence (${EVIDENCE_COLUMNS}) VALUES (${pgMarks(29)})`,
-        decisionEvidenceValues(item),
-      );
-    },
-    closeEvidenceRecord: async (on, workspaceId, id, supersededAt, supersededById) => {
-      const res = await on.query(
-        "UPDATE decision_evidence SET superseded_at = $1, superseded_by_id = $2 WHERE workspace_id = $3 AND id = $4 AND superseded_at IS NULL",
-        [supersededAt, supersededById, workspaceId, id],
-      );
-      return (res.rowCount ?? 0) > 0;
-    },
-    getEvidence: async (on, workspaceId, id) => {
-      const row = (await on.query<DecisionEvidenceRow>(
-        `SELECT ${EVIDENCE_COLUMNS} FROM decision_evidence WHERE workspace_id = $1 AND id = $2`,
-        [workspaceId, id],
-      )).rows[0];
-      return row ? decisionEvidenceFromRow(row) : undefined;
-    },
-    listEvidence: async (on, workspaceId, decisionId, filter = {}) => {
-      const { query, params } = buildListEvidenceSql("postgres", workspaceId, decisionId, filter);
-      return (await on.query<DecisionEvidenceRow>(query, params)).rows.map(decisionEvidenceFromRow);
-    },
-    listInferredForAuthor: async (on, workspaceId, authorId, limit = 100) =>
-      (await on.query<DecisionEvidenceRow>(
-        `SELECT ${EVIDENCE_COLUMNS} FROM decision_evidence
+  return postgresRepositoryOf<DecisionEvidenceRepository>(
+    database,
+    {
+      insertEvidence: async (on, item) => {
+        await on.query(
+          `INSERT INTO decision_evidence (${EVIDENCE_COLUMNS}) VALUES (${pgMarks(29)})`,
+          decisionEvidenceValues(item),
+        );
+      },
+      closeEvidenceRecord: async (on, workspaceId, id, supersededAt, supersededById) => {
+        const res = await on.query(
+          "UPDATE decision_evidence SET superseded_at = $1, superseded_by_id = $2 WHERE workspace_id = $3 AND id = $4 AND superseded_at IS NULL",
+          [supersededAt, supersededById, workspaceId, id],
+        );
+        return (res.rowCount ?? 0) > 0;
+      },
+      getEvidence: async (on, workspaceId, id) => {
+        const row = (
+          await on.query<DecisionEvidenceRow>(
+            `SELECT ${EVIDENCE_COLUMNS} FROM decision_evidence WHERE workspace_id = $1 AND id = $2`,
+            [workspaceId, id],
+          )
+        ).rows[0];
+        return row ? decisionEvidenceFromRow(row) : undefined;
+      },
+      listEvidence: async (on, workspaceId, decisionId, filter = {}) => {
+        const { query, params } = buildListEvidenceSql("postgres", workspaceId, decisionId, filter);
+        return (await on.query<DecisionEvidenceRow>(query, params)).rows.map(decisionEvidenceFromRow);
+      },
+      listInferredForAuthor: async (on, workspaceId, authorId, limit = 100) =>
+        (
+          await on.query<DecisionEvidenceRow>(
+            `SELECT ${EVIDENCE_COLUMNS} FROM decision_evidence
          WHERE workspace_id = $1 AND author_id = $2 AND assertion = 'inferred' AND superseded_at IS NULL
          ORDER BY recorded_at DESC, id COLLATE "C" ASC LIMIT $3`,
-        [workspaceId, authorId, limit],
-      )).rows.map(decisionEvidenceFromRow),
-    putRecommendationLabel: async (on, label) => {
-      await on.query(
-        `INSERT INTO decision_recommendation_labels (${LABEL_COLUMNS}) VALUES (${pgMarks(15)})
+            [workspaceId, authorId, limit],
+          )
+        ).rows.map(decisionEvidenceFromRow),
+      putRecommendationLabel: async (on, label) => {
+        await on.query(
+          `INSERT INTO decision_recommendation_labels (${LABEL_COLUMNS}) VALUES (${pgMarks(15)})
          ON CONFLICT (workspace_id, decision_id, recommendation_id) DO UPDATE SET
            option_id = excluded.option_id,
            recommended_version = excluded.recommended_version,
@@ -219,24 +226,28 @@ export function postgresDecisionEvidence(database: PostgresDatabase): DecisionEv
            on_behalf_of = excluded.on_behalf_of,
            decided_at = excluded.decided_at,
            recorded_at = excluded.recorded_at`,
-        recommendationLabelValues(label),
-      );
-    },
-    listRecommendationLabels: async (on, workspaceId, decisionId) =>
-      (await on.query<DecisionRecommendationLabelRow>(
-        `SELECT ${LABEL_COLUMNS} FROM decision_recommendation_labels
+          recommendationLabelValues(label),
+        );
+      },
+      listRecommendationLabels: async (on, workspaceId, decisionId) =>
+        (
+          await on.query<DecisionRecommendationLabelRow>(
+            `SELECT ${LABEL_COLUMNS} FROM decision_recommendation_labels
          WHERE workspace_id = $1 AND decision_id = $2
          ORDER BY decided_at ASC, id COLLATE "C" ASC`,
-        [workspaceId, decisionId],
-      )).rows.map(recommendationLabelFromRow),
-    deleteRecommendationLabels: async (on, workspaceId, decisionId) => {
-      await on.query(
-        "DELETE FROM decision_recommendation_labels WHERE workspace_id = $1 AND decision_id = $2",
-        [workspaceId, decisionId],
-      );
+            [workspaceId, decisionId],
+          )
+        ).rows.map(recommendationLabelFromRow),
+      deleteRecommendationLabels: async (on, workspaceId, decisionId) => {
+        await on.query("DELETE FROM decision_recommendation_labels WHERE workspace_id = $1 AND decision_id = $2", [
+          workspaceId,
+          decisionId,
+        ]);
+      },
     },
-  }, {
-    // Allow ProjectRecordsService transactions (`decide`, `syncResolution`, `reopen`) to persist or clear labels atomically.
-    joinMethods: ["putRecommendationLabel", "deleteRecommendationLabels"],
-  });
+    {
+      // Allow ProjectRecordsService transactions (`decide`, `syncResolution`, `reopen`) to persist or clear labels atomically.
+      joinMethods: ["putRecommendationLabel", "deleteRecommendationLabels"],
+    },
+  );
 }

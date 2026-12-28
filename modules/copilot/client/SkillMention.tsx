@@ -1,38 +1,56 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
-import { displayFormats, useFormatLocale } from "@open-workspace/client-core/localization";
 import { useT } from "@open-workspace/client-core/i18n";
+import { displayFormats, useFormatLocale } from "@open-workspace/client-core/localization";
 import { ProductIcon } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { ProjectChip, rememberProject, useMatchingProjects } from "./ProjectMentions";
-import { references } from "./project-references";
 import { ChevronLeft, ChevronRight, FolderKanban, Workflow } from "@open-workspace/client-core/ui/icons";
-import { appSources, matchesSource, sourceKey, type SourceOption } from "./turn-sources";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { RunView } from "@open-workspace/copilot-contracts";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { composerApps, type ComposerApp } from "./composer-apps";
+import { references } from "./project-references";
+import { ProjectChip, rememberProject, useMatchingProjects } from "./ProjectMentions";
+import type { usePromptDraft } from "./PromptDraft";
 import { loadSkills, useSkills } from "./skill-store";
 import { SkillChip, SkillIcon } from "./SkillChip";
 import { useManualFlows } from "./SkillFlows";
+import { appSources, matchesSource, sourceKey, type SourceOption } from "./turn-sources";
 import { SourceIcon } from "./TurnSources";
-import type { usePromptDraft } from "./PromptDraft";
-import { composerApps, type ComposerApp } from "./composer-apps";
 
 /** The @ and the letters typed after it, just before the caret, when the caret is in one. */
 function mentionAt(text: string, caret: number) {
   const before = text.slice(0, caret);
   let at = before.lastIndexOf("@");
-  while (at > 0 && !/[\s\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(before[at - 1])) at = before.lastIndexOf("@", at - 1);
+  while (at > 0 && !/[\s\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(before[at - 1]))
+    at = before.lastIndexOf("@", at - 1);
   if (at < 0) return undefined;
   const typed = before.slice(at + 1);
   if (typed.length > 40 || /\n/.test(typed)) return undefined;
   return { at, typed };
 }
 
-type MentionOption = { id: string; name: string; detail?: string; source?: SourceOption; app?: ComposerApp; flow?: boolean; projectId?: string; preview?: string; action?(): void };
+type MentionOption = {
+  id: string;
+  name: string;
+  detail?: string;
+  source?: SourceOption;
+  app?: ComposerApp;
+  flow?: boolean;
+  projectId?: string;
+  preview?: string;
+  action?(): void;
+};
 type Group = { label: string; options: MentionOption[]; start: number };
 
-export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, sources?: {
-  projectScope?: string; onlySources: boolean; offerEditors?: boolean; options: SourceOption[]; add(option: SourceOption): void;
-}) {
+export function useSkillMention(
+  draft: ReturnType<typeof usePromptDraft>,
+  sources?: {
+    projectScope?: string;
+    onlySources: boolean;
+    offerEditors?: boolean;
+    options: SourceOption[];
+    add(option: SourceOption): void;
+  },
+) {
   const t = useT();
   const id = useId();
   const modelsConfigured = useModelsConfigured();
@@ -40,16 +58,22 @@ export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, source
   const [highlighted, highlight] = useState<string>();
   const [closed, setClosed] = useState<string>();
   const [projectAt, setProjectAt] = useState<number>();
-  useEffect(() => { if (modelsConfigured) void loadSkills(true); }, [modelsConfigured]);
+  useEffect(() => {
+    if (modelsConfigured) void loadSkills(true);
+  }, [modelsConfigured]);
   const { text, caret } = draft;
   const found = closed === text ? undefined : mentionAt(text, caret);
-  const open = found && !draft.tokens.some(token => token.start <= found.at && found.at < token.end);
+  const open = found && !draft.tokens.some((token) => token.start <= found.at && found.at < token.end);
   const typed = found?.typed.toLocaleLowerCase() ?? "";
   const projectsOnly = Boolean(open && projectAt === found.at);
   const { choices } = useManualFlows(Boolean(modelsConfigured && open && !sources?.onlySources && !projectsOnly));
   const projectLabel = t("copilot.project.group");
   const browseProjects = typed.trim() === projectLabel.toLocaleLowerCase();
-  const projectRows = useMatchingProjects(open ? (browseProjects ? "" : found.typed) : undefined, sources?.projectScope, !projectsOnly && !typed);
+  const projectRows = useMatchingProjects(
+    open ? (browseProjects ? "" : found.typed) : undefined,
+    sources?.projectScope,
+    !projectsOnly && !typed,
+  );
   const groups: Group[] = [];
   const options: MentionOption[] = [];
   function group(label: string, items: MentionOption[]) {
@@ -58,18 +82,44 @@ export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, source
     options.push(...items);
   }
   if (open && !projectsOnly && !sources?.onlySources) {
-    const matching = (skills ?? []).filter(skill => skill.active && (skill.name.toLocaleLowerCase().startsWith(typed) || skill.slug.startsWith(typed) || skill.name.toLocaleLowerCase().includes(` ${typed}`)));
-    group(t("copilot.skills.title"), matching.slice(0, 8).map(skill => ({ id: skill.id, name: skill.name, detail: skill.description })));
-    const flows = (choices ?? []).filter(item => item.name.toLocaleLowerCase().includes(typed));
-    group(t("copilot.rule.agentAppAutomation"), flows.slice(0, 8).map(flow => ({ id: `flow:${flow.id}`, name: flow.name, detail: t("copilot.skills.manualFlow"), flow: true })));
+    const matching = (skills ?? []).filter(
+      (skill) =>
+        skill.active &&
+        (skill.name.toLocaleLowerCase().startsWith(typed) ||
+          skill.slug.startsWith(typed) ||
+          skill.name.toLocaleLowerCase().includes(` ${typed}`)),
+    );
+    group(
+      t("copilot.skills.title"),
+      matching.slice(0, 8).map((skill) => ({ id: skill.id, name: skill.name, detail: skill.description })),
+    );
+    const flows = (choices ?? []).filter((item) => item.name.toLocaleLowerCase().includes(typed));
+    group(
+      t("copilot.rule.agentAppAutomation"),
+      flows
+        .slice(0, 8)
+        .map((flow) => ({
+          id: `flow:${flow.id}`,
+          name: flow.name,
+          detail: t("copilot.skills.manualFlow"),
+          flow: true,
+        })),
+    );
   }
   if (open && projectRows.available) {
-    const projects: MentionOption[] = projectRows.rows.map(project => {
+    const projects: MentionOption[] = projectRows.rows.map((project) => {
       const scope = t(`copilot.project.${project.scope}`);
-      const state = t(project.state === "archived" ? "copilot.project.archived"
-        : project.state === "cancelled" ? "copilot.project.cancelled" : "copilot.project.active");
+      const state = t(
+        project.state === "archived"
+          ? "copilot.project.archived"
+          : project.state === "cancelled"
+            ? "copilot.project.cancelled"
+            : "copilot.project.active",
+      );
       return {
-        projectId: project.id, id: "project:" + project.id, name: project.title,
+        projectId: project.id,
+        id: "project:" + project.id,
+        name: project.title,
         detail: [project.owner, scope, state].filter(Boolean).join(" · "),
         preview: projectRows.preview ? (project.state === "archived" ? state : scope) : undefined,
       };
@@ -81,25 +131,45 @@ export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, source
     group(projectLabel, projects);
   }
   if (open && !projectsOnly) {
-    if (sources?.offerEditors) group(t("copilot.composer.editors"), composerApps(typed).map(({ id, name }) =>
-      ({ id: "app:" + id, name, app: id })));
-    const matches = (sources?.options ?? []).filter(item => !item.searchOnly && matchesSource(item, typed));
-    const option = (source: SourceOption) => ({ id: sourceKey(source.selection), name: source.name, detail: source.detail, source });
+    if (sources?.offerEditors)
+      group(
+        t("copilot.composer.editors"),
+        composerApps(typed).map(({ id, name }) => ({ id: "app:" + id, name, app: id })),
+      );
+    const matches = (sources?.options ?? []).filter((item) => !item.searchOnly && matchesSource(item, typed));
+    const option = (source: SourceOption) => ({
+      id: sourceKey(source.selection),
+      name: source.name,
+      detail: source.detail,
+      source,
+    });
     group(t("workspace.apps"), appSources(matches).map(option));
     // Keep the initial list short. All other sources are also available in Apps or Connectors.
     if (typed.trim() && !(browseProjects && projectRows.available)) {
-      group(t("copilot.source.workspace"), matches.filter(item => !item.app && item.selection.kind === "workspace").map(option));
+      group(
+        t("copilot.source.workspace"),
+        matches.filter((item) => !item.app && item.selection.kind === "workspace").map(option),
+      );
     }
-    group(t("copilot.source.connections"), matches.filter(item => item.selection.kind === "connection").map(option));
+    group(t("copilot.source.connections"), matches.filter((item) => item.selection.kind === "connection").map(option));
   }
   // Async project or source results can shift rows under the keyboard selection.
-  const index = Math.max(0, options.findIndex(option => option.id === highlighted));
+  const index = Math.max(
+    0,
+    options.findIndex((option) => option.id === highlighted),
+  );
   useEffect(() => highlight(undefined), [typed, found?.at, projectsOnly]);
-  useEffect(() => { setClosed(undefined); }, [text]);
+  useEffect(() => {
+    setClosed(undefined);
+  }, [text]);
   useEffect(() => {
     if (!open || !projectRows.available || found.at !== projectAt) setProjectAt(undefined);
   }, [open, projectRows.available, found?.at, projectAt]);
-  const close = () => { setClosed(text); setProjectAt(undefined); highlight(undefined); };
+  const close = () => {
+    setClosed(text);
+    setProjectAt(undefined);
+    highlight(undefined);
+  };
   const pick = (option: MentionOption) => {
     if (!found) return;
     highlight(undefined);
@@ -134,10 +204,25 @@ export function useSkillMention(draft: ReturnType<typeof usePromptDraft>, source
     return true;
   };
   const loading = projectsOnly && projectRows.loading;
-  const status = !projectsOnly || projectRows.rows.length || loading ? undefined
-    : t(projectRows.failed ? "copilot.project.failed" : "copilot.project.empty");
-  return { groups, options, active: index, id, pick, keys, close, loading, status, projectsOnly,
-    canPickProject: projectRows.available, scroll: projectRows.scroll, showAll: () => setProjectAt(undefined) };
+  const status =
+    !projectsOnly || projectRows.rows.length || loading
+      ? undefined
+      : t(projectRows.failed ? "copilot.project.failed" : "copilot.project.empty");
+  return {
+    groups,
+    options,
+    active: index,
+    id,
+    pick,
+    keys,
+    close,
+    loading,
+    status,
+    projectsOnly,
+    canPickProject: projectRows.available,
+    scroll: projectRows.scroll,
+    showAll: () => setProjectAt(undefined),
+  };
 }
 
 export function SkillMenu({ mention }: { mention: ReturnType<typeof useSkillMention> }) {
@@ -161,7 +246,8 @@ export function SkillMenu({ mention }: { mention: ReturnType<typeof useSkillMent
     return () => observer.disconnect();
   }, [visible]);
   useLayoutEffect(() => {
-    const list = document.getElementById(id), item = document.getElementById(`${id}-${active}`);
+    const list = document.getElementById(id),
+      item = document.getElementById(`${id}-${active}`);
     if (!list || !item) return;
     // Keep keyboard navigation inside the menu. scrollIntoView also scrolls the surrounding conversation.
     if (!active) list.scrollTop = 0;
@@ -170,64 +256,127 @@ export function SkillMenu({ mention }: { mention: ReturnType<typeof useSkillMent
       list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight;
   }, [id, active, options.length]);
   if (!visible) return null;
-  const label = mention.projectsOnly || options.every(item => item.projectId || item.action) ? "copilot.project.group"
-    : options.every(item => item.app) ? "copilot.composer.editors"
-    : options.some(item => item.projectId) ? "copilot.project.mentions"
-    : options.some(item => item.flow) ? "copilot.skills.studioMentions" : options.some(item => item.source) ? "copilot.source.mentions" : "copilot.skills.mention";
-  return <div ref={menu} className="cp-mention" onMouseDown={event => event.preventDefault()}>
-    {mention.projectsOnly && <button type="button" className="cp-mention-back" onClick={mention.showAll}>
-      <ChevronLeft size={16}/>{t("copilot.project.back")}
-    </button>}
-    {mention.loading && <LoadingBar label={t("copilot.loading")}/>}
-    <div id={id} role="listbox" aria-label={t(label)} onScroll={event => mention.scroll(event.currentTarget)}>
-      {status && <div className="cp-mention-status" role="status">{status}</div>}
-      {mention.groups.map(group => <div key={group.label} role="group" aria-label={group.label}>
-        {!mention.projectsOnly && <div className="cp-mention-label" aria-hidden>{group.label}</div>}
-        {group.options.map((option, i) => <div key={option.id} id={`${id}-${group.start + i}`} role="option"
-          className={option.projectId ? "cp-mention-project" : option.action ? "cp-mention-action" : undefined}
-          aria-selected={group.start + i === active} onClick={() => mention.pick(option)}>
-          {option.app ? <ProductIcon kind={option.app} size={20} menu/> : option.action ? <ChevronRight size={20}/>
-            : option.projectId ? <FolderKanban size={20} aria-hidden/> : option.source ? <SourceIcon option={option.source}/>
-            : option.flow ? <Workflow size={20}/> : <SkillIcon size={20}/>}
-          <div className={option.preview ? "cp-mention-preview" : undefined}>
-            <strong title={option.name}>{option.name}</strong>
-            {option.detail && <small title={option.detail}>{option.preview ?? option.detail}</small>}
+  const label =
+    mention.projectsOnly || options.every((item) => item.projectId || item.action)
+      ? "copilot.project.group"
+      : options.every((item) => item.app)
+        ? "copilot.composer.editors"
+        : options.some((item) => item.projectId)
+          ? "copilot.project.mentions"
+          : options.some((item) => item.flow)
+            ? "copilot.skills.studioMentions"
+            : options.some((item) => item.source)
+              ? "copilot.source.mentions"
+              : "copilot.skills.mention";
+  return (
+    <div ref={menu} className="cp-mention" onMouseDown={(event) => event.preventDefault()}>
+      {mention.projectsOnly && (
+        <button type="button" className="cp-mention-back" onClick={mention.showAll}>
+          <ChevronLeft size={16} />
+          {t("copilot.project.back")}
+        </button>
+      )}
+      {mention.loading && <LoadingBar label={t("copilot.loading")} />}
+      <div id={id} role="listbox" aria-label={t(label)} onScroll={(event) => mention.scroll(event.currentTarget)}>
+        {status && (
+          <div className="cp-mention-status" role="status">
+            {status}
           </div>
-        </div>)}
-      </div>)}
+        )}
+        {mention.groups.map((group) => (
+          <div key={group.label} role="group" aria-label={group.label}>
+            {!mention.projectsOnly && (
+              <div className="cp-mention-label" aria-hidden>
+                {group.label}
+              </div>
+            )}
+            {group.options.map((option, i) => (
+              <div
+                key={option.id}
+                id={`${id}-${group.start + i}`}
+                role="option"
+                className={option.projectId ? "cp-mention-project" : option.action ? "cp-mention-action" : undefined}
+                aria-selected={group.start + i === active}
+                onClick={() => mention.pick(option)}
+              >
+                {option.app ? (
+                  <ProductIcon kind={option.app} size={20} menu />
+                ) : option.action ? (
+                  <ChevronRight size={20} />
+                ) : option.projectId ? (
+                  <FolderKanban size={20} aria-hidden />
+                ) : option.source ? (
+                  <SourceIcon option={option.source} />
+                ) : option.flow ? (
+                  <Workflow size={20} />
+                ) : (
+                  <SkillIcon size={20} />
+                )}
+                <div className={option.preview ? "cp-mention-preview" : undefined}>
+                  <strong title={option.name}>{option.name}</strong>
+                  {option.detail && <small title={option.detail}>{option.preview ?? option.detail}</small>}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
-  </div>;
+  );
 }
 
 /** Only highlight explicit mentions the server actually applied, including when reopening a conversation. */
 export function PromptText({ run }: { run: RunView }) {
   const t = useT();
-  const projects = references(run.sourceSelection?.filter(item => item.kind === "project") ?? []);
-  const names = run.skills?.filter(skill => skill.how === "named").map(skill => `@${skill.name}`).sort((a, b) => b.length - a.length);
+  const projects = references(run.sourceSelection?.filter((item) => item.kind === "project") ?? []);
+  const names = run.skills
+    ?.filter((skill) => skill.how === "named")
+    .map((skill) => `@${skill.name}`)
+    .sort((a, b) => b.length - a.length);
   if (!projects.length && !names?.length) return run.prompt;
   const parts: ReactNode[] = [];
   let from = 0;
   // Bound project spans take precedence over skill names, including identical names.
   function appendUntil(end: number) {
     const base = from;
-    if (names?.length) for (const match of run.prompt.slice(from, end).matchAll(/(?<!\S)@/g)) {
-      const index = base + match.index;
-      if (index < from) continue;
-      const name = names.find(item => index + item.length <= end && run.prompt.startsWith(item, index) &&
-        !/[\p{L}\p{N}_]/u.test(run.prompt[index + item.length] ?? ""));
-      if (!name) continue;
-      parts.push(run.prompt.slice(from, index), <SkillChip key={index} mention={name}/>);
-      from = index + name.length;
-    }
+    if (names?.length)
+      for (const match of run.prompt.slice(from, end).matchAll(/(?<!\S)@/g)) {
+        const index = base + match.index;
+        if (index < from) continue;
+        const name = names.find(
+          (item) =>
+            index + item.length <= end &&
+            run.prompt.startsWith(item, index) &&
+            !/[\p{L}\p{N}_]/u.test(run.prompt[index + item.length] ?? ""),
+        );
+        if (!name) continue;
+        parts.push(run.prompt.slice(from, index), <SkillChip key={index} mention={name} />);
+        from = index + name.length;
+      }
     parts.push(run.prompt.slice(from, end));
   }
   for (const { start, end, projectId } of projects) {
     if (start < from || end > run.prompt.length) continue;
     appendUntil(start);
-    const citation = run.sourceCitations?.find(c => c.kind === "project" && c.projectId === projectId);
-    if (citation) parts.push(<ProjectChip key={start} href={"#/projects/p/" + encodeURIComponent(projectId)} mention={run.prompt.slice(start, end)}/>);
-    else parts.push(<span key={start}>{t(run.state === "running" || run.state === "waiting"
-      ? "copilot.project.checking" : "copilot.project.unavailable")}</span>);
+    const citation = run.sourceCitations?.find((c) => c.kind === "project" && c.projectId === projectId);
+    if (citation)
+      parts.push(
+        <ProjectChip
+          key={start}
+          href={"#/projects/p/" + encodeURIComponent(projectId)}
+          mention={run.prompt.slice(start, end)}
+        />,
+      );
+    else
+      parts.push(
+        <span key={start}>
+          {t(
+            run.state === "running" || run.state === "waiting"
+              ? "copilot.project.checking"
+              : "copilot.project.unavailable",
+          )}
+        </span>,
+      );
     from = end;
   }
   appendUntil(run.prompt.length);
@@ -240,5 +389,12 @@ export function UsedSkills({ run }: { run: RunView }) {
   const locale = useFormatLocale();
   if (!run.skills?.length) return null;
   const names = run.skills.map((skill) => skill.name);
-  return <p className="cp-used-skills" role="note">{t("copilot.skills.used", { names: displayFormats()?.list(names) ?? new Intl.ListFormat(locale).format(names), count: names.length })}</p>;
+  return (
+    <p className="cp-used-skills" role="note">
+      {t("copilot.skills.used", {
+        names: displayFormats()?.list(names) ?? new Intl.ListFormat(locale).format(names),
+        count: names.length,
+      })}
+    </p>
+  );
 }

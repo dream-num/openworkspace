@@ -14,34 +14,78 @@ import { meetPlaceMemoryPolicy } from "./place-memory.ts";
 
 const now = 1_700_000_000_000;
 const person = (id: string, role: ExecutionContext["role"] = "member"): ExecutionContext => ({
-  workspace: "ws1", role, actor: { id, name: id, kind: "person" }, scopes: ["read", "write"], channel: "http", requestId: `r-${id}`,
+  workspace: "ws1",
+  role,
+  actor: { id, name: id, kind: "person" },
+  scopes: ["read", "write"],
+  channel: "http",
+  requestId: `r-${id}`,
 });
 
 test("meetPlaceMemoryPolicy enforces host/cohost/invitee/outsider and appointed unheld vs held agent rules", async () => {
   const repository = memoryMeet();
   await repository.putMeeting({
-    id: "series-1", workspace: "ws1", code: "aaa-bbbb-ccc", title: "Weekly Sync",
-    host: "ada", cohosts: ["grace"], invitees: ["bob"], timeZone: "UTC", access: "trusted", guests: false,
-    createdBy: "ada", createdAt: now, revision: 1, recurrence: "FREQ=WEEKLY",
+    id: "series-1",
+    workspace: "ws1",
+    code: "aaa-bbbb-ccc",
+    title: "Weekly Sync",
+    host: "ada",
+    cohosts: ["grace"],
+    invitees: ["bob"],
+    timeZone: "UTC",
+    access: "trusted",
+    guests: false,
+    createdBy: "ada",
+    createdAt: now,
+    revision: 1,
+    recurrence: "FREQ=WEEKLY",
   });
   await repository.putAgentAppointment({
-    workspace: "ws1", meeting: "series-1", host: "ada", state: "appointed", call: "call-1", delegation: "del-1",
-    series: true, settings: {}, revision: 1, updatedAt: now,
+    workspace: "ws1",
+    meeting: "series-1",
+    host: "ada",
+    state: "appointed",
+    call: "call-1",
+    delegation: "del-1",
+    series: true,
+    settings: {},
+    revision: 1,
+    updatedAt: now,
   });
 
   const activeDelegation: AgentDelegation = {
-    id: "del-1", workspace: "ws1", place: { type: "rtc.call", id: "call-1" }, role: "host",
-    agent: { kind: "personal", id: "agent-ada", name: "Mochi", person: "ada" }, appointedBy: "ada",
-    free: [], ask: [], never: [], source: "consent", startsAt: now - 1000, expiresAt: now + 60_000, revision: 1,
+    id: "del-1",
+    workspace: "ws1",
+    place: { type: "rtc.call", id: "call-1" },
+    role: "host",
+    agent: { kind: "personal", id: "agent-ada", name: "Mochi", person: "ada" },
+    appointedBy: "ada",
+    free: [],
+    ask: [],
+    never: [],
+    source: "consent",
+    startsAt: now - 1000,
+    expiresAt: now + 60_000,
+    revision: 1,
   };
   let held = false;
   let agentPresent = true;
   let callRunning: { id: string; state: "live" | "ended" } | undefined = { id: "call-1", state: "live" };
-  const delegations = { get: async (_ws: string, id: string) => id === "del-1" ? activeDelegation : undefined } as unknown as AgentDelegations;
-  const callAgents = { get: async () => (agentPresent ? { held, state: held ? "held" : "listening" } : undefined) } as unknown as CallAgents;
+  const delegations = {
+    get: async (_ws: string, id: string) => (id === "del-1" ? activeDelegation : undefined),
+  } as unknown as AgentDelegations;
+  const callAgents = {
+    get: async () => (agentPresent ? { held, state: held ? "held" : "listening" } : undefined),
+  } as unknown as CallAgents;
   const calls = { running: async () => callRunning, participant: async () => undefined } as unknown as Calls;
 
-  const policy = meetPlaceMemoryPolicy({ repository, calls, delegations: () => delegations, callAgents: () => callAgents, now: () => now });
+  const policy = meetPlaceMemoryPolicy({
+    repository,
+    calls,
+    delegations: () => delegations,
+    callAgents: () => callAgents,
+    now: () => now,
+  });
 
   // Host & co-host manage; invitee reads only; outsider gets notFound.
   assert.deepEqual(await policy.authorize(person("ada"), "series-1"), { read: true, add: true, manage: true });
@@ -56,9 +100,12 @@ test("meetPlaceMemoryPolicy enforces host/cohost/invitee/outsider and appointed 
 
   // Appointed hosting agent with valid appointmentMark & !held: read + add, NO manage.
   const agentBase: ExecutionContext = {
-    workspace: "ws1", role: "member",
+    workspace: "ws1",
+    role: "member",
     actor: { id: "ada", name: "Ada", kind: "person", agent: { id: "agent-ada", name: "Mochi · Ada's agent" } },
-    scopes: ["read", "write"], channel: "automation", requestId: "r-agent",
+    scopes: ["read", "write"],
+    channel: "automation",
+    requestId: "r-agent",
   };
   // Without appointmentMark -> refused!
   assert.equal((await policy.authorize(agentBase, "series-1")).read, false);
@@ -72,7 +119,10 @@ test("meetPlaceMemoryPolicy enforces host/cohost/invitee/outsider and appointed 
   assert.deepEqual(allowed.appointment, { delegationId: "del-1", agentId: "agent-ada" });
 
   // OAuth-delegated host (not in person) reads only, cannot add or manage.
-  const oauthHost: ExecutionContext = { ...person("ada"), delegation: { client: "app-1", name: "OAuth App", grant: "grant-1" } };
+  const oauthHost: ExecutionContext = {
+    ...person("ada"),
+    delegation: { client: "app-1", name: "OAuth App", grant: "grant-1" },
+  };
   const oauthAccess = await policy.authorize(oauthHost, "series-1");
   assert.equal(oauthAccess.read, true);
   assert.equal(oauthAccess.add, false);

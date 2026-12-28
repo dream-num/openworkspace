@@ -1,6 +1,7 @@
 export default {
   "approvals.error.authorityStep": "این مرحله به تأییدکننده مجاز نیاز دارد. بازبین را پس از این مرحله اضافه کنید.",
-  "approvals.design.limitChanged": "سقف پیش‌نویس دیگر با نقش یا گردش کار سازگار نیست. تغییر را لغو کرده و سقف فعلی را بررسی کنید.",
+  "approvals.design.limitChanged":
+    "سقف پیش‌نویس دیگر با نقش یا گردش کار سازگار نیست. تغییر را لغو کرده و سقف فعلی را بررسی کنید.",
   "approvals.route.fallbackRole": "{role} (تأیید جایگزین)",
   "approvals.design.limitManager": "مدیر نقش باید سقف‌های معلق را بررسی و منتشر کند.",
   "approvals.design.fallback": "برای نقش جایگزین {role} فرد فعال و سقف قابل مقایسه تعیین کنید.",
@@ -20,7 +21,8 @@ export default {
   "approvals.structure.questionSection": "پرسش «{title}» به بخش ناشناخته «{id}» ارجاع می‌دهد.",
   "approvals.structure.pattern": "الگوی اعتبارسنجی نامعتبر یا ناامن است.",
   "approvals.structure.option": "گزینه «{title}» به بخش ناشناخته «{id}» هدایت می‌شود.",
-  "approvals.design.unconfirmed": "با راهنمایی شما تأیید بازبین پیشنهادی ممکن نشد. نام کامل یا ایمیل کاری او را وارد کنید و دوباره تلاش کنید.",
+  "approvals.design.unconfirmed":
+    "با راهنمایی شما تأیید بازبین پیشنهادی ممکن نشد. نام کامل یا ایمیل کاری او را وارد کنید و دوباره تلاش کنید.",
   "approvals.design.requester": "این فرد نمی‌تواند با این الگو درخواست بدهد. فردی را انتخاب کنید که مجاز به ارسال است.",
   "approvals.design.override": "برای هر بخش فقط یک مسیر اعمال می‌شود. مسیرهای تکراری را ادغام کنید.",
   "approvals.design.person": "برای تشخیص یک بازبین فعال، ایمیل کاری {name} را وارد کنید.",
@@ -42,8 +44,10 @@ export default {
   "approvals.design.repeat": "قاعده انتخاب بازبین در دو مرحله پیاپی یکسان است. بررسی کنید آیا هر دو لازم‌اند.",
   "approvals.design.empty": "یک مرحله تأیید اضافه کنید.",
   "approvals.design.changed": "الگو تغییر کرده است. آن را دوباره باز کنید و پیش از ذخیره آخرین تغییرات را مرور کنید.",
-  "approvals.design.model": "دستیار نتوانست پیش‌نویس این تغییر را آماده کند. مراحل و بازبین‌ها را مشخص یا دستی ویرایش کنید.",
-  "approvals.design.noModel": "از مدیر بخواهید تهیه پیش‌نویس تأیید را در مدل‌های هوش مصنوعی فعال کند یا دستی ویرایش کنید.",
+  "approvals.design.model":
+    "دستیار نتوانست پیش‌نویس این تغییر را آماده کند. مراحل و بازبین‌ها را مشخص یا دستی ویرایش کنید.",
+  "approvals.design.noModel":
+    "از مدیر بخواهید تهیه پیش‌نویس تأیید را در مدل‌های هوش مصنوعی فعال کند یا دستی ویرایش کنید.",
   "approvals.design.missing": "مرحله انتخاب‌شده دیگر در دسترس نیست. پیش‌نویس را بازخوانی کنید.",
   "approvals.design.ambiguous": "بخش مشخصی را در فهرست سازمان انتخاب کنید.",
   "approvals.design.review": "همین نسخه پیش‌نویس را پیش از انتشار مرور کنید.",
@@ -68,10 +72,12 @@ export default {
   "approvals.error.reportName": "نامی یکتا برای گزارش وارد کنید.",
   "approvals.error.reportDates": "تاریخ پایان نباید پیش از تاریخ شروع باشد.",
   "approvals.error.reportingNotifications": "برای دریافت خلاصه گزارش‌ها اعلان‌ها را فعال کنید.",
-  "approvals.route.departments": "مرحله «{step}» به بازبین‌های واجد شرایط از دست‌کم دو بخش نیاز دارد. مدیران بخش‌ها و مأموریت‌های تکراری را بررسی کنید.",
+  "approvals.route.departments":
+    "مرحله «{step}» به بازبین‌های واجد شرایط از دست‌کم دو بخش نیاز دارد. مدیران بخش‌ها و مأموریت‌های تکراری را بررسی کنید.",
   "approvals.error.awayConflict": "نماینده انتخابی در این تاریخ‌ها غایب است. فرد دیگری انتخاب کنید.",
   "approvals.error.coverScope": "برای واگذاری الگویی منتشرشده انتخاب کنید.",
-  "approvals.error.existingCover": "واگذاری دیگری برنامه‌ریزی شده است. پیش از تعیین جایگزین جدید آن را در مرکز تأییدها بررسی کنید.",
+  "approvals.error.existingCover":
+    "واگذاری دیگری برنامه‌ریزی شده است. پیش از تعیین جایگزین جدید آن را در مرکز تأییدها بررسی کنید.",
   "approvals.route.awayConflict": "نماینده نیز غایب است. بازبین اصلی ({step}) حفظ شد.",
   "approvals.progress.upcoming": "بازبینی پیش رو",
   "approvals.attention.needed": "نیاز به تأیید: {title} ({step})",
@@ -86,7 +92,8 @@ export default {
   "approvals.error.attachment": "فایل پیوست را انتخاب کنید.",
   "approvals.error.requestMissing": "درخواست تأیید یافت نشد یا اجازه مشاهده آن را ندارید.",
   "approvals.error.management": "مدیریت الگوهای تأیید به مجوز approvals.templates.manage نیاز دارد.",
-  "approvals.error.departmentScope": "مدیران بخش فقط می‌توانند الگوهای محدود به بخش‌های واگذارشده را مدیریت کنند (scopeDepartmentId را مشخص کنید).",
+  "approvals.error.departmentScope":
+    "مدیران بخش فقط می‌توانند الگوهای محدود به بخش‌های واگذارشده را مدیریت کنند (scopeDepartmentId را مشخص کنید).",
   "approvals.error.departmentMissing": "بخش مقصد وجود ندارد.",
   "approvals.error.name": "نام الگو الزامی است.",
   "approvals.error.fields": "در formSchema الگو باید دست‌کم یک فیلد یا پرسش تعریف شود.",
@@ -145,9 +152,11 @@ export default {
   "approvals.error.scope": "بخش «{scopeDepartmentId}» خارج از محدوده مدیریت واگذارشده به شماست.",
   "approvals.error.duplicateSlug": "الگوی تأیید با نامک «{slug}» از قبل موجود است.",
   "approvals.error.currency": "ارز واگذاری ({expectedCurrency}) با ارز درخواست ({reqCurrency}) یکسان نیست.",
-  "approvals.error.exceeded": "مبلغ درخواست ({reqAmount} {reqCurrency}) از سقف واگذاری به عامل ({maxAmount} {expectedCurrency}) بیشتر است.",
+  "approvals.error.exceeded":
+    "مبلغ درخواست ({reqAmount} {reqCurrency}) از سقف واگذاری به عامل ({maxAmount} {expectedCurrency}) بیشتر است.",
   "approvals.error.agentDenied": "عامل بدون واگذاری صریح برای این الگو حق تأیید یا رد ندارد.",
-  "approvals.error.sod": "به‌دلیل تفکیک وظایف و تأیید قبلی مرحله‌ای با نقش متعارض، نمی‌توانید درباره این مرحله تصمیم بگیرید{reason}.",
+  "approvals.error.sod":
+    "به‌دلیل تفکیک وظایف و تأیید قبلی مرحله‌ای با نقش متعارض، نمی‌توانید درباره این مرحله تصمیم بگیرید{reason}.",
   "approvals.error.sodAdd": "تعارض تفکیک وظایف مانع افزودن تأییدکننده است ({reason}).",
   "approvals.error.roleConflict": "نقش‌های متعارض",
   "approvals.record.autoComment": "تأیید خودکار: {name} قبلاً مرحله‌ای از این درخواست را تأیید کرده است.",
@@ -163,10 +172,12 @@ export default {
   "approvals.record.added": "{actor}، {user} را به‌عنوان تأییدکننده افزود",
   "approvals.record.inserted": "درج‌شده توسط {actor}",
   "approvals.record.additional": "بازبینی بیشتر",
-  "approvals.record.addedNote": "تأییدکننده اضافه شد ({position, select, current_step {مرحله فعلی} other {مرحله بعدی}}).",
+  "approvals.record.addedNote":
+    "تأییدکننده اضافه شد ({position, select, current_step {مرحله فعلی} other {مرحله بعدی}}).",
   "approvals.record.reminded": "برای تأییدکنندگانی که هنوز در «{step}» تصمیم نگرفته‌اند یادآوری فرستاده شد.",
   "approvals.record.none": "جز فرستنده تأییدکننده واجد شرایطی نمانده است. تأیید درخواست خود ممنوع است.",
-  "approvals.record.noneAfter": "پس از ارسال مجدد جز فرستنده تأییدکننده واجد شرایطی نمانده است. تأیید درخواست خود ممنوع است.",
+  "approvals.record.noneAfter":
+    "پس از ارسال مجدد جز فرستنده تأییدکننده واجد شرایطی نمانده است. تأیید درخواست خود ممنوع است.",
   "approvals.route.level": "{step} (سطح {level})",
   "approvals.route.roles": "سرویس نقش‌های سازمان در دسترس نیست.",
   "approvals.route.inherited": "به‌ارث‌رسیده از بخش {department}",
@@ -180,11 +191,13 @@ export default {
   "approvals.route.exchange": "مرحله «{step}»: نرخ تبدیل مبلغ از {from} به ارز DoA یعنی {to} تنظیم نشده است.",
   "approvals.route.covered": "{step} (اختیار کافی DoA)",
   "approvals.route.manager": "{step} (مدیر سطح {level})",
-  "approvals.route.limit": "سقف تأیید {amount} {currency} ({covers, select, yes {کافی برای} other {کمتر از}} {required} {unit})",
+  "approvals.route.limit":
+    "سقف تأیید {amount} {currency} ({covers, select, yes {کافی برای} other {کمتر از}} {required} {unit})",
   "approvals.route.escalate": "سقف DoA تعیین نشده است. ارجاع به سطح بالاتر برای {required} {unit}",
   "approvals.route.authority": "{role} (اختیار DoA)",
   "approvals.route.roleCovers": "سقف نقش DoA به مبلغ {amount} {currency} برای {required} {unit} کافی است",
-  "approvals.route.compare": "مرحله «{step}»: نرخ ارز برای مقایسه {amount} {from} با سقف نقش‌های DoA به {currencies} موجود نیست.",
+  "approvals.route.compare":
+    "مرحله «{step}»: نرخ ارز برای مقایسه {amount} {from} با سقف نقش‌های DoA به {currencies} موجود نیست.",
   "approvals.route.noLimit": "در زنجیره هیچ تأییدکننده‌ای با سقف DoA حداقل {required} {unit} وجود ندارد.",
   "approvals.route.roleLimit": "سقف نقش {amount} {currency}",
   "approvals.route.noHolder": "در ارجاع بر اساس نقش DoA، دارنده نقش فعالی با سقف دست‌کم {required} {unit} یافت نشد.",
@@ -202,15 +215,18 @@ export default {
   "approvals.route.conflict": "مرحله «{step}»: {user} به دلیل {reason} کنار گذاشته شد.",
   "approvals.route.excluded": "دلیل حذف: {reason}",
   "approvals.route.skipped": "تأییدکننده همان فرستنده است (نادیده گرفته شد)",
-  "approvals.route.missing": "مرحله «{step}» تأییدکننده واجد شرایط ندارد. پیش از ارسال مدیر یا دارنده نقش را تعیین کنید یا قواعد مسیریابی الگو را به‌روز کنید.",
+  "approvals.route.missing":
+    "مرحله «{step}» تأییدکننده واجد شرایط ندارد. پیش از ارسال مدیر یا دارنده نقش را تعیین کنید یا قواعد مسیریابی الگو را به‌روز کنید.",
   "approvals.route.fallback": "مرحله «{step}» تأییدکننده مستقیم نداشت و از مسیر جایگزین استفاده شد.",
   "approvals.route.unresolved": "در مرحله «{step}» حتی در مسیر جایگزین تأییدکننده واجد شرایطی جز فرستنده یافت نشد.",
   "approvals.route.duplicate": "واجد شرایط تأیید خودکار: تأییدکننده در مرحله قبلی هم حضور دارد",
   "approvals.route.fallbackStep": "مسیر جایگزین تأیید",
   "approvals.route.rerouted": "همه مراحل تنظیم‌شده رد شدند و درخواست به تأییدکننده جایگزینی غیر از فرستنده ارجاع شد.",
   "approvals.route.fallbackApproval": "تأیید جایگزین",
-  "approvals.route.fallbackRequired": "از همه مراحل گذشته‌ایم و به تأییدکننده جایگزین نیاز است (تأیید درخواست خود ممنوع است).",
-  "approvals.route.self": "پس از تعیین زنجیره، جز فرستنده تأییدکننده واجد شرایطی نمانده است. تأیید درخواست خود ممنوع است.",
+  "approvals.route.fallbackRequired":
+    "از همه مراحل گذشته‌ایم و به تأییدکننده جایگزین نیاز است (تأیید درخواست خود ممنوع است).",
+  "approvals.route.self":
+    "پس از تعیین زنجیره، جز فرستنده تأییدکننده واجد شرایطی نمانده است. تأیید درخواست خود ممنوع است.",
   "approvals.summary.flow": "گردش کار: {name}",
   "approvals.summary.flowApproval": "تأیید گردش کار",
   "approvals.summary.total": "مجموع مبلغ تأییدشده توسط سرور: {amount}",
@@ -221,10 +237,12 @@ export default {
   "approvals.summary.duplicate": "مرحله دارای تأییدکننده تکراری به‌طور خودکار تأیید شد.",
   "approvals.summary.separation": "تأیید درخواست خود مسدود و تفکیک وظایف بررسی شد.",
   "approvals.summary.default": "تأیید",
-  "approvals.summary.description": "{requester} درخواست {template} «{title}» را فرستاد (وضعیت: {status}، مراحل تکمیل‌شده: {completed, number}/{count, number}{hasAmount, select, yes {، مجموع: {amount}} other {}}{waiting, select, yes {، در انتظار «{step}»} other {}}).",
+  "approvals.summary.description":
+    "{requester} درخواست {template} «{title}» را فرستاد (وضعیت: {status}، مراحل تکمیل‌شده: {completed, number}/{count, number}{hasAmount, select, yes {، مجموع: {amount}} other {}}{waiting, select, yes {، در انتظار «{step}»} other {}}).",
   "approvals.summary.confirm": "«{title}» بررسی شد. لطفاً تأیید کنید: {risk}",
   "approvals.summary.complete": "«{title}» بررسی شد. به نظر می‌رسد فیلدهای فرم و بررسی سیاست‌ها کامل باشند.",
-  "approvals.summary.notice": "دستیار می‌تواند خلاصه و یادآوری تهیه کند. تصمیم تأیید یا رد با خود فرد است مگر آنکه برای این الگو صراحتاً واگذار شده باشد.",
+  "approvals.summary.notice":
+    "دستیار می‌تواند خلاصه و یادآوری تهیه کند. تصمیم تأیید یا رد با خود فرد است مگر آنکه برای این الگو صراحتاً واگذار شده باشد.",
   "approvals.summary.status.pending": "در انتظار",
   "approvals.summary.status.returned": "برگشت داده شد",
   "approvals.summary.status.approved": "تأیید کرد",
@@ -235,7 +253,8 @@ export default {
   "approvals.notify.assigned": "نیازمند تأیید: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "رونوشت درخواست تأیید برای شما ارسال شد: {title}",
-  "approvals.notify.completed": "درخواست: {outcome, select, approved {تأیید شد} declined {رد شد} returned {بازگردانده شد} expired {منقضی شد} withdrawn {پس گرفته شد} other {رسیدگی شد}} · {title}",
+  "approvals.notify.completed":
+    "درخواست: {outcome, select, approved {تأیید شد} declined {رد شد} returned {بازگردانده شد} expired {منقضی شد} withdrawn {پس گرفته شد} other {رسیدگی شد}} · {title}",
   "approvals.notify.returned": "درخواست تأیید برای اصلاح بازگردانده شد: {title}",
-  "approvals.notify.reminder": "یادآوری: «{title}» ({step}) در انتظار تأیید شماست"
+  "approvals.notify.reminder": "یادآوری: «{title}» ({step}) در انتظار تأیید شماست",
 };

@@ -1,16 +1,30 @@
+import type {
+  PresentationBridge,
+  PresentationDeckState,
+  PresentationSlideInfo,
+} from "@open-workspace/client-core/editor/session";
 import {
-  CommandType, ICommandService, IUniverInstanceService, ThemeService, UniverInstanceType, type ICommandInfo, type IExecutionOptions, type Univer,
-} from "@univerjs/core";
-import { IRenderManagerService } from "@univerjs/engine-render";
+  PRESENTATION_OPERATIONS,
+  orderedPresentationOperations,
+  validatePresentationOperation,
+  type PresentableKind,
+  type PresentationViewOperation,
+} from "@open-workspace/core/call-presentation";
 import { CollaborationEvent } from "@univerjs-pro/collaboration";
 import { CollaborationSessionService, type CollaborationSession } from "@univerjs-pro/collaboration-client";
 import type { PdfDocumentModel } from "@univerjs-pro/pdfs";
-import type { ILiveShareOperation } from "@univerjs/protocol";
-import type { PresentationBridge, PresentationDeckState, PresentationSlideInfo } from "@open-workspace/client-core/editor/session";
 import {
-  PRESENTATION_OPERATIONS, orderedPresentationOperations, validatePresentationOperation,
-  type PresentableKind, type PresentationViewOperation,
-} from "@open-workspace/core/call-presentation";
+  CommandType,
+  ICommandService,
+  IUniverInstanceService,
+  ThemeService,
+  UniverInstanceType,
+  type ICommandInfo,
+  type IExecutionOptions,
+  type Univer,
+} from "@univerjs/core";
+import { IRenderManagerService } from "@univerjs/engine-render";
+import type { ILiveShareOperation } from "@univerjs/protocol";
 
 /*
  * Client-side bridge between a mounted Univer editor and a Meet call presentation (MA4; AGH-130 to AGH-135).
@@ -36,20 +50,28 @@ export interface OperationThrottle {
 export function createOperationThrottle(
   intervalMs: number,
   emit: (operation: PresentationViewOperation) => void,
-  clock: { now(): number; setTimeout(fn: () => void, ms: number): ReturnType<typeof setTimeout>; clearTimeout(id: ReturnType<typeof setTimeout>): void } = {
+  clock: {
+    now(): number;
+    setTimeout(fn: () => void, ms: number): ReturnType<typeof setTimeout>;
+    clearTimeout(id: ReturnType<typeof setTimeout>): void;
+  } = {
     now: Date.now,
     setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms),
     clearTimeout: (id) => globalThis.clearTimeout(id),
   },
 ): OperationThrottle {
   const wait = Math.max(0, intervalMs);
-  const entries = new Map<string, { lastSent: number; pending?: PresentationViewOperation; timer?: ReturnType<typeof setTimeout> }>();
+  const entries = new Map<
+    string,
+    { lastSent: number; pending?: PresentationViewOperation; timer?: ReturnType<typeof setTimeout> }
+  >();
 
   return {
     push(operation) {
       const now = clock.now();
       // An editor selection and a playback position replace one another, including pending trailing updates.
-      const key = operation.id === "slide.operation.presentation.go-to-slide" ? "slide.operation.set-active-slide" : operation.id;
+      const key =
+        operation.id === "slide.operation.presentation.go-to-slide" ? "slide.operation.set-active-slide" : operation.id;
       let entry = entries.get(key);
       if (!entry) {
         entry = { lastSent: now };
@@ -114,9 +136,12 @@ export function normalizeCapturedOperation(
       params = {
         unitId,
         subUnitId: p.subUnitId,
-        pointer: p.pointer === null ? null : (p.pointer && typeof p.pointer === "object"
-          ? { x: (p.pointer as Record<string, unknown>).x, y: (p.pointer as Record<string, unknown>).y }
-          : p.pointer),
+        pointer:
+          p.pointer === null
+            ? null
+            : p.pointer && typeof p.pointer === "object"
+              ? { x: (p.pointer as Record<string, unknown>).x, y: (p.pointer as Record<string, unknown>).y }
+              : p.pointer,
       };
       break;
     case "slide.operation.presentation.go-to-slide":
@@ -147,10 +172,17 @@ export function normalizeCapturedOperation(
       };
       break;
     case "sheet.operation.scroll-to-range": {
-      const range = p.range && typeof p.range === "object" ? p.range as Record<string, unknown> : undefined;
+      const range = p.range && typeof p.range === "object" ? (p.range as Record<string, unknown>) : undefined;
       params = {
         unitId,
-        range: range ? { startRow: range.startRow, startColumn: range.startColumn, endRow: range.endRow, endColumn: range.endColumn } : p.range,
+        range: range
+          ? {
+              startRow: range.startRow,
+              startColumn: range.startColumn,
+              endRow: range.endRow,
+              endColumn: range.endColumn,
+            }
+          : p.range,
         ...(p.forceTop !== undefined ? { forceTop: p.forceTop } : {}),
         ...(p.forceLeft !== undefined ? { forceLeft: p.forceLeft } : {}),
       };
@@ -189,16 +221,19 @@ export function shouldDetachFollower(
 ): boolean {
   if (options?.fromCollab) return false;
   if (command.id === "slides-ui.operation.set-pointer") return false;
-  const params = command.params && typeof command.params === "object" && !Array.isArray(command.params)
-    ? command.params as Record<string, unknown>
-    : undefined;
+  const params =
+    command.params && typeof command.params === "object" && !Array.isArray(command.params)
+      ? (command.params as Record<string, unknown>)
+      : undefined;
   const matchesUnit = !params?.unitId || params.unitId === unitId;
 
   if (command.type === CommandType.MUTATION) {
     return matchesUnit;
   }
   if (command.type === CommandType.COMMAND) {
-    if (/(?:add|update|delete|reply|solve|unsolve)[-.]?comment|thread-comment\.(?:command|mutation)\./i.test(command.id)) {
+    if (
+      /(?:add|update|delete|reply|solve|unsolve)[-.]?comment|thread-comment\.(?:command|mutation)\./i.test(command.id)
+    ) {
       return matchesUnit;
     }
     return false;
@@ -234,7 +269,11 @@ export function parseLiveShareOperations(
     const checked = validatePresentationOperation(kind, unitId, { id: entry.id, params });
     if (checked.ok) valid.push(checked.operation);
   }
-  return orderedPresentationOperations({ operations: Object.fromEntries(valid.map((op) => [op.id, op])), revision: 0, updatedAt: 0 });
+  return orderedPresentationOperations({
+    operations: Object.fromEntries(valid.map((op) => [op.id, op])),
+    revision: 0,
+    updatedAt: 0,
+  });
 }
 
 interface SlidePageLike {
@@ -274,10 +313,14 @@ export async function createPresentationBridge(
   let collabSession: CollaborationSession | undefined;
   const sessionReady: Promise<CollaborationSession | undefined> = (() => {
     try {
-      return injector.get(CollaborationSessionService).requireSession(unitId).then((session) => {
-        collabSession = session;
-        return session;
-      }).catch(() => undefined);
+      return injector
+        .get(CollaborationSessionService)
+        .requireSession(unitId)
+        .then((session) => {
+          collabSession = session;
+          return session;
+        })
+        .catch(() => undefined);
     } catch {
       return Promise.resolve(undefined);
     }
@@ -307,7 +350,7 @@ export async function createPresentationBridge(
     const model = instanceService.getUnit<PdfDocumentModel>(unitId, UniverInstanceType.UNIVER_PDF);
     const pages = model?.getMaterializedDocument().pages;
     if (!pages?.length) return;
-    const index = pages.findIndex(page => page.id === pageId);
+    const index = pages.findIndex((page) => page.id === pageId);
     if (index < 0) return;
     const zoom = pdfRuntime.getState(unitId)?.ephemeral.viewport?.zoom;
     let total = 0;
@@ -338,12 +381,14 @@ export async function createPresentationBridge(
         const render = injector.get(IRenderManagerService).getRenderUnitById(unitId);
         const viewport = render?.scene.getViewport("viewMain");
         if (viewport) {
-          unsub = viewport.onScrollAfter$.subscribeEvent((param: { viewportScrollX?: number; viewportScrollY?: number }) => {
-            if (isSuppressed()) return;
-            const x = Math.max(0, Math.round(param.viewportScrollX ?? viewport.viewportScrollX ?? 0));
-            const y = Math.max(0, Math.round(param.viewportScrollY ?? viewport.viewportScrollY ?? 0));
-            onScroll(x, y);
-          });
+          unsub = viewport.onScrollAfter$.subscribeEvent(
+            (param: { viewportScrollX?: number; viewportScrollY?: number }) => {
+              if (isSuppressed()) return;
+              const x = Math.max(0, Math.round(param.viewportScrollX ?? viewport.viewportScrollX ?? 0));
+              const y = Math.max(0, Math.round(param.viewportScrollY ?? viewport.viewportScrollY ?? 0));
+              onScroll(x, y);
+            },
+          );
           return;
         }
       } catch {
@@ -374,9 +419,11 @@ export async function createPresentationBridge(
   }
 
   const readDeckState = (): PresentationDeckState => {
-    const model = instanceService.getUnit(unitId, UniverInstanceType.UNIVER_SLIDE) as unknown as SlideModelLike | undefined;
+    const model = instanceService.getUnit(unitId, UniverInstanceType.UNIVER_SLIDE) as unknown as
+      | SlideModelLike
+      | undefined;
     const playing = Boolean(player?.getSnapshot().active);
-    const pages = (model?.pageManager?.getSlides() ?? []).filter(page => !playing || !page.getData().skipped);
+    const pages = (model?.pageManager?.getSlides() ?? []).filter((page) => !playing || !page.getData().skipped);
     const activeId = model?.pageManager?.getActiveSlide()?.getId();
     const slides: PresentationSlideInfo[] = pages.map((page, index) => {
       const data = page.getData();
@@ -446,37 +493,50 @@ export async function createPresentationBridge(
       // Capture that state once, including native clicks, keyboard navigation and Escape.
       let disposed = false;
       let previous = player?.getSnapshot();
-      const playSub = player?.state$.subscribe(state => {
+      const playSub = player?.state$.subscribe((state) => {
         const changed = previous?.active !== state.active || previous?.currentSlideId !== state.currentSlideId;
         previous = state;
         if (!changed || applying) return;
         for (const op of bridge.currentView()) throttle.push(op);
       });
-      const commandSub = commandService.onCommandExecuted((command: Readonly<ICommandInfo>, options?: IExecutionOptions) => {
-        if (options?.fromCollab || applying > 0 || command.type !== CommandType.OPERATION) return;
-        if (player && (command.id === "slide.operation.presentation.go-to-slide" || command.id === "slide.operation.set-active-slide")) {
-          if (command.id === "slide.operation.set-active-slide") queueMicrotask(() => {
-            if (!disposed && !player.getSnapshot().active && !applying) {
-              for (const op of bridge.currentView()) throttle.push(op);
-            }
-          });
-          return;
-        }
-        const op = normalizeCapturedOperation(kind, unitId, command.id, command.params);
-        if (op) throttle.push(op);
-      });
-      const stopDoc = kind === "doc" || kind === "smartdoc"
-        ? watchDocScroll((scrollX, scrollY) => {
-          const op = normalizeCapturedOperation(kind, unitId, "doc.operation.set-scroll", { unitId, scrollX, scrollY });
+      const commandSub = commandService.onCommandExecuted(
+        (command: Readonly<ICommandInfo>, options?: IExecutionOptions) => {
+          if (options?.fromCollab || applying > 0 || command.type !== CommandType.OPERATION) return;
+          if (
+            player &&
+            (command.id === "slide.operation.presentation.go-to-slide" ||
+              command.id === "slide.operation.set-active-slide")
+          ) {
+            if (command.id === "slide.operation.set-active-slide")
+              queueMicrotask(() => {
+                if (!disposed && !player.getSnapshot().active && !applying) {
+                  for (const op of bridge.currentView()) throttle.push(op);
+                }
+              });
+            return;
+          }
+          const op = normalizeCapturedOperation(kind, unitId, command.id, command.params);
           if (op) throttle.push(op);
-        })
-        : undefined;
-      const stopPdf = kind === "pdf"
-        ? watchPdfPage((pageId) => {
-          const op = normalizeCapturedOperation(kind, unitId, "pdf.operation.set-page", { unitId, pageId });
-          if (op) throttle.push(op);
-        })
-        : undefined;
+        },
+      );
+      const stopDoc =
+        kind === "doc" || kind === "smartdoc"
+          ? watchDocScroll((scrollX, scrollY) => {
+              const op = normalizeCapturedOperation(kind, unitId, "doc.operation.set-scroll", {
+                unitId,
+                scrollX,
+                scrollY,
+              });
+              if (op) throttle.push(op);
+            })
+          : undefined;
+      const stopPdf =
+        kind === "pdf"
+          ? watchPdfPage((pageId) => {
+              const op = normalizeCapturedOperation(kind, unitId, "pdf.operation.set-page", { unitId, pageId });
+              if (op) throttle.push(op);
+            })
+          : undefined;
       return () => {
         commandSub.dispose();
         stopDoc?.();
@@ -517,10 +577,12 @@ export async function createPresentationBridge(
         viewerInteracted = false;
         listener();
       };
-      const commandSub = commandService.onCommandExecuted((command: Readonly<ICommandInfo>, options?: IExecutionOptions) => {
-        if (options?.fromCollab || applying > 0) return;
-        if (shouldDetachFollower(kind, unitId, command, options)) navigate();
-      });
+      const commandSub = commandService.onCommandExecuted(
+        (command: Readonly<ICommandInfo>, options?: IExecutionOptions) => {
+          if (options?.fromCollab || applying > 0) return;
+          if (shouldDetachFollower(kind, unitId, command, options)) navigate();
+        },
+      );
       const stopDoc = kind === "doc" || kind === "smartdoc" ? watchDocScroll(navigate) : undefined;
       const stopPdf = kind === "pdf" ? watchPdfPage(navigate) : undefined;
       const onViewerScroll = (event: Event) => {
@@ -540,12 +602,16 @@ export async function createPresentationBridge(
       if (kind === "slide") {
         const activeId = readDeckState().activeId;
         if (activeId) {
-          ops.push(player?.getSnapshot().active
-            ? { id: "slide.operation.presentation.go-to-slide", params: { slideId: activeId } }
-            : { id: "slide.operation.set-active-slide", params: { unitId, subUnitId: activeId } });
+          ops.push(
+            player?.getSnapshot().active
+              ? { id: "slide.operation.presentation.go-to-slide", params: { slideId: activeId } }
+              : { id: "slide.operation.set-active-slide", params: { unitId, subUnitId: activeId } },
+          );
         }
       } else if (kind === "sheet") {
-        const workbook = instanceService.getUnit(unitId, UniverInstanceType.UNIVER_SHEET) as unknown as WorkbookLike | undefined;
+        const workbook = instanceService.getUnit(unitId, UniverInstanceType.UNIVER_SHEET) as unknown as
+          | WorkbookLike
+          | undefined;
         const sheetId = workbook?.getActiveSheet?.()?.getSheetId();
         if (sheetId) {
           ops.push({ id: "sheet.operation.set-worksheet-active", params: { unitId, subUnitId: sheetId } });
@@ -558,51 +624,57 @@ export async function createPresentationBridge(
       }
       return ops;
     },
-    ...(player ? {
-      deck: {
-        Preview: role === "presenter" ? playback?.Preview : undefined,
-        play: () => player.start({ unitId }),
-        stop: () => player.stop(),
-        state: readDeckState,
-        subscribe(listener) {
-          const playSub = player.state$.subscribe(() => listener(readDeckState()));
-          // The playback canvas is separate from the editor. Invalidate it locally
-          // without selecting the slide again or publishing a navigation operation.
-          const themeSub = injector.get(ThemeService).darkMode$.subscribe(() => {
-            if (!player.getSnapshot().active) return;
-            for (const render of injector.get(IRenderManagerService).getRenderAll().values()) {
-              render.scene.makeDirty(true);
-            }
-          });
-          const sub = commandService.onCommandExecuted((command: Readonly<ICommandInfo>) => {
-            if (
-              command.id === "slide.operation.set-active-slide"
-              || command.id.startsWith("slide.mutation.")
-              || command.id.startsWith("slide.command.")
-            ) {
-              listener(readDeckState());
-            }
-          });
-          return () => { themeSub.unsubscribe(); playSub.unsubscribe(); sub.dispose(); };
-        },
-        async goTo(slideId: string) {
-          if (player.getSnapshot().active) player.goToSlide(slideId);
-          else if (commandService.hasCommand("slide.operation.set-active-slide")) {
-            await commandService.executeCommand("slide.operation.set-active-slide", { unitId, subUnitId: slideId });
-          }
-        },
-        async next() {
-          const { slides, activeIndex } = readDeckState();
-          const target = slides[activeIndex + 1];
-          if (target) await bridge.deck!.goTo(target.id);
-        },
-        async previous() {
-          const { slides, activeIndex } = readDeckState();
-          const target = slides[activeIndex - 1];
-          if (target) await bridge.deck!.goTo(target.id);
-        },
-      },
-    } : {}),
+    ...(player
+      ? {
+          deck: {
+            Preview: role === "presenter" ? playback?.Preview : undefined,
+            play: () => player.start({ unitId }),
+            stop: () => player.stop(),
+            state: readDeckState,
+            subscribe(listener) {
+              const playSub = player.state$.subscribe(() => listener(readDeckState()));
+              // The playback canvas is separate from the editor. Invalidate it locally
+              // without selecting the slide again or publishing a navigation operation.
+              const themeSub = injector.get(ThemeService).darkMode$.subscribe(() => {
+                if (!player.getSnapshot().active) return;
+                for (const render of injector.get(IRenderManagerService).getRenderAll().values()) {
+                  render.scene.makeDirty(true);
+                }
+              });
+              const sub = commandService.onCommandExecuted((command: Readonly<ICommandInfo>) => {
+                if (
+                  command.id === "slide.operation.set-active-slide" ||
+                  command.id.startsWith("slide.mutation.") ||
+                  command.id.startsWith("slide.command.")
+                ) {
+                  listener(readDeckState());
+                }
+              });
+              return () => {
+                themeSub.unsubscribe();
+                playSub.unsubscribe();
+                sub.dispose();
+              };
+            },
+            async goTo(slideId: string) {
+              if (player.getSnapshot().active) player.goToSlide(slideId);
+              else if (commandService.hasCommand("slide.operation.set-active-slide")) {
+                await commandService.executeCommand("slide.operation.set-active-slide", { unitId, subUnitId: slideId });
+              }
+            },
+            async next() {
+              const { slides, activeIndex } = readDeckState();
+              const target = slides[activeIndex + 1];
+              if (target) await bridge.deck!.goTo(target.id);
+            },
+            async previous() {
+              const { slides, activeIndex } = readDeckState();
+              const target = slides[activeIndex - 1];
+              if (target) await bridge.deck!.goTo(target.id);
+            },
+          },
+        }
+      : {}),
   };
 
   return bridge;

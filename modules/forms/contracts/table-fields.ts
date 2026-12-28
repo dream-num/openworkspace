@@ -18,9 +18,12 @@ export interface FormTableSchema {
 /** Only offer fields the response writer can fill without converting the column. */
 export function questionTypesForField(field: Pick<FormTableField, "type" | "options">): FormQuestionType[] {
   switch (field.type) {
-    case "text": return ["short_answer", "paragraph"];
-    case "singleSelect": return field.options?.length ? ["multiple_choice", "dropdown"] : [];
-    case "multiSelect": return field.options?.length ? ["checkboxes"] : [];
+    case "text":
+      return ["short_answer", "paragraph"];
+    case "singleSelect":
+      return field.options?.length ? ["multiple_choice", "dropdown"] : [];
+    case "multiSelect":
+      return field.options?.length ? ["checkboxes"] : [];
     case "number":
     case "date":
     case "currency":

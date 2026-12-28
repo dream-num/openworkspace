@@ -21,13 +21,21 @@ export interface MeetingWords {
 }
 
 export const englishMeetingWords: MeetingWords = {
-  instructions: "Use the calendar description as the meeting goal. Write a short private preparation brief in the language of the goal. State the outcome, give a proposed agenda that fits the scheduled time, list preparation questions and decisions needed. Distinguish proposed items from facts. Use only the supplied details and never claim you read attached files.",
-  brief: "Meeting brief", source: "Calendar", followup: "Meeting follow-up",
-  saveAgenda: "Save this private agenda to your Drive?", longAgenda: "Review the complete draft in the agenda step of this run. Approve to save it in your private Drive.",
-  reserve: "Reserve the following private calendar block for these meeting actions?", longActions: "Review all actions with this date in the minutes step of this run.",
+  instructions:
+    "Use the calendar description as the meeting goal. Write a short private preparation brief in the language of the goal. State the outcome, give a proposed agenda that fits the scheduled time, list preparation questions and decisions needed. Distinguish proposed items from facts. Use only the supplied details and never claim you read attached files.",
+  brief: "Meeting brief",
+  source: "Calendar",
+  followup: "Meeting follow-up",
+  saveAgenda: "Save this private agenda to your Drive?",
+  longAgenda: "Review the complete draft in the agenda step of this run. Approve to save it in your private Drive.",
+  reserve: "Reserve the following private calendar block for these meeting actions?",
+  longActions: "Review all actions with this date in the minutes step of this run.",
   noOpening: "No free working-hour slot was found. Choose another date in Calendar, then acknowledge this action here.",
-  timeChanged: "The reviewed slot is no longer available. Choose another time in Calendar, then acknowledge this action here.",
-  onlyYou: "Only you will be on the event.", saveDraft: "Save a draft with no recipients in this mailbox?", subject: "Subject",
+  timeChanged:
+    "The reviewed slot is no longer available. Choose another time in Calendar, then acknowledge this action here.",
+  onlyYou: "Only you will be on the event.",
+  saveDraft: "Save a draft with no recipients in this mailbox?",
+  subject: "Subject",
   longDraft: "Review the decisions and actions in the minutes step of this run. The draft contains their full text.",
   reportLink: "Paste the reviewed version link from the employee’s task or the Share a report dialog.",
   reportSender: "The internal address assigned to the organization agent.",

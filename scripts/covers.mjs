@@ -7,8 +7,8 @@
 //   pnpm covers --download force downloading chrome-headless-shell into .data/render-browser even if system Chrome is present
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
-import { createServer } from "node:net";
 import { createRequire } from "node:module";
+import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,7 +33,9 @@ async function loadRenderRuntime(root) {
       const req = createRequire(base);
       const mod = req("@univer-cli/univer-render-runtime");
       if (mod?.resolveUniverRenderBrowser) return mod;
-    } catch { /* try next */ }
+    } catch {
+      /* try next */
+    }
   }
   return undefined;
 }
@@ -65,9 +67,18 @@ export function shouldStartCoversCompanion({ args = {}, env = {}, envFile = {}, 
   if (args.minimal || args.noCovers) return false;
   if (defined("WORKSPACE_LOCAL_COMPANIONS")?.toLowerCase() === "off") return false;
   if (defined("WORKSPACE_COVERS_URL")) return false;
-  const roles = defined("WORKSPACE_ROLES")?.split(",").map((r) => r.trim()).filter(Boolean);
+  const roles = defined("WORKSPACE_ROLES")
+    ?.split(",")
+    .map((r) => r.trim())
+    .filter(Boolean);
   if (roles?.length && !roles.includes("api") && !roles.includes("worker")) return false;
-  if (selectedFeatures && !selectedFeatures.has("office") && !selectedFeatures.has("drive") && !selectedFeatures.has("forms")) return false;
+  if (
+    selectedFeatures &&
+    !selectedFeatures.has("office") &&
+    !selectedFeatures.has("drive") &&
+    !selectedFeatures.has("forms")
+  )
+    return false;
   return true;
 }
 
@@ -75,8 +86,12 @@ export function shouldStartCoversCompanion({ args = {}, env = {}, envFile = {}, 
 export function ensureCoversServiceInstalled(root, { quiet = false } = {}) {
   const serviceDir = join(root, "services", "covers");
   if (!existsSync(join(serviceDir, "package.json"))) return false;
-  if (existsSync(join(serviceDir, "node_modules", "@open-workspace", "forms-contracts")) &&
-      existsSync(join(serviceDir, "node_modules", "@napi-rs", "canvas")) && existsSync(join(serviceDir, "node_modules", "pdfjs-dist")) && existsSync(join(serviceDir, "node_modules", "@univer-cli", "unit-screenshot"))) {
+  if (
+    existsSync(join(serviceDir, "node_modules", "@open-workspace", "forms-contracts")) &&
+    existsSync(join(serviceDir, "node_modules", "@napi-rs", "canvas")) &&
+    existsSync(join(serviceDir, "node_modules", "pdfjs-dist")) &&
+    existsSync(join(serviceDir, "node_modules", "@univer-cli", "unit-screenshot"))
+  ) {
     return true;
   }
   if (!quiet) console.log("Installing covers service dependencies (services/covers)...");
@@ -98,7 +113,9 @@ async function waitForCoversReady(url, child, timeoutMs = COVERS_READY_TIMEOUT_M
     try {
       const response = await fetch(`${url}/health/live`, { signal: AbortSignal.timeout(1000) });
       if (response.ok) return true;
-    } catch { /* retry until listening */ }
+    } catch {
+      /* retry until listening */
+    }
     await new Promise((r) => setTimeout(r, 200));
   }
   return false;
@@ -133,7 +150,8 @@ export async function startLocalCoversCompanion({
   autoInstallBrowser = true,
   log = (line) => console.log(line),
 } = {}) {
-  const pageRoot = env.WORKSPACE_RENDER_PAGE?.trim() || envFile.WORKSPACE_RENDER_PAGE?.trim() || resolve(root, "dist-render");
+  const pageRoot =
+    env.WORKSPACE_RENDER_PAGE?.trim() || envFile.WORKSPACE_RENDER_PAGE?.trim() || resolve(root, "dist-render");
   const pageReady = existsSync(join(pageRoot, "index.html"));
   if (!ensureCoversServiceInstalled(root, { quiet: true })) {
     log('File covers: could not install services/covers dependencies. Run "pnpm covers" to retry.');
@@ -165,7 +183,7 @@ export async function startLocalCoversCompanion({
 
   const child = spawnCoversProcess({ root, port, env: browserEnv, pageRoot });
   children.push(child);
-  if (!await waitForCoversReady(url, child)) {
+  if (!(await waitForCoversReady(url, child))) {
     stop();
     log('File covers: local cover service did not start. Run "pnpm covers" to diagnose.');
     return { managed: false, ready: false, env: {}, children: [], stop() {} };
@@ -189,7 +207,9 @@ export async function startLocalCoversCompanion({
       if (!stopped) log("File covers: browser ready for Office previews.");
     } catch (error) {
       if (!stopped) {
-        log(`File covers: background browser setup skipped (${error instanceof Error ? error.message : String(error)}). Run "pnpm covers" when online, or set UNIVER_RENDER_BROWSER.`);
+        log(
+          `File covers: background browser setup skipped (${error instanceof Error ? error.message : String(error)}). Run "pnpm covers" when online, or set UNIVER_RENDER_BROWSER.`,
+        );
       }
     }
   })();
@@ -207,14 +227,16 @@ async function cli() {
   const browserEnv = coversBrowserEnv(root, process.env);
 
   if (command === "help" || args.includes("--help") || args.includes("-h")) {
-    console.log([
-      "Usage: pnpm covers [install|status] [--download]",
-      "",
-      "  install (default)  Install services/covers deps, build dist-render if missing, and ensure a Chromium browser",
-      "                     (reuses local Chrome/Chromium/Edge, or downloads chrome-headless-shell into .data/render-browser)",
-      "  status             Check browser, render page, and covers service readiness",
-      "  --download         Always download chrome-headless-shell into .data/render-browser even if system Chrome exists",
-    ].join("\n"));
+    console.log(
+      [
+        "Usage: pnpm covers [install|status] [--download]",
+        "",
+        "  install (default)  Install services/covers deps, build dist-render if missing, and ensure a Chromium browser",
+        "                     (reuses local Chrome/Chromium/Edge, or downloads chrome-headless-shell into .data/render-browser)",
+        "  status             Check browser, render page, and covers service readiness",
+        "  --download         Always download chrome-headless-shell into .data/render-browser even if system Chrome exists",
+      ].join("\n"),
+    );
     return;
   }
 
@@ -222,10 +244,14 @@ async function cli() {
     const pageReady = existsSync(join(pageRoot, "index.html"));
     const depsReady = existsSync(join(root, "services", "covers", "node_modules", "pdfjs-dist"));
     const runtime = await loadRenderRuntime(root);
-    const browser = runtime ? await runtime.resolveUniverRenderBrowser({ env: browserEnv }).catch(() => ({ status: "missing" })) : { status: "missing" };
+    const browser = runtime
+      ? await runtime.resolveUniverRenderBrowser({ env: browserEnv }).catch(() => ({ status: "missing" }))
+      : { status: "missing" };
     console.log(`Render page:    ${pageReady ? `ready (${pageRoot})` : `missing (run "pnpm build:render")`}`);
     console.log(`Covers service: ${depsReady ? "installed" : `not installed (run "pnpm covers")`}`);
-    console.log(`Browser:        ${browser.status === "found" ? `${browser.executablePath} (${browser.source})` : `missing (run "pnpm covers")`}`);
+    console.log(
+      `Browser:        ${browser.status === "found" ? `${browser.executablePath} (${browser.source})` : `missing (run "pnpm covers")`}`,
+    );
     if (!pageReady || !depsReady || browser.status !== "found") process.exitCode = 1;
     return;
   }
@@ -272,7 +298,11 @@ async function cli() {
   if (!existsSync(join(pageRoot, "index.html"))) {
     console.log("Building render page (pnpm build:render)...");
 
-    const built = spawnSync("pnpm", ["build:render"], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
+    const built = spawnSync("pnpm", ["build:render"], {
+      cwd: root,
+      stdio: "inherit",
+      shell: process.platform === "win32",
+    });
     if (built.status !== 0) process.exit(built.status ?? 1);
   }
 

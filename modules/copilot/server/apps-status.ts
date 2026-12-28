@@ -37,67 +37,77 @@ export function createAppsStatus(options: {
 }): Capability[] {
   const { registry, models, configuration, connectors } = options;
 
-  const define = <Input>(definition: CapabilityDefinition, run: Capability<Input>["run"]) => ({ definition, run }) as Capability;
+  const define = <Input>(definition: CapabilityDefinition, run: Capability<Input>["run"]) =>
+    ({ definition, run }) as Capability;
 
   return [
-    define<Record<string, never>>({
-      ...base,
-      id: "copilot.apps.status",
-      acts: [{ act: "read", resource: "copilot.context" }],
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      channels: all,
-      requires: { scopes: ["read"] },
-      description: "Inspects which installed workspace applications and CRM or code connectors are connected to Copilot for the caller, together with the organization's private AI data-protection and model-routing posture.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {},
-      },
-      output: {
-        type: "object",
-        required: ["workspace", "apps", "connectors", "privateAi"],
-        properties: {
-          workspace: { type: "string" },
-          apps: {
-            type: "array",
-            items: {
-              type: "object",
-              required: ["id", "name", "connected", "capabilitiesCount"],
-              properties: {
-                id: { type: "string" },
-                name: { type: "string" },
-                connected: { type: "boolean" },
-                capabilitiesCount: { type: "integer" },
+    define<Record<string, never>>(
+      {
+        ...base,
+        id: "copilot.apps.status",
+        acts: [{ act: "read", resource: "copilot.context" }],
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        channels: all,
+        requires: { scopes: ["read"] },
+        description:
+          "Inspects which installed workspace applications and CRM or code connectors are connected to Copilot for the caller, together with the organization's private AI data-protection and model-routing posture.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {},
+        },
+        output: {
+          type: "object",
+          required: ["workspace", "apps", "connectors", "privateAi"],
+          properties: {
+            workspace: { type: "string" },
+            apps: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["id", "name", "connected", "capabilitiesCount"],
+                properties: {
+                  id: { type: "string" },
+                  name: { type: "string" },
+                  connected: { type: "boolean" },
+                  capabilitiesCount: { type: "integer" },
+                },
               },
             },
-          },
-          connectors: {
-            type: "object",
-            required: ["crm", "code"],
-            properties: {
-              crm: { type: "integer" },
-              code: { type: "integer" },
-              search: { type: "integer" },
-              total: { type: "integer" },
+            connectors: {
+              type: "object",
+              required: ["crm", "code"],
+              properties: {
+                crm: { type: "integer" },
+                code: { type: "integer" },
+                search: { type: "integer" },
+                total: { type: "integer" },
+              },
             },
-          },
-          privateAi: {
-            type: "object",
-            required: ["chatState", "privateDataKinds", "privateConnections", "allowedModelsRestricted", "orgIsolationEnforced"],
-            properties: {
-              chatState: { type: "string" },
-              chatReason: { type: "string" },
-              privateDataKinds: { type: "array", items: { type: "string" } },
-              privateConnections: { type: "integer" },
-              allowedModelsRestricted: { type: "boolean" },
-              orgIsolationEnforced: { type: "boolean" },
+            privateAi: {
+              type: "object",
+              required: [
+                "chatState",
+                "privateDataKinds",
+                "privateConnections",
+                "allowedModelsRestricted",
+                "orgIsolationEnforced",
+              ],
+              properties: {
+                chatState: { type: "string" },
+                chatReason: { type: "string" },
+                privateDataKinds: { type: "array", items: { type: "string" } },
+                privateConnections: { type: "integer" },
+                allowedModelsRestricted: { type: "boolean" },
+                orgIsolationEnforced: { type: "boolean" },
+              },
             },
           },
         },
       },
-    }, async (_input, context): Promise<WorkspaceAppsStatusView> => {
+      async (_input, context): Promise<WorkspaceAppsStatusView> => {
         const catalog = await registry.catalog(context);
         const counts = new Map<string, number>();
         for (const entry of catalog) {
@@ -120,13 +130,17 @@ export function createAppsStatus(options: {
 
         const chatAvail = await models.available(CHAT_USE, context);
         const at = placesOf(context.workspace, context.actor.id);
-        const privateDataKinds = (await configuration.value<string[]>("models.policy.privateData", at).catch(() => undefined)) ?? [];
-        const allowedModels = (await configuration.value<string[]>("models.policy.allowedModels", at).catch(() => undefined)) ?? [];
+        const privateDataKinds =
+          (await configuration.value<string[]>("models.policy.privateData", at).catch(() => undefined)) ?? [];
+        const allowedModels =
+          (await configuration.value<string[]>("models.policy.allowedModels", at).catch(() => undefined)) ?? [];
 
         let privateConnections = 0;
         if (context.scopes.includes("admin")) {
-          const conns = await registry.execute("models.connection.list", {}, context).catch(() => undefined) as
-            { private?: boolean }[] | { connections?: { private?: boolean }[] } | undefined;
+          const conns = (await registry.execute("models.connection.list", {}, context).catch(() => undefined)) as
+            | { private?: boolean }[]
+            | { connections?: { private?: boolean }[] }
+            | undefined;
           const list = Array.isArray(conns) ? conns : (conns?.connections ?? []);
           privateConnections = list.filter((c) => c.private).length;
         }
@@ -144,6 +158,7 @@ export function createAppsStatus(options: {
             orgIsolationEnforced: true,
           },
         };
-    }),
+      },
+    ),
   ];
 }

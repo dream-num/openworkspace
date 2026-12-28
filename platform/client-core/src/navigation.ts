@@ -43,7 +43,8 @@ export type NavigationArrangement = readonly string[];
 export const NAVIGATION_SEPARATOR = "separator";
 
 /** The platform's own arrangement: the entries in the order the place offers them, in one group. */
-export const ownNavigation = (entries: readonly NavigationEntry[]): NavigationArrangement => entries.map((entry) => entry.id);
+export const ownNavigation = (entries: readonly NavigationEntry[]): NavigationArrangement =>
+  entries.map((entry) => entry.id);
 
 export interface PlacedNavigation<E> {
   /** The entries in the arrangement's order, with the separators where it puts them. */
@@ -56,17 +57,26 @@ export interface PlacedNavigation<E> {
  * Puts a place's entries where an arrangement says. An id the place does not offer is left out and reported, and so is
  * a second mention of one; separators stand exactly where the arrangement puts them, so that a pack decides its groups.
  */
-export function placeNavigation<E extends NavigationEntry>(arrangement: NavigationArrangement, entries: readonly E[]): PlacedNavigation<E> {
+export function placeNavigation<E extends NavigationEntry>(
+  arrangement: NavigationArrangement,
+  entries: readonly E[],
+): PlacedNavigation<E> {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const placed = new Set<string>();
   const problems: string[] = [];
   const out: (E | typeof NAVIGATION_SEPARATOR)[] = [];
   for (const id of arrangement) {
-    if (id === NAVIGATION_SEPARATOR) { out.push(NAVIGATION_SEPARATOR); continue; }
+    if (id === NAVIGATION_SEPARATOR) {
+      out.push(NAVIGATION_SEPARATOR);
+      continue;
+    }
     const entry = byId.get(id);
     if (!entry) problems.push(`no entry "${id}"`);
     else if (placed.has(id)) problems.push(`"${id}" is placed more than once; the first is kept`);
-    else { placed.add(id); out.push(entry); }
+    else {
+      placed.add(id);
+      out.push(entry);
+    }
   }
   return { entries: out, problems };
 }
@@ -78,7 +88,10 @@ const reported = new Set<string>();
  * A place's entries as the installed pack arranges them, or in the platform's own order without a pack or an answer.
  * What the pack names that the place does not offer is left out, with a warning in the console.
  */
-export function arrangeNavigation<E extends NavigationEntry>(place: NavigationPlace, entries: readonly E[]): (E | typeof NAVIGATION_SEPARATOR)[] {
+export function arrangeNavigation<E extends NavigationEntry>(
+  place: NavigationPlace,
+  entries: readonly E[],
+): (E | typeof NAVIGATION_SEPARATOR)[] {
   const pack = currentPack();
   const own = ownNavigation(entries);
   const chosen = pack?.arrange?.navigation?.(place, entries, own) ?? own;

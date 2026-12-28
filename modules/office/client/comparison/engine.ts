@@ -1,27 +1,38 @@
+import { BasesUnitComparisonAdapter } from "@univerjs-pro/bases-history";
+import type { IBoardData } from "@univerjs-pro/boards";
+import { BoardsUnitComparisonAdapter } from "@univerjs-pro/boards-history";
+import { DocsUnitComparisonAdapter } from "@univerjs-pro/docs-history";
+import {
+  createUnitComparisonEngine,
+  UnitComparisonDetailLevel,
+  UnitComparisonFidelity,
+  type IPreparedUnitComparison,
+  type IUnitComparisonItem,
+  type IUnitComparisonProductContext,
+  type IUnitComparisonResult,
+} from "@univerjs-pro/edit-history";
+import { SheetsUnitComparisonAdapter } from "@univerjs-pro/sheets-history";
+import { SlidesUnitComparisonAdapter } from "@univerjs-pro/slides-history";
 // Adapted from dream-num/univer-workspace a4e6419, integrations/univer/unit-comparison.ts
 // (Apache-2.0). Both inputs are already permission-checked and decoded by their owner.
 import { generateRandomId, UniverInstanceType } from "@univerjs/core";
-import type { IBoardData } from "@univerjs-pro/boards";
-import { BasesUnitComparisonAdapter } from "@univerjs-pro/bases-history";
-import { BoardsUnitComparisonAdapter } from "@univerjs-pro/boards-history";
-import { DocsUnitComparisonAdapter } from "@univerjs-pro/docs-history";
-import { SheetsUnitComparisonAdapter } from "@univerjs-pro/sheets-history";
-import { SlidesUnitComparisonAdapter } from "@univerjs-pro/slides-history";
-import {
-  createUnitComparisonEngine, UnitComparisonDetailLevel, UnitComparisonFidelity,
-  type IPreparedUnitComparison, type IUnitComparisonItem, type IUnitComparisonProductContext, type IUnitComparisonResult,
-} from "@univerjs-pro/edit-history";
 import type { UnitComparisonViewerValue } from "./viewer";
 
 const comparisonEngine = createUnitComparisonEngine([
-  new DocsUnitComparisonAdapter(), new SheetsUnitComparisonAdapter(), new SlidesUnitComparisonAdapter(),
-  new BasesUnitComparisonAdapter(), new BoardsUnitComparisonAdapter(),
+  new DocsUnitComparisonAdapter(),
+  new SheetsUnitComparisonAdapter(),
+  new SlidesUnitComparisonAdapter(),
+  new BasesUnitComparisonAdapter(),
+  new BoardsUnitComparisonAdapter(),
 ]);
 
 const types = {
-  doc: UniverInstanceType.UNIVER_DOC, smartdoc: UniverInstanceType.UNIVER_DOC,
-  sheet: UniverInstanceType.UNIVER_SHEET, slide: UniverInstanceType.UNIVER_SLIDE,
-  board: UniverInstanceType.UNIVER_BOARD, base: UniverInstanceType.UNIVER_BASE,
+  doc: UniverInstanceType.UNIVER_DOC,
+  smartdoc: UniverInstanceType.UNIVER_DOC,
+  sheet: UniverInstanceType.UNIVER_SHEET,
+  slide: UniverInstanceType.UNIVER_SLIDE,
+  board: UniverInstanceType.UNIVER_BOARD,
+  base: UniverInstanceType.UNIVER_BASE,
 } as const;
 
 export interface ComparisonInput {
@@ -42,9 +53,15 @@ export function compareUnits({ fileId, kind, name, left, right, history }: Compa
   const type = comparisonType(kind);
   if (!type || !left.unitData || !right.unitData) throw new Error("Invalid comparison input");
   const prepared = comparisonEngine.prepare({
-    comparisonId: generateRandomId(20), unitId: fileId, unitName: name, type,
+    comparisonId: generateRandomId(20),
+    unitId: fileId,
+    unitName: name,
+    type,
     fidelity: history ? UnitComparisonFidelity.HISTORY : UnitComparisonFidelity.SNAPSHOT,
-    stale: false, leftData: left.unitData, rightData: right.unitData, ...history,
+    stale: false,
+    leftData: left.unitData,
+    rightData: right.unitData,
+    ...history,
   });
   const result = completeComparisonResult(prepared);
   if (type === UniverInstanceType.UNIVER_BOARD) {
@@ -62,17 +79,22 @@ function boardLabel(data: IBoardData, item: IUnitComparisonItem) {
   const pageId = item.parentStableId ?? item.scope?.stableId ?? data.pageOrder?.[0];
   const element = (data.pages ?? data.slides)?.[pageId]?.elements?.[item.stableId];
   const shape = element?.type === "shape" ? element.shapeData?.shapeText : undefined;
-  const body = element?.type === "text" ? element.textData?.body
-    : shape && typeof shape === "object" && "dataModel" in shape ? shape.dataModel?.doc?.body : undefined;
-  return body?.dataStream?.replace(/[\u001e\u001f]/g, "").trim().replace(/\s+/g, " ") || undefined;
+  const body =
+    element?.type === "text"
+      ? element.textData?.body
+      : shape && typeof shape === "object" && "dataModel" in shape
+        ? shape.dataModel?.doc?.body
+        : undefined;
+  return (
+    body?.dataStream
+      ?.replace(/[\u001e\u001f]/g, "")
+      .trim()
+      .replace(/\s+/g, " ") || undefined
+  );
 }
 
-function completeComparisonResult(
-  prepared: IPreparedUnitComparison,
-) {
-  const items: Array<
-    IUnitComparisonItem & { readonly title: string; readonly details: readonly [] }
-  > = [];
+function completeComparisonResult(prepared: IPreparedUnitComparison) {
+  const items: Array<IUnitComparisonItem & { readonly title: string; readonly details: readonly [] }> = [];
   let offset = 0;
   let first: IUnitComparisonResult | undefined;
   do {
@@ -129,11 +151,7 @@ function viewerProductContext(
           ? context.sheets.map((sheet) => ({
               id: sheet.sheetId,
               name: sheet.name,
-              status: sheetStatus(
-                items,
-                sheet.sheetId,
-                sheet.changeCount
-              ),
+              status: sheetStatus(items, sheet.sheetId, sheet.changeCount),
               changeCount: sheet.changeCount,
               rows: sheet.rows,
               columns: sheet.columns,
@@ -142,29 +160,19 @@ function viewerProductContext(
     };
   }
   if (type === UniverInstanceType.UNIVER_DOC) {
-    const alignment =
-      context?.type === UniverInstanceType.UNIVER_DOC
-        ? context.paragraphAlignment
-        : [];
+    const alignment = context?.type === UniverInstanceType.UNIVER_DOC ? context.paragraphAlignment : [];
     const itemByStableId = new Map(
       items
         .filter((item) => item.entityType === "paragraph")
-        .map((item) => [
-          JSON.stringify([item.parentStableId, item.stableId]),
-          item,
-        ]),
+        .map((item) => [JSON.stringify([item.parentStableId, item.stableId]), item]),
     );
     const rows = alignment.map((row, index) => {
-      const parent = row.segmentPath
-        ? `${row.segmentPath[0]}:${row.segmentPath[1]}`
-        : undefined;
-      const item = itemByStableId.get(
-        JSON.stringify([parent, row.stableId]),
-      );
+      const parent = row.segmentPath ? `${row.segmentPath[0]}:${row.segmentPath[1]}` : undefined;
+      const item = itemByStableId.get(JSON.stringify([parent, row.stableId]));
       return {
         id: `paragraph:${parent ?? "body"}:${row.stableId}:${index}`,
         stableId: row.stableId,
-        kind: item?.kind ?? "equal" as const,
+        kind: item?.kind ?? ("equal" as const),
         moved: item?.moved ?? false,
         leftIndex: row.leftPosition,
         rightIndex: row.rightPosition,
@@ -199,9 +207,6 @@ function sheetStatus(
   sheetId: string,
   changeCount: number,
 ): "delete" | "insert" | "update" | "unchanged" {
-  const worksheet = items.find(
-    (item) =>
-      item.entityType === "worksheet" && item.stableId === sheetId,
-  );
+  const worksheet = items.find((item) => item.entityType === "worksheet" && item.stableId === sheetId);
   return worksheet?.kind ?? (changeCount > 0 ? "update" : "unchanged");
 }

@@ -1,24 +1,24 @@
 import { mkdir } from "node:fs/promises";
 import type { IncomingMessage, Server } from "node:http";
 import { resolve } from "node:path";
-import type { FastifyInstance, FastifyRequest, preHandlerAsyncHookHandler } from "fastify";
-import type { AdminPrivilegeDefinition } from "@open-workspace/core/admin-roles";
-import type { AttentionKindDeclaration } from "@open-workspace/core/attention";
 import type { ResourceRoleMapping } from "@open-workspace/core/access";
+import type { AdminPrivilegeDefinition } from "@open-workspace/core/admin-roles";
 import type { Principal, Scope } from "@open-workspace/core/api";
+import type { AttentionKindDeclaration } from "@open-workspace/core/attention";
 import type { ServiceDisplay } from "@open-workspace/core/configuration";
+import type { WidgetDeclaration } from "@open-workspace/core/desk";
 import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { LocalizationContext } from "@open-workspace/core/localization";
 import type { KnowledgeDeclaration } from "@open-workspace/core/ontology";
 import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
-import type { WidgetDeclaration } from "@open-workspace/core/desk";
 import type { SetupStepDeclaration } from "@open-workspace/core/setup";
+import type { FastifyInstance, FastifyRequest, preHandlerAsyncHookHandler } from "fastify";
+import type { Capability } from "./capabilities.ts";
 import type { Config } from "./config.ts";
 import type { ServerConfigDefinition } from "./config/values.ts";
 import type { Identity } from "./identity.ts";
 import type { LocalizationResolver } from "./localization.ts";
-import type { Capability } from "./capabilities.ts";
 import type { ModelFeatureDeclaration, ModelUseDeclaration } from "./models.ts";
 import { principalSetup, type WithSetup } from "./setup-session.ts";
 
@@ -85,7 +85,8 @@ export interface ServerContext {
 }
 
 /** What a call to a module the organization turned off is told. */
-export const turnedOffReason = (module: string) => `Your organization has turned ${module} off. An administrator can turn it on in Admin › Apps.`;
+export const turnedOffReason = (module: string) =>
+  `Your organization has turned ${module} off. An administrator can turn it on in Admin › Apps.`;
 
 /** The context the host starts with, which hands each module one of its own. */
 export interface HostContext extends ServerContext {
@@ -130,10 +131,17 @@ export interface Token<T> {
   /** Carries the service's type; never set. */
   readonly type?: T;
 }
-export const token = <T>(key: string, description: string, lookup?: "on-use"): Token<T> => ({ key, description, ...(lookup && { lookup }) });
+export const token = <T>(key: string, description: string, lookup?: "on-use"): Token<T> => ({
+  key,
+  description,
+  ...(lookup && { lookup }),
+});
 
 /** Declared display names and translations of installed modules, generated from each module's own metadata. */
-export const SERVICE_LABELS = token<Readonly<Record<string, ServiceDisplay>>>("workspace.serviceLabels", "declared display names and translations of installed modules");
+export const SERVICE_LABELS = token<Readonly<Record<string, ServiceDisplay>>>(
+  "workspace.serviceLabels",
+  "declared display names and translations of installed modules",
+);
 
 /** The version of this contract. A module built for another one is refused at start, with the reason. */
 export const PLATFORM_API = 1;
@@ -275,12 +283,27 @@ export interface ProgramRoute {
 }
 
 /** Decides and records a program's call on a route as the pipeline does the capability's own; throws the refusal. */
-export type AdmitRoute = (capability: string, input: Record<string, unknown>, principal: RequestPrincipal, requestId: string) => Promise<void>;
+export type AdmitRoute = (
+  capability: string,
+  input: Record<string, unknown>,
+  principal: RequestPrincipal,
+  requestId: string,
+) => Promise<void>;
 
 /** The status a refusal is sent with on a route, as the capability routes send it (protocols/http). */
 const refusalStatus: Record<ErrorCode, number> = {
-  invalid_input: 400, unauthenticated: 401, forbidden: 403, not_found: 404, conflict: 409, precondition_failed: 412,
-  unsupported: 501, not_enabled: 403, not_configured: 503, unavailable: 503, rate_limited: 429, internal: 500,
+  invalid_input: 400,
+  unauthenticated: 401,
+  forbidden: 403,
+  not_found: 404,
+  conflict: 409,
+  precondition_failed: 412,
+  unsupported: 501,
+  not_enabled: 403,
+  not_configured: 503,
+  unavailable: 503,
+  rate_limited: 429,
+  internal: 500,
 };
 
 declare module "fastify" {
@@ -291,7 +314,8 @@ declare module "fastify" {
 }
 
 /** What someone who signed in and belongs to no organization is told when they reach for one's content. */
-export const NO_ORGANIZATION = "You are not a member of an organization in this workspace yet. Ask an administrator to invite you.";
+export const NO_ORGANIZATION =
+  "You are not a member of an organization in this workspace yet. Ask an administrator to invite you.";
 
 /** What a set-up session is told on every route: it makes the administrator and nothing else (FR1). */
 export const SETUP_ONLY = "The set-up's session makes the administrator and does nothing else until they can sign in.";
@@ -306,57 +330,85 @@ export type RequestPrincipal = Principal & { [principalLocalization]?: Localizat
  * The context the modules share. `identity` is asked for at each request: the service that answers it may be
  * provided by a module that starts after the others.
  */
-export function createContext(config: Config, app: FastifyInstance, identity: () => Identity,
-  modulesOff?: (workspace: string, options?: { fresh: true }) => Promise<ReadonlySet<string>>, localize?: LocalizationResolver, admitRoute?: AdmitRoute, now?: () => number): HostContext {
+export function createContext(
+  config: Config,
+  app: FastifyInstance,
+  identity: () => Identity,
+  modulesOff?: (workspace: string, options?: { fresh: true }) => Promise<ReadonlySet<string>>,
+  localize?: LocalizationResolver,
+  admitRoute?: AdmitRoute,
+  now?: () => number,
+): HostContext {
   app.decorateRequest("principal", null);
   async function localized(principal: Principal): Promise<RequestPrincipal> {
     if (!principal.workspace || !localize) return principal;
     const localization = await localize({ workspace: principal.workspace.id, user: principal.user.id });
     return { ...principal, [principalLocalization]: localization };
   }
-  const isOn = async (module: string | undefined, workspace: string, options?: { fresh: true }) => !module || !(await modulesOff?.(workspace, options))?.has(module);
-  const allow = (module?: string) => (scope: Scope, programs?: ProgramRoute): preHandlerAsyncHookHandler => async (request, reply) => {
-    let principal: Principal | undefined;
-    try {
-      principal = await identity().identify(request.raw);
-    } catch (error) {
-      if (!isWorkspaceError(error)) throw error;
-      return reply.code(refusalStatus[error.code]).header("Cache-Control", "no-store").send(error.toBody());
-    }
-    if (!principal) return reply.code(401).send({ message: "Sign in to use the workspace." });
-    if ((principal as WithSetup)[principalSetup]) return reply.code(403).send({ code: "forbidden", message: SETUP_ONLY });
-    if (!principal.workspace) return reply.code(403).send({ code: "forbidden", message: NO_ORGANIZATION });
-    if (!principal.scopes.includes(scope)) return reply.code(403).send({ message: `This needs permission to ${scope}.` });
-    if (!await isOn(module, principal.workspace.id)) return reply.code(403).send({ code: "not_enabled", message: turnedOffReason(module!) });
-    const admitted = await localized(principal);
-    // The page's routes are a person's own session's. A program is decided by the pipeline or not let in at all.
-    if ((principal.via || principal.kind === "service") && !programs?.pipeline) {
-      const capability = typeof programs?.capability === "function" ? programs.capability(request) : programs?.capability;
+  const isOn = async (module: string | undefined, workspace: string, options?: { fresh: true }) =>
+    !module || !(await modulesOff?.(workspace, options))?.has(module);
+  const allow =
+    (module?: string) =>
+    (scope: Scope, programs?: ProgramRoute): preHandlerAsyncHookHandler =>
+    async (request, reply) => {
+      let principal: Principal | undefined;
       try {
-        if (!capability || !admitRoute) {
-          const instead = programs?.instead;
-          throw new WorkspaceError("forbidden", "This address is for the workspace's own page. A program calls a capability.", {
-            hint: instead ? `Call ${instead} instead.` : "Find the capability for this in the catalog at GET /workspace-api/capabilities, or among the MCP tools.",
-            ...(instead ? { hintCapabilities: [instead] } : {}),
-          });
-        }
-        await admitRoute(capability, programs?.input?.(request) ?? {}, admitted, request.id);
+        principal = await identity().identify(request.raw);
       } catch (error) {
         if (!isWorkspaceError(error)) throw error;
         return reply.code(refusalStatus[error.code]).header("Cache-Control", "no-store").send(error.toBody());
       }
-    }
-    request.principal = admitted;
-  };
+      if (!principal) return reply.code(401).send({ message: "Sign in to use the workspace." });
+      if ((principal as WithSetup)[principalSetup])
+        return reply.code(403).send({ code: "forbidden", message: SETUP_ONLY });
+      if (!principal.workspace) return reply.code(403).send({ code: "forbidden", message: NO_ORGANIZATION });
+      if (!principal.scopes.includes(scope))
+        return reply.code(403).send({ message: `This needs permission to ${scope}.` });
+      if (!(await isOn(module, principal.workspace.id)))
+        return reply.code(403).send({ code: "not_enabled", message: turnedOffReason(module!) });
+      const admitted = await localized(principal);
+      // The page's routes are a person's own session's. A program is decided by the pipeline or not let in at all.
+      if ((principal.via || principal.kind === "service") && !programs?.pipeline) {
+        const capability =
+          typeof programs?.capability === "function" ? programs.capability(request) : programs?.capability;
+        try {
+          if (!capability || !admitRoute) {
+            const instead = programs?.instead;
+            throw new WorkspaceError(
+              "forbidden",
+              "This address is for the workspace's own page. A program calls a capability.",
+              {
+                hint: instead
+                  ? `Call ${instead} instead.`
+                  : "Find the capability for this in the catalog at GET /workspace-api/capabilities, or among the MCP tools.",
+                ...(instead ? { hintCapabilities: [instead] } : {}),
+              },
+            );
+          }
+          await admitRoute(capability, programs?.input?.(request) ?? {}, admitted, request.id);
+        } catch (error) {
+          if (!isWorkspaceError(error)) throw error;
+          return reply.code(refusalStatus[error.code]).header("Cache-Control", "no-store").send(error.toBody());
+        }
+      }
+      request.principal = admitted;
+    };
   const context: HostContext = {
-    config, app, http: app.server, ...(now ? { now } : {}),
+    config,
+    app,
+    http: app.server,
+    ...(now ? { now } : {}),
     async identify(request) {
       const principal = await identity().identify(request);
       return principal && localized(principal);
     },
     allow: allow(),
     isOn: async () => true,
-    of: (module) => ({ ...context, allow: allow(module), isOn: (workspace, options) => isOn(module, workspace, options) }),
+    of: (module) => ({
+      ...context,
+      allow: allow(module),
+      isOn: (workspace, options) => isOn(module, workspace, options),
+    }),
     signedIn: () => async (request, reply) => {
       let principal: Principal | undefined;
       try {
@@ -366,7 +418,8 @@ export function createContext(config: Config, app: FastifyInstance, identity: ()
         return reply.code(refusalStatus[error.code]).header("Cache-Control", "no-store").send(error.toBody());
       }
       if (!principal) return reply.code(401).send({ message: "Sign in to use the workspace." });
-      if ((principal as WithSetup)[principalSetup]) return reply.code(403).send({ code: "forbidden", message: SETUP_ONLY });
+      if ((principal as WithSetup)[principalSetup])
+        return reply.code(403).send({ code: "forbidden", message: SETUP_ONLY });
       request.principal = await localized(principal);
     },
     async directory(name) {

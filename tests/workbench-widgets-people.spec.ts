@@ -2,12 +2,23 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { expect, test, type Page } from "@playwright/test";
 import type { Desk } from "../platform/core/src/desk";
-import { call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit, workTogetherInNewOrganization } from "./support/accounts";
+import {
+  call,
+  closeAccounts,
+  prepareAccounts,
+  sessionUserId,
+  setAccountLanguage,
+  visit,
+  workTogetherInNewOrganization,
+} from "./support/accounts";
 
 // What other people send a person, answered in the widgets of the Workbench desk: messages and mail.
 async function arrange(page: Page, ...widgets: [string, string][]) {
   const { version: expectedVersion } = await call<Desk>(page, "workbench.desk.get");
-  await call(page, "workbench.desk.update", { widgets: widgets.map(([widget, size]) => ({ widget, size })), expectedVersion });
+  await call(page, "workbench.desk.update", {
+    widgets: widgets.map(([widget, size]) => ({ widget, size })),
+    expectedVersion,
+  });
   await visit(page, "#/workbench?view=desk");
 }
 async function everyones(page: Page) {
@@ -16,12 +27,13 @@ async function everyones(page: Page) {
 }
 const tile = (page: Page, id: string) => page.locator(`[data-widget="${id}"]`);
 /** As when the person returns to a page they left for a while: the widgets read again. */
-const refreshed = (page: Page) => page.evaluate(() => {
-  const now = Date.now;
-  Date.now = () => now() + 130_000;
-  document.dispatchEvent(new Event("visibilitychange"));
-  Date.now = now;
-});
+const refreshed = (page: Page) =>
+  page.evaluate(() => {
+    const now = Date.now;
+    Date.now = () => now() + 130_000;
+    document.dispatchEvent(new Event("visibilitychange"));
+    Date.now = now;
+  });
 const undo = (page: Page) => page.getByRole("button", { name: "Undo", exact: true }).click();
 
 test("a message is answered and marked as read in the chat tile, and both can be undone", async ({ browser }) => {
@@ -31,10 +43,19 @@ test("a message is answered and marked as read in the chat tile, and both can be
   type Message = { id: string; text: string; removed?: boolean };
   type Conversation = { id: string; unread: number };
   try {
-    const { id: conversation } = await call<Conversation>(ada, "chat.conversation.create", { kind: "direct", people: [await sessionUserId(grace)] });
-    const said = async () => (await call<{ messages: Message[] }>(grace, "chat.message.list", { conversation, limit: 10 })).messages.filter(({ removed }) => !removed).map(({ text }) => text);
-    const unread = async () => (await call<Conversation[]>(ada, "chat.conversation.list", { limit: 50 })).find(({ id }) => id === conversation)!.unread;
-    const asked = `Which features make the cut? ${stamp}`, answer = `The first two. ${stamp}`;
+    const { id: conversation } = await call<Conversation>(ada, "chat.conversation.create", {
+      kind: "direct",
+      people: [await sessionUserId(grace)],
+    });
+    const said = async () =>
+      (await call<{ messages: Message[] }>(grace, "chat.message.list", { conversation, limit: 10 })).messages
+        .filter(({ removed }) => !removed)
+        .map(({ text }) => text);
+    const unread = async () =>
+      (await call<Conversation[]>(ada, "chat.conversation.list", { limit: 50 })).find(({ id }) => id === conversation)!
+        .unread;
+    const asked = `Which features make the cut? ${stamp}`,
+      answer = `The first two. ${stamp}`;
     await call(grace, "chat.message.send", { conversation, text: asked });
     await arrange(ada, ["chat.messages", "medium"]);
     const chat = tile(ada, "chat.messages");
@@ -52,7 +73,10 @@ test("a message is answered and marked as read in the chat tile, and both can be
     await expect.poll(said).not.toContain(answer);
     // What was taken back stands in the line again, to be put right.
     await expect(chat.getByRole("textbox", { name: "Reply to Grace Hopper" })).toHaveValue(answer);
-    await chat.getByRole("link", { name: /Grace Hopper/ }).first().click();
+    await chat
+      .getByRole("link", { name: /Grace Hopper/ })
+      .first()
+      .click();
     await expect(ada).toHaveURL(new RegExp(`#/chat/.*${conversation.replace(/[^\w-]/g, ".")}|#/chat/`));
   } finally {
     await everyones(ada).catch(() => {});
@@ -60,18 +84,25 @@ test("a message is answered and marked as read in the chat tile, and both can be
   }
 });
 
-test("inspecting a person in the chat tile keeps the conversation and draft until a chat is chosen", async ({ browser }) => {
+test("inspecting a person in the chat tile keeps the conversation and draft until a chat is chosen", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [hedy, ada, grace] = accounts;
   try {
     await workTogetherInNewOrganization(hedy, [ada, grace], "Desk profiles " + Date.now());
-    const userId = await sessionUserId(grace), managerId = await sessionUserId(hedy);
+    const userId = await sessionUserId(grace),
+      managerId = await sessionUserId(hedy);
     const department = await call<{ id: string }>(hedy, "organization.department.create", { name: "Engineering" });
     await call(hedy, "organization.member.departments.set", { userId, primaryDepartmentId: department.id });
     await call(hedy, "organization.member.profile.update", { userId, managerId, title: "Platform Engineer" });
     const direct = await call<{ id: string }>(ada, "chat.conversation.create", { kind: "direct", people: [userId] });
-    const space = await call<{ id: string }>(ada, "chat.conversation.create", { kind: "space", name: "Launch", people: [userId, managerId] });
+    const space = await call<{ id: string }>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: "Launch",
+      people: [userId, managerId],
+    });
     await call(grace, "chat.message.send", { conversation: direct.id, text: "Ready to ship" });
     await call(hedy, "chat.message.send", { conversation: space.id, text: "Launch schedule" });
 
@@ -126,15 +157,24 @@ test("inspecting a person in the chat tile keeps the conversation and draft unti
   }
 });
 
-test("marking a space as read is undone when its unread part begins with a notice or a message taken back", async ({ browser }) => {
+test("marking a space as read is undone when its unread part begins with a notice or a message taken back", async ({
+  browser,
+}) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, ada, grace] = accounts;
-  const stamp = Date.now(), name = `Launch room ${stamp}`;
+  const stamp = Date.now(),
+    name = `Launch room ${stamp}`;
   type Conversation = { id: string; unread: number };
   try {
-    const { id: conversation } = await call<Conversation>(grace, "chat.conversation.create", { kind: "space", name: `Room ${stamp}`, people: [await sessionUserId(ada)] });
-    const unread = async () => (await call<Conversation[]>(ada, "chat.conversation.list", { ids: [conversation] }))[0].unread;
-    const said = async (text: string) => (await call<{ id: string }>(grace, "chat.message.send", { conversation, text })).id;
+    const { id: conversation } = await call<Conversation>(grace, "chat.conversation.create", {
+      kind: "space",
+      name: `Room ${stamp}`,
+      people: [await sessionUserId(ada)],
+    });
+    const unread = async () =>
+      (await call<Conversation[]>(ada, "chat.conversation.list", { ids: [conversation] }))[0].unread;
+    const said = async (text: string) =>
+      (await call<{ id: string }>(grace, "chat.message.send", { conversation, text })).id;
     await call(ada, "chat.read.mark", { conversation, all: true });
 
     // The new name is a line of its own. What follows is what Ada has not read.
@@ -145,7 +185,9 @@ test("marking a space as read is undone when its unread part begins with a notic
     expect(await unread()).toBe(2);
 
     await arrange(ada, ["chat.messages", "medium"]);
-    await tile(ada, "chat.messages").getByRole("button", { name: `Mark ${name} as read` }).click();
+    await tile(ada, "chat.messages")
+      .getByRole("button", { name: `Mark ${name} as read` })
+      .click();
     await expect.poll(unread).toBe(0);
     await undo(ada);
     // All of it is unread again, and nothing is refused.
@@ -160,14 +202,18 @@ test("marking a space as read is undone when its unread part begins with a notic
 test("an invitation is accepted with the stronger of its two buttons", async ({ browser }) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, ada, grace] = accounts;
-  const title = "Board preview " + Date.now(), start = Date.now() + 30 * 60_000;
+  const title = "Board preview " + Date.now(),
+    start = Date.now() + 30 * 60_000;
   const at = (time: number) => new Date(time).toISOString();
   const { id: event } = await call<{ id: string }>(grace, "calendar.event.create", {
-    title, time: { kind: "instant", start: at(start), end: at(start + 30 * 60_000) }, attendees: [await sessionUserId(ada)],
+    title,
+    time: { kind: "instant", start: at(start), end: at(start + 30 * 60_000) },
+    attendees: [await sessionUserId(ada)],
   });
   try {
     const agenda = tile(ada, "calendar.agenda");
-    const yes = agenda.getByRole("button", { name: "Going", exact: true }), no = agenda.getByRole("button", { name: "Not going", exact: true });
+    const yes = agenda.getByRole("button", { name: "Going", exact: true }),
+      no = agenda.getByRole("button", { name: "Not going", exact: true });
     // The next event of the small tile, and the day's plan in the large one.
     for (const size of ["small", "large"]) {
       await arrange(ada, ["calendar.agenda", size]);
@@ -184,14 +230,22 @@ test("an invitation is accepted with the stronger of its two buttons", async ({ 
   }
 });
 
-for (const [language, yes, no] of [["en-US", "Going", "Not going"], ["zh-CN", "\u53c2\u52a0", "\u4e0d\u53c2\u52a0"], ["de-DE", "Ich komme", "Ich komme nicht"]] as const) {
-  test(`both answers to an invitation stay inside the small agenda tile on a phone, ${language}`, async ({ browser }) => {
+for (const [language, yes, no] of [
+  ["en-US", "Going", "Not going"],
+  ["zh-CN", "\u53c2\u52a0", "\u4e0d\u53c2\u52a0"],
+  ["de-DE", "Ich komme", "Ich komme nicht"],
+] as const) {
+  test(`both answers to an invitation stay inside the small agenda tile on a phone, ${language}`, async ({
+    browser,
+  }) => {
     const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
     const [, ada, grace] = accounts;
-    const start = Date.now() + 30 * 60_000, at = (time: number) => new Date(time).toISOString();
+    const start = Date.now() + 30 * 60_000,
+      at = (time: number) => new Date(time).toISOString();
     const { id: event } = await call<{ id: string }>(grace, "calendar.event.create", {
       title: `Quarterly planning with the harbour and the customs office ${start}`,
-      time: { kind: "instant", start: at(start), end: at(start + 30 * 60_000) }, attendees: [await sessionUserId(ada)],
+      time: { kind: "instant", start: at(start), end: at(start + 30 * 60_000) },
+      attendees: [await sessionUserId(ada)],
     });
     try {
       await setAccountLanguage(ada, language);
@@ -203,13 +257,30 @@ for (const [language, yes, no] of [["en-US", "Going", "Not going"], ["zh-CN", "\
         for (const name of [yes, no]) await expect(agenda.getByRole("button", { name, exact: true })).toBeVisible();
         await expect(agenda.locator(".wk-title")).toBeVisible();
         // Everything a person reads stands inside the card and above the answers, and no answer is cut.
-        await expect.poll(() => agenda.evaluate((node) => {
-          const card = node.querySelector(".wk")!.getBoundingClientRect(), answers = node.querySelector(".ag-answer")!.getBoundingClientRect();
-          return [...node.querySelectorAll<HTMLElement>(".wk-kicker, .wk-title, .ag-time, .ow-ui-btn")].filter((part) => part.offsetParent).filter((part) => {
-            const { left, right, top, bottom } = part.getBoundingClientRect(), answer = part.matches(".ow-ui-btn");
-            return left < card.left - 1 || right > card.right + 1 || top < card.top - 1 || bottom > (answer ? card.bottom : answers.top) + 1 || answer && part.scrollWidth > part.clientWidth;
-          }).map(({ textContent }) => textContent);
-        }), `${width} px`).toEqual([]);
+        await expect
+          .poll(
+            () =>
+              agenda.evaluate((node) => {
+                const card = node.querySelector(".wk")!.getBoundingClientRect(),
+                  answers = node.querySelector(".ag-answer")!.getBoundingClientRect();
+                return [...node.querySelectorAll<HTMLElement>(".wk-kicker, .wk-title, .ag-time, .ow-ui-btn")]
+                  .filter((part) => part.offsetParent)
+                  .filter((part) => {
+                    const { left, right, top, bottom } = part.getBoundingClientRect(),
+                      answer = part.matches(".ow-ui-btn");
+                    return (
+                      left < card.left - 1 ||
+                      right > card.right + 1 ||
+                      top < card.top - 1 ||
+                      bottom > (answer ? card.bottom : answers.top) + 1 ||
+                      (answer && part.scrollWidth > part.clientWidth)
+                    );
+                  })
+                  .map(({ textContent }) => textContent);
+              }),
+            `${width} px`,
+          )
+          .toEqual([]);
       }
     } finally {
       await call(grace, "calendar.event.delete", { event }).catch(() => {});
@@ -224,15 +295,27 @@ test("what a blocked person writes stays hidden in the chat tile, as in Chat", a
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, ada, grace] = accounts;
   const stamp = Date.now();
-  const direct = (await call<{ id: string }>(ada, "chat.conversation.create", { kind: "direct", people: [await sessionUserId(grace)] })).id;
+  const direct = (
+    await call<{ id: string }>(ada, "chat.conversation.create", {
+      kind: "direct",
+      people: [await sessionUserId(grace)],
+    })
+  ).id;
   try {
-    const { id: conversation } = await call<{ id: string }>(ada, "chat.conversation.create", { kind: "space", name: `Shared ${stamp}`, people: [await sessionUserId(grace)] });
+    const { id: conversation } = await call<{ id: string }>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Shared ${stamp}`,
+      people: [await sessionUserId(grace)],
+    });
     await call(grace, "chat.message.send", { conversation, text: `Unwanted ${stamp}` });
     await call(ada, "chat.message.send", { conversation, text: `Wanted ${stamp}` });
     await call(ada, "chat.preference.update", { conversation: direct, blocked: true });
     await arrange(ada, ["chat.messages", "xlarge"]);
     const chat = tile(ada, "chat.messages");
-    await chat.getByRole("button", { name: new RegExp(`Shared ${stamp}`) }).first().click();
+    await chat
+      .getByRole("button", { name: new RegExp(`Shared ${stamp}`) })
+      .first()
+      .click();
     const lines = chat.getByRole("list", { name: new RegExp(`Shared ${stamp}`) });
     await expect(lines).toContainText(`Wanted ${stamp}`);
     await expect(lines).toContainText("Message from a blocked person");
@@ -252,24 +335,52 @@ test("a letter is put away, brought back and answered in the mail tile", async (
   const subject = "Two questions about your offer " + Date.now();
   const mailbox = "grace@imap.test";
   const allowed = async (value: string[]) => {
-    const settings = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" });
-    await call(hedy, "admin.setting.change", { key: "mail.imap.servers", value, expectedVersion: settings.find(({ key }) => key === "mail.imap.servers")?.own?.version ?? 0 });
+    const settings = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", {
+      scope: "organization",
+    });
+    await call(hedy, "admin.setting.change", {
+      key: "mail.imap.servers",
+      value,
+      expectedVersion: settings.find(({ key }) => key === "mail.imap.servers")?.own?.version ?? 0,
+    });
   };
   let child: ChildProcess | undefined;
   try {
     // The stand-in for a mail server people already have, as in tests/mail.spec.ts.
-    child = spawn(process.execPath, ["tests/support/mail-providers.mjs"], { env: { ...process.env, PORT: "0" }, stdio: ["ignore", "pipe", "inherit"] });
-    const line = await new Promise<string>(resolve => createInterface({ input: child!.stdout! }).once("line", resolve));
-    const { http, imap, smtp } = JSON.parse(line.slice(line.indexOf("{"))) as { http: string; imap: number; smtp: number };
-    const deliver = (from: string, subject: string) => fetch(`${http}/control/deliver`, {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ provider: "imap", to: mailbox, from, subject, text: "Can we pay in two parts?" }),
+    child = spawn(process.execPath, ["tests/support/mail-providers.mjs"], {
+      env: { ...process.env, PORT: "0" },
+      stdio: ["ignore", "pipe", "inherit"],
     });
+    const line = await new Promise<string>((resolve) =>
+      createInterface({ input: child!.stdout! }).once("line", resolve),
+    );
+    const { http, imap, smtp } = JSON.parse(line.slice(line.indexOf("{"))) as {
+      http: string;
+      imap: number;
+      smtp: number;
+    };
+    const deliver = (from: string, subject: string) =>
+      fetch(`${http}/control/deliver`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ provider: "imap", to: mailbox, from, subject, text: "Can we pay in two parts?" }),
+      });
     await deliver("buying@example.com", subject);
     await allowed(["127.0.0.1"]);
     const at = (port: number) => ({ host: "127.0.0.1", port, security: "none" });
-    await call(ada, "mail.account.imap.add", { address: mailbox, password: "imap-app-password", imap: at(imap), smtp: at(smtp) });
-    const letters = async (folder: string) => (await call<{ messages: { subject: string; unread: boolean }[] }>(ada, "mail.message.search", { mailbox, folder })).messages.filter(message => message.subject === subject);
+    await call(ada, "mail.account.imap.add", {
+      address: mailbox,
+      password: "imap-app-password",
+      imap: at(imap),
+      smtp: at(smtp),
+    });
+    const letters = async (folder: string) =>
+      (
+        await call<{ messages: { subject: string; unread: boolean }[] }>(ada, "mail.message.search", {
+          mailbox,
+          folder,
+        })
+      ).messages.filter((message) => message.subject === subject);
 
     await arrange(ada, ["mail.inbox", "small"]);
     const mail = tile(ada, "mail.inbox");
@@ -301,17 +412,44 @@ test("a letter is put away, brought back and answered in the mail tile", async (
     await call(ada, "mail.message.move", { mailbox, messages: [id], to: "archive" });
     const newer = "A newer one " + Date.now();
     await deliver("sales@example.com", newer);
-    await expect.poll(async () => (await call<{ messages: { subject: string }[] }>(ada, "mail.message.search", { mailbox, folder: "inbox" })).messages.some(message => message.subject === newer)).toBe(true);
+    await expect
+      .poll(async () =>
+        (
+          await call<{ messages: { subject: string }[] }>(ada, "mail.message.search", { mailbox, folder: "inbox" })
+        ).messages.some((message) => message.subject === newer),
+      )
+      .toBe(true);
     await refreshed(ada);
     await expect(field).toHaveValue("One moment.");
     await mail.getByRole("button", { name: "Cancel" }).click();
     await expect(mail.getByRole("link", { name: newer })).toBeVisible();
 
     // Replies go where the sender asks for them, and the line says so before anything is sent.
-    const listed = "From the list " + Date.now(), everyoneThere = "team@list.example";
-    const raw = [`From: ada@list.example`, `Reply-To: ${everyoneThere}`, `To: ${mailbox}`, `Subject: ${listed}`, `Date: ${new Date().toUTCString()}`, `Message-ID: <${Date.now()}@list.example>`, "", "Who can help?", ""].join("\r\n");
-    await fetch(`${http}/control/deliver`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ provider: "imap", to: mailbox, raw: Buffer.from(raw).toString("base64") }) });
-    await expect.poll(async () => (await call<{ messages: { subject: string }[] }>(ada, "mail.message.search", { mailbox, folder: "inbox" })).messages.some(message => message.subject === listed)).toBe(true);
+    const listed = "From the list " + Date.now(),
+      everyoneThere = "team@list.example";
+    const raw = [
+      `From: ada@list.example`,
+      `Reply-To: ${everyoneThere}`,
+      `To: ${mailbox}`,
+      `Subject: ${listed}`,
+      `Date: ${new Date().toUTCString()}`,
+      `Message-ID: <${Date.now()}@list.example>`,
+      "",
+      "Who can help?",
+      "",
+    ].join("\r\n");
+    await fetch(`${http}/control/deliver`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ provider: "imap", to: mailbox, raw: Buffer.from(raw).toString("base64") }),
+    });
+    await expect
+      .poll(async () =>
+        (
+          await call<{ messages: { subject: string }[] }>(ada, "mail.message.search", { mailbox, folder: "inbox" })
+        ).messages.some((message) => message.subject === listed),
+      )
+      .toBe(true);
     await arrange(ada, ["mail.inbox", "large"]);
     await mail.getByRole("button", { name: new RegExp(listed) }).click();
     await mail.getByRole("button", { name: "Reply", exact: true }).click();
@@ -326,10 +464,11 @@ test("a letter is put away, brought back and answered in the mail tile", async (
     // The first answers of the server are lost on the way. Trying again sends one reply, not two.
     const tries: { send: string; text: string }[] = [];
     let lost = 2;
-    await ada.route("**/capabilities/mail.message.reply", async route => {
+    await ada.route("**/capabilities/mail.message.reply", async (route) => {
       tries.push(route.request().postDataJSON() as { send: string; text: string });
       const response = await route.fetch();
-      if (lost-- > 0) await route.abort(); else await route.fulfill({ response });
+      if (lost-- > 0) await route.abort();
+      else await route.fulfill({ response });
     });
     const send = mail.getByRole("button", { name: "Send reply" });
     for (const count of [1, 2]) {
@@ -344,7 +483,8 @@ test("a letter is put away, brought back and answered in the mail tile", async (
     await send.click();
     await expect(ada.getByText(`Reply sent to ${everyoneThere}`)).toBeVisible();
     expect(tries[2].send).not.toBe(tries[0].send);
-    const state = async (id: string) => (await call<{ state: string }>(ada, "mail.outbox.get", { mailbox, send: id })).state;
+    const state = async (id: string) =>
+      (await call<{ state: string }>(ada, "mail.outbox.get", { mailbox, send: id })).state;
     expect([await state(tries[0].send), await state(tries[2].send)]).toEqual(["cancelled", "waiting"]);
     await undo(ada);
     await expect(toList).toHaveValue("I can, on Monday.");
@@ -355,10 +495,19 @@ test("a letter is put away, brought back and answered in the mail tile", async (
     // A prepared answer names everyone who gets it, and keeps what is changed in it.
     // An IMAP server gives no conversations, so the draft is added to the answer, with another id each time, as after a save.
     let reads = 0;
-    await ada.route("**/capabilities/mail.thread.get", async route => {
+    await ada.route("**/capabilities/mail.thread.get", async (route) => {
       const response = await route.fetch();
-      const answer = await response.json() as { messages: object[] };
-      answer.messages.push({ ...answer.messages[0], id: `draft-${++reads}`, draft: true, from: mailbox, to: ["sales@example.com"], cc: ["boss@example.com"], bcc: [], text: "Thank you." });
+      const answer = (await response.json()) as { messages: object[] };
+      answer.messages.push({
+        ...answer.messages[0],
+        id: `draft-${++reads}`,
+        draft: true,
+        from: mailbox,
+        to: ["sales@example.com"],
+        cc: ["boss@example.com"],
+        bcc: [],
+        text: "Thank you.",
+      });
       await route.fulfill({ response, json: answer });
     });
     await arrange(ada, ["mail.inbox", "large"]);
@@ -368,7 +517,13 @@ test("a letter is put away, brought back and answered in the mail tile", async (
     await expect(mail.locator(".iw-to")).toHaveText(everyone);
     await prepared.fill("Thank you, Ada.");
     await deliver("late@example.com", "The latest one " + Date.now());
-    await expect.poll(async () => (await call<{ messages: { from: string }[] }>(ada, "mail.message.search", { mailbox, folder: "inbox" })).messages.some(({ from }) => from.includes("late@"))).toBe(true);
+    await expect
+      .poll(async () =>
+        (
+          await call<{ messages: { from: string }[] }>(ada, "mail.message.search", { mailbox, folder: "inbox" })
+        ).messages.some(({ from }) => from.includes("late@")),
+      )
+      .toBe(true);
     await refreshed(ada);
     await expect(mail.getByRole("button", { name: /The latest one/ })).toBeVisible();
     await expect(prepared).toHaveValue("Thank you, Ada.");

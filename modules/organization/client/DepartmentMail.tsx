@@ -1,6 +1,6 @@
-import { useId, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { Group } from "@open-workspace/core/organization";
+import { useId, useState } from "react";
 import { capability, Failure, FormDialog, useRefusal } from "./shared";
 
 export function DepartmentMail({ group, saved }: { group: Group; saved: () => void }) {
@@ -27,30 +27,54 @@ export function DepartmentMail({ group, saved }: { group: Group; saved: () => vo
       setBusy(false);
     }
   }
-  return <>
-    <form className="og-department-mail" onSubmit={event => {
-      event.preventDefault();
-      if (!email && group.email) setConfirm(true);
-      else void save().catch(cause => setError(refusal(cause)));
-    }}>
-      <label className="og-field">{t("organization.groups.departmentMail")}
-        <input className="ad-input" type="email" autoComplete="off" aria-describedby={hint} placeholder={t("organization.groups.departmentExample")} disabled={busy} value={address} onChange={event => {
-          setDone(false);
-          setError("");
-          setAddress(event.target.value);
-        }}/>
-      </label>
-      <button className="ad-button" disabled={busy || !changed || done}>{t("organization.save")}</button>
-      <p id={hint} className="og-hint">
-        {t("organization.groups.departmentHelp")}
-        {group.email && <> {t("organization.groups.stopMailHint")}</>}
-      </p>
-      {done && <span role="status">{t("organization.groups.mailSaved")}</span>}
-      <Failure text={error}/>
-    </form>
-    {confirm && <FormDialog title={t("organization.groups.disableMail")} action={t("organization.save")}
-      destructive onClose={() => setConfirm(false)} onSubmit={save}>
-      <p>{t("organization.groups.disableMailDetail", { address: group.email ?? "" })}</p>
-    </FormDialog>}
-  </>;
+  return (
+    <>
+      <form
+        className="og-department-mail"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!email && group.email) setConfirm(true);
+          else void save().catch((cause) => setError(refusal(cause)));
+        }}
+      >
+        <label className="og-field">
+          {t("organization.groups.departmentMail")}
+          <input
+            className="ad-input"
+            type="email"
+            autoComplete="off"
+            aria-describedby={hint}
+            placeholder={t("organization.groups.departmentExample")}
+            disabled={busy}
+            value={address}
+            onChange={(event) => {
+              setDone(false);
+              setError("");
+              setAddress(event.target.value);
+            }}
+          />
+        </label>
+        <button className="ad-button" disabled={busy || !changed || done}>
+          {t("organization.save")}
+        </button>
+        <p id={hint} className="og-hint">
+          {t("organization.groups.departmentHelp")}
+          {group.email && <> {t("organization.groups.stopMailHint")}</>}
+        </p>
+        {done && <span role="status">{t("organization.groups.mailSaved")}</span>}
+        <Failure text={error} />
+      </form>
+      {confirm && (
+        <FormDialog
+          title={t("organization.groups.disableMail")}
+          action={t("organization.save")}
+          destructive
+          onClose={() => setConfirm(false)}
+          onSubmit={save}
+        >
+          <p>{t("organization.groups.disableMailDetail", { address: group.email ?? "" })}</p>
+        </FormDialog>
+      )}
+    </>
+  );
 }

@@ -13,11 +13,19 @@ export function useEmojiCatalog(open: boolean) {
     if (!open || catalog) return;
     let active = true;
     setFailed(undefined);
-    void import("./emoji-catalog").then(module => module.emojiCatalog(locale)).then(
-      value => { if (active) setLoaded(value); },
-      () => { if (active) setFailed(locale); },
-    );
-    return () => { active = false; };
+    void import("./emoji-catalog")
+      .then((module) => module.emojiCatalog(locale))
+      .then(
+        (value) => {
+          if (active) setLoaded(value);
+        },
+        () => {
+          if (active) setFailed(locale);
+        },
+      );
+    return () => {
+      active = false;
+    };
   }, [open, locale, catalog]);
   return failed === locale ? null : catalog;
 }

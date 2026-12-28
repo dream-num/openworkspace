@@ -55,7 +55,8 @@ export default {
   "organization.departmentCsv.add": "第 {row} 列：不得新增超出您獲授權範圍的兼任部門。",
   "organization.departmentCsv.admin": "第 {row} 列：部門管理員無法修改機構管理員的資料。",
   "organization.departmentCsv.archived": "第 {row} 列：部門代碼「{code}」屬於已封存的部門。",
-  "organization.departmentCsv.broader": "第 {row} 列：您無法將「{member}」移至您的管理權限比該成員目前所在部門更大的部門。",
+  "organization.departmentCsv.broader":
+    "第 {row} 列：您無法將「{member}」移至您的管理權限比該成員目前所在部門更大的部門。",
   "organization.departmentCsv.code": "第 {row} 列：部門代碼「{code}」無效。",
   "organization.departmentCsv.cost": "第 {row} 列：cost_center 超過 {limit} 個字元。",
   "organization.departmentCsv.create": "第 {row} 列：建立部門「{path}」超出您獲授權的管理範圍。",
@@ -66,9 +67,11 @@ export default {
   "organization.departmentCsv.duplicate": "第 {row} 列：另一個同層部門已使用名稱「{name}」。",
   "organization.departmentCsv.employee": "第 {row} 列：employee_id 超過 {limit} 個字元。",
   "organization.departmentCsv.formula": "第 {row} 列的「{column}」欄以禁止使用的試算表公式字元開頭。",
-  "organization.departmentCsv.header": "CSV 標題列至少須包含下列其中一欄：department_path（或 org_unit_path／primary_department_path）、email 或 user_id。",
+  "organization.departmentCsv.header":
+    "CSV 標題列至少須包含下列其中一欄：department_path（或 org_unit_path／primary_department_path）、email 或 user_id。",
   "organization.departmentCsv.inactive": "第 {row} 列：「{member}」必須是在職且非訪客的成員。",
-  "organization.departmentCsv.invalid": "第 {row} 列：Google 格式的部門路徑「{path}」無效，請使用 /Sales/East 這類格式。",
+  "organization.departmentCsv.invalid":
+    "第 {row} 列：Google 格式的部門路徑「{path}」無效，請使用 /Sales/East 這類格式。",
   "organization.departmentCsv.manager": "第 {row} 列：在職且非訪客的成員中找不到主管「{manager}」。",
   "organization.departmentCsv.memberMove": "第 {row} 列：移動成員「{member}」超出您獲授權的部門範圍。",
   "organization.departmentCsv.missing": "第 {row} 列：在這個機構中找不到成員「{member}」。",
@@ -93,7 +96,8 @@ export default {
   "organization.departmentCsv.update": "第 {row} 列：更新部門「{name}」超出您獲授權的管理範圍。",
   "organization.groupMail.body": "（空白郵件）",
   "organization.groupMail.subject": "（無主旨）",
-  "organization.inviteMail.body": "{name} 邀請您加入 Open Workspace 上的 {organization}。\n\n開啟以下連結即可加入。這個連結只能使用一次，有效期限為 {expiry}：\n{link}\n",
+  "organization.inviteMail.body":
+    "{name} 邀請您加入 Open Workspace 上的 {organization}。\n\n開啟以下連結即可加入。這個連結只能使用一次，有效期限為 {expiry}：\n{link}\n",
   "organization.inviteMail.subject": "{name} 邀請您加入 {organization}",
   "organization.parse.empty": "CSV 必須包含標題列和至少一列資料。",
   "organization.parse.quote": "CSV 未加引號的欄位中出現了非預期的引號。",
@@ -108,12 +112,15 @@ export default {
   "organization.roleCsv.rows": "CSV 有 {rows} 列，超過 {limit} 列的上限。",
   "organization.roleCsv.scope": "範圍「{scope}」無效。請使用 department_only 或 department_and_below。",
   "organization.roleCsv.size": "CSV 內容超過 {limit} 位元組的上限。",
-  "organization.sod.nested": "職責分離衝突：此人在 {parent} 的「{first}」角色與在 {place} 的「{second}」角色適用範圍重疊{suffix}。",
+  "organization.sod.nested":
+    "職責分離衝突：此人在 {parent} 的「{first}」角色與在 {place} 的「{second}」角色適用範圍重疊{suffix}。",
   "organization.sod.root": "機構根目錄 (/)",
   "organization.sod.same": "職責分離衝突：此人不能在 {place} 同時擔任「{first}」和「{second}」{suffix}。",
-  "organization.sod.wide": "職責分離衝突：此人的機構層級角色「{first}」與「{second}」在 {place} 的適用範圍重疊{suffix}。",
+  "organization.sod.wide":
+    "職責分離衝突：此人的機構層級角色「{first}」與「{second}」在 {place} 的適用範圍重疊{suffix}。",
   "organization.refusal.lockedGroup": "此群組擁有管理員角色。只有同時具備這些角色權限的管理員才能變更其成員。",
-  "organization.refusal.selfEditable": "成員可以自行編輯{attribute, select, title {職稱} other {地點}}，因此不能用它決定群組成員。請先關閉成員自行編輯。",
+  "organization.refusal.selfEditable":
+    "成員可以自行編輯{attribute, select, title {職稱} other {地點}}，因此不能用它決定群組成員。請先關閉成員自行編輯。",
   "organization.refusal.groupCreation": "在你的組織中，只有管理員可以建立群組。",
   "organization.refusal.alreadyMember": "此人已在群組中。請在成員清單中變更其角色。",
   "organization.refusal.departed": "此人已離開組織。請先讓其重新加入，再進行變更。",

@@ -1,14 +1,20 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { englishMessages, localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { refreshLocalization } from "@open-workspace/client-core/localization";
 import { formatWhen } from "@open-workspace/client-core/model";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
-  catalogCapabilities as capabilities, type CatalogList, type LanguagePackVersion, type LanguagePackView, type PackEntry, type PackFinding, type PackValidation,
+  catalogCapabilities as capabilities,
+  type CatalogList,
+  type LanguagePackVersion,
+  type LanguagePackView,
+  type PackEntry,
+  type PackFinding,
+  type PackValidation,
 } from "@open-workspace/core/language-packs";
 import { coverage } from "@open-workspace/intl/packs";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import "./packs.css";
 
 /*
@@ -25,7 +31,7 @@ const PAGE = "#/admin/p/localization.packs";
 
 export default function LanguagePacks({ route }: AdminPageProps) {
   const locale = decodeURIComponent(route.split("/")[0] ?? "");
-  return locale ? <Language key={locale} locale={locale}/> : <Overview/>;
+  return locale ? <Language key={locale} locale={locale} /> : <Overview />;
 }
 
 function stateLabel(state: "complete" | "partial" | "fallback") {
@@ -51,30 +57,80 @@ function Overview() {
   const t = useT();
   const [list, setList] = useState<CatalogList>();
   const [error, setError] = useState("");
-  useEffect(() => { void callCapability<CatalogList>(capabilities.list.id).then(setList, (failure) => setError(packError(failure))); }, []);
-  return <>
-    <h1>{t("localization.packs.title")}</h1>
-    <p className="ad-lead">{t("localization.packs.lead")}</p>
-    {error && <p className="ad-error" role="alert">{t(error)}</p>}
-    {!list && !error && <LoadingBar label={t("localization.packs.loading")}/>}
-    {list && <>
-      <p className="ad-message">{t(list.mode === "managed" ? "localization.packs.mode.managed" : "localization.packs.mode.bundled")}</p>
-      <div className="ad-scroll"><table className="ad-table ad-records lp-table" aria-label={t("localization.packs.languages")}>
-        <thead><tr><th>{t("localization.packs.language")}</th><th>{t("localization.packs.release")}</th><th>{t("localization.packs.organizationPack")}</th><th/></tr></thead>
-        <tbody>{list.languages.map((language) => {
-          const usable = language.bundled === "complete" || list.mode === "managed" || language.pack;
-          return <tr key={language.locale}>
-            <td className="ad-record-title"><span lang={language.locale}>{localeNames[language.locale] ?? language.locale}</span> <code className="ad-code">{language.locale}</code></td>
-            <td className="ad-record-status"><span className={`ad-status lp-${language.bundled}`}>{t(stateLabel(language.bundled))}</span></td>
-            <td data-label={t("localization.packs.organizationPack")}>{language.pack ? t("localization.packs.version", { version: language.pack.version, entries: language.pack.entries, reviewed: language.pack.reviewed }) : t("localization.packs.none")}</td>
-            <td className="ad-row-actions">{usable
-              ? <a className="ad-button" href={`${PAGE}/${encodeURIComponent(language.locale)}`} aria-label={t("localization.packs.open", { language: localeNames[language.locale] ?? language.locale })}>{t("localization.packs.manage")}</a>
-              : <span className="ad-hint">{t("localization.packs.needsManaged")}</span>}</td>
-          </tr>;
-        })}</tbody>
-      </table></div>
-    </>}
-  </>;
+  useEffect(() => {
+    void callCapability<CatalogList>(capabilities.list.id).then(setList, (failure) => setError(packError(failure)));
+  }, []);
+  return (
+    <>
+      <h1>{t("localization.packs.title")}</h1>
+      <p className="ad-lead">{t("localization.packs.lead")}</p>
+      {error && (
+        <p className="ad-error" role="alert">
+          {t(error)}
+        </p>
+      )}
+      {!list && !error && <LoadingBar label={t("localization.packs.loading")} />}
+      {list && (
+        <>
+          <p className="ad-message">
+            {t(list.mode === "managed" ? "localization.packs.mode.managed" : "localization.packs.mode.bundled")}
+          </p>
+          <div className="ad-scroll">
+            <table className="ad-table ad-records lp-table" aria-label={t("localization.packs.languages")}>
+              <thead>
+                <tr>
+                  <th>{t("localization.packs.language")}</th>
+                  <th>{t("localization.packs.release")}</th>
+                  <th>{t("localization.packs.organizationPack")}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {list.languages.map((language) => {
+                  const usable = language.bundled === "complete" || list.mode === "managed" || language.pack;
+                  return (
+                    <tr key={language.locale}>
+                      <td className="ad-record-title">
+                        <span lang={language.locale}>{localeNames[language.locale] ?? language.locale}</span>{" "}
+                        <code className="ad-code">{language.locale}</code>
+                      </td>
+                      <td className="ad-record-status">
+                        <span className={`ad-status lp-${language.bundled}`}>{t(stateLabel(language.bundled))}</span>
+                      </td>
+                      <td data-label={t("localization.packs.organizationPack")}>
+                        {language.pack
+                          ? t("localization.packs.version", {
+                              version: language.pack.version,
+                              entries: language.pack.entries,
+                              reviewed: language.pack.reviewed,
+                            })
+                          : t("localization.packs.none")}
+                      </td>
+                      <td className="ad-row-actions">
+                        {usable ? (
+                          <a
+                            className="ad-button"
+                            href={`${PAGE}/${encodeURIComponent(language.locale)}`}
+                            aria-label={t("localization.packs.open", {
+                              language: localeNames[language.locale] ?? language.locale,
+                            })}
+                          >
+                            {t("localization.packs.manage")}
+                          </a>
+                        ) : (
+                          <span className="ad-hint">{t("localization.packs.needsManaged")}</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </>
+  );
 }
 
 function Language({ locale }: { locale: string }) {
@@ -114,34 +170,52 @@ function Language({ locale }: { locale: string }) {
     setBusy(true);
     setError("");
     setNotice("");
-    try { await work(); } catch (failure) { setError(packError(failure)); } finally { setBusy(false); }
+    try {
+      await work();
+    } catch (failure) {
+      setError(packError(failure));
+    } finally {
+      setBusy(false);
+    }
   };
   const validate = async () => {
     const result = await callCapability<PackValidation>(capabilities.validate.id, draft());
     setChecked(result);
     return result;
   };
-  const publish = () => run(async () => {
-    // Return all findings in the current language even when the administrator skips Check.
-    if (!(checked ?? await validate()).valid) return;
-    const version = await callCapability<LanguagePackVersion>(capabilities.publish.id, { ...draft(), expectedVersion });
-    await load();
-    // The administrator sees their organization's new texts at once; others' pages follow the published event.
-    await refreshLocalization().catch(() => undefined);
-    setNotice(t("localization.packs.published", { version: version.version }));
-  });
-  const restore = (version: number) => run(async () => {
-    const restored = await callCapability<LanguagePackVersion>(capabilities.rollback.id, { locale, version, expectedVersion });
-    await load();
-    await refreshLocalization().catch(() => undefined);
-    setNotice(t("localization.packs.restored", { version: restored.restores ?? version, current: restored.version }));
-  });
+  const publish = () =>
+    run(async () => {
+      // Return all findings in the current language even when the administrator skips Check.
+      if (!(checked ?? (await validate())).valid) return;
+      const version = await callCapability<LanguagePackVersion>(capabilities.publish.id, {
+        ...draft(),
+        expectedVersion,
+      });
+      await load();
+      // The administrator sees their organization's new texts at once; others' pages follow the published event.
+      await refreshLocalization().catch(() => undefined);
+      setNotice(t("localization.packs.published", { version: version.version }));
+    });
+  const restore = (version: number) =>
+    run(async () => {
+      const restored = await callCapability<LanguagePackVersion>(capabilities.rollback.id, {
+        locale,
+        version,
+        expectedVersion,
+      });
+      await load();
+      await refreshLocalization().catch(() => undefined);
+      setNotice(t("localization.packs.restored", { version: restored.restores ?? version, current: restored.version }));
+    });
 
   function addText(event: FormEvent) {
     event.preventDefault();
     setError("");
     const source = english?.get(id.trim());
-    if (source === undefined) { setError("localization.packs.unknownId"); return; }
+    if (source === undefined) {
+      setError("localization.packs.unknownId");
+      return;
+    }
     setEntries((current) => ({ ...current, [id.trim()]: { source, text, reviewed } }));
     setChecked(undefined);
     setId("");
@@ -162,8 +236,16 @@ function Language({ locale }: { locale: string }) {
     setError("");
     try {
       const read = JSON.parse(await file.text()) as { locale?: string; entries?: Entries };
-      if (!read.entries || typeof read.entries !== "object" || Array.isArray(read.entries) || (read.locale && read.locale !== locale)
-        || Object.values(read.entries).some((entry) => typeof entry?.source !== "string" || typeof entry.text !== "string" || typeof entry.reviewed !== "boolean")) {
+      if (
+        !read.entries ||
+        typeof read.entries !== "object" ||
+        Array.isArray(read.entries) ||
+        (read.locale && read.locale !== locale) ||
+        Object.values(read.entries).some(
+          (entry) =>
+            typeof entry?.source !== "string" || typeof entry.text !== "string" || typeof entry.reviewed !== "boolean",
+        )
+      ) {
         setError("localization.packs.badFile");
         return;
       }
@@ -176,9 +258,12 @@ function Language({ locale }: { locale: string }) {
   function download() {
     // Every message this page knows, with the pack's text where it has one: what a translator fills in.
     const all: Entries = {};
-    for (const [message, source] of english ?? []) all[message] = entries[message]?.source === source ? entries[message] : { source, text: "", reviewed: false };
+    for (const [message, source] of english ?? [])
+      all[message] = entries[message]?.source === source ? entries[message] : { source, text: "", reviewed: false };
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([JSON.stringify({ locale, entries: all }, null, 2)], { type: "application/json" }));
+    link.href = URL.createObjectURL(
+      new Blob([JSON.stringify({ locale, entries: all }, null, 2)], { type: "application/json" }),
+    );
     link.download = `${locale}.json`;
     link.click();
     URL.revokeObjectURL(link.href);
@@ -186,90 +271,274 @@ function Language({ locale }: { locale: string }) {
 
   const counted = english && coverage(english, entries);
   const partlyTranslated = counted && counted.translated < counted.total && counted.state === "partial";
-  const changed = JSON.stringify(entries) !== JSON.stringify(view?.entries ?? {}) || glossary.trim() !== (view?.current.glossary ?? "");
-  return <>
-    <p className="lp-back"><a className="ad-link" href={PAGE}>{t("localization.packs.title")}</a></p>
-    <h1><span lang={locale}>{name}</span> <code className="ad-code">{locale}</code></h1>
-    <p className="ad-lead">{t("localization.packs.languageLead")}</p>
-    {error && <p className="ad-error" role="alert">{t(error, { language: locale })}</p>}
-    {notice && <p className="ad-message" role="status">{notice}</p>}
-    {view === undefined && !error && <LoadingBar label={t("localization.packs.loading")}/>}
+  const changed =
+    JSON.stringify(entries) !== JSON.stringify(view?.entries ?? {}) ||
+    glossary.trim() !== (view?.current.glossary ?? "");
+  return (
+    <>
+      <p className="lp-back">
+        <a className="ad-link" href={PAGE}>
+          {t("localization.packs.title")}
+        </a>
+      </p>
+      <h1>
+        <span lang={locale}>{name}</span> <code className="ad-code">{locale}</code>
+      </h1>
+      <p className="ad-lead">{t("localization.packs.languageLead")}</p>
+      {error && (
+        <p className="ad-error" role="alert">
+          {t(error, { language: locale })}
+        </p>
+      )}
+      {notice && (
+        <p className="ad-message" role="status">
+          {notice}
+        </p>
+      )}
+      {view === undefined && !error && <LoadingBar label={t("localization.packs.loading")} />}
 
-    {view !== undefined && <section className="ad-section" aria-labelledby="lp-coverage">
-      <h2 id="lp-coverage">{t("localization.packs.coverage")}</h2>
-      <div className="ad-card lp-panel">
-        <p className="ad-message">{view ? t("localization.packs.current", { version: view.current.version, when: formatWhen(Date.parse(view.current.publishedAt), shown) }) : t("localization.packs.notPublished")}</p>
-        {counted && <div className="ad-message lp-coverage-status" data-testid="lp-coverage">
-          <span className={`ad-status lp-${counted.state}`}>{t(partlyTranslated ? "localization.packs.partlyTranslated" : stateLabel(counted.state))}</span>
-          <span>{t("localization.packs.counts", { total: counted.total, translated: counted.translated, reviewed: counted.reviewed, stale: counted.stale.length })}</span>
-        </div>}
-      </div>
-    </section>}
+      {view !== undefined && (
+        <section className="ad-section" aria-labelledby="lp-coverage">
+          <h2 id="lp-coverage">{t("localization.packs.coverage")}</h2>
+          <div className="ad-card lp-panel">
+            <p className="ad-message">
+              {view
+                ? t("localization.packs.current", {
+                    version: view.current.version,
+                    when: formatWhen(Date.parse(view.current.publishedAt), shown),
+                  })
+                : t("localization.packs.notPublished")}
+            </p>
+            {counted && (
+              <div className="ad-message lp-coverage-status" data-testid="lp-coverage">
+                <span className={`ad-status lp-${counted.state}`}>
+                  {t(partlyTranslated ? "localization.packs.partlyTranslated" : stateLabel(counted.state))}
+                </span>
+                <span>
+                  {t("localization.packs.counts", {
+                    total: counted.total,
+                    translated: counted.translated,
+                    reviewed: counted.reviewed,
+                    stale: counted.stale.length,
+                  })}
+                </span>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
-    {view !== undefined && <section className="ad-section" aria-labelledby="lp-texts">
-      <h2 id="lp-texts">{t("localization.packs.texts")}</h2>
-      <div className="ad-card lp-panel">
-        <form className="lp-add" onSubmit={addText}>
-          <label className="ad-field">{t("localization.packs.messageId")}
-            <input className="ad-input" value={id} onChange={(event) => setId(event.target.value)} list="lp-ids" required/></label>
-          <datalist id="lp-ids">{[...english?.keys() ?? []].slice(0, 5000).map((message) => <option key={message} value={message}/>)}</datalist>
-          <label className="ad-field lp-text">{t("localization.packs.text")}
-            <input className="ad-input" value={text} onChange={(event) => setText(event.target.value)} required/></label>
-          <div className="lp-add-end">
-            <label className="ad-switch"><input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)}/>{t("localization.packs.reviewed")}</label>
-            <button type="submit" className="ad-button">{t("localization.packs.add")}</button>
+      {view !== undefined && (
+        <section className="ad-section" aria-labelledby="lp-texts">
+          <h2 id="lp-texts">{t("localization.packs.texts")}</h2>
+          <div className="ad-card lp-panel">
+            <form className="lp-add" onSubmit={addText}>
+              <label className="ad-field">
+                {t("localization.packs.messageId")}
+                <input
+                  className="ad-input"
+                  value={id}
+                  onChange={(event) => setId(event.target.value)}
+                  list="lp-ids"
+                  required
+                />
+              </label>
+              <datalist id="lp-ids">
+                {[...(english?.keys() ?? [])].slice(0, 5000).map((message) => (
+                  <option key={message} value={message} />
+                ))}
+              </datalist>
+              <label className="ad-field lp-text">
+                {t("localization.packs.text")}
+                <input className="ad-input" value={text} onChange={(event) => setText(event.target.value)} required />
+              </label>
+              <div className="lp-add-end">
+                <label className="ad-switch">
+                  <input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} />
+                  {t("localization.packs.reviewed")}
+                </label>
+                <button type="submit" className="ad-button">
+                  {t("localization.packs.add")}
+                </button>
+              </div>
+            </form>
+            {id && english?.has(id.trim()) && (
+              <p className="ad-hint">{t("localization.packs.source", { source: english.get(id.trim())! })}</p>
+            )}
+            <div className="lp-subpanel">
+              <div className="ad-actions">
+                <label className="ad-button lp-file">
+                  {t("localization.packs.upload")}
+                  <input
+                    type="file"
+                    accept="application/json,.json"
+                    className="ad-hidden"
+                    onChange={(event) => void upload(event)}
+                  />
+                </label>
+                <button type="button" className="ad-button" onClick={download} disabled={!english}>
+                  {t("localization.packs.download")}
+                </button>
+              </div>
+            </div>
+            {Object.keys(entries).length > 0 && (
+              <div className="ad-scroll">
+                <table className="ad-table ad-records" aria-label={t("localization.packs.texts")}>
+                  <thead>
+                    <tr>
+                      <th>{t("localization.packs.messageId")}</th>
+                      <th>{t("localization.packs.sourceColumn")}</th>
+                      <th>{t("localization.packs.text")}</th>
+                      <th />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(entries)
+                      .slice(0, 200)
+                      .map(([message, entry]) => (
+                        <tr key={message}>
+                          <td className="ad-record-title">
+                            <code className="ad-code">{message}</code>
+                          </td>
+                          <td data-label={t("localization.packs.sourceColumn")}>
+                            {entry.source}
+                            {english && english.get(message) !== entry.source && (
+                              <span className="ad-pending"> {t("localization.packs.outdated")}</span>
+                            )}
+                          </td>
+                          <td data-label={t("localization.packs.text")} lang={locale}>
+                            {entry.text}
+                            {!entry.reviewed && <span className="ad-hint"> {t("localization.packs.draft")}</span>}
+                          </td>
+                          <td className="ad-row-actions">
+                            <button
+                              type="button"
+                              className="ad-link"
+                              onClick={() => remove(message)}
+                              aria-label={t("localization.packs.removeText", { id: message })}
+                            >
+                              {t("localization.packs.remove")}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {Object.keys(entries).length > 200 && (
+              <p className="ad-hint">{t("localization.packs.more", { count: Object.keys(entries).length - 200 })}</p>
+            )}
+            <div className="lp-subpanel">
+              <label className="ad-field lp-glossary">
+                {t("localization.packs.glossary")}
+                <input
+                  className="ad-input"
+                  value={glossary}
+                  onChange={(event) => {
+                    setGlossary(event.target.value);
+                    setChecked(undefined);
+                  }}
+                />
+              </label>
+              <div className="ad-actions">
+                <button type="button" className="ad-button" onClick={() => void run(validate)} disabled={busy}>
+                  {t("localization.packs.check")}
+                </button>
+                <button
+                  type="button"
+                  className="ad-button primary"
+                  onClick={() => void publish()}
+                  disabled={busy || !changed || !Object.keys(entries).length}
+                >
+                  {t("localization.packs.publish")}
+                </button>
+              </div>
+            </div>
+            {checked && (
+              <div className="lp-findings" role="status">
+                <p className="ad-message">
+                  {checked.valid
+                    ? t("localization.packs.valid", { entries: checked.entries, reviewed: checked.reviewed })
+                    : t("localization.packs.invalid", { count: checked.problems.length })}
+                </p>
+                {[
+                  ...checked.problems.map((finding) => ({ ...finding, warning: false })),
+                  ...checked.warnings.map((finding) => ({ ...finding, warning: true })),
+                ]
+                  .slice(0, 100)
+                  .map((finding, index) => (
+                    <p key={index} className={finding.warning ? "ad-hint" : "ad-error"}>
+                      {finding.id && (
+                        <>
+                          <bdi>
+                            <code>{finding.id}</code>
+                          </bdi>{" "}
+                        </>
+                      )}
+                      {t(findingLabel(finding))}
+                      {finding.detail && (
+                        <>
+                          {" "}
+                          <bdi>
+                            <code>{finding.detail}</code>
+                          </bdi>
+                        </>
+                      )}
+                    </p>
+                  ))}
+              </div>
+            )}
           </div>
-        </form>
-        {id && english?.has(id.trim()) && <p className="ad-hint">{t("localization.packs.source", { source: english.get(id.trim())! })}</p>}
-        <div className="lp-subpanel">
-          <div className="ad-actions">
-            <label className="ad-button lp-file">{t("localization.packs.upload")}
-              <input type="file" accept="application/json,.json" className="ad-hidden" onChange={(event) => void upload(event)}/></label>
-            <button type="button" className="ad-button" onClick={download} disabled={!english}>{t("localization.packs.download")}</button>
-          </div>
-        </div>
-        {Object.keys(entries).length > 0 && <div className="ad-scroll"><table className="ad-table ad-records" aria-label={t("localization.packs.texts")}>
-          <thead><tr><th>{t("localization.packs.messageId")}</th><th>{t("localization.packs.sourceColumn")}</th><th>{t("localization.packs.text")}</th><th/></tr></thead>
-          <tbody>{Object.entries(entries).slice(0, 200).map(([message, entry]) => <tr key={message}>
-            <td className="ad-record-title"><code className="ad-code">{message}</code></td>
-            <td data-label={t("localization.packs.sourceColumn")}>{entry.source}{english && english.get(message) !== entry.source && <span className="ad-pending"> {t("localization.packs.outdated")}</span>}</td>
-            <td data-label={t("localization.packs.text")} lang={locale}>{entry.text}{!entry.reviewed && <span className="ad-hint"> {t("localization.packs.draft")}</span>}</td>
-            <td className="ad-row-actions"><button type="button" className="ad-link" onClick={() => remove(message)} aria-label={t("localization.packs.removeText", { id: message })}>{t("localization.packs.remove")}</button></td>
-          </tr>)}</tbody>
-        </table></div>}
-        {Object.keys(entries).length > 200 && <p className="ad-hint">{t("localization.packs.more", { count: Object.keys(entries).length - 200 })}</p>}
-        <div className="lp-subpanel">
-          <label className="ad-field lp-glossary">{t("localization.packs.glossary")}
-            <input className="ad-input" value={glossary} onChange={(event) => { setGlossary(event.target.value); setChecked(undefined); }}/></label>
-          <div className="ad-actions">
-            <button type="button" className="ad-button" onClick={() => void run(validate)} disabled={busy}>{t("localization.packs.check")}</button>
-            <button type="button" className="ad-button primary" onClick={() => void publish()} disabled={busy || !changed || !Object.keys(entries).length}>{t("localization.packs.publish")}</button>
-          </div>
-        </div>
-        {checked && <div className="lp-findings" role="status">
-          <p className="ad-message">{checked.valid ? t("localization.packs.valid", { entries: checked.entries, reviewed: checked.reviewed }) : t("localization.packs.invalid", { count: checked.problems.length })}</p>
-          {[...checked.problems.map((finding) => ({ ...finding, warning: false })), ...checked.warnings.map((finding) => ({ ...finding, warning: true }))].slice(0, 100)
-            .map((finding, index) => <p key={index} className={finding.warning ? "ad-hint" : "ad-error"}>
-              {finding.id && <><bdi><code>{finding.id}</code></bdi>{" "}</>}{t(findingLabel(finding))}
-              {finding.detail && <>{" "}<bdi><code>{finding.detail}</code></bdi></>}
-            </p>)}
-        </div>}
-      </div>
-    </section>}
+        </section>
+      )}
 
-    {view && <section className="ad-section" aria-labelledby="lp-history">
-      <h2 id="lp-history">{t("localization.packs.history")}</h2>
-      <table className="ad-table ad-records" aria-labelledby="lp-history">
-        <thead><tr><th>{t("localization.packs.versionColumn")}</th><th>{t("localization.packs.publishedBy")}</th><th>{t("localization.packs.publishedAt")}</th><th>{t("localization.packs.textsColumn")}</th><th/></tr></thead>
-        <tbody>{view.history.map((version) => <tr key={version.version}>
-          <td className="ad-record-title">{version.version}{version.restores ? ` · ${t("localization.packs.restores", { version: version.restores })}` : ""}</td>
-          <td data-label={t("localization.packs.publishedBy")}>{version.publishedBy}</td>
-          <td data-label={t("localization.packs.publishedAt")}>{formatWhen(Date.parse(version.publishedAt), shown)}</td>
-          <td data-label={t("localization.packs.textsColumn")}>{t("localization.packs.entryCounts", { entries: version.entries, reviewed: version.reviewed })}</td>
-          <td className="ad-row-actions">{version.version !== view.current.version && <button type="button" className="ad-button" disabled={busy}
-            onClick={() => void restore(version.version)} aria-label={t("localization.packs.restoreVersion", { version: version.version })}>{t("localization.packs.restore")}</button>}</td>
-        </tr>)}</tbody>
-      </table>
-    </section>}
-  </>;
+      {view && (
+        <section className="ad-section" aria-labelledby="lp-history">
+          <h2 id="lp-history">{t("localization.packs.history")}</h2>
+          <table className="ad-table ad-records" aria-labelledby="lp-history">
+            <thead>
+              <tr>
+                <th>{t("localization.packs.versionColumn")}</th>
+                <th>{t("localization.packs.publishedBy")}</th>
+                <th>{t("localization.packs.publishedAt")}</th>
+                <th>{t("localization.packs.textsColumn")}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {view.history.map((version) => (
+                <tr key={version.version}>
+                  <td className="ad-record-title">
+                    {version.version}
+                    {version.restores ? ` · ${t("localization.packs.restores", { version: version.restores })}` : ""}
+                  </td>
+                  <td data-label={t("localization.packs.publishedBy")}>{version.publishedBy}</td>
+                  <td data-label={t("localization.packs.publishedAt")}>
+                    {formatWhen(Date.parse(version.publishedAt), shown)}
+                  </td>
+                  <td data-label={t("localization.packs.textsColumn")}>
+                    {t("localization.packs.entryCounts", { entries: version.entries, reviewed: version.reviewed })}
+                  </td>
+                  <td className="ad-row-actions">
+                    {version.version !== view.current.version && (
+                      <button
+                        type="button"
+                        className="ad-button"
+                        disabled={busy}
+                        onClick={() => void restore(version.version)}
+                        aria-label={t("localization.packs.restoreVersion", { version: version.version })}
+                      >
+                        {t("localization.packs.restore")}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+    </>
+  );
 }

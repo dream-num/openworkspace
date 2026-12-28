@@ -1,8 +1,8 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
 import { chooseAdminGroup, chooseAdminMember, openAdminPage } from "./support/admin";
 import { securityKey, useSecurityKey, type Device } from "./support/authenticator";
-import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
 
 /*
  * What an organization requires of how its members sign in, as an administrator sets it in Admin › Security ›
@@ -18,7 +18,8 @@ import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./suppor
 function totp(key: string, step: number) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   let bits = "";
-  for (const character of key.replace(/[\s=]/g, "").toUpperCase()) bits += alphabet.indexOf(character).toString(2).padStart(5, "0");
+  for (const character of key.replace(/[\s=]/g, "").toUpperCase())
+    bits += alphabet.indexOf(character).toString(2).padStart(5, "0");
   const secret = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(step));
@@ -33,14 +34,22 @@ const account = (page: Page, name: string) => page.getByRole("button", { name: n
 async function member(browser: Browser, hedy: Page, name: string, device?: Device) {
   const email = `${name.split(" ")[0].toLowerCase()}.${Date.now()}@example.com`;
   const password = `${randomBytes(9).toString("base64url")} copper kettle`;
-  const invited = await call<{ link: string }>(hedy, "organization.invitation.create", { email, role: "member", link: true });
+  const invited = await call<{ link: string }>(hedy, "organization.invitation.create", {
+    email,
+    role: "member",
+    link: true,
+  });
   const token = /#\/join\/([\w-]+)/.exec(invited.link)![1];
   const context = await browser.newContext();
   if (device) await useSecurityKey(context, device);
   const page = await context.newPage();
-  const made = await page.request.post(api("account/create"), { data: { token, name, password }, headers: { origin: PAGE } });
+  const made = await page.request.post(api("account/create"), {
+    data: { token, name, password },
+    headers: { origin: PAGE },
+  });
   expect(made.ok(), await made.text()).toBe(true);
-  const id = ((await (await page.request.get(api("session"))).json()) as { principal: { user: { id: string } } }).principal.user.id;
+  const id = ((await (await page.request.get(api("session"))).json()) as { principal: { user: { id: string } } })
+    .principal.user.id;
   return { email, password, page, id, close: () => context.close() };
 }
 /** A group of Hedy's organization with these members. */
@@ -51,7 +60,10 @@ async function group(hedy: Page, name: string, ...members: string[]) {
 }
 /** Takes a group's own value of a setting away, so that the group follows the organization again. */
 async function forget(hedy: Page, groupId: string, key: string) {
-  const listed = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "group", groupId });
+  const listed = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", {
+    scope: "group",
+    groupId,
+  });
   const version = listed.find((entry) => entry.key === key)?.own?.version;
   if (version) await call(hedy, "admin.setting.change", { key, expectedVersion: version, groupId });
 }
@@ -71,7 +83,9 @@ async function withPassword(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Next" }).click();
 }
 
-test("an administrator requires 2-Step Verification of a group, and its member sets it up before anything else", async ({ browser }) => {
+test("an administrator requires 2-Step Verification of a group, and its member sets it up before anything else", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
@@ -116,7 +130,9 @@ test("an administrator requires 2-Step Verification of a group, and its member s
   }
 });
 
-test("a group that must use security keys signs in with one, and a synced passkey or a password is not enough", async ({ browser }) => {
+test("a group that must use security keys signs in with one, and a synced passkey or a password is not enough", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
@@ -134,7 +150,9 @@ test("a group that must use security keys signs in with one, and a synced passke
     // Kofi adds his security key and is in.
     await visit(kofi.page, "#/files");
     await expect(kofi.page.getByRole("heading", { name: "Add a security key" })).toBeVisible();
-    await expect(kofi.page.getByText("A passkey that your phone or computer syncs to your other devices does not count.")).toBeVisible();
+    await expect(
+      kofi.page.getByText("A passkey that your phone or computer syncs to your other devices does not count."),
+    ).toBeVisible();
     await kofi.page.getByRole("button", { name: "Add a security key" }).click();
     await expect(account(kofi.page, "Kofi Keyed")).toBeVisible();
     // Signed out, he signs in with the key alone.
@@ -145,7 +163,9 @@ test("a group that must use security keys signs in with one, and a synced passke
     // His password alone is not enough: the page asks him to sign in again with the key.
     await withPassword(kofi.page, kofi.email, kofi.password);
     await expect(kofi.page.getByRole("heading", { name: "Add a security key" })).toBeVisible();
-    await expect(kofi.page.getByText(/requires a security key\. Your account has one: sign in again with it\./)).toBeVisible();
+    await expect(
+      kofi.page.getByText(/requires a security key\. Your account has one: sign in again with it\./),
+    ).toBeVisible();
     expect((await kofi.page.request.get(api("files"))).status()).toBe(401);
 
     // Lena's device is a passkey her phone syncs: it is added, and the workspace still asks for a security key.

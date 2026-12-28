@@ -16,7 +16,9 @@ export type CapturePurpose = "share" | "still" | "record";
 export type CaptureProblem = "unsupported" | "dismissed" | "busy" | "failed";
 
 export interface CaptureCapabilities {
-  tab: boolean; window: boolean; screen: boolean;
+  tab: boolean;
+  window: boolean;
+  screen: boolean;
   /** A selection drawn over the desktop before anything is captured. */
   region: boolean;
   /** A shortcut that works while another application is in front. */
@@ -37,7 +39,11 @@ export interface CaptureRequest {
   excludeSelf?: boolean;
 }
 
-export interface Captured { stream: MediaStream; kind?: CaptureKind; label?: string }
+export interface Captured {
+  stream: MediaStream;
+  kind?: CaptureKind;
+  label?: string;
+}
 export type CaptureResult = Captured | { problem: CaptureProblem };
 
 export interface CaptureSource {
@@ -80,17 +86,24 @@ export function captureProblemOf(error: unknown): CaptureProblem {
   return "failed";
 }
 
-export const captureKindOf = (displaySurface: string | undefined): CaptureKind | undefined => displaySurface ? KINDS[displaySurface] : undefined;
+export const captureKindOf = (displaySurface: string | undefined): CaptureKind | undefined =>
+  displaySurface ? KINDS[displaySurface] : undefined;
 
-interface FocusController { setFocusBehavior?(behavior: "no-focus-change" | "focus-captured-surface"): void }
+interface FocusController {
+  setFocusBehavior?(behavior: "no-focus-change" | "focus-captured-surface"): void;
+}
 
 function webSource(): CaptureSource {
-  const media = () => typeof navigator === "undefined" ? undefined : navigator.mediaDevices;
+  const media = () => (typeof navigator === "undefined" ? undefined : navigator.mediaDevices);
   const supported = () => Boolean(media()?.getDisplayMedia);
   return {
     capabilities: () => ({
-      tab: supported(), window: supported(), screen: supported(),
-      region: false, globalShortcut: false, ownPicker: false,
+      tab: supported(),
+      window: supported(),
+      screen: supported(),
+      region: false,
+      globalShortcut: false,
+      ownPicker: false,
       sound: supported() ? "tab" : "none",
     }),
     async pick(request) {
@@ -105,7 +118,9 @@ function webSource(): CaptureSource {
           const controller = new Controller();
           controller.setFocusBehavior?.("no-focus-change");
           options.controller = controller;
-        } catch { /* An older browser without the control: the pick still works. */ }
+        } catch {
+          /* An older browser without the control: the pick still works. */
+        }
       }
       try {
         const stream = await devices.getDisplayMedia(options as DisplayMediaStreamOptions);
@@ -122,10 +137,12 @@ function webSource(): CaptureSource {
 let installed: CaptureSource | undefined;
 
 /** The capture source of this client: the browser's, unless a shell installed its own. */
-export const captureSource = (): CaptureSource => installed ??= webSource();
+export const captureSource = (): CaptureSource => (installed ??= webSource());
 
 /** A shell that has its own picker puts it here before the page starts (a desktop client, or a test). */
-export function installCaptureSource(source: CaptureSource | undefined) { installed = source; }
+export function installCaptureSource(source: CaptureSource | undefined) {
+  installed = source;
+}
 
 /** Whether anything can be picked at all: a phone's browser cannot. */
 export function canCapture() {
@@ -150,15 +167,26 @@ export async function grabFrame(stream: MediaStream): Promise<HTMLCanvasElement>
   video.srcObject = stream;
   try {
     // A window can close or stop producing frames before playback starts. Bound the whole wait.
-    const painted = (video as HTMLVideoElement & { requestVideoFrameCallback?(callback: () => void): number }).requestVideoFrameCallback?.bind(video);
+    const painted = (
+      video as HTMLVideoElement & { requestVideoFrameCallback?(callback: () => void): number }
+    ).requestVideoFrameCallback?.bind(video);
     await Promise.race([
-      video.play().then(() => new Promise<void>((done) => {
-        if (painted) painted(() => painted(() => done()));
-        else setTimeout(done, 250);
-      })),
+      video.play().then(
+        () =>
+          new Promise<void>((done) => {
+            if (painted) painted(() => painted(() => done()));
+            else setTimeout(done, 250);
+          }),
+      ),
       new Promise<void>((done) => setTimeout(done, 1500)),
     ]);
-    if (track.readyState !== "live" || video.readyState < video.HAVE_CURRENT_DATA || !video.videoWidth || !video.videoHeight) throw new Error("The picture has no size.");
+    if (
+      track.readyState !== "live" ||
+      video.readyState < video.HAVE_CURRENT_DATA ||
+      !video.videoWidth ||
+      !video.videoHeight
+    )
+      throw new Error("The picture has no size.");
     const canvas = document.createElement("canvas");
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;

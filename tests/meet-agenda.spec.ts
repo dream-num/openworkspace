@@ -16,23 +16,40 @@ const MODULES = `${WITH_AI},rtc,meet`;
 async function standIn() {
   const closing: (() => unknown)[] = [];
   const secret = randomBytes(32).toString("hex");
-  const media = await mediaStandIn({ after: (close: () => unknown) => { closing.push(close); } } as unknown as TestContext, secret);
-  return { url: media.url, secret, async close() { for (const close of closing) await close(); } };
+  const media = await mediaStandIn(
+    {
+      after: (close: () => unknown) => {
+        closing.push(close);
+      },
+    } as unknown as TestContext,
+    secret,
+  );
+  return {
+    url: media.url,
+    secret,
+    async close() {
+      for (const close of closing) await close();
+    },
+  };
 }
 
 async function signIn(page: Page, link: string) {
   await page.goto(link);
   await makeAdministrator(page);
-  await expect(page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first()).toBeVisible({ timeout: 60_000 });
+  await expect(
+    page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first(),
+  ).toBeVisible({ timeout: 60_000 });
 }
 
 async function call<T = any>(page: Page, origin: string, id: string, input: object): Promise<T> {
   const response = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
-  return await response.json() as T;
+  return (await response.json()) as T;
 }
 
-test("host runs a meeting by the agenda in Chrome on desktop (1440×900) and phone (390×844) (HAT-42 to HAT-46)", async ({ page }, info) => {
+test("host runs a meeting by the agenda in Chrome on desktop (1440×900) and phone (390×844) (HAT-42 to HAT-46)", async ({
+  page,
+}, info) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const media = await standIn();

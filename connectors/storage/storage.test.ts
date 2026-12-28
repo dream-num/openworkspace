@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { utimes } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { blobStorageContract } from "@open-workspace/server-core/storage/testing";
 import { localBlobStores, openBlobStores } from "./index.ts";
 
@@ -51,22 +51,40 @@ before(async () => {
   const given = process.env.WORKSPACE_TEST_S3_ENDPOINT?.trim();
   if (given) {
     objectStore = {
-      endpoint: given, bucket: process.env.WORKSPACE_TEST_S3_BUCKET ?? "workspace",
-      accessKeyId: process.env.WORKSPACE_TEST_S3_ACCESS_KEY_ID ?? "", secretAccessKey: process.env.WORKSPACE_TEST_S3_SECRET_ACCESS_KEY ?? "", stop() {},
+      endpoint: given,
+      bucket: process.env.WORKSPACE_TEST_S3_BUCKET ?? "workspace",
+      accessKeyId: process.env.WORKSPACE_TEST_S3_ACCESS_KEY_ID ?? "",
+      secretAccessKey: process.env.WORKSPACE_TEST_S3_SECRET_ACCESS_KEY ?? "",
+      stop() {},
     };
     return;
   }
   const child = spawn(process.execPath, [standInPath], { stdio: ["ignore", "pipe", "inherit"] });
   const line = await new Promise<string>((resolve) => createInterface({ input: child.stdout! }).once("line", resolve));
   const { port } = JSON.parse(line) as { port: number };
-  objectStore = { endpoint: `http://127.0.0.1:${port}`, bucket: "workspace", accessKeyId: "stand-in-key", secretAccessKey: "stand-in-secret", stop: () => child.kill() };
+  objectStore = {
+    endpoint: `http://127.0.0.1:${port}`,
+    bucket: "workspace",
+    accessKeyId: "stand-in-key",
+    secretAccessKey: "stand-in-secret",
+    stop: () => child.kill(),
+  };
 });
 after(() => objectStore?.stop());
 
-const openObjects = () => openBlobStores({
-  kind: "s3",
-  s3: { ...objectStore, region: "us-east-1", prefix: process.env.CLOUD_S3_TEST_PREFIX ?? "contract", pathStyle: true },
-}, "");
+const openObjects = () =>
+  openBlobStores(
+    {
+      kind: "s3",
+      s3: {
+        ...objectStore,
+        region: "us-east-1",
+        prefix: process.env.CLOUD_S3_TEST_PREFIX ?? "contract",
+        pathStyle: true,
+      },
+    },
+    "",
+  );
 
 blobStorageContract("object store", async () => ({ stores: openObjects().stores }));
 
@@ -78,13 +96,16 @@ test("a resumed S3 upload stays invisible even while the server reads it back to
     await upload.write([Buffer.from("data")], { final: true });
     const resumed = await area.resume(upload.state);
     let inspected = false;
-    objects!.client.middlewareStack.add((next, context) => async (args) => {
-      if (context.commandName === "GetObjectCommand") {
-        assert.equal(await area.stat("document"), undefined);
-        inspected = true;
-      }
-      return next(args);
-    }, { step: "initialize" });
+    objects!.client.middlewareStack.add(
+      (next, context) => async (args) => {
+        if (context.commandName === "GetObjectCommand") {
+          assert.equal(await area.stat("document"), undefined);
+          inspected = true;
+        }
+        return next(args);
+      },
+      { step: "initialize" },
+    );
     await assert.rejects(resumed.commit({ sha256: "0".repeat(64) }), { code: "invalid_input" });
     assert.equal(inspected, true);
     assert.equal(await area.stat("document"), undefined);
@@ -99,9 +120,9 @@ test("two simultaneous S3 publications have exactly one winner", async () => {
   try {
     const attempts = await Promise.all([area.begin("shared"), area.begin("shared")]);
     await Promise.all(attempts.map((pending, i) => pending.write([Buffer.from(String(i))], { final: true })));
-    const results = await Promise.allSettled(attempts.map(pending => pending.commit()));
-    assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
-    const failed = results.find(result => result.status === "rejected");
+    const results = await Promise.allSettled(attempts.map((pending) => pending.commit()));
+    assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+    const failed = results.find((result) => result.status === "rejected");
     assert.equal(failed?.reason.code, "conflict");
   } finally {
     await stores.close();

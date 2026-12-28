@@ -15,17 +15,23 @@ const accepting = "https://discord.com/api/webhooks/100000000000000001/test-fixt
 const disclosing = (text: string) => text.includes("test-fixture-removed") || text.includes("test-fixture-accepting");
 
 for (const viewport of chatViewports) {
-  test(`BAT-04: a webhook target only sends, says it was removed and never shows its address at ${viewport.width}x${viewport.height}`, async ({ browser }, info) => {
+  test(`BAT-04: a webhook target only sends, says it was removed and never shows its address at ${viewport.width}x${viewport.height}`, async ({
+    browser,
+  }, info) => {
     test.setTimeout(120_000);
     const pages = await prepareAccounts(browser);
     const [page] = pages;
     let disclosed = false;
     try {
       await page.setViewportSize(viewport);
-      const organization = await call<{ id: string }>(page, "organization.organization.create", { name: "Targets " + randomUUID() });
+      const organization = await call<{ id: string }>(page, "organization.organization.create", {
+        name: "Targets " + randomUUID(),
+      });
       await workIn(page, organization.id);
-      page.on("console", message => { disclosed ||= disclosing(message.text()); });
-      await page.route("**/workspace-api/capabilities/identity.platform.**", async route => {
+      page.on("console", (message) => {
+        disclosed ||= disclosing(message.text());
+      });
+      await page.route("**/workspace-api/capabilities/identity.platform.**", async (route) => {
         const response = await route.fetch();
         disclosed ||= disclosing(await response.text());
         await route.fulfill({ response });
@@ -58,7 +64,14 @@ for (const viewport of chatViewports) {
       await expect(main.getByRole("heading", { name: "Discord · Sales" })).toBeVisible();
       const can = main.getByLabel("What it can do", { exact: true });
       await expect(can.locator("div").filter({ hasText: "Send messages" }).locator("dd")).toHaveText("Supported");
-      for (const label of ["Reply in threads", "Edit sent messages", "Receive mentions", "Receive all messages", "Direct messages", "Send files"]) {
+      for (const label of [
+        "Reply in threads",
+        "Edit sent messages",
+        "Receive mentions",
+        "Receive all messages",
+        "Direct messages",
+        "Send files",
+      ]) {
         await expect(can.locator("div").filter({ hasText: label }).locator("dd")).toHaveText("Not supported");
       }
       const kept = main.getByLabel("Webhook address", { exact: true });
@@ -67,7 +80,9 @@ for (const viewport of chatViewports) {
 
       // BAT-04: "Send test message" says in words that the webhook was removed.
       await main.getByRole("button", { name: "Send test message" }).click();
-      await expect(main.getByRole("status").filter({ hasText: "Not sent" })).toHaveText("Not sent: The webhook or the conversation was removed on the platform.");
+      await expect(main.getByRole("status").filter({ hasText: "Not sent" })).toHaveText(
+        "Not sent: The webhook or the conversation was removed on the platform.",
+      );
       await attachChatScreen(page, info, "Webhook removed");
 
       // A new address, then a test that is sent.
@@ -83,7 +98,7 @@ for (const viewport of chatViewports) {
       await expect(row).toContainText("Webhook, sends only");
       await expect(row).toContainText("Everyone in the organization");
       await expect(row).toContainText("Sent at");
-      expect(await main.evaluate(pane => pane.scrollWidth <= pane.clientWidth)).toBe(true);
+      expect(await main.evaluate((pane) => pane.scrollWidth <= pane.clientWidth)).toBe(true);
       await attachChatScreen(page, info, "Targets listed");
 
       await row.getByRole("link").click();
@@ -95,7 +110,11 @@ for (const viewport of chatViewports) {
       expect(page.url().startsWith(PAGE)).toBe(true);
     } finally {
       // Removal refreshes the installation list. Inspect every response already in flight before closing the caller.
-      try { await page.unrouteAll({ behavior: "wait" }); } finally { await closeAccounts(pages); }
+      try {
+        await page.unrouteAll({ behavior: "wait" });
+      } finally {
+        await closeAccounts(pages);
+      }
     }
     expect(disclosed, "a webhook address appeared in an answer or the console").toBe(false);
   });

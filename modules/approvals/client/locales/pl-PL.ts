@@ -13,7 +13,8 @@ export default {
   "approvals.limits.effective": "Obowiązujące limity",
   "approvals.limits.manage": "Zarządzaj limitami",
   "approvals.limits.sample": "Kwota próbna",
-  "approvals.limits.quickHelp": "Podgląd ścieżki z pozostałymi polami pustymi. Użyj symulacji, aby sprawdzić cały formularz.",
+  "approvals.limits.quickHelp":
+    "Podgląd ścieżki z pozostałymi polami pustymi. Użyj symulacji, aby sprawdzić cały formularz.",
   "approvals.limits.covered": "W limicie",
   "approvals.limits.below": "Za niski limit",
   "approvals.limits.notReached": "Ten przykład pomija wybrany krok.",
@@ -38,7 +39,8 @@ export default {
   "approvals.subject.definition": "Definicja biznesowa",
   "approvals.definition.title": "Zaktualizuj definicję biznesową",
   "approvals.definition.review": "Sprawdź zmiany",
-  "approvals.definition.notice": "Administrator sprawdzi zmianę przed zastosowaniem jej w całej organizacji. Ustalenia dotyczące projektu zachowaj w tym projekcie.",
+  "approvals.definition.notice":
+    "Administrator sprawdzi zmianę przed zastosowaniem jej w całej organizacji. Ustalenia dotyczące projektu zachowaj w tym projekcie.",
   "approvals.definition.type": "Obiekt biznesowy",
   "approvals.definition.description": "Definicja biznesowa",
   "approvals.definition.aliases": "Inne nazwy",
@@ -47,7 +49,8 @@ export default {
   "approvals.definition.watch": "Stany wymagające uwagi",
   "approvals.definition.reason": "Powód (opcjonalnie)",
   "approvals.definition.submit": "Prześlij do zatwierdzenia",
-  "approvals.definition.invalid": "Podaj do 16 różnych nazw po maksymalnie 120 znaków i do 32 różnych stanów po maksymalnie 80 znaków.",
+  "approvals.definition.invalid":
+    "Podaj do 16 różnych nazw po maksymalnie 120 znaków i do 32 różnych stanów po maksymalnie 80 znaków.",
   "approvals.definition.failed": "Nie udało się wczytać Twoich definicji biznesowych. Spróbuj ponownie.",
   "approvals.definition.retry": "Spróbuj ponownie",
   "approvals.definition.failedSubmit": "Nie udało się przesłać zmiany. Spróbuj ponownie.",
@@ -56,7 +59,8 @@ export default {
   "approvals.author.again": "Uruchom ponownie",
   "approvals.author.examples": "Wypróbuj przykładową wartość",
   "approvals.author.overrideApplied": "Zastosowano reguły działu {name}",
-  "approvals.author.overrideHelp": "Wybierz dział, aby skopiować bieżącą ścieżkę i edytować ją osobno. Bliższy dział ma pierwszeństwo przed nadrzędnym.",
+  "approvals.author.overrideHelp":
+    "Wybierz dział, aby skopiować bieżącą ścieżkę i edytować ją osobno. Bliższy dział ma pierwszeństwo przed nadrzędnym.",
   "approvals.author.addOverride": "Dodaj ścieżkę działu",
   "approvals.author.removeOverride": "Usuń wyjątek działu",
   "approvals.author.inherited": "Używa głównej ścieżki.",
@@ -68,10 +72,13 @@ export default {
   "approvals.author.timing": "Ustaw limit czasu po przypomnieniu.",
   "approvals.author.openRoute": "Edytuj kroki w ustawieniach zaawansowanych",
   "approvals.author.insights": "Sugestie dla wybranego okresu",
-  "approvals.author.backlog": "Zaległe w kroku „{step}” — {count, number}. Sprawdź dostępność recenzentów i plan przypomnień.",
-  "approvals.author.returns": "Zwrócone w szablonie „{template}” — {count, number}. Sprawdź instrukcje i pola wymagane.",
+  "approvals.author.backlog":
+    "Zaległe w kroku „{step}” — {count, number}. Sprawdź dostępność recenzentów i plan przypomnień.",
+  "approvals.author.returns":
+    "Zwrócone w szablonie „{template}” — {count, number}. Sprawdź instrukcje i pola wymagane.",
   "approvals.author.details": "Pola i reguły przepływu pracy",
-  "approvals.author.schedule": "Przypomnij po {reminder, number} godz. Obsłuż przekroczenie limitu po {escalation, number} godz.",
+  "approvals.author.schedule":
+    "Przypomnij po {reminder, number} godz. Obsłuż przekroczenie limitu po {escalation, number} godz.",
   "approvals.author.awayOn": "Zastępstwo na czas nieobecności jest włączone.",
   "approvals.author.awayOff": "Zastępstwo na czas nieobecności jest wyłączone.",
   "approvals.author.include": "Usuń wykluczenie",
@@ -91,13 +98,18 @@ export default {
   "approvals.author.redo": "Ponów",
   "approvals.author.back": "Wróć do przepływu",
   "approvals.author.guide": "Wybierz krok do edycji lub +, aby wstawić krok tutaj.",
-  "approvals.author.help.manager": "Wyślij tylko do określonego przełożonego. Poziom 1 to bezpośredni przełożony. Poziom 2 go pomija.",
+  "approvals.author.help.manager":
+    "Wyślij tylko do określonego przełożonego. Poziom 1 to bezpośredni przełożony. Poziom 2 go pomija.",
   "approvals.author.help.manager_chain": "Przełożeni sprawdzają kolejno aż do spełnienia warunku zatrzymania.",
   "approvals.author.help.users": "Wybierz konkretne osoby. Ich przypisania nie zmienią się po zmianie zespołu.",
-  "approvals.author.help.department_head": "Użyj działu wnioskodawcy lub określ dział na stałe. Wniosek sprawdza obecny kierownik.",
-  "approvals.author.help.department_heads": "Wybierz co najmniej dwa działy. Wybranie nadrzędnego nie uwzględnia podrzędnych.",
-  "approvals.author.help.branch": "Sprawdzanie od góry. Uruchamiana jest tylko pierwsza pasująca ścieżka. Pozostałe wnioski idą ścieżką „W przeciwnym razie”.",
-  "approvals.author.help.organization_head": "Użyj wyznaczonego szefa biznesowego. Nawet z opcją zastępczą potrzebna jest uprawniona osoba sprawdzająca.",
+  "approvals.author.help.department_head":
+    "Użyj działu wnioskodawcy lub określ dział na stałe. Wniosek sprawdza obecny kierownik.",
+  "approvals.author.help.department_heads":
+    "Wybierz co najmniej dwa działy. Wybranie nadrzędnego nie uwzględnia podrzędnych.",
+  "approvals.author.help.branch":
+    "Sprawdzanie od góry. Uruchamiana jest tylko pierwsza pasująca ścieżka. Pozostałe wnioski idą ścieżką „W przeciwnym razie”.",
+  "approvals.author.help.organization_head":
+    "Użyj wyznaczonego szefa biznesowego. Nawet z opcją zastępczą potrzebna jest uprawniona osoba sprawdzająca.",
   "approvals.author.help.group": "Użyj członków grupy aktywnych w chwili złożenia wniosku.",
   "approvals.author.help.role": "W chwili złożenia wniosku znajdź osoby z wybraną rolą.",
   "approvals.author.help.template_admins": "Wyślij do administratorów tego szablonu.",
@@ -109,16 +121,22 @@ export default {
   "approvals.author.headStop": "Zatrzymaj na kierowniku działu",
   "approvals.author.depth": "Głębokość docelowa (korzeń to 0)",
   "approvals.author.levels": "Dwa poziomy to bezpośredni przełożony i następnie jego przełożony.",
-  "approvals.author.until_title_or_role": "Zatrzymaj na pierwszym przełożonym spełniającym wybrane kryterium stanowiska, roli lub funkcji kierownika.",
-  "approvals.author.until_department_level": "Idź w górę drzewa działów w kierunku korzenia, uwzględniając poziom docelowy.",
-  "approvals.author.until_approval_limit": "Kontynuuj, aż przyznany limit osoby zatwierdzającej pokryje kwotę. Sprawdź waluty przed publikacją.",
+  "approvals.author.until_title_or_role":
+    "Zatrzymaj na pierwszym przełożonym spełniającym wybrane kryterium stanowiska, roli lub funkcji kierownika.",
+  "approvals.author.until_department_level":
+    "Idź w górę drzewa działów w kierunku korzenia, uwzględniając poziom docelowy.",
+  "approvals.author.until_approval_limit":
+    "Kontynuuj, aż przyznany limit osoby zatwierdzającej pokryje kwotę. Sprawdź waluty przed publikacją.",
   "approvals.author.basis": "Kwota z pola {field} · {currency}",
-  "approvals.author.exceptions": "Nikt nie może zatwierdzić własnego wniosku. Konflikt ról może zablokować sprawdzającego. Przypomnienia nie podejmują decyzji. Zastępstwo zależy od dat i zakresu upoważnienia.",
+  "approvals.author.exceptions":
+    "Nikt nie może zatwierdzić własnego wniosku. Konflikt ról może zablokować sprawdzającego. Przypomnienia nie podejmują decyzji. Zastępstwo zależy od dat i zakresu upoważnienia.",
   "approvals.author.addCondition": "Dodaj warunek",
   "approvals.author.assistant": "Utwórz szkic z asystentem",
   "approvals.author.goal": "Opisz, co dodać lub zmienić",
-  "approvals.author.prompt": "Na przykład po ocenie przełożonego dodaj ocenę prawną, jeśli wniosek dotyczy udostępniania na zewnątrz.",
-  "approvals.author.notice": "Skonfigurowany model AI otrzyma instrukcje, nazwę szablonu, etykiety pól i reguły weryfikacji. Sprawdź sugestie przed zastosowaniem.",
+  "approvals.author.prompt":
+    "Na przykład po ocenie przełożonego dodaj ocenę prawną, jeśli wniosek dotyczy udostępniania na zewnątrz.",
+  "approvals.author.notice":
+    "Skonfigurowany model AI otrzyma instrukcje, nazwę szablonu, etykiety pól i reguły weryfikacji. Sprawdź sugestie przed zastosowaniem.",
   "approvals.author.generate": "Zaproponuj zmiany",
   "approvals.author.apply": "Zastosuj do szkicu",
   "approvals.author.simulation": "Symuluj",
@@ -126,7 +144,8 @@ export default {
   "approvals.author.publish": "Potwierdź publikację",
   "approvals.author.version": "Bieżąca wersja {version, number}. Zmiana dotyczy tylko nowych wniosków.",
   "approvals.author.unpublished": "Powstanie pierwsza opublikowana wersja. Żadne wnioski nie zostaną wysłane.",
-  "approvals.author.testHelp": "Używa bieżących danych organizacji i zastępców. Nie tworzy wniosków, zadań ani powiadomień.",
+  "approvals.author.testHelp":
+    "Używa bieżących danych organizacji i zastępców. Nie tworzy wniosków, zadań ani powiadomień.",
   "approvals.author.run": "Uruchom symulację",
   "approvals.author.me": "Ustaw mnie jako wnioskodawcę",
   "approvals.author.as": "Przykładowy wnioskodawca",
@@ -172,7 +191,8 @@ export default {
   "approvals.report.stageHint": "Etapy szablonów według średniego czasu do decyzji.",
   "approvals.report.drill": "Wybierz nazwę, aby wyświetlić dostępne wnioski.",
   "approvals.report.empty": "Żadna aktywność nie pasuje do tych filtrów.",
-  "approvals.report.note": "Odsetek zaległych dotyczy oczekujących wniosków, średni czas — ukończonych. Każdy zwrócony wniosek liczy się raz.",
+  "approvals.report.note":
+    "Odsetek zaległych dotyczy oczekujących wniosków, średni czas — ukończonych. Każdy zwrócony wniosek liczy się raz.",
   "approvals.report.export": "Eksportuj CSV",
   "approvals.report.save": "Zapisz raport",
   "approvals.report.saved": "Zapisane raporty",
@@ -183,7 +203,8 @@ export default {
   "approvals.report.off": "Bez podsumowań",
   "approvals.report.weekly": "Co tydzień",
   "approvals.report.monthly": "Co miesiąc",
-  "approvals.report.private": "Tylko Ty widzisz raport. Podsumowania korzystają z aktualnych uprawnień. Zostaw daty puste, aby zawsze uwzględniać ostatnie 30 dni.",
+  "approvals.report.private":
+    "Tylko Ty widzisz raport. Podsumowania korzystają z aktualnych uprawnień. Zostaw daty puste, aby zawsze uwzględniać ostatnie 30 dni.",
   "approvals.recordsHint": "Na liście są tylko dostępne wnioski. Analiza może obejmować także inne.",
   "approvals.denied": "Nie masz uprawnień do tego raportu.",
   "approvals.grouping": "Grupuj kategorie",
@@ -211,14 +232,16 @@ export default {
   "approvals.catalog.usage": "{count, plural, one {# szablon} few {# szablony} other {# szablonów}}",
   "approvals.catalog.inactive": "Wyłączone",
   "approvals.catalog.saved": "Zaktualizowano kategorie",
-  "approvals.catalog.history": "Wnioski zachowają nazwę z chwili złożenia. Starsze wnioski bez kategorii pozostaną niesklasyfikowane.",
+  "approvals.catalog.history":
+    "Wnioski zachowają nazwę z chwili złożenia. Starsze wnioski bez kategorii pozostaną niesklasyfikowane.",
   "approvals.catalog.name": "Nazwa kategorii",
   "approvals.catalog.icon": "Ikona",
   "approvals.catalog.merge": "Scal kategorię",
   "approvals.catalog.disable": "Wyłącz",
   "approvals.catalog.enable": "Włącz",
   "approvals.catalog.inUse": "Liczba szablonów — {count, number}. Przenieś je lub scal kategorię przed wyłączeniem.",
-  "approvals.catalog.mergeHint": "Scal „{name}” i szablony ({count, number}) z inną kategorią. Nowe wnioski i łączone raporty użyją kategorii docelowej. Tego nie można cofnąć.",
+  "approvals.catalog.mergeHint":
+    "Scal „{name}” i szablony ({count, number}) z inną kategorią. Nowe wnioski i łączone raporty użyją kategorii docelowej. Tego nie można cofnąć.",
   "approvals.catalog.target": "Scal z",
   "approvals.catalog.choose": "Wybierz kategorię",
   "approvals.catalog.confirmDisable": "Ukryć „{name}” w nowych wnioskach? Kategoria pozostanie dostępna w raportach.",
@@ -270,7 +293,8 @@ export default {
   "approvals.routing.up": "Przenieś w górę",
   "approvals.routing.down": "Przenieś w dół",
   "approvals.routing.test": "Wypróbuj tę ścieżkę",
-  "approvals.routing.sample": "Wpisz przykładowe wartości, aby sprawdzić kolejność. Osoby i wyjątki są ustalane na początku wniosku.",
+  "approvals.routing.sample":
+    "Wpisz przykładowe wartości, aby sprawdzić kolejność. Osoby i wyjątki są ustalane na początku wniosku.",
   "approvals.routing.empty": "Żaden krok weryfikacji nie pasuje do tych wartości.",
   "approvals.routing.sequence": "Przełożony, potem kierownik działu",
   "approvals.routing.method": "Kto sprawdza ten wniosek?",
@@ -308,7 +332,8 @@ export default {
   "approvals.cover.source": "Zobacz zatwierdzony urlop",
   "approvals.progress.notes": "Szczegóły ścieżki",
   "approvals.cover.title": "Przekaż zatwierdzenia na czas urlopu",
-  "approvals.cover.hint": "Po zatwierdzeniu zastępca obsłuży wnioski z tych dni. Twój urlop podlega zwykłej procedurze.",
+  "approvals.cover.hint":
+    "Po zatwierdzeniu zastępca obsłuży wnioski z tych dni. Twój urlop podlega zwykłej procedurze.",
   "approvals.cover.limit": "Ogranicz do wybranych szablonów",
   "approvals.cover.transfer": "Uwzględnij oczekujące na moją zgodę",
   "approvals.cover.choose": "Wybierz co najmniej jeden szablon.",
@@ -322,7 +347,8 @@ export default {
   "approvals.setup.preserved": "Skonfigurowane etapy ({count}). Otwórz ustawienia zaawansowane, aby zmienić ścieżkę.",
   "approvals.setup.quick": "Szybki start dla małych zespołów",
   "approvals.target.department_heads": "Weryfikacja między działami",
-  "approvals.setup.departments": "Wybierz co najmniej dwa działy. Wybierz „Wszyscy”, aby wymagać zgody każdego kierownika.",
+  "approvals.setup.departments":
+    "Wybierz co najmniej dwa działy. Wybierz „Wszyscy”, aby wymagać zgody każdego kierownika.",
   "approvals.designer.fieldSettings": "Zaawansowane ustawienia pól",
   "approvals.materials.searchShort": "Wyszukaj zatwierdzenia",
   "approvals.materials.downloadFailed": "Nie można pobrać załączników. Sprawdź dostęp i spróbuj ponownie.",
@@ -349,7 +375,8 @@ export default {
   "approvals.materials.hiddenFile": "Plik ograniczony lub niedostępny",
   "approvals.materials.hiddenRequest": "Zatwierdzenie ograniczone lub niedostępne",
   "approvals.materials.access": "Pliki i powiązane zatwierdzenia zachowują ustawienia dostępu.",
-  "approvals.materials.driveAccess": "Przed wysłaniem sprawdzany jest dostęp do plików. Powiązane zatwierdzenia zachowują uprawnienia.",
+  "approvals.materials.driveAccess":
+    "Przed wysłaniem sprawdzany jest dostęp do plików. Powiązane zatwierdzenia zachowują uprawnienia.",
   "approvals.designer.chooseUser": "Wybierz co najmniej jedną osobę zatwierdzającą.",
   "approvals.target.users": "Wybrane osoby",
   "approvals.detail.openReference": "Otwórz wskazane zatwierdzenie",
@@ -369,7 +396,8 @@ export default {
   "approvals.draft.branch": "Gałąź warunkowa",
   "approvals.draft.escalated": "Zatwierdzenie wyższego szczebla",
   "approvals.new.openTemplates": "Przejdź do szablonów",
-  "approvals.new.askAdmin": "Brak opublikowanych szablonów. Przed złożeniem wniosku poproś administratora o publikację szablonu.",
+  "approvals.new.askAdmin":
+    "Brak opublikowanych szablonów. Przed złożeniem wniosku poproś administratora o publikację szablonu.",
   "approvals.loading": "Wczytywanie zatwierdzeń…",
   "approvals.yes": "Tak",
   "approvals.no": "Nie",
@@ -512,7 +540,8 @@ export default {
   "approvals.form.previousSection": "Poprzednia sekcja",
   "approvals.form.nextSection": "Następna sekcja",
   "approvals.new.title": "Nowy wniosek o zatwierdzenie",
-  "approvals.new.noTemplates": "Brak opublikowanych szablonów zatwierdzania. Najpierw opublikuj szablon w sekcji Szablony.",
+  "approvals.new.noTemplates":
+    "Brak opublikowanych szablonów zatwierdzania. Najpierw opublikuj szablon w sekcji Szablony.",
   "approvals.new.template": "Szablon zatwierdzania",
   "approvals.new.customTitle": "Tytuł wniosku",
   "approvals.new.customTitlePlaceholder": "Pozostaw puste, aby wygenerować tytuł z szablonu i formularza",
@@ -521,7 +550,8 @@ export default {
   "approvals.preview.title": "Podgląd ścieżki zatwierdzania",
   "approvals.preview.loading": "Ustalanie zatwierdzających i limitów wynikających z zasad…",
   "approvals.preview.total": "Suma obliczona przez serwer: {amount}",
-  "approvals.preview.autoPassHint": "Ten zatwierdzający występuje we wcześniejszym kroku. Ten krok zostanie zatwierdzony automatycznie.",
+  "approvals.preview.autoPassHint":
+    "Ten zatwierdzający występuje we wcześniejszym kroku. Ten krok zostanie zatwierdzony automatycznie.",
   "approvals.preview.copyToList": "Do wiadomości",
   "approvals.detail.requester": "Wniosek złożony przez: {name}",
   "approvals.detail.template": "Szablon: {name}",
@@ -554,14 +584,16 @@ export default {
   "approvals.templates.subtitle": "Wybierz szablon jednoetapowy lub dostosuj formularz i etapy zatwierdzania.",
   "approvals.templates.create": "Nowy szablon",
   "approvals.templates.yourTemplates": "Szablony organizacji i działów",
-  "approvals.templates.empty": "Nie utworzono jeszcze szablonów zatwierdzania. Wybierz gotowy szablon poniżej lub utwórz własny od zera.",
+  "approvals.templates.empty":
+    "Nie utworzono jeszcze szablonów zatwierdzania. Wybierz gotowy szablon poniżej lub utwórz własny od zera.",
   "approvals.templates.startersHeading": "Poznaj gotowe szablony",
   "approvals.templates.usePublish": "Użyj i opublikuj",
   "approvals.templates.customize": "Dostosuj",
   "approvals.templates.savedNotice": "Zapisano szkic szablonu.",
   "approvals.templates.publishedNotice": "Opublikowano wersję szablonu.",
   "approvals.templates.archivedNotice": "Zarchiwizowano szablon.",
-  "approvals.templates.syncedNotice": "Zsynchronizowano rekordy tylko do odczytu z inteligentną tabelą raportów ({count}).",
+  "approvals.templates.syncedNotice":
+    "Zsynchronizowano rekordy tylko do odczytu z inteligentną tabelą raportów ({count}).",
   "approvals.designer.nav.basics": "Szczegóły",
   "approvals.designer.nav.fields": "Pola",
   "approvals.designer.nav.chain": "Ścieżka zatwierdzania",
@@ -612,7 +644,8 @@ export default {
   "approvals.designer.condValue": "Wartość progowa",
   "approvals.designer.specialCasesHeading": "Przypadki szczególne i zasady SLA",
   "approvals.designer.reportingHeading": "Inteligentna tabela raportów tylko do odczytu (opcjonalnie)",
-  "approvals.designer.reportingHelp": "Rekordy zatwierdzeń pozostają w wydzielonym magazynie ze ścisłą kontrolą dostępu do każdego rekordu. Na potrzeby pulpitów można synchronizować kopię podsumowania tylko do odczytu z inteligentną tabelą Base należącą do administratora.",
+  "approvals.designer.reportingHelp":
+    "Rekordy zatwierdzeń pozostają w wydzielonym magazynie ze ścisłą kontrolą dostępu do każdego rekordu. Na potrzeby pulpitów można synchronizować kopię podsumowania tylko do odczytu z inteligentną tabelą Base należącą do administratora.",
   "approvals.designer.reportingFileId": "ID pliku inteligentnej tabeli Base",
   "approvals.designer.reportingTableId": "ID tabeli (opcjonalnie)",
   "approvals.designer.syncNow": "Synchronizuj raporty teraz",
@@ -644,7 +677,8 @@ export default {
   "approvals.delegation.title": "Delegowanie zatwierdzania",
   "approvals.delegation.awayTab": "Zastępca na czas nieobecności",
   "approvals.delegation.agentTab": "Agent osobisty (AX1)",
-  "approvals.delegation.awayHelp": "Przekieruj wnioski otrzymane podczas nieobecności do współpracownika. Jego decyzje zostaną zapisane jako podjęte w Twoim imieniu.",
+  "approvals.delegation.awayHelp":
+    "Przekieruj wnioski otrzymane podczas nieobecności do współpracownika. Jego decyzje zostaną zapisane jako podjęte w Twoim imieniu.",
   "approvals.delegation.delegatePerson": "Zastępca",
   "approvals.delegation.delegatePlaceholder": "Wyszukaj współpracownika, który Cię zastąpi…",
   "approvals.delegation.startDate": "Data rozpoczęcia",
@@ -654,7 +688,8 @@ export default {
   "approvals.delegation.clear": "Usuń zastępcę",
   "approvals.delegation.saved": "Zapisano zastępcę na czas nieobecności.",
   "approvals.delegation.cleared": "Usunięto zastępcę na czas nieobecności.",
-  "approvals.delegation.agentHelp": "Domyślnie agenci AI nie mogą zatwierdzać ani odrzucać. Udziel tutaj wyraźnego upoważnienia dla danego szablonu tylko wtedy, gdy Twój osobisty Workspace Agent ma decydować o konkretnych wnioskach niskiego ryzyka.",
+  "approvals.delegation.agentHelp":
+    "Domyślnie agenci AI nie mogą zatwierdzać ani odrzucać. Udziel tutaj wyraźnego upoważnienia dla danego szablonu tylko wtedy, gdy Twój osobisty Workspace Agent ma decydować o konkretnych wnioskach niskiego ryzyka.",
   "approvals.delegation.allowApprove": "Zezwól na zatwierdzanie",
   "approvals.delegation.allowDecline": "Zezwól na odrzucanie",
   "approvals.delegation.maxAmount": "Maksymalna kwota",
@@ -667,5 +702,6 @@ export default {
   "approvals.aiDisclosure.badge": "Wygenerowano przez AI",
   "approvals.app.approvals.name": "Zatwierdzenia",
   "approvals.app.approvals.launcher": "Centrum zatwierdzania",
-  "approvals.app.approvals.description": "Przeglądaj i śledź wnioski o zatwierdzenie, konfiguruj szablony, ścieżki warunkowe i łańcuchy delegowania uprawnień (DoA)."
+  "approvals.app.approvals.description":
+    "Przeglądaj i śledź wnioski o zatwierdzenie, konfiguruj szablony, ścieżki warunkowe i łańcuchy delegowania uprawnień (DoA).",
 };

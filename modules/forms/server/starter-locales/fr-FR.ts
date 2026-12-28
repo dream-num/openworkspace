@@ -19,5 +19,5 @@ export default {
   fieldAccess: "Choisissez un tableau intelligent que vous pouvez modifier.",
   fieldChanged: "Un champ lié a changé. L’éditeur du formulaire doit le sélectionner à nouveau.",
   invalidBinding: "Sélectionnez chaque champ une seule fois dans le même tableau. Vérifiez les types et les choix.",
-  options: ["Option 1","Option 2"],
+  options: ["Option 1", "Option 2"],
 };

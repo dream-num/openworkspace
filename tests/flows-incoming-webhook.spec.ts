@@ -31,9 +31,13 @@ async function capability<T = unknown>(request: APIRequestContext, id: string, i
 }
 
 async function cleanupFlows(request: APIRequestContext) {
-  const flows = await capability<{ id: string }[]>(request, "automation.flow.list", { format: "document" }).catch(() => []);
+  const flows = await capability<{ id: string }[]>(request, "automation.flow.list", { format: "document" }).catch(
+    () => [],
+  );
   for (const flow of flows) {
-    await request.post(`${SERVER}/workspace-api/capabilities/automation.flow.delete`, { data: { id: flow.id } }).catch(() => undefined);
+    await request
+      .post(`${SERVER}/workspace-api/capabilities/automation.flow.delete`, { data: { id: flow.id } })
+      .catch(() => undefined);
   }
 }
 
@@ -46,7 +50,10 @@ test.describe("BP52 Step C — Incoming-Webhook Flow Starter", () => {
     await cleanupFlows(request);
   });
 
-  test("configures an incoming-webhook flow in the UI, reveals & rotates secret once, posts a signed webhook, and shows the completed run in Activity", async ({ page, request }) => {
+  test("configures an incoming-webhook flow in the UI, reveals & rotates secret once, posts a signed webhook, and shows the completed run in Activity", async ({
+    page,
+    request,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/#/flows/mine");
 
@@ -61,14 +68,18 @@ test.describe("BP52 Step C — Incoming-Webhook Flow Starter", () => {
     await expect(page.locator(".fl-starter")).toContainText("When an HTTP webhook is received");
 
     // 2. Define a payload JSON Schema and create the incoming-webhook endpoint.
-    const schema = JSON.stringify({
-      type: "object",
-      additionalProperties: false,
-      required: ["orderId"],
-      properties: {
-        orderId: { type: "string", minLength: 1 },
+    const schema = JSON.stringify(
+      {
+        type: "object",
+        additionalProperties: false,
+        required: ["orderId"],
+        properties: {
+          orderId: { type: "string", minLength: 1 },
+        },
       },
-    }, null, 2);
+      null,
+      2,
+    );
     await panel.getByRole("textbox", { name: "Payload JSON Schema" }).fill(schema);
     await panel.getByRole("button", { name: "Create webhook endpoint" }).click();
 
@@ -137,7 +148,7 @@ test.describe("BP52 Step C — Incoming-Webhook Flow Starter", () => {
     const validHeaders = signStandardWebhooks(secret2, "e2e_valid_1", nowSec, validBody);
     const validRes = await request.post(endpoint, { data: validBody, headers: validHeaders });
     expect(validRes.status()).toBe(202);
-    const accepted = await validRes.json() as { accepted: boolean; runId: string };
+    const accepted = (await validRes.json()) as { accepted: boolean; runId: string };
     expect(accepted.accepted).toBe(true);
     expect(accepted.runId).toBeTruthy();
 

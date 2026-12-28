@@ -32,14 +32,17 @@ async function assertNoHorizontalOverflow(page: Page, context: string) {
 }
 
 async function setUiLocale(request: APIRequestContext, locale: "en-US" | "zh-CN") {
-  const prefs = await request.post(`${SERVER}/workspace-api/capabilities/localization.preferences.get`, { data: {} })
+  const prefs = await request
+    .post(`${SERVER}/workspace-api/capabilities/localization.preferences.get`, { data: {} })
     .then((r) => r.json() as Promise<{ preferences?: { uiLocale?: { version: number; value?: string } } }>)
     .catch(() => undefined);
   const version = prefs?.preferences?.uiLocale?.version;
   if (typeof version === "number") {
-    await request.post(`${SERVER}/workspace-api/capabilities/localization.preferences.update`, {
-      data: { changes: { uiLocale: { value: locale, expectedVersion: version } } },
-    }).catch(() => undefined);
+    await request
+      .post(`${SERVER}/workspace-api/capabilities/localization.preferences.update`, {
+        data: { changes: { uiLocale: { value: locale, expectedVersion: version } } },
+      })
+      .catch(() => undefined);
   }
 }
 
@@ -49,7 +52,10 @@ test.describe("BP52 Data Sync in Flows", () => {
     await setUiLocale(request, "en-US");
   });
 
-  test("three-layer connections, published node form-only UX, <=20 sample run history, freshness bar, responsive & zh-CN", async ({ page, request }) => {
+  test("three-layer connections, published node form-only UX, <=20 sample run history, freshness bar, responsive & zh-CN", async ({
+    page,
+    request,
+  }) => {
     const tmpDir = mkdtempSync(join(tmpdir(), "ow-bp52-e2e-"));
     const dbPath = join(tmpDir, "bp52-e2e.sqlite");
     const db = new DatabaseSync(dbPath);
@@ -78,7 +84,9 @@ test.describe("BP52 Data Sync in Flows", () => {
       await page.getByLabel("Block download, export and print").check();
       await page.getByRole("button", { name: "Create label" }).click();
       await expect(page.getByText("BP52 Confidential").first()).toBeVisible();
-      const labels = await capability<{ id: string; name: string }[]>(request, "drive.label.definition.list", { includeArchived: false });
+      const labels = await capability<{ id: string; name: string }[]>(request, "drive.label.definition.list", {
+        includeArchived: false,
+      });
       const confLabel = labels.find((l) => l.name === "BP52 Confidential");
       expect(confLabel).toBeTruthy();
       createdLabels.push(confLabel!.id);
@@ -97,9 +105,18 @@ test.describe("BP52 Data Sync in Flows", () => {
 
       // Test live connection from the table.
       await page.getByRole("button", { name: "Test" }).first().click();
-      await expect(page.getByRole("status").filter({ hasText: /connected|reachable|ok|SQLite/i }).first()).toBeVisible();
+      await expect(
+        page
+          .getByRole("status")
+          .filter({ hasText: /connected|reachable|ok|SQLite/i })
+          .first(),
+      ).toBeVisible();
 
-      const conns = await capability<{ connections: { id: string; name: string }[] }>(request, "automation.dataconnection.list", {});
+      const conns = await capability<{ connections: { id: string; name: string }[] }>(
+        request,
+        "automation.dataconnection.list",
+        {},
+      );
       const orgConn = conns.connections.find((c) => c.name === "E2E Analytics SQLite");
       expect(orgConn).toBeTruthy();
       createdConnections.push(orgConn!.id);
@@ -119,7 +136,11 @@ test.describe("BP52 Data Sync in Flows", () => {
       await nodeDialog.getByRole("button", { name: "Publish node" }).click();
       await expect(page.getByText("Quarterly Regional Deals", { exact: true })).toBeVisible();
 
-      const adminNodes = await capability<{ nodes: { id: string; name: string }[] }>(request, "automation.datanode.admin.list", {});
+      const adminNodes = await capability<{ nodes: { id: string; name: string }[] }>(
+        request,
+        "automation.datanode.admin.list",
+        {},
+      );
       const publishedNode = adminNodes.nodes.find((n) => n.name === "Quarterly Regional Deals");
       expect(publishedNode).toBeTruthy();
       createdNodes.push(publishedNode!.id);
@@ -149,29 +170,44 @@ test.describe("BP52 Data Sync in Flows", () => {
       await personalDialog.getByLabel("Base URL").fill(SERVER);
       await personalDialog.getByRole("button", { name: "Add", exact: true }).click();
       await expect(page.getByText("My Personal API")).toBeVisible();
-      const allConnsAfter = await capability<{ connections: { id: string; name: string }[] }>(request, "automation.dataconnection.list", { layer: "personal" });
+      const allConnsAfter = await capability<{ connections: { id: string; name: string }[] }>(
+        request,
+        "automation.dataconnection.list",
+        { layer: "personal" },
+      );
       const personalConn = allConnsAfter.connections.find((c) => c.name === "My Personal API");
       expect(personalConn).toBeTruthy();
       createdConnections.push(personalConn!.id);
 
       // 4. Create target Spreadsheet and a Flow using the published node; open Flow editor and verify SQL is NEVER shown!
-      const sheet = await capability<{ id: string }>(request, "office.document.create", { kind: "sheet", name: "Synced Deals Sheet" });
+      const sheet = await capability<{ id: string }>(request, "office.document.create", {
+        kind: "sheet",
+        name: "Synced Deals Sheet",
+      });
       createdFiles.push(sheet.id);
       const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", {
         name: "Quarterly Deals Sync",
         definition: {
-          document: { dsl: "1.0.0", namespace: "default", name: "deals-sync", version: "1.0.0", title: "Quarterly Deals Sync" },
-          do: [{
-            syncDeals: {
-              call: "automation.datasync.sync:1@default",
-              with: {
-                nodeId: publishedNode!.id,
-                parameters: { region: "East" },
-                targetFileId: sheet.id,
+          document: {
+            dsl: "1.0.0",
+            namespace: "default",
+            name: "deals-sync",
+            version: "1.0.0",
+            title: "Quarterly Deals Sync",
+          },
+          do: [
+            {
+              syncDeals: {
+                call: "automation.datasync.sync:1@default",
+                with: {
+                  nodeId: publishedNode!.id,
+                  parameters: { region: "East" },
+                  targetFileId: sheet.id,
+                },
+                export: { as: "${ . }" },
               },
-              export: { as: "${ . }" },
             },
-          }],
+          ],
         },
       });
       createdFlows.push(flow.id);
@@ -248,14 +284,34 @@ test.describe("BP52 Data Sync in Flows", () => {
       expect(await zhFreshness.innerText()).not.toMatch(/workspace\.sync\./);
     } finally {
       await setUiLocale(request, "en-US");
-      for (const id of createdFlows) await request.post(`${SERVER}/workspace-api/capabilities/automation.flow.delete`, { data: { id } }).catch(() => undefined);
-      for (const id of createdNodes) await request.post(`${SERVER}/workspace-api/capabilities/automation.datanode.delete`, { data: { id } }).catch(() => undefined);
-      for (const id of createdConnections) await request.post(`${SERVER}/workspace-api/capabilities/automation.dataconnection.admin.delete`, { data: { id } }).catch(() => undefined);
-      for (const id of createdFiles) await request.post(`${SERVER}/workspace-api/capabilities/drive.file.trash`, { data: { id } }).catch(() => undefined);
+      for (const id of createdFlows)
+        await request
+          .post(`${SERVER}/workspace-api/capabilities/automation.flow.delete`, { data: { id } })
+          .catch(() => undefined);
+      for (const id of createdNodes)
+        await request
+          .post(`${SERVER}/workspace-api/capabilities/automation.datanode.delete`, { data: { id } })
+          .catch(() => undefined);
+      for (const id of createdConnections)
+        await request
+          .post(`${SERVER}/workspace-api/capabilities/automation.dataconnection.admin.delete`, { data: { id } })
+          .catch(() => undefined);
+      for (const id of createdFiles)
+        await request
+          .post(`${SERVER}/workspace-api/capabilities/drive.file.trash`, { data: { id } })
+          .catch(() => undefined);
       for (const id of createdLabels) {
-        const list = await request.post(`${SERVER}/workspace-api/capabilities/drive.label.definition.list`, { data: { includeArchived: true } }).then((r) => r.json()).catch(() => []);
+        const list = await request
+          .post(`${SERVER}/workspace-api/capabilities/drive.label.definition.list`, { data: { includeArchived: true } })
+          .then((r) => r.json())
+          .catch(() => []);
         const found = Array.isArray(list) ? list.find((l: { id: string; version: number }) => l.id === id) : undefined;
-        if (found) await request.post(`${SERVER}/workspace-api/capabilities/drive.label.definition.archive`, { data: { id, expectedVersion: found.version } }).catch(() => undefined);
+        if (found)
+          await request
+            .post(`${SERVER}/workspace-api/capabilities/drive.label.definition.archive`, {
+              data: { id, expectedVersion: found.version },
+            })
+            .catch(() => undefined);
       }
       rmSync(tmpDir, { recursive: true, force: true });
     }

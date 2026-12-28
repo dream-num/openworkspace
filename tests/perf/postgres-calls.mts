@@ -3,11 +3,18 @@ import pg from "pg";
 /** Fixed names only. Attribute a compound statement once, even if it touches
  * several tables. Never send SQL text, identifiers or parameters to the driver. */
 export function queryGroup(query: unknown) {
-  const sql = typeof query === "string" ? query
-    : query && typeof query === "object" && "text" in query && typeof query.text === "string" ? query.text : "";
+  const sql =
+    typeof query === "string"
+      ? query
+      : query && typeof query === "object" && "text" in query && typeof query.text === "string"
+        ? query.text
+        : "";
   if (/^\s*(?:BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE)\b/i.test(sql)) return "transaction";
   if (/^\s*SELECT\s+pg_(?:try_)?advisory/i.test(sql)) return "locks";
-  const match = /\b(chat_|knowledge_|automation_|config_|workspace_feature_suites\b|audit_log\b|tasks\b|outbox\b|memberships\b|sessions\b|rtc_|meet_)/i.exec(sql);
+  const match =
+    /\b(chat_|knowledge_|automation_|config_|workspace_feature_suites\b|audit_log\b|tasks\b|outbox\b|memberships\b|sessions\b|rtc_|meet_)/i.exec(
+      sql,
+    );
   return match ? match[1].toLowerCase().replace(/_$/, "") : "other";
 }
 
@@ -20,7 +27,9 @@ export function queryDifference(before: QueryGroups, after: QueryGroups): QueryG
  * including transaction control, without recording SQL, values or results. */
 export function countPostgresCalls(timed = false, group = false) {
   const groups: QueryGroups = {};
-  let calls = 0, completed = 0, elapsed = 0;
+  let calls = 0,
+    completed = 0,
+    elapsed = 0;
   const query = pg.Client.prototype.query;
   pg.Client.prototype.query = new Proxy(query, {
     apply(target, client, args) {
@@ -39,7 +48,7 @@ export function countPostgresCalls(timed = false, group = false) {
       };
       const callback = args.at(-1);
       if (typeof callback === "function") {
-        args[args.length - 1] = function(this: unknown, ...values: unknown[]) {
+        args[args.length - 1] = function (this: unknown, ...values: unknown[]) {
           finish();
           return Reflect.apply(callback, this, values);
         };
@@ -53,6 +62,8 @@ export function countPostgresCalls(timed = false, group = false) {
     read: () => calls,
     groups: () => ({ ...groups }),
     timing: () => ({ completed, elapsed }),
-    restore: () => { pg.Client.prototype.query = query; },
+    restore: () => {
+      pg.Client.prototype.query = query;
+    },
   };
 }

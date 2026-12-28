@@ -1,41 +1,72 @@
-import { Component, Fragment, lazy, Suspense, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
+import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
+import { INTERFACE_CHANGED_EVENT } from "@open-workspace/core/interface";
+import { catalogPublished } from "@open-workspace/core/language-packs";
 import { fileIdInRoute, readReturn } from "@open-workspace/core/navigation";
+import { FILE_RESOURCE, GENERAL_CONTEXT } from "@open-workspace/core/surface";
+import {
+  Component,
+  Fragment,
+  lazy,
+  Suspense,
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { isSuiteEnabled, linkRoute, sessionScope, useSession } from "./account";
-import { apps, appById, appIdentityName, appName, appOfKind, brandSource, homeApp, kindById, landingAddress, pageFor, personalSettingsRoute, publicPageFor, turnedOff, unavailableFileOf, viewFor, type AppManifest } from "./apps";
+import { AccountMenu } from "./AccountMenu";
+import {
+  apps,
+  appById,
+  appIdentityName,
+  appName,
+  appOfKind,
+  brandSource,
+  homeApp,
+  kindById,
+  landingAddress,
+  pageFor,
+  personalSettingsRoute,
+  publicPageFor,
+  turnedOff,
+  unavailableFileOf,
+  viewFor,
+  type AppManifest,
+} from "./apps";
+import { workspaceAttentionHost } from "./attention";
+import { AttentionHost } from "./AttentionHost";
+import { persistOrgPack, reconcileSessionInterface } from "./boot";
 import { applyBrand, followBrand, useBrand } from "./brand";
 import { catalogRefresh } from "./catalog";
+import { EmergencyStopBanner } from "./EmergencyStopBanner";
+import { FeedbackHost } from "./feedback/FeedbackHost";
 import { useFormFactor } from "./formFactor";
-import { LanguageProgress } from "./LanguageProgress";
+import { appShellFrame } from "./frames/own";
+import { useShellContribution, useShellMeta } from "./frames/shell-store";
 import { useT, usingSetupCatalogs } from "./i18n";
+import { applyPalette, currentPack, packDescriptor } from "./interface";
+import { loadSkinPart } from "./interface";
+import { KeptHost } from "./kept";
+import { LanguageProgress } from "./LanguageProgress";
 import { useLiveEvents } from "./live";
 import { refreshLocalization, useLocalizationPreferences } from "./localization";
 import { ancestry, isContainer, isTrashed, type WorkspaceFile } from "./model";
-import { errorText, filePath, AppsLauncherButton, HeaderStatusWidgets, HelpTrigger } from "./shell";
-import { INTERFACE_CHANGED_EVENT } from "@open-workspace/core/interface";
-import { AccountMenu } from "./AccountMenu";
-import { persistOrgPack, reconcileSessionInterface } from "./boot";
-import { applyPalette, currentPack, packDescriptor } from "./interface";
-import { workspaceAttentionHost } from "./attention";
-import { AttentionHost } from "./AttentionHost";
-import { EmergencyStopBanner } from "./EmergencyStopBanner";
-import { FeedbackHost } from "./feedback/FeedbackHost";
 import { PanelAppsProvider, PanelButtons, PanelHost } from "./panels";
-import { KeptHost } from "./kept";
-import { TooltipHost } from "./TooltipHost";
 import { installScrollbars } from "./scrollbars";
-import { LoadingBar } from "./ui/LoadingBar";
-import { appShellFrame } from "./frames/own";
-import { useShellContribution, useShellMeta } from "./frames/shell-store";
-import { provideSurface } from "./surface";
-import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
-import { FILE_RESOURCE, GENERAL_CONTEXT } from "@open-workspace/core/surface";
+import { errorText, filePath, AppsLauncherButton, HeaderStatusWidgets, HelpTrigger } from "./shell";
 import { listFiles, subscribe } from "./storage";
-import { loadSkinPart } from "./interface";
-import { catalogPublished } from "@open-workspace/core/language-packs";
+import { provideSurface } from "./surface";
+import { TooltipHost } from "./TooltipHost";
+import { LoadingBar } from "./ui/LoadingBar";
 
 // The editor shell loads with the first file that needs it (with the pack's editor skin), and the sign-in page only where people sign in.
-const EditorShell = lazy(() => Promise.all([import("./editor/Editor"), loadSkinPart("editor")]).then(([module]) => module));
-const LazyThemeButton = lazy(() => import("./AppearanceControl").then((module) => ({ default: module.ThemePopoverButton })));
+const EditorShell = lazy(() =>
+  Promise.all([import("./editor/Editor"), loadSkinPart("editor")]).then(([module]) => module),
+);
+const LazyThemeButton = lazy(() =>
+  import("./AppearanceControl").then((module) => ({ default: module.ThemePopoverButton })),
+);
 const SignIn = lazy(() => import("./SignIn"));
 const SignInOwed = lazy(() => import("./SignInOwed"));
 const NoOrganization = lazy(() => import("./NoOrganization"));
@@ -73,47 +104,82 @@ export function Workspace() {
     const change = () => {
       const next = getRoute();
       // Crossing this boundary discards the organization's localization and account caches.
-      if (Boolean(publicPageFor(next)) !== inPublicPage || (usingSetupCatalogs() && !/^\/setup(?:[/?]|$)/.test(next))) location.reload();
+      if (Boolean(publicPageFor(next)) !== inPublicPage || (usingSetupCatalogs() && !/^\/setup(?:[/?]|$)/.test(next)))
+        location.reload();
       else setRoute(next);
     };
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, [inPublicPage]);
-  if (Guest) return <Suspense fallback={<main><LoadingBar/></main>}><Guest key={route} route={route}/></Suspense>;
+  if (Guest)
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <Guest key={route} route={route} />
+      </Suspense>
+    );
   // What must keep running across pages, a call, is held beside them, so that changing the page does not end it.
-  return <PanelAppsProvider><LanguageProgress/><WorkspacePage route={route}/><KeptHost/><SessionOverlays/></PanelAppsProvider>;
+  return (
+    <PanelAppsProvider>
+      <LanguageProgress />
+      <WorkspacePage route={route} />
+      <KeptHost />
+      <SessionOverlays />
+    </PanelAppsProvider>
+  );
 }
 
 function SessionOverlays() {
   const session = useSession();
   if (!session?.principal?.workspace) return null;
-  return <>{apps().map(app => {
-    const Overlay = app.sessionOverlay;
-    if (!Overlay || turnedOff(app, session.servicesOff)) return null;
-    return <Suspense key={app.id + sessionScope(session)} fallback={null}><Overlay/></Suspense>;
-  })}</>;
+  return (
+    <>
+      {apps().map((app) => {
+        const Overlay = app.sessionOverlay;
+        if (!Overlay || turnedOff(app, session.servicesOff)) return null;
+        return (
+          <Suspense key={app.id + sessionScope(session)} fallback={null}>
+            <Overlay />
+          </Suspense>
+        );
+      })}
+    </>
+  );
 }
 
 function WorkspaceHelpPlace() {
   const helpExtras = useShellContribution("helpExtras");
-  return <HelpTrigger help={helpExtras}/>;
+  return <HelpTrigger help={helpExtras} />;
 }
 
 function WorkspaceAccountPlace() {
   const status = useShellContribution("accountStatus");
   const items = useShellContribution("accountItems");
   const organization = useShellContribution("accountOrganization");
-  return <AccountMenu organization={organization ?? true} status={status}>{items}</AccountMenu>;
+  return (
+    <AccountMenu organization={organization ?? true} status={status}>
+      {items}
+    </AccountMenu>
+  );
 }
 
 // A rejected lazy import stays rejected until reload. Keep the shell usable and let another route recover.
 class PageBoundary extends Component<{ route: string; fallback: ReactNode; children: ReactNode }> {
   state = { route: this.props.route, failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
   static getDerivedStateFromProps({ route }: { route: string }, state: { route: string }) {
     return route === state.route ? null : { route, failed: false };
   }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }
 
 /**
@@ -147,35 +213,68 @@ function WorkspaceAppShell({
     <Shell
       mode={mode}
       currentAppId={activeAppId}
-      banner={<>
-        <EmergencyStopBanner/>{extraBanner}
-        {mobile && <div className="ow-app-notices" data-inline="" ref={workspaceAttentionHost}/>}
-      </>}
-      panels={<PanelButtons/>}
-      status={<HeaderStatusWidgets/>}
-      help={<WorkspaceHelpPlace/>}
-      apps={activeAppId ? <AppsLauncherButton current={activeAppId}/> : undefined}
-      account={<WorkspaceAccountPlace/>}
-      theme={<Suspense fallback={null}><LazyThemeButton/></Suspense>}
-      aside={<PanelHost/>}
-      overlays={<Fragment key="overlays">
-        <div className="ow-app-progress" data-active={pending || undefined} role="progressbar" aria-label={t("workspace.loadingPage")}/>
-        {!mobile && <div style={{ display: "contents" }} ref={workspaceAttentionHost}/>}
-        <AttentionHost/><FeedbackHost/><TooltipHost/>
-      </Fragment>}
+      banner={
+        <>
+          <EmergencyStopBanner />
+          {extraBanner}
+          {mobile && <div className="ow-app-notices" data-inline="" ref={workspaceAttentionHost} />}
+        </>
+      }
+      panels={<PanelButtons />}
+      status={<HeaderStatusWidgets />}
+      help={<WorkspaceHelpPlace />}
+      apps={activeAppId ? <AppsLauncherButton current={activeAppId} /> : undefined}
+      account={<WorkspaceAccountPlace />}
+      theme={
+        <Suspense fallback={null}>
+          <LazyThemeButton />
+        </Suspense>
+      }
+      aside={<PanelHost />}
+      overlays={
+        <Fragment key="overlays">
+          <div
+            className="ow-app-progress"
+            data-active={pending || undefined}
+            role="progressbar"
+            aria-label={t("workspace.loadingPage")}
+          />
+          {!mobile && <div style={{ display: "contents" }} ref={workspaceAttentionHost} />}
+          <AttentionHost />
+          <FeedbackHost />
+          <TooltipHost />
+        </Fragment>
+      }
     >
-      <PageBoundary route={route} fallback={<main className="message" role="alert">
-        <p>{t("workspace.pageLoadFailed")}</p>
-        <button type="button" className="primary" onClick={() => location.reload()}>{t("workspace.interface.reloadNow")}</button>
-      </main>}>
-        <Suspense fallback={<main><LoadingBar label={loading ?? t("workspace.loadingPage")}/></main>}>{children}</Suspense>
+      <PageBoundary
+        route={route}
+        fallback={
+          <main className="message" role="alert">
+            <p>{t("workspace.pageLoadFailed")}</p>
+            <button type="button" className="primary" onClick={() => location.reload()}>
+              {t("workspace.interface.reloadNow")}
+            </button>
+          </main>
+        }
+      >
+        <Suspense
+          fallback={
+            <main>
+              <LoadingBar label={loading ?? t("workspace.loadingPage")} />
+            </main>
+          }
+        >
+          {children}
+        </Suspense>
       </PageBoundary>
     </Shell>
   );
 }
 
 function TabTitle({ title }: { title: string }) {
-  useEffect(() => { document.title = title; }, [title]);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
   return null;
 }
 
@@ -194,9 +293,9 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const outside = Boolean(who?.principal && !who.principal.workspace);
   // Whose files to list is known once the server has said who this is, or that there is no server.
   const known = who !== undefined && !mustSignIn && !outside;
-  const scope = known ? sessionScope(who) ?? "offline" : undefined;
+  const scope = known ? (sessionScope(who) ?? "offline") : undefined;
   const files = catalog?.scope === scope ? catalog?.files : undefined;
-  const error = failure?.scope === scope ? failure?.reason ?? "" : "";
+  const error = failure?.scope === scope ? (failure?.reason ?? "") : "";
 
   // Someone who arrives at the workspace root (`""` or `#/`) without naming a deep link, as after signing in,
   // starts where the start page policy or an app (`AppManifest.landing`) says: asked once for the initial load.
@@ -205,17 +304,24 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const servicesOff = who?.servicesOff;
   useEffect(() => {
     if (!landing || who === undefined) return;
-    if (!who?.principal?.workspace) { setLanding(false); return; }
+    if (!who?.principal?.workspace) {
+      setLanding(false);
+      return;
+    }
     let live = true;
     const bareRoot = window.location.hash === "" || window.location.hash === "#";
-    void landingAddress(servicesOff, { bareRoot, packDefault: currentPack()?.capabilities?.defaultStartPage }).then((address) => {
-      if (!live) return;
-      // They may have navigated to a deep link while it was asked; a deep link always wins.
-      if (address && isRootHash(window.location.hash)) window.location.replace(address);
-      setLanding(false);
-    });
-    return () => { live = false; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    void landingAddress(servicesOff, { bareRoot, packDefault: currentPack()?.capabilities?.defaultStartPage }).then(
+      (address) => {
+        if (!live) return;
+        // They may have navigated to a deep link while it was asked; a deep link always wins.
+        if (address && isRootHash(window.location.hash)) window.location.replace(address);
+        setLanding(false);
+      },
+    );
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [landing, who === undefined, scope]);
 
   // The organization's brand is worn over the interface pack for every app (brand.ts), and read again when it changes.
@@ -225,16 +331,33 @@ function WorkspacePage({ route: requested }: { route: string }) {
   useEffect(() => {
     if (!signInBrand) return;
     let live = true;
-    void signInBrand().then(value => { if (live) applyBrand(value); }, () => { /* Keep the built-in mark. */ });
-    return () => { live = false; applyBrand(undefined); };
+    void signInBrand().then(
+      (value) => {
+        if (live) applyBrand(value);
+      },
+      () => {
+        /* Keep the built-in mark. */
+      },
+    );
+    return () => {
+      live = false;
+      applyBrand(undefined);
+    };
   }, [signInBrand]);
   useEffect(() => {
     if (!scope || !brand) return;
     const { reload, stop } = followBrand(scope, brand);
     rebrand.current = reload;
-    return () => { rebrand.current = undefined; stop(); };
+    return () => {
+      rebrand.current = undefined;
+      stop();
+    };
   }, [scope, brand]);
-  useLiveEvents(brand?.events ?? [], () => rebrand.current?.(), () => rebrand.current?.());
+  useLiveEvents(
+    brand?.events ?? [],
+    () => rebrand.current?.(),
+    () => rebrand.current?.(),
+  );
 
   // Reconcile the booted pack & appearance with the signed-in session (reloads cleanly across differing-pack orgs — AC2/AC17).
   const sessionOrgId = who?.principal?.workspace?.id;
@@ -257,11 +380,33 @@ function WorkspacePage({ route: requested }: { route: string }) {
     }
   });
   const interfaceReloadBanner = pendingPackName ? (
-    <div className="ow-ui-banner ow-interface-reload" data-tone="info" role="status" aria-live="polite" data-testid="interface-reload-banner">
+    <div
+      className="ow-ui-banner ow-interface-reload"
+      data-tone="info"
+      role="status"
+      aria-live="polite"
+      data-testid="interface-reload-banner"
+    >
       <div className="ow-ui-banner-body">{t("workspace.interface.packChanged", { pack: pendingPackName })}</div>
       <div className="ow-ui-banner-actions">
-        <button type="button" className="ow-ui-btn" data-variant="filled" data-size="sm" onClick={() => location.reload()}>{t("workspace.interface.reloadNow")}</button>
-        <button type="button" className="ow-ui-btn" data-variant="text" data-size="sm" onClick={() => setPendingPackName(undefined)}>{t("workspace.interface.later")}</button>
+        <button
+          type="button"
+          className="ow-ui-btn"
+          data-variant="filled"
+          data-size="sm"
+          onClick={() => location.reload()}
+        >
+          {t("workspace.interface.reloadNow")}
+        </button>
+        <button
+          type="button"
+          className="ow-ui-btn"
+          data-variant="text"
+          data-size="sm"
+          onClick={() => setPendingPackName(undefined)}
+        >
+          {t("workspace.interface.later")}
+        </button>
       </div>
     </div>
   ) : undefined;
@@ -278,21 +423,37 @@ function WorkspacePage({ route: requested }: { route: string }) {
 
   useEffect(() => {
     if (!scope) return;
-    const { reload, stop } = catalogRefresh(listFiles,
-      (files) => setCatalog({ scope, files }), (error) => setFailure({ scope, reason: errorText(error) }));
+    const { reload, stop } = catalogRefresh(
+      listFiles,
+      (files) => setCatalog({ scope, files }),
+      (error) => setFailure({ scope, reason: errorText(error) }),
+    );
     reload();
     reloading.current = reload;
     const unsubscribe = subscribe(reload);
-    return () => { stop(); unsubscribe(); reloading.current = undefined; };
+    return () => {
+      stop();
+      unsubscribe();
+      reloading.current = undefined;
+    };
   }, [scope]);
   // On a workspace server, what others change arrives over the live channel (K2): Drive's lists and the editor shell,
   // which show what this frame holds, follow it. Changes that come together are read once.
   const soon = useRef<number>(undefined);
   const reloadSoon = () => {
     if (soon.current !== undefined) return;
-    soon.current = window.setTimeout(() => { soon.current = undefined; reloading.current?.(); }, 100);
+    soon.current = window.setTimeout(() => {
+      soon.current = undefined;
+      reloading.current?.();
+    }, 100);
   };
-  useEffect(() => () => { window.clearTimeout(soon.current); soon.current = undefined; }, [scope]);
+  useEffect(
+    () => () => {
+      window.clearTimeout(soon.current);
+      soon.current = undefined;
+    },
+    [scope],
+  );
   useLiveEvents(known ? FILE_EVENTS : [], reloadSoon, reloadSoon);
   // A file opened from another app's page carries the way back in its address (CHAT-043).
   const { path, target: returnTo } = readReturn(route);
@@ -301,7 +462,9 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const all = files ?? [];
   // A shared link (/d/<id>) arrives as #/open/<id>: the file, folder or project opens at its own address.
   const linked = first === "open" ? all.find((entry) => entry.id === id && !isTrashed(all, entry)) : undefined;
-  useEffect(() => { if (linked) location.replace(filePath(linked)); }, [linked]);
+  useEffect(() => {
+    if (linked) location.replace(filePath(linked));
+  }, [linked]);
   const opening = first === "file";
   const candidate = opening ? all.find((entry) => entry.id === id) : undefined;
   const file = candidate && !isTrashed(all, candidate) && !isContainer(candidate.kind) ? candidate : undefined;
@@ -311,22 +474,28 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const [opened, setOpened] = useState<{ scope: string; id: string }>();
   useEffect(() => {
     if (openFile && scope && scope !== "offline") setOpened({ scope, id: openFile });
-    else setOpened(previous => opening && previous?.scope === scope && previous?.id === id ? previous : undefined);
+    else setOpened((previous) => (opening && previous?.scope === scope && previous?.id === id ? previous : undefined));
   }, [scope, opening, id, openFile]);
   const lost = opening && !candidate && opened && opened.scope === scope && opened.id === id;
   const unavailableTitle = lost ? "workspace.accessRemoved" : "workspace.fileUnavailable";
   const kind = file && kindById(file.kind);
-  const app = opening ? file && appOfKind(file.kind) : appById(first) ?? homeApp();
+  const app = opening ? file && appOfKind(file.kind) : (appById(first) ?? homeApp());
   // The tab names the app, and before it what the app shows: the open file, or the page the app says it is on.
-  const subject = opening ? file?.name ?? t(unavailableTitle) : app?.title?.(route, all, t);
+  const subject = opening ? (file?.name ?? t(unavailableTitle)) : app?.title?.(route, all, t);
   // What is open, for a reader such as Copilot: the app and the page, or the file, and nothing of what is inside them.
   // An editor that can say what is selected in it describes its surface over this one (surface.ts).
   const organization = who?.principal?.workspace?.id ?? DEFAULT_WORKSPACE;
   const openModule = (app && (app.service ?? app.id)) ?? "workspace";
-  useEffect(() => provideSurface(() => ({
-    moduleId: openModule, surfaceId: openFile ? `file:${openFile}` : `#${route}`,
-    resources: openFile ? [{ workspace: organization, type: FILE_RESOURCE, id: openFile }] : [], providerId: GENERAL_CONTEXT,
-  })), [openModule, openFile, route, organization]);
+  useEffect(
+    () =>
+      provideSurface(() => ({
+        moduleId: openModule,
+        surfaceId: openFile ? `file:${openFile}` : `#${route}`,
+        resources: openFile ? [{ workspace: organization, type: FILE_RESOURCE, id: openFile }] : [],
+        providerId: GENERAL_CONTEXT,
+      })),
+    [openModule, openFile, route, organization],
+  );
   const { productName: product, favicon } = useBrand() ?? {};
   const iconUrl = favicon?.url;
   useEffect(() => {
@@ -336,81 +505,219 @@ function WorkspacePage({ route: requested }: { route: string }) {
     const { href, type } = icon;
     icon.removeAttribute("type");
     icon.href = iconUrl;
-    return () => { icon.type = type; icon.href = href; };
+    return () => {
+      icon.type = type;
+      icon.href = href;
+    };
   }, [iconUrl]);
   const entryTitle = product ?? t("workspace.brand.name");
   const name = appName(app ?? homeApp());
   const appTitle = product ? `${name} - ${product}` : name;
-  const tabTitle = mustSignIn ? `${t("workspace.signIn")} - ${entryTitle}` : outside ? `${t("workspace.noOrganization")} - ${entryTitle}` : subject ? `${subject} - ${appTitle}` : appTitle;
-  const PageIdentity = !opening && files && known && !landing && app && !turnedOff(app, servicesOff) ? app.Identity : undefined;
-  useEffect(() => { if (!PageIdentity) document.title = tabTitle; }, [PageIdentity, tabTitle]);
+  const tabTitle = mustSignIn
+    ? `${t("workspace.signIn")} - ${entryTitle}`
+    : outside
+      ? `${t("workspace.noOrganization")} - ${entryTitle}`
+      : subject
+        ? `${subject} - ${appTitle}`
+        : appTitle;
+  const PageIdentity =
+    !opening && files && known && !landing && app && !turnedOff(app, servicesOff) ? app.Identity : undefined;
+  useEffect(() => {
+    if (!PageIdentity) document.title = tabTitle;
+  }, [PageIdentity, tabTitle]);
 
   if (/^\/setup(?:[/?]|$)/.test(route) && who !== undefined) {
-    return <Suspense fallback={<main><LoadingBar/></main>}><Setup route={route} who={who}/></Suspense>;
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <Setup route={route} who={who} />
+      </Suspense>
+    );
   }
   const link = linkRoute(route);
   if (link && who !== undefined && (mustSignIn || who?.principal)) {
-    return <Suspense fallback={<main><LoadingBar/></main>}>
-      {link.kind === "join" ? <Join token={link.token} user={who?.principal?.user}/> : <Recover token={link.token}/>}
-    </Suspense>;
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        {link.kind === "join" ? (
+          <Join token={link.token} user={who?.principal?.user} />
+        ) : (
+          <Recover token={link.token} />
+        )}
+      </Suspense>
+    );
   }
   if (mustSignIn) {
     // Signed in, and the organization requires a second step or a security key first (BP18): that step, and nothing else.
-    return <Suspense fallback={<main><LoadingBar/></main>}>{who!.owed ? <SignInOwed owed={who!.owed}/> : <SignIn methods={who!.methods}/>}</Suspense>;
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        {who!.owed ? <SignInOwed owed={who!.owed} /> : <SignIn methods={who!.methods} />}
+      </Suspense>
+    );
   }
   if (outside) {
-    return <Suspense fallback={<main><LoadingBar/></main>}>
-      <NoOrganization user={who!.principal!.user} invitations={who!.invitations ?? []}/>
-    </Suspense>;
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <NoOrganization user={who!.principal!.user} invitations={who!.invitations ?? []} />
+      </Suspense>
+    );
   }
 
   const joined = who?.principal?.workspace;
   if (joined && scope && /^\/onboarding(?:[/?]|$)/.test(route)) {
-    return <Suspense fallback={<main><LoadingBar/></main>}>
-      <PersonalOnboarding key={scope} scope={scope} workspace={joined} who={who!}/>
-    </Suspense>;
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <PersonalOnboarding key={scope} scope={scope} workspace={joined} who={who!} />
+      </Suspense>
+    );
   }
   if (/^\/help(?:[/?]|$)/.test(route) && known) {
-    return <><EmergencyStopBanner/><Suspense fallback={<main><LoadingBar/></main>}>
-      <HelpCentre route={route}/>
-    </Suspense><FeedbackHost/><TooltipHost/></>;
+    return (
+      <>
+        <EmergencyStopBanner />
+        <Suspense
+          fallback={
+            <main>
+              <LoadingBar />
+            </main>
+          }
+        >
+          <HelpCentre route={route} />
+        </Suspense>
+        <FeedbackHost />
+        <TooltipHost />
+      </>
+    );
   }
   if (joined && scope && route === `/welcome/${encodeURIComponent(joined.id)}`) {
-    return <Suspense fallback={<main><LoadingBar/></main>}>
-      <MemberWelcome key={scope} scope={scope} workspace={joined} who={who!}/>
-    </Suspense>;
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <MemberWelcome key={scope} scope={scope} workspace={joined} who={who!} />
+      </Suspense>
+    );
   }
   // An app or a device asking for access to the account is answered before anything of the workspace is shown.
   if (/^\/(authorize|device)(\?|$)/.test(route) && who?.principal) {
-    return <Suspense fallback={<main><LoadingBar/></main>}><Consent route={route} user={who.principal.user}/></Suspense>;
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <Consent route={route} user={who.principal.user} />
+      </Suspense>
+    );
   }
   // A tool asking to sign the person out of the workspace is answered here too (K8).
   if (/^\/end-session(\?|$)/.test(route) && who?.principal) {
-    return <Suspense fallback={<main><LoadingBar/></main>}><EndSession route={route} user={who.principal.user}/></Suspense>;
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <EndSession route={route} user={who.principal.user} />
+      </Suspense>
+    );
   }
   // A service the organization turned off says so where its app would be (EXT-11); the server refuses it anyway.
   if (route.startsWith("/first-day/") && who?.principal?.workspace) {
-    return <Suspense fallback={<main><LoadingBar/></main>}><FirstDayLink key={scope + route} session={who} route={route}/></Suspense>;
+    return (
+      <Suspense
+        fallback={
+          <main>
+            <LoadingBar />
+          </main>
+        }
+      >
+        <FirstDayLink key={scope + route} session={who} route={route} />
+      </Suspense>
+    );
   }
-  const off = (shown: AppManifest | undefined) => shown && (
-    turnedOff(shown, who?.servicesOff)
-    || (shown.requiresSuite && (!shown.requiresModel || Boolean(who?.modelsConfigured)) && !isSuiteEnabled(who, shown.requiresSuite))
-  )
-    ? <main className="message"><h1>{t("workspace.serviceOff", { app: appName(shown) })}</h1><p>{t("workspace.serviceOffHint")}</p><a href="#/files">{t("workspace.backToFiles")}</a></main>
-    : undefined;
-  if (!files || (landing && !error)) return error
-    ? <main className="message" role="alert">{t(error)}</main>
-    : <main><LoadingBar label={t("workspace.openingYourWorkspace")}/></main>;
+  const off = (shown: AppManifest | undefined) =>
+    shown &&
+    (turnedOff(shown, who?.servicesOff) ||
+      (shown.requiresSuite &&
+        (!shown.requiresModel || Boolean(who?.modelsConfigured)) &&
+        !isSuiteEnabled(who, shown.requiresSuite))) ? (
+      <main className="message">
+        <h1>{t("workspace.serviceOff", { app: appName(shown) })}</h1>
+        <p>{t("workspace.serviceOffHint")}</p>
+        <a href="#/files">{t("workspace.backToFiles")}</a>
+      </main>
+    ) : undefined;
+  if (!files || (landing && !error))
+    return error ? (
+      <main className="message" role="alert">
+        {t(error)}
+      </main>
+    ) : (
+      <main>
+        <LoadingBar label={t("workspace.openingYourWorkspace")} />
+      </main>
+    );
   // A file that opens nothing for this person may be one they can ask for: the app that keeps files says how (AGP-033).
   const Unavailable = scope !== "offline" && id ? unavailableFileOf() : undefined;
-  const unavailable = <main className="message"><h1>{t(unavailableTitle)}</h1>
-    {Unavailable && id && <Suspense fallback={<LoadingBar/>}><Unavailable key={id} id={id}/></Suspense>}
-    <a href="#/files">{t("workspace.backToFiles")}</a></main>;
-  if (first === "open") return linked ? <main className="message" role="status"/> : unavailable;
+  const unavailable = (
+    <main className="message">
+      <h1>{t(unavailableTitle)}</h1>
+      {Unavailable && id && (
+        <Suspense fallback={<LoadingBar />}>
+          <Unavailable key={id} id={id} />
+        </Suspense>
+      )}
+      <a href="#/files">{t("workspace.backToFiles")}</a>
+    </main>
+  );
+  if (first === "open") return linked ? <main className="message" role="status" /> : unavailable;
   if (opening) {
     if (!file) return unavailable;
     // A file can outlive its app: the catalog keeps it, and it opens again once the app is installed.
-    if (!kind) return <main className="message"><h1>{t("workspace.theAppThatOpensThisFile")}</h1><a href="#/files">{t("workspace.backToFiles")}</a></main>;
+    if (!kind)
+      return (
+        <main className="message">
+          <h1>{t("workspace.theAppThatOpensThisFile")}</h1>
+          <a href="#/files">{t("workspace.backToFiles")}</a>
+        </main>
+      );
     const fileApp = appOfKind(file.kind);
     const refused = off(fileApp);
     if (refused) return refused;
@@ -419,9 +726,21 @@ function WorkspacePage({ route: requested }: { route: string }) {
     // The shared editor shell coordinates remounts with open dialogs, sharing overlays and pending saves.
     const View = viewFor(kind, form) ?? EditorShell;
     return (
-      <WorkspaceAppShell route={route} pending={pending} loading={kind.editor ? t("workspace.loadingEditor") : undefined}
-        fallbackMode="file" currentAppId={fileApp?.id} extraBanner={interfaceReloadBanner}>
-        <View key={View === EditorShell ? file.id : `${file.id}:${form}`} file={file} files={all} back={back} {...(returnTo ? { returnTo } : {})}/>
+      <WorkspaceAppShell
+        route={route}
+        pending={pending}
+        loading={kind.editor ? t("workspace.loadingEditor") : undefined}
+        fallbackMode="file"
+        currentAppId={fileApp?.id}
+        extraBanner={interfaceReloadBanner}
+      >
+        <View
+          key={View === EditorShell ? file.id : `${file.id}:${form}`}
+          file={file}
+          files={all}
+          back={back}
+          {...(returnTo ? { returnTo } : {})}
+        />
       </WorkspaceAppShell>
     );
   }
@@ -433,11 +752,19 @@ function WorkspacePage({ route: requested }: { route: string }) {
   const inAccountShell = Boolean(shown.account?.(who?.principal?.workspace)) || route === personalSettingsRoute;
   const pageProps = { app: shown, route, files: all };
   return (
-    <WorkspaceAppShell route={route} pending={pending} fallbackMode="workspace" currentAppId={shown.id} extraBanner={interfaceReloadBanner}>
-      {PageIdentity && <PageIdentity>{identity =>
-        <TabTitle title={identity ? `${appIdentityName(shown, identity)} - ${appTitle}` : tabTitle}/>
-      }</PageIdentity>}
-      {inAccountShell ? <AccountShell Page={Page} {...pageProps}/> : <Page key={shown.id} {...pageProps}/>}
+    <WorkspaceAppShell
+      route={route}
+      pending={pending}
+      fallbackMode="workspace"
+      currentAppId={shown.id}
+      extraBanner={interfaceReloadBanner}
+    >
+      {PageIdentity && (
+        <PageIdentity>
+          {(identity) => <TabTitle title={identity ? `${appIdentityName(shown, identity)} - ${appTitle}` : tabTitle} />}
+        </PageIdentity>
+      )}
+      {inAccountShell ? <AccountShell Page={Page} {...pageProps} /> : <Page key={shown.id} {...pageProps} />}
     </WorkspaceAppShell>
   );
 }

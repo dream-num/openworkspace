@@ -1,13 +1,7 @@
 import type { ChatMessage } from "@open-workspace/chat-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type {
-  ResolvedCard,
-  ResourceLinkDeclaration,
-} from "@open-workspace/core/resource-links";
-import type {
-  ResourceLinkModuleResolver,
-  ResourceLinkResolveItem,
-} from "@open-workspace/server-core/resource-links";
+import type { ResolvedCard, ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
+import type { ResourceLinkModuleResolver, ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
 import type { ChatRepository } from "./repository.ts";
 
 /*
@@ -38,7 +32,11 @@ interface ChatReader {
   locate(
     context: ExecutionContext,
     input: { conversation: string; thread?: string; message?: string },
-  ): Promise<{ conversation: "ok" | "unavailable"; thread: "ok" | "removed" | "missing" | "none" | "unknown"; message: "ok" | "removed" | "missing" | "none" | "unknown" }>;
+  ): Promise<{
+    conversation: "ok" | "unavailable";
+    thread: "ok" | "removed" | "missing" | "none" | "unknown";
+    message: "ok" | "removed" | "missing" | "none" | "unknown";
+  }>;
   message(context: ExecutionContext, input: { conversation: string; message: string }): Promise<ChatMessage>;
 }
 
@@ -59,7 +57,10 @@ export function chatResourceLinkResolver(options: {
 
   return {
     declaration: chatResourceLinks,
-    async resolve(context: ExecutionContext, items: readonly ResourceLinkResolveItem[]): Promise<readonly ResolvedCard[]> {
+    async resolve(
+      context: ExecutionContext,
+      items: readonly ResourceLinkResolveItem[],
+    ): Promise<readonly ResolvedCard[]> {
       const results: ResolvedCard[] = [];
       for (const item of items) {
         if (item.ref.type !== "chat.message" && item.ref.type !== "chat.thread") {
@@ -89,12 +90,18 @@ export function chatResourceLinkResolver(options: {
           continue;
         }
 
-        const located = await chat.locate(
-          context,
-          item.ref.type === "chat.thread"
-            ? { conversation: stored.conversation, thread: stored.id }
-            : { conversation: stored.conversation, ...(stored.thread ? { thread: stored.thread } : {}), message: stored.id },
-        ).catch(() => undefined);
+        const located = await chat
+          .locate(
+            context,
+            item.ref.type === "chat.thread"
+              ? { conversation: stored.conversation, thread: stored.id }
+              : {
+                  conversation: stored.conversation,
+                  ...(stored.thread ? { thread: stored.thread } : {}),
+                  message: stored.id,
+                },
+          )
+          .catch(() => undefined);
 
         if (!located || located.conversation !== "ok") {
           results.push(restrictedOf(item));
@@ -119,18 +126,26 @@ export function chatResourceLinkResolver(options: {
           continue;
         }
 
-        const view = await chat.message(context, { conversation: stored.conversation, message: stored.id }).catch(() => undefined);
-        const membership = await repository.conversationMembership(context.workspace, stored.conversation, context.actor.id);
+        const view = await chat
+          .message(context, { conversation: stored.conversation, message: stored.id })
+          .catch(() => undefined);
+        const membership = await repository.conversationMembership(
+          context.workspace,
+          stored.conversation,
+          context.actor.id,
+        );
         if (!view || !membership || membership.conversation.deletedAt || membership.member.state !== "active") {
           results.push(restrictedOf(item));
           continue;
         }
 
         const compactText = view.text?.trim().replace(/\s+/g, " ");
-        const fallbackTitle = membership.conversation.name?.trim()
-          || (item.ref.type === "chat.thread" ? "Chat thread" : "Chat message");
+        const fallbackTitle =
+          membership.conversation.name?.trim() || (item.ref.type === "chat.thread" ? "Chat thread" : "Chat message");
         const name = compactText
-          ? (compactText.length > 120 ? `${compactText.slice(0, 117)}...` : compactText)
+          ? compactText.length > 120
+            ? `${compactText.slice(0, 117)}...`
+            : compactText
           : fallbackTitle;
         const ownerId = view.sender.id || stored.sender || "unknown";
         const ownerName = view.sender.name || ownerId;

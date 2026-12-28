@@ -6,7 +6,8 @@ export function visibleAnswers<T>(port: {
   hide(id: string): void;
 }) {
   const visible = new Map<string, number>();
-  const pending = new Set<string>(), announce = new Set<string>();
+  const pending = new Set<string>(),
+    announce = new Set<string>();
   let checking: { id: string; valid: boolean } | undefined;
   let draining: Promise<void> | undefined;
 
@@ -20,19 +21,26 @@ export function visibleAnswers<T>(port: {
         const answer = await port.read(id);
         if (check.valid && visible.has(id) && port.readable(id)) port.show(id, answer, announce.delete(id));
       } catch {
-        if (check.valid) { announce.delete(id); port.hide(id); }
-      } finally { checking = undefined; }
+        if (check.valid) {
+          announce.delete(id);
+          port.hide(id);
+        }
+      } finally {
+        checking = undefined;
+      }
     }
   }
   function schedule(id: string) {
     if (!visible.has(id) || !port.readable(id) || (checking?.id === id && checking.valid)) return;
     pending.add(id);
-    draining ??= Promise.resolve().then(drain).finally(() => {
-      draining = undefined;
-      // A new turn can enter the viewport as the last result is displayed.
-      const next = pending.values().next().value;
-      if (next !== undefined) schedule(next);
-    });
+    draining ??= Promise.resolve()
+      .then(drain)
+      .finally(() => {
+        draining = undefined;
+        // A new turn can enter the viewport as the last result is displayed.
+        const next = pending.values().next().value;
+        if (next !== undefined) schedule(next);
+      });
   }
   function hide(id: string, forgetAnnouncement: boolean) {
     if (checking?.id === id) checking.valid = false;
@@ -47,7 +55,10 @@ export function visibleAnswers<T>(port: {
     return () => {
       const count = visible.get(id) ?? 0;
       if (count > 1) visible.set(id, count - 1);
-      else { visible.delete(id); hide(id, true); }
+      else {
+        visible.delete(id);
+        hide(id, true);
+      }
     };
   }
   function refresh(reason: "check" | "invalidate" | "hidden") {
@@ -59,7 +70,10 @@ export function visibleAnswers<T>(port: {
     return draining;
   }
   function finished(id: string) {
-    if (visible.has(id)) { announce.add(id); schedule(id); }
+    if (visible.has(id)) {
+      announce.add(id);
+      schedule(id);
+    }
   }
   return { watch, finished, refresh };
 }

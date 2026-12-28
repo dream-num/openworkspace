@@ -11,9 +11,16 @@ import type { FileStore } from "./store";
  */
 
 const at = (path: string) => window.location.origin + path;
-const json = (method: string, body: unknown): RequestInit =>
-  ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-const bytes = (body: Blob): RequestInit => ({ method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body });
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+const bytes = (body: Blob): RequestInit => ({
+  method: "PUT",
+  headers: { "Content-Type": "application/octet-stream" },
+  body,
+});
 
 /** The server no longer knows this browser: the session ran out, or the person signed out in another tab. */
 function turnedAway(response: Response) {
@@ -24,8 +31,14 @@ function turnedAway(response: Response) {
 async function call(path: string, init?: RequestInit) {
   const response = turnedAway(await fetch(at(path), { cache: "no-store", ...init }));
   if (response.ok) return response;
-  const body = await response.json().catch(() => undefined) as { code?: string; message?: unknown; detail?: unknown; hintCapabilities?: string[] } | undefined;
-  throw new CapabilityRefusal(body?.code ?? "internal", typeof body?.message === "string" ? body.message : `The workspace server answered ${response.status}.`, body);
+  const body = (await response.json().catch(() => undefined)) as
+    | { code?: string; message?: unknown; detail?: unknown; hintCapabilities?: string[] }
+    | undefined;
+  throw new CapabilityRefusal(
+    body?.code ?? "internal",
+    typeof body?.message === "string" ? body.message : `The workspace server answered ${response.status}.`,
+    body,
+  );
 }
 
 /**
@@ -36,7 +49,9 @@ const known = new Map<string, number>();
 
 /** Whether the server has content for a file, and the content when it has. */
 async function fetchContent(id: string, requireFile = false, version?: number) {
-  const response = turnedAway(await fetch(at(routes.fileContent(id) + (version ? "?docVersion=" + version : "")), { cache: "no-store" }));
+  const response = turnedAway(
+    await fetch(at(routes.fileContent(id) + (version ? "?docVersion=" + version : "")), { cache: "no-store" }),
+  );
   const revision = response.headers.get(CONTENT_REVISION);
   if (!version && revision) known.set(id, Number(revision));
   // 204: the file has nothing saved yet. 404: the file itself is gone.
@@ -71,26 +86,36 @@ export const remote: FileStore = {
     } catch (error) {
       // An entry whose bytes never arrived is of no use to anyone, so it goes again.
       await call(routes.file(entry.id), json("PATCH", { trashedAt: Date.now() }))
-        .then(() => call(routes.file(entry.id), { method: "DELETE" })).catch(() => undefined);
+        .then(() => call(routes.file(entry.id), { method: "DELETE" }))
+        .catch(() => undefined);
       throw error;
     }
   },
   async update(id, patch) {
     // JSON drops a field that is undefined, so null says "present and empty", as when a file leaves Trash.
-    await call(routes.file(id), json("PATCH", Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, value ?? null]))));
+    await call(
+      routes.file(id),
+      json("PATCH", Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, value ?? null]))),
+    );
   },
   async save(id, content, preview) {
-    const saved: WorkspaceFile = await (await call(routes.fileContent(id), json("PUT", { content, preview, base: known.get(id) }))).json();
+    const saved: WorkspaceFile = await (
+      await call(routes.fileContent(id), json("PUT", { content, preview, base: known.get(id) }))
+    ).json();
     if (saved.savedAt) known.set(id, saved.savedAt);
   },
   copy: async (id, name) => (await call(routes.fileCopy(id), json("POST", { name }))).json(),
-  convert: async (id, kind, options) => (await call(routes.fileConversion(id), json("POST", { kind, ...options }))).json(),
+  convert: async (id, kind, options) =>
+    (await call(routes.fileConversion(id), json("POST", { kind, ...options }))).json(),
   remove: async (id) => (await (await call(routes.file(id), { method: "DELETE" })).json()).removed,
   parts: filePartsThrough(call),
 };
 
 /** The ids the server gave to files whose own were taken, kept by the caller in case the move is interrupted. */
-export interface NewIds { read(): Record<string, string>; write(ids: Record<string, string>): void }
+export interface NewIds {
+  read(): Record<string, string>;
+  write(ids: Record<string, string>): void;
+}
 
 /**
  * Hands the files of `source` to a server that has none: the catalog as it is, then each file's content.
@@ -108,7 +133,7 @@ export async function moveIn(source: FileStore, resuming: boolean, newIds: NewId
   if (!there.length && files.length) {
     const answer = await call(routes.catalogImport, json("POST", { files }));
     // A server from before files could be renamed answers with nothing, having kept every id.
-    newIds.write(answer.status === 204 ? {} : (await answer.json()).ids ?? {});
+    newIds.write(answer.status === 204 ? {} : ((await answer.json()).ids ?? {}));
   }
   const ids = newIds.read();
   const arrived = new Set(there.map((file) => file.id));
@@ -117,7 +142,7 @@ export async function moveIn(source: FileStore, resuming: boolean, newIds: NewId
     // After an interruption, a file the server does not have is one this move did not bring.
     if (resuming && there.length && !arrived.has(id)) continue;
     const content = await source.content(file.id);
-    if (content === undefined || (resuming && await fetchContent(id))) continue;
+    if (content === undefined || (resuming && (await fetchContent(id)))) continue;
     if (content instanceof Blob) await call(routes.fileBytes(id), bytes(content));
     else await call(routes.importedSnapshot(id), json("PUT", content));
   }

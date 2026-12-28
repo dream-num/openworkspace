@@ -4,10 +4,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { initializeLanHttps } from "../platform/server-core/src/tls/lan.ts";
 import { exportLanRoot, isEnrollmentHost, openLanEnrollment } from "../platform/server-core/src/tls/enrollment.ts";
+import { initializeLanHttps } from "../platform/server-core/src/tls/lan.ts";
 
-test("NIT-02: device enrollment exports only the checked public root and preserves existing files", async t => {
+test("NIT-02: device enrollment exports only the checked public root and preserves existing files", async (t) => {
   const data = await mkdtemp(join(tmpdir(), "workspace-enrollment-"));
   t.after(() => rm(data, { recursive: true, force: true }));
   const ip = "192.168.42.7";
@@ -40,13 +40,19 @@ test("an enrollment URL accepts the enrolled literal host with the default HTTP 
   assert.equal(isEnrollmentHost("other.example:80", ip, 80), false);
 });
 
-test("NIT-02: QR enrollment serves one public file at the enrolled private address", async t => {
+test("NIT-02: QR enrollment serves one public file at the enrolled private address", async (t) => {
   const { networkInterfaces } = await import("node:os");
   const { once } = await import("node:events");
   const { shareLanEnrollment } = await import("../apps/server/bin/lan-code.mjs");
-  const ip = Object.values(networkInterfaces()).flat().find(entry => entry?.family === "IPv4" &&
-    /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(entry.address))?.address;
-  if (!ip) { t.skip("No private IPv4 interface on this host."); return; }
+  const ip = Object.values(networkInterfaces())
+    .flat()
+    .find(
+      (entry) => entry?.family === "IPv4" && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(entry.address),
+    )?.address;
+  if (!ip) {
+    t.skip("No private IPv4 interface on this host.");
+    return;
+  }
   const data = await mkdtemp(join(tmpdir(), "workspace-qr-"));
   t.after(() => rm(data, { recursive: true, force: true }));
   const { fingerprint } = await initializeLanHttps(data, ip);

@@ -19,7 +19,17 @@ function queries(param: (n: number) => string) {
   };
 }
 
-const values = (m: PreservedMaterial) => [m.workspace, m.projectId, m.bindingId, m.fileId, m.revision, m.digest, m.payload, m.sourceOwner ?? null, m.sourceDrive ?? null];
+const values = (m: PreservedMaterial) => [
+  m.workspace,
+  m.projectId,
+  m.bindingId,
+  m.fileId,
+  m.revision,
+  m.digest,
+  m.payload,
+  m.sourceOwner ?? null,
+  m.sourceDrive ?? null,
+];
 
 export function sqliteProjectMaterials(database: SqliteDatabase): ProjectMaterials {
   const sql = queries(() => "?");
@@ -28,7 +38,9 @@ export function sqliteProjectMaterials(database: SqliteDatabase): ProjectMateria
   const saved = database.prepare(sql.savedIds);
   const release = database.prepare(sql.release);
   return sqliteRepositoryOf<Store>(database, {
-    insert: m => { insert.run(...values(m)); },
+    insert: (m) => {
+      insert.run(...values(m));
+    },
     find: (workspace, project, id) => {
       const row = find.get(workspace, project, id) as PreservedMaterial | undefined;
       if (!row) return undefined;
@@ -36,17 +48,30 @@ export function sqliteProjectMaterials(database: SqliteDatabase): ProjectMateria
       const { projectId, bindingId, fileId, revision, digest, payload, sourceOwner, sourceDrive } = row;
       return { workspace, projectId, bindingId, fileId, revision, digest, payload, sourceOwner, sourceDrive };
     },
-    savedIds: (workspace, project) => (saved.all(workspace, project) as { binding_id: string }[]).map(row => String(row.binding_id)),
-    release: (workspace, project, id) => { release.run(workspace, project, id); },
+    savedIds: (workspace, project) =>
+      (saved.all(workspace, project) as { binding_id: string }[]).map((row) => String(row.binding_id)),
+    release: (workspace, project, id) => {
+      release.run(workspace, project, id);
+    },
   });
 }
 
 export function postgresProjectMaterials(database: PostgresDatabase): ProjectMaterials {
-  const sql = queries(i => "$" + i);
-  return postgresRepositoryOf<Store>(database, {
-    insert: async (on, m) => { await on.query(sql.insert, values(m)); },
-    find: async (on, workspace, project, id) => (await on.query<PreservedMaterial>(sql.find, [workspace, project, id])).rows[0],
-    savedIds: async (on, workspace, project) => (await on.query<{ binding_id: string }>(sql.savedIds, [workspace, project])).rows.map(row => row.binding_id),
-    release: async (on, workspace, project, id) => { await on.query(sql.release, [workspace, project, id]); },
-  }, { lock: "project-materials" });
+  const sql = queries((i) => "$" + i);
+  return postgresRepositoryOf<Store>(
+    database,
+    {
+      insert: async (on, m) => {
+        await on.query(sql.insert, values(m));
+      },
+      find: async (on, workspace, project, id) =>
+        (await on.query<PreservedMaterial>(sql.find, [workspace, project, id])).rows[0],
+      savedIds: async (on, workspace, project) =>
+        (await on.query<{ binding_id: string }>(sql.savedIds, [workspace, project])).rows.map((row) => row.binding_id),
+      release: async (on, workspace, project, id) => {
+        await on.query(sql.release, [workspace, project, id]);
+      },
+    },
+    { lock: "project-materials" },
+  );
 }

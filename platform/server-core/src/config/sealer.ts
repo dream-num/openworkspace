@@ -6,7 +6,8 @@ import { dirname } from "node:path";
 export function secretKey(given: string | undefined, file: string): Buffer {
   if (given) {
     const key = Buffer.from(given.trim(), "base64");
-    if (key.length !== 32) throw new Error("WORKSPACE_SECRET_KEY is 32 bytes in base64, such as the output of `openssl rand -base64 32`.");
+    if (key.length !== 32)
+      throw new Error("WORKSPACE_SECRET_KEY is 32 bytes in base64, such as the output of `openssl rand -base64 32`.");
     return key;
   }
   if (!existsSync(file)) {
@@ -26,7 +27,7 @@ export interface Sealer {
 /** `key` is the key, or how to get it when the first value is sealed or opened. */
 export function sealer(given: Buffer | (() => Buffer)): Sealer {
   let known: Buffer | undefined;
-  const key = () => known ??= typeof given === "function" ? given() : given;
+  const key = () => (known ??= typeof given === "function" ? given() : given);
   return {
     seal(value) {
       const iv = randomBytes(12);

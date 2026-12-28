@@ -1,6 +1,5 @@
 import { interfaceLanguageTag } from "@open-workspace/core/localization";
 import { englishMeetingWords } from "./meeting-words.ts";
-import { englishStarterWords } from "./starter-words.ts";
 import arSA from "./starter-locales/ar-SA.ts";
 import caES from "./starter-locales/ca-ES.ts";
 import deDE from "./starter-locales/de-DE.ts";
@@ -19,6 +18,7 @@ import viVN from "./starter-locales/vi-VN.ts";
 import zhCN from "./starter-locales/zh-CN.ts";
 import zhHK from "./starter-locales/zh-HK.ts";
 import zhTW from "./starter-locales/zh-TW.ts";
+import { englishStarterWords } from "./starter-words.ts";
 
 export type StarterCatalog = typeof zhCN;
 const translations = new Map<string, StarterCatalog>([
@@ -44,4 +44,4 @@ const translations = new Map<string, StarterCatalog>([
 
 const english = { starter: englishStarterWords, meeting: englishMeetingWords, labels: undefined };
 export const starterWords = (locale?: string) => translations.get(interfaceLanguageTag(locale)) ?? english;
-export const meetingCatalogs = [englishMeetingWords, ...Array.from(translations.values(), copy => copy.meeting)];
+export const meetingCatalogs = [englishMeetingWords, ...Array.from(translations.values(), (copy) => copy.meeting)];

@@ -8,12 +8,16 @@ test("local keyword search stays available during a rebuild and reports database
     await page.goto(site.link);
     await makeAdministrator(page);
     const invoke = async (name: string, data: object) => {
-      const result = await page.request.post(site.origin + "/workspace-api/capabilities/" + name, { data, headers: { origin: site.origin } });
+      const result = await page.request.post(site.origin + "/workspace-api/capabilities/" + name, {
+        data,
+        headers: { origin: site.origin },
+      });
       expect(result.ok(), name).toBeTruthy();
       return result.json();
     };
     const created = await invoke("drive.folder.create", { name: "Cinnabar shipping" });
-    const find = async () => (await invoke("knowledge.search", { query: "Cinnabar", ranking: "keyword" })).passages[0]?.resource.id;
+    const find = async () =>
+      (await invoke("knowledge.search", { query: "Cinnabar", ranking: "keyword" })).passages[0]?.resource.id;
     await expect.poll(find, { timeout: 20_000 }).toBe(created.id);
     await page.goto(site.origin + "/#/admin/knowledge");
     await page.getByRole("button", { name: /Advanced settings · OCR/ }).click();
@@ -34,7 +38,7 @@ test("local keyword search stays available during a rebuild and reports database
         await expect(connection).toContainText("1 passage · 0 pending resources");
       };
       await expect(current).toPass({ timeout: 20_000 });
-      const requested = page.waitForResponse(response => response.url().endsWith("/knowledge.search.rebuild"));
+      const requested = page.waitForResponse((response) => response.url().endsWith("/knowledge.search.rebuild"));
       await rebuild.click();
       await page.getByRole("button", { name: "Confirm rebuild" }).click();
       expect((await requested).ok()).toBeTruthy();
@@ -43,5 +47,7 @@ test("local keyword search stays available during a rebuild and reports database
     }
     await test.info().attach("local-keyword-search", { body: await connection.screenshot(), contentType: "image/png" });
     expect(await find()).toBe(created.id);
-  } finally { await site.stop(); }
+  } finally {
+    await site.stop();
+  }
 });

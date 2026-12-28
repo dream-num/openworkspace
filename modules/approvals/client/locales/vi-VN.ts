@@ -13,7 +13,8 @@ export default {
   "approvals.limits.effective": "Hạn mức hiện hành",
   "approvals.limits.manage": "Quản lý hạn mức",
   "approvals.limits.sample": "Số tiền thử nghiệm",
-  "approvals.limits.quickHelp": "Xem trước lộ trình với các trường khác để trống. Hãy dùng mô phỏng để thử toàn bộ biểu mẫu.",
+  "approvals.limits.quickHelp":
+    "Xem trước lộ trình với các trường khác để trống. Hãy dùng mô phỏng để thử toàn bộ biểu mẫu.",
   "approvals.limits.covered": "Trong hạn mức",
   "approvals.limits.below": "Không đủ hạn mức",
   "approvals.limits.notReached": "Ví dụ này bỏ qua bước đã chọn.",
@@ -38,7 +39,8 @@ export default {
   "approvals.subject.definition": "Định nghĩa nghiệp vụ",
   "approvals.definition.title": "Cập nhật định nghĩa nghiệp vụ",
   "approvals.definition.review": "Xem lại thay đổi",
-  "approvals.definition.notice": "Quản trị viên sẽ xem xét thay đổi trước khi áp dụng cho toàn tổ chức. Hãy giữ các thoả thuận riêng của dự án trong dự án đó.",
+  "approvals.definition.notice":
+    "Quản trị viên sẽ xem xét thay đổi trước khi áp dụng cho toàn tổ chức. Hãy giữ các thoả thuận riêng của dự án trong dự án đó.",
   "approvals.definition.type": "Đối tượng nghiệp vụ",
   "approvals.definition.description": "Định nghĩa nghiệp vụ",
   "approvals.definition.aliases": "Tên khác",
@@ -47,7 +49,8 @@ export default {
   "approvals.definition.watch": "Trạng thái cần chú ý",
   "approvals.definition.reason": "Lý do (không bắt buộc)",
   "approvals.definition.submit": "Gửi phê duyệt",
-  "approvals.definition.invalid": "Nhập tối đa 16 tên riêng biệt, mỗi tên tối đa 120 ký tự và 32 trạng thái riêng biệt, mỗi trạng thái tối đa 80 ký tự.",
+  "approvals.definition.invalid":
+    "Nhập tối đa 16 tên riêng biệt, mỗi tên tối đa 120 ký tự và 32 trạng thái riêng biệt, mỗi trạng thái tối đa 80 ký tự.",
   "approvals.definition.failed": "Không tải được định nghĩa nghiệp vụ của bạn. Hãy thử lại.",
   "approvals.definition.retry": "Thử lại",
   "approvals.definition.failedSubmit": "Không gửi được thay đổi. Hãy thử lại.",
@@ -56,7 +59,8 @@ export default {
   "approvals.author.again": "Chạy lại",
   "approvals.author.examples": "Thử giá trị mẫu",
   "approvals.author.overrideApplied": "Đã áp dụng quy tắc phòng ban cho {name}",
-  "approvals.author.overrideHelp": "Chọn phòng ban để sao chép luồng hiện tại rồi chỉnh sửa riêng. Phòng ban gần người yêu cầu hơn được ưu tiên hơn cấp trên.",
+  "approvals.author.overrideHelp":
+    "Chọn phòng ban để sao chép luồng hiện tại rồi chỉnh sửa riêng. Phòng ban gần người yêu cầu hơn được ưu tiên hơn cấp trên.",
   "approvals.author.addOverride": "Thêm luồng phòng ban",
   "approvals.author.removeOverride": "Xóa ngoại lệ phòng ban",
   "approvals.author.inherited": "Dùng luồng chính.",
@@ -69,7 +73,8 @@ export default {
   "approvals.author.openRoute": "Sửa các bước này trong cài đặt nâng cao",
   "approvals.author.insights": "Đề xuất cho kỳ đã chọn",
   "approvals.author.backlog": "{step} có {count, number} yêu cầu quá hạn. Kiểm tra lịch người duyệt và lịch nhắc.",
-  "approvals.author.returns": "{template} có {count, number} yêu cầu bị trả lại. Kiểm tra hướng dẫn và các trường bắt buộc.",
+  "approvals.author.returns":
+    "{template} có {count, number} yêu cầu bị trả lại. Kiểm tra hướng dẫn và các trường bắt buộc.",
   "approvals.author.details": "Trường và quy tắc quy trình",
   "approvals.author.schedule": "Nhắc sau {reminder, number} giờ. Xử lý hết hạn sau {escalation, number} giờ.",
   "approvals.author.awayOn": "Đã bật ủy quyền khi vắng mặt.",
@@ -91,13 +96,18 @@ export default {
   "approvals.author.redo": "Làm lại",
   "approvals.author.back": "Quay lại luồng",
   "approvals.author.guide": "Chọn bước để sửa hoặc chọn + để chèn bước tại đây.",
-  "approvals.author.help.manager": "Chỉ gửi cho quản lý đã chỉ định. Cấp 1 là quản lý trực tiếp. Cấp 2 bỏ qua người đó.",
+  "approvals.author.help.manager":
+    "Chỉ gửi cho quản lý đã chỉ định. Cấp 1 là quản lý trực tiếp. Cấp 2 bỏ qua người đó.",
   "approvals.author.help.manager_chain": "Từng quản lý xét duyệt theo thứ tự đến khi đạt điều kiện dừng.",
   "approvals.author.help.users": "Chọn thành viên cụ thể. Phân công được giữ nguyên khi nhóm thay đổi.",
-  "approvals.author.help.department_head": "Dùng phòng ban của người yêu cầu hoặc chọn phòng ban cố định. Trưởng phòng hiện tại sẽ duyệt.",
-  "approvals.author.help.department_heads": "Chọn ít nhất hai phòng ban. Chọn phòng ban cấp trên không bao gồm cấp dưới.",
-  "approvals.author.help.branch": "Kiểm tra từ trên xuống. Chỉ chạy nhánh khớp đầu tiên. Các yêu cầu còn lại theo nhánh Nếu không.",
-  "approvals.author.help.organization_head": "Dùng người đứng đầu doanh nghiệp được chỉ định. Vẫn cần người duyệt đủ điều kiện dù đã bật phương án dự phòng.",
+  "approvals.author.help.department_head":
+    "Dùng phòng ban của người yêu cầu hoặc chọn phòng ban cố định. Trưởng phòng hiện tại sẽ duyệt.",
+  "approvals.author.help.department_heads":
+    "Chọn ít nhất hai phòng ban. Chọn phòng ban cấp trên không bao gồm cấp dưới.",
+  "approvals.author.help.branch":
+    "Kiểm tra từ trên xuống. Chỉ chạy nhánh khớp đầu tiên. Các yêu cầu còn lại theo nhánh Nếu không.",
+  "approvals.author.help.organization_head":
+    "Dùng người đứng đầu doanh nghiệp được chỉ định. Vẫn cần người duyệt đủ điều kiện dù đã bật phương án dự phòng.",
   "approvals.author.help.group": "Dùng thành viên nhóm đang hoạt động lúc gửi.",
   "approvals.author.help.role": "Tìm người có vai trò đã chọn tại thời điểm gửi.",
   "approvals.author.help.template_admins": "Gửi cho quản trị viên mẫu này.",
@@ -109,16 +119,21 @@ export default {
   "approvals.author.headStop": "Dừng ở trưởng phòng",
   "approvals.author.depth": "Độ sâu đích (gốc là 0)",
   "approvals.author.levels": "Hai cấp nghĩa là quản lý trực tiếp rồi đến cấp trên của họ.",
-  "approvals.author.until_title_or_role": "Dừng ở quản lý đầu tiên khớp một trong các quy tắc chức danh, vai trò hoặc trưởng bộ phận đã chọn.",
+  "approvals.author.until_title_or_role":
+    "Dừng ở quản lý đầu tiên khớp một trong các quy tắc chức danh, vai trò hoặc trưởng bộ phận đã chọn.",
   "approvals.author.until_department_level": "Đi theo cây phòng ban về phía gốc, gồm cả cấp đích.",
-  "approvals.author.until_approval_limit": "Tiếp tục đến khi hạn mức được ủy quyền cho người duyệt đủ cho số tiền. Kiểm tra tiền tệ trước khi xuất bản.",
+  "approvals.author.until_approval_limit":
+    "Tiếp tục đến khi hạn mức được ủy quyền cho người duyệt đủ cho số tiền. Kiểm tra tiền tệ trước khi xuất bản.",
   "approvals.author.basis": "Số tiền từ {field} · {currency}",
-  "approvals.author.exceptions": "Không ai được duyệt yêu cầu của chính mình. Xung đột vai trò có thể chặn người duyệt. Lời nhắc không ra quyết định. Việc thay mặt tùy vào ngày và phạm vi ủy quyền.",
+  "approvals.author.exceptions":
+    "Không ai được duyệt yêu cầu của chính mình. Xung đột vai trò có thể chặn người duyệt. Lời nhắc không ra quyết định. Việc thay mặt tùy vào ngày và phạm vi ủy quyền.",
   "approvals.author.addCondition": "Thêm điều kiện",
   "approvals.author.assistant": "Soạn nháp với trợ lý",
   "approvals.author.goal": "Mô tả nội dung cần thêm hoặc sửa",
-  "approvals.author.prompt": "Ví dụ, thêm bước pháp lý sau khi quản lý duyệt nếu yêu cầu liên quan đến chia sẻ ra ngoài.",
-  "approvals.author.notice": "Mô hình AI đã cấu hình nhận chỉ dẫn, tên mẫu, nhãn trường và quy tắc người duyệt. Xem lại đề xuất trước khi áp dụng.",
+  "approvals.author.prompt":
+    "Ví dụ, thêm bước pháp lý sau khi quản lý duyệt nếu yêu cầu liên quan đến chia sẻ ra ngoài.",
+  "approvals.author.notice":
+    "Mô hình AI đã cấu hình nhận chỉ dẫn, tên mẫu, nhãn trường và quy tắc người duyệt. Xem lại đề xuất trước khi áp dụng.",
   "approvals.author.generate": "Đề xuất thay đổi",
   "approvals.author.apply": "Áp dụng cho bản nháp",
   "approvals.author.simulation": "Mô phỏng",
@@ -126,7 +141,8 @@ export default {
   "approvals.author.publish": "Xác nhận xuất bản",
   "approvals.author.version": "Phiên bản hiện tại {version, number}. Chỉ các yêu cầu mới dùng thay đổi này.",
   "approvals.author.unpublished": "Tạo phiên bản xuất bản đầu tiên. Không gửi yêu cầu nào.",
-  "approvals.author.testHelp": "Dùng dữ liệu tổ chức và người được ủy quyền hiện tại. Không tạo yêu cầu, nhiệm vụ hoặc thông báo.",
+  "approvals.author.testHelp":
+    "Dùng dữ liệu tổ chức và người được ủy quyền hiện tại. Không tạo yêu cầu, nhiệm vụ hoặc thông báo.",
   "approvals.author.run": "Chạy mô phỏng",
   "approvals.author.me": "Dùng tôi làm người yêu cầu",
   "approvals.author.as": "Người yêu cầu mẫu",
@@ -172,7 +188,8 @@ export default {
   "approvals.report.stageHint": "Giai đoạn của mẫu xếp theo thời gian trung bình để ra quyết định.",
   "approvals.report.drill": "Chọn tên để xem yêu cầu bạn có quyền mở.",
   "approvals.report.empty": "Không có hoạt động khớp với các bộ lọc này.",
-  "approvals.report.note": "Tỷ lệ quá hạn tính trên yêu cầu đang chờ, thời gian trung bình trên yêu cầu đã xong. Mỗi yêu cầu trả lại chỉ tính một lần.",
+  "approvals.report.note":
+    "Tỷ lệ quá hạn tính trên yêu cầu đang chờ, thời gian trung bình trên yêu cầu đã xong. Mỗi yêu cầu trả lại chỉ tính một lần.",
   "approvals.report.export": "Xuất CSV",
   "approvals.report.save": "Lưu báo cáo",
   "approvals.report.saved": "Báo cáo đã lưu",
@@ -183,7 +200,8 @@ export default {
   "approvals.report.off": "Không gửi tóm tắt",
   "approvals.report.weekly": "Hằng tuần",
   "approvals.report.monthly": "Hằng tháng",
-  "approvals.report.private": "Chỉ bạn xem được báo cáo này. Bản tóm tắt dùng quyền hiện tại của bạn. Để trống ngày để luôn tính 30 ngày gần nhất.",
+  "approvals.report.private":
+    "Chỉ bạn xem được báo cáo này. Bản tóm tắt dùng quyền hiện tại của bạn. Để trống ngày để luôn tính 30 ngày gần nhất.",
   "approvals.recordsHint": "Chỉ liệt kê yêu cầu bạn có thể mở. Phân tích có thể bao gồm yêu cầu khác.",
   "approvals.denied": "Bạn không có quyền xem báo cáo này.",
   "approvals.grouping": "Nhóm danh mục",
@@ -211,14 +229,16 @@ export default {
   "approvals.catalog.usage": "{count, plural, other {# mẫu}}",
   "approvals.catalog.inactive": "Đã tắt",
   "approvals.catalog.saved": "Đã cập nhật danh mục",
-  "approvals.catalog.history": "Yêu cầu hiện có giữ nguyên tên lúc gửi. Yêu cầu cũ không có danh mục vẫn chưa được phân loại.",
+  "approvals.catalog.history":
+    "Yêu cầu hiện có giữ nguyên tên lúc gửi. Yêu cầu cũ không có danh mục vẫn chưa được phân loại.",
   "approvals.catalog.name": "Tên danh mục",
   "approvals.catalog.icon": "Biểu tượng",
   "approvals.catalog.merge": "Gộp danh mục",
   "approvals.catalog.disable": "Tắt",
   "approvals.catalog.enable": "Bật",
   "approvals.catalog.inUse": "Có {count, number} mẫu đang dùng. Di chuyển mẫu hoặc gộp danh mục trước khi tắt.",
-  "approvals.catalog.mergeHint": "Gộp “{name}” và {count, number} mẫu vào danh mục khác. Yêu cầu mới và báo cáo tổng hợp sẽ dùng danh mục đích. Không thể hoàn tác.",
+  "approvals.catalog.mergeHint":
+    "Gộp “{name}” và {count, number} mẫu vào danh mục khác. Yêu cầu mới và báo cáo tổng hợp sẽ dùng danh mục đích. Không thể hoàn tác.",
   "approvals.catalog.target": "Gộp vào",
   "approvals.catalog.choose": "Chọn danh mục",
   "approvals.catalog.confirmDisable": "Ẩn “{name}” với yêu cầu mới? Danh mục vẫn có trong báo cáo.",
@@ -308,7 +328,8 @@ export default {
   "approvals.cover.source": "Xem nghỉ phép đã duyệt",
   "approvals.progress.notes": "Chi tiết luồng",
   "approvals.cover.title": "Ủy quyền phê duyệt khi nghỉ phép",
-  "approvals.cover.hint": "Sau khi được duyệt, người được ủy quyền xử lý yêu cầu đến trong những ngày này. Đơn nghỉ của bạn vẫn theo quy trình thường.",
+  "approvals.cover.hint":
+    "Sau khi được duyệt, người được ủy quyền xử lý yêu cầu đến trong những ngày này. Đơn nghỉ của bạn vẫn theo quy trình thường.",
   "approvals.cover.limit": "Giới hạn ở các mẫu đã chọn",
   "approvals.cover.transfer": "Gồm các yêu cầu chờ tôi duyệt",
   "approvals.cover.choose": "Chọn ít nhất một mẫu.",
@@ -349,7 +370,8 @@ export default {
   "approvals.materials.hiddenFile": "Tệp hạn chế hoặc không có sẵn",
   "approvals.materials.hiddenRequest": "Phê duyệt hạn chế hoặc không có sẵn",
   "approvals.materials.access": "Tệp và phê duyệt liên kết giữ nguyên cài đặt truy cập.",
-  "approvals.materials.driveAccess": "Quyền truy cập tệp được kiểm tra trước khi gửi. Phê duyệt liên kết giữ nguyên quyền.",
+  "approvals.materials.driveAccess":
+    "Quyền truy cập tệp được kiểm tra trước khi gửi. Phê duyệt liên kết giữ nguyên quyền.",
   "approvals.designer.chooseUser": "Chọn ít nhất một người duyệt.",
   "approvals.target.users": "Người cụ thể",
   "approvals.detail.openReference": "Mở phê duyệt được tham chiếu",
@@ -612,7 +634,8 @@ export default {
   "approvals.designer.condValue": "Giá trị ngưỡng",
   "approvals.designer.specialCasesHeading": "Trường hợp đặc biệt và chính sách SLA",
   "approvals.designer.reportingHeading": "Bảng thông minh báo cáo chỉ đọc (không bắt buộc)",
-  "approvals.designer.reportingHelp": "Hồ sơ phê duyệt được lưu riêng và kiểm soát chặt quyền xem từng bản ghi. Bạn có thể đồng bộ bản sao tóm tắt chỉ đọc đến bảng thông minh Base của quản trị viên để dùng cho bảng điều khiển.",
+  "approvals.designer.reportingHelp":
+    "Hồ sơ phê duyệt được lưu riêng và kiểm soát chặt quyền xem từng bản ghi. Bạn có thể đồng bộ bản sao tóm tắt chỉ đọc đến bảng thông minh Base của quản trị viên để dùng cho bảng điều khiển.",
   "approvals.designer.reportingFileId": "ID tệp bảng thông minh Base",
   "approvals.designer.reportingTableId": "ID bảng (không bắt buộc)",
   "approvals.designer.syncNow": "Đồng bộ báo cáo ngay",
@@ -644,7 +667,8 @@ export default {
   "approvals.delegation.title": "Ủy quyền phê duyệt",
   "approvals.delegation.awayTab": "Người thay mặt khi vắng",
   "approvals.delegation.agentTab": "Tác nhân cá nhân (AX1)",
-  "approvals.delegation.awayHelp": "Chuyển yêu cầu nhận được khi bạn vắng mặt cho đồng nghiệp. Quyết định của họ sẽ được ghi là thay mặt bạn.",
+  "approvals.delegation.awayHelp":
+    "Chuyển yêu cầu nhận được khi bạn vắng mặt cho đồng nghiệp. Quyết định của họ sẽ được ghi là thay mặt bạn.",
   "approvals.delegation.delegatePerson": "Người được ủy quyền",
   "approvals.delegation.delegatePlaceholder": "Tìm đồng nghiệp thay mặt bạn…",
   "approvals.delegation.startDate": "Ngày bắt đầu",
@@ -654,7 +678,8 @@ export default {
   "approvals.delegation.clear": "Xóa người được ủy quyền",
   "approvals.delegation.saved": "Đã lưu người thay mặt khi vắng.",
   "approvals.delegation.cleared": "Đã xóa người thay mặt khi vắng.",
-  "approvals.delegation.agentHelp": "Theo mặc định, tác nhân AI không được phê duyệt hay từ chối. Chỉ ủy quyền rõ ràng cho từng mẫu tại đây nếu bạn muốn Workspace Agent cá nhân quyết định một số yêu cầu ít rủi ro.",
+  "approvals.delegation.agentHelp":
+    "Theo mặc định, tác nhân AI không được phê duyệt hay từ chối. Chỉ ủy quyền rõ ràng cho từng mẫu tại đây nếu bạn muốn Workspace Agent cá nhân quyết định một số yêu cầu ít rủi ro.",
   "approvals.delegation.allowApprove": "Cho phép phê duyệt",
   "approvals.delegation.allowDecline": "Cho phép từ chối",
   "approvals.delegation.maxAmount": "Hạn mức tối đa",
@@ -667,5 +692,6 @@ export default {
   "approvals.aiDisclosure.badge": "Do AI tạo",
   "approvals.app.approvals.name": "Phê duyệt",
   "approvals.app.approvals.launcher": "Trung tâm phê duyệt",
-  "approvals.app.approvals.description": "Xem xét và theo dõi yêu cầu phê duyệt, cấu hình mẫu, tuyến có điều kiện và chuỗi ủy quyền (DoA)."
+  "approvals.app.approvals.description":
+    "Xem xét và theo dõi yêu cầu phê duyệt, cấu hình mẫu, tuyến có điều kiện và chuỗi ủy quyền (DoA).",
 };

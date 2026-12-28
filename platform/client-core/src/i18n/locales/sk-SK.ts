@@ -1751,9 +1751,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "Zrušiť úlohu pracovného priestoru",
   "workspace.capability.workspace.task.get": "Zobraziť úlohu pracovného priestoru",
   "workspace.capability.workspace.task.list": "Vypísať úlohy pracovného priestoru",
-  "workspace.learning.notice": "Na zlepšenie pracovných postupov vašej organizácie Open Workspace predvolene zaznamenáva iba štrukturálne údaje o používaní AI (identifikátory funkcií, typy objektov ontológie, výsledky prijatia, úprav alebo zamietnutia a časové údaje). Pokyny, koncepty, úpravy a obsah dokumentov sa zaznamenávajú iba vtedy, ak správca povolí zber obsahu pre vaše oddelenie a aplikáciu. Kedykoľvek sa môžete odhlásiť z účasti alebo požiadať o vymazanie údajov.",
+  "workspace.learning.notice":
+    "Na zlepšenie pracovných postupov vašej organizácie Open Workspace predvolene zaznamenáva iba štrukturálne údaje o používaní AI (identifikátory funkcií, typy objektov ontológie, výsledky prijatia, úprav alebo zamietnutia a časové údaje). Pokyny, koncepty, úpravy a obsah dokumentov sa zaznamenávajú iba vtedy, ak správca povolí zber obsahu pre vaše oddelenie a aplikáciu. Kedykoľvek sa môžete odhlásiť z účasti alebo požiadať o vymazanie údajov.",
   "workspace.learning.eraseTitle": "Vymazať údaje na učenie?",
-  "workspace.learning.eraseBody": "Nespracované záznamy na učenie sa okamžite odstránia a vylúčia z budúcich množín údajov. Túto akciu nemožno vrátiť späť.",
+  "workspace.learning.eraseBody":
+    "Nespracované záznamy na učenie sa okamžite odstránia a vylúčia z budúcich množín údajov. Túto akciu nemožno vrátiť späť.",
   "workspace.learning.erase": "Vymazať údaje",
   "workspace.date.choose": "Vybrať dátum",
   "workspace.time.choose": "Vybrať čas",
@@ -1896,9 +1898,11 @@ export default {
   "workspace.search.fields.comment": "Komentáre",
   "workspace.comments": "Komentáre",
   "workspace.fileNotifications.comments.all": "Všetky komentáre",
-  "workspace.fileNotifications.comments.all.hint": "Budete dostávať oznámenia o všetkých nových komentároch a odpovediach",
+  "workspace.fileNotifications.comments.all.hint":
+    "Budete dostávať oznámenia o všetkých nových komentároch a odpovediach",
   "workspace.fileNotifications.comments.yours": "Komentáre pre vás",
-  "workspace.fileNotifications.comments.yours.hint": "Budete dostávať oznámenia o @zmienkach a odpovediach na vaše komentáre",
+  "workspace.fileNotifications.comments.yours.hint":
+    "Budete dostávať oznámenia o @zmienkach a odpovediach na vaše komentáre",
   "workspace.fileNotifications.comments.none": "Žiadne",
   "workspace.fileNotifications.edits.none": "Žiadne",
   "workspace.fileNotifications.comments.none.hint": "Nebudete dostávať oznámenia o komentároch v tomto súbore",
@@ -1979,7 +1983,8 @@ export default {
   "workspace.attention.defaultText.noUndoConfirmed": "Po potvrdení sa akcia nedá vrátiť späť.",
   "workspace.attention.defaultText.undoDocument": "Potvrdené zmeny v dokumente možno vrátiť späť v jednom kroku.",
   "workspace.attention.defaultText.reopenDecision": "Ak sa podmienky zmenia, môžete prijaté rozhodnutia znova otvoriť.",
-  "workspace.attention.defaultText.expiredDraft": "Koncepty po uplynutí platnosti nemožno obnoviť. V prípade potreby požiadajte agenta o vytvorenie nového konceptu.",
+  "workspace.attention.defaultText.expiredDraft":
+    "Koncepty po uplynutí platnosti nemožno obnoviť. V prípade potreby požiadajte agenta o vytvorenie nového konceptu.",
   "workspace.attention.factType.request": "Žiadosť",
   "workspace.attention.factType.document": "Dokument",
   "workspace.interface.createDoc": "Dokument",
@@ -2030,7 +2035,8 @@ export default {
   "workspace.history.retry": "Skúsiť znova",
   "workspace.resourceCard.retry": "Skúsiť znova",
   "workspace.search.tryAgain": "Skúste iné kľúčové slovo alebo zrušte filter.",
-  "workspace.search.hint": "Zadajte kľúčové slovo na vyhľadávanie v aplikáciách alebo vyberte typ súboru na prehliadanie Disku.",
+  "workspace.search.hint":
+    "Zadajte kľúčové slovo na vyhľadávanie v aplikáciách alebo vyberte typ súboru na prehliadanie Disku.",
   "workspace.search.close": "Zavrieť",
   "workspace.close": "Zavrieť",
   "workspace.picker.close": "Zavrieť",
@@ -2085,7 +2091,8 @@ export default {
   "workspace.editor.otherPeople": "Ďalší ľudia v tomto súbore",
   "workspace.firstDay.findColleague": "Nájsť kolegu",
   "workspace.firstDay.guide": "Začíname s Open Workspace",
-  "workspace.firstDay.guideText": "Vaše súbory sú na Disku. Otvorte súbor a pracujte na ňom alebo pomocou možnosti Zdieľať pozvite niekoho ďalšieho. Otvorte agenta a skontrolujte jeho návrhy. Vy rozhodnete, ktoré z nich vykoná.",
+  "workspace.firstDay.guideText":
+    "Vaše súbory sú na Disku. Otvorte súbor a pracujte na ňom alebo pomocou možnosti Zdieľať pozvite niekoho ďalšieho. Otvorte agenta a skontrolujte jeho návrhy. Vy rozhodnete, ktoré z nich vykoná.",
   "workspace.firstDay.unavailable": "Tento odkaz nie je vo vašom pracovnom priestore dostupný.",
   "workspace.editorActions": "Ďalšie akcie",
   "workspace.embedConflict": "Súbor sa zmenil. Načítajte ho znova a otvorte najnovšiu verziu.",
@@ -2138,18 +2145,22 @@ export default {
   "workspace.voice.reviewed": "Prepis je pripravený na kontrolu",
   "workspace.voice.limit": "Časový limit hlasového vstupu uplynul. Pred odoslaním skontrolujte prepis.",
   "workspace.voice.cancelled": "Hlasový vstup bol zrušený",
-  "workspace.voice.permission": "Prístup k mikrofónu bol zamietnutý. Povoľte ho v nastaveniach tohto webu v prehliadači a skúste to znova.",
+  "workspace.voice.permission":
+    "Prístup k mikrofónu bol zamietnutý. Povoľte ho v nastaveniach tohto webu v prehliadači a skúste to znova.",
   "workspace.voice.microphone": "Nie je k dispozícii žiadny mikrofón. Pripojte ho a skúste to znova.",
   "workspace.voice.interrupted": "Mikrofón sa zastavil. Rozpoznané slová si môžete skontrolovať.",
   "workspace.voice.connection": "Spojenie sa prerušilo. Rozpoznané slová si môžete skontrolovať.",
   "workspace.voice.unavailable": "Hlasový vstup nie je dostupný.",
-  "workspace.voice.deviceFailed": "Tento prehliadač nedokázal rozpoznať reč v tomto zariadení. Rozpoznané slová si môžete skontrolovať.",
-  "workspace.voice.packNeeded": "V tomto zariadení ešte nie je nainštalované rozpoznávanie reči pre jazyk {language}. Stiahnite si ho v nastaveniach hlasového vstupu.",
+  "workspace.voice.deviceFailed":
+    "Tento prehliadač nedokázal rozpoznať reč v tomto zariadení. Rozpoznané slová si môžete skontrolovať.",
+  "workspace.voice.packNeeded":
+    "V tomto zariadení ešte nie je nainštalované rozpoznávanie reči pre jazyk {language}. Stiahnite si ho v nastaveniach hlasového vstupu.",
   "workspace.voice.install": "Stiahnuť rozpoznávanie reči pre jazyk {language}",
   "workspace.voice.installing": "Sťahuje sa rozpoznávanie reči pre jazyk {language}",
   "workspace.voice.installFailed": "Sťahovanie sa nedokončilo. Skúste to znova.",
   "workspace.accessRemoved": "K tomuto súboru už nemáte prístup",
-  "workspace.accessRemovedHint": "Vlastník alebo správca zmenil, kto ho môže otvoriť. Ak chcete pokračovať v práci, požiadajte ho o prístup.",
+  "workspace.accessRemovedHint":
+    "Vlastník alebo správca zmenil, kto ho môže otvoriť. Ak chcete pokračovať v práci, požiadajte ho o prístup.",
   "workspace.localUser": "Miestny používateľ",
   "workspace.account": "Účet",
   "workspace.actionsForName": "Akcie pre {name}",
@@ -2197,7 +2208,8 @@ export default {
   "workspace.pauseDurationHours": "{count, plural, one {# hodina} few {# hodiny} many {# hodiny} other {# hodín}}",
   "workspace.doNotDisturb": "Nerušiť",
   "workspace.doNotDisturbOn": "Režim Nerušiť je zapnutý",
-  "workspace.quiet.hint": "Pozastavte kontextové okná a push upozornenia pracovného priestoru. Správy zostanú dostupné a asistent bude ďalej pracovať.",
+  "workspace.quiet.hint":
+    "Pozastavte kontextové okná a push upozornenia pracovného priestoru. Správy zostanú dostupné a asistent bude ďalej pracovať.",
   "workspace.quiet.minutesLeft": "Zostáva približne {minutes} min",
   "workspace.quiet.hoursLeft": "Zostáva približne {hours} h",
   "workspace.quiet.hoursMinutesLeft": "Zostáva približne {hours} h {minutes} min",
@@ -2218,7 +2230,8 @@ export default {
   "workspace.annotator.cancel": "Zrušiť",
   "workspace.clearSearch": "Vymazať vyhľadávanie",
   "workspace.commentOnly": "Iba komentovanie",
-  "workspace.commentOnlyMeans": "Tento súbor môžete zobraziť a komentovať, ale nie meniť. Požiadajte vlastníka o povolenie na úpravy.",
+  "workspace.commentOnlyMeans":
+    "Tento súbor môžete zobraziť a komentovať, ale nie meniť. Požiadajte vlastníka o povolenie na úpravy.",
   "workspace.connectADevice": "Pripojiť zariadenie",
   "workspace.connecting": "Pokúšame sa pripojiť…",
   "workspace.consentAccount": "Prihlásenie ako {account}",
@@ -2229,9 +2242,11 @@ export default {
   "workspace.consentDeclined": "Prístup nebol udelený",
   "workspace.consentDone": "Prihlásenie bolo úspešné",
   "workspace.consentIn": "V organizácii {name}",
-  "workspace.consentOrganizationOnly": "Aplikácia {app} bude fungovať iba v organizácii {organization}. Ak ju chcete používať aj v inej zo svojich organizácií, povoľte ju aj tam.",
+  "workspace.consentOrganizationOnly":
+    "Aplikácia {app} bude fungovať iba v organizácii {organization}. Ak ju chcete používať aj v inej zo svojich organizácií, povoľte ju aj tam.",
   "workspace.grantDuration": "Trvanie",
-  "workspace.grantNotice": "Aplikácia môže vykonať iba akcie vybrané nižšie v rámci vašich povolení. Prístup k jednotlivým položkám môžete neskôr zrušiť vo svojom účte.",
+  "workspace.grantNotice":
+    "Aplikácia môže vykonať iba akcie vybrané nižšie v rámci vašich povolení. Prístup k jednotlivým položkám môžete neskôr zrušiť vo svojom účte.",
   "workspace.grantSelect": "Vyberte, k čomu má mať aplikácia {app} prístup",
   "workspace.grantSelectAll": "Vybrať všetko",
   "workspace.grantDetails": "Zobraziť podrobnosti prístupu",
@@ -2246,12 +2261,16 @@ export default {
   "workspace.grantEvery.drive.file": "všetky dostupné súbory",
   "workspace.grantEvery.drive.folder": "všetky dostupné priečinky",
   "workspace.grantAllResources": "všetky dostupné zdroje tohto typu",
-  "workspace.grantAllowItems": "Povoliť {count, plural, one {# položku} few {# položky} many {# položky} other {# položiek}}",
+  "workspace.grantAllowItems":
+    "Povoliť {count, plural, one {# položku} few {# položky} many {# položky} other {# položiek}}",
   "workspace.grantAllowOnce": "Povoliť raz: {action}",
-  "workspace.grantAllowDays": "Povoliť na {count, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}: {action}",
+  "workspace.grantAllowDays":
+    "Povoliť na {count, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}: {action}",
   "workspace.grantAllowUntilRevoked": "Povoliť až do odvolania: {action}",
-  "workspace.grantEverything": "Povoliť aplikácii {app} všetky akcie v rámci povolení uvedených vyššie so všetkým, k čomu máte prístup v organizácii {organization}",
-  "workspace.grantEverythingWarning": "Ide o rozsiahle povolenie. Aplikácia {app} neuviedla konkrétne položky, takže sa už nebude pýtať. Počas platnosti povolenia bude môcť vo všetkých aplikáciách čítať, meniť, odosielať a odstraňovať všetko, na čo sa tieto povolenia vzťahujú. Zrušte začiarknutie, ak chcete pripojiť aplikáciu {app} bez udelenia prístupu. Potom si bude musieť vyžiadať prístup ku každej potrebnej položke zvlášť.",
+  "workspace.grantEverything":
+    "Povoliť aplikácii {app} všetky akcie v rámci povolení uvedených vyššie so všetkým, k čomu máte prístup v organizácii {organization}",
+  "workspace.grantEverythingWarning":
+    "Ide o rozsiahle povolenie. Aplikácia {app} neuviedla konkrétne položky, takže sa už nebude pýtať. Počas platnosti povolenia bude môcť vo všetkých aplikáciách čítať, meniť, odosielať a odstraňovať všetko, na čo sa tieto povolenia vzťahujú. Zrušte začiarknutie, ak chcete pripojiť aplikáciu {app} bez udelenia prístupu. Potom si bude musieť vyžiadať prístup ku každej potrebnej položke zvlášť.",
   "workspace.grantEverythingAction": "všetky akcie v rámci týchto povolení",
   "workspace.grantConnectOnly": "Pripojiť bez udelenia prístupu",
   "workspace.grantAct.reach": "{form, select, other {Prehliadať {resource}}}",
@@ -2336,9 +2355,11 @@ export default {
   "workspace.grantRecipients": "Príjemcovia: {names}",
   "workspace.grantConfirm": "Potvrdiť každé použitie",
   "workspace.consentRead": "Zobraziť vaše súbory, ich obsah a adresár vašej organizácie",
-  "workspace.consentTrust": "Uistite sa, že dôverujete aplikácii {app}. Jej prístup môžete kedykoľvek skontrolovať a zrušiť vo svojom účte.",
+  "workspace.consentTrust":
+    "Uistite sa, že dôverujete aplikácii {app}. Jej prístup môžete kedykoľvek skontrolovať a zrušiť vo svojom účte.",
   "workspace.trustTerminal": "Dôverovať tomuto terminálu",
-  "workspace.trustTerminalHelp": "Kým tomuto terminálu dôverujete, aplikácia {app} bez opýtania vykoná aj akcie, ktoré bežne vyžadujú potvrdenie, napríklad trvalé odstránenie či odoslanie mimo pracovného priestoru. Zákazy organizácie zostávajú v platnosti. Dôveru môžete kedykoľvek odvolať v časti Povolenia a schválenia.",
+  "workspace.trustTerminalHelp":
+    "Kým tomuto terminálu dôverujete, aplikácia {app} bez opýtania vykoná aj akcie, ktoré bežne vyžadujú potvrdenie, napríklad trvalé odstránenie či odoslanie mimo pracovného priestoru. Zákazy organizácie zostávajú v platnosti. Dôveru môžete kedykoľvek odvolať v časti Povolenia a schválenia.",
   "workspace.trustFor": "Na čas",
   "workspace.trust.PT1H": "1 hodina",
   "workspace.trust.PT8H": "8 hodín",
@@ -2352,14 +2373,18 @@ export default {
   "workspace.consentGroups": "Zistiť, do ktorých skupín v organizácii {name} patríte",
   "workspace.consentOpenid": "Zistiť vašu totožnosť v službe {product}",
   "workspace.consentProfile": "Zobraziť vaše meno a profilovú fotku",
-  "workspace.consentSignInAgain": "Pred prihlásením do aplikácie {app} sa musíte znova prihlásiť do účtu. Potom sa vrátite sem.",
-  "workspace.consentSignInOnly": "Aplikáciu {app} pridali správcovia organizácie {organization}. Prihlásiť sa môžu len jej členovia.",
+  "workspace.consentSignInAgain":
+    "Pred prihlásením do aplikácie {app} sa musíte znova prihlásiť do účtu. Potom sa vrátite sem.",
+  "workspace.consentSignInOnly":
+    "Aplikáciu {app} pridali správcovia organizácie {organization}. Prihlásiť sa môžu len jej členovia.",
   "workspace.consentSignInTo": "Prihlásiť sa do {app}",
   "workspace.consentSigningIn": "Prihlasovanie do {app}…",
   "workspace.consentWillShare": "Služba {product} bude s aplikáciou {app} zdieľať:",
   "workspace.endSessionFailed": "Odhlásenie sa nepodarilo. Skúste to znova.",
-  "workspace.endSessionLead": "Aplikácia, do ktorej ste sa prihlásili, požiadala aj o vaše odhlásenie zo služby {product}.",
-  "workspace.endSessionNote": "Odhlásením tu ukončíte reláciu v službe {product} v tomto prehliadači. Relácie v ostatných aplikáciách zostanú aktívne.",
+  "workspace.endSessionLead":
+    "Aplikácia, do ktorej ste sa prihlásili, požiadala aj o vaše odhlásenie zo služby {product}.",
+  "workspace.endSessionNote":
+    "Odhlásením tu ukončíte reláciu v službe {product} v tomto prehliadači. Relácie v ostatných aplikáciách zostanú aktívne.",
   "workspace.endSessionSignOut": "Odhlásiť sa",
   "workspace.signOut": "Odhlásiť sa",
   "workspace.owed.signOut": "Odhlásiť sa",
@@ -2405,8 +2430,10 @@ export default {
   "workspace.fileName": "Názov súboru",
   "workspace.fileUnavailable": "Súbor nie je k dispozícii",
   "workspace.fileWillBeDeleted": "Položka „{name}“ sa natrvalo odstráni a nebude ju možné obnoviť.",
-  "workspace.filesOwnedByOtherPeopleAppear": "Po pripojení pracovného priestoru k serveru sa tu zobrazia súbory iných ľudí.",
-  "workspace.folderWillBeDeleted": "Položka „{name}“ a celý jej obsah sa natrvalo odstránia a nebude ich možné obnoviť.",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "Po pripojení pracovného priestoru k serveru sa tu zobrazia súbory iných ľudí.",
+  "workspace.folderWillBeDeleted":
+    "Položka „{name}“ a celý jej obsah sa natrvalo odstránia a nebude ich možné obnoviť.",
   "workspace.gridView": "Zobrazenie mriežky",
   "workspace.helpFeedback": "Pomoc a spätná väzba",
   "workspace.hideAllTemplates": "Skryť všetky šablóny",
@@ -2422,7 +2449,8 @@ export default {
   "workspace.importing": "Importuje sa…",
   "workspace.invitationTo": "Pozvánka do {name}",
   "workspace.invitedBy": "Používateľ {name} vás pozval do organizácie {organization}.",
-  "workspace.itemsWillBeDeleted": "{count, plural, one {# položka sa natrvalo odstráni bez možnosti obnovenia.} few {# položky sa natrvalo odstránia bez možnosti obnovenia.} other {# položiek sa natrvalo odstráni bez možnosti obnovenia.}}",
+  "workspace.itemsWillBeDeleted":
+    "{count, plural, one {# položka sa natrvalo odstráni bez možnosti obnovenia.} few {# položky sa natrvalo odstránia bez možnosti obnovenia.} other {# položiek sa natrvalo odstráni bez možnosti obnovenia.}}",
   "workspace.join": "Pripojiť sa",
   "workspace.kind.folder.label": "Priečinok",
   "workspace.picker.path": "Priečinok",
@@ -2460,7 +2488,8 @@ export default {
   "workspace.moreOptions": "Ďalšie možnosti",
   "workspace.moreOptions2": "ďalšie možnosti",
   "workspace.move": "Presunúť",
-  "workspace.moveItems": "{count, plural, one {Presunúť # položku} few {Presunúť # položky} many {Presunúť # položky} other {Presunúť # položiek}}",
+  "workspace.moveItems":
+    "{count, plural, one {Presunúť # položku} few {Presunúť # položky} many {Presunúť # položky} other {Presunúť # položiek}}",
   "workspace.moveName": "Presunúť „{name}“",
   "workspace.movedToTrash": "Presunuté do koša",
   "workspace.myFiles": "Moje súbory",
@@ -2478,7 +2507,8 @@ export default {
   "workspace.noKindsYet": "Zatiaľ žiadne súbory typu {lowerNoun}",
   "workspace.noMatchingKinds": "Žiadne zhody pre {lowerNoun}",
   "workspace.noOrganization": "Zatiaľ nie ste členom žiadnej organizácie",
-  "workspace.noOrganizationLead": "Prihlásili ste sa, ale nie ste členom žiadnej organizácie v tomto pracovnom priestore. Požiadajte správcu o pozvanie na adresu, ktorú ste použili na prihlásenie.",
+  "workspace.noOrganizationLead":
+    "Prihlásili ste sa, ale nie ste členom žiadnej organizácie v tomto pracovnom priestore. Požiadajte správcu o pozvanie na adresu, ktorú ste použili na prihlásenie.",
   "workspace.notSupportedByTheInstalledEditor": "Nainštalovaný editor túto funkciu ešte nepodporuje",
   "workspace.offline": "Offline",
   "workspace.openAFile": "Otvoriť súbor",
@@ -2496,15 +2526,19 @@ export default {
   "workspace.owner.others": "Nie sú v mojom vlastníctve",
   "workspace.place.local.kept": "Uložené v tomto zariadení",
   "workspace.place.local.name": "Miestny pracovný priestor",
-  "workspace.place.local.note": "Súbory tohto pracovného priestoru sú uložené v tomto zariadení a dajú sa otvoriť aj offline.",
-  "workspace.unavailable.local": "Súbory tohto pracovného priestoru sú uložené v tomto zariadení a dajú sa otvoriť aj offline.",
+  "workspace.place.local.note":
+    "Súbory tohto pracovného priestoru sú uložené v tomto zariadení a dajú sa otvoriť aj offline.",
+  "workspace.unavailable.local":
+    "Súbory tohto pracovného priestoru sú uložené v tomto zariadení a dajú sa otvoriť aj offline.",
   "workspace.place.local.saved": "Uložené lokálne",
   "workspace.place.server.kept": "Uchovávané na serveri",
   "workspace.place.server.name": "Server pracovného priestoru",
-  "workspace.place.server.note": "Súbory sú uložené na serveri pracovného priestoru a možno ich otvoriť v ľubovoľnom prehliadači s prístupom k serveru.",
+  "workspace.place.server.note":
+    "Súbory sú uložené na serveri pracovného priestoru a možno ich otvoriť v ľubovoľnom prehliadači s prístupom k serveru.",
   "workspace.place.server.saved": "Uložené na Disku",
   "workspace.planned.notYet": "Zatiaľ nedostupné",
-  "workspace.planned.note": "Miesto v pracovnom priestore je pripravené, no funkcia ešte nie je vytvorená. Neukladajú sa tu žiadne údaje.",
+  "workspace.planned.note":
+    "Miesto v pracovnom priestore je pripravené, no funkcia ešte nie je vytvorená. Neukladajú sa tu žiadne údaje.",
   "workspace.planned.title": "Čoskoro pribudne {app}",
   "workspace.productHome": "Domovská stránka {name}",
   "workspace.productMenu": "Ponuka {name}",
@@ -2513,9 +2547,11 @@ export default {
   "workspace.removeStar": "Odstrániť hviezdičku",
   "workspace.rename": "Premenovať",
   "workspace.retrySave": "Skúsiť uložiť znova",
-  "workspace.coversUnconfigured": "Zobrazujú sa ikony súborov. Správca nasadenia môže pripojiť voliteľnú službu obálok.",
+  "workspace.coversUnconfigured":
+    "Zobrazujú sa ikony súborov. Správca nasadenia môže pripojiť voliteľnú službu obálok.",
   "workspace.coversUnavailable": "Služba obálok nie je dostupná. Kým sa obnoví, zobrazujú sa ikony súborov.",
-  "workspace.runPnpmBuildRenderOnceAnd": "Služba obálok potrebuje stránku na vykresľovanie. Zostavte ju príkazom pnpm build:render.",
+  "workspace.runPnpmBuildRenderOnceAnd":
+    "Služba obálok potrebuje stránku na vykresľovanie. Zostavte ju príkazom pnpm build:render.",
   "workspace.searchResults": "Výsledky vyhľadávania",
   "workspace.picker.results": "Výsledky vyhľadávania",
   "workspace.searchShortcut": "Stlačením / alebo {key} vyhľadáte súbory na tejto stránke.",
@@ -2552,8 +2588,10 @@ export default {
   "workspace.share.fromFolder": "Z „{name}“",
   "workspace.share.generalAccess": "Všeobecný prístup",
   "workspace.share.help": "Pomoc",
-  "workspace.share.inviteAsGuestBlockedDomain": "Používateľ {name} ({email}) nie je členom pracovného priestoru a doména {domain} nie je medzi dôveryhodnými partnerskými doménami organizácie. Pred pozvaním tejto osoby ako hosťa pridajte {domain} v časti Správa › Zabezpečenie › Dôveryhodné domény.",
-  "workspace.share.inviteAsGuestFirst": "Najprv pošlite pozvánku pre hosťa. Používateľ {name} ({email}) ešte nie je členom tohto pracovného priestoru. Pred zdieľaním súboru pozvite túto osobu ako hosťa podľa pravidiel organizácie pre dôveryhodné domény.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "Používateľ {name} ({email}) nie je členom pracovného priestoru a doména {domain} nie je medzi dôveryhodnými partnerskými doménami organizácie. Pred pozvaním tejto osoby ako hosťa pridajte {domain} v časti Správa › Zabezpečenie › Dôveryhodné domény.",
+  "workspace.share.inviteAsGuestFirst":
+    "Najprv pošlite pozvánku pre hosťa. Používateľ {name} ({email}) ešte nie je členom tohto pracovného priestoru. Pred zdieľaním súboru pozvite túto osobu ako hosťa podľa pravidiel organizácie pre dôveryhodné domény.",
   "workspace.share.limitedByDrive": "Obmedzené zdieľaným diskom",
   "workspace.share.limitedByFolder": "Obmedzené položkou „{name}“",
   "workspace.share.limitedByPolicy": "Obmedzené pravidlami vašej organizácie",
@@ -2565,7 +2603,8 @@ export default {
   "workspace.share.onlyManagersChangeSettings": "Tieto nastavenia môžu meniť iba správcovia.",
   "workspace.share.onlyPeopleWithAccess": "Cez odkaz môžu otvoriť iba ľudia s prístupom",
   "workspace.share.peopleWithAccess": "Ľudia s prístupom",
-  "workspace.share.projectAccessRemains": "Keď tu odstránite priamy prístup, ľudia s prístupom cez zdieľaný disk si ho zachovajú.",
+  "workspace.share.projectAccessRemains":
+    "Keď tu odstránite priamy prístup, ľudia s prístupom cez zdieľaný disk si ho zachovajú.",
   "workspace.share.removeDirectAccess": "Odstrániť priamy prístup",
   "workspace.share.removeName": "Odstrániť {name}",
   "workspace.recipients.remove": "Odstrániť {name}",
@@ -2593,39 +2632,50 @@ export default {
   "workspace.brand.pillar.context": "Zdieľaný kontext AI",
   "workspace.brand.pillar.record": "Rozhodnutia a záznam auditu",
   "workspace.brand.pillar.sovereign": "Vlastné hosťovanie a kontrola",
-  "workspace.brand.positioning": "Jedno miesto, kde váš tím a agenti AI pracujú spolu, na vašej vlastnej infraštruktúre.",
+  "workspace.brand.positioning":
+    "Jedno miesto, kde váš tím a agenti AI pracujú spolu, na vašej vlastnej infraštruktúre.",
   "workspace.brand.showcaseLabel": "O produkte {product}",
   "workspace.signIn": "Prihlásiť sa",
   "workspace.signInError.denied": "Prihlásenie bolo zrušené.",
   "workspace.signInError.failed": "Prihlásenie zlyhalo. Skúste to znova.",
-  "workspace.signInError.notAllowed": "Tento účet nemôže používať daný pracovný priestor. O prístup požiadajte správcu.",
+  "workspace.signInError.notAllowed":
+    "Tento účet nemôže používať daný pracovný priestor. O prístup požiadajte správcu.",
   "workspace.sort.modified": "Posledná úprava",
   "workspace.sort.modifiedByMe": "Naposledy upravené mnou",
   "workspace.sort.opened": "Naposledy otvorené mnou",
   "workspace.sort.title": "Názov",
   "workspace.sortOptions": "Možnosti zoradenia",
   "workspace.startANewKind": "Vytvoriť: {lowerNoun}",
-  "workspace.startTheWorkspaceServerPnpmServe": "Spustite server pracovného priestoru (pnpm serve), aby sa zobrazili obálky vytvorené z obsahu jednotlivých súborov.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "Spustite server pracovného priestoru (pnpm serve), aby sa zobrazili obálky vytvorené z obsahu jednotlivých súborov.",
   "workspace.switchOrganization": "Prepnúť organizáciu",
   "workspace.templateGallery": "Galéria šablón",
   "workspace.theAppThatOpensThisFile": "Aplikácia na otvorenie tohto súboru nie je nainštalovaná",
-  "workspace.theFileCouldNotBeExported": "Súbor sa nepodarilo exportovať. Skontrolujte, či server pracovného priestoru beží a či má ešte voľnú kvótu na export.",
-  "workspace.theFileCouldNotBeImported": "Súbor sa nepodarilo importovať. Skontrolujte jeho formát a či server pracovného priestoru beží.",
-  "workspace.theWorkspaceServerDrawsAFiles": "Po úprave a zatvorení súboru vytvorí server pracovného priestoru obálku z uloženého obsahu.",
-  "workspace.theWorkspaceServerNeedsChromeChromium": "Služba obálok vyžaduje na vykresľovanie obálok súborov prehliadač Chrome alebo Chromium.",
+  "workspace.theFileCouldNotBeExported":
+    "Súbor sa nepodarilo exportovať. Skontrolujte, či server pracovného priestoru beží a či má ešte voľnú kvótu na export.",
+  "workspace.theFileCouldNotBeImported":
+    "Súbor sa nepodarilo importovať. Skontrolujte jeho formát a či server pracovného priestoru beží.",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "Po úprave a zatvorení súboru vytvorí server pracovného priestoru obálku z uloženého obsahu.",
+  "workspace.theWorkspaceServerNeedsChromeChromium":
+    "Služba obálok vyžaduje na vykresľovanie obálok súborov prehliadač Chrome alebo Chromium.",
   "workspace.thisActionIsUnavailableForThe": "Táto akcia nie je pre aktuálny výber dostupná.",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "Tento pracovný priestor nemá účty. Každý, kto ho otvorí, pracuje ako ten istý používateľ.",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "Tento pracovný priestor nemá účty. Každý, kto ho otvorí, pracuje ako ten istý používateľ.",
   "workspace.thisWorkspaceHasNoWayOf": "V tomto pracovnom priestore nie je nastavený žiadny spôsob prihlásenia.",
   "workspace.toContinueToOpenWorkspace": "a pokračujte do {product}",
   "workspace.panelLoading": "Otvára sa panel…",
   "workspace.panelLoadFailed": "Panel sa nepodarilo načítať.",
-  "workspace.panelReloadRequired": "Panel sa nepodarilo stiahnuť. Uložte si prácu a skúste to znova po obnovení stránky.",
+  "workspace.panelReloadRequired":
+    "Panel sa nepodarilo stiahnuť. Uložte si prácu a skúste to znova po obnovení stránky.",
   "workspace.panelResize": "Zmeniť veľkosť bočného panela",
   "workspace.tryAgain": "Skúsiť znova",
-  "workspace.unavailable.agent": "Túto stránku používa aplikácia. Ak chcete vykonať túto akciu, otvorte dokument priamo.",
+  "workspace.unavailable.agent":
+    "Túto stránku používa aplikácia. Ak chcete vykonať túto akciu, otvorte dokument priamo.",
   "workspace.unavailable.files": "Dostupné v zozname súborov",
   "workspace.unavailable.offline": "Na použitie tejto funkcie spustite server pracovného priestoru (pnpm serve)",
-  "workspace.unavailable.organization": "Vaša organizácia túto funkciu neponúka. Správca ju môže zapnúť v časti Správa.",
+  "workspace.unavailable.organization":
+    "Vaša organizácia túto funkciu neponúka. Správca ju môže zapnúť v časti Správa.",
   "workspace.unavailable.pageless": "Dostupné vo formáte bez strán",
   "workspace.unavailable.pages": "Dostupné, keď má dokument strany",
   "workspace.unavailable.planned": "Plánované v neskoršej fáze",
@@ -2641,15 +2691,18 @@ export default {
   "workspace.viewOnlyMeans": "Tento súbor môžete zobraziť, ale nie meniť. Požiadajte vlastníka o povolenie na úpravy.",
   "workspace.waitingInvitations": "Pozvánky čakajúce na vašu odpoveď",
   "workspace.whereFilesAreSaved": "Miesto uloženia súborov",
-  "workspace.wordExcelAndPowerPointFilesBecome": "Súbory Word, Excel a PowerPoint sa pri nahrávaní prevedú na formát editorov. Inak sa zachová ich pôvodný formát a v editore ich môžete otvoriť neskôr.",
-  "workspace.yourBrowserBlockedAccessToThe": "Prehliadač zablokoval prístup do schránky. Na vystrihnutie, kopírovanie a prilepenie použite klávesové skratky.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "Súbory Word, Excel a PowerPoint sa pri nahrávaní prevedú na formát editorov. Inak sa zachová ich pôvodný formát a v editore ich môžete otvoriť neskôr.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "Prehliadač zablokoval prístup do schránky. Na vystrihnutie, kopírovanie a prilepenie použite klávesové skratky.",
   "workspace.account.passkeyCancelled": "Prístupový kľúč sa nepoužil. Skúste to znova alebo použite heslo.",
   "workspace.account.wrong": "Nesprávne heslo. Skúste to znova alebo kliknite na „Zabudli ste heslo?“ a obnovte ho.",
   "workspace.account.slowDown": "Príliš veľa pokusov. Počkajte niekoľko minút a skúste to znova.",
   "workspace.account.provider": "Vaša organizácia používa na prihlásenie službu {provider}. Pokračujte cez {provider}.",
   "workspace.account.used": "Tento odkaz už bol použitý, bol odvolaný alebo mu vypršala platnosť. Požiadajte o nový.",
   "workspace.account.exists": "Účet s touto adresou už existuje. Prihláste sa pomocou neho.",
-  "workspace.account.passwordShort": "Heslo je podľa pravidiel vašej organizácie príliš krátke. Spojenie niekoľkých slov si ľahko zapamätáte.",
+  "workspace.account.passwordShort":
+    "Heslo je podľa pravidiel vašej organizácie príliš krátke. Spojenie niekoľkých slov si ľahko zapamätáte.",
   "workspace.account.passwordLong": "Heslo je podľa pravidiel vašej organizácie príliš dlhé.",
   "workspace.account.passwordCommon": "Toto heslo je príliš bežné. Vyberte si také, ktoré ostatní len ťažko uhádnu.",
   "workspace.account.passwordPersonal": "Ako heslo nepoužívajte svoje meno ani e-mailovú adresu.",
@@ -2670,11 +2723,14 @@ export default {
   "workspace.account.forgotPassword": "Zabudli ste heslo?",
   "workspace.account.twoStep": "Dvojstupňové overenie",
   "workspace.owed.twoStepTitle": "Zapnúť dvojstupňové overenie",
-  "workspace.owed.twoStepLead": "Organizácia {organization} vyžaduje dvojstupňové overenie. Pred pokračovaním pridajte prístupový kľúč alebo nastavte overovaciu aplikáciu.",
+  "workspace.owed.twoStepLead":
+    "Organizácia {organization} vyžaduje dvojstupňové overenie. Pred pokračovaním pridajte prístupový kľúč alebo nastavte overovaciu aplikáciu.",
   "workspace.owed.keyTitle": "Pridať bezpečnostný kľúč",
   "workspace.owed.addKey": "Pridať bezpečnostný kľúč",
-  "workspace.owed.keyLead": "Organizácia {organization} vyžaduje prihlásenie bezpečnostným kľúčom. Pred pokračovaním ho pridajte.",
-  "workspace.owed.keyNote": "Použite fyzický bezpečnostný kľúč. Prístupový kľúč, ktorý telefón alebo počítač synchronizuje s inými zariadeniami, nestačí.",
+  "workspace.owed.keyLead":
+    "Organizácia {organization} vyžaduje prihlásenie bezpečnostným kľúčom. Pred pokračovaním ho pridajte.",
+  "workspace.owed.keyNote":
+    "Použite fyzický bezpečnostný kľúč. Prístupový kľúč, ktorý telefón alebo počítač synchronizuje s inými zariadeniami, nestačí.",
   "workspace.owed.addPasskey": "Pridať prístupový kľúč",
   "workspace.owed.useApp": "Použiť overovaciu aplikáciu",
   "workspace.owed.noPasskeysHere": "V tomto prehliadači nemožno vytvárať prístupové kľúče.",
@@ -2686,29 +2742,39 @@ export default {
   "workspace.owed.setupKey": "Kľúč nastavenia",
   "workspace.owed.openInApp": "Otvoriť v overovacej aplikácii",
   "workspace.owed.codesTitle": "Vaše záložné kódy",
-  "workspace.owed.codesLead": "Kódy si uložte na bezpečné miesto. Ak stratíte prístup k overovacej aplikácii, každý kód vám umožní jedno prihlásenie. Zobrazia sa iba teraz.",
+  "workspace.owed.codesLead":
+    "Kódy si uložte na bezpečné miesto. Ak stratíte prístup k overovacej aplikácii, každý kód vám umožní jedno prihlásenie. Zobrazia sa iba teraz.",
   "workspace.owed.continue": "Pokračovať",
   "workspace.account.continue": "Pokračovať",
   "workspace.onboarding.continue": "Pokračovať",
-  "workspace.owed.presentLead": "Organizácia {organization} vyžaduje dvojstupňové overenie. Zadajte kód z overovacej aplikácie alebo jeden zo záložných kódov.",
-  "workspace.owed.signInWithPasskey": "Organizácia {organization} vyžaduje dvojstupňové overenie. Znova sa prihláste prístupovým kľúčom svojho účtu.",
-  "workspace.owed.signInWithKey": "Organizácia {organization} vyžaduje bezpečnostný kľúč. Znova sa prihláste pomocou kľúča svojho účtu.",
+  "workspace.owed.presentLead":
+    "Organizácia {organization} vyžaduje dvojstupňové overenie. Zadajte kód z overovacej aplikácie alebo jeden zo záložných kódov.",
+  "workspace.owed.signInWithPasskey":
+    "Organizácia {organization} vyžaduje dvojstupňové overenie. Znova sa prihláste prístupovým kľúčom svojho účtu.",
+  "workspace.owed.signInWithKey":
+    "Organizácia {organization} vyžaduje bezpečnostný kľúč. Znova sa prihláste pomocou kľúča svojho účtu.",
   "workspace.owed.signInAgain": "Prihlásiť sa znova",
   "workspace.owed.changeTitle": "Zmeňte heslo",
-  "workspace.owed.changeExpired": "Platnosť hesla vypršala. Organizácia {organization} žiada, aby ste pred pokračovaním vybrali nové heslo.",
-  "workspace.owed.changePolicy": "Organizácia {organization} zmenila pravidlá pre heslá a vaše heslo im už nevyhovuje. Pred pokračovaním si vyberte nové heslo.",
+  "workspace.owed.changeExpired":
+    "Platnosť hesla vypršala. Organizácia {organization} žiada, aby ste pred pokračovaním vybrali nové heslo.",
+  "workspace.owed.changePolicy":
+    "Organizácia {organization} zmenila pravidlá pre heslá a vaše heslo im už nevyhovuje. Pred pokračovaním si vyberte nové heslo.",
   "workspace.owed.currentPassword": "Aktuálne heslo",
   "workspace.owed.newPassword": "Nové heslo",
   "workspace.owed.changePassword": "Zmeniť heslo",
-  "workspace.owed.signInAgainReason": "Váš účet má bezpečnejší spôsob prihlásenia než ten, ktorý ste použili v tejto relácii. Prihláste sa znova týmto spôsobom.",
+  "workspace.owed.signInAgainReason":
+    "Váš účet má bezpečnejší spôsob prihlásenia než ten, ktorý ste použili v tejto relácii. Prihláste sa znova týmto spôsobom.",
   "workspace.account.passwordReused": "Toto heslo ste už použili. Vyberte si nové.",
   "workspace.account.twoStepLead": "Zadajte šesťmiestny kód z overovacej aplikácie alebo jeden zo záložných kódov.",
   "workspace.account.enterCode": "Zadajte kód",
   "workspace.account.recovery": "Obnovenie účtu",
-  "workspace.account.recoveryLead": "Nechajte si e-mailom poslať jednorazový prihlasovací odkaz, aby ste mohli pridať prístupový kľúč alebo vybrať nové heslo.",
+  "workspace.account.recoveryLead":
+    "Nechajte si e-mailom poslať jednorazový prihlasovací odkaz, aby ste mohli pridať prístupový kľúč alebo vybrať nové heslo.",
   "workspace.account.sendLink": "Odoslať odkaz",
-  "workspace.account.linkOnItsWay": "Ak niektorý účet používa túto adresu, čoskoro dostanete odkaz. Platí krátko a dá sa použiť iba raz.",
-  "workspace.account.noMail": "Z tohto pracovného priestoru nemožno odosielať e-maily. Požiadajte správcu organizácie o odkaz na obnovenie účtu.",
+  "workspace.account.linkOnItsWay":
+    "Ak niektorý účet používa túto adresu, čoskoro dostanete odkaz. Platí krátko a dá sa použiť iba raz.",
+  "workspace.account.noMail":
+    "Z tohto pracovného priestoru nemožno odosielať e-maily. Požiadajte správcu organizácie o odkaz na obnovenie účtu.",
   "workspace.account.openingLink": "Otvára sa odkaz…",
   "workspace.account.linkEnded": "Tento odkaz nefunguje",
   "workspace.account.toSignIn": "Prejsť na prihlásenie",
@@ -2718,23 +2784,28 @@ export default {
   "workspace.account.enterWorkspace": "Vstúpiť do pracovného priestoru",
   "workspace.account.joinTitle": "Pripojiť sa k organizácii {organization}",
   "workspace.account.setupTitle": "Nastaviť účet",
-  "workspace.account.invitedLead": "Máte pozvánku do služby {product} od používateľa {name}. Vytvorte si účet a pridajte sa.",
+  "workspace.account.invitedLead":
+    "Máte pozvánku do služby {product} od používateľa {name}. Vytvorte si účet a pridajte sa.",
   "workspace.account.setupLead": "Ste prvým správcom pracovného priestoru. Začnite vytvorením účtu.",
   "workspace.account.signedInAlready": "Už ste prihlásení. Tento odkaz je určený pre nový účet.",
-  "workspace.account.signInToJoin": "S touto adresou už máte účet. Prihláste sa a znova otvorte odkaz, aby ste sa pripojili.",
+  "workspace.account.signInToJoin":
+    "S touto adresou už máte účet. Prihláste sa a znova otvorte odkaz, aby ste sa pripojili.",
   "workspace.account.enterName": "Zadajte svoje meno.",
   "workspace.account.passwordsDiffer": "Heslá sa nezhodujú. Skúste to znova.",
   "workspace.account.firstPasskey": "Prvý prístupový kľúč",
   "workspace.account.yourName": "Vaše meno",
   "workspace.account.createPassword": "Vytvoriť heslo",
-  "workspace.account.passwordHint": "Použite aspoň 8 znakov alebo toľko, koľko vyžaduje vaša organizácia. Spojenie niekoľkých slov si ľahko zapamätáte.",
-  "workspace.account.passkeyLead": "S prístupovým kľúčom sa prihlásite odtlačkom prsta, tvárou alebo zámkou obrazovky. Nemusíte si nič pamätať a nik ho nemôže vylákať phishingom.",
+  "workspace.account.passwordHint":
+    "Použite aspoň 8 znakov alebo toľko, koľko vyžaduje vaša organizácia. Spojenie niekoľkých slov si ľahko zapamätáte.",
+  "workspace.account.passkeyLead":
+    "S prístupovým kľúčom sa prihlásite odtlačkom prsta, tvárou alebo zámkou obrazovky. Nemusíte si nič pamätať a nik ho nemôže vylákať phishingom.",
   "workspace.account.usePasskeyInstead": "Použiť namiesto toho prístupový kľúč",
   "workspace.account.usePasswordInstead": "Použiť namiesto toho heslo",
   "workspace.account.createAccount": "Vytvoriť účet",
   "workspace.account.createPasskey": "Vytvoriť prístupový kľúč",
   "workspace.account.recoverTitle": "Obnoviť prístup k účtu",
-  "workspace.account.recoverLead": "Vitajte, {name}. Tento odkaz umožňuje jedno prihlásenie. Potom pridajte prístupový kľúč alebo si vyberte nové heslo.",
+  "workspace.account.recoverLead":
+    "Vitajte, {name}. Tento odkaz umožňuje jedno prihlásenie. Potom pridajte prístupový kľúč alebo si vyberte nové heslo.",
   "workspace.account.activateAccount": "Aktivovať nový účet",
   "workspace.account.activateTitle": "Aktivujte svoj účet",
   "workspace.account.activateLookupLead": "Zadajte pracovnú e-mailovú adresu a 8-znakový aktivačný kód od správcu.",
@@ -2799,9 +2870,11 @@ export default {
   "workspace.onboarding.step.agent": "Spoznajte svojho agenta",
   "workspace.onboarding.step.skills": "Práca a zručnosti",
   "workspace.onboarding.profileTitle": "Nastaviť profil",
-  "workspace.onboarding.profileLead": "Vyberte, ako vás uvidia kolegovia v organizácii {organization}. Kedykoľvek to môžete zmeniť v ponuke účtu.",
+  "workspace.onboarding.profileLead":
+    "Vyberte, ako vás uvidia kolegovia v organizácii {organization}. Kedykoľvek to môžete zmeniť v ponuke účtu.",
   "workspace.onboarding.guestBadge": "Prístup hosťa",
-  "workspace.onboarding.guestHint": "Do organizácie {organization} ste sa pridali ako externý hosť. Potvrďte, ako sa zobrazíte spolupracovníkom, a vstúpte do pracovného priestoru.",
+  "workspace.onboarding.guestHint":
+    "Do organizácie {organization} ste sa pridali ako externý hosť. Potvrďte, ako sa zobrazíte spolupracovníkom, a vstúpte do pracovného priestoru.",
   "workspace.onboarding.photoHint": "PNG, JPEG, GIF alebo WebP do 2 MiB. Automatické orezanie na štvorec.",
   "workspace.onboarding.emailLabel": "Pracovný e-mail",
   "workspace.onboarding.jobTitle": "Pracovná pozícia (nepovinné)",
@@ -2809,7 +2882,8 @@ export default {
   "workspace.onboarding.skipForNow": "Zatiaľ preskočiť",
   "workspace.onboarding.saveAndEnter": "Uložiť a vstúpiť do pracovného priestoru",
   "workspace.onboarding.readyTitle": "Všetko je pripravené",
-  "workspace.onboarding.readyLead": "Vaše osobné nastavenia pre organizáciu {organization} sú hotové. K profilu sa môžete kedykoľvek vrátiť z ponuky účtu.",
+  "workspace.onboarding.readyLead":
+    "Vaše osobné nastavenia pre organizáciu {organization} sú hotové. K profilu sa môžete kedykoľvek vrátiť z ponuky účtu.",
   "workspace.onboarding.organizationSkillsHint": "Odporúčané pre vás v organizácii {organization}:",
   "workspace.people.agentOf": "Agent používateľa {name}",
   "workspace.people.formerAgentOf": "Bývalý agent používateľa {name} · Neaktívny",
@@ -2842,7 +2916,8 @@ export default {
   "workspace.people.source.external": "Externé",
   "workspace.people.source.label": "Štítok",
   "workspace.people.source.role": "Rola v organizácii",
-  "workspace.people.labelContacts": "{count, plural, one {# kontakt} few {# kontakty} many {# kontaktu} other {# kontaktov}}",
+  "workspace.people.labelContacts":
+    "{count, plural, one {# kontakt} few {# kontakty} many {# kontaktu} other {# kontaktov}}",
   "workspace.people.organization": "Organizácia: {organization}",
   "workspace.people.company": "Spoločnosť: {company}",
   "workspace.people.phone": "Telefón: {phone}",
@@ -2864,7 +2939,8 @@ export default {
   "workspace.people.department": "Oddelenie: {department}",
   "workspace.people.reportsTo": "Nadriadený: {manager}",
   "workspace.people.team": "Tím",
-  "workspace.people.directReports": "{count, plural, one {# priamy podriadený} few {# priami podriadení} other {# priamych podriadených}}",
+  "workspace.people.directReports":
+    "{count, plural, one {# priamy podriadený} few {# priami podriadení} other {# priamych podriadených}}",
   "workspace.people.copyEmail": "Kopírovať e-mailovú adresu",
   "workspace.people.copied": "Skopírované",
   "workspace.people.unknown": "Neznáma osoba",
@@ -2877,14 +2953,17 @@ export default {
   "workspace.people.moreMembers": "A ďalší členovia",
   "workspace.people.manageInAdmin": "Spravovať v časti Správa",
   "workspace.emergencyStop.manage": "Spravovať v časti Správa",
-  "workspace.mention.willNotifyOne": "{name} dostane upozornenie o {seconds, plural, one {# sekundu} few {# sekundy} many {# sekundy} other {# sekúnd}}",
-  "workspace.mention.willNotifyMany": "O {seconds, plural, one {# sekundu} few {# sekundy} many {# sekundy} other {# sekúnd}} {count, plural, one {dostane upozornenie # osoba} few {dostanú upozornenie # osoby} other {dostane upozornenie # osôb}}",
+  "workspace.mention.willNotifyOne":
+    "{name} dostane upozornenie o {seconds, plural, one {# sekundu} few {# sekundy} many {# sekundy} other {# sekúnd}}",
+  "workspace.mention.willNotifyMany":
+    "O {seconds, plural, one {# sekundu} few {# sekundy} many {# sekundy} other {# sekúnd}} {count, plural, one {dostane upozornenie # osoba} few {dostanú upozornenie # osoby} other {dostane upozornenie # osôb}}",
   "workspace.mention.undo": "Späť",
   "workspace.attention.undo": "Späť",
   "workspace.productFeedback.undo": "Späť",
   "workspace.annotator.undo": "Späť",
   "workspace.mention.undone": "Akcia bola vrátená späť. Nikto nedostal upozornenie.",
-  "workspace.mention.undoneDelivered": "Akcia bola vrátená späť. {count, plural, one {{name} nedostane upozornenie na zmienku, ale správu si stále môže pozrieť.} other {Nikto nedostane upozornenie na zmienku, ale správa zostane viditeľná.}}",
+  "workspace.mention.undoneDelivered":
+    "Akcia bola vrátená späť. {count, plural, one {{name} nedostane upozornenie na zmienku, ale správu si stále môže pozrieť.} other {Nikto nedostane upozornenie na zmienku, ale správa zostane viditeľná.}}",
   "workspace.mention.undoKeys": "Vrátiť späť pomocou {keys}",
   "workspace.mention.tooLate": "Na vrátenie späť je neskoro. Upozornenie už bolo odoslané.",
   "workspace.recipients.me": "Ja",
@@ -2902,11 +2981,16 @@ export default {
   "workspace.draft.label": "Váš koncept",
   "workspace.draft.keptTitle": "Zmeny sa uložili ako koncept",
   "workspace.draft.unsavedTitle": "Vaše zmeny sa nepodarilo uložiť",
-  "workspace.draft.conflictText": "Počas vašich úprav sa súbor zmenil na inom mieste, takže posledné zmeny nebolo možné uložiť. Sú vedľa súboru v koncepte, ktorý vidíte iba vy.",
-  "workspace.draft.failedText": "Ukladanie opakovane zlyhalo, takže posledné zmeny sú vedľa súboru v koncepte, ktorý vidíte iba vy.",
-  "workspace.draft.pendingText": "Zmeny ešte nie sú uložené na serveri. Táto karta ich uchováva a naďalej sa ich pokúša uložiť. Nezatvárajte ju, kým sa neuložia.",
-  "workspace.draft.protectedText": "Súbor je chránený. Zmeny sa nikde neuložili, ani v prehliadači, ani na serveri. Pred pokračovaním s aktuálnou verziou súboru si zmeny poznačte.",
-  "workspace.draft.localText": "Zmeny sa v tomto prehliadači nepodarilo uložiť. Stiahnite si ich, aby ste ich zachovali, a pokračujte s aktuálnou verziou súboru.",
+  "workspace.draft.conflictText":
+    "Počas vašich úprav sa súbor zmenil na inom mieste, takže posledné zmeny nebolo možné uložiť. Sú vedľa súboru v koncepte, ktorý vidíte iba vy.",
+  "workspace.draft.failedText":
+    "Ukladanie opakovane zlyhalo, takže posledné zmeny sú vedľa súboru v koncepte, ktorý vidíte iba vy.",
+  "workspace.draft.pendingText":
+    "Zmeny ešte nie sú uložené na serveri. Táto karta ich uchováva a naďalej sa ich pokúša uložiť. Nezatvárajte ju, kým sa neuložia.",
+  "workspace.draft.protectedText":
+    "Súbor je chránený. Zmeny sa nikde neuložili, ani v prehliadači, ani na serveri. Pred pokračovaním s aktuálnou verziou súboru si zmeny poznačte.",
+  "workspace.draft.localText":
+    "Zmeny sa v tomto prehliadači nepodarilo uložiť. Stiahnite si ich, aby ste ich zachovali, a pokračujte s aktuálnou verziou súboru.",
   "workspace.draft.compare": "Porovnať",
   "workspace.draft.compareLabel": "Porovnanie konceptu so súborom",
   "workspace.draft.comparing": "Porovnáva sa…",
@@ -2917,7 +3001,8 @@ export default {
   "workspace.draft.theirs": "Teraz v súbore",
   "workspace.draft.mine": "Vo vašom koncepte",
   "workspace.draft.download": "Stiahnuť moje zmeny",
-  "workspace.draft.downloadNotAllowed": "Nastavenia súboru neumožňujú jeho stiahnutie. Koncept zostane, kým sa nerozhodnete ponechať súbor v aktuálnom stave alebo uložiť svoje zmeny ako kópiu.",
+  "workspace.draft.downloadNotAllowed":
+    "Nastavenia súboru neumožňujú jeho stiahnutie. Koncept zostane, kým sa nerozhodnete ponechať súbor v aktuálnom stave alebo uložiť svoje zmeny ako kópiu.",
   "workspace.draft.keepMine": "Ponechať moju verziu ako kópiu",
   "workspace.draft.copyNeedsServer": "Dostupné po prijatí konceptu serverom",
   "workspace.draft.later": "Neskôr",
@@ -2926,7 +3011,8 @@ export default {
   "workspace.attention.later": "Neskôr",
   "workspace.interface.later": "Neskôr",
   "workspace.draft.keepTheirs": "Ponechať ich verziu",
-  "workspace.draft.offered": "Máte koncept tohto súboru z času {time}, ktorý sa uchoval, keď sa nepodarilo uložiť zmeny.",
+  "workspace.draft.offered":
+    "Máte koncept tohto súboru z času {time}, ktorý sa uchoval, keď sa nepodarilo uložiť zmeny.",
   "workspace.draft.review": "Skontrolovať",
   "workspace.draft.copyName": "{name} (moje zmeny)",
   "workspace.setup.tabSteps": "Kroky",
@@ -2936,21 +3022,26 @@ export default {
   "workspace.setup.progress": "Hotovo {done} z {total}",
   "workspace.setup.track.workspace": "Pracovný priestor",
   "workspace.setup.track.personal": "Váš agent",
-  "workspace.setup.insecureMedia": "Prehliadač na tejto adrese blokuje kameru a mikrofón. Ak ich chcete použiť, otvorte pracovný priestor cez dôveryhodné pripojenie HTTPS.",
+  "workspace.setup.insecureMedia":
+    "Prehliadač na tejto adrese blokuje kameru a mikrofón. Ak ich chcete použiť, otvorte pracovný priestor cez dôveryhodné pripojenie HTTPS.",
   "workspace.setup.insecureMediaLink": "Nastaviť dôveru lokálneho HTTPS a QR kód telefónu",
   "workspace.setup.opening": "Otvára sa nastavenie…",
-  "workspace.setup.unavailable": "Nastavenie je nedostupné. Skontrolujte, či je server pracovného priestoru spustený, a znova načítajte stránku.",
+  "workspace.setup.unavailable":
+    "Nastavenie je nedostupné. Skontrolujte, či je server pracovného priestoru spustený, a znova načítajte stránku.",
   "workspace.setup.resume": "Obnoviť nastavovanie",
-  "workspace.setup.resumeLead": "Vráťte sa na kartu, na ktorej ste začali, alebo nižšie prilepte celý odkaz zo spustenia servera. Opätovným otvorením sa odkaz nezneplatní.",
+  "workspace.setup.resumeLead":
+    "Vráťte sa na kartu, na ktorej ste začali, alebo nižšie prilepte celý odkaz zo spustenia servera. Opätovným otvorením sa odkaz nezneplatní.",
   "workspace.setup.fullLink": "Úplný odkaz na nastavenie",
   "workspace.setup.invalidLink": "Prilepte celý odkaz na tento server vrátane časti za #/setup/.",
-  "workspace.setup.linkRejected": "Server už tento odkaz neprijíma. Pokračujte na karte, kde ste odoslali formulár správcu, alebo použite najnovší odkaz zo spustenia servera.",
+  "workspace.setup.linkRejected":
+    "Server už tento odkaz neprijíma. Pokračujte na karte, kde ste odoslali formulár správcu, alebo použite najnovší odkaz zo spustenia servera.",
   "workspace.setup.continue": "Pokračovať v nastavení",
   "workspace.setup.signIn": "Ak chcete pokračovať v nastavení, prihláste sa",
   "workspace.setup.notAdministrator": "Pracovný priestor môžu nastaviť iba jeho správcovia.",
   "workspace.setup.finishedTitle": "Váš pracovný priestor je pripravený",
   "workspace.setup.finishedLead": "Všetky kroky sú hotové.",
-  "workspace.setup.leftLead": "Kroky odložené na neskôr: {count}. V hornej časti správy sa zobrazujú spolu s tým, čo čaká na ich dokončenie.",
+  "workspace.setup.leftLead":
+    "Kroky odložené na neskôr: {count}. V hornej časti správy sa zobrazujú spolu s tým, čo čaká na ich dokončenie.",
   "workspace.setup.open": "Otvoriť pracovný priestor",
   "workspace.setup.personalize": "Prispôsobiť profil a agenta",
   "workspace.setup.personalizeProfile": "Prispôsobiť profil",
@@ -2958,13 +3049,15 @@ export default {
   "workspace.setup.state.todo": "Na vykonanie",
   "workspace.setup.state.waiting": "Čaká sa",
   "workspace.setup.administrator.title": "Správca a organizácia",
-  "workspace.setup.administrator.lead": "Budete spravovať tento pracovný priestor. Vyberte spôsob prihlásenia a pomenujte organizáciu.",
+  "workspace.setup.administrator.lead":
+    "Budete spravovať tento pracovný priestor. Vyberte spôsob prihlásenia a pomenujte organizáciu.",
   "workspace.setup.administrator.email": "Vaša e-mailová adresa",
   "workspace.setup.administrator.organization": "Názov organizácie",
   "workspace.setup.administrator.enterEmail": "Zadajte e-mailovú adresu na prihlásenie.",
   "workspace.setup.administrator.enterOrganization": "Zadajte názov organizácie.",
   "workspace.setup.personal.language": "Jazyk rozhrania",
-  "workspace.setup.personal.saveFailed": "Účet je pripravený. Jazyk rozhrania sa nepodarilo uložiť. Skúste to znova alebo ho zmeňte neskôr v ponuke účtu.",
+  "workspace.setup.personal.saveFailed":
+    "Účet je pripravený. Jazyk rozhrania sa nepodarilo uložiť. Skúste to znova alebo ho zmeňte neskôr v ponuke účtu.",
   "workspace.setup.administrator.wayIn": "Účet {email} je vytvorený. Na dokončenie vyberte spôsob prihlásenia.",
   "workspace.sso.companySso": "Prihlásiť sa cez firemné SSO",
   "workspace.sso.noneForDomain": "Pre túto doménu nie je nastavený poskytovateľ jednotného prihlásenia.",
@@ -3008,7 +3101,8 @@ export default {
   "workspace.templates.organizationEmpty": "Pre tento produkt ešte neboli zverejnené šablóny organizácie.",
   "workspace.creationDisabled": "Vaša organizácia vypla vytváranie nových súborov.",
   "workspace.import.stepUpload": "Vybrať archív exportu alebo súbory",
-  "workspace.import.lead": "Importujte súbory, kalendáre (.ics) a kontakty (.vcf, .csv, .xlsx) zo služieb Google Takeout, Feishu, DingTalk alebo ľubovoľného priečinka. Pred zaradením do frontu sa vždy spustí skúšobný import s ukážkou.",
+  "workspace.import.lead":
+    "Importujte súbory, kalendáre (.ics) a kontakty (.vcf, .csv, .xlsx) zo služieb Google Takeout, Feishu, DingTalk alebo ľubovoľného priečinka. Pred zaradením do frontu sa vždy spustí skúšobný import s ukážkou.",
   "workspace.import.sourceLabel": "Zdrojový formát",
   "workspace.import.source.auto": "Zistiť automaticky",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3022,7 +3116,8 @@ export default {
   "workspace.import.filePickerLabel": "Archív exportu (.zip) alebo súbory",
   "workspace.import.selectedSummary": "Vybrané súbory: {count} ({size})",
   "workspace.import.convertOffice": "Previesť súbory Office (.docx, .xlsx, .pptx) pre vstavané editory",
-  "workspace.import.chatExcludedNote": "Súbory histórie četu sa nikdy neimportujú a v ukážke skúšobného importu budú označené ako preskočené.",
+  "workspace.import.chatExcludedNote":
+    "Súbory histórie četu sa nikdy neimportujú a v ukážke skúšobného importu budú označené ako preskočené.",
   "workspace.import.pickFilesFirst": "Pred spustením skúšobného importu vyberte archív .zip alebo aspoň jeden súbor.",
   "workspace.import.archiveTooLarge": "Vybratý archív .zip prekračuje maximálnu veľkosť {limit}.",
   "workspace.import.fileTooLarge": "Súbor „{name}“ prekračuje maximálnu veľkosť jedného súboru {limit}.",
@@ -3031,7 +3126,8 @@ export default {
   "workspace.import.runPreview": "Spustiť skúšobný import s ukážkou",
   "workspace.import.previewing": "Kontroluje sa archív…",
   "workspace.import.reset": "Začať odznova",
-  "workspace.import.previewReadyNotice": "Ukážka skúšobného importu je pripravená. Zatiaľ sa neuložili žiadne súbory, udalosti ani kontakty.",
+  "workspace.import.previewReadyNotice":
+    "Ukážka skúšobného importu je pripravená. Zatiaľ sa neuložili žiadne súbory, udalosti ani kontakty.",
   "workspace.import.startedNotice": "Import bol zaradený do frontu na spracovanie na pozadí.",
   "workspace.import.cancelledNotice": "Import bol zrušený.",
   "workspace.import.previewReportSection": "Ukážka a správa o importe",
@@ -3054,7 +3150,8 @@ export default {
   "workspace.import.itemStatus.skipped": "Preskočené",
   "workspace.import.statSucceeded": "Úspešné",
   "workspace.import.itemStatus.succeeded": "Úspešné",
-  "workspace.import.quotaExceededFallback": "Jeden alebo viac súborov v tomto archíve by spôsobilo prekročenie kvóty úložiska.",
+  "workspace.import.quotaExceededFallback":
+    "Jeden alebo viac súborov v tomto archíve by spôsobilo prekročenie kvóty úložiska.",
   "workspace.import.startQueuedImport": "Spustiť import vo fronte",
   "workspace.import.cancelPreview": "Zrušiť ukážku",
   "workspace.import.cancelJob": "Zrušiť import",
@@ -3121,7 +3218,8 @@ export default {
   "workspace.attention.canUndoHint": "Túto akciu môžete vrátiť späť v potvrdzovacom hlásení.",
   "workspace.attention.provenanceInitiation": "Spôsob spustenia: {initiation}",
   "workspace.attention.contentTriggeredBadge": "Spustené obsahom",
-  "workspace.attention.outsideOrgWarning": "Spustené obsahom mimo vašej organizácie. Pred potvrdením všetko dôkladne skontrolujte.",
+  "workspace.attention.outsideOrgWarning":
+    "Spustené obsahom mimo vašej organizácie. Pred potvrdením všetko dôkladne skontrolujte.",
   "workspace.attention.askChanges": "Požiadať o zmeny",
   "workspace.attention.askChangesPlaceholder": "Opíšte požadované zmeny…",
   "workspace.attention.sendChanges": "Odoslať poznámku k úpravám",
@@ -3144,13 +3242,17 @@ export default {
   "workspace.attention.snoozed": "Pripomenutie bolo odložené.",
   "workspace.attention.dismissed": "Položka bola zavretá.",
   "workspace.emergencyStop.active": "Núdzové zastavenie je aktívne",
-  "workspace.emergencyStop.detail": "Všetky proaktívne spustenia agentov a automatické akcie AIOps sú pozastavené, kým správca nezruší núdzové zastavenie.",
+  "workspace.emergencyStop.detail":
+    "Všetky proaktívne spustenia agentov a automatické akcie AIOps sú pozastavené, kým správca nezruší núdzové zastavenie.",
   "workspace.aiDisclosure.activeText": "Text vygenerovaný AI",
-  "workspace.aiDisclosure.activeTextMeans": "Obsahuje text napísaný AI. Po úprave táto značka zmizne, ale informácia o pôvode zostane v histórii.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "Obsahuje text napísaný AI. Po úprave táto značka zmizne, ale informácia o pôvode zostane v histórii.",
   "workspace.aiDisclosure.editedHistory": "S pomocou AI (upravené)",
-  "workspace.aiDisclosure.editedHistoryMeans": "Dokument pôvodne obsahoval text vygenerovaný AI, ktorý neskôr upravil človek. Informácia o pôvode zostáva v histórii a exportoch.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "Dokument pôvodne obsahoval text vygenerovaný AI, ktorý neskôr upravil človek. Informácia o pôvode zostáva v histórii a exportoch.",
   "workspace.aiDisclosure.containsAi": "Obsahuje obsah vygenerovaný AI",
-  "workspace.aiDisclosure.containsAiMeans": "Dokument obsahuje vložené médiá vygenerované AI s metadátami o pôvode podľa C2PA / GB 45438.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "Dokument obsahuje vložené médiá vygenerované AI s metadátami o pôvode podľa C2PA / GB 45438.",
   "workspace.feedback.controlsLabel": "Ohodnotiť tento výstup AI",
   "workspace.feedback.good": "Dobré",
   "workspace.feedback.bad": "Zlé",
@@ -3186,7 +3288,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "Zhrnúť tento súbor",
   "workspace.resourceCard.restricted": "Nemáte prístup",
   "workspace.parts.refusedTitle": "Tento súbor obsahuje chránené časti",
-  "workspace.parts.refused": "Kopírovaním alebo stiahnutím by sa zrušila ochrana častí, ktoré nemôžete meniť. Požiadajte o prístup k nim alebo sa obráťte na niekoho, kto ho má.",
+  "workspace.parts.refused":
+    "Kopírovaním alebo stiahnutím by sa zrušila ochrana častí, ktoré nemôžete meniť. Požiadajte o prístup k nim alebo sa obráťte na niekoho, kto ho má.",
   "workspace.parts.list": "Chránené časti, ktoré nemôžete meniť",
   "workspace.parts.unnamed": "Chránená časť bez názvu",
   "workspace.parts.ask": "Požiadať o prístup",
@@ -3223,7 +3326,8 @@ export default {
   "workspace.productFeedback.menuEntry": "Odoslať spätnú väzbu",
   "workspace.productFeedback.title": "Odoslať spätnú väzbu",
   "workspace.productFeedback.submit": "Odoslať spätnú väzbu",
-  "workspace.productFeedback.lead": "Nahláste chybu, pridajte poznámku k používaniu alebo návrh. Osobné údaje sa odošlú len vtedy, ak sa rozhodnete pripojiť svoje meno.",
+  "workspace.productFeedback.lead":
+    "Nahláste chybu, pridajte poznámku k používaniu alebo návrh. Osobné údaje sa odošlú len vtedy, ak sa rozhodnete pripojiť svoje meno.",
   "workspace.productFeedback.category": "Kategória",
   "workspace.productFeedback.category.bug": "Hlásenie chyby",
   "workspace.productFeedback.category.suggestion": "Návrh",
@@ -3248,87 +3352,130 @@ export default {
   "workspace.productFeedback.privacyScreenshotOff": "Nepriložená",
   "workspace.productFeedback.privacyDisplay": "Kontext zobrazenia",
   "workspace.productFeedback.privacyPersonalData": "Osobné údaje",
-  "workspace.productFeedback.privacyPersonalNone": "Žiadne, anonymne (bez ID používateľa, e-mailu, mena či údajov relácie)",
-  "workspace.productFeedback.privacyPersonalOptIn": "Vaše ID používateľa a zobrazované meno v pracovnom priestore (so súhlasom)",
+  "workspace.productFeedback.privacyPersonalNone":
+    "Žiadne, anonymne (bez ID používateľa, e-mailu, mena či údajov relácie)",
+  "workspace.productFeedback.privacyPersonalOptIn":
+    "Vaše ID používateľa a zobrazované meno v pracovnom priestore (so súhlasom)",
   "workspace.productFeedback.sending": "Odosiela sa…",
   "workspace.productFeedback.sentTitle": "Spätná väzba bola odoslaná",
   "workspace.productFeedback.sentLead": "Vaše hlásenie bolo zaznamenané so štítkom „feedback“.",
   "workspace.productFeedback.sentAnonymous": "Odoslané anonymne bez osobných údajov.",
-  "workspace.productFeedback.sentWithReporter": "Pripojili sme vaše meno, aby vás mohli kontaktovať správcovia pracovného priestoru.",
+  "workspace.productFeedback.sentWithReporter":
+    "Pripojili sme vaše meno, aby vás mohli kontaktovať správcovia pracovného priestoru.",
   "workspace.help.title": "Centrum pomoci",
   "workspace.help.gettingStartedMenu": "Úvodná príručka",
   "workspace.help.heroTitle": "Ako funguje Open Workspace",
-  "workspace.help.heroLead": "Preskúmajte projekty, svojho tajomníka, čakajúce zmeny, položky vyžadujúce pozornosť, toky a balíky funkcií. Kontrolné zoznamy vám pomôžu začať alebo nastaviť pracovný priestor.",
-  "workspace.help.modelFreeNote": "Režim bez modelu je aktívny. Všetky základné funkcie spolupráce, rozhodovania, tokov a exportu fungujú bez pripojenia modelu AI.",
+  "workspace.help.heroLead":
+    "Preskúmajte projekty, svojho tajomníka, čakajúce zmeny, položky vyžadujúce pozornosť, toky a balíky funkcií. Kontrolné zoznamy vám pomôžu začať alebo nastaviť pracovný priestor.",
+  "workspace.help.modelFreeNote":
+    "Režim bez modelu je aktívny. Všetky základné funkcie spolupráce, rozhodovania, tokov a exportu fungujú bez pripojenia modelu AI.",
   "workspace.help.searchPlaceholder": "Hľadať pojmy, príručky alebo funkcie…",
   "workspace.help.filterLabel": "Filtrovať príručky podľa cieľovej skupiny",
   "workspace.help.filter.admin": "Správcovia",
   "workspace.help.audience.admin": "Správcovia",
   "workspace.help.conceptsHeading": "Základné pojmy",
-  "workspace.help.conceptsLead": "Začnite šiestimi základnými prvkami, ktoré prepájajú každodennú prácu s trvalými rozhodnutiami organizácie.",
-  "workspace.help.noResults": "Nenašli sa žiadne príručky pre „{query}“. Skúste Projekty, Pozornosť, Toky alebo Balíky funkcií.",
+  "workspace.help.conceptsLead":
+    "Začnite šiestimi základnými prvkami, ktoré prepájajú každodennú prácu s trvalými rozhodnutiami organizácie.",
+  "workspace.help.noResults":
+    "Nenašli sa žiadne príručky pre „{query}“. Skúste Projekty, Pozornosť, Toky alebo Balíky funkcií.",
   "workspace.help.open": "Otvoriť",
-  "workspace.help.concept.projects.summary": "Zhromaždite podklady, koordinujte sa s kolegami, sledujte schvaľovanie a pripravte hodnotenie.",
-  "workspace.help.concept.projects.bullet.0": "Pri vytváraní projektu vyberte archivovaný projekt, aby ste zobrazili kontrolný zoznam prípravy.",
-  "workspace.help.concept.projects.bullet.1": "Vyberte verziu súboru alebo pridajte konverzáciu zo zdrojovej aplikácie. Prístup sa riadi pôvodnými povoleniami.",
-  "workspace.help.concept.projects.keywords": "projekt súbor verzia správa schválenie pracovný postup kalendár hodnotenie",
+  "workspace.help.concept.projects.summary":
+    "Zhromaždite podklady, koordinujte sa s kolegami, sledujte schvaľovanie a pripravte hodnotenie.",
+  "workspace.help.concept.projects.bullet.0":
+    "Pri vytváraní projektu vyberte archivovaný projekt, aby ste zobrazili kontrolný zoznam prípravy.",
+  "workspace.help.concept.projects.bullet.1":
+    "Vyberte verziu súboru alebo pridajte konverzáciu zo zdrojovej aplikácie. Prístup sa riadi pôvodnými povoleniami.",
+  "workspace.help.concept.projects.keywords":
+    "projekt súbor verzia správa schválenie pracovný postup kalendár hodnotenie",
   "workspace.help.concept.projects.action": "Otvoriť projekty",
   "workspace.help.concept.secretary.title": "Váš tajomník a označenie použitia AI",
-  "workspace.help.concept.secretary.summary": "Keď organizácia pripojí model AI, osobný tajomník vám pomôže pripraviť prehľady a koncepty s jasným označením použitia AI a nenápadnou možnosťou spätnej väzby.",
-  "workspace.help.concept.secretary.bullet.0": "Pasáže vytvorené AI majú viditeľné označenie aj údaje o pôvode, takže kolegovia vždy vedia, čo napísala AI.",
-  "workspace.help.concept.secretary.bullet.1": "Nemáte nastavený model? Open Workspace funguje úplne bez modelu a bez rušivých oznámení o AI.",
-  "workspace.help.concept.secretary.keywords": "tajomník Copilot agent AI označenie značky nenápadná spätná väzba bez modelu",
+  "workspace.help.concept.secretary.summary":
+    "Keď organizácia pripojí model AI, osobný tajomník vám pomôže pripraviť prehľady a koncepty s jasným označením použitia AI a nenápadnou možnosťou spätnej väzby.",
+  "workspace.help.concept.secretary.bullet.0":
+    "Pasáže vytvorené AI majú viditeľné označenie aj údaje o pôvode, takže kolegovia vždy vedia, čo napísala AI.",
+  "workspace.help.concept.secretary.bullet.1":
+    "Nemáte nastavený model? Open Workspace funguje úplne bez modelu a bez rušivých oznámení o AI.",
+  "workspace.help.concept.secretary.keywords":
+    "tajomník Copilot agent AI označenie značky nenápadná spätná väzba bez modelu",
   "workspace.help.concept.secretary.action": "Otvoriť asistenta",
   "workspace.help.concept.pendingChanges.title": "Čakajúce zmeny a schválenia",
-  "workspace.help.concept.pendingChanges.summary": "Agenti navrhujú úpravy a akcie pred zmenou zdieľaných dokumentov alebo externých systémov, aby si ľudia zachovali kontrolu.",
-  "workspace.help.concept.pendingChanges.bullet.0": "Pred potvrdením alebo žiadosťou o úpravy skontrolujte presné rozdiely a pôvod.",
-  "workspace.help.concept.pendingChanges.bullet.1": "Formálne schvaľovanie sa riadi rolami, pravidlami delegovania a oddelením povinností v organizácii.",
-  "workspace.help.concept.pendingChanges.keywords": "čakajúce zmeny schválenia návrh kontrola potvrdenie pracovný strom agent",
+  "workspace.help.concept.pendingChanges.summary":
+    "Agenti navrhujú úpravy a akcie pred zmenou zdieľaných dokumentov alebo externých systémov, aby si ľudia zachovali kontrolu.",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "Pred potvrdením alebo žiadosťou o úpravy skontrolujte presné rozdiely a pôvod.",
+  "workspace.help.concept.pendingChanges.bullet.1":
+    "Formálne schvaľovanie sa riadi rolami, pravidlami delegovania a oddelením povinností v organizácii.",
+  "workspace.help.concept.pendingChanges.keywords":
+    "čakajúce zmeny schválenia návrh kontrola potvrdenie pracovný strom agent",
   "workspace.help.concept.pendingChanges.action": "Otvoriť schválenia",
   "workspace.help.concept.attention.title": "Pozornosť a denný prehľad",
-  "workspace.help.concept.attention.summary": "Triedenie podľa priority zvýrazní naliehavé rozhodnutia a zoskupí bežné aktualizácie, aby vás nerušili.",
-  "workspace.help.concept.attention.bullet.0": "Položky sa triedia na P0 (ihneď), P1 (v ten deň) alebo P2 (súhrnný prehľad). Podporované sú aj hodiny pokoja.",
-  "workspace.help.concept.attention.bullet.1": "Nastavte zástupcov a postupy eskalácie, aby naliehavé položky nečakali počas vašej neprítomnosti.",
-  "workspace.help.concept.attention.keywords": "pozornosť denný prehľad upozornenia P0 P1 P2 hodiny pokoja zástupca eskalácia",
+  "workspace.help.concept.attention.summary":
+    "Triedenie podľa priority zvýrazní naliehavé rozhodnutia a zoskupí bežné aktualizácie, aby vás nerušili.",
+  "workspace.help.concept.attention.bullet.0":
+    "Položky sa triedia na P0 (ihneď), P1 (v ten deň) alebo P2 (súhrnný prehľad). Podporované sú aj hodiny pokoja.",
+  "workspace.help.concept.attention.bullet.1":
+    "Nastavte zástupcov a postupy eskalácie, aby naliehavé položky nečakali počas vašej neprítomnosti.",
+  "workspace.help.concept.attention.keywords":
+    "pozornosť denný prehľad upozornenia P0 P1 P2 hodiny pokoja zástupca eskalácia",
   "workspace.help.concept.attention.action": "Otvoriť predvoľby",
   "workspace.help.concept.flows.title": "Toky a externé pripojenia",
-  "workspace.help.concept.flows.summary": "Pripojte CRM, ERP a externé nástroje cez trvalé toky s kontrolou stavu každého pripojenia, ochrannými ističmi a otvorenými štandardmi procesov.",
-  "workspace.help.concept.flows.bullet.0": "Prijímajte webhooky CloudEvents 1.0, bezpečne zapisujte výsledky späť a sledujte jednu stopu naprieč systémami.",
-  "workspace.help.concept.flows.bullet.1": "Exportujte úplné stopy procesov vo formáte OCEL 2.0 JSON alebo SQLite bez potreby modelu AI.",
-  "workspace.help.concept.flows.keywords": "toky automatizácia externé pripojenia webhook stav istič OCEL CloudEvents stopa",
+  "workspace.help.concept.flows.summary":
+    "Pripojte CRM, ERP a externé nástroje cez trvalé toky s kontrolou stavu každého pripojenia, ochrannými ističmi a otvorenými štandardmi procesov.",
+  "workspace.help.concept.flows.bullet.0":
+    "Prijímajte webhooky CloudEvents 1.0, bezpečne zapisujte výsledky späť a sledujte jednu stopu naprieč systémami.",
+  "workspace.help.concept.flows.bullet.1":
+    "Exportujte úplné stopy procesov vo formáte OCEL 2.0 JSON alebo SQLite bez potreby modelu AI.",
+  "workspace.help.concept.flows.keywords":
+    "toky automatizácia externé pripojenia webhook stav istič OCEL CloudEvents stopa",
   "workspace.help.concept.flows.action": "Otvoriť toky",
   "workspace.help.concept.featureSuites.title": "Balíky funkcií a pravidlá",
-  "workspace.help.concept.featureSuites.summary": "Začnite s jednoduchým priestorom na každodennú prácu. Keď bude tím pripravený, zapnite pokročilé riadenie, platné pravidlá, prevádzku AI alebo získavanie dôkazov.",
-  "workspace.help.concept.featureSuites.bullet.0": "Všetkých 8 štandardných balíkov spravujete v časti Správa › Účet › Balíky funkcií. Závislosti sa kontrolujú automaticky.",
-  "workspace.help.concept.featureSuites.bullet.1": "Balíky vyžadujúce model AI sú automaticky skryté, kým sa nepovolí pripojenie k modelu.",
+  "workspace.help.concept.featureSuites.summary":
+    "Začnite s jednoduchým priestorom na každodennú prácu. Keď bude tím pripravený, zapnite pokročilé riadenie, platné pravidlá, prevádzku AI alebo získavanie dôkazov.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "Všetkých 8 štandardných balíkov spravujete v časti Správa › Účet › Balíky funkcií. Závislosti sa kontrolujú automaticky.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "Balíky vyžadujúce model AI sú automaticky skryté, kým sa nepovolí pripojenie k modelu.",
   "workspace.help.concept.featureSuites.keywords": "balíky funkcií pravidlá riadenie správa postupné zapínanie model",
   "workspace.help.concept.featureSuites.action": "Otvoriť balíky funkcií",
   "workspace.help.guidesHeading": "Úvodné kontrolné zoznamy",
-  "workspace.help.guidesLead": "Interaktívne príručky krok za krokom sa ukladajú v tomto prehliadači. Prácu vám nenarušia vyskakovacie okná.",
+  "workspace.help.guidesLead":
+    "Interaktívne príručky krok za krokom sa ukladajú v tomto prehliadači. Prácu vám nenarušia vyskakovacie okná.",
   "workspace.help.memberGuide.title": "Prvé prihlásenie (členovia)",
   "workspace.help.memberGuide.lead": "Päť rýchlych krokov na zoznámenie sa s Open Workspace.",
   "workspace.help.memberGuide.step.drive.title": "Spoznať Disk a Office",
-  "workspace.help.memberGuide.step.drive.desc": "Otvorte Moje súbory alebo zdieľaný disk a vytvorte dokument, tabuľku, snímku alebo inteligentnú tabuľku.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "Otvorte Moje súbory alebo zdieľaný disk a vytvorte dokument, tabuľku, snímku alebo inteligentnú tabuľku.",
   "workspace.help.memberGuide.step.attention.title": "Skontrolovať položky v časti Pozornosť a hodiny pokoja",
-  "workspace.help.memberGuide.step.attention.desc": "Skontrolujte predvoľby upozornení, aby ste dostávali výstrahy P0 a bežné položky vás nerušili.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "Skontrolujte predvoľby upozornení, aby ste dostávali výstrahy P0 a bežné položky vás nerušili.",
   "workspace.help.memberGuide.step.decision.title": "Pridať správu do projektu",
-  "workspace.help.memberGuide.step.decision.desc": "Nájdite projekt, ktorý môžete upravovať. V čete alebo pošte otvorte ponuku správy a vyberte Pridať do projektu.",
+  "workspace.help.memberGuide.step.decision.desc":
+    "Nájdite projekt, ktorý môžete upravovať. V čete alebo pošte otvorte ponuku správy a vyberte Pridať do projektu.",
   "workspace.help.memberGuide.step.personalize.title": "Prispôsobiť jazyk a úvodnú stránku",
-  "workspace.help.memberGuide.step.personalize.desc": "Vyberte jazyk rozhrania a stránku, ktorá sa otvorí ako prvá po prihlásení.",
+  "workspace.help.memberGuide.step.personalize.desc":
+    "Vyberte jazyk rozhrania a stránku, ktorá sa otvorí ako prvá po prihlásení.",
   "workspace.help.memberGuide.step.feedback.title": "Vyskúšať možnosť „Odoslať spätnú väzbu“",
-  "workspace.help.memberGuide.step.feedback.desc": "V ponuke účtu môžete kedykoľvek nahlásiť problém alebo poslať návrh. Môžete priložiť aj snímky obrazovky so zakrytými citlivými údajmi.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "V ponuke účtu môžete kedykoľvek nahlásiť problém alebo poslať návrh. Môžete priložiť aj snímky obrazovky so zakrytými citlivými údajmi.",
   "workspace.help.adminGuide.title": "Príručka úvodného nastavenia pre správcov",
   "workspace.help.adminGuide.lead": "Päť míľnikov na začatie štvortýždňovej skúšobnej prevádzky v tíme.",
   "workspace.help.adminGuide.step.suites.title": "Skontrolovať balíky funkcií",
-  "workspace.help.adminGuide.step.suites.desc": "Skontrolujte nastavenia v časti Správa › Účet › Balíky funkcií. Rozšírené balíky nechajte vypnuté, kým ich tímy nebudú potrebovať.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "Skontrolujte nastavenia v časti Správa › Účet › Balíky funkcií. Rozšírené balíky nechajte vypnuté, kým ich tímy nebudú potrebovať.",
   "workspace.help.adminGuide.step.models.title": "Pripojiť model AI (voliteľné)",
-  "workspace.help.adminGuide.step.models.desc": "Ak chcete, pridajte pripojenie k modelu. Celú skúšobnú prevádzku môžete absolvovať aj bez modelu a bez nastavovania AI.",
+  "workspace.help.adminGuide.step.models.desc":
+    "Ak chcete, pridajte pripojenie k modelu. Celú skúšobnú prevádzku môžete absolvovať aj bez modelu a bez nastavovania AI.",
   "workspace.help.adminGuide.step.people.title": "Pozvať ľudí a usporiadať oddelenia",
-  "workspace.help.adminGuide.step.people.desc": "Pridajte členov tímu, nastavte oddelenia a skontrolujte delegované roly správcu.",
-  "workspace.help.adminGuide.step.connections.title": "Pripojiť externé služby a nastaviť súbežné používanie kalendárov",
-  "workspace.help.adminGuide.step.connections.desc": "Pre existujúce nástroje nastavte webhooky, aplikácie MCP alebo súbežné používanie externých kalendárov.",
-  "workspace.help.adminGuide.step.trial.title": "Spustiť skúšobnú prevádzku pre tím a prejsť kontrolný zoznam rýchleho spustenia",
-  "workspace.help.adminGuide.step.trial.desc": "Otvorte kontrolný zoznam rýchleho spustenia pracovného priestoru a dokončite zvyšné kroky nastavenia.",
+  "workspace.help.adminGuide.step.people.desc":
+    "Pridajte členov tímu, nastavte oddelenia a skontrolujte delegované roly správcu.",
+  "workspace.help.adminGuide.step.connections.title":
+    "Pripojiť externé služby a nastaviť súbežné používanie kalendárov",
+  "workspace.help.adminGuide.step.connections.desc":
+    "Pre existujúce nástroje nastavte webhooky, aplikácie MCP alebo súbežné používanie externých kalendárov.",
+  "workspace.help.adminGuide.step.trial.title":
+    "Spustiť skúšobnú prevádzku pre tím a prejsť kontrolný zoznam rýchleho spustenia",
+  "workspace.help.adminGuide.step.trial.desc":
+    "Otvorte kontrolný zoznam rýchleho spustenia pracovného priestoru a dokončite zvyšné kroky nastavenia.",
   "workspace.annotator.title": "Upraviť obrázok",
   "workspace.annotator.tools": "Nástroje",
   "workspace.annotator.tool.crop": "Orezať",
@@ -3337,12 +3484,14 @@ export default {
   "workspace.annotator.tool.pen": "Pero",
   "workspace.annotator.tool.text": "Text",
   "workspace.annotator.tool.mosaic": "Mozaika",
-  "workspace.annotator.hint.crop": "Potiahnutím po obrázku ponecháte iba vybratú časť. Jedným kliknutím ponecháte celý obrázok.",
+  "workspace.annotator.hint.crop":
+    "Potiahnutím po obrázku ponecháte iba vybratú časť. Jedným kliknutím ponecháte celý obrázok.",
   "workspace.annotator.hint.rectangle": "Potiahnutím nakreslíte obdĺžnik.",
   "workspace.annotator.hint.arrow": "Potiahnite od začiatku šípky po miesto, na ktoré má ukazovať.",
   "workspace.annotator.hint.pen": "Potiahnutím kreslite.",
   "workspace.annotator.hint.text": "Kliknite na miesto pre text, napíšte ho a stlačte Enter.",
-  "workspace.annotator.hint.mosaic": "Potiahnite cez obsah, ktorý má byť nečitateľný. Z obrázka ho už nebude možné obnoviť.",
+  "workspace.annotator.hint.mosaic":
+    "Potiahnite cez obsah, ktorý má byť nečitateľný. Z obrázka ho už nebude možné obnoviť.",
   "workspace.annotator.color": "Farba",
   "workspace.annotator.color.red": "Červená",
   "workspace.annotator.color.yellow": "Žltá",
@@ -3366,8 +3515,10 @@ export default {
   "workspace.picker.left": "Možno pridať ešte: {count, number}",
   "workspace.picker.protected": "Chránené: otvorte v schválenom prehliadači",
   "workspace.picker.already": "Už pridané",
-  "workspace.picker.limitReached": "Môžete pridať najviac {limit, plural, one {# súbor} few {# súbory} other {# súborov}}",
-  "workspace.picker.notUploaded": "Môžete pridať najviac {limit, plural, one {# súbor} few {# súbory} other {# súborov}}. {count, plural, one {# súbor sa nenahral.} few {# súbory sa nenahrali.} other {# súborov sa nenahralo.}}",
+  "workspace.picker.limitReached":
+    "Môžete pridať najviac {limit, plural, one {# súbor} few {# súbory} other {# súborov}}",
+  "workspace.picker.notUploaded":
+    "Môžete pridať najviac {limit, plural, one {# súbor} few {# súbory} other {# súborov}}. {count, plural, one {# súbor sa nenahral.} few {# súbory sa nenahrali.} other {# súborov sa nenahralo.}}",
   "workspace.picker.oneOnly": "Môžete pridať jeden súbor. Nahral sa iba prvý.",
   "workspace.picker.dropHere": "Presuňte súbor sem",
   "workspace.picker.browse": "Prehľadávať",
@@ -3406,7 +3557,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "Smaragdová",
   "workspace.appearance.palette.slack.plum": "Slivková",
   "workspace.appearance.paletteLocked": "Uzamknuté",
-  "workspace.interface.packChanged": "Organizácia zmenila rozhranie na {pack}. Keď budete chcieť použiť nové rozloženie, znova načítajte stránku.",
+  "workspace.interface.packChanged":
+    "Organizácia zmenila rozhranie na {pack}. Keď budete chcieť použiť nové rozloženie, znova načítajte stránku.",
   "workspace.interface.reloadNow": "Znova načítať",
   "workspace.interface.toggleRail": "Zobraziť alebo skryť navigačný panel",
   "workspace.interface.workspaceNav": "Navigácia pracovného priestoru",
@@ -3449,7 +3601,8 @@ export default {
   "workspace.send.permission": "Čo môžu robiť",
   "workspace.send.reply": "Iba odpovedať",
   "workspace.send.restricted": "Odpovedať môže iba zverejnené publikum. Prístup k odpovediam sa nepridá.",
-  "workspace.send.unpublished": "Ak chcete odoslať odkaz na vyplnenie, najskôr formulár zverejnite a zapnite prijímanie odpovedí.",
+  "workspace.send.unpublished":
+    "Ak chcete odoslať odkaz na vyplnenie, najskôr formulár zverejnite a zapnite prijímanie odpovedí.",
   "workspace.send.follow": "Prístup sa riadi členstvom v čete. Vyššie oprávnenia zostávajú zachované.",
   "workspace.send.submit": "Odoslať",
   "workspace.send.success": "Odoslané príjemcovi {name}",
@@ -3468,13 +3621,16 @@ export default {
   "workspace.send.sameHint": "Odoslať kartu súboru bez udelenia prístupu.",
   "workspace.send.commentHint": "Čítanie a komentovanie bez úpravy obsahu.",
   "workspace.send.many": "{count, plural, one {# príjemca} few {# príjemcovia} many {# príjemcov} other {# príjemcov}}",
-  "workspace.send.sentCount": "Odoslané {count, plural, one {# príjemcovi} few {# príjemcom} many {# príjemcom} other {# príjemcom}}.",
+  "workspace.send.sentCount":
+    "Odoslané {count, plural, one {# príjemcovi} few {# príjemcom} many {# príjemcom} other {# príjemcom}}.",
   "workspace.send.partial": "Odoslané pre {count}. Opakujte pokus iba pre zostávajúcich príjemcov.",
   "workspace.send.remove": "Odstrániť {name}",
   "workspace.send.viewHint": "Otvorenie a čítanie súboru.",
   "workspace.send.editHint": "Úprava obsahu tohto súboru.",
-  "workspace.send.manageBase": "Tieto povolenia zahŕňajú celú tabuľku odpovedí. Kto môže odpovedať, nastavíte v časti Zverejniť.",
-  "workspace.send.directGrant": "Týmto sa zmení iba prístup. Na odoslanie správy alebo napísanie konceptu e-mailu použite možnosti zdieľania.",
+  "workspace.send.manageBase":
+    "Tieto povolenia zahŕňajú celú tabuľku odpovedí. Kto môže odpovedať, nastavíte v časti Zverejniť.",
+  "workspace.send.directGrant":
+    "Týmto sa zmení iba prístup. Na odoslanie správy alebo napísanie konceptu e-mailu použite možnosti zdieľania.",
   "workspace.send.chat": "Odoslať do četu",
   "workspace.send.email": "Odoslať e-mailom",
   "workspace.send.options": "Možnosti zdieľania",
@@ -3482,7 +3638,8 @@ export default {
   "workspace.public.enabled": "Aktívny",
   "workspace.public.stopped": "Neaktívny",
   "workspace.public.title": "Verejný odkaz · Iba na čítanie",
-  "workspace.public.explain": "Ktokoľvek s odkazom si môže prečítať viditeľný text bez prihlásenia. Uloženie novej revízie odkaz zneplatní. Pred zavretím ho skopírujte.",
+  "workspace.public.explain":
+    "Ktokoľvek s odkazom si môže prečítať viditeľný text bez prihlásenia. Uloženie novej revízie odkaz zneplatní. Pred zavretím ho skopírujte.",
   "workspace.public.disabled": "Vaša organizácia zakázala verejné odkazy.",
   "workspace.public.active": "Platnosť vyprší {date}",
   "workspace.public.inactive": "Neaktívny · {date}",
@@ -3501,8 +3658,10 @@ export default {
   "workspace.share.directoryHint": "Hľadať podľa mena, e-mailu, skupiny, oddelenia alebo roly v organizácii",
   "workspace.share.parts": "Spravovať chránené časti",
   "workspace.share.ask": "Opýtať sa Copilot na prístup",
-  "workspace.share.helpText": "„Editori a vyššie roly“ zahŕňajú editorov a správcov. Kopírovanie obsahu sa týka vybratého textu alebo buniek. Sťahovanie, export, tlač a vytváranie kópie sa vzťahujú na celý súbor. Pozývanie ľudí nezahŕňa správu týchto nastavení.",
-  "workspace.share.askPrompt": "@sharing-permissions Skontroluj prístup k tomuto súboru. Kto môže kopírovať obsah, sťahovať súbor alebo pozývať ľudí? Vysvetli prípadné obmedzenia. Zmeny iba navrhni; prístup nemeň ani nič neodosielaj.",
+  "workspace.share.helpText":
+    "„Editori a vyššie roly“ zahŕňajú editorov a správcov. Kopírovanie obsahu sa týka vybratého textu alebo buniek. Sťahovanie, export, tlač a vytváranie kópie sa vzťahujú na celý súbor. Pozývanie ľudí nezahŕňa správu týchto nastavení.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions Skontroluj prístup k tomuto súboru. Kto môže kopírovať obsah, sťahovať súbor alebo pozývať ľudí? Vysvetli prípadné obmedzenia. Zmeny iba navrhni; prístup nemeň ani nič neodosielaj.",
   "workspace.share.collaboration": "Zdieľanie a viditeľnosť",
   "workspace.share.settingsHint": "Vyberte minimálnu rolu pre jednotlivé akcie. Zmeny nadobudnú účinnosť okamžite.",
   "workspace.share.setting.collaborators_invite": "Kto môže pozývať ďalších",
@@ -3514,7 +3673,8 @@ export default {
   "workspace.share.setting.duplicate": "Kto môže vytvárať kópie",
   "workspace.share.outputs": "Nastaviť limity pre jednotlivé akcie",
   "workspace.share.outputHint": "Každá akcia môže byť obmedzená prísnejšie než spoločný limit vyššie.",
-  "workspace.share.outputCount": "Ďalšie limity pre {count, plural, one {# akciu} few {# akcie} many {# akcie} other {# akcií}}",
+  "workspace.share.outputCount":
+    "Ďalšie limity pre {count, plural, one {# akciu} few {# akcie} many {# akcie} other {# akcií}}",
   "workspace.share.setting.take_out": "Kto môže sťahovať, exportovať, tlačiť alebo vytvárať kópie",
   "workspace.capability.drive.publiclink.get": "Skontrolovať verejný odkaz súboru",
   "workspace.capability.drive.publiclink.create": "Vytvoriť verejný odkaz na súbor",

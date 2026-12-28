@@ -57,13 +57,17 @@ async function launchMail(t: TestContext): Promise<string> {
     child.kill();
     await closed;
   });
-  const [line] = await once(createInterface({ input: child.stdout! }), "line") as [string];
+  const [line] = (await once(createInterface({ input: child.stdout! }), "line")) as [string];
   return /(http:\/\/\S+)/.exec(line)![1];
 }
 
 let pgServer: TestPostgres | undefined;
-before(async () => { pgServer = await startTestPostgres(); });
-after(async () => { await pgServer?.stop(); });
+before(async () => {
+  pgServer = await startTestPostgres();
+});
+after(async () => {
+  await pgServer?.stop();
+});
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: LK5 unread mark, private stars, inbox forward, add to Tasks, and personal quick reactions over HTTP and MCP`, async (t) => {
@@ -72,7 +76,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
       WORKSPACE_TESTING: "1",
       WORKSPACE_WORKER: "off",
       WORKSPACE_MODULES: "files,drive,organization,authorization,admin,mail,chat,todos,notifications",
-      ...(engine === "postgres" ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pgServer!.database() } : {}),
+      ...(engine === "postgres"
+        ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pgServer!.database() }
+        : {}),
     });
 
     const ada = await server.person("ada", "owner");
@@ -102,11 +108,24 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const direct = { conversation: dm.id };
     await ok("chat.message.send", { ...direct, text: "Private history" });
     await mcpOk("chat.preference.update", { ...direct, blocked: true }, grace);
-    assert.equal((await ok<{ may: { post: { allowed: boolean } } }>("chat.conversation.get", direct)).may.post.allowed, false);
-    const shared = await ok<ConversationView>("chat.conversation.create", { kind: "space", name: "Shared", people: [idOf("ada"), graceId] }, linus);
-    for (const user of [grace, linus]) await ok("chat.preference.update", { conversation: shared.id, notify: "all" }, user);
-    const post = await ok<{ id: string }>("chat.message.send", { conversation: shared.id, text: "Shared before leaving" }, ada);
-    const alerted = async (user: Headers) => (await ok<{ message: string }[]>("chat.notification.list", {}, user)).some(row => row.message === post.id);
+    assert.equal(
+      (await ok<{ may: { post: { allowed: boolean } } }>("chat.conversation.get", direct)).may.post.allowed,
+      false,
+    );
+    const shared = await ok<ConversationView>(
+      "chat.conversation.create",
+      { kind: "space", name: "Shared", people: [idOf("ada"), graceId] },
+      linus,
+    );
+    for (const user of [grace, linus])
+      await ok("chat.preference.update", { conversation: shared.id, notify: "all" }, user);
+    const post = await ok<{ id: string }>(
+      "chat.message.send",
+      { conversation: shared.id, text: "Shared before leaving" },
+      ada,
+    );
+    const alerted = async (user: Headers) =>
+      (await ok<{ message: string }[]>("chat.notification.list", {}, user)).some((row) => row.message === post.id);
     assert.equal(await alerted(grace), false);
     assert.equal(await alerted(linus), true);
     await ok("chat.conversation.leave", { conversation: shared.id }, ada);
@@ -114,7 +133,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(afterLeave.blockedSenders, [idOf("ada")]);
     assert.equal(afterLeave.memberCount, 2);
     await ok("chat.preference.update", { ...direct, blocked: false, hidden: true }, grace);
-    const visible = async () => (await mcpOk<ConversationView[]>("chat.conversation.list", {}, grace)).some(row => row.id === dm.id);
+    const visible = async () =>
+      (await mcpOk<ConversationView[]>("chat.conversation.list", {}, grace)).some((row) => row.id === dm.id);
     assert.equal(await visible(), false);
     await ok("chat.message.send", { ...direct, text: "Visible again" });
     assert.equal(await visible(), true);
@@ -124,37 +144,65 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await ok("chat.message.list", direct)).messages.length, 2);
 
     // Create a space with Ada (manager), Grace, and Linus.
-    const space = await ok<ConversationView>("chat.conversation.create", {
-      kind: "space",
-      name: "LK5 Toolbar Space",
-      people: [graceId, linusId],
-    }, ada);
+    const space = await ok<ConversationView>(
+      "chat.conversation.create",
+      {
+        kind: "space",
+        name: "LK5 Toolbar Space",
+        people: [graceId, linusId],
+      },
+      ada,
+    );
 
     // Create a Drive file and share with the space so we test file-card links in Forward to inbox.
-    const fileRes = await server.call("POST", routes.files, {
-      name: "Q4 Launch Plan",
-      kind: "doc",
-      parentId: null,
-    }, ada);
+    const fileRes = await server.call(
+      "POST",
+      routes.files,
+      {
+        name: "Q4 Launch Plan",
+        kind: "doc",
+        parentId: null,
+      },
+      ada,
+    );
     assert.equal(fileRes.status, 201, JSON.stringify(fileRes.body));
     const file = fileRes.body as { id: string; name: string };
-    await ok("drive.access.grant", { id: file.id, subject: { kind: "chat.conversation", id: space.id }, role: "viewer" }, ada);
+    await ok(
+      "drive.access.grant",
+      { id: file.id, subject: { kind: "chat.conversation", id: space.id }, role: "viewer" },
+      ada,
+    );
 
-    const m1 = await ok<ChatMessage>("chat.message.send", {
-      conversation: space.id,
-      text: "First milestone: review the launch plan before Friday.",
-      files: [file.id],
-    }, ada);
-    const longText = "Second milestone: " + "verify every checklist item across engineering, legal, and operations ".repeat(3) + "end-marker.";
-    const m2 = await ok<ChatMessage>("chat.message.send", {
-      conversation: space.id,
-      text: longText,
-    }, ada);
+    const m1 = await ok<ChatMessage>(
+      "chat.message.send",
+      {
+        conversation: space.id,
+        text: "First milestone: review the launch plan before Friday.",
+        files: [file.id],
+      },
+      ada,
+    );
+    const longText =
+      "Second milestone: " +
+      "verify every checklist item across engineering, legal, and operations ".repeat(3) +
+      "end-marker.";
+    const m2 = await ok<ChatMessage>(
+      "chat.message.send",
+      {
+        conversation: space.id,
+        text: longText,
+      },
+      ada,
+    );
 
     // -------------------------------------------------------------------------
     // 1. Personal recent quick reactions (CHAT-139)
     // -------------------------------------------------------------------------
-    const initialStatusAda = await ok<{ quickReactions: string[]; hasMailbox: boolean; hasTasks: boolean }>("chat.status.get", {}, ada);
+    const initialStatusAda = await ok<{ quickReactions: string[]; hasMailbox: boolean; hasTasks: boolean }>(
+      "chat.status.get",
+      {},
+      ada,
+    );
     assert.deepEqual(initialStatusAda.quickReactions, [...DEFAULT_QUICK_REACTIONS]);
     assert.equal(initialStatusAda.hasMailbox, false);
     assert.equal(initialStatusAda.hasTasks, true);
@@ -204,45 +252,83 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await ok<ConversationView>("chat.conversation.get", { conversation: space.id }, grace)).unread, 1);
 
     // Thread reply unread mark: Ada replies in thread under m1; Grace follows & reads, then marks reply unread.
-    const reply = await ok<ChatMessage>("chat.message.send", { conversation: space.id, thread: m1.id, text: "Thread follow-up" }, ada);
+    const reply = await ok<ChatMessage>(
+      "chat.message.send",
+      { conversation: space.id, thread: m1.id, text: "Thread follow-up" },
+      ada,
+    );
     await ok("chat.thread.follow", { conversation: space.id, thread: m1.id, following: true }, grace);
     await ok("chat.read.mark", { conversation: space.id, thread: m1.id }, grace);
-    assert.equal((await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, grace)).replies?.unread, 0);
+    assert.equal(
+      (await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, grace)).replies?.unread,
+      0,
+    );
 
     await ok("chat.unread.mark", { conversation: space.id, thread: m1.id, message: reply.id }, grace);
-    assert.equal((await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, grace)).replies?.unread, 1);
+    assert.equal(
+      (await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, grace)).replies?.unread,
+      1,
+    );
 
     // A single conversation-wide read clears both manually marked timelines.
     const all = { conversation: space.id, all: true };
     assert.equal((await mcpOk<{ moved: boolean }>("chat.read.mark", all, grace)).moved, true);
     assert.equal((await ok<ConversationView>("chat.conversation.get", { conversation: space.id }, grace)).unread, 0);
-    assert.equal((await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, grace)).replies?.unread, 0);
+    assert.equal(
+      (await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, grace)).replies?.unread,
+      0,
+    );
     assert.equal((await ok<{ moved: boolean }>("chat.read.mark", all, grace)).moved, false);
 
     // -------------------------------------------------------------------------
     // 3. Private starred messages (CHAT-142) — HTTP & MCP, privacy, pagination, access loss
     // -------------------------------------------------------------------------
-    const star1 = await ok<{ starred: boolean }>("chat.message.star", { conversation: space.id, message: m1.id }, grace);
+    const star1 = await ok<{ starred: boolean }>(
+      "chat.message.star",
+      { conversation: space.id, message: m1.id },
+      grace,
+    );
     assert.equal(star1.starred, true);
     // Slight tick so m2 has a strictly newer starredAt if wall clock is fast.
     await new Promise((r) => setTimeout(r, 5));
-    const star2 = await mcpOk<{ starred: boolean }>("chat.message.star", { conversation: space.id, message: m2.id }, grace);
+    const star2 = await mcpOk<{ starred: boolean }>(
+      "chat.message.star",
+      { conversation: space.id, message: m2.id },
+      grace,
+    );
     assert.equal(star2.starred, true);
 
     // Privacy: Grace sees starred=true; Ada does NOT.
-    assert.equal((await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, grace)).starred, true);
-    assert.equal((await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, ada)).starred, undefined);
+    assert.equal(
+      (await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, grace)).starred,
+      true,
+    );
+    assert.equal(
+      (await ok<ChatMessage>("chat.message.get", { conversation: space.id, message: m1.id }, ada)).starred,
+      undefined,
+    );
 
     const graceStarred = await ok<{ messages: StarredMessageView[]; cursor?: string }>("chat.starred.list", {}, grace);
-    assert.deepEqual(graceStarred.messages.map((entry) => entry.message.id), [m2.id, m1.id]);
+    assert.deepEqual(
+      graceStarred.messages.map((entry) => entry.message.id),
+      [m2.id, m1.id],
+    );
     assert.equal(graceStarred.messages[0].conversationName, "LK5 Toolbar Space");
 
     // Pagination over MCP.
-    const page1 = await mcpOk<{ messages: StarredMessageView[]; cursor?: string }>("chat.starred.list", { limit: 1 }, grace);
+    const page1 = await mcpOk<{ messages: StarredMessageView[]; cursor?: string }>(
+      "chat.starred.list",
+      { limit: 1 },
+      grace,
+    );
     assert.equal(page1.messages.length, 1);
     assert.equal(page1.messages[0].message.id, m2.id);
     assert.ok(page1.cursor, "expected cursor for second page");
-    const page2 = await mcpOk<{ messages: StarredMessageView[]; cursor?: string }>("chat.starred.list", { limit: 1, cursor: page1.cursor }, grace);
+    const page2 = await mcpOk<{ messages: StarredMessageView[]; cursor?: string }>(
+      "chat.starred.list",
+      { limit: 1, cursor: page1.cursor },
+      grace,
+    );
     assert.equal(page2.messages.length, 1);
     assert.equal(page2.messages[0].message.id, m1.id);
 
@@ -251,55 +337,108 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(adaStarred.messages.length, 0);
 
     // Unstar m1 over MCP.
-    const unstarred = await mcpOk<{ starred: boolean }>("chat.message.unstar", { conversation: space.id, message: m1.id }, grace);
+    const unstarred = await mcpOk<{ starred: boolean }>(
+      "chat.message.unstar",
+      { conversation: space.id, message: m1.id },
+      grace,
+    );
     assert.equal(unstarred.starred, false);
-    assert.deepEqual((await ok<{ messages: StarredMessageView[] }>("chat.starred.list", {}, grace)).messages.map((e) => e.message.id), [m2.id]);
+    assert.deepEqual(
+      (await ok<{ messages: StarredMessageView[] }>("chat.starred.list", {}, grace)).messages.map((e) => e.message.id),
+      [m2.id],
+    );
 
     // -------------------------------------------------------------------------
     // 4. Forward to inbox (CHAT-144) — Mail unavailable -> error, Mail available -> caller's own mailbox only
     // -------------------------------------------------------------------------
-    const beforeMail = await server.capability("chat.message.to.inbox", { conversation: space.id, message: m1.id }, grace);
+    const beforeMail = await server.capability(
+      "chat.message.to.inbox",
+      { conversation: space.id, message: m1.id },
+      grace,
+    );
     assert.equal(beforeMail.status, 503);
     assert.equal((beforeMail.body as { code?: string }).code, "not_configured");
 
     // Configure native mail stand-in and provision Grace's workspace mailbox (not Linus's).
-    const orgSettings = await ok<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, ada);
+    const orgSettings = await ok<{ key: string; own?: { version: number } }[]>(
+      "admin.setting.list",
+      { scope: "organization" },
+      ada,
+    );
     const ver = (key: string) => orgSettings.find((s) => s.key === key)?.own?.version ?? 0;
-    await ok("admin.setting.change", { key: "mail.native.mode", value: "test", expectedVersion: ver("mail.native.mode") }, ada);
-    await ok("admin.setting.change", { key: "mail.native.url", value: mailUrl, expectedVersion: ver("mail.native.url") }, ada);
-    await ok("admin.setting.change", { key: "mail.native.secret", value: MAIL_SECRET, expectedVersion: ver("mail.native.secret") }, ada);
-    await ok("mail.admin.mailbox.create", { user: graceId, address: "grace@openworkspace.test", name: "Grace Hopper" }, ada);
+    await ok(
+      "admin.setting.change",
+      { key: "mail.native.mode", value: "test", expectedVersion: ver("mail.native.mode") },
+      ada,
+    );
+    await ok(
+      "admin.setting.change",
+      { key: "mail.native.url", value: mailUrl, expectedVersion: ver("mail.native.url") },
+      ada,
+    );
+    await ok(
+      "admin.setting.change",
+      { key: "mail.native.secret", value: MAIL_SECRET, expectedVersion: ver("mail.native.secret") },
+      ada,
+    );
+    await ok(
+      "mail.admin.mailbox.create",
+      { user: graceId, address: "grace@openworkspace.test", name: "Grace Hopper" },
+      ada,
+    );
 
     assert.equal((await ok<{ hasMailbox: boolean }>("chat.status.get", {}, grace)).hasMailbox, true);
     assert.equal((await ok<{ hasMailbox: boolean }>("chat.status.get", {}, linus)).hasMailbox, false);
 
     // Never accepts another recipient field.
-    const forgedRecipient = await server.capability("chat.message.to.inbox", {
-      conversation: space.id, message: m1.id, to: "someone-else@outside.example",
-    }, grace);
+    const forgedRecipient = await server.capability(
+      "chat.message.to.inbox",
+      {
+        conversation: space.id,
+        message: m1.id,
+        to: "someone-else@outside.example",
+      },
+      grace,
+    );
     assert.equal(forgedRecipient.status, 400);
 
     // Forward m1 (with file card) via HTTP and m2 via MCP into Grace's own inbox.
-    const fwd1 = await ok<{ delivered: boolean; mailId?: string }>("chat.message.to.inbox", { conversation: space.id, message: m1.id }, grace);
+    const fwd1 = await ok<{ delivered: boolean; mailId?: string }>(
+      "chat.message.to.inbox",
+      { conversation: space.id, message: m1.id },
+      grace,
+    );
     assert.equal(fwd1.delivered, true);
     assert.ok(fwd1.mailId);
 
-    const fwd2 = await mcpOk<{ delivered: boolean; mailId?: string }>("chat.message.to.inbox", { conversation: space.id, message: m2.id }, grace);
+    const fwd2 = await mcpOk<{ delivered: boolean; mailId?: string }>(
+      "chat.message.to.inbox",
+      { conversation: space.id, message: m2.id },
+      grace,
+    );
     assert.equal(fwd2.delivered, true);
 
-    const inboxPage = await ok<{ messages: { id: string; subject: string; preview?: string }[] }>("mail.message.search", {
-      mailbox: "grace@openworkspace.test",
-      folder: "inbox",
-      limit: 20,
-    }, grace);
+    const inboxPage = await ok<{ messages: { id: string; subject: string; preview?: string }[] }>(
+      "mail.message.search",
+      {
+        mailbox: "grace@openworkspace.test",
+        folder: "inbox",
+        limit: 20,
+      },
+      grace,
+    );
     const deliveredMail = inboxPage.messages.find((entry) => entry.id === fwd1.mailId);
     assert.ok(deliveredMail, "forwarded message must appear in caller's own inbox");
     assert.match(deliveredMail.subject, /LK5 Toolbar Space/);
 
-    const fullMail = await ok<{ messages: { id: string; text: string }[] }>("mail.thread.get", {
-      mailbox: "grace@openworkspace.test",
-      message: fwd1.mailId!,
-    }, grace);
+    const fullMail = await ok<{ messages: { id: string; text: string }[] }>(
+      "mail.thread.get",
+      {
+        mailbox: "grace@openworkspace.test",
+        message: fwd1.mailId!,
+      },
+      grace,
+    );
     const body = fullMail.messages[0]?.text ?? "";
     assert.match(body, /First milestone: review the launch plan/);
     assert.match(body, /Q4 Launch Plan/);
@@ -307,7 +446,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.match(body, new RegExp(`#/chat/c/${space.id}/m/${m1.id}`));
 
     // Linus (no mailbox) is refused.
-    const linusInboxFail = await server.capability("chat.message.to.inbox", { conversation: space.id, message: m1.id }, linus);
+    const linusInboxFail = await server.capability(
+      "chat.message.to.inbox",
+      { conversation: space.id, message: m1.id },
+      linus,
+    );
     assert.equal(linusInboxFail.status, 503);
     assert.equal((linusInboxFail.body as { code?: string }).code, "not_configured");
 
@@ -329,11 +472,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.equal(toTask2.task.title, "First milestone: review the launch plan before Friday.");
 
-    const graceTasks = await ok<{ items: { id: string; title: string; notes?: string; state: string; source?: { type: string; id?: string; anchor?: { kind: string; id: string }; available: boolean } }[] }>(
-      "todos.item.list",
-      {},
-      grace,
-    );
+    const graceTasks = await ok<{
+      items: {
+        id: string;
+        title: string;
+        notes?: string;
+        state: string;
+        source?: { type: string; id?: string; anchor?: { kind: string; id: string }; available: boolean };
+      }[];
+    }>("todos.item.list", {}, grace);
     const savedLong = graceTasks.items.find((item) => item.id === toTask1.task.id);
     assert.ok(savedLong, "created task must be in caller's default Tasks list");
     assert.equal(savedLong.state, "open");
@@ -352,8 +499,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const starredAfterRemoval = await ok<{ messages: StarredMessageView[] }>("chat.starred.list", {}, grace);
     assert.equal(starredAfterRemoval.messages.length, 0, "starred messages must disappear when caller loses access");
 
-    const tasksAfterRemoval = await ok<{ items: { id: string; source?: { available: boolean } }[] }>("todos.item.list", {}, grace);
+    const tasksAfterRemoval = await ok<{ items: { id: string; source?: { available: boolean } }[] }>(
+      "todos.item.list",
+      {},
+      grace,
+    );
     const savedAfterRemoval = tasksAfterRemoval.items.find((item) => item.id === toTask1.task.id);
-    assert.equal(savedAfterRemoval?.source?.available, false, "task source must report unavailable after losing access");
+    assert.equal(
+      savedAfterRemoval?.source?.available,
+      false,
+      "task source must report unavailable after losing access",
+    );
   });
 }

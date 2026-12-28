@@ -28,10 +28,7 @@
       },
       "description": "Creates a review copy of a permitted document or spreadsheet.",
       "operation": "copy",
-      "allowedKinds": [
-        "doc",
-        "sheet"
-      ],
+      "allowedKinds": ["doc", "sheet"],
       "copyNamePrefix": {
         "en-US": "Review —",
         "zh-CN": "审阅 —"

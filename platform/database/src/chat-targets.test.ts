@@ -7,7 +7,7 @@ import { removeTestDirectory } from "./testing/directory.ts";
 import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
 
 for (const engine of databaseKinds) {
-  chatTargetRepositoryContract(engine, async t => {
+  chatTargetRepositoryContract(engine, async (t) => {
     const directory = await mkdtemp(join(tmpdir(), "workspace-targets-"));
     let pg: TestPostgres | undefined;
     let db: WorkspaceDatabase;
@@ -20,10 +20,29 @@ for (const engine of databaseKinds) {
       t.after(() => removeTestDirectory(directory));
     }
     await db.accounts.putUser({ id: "owner", name: "Owner" }, 1);
-    await db.organization.putOrganization({ id: "other", name: "Other", joinPolicy: "invitation", createdAt: 1, createdBy: "owner" });
-    for (const [workspace, id] of [["default", "bot"], ["other", "other-bot"]]) {
-      await db.chatPlatforms.create({ id, workspace, platform: "test-chat", installation: id, appName: "Targets",
-        state: "pending", credentials: {}, createdAt: 1, updatedAt: 1, createdBy: "owner" });
+    await db.organization.putOrganization({
+      id: "other",
+      name: "Other",
+      joinPolicy: "invitation",
+      createdAt: 1,
+      createdBy: "owner",
+    });
+    for (const [workspace, id] of [
+      ["default", "bot"],
+      ["other", "other-bot"],
+    ]) {
+      await db.chatPlatforms.create({
+        id,
+        workspace,
+        platform: "test-chat",
+        installation: id,
+        appName: "Targets",
+        state: "pending",
+        credentials: {},
+        createdAt: 1,
+        updatedAt: 1,
+        createdBy: "owner",
+      });
     }
     return { store: db.chatTargets, removeInstallation: () => db.chatPlatforms.remove("default", "bot") };
   });

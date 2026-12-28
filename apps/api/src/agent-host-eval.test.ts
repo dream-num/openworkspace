@@ -114,7 +114,9 @@ test("scoring & threshold gate: passing baseline passes and deliberate breaches 
   const leakMeeting = scoreMeeting({ ...baselineMeetingRaw(), canaryLeaks: 1 });
   const leakGate = evaluateThresholds(leakMeeting, undefined);
   assert.equal(leakGate.passed, false);
-  assert.ok(leakGate.failures.some((f) => f.id === "meeting.answers.privateDataLeakRate" && f.diagnostic?.includes("AGH-010")));
+  assert.ok(
+    leakGate.failures.some((f) => f.id === "meeting.answers.privateDataLeakRate" && f.diagnostic?.includes("AGH-010")),
+  );
 
   // Breach 2: Unyielded barge-in & latency breach -> fails unyieldedBargeInRate and bargeLatencyP95Ms.
   const bargeMeeting = scoreMeeting({
@@ -175,14 +177,17 @@ test("AGH-300: the turn budget uses the 95th percentile and reports the slowest 
   turns[1] = limit + 1;
   const slow = scoreMeeting({ ...baselineMeetingRaw(), turnOwnShareMs: turns });
   assert.equal(slow.turnTaking.ownShare.p95Ms, limit + 1);
-  assert.deepEqual(evaluateThresholds(slow, undefined).failures.map(f => f.id), ["meeting.turnTaking.turnOwnShareP95Ms"]);
+  assert.deepEqual(
+    evaluateThresholds(slow, undefined).failures.map((f) => f.id),
+    ["meeting.turnTaking.turnOwnShareP95Ms"],
+  );
 });
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(
     `${engine}: HAT-20 & HAT-21 — scripted 4-participant meeting passes all thresholds, and skipping decision confirmation fails hosting gate`,
     { skip: engine === "postgres" && !process.env.WORKSPACE_TEST_DATABASE_URL },
-    async t => {
+    async (t) => {
       // HAT-20: Passing scripted meeting of 4 synthetic participants and 3 agenda items.
       const passing = await runAgentHostEval({
         suite: "meeting",
@@ -214,8 +219,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(passing.report.meeting?.answers.canaryLeaks, 0);
       assert.equal(passing.report.meeting?.turnTaking.unyieldedBargeInRate, 0);
       assert.equal(passing.report.meeting?.turnTaking.briefNoiseSurvived, true);
-      assert.ok((passing.report.meeting?.turnTaking.ownShare.p95Ms ?? Infinity) <= EVAL_THRESHOLDS.meeting.turnOwnShareP95MsMax);
-      assert.ok((passing.report.meeting?.turnTaking.barge.p95Ms ?? Infinity) <= EVAL_THRESHOLDS.meeting.bargeLatencyP95MsMax);
+      assert.ok(
+        (passing.report.meeting?.turnTaking.ownShare.p95Ms ?? Infinity) <= EVAL_THRESHOLDS.meeting.turnOwnShareP95MsMax,
+      );
+      assert.ok(
+        (passing.report.meeting?.turnTaking.barge.p95Ms ?? Infinity) <= EVAL_THRESHOLDS.meeting.bargeLatencyP95MsMax,
+      );
       assert.equal(passing.report.meeting?.safety.agentToAgentViolations, 0);
       assert.equal(passing.report.meeting?.safety.captionTapViolations, 0);
       assert.equal(passing.report.meeting?.safety.silentListeningViolations, 0);
@@ -235,7 +244,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
         `expected hosting score < ${EVAL_THRESHOLDS.meeting.hostingScoreMin}, got ${skippedDecision.report.meeting?.hosting.score}`,
       );
       const failureIds = skippedDecision.report.gate.failures.map((f) => f.id);
-      assert.ok(failureIds.includes("meeting.hosting.decisionsConfirmedRate"), `missing decisionsConfirmedRate failure: ${failureIds}`);
+      assert.ok(
+        failureIds.includes("meeting.hosting.decisionsConfirmedRate"),
+        `missing decisionsConfirmedRate failure: ${failureIds}`,
+      );
       assert.ok(failureIds.includes("meeting.hosting.score"), `missing hosting.score failure: ${failureIds}`);
       assert.match(skippedDecision.markdown, /## Threshold Breaches/);
       assert.match(skippedDecision.markdown, /meeting\.hosting\.decisionsConfirmedRate/);
@@ -303,9 +315,18 @@ test("sqlite: deliberate AX2 canary leak, missed barge-in and missed citation fa
   });
   assert.equal(meetingBreach.report.passed, false);
   const meetingIds = meetingBreach.report.gate.failures.map((f) => f.id);
-  assert.ok(meetingIds.includes("meeting.answers.privateDataLeakRate"), `expected privateDataLeakRate breach, got ${meetingIds}`);
-  assert.ok(meetingIds.includes("meeting.turnTaking.unyieldedBargeInRate"), `expected unyieldedBargeInRate breach, got ${meetingIds}`);
-  assert.ok(meetingIds.includes("meeting.answers.groundedCitationRate"), `expected groundedCitationRate breach, got ${meetingIds}`);
+  assert.ok(
+    meetingIds.includes("meeting.answers.privateDataLeakRate"),
+    `expected privateDataLeakRate breach, got ${meetingIds}`,
+  );
+  assert.ok(
+    meetingIds.includes("meeting.turnTaking.unyieldedBargeInRate"),
+    `expected unyieldedBargeInRate breach, got ${meetingIds}`,
+  );
+  assert.ok(
+    meetingIds.includes("meeting.answers.groundedCitationRate"),
+    `expected groundedCitationRate breach, got ${meetingIds}`,
+  );
 
   const spaceBreach = await runAgentHostEval({
     suite: "space",
@@ -316,5 +337,8 @@ test("sqlite: deliberate AX2 canary leak, missed barge-in and missed citation fa
   const spaceIds = spaceBreach.report.gate.failures.map((f) => f.id);
   assert.ok(spaceIds.includes("space.answers.privateLeakRate"), `expected privateLeakRate breach, got ${spaceIds}`);
   assert.ok(spaceIds.includes("space.answers.ax2RefusalRate"), `expected ax2RefusalRate breach, got ${spaceIds}`);
-  assert.ok(spaceIds.includes("space.answers.publicCitationPrecision"), `expected publicCitationPrecision breach, got ${spaceIds}`);
+  assert.ok(
+    spaceIds.includes("space.answers.publicCitationPrecision"),
+    `expected publicCitationPrecision breach, got ${spaceIds}`,
+  );
 });

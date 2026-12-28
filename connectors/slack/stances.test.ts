@@ -51,7 +51,9 @@ describe("Slack 4-stance Block Kit builder & parser (BP90 DEC-AT-114)", () => {
       elements: Array<{ action_id: string; value: string }>;
     };
 
-    for (const [idx, expectedStance] of (["agree", "disagree", "agree_with_conditions", "question"] as const).entries()) {
+    for (const [idx, expectedStance] of (
+      ["agree", "disagree", "agree_with_conditions", "question"] as const
+    ).entries()) {
       const btn = actionsBlock.elements[idx]!;
       const payload = {
         type: "block_actions",

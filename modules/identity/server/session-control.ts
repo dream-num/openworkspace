@@ -1,11 +1,25 @@
 import { createHash } from "node:crypto";
+import { ACCOUNT_RESOURCE } from "@open-workspace/core/accounts";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import { appSessionScopes, deviceLabel, deviceParts, sessionCapabilities, sessionEvents, sessionSettingKeys, type AppSessionScope, type MemberSession } from "@open-workspace/core/session-control";
-import { ACCOUNT_RESOURCE } from "@open-workspace/core/accounts";
-import { grantedAdminPrivilege, isUnrestrictedOrgAdmin, originalWorkspaceRole, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import {
+  appSessionScopes,
+  deviceLabel,
+  deviceParts,
+  sessionCapabilities,
+  sessionEvents,
+  sessionSettingKeys,
+  type AppSessionScope,
+  type MemberSession,
+} from "@open-workspace/core/session-control";
+import {
+  grantedAdminPrivilege,
+  isUnrestrictedOrgAdmin,
+  originalWorkspaceRole,
+  type AdminPrivilegeService,
+} from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
@@ -49,23 +63,57 @@ export const SEEN_EVERY = 5 * 60 * 1000;
  * Which apps the app length holds for is the lead's reading until the owner changes it (../DESIGN.md, Open): this
  * product is built for agents, so an assistant or the command line that does not administer is not asked daily.
  */
-export const sessionSettings: ConfigDefinition[] = [{
-  key: sessionSettingKeys.web, version: 1, type: "integer", label: "Longest a session lasts",
-  description: "Hours after signing in that a person must sign in again, in this organization. Google Workspace's default is 14 days (336 hours).",
-  default: WEB_SESSION_HOURS, minimum: 1, maximum: 720, scopes: ["organization"], effect: "live",
-}, {
-  key: sessionSettingKeys.apps, version: 1, type: "integer", label: "Longest a connected app goes on without a new sign-in",
-  description: "Hours after a person signed an app or program in that they must sign it in again, in this organization, for the apps identity.appSessionScope names: its tokens are refused and its refresh fails until they do. What they allowed the app stands. Google Cloud session control's default is 16 hours. Service accounts sign in with their own credential and are not affected.",
-  default: APP_SESSION_HOURS, minimum: 1, maximum: 720, scopes: ["organization"], effect: "live",
-}, {
-  key: sessionSettingKeys.appScope, version: 1, type: "enum", options: [...appSessionScopes], label: "Which connected apps sign in again that often",
-  description: "administration: only the apps a person let administer, as Google Cloud session control holds for the cloud console and its tools; every other connected app follows the web session's length. all: every connected app, a terminal its person trusts included: its trust never lengthens a sign-in.",
-  default: "administration", scopes: ["organization"], effect: "live",
-}, {
-  key: sessionSettingKeys.trustedExempt, version: 1, type: "boolean", label: "Trusted apps need no new sign-in",
-  description: "When on, the apps this organization's administrators marked as trusted in App access control go on until their grant ends, as Google Cloud session control exempts trusted apps. Off by default.",
-  default: false, scopes: ["organization"], effect: "live",
-}];
+export const sessionSettings: ConfigDefinition[] = [
+  {
+    key: sessionSettingKeys.web,
+    version: 1,
+    type: "integer",
+    label: "Longest a session lasts",
+    description:
+      "Hours after signing in that a person must sign in again, in this organization. Google Workspace's default is 14 days (336 hours).",
+    default: WEB_SESSION_HOURS,
+    minimum: 1,
+    maximum: 720,
+    scopes: ["organization"],
+    effect: "live",
+  },
+  {
+    key: sessionSettingKeys.apps,
+    version: 1,
+    type: "integer",
+    label: "Longest a connected app goes on without a new sign-in",
+    description:
+      "Hours after a person signed an app or program in that they must sign it in again, in this organization, for the apps identity.appSessionScope names: its tokens are refused and its refresh fails until they do. What they allowed the app stands. Google Cloud session control's default is 16 hours. Service accounts sign in with their own credential and are not affected.",
+    default: APP_SESSION_HOURS,
+    minimum: 1,
+    maximum: 720,
+    scopes: ["organization"],
+    effect: "live",
+  },
+  {
+    key: sessionSettingKeys.appScope,
+    version: 1,
+    type: "enum",
+    options: [...appSessionScopes],
+    label: "Which connected apps sign in again that often",
+    description:
+      "administration: only the apps a person let administer, as Google Cloud session control holds for the cloud console and its tools; every other connected app follows the web session's length. all: every connected app, a terminal its person trusts included: its trust never lengthens a sign-in.",
+    default: "administration",
+    scopes: ["organization"],
+    effect: "live",
+  },
+  {
+    key: sessionSettingKeys.trustedExempt,
+    version: 1,
+    type: "boolean",
+    label: "Trusted apps need no new sign-in",
+    description:
+      "When on, the apps this organization's administrators marked as trusted in App access control go on until their grant ends, as Google Cloud session control exempts trusted apps. Off by default.",
+    default: false,
+    scopes: ["organization"],
+    effect: "live",
+  },
+];
 
 /** What of a token says how old its person's sign-in is and which length holds for it. */
 export type AppSignIn = Pick<TokenHolder, "signedInAt" | "service" | "signIn" | "grant">;
@@ -83,7 +131,11 @@ export interface AppFacts {
 
 /** Reads the two lifetimes. Without a configuration service the defaults hold; a service that fails answers nothing. */
 export function sessionLifetimes(configuration: ConfigurationService | undefined) {
-  const read = async <T extends number | boolean | string>(key: string, organization: string | undefined, fallback: T): Promise<T | undefined> => {
+  const read = async <T extends number | boolean | string>(
+    key: string,
+    organization: string | undefined,
+    fallback: T,
+  ): Promise<T | undefined> => {
     if (!configuration) return fallback;
     try {
       const value = await configuration.value<T>(key, organization ? { organization } : undefined);
@@ -99,16 +151,25 @@ export function sessionLifetimes(configuration: ConfigurationService | undefined
    */
   async function appHours(held: AppSignIn): Promise<number | undefined> {
     const organization = held.grant.workspace;
-    const scope = administers(held) ? "all" : await read<AppSessionScope>(sessionSettingKeys.appScope, organization, "administration");
+    const scope = administers(held)
+      ? "all"
+      : await read<AppSessionScope>(sessionSettingKeys.appScope, organization, "administration");
     if (scope === undefined) return undefined;
-    return scope === "all" ? read<number>(sessionSettingKeys.apps, organization, APP_SESSION_HOURS) : read<number>(sessionSettingKeys.web, organization, WEB_SESSION_HOURS);
+    return scope === "all"
+      ? read<number>(sessionSettingKeys.apps, organization, APP_SESSION_HOURS)
+      : read<number>(sessionSettingKeys.web, organization, WEB_SESSION_HOURS);
   }
   /**
    * Why an app's sign-in no longer counts, if it does not: `signed-out` by an administrator, `lapsed` past the
    * organization's length, `unnamed` for a person's token that does not say when it was signed in, `unknown` where
    * that could not be told. A service account's token and a sign-in app's are no person's session of the workspace.
    */
-  async function appEnded(held: AppSignIn, app: AppFacts, now: number, lengthFor: "every" | "administering" = "every"): Promise<"signed-out" | "lapsed" | "unnamed" | "unknown" | undefined> {
+  async function appEnded(
+    held: AppSignIn,
+    app: AppFacts,
+    now: number,
+    lengthFor: "every" | "administering" = "every",
+  ): Promise<"signed-out" | "lapsed" | "unnamed" | "unknown" | undefined> {
     if (held.service || held.signIn) return undefined;
     if (held.signedInAt === undefined) return "unnamed";
     try {
@@ -122,7 +183,7 @@ export function sessionLifetimes(configuration: ConfigurationService | undefined
       if (now - held.signedInAt <= hours * HOUR) return undefined;
       const exempt = await read<boolean>(sessionSettingKeys.trustedExempt, held.grant.workspace, false);
       if (exempt === undefined) return "unknown";
-      return exempt && await app.trusted() ? undefined : "lapsed";
+      return exempt && (await app.trusted()) ? undefined : "lapsed";
     } catch {
       return "unknown";
     }
@@ -132,7 +193,12 @@ export function sessionLifetimes(configuration: ConfigurationService | undefined
      * Whether a web session that began at `signedInAt` has ended in the organization it works in: an administrator
      * signed its person out of that organization at or after it began, or it has outlived the organization's longest.
      */
-    async web(signedInAt: number, organization: string | undefined, now: number, signedOutAt?: number): Promise<Outlived> {
+    async web(
+      signedInAt: number,
+      organization: string | undefined,
+      now: number,
+      signedOutAt?: number,
+    ): Promise<Outlived> {
       if (signedOutAt !== undefined && signedInAt <= signedOutAt) return true;
       // No organization allows less than an hour, so a younger session is not asked about.
       if (now - signedInAt <= HOUR) return false;
@@ -141,7 +207,9 @@ export function sessionLifetimes(configuration: ConfigurationService | undefined
     },
     /** The web session's longest in an organization, in milliseconds, or the default where it cannot be read. */
     async webLongest(organization: string | undefined): Promise<number> {
-      return (await read<number>(sessionSettingKeys.web, organization, WEB_SESSION_HOURS) ?? WEB_SESSION_HOURS) * HOUR;
+      return (
+        ((await read<number>(sessionSettingKeys.web, organization, WEB_SESSION_HOURS)) ?? WEB_SESSION_HOURS) * HOUR
+      );
     },
     /** Whether the sign-in a person's app token descends from has ended in the organization of its grant. */
     async app(held: AppSignIn, app: AppFacts, now: number): Promise<Outlived> {
@@ -161,20 +229,24 @@ export function sessionLifetimes(configuration: ConfigurationService | undefined
     async appRefusal(held: AppSignIn, app: AppFacts, now: number): Promise<string | undefined> {
       const ended = await appEnded(held, app, now);
       if (ended === "signed-out") return "An administrator of the organization signed you out. Sign in again.";
-      if (ended === "lapsed") return `The organization asks this app to be signed in again every ${await appHours(held) ?? APP_SESSION_HOURS} hours. Sign in again.`;
-      if (ended === "unnamed") return "This refresh token does not say when its person signed in, so it cannot be shown to be within the organization's sign-in length. Sign in again.";
-      if (ended === "unknown") return "The organization's sign-in policy could not be read now. Try again, or sign in again.";
+      if (ended === "lapsed")
+        return `The organization asks this app to be signed in again every ${(await appHours(held)) ?? APP_SESSION_HOURS} hours. Sign in again.`;
+      if (ended === "unnamed")
+        return "This refresh token does not say when its person signed in, so it cannot be shown to be within the organization's sign-in length. Sign in again.";
+      if (ended === "unknown")
+        return "The organization's sign-in policy could not be read now. Try again, or sign in again.";
       return undefined;
     },
     /** The hours an organization allows this app's sign-in. */
     async appHours(held: AppSignIn): Promise<number> {
-      return await appHours(held) ?? APP_SESSION_HOURS;
+      return (await appHours(held)) ?? APP_SESSION_HOURS;
     },
   };
 }
 
 /** The name an administrator ends a session by: made from the id it is kept under, which is the SHA-256 of its token. */
-export const sessionName = (storedId: string) => createHash("sha256").update(`session-name:${storedId}`).digest("base64url").slice(0, 24);
+export const sessionName = (storedId: string) =>
+  createHash("sha256").update(`session-name:${storedId}`).digest("base64url").slice(0, 24);
 
 export interface SessionControlOptions {
   repository: AccountsRepository;
@@ -191,7 +263,10 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
   const { repository, apps, memberships, events, adminPrivileges } = options;
   const clock = options.now ?? (() => Date.now());
   const lifetimes = sessionLifetimes(options.configuration);
-  const capability = <Input,>(definition: Capability["definition"], run: (input: Input, context: ExecutionContext) => unknown): Capability => ({ definition, run: run as Capability["run"] });
+  const capability = <Input>(
+    definition: Capability["definition"],
+    run: (input: Input, context: ExecutionContext) => unknown,
+  ): Capability => ({ definition, run: run as Capability["run"] });
 
   /**
    * An organization's administrator, never its service account: who signs people out answers for it in person, as
@@ -202,7 +277,8 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
     if (!administers(context.role) && !context.scopes.includes("admin") && !deptGranted) {
       throw await privilegeRefusal(context, ["identity.sessions.manage"], "department");
     }
-    if (context.actor.kind === "service") throw new WorkspaceError("forbidden", "A service account signs nobody out. An administrator does that.");
+    if (context.actor.kind === "service")
+      throw new WorkspaceError("forbidden", "A service account signs nobody out. An administrator does that.");
   }
   /**
    * The member's organizations as they are now, once the caller may act on them here: a member of the caller's
@@ -211,11 +287,13 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
   async function memberOf(context: ExecutionContext, user: string) {
     const organizations = await memberships.of(user);
     // The member's place whatever their state: a suspended member is still the organization's, and still in their role.
-    const here = memberships.membership ? await memberships.membership(context.workspace, user)
+    const here = memberships.membership
+      ? await memberships.membership(context.workspace, user)
       : organizations.find((entry) => entry.id === context.workspace);
     // The same answer for someone of another organization, for a guest and for nobody: an administrator learns nothing
     // of any of them.
-    if (!here || here.role === "guest") throw new WorkspaceError("not_found", "There is no member with this id in your organization.");
+    if (!here || here.role === "guest")
+      throw new WorkspaceError("not_found", "There is no member with this id in your organization.");
     // Nobody signs out someone above them: an owner is another owner's, an administrator is an unrestricted org admin's,
     // and a deployment's administrator is the deployment's.
     const deployment = context.scopes.includes("admin");
@@ -225,23 +303,36 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
     }
     const fullAdmin = isUnrestrictedOrgAdmin(context) || Boolean(await adminPrivileges?.isUnrestrictedAdmin(context));
     if (here.role === "admin" && !fullAdmin) {
-      throw new WorkspaceError("forbidden", "Only an organization owner or Super administrator sees where an administrator is signed in or signs them out.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Only an organization owner or Super administrator sees where an administrator is signed in or signs them out.",
+      );
     }
-    if (!deployment && await repository.isAdministrator(user)) {
-      throw new WorkspaceError("forbidden", "Only a deployment administrator sees where a deployment administrator is signed in or signs them out.");
+    if (!deployment && (await repository.isAdministrator(user))) {
+      throw new WorkspaceError(
+        "forbidden",
+        "Only a deployment administrator sees where a deployment administrator is signed in or signs them out.",
+      );
     }
     const grant = grantedAdminPrivilege(context);
     if (grant?.mode === "department") {
       if (administers(here.role)) {
-        throw new WorkspaceError("forbidden", "Department administrators cannot inspect or end sessions for organization administrators.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Department administrators cannot inspect or end sessions for organization administrators.",
+        );
       }
-      const scoped = await adminPrivileges?.scopedMemberIdsForPrivilege(context.workspace, context.actor.id, ["identity.sessions.manage"]);
+      const scoped = await adminPrivileges?.scopedMemberIdsForPrivilege(context.workspace, context.actor.id, [
+        "identity.sessions.manage",
+      ]);
       if (!scoped || !scoped.includes(user)) {
         throw new WorkspaceError("forbidden", "This member is outside your assigned administrative scope.");
       }
     }
     if (!fullAdmin && adminPrivileges) {
-      const targetAssignments = await adminPrivileges.assignmentsForUser(context.workspace, user, { includeInactive: true });
+      const targetAssignments = await adminPrivileges.assignmentsForUser(context.workspace, user, {
+        includeInactive: true,
+      });
       for (const assignment of targetAssignments) {
         await adminPrivileges.assertCanManageAssignment(context, assignment);
       }
@@ -265,13 +356,18 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
    * The member's sessions that work in the caller's organization and have not ended there. One that works in another
    * of their organizations is that organization's: it is neither shown nor ended here.
    */
-  async function working(context: ExecutionContext, user: string, organizations: Awaited<ReturnType<Memberships["of"]>>, now: number) {
+  async function working(
+    context: ExecutionContext,
+    user: string,
+    organizations: Awaited<ReturnType<Memberships["of"]>>,
+    now: number,
+  ) {
     const signedOutAt = await repository.signedOutAt(context.workspace, user);
     const found: StoredSession[] = [];
     for (const session of await repository.sessionsOf(user, now)) {
       if (chosen(organizations, session.workspace)?.id !== context.workspace) continue;
       // One the organization's longest, or an earlier sign-out, already ended is not there: its next call removes it.
-      if (await lifetimes.web(session.createdAt, context.workspace, now, signedOutAt) === true) continue;
+      if ((await lifetimes.web(session.createdAt, context.workspace, now, signedOutAt)) === true) continue;
       found.push(session);
     }
     return found;
@@ -286,15 +382,22 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
       const sessions: MemberSession[] = (await working(context, input.user, organizations, now)).map((session) => {
         const device = deviceLabel(session.userAgent);
         return {
-          id: sessionName(session.id), ...(device ? { device, ...deviceParts(session.userAgent) } : {}), signedInAt: session.createdAt,
-          ...(session.seenAt !== undefined ? { lastUsedAt: session.seenAt } : {}), endsAt: Math.min(session.expiresAt, session.createdAt + longest),
+          id: sessionName(session.id),
+          ...(device ? { device, ...deviceParts(session.userAgent) } : {}),
+          signedInAt: session.createdAt,
+          ...(session.seenAt !== undefined ? { lastUsedAt: session.seenAt } : {}),
+          endsAt: Math.min(session.expiresAt, session.createdAt + longest),
         };
       });
       return { user: input.user, sessions, apps: (await connected(context, input.user)).length };
     }),
     capability<{ user: string; session?: string; all?: boolean }>(sessionCapabilities.end, async (input, context) => {
       await administering(context);
-      if ((input.session === undefined) === (input.all !== true)) throw new WorkspaceError("invalid_input", "Give either session, to end one, or all: true, to end every session and app token of the member in this organization.");
+      if ((input.session === undefined) === (input.all !== true))
+        throw new WorkspaceError(
+          "invalid_input",
+          "Give either session, to end one, or all: true, to end every session and app token of the member in this organization.",
+        );
       const organizations = await memberOf(context, input.user);
       const now = clock();
       const here = await working(context, input.user, organizations, now);
@@ -323,7 +426,12 @@ export function sessionControl(options: SessionControlOptions): Capability[] {
       // `organization`: every sign-in of the member in this organization, their apps' included; `session`: the one named.
       noteAudit(context, { ending: input.all ? "organization" : "session" });
       const result = { sessions, apps: ended };
-      await events?.publish(context, sessionEvents.ended.type, { user: input.user, ...result, all: input.all === true }, { subject: input.user });
+      await events?.publish(
+        context,
+        sessionEvents.ended.type,
+        { user: input.user, ...result, all: input.all === true },
+        { subject: input.user },
+      );
       return result;
     }),
   ];

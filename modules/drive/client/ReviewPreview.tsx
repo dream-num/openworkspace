@@ -1,11 +1,11 @@
-import { Button } from "@open-workspace/client-core/ui/Button";
-import { lazy, Suspense, useEffect, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import { UserText } from "@open-workspace/client-core/text";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
-import { UserText } from "@open-workspace/client-core/text";
 import { editorsFor, isOfficePreviewable, viewerFor } from "@open-workspace/client-core/uploads";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { reviewContent } from "./review-content";
 
 const OfficePreview = lazy(() => import("./OfficePreview"));
@@ -34,27 +34,55 @@ export function ReviewPreview({ file, version }: { file: WorkspaceFile; version?
       return { url: objectUrl };
     }
     setContent(undefined);
-    void load().catch(() => null).then(value => { if (!signal.aborted) setContent(value); });
+    void load()
+      .catch(() => null)
+      .then((value) => {
+        if (!signal.aborted) setContent(value);
+      });
     return () => {
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [file.id, file.kind, file.protected, file.source, version, editor, viewer, attempt]);
 
-  const loading = <LoadingBar placement="overlay" label={t("drive.review.loading")}/>;
+  const loading = <LoadingBar placement="overlay" label={t("drive.review.loading")} />;
   if (content === undefined) return loading;
-  if (content === null) return <span role="alert">
-    {t(version ? "drive.review.versionMissing" : "drive.noPreviewAvailable")}
-    <Button className="text-button" onClick={() => retry(attempt + 1)}>{t("drive.preview.retry")}</Button>
-  </span>;
-  if ("text" in content) return <pre><UserText>{content.text}</UserText></pre>;
+  if (content === null)
+    return (
+      <span role="alert">
+        {t(version ? "drive.review.versionMissing" : "drive.noPreviewAvailable")}
+        <Button className="text-button" onClick={() => retry(attempt + 1)}>
+          {t("drive.preview.retry")}
+        </Button>
+      </span>
+    );
+  if ("text" in content)
+    return (
+      <pre>
+        <UserText>{content.text}</UserText>
+      </pre>
+    );
   if ("url" in content) {
     if (viewer === "image" || viewer === "video" || viewer === "audio" || viewer === "pdf") {
-      return <PreviewMedia kind={viewer} src={viewer === "pdf" ? `${content.url}#view=FitH&zoom=page-width&navpanes=0` : content.url} name={file.name} onError={() => setContent(null)}/>;
+      return (
+        <PreviewMedia
+          kind={viewer}
+          src={viewer === "pdf" ? `${content.url}#view=FitH&zoom=page-width&navpanes=0` : content.url}
+          name={file.name}
+          onError={() => setContent(null)}
+        />
+      );
     }
     return null;
   }
-  return <Suspense fallback={loading}>
-    <OfficePreview review file={file} blob={"blob" in content ? content.blob : content} editorKind={editor || file.kind}/>
-  </Suspense>;
+  return (
+    <Suspense fallback={loading}>
+      <OfficePreview
+        review
+        file={file}
+        blob={"blob" in content ? content.blob : content}
+        editorKind={editor || file.kind}
+      />
+    </Suspense>
+  );
 }

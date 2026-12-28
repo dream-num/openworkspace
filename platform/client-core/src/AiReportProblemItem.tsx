@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
 import {
   FEEDBACK_NOTE_MAX_LENGTH,
   feedbackReasons,
   type FeedbackOutputKind,
   type FeedbackReason,
 } from "@open-workspace/core/ai-feedback";
+import { useEffect, useRef, useState } from "react";
 import { capability, notifyFeedbackSubmitted, useFeedbackCapabilityReady } from "./ai-feedback";
 import { callCapability } from "./capabilities";
 import { useT } from "./i18n";
@@ -122,7 +122,12 @@ export function AiReportProblemItem({ outputId, outputKind, onSubmitted }: AiRep
       )}
 
       {open && (
-        <div className="ow-fb-panel" role="group" aria-label={t("workspace.feedback.reportProblem")} data-testid="ai-report-problem-panel">
+        <div
+          className="ow-fb-panel"
+          role="group"
+          aria-label={t("workspace.feedback.reportProblem")}
+          data-testid="ai-report-problem-panel"
+        >
           <p className="ow-fb-panel-title">{t("workspace.feedback.reasonsTitle")}</p>
           <div className="ow-fb-chips">
             {feedbackReasons.map((reason) => (
@@ -164,12 +169,7 @@ export function AiReportProblemItem({ outputId, outputKind, onSubmitted }: AiRep
             >
               {t("workspace.feedback.submitDetails")}
             </button>
-            <button
-              type="button"
-              className="ow-fb-dismiss"
-              disabled={busy}
-              onClick={() => setOpen(false)}
-            >
+            <button type="button" className="ow-fb-dismiss" disabled={busy} onClick={() => setOpen(false)}>
               {t("workspace.feedback.skip")}
             </button>
           </div>
@@ -214,12 +214,15 @@ export function AiReportProblemMenu({
     }
   }, [outputId]);
 
-  useEffect(() => () => {
-    if (fadeTimerRef.current !== undefined) {
-      window.clearTimeout(fadeTimerRef.current);
-      fadeTimerRef.current = undefined;
-    }
-  }, []);
+  useEffect(
+    () => () => {
+      if (fadeTimerRef.current !== undefined) {
+        window.clearTimeout(fadeTimerRef.current);
+        fadeTimerRef.current = undefined;
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!open) return;

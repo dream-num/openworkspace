@@ -14,7 +14,8 @@ export default {
   "meet.phone.choose": "انتخاب شماره داخلی",
   "meet.phone.transferred": "تماس منتقل شد",
   "meet.phone.elsewhere": "در جای دیگری پاسخ داده شد",
-  "meet.phone.transferFailed": "این شماره داخلی در دسترس نیست. وضعیت تماس را بررسی کنید و شماره داخلی دیگری را امتحان کنید.",
+  "meet.phone.transferFailed":
+    "این شماره داخلی در دسترس نیست. وضعیت تماس را بررسی کنید و شماره داخلی دیگری را امتحان کنید.",
   "meet.phone.encoding": "کدک صدا",
   "meet.phone.details": "جزئیات تماس",
   "meet.phone.line": "خط",
@@ -147,7 +148,8 @@ export default {
   "meet.effects.missing": "پس‌زمینه بارگیری نشد. دوباره تلاش کنید.",
   "meet.effects.colors": "رنگ‌ها",
   "meet.agent.awaiting": "{name} صدایتان را شنید. می‌خواهید چه کنید؟",
-  "meet.agent.disclosure": "دیگران در تماس صدایتان را می‌شنوند. هنگام گوش دادن، سرویس گفتار فضای کار صدای میکروفون را به متن تبدیل می‌کند. فقط درخواست‌های خطاب به عامل شما وارد گفتگوی خصوصی می‌شود.",
+  "meet.agent.disclosure":
+    "دیگران در تماس صدایتان را می‌شنوند. هنگام گوش دادن، سرویس گفتار فضای کار صدای میکروفون را به متن تبدیل می‌کند. فقط درخواست‌های خطاب به عامل شما وارد گفتگوی خصوصی می‌شود.",
   "meet.agent.tools": "ابزارهای خصوصی عامل {name}",
   "meet.agent.stopNow": "توقف گوش دادن",
   "meet.agent.start": "اجازه شنیدن میکروفون من به {name}",
@@ -207,7 +209,8 @@ export default {
   "meet.home.viewInvitation": "مشاهدهٔ دعوت‌نامه",
   "meet.home.manageSchedule": "مدیریت رویداد",
   "meet.home.openCalendar": "باز کردن تقویم",
-  "meet.home.callsOff": "سازمانتان تماس‌ها را غیرفعال کرده است. همچنان می‌توانید جلسه برنامه‌ریزی و هم‌رسانی کنید. تا زمانی که مدیر در مدیریت › برنامه‌ها تماس‌ها را فعال نکند، هیچ‌کس نمی‌تواند جلسه‌ای را شروع کند یا به آن بپیوندد.",
+  "meet.home.callsOff":
+    "سازمانتان تماس‌ها را غیرفعال کرده است. همچنان می‌توانید جلسه برنامه‌ریزی و هم‌رسانی کنید. تا زمانی که مدیر در مدیریت › برنامه‌ها تماس‌ها را فعال نکند، هیچ‌کس نمی‌تواند جلسه‌ای را شروع کند یا به آن بپیوندد.",
   "meet.home.nothingToday": "برای امروز جلسه‌ای برنامه‌ریزی نشده است",
   "meet.home.nothingTodayText": "جلسه‌هایی که ایجاد کرده‌اید یا به آن‌ها دعوت شده‌اید اینجا نمایش داده می‌شوند.",
   "meet.home.now": "اکنون",
@@ -242,7 +245,8 @@ export default {
   "meet.green.more": "{count} نفر دیگر",
   "meet.recording.unavailable": "ضبط خودکار شروع نشد. برای جزئیات یادداشت‌های هوش مصنوعی جلسه را باز کنید.",
   "meet.green.bothHint": "این جلسه برای تهیه یادداشت هوش مصنوعی و رونوشت با تصویر ضبط می‌شود.",
-  "meet.green.recordingAccess": "به‌طور پیش‌فرض فقط برگزارکننده یادداشت‌ها و رونوشت‌ها را می‌بیند. همکاران دعوت‌شده ممکن است به بازپخش دسترسی داشته باشند.",
+  "meet.green.recordingAccess":
+    "به‌طور پیش‌فرض فقط برگزارکننده یادداشت‌ها و رونوشت‌ها را می‌بیند. همکاران دعوت‌شده ممکن است به بازپخش دسترسی داشته باشند.",
   "meet.green.legacyVideo": "طبق تنظیم قبلی ویدیو ضبط می‌شود. برای افزودن خلاصه و رونوشت، یادداشت‌ها را فعال کنید.",
   "meet.green.scheduledVideo": "ضبط ویدیو زمان‌بندی شده است. یادداشت‌های هوش مصنوعی جلسه در دسترس نیست.",
   "meet.green.scheduledAudio": "ضبط صدا زمان‌بندی شده است. یادداشت‌های هوش مصنوعی جلسه در دسترس نیست.",
@@ -260,7 +264,8 @@ export default {
   "meet.green.microphone": "میکروفون",
   "meet.green.speaker": "بلندگوها",
   "meet.green.systemSpeaker": "پیش‌فرض سیستم",
-  "meet.green.speakerWhy": "این مرورگر اجازه انتخاب بلندگو را به صفحه نمی‌دهد. صدا از بلندگوی انتخاب‌شده در سیستم پخش می‌شود.",
+  "meet.green.speakerWhy":
+    "این مرورگر اجازه انتخاب بلندگو را به صفحه نمی‌دهد. صدا از بلندگوی انتخاب‌شده در سیستم پخش می‌شود.",
   "meet.green.camera": "دوربین",
   "meet.camera.paused": "دوربین موقتاً متوقف است.",
   "meet.camera.ended": "دوربین متوقف شد. برای تلاش دوباره آن را خاموش و روشن کنید.",
@@ -320,7 +325,8 @@ export default {
   "meet.call.you": "شما",
   "meet.call.handRaised": "دست بالا رفته است",
   "meet.call.mediaUnavailable": "صدا، ویدیو و اشتراک‌گذاری صفحه در این تماس در دسترس نیستند.",
-  "meet.call.mediaUnreachable": "صدا و ویدیو فعلاً در دسترس نیستند. در تماس هستید. برای تلاش دوباره خارج شوید و دوباره بپیوندید.",
+  "meet.call.mediaUnreachable":
+    "صدا و ویدیو فعلاً در دسترس نیستند. در تماس هستید. برای تلاش دوباره خارج شوید و دوباره بپیوندید.",
   "meet.call.mediaConnecting": "در حال تنظیم صدا و ویدیو…",
   "meet.call.media.reconnecting": "در حال اتصال دوباره صدا و ویدیو…",
   "meet.call.personReconnecting": "در حال اتصال دوباره…",
@@ -336,7 +342,8 @@ export default {
   "meet.devices.test": "آزمایش بلندگوها",
   "meet.devices.testing": "در حال پخش صدای آزمایشی…",
   "meet.devices.testFailed": "صدای آزمایشی پخش نشد. مجوزهای صدا را بررسی کنید یا بلندگوی دیگری انتخاب کنید.",
-  "meet.devices.outputFailed": "بلندگوی انتخابی در دسترس نیست. بلندگوی دیگری انتخاب کنید یا از پیش‌فرض سیستم استفاده کنید.",
+  "meet.devices.outputFailed":
+    "بلندگوی انتخابی در دسترس نیست. بلندگوی دیگری انتخاب کنید یا از پیش‌فرض سیستم استفاده کنید.",
   "meet.devices.allowAudio": "اجازهٔ استفاده از میکروفون",
   "meet.devices.allowVideo": "اجازهٔ استفاده از دوربین",
   "meet.devices.unlock": "برای فهرست میکروفون‌ها و بلندگوها دسترسی به میکروفون را مجاز کنید.",
@@ -351,7 +358,8 @@ export default {
   "meet.call.screenOf": "{name} (ارائه)",
   "meet.call.soundBlocked": "مرورگر صدای تماس را تا وقتی اینجا اجازه دهید مسدود می‌کند.",
   "meet.call.soundOn": "روشن کردن صدا",
-  "meet.call.stoppedByHost": "میزبان میکروفون یا دوربینتان را خاموش کرده است. اگر قوانین تماس اجازه دهند می‌توانید دوباره روشنش کنید.",
+  "meet.call.stoppedByHost":
+    "میزبان میکروفون یا دوربینتان را خاموش کرده است. اگر قوانین تماس اجازه دهند می‌توانید دوباره روشنش کنید.",
   "meet.call.trackUnsupported": "مرورگر نمی‌تواند این قالب ویدیو را نمایش دهد",
   "meet.call.micOff": "میکروفون خاموش است",
   "meet.call.waiting": "{count, plural, =1 {{name} می‌خواهد بپیوندد} other {# نفر می‌خواهند بپیوندند}}",
@@ -371,7 +379,8 @@ export default {
   "meet.recording.noMicrophone": "صدای میکروفون ضبط نشد و رونوشت و خلاصه در دسترس نیستند.",
   "meet.recording.preparingNotes": "در حال آماده‌سازی رونوشت و خلاصه…",
   "meet.recording.audioActive": "صدا برای بازپخش ذخیره می‌شود.",
-  "meet.recording.upgradeHint": "صدای ضبط‌شده تا اینجا حفظ می‌شود. از این به بعد تصویر دوربین‌ها و صفحه‌های مشترک هم در همان ضبط خواهد بود. رونوشت با ویدیو هماهنگ می‌شود.",
+  "meet.recording.upgradeHint":
+    "صدای ضبط‌شده تا اینجا حفظ می‌شود. از این به بعد تصویر دوربین‌ها و صفحه‌های مشترک هم در همان ضبط خواهد بود. رونوشت با ویدیو هماهنگ می‌شود.",
   "meet.recording.addVideo": "افزودن ویدیو به یادداشت‌ها",
   "meet.recording.startNotes": "آغاز یادداشت‌برداری جلسه با هوش مصنوعی",
   "meet.recording.videoNotesPill": "ضبط ویدیو · یادداشت هوش مصنوعی",
@@ -380,12 +389,16 @@ export default {
   "meet.recording.notesTitle": "خلاصه، رونوشت و بازپخش",
   "meet.recording.stopNotes": "توقف یادداشت‌برداری",
   "meet.recording.stopNotesTitle": "یادداشت‌برداری متوقف شود؟",
-  "meet.recording.stopNotesText": "ضبط متوقف می‌شود. برگزارکننده خلاصه، رونوشت و ضبط جلسه تا این لحظه را دریافت خواهد کرد.",
+  "meet.recording.stopNotesText":
+    "ضبط متوقف می‌شود. برگزارکننده خلاصه، رونوشت و ضبط جلسه تا این لحظه را دریافت خواهد کرد.",
   "meet.recording.notesUnavailable": "برای یادداشت جلسه باید رونویسی و صورت‌جلسه فعال باشند.",
   "meet.recording.title": "ضبط تماس تصویری",
-  "meet.recording.tracks": "ضبط ویدیویی صدا، دوربین‌ها و صفحه‌های مشترک را با هم ذخیره می‌کند. اگر منبع ویدیو نباشد فقط صدا ذخیره می‌شود.",
-  "meet.recording.private": "ضبط متعلق به آغازکننده آن است. تا وقتی آن را به اشتراک نگذارد، دیگران نمی‌توانند آن را پخش یا بارگیری کنند.",
-  "meet.recording.encryption": "تماس‌ها هنگام انتقال رمزگذاری می‌شوند. چون رمزگذاری سرتاسری نیست، فضای کار می‌تواند آن‌ها را ضبط کند.",
+  "meet.recording.tracks":
+    "ضبط ویدیویی صدا، دوربین‌ها و صفحه‌های مشترک را با هم ذخیره می‌کند. اگر منبع ویدیو نباشد فقط صدا ذخیره می‌شود.",
+  "meet.recording.private":
+    "ضبط متعلق به آغازکننده آن است. تا وقتی آن را به اشتراک نگذارد، دیگران نمی‌توانند آن را پخش یا بارگیری کنند.",
+  "meet.recording.encryption":
+    "تماس‌ها هنگام انتقال رمزگذاری می‌شوند. چون رمزگذاری سرتاسری نیست، فضای کار می‌تواند آن‌ها را ضبط کند.",
   "meet.recording.requestNotes": "درخواست یادداشت خصوصی",
   "meet.recording.notesScope": "خلاصه و رونوشت خصوصی کل ضبط را دریافت کنید. برای بازپخش، بخشی از متن را انتخاب کنید.",
   "meet.recording.notesRequested": "یادداشت خصوصی برای این ضبط درخواست شد.",
@@ -393,7 +406,8 @@ export default {
   "meet.recording.stop": "توقف ضبط",
   "meet.recording.saving": "ضبط متوقف شد و در حال ذخیره است.",
   "meet.recording.confirmTitle": "مطمئن شوید همه آماده‌اند",
-  "meet.recording.confirmText": "همه شرکت‌کنندگان فعلی و کسانی که بعداً می‌پیوندند نشانه ضبط را می‌بینند. مطمئن شوید با ضبط موافق‌اند.",
+  "meet.recording.confirmText":
+    "همه شرکت‌کنندگان فعلی و کسانی که بعداً می‌پیوندند نشانه ضبط را می‌بینند. مطمئن شوید با ضبط موافق‌اند.",
   "meet.recording.confirmStart": "شروع",
   "meet.recording.stopTitle": "ضبط متوقف شود؟",
   "meet.recording.stopText": "ضبط ذخیره و بررسی می‌شود. سپس مالک می‌تواند آن را پخش کند و به اشتراک بگذارد.",
@@ -419,7 +433,8 @@ export default {
   "meet.recording.state.ready": "آماده",
   "meet.recording.state.partial": "بخشی ذخیره شد",
   "meet.recording.state.failed": "ذخیره نشده",
-  "meet.recording.drive": "ضبط در پوشه «Meet Recordings» در درایو برگزارکننده ذخیره می‌شود. اگر ضبط در زمان برنامه‌ریزی‌شده جلسه شروع شده باشد، دعوت‌شدگان سازمانتان می‌توانند آن را پخش کنند. برای دیگران برگزارکننده باید آن را به اشتراک بگذارد.",
+  "meet.recording.drive":
+    "ضبط در پوشه «Meet Recordings» در درایو برگزارکننده ذخیره می‌شود. اگر ضبط در زمان برنامه‌ریزی‌شده جلسه شروع شده باشد، دعوت‌شدگان سازمانتان می‌توانند آن را پخش کنند. برای دیگران برگزارکننده باید آن را به اشتراک بگذارد.",
   "meet.minutes.edit": "ویرایش نکته",
   "meet.minutes.editText": "متن نکته",
   "meet.minutes.save": "ذخیره تغییرات",
@@ -439,7 +454,8 @@ export default {
   "meet.minutes.openTask": "باز کردن کار",
   "meet.minutes.proposeTasks": "پیشنهاد اقدامات به مسئولان آن‌ها",
   "meet.minutes.evidenceAccess": "اشتراک‌گذاری شواهد جلسه",
-  "meet.minutes.evidenceScope": "کارمند می‌تواند کل ضبط، رونوشت و صورت‌جلسه را باز کند. با لغو دسترسی مستقیم مشاهده، نقش‌های دیگر و دسترسی از طریق گروه یا پوشه حفظ می‌شود.",
+  "meet.minutes.evidenceScope":
+    "کارمند می‌تواند کل ضبط، رونوشت و صورت‌جلسه را باز کند. با لغو دسترسی مستقیم مشاهده، نقش‌های دیگر و دسترسی از طریق گروه یا پوشه حفظ می‌شود.",
   "meet.minutes.evidenceEmployee": "انتخاب کارمند",
   "meet.minutes.shareEvidence": "اشتراک‌گذاری با {name}",
   "meet.minutes.unshareEvidence": "لغو دسترسی مشاهده برای {name}",
@@ -463,7 +479,8 @@ export default {
   "meet.minutes.state.running": "در حال تهیه پیش‌نویس صورت‌جلسه",
   "meet.minutes.state.ready": "صورت‌جلسه آماده است",
   "meet.minutes.state.partial": "بخش‌هایی از صورت‌جلسه ناقص است.",
-  "meet.minutes.modelDenied": "ارائه‌دهنده دسترسی به مدل را رد کرد. مدیر می‌تواند اتصال را بررسی یا مدل پشتیبان موجودی برای صورت‌جلسه تعیین کند.",
+  "meet.minutes.modelDenied":
+    "ارائه‌دهنده دسترسی به مدل را رد کرد. مدیر می‌تواند اتصال را بررسی یا مدل پشتیبان موجودی برای صورت‌جلسه تعیین کند.",
   "meet.minutes.state.failed": "صورت‌جلسه ایجاد نشد. مجوزهای مدل و منابع را بررسی کنید.",
   "meet.minutes.state.cancelled": "ایجاد صورت‌جلسه لغو شد",
   "meet.minutes.kind.topic": "موضوع",
@@ -506,21 +523,26 @@ export default {
   "meet.transcript.estimatedVoice": "صدای تخمینی {voice}",
   "meet.transcript.endpoint": "میکروفون {endpoint}",
   "meet.transcript.silence": "گفتاری تشخیص داده نشد.",
-  "meet.transcript.queuePosition": "{count, plural, =0 {نوبت بعدی صف رونویسی} other {# کار در صف رونویسی پیش از شماست}}",
-  "meet.transcript.retryTime": "رونویسی در انتظار است. زودترین تلاش بعدی {time, date, medium} ساعت {time, time, medium} خواهد بود.",
+  "meet.transcript.queuePosition":
+    "{count, plural, =0 {نوبت بعدی صف رونویسی} other {# کار در صف رونویسی پیش از شماست}}",
+  "meet.transcript.retryTime":
+    "رونویسی در انتظار است. زودترین تلاش بعدی {time, date, medium} ساعت {time, time, medium} خواهد بود.",
   "meet.transcript.state.queued": "در انتظار رونویسی",
   "meet.transcript.state.running": "در حال رونویسی فایل ضبط‌شده",
   "meet.transcript.state.ready": "رونویسی کامل شد",
   "meet.transcript.state.partial": "رونویسی فقط برای بعضی از مسیرهای میکروفون ممکن بود.",
-  "meet.transcript.historicalIncomplete": "صدای اصلی میکروفون وجود ندارد یا با خط زمانی ضبط هم‌خوانی ندارد. برای رونویسی نسخه اصلی سالم را بازیابی کنید.",
-  "meet.transcript.historicalRecorder": "این مسیر قدیمی میکروفون به ضبط‌کننده خصوصی نیاز دارد. اتصال ضبط‌کننده را در تنظیمات استقرار بررسی کنید.",
+  "meet.transcript.historicalIncomplete":
+    "صدای اصلی میکروفون وجود ندارد یا با خط زمانی ضبط هم‌خوانی ندارد. برای رونویسی نسخه اصلی سالم را بازیابی کنید.",
+  "meet.transcript.historicalRecorder":
+    "این مسیر قدیمی میکروفون به ضبط‌کننده خصوصی نیاز دارد. اتصال ضبط‌کننده را در تنظیمات استقرار بررسی کنید.",
   "meet.transcript.state.failed": "رونویسی انجام نشد. مدل گفتار و مجوزهای منابع را بررسی کنید.",
   "meet.transcript.state.cancelled": "رونویسی لغو شد",
   "meet.recordingFile.back": "بازگشت",
   "meet.recordingFile.loading": "در حال باز کردن ضبط",
   "meet.recordingFile.download": "بارگیری",
   "meet.ended.accessChanged": "دیگر به این تماس دسترسی ندارید",
-  "meet.people.inviteUnavailable": "افزودن افراد هنگام تماس ممکن نیست. از «تماس‌ها» تماس گروهی بگیرید یا پیوند جلسه را به اشتراک بگذارید.",
+  "meet.people.inviteUnavailable":
+    "افزودن افراد هنگام تماس ممکن نیست. از «تماس‌ها» تماس گروهی بگیرید یا پیوند جلسه را به اشتراک بگذارید.",
   "meet.people.add": "افزودن افراد",
   "meet.people.waiting": "در انتظار ورود",
   "meet.people.admit": "اجازه ورود",
@@ -611,9 +633,11 @@ export default {
   "meet.present.noNotes": "این اسلاید یادداشت سخنران ندارد.",
   "meet.present.lectureChoice": "شروع سخنرانی هوش مصنوعی هم‌زمان با ارائه",
   "meet.present.lectureNotice": "عامل یادداشت‌های سخنران را برای همه می‌خواند یا هر صفحه را با صدای بلند توضیح می‌دهد.",
-  "meet.present.lectureAppoint": "عامل شما به‌عنوان هم‌میزبان می‌پیوندد و یادداشت‌های سخنران را برای همه می‌خواند یا هر صفحه را با صدای بلند توضیح می‌دهد.",
+  "meet.present.lectureAppoint":
+    "عامل شما به‌عنوان هم‌میزبان می‌پیوندد و یادداشت‌های سخنران را برای همه می‌خواند یا هر صفحه را با صدای بلند توضیح می‌دهد.",
   "meet.present.voiceChoice": "اجازه شنیدن جلسه به عامل برای کنترل صوتی",
-  "meet.present.voiceHint": "صدای جلسه رونویسی می‌شود. نام عامل را بگویید و سپس برای یافتن فایل «فایل Q4 Brief را ارائه کن»، برای مکث «سخنرانی را موقتاً متوقف کن» یا برای ادامه «سخنرانی را ادامه بده» بگویید. شنیدن تا زمانی که در کنترل‌های میزبان آن را خاموش کنید ادامه دارد.",
+  "meet.present.voiceHint":
+    "صدای جلسه رونویسی می‌شود. نام عامل را بگویید و سپس برای یافتن فایل «فایل Q4 Brief را ارائه کن»، برای مکث «سخنرانی را موقتاً متوقف کن» یا برای ادامه «سخنرانی را ادامه بده» بگویید. شنیدن تا زمانی که در کنترل‌های میزبان آن را خاموش کنید ادامه دارد.",
   "meet.present.preparingLecture": "در حال آماده‌سازی سخنرانی…",
   "meet.present.startLecture": "آغاز سخنرانی هوش مصنوعی",
   "meet.present.pauseLecture": "مکث در سخنرانی",
@@ -652,7 +676,8 @@ export default {
   "meet.hosting.owner": "{name} · عامل {owner}",
   "meet.hosting.pill": "{name} میزبان است",
   "meet.hosting.title": "عامل میزبان",
-  "meet.hosting.explain": "عامل فضای کاری با نشان هوش مصنوعی به‌عنوان میزبان مشترک می‌پیوندد و پس از بستن صفحه هم می‌ماند. هر زمان بخواهید می‌توانید کنترل را به دست بگیرید یا عامل را متوقف کنید.",
+  "meet.hosting.explain":
+    "عامل فضای کاری با نشان هوش مصنوعی به‌عنوان میزبان مشترک می‌پیوندد و پس از بستن صفحه هم می‌ماند. هر زمان بخواهید می‌توانید کنترل را به دست بگیرید یا عامل را متوقف کنید.",
   "meet.hosting.appoint": "واگذاری میزبانی به عامل من",
   "meet.hosting.hold": "در دست گرفتن کنترل",
   "meet.hosting.resume": "ازسرگیری",
@@ -660,14 +685,18 @@ export default {
   "meet.hosting.onlyAppointer": "فقط کسی که عامل را تعیین کرده می‌تواند میزبانی را دوباره به او بسپارد.",
   "meet.hosting.refusal.not_host": "فقط میزبان جلسه می‌تواند عامل تعیین کند و تنها عامل خودش را می‌تواند انتخاب کند.",
   "meet.hosting.refusal.not_meeting": "عامل فقط می‌تواند میزبانی تماس‌های جلسه را بر عهده بگیرد.",
-  "meet.hosting.refusal.organization": "سازمان شما به عامل‌ها اجازهٔ میزبانی جلسه نمی‌دهد. مدیر می‌تواند این گزینه را در بخش مدیریت تغییر دهد.",
-  "meet.hosting.refusal.no_media": "این فضای کاری سرویس رسانه ندارد و عامل نمی‌تواند به تماس بپیوندد. مدیر می‌تواند در مدیریت › برنامه‌ها › تماس‌ها یک سرویس وصل کند.",
+  "meet.hosting.refusal.organization":
+    "سازمان شما به عامل‌ها اجازهٔ میزبانی جلسه نمی‌دهد. مدیر می‌تواند این گزینه را در بخش مدیریت تغییر دهد.",
+  "meet.hosting.refusal.no_media":
+    "این فضای کاری سرویس رسانه ندارد و عامل نمی‌تواند به تماس بپیوندد. مدیر می‌تواند در مدیریت › برنامه‌ها › تماس‌ها یک سرویس وصل کند.",
   "meet.hosting.refusal.not_installed": "این نصب شامل عامل‌های تماس نمی‌شود.",
   "meet.hosting.refusal.no_agent": "هنوز عامل فضای کاری ندارید. یک بار عامل را باز و سپس آن را تعیین کنید.",
-  "meet.hosting.refusal.agent_paused": "عامل شما موقتاً متوقف شده است. در «عامل‌های من» آن را از سر بگیرید و سپس تعیین کنید.",
+  "meet.hosting.refusal.agent_paused":
+    "عامل شما موقتاً متوقف شده است. در «عامل‌های من» آن را از سر بگیرید و سپس تعیین کنید.",
   "meet.hosting.refusal.another_agent": "عامل دیگری میزبان این تماس است.",
   "meet.hosting.refusal.agent": "عامل نمی‌تواند عامل دیگری تعیین کند.",
-  "meet.hosting.refusal.not_in_person": "باید شخصاً این کار را انجام دهید. برنامه‌ای که از طرف شما عمل می‌کند نمی‌تواند عامل را تعیین یا متوقف کند یا کنترل را به دست بگیرد.",
+  "meet.hosting.refusal.not_in_person":
+    "باید شخصاً این کار را انجام دهید. برنامه‌ای که از طرف شما عمل می‌کند نمی‌تواند عامل را تعیین یا متوقف کند یا کنترل را به دست بگیرد.",
   "meet.hosting.lobbyTitle": "واگذاری میزبانی به عامل شما",
   "meet.hosting.lobbyLine": "با نشان هوش مصنوعی به‌عنوان میزبان مشترک می‌پیوندد",
   "meet.hosting.lobbyAppoint": "تعیین",
@@ -714,7 +743,8 @@ export default {
   "meet.agenda.timeOver": "{time} بیش از زمان مقرر",
   "meet.agenda.owner": "مسئول: {name}",
   "meet.agenda.warningNotice": "زمان این مورد رو به پایان است.",
-  "meet.agenda.overrunNotice": "وقت این مورد تمام شده است. زمان را تمدید کنید، مورد را به تعویق بیندازید یا به مورد بعدی بروید.",
+  "meet.agenda.overrunNotice":
+    "وقت این مورد تمام شده است. زمان را تمدید کنید، مورد را به تعویق بیندازید یا به مورد بعدی بروید.",
   "meet.agenda.start": "شروع دستور جلسه",
   "meet.agenda.nextItem": "مورد بعدی",
   "meet.agenda.extendFive": "+۵ دقیقه",
@@ -752,18 +782,22 @@ export default {
   "meet.agenda.instructHeading": "دستور به عامل میزبان",
   "meet.agenda.instructPlaceholder": "مثلاً پنج دقیقهٔ دیگر وقت بده",
   "meet.agenda.send": "ارسال",
-  "meet.sources.intro": "پاسخ‌های عمومی فقط از منابعی استفاده می‌کنند که همهٔ حاضران در تماس می‌توانند بخوانند. هر ارجاع با دسترسی خودتان باز می‌شود.",
+  "meet.sources.intro":
+    "پاسخ‌های عمومی فقط از منابعی استفاده می‌کنند که همهٔ حاضران در تماس می‌توانند بخوانند. هر ارجاع با دسترسی خودتان باز می‌شود.",
   "meet.sources.scopeLabel": "چه کسانی پاسخ را می‌بینند",
   "meet.sources.scopePublic": "همه",
   "meet.sources.scopePrivate": "خصوصی (فقط شما)",
-  "meet.sources.privateNote": "فقط شما پاسخ را می‌بینید. پاسخ هرگز با صدای بلند خوانده یا به صورت‌جلسه افزوده نمی‌شود. فقط مطالبی به کار می‌روند که هم شما و هم میزبان می‌توانید بخوانید.",
+  "meet.sources.privateNote":
+    "فقط شما پاسخ را می‌بینید. پاسخ هرگز با صدای بلند خوانده یا به صورت‌جلسه افزوده نمی‌شود. فقط مطالبی به کار می‌روند که هم شما و هم میزبان می‌توانید بخوانید.",
   "meet.sources.ownAgent": "دربارهٔ فایل‌ها و ایمیل‌هایتان از عامل خودتان بپرسید",
   "meet.sources.askPlaceholder": "از عامل جلسه بپرسید…",
   "meet.sources.askPrivatePlaceholder": "خصوصی از عامل بپرسید…",
   "meet.sources.askSend": "پرسیدن",
   "meet.sources.asking": "در حال پرسیدن…",
-  "meet.sources.agentHeld": "یکی از میزبانان کنترل را به دست گرفته است. عامل موقتاً متوقف شده و اکنون نمی‌تواند پاسخ دهد.",
-  "meet.sources.noAgent": "هنوز عامل میزبانی برای این تماس تعیین نشده است. پس از تعیین عامل، پاسخ‌های دارای ارجاع اینجا نمایش داده می‌شوند.",
+  "meet.sources.agentHeld":
+    "یکی از میزبانان کنترل را به دست گرفته است. عامل موقتاً متوقف شده و اکنون نمی‌تواند پاسخ دهد.",
+  "meet.sources.noAgent":
+    "هنوز عامل میزبانی برای این تماس تعیین نشده است. پس از تعیین عامل، پاسخ‌های دارای ارجاع اینجا نمایش داده می‌شوند.",
   "meet.sources.publicHeading": "پاسخ‌های دارای ارجاع",
   "meet.sources.privateHeading": "پاسخ‌های خصوصی · فقط شما",
   "meet.sources.openQuestionsHeading": "پرسش‌های باز برای صورت‌جلسه",
@@ -805,7 +839,8 @@ export default {
   "meet.interaction.quizLaunch": "اجرای آزمون",
   "meet.interaction.pollValidation": "یک پرسش و دست‌کم دو گزینه وارد کنید.",
   "meet.interaction.pollEmpty": "هنوز نظرسنجی وجود ندارد. میزبانان می‌توانند برای گردآوری پاسخ‌ها نظرسنجی را آغاز کنند.",
-  "meet.interaction.quizEmpty": "هنوز آزمون کوتاهی وجود ندارد. میزبانان می‌توانند آزمون را آغاز و در پایان امتیازها را آشکار کنند.",
+  "meet.interaction.quizEmpty":
+    "هنوز آزمون کوتاهی وجود ندارد. میزبانان می‌توانند آزمون را آغاز و در پایان امتیازها را آشکار کنند.",
   "meet.interaction.stateLive": "در حال اجرا",
   "meet.interaction.stateClosed": "پایان یافت",
   "meet.interaction.voteCount": "{count, plural, other {# رأی}}",
@@ -868,7 +903,8 @@ export default {
   "meet.hosting.admitOrg": "پذیرش خودکار اعضای سازمان",
   "meet.hosting.attendanceLabel": "ثبت خودکار حضور",
   "meet.hosting.activityTitle": "فعالیت عامل میزبان",
-  "meet.hosting.act.mutedYouReason": "{agent} میکروفون شما را بی‌صدا کرد ({reason}). هر زمان بخواهید می‌توانید صدا را وصل کنید.",
+  "meet.hosting.act.mutedYouReason":
+    "{agent} میکروفون شما را بی‌صدا کرد ({reason}). هر زمان بخواهید می‌توانید صدا را وصل کنید.",
   "meet.hosting.act.mutedYou": "{agent} میکروفون شما را بی‌صدا کرد. هر زمان بخواهید می‌توانید صدا را وصل کنید.",
   "meet.hosting.act.muted": "{agent} صدای {target} را قطع کرد",
   "meet.hosting.act.restricted": "{agent} پخش رسانهٔ {target} را متوقف کرد",
@@ -883,7 +919,8 @@ export default {
   "meet.hosting.act.attendance": "{agent} تنظیمات ثبت حضور را به‌روز کرد",
   "meet.hosting.act.generic": "{agent} اقدام {capability} را انجام داد",
   "meet.seriesMemory.title": "حافظهٔ مجموعه جلسات",
-  "meet.seriesMemory.intro": "تصمیم‌ها، اقدام‌های باز، موارد معوق و ترجیحات میزبانی در آغاز جلسهٔ بعد یادآوری می‌شوند. این داده‌ها جدا از حافظهٔ شخصی هر فرد نگه داشته می‌شوند.",
+  "meet.seriesMemory.intro":
+    "تصمیم‌ها، اقدام‌های باز، موارد معوق و ترجیحات میزبانی در آغاز جلسهٔ بعد یادآوری می‌شوند. این داده‌ها جدا از حافظهٔ شخصی هر فرد نگه داشته می‌شوند.",
   "meet.seriesMemory.empty": "هنوز چیزی برای این مجموعه جلسات به خاطر سپرده نشده است.",
   "meet.seriesMemory.categoryLabel": "دسته",
   "meet.seriesMemory.category.decision": "تصمیم",
@@ -907,7 +944,8 @@ export default {
   "meet.afterMeeting.conversation": "ارسال صورت‌جلسه به گفتگو",
   "meet.afterMeeting.noConversation": "هیچ‌کدام",
   "meet.afterMeeting.reviewBeforePost": "نمایش صورت‌جلسه پیش از ارسال",
-  "meet.afterMeeting.reviewHint": "اگر خاموش باشد صورت‌جلسه به‌محض آماده شدن در گفتگوی پیوندشده ارسال می‌شود. اگر روشن باشد تا تأیید شما منتظر می‌ماند.",
+  "meet.afterMeeting.reviewHint":
+    "اگر خاموش باشد صورت‌جلسه به‌محض آماده شدن در گفتگوی پیوندشده ارسال می‌شود. اگر روشن باشد تا تأیید شما منتظر می‌ماند.",
   "meet.afterMeeting.shareAccess": "دسترسی اعضای گفتگو",
   "meet.afterMeeting.shareViewer": "امکان مشاهده",
   "meet.afterMeeting.shareEditor": "امکان ویرایش",
@@ -920,7 +958,8 @@ export default {
   "meet.hosting.releaseFloor": "پس گرفتن نوبت صحبت",
   "meet.host.allowAttendingAgents": "اجازهٔ حضور به عامل‌ها",
   "meet.attend.lobbyTitle": "فرستادن عامل من",
-  "meet.attend.lobbyLine": "عامل شما می‌پیوندد، اگر به او نوبت صحبت برسد فقط گزارش آماده‌شدهٔ شما را می‌خواند و یادداشت‌های خصوصی برایتان می‌فرستد.",
+  "meet.attend.lobbyLine":
+    "عامل شما می‌پیوندد، اگر به او نوبت صحبت برسد فقط گزارش آماده‌شدهٔ شما را می‌خواند و یادداشت‌های خصوصی برایتان می‌فرستد.",
   "meet.attend.send": "فرستادن عامل من",
   "meet.attend.cancel": "لغو حضور عامل",
   "meet.attend.save": "ذخیرهٔ گزارش",
@@ -945,7 +984,8 @@ export default {
   "meet.enhance.appearance.off": "خاموش",
   "meet.enhance.appearance.subtle": "ملایم",
   "meet.enhance.appearance.smooth": "صاف",
-  "meet.assistant.intro": "دربارهٔ جلسهٔ جاری بپرسید یا با کمک گفته‌ها، دستور جلسه و فایل‌های در دسترس از جریان جلسه باخبر شوید.",
+  "meet.assistant.intro":
+    "دربارهٔ جلسهٔ جاری بپرسید یا با کمک گفته‌ها، دستور جلسه و فایل‌های در دسترس از جریان جلسه باخبر شوید.",
   "meet.assistant.quickActions": "کمک هوش مصنوعی در تماس",
   "meet.assistant.mode.ask": "پرسش دربارهٔ جلسه",
   "meet.assistant.mode.summary": "خلاصه تا این لحظه",
@@ -961,7 +1001,8 @@ export default {
   "meet.recording.quality.screen_hd": "صفحهٔ مشترک با جزئیات زیاد (1080p)",
   "meet.transcript.openInDrive": "باز کردن در درایو: {name}",
   "meet.transcript.shareDocument": "اشتراک‌گذاری سند رونویسی",
-  "meet.transcript.saveAudience": "ذخیره کردن بیننده‌ای اضافه نمی‌کند. برای بررسی دسترسی و انتخاب گیرندگان از «اشتراک‌گذاری سند رونویسی» استفاده کنید.",
+  "meet.transcript.saveAudience":
+    "ذخیره کردن بیننده‌ای اضافه نمی‌کند. برای بررسی دسترسی و انتخاب گیرندگان از «اشتراک‌گذاری سند رونویسی» استفاده کنید.",
   "meet.transcript.saveToDrive": "ذخیرهٔ رونویسی در درایو",
   "meet.transcript.updateDrive": "به‌روزرسانی رونویسی در درایو",
   "meet.people.inviteExternal": "دعوت از مهمان خارجی",
@@ -989,19 +1030,26 @@ export default {
   "meet.network.state.degraded": "محدود",
   "meet.network.state.failed": "در دسترس نیست",
   "meet.network.code.media_ready": "سرویس صوت و تصویر آماده است.",
-  "meet.network.code.media_not_configured": "سرویس رسانه تنظیم نشده است. تماس‌ها زنگ می‌خورند و می‌توانید بدون صدا یا تصویر به آن‌ها بپیوندید.",
+  "meet.network.code.media_not_configured":
+    "سرویس رسانه تنظیم نشده است. تماس‌ها زنگ می‌خورند و می‌توانید بدون صدا یا تصویر به آن‌ها بپیوندید.",
   "meet.network.code.media_unavailable": "طبق خط‌مشی سازمان سرویس رسانه در دسترس نیست.",
   "meet.network.code.direct_srflx": "عبور مستقیم از NAT با STUN در این مرورگر موفق بود.",
   "meet.network.code.direct_host": "رابط شبکهٔ محلی در دسترس است. تماس مستقیم در شبکه‌های باز کار می‌کند.",
   "meet.network.code.direct_none": "هیچ نامزد مستقیم ICE یافت نشد. استفاده از رلهٔ TURN در این شبکه توصیه می‌شود.",
   "meet.network.code.webrtc_unsupported": "WebRTC در این مرورگر در دسترس نیست.",
-  "meet.network.code.relay_gathered_tls443": "نامزد رلهٔ TURN پیدا شد. رلهٔ TLS روی پورت 443 برای دیوارهای آتش سخت‌گیرانهٔ شرکت آماده است.",
+  "meet.network.code.relay_gathered_tls443":
+    "نامزد رلهٔ TURN پیدا شد. رلهٔ TLS روی پورت 443 برای دیوارهای آتش سخت‌گیرانهٔ شرکت آماده است.",
   "meet.network.code.relay_gathered": "نامزد رلهٔ TURN از این مرورگر پیدا شد.",
-  "meet.network.code.relay_tls443_configured": "برای پراکسی‌هایی که فقط پورت 443 را می‌پذیرند، TURN از طریق TLS روی پورت 443 با اطلاعات ورود جداگانه برای هر دستگاه تنظیم شده است.",
-  "meet.network.code.relay_tcp_configured": "TURN از طریق TCP یا TLS تنظیم شده است. برای پراکسی‌هایی که فقط پورت 443 را می‌پذیرند رلهٔ turns: را روی پورت 443 اضافه کنید.",
-  "meet.network.code.relay_udp_only": "TURN فقط از طریق UDP تنظیم شده است. شبکه‌هایی که UDP را مسدود می‌کنند به TCP یا TLS روی پورت 443 نیاز دارند.",
-  "meet.network.code.relay_misconfigured": "نشانی‌های TURN بدون کلید محرمانهٔ مشترک تنظیم شده‌اند. مدیر باید آن را در مدیریت › برنامه‌ها › تماس‌ها تنظیم کند.",
-  "meet.network.code.relay_not_configured": "رلهٔ TURN تنظیم نشده است. تماس در شبکه‌های باز کار می‌کند و شبکه‌هایی که UDP را مسدود می‌کنند به رلهٔ TURN نیاز دارند.",
+  "meet.network.code.relay_tls443_configured":
+    "برای پراکسی‌هایی که فقط پورت 443 را می‌پذیرند، TURN از طریق TLS روی پورت 443 با اطلاعات ورود جداگانه برای هر دستگاه تنظیم شده است.",
+  "meet.network.code.relay_tcp_configured":
+    "TURN از طریق TCP یا TLS تنظیم شده است. برای پراکسی‌هایی که فقط پورت 443 را می‌پذیرند رلهٔ turns: را روی پورت 443 اضافه کنید.",
+  "meet.network.code.relay_udp_only":
+    "TURN فقط از طریق UDP تنظیم شده است. شبکه‌هایی که UDP را مسدود می‌کنند به TCP یا TLS روی پورت 443 نیاز دارند.",
+  "meet.network.code.relay_misconfigured":
+    "نشانی‌های TURN بدون کلید محرمانهٔ مشترک تنظیم شده‌اند. مدیر باید آن را در مدیریت › برنامه‌ها › تماس‌ها تنظیم کند.",
+  "meet.network.code.relay_not_configured":
+    "رلهٔ TURN تنظیم نشده است. تماس در شبکه‌های باز کار می‌کند و شبکه‌هایی که UDP را مسدود می‌کنند به رلهٔ TURN نیاز دارند.",
   "meet.network.candidates": "نامزدهای یافت‌شده در {durationMs} میلی‌ثانیه: محلی {host}، NAT ‏{srflx}، رله {relay}.",
   "meet.network.relayOnlyLabel": "فقط رله (دیوار آتش سخت‌گیرانه / پورت 443)",
   "meet.network.relayOnlyDisabled": "پس از تنظیم رلهٔ TURN توسط مدیر در مدیریت › برنامه‌ها › تماس‌ها در دسترس خواهد بود.",
@@ -1022,7 +1070,8 @@ export default {
   "meet.float.choice.always": "همیشه",
   "meet.settings.title": "تنظیمات",
   "meet.settings.general": "عمومی",
-  "meet.settings.floatingHint": "هنگام جابه‌جایی بین برگه‌ها یا اشتراک‌گذاری پنجره یا صفحه، تماس را در پنجره‌ای شناور نگه دارید. در Chrome روی رایانه در دسترس است.",
+  "meet.settings.floatingHint":
+    "هنگام جابه‌جایی بین برگه‌ها یا اشتراک‌گذاری پنجره یا صفحه، تماس را در پنجره‌ای شناور نگه دارید. در Chrome روی رایانه در دسترس است.",
   "meet.float.back": "بازگشت به برگه",
   "meet.float.presenting": "{name} در حال ارائه است",
   "meet.float.unsupported": "تصویر در تصویر در Chrome روی رایانه در دسترس است.",
@@ -1036,5 +1085,5 @@ export default {
   "meet.kind.recording.title": "ضبط",
   "meet.afterMeeting.shareCommenter": "امکان نظر دادن",
   "meet.sound.mute": "بی‌صدا کردن صداهای جلسه",
-  "meet.sound.unmute": "روشن کردن صداهای جلسه"
+  "meet.sound.unmute": "روشن کردن صداهای جلسه",
 };

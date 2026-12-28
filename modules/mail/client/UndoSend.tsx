@@ -1,12 +1,17 @@
-import { useEffect, useRef, useState } from "react";
-import type { HeldSend, SendOutcome } from "@open-workspace/mail-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
+import type { HeldSend, SendOutcome } from "@open-workspace/mail-contracts";
+import { useEffect, useRef, useState } from "react";
 import { mailApi } from "./api";
 import type { Draft } from "./drafts";
 
-export interface PendingSend { receipt: HeldSend; mailbox: string; draft?: Draft; draftId?: string }
+export interface PendingSend {
+  receipt: HeldSend;
+  mailbox: string;
+  draft?: Draft;
+  draftId?: string;
+}
 
 /** Only receipts survive a closed tab. Mail content stays in the provider draft. */
 export function pendingSends(storage: Storage, owner: string) {
@@ -20,21 +25,46 @@ export function pendingSends(storage: Storage, owner: string) {
         try {
           const { mailbox, receipt, draftId } = JSON.parse(storage.getItem(key) ?? "null");
           if (typeof mailbox === "string" && typeof receipt?.send === "string" && key === prefix + receipt.send)
-            found.push({ mailbox, receipt: { ...receipt, remainingMs: 0 }, ...(typeof draftId === "string" ? { draftId } : {}) });
-        } catch { /* Ignore an incomplete receipt from an older tab. */ }
+            found.push({
+              mailbox,
+              receipt: { ...receipt, remainingMs: 0 },
+              ...(typeof draftId === "string" ? { draftId } : {}),
+            });
+        } catch {
+          /* Ignore an incomplete receipt from an older tab. */
+        }
       }
       return found;
     },
     put(mailbox: string, receipt: HeldSend, draftId?: string) {
-      try { storage.setItem(prefix + receipt.send, JSON.stringify({ mailbox, receipt, ...(draftId ? { draftId } : {}) })); } catch { /* This tab still tracks delivery. */ }
+      try {
+        storage.setItem(prefix + receipt.send, JSON.stringify({ mailbox, receipt, ...(draftId ? { draftId } : {}) }));
+      } catch {
+        /* This tab still tracks delivery. */
+      }
     },
-    remove(send: string) { storage.removeItem(prefix + send); },
+    remove(send: string) {
+      storage.removeItem(prefix + send);
+    },
   };
 }
 
-export function UndoSend({ pending, visible, inMailbox, dismiss, restored, ended, problem }: {
-  pending: PendingSend; visible: boolean; inMailbox: boolean; dismiss: () => void; restored: () => void;
-  problem: (message: string) => void; ended: (outcome?: SendOutcome, error?: string) => void;
+export function UndoSend({
+  pending,
+  visible,
+  inMailbox,
+  dismiss,
+  restored,
+  ended,
+  problem,
+}: {
+  pending: PendingSend;
+  visible: boolean;
+  inMailbox: boolean;
+  dismiss: () => void;
+  restored: () => void;
+  problem: (message: string) => void;
+  ended: (outcome?: SendOutcome, error?: string) => void;
 }) {
   const t = useT();
   const bar = useRef<HTMLDivElement>(null);
@@ -72,7 +102,10 @@ export function UndoSend({ pending, visible, inMailbox, dismiss, restored, ended
       try {
         const result = await mailApi.heldStatus(mailbox, receipt.send);
         if (!active) return;
-        if (result.uncertain) { setUncertain(true); return; }
+        if (result.uncertain) {
+          setUncertain(true);
+          return;
+        }
         if (result.outcome || result.error || result.state === "cancelled") {
           actions.current.ended(result.outcome, result.error);
           return;
@@ -80,13 +113,22 @@ export function UndoSend({ pending, visible, inMailbox, dismiss, restored, ended
       } catch (failure) {
         if (!active) return;
         const code = (failure as { code?: string }).code;
-        if (code === "not_found") { actions.current.ended(); return; }
-        if (code === "forbidden" || code === "unauthenticated") { actions.current.problem(errorText(failure)); return; }
+        if (code === "not_found") {
+          actions.current.ended();
+          return;
+        }
+        if (code === "forbidden" || code === "unauthenticated") {
+          actions.current.problem(errorText(failure));
+          return;
+        }
       }
       if (active) timer = window.setTimeout(check, 1500);
     };
     timer = window.setTimeout(check, Math.max(0, expires.current - performance.now()));
-    return () => { active = false; clearTimeout(timer); };
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [mailbox, receipt, uncertain]);
   async function undo() {
     if (busy) return;
@@ -99,25 +141,51 @@ export function UndoSend({ pending, visible, inMailbox, dismiss, restored, ended
       // A lost cancellation response can still mean the worker was stopped.
       try {
         const state = await mailApi.heldStatus(mailbox, receipt.send);
-        if (state.state === "cancelled") { actions.current.restored(); return; }
-      } catch { /* The original refusal is the reason the user needs. */ }
+        if (state.state === "cancelled") {
+          actions.current.restored();
+          return;
+        }
+      } catch {
+        /* The original refusal is the reason the user needs. */
+      }
       setBusy(false);
       actions.current.problem(errorText(failure));
     }
   }
-  if (uncertain && inMailbox) return <div className="ml-notice">
-    <span role="status">{t("mail.web.checkDelivery")}</span>
-    <button type="button" className="ml-text-button" disabled={busy} onClick={async () => {
-      setBusy(true);
-      try { await mailApi.retryHeld(mailbox, receipt.send); setUncertain(false); }
-      catch (failure) { actions.current.problem(errorText(failure)); }
-      finally { setBusy(false); }
-    }}>{t("mail.compose.tryAgain")}</button>
-  </div>;
+  if (uncertain && inMailbox)
+    return (
+      <div className="ml-notice">
+        <span role="status">{t("mail.web.checkDelivery")}</span>
+        <button
+          type="button"
+          className="ml-text-button"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await mailApi.retryHeld(mailbox, receipt.send);
+              setUncertain(false);
+            } catch (failure) {
+              actions.current.problem(errorText(failure));
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          {t("mail.compose.tryAgain")}
+        </button>
+      </div>
+    );
   if (!visible) return null;
-  return <div className="ml-send-snackbar" ref={bar}>
-    <span role="status">{t("mail.web.sent")}</span>
-    <button type="button" className="ml-snackbar-action" onClick={() => void undo()} disabled={busy}>{t("mail.web.undo")}</button>
-    <button type="button" className="ml-snackbar-dismiss" onClick={dismiss} aria-label={t("mail.web.dismiss")}><X size={18} aria-hidden="true"/></button>
-  </div>;
+  return (
+    <div className="ml-send-snackbar" ref={bar}>
+      <span role="status">{t("mail.web.sent")}</span>
+      <button type="button" className="ml-snackbar-action" onClick={() => void undo()} disabled={busy}>
+        {t("mail.web.undo")}
+      </button>
+      <button type="button" className="ml-snackbar-dismiss" onClick={dismiss} aria-label={t("mail.web.dismiss")}>
+        <X size={18} aria-hidden="true" />
+      </button>
+    </div>
+  );
 }

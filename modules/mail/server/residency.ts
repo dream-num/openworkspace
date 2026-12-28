@@ -1,6 +1,11 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { isSelfHostedProvider, type MailConnectKind, type MailProviderKind, type MailResidency } from "@open-workspace/mail-contracts";
+import {
+  isSelfHostedProvider,
+  type MailConnectKind,
+  type MailProviderKind,
+  type MailResidency,
+} from "@open-workspace/mail-contracts";
 import type { ProviderPlacement, RegionPolicyService } from "@open-workspace/server-core/region";
 import type { MailSettings } from "./settings.ts";
 
@@ -32,16 +37,35 @@ export interface MailRegions {
 }
 
 export function mailRegions(settings: MailSettings, region: RegionPolicyService | undefined): MailRegions {
-  const target = (kind: MailConnectKind, where: string | undefined) => ({ service: `mail.${kind}`, ...(where ? { region: where } : {}) });
+  const target = (kind: MailConnectKind, where: string | undefined) => ({
+    service: `mail.${kind}`,
+    ...(where ? { region: where } : {}),
+  });
   return {
     async of(context, kind) {
-      if (!isOutside(kind)) return region ? { region: await region.regionOf(context.workspace), residency: { allowed: true } } : {};
+      if (!isOutside(kind))
+        return region ? { region: await region.regionOf(context.workspace), residency: { allowed: true } } : {};
       const where = await settings.region(context.workspace, kind);
       if (!region) return where ? { region: where } : {};
       const decision = await region.decide(context, "store", target(kind, where));
       // Undeclared, it is not this deployment, whatever the check says of a place it cannot name.
-      if (!where) return { residency: decision.limited ? { allowed: false, reason: undeclared(kind) } : decision.allowed ? { allowed: true } : { allowed: false, reason: decision.reason ?? undeclared(kind) } };
-      return { region: where, residency: decision.allowed ? { allowed: true } : { allowed: false, reason: decision.reason ?? `Your organization does not allow its mail to be kept in ${where}.` } };
+      if (!where)
+        return {
+          residency: decision.limited
+            ? { allowed: false, reason: undeclared(kind) }
+            : decision.allowed
+              ? { allowed: true }
+              : { allowed: false, reason: decision.reason ?? undeclared(kind) },
+        };
+      return {
+        region: where,
+        residency: decision.allowed
+          ? { allowed: true }
+          : {
+              allowed: false,
+              reason: decision.reason ?? `Your organization does not allow its mail to be kept in ${where}.`,
+            },
+      };
     },
     async check(context, kind) {
       if (!region || !isOutside(kind)) return;
@@ -49,17 +73,29 @@ export function mailRegions(settings: MailSettings, region: RegionPolicyService 
       if (!where) {
         const decision = await region.decide(context, "store", target(kind, undefined));
         // As for calls' media, an undeclared place is refused by the decision alone: there is no region to record.
-        if (decision.limited || !decision.allowed) throw new WorkspaceError("forbidden", undeclared(kind), { hint: "An administrator sets the provider's region, mail.<provider>.region, in Admin › Apps › Mail." });
+        if (decision.limited || !decision.allowed)
+          throw new WorkspaceError("forbidden", undeclared(kind), {
+            hint: "An administrator sets the provider's region, mail.<provider>.region, in Admin › Apps › Mail.",
+          });
         return;
       }
       await region.check(context, "store", target(kind, where));
     },
     async placements(workspace) {
       const offered = await settings.providers(workspace);
-      return Promise.all(offered.map(async (kind) => {
-        const where = await settings.region(workspace, kind);
-        return { id: `mail.${kind}`, name: names[kind] === "the IMAP servers" ? "IMAP servers" : names[kind], kind: "mail", ...(where ? { region: where } : {}), stores: true, processes: false };
-      }));
+      return Promise.all(
+        offered.map(async (kind) => {
+          const where = await settings.region(workspace, kind);
+          return {
+            id: `mail.${kind}`,
+            name: names[kind] === "the IMAP servers" ? "IMAP servers" : names[kind],
+            kind: "mail",
+            ...(where ? { region: where } : {}),
+            stores: true,
+            processes: false,
+          };
+        }),
+      );
     },
   };
 }

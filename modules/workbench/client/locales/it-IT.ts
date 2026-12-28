@@ -3,13 +3,15 @@ export default {
   "workbench.desk.added": "{widget}: aggiunto",
   "workbench.desk.already": "Già aggiunto",
   "workbench.desk.apps": "App",
-  "workbench.desk.changed": "Il layout è stato modificato in un'altra finestra o dal tuo agente. Stai vedendo l'ultima versione.",
+  "workbench.desk.changed":
+    "Il layout è stato modificato in un'altra finestra o dal tuo agente. Stai vedendo l'ultima versione.",
   "workbench.desk.done": "Fine",
   "workbench.desk.earlier": "Sposta prima",
   "workbench.desk.edit": "Modifica disposizione",
   "workbench.desk.empty": "Non ci sono ancora widget qui.",
   "workbench.desk.general": "Generale",
-  "workbench.desk.help": "I tasti freccia spostano questo widget. Usa il menu delle opzioni per ridimensionarlo o rimuoverlo.",
+  "workbench.desk.help":
+    "I tasti freccia spostano questo widget. Usa il menu delle opzioni per ridimensionarlo o rimuoverlo.",
   "workbench.desk.later": "Sposta dopo",
   "workbench.desk.moved": "{widget} spostato in posizione {position} di {count}",
   "workbench.desk.arrange": "Trascina per spostare. Usa ⋯ per ridimensionare o rimuovere.",
@@ -53,11 +55,13 @@ export default {
   "workbench.rhythm.files": "File modificati",
   "workbench.rhythm.none": "Il tuo lavoro registrato apparirà qui",
   "workbench.rhythm.tasks": "Attività completate",
-  "workbench.rhythm.total": "{count, plural, one {# cosa fatta} other {# cose fatte}} in {weeks, plural, one {# settimana} other {# settimane}}",
+  "workbench.rhythm.total":
+    "{count, plural, one {# cosa fatta} other {# cose fatte}} in {weeks, plural, one {# settimana} other {# settimane}}",
   "workbench.rhythm.week": "Questa settimana",
   "workbench.rhythm.ask": "Riassumi che cosa ho fatto questa settimana",
   "workbench.noDesk": "“Il mio lavoro” non è disponibile per questo account.",
-  "workbench.widget.rhythm.description": "Dodici settimane del tuo lavoro registrato in una mappa di calore, un quadrato al giorno.",
+  "workbench.widget.rhythm.description":
+    "Dodici settimane del tuo lavoro registrato in una mappa di calore, un quadrato al giorno.",
   "workbench.widget.rhythm.label": "Ritmo di lavoro",
   "workbench.app.workbench.name": "Area di lavoro",
   "workbench.backdrop.alps": "Cima innevata",
@@ -118,15 +122,20 @@ export default {
   "workbench.template.everyday.label": "Quotidiano",
   "workbench.template.lead.description": "Per chi è atteso da altri: prima le decisioni, poi lo stato dei progetti.",
   "workbench.template.lead.label": "Responsabile",
-  "workbench.template.maker.description": "Per design e ingegneria: prima il tempo senza riunioni, il tuo lavoro in grande, il resto in piccolo.",
+  "workbench.template.maker.description":
+    "Per design e ingegneria: prima il tempo senza riunioni, il tuo lavoro in grande, il resto in piccolo.",
   "workbench.template.maker.label": "Produzione",
-  "workbench.template.people.description": "Per vendite, assistenza e risorse umane: chat e posta in grande, con accanto la prossima riunione.",
+  "workbench.template.people.description":
+    "Per vendite, assistenza e risorse umane: chat e posta in grande, con accanto la prossima riunione.",
   "workbench.template.people.label": "Conversazioni",
-  "workbench.template.project.description": "Per il lavoro su prodotti e progetti: a che punto sono, cosa viene dopo e i file.",
+  "workbench.template.project.description":
+    "Per il lavoro su prodotti e progetti: a che punto sono, cosa viene dopo e i file.",
   "workbench.template.project.label": "Progetti",
-  "workbench.template.quiet.description": "La tua lista, la prossima riunione e il file che avevi aperto. Il resto sono pochi numeri.",
+  "workbench.template.quiet.description":
+    "La tua lista, la prossima riunione e il file che avevi aperto. Il resto sono pochi numeri.",
   "workbench.template.quiet.label": "Tranquillo",
-  "workbench.template.week.description": "Per giornate piene di riunioni: la settimana come orario, con lo spazio che resta ogni giorno.",
+  "workbench.template.week.description":
+    "Per giornate piene di riunioni: la settimana come orario, con lo spazio che resta ogni giorno.",
   "workbench.template.week.label": "Calendario pieno",
   "workbench.untitled": "Senza titolo",
 };

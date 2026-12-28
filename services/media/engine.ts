@@ -1,4 +1,15 @@
-import type { MediaPipePeer, MediaPipeTrack, MediaDtlsParameters, MediaExitTarget, MediaIceCandidate, MediaIceParameters, MediaNodeNetwork, MediaRtpCapabilities, MediaRtpParameters, MediaSrtpParameters } from "@open-workspace/core/media-service";
+import type {
+  MediaPipePeer,
+  MediaPipeTrack,
+  MediaDtlsParameters,
+  MediaExitTarget,
+  MediaIceCandidate,
+  MediaIceParameters,
+  MediaNodeNetwork,
+  MediaRtpCapabilities,
+  MediaRtpParameters,
+  MediaSrtpParameters,
+} from "@open-workspace/core/media-service";
 
 /*
  * What the service needs of a media engine (RTC-005): rooms that forward media between transports. mediasoup.ts
@@ -30,7 +41,11 @@ export interface EngineTransport {
   readonly dtlsParameters: MediaDtlsParameters;
   connect(dtlsParameters: MediaDtlsParameters): Promise<void>;
   restartIce(): Promise<MediaIceParameters>;
-  produce(options: { kind: "audio" | "video"; rtpParameters: MediaRtpParameters; paused: boolean }): Promise<EngineProducer>;
+  produce(options: {
+    kind: "audio" | "video";
+    rtpParameters: MediaRtpParameters;
+    paused: boolean;
+  }): Promise<EngineProducer>;
   /** Always paused: the receiver resumes it once it can receive (RTC-030). */
   consume(options: { producer: EngineProducer; rtpCapabilities: MediaRtpCapabilities }): Promise<EngineConsumer>;
   close(): void;
@@ -73,12 +88,21 @@ export interface EngineRoom {
    * Sends a producer's RTP to `target` from a plain transport, without comedia: nothing has to come back for it to
    * send (RTC-038). With SRTP the exit returns its local sender key. Optional: an engine without it makes no exits.
    */
-  createExit?(options: { producer: EngineProducer; target: MediaExitTarget; srtp?: MediaSrtpParameters }): Promise<EngineExit>;
+  createExit?(options: {
+    producer: EngineProducer;
+    target: MediaExitTarget;
+    srtp?: MediaSrtpParameters;
+  }): Promise<EngineExit>;
   /**
    * Receives audio RTP from `source` on a plain transport without comedia, and publishes it as a producer on the room
    * (MA3; AGH-120). Optional: an engine without it makes no entries.
    */
-  createEntry?(options: { source: MediaExitTarget; kind: "audio"; rtpParameters: MediaRtpParameters; srtp?: MediaSrtpParameters }): Promise<EngineEntry>;
+  createEntry?(options: {
+    source: MediaExitTarget;
+    kind: "audio";
+    rtpParameters: MediaRtpParameters;
+    srtp?: MediaSrtpParameters;
+  }): Promise<EngineEntry>;
   close(): void;
 }
 export interface MediaEngine {
@@ -90,7 +114,11 @@ export interface MediaEngine {
   /** Where browsers reach its media ports, for the deployment's checks (RTC-033, RTC-050). */
   readonly network?: MediaNodeNetwork;
   /** Makes a room on the worker of that index. `lost` is called when it ends without the service asking: its worker died. */
-  createRoom(worker: number, lost: (reason: string) => void, reservePipe?: (worker: number) => () => void): Promise<EngineRoom>;
+  createRoom(
+    worker: number,
+    lost: (reason: string) => void,
+    reservePipe?: (worker: number) => () => void,
+  ): Promise<EngineRoom>;
   close(): Promise<void>;
 }
 

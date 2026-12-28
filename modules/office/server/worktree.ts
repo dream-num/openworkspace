@@ -1,7 +1,7 @@
 import { translateSettings } from "@open-workspace/core/configuration";
 import { WORKTREES_OFFERED } from "@open-workspace/core/office-review";
-import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
+import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { DOCUMENT_REVIEW } from "@open-workspace/server-core/document-review";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
 import type { ServerModule } from "@open-workspace/server-core/module";
@@ -17,21 +17,37 @@ import settingsTranslations from "./settings.translations.ts";
  * what exists; nothing merges by that.
  */
 const setting: ServerConfigDefinition = {
-  key: WORKTREES_OFFERED, type: "boolean", version: 1, default: false,
+  key: WORKTREES_OFFERED,
+  type: "boolean",
+  version: 1,
+  default: false,
   label: "Offer worktrees",
-  description: "Enable worktrees for document review and the agent’s pending changes policy. When off, edits to documents without mandatory review can take effect directly. Edits requiring review are blocked. Existing worktrees remain available without merging.",
-  scopes: ["organization"], effect: "live", retainResetVersion: true,
+  description:
+    "Enable worktrees for document review and the agent’s pending changes policy. When off, edits to documents without mandatory review can take effect directly. Edits requiring review are blocked. Existing worktrees remain available without merging.",
+  scopes: ["organization"],
+  effect: "live",
+  retainResetVersion: true,
 };
 
 /** The organization's switch, and the answer other modules ask before they keep an agent's content (AGP-053). */
 export const documentFeatures: ServerModule = {
-  manifest: { id: "features", version: "0.2.0", platform: 1, essential: true, configuration: translateSettings([setting], settingsTranslations), optional: [OFFICE_REPOSITORY, TASKS, CONFIGURATION, { ...DOCUMENTS, lookup: "on-use" }], provides: [DOCUMENT_REVIEW] },
+  manifest: {
+    id: "features",
+    version: "0.2.0",
+    platform: 1,
+    essential: true,
+    configuration: translateSettings([setting], settingsTranslations),
+    optional: [OFFICE_REPOSITORY, TASKS, CONFIGURATION, { ...DOCUMENTS, lookup: "on-use" }],
+    provides: [DOCUMENT_REVIEW],
+  },
   start(_context, services) {
     const repository = services.find(OFFICE_REPOSITORY);
     const configuration = services.find(CONFIGURATION);
     services.provide(DOCUMENT_REVIEW, {
       holds: repository
-        ? reviewHolds(repository, services.find(TASKS), worktreesOffered(configuration), configuration, () => services.find(DOCUMENTS))
+        ? reviewHolds(repository, services.find(TASKS), worktreesOffered(configuration), configuration, () =>
+            services.find(DOCUMENTS),
+          )
         : async () => false,
     });
     return {};

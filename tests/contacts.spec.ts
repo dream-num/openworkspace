@@ -27,15 +27,22 @@ test("a person creates, finds, reviews and merges their own contacts in the addr
     await dialog.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByText("+81 3 5555 0123", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Import contacts", exact: true }).click();
-    const file = Buffer.from("BEGIN:VCARD\r\nVERSION:3.0\r\nUID:desk-vendor\r\nFN:Taro Yamada\r\nEMAIL:taro@example.net\r\nEMAIL:desk@example.net\r\nEND:VCARD");
-    await dialog.getByLabel("Select a vCard (.vcf) file").setInputFiles({ name: "desk.vcf", mimeType: "text/vcard", buffer: file });
+    const file = Buffer.from(
+      "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:desk-vendor\r\nFN:Taro Yamada\r\nEMAIL:taro@example.net\r\nEMAIL:desk@example.net\r\nEND:VCARD",
+    );
+    await dialog
+      .getByLabel("Select a vCard (.vcf) file")
+      .setInputFiles({ name: "desk.vcf", mimeType: "text/vcard", buffer: file });
     await dialog.getByRole("button", { name: "Import contacts" }).click();
     await expect(page.getByRole("heading", { name: "Possible duplicates" })).toBeVisible();
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       const bounds = await page.locator(".ct-panel").boundingBox();
       expect(bounds && bounds.x + bounds.width).toBeLessThanOrEqual(width);
-      await info.attach("contact-review-" + width, { body: await page.locator(".ct-panel").screenshot(), contentType: "image/png" });
+      await info.attach("contact-review-" + width, {
+        body: await page.locator(".ct-panel").screenshot(),
+        contentType: "image/png",
+      });
     }
     await page.getByRole("button", { name: "Review match" }).click();
     await expect(dialog).toContainText("desk@example.net");
@@ -59,5 +66,7 @@ test("a person creates, finds, reviews and merges their own contacts in the addr
     await expect(page.getByRole("heading", { name: "No contacts yet" })).toBeVisible();
     await page.getByRole("button", { name: "Trash", exact: true }).click();
     await expect(page.getByRole("button", { name: "Recover 山田 太郎" })).toBeVisible();
-  } finally { await server.stop(); }
+  } finally {
+    await server.stop();
+  }
 });

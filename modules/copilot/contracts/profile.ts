@@ -55,7 +55,13 @@ export interface ProfileInEffect {
 
 /** A profile as `agent.md`: its items in front matter, its instructions below. */
 export function toAgentMd(profile: AgentProfileDocument): string {
-  const lines = ["---", `protocol: ${profile.protocol}`, `scope: ${profile.scope}`, `version: ${profile.version}`, `owner: ${profile.owner}`];
+  const lines = [
+    "---",
+    `protocol: ${profile.protocol}`,
+    `scope: ${profile.scope}`,
+    `version: ${profile.version}`,
+    `owner: ${profile.owner}`,
+  ];
   for (const item of ["name", "language", "style"] as const) {
     const value = profile[item];
     if (value !== undefined) lines.push(`${item}: ${value.replace(/[\r\n]+/g, " ")}`);
@@ -79,11 +85,15 @@ export function fromAgentMd(text: string): { values: ProfileValues; problems: st
     for (const line of front[1].split("\n")) {
       if (!line.trim() || line.trimStart().startsWith("#")) continue;
       const pair = /^([A-Za-z]+):\s*(.*)$/.exec(line.trim());
-      if (!pair) { problems.push(`This line of the front matter is not "key: value": ${line.trim()}`); continue; }
+      if (!pair) {
+        problems.push(`This line of the front matter is not "key: value": ${line.trim()}`);
+        continue;
+      }
       const [, key, raw] = pair;
       const value = raw.replace(/^(["'])(.*)\1$/, "$2").trim();
       if (key === "protocol") {
-        if (value !== String(PROFILE_PROTOCOL)) problems.push(`This agent.md is of protocol ${value}; this workspace reads protocol ${PROFILE_PROTOCOL}.`);
+        if (value !== String(PROFILE_PROTOCOL))
+          problems.push(`This agent.md is of protocol ${value}; this workspace reads protocol ${PROFILE_PROTOCOL}.`);
       } else if (key === "name" || key === "language") {
         if (value) values[key] = value;
       } else if (key === "style") {
@@ -93,7 +103,8 @@ export function fromAgentMd(text: string): { values: ProfileValues; problems: st
     }
   }
   const instructions = body.replace(/^\n+/, "").replace(/\s+$/, "");
-  if (instructions.length > INSTRUCTIONS_MAX) problems.push(`The instructions hold ${instructions.length} characters; at most ${INSTRUCTIONS_MAX} are kept.`);
+  if (instructions.length > INSTRUCTIONS_MAX)
+    problems.push(`The instructions hold ${instructions.length} characters; at most ${INSTRUCTIONS_MAX} are kept.`);
   values.instructions = instructions.slice(0, INSTRUCTIONS_MAX);
   return { values, problems };
 }

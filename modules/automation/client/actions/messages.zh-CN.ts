@@ -4,12 +4,17 @@ export default {
   "flows.actionDescription.projects.progress.get": "仅查看已发布的进展，不含任务、人员、来源和草稿。",
   "flows.actionDescription.projects.progress.change": "提交或撤回任务。负责人可指定团队和空间，发布须由本人确认。",
   "flows.actionDescription.projects.thread.attach": "将项目空间中可见的聊天话题关联到任务，回复沿用原话题。",
-  "flows.actionDescription.projects.work.query": "在最多 50 个项目中查找工作。用 @me 筛选自己的任务。汇总时任务只计一次，还可预览排期变化对后续任务的影响。",
-  "flows.actionDescription.projects.work.change": "一并更新任务阶段、优先级或自定义字段。为每个字段提供原值可保留他人对其他字段的修改。",
+  "flows.actionDescription.projects.work.query":
+    "在最多 50 个项目中查找工作。用 @me 筛选自己的任务。汇总时任务只计一次，还可预览排期变化对后续任务的影响。",
+  "flows.actionDescription.projects.work.change":
+    "一并更新任务阶段、优先级或自定义字段。为每个字段提供原值可保留他人对其他字段的修改。",
   "flows.actionDescription.projects.work.check": "在移动任务前查看目标阶段的联系人、可见的阻塞任务和未满足的条件。",
-  "flows.actionDescription.projects.preferences.get": "按项目读取自己的视图和固定标签，或在首页读取自己的项目组合和关注项。",
-  "flows.actionDescription.projects.preferences.save": "用上次读取的版本保存个人视图和固定标签，或保存首页的项目组合和关注项。不会授予访问权限。",
-  "flows.actionDescription.projects.project.actions": "从关联讨论、置顶邮件和可选的会议摘要中提取仅自己可见的任务建议。确认后再创建任务。",
+  "flows.actionDescription.projects.preferences.get":
+    "按项目读取自己的视图和固定标签，或在首页读取自己的项目组合和关注项。",
+  "flows.actionDescription.projects.preferences.save":
+    "用上次读取的版本保存个人视图和固定标签，或保存首页的项目组合和关注项。不会授予访问权限。",
+  "flows.actionDescription.projects.project.actions":
+    "从关联讨论、置顶邮件和可选的会议摘要中提取仅自己可见的任务建议。确认后再创建任务。",
   "flows.actionDescription.admin.appearance.get": "读取本人的主题、配色和应用布局偏好。",
   "flows.actionDescription.admin.appearance.update": "调整个人主题、允许更改的配色及各界面的应用布局。",
   "flows.actionDescription.admin.brand.color.check": "检查指定颜色用作品牌色时的对比度。",
@@ -30,7 +35,8 @@ export default {
   "flows.actionDescription.admin.interface.get": "查看组织为当前账号提供的界面方案。",
   "flows.actionDescription.admin.me": "查看本人当前具有的管理权限和可管理范围。",
   "flows.actionDescription.approvals.approver.add": "在当前步骤加签，或紧接着插入新的审批步骤。",
-  "flows.actionDescription.approvals.category.list": "列出审批业务分类、分类合并关系、可筛选的部门及本人拥有的管理权限。",
+  "flows.actionDescription.approvals.category.list":
+    "列出审批业务分类、分类合并关系、可筛选的部门及本人拥有的管理权限。",
   "flows.actionDescription.approvals.hub.list": "汇总本人在各应用参与的审批，方便集中处理。",
   "flows.actionDescription.approvals.request.comment": "在指定申请的讨论区添加一条评论。",
   "flows.actionDescription.approvals.request.create": "按已发布模板提交填写好的表单并启动审批。",
@@ -58,7 +64,8 @@ export default {
   "flows.actionDescription.automation.ai.research": "从流程所有者可读的工作区资料中查找依据，生成带引用的研究报告。",
   "flows.actionDescription.automation.ai.summarize": "将长文本整理成简短摘要，保留主要信息。",
   "flows.actionDescription.automation.ai.write": "结合写作要求和之前步骤的结果生成文稿。",
-  "flows.actionDescription.automation.announcement.review": "由组织服务账号请负责人核对公告原文和目标内部聊天空间，等待批准后再继续。",
+  "flows.actionDescription.automation.announcement.review":
+    "由组织服务账号请负责人核对公告原文和目标内部聊天空间，等待批准后再继续。",
   "flows.actionDescription.automation.connection.call": "通过选定连接调用外部服务，将返回值提供给后续步骤。",
   "flows.actionDescription.automation.connection.read": "执行连接中声明的只读操作，获取外部数据。",
   "flows.actionDescription.automation.connection.wait": "调用外部服务后暂停流程，收到回调再继续执行。",
@@ -120,7 +127,8 @@ export default {
   "flows.actionDescription.calendar.calendar.update": "修改日历名称、说明、颜色或时区等设置。",
   "flows.actionDescription.calendar.conflict.get": "查看出现冲突的 Google 日程时间，与本地时间核对。",
   "flows.actionDescription.calendar.conflict.resolve": "选择保留工作区或 Google 中的时间，解决本次日程冲突。",
-  "flows.actionDescription.calendar.event.create": "设置日程标题和时间，可邀请参与人或设置重复。未指定日历时使用自己的日历。",
+  "flows.actionDescription.calendar.event.create":
+    "设置日程标题和时间，可邀请参与人或设置重复。未指定日历时使用自己的日历。",
   "flows.actionDescription.calendar.event.delete": "删除指定日程。重复日程可限定为本次或本次及以后。",
   "flows.actionDescription.calendar.event.export": "将日历中的日程导出为可与其他应用交换的 iCalendar 文本。",
   "flows.actionDescription.calendar.event.get": "查看指定日程的时间、参与人和重复规则。",
@@ -150,7 +158,8 @@ export default {
   "flows.actionDescription.calendar.scheduling.reserve": "重新检查所选空档，在主日历创建不邀请他人的私人日程。",
   "flows.actionDescription.calendar.scheduling.suggest": "根据本人和另一位成员的共同空档建议会面时间。",
   "flows.actionDescription.calendar.time.resolve": "根据指定时区，在当地日期时间和绝对时间之间转换。",
-  "flows.actionDescription.calendar.timezone.list": "列出服务器支持的 IANA 时区，并说明时区数据库的版本，以及能否用这些数据可靠地安排日程。",
+  "flows.actionDescription.calendar.timezone.list":
+    "列出服务器支持的 IANA 时区，并说明时区数据库的版本，以及能否用这些数据可靠地安排日程。",
   "flows.actionDescription.calendar.workingday.add": "从指定日期起按工作日推算目标日期，跳过非工作日。",
   "flows.actionDescription.calendar.worklocation.clear": "清除指定日期单独设置的办公地点，恢复默认安排。",
   "flows.actionDescription.calendar.worklocation.list": "按日期查看一段时间内实际生效的办公地点。",
@@ -178,7 +187,8 @@ export default {
   "flows.actionDescription.chat.conversation.avatar.set": "上传图片并用作当前会话的头像。",
   "flows.actionDescription.chat.conversation.browse": "浏览组织中可发现的聊天空间。",
   "flows.actionDescription.chat.conversation.clear": "清空本人各设备上的会话记录，其他成员不受影响。",
-  "flows.actionDescription.chat.conversation.common": "列出你和另一位有效成员共同加入的群聊和空间，最近活跃的排在最前。每页最多 10 项，继续查询时使用上一页返回的翻页位置。",
+  "flows.actionDescription.chat.conversation.common":
+    "列出你和另一位有效成员共同加入的群聊和空间，最近活跃的排在最前。每页最多 10 项，继续查询时使用上一页返回的翻页位置。",
   "flows.actionDescription.chat.conversation.create": "发起私信、群聊或创建聊天空间。",
   "flows.actionDescription.chat.conversation.delete": "为所有成员删除空间及其中的内容。",
   "flows.actionDescription.chat.conversation.get": "读取会话资料、成员和个人设置。",
@@ -232,7 +242,8 @@ export default {
   "flows.actionDescription.chat.member.remove": "从群聊或空间中移除指定成员。",
   "flows.actionDescription.chat.member.update": "授予或撤销成员的空间管理权限。",
   "flows.actionDescription.chat.mention.list": "查找会话中提及本人的消息。",
-  "flows.actionDescription.chat.message.cards": "按当前权限读取会话主时间线中消息附带的文件和工作区链接，跳过无权查看的消息。",
+  "flows.actionDescription.chat.message.cards":
+    "按当前权限读取会话主时间线中消息附带的文件和工作区链接，跳过无权查看的消息。",
   "flows.actionDescription.chat.message.edit": "修改本人已发布消息的文字。",
   "flows.actionDescription.chat.message.forward": "将一条可读消息转发到选定会话。",
   "flows.actionDescription.chat.message.get": "读取本人有权查看的单条消息。",
@@ -268,7 +279,8 @@ export default {
   "flows.actionDescription.chat.section.list": "读取个人聊天侧栏的自定义分组。",
   "flows.actionDescription.chat.section.reorder": "调整个人侧栏各分组的显示顺序。",
   "flows.actionDescription.chat.section.update": "修改个人聊天分组的名称。",
-  "flows.actionDescription.chat.spacegroup.apply": "创建、更新或解除群组与聊天室的关联。你需要管理两者，并使用最新的预览结果。移除成员或撤销邀请前须确认名单。",
+  "flows.actionDescription.chat.spacegroup.apply":
+    "创建、更新或解除群组与聊天室的关联。你需要管理两者，并使用最新的预览结果。移除成员或撤销邀请前须确认名单。",
   "flows.actionDescription.chat.spacegroup.list": "列出你管理且可关联的聊天室，并显示所选群组的同步设置。",
   "flows.actionDescription.chat.spacegroup.preview": "预览关联群组后，新建或已有聊天室中的成员和邀请会发生哪些变化。",
   "flows.actionDescription.chat.standup.compile": "将本轮站会已提交的进展整理成汇总。",
@@ -303,7 +315,8 @@ export default {
   "flows.actionDescription.contacts.contact.duplicates": "查找与指定联系人信息相似的其他条目。",
   "flows.actionDescription.contacts.contact.duplicates.all": "查看通讯录中所有可能重复的联系人。",
   "flows.actionDescription.contacts.contact.get": "从本人通讯录读取指定联系人的详细资料。",
-  "flows.actionDescription.contacts.contact.hide": "核对版本后，将指定联系人从“我的联系人”移到“其他联系人”，返回原标识和移入后的联系人记录。",
+  "flows.actionDescription.contacts.contact.hide":
+    "核对版本后，将指定联系人从“我的联系人”移到“其他联系人”，返回原标识和移入后的联系人记录。",
   "flows.actionDescription.contacts.contact.list": "按姓名等信息搜索个人通讯录。",
   "flows.actionDescription.contacts.contact.merge": "确认两个候选联系人指向同一人并合并资料。",
   "flows.actionDescription.contacts.contact.trash": "将选中的联系人移入回收站，核对已查看的版本。",
@@ -313,7 +326,8 @@ export default {
   "flows.actionDescription.contacts.duplicates.dismiss": "忽略指定联系人组合的重复提示。",
   "flows.actionDescription.contacts.external.get": "读取一位共享外部联系人的详细资料。",
   "flows.actionDescription.contacts.external.list": "浏览管理员统一维护的共享外部联系人。",
-  "flows.actionDescription.contacts.frequent.list": "按互动情况和星标列出常用联系人，包括尚未保存的人。可按姓名、邮箱、电话、职位或公司筛选。",
+  "flows.actionDescription.contacts.frequent.list":
+    "按互动情况和星标列出常用联系人，包括尚未保存的人。可按姓名、邮箱、电话、职位或公司筛选。",
   "flows.actionDescription.contacts.label.assign": "将联系人加入指定标签或从标签中移除。",
   "flows.actionDescription.contacts.label.create": "为个人联系人创建一个分类标签。",
   "flows.actionDescription.contacts.label.delete": "删除分类标签，保留标签下的联系人。",
@@ -400,7 +414,8 @@ export default {
   "flows.actionDescription.projects.project.transfer": "由当前负责人将指定版本的项目转让给现有成员。",
   "flows.actionDescription.projects.project.remove": "由负责人删除已归档的项目，保留规则或审批引用可能阻止删除。",
   "flows.actionDescription.workbench.activity.list": "按日期范围查看当前用户的工作动态和统计。",
-  "flows.actionDescription.workbench.activity.summary": "按起止日期汇总当前用户完成的任务、新建和编辑的文件、发起和处理的审批以及发言的会话。",
+  "flows.actionDescription.workbench.activity.summary":
+    "按起止日期汇总当前用户完成的任务、新建和编辑的文件、发起和处理的审批以及发言的会话。",
   "flows.actionDescription.workbench.desk.get": "查看本人工作台上的挂件、顺序和尺寸，以及还能添加哪些挂件。",
   "flows.actionDescription.workbench.desk.restore": "把本人工作台恢复到之前的某个版本，或恢复默认布局。",
   "flows.actionDescription.workbench.desk.update": "添加、移除挂件，或调整它们的顺序和尺寸，不影响应用里的内容。",
@@ -476,7 +491,8 @@ export default {
   "flows.actionDescription.drive.file.lookup": "按关键词和文件类型分页查找有权访问的文件。",
   "flows.actionDescription.drive.file.search": "按文件名查找文件，可结合文件类型等条件缩小范围。",
   "flows.actionDescription.drive.file.sent.list": "查询文件曾发送到哪些应用和位置。",
-  "flows.actionDescription.drive.file.space.free": "永久移除当前文件及其未关闭草稿均不再引用的图片等资源，释放存储空间。",
+  "flows.actionDescription.drive.file.space.free":
+    "永久移除当前文件及其未关闭草稿均不再引用的图片等资源，释放存储空间。",
   "flows.actionDescription.drive.file.space.get": "查看文件占用的空间及可释放的容量。",
   "flows.actionDescription.drive.file.trash": "将文件或文件夹及其中的内容一起移至回收站。",
   "flows.actionDescription.drive.file.unlock": "解除文件锁定并记录此次操作，允许继续编辑。",
@@ -485,7 +501,8 @@ export default {
   "flows.actionDescription.drive.folder.create": "在选定位置创建文件夹。选择共享云盘时会在顶层创建，供团队共同管理。",
   "flows.actionDescription.drive.label.definition.list": "列出组织提供的文件分类标签和定义。",
   "flows.actionDescription.drive.pdf.ask": "根据云端硬盘中的 PDF 内容回答问题。",
-  "flows.actionDescription.drive.archive.read": "列出云端硬盘 ZIP 压缩包中的文件并提取文本和 PDF 摘录，也可指定文件路径。",
+  "flows.actionDescription.drive.archive.read":
+    "列出云端硬盘 ZIP 压缩包中的文件并提取文本和 PDF 摘录，也可指定文件路径。",
   "flows.actionDescription.drive.image.read": "按照管理员配置的 OCR 策略识别云端硬盘中上传的图片文字。",
   "flows.actionDescription.drive.pdf.read": "逐页提取 PDF 文本，并按管理员配置的 OCR 策略识别符合条件的扫描页。",
   "flows.actionDescription.drive.pdf.spoken": "根据 PDF 内容生成可收听的语音摘要。",
@@ -503,11 +520,13 @@ export default {
   "flows.actionDescription.drive.source.unmount": "移除云端硬盘中的挂载，保留外部原文件。",
   "flows.actionDescription.drive.storage.summary": "按应用汇总个人已用存储空间，并显示适用的容量上限。",
   "flows.actionDescription.forms.ai.draft": "根据要求生成包含标题、分节和题目的完整表单草稿。",
-  "flows.actionDescription.forms.ai.suggest": "根据现有表单推荐后续题目，或为指定题目推荐选项。需要编辑权限，不会修改表单。",
+  "flows.actionDescription.forms.ai.suggest":
+    "根据现有表单推荐后续题目，或为指定题目推荐选项。需要编辑权限，不会修改表单。",
   "flows.actionDescription.forms.ai.summarize": "汇总表单回答，并按主题整理开放题的内容。",
   "flows.actionDescription.forms.form.create": "新建表单并关联一张新的或已有的智能表格。",
   "flows.actionDescription.forms.form.delete": "删除表单定义及其回答数据。",
-  "flows.actionDescription.forms.form.fields": "列出你可以编辑的智能表格中的数据表，以及所选数据表的字段和选项。不返回记录。",
+  "flows.actionDescription.forms.form.fields":
+    "列出你可以编辑的智能表格中的数据表，以及所选数据表的字段和选项。不返回记录。",
   "flows.actionDescription.forms.form.get": "通过表单或云端文件标识读取题目和设置。",
   "flows.actionDescription.forms.form.list": "查找当前组织中本人有权查看的表单。",
   "flows.actionDescription.forms.form.publish": "向选定填写人发布表单并开始收集回答。",
@@ -576,7 +595,8 @@ export default {
   "flows.actionDescription.localization.preferences.get": "查询当前使用的语言、地区格式和时区，以及各项设置的来源。",
   "flows.actionDescription.localization.preferences.reset": "清除选中的个人设置，恢复使用组织或系统提供的默认值。",
   "flows.actionDescription.localization.preferences.update": "保存本人在当前组织使用的语言和地区偏好。",
-  "flows.actionDescription.localization.resolution.explain": "查看各层设置的优先顺序，了解当前语言、格式和时区如何确定。",
+  "flows.actionDescription.localization.resolution.explain":
+    "查看各层设置的优先顺序，了解当前语言、格式和时区如何确定。",
   "flows.actionDescription.mail.group.identities": "列出当前成员可使用的群邮箱及其外发权限。",
   "flows.actionDescription.mail.access.policy.get": "查看组织是否允许外部客户端通过 POP 或 IMAP 收信。",
   "flows.actionDescription.mail.account.imap.add": "使用 IMAP 收信和 SMTP 发信设置连接邮箱。",
@@ -792,16 +812,19 @@ export default {
   "flows.actionDescription.notifications.attention.dismiss": "将事项移出收件箱并标为已读，保留原请求。",
   "flows.actionDescription.notifications.attention.get": "读取事项的相关事实、依据、操作后果和可用选项。",
   "flows.actionDescription.notifications.attention.kinds": "查看各应用支持的提醒类型、默认优先级和可用操作。",
-  "flows.actionDescription.notifications.attention.list": "按时间查看收件箱中的通知，可筛选未读、待办、已完成或已忽略的事项。",
+  "flows.actionDescription.notifications.attention.list":
+    "按时间查看收件箱中的通知，可筛选未读、待办、已完成或已忽略的事项。",
   "flows.actionDescription.notifications.attention.mutekind": "减少指定类型的主动提醒，仍可在通知中心查看。",
-  "flows.actionDescription.notifications.attention.nextcard": "结合工作时间、会议和专注状态，选出下一张应显示的提醒卡片。",
+  "flows.actionDescription.notifications.attention.nextcard":
+    "结合工作时间、会议和专注状态，选出下一张应显示的提醒卡片。",
   "flows.actionDescription.notifications.attention.open": "记录本人已打开事项详情，供需要先核对的操作使用。",
   "flows.actionDescription.notifications.attention.preferences.get": "查看紧急提醒的接收时段和卡片收起时间等偏好。",
   "flows.actionDescription.notifications.attention.preferences.update": "调整工作时间外的提醒方式和卡片显示时长。",
   "flows.actionDescription.notifications.attention.present": "记录指定事项已出现在屏幕右下角。",
   "flows.actionDescription.notifications.attention.restore": "将已忽略的事项恢复到收件箱，保留已读状态。",
   "flows.actionDescription.notifications.attention.snooze": "暂时收起提醒，到指定时间再提示。",
-  "flows.actionDescription.notifications.attention.summary": "统计本人今天收到的通知：按小时和应用各多少条，其中多少条打断了自己。",
+  "flows.actionDescription.notifications.attention.summary":
+    "统计本人今天收到的通知：按小时和应用各多少条，其中多少条打断了自己。",
   "flows.actionDescription.notifications.device.list": "查看已登记接收本人推送通知的手机。",
   "flows.actionDescription.notifications.device.register": "为当前应用所在设备登记推送地址。",
   "flows.actionDescription.notifications.device.revoke": "远程撤销指定设备的推送权限。",
@@ -840,7 +863,8 @@ export default {
   "flows.actionDescription.office.doc.condense": "将文档或选中段落缩写成更精简的文字。",
   "flows.actionDescription.office.doc.draft": "按要求起草包含标题和段落的文档。",
   "flows.actionDescription.office.doc.illustrate": "为普通文档或智能文档生成配图。",
-  "flows.actionDescription.office.doc.image.place": "在指定段落前插入已核对的 PNG、JPEG 或 WebP 图片。未指定段落时插入文末。",
+  "flows.actionDescription.office.doc.image.place":
+    "在指定段落前插入已核对的 PNG、JPEG 或 WebP 图片。未指定段落时插入文末。",
   "flows.actionDescription.office.doc.place": "将审核后的标题和段落草稿写入文档。",
   "flows.actionDescription.office.doc.proofread": "检查整篇文档或选中文字，给出校对建议。",
   "flows.actionDescription.office.doc.read": "读取普通文档或智能文档的文本，可限定编辑器中的选区。",
@@ -886,7 +910,8 @@ export default {
   "flows.actionDescription.office.sheet.proofread": "检查电子表格工作表中的文本单元格，给出拼写和校对建议。",
   "flows.actionDescription.office.sheet.read": "读取工作表指定区域内的单元格，按行返回内容。",
   "flows.actionDescription.office.sheet.reshape": "对工作表执行插入、删除等结构调整。",
-  "flows.actionDescription.office.sheet.revise": "按指令调整已有单元格区域、数值或公式。可以先预览修改，再决定是否应用。",
+  "flows.actionDescription.office.sheet.revise":
+    "按指令调整已有单元格区域、数值或公式。可以先预览修改，再决定是否应用。",
   "flows.actionDescription.office.sheet.write": "从指定位置开始将多行数据写入工作表。",
   "flows.actionDescription.office.skill.read": "分段读取指定文件类型的生成指南和检查步骤。",
   "flows.actionDescription.office.slide.add": "根据提供的内容向演示文稿添加一页或多页。",
@@ -899,8 +924,10 @@ export default {
   "flows.actionDescription.office.slide.place": "将已经核对的单页草稿放入演示文稿。",
   "flows.actionDescription.office.slide.proofread": "检查演示文稿中的幻灯片文字与演讲者备注，给出拼写和校对建议。",
   "flows.actionDescription.office.slide.read": "按顺序读取演示文稿的各页及其内容。",
-  "flows.actionDescription.office.template.builtin.gallery": "查询应用中对当前用户隐藏的内置模板及可见的分类调整。其余模板沿用默认分类。",
-  "flows.actionDescription.office.template.builtin.hidden": "查询对当前用户隐藏的内置模板，管理员也可查询有权恢复的模板。",
+  "flows.actionDescription.office.template.builtin.gallery":
+    "查询应用中对当前用户隐藏的内置模板及可见的分类调整。其余模板沿用默认分类。",
+  "flows.actionDescription.office.template.builtin.hidden":
+    "查询对当前用户隐藏的内置模板，管理员也可查询有权恢复的模板。",
   "flows.actionDescription.office.template.org.cover": "读取指定版本的模板封面或查询生成进度。",
   "flows.actionDescription.office.template.org.list": "浏览组织模板库中可使用的模板。",
   "flows.actionDescription.office.template.org.use": "根据选定模板在云端硬盘创建文件。",
@@ -923,16 +950,19 @@ export default {
   "flows.actionDescription.organization.department.list": "查看组织的部门层级及各部门的上级路径。",
   "flows.actionDescription.organization.department.members": "列出所属成员及其主部门和兼任部门信息。",
   "flows.actionDescription.organization.directory.attribute.list": "列出员工资料可使用的自定义字段和填写规则。",
-  "flows.actionDescription.organization.directory.export": "将本人可见的成员目录导出为 CSV 文件，并防止表格将内容识别为公式。",
+  "flows.actionDescription.organization.directory.export":
+    "将本人可见的成员目录导出为 CSV 文件，并防止表格将内容识别为公式。",
   "flows.actionDescription.organization.directory.profile.update": "修改成员在员工目录中的姓名读音、职位等个人资料。",
   "flows.actionDescription.organization.directory.settings.get": "查看组织对员工目录的展示和管理设置。",
   "flows.actionDescription.organization.group.browse": "查找本人已加入或有权发现的群组。",
   "flows.actionDescription.organization.group.creation": "检查当前组织的设置是否允许此成员创建协作群组。",
-  "flows.actionDescription.organization.group.preference.update": "更新群组的订阅方式、收藏状态、最近访问记录或会话星标。",
+  "flows.actionDescription.organization.group.preference.update":
+    "更新群组的订阅方式、收藏状态、最近访问记录或会话星标。",
   "flows.actionDescription.organization.group.create": "为团队讨论或邮件分发创建群组，设置名称和群组地址。",
   "flows.actionDescription.organization.group.get": "查看群组资料、加入规则、管理员锁定状态和本人角色。",
   "flows.actionDescription.organization.group.join": "直接加入开放群组，或向需要审批的群组提交申请。",
-  "flows.actionDescription.organization.group.joinrequest.decide": "同意或拒绝待处理的加入申请。同意后申请人将成为成员。",
+  "flows.actionDescription.organization.group.joinrequest.decide":
+    "同意或拒绝待处理的加入申请。同意后申请人将成为成员。",
   "flows.actionDescription.organization.group.joinrequest.list": "供群组管理人员查看加入申请和处理状态。",
   "flows.actionDescription.organization.group.leave": "退出本人直接加入的群组。管理员锁定的群组可能不允许退出。",
   "flows.actionDescription.organization.group.list": "按名称列出组织群组及其邮箱和用途说明。",
@@ -1060,14 +1090,16 @@ export default {
   "flows.actionDescription.workspace.event.list": "从上次读取的位置继续获取组织事件，默认按时间从早到晚返回。",
   "flows.actionDescription.workspace.request.cancel": "撤回本人发起且仍在等待处理的请求，停止后续审批。",
   "flows.actionDescription.workspace.request.get": "查看请求当前由谁处理、处理期限和已经作出的决定。",
-  "flows.actionDescription.workspace.request.list": "按角色和状态筛选我发起、待我处理或我已处理的请求。默认显示最近的 50 条。",
+  "flows.actionDescription.workspace.request.list":
+    "按角色和状态筛选我发起、待我处理或我已处理的请求。默认显示最近的 50 条。",
   "flows.actionDescription.workspace.startpage.get": "根据个人、群组和组织设置，确定本人登录后实际打开的页面及入口。",
   "flows.actionDescription.workspace.startpage.set": "为个人、群组或整个组织指定登录后打开的工作区页面。",
   "flows.actionDescription.workspace.subscription.create": "将选定事件推送到指定地址，可限定为某个资源的事件。",
   "flows.actionDescription.workspace.subscription.delete": "删除订阅及其投递记录，同时停止尚未完成的投递。",
   "flows.actionDescription.workspace.subscription.get": "查看订阅的接收地址、事件范围、资源和启用状态。",
   "flows.actionDescription.workspace.subscription.list": "按创建时间从新到旧查看有权访问的订阅。",
-  "flows.actionDescription.workspace.subscription.rotate": "为订阅生成新签名密钥，仅在本次显示。接下来一天内，投递也会附上旧密钥生成的签名。",
+  "flows.actionDescription.workspace.subscription.rotate":
+    "为订阅生成新签名密钥，仅在本次显示。接下来一天内，投递也会附上旧密钥生成的签名。",
   "flows.actionDescription.workspace.subscription.test": "向接收地址发送一次带签名的测试事件，检查能否正常接收。",
   "flows.actionDescription.workspace.subscription.update": "修改推送地址、订阅范围或说明，保留原订阅。",
 };

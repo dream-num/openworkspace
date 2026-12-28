@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
-test("BP50: Contacts tabs, Other contacts, shared external, browsable Directory, labels, CSV/vCard import-export, PeoplePicker & hover card", async ({ page }, info) => {
+test("BP50: Contacts tabs, Other contacts, shared external, browsable Directory, labels, CSV/vCard import-export, PeoplePicker & hover card", async ({
+  page,
+}, info) => {
   test.setTimeout(180_000);
   const server = await freshServer(CORE + ",contacts,knowledge,localization");
   try {
@@ -44,7 +46,9 @@ test("BP50: Contacts tabs, Other contacts, shared external, browsable Directory,
     await page.getByRole("button", { name: "Create label" }).click();
     await dialog.getByLabel("Label name").fill("Clients");
     await dialog.getByRole("button", { name: "Save", exact: true }).click();
-    const clientsLabel = page.getByRole("navigation", { name: "My contacts", exact: true }).getByRole("button", { name: /^Clients\b/ });
+    const clientsLabel = page
+      .getByRole("navigation", { name: "My contacts", exact: true })
+      .getByRole("button", { name: /^Clients\b/ });
     await expect(clientsLabel).toBeVisible();
 
     await page.getByRole("button", { name: "Create contact", exact: true }).first().click();
@@ -64,11 +68,15 @@ test("BP50: Contacts tabs, Other contacts, shared external, browsable Directory,
     // 3. Import Google CSV (with formula cell + new label) & verify Export modal.
     await page.getByRole("button", { name: "Import contacts", exact: true }).click();
     await dialog.getByRole("tab", { name: "Google / Outlook CSV" }).click();
-    const csvBuffer = Buffer.from([
-      "Name,Organization Name,Notes,Group Membership,E-mail 1 - Value,Phone 1 - Value",
-      "Dana CSV,CSV Inc,=1+1,Vendors,dana@csv.example,+1 415 555 0177",
-    ].join("\r\n"));
-    await dialog.getByLabel("Select a CSV (.csv) file").setInputFiles({ name: "google.csv", mimeType: "text/csv", buffer: csvBuffer });
+    const csvBuffer = Buffer.from(
+      [
+        "Name,Organization Name,Notes,Group Membership,E-mail 1 - Value,Phone 1 - Value",
+        "Dana CSV,CSV Inc,=1+1,Vendors,dana@csv.example,+1 415 555 0177",
+      ].join("\r\n"),
+    );
+    await dialog
+      .getByLabel("Select a CSV (.csv) file")
+      .setInputFiles({ name: "google.csv", mimeType: "text/csv", buffer: csvBuffer });
     await dialog.getByRole("button", { name: "Import contacts" }).click();
     await expect(page.locator(".ct-notice")).toContainText("Imported 1 from CSV");
 
@@ -126,16 +134,21 @@ test("BP50: Contacts tabs, Other contacts, shared external, browsable Directory,
     await dialog.getByRole("button", { name: "Cancel" }).click();
 
     // 9. Desktop (1440x900) and Mobile (390x844) zero horizontal overflow!
-    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
       await page.setViewportSize(viewport);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
       expect(overflow, `Horizontal overflow at ${viewport.width}x${viewport.height}`).toBeLessThanOrEqual(1);
       await info.attach(`contacts-bp50-${viewport.width}`, { body: await page.screenshot(), contentType: "image/png" });
     }
 
     // 10. zh-CN localization check: switch locale to zh-CN and verify localized Contacts UI with 0 missing messages.
     await page.setViewportSize({ width: 1440, height: 900 });
-    const prefs = await cap("localization.preferences.get", {}) as { preferences: { uiLocale: { version: number } } };
+    const prefs = (await cap("localization.preferences.get", {})) as { preferences: { uiLocale: { version: number } } };
     await cap("localization.preferences.update", {
       changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } },
     });
@@ -145,8 +158,11 @@ test("BP50: Contacts tabs, Other contacts, shared external, browsable Directory,
     await expect(page.getByRole("button", { name: "组织通讯录" })).toBeVisible();
     await expect(page.getByRole("button", { name: "共享外部联系人" })).toBeVisible();
     await expect(page.getByRole("button", { name: "CardDAV 同步" })).toBeVisible();
-    const missingZh = await page.evaluate(() =>
-      (globalThis as unknown as { openWorkspaceMessages?: { missing: (locale: string) => unknown[] } }).openWorkspaceMessages?.missing("zh-CN") ?? [],
+    const missingZh = await page.evaluate(
+      () =>
+        (
+          globalThis as unknown as { openWorkspaceMessages?: { missing: (locale: string) => unknown[] } }
+        ).openWorkspaceMessages?.missing("zh-CN") ?? [],
     );
     expect(missingZh).toEqual([]);
   } finally {

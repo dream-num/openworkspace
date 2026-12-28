@@ -1573,7 +1573,7 @@ export default {
   "🆑": "botó CL",
   "🆒": "botó COOL",
   "🆓": "botó FREE",
-  "ℹ️": "informació",
+  ℹ️: "informació",
   "🆔": "botó ID",
   "Ⓜ️": "M dins un cercle",
   "🆕": "botó NEW",

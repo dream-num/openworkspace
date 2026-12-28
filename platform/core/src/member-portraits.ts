@@ -4,7 +4,11 @@ export const portraitCollections = {
   tech: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130],
 } as const;
 export type PortraitCollection = keyof typeof portraitCollections;
-export const memberPortraitIds = [...portraitCollections.team, ...portraitCollections.office, ...portraitCollections.tech] as const;
+export const memberPortraitIds = [
+  ...portraitCollections.team,
+  ...portraitCollections.office,
+  ...portraitCollections.tech,
+] as const;
 export type MemberPortraitId = (typeof memberPortraitIds)[number];
 
 export function memberPortraitUrl(id: MemberPortraitId) {
@@ -17,7 +21,11 @@ export function avatarHash(id: string): number {
   return hash;
 }
 
-export function memberPicture(id: string | undefined, picture: string | undefined, style: "portraits" | "initials" = "portraits") {
+export function memberPicture(
+  id: string | undefined,
+  picture: string | undefined,
+  style: "portraits" | "initials" = "portraits",
+) {
   if (picture || !id || style === "initials") return picture;
   return memberPortraitUrl(memberPortraitIds[avatarHash(id) % memberPortraitIds.length]);
 }

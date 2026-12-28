@@ -83,7 +83,8 @@ export function parseCalendarEventRoute(route: string): CalendarEventAnchorTarge
   if (!eventId && !passageId) return undefined;
   const calendarId = params.get("calendar")?.trim() || undefined;
   const occurrence = params.get("occurrence")?.trim() || params.get("start")?.trim() || undefined;
-  const anchor = params.get("anchor") === "1" || Boolean(calendarId) || Boolean(params.get("occurrence")) || Boolean(passageId);
+  const anchor =
+    params.get("anchor") === "1" || Boolean(calendarId) || Boolean(params.get("occurrence")) || Boolean(passageId);
   return {
     ...(calendarId ? { calendarId } : {}),
     ...(eventId ? { eventId } : {}),
@@ -99,15 +100,20 @@ export function findMatchingOccurrence(
   target: { calendarId?: string; eventId: string; occurrence?: string },
 ): Occurrence | undefined {
   const byEvent = occurrences.filter(
-    item => !item.hidden && item.event === target.eventId && (!target.calendarId || item.calendar === target.calendarId),
+    (item) =>
+      !item.hidden && item.event === target.eventId && (!target.calendarId || item.calendar === target.calendarId),
   );
   if (!byEvent.length) return undefined;
   if (!target.occurrence) return byEvent[0];
-  return byEvent.find(item => item.start === target.occurrence || item.recurrenceId === target.occurrence);
+  return byEvent.find((item) => item.start === target.occurrence || item.recurrenceId === target.occurrence);
 }
 
 /** Resolves the calendar day to navigate to for a readable event when an anchor omitted `occurrence` or opened on another date. */
-export function dateOfCalendarEvent(event: Pick<EventView, "time">, timeZone: TimeZoneId, occurrence?: string): PlainDate | undefined {
+export function dateOfCalendarEvent(
+  event: Pick<EventView, "time">,
+  timeZone: TimeZoneId,
+  occurrence?: string,
+): PlainDate | undefined {
   const fromOccurrence = plainDateFromOccurrence(occurrence, timeZone);
   if (fromOccurrence) return fromOccurrence;
   if (event.time.kind === "allDay") return isPlainDate(event.time.start) ? event.time.start : undefined;
@@ -120,10 +126,7 @@ export function dateOfCalendarEvent(event: Pick<EventView, "time">, timeZone: Ti
  * Builds an internal hash href opening Tasks directly on the cited task's list & item
  * with anchor highlighting enabled (Z.17 E.8, E.9).
  */
-export function taskAnchorHref(
-  anchor: TaskAnchor,
-  options?: { passageId?: string },
-): string {
+export function taskAnchorHref(anchor: TaskAnchor, options?: { passageId?: string }): string {
   const params = new URLSearchParams();
   params.set("list", anchor.listId);
   params.set("anchor", "1");
@@ -132,10 +135,7 @@ export function taskAnchorHref(
 }
 
 /** Navigates directly to a `task` anchor in Tasks. */
-export function navigateToTaskAnchor(
-  anchor: TaskAnchor,
-  options?: { passageId?: string },
-): string {
+export function navigateToTaskAnchor(anchor: TaskAnchor, options?: { passageId?: string }): string {
   const href = taskAnchorHref(anchor, options);
   if (typeof location !== "undefined") location.hash = href;
   return href;

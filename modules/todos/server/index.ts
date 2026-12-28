@@ -1,16 +1,14 @@
-import type { ExecutionContext } from "@open-workspace/core/context";
-import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
 import { translateSettings, type ConfigDefinition } from "@open-workspace/core/configuration";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import { createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
 import { PERSONAL_TASK_RULES, PERSONAL_TODO_AGENT } from "@open-workspace/server-core/agent-runs";
-import { PROJECT_IDENTITY_PORT } from "@open-workspace/server-core/projects";
+import { APPROVAL_TODOS_PORT } from "@open-workspace/server-core/approvals";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
-import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import { BUSY_TIME } from "@open-workspace/server-core/busy";
 import { MEETING_MINUTES_SOURCE, MEETING_TODOS } from "@open-workspace/server-core/call-permissions";
-import { WorkspaceError } from "@open-workspace/core/errors";
+import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/service";
 import { DIRECTORY } from "@open-workspace/server-core/directory";
 import { EVENTS } from "@open-workspace/server-core/events";
@@ -19,21 +17,23 @@ import { LEARNING_CAPTURE } from "@open-workspace/server-core/learning";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
-import { SPACE_TODOS } from "@open-workspace/server-core/space-todos";
+import { PROJECT_IDENTITY_PORT } from "@open-workspace/server-core/projects";
 import { RESOURCE_LINKS } from "@open-workspace/server-core/resource-links";
-import { APPROVAL_TODOS_PORT } from "@open-workspace/server-core/approvals";
-import settingsTranslations from "./settings.translations.ts";
-import { primaryList, PRIMARY_TITLE } from "./repository.ts";
+import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
+import { SPACE_TODOS } from "@open-workspace/server-core/space-todos";
 import { TASKS } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
+import { todoAgentWork } from "./agent-work.ts";
 import { TODO, todoEvents } from "./definitions.ts";
 import { todoKnowledge } from "./knowledge.ts";
-import { personalTaskRules, taskRuleSettings } from "./task-rules.ts";
-import { todoAgentWork } from "./agent-work.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import { primaryList, PRIMARY_TITLE } from "./repository.ts";
 import { TODO_REPOSITORY } from "./repository.ts";
 import { DEFAULT_REMINDER_MINUTES, todoService } from "./service.ts";
+import settingsTranslations from "./settings.translations.ts";
+import { personalTaskRules, taskRuleSettings } from "./task-rules.ts";
 
 /*
  * To-dos (L2; decision 0029): lists, to-dos with a source, a due date with or without a time and a planned time,
@@ -45,11 +45,22 @@ import { DEFAULT_REMINDER_MINUTES, todoService } from "./service.ts";
  * through the same capabilities, which already hold an agent to its own rules.
  */
 
-const settings: ConfigDefinition[] = [...taskRuleSettings, {
-  key: "todos.reminderMinutes", version: 1, type: "integer", label: "Reminder before a due time",
-  description: "How many minutes before a to-do's due time its owner is reminded, as Google Calendar's default notification is 30 minutes before. 0 reminds at the due time.",
-  default: DEFAULT_REMINDER_MINUTES, minimum: 0, maximum: 10080, scopes: ["organization", "user"], effect: "live",
-}];
+const settings: ConfigDefinition[] = [
+  ...taskRuleSettings,
+  {
+    key: "todos.reminderMinutes",
+    version: 1,
+    type: "integer",
+    label: "Reminder before a due time",
+    description:
+      "How many minutes before a to-do's due time its owner is reminded, as Google Calendar's default notification is 30 minutes before. 0 reminds at the due time.",
+    default: DEFAULT_REMINDER_MINUTES,
+    minimum: 0,
+    maximum: 10080,
+    scopes: ["organization", "user"],
+    effect: "live",
+  },
+];
 
 export const todoResourceLinks: ResourceLinkDeclaration = {
   module: "todos",
@@ -68,18 +79,71 @@ export const todoResourceLinks: ResourceLinkDeclaration = {
 
 export const todos: ServerModule = {
   manifest: {
-    knowledge: { bindings: [{ type: "Todo", resource: "todos.item", events: ["todos.item.created", "todos.item.assigned", "todos.item.completed", "todos.item.reopened"] }] },
-    id: "todos", version: "0.1.0", platform: PLATFORM_API, requires: [TODO_REPOSITORY, EVENTS],
-    widgets: [{
-      id: "todos.tasks", label: "Tasks", sizes: ["icon", "small", "medium", "large"], first: "small",
-      description: "The to-do to do now, today and the days after, with a check, a new date or a better title where it stands.",
-    }],
-    provides: [MEETING_TODOS, PERSONAL_TASK_RULES, SPACE_TODOS, APPROVAL_TODOS_PORT], optional: [{ ...PROJECT_IDENTITY_PORT, lookup: "on-use" }, PASSAGE_SOURCES, TIME, AUTHORIZATION, CAPABILITIES, MEMBERSHIPS, LOCALIZATION, NOTIFICATIONS, TASKS, CONFIGURATION, BUSY_TIME, DIRECTORY, SERVER_SKILLS, PERSONAL_TODO_AGENT, RESOURCE_LINKS, { ...MEETING_MINUTES_SOURCE, lookup: "on-use" }, { ...LEARNING_CAPTURE, lookup: "on-use" }],
+    knowledge: {
+      bindings: [
+        {
+          type: "Todo",
+          resource: "todos.item",
+          events: ["todos.item.created", "todos.item.assigned", "todos.item.completed", "todos.item.reopened"],
+        },
+      ],
+    },
+    id: "todos",
+    version: "0.1.0",
+    platform: PLATFORM_API,
+    requires: [TODO_REPOSITORY, EVENTS],
+    widgets: [
+      {
+        id: "todos.tasks",
+        label: "Tasks",
+        sizes: ["icon", "small", "medium", "large"],
+        first: "small",
+        description:
+          "The to-do to do now, today and the days after, with a check, a new date or a better title where it stands.",
+      },
+    ],
+    provides: [MEETING_TODOS, PERSONAL_TASK_RULES, SPACE_TODOS, APPROVAL_TODOS_PORT],
+    optional: [
+      { ...PROJECT_IDENTITY_PORT, lookup: "on-use" },
+      PASSAGE_SOURCES,
+      TIME,
+      AUTHORIZATION,
+      CAPABILITIES,
+      MEMBERSHIPS,
+      LOCALIZATION,
+      NOTIFICATIONS,
+      TASKS,
+      CONFIGURATION,
+      BUSY_TIME,
+      DIRECTORY,
+      SERVER_SKILLS,
+      PERSONAL_TODO_AGENT,
+      RESOURCE_LINKS,
+      { ...MEETING_MINUTES_SOURCE, lookup: "on-use" },
+      { ...LEARNING_CAPTURE, lookup: "on-use" },
+    ],
     resourceLinks: [todoResourceLinks],
-    configuration: translateSettings(settings, settingsTranslations), events: Object.values(todoEvents),
+    configuration: translateSettings(settings, settingsTranslations),
+    events: Object.values(todoEvents),
     resourceRoles: [
-      { resourceKind: "todos.list", label: "Task list", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "todos.todo", label: "Task item", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
+      {
+        resourceKind: "todos.list",
+        label: "Task list",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "todos.todo",
+        label: "Task item",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
     ],
     notificationResources: [{ app: "todos", type: TODO }],
     attentionKinds: [
@@ -123,53 +187,96 @@ export const todos: ServerModule = {
     const tasks = services.find(TASKS);
     const configuration = services.find(CONFIGURATION);
     const notifications = services.find(NOTIFICATIONS);
-    notifications?.catalog("todos", { "en-US": english, "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
-    const registry = services.find(CAPABILITIES), memberships = services.find(MEMBERSHIPS);
-    const agentWork = todoAgentWork({ repository: services.get(TODO_REPOSITORY), events: services.get(EVENTS), agent: () => services.find(PERSONAL_TODO_AGENT),
-      enabled: workspace => server.isOn(workspace, { fresh: true }), now: () => epochMilliseconds(time.now()),
-      ...(registry && { registry }), ...(memberships && { memberships }), ...(notifications && { notifications }), ...(tasks && { tasks }) });
+    notifications?.catalog(
+      "todos",
+      { "en-US": english, "zh-CN": chinese },
+      (locale) => import(`./locales/${locale}.ts`),
+    );
+    const registry = services.find(CAPABILITIES),
+      memberships = services.find(MEMBERSHIPS);
+    const agentWork = todoAgentWork({
+      repository: services.get(TODO_REPOSITORY),
+      events: services.get(EVENTS),
+      agent: () => services.find(PERSONAL_TODO_AGENT),
+      enabled: (workspace) => server.isOn(workspace, { fresh: true }),
+      now: () => epochMilliseconds(time.now()),
+      ...(registry && { registry }),
+      ...(memberships && { memberships }),
+      ...(notifications && { notifications }),
+      ...(tasks && { tasks }),
+    });
     agentWork.define();
     const checkMinutes = async (context: ExecutionContext, id: string) => {
       const source = services.find(MEETING_MINUTES_SOURCE);
       if (!source?.checkRead) throw new WorkspaceError("not_configured", "Meeting minutes are unavailable.");
       await source.checkRead(context, id);
     };
-    const rules = registry && configuration ? personalTaskRules({ repository: services.get(TODO_REPOSITORY), events: services.get(EVENTS), time, registry, configuration,
-      busy: services.find(BUSY_TIME), agent: () => services.find(PERSONAL_TODO_AGENT),
-      async enabled(context) {
-        const role = (await memberships?.roles?.(context.workspace, [context.actor.id]))?.get(context.actor.id);
-        return !!role && role !== "guest" && await server.isOn(context.workspace, { fresh: true });
-      },
-      currentAction: (context, summary, item) => services.find(MEETING_MINUTES_SOURCE)?.currentAction?.(context, summary, item) ?? Promise.resolve(undefined),
-      async checkEdit(context, record) {
-        if (context.actor.agent) {
-          const authorization = services.find(AUTHORIZATION);
-          if (!authorization) throw new WorkspaceError("not_configured", "Task authorization is unavailable.");
-          await authorization.check(context, { workspace: context.workspace, type: "todos.item", id: record.id }, "edit");
-        }
-      },
-    }) : undefined;
-    services.provide(PERSONAL_TASK_RULES, rules?.worker ?? { enabled: async () => false, run: async () => {}, owner: async () => undefined });
+    const rules =
+      registry && configuration
+        ? personalTaskRules({
+            repository: services.get(TODO_REPOSITORY),
+            events: services.get(EVENTS),
+            time,
+            registry,
+            configuration,
+            busy: services.find(BUSY_TIME),
+            agent: () => services.find(PERSONAL_TODO_AGENT),
+            async enabled(context) {
+              const role = (await memberships?.roles?.(context.workspace, [context.actor.id]))?.get(context.actor.id);
+              return !!role && role !== "guest" && (await server.isOn(context.workspace, { fresh: true }));
+            },
+            currentAction: (context, summary, item) =>
+              services.find(MEETING_MINUTES_SOURCE)?.currentAction?.(context, summary, item) ??
+              Promise.resolve(undefined),
+            async checkEdit(context, record) {
+              if (context.actor.agent) {
+                const authorization = services.find(AUTHORIZATION);
+                if (!authorization) throw new WorkspaceError("not_configured", "Task authorization is unavailable.");
+                await authorization.check(
+                  context,
+                  { workspace: context.workspace, type: "todos.item", id: record.id },
+                  "edit",
+                );
+              }
+            },
+          })
+        : undefined;
+    services.provide(
+      PERSONAL_TASK_RULES,
+      rules?.worker ?? { enabled: async () => false, run: async () => {}, owner: async () => undefined },
+    );
     const service = todoService({
       busy: services.find(BUSY_TIME),
       projects: () => services.find(PROJECT_IDENTITY_PORT)?.schedules,
-      repository: services.get(TODO_REPOSITORY), events: services.get(EVENTS), time, agentWork, checkMinutes,
+      repository: services.get(TODO_REPOSITORY),
+      events: services.get(EVENTS),
+      time,
+      agentWork,
+      checkMinutes,
       async canReadMessage(context, conversation, message, thread) {
         if (!registry) return false;
-        const found = await registry.execute("chat.message.locate", { conversation, message, ...(thread && { thread }) }, context)
-          .catch(() => undefined) as { conversation: string; thread: string; message: string } | undefined;
+        const found = (await registry
+          .execute("chat.message.locate", { conversation, message, ...(thread && { thread }) }, context)
+          .catch(() => undefined)) as { conversation: string; thread: string; message: string } | undefined;
         return found?.conversation === "ok" && found.message === "ok" && (!thread || found.thread === "ok");
       },
       async taskCard(context, conversation, message, item) {
-        const found = await registry?.execute("chat.message.get", { conversation, message }, context)
-          .catch(() => undefined) as { thread?: string; links?: { ref: { type: string; id: string }; state: string }[] } | undefined;
-        if (!found?.links?.some(link => link.state === "ok" && link.ref.type === "todos.item" && link.ref.id === item)) return undefined;
+        const found = (await registry
+          ?.execute("chat.message.get", { conversation, message }, context)
+          .catch(() => undefined)) as
+          | { thread?: string; links?: { ref: { type: string; id: string }; state: string }[] }
+          | undefined;
+        if (
+          !found?.links?.some((link) => link.state === "ok" && link.ref.type === "todos.item" && link.ref.id === item)
+        )
+          return undefined;
         return { id: message, ...(found.thread && { thread: found.thread }) };
       },
       async canReadMailbox(context, mailbox) {
         if (!registry) return false;
-        const found = await registry.execute("mail.mailbox.list", {}, context)
-          .catch(() => undefined) as { mailboxes?: { address: string; rights?: { read?: boolean } }[] } | undefined;
+        const found = (await registry.execute("mail.mailbox.list", {}, context).catch(() => undefined)) as
+          | { mailboxes?: { address: string; rights?: { read?: boolean } }[] }
+          | undefined;
         return Boolean(found?.mailboxes?.some((entry) => entry.address === mailbox && entry.rights?.read !== false));
       },
       learningCapture: () => services.find(LEARNING_CAPTURE),
@@ -177,47 +284,80 @@ export const todos: ServerModule = {
       ...(services.find(MEMBERSHIPS) ? { memberships: services.find(MEMBERSHIPS)! } : {}),
       ...(services.find(LOCALIZATION) ? { localization: services.find(LOCALIZATION)! } : {}),
       ...(notifications ? { notifications } : {}),
-      ...(tasks ? {
-        // A reminder waits as a task until its lead before the due time; once there it asks whether the to-do is still due then.
-        schedule: async (context, item, dueAt) => {
-          const minutes = (await configuration?.value<number>("todos.reminderMinutes", placesOf(context.workspace, context.actor.id))) ?? DEFAULT_REMINDER_MINUTES;
-          await tasks.enqueue("todos.reminder.send", { item, at: dueAt }, context, { runAfter: dueAt - minutes * 60_000, idempotencyKey: `todos.reminder:${item}:${dueAt}`, priority: "batch" });
-        },
-      } : {}),
+      ...(tasks
+        ? {
+            // A reminder waits as a task until its lead before the due time; once there it asks whether the to-do is still due then.
+            schedule: async (context, item, dueAt) => {
+              const minutes =
+                (await configuration?.value<number>(
+                  "todos.reminderMinutes",
+                  placesOf(context.workspace, context.actor.id),
+                )) ?? DEFAULT_REMINDER_MINUTES;
+              await tasks.enqueue("todos.reminder.send", { item, at: dueAt }, context, {
+                runAfter: dueAt - minutes * 60_000,
+                idempotencyKey: `todos.reminder:${item}:${dueAt}`,
+                priority: "batch",
+              });
+            },
+          }
+        : {}),
     });
-    if (registry) services.find(PASSAGE_SOURCES)?.register(TODO, todoKnowledge(registry, services.get(TODO_REPOSITORY), service,
-      workspace => server.isOn(workspace, { fresh: true }), services.find(AUTHORIZATION)));
+    if (registry)
+      services.find(PASSAGE_SOURCES)?.register(
+        TODO,
+        todoKnowledge(
+          registry,
+          services.get(TODO_REPOSITORY),
+          service,
+          (workspace) => server.isOn(workspace, { fresh: true }),
+          services.find(AUTHORIZATION),
+        ),
+      );
     if (tasks) {
-      tasks.defineQueue({ name: "todos.reminders", concurrency: 4, timeoutMs: 30_000, maxWaiting: 100_000, maxWaitingPerOrganization: 20_000, organizationShare: 2 });
+      tasks.defineQueue({
+        name: "todos.reminders",
+        concurrency: 4,
+        timeoutMs: 30_000,
+        maxWaiting: 100_000,
+        maxWaitingPerOrganization: 20_000,
+        organizationShare: 2,
+      });
       tasks.define({
-        kind: "todos.reminder.send", queue: "todos.reminders", description: "Reminds a to-do's owner of its due time, if it is still open and still due then.",
+        kind: "todos.reminder.send",
+        queue: "todos.reminders",
+        description: "Reminds a to-do's owner of its due time, if it is still open and still due then.",
         run: (input: { item: string; at: number }, run) => service.remind(input, run.context),
       });
     }
     services.provide(MEETING_TODOS, {
-      enabled: context => server.isOn(context.workspace),
+      enabled: (context) => server.isOn(context.workspace),
       async visible(context, ids) {
-        if (!await server.isOn(context.workspace)) return new Set();
+        if (!(await server.isOn(context.workspace))) return new Set();
         const visible = await service.meetingTodos.visible(context, ids);
         if (context.delegation || context.actor.agent) {
           const registry = services.find(CAPABILITIES);
-          for (const id of visible) if (!registry || (await registry.check("todos.item.get", { item: id }, context)).refusal) visible.delete(id);
+          for (const id of visible)
+            if (!registry || (await registry.check("todos.item.get", { item: id }, context)).refusal)
+              visible.delete(id);
         }
         return visible;
       },
-      propose: (context, summary, source) => service.meetingTodos.propose(context, summary, async () => {
-        if (!await server.isOn(context.workspace, { fresh: true })) throw new WorkspaceError("not_enabled", "Tasks is turned off.");
-        return source();
-      }),
+      propose: (context, summary, source) =>
+        service.meetingTodos.propose(context, summary, async () => {
+          if (!(await server.isOn(context.workspace, { fresh: true })))
+            throw new WorkspaceError("not_enabled", "Tasks is turned off.");
+          return source();
+        }),
       status: async (workspace, id) => {
-        if (!await server.isOn(workspace, { fresh: true })) return undefined;
+        if (!(await server.isOn(workspace, { fresh: true }))) return undefined;
         return service.meetingTodos.status?.(workspace, id);
       },
     });
     services.provide(SPACE_TODOS, {
       ...service.spaceTodos,
       async createFromSource(context, input) {
-        if (!await server.isOn(context.workspace, { fresh: true })) throw new WorkspaceError("not_enabled", "Tasks is turned off.");
+        if (!(await server.isOn(context.workspace, { fresh: true })))
+          throw new WorkspaceError("not_enabled", "Tasks is turned off.");
         return service.spaceTodos.createFromSource!(context, input);
       },
     });
@@ -297,9 +437,12 @@ export const todos: ServerModule = {
       resolve: (context, items) => service.resolveResourceLinks(context, items),
     });
     // Periodic Part T due-today/overdue sweep so tasks that roll past midnight surface in Attention automatically.
-    const dueSweepTimer = server.config.worker !== "off" && notifications
-      ? setInterval(() => { void service.sweepDueAttention().catch(() => undefined); }, 15 * 60_000)
-      : undefined;
+    const dueSweepTimer =
+      server.config.worker !== "off" && notifications
+        ? setInterval(() => {
+            void service.sweepDueAttention().catch(() => undefined);
+          }, 15 * 60_000)
+        : undefined;
     dueSweepTimer?.unref();
     return {
       capabilities: [...service.capabilities, ...(rules?.capabilities ?? [])],

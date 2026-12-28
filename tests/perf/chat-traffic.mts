@@ -1,7 +1,7 @@
 // RT1. Keep the original admitted prefix for historical comparisons. Other
 // profiles use scheduled slots so a slow server cannot postpone a hot room.
 export const profiles = ["legacy", "challenge", "office", "busy", "heavy", "peak", "hot-room"] as const;
-export type Traffic = typeof profiles[number];
+export type Traffic = (typeof profiles)[number];
 type Kind = "pair" | "team" | "dept" | "company";
 
 export function trafficProfile(value = "legacy"): Traffic {
@@ -16,7 +16,13 @@ export function traffic(profile: Traffic, rate: number, index: number) {
   const exhaustive = profile === "legacy" || profile === "challenge";
   const company = exhaustive ? bucket === 99 : profile === "hot-room" || index % (rate * intervals[profile]) === 0;
   const office = profile === "office";
-  const kind: Kind = company ? "company" : bucket >= (office ? 98 : 90) ? "dept" : bucket >= (office ? 90 : 60) ? "team" : "pair";
+  const kind: Kind = company
+    ? "company"
+    : bucket >= (office ? 98 : 90)
+      ? "dept"
+      : bucket >= (office ? 90 : 60)
+        ? "team"
+        : "pair";
   // A group id derived from index % 100 alone pins the same nine departments
   // forever. Rotate the whole population independently of the traffic mix.
   const block = Math.floor(index / 100);
@@ -33,7 +39,7 @@ export function plannedTraffic(profile: Traffic, rate: number, offered: number, 
   for (let i = 0; i < offered; i++) {
     const { kind, number } = traffic(profile, rate, i);
     posts[kind]++;
-    if (kind === "dept") departments.add(number % (people / department * 5));
+    if (kind === "dept") departments.add(number % ((people / department) * 5));
   }
   const deliveries = posts.pair * 2 + posts.team * 10 + posts.dept * department + posts.company * people;
   return { posts, departments: departments.size, deliveries };

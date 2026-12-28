@@ -20,7 +20,8 @@ export default {
   "approvals.structure.questionSection": "يشير السؤال «{title}» إلى قسم غير معروف «{id}».",
   "approvals.structure.pattern": "نمط التحقق غير صالح أو غير آمن.",
   "approvals.structure.option": "يتفرع الخيار «{title}» إلى قسم غير معروف «{id}».",
-  "approvals.design.unconfirmed": "تعذر التحقق من المراجع المقترح وفقًا لتعليماتك. أدخل اسمه الكامل أو بريده المهني وأعد المحاولة.",
+  "approvals.design.unconfirmed":
+    "تعذر التحقق من المراجع المقترح وفقًا لتعليماتك. أدخل اسمه الكامل أو بريده المهني وأعد المحاولة.",
   "approvals.design.requester": "لا يمكن لهذا الشخص تقديم طلب بهذا القالب. اختر شخصًا مخولًا بالتقديم.",
   "approvals.design.override": "يمكن تطبيق مسار واحد فقط لكل قسم. ادمج المسارات المكررة.",
   "approvals.design.person": "أدخل بريد العمل الخاص بـ {name} لتحديد مراجع نشط واحد.",
@@ -68,7 +69,8 @@ export default {
   "approvals.error.reportName": "أدخل اسم تقرير فريدًا.",
   "approvals.error.reportDates": "يجب ألا يسبق تاريخ الانتهاء تاريخ البدء.",
   "approvals.error.reportingNotifications": "فعّل الإشعارات لتلقي ملخصات التقارير.",
-  "approvals.route.departments": "تتطلب خطوة «{step}» مراجعين مؤهلين من قسمين على الأقل. تحقق من رؤساء الأقسام والتكليفات المتداخلة.",
+  "approvals.route.departments":
+    "تتطلب خطوة «{step}» مراجعين مؤهلين من قسمين على الأقل. تحقق من رؤساء الأقسام والتكليفات المتداخلة.",
   "approvals.error.awayConflict": "ينوب عنك شخص غائب في هذه التواريخ. اختر شخصًا آخر.",
   "approvals.error.coverScope": "اختر قالبًا منشورًا للتفويض.",
   "approvals.error.existingCover": "هناك تفويض مجدول بالفعل. راجعه في مركز الموافقات قبل ترتيب بديل جديد.",
@@ -86,7 +88,8 @@ export default {
   "approvals.error.attachment": "اختر ملفًا لإرفاقه.",
   "approvals.error.requestMissing": "لم يتم العثور على طلب الموافقة أو لا تملك إذن عرضه.",
   "approvals.error.management": "تتطلب إدارة قوالب الموافقة صلاحية approvals.templates.manage.",
-  "approvals.error.departmentScope": "لا يمكن لمسؤولي الأقسام إدارة سوى القوالب المحددة بالأقسام المفوضة إليهم (أدخل scopeDepartmentId).",
+  "approvals.error.departmentScope":
+    "لا يمكن لمسؤولي الأقسام إدارة سوى القوالب المحددة بالأقسام المفوضة إليهم (أدخل scopeDepartmentId).",
   "approvals.error.departmentMissing": "القسم المستهدف غير موجود.",
   "approvals.error.name": "اسم القالب مطلوب.",
   "approvals.error.fields": "يجب أن يحدد formSchema للقالب حقلًا أو سؤالًا واحدًا على الأقل.",
@@ -145,7 +148,8 @@ export default {
   "approvals.error.scope": "لا يشمل نطاق الإدارة المفوّض إليك القسم «{scopeDepartmentId}».",
   "approvals.error.duplicateSlug": "يوجد بالفعل قالب موافقة بمعرّف مختصر «{slug}».",
   "approvals.error.currency": "عملة التفويض ({expectedCurrency}) لا تطابق عملة الطلب ({reqCurrency}).",
-  "approvals.error.exceeded": "يتجاوز مبلغ الطلب ({reqAmount} {reqCurrency}) سقف تفويض الوكيل ({maxAmount} {expectedCurrency}).",
+  "approvals.error.exceeded":
+    "يتجاوز مبلغ الطلب ({reqAmount} {reqCurrency}) سقف تفويض الوكيل ({maxAmount} {expectedCurrency}).",
   "approvals.error.agentDenied": "يُحظر على الوكيل القبول أو الرفض دون تفويض صريح لهذا القالب.",
   "approvals.error.sod": "يمنعك فصل المهام من البت في هذه الخطوة لأنك وافقت على خطوة بدور متعارض{reason}.",
   "approvals.error.sodAdd": "تعذر إضافة مسؤول الموافقة لتعارض فصل المهام ({reason}).",
@@ -163,7 +167,8 @@ export default {
   "approvals.record.added": "أضاف {actor} المستخدم {user} مسؤولًا للموافقة",
   "approvals.record.inserted": "أدرجه {actor}",
   "approvals.record.additional": "مراجعة إضافية",
-  "approvals.record.addedNote": "تمت إضافة مسؤول موافقة ({position, select, current_step {الخطوة الحالية} other {الخطوة التالية}}).",
+  "approvals.record.addedNote":
+    "تمت إضافة مسؤول موافقة ({position, select, current_step {الخطوة الحالية} other {الخطوة التالية}}).",
   "approvals.record.reminded": "أُرسل تذكير لمن لم يبتّوا بعد في «{step}».",
   "approvals.record.none": "لم يبقَ مسؤول موافقة مؤهل غير مقدم الطلب. الموافقة الذاتية محظورة.",
   "approvals.record.noneAfter": "بعد إعادة التقديم لم يبقَ مسؤول موافقة مؤهل غير مقدم الطلب. الموافقة الذاتية محظورة.",
@@ -180,11 +185,13 @@ export default {
   "approvals.route.exchange": "الخطوة «{step}»: لم يُضبط سعر صرف لتحويل المبلغ من {from} إلى عملة DoA ‏{to}.",
   "approvals.route.covered": "{step} (صلاحية DoA كافية)",
   "approvals.route.manager": "{step} (مدير المستوى {level})",
-  "approvals.route.limit": "حد الموافقة {amount} {currency} ({covers, select, yes {يغطي} other {أقل من}} {required} {unit})",
+  "approvals.route.limit":
+    "حد الموافقة {amount} {currency} ({covers, select, yes {يغطي} other {أقل من}} {required} {unit})",
   "approvals.route.escalate": "لا يوجد حد DoA مخصص. جارٍ التصعيد لمبلغ {required} {unit}",
   "approvals.route.authority": "{role} (صلاحية DoA)",
   "approvals.route.roleCovers": "حد دور DoA البالغ {amount} {currency} يغطي {required} {unit}",
-  "approvals.route.compare": "الخطوة «{step}»: ينقص سعر الصرف لمقارنة {amount} {from} بحدود أدوار DoA بعملات {currencies}.",
+  "approvals.route.compare":
+    "الخطوة «{step}»: ينقص سعر الصرف لمقارنة {amount} {from} بحدود أدوار DoA بعملات {currencies}.",
   "approvals.route.noLimit": "لا يوجد في السلسلة مسؤول موافقة بحد DoA لا يقل عن {required} {unit}.",
   "approvals.route.roleLimit": "حد الدور {amount} {currency}",
   "approvals.route.noHolder": "لم يجد التصعيد حسب دور DoA شاغلًا نشطًا بحد لا يقل عن {required} {unit}.",
@@ -202,7 +209,8 @@ export default {
   "approvals.route.conflict": "الخطوة «{step}»: استُبعد {user} بسبب {reason}.",
   "approvals.route.excluded": "سبب الاستبعاد: {reason}",
   "approvals.route.skipped": "مسؤول الموافقة هو مقدم الطلب (تم التخطي)",
-  "approvals.route.missing": "لا يوجد مسؤول موافقة مؤهل لخطوة «{step}». عيّن مديرًا أو شاغل دور أو حدّث قواعد توجيه القالب قبل التقديم.",
+  "approvals.route.missing":
+    "لا يوجد مسؤول موافقة مؤهل لخطوة «{step}». عيّن مديرًا أو شاغل دور أو حدّث قواعد توجيه القالب قبل التقديم.",
   "approvals.route.fallback": "استُخدم المسار الاحتياطي لعدم وجود مسؤول موافقة مباشر للخطوة «{step}».",
   "approvals.route.unresolved": "لم تجد الخطوة «{step}» مسؤول موافقة مؤهلًا غير مقدم الطلب حتى في المسار الاحتياطي.",
   "approvals.route.duplicate": "الموافقة التلقائية ممكنة: مسؤول الموافقة موجود في خطوة سابقة",
@@ -221,10 +229,12 @@ export default {
   "approvals.summary.duplicate": "نجحت الموافقة التلقائية لخطوة مسؤول الموافقة المكرر.",
   "approvals.summary.separation": "مُنعت الموافقة الذاتية وتم التحقق من فصل المهام.",
   "approvals.summary.default": "الموافقة",
-  "approvals.summary.description": "قدّم {requester} طلب {template} «{title}» (الحالة: {status}، الخطوات المكتملة: {completed, number}/{count, number}{hasAmount, select, yes {، المجموع: {amount}} other {}}{waiting, select, yes {، بانتظار «{step}»} other {}}).",
+  "approvals.summary.description":
+    "قدّم {requester} طلب {template} «{title}» (الحالة: {status}، الخطوات المكتملة: {completed, number}/{count, number}{hasAmount, select, yes {، المجموع: {amount}} other {}}{waiting, select, yes {، بانتظار «{step}»} other {}}).",
   "approvals.summary.confirm": "تمت مراجعة «{title}». يُرجى تأكيد الآتي: {risk}",
   "approvals.summary.complete": "تمت مراجعة «{title}». تبدو حقول النموذج وفحوص السياسات مكتملة.",
-  "approvals.summary.notice": "يستطيع المساعد التلخيص والتذكير. ويبقى القبول أو الرفض قرارًا شخصيًا ما لم يوجد تفويض صريح لهذا القالب.",
+  "approvals.summary.notice":
+    "يستطيع المساعد التلخيص والتذكير. ويبقى القبول أو الرفض قرارًا شخصيًا ما لم يوجد تفويض صريح لهذا القالب.",
   "approvals.summary.status.pending": "قيد الانتظار",
   "approvals.summary.status.returned": "مُعاد",
   "approvals.summary.status.approved": "وافق",
@@ -235,7 +245,8 @@ export default {
   "approvals.notify.assigned": "الموافقة مطلوبة: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "تلقّيت نسخة من طلب الموافقة: {title}",
-  "approvals.notify.completed": "الطلب: {outcome, select, approved {تمت الموافقة} declined {مرفوض} returned {مُعاد} expired {منتهي الصلاحية} withdrawn {مسحوب} other {تمت معالجته}} · {title}",
+  "approvals.notify.completed":
+    "الطلب: {outcome, select, approved {تمت الموافقة} declined {مرفوض} returned {مُعاد} expired {منتهي الصلاحية} withdrawn {مسحوب} other {تمت معالجته}} · {title}",
   "approvals.notify.returned": "أُعيد طلب الموافقة للتعديل: {title}",
-  "approvals.notify.reminder": "تذكير: «{title}» ({step}) بانتظار موافقتك"
+  "approvals.notify.reminder": "تذكير: «{title}» ({step}) بانتظار موافقتك",
 };

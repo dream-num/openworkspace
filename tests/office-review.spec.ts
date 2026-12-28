@@ -1,12 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { menu, offerCapabilities, resource, SERVER, startEmpty } from "./support/workspace";
+import { expect, test, type Page } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
+import { menu, offerCapabilities, resource, SERVER, startEmpty } from "./support/workspace";
 
 const SHOT_DIR = process.env.OW_REVIEW_SHOTS;
 
-async function shot(page: Page, info: { attach: (name: string, opts: { body: Buffer; contentType: string }) => Promise<void> }, name: string) {
+async function shot(
+  page: Page,
+  info: { attach: (name: string, opts: { body: Buffer; contentType: string }) => Promise<void> },
+  name: string,
+) {
   const body = await page.screenshot();
   await info.attach(name, { body, contentType: "image/png" });
   if (SHOT_DIR) {
@@ -20,12 +24,17 @@ async function savedZh(page: Page, timeout = 30_000) {
 }
 
 test.beforeEach(startEmpty);
-test.beforeEach(async ({ page }) => { await offerCapabilities(page, "copilot.run.start"); });
+test.beforeEach(async ({ page }) => {
+  await offerCapabilities(page, "copilot.run.start");
+});
 test.afterEach(async ({ request }) => {
   await resetPreferences({ request });
 });
 
-test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Drawing, Checkbox/Dropdown, Theme, Icons, Convert to table, Alternating colors, Tools/Spelling", async ({ page, request }, info) => {
+test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Drawing, Checkbox/Dropdown, Theme, Icons, Convert to table, Alternating colors, Tools/Spelling", async ({
+  page,
+  request,
+}, info) => {
   test.setTimeout(180_000);
   await setLanguage(request, "zh-CN");
 
@@ -44,7 +53,7 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
     },
   });
   expect(created.ok()).toBeTruthy();
-  const { id: sheetId } = await created.json() as { id: string };
+  const { id: sheetId } = (await created.json()) as { id: string };
 
   await page.goto(`/#/file/${sheetId}`);
   await savedZh(page);
@@ -56,9 +65,18 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   // -------------------------------------------------------------------------
   await page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true }).click();
   // Verify File menu items (Settings, Agent changes, Protected parts) all have icons.
-  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "设置" }).locator(".ow-menu-mark svg")).toHaveCount(1);
-  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "智能体更改" }).locator(".ow-menu-mark svg")).toHaveCount(1);
-  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "受保护的部分" }).locator(".ow-menu-mark svg")).toHaveCount(1);
+  await expect(
+    page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "设置" }).locator(".ow-menu-mark svg"),
+  ).toHaveCount(1);
+  await expect(
+    page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "智能体更改" }).locator(".ow-menu-mark svg"),
+  ).toHaveCount(1);
+  await expect(
+    page
+      .locator(".ow-menu:not(.nested) .ow-menu-item")
+      .filter({ hasText: "受保护的部分" })
+      .locator(".ow-menu-mark svg"),
+  ).toHaveCount(1);
   await page.getByRole("menu").locator(".ow-menu-label").getByText("新建", { exact: true }).hover();
   const newSub = page.locator(".ow-menu.nested");
   await expect(newSub).toBeVisible();
@@ -89,8 +107,16 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   await expect(titleInput).toBeFocused();
   await page.waitForTimeout(350);
   await expect(titleInput).toBeFocused();
-  expect(await titleInput.evaluate((el: HTMLInputElement) => ({ start: el.selectionStart, end: el.selectionEnd, len: el.value.length }))).toEqual({
-    start: 0, end: "功能演示表格".length, len: "功能演示表格".length,
+  expect(
+    await titleInput.evaluate((el: HTMLInputElement) => ({
+      start: el.selectionStart,
+      end: el.selectionEnd,
+      len: el.value.length,
+    })),
+  ).toEqual({
+    start: 0,
+    end: "功能演示表格".length,
+    len: "功能演示表格".length,
   });
   await shot(page, info, "02-sheets-rename-focused-zh");
   await page.keyboard.type("季度销售演示表");
@@ -116,19 +142,25 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   // Every chart type card must render its own distinct multi-color miniature SVG thumbnail.
   const thumbCount = await chartDialog.locator(".office-chart-card svg.office-chart-svg").count();
   expect(thumbCount).toBe(cardCount);
-  const uniqueThumbs = await chartDialog.locator(".office-chart-card svg.office-chart-svg").evaluateAll(
-    (svgs) => new Set(svgs.map((el) => el.innerHTML)).size,
-  );
+  const uniqueThumbs = await chartDialog
+    .locator(".office-chart-card svg.office-chart-svg")
+    .evaluateAll((svgs) => new Set(svgs.map((el) => el.innerHTML)).size);
   expect(uniqueThumbs).toBe(cardCount);
   await shot(page, info, "03-sheets-chart-dialog-zh");
   const gallery = chartDialog.locator(".office-chart-gallery");
-  await gallery.evaluate((el) => { el.scrollTop = Math.round((el.scrollHeight - el.clientHeight) * 0.5); });
+  await gallery.evaluate((el) => {
+    el.scrollTop = Math.round((el.scrollHeight - el.clientHeight) * 0.5);
+  });
   await page.waitForTimeout(150);
   await shot(page, info, "03-sheets-chart-dialog-mid-zh");
-  await gallery.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  await gallery.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
   await page.waitForTimeout(150);
   await shot(page, info, "03-sheets-chart-dialog-more-zh");
-  await gallery.evaluate((el) => { el.scrollTop = 0; });
+  await gallery.evaluate((el) => {
+    el.scrollTop = 0;
+  });
   await chartDialog.getByRole("button", { name: "插入", exact: true }).click();
   await expect(chartDialog).toHaveCount(0);
   await expect(page.getByRole("alert")).toHaveCount(0);
@@ -184,7 +216,10 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   const snapshot = JSON.parse(await readFile(await snapDownload.path(), "utf8"));
   expect(resource(snapshot, "SHEET_CHART_PLUGIN").length).toBeGreaterThan(20);
   const dvRaw = resource(snapshot, "SHEET_DATA_VALIDATION_PLUGIN");
-  const dvMap = JSON.parse(dvRaw || "{}") as Record<string, { type: string; operator?: unknown; formula1?: string; renderMode?: number }[]>;
+  const dvMap = JSON.parse(dvRaw || "{}") as Record<
+    string,
+    { type: string; operator?: unknown; formula1?: string; renderMode?: number }[]
+  >;
   const allRules = Object.values(dvMap).flat();
   const checkboxRule = allRules.find((r) => r.type === "checkbox");
   const listRule = allRules.find((r) => r.type === "list");
@@ -209,7 +244,9 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   await expect(convertItem).toBeVisible();
   await expect(convertItem).toHaveAttribute("aria-disabled", "true");
   // Verify Font size now has an icon too!
-  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "字号" }).locator(".ow-menu-mark svg")).toHaveCount(1);
+  await expect(
+    page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "字号" }).locator(".ow-menu-mark svg"),
+  ).toHaveCount(1);
   await shot(page, info, "06-08-sheets-format-disabled-empty-zh");
 
   // Hover Format > Text & Format > Alignment to verify all submenu icons!
@@ -232,12 +269,17 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   // Now select data cell A2 inside A1:D5 — Convert to table must be ENABLED and cancelling must show ZERO alerts!
   await grid.click({ position: { x: 80, y: 60 } });
   await page.getByRole("menubar").getByRole("menuitem", { name: "格式", exact: true }).click();
-  await expect(page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "转换为表格" })).not.toHaveAttribute("aria-disabled", "true");
+  await expect(
+    page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "转换为表格" }),
+  ).not.toHaveAttribute("aria-disabled", "true");
   await shot(page, info, "08-sheets-convert-table-enabled-zh");
   await page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("转换为表格", { exact: true }).click();
   // Cancel the SDK table selector dialog and confirm NO false error banner appears!
   await page.waitForTimeout(300);
-  const cancelBtn = page.locator('[role="dialog"] button').filter({ hasText: /取消|Cancel/ }).first();
+  const cancelBtn = page
+    .locator('[role="dialog"] button')
+    .filter({ hasText: /取消|Cancel/ })
+    .first();
   if (await cancelBtn.isVisible().catch(() => false)) {
     await cancelBtn.click();
   } else {
@@ -274,13 +316,19 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   await grid.click({ position: { x: 80, y: 40 } });
   await menu(page, "格式", "转换为表格");
   await page.waitForTimeout(300);
-  const confirmTableBtn = page.locator('[role="dialog"] button').filter({ hasText: /确定|确认|Confirm|OK/ }).first();
+  const confirmTableBtn = page
+    .locator('[role="dialog"] button')
+    .filter({ hasText: /确定|确认|Confirm|OK/ })
+    .first();
   if (await confirmTableBtn.isVisible().catch(() => false)) {
     await confirmTableBtn.click();
     await page.waitForTimeout(500);
     await grid.click({ position: { x: 80, y: 60 } });
     await page.getByRole("menubar").getByRole("menuitem", { name: "格式", exact: true }).click();
-    await expect(page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "转换为表格" })).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator(".ow-menu:not(.nested) .ow-menu-item").filter({ hasText: "转换为表格" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     await page.locator(".ow-menu:not(.nested) .ow-menu-label").getByText("交替颜色", { exact: true }).click();
     await expect(altPanel).toBeVisible();
     await expect(altPanel.locator(".office-alt-hint")).toBeVisible();
@@ -295,30 +343,62 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   // -------------------------------------------------------------------------
   await page.getByRole("menubar").getByRole("menuitem", { name: "工具", exact: true }).click();
   const toolsMenu = page.locator(".ow-menu:not(.nested)");
-  await expect(toolsMenu.getByRole("menuitem", { name: "拼写检查", exact: true })).not.toHaveAttribute("aria-disabled", "true");
-  await expect(toolsMenu.getByRole("menuitem", { name: "通知设置", exact: true })).not.toHaveAttribute("aria-disabled", "true");
-  await expect(toolsMenu.getByRole("menuitem", { name: "翻译电子表格", exact: true })).not.toHaveAttribute("aria-disabled", "true");
-  await expect(toolsMenu.getByRole("menuitem", { name: "无障碍", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await expect(toolsMenu.getByRole("menuitem", { name: "拼写检查", exact: true })).not.toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(toolsMenu.getByRole("menuitem", { name: "通知设置", exact: true })).not.toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(toolsMenu.getByRole("menuitem", { name: "翻译电子表格", exact: true })).not.toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(toolsMenu.getByRole("menuitem", { name: "无障碍", exact: true })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   // Every item in Tools has an icon.
   const toolCount = await toolsMenu.locator(".ow-menu-item").count();
   await expect(toolsMenu.locator(".ow-menu-item .ow-menu-mark svg")).toHaveCount(toolCount);
   await shot(page, info, "10-sheets-tools-menu-zh");
 
-  await page.route("**/workspace-api/capabilities?availability=*office.sheet.proofread*", (route) => route.fulfill({
-    json: [{ id: "office.sheet.proofread", availability: { state: "ready" } }],
-  }));
-  await page.route("**/workspace-api/capabilities/office.sheet.proofread", (route) => route.fulfill({
-    json: {
-      applied: false,
-      sheet: "Sheet1",
-      revision: 1,
-      changed: true,
-      suggestions: [
-        { id: "sp-1", sheet: "Sheet1", cell: "A2", category: "spelling", original: "1月", replacement: "一月", explanation: "建议统一月份书写格式。" },
-        { id: "sp-2", sheet: "Sheet1", cell: "B1", category: "clarity", original: "华东", replacement: "华东区", explanation: "补充区域后缀更清晰。" },
-      ],
-    },
-  }));
+  await page.route("**/workspace-api/capabilities?availability=*office.sheet.proofread*", (route) =>
+    route.fulfill({
+      json: [{ id: "office.sheet.proofread", availability: { state: "ready" } }],
+    }),
+  );
+  await page.route("**/workspace-api/capabilities/office.sheet.proofread", (route) =>
+    route.fulfill({
+      json: {
+        applied: false,
+        sheet: "Sheet1",
+        revision: 1,
+        changed: true,
+        suggestions: [
+          {
+            id: "sp-1",
+            sheet: "Sheet1",
+            cell: "A2",
+            category: "spelling",
+            original: "1月",
+            replacement: "一月",
+            explanation: "建议统一月份书写格式。",
+          },
+          {
+            id: "sp-2",
+            sheet: "Sheet1",
+            cell: "B1",
+            category: "clarity",
+            original: "华东",
+            replacement: "华东区",
+            explanation: "补充区域后缀更清晰。",
+          },
+        ],
+      },
+    }),
+  );
   await toolsMenu.getByRole("menuitem", { name: "拼写检查", exact: true }).click();
   const proofPanel = page.getByTestId("office-proofread-panel");
   await expect(proofPanel).toBeVisible();
@@ -329,14 +409,19 @@ test("Sheets review items 1–10 in Simplified Chinese: New, Rename, Chart, Draw
   await expect(proofPanel).toHaveCount(0);
 });
 
-test("Cross-Office audit in Chinese: Docs, Slides, Base, Board and PDF (New, Rename, ShapeGallery, TableGridPicker, Slides Spelling)", async ({ page, request }, info) => {
+test("Cross-Office audit in Chinese: Docs, Slides, Base, Board and PDF (New, Rename, ShapeGallery, TableGridPicker, Slides Spelling)", async ({
+  page,
+  request,
+}, info) => {
   test.setTimeout(180_000);
   await setLanguage(request, "zh-CN");
 
   // 1. Docs: File > New (3 entries) + Rename
-  const doc = await (await request.post(`${SERVER}/workspace-api/capabilities/office.document.create`, {
-    data: { kind: "doc", name: "测试文档", text: "产品发布计划" },
-  })).json() as { id: string };
+  const doc = (await (
+    await request.post(`${SERVER}/workspace-api/capabilities/office.document.create`, {
+      data: { kind: "doc", name: "测试文档", text: "产品发布计划" },
+    })
+  ).json()) as { id: string };
   await page.goto(`/#/file/${doc.id}`);
   await savedZh(page);
   await page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true }).click();
@@ -347,9 +432,15 @@ test("Cross-Office audit in Chinese: Docs, Slides, Base, Board and PDF (New, Ren
   await page.keyboard.press("Escape");
 
   // 2. Slides: File > New (3 entries), Rename, Toolbar Shape split button -> ShapeGallery, Tools > Spelling
-  const deck = await (await request.post(`${SERVER}/workspace-api/capabilities/office.document.create`, {
-    data: { kind: "slide", name: "季度汇报", slides: [{ title: "Quartely review", body: "Key highlights", notes: "Remeber metrics" }] },
-  })).json() as { id: string };
+  const deck = (await (
+    await request.post(`${SERVER}/workspace-api/capabilities/office.document.create`, {
+      data: {
+        kind: "slide",
+        name: "季度汇报",
+        slides: [{ title: "Quartely review", body: "Key highlights", notes: "Remeber metrics" }],
+      },
+    })
+  ).json()) as { id: string };
   await page.goto(`/#/file/${deck.id}`);
   await savedZh(page);
   await page.getByRole("menubar").getByRole("menuitem", { name: "文件", exact: true }).click();
@@ -374,20 +465,42 @@ test("Cross-Office audit in Chinese: Docs, Slides, Base, Board and PDF (New, Ren
   await page.keyboard.press("Escape");
 
   // Slides Tools > Spelling
-  await page.route("**/workspace-api/capabilities?availability=*office.slide.proofread*", (route) => route.fulfill({
-    json: [{ id: "office.slide.proofread", availability: { state: "ready" } }],
-  }));
-  await page.route("**/workspace-api/capabilities/office.slide.proofread", (route) => route.fulfill({
-    json: {
-      applied: false,
-      revision: 1,
-      changed: true,
-      suggestions: [
-        { id: "sl-1", slideId: "slide-1", slideNumber: 1, elementId: "el-1", category: "spelling", original: "Quartely", replacement: "Quarterly", explanation: "拼写修正。" },
-        { id: "sl-2", slideId: "slide-1", slideNumber: 1, elementId: "__notes__", category: "spelling", original: "Remeber", replacement: "Remember", explanation: "备注拼写修正。" },
-      ],
-    },
-  }));
+  await page.route("**/workspace-api/capabilities?availability=*office.slide.proofread*", (route) =>
+    route.fulfill({
+      json: [{ id: "office.slide.proofread", availability: { state: "ready" } }],
+    }),
+  );
+  await page.route("**/workspace-api/capabilities/office.slide.proofread", (route) =>
+    route.fulfill({
+      json: {
+        applied: false,
+        revision: 1,
+        changed: true,
+        suggestions: [
+          {
+            id: "sl-1",
+            slideId: "slide-1",
+            slideNumber: 1,
+            elementId: "el-1",
+            category: "spelling",
+            original: "Quartely",
+            replacement: "Quarterly",
+            explanation: "拼写修正。",
+          },
+          {
+            id: "sl-2",
+            slideId: "slide-1",
+            slideNumber: 1,
+            elementId: "__notes__",
+            category: "spelling",
+            original: "Remeber",
+            replacement: "Remember",
+            explanation: "备注拼写修正。",
+          },
+        ],
+      },
+    }),
+  );
   await menu(page, "工具", "拼写检查");
   const slideProof = page.getByTestId("office-proofread-panel");
   await expect(slideProof).toBeVisible();
@@ -422,10 +535,15 @@ test("Cross-Office audit in Chinese: Docs, Slides, Base, Board and PDF (New, Ren
   await page.keyboard.press("Escape");
 
   // 4. Smart Tables (Base) & Whiteboard (Board): compact/floating menu > New (3 entries each), no menubar
-  for (const [kind, expectedLabel, menuTrigger] of [["base", "智能表格", "更多操作"], ["board", "白板", "白板菜单"]] as const) {
-    const file = await (await request.post(`${SERVER}/workspace-api/capabilities/office.document.create`, {
-      data: { kind, name: `测试${expectedLabel}` },
-    })).json() as { id: string };
+  for (const [kind, expectedLabel, menuTrigger] of [
+    ["base", "智能表格", "更多操作"],
+    ["board", "白板", "白板菜单"],
+  ] as const) {
+    const file = (await (
+      await request.post(`${SERVER}/workspace-api/capabilities/office.document.create`, {
+        data: { kind, name: `测试${expectedLabel}` },
+      })
+    ).json()) as { id: string };
     await page.goto(`/#/file/${file.id}`);
     await savedZh(page);
     await expect(page.getByRole("menubar")).toHaveCount(0);

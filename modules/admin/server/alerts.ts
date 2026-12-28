@@ -1,12 +1,15 @@
-import type { LocalizationService } from "@open-workspace/server-core/localization";
-import { texts, type Text } from "./texts.ts";
 import { randomUUID } from "node:crypto";
-import { personInPerson } from "@open-workspace/core/agent-delegation";
 import {
-  ADMIN_ALERT_RESOURCE, securityAlertCapabilities, securityAlertEvents,
-  type AlertEvaluationResult, type SecurityAlert, type SecurityAlertKind,
-  type SecurityAlertSeverity, type SecurityAlertStatus,
+  ADMIN_ALERT_RESOURCE,
+  securityAlertCapabilities,
+  securityAlertEvents,
+  type AlertEvaluationResult,
+  type SecurityAlert,
+  type SecurityAlertKind,
+  type SecurityAlertSeverity,
+  type SecurityAlertStatus,
 } from "@open-workspace/core/admin-reports";
+import { personInPerson } from "@open-workspace/core/agent-delegation";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -16,8 +19,10 @@ import { SAML_SIGN_IN_FAILED_AUDIT } from "@open-workspace/core/sso";
 import { noteAudit, type AuditRecord, type AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { SecurityAlertRepository, StoredSecurityAlert } from "@open-workspace/server-core/security-alerts";
+import { texts, type Text } from "./texts.ts";
 
 /*
  * Security Alerts & Alert Center (BP16):
@@ -65,12 +70,14 @@ function isFailedSignInAudit(record: AuditRecord): boolean {
   if (record.capability === SAML_SIGN_IN_FAILED_AUDIT) return true;
   if (record.outcome === "done") return false;
   if (!record.capability.startsWith("identity.")) return false;
-  return record.capability.includes("signin")
-    || record.capability.includes("sign_in")
-    || record.capability.startsWith("identity.password.")
-    || record.capability.startsWith("identity.passkey.")
-    || record.capability.startsWith("identity.secondstep.")
-    || record.capability.startsWith("identity.session.");
+  return (
+    record.capability.includes("signin") ||
+    record.capability.includes("sign_in") ||
+    record.capability.startsWith("identity.password.") ||
+    record.capability.startsWith("identity.passkey.") ||
+    record.capability.startsWith("identity.secondstep.") ||
+    record.capability.startsWith("identity.session.")
+  );
 }
 
 const SHARING_OR_INVITE_CAPS = new Set([
@@ -96,7 +103,8 @@ const alertMessages = {
 
 function describeAlert(t: Text, variant: keyof typeof alertMessages, parameters: Record<string, string | number>) {
   const [title, summary] = alertMessages[variant];
-  const values = variant === "request" && !parameters.scope ? { ...parameters, scope: t("admin.alertText.scope") } : parameters;
+  const values =
+    variant === "request" && !parameters.scope ? { ...parameters, scope: t("admin.alertText.scope") } : parameters;
   return { title: t(title, values), summary: t(summary, values), display: { variant, parameters } };
 }
 
@@ -125,18 +133,26 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
   const now = options.now ?? Date.now;
 
   async function publishRaised(context: ExecutionContext, alert: SecurityAlert) {
-    await events?.publish(context, securityAlertEvents.raised.type, {
-      id: alert.id,
-      kind: alert.kind,
-      severity: alert.severity,
-      title: alert.title,
-      ...(alert.actorId ? { actorId: alert.actorId } : {}),
-      ...(alert.resourceId ? { resourceId: alert.resourceId } : {}),
-      eventCount: alert.eventCount,
-    }, { subject: alert.id });
+    await events?.publish(
+      context,
+      securityAlertEvents.raised.type,
+      {
+        id: alert.id,
+        kind: alert.kind,
+        severity: alert.severity,
+        title: alert.title,
+        ...(alert.actorId ? { actorId: alert.actorId } : {}),
+        ...(alert.resourceId ? { resourceId: alert.resourceId } : {}),
+        eventCount: alert.eventCount,
+      },
+      { subject: alert.id },
+    );
   }
 
-  async function raiseAlert(context: ExecutionContext, candidate: StoredSecurityAlert): Promise<{ alert: StoredSecurityAlert; created: boolean }> {
+  async function raiseAlert(
+    context: ExecutionContext,
+    candidate: StoredSecurityAlert,
+  ): Promise<{ alert: StoredSecurityAlert; created: boolean }> {
     const result = await repository!.upsert(candidate);
     if (result.created) await publishRaised(context, result.alert);
     return result;
@@ -159,7 +175,9 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
       const at = Number.isFinite(Date.parse(event.time)) ? Date.parse(event.time) : now();
       const bucket = dayBucket(at);
       const ctx = systemContext(event.workspace, event.correlationid);
-      const t = await texts({ localization: await options.localization?.resolve({ workspace: event.workspace }).catch(() => undefined) });
+      const t = await texts({
+        localization: await options.localization?.resolve({ workspace: event.workspace }).catch(() => undefined),
+      });
       const data = (event.data ?? {}) as Record<string, unknown>;
 
       if (event.type === SAML_SIGN_IN_FAILED_AUDIT) {
@@ -210,7 +228,9 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
 
       if (event.type === "admin.export.requested") {
         const exportId = typeof data.id === "string" ? data.id : event.id;
-        const apps = Array.isArray(data.apps) ? data.apps.filter((item): item is string => typeof item === "string") : [];
+        const apps = Array.isArray(data.apps)
+          ? data.apps.filter((item): item is string => typeof item === "string")
+          : [];
         const requestedBy = typeof data.requestedBy === "string" ? data.requestedBy : event.actorid;
         await raiseAlert(ctx, {
           id: randomUUID(),
@@ -233,7 +253,10 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
     },
   });
 
-  const make = <Input,>(definition: CapabilityDefinition, run: (input: Input, context: ExecutionContext) => unknown): Capability => ({
+  const make = <Input>(
+    definition: CapabilityDefinition,
+    run: (input: Input, context: ExecutionContext) => unknown,
+  ): Capability => ({
     definition,
     run: run as Capability["run"],
   });
@@ -324,241 +347,271 @@ export function securityAlertService(options: SecurityAlertServiceOptions): {
           outcome: "done",
         },
       });
-      await events?.publish(context, securityAlertEvents.updated.type, {
-        id: updated.id,
-        kind: updated.kind,
-        status: updated.status,
-        previousStatus: existing.status,
-        ...(updated.assignee ? { assignee: updated.assignee } : {}),
-        updatedBy: context.actor.id,
-      }, { subject: updated.id });
+      await events?.publish(
+        context,
+        securityAlertEvents.updated.type,
+        {
+          id: updated.id,
+          kind: updated.kind,
+          status: updated.status,
+          previousStatus: existing.status,
+          ...(updated.assignee ? { assignee: updated.assignee } : {}),
+          updatedBy: context.actor.id,
+        },
+        { subject: updated.id },
+      );
       return presentAlert(updated, await texts(context));
     }),
 
-    make<{ windowMinutes?: number }>(securityAlertCapabilities.evaluate, async (input, context): Promise<AlertEvaluationResult> => {
-      const t = await texts(context);
-      administering(context);
-      const windowMinutes = input.windowMinutes ?? 60;
-      const evaluatedAt = now();
-      const from = evaluatedAt - windowMinutes * 60_000;
-      const to = evaluatedAt + 1;
-      const bucket = dayBucket(evaluatedAt);
-      const records = await scanRecentAudit(context.workspace, from, to);
+    make<{ windowMinutes?: number }>(
+      securityAlertCapabilities.evaluate,
+      async (input, context): Promise<AlertEvaluationResult> => {
+        const t = await texts(context);
+        administering(context);
+        const windowMinutes = input.windowMinutes ?? 60;
+        const evaluatedAt = now();
+        const from = evaluatedAt - windowMinutes * 60_000;
+        const to = evaluatedAt + 1;
+        const bucket = dayBucket(evaluatedAt);
+        const records = await scanRecentAudit(context.workspace, from, to);
 
-      const candidates: StoredSecurityAlert[] = [];
+        const candidates: StoredSecurityAlert[] = [];
 
-      // 1. Brute-force / repeated failed sign-ins per actor.
-      const failedSignInsByActor = new Map<string, AuditRecord[]>();
-      // 2. SAML/SSO sign-in failures per provider.
-      const samlFailuresByProvider = new Map<string, AuditRecord[]>();
-      // 3. Untrusted-domain / external sharing refusals per actor.
-      const sharingRefusalsByActor = new Map<string, AuditRecord[]>();
-      // 4. Mass downloads per actor.
-      const downloadsByActor = new Map<string, AuditRecord[]>();
-      // 5. Data export requests.
-      const dataExports: AuditRecord[] = [];
-      // 6. Admin privilege grants.
-      const memberChanges: AuditRecord[] = [];
+        // 1. Brute-force / repeated failed sign-ins per actor.
+        const failedSignInsByActor = new Map<string, AuditRecord[]>();
+        // 2. SAML/SSO sign-in failures per provider.
+        const samlFailuresByProvider = new Map<string, AuditRecord[]>();
+        // 3. Untrusted-domain / external sharing refusals per actor.
+        const sharingRefusalsByActor = new Map<string, AuditRecord[]>();
+        // 4. Mass downloads per actor.
+        const downloadsByActor = new Map<string, AuditRecord[]>();
+        // 5. Data export requests.
+        const dataExports: AuditRecord[] = [];
+        // 6. Admin privilege grants.
+        const memberChanges: AuditRecord[] = [];
 
-      for (const record of records) {
-        if (record.capability === SAML_SIGN_IN_FAILED_AUDIT) {
-          const provider = record.operation?.resource?.id ?? "default";
-          const list = samlFailuresByProvider.get(provider) ?? [];
-          list.push(record);
-          samlFailuresByProvider.set(provider, list);
+        for (const record of records) {
+          if (record.capability === SAML_SIGN_IN_FAILED_AUDIT) {
+            const provider = record.operation?.resource?.id ?? "default";
+            const list = samlFailuresByProvider.get(provider) ?? [];
+            list.push(record);
+            samlFailuresByProvider.set(provider, list);
+          }
+          if (isFailedSignInAudit(record)) {
+            const list = failedSignInsByActor.get(record.actor.id) ?? [];
+            list.push(record);
+            failedSignInsByActor.set(record.actor.id, list);
+          }
+          if (record.outcome === "forbidden" && SHARING_OR_INVITE_CAPS.has(record.capability)) {
+            const list = sharingRefusalsByActor.get(record.actor.id) ?? [];
+            list.push(record);
+            sharingRefusalsByActor.set(record.actor.id, list);
+          }
+          // An export is recorded when it is asked for and when its task has made the copy: the second is the download.
+          if (record.outcome === "done" && DOWNLOAD_CAPS.has(record.capability) && !record.operation?.queued) {
+            const list = downloadsByActor.get(record.actor.id) ?? [];
+            list.push(record);
+            downloadsByActor.set(record.actor.id, list);
+          }
+          if (record.outcome === "done" && record.capability === "admin.export.create") {
+            dataExports.push(record);
+          }
+          if (record.outcome === "done" && record.capability === "organization.member.update") {
+            memberChanges.push(record);
+          }
         }
-        if (isFailedSignInAudit(record)) {
-          const list = failedSignInsByActor.get(record.actor.id) ?? [];
-          list.push(record);
-          failedSignInsByActor.set(record.actor.id, list);
-        }
-        if (record.outcome === "forbidden" && SHARING_OR_INVITE_CAPS.has(record.capability)) {
-          const list = sharingRefusalsByActor.get(record.actor.id) ?? [];
-          list.push(record);
-          sharingRefusalsByActor.set(record.actor.id, list);
-        }
-        // An export is recorded when it is asked for and when its task has made the copy: the second is the download.
-        if (record.outcome === "done" && DOWNLOAD_CAPS.has(record.capability) && !record.operation?.queued) {
-          const list = downloadsByActor.get(record.actor.id) ?? [];
-          list.push(record);
-          downloadsByActor.set(record.actor.id, list);
-        }
-        if (record.outcome === "done" && record.capability === "admin.export.create") {
-          dataExports.push(record);
-        }
-        if (record.outcome === "done" && record.capability === "organization.member.update") {
-          memberChanges.push(record);
-        }
-      }
 
-      for (const [actorId, list] of failedSignInsByActor) {
-        if (list.length < BRUTE_FORCE_THRESHOLD) continue;
-        const times = list.map((item) => item.at);
-        const firstSeenAt = Math.min(...times);
-        const lastSeenAt = Math.max(...times);
-        const actorName = list[0].actor.name;
-        candidates.push({
-          id: randomUUID(),
-          workspace: context.workspace,
-          kind: "brute_force_signin",
-          severity: list.length >= BRUTE_FORCE_THRESHOLD * 2 ? "critical" : "high",
-          status: "open",
-          ...describeAlert(t, "attempts", { name: actorName, id: actorId, count: list.length, minutes: windowMinutes }),
-          dedupeKey: `brute_force_signin:${actorId}:${bucket}`,
-          actorId,
-          actorName,
-          eventCount: list.length,
-          firstSeenAt,
-          lastSeenAt,
-          updatedAt: evaluatedAt,
-          auditFilter: { kind: "identity.", actor: actorId, from: firstSeenAt, to: lastSeenAt + 1000 },
-        });
-      }
-
-      for (const [provider, list] of samlFailuresByProvider) {
-        const times = list.map((item) => item.at);
-        const firstSeenAt = Math.min(...times);
-        const lastSeenAt = Math.max(...times);
-        candidates.push({
-          id: randomUUID(),
-          workspace: context.workspace,
-          kind: "saml_sso_failure",
-          severity: "high",
-          status: "open",
-          ...describeAlert(t, "samlFailures", { count: list.length, provider }),
-          dedupeKey: `saml_sso_failure:${provider}:${bucket}`,
-          resourceType: "identity.ssoprovider",
-          resourceId: provider,
-          eventCount: list.length,
-          firstSeenAt,
-          lastSeenAt,
-          updatedAt: evaluatedAt,
-          auditFilter: { kind: "identity.saml.", resource: provider, from: firstSeenAt, to: lastSeenAt + 1000 },
-        });
-      }
-
-      for (const [actorId, list] of sharingRefusalsByActor) {
-        const times = list.map((item) => item.at);
-        const firstSeenAt = Math.min(...times);
-        const lastSeenAt = Math.max(...times);
-        const actorName = list[0].actor.name;
-        const resourceId = list[0].operation?.resource?.id;
-        candidates.push({
-          id: randomUUID(),
-          workspace: context.workspace,
-          kind: "untrusted_domain_sharing_refused",
-          severity: "medium",
-          status: "open",
-          ...describeAlert(t, "policy", { name: actorName, id: actorId, count: list.length }),
-          dedupeKey: `untrusted_domain_sharing_refused:${actorId}:${bucket}`,
-          actorId,
-          actorName,
-          ...(resourceId ? { resourceType: list[0].operation?.resource?.type ?? "drive.file", resourceId } : {}),
-          eventCount: list.length,
-          firstSeenAt,
-          lastSeenAt,
-          updatedAt: evaluatedAt,
-          auditFilter: { actor: actorId, outcome: "forbidden", from: firstSeenAt, to: lastSeenAt + 1000 },
-        });
-      }
-
-      for (const [actorId, list] of downloadsByActor) {
-        if (list.length < MASS_DOWNLOAD_THRESHOLD) continue;
-        const times = list.map((item) => item.at);
-        const firstSeenAt = Math.min(...times);
-        const lastSeenAt = Math.max(...times);
-        const actorName = list[0].actor.name;
-        candidates.push({
-          id: randomUUID(),
-          workspace: context.workspace,
-          kind: "mass_download",
-          severity: list.length >= MASS_DOWNLOAD_THRESHOLD * 3 ? "critical" : "high",
-          status: "open",
-          ...describeAlert(t, "downloaded", { name: actorName, id: actorId, count: list.length, minutes: windowMinutes }),
-          dedupeKey: `mass_download:${actorId}:${bucket}`,
-          actorId,
-          actorName,
-          eventCount: list.length,
-          firstSeenAt,
-          lastSeenAt,
-          updatedAt: evaluatedAt,
-          auditFilter: { kind: "drive.file.download", actor: actorId, from: firstSeenAt, to: lastSeenAt + 1000 },
-        });
-      }
-
-      for (const record of dataExports) {
-        const exportId = record.operation?.resource?.id ?? record.id;
-        candidates.push({
-          id: randomUUID(),
-          workspace: context.workspace,
-          kind: "data_export_requested",
-          severity: "medium",
-          status: "open",
-          ...describeAlert(t, "requested", { name: record.actor.name, id: record.actor.id, exportId }),
-          dedupeKey: `data_export_requested:${exportId}`,
-          actorId: record.actor.id,
-          actorName: record.actor.name,
-          resourceType: "admin.export",
-          resourceId: exportId,
-          eventCount: 1,
-          firstSeenAt: record.at,
-          lastSeenAt: record.at,
-          updatedAt: evaluatedAt,
-          auditFilter: { kind: "admin.export.", actor: record.actor.id, from: record.at - 1000, to: record.at + 1000 },
-        });
-      }
-
-      if (memberChanges.length && memberships?.roles) {
-        const targets = memberChanges
-          .map((record) => record.operation?.resource?.id)
-          .filter((id): id is string => Boolean(id));
-        const roles = targets.length ? await memberships.roles(context.workspace, targets) : new Map<string, string>();
-        for (const record of memberChanges) {
-          const targetId = record.operation?.resource?.id;
-          const role = targetId ? roles.get(targetId) : undefined;
-          if (!targetId || (role !== "owner" && role !== "admin")) continue;
+        for (const [actorId, list] of failedSignInsByActor) {
+          if (list.length < BRUTE_FORCE_THRESHOLD) continue;
+          const times = list.map((item) => item.at);
+          const firstSeenAt = Math.min(...times);
+          const lastSeenAt = Math.max(...times);
+          const actorName = list[0].actor.name;
           candidates.push({
             id: randomUUID(),
             workspace: context.workspace,
-            kind: "admin_privilege_granted",
+            kind: "brute_force_signin",
+            severity: list.length >= BRUTE_FORCE_THRESHOLD * 2 ? "critical" : "high",
+            status: "open",
+            ...describeAlert(t, "attempts", {
+              name: actorName,
+              id: actorId,
+              count: list.length,
+              minutes: windowMinutes,
+            }),
+            dedupeKey: `brute_force_signin:${actorId}:${bucket}`,
+            actorId,
+            actorName,
+            eventCount: list.length,
+            firstSeenAt,
+            lastSeenAt,
+            updatedAt: evaluatedAt,
+            auditFilter: { kind: "identity.", actor: actorId, from: firstSeenAt, to: lastSeenAt + 1000 },
+          });
+        }
+
+        for (const [provider, list] of samlFailuresByProvider) {
+          const times = list.map((item) => item.at);
+          const firstSeenAt = Math.min(...times);
+          const lastSeenAt = Math.max(...times);
+          candidates.push({
+            id: randomUUID(),
+            workspace: context.workspace,
+            kind: "saml_sso_failure",
             severity: "high",
             status: "open",
-            ...describeAlert(t, "updated", { name: record.actor.name, id: targetId, role }),
-            dedupeKey: `admin_privilege_granted:${targetId}:${role}:${bucket}`,
+            ...describeAlert(t, "samlFailures", { count: list.length, provider }),
+            dedupeKey: `saml_sso_failure:${provider}:${bucket}`,
+            resourceType: "identity.ssoprovider",
+            resourceId: provider,
+            eventCount: list.length,
+            firstSeenAt,
+            lastSeenAt,
+            updatedAt: evaluatedAt,
+            auditFilter: { kind: "identity.saml.", resource: provider, from: firstSeenAt, to: lastSeenAt + 1000 },
+          });
+        }
+
+        for (const [actorId, list] of sharingRefusalsByActor) {
+          const times = list.map((item) => item.at);
+          const firstSeenAt = Math.min(...times);
+          const lastSeenAt = Math.max(...times);
+          const actorName = list[0].actor.name;
+          const resourceId = list[0].operation?.resource?.id;
+          candidates.push({
+            id: randomUUID(),
+            workspace: context.workspace,
+            kind: "untrusted_domain_sharing_refused",
+            severity: "medium",
+            status: "open",
+            ...describeAlert(t, "policy", { name: actorName, id: actorId, count: list.length }),
+            dedupeKey: `untrusted_domain_sharing_refused:${actorId}:${bucket}`,
+            actorId,
+            actorName,
+            ...(resourceId ? { resourceType: list[0].operation?.resource?.type ?? "drive.file", resourceId } : {}),
+            eventCount: list.length,
+            firstSeenAt,
+            lastSeenAt,
+            updatedAt: evaluatedAt,
+            auditFilter: { actor: actorId, outcome: "forbidden", from: firstSeenAt, to: lastSeenAt + 1000 },
+          });
+        }
+
+        for (const [actorId, list] of downloadsByActor) {
+          if (list.length < MASS_DOWNLOAD_THRESHOLD) continue;
+          const times = list.map((item) => item.at);
+          const firstSeenAt = Math.min(...times);
+          const lastSeenAt = Math.max(...times);
+          const actorName = list[0].actor.name;
+          candidates.push({
+            id: randomUUID(),
+            workspace: context.workspace,
+            kind: "mass_download",
+            severity: list.length >= MASS_DOWNLOAD_THRESHOLD * 3 ? "critical" : "high",
+            status: "open",
+            ...describeAlert(t, "downloaded", {
+              name: actorName,
+              id: actorId,
+              count: list.length,
+              minutes: windowMinutes,
+            }),
+            dedupeKey: `mass_download:${actorId}:${bucket}`,
+            actorId,
+            actorName,
+            eventCount: list.length,
+            firstSeenAt,
+            lastSeenAt,
+            updatedAt: evaluatedAt,
+            auditFilter: { kind: "drive.file.download", actor: actorId, from: firstSeenAt, to: lastSeenAt + 1000 },
+          });
+        }
+
+        for (const record of dataExports) {
+          const exportId = record.operation?.resource?.id ?? record.id;
+          candidates.push({
+            id: randomUUID(),
+            workspace: context.workspace,
+            kind: "data_export_requested",
+            severity: "medium",
+            status: "open",
+            ...describeAlert(t, "requested", { name: record.actor.name, id: record.actor.id, exportId }),
+            dedupeKey: `data_export_requested:${exportId}`,
             actorId: record.actor.id,
             actorName: record.actor.name,
-            resourceType: "organization.member",
-            resourceId: targetId,
+            resourceType: "admin.export",
+            resourceId: exportId,
             eventCount: 1,
             firstSeenAt: record.at,
             lastSeenAt: record.at,
             updatedAt: evaluatedAt,
-            auditFilter: { kind: "organization.member.", actor: record.actor.id, from: record.at - 1000, to: record.at + 1000 },
+            auditFilter: {
+              kind: "admin.export.",
+              actor: record.actor.id,
+              from: record.at - 1000,
+              to: record.at + 1000,
+            },
           });
         }
-      }
 
-      const raised: SecurityAlert[] = [];
-      for (const candidate of candidates.slice(0, MAX_EVALUATE_ALERTS)) {
-        const { alert } = await raiseAlert(context, candidate);
-        raised.push(presentAlert(alert, t));
-      }
-      const totalOpen = await repository.countOpen(context.workspace);
-      noteAudit(context, {
-        service: "admin",
-        resource: { workspace: context.workspace, type: ADMIN_ALERT_RESOURCE, id: raised[0]?.id ?? "evaluate" },
-        ruleExecution: {
-          engine: "security_alert",
-          ruleId: raised[0]?.kind ?? "security_alert.evaluate",
-          trigger: "alert.evaluate",
-          targetType: ADMIN_ALERT_RESOURCE,
-          targetId: raised[0]?.id ?? context.workspace,
-          action: raised.length > 0 ? "alert_raised" : "no_match",
-          outcome: "done",
-        },
-      });
-      return { evaluatedAt, windowMinutes, raised, totalOpen };
-    }),
+        if (memberChanges.length && memberships?.roles) {
+          const targets = memberChanges
+            .map((record) => record.operation?.resource?.id)
+            .filter((id): id is string => Boolean(id));
+          const roles = targets.length
+            ? await memberships.roles(context.workspace, targets)
+            : new Map<string, string>();
+          for (const record of memberChanges) {
+            const targetId = record.operation?.resource?.id;
+            const role = targetId ? roles.get(targetId) : undefined;
+            if (!targetId || (role !== "owner" && role !== "admin")) continue;
+            candidates.push({
+              id: randomUUID(),
+              workspace: context.workspace,
+              kind: "admin_privilege_granted",
+              severity: "high",
+              status: "open",
+              ...describeAlert(t, "updated", { name: record.actor.name, id: targetId, role }),
+              dedupeKey: `admin_privilege_granted:${targetId}:${role}:${bucket}`,
+              actorId: record.actor.id,
+              actorName: record.actor.name,
+              resourceType: "organization.member",
+              resourceId: targetId,
+              eventCount: 1,
+              firstSeenAt: record.at,
+              lastSeenAt: record.at,
+              updatedAt: evaluatedAt,
+              auditFilter: {
+                kind: "organization.member.",
+                actor: record.actor.id,
+                from: record.at - 1000,
+                to: record.at + 1000,
+              },
+            });
+          }
+        }
+
+        const raised: SecurityAlert[] = [];
+        for (const candidate of candidates.slice(0, MAX_EVALUATE_ALERTS)) {
+          const { alert } = await raiseAlert(context, candidate);
+          raised.push(presentAlert(alert, t));
+        }
+        const totalOpen = await repository.countOpen(context.workspace);
+        noteAudit(context, {
+          service: "admin",
+          resource: { workspace: context.workspace, type: ADMIN_ALERT_RESOURCE, id: raised[0]?.id ?? "evaluate" },
+          ruleExecution: {
+            engine: "security_alert",
+            ruleId: raised[0]?.kind ?? "security_alert.evaluate",
+            trigger: "alert.evaluate",
+            targetType: ADMIN_ALERT_RESOURCE,
+            targetId: raised[0]?.id ?? context.workspace,
+            action: raised.length > 0 ? "alert_raised" : "no_match",
+            outcome: "done",
+          },
+        });
+        return { evaluatedAt, windowMinutes, raised, totalOpen };
+      },
+    ),
   ];
 
   return { capabilities };

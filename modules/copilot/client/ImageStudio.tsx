@@ -1,11 +1,11 @@
+import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-feedback";
+import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
+import { callCapability } from "@open-workspace/client-core/capabilities";
+import { useT } from "@open-workspace/client-core/i18n";
+import { displayNumber } from "@open-workspace/client-core/localization";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
-import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
-import { recordImplicitFeedbackSignal } from "@open-workspace/client-core/ai-feedback";
-import { callCapability } from "@open-workspace/client-core/capabilities";
-import { displayNumber } from "@open-workspace/client-core/localization";
-import { useT } from "@open-workspace/client-core/i18n";
-import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { capability, useOffered } from "./availability";
 
 type Shape = "square" | "landscape" | "portrait";
@@ -23,7 +23,7 @@ interface ImageResult {
   notices?: string[];
 }
 
-const errorText = (error: unknown) => error instanceof Error ? error.message : String(error);
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export function ImageStudio() {
   const t = useT();
@@ -75,59 +75,117 @@ export function ImageStudio() {
     setBusy(undefined);
   }
 
-  return <section className="cp-bp-panel" aria-label={t("copilot.bp29.images.title")}>
-    <header className="cp-bp-head">
-      <div>
-        <h2>{t("copilot.bp29.images.title")}</h2>
-        <p className="cp-note">{t("copilot.bp29.images.subtitle")}</p>
-      </div>
-    </header>
+  return (
+    <section className="cp-bp-panel" aria-label={t("copilot.bp29.images.title")}>
+      <header className="cp-bp-head">
+        <div>
+          <h2>{t("copilot.bp29.images.title")}</h2>
+          <p className="cp-note">{t("copilot.bp29.images.subtitle")}</p>
+        </div>
+      </header>
 
-    {typeof offered === "string" && <p className="cp-unavailable" role="status">{offered || t("copilot.bp29.common.modelUnavailable")}</p>}
-    {error && <p role="alert" className="cp-plan-error">{error}</p>}
+      {typeof offered === "string" && (
+        <p className="cp-unavailable" role="status">
+          {offered || t("copilot.bp29.common.modelUnavailable")}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="cp-plan-error">
+          {error}
+        </p>
+      )}
 
-    <div className="cp-bp-card">
-      <label className="cp-plan-field">
-        <span>{t("copilot.bp29.images.prompt")}</span>
-        <textarea rows={3} value={prompt} disabled={Boolean(busy) || offered !== true} placeholder={t("copilot.bp29.images.promptPlaceholder")} onChange={(e) => setPrompt(e.target.value)}/>
-      </label>
-      <div className="cp-bp-row">
+      <div className="cp-bp-card">
         <label className="cp-plan-field">
-          <span>{t("copilot.bp29.images.style")}</span>
-          <input type="text" value={style} disabled={Boolean(busy) || offered !== true} placeholder={t("copilot.bp29.images.stylePlaceholder")} onChange={(e) => setStyle(e.target.value)}/>
+          <span>{t("copilot.bp29.images.prompt")}</span>
+          <textarea
+            rows={3}
+            value={prompt}
+            disabled={Boolean(busy) || offered !== true}
+            placeholder={t("copilot.bp29.images.promptPlaceholder")}
+            onChange={(e) => setPrompt(e.target.value)}
+          />
         </label>
-        <label className="cp-plan-field">
-          <span>{t("copilot.bp29.images.shape")}</span>
-          <SelectControl value={shape} disabled={Boolean(busy) || offered !== true} onChange={(e) => setShape(e.target.value as Shape)}>
-            <option value="square">{t("copilot.illustration.shape.square")}</option>
-            <option value="landscape">{t("copilot.illustration.shape.landscape")}</option>
-            <option value="portrait">{t("copilot.illustration.shape.portrait")}</option>
-          </SelectControl>
-        </label>
+        <div className="cp-bp-row">
+          <label className="cp-plan-field">
+            <span>{t("copilot.bp29.images.style")}</span>
+            <input
+              type="text"
+              value={style}
+              disabled={Boolean(busy) || offered !== true}
+              placeholder={t("copilot.bp29.images.stylePlaceholder")}
+              onChange={(e) => setStyle(e.target.value)}
+            />
+          </label>
+          <label className="cp-plan-field">
+            <span>{t("copilot.bp29.images.shape")}</span>
+            <SelectControl
+              value={shape}
+              disabled={Boolean(busy) || offered !== true}
+              onChange={(e) => setShape(e.target.value as Shape)}
+            >
+              <option value="square">{t("copilot.illustration.shape.square")}</option>
+              <option value="landscape">{t("copilot.illustration.shape.landscape")}</option>
+              <option value="portrait">{t("copilot.illustration.shape.portrait")}</option>
+            </SelectControl>
+          </label>
+        </div>
+        <div className="cp-plan-actions">
+          <button
+            type="button"
+            className="cp-chip cp-plan-approve"
+            {...pendingButton(
+              busy === "generate",
+              Boolean(busy) || offered !== true || !prompt.trim(),
+              t("copilot.bp29.images.generating"),
+            )}
+            onClick={() => void generate()}
+          >
+            {t("copilot.bp29.images.generate")}
+          </button>
+        </div>
       </div>
-      <div className="cp-plan-actions">
-        <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "generate", Boolean(busy) || offered !== true || !prompt.trim(), t("copilot.bp29.images.generating"))} onClick={() => void generate()}>
-          {t("copilot.bp29.images.generate")}
-        </button>
-      </div>
-    </div>
 
-    {result && <article className="cp-bp-card" aria-label={t("copilot.bp29.images.preview")}>
-      <div className="cp-bp-card-head">
-        <h3>{t(result.mode === "edit" ? "copilot.bp29.images.editedPreview" : "copilot.bp29.images.preview")}</h3>
-        <span className="cp-bp-badge">{displayNumber(result.width, { useGrouping: false })}×{displayNumber(result.height, { useGrouping: false })} · {result.mediaType}</span>
-      </div>
-      <img className="cp-bp-image" src={`data:${result.mediaType};base64,${result.data}`} alt={result.alt}/>
-      <label className="cp-plan-field">
-        <span>{t("copilot.bp29.images.editInstructions")}</span>
-        <input type="text" value={editInstructions} disabled={Boolean(busy) || offered !== true} placeholder={t("copilot.bp29.images.editPlaceholder")} onChange={(e) => setEditInstructions(e.target.value)}/>
-      </label>
-      <div className="cp-plan-actions">
-        <button type="button" className="cp-chip" {...pendingButton(busy === "edit", Boolean(busy) || offered !== true || !editInstructions.trim(), t("copilot.bp29.images.editing"))} onClick={() => void edit()}>
-          {t("copilot.bp29.images.edit")}
-        </button>
-      </div>
-      <AiFeedbackControls outputId={result.outputId ?? `copilot-image:${result.mode}`} outputKind="generated_image"/>
-    </article>}
-  </section>;
+      {result && (
+        <article className="cp-bp-card" aria-label={t("copilot.bp29.images.preview")}>
+          <div className="cp-bp-card-head">
+            <h3>{t(result.mode === "edit" ? "copilot.bp29.images.editedPreview" : "copilot.bp29.images.preview")}</h3>
+            <span className="cp-bp-badge">
+              {displayNumber(result.width, { useGrouping: false })}×
+              {displayNumber(result.height, { useGrouping: false })} · {result.mediaType}
+            </span>
+          </div>
+          <img className="cp-bp-image" src={`data:${result.mediaType};base64,${result.data}`} alt={result.alt} />
+          <label className="cp-plan-field">
+            <span>{t("copilot.bp29.images.editInstructions")}</span>
+            <input
+              type="text"
+              value={editInstructions}
+              disabled={Boolean(busy) || offered !== true}
+              placeholder={t("copilot.bp29.images.editPlaceholder")}
+              onChange={(e) => setEditInstructions(e.target.value)}
+            />
+          </label>
+          <div className="cp-plan-actions">
+            <button
+              type="button"
+              className="cp-chip"
+              {...pendingButton(
+                busy === "edit",
+                Boolean(busy) || offered !== true || !editInstructions.trim(),
+                t("copilot.bp29.images.editing"),
+              )}
+              onClick={() => void edit()}
+            >
+              {t("copilot.bp29.images.edit")}
+            </button>
+          </div>
+          <AiFeedbackControls
+            outputId={result.outputId ?? `copilot-image:${result.mode}`}
+            outputKind="generated_image"
+          />
+        </article>
+      )}
+    </section>
+  );
 }

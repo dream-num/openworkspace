@@ -4,15 +4,21 @@ import { offerCapabilities, openAccountSettings, startEmpty } from "./support/wo
 test.beforeEach(startEmpty);
 
 test("an unconfigured message service stays out of Apps without hiding Meet", async ({ page }) => {
-  await page.route("**/capabilities?availability=*chat.unread.get*", async route => {
+  await page.route("**/capabilities?availability=*chat.unread.get*", async (route) => {
     const response = await route.fetch();
     const entries = await response.json();
-    await route.fulfill({ response, json: entries.map((entry: { id: string }) =>
-      entry.id === "chat.unread.get" ? { ...entry, availability: { state: "not_configured" } } : entry) });
+    await route.fulfill({
+      response,
+      json: entries.map((entry: { id: string }) =>
+        entry.id === "chat.unread.get" ? { ...entry, availability: { state: "not_configured" } } : entry,
+      ),
+    });
   });
   await page.goto("/?pack=google#/files");
   await Promise.all([
-    page.waitForResponse(response => response.url().includes("availability=") && response.url().includes("chat.unread.get")),
+    page.waitForResponse(
+      (response) => response.url().includes("availability=") && response.url().includes("chat.unread.get"),
+    ),
     page.getByRole("button", { name: "Apps", exact: true }).click(),
   ]);
   const apps = page.getByRole("dialog", { name: "Apps", exact: true });
@@ -25,9 +31,9 @@ test("each AI entry follows its own capability, including when another model is 
   const overview = page.getByRole("button", { name: "AI Overview search" });
   const draft = page.getByRole("button", { name: "Draft with AI" });
   // Simulate a workspace with an unrelated model. The server still refuses assistant conversations.
-  await page.route("**/workspace-api/session", async route => {
+  await page.route("**/workspace-api/session", async (route) => {
     const response = await route.fetch();
-    await route.fulfill({ response, json: { ...await response.json(), modelsConfigured: true } });
+    await route.fulfill({ response, json: { ...(await response.json()), modelsConfigured: true } });
   });
   await page.goto("/?pack=google#/files");
   await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible();
@@ -75,14 +81,14 @@ for (const pack of ["google", "slack"]) {
     const artwork = await picture.evaluate((img: HTMLImageElement) => img.src);
 
     // Finish revealing the row before moving the pointer. A scroll cancels the animation.
-    await face.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await face.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(face).toBeInViewport({ ratio: 1 });
     await page.mouse.move(720, 220);
     const rect = await face.boundingBox();
     const top = rect!.y;
     await page.mouse.move(rect!.x + rect!.width / 2, top + rect!.height / 2);
     await expect(canvas).toBeVisible();
-    expect(await face.evaluate(element => element.getBoundingClientRect().top)).toBe(top);
+    expect(await face.evaluate((element) => element.getBoundingClientRect().top)).toBe(top);
     await expect(picture).toBeHidden();
     await page.mouse.wheel(0, 4);
     await expect(canvas).toHaveCount(0);
@@ -113,7 +119,11 @@ for (const pack of ["google", "slack"]) {
     await expect(popup).toHaveCSS("opacity", "1");
     const tile = popup.getByRole("link").first();
     // The grid highlights the tile itself and the list highlights the row including its pin button.
-    const highlight = () => tile.evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el.parentElement!).backgroundColor]);
+    const highlight = () =>
+      tile.evaluate((el) => [
+        getComputedStyle(el).backgroundColor,
+        getComputedStyle(el.parentElement!).backgroundColor,
+      ]);
     const before = await highlight();
     await tile.hover();
     await expect(tile).toHaveCSS("transition-duration", "0s");
@@ -121,7 +131,7 @@ for (const pack of ["google", "slack"]) {
     await expect(tile).toHaveCSS("box-shadow", "none");
     expect(await highlight()).not.toEqual(before);
     await page.mouse.wheel(0, 240);
-    await expect.poll(() => popup.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    await expect.poll(() => popup.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     await page.keyboard.press("Escape");
     await expect(apps).toBeFocused();
 
@@ -139,13 +149,13 @@ for (const pack of ["google", "slack"]) {
     await apps.press("Enter");
     await expect(popup).toBeVisible();
     const mark = popup.locator("svg use").first();
-    await expect.poll(() => mark.evaluate(el => (el as SVGUseElement).getBBox().width)).toBeGreaterThan(0);
+    await expect.poll(() => mark.evaluate((el) => (el as SVGUseElement).getBBox().width)).toBeGreaterThan(0);
     const original = await mark.elementHandle();
     await page.keyboard.press("Escape");
     await expect(popup).toBeHidden();
     await expect(apps).toBeFocused();
     const requests: string[] = [];
-    page.on("request", request => {
+    page.on("request", (request) => {
       if (/\/product-marks?-[^/]+\.svg$/.test(request.url())) requests.push(request.url());
     });
     await apps.click();
@@ -156,7 +166,7 @@ for (const pack of ["google", "slack"]) {
 
   test(`${pack} keeps Drive visible until Calendar is ready and follows the active theme`, async ({ page }) => {
     const load = Promise.withResolvers<void>();
-    await page.route("**/Calendar-*.js", async route => {
+    await page.route("**/Calendar-*.js", async (route) => {
       await load.promise;
       await route.continue();
     });
@@ -166,7 +176,10 @@ for (const pack of ["google", "slack"]) {
     await expect(search).toBeVisible();
     const before = await search.boundingBox();
     // Google launcher links open a new tab. Exercise a slow route in the existing tab here.
-    if (pack === "google") await page.evaluate(() => { location.hash = "/calendar"; });
+    if (pack === "google")
+      await page.evaluate(() => {
+        location.hash = "/calendar";
+      });
     else await page.getByRole("link", { name: "Calendar", exact: true }).click();
     try {
       await expect(progress).toBeVisible();
@@ -178,19 +191,22 @@ for (const pack of ["google", "slack"]) {
       await page.emulateMedia({ reducedMotion: "reduce" });
       for (const palette of pack === "slack" ? ["blue", "slate", "emerald", "plum"] : ["default"]) {
         for (const theme of ["light", "dark"]) {
-          const result = await progress.evaluate((el, { palette, theme, pack }) => {
-            const root = document.documentElement;
-            root.dataset.theme = theme;
-            if (palette === "blue" || palette === "default") delete root.dataset.palette;
-            else root.dataset.palette = palette;
-            const probe = document.createElement("span");
-            probe.style.color = pack === "slack" ? "var(--ow-color-on-chrome)" : "var(--ow-color-primary)";
-            el.append(probe);
-            const expected = getComputedStyle(probe).color;
-            probe.remove();
-            const bar = getComputedStyle(el, "::before");
-            return { color: bar.backgroundColor, expected, animation: bar.animationName };
-          }, { palette, theme, pack });
+          const result = await progress.evaluate(
+            (el, { palette, theme, pack }) => {
+              const root = document.documentElement;
+              root.dataset.theme = theme;
+              if (palette === "blue" || palette === "default") delete root.dataset.palette;
+              else root.dataset.palette = palette;
+              const probe = document.createElement("span");
+              probe.style.color = pack === "slack" ? "var(--ow-color-on-chrome)" : "var(--ow-color-primary)";
+              el.append(probe);
+              const expected = getComputedStyle(probe).color;
+              probe.remove();
+              const bar = getComputedStyle(el, "::before");
+              return { color: bar.backgroundColor, expected, animation: bar.animationName };
+            },
+            { palette, theme, pack },
+          );
           expect(result.color).toBe(result.expected);
           expect(result.animation).toBe("none");
         }
@@ -204,7 +220,7 @@ for (const pack of ["google", "slack"]) {
 }
 
 test("an unavailable profile link image falls back to a still face", async ({ page }) => {
-  await page.route("**/workspace-api/agent-faces/**", route => route.abort());
+  await page.route("**/workspace-api/agent-faces/**", (route) => route.abort());
   await page.goto("/#/files");
   await openAccountSettings(page, "Permissions & approvals");
   const face = page.getByRole("link", { name: "Agent profile", exact: true }).locator(".cp-face");
@@ -215,7 +231,7 @@ test("an unavailable profile link image falls back to a still face", async ({ pa
 test("back supersedes an unfinished route even when its script arrives later", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const load = Promise.withResolvers<void>();
-  await page.route("**/Calendar-*.js", async route => {
+  await page.route("**/Calendar-*.js", async (route) => {
     await load.promise;
     await route.continue();
   });
@@ -241,11 +257,13 @@ test("back supersedes an unfinished route even when its script arrives later", a
 });
 
 test("a failed page offers reload and still allows back navigation", async ({ page }) => {
-  await page.route("**/Calendar-*.js", route => route.abort());
+  await page.route("**/Calendar-*.js", (route) => route.abort());
   await page.goto("/#/files");
   const drive = page.getByRole("searchbox", { name: "Search in Drive" });
   await expect(drive).toBeVisible();
-  await page.evaluate(() => { location.hash = "/calendar"; });
+  await page.evaluate(() => {
+    location.hash = "/calendar";
+  });
   await expect(page.getByRole("alert").getByRole("button", { name: "Reload now" })).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "Loading page…" })).toBeHidden();
   await page.goBack();

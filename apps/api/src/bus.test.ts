@@ -4,10 +4,10 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "@open-workspace/core/live";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { fileURLToPath, pathToFileURL } from "node:url";
 import { createBusNetwork } from "@open-workspace/server-core/bus";
 import { accountsServer, type Headers } from "./testing.ts";
 
@@ -22,7 +22,7 @@ import { accountsServer, type Headers } from "./testing.ts";
 
 const MODULES = "organization,authorization,admin,files,drive,todos";
 const support = fileURLToPath(new URL("../../../tests/support/resp-server.mjs", import.meta.url));
-const { startRespServer } = await import(pathToFileURL(support).href) as {
+const { startRespServer } = (await import(pathToFileURL(support).href)) as {
   startRespServer(): Promise<{ url: string; stop(): Promise<void>; start(): Promise<void>; close(): Promise<void> }>;
 };
 
@@ -33,7 +33,12 @@ async function cluster(t: TestContext, kind: Kind) {
   t.after(() => pg.stop());
   const data = mkdtempSync(join(tmpdir(), "workspace-bus-"));
   t.after(() => rmSync(data, { recursive: true, force: true }));
-  const variables: Record<string, string> = { WORKSPACE_DATA: data, WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database(), WORKSPACE_MODULES: MODULES };
+  const variables: Record<string, string> = {
+    WORKSPACE_DATA: data,
+    WORKSPACE_DATABASE: "postgres",
+    WORKSPACE_DATABASE_URL: await pg.database(),
+    WORKSPACE_MODULES: MODULES,
+  };
   let outage: { stop(): Promise<void> | void; start(): Promise<void> | void };
   let first, second;
   if (kind === "memory") {
@@ -57,13 +62,22 @@ async function cluster(t: TestContext, kind: Kind) {
 async function client(t: TestContext, url: string, headers: Headers) {
   const socket = new WebSocket(url, { protocols: [LIVE_PROTOCOL], headers });
   const received: LiveServerMessage[] = [];
-  socket.onmessage = (message) => { received.push(JSON.parse(String(message.data))); };
-  await new Promise<void>((resolve, reject) => { socket.onopen = () => resolve(); socket.onerror = () => reject(new Error("The live channel did not open.")); });
+  socket.onmessage = (message) => {
+    received.push(JSON.parse(String(message.data)));
+  };
+  await new Promise<void>((resolve, reject) => {
+    socket.onopen = () => resolve();
+    socket.onerror = () => reject(new Error("The live channel did not open."));
+  });
   t.after(() => socket.close());
   /** What each event received was about. */
-  const names = () => received.flatMap((message) => message.type === "event" ? [(message as { event: EventEnvelope }).event.subject] : []);
+  const names = () =>
+    received.flatMap((message) =>
+      message.type === "event" ? [(message as { event: EventEnvelope }).event.subject] : [],
+    );
   return {
-    received, names,
+    received,
+    names,
     say: (message: object) => socket.send(JSON.stringify(message)),
     async until(ready: () => boolean, ms = 3000) {
       const end = Date.now() + ms;
@@ -81,7 +95,8 @@ for (const kind of ["memory", "redis"] as const) {
   test(`postgres, ${kind} bus: a change made through one machine reaches a live connection on another, and a service turned off on one is off on both`, async (t) => {
     const { first, second, url } = await cluster(t, kind);
     const ada = await first.person("ada", "owner");
-    const file = (await first.call("POST", "/workspace-api/files", { kind: "doc", name: "Plans", parentId: null }, ada)).body.id as string;
+    const file = (await first.call("POST", "/workspace-api/files", { kind: "doc", name: "Plans", parentId: null }, ada))
+      .body.id as string;
 
     const live = await client(t, url, ada);
     live.say({ type: "subscribe", types: ["files.file.*"] });
@@ -90,7 +105,10 @@ for (const kind of ["memory", "redis"] as const) {
     await live.until(() => live.names().includes(file), 2000);
 
     // Read once on the second machine, so that it keeps a copy of which services are off.
-    const on = async (module: string) => ((await second.capability("workspace.module.list", {}, ada)).body as { id: string; on: boolean }[]).find((entry) => entry.id === module)?.on;
+    const on = async (module: string) =>
+      ((await second.capability("workspace.module.list", {}, ada)).body as { id: string; on: boolean }[]).find(
+        (entry) => entry.id === module,
+      )?.on;
     assert.equal(await on("todos"), true);
     const turned = await first.capability("workspace.module.turn", { module: "todos", on: false }, ada);
     assert.equal(turned.status, 200, JSON.stringify(turned.body));
@@ -104,7 +122,8 @@ for (const kind of ["memory", "redis"] as const) {
   test(`postgres, ${kind} bus: CL-06: the bus is stopped and started again; nothing committed is lost and the other machine's connections catch up`, async (t) => {
     const { outage, first, url } = await cluster(t, kind);
     const ada = await first.person("ada", "owner");
-    const make = async (name: string) => (await first.call("POST", "/workspace-api/files", { kind: "doc", name, parentId: null }, ada)).body.id as string;
+    const make = async (name: string) =>
+      (await first.call("POST", "/workspace-api/files", { kind: "doc", name, parentId: null }, ada)).body.id as string;
     const before = await make("Before");
     const live = await client(t, url, ada);
     live.say({ type: "subscribe", types: ["files.file.*"] });
@@ -114,15 +133,23 @@ for (const kind of ["memory", "redis"] as const) {
 
     await outage.stop();
     const during = await make("During");
-    assert.equal((await first.capability("drive.file.update", { id: during, name: "During, renamed" }, ada)).status, 200, "people go on working while the bus is down");
+    assert.equal(
+      (await first.capability("drive.file.update", { id: during, name: "During, renamed" }, ada)).status,
+      200,
+      "people go on working while the bus is down",
+    );
     await pause();
     assert.ok(!live.names().includes(during), "a change made on another machine does not arrive while the bus is down");
-    assert.equal((await first.call("GET", `/workspace-api/files/${during}`, undefined, ada)).body.name, "During, renamed", "nothing committed is lost");
+    assert.equal(
+      (await first.call("GET", `/workspace-api/files/${during}`, undefined, ada)).body.name,
+      "During, renamed",
+      "nothing committed is lost",
+    );
 
     await outage.start();
     // The bus on the Redis protocol reconnects with a pause that grows to two seconds.
     await live.until(() => live.names().includes(during), 8000);
-    const ids = live.received.flatMap((message) => message.type === "event" ? [message.event.id] : []);
+    const ids = live.received.flatMap((message) => (message.type === "event" ? [message.event.id] : []));
     assert.equal(new Set(ids).size, ids.length, "nothing is sent twice");
   });
 }

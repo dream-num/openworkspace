@@ -1,4 +1,10 @@
-import type { CanonicalPassages, IndexedSource, NativeKnowledgeSource, PassageProjection, PassageSources } from "@open-workspace/server-core/knowledge";
+import type {
+  CanonicalPassages,
+  IndexedSource,
+  NativeKnowledgeSource,
+  PassageProjection,
+  PassageSources,
+} from "@open-workspace/server-core/knowledge";
 
 export function passageSources() {
   const types = new Map<string, IndexedSource>();
@@ -22,9 +28,11 @@ export function passageSources() {
         if (main) canonical.set(kind, main);
       }
     },
-    canonical: kind => canonical.get(kind),
-    projectionEvents: () => [...new Set([...new Set(canonical.values())].flatMap(source => source.events))],
-    project(kind, snapshot) { return projections.get(kind)?.(kind, snapshot) ?? []; },
+    canonical: (kind) => canonical.get(kind),
+    projectionEvents: () => [...new Set([...new Set(canonical.values())].flatMap((source) => source.events))],
+    project(kind, snapshot) {
+      return projections.get(kind)?.(kind, snapshot) ?? [];
+    },
   };
   return { port, types, queries };
 }

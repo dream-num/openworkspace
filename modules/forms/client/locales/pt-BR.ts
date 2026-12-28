@@ -33,7 +33,8 @@ export default {
   "forms.media.removeImage": "Remover imagem",
   "forms.media.upload": "Enviar imagem",
   "forms.media.drive": "Escolher no Drive",
-  "forms.media.copy": "Imagens enviadas e selecionadas são copiadas para o formulário e ficam visíveis para os participantes.",
+  "forms.media.copy":
+    "Imagens enviadas e selecionadas são copiadas para o formulário e ficam visíveis para os participantes.",
   "forms.media.failed": "Não foi possível ler esta imagem. Escolha outro arquivo.",
   "forms.style.header": "Cabeçalho",
   "forms.style.question": "Pergunta",
@@ -114,7 +115,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Cabeçalho do formulário",
   "forms.header.hint": "Esta imagem aparece acima do título e nas miniaturas do formulário.",
-  "forms.header.external": "O cabeçalho usa uma imagem externa. Escolha Mais opções → Por URL para copiá-la para as miniaturas.",
+  "forms.header.external":
+    "O cabeçalho usa uma imagem externa. Escolha Mais opções → Por URL para copiá-la para as miniaturas.",
   "forms.header.crop": "O formulário salva a imagem inteira. Ajuste o enquadramento aqui ou altere-o depois.",
   "forms.header.respondent": "No formulário",
   "forms.header.thumbnail": "Miniatura",
@@ -222,7 +224,8 @@ export default {
   "forms.publish.audienceLabel": "Quem pode responder",
   "forms.publish.closeForm": "Fechar formulário",
   "forms.publish.closedNotice": "Formulário fechado e registros de respostas bloqueados.",
-  "forms.publish.collaboratorsHint": "Os colaboradores podem editar perguntas e ver respostas conforme as permissões do Drive.",
+  "forms.publish.collaboratorsHint":
+    "Os colaboradores podem editar perguntas e ver respostas conforme as permissões do Drive.",
   "forms.publish.copyLink": "Copiar link",
   "forms.publish.generatePrefill": "Gerar link pré-preenchido",
   "forms.publish.includeDescendants": "Incluir subdepartamentos",
@@ -230,10 +233,12 @@ export default {
   "forms.publish.manageCollaborators": "Gerenciar editores e leitores",
   "forms.publish.prefillFailed": "Não foi possível criar o link pré-preenchido.",
   "forms.publish.prefillHeading": "Link pré-preenchido",
-  "forms.publish.publicPolicyDisabledHint": "Os links públicos estão desativados por política da organização. Um administrador pode ativá-los em Administração › Apps › Formulários.",
+  "forms.publish.publicPolicyDisabledHint":
+    "Os links públicos estão desativados por política da organização. Um administrador pode ativá-los em Administração › Apps › Formulários.",
   "forms.publish.publishButton": "Publicar formulário",
   "forms.publish.publishedNotice": "Formulário publicado.",
-  "forms.publish.signInRequiredWarning": "As configurações atuais ou as perguntas de envio de arquivos exigem login. O acesso público será negado.",
+  "forms.publish.signInRequiredWarning":
+    "As configurações atuais ou as perguntas de envio de arquivos exigem login. O acesso público será negado.",
   "forms.publish.targetIdsLabel": "IDs de destino (separados por vírgulas)",
   "forms.publish.title": "Publicar e compartilhar",
   "forms.qtype.checkboxGrid": "Grade de caixas de seleção",
@@ -269,7 +274,8 @@ export default {
   "forms.responses.acceptingLabel": "Aceitar respostas",
   "forms.responses.acceptingOff": "Recebimento de respostas pausado.",
   "forms.responses.acceptingOn": "Recebendo respostas.",
-  "forms.responses.aiNeedsText": "Adicione uma pergunta de resposta curta ou parágrafo e colete uma resposta escrita para resumir.",
+  "forms.responses.aiNeedsText":
+    "Adicione uma pergunta de resposta curta ou parágrafo e colete uma resposta escrita para resumir.",
   "forms.responses.aiSummarize": "Resumir com IA",
   "forms.responses.aiSummaryHeading": "Resumo das respostas por IA",
   "forms.responses.anonymousRespondent": "Participante anônimo",
@@ -290,14 +296,16 @@ export default {
   "forms.responses.recordLocked": "Registro bloqueado",
   "forms.responses.recordLockedDeleteHint": "Não é possível excluir respostas bloqueadas.",
   "forms.responses.sheetLinked": "Respostas sincronizadas com a planilha vinculada: {count}.",
-  "forms.responses.smartTableOneWayHint": "Os novos envios são sincronizados automaticamente com a tabela inteligente vinculada. Edições diretas na tabela não alteram o histórico original de envios aqui.",
+  "forms.responses.smartTableOneWayHint":
+    "Os novos envios são sincronizados automaticamente com a tabela inteligente vinculada. Edições diretas na tabela não alteram o histórico original de envios aqui.",
   "forms.responses.statAvg": "Média: {value}",
   "forms.responses.statMax": "Máx.: {value}",
   "forms.responses.statMin": "Mín.: {value}",
   "forms.responses.tabIndividual": "Individual",
   "forms.responses.tabQuestion": "Pergunta",
   "forms.responses.tabSummary": "Resumo",
-  "forms.runner.anonymousBanner": "Formulário interno anônimo. Sua identidade é verificada para limitar o envio a uma resposta por pessoa e nunca é exibida a quem lê as respostas.",
+  "forms.runner.anonymousBanner":
+    "Formulário interno anônimo. Sua identidade é verificada para limitar o envio a uma resposta por pessoa e nunca é exibida a quem lê as respostas.",
   "forms.runner.challengeAnswerLabel": "Resposta de verificação",
   "forms.runner.challengeFailed": "Não foi possível carregar a pergunta de verificação.",
   "forms.runner.challengeHeading": "Verificação rápida necessária",

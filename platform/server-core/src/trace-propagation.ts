@@ -160,9 +160,8 @@ export async function resolveOutboundTrace(
   },
 ): Promise<PreparedOutboundTrace> {
   let parentTraceparent = parseTraceparent(context.traceparent)?.raw;
-  const correlationId = sanitizeCorrelationId(context.correlationId)
-    ?? sanitizeCorrelationId(context.requestId)
-    ?? randomUUID();
+  const correlationId =
+    sanitizeCorrelationId(context.correlationId) ?? sanitizeCorrelationId(context.requestId) ?? randomUUID();
 
   const canInheritFromStore = options?.allowRepositoryInheritance === true || context.actor?.kind === "system";
   if (!parentTraceparent && canInheritFromStore && options?.repository && context.workspace) {
@@ -170,9 +169,7 @@ export async function resolveOutboundTrace(
       ? await options.repository
           .listSpans(context.workspace, { flowRunId: options.flowRunId, limit: 1 })
           .catch(() => [])
-      : await options.repository
-          .listSpans(context.workspace, { correlationId, limit: 1 })
-          .catch(() => []);
+      : await options.repository.listSpans(context.workspace, { correlationId, limit: 1 }).catch(() => []);
     if (existing[0]?.traceparent) {
       parentTraceparent = parseTraceparent(existing[0].traceparent)?.raw;
     }
@@ -199,9 +196,8 @@ export function prepareOutboundTraceSync(
   context: Pick<ExecutionContext, "correlationId" | "traceparent" | "requestId">,
   options?: { spanId?: string; spanSeed?: string },
 ): PreparedOutboundTrace {
-  const correlationId = sanitizeCorrelationId(context.correlationId)
-    ?? sanitizeCorrelationId(context.requestId)
-    ?? randomUUID();
+  const correlationId =
+    sanitizeCorrelationId(context.correlationId) ?? sanitizeCorrelationId(context.requestId) ?? randomUUID();
   const child = createChildTraceparent({
     ...(context.traceparent ? { traceparent: context.traceparent } : {}),
     correlationId,
@@ -267,9 +263,10 @@ export async function recordCrossSystemSpan(
   if (!repository) return undefined;
   const endedAt = input.endedAt ?? input.startedAt;
   const durationMs = input.durationMs ?? Math.max(0, endedAt - input.startedAt);
-  const metadata = context.actor.kind !== "system" && input.metadata?.actorId === undefined
-    ? { ...(input.metadata ?? {}), actorId: context.actor.id }
-    : input.metadata;
+  const metadata =
+    context.actor.kind !== "system" && input.metadata?.actorId === undefined
+      ? { ...(input.metadata ?? {}), actorId: context.actor.id }
+      : input.metadata;
   const span: CrossSystemTraceSpan = {
     id: randomUUID(),
     workspaceId: context.workspace,
@@ -305,29 +302,31 @@ export async function recordCrossSystemSpan(
       correlationId: span.correlationId,
       traceparent: span.traceparent,
     };
-    await events.publish(
-      publishCtx,
-      TRACE_REFS_DRIVERS_EVENTS.spanRecorded,
-      {
-        id: span.id,
-        traceId: span.traceId,
-        spanId: span.spanId,
-        correlationId: span.correlationId,
-        traceparent: span.traceparent,
-        direction: span.direction,
-        channel: span.channel,
-        operationName: span.operationName,
-        status: span.status,
-        startedAt: span.startedAt,
-        durationMs: span.durationMs ?? 0,
-        ...(span.connectionId ? { connectionId: span.connectionId } : {}),
-        ...(span.decisionId ? { decisionId: span.decisionId } : {}),
-        ...(span.flowRunId ? { flowRunId: span.flowRunId } : {}),
-        ...(span.stageTimeClass ? { stageTimeClass: span.stageTimeClass } : {}),
-        ...(span.failureClass ? { failureClass: span.failureClass } : {}),
-      },
-      { subject: span.flowRunId ?? span.decisionId ?? span.id },
-    ).catch(() => undefined);
+    await events
+      .publish(
+        publishCtx,
+        TRACE_REFS_DRIVERS_EVENTS.spanRecorded,
+        {
+          id: span.id,
+          traceId: span.traceId,
+          spanId: span.spanId,
+          correlationId: span.correlationId,
+          traceparent: span.traceparent,
+          direction: span.direction,
+          channel: span.channel,
+          operationName: span.operationName,
+          status: span.status,
+          startedAt: span.startedAt,
+          durationMs: span.durationMs ?? 0,
+          ...(span.connectionId ? { connectionId: span.connectionId } : {}),
+          ...(span.decisionId ? { decisionId: span.decisionId } : {}),
+          ...(span.flowRunId ? { flowRunId: span.flowRunId } : {}),
+          ...(span.stageTimeClass ? { stageTimeClass: span.stageTimeClass } : {}),
+          ...(span.failureClass ? { failureClass: span.failureClass } : {}),
+        },
+        { subject: span.flowRunId ?? span.decisionId ?? span.id },
+      )
+      .catch(() => undefined);
   }
 
   return span;
@@ -360,19 +359,20 @@ export function memoryCrossSystemTraces(): CrossSystemTracesRepository {
     async listSpans(workspaceId, filter = {}) {
       const limit = Math.max(1, Math.min(5000, filter.limit ?? 1000));
       return [...spans.values()]
-        .filter((s) =>
-          s.workspaceId === workspaceId
-          && (!filter.traceId || s.traceId === filter.traceId)
-          && (!filter.correlationId || s.correlationId === filter.correlationId)
-          && (!filter.decisionId || s.decisionId === filter.decisionId)
-          && (!filter.flowRunId || s.flowRunId === filter.flowRunId)
-          && (!filter.incidentId || s.incidentId === filter.incidentId)
-          && (!filter.connectionId || s.connectionId === filter.connectionId)
-          && (!filter.channel || s.channel === filter.channel)
-          && (!filter.direction || s.direction === filter.direction)
-          && (!filter.status || s.status === filter.status)
-          && (filter.sinceMs === undefined || s.startedAt >= filter.sinceMs)
-          && (filter.untilMs === undefined || s.startedAt <= filter.untilMs),
+        .filter(
+          (s) =>
+            s.workspaceId === workspaceId &&
+            (!filter.traceId || s.traceId === filter.traceId) &&
+            (!filter.correlationId || s.correlationId === filter.correlationId) &&
+            (!filter.decisionId || s.decisionId === filter.decisionId) &&
+            (!filter.flowRunId || s.flowRunId === filter.flowRunId) &&
+            (!filter.incidentId || s.incidentId === filter.incidentId) &&
+            (!filter.connectionId || s.connectionId === filter.connectionId) &&
+            (!filter.channel || s.channel === filter.channel) &&
+            (!filter.direction || s.direction === filter.direction) &&
+            (!filter.status || s.status === filter.status) &&
+            (filter.sinceMs === undefined || s.startedAt >= filter.sinceMs) &&
+            (filter.untilMs === undefined || s.startedAt <= filter.untilMs),
         )
         .sort((a, b) =>
           filter.order === "desc"
@@ -387,16 +387,19 @@ export function memoryCrossSystemTraces(): CrossSystemTracesRepository {
       // Match existing by ID or by (workspaceId, connectionId, recordId, field)
       const existingById = refs.get(key(record.workspaceId, record.id));
       if (existingById && existingById.connectionId !== record.connectionId) {
-        throw new WorkspaceError("forbidden", "Cannot reassign an existing external record reference to a different connection.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Cannot reassign an existing external record reference to a different connection.",
+        );
       }
       let existing = existingById;
       if (!existing) {
         for (const item of refs.values()) {
           if (
-            item.workspaceId === record.workspaceId
-            && item.connectionId === record.connectionId
-            && item.recordId === record.recordId
-            && (item.field ?? "") === (record.field ?? "")
+            item.workspaceId === record.workspaceId &&
+            item.connectionId === record.connectionId &&
+            item.recordId === record.recordId &&
+            (item.field ?? "") === (record.field ?? "")
           ) {
             existing = item;
             break;
@@ -410,8 +413,12 @@ export function memoryCrossSystemTraces(): CrossSystemTracesRepository {
             id: existing.id,
             connectionId: existing.connectionId,
             recordId: existing.recordId,
-            ...((record.decisionId ?? existing.decisionId) ? { decisionId: record.decisionId ?? existing.decisionId } : {}),
-            ...((record.correlationId ?? existing.correlationId) ? { correlationId: record.correlationId ?? existing.correlationId } : {}),
+            ...((record.decisionId ?? existing.decisionId)
+              ? { decisionId: record.decisionId ?? existing.decisionId }
+              : {}),
+            ...((record.correlationId ?? existing.correlationId)
+              ? { correlationId: record.correlationId ?? existing.correlationId }
+              : {}),
             createdAt: existing.createdAt,
             createdBy: existing.createdBy,
           }
@@ -428,9 +435,9 @@ export function memoryCrossSystemTraces(): CrossSystemTracesRepository {
       let fallback: StoredExternalRecordReference | undefined;
       for (const item of refs.values()) {
         if (
-          item.workspaceId !== workspaceId
-          || item.connectionId !== lookup.connectionId
-          || item.recordId !== lookup.recordId
+          item.workspaceId !== workspaceId ||
+          item.connectionId !== lookup.connectionId ||
+          item.recordId !== lookup.recordId
         ) {
           continue;
         }
@@ -448,13 +455,14 @@ export function memoryCrossSystemTraces(): CrossSystemTracesRepository {
     async listExternalReferences(workspaceId, filter = {}) {
       const limit = Math.max(1, Math.min(5000, filter.limit ?? 500));
       return [...refs.values()]
-        .filter((r) =>
-          r.workspaceId === workspaceId
-          && (!filter.connectionId || r.connectionId === filter.connectionId)
-          && (!filter.recordId || r.recordId === filter.recordId)
-          && (filter.field === undefined || r.field === filter.field)
-          && (!filter.decisionId || r.decisionId === filter.decisionId)
-          && (!filter.correlationId || r.correlationId === filter.correlationId),
+        .filter(
+          (r) =>
+            r.workspaceId === workspaceId &&
+            (!filter.connectionId || r.connectionId === filter.connectionId) &&
+            (!filter.recordId || r.recordId === filter.recordId) &&
+            (filter.field === undefined || r.field === filter.field) &&
+            (!filter.decisionId || r.decisionId === filter.decisionId) &&
+            (!filter.correlationId || r.correlationId === filter.correlationId),
         )
         .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
         .slice(0, limit)
@@ -466,9 +474,9 @@ export function memoryCrossSystemTraces(): CrossSystemTracesRepository {
       if (!existing) {
         for (const item of drivers.values()) {
           if (
-            item.workspaceId === record.workspaceId
-            && item.targetKind === record.targetKind
-            && item.targetId === record.targetId
+            item.workspaceId === record.workspaceId &&
+            item.targetKind === record.targetKind &&
+            item.targetId === record.targetId
           ) {
             existing = item;
             break;
@@ -501,13 +509,14 @@ export function memoryCrossSystemTraces(): CrossSystemTracesRepository {
     async listDrivers(workspaceId, filter = {}) {
       const limit = Math.max(1, Math.min(5000, filter.limit ?? 500));
       return [...drivers.values()]
-        .filter((d) =>
-          d.workspaceId === workspaceId
-          && (!filter.targetKind || d.targetKind === filter.targetKind)
-          && (!filter.targetId || d.targetId === filter.targetId)
-          && (!filter.driverKind || d.driverKind === filter.driverKind)
-          && (!filter.handoverState || d.handoverState === filter.handoverState)
-          && (!filter.connectionId || d.connectionId === filter.connectionId),
+        .filter(
+          (d) =>
+            d.workspaceId === workspaceId &&
+            (!filter.targetKind || d.targetKind === filter.targetKind) &&
+            (!filter.targetId || d.targetId === filter.targetId) &&
+            (!filter.driverKind || d.driverKind === filter.driverKind) &&
+            (!filter.handoverState || d.handoverState === filter.handoverState) &&
+            (!filter.connectionId || d.connectionId === filter.connectionId),
         )
         .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
         .slice(0, limit)

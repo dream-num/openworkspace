@@ -6,7 +6,10 @@ import { SERVER, startEmpty } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
-test("plan a release, move and resize real tasks and inspect authorized connections", async ({ page, request }, info) => {
+test("plan a release, move and resize real tasks and inspect authorized connections", async ({
+  page,
+  request,
+}, info) => {
   test.setTimeout(150_000);
   const call = async (id: string, data: object) => {
     const response = await request.post(SERVER + "/workspace-api/capabilities/" + id, { data });
@@ -18,54 +21,94 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
     await page.screenshot({ path: info.outputPath(name + ".png"), animations: "disabled" });
   };
   const errors: string[] = [];
-  page.on("pageerror", e => errors.push(e.message));
+  page.on("pageerror", (e) => errors.push(e.message));
   const today = calendarDays("UTC").today;
   const first = today.slice(0, 8) + "01";
   const date = (day: number) => addDays(first, day - 1);
   const bindings = [];
   const ids: string[] = [];
-  const bind = (type: string, id: string, bindingRole = "supporting") => ({ resource: { type, id, workspace: "default" }, bindingRole });
-  const titles = ["Release scope", "Access review", "Migration guide", "Pilot testing", "Security review",
-    "Rollback rehearsal", "Production deployment", "Customer acceptance", "Data verification", "Release announcement"];
+  const bind = (type: string, id: string, bindingRole = "supporting") => ({
+    resource: { type, id, workspace: "default" },
+    bindingRole,
+  });
+  const titles = [
+    "Release scope",
+    "Access review",
+    "Migration guide",
+    "Pilot testing",
+    "Security review",
+    "Rollback rehearsal",
+    "Production deployment",
+    "Customer acceptance",
+    "Data verification",
+    "Release announcement",
+  ];
   for (const [i, title] of titles.entries()) {
     const day = 4 + 2 * i;
-    const task = await call("todos.item.create", { title, ...(i === 9 ? { due: date(26) } : {
-      planned: { start: date(day) + "T09:00", end: date(day + 2) + "T16:00", timeZone: "Asia/Shanghai" },
-    }) });
+    const task = await call("todos.item.create", {
+      title,
+      ...(i === 9
+        ? { due: date(26) }
+        : {
+            planned: { start: date(day) + "T09:00", end: date(day + 2) + "T16:00", timeZone: "Asia/Shanghai" },
+          }),
+    });
     if (i < 4) await call("todos.item.complete", { item: task.id });
     ids.push(task.id);
     bindings.push(bind("todos.item", task.id));
   }
-  const sheet = await call("office.document.create", { kind: "sheet", name: "Migration checklist", rows: [["Phase", "Owner"]] });
+  const sheet = await call("office.document.create", {
+    kind: "sheet",
+    name: "Migration checklist",
+    rows: [["Phase", "Owner"]],
+  });
   bindings.push(bind("drive.file", sheet.id, "primary_artifact"));
   const room = await call("calendar.resource.create", { kind: "room", name: "Summit room", capacity: 12 });
-  const event = await call("calendar.event.create", { title: "Launch review",
+  const event = await call("calendar.event.create", {
+    title: "Launch review",
     time: { kind: "instant", start: date(21) + "T04:00:00.000Z", end: date(21) + "T05:00:00.000Z" },
-    resources: [room.id], attachments: [{ type: "drive.file", id: sheet.id }] });
+    resources: [room.id],
+    attachments: [{ type: "drive.file", id: sheet.id }],
+  });
   expect(event.resources[0].status).toBe("accepted");
   bindings.push(bind("calendar.event", event.id));
   const space = await call("chat.conversation.create", { kind: "space", name: "Launch team", people: [] });
   bindings.push(bind("chat.conversation", space.id, "chat_space"));
   const project = await call("projects.project.create", {
-    title: "Enterprise rollout", deadlineAt: date(27) + "T10:00:00Z", bindings,
-    plan: { objective: "Launch the enterprise edition", criteria: "All pilot accounts migrated and the rollback drill passed",
+    title: "Enterprise rollout",
+    deadlineAt: date(27) + "T10:00:00Z",
+    bindings,
+    plan: {
+      objective: "Launch the enterprise edition",
+      criteria: "All pilot accounts migrated and the rollback drill passed",
       milestones: [
         { id: "freeze", title: "Feature freeze", date: date(11), done: true, taskIds: ids.slice(0, 3) },
         { id: "review", title: "Release review", date: date(21), done: false, taskIds: ids.slice(3, 7) },
-      ], dependencies: [{ before: ids[0], after: ids[2] }, { before: ids[2], after: ids[4] }, { before: ids[5], after: ids[7] }] },
+      ],
+      dependencies: [
+        { before: ids[0], after: ids[2] },
+        { before: ids[2], after: ids[4] },
+        { before: ids[5], after: ids[7] },
+      ],
+    },
   });
   const text = "Migration checklist is ready for review";
   const message = await call("chat.message.send", { conversation: space.id, text });
-  await call("projects.project.bind", { ...bind("chat.message", message.id), projectId: project.id,
-    pinnedRevision: String(message.edited ?? message.sentAt), communication: { kind: "message", conversation: space.id, quote: { exact: text } } });
+  await call("projects.project.bind", {
+    ...bind("chat.message", message.id),
+    projectId: project.id,
+    pinnedRevision: String(message.edited ?? message.sentAt),
+    communication: { kind: "message", conversation: space.id, quote: { exact: text } },
+  });
   const read = () => call("projects.project.get", { projectId: project.id });
   const dialog = page.locator(".prj-dialog");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const sourceRequests: string[] = [];
   const scopes: unknown[] = [];
-  page.on("request", request => {
+  page.on("request", (request) => {
     if (request.url().endsWith("/projects.identity.me")) scopes.push(request.postDataJSON().bindingTargets);
-    if (/\/(calendar\.event|chat\.conversation|todos\.item)\.get$/.test(request.url())) sourceRequests.push(request.url());
+    if (/\/(calendar\.event|chat\.conversation|todos\.item)\.get$/.test(request.url()))
+      sourceRequests.push(request.url());
   });
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
   await expect(page.locator(".pt-entry").first()).toBeVisible();
@@ -99,21 +142,31 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   const table = page.locator(".pt-table");
   await expect(table.locator(".pt-links path")).toHaveCount(4);
   await expect(table.locator(".pt-marker")).toHaveCount(3);
-  await page.locator(".pt-schedule").evaluate(el => { el.scrollIntoView({ block: "start" }); el.closest(".psect")?.scrollIntoView({ block: "start" }); });
+  await page.locator(".pt-schedule").evaluate((el) => {
+    el.scrollIntoView({ block: "start" });
+    el.closest(".psect")?.scrollIntoView({ block: "start" });
+  });
   await shot("04-gantt");
-  const bar = table.locator(".pt-row").filter({ has: page.locator("bdi").filter({ hasText: "Rollback rehearsal" }) }).locator(".pt-bar");
-  const dayWidth = await table.locator(".pt-header .pt-track > div").first().evaluate(el => el.getBoundingClientRect().width);
+  const bar = table
+    .locator(".pt-row")
+    .filter({ has: page.locator("bdi").filter({ hasText: "Rollback rehearsal" }) })
+    .locator(".pt-bar");
+  const dayWidth = await table
+    .locator(".pt-header .pt-track > div")
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().width);
   const drag = async (resize: boolean, delta: number) => {
     await expect(bar).toHaveAttribute("data-edit", "true");
     await bar.scrollIntoViewIfNeeded();
     const box = (await bar.boundingBox())!;
-    const x = box.x + (resize ? box.width - 3 : box.width / 2), y = box.y + box.height / 2;
+    const x = box.x + (resize ? box.width - 3 : box.width / 2),
+      y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + dayWidth * delta, y, { steps: 8 });
     await expect(page.locator(".pt-bubble")).toBeVisible();
     if (!resize) await page.screenshot({ path: info.outputPath("05-drag.png") });
-    const result = page.waitForResponse(r => r.url().endsWith("/todos.item.schedule"));
+    const result = page.waitForResponse((r) => r.url().endsWith("/todos.item.schedule"));
     await page.mouse.up();
     expect((await result).ok()).toBe(true);
     await expect(page.locator(".pt-saved")).toContainText("Schedule updated");
@@ -132,7 +185,7 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   const due = table.locator(".pt-point");
   await due.scrollIntoViewIfNeeded();
   const point = (await due.boundingBox())!;
-  const changeDue = page.waitForResponse(r => r.url().endsWith("/todos.item.update"));
+  const changeDue = page.waitForResponse((r) => r.url().endsWith("/todos.item.update"));
   await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
   await page.mouse.down();
   await page.mouse.move(point.x + point.width / 2 - dayWidth, point.y + point.height / 2, { steps: 6 });
@@ -149,9 +202,12 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   const graph = page.locator(".pg");
   await expect(graph.locator(".pg-camera")).toBeVisible({ timeout: 20000 });
   await button("All connections").click();
-  await graph.locator(".pg-layout").evaluate(el => el.scrollIntoView({ block: "center" }));
+  await graph.locator(".pg-layout").evaluate((el) => el.scrollIntoView({ block: "center" }));
   await shot("07-connections");
-  await graph.locator(".pg-toggle button").filter({ hasText: /^List$/ }).click();
+  await graph
+    .locator(".pg-toggle button")
+    .filter({ hasText: /^List$/ })
+    .click();
   await graph.locator(".pg-node").filter({ hasText: "Launch review" }).click();
   await expect(graph.locator(".pg-connections")).toContainText("Summit room");
   await expect(graph.locator(".pg-connections")).toContainText("Migration checklist");
@@ -164,18 +220,27 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   await graph.getByRole("button", { name: "Back to results" }).click();
   await expect(graph.locator(".pg-evidence h3")).toHaveText("Launch review");
   await search.fill("");
-  await graph.locator(".pg-toggle button").filter({ hasText: /^Graph$/ }).click();
+  await graph
+    .locator(".pg-toggle button")
+    .filter({ hasText: /^Graph$/ })
+    .click();
   await expect(graph.locator(".pg-camera")).toBeVisible();
-  await graph.locator(".pg-layout").evaluate(el => el.scrollIntoView({ block: "center" }));
+  await graph.locator(".pg-layout").evaluate((el) => el.scrollIntoView({ block: "center" }));
   await shot("08-focus");
   await graph.locator(".pg-connections button").filter({ hasText: "Summit room" }).click();
   await expect(graph.locator(".pg-evidence h3")).toHaveText("Summit room");
   await expect(graph.locator(".pg-connections")).toContainText("Launch review");
-  await graph.locator(".pg-toggle button").filter({ hasText: /^List$/ }).click();
+  await graph
+    .locator(".pg-toggle button")
+    .filter({ hasText: /^List$/ })
+    .click();
   await graph.locator(".pg-node").filter({ hasText: "Migration checklist is ready for review" }).click();
   await expect(graph.locator(".pg-connections [data-kind=mentions] q")).toHaveText(text);
   await expect(graph.locator(".pg-connections [data-kind=mentions] a").first()).toHaveAttribute("target", "_blank");
-  await graph.locator(".pg-toggle button").filter({ hasText: /^Graph$/ }).click();
+  await graph
+    .locator(".pg-toggle button")
+    .filter({ hasText: /^Graph$/ })
+    .click();
   await expect(graph.locator(".pg-camera")).toBeVisible();
   await shot("10-quote");
   expect(scopes).toContainEqual([]);
@@ -184,20 +249,24 @@ test("plan a release, move and resize real tasks and inspect authorized connecti
   await button("Progress").click();
   await button("Gantt").click();
   await expect(table.locator(".pt-marker")).toHaveCount(3);
-  await page.locator(".pt-schedule").evaluate(el => el.scrollIntoView({ block: "start" }));
+  await page.locator(".pt-schedule").evaluate((el) => el.scrollIntoView({ block: "start" }));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await shot("09-mobile");
   expect(errors).toEqual([]);
 });
 
-test("select dates on the timeline, create a planned task and schedule one Calendar meeting", async ({ page, request }, info) => {
+test("select dates on the timeline, create a planned task and schedule one Calendar meeting", async ({
+  page,
+  request,
+}, info) => {
   const call = async (id: string, data: object) => {
     const response = await request.post(SERVER + "/workspace-api/capabilities/" + id, { data });
     expect(response.ok(), id + " " + (response.ok() ? "" : await response.text())).toBe(true);
     return response.json();
   };
   const first = calendarDays("UTC").today.slice(0, 8) + "01";
-  const from = addDays(first, 21), to = addDays(first, 23);
+  const from = addDays(first, 21),
+    to = addDays(first, 23);
   const project = await call("projects.project.create", { title: "Launch readiness" });
   const read = () => call("projects.project.get", { projectId: project.id, scheduleZone: "UTC" });
   const dialog = page.locator(".pt-composer");
@@ -207,7 +276,8 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   const date = (value: string) => table.locator('[data-date="' + value + '"]');
   await date(from).scrollIntoViewIfNeeded();
   await date(to).scrollIntoViewIfNeeded();
-  const a = (await date(from).boundingBox())!, b = (await date(to).boundingBox())!;
+  const a = (await date(from).boundingBox())!,
+    b = (await date(to).boundingBox())!;
   await page.mouse.move(a.x + a.width / 2, a.y + 14);
   await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2, b.y + 14, { steps: 6 });
@@ -272,8 +342,10 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   await page.screenshot({ path: info.outputPath("meeting.png") });
   await editor.getByRole("button", { name: "Save", exact: true }).click();
   await expect(table.locator(".pt-meeting-pin")).toBeVisible();
-  await expect(table.locator('.pt-row[data-state=event]')).toHaveCount(0);
-  const event = (await read()).bindings.find((b: { resource: { type: string } }) => b.resource.type === "calendar.event").resource.id;
+  await expect(table.locator(".pt-row[data-state=event]")).toHaveCount(0);
+  const event = (await read()).bindings.find(
+    (b: { resource: { type: string } }) => b.resource.type === "calendar.event",
+  ).resource.id;
   const saved = await call("calendar.event.get", { event });
   expect(saved.title).toBe("Go-live review");
   expect(saved.calendar).toBe(project.scheduleId);
@@ -283,11 +355,15 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   expect((await read()).plan.discussions).toEqual([{ taskId: record.resource.id, type: "calendar.event", id: event }]);
   await table.locator(".pt-agenda button").click();
   await page.getByRole("button", { name: "Show on its own Gantt row" }).click();
-  await expect(table.locator('.pt-row[data-state=event]')).toHaveCount(1);
-  await call("calendar.event.update", { event, expectedVersion: saved.version, title: "Updated release review",
-    time: { kind: "instant", start: to + "T01:00:00.000Z", end: to + "T02:00:00.000Z" } });
+  await expect(table.locator(".pt-row[data-state=event]")).toHaveCount(1);
+  await call("calendar.event.update", {
+    event,
+    expectedVersion: saved.version,
+    title: "Updated release review",
+    time: { kind: "instant", start: to + "T01:00:00.000Z", end: to + "T02:00:00.000Z" },
+  });
   await page.locator(".psect").getByRole("button", { name: "Refresh", exact: true }).first().click();
-  const row = table.locator('.pt-row[data-state=event]');
+  const row = table.locator(".pt-row[data-state=event]");
   await expect(row).toContainText("Updated release review");
   await expect(table.locator(".pt-meeting-pin")).toHaveAccessibleName("Updated release review");
   const projectRoute = page.url();
@@ -327,18 +403,27 @@ test("select dates on the timeline, create a planned task and schedule one Calen
   expect((await read()).plan.baselines[0].start).toBe(addDays(from, -1));
 });
 
-test("a project shows the task creator before history and stages range edits until save", async ({ page, request }, info) => {
+test("a project shows the task creator before history and stages range edits until save", async ({
+  page,
+  request,
+}, info) => {
   const call = async (id: string, data: object) => {
     const response = await request.post(SERVER + "/workspace-api/capabilities/" + id, { data });
     expect(response.ok(), id).toBe(true);
     return response.json();
   };
   const project = await call("projects.project.create", { title: "Launch readiness" });
-  const task = await call("todos.item.create", { list: project.scheduleId, title: "Review launch brief", due: "2027-02-28",
-    planned: { start: "2027-02-16T09:15", end: "2027-02-26T10:45", timeZone: "Asia/Shanghai" } });
+  const task = await call("todos.item.create", {
+    list: project.scheduleId,
+    title: "Review launch brief",
+    due: "2027-02-28",
+    planned: { start: "2027-02-16T09:15", end: "2027-02-26T10:45", timeZone: "Asia/Shanghai" },
+  });
   const read = () => call("todos.item.get", { item: task.id });
   let reads = 0;
-  page.on("request", event => { if (event.url().endsWith("/todos.item.get")) reads++; });
+  page.on("request", (event) => {
+    if (event.url().endsWith("/todos.item.get")) reads++;
+  });
   await setLanguage(request, "zh-CN");
   try {
     await page.goto("/#/projects/p/" + project.id + "?section=progress");
@@ -351,7 +436,7 @@ test("a project shows the task creator before history and stages range edits unt
     await expect(form.getByText("取消排期")).toHaveCount(0);
     await form.screenshot({ path: info.outputPath("task-schedule.png") });
     expect(reads).toBe(0);
-    await page.route("**/capabilities/todos.item.get", route => route.abort(), { times: 1 });
+    await page.route("**/capabilities/todos.item.get", (route) => route.abort(), { times: 1 });
     await history.click();
     await expect(form.getByRole("alert")).toContainText("无法加载修改记录");
     await form.getByRole("button", { name: "重试" }).click();
@@ -394,7 +479,9 @@ test("a project shows the task creator before history and stages range edits unt
     expect((await read()).due.date).toBe("2027-02-28");
     const saved = await call("projects.project.get", { projectId: project.id });
     expect(saved.plan.baselines).toEqual([{ taskId: task.id, start: "2027-02-18", end: "2027-02-21" }]);
-  } finally { await resetPreferences({ request }); }
+  } finally {
+    await resetPreferences({ request });
+  }
 });
 
 test("a task previews one occurrence and expands the others without resetting a draft", async ({ page, request }) => {
@@ -407,11 +494,19 @@ test("a task previews one occurrence and expands the others without resetting a 
   const task = await call("todos.item.create", { list: project.scheduleId, title: "Collect feedback" });
   const first = addDays(calendarDays("UTC").today, -10);
   const event = await call("calendar.event.create", {
-    title: "Daily review", calendar: project.scheduleId, recurrence: "FREQ=DAILY;COUNT=21",
+    title: "Daily review",
+    calendar: project.scheduleId,
+    recurrence: "FREQ=DAILY;COUNT=21",
     time: { kind: "zoned", start: first + "T10:00", end: first + "T10:30", timeZone: "UTC" },
   });
-  await call("projects.project.update", { projectId: project.id,
-    plan: { milestones: [], dependencies: [], discussions: [{ type: "calendar.event", id: event.id, taskId: task.id }] } });
+  await call("projects.project.update", {
+    projectId: project.id,
+    plan: {
+      milestones: [],
+      dependencies: [],
+      discussions: [{ type: "calendar.event", id: event.id, taskId: task.id }],
+    },
+  });
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
   await page.locator(".pt-entry a").filter({ hasText: task.title }).click();
   const dialog = page.locator(".pt-composer");
@@ -426,7 +521,7 @@ test("a task previews one occurrence and expands the others without resetting a 
   await toggle.click();
   await expect(meetings).toHaveCount(extra + 1);
   const remaining = dialog.locator(".pt-other-meetings");
-  expect(await remaining.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+  expect(await remaining.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
   await meetings.last().scrollIntoViewIfNeeded();
   await toggle.click();
   await expect(meetings).toHaveCount(1);
@@ -434,10 +529,13 @@ test("a task previews one occurrence and expands the others without resetting a 
   await page.setViewportSize({ width: 390, height: 844 });
   await toggle.click();
   await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeInViewport();
-  expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
 
-test("a task schedules a recurring discussion and opens a separate instant room without copying personal events", async ({ page, request }) => {
+test("a task schedules a recurring discussion and opens a separate instant room without copying personal events", async ({
+  page,
+  request,
+}) => {
   const call = async (id: string, data: object) => {
     const response = await request.post(SERVER + "/workspace-api/capabilities/" + id, { data });
     expect(response.ok(), id + " " + (response.ok() ? "" : await response.text())).toBe(true);
@@ -445,11 +543,15 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   };
   const today = calendarDays("UTC").today;
   const deadline = addDays(today, 14);
-  const project = await call("projects.project.create", { title: "Customer rollout", deadlineAt: deadline + "T18:00:00.000Z" });
+  const project = await call("projects.project.create", {
+    title: "Customer rollout",
+    deadlineAt: deadline + "T18:00:00.000Z",
+  });
   const task = await call("todos.item.create", { list: project.scheduleId, title: "Confirm release" });
   const read = () => call("projects.project.get", { projectId: project.id });
   const personal = await call("calendar.event.create", {
-    title: "Personal time", time: { kind: "allDay", start: today, end: addDays(today, 1) },
+    title: "Personal time",
+    time: { kind: "allDay", start: today, end: addDays(today, 1) },
   });
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
   const entry = page.locator(".pt-entry a").filter({ hasText: task.title });
@@ -463,10 +565,14 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   const viewport = page.viewportSize()!;
   await page.setViewportSize({ width: 320, height: 844 });
   const times = form.locator(".cal-event-times");
-  const rows = await times.locator("input").evaluateAll(inputs => inputs.map(input => input.getBoundingClientRect().top));
+  const rows = await times
+    .locator("input")
+    .evaluateAll((inputs) => inputs.map((input) => input.getBoundingClientRect().top));
   expect(rows[0]).toBe(rows[1]);
   expect(rows[2]).toBe(rows[3]);
-  expect(await times.locator("input + span").evaluateAll(labels => labels.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+  expect(
+    await times.locator("input + span").evaluateAll((labels) => labels.every((el) => el.scrollWidth <= el.clientWidth)),
+  ).toBe(true);
   await page.setViewportSize(viewport);
   const lanes = form.locator(".ml-grid");
   await lanes.press("ArrowDown");
@@ -506,10 +612,14 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   await guests.locator(".pc-trigger").hover();
   const card = guests.locator(".pc-popup");
   await expect(card).toBeInViewport({ ratio: 1 });
-  await expect.poll(() => card.evaluate(el => {
-    const box = el.getBoundingClientRect();
-    return el.contains(document.elementFromPoint(box.right - 24, box.bottom - 24));
-  })).toBe(true);
+  await expect
+    .poll(() =>
+      card.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(box.right - 24, box.bottom - 24));
+      }),
+    )
+    .toBe(true);
   await page.mouse.move(1, 1);
   await expect(card).toBeHidden();
   await guests.locator(".pc-trigger").focus();
@@ -544,8 +654,11 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   const original = page.url();
   const open = calendar.getByRole("link", { name: "Open full calendar in a new tab" });
   const [tab] = await Promise.all([page.context().waitForEvent("page"), open.click()]);
-  await expect(tab).toHaveURL(url => url.hash.startsWith("#/calendar/") &&
-    url.hash.endsWith("?projectCalendar=" + encodeURIComponent(project.scheduleId)));
+  await expect(tab).toHaveURL(
+    (url) =>
+      url.hash.startsWith("#/calendar/") &&
+      url.hash.endsWith("?projectCalendar=" + encodeURIComponent(project.scheduleId)),
+  );
   await expect(tab.locator(".cal-time")).toBeVisible();
   await tab.close();
   await page.bringToFront();
@@ -560,5 +673,7 @@ test("a task schedules a recurring discussion and opens a separate instant room 
   const result = await read();
   expect(result.plan.discussions).toHaveLength(2);
   expect(result.plan.discussions[1]).toMatchObject({ taskId: task.id, type: "meet.meeting" });
-  expect(result.bindings.filter((row: { resource: { type: string } }) => row.resource.type === "calendar.event")).toHaveLength(1);
+  expect(
+    result.bindings.filter((row: { resource: { type: string } }) => row.resource.type === "calendar.event"),
+  ).toHaveLength(1);
 });

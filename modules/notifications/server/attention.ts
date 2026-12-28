@@ -1,8 +1,4 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers } from "@open-workspace/core/organization";
 import {
   attentionActionSchema,
   attentionBusyReasons,
@@ -56,19 +52,42 @@ import {
   type AttentionState,
   type NotificationAttentionInput,
 } from "@open-workspace/core/attention";
+import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import type { NotificationRequest, NotificationView } from "@open-workspace/core/notification";
+import { administers } from "@open-workspace/core/organization";
+import {
+  pendingChangeComputedFactsSchema,
+  pendingChangeProvenanceSchema,
+  type PendingChangeComputedFacts,
+  type PendingChangeProvenance,
+} from "@open-workspace/core/pending-changes";
 import { calendarDays } from "@open-workspace/intl/time";
-import { pendingChangeComputedFactsSchema, pendingChangeProvenanceSchema, type PendingChangeComputedFacts, type PendingChangeProvenance } from "@open-workspace/core/pending-changes";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
-import type { AwayDelegatePort, CalendarAvailabilitySnapshot, CalendarOooPort } from "@open-workspace/server-core/approvals";
-import type { AttentionGuardrailSummary, NotificationPauses } from "@open-workspace/server-core/notifications";
+import type {
+  AwayDelegatePort,
+  CalendarAvailabilitySnapshot,
+  CalendarOooPort,
+} from "@open-workspace/server-core/approvals";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
-import { moduleMessages, productLocalization, type LocalizationService } from "@open-workspace/server-core/localization";
+import {
+  moduleMessages,
+  productLocalization,
+  type LocalizationService,
+} from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import { applyComplementarySuppression, getMinimumGroupSize, smallGroupMessage, suppressSmallGroup, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import type { AttentionGuardrailSummary, NotificationPauses } from "@open-workspace/server-core/notifications";
+import {
+  applyComplementarySuppression,
+  getMinimumGroupSize,
+  smallGroupMessage,
+  suppressSmallGroup,
+  type MinimumGroupSizeService,
+} from "@open-workspace/server-core/privacy";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import { wordsForAnother, type KeptWords } from "./attention-words.ts";
 import english from "./messages.ts";
@@ -98,18 +117,24 @@ import { MAIL_DELIVERY, type PreparedNotificationAttention, type WordedRequest }
 const DAY_MS = 86_400_000;
 const PUSH_SEND = "notifications.push.send";
 const MAIL_SEND = "notifications.mail.send";
-const messages = moduleMessages(english, { "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
+const messages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 
 function parseJson<T>(raw: string | undefined, fallback: T): T {
   if (!raw) return fallback;
-  try { return JSON.parse(raw) as T; } catch { return fallback; }
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
 }
 
 function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map((entry) => canonicalJson(entry)).join(",")}]`;
   const obj = value as Record<string, unknown>;
-  const keys = Object.keys(obj).filter((k) => obj[k] !== undefined).sort();
+  const keys = Object.keys(obj)
+    .filter((k) => obj[k] !== undefined)
+    .sort();
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(obj[k])}`).join(",")}}`;
 }
 
@@ -136,7 +161,11 @@ function hashUserForCapAlert(workspace: string, userId: string): string {
 function isWeekdayWorkingDefault(at: number, timeZone: string): boolean {
   try {
     const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+      timeZone,
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
     }).formatToParts(new Date(at));
     const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
     const isWeekday = ["Mon", "Tue", "Wed", "Thu", "Fri"].includes(map.weekday ?? "");
@@ -150,7 +179,13 @@ function isWeekdayWorkingDefault(at: number, timeZone: string): boolean {
 function localDateAndMinutes(at: number, timeZone: string): { date: string; minutes: number } {
   try {
     const parts = new Intl.DateTimeFormat("en-CA", {
-      timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
     }).formatToParts(new Date(at));
     const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
     const date = `${map.year}-${map.month}-${map.day}`;
@@ -188,11 +223,28 @@ export interface AttentionEngineOptions {
   capabilities?: () => CapabilityRegistry | undefined;
   /** Returns the 32-byte server key used to HMAC-sign server-originated executable attention actions. */
   actionSigningKey?: () => Buffer;
-  assertCanHandOver: (context: ExecutionContext, notification: StoredNotification, delegate: string, kind: string) => Promise<void>;
-  renderNotifications: (workspace: string, stored: StoredNotification[], user: string) => Promise<Map<string, NotificationView>>;
+  assertCanHandOver: (
+    context: ExecutionContext,
+    notification: StoredNotification,
+    delegate: string,
+    kind: string,
+  ) => Promise<void>;
+  renderNotifications: (
+    workspace: string,
+    stored: StoredNotification[],
+    user: string,
+  ) => Promise<Map<string, NotificationView>>;
   /** What stands beside a notice, written for each person in their own language. */
-  wordAttention?: (workspace: string, users: readonly string[], attention: NotificationAttentionInput) => Promise<Map<string, NotificationAttentionInput<string>>>;
-  notifySystem: (context: ExecutionContext, request: NotificationRequest, options?: { push?: boolean }) => Promise<{ told: string[]; ids: string[] }>;
+  wordAttention?: (
+    workspace: string,
+    users: readonly string[],
+    attention: NotificationAttentionInput,
+  ) => Promise<Map<string, NotificationAttentionInput<string>>>;
+  notifySystem: (
+    context: ExecutionContext,
+    request: NotificationRequest,
+    options?: { push?: boolean },
+  ) => Promise<{ told: string[]; ids: string[] }>;
   now?: () => number;
   log?: (error: unknown) => void;
 }
@@ -216,7 +268,11 @@ export interface AttentionEngine {
     request: WordedRequest,
     departmentId?: string,
     prepared?: PreparedNotificationAttention,
-  ): Promise<{ item: StoredAttentionItem; suppressPush: boolean; delegatedTo?: { userId: string; onBehalfOf: string } }>;
+  ): Promise<{
+    item: StoredAttentionItem;
+    suppressPush: boolean;
+    delegatedTo?: { userId: string; onBehalfOf: string };
+  }>;
   /** Handles post-commit side effects like creating a delegate's "on behalf of" item when recipient is OOO. */
   afterNotify(
     context: ExecutionContext,
@@ -225,7 +281,16 @@ export interface AttentionEngine {
     created: { item: StoredAttentionItem; delegatedTo?: { userId: string; onBehalfOf: string } },
   ): Promise<void>;
   /** Only the to-do queue puts priority ahead of notification time. */
-  list(context: ExecutionContext, input: { status?: "todo" | "done" | "all" | "dismissed" | "unread"; kind?: string; level?: AttentionLevel; limit?: number; before?: string }): Promise<{ items: AttentionItemView[]; unread: number; next?: string }>;
+  list(
+    context: ExecutionContext,
+    input: {
+      status?: "todo" | "done" | "all" | "dismissed" | "unread";
+      kind?: string;
+      level?: AttentionLevel;
+      limit?: number;
+      before?: string;
+    },
+  ): Promise<{ items: AttentionItemView[]; unread: number; next?: string }>;
   /** What arrived for the caller today, in their time zone, and how much of it interrupted them. */
   summary(context: ExecutionContext): Promise<AttentionDaySummary>;
   get(context: ExecutionContext, id: string): Promise<{ item: AttentionItemView; history: AttentionHistoryEntry[] }>;
@@ -233,57 +298,89 @@ export interface AttentionEngine {
   present(context: ExecutionContext, id: string): Promise<AttentionItemView>;
   collapse(context: ExecutionContext, id: string, unshown?: boolean): Promise<AttentionItemView>;
   open(context: ExecutionContext, id: string): Promise<AttentionItemView>;
-  act(context: ExecutionContext, input: { id: string; actionId: string; via: AttentionDecidedVia; note?: string; delegateUserId?: string }): Promise<{ item: AttentionItemView; result?: unknown }>;
+  act(
+    context: ExecutionContext,
+    input: { id: string; actionId: string; via: AttentionDecidedVia; note?: string; delegateUserId?: string },
+  ): Promise<{ item: AttentionItemView; result?: unknown }>;
   snooze(context: ExecutionContext, input: { id: string; until: number }): Promise<AttentionItemView>;
   dismiss(context: ExecutionContext, input: { id: string }): Promise<AttentionItemView>;
   restore(context: ExecutionContext, input: { id: string }): Promise<AttentionItemView>;
   muteKind(context: ExecutionContext, input: { kind: string; itemId?: string }): Promise<AttentionPreferencesView>;
   preferences(context: ExecutionContext): Promise<AttentionPreferencesView>;
-  updatePreferences(context: ExecutionContext, patch: Partial<{
-    pausedUntil: number | null;
-    allowP0OutsideHours: boolean;
-    cardCollapseSeconds: number;
-    desktopKinds: string[];
-    digestTimes: string[];
-    digestMail: boolean;
-    mutedKinds: string[];
-    delegateUserId: string | null;
-  }>): Promise<AttentionPreferencesView>;
-  createItem(context: ExecutionContext, input: {
-    recipients?: string[];
-    app?: string;
-    kind: string;
-    title: string;
-    body?: string;
-    link?: string;
-    level?: AttentionLevel;
-    levelReason?: string;
-    decision?: boolean;
-    actions?: AttentionAction[];
-    requiresDetailReview?: boolean;
-    account?: string;
-    facts?: PendingChangeComputedFacts;
-    evidence?: AttentionEvidence[];
-    effect?: AttentionEffect;
-    secondLevelLinks?: AttentionSecondLevelLink[];
-    canUndo?: boolean;
-    provenance?: PendingChangeProvenance;
-    deadlineAt?: number;
-    expiresAt?: number;
-    key?: string;
-    delegateUserId?: string;
-    onBehalfOfUserId?: string;
-  }): Promise<{ ids: string[]; items: AttentionItemView[] }>;
-  sweepEscalations(workspace?: string): Promise<{ repushed: number; escalatedToDelegate: number; wokenFromSnooze: number; expired: number }>;
-  sweepEscalationsForCaller(context: ExecutionContext): Promise<{ repushed: number; escalatedToDelegate: number; wokenFromSnooze: number; expired: number }>;
+  updatePreferences(
+    context: ExecutionContext,
+    patch: Partial<{
+      pausedUntil: number | null;
+      allowP0OutsideHours: boolean;
+      cardCollapseSeconds: number;
+      desktopKinds: string[];
+      digestTimes: string[];
+      digestMail: boolean;
+      mutedKinds: string[];
+      delegateUserId: string | null;
+    }>,
+  ): Promise<AttentionPreferencesView>;
+  createItem(
+    context: ExecutionContext,
+    input: {
+      recipients?: string[];
+      app?: string;
+      kind: string;
+      title: string;
+      body?: string;
+      link?: string;
+      level?: AttentionLevel;
+      levelReason?: string;
+      decision?: boolean;
+      actions?: AttentionAction[];
+      requiresDetailReview?: boolean;
+      account?: string;
+      facts?: PendingChangeComputedFacts;
+      evidence?: AttentionEvidence[];
+      effect?: AttentionEffect;
+      secondLevelLinks?: AttentionSecondLevelLink[];
+      canUndo?: boolean;
+      provenance?: PendingChangeProvenance;
+      deadlineAt?: number;
+      expiresAt?: number;
+      key?: string;
+      delegateUserId?: string;
+      onBehalfOfUserId?: string;
+    },
+  ): Promise<{ ids: string[]; items: AttentionItemView[] }>;
+  sweepEscalations(
+    workspace?: string,
+  ): Promise<{ repushed: number; escalatedToDelegate: number; wokenFromSnooze: number; expired: number }>;
+  sweepEscalationsForCaller(
+    context: ExecutionContext,
+  ): Promise<{ repushed: number; escalatedToDelegate: number; wokenFromSnooze: number; expired: number }>;
   sweepDigests(workspace?: string): Promise<{ created: number; itemsDigested: number; mailed: number }>;
-  buildDigest(context: ExecutionContext, slotKey?: string): Promise<{ digestId?: string; itemCount: number; mailed: boolean }>;
-  metrics(context: ExecutionContext, input: { from?: number; to?: number; departmentId?: string; kind?: string }): Promise<AttentionMetricsResponse>;
+  buildDigest(
+    context: ExecutionContext,
+    slotKey?: string,
+  ): Promise<{ digestId?: string; itemCount: number; mailed: boolean }>;
+  metrics(
+    context: ExecutionContext,
+    input: { from?: number; to?: number; departmentId?: string; kind?: string },
+  ): Promise<AttentionMetricsResponse>;
   /** Strictly aggregate K.9 guardrail summary (enforces S.1 minimum group size, never per-person). */
-  guardrailSummary(input: { workspace: string; from: number; to: number; departmentIds?: readonly string[] }): Promise<AttentionGuardrailSummary | undefined>;
-  capAlerts(context: ExecutionContext, input?: { unacknowledgedOnly?: boolean; limit?: number }): Promise<AttentionP0CapAlertView[]>;
+  guardrailSummary(input: {
+    workspace: string;
+    from: number;
+    to: number;
+    departmentIds?: readonly string[];
+  }): Promise<AttentionGuardrailSummary | undefined>;
+  capAlerts(
+    context: ExecutionContext,
+    input?: { unacknowledgedOnly?: boolean; limit?: number },
+  ): Promise<AttentionP0CapAlertView[]>;
   acknowledgeCapAlert(context: ExecutionContext, id: string): Promise<AttentionP0CapAlertView>;
-  recordReaction(workspace: string, userId: string, kind: string, reaction: "ignore" | "snooze" | "quick_act"): Promise<void>;
+  recordReaction(
+    workspace: string,
+    userId: string,
+    kind: string,
+    reaction: "ignore" | "snooze" | "quick_act",
+  ): Promise<void>;
 }
 
 const personOf = (context: ExecutionContext): string => {
@@ -323,11 +420,21 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const scope = await privs.scopeForPrivileges(context, ["notifications.attention.admin"]).catch(() => undefined);
       if (scope) return;
     }
-    throw new WorkspaceError("forbidden", "Only organization administrators can inspect aggregate attention metrics and P0 cap alerts.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Only organization administrators can inspect aggregate attention metrics and P0 cap alerts.",
+    );
   }
 
-  function signAttentionAction(workspaceId: string, itemId: string, capability: string, input: Record<string, unknown> | undefined): string {
-    return `v1:${createHmac("sha256", signingKey()).update(canonicalJson({ workspaceId, itemId, capability, input: input ?? {} })).digest("hex")}`;
+  function signAttentionAction(
+    workspaceId: string,
+    itemId: string,
+    capability: string,
+    input: Record<string, unknown> | undefined,
+  ): string {
+    return `v1:${createHmac("sha256", signingKey())
+      .update(canonicalJson({ workspaceId, itemId, capability, input: input ?? {} }))
+      .digest("hex")}`;
   }
 
   function verifyAttentionAction(workspaceId: string, itemId: string, action: AttentionAction): boolean {
@@ -346,18 +453,25 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
   function verifiedActionsForPropagation(item: StoredAttentionItem): AttentionAction[] {
     return parseJson<AttentionAction[]>(item.actionsJson, []).filter((action) => {
       if (action.capability === "notifications.attention.act") return true;
-      return isDeclaredExecutableAction(item.kind, action.capability) && verifyAttentionAction(item.workspaceId, item.id, action);
+      return (
+        isDeclaredExecutableAction(item.kind, action.capability) &&
+        verifyAttentionAction(item.workspaceId, item.id, action)
+      );
     });
   }
 
   /** What stands beside an item, for a colleague who takes it over and may read another language. */
-  const wordsOf = (item: StoredAttentionItem, actions: AttentionAction[]) => wordsForAnother({
-    account: item.accountText,
-    actions,
-    facts: parseJson<PendingChangeComputedFacts | undefined>(item.factsJson, undefined),
-    effect: parseJson<AttentionEffect | undefined>(item.effectJson, undefined),
-    links: parseJson<AttentionSecondLevelLink[]>(item.secondLevelLinksJson, []),
-  }, parseJson<KeptWords | undefined>(item.wordsJson, undefined));
+  const wordsOf = (item: StoredAttentionItem, actions: AttentionAction[]) =>
+    wordsForAnother(
+      {
+        account: item.accountText,
+        actions,
+        facts: parseJson<PendingChangeComputedFacts | undefined>(item.factsJson, undefined),
+        effect: parseJson<AttentionEffect | undefined>(item.effectJson, undefined),
+        links: parseJson<AttentionSecondLevelLink[]>(item.secondLevelLinksJson, []),
+      },
+      parseJson<KeptWords | undefined>(item.wordsJson, undefined),
+    );
 
   async function isActiveNonGuestMember(workspace: string, userId: string): Promise<boolean> {
     if (!userId) return false;
@@ -384,7 +498,12 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     return true;
   }
 
-  async function isEligibleDelegate(workspace: string, candidateId: string | undefined, ownerId: string, excludeActorId?: string): Promise<boolean> {
+  async function isEligibleDelegate(
+    workspace: string,
+    candidateId: string | undefined,
+    ownerId: string,
+    excludeActorId?: string,
+  ): Promise<boolean> {
     if (!candidateId) return false;
     if (candidateId === ownerId) return false;
     if (excludeActorId && candidateId === excludeActorId) return false;
@@ -392,7 +511,11 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
   }
 
   const systemContext = (workspace: string, from?: ExecutionContext): ExecutionContext => ({
-    workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: randomUUID(),
+    workspace,
+    actor: SYSTEM_ACTOR,
+    scopes: [],
+    channel: "automation",
+    requestId: randomUUID(),
     ...(from ? { correlationId: from.correlationId ?? from.requestId, causationId: from.requestId } : {}),
   });
 
@@ -410,14 +533,19 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       if (request.category === "assignment") return "todos.task.assigned";
       return "todos.task.updated";
     }
-    if (request.app === "approvals") return request.category === "decision" ? "approvals.request.decided" : "approvals.request.pending";
+    if (request.app === "approvals")
+      return request.category === "decision" ? "approvals.request.decided" : "approvals.request.pending";
     if (request.app === "chat") return request.category === "mention" ? "chat.mention" : "chat.direct";
-    if (request.app === "calendar") return request.category === "invitation" ? "calendar.invitation" : "calendar.reminder";
+    if (request.app === "calendar")
+      return request.category === "invitation" ? "calendar.invitation" : "calendar.reminder";
     if (request.app === "notifications" && request.category === "test") return "notifications.test";
     return "notifications.notice";
   }
 
-  function defaultLevelFor(kind: string, request: WordedRequest | NotificationRequest): { level: AttentionLevel; decision: boolean } {
+  function defaultLevelFor(
+    kind: string,
+    request: WordedRequest | NotificationRequest,
+  ): { level: AttentionLevel; decision: boolean } {
     const decl = kindMap.get(kind);
     if (decl) return { level: decl.defaultLevel, decision: decl.decision };
     if (request.call?.state === "ringing") return { level: "P0", decision: true };
@@ -447,13 +575,19 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       try {
         const people = await options.memberships.people(stored.workspaceId, [stored.delegateUserId]);
         delegateUserName = people.find((p) => p.id === stored.delegateUserId)?.name;
-      } catch (err) { log(err); }
+      } catch (err) {
+        log(err);
+      }
     }
-    const minutes = await configuration.value<string[]>("chat.notificationPauseMinutes", placesOf(stored.workspaceId)).catch(() => undefined);
-    const pauseMinutes = minutes?.map(Number).filter(n => Number.isSafeInteger(n) && n > 0 && n * 60_000 + now() <= 8.64e15);
+    const minutes = await configuration
+      .value<string[]>("chat.notificationPauseMinutes", placesOf(stored.workspaceId))
+      .catch(() => undefined);
+    const pauseMinutes = minutes
+      ?.map(Number)
+      .filter((n) => Number.isSafeInteger(n) && n > 0 && n * 60_000 + now() <= 8.64e15);
     return {
       ...(pauseMinutes?.length ? { pauseMinutes: [...new Set(pauseMinutes)] } : {}),
-      ...await pauseOf(stored.workspaceId, stored.userId, now()),
+      ...(await pauseOf(stored.workspaceId, stored.userId, now())),
       allowP0OutsideHours: stored.allowP0OutsideHours,
       cardCollapseSeconds: stored.cardCollapseSeconds,
       desktopKinds: parseJson<string[]>(stored.desktopKindsJson, []),
@@ -461,15 +595,23 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       digestMail: stored.digestMail,
       mutedKinds: parseJson<string[]>(stored.mutedKindsJson, []),
       kindAdjustments: parseJson<Record<string, AttentionKindAdjustment>>(stored.kindAdjustmentsJson, {}),
-      ...(stored.delegateUserId ? { delegateUserId: stored.delegateUserId, ...(delegateUserName ? { delegateUserName } : {}) } : {}),
+      ...(stored.delegateUserId
+        ? { delegateUserId: stored.delegateUserId, ...(delegateUserName ? { delegateUserName } : {}) }
+        : {}),
       updatedAt: stored.updatedAt,
     };
   }
 
-  async function loadPrefs(store: NotificationsRepository, workspace: string, userId: string): Promise<StoredAttentionPreferences> {
+  async function loadPrefs(
+    store: NotificationsRepository,
+    workspace: string,
+    userId: string,
+  ): Promise<StoredAttentionPreferences> {
     const existing = await store.getAttentionPreferences(workspace, userId);
     if (existing) return existing;
-    const orgCollapse = await configuration.value<number>(CARD_COLLAPSE_SECONDS_SETTING, placesOf(workspace)) ?? DEFAULT_CARD_COLLAPSE_SECONDS;
+    const orgCollapse =
+      (await configuration.value<number>(CARD_COLLAPSE_SECONDS_SETTING, placesOf(workspace))) ??
+      DEFAULT_CARD_COLLAPSE_SECONDS;
     return { ...defaultPrefs(workspace, userId, now()), cardCollapseSeconds: orgCollapse };
   }
 
@@ -492,22 +634,31 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     excludeActorId?: string,
   ): Promise<string | undefined> {
     if (await isEligibleDelegate(workspace, itemDelegate, userId, excludeActorId)) return itemDelegate;
-    const away = await options.awayDelegate?.()?.getActiveDelegate(workspace, userId, at).catch(() => undefined);
+    const away = await options
+      .awayDelegate?.()
+      ?.getActiveDelegate(workspace, userId, at)
+      .catch(() => undefined);
     if (await isEligibleDelegate(workspace, away?.delegateUserId, userId, excludeActorId)) return away!.delegateUserId;
     const prefs = await store.getAttentionPreferences(workspace, userId);
-    if (await isEligibleDelegate(workspace, prefs?.delegateUserId, userId, excludeActorId)) return prefs!.delegateUserId;
+    if (await isEligibleDelegate(workspace, prefs?.delegateUserId, userId, excludeActorId))
+      return prefs!.delegateUserId;
     return undefined;
   }
 
   async function availabilityOf(workspace: string, userId: string, at: number): Promise<CalendarAvailabilitySnapshot> {
     const calPort = options.calendarOoo?.();
     if (calPort?.availability) {
-      try { return await calPort.availability(workspace, userId, at); } catch (err) { log(err); }
+      try {
+        return await calPort.availability(workspace, userId, at);
+      } catch (err) {
+        log(err);
+      }
     }
     const ooo: { outOfOffice: boolean; until?: number; summary?: string } = calPort
       ? await calPort.isOutOfOffice(workspace, userId, at).catch(() => ({ outOfOffice: false }))
       : { outOfOffice: false };
-    const loc = await options.localization?.resolve({ workspace, user: userId }).catch(() => undefined) ?? productLocalization;
+    const loc =
+      (await options.localization?.resolve({ workspace, user: userId }).catch(() => undefined)) ?? productLocalization;
     const timeZone = loc.timeZone || "UTC";
     const withinWorkingHours = isWeekdayWorkingDefault(at, timeZone);
     const busyReason = ooo.outOfOffice ? "out_of_office" : !withinWorkingHours ? "quiet_hours" : undefined;
@@ -526,7 +677,7 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
 
   async function pauseOf(workspace: string, user: string, at: number, calendar?: CalendarAvailabilitySnapshot) {
     const until = await options.pauses?.pausedUntil(workspace, user);
-    const availability = calendar ?? await availabilityOf(workspace, user, at);
+    const availability = calendar ?? (await availabilityOf(workspace, user, at));
     return {
       ...(until && until > at ? { pausedUntil: until } : {}),
       ...(availability.inFocusTime ? { focusUntil: availability.focusUntil ?? at + 30_000 } : {}),
@@ -543,10 +694,16 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     item: StoredAttentionItem,
     eventType: StoredAttentionMetricEvent["eventType"],
     at: number,
-    extra: { departmentId?: string; decidedVia?: AttentionDecidedVia; openedBeforeDecide?: boolean; timeToDecisionMs?: number } = {},
+    extra: {
+      departmentId?: string;
+      decidedVia?: AttentionDecidedVia;
+      openedBeforeDecide?: boolean;
+      timeToDecisionMs?: number;
+    } = {},
   ) {
     // Callers inside `repository.atomically(...)` pass pre-fetched `departmentId` so no cross-repository read runs inside an open transaction.
-    const departmentId = "departmentId" in extra ? extra.departmentId : await departmentOfUser(item.workspaceId, item.userId);
+    const departmentId =
+      "departmentId" in extra ? extra.departmentId : await departmentOfUser(item.workspaceId, item.userId);
     await store.addAttentionMetricEvent({
       workspaceId: item.workspaceId,
       id: randomUUID(),
@@ -558,14 +715,19 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       eventType,
       ...(extra.decidedVia ? { decidedVia: extra.decidedVia } : {}),
       openedBeforeDecide: Boolean(extra.openedBeforeDecide),
-      ...(extra.timeToDecisionMs !== undefined ? { timeToDecisionMs: Math.max(0, Math.round(extra.timeToDecisionMs)) } : {}),
+      ...(extra.timeToDecisionMs !== undefined
+        ? { timeToDecisionMs: Math.max(0, Math.round(extra.timeToDecisionMs)) }
+        : {}),
       day: dayStringUtc(at),
       at,
     });
   }
 
   async function hydrateItems(
-    workspace: string, userId: string, storedItems: StoredAttentionItem[], surface: "history" | "card" | "detail" | "update" = "update",
+    workspace: string,
+    userId: string,
+    storedItems: StoredAttentionItem[],
+    surface: "history" | "card" | "detail" | "update" = "update",
   ): Promise<AttentionItemView[]> {
     if (!storedItems.length) return [];
     const notifications: StoredNotification[] = [];
@@ -573,7 +735,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const n = await repository.get(workspace, item.id);
       if (n && (surface !== "card" || n.expiresAt === undefined || n.expiresAt > now())) notifications.push(n);
     }
-    const rendered = notifications.length ? await options.renderNotifications(workspace, notifications, userId) : new Map<string, NotificationView>();
+    const rendered = notifications.length
+      ? await options.renderNotifications(workspace, notifications, userId)
+      : new Map<string, NotificationView>();
 
     const personIds = new Set<string>();
     for (const item of storedItems) {
@@ -586,13 +750,17 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         for (const p of await options.memberships.people(workspace, [...personIds])) {
           nameMap.set(p.id, p.name);
         }
-      } catch (err) { log(err); }
+      } catch (err) {
+        log(err);
+      }
     }
 
     // The notification renderer checks the current recipient, including delegates. Never add
     // the separate decision record back to a notification whose target it withheld.
-    const unavailable = new Set(notifications.filter(n => n.resource && !rendered.get(n.id)?.resource).map(n => n.id));
-    const activeItems = storedItems.filter(item => {
+    const unavailable = new Set(
+      notifications.filter((n) => n.resource && !rendered.get(n.id)?.resource).map((n) => n.id),
+    );
+    const activeItems = storedItems.filter((item) => {
       if (surface === "history") return rendered.has(item.id);
       if (surface === "card") return rendered.has(item.id) && !unavailable.has(item.id);
       return true;
@@ -602,10 +770,26 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       if (!n || unavailable.has(item.id)) {
         if (!n || surface === "detail") throw new WorkspaceError("not_found", "No such attention item of yours.");
         return {
-          id: item.id, workspaceId: workspace, userId, app: n.app, category: n.category, kind: item.kind,
-          title: n.title, level: item.level, baseLevel: item.baseLevel, state: item.state, decision: false,
-          actions: [], evidence: [], secondLevelLinks: [], requiresDetailReview: false, canUndo: false,
-          escalatedCount: 0, popupSuppressed: true, at: n.at, updatedAt: item.updatedAt,
+          id: item.id,
+          workspaceId: workspace,
+          userId,
+          app: n.app,
+          category: n.category,
+          kind: item.kind,
+          title: n.title,
+          level: item.level,
+          baseLevel: item.baseLevel,
+          state: item.state,
+          decision: false,
+          actions: [],
+          evidence: [],
+          secondLevelLinks: [],
+          requiresDetailReview: false,
+          canUndo: false,
+          escalatedCount: 0,
+          popupSuppressed: true,
+          at: n.at,
+          updatedAt: item.updatedAt,
           ...(n.readAt !== undefined ? { readAt: n.readAt } : {}),
         };
       }
@@ -656,8 +840,18 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         ...(provenance ? { provenance } : {}),
         escalatedCount: item.escalatedCount,
         ...(item.lastEscalatedAt !== undefined ? { lastEscalatedAt: item.lastEscalatedAt } : {}),
-        ...(item.delegateUserId ? { delegateUserId: item.delegateUserId, delegateUserName: nameMap.get(item.delegateUserId) ?? item.delegateUserId } : {}),
-        ...(item.onBehalfOfUserId ? { onBehalfOfUserId: item.onBehalfOfUserId, onBehalfOfUserName: nameMap.get(item.onBehalfOfUserId) ?? item.onBehalfOfUserId } : {}),
+        ...(item.delegateUserId
+          ? {
+              delegateUserId: item.delegateUserId,
+              delegateUserName: nameMap.get(item.delegateUserId) ?? item.delegateUserId,
+            }
+          : {}),
+        ...(item.onBehalfOfUserId
+          ? {
+              onBehalfOfUserId: item.onBehalfOfUserId,
+              onBehalfOfUserName: nameMap.get(item.onBehalfOfUserId) ?? item.onBehalfOfUserId,
+            }
+          : {}),
         ...(item.decidedVia ? { decidedVia: item.decidedVia } : {}),
         ...(item.decidedAction ? { decidedAction: item.decidedAction } : {}),
         ...(item.decidedAt !== undefined ? { decidedAt: item.decidedAt } : {}),
@@ -676,7 +870,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
   async function arrivedSince(workspace: string, userId: string, start: number): Promise<StoredAttentionItem[]> {
     for (let limit = 200; ; limit *= 4) {
       const items = await repository.listAttentionItems(workspace, userId, { limit });
-      if (items.length < limit || items[items.length - 1].createdAt < start) return items.filter((item) => item.createdAt >= start);
+      if (items.length < limit || items[items.length - 1].createdAt < start)
+        return items.filter((item) => item.createdAt >= start);
     }
   }
 
@@ -684,11 +879,19 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
   async function hasInterrupted(item: StoredAttentionItem): Promise<boolean> {
     if (item.presentedAt !== undefined) return true;
     // Snoozing clears when a card was shown. What happened stays in the history.
-    if (item.updatedAt > item.createdAt
-      && (await repository.listAttentionHistory(item.workspaceId, item.id)).some((entry) => entry.event === "presented")) return true;
+    if (
+      item.updatedAt > item.createdAt &&
+      (await repository.listAttentionHistory(item.workspaceId, item.id)).some((entry) => entry.event === "presented")
+    )
+      return true;
     const pushes = [item.id, ...(item.escalatedCount > 0 ? [`escalate:1:${item.id}`] : [])];
     for (const id of pushes) {
-      if ((await repository.deliveries(id)).some((delivery) => delivery.state === "sent" && delivery.device !== MAIL_DELIVERY)) return true;
+      if (
+        (await repository.deliveries(id)).some(
+          (delivery) => delivery.state === "sent" && delivery.device !== MAIL_DELIVERY,
+        )
+      )
+        return true;
     }
     return false;
   }
@@ -707,10 +910,12 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     const cur = adjustments[kind] ?? { levelDelta: 0, ignoreCount: 0, snoozeCount: 0, quickActCount: 0 };
     if (reaction === "ignore") {
       cur.ignoreCount += 1;
-      if (cur.ignoreCount + cur.snoozeCount >= REACTION_LOWER_THRESHOLD) cur.levelDelta = Math.max(-2, cur.levelDelta - 1);
+      if (cur.ignoreCount + cur.snoozeCount >= REACTION_LOWER_THRESHOLD)
+        cur.levelDelta = Math.max(-2, cur.levelDelta - 1);
     } else if (reaction === "snooze") {
       cur.snoozeCount += 1;
-      if (cur.ignoreCount + cur.snoozeCount >= REACTION_LOWER_THRESHOLD) cur.levelDelta = Math.max(-2, cur.levelDelta - 1);
+      if (cur.ignoreCount + cur.snoozeCount >= REACTION_LOWER_THRESHOLD)
+        cur.levelDelta = Math.max(-2, cur.levelDelta - 1);
     } else if (reaction === "quick_act") {
       cur.quickActCount += 1;
       if (cur.levelDelta < 0 && !cur.muted) cur.levelDelta = Math.min(0, cur.levelDelta + 1);
@@ -740,12 +945,19 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
 
     paused,
     async prepareForNotification(workspace, recipients, request, at) {
-      const p0DailyCap = await configuration.value<number>(P0_DAILY_CAP_SETTING, placesOf(workspace)).catch(() => undefined) ?? DEFAULT_P0_DAILY_CAP;
-      const rawOverrides = await configuration.value<string[]>(KIND_OVERRIDES_SETTING, placesOf(workspace)).catch(() => undefined);
+      const p0DailyCap =
+        (await configuration.value<number>(P0_DAILY_CAP_SETTING, placesOf(workspace)).catch(() => undefined)) ??
+        DEFAULT_P0_DAILY_CAP;
+      const rawOverrides = await configuration
+        .value<string[]>(KIND_OVERRIDES_SETTING, placesOf(workspace))
+        .catch(() => undefined);
       const kindOverrides = parseAttentionKindOverrides(rawOverrides);
       const meta = request.attention;
       const kind = inferKind(request);
-      const delegates = new Map<string, { delegateUserId?: string; delegatedTo?: { userId: string; onBehalfOf: string } }>();
+      const delegates = new Map<
+        string,
+        { delegateUserId?: string; delegatedTo?: { userId: string; onBehalfOf: string } }
+      >();
       const paused = new Set<string>();
       if (meta?.inboxOnly) return { p0DailyCap, delegates, kindOverrides, paused };
       for (const user of recipients) {
@@ -755,14 +967,23 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const availability = await calendar?.availability?.(workspace, user, at).catch(() => undefined);
         const until = await options.pauses?.pausedUntil(workspace, user);
         if ((until ?? 0) > at || availability?.inFocusTime) paused.add(user);
-        let delegateUserId = await isEligibleDelegate(workspace, meta?.delegateUserId, user, request.actor).catch(() => false)
+        let delegateUserId = (await isEligibleDelegate(workspace, meta?.delegateUserId, user, request.actor).catch(
+          () => false,
+        ))
           ? meta?.delegateUserId
           : undefined;
         let delegatedTo: { userId: string; onBehalfOf: string } | undefined;
         if (!meta?.onBehalfOfUserId && kind !== "notifications.digest") {
-          const ooo = availability ?? await calendar?.isOutOfOffice(workspace, user, at).catch(() => undefined);
+          const ooo = availability ?? (await calendar?.isOutOfOffice(workspace, user, at).catch(() => undefined));
           if (ooo?.outOfOffice) {
-            const resolvedDelegate = await resolveDelegateFor(repository, workspace, user, at, delegateUserId, request.actor).catch(() => undefined);
+            const resolvedDelegate = await resolveDelegateFor(
+              repository,
+              workspace,
+              user,
+              at,
+              delegateUserId,
+              request.actor,
+            ).catch(() => undefined);
             if (resolvedDelegate) {
               delegateUserId = resolvedDelegate;
               delegatedTo = { userId: resolvedDelegate, onBehalfOf: user };
@@ -770,7 +991,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           }
         }
         if (delegateUserId || delegatedTo) {
-          delegates.set(user, { ...(delegateUserId ? { delegateUserId } : {}), ...(delegatedTo ? { delegatedTo } : {}) });
+          delegates.set(user, {
+            ...(delegateUserId ? { delegateUserId } : {}),
+            ...(delegatedTo ? { delegatedTo } : {}),
+          });
         }
       }
       return { p0DailyCap, delegates, kindOverrides, paused };
@@ -781,8 +1005,13 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const meta = request.attention;
       const kind = inferKind(request);
       const defaults = defaultLevelFor(kind, request);
-      const kindOverrides = prepared?.kindOverrides
-        ?? parseAttentionKindOverrides(await configuration.value<string[]>(KIND_OVERRIDES_SETTING, placesOf(notification.workspace)).catch(() => undefined));
+      const kindOverrides =
+        prepared?.kindOverrides ??
+        parseAttentionKindOverrides(
+          await configuration
+            .value<string[]>(KIND_OVERRIDES_SETTING, placesOf(notification.workspace))
+            .catch(() => undefined),
+        );
       const kindOverride = kindOverrides.get(kind);
       const baseLevel = kindOverride?.level ?? defaults.level;
       const prefs = await loadPrefs(store, notification.workspace, notification.user);
@@ -810,9 +1039,12 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       if (meta?.inboxOnly && level === "P0") level = "P1";
 
       // Check P0 daily cap (K.3) — excess P0s stay in Bell with level P0, suppress intrusive popups, and alert admins!
-      const p0DailyCap = prepared?.p0DailyCap
-        ?? await configuration.value<number>(P0_DAILY_CAP_SETTING, placesOf(notification.workspace)).catch(() => undefined)
-        ?? DEFAULT_P0_DAILY_CAP;
+      const p0DailyCap =
+        prepared?.p0DailyCap ??
+        (await configuration
+          .value<number>(P0_DAILY_CAP_SETTING, placesOf(notification.workspace))
+          .catch(() => undefined)) ??
+        DEFAULT_P0_DAILY_CAP;
       let popupSuppressed = meta?.inboxOnly === true;
       if (level === "P0") {
         const { day, start, end } = dayBoundsUtc(at);
@@ -822,7 +1054,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           popupSuppressed = true;
           const kindCounts = new Map<string, number>();
           for (const k of [...existing.kinds, kind]) kindCounts.set(k, (kindCounts.get(k) ?? 0) + 1);
-          const topKinds = [...kindCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k);
+          const topKinds = [...kindCounts.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(([k]) => k);
           const alertId = randomUUID();
           const alert: StoredP0CapAlert = {
             workspaceId: notification.workspace,
@@ -836,7 +1071,11 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           };
           await store.upsertP0CapAlert(alert);
           await events?.publish(context, "notifications.attention.p0cap.breached", {
-            alertId, day, p0Count: nextCount, cap: p0DailyCap, topKinds,
+            alertId,
+            day,
+            p0Count: nextCount,
+            cap: p0DailyCap,
+            topKinds,
           });
         }
       }
@@ -849,13 +1088,28 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         delegateUserId = resolved?.delegateUserId;
         delegatedTo = resolved?.delegatedTo;
       } else if (!meta?.inboxOnly) {
-        delegateUserId = await isEligibleDelegate(notification.workspace, meta?.delegateUserId, notification.user, notification.actor?.id).catch(() => false)
+        delegateUserId = (await isEligibleDelegate(
+          notification.workspace,
+          meta?.delegateUserId,
+          notification.user,
+          notification.actor?.id,
+        ).catch(() => false))
           ? meta?.delegateUserId
           : undefined;
         if (!meta?.onBehalfOfUserId && kind !== "notifications.digest") {
-          const ooo = await options.calendarOoo?.()?.isOutOfOffice(notification.workspace, notification.user, at).catch(() => ({ outOfOffice: false }));
+          const ooo = await options
+            .calendarOoo?.()
+            ?.isOutOfOffice(notification.workspace, notification.user, at)
+            .catch(() => ({ outOfOffice: false }));
           if (ooo?.outOfOffice) {
-            const resolvedDelegate = await resolveDelegateFor(store, notification.workspace, notification.user, at, delegateUserId, notification.actor?.id).catch(() => undefined);
+            const resolvedDelegate = await resolveDelegateFor(
+              store,
+              notification.workspace,
+              notification.user,
+              at,
+              delegateUserId,
+              notification.actor?.id,
+            ).catch(() => undefined);
             if (resolvedDelegate) {
               delegateUserId = resolvedDelegate;
               delegatedTo = { userId: resolvedDelegate, onBehalfOf: notification.user };
@@ -867,7 +1121,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       // Server-derive HMAC-SHA256 integrity fingerprints for every stored action; drop undeclared executable capabilities.
       const actions: AttentionAction[] = [];
       for (const action of meta?.actions ?? []) {
-        if (action.capability !== "notifications.attention.act" && !isDeclaredExecutableAction(kind, action.capability)) {
+        if (
+          action.capability !== "notifications.attention.act" &&
+          !isDeclaredExecutableAction(kind, action.capability)
+        ) {
           continue;
         }
         actions.push({
@@ -877,12 +1134,12 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       }
       const decision = meta?.decision ?? (defaults.decision || actions.length > 0);
       const requiresDetailReview = Boolean(
-        meta?.requiresDetailReview
-        || meta?.provenance?.outsideOrg
-        || meta?.effect?.outsideOrg
-        || meta?.facts?.reachesExternal
-        || meta?.facts?.outsideOrg
-        || (meta?.facts?.outsideRecipients && meta.facts.outsideRecipients.length > 0),
+        meta?.requiresDetailReview ||
+        meta?.provenance?.outsideOrg ||
+        meta?.effect?.outsideOrg ||
+        meta?.facts?.reachesExternal ||
+        meta?.facts?.outsideOrg ||
+        (meta?.facts?.outsideRecipients && meta.facts.outsideRecipients.length > 0),
       );
       const sanitizedEvidence: AttentionEvidence[] = (meta?.evidence ?? []).map((ev) => {
         const safeLink = safeAttentionHref(ev.link);
@@ -897,7 +1154,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
               return safeHref ? { ...lnk, href: safeHref } : undefined;
             })
             .filter((lnk): lnk is AttentionSecondLevelLink => Boolean(lnk))
-        : (safeNotificationLink ? [{ kind: "other", label: "Open in app", href: safeNotificationLink }] : []);
+        : safeNotificationLink
+          ? [{ kind: "other", label: "Open in app", href: safeNotificationLink }]
+          : [];
 
       const item: StoredAttentionItem = {
         workspaceId: notification.workspace,
@@ -948,23 +1207,37 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       });
       await recordMetric(store, item, "created", at, { departmentId });
       await publishInbox(context, "notifications.attention.updated", item.userId, {
-        itemId: item.id, state: item.state, level: item.level,
+        itemId: item.id,
+        state: item.state,
+        level: item.level,
       });
 
       // Diagnostic push tests (`notifications.test`) remain P3 so they never pop up as attention cards,
       // while still reaching phone push providers so administrators and people can verify receipts (RAT-31).
-      return { item, suppressPush: popupSuppressed || (level === "P3" && kind !== "notifications.test"), ...(delegatedTo ? { delegatedTo } : {}) };
+      return {
+        item,
+        suppressPush: popupSuppressed || (level === "P3" && kind !== "notifications.test"),
+        ...(delegatedTo ? { delegatedTo } : {}),
+      };
     },
 
     async afterNotify(context, notification, request, created) {
       if (!created.delegatedTo) return;
       const { userId: delegateId, onBehalfOf } = created.delegatedTo;
-      if (!await isEligibleDelegate(notification.workspace, delegateId, onBehalfOf, notification.actor?.id)) return;
+      if (!(await isEligibleDelegate(notification.workspace, delegateId, onBehalfOf, notification.actor?.id))) return;
       const trustedActions = verifiedActionsForPropagation(created.item);
       try {
         // The reason is written again: the colleague who takes over may read another language.
         const own = request.attention?.levelReason;
-        const reason = typeof own === "object" ? (await options.wordAttention?.(notification.workspace, [delegateId], { kind: created.item.kind, levelReason: own }))?.get(delegateId)?.levelReason : own;
+        const reason =
+          typeof own === "object"
+            ? (
+                await options.wordAttention?.(notification.workspace, [delegateId], {
+                  kind: created.item.kind,
+                  levelReason: own,
+                })
+              )?.get(delegateId)?.levelReason
+            : own;
         await options.notifySystem(context, {
           ...request,
           recipients: [delegateId],
@@ -974,12 +1247,16 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
             ...(request.attention ?? { kind: created.item.kind }),
             kind: created.item.kind,
             level: created.item.level,
-            levelReason: reason ? { id: "notifications.attention.reason.delegatedWith", params: { reason } } : { id: "notifications.attention.reason.delegated" },
+            levelReason: reason
+              ? { id: "notifications.attention.reason.delegatedWith", params: { reason } }
+              : { id: "notifications.attention.reason.delegated" },
             actions: wordsOf(created.item, trustedActions).actions,
             onBehalfOfUserId: onBehalfOf,
           },
         });
-      } catch (err) { log(err); }
+      } catch (err) {
+        log(err);
+      }
     },
 
     async list(context, input) {
@@ -999,9 +1276,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         ...(input.level ? { level: input.level } : {}),
       });
       // Ordinary notices can be unread or dismissed, but have no work to complete.
-      const selected = status === "todo" ? stored.filter(item => item.decision) : stored;
+      const selected = status === "todo" ? stored.filter((item) => item.decision) : stored;
       const items = await hydrateItems(context.workspace, userId, selected, status === "todo" ? "card" : "history");
-      const views = status === "unread" ? items.filter(item => item.readAt === undefined) : items;
+      const views = status === "unread" ? items.filter((item) => item.readAt === undefined) : items;
       if (status === "todo") {
         views.sort(compareBellOrder);
       } else {
@@ -1023,7 +1300,12 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
 
     async summary(context) {
       const userId = personOf(context);
-      const zone = (await options.localization?.resolve({ workspace: context.workspace, user: userId }).catch(() => undefined) ?? productLocalization).timeZone || "UTC";
+      const zone =
+        (
+          (await options.localization
+            ?.resolve({ workspace: context.workspace, user: userId })
+            .catch(() => undefined)) ?? productLocalization
+        ).timeZone || "UTC";
       const day = calendarDays(zone, now());
       const start = day.start(day.today);
       const arrived = await arrivedSince(context.workspace, userId, start);
@@ -1031,32 +1313,50 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const apps = new Map<string, AttentionAppCount>();
       const kinds = new Map<string, AttentionQuietSuggestion>();
       const urgent = new Set<string>();
-      await Promise.all(arrived.map(async (item) => {
-        const loud = await hasInterrupted(item);
-        const app = apps.get(item.app) ?? { app: item.app, interrupted: 0, quiet: 0 };
-        apps.set(item.app, app);
-        const hour = hours[Math.floor(localDateAndMinutes(item.createdAt, zone).minutes / 60)];
-        for (const count of [app, hour]) count[loud ? "interrupted" : "quiet"] += 1;
-        if (item.level === "P0") urgent.add(item.kind);
-        if (!loud) return;
-        const kind = kinds.get(item.kind) ?? { kind: item.kind, app: item.app, interrupted: 0, ignored: 0 };
-        kinds.set(item.kind, kind);
-        kind.interrupted += 1;
-        // A dismissal marks the notification read as well, but it is a way of leaving it alone.
-        const read = item.state !== "dismissed" && (await repository.get(context.workspace, item.id))?.readAt !== undefined;
-        if (item.openedAt === undefined && item.decidedAt === undefined && !read) kind.ignored += 1;
-      }));
-      const muted = new Set(parseJson<string[]>((await loadPrefs(repository, context.workspace, userId)).mutedKindsJson, []));
+      await Promise.all(
+        arrived.map(async (item) => {
+          const loud = await hasInterrupted(item);
+          const app = apps.get(item.app) ?? { app: item.app, interrupted: 0, quiet: 0 };
+          apps.set(item.app, app);
+          const hour = hours[Math.floor(localDateAndMinutes(item.createdAt, zone).minutes / 60)];
+          for (const count of [app, hour]) count[loud ? "interrupted" : "quiet"] += 1;
+          if (item.level === "P0") urgent.add(item.kind);
+          if (!loud) return;
+          const kind = kinds.get(item.kind) ?? { kind: item.kind, app: item.app, interrupted: 0, ignored: 0 };
+          kinds.set(item.kind, kind);
+          kind.interrupted += 1;
+          // A dismissal marks the notification read as well, but it is a way of leaving it alone.
+          const read =
+            item.state !== "dismissed" && (await repository.get(context.workspace, item.id))?.readAt !== undefined;
+          if (item.openedAt === undefined && item.decidedAt === undefined && !read) kind.ignored += 1;
+        }),
+      );
+      const muted = new Set(
+        parseJson<string[]>((await loadPrefs(repository, context.workspace, userId)).mutedKindsJson, []),
+      );
       // Someone waits for a decision, and an outage cannot wait: neither is offered for silence.
       const suggestion = [...kinds.values()]
-        .filter((entry) => entry.ignored >= REACTION_LOWER_THRESHOLD && entry.ignored * 2 > entry.interrupted
-          && !muted.has(entry.kind) && !urgent.has(entry.kind)
-          && !kindMap.get(entry.kind)?.decision && kindMap.get(entry.kind)?.defaultLevel !== "P0")
+        .filter(
+          (entry) =>
+            entry.ignored >= REACTION_LOWER_THRESHOLD &&
+            entry.ignored * 2 > entry.interrupted &&
+            !muted.has(entry.kind) &&
+            !urgent.has(entry.kind) &&
+            !kindMap.get(entry.kind)?.decision &&
+            kindMap.get(entry.kind)?.defaultLevel !== "P0",
+        )
         .sort((a, b) => b.ignored - a.ignored || a.kind.localeCompare(b.kind))[0];
       const interrupted = hours.reduce((sum, hour) => sum + hour.interrupted, 0);
       return {
-        date: day.today, timeZone: zone, total: arrived.length, interrupted, quiet: arrived.length - interrupted, hours,
-        apps: [...apps.values()].sort((a, b) => b.interrupted - a.interrupted || b.quiet - a.quiet || a.app.localeCompare(b.app)),
+        date: day.today,
+        timeZone: zone,
+        total: arrived.length,
+        interrupted,
+        quiet: arrived.length - interrupted,
+        hours,
+        apps: [...apps.values()].sort(
+          (a, b) => b.interrupted - a.interrupted || b.quiet - a.quiet || a.app.localeCompare(b.app),
+        ),
         ...(suggestion ? { suggestion } : {}),
       };
     },
@@ -1089,7 +1389,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const at = now();
       const prefs = await loadPrefs(repository, context.workspace, userId);
       const muted = new Set(parseJson<string[]>(prefs.mutedKindsJson, []));
-      const p0DailyCap = await configuration.value<number>(P0_DAILY_CAP_SETTING, placesOf(context.workspace)) ?? DEFAULT_P0_DAILY_CAP;
+      const p0DailyCap =
+        (await configuration.value<number>(P0_DAILY_CAP_SETTING, placesOf(context.workspace))) ?? DEFAULT_P0_DAILY_CAP;
       const { start, end } = dayBoundsUtc(at);
       const p0Today = await repository.countP0ForDay(context.workspace, userId, start, end);
       const p0CapBreached = p0Today.count > p0DailyCap;
@@ -1097,11 +1398,21 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const avail = await availabilityOf(context.workspace, userId, at);
       const quiet = await pauseOf(context.workspace, userId, at, avail);
       const paused = !!(quiet.pausedUntil || quiet.focusUntil);
-      const busyReason = quiet.pausedUntil ? "do_not_disturb" as const : "focus_time" as const;
+      const busyReason = quiet.pausedUntil ? ("do_not_disturb" as const) : ("focus_time" as const);
 
       // The organization turned cards off: nothing is shown as one, and everything stays in the bell (MN1).
-      if (await configuration.value<boolean>(ATTENTION_CARDS_SETTING, placesOf(context.workspace)) === false) {
-        return { ...quiet, cardsOff: true, busy: paused, ...(paused ? { busyReason } : {}), waitingCount: 0, p0DailyUsed: p0Today.count, p0DailyCap, p0CapBreached, cardCollapseSeconds: prefs.cardCollapseSeconds };
+      if ((await configuration.value<boolean>(ATTENTION_CARDS_SETTING, placesOf(context.workspace))) === false) {
+        return {
+          ...quiet,
+          cardsOff: true,
+          busy: paused,
+          ...(paused ? { busyReason } : {}),
+          waitingCount: 0,
+          p0DailyUsed: p0Today.count,
+          p0DailyCap,
+          p0CapBreached,
+          cardCollapseSeconds: prefs.cardCollapseSeconds,
+        };
       }
 
       const openItems = await repository.listAttentionItems(context.workspace, userId, {
@@ -1119,17 +1430,31 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       });
 
       // Explicit quiet time covers already presented cards too. Never turn a hold into a dismissal.
-      if (paused) return {
-        ...quiet, busy: true, busyReason, waitingCount: eligible.length,
-        p0DailyUsed: p0Today.count, p0DailyCap, p0CapBreached, cardCollapseSeconds: prefs.cardCollapseSeconds,
-      };
+      if (paused)
+        return {
+          ...quiet,
+          busy: true,
+          busyReason,
+          waitingCount: eligible.length,
+          p0DailyUsed: p0Today.count,
+          p0DailyCap,
+          p0CapBreached,
+          cardCollapseSeconds: prefs.cardCollapseSeconds,
+        };
       // Pace the old backlog before ranking, so an old P1 cannot hide a new P2 or a due snooze.
       // A snooze already woken by the worker is new again, with a fresh update time.
-      const waiting = resume && at < resume.nextAt ? eligible.filter(item =>
-        item.id === resume.lastId || item.level === "P0" || item.state === "snoozed"
-        || item.createdAt > resume.resumedAt || (item.state === "new" && item.updatedAt > resume.resumedAt)
-        || (item.deadlineAt ?? Infinity) <= resume.nextAt
-      ) : eligible;
+      const waiting =
+        resume && at < resume.nextAt
+          ? eligible.filter(
+              (item) =>
+                item.id === resume.lastId ||
+                item.level === "P0" ||
+                item.state === "snoozed" ||
+                item.createdAt > resume.resumedAt ||
+                (item.state === "new" && item.updatedAt > resume.resumedAt) ||
+                (item.deadlineAt ?? Infinity) <= resume.nextAt,
+            )
+          : eligible;
       const deferred = eligible.length - waiting.length;
       const waitingP0 = waiting.filter((item) => item.level === "P0");
       const canShowP0Now = avail.withinWorkingHours || prefs.allowP0OutsideHours;
@@ -1154,8 +1479,12 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       }
 
       // Keep a card stable while it is being read. After an interruption, re-rank older cards with the backlog.
-      const activePresented = waiting.filter(item => item.state === "presented" && item.level !== "P0"
-        && (item.presentedAt ?? item.updatedAt) + prefs.cardCollapseSeconds * 1000 > at);
+      const activePresented = waiting.filter(
+        (item) =>
+          item.state === "presented" &&
+          item.level !== "P0" &&
+          (item.presentedAt ?? item.updatedAt) + prefs.cardCollapseSeconds * 1000 > at,
+      );
       if (avail.free && activePresented.length) {
         const hydrated = await hydrateItems(context.workspace, userId, activePresented, "card");
         if (hydrated.length > 0) {
@@ -1231,7 +1560,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const item = await store.getAttentionItem(context.workspace, id);
         if (!item || item.userId !== userId) throw new WorkspaceError("not_found", "No such attention item of yours.");
         if (item.state === "decided" || item.state === "dismissed" || item.state === "expired") return item;
-        if (item.collapsedAt !== undefined || (item.state === "snoozed" && (item.snoozeUntil ?? Infinity) > at)) return item;
+        if (item.collapsedAt !== undefined || (item.state === "snoozed" && (item.snoozeUntil ?? Infinity) > at))
+          return item;
         const next: StoredAttentionItem = {
           ...item,
           state: item.state === "seen" ? "seen" : "presented",
@@ -1240,10 +1570,20 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         };
         await store.putAttentionItem(next);
         await store.addAttentionHistory({
-          workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at, event: "presented", via: "card",
+          workspaceId: next.workspaceId,
+          id: randomUUID(),
+          itemId: next.id,
+          at,
+          event: "presented",
+          via: "card",
         });
         await recordMetric(store, next, "presented", at, { departmentId });
-        await publishInbox(context, "notifications.attention.updated", userId, { itemId: next.id, state: next.state, level: next.level, via: "card" });
+        await publishInbox(context, "notifications.attention.updated", userId, {
+          itemId: next.id,
+          state: next.state,
+          level: next.level,
+          via: "card",
+        });
         return next;
       });
       return (await hydrateItems(context.workspace, userId, [updated]))[0];
@@ -1270,10 +1610,20 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         };
         await store.putAttentionItem(next);
         await store.addAttentionHistory({
-          workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at, event: "collapsed", via: "card",
+          workspaceId: next.workspaceId,
+          id: randomUUID(),
+          itemId: next.id,
+          at,
+          event: "collapsed",
+          via: "card",
         });
         if (!unshown) await adjustKindReaction(store, context.workspace, userId, next.kind, "ignore", at);
-        await publishInbox(context, "notifications.attention.updated", userId, { itemId: next.id, state: next.state, level: next.level, via: "card" });
+        await publishInbox(context, "notifications.attention.updated", userId, {
+          itemId: next.id,
+          state: next.state,
+          level: next.level,
+          via: "card",
+        });
         return next;
       });
       return (await hydrateItems(context.workspace, userId, [updated]))[0];
@@ -1286,7 +1636,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const updated = await repository.atomically(async (store) => {
         const item = await store.getAttentionItem(context.workspace, id);
         if (!item || item.userId !== userId) throw new WorkspaceError("not_found", "No such attention item of yours.");
-        const nextState: AttentionState = item.state === "decided" || item.state === "dismissed" || item.state === "expired" ? item.state : "seen";
+        const nextState: AttentionState =
+          item.state === "decided" || item.state === "dismissed" || item.state === "expired" ? item.state : "seen";
         const firstOpen = item.openedAt === undefined;
         const next: StoredAttentionItem = {
           ...item,
@@ -1297,12 +1648,23 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         await store.putAttentionItem(next);
         if (firstOpen) {
           await store.addAttentionHistory({
-            workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at, event: "seen",
-            actorId: context.actor.id, actorName: context.actor.name, via: "panel",
+            workspaceId: next.workspaceId,
+            id: randomUUID(),
+            itemId: next.id,
+            at,
+            event: "seen",
+            actorId: context.actor.id,
+            actorName: context.actor.name,
+            via: "panel",
           });
           await recordMetric(store, next, "opened", at, { departmentId });
         }
-        await publishInbox(context, "notifications.attention.updated", userId, { itemId: next.id, state: next.state, level: next.level, via: "panel" });
+        await publishInbox(context, "notifications.attention.updated", userId, {
+          itemId: next.id,
+          state: next.state,
+          level: next.level,
+          via: "panel",
+        });
         return next;
       });
       // If backed by a pending change or AP3 request, unlock its detail-review gate too.
@@ -1312,9 +1674,17 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const { idempotencyKey: _outerKey, ...restCtx } = context;
         return { ...restCtx, requestId: randomUUID(), correlationId: context.correlationId ?? context.requestId };
       };
-      if (notif?.resource?.type === "copilot.pending_change" && registry?.definitions().some((d) => d.id === "copilot.pendingchange.markopened")) {
-        await registry.execute("copilot.pendingchange.markopened", { id: notif.resource.id }, childCtx()).catch(() => undefined);
-      } else if (notif?.resource?.type === "workspace.request" && registry?.definitions().some((d) => d.id === "workspace.request.get")) {
+      if (
+        notif?.resource?.type === "copilot.pending_change" &&
+        registry?.definitions().some((d) => d.id === "copilot.pendingchange.markopened")
+      ) {
+        await registry
+          .execute("copilot.pendingchange.markopened", { id: notif.resource.id }, childCtx())
+          .catch(() => undefined);
+      } else if (
+        notif?.resource?.type === "workspace.request" &&
+        registry?.definitions().some((d) => d.id === "workspace.request.get")
+      ) {
         await registry.execute("workspace.request.get", { id: notif.resource.id }, childCtx()).catch(() => undefined);
       }
       return (await hydrateItems(context.workspace, userId, [updated]))[0];
@@ -1339,7 +1709,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       // Enforce N.4 / K.4 mandatory detail review gate across ALL surfaces (card, panel, bell, push, app).
       const isActionRequiringReview = !NON_CONFIRMING_ACTIONS.has(input.actionId);
       if (item.requiresDetailReview && !item.openedAt && isActionRequiringReview) {
-        throw new WorkspaceError("precondition_failed", "Open the details panel before confirming this high-impact or external-content item.");
+        throw new WorkspaceError(
+          "precondition_failed",
+          "Open the details panel before confirming this high-impact or external-content item.",
+        );
       }
 
       // Special built-in panel action: hand_over.
@@ -1348,8 +1721,11 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           throw new WorkspaceError("forbidden", "Guests may not hand over attention items.");
         }
         const origNotif = await repository.get(context.workspace, item.id);
-        if (!await isEligibleDelegate(context.workspace, input.delegateUserId, userId, origNotif?.actor?.id)) {
-          throw new WorkspaceError("forbidden", "Choose an active non-guest colleague who did not originate this item to hand it over to.");
+        if (!(await isEligibleDelegate(context.workspace, input.delegateUserId, userId, origNotif?.actor?.id))) {
+          throw new WorkspaceError(
+            "forbidden",
+            "Choose an active non-guest colleague who did not originate this item to hand it over to.",
+          );
         }
         const delegateUserId = input.delegateUserId!;
         if (!origNotif) throw new WorkspaceError("not_found", "No such attention item of yours.");
@@ -1360,7 +1736,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const claimed = await repository.atomically(async (store) => {
           const cur = await store.getAttentionItem(context.workspace, item.id);
           if (!cur || cur.userId !== userId) throw new WorkspaceError("not_found", "No such attention item of yours.");
-          if (isTerminalState(cur.state)) throw new WorkspaceError("conflict", `Attention item is already ${cur.state}.`);
+          if (isTerminalState(cur.state))
+            throw new WorkspaceError("conflict", `Attention item is already ${cur.state}.`);
           const next: StoredAttentionItem = {
             ...cur,
             state: "decided",
@@ -1381,7 +1758,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
             app: item.app,
             category: origNotif?.category ?? "request",
             key: `handover:${item.id}:${delegateUserId}:${at}`,
-            title: origNotif?.title ?? { id: "notifications.attention.handover.title", params: { title: item.accountText ?? item.kind } },
+            title: origNotif?.title ?? {
+              id: "notifications.attention.handover.title",
+              params: { title: item.accountText ?? item.kind },
+            },
             ...(origNotif?.body ? { body: origNotif.body } : {}),
             ...(origNotif?.link ? { link: origNotif.link } : {}),
             ...(origNotif?.resource ? { resource: origNotif.resource } : {}),
@@ -1391,25 +1771,32 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
               kind: item.kind,
               level: item.level,
               levelReason: input.note
-                ? { id: "notifications.attention.reason.handedOverNote", params: { person: { person: userId }, note: input.note } }
+                ? {
+                    id: "notifications.attention.reason.handedOverNote",
+                    params: { person: { person: userId }, note: input.note },
+                  }
                 : { id: "notifications.attention.reason.handedOver", params: { person: { person: userId } } },
               decision: item.decision,
               requiresDetailReview: item.requiresDetailReview,
               ...wordsOf(item, trustedActions),
               evidence: parseJson<AttentionEvidence[]>(item.evidenceJson, []),
               canUndo: item.canUndo,
-              ...(item.provenanceJson ? { provenance: parseJson<PendingChangeProvenance | undefined>(item.provenanceJson, undefined) } : {}),
+              ...(item.provenanceJson
+                ? { provenance: parseJson<PendingChangeProvenance | undefined>(item.provenanceJson, undefined) }
+                : {}),
               ...(item.deadlineAt !== undefined ? { deadlineAt: item.deadlineAt } : {}),
               onBehalfOfUserId: userId,
             },
           });
         } catch (err) {
-          await repository.atomically(async (store) => {
-            const cur = await store.getAttentionItem(context.workspace, item.id);
-            if (cur && cur.decidedAt === at && cur.decidedAction === "hand_over") {
-              await store.putAttentionItem(claimed.previous);
-            }
-          }).catch(() => undefined);
+          await repository
+            .atomically(async (store) => {
+              const cur = await store.getAttentionItem(context.workspace, item.id);
+              if (cur && cur.decidedAt === at && cur.decidedAction === "hand_over") {
+                await store.putAttentionItem(claimed.previous);
+              }
+            })
+            .catch(() => undefined);
           throw err;
         }
 
@@ -1418,18 +1805,39 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           const next = claimed.next;
           await store.mark(context.workspace, userId, [item.id], at);
           await store.addAttentionHistory({
-            workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at, event: "handed_over",
-            actorId: context.actor.id, actorName: context.actor.name, via: input.via,
+            workspaceId: next.workspaceId,
+            id: randomUUID(),
+            itemId: next.id,
+            at,
+            event: "handed_over",
+            actorId: context.actor.id,
+            actorName: context.actor.name,
+            via: input.via,
             detailJson: JSON.stringify({ delegateUserId, ...(input.note ? { note: input.note } : {}) }),
           });
           await recordMetric(store, next, "decided", at, {
-            departmentId, decidedVia: input.via, openedBeforeDecide: Boolean(claimed.previous.openedAt), timeToDecisionMs: at - claimed.previous.createdAt,
+            departmentId,
+            decidedVia: input.via,
+            openedBeforeDecide: Boolean(claimed.previous.openedAt),
+            timeToDecisionMs: at - claimed.previous.createdAt,
           });
-          await publishInbox(context, "notifications.attention.updated", userId, { itemId: next.id, state: next.state, level: next.level, via: input.via, action: "hand_over" });
-          await publishInbox(context, "notifications.notification.read", userId, { notifications: [item.id], state: "read" });
+          await publishInbox(context, "notifications.attention.updated", userId, {
+            itemId: next.id,
+            state: next.state,
+            level: next.level,
+            via: input.via,
+            action: "hand_over",
+          });
+          await publishInbox(context, "notifications.notification.read", userId, {
+            notifications: [item.id],
+            state: "read",
+          });
           return next;
         });
-        return { item: (await hydrateItems(context.workspace, userId, [updated]))[0], result: { handedOverTo: delegateUserId } };
+        return {
+          item: (await hydrateItems(context.workspace, userId, [updated]))[0],
+          result: { handedOverTo: delegateUserId },
+        };
       }
 
       // Verify server-derived HMAC fingerprint and kind declaration BEFORE executing any underlying capability.
@@ -1452,7 +1860,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           throw new WorkspaceError("conflict", `Attention item is already ${cur.state}.`);
         }
         if (cur.requiresDetailReview && !cur.openedAt && isActionRequiringReview) {
-          throw new WorkspaceError("precondition_failed", "Open the details panel before confirming this high-impact or external-content item.");
+          throw new WorkspaceError(
+            "precondition_failed",
+            "Open the details panel before confirming this high-impact or external-content item.",
+          );
         }
         const next: StoredAttentionItem = {
           ...cur,
@@ -1481,26 +1892,36 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           }
           if (input.note) {
             if (chosen.capability === "copilot.pendingchange.requestchanges") capInput.note = input.note;
-            else if (!("note" in capInput) && !("reason" in capInput) && chosen.requiresNote) capInput.note = input.note;
+            else if (!("note" in capInput) && !("reason" in capInput) && chosen.requiresNote)
+              capInput.note = input.note;
           }
           executionResult = await registry.execute(chosen.capability, capInput, childCtx());
         } else if (input.actionId === "ask_changes") {
           const origNotif = await repository.get(context.workspace, item.id);
-          if (origNotif?.resource?.type === "copilot.pending_change" && registry?.definitions().some((d) => d.id === "copilot.pendingchange.requestchanges")) {
-            executionResult = await registry.execute("copilot.pendingchange.requestchanges", {
-              id: origNotif.resource.id,
-              note: input.note?.trim() || "Please revise this draft.",
-            }, childCtx());
+          if (
+            origNotif?.resource?.type === "copilot.pending_change" &&
+            registry?.definitions().some((d) => d.id === "copilot.pendingchange.requestchanges")
+          ) {
+            executionResult = await registry.execute(
+              "copilot.pendingchange.requestchanges",
+              {
+                id: origNotif.resource.id,
+                note: input.note?.trim() || "Please revise this draft.",
+              },
+              childCtx(),
+            );
           }
         }
       } catch (err) {
         // Downstream capability failed — restore previous open state so the caller can retry or inspect.
-        await repository.atomically(async (store) => {
-          const cur = await store.getAttentionItem(context.workspace, item.id);
-          if (cur && cur.decidedAt === at && cur.decidedAction === input.actionId) {
-            await store.putAttentionItem(claimed.previous);
-          }
-        }).catch(() => undefined);
+        await repository
+          .atomically(async (store) => {
+            const cur = await store.getAttentionItem(context.workspace, item.id);
+            if (cur && cur.decidedAt === at && cur.decidedAction === input.actionId) {
+              await store.putAttentionItem(claimed.previous);
+            }
+          })
+          .catch(() => undefined);
         throw err;
       }
 
@@ -1510,9 +1931,14 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const openedBeforeDecide = Boolean(claimed.previous.openedAt);
         await store.mark(context.workspace, userId, [item.id], at);
         await store.addAttentionHistory({
-          workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at,
+          workspaceId: next.workspaceId,
+          id: randomUUID(),
+          itemId: next.id,
+          at,
           event: input.actionId === "ask_changes" ? "ask_changes" : "decided",
-          actorId: context.actor.id, actorName: context.actor.name, via: input.via,
+          actorId: context.actor.id,
+          actorName: context.actor.name,
+          via: input.via,
           detailJson: JSON.stringify({
             actionId: input.actionId,
             ...(chosen ? { capability: chosen.capability, fingerprint: chosen.fingerprint } : {}),
@@ -1520,16 +1946,29 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           }),
         });
         await recordMetric(store, next, "decided", at, {
-          departmentId, decidedVia: input.via, openedBeforeDecide, timeToDecisionMs: at - claimed.previous.createdAt,
+          departmentId,
+          decidedVia: input.via,
+          openedBeforeDecide,
+          timeToDecisionMs: at - claimed.previous.createdAt,
         });
         await adjustKindReaction(store, context.workspace, userId, next.kind, "quick_act", at);
         await publishInbox(context, "notifications.attention.updated", userId, {
-          itemId: next.id, state: next.state, level: next.level, via: input.via, action: input.actionId,
+          itemId: next.id,
+          state: next.state,
+          level: next.level,
+          via: input.via,
+          action: input.actionId,
         });
-        await publishInbox(context, "notifications.notification.read", userId, { notifications: [item.id], state: "read" });
+        await publishInbox(context, "notifications.notification.read", userId, {
+          notifications: [item.id],
+          state: "read",
+        });
         return next;
       });
-      return { item: (await hydrateItems(context.workspace, userId, [updated]))[0], ...(executionResult !== undefined ? { result: executionResult } : {}) };
+      return {
+        item: (await hydrateItems(context.workspace, userId, [updated]))[0],
+        ...(executionResult !== undefined ? { result: executionResult } : {}),
+      };
     },
 
     async snooze(context, input) {
@@ -1553,13 +1992,23 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         };
         await store.putAttentionItem(next);
         await store.addAttentionHistory({
-          workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at, event: "snoozed",
-          actorId: context.actor.id, actorName: context.actor.name, via: "card",
+          workspaceId: next.workspaceId,
+          id: randomUUID(),
+          itemId: next.id,
+          at,
+          event: "snoozed",
+          actorId: context.actor.id,
+          actorName: context.actor.name,
+          via: "card",
           detailJson: JSON.stringify({ until: input.until }),
         });
         await recordMetric(store, next, "snoozed", at, { departmentId });
         await adjustKindReaction(store, context.workspace, userId, next.kind, "snooze", at);
-        await publishInbox(context, "notifications.attention.updated", userId, { itemId: next.id, state: next.state, level: next.level });
+        await publishInbox(context, "notifications.attention.updated", userId, {
+          itemId: next.id,
+          state: next.state,
+          level: next.level,
+        });
         return next;
       });
       return (await hydrateItems(context.workspace, userId, [updated]))[0];
@@ -1583,13 +2032,25 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         await store.putAttentionItem(next);
         await store.mark(context.workspace, userId, [item.id], at);
         await store.addAttentionHistory({
-          workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at, event: "dismissed",
-          actorId: context.actor.id, actorName: context.actor.name,
+          workspaceId: next.workspaceId,
+          id: randomUUID(),
+          itemId: next.id,
+          at,
+          event: "dismissed",
+          actorId: context.actor.id,
+          actorName: context.actor.name,
         });
         await recordMetric(store, next, "dismissed", at, { departmentId });
         await adjustKindReaction(store, context.workspace, userId, next.kind, "ignore", at);
-        await publishInbox(context, "notifications.attention.updated", userId, { itemId: next.id, state: next.state, level: next.level });
-        await publishInbox(context, "notifications.notification.read", userId, { notifications: [item.id], state: "read" });
+        await publishInbox(context, "notifications.attention.updated", userId, {
+          itemId: next.id,
+          state: next.state,
+          level: next.level,
+        });
+        await publishInbox(context, "notifications.notification.read", userId, {
+          notifications: [item.id],
+          state: "read",
+        });
         return next;
       });
       return (await hydrateItems(context.workspace, userId, [updated]))[0];
@@ -1602,17 +2063,32 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const item = await store.getAttentionItem(context.workspace, input.id);
         if (!item || item.userId !== userId) throw new WorkspaceError("not_found", "No such attention item of yours.");
         const notification = await store.get(context.workspace, item.id);
-        if (!notification || notification.listed === false) throw new WorkspaceError("not_found", "No such notification.");
+        if (!notification || notification.listed === false)
+          throw new WorkspaceError("not_found", "No such notification.");
         if (item.state !== "dismissed") throw new WorkspaceError("conflict", "Only dismissed items can be restored.");
         // Return to the inbox without presenting the card again or reopening an expired decision.
         const expired = notification.expiresAt !== undefined && notification.expiresAt <= at;
-        const next: StoredAttentionItem = { ...item, state: expired ? "expired" : "seen", snoozeUntil: undefined, updatedAt: at };
+        const next: StoredAttentionItem = {
+          ...item,
+          state: expired ? "expired" : "seen",
+          snoozeUntil: undefined,
+          updatedAt: at,
+        };
         await store.putAttentionItem(next);
         await store.addAttentionHistory({
-          workspaceId: next.workspaceId, id: randomUUID(), itemId: next.id, at, event: "restored",
-          actorId: context.actor.id, actorName: context.actor.name,
+          workspaceId: next.workspaceId,
+          id: randomUUID(),
+          itemId: next.id,
+          at,
+          event: "restored",
+          actorId: context.actor.id,
+          actorName: context.actor.name,
         });
-        await publishInbox(context, "notifications.attention.updated", userId, { itemId: next.id, state: next.state, level: next.level });
+        await publishInbox(context, "notifications.attention.updated", userId, {
+          itemId: next.id,
+          state: next.state,
+          level: next.level,
+        });
         return next;
       });
       return (await hydrateItems(context.workspace, userId, [updated]))[0];
@@ -1631,12 +2107,25 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
             await store.putAttentionItem(dismissed);
             await store.mark(context.workspace, userId, [item.id], at);
             await store.addAttentionHistory({
-              workspaceId: item.workspaceId, id: randomUUID(), itemId: item.id, at, event: "dismissed",
-              actorId: context.actor.id, actorName: context.actor.name, detailJson: JSON.stringify({ mutedKind: input.kind }),
+              workspaceId: item.workspaceId,
+              id: randomUUID(),
+              itemId: item.id,
+              at,
+              event: "dismissed",
+              actorId: context.actor.id,
+              actorName: context.actor.name,
+              detailJson: JSON.stringify({ mutedKind: input.kind }),
             });
             await recordMetric(store, dismissed, "dismissed", at, { departmentId });
-            await publishInbox(context, "notifications.attention.updated", userId, { itemId: item.id, state: "dismissed", level: item.level });
-            await publishInbox(context, "notifications.notification.read", userId, { notifications: [item.id], state: "read" });
+            await publishInbox(context, "notifications.attention.updated", userId, {
+              itemId: item.id,
+              state: "dismissed",
+              level: item.level,
+            });
+            await publishInbox(context, "notifications.notification.read", userId, {
+              notifications: [item.id],
+              state: "read",
+            });
           }
         }
         return nextPrefs;
@@ -1654,17 +2143,25 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const at = now();
       if (patch.pausedUntil !== undefined) {
         if (!options.pauses) throw new WorkspaceError("unavailable", "Do not disturb is unavailable.");
-        if (patch.pausedUntil !== null && (!Number.isSafeInteger(patch.pausedUntil) || patch.pausedUntil <= at || patch.pausedUntil > 8.64e15))
+        if (
+          patch.pausedUntil !== null &&
+          (!Number.isSafeInteger(patch.pausedUntil) || patch.pausedUntil <= at || patch.pausedUntil > 8.64e15)
+        )
           throw new WorkspaceError("invalid_input", "Choose a future time.");
       }
       if (typeof patch.delegateUserId === "string") {
-        if (!await isEligibleDelegate(context.workspace, patch.delegateUserId, userId)) {
-          throw new WorkspaceError("invalid_input", "Delegate must be another active non-guest member of this workspace.");
+        if (!(await isEligibleDelegate(context.workspace, patch.delegateUserId, userId))) {
+          throw new WorkspaceError(
+            "invalid_input",
+            "Delegate must be another active non-guest member of this workspace.",
+          );
         }
       }
       const saved = await repository.atomically(async (store) => {
         const cur = await loadPrefs(store, context.workspace, userId);
-        const muted = patch.mutedKinds ? [...new Set(patch.mutedKinds)].sort() : parseJson<string[]>(cur.mutedKindsJson, []);
+        const muted = patch.mutedKinds
+          ? [...new Set(patch.mutedKinds)].sort()
+          : parseJson<string[]>(cur.mutedKindsJson, []);
         const adjustments = parseJson<Record<string, AttentionKindAdjustment>>(cur.kindAdjustmentsJson, {});
         if (patch.mutedKinds) {
           for (const [k, adj] of Object.entries(adjustments)) {
@@ -1677,13 +2174,23 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const next: StoredAttentionPreferences = {
           ...cur,
           ...(patch.allowP0OutsideHours !== undefined ? { allowP0OutsideHours: patch.allowP0OutsideHours } : {}),
-          ...(patch.cardCollapseSeconds !== undefined ? { cardCollapseSeconds: Math.max(5, Math.min(300, Math.round(patch.cardCollapseSeconds))) } : {}),
-          ...(patch.desktopKinds !== undefined ? { desktopKindsJson: JSON.stringify([...new Set(patch.desktopKinds)]) } : {}),
-          ...(patch.digestTimes !== undefined ? { digestTimesJson: JSON.stringify([...new Set(patch.digestTimes)]) } : {}),
+          ...(patch.cardCollapseSeconds !== undefined
+            ? { cardCollapseSeconds: Math.max(5, Math.min(300, Math.round(patch.cardCollapseSeconds))) }
+            : {}),
+          ...(patch.desktopKinds !== undefined
+            ? { desktopKindsJson: JSON.stringify([...new Set(patch.desktopKinds)]) }
+            : {}),
+          ...(patch.digestTimes !== undefined
+            ? { digestTimesJson: JSON.stringify([...new Set(patch.digestTimes)]) }
+            : {}),
           ...(patch.digestMail !== undefined ? { digestMail: patch.digestMail } : {}),
           mutedKindsJson: JSON.stringify(muted),
           kindAdjustmentsJson: JSON.stringify(adjustments),
-          ...(patch.delegateUserId === null ? { delegateUserId: undefined } : patch.delegateUserId !== undefined ? { delegateUserId: patch.delegateUserId } : {}),
+          ...(patch.delegateUserId === null
+            ? { delegateUserId: undefined }
+            : patch.delegateUserId !== undefined
+              ? { delegateUserId: patch.delegateUserId }
+              : {}),
           updatedAt: at,
         };
         if (patch.pausedUntil !== undefined) {
@@ -1705,23 +2212,35 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const recipients = input.recipients?.length ? input.recipients : [caller];
       // Non-admin callers (and delegated apps without administer) may only create attention items for themselves.
       if (recipients.some((r) => r !== caller) && !admin) {
-        throw new WorkspaceError("forbidden", "Only organization administrators may create attention items for other members.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only organization administrators may create attention items for other members.",
+        );
       }
       if (input.kind.startsWith("admin.") && !admin) {
-        throw new WorkspaceError("forbidden", "Only organization administrators may create administrative attention items.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only organization administrators may create administrative attention items.",
+        );
       }
       if (input.onBehalfOfUserId) {
         if (!admin) {
           throw new WorkspaceError("forbidden", "Only organization administrators may set onBehalfOfUserId.");
         }
-        if (!await isActiveNonGuestMember(context.workspace, input.onBehalfOfUserId)) {
-          throw new WorkspaceError("invalid_input", "onBehalfOfUserId must be an active non-guest member of this workspace.");
+        if (!(await isActiveNonGuestMember(context.workspace, input.onBehalfOfUserId))) {
+          throw new WorkspaceError(
+            "invalid_input",
+            "onBehalfOfUserId must be an active non-guest member of this workspace.",
+          );
         }
       }
       if (input.delegateUserId) {
         for (const recipient of recipients) {
-          if (!await isEligibleDelegate(context.workspace, input.delegateUserId, recipient, caller)) {
-            throw new WorkspaceError("invalid_input", "delegateUserId must be another active non-guest member of this workspace.");
+          if (!(await isEligibleDelegate(context.workspace, input.delegateUserId, recipient, caller))) {
+            throw new WorkspaceError(
+              "invalid_input",
+              "delegateUserId must be another active non-guest member of this workspace.",
+            );
           }
         }
       }
@@ -1729,7 +2248,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         for (const action of input.actions) {
           if (action.capability !== "notifications.attention.act") {
             if (!admin) {
-              throw new WorkspaceError("forbidden", "Only organization administrators or workspace services may attach executable capability actions.");
+              throw new WorkspaceError(
+                "forbidden",
+                "Only organization administrators or workspace services may attach executable capability actions.",
+              );
             }
             if (!isDeclaredExecutableAction(input.kind, action.capability)) {
               throw new WorkspaceError("forbidden", "Action capability is not declared for this attention kind.");
@@ -1747,7 +2269,11 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         safeEvidence = input.evidence.map((ev) => {
           if (ev.link !== undefined) {
             const cleaned = safeAttentionHref(ev.link);
-            if (!cleaned) throw new WorkspaceError("invalid_input", "Evidence link must be a relative path, hash route, or http(s) URL.");
+            if (!cleaned)
+              throw new WorkspaceError(
+                "invalid_input",
+                "Evidence link must be a relative path, hash route, or http(s) URL.",
+              );
             return { ...ev, link: cleaned };
           }
           return ev;
@@ -1757,7 +2283,11 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       if (input.secondLevelLinks) {
         safeSecondLevelLinks = input.secondLevelLinks.map((lnk) => {
           const cleaned = safeAttentionHref(lnk.href);
-          if (!cleaned) throw new WorkspaceError("invalid_input", "Second-level link href must be a relative path, hash route, or http(s) URL.");
+          if (!cleaned)
+            throw new WorkspaceError(
+              "invalid_input",
+              "Second-level link href must be a relative path, hash route, or http(s) URL.",
+            );
           return { ...lnk, href: cleaned };
         });
       }
@@ -1815,7 +2345,11 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const isEmergencyStopped = async (ws: string): Promise<boolean> => {
         const cached = stopCache.get(ws);
         if (cached !== undefined) return cached;
-        const active = await options.emergencyStop?.()?.isActive(ws).catch(() => false) ?? false;
+        const active =
+          (await options
+            .emergencyStop?.()
+            ?.isActive(ws)
+            .catch(() => false)) ?? false;
         stopCache.set(ws, active);
         return active;
       };
@@ -1833,11 +2367,19 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
             const exp: StoredAttentionItem = { ...current, state: "expired", updatedAt: at };
             await store.putAttentionItem(exp);
             await store.addAttentionHistory({
-              workspaceId: item.workspaceId, id: randomUUID(), itemId: item.id, at, event: "expired",
+              workspaceId: item.workspaceId,
+              id: randomUUID(),
+              itemId: item.id,
+              at,
+              event: "expired",
             });
             await adjustKindReaction(store, item.workspaceId, item.userId, item.kind, "ignore", at);
             await recordMetric(store, exp, "expired", at, { departmentId: itemDeptId });
-            await publishInbox(ctx, "notifications.attention.updated", item.userId, { itemId: item.id, state: "expired", level: item.level });
+            await publishInbox(ctx, "notifications.attention.updated", item.userId, {
+              itemId: item.id,
+              state: "expired",
+              level: item.level,
+            });
             return true;
           });
           if (claimed) expired += 1;
@@ -1848,13 +2390,27 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         if (item.state === "snoozed" && item.snoozeUntil !== undefined && item.snoozeUntil <= at) {
           const claimed = await repository.atomically(async (store) => {
             const current = await store.getAttentionItem(item.workspaceId, item.id);
-            if (!current || current.state !== "snoozed" || current.snoozeUntil === undefined || current.snoozeUntil > at) return false;
+            if (
+              !current ||
+              current.state !== "snoozed" ||
+              current.snoozeUntil === undefined ||
+              current.snoozeUntil > at
+            )
+              return false;
             const woken: StoredAttentionItem = { ...current, state: "new", snoozeUntil: undefined, updatedAt: at };
             await store.putAttentionItem(woken);
             await store.addAttentionHistory({
-              workspaceId: item.workspaceId, id: randomUUID(), itemId: item.id, at, event: "snooze_ended",
+              workspaceId: item.workspaceId,
+              id: randomUUID(),
+              itemId: item.id,
+              at,
+              event: "snooze_ended",
             });
-            await publishInbox(ctx, "notifications.attention.updated", item.userId, { itemId: item.id, state: "new", level: item.level });
+            await publishInbox(ctx, "notifications.attention.updated", item.userId, {
+              itemId: item.id,
+              state: "new",
+              level: item.level,
+            });
             return true;
           });
           if (claimed) wokenFromSnooze += 1;
@@ -1867,11 +2423,14 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         if (item.level !== "P0" || !isAttentionTodo(item.state) || item.onBehalfOfUserId) continue;
         if (await isEmergencyStopped(item.workspaceId)) continue;
         const kindOverrides = parseAttentionKindOverrides(
-          await configuration.value<string[]>(KIND_OVERRIDES_SETTING, placesOf(item.workspaceId)).catch(() => undefined),
+          await configuration
+            .value<string[]>(KIND_OVERRIDES_SETTING, placesOf(item.workspaceId))
+            .catch(() => undefined),
         );
-        const periodMinutes = kindOverrides.get(item.kind)?.escalationMinutes
-          ?? await configuration.value<number>(P0_ESCALATION_MINUTES_SETTING, placesOf(item.workspaceId))
-          ?? DEFAULT_P0_ESCALATION_MINUTES;
+        const periodMinutes =
+          kindOverrides.get(item.kind)?.escalationMinutes ??
+          (await configuration.value<number>(P0_ESCALATION_MINUTES_SETTING, placesOf(item.workspaceId))) ??
+          DEFAULT_P0_ESCALATION_MINUTES;
         const periodMs = Math.max(1, periodMinutes) * 60_000;
         const prefs = await loadPrefs(repository, item.workspaceId, item.userId);
         const avail = await availabilityOf(item.workspaceId, item.userId, at);
@@ -1882,11 +2441,17 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         if (item.escalatedCount === 0 && at - item.createdAt >= periodMs) {
           const claimed = await repository.atomically(async (store) => {
             const current = await store.getAttentionItem(item.workspaceId, item.id);
-            if (!current || current.escalatedCount !== 0 || !isAttentionTodo(current.state) || current.onBehalfOfUserId) return false;
+            if (!current || current.escalatedCount !== 0 || !isAttentionTodo(current.state) || current.onBehalfOfUserId)
+              return false;
             const next: StoredAttentionItem = { ...current, escalatedCount: 1, lastEscalatedAt: at, updatedAt: at };
             await store.putAttentionItem(next);
             await store.addAttentionHistory({
-              workspaceId: item.workspaceId, id: randomUUID(), itemId: item.id, at, event: "escalated_push", via: "push",
+              workspaceId: item.workspaceId,
+              id: randomUUID(),
+              itemId: item.id,
+              at,
+              event: "escalated_push",
+              via: "push",
               detailJson: JSON.stringify({ periodMinutes }),
             });
             await recordMetric(store, next, "escalated", at, { departmentId: itemDeptId });
@@ -1895,25 +2460,43 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
               idempotencyKey: `${PUSH_SEND}:escalate:${item.id}:1`,
             });
             await publishInbox(ctx, "notifications.attention.escalated", item.userId, {
-              itemId: item.id, step: "phone_repush", escalatedCount: 1,
+              itemId: item.id,
+              step: "phone_repush",
+              escalatedCount: 1,
             });
             await publishInbox(ctx, "notifications.attention.updated", item.userId, {
-              itemId: item.id, state: next.state, level: next.level,
+              itemId: item.id,
+              state: next.state,
+              level: next.level,
             });
             return true;
           });
           if (claimed) repushed += 1;
-        } else if (item.escalatedCount === 1 && item.lastEscalatedAt !== undefined && at - item.lastEscalatedAt >= periodMs) {
-          let delegateId = await resolveDelegateFor(repository, item.workspaceId, item.userId, at, item.delegateUserId, notif?.actor?.id);
+        } else if (
+          item.escalatedCount === 1 &&
+          item.lastEscalatedAt !== undefined &&
+          at - item.lastEscalatedAt >= periodMs
+        ) {
+          let delegateId = await resolveDelegateFor(
+            repository,
+            item.workspaceId,
+            item.userId,
+            at,
+            item.delegateUserId,
+            notif?.actor?.id,
+          );
           // Fallback to next holder ONLY for system-originated incident/approval notifications (never user-created custom items!).
           // For admin.* incidents, consult ADMIN_PRIVILEGES.whoCan(workspace, requiredPrivilege) first per Part K.6 / O.6.
-          const isSystemOriginated = Boolean(notif && !notif.actor && notif.title.id !== "notifications.attention.custom");
+          const isSystemOriginated = Boolean(
+            notif && !notif.actor && notif.title.id !== "notifications.attention.custom",
+          );
           if (!delegateId && isSystemOriginated && item.kind.startsWith("admin.")) {
             const adminPrivs = options.adminPrivileges?.();
             if (adminPrivs) {
-              const requiredPrivilege = typeof notif?.body?.params?.privilege === "string" && notif.body.params.privilege.trim()
-                ? notif.body.params.privilege.trim()
-                : "admin.incidents.manage";
+              const requiredPrivilege =
+                typeof notif?.body?.params?.privilege === "string" && notif.body.params.privilege.trim()
+                  ? notif.body.params.privilege.trim()
+                  : "admin.incidents.manage";
               const who = await adminPrivs.whoCan(item.workspaceId, requiredPrivilege).catch(() => undefined);
               for (const holder of who?.holders ?? []) {
                 if (holder.scopeKind !== "organization") continue;
@@ -1924,8 +2507,12 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
               }
             }
           }
-          if (!delegateId && isSystemOriginated && (item.kind.startsWith("admin.") || item.kind.startsWith("approvals."))) {
-            const admins = await options.memberships?.administrators?.(item.workspaceId).catch(() => []) ?? [];
+          if (
+            !delegateId &&
+            isSystemOriginated &&
+            (item.kind.startsWith("admin.") || item.kind.startsWith("approvals."))
+          ) {
+            const admins = (await options.memberships?.administrators?.(item.workspaceId).catch(() => [])) ?? [];
             for (const candidate of admins) {
               if (await isEligibleDelegate(item.workspaceId, candidate, item.userId, notif?.actor?.id)) {
                 delegateId = candidate;
@@ -1938,19 +2525,35 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           const trustedActions = verifiedActionsForPropagation(item);
           const claimed = await repository.atomically(async (store) => {
             const current = await store.getAttentionItem(item.workspaceId, item.id);
-            if (!current || current.escalatedCount !== 1 || !isAttentionTodo(current.state) || current.onBehalfOfUserId) return false;
-            const next: StoredAttentionItem = { ...current, escalatedCount: 2, lastEscalatedAt: at, delegateUserId: delegateId, updatedAt: at };
+            if (!current || current.escalatedCount !== 1 || !isAttentionTodo(current.state) || current.onBehalfOfUserId)
+              return false;
+            const next: StoredAttentionItem = {
+              ...current,
+              escalatedCount: 2,
+              lastEscalatedAt: at,
+              delegateUserId: delegateId,
+              updatedAt: at,
+            };
             await store.putAttentionItem(next);
             await store.addAttentionHistory({
-              workspaceId: item.workspaceId, id: randomUUID(), itemId: item.id, at, event: "escalated_delegate",
+              workspaceId: item.workspaceId,
+              id: randomUUID(),
+              itemId: item.id,
+              at,
+              event: "escalated_delegate",
               detailJson: JSON.stringify({ delegateUserId: delegateId, periodMinutes }),
             });
             await recordMetric(store, next, "escalated", at, { departmentId: itemDeptId });
             await publishInbox(ctx, "notifications.attention.escalated", item.userId, {
-              itemId: item.id, step: "delegate", escalatedCount: 2, delegateUserId: delegateId,
+              itemId: item.id,
+              step: "delegate",
+              escalatedCount: 2,
+              delegateUserId: delegateId,
             });
             await publishInbox(ctx, "notifications.attention.updated", item.userId, {
-              itemId: item.id, state: next.state, level: next.level,
+              itemId: item.id,
+              state: next.state,
+              level: next.level,
             });
             return true;
           });
@@ -1963,7 +2566,10 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
             app: item.app,
             category: notif?.category ?? "request",
             key: `escalate:${item.id}:delegate:${delegateId}`,
-            title: notif?.title ?? { id: "notifications.attention.custom", params: { text: item.accountText ?? item.kind } },
+            title: notif?.title ?? {
+              id: "notifications.attention.custom",
+              params: { text: item.accountText ?? item.kind },
+            },
             ...(notif?.body ? { body: notif.body } : {}),
             ...(notif?.link ? { link: notif.link } : {}),
             ...(notif?.resource ? { resource: notif.resource } : {}),
@@ -1977,7 +2583,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
               ...wordsOf(item, trustedActions),
               evidence: parseJson<AttentionEvidence[]>(item.evidenceJson, []),
               canUndo: item.canUndo,
-              ...(item.provenanceJson ? { provenance: parseJson<PendingChangeProvenance | undefined>(item.provenanceJson, undefined) } : {}),
+              ...(item.provenanceJson
+                ? { provenance: parseJson<PendingChangeProvenance | undefined>(item.provenanceJson, undefined) }
+                : {}),
               ...(item.deadlineAt !== undefined ? { deadlineAt: item.deadlineAt } : {}),
               onBehalfOfUserId: item.userId,
             },
@@ -2005,7 +2613,11 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const isStopped = async (ws: string): Promise<boolean> => {
         const cached = stopCache.get(ws);
         if (cached !== undefined) return cached;
-        const active = await options.emergencyStop?.()?.isActive(ws).catch(() => false) ?? false;
+        const active =
+          (await options
+            .emergencyStop?.()
+            ?.isActive(ws)
+            .catch(() => false)) ?? false;
         stopCache.set(ws, active);
         return active;
       };
@@ -2024,10 +2636,13 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
           // 5-minute window paired with per-(user, localDate, slot) idempotency key ensures resilience against timer jitter without duplicates.
           if (nowMins < slotMins || nowMins >= slotMins + 5) continue;
           const slotKey = `digest:${userId}:${localDate}:${slot}`;
-          const res = await this.buildDigest({
-            ...systemContext(workspaceId),
-            actor: { id: userId, name: userId, kind: "person" },
-          }, slotKey);
+          const res = await this.buildDigest(
+            {
+              ...systemContext(workspaceId),
+              actor: { id: userId, name: userId, kind: "person" },
+            },
+            slotKey,
+          );
           if (res.digestId && res.itemCount > 0) {
             created += 1;
             itemsDigested += res.itemCount;
@@ -2049,28 +2664,38 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const summaryLines = hydrated.slice(0, 10).map((item) => `[${item.level}] ${item.title}`);
       // The timer that builds most digests calls without a reader's language.
       const t = await messages({
-        localization: context.localization ?? await options.localization?.resolve({ workspace: context.workspace, user: userId }).catch(() => undefined),
+        localization:
+          context.localization ??
+          (await options.localization?.resolve({ workspace: context.workspace, user: userId }).catch(() => undefined)),
       });
 
-      const { told, ids } = await options.notifySystem(context, {
-        recipients: [userId],
-        includeActor: true,
-        app: "notifications",
-        category: "digest",
-        key: slotKey ?? `digest:${userId}:${at}`,
-        title: { id: "notifications.digest.title", params: { count: candidates.length } },
-        body: { id: "notifications.digest.body", params: { summary: summaryLines.join(" · ") } },
-        link: "/#/notifications",
-        ...(prefs.digestMail ? { mail: {} } : {}),
-        attention: {
-          kind: "notifications.digest",
-          level: "P3",
-          decision: false,
-          account: t("notifications.digest.account", { count: candidates.length }),
-          evidence: hydrated.map((item) => ({ label: item.title, ...(item.link ? { link: item.link } : {}), status: "ok" as const })),
-          canUndo: false,
+      const { told, ids } = await options.notifySystem(
+        context,
+        {
+          recipients: [userId],
+          includeActor: true,
+          app: "notifications",
+          category: "digest",
+          key: slotKey ?? `digest:${userId}:${at}`,
+          title: { id: "notifications.digest.title", params: { count: candidates.length } },
+          body: { id: "notifications.digest.body", params: { summary: summaryLines.join(" · ") } },
+          link: "/#/notifications",
+          ...(prefs.digestMail ? { mail: {} } : {}),
+          attention: {
+            kind: "notifications.digest",
+            level: "P3",
+            decision: false,
+            account: t("notifications.digest.account", { count: candidates.length }),
+            evidence: hydrated.map((item) => ({
+              label: item.title,
+              ...(item.link ? { link: item.link } : {}),
+              status: "ok" as const,
+            })),
+            canUndo: false,
+          },
         },
-      }, { push: false });
+        { push: false },
+      );
 
       if (told.length === 0 || !ids[0]) {
         return { itemCount: 0, mailed: false };
@@ -2080,19 +2705,28 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         for (const item of candidates) {
           await store.putAttentionItem({ ...item, digestedAt: at, updatedAt: at });
           await store.addAttentionHistory({
-            workspaceId: item.workspaceId, id: randomUUID(), itemId: item.id, at, event: "digested",
+            workspaceId: item.workspaceId,
+            id: randomUUID(),
+            itemId: item.id,
+            at,
+            event: "digested",
             detailJson: JSON.stringify({ digestId: ids[0] }),
           });
         }
         await publishInbox(context, "notifications.attention.digest.created", userId, {
-          digestId: ids[0], itemCount: candidates.length, mailed: prefs.digestMail,
+          digestId: ids[0],
+          itemCount: candidates.length,
+          mailed: prefs.digestMail,
         });
       });
 
       if (prefs.digestMail) {
-        await tasks.enqueue(MAIL_SEND, { notification: ids[0] }, systemContext(context.workspace, context), {
-          priority: "batch", idempotencyKey: `${MAIL_SEND}:digest:${ids[0]}`,
-        }).catch(() => undefined);
+        await tasks
+          .enqueue(MAIL_SEND, { notification: ids[0] }, systemContext(context.workspace, context), {
+            priority: "batch",
+            idempotencyKey: `${MAIL_SEND}:digest:${ids[0]}`,
+          })
+          .catch(() => undefined);
       }
 
       return { digestId: ids[0], itemCount: candidates.length, mailed: prefs.digestMail };
@@ -2101,17 +2735,22 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
     async metrics(context, input) {
       await requireAdmin(context);
       const to = input.to ?? now();
-      const from = input.from ?? (to - 30 * DAY_MS);
+      const from = input.from ?? to - 30 * DAY_MS;
       const minGroupSize = await getMinimumGroupSize(options.minimumGroupSize?.(), context.workspace);
       const eventsList = await repository.listAttentionMetricEvents(context.workspace, {
-        from, to, ...(input.departmentId ? { departmentId: input.departmentId } : {}), ...(input.kind ? { kind: input.kind } : {}),
+        from,
+        to,
+        ...(input.departmentId ? { departmentId: input.departmentId } : {}),
+        ...(input.kind ? { kind: input.kind } : {}),
       });
 
       const deptNames = new Map<string, string>();
       if (options.memberships?.listDepartments) {
         try {
           for (const d of await options.memberships.listDepartments(context.workspace)) deptNames.set(d.id, d.name);
-        } catch (err) { log(err); }
+        } catch (err) {
+          log(err);
+        }
       }
 
       // Group strictly by (departmentId, kind) — NEVER per-person (L.6 + S.1)!
@@ -2145,7 +2784,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const headcount = distinctUsers.size;
         const created = bucket.events.filter((e) => e.eventType === "created");
         const decided = bucket.events.filter((e) => e.eventType === "decided");
-        const ignoredOrSnoozed = bucket.events.filter((e) => e.eventType === "snoozed" || e.eventType === "dismissed" || e.eventType === "expired");
+        const ignoredOrSnoozed = bucket.events.filter(
+          (e) => e.eventType === "snoozed" || e.eventType === "dismissed" || e.eventType === "expired",
+        );
         const escalated = bucket.events.filter((e) => e.eventType === "escalated");
         const p0Created = created.filter((e) => e.level === "P0");
 
@@ -2159,13 +2800,19 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         const openedBeforeDecideShare = decided.length
           ? Number((decided.filter((e) => e.openedBeforeDecide).length / decided.length).toFixed(4))
           : 0;
-        const totalOutcomes = Math.max(1, created.length || (decided.length + ignoredOrSnoozed.length));
+        const totalOutcomes = Math.max(1, created.length || decided.length + ignoredOrSnoozed.length);
         const ignoredSnoozedExpiredShare = Number(Math.min(1, ignoredOrSnoozed.length / totalOutcomes).toFixed(4));
         const p0PerPersonPerDay = headcount > 0 ? Number((p0Created.length / (headcount * daySpan)).toFixed(4)) : 0;
-        const escalationRate = p0Created.length > 0 ? Number(Math.min(1, escalated.length / p0Created.length).toFixed(4)) : 0;
+        const escalationRate =
+          p0Created.length > 0 ? Number(Math.min(1, escalated.length / p0Created.length).toFixed(4)) : 0;
 
         rawGroups.push({
-          ...(bucket.departmentId ? { departmentId: bucket.departmentId, departmentName: deptNames.get(bucket.departmentId) ?? bucket.departmentId } : {}),
+          ...(bucket.departmentId
+            ? {
+                departmentId: bucket.departmentId,
+                departmentName: deptNames.get(bucket.departmentId) ?? bucket.departmentId,
+              }
+            : {}),
           ...(bucket.kind ? { kind: bucket.kind } : {}),
           userIds: distinctUsers,
           headcount,
@@ -2215,7 +2862,8 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const from = Math.min(input.from, to);
       const minGroupSize = await getMinimumGroupSize(options.minimumGroupSize?.(), input.workspace);
       const rawEvents = await repository.listAttentionMetricEvents(input.workspace, { from, to });
-      const deptFilter = input.departmentIds && input.departmentIds.length > 0 ? new Set(input.departmentIds) : undefined;
+      const deptFilter =
+        input.departmentIds && input.departmentIds.length > 0 ? new Set(input.departmentIds) : undefined;
       const scoped = deptFilter
         ? rawEvents.filter((ev) => ev.departmentId !== undefined && deptFilter.has(ev.departmentId))
         : rawEvents;
@@ -2226,7 +2874,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const daySpan = Math.max(1, (to - from) / DAY_MS);
       const created = scoped.filter((ev) => ev.eventType === "created");
       const decided = scoped.filter((ev) => ev.eventType === "decided");
-      const ignoredOrSnoozed = scoped.filter((ev) => ev.eventType === "snoozed" || ev.eventType === "dismissed" || ev.eventType === "expired");
+      const ignoredOrSnoozed = scoped.filter(
+        (ev) => ev.eventType === "snoozed" || ev.eventType === "dismissed" || ev.eventType === "expired",
+      );
       const escalated = scoped.filter((ev) => ev.eventType === "escalated");
       const p0Created = created.filter((ev) => ev.level === "P0");
       const decisionTimes = decided.map((ev) => ev.timeToDecisionMs).filter((t): t is number => typeof t === "number");
@@ -2239,10 +2889,9 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
       const detailOpenRate = decided.length
         ? Number((decided.filter((ev) => ev.openedBeforeDecide).length / decided.length).toFixed(4))
         : null;
-      const escalationRate = p0Created.length > 0
-        ? Number(Math.min(1, escalated.length / p0Created.length).toFixed(4))
-        : 0;
-      const totalOutcomes = Math.max(1, created.length || (decided.length + ignoredOrSnoozed.length));
+      const escalationRate =
+        p0Created.length > 0 ? Number(Math.min(1, escalated.length / p0Created.length).toFixed(4)) : 0;
+      const totalOutcomes = Math.max(1, created.length || decided.length + ignoredOrSnoozed.length);
       return {
         p0PerPersonPerDay: Number((p0Created.length / (distinctUsers.size * daySpan)).toFixed(4)),
         discardRate: Number(Math.min(1, ignoredOrSnoozed.length / totalOutcomes).toFixed(4)),
@@ -2298,16 +2947,45 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
 
 /* ---- Attention capabilities (HTTP, MCP, CLI, and Flows) ---- */
 
-const all = { version: 1, module: "notifications", channels: ["http", "mcp", "cli", "automation"], execution: "inline" } as const;
-const query = { ...all, kind: "query", effect: "none", idempotent: true, openWorld: false, requires: { scopes: ["read"] } } as const;
-const command = { ...all, kind: "command", effect: "write", openWorld: false, requires: { scopes: ["write"] } } as const;
+const all = {
+  version: 1,
+  module: "notifications",
+  channels: ["http", "mcp", "cli", "automation"],
+  execution: "inline",
+} as const;
+const query = {
+  ...all,
+  kind: "query",
+  effect: "none",
+  idempotent: true,
+  openWorld: false,
+  requires: { scopes: ["read"] },
+} as const;
+const command = {
+  ...all,
+  kind: "command",
+  effect: "write",
+  openWorld: false,
+  requires: { scopes: ["write"] },
+} as const;
 const obj = (properties: Record<string, JsonSchema>, required: string[] = []): JsonSchema & { type: "object" } => ({
-  type: "object", additionalProperties: false, required, properties,
+  type: "object",
+  additionalProperties: false,
+  required,
+  properties,
 });
 
 const preferencesSchema: JsonSchema = {
   type: "object",
-  required: ["allowP0OutsideHours", "cardCollapseSeconds", "desktopKinds", "digestTimes", "digestMail", "mutedKinds", "kindAdjustments"],
+  required: [
+    "allowP0OutsideHours",
+    "cardCollapseSeconds",
+    "desktopKinds",
+    "digestTimes",
+    "digestMail",
+    "mutedKinds",
+    "kindAdjustments",
+  ],
   properties: {
     pauseMinutes: { type: "array", items: { type: "integer" } },
     pausedUntil: { type: "number" },
@@ -2342,198 +3020,302 @@ const p0CapAlertSchema: JsonSchema = {
 };
 
 export function attentionCapabilities(engine: AttentionEngine): Capability[] {
-  const define = <Input>(definition: CapabilityDefinition, run: Capability<Input>["run"]): Capability => ({ definition, run }) as Capability;
+  const define = <Input>(definition: CapabilityDefinition, run: Capability<Input>["run"]): Capability =>
+    ({ definition, run }) as Capability;
   return [
-    define<Parameters<AttentionEngine["list"]>[1]>({
-      ...query,
-      id: "notifications.attention.list",
-      acts: [{ act: "read", resource: "notifications.attention" }],
-      description: "Lists the caller's attention items newest first. To do includes only pending decisions and tasks, ordered by priority (P0 to P3) then newest first. Supports status, kind and level filters.",
-      input: obj({
-        status: { type: "string", enum: ["todo", "done", "all", "unread", "dismissed"], description: "All (default), unread, to-do and done omit dismissed items. Use dismissed to list them separately." },
-        kind: { type: "string", description: "Filter by declared attention kind id." },
-        level: { type: "string", enum: [...attentionLevels], description: "Filter by priority level P0 through P3." },
-        limit: { type: "integer", minimum: 1, maximum: 100, description: "Page size (default 30)." },
-        before: { type: "string", description: "Cursor item id returned as next from a previous call." },
-      }),
-      output: {
-        type: "object",
-        required: ["items", "unread"],
-        properties: {
-          items: { type: "array", items: attentionItemViewSchema },
-          unread: { type: "integer" },
-          next: { type: "string" },
+    define<Parameters<AttentionEngine["list"]>[1]>(
+      {
+        ...query,
+        id: "notifications.attention.list",
+        acts: [{ act: "read", resource: "notifications.attention" }],
+        description:
+          "Lists the caller's attention items newest first. To do includes only pending decisions and tasks, ordered by priority (P0 to P3) then newest first. Supports status, kind and level filters.",
+        input: obj({
+          status: {
+            type: "string",
+            enum: ["todo", "done", "all", "unread", "dismissed"],
+            description:
+              "All (default), unread, to-do and done omit dismissed items. Use dismissed to list them separately.",
+          },
+          kind: { type: "string", description: "Filter by declared attention kind id." },
+          level: { type: "string", enum: [...attentionLevels], description: "Filter by priority level P0 through P3." },
+          limit: { type: "integer", minimum: 1, maximum: 100, description: "Page size (default 30)." },
+          before: { type: "string", description: "Cursor item id returned as next from a previous call." },
+        }),
+        output: {
+          type: "object",
+          required: ["items", "unread"],
+          properties: {
+            items: { type: "array", items: attentionItemViewSchema },
+            unread: { type: "integer" },
+            next: { type: "string" },
+          },
         },
       },
-    }, (input, ctx) => engine.list(ctx, input)),
+      (input, ctx) => engine.list(ctx, input),
+    ),
 
-    define({
-      ...query,
-      id: "notifications.attention.summary",
-      acts: [{ act: "read", resource: "notifications.attention" }],
-      description: "Counts the caller's own notifications of today in their time zone: how many arrived by hour and by app, how many interrupted them (shown as a card or pushed to a phone) and how many only went to the list. Suggests at most one kind that interrupts often and is mostly left alone, which notifications.attention.mutekind sends to the list only.",
-      input: obj({}),
-      output: attentionDaySummarySchema,
-    }, (_input, ctx) => engine.summary(ctx)),
+    define(
+      {
+        ...query,
+        id: "notifications.attention.summary",
+        acts: [{ act: "read", resource: "notifications.attention" }],
+        description:
+          "Counts the caller's own notifications of today in their time zone: how many arrived by hour and by app, how many interrupted them (shown as a card or pushed to a phone) and how many only went to the list. Suggests at most one kind that interrupts often and is mostly left alone, which notifications.attention.mutekind sends to the list only.",
+        input: obj({}),
+        output: attentionDaySummarySchema,
+      },
+      (_input, ctx) => engine.summary(ctx),
+    ),
 
-    define<{ id: string }>({
-      ...query,
-      id: "notifications.attention.get",
-      acts: [{ act: "read", resource: "notifications.attention" }],
-      description: "Reads one full attention item with its computed facts, evidence, effect, provenance, actions, second-level links, and immutable item history for the shared Detail Panel.",
-      input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
-      output: {
-        type: "object",
-        required: ["item", "history"],
-        properties: {
-          item: attentionItemViewSchema,
-          history: { type: "array", items: attentionHistoryEntrySchema },
+    define<{ id: string }>(
+      {
+        ...query,
+        id: "notifications.attention.get",
+        acts: [{ act: "read", resource: "notifications.attention" }],
+        description:
+          "Reads one full attention item with its computed facts, evidence, effect, provenance, actions, second-level links, and immutable item history for the shared Detail Panel.",
+        input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
+        output: {
+          type: "object",
+          required: ["item", "history"],
+          properties: {
+            item: attentionItemViewSchema,
+            history: { type: "array", items: attentionHistoryEntrySchema },
+          },
         },
       },
-    }, (input, ctx) => engine.get(ctx, input.id)),
+      (input, ctx) => engine.get(ctx, input.id),
+    ),
 
-    define<{ resume?: AttentionResumeWindow }>({
-      ...query,
-      id: "notifications.attention.nextcard",
-      acts: [{ act: "read", resource: "notifications.attention" }],
-      description: "Returns one eligible card after Do not disturb, calendar availability and priority checks. Optional resume timing defers earlier cards while leaving new, urgent and due items eligible.",
-      input: obj({
-        resume: obj({
-          resumedAt: { type: "integer", description: "Server evaluation time at the first card after a pause." },
-          lastId: { type: "string", description: "Last card shown in this session." },
-          nextAt: { type: "integer", description: "Time when another ordinary item from the backlog can appear." },
-        }, ["resumedAt", "lastId", "nextAt"]),
-      }),
-      output: {
-        type: "object",
-        required: ["busy", "waitingCount", "p0DailyUsed", "p0DailyCap", "p0CapBreached", "cardCollapseSeconds"],
-        properties: {
-          item: attentionItemViewSchema,
-          evaluatedAt: { type: "integer" },
-          cardsOff: { type: "boolean", description: "True when the organization turned cards off: nothing is shown as one." },
-          pausedUntil: { type: "number" },
-          focusUntil: { type: "number" },
-          busy: { type: "boolean" },
-          busyReason: { type: "string", enum: [...attentionBusyReasons] },
-          waitingCount: { type: "integer" },
-          p0DailyUsed: { type: "integer" },
-          p0DailyCap: { type: "integer" },
-          p0CapBreached: { type: "boolean" },
-          cardCollapseSeconds: { type: "integer" },
+    define<{ resume?: AttentionResumeWindow }>(
+      {
+        ...query,
+        id: "notifications.attention.nextcard",
+        acts: [{ act: "read", resource: "notifications.attention" }],
+        description:
+          "Returns one eligible card after Do not disturb, calendar availability and priority checks. Optional resume timing defers earlier cards while leaving new, urgent and due items eligible.",
+        input: obj({
+          resume: obj(
+            {
+              resumedAt: { type: "integer", description: "Server evaluation time at the first card after a pause." },
+              lastId: { type: "string", description: "Last card shown in this session." },
+              nextAt: { type: "integer", description: "Time when another ordinary item from the backlog can appear." },
+            },
+            ["resumedAt", "lastId", "nextAt"],
+          ),
+        }),
+        output: {
+          type: "object",
+          required: ["busy", "waitingCount", "p0DailyUsed", "p0DailyCap", "p0CapBreached", "cardCollapseSeconds"],
+          properties: {
+            item: attentionItemViewSchema,
+            evaluatedAt: { type: "integer" },
+            cardsOff: {
+              type: "boolean",
+              description: "True when the organization turned cards off: nothing is shown as one.",
+            },
+            pausedUntil: { type: "number" },
+            focusUntil: { type: "number" },
+            busy: { type: "boolean" },
+            busyReason: { type: "string", enum: [...attentionBusyReasons] },
+            waitingCount: { type: "integer" },
+            p0DailyUsed: { type: "integer" },
+            p0DailyCap: { type: "integer" },
+            p0CapBreached: { type: "boolean" },
+            cardCollapseSeconds: { type: "integer" },
+          },
         },
       },
-    }, (input, ctx) => engine.nextCard(ctx, input.resume)),
+      (input, ctx) => engine.nextCard(ctx, input.resume),
+    ),
 
-    define<{ id: string }>({
-      ...command,
-      id: "notifications.attention.present",
-      idempotent: true,
-      acts: [{ act: "edit", resource: "notifications.attention" }],
-      description: "Marks an attention item as currently presented on the bottom-right single card so pacing knows a card is active and records the presentation timestamp in item history.",
-      input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
-      output: attentionItemViewSchema,
-    }, (input, ctx) => engine.present(ctx, input.id)),
+    define<{ id: string }>(
+      {
+        ...command,
+        id: "notifications.attention.present",
+        idempotent: true,
+        acts: [{ act: "edit", resource: "notifications.attention" }],
+        description:
+          "Marks an attention item as currently presented on the bottom-right single card so pacing knows a card is active and records the presentation timestamp in item history.",
+        input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
+        output: attentionItemViewSchema,
+      },
+      (input, ctx) => engine.present(ctx, input.id),
+    ),
 
-    define<{ id: string; unshown?: boolean }>({
-      ...command,
-      id: "notifications.attention.collapse",
-      idempotent: true,
-      acts: [{ act: "edit", resource: "notifications.attention" }],
-      description: "Collapses an untouched P1 or P2 attention card back into the Bell without marking it seen after the collapse timeout; refuses P0 items which stay until handled.",
-      input: obj({
-        id: { type: "string", minLength: 1, description: "Attention item id." },
-        unshown: { type: "boolean", description: "The app suppressed a redundant card. Do not treat this as negative reader feedback." },
-      }, ["id"]),
-      output: attentionItemViewSchema,
-    }, (input, ctx) => engine.collapse(ctx, input.id, input.unshown)),
+    define<{ id: string; unshown?: boolean }>(
+      {
+        ...command,
+        id: "notifications.attention.collapse",
+        idempotent: true,
+        acts: [{ act: "edit", resource: "notifications.attention" }],
+        description:
+          "Collapses an untouched P1 or P2 attention card back into the Bell without marking it seen after the collapse timeout; refuses P0 items which stay until handled.",
+        input: obj(
+          {
+            id: { type: "string", minLength: 1, description: "Attention item id." },
+            unshown: {
+              type: "boolean",
+              description: "The app suppressed a redundant card. Do not treat this as negative reader feedback.",
+            },
+          },
+          ["id"],
+        ),
+        output: attentionItemViewSchema,
+      },
+      (input, ctx) => engine.collapse(ctx, input.id, input.unshown),
+    ),
 
-    define<{ id: string }>({
-      ...command,
-      id: "notifications.attention.open",
-      idempotent: true,
-      acts: [{ act: "edit", resource: "notifications.attention" }],
-      description: "Records that the caller opened the shared Detail Panel for an attention item, transitioning it to seen and unlocking any high-impact detail-review confirmation gate.",
-      input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
-      output: attentionItemViewSchema,
-    }, (input, ctx) => engine.open(ctx, input.id)),
+    define<{ id: string }>(
+      {
+        ...command,
+        id: "notifications.attention.open",
+        idempotent: true,
+        acts: [{ act: "edit", resource: "notifications.attention" }],
+        description:
+          "Records that the caller opened the shared Detail Panel for an attention item, transitioning it to seen and unlocking any high-impact detail-review confirmation gate.",
+        input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
+        output: attentionItemViewSchema,
+      },
+      (input, ctx) => engine.open(ctx, input.id),
+    ),
 
-    define<{ id: string; actionId: string; via: AttentionDecidedVia; note?: string; delegateUserId?: string }>({
-      ...command,
-      id: "notifications.attention.act",
-      idempotent: false,
-      acts: [{ act: "respond", resource: "notifications.attention" }],
-      description: "Executes an action on an attention item (confirm, approve, decline, discard, ask_changes, hand_over, or declared capability action), enforces the detail-review gate on card actions, syncs Bell/Card/Panel live, and records decision metrics.",
-      input: obj({
-        id: { type: "string", minLength: 1, description: "Attention item id." },
-        actionId: { type: "string", minLength: 1, maxLength: 64, description: "Action id from item.actions, or built-in ask_changes / hand_over." },
-        via: { type: "string", enum: [...attentionDecidedVias], description: "Surface where the decision was made: card, panel, bell, push, or app." },
-        note: { type: "string", maxLength: 2000, description: "Optional revision note for ask_changes or hand-over context." },
-        delegateUserId: { type: "string", maxLength: 128, description: "Target user id when handing over an item." },
-      }, ["id", "actionId", "via"]),
-      output: {
-        type: "object",
-        required: ["item"],
-        properties: {
-          item: attentionItemViewSchema,
-          result: { description: "Optional answer returned by the underlying executed capability." },
+    define<{ id: string; actionId: string; via: AttentionDecidedVia; note?: string; delegateUserId?: string }>(
+      {
+        ...command,
+        id: "notifications.attention.act",
+        idempotent: false,
+        acts: [{ act: "respond", resource: "notifications.attention" }],
+        description:
+          "Executes an action on an attention item (confirm, approve, decline, discard, ask_changes, hand_over, or declared capability action), enforces the detail-review gate on card actions, syncs Bell/Card/Panel live, and records decision metrics.",
+        input: obj(
+          {
+            id: { type: "string", minLength: 1, description: "Attention item id." },
+            actionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 64,
+              description: "Action id from item.actions, or built-in ask_changes / hand_over.",
+            },
+            via: {
+              type: "string",
+              enum: [...attentionDecidedVias],
+              description: "Surface where the decision was made: card, panel, bell, push, or app.",
+            },
+            note: {
+              type: "string",
+              maxLength: 2000,
+              description: "Optional revision note for ask_changes or hand-over context.",
+            },
+            delegateUserId: {
+              type: "string",
+              maxLength: 128,
+              description: "Target user id when handing over an item.",
+            },
+          },
+          ["id", "actionId", "via"],
+        ),
+        output: {
+          type: "object",
+          required: ["item"],
+          properties: {
+            item: attentionItemViewSchema,
+            result: { description: "Optional answer returned by the underlying executed capability." },
+          },
         },
       },
-    }, (input, ctx) => engine.act(ctx, input)),
+      (input, ctx) => engine.act(ctx, input),
+    ),
 
-    define<{ id: string; until: number }>({
-      ...command,
-      id: "notifications.attention.snooze",
-      idempotent: true,
-      acts: [{ act: "edit", resource: "notifications.attention" }],
-      description: "Snoozes an attention item until a future epoch millisecond timestamp, updating the active Card and Bell immediately and feeding personal reaction-based priority tuning.",
-      input: obj({
-        id: { type: "string", minLength: 1, description: "Attention item id." },
-        until: { type: "integer", minimum: 1, description: "Future instant in Unix milliseconds when the item should return." },
-      }, ["id", "until"]),
-      output: attentionItemViewSchema,
-    }, (input, ctx) => engine.snooze(ctx, input)),
+    define<{ id: string; until: number }>(
+      {
+        ...command,
+        id: "notifications.attention.snooze",
+        idempotent: true,
+        acts: [{ act: "edit", resource: "notifications.attention" }],
+        description:
+          "Snoozes an attention item until a future epoch millisecond timestamp, updating the active Card and Bell immediately and feeding personal reaction-based priority tuning.",
+        input: obj(
+          {
+            id: { type: "string", minLength: 1, description: "Attention item id." },
+            until: {
+              type: "integer",
+              minimum: 1,
+              description: "Future instant in Unix milliseconds when the item should return.",
+            },
+          },
+          ["id", "until"],
+        ),
+        output: attentionItemViewSchema,
+      },
+      (input, ctx) => engine.snooze(ctx, input),
+    ),
 
-    define<{ id: string }>({
-      ...command,
-      id: "notifications.attention.dismiss",
-      idempotent: true,
-      acts: [{ act: "edit", resource: "notifications.attention" }],
-      description: "Dismisses an attention item, marks its notification read, removes it from the active card and to-do list, and records the reaction for personal priority tuning.",
-      input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
-      output: attentionItemViewSchema,
-    }, (input, ctx) => engine.dismiss(ctx, input)),
+    define<{ id: string }>(
+      {
+        ...command,
+        id: "notifications.attention.dismiss",
+        idempotent: true,
+        acts: [{ act: "edit", resource: "notifications.attention" }],
+        description:
+          "Dismisses an attention item, marks its notification read, removes it from the active card and to-do list, and records the reaction for personal priority tuning.",
+        input: obj({ id: { type: "string", minLength: 1, description: "Attention item id." } }, ["id"]),
+        output: attentionItemViewSchema,
+      },
+      (input, ctx) => engine.dismiss(ctx, input),
+    ),
 
-    define<{ id: string }>({
-      ...command,
-      id: "notifications.attention.restore",
-      idempotent: true,
-      acts: [{ act: "edit", resource: "notifications.attention" }],
-      description: "Restores a dismissed item to the caller's inbox as read without presenting its card again. Expired items return to Done.",
-      input: obj({ id: { type: "string", minLength: 1, description: "Dismissed attention item id." } }, ["id"]),
-      output: attentionItemViewSchema,
-    }, (input, ctx) => engine.restore(ctx, input)),
+    define<{ id: string }>(
+      {
+        ...command,
+        id: "notifications.attention.restore",
+        idempotent: true,
+        acts: [{ act: "edit", resource: "notifications.attention" }],
+        description:
+          "Restores a dismissed item to the caller's inbox as read without presenting its card again. Expired items return to Done.",
+        input: obj({ id: { type: "string", minLength: 1, description: "Dismissed attention item id." } }, ["id"]),
+        output: attentionItemViewSchema,
+      },
+      (input, ctx) => engine.restore(ctx, input),
+    ),
 
-    define<{ kind: string; itemId?: string }>({
-      ...command,
-      id: "notifications.attention.mutekind",
-      idempotent: true,
-      acts: [{ act: "edit", resource: "notifications.attention" }],
-      description: "Implements 'Stop suggesting this kind': lowers the named attention kind to P3/digest-only for the caller, optionally dismisses the triggering item, and returns updated attention preferences.",
-      input: obj({
-        kind: { type: "string", minLength: 1, maxLength: 128, description: "Declared attention kind id to mute." },
-        itemId: { type: "string", minLength: 1, description: "Optional current item id to dismiss simultaneously." },
-      }, ["kind"]),
-      output: preferencesSchema,
-    }, (input, ctx) => engine.muteKind(ctx, input)),
+    define<{ kind: string; itemId?: string }>(
+      {
+        ...command,
+        id: "notifications.attention.mutekind",
+        idempotent: true,
+        acts: [{ act: "edit", resource: "notifications.attention" }],
+        description:
+          "Implements 'Stop suggesting this kind': lowers the named attention kind to P3/digest-only for the caller, optionally dismisses the triggering item, and returns updated attention preferences.",
+        input: obj(
+          {
+            kind: { type: "string", minLength: 1, maxLength: 128, description: "Declared attention kind id to mute." },
+            itemId: {
+              type: "string",
+              minLength: 1,
+              description: "Optional current item id to dismiss simultaneously.",
+            },
+          },
+          ["kind"],
+        ),
+        output: preferencesSchema,
+      },
+      (input, ctx) => engine.muteKind(ctx, input),
+    ),
 
-    define({
-      ...query,
-      id: "notifications.attention.preferences.get",
-      acts: [{ act: "read", resource: "notifications.preference" }],
-      description: "Reads the caller's Part K attention preferences: P0 outside working hours switch, card collapse timeout, desktop kinds, digest schedule and mail switch, muted kinds, reaction adjustments, and personal away delegate.",
-      input: obj({}),
-      output: preferencesSchema,
-    }, (_input, ctx) => engine.preferences(ctx)),
+    define(
+      {
+        ...query,
+        id: "notifications.attention.preferences.get",
+        acts: [{ act: "read", resource: "notifications.preference" }],
+        description:
+          "Reads the caller's Part K attention preferences: P0 outside working hours switch, card collapse timeout, desktop kinds, digest schedule and mail switch, muted kinds, reaction adjustments, and personal away delegate.",
+        input: obj({}),
+        output: preferencesSchema,
+      },
+      (_input, ctx) => engine.preferences(ctx),
+    ),
 
     define<{
       pausedUntil?: number | null;
@@ -2544,181 +3326,274 @@ export function attentionCapabilities(engine: AttentionEngine): Capability[] {
       digestMail?: boolean;
       mutedKinds?: string[];
       delegateUserId?: string | null;
-    }>({
-      ...command,
-      id: "notifications.attention.preferences.update",
-      idempotent: true,
-      acts: [{ act: "edit", resource: "notifications.preference" }],
-      description: "Updates the caller's Part K attention preferences including P0 outside-hours permission, card collapse seconds, digest schedule, muted kinds, and personal away delegate.",
-      input: obj({
-        pausedUntil: { type: ["integer", "null"], description: "Pause workspace interruptions until this Unix time in milliseconds, or null to resume. Calendar focus still applies." },
-        allowP0OutsideHours: { type: "boolean", description: "Whether P0 items may interrupt outside working hours." },
-        cardCollapseSeconds: { type: "integer", minimum: 5, maximum: 300, description: "Seconds before an untouched P1/P2 card collapses into Bell (default 30)." },
-        desktopKinds: { type: "array", items: { type: "string" }, description: "Extra kinds beyond P0 that send desktop notifications." },
-        digestTimes: { type: "array", items: { type: "string" }, description: "Local HH:MM times to assemble digests." },
-        digestMail: { type: "boolean", description: "Whether digests are also delivered by mail." },
-        mutedKinds: { type: "array", items: { type: "string" }, description: "Attention kinds downgraded to digest-only." },
-        delegateUserId: { type: ["string", "null"], description: "Member user id who receives escalated or OOO items on your behalf, or null to clear." },
-      }),
-      output: preferencesSchema,
-    }, (input, ctx) => engine.updatePreferences(ctx, input)),
-
-    define({
-      ...command,
-      id: "notifications.attention.create",
-      idempotent: false,
-      acts: [{ act: "create", resource: "notifications.attention" }],
-      description: "Creates a structured Part K attention item with declared kind, priority level (enforcing outside-content provenance caps and P0 daily cap), computed facts, evidence, provenance, and actions.",
-      input: obj({
-        recipients: { type: "array", items: { type: "string" }, description: "Recipient user ids (defaults to caller; other recipients require administrator role)." },
-        app: { type: "string", description: "Owning app name (defaults to kind prefix)." },
-        kind: { type: "string", minLength: 1, maxLength: 128, description: "Declared attention kind id." },
-        title: { type: "string", minLength: 1, maxLength: 500, description: "One-line summary shown in Bell, Card, and Detail Panel." },
-        body: { type: "string", maxLength: 2000, description: "Optional second-line detail." },
-        link: { type: "string", maxLength: 500, description: "Optional destination route." },
-        level: { type: "string", enum: [...attentionLevels], description: "Requested priority level (clamped +-1 and provenance-capped)." },
-        levelReason: { type: "string", maxLength: 500, description: "Reason explaining the priority level." },
-        decision: { type: "boolean", description: "Whether clicking the item opens the Detail Panel for a decision." },
-        actions: { type: "array", items: attentionActionSchema, description: "Action buttons bound to capabilities and fingerprints." },
-        requiresDetailReview: { type: "boolean", description: "When true, card confirmation is refused until details are opened." },
-        account: { type: "string", maxLength: 4000, description: "Secretary's account shown in the Detail Panel." },
-        facts: pendingChangeComputedFactsSchema,
-        evidence: { type: "array", items: attentionEvidenceSchema },
-        effect: attentionEffectSchema,
-        secondLevelLinks: { type: "array", items: attentionSecondLevelLinkSchema },
-        canUndo: { type: "boolean", description: "Whether the action offers Undo in the confirmation snackbar." },
-        provenance: pendingChangeProvenanceSchema,
-        deadlineAt: { type: "integer", description: "Optional deadline timestamp in Unix milliseconds." },
-        expiresAt: { type: "integer", description: "Optional expiration timestamp in Unix milliseconds." },
-        key: { type: "string", maxLength: 200, description: "Optional idempotent deduplication key." },
-        delegateUserId: { type: "string", description: "Optional explicit delegate user id for escalation." },
-        onBehalfOfUserId: { type: "string", description: "Optional original owner user id when acting on behalf of someone." },
-      }, ["kind", "title"]),
-      output: {
-        type: "object",
-        required: ["ids", "items"],
-        properties: {
-          ids: { type: "array", items: { type: "string" } },
-          items: { type: "array", items: attentionItemViewSchema },
-        },
-      },
-    }, (input, ctx) => engine.createItem(ctx, input as Parameters<AttentionEngine["createItem"]>[1])),
-
-    define({
-      ...command,
-      id: "notifications.attention.digest",
-      idempotent: false,
-      acts: [{ act: "notify", resource: "notifications.attention" }],
-      description: "Collects the caller's undigested P3 informational items and collapsed-unseen items into a single digest entry in the Bell and optionally sends it by mail.",
-      input: obj({}),
-      output: {
-        type: "object",
-        required: ["itemCount", "mailed"],
-        properties: {
-          digestId: { type: "string" },
-          itemCount: { type: "integer" },
-          mailed: { type: "boolean" },
-        },
-      },
-    }, (_input, ctx) => engine.buildDigest(ctx)),
-
-    define({
-      ...query,
-      id: "notifications.attention.kinds",
-      acts: [{ act: "read", resource: "notifications.attention" }],
-      description: "Lists every module-declared attention kind with its default priority level, decision flag, P0 criteria, and description for personal desktop settings and organization attention tuning.",
-      input: obj({}),
-      output: {
-        type: "object",
-        required: ["kinds"],
-        properties: {
-          kinds: {
+    }>(
+      {
+        ...command,
+        id: "notifications.attention.preferences.update",
+        idempotent: true,
+        acts: [{ act: "edit", resource: "notifications.preference" }],
+        description:
+          "Updates the caller's Part K attention preferences including P0 outside-hours permission, card collapse seconds, digest schedule, muted kinds, and personal away delegate.",
+        input: obj({
+          pausedUntil: {
+            type: ["integer", "null"],
+            description:
+              "Pause workspace interruptions until this Unix time in milliseconds, or null to resume. Calendar focus still applies.",
+          },
+          allowP0OutsideHours: {
+            type: "boolean",
+            description: "Whether P0 items may interrupt outside working hours.",
+          },
+          cardCollapseSeconds: {
+            type: "integer",
+            minimum: 5,
+            maximum: 300,
+            description: "Seconds before an untouched P1/P2 card collapses into Bell (default 30).",
+          },
+          desktopKinds: {
             type: "array",
-            items: {
-              type: "object",
-              required: ["id", "defaultLevel", "decision", "p0Criteria", "description"],
-              properties: {
-                id: { type: "string" },
-                defaultLevel: { type: "string", enum: [...attentionLevels] },
-                decision: { type: "boolean" },
-                defaultActions: { type: "array", items: { type: "string" } },
-                p0Criteria: { type: "string" },
-                description: { type: "string" },
+            items: { type: "string" },
+            description: "Extra kinds beyond P0 that send desktop notifications.",
+          },
+          digestTimes: {
+            type: "array",
+            items: { type: "string" },
+            description: "Local HH:MM times to assemble digests.",
+          },
+          digestMail: { type: "boolean", description: "Whether digests are also delivered by mail." },
+          mutedKinds: {
+            type: "array",
+            items: { type: "string" },
+            description: "Attention kinds downgraded to digest-only.",
+          },
+          delegateUserId: {
+            type: ["string", "null"],
+            description: "Member user id who receives escalated or OOO items on your behalf, or null to clear.",
+          },
+        }),
+        output: preferencesSchema,
+      },
+      (input, ctx) => engine.updatePreferences(ctx, input),
+    ),
+
+    define(
+      {
+        ...command,
+        id: "notifications.attention.create",
+        idempotent: false,
+        acts: [{ act: "create", resource: "notifications.attention" }],
+        description:
+          "Creates a structured Part K attention item with declared kind, priority level (enforcing outside-content provenance caps and P0 daily cap), computed facts, evidence, provenance, and actions.",
+        input: obj(
+          {
+            recipients: {
+              type: "array",
+              items: { type: "string" },
+              description: "Recipient user ids (defaults to caller; other recipients require administrator role).",
+            },
+            app: { type: "string", description: "Owning app name (defaults to kind prefix)." },
+            kind: { type: "string", minLength: 1, maxLength: 128, description: "Declared attention kind id." },
+            title: {
+              type: "string",
+              minLength: 1,
+              maxLength: 500,
+              description: "One-line summary shown in Bell, Card, and Detail Panel.",
+            },
+            body: { type: "string", maxLength: 2000, description: "Optional second-line detail." },
+            link: { type: "string", maxLength: 500, description: "Optional destination route." },
+            level: {
+              type: "string",
+              enum: [...attentionLevels],
+              description: "Requested priority level (clamped +-1 and provenance-capped).",
+            },
+            levelReason: { type: "string", maxLength: 500, description: "Reason explaining the priority level." },
+            decision: {
+              type: "boolean",
+              description: "Whether clicking the item opens the Detail Panel for a decision.",
+            },
+            actions: {
+              type: "array",
+              items: attentionActionSchema,
+              description: "Action buttons bound to capabilities and fingerprints.",
+            },
+            requiresDetailReview: {
+              type: "boolean",
+              description: "When true, card confirmation is refused until details are opened.",
+            },
+            account: { type: "string", maxLength: 4000, description: "Secretary's account shown in the Detail Panel." },
+            facts: pendingChangeComputedFactsSchema,
+            evidence: { type: "array", items: attentionEvidenceSchema },
+            effect: attentionEffectSchema,
+            secondLevelLinks: { type: "array", items: attentionSecondLevelLinkSchema },
+            canUndo: { type: "boolean", description: "Whether the action offers Undo in the confirmation snackbar." },
+            provenance: pendingChangeProvenanceSchema,
+            deadlineAt: { type: "integer", description: "Optional deadline timestamp in Unix milliseconds." },
+            expiresAt: { type: "integer", description: "Optional expiration timestamp in Unix milliseconds." },
+            key: { type: "string", maxLength: 200, description: "Optional idempotent deduplication key." },
+            delegateUserId: { type: "string", description: "Optional explicit delegate user id for escalation." },
+            onBehalfOfUserId: {
+              type: "string",
+              description: "Optional original owner user id when acting on behalf of someone.",
+            },
+          },
+          ["kind", "title"],
+        ),
+        output: {
+          type: "object",
+          required: ["ids", "items"],
+          properties: {
+            ids: { type: "array", items: { type: "string" } },
+            items: { type: "array", items: attentionItemViewSchema },
+          },
+        },
+      },
+      (input, ctx) => engine.createItem(ctx, input as Parameters<AttentionEngine["createItem"]>[1]),
+    ),
+
+    define(
+      {
+        ...command,
+        id: "notifications.attention.digest",
+        idempotent: false,
+        acts: [{ act: "notify", resource: "notifications.attention" }],
+        description:
+          "Collects the caller's undigested P3 informational items and collapsed-unseen items into a single digest entry in the Bell and optionally sends it by mail.",
+        input: obj({}),
+        output: {
+          type: "object",
+          required: ["itemCount", "mailed"],
+          properties: {
+            digestId: { type: "string" },
+            itemCount: { type: "integer" },
+            mailed: { type: "boolean" },
+          },
+        },
+      },
+      (_input, ctx) => engine.buildDigest(ctx),
+    ),
+
+    define(
+      {
+        ...query,
+        id: "notifications.attention.kinds",
+        acts: [{ act: "read", resource: "notifications.attention" }],
+        description:
+          "Lists every module-declared attention kind with its default priority level, decision flag, P0 criteria, and description for personal desktop settings and organization attention tuning.",
+        input: obj({}),
+        output: {
+          type: "object",
+          required: ["kinds"],
+          properties: {
+            kinds: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["id", "defaultLevel", "decision", "p0Criteria", "description"],
+                properties: {
+                  id: { type: "string" },
+                  defaultLevel: { type: "string", enum: [...attentionLevels] },
+                  decision: { type: "boolean" },
+                  defaultActions: { type: "array", items: { type: "string" } },
+                  p0Criteria: { type: "string" },
+                  description: { type: "string" },
+                },
               },
             },
           },
         },
       },
-    }, async () => ({
-      kinds: engine.declaredKinds().sort((a, b) => a.id.localeCompare(b.id)),
-    })),
+      async () => ({
+        kinds: engine.declaredKinds().sort((a, b) => a.id.localeCompare(b.id)),
+      }),
+    ),
 
-    define({
-      ...command,
-      id: "notifications.attention.sweep",
-      idempotent: true,
-      administrative: true,
-      channels: ["http", "cli"],
-      leftOut: administrationLeftOut,
-      acts: [{ act: "edit", resource: "notifications.attention" }],
-      description: "Runs the P0 escalation and snooze sweeper for the caller's organization: wakes elapsed snoozes, expires lapsed items, re-pushes unhandled P0s after the first period, and escalates to delegates after the second period.",
-      input: obj({}),
-      output: {
-        type: "object",
-        required: ["repushed", "escalatedToDelegate", "wokenFromSnooze", "expired"],
-        properties: {
-          repushed: { type: "integer" },
-          escalatedToDelegate: { type: "integer" },
-          wokenFromSnooze: { type: "integer" },
-          expired: { type: "integer" },
+    define(
+      {
+        ...command,
+        id: "notifications.attention.sweep",
+        idempotent: true,
+        administrative: true,
+        channels: ["http", "cli"],
+        leftOut: administrationLeftOut,
+        acts: [{ act: "edit", resource: "notifications.attention" }],
+        description:
+          "Runs the P0 escalation and snooze sweeper for the caller's organization: wakes elapsed snoozes, expires lapsed items, re-pushes unhandled P0s after the first period, and escalates to delegates after the second period.",
+        input: obj({}),
+        output: {
+          type: "object",
+          required: ["repushed", "escalatedToDelegate", "wokenFromSnooze", "expired"],
+          properties: {
+            repushed: { type: "integer" },
+            escalatedToDelegate: { type: "integer" },
+            wokenFromSnooze: { type: "integer" },
+            expired: { type: "integer" },
+          },
         },
       },
-    }, (_input, ctx) => engine.sweepEscalationsForCaller(ctx)),
+      (_input, ctx) => engine.sweepEscalationsForCaller(ctx),
+    ),
 
-    define<{ from?: number; to?: number; departmentId?: string; kind?: string }>({
-      ...query,
-      id: "notifications.attention.metrics",
-      administrative: true,
-      channels: ["http", "cli"],
-      leftOut: administrationLeftOut,
-      acts: [{ act: "read", resource: "notifications.attention" }],
-      description: "Returns aggregate-only K.9 attention measures per department and kind (time to decision, card decision share, opened-before-deciding share, ignored/snoozed/expired share, P0s per person per day, escalation rate). Strictly enforces S.1 minimum group size and L.6 (never queries by individual person).",
-      input: obj({
-        from: { type: "integer", description: "Window start in Unix milliseconds (defaults to 30 days ago)." },
-        to: { type: "integer", description: "Window end in Unix milliseconds (defaults to now)." },
-        departmentId: { type: "string", description: "Optional department filter (subject to minimum group size suppression)." },
-        kind: { type: "string", description: "Optional attention kind filter (subject to minimum group size suppression)." },
-      }),
-      output: {
-        type: "object",
-        required: ["minimumGroupSize", "from", "to", "groups"],
-        properties: {
-          minimumGroupSize: { type: "integer" },
-          from: { type: "integer" },
-          to: { type: "integer" },
-          groups: {
-            type: "array",
-            items: {
-              type: "object",
-              required: ["headcount", "suppressed"],
-              properties: {
-                departmentId: { type: "string" },
-                departmentName: { type: "string" },
-                kind: { type: "string" },
-                headcount: { type: "integer" },
-                suppressed: { type: "boolean" },
-                suppressedReason: { type: "string" },
-                metrics: {
-                  type: "object",
-                  required: ["count", "avgTimeToDecisionMs", "decidedFromCardShare", "openedBeforeDecideShare", "ignoredSnoozedExpiredShare", "p0PerPersonPerDay", "escalationRate"],
-                  properties: {
-                    count: { type: "integer" },
-                    avgTimeToDecisionMs: { type: ["integer", "null"] },
-                    decidedFromCardShare: { type: "number" },
-                    openedBeforeDecideShare: { type: "number" },
-                    ignoredSnoozedExpiredShare: { type: "number" },
-                    p0PerPersonPerDay: { type: "number" },
-                    escalationRate: { type: "number" },
+    define<{ from?: number; to?: number; departmentId?: string; kind?: string }>(
+      {
+        ...query,
+        id: "notifications.attention.metrics",
+        administrative: true,
+        channels: ["http", "cli"],
+        leftOut: administrationLeftOut,
+        acts: [{ act: "read", resource: "notifications.attention" }],
+        description:
+          "Returns aggregate-only K.9 attention measures per department and kind (time to decision, card decision share, opened-before-deciding share, ignored/snoozed/expired share, P0s per person per day, escalation rate). Strictly enforces S.1 minimum group size and L.6 (never queries by individual person).",
+        input: obj({
+          from: { type: "integer", description: "Window start in Unix milliseconds (defaults to 30 days ago)." },
+          to: { type: "integer", description: "Window end in Unix milliseconds (defaults to now)." },
+          departmentId: {
+            type: "string",
+            description: "Optional department filter (subject to minimum group size suppression).",
+          },
+          kind: {
+            type: "string",
+            description: "Optional attention kind filter (subject to minimum group size suppression).",
+          },
+        }),
+        output: {
+          type: "object",
+          required: ["minimumGroupSize", "from", "to", "groups"],
+          properties: {
+            minimumGroupSize: { type: "integer" },
+            from: { type: "integer" },
+            to: { type: "integer" },
+            groups: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["headcount", "suppressed"],
+                properties: {
+                  departmentId: { type: "string" },
+                  departmentName: { type: "string" },
+                  kind: { type: "string" },
+                  headcount: { type: "integer" },
+                  suppressed: { type: "boolean" },
+                  suppressedReason: { type: "string" },
+                  metrics: {
+                    type: "object",
+                    required: [
+                      "count",
+                      "avgTimeToDecisionMs",
+                      "decidedFromCardShare",
+                      "openedBeforeDecideShare",
+                      "ignoredSnoozedExpiredShare",
+                      "p0PerPersonPerDay",
+                      "escalationRate",
+                    ],
+                    properties: {
+                      count: { type: "integer" },
+                      avgTimeToDecisionMs: { type: ["integer", "null"] },
+                      decidedFromCardShare: { type: "number" },
+                      openedBeforeDecideShare: { type: "number" },
+                      ignoredSnoozedExpiredShare: { type: "number" },
+                      p0PerPersonPerDay: { type: "number" },
+                      escalationRate: { type: "number" },
+                    },
                   },
                 },
               },
@@ -2726,35 +3601,44 @@ export function attentionCapabilities(engine: AttentionEngine): Capability[] {
           },
         },
       },
-    }, (input, ctx) => engine.metrics(ctx, input)),
+      (input, ctx) => engine.metrics(ctx, input),
+    ),
 
-    define<{ unacknowledgedOnly?: boolean; limit?: number }>({
-      ...query,
-      id: "notifications.attention.capalerts",
-      administrative: true,
-      channels: ["http", "cli"],
-      leftOut: administrationLeftOut,
-      acts: [{ act: "read", resource: "notifications.attention" }],
-      description: "Lists P0 daily cap breach tuning alerts for organization administrators so they can see which attention kinds are causing interruption fatigue and tighten P0 criteria.",
-      input: obj({
-        unacknowledgedOnly: { type: "boolean", description: "Only show unacknowledged P0 cap alerts." },
-        limit: { type: "integer", minimum: 1, maximum: 200, description: "Maximum number of alerts to return." },
-      }),
-      output: { type: "array", items: p0CapAlertSchema },
-    }, (input, ctx) => engine.capAlerts(ctx, input)),
+    define<{ unacknowledgedOnly?: boolean; limit?: number }>(
+      {
+        ...query,
+        id: "notifications.attention.capalerts",
+        administrative: true,
+        channels: ["http", "cli"],
+        leftOut: administrationLeftOut,
+        acts: [{ act: "read", resource: "notifications.attention" }],
+        description:
+          "Lists P0 daily cap breach tuning alerts for organization administrators so they can see which attention kinds are causing interruption fatigue and tighten P0 criteria.",
+        input: obj({
+          unacknowledgedOnly: { type: "boolean", description: "Only show unacknowledged P0 cap alerts." },
+          limit: { type: "integer", minimum: 1, maximum: 200, description: "Maximum number of alerts to return." },
+        }),
+        output: { type: "array", items: p0CapAlertSchema },
+      },
+      (input, ctx) => engine.capAlerts(ctx, input),
+    ),
 
-    define<{ id: string }>({
-      ...command,
-      id: "notifications.attention.capalert.ack",
-      idempotent: true,
-      administrative: true,
-      channels: ["http", "cli"],
-      leftOut: administrationLeftOut,
-      acts: [{ act: "edit", resource: "notifications.attention" }],
-      description: "Acknowledges a P0 daily cap tuning alert as an organization administrator after reviewing or tightening P0 criteria.",
-      input: obj({ id: { type: "string", minLength: 1, description: "P0 cap alert id." } }, ["id"]),
-      output: p0CapAlertSchema,
-    }, (input, ctx) => engine.acknowledgeCapAlert(ctx, input.id)),
+    define<{ id: string }>(
+      {
+        ...command,
+        id: "notifications.attention.capalert.ack",
+        idempotent: true,
+        administrative: true,
+        channels: ["http", "cli"],
+        leftOut: administrationLeftOut,
+        acts: [{ act: "edit", resource: "notifications.attention" }],
+        description:
+          "Acknowledges a P0 daily cap tuning alert as an organization administrator after reviewing or tightening P0 criteria.",
+        input: obj({ id: { type: "string", minLength: 1, description: "P0 cap alert id." } }, ["id"]),
+        output: p0CapAlertSchema,
+      },
+      (input, ctx) => engine.acknowledgeCapAlert(ctx, input.id),
+    ),
   ];
 }
 

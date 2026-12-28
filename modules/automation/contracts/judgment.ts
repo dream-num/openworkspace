@@ -40,14 +40,23 @@ export interface FlowAgentStarter {
 }
 
 /** The agent starter a definition has, when it has one with a condition. */
-export function agentStarterOf(definition: { document?: { metadata?: Record<string, unknown> } } | undefined): FlowAgentStarter | undefined {
+export function agentStarterOf(
+  definition: { document?: { metadata?: Record<string, unknown> } } | undefined,
+): FlowAgentStarter | undefined {
   const found = definition?.document?.metadata?.[AGENT_STARTER_KEY] as Partial<FlowAgentStarter> | undefined;
-  if (!found || typeof found !== "object" || typeof found.condition !== "string" || !found.condition.trim()) return undefined;
+  if (!found || typeof found !== "object" || typeof found.condition !== "string" || !found.condition.trim())
+    return undefined;
   const window = found.window && typeof found.window === "object" ? found.window : undefined;
   return {
     condition: found.condition.trim(),
     ...(window && (typeof window.hours === "number" || typeof window.until === "string")
-      ? { window: { ...(typeof window.hours === "number" ? { hours: window.hours } : {}), ...(typeof window.until === "string" ? { until: window.until } : {}) } } : {}),
+      ? {
+          window: {
+            ...(typeof window.hours === "number" ? { hours: window.hours } : {}),
+            ...(typeof window.until === "string" ? { until: window.until } : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -59,8 +68,13 @@ export const startsOnAgent = (definition: { document?: { metadata?: Record<strin
 export function watchedFilters(definition: { schedule?: unknown } | undefined): Record<string, unknown>[] {
   const on = (definition?.schedule as { on?: { any?: unknown; one?: { with?: unknown } } } | undefined)?.on;
   if (!on) return [];
-  const filters = Array.isArray(on.any) ? on.any.map((entry) => (entry as { with?: unknown } | undefined)?.with) : [on.one?.with];
-  return filters.filter((filter): filter is Record<string, unknown> => Boolean(filter) && typeof filter === "object" && !Array.isArray(filter));
+  const filters = Array.isArray(on.any)
+    ? on.any.map((entry) => (entry as { with?: unknown } | undefined)?.with)
+    : [on.one?.with];
+  return filters.filter(
+    (filter): filter is Record<string, unknown> =>
+      Boolean(filter) && typeof filter === "object" && !Array.isArray(filter),
+  );
 }
 
 /** What the agent decided, as the flow keeps it (WSA-027): see `FlowJudgment` of the server core. */
@@ -91,12 +105,26 @@ export interface FlowJudgmentView {
 
 const id = { type: "string", minLength: 1 };
 const text = { type: "string" };
-const resource: JsonSchema = { type: "object", required: ["workspace", "type", "id"], properties: { workspace: text, type: text, id: text } };
+const resource: JsonSchema = {
+  type: "object",
+  required: ["workspace", "type", "id"],
+  properties: { workspace: text, type: text, id: text },
+};
 const judgmentView: JsonSchema = {
-  type: "object", required: ["id", "flow", "revision", "at", "decision", "reasons", "sources", "changes"],
+  type: "object",
+  required: ["id", "flow", "revision", "at", "decision", "reasons", "sources", "changes"],
   properties: {
-    id, flow: id, revision: { type: "integer" }, at: { type: "integer" }, decision: { enum: [...judgmentDecisions] }, startAt: { type: "integer" },
-    reasons: text, sources: { type: "array", items: resource }, changes: { type: "integer", minimum: 0 }, proposal: text, run: text,
+    id,
+    flow: id,
+    revision: { type: "integer" },
+    at: { type: "integer" },
+    decision: { enum: [...judgmentDecisions] },
+    startAt: { type: "integer" },
+    reasons: text,
+    sources: { type: "array", items: resource },
+    changes: { type: "integer", minimum: 0 },
+    proposal: text,
+    run: text,
     agent: { type: "object", required: ["id", "name"], properties: { id: text, name: text } },
   },
 };
@@ -104,22 +132,40 @@ const judgmentView: JsonSchema = {
 export const judgmentOperations = {
   list: {
     id: "automation.judgment.list",
-    description: "What the owner's Workspace Agent decided each time a flow that starts on its judgment was asked, newest first: run, at a time, proposed to its person, not yet, refused by its rules, or skipped with why, each with its reasons, the sources it read and the run it started. For the flows the caller may see.",
-    input: { type: "object", additionalProperties: false, required: ["flow"], properties: { flow: { ...id, description: "The flow's id." }, limit: { type: "integer", minimum: 1, maximum: JUDGMENTS_KEPT } } },
+    description:
+      "What the owner's Workspace Agent decided each time a flow that starts on its judgment was asked, newest first: run, at a time, proposed to its person, not yet, refused by its rules, or skipped with why, each with its reasons, the sources it read and the run it started. For the flows the caller may see.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["flow"],
+      properties: {
+        flow: { ...id, description: "The flow's id." },
+        limit: { type: "integer", minimum: 1, maximum: JUDGMENTS_KEPT },
+      },
+    },
     output: { type: "array", items: judgmentView },
   },
 } as const satisfies Record<string, Pick<CapabilityDefinition, "id" | "description" | "input" | "output">>;
 
 export const judgmentEvents = {
   judged: {
-    type: "automation.flow.judged", version: 1, resource: "automation.flow",
-    description: "A flow's owner's Workspace Agent was asked whether the flow should run, after something it watches changed: it decided to run it now (run), at a time inside the window (at), to propose it to its person (proposed), not yet (no), or its rules forbade a step (refused); skipped says nobody could decide. Read the reasons with automation.judgment.list.",
+    type: "automation.flow.judged",
+    version: 1,
+    resource: "automation.flow",
+    description:
+      "A flow's owner's Workspace Agent was asked whether the flow should run, after something it watches changed: it decided to run it now (run), at a time inside the window (at), to propose it to its person (proposed), not yet (no), or its rules forbade a step (refused); skipped says nobody could decide. Read the reasons with automation.judgment.list.",
     data: {
-      type: "object", required: ["id", "revision", "judgment", "decision"],
+      type: "object",
+      required: ["id", "revision", "judgment", "decision"],
       properties: {
-        id: { ...id, description: "The flow's id." }, revision: { type: "integer" }, judgment: id, decision: { enum: [...judgmentDecisions] },
-        startAt: { type: "integer", description: "For at: when the run starts, in milliseconds." }, run: { ...text, description: "The run it started." },
-        proposal: { ...text, description: "The proposal the run waits as." }, agent: { ...text, description: "The agent's id." },
+        id: { ...id, description: "The flow's id." },
+        revision: { type: "integer" },
+        judgment: id,
+        decision: { enum: [...judgmentDecisions] },
+        startAt: { type: "integer", description: "For at: when the run starts, in milliseconds." },
+        run: { ...text, description: "The run it started." },
+        proposal: { ...text, description: "The proposal the run waits as." },
+        agent: { ...text, description: "The agent's id." },
       },
     },
   },

@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import {
   FEEDBACK_NOTE_MAX_LENGTH,
   feedbackReasons,
@@ -6,11 +5,8 @@ import {
   type FeedbackReason,
   type FeedbackRecord,
 } from "@open-workspace/core/ai-feedback";
-import {
-  capability,
-  notifyFeedbackSubmitted,
-  useFeedbackCapabilityReady,
-} from "./ai-feedback";
+import { useEffect, useRef, useState } from "react";
+import { capability, notifyFeedbackSubmitted, useFeedbackCapabilityReady } from "./ai-feedback";
 import { callCapability } from "./capabilities";
 import { useT } from "./i18n";
 import { errorText } from "./shell";
@@ -201,11 +197,14 @@ export function AiFeedbackControls({ outputId, outputKind, className }: AiFeedba
     setBusy(true);
     setFailure(undefined);
     try {
-      const record = await submitAndReplace({
-        verdict: "bad",
-        reasons: selectedReasons,
-        ...(trimmedNote ? { note: trimmedNote } : {}),
-      }, gen);
+      const record = await submitAndReplace(
+        {
+          verdict: "bad",
+          reasons: selectedReasons,
+          ...(trimmedNote ? { note: trimmedNote } : {}),
+        },
+        gen,
+      );
       if (!record) return;
       setVerdict("bad");
       setShowBadStrip(false);

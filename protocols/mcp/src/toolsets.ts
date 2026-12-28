@@ -16,7 +16,12 @@ import type { CapabilityDefinition } from "@open-workspace/core/capability";
 export const DEFAULT_TOOLSET = "core";
 
 /** The names people use for a module's toolset. */
-export const toolsetAliases: Readonly<Record<string, string>> = { files: "drive", documents: "office", flows: "automation", people: "organization" };
+export const toolsetAliases: Readonly<Record<string, string>> = {
+  files: "drive",
+  documents: "office",
+  flows: "automation",
+  people: "organization",
+};
 
 /**
  * The capabilities in `core` whose definitions do not say so themselves: finding, reading and writing files, documents
@@ -24,17 +29,32 @@ export const toolsetAliases: Readonly<Record<string, string>> = { files: "drive"
  * ending in `.*` takes every capability under it.
  */
 export const coreCapabilities: readonly string[] = [
-  "drive.file.*", "drive.folder.create", "office.document.*", "office.sheet.*", "office.doc.*", "office.slide.*",
-  "office.base.*", "office.board.*",
-  "workspace.task.get", "workspace.task.cancel", "workspace.skills.*", "workspace.result.continue",
-  "organization.people.*", "knowledge.search", "chat.message.send", "mail.message.search", "calendar.event.list", "todos.item.list",
+  "drive.file.*",
+  "drive.folder.create",
+  "office.document.*",
+  "office.sheet.*",
+  "office.doc.*",
+  "office.slide.*",
+  "office.base.*",
+  "office.board.*",
+  "workspace.task.get",
+  "workspace.task.cancel",
+  "workspace.skills.*",
+  "workspace.result.continue",
+  "organization.people.*",
+  "knowledge.search",
+  "chat.message.send",
+  "mail.message.search",
+  "calendar.event.list",
+  "todos.item.list",
 ];
 
-const matches = (pattern: string, id: string) => pattern.endsWith(".*") ? id.startsWith(pattern.slice(0, -1)) : pattern === id;
+const matches = (pattern: string, id: string) =>
+  pattern.endsWith(".*") ? id.startsWith(pattern.slice(0, -1)) : pattern === id;
 
 /** The toolsets a capability's tool is listed in. */
 export function toolsetsOf(definition: CapabilityDefinition): Set<string> {
-  const sets = new Set<string>([definition.module, ...definition.toolsets ?? []]);
+  const sets = new Set<string>([definition.module, ...(definition.toolsets ?? [])]);
   if (definition.administrative) sets.add("admin");
   if (coreCapabilities.some((pattern) => matches(pattern, definition.id))) sets.add("core");
   return sets;
@@ -48,13 +68,20 @@ export class UnknownToolset extends Error {}
  * outside them, the aliases, `core`, `admin` and `all` is refused with the ones there are.
  */
 export function chosenToolsets(asked: string | undefined, known: Iterable<string>): Set<string> | "all" {
-  const names = (asked ?? DEFAULT_TOOLSET).split(",").map((name) => name.trim().toLowerCase()).filter(Boolean);
+  const names = (asked ?? DEFAULT_TOOLSET)
+    .split(",")
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean);
   if (!names.length) return new Set([DEFAULT_TOOLSET]);
   if (names.includes("all")) return "all";
   const there = new Set(["core", "admin", ...known]);
   const unknown = names.filter((name) => !there.has(toolsetAliases[name] ?? name));
   if (unknown.length) {
-    const offered = [...there, ...Object.keys(toolsetAliases).filter((alias) => there.has(toolsetAliases[alias])), "all"].sort();
+    const offered = [
+      ...there,
+      ...Object.keys(toolsetAliases).filter((alias) => there.has(toolsetAliases[alias])),
+      "all",
+    ].sort();
     throw new UnknownToolset(`This server has no toolset ${unknown.join(", ")}. It has ${offered.join(", ")}.`);
   }
   return new Set(names.map((name) => toolsetAliases[name] ?? name));

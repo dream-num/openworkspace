@@ -11,10 +11,21 @@ function header(headers: PlatformDelivery["headers"], name: string): string | un
 }
 
 /** Slack signs the timestamp as sent and the UTF-8 encoding of the original body. */
-export function validSlackSignature(delivery: PlatformDelivery, credentials: PlatformCredentials, now: number): boolean {
+export function validSlackSignature(
+  delivery: PlatformDelivery,
+  credentials: PlatformCredentials,
+  now: number,
+): boolean {
   const secret = credentials?.signingSecret;
-  if (typeof delivery?.rawBody !== "string" || !delivery.headers || typeof delivery.headers !== "object"
-    || typeof secret !== "string" || !secret || !Number.isFinite(now)) return false;
+  if (
+    typeof delivery?.rawBody !== "string" ||
+    !delivery.headers ||
+    typeof delivery.headers !== "object" ||
+    typeof secret !== "string" ||
+    !secret ||
+    !Number.isFinite(now)
+  )
+    return false;
   const timestamp = header(delivery.headers, "x-slack-request-timestamp");
   const signature = header(delivery.headers, "x-slack-signature");
   if (!timestamp || !/^\d+$/.test(timestamp) || !signature || !/^v0=[0-9a-f]{64}$/.test(signature)) return false;

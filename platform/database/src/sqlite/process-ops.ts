@@ -1,18 +1,35 @@
 import type { ProcessOpsRepository } from "@open-workspace/models-server/process-ops-repository";
 import {
-  aiReleaseFromRow, aiReleaseValues,
-  callTraceFromRow, callTraceValues,
-  learningConsentAckFromRow, learningConsentAckValues,
-  learningProposalFromRow, learningProposalValues,
-  modelTaskFromRow, modelTaskValues,
-  processCatalogFromRow, processCatalogValues,
-  processInstanceFromRow, processInstanceValues,
-  releaseReplayFromRow, releaseReplayValues,
-  releaseRolloutFromRow, releaseRolloutValues,
-  trainedAssetFromRow, trainedAssetValues,
-  type AiReleaseRow, type CallTraceRow, type LearningConsentAckRow, type LearningProposalRow,
-  type ModelTaskRow, type ProcessCatalogRow, type ProcessInstanceRow, type ReleaseReplayRow,
-  type ReleaseRolloutRow, type TrainedAssetRow,
+  aiReleaseFromRow,
+  aiReleaseValues,
+  callTraceFromRow,
+  callTraceValues,
+  learningConsentAckFromRow,
+  learningConsentAckValues,
+  learningProposalFromRow,
+  learningProposalValues,
+  modelTaskFromRow,
+  modelTaskValues,
+  processCatalogFromRow,
+  processCatalogValues,
+  processInstanceFromRow,
+  processInstanceValues,
+  releaseReplayFromRow,
+  releaseReplayValues,
+  releaseRolloutFromRow,
+  releaseRolloutValues,
+  trainedAssetFromRow,
+  trainedAssetValues,
+  type AiReleaseRow,
+  type CallTraceRow,
+  type LearningConsentAckRow,
+  type LearningProposalRow,
+  type ModelTaskRow,
+  type ProcessCatalogRow,
+  type ProcessInstanceRow,
+  type ReleaseReplayRow,
+  type ReleaseRolloutRow,
+  type TrainedAssetRow,
 } from "../schema/process-ops.ts";
 import { repositoryOf, type SqliteDatabase } from "./database.ts";
 
@@ -21,11 +38,19 @@ const marks = (n: number) => Array(n).fill("?").join(", ");
 export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository {
   const sql = (text: string) => database.prepare(text);
 
-  const listAiReleasesAll = sql("SELECT * FROM models_ai_releases WHERE workspace_id = ? ORDER BY version_number DESC, id ASC");
-  const listAiReleasesStatus = sql("SELECT * FROM models_ai_releases WHERE workspace_id = ? AND status = ? ORDER BY version_number DESC, id ASC");
+  const listAiReleasesAll = sql(
+    "SELECT * FROM models_ai_releases WHERE workspace_id = ? ORDER BY version_number DESC, id ASC",
+  );
+  const listAiReleasesStatus = sql(
+    "SELECT * FROM models_ai_releases WHERE workspace_id = ? AND status = ? ORDER BY version_number DESC, id ASC",
+  );
   const getAiRelease = sql("SELECT * FROM models_ai_releases WHERE workspace_id = ? AND id = ?");
-  const getActiveAiRelease = sql("SELECT * FROM models_ai_releases WHERE workspace_id = ? AND status = 'active' ORDER BY version_number DESC LIMIT 1");
-  const nextAiReleaseVersion = sql("SELECT COALESCE(MAX(version_number), 0) AS max_ver FROM models_ai_releases WHERE workspace_id = ?");
+  const getActiveAiRelease = sql(
+    "SELECT * FROM models_ai_releases WHERE workspace_id = ? AND status = 'active' ORDER BY version_number DESC LIMIT 1",
+  );
+  const nextAiReleaseVersion = sql(
+    "SELECT COALESCE(MAX(version_number), 0) AS max_ver FROM models_ai_releases WHERE workspace_id = ?",
+  );
   const putAiRelease = sql(`INSERT INTO models_ai_releases (
       workspace_id, id, version_number, name, description, status, config_json, parent_release_id,
       created_by, created_at, promoted_at, rolled_back_at
@@ -34,8 +59,12 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
       name = excluded.name, description = excluded.description, status = excluded.status,
       config_json = excluded.config_json, promoted_at = excluded.promoted_at, rolled_back_at = excluded.rolled_back_at`);
 
-  const listReplaysAll = sql("SELECT * FROM models_release_replays WHERE workspace_id = ? ORDER BY ran_at DESC, id ASC");
-  const listReplaysRel = sql("SELECT * FROM models_release_replays WHERE workspace_id = ? AND release_id = ? ORDER BY ran_at DESC, id ASC");
+  const listReplaysAll = sql(
+    "SELECT * FROM models_release_replays WHERE workspace_id = ? ORDER BY ran_at DESC, id ASC",
+  );
+  const listReplaysRel = sql(
+    "SELECT * FROM models_release_replays WHERE workspace_id = ? AND release_id = ? ORDER BY ran_at DESC, id ASC",
+  );
   const getReplay = sql("SELECT * FROM models_release_replays WHERE workspace_id = ? AND id = ?");
   const putReplay = sql(`INSERT INTO models_release_replays (
       workspace_id, id, release_id, baseline_release_id, status, budget_estimate_usd, actual_cost_usd,
@@ -64,7 +93,9 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
   const purgeOldCallTraces = sql("DELETE FROM models_call_traces WHERE workspace_id = ? AND created_at < ?");
 
   const listTasksAll = sql("SELECT * FROM models_tasks WHERE workspace_id = ? ORDER BY name ASC, id ASC");
-  const listTasksUse = sql("SELECT * FROM models_tasks WHERE workspace_id = ? AND use_id = ? ORDER BY name ASC, id ASC");
+  const listTasksUse = sql(
+    "SELECT * FROM models_tasks WHERE workspace_id = ? AND use_id = ? ORDER BY name ASC, id ASC",
+  );
   const getTask = sql("SELECT * FROM models_tasks WHERE workspace_id = ? AND id = ?");
   const putTask = sql(`INSERT INTO models_tasks (
       workspace_id, id, use_id, name, description, input_schema_json, output_schema_json, metric_name,
@@ -111,7 +142,9 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
       evidence_count = excluded.evidence_count, status = excluded.status,
       decided_by = excluded.decided_by, decided_at = excluded.decided_at`);
 
-  const listConsentAcks = sql("SELECT * FROM models_learning_consent_acks WHERE workspace_id = ? ORDER BY department_id ASC");
+  const listConsentAcks = sql(
+    "SELECT * FROM models_learning_consent_acks WHERE workspace_id = ? ORDER BY department_id ASC",
+  );
   const getConsentAck = sql("SELECT * FROM models_learning_consent_acks WHERE workspace_id = ? AND department_id = ?");
   const putConsentAck = sql(`INSERT INTO models_learning_consent_acks (
       workspace_id, department_id, acknowledged_by, eu_works_council_confirmed, jp_appi_notice_confirmed, acknowledged_at
@@ -122,8 +155,12 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
       jp_appi_notice_confirmed = excluded.jp_appi_notice_confirmed,
       acknowledged_at = excluded.acknowledged_at`);
 
-  const listAssetsAll = sql("SELECT * FROM models_trained_assets WHERE workspace_id = ? ORDER BY created_at DESC, id ASC");
-  const listAssetsStatus = sql("SELECT * FROM models_trained_assets WHERE workspace_id = ? AND status = ? ORDER BY created_at DESC, id ASC");
+  const listAssetsAll = sql(
+    "SELECT * FROM models_trained_assets WHERE workspace_id = ? ORDER BY created_at DESC, id ASC",
+  );
+  const listAssetsStatus = sql(
+    "SELECT * FROM models_trained_assets WHERE workspace_id = ? AND status = ? ORDER BY created_at DESC, id ASC",
+  );
   const getAsset = sql("SELECT * FROM models_trained_assets WHERE workspace_id = ? AND id = ?");
   const putAsset = sql(`INSERT INTO models_trained_assets (
       workspace_id, id, name, base_model, base_license, sensitivity_label_id, encrypted_ref,
@@ -136,7 +173,9 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
 
   return repositoryOf<ProcessOpsRepository>(database, {
     listAiReleases: (workspace, status) =>
-      ((status ? listAiReleasesStatus.all(workspace, status) : listAiReleasesAll.all(workspace)) as AiReleaseRow[]).map(aiReleaseFromRow),
+      ((status ? listAiReleasesStatus.all(workspace, status) : listAiReleasesAll.all(workspace)) as AiReleaseRow[]).map(
+        aiReleaseFromRow,
+      ),
     getAiRelease: (workspace, id) => {
       const row = getAiRelease.get(workspace, id) as AiReleaseRow | undefined;
       return row ? aiReleaseFromRow(row) : undefined;
@@ -149,32 +188,58 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
       const row = nextAiReleaseVersion.get(workspace) as { max_ver: number | string } | undefined;
       return Number(row?.max_ver ?? 0) + 1;
     },
-    putAiRelease: (release) => { putAiRelease.run(...aiReleaseValues(release)); },
+    putAiRelease: (release) => {
+      putAiRelease.run(...aiReleaseValues(release));
+    },
 
     listReplays: (workspace, releaseId) =>
-      ((releaseId ? listReplaysRel.all(workspace, releaseId) : listReplaysAll.all(workspace)) as ReleaseReplayRow[]).map(releaseReplayFromRow),
+      (
+        (releaseId ? listReplaysRel.all(workspace, releaseId) : listReplaysAll.all(workspace)) as ReleaseReplayRow[]
+      ).map(releaseReplayFromRow),
     getReplay: (workspace, id) => {
       const row = getReplay.get(workspace, id) as ReleaseReplayRow | undefined;
       return row ? releaseReplayFromRow(row) : undefined;
     },
-    putReplay: (replay) => { putReplay.run(...releaseReplayValues(replay)); },
+    putReplay: (replay) => {
+      putReplay.run(...releaseReplayValues(replay));
+    },
 
     listReleaseRollouts: (workspace, filter = {}) => {
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (filter.releaseId) { where.push("release_id = ?"); values.push(filter.releaseId); }
-      if (filter.status) { where.push("status = ?"); values.push(filter.status); }
-      return (database.prepare(`SELECT * FROM models_release_rollouts WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id ASC`).all(...values) as ReleaseRolloutRow[]).map(releaseRolloutFromRow);
+      if (filter.releaseId) {
+        where.push("release_id = ?");
+        values.push(filter.releaseId);
+      }
+      if (filter.status) {
+        where.push("status = ?");
+        values.push(filter.status);
+      }
+      return (
+        database
+          .prepare(
+            `SELECT * FROM models_release_rollouts WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id ASC`,
+          )
+          .all(...values) as ReleaseRolloutRow[]
+      ).map(releaseRolloutFromRow);
     },
     listAllActiveReleaseRollouts: () =>
-      (database.prepare("SELECT * FROM models_release_rollouts WHERE status = 'active' ORDER BY started_at DESC, id ASC").all() as ReleaseRolloutRow[]).map(releaseRolloutFromRow),
+      (
+        database
+          .prepare("SELECT * FROM models_release_rollouts WHERE status = 'active' ORDER BY started_at DESC, id ASC")
+          .all() as ReleaseRolloutRow[]
+      ).map(releaseRolloutFromRow),
     getReleaseRollout: (workspace, id) => {
       const row = getReleaseRollout.get(workspace, id) as ReleaseRolloutRow | undefined;
       return row ? releaseRolloutFromRow(row) : undefined;
     },
-    putReleaseRollout: (rollout) => { putReleaseRollout.run(...releaseRolloutValues(rollout)); },
+    putReleaseRollout: (rollout) => {
+      putReleaseRollout.run(...releaseRolloutValues(rollout));
+    },
 
-    addCallTrace: (trace) => { addCallTrace.run(...callTraceValues(trace)); },
+    addCallTrace: (trace) => {
+      addCallTrace.run(...callTraceValues(trace));
+    },
     getCallTrace: (workspace, id) => {
       const row = getCallTrace.get(workspace, id) as CallTraceRow | undefined;
       return row ? callTraceFromRow(row) : undefined;
@@ -182,27 +247,64 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
     listCallTraces: (workspace, filter = {}) => {
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (filter.useId) { where.push("use_id = ?"); values.push(filter.useId); }
-      if (filter.taskId) { where.push("task_id = ?"); values.push(filter.taskId); }
-      if (filter.processId) { where.push("process_id = ?"); values.push(filter.processId); }
-      if (filter.releaseId) { where.push("release_id = ?"); values.push(filter.releaseId); }
-      if (filter.departmentId) { where.push("department_id = ?"); values.push(filter.departmentId); }
-      if (filter.correlationId) { where.push("correlation_id = ?"); values.push(filter.correlationId); }
-      if (filter.status) { where.push("status = ?"); values.push(filter.status); }
-      if (filter.from !== undefined) { where.push("created_at >= ?"); values.push(filter.from); }
-      if (filter.to !== undefined) { where.push("created_at <= ?"); values.push(filter.to); }
+      if (filter.useId) {
+        where.push("use_id = ?");
+        values.push(filter.useId);
+      }
+      if (filter.taskId) {
+        where.push("task_id = ?");
+        values.push(filter.taskId);
+      }
+      if (filter.processId) {
+        where.push("process_id = ?");
+        values.push(filter.processId);
+      }
+      if (filter.releaseId) {
+        where.push("release_id = ?");
+        values.push(filter.releaseId);
+      }
+      if (filter.departmentId) {
+        where.push("department_id = ?");
+        values.push(filter.departmentId);
+      }
+      if (filter.correlationId) {
+        where.push("correlation_id = ?");
+        values.push(filter.correlationId);
+      }
+      if (filter.status) {
+        where.push("status = ?");
+        values.push(filter.status);
+      }
+      if (filter.from !== undefined) {
+        where.push("created_at >= ?");
+        values.push(filter.from);
+      }
+      if (filter.to !== undefined) {
+        where.push("created_at <= ?");
+        values.push(filter.to);
+      }
       values.push(filter.limit ?? 200);
-      return (database.prepare(`SELECT * FROM models_call_traces WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`).all(...values) as CallTraceRow[]).map(callTraceFromRow);
+      return (
+        database
+          .prepare(
+            `SELECT * FROM models_call_traces WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`,
+          )
+          .all(...values) as CallTraceRow[]
+      ).map(callTraceFromRow);
     },
     purgeOldCallTraces: (workspace, olderThan) => Number(purgeOldCallTraces.run(workspace, olderThan).changes ?? 0),
 
     listTasks: (workspace, useId) =>
-      ((useId ? listTasksUse.all(workspace, useId) : listTasksAll.all(workspace)) as ModelTaskRow[]).map(modelTaskFromRow),
+      ((useId ? listTasksUse.all(workspace, useId) : listTasksAll.all(workspace)) as ModelTaskRow[]).map(
+        modelTaskFromRow,
+      ),
     getTask: (workspace, id) => {
       const row = getTask.get(workspace, id) as ModelTaskRow | undefined;
       return row ? modelTaskFromRow(row) : undefined;
     },
-    putTask: (task) => { putTask.run(...modelTaskValues(task)); },
+    putTask: (task) => {
+      putTask.run(...modelTaskValues(task));
+    },
     deleteTask: (workspace, id) => Number(deleteTask.run(workspace, id).changes ?? 0) > 0,
 
     listProcesses: (workspace) => (listProcesses.all(workspace) as ProcessCatalogRow[]).map(processCatalogFromRow),
@@ -214,49 +316,98 @@ export function sqliteProcessOps(database: SqliteDatabase): ProcessOpsRepository
       const row = getProcessBySlug.get(workspace, slug) as ProcessCatalogRow | undefined;
       return row ? processCatalogFromRow(row) : undefined;
     },
-    putProcess: (process) => { putProcess.run(...processCatalogValues(process)); },
+    putProcess: (process) => {
+      putProcess.run(...processCatalogValues(process));
+    },
 
-    addProcessInstance: (instance) => { addProcessInstance.run(...processInstanceValues(instance)); },
+    addProcessInstance: (instance) => {
+      addProcessInstance.run(...processInstanceValues(instance));
+    },
     listProcessInstances: (workspace, filter = {}) => {
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (filter.processId) { where.push("process_id = ?"); values.push(filter.processId); }
-      if (filter.departmentId) { where.push("department_id = ?"); values.push(filter.departmentId); }
-      if (filter.from !== undefined) { where.push("started_at >= ?"); values.push(filter.from); }
-      if (filter.to !== undefined) { where.push("started_at <= ?"); values.push(filter.to); }
+      if (filter.processId) {
+        where.push("process_id = ?");
+        values.push(filter.processId);
+      }
+      if (filter.departmentId) {
+        where.push("department_id = ?");
+        values.push(filter.departmentId);
+      }
+      if (filter.from !== undefined) {
+        where.push("started_at >= ?");
+        values.push(filter.from);
+      }
+      if (filter.to !== undefined) {
+        where.push("started_at <= ?");
+        values.push(filter.to);
+      }
       values.push(filter.limit ?? 1000);
-      return (database.prepare(`SELECT * FROM models_process_instances WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id ASC LIMIT ?`).all(...values) as ProcessInstanceRow[]).map(processInstanceFromRow);
+      return (
+        database
+          .prepare(
+            `SELECT * FROM models_process_instances WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id ASC LIMIT ?`,
+          )
+          .all(...values) as ProcessInstanceRow[]
+      ).map(processInstanceFromRow);
     },
 
     listProposals: (workspace, filter = {}) => {
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (filter.kind) { where.push("kind = ?"); values.push(filter.kind); }
-      if (filter.targetScope) { where.push("target_scope = ?"); values.push(filter.targetScope); }
-      if (filter.targetUserId) { where.push("target_user_id = ?"); values.push(filter.targetUserId); }
-      if (filter.status) { where.push("status = ?"); values.push(filter.status); }
+      if (filter.kind) {
+        where.push("kind = ?");
+        values.push(filter.kind);
+      }
+      if (filter.targetScope) {
+        where.push("target_scope = ?");
+        values.push(filter.targetScope);
+      }
+      if (filter.targetUserId) {
+        where.push("target_user_id = ?");
+        values.push(filter.targetUserId);
+      }
+      if (filter.status) {
+        where.push("status = ?");
+        values.push(filter.status);
+      }
       values.push(filter.limit ?? 200);
-      return (database.prepare(`SELECT * FROM models_learning_proposals WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`).all(...values) as LearningProposalRow[]).map(learningProposalFromRow);
+      return (
+        database
+          .prepare(
+            `SELECT * FROM models_learning_proposals WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`,
+          )
+          .all(...values) as LearningProposalRow[]
+      ).map(learningProposalFromRow);
     },
     getProposal: (workspace, id) => {
       const row = getProposal.get(workspace, id) as LearningProposalRow | undefined;
       return row ? learningProposalFromRow(row) : undefined;
     },
-    putProposal: (proposal) => { putProposal.run(...learningProposalValues(proposal)); },
+    putProposal: (proposal) => {
+      putProposal.run(...learningProposalValues(proposal));
+    },
 
-    listConsentAcks: (workspace) => (listConsentAcks.all(workspace) as LearningConsentAckRow[]).map(learningConsentAckFromRow),
+    listConsentAcks: (workspace) =>
+      (listConsentAcks.all(workspace) as LearningConsentAckRow[]).map(learningConsentAckFromRow),
     getConsentAck: (workspace, departmentId) => {
       const row = getConsentAck.get(workspace, departmentId) as LearningConsentAckRow | undefined;
       return row ? learningConsentAckFromRow(row) : undefined;
     },
-    putConsentAck: (ack) => { putConsentAck.run(...learningConsentAckValues(ack)); },
+    putConsentAck: (ack) => {
+      putConsentAck.run(...learningConsentAckValues(ack));
+    },
 
     listTrainedAssets: (workspace, status) =>
-      ((status ? listAssetsStatus.all(workspace, status) : listAssetsAll.all(workspace)) as TrainedAssetRow[]).map(trainedAssetFromRow),
+      ((status ? listAssetsStatus.all(workspace, status) : listAssetsAll.all(workspace)) as TrainedAssetRow[]).map(
+        trainedAssetFromRow,
+      ),
     getTrainedAsset: (workspace, id) => {
       const row = getAsset.get(workspace, id) as TrainedAssetRow | undefined;
       return row ? trainedAssetFromRow(row) : undefined;
     },
-    putTrainedAsset: (asset) => { putAsset.run(...trainedAssetValues(asset)); },
+    putTrainedAsset: (asset) => {
+      putAsset.run(...trainedAssetValues(asset));
+    },
   });
 }

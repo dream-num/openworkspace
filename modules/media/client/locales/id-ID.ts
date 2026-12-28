@@ -10,7 +10,8 @@ export default {
   "images.change.background.working": "Menghapus latar belakang…",
   "images.change.cancel": "Batal",
   "images.change.cancelling": "Membatalkan…",
-  "images.change.conflict": "Gambar disimpan di tempat lain saat model bekerja. Tidak ada perubahan yang diterapkan. Coba lagi.",
+  "images.change.conflict":
+    "Gambar disimpan di tempat lain saat model bekerja. Tidak ada perubahan yang diterapkan. Coba lagi.",
   "images.change.dismiss": "Tutup",
   "images.change.failed": "Gambar tidak dapat diubah. Coba lagi.",
   "images.change.prompt": "Jelaskan perubahan yang diinginkan pada gambar ini",
@@ -23,15 +24,20 @@ export default {
   "images.change.title": "Ubah gambar dengan AI",
   "images.change.unread": "Gambar tidak dapat dibaca. Coba lagi.",
   "images.change.unusable": "Respons model tidak dapat digunakan. Tidak ada perubahan yang diterapkan. Coba lagi.",
-  "images.import.animated": "Gambar animasi tidak dapat diedit di sini karena hanya bingkai pertama yang akan disimpan.",
+  "images.import.animated":
+    "Gambar animasi tidak dapat diedit di sini karena hanya bingkai pertama yang akan disimpan.",
   "images.import.bytes": "Tanpa server ruang kerja, Anda dapat mengedit gambar hingga 24 MB.",
   "images.import.decode": "Gambar ini tidak dapat dibaca.",
-  "images.import.heic": "Ruang kerja ini tidak memiliki pembaca HEIC. Administrator dapat menambahkannya, atau Anda dapat menyimpan gambar sebagai JPEG atau PNG lalu menguploadnya.",
+  "images.import.heic":
+    "Ruang kerja ini tidak memiliki pembaca HEIC. Administrator dapat menambahkannya, atau Anda dapat menyimpan gambar sebagai JPEG atau PNG lalu menguploadnya.",
   "images.import.large": "Gambar ini terlalu besar untuk diedit di sini.",
-  "images.import.pages": "TIFF dengan beberapa halaman tidak dapat diedit di sini karena hanya halaman pertama yang akan disimpan.",
-  "images.import.renderer": "Pengeditan TIFF memerlukan layanan gambar yang belum aktif di ruang kerja ini. Administrator dapat menyiapkannya.",
+  "images.import.pages":
+    "TIFF dengan beberapa halaman tidak dapat diedit di sini karena hanya halaman pertama yang akan disimpan.",
+  "images.import.renderer":
+    "Pengeditan TIFF memerlukan layanan gambar yang belum aktif di ruang kerja ini. Administrator dapat menyiapkannya.",
   "images.import.time": "Membaca gambar ini membutuhkan terlalu banyak waktu atau memori.",
-  "images.import.type": "Jenis gambar ini tidak dapat diedit di sini. Editor mendukung PNG, JPEG, WebP, BMP, AVIF, SVG, dan TIFF.",
+  "images.import.type":
+    "Jenis gambar ini tidak dapat diedit di sini. Editor mendukung PNG, JPEG, WebP, BMP, AVIF, SVG, dan TIFF.",
   "images.kind.image.label": "Gambar",
   "images.kind.image.plural": "Gambar",
   "images.kind.image.title": "Gambar tanpa judul",
@@ -78,5 +84,5 @@ export default {
   "images.transform.subtitle": "Sesuaikan bingkai",
   "images.transform.title": "Transformasi",
   "images.transform.turn": "Putar 90° berlawanan arah jarum jam",
-  "images.unreadable": "File tidak dapat ditampilkan karena tidak berisi gambar yang dibuat dengan editor ini."
+  "images.unreadable": "File tidak dapat ditampilkan karena tidak berisi gambar yang dibuat dengan editor ini.",
 };

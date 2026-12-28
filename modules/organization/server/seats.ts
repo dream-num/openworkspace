@@ -3,9 +3,19 @@ import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { ancestorIdsOf, formatDepartmentPath } from "@open-workspace/core/departments";
 import {
-  DEFAULT_SEAT_LIMIT, DEFAULT_SEAT_WARNING_PERCENT, MAX_SEAT_LIMIT, MAX_SEAT_WARNING_PERCENT,
-  MIN_SEAT_LIMIT, MIN_SEAT_WARNING_PERCENT, seatEnforcements, seatEvents, seatSettingKeys, seatStatusOf,
-  seatStatuses, type SeatEnforcement, type SeatOverview,
+  DEFAULT_SEAT_LIMIT,
+  DEFAULT_SEAT_WARNING_PERCENT,
+  MAX_SEAT_LIMIT,
+  MAX_SEAT_WARNING_PERCENT,
+  MIN_SEAT_LIMIT,
+  MIN_SEAT_WARNING_PERCENT,
+  seatEnforcements,
+  seatEvents,
+  seatSettingKeys,
+  seatStatusOf,
+  seatStatuses,
+  type SeatEnforcement,
+  type SeatOverview,
 } from "@open-workspace/core/directory-admin";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers, consumesSeat } from "@open-workspace/core/organization";
@@ -22,74 +32,95 @@ import type { OrganizationRepository } from "./repository.ts";
  * (permits overage while reporting `over_limit` status and emitting `organization.seats.threshold`).
  */
 
-export const seatSettings: ConfigDefinition[] = [{
-  key: seatSettingKeys.limit,
-  version: 1,
-  type: "integer",
-  label: "Organization licensed seat limit",
-  description: "Set 0 for unlimited members or 1 to 300 for a managed limit.",
-  translations: {
-    "zh-CN": {
-      label: "组织授权席位上限",
-      description: "设为 0 时不限人数，设为 1 至 300 时按指定人数管理。",
-    },
-  },
-  default: DEFAULT_SEAT_LIMIT,
-  minimum: 0,
-  maximum: MAX_SEAT_LIMIT,
-  scopes: ["organization"],
-  effect: "live",
-}, {
-  key: seatSettingKeys.enforcement,
-  version: 1,
-  type: "enum",
-  options: [...seatEnforcements],
-  optionLabels: {
-    hard: "Hard limit (block new seats above limit)",
-    soft: "Soft limit (allow overage with warning)",
-  },
-  label: "Seat limit enforcement mode",
-  description: "Controls whether reaching the organization seat limit blocks adding or reactivating non-guest members (hard) or allows overage with capacity alerts (soft).",
-  translations: {
-    "zh-CN": {
-      label: "席位上限执行模式",
-      description: "控制达到组织席位上限时是强制阻止新增/重新激活非访客成员（强制限制），还是允许超额并告警（软性限制）。",
-      options: {
-        hard: "强制限制（超出上限时阻止新增席位）",
-        soft: "软性限制（允许超额并显示告警）",
+export const seatSettings: ConfigDefinition[] = [
+  {
+    key: seatSettingKeys.limit,
+    version: 1,
+    type: "integer",
+    label: "Organization licensed seat limit",
+    description: "Set 0 for unlimited members or 1 to 300 for a managed limit.",
+    translations: {
+      "zh-CN": {
+        label: "组织授权席位上限",
+        description: "设为 0 时不限人数，设为 1 至 300 时按指定人数管理。",
       },
     },
+    default: DEFAULT_SEAT_LIMIT,
+    minimum: 0,
+    maximum: MAX_SEAT_LIMIT,
+    scopes: ["organization"],
+    effect: "live",
   },
-  default: "hard",
-  scopes: ["organization"],
-  effect: "live",
-}, {
-  key: seatSettingKeys.warningPercent,
-  version: 1,
-  type: "integer",
-  label: "Seat utilization warning threshold (%)",
-  description: "Percentage of licensed seats used (50 to 99) at which seat capacity status transitions to warning.",
-  translations: {
-    "zh-CN": {
-      label: "席位使用率告警阈值 (%)",
-      description: "席位使用率达到该百分比（50 至 99）时，状态转为告警。",
+  {
+    key: seatSettingKeys.enforcement,
+    version: 1,
+    type: "enum",
+    options: [...seatEnforcements],
+    optionLabels: {
+      hard: "Hard limit (block new seats above limit)",
+      soft: "Soft limit (allow overage with warning)",
     },
+    label: "Seat limit enforcement mode",
+    description:
+      "Controls whether reaching the organization seat limit blocks adding or reactivating non-guest members (hard) or allows overage with capacity alerts (soft).",
+    translations: {
+      "zh-CN": {
+        label: "席位上限执行模式",
+        description:
+          "控制达到组织席位上限时是强制阻止新增/重新激活非访客成员（强制限制），还是允许超额并告警（软性限制）。",
+        options: {
+          hard: "强制限制（超出上限时阻止新增席位）",
+          soft: "软性限制（允许超额并显示告警）",
+        },
+      },
+    },
+    default: "hard",
+    scopes: ["organization"],
+    effect: "live",
   },
-  default: DEFAULT_SEAT_WARNING_PERCENT,
-  minimum: MIN_SEAT_WARNING_PERCENT,
-  maximum: MAX_SEAT_WARNING_PERCENT,
-  scopes: ["organization"],
-  effect: "live",
-}];
+  {
+    key: seatSettingKeys.warningPercent,
+    version: 1,
+    type: "integer",
+    label: "Seat utilization warning threshold (%)",
+    description: "Percentage of licensed seats used (50 to 99) at which seat capacity status transitions to warning.",
+    translations: {
+      "zh-CN": {
+        label: "席位使用率告警阈值 (%)",
+        description: "席位使用率达到该百分比（50 至 99）时，状态转为告警。",
+      },
+    },
+    default: DEFAULT_SEAT_WARNING_PERCENT,
+    minimum: MIN_SEAT_WARNING_PERCENT,
+    maximum: MAX_SEAT_WARNING_PERCENT,
+    scopes: ["organization"],
+    effect: "live",
+  },
+];
 
 export { consumesSeat };
 
 const seatOverviewSchema: JsonSchema = {
   type: "object",
   required: [
-    "workspace", "plan", "minSeats", "maxSeats", "limit", "enforcement", "warningPercent",
-    "activeSeats", "availableSeats", "overLimitBy", "utilizationPercent", "status",
-    "suspendedMembers", "guests", "pendingInvitations", "pendingSeatInvitations", "roles", "byDepartment",
+    "workspace",
+    "plan",
+    "minSeats",
+    "maxSeats",
+    "limit",
+    "enforcement",
+    "warningPercent",
+    "activeSeats",
+    "availableSeats",
+    "overLimitBy",
+    "utilizationPercent",
+    "status",
+    "suspendedMembers",
+    "guests",
+    "pendingInvitations",
+    "pendingSeatInvitations",
+    "roles",
+    "byDepartment",
   ],
   properties: {
     workspace: { type: "string" },
@@ -153,13 +184,15 @@ export function createSeatManagement(options: {
       configuration?.value<string>(seatSettingKeys.enforcement, at),
       configuration?.value<number>(seatSettingKeys.warningPercent, at),
     ]);
-    const limit = typeof rawLimit === "number" && Number.isInteger(rawLimit)
-      ? Math.min(MAX_SEAT_LIMIT, Math.max(0, rawLimit))
-      : DEFAULT_SEAT_LIMIT;
+    const limit =
+      typeof rawLimit === "number" && Number.isInteger(rawLimit)
+        ? Math.min(MAX_SEAT_LIMIT, Math.max(0, rawLimit))
+        : DEFAULT_SEAT_LIMIT;
     const enforcement: SeatEnforcement = rawEnforcement === "soft" ? "soft" : "hard";
-    const warningPercent = typeof rawWarning === "number" && Number.isInteger(rawWarning)
-      ? Math.min(MAX_SEAT_WARNING_PERCENT, Math.max(MIN_SEAT_WARNING_PERCENT, rawWarning))
-      : DEFAULT_SEAT_WARNING_PERCENT;
+    const warningPercent =
+      typeof rawWarning === "number" && Number.isInteger(rawWarning)
+        ? Math.min(MAX_SEAT_WARNING_PERCENT, Math.max(MIN_SEAT_WARNING_PERCENT, rawWarning))
+        : DEFAULT_SEAT_WARNING_PERCENT;
     return { limit, enforcement, warningPercent };
   }
 
@@ -260,7 +293,9 @@ export function createSeatManagement(options: {
       const now = Date.now();
       const ignore = opts.ignoreInvitationEmail?.toLowerCase();
       const pending = await store.invitations(workspace);
-      reserved = pending.filter((inv) => inv.expiresAt > now && inv.role !== "guest" && inv.email.toLowerCase() !== ignore).length;
+      reserved = pending.filter(
+        (inv) => inv.expiresAt > now && inv.role !== "guest" && inv.email.toLowerCase() !== ignore,
+      ).length;
     }
     const projectedSeats = activeSeats + reserved + addingSeats;
     if (projectedSeats > policy.limit) {
@@ -280,107 +315,151 @@ export function createSeatManagement(options: {
     if (!events || !(await policyOf(workspace)).limit) return;
     const stats = await overview(workspace);
     if (stats.status !== "ok") {
-      await events.publish(context, seatEvents[1].type, {
-        activeSeats: stats.activeSeats,
-        limit: stats.limit,
-        status: stats.status,
-      }, { subject: workspace }).catch(() => undefined);
+      await events
+        .publish(
+          context,
+          seatEvents[1].type,
+          {
+            activeSeats: stats.activeSeats,
+            limit: stats.limit,
+            status: stats.status,
+          },
+          { subject: workspace },
+        )
+        .catch(() => undefined);
     }
   }
 
-  const capabilities: Capability[] = [{
-    definition: {
-      id: "organization.seats.get",
-      version: 1,
-      module: "organization",
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      openWorld: false,
-      execution: "inline",
-      channels: ["http", "mcp", "cli", "automation"],
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "organization.organization" }],
-      description: "Reads the organization's Business Plus seat capacity and utilization (unlimited by default): active licensed seats, available seats, enforcement mode (hard or soft), warning threshold, status, suspended members, guests, pending invitations, role counts and department breakdown.",
-      input: { type: "object", additionalProperties: false, properties: {} },
-      output: seatOverviewSchema,
-    } satisfies CapabilityDefinition,
-    run: async (_input, context) => {
-      if (context.role === "guest") throw new WorkspaceError("forbidden", "Guests cannot read organization seat utilization.");
-      return overview(context.workspace);
-    },
-  }, {
-    definition: {
-      id: "organization.seats.update",
-      version: 1,
-      module: "organization",
-      kind: "command",
-      effect: "write",
-      idempotent: true,
-      openWorld: false,
-      execution: "inline",
-      channels: ["http", "cli"],
-      leftOut: administrationLeftOut,
-      administrative: true,
-      requires: { scopes: ["write"] },
-      acts: [{ act: "set_policy", resource: "organization.organization" }],
-      description: "Updates the organization's licensed seat limit (0 for unlimited, 1 to 300 for a managed limit), enforcement mode (hard or soft) and warning threshold percentage. For organization administrators. Answers with the updated seat utilization overview.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          limit: { type: "integer", minimum: 0, maximum: MAX_SEAT_LIMIT, description: "Configured licensed seat limit (0 for unlimited, 1 to 300 for a managed limit)." },
-          enforcement: { enum: [...seatEnforcements], description: "hard blocks adding seats past the limit; soft allows overage with a warning." },
-          warningPercent: { type: "integer", minimum: MIN_SEAT_WARNING_PERCENT, maximum: MAX_SEAT_WARNING_PERCENT, description: "Utilization percentage threshold for warning status (50 to 99)." },
-        },
+  const capabilities: Capability[] = [
+    {
+      definition: {
+        id: "organization.seats.get",
+        version: 1,
+        module: "organization",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
+        execution: "inline",
+        channels: ["http", "mcp", "cli", "automation"],
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "organization.organization" }],
+        description:
+          "Reads the organization's Business Plus seat capacity and utilization (unlimited by default): active licensed seats, available seats, enforcement mode (hard or soft), warning threshold, status, suspended members, guests, pending invitations, role counts and department breakdown.",
+        input: { type: "object", additionalProperties: false, properties: {} },
+        output: seatOverviewSchema,
+      } satisfies CapabilityDefinition,
+      run: async (_input, context) => {
+        if (context.role === "guest")
+          throw new WorkspaceError("forbidden", "Guests cannot read organization seat utilization.");
+        return overview(context.workspace);
       },
-      output: seatOverviewSchema,
-    } satisfies CapabilityDefinition,
-    run: async (rawInput, context) => {
-      if (!administers(context.role) && !context.scopes.includes("admin")) {
-        throw new WorkspaceError("forbidden", "Only organization administrators can update seat capacity settings.");
-      }
-      if (!configuration) throw new WorkspaceError("not_configured", "Configuration service is unavailable.");
-      const input = rawInput as { limit?: number; enforcement?: SeatEnforcement; warningPercent?: number };
-      const changes: Record<string, number | string> = {};
-      if (input.limit !== undefined) {
-        if (!Number.isInteger(input.limit) || input.limit < 0 || input.limit > MAX_SEAT_LIMIT) {
-          throw new WorkspaceError("invalid_input", `Seat limit must be an integer between 0 and ${MAX_SEAT_LIMIT}.`);
-        }
-        changes[seatSettingKeys.limit] = input.limit;
-      }
-      if (input.enforcement !== undefined) {
-        if (!seatEnforcements.includes(input.enforcement)) {
-          throw new WorkspaceError("invalid_input", `Seat enforcement must be one of: ${seatEnforcements.join(", ")}.`);
-        }
-        changes[seatSettingKeys.enforcement] = input.enforcement;
-      }
-      if (input.warningPercent !== undefined) {
-        if (!Number.isInteger(input.warningPercent) || input.warningPercent < MIN_SEAT_WARNING_PERCENT || input.warningPercent > MAX_SEAT_WARNING_PERCENT) {
-          throw new WorkspaceError("invalid_input", `Warning threshold must be an integer between ${MIN_SEAT_WARNING_PERCENT} and ${MAX_SEAT_WARNING_PERCENT}.`);
-        }
-        changes[seatSettingKeys.warningPercent] = input.warningPercent;
-      }
-      if (Object.keys(changes).length === 0) {
-        throw new WorkspaceError("invalid_input", "Specify at least one seat setting to update: limit, enforcement, or warningPercent.");
-      }
-      const at = { organization: context.workspace };
-      const requests = await Promise.all(
-        Object.entries(changes).map(async ([key, value]) => {
-          const current = await configuration.stored(key, "organization", at);
-          return { key, value, expectedVersion: current.version, actor: context.actor.id };
-        }),
-      );
-      await configuration.changeMany("organization", at, requests, context);
-      const updated = await overview(context.workspace);
-      await events?.publish(context, seatEvents[0].type, {
-        limit: updated.limit,
-        enforcement: updated.enforcement,
-        warningPercent: updated.warningPercent,
-      }, { subject: context.workspace });
-      return updated;
     },
-  }];
+    {
+      definition: {
+        id: "organization.seats.update",
+        version: 1,
+        module: "organization",
+        kind: "command",
+        effect: "write",
+        idempotent: true,
+        openWorld: false,
+        execution: "inline",
+        channels: ["http", "cli"],
+        leftOut: administrationLeftOut,
+        administrative: true,
+        requires: { scopes: ["write"] },
+        acts: [{ act: "set_policy", resource: "organization.organization" }],
+        description:
+          "Updates the organization's licensed seat limit (0 for unlimited, 1 to 300 for a managed limit), enforcement mode (hard or soft) and warning threshold percentage. For organization administrators. Answers with the updated seat utilization overview.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            limit: {
+              type: "integer",
+              minimum: 0,
+              maximum: MAX_SEAT_LIMIT,
+              description: "Configured licensed seat limit (0 for unlimited, 1 to 300 for a managed limit).",
+            },
+            enforcement: {
+              enum: [...seatEnforcements],
+              description: "hard blocks adding seats past the limit; soft allows overage with a warning.",
+            },
+            warningPercent: {
+              type: "integer",
+              minimum: MIN_SEAT_WARNING_PERCENT,
+              maximum: MAX_SEAT_WARNING_PERCENT,
+              description: "Utilization percentage threshold for warning status (50 to 99).",
+            },
+          },
+        },
+        output: seatOverviewSchema,
+      } satisfies CapabilityDefinition,
+      run: async (rawInput, context) => {
+        if (!administers(context.role) && !context.scopes.includes("admin")) {
+          throw new WorkspaceError("forbidden", "Only organization administrators can update seat capacity settings.");
+        }
+        if (!configuration) throw new WorkspaceError("not_configured", "Configuration service is unavailable.");
+        const input = rawInput as { limit?: number; enforcement?: SeatEnforcement; warningPercent?: number };
+        const changes: Record<string, number | string> = {};
+        if (input.limit !== undefined) {
+          if (!Number.isInteger(input.limit) || input.limit < 0 || input.limit > MAX_SEAT_LIMIT) {
+            throw new WorkspaceError("invalid_input", `Seat limit must be an integer between 0 and ${MAX_SEAT_LIMIT}.`);
+          }
+          changes[seatSettingKeys.limit] = input.limit;
+        }
+        if (input.enforcement !== undefined) {
+          if (!seatEnforcements.includes(input.enforcement)) {
+            throw new WorkspaceError(
+              "invalid_input",
+              `Seat enforcement must be one of: ${seatEnforcements.join(", ")}.`,
+            );
+          }
+          changes[seatSettingKeys.enforcement] = input.enforcement;
+        }
+        if (input.warningPercent !== undefined) {
+          if (
+            !Number.isInteger(input.warningPercent) ||
+            input.warningPercent < MIN_SEAT_WARNING_PERCENT ||
+            input.warningPercent > MAX_SEAT_WARNING_PERCENT
+          ) {
+            throw new WorkspaceError(
+              "invalid_input",
+              `Warning threshold must be an integer between ${MIN_SEAT_WARNING_PERCENT} and ${MAX_SEAT_WARNING_PERCENT}.`,
+            );
+          }
+          changes[seatSettingKeys.warningPercent] = input.warningPercent;
+        }
+        if (Object.keys(changes).length === 0) {
+          throw new WorkspaceError(
+            "invalid_input",
+            "Specify at least one seat setting to update: limit, enforcement, or warningPercent.",
+          );
+        }
+        const at = { organization: context.workspace };
+        const requests = await Promise.all(
+          Object.entries(changes).map(async ([key, value]) => {
+            const current = await configuration.stored(key, "organization", at);
+            return { key, value, expectedVersion: current.version, actor: context.actor.id };
+          }),
+        );
+        await configuration.changeMany("organization", at, requests, context);
+        const updated = await overview(context.workspace);
+        await events?.publish(
+          context,
+          seatEvents[0].type,
+          {
+            limit: updated.limit,
+            enforcement: updated.enforcement,
+            warningPercent: updated.warningPercent,
+          },
+          { subject: context.workspace },
+        );
+        return updated;
+      },
+    },
+  ];
 
   return { policyOf, overview, assertSeatAvailable, notifyThresholdIfNeeded, capabilities };
 }

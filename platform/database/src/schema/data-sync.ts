@@ -1,5 +1,10 @@
 import type {
-  StoredDataConnection, StoredDataNode, StoredDataNodeGrant, StoredDataNodeVersion, StoredDataSyncSchema, StoredFileSyncFreshness,
+  StoredDataConnection,
+  StoredDataNode,
+  StoredDataNodeGrant,
+  StoredDataNodeVersion,
+  StoredDataSyncSchema,
+  StoredFileSyncFreshness,
 } from "@open-workspace/automation-server/repository";
 import type { Migration } from "./migration.ts";
 
@@ -157,7 +162,8 @@ export const dataProviderMigration: Migration = {
   removes: { since: "0.1.0" },
   dataMigration: {
     strategy: "copy-table",
-    description: "Preserve all connection fields, node versions and grant hierarchies while widening the connection kind check.",
+    description:
+      "Preserve all connection fields, node versions and grant hierarchies while widening the connection kind check.",
   },
   postgres: `
     ALTER TABLE automation_data_connections DROP CONSTRAINT automation_data_connections_kind_check;
@@ -256,19 +262,61 @@ export interface DataConnectionRow {
 }
 
 export const dataConnectionColumns = [
-  "workspace_id", "id", "layer", "department_id", "owner_user_id", "name", "description", "kind", "address",
-  "config_json", "secret_ref", "access_mode", "allow_adhoc_sql", "max_concurrent_queries", "allowed_run_window_json",
-  "enabled", "disabled_reason", "disabled_by", "disabled_at", "last_used_at", "run_count", "version",
-  "created_at", "created_by", "updated_at", "updated_by",
+  "workspace_id",
+  "id",
+  "layer",
+  "department_id",
+  "owner_user_id",
+  "name",
+  "description",
+  "kind",
+  "address",
+  "config_json",
+  "secret_ref",
+  "access_mode",
+  "allow_adhoc_sql",
+  "max_concurrent_queries",
+  "allowed_run_window_json",
+  "enabled",
+  "disabled_reason",
+  "disabled_by",
+  "disabled_at",
+  "last_used_at",
+  "run_count",
+  "version",
+  "created_at",
+  "created_by",
+  "updated_at",
+  "updated_by",
 ].join(", ");
 
 export const dataConnectionValues = (entry: StoredDataConnection) => [
-  entry.workspace, entry.id, entry.layer, entry.departmentId ?? null, entry.ownerUserId ?? null,
-  entry.name, entry.description, entry.kind, entry.address, JSON.stringify(entry.config), entry.secretRef ?? null,
-  entry.accessMode, entry.allowAdhocSql ? 1 : 0, entry.maxConcurrentQueries,
+  entry.workspace,
+  entry.id,
+  entry.layer,
+  entry.departmentId ?? null,
+  entry.ownerUserId ?? null,
+  entry.name,
+  entry.description,
+  entry.kind,
+  entry.address,
+  JSON.stringify(entry.config),
+  entry.secretRef ?? null,
+  entry.accessMode,
+  entry.allowAdhocSql ? 1 : 0,
+  entry.maxConcurrentQueries,
   entry.allowedRunWindow ? JSON.stringify(entry.allowedRunWindow) : null,
-  entry.enabled ? 1 : 0, entry.disabledReason ?? null, entry.disabledBy ?? null, entry.disabledAt ?? null,
-  entry.lastUsedAt ?? null, entry.runCount, entry.version, entry.createdAt, entry.createdBy, entry.updatedAt, entry.updatedBy,
+  entry.enabled ? 1 : 0,
+  entry.disabledReason ?? null,
+  entry.disabledBy ?? null,
+  entry.disabledAt ?? null,
+  entry.lastUsedAt ?? null,
+  entry.runCount,
+  entry.version,
+  entry.createdAt,
+  entry.createdBy,
+  entry.updatedAt,
+  entry.updatedBy,
 ];
 
 export const dataConnectionFromRow = (row: DataConnectionRow): StoredDataConnection => ({
@@ -322,16 +370,45 @@ export interface DataNodeRow {
 }
 
 export const dataNodeColumns = [
-  "workspace_id", "id", "connection_id", "layer", "department_id", "name", "icon", "description", "kind",
-  "access_mode", "current_version", "enabled", "disabled_reason", "admin_contact",
-  "created_at", "created_by", "updated_at", "updated_by",
+  "workspace_id",
+  "id",
+  "connection_id",
+  "layer",
+  "department_id",
+  "name",
+  "icon",
+  "description",
+  "kind",
+  "access_mode",
+  "current_version",
+  "enabled",
+  "disabled_reason",
+  "admin_contact",
+  "created_at",
+  "created_by",
+  "updated_at",
+  "updated_by",
 ].join(", ");
 
 export const dataNodeValues = (entry: StoredDataNode) => [
-  entry.workspace, entry.id, entry.connectionId, entry.layer, entry.departmentId ?? null,
-  entry.name, entry.icon, entry.description, entry.kind, entry.accessMode, entry.currentVersion,
-  entry.enabled ? 1 : 0, entry.disabledReason ?? null, entry.adminContact ?? null,
-  entry.createdAt, entry.createdBy, entry.updatedAt, entry.updatedBy,
+  entry.workspace,
+  entry.id,
+  entry.connectionId,
+  entry.layer,
+  entry.departmentId ?? null,
+  entry.name,
+  entry.icon,
+  entry.description,
+  entry.kind,
+  entry.accessMode,
+  entry.currentVersion,
+  entry.enabled ? 1 : 0,
+  entry.disabledReason ?? null,
+  entry.adminContact ?? null,
+  entry.createdAt,
+  entry.createdBy,
+  entry.updatedAt,
+  entry.updatedBy,
 ];
 
 export const dataNodeFromRow = (row: DataNodeRow): StoredDataNode => ({
@@ -372,17 +449,35 @@ export interface DataNodeVersionRow {
 }
 
 export const dataNodeVersionColumns = [
-  "workspace_id", "node_id", "version", "spec_json", "parameter_schema_json", "caller_bindings_json",
-  "allowed_tables_json", "allowed_columns_json", "row_limit", "sensitivity_label_id", "sensitivity_label_values_json",
-  "created_at", "created_by",
+  "workspace_id",
+  "node_id",
+  "version",
+  "spec_json",
+  "parameter_schema_json",
+  "caller_bindings_json",
+  "allowed_tables_json",
+  "allowed_columns_json",
+  "row_limit",
+  "sensitivity_label_id",
+  "sensitivity_label_values_json",
+  "created_at",
+  "created_by",
 ].join(", ");
 
 export const dataNodeVersionValues = (entry: StoredDataNodeVersion) => [
-  entry.workspace, entry.nodeId, entry.version, JSON.stringify(entry.spec), JSON.stringify(entry.parameterSchema),
-  JSON.stringify(entry.callerBindings), JSON.stringify(entry.allowedTables), JSON.stringify(entry.allowedColumns),
-  entry.rowLimit, entry.sensitivityLabelId ?? null,
+  entry.workspace,
+  entry.nodeId,
+  entry.version,
+  JSON.stringify(entry.spec),
+  JSON.stringify(entry.parameterSchema),
+  JSON.stringify(entry.callerBindings),
+  JSON.stringify(entry.allowedTables),
+  JSON.stringify(entry.allowedColumns),
+  entry.rowLimit,
+  entry.sensitivityLabelId ?? null,
   entry.sensitivityLabelValues ? JSON.stringify(entry.sensitivityLabelValues) : null,
-  entry.createdAt, entry.createdBy,
+  entry.createdAt,
+  entry.createdBy,
 ];
 
 export const dataNodeVersionFromRow = (row: DataNodeVersionRow): StoredDataNodeVersion => ({
@@ -396,7 +491,9 @@ export const dataNodeVersionFromRow = (row: DataNodeVersionRow): StoredDataNodeV
   allowedColumns: JSON.parse(row.allowed_columns_json),
   rowLimit: Number(row.row_limit),
   ...(row.sensitivity_label_id ? { sensitivityLabelId: row.sensitivity_label_id } : {}),
-  ...(row.sensitivity_label_values_json ? { sensitivityLabelValues: JSON.parse(row.sensitivity_label_values_json) } : {}),
+  ...(row.sensitivity_label_values_json
+    ? { sensitivityLabelValues: JSON.parse(row.sensitivity_label_values_json) }
+    : {}),
   createdAt: Number(row.created_at),
   createdBy: row.created_by,
 });
@@ -416,14 +513,31 @@ export interface DataNodeGrantRow {
 }
 
 export const dataNodeGrantColumns = [
-  "workspace_id", "id", "node_id", "parent_grant_id", "subject_kind", "subject_id",
-  "include_descendants", "can_regrant", "allow_adhoc_sql", "granted_by", "granted_at",
+  "workspace_id",
+  "id",
+  "node_id",
+  "parent_grant_id",
+  "subject_kind",
+  "subject_id",
+  "include_descendants",
+  "can_regrant",
+  "allow_adhoc_sql",
+  "granted_by",
+  "granted_at",
 ].join(", ");
 
 export const dataNodeGrantValues = (entry: StoredDataNodeGrant) => [
-  entry.workspace, entry.id, entry.nodeId, entry.parentGrantId ?? null, entry.subjectKind, entry.subjectId,
-  entry.includeDescendants ? 1 : 0, entry.canRegrant ? 1 : 0, entry.allowAdhocSql ? 1 : 0,
-  entry.grantedBy, entry.grantedAt,
+  entry.workspace,
+  entry.id,
+  entry.nodeId,
+  entry.parentGrantId ?? null,
+  entry.subjectKind,
+  entry.subjectId,
+  entry.includeDescendants ? 1 : 0,
+  entry.canRegrant ? 1 : 0,
+  entry.allowAdhocSql ? 1 : 0,
+  entry.grantedBy,
+  entry.grantedAt,
 ];
 
 export const dataNodeGrantFromRow = (row: DataNodeGrantRow): StoredDataNodeGrant => ({
@@ -452,12 +566,25 @@ export interface DataSyncSchemaRow {
 }
 
 export const dataSyncSchemaColumns = [
-  "workspace_id", "flow_id", "step_key", "columns_json", "updated_at", "acknowledged_at", "acknowledged_by", "drift_json",
+  "workspace_id",
+  "flow_id",
+  "step_key",
+  "columns_json",
+  "updated_at",
+  "acknowledged_at",
+  "acknowledged_by",
+  "drift_json",
 ].join(", ");
 
 export const dataSyncSchemaValues = (entry: StoredDataSyncSchema) => [
-  entry.workspace, entry.flowId, entry.stepKey, JSON.stringify(entry.columns), entry.updatedAt,
-  entry.acknowledgedAt ?? null, entry.acknowledgedBy ?? null, entry.drift ? JSON.stringify(entry.drift) : null,
+  entry.workspace,
+  entry.flowId,
+  entry.stepKey,
+  JSON.stringify(entry.columns),
+  entry.updatedAt,
+  entry.acknowledgedAt ?? null,
+  entry.acknowledgedBy ?? null,
+  entry.drift ? JSON.stringify(entry.drift) : null,
 ];
 
 export const dataSyncSchemaFromRow = (row: DataSyncSchemaRow): StoredDataSyncSchema => ({
@@ -485,12 +612,29 @@ export interface FileSyncFreshnessRow {
 }
 
 export const fileSyncFreshnessColumns = [
-  "workspace_id", "file_id", "flow_id", "flow_name", "node_id", "node_name", "synced_at", "row_count", "status", "message",
+  "workspace_id",
+  "file_id",
+  "flow_id",
+  "flow_name",
+  "node_id",
+  "node_name",
+  "synced_at",
+  "row_count",
+  "status",
+  "message",
 ].join(", ");
 
 export const fileSyncFreshnessValues = (entry: StoredFileSyncFreshness) => [
-  entry.workspace, entry.fileId, entry.flowId, entry.flowName, entry.nodeId ?? null, entry.nodeName ?? null,
-  entry.syncedAt, entry.rowCount, entry.status, entry.message ?? null,
+  entry.workspace,
+  entry.fileId,
+  entry.flowId,
+  entry.flowName,
+  entry.nodeId ?? null,
+  entry.nodeName ?? null,
+  entry.syncedAt,
+  entry.rowCount,
+  entry.status,
+  entry.message ?? null,
 ];
 
 export const fileSyncFreshnessFromRow = (row: FileSyncFreshnessRow): StoredFileSyncFreshness => ({

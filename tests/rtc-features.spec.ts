@@ -7,7 +7,12 @@ test("the app launcher and Admin show the calling features selected at install (
   const table = page.getByRole("table");
   await expect(table.getByRole("cell", { name: "Drive", exact: true })).toBeVisible();
   for (const [id, name] of [
-    ["chat", "Chat"], ["meet", "Meet"], ["rtc", "Calls"], ["recording", "Recording"], ["transcription", "Transcription"], ["minutes", "Meeting minutes"],
+    ["chat", "Chat"],
+    ["meet", "Meet"],
+    ["rtc", "Calls"],
+    ["recording", "Recording"],
+    ["transcription", "Transcription"],
+    ["minutes", "Meeting minutes"],
   ]) {
     const cell = table.getByRole("cell", { name, exact: true });
     if (selected.has(id)) await expect(cell).toBeVisible();
@@ -18,7 +23,10 @@ test("the app launcher and Admin show the calling features selected at install (
   await page.getByLabel("Apps").click();
   const launcher = page.locator(".apps-card");
   await expect(launcher.getByRole("link", { name: "Drive", exact: true })).toBeVisible();
-  for (const [id, name] of [["chat", "Chat"], ["meet", "Meet"]]) {
+  for (const [id, name] of [
+    ["chat", "Chat"],
+    ["meet", "Meet"],
+  ]) {
     const link = launcher.getByRole("link", { name, exact: true });
     if (selected.has(id)) await expect(link).toBeVisible();
     else await expect(link).toHaveCount(0);

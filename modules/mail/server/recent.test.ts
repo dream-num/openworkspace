@@ -1,16 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { MailMessage, MailSummary } from "@open-workspace/mail-contracts";
-import type { MailBindingRecord } from "./repository.ts";
 import { recentMail } from "./recent.ts";
+import type { MailBindingRecord } from "./repository.ts";
 
 const binding: MailBindingRecord = {
-  workspace: "org", user: "member", address: "member@example.test", provider: "gmail",
-  kind: "personal", state: "active", createdAt: 0, secret: "grant-reference",
+  workspace: "org",
+  user: "member",
+  address: "member@example.test",
+  provider: "gmail",
+  kind: "personal",
+  state: "active",
+  createdAt: 0,
+  secret: "grant-reference",
 };
 const day = 86_400_000;
 const summary = (id: string, receivedAt = 100 * day): MailSummary => ({
-  id, receivedAt, from: "sender@example.test", to: [binding.address], subject: "Plan", preview: "Planning", unread: true, starred: false,
+  id,
+  receivedAt,
+  from: "sender@example.test",
+  to: [binding.address],
+  subject: "Plan",
+  preview: "Planning",
+  unread: true,
+  starred: false,
 });
 
 test("Recent mail isolates grants and workspaces, expires by age or lifetime and skips drafts", () => {
@@ -22,12 +35,26 @@ test("Recent mail isolates grants and workspaces, expires by age or lifetime and
   personal.remember(summary("recent"), "link", "v1");
   assert.equal(personal.summary("recent", "v1")?.links, "link");
   assert.equal(personal.summary("recent", "v2"), undefined);
-  for (const other of [{ user: "other" }, { workspace: "other" }, { address: "other@example.test" }, { secret: "another-grant" }]) {
+  for (const other of [
+    { user: "other" },
+    { workspace: "other" },
+    { address: "other@example.test" },
+    { secret: "another-grant" },
+  ]) {
     assert.equal(cache.open({ ...binding, ...other }, 30)?.summary("recent", "v1"), undefined);
   }
   const message: MailMessage = {
-    ...summary("body"), threadId: "conversation", cc: [], bcc: [], replyTo: [], text: "Message text",
-    attachments: [], folders: ["inbox"], draft: true, references: [], inReplyTo: [],
+    ...summary("body"),
+    threadId: "conversation",
+    cc: [],
+    bcc: [],
+    replyTo: [],
+    text: "Message text",
+    attachments: [],
+    folders: ["inbox"],
+    draft: true,
+    references: [],
+    inReplyTo: [],
   };
   personal.opened(message);
   assert.equal(personal.body(message.id), undefined);

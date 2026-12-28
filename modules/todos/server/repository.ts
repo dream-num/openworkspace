@@ -1,5 +1,5 @@
-import type { ScheduleChange } from "@open-workspace/core/projects";
 import type { LocalDateTime, PlainDate, PlainTime, TimeZoneId } from "@open-workspace/core/localization";
+import type { ScheduleChange } from "@open-workspace/core/projects";
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -31,7 +31,11 @@ export interface TodoListRecord {
 export type TodoDue = { date: PlainDate } | { date: PlainDate; time: PlainTime; timeZone: TimeZoneId };
 
 /** The block in the calendar when its owner means to work on it: a start and an end on a wall clock in a zone (CAL-021). */
-export interface TodoPlanned { start: LocalDateTime; end: LocalDateTime; timeZone: TimeZoneId }
+export interface TodoPlanned {
+  start: LocalDateTime;
+  end: LocalDateTime;
+  timeZone: TimeZoneId;
+}
 
 /** How a to-do repeats (CAL-005): an RRULE from the due of the series' first occurrence. */
 export interface TodoRepeat {
@@ -51,7 +55,12 @@ export interface TodoSource {
 }
 
 /** Who made a to-do: a person, a person's Workspace Agent, or an app working for a person (CAL-002). */
-export interface TodoCreator { kind: "person" | "agent" | "app"; id: string; name?: string; for?: string }
+export interface TodoCreator {
+  kind: "person" | "agent" | "app";
+  id: string;
+  name?: string;
+  for?: string;
+}
 
 export type TodoState = "pending" | "open" | "done" | "dismissed";
 
@@ -118,7 +127,15 @@ export interface TodoRecord {
   assignedBy?: string;
   source?: TodoSource;
   /** The last proposal seen at this meeting action; a person's later edits stay theirs. */
-  meetingProposal?: { title: string; owner: string; organizer?: string; due?: string; changed?: boolean; confirmed?: boolean; acceptedInMeeting?: boolean };
+  meetingProposal?: {
+    title: string;
+    owner: string;
+    organizer?: string;
+    due?: string;
+    changed?: boolean;
+    confirmed?: boolean;
+    acceptedInMeeting?: boolean;
+  };
   /** A commitment proposed from a Chat space message (CA4, AGH-230): deduplicated per message and owner, never re-proposed once dismissed. */
   spaceProposal?: { conversation: string; message: string; owner: string };
   agentWork?: TodoAgentWork;
@@ -175,7 +192,9 @@ export interface TodoRepository extends TodoStore {
 /** Whom a to-do involves besides its owner, as they are kept for finding it. */
 export const involved = (todo: TodoRecord): { person: string; role: "related" | "assignee" }[] => [
   ...[...new Set(todo.related)].map((person) => ({ person, role: "related" as const })),
-  ...(todo.assignedTo && !todo.related.includes(todo.assignedTo) ? [{ person: todo.assignedTo, role: "assignee" as const }] : []),
+  ...(todo.assignedTo && !todo.related.includes(todo.assignedTo)
+    ? [{ person: todo.assignedTo, role: "assignee" as const }]
+    : []),
 ];
 
 export const TODO_REPOSITORY = token<TodoRepository>("todos.repository", "where lists and to-dos are kept");

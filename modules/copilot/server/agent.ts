@@ -1,7 +1,7 @@
-import type { ContextSources } from "@open-workspace/server-core/agent-access";
+import type { AgentSupports, RunStep, StepOutcome } from "@open-workspace/copilot-contracts";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { AgentSupports, RunStep, StepOutcome } from "@open-workspace/copilot-contracts";
+import type { ContextSources } from "@open-workspace/server-core/agent-access";
 
 /*
  * What Copilot asks of an agent runtime (COP-08; docs/design/copilot.md, sections 3 and 9). A provider runs one turn of
@@ -34,10 +34,27 @@ export interface AgentTool {
   searchOperation?: string;
   searchCoolingDown?: boolean;
   /** Runs the capability as the run's person; the text is what the model reads of the answer. */
-  execute(call: string, input: unknown, signal: AbortSignal): Promise<{ text: string; isError: boolean; readback?: string; pending?: { source: string; offset: number }; incompleteSource?: true }>;
+  execute(
+    call: string,
+    input: unknown,
+    signal: AbortSignal,
+  ): Promise<{
+    text: string;
+    isError: boolean;
+    readback?: string;
+    pending?: { source: string; offset: number };
+    incompleteSource?: true;
+  }>;
 }
 
-export type GateAnswer = { allow: true } | { allow: false; outcome: Exclude<StepOutcome, "running" | "waiting" | "done" | "failed">; reason: string; rule?: RunStep["rule"] };
+export type GateAnswer =
+  | { allow: true }
+  | {
+      allow: false;
+      outcome: Exclude<StepOutcome, "running" | "waiting" | "done" | "failed">;
+      reason: string;
+      rule?: RunStep["rule"];
+    };
 
 export interface AgentHooks {
   /** One invocation of the model service, including corrective requests. */
@@ -45,7 +62,10 @@ export interface AgentHooks {
   /** Asked before every tool call, after its arguments were checked against its schema. */
   before(call: { id: string; tool: AgentTool; input: unknown }, signal?: AbortSignal): Promise<GateAnswer>;
   /** Told after every tool call that ran. */
-  after(call: { id: string; tool: AgentTool; input: unknown }, result: { text: string; isError: boolean }): Promise<void>;
+  after(
+    call: { id: string; tool: AgentTool; input: unknown },
+    result: { text: string; isError: boolean },
+  ): Promise<void>;
   /** What the run does, as it does it. */
   event(event: ProviderEvent): void;
 }
@@ -56,7 +76,11 @@ export type ProviderEvent =
   | { type: "tool.started"; call: string; tool: AgentTool; input: unknown }
   | { type: "tool.ended"; call: string; tool: AgentTool; isError: boolean; text: string };
 
-export interface ReadSkill { name: string; instructions: string; text: string }
+export interface ReadSkill {
+  name: string;
+  instructions: string;
+  text: string;
+}
 
 export interface AgentTask {
   /** The instructions: policy, profile, rules, and what is open. */
@@ -72,7 +96,12 @@ export interface AgentTask {
   /** A single source sentence shared by the entire series of records. */
   historyTopic?: string;
   /** Private structured response. Resolve it before streaming any text. */
-  projectJudgment?: { instruction: string; schema: JsonSchema; resolve(output: unknown, retry?: (reason: string) => void): string | undefined; unavailable: string };
+  projectJudgment?: {
+    instruction: string;
+    schema: JsonSchema;
+    resolve(output: unknown, retry?: (reason: string) => void): string | undefined;
+    unavailable: string;
+  };
   /** A self-contained chat request eligible for a final, tool-free factual edit. */
   answerReview?: { question: string; policy?: string; dates?: { text: string; meaning: string }[] };
   /** Saved Drive files by ID. A null name marks an existing reference, never a new deliverable. */

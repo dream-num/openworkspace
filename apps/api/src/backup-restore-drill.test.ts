@@ -29,15 +29,22 @@ const fixture = fileURLToPath(new URL("./backup-restore-drill.testing.ts", impor
 const temporary = suiteDirectories("workspace-bp44-drill-");
 
 let postgres: Awaited<ReturnType<typeof startTestPostgres>> | undefined;
-after(async () => { await postgres?.stop(); });
+after(async () => {
+  await postgres?.stop();
+});
 
 async function dumpable(url: string) {
   try {
-    const tool = Number(/(\d+)/.exec(execFileSync("pg_dump", ["--version"], { encoding: "utf8" }).replace(/^\D+/, ""))?.[1]);
+    const tool = Number(
+      /(\d+)/.exec(execFileSync("pg_dump", ["--version"], { encoding: "utf8" }).replace(/^\D+/, ""))?.[1],
+    );
     const { default: pg } = await import("pg");
     const client = new pg.Client({ connectionString: url });
     await client.connect();
-    const version = Number((await client.query<{ server_version_num: string }>("SHOW server_version_num")).rows[0]!.server_version_num) / 10_000;
+    const version =
+      Number(
+        (await client.query<{ server_version_num: string }>("SHOW server_version_num")).rows[0]!.server_version_num,
+      ) / 10_000;
     await client.end();
     return tool >= Math.floor(version);
   } catch {
@@ -48,7 +55,8 @@ async function dumpable(url: string) {
 // A stopped server process releases all SQLite handles, including native prepared statements on Windows.
 async function runStage(stage: "backup" | "restore" | "upgrade", work: string, env: Record<string, string>) {
   const child = execFileAsync(process.execPath, [fixture, stage, work], {
-    windowsHide: true, env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+    windowsHide: true,
+    env: { ...process.env, NODE_TEST_CONTEXT: undefined },
   });
   child.child.stdin!.end(JSON.stringify(env));
   await child;
@@ -62,7 +70,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     if (engine === "postgres") {
       postgres ??= await startTestPostgres();
       dbUrl = await postgres.database();
-      if (!await dumpable(dbUrl)) {
+      if (!(await dumpable(dbUrl))) {
         context.skip("pg_dump of the server's version or newer is not installed here");
         return;
       }
@@ -73,11 +81,14 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const mailDir = join(work, "mail-archive");
     writeFileSync(join(work, "backup.key"), randomBytes(32).toString("hex"), { mode: 0o600 });
     const env = {
-      WORKSPACE_DATA: dataDir, WORKSPACE_DATABASE: engine,
+      WORKSPACE_DATA: dataDir,
+      WORKSPACE_DATABASE: engine,
       ...(dbUrl ? { WORKSPACE_DATABASE_URL: dbUrl } : {}),
       WORKSPACE_MODULES: "organization,authorization,admin,files,drive,mail",
-      WORKSPACE_JOURNAL: join(work, "journal"), WORKSPACE_SECRET_KEY: randomBytes(32).toString("base64"),
-      WORKSPACE_MAIL_BACKUP_DIR: mailDir, WORKSPACE_TESTING: "1",
+      WORKSPACE_JOURNAL: join(work, "journal"),
+      WORKSPACE_SECRET_KEY: randomBytes(32).toString("base64"),
+      WORKSPACE_MAIL_BACKUP_DIR: mailDir,
+      WORKSPACE_TESTING: "1",
     };
 
     await runStage("backup", work, env);

@@ -1,58 +1,58 @@
-import { workspacePage } from "@open-workspace/server-core/address";
-import { LOCALIZATION, moduleMessages } from "@open-workspace/server-core/localization";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import { type PinnedAnchor } from "@open-workspace/core/anchors";
 import type { Availability } from "@open-workspace/core/capability";
 import { translateSettings, type ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { PROJECT_EVENTS, PROJECT_RESOURCE_TYPE, PROGRESS_RESOURCE_TYPE } from "@open-workspace/core/projects";
+import { workspacePage } from "@open-workspace/server-core/address";
 import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
 import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { PROJECT_IDENTITY_PORT, PROJECT_INITIATION_POLICY_PORT } from "@open-workspace/server-core/projects";
 import { FILE_LABELS } from "@open-workspace/server-core/data-sync";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
-import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
-import { PROJECT_MATERIALS } from "./material-repository.ts";
-import { projectCommunication } from "./communication.ts";
-import { projectMaterials } from "./materials.ts";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { BITEMPORAL_KNOWLEDGE_PORT, PASSAGE_SOURCES } from "@open-workspace/server-core/knowledge";
+import { LOCALIZATION, moduleMessages } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { TASKS } from "@open-workspace/server-core/tasks";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
+import { PROJECT_IDENTITY_PORT, PROJECT_INITIATION_POLICY_PORT } from "@open-workspace/server-core/projects";
 import { RETENTION_PORT } from "@open-workspace/server-core/retention";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
-import { PROJECT_AI_FEATURE, PROJECT_BRIEF_USE } from "./project-model.ts";
-import { PROJECT_RECORDS_REPOSITORY } from "./repository.ts";
+import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
+import { TASKS } from "@open-workspace/server-core/tasks";
+import { projectCommunication } from "./communication.ts";
+import featuresTranslations from "./features.translations.ts";
 import { PROJECT_GOVERNANCE_REPOSITORY, memoryProjectGovernanceRepository } from "./governance-repository.ts";
-import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
+import { PROJECT_MATERIALS } from "./material-repository.ts";
+import { projectMaterials } from "./materials.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import { createPolicyCapabilities, policyEvents } from "./policy-capabilities.ts";
 import {
   PROJECT_POLICIES_REPOSITORY,
   memoryProjectPoliciesRepository,
   POLICY_RESOURCE,
   POLICY_UPDATED_ATTENTION_KIND,
 } from "./policy-repository.ts";
-import { createPoliciesService, POLICY_DRAFT_PRIVILEGE, POLICY_EVENTS } from "./policy-service.ts";
-import { createPolicyCapabilities, policyEvents } from "./policy-capabilities.ts";
 import { registerPolicyRoutes } from "./policy-routes.ts";
-import { PROJECTS_REPOSITORY, memoryProjectsRepository } from "./project-repository.ts";
-import { createProjectsService } from "./project-service.ts";
-import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
-import settingsTranslations from "./settings.translations.ts";
-import featuresTranslations from "./features.translations.ts";
+import { createPoliciesService, POLICY_DRAFT_PRIVILEGE, POLICY_EVENTS } from "./policy-service.ts";
 import { createGoalAdvisorService } from "./project-advisor-service.ts";
+import { createProjectCapabilities, projectEvents } from "./project-capabilities.ts";
+import { createGoalPassageSource } from "./project-knowledge.ts";
+import { PROJECT_AI_FEATURE, PROJECT_BRIEF_USE } from "./project-model.ts";
+import { PROJECTS_REPOSITORY, memoryProjectsRepository } from "./project-repository.ts";
+import { registerGoalRoutes } from "./project-routes.ts";
+import { createProjectsService } from "./project-service.ts";
 import { createGoalWatchService } from "./project-watch-service.ts";
 import { createGoalReportService } from "./report-service.ts";
-import { createGoalPassageSource } from "./project-knowledge.ts";
-import { createProjectCapabilities, projectEvents } from "./project-capabilities.ts";
-import { registerGoalRoutes } from "./project-routes.ts";
+import { PROJECT_RECORDS_REPOSITORY } from "./repository.ts";
+import settingsTranslations from "./settings.translations.ts";
 
-const messages = moduleMessages(english, { "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
+const messages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 
 const memberAvailability = async (context: ExecutionContext): Promise<Availability> => {
   if (context.role === "guest") {
@@ -74,7 +74,8 @@ const projectSettings: ServerConfigDefinition[] = [
     default: true,
     narrows: true,
     label: "Managers view team projects (read-only)",
-    description: "Whether org-chart managers (direct and indirect via managerId) may inspect their team's projects in read-only mode. Underlying Drive files, snapshots, and approvals always enforce live caller permissions.",
+    description:
+      "Whether org-chart managers (direct and indirect via managerId) may inspect their team's projects in read-only mode. Underlying Drive files, snapshots, and approvals always enforce live caller permissions.",
   },
 ];
 
@@ -83,14 +84,17 @@ export const projects: ServerModule = {
     id: "projects",
     version: "0.1.0",
     platform: PLATFORM_API,
-    widgets: [{
-      id: "projects.progress", label: "Projects", sizes: ["icon", "small", "medium", "xlarge"], first: "small",
-      description: "How far your projects are, where each stands, and the next three months of their milestones.",
-    }],
-    requires: [PROJECT_RECORDS_REPOSITORY, EVENTS, PROJECT_MATERIALS, BLOB_STORAGE],
-    provides: [
-      PROJECT_IDENTITY_PORT,
+    widgets: [
+      {
+        id: "projects.progress",
+        label: "Projects",
+        sizes: ["icon", "small", "medium", "xlarge"],
+        first: "small",
+        description: "How far your projects are, where each stands, and the next three months of their milestones.",
+      },
     ],
+    requires: [PROJECT_RECORDS_REPOSITORY, EVENTS, PROJECT_MATERIALS, BLOB_STORAGE],
+    provides: [PROJECT_IDENTITY_PORT],
     optional: [
       LOCALIZATION,
       CONFIGURATION,
@@ -140,7 +144,8 @@ export const projects: ServerModule = {
       {
         id: POLICY_DRAFT_PRIVILEGE,
         name: "Department policy drafts",
-        description: "Prepares the assignee's own drafts for selected departments without publishing them or reading private drafts.",
+        description:
+          "Prepares the assignee's own drafts for selected departments without publishing them or reading private drafts.",
         acts: ["create", "edit"],
         resourceKinds: [POLICY_RESOURCE],
         departmentScopable: true,
@@ -155,15 +160,13 @@ export const projects: ServerModule = {
         departmentScopable: false,
       },
     ],
-    events: [
-      ...policyEvents,
-      ...projectEvents,
-    ],
+    events: [...policyEvents, ...projectEvents],
     knowledge: {
       types: [
         {
           id: "projects.Project",
-          description: "A first-class Project grouping OA/file approvals, bound workspace artifacts, advisor findings, watches, and executive reports.",
+          description:
+            "A first-class Project grouping OA/file approvals, bound workspace artifacts, advisor findings, watches, and executive reports.",
           kindOf: "Project",
         },
         {
@@ -195,14 +198,22 @@ export const projects: ServerModule = {
           event: POLICY_EVENTS.policyApproved,
           source: { resource: POLICY_RESOURCE, id: "policyId" },
           relations: [
-            { type: "supersedes", from: { type: "Policy", resource: POLICY_RESOURCE, id: "policyId" }, to: { type: "Policy", resource: POLICY_RESOURCE, id: "supersedesPolicyId" } },
+            {
+              type: "supersedes",
+              from: { type: "Policy", resource: POLICY_RESOURCE, id: "policyId" },
+              to: { type: "Policy", resource: POLICY_RESOURCE, id: "supersedesPolicyId" },
+            },
           ],
         },
         {
           event: PROJECT_EVENTS.goalCreated,
           source: { resource: PROJECT_RESOURCE_TYPE, id: "id" },
           relations: [
-            { type: "owns", from: { actor: true }, to: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "id" } },
+            {
+              type: "owns",
+              from: { actor: true },
+              to: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "id" },
+            },
           ],
         },
         {
@@ -210,7 +221,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["calendar.event"] },
           relations: [
-            { type: "projects.discussedIn", from: { type: "Todo", resource: "todos.item", id: "taskId" }, to: { type: "Event", resource: "calendar.event", id: "resourceId" } },
+            {
+              type: "projects.discussedIn",
+              from: { type: "Todo", resource: "todos.item", id: "taskId" },
+              to: { type: "Event", resource: "calendar.event", id: "resourceId" },
+            },
           ],
         },
         {
@@ -218,7 +233,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["meet.meeting"] },
           relations: [
-            { type: "projects.discussedIn", from: { type: "Todo", resource: "todos.item", id: "taskId" }, to: { type: "Meeting", resource: "meet.meeting", id: "resourceId" } },
+            {
+              type: "projects.discussedIn",
+              from: { type: "Todo", resource: "todos.item", id: "taskId" },
+              to: { type: "Meeting", resource: "meet.meeting", id: "resourceId" },
+            },
           ],
         },
         {
@@ -226,7 +245,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["drive.file"] },
           relations: [
-            { type: "projects.governs", from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" }, to: { type: "Document", resource: "drive.file", id: "resourceId" } },
+            {
+              type: "projects.governs",
+              from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
+              to: { type: "Document", resource: "drive.file", id: "resourceId" },
+            },
           ],
         },
         {
@@ -234,7 +257,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["meet.meeting"] },
           relations: [
-            { type: "projects.governs", from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" }, to: { type: "Meeting", resource: "meet.meeting", id: "resourceId" } },
+            {
+              type: "projects.governs",
+              from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
+              to: { type: "Meeting", resource: "meet.meeting", id: "resourceId" },
+            },
           ],
         },
         {
@@ -242,7 +269,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["chat.conversation"] },
           relations: [
-            { type: "projects.governs", from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" }, to: { type: "Conversation", resource: "chat.conversation", id: "resourceId" } },
+            {
+              type: "projects.governs",
+              from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
+              to: { type: "Conversation", resource: "chat.conversation", id: "resourceId" },
+            },
           ],
         },
         {
@@ -250,7 +281,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["todos.item"] },
           relations: [
-            { type: "projects.governs", from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" }, to: { type: "Todo", resource: "todos.item", id: "resourceId" } },
+            {
+              type: "projects.governs",
+              from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
+              to: { type: "Todo", resource: "todos.item", id: "resourceId" },
+            },
           ],
         },
         {
@@ -258,7 +293,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["calendar.event"] },
           relations: [
-            { type: "projects.governs", from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" }, to: { type: "Event", resource: "calendar.event", id: "resourceId" } },
+            {
+              type: "projects.governs",
+              from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
+              to: { type: "Event", resource: "calendar.event", id: "resourceId" },
+            },
           ],
         },
         {
@@ -266,7 +305,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["approvals.request"] },
           relations: [
-            { type: "projects.governs", from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" }, to: { type: "projects.Approval", resource: "approvals.request", id: "resourceId" } },
+            {
+              type: "projects.governs",
+              from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
+              to: { type: "projects.Approval", resource: "approvals.request", id: "resourceId" },
+            },
           ],
         },
         {
@@ -274,7 +317,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["sites.site"] },
           relations: [
-            { type: "projects.producedReport", from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" }, to: { type: "Site", resource: "sites.site", id: "resourceId" } },
+            {
+              type: "projects.producedReport",
+              from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
+              to: { type: "Site", resource: "sites.site", id: "resourceId" },
+            },
           ],
         },
         {
@@ -282,7 +329,11 @@ export const projects: ServerModule = {
           source: { resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
           when: { field: "resourceType", in: ["drive.file"] },
           relations: [
-            { type: "projects.producedReport", from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" }, to: { type: "Document", resource: "drive.file", id: "resourceId" } },
+            {
+              type: "projects.producedReport",
+              from: { type: "projects.Project", resource: PROJECT_RESOURCE_TYPE, id: "projectId" },
+              to: { type: "Document", resource: "drive.file", id: "resourceId" },
+            },
           ],
         },
       ],
@@ -292,9 +343,17 @@ export const projects: ServerModule = {
         resourceKind: POLICY_RESOURCE,
         label: "Workspace policy in force",
         roles: [
-          { role: "viewer", coreRole: "viewer", description: "Read applicable in-force organization and department policies." },
+          {
+            role: "viewer",
+            coreRole: "viewer",
+            description: "Read applicable in-force organization and department policies.",
+          },
           { role: "owner", coreRole: "editor", description: "Draft and maintain policy versions." },
-          { role: "manager", coreRole: "manager", description: "Approve, lock, and supersede immutable policy versions." },
+          {
+            role: "manager",
+            coreRole: "manager",
+            description: "Approve, lock, and supersede immutable policy versions.",
+          },
         ],
       },
       {
@@ -309,10 +368,26 @@ export const projects: ServerModule = {
         resourceKind: PROJECT_RESOURCE_TYPE,
         label: "Project",
         roles: [
-          { role: "observer", coreRole: "viewer", description: "Observe a Project, its dashboard, and reports under live resource rights." },
-          { role: "contributor", coreRole: "commenter", description: "Collect evidence, bind resources, and run advisor checks for a Project." },
-          { role: "decider", coreRole: "editor", description: "Decide and archive a Project and approve bound artifacts." },
-          { role: "owner", coreRole: "manager", description: "Manage a Project, its participants, bindings, watches, and lifecycle." },
+          {
+            role: "observer",
+            coreRole: "viewer",
+            description: "Observe a Project, its dashboard, and reports under live resource rights.",
+          },
+          {
+            role: "contributor",
+            coreRole: "commenter",
+            description: "Collect evidence, bind resources, and run advisor checks for a Project.",
+          },
+          {
+            role: "decider",
+            coreRole: "editor",
+            description: "Decide and archive a Project and approve bound artifacts.",
+          },
+          {
+            role: "owner",
+            coreRole: "manager",
+            description: "Manage a Project, its participants, bindings, watches, and lifecycle.",
+          },
         ],
       },
     ],
@@ -323,14 +398,19 @@ export const projects: ServerModule = {
         decision: false,
         defaultActions: ["projects.policy.mine"],
         p0Criteria: "Policy update notices are lightweight informational P2 alerts and never escalate to P0.",
-        description: "A light P2 update notice informing applicable members when a new version of an in-force policy takes effect.",
+        description:
+          "A light P2 update notice informing applicable members when a new version of an in-force policy takes effect.",
       },
     ],
   },
 
   start(server, services) {
     const notifications = services.find(NOTIFICATIONS);
-    notifications?.catalog("projects", { "en-US": english, "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
+    notifications?.catalog(
+      "projects",
+      { "en-US": english, "zh-CN": chinese },
+      (locale) => import(`./locales/${locale}.ts`),
+    );
     services.find(SERVER_SKILLS)?.add("projects", new URL("../skills/", import.meta.url));
 
     const projectRecordsRepository = services.get(PROJECT_RECORDS_REPOSITORY);
@@ -369,7 +449,8 @@ export const projects: ServerModule = {
     authorization?.registerSearchTokens?.(POLICY_RESOURCE, async ({ workspace, id }) => {
       const policy = await policiesRepository.getPolicy(workspace, id);
       if (!policy) return;
-      if (policy.driveFileId) return authorization.indexTokensFor?.({ workspace, type: "drive.file", id: policy.driveFileId });
+      if (policy.driveFileId)
+        return authorization.indexTokensFor?.({ workspace, type: "drive.file", id: policy.driveFileId });
       // The policy service checks department membership, administrative privileges and effective dates live.
       return { allow: ["org:" + workspace], labels: [], dynamic: Boolean(policy.departmentIds.length) };
     });
@@ -440,10 +521,9 @@ export const projects: ServerModule = {
     goalsService.attachAdvisorHook(goalAdvisorService.recordAdvisorFinding);
     goalsService.attachWatchHook(goalWatchService.onResourceChanged);
     services.provide(PROJECT_IDENTITY_PORT, goalsService.identityPort);
-    services.find(PASSAGE_SOURCES)?.register(
-      PROJECT_RESOURCE_TYPE,
-      createGoalPassageSource({ goalsRepository, goalsService }),
-    );
+    services
+      .find(PASSAGE_SOURCES)
+      ?.register(PROJECT_RESOURCE_TYPE, createGoalPassageSource({ goalsRepository, goalsService }));
 
     // Subscribe to OA Approval workflow lifecycle events so bound approvals flow back into Projects automatically.
     events.subscribe({

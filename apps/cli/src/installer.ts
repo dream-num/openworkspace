@@ -15,11 +15,22 @@ import { installerLanguage, installerMessages } from "./installer-messages.ts";
 
 /** A feature as `modules/<id>/module.json` describes it, as scripts/modules.mjs writes it beside the server's list. */
 export interface Feature {
-  id: string; name: string; description: string; order: number; core: boolean; requires: string[]; planned: boolean;
+  id: string;
+  name: string;
+  description: string;
+  order: number;
+  core: boolean;
+  requires: string[];
+  planned: boolean;
   translations: Record<string, { name?: string; description?: string }>;
 }
 /** A server module, with the feature it belongs to where it belongs to one. */
-export interface ServerEntry { id: string; feature?: string; testing?: boolean; planned?: boolean }
+export interface ServerEntry {
+  id: string;
+  feature?: string;
+  testing?: boolean;
+  planned?: boolean;
+}
 
 /** The file `--answers` names, for a script (SET-001, SUT-11). */
 export interface Answers {
@@ -29,7 +40,10 @@ export interface Answers {
   settings?: Record<string, unknown>;
 }
 /** What is kept in the data directory once chosen. */
-export interface Installation { features: string[]; chosenAt: number }
+export interface Installation {
+  features: string[];
+  chosenAt: number;
+}
 
 export interface InstallerIo {
   /** Whether a person is at the terminal to answer. */
@@ -49,17 +63,32 @@ export function complete(features: Feature[], chosen: Iterable<string>): Set<str
     added = false;
     for (const feature of features) {
       if (!selected.has(feature.id)) continue;
-      for (const needed of feature.requires) if (!selected.has(needed)) { selected.add(needed); added = true; }
+      for (const needed of feature.requires)
+        if (!selected.has(needed)) {
+          selected.add(needed);
+          added = true;
+        }
     }
   }
   return selected;
 }
 
 /** A choice without the named features and any features that require them. Core features cannot be removed. */
-export function withoutFeatures(features: Feature[], selected: Iterable<string>, omitted: string[], locale = "en-US"): Set<string> {
+export function withoutFeatures(
+  features: Feature[],
+  selected: Iterable<string>,
+  omitted: string[],
+  locale = "en-US",
+): Set<string> {
   const words = installerMessages[installerLanguage(locale)];
   const unknown = omitted.filter((id) => !features.some((feature) => feature.id === id));
-  if (unknown.length) throw new InstallerError(words.unknown(unknown, features.filter((feature) => !feature.planned).map((feature) => feature.id)));
+  if (unknown.length)
+    throw new InstallerError(
+      words.unknown(
+        unknown,
+        features.filter((feature) => !feature.planned).map((feature) => feature.id),
+      ),
+    );
   const next = new Set(selected);
   const leave = (gone: string) => {
     if (features.find((feature) => feature.id === gone)?.core || !next.delete(gone)) return;
@@ -70,13 +99,23 @@ export function withoutFeatures(features: Feature[], selected: Iterable<string>,
 }
 
 /** What the list proposes: every feature that is built. Planned ones are not offered. */
-export const proposed = (features: Feature[]) => complete(features, features.filter((feature) => !feature.planned).map((feature) => feature.id));
+export const proposed = (features: Feature[]) =>
+  complete(
+    features,
+    features.filter((feature) => !feature.planned).map((feature) => feature.id),
+  );
 
 /** The ids a choice names, refused with the features there are when one is no feature. */
 export function named(features: Feature[], given: string[], locale = "en-US"): Set<string> {
   const words = installerMessages[installerLanguage(locale)];
   const unknown = given.filter((id) => !features.some((feature) => feature.id === id));
-  if (unknown.length) throw new InstallerError(words.unknown(unknown, features.filter(feature => !feature.planned).map(feature => feature.id)));
+  if (unknown.length)
+    throw new InstallerError(
+      words.unknown(
+        unknown,
+        features.filter((feature) => !feature.planned).map((feature) => feature.id),
+      ),
+    );
   const planned = given.filter((id) => features.find((feature) => feature.id === id)?.planned);
   if (planned.length) throw new InstallerError(words.planned(planned));
   return complete(features, given);
@@ -84,29 +123,39 @@ export function named(features: Feature[], given: string[], locale = "en-US"): S
 
 /** The server modules of the chosen features: those of no feature are the platform's and always load. */
 export function modulesOf(entries: ServerEntry[], chosen: Set<string>): string[] {
-  return entries.filter((entry) => !entry.testing && !entry.planned && (!entry.feature || chosen.has(entry.feature))).map((entry) => entry.id);
+  return entries
+    .filter((entry) => !entry.testing && !entry.planned && (!entry.feature || chosen.has(entry.feature)))
+    .map((entry) => entry.id);
 }
 
 export class InstallerError extends Error {}
 
 /** Asks which features, with the core fixed and what the list proposes ticked: numbers toggle, Enter confirms. */
 export async function chooseFeatures(features: Feature[], io: InstallerIo, locale = "en-US"): Promise<Set<string>> {
-  const language = installerLanguage(locale), words = installerMessages[language];
+  const language = installerLanguage(locale),
+    words = installerMessages[language];
   const nameOf = (feature: Feature) => feature.translations[language]?.name || feature.name;
-  const optional = features.filter((feature) => !feature.core && !feature.planned).sort((left, right) => left.order - right.order);
+  const optional = features
+    .filter((feature) => !feature.core && !feature.planned)
+    .sort((left, right) => left.order - right.order);
   let chosen = proposed(features);
   for (;;) {
-    io.say(words.core(features.filter(feature => feature.core).map(nameOf)));
+    io.say(words.core(features.filter((feature) => feature.core).map(nameOf)));
     optional.forEach((feature, index) => {
       const description = feature.translations[language]?.description || feature.description;
-      io.say(`  ${String(index + 1).padStart(2)}. [${chosen.has(feature.id) ? "x" : " "}] ${words.option(nameOf(feature), description)}`);
+      io.say(
+        `  ${String(index + 1).padStart(2)}. [${chosen.has(feature.id) ? "x" : " "}] ${words.option(nameOf(feature), description)}`,
+      );
     });
     const answer = (await io.ask(words.choose)).trim();
     if (!answer) return chosen;
     const next = new Set(chosen);
     for (const word of answer.split(/[\s,]+/)) {
       const feature = optional[Number(word) - 1];
-      if (!feature) { io.say(words.invalid(word)); continue; }
+      if (!feature) {
+        io.say(words.invalid(word));
+        continue;
+      }
       if (next.has(feature.id)) {
         next.delete(feature.id);
         // What needs it goes with it.
@@ -119,7 +168,13 @@ export async function chooseFeatures(features: Feature[], io: InstallerIo, local
 
 export interface StartOptions {
   /** `--data`, `--features`, `--without`, `--yes`, `--interactive`, `--answers`, `--port`, as the command was given them. */
-  data?: string; features?: string; without?: string; yes?: boolean; interactive?: boolean; answers?: string; port?: string;
+  data?: string;
+  features?: string;
+  without?: string;
+  yes?: boolean;
+  interactive?: boolean;
+  answers?: string;
+  port?: string;
   env: Record<string, string | undefined>;
   catalog: Feature[];
   modules: ServerEntry[];
@@ -134,7 +189,8 @@ export function installationAccountSettings(env: NodeJS.ProcessEnv, data: string
   const variables: Record<string, string> = { WORKSPACE_AUTH: env.WORKSPACE_AUTH?.trim() || "accounts" };
   const deployment = join(data, DEPLOYMENT_FILE);
   // A broken settings link must reach the configuration reader and stop startup.
-  if (!env.WORKSPACE_CONFIG_FILE?.trim() && lstatSync(deployment, { throwIfNoEntry: false })) variables.WORKSPACE_CONFIG_FILE = deployment;
+  if (!env.WORKSPACE_CONFIG_FILE?.trim() && lstatSync(deployment, { throwIfNoEntry: false }))
+    variables.WORKSPACE_CONFIG_FILE = deployment;
   return variables;
 }
 
@@ -142,11 +198,16 @@ export function installationAccountSettings(env: NodeJS.ProcessEnv, data: string
  * Settles the start of an installed server: where data is kept, which features, and the variables that follow from
  * them. Answers the variables to set, each only where the environment does not already say.
  */
-export async function prepareStart(options: StartOptions): Promise<{ data: string; features: string[]; variables: Record<string, string>; first: boolean }> {
+export async function prepareStart(
+  options: StartOptions,
+): Promise<{ data: string; features: string[]; variables: Record<string, string>; first: boolean }> {
   const { env, catalog, io } = options;
-  const locale = options.locale ?? (env.LC_ALL || env.LC_MESSAGES || env.LANG || Intl.DateTimeFormat().resolvedOptions().locale);
+  const locale =
+    options.locale ?? (env.LC_ALL || env.LC_MESSAGES || env.LANG || Intl.DateTimeFormat().resolvedOptions().locale);
   const words = installerMessages[installerLanguage(locale)];
-  const answers: Answers = options.answers ? JSON.parse(await readFile(resolve(options.answers), "utf8")) as Answers : {};
+  const answers: Answers = options.answers
+    ? (JSON.parse(await readFile(resolve(options.answers), "utf8")) as Answers)
+    : {};
   const scripted = Boolean(options.answers || options.features || options.without || options.yes);
   const promptInteractive = Boolean(options.interactive && io.interactive && !scripted);
   let data = options.data ?? answers.data ?? env.WORKSPACE_DATA;
@@ -156,24 +217,36 @@ export async function prepareStart(options: StartOptions): Promise<{ data: strin
   }
   data = resolve(data || fallback);
   const kept = join(data, INSTALLATION_FILE);
-  let installation = existsSync(kept) ? JSON.parse(await readFile(kept, "utf8")) as Installation : undefined;
+  let installation = existsSync(kept) ? (JSON.parse(await readFile(kept, "utf8")) as Installation) : undefined;
   const first = !installation;
-  const given = options.features?.split(",").map((id) => id.trim()).filter(Boolean) ?? answers.features;
-  const omitted = options.without?.split(",").map((id) => id.trim()).filter(Boolean);
+  const given =
+    options.features
+      ?.split(",")
+      .map((id) => id.trim())
+      .filter(Boolean) ?? answers.features;
+  const omitted = options.without
+    ?.split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
   if (given && omitted?.length) {
     throw new InstallerError("Choose either --features or --without, not both.");
   }
   if (given || omitted?.length || !installation) {
-    const chosen = given ? named(catalog, given, locale)
-      : omitted?.length ? withoutFeatures(catalog, proposed(catalog), omitted, locale)
-      : promptInteractive ? await chooseFeatures(catalog, io, locale)
-      : proposed(catalog);
+    const chosen = given
+      ? named(catalog, given, locale)
+      : omitted?.length
+        ? withoutFeatures(catalog, proposed(catalog), omitted, locale)
+        : promptInteractive
+          ? await chooseFeatures(catalog, io, locale)
+          : proposed(catalog);
     installation = { features: [...chosen].sort(), chosenAt: io.now() };
     await mkdir(data, { recursive: true });
     await writeFile(kept, `${JSON.stringify(installation, null, 2)}\n`);
   }
   const variables: Record<string, string> = {};
-  const set = (name: string, value: string) => { if (!env[name]?.trim()) variables[name] = value; };
+  const set = (name: string, value: string) => {
+    if (!env[name]?.trim()) variables[name] = value;
+  };
   const deployment = join(data, DEPLOYMENT_FILE);
   if (answers.settings && Object.keys(answers.settings).length) {
     await writeFile(deployment, `${JSON.stringify(answers.settings, null, 2)}\n`, { mode: 0o600 });
@@ -191,7 +264,11 @@ export function nodeIo(): InstallerIo {
     interactive,
     async ask(question) {
       const reader = createInterface({ input: process.stdin, output: process.stdout });
-      try { return await reader.question(question); } finally { reader.close(); }
+      try {
+        return await reader.question(question);
+      } finally {
+        reader.close();
+      }
     },
     say: (line) => console.log(line),
     now: () => Date.now(),

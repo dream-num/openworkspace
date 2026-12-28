@@ -27,7 +27,9 @@ test.beforeEach(async () => {
   exited = once(child, "exit");
   const [ready] = await Promise.race([
     once(child, "message"),
-    exited.then(() => { throw new Error("The space agent's server exited before listening"); }),
+    exited.then(() => {
+      throw new Error("The space agent's server exited before listening");
+    }),
   ]);
   ({ origin, sessions } = ready as { origin: string; sessions: Record<string, string> });
 });
@@ -41,7 +43,7 @@ test.afterEach(async () => {
 async function command(input: object) {
   const answer = once(child, "message");
   child.send(input);
-  const [body] = await answer as [{ error?: string }];
+  const [body] = (await answer) as [{ error?: string }];
   expect(body.error).toBeUndefined();
 }
 
@@ -51,16 +53,28 @@ async function call<T>(page: Page, name: string, data: object): Promise<T> {
   return response.json();
 }
 
-const menu = (page: Page) => page.locator(".ch-conversation-head").getByRole("button", { name: "More options", exact: true });
+const menu = (page: Page) =>
+  page.locator(".ch-conversation-head").getByRole("button", { name: "More options", exact: true });
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-  test(`CA3 (HAT-79 to HAT-83): space rules, pins, join approval advice, private flags and inactive review at ${viewport.width}x${viewport.height}`, async ({ browser, page }) => {
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`CA3 (HAT-79 to HAT-83): space rules, pins, join approval advice, private flags and inactive review at ${viewport.width}x${viewport.height}`, async ({
+    browser,
+    page,
+  }) => {
     const bob = await browser.newPage({ viewport });
     const grace = await browser.newPage({ viewport });
     const owner = await browser.newPage({ viewport });
     try {
       await page.setViewportSize(viewport);
-      for (const [reader, id] of [[page, "ada"], [bob, "bob"], [grace, "grace"], [owner, "owner"]] as const) {
+      for (const [reader, id] of [
+        [page, "ada"],
+        [bob, "bob"],
+        [grace, "grace"],
+        [owner, "owner"],
+      ] as const) {
         await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
       }
 
@@ -70,7 +84,10 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 
       // Ada creates a discoverable space "Platform" with Grace.
       const space = await call<ConversationView>(page, "chat.conversation.create", {
-        kind: "space", name: "Platform", discoverable: true, people: ["grace"],
+        kind: "space",
+        name: "Platform",
+        discoverable: true,
+        people: ["grace"],
       });
       const href = origin + "/#/chat/c/" + space.id;
 
@@ -113,10 +130,17 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 
       // Configure admitGroups on the agent so Bob's Engineering group matches.
       const agentRead = await call<{ agent: { revision: number } }>(page, "chat.agent.get", { conversation: space.id });
-      await call(page, "chat.agent.update", { conversation: space.id, revision: agentRead.agent.revision, admitGroups: [group.id] });
+      await call(page, "chat.agent.update", {
+        conversation: space.id,
+        revision: agentRead.agent.revision,
+        admitGroups: [group.id],
+      });
 
       // 3. Pins for people & Pinned messages side panel (CHAT-014, AGH-224).
-      const note = await call<ChatMessage>(grace, "chat.message.send", { conversation: space.id, text: "Release calendar is updated every Monday." });
+      const note = await call<ChatMessage>(grace, "chat.message.send", {
+        conversation: space.id,
+        text: "Release calendar is updated every Monday.",
+      });
       await page.reload();
       const msgRow = page.locator(".ch-message").filter({ hasText: "Release calendar is updated every Monday." });
       await expect(msgRow).toBeVisible();
@@ -162,13 +186,16 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await expect(joinItem).toContainText("Engineering");
       const approveBtn = joinItem.getByRole("button", { name: "Approve" });
       const approveBox = await approveBtn.boundingBox();
-      if (viewport.width <= 600) expect((approveBox?.height ?? 0)).toBeGreaterThanOrEqual(48);
+      if (viewport.width <= 600) expect(approveBox?.height ?? 0).toBeGreaterThanOrEqual(48);
       await approveBtn.click();
       await expect(joinItem).toHaveCount(0);
       await govDialog.getByRole("button", { name: "Close" }).click();
 
       // 5. Private rule violation flag (HAT-82): Grace posts a promotional message; nothing posted publicly; Ada sees private flag & acknowledges.
-      await call(grace, "chat.message.send", { conversation: space.id, text: "Buy now! Check out our unsolicited vendor promotions!" });
+      await call(grace, "chat.message.send", {
+        conversation: space.id,
+        text: "Buy now! Check out our unsolicited vendor promotions!",
+      });
       await page.getByRole("button", { name: /^Mochi, this space’s agent/ }).click();
       const flagDialog = page.getByRole("dialog", { name: "About this agent" });
       const flagItem = flagDialog.locator('.ch-governance-item[data-state="open"]');
@@ -190,7 +217,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 
       expect(pinsBtnBox?.width).toBe(40);
       expect(pinsBtnBox?.height).toBe(40);
-      expect((pinsPanelBox?.width ?? 0)).toBeGreaterThanOrEqual(viewport.width <= 600 ? 380 : 350);
+      expect(pinsPanelBox?.width ?? 0).toBeGreaterThanOrEqual(viewport.width <= 600 ? 380 : 350);
     } finally {
       await Promise.all([bob.close(), grace.close(), owner.close()]);
     }

@@ -1,22 +1,22 @@
 #!/usr/bin/env node
-import { localServices, installLocalService, startLocalService } from "./local-service.mjs";
-import { installChat, startChat } from "./chat.mjs";
-import { existsSync } from "node:fs";
 import { createHmac } from "node:crypto";
-import { homedir } from "node:os";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { loadLicense, saveLicense } from "./license.mjs";
-import { enrollPhone, loadPhone } from "./phone.mjs";
-import { addMailTest, startMailTest } from "./mail.mjs";
-import { announceReady, hostService, installWindowsMsi, manageService, serviceRelease } from "./service.mjs";
+import { homedir } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
-import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { installChat, startChat } from "./chat.mjs";
+import { loadLicense, saveLicense } from "./license.mjs";
+import { localServices, installLocalService, startLocalService } from "./local-service.mjs";
+import { addMailTest, startMailTest } from "./mail.mjs";
+import { enrollPhone, loadPhone } from "./phone.mjs";
+import { announceReady, hostService, installWindowsMsi, manageService, serviceRelease } from "./service.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const { name: packageName, version } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
-const dataPath = value => resolve(value ?? process.env.WORKSPACE_DATA ?? join(homedir(), ".open-workspace"));
-const wantsHelp = list => list.includes("--help") || list.includes("-h");
+const dataPath = (value) => resolve(value ?? process.env.WORKSPACE_DATA ?? join(homedir(), ".open-workspace"));
+const wantsHelp = (list) => list.includes("--help") || list.includes("-h");
 
 class CliUsageError extends Error {}
 class CliNotConfiguredError extends Error {
@@ -256,7 +256,11 @@ async function dispatch(args) {
     await dispatch([...args.slice(1), "--help"]);
     return;
   }
-  if (command === "--version" || command === "-v" || (command === "version" && args.slice(1).every(arg => arg === "--json"))) {
+  if (
+    command === "--version" ||
+    command === "-v" ||
+    (command === "version" && args.slice(1).every((arg) => arg === "--json"))
+  ) {
     if (args.includes("--json")) console.log(JSON.stringify({ name: "ows", version }));
     else console.log(`ows ${version}`);
     return;
@@ -271,8 +275,19 @@ async function dispatch(args) {
     const { values } = parseOptions({
       args: startArgs,
       options: {
-        "no-recorder": { type: "boolean" }, data: { type: "string" }, port: { type: "string" }, roles: { type: "string" }, service: { type: "boolean" }, "login-link": { type: "boolean" }, help: { type: "boolean", short: "h" },
-        "lan-https": { type: "boolean" }, features: { type: "string" }, without: { type: "string" }, interactive: { type: "boolean" }, answers: { type: "string" }, yes: { type: "boolean", short: "y" },
+        "no-recorder": { type: "boolean" },
+        data: { type: "string" },
+        port: { type: "string" },
+        roles: { type: "string" },
+        service: { type: "boolean" },
+        "login-link": { type: "boolean" },
+        help: { type: "boolean", short: "h" },
+        "lan-https": { type: "boolean" },
+        features: { type: "string" },
+        without: { type: "string" },
+        interactive: { type: "boolean" },
+        answers: { type: "string" },
+        yes: { type: "boolean", short: "y" },
       },
     });
     // A workspace of one's own without accounts, asked for by name, keeps the installation console of N0.
@@ -284,14 +299,28 @@ async function dispatch(args) {
     const { prepareStart, nodeIo } = await import("../runtime/apps/cli/src/installer.js");
     const { featureCatalog, featureOf, installed } = await import("../runtime/apps/api/src/modules.js");
     const prepared = await prepareStart({
-      data: values.data, features: values.features, without: values.without, yes: values.yes, interactive: values.interactive, answers: values.answers,
-      port: values.port, env: process.env, catalog: featureCatalog, io: nodeIo(),
-      modules: installed.map(module => ({ id: module.manifest.id, feature: featureOf[module.manifest.id], testing: module.manifest.testing, planned: module.manifest.state === "planned" })),
+      data: values.data,
+      features: values.features,
+      without: values.without,
+      yes: values.yes,
+      interactive: values.interactive,
+      answers: values.answers,
+      port: values.port,
+      env: process.env,
+      catalog: featureCatalog,
+      io: nodeIo(),
+      modules: installed.map((module) => ({
+        id: module.manifest.id,
+        feature: featureOf[module.manifest.id],
+        testing: module.manifest.testing,
+        planned: module.manifest.state === "planned",
+      })),
     });
     const { readNodeFile } = await import("../runtime/platform/server-core/src/cluster/node-file.js");
     const member = readNodeFile(prepared.data);
     const exchangeOnly = member?.roles.includes("exchange");
-    if (exchangeOnly && values["lan-https"]) throw new CliUsageError("Use --lan-https on the API machine. The exchange role has no public listener.");
+    if (exchangeOnly && values["lan-https"])
+      throw new CliUsageError("Use --lan-https on the API machine. The exchange role has no public listener.");
     // Let the joined machine inherit the cluster's module selection, authentication and URL before installer defaults.
     for (const [name, value] of Object.entries(prepared.variables)) {
       if (!exchangeOnly || !member.environment[name]) process.env[name] = value;
@@ -299,7 +328,8 @@ async function dispatch(args) {
     process.env.WORKSPACE_DATA = prepared.data;
     await loadLicense(process.env.WORKSPACE_DATA, process.env);
     if (values.port !== undefined) {
-      if (!/^\d+$/.test(values.port) || Number(values.port) < 1 || Number(values.port) > 65535) throw new CliUsageError("Port must be between 1 and 65535.");
+      if (!/^\d+$/.test(values.port) || Number(values.port) < 1 || Number(values.port) > 65535)
+        throw new CliUsageError("Port must be between 1 and 65535.");
       process.env.PORT = values.port;
     }
     // The roles of this process, from those the machine joined for (N5): one process each, or several together.
@@ -311,52 +341,84 @@ async function dispatch(args) {
       process.env.WORKSPACE_EXCHANGE_UNIT_RUNTIME ??= "in-process";
     }
     const { secretKey } = await import("../runtime/platform/server-core/src/config/secrets.js");
-    const installationKey = exchangeOnly ? undefined : secretKey(process.env.WORKSPACE_SECRET_KEY, join(process.env.WORKSPACE_DATA, "secret.key"));
+    const installationKey = exchangeOnly
+      ? undefined
+      : secretKey(process.env.WORKSPACE_SECRET_KEY, join(process.env.WORKSPACE_DATA, "secret.key"));
     // The local mail test, where `add mail --test` set it up, runs beside the server and is given to it as settings.
-    if (!exchangeOnly) await loadPhone(process.env.WORKSPACE_DATA, process.env).catch(() => console.error("Phone is unavailable. Check the installation with ows add phone --help."));
+    if (!exchangeOnly)
+      await loadPhone(process.env.WORKSPACE_DATA, process.env).catch(() =>
+        console.error("Phone is unavailable. Check the installation with ows add phone --help."),
+      );
     if (!exchangeOnly) await startMailTest(process.env.WORKSPACE_DATA, process.env);
     const { readConfig, serviceLanHttps } = await import("../runtime/platform/server-core/src/config.js");
-    const { recorderEnabled, recorderDisabled, recorderHome, hasRecorderTools, recorderTools, launchRecorder } = await import("../runtime/apps/cli/src/recorder-tools.js");
-    if (!exchangeOnly) for (const [role, service] of Object.entries(localServices)) {
-      if (service.url && (settings?.[service.url] || settings?.[service.secret] || process.env[service.prefix + "_URL"] || process.env[service.prefix + "_SECRET"])) continue;
-      try {
-        const enrolled = readNodeFile(join(prepared.data, "services", role));
-        if (role === "recorder") {
-          const home = recorderHome(prepared.data);
-          if (values["no-recorder"] || recorderDisabled(home) || !recorderEnabled(process.env, settings)) continue;
-          if (!enrolled) {
-            if (!hasRecorderTools(home) && !(process.env.WORKSPACE_FFMPEG && process.env.WORKSPACE_FFPROBE)) continue;
-            const running = await launchRecorder({
-              entry: join(root, "runtime/services/recorder/main.js"), home, data: prepared.data, env: process.env,
-              secret: createHmac("sha256", installationKey).update("Open Workspace local recorder RPC").digest("base64url"),
+    const { recorderEnabled, recorderDisabled, recorderHome, hasRecorderTools, recorderTools, launchRecorder } =
+      await import("../runtime/apps/cli/src/recorder-tools.js");
+    if (!exchangeOnly)
+      for (const [role, service] of Object.entries(localServices)) {
+        if (
+          service.url &&
+          (settings?.[service.url] ||
+            settings?.[service.secret] ||
+            process.env[service.prefix + "_URL"] ||
+            process.env[service.prefix + "_SECRET"])
+        )
+          continue;
+        try {
+          const enrolled = readNodeFile(join(prepared.data, "services", role));
+          if (role === "recorder") {
+            const home = recorderHome(prepared.data);
+            if (values["no-recorder"] || recorderDisabled(home) || !recorderEnabled(process.env, settings)) continue;
+            if (!enrolled) {
+              if (!hasRecorderTools(home) && !(process.env.WORKSPACE_FFMPEG && process.env.WORKSPACE_FFPROBE)) continue;
+              const running = await launchRecorder({
+                entry: join(root, "runtime/services/recorder/main.js"),
+                home,
+                data: prepared.data,
+                env: process.env,
+                secret: createHmac("sha256", installationKey)
+                  .update("Open Workspace local recorder RPC")
+                  .digest("base64url"),
+              });
+              Object.assign(process.env, running.env);
+              process.once("exit", () => running.child.kill());
+              running.child.unref();
+              running.child.channel?.unref();
+              continue;
+            }
+            if (hasRecorderTools(home)) Object.assign(process.env, await recorderTools(home, process.env));
+          }
+          if (!enrolled) continue;
+          const { localServiceMembership } = await import("../runtime/apps/api/src/cluster-cli.js");
+          const { HEARTBEAT_MS } = await import("../runtime/platform/core/src/cluster.js");
+          const membership = await localServiceMembership(readConfig(), role);
+          if (membership) {
+            const running = await startLocalService({
+              data: prepared.data,
+              role,
+              version,
+              membership,
+              heartbeatMs: HEARTBEAT_MS,
+              env: process.env,
             });
-            Object.assign(process.env, running.env);
-            process.once("exit", () => running.child.kill());
-            running.child.unref();
-            running.child.channel?.unref();
-            continue;
+            void running.stopped.catch((error) =>
+              console.error("The local " + role + " could not close: " + error.message),
+            );
+            if (role === "media" && !settings?.["rtc.grantKey"] && !process.env.WORKSPACE_RTC_GRANT_KEY) {
+              process.env.WORKSPACE_RTC_GRANT_KEY = createHmac("sha256", installationKey)
+                .update("Open Workspace local RTC join grants")
+                .digest("base64url");
+            }
           }
-          if (hasRecorderTools(home)) Object.assign(process.env, await recorderTools(home, process.env));
+        } catch (error) {
+          console.error("The local " + role + " is unavailable: " + error.message);
         }
-        if (!enrolled) continue;
-        const { localServiceMembership } = await import("../runtime/apps/api/src/cluster-cli.js");
-        const { HEARTBEAT_MS } = await import("../runtime/platform/core/src/cluster.js");
-        const membership = await localServiceMembership(readConfig(), role);
-        if (membership) {
-          const running = await startLocalService({ data: prepared.data, role, version, membership, heartbeatMs: HEARTBEAT_MS, env: process.env });
-          void running.stopped.catch(error => console.error("The local " + role + " could not close: " + error.message));
-          if (role === "media" && !settings?.["rtc.grantKey"] && !process.env.WORKSPACE_RTC_GRANT_KEY) {
-            process.env.WORKSPACE_RTC_GRANT_KEY = createHmac("sha256", installationKey).update("Open Workspace local RTC join grants").digest("base64url");
-          }
-        }
-      } catch (error) { console.error("The local " + role + " is unavailable: " + error.message); }
-    }
+      }
     if (!exchangeOnly && (process.env.WORKSPACE_MODULES ?? "").split(",").includes("chat")) {
       const { localChatOrganizations } = await import("../runtime/apps/api/src/local-chat.js");
       const { localServiceMembership } = await import("../runtime/apps/api/src/cluster-cli.js");
       const { HEARTBEAT_MS } = await import("../runtime/platform/core/src/cluster.js");
       const config = readConfig();
-      const organizations = await localChatOrganizations(prepared.data).catch(error => {
+      const organizations = await localChatOrganizations(prepared.data).catch((error) => {
         console.error("Local Chat enrollment could not be read: " + error.message);
         return [];
       });
@@ -364,10 +426,17 @@ async function dispatch(args) {
         try {
           const membership = await localServiceMembership(config, "chat", organization);
           if (membership) {
-            const running = await startChat({ data: prepared.data, membership, heartbeatMs: HEARTBEAT_MS, env: process.env });
+            const running = await startChat({
+              data: prepared.data,
+              membership,
+              heartbeatMs: HEARTBEAT_MS,
+              env: process.env,
+            });
             void running.stopped.catch(() => console.error("The local Chat homeserver could not close."));
           }
-        } catch (error) { console.error("The local Chat homeserver is unavailable: " + error.message); }
+        } catch (error) {
+          console.error("The local Chat homeserver is unavailable: " + error.message);
+        }
       }
     }
     let lan;
@@ -386,32 +455,68 @@ async function dispatch(args) {
     }
     if (startupPage) {
       const { lanSuggestion, startAddresses } = await import("../runtime/apps/cli/src/start-addresses.js");
-      const suggestion = !lan && startupPage.auth === "accounts" && startupPage.collaboration
-        ? await lanSuggestion(prepared.data) : undefined;
-      console.log(["  Open Workspace is ready", ...startAddresses({
-        ...startupPage, launcher: "ows", https: !!lan, suggestion,
-      })].join("\n"));
+      const suggestion =
+        !lan && startupPage.auth === "accounts" && startupPage.collaboration
+          ? await lanSuggestion(prepared.data)
+          : undefined;
+      console.log(
+        [
+          "  Open Workspace is ready",
+          ...startAddresses({
+            ...startupPage,
+            launcher: "ows",
+            https: !!lan,
+            suggestion,
+          }),
+        ].join("\n"),
+      );
     }
     if (values.service) {
       const { realpath } = await import("node:fs/promises");
       const release = serviceRelease(await realpath(root), packageName);
-      await announceReady(process.env.WORKSPACE_DATA, release, process.env.HOST ?? "127.0.0.1", Number(process.env.PORT ?? 3010), exchangeOnly ? "exchange" : undefined);
+      await announceReady(
+        process.env.WORKSPACE_DATA,
+        release,
+        process.env.HOST ?? "127.0.0.1",
+        Number(process.env.PORT ?? 3010),
+        exchangeOnly ? "exchange" : undefined,
+      );
     }
   } else if (command === "admin" && sub === "first") {
-    if (wantsHelp(args.slice(2))) { console.log(subHelp["admin first"]); return; }
-    const { positionals, values } = parseOptions({ args: args.slice(2), allowPositionals: true, options: { data: { type: "string" } } });
+    if (wantsHelp(args.slice(2))) {
+      console.log(subHelp["admin first"]);
+      return;
+    }
+    const { positionals, values } = parseOptions({
+      args: args.slice(2),
+      allowPositionals: true,
+      options: { data: { type: "string" } },
+    });
     if (positionals.length !== 1) throw new CliUsageError("Use ows admin first EMAIL [--data DIRECTORY].");
     const { installationAccountSettings } = await import("../runtime/apps/cli/src/installer.js");
     const { readConfig } = await import("../runtime/platform/server-core/src/config.js");
     const { nameFirstAdministrator } = await import("../runtime/apps/api/src/first-administrator.js");
     const data = dataPath(values.data);
-  const config = readConfig({ ...process.env, ...installationAccountSettings(process.env, data), WORKSPACE_DATA: data });
+    const config = readConfig({
+      ...process.env,
+      ...installationAccountSettings(process.env, data),
+      WORKSPACE_DATA: data,
+    });
     console.log(await nameFirstAdministrator(config, positionals[0]));
   } else if (command === "https" && sub === "enroll") {
-    if (wantsHelp(args.slice(2))) { console.log(subHelp["https enroll"]); return; }
-    const { values } = parseOptions({ args: args.slice(2), options: {
-      data: { type: "string" }, out: { type: "string" }, format: { type: "string", default: "cer" }, port: { type: "string" },
-    } });
+    if (wantsHelp(args.slice(2))) {
+      console.log(subHelp["https enroll"]);
+      return;
+    }
+    const { values } = parseOptions({
+      args: args.slice(2),
+      options: {
+        data: { type: "string" },
+        out: { type: "string" },
+        format: { type: "string", default: "cer" },
+        port: { type: "string" },
+      },
+    });
     if (!values.out || extname(values.out).toLowerCase() !== ".svg") {
       throw new CliUsageError("Supply --out FILE.svg for the enrollment QR code.");
     }
@@ -419,33 +524,73 @@ async function dispatch(args) {
     const { shareLanEnrollment } = await import("./lan-code.mjs");
     const { openLanEnrollment } = await import("../runtime/platform/server-core/src/tls/enrollment.js");
     const data = dataPath(values.data);
-    const result = await shareLanEnrollment(data, await readLanAddressSafe(data, readLanAddress), values, openLanEnrollment);
-    console.log("Open the QR code on the installation computer: " + resolve(values.out) +
-      "\nRetrieve the public certificate once: " + result.url +
-      "\nCompare this SHA-256 fingerprint on the receiving device before granting trust: " + result.fingerprint +
-      "\nCtrl+C cancels the transfer.");
+    const result = await shareLanEnrollment(
+      data,
+      await readLanAddressSafe(data, readLanAddress),
+      values,
+      openLanEnrollment,
+    );
+    console.log(
+      "Open the QR code on the installation computer: " +
+        resolve(values.out) +
+        "\nRetrieve the public certificate once: " +
+        result.url +
+        "\nCompare this SHA-256 fingerprint on the receiving device before granting trust: " +
+        result.fingerprint +
+        "\nCtrl+C cancels the transfer.",
+    );
   } else if (command === "https" && sub === "export") {
-    if (wantsHelp(args.slice(2))) { console.log(subHelp["https export"]); return; }
-    const { values } = parseOptions({ args: args.slice(2), options: { data: { type: "string" }, out: { type: "string" } } });
-    if (!values.out) throw new CliUsageError("Supply --out FILE.cer, FILE.crt, FILE.mobileconfig, FILE.ps1, FILE.command or FILE.sh for the device to enroll.");
+    if (wantsHelp(args.slice(2))) {
+      console.log(subHelp["https export"]);
+      return;
+    }
+    const { values } = parseOptions({
+      args: args.slice(2),
+      options: { data: { type: "string" }, out: { type: "string" } },
+    });
+    if (!values.out)
+      throw new CliUsageError(
+        "Supply --out FILE.cer, FILE.crt, FILE.mobileconfig, FILE.ps1, FILE.command or FILE.sh for the device to enroll.",
+      );
     const { readLanAddress } = await import("../runtime/platform/server-core/src/tls/lan.js");
     const { exportLanRoot } = await import("../runtime/platform/server-core/src/tls/enrollment.js");
     const data = dataPath(values.data);
     const fingerprint = await exportLanRoot(data, await readLanAddressSafe(data, readLanAddress), resolve(values.out));
-    console.log("Public enrollment file: " + resolve(values.out) + "\nVerify the installation's SHA-256 fingerprint: " + fingerprint);
-  } else if (command === "firewall" && (wantsHelp(args.slice(1)) && !["rules", "show", "watch"].includes(sub))) {
+    console.log(
+      "Public enrollment file: " +
+        resolve(values.out) +
+        "\nVerify the installation's SHA-256 fingerprint: " +
+        fingerprint,
+    );
+  } else if (command === "firewall" && wantsHelp(args.slice(1)) && !["rules", "show", "watch"].includes(sub)) {
     console.log(subHelp.firewall);
   } else if (command === "firewall" && ["show", "watch"].includes(sub)) {
-    if (wantsHelp(args.slice(2))) { console.log(subHelp[`firewall ${sub}`]); return; }
-    const { values } = parseOptions({ args: args.slice(2), options: { data: { type: "string" }, port: { type: "string" }, backend: { type: "string", default: "auto" }, "pf-hook": { type: "string" } } });
+    if (wantsHelp(args.slice(2))) {
+      console.log(subHelp[`firewall ${sub}`]);
+      return;
+    }
+    const { values } = parseOptions({
+      args: args.slice(2),
+      options: {
+        data: { type: "string" },
+        port: { type: "string" },
+        backend: { type: "string", default: "auto" },
+        "pf-hook": { type: "string" },
+      },
+    });
     const { readLanAddress } = await import("../runtime/platform/server-core/src/tls/lan.js");
     const { readNodeFile } = await import("../runtime/platform/server-core/src/cluster/node-file.js");
     const { listenerRules, watchFirewall } = await import("./lan-firewall.mjs");
-    const settings = { data: dataPath(values.data), port: Number(values.port ?? process.env.PORT ?? 3010), readAddress: d => readLanAddressSafe(d, readLanAddress), readNode: readNodeFile,
+    const settings = {
+      data: dataPath(values.data),
+      port: Number(values.port ?? process.env.PORT ?? 3010),
+      readAddress: (d) => readLanAddressSafe(d, readLanAddress),
+      readNode: readNodeFile,
       async describe(url, secret) {
         const { mediaServiceClient } = await import("../runtime/modules/rtc/server/media-client.js");
         return mediaServiceClient({ url, secret, timeoutMs: 2000 }).call("node.describe", {});
-      } };
+      },
+    };
     const current = () => listenerRules(settings);
     if (sub === "show") console.log(JSON.stringify(await current(), null, 2));
     else {
@@ -454,128 +599,258 @@ async function dispatch(args) {
       const stopped = new AbortController();
       process.once("SIGTERM", () => stopped.abort());
       process.once("SIGINT", () => stopped.abort());
-      await watchFirewall(current, stopped.signal, () => console.error("Private firewall admission is paused. Check the enrolled address and the selected host firewall."), leases);
+      await watchFirewall(
+        current,
+        stopped.signal,
+        () =>
+          console.error(
+            "Private firewall admission is paused. Check the enrolled address and the selected host firewall.",
+          ),
+        leases,
+      );
     }
   } else if (command === "https" && ["init", "renew"].includes(sub)) {
-    if (wantsHelp(args.slice(2))) { console.log(subHelp[`https ${sub}`]); return; }
+    if (wantsHelp(args.slice(2))) {
+      console.log(subHelp[`https ${sub}`]);
+      return;
+    }
     const { values } = parseOptions({
       args: args.slice(2),
       options: {
         data: { type: "string" },
-        ...(sub === "init" ? { ip: { type: "string" }, "extra-ip": { type: "string", multiple: true }, hostname: { type: "string", multiple: true } } : {}),
+        ...(sub === "init"
+          ? {
+              ip: { type: "string" },
+              "extra-ip": { type: "string", multiple: true },
+              hostname: { type: "string", multiple: true },
+            }
+          : {}),
       },
     });
     if (sub === "init" && !values.ip) throw new CliUsageError("Supply --ip with the workspace's private IPv4 address.");
     const data = dataPath(values.data);
-    const { initializeLanHttps, readLanAddress, renewLanHttps } = await import("../runtime/platform/server-core/src/tls/lan.js");
+    const { initializeLanHttps, readLanAddress, renewLanHttps } =
+      await import("../runtime/platform/server-core/src/tls/lan.js");
     if (sub === "init") {
-      const splitValues = list => (list ?? []).flatMap(entry => entry.split(",").map(part => part.trim()).filter(Boolean));
+      const splitValues = (list) =>
+        (list ?? []).flatMap((entry) =>
+          entry
+            .split(",")
+            .map((part) => part.trim())
+            .filter(Boolean),
+        );
       const extraIps = splitValues(values["extra-ip"]);
       const hostnames = splitValues(values.hostname);
       const { directory, fingerprint } = await initializeLanHttps(data, values.ip, Date.now(), {
         ...(extraIps.length ? { extraIps } : {}),
         ...(hostnames.length ? { hostnames } : {}),
       });
-      console.log("Public certificate: " + join(directory, "root.pem") + "\nSHA-256: " + fingerprint + "\nServer certificate and key: " + join(directory, "server.pem"));
+      console.log(
+        "Public certificate: " +
+          join(directory, "root.pem") +
+          "\nSHA-256: " +
+          fingerprint +
+          "\nServer certificate and key: " +
+          join(directory, "server.pem"),
+      );
     } else {
       await readLanAddressSafe(data, readLanAddress);
       await renewLanHttps(data);
       console.log("Local HTTPS certificate renewed. A running LAN listener reloads it automatically.");
     }
   } else if (command === "license" && sub === "set") {
-    if (wantsHelp(args.slice(2))) { console.log(subHelp["license set"]); return; }
-    const { values } = parseOptions({ args: args.slice(2), options: { data: { type: "string" }, file: { type: "string" } } });
-    if (!values.file && process.stdin.isTTY) throw new CliUsageError("Supply --file FILE (.zip or .json) or pipe the license JSON to standard input.");
+    if (wantsHelp(args.slice(2))) {
+      console.log(subHelp["license set"]);
+      return;
+    }
+    const { values } = parseOptions({
+      args: args.slice(2),
+      options: { data: { type: "string" }, file: { type: "string" } },
+    });
+    if (!values.file && process.stdin.isTTY)
+      throw new CliUsageError("Supply --file FILE (.zip or .json) or pipe the license JSON to standard input.");
     const input = values.file ? await readFile(values.file) : await new Response(process.stdin).text();
     await saveLicense(dataPath(values.data), input);
     console.log("Deployment license stored. Restart the workspace server to apply it.");
   } else if (command === "service") {
-    if (wantsHelp(args.slice(1))) { console.log(subHelp.service); return; }
+    if (wantsHelp(args.slice(1))) {
+      console.log(subHelp.service);
+      return;
+    }
     if (sub !== "install") throw new CliUsageError(subHelp.service);
     if (process.platform === "win32") {
       const { values } = parseOptions({ args: args.slice(2), options: { msi: { type: "string" } } });
       const restart = await installWindowsMsi(values.msi);
-      console.log(restart ? "Windows Installer completed. Restart the machine to finish the update." : "Windows Installer completed.");
+      console.log(
+        restart
+          ? "Windows Installer completed. Restart the machine to finish the update."
+          : "Windows Installer completed.",
+      );
       if (restart) process.exitCode = 3010;
       return;
     }
-    const { values } = parseOptions({ args: args.slice(2), options: {
-      data: { type: "string" }, user: { type: "string" }, port: { type: "string" }, "env-file": { type: "string" },
-    } });
+    const { values } = parseOptions({
+      args: args.slice(2),
+      options: {
+        data: { type: "string" },
+        user: { type: "string" },
+        port: { type: "string" },
+        "env-file": { type: "string" },
+      },
+    });
     const data = values.data ?? process.env.WORKSPACE_DATA;
     await manageService("install", {
-      package: root, packageName, data: data ? resolve(data) : undefined, user: values.user, port: values.port,
+      package: root,
+      packageName,
+      data: data ? resolve(data) : undefined,
+      user: values.user,
+      port: values.port,
       envFile: values["env-file"] && resolve(values["env-file"]),
     });
     console.log("Open Workspace service installed.");
-  } else if (process.platform === "win32" && command === "upgrade" && args.some(arg => arg === "--msi" || arg.startsWith("--msi="))) {
+  } else if (
+    process.platform === "win32" &&
+    command === "upgrade" &&
+    args.some((arg) => arg === "--msi" || arg.startsWith("--msi="))
+  ) {
     const { values } = parseOptions({ args: args.slice(1), options: { msi: { type: "string" } } });
     const restart = await installWindowsMsi(values.msi);
-    console.log(restart ? "Windows Installer completed. Restart the machine to finish the update." : "Windows Installer completed.");
+    console.log(
+      restart
+        ? "Windows Installer completed. Restart the machine to finish the update."
+        : "Windows Installer completed.",
+    );
     if (restart) process.exitCode = 3010;
   } else if (command === "add" && Object.hasOwn(localServices, sub)) {
     const role = sub;
     if (wantsHelp(args.slice(2))) {
-      console.log(`Usage: ows add ${role} --package FILE.tgz${role === "media" ? " --worker FILE" : (role === "speech" || role === "llm") ? " --assets DIRECTORY" : ""} [--port PORT] [--data DIRECTORY]\n\nInstall and enroll the optional local ${role} companion service (default port ${localServices[role].port}).`);
+      console.log(
+        `Usage: ows add ${role} --package FILE.tgz${role === "media" ? " --worker FILE" : role === "speech" || role === "llm" ? " --assets DIRECTORY" : ""} [--port PORT] [--data DIRECTORY]\n\nInstall and enroll the optional local ${role} companion service (default port ${localServices[role].port}).`,
+      );
       return;
     }
-    const { values } = parseOptions({ args: args.slice(2), options: { data: { type: "string" }, package: { type: "string" }, port: { type: "string" },
-      ...(role === "media" && { worker: { type: "string" } }),
-      ...((role === "speech" || role === "llm") && { assets: { type: "string" } }),
-    } });
+    const { values } = parseOptions({
+      args: args.slice(2),
+      options: {
+        data: { type: "string" },
+        package: { type: "string" },
+        port: { type: "string" },
+        ...(role === "media" && { worker: { type: "string" } }),
+        ...((role === "speech" || role === "llm") && { assets: { type: "string" } }),
+      },
+    });
     const port = Number(values.port ?? localServices[role].port);
-    if ((values.port && !/^\d+$/.test(values.port)) || !Number.isInteger(port) || port < 1 || port > 65535) throw new CliUsageError("The " + role + " port must be between 1 and 65535.");
+    if ((values.port && !/^\d+$/.test(values.port)) || !Number.isInteger(port) || port < 1 || port > 65535)
+      throw new CliUsageError("The " + role + " port must be between 1 and 65535.");
     const data = dataPath(values.data);
     const { readConfig } = await import("../runtime/platform/server-core/src/config.js");
     const { enrollLocalService } = await import("../runtime/apps/api/src/cluster-cli.js");
     await loadLicense(data, process.env);
-    await installLocalService({ data, role, archive: values.package, version, worker: values.worker, assets: values.assets });
+    await installLocalService({
+      data,
+      role,
+      archive: values.package,
+      version,
+      worker: values.worker,
+      assets: values.assets,
+    });
     await enrollLocalService(readConfig({ ...process.env, WORKSPACE_DATA: data }), role, port);
     console.log("The " + role + " service is installed and enrolled. Start or restart the workspace to run it.");
-    if (role === "speech" || role === "llm") console.log("In Admin, add a private OpenAI-compatible connection at http://127.0.0.1:" + port + "/v1 using the key in " + join(data, "services", role, "provider.key") + ".");
+    if (role === "speech" || role === "llm")
+      console.log(
+        "In Admin, add a private OpenAI-compatible connection at http://127.0.0.1:" +
+          port +
+          "/v1 using the key in " +
+          join(data, "services", role, "provider.key") +
+          ".",
+      );
   } else if (command === "add" && sub === "chat") {
-    if (wantsHelp(args.slice(2))) { console.log(subHelp["add chat"]); return; }
-    const { values } = parseOptions({ args: args.slice(2), options: {
-      data: { type: "string" }, port: { type: "string" }, archive: { type: "string" }, organization: { type: "string" },
-    } });
+    if (wantsHelp(args.slice(2))) {
+      console.log(subHelp["add chat"]);
+      return;
+    }
+    const { values } = parseOptions({
+      args: args.slice(2),
+      options: {
+        data: { type: "string" },
+        port: { type: "string" },
+        archive: { type: "string" },
+        organization: { type: "string" },
+      },
+    });
     const port = Number(values.port ?? 6167);
-    if ((values.port && !/^\d+$/.test(values.port)) || !Number.isInteger(port) || port < 1 || port > 65535) throw new CliUsageError("The Chat port must be between 1 and 65535.");
+    if ((values.port && !/^\d+$/.test(values.port)) || !Number.isInteger(port) || port < 1 || port > 65535)
+      throw new CliUsageError("The Chat port must be between 1 and 65535.");
     const data = dataPath(values.data);
     const { DEPLOYMENT_FILE, INSTALLATION_FILE, modulesOf } = await import("../runtime/apps/cli/src/installer.js");
     const { featureOf, installed } = await import("../runtime/apps/api/src/modules.js");
     const { readConfig } = await import("../runtime/platform/server-core/src/config.js");
     const { enrollLocalService } = await import("../runtime/apps/api/src/cluster-cli.js");
     const env = { ...process.env, WORKSPACE_DATA: data };
-    if (!env.WORKSPACE_CONFIG_FILE && existsSync(join(data, DEPLOYMENT_FILE))) env.WORKSPACE_CONFIG_FILE = join(data, DEPLOYMENT_FILE);
+    if (!env.WORKSPACE_CONFIG_FILE && existsSync(join(data, DEPLOYMENT_FILE)))
+      env.WORKSPACE_CONFIG_FILE = join(data, DEPLOYMENT_FILE);
     if (!env.WORKSPACE_MODULES && existsSync(join(data, INSTALLATION_FILE))) {
       const installation = JSON.parse(await readFile(join(data, INSTALLATION_FILE), "utf8"));
-      const entries = installed.map(({ manifest }) => ({ id: manifest.id, feature: featureOf[manifest.id], testing: manifest.testing, planned: manifest.state === "planned" }));
+      const entries = installed.map(({ manifest }) => ({
+        id: manifest.id,
+        feature: featureOf[manifest.id],
+        testing: manifest.testing,
+        planned: manifest.state === "planned",
+      }));
       env.WORKSPACE_MODULES = modulesOf(entries, new Set(installation.features)).join(",");
     }
     await loadLicense(data, env);
     const config = readConfig(env);
-    if (config.modules && !config.modules.includes("chat")) throw new Error("Install the Chat feature for this workspace first.");
+    if (config.modules && !config.modules.includes("chat"))
+      throw new Error("Install the Chat feature for this workspace first.");
     await installChat({ data, archive: values.archive });
     await enrollLocalService(config, "chat", port, values.organization);
     console.log("The private Chat homeserver is enrolled. Start or restart the workspace to run it.");
   } else if (command === "add" && sub === "phone") {
-    if (wantsHelp(args.slice(2))) { console.log(subHelp["add phone"]); return; }
-    const { values } = parseOptions({ args: args.slice(2), options: {
-      data: { type: "string" }, binary: { type: "string" }, sha256: { type: "string" }, rollback: { type: "boolean" }, disable: { type: "boolean" },
-    } });
-    if ((values.rollback || values.disable) && (values.binary || values.sha256 || (values.rollback && values.disable))) throw new CliUsageError(subHelp["add phone"]);
+    if (wantsHelp(args.slice(2))) {
+      console.log(subHelp["add phone"]);
+      return;
+    }
+    const { values } = parseOptions({
+      args: args.slice(2),
+      options: {
+        data: { type: "string" },
+        binary: { type: "string" },
+        sha256: { type: "string" },
+        rollback: { type: "boolean" },
+        disable: { type: "boolean" },
+      },
+    });
+    if ((values.rollback || values.disable) && (values.binary || values.sha256 || (values.rollback && values.disable)))
+      throw new CliUsageError(subHelp["add phone"]);
     await enrollPhone(dataPath(values.data), values);
-    console.log(values.disable ? "Phone disabled on the next start." : "Phone enrolled. Restart the workspace, then open Admin → Apps → Calls.");
+    console.log(
+      values.disable
+        ? "Phone disabled on the next start."
+        : "Phone enrolled. Restart the workspace, then open Admin → Apps → Calls.",
+    );
   } else if (command === "add" && sub === "mail") {
-    if (wantsHelp(args.slice(2))) { console.log(subHelp["add mail"]); return; }
-    const { values } = parseOptions({ args: args.slice(2), options: { data: { type: "string" }, test: { type: "boolean" }, engine: { type: "string" } } });
-    if (!values.test) throw new CliUsageError("Only the local test can be added on this machine for now: ows add mail --test. Connect a mail server of your own in Admin › Apps › Mail.");
+    if (wantsHelp(args.slice(2))) {
+      console.log(subHelp["add mail"]);
+      return;
+    }
+    const { values } = parseOptions({
+      args: args.slice(2),
+      options: { data: { type: "string" }, test: { type: "boolean" }, engine: { type: "string" } },
+    });
+    if (!values.test)
+      throw new CliUsageError(
+        "Only the local test can be added on this machine for now: ows add mail --test. Connect a mail server of your own in Admin › Apps › Mail.",
+      );
     if (values.engine && values.engine !== "native") {
       throw new CliUsageError("Only the native mail engine (--engine native) is supported.");
     }
     await addMailTest({ data: dataPath(values.data), ...(values.engine ? { engine: values.engine } : {}) });
   } else if (command === "add") {
-    if (wantsHelp(args.slice(1))) { console.log(subHelp.add); return; }
+    if (wantsHelp(args.slice(1))) {
+      console.log(subHelp.add);
+      return;
+    }
     throw new CliUsageError(subHelp.add);
   } else if (["cluster", "init", "token", "join", "leave", "node", "status", "lb"].includes(command)) {
     // The cluster's commands (N2): they act on this machine's data directory, the default one unless --data or WORKSPACE_DATA says.
@@ -614,12 +889,24 @@ async function dispatch(args) {
       },
     });
     const singleMachine = Boolean(
-      values.help || values.check || values.rollback || values["dry-run"] || values.data !== undefined ||
-      values["backup-dir"] !== undefined || values.from !== undefined || values["key-file"] !== undefined ||
-      values["secret-key-file"] !== undefined || values["mail-dir"] !== undefined ||
-      values.journal !== undefined || values["from-version"] !== undefined || values["to-version"] !== undefined ||
-      values["apply-command"] !== undefined || values["health-url"] !== undefined || values.json ||
-      positionals[0] === "rollback" || positionals[0] === "status",
+      values.help ||
+      values.check ||
+      values.rollback ||
+      values["dry-run"] ||
+      values.data !== undefined ||
+      values["backup-dir"] !== undefined ||
+      values.from !== undefined ||
+      values["key-file"] !== undefined ||
+      values["secret-key-file"] !== undefined ||
+      values["mail-dir"] !== undefined ||
+      values.journal !== undefined ||
+      values["from-version"] !== undefined ||
+      values["to-version"] !== undefined ||
+      values["apply-command"] !== undefined ||
+      values["health-url"] !== undefined ||
+      values.json ||
+      positionals[0] === "rollback" ||
+      positionals[0] === "status",
     );
     if (singleMachine) {
       // Single-machine pre-upgrade check, checkpointed upgrade, status, and rollback (BP41, BP44).
@@ -637,10 +924,13 @@ async function dispatch(args) {
         // A machine of a cluster waits its turn, and is upgraded only once every other machine is serving; then it drains,
         // restarts with the new release and is waited for until it is back in the roster (N7). A machine alone is upgraded.
         try {
-          const upgraded = await upgradeMember(async () => {
-            const installed = await manageService("upgrade", {}, host);
-            return JSON.parse(await readFile(join(installed, "package.json"), "utf8")).version;
-          }, { force: values.force });
+          const upgraded = await upgradeMember(
+            async () => {
+              const installed = await manageService("upgrade", {}, host);
+              return JSON.parse(await readFile(join(installed, "package.json"), "utf8")).version;
+            },
+            { force: values.force },
+          );
           console.log("Open Workspace service upgraded to " + upgraded.release + ".");
         } catch (error) {
           console.error(error instanceof Error ? error.message : String(error));

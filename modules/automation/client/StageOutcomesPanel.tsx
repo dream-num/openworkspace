@@ -1,9 +1,8 @@
-import { displayNumber } from "@open-workspace/client-core/localization";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { useEffect, useMemo, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { displayNumber } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   FAILURE_CLASSES,
   GRADED_OUTCOME_STATES,
@@ -14,6 +13,7 @@ import {
   type ProcessStageSummary,
   type StageTimeClass,
 } from "@open-workspace/core/outcomes-stages";
+import { useEffect, useMemo, useState } from "react";
 import { runDuration } from "./labels";
 
 /**
@@ -46,7 +46,9 @@ export function StageOutcomesPanel() {
       .finally(() => {
         if (active) setLoading(false);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const stageByClass = useMemo(() => {
@@ -76,9 +78,13 @@ export function StageOutcomesPanel() {
         </div>
       </div>
 
-      {error && <p className="ad-error" role="alert">{error}</p>}
+      {error && (
+        <p className="ad-error" role="alert">
+          {error}
+        </p>
+      )}
       {loading ? (
-        <LoadingBar label={t("flows.stages.loading")}/>
+        <LoadingBar label={t("flows.stages.loading")} />
       ) : (
         <>
           {/* Separated 6-class Stage-Time Stacked Bar (Y.2) */}

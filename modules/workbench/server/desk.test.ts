@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { deskBackdrops, MAX_DESK_PICTURE_BYTES, MAX_DESK_WIDGETS, widgetSizes, type Desk, type WidgetDeclaration } from "@open-workspace/core/desk";
+import {
+  deskBackdrops,
+  MAX_DESK_PICTURE_BYTES,
+  MAX_DESK_WIDGETS,
+  widgetSizes,
+  type Desk,
+  type WidgetDeclaration,
+} from "@open-workspace/core/desk";
 import type { WorkspaceError } from "@open-workspace/core/errors";
 import type { UploadPlace } from "@open-workspace/core/file-sending";
 import type { WorkspaceFile } from "@open-workspace/core/files";
@@ -10,31 +17,69 @@ import { organizationSettings } from "@open-workspace/server-core/config/platfor
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import type { Caller } from "@open-workspace/server-core/documents";
-import { deskCapabilities, deskChanged, deskSetting, defaultDesk } from "./desk.ts";
-import { deskTemplates } from "./desk-templates.ts";
 import { productLocalization } from "@open-workspace/server-core/localization";
+import { deskTemplates } from "./desk-templates.ts";
+import { deskCapabilities, deskChanged, deskSetting, defaultDesk } from "./desk.ts";
 
 const ada: ExecutionContext = {
-  workspace: "acme", role: "member", actor: { id: "ada", kind: "person", name: "Ada" }, scopes: ["read", "write"], channel: "http", requestId: "one",
+  workspace: "acme",
+  role: "member",
+  actor: { id: "ada", kind: "person", name: "Ada" },
+  scopes: ["read", "write"],
+  channel: "http",
+  requestId: "one",
 };
-const rhythm: WidgetDeclaration = { id: "workbench.rhythm", label: "Work rhythm", description: "Twelve weeks.", general: true, sizes: ["small", "medium"], first: "medium" };
-const agenda: WidgetDeclaration = { id: "calendar.agenda", label: "Calendar", description: "The day.", sizes: ["icon", "small", "medium", "large", "xlarge"], first: "small" };
+const rhythm: WidgetDeclaration = {
+  id: "workbench.rhythm",
+  label: "Work rhythm",
+  description: "Twelve weeks.",
+  general: true,
+  sizes: ["small", "medium"],
+  first: "medium",
+};
+const agenda: WidgetDeclaration = {
+  id: "calendar.agenda",
+  label: "Calendar",
+  description: "The day.",
+  sizes: ["icon", "small", "medium", "large", "xlarge"],
+  first: "small",
+};
 
 /** Drive as far as the desk meets it: Ada's files, and one she may open but not download. */
 function drive() {
-  const file = (id: string, more: Partial<WorkspaceFile> = {}): WorkspaceFile =>
-    ({ id, name: id, kind: "upload", parentId: null, createdAt: 5, modifiedAt: 5, mediaType: "image/jpeg", size: 1000, ...more });
-  const files = new Map([
-    file("hill", { savedAt: 9 }), file("film", { mediaType: "video/mp4" }), file("vector", { mediaType: "image/svg+xml" }), file("huge", { size: MAX_DESK_PICTURE_BYTES + 1 }),
-    file("closed", { protected: true }), file("lent"), file("drawing", { kind: "image", mediaType: undefined }),
-  ].map(entry => [entry.id, entry]));
+  const file = (id: string, more: Partial<WorkspaceFile> = {}): WorkspaceFile => ({
+    id,
+    name: id,
+    kind: "upload",
+    parentId: null,
+    createdAt: 5,
+    modifiedAt: 5,
+    mediaType: "image/jpeg",
+    size: 1000,
+    ...more,
+  });
+  const files = new Map(
+    [
+      file("hill", { savedAt: 9 }),
+      file("film", { mediaType: "video/mp4" }),
+      file("vector", { mediaType: "image/svg+xml" }),
+      file("huge", { size: MAX_DESK_PICTURE_BYTES + 1 }),
+      file("closed", { protected: true }),
+      file("lent"),
+      file("drawing", { kind: "image", mediaType: undefined }),
+    ].map((entry) => [entry.id, entry]),
+  );
   const folders: unknown[] = [];
   return {
-    files, folders,
+    files,
+    folders,
     documents: {
-      find: async ({ user }: Caller, id: string) => user === "ada" ? files.get(id) : undefined,
+      find: async ({ user }: Caller, id: string) => (user === "ada" ? files.get(id) : undefined),
       allowed: async (_caller: Caller, id: string, action: string) => !(id === "lent" && action === "download"),
-      uploadFolder: async ({ user }: Caller, place: UploadPlace) => { folders.push({ user, ...place }); return { ...place, folder: "folder" }; },
+      uploadFolder: async ({ user }: Caller, place: UploadPlace) => {
+        folders.push({ user, ...place });
+        return { ...place, folder: "folder" };
+      },
     },
   };
 }
@@ -44,35 +89,67 @@ function fixture() {
   const repository = memoryConfig();
   const published: { type: string; data: unknown; subject?: string; actor: string }[] = [];
   const configuration = createConfiguration({
-    definitions: [deskSetting, ...organizationSettings], repository, secrets: sealedSecrets(repository, Buffer.alloc(32)), deployment: { values: new Map(), unknown: [] },
+    definitions: [deskSetting, ...organizationSettings],
+    repository,
+    secrets: sealedSecrets(repository, Buffer.alloc(32)),
+    deployment: { values: new Map(), unknown: [] },
   });
   const server = (widgets: { module: string; widget: WidgetDeclaration }[]) => {
     const capabilities = deskCapabilities({
-      configuration, widgets, documents,
-      events: { publish: async (context, type, data, about) => { published.push({ type, data, subject: about?.subject, actor: context.actor.id }); return undefined as never; } },
+      configuration,
+      widgets,
+      documents,
+      events: {
+        publish: async (context, type, data, about) => {
+          published.push({ type, data, subject: about?.subject, actor: context.actor.id });
+          return undefined as never;
+        },
+      },
     });
     return (verb: "get" | "update" | "restore" | "prepare", input: object = {}, context = ada) =>
-      capabilities.find(({ definition }) => definition.id === (verb === "prepare" ? "workbench.upload.prepare" : "workbench.desk." + verb))!.run(input as Record<string, unknown>, context) as Promise<Desk>;
+      capabilities
+        .find(
+          ({ definition }) =>
+            definition.id === (verb === "prepare" ? "workbench.upload.prepare" : "workbench.desk." + verb),
+        )!
+        .run(input as Record<string, unknown>, context) as Promise<Desk>;
   };
-  const both = [{ module: "workbench", widget: rhythm }, { module: "calendar", widget: agenda }];
+  const both = [
+    { module: "workbench", widget: rhythm },
+    { module: "calendar", widget: agenda },
+  ];
   return { call: server(both), server, both, published, configuration, files, folders };
 }
 /** Of the default desk, what this server has. */
 const start = defaultDesk.filter(({ widget }) => widget === "calendar.agenda");
-const refused = (code: string, pattern?: RegExp) => (error: WorkspaceError) => error.code === code && (!pattern || pattern.test(error.message));
+const refused = (code: string, pattern?: RegExp) => (error: WorkspaceError) =>
+  error.code === code && (!pattern || pattern.test(error.message));
 
 test("everyone begins with the default desk and sees what can be added", async () => {
   const { call, published } = fixture();
   const { templates, ...desk } = await call("get");
-  assert.deepEqual(desk, { widgets: start, version: 0, isDefault: true, backdrop: "calm", glass: true, available: [rhythm, agenda] });
+  assert.deepEqual(desk, {
+    widgets: start,
+    version: 0,
+    isDefault: true,
+    backdrop: "calm",
+    glass: true,
+    available: [rhythm, agenda],
+  });
   assert.deepEqual(templates[0].widgets, start);
-  assert.ok(templates.every(({ widgets }) => widgets.length && widgets.every(({ widget }) => widget === "calendar.agenda")), "a template offers only what this server has");
+  assert.ok(
+    templates.every(({ widgets }) => widgets.length && widgets.every(({ widget }) => widget === "calendar.agenda")),
+    "a template offers only what this server has",
+  );
   assert.deepEqual(published, []);
 });
 
 test("an arrangement keeps its order and sizes, and tells the person's other pages", async () => {
   const { call, published } = fixture();
-  const widgets = [{ widget: "calendar.agenda", size: "large" }, { widget: "workbench.rhythm", size: "small" }];
+  const widgets = [
+    { widget: "calendar.agenda", size: "large" },
+    { widget: "workbench.rhythm", size: "small" },
+  ];
   const saved = await call("update", { widgets, expectedVersion: 0 });
   assert.deepEqual([saved.widgets, saved.version, saved.isDefault], [widgets, 1, false]);
   assert.deepEqual(await call("get"), saved);
@@ -103,7 +180,10 @@ test("a window that read an older desk is refused with the current version", asy
 test("a desk belongs to one person in one organization", async () => {
   const { call } = fixture();
   await call("update", { widgets: [], expectedVersion: 0 });
-  assert.equal((await call("get", {}, { ...ada, actor: { id: "grace", kind: "person", name: "Grace" } })).isDefault, true);
+  assert.equal(
+    (await call("get", {}, { ...ada, actor: { id: "grace", kind: "person", name: "Grace" } })).isDefault,
+    true,
+  );
   assert.equal((await call("get", {}, { ...ada, workspace: "other" })).isDefault, true);
   const program: ExecutionContext = { ...ada, actor: { id: "robot", kind: "service", name: "Robot" } };
   for (const verb of ["get", "update", "restore"] as const) {
@@ -123,29 +203,51 @@ test("a restore returns to an earlier desk or to the default, and can itself be 
   assert.deepEqual((await call("restore", { version: 3, expectedVersion: 4 })).widgets, first);
   // The default is itself a version one can go back to.
   assert.equal((await call("restore", { version: 4, expectedVersion: 5 })).isDefault, true);
-  assert.deepEqual(published.map(({ data }) => (data as { version: number }).version), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(
+    published.map(({ data }) => (data as { version: number }).version),
+    [1, 2, 3, 4, 5, 6],
+  );
   await assert.rejects(call("restore", { version: 99, expectedVersion: 6 }), refused("not_found"));
   await assert.rejects(call("restore", { version: 1, expectedVersion: 2 }), refused("conflict"));
 });
 
 test("a widget keeps its place while its app is off or gone", async () => {
   const { call, server, both, configuration } = fixture();
-  const widgets = [{ widget: "calendar.agenda", size: "large" }, { widget: "workbench.rhythm", size: "small" }];
+  const widgets = [
+    { widget: "calendar.agenda", size: "large" },
+    { widget: "workbench.rhythm", size: "small" },
+  ];
   await call("update", { widgets, expectedVersion: 0 });
-  await configuration.change("workspace.servicesOff", "organization", { organization: "acme" }, { value: ["calendar"], expectedVersion: 0, actor: "ada" });
+  await configuration.change(
+    "workspace.servicesOff",
+    "organization",
+    { organization: "acme" },
+    { value: ["calendar"], expectedVersion: 0, actor: "ada" },
+  );
   const off = await call("get");
   assert.deepEqual([off.widgets, off.available], [widgets, [rhythm]]);
-  assert.ok(!off.templates.some(template => template.widgets.some(({ widget }) => widget === "calendar.agenda")), "nor does a template offer it");
+  assert.ok(
+    !off.templates.some((template) => template.widgets.some(({ widget }) => widget === "calendar.agenda")),
+    "nor does a template offer it",
+  );
   // Moving the others keeps it, on a server that has the module and on one that does not.
   const without = server(both.slice(0, 1));
   const moved = [widgets[1], widgets[0]];
   assert.deepEqual((await without("update", { widgets: moved, expectedVersion: 1 })).widgets, moved);
-  await configuration.change("workspace.servicesOff", "organization", { organization: "acme" }, { value: [], expectedVersion: 1, actor: "ada" });
+  await configuration.change(
+    "workspace.servicesOff",
+    "organization",
+    { organization: "acme" },
+    { value: [], expectedVersion: 1, actor: "ada" },
+  );
   const again = await call("get");
   assert.deepEqual([again.widgets, again.available], [moved, [rhythm, agenda]]);
   // Once removed it cannot be added where nothing offers it.
   await without("update", { widgets: [widgets[1]], expectedVersion: 2 });
-  await assert.rejects(without("update", { widgets, expectedVersion: 3 }), refused("invalid_input", /no widget calendar\.agenda/));
+  await assert.rejects(
+    without("update", { widgets, expectedVersion: 3 }),
+    refused("invalid_input", /no widget calendar\.agenda/),
+  );
 });
 
 test("a size a widget no longer offers becomes the one it is added with", async () => {
@@ -158,33 +260,54 @@ test("a size a widget no longer offers becomes the one it is added with", async 
 test("a desk that is not one is refused", async () => {
   const { call } = fixture();
   const update = (...widgets: unknown[]) => call("update", { widgets, expectedVersion: 0 });
-  await assert.rejects(update({ widget: "workbench.rhythm", size: "xlarge" }), refused("invalid_input", /small, medium/));
+  await assert.rejects(
+    update({ widget: "workbench.rhythm", size: "xlarge" }),
+    refused("invalid_input", /small, medium/),
+  );
   await assert.rejects(update({ widget: "workbench.rhythm", size: "huge" }), refused("invalid_input"));
-  await assert.rejects(update({ widget: "workbench.rhythm", size: "small" }, { widget: "workbench.rhythm", size: "medium" }), refused("invalid_input", /twice/));
+  await assert.rejects(
+    update({ widget: "workbench.rhythm", size: "small" }, { widget: "workbench.rhythm", size: "medium" }),
+    refused("invalid_input", /twice/),
+  );
   await assert.rejects(update({ widget: "nothing.here", size: "small" }), refused("invalid_input", /no widget/));
   await assert.rejects(update({ widget: "javascript:alert(1)", size: "small" }), refused("invalid_input"));
   await assert.rejects(update(null), refused("invalid_input"));
-  await assert.rejects(update(...Array.from({ length: MAX_DESK_WIDGETS + 1 }, (_, i) => ({ widget: "app.w" + i, size: "small" }))), refused("invalid_input", /at most 40/));
+  await assert.rejects(
+    update(...Array.from({ length: MAX_DESK_WIDGETS + 1 }, (_, i) => ({ widget: "app.w" + i, size: "small" }))),
+    refused("invalid_input", /at most 40/),
+  );
   assert.equal((await call("get")).version, 0);
 });
 
 test("a backdrop and its glass stay with the desk through changes, restores and a template taken without one", async () => {
   const { call } = fixture();
   const widgets = [{ widget: "calendar.agenda", size: "small" }];
-  assert.equal((await call("update", { widgets, backdrop: "lake", glass: false, expectedVersion: 0 })).backdrop, "lake");
+  assert.equal(
+    (await call("update", { widgets, backdrop: "lake", glass: false, expectedVersion: 0 })).backdrop,
+    "lake",
+  );
   assert.equal((await call("update", { widgets: [], expectedVersion: 1 })).backdrop, "lake");
   assert.equal((await call("update", { widgets: [], backdrop: "calm", expectedVersion: 2 })).backdrop, "calm");
   const back = await call("restore", { version: 1, expectedVersion: 3 });
   assert.deepEqual([back.widgets, back.backdrop, back.glass], [widgets, "lake", false]);
   assert.equal((await call("update", { widgets, glass: true, expectedVersion: 4 })).glass, true);
   assert.equal((await call("restore", { version: 0, expectedVersion: 5 })).backdrop, "calm");
-  await assert.rejects(call("update", { widgets, backdrop: "https://example.com/a.jpg", expectedVersion: 6 }), refused("invalid_input", /backdrop/));
+  await assert.rejects(
+    call("update", { widgets, backdrop: "https://example.com/a.jpg", expectedVersion: 6 }),
+    refused("invalid_input", /backdrop/),
+  );
 });
 
 test("a desk saved as a list alone, before there were backdrops, is read as it was", async () => {
   const { call, configuration } = fixture();
   const widgets = [{ widget: "calendar.agenda", size: "large" }];
-  await configuration.change(deskSetting.key, "user", { organization: "acme", user: JSON.stringify(["acme", "ada"]) }, { value: JSON.stringify(widgets), expectedVersion: 0, actor: "ada" }, ada);
+  await configuration.change(
+    deskSetting.key,
+    "user",
+    { organization: "acme", user: JSON.stringify(["acme", "ada"]) },
+    { value: JSON.stringify(widgets), expectedVersion: 0, actor: "ada" },
+    ada,
+  );
   const desk = await call("get");
   assert.deepEqual([desk.widgets, desk.backdrop, desk.isDefault], [widgets, "calm", false]);
 });
@@ -194,10 +317,17 @@ test("every template names each widget once, and fills its rows, with a mailbox 
   assert.equal(new Set(deskTemplates.map(({ id }) => id)).size, deskTemplates.length);
   for (const { id, widgets } of deskTemplates) {
     assert.equal(new Set(widgets.map(({ widget }) => widget)).size, widgets.length, id);
-    assert.ok(widgets.every(({ size }) => widgetSizes.includes(size)), id);
+    assert.ok(
+      widgets.every(({ size }) => widgetSizes.includes(size)),
+      id,
+    );
     const filled = (rows: typeof widgets) => rows.reduce((sum, { size }) => sum + cells[size], 0) % 12;
     assert.equal(filled(widgets), 0, id + " leaves a hole");
-    assert.equal(filled(widgets.filter(({ widget }) => !["mail.inbox", "copilot.secretary"].includes(widget))), 0, id + " leaves a hole without a mailbox and a model");
+    assert.equal(
+      filled(widgets.filter(({ widget }) => !["mail.inbox", "copilot.secretary"].includes(widget))),
+      0,
+      id + " leaves a hole without a mailbox and a model",
+    );
   }
   assert.equal(deskBackdrops[0], "calm");
 });
@@ -234,13 +364,22 @@ test("a picture of one's own is a Drive file the desk names", async () => {
 
 test("a picture the page could not show is refused when it is chosen", async () => {
   const { call } = fixture();
-  const choose = (picture: string, context = ada) => call("update", { widgets: start, picture, expectedVersion: 0 }, context);
-  await assert.rejects(call("update", { widgets: start, backdrop: "own", expectedVersion: 0 }), refused("invalid_input", /needs picture/));
-  for (const id of ["film", "vector", "drawing", "closed"]) await assert.rejects(choose(id), refused("invalid_input", /JPEG, PNG or WebP/), id);
+  const choose = (picture: string, context = ada) =>
+    call("update", { widgets: start, picture, expectedVersion: 0 }, context);
+  await assert.rejects(
+    call("update", { widgets: start, backdrop: "own", expectedVersion: 0 }),
+    refused("invalid_input", /needs picture/),
+  );
+  for (const id of ["film", "vector", "drawing", "closed"])
+    await assert.rejects(choose(id), refused("invalid_input", /JPEG, PNG or WebP/), id);
   await assert.rejects(choose("huge"), refused("invalid_input", /16 MB/));
   await assert.rejects(choose("lent"), refused("forbidden"));
   await assert.rejects(choose("nothing"), refused("not_found"));
-  await assert.rejects(choose("hill", { ...ada, actor: { id: "bob", kind: "person", name: "Bob" } }), refused("not_found"), "a file of someone else");
+  await assert.rejects(
+    choose("hill", { ...ada, actor: { id: "bob", kind: "person", name: "Bob" } }),
+    refused("not_found"),
+    "a file of someone else",
+  );
 });
 
 test("uploads for the desk go to a folder of the person's Drive, named in their language", async () => {

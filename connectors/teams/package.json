@@ -15,6 +15,16 @@
     "@open-workspace/server-core": "workspace:*"
   },
   "openWorkspace": {
-    "server": [{ "export": "teams", "from": "./server", "feature": "identity", "display": { "name": "Microsoft Teams" }, "order": 35 }]
+    "server": [
+      {
+        "export": "teams",
+        "from": "./server",
+        "feature": "identity",
+        "display": {
+          "name": "Microsoft Teams"
+        },
+        "order": 35
+      }
+    ]
   }
 }

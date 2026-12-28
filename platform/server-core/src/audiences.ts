@@ -50,7 +50,10 @@ export interface Audiences {
   readable(audience: Audience, resources: readonly ResourceRef[], mode?: "candidate"): Promise<AudienceVerdict[]>;
 }
 
-export const AUDIENCES = token<Audiences>("workspace.audiences", "who is present in a shared place, and what all of them may read");
+export const AUDIENCES = token<Audiences>(
+  "workspace.audiences",
+  "who is present in a shared place, and what all of them may read",
+);
 
 /**
  * The check an answer makes immediately before it is spoken or posted (AGH-011): who is present is read now, and
@@ -58,7 +61,11 @@ export const AUDIENCES = token<Audiences>("workspace.audiences", "who is present
  * and everyone in it may read each source; an answer made from no source holds wherever there is an audience. The
  * revision says which audience that was, for whoever gives the answer in another process and checks once more.
  */
-export async function readableNow(audiences: Audiences, place: ResourceRef, resources: readonly ResourceRef[]): Promise<{ all: boolean; revision?: string; verdicts: AudienceVerdict[] }> {
+export async function readableNow(
+  audiences: Audiences,
+  place: ResourceRef,
+  resources: readonly ResourceRef[],
+): Promise<{ all: boolean; revision?: string; verdicts: AudienceVerdict[] }> {
   const audience = await audiences.of(place);
   if (!audience) return { all: false, verdicts: [] };
   const verdicts = resources.length ? await audiences.readable(audience, resources) : [];

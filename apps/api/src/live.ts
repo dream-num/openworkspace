@@ -1,15 +1,26 @@
-import { workspaceAccess } from "@open-workspace/server-core/address";
-import { remoteLiveChecks, startLiveAuthority, type LiveAuthority } from "./live-authority.ts";
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { API } from "@open-workspace/core/api";
-import { LIVE_LIMITS, LIVE_PING_SECONDS, LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "@open-workspace/core/live";
+import {
+  LIVE_LIMITS,
+  LIVE_PING_SECONDS,
+  LIVE_PROTOCOL,
+  LIVE_ROUTE,
+  type LiveServerMessage,
+} from "@open-workspace/core/live";
+import { workspaceAccess } from "@open-workspace/server-core/address";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Events } from "@open-workspace/server-core/events";
-import { createLiveHub, type LiveConnection, type LiveHub, type LivePeer } from "@open-workspace/server-core/events/live";
+import {
+  createLiveHub,
+  type LiveConnection,
+  type LiveHub,
+  type LivePeer,
+} from "@open-workspace/server-core/events/live";
 import type { ServerContext } from "@open-workspace/server-core/module";
 import { acceptWebSocket, closeCodes, type WebSocketConnection } from "@open-workspace/server-core/websocket";
+import { remoteLiveChecks, startLiveAuthority, type LiveAuthority } from "./live-authority.ts";
 
 /*
  * The live channel's endpoint (K2; platform/core/src/live.ts): GET /workspace-api/live, upgraded to a WebSocket on
@@ -26,30 +37,47 @@ const CLOSING_MS = 1_000;
 const pathOf = (url = "") => url.split("?")[0];
 
 /** A transport waits for the subscription reservation before completing the handshake. */
-export type AttachLive = (request: IncomingMessage, peer: LivePeer, accept: () => void, closed: AbortSignal) => Promise<LiveConnection | undefined>;
+export type AttachLive = (
+  request: IncomingMessage,
+  peer: LivePeer,
+  accept: () => void,
+  closed: AbortSignal,
+) => Promise<LiveConnection | undefined>;
 
-export async function serveLive(context: ServerContext, options: {
-  checks?: LiveAuthority;
-  events: Events;
-  transport?(attach: AttachLive): void;
-  localBinding?: Parameters<typeof createLiveHub>[0]["localBinding"];
-  authorization(): Authorization | undefined;
-  modulesOff(workspace: string): Promise<ReadonlySet<string>>;
-}): Promise<{ hub: LiveHub; close(): Promise<void> }> {
+export async function serveLive(
+  context: ServerContext,
+  options: {
+    checks?: LiveAuthority;
+    events: Events;
+    transport?(attach: AttachLive): void;
+    localBinding?: Parameters<typeof createLiveHub>[0]["localBinding"];
+    authorization(): Authorization | undefined;
+    modulesOff(workspace: string): Promise<ReadonlySet<string>>;
+  },
+): Promise<{ hub: LiveHub; close(): Promise<void> }> {
   const { app, http, config, allow } = context;
   const checks = options.checks;
-  const listener = checks?.role === "primary" ? await startLiveAuthority(checks, context.identify, options.authorization) : undefined;
+  const listener =
+    checks?.role === "primary" ? await startLiveAuthority(checks, context.identify, options.authorization) : undefined;
   const remote = checks?.role === "client" ? remoteLiveChecks(checks, context.identify) : undefined;
   const identify = remote?.identify ?? context.identify;
-  const credentialPages = config.roles.includes("live") && config.database === "postgres"
-    ? Math.max(1, Math.floor(config.databasePool / 2)) : 1;
+  const credentialPages =
+    config.roles.includes("live") && config.database === "postgres"
+      ? Math.max(1, Math.floor(config.databasePool / 2))
+      : 1;
   const hub = createLiveHub({
     remoteReads: remote?.read,
     gatewayPacing: true,
-    source: options.events, history: options.events, definitions: () => options.events.definitions(), authorization: options.authorization,
-    modulesOff: options.modulesOff, router: config.liveRouter, localBinding: options.localBinding,
+    source: options.events,
+    history: options.events,
+    definitions: () => options.events.definitions(),
+    authorization: options.authorization,
+    modulesOff: options.modulesOff,
+    router: config.liveRouter,
+    localBinding: options.localBinding,
     credentialPages,
-    record: config.testing, log: (error) => app.log.error(error),
+    record: config.testing,
+    log: (error) => app.log.error(error),
   });
   const access = workspaceAccess(config);
   const sockets = new Set<WebSocketConnection>();
@@ -57,19 +85,31 @@ export async function serveLive(context: ServerContext, options: {
   async function prepare(request: IncomingMessage, closed: () => boolean, onClose: (release: () => void) => void) {
     const own = access.accepts(request);
     const checkedAt = performance.now();
-    const principal = own ? await identify(request).catch((error: unknown) => { app.log.error(error); return undefined; }) : undefined;
+    const principal = own
+      ? await identify(request).catch((error: unknown) => {
+          app.log.error(error);
+          return undefined;
+        })
+      : undefined;
     if (closed()) return;
     // Wait for Redis before the client can subscribe. A failed reservation
     // leaves the upgrade unopened so the client can retry without a gap.
     if (principal?.workspace && options.events.reserveLive) {
       const release = await options.events.reserveLive(principal.workspace.id, principal.user.id);
-      if (closed()) { release(); return; }
+      if (closed()) {
+        release();
+        return;
+      }
       onClose(release);
     }
     return { own, principal, checkedAt };
   }
 
-  function bind(request: IncomingMessage, peer: LivePeer, { own, principal, checkedAt }: NonNullable<Awaited<ReturnType<typeof prepare>>>) {
+  function bind(
+    request: IncomingMessage,
+    peer: LivePeer,
+    { own, principal, checkedAt }: NonNullable<Awaited<ReturnType<typeof prepare>>>,
+  ) {
     if (!own) {
       const message = "A page of another site cannot open the workspace's live channel.";
       peer.send(JSON.stringify({ type: "error", code: "forbidden", message } satisfies LiveServerMessage));
@@ -77,12 +117,23 @@ export async function serveLive(context: ServerContext, options: {
       return;
     }
     // Connections opened with the same session or token are asked about together; the hash keeps the token itself out of the hub.
-    const credentials = createHash("sha256").update(`${request.headers.cookie ?? ""}\n${request.headers.authorization ?? ""}`).digest("base64url");
-    return hub.open(principal, peer, { channel: request.headers.authorization ? "http" : "page", credentials, checkedAt, again: () => identify(request) });
+    const credentials = createHash("sha256")
+      .update(`${request.headers.cookie ?? ""}\n${request.headers.authorization ?? ""}`)
+      .digest("base64url");
+    return hub.open(principal, peer, {
+      channel: request.headers.authorization ? "http" : "page",
+      credentials,
+      checkedAt,
+      again: () => identify(request),
+    });
   }
 
   options.transport?.(async (request, peer, accept, closed) => {
-    const ready = await prepare(request, () => closed.aborted, release => closed.addEventListener("abort", release, { once: true }));
+    const ready = await prepare(
+      request,
+      () => closed.aborted,
+      (release) => closed.addEventListener("abort", release, { once: true }),
+    );
     if (!ready || closed.aborted) return;
     accept();
     const connection = bind(request, peer, ready);
@@ -93,19 +144,32 @@ export async function serveLive(context: ServerContext, options: {
   async function open(request: IncomingMessage, socket: Duplex, head: Buffer) {
     // The connection may fail while who is calling is asked.
     socket.on("error", () => socket.destroy());
-    const ready = await prepare(request, () => socket.destroyed, release => socket.once("close", release));
+    const ready = await prepare(
+      request,
+      () => socket.destroyed,
+      (release) => socket.once("close", release),
+    );
     if (!ready || socket.destroyed) return;
-    const websocket = acceptWebSocket(request, socket, head, { protocols: [LIVE_PROTOCOL], maxMessageBytes: LIVE_LIMITS.bytes });
+    const websocket = acceptWebSocket(request, socket, head, {
+      protocols: [LIVE_PROTOCOL],
+      maxMessageBytes: LIVE_LIMITS.bytes,
+    });
     if (!websocket) return;
     sockets.add(websocket);
     websocket.on("close", () => sockets.delete(websocket));
-    const connection = bind(request, {
-      send: (text, broadcast) => { websocket.send(text, broadcast); },
-      buffered: () => websocket.buffered,
-      writable: () => websocket.writable(LIVE_PING_SECONDS * 1000),
-      batch: write => websocket.batch(write),
-      close: (code, reason) => websocket.close(code, reason),
-    }, ready);
+    const connection = bind(
+      request,
+      {
+        send: (text, broadcast) => {
+          websocket.send(text, broadcast);
+        },
+        buffered: () => websocket.buffered,
+        writable: () => websocket.writable(LIVE_PING_SECONDS * 1000),
+        batch: (write) => websocket.batch(write),
+        close: (code, reason) => websocket.close(code, reason),
+      },
+      ready,
+    );
     if (!connection) return;
     // A connection that has not answered the last ping by the next one is gone.
     let answered = true;
@@ -115,7 +179,9 @@ export async function serveLive(context: ServerContext, options: {
       websocket.ping();
     }, LIVE_PING_SECONDS * 1000);
     pinging.unref();
-    websocket.on("pong", () => { answered = true; });
+    websocket.on("pong", () => {
+      answered = true;
+    });
     websocket.on("message", (text) => connection.receive(text));
     websocket.on("close", () => {
       clearInterval(pinging);
@@ -134,30 +200,47 @@ export async function serveLive(context: ServerContext, options: {
 
   // Asked again in rounds that do not overlap.
   let rechecking = false;
-  const rechecks = setInterval(() => {
-    if (rechecking || !hub.size()) return;
-    if (credentialPages > 1) {
-      void hub.recheck("due").catch((error: unknown) => app.log.error(error));
-      return;
-    }
-    rechecking = true;
-    hub.recheck().catch((error: unknown) => app.log.error(error)).finally(() => { rechecking = false; });
-  }, credentialPages > 1 ? 125 : RECHECK_MS);
+  const rechecks = setInterval(
+    () => {
+      if (rechecking || !hub.size()) return;
+      if (credentialPages > 1) {
+        void hub.recheck("due").catch((error: unknown) => app.log.error(error));
+        return;
+      }
+      rechecking = true;
+      hub
+        .recheck()
+        .catch((error: unknown) => app.log.error(error))
+        .finally(() => {
+          rechecking = false;
+        });
+    },
+    credentialPages > 1 ? 125 : RECHECK_MS,
+  );
   rechecks.unref();
 
   // A plain GET is told what the address is for, and the description of the interface lists it.
-  app.get(LIVE_ROUTE, {
-    schema: {
-      summary: "The live channel",
-      description: `A WebSocket (subprotocol ${LIVE_PROTOCOL}) on which the caller receives the organization's events it may read as they are committed, and resumes after the last one it received. The messages are in platform/core/src/live.ts. Without an upgrade the answer is 426.`,
-      tags: ["server"],
+  app.get(
+    LIVE_ROUTE,
+    {
+      schema: {
+        summary: "The live channel",
+        description: `A WebSocket (subprotocol ${LIVE_PROTOCOL}) on which the caller receives the organization's events it may read as they are committed, and resumes after the last one it received. The messages are in platform/core/src/live.ts. Without an upgrade the answer is 426.`,
+        tags: ["server"],
+      },
     },
-  }, async (_request, reply) => reply.code(426).header("Upgrade", "websocket").send({ code: "invalid_input", message: "Open this address as a WebSocket." }));
+    async (_request, reply) =>
+      reply
+        .code(426)
+        .header("Upgrade", "websocket")
+        .send({ code: "invalid_input", message: "Open this address as a WebSocket." }),
+  );
 
   // What each of the caller's connections subscribed to and was sent: the test hook of tests/live.spec.ts.
   if (config.testing) {
     app.get(`${API}/testing/live`, { preHandler: allow("read"), schema: { hide: true } }, async (request) =>
-      hub.records(request.principal!.user.id, request.principal!.workspace!.id));
+      hub.records(request.principal!.user.id, request.principal!.workspace!.id),
+    );
   }
 
   return {

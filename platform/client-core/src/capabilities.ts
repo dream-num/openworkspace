@@ -1,5 +1,4 @@
 import { routes } from "@open-workspace/core/api";
-
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { PartsRefusal } from "@open-workspace/core/parts";
 import { session, subscribeSession } from "./account.ts";
@@ -23,7 +22,11 @@ export function capabilityText(t: (key: string) => string, text: string) {
 }
 
 /** Older runs and extensions may have a public description before they have a translated label. */
-export function capabilityLabel(t: (key: string) => string, id: string, options: { description?: string; input?: unknown; key?: string } = {}) {
+export function capabilityLabel(
+  t: (key: string) => string,
+  id: string,
+  options: { description?: string; input?: unknown; key?: string } = {},
+) {
   const { description, input, key = capabilityLabelKey(id, input) } = options;
   const label = t(key);
   if (label !== key) return label;
@@ -47,7 +50,11 @@ export class CapabilityRefusal extends Error {
   /** What the refusal says beside its words, and the capabilities that help the person on, as the server gives them. */
   readonly detail?: unknown;
   readonly hintCapabilities?: readonly string[];
-  constructor(code: string, message: string, { detail, hintCapabilities }: { detail?: unknown; hintCapabilities?: readonly string[] } = {}) {
+  constructor(
+    code: string,
+    message: string,
+    { detail, hintCapabilities }: { detail?: unknown; hintCapabilities?: readonly string[] } = {},
+  ) {
     super(message);
     this.code = code;
     this.detail = detail;
@@ -63,10 +70,20 @@ export function partsRefused(error: unknown): (PartsRefusal & { ask: string }) |
   return Array.isArray(parts) && parts.length && ask ? { parts, ask } : undefined;
 }
 
-export async function callCapability<T>(id: string, input: object = {}, options: { idempotencyKey?: string; signal?: AbortSignal } = {}): Promise<T> {
+export async function callCapability<T>(
+  id: string,
+  input: object = {},
+  options: { idempotencyKey?: string; signal?: AbortSignal } = {},
+): Promise<T> {
   const response = await fetch(routes.capability(id), {
-    method: "POST", headers: { "Content-Type": "application/json", ...(options.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : {}) },
-    body: JSON.stringify(input), cache: "no-store", signal: options.signal,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : {}),
+    },
+    body: JSON.stringify(input),
+    cache: "no-store",
+    signal: options.signal,
   });
   // Without the workspace server, what answers is not the server, and its answer is not one.
   const body = await response.json().catch(() => ({ code: "internal" }));
@@ -78,7 +95,7 @@ export async function callCapability<T>(id: string, input: object = {}, options:
   return body as T;
 }
 
-const availability = createAvailabilityCache(async ids => {
+const availability = createAvailabilityCache(async (ids) => {
   const query = new URLSearchParams({ availability: ids.join(",") });
   const response = await fetch(`${routes.capabilities}?${query}`, { cache: "no-store" });
   if (!response.ok) throw new Error(response.statusText);
@@ -96,7 +113,12 @@ export async function capabilityAvailability(id: string, options: { refresh?: bo
 /** Full definitions for catalog browsing only. Use capabilityAvailability for individual controls. */
 let pending: Promise<CatalogEntry[]> | undefined;
 export function capabilityCatalog(): Promise<CatalogEntry[]> {
-  pending ??= fetch(routes.capabilities, { cache: "no-store" }).then((response) => response.ok ? response.json() as Promise<CatalogEntry[]> : [])
-    .finally(() => { setTimeout(() => { pending = undefined; }, 0); });
+  pending ??= fetch(routes.capabilities, { cache: "no-store" })
+    .then((response) => (response.ok ? (response.json() as Promise<CatalogEntry[]>) : []))
+    .finally(() => {
+      setTimeout(() => {
+        pending = undefined;
+      }, 0);
+    });
   return pending;
 }

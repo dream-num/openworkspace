@@ -11,5 +11,5 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Folder",
   "drive.creation.kind.upload": "Prześlij plik",
-  "drive.approvals.categoryUnavailable": "Kategorie biznesowe są niedostępne. Usuń kategorię i spróbuj ponownie."
+  "drive.approvals.categoryUnavailable": "Kategorie biznesowe są niedostępne. Usuń kategorię i spróbuj ponownie.",
 };

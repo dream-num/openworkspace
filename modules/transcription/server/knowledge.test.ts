@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { toWebAnnotationTarget, W3C_MEDIA_FRAGS_CONFORMS_TO } from "@open-workspace/core/anchors";
 import type { Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import { isPassageAnchor, isPassageAnchorQuote, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
-import { toWebAnnotationTarget, W3C_MEDIA_FRAGS_CONFORMS_TO } from "@open-workspace/core/anchors";
 import { buildTranscriptSegmentAnchor, quoteForTranscriptSegment } from "./knowledge.ts";
 
 const seg = (id: string, startMs: number, endMs: number, text: string): TranscriptSegment => ({
@@ -58,8 +58,8 @@ test("buildTranscriptSegmentAnchor emits a valid transcriptSegment anchor with n
     assert.equal(webTarget.type, "SpecificResource");
     assert.equal(webTarget.revision, "3");
     assert.ok(Array.isArray(webTarget.selector));
-    const fragment = webTarget.selector.find(sel => sel.type === "FragmentSelector");
-    const textQuote = webTarget.selector.find(sel => sel.type === "TextQuoteSelector");
+    const fragment = webTarget.selector.find((sel) => sel.type === "FragmentSelector");
+    const textQuote = webTarget.selector.find((sel) => sel.type === "TextQuoteSelector");
     assert.deepEqual(fragment, {
       type: "FragmentSelector",
       value: "t=5.25,9.75",

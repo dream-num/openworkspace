@@ -264,8 +264,21 @@ export const organizeSkippedSchema: JsonSchema = {
 export const sharedDriveStorageStatusSchema: JsonSchema = {
   type: "object",
   required: [
-    "driveId", "name", "usedBytes", "limitBytes", "remainingBytes", "percentUsed", "status",
-    "fileCount", "trashedBytes", "itemCount", "maxItems", "currentMaxDepth", "maxDepth", "memberCount", "maxMembers",
+    "driveId",
+    "name",
+    "usedBytes",
+    "limitBytes",
+    "remainingBytes",
+    "percentUsed",
+    "status",
+    "fileCount",
+    "trashedBytes",
+    "itemCount",
+    "maxItems",
+    "currentMaxDepth",
+    "maxDepth",
+    "memberCount",
+    "maxMembers",
   ],
   additionalProperties: false,
   properties: {
@@ -370,10 +383,47 @@ const TEXT_MEDIA_TYPES = new Set([
 ]);
 
 const TEXT_EXTENSIONS = new Set([
-  "txt", "md", "markdown", "csv", "tsv", "json", "jsonl", "xml", "yaml", "yml",
-  "svg", "html", "htm", "css", "js", "mjs", "cjs", "ts", "tsx", "jsx",
-  "py", "rb", "rs", "go", "java", "kt", "c", "h", "cc", "cpp", "hpp", "cs",
-  "sh", "bash", "zsh", "sql", "log", "ini", "toml", "conf", "env",
+  "txt",
+  "md",
+  "markdown",
+  "csv",
+  "tsv",
+  "json",
+  "jsonl",
+  "xml",
+  "yaml",
+  "yml",
+  "svg",
+  "html",
+  "htm",
+  "css",
+  "js",
+  "mjs",
+  "cjs",
+  "ts",
+  "tsx",
+  "jsx",
+  "py",
+  "rb",
+  "rs",
+  "go",
+  "java",
+  "kt",
+  "c",
+  "h",
+  "cc",
+  "cpp",
+  "hpp",
+  "cs",
+  "sh",
+  "bash",
+  "zsh",
+  "sql",
+  "log",
+  "ini",
+  "toml",
+  "conf",
+  "env",
 ]);
 
 /** Drive and the assistant must agree on which uploaded bytes a text read can return. */
@@ -390,8 +440,15 @@ export function readableTextUpload(name: string, type?: string): boolean {
 
 export function markdownUpload(name: string, type?: string) {
   const mediaType = type?.split(";")[0].trim().toLowerCase();
-  if (mediaType && ["text/markdown", "text/x-markdown", "application/markdown", "application/x-markdown"].includes(mediaType)) return true;
-  return (!mediaType || mediaType === "application/octet-stream" || mediaType === "text/plain") && /\.(md|markdown)$/i.test(name);
+  if (
+    mediaType &&
+    ["text/markdown", "text/x-markdown", "application/markdown", "application/x-markdown"].includes(mediaType)
+  )
+    return true;
+  return (
+    (!mediaType || mediaType === "application/octet-stream" || mediaType === "text/plain") &&
+    /\.(md|markdown)$/i.test(name)
+  );
 }
 
 export function ocrImageType(mediaType?: string) {
@@ -400,7 +457,12 @@ export function ocrImageType(mediaType?: string) {
 }
 
 /** Maps a Drive attachment to the read capability Copilot should call on demand. */
-export function attachmentReadCapability(att: { kind: string; name: string; mediaType?: string; size?: number }): string | undefined {
+export function attachmentReadCapability(att: {
+  kind: string;
+  name: string;
+  mediaType?: string;
+  size?: number;
+}): string | undefined {
   if (att.kind === "doc" || att.kind === "smartdoc") return "office.doc.read";
   if (att.kind === "sheet") return "office.sheet.read";
   if (att.kind === "slide") return "office.slide.read";
@@ -410,10 +472,14 @@ export function attachmentReadCapability(att: { kind: string; name: string; medi
   if (att.kind !== "upload") return undefined;
   if (ocrImageType(att.mediaType)) return "drive.image.read";
   const type = att.mediaType?.split(";")[0].trim().toLowerCase();
-  if (type === "application/zip" || type === "application/x-zip-compressed" ||
-    ((!type || type === "application/octet-stream") && /\.zip$/i.test(att.name))) {
+  if (
+    type === "application/zip" ||
+    type === "application/x-zip-compressed" ||
+    ((!type || type === "application/octet-stream") && /\.zip$/i.test(att.name))
+  ) {
     return (att.size ?? 0) <= EXPORT_IMPORT_MAX_ARCHIVE_BYTES ? "drive.archive.read" : undefined;
   }
-  if (readableTextUpload(att.name, att.mediaType) && (att.size === undefined || att.size <= TEXT_READ_LIMIT)) return "drive.file.read";
+  if (readableTextUpload(att.name, att.mediaType) && (att.size === undefined || att.size <= TEXT_READ_LIMIT))
+    return "drive.file.read";
   return undefined;
 }

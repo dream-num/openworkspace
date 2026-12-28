@@ -1,6 +1,6 @@
-import { useState } from "react";
 import type { PartsRefusal } from "@open-workspace/core/parts";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
+import { useState } from "react";
 import { callCapability, CapabilityRefusal } from "./capabilities";
 import { Dialog } from "./home/dialogs";
 import { useT } from "./i18n";
@@ -14,7 +14,15 @@ import "./parts.css";
  */
 
 /** "Ask for access" to one part, and what became of it. */
-export function AskForPart({ file, part, ask }: { file: string; part: { id: string }; ask: (input: { file: string; part: string }) => Promise<{ request?: WorkspaceRequest | null }> }) {
+export function AskForPart({
+  file,
+  part,
+  ask,
+}: {
+  file: string;
+  part: { id: string };
+  ask: (input: { file: string; part: string }) => Promise<{ request?: WorkspaceRequest | null }>;
+}) {
   const t = useT();
   const [state, setState] = useState<"idle" | "busy" | "asked" | "passes">("idle");
   const [request, setRequest] = useState<WorkspaceRequest>();
@@ -29,26 +37,59 @@ export function AskForPart({ file, part, ask }: { file: string; part: { id: stri
       setState(made ? "asked" : "passes");
     } catch (cause) {
       setState("idle");
-      setError(cause instanceof CapabilityRefusal && cause.code === "conflict" ? t("workspace.parts.askedAlready") : cause instanceof Error ? cause.message : String(cause));
+      setError(
+        cause instanceof CapabilityRefusal && cause.code === "conflict"
+          ? t("workspace.parts.askedAlready")
+          : cause instanceof Error
+            ? cause.message
+            : String(cause),
+      );
     }
   }
-  return <span className="parts-ask">
-    {state === "asked" && request
-      ? <span role="status">{t("workspace.parts.asked")} <a href={`#/requests/${encodeURIComponent(request.id)}`}>{t("workspace.parts.follow")}</a></span>
-      : state === "passes" ? <span role="status">{t("workspace.parts.passes")}</span>
-      : <button type="button" className="text-button" disabled={state === "busy"} onClick={() => void send()}>{t("workspace.parts.ask")}</button>}
-    {error && <span role="alert">{error}</span>}
-  </span>;
+  return (
+    <span className="parts-ask">
+      {state === "asked" && request ? (
+        <span role="status">
+          {t("workspace.parts.asked")}{" "}
+          <a href={`#/requests/${encodeURIComponent(request.id)}`}>{t("workspace.parts.follow")}</a>
+        </span>
+      ) : state === "passes" ? (
+        <span role="status">{t("workspace.parts.passes")}</span>
+      ) : (
+        <button type="button" className="text-button" disabled={state === "busy"} onClick={() => void send()}>
+          {t("workspace.parts.ask")}
+        </button>
+      )}
+      {error && <span role="alert">{error}</span>}
+    </span>
+  );
 }
 
 /** Says that something was refused because of protected parts, names them, and offers to ask for access to each. */
-export default function PartsRefused({ refusal, onClose }: { refusal: PartsRefusal & { ask: string }; onClose: () => void }) {
+export default function PartsRefused({
+  refusal,
+  onClose,
+}: {
+  refusal: PartsRefusal & { ask: string };
+  onClose: () => void;
+}) {
   const t = useT();
-  return <Dialog title={t("workspace.parts.refusedTitle")} className="parts-refused" onClose={onClose}>
-    <p>{t("workspace.parts.refused")}</p>
-    <ul className="parts-list" aria-label={t("workspace.parts.list")}>
-      {refusal.parts.map((part) => <li key={part.id}><span className="parts-name">{part.name || t("workspace.parts.unnamed")}</span><AskForPart file={part.parent} part={part} ask={(input) => callCapability(refusal.ask, input)}/></li>)}
-    </ul>
-    <div className="dialog-actions"><button type="button" onClick={onClose}>{t("workspace.close")}</button></div>
-  </Dialog>;
+  return (
+    <Dialog title={t("workspace.parts.refusedTitle")} className="parts-refused" onClose={onClose}>
+      <p>{t("workspace.parts.refused")}</p>
+      <ul className="parts-list" aria-label={t("workspace.parts.list")}>
+        {refusal.parts.map((part) => (
+          <li key={part.id}>
+            <span className="parts-name">{part.name || t("workspace.parts.unnamed")}</span>
+            <AskForPart file={part.parent} part={part} ask={(input) => callCapability(refusal.ask, input)} />
+          </li>
+        ))}
+      </ul>
+      <div className="dialog-actions">
+        <button type="button" onClick={onClose}>
+          {t("workspace.close")}
+        </button>
+      </div>
+    </Dialog>
+  );
 }

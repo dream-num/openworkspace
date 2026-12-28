@@ -9,7 +9,9 @@ for (const pack of ["google", "slack"]) {
     const search = page.getByRole("searchbox", { name: "Search templates" });
     const all = page.getByRole("group", { name: "Template categories" }).getByRole("button", { name: "All templates" });
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+      }, theme);
       await all.hover();
       await expect(all).toHaveAttribute("aria-pressed", "true");
       await expectContrast(all);
@@ -34,11 +36,14 @@ for (const pack of ["google", "slack"]) {
       await expect(field).toHaveValue("");
       for (const palette of pack === "slack" ? ["blue", "slate", "emerald", "plum"] : ["default"]) {
         for (const theme of ["light", "dark"]) {
-          await page.evaluate(({ theme, palette }) => {
-            document.documentElement.dataset.theme = theme;
-            if (palette === "blue" || palette === "default") delete document.documentElement.dataset.palette;
-            else document.documentElement.dataset.palette = palette;
-          }, { theme, palette });
+          await page.evaluate(
+            ({ theme, palette }) => {
+              document.documentElement.dataset.theme = theme;
+              if (palette === "blue" || palette === "default") delete document.documentElement.dataset.palette;
+              else document.documentElement.dataset.palette = palette;
+            },
+            { theme, palette },
+          );
           await field.hover();
           await expectContrast(field, 4.5, "::placeholder");
           await field.focus();
@@ -55,7 +60,10 @@ for (const pack of ["google", "slack"]) {
     const { id } = await tool(request, "office_document_create", { kind: "doc", name: "Review", text });
     await page.goto(`/?pack=${pack}#/file/${id}`);
     await saved(page, 60_000);
-    await page.locator(".univer-host canvas:visible").last().click({ position: { x: 550, y: 100 } });
+    await page
+      .locator(".univer-host canvas:visible")
+      .last()
+      .click({ position: { x: 550, y: 100 } });
     for (const _ of text) await page.keyboard.press("ArrowLeft");
     for (const _ of "Review") await page.keyboard.press("Shift+ArrowRight");
     await page.getByRole("button", { name: "Insert comment", exact: true }).click();
@@ -64,7 +72,9 @@ for (const pack of ["google", "slack"]) {
     await page.keyboard.type("Check the figures");
     await expect(submit).toBeEnabled();
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await submit.hover();
       await expectContrast(submit);
     }
@@ -79,7 +89,9 @@ for (const pack of ["google", "slack"]) {
     }
     await page.goto(`/?pack=${pack}#/forms`);
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       for (const title of titles) {
         const link = page.getByRole("link", { name: title, exact: true });
         await link.hover();
@@ -89,13 +101,21 @@ for (const pack of ["google", "slack"]) {
   });
 
   test(`${pack} keeps the close icon visible on a form's publication notice`, async ({ page, request }) => {
-    const { id } = await tool(request, "forms_form_create", { title: "Event survey", templateId: "event-registration" });
+    const { id } = await tool(request, "forms_form_create", {
+      title: "Event survey",
+      templateId: "event-registration",
+    });
     await page.goto(`/?pack=${pack}#/forms/${id}`);
     await page.getByRole("button", { name: "Publish", exact: true }).click();
     await page.getByRole("button", { name: "Publish form", exact: true }).click();
-    const close = page.getByRole("status").filter({ hasText: "Form published." }).getByRole("button", { name: "Close" });
+    const close = page
+      .getByRole("status")
+      .filter({ hasText: "Form published." })
+      .getByRole("button", { name: "Close" });
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await close.hover();
       await expectContrast(close.locator("svg"), 3);
     }
@@ -104,15 +124,28 @@ for (const pack of ["google", "slack"]) {
   test(`${pack} keeps the primary action readable in notification details`, async ({ page, request }) => {
     const title = "Check delivery " + Date.now();
     const { ids } = await tool(request, "notifications_attention_create", {
-      kind: "admin.incident.open", title, level: "P1", decision: true,
-      actions: [{ id: "confirm", label: "Approve fix", capability: "notifications.attention.act", fingerprint: title, primary: true }],
+      kind: "admin.incident.open",
+      title,
+      level: "P1",
+      decision: true,
+      actions: [
+        {
+          id: "confirm",
+          label: "Approve fix",
+          capability: "notifications.attention.act",
+          fingerprint: title,
+          primary: true,
+        },
+      ],
     });
     try {
       await page.goto(`/?pack=${pack}#/notifications`);
       await page.getByRole("link").filter({ hasText: title }).click();
       const primary = page.getByTestId("attention-detail-panel").getByRole("button", { name: "Approve fix" });
       for (const theme of ["light", "dark"]) {
-        await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
         await primary.hover();
         await expectContrast(primary);
       }
@@ -127,7 +160,9 @@ for (const pack of ["google", "slack"]) {
     await page.goto(`/?pack=${pack}#/tasks`);
     const row = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: title, exact: true }) });
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await row.hover();
       await expectContrast(row.locator(".cal-todo-grip svg"), 3);
     }
@@ -136,7 +171,9 @@ for (const pack of ["google", "slack"]) {
     const label = page.getByRole("button", { name: "Due: " + title, exact: false });
     await expect(label).toHaveAccessibleName(/completed$/);
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await label.hover();
       await expectContrast(label);
       await expectContrast(label.locator(".cal-due-word"));
@@ -151,7 +188,9 @@ for (const pack of ["google", "slack"]) {
       selected.push(page.getByRole("radiogroup", { name: "Palette" }).getByRole("radio", { checked: true }));
     }
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       for (const control of selected) {
         await page.mouse.move(1, 1);
         await expect(control).toBeVisible();
@@ -169,7 +208,9 @@ for (const pack of ["google", "slack"]) {
     const filters = page.getByTestId("drive-search-suggestions").getByRole("group", { name: "Search filters" });
     const type = filters.getByRole("button", { name: "Type", exact: true });
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await type.hover();
       await expectContrast(type);
     }
@@ -187,7 +228,9 @@ for (const pack of ["google", "slack"]) {
     const submit = dialog.getByRole("button", { name: "Search", exact: true });
     const close = dialog.getByRole("button", { name: "Close" });
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await field.hover();
       await expectContrast(field, 4.5, "::placeholder");
       await submit.hover();
@@ -198,15 +241,19 @@ for (const pack of ["google", "slack"]) {
   });
 
   test(`${pack} keeps the duplicate contact count readable in the navigation`, async ({ page }) => {
-    await page.route("**/capabilities/contacts.contact.duplicates.all", route => route.fulfill({
-      json: { pairs: [{ primary: { id: "first" }, duplicate: { id: "second" } }] },
-    }));
+    await page.route("**/capabilities/contacts.contact.duplicates.all", (route) =>
+      route.fulfill({
+        json: { pairs: [{ primary: { id: "first" }, duplicate: { id: "second" } }] },
+      }),
+    );
     await page.goto(`/?pack=${pack}#/contacts`);
     const merge = page.getByRole("button", { name: /^Merge & fix/ });
     const count = merge.getByText("1", { exact: true });
     await expect(count).toBeVisible();
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await page.mouse.move(1, 1);
       await expectContrast(count);
       await merge.hover();
@@ -215,14 +262,19 @@ for (const pack of ["google", "slack"]) {
   });
 
   test(`${pack} keeps gallery and workspace search actions readable on hover`, async ({ page }) => {
-    for (const [route, name] of [["forms", "Template gallery"], ["copilot/search", "Search"]]) {
+    for (const [route, name] of [
+      ["forms", "Template gallery"],
+      ["copilot/search", "Search"],
+    ]) {
       await page.goto(`/?pack=${pack}#/${route}`);
       const surface = route === "forms" ? page : page.getByRole("region", { name: "Search workspace content" });
       const button = surface.getByRole("button", { name, exact: true });
       await expect(button).toBeVisible();
       for (const theme of ["light", "dark"]) {
         await page.mouse.move(0, 0);
-        await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
         await button.hover();
         await expectContrast(button);
       }
@@ -244,7 +296,9 @@ for (const pack of ["google", "slack"]) {
       await page.addStyleTag({ content: "button { transition: none !important }" });
       for (const theme of ["light", "dark"]) {
         await page.mouse.move(0, 0);
-        await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
         const initial = await colors(control);
         await control.hover();
         const hovered = await colors(control);
@@ -263,7 +317,10 @@ for (const pack of ["google", "slack"]) {
     await expectSingleFocusRing(chat);
     if (pack === "slack") {
       await chat.focus();
-      await expect(chat.locator("..")).toHaveCSS("outline-color", await chat.evaluate(el => getComputedStyle(el).color));
+      await expect(chat.locator("..")).toHaveCSS(
+        "outline-color",
+        await chat.evaluate((el) => getComputedStyle(el).color),
+      );
     }
     await page.goto(`/?pack=${pack}#/help`);
     await expectSingleFocusRing(page.getByRole("searchbox", { name: /Search concepts/ }));

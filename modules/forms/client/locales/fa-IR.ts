@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "سربرگ فرم",
   "forms.header.hint": "این تصویر بالای عنوان و در تصاویر بندانگشتی فرم نمایش داده می‌شود.",
-  "forms.header.external": "این سربرگ از تصویر خارجی استفاده می‌کند. برای کپی در تصاویر بندانگشتی، «گزینه‌های بیشتر ← از نشانی اینترنتی» را انتخاب کنید.",
+  "forms.header.external":
+    "این سربرگ از تصویر خارجی استفاده می‌کند. برای کپی در تصاویر بندانگشتی، «گزینه‌های بیشتر ← از نشانی اینترنتی» را انتخاب کنید.",
   "forms.header.crop": "فرم کل تصویر را ذخیره می‌کند. کادر را اینجا تنظیم کنید یا بعداً تغییر دهید.",
   "forms.header.respondent": "روی فرم",
   "forms.header.thumbnail": "تصویر بندانگشتی",
@@ -230,10 +231,12 @@ export default {
   "forms.publish.manageCollaborators": "مدیریت ویرایشگران و بینندگان",
   "forms.publish.prefillFailed": "ایجاد پیوند ازپیش‌پرشده ممکن نشد.",
   "forms.publish.prefillHeading": "پیوند ازپیش‌پرشده",
-  "forms.publish.publicPolicyDisabledHint": "سیاست سازمان پیوندهای عمومی را غیرفعال کرده است. مدیر می‌تواند از «مدیریت › برنامه‌ها › فرم‌ها» آن‌ها را فعال کند.",
+  "forms.publish.publicPolicyDisabledHint":
+    "سیاست سازمان پیوندهای عمومی را غیرفعال کرده است. مدیر می‌تواند از «مدیریت › برنامه‌ها › فرم‌ها» آن‌ها را فعال کند.",
   "forms.publish.publishButton": "انتشار فرم",
   "forms.publish.publishedNotice": "فرم منتشر شد.",
-  "forms.publish.signInRequiredWarning": "تنظیمات فعلی فرم یا سؤال‌های بارگذاری فایل به ورود نیاز دارند. دسترسی عمومی رد خواهد شد.",
+  "forms.publish.signInRequiredWarning":
+    "تنظیمات فعلی فرم یا سؤال‌های بارگذاری فایل به ورود نیاز دارند. دسترسی عمومی رد خواهد شد.",
   "forms.publish.targetIdsLabel": "شناسه‌های مقصد (جداشده با ویرگول انگلیسی)",
   "forms.publish.title": "انتشار و اشتراک‌گذاری",
   "forms.qtype.checkboxGrid": "شبکه کادرهای انتخاب",
@@ -290,14 +293,16 @@ export default {
   "forms.responses.recordLocked": "رکورد قفل است",
   "forms.responses.recordLockedDeleteHint": "پاسخ‌های قفل‌شده حذف نمی‌شوند.",
   "forms.responses.sheetLinked": "{count} پاسخ با صفحه‌گسترده پیوندشده همگام شد.",
-  "forms.responses.smartTableOneWayHint": "پاسخ‌های جدید خودکار با جدول هوشمند پیوندشده همگام می‌شوند. ویرایش مستقیم جدول، سابقه اصلی ارسال‌ها را در اینجا تغییر نمی‌دهد.",
+  "forms.responses.smartTableOneWayHint":
+    "پاسخ‌های جدید خودکار با جدول هوشمند پیوندشده همگام می‌شوند. ویرایش مستقیم جدول، سابقه اصلی ارسال‌ها را در اینجا تغییر نمی‌دهد.",
   "forms.responses.statAvg": "میانگین: {value}",
   "forms.responses.statMax": "بیشینه: {value}",
   "forms.responses.statMin": "کمینه: {value}",
   "forms.responses.tabIndividual": "تکی",
   "forms.responses.tabQuestion": "پرسش",
   "forms.responses.tabSummary": "خلاصه",
-  "forms.runner.anonymousBanner": "این فرم داخلی ناشناس است. هویت شما برای محدود کردن هر فرد به یک پاسخ تأیید می‌شود و هرگز به خوانندگان پاسخ‌ها نمایش داده نمی‌شود.",
+  "forms.runner.anonymousBanner":
+    "این فرم داخلی ناشناس است. هویت شما برای محدود کردن هر فرد به یک پاسخ تأیید می‌شود و هرگز به خوانندگان پاسخ‌ها نمایش داده نمی‌شود.",
   "forms.runner.challengeAnswerLabel": "پاسخ سؤال تأیید",
   "forms.runner.challengeFailed": "بارگیری سؤال تأیید ممکن نشد.",
   "forms.runner.challengeHeading": "تأیید سریع لازم است",
@@ -449,5 +454,5 @@ export default {
   "forms.share.manager": "مدیریت دسترسی جدول",
   "forms.share.commenter": "نظر دادن دربارهٔ جدول",
   "forms.share.viewerHint": "خواندن کل جدول پیوندشده، از جمله همهٔ پاسخ‌ها.",
-  "forms.share.editorHint": "ویرایش پرسش‌ها و جدول پیوندشده، از جمله پاسخ‌ها."
+  "forms.share.editorHint": "ویرایش پرسش‌ها و جدول پیوندشده، از جمله پاسخ‌ها.",
 };

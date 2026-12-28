@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { setTimeout as wait } from "node:timers/promises";
 import { test } from "node:test";
-import { UnitAction } from "@univerjs/protocol";
+import { setTimeout as wait } from "node:timers/promises";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { EVENTS, type Events } from "@open-workspace/server-core/events";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { UnitAction } from "@univerjs/protocol";
 import { installed } from "./server.ts";
 import { accountsServer, type Headers } from "./testing.ts";
 
@@ -20,7 +20,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const pg = engine === "postgres" ? await startTestPostgres() : undefined;
     const policyEvents: Array<{ type: string; data: Record<string, unknown> }> = [];
     const observer: ServerModule = {
-      manifest: { id: "mp1policyobserver", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [EVENTS] },
+      manifest: {
+        id: "mp1policyobserver",
+        platform: PLATFORM_API,
+        version: "1.0.0",
+        testing: true,
+        requires: [EVENTS],
+      },
       start(_ctx, services) {
         const events: Events = services.get(EVENTS);
         const stop = events.listen((ev) => {
@@ -28,17 +34,25 @@ for (const engine of ["sqlite", "postgres"] as const) {
             policyEvents.push({ type: ev.type, data: ev.data as Record<string, unknown> });
           }
         });
-        return { close() { stop?.(); } };
+        return {
+          close() {
+            stop?.();
+          },
+        };
       },
     };
 
-    const app = await accountsServer(t, {
-      WORKSPACE_TESTING: "1",
-      WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
-      WORKSPACE_WORKER: "embedded",
-      WORKSPACE_WORKER_INTERVAL: "50",
-      ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
-    }, [...installed, observer]);
+    const app = await accountsServer(
+      t,
+      {
+        WORKSPACE_TESTING: "1",
+        WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
+        WORKSPACE_WORKER: "embedded",
+        WORKSPACE_WORKER_INTERVAL: "50",
+        ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
+      },
+      [...installed, observer],
+    );
     if (pg) t.after(() => pg.stop());
 
     const [ada, bob, carol, dave, gus] = await Promise.all([
@@ -66,16 +80,36 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // - Carol: commenter
     // - Dave: viewer (with copy disabled via file access settings!)
     // - Gus: NO Drive access at all (temporary presentation viewer)
-    const created = await app.call("POST", "/workspace-api/files", { kind: "sheet", name: "Q3 Forecast", parentId: null }, ada);
+    const created = await app.call(
+      "POST",
+      "/workspace-api/files",
+      { kind: "sheet", name: "Q3 Forecast", parentId: null },
+      ada,
+    );
     assert.equal(created.status, 201, JSON.stringify(created.body));
     const sheetId = created.body.id as string;
 
-    await ok("office.sheet.write", { id: sheetId, cell: "A1", rows: [["Metric", "Q3"], ["ARR", 100]] }, ada);
+    await ok(
+      "office.sheet.write",
+      {
+        id: sheetId,
+        cell: "A1",
+        rows: [
+          ["Metric", "Q3"],
+          ["ARR", 100],
+        ],
+      },
+      ada,
+    );
     await ok("drive.access.grant", { id: sheetId, subject: { kind: "user", id: "bob" }, role: "editor" }, ada);
     await ok("drive.access.grant", { id: sheetId, subject: { kind: "user", id: "carol" }, role: "commenter" }, ada);
     await ok("drive.access.grant", { id: sheetId, subject: { kind: "user", id: "dave" }, role: "viewer" }, ada);
     await ok("drive.access.settings.update", { id: sheetId, key: "copy", value: "editor", expectedVersion: 0 }, ada);
-    await ok("drive.access.settings.update", { id: sheetId, key: "take_out", value: "editor", expectedVersion: 0 }, ada);
+    await ok(
+      "drive.access.settings.update",
+      { id: sheetId, key: "take_out", value: "editor", expectedVersion: 0 },
+      ada,
+    );
 
     // Create a titled meeting and admit everyone.
     const { meeting } = await ok<{ meeting: { id: string; code: string } }>(
@@ -83,7 +117,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { title: "Q3 Planning Review", access: "trusted" },
       ada,
     );
-    const adaJoin = await ok<{ join: { call: { id: string } } }>("meet.session.join", { code: meeting.code, clientKind: "page" }, ada);
+    const adaJoin = await ok<{ join: { call: { id: string } } }>(
+      "meet.session.join",
+      { code: meeting.code, clientKind: "page" },
+      ada,
+    );
     const callId = adaJoin.join.call.id;
     for (const who of [bob, carol, dave, gus]) {
       await ok("meet.session.join", { code: meeting.code, clientKind: "page" }, who);
@@ -100,44 +138,95 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Scenario 27 & 28: Check effectiveRights over HTTP and MCP for every participant role!
     const bobGetHttp = await ok<{ followerRightsPolicy: string; effectiveRights: Record<string, unknown> }>(
-      "meet.present.get", { call: callId }, bob,
+      "meet.present.get",
+      { call: callId },
+      bob,
     );
     assert.equal(bobGetHttp.followerRightsPolicy, "own");
     assert.deepEqual(bobGetHttp.effectiveRights, {
-      access: "own", role: "editor", canEdit: true, canComment: true,
-      canCopy: true, canPrint: true, canDownload: true, canViewHistory: true,
+      access: "own",
+      role: "editor",
+      canEdit: true,
+      canComment: true,
+      canCopy: true,
+      canPrint: true,
+      canDownload: true,
+      canViewHistory: true,
     });
 
     const carolGetMcp = await mcpCall<{ followerRightsPolicy: string; effectiveRights: Record<string, unknown> }>(
-      "meet_present_get", { call: callId }, carol,
+      "meet_present_get",
+      { call: callId },
+      carol,
     );
     assert.equal(carolGetMcp.followerRightsPolicy, "own");
     assert.deepEqual(carolGetMcp.effectiveRights, {
-      access: "own", role: "commenter", canEdit: false, canComment: true,
-      canCopy: false, canPrint: false, canDownload: false, canViewHistory: false,
+      access: "own",
+      role: "commenter",
+      canEdit: false,
+      canComment: true,
+      canCopy: false,
+      canPrint: false,
+      canDownload: false,
+      canViewHistory: false,
     });
 
     const daveGetHttp = await ok<{ effectiveRights: Record<string, unknown> }>(
-      "meet.present.get", { call: callId }, dave,
+      "meet.present.get",
+      { call: callId },
+      dave,
     );
     assert.deepEqual(daveGetHttp.effectiveRights, {
-      access: "own", role: "viewer", canEdit: false, canComment: false,
-      canCopy: false, canPrint: false, canDownload: false, canViewHistory: false,
+      access: "own",
+      role: "viewer",
+      canEdit: false,
+      canComment: false,
+      canCopy: false,
+      canPrint: false,
+      canDownload: false,
+      canViewHistory: false,
     });
 
     const gusGetMcp = await mcpCall<{ effectiveRights: Record<string, unknown> }>(
-      "meet_present_get", { call: callId }, gus,
+      "meet_present_get",
+      { call: callId },
+      gus,
     );
     assert.deepEqual(gusGetMcp.effectiveRights, {
-      access: "temporary", role: "viewer", canEdit: false, canComment: false,
-      canCopy: false, canPrint: false, canDownload: false, canViewHistory: false,
+      access: "temporary",
+      role: "viewer",
+      canEdit: false,
+      canComment: false,
+      canCopy: false,
+      canPrint: false,
+      canDownload: false,
+      canViewHistory: false,
       viewOnlyReason: "temporary",
     });
 
     // Check Univer /universer-api/authz enforces exact Drive rights for Dave (copy disabled) and Gus (temporary).
-    const daveAuthz = await app.call("POST", "/universer-api/authz/-/object/-/batch_allowed", {
-      requests: [{ unitID: sheetId, objectID: sheetId, objectType: 1, actions: [UnitAction.View, UnitAction.Edit, UnitAction.Comment, UnitAction.Copy, UnitAction.Print, UnitAction.Export] }],
-    }, dave);
+    const daveAuthz = await app.call(
+      "POST",
+      "/universer-api/authz/-/object/-/batch_allowed",
+      {
+        requests: [
+          {
+            unitID: sheetId,
+            objectID: sheetId,
+            objectType: 1,
+            actions: [
+              UnitAction.View,
+              UnitAction.Edit,
+              UnitAction.Comment,
+              UnitAction.Copy,
+              UnitAction.Print,
+              UnitAction.Export,
+            ],
+          },
+        ],
+      },
+      dave,
+    );
     assert.equal(daveAuthz.status, 200);
     assert.deepEqual(daveAuthz.body.objectActions[0].actions, [
       { action: UnitAction.View, allowed: true },
@@ -148,9 +237,29 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { action: UnitAction.Export, allowed: false },
     ]);
 
-    const gusAuthz = await app.call("POST", "/universer-api/authz/-/object/-/batch_allowed", {
-      requests: [{ unitID: sheetId, objectID: sheetId, objectType: 1, actions: [UnitAction.View, UnitAction.Edit, UnitAction.Comment, UnitAction.Copy, UnitAction.Print, UnitAction.Export, UnitAction.ViewHistory] }],
-    }, gus);
+    const gusAuthz = await app.call(
+      "POST",
+      "/universer-api/authz/-/object/-/batch_allowed",
+      {
+        requests: [
+          {
+            unitID: sheetId,
+            objectID: sheetId,
+            objectType: 1,
+            actions: [
+              UnitAction.View,
+              UnitAction.Edit,
+              UnitAction.Comment,
+              UnitAction.Copy,
+              UnitAction.Print,
+              UnitAction.Export,
+              UnitAction.ViewHistory,
+            ],
+          },
+        ],
+      },
+      gus,
+    );
     assert.equal(gusAuthz.status, 200);
     assert.deepEqual(gusAuthz.body.objectActions[0].actions, [
       { action: UnitAction.View, allowed: true },
@@ -170,18 +279,30 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const carolCommentRes = await fetch(`${baseUrl}/universer-api/comment/unit/${encodeURIComponent(sheetId)}/add`, {
       method: "POST",
       headers: { "content-type": "application/json", ...carol },
-      body: JSON.stringify({ unitId: sheetId, memberId: "carol-tab", mention: [], content: JSON.stringify({ dataStream: "Looks accurate for Q3" }) }),
+      body: JSON.stringify({
+        unitId: sheetId,
+        memberId: "carol-tab",
+        mention: [],
+        content: JSON.stringify({ dataStream: "Looks accurate for Q3" }),
+      }),
     });
     assert.equal(carolCommentRes.status, 200, await carolCommentRes.text());
 
     const gusAddComment = await fetch(`${baseUrl}/universer-api/comment/unit/${encodeURIComponent(sheetId)}/add`, {
       method: "POST",
       headers: { "content-type": "application/json", ...gus },
-      body: JSON.stringify({ unitId: sheetId, memberId: "gus-tab", mention: [], content: JSON.stringify({ dataStream: "Should be refused" }) }),
+      body: JSON.stringify({
+        unitId: sheetId,
+        memberId: "gus-tab",
+        mention: [],
+        content: JSON.stringify({ dataStream: "Should be refused" }),
+      }),
     });
     assert.equal(gusAddComment.status, 403, await gusAddComment.text());
 
-    const gusHistory = await fetch(`${baseUrl}/universer-api/history/${encodeURIComponent(sheetId)}/list?length=20`, { headers: { ...gus } });
+    const gusHistory = await fetch(`${baseUrl}/universer-api/history/${encodeURIComponent(sheetId)}/list?length=20`, {
+      headers: { ...gus },
+    });
     assert.equal(gusHistory.status, 403, await gusHistory.text());
 
     // Temporary viewer Gus CANNOT mutate the sheet.
@@ -198,7 +319,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     let historyNotes: Array<string | undefined> = [];
     const historyDeadline = Date.now() + 8_000;
     while (Date.now() < historyDeadline) {
-      const hRes = await fetch(`${baseUrl}/universer-api/history/${encodeURIComponent(sheetId)}/list?length=20`, { headers: { ...ada } });
+      const hRes = await fetch(`${baseUrl}/universer-api/history/${encodeURIComponent(sheetId)}/list?length=20`, {
+        headers: { ...ada },
+      });
       const hText = await hRes.text();
       assert.equal(hRes.status, 200, hText);
       const body = JSON.parse(hText) as { entities?: { datas?: Record<string, { additionalFields?: string }> } };
@@ -213,18 +336,33 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Open real collaboration WebSockets for BOTH Bob (own access) and Gus (temporary viewer).
     const openCollabWs = async (who: Headers) => {
-      const ticketRes = await fetch(`${baseUrl}/universer-api/user/session-ticket?unitID=${encodeURIComponent(sheetId)}`, { headers: { ...who } });
+      const ticketRes = await fetch(
+        `${baseUrl}/universer-api/user/session-ticket?unitID=${encodeURIComponent(sheetId)}`,
+        { headers: { ...who } },
+      );
       assert.equal(ticketRes.status, 200, await ticketRes.clone().text());
-      const tb = await ticketRes.json() as { ticket?: string; sessionTicket?: string; data?: { ticket?: string } };
+      const tb = (await ticketRes.json()) as { ticket?: string; sessionTicket?: string; data?: { ticket?: string } };
       const ticket = tb.ticket ?? tb.sessionTicket ?? tb.data?.ticket;
       assert.ok(ticket);
-      const ws = new WebSocket(`${wsBase}/universer-api/comb/connect?unitID=${encodeURIComponent(sheetId)}&sessionTicket=${encodeURIComponent(ticket)}`, { headers: who } as never);
+      const ws = new WebSocket(
+        `${wsBase}/universer-api/comb/connect?unitID=${encodeURIComponent(sheetId)}&sessionTicket=${encodeURIComponent(ticket)}`,
+        { headers: who } as never,
+      );
       const msgs: Array<Record<string, unknown>> = [];
       let closed = false;
-      ws.addEventListener("message", (ev) => { msgs.push(JSON.parse(String(ev.data)) as Record<string, unknown>); });
-      ws.addEventListener("close", () => { closed = true; });
-      await new Promise<void>((resolve, reject) => { ws.onopen = () => resolve(); ws.onerror = () => reject(new Error("WS open failed")); });
-      t.after(() => { if (!closed) ws.close(); });
+      ws.addEventListener("message", (ev) => {
+        msgs.push(JSON.parse(String(ev.data)) as Record<string, unknown>);
+      });
+      ws.addEventListener("close", () => {
+        closed = true;
+      });
+      await new Promise<void>((resolve, reject) => {
+        ws.onopen = () => resolve();
+        ws.onerror = () => reject(new Error("WS open failed"));
+      });
+      t.after(() => {
+        if (!closed) ws.close();
+      });
       const waitFor = async (what: string, pred: () => boolean) => {
         const end = Date.now() + 5_000;
         while (!pred()) {
@@ -252,7 +390,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(bobRefusedWrite.status, 403, JSON.stringify(bobRefusedWrite.body));
     assert.ok(revokeElapsedMs < 5_000, `Revocation took ${revokeElapsedMs}ms (limit 5000ms)`);
     assert.equal(bobWs.isClosed(), false, "Downgraded follower with viewer access stays connected");
-    const bobNowViewer = await ok<{ effectiveRights: { access: string; role: string; canEdit: boolean } }>("meet.present.get", { call: callId }, bob);
+    const bobNowViewer = await ok<{ effectiveRights: { access: string; role: string; canEdit: boolean } }>(
+      "meet.present.get",
+      { call: callId },
+      bob,
+    );
     assert.equal(bobNowViewer.effectiveRights.access, "own");
     assert.equal(bobNowViewer.effectiveRights.role, "viewer");
     assert.equal(bobNowViewer.effectiveRights.canEdit, false);
@@ -278,7 +420,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     assert.equal(startedPresenterRo.presentation.viewOnly, true);
     const bobPresenterRo = await mcpCall<{ effectiveRights: Record<string, unknown>; followerRightsPolicy: string }>(
-      "meet_present_get", { call: callId }, bob,
+      "meet_present_get",
+      { call: callId },
+      bob,
     );
     assert.equal(bobPresenterRo.followerRightsPolicy, "own");
     assert.equal(bobPresenterRo.effectiveRights.access, "own");
@@ -288,7 +432,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(bobPresenterRo.effectiveRights.canCopy, true);
     assert.equal(bobPresenterRo.effectiveRights.viewOnlyReason, "presenter");
     // Presenter retains own edit rights.
-    const adaPresenterSelf = await ok<{ effectiveRights: Record<string, unknown> }>("meet.present.get", { call: callId }, ada);
+    const adaPresenterSelf = await ok<{ effectiveRights: Record<string, unknown> }>(
+      "meet.present.get",
+      { call: callId },
+      ada,
+    );
     assert.equal(adaPresenterSelf.effectiveRights.canEdit, true);
     assert.equal(adaPresenterSelf.effectiveRights.viewOnlyReason, undefined);
 
@@ -303,7 +451,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const policyDeadline = Date.now() + 5_000;
     while (policyEvents.length === 0 && Date.now() < policyDeadline) await wait(25);
     assert.ok(
-      policyEvents.some((ev) => ev.data.scope === "organization" && Array.isArray(ev.data.settings) && ev.data.settings.includes("meet.present.followerRights")),
+      policyEvents.some(
+        (ev) =>
+          ev.data.scope === "organization" &&
+          Array.isArray(ev.data.settings) &&
+          ev.data.settings.includes("meet.present.followerRights"),
+      ),
       `Expected meet.policy.changed event, got: ${JSON.stringify(policyEvents)}`,
     );
     const listedPolicyEvents = await ok<Array<{ type: string; data: { scope?: string; settings?: string[] } }>>(
@@ -312,7 +465,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
       ada,
     );
     assert.ok(
-      listedPolicyEvents.some((ev) => ev.data.scope === "organization" && ev.data.settings?.includes("meet.present.followerRights")),
+      listedPolicyEvents.some(
+        (ev) => ev.data.scope === "organization" && ev.data.settings?.includes("meet.present.followerRights"),
+      ),
       `Expected meet.policy.changed in admin.event.list, got: ${JSON.stringify(listedPolicyEvents)}`,
     );
 
@@ -326,11 +481,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Start a presentation WITHOUT passing viewOnly: true -> org policy still forces viewOnly + reason "organization"!
     await ok("meet.present.stop", { call: callId }, ada);
-    const startedUnderOrgRo = await ok<{ presentation: { viewOnly?: boolean } }>("meet.present.start", { call: callId, file: sheetId }, ada);
+    const startedUnderOrgRo = await ok<{ presentation: { viewOnly?: boolean } }>(
+      "meet.present.start",
+      { call: callId, file: sheetId },
+      ada,
+    );
     assert.equal(startedUnderOrgRo.presentation.viewOnly, true);
 
     const bobOrgRoHttp = await ok<{ followerRightsPolicy: string; effectiveRights: Record<string, unknown> }>(
-      "meet.present.get", { call: callId }, bob,
+      "meet.present.get",
+      { call: callId },
+      bob,
     );
     assert.equal(bobOrgRoHttp.followerRightsPolicy, "view_only");
     assert.equal(bobOrgRoHttp.effectiveRights.access, "own");
@@ -339,7 +500,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(bobOrgRoHttp.effectiveRights.viewOnlyReason, "organization");
 
     const bobOrgRoMcp = await mcpCall<{ followerRightsPolicy: string; effectiveRights: Record<string, unknown> }>(
-      "meet_present_get", { call: callId }, bob,
+      "meet_present_get",
+      { call: callId },
+      bob,
     );
     assert.equal(bobOrgRoMcp.followerRightsPolicy, "view_only");
     assert.equal(bobOrgRoMcp.effectiveRights.viewOnlyReason, "organization");

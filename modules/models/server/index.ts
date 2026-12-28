@@ -1,13 +1,7 @@
-import { featureTranslation } from "./refusals.ts";
-import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
-import { allowanceCapabilitiesOf, allowanceLimitFor } from "./allowances.ts";
-import { budgetOf, combinedPolicy, limitsForCall, monthStart, organizationPolicy, policyKeys, policySettings, refOfKey, withPrivateConnections } from "./policy.ts";
-import { policyCapabilitiesOf, policyEvents, tellPolicyChanges } from "./policies.ts";
+import { aiDisclosureEvents } from "@open-workspace/core/ai-disclosure";
 import { translateSettings } from "@open-workspace/core/configuration";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import { learningEvents } from "@open-workspace/core/learning";
-import { aiDisclosureEvents } from "@open-workspace/core/ai-disclosure";
 import { processOpsEvents } from "@open-workspace/core/process-ops";
 import { processStandardsEvents } from "@open-workspace/core/process-standards";
 import { ADMIN_PRIVILEGES } from "@open-workspace/server-core/admin-roles";
@@ -19,60 +13,81 @@ import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import { SECRETS } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/service";
 import { DOCUMENTS } from "@open-workspace/server-core/documents";
-import { DECISION_EVIDENCE_PORT, PROJECT_RECORDS_PORT } from "@open-workspace/server-core/projects";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { FEATURE_SUITES } from "@open-workspace/server-core/feature-suites";
 import { BITEMPORAL_KNOWLEDGE_PORT, KNOWLEDGE_ERASURE_PORT } from "@open-workspace/server-core/knowledge";
-import { LEARNING_CAPTURE, LEARNING_GOVERNANCE, LEARNING_S3_UPLOADER, ONTOLOGY_INFO } from "@open-workspace/server-core/learning";
+import {
+  LEARNING_CAPTURE,
+  LEARNING_GOVERNANCE,
+  LEARNING_S3_UPLOADER,
+  ONTOLOGY_INFO,
+} from "@open-workspace/server-core/learning";
 import { LOCALIZATION } from "@open-workspace/server-core/localization";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODEL_ROLES_PORT, MODELS, translateFeatures } from "@open-workspace/server-core/models";
+import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { ATTENTION_METRICS_PORT, NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import {
   CROSS_SYSTEM_OUTCOMES_REPOSITORY,
   OUTCOME_LABELS_PORT,
   STAGE_METRICS_PORT,
 } from "@open-workspace/server-core/outcomes-stages";
+import { MINIMUM_GROUP_SIZE } from "@open-workspace/server-core/privacy";
 import {
   memoryProcessStandards,
   PROCESS_CONTEXT_PORT,
   PROCESS_STANDARDS_REPOSITORY,
 } from "@open-workspace/server-core/process-standards";
-import { CROSS_SYSTEM_TRACES_REPOSITORY } from "@open-workspace/server-core/trace-propagation";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { ATTENTION_METRICS_PORT, NOTIFICATIONS } from "@open-workspace/server-core/notifications";
-import { MINIMUM_GROUP_SIZE } from "@open-workspace/server-core/privacy";
+import { DECISION_EVIDENCE_PORT, PROJECT_RECORDS_PORT } from "@open-workspace/server-core/projects";
+import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { RETENTION_PORT } from "@open-workspace/server-core/retention";
 import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
+import { SETUP, SETUP_PROBES } from "@open-workspace/server-core/setup";
 import { SKILLS } from "@open-workspace/server-core/skills";
-import { REGION_POLICY } from "@open-workspace/server-core/region";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { TASKS } from "@open-workspace/server-core/tasks";
-import { SETUP, SETUP_PROBES } from "@open-workspace/server-core/setup";
-import { deriveSteps, setupCapabilitiesOf, setupSteps } from "./setup.ts";
+import { CROSS_SYSTEM_TRACES_REPOSITORY } from "@open-workspace/server-core/trace-propagation";
 import { modelCapabilitiesOf, modelEvents } from "./admin.ts";
-import { memberKeys } from "./member-keys.ts";
-import { macProxy } from "./mac-proxy.ts";
-import { modelNetwork } from "./network.ts";
+import { allowanceCapabilitiesOf, allowanceLimitFor } from "./allowances.ts";
 import { createCalls, type DeclaredUse } from "./calls.ts";
+import { AI_DISCLOSURE_REPOSITORY, memoryAiDisclosure } from "./disclosure-repository.ts";
+import { createAiDisclosureService, DISCLOSURE_PRIVILEGE_ID } from "./disclosure.ts";
+import featuresTranslations from "./features.translations.ts";
 import { createFeatures, declaredFeatures, featureEvents, featureSettings } from "./features.ts";
-import { createLearningService } from "./learning.ts";
 import { createLearningLoopService } from "./learning-loop.ts";
 import { LEARNING_REPOSITORY, memoryLearning } from "./learning-repository.ts";
-import { createProcessOpsService, processOpsSettings } from "./process-ops.ts";
+import { createLearningService } from "./learning.ts";
+import { macProxy } from "./mac-proxy.ts";
+import { memberKeys } from "./member-keys.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import { modelNetwork } from "./network.ts";
+import { createOutcomeLabelsService } from "./outcome-labels.ts";
+import { policyCapabilitiesOf, policyEvents, tellPolicyChanges } from "./policies.ts";
+import {
+  budgetOf,
+  combinedPolicy,
+  limitsForCall,
+  monthStart,
+  organizationPolicy,
+  policyKeys,
+  policySettings,
+  refOfKey,
+  withPrivateConnections,
+} from "./policy.ts";
 import { PROCESS_OPS_REPOSITORY, memoryProcessOps } from "./process-ops-repository.ts";
+import { createProcessOpsService, processOpsSettings } from "./process-ops.ts";
 import { processStandardsCapabilitiesOf } from "./process-standards-capabilities.ts";
 import { createProcessStandardsService } from "./process-standards-service.ts";
-import { createAiDisclosureService, DISCLOSURE_PRIVILEGE_ID } from "./disclosure.ts";
-import { AI_DISCLOSURE_REPOSITORY, memoryAiDisclosure } from "./disclosure-repository.ts";
-import { createOutcomeLabelsService } from "./outcome-labels.ts";
+import { featureTranslation } from "./refusals.ts";
 import { MODELS_REPOSITORY } from "./repository.ts";
 import { createRoles } from "./roles.ts";
+import settingsTranslations from "./settings.translations.ts";
+import { deriveSteps, setupCapabilitiesOf, setupSteps } from "./setup.ts";
 import { reading } from "./speech.ts";
 import { tidyFeature, tidying, tidyUse } from "./tidy.ts";
 import { LIVE_MAX_SECONDS, readingChoices, voiceKeys, voicePolicy, voiceSettings } from "./voice-settings.ts";
 import { serveVoice } from "./voice.ts";
-import settingsTranslations from "./settings.translations.ts";
-import featuresTranslations from "./features.translations.ts";
 
 /*
  * The only place in the workspace that calls a model (decision 0018; docs/design/models.md). It provides the
@@ -86,12 +101,67 @@ import featuresTranslations from "./features.translations.ts";
  */
 export const models: ServerModule = {
   manifest: {
-    id: "models", version: "0.1.0", platform: PLATFORM_API,
+    id: "models",
+    version: "0.1.0",
+    platform: PLATFORM_API,
     requires: [MODELS_REPOSITORY, SECRETS, TASKS, CONFIGURATION, AUDIT_LOG],
-    optional: [EVENTS, FEATURE_SUITES, REGION_POLICY, SERVER_SKILLS, SETUP, SETUP_PROBES, NOTIFICATIONS, LOCALIZATION, { ...ATTENTION_METRICS_PORT, lookup: "on-use" }, { ...EMERGENCY_STOP_PORT, lookup: "on-use" }, { ...SKILLS, lookup: "on-use" }, { ...BITEMPORAL_KNOWLEDGE_PORT, lookup: "on-use" }, { ...KNOWLEDGE_ERASURE_PORT, lookup: "on-use" }, { ...AI_FEEDBACK_PORT, lookup: "on-use" }, { ...PROJECT_RECORDS_PORT, lookup: "on-use" }, { ...DECISION_EVIDENCE_PORT, lookup: "on-use" }, ADMIN_PRIVILEGES, MINIMUM_GROUP_SIZE, LEARNING_REPOSITORY, PROCESS_OPS_REPOSITORY, PROCESS_STANDARDS_REPOSITORY, AI_DISCLOSURE_REPOSITORY, CROSS_SYSTEM_OUTCOMES_REPOSITORY, CROSS_SYSTEM_TRACES_REPOSITORY, { ...STAGE_METRICS_PORT, lookup: "on-use" }, CAPABILITIES, MEMBERSHIPS, RETENTION_PORT, ONTOLOGY_INFO, LEARNING_GOVERNANCE, BLOB_STORAGE, LEARNING_S3_UPLOADER, { ...DOCUMENTS, lookup: "on-use" }],
-    provides: [MODELS, LEARNING_CAPTURE, MODEL_ROLES_PORT, AIOPS_MODELS_HEALTH_PORT, AI_DISCLOSURE_PORT, OUTCOME_LABELS_PORT, PROCESS_CONTEXT_PORT],
-    events: [...modelEvents, ...policyEvents, ...featureEvents, ...learningEvents, ...processOpsEvents, ...processStandardsEvents, ...aiDisclosureEvents],
-    configuration: translateSettings([...voiceSettings, ...policySettings, ...featureSettings, ...processOpsSettings], settingsTranslations),
+    optional: [
+      EVENTS,
+      FEATURE_SUITES,
+      REGION_POLICY,
+      SERVER_SKILLS,
+      SETUP,
+      SETUP_PROBES,
+      NOTIFICATIONS,
+      LOCALIZATION,
+      { ...ATTENTION_METRICS_PORT, lookup: "on-use" },
+      { ...EMERGENCY_STOP_PORT, lookup: "on-use" },
+      { ...SKILLS, lookup: "on-use" },
+      { ...BITEMPORAL_KNOWLEDGE_PORT, lookup: "on-use" },
+      { ...KNOWLEDGE_ERASURE_PORT, lookup: "on-use" },
+      { ...AI_FEEDBACK_PORT, lookup: "on-use" },
+      { ...PROJECT_RECORDS_PORT, lookup: "on-use" },
+      { ...DECISION_EVIDENCE_PORT, lookup: "on-use" },
+      ADMIN_PRIVILEGES,
+      MINIMUM_GROUP_SIZE,
+      LEARNING_REPOSITORY,
+      PROCESS_OPS_REPOSITORY,
+      PROCESS_STANDARDS_REPOSITORY,
+      AI_DISCLOSURE_REPOSITORY,
+      CROSS_SYSTEM_OUTCOMES_REPOSITORY,
+      CROSS_SYSTEM_TRACES_REPOSITORY,
+      { ...STAGE_METRICS_PORT, lookup: "on-use" },
+      CAPABILITIES,
+      MEMBERSHIPS,
+      RETENTION_PORT,
+      ONTOLOGY_INFO,
+      LEARNING_GOVERNANCE,
+      BLOB_STORAGE,
+      LEARNING_S3_UPLOADER,
+      { ...DOCUMENTS, lookup: "on-use" },
+    ],
+    provides: [
+      MODELS,
+      LEARNING_CAPTURE,
+      MODEL_ROLES_PORT,
+      AIOPS_MODELS_HEALTH_PORT,
+      AI_DISCLOSURE_PORT,
+      OUTCOME_LABELS_PORT,
+      PROCESS_CONTEXT_PORT,
+    ],
+    events: [
+      ...modelEvents,
+      ...policyEvents,
+      ...featureEvents,
+      ...learningEvents,
+      ...processOpsEvents,
+      ...processStandardsEvents,
+      ...aiDisclosureEvents,
+    ],
+    configuration: translateSettings(
+      [...voiceSettings, ...policySettings, ...featureSettings, ...processOpsSettings],
+      settingsTranslations,
+    ),
     // The module's own use: the fast text model that tidies what was said, where an organization turned that on (V5).
     models: [tidyUse],
     aiFeatures: translateFeatures([tidyFeature], featuresTranslations),
@@ -107,7 +177,8 @@ export const models: ServerModule = {
       {
         id: "models.budget.manage",
         name: "AI model policies & budgets",
-        description: "Configures model roles, default model assignments, use routing, model usage reports, and AI budget policies.",
+        description:
+          "Configures model roles, default model assignments, use routing, model usage reports, and AI budget policies.",
         acts: ["read", "edit", "set_policy"],
         resourceKinds: ["models.policy", "models.usage", "models.use"],
         settingPrefixes: ["models."],
@@ -124,7 +195,8 @@ export const models: ServerModule = {
       {
         id: "models.learning.manage",
         name: "Learning data, evaluations, AI feedback & model rollouts",
-        description: "Configures learning data capture policies, curates and approves dataset releases, exports training packages, manages AI output feedback requests and evaluation candidates, reviews aggregate feedback metrics, runs model evaluations, and manages gradual model rollouts.",
+        description:
+          "Configures learning data capture policies, curates and approves dataset releases, exports training packages, manages AI output feedback requests and evaluation candidates, reviews aggregate feedback metrics, runs model evaluations, and manages gradual model rollouts.",
         acts: ["read", "create", "edit", "delete", "set_policy", "approve", "decline", "export", "run_once", "restore"],
         resourceKinds: ["models.learning", "copilot.feedback", "copilot.feedback_request"],
         capabilities: [
@@ -141,7 +213,8 @@ export const models: ServerModule = {
       {
         id: "models.release.promote",
         name: "AI configuration releases & rollouts",
-        description: "Proposes AI configuration releases, runs isolated sandbox replays, manages department and A/B rollouts with guardrails, promotes releases organization-wide, and rolls back changes.",
+        description:
+          "Proposes AI configuration releases, runs isolated sandbox replays, manages department and A/B rollouts with guardrails, promotes releases organization-wide, and rolls back changes.",
         acts: ["read", "create", "edit", "approve", "publish", "restore", "run_once"],
         resourceKinds: ["models.release"],
         departmentScopable: false,
@@ -149,7 +222,8 @@ export const models: ServerModule = {
       {
         id: "models.trace.read",
         name: "Redacted AI call trace inspection",
-        description: "Reads automatic ontology-redacted model call traces for process diagnosis and specialist task evaluation with audited access and zero per-person queries.",
+        description:
+          "Reads automatic ontology-redacted model call traces for process diagnosis and specialist task evaluation with audited access and zero per-person queries.",
         acts: ["read"],
         resourceKinds: ["models.trace"],
         departmentScopable: false,
@@ -157,7 +231,8 @@ export const models: ServerModule = {
       {
         id: "models.process.manage",
         name: "Process catalog, SLOs & AI task cards",
-        description: "Discovers and registers business processes, configures process SLOs, views Process Maps, imports/exports OCEL 2.0/XES/BPMN 2.0 standards, and manages AI task cards and specialist overrides.",
+        description:
+          "Discovers and registers business processes, configures process SLOs, views Process Maps, imports/exports OCEL 2.0/XES/BPMN 2.0 standards, and manages AI task cards and specialist overrides.",
         acts: ["read", "create", "edit", "delete", "export", "run_once", "set_policy"],
         resourceKinds: ["models.process", "models.task"],
         departmentScopable: false,
@@ -165,7 +240,8 @@ export const models: ServerModule = {
       {
         id: "models.assets.manage",
         name: "Trained specialist model assets",
-        description: "Registers, validates licenses for, promotes, exports, and retires organization-owned trained specialist model and adapter assets.",
+        description:
+          "Registers, validates licenses for, promotes, exports, and retires organization-owned trained specialist model and adapter assets.",
         acts: ["read", "create", "edit", "approve", "export", "delete"],
         resourceKinds: ["models.asset"],
         departmentScopable: false,
@@ -173,35 +249,147 @@ export const models: ServerModule = {
       {
         id: DISCLOSURE_PRIVILEGE_ID,
         name: "AI content disclosure & provenance",
-        description: "Configures organization AI-generated content labeling policies and styles under regional legal rules, inspects provenance metadata, and reviews disclosure audit logs.",
+        description:
+          "Configures organization AI-generated content labeling policies and styles under regional legal rules, inspects provenance metadata, and reviews disclosure audit logs.",
         acts: ["read", "set_policy"],
         resourceKinds: ["models.disclosure"],
         departmentScopable: false,
       },
     ],
     resourceRoles: [
-      { resourceKind: "models.model", label: "AI model", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.connection", label: "AI model connection", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.use", label: "AI model use", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.feature", label: "Workspace AI feature", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.policy", label: "AI model policy", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.budget", label: "AI spending budget", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.usage", label: "AI model usage", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.preference", label: "Personal model preference", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.learning", label: "Learning data & model rollouts", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.release", label: "AI configuration release", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.trace", label: "Redacted AI model call trace", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.task", label: "AI model task card", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.process", label: "Workspace business process", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "editor", coreRole: "editor" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.asset", label: "Trained specialist model asset", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
-      { resourceKind: "models.disclosure", label: "AI content disclosure policy & provenance", roles: [{ role: "viewer", coreRole: "viewer" }, { role: "manager", coreRole: "manager" }] },
+      {
+        resourceKind: "models.model",
+        label: "AI model",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.connection",
+        label: "AI model connection",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.use",
+        label: "AI model use",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.feature",
+        label: "Workspace AI feature",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.policy",
+        label: "AI model policy",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.budget",
+        label: "AI spending budget",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.usage",
+        label: "AI model usage",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.preference",
+        label: "Personal model preference",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.learning",
+        label: "Learning data & model rollouts",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.release",
+        label: "AI configuration release",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.trace",
+        label: "Redacted AI model call trace",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.task",
+        label: "AI model task card",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.process",
+        label: "Workspace business process",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "editor", coreRole: "editor" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.asset",
+        label: "Trained specialist model asset",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
+      {
+        resourceKind: "models.disclosure",
+        label: "AI content disclosure policy & provenance",
+        roles: [
+          { role: "viewer", coreRole: "viewer" },
+          { role: "manager", coreRole: "manager" },
+        ],
+      },
     ],
     attentionKinds: [
       {
         id: "models.release.guardrail.breach",
         defaultLevel: "P0",
         decision: false,
-        p0Criteria: "Always P0 when a live process or attention guardrail breaches and triggers an automatic department rollout rollback.",
+        p0Criteria:
+          "Always P0 when a live process or attention guardrail breaches and triggers an automatic department rollout rollback.",
         description: "An automatic rollout rollback triggered by a process or attention guardrail breach.",
       },
       {
@@ -210,20 +398,23 @@ export const models: ServerModule = {
         decision: true,
         defaultActions: ["models.learning.proposals.decide"],
         p0Criteria: "Never P0; proactive skill or recurring flow suggestion from repeated confirmed trajectories.",
-        description: "A learning loop proposal offering to turn a repeated pattern into a reusable skill or scheduled flow.",
+        description:
+          "A learning loop proposal offering to turn a repeated pattern into a reusable skill or scheduled flow.",
       },
       {
         id: "models.provider.degraded",
         defaultLevel: "P1",
         decision: false,
-        p0Criteria: "Never P0; informational notice that model providers for a use failed and workspace degraded cleanly to rules-only routines.",
+        p0Criteria:
+          "Never P0; informational notice that model providers for a use failed and workspace degraded cleanly to rules-only routines.",
         description: "Notice that model providers are unavailable and routines degraded cleanly to rules-only mode.",
       },
       {
         id: "models.learning.erasure",
         defaultLevel: "P1",
         decision: false,
-        p0Criteria: "Never P0; compliance notice that a contributor requested erasure of learning data included in exported dataset releases.",
+        p0Criteria:
+          "Never P0; compliance notice that a contributor requested erasure of learning data included in exported dataset releases.",
         description: "Notice to administrators that a contributor erasure affects exported learning dataset releases.",
       },
     ],
@@ -239,10 +430,14 @@ export const models: ServerModule = {
     const tasks = services.get(TASKS);
     // Every use the loaded modules declare, read once: the manifests do not change while the server runs.
     // Each knows the inside agent's line its feature is metered in, if its feature names one (AGP-073).
-    const uses = new Map<string, DeclaredUse>(modules.flatMap((manifest) => (manifest.models ?? []).map((declaration) => {
-      const meter = manifest.aiFeatures?.find((feature) => feature.uses.includes(declaration.id))?.meter;
-      return [declaration.id, { declaration, module: manifest.id, ...(meter ? { meter } : {}) }] as const;
-    })));
+    const uses = new Map<string, DeclaredUse>(
+      modules.flatMap((manifest) =>
+        (manifest.models ?? []).map((declaration) => {
+          const meter = manifest.aiFeatures?.find((feature) => feature.uses.includes(declaration.id))?.meter;
+          return [declaration.id, { declaration, module: manifest.id, ...(meter ? { meter } : {}) }] as const;
+        }),
+      ),
+    );
     const configuration = services.get(CONFIGURATION);
     const region = services.find(REGION_POLICY);
     const audit = services.get(AUDIT_LOG);
@@ -257,16 +452,23 @@ export const models: ServerModule = {
       ["Friday", "models.learning.proposal.flow.friday"],
       ["Saturday", "models.learning.proposal.flow.saturday"],
     ]);
-    notifications?.catalog("models", { "en-US": english, "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`), {
-      "models.learning.proposal.flow.title": { weekday },
-      "models.learning.proposal.flow.body": { weekday },
-    });
-    let evaluateModelRef: ((
-      ref: { connection: string; model: string },
-      input: Parameters<typeof calls.evaluateModel>[1],
-      caller: Parameters<typeof calls.evaluateModel>[2],
-      evalOptions?: Parameters<typeof calls.evaluateModel>[3],
-    ) => ReturnType<typeof calls.evaluateModel>) | undefined;
+    notifications?.catalog(
+      "models",
+      { "en-US": english, "zh-CN": chinese },
+      (locale) => import(`./locales/${locale}.ts`),
+      {
+        "models.learning.proposal.flow.title": { weekday },
+        "models.learning.proposal.flow.body": { weekday },
+      },
+    );
+    let evaluateModelRef:
+      | ((
+          ref: { connection: string; model: string },
+          input: Parameters<typeof calls.evaluateModel>[1],
+          caller: Parameters<typeof calls.evaluateModel>[2],
+          evalOptions?: Parameters<typeof calls.evaluateModel>[3],
+        ) => ReturnType<typeof calls.evaluateModel>)
+      | undefined;
     const declaredFeatureMap = declaredFeatures(modules);
     const roles = createRoles({
       repository,
@@ -396,65 +598,131 @@ export const models: ServerModule = {
       ...(now ? { now } : {}),
     });
     // The organization's policy (A2) beside voice input's own (V1): the first refusal holds, every warning is told.
-    const policy = withPrivateConnections(combinedPolicy(voicePolicy(configuration, repository), organizationPolicy({ configuration, repository, region, ...(now ? { now } : {}) })), configuration);
+    const policy = withPrivateConnections(
+      combinedPolicy(
+        voicePolicy(configuration, repository),
+        organizationPolicy({ configuration, repository, region, ...(now ? { now } : {}) }),
+      ),
+      configuration,
+    );
     // A use is served only while its feature is on (A6, decision 0054): the calls ask the features before the policy.
     let featureRefusal: ReturnType<typeof createFeatures>["refusal"] = async () => undefined;
     let featureOf: ReturnType<typeof createFeatures>["featureOf"] = () => undefined;
     const calls = createCalls({
       network,
-      repository, secrets, tasks, uses, runsQueues: config.worker !== "off", policy, audit, ...(now ? { now } : {}),
-      resolveBinding: (workspace, useId, caller, hints) => processOps.resolveBindingForCall(workspace, useId, caller, hints),
+      repository,
+      secrets,
+      tasks,
+      uses,
+      runsQueues: config.worker !== "off",
+      policy,
+      audit,
+      ...(now ? { now } : {}),
+      resolveBinding: (workspace, useId, caller, hints) =>
+        processOps.resolveBindingForCall(workspace, useId, caller, hints),
       rollout: (use, caller) => learning.resolveRollout(use, caller),
-      onCallTrace: async (trace) => { await processOps.recordCallTrace(trace); },
-      onFallbackSucceeded: async (fallback) => { await processOps.handleModelFallback(fallback); },
-      onProviderUnavailable: async (caller, useId, reason) => { await processOps.notifyProviderDegraded(caller, useId, reason); },
+      onCallTrace: async (trace) => {
+        await processOps.recordCallTrace(trace);
+      },
+      onFallbackSucceeded: async (fallback) => {
+        await processOps.handleModelFallback(fallback);
+      },
+      onProviderUnavailable: async (caller, useId, reason) => {
+        await processOps.notifyProviderDegraded(caller, useId, reason);
+      },
       onMediaGenerated: (generated) => disclosure.onModelMediaGenerated(generated),
       onTextGenerated: (generated) => disclosure.onModelTextGenerated(generated),
       budgetLimits: (caller, meter, priority, place) => limitsForCall(configuration, caller, meter, priority, place),
       allowanceLimit: (caller, allowance, at) => allowanceLimitFor(configuration, caller.workspace, allowance, at),
-      reading: (caller) => readingChoices(configuration, caller), feature: (use, context) => featureRefusal(use, context),
+      reading: (caller) => readingChoices(configuration, caller),
+      feature: (use, context) => featureRefusal(use, context),
       translation(use, context) {
         const feature = featureOf(use.declaration.id);
         return feature && featureTranslation(feature.declaration, context);
       },
-      liveMaxSeconds: async () => await configuration.value<number>(voiceKeys.liveMaxSeconds) ?? LIVE_MAX_SECONDS,
+      liveMaxSeconds: async () => (await configuration.value<number>(voiceKeys.liveMaxSeconds)) ?? LIVE_MAX_SECONDS,
       async personal(context) {
-        const ref = refOfKey(await configuration.value<string>(policyKeys.personalModel, placesOf(context.workspace, context.actor.id)) ?? "");
+        const ref = refOfKey(
+          (await configuration.value<string>(
+            policyKeys.personalModel,
+            placesOf(context.workspace, context.actor.id),
+          )) ?? "",
+        );
         if (!ref) return undefined;
         const may = await configuration.value<boolean>(policyKeys.personalChoice, placesOf(context.workspace));
-        return { ref, ...(may === false ? { refused: "is set aside: your organization no longer lets people choose their own model." } : {}) };
+        return {
+          ref,
+          ...(may === false
+            ? { refused: "is set aside: your organization no longer lets people choose their own model." }
+            : {}),
+        };
       },
     });
     evaluateModelRef = calls.evaluateModel;
     // Where the deployment's connections compute an organization's data, for the region module's view of providers.
-    region?.declareProviders("models", async () => (await repository.connections()).map((connection) => ({
-      id: `models.${connection.id}`, name: connection.name, kind: "model", ...(connection.region ? { region: connection.region } : {}),
-      stores: false, processes: true, private: connection.private,
-    })));
+    region?.declareProviders("models", async () =>
+      (await repository.connections()).map((connection) => ({
+        id: `models.${connection.id}`,
+        name: connection.name,
+        kind: "model",
+        ...(connection.region ? { region: connection.region } : {}),
+        stores: false,
+        processes: true,
+        private: connection.private,
+      })),
+    );
     if (events) tellPolicyChanges(configuration, events);
-    const features = createFeatures({ repository, uses, features: declaredFeatureMap, configuration, calls, audit, events, runsQueues: config.worker !== "off", setup: () => services.find(SETUP), roleModelForUse: roles.roleModelForUse });
+    const features = createFeatures({
+      repository,
+      uses,
+      features: declaredFeatureMap,
+      configuration,
+      calls,
+      audit,
+      events,
+      runsQueues: config.worker !== "off",
+      setup: () => services.find(SETUP),
+      roleModelForUse: roles.roleModelForUse,
+    });
     deriveSteps(services.find(SETUP_PROBES), repository);
     featureRefusal = features.refusal;
     const member = memberKeys({
-      repository, configuration, policy, network, events, secrets, calls, uses, feature: features.refusal,
-      memberships: services.find(MEMBERSHIPS), stopped: workspace => services.find(EMERGENCY_STOP_PORT)?.isActive(workspace),
+      repository,
+      configuration,
+      policy,
+      network,
+      events,
+      secrets,
+      calls,
+      uses,
+      feature: features.refusal,
+      memberships: services.find(MEMBERSHIPS),
+      stopped: (workspace) => services.find(EMERGENCY_STOP_PORT)?.isActive(workspace),
     });
     featureOf = features.featureOf;
     const tidy = tidying({ models: calls.service, uses, configuration });
     const speech = reading({ models: calls.service, uses, configuration });
     const voice = serveVoice(context, { calls, uses, repository, configuration, audit, tidies: tidy.on });
-    services.provide(MODELS, { ...calls.service, memberChat: member.chat, registerSetupCheck: features.registerSetupCheck });
+    services.provide(MODELS, {
+      ...calls.service,
+      memberChat: member.chat,
+      registerSetupCheck: features.registerSetupCheck,
+    });
     // Periodic Part M.5 automated guardrail evaluator (skipped when worker is off or Emergency Stop is active).
     let guardrailRunning = false;
-    const guardrailTimer = config.worker !== "off"
-      ? setInterval(() => {
-        if (guardrailRunning) return;
-        guardrailRunning = true;
-        void processOps.checkAllActiveRollouts()
-          .catch(() => undefined)
-          .finally(() => { guardrailRunning = false; });
-      }, 60_000)
-      : undefined;
+    const guardrailTimer =
+      config.worker !== "off"
+        ? setInterval(() => {
+            if (guardrailRunning) return;
+            guardrailRunning = true;
+            void processOps
+              .checkAllActiveRollouts()
+              .catch(() => undefined)
+              .finally(() => {
+                guardrailRunning = false;
+              });
+          }, 60_000)
+        : undefined;
     guardrailTimer?.unref();
     services.provide(AIOPS_MODELS_HEALTH_PORT, {
       async health(workspace: string, nowMs: number) {
@@ -471,18 +739,22 @@ export const models: ServerModule = {
           budgetOf(configuration, repository, sysCtx, nowMs),
           repository.spentByMeter(workspace, month),
           repository.connections(),
-          processOpsRepo.listCallTraces(workspace, { status: "degraded_rules_only", from: nowMs - 3_600_000, limit: 20 }),
+          processOpsRepo.listCallTraces(workspace, {
+            status: "degraded_rules_only",
+            from: nowMs - 3_600_000,
+            limit: 20,
+          }),
         ]);
         const spentMicros = Object.values(lines).reduce((sum, micros) => sum + micros, 0);
         const limitMicros = budget.limitMicros;
-        const usageRatio = limitMicros !== undefined && limitMicros > 0
-          ? Number((spentMicros / limitMicros).toFixed(4))
-          : undefined;
+        const usageRatio =
+          limitMicros !== undefined && limitMicros > 0 ? Number((spentMicros / limitMicros).toFixed(4)) : undefined;
         const enabledConnections = connections.filter((c) => c.enabled);
         const unhealthyConnectionIds = enabledConnections
           .filter((c) => c.health && c.health.ok === false)
           .map((c) => c.id);
-        const degradedProviders = unhealthyConnectionIds.length + (degradedTraces.length > 0 && unhealthyConnectionIds.length === 0 ? 1 : 0);
+        const degradedProviders =
+          unhealthyConnectionIds.length + (degradedTraces.length > 0 && unhealthyConnectionIds.length === 0 ? 1 : 0);
         return {
           spentMicros,
           ...(limitMicros !== undefined ? { limitMicros } : {}),
@@ -495,13 +767,26 @@ export const models: ServerModule = {
     });
     // Each connection's queue is there before a task of it is taken, also one left over from before a restart.
     // Features are introduced before anything is served, followed by Part R's one-time use-to-role reconciliation.
-    const ready = repository.connections()
-      .then((connections) => { for (const connection of connections) calls.queue(connection); })
+    const ready = repository
+      .connections()
+      .then((connections) => {
+        for (const connection of connections) calls.queue(connection);
+      })
       .then(() => features.introduce())
       .then(() => roles.introduce());
     return ready.then(() => ({
       capabilities: [
-        ...modelCapabilitiesOf({ network, repository, secrets, events, calls, uses, featureOf: features.featureOf, roleModelForUse: roles.roleModelForUse, ...(now ? { now } : {}) }),
+        ...modelCapabilitiesOf({
+          network,
+          repository,
+          secrets,
+          events,
+          calls,
+          uses,
+          featureOf: features.featureOf,
+          roleModelForUse: roles.roleModelForUse,
+          ...(now ? { now } : {}),
+        }),
         ...roles.capabilities,
         ...features.capabilities,
         ...setupCapabilitiesOf({ repository, secrets, calls, ...(events ? { events } : {}), ...(now ? { now } : {}) }),

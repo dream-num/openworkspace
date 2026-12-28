@@ -1,7 +1,7 @@
-import { officeLocaleCapabilities, type DocumentLocaleSettings } from "@open-workspace/core/office-locale";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translate } from "@open-workspace/client-core/i18n";
 import { sharingHere } from "@open-workspace/client-core/storage";
+import { officeLocaleCapabilities, type DocumentLocaleSettings } from "@open-workspace/core/office-locale";
 
 // The first editor to open a shared file may be someone other than its creator.
 export async function starterLocale(id: string, locale: string) {

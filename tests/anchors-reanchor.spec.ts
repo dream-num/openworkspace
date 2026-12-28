@@ -27,15 +27,20 @@ async function waitForPassage(
   field?: "comment" | "chart" | "record" | "body",
 ): Promise<KnowledgePassage> {
   let found: KnowledgePassage | undefined;
-  await expect.poll(async () => {
-    const page = await cap<KnowledgeSearchPage>(request, "knowledge.search", {
-      query,
-      ranking: "keyword",
-      ...(field ? { field } : {}),
-    });
-    found = page.passages.find((p) => p.resource.id === fileId && predicate(p));
-    return Boolean(found);
-  }, { timeout: 30_000 }).toBe(true);
+  await expect
+    .poll(
+      async () => {
+        const page = await cap<KnowledgeSearchPage>(request, "knowledge.search", {
+          query,
+          ranking: "keyword",
+          ...(field ? { field } : {}),
+        });
+        found = page.passages.find((p) => p.resource.id === fileId && predicate(p));
+        return Boolean(found);
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
   return found!;
 }
 
@@ -54,7 +59,10 @@ async function clickSearchCitation(page: Page, query: string, fileId: string, pa
   await expect(page.locator(".univer-host canvas:visible").first()).toBeVisible({ timeout: 30_000 });
 }
 
-test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move, opens pinned revision read-only after delete, and explains unavailable", async ({ page, request }) => {
+test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move, opens pinned revision read-only after delete, and explains unavailable", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(180_000);
   await offerCapabilities(page, "copilot.run.start");
   const quoteText = "85% is fine, this order only, with a full year paid in advance";
@@ -63,7 +71,10 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
   const sheet = await cap<{ id: string }>(request, "office.document.create", {
     kind: "sheet",
     name: "Quote sheet",
-    rows: [[uniqueCellText, "80%"], ["Customer", "Acme Corp"]],
+    rows: [
+      [uniqueCellText, "80%"],
+      ["Customer", "Acme Corp"],
+    ],
   });
 
   // Open quote sheet and comment on cell A1 through the real Sheets editor UI.
@@ -89,12 +100,7 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
     expect(commentPassage.anchor.quote?.exact).toBe(quoteText);
   }
 
-  const cellPassage = await waitForPassage(
-    request,
-    sheet.id,
-    uniqueCellText,
-    (p) => p.anchor.kind === "cell",
-  );
+  const cellPassage = await waitForPassage(request, sheet.id, uniqueCellText, (p) => p.anchor.kind === "cell");
   expect(cellPassage.anchor.kind).toBe("cell");
   if (cellPassage.anchor.kind === "cell") {
     expect(cellPassage.anchor.quote?.exact).toBe(uniqueCellText);
@@ -104,12 +110,11 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
   const pinnedCellRevision = cellPassage.revision;
   const historyBeforeReshape = await request.get(`${SERVER}/universer-api/history/${sheet.id}/list?length=50`);
   const historyBody = historyBeforeReshape.ok()
-    ? (await historyBeforeReshape.json()) as { entities?: { datas?: Record<string, { endRevision?: number }> } }
+    ? ((await historyBeforeReshape.json()) as { entities?: { datas?: Record<string, { endRevision?: number }> } })
     : undefined;
   const pinnedNativeRev = Math.max(
     1,
-    ...Object.values(historyBody?.entities?.datas ?? {})
-      .map((entry) => entry?.endRevision ?? 1),
+    ...Object.values(historyBody?.entities?.datas ?? {}).map((entry) => entry?.endRevision ?? 1),
   );
   const commentEvidenceHref = `/#/file/${sheet.id}?${new URLSearchParams({
     passage: commentPassage.id,
@@ -162,10 +167,12 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
   // Verify the active sheet selection actually landed on B3 via the editor surface context.
   const copilotBtn = page.locator('button[data-panel="copilot"]');
   await expect(copilotBtn).toBeVisible({ timeout: 15_000 });
-  const surfaceResolved = page.waitForResponse((r) => r.url().endsWith("/capabilities/copilot.context.resolve") && r.ok());
-  if (await copilotBtn.getAttribute("aria-pressed") === "true") await copilotBtn.click();
+  const surfaceResolved = page.waitForResponse(
+    (r) => r.url().endsWith("/capabilities/copilot.context.resolve") && r.ok(),
+  );
+  if ((await copilotBtn.getAttribute("aria-pressed")) === "true") await copilotBtn.click();
   await copilotBtn.click();
-  const surface = await (await surfaceResolved).json() as { selection?: { range?: string } };
+  const surface = (await (await surfaceResolved).json()) as { selection?: { range?: string } };
   await copilotBtn.click();
   expect(surface.selection?.range).toBe("B3");
 
@@ -194,14 +201,19 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
     },
   });
   expect(delRes.status()).toBe(200);
-  await expect.poll(async () => {
-    const res = await cap<KnowledgeSearchPage>(request, "knowledge.search", {
-      query: "full year paid in advance",
-      field: "comment",
-      ranking: "keyword",
-    });
-    return res.passages.filter((p) => p.resource.id === sheet.id).length;
-  }, { timeout: 30_000 }).toBe(0);
+  await expect
+    .poll(
+      async () => {
+        const res = await cap<KnowledgeSearchPage>(request, "knowledge.search", {
+          query: "full year paid in advance",
+          field: "comment",
+          ranking: "keyword",
+        });
+        return res.passages.filter((p) => p.resource.id === sheet.id).length;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(0);
 
   // Open the original pinned comment evidence link -> opens retained pinned revision read-only & says "This passage has changed since."
   await page.goto("/#/drive");
@@ -222,7 +234,9 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
   await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible({ timeout: 15_000 });
   await page.goto(unretainedHref);
   const unavailToast = page.locator('.editor-toast[role="status"]');
-  await expect(unavailToast).toHaveText("The source location is unavailable: version not retained.", { timeout: 30_000 });
+  await expect(unavailToast).toHaveText("The source location is unavailable: version not retained.", {
+    timeout: 30_000,
+  });
   await expect(unavailToast).toHaveAttribute("data-anchor-status", "unavailable");
   await expect(unavailToast).toHaveAttribute("data-anchor-reason", "version_not_retained");
 
@@ -232,23 +246,25 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
   const trackLeaks = (req: { url(): string }) => {
     const url = req.url();
     if (
-      url.includes("knowledge.passage.get")
-      || url.includes("knowledge.search")
-      || url.includes("drive.approval.get")
-      || url.includes("/universer-api/history/")
+      url.includes("knowledge.passage.get") ||
+      url.includes("knowledge.search") ||
+      url.includes("drive.approval.get") ||
+      url.includes("/universer-api/history/")
     ) {
       leakedRoutes.push(url);
     }
   };
   let authMode: "deny" | "abort" = "deny";
   await page.route("**/universer-api/authz/-/object/-/batch_allowed", async (route) => {
-    const body = route.request().postDataJSON() as { requests?: { unitID: string; objectID: string; actions: number[] }[] } | null;
+    const body = route.request().postDataJSON() as {
+      requests?: { unitID: string; objectID: string; actions: number[] }[];
+    } | null;
     const isNavCheck = Boolean(
-      body?.requests?.length === 1
-      && body.requests[0].unitID === sheet.id
-      && body.requests[0].actions.length === 2
-      && body.requests[0].actions.includes(0)
-      && body.requests[0].actions.includes(44),
+      body?.requests?.length === 1 &&
+      body.requests[0].unitID === sheet.id &&
+      body.requests[0].actions.length === 2 &&
+      body.requests[0].actions.includes(0) &&
+      body.requests[0].actions.includes(44),
     );
     if (!isNavCheck) {
       await route.continue();
@@ -263,11 +279,16 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
       contentType: "application/json",
       body: JSON.stringify({
         error: { code: 1, message: "" },
-        objectActions: [{
-          unitID: sheet.id,
-          objectID: sheet.id,
-          actions: [{ action: 0, allowed: false }, { action: 44, allowed: false }],
-        }],
+        objectActions: [
+          {
+            unitID: sheet.id,
+            objectID: sheet.id,
+            actions: [
+              { action: 0, allowed: false },
+              { action: 44, allowed: false },
+            ],
+          },
+        ],
       }),
     });
   });
@@ -279,7 +300,9 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
       await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible({ timeout: 15_000 });
       leakedRoutes.length = 0;
       await page.goto(commentEvidenceHref);
-      await expect(unavailToast).toHaveText("The source location is unavailable: no longer readable.", { timeout: 30_000 });
+      await expect(unavailToast).toHaveText("The source location is unavailable: no longer readable.", {
+        timeout: 30_000,
+      });
       await expect(unavailToast).toHaveAttribute("data-anchor-status", "unavailable");
       await expect(unavailToast).toHaveAttribute("data-anchor-reason", "unreadable");
       expect(leakedRoutes).toEqual([]);
@@ -290,7 +313,10 @@ test("DEC-AT-104 (Acceptance #4): quote sheet comment re-anchors after cell move
   }
 });
 
-test("E.9 click-landing verification: chart, baseRecord, boardElement, and PDF page citations navigate cleanly", async ({ page, request }) => {
+test("E.9 click-landing verification: chart, baseRecord, boardElement, and PDF page citations navigate cleanly", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(180_000);
   const stamp = Date.now();
 
@@ -298,7 +324,11 @@ test("E.9 click-landing verification: chart, baseRecord, boardElement, and PDF p
   const chartSheet = await cap<{ id: string }>(request, "office.document.create", {
     kind: "sheet",
     name: `ChartBook-${stamp}`,
-    rows: [[`Metric${stamp}`, "Value"], ["Q1", 10], ["Q2", 25]],
+    rows: [
+      [`Metric${stamp}`, "Value"],
+      ["Q1", 10],
+      ["Q2", 25],
+    ],
   });
   await page.goto(`/#/file/${chartSheet.id}`);
   await saved(page, 40_000);
@@ -353,12 +383,7 @@ test("E.9 click-landing verification: chart, baseRecord, boardElement, and PDF p
     id: boardFile.id,
     items: [{ type: "text", text: boardWord, left: 120, top: 120, width: 220, height: 80 }],
   });
-  const boardPassage = await waitForPassage(
-    request,
-    boardFile.id,
-    boardWord,
-    (p) => p.anchor.kind === "boardElement",
-  );
+  const boardPassage = await waitForPassage(request, boardFile.id, boardWord, (p) => p.anchor.kind === "boardElement");
   await clickSearchCitation(page, boardWord, boardFile.id, boardPassage.id, boardPassage.revision);
   await expect(page.locator('.editor-toast[role="status"]')).toHaveCount(0);
 

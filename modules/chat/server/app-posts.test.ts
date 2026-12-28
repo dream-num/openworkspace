@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { defaultSpaceSettings } from "@open-workspace/chat-contracts";
-import { memoryAudit } from "@open-workspace/server-core/audit";
-import { chatPosts } from "./app-posts.ts";
-import { outsideAudience } from "@open-workspace/server-core/chat-posts";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { memoryAudit } from "@open-workspace/server-core/audit";
+import { outsideAudience } from "@open-workspace/server-core/chat-posts";
+import { chatPosts } from "./app-posts.ts";
 import { memoryChat } from "./memory.ts";
 import { project } from "./projection.ts";
 import type { ProviderEvent } from "./provider.ts";
@@ -13,15 +13,42 @@ import type { StoredConversation, StoredMessage } from "./repository.ts";
 test("app state retries converge on one thread message and a different requester cannot update it", async () => {
   const repository = memoryChat();
   const audit = memoryAudit();
-  const target = { workspace: "default", conversation: "planning", thread: "root", connector: "planner", requester: "ada", task: "plan" };
+  const target = {
+    workspace: "default",
+    conversation: "planning",
+    thread: "root",
+    connector: "planner",
+    requester: "ada",
+    task: "plan",
+  };
   const conversation: StoredConversation = {
-    workspace: target.workspace, id: target.conversation, name: "Planning", room: "!room", kind: "space",
-    allowsGuests: false, discoverable: false, settings: defaultSpaceSettings, createdBy: "ada", createdAt: 1, changedAt: 1,
-    lastActivityAt: 1, lastPosition: 1, version: 1,
+    workspace: target.workspace,
+    id: target.conversation,
+    name: "Planning",
+    room: "!room",
+    kind: "space",
+    allowsGuests: false,
+    discoverable: false,
+    settings: defaultSpaceSettings,
+    createdBy: "ada",
+    createdAt: 1,
+    changedAt: 1,
+    lastActivityAt: 1,
+    lastPosition: 1,
+    version: 1,
   };
   const root: StoredMessage = {
-    workspace: target.workspace, conversation: conversation.id, id: target.thread, thread: "", eventId: "$root", position: 1,
-    sender: "ada", sentAt: 1, mentions: [], everyone: false, files: [],
+    workspace: target.workspace,
+    conversation: conversation.id,
+    id: target.thread,
+    thread: "",
+    eventId: "$root",
+    position: 1,
+    sender: "ada",
+    sentAt: 1,
+    mentions: [],
+    everyone: false,
+    files: [],
   };
   await repository.putConversation(conversation);
   await repository.putMessage(root);
@@ -31,10 +58,17 @@ test("app state retries converge on one thread message and a different requester
   let admitted = true;
   let outsider: "audience" | "files" | undefined;
   const posts = chatPosts({
-    repository, audit, now,
-    outside: async (_workspace, _conversation, reach) => outsider && (outsider === "audience" ? reach.audience !== undefined : Boolean(reach.files?.length))
-      ? { kept: outsider, message: "Someone here may not read it." } : undefined,
-    admit: async () => admitted ? { conversation, root, connector: { id: target.connector, name: "Planner", kind: "agent", description: "" } } : undefined,
+    repository,
+    audit,
+    now,
+    outside: async (_workspace, _conversation, reach) =>
+      outsider && (outsider === "audience" ? reach.audience !== undefined : Boolean(reach.files?.length))
+        ? { kept: outsider, message: "Someone here may not read it." }
+        : undefined,
+    admit: async () =>
+      admitted
+        ? { conversation, root, connector: { id: target.connector, name: "Planner", kind: "agent", description: "" } }
+        : undefined,
     provider: {
       async send(_workspace, room, sender, message, eventId) {
         const existing = events.get(eventId);
@@ -51,8 +85,10 @@ test("app state retries converge on one thread message and a different requester
       read: async () => events,
       redact: async () => assert.fail("Identical retries must reuse their provider transaction"),
     },
-    projectSent: (context, place, event) => repository.atomically(context.workspace, (store) =>
-      project(store, { roles: async () => new Map(), now }, place, event, context)),
+    projectSent: (context, place, event) =>
+      repository.atomically(context.workspace, (store) =>
+        project(store, { roles: async () => new Map(), now }, place, event, context),
+      ),
   });
   const queued = { ...target, state: "queued" as const, sequence: 0 };
   const ids = await Promise.all([posts.setState(queued), posts.setState(queued)]);
@@ -70,9 +106,20 @@ test("app state retries converge on one thread message and a different requester
   admitted = false;
   await assert.rejects(posts.setState(queued), { code: "forbidden" });
   const log = await audit.list({ workspace: target.workspace, limit: 20 });
-  assert.deepEqual(log.slice(0, 2).map(({ outcome }) => outcome), ["forbidden", "conflict"]);
-  assert.ok(log.every((entry) => entry.capability === "chat.app.setState" && entry.actor.kind === "service"
-    && entry.actor.id === target.connector && entry.operation?.resource?.id === ids[0] && entry.taskId === target.task));
+  assert.deepEqual(
+    log.slice(0, 2).map(({ outcome }) => outcome),
+    ["forbidden", "conflict"],
+  );
+  assert.ok(
+    log.every(
+      (entry) =>
+        entry.capability === "chat.app.setState" &&
+        entry.actor.kind === "service" &&
+        entry.actor.id === target.connector &&
+        entry.operation?.resource?.id === ids[0] &&
+        entry.taskId === target.task,
+    ),
+  );
   assert.equal(log[0].operation?.onBehalfOf, "ada");
   assert.equal(log[1].operation?.onBehalfOf, "grace");
 
@@ -82,7 +129,10 @@ test("app state retries converge on one thread message and a different requester
   const id = refusal.operation!.resource!.id;
   admitted = true;
   const draft = { ...target, task: "other-task", id, text: "Ada's plan", state: "queued" as const };
-  const [first, other] = await Promise.allSettled([posts.post(draft), posts.post({ ...draft, requester: "grace", text: "Grace's plan" })]);
+  const [first, other] = await Promise.allSettled([
+    posts.post(draft),
+    posts.post({ ...draft, requester: "grace", text: "Grace's plan" }),
+  ]);
   assert.deepEqual(first, { status: "fulfilled", value: id });
   assert.equal(other.status, "rejected");
   assert.equal(other.reason.code, "conflict");
@@ -96,15 +146,27 @@ test("app state retries converge on one thread message and a different requester
   // A post that names whom it may reach is refused, with the reason, where someone in the conversation is outside it (CHAT-103).
   for (const kept of ["audience", "files"] as const) {
     outsider = kept;
-    const refused = await posts.post({ ...draft, id: "kept-" + kept, text: "Private", audience: "organization", files: ["sheet"] }).catch((error: unknown) => error);
+    const refused = await posts
+      .post({ ...draft, id: "kept-" + kept, text: "Private", audience: "organization", files: ["sheet"] })
+      .catch((error: unknown) => error);
     assert.ok(refused instanceof WorkspaceError);
     assert.deepEqual([refused.code, refused.toBody().detail], ["forbidden", { reason: outsideAudience, kept }]);
     assert.equal(await repository.message(target.workspace, "kept-" + kept), undefined);
   }
   outsider = undefined;
-  assert.equal(await posts.post({ ...draft, id: "shared", text: "Shared", audience: "organization", files: ["sheet"] }), "shared");
+  assert.equal(
+    await posts.post({ ...draft, id: "shared", text: "Shared", audience: "organization", files: ["sheet"] }),
+    "shared",
+  );
   // A state message carries why the answer was kept, for every member to read.
   await posts.setState({ ...target, state: "completed", sequence: 99, kept: "audience" });
-  const state = [...(await repository.timeline(target.workspace, target.conversation, { thread: target.thread, from: 0, limit: 50, order: "asc" }))].find(row => row.app?.state === "completed");
+  const state = [
+    ...(await repository.timeline(target.workspace, target.conversation, {
+      thread: target.thread,
+      from: 0,
+      limit: 50,
+      order: "asc",
+    })),
+  ].find((row) => row.app?.state === "completed");
   assert.equal(state?.app?.kept, "audience");
 });

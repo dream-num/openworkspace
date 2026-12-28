@@ -89,7 +89,11 @@ export function isPlainDate(value: string): boolean {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
-interface Piece { key: string; value: string; raw: string }
+interface Piece {
+  key: string;
+  value: string;
+  raw: string;
+}
 
 /**
  * The pieces of a line: words, `key:value` filters, and phrases in double quotes kept whole, alone or as a filter's
@@ -99,9 +103,16 @@ function pieces(text: string): Piece[] {
   const found: Piece[] = [];
   const pattern = /(?:(-?[a-z]+):)?(?:"([^"]*)"?|(\S*))/gi;
   for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
-    if (!match[0]) { pattern.lastIndex++; continue; }
+    if (!match[0]) {
+      pattern.lastIndex++;
+      continue;
+    }
     const value = match[2] ?? match[3] ?? "";
-    found.push({ key: (match[1] ?? "").toLowerCase(), value, raw: match[2] !== undefined && !match[1] ? value : match[0] });
+    found.push({
+      key: (match[1] ?? "").toLowerCase(),
+      value,
+      raw: match[2] !== undefined && !match[1] ? value : match[0],
+    });
   }
   return found;
 }
@@ -116,14 +127,18 @@ export function parseFileQuery(text: string): FileQuery {
     const v = value.trim();
     const lower = v.toLowerCase();
     let understood = Boolean(key && v);
-    if (!understood) { /* a word, or a filter with nothing after it */ }
-    else if (key === "type") query.type = typeWords[lower] ?? lower;
-    else if (key === "owner" || key === "-owner") { query.owner = lower === "me" ? "me" : v; query.notOwner = key === "-owner"; }
-    else if (key === "after" && isPlainDate(v)) query.after = v;
+    if (!understood) {
+      /* a word, or a filter with nothing after it */
+    } else if (key === "type") query.type = typeWords[lower] ?? lower;
+    else if (key === "owner" || key === "-owner") {
+      query.owner = lower === "me" ? "me" : v;
+      query.notOwner = key === "-owner";
+    } else if (key === "after" && isPlainDate(v)) query.after = v;
     else if (key === "before" && isPlainDate(v)) query.before = v;
     else if (key === "is" && lower === "starred") query.starred = true;
     else if (key === "is" && lower === "trashed") query.trashed = true;
-    else if (key === "in" && (FILE_LOCATIONS as readonly string[]).includes(lower)) query.location = lower as FileLocation;
+    else if (key === "in" && (FILE_LOCATIONS as readonly string[]).includes(lower))
+      query.location = lower as FileLocation;
     else if (key === "source" && /^[a-z][a-z0-9-]{0,39}$/.test(lower)) query.source = lower;
     else if (key === "title") query.title.push(v);
     else if (key === "label") query.label = v;
@@ -135,8 +150,9 @@ export function parseFileQuery(text: string): FileQuery {
 }
 
 const OPERATOR_LIKE = /^-?[a-z]+:/i;
-const quote = (value: string) => /\s|"/.test(value) || !value ? `"${value.replaceAll("\"", "")}"` : value;
-const quoteWord = (word: string) => /\s|"/.test(word) || !word || OPERATOR_LIKE.test(word) ? `"${word.replaceAll("\"", "")}"` : word;
+const quote = (value: string) => (/\s|"/.test(value) || !value ? `"${value.replaceAll('"', "")}"` : value);
+const quoteWord = (word: string) =>
+  /\s|"/.test(word) || !word || OPERATOR_LIKE.test(word) ? `"${word.replaceAll('"', "")}"` : word;
 
 /** Splits plain words and double-quoted phrases without reading operators, for fields that take words only. */
 export function splitSearchWords(text: string): string[] {
@@ -170,11 +186,22 @@ export function formatFileQuery(query: FileQuery): string {
 export const nameWordsOf = (query: FileQuery) => [...query.words, ...query.title].join(" ");
 
 /** Whether the query narrows by anything but words. */
-export const hasFileFilters = (query: FileQuery) => Boolean(query.type || query.owner || query.location || query.starred || query.trashed
-  || query.after || query.before || query.label || query.source);
+export const hasFileFilters = (query: FileQuery) =>
+  Boolean(
+    query.type ||
+    query.owner ||
+    query.location ||
+    query.starred ||
+    query.trashed ||
+    query.after ||
+    query.before ||
+    query.label ||
+    query.source,
+  );
 
 /** Whether the query asks for anything at all. */
-export const isEmptyFileQuery = (query: FileQuery) => !query.words.length && !query.title.length && !hasFileFilters(query);
+export const isEmptyFileQuery = (query: FileQuery) =>
+  !query.words.length && !query.title.length && !hasFileFilters(query);
 
 /* ---- filtering ---- */
 

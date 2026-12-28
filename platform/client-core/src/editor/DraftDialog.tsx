@@ -1,8 +1,8 @@
-import { useEffect, useId, useState } from "react";
 import type { DraftReason } from "@open-workspace/core/files";
-import { LoadingBar } from "../ui/LoadingBar";
+import { useEffect, useId, useState } from "react";
 import { useT } from "../i18n";
 import { Modal } from "../shell";
+import { LoadingBar } from "../ui/LoadingBar";
 import type { DraftDifference } from "./session";
 
 /*
@@ -41,7 +41,9 @@ export function DraftDialog(props: DraftDialogProps) {
   const [compared, setCompared] = useState<{ differences?: DraftDifference[]; same?: boolean } | "loading">();
   const [error, setError] = useState("");
   const close = () => props.onLater?.();
-  useEffect(() => { setCompared(undefined); }, [place]);
+  useEffect(() => {
+    setCompared(undefined);
+  }, [place]);
 
   async function compare() {
     setError("");
@@ -58,32 +60,105 @@ export function DraftDialog(props: DraftDialogProps) {
     }
   }
 
-  const text = place === "protected" ? "workspace.draft.protectedText" : place === "local" ? "workspace.draft.localText"
-    : place === "pending" ? "workspace.draft.pendingText" : reason === "failed" ? "workspace.draft.failedText" : "workspace.draft.conflictText";
+  const text =
+    place === "protected"
+      ? "workspace.draft.protectedText"
+      : place === "local"
+        ? "workspace.draft.localText"
+        : place === "pending"
+          ? "workspace.draft.pendingText"
+          : reason === "failed"
+            ? "workspace.draft.failedText"
+            : "workspace.draft.conflictText";
   const kept = place === "kept";
-  return <Modal className="draft-dialog" labelledBy={title} onClose={close}>
-    <h2 id={title}>{t(kept ? "workspace.draft.keptTitle" : "workspace.draft.unsavedTitle")}</h2>
-    <p>{t(text)}</p>
-    {compared === "loading" && <LoadingBar label={t("workspace.draft.comparing")}/>}
-    {compared && compared !== "loading" && (compared.same ? <p role="status">{t("workspace.draft.same")}</p>
-      : !compared.differences ? <p role="status">{t("workspace.draft.differs")}</p>
-        : <table className="draft-compare" aria-label={t("workspace.draft.compareLabel")}>
-          <thead><tr><th scope="col">{t("workspace.draft.where")}</th><th scope="col">{t("workspace.draft.theirs")}</th><th scope="col">{t("workspace.draft.mine")}</th></tr></thead>
-          <tbody>{compared.differences.slice(0, SHOWN).map((difference) => <tr key={difference.place}>
-            <th scope="row">{difference.place}</th><td dir="auto">{difference.theirs}</td><td dir="auto">{difference.mine}</td>
-          </tr>)}</tbody>
-          {compared.differences.length > SHOWN && <tfoot><tr><td colSpan={3}>{t("workspace.draft.more")}</td></tr></tfoot>}
-        </table>)}
-    {error && <p className="draft-error" role="alert">{error}</p>}
-    {!props.canDownload && place !== "protected" && <p className="draft-note">{t("workspace.draft.downloadNotAllowed")}</p>}
-    <div className="dialog-actions draft-actions">
-      {place !== "protected" && <button type="button" className="text-button" disabled={compared === "loading"} onClick={() => void compare()}>{t("workspace.draft.compare")}</button>}
-      {place !== "protected" && <button type="button" className="text-button" disabled={!props.canDownload}
-        title={props.canDownload ? undefined : t("workspace.draft.downloadNotAllowed")} onClick={() => props.run(props.onDownload)}>{t("workspace.draft.download")}</button>}
-      {(kept || place === "local") && <button type="button" className="text-button" disabled={!kept}
-        title={kept ? undefined : t("workspace.draft.copyNeedsServer")} onClick={() => props.run(props.onKeepMine)}>{t("workspace.draft.keepMine")}</button>}
-      {kept && props.onLater && <button type="button" className="text-button" onClick={close}>{t("workspace.draft.later")}</button>}
-      <button type="button" className="primary" onClick={() => props.run(props.onKeepTheirs)}>{t("workspace.draft.keepTheirs")}</button>
-    </div>
-  </Modal>;
+  return (
+    <Modal className="draft-dialog" labelledBy={title} onClose={close}>
+      <h2 id={title}>{t(kept ? "workspace.draft.keptTitle" : "workspace.draft.unsavedTitle")}</h2>
+      <p>{t(text)}</p>
+      {compared === "loading" && <LoadingBar label={t("workspace.draft.comparing")} />}
+      {compared &&
+        compared !== "loading" &&
+        (compared.same ? (
+          <p role="status">{t("workspace.draft.same")}</p>
+        ) : !compared.differences ? (
+          <p role="status">{t("workspace.draft.differs")}</p>
+        ) : (
+          <table className="draft-compare" aria-label={t("workspace.draft.compareLabel")}>
+            <thead>
+              <tr>
+                <th scope="col">{t("workspace.draft.where")}</th>
+                <th scope="col">{t("workspace.draft.theirs")}</th>
+                <th scope="col">{t("workspace.draft.mine")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compared.differences.slice(0, SHOWN).map((difference) => (
+                <tr key={difference.place}>
+                  <th scope="row">{difference.place}</th>
+                  <td dir="auto">{difference.theirs}</td>
+                  <td dir="auto">{difference.mine}</td>
+                </tr>
+              ))}
+            </tbody>
+            {compared.differences.length > SHOWN && (
+              <tfoot>
+                <tr>
+                  <td colSpan={3}>{t("workspace.draft.more")}</td>
+                </tr>
+              </tfoot>
+            )}
+          </table>
+        ))}
+      {error && (
+        <p className="draft-error" role="alert">
+          {error}
+        </p>
+      )}
+      {!props.canDownload && place !== "protected" && (
+        <p className="draft-note">{t("workspace.draft.downloadNotAllowed")}</p>
+      )}
+      <div className="dialog-actions draft-actions">
+        {place !== "protected" && (
+          <button
+            type="button"
+            className="text-button"
+            disabled={compared === "loading"}
+            onClick={() => void compare()}
+          >
+            {t("workspace.draft.compare")}
+          </button>
+        )}
+        {place !== "protected" && (
+          <button
+            type="button"
+            className="text-button"
+            disabled={!props.canDownload}
+            title={props.canDownload ? undefined : t("workspace.draft.downloadNotAllowed")}
+            onClick={() => props.run(props.onDownload)}
+          >
+            {t("workspace.draft.download")}
+          </button>
+        )}
+        {(kept || place === "local") && (
+          <button
+            type="button"
+            className="text-button"
+            disabled={!kept}
+            title={kept ? undefined : t("workspace.draft.copyNeedsServer")}
+            onClick={() => props.run(props.onKeepMine)}
+          >
+            {t("workspace.draft.keepMine")}
+          </button>
+        )}
+        {kept && props.onLater && (
+          <button type="button" className="text-button" onClick={close}>
+            {t("workspace.draft.later")}
+          </button>
+        )}
+        <button type="button" className="primary" onClick={() => props.run(props.onKeepTheirs)}>
+          {t("workspace.draft.keepTheirs")}
+        </button>
+      </div>
+    </Modal>
+  );
 }

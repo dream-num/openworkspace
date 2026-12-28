@@ -17,9 +17,15 @@ test("split shell store isolates meta notifications from dynamic barSearch updat
   let searchCalls = 0;
   let helpCalls = 0;
 
-  const unsubMeta = subscribeShellMeta(() => { metaCalls += 1; });
-  const unsubSearch = subscribeShellSlot("barSearch", () => { searchCalls += 1; });
-  const unsubHelp = subscribeShellSlot("helpExtras", () => { helpCalls += 1; });
+  const unsubMeta = subscribeShellMeta(() => {
+    metaCalls += 1;
+  });
+  const unsubSearch = subscribeShellSlot("barSearch", () => {
+    searchCalls += 1;
+  });
+  const unsubHelp = subscribeShellSlot("helpExtras", () => {
+    helpCalls += 1;
+  });
 
   updateSurfaceRegistration(token, { mode: "workspace", hasSidebar: true, appId: "drive" }, { barSearch: "q1" });
   assert.equal(metaCalls, 1);
@@ -57,7 +63,9 @@ test("assistant tools follow the current page and ignore unrelated search update
   const assistantTool = { label: "Ask", content: "Question", active: false, setActive() {} };
   const assistantStarters = { actions: [{ label: "Refine", run() {} }] };
   let changes = 0;
-  const unsubscribe = subscribeShellSlot("assistantTool", () => { changes++; });
+  const unsubscribe = subscribeShellSlot("assistantTool", () => {
+    changes++;
+  });
   updateSurfaceRegistration(page, meta, { assistantTool, assistantStarters });
   updateSurfaceRegistration(page, meta, { assistantTool, assistantStarters, barSearch: "find" });
   assert.equal(changes, 1);

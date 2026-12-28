@@ -40,8 +40,12 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
   const { repository, calls } = options;
 
   async function requireMediaApi(context: ExecutionContext) {
-    if (!await options.mediaApiAllowed(context.workspace)) {
-      throw new WorkspaceError("not_enabled", "Your organization does not let programs reach the media of its meetings.", { detail: { rule: "meet.mediaApiAccess" } });
+    if (!(await options.mediaApiAllowed(context.workspace))) {
+      throw new WorkspaceError(
+        "not_enabled",
+        "Your organization does not let programs reach the media of its meetings.",
+        { detail: { rule: "meet.mediaApiAccess" } },
+      );
     }
   }
 
@@ -61,10 +65,15 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
         callId = latest?.id;
       }
     }
-    if (!callId) throw new WorkspaceError("not_found", "No call was found for this meeting, or you do not have access to it.");
+    if (!callId)
+      throw new WorkspaceError("not_found", "No call was found for this meeting, or you do not have access to it.");
     const call = await calls.get(context, callId);
-    const participant = call && await calls.participant(context, call.id);
-    if (!call || !participant || (participant.admission !== "admitted" && !(callOver(call.state) && participant.joinedAt !== undefined))) {
+    const participant = call && (await calls.participant(context, call.id));
+    if (
+      !call ||
+      !participant ||
+      (participant.admission !== "admitted" && !(callOver(call.state) && participant.joinedAt !== undefined))
+    ) {
       throw new WorkspaceError("not_found", "This call is unavailable to you.");
     }
     if (!meetingRecord && call.origin.type === MEETING_ORIGIN) {
@@ -74,15 +83,26 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
   }
 
   const hasCapability = (capabilityId: string) =>
-    Boolean(options.capabilities()?.definitions().some((def) => def.id === capabilityId));
+    Boolean(
+      options
+        .capabilities()
+        ?.definitions()
+        .some((def) => def.id === capabilityId),
+    );
 
-  async function safeExecute<T>(capabilityId: string, input: Record<string, unknown>, context: ExecutionContext, signal?: AbortSignal): Promise<T | undefined> {
+  async function safeExecute<T>(
+    capabilityId: string,
+    input: Record<string, unknown>,
+    context: ExecutionContext,
+    signal?: AbortSignal,
+  ): Promise<T | undefined> {
     const registry = options.capabilities();
     if (!registry || !hasCapability(capabilityId)) return undefined;
     try {
-      return await registry.execute(capabilityId, input, context, signal) as T;
+      return (await registry.execute(capabilityId, input, context, signal)) as T;
     } catch (error) {
-      if (isWorkspaceError(error) && ["forbidden", "not_found", "not_enabled", "not_configured"].includes(error.code)) return undefined;
+      if (isWorkspaceError(error) && ["forbidden", "not_found", "not_enabled", "not_configured"].includes(error.code))
+        return undefined;
       throw error;
     }
   }
@@ -93,8 +113,12 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
       id: "meet.media.get",
       module: "meet",
       version: 1,
-      acts: [{ act: "read", resource: "rtc.call", target: "call", when: "call" }, { act: "read", resource: "meet.meeting", target: "meeting", when: "meeting" }],
-      description: "Read a programmatic overview of a meeting call's participants, recordings and transcripts that you are authorized to access. Audited and governed by meet.mediaApiAccess.",
+      acts: [
+        { act: "read", resource: "rtc.call", target: "call", when: "call" },
+        { act: "read", resource: "meet.meeting", target: "meeting", when: "meeting" },
+      ],
+      description:
+        "Read a programmatic overview of a meeting call's participants, recordings and transcripts that you are authorized to access. Audited and governed by meet.mediaApiAccess.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -108,8 +132,13 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
     async run(input, context, signal): Promise<MeetMediaOverview> {
       await requireMediaApi(context);
       const { call, meeting } = await resolveCall(context, input);
-      const roster = await calls.participants?.(context, call.id) ?? [];
-      const recList = await safeExecute<{ recordings: RecordingView[] }>("recording.recording.list", { call: call.id, limit: 50 }, context, signal);
+      const roster = (await calls.participants?.(context, call.id)) ?? [];
+      const recList = await safeExecute<{ recordings: RecordingView[] }>(
+        "recording.recording.list",
+        { call: call.id, limit: 50 },
+        context,
+        signal,
+      );
       const recordings = (recList?.recordings ?? []).map((rec) => ({
         id: rec.id,
         state: rec.state,
@@ -123,14 +152,29 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
 
       const transcripts: MeetMediaOverview["transcripts"] = [];
       const seenTranscripts = new Set<string>();
-      const liveFound = await safeExecute<{ transcript?: string }>("transcription.transcript.find", { call: call.id }, context, signal);
+      const liveFound = await safeExecute<{ transcript?: string }>(
+        "transcription.transcript.find",
+        { call: call.id },
+        context,
+        signal,
+      );
       if (liveFound?.transcript) seenTranscripts.add(liveFound.transcript);
       for (const rec of recList?.recordings ?? []) {
-        const found = await safeExecute<{ transcript?: string }>("transcription.transcript.find", { recording: rec.id, sourceRevision: rec.revision }, context, signal);
+        const found = await safeExecute<{ transcript?: string }>(
+          "transcription.transcript.find",
+          { recording: rec.id, sourceRevision: rec.revision },
+          context,
+          signal,
+        );
         if (found?.transcript) seenTranscripts.add(found.transcript);
       }
       for (const transcriptId of seenTranscripts) {
-        const loaded = await safeExecute<Transcript>("transcription.transcript.get", { transcript: transcriptId }, context, signal);
+        const loaded = await safeExecute<Transcript>(
+          "transcription.transcript.get",
+          { transcript: transcriptId },
+          context,
+          signal,
+        );
         if (!loaded) continue;
         transcripts.push({
           id: loaded.id,
@@ -152,9 +196,17 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
           ...(call.endedAt !== undefined ? { endedAt: call.endedAt } : {}),
           ...(call.maxDurationMinutes !== undefined ? { maxDurationMinutes: call.maxDurationMinutes } : {}),
         },
-        ...(meeting ? { meeting: { id: meeting.id, code: meeting.code, ...(meeting.title ? { title: meeting.title } : {}) } } : {}),
+        ...(meeting
+          ? { meeting: { id: meeting.id, code: meeting.code, ...(meeting.title ? { title: meeting.title } : {}) } }
+          : {}),
         encryption: "transport",
-        participants: roster.map((p) => ({ id: p.id, userId: p.user.id, name: p.user.name, role: p.role, admission: p.admission })),
+        participants: roster.map((p) => ({
+          id: p.id,
+          userId: p.user.id,
+          name: p.user.name,
+          role: p.role,
+          admission: p.admission,
+        })),
         recordings,
         transcripts,
       };
@@ -167,8 +219,12 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
       id: "meet.media.recording.get",
       module: "meet",
       version: 1,
-      acts: [{ act: "read", resource: "recording.recording", target: "recording", when: "recording" }, { act: "read", resource: "rtc.call", target: "call", when: "call" }],
-      description: "Programmatically fetch a meeting recording's metadata, quality, tracks, timeline and (when includeObjects is true and caller has export access) authorized download URLs. Audited and governed by meet.mediaApiAccess.",
+      acts: [
+        { act: "read", resource: "recording.recording", target: "recording", when: "recording" },
+        { act: "read", resource: "rtc.call", target: "call", when: "call" },
+      ],
+      description:
+        "Programmatically fetch a meeting recording's metadata, quality, tracks, timeline and (when includeObjects is true and caller has export access) authorized download URLs. Audited and governed by meet.mediaApiAccess.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -176,7 +232,11 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
           call: id,
           meeting: id,
           recording: id,
-          includeObjects: { type: "boolean", description: "Include authorized download URLs for delivered audio/video objects (requires export permission)." },
+          includeObjects: {
+            type: "boolean",
+            description:
+              "Include authorized download URLs for delivered audio/video objects (requires export permission).",
+          },
         },
       },
       output: {
@@ -197,25 +257,51 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
       let recordingId = input.recording?.trim();
       if (!recordingId) {
         const { call } = await resolveCall(context, input);
-        const list = await registry.execute("recording.recording.list", { call: call.id, limit: 10 }, context, signal) as { recordings: RecordingView[] };
+        const list = (await registry.execute(
+          "recording.recording.list",
+          { call: call.id, limit: 10 },
+          context,
+          signal,
+        )) as { recordings: RecordingView[] };
         recordingId = list.recordings[0]?.id;
         if (!recordingId) throw new WorkspaceError("not_found", "No readable recording exists for this call.");
       }
-      const recording = await registry.execute("recording.recording.get", { recording: recordingId }, context, signal) as RecordingView;
+      const recording = (await registry.execute(
+        "recording.recording.get",
+        { recording: recordingId },
+        context,
+        signal,
+      )) as RecordingView;
       if (!input.includeObjects) return { recording };
-      const exported = await registry.execute("recording.recording.export", { recording: recordingId }, context, signal) as { objects: unknown[] };
+      const exported = (await registry.execute(
+        "recording.recording.export",
+        { recording: recordingId },
+        context,
+        signal,
+      )) as { objects: unknown[] };
       return { recording, objects: exported.objects };
     },
   };
 
-  const transcriptGet: Capability<{ call?: string; meeting?: string; recording?: string; transcript?: string; revision?: number; format?: "segments" | "webvtt" }> = {
+  const transcriptGet: Capability<{
+    call?: string;
+    meeting?: string;
+    recording?: string;
+    transcript?: string;
+    revision?: number;
+    format?: "segments" | "webvtt";
+  }> = {
     definition: {
       ...read,
       id: "meet.media.transcript.get",
       module: "meet",
       version: 1,
-      acts: [{ act: "read", resource: "transcription.transcript", target: "transcript", when: "transcript" }, { act: "read", resource: "rtc.call", target: "call", when: "call" }],
-      description: "Programmatically fetch a meeting's live or recorded transcript (as timestamped segments or WebVTT subtitles) with Drive filing metadata, enforcing transcript read/export permissions. Audited and governed by meet.mediaApiAccess.",
+      acts: [
+        { act: "read", resource: "transcription.transcript", target: "transcript", when: "transcript" },
+        { act: "read", resource: "rtc.call", target: "call", when: "call" },
+      ],
+      description:
+        "Programmatically fetch a meeting's live or recorded transcript (as timestamped segments or WebVTT subtitles) with Drive filing metadata, enforcing transcript read/export permissions. Audited and governed by meet.mediaApiAccess.",
       input: {
         type: "object",
         additionalProperties: false,
@@ -225,7 +311,11 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
           recording: id,
           transcript: id,
           revision: { type: "integer", minimum: 1 },
-          format: { enum: ["segments", "webvtt"], description: "segments (default) returns structured segments; webvtt also includes WebVTT subtitle text (requires export permission)." },
+          format: {
+            enum: ["segments", "webvtt"],
+            description:
+              "segments (default) returns structured segments; webvtt also includes WebVTT subtitle text (requires export permission).",
+          },
         },
       },
       output: {
@@ -245,33 +335,71 @@ export function createMeetMediaApi(options: MeetMediaApiOptions) {
       }
       let transcriptId = input.transcript?.trim();
       if (!transcriptId && input.recording) {
-        const rec = await safeExecute<RecordingView>("recording.recording.get", { recording: input.recording.trim() }, context, signal);
+        const rec = await safeExecute<RecordingView>(
+          "recording.recording.get",
+          { recording: input.recording.trim() },
+          context,
+          signal,
+        );
         if (!rec) throw new WorkspaceError("not_found", "No readable recording was found.");
-        const found = await safeExecute<{ transcript?: string }>("transcription.transcript.find", { recording: rec.id, sourceRevision: rec.revision }, context, signal);
+        const found = await safeExecute<{ transcript?: string }>(
+          "transcription.transcript.find",
+          { recording: rec.id, sourceRevision: rec.revision },
+          context,
+          signal,
+        );
         transcriptId = found?.transcript;
       }
       if (!transcriptId) {
         const { call } = await resolveCall(context, input);
-        const live = await safeExecute<{ transcript?: string }>("transcription.transcript.find", { call: call.id }, context, signal);
+        const live = await safeExecute<{ transcript?: string }>(
+          "transcription.transcript.find",
+          { call: call.id },
+          context,
+          signal,
+        );
         transcriptId = live?.transcript;
         if (!transcriptId) {
-          const recList = await safeExecute<{ recordings: RecordingView[] }>("recording.recording.list", { call: call.id, limit: 10 }, context, signal);
+          const recList = await safeExecute<{ recordings: RecordingView[] }>(
+            "recording.recording.list",
+            { call: call.id, limit: 10 },
+            context,
+            signal,
+          );
           for (const rec of recList?.recordings ?? []) {
-            const found = await safeExecute<{ transcript?: string }>("transcription.transcript.find", { recording: rec.id, sourceRevision: rec.revision }, context, signal);
-            if (found?.transcript) { transcriptId = found.transcript; break; }
+            const found = await safeExecute<{ transcript?: string }>(
+              "transcription.transcript.find",
+              { recording: rec.id, sourceRevision: rec.revision },
+              context,
+              signal,
+            );
+            if (found?.transcript) {
+              transcriptId = found.transcript;
+              break;
+            }
           }
         }
       }
       if (!transcriptId) throw new WorkspaceError("not_found", "No readable transcript exists for this meeting.");
-      const transcript = await registry.execute("transcription.transcript.get", {
-        transcript: transcriptId,
-        ...(input.revision !== undefined ? { revision: input.revision } : {}),
-      }, context, signal) as Transcript;
+      const transcript = (await registry.execute(
+        "transcription.transcript.get",
+        {
+          transcript: transcriptId,
+          ...(input.revision !== undefined ? { revision: input.revision } : {}),
+        },
+        context,
+        signal,
+      )) as Transcript;
       if (input.format === "webvtt") {
-        const exported = await registry.execute("transcription.transcript.export", {
-          transcript: transcript.id,
-          expectedRevision: transcript.revision,
-        }, context, signal) as { webvtt: string };
+        const exported = (await registry.execute(
+          "transcription.transcript.export",
+          {
+            transcript: transcript.id,
+            expectedRevision: transcript.revision,
+          },
+          context,
+          signal,
+        )) as { webvtt: string };
         return { transcript, webvtt: exported.webvtt };
       }
       return { transcript };

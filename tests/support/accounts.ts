@@ -6,13 +6,20 @@ import { clearAttention } from "./workspace";
  * directory and work in the deployment's first organization. The cases that are about several people use it.
  */
 
-export const organizationDetails = JSON.stringify([{ type: "open_workspace_grant", actions: ["read"], resource: { kind: "organization.organization", id: "default" } }]);
+export const organizationDetails = JSON.stringify([
+  { type: "open_workspace_grant", actions: ["read"], resource: { kind: "organization.organization", id: "default" } },
+]);
 export const PAGE = `http://127.0.0.1:${process.env.PLAYWRIGHT_ACCOUNTS_PREVIEW_PORT ?? 4383}`;
 export const api = (path: string) => `${PAGE}/workspace-api/${path}`;
 
 export async function setAccountLanguage(page: Page, value: string) {
-  const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>(page, "localization.preferences.get");
-  await call(page, "localization.preferences.update", { changes: { uiLocale: { value, expectedVersion: preferences.uiLocale.version } } });
+  const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>(
+    page,
+    "localization.preferences.get",
+  );
+  await call(page, "localization.preferences.update", {
+    changes: { uiLocale: { value, expectedVersion: preferences.uiLocale.version } },
+  });
 }
 
 export async function signInAs(page: Page, person: string) {
@@ -35,7 +42,8 @@ async function restoreEnglish(page: Page): Promise<boolean> {
   const response = await page.request.post(api("capabilities/localization.preferences.get"), { data: {} });
   // Someone without an organization has no preferences to read.
   if (!response.ok()) return false;
-  const { uiLocale } = (await response.json() as { preferences: { uiLocale: { own?: string; version: number } } }).preferences;
+  const { uiLocale } = ((await response.json()) as { preferences: { uiLocale: { own?: string; version: number } } })
+    .preferences;
   if (!uiLocale.own || uiLocale.own.startsWith("en")) return false;
   await call(page, "localization.preferences.reset", { expectedVersions: { uiLocale: uiLocale.version } });
   return true;
@@ -55,14 +63,15 @@ export async function visit(page: Page, route: string) {
 
 /** The name of the organization the page's session works in now, as the page names it. */
 export async function organizationName(page: Page): Promise<string> {
-  return (await (await page.request.get(api("session"))).json() as { principal: { workspace: { name: string } } }).principal.workspace.name;
+  return ((await (await page.request.get(api("session"))).json()) as { principal: { workspace: { name: string } } })
+    .principal.workspace.name;
 }
 
 /** The signed-in account's ID, including when another member has the same display name. */
 export async function sessionUserId(page: Page): Promise<string> {
   const response = await page.request.get(api("session"));
   expect(response.ok()).toBe(true);
-  const session = await response.json() as { principal: { user: { id: string } } };
+  const session = (await response.json()) as { principal: { user: { id: string } } };
   return session.principal.user.id;
 }
 
@@ -77,7 +86,10 @@ export async function workTogetherInNewOrganization(admin: Page, members: Page |
   await workIn(admin, id);
   for (const member of Array.isArray(members) ? members : [members]) {
     const { principal } = await (await member.request.get(api("session"))).json();
-    const invite = await call<{ id: string }>(admin, "organization.invitation.create", { email: principal.user.email, role: "member" });
+    const invite = await call<{ id: string }>(admin, "organization.invitation.create", {
+      email: principal.user.email,
+      role: "member",
+    });
     expect((await member.request.post(api(`invitations/${invite.id}`))).ok()).toBe(true);
     await workIn(member, id);
   }
@@ -127,7 +139,7 @@ async function openTheOrganization(hedy: Page) {
 export async function make(page: Page, kind: string, name: string, parentId: string | null = null) {
   const response = await page.request.post(api("files"), { data: { kind, name, parentId } });
   expect(response.status(), await response.text()).toBe(201);
-  return (await response.json() as { id: string }).id;
+  return ((await response.json()) as { id: string }).id;
 }
 
 /** Trashes and deletes files for good, so that the next run, and the other tests on this server, find the workspace as it was. */

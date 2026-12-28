@@ -148,7 +148,9 @@ export function createComplianceReporter(options: {
       residency.policyOf(workspace),
       residency.providers(workspace),
       repository.departmentAssignments(workspace),
-      memberships?.()?.listDepartments?.(workspace).catch(() => []) ?? Promise.resolve([]),
+      memberships?.()
+        ?.listDepartments?.(workspace)
+        .catch(() => []) ?? Promise.resolve([]),
     ]);
 
     const regRecord = await repository.region(organizationRegionId);
@@ -189,11 +191,12 @@ export function createComplianceReporter(options: {
         }
       }
       const covered = matchedProviders.length > 0 && !anyFailed;
-      const status: ServiceComplianceRow["status"] = anyFailed || matchedProviders.some((p) => !p.compliant)
-        ? "non_compliant"
-        : matchedProviders.length > 0
-          ? "compliant"
-          : "not_installed";
+      const status: ServiceComplianceRow["status"] =
+        anyFailed || matchedProviders.some((p) => !p.compliant)
+          ? "non_compliant"
+          : matchedProviders.length > 0
+            ? "compliant"
+            : "not_installed";
       return {
         service: spec.service,
         label: spec.label,
@@ -203,22 +206,20 @@ export function createComplianceReporter(options: {
       };
     });
 
-    const departments = resolveDepartmentRegionViews(
-      deptList,
-      deptAssignments,
-      organizationRegionId,
-      (regionId) => regionAllowed(policy.store, regionId),
+    const departments = resolveDepartmentRegionViews(deptList, deptAssignments, organizationRegionId, (regionId) =>
+      regionAllowed(policy.store, regionId),
     );
 
     const coveredServices = services.filter((s) => s.covered).length;
     const compliantServices = services.filter((s) => s.status === "compliant").length;
     const nonCompliantServices = services.filter((s) => s.status === "non_compliant").length;
     const nonCompliantDepartments = departments.filter((d) => !d.compliant).length;
-    const status: ComplianceReport["summary"]["status"] = nonCompliantServices > 0 || nonCompliantDepartments > 0
-      ? "non_compliant"
-      : coveredServices < services.length
-        ? "attention_needed"
-        : "compliant";
+    const status: ComplianceReport["summary"]["status"] =
+      nonCompliantServices > 0 || nonCompliantDepartments > 0
+        ? "non_compliant"
+        : coveredServices < services.length
+          ? "attention_needed"
+          : "compliant";
 
     return {
       workspace,

@@ -1,5 +1,12 @@
 import { createHash } from "node:crypto";
-import type { Contact, ContactChanges, ContactExportFormat, ContactImportCsvFormat, PhoneNumber, SharedExternalContact } from "@open-workspace/contacts-contracts";
+import type {
+  Contact,
+  ContactChanges,
+  ContactExportFormat,
+  ContactImportCsvFormat,
+  PhoneNumber,
+  SharedExternalContact,
+} from "@open-workspace/contacts-contracts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 
 /*
@@ -13,7 +20,9 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 export const MAX_CSV_BYTES = 512 * 1024;
 export const MAX_CSV_ROWS = 500;
 
-const invalid = (reason: string): never => { throw new WorkspaceError("invalid_input", reason); };
+const invalid = (reason: string): never => {
+  throw new WorkspaceError("invalid_input", reason);
+};
 
 const FORMULA_TRIGGER = /^[ \t\r\n\u0000-\u001F]*[=+\-@]|^[\t\r]/;
 
@@ -63,7 +72,7 @@ export function parseCsv(input: string): string[][] {
     } else if (ch === "\r" || ch === "\n") {
       row.push(cell);
       cell = "";
-      if (row.some(col => col.trim().length > 0)) rows.push(row);
+      if (row.some((col) => col.trim().length > 0)) rows.push(row);
       row = [];
       i += ch === "\r" && source[i + 1] === "\n" ? 2 : 1;
     } else {
@@ -73,7 +82,7 @@ export function parseCsv(input: string): string[][] {
   }
   if (quoted) invalid("The CSV file contains an unterminated quoted field.");
   row.push(cell);
-  if (row.some(col => col.trim().length > 0)) rows.push(row);
+  if (row.some((col) => col.trim().length > 0)) rows.push(row);
   return rows;
 }
 
@@ -105,7 +114,10 @@ function unquoteNeutralized(value: string): string {
   return value;
 }
 
-export function readCsvContacts(input: string, format: ContactImportCsvFormat = "auto"): {
+export function readCsvContacts(
+  input: string,
+  format: ContactImportCsvFormat = "auto",
+): {
   detected: "google_csv" | "outlook_csv";
   entries: ParsedCsvContact[];
 } {
@@ -113,17 +125,30 @@ export function readCsvContacts(input: string, format: ContactImportCsvFormat = 
   if (rows.length < 2) invalid("The CSV file must contain a header row and at least one contact.");
   if (rows.length - 1 > MAX_CSV_ROWS) invalid(`Import at most ${MAX_CSV_ROWS} contacts per CSV file.`);
 
-  const headers = rows[0].map(h => h.trim());
+  const headers = rows[0].map((h) => h.trim());
   const index = new Map<string, number>();
-  headers.forEach((h, idx) => { const key = h.toLowerCase(); if (!index.has(key)) index.set(key, idx); });
+  headers.forEach((h, idx) => {
+    const key = h.toLowerCase();
+    if (!index.has(key)) index.set(key, idx);
+  });
 
-  const hasGoogle = index.has("e-mail 1 - value") || index.has("phone 1 - value") || index.has("organization name") || index.has("group membership");
-  const hasOutlook = index.has("e-mail address") || index.has("business phone") || index.has("company") || index.has("job title");
-  const detected: "google_csv" | "outlook_csv" = format === "google_csv" ? "google_csv"
-    : format === "outlook_csv" ? "outlook_csv"
-    : hasGoogle ? "google_csv"
-    : hasOutlook ? "outlook_csv"
-    : "google_csv";
+  const hasGoogle =
+    index.has("e-mail 1 - value") ||
+    index.has("phone 1 - value") ||
+    index.has("organization name") ||
+    index.has("group membership");
+  const hasOutlook =
+    index.has("e-mail address") || index.has("business phone") || index.has("company") || index.has("job title");
+  const detected: "google_csv" | "outlook_csv" =
+    format === "google_csv"
+      ? "google_csv"
+      : format === "outlook_csv"
+        ? "outlook_csv"
+        : hasGoogle
+          ? "google_csv"
+          : hasOutlook
+            ? "outlook_csv"
+            : "google_csv";
 
   const field = (row: string[], ...names: string[]): string => {
     for (const name of names) {
@@ -149,25 +174,56 @@ export function readCsvContacts(input: string, format: ContactImportCsvFormat = 
 
     const emails: string[] = [];
     for (const col of [
-      "E-mail 1 - Value", "E-mail 2 - Value", "E-mail 3 - Value",
-      "E-mail Address", "E-mail 2 Address", "E-mail 3 Address",
-      "Email", "Email Address",
+      "E-mail 1 - Value",
+      "E-mail 2 - Value",
+      "E-mail 3 - Value",
+      "E-mail Address",
+      "E-mail 2 Address",
+      "E-mail 3 Address",
+      "Email",
+      "Email Address",
     ]) {
       const val = field(row, col);
       if (val) {
-        for (const piece of val.split(/\s*:::\s*/).map(s => s.trim()).filter(Boolean)) emails.push(piece);
+        for (const piece of val
+          .split(/\s*:::\s*/)
+          .map((s) => s.trim())
+          .filter(Boolean))
+          emails.push(piece);
       }
     }
 
     const phones: PhoneNumber[] = [];
     const pushPhone = (val: string, kind: PhoneNumber["kind"]) => {
       if (!val) return;
-      for (const piece of val.split(/\s*:::\s*/).map(s => s.trim()).filter(Boolean)) phones.push({ value: piece, kind });
+      for (const piece of val
+        .split(/\s*:::\s*/)
+        .map((s) => s.trim())
+        .filter(Boolean))
+        phones.push({ value: piece, kind });
     };
     const gPhone1Type = field(row, "Phone 1 - Type").toLowerCase();
-    pushPhone(field(row, "Phone 1 - Value"), gPhone1Type.includes("mobile") || gPhone1Type.includes("cell") ? "mobile" : gPhone1Type.includes("work") ? "work" : gPhone1Type.includes("home") ? "home" : "other");
+    pushPhone(
+      field(row, "Phone 1 - Value"),
+      gPhone1Type.includes("mobile") || gPhone1Type.includes("cell")
+        ? "mobile"
+        : gPhone1Type.includes("work")
+          ? "work"
+          : gPhone1Type.includes("home")
+            ? "home"
+            : "other",
+    );
     const gPhone2Type = field(row, "Phone 2 - Type").toLowerCase();
-    pushPhone(field(row, "Phone 2 - Value"), gPhone2Type.includes("mobile") || gPhone2Type.includes("cell") ? "mobile" : gPhone2Type.includes("work") ? "work" : gPhone2Type.includes("home") ? "home" : "other");
+    pushPhone(
+      field(row, "Phone 2 - Value"),
+      gPhone2Type.includes("mobile") || gPhone2Type.includes("cell")
+        ? "mobile"
+        : gPhone2Type.includes("work")
+          ? "work"
+          : gPhone2Type.includes("home")
+            ? "home"
+            : "other",
+    );
     pushPhone(field(row, "Mobile Phone"), "mobile");
     pushPhone(field(row, "Business Phone"), "work");
     pushPhone(field(row, "Home Phone"), "home");
@@ -182,7 +238,10 @@ export function readCsvContacts(input: string, format: ContactImportCsvFormat = 
     const labels: string[] = [];
     const rawGroups = field(row, "Group Membership", "Labels", "Categories");
     if (rawGroups) {
-      for (const piece of rawGroups.split(/\s*:::\s*|[;,]/).map(s => s.trim()).filter(Boolean)) {
+      for (const piece of rawGroups
+        .split(/\s*:::\s*|[;,]/)
+        .map((s) => s.trim())
+        .filter(Boolean)) {
         if (piece.toLowerCase() === "* mycontacts" || piece.toLowerCase() === "*mycontacts") continue;
         labels.push(piece);
       }
@@ -193,7 +252,8 @@ export function readCsvContacts(input: string, format: ContactImportCsvFormat = 
 
     const extraFields = [];
     for (let n = 1; n <= 32; n++) {
-      const label = field(row, `Custom Field ${n} - Type`), value = field(row, `Custom Field ${n} - Value`);
+      const label = field(row, `Custom Field ${n} - Type`),
+        value = field(row, `Custom Field ${n} - Value`);
       if (label && value) extraFields.push({ label, value });
     }
     const details: ContactChanges = {
@@ -215,14 +275,25 @@ export function readCsvContacts(input: string, format: ContactImportCsvFormat = 
       ...(birthday ? { birthday } : {}),
     };
 
-    const source = createHash("sha256").update(JSON.stringify([displayName.toLowerCase(), emails.map(e => e.toLowerCase()).sort(), phones.map(p => p.value)])).digest("hex");
+    const source = createHash("sha256")
+      .update(
+        JSON.stringify([
+          displayName.toLowerCase(),
+          emails.map((e) => e.toLowerCase()).sort(),
+          phones.map((p) => p.value),
+        ]),
+      )
+      .digest("hex");
     entries.push({ source, details, labels });
   }
 
   return { detected, entries };
 }
 
-type ExportableContact = Pick<Contact | SharedExternalContact, "id" | "name" | "emails" | "phones" | "addresses" | "company" | "title" | "notes"> & {
+type ExportableContact = Pick<
+  Contact | SharedExternalContact,
+  "id" | "name" | "emails" | "phones" | "addresses" | "company" | "title" | "notes"
+> & {
   birthday?: Contact["birthday"];
   extraFields?: Contact["extraFields"];
   labelIds?: string[];
@@ -232,21 +303,38 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 
 function formatBirthdayCsv(b: Contact["birthday"]): string {
   if (!b) return "";
-  return b.year ? `${String(b.year).padStart(4, "0")}-${pad2(b.month)}-${pad2(b.day)}` : `--${pad2(b.month)}-${pad2(b.day)}`;
+  return b.year
+    ? `${String(b.year).padStart(4, "0")}-${pad2(b.month)}-${pad2(b.day)}`
+    : `--${pad2(b.month)}-${pad2(b.day)}`;
 }
 
 export function writeGoogleCsv(contacts: ExportableContact[], labelNamesById?: ReadonlyMap<string, string>): string {
   const header = [
-    "Name", "Given Name", "Additional Name", "Family Name", "Name Prefix", "Name Suffix",
-    "Organization Name", "Organization Title", "Birthday", "Notes", "Group Membership",
-    "E-mail 1 - Type", "E-mail 1 - Value", "E-mail 2 - Type", "E-mail 2 - Value",
-    "Phone 1 - Type", "Phone 1 - Value", "Phone 2 - Type", "Phone 2 - Value",
+    "Name",
+    "Given Name",
+    "Additional Name",
+    "Family Name",
+    "Name Prefix",
+    "Name Suffix",
+    "Organization Name",
+    "Organization Title",
+    "Birthday",
+    "Notes",
+    "Group Membership",
+    "E-mail 1 - Type",
+    "E-mail 1 - Value",
+    "E-mail 2 - Type",
+    "E-mail 2 - Value",
+    "Phone 1 - Type",
+    "Phone 1 - Value",
+    "Phone 2 - Type",
+    "Phone 2 - Value",
   ];
   const customCount = contacts.reduce((max, row) => Math.max(max, row.extraFields?.length ?? 0), 0);
   for (let i = 1; i <= customCount; i++) header.push(`Custom Field ${i} - Type`, `Custom Field ${i} - Value`);
   const lines = [header.map(safeCsvCell).join(",")];
   for (const c of contacts) {
-    const labels = (c.labelIds ?? []).map(id => labelNamesById?.get(id)).filter((v): v is string => Boolean(v));
+    const labels = (c.labelIds ?? []).map((id) => labelNamesById?.get(id)).filter((v): v is string => Boolean(v));
     const groups = ["* myContacts", ...labels].join(" ::: ");
     const row = [
       c.name.full,
@@ -277,18 +365,32 @@ export function writeGoogleCsv(contacts: ExportableContact[], labelNamesById?: R
 
 export function writeOutlookCsv(contacts: ExportableContact[], labelNamesById?: ReadonlyMap<string, string>): string {
   const header = [
-    "First Name", "Middle Name", "Last Name", "Title", "Suffix",
-    "Company", "Job Title", "Birthday", "Notes", "Categories",
-    "E-mail Address", "E-mail 2 Address", "E-mail 3 Address",
-    "Mobile Phone", "Business Phone", "Home Phone", "Other Phone",
+    "First Name",
+    "Middle Name",
+    "Last Name",
+    "Title",
+    "Suffix",
+    "Company",
+    "Job Title",
+    "Birthday",
+    "Notes",
+    "Categories",
+    "E-mail Address",
+    "E-mail 2 Address",
+    "E-mail 3 Address",
+    "Mobile Phone",
+    "Business Phone",
+    "Home Phone",
+    "Other Phone",
   ];
   const lines = [header.map(safeCsvCell).join(",")];
   for (const c of contacts) {
-    const labels = (c.labelIds ?? []).map(id => labelNamesById?.get(id)).filter((v): v is string => Boolean(v));
-    const mobile = c.phones.find(p => p.kind === "mobile")?.value ?? "";
-    const work = c.phones.find(p => p.kind === "work")?.value ?? "";
-    const home = c.phones.find(p => p.kind === "home")?.value ?? "";
-    const other = c.phones.find(p => !p.kind || (p.kind !== "mobile" && p.kind !== "work" && p.kind !== "home"))?.value ?? "";
+    const labels = (c.labelIds ?? []).map((id) => labelNamesById?.get(id)).filter((v): v is string => Boolean(v));
+    const mobile = c.phones.find((p) => p.kind === "mobile")?.value ?? "";
+    const work = c.phones.find((p) => p.kind === "work")?.value ?? "";
+    const home = c.phones.find((p) => p.kind === "home")?.value ?? "";
+    const other =
+      c.phones.find((p) => !p.kind || (p.kind !== "mobile" && p.kind !== "work" && p.kind !== "home"))?.value ?? "";
     const first = c.name.given ?? (c.name.family ? "" : c.name.full);
     const row = [
       first,

@@ -30,13 +30,13 @@ import {
 } from "@open-workspace/core/outside-health-telemetry";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import {
   memoryOutsideHealthTelemetry,
   type OutsideHealthTelemetryRepository,
 } from "@open-workspace/server-core/outside-health-telemetry";
 import { getMinimumGroupSize, type MinimumGroupSizeService } from "@open-workspace/server-core/privacy";
+import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import { evaluateDepartmentPrivacy } from "./stage-metrics.ts";
 
 /*
@@ -171,11 +171,13 @@ export function createOutsideAgentTelemetryService(options: OutsideAgentTelemetr
     }
     if (mode === "edit" && context.actor.kind !== "system") {
       const uid = context.actor.id;
-      const canEdit = decision.ownerId === uid
-        || decision.deciderIds.includes(uid)
-        || decision.consultedIds.includes(uid);
+      const canEdit =
+        decision.ownerId === uid || decision.deciderIds.includes(uid) || decision.consultedIds.includes(uid);
       if (!canEdit) {
-        throw new WorkspaceError("forbidden", "You do not have permission to record outside agent telemetry on this decision.");
+        throw new WorkspaceError(
+          "forbidden",
+          "You do not have permission to record outside agent telemetry on this decision.",
+        );
       }
     }
   }
@@ -269,16 +271,17 @@ export function createOutsideAgentTelemetryService(options: OutsideAgentTelemetr
         ? context.otelGenAi
         : { telemetryPresent: false, telemetryLabel: NO_INTERNAL_TELEMETRY_LABEL };
 
-    const channel: OutsideAgentChannel = input.channel
-      ?? (context.channel === "mcp" ? "mcp" : "http");
+    const channel: OutsideAgentChannel = input.channel ?? (context.channel === "mcp" ? "mcp" : "http");
     const status: OutsideAgentStatus = input.status ?? "ok";
     const recordedAt = now();
     const resolvedGrantId = canWriteOrg
-      ? (input.grantId?.trim() || context.delegation?.grant)
+      ? input.grantId?.trim() || context.delegation?.grant
       : context.delegation?.grant;
     const resolvedActorUserId = canWriteOrg
-      ? (input.actorUserId?.trim() || (context.actor.kind === "person" ? context.actor.id : undefined))
-      : (context.actor.kind === "person" || context.actor.kind === "agent" ? context.actor.id : undefined);
+      ? input.actorUserId?.trim() || (context.actor.kind === "person" ? context.actor.id : undefined)
+      : context.actor.kind === "person" || context.actor.kind === "agent"
+        ? context.actor.id
+        : undefined;
 
     const record: OutsideAgentTelemetryRecord = {
       id: input.id?.trim() || randomUUID(),
@@ -478,12 +481,14 @@ export function createOutsideAgentTelemetryService(options: OutsideAgentTelemetr
           inFlightOutcomesCount: b.inFlightOutcomesCount,
           unknownOutcomesCount: b.unknownOutcomesCount,
           unknownOutcomeRate: totalGraded > 0 ? Number((b.unknownOutcomesCount / totalGraded).toFixed(4)) : 0,
-          outcomeSuccessRate: knownOutcomesCount > 0 ? Number((b.succeededOutcomesCount / knownOutcomesCount).toFixed(4)) : null,
+          outcomeSuccessRate:
+            knownOutcomesCount > 0 ? Number((b.succeededOutcomesCount / knownOutcomesCount).toFixed(4)) : null,
           feedbackCount: b.feedbackCount,
           positiveFeedbackCount: b.positiveFeedbackCount,
           negativeFeedbackCount: b.negativeFeedbackCount,
           neutralFeedbackCount: b.neutralFeedbackCount,
-          positiveFeedbackRate: b.feedbackCount > 0 ? Number((b.positiveFeedbackCount / b.feedbackCount).toFixed(4)) : null,
+          positiveFeedbackRate:
+            b.feedbackCount > 0 ? Number((b.positiveFeedbackCount / b.feedbackCount).toFixed(4)) : null,
           totalInputTokens: b.totalInputTokens,
           totalOutputTokens: b.totalOutputTokens,
           totalCostUsd: Number(b.totalCostUsd.toFixed(6)),
@@ -502,7 +507,7 @@ export function createOutsideAgentTelemetryService(options: OutsideAgentTelemetr
     };
   }
 
-  const define = <Input,>(
+  const define = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => unknown,
   ): Capability => ({
@@ -515,78 +520,113 @@ export function createOutsideAgentTelemetryService(options: OutsideAgentTelemetr
   });
 
   const capabilities: Capability[] = [
-    define<RecordOutsideAgentTelemetryInput>({
-      id: OUTSIDE_AGENT_TELEMETRY_CAPABILITIES.record,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      execution: "inline",
-      idempotent: false,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.connection" }],
-      description: "Records an outside agent interaction with optional OpenTelemetry GenAI semantic conventions (gen_ai.*) from MCP _meta, A2A metadata, or x-otel-genai-* headers, explicitly labeling absent telemetry as \"no internal telemetry\" without penalizing the agent.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["agentId", "operationName"],
-        properties: {
-          id: { type: "string", minLength: 1, maxLength: 200 },
-          agentId: { type: "string", minLength: 1, maxLength: 200, description: "Outside agent identifier." },
-          grantId: { type: "string", minLength: 1, maxLength: 200 },
-          actorUserId: { type: "string", minLength: 1, maxLength: 200 },
-          decisionId: { type: "string", minLength: 1, maxLength: 200 },
-          correlationId: { type: "string", minLength: 1, maxLength: 200 },
-          channel: { type: "string", enum: [...OUTSIDE_AGENT_CHANNELS], description: "Protocol channel (mcp, a2a, or http)." },
-          operationName: { type: "string", minLength: 1, maxLength: 200, description: "Operation or tool invoked by or on the outside agent." },
-          status: { type: "string", enum: [...OUTSIDE_AGENT_STATUSES], description: "Call status (ok, error, or refused)." },
-          gradedOutcome: { type: "string", enum: [...GRADED_OUTCOME_STATES], description: "Optional Y.3 graded business outcome (unknown is isolated from success/failure rates)." },
-          feedbackVerdict: { type: "string", enum: [...OUTSIDE_AGENT_FEEDBACK_VERDICTS], description: "Optional Part X feedback verdict (positive, negative, neutral)." },
-          durationMs: nonNegInt,
-          meta: { ...freeObj, description: "Optional MCP _meta or A2A metadata object carrying OpenTelemetry GenAI attributes." },
-          headers: { ...freeObj, description: "Optional inbound HTTP headers (x-otel-genai-* or JSON x-otel-genai)." },
-          genAiSystem: { type: "string", minLength: 1, maxLength: 128 },
-          genAiRequestModel: { type: "string", minLength: 1, maxLength: 128 },
-          genAiInputTokens: nonNegInt,
-          genAiOutputTokens: nonNegInt,
-          genAiCostUsd: { type: "number", minimum: 0 },
-          metadata: freeObj,
+    define<RecordOutsideAgentTelemetryInput>(
+      {
+        id: OUTSIDE_AGENT_TELEMETRY_CAPABILITIES.record,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        execution: "inline",
+        idempotent: false,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.connection" }],
+        description:
+          'Records an outside agent interaction with optional OpenTelemetry GenAI semantic conventions (gen_ai.*) from MCP _meta, A2A metadata, or x-otel-genai-* headers, explicitly labeling absent telemetry as "no internal telemetry" without penalizing the agent.',
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["agentId", "operationName"],
+          properties: {
+            id: { type: "string", minLength: 1, maxLength: 200 },
+            agentId: { type: "string", minLength: 1, maxLength: 200, description: "Outside agent identifier." },
+            grantId: { type: "string", minLength: 1, maxLength: 200 },
+            actorUserId: { type: "string", minLength: 1, maxLength: 200 },
+            decisionId: { type: "string", minLength: 1, maxLength: 200 },
+            correlationId: { type: "string", minLength: 1, maxLength: 200 },
+            channel: {
+              type: "string",
+              enum: [...OUTSIDE_AGENT_CHANNELS],
+              description: "Protocol channel (mcp, a2a, or http).",
+            },
+            operationName: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Operation or tool invoked by or on the outside agent.",
+            },
+            status: {
+              type: "string",
+              enum: [...OUTSIDE_AGENT_STATUSES],
+              description: "Call status (ok, error, or refused).",
+            },
+            gradedOutcome: {
+              type: "string",
+              enum: [...GRADED_OUTCOME_STATES],
+              description: "Optional Y.3 graded business outcome (unknown is isolated from success/failure rates).",
+            },
+            feedbackVerdict: {
+              type: "string",
+              enum: [...OUTSIDE_AGENT_FEEDBACK_VERDICTS],
+              description: "Optional Part X feedback verdict (positive, negative, neutral).",
+            },
+            durationMs: nonNegInt,
+            meta: {
+              ...freeObj,
+              description: "Optional MCP _meta or A2A metadata object carrying OpenTelemetry GenAI attributes.",
+            },
+            headers: {
+              ...freeObj,
+              description: "Optional inbound HTTP headers (x-otel-genai-* or JSON x-otel-genai).",
+            },
+            genAiSystem: { type: "string", minLength: 1, maxLength: 128 },
+            genAiRequestModel: { type: "string", minLength: 1, maxLength: 128 },
+            genAiInputTokens: nonNegInt,
+            genAiOutputTokens: nonNegInt,
+            genAiCostUsd: { type: "number", minimum: 0 },
+            metadata: freeObj,
+          },
         },
+        output: outsideAgentTelemetryRecordSchema,
       },
-      output: outsideAgentTelemetryRecordSchema,
-    }, (input, context) => recordTelemetry(context, input)),
+      (input, context) => recordTelemetry(context, input),
+    ),
 
-    define<SummarizeOutsideAgentTelemetryInput>({
-      id: OUTSIDE_AGENT_TELEMETRY_CAPABILITIES.summary,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.connection" }],
-      description: "Summarizes outside agent quality strictly from Y.3 graded outcomes (isolating unknown) and Part X feedback alongside optional OpenTelemetry GenAI usage or \"no internal telemetry\", respecting S.1 privacy with zero individual employee ranking and zero workspace model required.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          agentId: { type: "string", minLength: 1, maxLength: 200 },
-          decisionId: { type: "string", minLength: 1, maxLength: 200 },
-          correlationId: { type: "string", minLength: 1, maxLength: 200 },
-          channel: { type: "string", enum: [...OUTSIDE_AGENT_CHANNELS] },
-          telemetryPresent: { type: "boolean" },
-          departmentId: { type: "string", minLength: 1, maxLength: 200 },
-          sinceMs: nonNegInt,
-          untilMs: nonNegInt,
+    define<SummarizeOutsideAgentTelemetryInput>(
+      {
+        id: OUTSIDE_AGENT_TELEMETRY_CAPABILITIES.summary,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.connection" }],
+        description:
+          'Summarizes outside agent quality strictly from Y.3 graded outcomes (isolating unknown) and Part X feedback alongside optional OpenTelemetry GenAI usage or "no internal telemetry", respecting S.1 privacy with zero individual employee ranking and zero workspace model required.',
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            agentId: { type: "string", minLength: 1, maxLength: 200 },
+            decisionId: { type: "string", minLength: 1, maxLength: 200 },
+            correlationId: { type: "string", minLength: 1, maxLength: 200 },
+            channel: { type: "string", enum: [...OUTSIDE_AGENT_CHANNELS] },
+            telemetryPresent: { type: "boolean" },
+            departmentId: { type: "string", minLength: 1, maxLength: 200 },
+            sinceMs: nonNegInt,
+            untilMs: nonNegInt,
+          },
         },
+        output: outsideAgentTelemetrySummarySchema,
       },
-      output: outsideAgentTelemetrySummarySchema,
-    }, (input, context) => summarizeTelemetry(context, input)),
+      (input, context) => summarizeTelemetry(context, input),
+    ),
   ];
 
   return {

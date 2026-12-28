@@ -1,18 +1,27 @@
-import { useEffect, useState } from "react";
-import { isOrgTemplateKind, type CreationPolicy, type OrgTemplateSummary } from "@open-workspace/core/document-management";
 import { describe, kindById } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { TemplatePicture } from "@open-workspace/client-core/covers";
 import type { AppActions, EditorDialogProps } from "@open-workspace/client-core/editor/session";
+import {
+  StarterGalleryStatus,
+  TemplateCategoryFilter,
+  useStarterGallery,
+  useTemplateChoices,
+} from "@open-workspace/client-core/home/templates";
 import { nounParams, useLocale, useT } from "@open-workspace/client-core/i18n";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Miniature } from "@open-workspace/client-core/Miniature";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { StarterGalleryStatus, TemplateCategoryFilter, useStarterGallery, useTemplateChoices } from "@open-workspace/client-core/home/templates";
 import { errorText, Modal, ProductIcon } from "@open-workspace/client-core/shell";
 import { filesChanged, markFreshFile, sharingHere } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
 import { Search, X } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import {
+  isOrgTemplateKind,
+  type CreationPolicy,
+  type OrgTemplateSummary,
+} from "@open-workspace/core/document-management";
+import { useEffect, useState } from "react";
 import "./pickers.css";
 
 type Tab = "general" | "org";
@@ -41,24 +50,39 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
     if (!sharingHere()) return;
     let alive = true;
     callCapability<CreationPolicy>("drive.policy.creation.get")
-      .then((value) => { if (alive) setPolicy(value); })
+      .then((value) => {
+        if (alive) setPolicy(value);
+      })
       .catch(() => undefined);
     if (supportsOrg) {
       callCapability<OrgTemplateSummary[]>("office.template.org.list", { kind })
-        .then((list) => { if (alive) setOrgTemplates(list); })
-        .catch(() => { if (alive) setOrgTemplates([]); });
+        .then((list) => {
+          if (alive) setOrgTemplates(list);
+        })
+        .catch(() => {
+          if (alive) setOrgTemplates([]);
+        });
     }
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [kind, supportsOrg]);
 
   const disabledReason = policy
-    ? (!policy.allowFileCreation ? (policy.reason ?? t("workspace.creationDisabled")) : policy.disabledKinds[kind])
+    ? !policy.allowFileCreation
+      ? (policy.reason ?? t("workspace.creationDisabled"))
+      : policy.disabledKinds[kind]
     : undefined;
 
-  const { types, selected, shown } = useTemplateChoices(made, starters.gallery,
-    tab === "org" ? orgTemplates ?? [] : undefined, query, category);
+  const { types, selected, shown } = useTemplateChoices(
+    made,
+    starters.gallery,
+    tab === "org" ? (orgTemplates ?? []) : undefined,
+    query,
+    category,
+  );
   const general = tab === "general" ? shown : [];
-  const orgShown = shown.flatMap(choice => choice.template ? [choice.template] : []);
+  const orgShown = shown.flatMap((choice) => (choice.template ? [choice.template] : []));
 
   async function pickGeneral(templateId: string, name: string) {
     if (busy || disabledReason) return;
@@ -95,81 +119,161 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
   const kindLabel = describe(kind, locale).label;
   const frame = made?.frame ?? "page";
 
-  return <Modal className="app-dialog office-template-dialog" labelledBy="office-template-title" onClose={() => { if (!busy) onClose(); }}>
-    <div className="office-dialog-head">
-      <div className="office-dialog-title">
-        <ProductIcon kind={kind} size={24}/>
-        <h2 id="office-template-title">{t("office.templates.dialogTitle", nounParams(kindLabel))}</h2>
+  return (
+    <Modal
+      className="app-dialog office-template-dialog"
+      labelledBy="office-template-title"
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+    >
+      <div className="office-dialog-head">
+        <div className="office-dialog-title">
+          <ProductIcon kind={kind} size={24} />
+          <h2 id="office-template-title">{t("office.templates.dialogTitle", nounParams(kindLabel))}</h2>
+        </div>
+        <button
+          type="button"
+          className="office-proofread-icon-btn"
+          aria-label={t("workspace.close")}
+          disabled={busy}
+          onClick={onClose}
+        >
+          <X size={20} />
+        </button>
       </div>
-      <button type="button" className="office-proofread-icon-btn" aria-label={t("workspace.close")} disabled={busy} onClick={onClose}>
-        <X size={20}/>
-      </button>
-    </div>
 
-    <div className="office-template-controls">
-      {supportsOrg && !!orgTemplates?.length && <div className="office-template-tabs" role="tablist" aria-label={t("workspace.templateGallery")}>
-        <button type="button" role="tab" className={`office-template-tab ${tab === "general" ? "is-active" : ""}`}
-          aria-selected={tab === "general"} onClick={() => { setTab("general"); setCategory(""); }}>
-          {t("workspace.templates.general")}
-        </button>
-        <button type="button" role="tab" className={`office-template-tab ${tab === "org" ? "is-active" : ""}`}
-          aria-selected={tab === "org"} onClick={() => { setTab("org"); setCategory(""); }}>
-          {t("workspace.templates.organization")}
-          {orgTemplates && orgTemplates.length > 0 ? <span className="office-template-badge">{orgTemplates.length}</span> : null}
-        </button>
-      </div>}
-      <label className="office-template-search">
-        <Search size={18} aria-hidden/>
-        <input type="search" value={query} placeholder={t("workspace.templates.search")} aria-label={t("workspace.templates.search")}
-          onChange={(event) => setQuery(event.target.value)}/>
-      </label>
-      <TemplateCategoryFilter types={types} selected={selected} onChange={setCategory}/>
-    </div>
-
-    {disabledReason && <p className="office-tools-note" role="status">{disabledReason}</p>}
-    {error && <p className="error" role="alert">{error}</p>}
-
-    <div className="office-template-body" role="tabpanel">
-      {tab === "general" && <StarterGalleryStatus {...starters}/>}
-      {tab === "general" && starters.gallery && (
-        general.length === 0
-          ? <p className="office-tools-note" role="status">{t("workspace.templates.noMatches")}</p>
-          : <div className="office-template-grid" data-frame={frame}>
-            {general.map((item) => <button key={item.id} type="button" className="office-template-card"
-              disabled={busy || Boolean(disabledReason)} title={disabledReason || item.title}
-              onClick={() => void pickGeneral(item.id, item.title)}>
-              <span className="office-template-thumb"><Miniature kind={kind} templateId={item.id}/></span>
-              <span className="office-template-meta">
-                <strong><UserText>{item.title}</UserText></strong>
-                <small><UserText>{item.detail}</UserText></small>
-              </span>
-            </button>)}
+      <div className="office-template-controls">
+        {supportsOrg && !!orgTemplates?.length && (
+          <div className="office-template-tabs" role="tablist" aria-label={t("workspace.templateGallery")}>
+            <button
+              type="button"
+              role="tab"
+              className={`office-template-tab ${tab === "general" ? "is-active" : ""}`}
+              aria-selected={tab === "general"}
+              onClick={() => {
+                setTab("general");
+                setCategory("");
+              }}
+            >
+              {t("workspace.templates.general")}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              className={`office-template-tab ${tab === "org" ? "is-active" : ""}`}
+              aria-selected={tab === "org"}
+              onClick={() => {
+                setTab("org");
+                setCategory("");
+              }}
+            >
+              {t("workspace.templates.organization")}
+              {orgTemplates && orgTemplates.length > 0 ? (
+                <span className="office-template-badge">{orgTemplates.length}</span>
+              ) : null}
+            </button>
           </div>
+        )}
+        <label className="office-template-search">
+          <Search size={18} aria-hidden />
+          <input
+            type="search"
+            value={query}
+            placeholder={t("workspace.templates.search")}
+            aria-label={t("workspace.templates.search")}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <TemplateCategoryFilter types={types} selected={selected} onChange={setCategory} />
+      </div>
+
+      {disabledReason && (
+        <p className="office-tools-note" role="status">
+          {disabledReason}
+        </p>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
       )}
 
-      {tab === "org" && (
-        orgTemplates === undefined
-          ? <LoadingBar label={t("office.templates.loading")}/>
-          : orgShown.length === 0
-            ? <p className="office-tools-note" role="status">
+      <div className="office-template-body" role="tabpanel">
+        {tab === "general" && <StarterGalleryStatus {...starters} />}
+        {tab === "general" &&
+          starters.gallery &&
+          (general.length === 0 ? (
+            <p className="office-tools-note" role="status">
+              {t("workspace.templates.noMatches")}
+            </p>
+          ) : (
+            <div className="office-template-grid" data-frame={frame}>
+              {general.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="office-template-card"
+                  disabled={busy || Boolean(disabledReason)}
+                  title={disabledReason || item.title}
+                  onClick={() => void pickGeneral(item.id, item.title)}
+                >
+                  <span className="office-template-thumb">
+                    <Miniature kind={kind} templateId={item.id} />
+                  </span>
+                  <span className="office-template-meta">
+                    <strong>
+                      <UserText>{item.title}</UserText>
+                    </strong>
+                    <small>
+                      <UserText>{item.detail}</UserText>
+                    </small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))}
+
+        {tab === "org" &&
+          (orgTemplates === undefined ? (
+            <LoadingBar label={t("office.templates.loading")} />
+          ) : orgShown.length === 0 ? (
+            <p className="office-tools-note" role="status">
               {t(orgTemplates.length === 0 ? "workspace.templates.organizationEmpty" : "workspace.templates.noMatches")}
             </p>
-            : <div className="office-template-grid" data-frame={frame}>
-              {orgShown.map((item) => <button key={item.id} type="button" className="office-template-card"
-                disabled={busy || Boolean(disabledReason)} title={disabledReason || item.description || item.title}
-                onClick={() => void pickOrg(item)}>
-                <span className="office-template-thumb"><TemplatePicture template={item}/></span>
-                <span className="office-template-meta">
-                  <strong><UserText>{item.title}</UserText></strong>
-                  <small><UserText>{item.category}</UserText></small>
-                </span>
-              </button>)}
+          ) : (
+            <div className="office-template-grid" data-frame={frame}>
+              {orgShown.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="office-template-card"
+                  disabled={busy || Boolean(disabledReason)}
+                  title={disabledReason || item.description || item.title}
+                  onClick={() => void pickOrg(item)}
+                >
+                  <span className="office-template-thumb">
+                    <TemplatePicture template={item} />
+                  </span>
+                  <span className="office-template-meta">
+                    <strong>
+                      <UserText>{item.title}</UserText>
+                    </strong>
+                    <small>
+                      <UserText>{item.category}</UserText>
+                    </small>
+                  </span>
+                </button>
+              ))}
             </div>
-      )}
-    </div>
+          ))}
+      </div>
 
-    <div className="dialog-actions">
-      <button type="button" className="text-button" disabled={busy} onClick={onClose}>{t("workspace.cancel")}</button>
-    </div>
-  </Modal>;
+      <div className="dialog-actions">
+        <button type="button" className="text-button" disabled={busy} onClick={onClose}>
+          {t("workspace.cancel")}
+        </button>
+      </div>
+    </Modal>
+  );
 }

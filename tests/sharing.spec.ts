@@ -21,20 +21,33 @@ async function shareDialog(page: Page, name: string) {
 }
 
 let accounts: Page[];
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper"); });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+});
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
 test("an upload preview follows the current file permissions, including a download restriction (DRV-06, AT-05)", async () => {
   const [, owner, reader] = accounts;
   const subject = { kind: "user", id: await sessionUserId(reader) };
   const name = `Agenda ${Date.now()}.pdf`;
   const bytes = makeMinimalPdf(["Review"]);
-  const made = await owner.request.post(api("files"), { data: { kind: "upload", name, parentId: null, mediaType: "application/pdf", size: bytes.length } });
+  const made = await owner.request.post(api("files"), {
+    data: { kind: "upload", name, parentId: null, mediaType: "application/pdf", size: bytes.length },
+  });
   expect(made.status()).toBe(201);
   const { id } = await made.json();
   const content = api(`files/${id}/content`);
   try {
-    expect((await owner.request.put(api(`files/${id}/bytes`), { data: bytes, headers: { "content-type": "application/octet-stream" } })).ok()).toBe(true);
+    expect(
+      (
+        await owner.request.put(api(`files/${id}/bytes`), {
+          data: bytes,
+          headers: { "content-type": "application/octet-stream" },
+        })
+      ).ok(),
+    ).toBe(true);
     const open = async (role: string) => {
       await call(owner, "drive.access.grant", { id, subject, role });
       await visit(reader, `#/file/${id}`);
@@ -52,22 +65,29 @@ test("an upload preview follows the current file permissions, including a downlo
     const viewport = reader.viewportSize()!;
     await reader.setViewportSize({ width: 320, height: 640 });
     await expect(reader.getByRole("button", { name: "More actions" })).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => reader.locator(".dv-bar").evaluate(bar => bar.scrollWidth - bar.clientWidth)).toBe(0);
+    await expect.poll(() => reader.locator(".dv-bar").evaluate((bar) => bar.scrollWidth - bar.clientWidth)).toBe(0);
     await reader.setViewportSize(viewport);
     await open("editor");
     await expect(rename).toBeEnabled();
     await expect(trash).toBeDisabled();
 
     await call(owner, "drive.access.grant", { id, subject, role: "viewer" });
-    const { settings } = await call<{ settings: { key: string; version: number }[] }>(owner, "drive.access.get", { id });
+    const { settings } = await call<{ settings: { key: string; version: number }[] }>(owner, "drive.access.get", {
+      id,
+    });
     await call(owner, "drive.access.settings.update", {
-      id, key: "take_out", value: "editor", expectedVersion: settings.find(setting => setting.key === "take_out")!.version,
+      id,
+      key: "take_out",
+      value: "editor",
+      expectedVersion: settings.find((setting) => setting.key === "take_out")!.version,
     });
     await visit(reader, `#/file/${id}`);
     await expect(reader.getByText("Previewing this file requires permission to download the original.")).toBeVisible();
     await expect(reader.getByRole("button", { name: "Download", exact: true })).toBeDisabled();
     await expect(reader.getByTestId("drive-preview-edit-btn")).toBeDisabled();
-    await expect(reader.locator(".dv-stage iframe, .dv-stage [role=progressbar], .dv-bar .panel-button")).toHaveCount(0);
+    await expect(reader.locator(".dv-stage iframe, .dv-stage [role=progressbar], .dv-bar .panel-button")).toHaveCount(
+      0,
+    );
     expect((await reader.request.get(content)).status()).toBe(403);
     expect(await (await owner.request.get(content)).body()).toEqual(bytes);
     await visit(reader, "#/shared");
@@ -97,7 +117,7 @@ test("Ada shares a file and a folder with Grace, who may do what her role says a
   // From the Share dialog, Ada gives Grace a viewer's access to the budget.
   await visit(ada, `#/folder/${folder}`);
   const fullLists: string[] = [];
-  ada.on("request", request => {
+  ada.on("request", (request) => {
     if (/capabilities\/organization\.(member|group)\.list$/.test(request.url())) fullLists.push(request.url());
   });
   const dialog = await shareDialog(ada, `Budget ${stamp}`);
@@ -123,8 +143,15 @@ test("Ada shares a file and a folder with Grace, who may do what her role says a
   await expect(row(grace, `Budget ${stamp}`)).toContainText("Ada Lovelace");
   await expect(row(grace, `Diary ${stamp}`)).toHaveCount(0);
   await expect(row(grace, plans)).toHaveCount(0);
-  const seen = await (await grace.request.get(api("files"))).json() as { id: string; role?: string; shared?: boolean; parentId: string | null }[];
-  expect(seen.filter((file) => [folder, budget, diary].includes(file.id))).toEqual([expect.objectContaining({ id: budget, role: "viewer", shared: true, parentId: null })]);
+  const seen = (await (await grace.request.get(api("files"))).json()) as {
+    id: string;
+    role?: string;
+    shared?: boolean;
+    parentId: string | null;
+  }[];
+  expect(seen.filter((file) => [folder, budget, diary].includes(file.id))).toEqual([
+    expect.objectContaining({ id: budget, role: "viewer", shared: true, parentId: null }),
+  ]);
 
   // A viewer may not rename or trash it: the menu says so, and so does the server when she asks it herself (AT-05).
   await row(grace, `Budget ${stamp}`).click({ button: "right" });
@@ -132,10 +159,16 @@ test("Ada shares a file and a folder with Grace, who may do what her role says a
   await expect(menuItem(grace, "Move to trash")).toBeDisabled();
   await grace.keyboard.press("Escape");
   expect((await grace.request.patch(api(`files/${budget}`), { data: { name: "Mine now" } })).status()).toBe(403);
-  expect((await grace.request.put(api(`files/${budget}/content`), { data: { content: {}, preview: "" } })).status()).toBe(403);
+  expect(
+    (await grace.request.put(api(`files/${budget}/content`), { data: { content: {}, preview: "" } })).status(),
+  ).toBe(403);
   // Her star is hers.
   expect((await grace.request.patch(api(`files/${budget}`), { data: { starred: true } })).ok()).toBe(true);
-  expect((await (await ada.request.get(api("files"))).json() as { id: string; starred?: boolean }[]).find((file) => file.id === budget)?.starred).toBeUndefined();
+  expect(
+    ((await (await ada.request.get(api("files"))).json()) as { id: string; starred?: boolean }[]).find(
+      (file) => file.id === budget,
+    )?.starred,
+  ).toBeUndefined();
 
   // Opened, the document is for viewing only.
   const viewer = await openDriveDocument(row(grace, `Budget ${stamp}`));
@@ -186,9 +219,15 @@ test("Ada shares a file and a folder with Grace, who may do what her role says a
   await expect(row(grace, `Diary ${stamp}`)).toBeVisible();
   expect((await grace.request.patch(api(`files/${diary}`), { data: { name: `Notes ${stamp}` } })).ok()).toBe(true);
   expect((await grace.request.patch(api(`files/${diary}`), { data: { parentId: null } })).status()).toBe(403);
-  const why = await call<{ role: string; actions: Record<string, { allowed: boolean; limitedBy?: { needs?: string } }> }>(grace, "drive.access.explain", { id: diary });
+  const why = await call<{
+    role: string;
+    actions: Record<string, { allowed: boolean; limitedBy?: { needs?: string } }>;
+  }>(grace, "drive.access.explain", { id: diary });
   expect(why.role).toBe("editor");
-  expect(why.actions.move).toEqual({ allowed: false, limitedBy: expect.objectContaining({ kind: "role", needs: "manager" }) });
+  expect(why.actions.move).toEqual({
+    allowed: false,
+    limitedBy: expect.objectContaining({ kind: "role", needs: "manager" }),
+  });
 
   // Ada moves the document out of the folder: Grace's access went with the folder, and her next call finds nothing.
   expect((await ada.request.patch(api(`files/${diary}`), { data: { parentId: null } })).ok()).toBe(true);
@@ -210,11 +249,15 @@ test("Ada shares a file and a folder with Grace, who may do what her role says a
   await call(ada, "drive.access.revoke", { id: folder, subject: { kind: "user", id: graceId } });
   await call(ada, "drive.access.revoke", { id: folder, subject: { kind: "members" } });
   expect((await grace.request.get(api(`files/${folder}/content`))).status()).toBe(404);
-  expect((await (await grace.request.get(api("files"))).json() as { id: string }[]).map((file) => file.id)).not.toContain(folder);
+  expect(
+    ((await (await grace.request.get(api("files"))).json()) as { id: string }[]).map((file) => file.id),
+  ).not.toContain(folder);
 
   // Ada's files go, so that the next run, and the other tests on this server, find the workspace as it was.
   await remove(ada, folder, diary);
-  expect((await (await grace.request.get(api("files"))).json() as { id: string }[]).map((file) => file.id)).not.toContain(budget);
+  expect(
+    ((await (await grace.request.get(api("files"))).json()) as { id: string }[]).map((file) => file.id),
+  ).not.toContain(budget);
 });
 
 test("shares a Drive document with a chat space and follows membership", async () => {
@@ -223,7 +266,9 @@ test("shares a Drive document with a chat space and follows membership", async (
   const id = await make(owner, "doc", name);
   try {
     const room = await call<{ id: string }>(owner, "chat.conversation.create", {
-      kind: "space", name, people: [await sessionUserId(ada)],
+      kind: "space",
+      name,
+      people: [await sessionUserId(ada)],
     });
     await visit(owner, "#/files");
     await owner.getByRole("gridcell", { name, exact: true }).click({ button: "right" });
@@ -238,10 +283,23 @@ test("shares a Drive document with a chat space and follows membership", async (
     await send.getByRole("button", { name: "Grant and send" }).click();
     await expect(send.getByRole("button", { name: "Open conversation" })).toBeVisible();
     await send.getByRole("button", { name: "Done" }).click();
-    expect((await (await ada.request.get(api(`files/${id}`))).json()).capabilities).toMatchObject({ canComment: true, canEdit: false });
-    await call(owner, "chat.message.send", { conversation: room.id, text: "Edit the draft", files: [id], share: "editor" });
+    expect((await (await ada.request.get(api(`files/${id}`))).json()).capabilities).toMatchObject({
+      canComment: true,
+      canEdit: false,
+    });
+    await call(owner, "chat.message.send", {
+      conversation: room.id,
+      text: "Edit the draft",
+      files: [id],
+      share: "editor",
+    });
     // Re-sending with a lower role must not downgrade an existing grant.
-    await call(owner, "chat.message.send", { conversation: room.id, text: "Review again", files: [id], share: "commenter" });
+    await call(owner, "chat.message.send", {
+      conversation: room.id,
+      text: "Review again",
+      files: [id],
+      share: "commenter",
+    });
     const dialog = await shareDialog(owner, name);
     await expect(dialog.getByRole("combobox", { name: `Role of ${name}` })).toHaveValue("editor");
     const read = (page: Page) => page.request.get(api(`files/${id}`));
@@ -303,9 +361,15 @@ test("one role covers a person and a department, and follows the primary departm
   const [owner, ada, grace] = accounts;
   const name = `Review ${Date.now()}`;
   const department = await call<{ id: string }>(owner, "organization.department.create", { name });
-  const child = await call<{ id: string }>(owner, "organization.department.create", { name: "Team", parentId: department.id });
+  const child = await call<{ id: string }>(owner, "organization.department.create", {
+    name: "Team",
+    parentId: department.id,
+  });
   const userId = await sessionUserId(grace);
-  const members = await call<{ userId: string; primaryDepartmentId?: string; secondaryDepartmentIds?: string[] }[]>(owner, "organization.member.list");
+  const members = await call<{ userId: string; primaryDepartmentId?: string; secondaryDepartmentIds?: string[] }[]>(
+    owner,
+    "organization.member.list",
+  );
   const original = members.find((member) => member.userId === userId)!;
   const id = await make(owner, "sheet", name);
   try {
@@ -315,8 +379,11 @@ test("one role covers a person and a department, and follows the primary departm
     const search = dialog.getByRole("combobox", { name: "Add people and groups" });
     await search.fill(name);
     // The directory also offers a direct-only group for this department.
-    await dialog.getByRole("option").filter({ has: owner.getByText(`/${name}`, { exact: true }) })
-      .filter({ hasText: "Primary department and its subdepartments" }).click();
+    await dialog
+      .getByRole("option")
+      .filter({ has: owner.getByText(`/${name}`, { exact: true }) })
+      .filter({ hasText: "Primary department and its subdepartments" })
+      .click();
     await search.fill("Ada Lovelace");
     await dialog.getByRole("option", { name: /Ada Lovelace.*ada@example\.com/ }).click();
     await dialog.getByRole("combobox", { name: "Role for the people you add" }).selectOption("commenter");
@@ -324,7 +391,10 @@ test("one role covers a person and a department, and follows the primary departm
     await expect(dialog.getByRole("combobox", { name: "Role of Ada Lovelace" })).toHaveValue("commenter");
     await expect(dialog.getByRole("combobox", { name: `Role of /${name}`, exact: true })).toHaveValue("commenter");
     for (const page of [ada, grace]) {
-      expect((await (await page.request.get(api(`files/${id}`))).json()).capabilities).toMatchObject({ canComment: true, canEdit: false });
+      expect((await (await page.request.get(api(`files/${id}`))).json()).capabilities).toMatchObject({
+        canComment: true,
+        canEdit: false,
+      });
     }
     await call(owner, "organization.member.departments.set", { userId, primaryDepartmentId: null });
     expect((await grace.request.get(api(`files/${id}`))).status()).toBe(404);
@@ -332,7 +402,9 @@ test("one role covers a person and a department, and follows the primary departm
   } finally {
     await remove(owner, id);
     await call(owner, "organization.member.departments.set", {
-      userId, primaryDepartmentId: original.primaryDepartmentId ?? null, secondaryDepartmentIds: original.secondaryDepartmentIds,
+      userId,
+      primaryDepartmentId: original.primaryDepartmentId ?? null,
+      secondaryDepartmentIds: original.secondaryDepartmentIds,
     });
     await call(owner, "organization.department.archive", { id: child.id });
     await call(owner, "organization.department.archive", { id: department.id });
@@ -344,15 +416,36 @@ test("Office and Drive evaluate every access action for each file role", async (
   const subject = { kind: "user", id: await sessionUserId(reader) };
   const roles = ["viewer", "commenter", "editor", "manager", "owner"];
   const minimum: Record<string, number> = {
-    read: 0, comment: 1, edit: 2, create_child: 2, move: 3, trash: 3, restore: 3, delete: 4, list_access: 0, share: 2,
-    manage_access: 3, copy: 0, duplicate: 0, print: 0, download: 0, export: 0, read_history: 2, restore_version: 2, protect: 2,
+    read: 0,
+    comment: 1,
+    edit: 2,
+    create_child: 2,
+    move: 3,
+    trash: 3,
+    restore: 3,
+    delete: 4,
+    list_access: 0,
+    share: 2,
+    manage_access: 3,
+    copy: 0,
+    duplicate: 0,
+    print: 0,
+    download: 0,
+    export: 0,
+    read_history: 2,
+    restore_version: 2,
+    protect: 2,
   };
   for (const kind of ["sheet", "doc", "smartdoc", "slide", "base", "board", "folder", "pdf"]) {
     const id = await make(owner, kind, `Access ${kind} ${Date.now()}`);
     try {
       for (const [index, role] of roles.entries()) {
         if (role !== "owner") await call(owner, "drive.access.grant", { id, subject, role });
-        const result = await call<{ actions: Record<string, { allowed: boolean }> }>(role === "owner" ? owner : reader, "drive.access.explain", { id });
+        const result = await call<{ actions: Record<string, { allowed: boolean }> }>(
+          role === "owner" ? owner : reader,
+          "drive.access.explain",
+          { id },
+        );
         expect(Object.keys(result.actions).sort()).toEqual(Object.keys(minimum).sort());
         for (const [action, level] of Object.entries(minimum)) {
           expect(result.actions[action].allowed, `${kind} ${role} ${action}`).toBe(index >= level);
@@ -370,12 +463,15 @@ test("each setting in Sheets changes only its intended actions for a commenter a
   const [owner, reader] = accounts;
   const id = await make(owner, "sheet", `Thresholds ${Date.now()}`);
   const outputs = ["download", "export", "print", "duplicate"];
-  const rows = [
-    ["copy"], outputs, ["comment"], ...outputs.map((key) => [key]), ["share"], ["list_access"],
-  ];
+  const rows = [["copy"], outputs, ["comment"], ...outputs.map((key) => [key]), ["share"], ["list_access"]];
   try {
-    await call(owner, "drive.access.grant", { id, role: "commenter", subject: { kind: "user", id: await sessionUserId(reader) } });
-    const decisions = async () => (await call<{ actions: Record<string, { allowed: boolean }> }>(reader, "drive.access.explain", { id })).actions;
+    await call(owner, "drive.access.grant", {
+      id,
+      role: "commenter",
+      subject: { kind: "user", id: await sessionUserId(reader) },
+    });
+    const decisions = async () =>
+      (await call<{ actions: Record<string, { allowed: boolean }> }>(reader, "drive.access.explain", { id })).actions;
     const baseline = await decisions();
     await visit(owner, "#/file/" + id);
     async function controls() {
@@ -390,10 +486,12 @@ test("each setting in Sheets changes only its intended actions for a commenter a
     await expect(settings).toHaveCount(rows.length);
     for (const width of [390, 1440]) {
       await owner.setViewportSize({ width, height: 900 });
-      const boxes = await settings.evaluateAll(items => items.map(item => {
-        const { x, height, width } = item.getBoundingClientRect();
-        return { x, height, width };
-      }));
+      const boxes = await settings.evaluateAll((items) =>
+        items.map((item) => {
+          const { x, height, width } = item.getBoundingClientRect();
+          return { x, height, width };
+        }),
+      );
       for (const box of boxes) expect(box).toEqual(boxes[0]);
     }
     for (const [index, actions] of rows.entries()) {
@@ -441,7 +539,10 @@ test("one chat delivery grants the chosen role to both recipients", async () => 
     await panel.getByRole("button", { name: "Grant and send" }).click();
     await expect(panel.getByRole("button", { name: "Done" })).toBeVisible();
     for (const page of [ada, grace]) {
-      expect((await (await page.request.get(api(`files/${id}`))).json()).capabilities).toMatchObject({ canComment: true, canEdit: false });
+      expect((await (await page.request.get(api(`files/${id}`))).json()).capabilities).toMatchObject({
+        canComment: true,
+        canEdit: false,
+      });
     }
   } finally {
     await visit(owner, "#/files");

@@ -7,11 +7,20 @@ import { weeklyReportActions } from "./support/weekly-report-actions.ts";
 
 test("an organizer enables meeting extraction and opens a cited decision at its original audio", async ({ page }) => {
   test.setTimeout(120_000);
-  const server = await freshServer(CORE + ",files,drive,rtc,meet,recording,transcription,minutes,models,todos,calendar,knowledge,copilot", "embedded");
+  const server = await freshServer(
+    CORE + ",files,drive,rtc,meet,recording,transcription,minutes,models,todos,calendar,knowledge,copilot",
+    "embedded",
+  );
   const models = await startModelStub();
-  const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", { directory: server.data, url: server.databaseUrl });
+  const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", {
+    directory: server.data,
+    url: server.databaseUrl,
+  });
   const capability = async (name: string, data: object) => {
-    const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + name, { headers: { origin: server.origin }, data });
+    const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + name, {
+      headers: { origin: server.origin },
+      data,
+    });
     return { status: response.status(), body: await response.json() };
   };
   const call = async (name: string, data: object) => {
@@ -23,7 +32,7 @@ test("an organizer enables meeting extraction and opens a cited decision at its 
     await page.goto(server.link);
     await makeAdministrator(page);
     await expect.poll(() => db.accounts.hasAdministratorSignIn()).toBe(true);
-    const session = () => page.request.get(server.origin + "/workspace-api/session").then(r => r.json());
+    const session = () => page.request.get(server.origin + "/workspace-api/session").then((r) => r.json());
     await expect.poll(async () => Boolean((await session()).principal?.workspace?.id)).toBe(true);
     const { principal } = await session();
     // Let the browser initialize its catalog before the recording creates the first Drive file.
@@ -31,34 +40,69 @@ test("an organizer enables meeting extraction and opens a cited decision at its 
     await page.goto(server.origin + "/#/admin/knowledge");
     await expect(advanced).toBeVisible();
     await configureMinutes(capability, models);
-    const { id: connection } = await call("models.connection.create", { name: "Private meeting model", private: true, preset: "openai-compatible", address: models.url, key: models.key });
+    const { id: connection } = await call("models.connection.create", {
+      name: "Private meeting model",
+      private: true,
+      preset: "openai-compatible",
+      address: models.url,
+      key: models.key,
+    });
     expect((await call("models.connection.test", { id: connection })).ok).toBe(true);
     const model = "gpt-4.1-mini";
-    await call("models.use.update", { use: "knowledge.extract", model: { connection, model }, fallbacks: [], expectedVersion: 0 });
+    await call("models.use.update", {
+      use: "knowledge.extract",
+      model: { connection, model },
+      fallbacks: [],
+      expectedVersion: 0,
+    });
     await call("models.feature.enable", { feature: "knowledge.meetingFacts", expectedVersion: 0 });
     const decision = "The budget review moved to noon.";
-    const { recording, script } = await weeklyReportActions(db, server.blobs, principal.user.id, principal.workspace.id, models.port,
-      [{ kind: "decision", text: decision, segments: ["mic-1:2", "mic-1:1"], owner: null, due: null }]);
+    const { recording, script } = await weeklyReportActions(
+      db,
+      server.blobs,
+      principal.user.id,
+      principal.workspace.id,
+      models.port,
+      [{ kind: "decision", text: decision, segments: ["mic-1:2", "mic-1:1"], owner: null, due: null }],
+    );
     const { transcript } = await call("transcription.transcript.create", { recording });
     await expect.poll(async () => (await call("transcription.transcript.get", { transcript })).state).toBe("ready");
     const unreviewed = await call("transcription.transcript.get", { transcript });
-    const confirmed = await call("transcription.transcript.edit", { transcript, expectedRevision: unreviewed.revision, segmentId: "mic-1:2", confirmedUserId: principal.user.id });
-    await call("transcription.transcript.edit", { transcript, expectedRevision: confirmed.revision, segmentId: "mic-1:1", confirmedUserId: principal.user.id });
+    const confirmed = await call("transcription.transcript.edit", {
+      transcript,
+      expectedRevision: unreviewed.revision,
+      segmentId: "mic-1:2",
+      confirmedUserId: principal.user.id,
+    });
+    await call("transcription.transcript.edit", {
+      transcript,
+      expectedRevision: confirmed.revision,
+      segmentId: "mic-1:1",
+      confirmedUserId: principal.user.id,
+    });
     const { summary } = await call("minutes.summary.generate", { transcript });
     await expect.poll(async () => (await call("minutes.summary.get", { summary })).state).toBe("ready");
     const { revision } = await call("minutes.summary.get", { summary });
     await call("minutes.summary.propose", { summary, expectedRevision: revision });
-    const proposal = (await call("todos.item.list", { view: "pending" })).items.find((item: { source?: { anchor?: { id: string } } }) => item.source?.anchor?.id === "1");
+    const proposal = (await call("todos.item.list", { view: "pending" })).items.find(
+      (item: { source?: { anchor?: { id: string } } }) => item.source?.anchor?.id === "1",
+    );
     expect(proposal).toBeTruthy();
     await call("todos.item.confirm", { item: proposal.id, title: "Staffing forecast follow-up" });
-    await script(model, { text: JSON.stringify({ observations: [{ point: 3, kind: "Decision", quote: decision, confidence: 0.93 }] }) });
+    await script(model, {
+      text: JSON.stringify({ observations: [{ point: 3, kind: "Decision", quote: decision, confidence: 0.93 }] }),
+    });
     await page.goto(server.origin + "/#/admin/knowledge");
     await advanced.click();
     const setting = page.getByRole("region", { name: "Extract decisions and actions from meeting minutes" });
     await setting.getByRole("button", { name: "Change" }).click();
     await setting.getByRole("switch").check();
     await setting.getByRole("button", { name: "Save" }).click();
-    await expect.poll(async () => (await call("knowledge.entity.search", { type: "Decision", query: "noon" })).entities.length, { timeout: 20_000 }).toBe(1);
+    await expect
+      .poll(async () => (await call("knowledge.entity.search", { type: "Decision", query: "noon" })).entities.length, {
+        timeout: 20_000,
+      })
+      .toBe(1);
     const catalog = page.getByRole("region", { name: "Knowledge ontology" });
     await catalog.getByLabel("Entity type or relation").selectOption("Decision");
     await catalog.getByLabel("Search your accessible examples").fill("noon");
@@ -66,9 +110,12 @@ test("an organizer enables meeting extraction and opens a cited decision at its 
     await catalog.getByRole("combobox", { name: "Example", exact: true }).selectOption({ label: decision });
     const task = catalog.getByRole("link", { name: "Staffing forecast follow-up" });
     await expect(task).toHaveAttribute("href", "#/calendar/tasks/item/" + proposal.id);
-    await expect(catalog.getByRole("link", { name: "Speech cited by both items" })).toHaveAttribute("href", "#/meet/minutes/" + summary + "/2/" + revision + "/1");
+    await expect(catalog.getByRole("link", { name: "Speech cited by both items" })).toHaveAttribute(
+      "href",
+      "#/meet/minutes/" + summary + "/2/" + revision + "/1",
+    );
     const tasksPage = await page.context().newPage();
-    await tasksPage.goto(server.origin + "/" + await task.getAttribute("href"));
+    await tasksPage.goto(server.origin + "/" + (await task.getAttribute("href")));
     await expect(tasksPage.getByText("Staffing forecast follow-up", { exact: true }).first()).toBeVisible();
     await tasksPage.close();
     const cited = catalog.getByRole("link", { name: "Open cited minutes" });
@@ -78,28 +125,47 @@ test("an organizer enables meeting extraction and opens a cited decision at its 
     const target = page.getByRole("listitem").filter({ has: page.locator("q", { hasText: decision }) });
     await expect(target).toBeFocused();
     await target.getByRole("button", { name: "0:06" }).click();
-    await expect.poll(() => page.getByLabel("Play the recording").evaluate((media: HTMLMediaElement) => media.currentTime)).toBeGreaterThanOrEqual(5.72);
-    await test.info().attach("meeting-decision-with-source", { body: await target.screenshot(), contentType: "image/png" });
+    await expect
+      .poll(() => page.getByLabel("Play the recording").evaluate((media: HTMLMediaElement) => media.currentTime))
+      .toBeGreaterThanOrEqual(5.72);
+    await test
+      .info()
+      .attach("meeting-decision-with-source", { body: await target.screenshot(), contentType: "image/png" });
     await page.goto(server.origin + "/" + href + "/1");
     const laterCitation = page.locator("span[tabindex='-1']").filter({ hasText: "Prepare the staffing forecast." });
     await expect(laterCitation).toBeFocused();
     await call("admin.setting.change", { key: "knowledge.expertise", value: true, expectedVersion: 0 });
-    await expect.poll(async () => (await call("knowledge.expertise.search", { query: "budget" })).entries.length).toBe(1);
+    await expect
+      .poll(async () => (await call("knowledge.expertise.search", { query: "budget" })).entries.length)
+      .toBe(1);
     await page.goto(server.origin + "/#/copilot");
     await page.locator(".cp-preferences").click();
     await page.getByRole("link", { name: "Memory", exact: true }).click();
     const profile = page.getByRole("region", { name: "My knowledge contributions" });
-    const statement = profile.getByRole("listitem").filter({ has: page.getByRole("link", { name: decision, exact: true }) });
+    const statement = profile
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { name: decision, exact: true }) });
     await statement.getByRole("button", { name: "Hide from suggestions" }).click();
     await expect(statement.getByRole("button", { name: "Include in suggestions" })).toBeVisible();
     await statement.getByRole("button", { name: "Include in suggestions" }).click();
     await expect(statement.getByRole("button", { name: "Hide from suggestions" })).toBeVisible();
-    await test.info().attach("confirmed-meeting-speaker", { body: await statement.screenshot(), contentType: "image/png" });
+    await test
+      .info()
+      .attach("confirmed-meeting-speaker", { body: await statement.screenshot(), contentType: "image/png" });
     await statement.getByRole("link", { name: decision, exact: true }).click();
     await expect(target).toBeFocused();
     await page.goto(server.origin + "/" + href + "/1");
-    await call("minutes.summary.edit", { summary, expectedRevision: revision, item: 2, text: "The review moved to 13:00." });
+    await call("minutes.summary.edit", {
+      summary,
+      expectedRevision: revision,
+      item: 2,
+      text: "The review moved to 13:00.",
+    });
     await page.reload();
     await expect(page.getByRole("alert")).toHaveText("This cited meeting item is unavailable.");
-  } finally { await db.close(); await models.close(); await server.stop(); }
+  } finally {
+    await db.close();
+    await models.close();
+    await server.stop();
+  }
 });

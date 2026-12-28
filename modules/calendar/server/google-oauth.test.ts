@@ -43,14 +43,16 @@ test("different workers share one Google refresh even if the other would get inv
   const accountId = await connect();
   state.at += 3_600_000;
   let release!: () => void;
-  state.wait = new Promise<void>(resolve => { release = resolve; });
+  state.wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const pending = worker()("google.list", { accountId });
-  await new Promise<void>(resolve => setImmediate(resolve));
+  await new Promise<void>((resolve) => setImmediate(resolve));
   assert.equal(state.refreshes, 1);
   state.wait = undefined;
   state.revoke = true;
   const concurrent = run("google.list", { accountId });
-  await new Promise<void>(resolve => setImmediate(resolve));
+  await new Promise<void>((resolve) => setImmediate(resolve));
   assert.equal(state.refreshes, 1);
   state.revoke = false;
   release();
@@ -61,31 +63,43 @@ test("different workers share one Google refresh even if the other would get inv
 });
 
 for (const lateFailure of [true, false]) {
-  test("a stale refresh cannot replace a newer lease after a late " + (lateFailure ? "rejection" : "success"), async () => {
-    const { worker, run, connect, state, view, notes } = await fixture();
-    const accountId = await connect();
-    state.at += 3_600_000;
-    let release!: () => void;
-    state.wait = new Promise<void>(resolve => { release = resolve; });
-    const pending = worker()("google.list", { accountId });
-    await new Promise<void>(resolve => setImmediate(resolve));
-    state.at += 30_000;
-    state.wait = undefined;
-    await run("google.list", { accountId });
-    state.revoke = lateFailure;
-    release();
-    await assert.rejects(pending);
-    assert.equal((await view()).status, "connected");
-    assert.equal(notes.length, 0);
-  });
+  test(
+    "a stale refresh cannot replace a newer lease after a late " + (lateFailure ? "rejection" : "success"),
+    async () => {
+      const { worker, run, connect, state, view, notes } = await fixture();
+      const accountId = await connect();
+      state.at += 3_600_000;
+      let release!: () => void;
+      state.wait = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const pending = worker()("google.list", { accountId });
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      state.at += 30_000;
+      state.wait = undefined;
+      await run("google.list", { accountId });
+      state.revoke = lateFailure;
+      release();
+      await assert.rejects(pending);
+      assert.equal((await view()).status, "connected");
+      assert.equal(notes.length, 0);
+    },
+  );
 }
 
-test("a rejected renewal notifies only the owner once and only the original Google account can resume", () => verifyGoogleRecovery());
+test("a rejected renewal notifies only the owner once and only the original Google account can resume", () =>
+  verifyGoogleRecovery());
 
 test("manual calendar IDs cannot be rebound to an unverified Google identity and rotation clears a notice", async () => {
   const { run, start, state, notes, withdrawn, provider } = await fixture();
-  const { id } = await run("externalAccount.connect", { connectionId: provider.id, externalAccountLabel: "primary",
-    accessToken: "manual", userWriteEnabled: true, syncNow: false, verify: false });
+  const { id } = await run("externalAccount.connect", {
+    connectionId: provider.id,
+    externalAccountLabel: "primary",
+    accessToken: "manual",
+    userWriteEnabled: true,
+    syncNow: false,
+    verify: false,
+  });
   await assert.rejects(start(id));
   state.unauthorized = 1;
   await assert.rejects(run("externalAccount.sync", { accountId: id }));
@@ -107,35 +121,44 @@ for (const action of ["externalAccount.disconnect", "provider.delete"]) {
 }
 
 for (const path of ["consent", "settings"]) {
-  test(path + " keeps the private mirror paused across an interrupted write downgrade and a later upgrade", async () => {
-    const { run, connect, calendarRepository, view } = await fixture();
-    const accountId = await connect();
-    await run("google.sync", { accountId, enabled: true, calendarId: "secondary" });
-    const write = (enabled: boolean) => path === "consent" ? connect(accountId, enabled)
-      : run("externalAccount.update", { id: accountId, userWriteEnabled: enabled });
-    const transaction = calendarRepository.atomically;
-    calendarRepository.atomically = async () => { throw Error("mirror unavailable"); };
-    await assert.rejects(write(false), /mirror unavailable/);
-    assert.equal((await view()).userWriteEnabled, false);
-    assert.equal((await view()).meetingSyncEnabled, false);
-    await assert.rejects(write(true), /mirror unavailable/);
-    calendarRepository.atomically = transaction;
-    await write(true);
-    assert.equal((await view()).canWrite, true);
-    assert.equal((await view()).meetingSyncEnabled, false);
-    await assert.rejects(run("google.sync", { accountId }), /Enable private meeting/);
-    await run("google.sync", { accountId, enabled: true });
-    assert.equal((await view()).meetingSyncEnabled, true);
-  });
+  test(
+    path + " keeps the private mirror paused across an interrupted write downgrade and a later upgrade",
+    async () => {
+      const { run, connect, calendarRepository, view } = await fixture();
+      const accountId = await connect();
+      await run("google.sync", { accountId, enabled: true, calendarId: "secondary" });
+      const write = (enabled: boolean) =>
+        path === "consent"
+          ? connect(accountId, enabled)
+          : run("externalAccount.update", { id: accountId, userWriteEnabled: enabled });
+      const transaction = calendarRepository.atomically;
+      calendarRepository.atomically = async () => {
+        throw Error("mirror unavailable");
+      };
+      await assert.rejects(write(false), /mirror unavailable/);
+      assert.equal((await view()).userWriteEnabled, false);
+      assert.equal((await view()).meetingSyncEnabled, false);
+      await assert.rejects(write(true), /mirror unavailable/);
+      calendarRepository.atomically = transaction;
+      await write(true);
+      assert.equal((await view()).canWrite, true);
+      assert.equal((await view()).meetingSyncEnabled, false);
+      await assert.rejects(run("google.sync", { accountId }), /Enable private meeting/);
+      await run("google.sync", { accountId, enabled: true });
+      assert.equal((await view()).meetingSyncEnabled, true);
+    },
+  );
 
   test("a delayed calendar selection cannot enable private sync after a change in " + path, async () => {
     const { run, connect, view, state } = await fixture();
     const accountId = await connect();
     let release!: () => void;
-    state.calendarList = new Promise<void>(resolve => { release = resolve; });
+    state.calendarList = new Promise<void>((resolve) => {
+      release = resolve;
+    });
     const enable = () => run("google.sync", { accountId, enabled: true, calendarId: "secondary" });
     const pending = enable();
-    await new Promise<void>(resolve => setImmediate(resolve));
+    await new Promise<void>((resolve) => setImmediate(resolve));
     if (path === "consent") {
       await connect(accountId, false);
       await connect(accountId, true);
@@ -157,9 +180,11 @@ test("turning off meeting writes during token rotation preserves the new availab
   state.at += 3_600_000;
   state.rotate = true;
   let release!: () => void;
-  state.wait = new Promise<void>(resolve => { release = resolve; });
+  state.wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const pending = run("externalAccount.sync", { accountId });
-  await new Promise<void>(resolve => setImmediate(resolve));
+  await new Promise<void>((resolve) => setImmediate(resolve));
   assert.equal(state.refreshes, 1);
   await run("externalAccount.update", { id: accountId, userWriteEnabled: false });
   release();

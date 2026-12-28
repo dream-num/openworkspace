@@ -5,25 +5,45 @@ import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
 import { startModelStub } from "./support/model-stub.mjs";
 import { weeklyReportActions } from "./support/weekly-report-actions.ts";
 
-test("LAT-01: Bob receives the weekly report once, opens the spoken commitment and finishes the same task in Calendar", async ({ page, browser }, info) => {
+test("LAT-01: Bob receives the weekly report once, opens the spoken commitment and finishes the same task in Calendar", async ({
+  page,
+  browser,
+}, info) => {
   test.setTimeout(Math.max(info.timeout, 90000));
-  const server = await freshServer(CORE + ",files,drive,office,rtc,meet,recording,transcription,minutes,models,todos,calendar,automation,notifications", "embedded");
+  const server = await freshServer(
+    CORE +
+      ",files,drive,office,rtc,meet,recording,transcription,minutes,models,todos,calendar,automation,notifications",
+    "embedded",
+  );
   const stub = await startModelStub();
-  const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", { directory: server.data, url: server.databaseUrl });
+  const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", {
+    directory: server.data,
+    url: server.databaseUrl,
+  });
   const bob = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  const session = async (who: Page) => (await (await who.request.get(server.origin + "/workspace-api/session")).json()).principal;
+  const session = async (who: Page) =>
+    (await (await who.request.get(server.origin + "/workspace-api/session")).json()).principal;
   const call = async (id: string, data: object) => {
-    const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, { data, headers: { origin: server.origin } });
-    expect(response.ok(), id + ": " + await response.text()).toBeTruthy();
+    const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, {
+      data,
+      headers: { origin: server.origin },
+    });
+    expect(response.ok(), id + ": " + (await response.text())).toBeTruthy();
     return { status: response.status(), body: await response.json() };
   };
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: /A model that works|Your workspace is ready/ })).toBeVisible({ timeout: 30000 });
+    await expect(page.getByRole("heading", { name: /A model that works|Your workspace is ready/ })).toBeVisible({
+      timeout: 30000,
+    });
     await expect.poll(async () => (await session(page))?.user?.name).toBe("Ada Lovelace");
     const organizer = (await session(page)).user.id;
-    const invite = await call("organization.invitation.create", { email: "bob@example.test", role: "member", link: true });
+    const invite = await call("organization.invitation.create", {
+      email: "bob@example.test",
+      role: "member",
+      link: true,
+    });
     await bob.goto(invite.body.link);
     await bob.getByLabel("Your name").fill("Bob");
     const password = bob.getByRole("button", { name: "Use a password instead" });
@@ -41,7 +61,9 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
     await call("automation.flow.turnon", revision);
     const { recording } = await weeklyReportActions(db, server.blobs, organizer, "default", stub.port);
     const { transcript } = (await call("transcription.transcript.create", { recording })).body;
-    await expect.poll(async () => (await call("transcription.transcript.get", { transcript })).body.state).toBe("ready");
+    await expect
+      .poll(async () => (await call("transcription.transcript.get", { transcript })).body.state)
+      .toBe("ready");
     await bob.goto(server.origin + "/#/calendar/tasks");
     const { summary } = (await call("minutes.summary.generate", { transcript })).body;
     const pending = bob.getByRole("region", { name: "1 task to confirm" });
@@ -79,11 +101,30 @@ test("LAT-01: Bob receives the weekly report once, opens the spoken commitment a
     await expect(bob.getByRole("button", { name: /^Prepare weekly report, planned / })).toBeVisible();
     await bob.getByRole("button", { name: "Mark completed: Prepare weekly report", exact: true }).click();
     await expect(bob.getByRole("status").filter({ hasText: "Task completed" })).toBeVisible();
-    await bob.getByRole("group", { name: "Calendar and Tasks" }).getByRole("link", { name: "Tasks", exact: true }).click();
-    await bob.getByRole("complementary", { name: "Tasks" }).getByRole("button", { name: "Completed", exact: true }).click();
-    await expect(bob.getByRole("region", { name: "Completed" }).getByRole("button", { name: "Prepare weekly report", exact: true })).toBeVisible();
+    await bob
+      .getByRole("group", { name: "Calendar and Tasks" })
+      .getByRole("link", { name: "Tasks", exact: true })
+      .click();
+    await bob
+      .getByRole("complementary", { name: "Tasks" })
+      .getByRole("button", { name: "Completed", exact: true })
+      .click();
+    await expect(
+      bob
+        .getByRole("region", { name: "Completed" })
+        .getByRole("button", { name: "Prepare weekly report", exact: true }),
+    ).toBeVisible();
   } catch (error) {
-    await bob.locator("body").ariaSnapshot({ timeout: 2000 }).then(body => info.attach("employee-page", { body, contentType: "text/plain" })).catch(() => {});
+    await bob
+      .locator("body")
+      .ariaSnapshot({ timeout: 2000 })
+      .then((body) => info.attach("employee-page", { body, contentType: "text/plain" }))
+      .catch(() => {});
     throw error;
-  } finally { await bob.close(); await db.close(); await stub.close(); await server.stop(); }
+  } finally {
+    await bob.close();
+    await db.close();
+    await stub.close();
+    await server.stop();
+  }
 });

@@ -11,7 +11,8 @@ import { callAgentRoom, percentile } from "./call-agent-room.ts";
  */
 
 for (const people of [2, 25]) {
-  test(`HAT-36: ${people} people and one host agent meet the turn and interruption budgets (AGH-300, AGH-301)`, t => measure(t, people));
+  test(`HAT-36: ${people} people and one host agent meet the turn and interruption budgets (AGH-300, AGH-301)`, (t) =>
+    measure(t, people));
 }
 
 async function measure(t: TestContext, people: number) {
@@ -20,23 +21,47 @@ async function measure(t: TestContext, people: number) {
   const THINK_DELAY_MS = 120;
   const SYNTH_DELAY_MS = 80;
 
-  const { as, voice, speech, modelStub, call, members, stagesByName, eventually, TURN_PAUSE_MS, BARGE_IN_MS } = await callAgentRoom(t, people);
+  const { as, voice, speech, modelStub, call, members, stagesByName, eventually, TURN_PAUSE_MS, BARGE_IN_MS } =
+    await callAgentRoom(t, people);
   const bob = members[1];
 
   // Warm-up turn (opens media entry & voice output once, matching an active call).
-  await fetch(`http://127.0.0.1:${speech.port}/stub/say`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "Mochi, warm up." }) });
-  await fetch(`http://127.0.0.1:${modelStub.port}/stub/script`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "gpt-4.1", responses: [{ text: "Ready." }] }) });
+  await fetch(`http://127.0.0.1:${speech.port}/stub/say`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text: "Mochi, warm up." }),
+  });
+  await fetch(`http://127.0.0.1:${modelStub.port}/stub/script`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model: "gpt-4.1", responses: [{ text: "Ready." }] }),
+  });
   voice.speak(bob.participant, 400);
   await eventually(() => voice.spoken().length >= 1 && voice.spoken().every((u) => u.done), "warm-up turn");
   stagesByName.clear();
 
   // Measure N turns with fixed stand-in engine delays (AGH-300).
-  await fetch(`http://127.0.0.1:${speech.port}/stub/delay`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ speechDelayMs: SYNTH_DELAY_MS, fixedSpeechMs: 120 }) });
+  await fetch(`http://127.0.0.1:${speech.port}/stub/delay`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ speechDelayMs: SYNTH_DELAY_MS, fixedSpeechMs: 120 }),
+  });
   for (let i = 0; i < TURNS; i++) {
     const beforeCount = voice.spoken().length;
-    await fetch(`http://127.0.0.1:${speech.port}/stub/say`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: `Mochi, status check ${i + 1}.` }) });
-    await fetch(`http://127.0.0.1:${modelStub.port}/stub/script`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "gpt-4.1", responses: [{ text: `Status ${i + 1} is green.`, delayMs: THINK_DELAY_MS }] }) });
-    const speaker = members[1 + i % (members.length - 1)];
+    await fetch(`http://127.0.0.1:${speech.port}/stub/say`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: `Mochi, status check ${i + 1}.` }),
+    });
+    await fetch(`http://127.0.0.1:${modelStub.port}/stub/script`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4.1",
+        responses: [{ text: `Status ${i + 1} is green.`, delayMs: THINK_DELAY_MS }],
+      }),
+    });
+    const speaker = members[1 + (i % (members.length - 1))];
     assert.equal(voice.speak(speaker.participant, 400), 1);
     await eventually(() => voice.spoken().length > beforeCount && voice.spoken().every((u) => u.done), `turn ${i + 1}`);
   }
@@ -48,12 +73,16 @@ async function measure(t: TestContext, people: number) {
   assert.equal(plays.length, TURNS);
 
   // Measure M barge-in interruptions (AGH-301).
-  await fetch(`http://127.0.0.1:${speech.port}/stub/delay`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ speechDelayMs: 0, fixedSpeechMs: 2000 }) });
+  await fetch(`http://127.0.0.1:${speech.port}/stub/delay`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ speechDelayMs: 0, fixedSpeechMs: 2000 }),
+  });
   for (let i = 0; i < BARGES; i++) {
     const beforeCount = voice.spoken().length;
     const saying = as("ada")("meet.agent.say", { call, text: `Long barge-in sample number ${i + 1}.` });
     await eventually(() => voice.spoken().length > beforeCount, `barge-in ${i + 1} started`);
-    const speaker = members[1 + i % (members.length - 1)];
+    const speaker = members[1 + (i % (members.length - 1))];
     voice.voiceStart(speaker.participant);
     const result = await saying;
     voice.voiceStop(speaker.participant);
@@ -83,7 +112,11 @@ async function measure(t: TestContext, people: number) {
     turnPauseMs: TURN_PAUSE_MS,
     bargeInMs: BARGE_IN_MS,
     turnMs: { p50: percentile(turns, 50), p95: percentile(turns, 95) },
-    ownShareMs: { p50: percentile(ownShares, 50), p95: percentile(ownShares, 95), limitP95: CALL_AGENT_BOUNDS.ownShareP95Ms },
+    ownShareMs: {
+      p50: percentile(ownShares, 50),
+      p95: percentile(ownShares, 95),
+      limitP95: CALL_AGENT_BOUNDS.ownShareP95Ms,
+    },
     thinkMs: { p50: percentile(thinks, 50), p95: percentile(thinks, 95) },
     synthesizeMs: { p50: percentile(synths, 50), p95: percentile(synths, 95) },
     playMs: { p50: percentile(plays, 50), p95: percentile(plays, 95) },

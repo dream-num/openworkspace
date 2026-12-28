@@ -48,7 +48,9 @@ async function startModelStub(t: TestContext) {
     [fileURLToPath(new URL("../../../tests/support/model-stub.mjs", import.meta.url))],
     { stdio: ["ignore", "pipe", "inherit"] },
   );
-  t.after(() => { child.kill(); });
+  t.after(() => {
+    child.kill();
+  });
   const port = await new Promise<number>((resolve) =>
     createInterface({ input: child.stdout }).once("line", (line) => resolve(JSON.parse(line).port)),
   );
@@ -128,7 +130,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.fail(`replaceCommitted failed after retries for ${ref.id}`);
     };
 
-    const mcpCall = async <T = Record<string, unknown>>(name: string, args: object, actor: Headers = adaMcp): Promise<T> => {
+    const mcpCall = async <T = Record<string, unknown>>(
+      name: string,
+      args: object,
+      actor: Headers = adaMcp,
+    ): Promise<T> => {
       const res = await mcp("tools/call", { name, arguments: args }, actor);
       assert.equal(res.status, 200, `MCP ${name} HTTP ${res.status}: ${JSON.stringify(res.body)}`);
       const result = (res.body as { result?: { isError?: boolean; content?: { text?: string }[] } }).result;
@@ -146,7 +152,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
       key: "stub-key-for-tests",
     });
     assert.equal((await call<{ ok: boolean }>("models.connection.test", { id: connection })).ok, true);
-    await call("models.use.update", { use: "knowledge.answer", expectedVersion: 0, model: { connection, model: MODEL }, fallbacks: [] });
+    await call("models.use.update", {
+      use: "knowledge.answer",
+      expectedVersion: 0,
+      model: { connection, model: MODEL },
+      fallbacks: [],
+    });
     await call("models.feature.enable", { feature: "knowledge.answers", expectedVersion: 0 });
 
     const waitIndexed = async (query: string, minPassages: number, actor: Headers = ada) => {
@@ -215,27 +226,43 @@ for (const engine of ["sqlite", "postgres"] as const) {
     currentNow = Date.UTC(2026, 10, 10, 12, 0, 0);
 
     // Query asOf 2026-09-30 (HTTP & MCP) -> returns old $40 policy with PricePolicy-Q3 source.
-    const factsSep30 = await call<FactsListResult>("knowledge.facts.list", {
-      factKey: "Policy:aurora-enterprise:pricePerSeat",
-      asOf: "2026-09-30",
-    }, bob);
+    const factsSep30 = await call<FactsListResult>(
+      "knowledge.facts.list",
+      {
+        factKey: "Policy:aurora-enterprise:pricePerSeat",
+        asOf: "2026-09-30",
+      },
+      bob,
+    );
     assert.equal(factsSep30.facts.length, 1);
     assert.equal(factsSep30.facts[0].value, "$40 per seat");
     assert.equal(factsSep30.facts[0].sources[0].resource.id, policyQ3.id);
 
-    const factsTodayMcp = await mcpCall<FactsListResult>("knowledge_facts_list", {
-      factKey: "Policy:aurora-enterprise:pricePerSeat",
-    }, bobMcp);
+    const factsTodayMcp = await mcpCall<FactsListResult>(
+      "knowledge_facts_list",
+      {
+        factKey: "Policy:aurora-enterprise:pricePerSeat",
+      },
+      bobMcp,
+    );
     assert.equal(factsTodayMcp.facts.length, 1);
     assert.equal(factsTodayMcp.facts[0].value, "$55 per seat");
     assert.equal(factsTodayMcp.facts[0].sources[0].resource.id, policyQ4.id);
 
     // Ask knowledge.answer for asOf 2026-09-30 vs today -> model receives the exact temporal facts & sources!
-    await stub.says({ found: true, answer: "As of 30 September 2026, AuroraEnterprise pricing was $40 per seat.", used: [1] });
-    const answerSep30 = await call<KnowledgeAnswer>("knowledge.answer", {
-      question: "What is the AuroraEnterprise pricePerSeat policy?",
-      asOf: "2026-09-30",
-    }, bob);
+    await stub.says({
+      found: true,
+      answer: "As of 30 September 2026, AuroraEnterprise pricing was $40 per seat.",
+      used: [1],
+    });
+    const answerSep30 = await call<KnowledgeAnswer>(
+      "knowledge.answer",
+      {
+        question: "What is the AuroraEnterprise pricePerSeat policy?",
+        asOf: "2026-09-30",
+      },
+      bob,
+    );
     assert.equal(answerSep30.found, true);
     assert.match(answerSep30.answer ?? "", /\$40/);
     assert.ok(answerSep30.sources.some((s) => s.resource.id === policyQ3.id));
@@ -243,9 +270,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.match(sepPrompt.user, /\$40 per seat/);
 
     await stub.says({ found: true, answer: "Today AuroraEnterprise pricing is $55 per seat.", used: [1] });
-    const answerToday = await call<KnowledgeAnswer>("knowledge.answer", {
-      question: "What is the AuroraEnterprise pricePerSeat policy?",
-    }, bob);
+    const answerToday = await call<KnowledgeAnswer>(
+      "knowledge.answer",
+      {
+        question: "What is the AuroraEnterprise pricePerSeat policy?",
+      },
+      bob,
+    );
     assert.equal(answerToday.found, true);
     assert.match(answerToday.answer ?? "", /\$55/);
     assert.ok(answerToday.sources.some((s) => s.resource.id === policyQ4.id));
@@ -279,18 +310,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
       resource: handbookRef,
       module: "drive",
       places: [],
-      passages: [{
-        passage: {
-          id: `hb-v1-${handbook.id}`,
-          resource: handbookRef,
-          anchor: { kind: "paragraph", start: 0 },
-          revision: v1Id,
-          language: "en",
-          updatedAt: Date.UTC(2026, 8, 10, 10, 0, 0),
-          text: "CobaltHandbook LegacyDiscount40 applies in Q3.",
+      passages: [
+        {
+          passage: {
+            id: `hb-v1-${handbook.id}`,
+            resource: handbookRef,
+            anchor: { kind: "paragraph", start: 0 },
+            revision: v1Id,
+            language: "en",
+            updatedAt: Date.UTC(2026, 8, 10, 10, 0, 0),
+            text: "CobaltHandbook LegacyDiscount40 applies in Q3.",
+          },
+          words: ["cobalthandbook", "legacydiscount40", "applies", "q3"],
         },
-        words: ["cobalthandbook", "legacydiscount40", "applies", "q3"],
-      }],
+      ],
       documentVersion: v1Id,
       recordedAt: Date.UTC(2026, 8, 10, 10, 0, 0),
     });
@@ -308,56 +341,76 @@ for (const engine of ["sqlite", "postgres"] as const) {
       resource: handbookRef,
       module: "drive",
       places: [],
-      passages: [{
-        passage: {
-          id: `hb-v2-${handbook.id}`,
-          resource: handbookRef,
-          anchor: { kind: "paragraph", start: 0 },
-          revision: v2Id,
-          language: "en",
-          updatedAt: Date.UTC(2026, 9, 1, 10, 0, 0),
-          text: "CobaltHandbook ModernDiscount55 applies in Q4.",
+      passages: [
+        {
+          passage: {
+            id: `hb-v2-${handbook.id}`,
+            resource: handbookRef,
+            anchor: { kind: "paragraph", start: 0 },
+            revision: v2Id,
+            language: "en",
+            updatedAt: Date.UTC(2026, 9, 1, 10, 0, 0),
+            text: "CobaltHandbook ModernDiscount55 applies in Q4.",
+          },
+          words: ["cobalthandbook", "moderndiscount55", "applies", "q4"],
         },
-        words: ["cobalthandbook", "moderndiscount55", "applies", "q4"],
-      }],
+      ],
       documentVersion: v2Id,
       recordedAt: Date.UTC(2026, 9, 1, 10, 0, 0),
     });
 
     // While v1 is still retained in Drive file_versions, asOf 2026-09-20 finds v1!
     currentNow = Date.UTC(2026, 10, 10, 12, 0, 0);
-    const histFound = await call<KnowledgeSearchPage>("knowledge.search", {
-      query: "LegacyDiscount40",
-      asOf: "2026-09-20",
-    }, bob);
+    const histFound = await call<KnowledgeSearchPage>(
+      "knowledge.search",
+      {
+        query: "LegacyDiscount40",
+        asOf: "2026-09-20",
+      },
+      bob,
+    );
     assert.equal(histFound.passages.length, 1);
     assert.match(histFound.passages[0].text, /LegacyDiscount40/);
 
     // Now purge v1 from version retention (scrubbing historical version passages while keeping v2).
     const purgedCount = await database.knowledge.purgePassageVersion!("default", handbookRef, v1Id, currentNow);
     assert.ok(purgedCount >= 1);
-    const purgedSearch = await call<KnowledgeSearchPage>("knowledge.search", {
-      query: "CobaltHandbook",
-      asOf: "2026-09-20",
-    }, bob);
+    const purgedSearch = await call<KnowledgeSearchPage>(
+      "knowledge.search",
+      {
+        query: "CobaltHandbook",
+        asOf: "2026-09-20",
+      },
+      bob,
+    );
     assert.equal(purgedSearch.passages.length, 0);
     assert.ok(
-      purgedSearch.missingHistoricalVersions?.some((m) => m.resource.id === handbook.id && /no longer retained/i.test(m.reason)),
+      purgedSearch.missingHistoricalVersions?.some(
+        (m) => m.resource.id === handbook.id && /no longer retained/i.test(m.reason),
+      ),
       `Expected missingHistoricalVersions notice, got: ${JSON.stringify(purgedSearch)}`,
     );
 
     // Unrelated query at the same `asOf` date must NOT be hijacked by the purged handbook (Finding #8).
-    const unrelatedAsOf = await call<KnowledgeSearchPage>("knowledge.search", {
-      query: "CompletelyUnrelatedQueryWord999",
-      asOf: "2026-09-20",
-    }, bob);
+    const unrelatedAsOf = await call<KnowledgeSearchPage>(
+      "knowledge.search",
+      {
+        query: "CompletelyUnrelatedQueryWord999",
+        asOf: "2026-09-20",
+      },
+      bob,
+    );
     assert.equal(unrelatedAsOf.missingHistoricalVersions, undefined);
 
     // knowledge.answer must explicitly report the version is no longer retained — NEVER silently substitute v2!
-    const purgedAnswer = await call<KnowledgeAnswer>("knowledge.answer", {
-      question: "What did CobaltHandbook say?",
-      asOf: "2026-09-20",
-    }, bob);
+    const purgedAnswer = await call<KnowledgeAnswer>(
+      "knowledge.answer",
+      {
+        question: "What did CobaltHandbook say?",
+        asOf: "2026-09-20",
+      },
+      bob,
+    );
     assert.equal(purgedAnswer.found, false);
     assert.match(purgedAnswer.answer ?? "", /no longer retained/i);
     assert.ok(purgedAnswer.missingHistoricalVersions?.some((m) => m.resource.id === handbook.id));
@@ -397,23 +450,33 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.notEqual(v1Budget.fact.id, v2Budget.fact.id);
 
     currentNow = Date.UTC(2026, 10, 10, 12, 0, 0); // 2026-11-10
-    const knownNov4 = await call<FactsListResult>("knowledge.facts.list", {
-      factKey: budgetFactKey,
-      knownAt: "2026-11-04",
-    }, bob);
+    const knownNov4 = await call<FactsListResult>(
+      "knowledge.facts.list",
+      {
+        factKey: budgetFactKey,
+        knownAt: "2026-11-04",
+      },
+      bob,
+    );
     assert.equal(knownNov4.facts.length, 1);
     assert.equal(knownNov4.facts[0].value, "$120,000");
 
-    const knownNov6 = await call<FactsListResult>("knowledge.facts.list", {
-      factKey: budgetFactKey,
-      knownAt: "2026-11-06",
-    }, bob);
+    const knownNov6 = await call<FactsListResult>(
+      "knowledge.facts.list",
+      {
+        factKey: budgetFactKey,
+        knownAt: "2026-11-06",
+      },
+      bob,
+    );
     assert.equal(knownNov6.facts.length, 1);
     assert.equal(knownNov6.facts[0].value, "$150,000");
 
     // Neither label occurs in the opaque key, predicate, value or document title.
     const byLabel = async (query: string, knownAt: string, actor = bob) =>
-      (await call<FactsListResult>("knowledge.facts.list", { query, asOf: "2026-10-15", knownAt }, actor)).facts.map(fact => fact.value);
+      (await call<FactsListResult>("knowledge.facts.list", { query, asOf: "2026-10-15", knownAt }, actor)).facts.map(
+        (fact) => fact.value,
+      );
     assert.deepEqual(await byLabel("Northwind", "2026-11-04"), ["$120,000"]);
     assert.deepEqual(await byLabel("Southwind", "2026-11-04"), []);
     assert.deepEqual(await byLabel("Northwind", "2026-11-06"), []);
@@ -424,7 +487,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const historyHttp = await call<FactHistoryResult>("knowledge.fact.history", { factKey: budgetFactKey }, bob);
     const historyMcp = await mcpCall<FactHistoryResult>("knowledge_fact_history", { factKey: budgetFactKey }, bobMcp);
     assert.equal(historyHttp.versions.length, 2);
-    assert.deepEqual(historyMcp.versions.map((v) => v.id), historyHttp.versions.map((v) => v.id));
+    assert.deepEqual(
+      historyMcp.versions.map((v) => v.id),
+      historyHttp.versions.map((v) => v.id),
+    );
     assert.equal(historyHttp.versions[0].value, "$120,000");
     assert.equal(historyHttp.versions[0].recordedAt, Date.UTC(2026, 10, 1, 9, 0, 0));
     assert.equal(historyHttp.versions[0].supersededAt, Date.UTC(2026, 10, 5, 14, 0, 0));
@@ -506,11 +572,27 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(globexConflict.assignedToOwnerId, "carol");
     assert.deepEqual(globexConflict.facts.map((f) => f.value).sort(), ["2026-11-01", "2026-12-01"]);
 
-    const carolAttention = await call<{ items: { kind: string; level: string; title?: string; body?: string; actions?: { label?: string; capability: string; input?: Record<string, unknown> }[] }[] }>("notifications.attention.list", {}, carol);
-    const conflictAttention = carolAttention.items.find((item) => item.kind === "knowledge.conflict" && item.level === "P2");
-    assert.ok(conflictAttention, `Expected P2 knowledge.conflict attention item for Carol, got: ${JSON.stringify(carolAttention.items)}`);
+    const carolAttention = await call<{
+      items: {
+        kind: string;
+        level: string;
+        title?: string;
+        body?: string;
+        actions?: { label?: string; capability: string; input?: Record<string, unknown> }[];
+      }[];
+    }>("notifications.attention.list", {}, carol);
+    const conflictAttention = carolAttention.items.find(
+      (item) => item.kind === "knowledge.conflict" && item.level === "P2",
+    );
     assert.ok(
-      conflictAttention.actions?.length && conflictAttention.actions.every((a) => a.capability === "knowledge.conflict.resolve" && typeof a.input?.winningFactId === "string"),
+      conflictAttention,
+      `Expected P2 knowledge.conflict attention item for Carol, got: ${JSON.stringify(carolAttention.items)}`,
+    );
+    assert.ok(
+      conflictAttention.actions?.length &&
+        conflictAttention.actions.every(
+          (a) => a.capability === "knowledge.conflict.resolve" && typeof a.input?.winningFactId === "string",
+        ),
       `Expected valid candidate-specific winningFactId actions, got: ${JSON.stringify(conflictAttention.actions)}`,
     );
     assert.deepEqual(
@@ -518,8 +600,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
       conflictAttention.actions!.map((_, idx) => `Accept option ${idx + 1}`),
       "P2 conflict attention action labels must be strictly content-free",
     );
-    assert.equal(JSON.stringify(conflictAttention).includes("2026-11-01"), false, "Attention item must never embed fact values");
-    assert.equal(JSON.stringify(conflictAttention).includes("2026-12-01"), false, "Attention item must never embed fact values");
+    assert.equal(
+      JSON.stringify(conflictAttention).includes("2026-11-01"),
+      false,
+      "Attention item must never embed fact values",
+    );
+    assert.equal(
+      JSON.stringify(conflictAttention).includes("2026-12-01"),
+      false,
+      "Attention item must never embed fact values",
+    );
 
     // Answer & search cite BOTH conflicting values and sources until resolved!
     await stub.says({
@@ -527,36 +617,48 @@ for (const engine of ["sqlite", "postgres"] as const) {
       answer: "Conflicting sources report GlobexRenewal effectiveDate as 2026-11-01 and 2026-12-01.",
       used: [1, 2],
     });
-    const conflictAnswer = await call<KnowledgeAnswer>("knowledge.answer", {
-      question: "What is the GlobexRenewal effectiveDate?",
-    }, bob);
+    const conflictAnswer = await call<KnowledgeAnswer>(
+      "knowledge.answer",
+      {
+        question: "What is the GlobexRenewal effectiveDate?",
+      },
+      bob,
+    );
     assert.equal(conflictAnswer.found, true);
     assert.equal(conflictAnswer.inConflict, true);
     assert.ok((conflictAnswer.conflictingFacts?.length ?? 0) >= 2);
-    assert.deepEqual(
-      conflictAnswer.conflictingFacts!.map((f) => f.value).sort(),
-      ["2026-11-01", "2026-12-01"],
-    );
+    assert.deepEqual(conflictAnswer.conflictingFacts!.map((f) => f.value).sort(), ["2026-11-01", "2026-12-01"]);
     const conflictPrompt = (await stub.asked()).at(-1)!;
     assert.match(conflictPrompt.user, /2026-11-01/);
     assert.match(conflictPrompt.user, /2026-12-01/);
 
     // Bob (not type owner, not admin) cannot resolve; Carol (KG3 type owner) CAN resolve!
-    const bobResolve = await capability("knowledge.conflict.resolve", { id: globexConflict.id, winningFactId: c2.fact.id }, bob);
+    const bobResolve = await capability(
+      "knowledge.conflict.resolve",
+      { id: globexConflict.id, winningFactId: c2.fact.id },
+      bob,
+    );
     assert.equal(bobResolve.status, 403);
 
-    const resolved = await call<ConflictResolveResult>("knowledge.conflict.resolve", {
-      id: globexConflict.id,
-      winningFactId: c2.fact.id,
-      note: "Q4 Addendum signed after master agreement controls effective date.",
-    }, carol);
+    const resolved = await call<ConflictResolveResult>(
+      "knowledge.conflict.resolve",
+      {
+        id: globexConflict.id,
+        winningFactId: c2.fact.id,
+        note: "Q4 Addendum signed after master agreement controls effective date.",
+      },
+      carol,
+    );
     assert.equal(resolved.conflict.status, "resolved");
     assert.equal(resolved.conflict.resolvedWinningFactId, c2.fact.id);
     assert.equal(resolved.conflict.resolvedBy, "carol");
 
     // After resolution, open conflicts are gone, active facts return only winning value, and history keeps both!
     const afterOpen = await call<ConflictListResult>("knowledge.conflict.list", { status: "open" }, carol);
-    assert.equal(afterOpen.conflicts.some((c) => c.id === globexConflict.id), false);
+    assert.equal(
+      afterOpen.conflicts.some((c) => c.id === globexConflict.id),
+      false,
+    );
     const activeGlobex = await call<FactsListResult>("knowledge.facts.list", { factKey: conflictFactKey }, bob);
     assert.equal(activeGlobex.facts.length, 1);
     assert.equal(activeGlobex.facts[0].value, "2026-12-01");
@@ -595,25 +697,53 @@ for (const engine of ["sqlite", "postgres"] as const) {
     });
 
     // In September, Bob CAN read the fact and its history.
-    assert.equal((await call<FactsListResult>("knowledge.facts.list", { factKey: secretFactKey, asOf: "2026-09-30" }, bob)).facts.length, 1);
-    assert.equal((await call<FactHistoryResult>("knowledge.fact.history", { factKey: secretFactKey }, bob)).versions.length, 1);
+    assert.equal(
+      (await call<FactsListResult>("knowledge.facts.list", { factKey: secretFactKey, asOf: "2026-09-30" }, bob)).facts
+        .length,
+      1,
+    );
+    assert.equal(
+      (await call<FactHistoryResult>("knowledge.fact.history", { factKey: secretFactKey }, bob)).versions.length,
+      1,
+    );
 
     // In November, remove Bob from the folder!
     currentNow = Date.UTC(2026, 10, 10, 12, 0, 0);
     await call("drive.access.revoke", { id: secretFolder.id, subject: { kind: "user", id: "bob" } });
 
     // Bob MUST receive ZERO facts/passages/history for ANY asOf, knownAt, search, answer, or fact.history (HTTP & MCP)!
-    assert.deepEqual((await call<FactsListResult>("knowledge.facts.list", { factKey: secretFactKey, asOf: "2026-09-30" }, bob)).facts, []);
-    assert.deepEqual((await call<FactsListResult>("knowledge.facts.list", { factKey: secretFactKey, knownAt: "2026-09-30" }, bob)).facts, []);
-    assert.deepEqual((await call<FactHistoryResult>("knowledge.fact.history", { factKey: secretFactKey }, bob)).versions, []);
-    assert.deepEqual((await mcpCall<FactHistoryResult>("knowledge_fact_history", { factKey: secretFactKey }, bobMcp)).versions, []);
-    assert.deepEqual((await call<KnowledgeSearchPage>("knowledge.search", { query: "ZephyrConfidential", asOf: "2026-09-30" }, bob)).passages, []);
+    assert.deepEqual(
+      (await call<FactsListResult>("knowledge.facts.list", { factKey: secretFactKey, asOf: "2026-09-30" }, bob)).facts,
+      [],
+    );
+    assert.deepEqual(
+      (await call<FactsListResult>("knowledge.facts.list", { factKey: secretFactKey, knownAt: "2026-09-30" }, bob))
+        .facts,
+      [],
+    );
+    assert.deepEqual(
+      (await call<FactHistoryResult>("knowledge.fact.history", { factKey: secretFactKey }, bob)).versions,
+      [],
+    );
+    assert.deepEqual(
+      (await mcpCall<FactHistoryResult>("knowledge_fact_history", { factKey: secretFactKey }, bobMcp)).versions,
+      [],
+    );
+    assert.deepEqual(
+      (await call<KnowledgeSearchPage>("knowledge.search", { query: "ZephyrConfidential", asOf: "2026-09-30" }, bob))
+        .passages,
+      [],
+    );
 
     const beforeAskedCount = (await stub.asked()).length;
-    const bobSecretAnswer = await call<KnowledgeAnswer>("knowledge.answer", {
-      question: "What was the ZephyrConfidential valuation?",
-      asOf: "2026-09-30",
-    }, bob);
+    const bobSecretAnswer = await call<KnowledgeAnswer>(
+      "knowledge.answer",
+      {
+        question: "What was the ZephyrConfidential valuation?",
+        asOf: "2026-09-30",
+      },
+      bob,
+    );
     assert.equal(bobSecretAnswer.found, false);
     assert.equal(bobSecretAnswer.sources.length, 0);
     assert.equal((await stub.asked()).length, beforeAskedCount, "Model must NOT be called for revoked secret content");
@@ -648,19 +778,35 @@ for (const engine of ["sqlite", "postgres"] as const) {
       validFrom: "2026-10-01",
       mode: "correct",
     });
-    assert.equal((await call<FactHistoryResult>("knowledge.fact.history", { factKey: daveFactKey }, ada)).versions.length, 2);
+    assert.equal(
+      (await call<FactHistoryResult>("knowledge.fact.history", { factKey: daveFactKey }, ada)).versions.length,
+      2,
+    );
 
     // Trigger models.learning.erasure.request for Dave -> cascades via KNOWLEDGE_ERASURE_PORT to delete EVERY version!
     await call("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
     await call("models.learning.erasure.request", { userId: "dave", reason: "Right to erasure (GDPR Art. 17)" }, ada);
 
     // EVERY bitemporal version of Dave's facts is physically gone!
-    assert.deepEqual((await call<FactHistoryResult>("knowledge.fact.history", { factKey: daveFactKey }, ada)).versions, []);
-    assert.deepEqual((await call<FactsListResult>("knowledge.facts.list", { factKey: daveFactKey, knownAt: "2026-10-01" }, ada)).facts, []);
-    assert.deepEqual((await call<FactsListResult>("knowledge.facts.list", { factKey: daveFactKey, asOf: "2026-09-15" }, ada)).facts, []);
+    assert.deepEqual(
+      (await call<FactHistoryResult>("knowledge.fact.history", { factKey: daveFactKey }, ada)).versions,
+      [],
+    );
+    assert.deepEqual(
+      (await call<FactsListResult>("knowledge.facts.list", { factKey: daveFactKey, knownAt: "2026-10-01" }, ada)).facts,
+      [],
+    );
+    assert.deepEqual(
+      (await call<FactsListResult>("knowledge.facts.list", { factKey: daveFactKey, asOf: "2026-09-15" }, ada)).facts,
+      [],
+    );
 
     // Audit log records erasure with ZERO erased content!
-    const auditEntries = await database.work.audit.list({ workspace: "default", capability: "knowledge.person.erase", limit: 20 });
+    const auditEntries = await database.work.audit.list({
+      workspace: "default",
+      capability: "knowledge.person.erase",
+      limit: 20,
+    });
     assert.ok(auditEntries.length >= 1, "Expected knowledge.person.erase audit entry");
     const erasureAudit = auditEntries.find((e) => e.operation?.knowledgeErasure?.userId === "dave");
     assert.ok(erasureAudit, `Expected erasure audit for dave: ${JSON.stringify(auditEntries)}`);
@@ -672,10 +818,22 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // U.8 Consumer checks:
     // 1) M.9 Simulated Company carries time-varying price policy (changing 1 Oct) + Globex renewal contract conflict + caseTimestamp.
     const simEn = getSimulatedCompany("en");
-    assert.ok(SIMULATED_COMPANY.bitemporalFacts.some((f) => f.factKey === "org.PricePolicy:enterprise-seat-rate:monthlyRateUsd" && f.validTo !== null));
-    assert.ok(SIMULATED_COMPANY.bitemporalFacts.some((f) => f.factKey === "org.PricePolicy:enterprise-seat-rate:monthlyRateUsd" && f.validTo === null));
+    assert.ok(
+      SIMULATED_COMPANY.bitemporalFacts.some(
+        (f) => f.factKey === "org.PricePolicy:enterprise-seat-rate:monthlyRateUsd" && f.validTo !== null,
+      ),
+    );
+    assert.ok(
+      SIMULATED_COMPANY.bitemporalFacts.some(
+        (f) => f.factKey === "org.PricePolicy:enterprise-seat-rate:monthlyRateUsd" && f.validTo === null,
+      ),
+    );
     assert.ok(simEn.knowledgeConflicts.length >= 1);
-    assert.ok(SIMULATED_COMPANY.replayCases.some((c) => typeof c.caseTimestamp === "string" && Number.isFinite(Date.parse(c.caseTimestamp))));
+    assert.ok(
+      SIMULATED_COMPANY.replayCases.some(
+        (c) => typeof c.caseTimestamp === "string" && Number.isFinite(Date.parse(c.caseTimestamp)),
+      ),
+    );
 
     // 2) N.6 Pending changes persist knownAt on record and audit entry.
     await database.pendingChanges.savePendingChange({
@@ -715,11 +873,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(loadedPending?.knownAt, currentNow);
 
     // 3) M.4 Sandbox replay port (BITEMPORAL_KNOWLEDGE_PORT) honors knownAt cutoff (no future fact leakage!).
-    const knownBeforeCorrection = await call<FactsListResult>("knowledge.facts.list", {
-      factKey: budgetFactKey,
-      asOf: Date.UTC(2026, 10, 4, 12, 0, 0),
-      knownAt: Date.UTC(2026, 10, 4, 12, 0, 0),
-    }, ada);
+    const knownBeforeCorrection = await call<FactsListResult>(
+      "knowledge.facts.list",
+      {
+        factKey: budgetFactKey,
+        asOf: Date.UTC(2026, 10, 4, 12, 0, 0),
+        knownAt: Date.UTC(2026, 10, 4, 12, 0, 0),
+      },
+      ada,
+    );
     assert.equal(knownBeforeCorrection.facts[0]?.value, "$120,000");
 
     void server;
@@ -774,99 +936,155 @@ for (const engine of ["sqlite", "postgres"] as const) {
     };
 
     // --- Finding #1: Guest blocked, read-only viewer blocked, cross-principal tagging blocked, unreadable fact sabotage/exfil blocked ---
-    const adaSecret = await call<{ id: string }>("office.document.create", { kind: "doc", name: "AdaConfidential", text: "Ada secret valuation $999M" });
-    const sharedViewOnly = await call<{ id: string }>("office.document.create", { kind: "doc", name: "ViewOnlyDoc", text: "Public note" });
+    const adaSecret = await call<{ id: string }>("office.document.create", {
+      kind: "doc",
+      name: "AdaConfidential",
+      text: "Ada secret valuation $999M",
+    });
+    const sharedViewOnly = await call<{ id: string }>("office.document.create", {
+      kind: "doc",
+      name: "ViewOnlyDoc",
+      text: "Public note",
+    });
     await call("drive.access.grant", { id: sharedViewOnly.id, subject: { kind: "user", id: "bob" }, role: "viewer" });
-    await call("drive.access.grant", { id: sharedViewOnly.id, subject: { kind: "user", id: "guest1" }, role: "viewer" });
-    const bobOwned = await call<{ id: string }>("office.document.create", { kind: "doc", name: "BobOwned", text: "Bob own file" }, bob);
+    await call("drive.access.grant", {
+      id: sharedViewOnly.id,
+      subject: { kind: "user", id: "guest1" },
+      role: "viewer",
+    });
+    const bobOwned = await call<{ id: string }>(
+      "office.document.create",
+      { kind: "doc", name: "BobOwned", text: "Bob own file" },
+      bob,
+    );
 
     // Guest cannot record facts even on a readable doc.
-    const guestRecord = await capability("knowledge.fact.record", {
-      subject: { type: "Topic", id: "t-guest" },
-      predicate: "note",
-      value: "guest value",
-      source: { workspace: "default", type: "drive.file", id: sharedViewOnly.id },
-    }, guest);
+    const guestRecord = await capability(
+      "knowledge.fact.record",
+      {
+        subject: { type: "Topic", id: "t-guest" },
+        predicate: "note",
+        value: "guest value",
+        source: { workspace: "default", type: "drive.file", id: sharedViewOnly.id },
+      },
+      guest,
+    );
     assert.equal(guestRecord.status, 403);
 
     // Read-only viewer Bob cannot record facts backed by a doc he cannot edit.
-    const viewerRecord = await capability("knowledge.fact.record", {
-      subject: { type: "Topic", id: "t-viewer" },
-      predicate: "note",
-      value: "viewer value",
-      source: { workspace: "default", type: "drive.file", id: sharedViewOnly.id },
-    }, bob);
+    const viewerRecord = await capability(
+      "knowledge.fact.record",
+      {
+        subject: { type: "Topic", id: "t-viewer" },
+        predicate: "note",
+        value: "viewer value",
+        source: { workspace: "default", type: "drive.file", id: sharedViewOnly.id },
+      },
+      bob,
+    );
     assert.equal(viewerRecord.status, 403);
 
     // Editor Bob cannot tag another user via principalId, subject.principal, or object.principal.
-    const spoofPrincipal = await capability("knowledge.fact.record", {
-      subject: { type: "Topic", id: "t-bob" },
-      predicate: "note",
-      value: "spoofed",
-      principalId: "ada",
-      source: { workspace: "default", type: "drive.file", id: bobOwned.id },
-    }, bob);
+    const spoofPrincipal = await capability(
+      "knowledge.fact.record",
+      {
+        subject: { type: "Topic", id: "t-bob" },
+        predicate: "note",
+        value: "spoofed",
+        principalId: "ada",
+        source: { workspace: "default", type: "drive.file", id: bobOwned.id },
+      },
+      bob,
+    );
     assert.equal(spoofPrincipal.status, 403);
-    const spoofSubjectPrincipal = await capability("knowledge.fact.record", {
-      subject: { type: "Person", principal: "ada" },
-      predicate: "note",
-      value: "spoofed-subject",
-      source: { workspace: "default", type: "drive.file", id: bobOwned.id },
-    }, bob);
+    const spoofSubjectPrincipal = await capability(
+      "knowledge.fact.record",
+      {
+        subject: { type: "Person", principal: "ada" },
+        predicate: "note",
+        value: "spoofed-subject",
+        source: { workspace: "default", type: "drive.file", id: bobOwned.id },
+      },
+      bob,
+    );
     assert.equal(spoofSubjectPrincipal.status, 403);
-    const spoofObjectPrincipal = await capability("knowledge.fact.record", {
-      subject: { type: "Topic", id: "t-bob-obj" },
-      predicate: "assignedTo",
-      object: { type: "Person", principal: "ada" },
-      source: { workspace: "default", type: "drive.file", id: bobOwned.id },
-    }, bob);
+    const spoofObjectPrincipal = await capability(
+      "knowledge.fact.record",
+      {
+        subject: { type: "Topic", id: "t-bob-obj" },
+        predicate: "assignedTo",
+        object: { type: "Person", principal: "ada" },
+        source: { workspace: "default", type: "drive.file", id: bobOwned.id },
+      },
+      bob,
+    );
     assert.equal(spoofObjectPrincipal.status, 403);
 
     // Ada records a confidential fact backed by adaSecret.
     const secretKey = "Project:topsecret:dealPrice";
-    const adaSecretFact = await call<{ fact: BitemporalFact }>("knowledge.fact.record", {
-      factKey: secretKey,
-      subject: { type: "Project", id: "proj-topsecret", name: "TopSecret" },
-      predicate: "dealPrice",
-      value: "$999M_CONFIDENTIAL",
-      source: { workspace: "default", type: "drive.file", id: adaSecret.id },
-      validFrom: "2026-09-01",
-      mode: "assert",
-    }, ada);
+    const adaSecretFact = await call<{ fact: BitemporalFact }>(
+      "knowledge.fact.record",
+      {
+        factKey: secretKey,
+        subject: { type: "Project", id: "proj-topsecret", name: "TopSecret" },
+        predicate: "dealPrice",
+        value: "$999M_CONFIDENTIAL",
+        source: { workspace: "default", type: "drive.file", id: adaSecret.id },
+        validFrom: "2026-09-01",
+        mode: "assert",
+      },
+      ada,
+    );
 
     // Bob CANNOT retract Ada's unreadable confidential fact using Bob's own doc!
-    const bobRetract = await capability("knowledge.fact.record", {
-      factKey: secretKey,
-      subject: { type: "Project", id: "proj-topsecret" },
-      predicate: "dealPrice",
-      source: { workspace: "default", type: "drive.file", id: bobOwned.id },
-      mode: "retract",
-    }, bob);
+    const bobRetract = await capability(
+      "knowledge.fact.record",
+      {
+        factKey: secretKey,
+        subject: { type: "Project", id: "proj-topsecret" },
+        predicate: "dealPrice",
+        source: { workspace: "default", type: "drive.file", id: bobOwned.id },
+        mode: "retract",
+      },
+      bob,
+    );
     assert.equal(bobRetract.status, 404);
 
     // Bob CANNOT correct Ada's unreadable confidential fact by factId or factKey!
-    const bobCorrectById = await capability("knowledge.fact.record", {
-      factKey: secretKey,
-      subject: { type: "Project", id: "proj-topsecret" },
-      predicate: "dealPrice",
-      value: "sabotaged",
-      supersedesFactId: adaSecretFact.fact.id,
-      source: { workspace: "default", type: "drive.file", id: bobOwned.id },
-      mode: "correct",
-    }, bob);
+    const bobCorrectById = await capability(
+      "knowledge.fact.record",
+      {
+        factKey: secretKey,
+        subject: { type: "Project", id: "proj-topsecret" },
+        predicate: "dealPrice",
+        value: "sabotaged",
+        supersedesFactId: adaSecretFact.fact.id,
+        source: { workspace: "default", type: "drive.file", id: bobOwned.id },
+        mode: "correct",
+      },
+      bob,
+    );
     assert.equal(bobCorrectById.status, 404);
 
     // Bob asserting a conflicting value on secretKey must NOT receive `conflict` or `inConflict: true` (anti-oracle)!
-    const bobAssert = await call<{ fact: BitemporalFact; conflict?: KnowledgeConflict }>("knowledge.fact.record", {
-      factKey: secretKey,
-      subject: { type: "Project", id: "proj-topsecret" },
-      predicate: "dealPrice",
-      value: "$10M_GUESS",
-      source: { workspace: "default", type: "drive.file", id: bobOwned.id },
-      validFrom: "2026-09-15",
-      mode: "assert",
-    }, bob);
-    assert.equal(bobAssert.conflict, undefined, "Caller who cannot read competing confidential source must NOT see conflict");
+    const bobAssert = await call<{ fact: BitemporalFact; conflict?: KnowledgeConflict }>(
+      "knowledge.fact.record",
+      {
+        factKey: secretKey,
+        subject: { type: "Project", id: "proj-topsecret" },
+        predicate: "dealPrice",
+        value: "$10M_GUESS",
+        source: { workspace: "default", type: "drive.file", id: bobOwned.id },
+        validFrom: "2026-09-15",
+        mode: "assert",
+      },
+      bob,
+    );
+    assert.equal(
+      bobAssert.conflict,
+      undefined,
+      "Caller who cannot read competing confidential source must NOT see conflict",
+    );
     assert.equal(bobAssert.fact.inConflict, false, "Single-fact conflict oracle must be masked");
     assert.equal(bobAssert.fact.conflictGroupId, undefined);
 
@@ -880,17 +1098,44 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // --- Finding #2 + Round 2: Admin without source access sees ZERO hidden conflicts & ZERO leaked attention notifications ---
     // Hedy (admin) has NO read access to adaSecret or bobOwned -> sees ZERO conflicts in queue AND ZERO notifications/values!
     const hedyConflicts = await call<ConflictListResult>("knowledge.conflict.list", { status: "open" }, hedy);
-    assert.equal(hedyConflicts.conflicts.some((c) => c.factKey === secretKey), false);
-    const hedyAttention = await call<{ items: Record<string, unknown>[] }>("notifications.attention.list", { status: "all" }, hedy);
-    assert.equal(hedyAttention.items.some((item) => item.kind === "knowledge.conflict"), false, "Admin without source access must not receive conflict attention notifications");
-    assert.equal(JSON.stringify(hedyAttention).includes("$999M_CONFIDENTIAL"), false, "Confidential fact value must NEVER leak into attention notifications");
-    assert.equal(JSON.stringify(hedyAttention).includes("$10M_GUESS"), false, "Confidential fact value must NEVER leak into attention notifications");
+    assert.equal(
+      hedyConflicts.conflicts.some((c) => c.factKey === secretKey),
+      false,
+    );
+    const hedyAttention = await call<{ items: Record<string, unknown>[] }>(
+      "notifications.attention.list",
+      { status: "all" },
+      hedy,
+    );
+    assert.equal(
+      hedyAttention.items.some((item) => item.kind === "knowledge.conflict"),
+      false,
+      "Admin without source access must not receive conflict attention notifications",
+    );
+    assert.equal(
+      JSON.stringify(hedyAttention).includes("$999M_CONFIDENTIAL"),
+      false,
+      "Confidential fact value must NEVER leak into attention notifications",
+    );
+    assert.equal(
+      JSON.stringify(hedyAttention).includes("$10M_GUESS"),
+      false,
+      "Confidential fact value must NEVER leak into attention notifications",
+    );
 
     // Ada (who has NO read access to bobOwned yet) and Bob (who has NO read access to adaSecret) also receive ZERO leaked conflict notifications!
-    const adaAttentionBeforeShare = await call<{ items: Record<string, unknown>[] }>("notifications.attention.list", { status: "all" }, ada);
+    const adaAttentionBeforeShare = await call<{ items: Record<string, unknown>[] }>(
+      "notifications.attention.list",
+      { status: "all" },
+      ada,
+    );
     assert.equal(JSON.stringify(adaAttentionBeforeShare).includes("$10M_GUESS"), false);
     assert.equal(JSON.stringify(adaAttentionBeforeShare).includes(secretKey), false);
-    const bobAttention = await call<{ items: Record<string, unknown>[] }>("notifications.attention.list", { status: "all" }, bob);
+    const bobAttention = await call<{ items: Record<string, unknown>[] }>(
+      "notifications.attention.list",
+      { status: "all" },
+      bob,
+    );
     assert.equal(JSON.stringify(bobAttention).includes("$999M_CONFIDENTIAL"), false);
     assert.equal(JSON.stringify(bobAttention).includes(secretKey), false);
 
@@ -901,30 +1146,53 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.ok(secretConflict, "Ada who can read both sources sees the open conflict");
 
     // Hedy (admin without read access to sources) is forbidden from resolving — even with a bogus winningFactId (no 400 oracle)!
-    const hedyResolve = await capability("knowledge.conflict.resolve", { id: secretConflict.id, winningFactId: adaSecretFact.fact.id }, hedy);
+    const hedyResolve = await capability(
+      "knowledge.conflict.resolve",
+      { id: secretConflict.id, winningFactId: adaSecretFact.fact.id },
+      hedy,
+    );
     assert.equal(hedyResolve.status, 403);
-    const hedyResolveBogus = await capability("knowledge.conflict.resolve", { id: secretConflict.id, winningFactId: "not-a-member-fact-id" }, hedy);
+    const hedyResolveBogus = await capability(
+      "knowledge.conflict.resolve",
+      { id: secretConflict.id, winningFactId: "not-a-member-fact-id" },
+      hedy,
+    );
     assert.equal(hedyResolveBogus.status, 403);
 
     // Delegated app WITHOUT administer permission cannot resolve!
-    const delegatedResolve = await capability("knowledge.conflict.resolve", { id: secretConflict.id, winningFactId: adaSecretFact.fact.id }, adaNonAdminApp);
+    const delegatedResolve = await capability(
+      "knowledge.conflict.resolve",
+      { id: secretConflict.id, winningFactId: adaSecretFact.fact.id },
+      adaNonAdminApp,
+    );
     assert.equal(delegatedResolve.status, 403);
 
     // Same-source update eliminating disagreement auto-resolves open conflict (Finding #11)!
-    await call("knowledge.fact.record", {
-      factKey: secretKey,
-      subject: { type: "Project", id: "proj-topsecret" },
-      predicate: "dealPrice",
-      value: "$999M_CONFIDENTIAL",
-      source: { workspace: "default", type: "drive.file", id: bobOwned.id },
-      validFrom: "2026-09-15",
-      mode: "assert",
-    }, bob);
+    await call(
+      "knowledge.fact.record",
+      {
+        factKey: secretKey,
+        subject: { type: "Project", id: "proj-topsecret" },
+        predicate: "dealPrice",
+        value: "$999M_CONFIDENTIAL",
+        source: { workspace: "default", type: "drive.file", id: bobOwned.id },
+        validFrom: "2026-09-15",
+        mode: "assert",
+      },
+      bob,
+    );
     const afterAgree = await call<ConflictListResult>("knowledge.conflict.list", { status: "open" }, ada);
-    assert.equal(afterAgree.conflicts.some((c) => c.id === secretConflict.id), false);
+    assert.equal(
+      afterAgree.conflicts.some((c) => c.id === secretConflict.id),
+      false,
+    );
 
     // Even after the conflict is resolved, Hedy (without source read access) still receives 403 (no 409 state oracle)!
-    const hedyResolveAfterClosed = await capability("knowledge.conflict.resolve", { id: secretConflict.id, winningFactId: adaSecretFact.fact.id }, hedy);
+    const hedyResolveAfterClosed = await capability(
+      "knowledge.conflict.resolve",
+      { id: secretConflict.id, winningFactId: adaSecretFact.fact.id },
+      hedy,
+    );
     assert.equal(hedyResolveAfterClosed.status, 403);
 
     // --- Finding #3: Uniform hiding on knowledge.fact.history({ factId }) for unreadable fact ---
@@ -933,12 +1201,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // --- Finding #5: Protected (shielded) file purges historical body passages & blocks facts ---
     const vaultFolder = await call<{ id: string }>("drive.folder.create", { name: "ShieldedVault" }, ada);
-    const vaultDoc = await call<{ id: string }>("office.document.create", {
-      kind: "doc",
-      name: "VaultDoc",
-      folder: vaultFolder.id,
-      text: "ShieldedSecretBodyToken42 is inside vault.",
-    }, ada);
+    const vaultDoc = await call<{ id: string }>(
+      "office.document.create",
+      {
+        kind: "doc",
+        name: "VaultDoc",
+        folder: vaultFolder.id,
+        text: "ShieldedSecretBodyToken42 is inside vault.",
+      },
+      ada,
+    );
     const vaultRef = { workspace: "default", type: "drive.file", id: vaultDoc.id };
     await database.files.putFileVersion("default", {
       id: `vault-v1-${vaultDoc.id}`,
@@ -952,18 +1224,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
       resource: vaultRef,
       module: "drive",
       places: [{ workspace: "default", type: "drive.file", id: vaultFolder.id }],
-      passages: [{
-        passage: {
-          id: `vault-p1-${vaultDoc.id}`,
-          resource: vaultRef,
-          anchor: { kind: "paragraph", start: 0 },
-          revision: `vault-v1-${vaultDoc.id}`,
-          language: "en",
-          updatedAt: Date.UTC(2026, 8, 1),
-          text: "ShieldedSecretBodyToken42 v1 body.",
+      passages: [
+        {
+          passage: {
+            id: `vault-p1-${vaultDoc.id}`,
+            resource: vaultRef,
+            anchor: { kind: "paragraph", start: 0 },
+            revision: `vault-v1-${vaultDoc.id}`,
+            language: "en",
+            updatedAt: Date.UTC(2026, 8, 1),
+            text: "ShieldedSecretBodyToken42 v1 body.",
+          },
+          words: ["shieldedsecretbodytoken42", "v1", "body"],
         },
-        words: ["shieldedsecretbodytoken42", "v1", "body"],
-      }],
+      ],
       documentVersion: `vault-v1-${vaultDoc.id}`,
       recordedAt: Date.UTC(2026, 8, 1),
     });
@@ -971,86 +1245,114 @@ for (const engine of ["sqlite", "postgres"] as const) {
       resource: vaultRef,
       module: "drive",
       places: [{ workspace: "default", type: "drive.file", id: vaultFolder.id }],
-      passages: [{
-        passage: {
-          id: `vault-p2-${vaultDoc.id}`,
-          resource: vaultRef,
-          anchor: { kind: "paragraph", start: 0 },
-          revision: `vault-v2-${vaultDoc.id}`,
-          language: "en",
-          updatedAt: Date.UTC(2026, 9, 1),
-          text: "ShieldedSecretBodyToken42 v2 body.",
+      passages: [
+        {
+          passage: {
+            id: `vault-p2-${vaultDoc.id}`,
+            resource: vaultRef,
+            anchor: { kind: "paragraph", start: 0 },
+            revision: `vault-v2-${vaultDoc.id}`,
+            language: "en",
+            updatedAt: Date.UTC(2026, 9, 1),
+            text: "ShieldedSecretBodyToken42 v2 body.",
+          },
+          words: ["shieldedsecretbodytoken42", "v2", "body"],
         },
-        words: ["shieldedsecretbodytoken42", "v2", "body"],
-      }],
+      ],
       documentVersion: `vault-v2-${vaultDoc.id}`,
       recordedAt: Date.UTC(2026, 9, 1),
     });
     const vaultFactKey = "Document:vault:secret";
-    await call("knowledge.fact.record", {
-      factKey: vaultFactKey,
-      subject: { type: "Document", id: vaultDoc.id },
-      predicate: "secret",
-      value: "VAULT_BODY_FACT",
-      source: vaultRef,
-      validFrom: "2026-09-01",
-    }, ada);
+    await call(
+      "knowledge.fact.record",
+      {
+        factKey: vaultFactKey,
+        subject: { type: "Document", id: vaultDoc.id },
+        predicate: "secret",
+        value: "VAULT_BODY_FACT",
+        source: vaultRef,
+        validFrom: "2026-09-01",
+      },
+      ada,
+    );
     assert.equal((await call<FactsListResult>("knowledge.facts.list", { factKey: vaultFactKey }, ada)).facts.length, 1);
 
     // Protect the folder -> worker re-indexes vaultDoc as `:protected`, purging historical body versions & blocking body facts!
-    await call("authorization.protection.set", {
-      resource: { type: "drive.file", id: vaultFolder.id },
-      reverifyHours: 1,
-      approvers: "administrators",
-    }, ada);
+    await call(
+      "authorization.protection.set",
+      {
+        resource: { type: "drive.file", id: vaultFolder.id },
+        reverifyHours: 1,
+        approvers: "administrators",
+      },
+      ada,
+    );
     const waitShielded = Date.now() + 20_000;
-    while ((await database.knowledge.listPassageVersions?.("default", vaultRef) ?? []).length > 0) {
+    while (((await database.knowledge.listPassageVersions?.("default", vaultRef)) ?? []).length > 0) {
       assert.ok(Date.now() < waitShielded, "Timed out waiting for protected file historical versions to purge");
       await wait(75);
     }
-    const histAfterProtect = await call<KnowledgeSearchPage>("knowledge.search", { query: "ShieldedSecretBodyToken42", asOf: "2026-09-15" }, ada);
+    const histAfterProtect = await call<KnowledgeSearchPage>(
+      "knowledge.search",
+      { query: "ShieldedSecretBodyToken42", asOf: "2026-09-15" },
+      ada,
+    );
     assert.equal(histAfterProtect.passages.length, 0);
     const factsAfterProtect = await call<FactsListResult>("knowledge.facts.list", { factKey: vaultFactKey }, ada);
     assert.equal(factsAfterProtect.facts.length, 0);
-    const recordOnProtected = await capability("knowledge.fact.record", {
-      factKey: vaultFactKey,
-      subject: { type: "Document", id: vaultDoc.id },
-      predicate: "secret",
-      value: "blocked",
-      source: vaultRef,
-    }, ada);
+    const recordOnProtected = await capability(
+      "knowledge.fact.record",
+      {
+        factKey: vaultFactKey,
+        subject: { type: "Document", id: vaultDoc.id },
+        predicate: "secret",
+        value: "blocked",
+        source: vaultRef,
+      },
+      ada,
+    );
     assert.equal(recordOnProtected.status, 403);
 
     // --- Finding #6: Member self-erasure via HTTP + complete erasure (raw subject_id, passage_versions.people, resolved_by) ---
-    const daveDoc = await call<{ id: string }>("office.document.create", { kind: "doc", name: "DaveSelfDoc", text: "Dave notes" }, dave);
+    const daveDoc = await call<{ id: string }>(
+      "office.document.create",
+      { kind: "doc", name: "DaveSelfDoc", text: "Dave notes" },
+      dave,
+    );
     const daveRef = { workspace: "default", type: "drive.file", id: daveDoc.id };
     const daveSelfKey = "Person:dave:selfFact";
-    await call("knowledge.fact.record", {
-      factKey: daveSelfKey,
-      subject: { type: "Person", id: "dave", name: "Dave" }, // raw userId as subject_id!
-      predicate: "selfFact",
-      value: "DAVE_PRIVATE_INFO",
-      source: daveRef,
-      validFrom: "2026-09-01",
-    }, dave);
+    await call(
+      "knowledge.fact.record",
+      {
+        factKey: daveSelfKey,
+        subject: { type: "Person", id: "dave", name: "Dave" }, // raw userId as subject_id!
+        predicate: "selfFact",
+        value: "DAVE_PRIVATE_INFO",
+        source: daveRef,
+        validFrom: "2026-09-01",
+      },
+      dave,
+    );
     // Archive a historical passage attributing `people: ["dave"]`.
     await replaceCommitted(daveRef, {
       resource: daveRef,
       module: "drive",
       places: [],
-      passages: [{
-        passage: {
-          id: `dave-v1-${daveDoc.id}`,
-          resource: daveRef,
-          anchor: { kind: "paragraph", start: 0 },
-          revision: "dv1",
-          language: "en",
-          updatedAt: Date.UTC(2026, 8, 1),
-          text: "DaveAttributedPassageV1",
-          people: ["dave"],
+      passages: [
+        {
+          passage: {
+            id: `dave-v1-${daveDoc.id}`,
+            resource: daveRef,
+            anchor: { kind: "paragraph", start: 0 },
+            revision: "dv1",
+            language: "en",
+            updatedAt: Date.UTC(2026, 8, 1),
+            text: "DaveAttributedPassageV1",
+            people: ["dave"],
+          },
+          words: ["daveattributedpassagev1"],
         },
-        words: ["daveattributedpassagev1"],
-      }],
+      ],
       documentVersion: "dv1",
       recordedAt: Date.UTC(2026, 8, 1),
     });
@@ -1058,23 +1360,28 @@ for (const engine of ["sqlite", "postgres"] as const) {
       resource: daveRef,
       module: "drive",
       places: [],
-      passages: [{
-        passage: {
-          id: `dave-v2-${daveDoc.id}`,
-          resource: daveRef,
-          anchor: { kind: "paragraph", start: 0 },
-          revision: "dv2",
-          language: "en",
-          updatedAt: Date.UTC(2026, 9, 1),
-          text: "NeutralPassageV2",
+      passages: [
+        {
+          passage: {
+            id: `dave-v2-${daveDoc.id}`,
+            resource: daveRef,
+            anchor: { kind: "paragraph", start: 0 },
+            revision: "dv2",
+            language: "en",
+            updatedAt: Date.UTC(2026, 9, 1),
+            text: "NeutralPassageV2",
+          },
+          words: ["neutralpassagev2"],
         },
-        words: ["neutralpassagev2"],
-      }],
+      ],
       documentVersion: "dv2",
       recordedAt: Date.UTC(2026, 9, 1),
     });
-    const daveVersionsBefore = await database.knowledge.listPassageVersions?.("default", daveRef) ?? [];
-    assert.equal(daveVersionsBefore.some((v) => v.passage.people?.includes("dave")), true);
+    const daveVersionsBefore = (await database.knowledge.listPassageVersions?.("default", daveRef)) ?? [];
+    assert.equal(
+      daveVersionsBefore.some((v) => v.passage.people?.includes("dave")),
+      true,
+    );
 
     // Dave CANNOT erase Ada, and Guest/NonAdmin delegated app CANNOT erase!
     assert.equal((await capability("knowledge.person.erase", { userId: "ada" }, dave)).status, 403);
@@ -1084,55 +1391,94 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Regular member Dave CAN directly erase his OWN knowledge history via HTTP!
     const selfErased = await call<{ factsDeleted: number }>("knowledge.person.erase", { reason: "Self erasure" }, dave);
     assert.ok(selfErased.factsDeleted >= 1);
-    assert.deepEqual((await call<FactHistoryResult>("knowledge.fact.history", { factKey: daveSelfKey }, dave)).versions, []);
-    const daveVersionsAfter = await database.knowledge.listPassageVersions?.("default", daveRef) ?? [];
-    assert.equal(daveVersionsAfter.some((v) => v.passage.people?.includes("dave")), false, "Historical passage versions attributing dave must be erased");
+    assert.deepEqual(
+      (await call<FactHistoryResult>("knowledge.fact.history", { factKey: daveSelfKey }, dave)).versions,
+      [],
+    );
+    const daveVersionsAfter = (await database.knowledge.listPassageVersions?.("default", daveRef)) ?? [];
+    assert.equal(
+      daveVersionsAfter.some((v) => v.passage.people?.includes("dave")),
+      false,
+      "Historical passage versions attributing dave must be erased",
+    );
 
     // --- Finding #7: Backdated live passage (validFrom < knownAt < recordedAt) does NOT leak into earlier knownAt ---
-    const backdatedDoc = await call<{ id: string }>("office.document.create", { kind: "doc", name: "BackdatedReport", text: "BackdatedReportText" }, ada);
+    const backdatedDoc = await call<{ id: string }>(
+      "office.document.create",
+      { kind: "doc", name: "BackdatedReport", text: "BackdatedReportText" },
+      ada,
+    );
     const backdatedRef = { workspace: "default", type: "drive.file", id: backdatedDoc.id };
     await replaceCommitted(backdatedRef, {
       resource: backdatedRef,
       module: "drive",
       places: [],
-      passages: [{
-        passage: {
-          id: `bd-p1-${backdatedDoc.id}`,
-          resource: backdatedRef,
-          anchor: { kind: "paragraph", start: 0 },
-          revision: "bd-v1",
-          language: "en",
-          updatedAt: Date.UTC(2026, 8, 1), // validFrom = Sep 1
-          text: "BackdatedUniqueToken777",
+      passages: [
+        {
+          passage: {
+            id: `bd-p1-${backdatedDoc.id}`,
+            resource: backdatedRef,
+            anchor: { kind: "paragraph", start: 0 },
+            revision: "bd-v1",
+            language: "en",
+            updatedAt: Date.UTC(2026, 8, 1), // validFrom = Sep 1
+            text: "BackdatedUniqueToken777",
+          },
+          words: ["backdateduniquetoken777"],
         },
-        words: ["backdateduniquetoken777"],
-      }],
+      ],
       documentVersion: "bd-v1",
       updatedAt: Date.UTC(2026, 8, 1),
       recordedAt: Date.UTC(2026, 9, 20), // indexed/recorded Oct 20!
     });
-    const replayBeforeRecorded = await call<KnowledgeSearchPage>("knowledge.search", {
-      query: "BackdatedUniqueToken777",
-      asOf: "2026-09-15",
-      knownAt: "2026-10-01",
-    }, ada);
-    assert.equal(replayBeforeRecorded.passages.length, 0, "Backdated document recorded Oct 20 must not appear in Oct 1 knownAt query");
+    const replayBeforeRecorded = await call<KnowledgeSearchPage>(
+      "knowledge.search",
+      {
+        query: "BackdatedUniqueToken777",
+        asOf: "2026-09-15",
+        knownAt: "2026-10-01",
+      },
+      ada,
+    );
+    assert.equal(
+      replayBeforeRecorded.passages.length,
+      0,
+      "Backdated document recorded Oct 20 must not appear in Oct 1 knownAt query",
+    );
 
     // --- Finding #12: Ontology ownerId validation rejects relation ownerId and guest/non-existent ownerId ---
-    const badRelationOwner = await capability("knowledge.ontology.change", {
-      action: "draft",
-      expectedWorkspace: "default",
-      expectedRevision: 0,
-      mappings: [{ id: "org.relOwned", kind: "relation", source: "authorOf", description: "Bad owner on relation", ownerId: "bob" }],
-    }, ada);
+    const badRelationOwner = await capability(
+      "knowledge.ontology.change",
+      {
+        action: "draft",
+        expectedWorkspace: "default",
+        expectedRevision: 0,
+        mappings: [
+          {
+            id: "org.relOwned",
+            kind: "relation",
+            source: "authorOf",
+            description: "Bad owner on relation",
+            ownerId: "bob",
+          },
+        ],
+      },
+      ada,
+    );
     assert.equal(badRelationOwner.status, 400);
 
-    const badGuestOwner = await capability("knowledge.ontology.change", {
-      action: "draft",
-      expectedWorkspace: "default",
-      expectedRevision: 0,
-      mappings: [{ id: "org.GuestOwned", kind: "type", source: "Document", description: "Bad guest owner", ownerId: "guest1" }],
-    }, ada);
+    const badGuestOwner = await capability(
+      "knowledge.ontology.change",
+      {
+        action: "draft",
+        expectedWorkspace: "default",
+        expectedRevision: 0,
+        mappings: [
+          { id: "org.GuestOwned", kind: "type", source: "Document", description: "Bad guest owner", ownerId: "guest1" },
+        ],
+      },
+      ada,
+    );
     assert.equal(badGuestOwner.status, 400);
   });
 }
@@ -1148,7 +1494,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const seededAt = Date.UTC(2026, 7, 1, 12, 0, 0);
     const legacyResKey = JSON.stringify(["drive.file", "legacy-doc", null, null]);
     const legacyPersonEntity = JSON.stringify({ id: "ent-p1", type: "Person", principal: "u-ada" });
-    const legacyDocEntity = JSON.stringify({ id: "ent-d1", type: "Document", resource: { workspace: "default", type: "drive.file", id: "legacy-doc" } });
+    const legacyDocEntity = JSON.stringify({
+      id: "ent-d1",
+      type: "Document",
+      resource: { workspace: "default", type: "drive.file", id: "legacy-doc" },
+    });
     const legacyPassageJson = JSON.stringify({
       id: "pass-legacy-1",
       resource: { workspace: "default", type: "drive.file", id: "legacy-doc" },
@@ -1165,29 +1515,80 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const path = join(dir, "workspace.sqlite");
 
       const before = openDatabase(path, preMigrations);
-      before.prepare("INSERT OR IGNORE INTO workspaces(id, name, join_policy, created_at, created_by) VALUES(?,?,?,?,?)")
+      before
+        .prepare("INSERT OR IGNORE INTO workspaces(id, name, join_policy, created_at, created_by) VALUES(?,?,?,?,?)")
         .run("default", "My organization", "anyone", seededAt, "system");
-      before.prepare("INSERT INTO knowledge_resources(workspace_id, resource_key, generation, module, passage_revision, passage_updated_at, search_version) VALUES(?,?,?,?,?,?,?)")
+      before
+        .prepare(
+          "INSERT INTO knowledge_resources(workspace_id, resource_key, generation, module, passage_revision, passage_updated_at, search_version) VALUES(?,?,?,?,?,?,?)",
+        )
         .run("default", legacyResKey, 1, "drive", "rev-1", seededAt, 1);
-      before.prepare("INSERT INTO knowledge_entities(workspace_id, id, type, resource_key, entity) VALUES(?,?,?,?,?)")
+      before
+        .prepare("INSERT INTO knowledge_entities(workspace_id, id, type, resource_key, entity) VALUES(?,?,?,?,?)")
         .run("default", "ent-p1", "Person", null, legacyPersonEntity);
-      before.prepare("INSERT INTO knowledge_entities(workspace_id, id, type, resource_key, entity) VALUES(?,?,?,?,?)")
+      before
+        .prepare("INSERT INTO knowledge_entities(workspace_id, id, type, resource_key, entity) VALUES(?,?,?,?,?)")
         .run("default", "ent-d1", "Document", legacyResKey, legacyDocEntity);
-      before.prepare("INSERT INTO knowledge_relations(workspace_id, id, type, from_id, to_id) VALUES(?,?,?,?,?)")
+      before
+        .prepare("INSERT INTO knowledge_relations(workspace_id, id, type, from_id, to_id) VALUES(?,?,?,?,?)")
         .run("default", "rel-legacy-1", "authorOf", "ent-p1", "ent-d1");
-      before.prepare("INSERT INTO knowledge_provenance(workspace_id, relation_id, resource_key, module, origin) VALUES(?,?,?,?,?)")
+      before
+        .prepare(
+          "INSERT INTO knowledge_provenance(workspace_id, relation_id, resource_key, module, origin) VALUES(?,?,?,?,?)",
+        )
         .run("default", "rel-legacy-1", legacyResKey, "drive", "module");
-      before.prepare("INSERT INTO knowledge_passages(workspace_id, id, resource_key, module, resource_type, passage, words, field) VALUES(?,?,?,?,?,?,?,?)")
-        .run("default", "pass-legacy-1", legacyResKey, "drive", "drive.file", legacyPassageJson, "legacy policy text", "body");
-      before.prepare("INSERT INTO pending_changes(workspace_id, id, owner_user_id, target_kind, target_id, target_label, summary, priority, computed_facts_json, provenance_json, requires_detail_review, require_detail_reasons_json, can_undo, status, shown_snapshot_json, fingerprint, storage_bytes, changes_requested_count, edited_before_confirm, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-        .run("default", "pc-legacy-1", "u-ada", "drive.file", "legacy-doc", "Legacy Policy", "Summary", "P1", "{}", "{}", 0, "[]", 1, "pending", "{}", "fp-legacy", 0, 0, 0, seededAt, seededAt);
+      before
+        .prepare(
+          "INSERT INTO knowledge_passages(workspace_id, id, resource_key, module, resource_type, passage, words, field) VALUES(?,?,?,?,?,?,?,?)",
+        )
+        .run(
+          "default",
+          "pass-legacy-1",
+          legacyResKey,
+          "drive",
+          "drive.file",
+          legacyPassageJson,
+          "legacy policy text",
+          "body",
+        );
+      before
+        .prepare(
+          "INSERT INTO pending_changes(workspace_id, id, owner_user_id, target_kind, target_id, target_label, summary, priority, computed_facts_json, provenance_json, requires_detail_review, require_detail_reasons_json, can_undo, status, shown_snapshot_json, fingerprint, storage_bytes, changes_requested_count, edited_before_confirm, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        )
+        .run(
+          "default",
+          "pc-legacy-1",
+          "u-ada",
+          "drive.file",
+          "legacy-doc",
+          "Legacy Policy",
+          "Summary",
+          "P1",
+          "{}",
+          "{}",
+          0,
+          "[]",
+          1,
+          "pending",
+          "{}",
+          "fp-legacy",
+          0,
+          0,
+          0,
+          seededAt,
+          seededAt,
+        );
       before.close();
 
       // Upgrade through 685, 686, 687!
       const after = openDatabase(path, allMigrations);
       t.after(() => after.close());
 
-      const prov = after.prepare("SELECT valid_from, valid_to, recorded_at, superseded_at, fact_key, in_conflict FROM knowledge_provenance WHERE workspace_id='default' AND relation_id='rel-legacy-1'").get() as Record<string, unknown>;
+      const prov = after
+        .prepare(
+          "SELECT valid_from, valid_to, recorded_at, superseded_at, fact_key, in_conflict FROM knowledge_provenance WHERE workspace_id='default' AND relation_id='rel-legacy-1'",
+        )
+        .get() as Record<string, unknown>;
       assert.ok(prov, "Pre-existing provenance row must survive upgrade");
       assert.equal(Number(prov.valid_from), seededAt);
       assert.equal(prov.valid_to, null);
@@ -1195,19 +1596,29 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(prov.superseded_at, null);
       assert.equal(Number(prov.in_conflict), 0);
 
-      const fact = after.prepare("SELECT id, valid_from, valid_to, recorded_at, superseded_at FROM knowledge_facts WHERE workspace_id='default' AND relation_id='rel-legacy-1'").get() as Record<string, unknown>;
+      const fact = after
+        .prepare(
+          "SELECT id, valid_from, valid_to, recorded_at, superseded_at FROM knowledge_facts WHERE workspace_id='default' AND relation_id='rel-legacy-1'",
+        )
+        .get() as Record<string, unknown>;
       assert.ok(fact, "Pre-existing provenance must be losslessly backfilled into knowledge_facts");
       assert.equal(Number(fact.valid_from), seededAt);
       assert.equal(fact.valid_to, null);
       assert.equal(Number(fact.recorded_at), seededAt);
       assert.equal(fact.superseded_at, null);
 
-      const passage = after.prepare("SELECT document_version, version_valid_from, version_valid_to FROM knowledge_passages WHERE workspace_id='default' AND id='pass-legacy-1'").get() as Record<string, unknown>;
+      const passage = after
+        .prepare(
+          "SELECT document_version, version_valid_from, version_valid_to FROM knowledge_passages WHERE workspace_id='default' AND id='pass-legacy-1'",
+        )
+        .get() as Record<string, unknown>;
       assert.ok(passage, "Pre-existing passage must survive upgrade");
       assert.equal(Number(passage.version_valid_from), seededAt);
       assert.equal(passage.version_valid_to, null);
 
-      const pending = after.prepare("SELECT known_at FROM pending_changes WHERE workspace_id='default' AND id='pc-legacy-1'").get() as Record<string, unknown>;
+      const pending = after
+        .prepare("SELECT known_at FROM pending_changes WHERE workspace_id='default' AND id='pc-legacy-1'")
+        .get() as Record<string, unknown>;
       assert.equal(Number(pending.known_at), seededAt);
     } else {
       const pg = await startTestPostgres();
@@ -1215,21 +1626,80 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const url = await pg.database();
 
       const before = await openPostgres(url, preMigrations);
-      await before.pool.query("INSERT INTO workspaces(id, name, join_policy, created_at, created_by) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING", ["default", "My organization", "anyone", seededAt, "system"]);
-      await before.pool.query("INSERT INTO knowledge_resources(workspace_id, resource_key, generation, module, passage_revision, passage_updated_at, search_version) VALUES($1,$2,$3,$4,$5,$6,$7)", ["default", legacyResKey, 1, "drive", "rev-1", seededAt, 1]);
-      await before.pool.query("INSERT INTO knowledge_entities(workspace_id, id, type, resource_key, entity) VALUES($1,$2,$3,$4,$5)", ["default", "ent-p1", "Person", null, legacyPersonEntity]);
-      await before.pool.query("INSERT INTO knowledge_entities(workspace_id, id, type, resource_key, entity) VALUES($1,$2,$3,$4,$5)", ["default", "ent-d1", "Document", legacyResKey, legacyDocEntity]);
-      await before.pool.query("INSERT INTO knowledge_relations(workspace_id, id, type, from_id, to_id) VALUES($1,$2,$3,$4,$5)", ["default", "rel-legacy-1", "authorOf", "ent-p1", "ent-d1"]);
-      await before.pool.query("INSERT INTO knowledge_provenance(workspace_id, relation_id, resource_key, module, origin) VALUES($1,$2,$3,$4,$5)", ["default", "rel-legacy-1", legacyResKey, "drive", "module"]);
-      await before.pool.query("INSERT INTO knowledge_passages(workspace_id, id, resource_key, module, resource_type, passage, words, field) VALUES($1,$2,$3,$4,$5,$6,$7,$8)", ["default", "pass-legacy-1", legacyResKey, "drive", "drive.file", legacyPassageJson, "legacy policy text", "body"]);
-      await before.pool.query("INSERT INTO pending_changes(workspace_id, id, owner_user_id, target_kind, target_id, target_label, summary, priority, computed_facts_json, provenance_json, requires_detail_review, require_detail_reasons_json, can_undo, status, shown_snapshot_json, fingerprint, storage_bytes, changes_requested_count, edited_before_confirm, created_at, updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)", ["default", "pc-legacy-1", "u-ada", "drive.file", "legacy-doc", "Legacy Policy", "Summary", "P1", "{}", "{}", 0, "[]", 1, "pending", "{}", "fp-legacy", 0, 0, 0, seededAt, seededAt]);
+      await before.pool.query(
+        "INSERT INTO workspaces(id, name, join_policy, created_at, created_by) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING",
+        ["default", "My organization", "anyone", seededAt, "system"],
+      );
+      await before.pool.query(
+        "INSERT INTO knowledge_resources(workspace_id, resource_key, generation, module, passage_revision, passage_updated_at, search_version) VALUES($1,$2,$3,$4,$5,$6,$7)",
+        ["default", legacyResKey, 1, "drive", "rev-1", seededAt, 1],
+      );
+      await before.pool.query(
+        "INSERT INTO knowledge_entities(workspace_id, id, type, resource_key, entity) VALUES($1,$2,$3,$4,$5)",
+        ["default", "ent-p1", "Person", null, legacyPersonEntity],
+      );
+      await before.pool.query(
+        "INSERT INTO knowledge_entities(workspace_id, id, type, resource_key, entity) VALUES($1,$2,$3,$4,$5)",
+        ["default", "ent-d1", "Document", legacyResKey, legacyDocEntity],
+      );
+      await before.pool.query(
+        "INSERT INTO knowledge_relations(workspace_id, id, type, from_id, to_id) VALUES($1,$2,$3,$4,$5)",
+        ["default", "rel-legacy-1", "authorOf", "ent-p1", "ent-d1"],
+      );
+      await before.pool.query(
+        "INSERT INTO knowledge_provenance(workspace_id, relation_id, resource_key, module, origin) VALUES($1,$2,$3,$4,$5)",
+        ["default", "rel-legacy-1", legacyResKey, "drive", "module"],
+      );
+      await before.pool.query(
+        "INSERT INTO knowledge_passages(workspace_id, id, resource_key, module, resource_type, passage, words, field) VALUES($1,$2,$3,$4,$5,$6,$7,$8)",
+        [
+          "default",
+          "pass-legacy-1",
+          legacyResKey,
+          "drive",
+          "drive.file",
+          legacyPassageJson,
+          "legacy policy text",
+          "body",
+        ],
+      );
+      await before.pool.query(
+        "INSERT INTO pending_changes(workspace_id, id, owner_user_id, target_kind, target_id, target_label, summary, priority, computed_facts_json, provenance_json, requires_detail_review, require_detail_reasons_json, can_undo, status, shown_snapshot_json, fingerprint, storage_bytes, changes_requested_count, edited_before_confirm, created_at, updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)",
+        [
+          "default",
+          "pc-legacy-1",
+          "u-ada",
+          "drive.file",
+          "legacy-doc",
+          "Legacy Policy",
+          "Summary",
+          "P1",
+          "{}",
+          "{}",
+          0,
+          "[]",
+          1,
+          "pending",
+          "{}",
+          "fp-legacy",
+          0,
+          0,
+          0,
+          seededAt,
+          seededAt,
+        ],
+      );
       await before.close();
 
       // Upgrade through 685, 686, 687!
       const after = await openPostgres(url, allMigrations);
       t.after(() => after.close());
 
-      const prov = (await after.pool.query("SELECT valid_from, valid_to, recorded_at, superseded_at, fact_key, in_conflict FROM knowledge_provenance WHERE workspace_id='default' AND relation_id='rel-legacy-1'")).rows[0];
+      const prov = (
+        await after.pool.query(
+          "SELECT valid_from, valid_to, recorded_at, superseded_at, fact_key, in_conflict FROM knowledge_provenance WHERE workspace_id='default' AND relation_id='rel-legacy-1'",
+        )
+      ).rows[0];
       assert.ok(prov, "Pre-existing provenance row must survive upgrade on PostgreSQL");
       assert.equal(Number(prov.valid_from), seededAt);
       assert.equal(prov.valid_to, null);
@@ -1237,19 +1707,29 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(prov.superseded_at, null);
       assert.equal(Number(prov.in_conflict), 0);
 
-      const fact = (await after.pool.query("SELECT id, valid_from, valid_to, recorded_at, superseded_at FROM knowledge_facts WHERE workspace_id='default' AND relation_id='rel-legacy-1'")).rows[0];
+      const fact = (
+        await after.pool.query(
+          "SELECT id, valid_from, valid_to, recorded_at, superseded_at FROM knowledge_facts WHERE workspace_id='default' AND relation_id='rel-legacy-1'",
+        )
+      ).rows[0];
       assert.ok(fact, "Pre-existing provenance must be losslessly backfilled into knowledge_facts on PostgreSQL");
       assert.equal(Number(fact.valid_from), seededAt);
       assert.equal(fact.valid_to, null);
       assert.equal(Number(fact.recorded_at), seededAt);
       assert.equal(fact.superseded_at, null);
 
-      const passage = (await after.pool.query("SELECT document_version, version_valid_from, version_valid_to FROM knowledge_passages WHERE workspace_id='default' AND id='pass-legacy-1'")).rows[0];
+      const passage = (
+        await after.pool.query(
+          "SELECT document_version, version_valid_from, version_valid_to FROM knowledge_passages WHERE workspace_id='default' AND id='pass-legacy-1'",
+        )
+      ).rows[0];
       assert.ok(passage, "Pre-existing passage must survive upgrade on PostgreSQL");
       assert.equal(Number(passage.version_valid_from), seededAt);
       assert.equal(passage.version_valid_to, null);
 
-      const pending = (await after.pool.query("SELECT known_at FROM pending_changes WHERE workspace_id='default' AND id='pc-legacy-1'")).rows[0];
+      const pending = (
+        await after.pool.query("SELECT known_at FROM pending_changes WHERE workspace_id='default' AND id='pc-legacy-1'")
+      ).rows[0];
       assert.equal(Number(pending.known_at), seededAt);
     }
   });

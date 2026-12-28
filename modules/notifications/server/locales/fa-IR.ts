@@ -1,6 +1,8 @@
 export default {
-  "notifications.digest.account": "{count, plural, one {# مورد اطلاعی یا جمع‌شده گردآوری شد} other {# مورد اطلاعی یا جمع‌شده گردآوری شد}}.",
-  "notifications.notice.delivery.upgrade": "ارسال پس از ارتقا متوقف شد چون فهرست اصلی گیرندگان قابل تأیید نیست. پیش از ارسال مجدد بررسی کنید چه کسانی اطلاعیه را دریافت کرده‌اند.",
+  "notifications.digest.account":
+    "{count, plural, one {# مورد اطلاعی یا جمع‌شده گردآوری شد} other {# مورد اطلاعی یا جمع‌شده گردآوری شد}}.",
+  "notifications.notice.delivery.upgrade":
+    "ارسال پس از ارتقا متوقف شد چون فهرست اصلی گیرندگان قابل تأیید نیست. پیش از ارسال مجدد بررسی کنید چه کسانی اطلاعیه را دریافت کرده‌اند.",
   "notifications.notice.delivery.audience": "فهرست گیرندگان تغییر کرد. اطلاعیه را دوباره بررسی کنید.",
   "notifications.notice.delivery.author": "نویسنده دیگر مجاز به ارسال اطلاعیه نیست.",
   "notifications.notice.delivery.cancelled": "ارسال لغو شد.",
@@ -11,8 +13,10 @@ export default {
   "notifications.call.missed": "تماس بی‌پاسخ از {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor} در حال تماس با شماست",
-  "notifications.chat.title": "{reason, select, direct {{actor} برایتان پیام فرستاد} mention {{actor} در گپ به شما اشاره کرد} thread {{actor} در رشته‌گفتگویی که دنبال می‌کنید پاسخ داد} other {{actor} پیامی منتشر کرد}}",
-  "notifications.chat.unnamed": "{reason, select, direct {پیام خصوصی جدید} mention {در گپ به شما اشاره شد} thread {پاسخ جدید در رشته‌گفتگویی که دنبال می‌کنید} other {پیام جدید در گپ}}",
+  "notifications.chat.title":
+    "{reason, select, direct {{actor} برایتان پیام فرستاد} mention {{actor} در گپ به شما اشاره کرد} thread {{actor} در رشته‌گفتگویی که دنبال می‌کنید پاسخ داد} other {{actor} پیامی منتشر کرد}}",
+  "notifications.chat.unnamed":
+    "{reason, select, direct {پیام خصوصی جدید} mention {در گپ به شما اشاره شد} thread {پاسخ جدید در رشته‌گفتگویی که دنبال می‌کنید} other {پیام جدید در گپ}}",
   "notifications.commentAdded": "{actor} برای فایلی که دنبال می‌کنید نظر گذاشت",
   "notifications.commentReply": "{actor} به نظر شما پاسخ داد",
   "notifications.delegateNeedsAccess": "همکاری را انتخاب کنید که اجازهٔ رسیدگی به این مورد را دارد.",
@@ -21,24 +25,32 @@ export default {
   "notifications.documentEdited": "{actor} فایلی را که دنبال می‌کنید ویرایش کرد",
   "notifications.fileShared": "{actor} یک فایل یا پوشه با شما به اشتراک گذاشت",
   "notifications.labelCount": "{label} ({count, number})",
-  "notifications.mail.footer": "این ایمیل طبق تنظیمات فضای کاری برایتان ارسال شده است. در بخش اعلان‌ها می‌توانید موارد دریافتی را تغییر دهید.",
+  "notifications.mail.footer":
+    "این ایمیل طبق تنظیمات فضای کاری برایتان ارسال شده است. در بخش اعلان‌ها می‌توانید موارد دریافتی را تغییر دهید.",
   "notifications.mail.open": "باز کردن: {link}",
-  "notifications.mention.hidden": "هنوز نمی‌توانید محتوایی را که در آن به شما اشاره شده باز کنید. از {actor} بخواهید آن را با شما به اشتراک بگذارد.",
-  "notifications.mention.title": "{where, select, comment {{actor} در نظری به شما اشاره کرد} message {{actor} در پیامی به شما اشاره کرد} todo {{actor} در یکی از کارها به شما اشاره کرد} other {{actor} به شما اشاره کرد}}",
+  "notifications.mention.hidden":
+    "هنوز نمی‌توانید محتوایی را که در آن به شما اشاره شده باز کنید. از {actor} بخواهید آن را با شما به اشتراک بگذارد.",
+  "notifications.mention.title":
+    "{where, select, comment {{actor} در نظری به شما اشاره کرد} message {{actor} در پیامی به شما اشاره کرد} todo {{actor} در یکی از کارها به شما اشاره کرد} other {{actor} به شما اشاره کرد}}",
   "notifications.notice.body": "{text}",
   "notifications.notice.title": "{organization}: {title}",
-  "notifications.outbound.problem.address": "نشانی فرستنده وجود ندارد. دامنه سازمان را تأیید یا نشانی فرستنده را تنظیم کنید.",
+  "notifications.outbound.problem.address":
+    "نشانی فرستنده وجود ندارد. دامنه سازمان را تأیید یا نشانی فرستنده را تنظیم کنید.",
   "notifications.outbound.problem.host": "میزبان رله SMTP تنظیم نشده است.",
   "notifications.outbound.problem.notReady": "سرور ایمیل سازمان آماده نیست.",
   "notifications.outbound.problem.off": "روش ارسال انتخاب نشده است. سرور ایمیل سازمان یا رله SMTP را انتخاب کنید.",
   "notifications.outbound.problem.password": "گذرواژه رله SMTP تنظیم نشده است.",
   "notifications.outbound.problem.tls": "بدون TLS فقط رله محلی در دسترس است. STARTTLS یا TLS را انتخاب کنید.",
-  "notifications.outbound.problem.unavailable": "هیچ برنامه‌ای سرور ایمیل اختصاصی سازمان را فراهم نمی‌کند. رله SMTP را انتخاب کنید.",
+  "notifications.outbound.problem.unavailable":
+    "هیچ برنامه‌ای سرور ایمیل اختصاصی سازمان را فراهم نمی‌کند. رله SMTP را انتخاب کنید.",
   "notifications.outbound.test.subject": "پیام آزمایشی از {organization}",
-  "notifications.outbound.test.text": "این پیام برای آزمایش ارسال ایمیل از فضای کاری {organization} است. پیام از نشانی {from} {route, select, server {از طریق سرور ایمیل خود سازمان} other {از طریق رلهٔ SMTP به نشانی {host}}} فرستاده شد.\n\nاگر این پیام را دریافت کرده‌اید، دعوت‌نامه‌ها، اعلان‌های ایمیلی و اطلاعیه‌ها نیز به همین روش می‌رسند. نیازی به کار دیگری نیست.",
+  "notifications.outbound.test.text":
+    "این پیام برای آزمایش ارسال ایمیل از فضای کاری {organization} است. پیام از نشانی {from} {route, select, server {از طریق سرور ایمیل خود سازمان} other {از طریق رلهٔ SMTP به نشانی {host}}} فرستاده شد.\n\nاگر این پیام را دریافت کرده‌اید، دعوت‌نامه‌ها، اعلان‌های ایمیلی و اطلاعیه‌ها نیز به همین روش می‌رسند. نیازی به کار دیگری نیست.",
   "notifications.request.about": "{text}",
-  "notifications.request.asked": "{kind, select, confirmation {{who} از شما خواسته عملی را تأیید کنید} access {{named, select, yes {{who} درخواست دسترسی به «{name}» را دارد} other {{who} درخواست دسترسی به یک فایل را دارد}}} grant {{who} از شما مجوز می‌خواهد} exception {{who} برای یک قانون درخواست استثنا دارد} other {{who} از شما خواسته تصمیم بگیرید}}",
-  "notifications.request.ended": "{state, select, approved {{kind, select, access {{named, select, yes {اکنون به «{name}» دسترسی دارید} other {درخواست دسترسی شما تأیید شد}}} other {درخواست شما تأیید شد}}} declined {درخواست شما رد شد} lapsed {چون کسی به‌موقع تصمیم نگرفت، درخواست شما منقضی شد} cancelled {درخواست شما پس گرفته شد} other {رسیدگی به درخواست شما پایان یافت}}",
+  "notifications.request.asked":
+    "{kind, select, confirmation {{who} از شما خواسته عملی را تأیید کنید} access {{named, select, yes {{who} درخواست دسترسی به «{name}» را دارد} other {{who} درخواست دسترسی به یک فایل را دارد}}} grant {{who} از شما مجوز می‌خواهد} exception {{who} برای یک قانون درخواست استثنا دارد} other {{who} از شما خواسته تصمیم بگیرید}}",
+  "notifications.request.ended":
+    "{state, select, approved {{kind, select, access {{named, select, yes {اکنون به «{name}» دسترسی دارید} other {درخواست دسترسی شما تأیید شد}}} other {درخواست شما تأیید شد}}} declined {درخواست شما رد شد} lapsed {چون کسی به‌موقع تصمیم نگرفت، درخواست شما منقضی شد} cancelled {درخواست شما پس گرفته شد} other {رسیدگی به درخواست شما پایان یافت}}",
   "notifications.request.reason": "دلیل: {text}",
   "notifications.someone": "شخصی",
   "notifications.test.body": "در {time} ارسال شد. اگر این اعلان را می‌بینید، دستگاه تنظیم شده است.",
@@ -49,5 +61,6 @@ export default {
   "notifications.attention.reason.delegatedWith": "شما به‌جای همکاری که حضور ندارد رسیدگی می‌کنید. {reason}",
   "notifications.attention.reason.handedOver": "{person} این را به شما واگذار کرد.",
   "notifications.attention.reason.handedOverNote": "{person} این را به شما واگذار کرد: {note}",
-  "notifications.attention.reason.escalated": "هیچ‌کس تا {minutes, plural, one {# دقیقه} other {# دقیقه}} به این مورد رسیدگی نکرد.",
+  "notifications.attention.reason.escalated":
+    "هیچ‌کس تا {minutes, plural, one {# دقیقه} other {# دقیقه}} به این مورد رسیدگی نکرد.",
 };

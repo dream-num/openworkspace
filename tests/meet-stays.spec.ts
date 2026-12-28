@@ -9,39 +9,69 @@ import { call, closeAccounts, make, PAGE, prepareAccounts, remove, signInAs, vis
  */
 
 const media = process.env.WORKSPACE_TEST_EXPECT_MEDIA === "ready";
-if (media) test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] } });
+if (media)
+  test.use({
+    launchOptions: {
+      args: [
+        "--use-fake-device-for-media-stream",
+        "--use-fake-ui-for-media-stream",
+        "--autoplay-policy=no-user-gesture-required",
+      ],
+    },
+  });
 
 /** Moves within the tab, as a link does: the page is not loaded again. */
-const go = (page: Page, route: string) => page.evaluate((hash) => { location.hash = hash; }, route);
+const go = (page: Page, route: string) =>
+  page.evaluate((hash) => {
+    location.hash = hash;
+  }, route);
 
-interface Snapshot { participants: { id: string; user: { name: string }; admission: string; hand?: unknown }[] }
+interface Snapshot {
+  participants: { id: string; user: { name: string }; admission: string; hand?: unknown }[];
+}
 /** Who is in the call now, by the server's word. */
-const inTheCall = async (page: Page, callId: string) => (await call<Snapshot>(page, "rtc.call.get", { call: callId })).participants
-  .filter((person) => person.admission === "admitted").map((person) => person.user.name).sort();
-const handOf = async (page: Page, callId: string, name: string) => Boolean((await call<Snapshot>(page, "rtc.call.get", { call: callId })).participants
-  .find((person) => person.user.name === name && person.admission === "admitted")?.hand);
+const inTheCall = async (page: Page, callId: string) =>
+  (await call<Snapshot>(page, "rtc.call.get", { call: callId })).participants
+    .filter((person) => person.admission === "admitted")
+    .map((person) => person.user.name)
+    .sort();
+const handOf = async (page: Page, callId: string, name: string) =>
+  Boolean(
+    (await call<Snapshot>(page, "rtc.call.get", { call: callId })).participants.find(
+      (person) => person.user.name === name && person.admission === "admitted",
+    )?.hand,
+  );
 /** The loudest moment of what the page plays of the others, listened to for a while; nothing played is 0 (as meet-media.spec.ts). */
-const loudest = (page: Page): Promise<number> => page.evaluate(async () => {
-  const streams = [...document.querySelectorAll("audio")].map((element) => element.srcObject).filter((stream): stream is MediaStream => stream instanceof MediaStream);
-  if (!streams.length) return 0;
-  const context = new AudioContext();
-  await Promise.race([context.resume(), new Promise((resolve) => setTimeout(resolve, 1000))]);
-  const analyser = context.createAnalyser();
-  for (const stream of streams) context.createMediaStreamSource(stream).connect(analyser);
-  const samples = new Float32Array(analyser.fftSize);
-  let peak = 0;
-  for (const until = performance.now() + 2500; performance.now() < until;) {
-    analyser.getFloatTimeDomainData(samples);
-    for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
-    await new Promise((resolve) => setTimeout(resolve, 40));
-  }
-  await context.close();
-  return peak;
-});
-const box = async (target: Locator) => { const size = (await target.boundingBox())!; return [Math.round(size.width), Math.round(size.height)]; };
-const style = (target: Locator, property: string) => target.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
+const loudest = (page: Page): Promise<number> =>
+  page.evaluate(async () => {
+    const streams = [...document.querySelectorAll("audio")]
+      .map((element) => element.srcObject)
+      .filter((stream): stream is MediaStream => stream instanceof MediaStream);
+    if (!streams.length) return 0;
+    const context = new AudioContext();
+    await Promise.race([context.resume(), new Promise((resolve) => setTimeout(resolve, 1000))]);
+    const analyser = context.createAnalyser();
+    for (const stream of streams) context.createMediaStreamSource(stream).connect(analyser);
+    const samples = new Float32Array(analyser.fftSize);
+    let peak = 0;
+    for (const until = performance.now() + 2500; performance.now() < until;) {
+      analyser.getFloatTimeDomainData(samples);
+      for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+    await context.close();
+    return peak;
+  });
+const box = async (target: Locator) => {
+  const size = (await target.boundingBox())!;
+  return [Math.round(size.width), Math.round(size.height)];
+};
+const style = (target: Locator, property: string) =>
+  target.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
 
-test("the call stays while the person opens a Doc, the docked call acts on it, and a tab is in one call at a time", async ({ browser }, info) => {
+test("the call stays while the person opens a Doc, the docked call acts on it, and a tab is in one call at a time", async ({
+  browser,
+}, info) => {
   test.setTimeout(240_000);
   const prepared = await prepareAccounts(browser, "Ada Lovelace");
   const member = prepared[1]!;
@@ -53,13 +83,17 @@ test("the call stays while the person opens a Doc, the docked call acts on it, a
   const pages = [host, member];
   const doc = await make(host, "doc", `Notes beside the call ${Date.now()}`);
   try {
-    const { meeting } = await call<{ meeting: { code: string } }>(host, "meet.meeting.create", { title: "Weekly sync" });
+    const { meeting } = await call<{ meeting: { code: string } }>(host, "meet.meeting.create", {
+      title: "Weekly sync",
+    });
     for (const page of pages) {
       await visit(page, `#/meet/${meeting.code}`);
       await page.getByRole("button", { name: "Join now" }).click();
       await expect(page.locator(".mc-controls")).toBeVisible({ timeout: 30_000 });
     }
-    const callId = (await call<{ meeting: { call?: { id: string } } }>(host, "meet.meeting.get", { code: meeting.code })).meeting.call!.id;
+    const callId = (
+      await call<{ meeting: { call?: { id: string } } }>(host, "meet.meeting.get", { code: meeting.code })
+    ).meeting.call!.id;
     await expect.poll(() => inTheCall(member, callId)).toEqual(["Ada Lovelace", "Hedy Lamarr"]);
 
     // In the call: the hand is raised, and captions are as the person left them.
@@ -127,7 +161,9 @@ test("the call stays while the person opens a Doc, the docked call acts on it, a
     // Another tab of the same browser does not join a second time.
     const second = await host.context().newPage();
     await second.goto(`${PAGE}/#/meet/${meeting.code}`);
-    await expect(second.getByRole("status").filter({ hasText: "You're in a call in another tab of this browser." })).toBeVisible({ timeout: 30_000 });
+    await expect(
+      second.getByRole("status").filter({ hasText: "You're in a call in another tab of this browser." }),
+    ).toBeVisible({ timeout: 30_000 });
     await expect(second.getByRole("button", { name: "Join now" })).toBeDisabled();
     await second.close();
 
@@ -180,7 +216,9 @@ test("a reload rejoins the meeting as before, once", async ({ browser }) => {
       await page.getByRole("button", { name: "Join now" }).click();
       await expect(page.locator(".mc-controls")).toBeVisible({ timeout: 30_000 });
     }
-    const callId = (await call<{ meeting: { call?: { id: string } } }>(host, "meet.meeting.get", { code: meeting.code })).meeting.call!.id;
+    const callId = (
+      await call<{ meeting: { call?: { id: string } } }>(host, "meet.meeting.get", { code: meeting.code })
+    ).meeting.call!.id;
     await host.reload();
     // The tab that went away said so: the reloaded one is not told it is in a call elsewhere.
     await expect(host.getByRole("button", { name: "Join now" })).toBeEnabled({ timeout: 30_000 });

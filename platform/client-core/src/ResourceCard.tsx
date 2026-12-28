@@ -1,27 +1,23 @@
-import { workspaceOrigin } from "./server";
-import { AgentEntryMark } from "./AgentEntryMark";
-import { PersonChip } from "./people/PersonCard";
 import type { ResolvedCard, ResolvedCardOk } from "@open-workspace/core/resource-links";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AgentEntryMark } from "./AgentEntryMark";
 import { appById, kindById } from "./apps";
 import { callCapability } from "./capabilities";
 import { Cover, RestrictedFileCover, useCover } from "./covers";
-import { useAssistantAvailable } from "./panels";
 import { useT } from "./i18n";
 import { Miniature, PlainMiniature } from "./Miniature";
 import type { Kind, WorkspaceFile } from "./model";
-import {
-  registerResourceCardRenderer,
-  ResourceCardBodySlot,
-  type ResourceCardSlotProps,
-} from "./resource-card-slot";
+import { useAssistantAvailable } from "./panels";
+import { PersonChip } from "./people/PersonCard";
+import { registerResourceCardRenderer, ResourceCardBodySlot, type ResourceCardSlotProps } from "./resource-card-slot";
 import { DRIVE_FILE_TYPE, DRIVE_FOLDER_TYPE, isDriveFileCardType } from "./resource-links";
+import { workspaceOrigin } from "./server";
 import { ProductIcon } from "./shell";
-import { uploadFormatLabel, uploadIcon } from "./uploads";
 import { clearSecretaryFocus, focusSecretaryComposer } from "./surface";
-import { LoadingBar } from "./ui/LoadingBar";
 import { CopyLinkButton } from "./ui/CopyLinkButton";
 import { CircleAlert, ExternalLink, File, History, Lock, Trash2 } from "./ui/icons";
+import { LoadingBar } from "./ui/LoadingBar";
+import { uploadFormatLabel, uploadIcon } from "./uploads";
 import "./resource-card.css";
 
 /*
@@ -74,24 +70,29 @@ function copyUrlOf(card: ResolvedCard, href?: string): string {
 function ResourceCardCover({ card }: { card: ResolvedCardOk }) {
   const coverSpec = card.cover;
   const unitCover = coverSpec && "unit" in coverSpec ? coverSpec : undefined;
-  const syntheticFile = useMemo<WorkspaceFile>(() => ({
-    id: card.ref.id,
-    kind: (card.kind === "smartdoc" ? "smartdoc" : card.kind) as Kind,
-    name: card.name,
-    parentId: null,
-    createdAt: card.activity.savedAt,
-    modifiedAt: card.activity.savedAt,
-    savedAt: unitCover?.savedAt ?? card.activity.savedAt,
-  }), [card.ref.id, card.kind, card.name, card.activity.savedAt, unitCover?.savedAt]);
+  const syntheticFile = useMemo<WorkspaceFile>(
+    () => ({
+      id: card.ref.id,
+      kind: (card.kind === "smartdoc" ? "smartdoc" : card.kind) as Kind,
+      name: card.name,
+      parentId: null,
+      createdAt: card.activity.savedAt,
+      modifiedAt: card.activity.savedAt,
+      savedAt: unitCover?.savedAt ?? card.activity.savedAt,
+    }),
+    [card.ref.id, card.kind, card.name, card.activity.savedAt, unitCover?.savedAt],
+  );
 
   const rendered = useCover(syntheticFile);
 
   if (!coverSpec) return null;
   if ("image" in coverSpec) {
-    return <img className="ow-rc-cover-img" src={coverSpec.image} alt={card.name} draggable={false}/>;
+    return <img className="ow-rc-cover-img" src={coverSpec.image} alt={card.name} draggable={false} />;
   }
   if (rendered) {
-    const whole = Boolean(coverSpec.whole && !(coverSpec.unit === "slide" && rendered.width > 0 && rendered.height > rendered.width * 1.15));
+    const whole = Boolean(
+      coverSpec.whole && !(coverSpec.unit === "slide" && rendered.width > 0 && rendered.height > rendered.width * 1.15),
+    );
     return (
       <img
         className={whole ? "ow-rc-cover-img whole" : "ow-rc-cover-img"}
@@ -104,14 +105,17 @@ function ResourceCardCover({ card }: { card: ResolvedCardOk }) {
   }
   if (card.kind === "upload") {
     const Icon = uploadIcon(card);
-    return <span className="ow-rc-miniature ow-rc-upload" aria-hidden="true">
-      <Icon size={40}/>{uploadFormatLabel(card)}
-    </span>;
+    return (
+      <span className="ow-rc-miniature ow-rc-upload" aria-hidden="true">
+        <Icon size={40} />
+        {uploadFormatLabel(card)}
+      </span>
+    );
   }
   return (
     <span className="ow-rc-miniature" aria-hidden="true">
       {/* A link has no content preview or template for a file thumbnail to draw. */}
-      <PlainMiniature kind={syntheticFile.kind}/>
+      <PlainMiniature kind={syntheticFile.kind} />
     </span>
   );
 }
@@ -127,12 +131,18 @@ export function opensResourceInNewTab(card: ResolvedCard) {
 }
 
 // Keep the footprint stable without asking for offscreen covers.
-export function ResourceCardThumbnail({ card, className = "ow-rc-compact-cover" }: { card: ResolvedCardOk; className?: string }) {
+export function ResourceCardThumbnail({
+  card,
+  className = "ow-rc-compact-cover",
+}: {
+  card: ResolvedCardOk;
+  className?: string;
+}) {
   const frame = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (!frame.current) return;
-    const observer = new IntersectionObserver(entries => {
+    const observer = new IntersectionObserver((entries) => {
       if (!entries.at(-1)?.isIntersecting) return;
       setVisible(true);
       observer.disconnect();
@@ -143,12 +153,31 @@ export function ResourceCardThumbnail({ card, className = "ow-rc-compact-cover" 
   const fileId = card.details?.coverFileId;
   const kind = card.kind;
   const savedAt = card.activity.savedAt;
-  return <span ref={frame} className={className} aria-hidden="true">
-    {visible && canPreviewResource(card) && (card.cover ? <ResourceCardCover card={card}/>
-      : typeof fileId === "string" && <Cover file={{ id: fileId, kind, name: card.name, parentId: null, createdAt: savedAt, modifiedAt: savedAt, savedAt }}>
-        <Miniature kind={kind}/>
-      </Cover>)}
-  </span>;
+  return (
+    <span ref={frame} className={className} aria-hidden="true">
+      {visible &&
+        canPreviewResource(card) &&
+        (card.cover ? (
+          <ResourceCardCover card={card} />
+        ) : (
+          typeof fileId === "string" && (
+            <Cover
+              file={{
+                id: fileId,
+                kind,
+                name: card.name,
+                parentId: null,
+                createdAt: savedAt,
+                modifiedAt: savedAt,
+                savedAt,
+              }}
+            >
+              <Miniature kind={kind} />
+            </Cover>
+          )
+        ))}
+    </span>
+  );
 }
 
 export function ResourceCard({
@@ -172,12 +201,12 @@ export function ResourceCard({
   if (loading) {
     return (
       <div className="ow-rc ow-rc-loading" data-testid="resource-card" data-state="loading">
-        <LoadingBar label={t("workspace.resourceCard.loading")}/>
+        <LoadingBar label={t("workspace.resourceCard.loading")} />
         <div className="ow-rc-head">
-          <span className="ow-rc-skel ow-rc-skel-icon" aria-hidden="true"/>
-          <span className="ow-rc-skel ow-rc-skel-title" aria-hidden="true"/>
+          <span className="ow-rc-skel ow-rc-skel-icon" aria-hidden="true" />
+          <span className="ow-rc-skel ow-rc-skel-title" aria-hidden="true" />
         </div>
-        {!compact && <div className="ow-rc-well ow-rc-well-empty" aria-hidden="true"/>}
+        {!compact && <div className="ow-rc-well ow-rc-well-empty" aria-hidden="true" />}
       </div>
     );
   }
@@ -185,13 +214,16 @@ export function ResourceCard({
   if (error) {
     return (
       <div className="ow-rc ow-rc-state ow-rc-error" role="alert" data-testid="resource-card" data-state="error">
-        <CircleAlert size={20} aria-hidden="true"/>
+        <CircleAlert size={20} aria-hidden="true" />
         <span className="ow-rc-state-text">{t("workspace.resourceCard.error")}</span>
         {onRetry && (
           <button
             type="button"
             className="ow-rc-state-action"
-            onClick={(event) => { event.stopPropagation(); onRetry(); }}
+            onClick={(event) => {
+              event.stopPropagation();
+              onRetry();
+            }}
           >
             {t("workspace.resourceCard.retry")}
           </button>
@@ -217,19 +249,30 @@ export function ResourceCard({
       }
     };
     return (
-      <div className="ow-rc ow-rc-restricted" role="group" aria-label={t("workspace.resourceCard.restricted")} data-testid="resource-card" data-state="restricted">
-        {!compact && isDriveFileCardType(card.ref.type) && <RestrictedFileCover/>}
+      <div
+        className="ow-rc ow-rc-restricted"
+        role="group"
+        aria-label={t("workspace.resourceCard.restricted")}
+        data-testid="resource-card"
+        data-state="restricted"
+      >
+        {!compact && isDriveFileCardType(card.ref.type) && <RestrictedFileCover />}
         <div className="ow-rc-state">
-          <Lock size={20} aria-hidden="true"/>
+          <Lock size={20} aria-hidden="true" />
           <span className="ow-rc-state-text">{t("workspace.resourceCard.restricted")}</span>
           {!compact && card.canRequestAccess && (
             <button
               type="button"
               className="ow-rc-state-action"
               disabled={requestState === "busy" || requestState === "sent"}
-              onClick={(event) => { event.stopPropagation(); void handleRequest(); }}
+              onClick={(event) => {
+                event.stopPropagation();
+                void handleRequest();
+              }}
             >
-              {requestState === "sent" ? t("workspace.resourceCard.accessRequested") : t("workspace.resourceCard.requestAccess")}
+              {requestState === "sent"
+                ? t("workspace.resourceCard.accessRequested")
+                : t("workspace.resourceCard.requestAccess")}
             </button>
           )}
         </div>
@@ -238,10 +281,18 @@ export function ResourceCard({
   }
 
   if (card.state === "trashed") {
-    const label = card.name ? t("workspace.resourceCard.trashed", { name: card.name }) : t("workspace.resourceCard.trashedUnnamed");
+    const label = card.name
+      ? t("workspace.resourceCard.trashed", { name: card.name })
+      : t("workspace.resourceCard.trashedUnnamed");
     return (
-      <div className="ow-rc ow-rc-state ow-rc-trashed" role="group" aria-label={label} data-testid="resource-card" data-state="trashed">
-        <Trash2 size={20} aria-hidden="true"/>
+      <div
+        className="ow-rc ow-rc-state ow-rc-trashed"
+        role="group"
+        aria-label={label}
+        data-testid="resource-card"
+        data-state="trashed"
+      >
+        <Trash2 size={20} aria-hidden="true" />
         <span className="ow-rc-state-text">{label}</span>
       </div>
     );
@@ -249,8 +300,14 @@ export function ResourceCard({
 
   if (card.state === "deleted") {
     return (
-      <div className="ow-rc ow-rc-state ow-rc-deleted" role="group" aria-label={t("workspace.resourceCard.deleted")} data-testid="resource-card" data-state="deleted">
-        <File size={20} aria-hidden="true"/>
+      <div
+        className="ow-rc ow-rc-state ow-rc-deleted"
+        role="group"
+        aria-label={t("workspace.resourceCard.deleted")}
+        data-testid="resource-card"
+        data-state="deleted"
+      >
+        <File size={20} aria-hidden="true" />
         <span className="ow-rc-state-text">{t("workspace.resourceCard.deleted")}</span>
       </div>
     );
@@ -259,7 +316,11 @@ export function ResourceCard({
   const okCard = card;
   const resolvedHref = href ?? defaultHref(okCard);
 
-  const link = { href: resolvedHref, onClick: onOpen, ...(openInNewTab && { target: "_blank", rel: "noopener noreferrer" }) };
+  const link = {
+    href: resolvedHref,
+    onClick: onOpen,
+    ...(openInNewTab && { target: "_blank", rel: "noopener noreferrer" }),
+  };
 
   function handleSummarize() {
     if (onSummarize) {
@@ -279,31 +340,55 @@ export function ResourceCard({
   const roleSuffix = !card.owner.isCaller ? t(`workspace.resourceCard.role.${card.reader.role}`) : "";
   const ownerLine = roleSuffix ? `${ownerBase} · ${roleSuffix}` : ownerBase;
 
-  const activityLine = card.activity.openedAt === undefined
-    ? t("workspace.resourceCard.activity.neverOpened")
-    : card.activity.savedAt > card.activity.openedAt
-      ? (card.activity.lastEditorName
-        ? t("workspace.resourceCard.activity.editedBy", { name: card.activity.lastEditorName })
-        : t("workspace.resourceCard.activity.edited"))
-      : t("workspace.resourceCard.activity.noChanges");
-
+  const activityLine =
+    card.activity.openedAt === undefined
+      ? t("workspace.resourceCard.activity.neverOpened")
+      : card.activity.savedAt > card.activity.openedAt
+        ? card.activity.lastEditorName
+          ? t("workspace.resourceCard.activity.editedBy", { name: card.activity.lastEditorName })
+          : t("workspace.resourceCard.activity.edited")
+        : t("workspace.resourceCard.activity.noChanges");
 
   const AppIcon = !isDriveFileCardType(card.ref.type) && appById(card.ref.type.split(".")[0])?.icon;
   const UploadIcon = card.kind === "upload" ? uploadIcon(card) : undefined;
-  const icon = AppIcon ? <AppIcon size={20}/> : UploadIcon ? <UploadIcon size={20}/> : <ProductIcon kind={card.kind} size={20}/>;
+  const icon = AppIcon ? (
+    <AppIcon size={20} />
+  ) : UploadIcon ? (
+    <UploadIcon size={20} />
+  ) : (
+    <ProductIcon kind={card.kind} size={20} />
+  );
   const preview = canPreviewResource(card);
-  const title = <a className="ow-rc-title" {...link} title={card.name}>{card.name}</a>;
+  const title = (
+    <a className="ow-rc-title" {...link} title={card.name}>
+      {card.name}
+    </a>
+  );
   const defaultBody = (
     <>
       {preview && (
-        <a className="ow-rc-well" {...link} tabIndex={-1} aria-label={t("workspace.resourceCard.openFile", { name: card.name })}>
-          <ResourceCardThumbnail card={card} className="ow-rc-preview"/>
+        <a
+          className="ow-rc-well"
+          {...link}
+          tabIndex={-1}
+          aria-label={t("workspace.resourceCard.openFile", { name: card.name })}
+        >
+          <ResourceCardThumbnail card={card} className="ow-rc-preview" />
         </a>
       )}
       <div className="ow-rc-meta">
         <div className="ow-rc-row ow-rc-owner">
-          <PersonChip id={card.owner.id} name={card.owner.name} picture={card.owner.avatar} avatarOnly size={20} defer/>
-          <span className="ow-rc-owner-text" title={ownerLine}>{ownerLine}</span>
+          <PersonChip
+            id={card.owner.id}
+            name={card.owner.name}
+            picture={card.owner.avatar}
+            avatarOnly
+            size={20}
+            defer
+          />
+          <span className="ow-rc-owner-text" title={ownerLine}>
+            {ownerLine}
+          </span>
           {accessControl && (
             <div className="ow-rc-access" onClick={(event) => event.stopPropagation()}>
               {accessControl}
@@ -311,7 +396,9 @@ export function ResourceCard({
           )}
         </div>
         <div className="ow-rc-row ow-rc-activity">
-          <span className="ow-rc-activity-icon" aria-hidden="true"><History size={16}/></span>
+          <span className="ow-rc-activity-icon" aria-hidden="true">
+            <History size={16} />
+          </span>
           <span>{activityLine}</span>
         </div>
       </div>
@@ -320,9 +407,12 @@ export function ResourceCard({
           <button
             type="button"
             className="ow-rc-summarize"
-            onClick={(event) => { event.stopPropagation(); handleSummarize(); }}
+            onClick={(event) => {
+              event.stopPropagation();
+              handleSummarize();
+            }}
           >
-            <AgentEntryMark size={16}/>
+            <AgentEntryMark size={16} />
             <span>{t("workspace.resourceCard.summarizeFile")}</span>
           </button>
         </div>
@@ -341,13 +431,26 @@ export function ResourceCard({
       data-ref={`${card.ref.type}:${card.ref.id}`}
     >
       <div className={compact ? "ow-rc-head ow-rc-compact" : "ow-rc-head"}>
-        {compact && preview && <ResourceCardThumbnail card={card}/>}
-        <span className="ow-rc-icon" aria-hidden="true">{icon}</span>
-        {compact ? <span className="ow-rc-compact-label">{title}{accessControl}</span> : title}
-        {compact && openInNewTab && <ExternalLink size={16} aria-hidden="true"/>}
-        <CopyLinkButton url={copyUrlOf(card, resolvedHref)} name={compact ? card.name : undefined} onCopy={onCopyLink}/>
+        {compact && preview && <ResourceCardThumbnail card={card} />}
+        <span className="ow-rc-icon" aria-hidden="true">
+          {icon}
+        </span>
+        {compact ? (
+          <span className="ow-rc-compact-label">
+            {title}
+            {accessControl}
+          </span>
+        ) : (
+          title
+        )}
+        {compact && openInNewTab && <ExternalLink size={16} aria-hidden="true" />}
+        <CopyLinkButton
+          url={copyUrlOf(card, resolvedHref)}
+          name={compact ? card.name : undefined}
+          onCopy={onCopyLink}
+        />
       </div>
-      {!compact && <ResourceCardBodySlot card={card} href={resolvedHref} onOpen={onOpen} fallback={defaultBody}/>}
+      {!compact && <ResourceCardBodySlot card={card} href={resolvedHref} onOpen={onOpen} fallback={defaultBody} />}
     </div>
   );
 }

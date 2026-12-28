@@ -1,13 +1,6 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type {
-  ResolvedCard,
-  ResolvedCardReader,
-  ResourceLinkDeclaration,
-} from "@open-workspace/core/resource-links";
-import type {
-  ResourceLinkModuleResolver,
-  ResourceLinkResolveItem,
-} from "@open-workspace/server-core/resource-links";
+import type { ResolvedCard, ResolvedCardReader, ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
+import type { ResourceLinkModuleResolver, ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
 import { hidesDetails, type CalendarAccess } from "./access.ts";
 import type { CalendarRepository } from "./repository.ts";
 
@@ -55,7 +48,10 @@ export function calendarResourceLinkResolver(options: {
 
   return {
     declaration: calendarResourceLinks,
-    async resolve(context: ExecutionContext, items: readonly ResourceLinkResolveItem[]): Promise<readonly ResolvedCard[]> {
+    async resolve(
+      context: ExecutionContext,
+      items: readonly ResourceLinkResolveItem[],
+    ): Promise<readonly ResolvedCard[]> {
       const results: ResolvedCard[] = [];
       for (const item of items) {
         if (item.ref.type !== "calendar.event") {
@@ -82,7 +78,7 @@ export function calendarResourceLinkResolver(options: {
         const time = event.series.time;
         const details: Record<string, unknown> = {
           calendarId: event.calendar,
-          meetingId: event.attachments.find(item => item.type === "meet.meeting")?.id,
+          meetingId: event.attachments.find((item) => item.type === "meet.meeting")?.id,
           start: time.start,
           end: time.end,
           allDay: time.kind === "allDay",

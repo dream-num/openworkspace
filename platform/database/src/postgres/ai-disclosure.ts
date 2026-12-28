@@ -20,7 +20,11 @@ const ph = (n: number) => Array.from({ length: n }, (_, i) => `$${i + 1}`).join(
 export function postgresAiDisclosure(database: PostgresDatabase): AiDisclosureRepository {
   return repositoryOf<AiDisclosureRepository>(database, {
     getPolicy: async (on, workspace) => {
-      const row = (await on.query<AiDisclosurePolicyRow>("SELECT * FROM models_ai_disclosure_policies WHERE workspace_id = $1", [workspace])).rows[0];
+      const row = (
+        await on.query<AiDisclosurePolicyRow>("SELECT * FROM models_ai_disclosure_policies WHERE workspace_id = $1", [
+          workspace,
+        ])
+      ).rows[0];
       return row ? aiDisclosurePolicyFromRow(row) : undefined;
     },
     putPolicy: async (on, policy) => {
@@ -41,10 +45,12 @@ export function postgresAiDisclosure(database: PostgresDatabase): AiDisclosureRe
     },
 
     getUserPreferences: async (on, workspace, userId) => {
-      const row = (await on.query<AiDisclosureUserPrefsRow>(
-        "SELECT * FROM models_ai_disclosure_user_prefs WHERE workspace_id = $1 AND user_id = $2",
-        [workspace, userId],
-      )).rows[0];
+      const row = (
+        await on.query<AiDisclosureUserPrefsRow>(
+          "SELECT * FROM models_ai_disclosure_user_prefs WHERE workspace_id = $1 AND user_id = $2",
+          [workspace, userId],
+        )
+      ).rows[0];
       return row ? aiDisclosureUserPrefsFromRow(row) : undefined;
     },
     putUserPreferences: async (on, prefs) => {
@@ -76,16 +82,21 @@ export function postgresAiDisclosure(database: PostgresDatabase): AiDisclosureRe
       );
     },
     getRecord: async (on, workspace, id) => {
-      const row = (await on.query<AiDisclosureRecordRow>(
-        "SELECT * FROM models_ai_disclosure_records WHERE workspace_id = $1 AND id = $2",
-        [workspace, id],
-      )).rows[0];
+      const row = (
+        await on.query<AiDisclosureRecordRow>(
+          "SELECT * FROM models_ai_disclosure_records WHERE workspace_id = $1 AND id = $2",
+          [workspace, id],
+        )
+      ).rows[0];
       return row ? aiDisclosureRecordFromRow(row) : undefined;
     },
     listRecords: async (on, workspace, filter = {}) => {
       const where = ["workspace_id = $1"];
       const values: unknown[] = [workspace];
-      const push = (col: string, val: unknown, op = "=") => { values.push(val); where.push(`${col} ${op} $${values.length}`); };
+      const push = (col: string, val: unknown, op = "=") => {
+        values.push(val);
+        where.push(`${col} ${op} $${values.length}`);
+      };
       if (filter.modelUse) push("model_use", filter.modelUse);
       if (filter.contentKind) push("content_kind", filter.contentKind);
       if (filter.sourceOrigin) push("source_origin", filter.sourceOrigin);

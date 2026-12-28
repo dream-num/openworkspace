@@ -196,13 +196,7 @@ export const N6_LABEL_SIGNAL_KINDS = [
 ] as const;
 export type N6LabelSignalKind = (typeof N6_LABEL_SIGNAL_KINDS)[number];
 
-export const N6_LABEL_WEIGHT_TIERS = [
-  "business_confirmed_highest",
-  "highest",
-  "high",
-  "medium",
-  "low",
-] as const;
+export const N6_LABEL_WEIGHT_TIERS = ["business_confirmed_highest", "highest", "high", "medium", "low"] as const;
 export type N6LabelWeightTier = (typeof N6_LABEL_WEIGHT_TIERS)[number];
 
 export interface N6LabelWeightEntry {
@@ -232,7 +226,8 @@ export const N6_LABEL_WEIGHT_TABLE: readonly N6LabelWeightEntry[] = [
     source: "system_of_record",
     eligibleForTraining: true,
     eligibleForEval: true,
-    description: "Highest-weight verified business outcome confirmed by the system of record (ERP/CRM/receipt), attributed back via correlationId even weeks later.",
+    description:
+      "Highest-weight verified business outcome confirmed by the system of record (ERP/CRM/receipt), attributed back via correlationId even weeks later.",
   },
   {
     signalKind: "preference_pair",
@@ -242,7 +237,8 @@ export const N6_LABEL_WEIGHT_TABLE: readonly N6LabelWeightEntry[] = [
     source: "human_edit",
     eligibleForTraining: true,
     eligibleForEval: true,
-    description: "Human modified the AI draft before confirming, yielding a high-signal chosen/rejected preference pair.",
+    description:
+      "Human modified the AI draft before confirming, yielding a high-signal chosen/rejected preference pair.",
   },
   {
     signalKind: "detail_confirm",
@@ -357,12 +353,7 @@ export function canProduceLearningLabel(grade: GradedOutcomeState): boolean {
 // 4. Part Z.17 E.6: Bitemporal Decision Outcome Ladder
 // ---------------------------------------------------------------------------
 
-export const OUTCOME_LADDER_STEP_STATUSES = [
-  "pending",
-  "reached",
-  "withdrawn",
-  "unknown",
-] as const;
+export const OUTCOME_LADDER_STEP_STATUSES = ["pending", "reached", "withdrawn", "unknown"] as const;
 export type OutcomeLadderStepStatus = (typeof OUTCOME_LADDER_STEP_STATUSES)[number];
 
 export function isOutcomeLadderStepStatus(value: unknown): value is OutcomeLadderStepStatus {
@@ -372,10 +363,38 @@ export function isOutcomeLadderStepStatus(value: unknown): value is OutcomeLadde
 /** Default ordered outcome ladder for customer discount decisions (DEC-BP-106 / DEC-AT-101 / DEC-AT-107). */
 export const DEFAULT_CUSTOMER_DISCOUNT_LADDER: readonly OutcomeStepDefinition[] = [
   { key: "approved", label: "Approved", order: 1, expectedGrade: "stored", sourceKind: "manual", required: true },
-  { key: "quote_sent", label: "Quote sent", order: 2, expectedGrade: "sent", sourceKind: "outside_record", required: true },
-  { key: "accepted_by_customer", label: "Accepted by customer", order: 3, expectedGrade: "accepted", sourceKind: "outside_record", required: true },
-  { key: "contract_signed", label: "Contract signed", order: 4, expectedGrade: "stored", sourceKind: "outside_record", required: true },
-  { key: "paid", label: "Paid", order: 5, expectedGrade: "completed_in_business_terms", sourceKind: "outside_record", required: true },
+  {
+    key: "quote_sent",
+    label: "Quote sent",
+    order: 2,
+    expectedGrade: "sent",
+    sourceKind: "outside_record",
+    required: true,
+  },
+  {
+    key: "accepted_by_customer",
+    label: "Accepted by customer",
+    order: 3,
+    expectedGrade: "accepted",
+    sourceKind: "outside_record",
+    required: true,
+  },
+  {
+    key: "contract_signed",
+    label: "Contract signed",
+    order: 4,
+    expectedGrade: "stored",
+    sourceKind: "outside_record",
+    required: true,
+  },
+  {
+    key: "paid",
+    label: "Paid",
+    order: 5,
+    expectedGrade: "completed_in_business_terms",
+    sourceKind: "outside_record",
+    required: true,
+  },
 ] as const;
 
 const STARTER_LADDERS_BY_TYPE: Readonly<Record<string, readonly OutcomeStepDefinition[]>> = {
@@ -384,16 +403,65 @@ const STARTER_LADDERS_BY_TYPE: Readonly<Record<string, readonly OutcomeStepDefin
   discount: DEFAULT_CUSTOMER_DISCOUNT_LADDER,
   "supplier-selection": [
     { key: "approved", label: "Approved", order: 1, expectedGrade: "stored", sourceKind: "manual", required: true },
-    { key: "po_sent", label: "Purchase order sent", order: 2, expectedGrade: "sent", sourceKind: "outside_record", required: true },
-    { key: "supplier_confirmed", label: "Supplier confirmed", order: 3, expectedGrade: "accepted", sourceKind: "outside_record", required: true },
-    { key: "delivered", label: "Delivered", order: 4, expectedGrade: "stored", sourceKind: "outside_record", required: true },
-    { key: "settled", label: "Settled", order: 5, expectedGrade: "completed_in_business_terms", sourceKind: "outside_record", required: true },
+    {
+      key: "po_sent",
+      label: "Purchase order sent",
+      order: 2,
+      expectedGrade: "sent",
+      sourceKind: "outside_record",
+      required: true,
+    },
+    {
+      key: "supplier_confirmed",
+      label: "Supplier confirmed",
+      order: 3,
+      expectedGrade: "accepted",
+      sourceKind: "outside_record",
+      required: true,
+    },
+    {
+      key: "delivered",
+      label: "Delivered",
+      order: 4,
+      expectedGrade: "stored",
+      sourceKind: "outside_record",
+      required: true,
+    },
+    {
+      key: "settled",
+      label: "Settled",
+      order: 5,
+      expectedGrade: "completed_in_business_terms",
+      sourceKind: "outside_record",
+      required: true,
+    },
   ],
   "contract-signature": [
     { key: "approved", label: "Approved", order: 1, expectedGrade: "stored", sourceKind: "manual", required: true },
-    { key: "sent_for_signature", label: "Sent for signature", order: 2, expectedGrade: "sent", sourceKind: "outside_record", required: true },
-    { key: "counterparty_signed", label: "Counterparty signed", order: 3, expectedGrade: "stored", sourceKind: "outside_record", required: true },
-    { key: "executed", label: "Executed in system of record", order: 4, expectedGrade: "completed_in_business_terms", sourceKind: "outside_record", required: true },
+    {
+      key: "sent_for_signature",
+      label: "Sent for signature",
+      order: 2,
+      expectedGrade: "sent",
+      sourceKind: "outside_record",
+      required: true,
+    },
+    {
+      key: "counterparty_signed",
+      label: "Counterparty signed",
+      order: 3,
+      expectedGrade: "stored",
+      sourceKind: "outside_record",
+      required: true,
+    },
+    {
+      key: "executed",
+      label: "Executed in system of record",
+      order: 4,
+      expectedGrade: "completed_in_business_terms",
+      sourceKind: "outside_record",
+      required: true,
+    },
   ],
 };
 
@@ -683,7 +751,17 @@ export const processStageTimingSchema: JsonSchema = {
 export const outsideGradedOutcomeSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "workspaceId", "correlationId", "connectionId", "operationId", "confirmationMethod", "gradedOutcome", "validFrom", "recordedAt"],
+  required: [
+    "id",
+    "workspaceId",
+    "correlationId",
+    "connectionId",
+    "operationId",
+    "confirmationMethod",
+    "gradedOutcome",
+    "validFrom",
+    "recordedAt",
+  ],
   properties: {
     id: nonempty,
     workspaceId: nonempty,
@@ -732,13 +810,25 @@ export const decisionOutcomeStepViewSchema: JsonSchema = {
 export const n6LabelWeightEntrySchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["signalKind", "label", "tier", "numericWeight", "source", "eligibleForTraining", "eligibleForEval", "description"],
+  required: [
+    "signalKind",
+    "label",
+    "tier",
+    "numericWeight",
+    "source",
+    "eligibleForTraining",
+    "eligibleForEval",
+    "description",
+  ],
   properties: {
     signalKind: { type: "string", enum: [...N6_LABEL_SIGNAL_KINDS] },
     label: nonempty,
     tier: { type: "string", enum: [...N6_LABEL_WEIGHT_TIERS] },
     numericWeight: nonNegNum,
-    source: { type: "string", enum: ["system_of_record", "human_edit", "human_confirmation", "human_feedback", "implicit", "timeout"] },
+    source: {
+      type: "string",
+      enum: ["system_of_record", "human_edit", "human_confirmation", "human_feedback", "implicit", "timeout"],
+    },
     eligibleForTraining: { type: "boolean" },
     eligibleForEval: { type: "boolean" },
     description: nonempty,

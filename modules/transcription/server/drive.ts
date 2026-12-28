@@ -43,10 +43,11 @@ export function formatTranscriptDocument(title: string, transcript: Transcript, 
     lines.push("(No speech segments recorded.)");
   } else {
     for (const seg of transcript.segments) {
-      const speaker = (seg.speaker.confirmedUserId ? names.get(seg.speaker.confirmedUserId) : undefined)
-        ?? seg.speaker.label
-        ?? seg.speaker.endpointId
-        ?? "Speaker";
+      const speaker =
+        (seg.speaker.confirmedUserId ? names.get(seg.speaker.confirmedUserId) : undefined) ??
+        seg.speaker.label ??
+        seg.speaker.endpointId ??
+        "Speaker";
       const text = seg.text.trim() || (seg.evidence?.marks?.includes("inaudible") ? "[inaudible]" : "");
       if (!text) continue;
       lines.push(`[${formatOffset(seg.startMs)}] ${speaker}: ${text}`);
@@ -92,14 +93,18 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
       const id = stableId("recording.folder", owner.workspace, owner.user, String(generation));
       const entry = await documents.entry(owner.workspace, id);
       if (entry) {
-        if (entry.kind === "folder" && !entry.inTrash && await documents.allowed(owner, id, "create_child")) return id;
+        if (entry.kind === "folder" && !entry.inTrash && (await documents.allowed(owner, id, "create_child")))
+          return id;
         continue;
       }
       try {
         await documents.create(owner, { id, kind: "folder", name: RECORDINGS_FOLDER, parentId: null });
         return id;
       } catch (error) {
-        if (raced++ < 3 && await documents.entry(owner.workspace, id)) { generation--; continue; }
+        if (raced++ < 3 && (await documents.entry(owner.workspace, id))) {
+          generation--;
+          continue;
+        }
         throw error;
       }
     }
@@ -124,11 +129,18 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
     opts: { shareWithInvitees?: boolean } = {},
   ): Promise<FiledTranscriptResult> {
     const { documents, authorization, memberships } = options;
-    if (!documents) throw new WorkspaceError("not_configured", "Filing transcripts in Drive requires the Drive module.");
+    if (!documents)
+      throw new WorkspaceError("not_configured", "Filing transcripts in Drive requires the Drive module.");
 
-    const info = await options.meetingInfo?.()?.forCall(context.workspace, callId).catch(() => undefined);
-    const speakerIds = [...new Set(transcript.segments.map((seg) => seg.speaker.confirmedUserId).filter((v): v is string => Boolean(v)))];
-    const people = speakerIds.length && memberships ? await memberships.people(context.workspace, speakerIds).catch(() => []) : [];
+    const info = await options
+      .meetingInfo?.()
+      ?.forCall(context.workspace, callId)
+      .catch(() => undefined);
+    const speakerIds = [
+      ...new Set(transcript.segments.map((seg) => seg.speaker.confirmedUserId).filter((v): v is string => Boolean(v))),
+    ];
+    const people =
+      speakerIds.length && memberships ? await memberships.people(context.workspace, speakerIds).catch(() => []) : [];
     const names = new Map(people.map((person) => [person.id, person.name]));
     const baseTitle = info?.title?.trim() ? `${info.title.trim()} — Transcript` : "Meeting Transcript";
     const text = formatTranscriptDocument(baseTitle, transcript, names);
@@ -139,12 +151,19 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
 
     let fileId = transcript.driveFile?.file;
     let existingEntry = fileId ? await documents.entry(context.workspace, fileId) : undefined;
-    if (existingEntry && !existingEntry.inTrash && await documents.allowed(caller, existingEntry.id, "read")) {
+    if (existingEntry && !existingEntry.inTrash && (await documents.allowed(caller, existingEntry.id, "read"))) {
       // Update snapshot if caller has edit access so later proofreading corrections are reflected.
       if (await documents.allowed(caller, existingEntry.id, "edit")) {
         const current = await documents.read(caller, existingEntry.id).catch(() => undefined);
         if (current) {
-          await documents.save(caller, existingEntry.id, { snapshot: docSnapshot(existingEntry.id, existingEntry.name, text), preview }, current.revision).catch(() => undefined);
+          await documents
+            .save(
+              caller,
+              existingEntry.id,
+              { snapshot: docSnapshot(existingEntry.id, existingEntry.name, text), preview },
+              current.revision,
+            )
+            .catch(() => undefined);
         }
       }
       fileId = existingEntry.id;
@@ -153,24 +172,39 @@ export function createTranscriptDriveFiling(options: TranscriptDriveOptions) {
       fileId = stableId("transcription.drive", context.workspace, transcript.id);
       const entryById = await documents.entry(context.workspace, fileId);
       if (entryById && !entryById.inTrash) {
-        if (!await documents.allowed(caller, entryById.id, "read")) {
-          throw new WorkspaceError("forbidden", "You do not have permission to access the existing Drive file for this transcript.");
+        if (!(await documents.allowed(caller, entryById.id, "read"))) {
+          throw new WorkspaceError(
+            "forbidden",
+            "You do not have permission to access the existing Drive file for this transcript.",
+          );
         }
         if (await documents.allowed(caller, entryById.id, "edit")) {
           const current = await documents.read(caller, entryById.id).catch(() => undefined);
           if (current) {
-            await documents.save(caller, entryById.id, { snapshot: docSnapshot(entryById.id, entryById.name, text), preview }, current.revision).catch(() => undefined);
+            await documents
+              .save(
+                caller,
+                entryById.id,
+                { snapshot: docSnapshot(entryById.id, entryById.name, text), preview },
+                current.revision,
+              )
+              .catch(() => undefined);
           }
         }
         existingEntry = entryById;
         resolvedFolder = entryById.parentId ?? resolvedFolder;
       } else {
         const folder = await folderOf(documents, caller);
-        if (entryById?.inTrash) fileId = stableId("transcription.drive", context.workspace, transcript.id, String(now()));
-        await documents.create(caller, { id: fileId, kind: "doc", name: baseTitle, parentId: folder }, {
-          snapshot: docSnapshot(fileId, baseTitle, text),
-          preview,
-        });
+        if (entryById?.inTrash)
+          fileId = stableId("transcription.drive", context.workspace, transcript.id, String(now()));
+        await documents.create(
+          caller,
+          { id: fileId, kind: "doc", name: baseTitle, parentId: folder },
+          {
+            snapshot: docSnapshot(fileId, baseTitle, text),
+            preview,
+          },
+        );
         existingEntry = await documents.entry(context.workspace, fileId);
         resolvedFolder = folder;
       }

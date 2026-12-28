@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { DecisionPolicyPin } from "@open-workspace/core/project-records";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import type { DecisionPolicyPin } from "@open-workspace/core/project-records";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { FileLabelsPort } from "@open-workspace/server-core/data-sync";
@@ -10,8 +11,13 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { BitemporalKnowledgePort, IndexedSource } from "@open-workspace/server-core/knowledge";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import { POLICY_RESOURCE, POLICY_UPDATED_ATTENTION_KIND, type ProjectPoliciesRepository, type PolicyStatus, type StoredWorkspacePolicy } from "./policy-repository.ts";
-import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
+import {
+  POLICY_RESOURCE,
+  POLICY_UPDATED_ATTENTION_KIND,
+  type ProjectPoliciesRepository,
+  type PolicyStatus,
+  type StoredWorkspacePolicy,
+} from "./policy-repository.ts";
 
 /*
  * BP84-Lite — Policies in Force Service (DEC-BP-080 to 083, DEC-BP-AT-26 to 29).
@@ -34,21 +40,34 @@ export const POLICY_EVENTS = {
 export const POLICY_LABEL_NAME = "Policy";
 
 const DAY_MS = 86_400_000;
-const STRICT_ISO_DATETIME = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
+const STRICT_ISO_DATETIME =
+  /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
 
 const MONTHS: Readonly<Record<string, number>> = {
-  january: 1, jan: 1,
-  february: 2, feb: 2,
-  march: 3, mar: 3,
-  april: 4, apr: 4,
+  january: 1,
+  jan: 1,
+  february: 2,
+  feb: 2,
+  march: 3,
+  mar: 3,
+  april: 4,
+  apr: 4,
   may: 5,
-  june: 6, jun: 6,
-  july: 7, jul: 7,
-  august: 8, aug: 8,
-  september: 9, sep: 9, sept: 9,
-  october: 10, oct: 10,
-  november: 11, nov: 11,
-  december: 12, dec: 12,
+  june: 6,
+  jun: 6,
+  july: 7,
+  jul: 7,
+  august: 8,
+  aug: 8,
+  september: 9,
+  sep: 9,
+  sept: 9,
+  october: 10,
+  oct: 10,
+  november: 11,
+  nov: 11,
+  december: 12,
+  dec: 12,
 };
 
 export interface PolicyView {
@@ -173,7 +192,8 @@ function utcDay(year: number, month: number, day: number): number | undefined {
   if (month < 1 || month > 12 || day < 1 || day > 31) return undefined;
   const ms = Date.UTC(year, month - 1, day, 0, 0, 0, 0);
   const check = new Date(ms);
-  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return undefined;
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day)
+    return undefined;
   return ms;
 }
 
@@ -210,7 +230,10 @@ export function extractDateFromQuestion(question: string, defaultYear: number): 
     const start = utcDay(Number(iso[1]), Number(iso[2]), Number(iso[3]));
     if (start !== undefined) return start + DAY_MS - 1;
   }
-  const dmyFull = /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{4})\b/i.exec(question);
+  const dmyFull =
+    /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{4})\b/i.exec(
+      question,
+    );
   if (dmyFull) {
     const m = MONTHS[dmyFull[2]!.toLowerCase()];
     if (m) {
@@ -218,7 +241,10 @@ export function extractDateFromQuestion(question: string, defaultYear: number): 
       if (start !== undefined) return start + DAY_MS - 1;
     }
   }
-  const mdyFull = /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{1,2}),?\s+(\d{4})\b/i.exec(question);
+  const mdyFull =
+    /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{1,2}),?\s+(\d{4})\b/i.exec(
+      question,
+    );
   if (mdyFull) {
     const m = MONTHS[mdyFull[1]!.toLowerCase()];
     if (m) {
@@ -226,7 +252,10 @@ export function extractDateFromQuestion(question: string, defaultYear: number): 
       if (start !== undefined) return start + DAY_MS - 1;
     }
   }
-  const dmyShort = /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\b/i.exec(question);
+  const dmyShort =
+    /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\b/i.exec(
+      question,
+    );
   if (dmyShort) {
     const m = MONTHS[dmyShort[2]!.toLowerCase()];
     if (m) {
@@ -234,7 +263,10 @@ export function extractDateFromQuestion(question: string, defaultYear: number): 
       if (start !== undefined) return start + DAY_MS - 1;
     }
   }
-  const mdyShort = /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{1,2})\b/i.exec(question);
+  const mdyShort =
+    /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{1,2})\b/i.exec(
+      question,
+    );
   if (mdyShort) {
     const m = MONTHS[mdyShort[1]!.toLowerCase()];
     if (m) {
@@ -287,18 +319,60 @@ function isPolicyInForceAt(policy: StoredWorkspacePolicy, asOfMs: number): boole
 
 function tokenize(text: string): string[] {
   const stop = new Set([
-    "the", "and", "for", "with", "what", "when", "how", "is", "are", "was", "were",
-    "can", "our", "this", "that", "from", "into", "about", "does", "policy", "policies",
-    "january", "february", "march", "april", "may", "june", "july", "august", "september",
-    "october", "november", "december", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
+    "the",
+    "and",
+    "for",
+    "with",
+    "what",
+    "when",
+    "how",
+    "is",
+    "are",
+    "was",
+    "were",
+    "can",
+    "our",
+    "this",
+    "that",
+    "from",
+    "into",
+    "about",
+    "does",
+    "policy",
+    "policies",
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
   ]);
-  return [...new Set(
-    text
-      .toLowerCase()
-      .split(/[\s,.;:!?/\\()[\]{}"'_-]+/)
-      .map((t) => t.trim())
-      .filter((t) => t.length >= 2 && !/^\d+$/.test(t) && !stop.has(t)),
-  )];
+  return [
+    ...new Set(
+      text
+        .toLowerCase()
+        .split(/[\s,.;:!?/\\()[\]{}"'_-]+/)
+        .map((t) => t.trim())
+        .filter((t) => t.length >= 2 && !/^\d+$/.test(t) && !stop.has(t)),
+    ),
+  ];
 }
 
 function projectPolicy(
@@ -347,12 +421,7 @@ function toCorePolicyPin(policy: StoredWorkspacePolicy, pinnedAtMs: number): Dec
 }
 
 export function createPoliciesService(options: PolicyServiceOptions) {
-  const {
-    policiesRepository,
-    events,
-    memberships,
-    notifications,
-  } = options;
+  const { policiesRepository, events, memberships, notifications } = options;
   const now = options.now ?? Date.now;
 
   function assertMember(context: ExecutionContext) {
@@ -387,15 +456,26 @@ export function createPoliciesService(options: PolicyServiceOptions) {
   // expands read access to another author's drafts or confers approval authority.
   async function mayDraftFor(context: ExecutionContext, departments: string[], own: Set<string>): Promise<boolean> {
     if (!departments.length) return false;
-    if (departments.every(id => own.has(id))) return true;
+    if (departments.every((id) => own.has(id))) return true;
     if (context.delegation && !context.delegation.administer) return false;
-    const scope = await options.adminPrivileges?.()?.scopeForPrivileges(context, [POLICY_DRAFT_PRIVILEGE]).catch(() => undefined);
+    const scope = await options
+      .adminPrivileges?.()
+      ?.scopeForPrivileges(context, [POLICY_DRAFT_PRIVILEGE])
+      .catch(() => undefined);
     if (!scope || !memberships?.departmentChain) return false;
     for (const department of departments) {
-      const chain: readonly string[] = await memberships.departmentChain(context.workspace, { department }).catch(() => []);
+      const chain: readonly string[] = await memberships
+        .departmentChain(context.workspace, { department })
+        .catch(() => []);
       if (!chain.includes(department)) return false;
-      if (scope.mode !== "organization" && !scope.targets.some(target =>
-        target.departmentId === department || target.includeDescendants && chain.includes(target.departmentId))) return false;
+      if (
+        scope.mode !== "organization" &&
+        !scope.targets.some(
+          (target) =>
+            target.departmentId === department || (target.includeDescendants && chain.includes(target.departmentId)),
+        )
+      )
+        return false;
     }
     return true;
   }
@@ -540,9 +620,12 @@ export function createPoliciesService(options: PolicyServiceOptions) {
     const departmentIds = cleanIdList(input.departmentIds);
     if (!isAdmin) {
       if (departmentIds.length === 0) {
-        throw new WorkspaceError("forbidden", "Only a policy administrator may create an organization-wide policy draft.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only a policy administrator may create an organization-wide policy draft.",
+        );
       }
-      if (!await mayDraftFor(context, departmentIds, userDepts!)) {
+      if (!(await mayDraftFor(context, departmentIds, userDepts!))) {
         throw new WorkspaceError("forbidden", "Choose departments within your policy drafting scope.");
       }
     }
@@ -598,9 +681,10 @@ export function createPoliciesService(options: PolicyServiceOptions) {
         versionNumber,
         summary: input.summary?.trim() || rulesText.slice(0, 240),
         rulesText,
-        policyLimits: input.policyLimits && typeof input.policyLimits === "object" && !Array.isArray(input.policyLimits)
-          ? { ...input.policyLimits }
-          : {},
+        policyLimits:
+          input.policyLimits && typeof input.policyLimits === "object" && !Array.isArray(input.policyLimits)
+            ? { ...input.policyLimits }
+            : {},
         status: "draft",
         effectiveFrom,
         effectiveUntil: null,
@@ -639,15 +723,18 @@ export function createPoliciesService(options: PolicyServiceOptions) {
       );
     }
 
-    if (!isAdmin && !await mayDraftFor(context, existing.departmentIds, userDepts!)) {
+    if (!isAdmin && !(await mayDraftFor(context, existing.departmentIds, userDepts!))) {
       throw new WorkspaceError("forbidden", "This draft is outside your current department scope.");
     }
     if (input.departmentIds !== undefined && !isAdmin) {
       const nextDepts = cleanIdList(input.departmentIds);
       if (nextDepts.length === 0) {
-        throw new WorkspaceError("forbidden", "Only a policy administrator may assign a policy to organization-wide scope.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only a policy administrator may assign a policy to organization-wide scope.",
+        );
       }
-      if (!await mayDraftFor(context, nextDepts, userDepts!)) {
+      if (!(await mayDraftFor(context, nextDepts, userDepts!))) {
         throw new WorkspaceError("forbidden", "Choose departments within your policy drafting scope.");
       }
     }
@@ -737,9 +824,10 @@ export function createPoliciesService(options: PolicyServiceOptions) {
       for (const [limitKey, limitVal] of Object.entries(policy.policyLimits)) {
         const cleanKey = limitKey.trim();
         if (!cleanKey) continue;
-        const textVal = typeof limitVal === "string" || typeof limitVal === "number" || typeof limitVal === "boolean"
-          ? String(limitVal)
-          : JSON.stringify(limitVal);
+        const textVal =
+          typeof limitVal === "string" || typeof limitVal === "number" || typeof limitVal === "boolean"
+            ? String(limitVal)
+            : JSON.stringify(limitVal);
         await knowledge.recordFact(context, {
           subject,
           predicate: `policy.limit.${cleanKey}`,
@@ -791,7 +879,10 @@ export function createPoliciesService(options: PolicyServiceOptions) {
       const filtered = [...new Set(recipientIds)].filter((id) => id && id !== context.actor.id);
       if (!filtered.length) return;
 
-      const body = { id: "projects.notify.policyUpdatedBody", params: { effectiveFrom: formatIsoDateOnly(policy.effectiveFrom), summary: policy.summary } };
+      const body = {
+        id: "projects.notify.policyUpdatedBody",
+        params: { effectiveFrom: formatIsoDateOnly(policy.effectiveFrom), summary: policy.summary },
+      };
       await notifications.notify(context, {
         recipients: filtered,
         app: "projects",
@@ -834,7 +925,11 @@ export function createPoliciesService(options: PolicyServiceOptions) {
       );
     }
     if (preCheck.driveFileId) {
-      await verifyAndTagDriveFile(context, preCheck.driveFileId, input.pinnedFileVersion ?? preCheck.pinnedFileVersion ?? undefined);
+      await verifyAndTagDriveFile(
+        context,
+        preCheck.driveFileId,
+        input.pinnedFileVersion ?? preCheck.pinnedFileVersion ?? undefined,
+      );
     } else if (input.pinnedFileVersion?.trim()) {
       throw new WorkspaceError("invalid_input", "pinnedFileVersion requires a linked driveFileId.");
     }
@@ -842,7 +937,8 @@ export function createPoliciesService(options: PolicyServiceOptions) {
     const at = now();
     const result = await policiesRepository.atomically(async (store) => {
       const siblings = await store.listPoliciesForSlugForUpdate(context.workspace, preCheck.slug);
-      const existing = siblings.find((s) => s.id === input.policyId) ?? (await store.getPolicy(context.workspace, input.policyId));
+      const existing =
+        siblings.find((s) => s.id === input.policyId) ?? (await store.getPolicy(context.workspace, input.policyId));
       if (!existing) {
         throw new WorkspaceError("not_found", "Policy not found.");
       }
@@ -860,8 +956,13 @@ export function createPoliciesService(options: PolicyServiceOptions) {
       const effectiveFromMs = parsePolicyDate(rawEffectiveFrom, "start", "effectiveFrom");
 
       const priorLocked = siblings
-        .filter((s) => s.id !== existing.id && (s.status === "approved_locked" || s.status === "superseded") && s.effectiveFrom !== null)
-        .sort((a, b) => (b.effectiveFrom! - a.effectiveFrom!) || (b.versionNumber - a.versionNumber));
+        .filter(
+          (s) =>
+            s.id !== existing.id &&
+            (s.status === "approved_locked" || s.status === "superseded") &&
+            s.effectiveFrom !== null,
+        )
+        .sort((a, b) => b.effectiveFrom! - a.effectiveFrom! || b.versionNumber - a.versionNumber);
 
       const latestPrior = priorLocked[0];
       if (existing.supersedesPolicyId) {
@@ -976,7 +1077,8 @@ export function createPoliciesService(options: PolicyServiceOptions) {
         if (policy.departmentIds.length > 0 && !policy.departmentIds.includes(targetDept)) continue;
       }
       if (q) {
-        const hay = `${policy.title} ${policy.slug} ${policy.category} ${policy.summary} ${policy.rulesText} ${JSON.stringify(policy.policyLimits)}`.toLowerCase();
+        const hay =
+          `${policy.title} ${policy.slug} ${policy.category} ${policy.summary} ${policy.rulesText} ${JSON.stringify(policy.policyLimits)}`.toLowerCase();
         const matches = hay.includes(q) || (terms.length > 0 && terms.every((t) => hay.includes(t)));
         if (!matches) continue;
       }
@@ -995,7 +1097,10 @@ export function createPoliciesService(options: PolicyServiceOptions) {
     return { asOfMs, policies: sorted };
   }
 
-  async function inForce(context: ExecutionContext, input: PoliciesInForceInput = {}): Promise<{ asOf: string; policies: PolicyView[] }> {
+  async function inForce(
+    context: ExecutionContext,
+    input: PoliciesInForceInput = {},
+  ): Promise<{ asOf: string; policies: PolicyView[] }> {
     const { asOfMs, policies } = await resolveInForceStored(context, input);
     return {
       asOf: new Date(asOfMs).toISOString(),
@@ -1003,7 +1108,10 @@ export function createPoliciesService(options: PolicyServiceOptions) {
     };
   }
 
-  async function mine(context: ExecutionContext, input: MyPoliciesInput = {}): Promise<{ asOf: string; policies: PolicyView[] }> {
+  async function mine(
+    context: ExecutionContext,
+    input: MyPoliciesInput = {},
+  ): Promise<{ asOf: string; policies: PolicyView[] }> {
     const { asOfMs, policies } = await resolveInForceStored(context, {
       asOf: input.asOf,
       query: input.query,
@@ -1026,7 +1134,10 @@ export function createPoliciesService(options: PolicyServiceOptions) {
     };
   }
 
-  async function markOpened(context: ExecutionContext, policyId: string): Promise<{ policy: PolicyView; lastSeenVersion: number }> {
+  async function markOpened(
+    context: ExecutionContext,
+    policyId: string,
+  ): Promise<{ policy: PolicyView; lastSeenVersion: number }> {
     assertMember(context);
     const policy = await policiesRepository.getPolicy(context.workspace, policyId);
     if (!policy || !(await canReadPolicy(context, policy))) {
@@ -1068,7 +1179,10 @@ export function createPoliciesService(options: PolicyServiceOptions) {
     });
   }
 
-  async function answerForDate(context: ExecutionContext, input: AnswerPolicyForDateInput): Promise<PolicyAnswerResult> {
+  async function answerForDate(
+    context: ExecutionContext,
+    input: AnswerPolicyForDateInput,
+  ): Promise<PolicyAnswerResult> {
     assertMember(context);
     const question = input.question?.trim();
     if (!question) {
@@ -1105,7 +1219,8 @@ export function createPoliciesService(options: PolicyServiceOptions) {
       const limitsText = Object.entries(policy.policyLimits)
         .map(([k, v]) => `${k.replace(/[_-]+/g, " ")} ${typeof v === "string" ? v : JSON.stringify(v)}`)
         .join(" ");
-      const hay = `${policy.title} ${policy.slug} ${policy.category} ${policy.summary} ${policy.rulesText} ${limitsText}`.toLowerCase();
+      const hay =
+        `${policy.title} ${policy.slug} ${policy.category} ${policy.summary} ${policy.rulesText} ${limitsText}`.toLowerCase();
       let score = input.slug ? 10 : 0;
       for (const tok of qTokens) {
         if (policy.title.toLowerCase().includes(tok) || policy.slug.toLowerCase().includes(tok)) score += 3;
@@ -1178,7 +1293,9 @@ export function createPoliciesService(options: PolicyServiceOptions) {
     }
 
     const effectiveDateLabel = formatIsoDateOnly(policy.effectiveFrom!);
-    const limitFragments = Object.entries(limitsToReport).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`);
+    const limitFragments = Object.entries(limitsToReport).map(
+      ([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`,
+    );
     const fileNote = policy.pinnedFileVersion ? `, file version ${policy.pinnedFileVersion}` : "";
     const answerParts = [
       `As of ${asOfDateLabel}, ${policy.title} (version ${policy.versionNumber}, effective ${effectiveDateLabel}${fileNote}) applies.`,
@@ -1242,7 +1359,11 @@ export function createPoliciesService(options: PolicyServiceOptions) {
             continue;
           }
           const policy = await policiesRepository.getPolicy(context.workspace, res.id);
-          if (policy && (entityType !== "Policy" || isPolicyInForceAt(policy, now())) && (await canReadPolicy(context, policy, userDepts, isAdmin))) {
+          if (
+            policy &&
+            (entityType !== "Policy" || isPolicyInForceAt(policy, now())) &&
+            (await canReadPolicy(context, policy, userDepts, isAdmin))
+          ) {
             out.push(String(policy.versionNumber));
           } else {
             out.push(undefined);
@@ -1268,7 +1389,9 @@ export function createPoliciesService(options: PolicyServiceOptions) {
           resource,
           revision: String(policy.versionNumber),
           updatedAt: policy.updatedAt,
-          places: policy.driveFileId ? [{ workspace: resource.workspace, type: "drive.file", id: policy.driveFileId }] : [],
+          places: policy.driveFileId
+            ? [{ workspace: resource.workspace, type: "drive.file", id: policy.driveFileId }]
+            : [],
           passages: [
             {
               key: `policy:${policy.id}:rules`,

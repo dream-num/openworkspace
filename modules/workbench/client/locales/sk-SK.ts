@@ -9,7 +9,8 @@ export default {
   "workbench.desk.edit": "Upraviť rozloženie",
   "workbench.desk.empty": "Zatiaľ tu nie sú žiadne miniaplikácie.",
   "workbench.desk.general": "Všeobecné",
-  "workbench.desk.help": "Klávesy so šípkami presúvajú túto miniaplikáciu. V ponuke možností môžete zmeniť jej veľkosť alebo ju odstrániť.",
+  "workbench.desk.help":
+    "Klávesy so šípkami presúvajú túto miniaplikáciu. V ponuke možností môžete zmeniť jej veľkosť alebo ju odstrániť.",
   "workbench.desk.later": "Presunúť neskôr",
   "workbench.desk.moved": "{widget}: presunuté na pozíciu {position} z {count}",
   "workbench.desk.arrange": "Presuňte potiahnutím. V ponuke ⋯ zmeníte veľkosť alebo odstránite miniaplikáciu.",
@@ -53,11 +54,13 @@ export default {
   "workbench.rhythm.files": "Zmenené súbory",
   "workbench.rhythm.none": "Tu sa zobrazí vaša zaznamenaná práca",
   "workbench.rhythm.tasks": "Dokončené úlohy",
-  "workbench.rhythm.total": "{count, plural, one {# vybavená vec} few {# vybavené veci} many {# vybavenej veci} other {# vybavených vecí}} za {weeks, plural, one {# týždeň} few {# týždne} many {# týždňa} other {# týždňov}}",
+  "workbench.rhythm.total":
+    "{count, plural, one {# vybavená vec} few {# vybavené veci} many {# vybavenej veci} other {# vybavených vecí}} za {weeks, plural, one {# týždeň} few {# týždne} many {# týždňa} other {# týždňov}}",
   "workbench.rhythm.week": "Tento týždeň",
   "workbench.rhythm.ask": "Zhrň moju prácu za tento týždeň",
   "workbench.noDesk": "„Moja práca“ nie je pre tento účet dostupná.",
-  "workbench.widget.rhythm.description": "Dvanásť týždňov vašej zaznamenanej práce na tepelnej mape, jeden štvorec na deň.",
+  "workbench.widget.rhythm.description":
+    "Dvanásť týždňov vašej zaznamenanej práce na tepelnej mape, jeden štvorec na deň.",
   "workbench.widget.rhythm.label": "Pracovný rytmus",
   "workbench.app.workbench.name": "Pracovný priestor",
   "workbench.backdrop.alps": "Zasnežený štít",
@@ -116,17 +119,22 @@ export default {
   "workbench.search": "Hľadať v tomto pracovnom priestore",
   "workbench.template.everyday.description": "Od každého trochu: čo na vás čaká, denný program, ľudia a súbory.",
   "workbench.template.everyday.label": "Každodenná",
-  "workbench.template.lead.description": "Pre tých, na ktorých ostatní čakajú: najprv rozhodnutia, potom stav projektov.",
+  "workbench.template.lead.description":
+    "Pre tých, na ktorých ostatní čakajú: najprv rozhodnutia, potom stav projektov.",
   "workbench.template.lead.label": "Vedenie",
-  "workbench.template.maker.description": "Pre dizajn a vývoj: najprv čas bez schôdzok, vlastná práca veľká, ostatné malé.",
+  "workbench.template.maker.description":
+    "Pre dizajn a vývoj: najprv čas bez schôdzok, vlastná práca veľká, ostatné malé.",
   "workbench.template.maker.label": "Tvorba",
-  "workbench.template.people.description": "Pre predaj, podporu a personalistiku: veľký čet a pošta, vedľa nich ďalšia schôdzka.",
+  "workbench.template.people.description":
+    "Pre predaj, podporu a personalistiku: veľký čet a pošta, vedľa nich ďalšia schôdzka.",
   "workbench.template.people.label": "Konverzácie",
   "workbench.template.project.description": "Na prácu s produktmi a projektmi: stav projektov, čo nasleduje a súbory.",
   "workbench.template.project.label": "Projekty",
-  "workbench.template.quiet.description": "Váš zoznam, ďalšia schôdzka a súbor, v ktorom ste boli. Zvyšok je pár čísel.",
+  "workbench.template.quiet.description":
+    "Váš zoznam, ďalšia schôdzka a súbor, v ktorom ste boli. Zvyšok je pár čísel.",
   "workbench.template.quiet.label": "Pokojná",
-  "workbench.template.week.description": "Pre dni plné schôdzok: týždeň ako rozvrh a priestor, ktorý v každom dni ešte zostáva.",
+  "workbench.template.week.description":
+    "Pre dni plné schôdzok: týždeň ako rozvrh a priestor, ktorý v každom dni ešte zostáva.",
   "workbench.template.week.label": "Plný kalendár",
   "workbench.untitled": "Bez názvu",
 };

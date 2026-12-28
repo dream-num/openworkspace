@@ -11,7 +11,8 @@ export default {
   "forms.fields.empty": "No hi ha camps coincidents",
   "forms.fields.unsupported": "Cap tipus de pregunta compatible",
   "forms.fields.noChoices": "Afegeix primer les opcions a la taula",
-  "forms.fields.hint": "Només els camps seleccionats es converteixen en preguntes. Les respostes es desen a les columnes originals.",
+  "forms.fields.hint":
+    "Només els camps seleccionats es converteixen en preguntes. Les respostes es desen a les columnes originals.",
   "forms.fields.linked": "Camp enllaçat · Editar el títol de la pregunta no canvia el nom de la columna.",
   "forms.fields.cancel": "Cancel·la",
   "forms.fields.reload": "Torna a carregar els camps",
@@ -114,7 +115,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Capçalera del formulari",
   "forms.header.hint": "Aquesta imatge es mostra damunt del títol i a les miniatures del formulari.",
-  "forms.header.external": "La capçalera fa servir una imatge externa. Tria Més opcions → Des d’un URL per copiar-la a les miniatures.",
+  "forms.header.external":
+    "La capçalera fa servir una imatge externa. Tria Més opcions → Des d’un URL per copiar-la a les miniatures.",
   "forms.header.crop": "El formulari desa tota la imatge. Ajusta l’enquadrament aquí o canvia’l més endavant.",
   "forms.header.respondent": "Al formulari",
   "forms.header.thumbnail": "Miniatura",
@@ -222,7 +224,8 @@ export default {
   "forms.publish.audienceLabel": "Qui pot respondre",
   "forms.publish.closeForm": "Tanca el formulari",
   "forms.publish.closedNotice": "S’ha tancat el formulari i s’han bloquejat els registres de respostes.",
-  "forms.publish.collaboratorsHint": "Els col·laboradors poden editar preguntes i veure respostes segons els permisos de Drive.",
+  "forms.publish.collaboratorsHint":
+    "Els col·laboradors poden editar preguntes i veure respostes segons els permisos de Drive.",
   "forms.publish.copyLink": "Copia l’enllaç",
   "forms.publish.generatePrefill": "Genera un enllaç emplenat prèviament",
   "forms.publish.includeDescendants": "Inclou subdepartaments",
@@ -230,10 +233,12 @@ export default {
   "forms.publish.manageCollaborators": "Gestiona editors i lectors",
   "forms.publish.prefillFailed": "No s’ha pogut crear l’enllaç emplenat prèviament.",
   "forms.publish.prefillHeading": "Enllaç emplenat prèviament",
-  "forms.publish.publicPolicyDisabledHint": "La política de l’organització desactiva els enllaços públics. Un administrador els pot activar a Administració › Aplicacions › Formularis.",
+  "forms.publish.publicPolicyDisabledHint":
+    "La política de l’organització desactiva els enllaços públics. Un administrador els pot activar a Administració › Aplicacions › Formularis.",
   "forms.publish.publishButton": "Publica el formulari",
   "forms.publish.publishedNotice": "S’ha publicat el formulari.",
-  "forms.publish.signInRequiredWarning": "La configuració actual o les preguntes de càrrega de fitxers requereixen iniciar sessió. Es denegarà l’accés públic.",
+  "forms.publish.signInRequiredWarning":
+    "La configuració actual o les preguntes de càrrega de fitxers requereixen iniciar sessió. Es denegarà l’accés públic.",
   "forms.publish.targetIdsLabel": "ID de destinació (separats per comes)",
   "forms.publish.title": "Publica i comparteix",
   "forms.qtype.checkboxGrid": "Graella de caselles",
@@ -269,7 +274,8 @@ export default {
   "forms.responses.acceptingLabel": "Accepta respostes",
   "forms.responses.acceptingOff": "S’ha aturat temporalment la recollida de respostes.",
   "forms.responses.acceptingOn": "S’accepten respostes.",
-  "forms.responses.aiNeedsText": "Afegeix una pregunta de resposta curta o paràgraf i recull una resposta escrita per resumir-la.",
+  "forms.responses.aiNeedsText":
+    "Afegeix una pregunta de resposta curta o paràgraf i recull una resposta escrita per resumir-la.",
   "forms.responses.aiSummarize": "Resumeix amb IA",
   "forms.responses.aiSummaryHeading": "Resum de respostes amb IA",
   "forms.responses.anonymousRespondent": "Participant anònim",
@@ -290,14 +296,16 @@ export default {
   "forms.responses.recordLocked": "Registre bloquejat",
   "forms.responses.recordLockedDeleteHint": "No es poden suprimir les respostes bloquejades.",
   "forms.responses.sheetLinked": "Respostes sincronitzades amb el full de càlcul enllaçat: {count}.",
-  "forms.responses.smartTableOneWayHint": "Les respostes noves se sincronitzen automàticament amb la taula intel·ligent enllaçada. Els canvis directes a la taula no alteren aquest registre original d’enviaments.",
+  "forms.responses.smartTableOneWayHint":
+    "Les respostes noves se sincronitzen automàticament amb la taula intel·ligent enllaçada. Els canvis directes a la taula no alteren aquest registre original d’enviaments.",
   "forms.responses.statAvg": "Mitjana: {value}",
   "forms.responses.statMax": "Màx.: {value}",
   "forms.responses.statMin": "Mín.: {value}",
   "forms.responses.tabIndividual": "Individual",
   "forms.responses.tabQuestion": "Pregunta",
   "forms.responses.tabSummary": "Resum",
-  "forms.runner.anonymousBanner": "Formulari intern anònim. Es verifica la teva identitat per limitar les respostes a una per persona i mai no es mostra a qui les llegeix.",
+  "forms.runner.anonymousBanner":
+    "Formulari intern anònim. Es verifica la teva identitat per limitar les respostes a una per persona i mai no es mostra a qui les llegeix.",
   "forms.runner.challengeAnswerLabel": "Resposta de verificació",
   "forms.runner.challengeFailed": "No s’ha pogut carregar la pregunta de verificació.",
   "forms.runner.challengeHeading": "Cal una verificació ràpida",

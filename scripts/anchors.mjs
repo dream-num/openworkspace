@@ -58,14 +58,20 @@ const SAMPLE_QUOTE = {
 export const ANCHOR_REGISTRY = {
   file: {
     producer: { file: "modules/drive/server/knowledge.ts", symbols: ["drivePassages", 'kind: "file"'] },
-    navigation: { file: "modules/office/client/knowledge-navigation.ts", symbols: ["watchPassage", 'anchor.kind === "file"'] },
+    navigation: {
+      file: "modules/office/client/knowledge-navigation.ts",
+      symbols: ["watchPassage", 'anchor.kind === "file"'],
+    },
     navigationTest: { file: "tests/knowledge-opensearch.spec.ts", symbols: ["citation.click()", "#/file/"] },
     sampleAnchor: { kind: "file" },
   },
   paragraph: {
     producer: { file: "modules/office/server/knowledge.ts", symbols: ["officePassages", 'kind: "paragraph"'] },
     navigation: { file: "modules/office/client/doc.ts", symbols: ["focusPassage", 'anchor.kind !== "paragraph"'] },
-    navigationTest: { file: "tests/verification/office/knowledge-passages.mts", symbols: ['docHit.anchor.kind, "paragraph"', "citation.click()"] },
+    navigationTest: {
+      file: "tests/verification/office/knowledge-passages.mts",
+      symbols: ['docHit.anchor.kind, "paragraph"', "citation.click()"],
+    },
     sampleAnchor: { kind: "paragraph", start: 42, segmentId: "body", quote: SAMPLE_QUOTE },
   },
   cell: {
@@ -77,7 +83,10 @@ export const ANCHOR_REGISTRY = {
   range: {
     producer: { file: "modules/office/server/knowledge-sheet.ts", symbols: ["indexWorkbook", 'kind: "range"'] },
     navigation: { file: "modules/office/client/sheet.ts", symbols: ["focusPassage", 'anchor.kind !== "range"'] },
-    navigationTest: { file: "tests/verification/office/knowledge-passages.mts", symbols: ['sheetHit.anchor.kind, "range"', 'selected.range, "G24:G25"'] },
+    navigationTest: {
+      file: "tests/verification/office/knowledge-passages.mts",
+      symbols: ['sheetHit.anchor.kind, "range"', 'selected.range, "G24:G25"'],
+    },
     sampleAnchor: { kind: "range", sheetId: "sheet-1", startRow: 0, endRow: 2, startColumn: 0, endColumn: 3 },
   },
   chart: {
@@ -87,9 +96,18 @@ export const ANCHOR_REGISTRY = {
     sampleAnchor: { kind: "chart", sheetId: "sheet-1", chartId: "chart-1" },
   },
   comment: {
-    producer: { file: "modules/office/server/knowledge-canonical.ts", symbols: ["officeCanonicalPassages", 'kind: "comment"'] },
-    navigation: { file: "modules/office/client/knowledge-navigation.ts", symbols: ['anchor.kind === "comment"', "openComment"] },
-    navigationTest: { file: "tests/anchors-reanchor.spec.ts", symbols: ['anchor.kind === "comment"', "This passage moved."] },
+    producer: {
+      file: "modules/office/server/knowledge-canonical.ts",
+      symbols: ["officeCanonicalPassages", 'kind: "comment"'],
+    },
+    navigation: {
+      file: "modules/office/client/knowledge-navigation.ts",
+      symbols: ['anchor.kind === "comment"', "openComment"],
+    },
+    navigationTest: {
+      file: "tests/anchors-reanchor.spec.ts",
+      symbols: ['anchor.kind === "comment"', "This passage moved."],
+    },
     sampleAnchor: { kind: "comment", subUnitId: "sheet-1", threadId: "th-1", commentId: "cm-1", quote: SAMPLE_QUOTE },
   },
   baseRecord: {
@@ -112,26 +130,41 @@ export const ANCHOR_REGISTRY = {
   },
   source: {
     producer: { file: "platform/server-core/src/knowledge-query.ts", symbols: ["productPassages", 'kind: "source"'] },
-    navigation: { file: "platform/client-core/src/knowledge.tsx", symbols: ["passageHref", 'anchor.kind === "source"'] },
+    navigation: {
+      file: "platform/client-core/src/knowledge.tsx",
+      symbols: ["passageHref", 'anchor.kind === "source"'],
+    },
     navigationTest: { file: "tests/search-notebook.spec.ts", symbols: ["KNO-BP-AT-01", "docLink.click()"] },
     sampleAnchor: { kind: "source", href: "#/sites/policy-1" },
   },
   slide: {
     producer: { file: "modules/office/server/knowledge.ts", symbols: ["officePassages", 'kind: "slide"'] },
     navigation: { file: "modules/office/client/slide.ts", symbols: ["focusPassage", 'anchor.kind !== "slide"'] },
-    navigationTest: { file: "tests/verification/office/knowledge-passages.mts", symbols: ['slideHit.anchor.kind, "slide"', "citation.click()"] },
+    navigationTest: {
+      file: "tests/verification/office/knowledge-passages.mts",
+      symbols: ['slideHit.anchor.kind, "slide"', "citation.click()"],
+    },
     sampleAnchor: { kind: "slide", slideId: "slide-1", elementId: "box-1" },
   },
   message: {
     producer: { file: "modules/chat/server/knowledge.ts", symbols: ["chatPassages", 'kind: "message"'] },
-    navigation: { file: "platform/client-core/src/knowledge.tsx", symbols: ["passageHref", 'anchor.kind === "message"', "conversationRoute"] },
+    navigation: {
+      file: "platform/client-core/src/knowledge.tsx",
+      symbols: ["passageHref", 'anchor.kind === "message"', "conversationRoute"],
+    },
     navigationTest: { file: "tests/knowledge-chat-topics.spec.ts", symbols: ["Open cited message", "data-message="] },
     sampleAnchor: { kind: "message", conversation: "conv-1", thread: "msg-root", quote: SAMPLE_QUOTE },
   },
   minutes: {
     producer: { file: "modules/minutes/server/knowledge.ts", symbols: ["minutesPassages", 'kind: "minutes"'] },
-    navigation: { file: "platform/client-core/src/knowledge.tsx", symbols: ["passageHref", 'anchor.kind === "minutes"'] },
-    navigationTest: { file: "tests/knowledge-meeting-facts.spec.ts", symbols: ["Open cited minutes", "#/meet/minutes/"] },
+    navigation: {
+      file: "platform/client-core/src/knowledge.tsx",
+      symbols: ["passageHref", 'anchor.kind === "minutes"'],
+    },
+    navigationTest: {
+      file: "tests/knowledge-meeting-facts.spec.ts",
+      symbols: ["Open cited minutes", "#/meet/minutes/"],
+    },
     sampleAnchor: {
       kind: "minutes",
       item: 2,
@@ -146,13 +179,29 @@ export const ANCHOR_REGISTRY = {
   // Wave 1 kinds verified by BP87 (`mailPart`) and BP88 (`transcriptSegment`, `calendarEvent`, `task`).
   mailPart: {
     producer: { file: "modules/mail/server/knowledge.ts", symbols: ["mailKnowledge", 'kind: "mailPart"'] },
-    navigation: { file: "modules/mail/client/knowledge-navigation.ts", symbols: ["openMailPartAnchor", 'kind: "mailPart"'] },
+    navigation: {
+      file: "modules/mail/client/knowledge-navigation.ts",
+      symbols: ["openMailPartAnchor", 'kind: "mailPart"'],
+    },
     navigationTest: { file: "tests/mail-part-anchor.spec.ts", symbols: ["mailPartAnchorHref", "DEC-AT-105"] },
-    sampleAnchor: { kind: "mailPart", mailboxId: "mbx-1", messageId: "msg-1", mimePart: "1.1", startOffset: 10, quote: SAMPLE_QUOTE },
+    sampleAnchor: {
+      kind: "mailPart",
+      mailboxId: "mbx-1",
+      messageId: "msg-1",
+      mimePart: "1.1",
+      startOffset: 10,
+      quote: SAMPLE_QUOTE,
+    },
   },
   transcriptSegment: {
-    producer: { file: "modules/transcription/server/knowledge.ts", symbols: ["transcriptKnowledge", 'kind: "transcriptSegment"'] },
-    navigation: { file: "modules/meet/client/knowledge-navigation.ts", symbols: ["transcriptSegmentHref", "loadTranscriptSegmentAnchor"] },
+    producer: {
+      file: "modules/transcription/server/knowledge.ts",
+      symbols: ["transcriptKnowledge", 'kind: "transcriptSegment"'],
+    },
+    navigation: {
+      file: "modules/meet/client/knowledge-navigation.ts",
+      symbols: ["transcriptSegmentHref", "loadTranscriptSegmentAnchor"],
+    },
     navigationTest: { file: "tests/anchors-bp88.spec.ts", symbols: ["transcriptSegmentHref", "clickCitationLink"] },
     sampleAnchor: {
       kind: "transcriptSegment",
@@ -166,28 +215,52 @@ export const ANCHOR_REGISTRY = {
   },
   calendarEvent: {
     producer: { file: "modules/calendar/server/knowledge.ts", symbols: ["calendarKnowledge", 'kind: "calendarEvent"'] },
-    navigation: { file: "modules/calendar/client/knowledge-navigation.ts", symbols: ["calendarEventHref", "parseCalendarEventRoute"] },
+    navigation: {
+      file: "modules/calendar/client/knowledge-navigation.ts",
+      symbols: ["calendarEventHref", "parseCalendarEventRoute"],
+    },
     navigationTest: { file: "tests/anchors-bp88.spec.ts", symbols: ["calendarEventHref", "clickCitationLink"] },
     sampleAnchor: { kind: "calendarEvent", calendarId: "cal-1", eventId: "evt-1", occurrence: "2026-12-10T09:00:00Z" },
   },
   task: {
     producer: { file: "modules/todos/server/knowledge.ts", symbols: ["todoKnowledge", 'kind: "task"'] },
-    navigation: { file: "modules/calendar/client/knowledge-navigation.ts", symbols: ["taskAnchorHref", "parseTaskAnchorRoute"] },
+    navigation: {
+      file: "modules/calendar/client/knowledge-navigation.ts",
+      symbols: ["taskAnchorHref", "parseTaskAnchorRoute"],
+    },
     navigationTest: { file: "tests/anchors-bp88.spec.ts", symbols: ["taskAnchorHref", "clickCitationLink"] },
     sampleAnchor: { kind: "task", listId: "list-1", taskId: "task-1" },
   },
   // Wave 3 final kind verified by BP78 (`outsideRecord`).
   outsideRecord: {
-    producer: { file: "modules/automation/server/knowledge-outside-record-anchor.ts", symbols: ["createOutsideRecordPassageSource", 'kind: "outsideRecord"'] },
-    navigation: { file: "modules/automation/client/knowledge-navigation.ts", symbols: ["outsideRecordAnchorHref", "parseOutsideRecordAnchorRoute"] },
-    navigationTest: { file: "tests/trace-refs-drivers-bp78.spec.ts", symbols: ["outsideRecordAnchorHref", "data-anchor-focused"] },
+    producer: {
+      file: "modules/automation/server/knowledge-outside-record-anchor.ts",
+      symbols: ["createOutsideRecordPassageSource", 'kind: "outsideRecord"'],
+    },
+    navigation: {
+      file: "modules/automation/client/knowledge-navigation.ts",
+      symbols: ["outsideRecordAnchorHref", "parseOutsideRecordAnchorRoute"],
+    },
+    navigationTest: {
+      file: "tests/trace-refs-drivers-bp78.spec.ts",
+      symbols: ["outsideRecordAnchorHref", "data-anchor-focused"],
+    },
     sampleAnchor: { kind: "outsideRecord", connectionId: "conn-crm", recordId: "opp-1", field: "discount_pct" },
   },
   // Wave 2 kind verified by BP89 (`decision`).
   decision: {
-    producer: { file: "modules/projects/server/knowledge-decision-anchor.ts", symbols: ["createDecisionPassageSource", 'kind: "decision"'] },
-    navigation: { file: "modules/projects/client/knowledge-navigation.ts", symbols: ["decisionAnchorHref", "parseDecisionAnchorRoute"] },
-    navigationTest: { file: "tests/project-evidence-bp89.spec.ts", symbols: ["decisionAnchorHref", "data-anchor-focused"] },
+    producer: {
+      file: "modules/projects/server/knowledge-decision-anchor.ts",
+      symbols: ["createDecisionPassageSource", 'kind: "decision"'],
+    },
+    navigation: {
+      file: "modules/projects/client/knowledge-navigation.ts",
+      symbols: ["decisionAnchorHref", "parseDecisionAnchorRoute"],
+    },
+    navigationTest: {
+      file: "tests/project-evidence-bp89.spec.ts",
+      symbols: ["decisionAnchorHref", "data-anchor-focused"],
+    },
     sampleAnchor: { kind: "decision", decisionId: "dec-1", optionId: "opt-2", version: 2 },
   },
 };
@@ -205,7 +278,9 @@ function verifyFilePiece(root, kind, label, piece, problems) {
   const content = readFileSync(abs, "utf8");
   for (const symbol of piece.symbols ?? []) {
     if (!content.includes(symbol)) {
-      problems.push(`Anchor kind "${kind}" ${label} (${piece.file}) is missing expected token ${JSON.stringify(symbol)}.`);
+      problems.push(
+        `Anchor kind "${kind}" ${label} (${piece.file}) is missing expected token ${JSON.stringify(symbol)}.`,
+      );
     }
   }
 }
@@ -231,7 +306,9 @@ function verifyWebAnnotationMapping(kind, sampleAnchor, mapToWebAnnotation, prob
     unpinned = mapToWebAnnotation(resourceUri, sampleAnchor);
     pinned = mapToWebAnnotation(resourceUri, sampleAnchor, "rev-check");
   } catch (error) {
-    problems.push(`Anchor kind "${kind}" Web Annotation mapping threw: ${error instanceof Error ? error.message : String(error)}`);
+    problems.push(
+      `Anchor kind "${kind}" Web Annotation mapping threw: ${error instanceof Error ? error.message : String(error)}`,
+    );
     return;
   }
   if (unpinned === undefined || unpinned === null || pinned === undefined || pinned === null) {
@@ -243,17 +320,36 @@ function verifyWebAnnotationMapping(kind, sampleAnchor, mapToWebAnnotation, prob
     if (unpinned !== resourceUri) {
       problems.push(`Anchor kind "${kind}" Web Annotation mapping must return the bare resource IRI when unpinned.`);
     }
-    if (typeof pinned !== "object" || pinned.type !== "SpecificResource" || pinned.source !== resourceUri || pinned.selector !== undefined) {
-      problems.push(`Anchor kind "${kind}" pinned Web Annotation mapping must be a SpecificResource with TimeState and no selector.`);
+    if (
+      typeof pinned !== "object" ||
+      pinned.type !== "SpecificResource" ||
+      pinned.source !== resourceUri ||
+      pinned.selector !== undefined
+    ) {
+      problems.push(
+        `Anchor kind "${kind}" pinned Web Annotation mapping must be a SpecificResource with TimeState and no selector.`,
+      );
     }
     return;
   }
 
-  if (typeof unpinned !== "object" || unpinned.type !== "SpecificResource" || typeof unpinned.source !== "string" || !unpinned.source) {
-    problems.push(`Anchor kind "${kind}" Web Annotation mapping must return a SpecificResource with a non-empty source.`);
+  if (
+    typeof unpinned !== "object" ||
+    unpinned.type !== "SpecificResource" ||
+    typeof unpinned.source !== "string" ||
+    !unpinned.source
+  ) {
+    problems.push(
+      `Anchor kind "${kind}" Web Annotation mapping must return a SpecificResource with a non-empty source.`,
+    );
     return;
   }
-  if (typeof pinned !== "object" || pinned.type !== "SpecificResource" || pinned.revision !== "rev-check" || pinned.state?.type !== "TimeState") {
+  if (
+    typeof pinned !== "object" ||
+    pinned.type !== "SpecificResource" ||
+    pinned.revision !== "rev-check" ||
+    pinned.state?.type !== "TimeState"
+  ) {
     problems.push(`Anchor kind "${kind}" pinned Web Annotation mapping must populate revision and TimeState.`);
     return;
   }
@@ -270,7 +366,9 @@ function verifyWebAnnotationMapping(kind, sampleAnchor, mapToWebAnnotation, prob
     }
     const frag = selectors.find((s) => s.type === "FragmentSelector");
     if (!frag || frag.conformsTo !== RFC7111_CSV_CONFORMS_TO || frag.note !== RFC_7111_BORROWED_NOTE) {
-      problems.push(`Anchor kind "${kind}" Web Annotation mapping must emit an RFC 7111 FragmentSelector carrying RFC_7111_BORROWED_NOTE.`);
+      problems.push(
+        `Anchor kind "${kind}" Web Annotation mapping must emit an RFC 7111 FragmentSelector carrying RFC_7111_BORROWED_NOTE.`,
+      );
     }
   } else if (kind === "page") {
     const frag = selectors.find((s) => s.type === "FragmentSelector");
@@ -279,8 +377,14 @@ function verifyWebAnnotationMapping(kind, sampleAnchor, mapToWebAnnotation, prob
     }
   } else if (kind === "minutes" || kind === "transcriptSegment") {
     const frag = selectors.find((s) => s.type === "FragmentSelector");
-    if (!frag || frag.conformsTo !== W3C_MEDIA_FRAGS_CONFORMS_TO || !/^t=\d+(?:\.\d+)?,\d+(?:\.\d+)?$/.test(frag.value)) {
-      problems.push(`Anchor kind "${kind}" Web Annotation mapping must emit a W3C Media Fragments t=start,end FragmentSelector.`);
+    if (
+      !frag ||
+      frag.conformsTo !== W3C_MEDIA_FRAGS_CONFORMS_TO ||
+      !/^t=\d+(?:\.\d+)?,\d+(?:\.\d+)?$/.test(frag.value)
+    ) {
+      problems.push(
+        `Anchor kind "${kind}" Web Annotation mapping must emit a W3C Media Fragments t=start,end FragmentSelector.`,
+      );
     }
   } else if (kind === "paragraph" || kind === "mailPart") {
     const pos = selectors.find((s) => s.type === "TextPositionSelector");
@@ -297,7 +401,9 @@ function verifyWebAnnotationMapping(kind, sampleAnchor, mapToWebAnnotation, prob
   if ("quote" in sampleAnchor && sampleAnchor.quote) {
     const quoteSel = selectors.find((s) => s.type === "TextQuoteSelector");
     if (!quoteSel || quoteSel.exact !== sampleAnchor.quote.exact) {
-      problems.push(`Anchor kind "${kind}" Web Annotation mapping must emit a TextQuoteSelector when quote is present.`);
+      problems.push(
+        `Anchor kind "${kind}" Web Annotation mapping must emit a TextQuoteSelector when quote is present.`,
+      );
     }
   }
 }
@@ -367,9 +473,7 @@ function extractDeclarationBody(source, matchIndex, keyword) {
         const beforeTrim = after.slice(eq + 1, i).trimEnd();
         const rest = after.slice(i + 1);
         const nextLine = rest.trimStart();
-        const continues = beforeTrim.length === 0
-          || /[=|&?,:(]\s*$/u.test(beforeTrim)
-          || /^[|&?]/u.test(nextLine);
+        const continues = beforeTrim.length === 0 || /[=|&?,:(]\s*$/u.test(beforeTrim) || /^[|&?]/u.test(nextLine);
         if (!continues) return after.slice(0, i);
       }
     }
@@ -405,7 +509,9 @@ function verifyLegacyCitationShapes(root, coreSrcDir, legacyShapes, problems) {
     const content = readFileSync(abs, "utf8");
     const declRe = new RegExp(`export\\s+(?:interface|type)\\s+${entry.name}\\b`);
     if (!declRe.test(content)) {
-      problems.push(`E.12 violation: legacy citation shape "${entry.name}" is not exported by ${entry.path} (remove it from LEGACY_CITATION_SHAPES once migrated).`);
+      problems.push(
+        `E.12 violation: legacy citation shape "${entry.name}" is not exported by ${entry.path} (remove it from LEGACY_CITATION_SHAPES once migrated).`,
+      );
     }
     const normalizedPath = entry.path.replaceAll("\\", "/");
     const set = allowedByFile.get(normalizedPath) ?? new Set();
@@ -418,7 +524,8 @@ function verifyLegacyCitationShapes(root, coreSrcDir, legacyShapes, problems) {
     return;
   }
 
-  const declPattern = /export\s+(?:declare\s+)?(interface|type)\s+([A-Za-z0-9_]*(?:Citation|Provenance|Evidence|EvidenceItem))\b/g;
+  const declPattern =
+    /export\s+(?:declare\s+)?(interface|type)\s+([A-Za-z0-9_]*(?:Citation|Provenance|Evidence|EvidenceItem))\b/g;
   const unifiedRefPattern = /\b(PassageAnchor|PinnedAnchor|EvidenceItem|EvidenceProvenance)\b/;
 
   for (const name of readdirSync(coreSrcDir)) {
@@ -507,7 +614,9 @@ if (invokedDirectly) {
   const root = resolve(process.argv[2] ?? defaultRoot);
   const report = verifyAnchors({ root });
   if (!report.ok) {
-    console.error(`${report.problems.length} anchor check problem${report.problems.length === 1 ? "" : "s"}:\n  ${report.problems.join("\n  ")}`);
+    console.error(
+      `${report.problems.length} anchor check problem${report.problems.length === 1 ? "" : "s"}:\n  ${report.problems.join("\n  ")}`,
+    );
     process.exit(1);
   }
   console.log(

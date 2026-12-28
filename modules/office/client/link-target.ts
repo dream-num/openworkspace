@@ -40,9 +40,7 @@ export function normalizeOfficeLinkHash(
 }
 
 /** Installs the alias hash normalizer at startup and on every `hashchange` before the workspace shell reads it. */
-export function watchOfficeLinkRoutes(
-  target: Pick<Window, "location" | "history" | "addEventListener">,
-): void {
+export function watchOfficeLinkRoutes(target: Pick<Window, "location" | "history" | "addEventListener">): void {
   normalizeOfficeLinkHash(target.location, target.history);
   target.addEventListener("hashchange", () => normalizeOfficeLinkHash(target.location, target.history));
 }
@@ -52,7 +50,8 @@ export type OfficeLinkTarget = Pick<ResourceLinkTarget, "range" | "slide" | "hea
 /** Notification links identify the exact comment, which may be a reply on any page. */
 export function readCommentId(query: URLSearchParams) {
   const ids = query.getAll("commentId");
-  if (ids.length === 1 && isOfficeMentionId(ids[0]) && !query.has("subUnit") && !query.has("commentThread")) return ids[0];
+  if (ids.length === 1 && isOfficeMentionId(ids[0]) && !query.has("subUnit") && !query.has("commentThread"))
+    return ids[0];
 }
 
 export function commentLinkQuery(subUnitId: string, threadId: string): string {
@@ -67,7 +66,8 @@ export function readCommentTarget(query: URLSearchParams) {
   if (direct && query.has("commentThread")) return;
   const threads = query.getAll(direct ? "thread" : "commentThread");
   if (query.has("commentId") || subUnits.length !== 1 || threads.length !== 1) return;
-  const [subUnitId] = subUnits, [threadId] = threads;
+  const [subUnitId] = subUnits,
+    [threadId] = threads;
   if (!subUnitId || !threadId || subUnitId.length > 256 || threadId.length > 256) return;
   if (direct && query.has("comment")) {
     const replies = query.getAll("comment");
@@ -167,7 +167,10 @@ export function findHeadingOffset(
     const end = para.startIndex;
     from = para.startIndex + 1;
     if (end <= start || end > stream.length) continue;
-    const text = stream.slice(start, end).replace(/[\u0000-\u0008\u000a-\u001f]/g, "").trim();
+    const text = stream
+      .slice(start, end)
+      .replace(/[\u0000-\u0008\u000a-\u001f]/g, "")
+      .trim();
     const isHeading = isHeadingStyle(para.paragraphStyle?.namedStyleType);
 
     if (para.paragraphId && para.paragraphId === trimmed) {

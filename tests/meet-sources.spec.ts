@@ -3,8 +3,8 @@ import type { TestContext } from "node:test";
 import { expect, test, type Page } from "@playwright/test";
 import { callVoiceStandIn } from "../apps/api/src/call-voice.testing.ts";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
-import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { turnOnWithDefaults } from "./support/features";
+import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
 /*
@@ -18,19 +18,27 @@ const MODULES = `${WITH_AI},rtc,meet,knowledge`;
 async function call<T = any>(page: Page, origin: string, id: string, input: object): Promise<T> {
   const response = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
-  return await response.json() as T;
+  return (await response.json()) as T;
 }
 
 async function signInAdmin(page: Page, link: string) {
   await page.goto(link);
   await makeAdministrator(page);
-  await expect(page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first()).toBeVisible({ timeout: 60_000 });
+  await expect(
+    page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first(),
+  ).toBeVisible({ timeout: 60_000 });
 }
 
-test("Sources panel displays cited public answers, open questions and requester-only private answers on desktop and phone (HAT-47 to HAT-50)", async ({ browser }, info) => {
+test("Sources panel displays cited public answers, open questions and requester-only private answers on desktop and phone (HAT-47 to HAT-50)", async ({
+  browser,
+}, info) => {
   test.setTimeout(240_000);
   const closing: (() => unknown)[] = [];
-  const fakeContext = { after: (close: () => unknown) => { closing.push(close); } } as unknown as TestContext;
+  const fakeContext = {
+    after: (close: () => unknown) => {
+      closing.push(close);
+    },
+  } as unknown as TestContext;
   const mediaSecret = randomBytes(32).toString("hex");
   const voiceSecret = randomBytes(32).toString("hex");
   const media = await mediaStandIn(fakeContext, mediaSecret);
@@ -63,11 +71,21 @@ test("Sources panel displays cited public answers, open questions and requester-
     const currentAgent = await call<{ version: number }>(host, server.origin, "copilot.agent.get", {});
     await call(host, server.origin, "copilot.agent.update", { name: "Mochi", expectedVersion: currentAgent.version });
     const conn = await call<{ id: string }>(host, server.origin, "models.connection.create", {
-      preset: "openai", name: "Stand-in Chat", address: stub.url, key: STUB_KEY, limits: { concurrency: 16, timeoutMs: 30_000 },
+      preset: "openai",
+      name: "Stand-in Chat",
+      address: stub.url,
+      key: STUB_KEY,
+      limits: { concurrency: 16, timeoutMs: 30_000 },
     });
     expect((await call<{ ok: boolean }>(host, server.origin, "models.connection.test", { id: conn.id })).ok).toBe(true);
-    await call(host, server.origin, "models.default.set", { kind: "chat", model: { connection: conn.id, model: "gpt-4.1" } });
-    await call(host, server.origin, "models.default.set", { kind: "fast", model: { connection: conn.id, model: "gpt-4.1-mini" } });
+    await call(host, server.origin, "models.default.set", {
+      kind: "chat",
+      model: { connection: conn.id, model: "gpt-4.1" },
+    });
+    await call(host, server.origin, "models.default.set", {
+      kind: "fast",
+      model: { connection: conn.id, model: "gpt-4.1-mini" },
+    });
     await turnOnWithDefaults(
       (id, input) => call(host, server.origin, id, input),
       ["copilot.callHosting", "knowledge.answers"],
@@ -75,7 +93,9 @@ test("Sources panel displays cited public answers, open questions and requester-
 
     // Invite Bob to the organization and sign him in.
     const invite = await call<{ link: string }>(host, server.origin, "organization.invitation.create", {
-      email: "bob@example.com", role: "member", link: true,
+      email: "bob@example.com",
+      role: "member",
+      link: true,
     });
     const token = /#\/join\/([\w-]+)/.exec(invite.link)![1];
     const made = await member.request.post(`${server.origin}/workspace-api/account/create`, {
@@ -83,19 +103,43 @@ test("Sources panel displays cited public answers, open questions and requester-
       headers: { origin: server.origin },
     });
     expect(made.ok(), await made.text()).toBe(true);
-    const bobId = ((await (await member.request.get(`${server.origin}/workspace-api/session`)).json()) as { principal: { user: { id: string } } }).principal.user.id;
+    const bobId = (
+      (await (await member.request.get(`${server.origin}/workspace-api/session`)).json()) as {
+        principal: { user: { id: string } };
+      }
+    ).principal.user.id;
 
     // Create a shared Pricing Plan document and wait for Knowledge indexing.
     const plan = await call<{ id: string }>(host, server.origin, "office.document.create", {
-      kind: "doc", name: "Pricing Plan", text: "Starter plan pricing is 29 dollars per seat.",
+      kind: "doc",
+      name: "Pricing Plan",
+      text: "Starter plan pricing is 29 dollars per seat.",
     });
-    await call(host, server.origin, "drive.access.grant", { id: plan.id, subject: { kind: "user", id: bobId }, role: "viewer" });
-    await expect.poll(async () => (await call<{ passages: unknown[] }>(member, server.origin, "knowledge.search", { query: "pricing" })).passages.length, { timeout: 20_000 }).toBeGreaterThanOrEqual(1);
+    await call(host, server.origin, "drive.access.grant", {
+      id: plan.id,
+      subject: { kind: "user", id: bobId },
+      role: "viewer",
+    });
+    await expect
+      .poll(
+        async () =>
+          (await call<{ passages: unknown[] }>(member, server.origin, "knowledge.search", { query: "pricing" }))
+            .passages.length,
+        { timeout: 20_000 },
+      )
+      .toBeGreaterThanOrEqual(1);
 
     // Create the meeting, appoint Mochi, and join as both Ada and Bob.
-    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(host, server.origin, "meet.meeting.create", {
-      title: "Pricing Sync", invitees: [bobId], files: [plan.id],
-    });
+    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(
+      host,
+      server.origin,
+      "meet.meeting.create",
+      {
+        title: "Pricing Sync",
+        invitees: [bobId],
+        files: [plan.id],
+      },
+    );
     await call(host, server.origin, "meet.agent.appoint", { meeting: meeting.id });
 
     await host.goto(new URL(meeting.link, server.origin).href);
@@ -114,7 +158,13 @@ test("Sources panel displays cited public answers, open questions and requester-
 
     // 1. Public cited Q&A (HAT-47 / HAT-48): Bob asks about pricing -> both Bob and Ada see the citation with link!
     await scriptChat([
-      { text: JSON.stringify({ status: "answered", answer: "According to Pricing Plan, starter pricing is 29 dollars per seat.", used: [1] }) },
+      {
+        text: JSON.stringify({
+          status: "answered",
+          answer: "According to Pricing Plan, starter pricing is 29 dollars per seat.",
+          used: [1],
+        }),
+      },
     ]);
     await member.getByPlaceholder("Ask the meeting agent…").fill("What does the plan say about pricing?");
     await member.getByRole("button", { name: "Ask", exact: true }).click();
@@ -138,14 +188,22 @@ test("Sources panel displays cited public answers, open questions and requester-
 
     // 3. Private answer (HAT-50): Bob switches to "Private (only you)" -> visible ONLY to Bob, NEVER to Ada!
     await scriptChat([
-      { text: JSON.stringify({ status: "answered", answer: "Private note from Pricing Plan: starter is 29 dollars.", used: [1] }) },
+      {
+        text: JSON.stringify({
+          status: "answered",
+          answer: "Private note from Pricing Plan: starter is 29 dollars.",
+          used: [1],
+        }),
+      },
     ]);
     await member.getByRole("radio", { name: /Private/i }).click();
     await expect(member.getByRole("link", { name: /Ask your own agent/i })).toBeVisible();
     await member.getByPlaceholder("Ask the agent in private…").fill("Private pricing check?");
     await member.getByRole("button", { name: "Ask", exact: true }).click();
 
-    await expect(member.getByTestId("sources-private")).toContainText("Private note from Pricing Plan", { timeout: 15_000 });
+    await expect(member.getByTestId("sources-private")).toContainText("Private note from Pricing Plan", {
+      timeout: 15_000,
+    });
     await expect(host.getByTestId("sources-private")).toHaveCount(0);
     await expect(host.getByTestId("sources-panel")).not.toContainText("Private note from Pricing Plan");
 
@@ -177,7 +235,9 @@ test("Sources panel displays cited public answers, open questions and requester-
     await member.getByRole("button", { name: "Sources", exact: true }).click({ timeout: 10_000 });
     await expect(member.getByTestId("sources-panel")).toBeVisible({ timeout: 10_000 });
     await expect(member.getByTestId("sources-public")).toContainText("29 dollars per seat", { timeout: 10_000 });
-    await expect(member.getByTestId("sources-private")).toContainText("Private note from Pricing Plan", { timeout: 10_000 });
+    await expect(member.getByTestId("sources-private")).toContainText("Private note from Pricing Plan", {
+      timeout: 10_000,
+    });
     const phonePanel = (await member.locator(".mc-panel").boundingBox())!;
     const phoneAsk = (await member.getByTestId("sources-ask-form").boundingBox())!;
     const phoneCard = (await member.getByTestId("source-answer").first().boundingBox())!;

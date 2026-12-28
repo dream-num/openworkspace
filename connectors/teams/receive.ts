@@ -13,7 +13,8 @@ export function teamsInstallation(delivery: PlatformDelivery): string | undefine
   return id(audience) ? audience : undefined;
 }
 
-const activityOf = (delivery: PlatformDelivery) => typeof delivery?.rawBody === "string" ? parsed(delivery.rawBody) : undefined;
+const activityOf = (delivery: PlatformDelivery) =>
+  typeof delivery?.rawBody === "string" ? parsed(delivery.rawBody) : undefined;
 
 /**
  * An activity is taken once by its conversation and its id, which a resent activity keeps. Microsoft does not say an
@@ -25,7 +26,11 @@ export function teamsDeliveryId(delivery: PlatformDelivery): string | undefined 
   return activity && id(activity.id) && id(conversation) ? conversation + "\n" + activity.id : undefined;
 }
 
-interface Mentioned { text: string; id: string; name: string }
+interface Mentioned {
+  text: string;
+  id: string;
+  name: string;
+}
 
 function mentions(entities: unknown): Mentioned[] | undefined {
   if (entities === undefined) return [];
@@ -34,8 +39,11 @@ function mentions(entities: unknown): Mentioned[] | undefined {
   for (const entity of entities) {
     if (!record(entity) || entity.type !== "mention") continue;
     if (!record(entity.mentioned) || !id(entity.mentioned.id)) return undefined;
-    found.push({ text: typeof entity.text === "string" ? entity.text : "", id: entity.mentioned.id,
-      name: typeof entity.mentioned.name === "string" ? entity.mentioned.name : "" });
+    found.push({
+      text: typeof entity.text === "string" ? entity.text : "",
+      id: entity.mentioned.id,
+      name: typeof entity.mentioned.name === "string" ? entity.mentioned.name : "",
+    });
   }
   return found;
 }
@@ -59,30 +67,57 @@ export function readTeams(delivery: PlatformDelivery, botUserId?: string): Platf
   if (activity.type !== "message") return { kind: "ignored", reason: "not_a_mention" };
   if (!botUserId?.startsWith(botPrefix)) return { kind: "ignored", reason: "incomplete" };
   const { from, recipient, conversation, channelData } = activity;
-  if (!record(from) || !record(recipient) || !record(conversation) || !record(channelData) || !record(channelData.tenant)) {
+  if (
+    !record(from) ||
+    !record(recipient) ||
+    !record(conversation) ||
+    !record(channelData) ||
+    !record(channelData.tenant)
+  ) {
     return { kind: "ignored", reason: "incomplete" };
   }
   if (recipient.id !== botUserId) return { kind: "ignored", reason: "incomplete" };
-  if (from.id === botUserId || from.role === "bot" || (typeof from.id === "string" && from.id.startsWith(botPrefix))) return { kind: "ignored", reason: "from_a_bot" };
+  if (from.id === botUserId || from.role === "bot" || (typeof from.id === "string" && from.id.startsWith(botPrefix)))
+    return { kind: "ignored", reason: "from_a_bot" };
   // The tenant the conversation belongs to, which `verify` held to the installation's. The speaker is named in it.
   const tenant = channelData.tenant.id;
-  if (!id(tenant) || (conversation.tenantId !== undefined && conversation.tenantId !== tenant)) return { kind: "ignored", reason: "incomplete" };
+  if (!id(tenant) || (conversation.tenantId !== undefined && conversation.tenantId !== tenant))
+    return { kind: "ignored", reason: "incomplete" };
   const mentioned = mentions(activity.entities);
-  if (!mentioned || typeof conversation.conversationType !== "string" || !conversationTypes.includes(conversation.conversationType)) {
+  if (
+    !mentioned ||
+    typeof conversation.conversationType !== "string" ||
+    !conversationTypes.includes(conversation.conversationType)
+  ) {
     return { kind: "ignored", reason: "incomplete" };
   }
   // In a personal chat everything is written to the bot. In a group chat or a channel only a mention of it is.
-  if (conversation.conversationType !== "personal" && !mentioned.some(entry => entry.id === botUserId)) return { kind: "ignored", reason: "not_a_mention" };
+  if (conversation.conversationType !== "personal" && !mentioned.some((entry) => entry.id === botUserId))
+    return { kind: "ignored", reason: "not_a_mention" };
   const service = teamsServiceUrl(activity.serviceUrl);
   const sentAt = typeof activity.timestamp === "string" ? Date.parse(activity.timestamp) : NaN;
-  if (!service || !id(from.aadObjectId) || !id(conversation.id) || !id(activity.id) || typeof activity.text !== "string" || !Number.isSafeInteger(sentAt)) {
+  if (
+    !service ||
+    !id(from.aadObjectId) ||
+    !id(conversation.id) ||
+    !id(activity.id) ||
+    typeof activity.text !== "string" ||
+    !Number.isSafeInteger(sentAt)
+  ) {
     return { kind: "ignored", reason: "incomplete" };
   }
   // The speaker is their Microsoft Entra object id in that tenant. Their name and the Teams-only `29:` id are not read (AGP-060).
-  return { kind: "mention", mention: {
-    installation: botUserId.slice(botPrefix.length), speaker: { platform: "teams", workspace: tenant, user: from.aadObjectId },
-    text: named(activity.text, mentioned).trim(),
-    // An answer replies to the message that asked. In a channel the conversation's id names that message's thread.
-    conversation: teamsConversation(service, conversation.id), thread: activity.id, deliveryId: conversation.id + "\n" + activity.id, sentAt,
-  } };
+  return {
+    kind: "mention",
+    mention: {
+      installation: botUserId.slice(botPrefix.length),
+      speaker: { platform: "teams", workspace: tenant, user: from.aadObjectId },
+      text: named(activity.text, mentioned).trim(),
+      // An answer replies to the message that asked. In a channel the conversation's id names that message's thread.
+      conversation: teamsConversation(service, conversation.id),
+      thread: activity.id,
+      deliveryId: conversation.id + "\n" + activity.id,
+      sentAt,
+    },
+  };
 }

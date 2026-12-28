@@ -1,11 +1,11 @@
-import { FILE_RESOURCE_TYPE, trashedIds } from "@open-workspace/core/files";
-import type { WorkspaceFile } from "./model";
 import { emptyFileQuery, matchesFileQuery, type FileLocation } from "@open-workspace/core/file-query";
+import { FILE_RESOURCE_TYPE, trashedIds } from "@open-workspace/core/files";
 import type { KnowledgeSearchInput, PassageField } from "@open-workspace/core/knowledge";
 import { addDays, createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
+import type { WorkspaceFile } from "./model";
 
 export const datePresets = ["any", "today", "week", "month", "custom"] as const;
-export type DatePreset = typeof datePresets[number];
+export type DatePreset = (typeof datePresets)[number];
 
 export interface SearchFilters {
   type: string;
@@ -23,7 +23,13 @@ export interface SearchFilters {
 
 const fileDefaults = { kind: "", location: "", owner: "", starred: false, titleOnly: false } as const;
 export const defaults: SearchFilters = {
-  ...fileDefaults, type: "", field: "", person: "", date: "any", from: "", to: "",
+  ...fileDefaults,
+  type: "",
+  field: "",
+  person: "",
+  date: "any",
+  from: "",
+  to: "",
 };
 
 export function changeFilters(current: SearchFilters, patch: Partial<SearchFilters>): SearchFilters {
@@ -44,8 +50,12 @@ const clock = createTimeService();
 export function searchRequest(query: string, filters: SearchFilters, zone: string, time = clock): KnowledgeSearchInput {
   const { type, field, person, date, from, to } = filters;
   const request: KnowledgeSearchInput = {
-    query: query.trim(), ranking: "keyword", limit: 12, type: type || undefined,
-    field: field || undefined, person: person.trim() || undefined,
+    query: query.trim(),
+    ranking: "keyword",
+    limit: 12,
+    type: type || undefined,
+    field: field || undefined,
+    person: person.trim() || undefined,
   };
   if (date === "custom") {
     if (from) request.from = epochMilliseconds(time.dayBounds(from, zone).start);
@@ -59,14 +69,19 @@ export function searchRequest(query: string, filters: SearchFilters, zone: strin
   return request;
 }
 
-export const fileConstraints = (filters: SearchFilters) => Boolean(filters.kind || filters.starred || filters.location || filters.owner);
+export const fileConstraints = (filters: SearchFilters) =>
+  Boolean(filters.kind || filters.starred || filters.location || filters.owner);
 
 // Both the title fallback and indexed content must agree with Drive about uploads, shared files and trash.
 export function searchCatalog(files: WorkspaceFile[], filters: SearchFilters, zone: string) {
   const trash = trashedIds(files);
   const query = {
-    ...emptyFileQuery(), type: filters.kind, location: filters.location || undefined, starred: filters.starred,
-    owner: filters.owner === "-me" ? "me" : filters.owner, notOwner: filters.owner === "-me",
+    ...emptyFileQuery(),
+    type: filters.kind,
+    location: filters.location || undefined,
+    starred: filters.starred,
+    owner: filters.owner === "-me" ? "me" : filters.owner,
+    notOwner: filters.owner === "-me",
   };
   const catalog = new Map<string, WorkspaceFile>();
   const startOfDay = (day: string) => epochMilliseconds(clock.dayBounds(day, zone).start);

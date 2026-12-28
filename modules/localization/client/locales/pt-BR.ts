@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Usar o fuso horário deste dispositivo",
   "localization.suggestion": "Este dispositivo sugere {values}.",
   "localization.useSuggestion": "Usar sugestões do dispositivo",
-  "localization.locked": "{by, select, department {Bloqueado pelo seu departamento.} group {Bloqueado por uma política de grupo.} other {Bloqueado pela sua organização.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Bloqueado pelo seu departamento.} group {Bloqueado por uma política de grupo.} other {Bloqueado pela sua organização.}} {reason}",
   "localization.inherit": "Usar o padrão da organização",
   "localization.source.default": "Herdado do produto",
   "localization.source.language": "Segue o idioma da interface",
@@ -27,13 +28,17 @@ export default {
   "localization.save": "Salvar",
   "localization.saved": "Preferências salvas.",
   "localization.loading": "Carregando as configurações de idioma e região.",
-  "localization.conflict": "As configurações mudaram desde que você abriu a página. Recarregue-as antes de salvar novamente.",
+  "localization.conflict":
+    "As configurações mudaram desde que você abriu a página. Recarregue-as antes de salvar novamente.",
   "localization.reload": "Recarregar configurações",
   "localization.packs.title": "Pacotes de idiomas",
-  "localization.packs.lead": "Os membros veem os textos da sua organização de preferência aos da versão. Altere alguns textos, como nomes de produtos, ou forneça um idioma completo se a implantação gerenciar os pacotes.",
+  "localization.packs.lead":
+    "Os membros veem os textos da sua organização de preferência aos da versão. Altere alguns textos, como nomes de produtos, ou forneça um idioma completo se a implantação gerenciar os pacotes.",
   "localization.packs.loading": "Carregando pacotes de idiomas.",
-  "localization.packs.mode.bundled": "Com os pacotes incluídos, sua organização pode editar as traduções dos idiomas já revisados.",
-  "localization.packs.mode.managed": "Com os pacotes gerenciados, sua organização também pode publicar traduções dos idiomas que aguardam revisão.",
+  "localization.packs.mode.bundled":
+    "Com os pacotes incluídos, sua organização pode editar as traduções dos idiomas já revisados.",
+  "localization.packs.mode.managed":
+    "Com os pacotes gerenciados, sua organização também pode publicar traduções dos idiomas que aguardam revisão.",
   "localization.packs.languages": "Idiomas da interface",
   "localization.packs.language": "Idioma",
   "localization.packs.release": "Na versão",
@@ -41,16 +46,19 @@ export default {
   "localization.packs.state.complete": "Completo",
   "localization.packs.state.partial": "Aguardando revisão",
   "localization.packs.state.fallback": "Sem tradução",
-  "localization.packs.version": "Versão {version} · {entries, plural, one {# texto} other {# textos}}, revisados: {reviewed}",
+  "localization.packs.version":
+    "Versão {version} · {entries, plural, one {# texto} other {# textos}}, revisados: {reviewed}",
   "localization.packs.none": "Nenhum",
   "localization.packs.manage": "Gerenciar",
   "localization.packs.open": "Gerenciar pacote de {language}",
   "localization.packs.needsManaged": "Exige pacotes de idiomas gerenciados",
-  "localization.packs.languageLead": "Os membros que usam este idioma veem de preferência os textos publicados aqui. Cada tradução mantém o original em inglês. Se ele mudar em uma nova versão, a tradução ficará oculta até ser atualizada.",
+  "localization.packs.languageLead":
+    "Os membros que usam este idioma veem de preferência os textos publicados aqui. Cada tradução mantém o original em inglês. Se ele mudar em uma nova versão, a tradução ficará oculta até ser atualizada.",
   "localization.packs.coverage": "Cobertura",
   "localization.packs.current": "Versão {version}, publicada em {when}",
   "localization.packs.notPublished": "Sua organização não publicou nenhum pacote para este idioma.",
-  "localization.packs.counts": "Mensagens traduzidas para esta versão: {translated} de {total}, revisadas: {reviewed}, desatualizadas: {stale}",
+  "localization.packs.counts":
+    "Mensagens traduzidas para esta versão: {translated} de {total}, revisadas: {reviewed}, desatualizadas: {stale}",
   "localization.packs.texts": "Textos",
   "localization.packs.messageId": "ID da mensagem",
   "localization.packs.text": "Texto",
@@ -70,8 +78,10 @@ export default {
   "localization.packs.glossary": "ID do glossário (opcional)",
   "localization.packs.check": "Verificar",
   "localization.packs.publish": "Publicar",
-  "localization.packs.valid": "Pronto para publicar: {entries, plural, one {# texto} other {# textos}}, revisados: {reviewed}.",
-  "localization.packs.invalid": "{count, plural, one {# problema impede} other {# problemas impedem}} a publicação do pacote.",
+  "localization.packs.valid":
+    "Pronto para publicar: {entries, plural, one {# texto} other {# textos}}, revisados: {reviewed}.",
+  "localization.packs.invalid":
+    "{count, plural, one {# problema impede} other {# problemas impedem}} a publicação do pacote.",
   "localization.packs.finding.locale": "Idioma da interface sem suporte.",
   "localization.packs.finding.mode": "O modo gerenciado é necessário para publicar este pacote.",
   "localization.packs.finding.id": "ID de mensagem inválido. Use um nome como drive.moveToTrash.",
@@ -99,7 +109,8 @@ export default {
   "localization.packs.restoreVersion": "Republicar a versão {version}",
   "localization.learning.title": "Aviso sobre dados de aprendizado de IA",
   "localization.learning.contentOn": "A coleta de conteúdo está ativada para seu departamento nestes apps: {apps}.",
-  "localization.learning.contentOff": "A coleta de conteúdo está desativada para seu departamento. A menos que você recuse, só serão coletados dados sobre a estrutura dos fluxos de trabalho.",
+  "localization.learning.contentOff":
+    "A coleta de conteúdo está desativada para seu departamento. A menos que você recuse, só serão coletados dados sobre a estrutura dos fluxos de trabalho.",
   "localization.learning.optOutContent": "Recusar coleta de conteúdo para treinar modelos",
   "localization.learning.optOutStructure": "Recusar também a coleta apenas da estrutura dos fluxos",
   "localization.learning.requestErasure": "Apagar meus dados de aprendizado",
@@ -112,5 +123,5 @@ export default {
   "localization.startPage.useOrganization": "Usar a página inicial da minha organização",
   "localization.startPage.saved": "Preferência da página inicial salva.",
   "localization.app.settings.name": "Configurações",
-  "localization.admin.localization.packs.name": "Pacotes de idiomas"
+  "localization.admin.localization.packs.name": "Pacotes de idiomas",
 };

@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@open-workspace/core/api";
 import { invitationArrival, type InvitationArrival, type WorkspaceSummary } from "@open-workspace/core/organization";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { expectPartnerArrival, invitationRoute, sessionEnded, sessionScope } from "./account";
 import { callCapability } from "./capabilities";
 import { PersonalOnboarding } from "./onboarding";
 
 /** The link has been consumed. A fresh check chooses the destination only when the member continues. */
-export default function MemberWelcome({ workspace, scope, who }: {
+export default function MemberWelcome({
+  workspace,
+  scope,
+  who,
+}: {
   workspace: WorkspaceSummary;
   scope: string;
   who: Session;
@@ -16,16 +20,23 @@ export default function MemberWelcome({ workspace, scope, who }: {
 
   useEffect(() => {
     // A pending lazy route can hide this screen before React unmounts it. Changing the address still ends the visit.
-    const leave = () => { visit.current++; setOpening(false); };
+    const leave = () => {
+      visit.current++;
+      setOpening(false);
+    };
     window.addEventListener("hashchange", leave);
-    return () => { visit.current++; window.removeEventListener("hashchange", leave); };
+    return () => {
+      visit.current++;
+      window.removeEventListener("hashchange", leave);
+    };
   }, []);
 
   const enter = useCallback(async () => {
     const current = ++visit.current;
     setOpening(true);
     const arrival = await callCapability<InvitationArrival>(invitationArrival.id).catch(() => undefined);
-    const here = () => visit.current === current && window.location.hash === "#/welcome/" + encodeURIComponent(workspace.id);
+    const here = () =>
+      visit.current === current && window.location.hash === "#/welcome/" + encodeURIComponent(workspace.id);
     if (!here()) return;
     // The request can outlive a navigation or a sign-in in another tab. Only this same welcome may navigate.
     const fresh = await sessionEnded();
@@ -40,12 +51,7 @@ export default function MemberWelcome({ workspace, scope, who }: {
     window.location.reload();
   }, [scope, workspace]);
 
-  return <PersonalOnboarding
-    scope={scope}
-    workspace={workspace}
-    who={who}
-    mode="welcome"
-    onExit={enter}
-    exiting={opening}
-  />;
+  return (
+    <PersonalOnboarding scope={scope} workspace={workspace} who={who} mode="welcome" onExit={enter} exiting={opening} />
+  );
 }

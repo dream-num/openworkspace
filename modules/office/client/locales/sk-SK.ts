@@ -1,30 +1,41 @@
 export default {
   "office.admin.advanced": "Rozšírené nastavenia",
-  "office.admin.collaboration.beyond": "Počet serverov prekračuje licenčný limit. Znížte ich počet alebo aktualizujte licenciu.",
+  "office.admin.collaboration.beyond":
+    "Počet serverov prekračuje licenčný limit. Znížte ich počet alebo aktualizujte licenciu.",
   "office.admin.collaboration.check": "Skontrolovať licenciu",
-  "office.admin.collaboration.hint": "Na jednom serveri môžu spolu upravovať viacerí ľudia. Zapnite prístup cez LAN a zdieľajte adresu LAN s ľuďmi vo vašej sieti. localhost a 127.* fungujú iba na vašom zariadení.",
-  "office.admin.collaboration.limit": "Licencia Univer umožňuje {count, plural, one {# uzol} few {# uzly} other {# uzlov}}.",
-  "office.admin.collaboration.localHint": "Na spoločné úpravy v sieti najprv získajte licenciu pre adresu LAN. Potom zapnite prístup cez LAN a zdieľajte túto adresu.",
-  "office.admin.collaboration.missing": "Zatiaľ sa neohlásil žiadny server na spoluprácu. Skontrolujte, či je služba spolupráce spustená.",
+  "office.admin.collaboration.hint":
+    "Na jednom serveri môžu spolu upravovať viacerí ľudia. Zapnite prístup cez LAN a zdieľajte adresu LAN s ľuďmi vo vašej sieti. localhost a 127.* fungujú iba na vašom zariadení.",
+  "office.admin.collaboration.limit":
+    "Licencia Univer umožňuje {count, plural, one {# uzol} few {# uzly} other {# uzlov}}.",
+  "office.admin.collaboration.localHint":
+    "Na spoločné úpravy v sieti najprv získajte licenciu pre adresu LAN. Potom zapnite prístup cez LAN a zdieľajte túto adresu.",
+  "office.admin.collaboration.missing":
+    "Zatiaľ sa neohlásil žiadny server na spoluprácu. Skontrolujte, či je služba spolupráce spustená.",
   "office.admin.collaboration.noLimit": "Licencia Univer neobmedzuje počet uzlov.",
   "office.admin.collaboration.one": "Jedno zariadenie",
-  "office.admin.collaboration.oneHint": "Licencia pre viac uzlov je potrebná len pri viacerých serveroch na spoluprácu.",
-  "office.admin.collaboration.online": "{count, plural, one {# server na spoluprácu online} few {# servery na spoluprácu online} other {# serverov na spoluprácu online}}",
+  "office.admin.collaboration.oneHint":
+    "Licencia pre viac uzlov je potrebná len pri viacerých serveroch na spoluprácu.",
+  "office.admin.collaboration.online":
+    "{count, plural, one {# server na spoluprácu online} few {# servery na spoluprácu online} other {# serverov na spoluprácu online}}",
   "office.admin.collaboration.refused": "Obmedzené na jeden server",
-  "office.admin.collaboration.refusedHint": "Na synchronizáciu úprav musí každý používať ten istý server na spoluprácu. Ak chcete viac serverov, nahrajte nižšie licenciu pre viac uzlov.",
+  "office.admin.collaboration.refusedHint":
+    "Na synchronizáciu úprav musí každý používať ten istý server na spoluprácu. Ak chcete viac serverov, nahrajte nižšie licenciu pre viac uzlov.",
   "office.admin.collaboration.several": "Úpravy na viacerých serveroch",
-  "office.admin.collaboration.severalHint": "Editori pripojení k rôznym serverom môžu spoločne upravovať rovnaký dokument.",
+  "office.admin.collaboration.severalHint":
+    "Editori pripojení k rôznym serverom môžu spoločne upravovať rovnaký dokument.",
   "office.admin.collaboration.title": "Servery na spoluprácu",
   "office.admin.docMgmt.accentColor": "Hlavná farba zvýraznenia",
   "office.admin.docMgmt.accentPlaceholder": "inherit alebo #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "Archivovať",
-  "office.admin.docMgmt.brandingLead": "V nových dokumentoch členov automaticky použiť písmo, farbu zvýraznenia, text hlavičky a motív snímok organizácie.",
+  "office.admin.docMgmt.brandingLead":
+    "V nových dokumentoch členov automaticky použiť písmo, farbu zvýraznenia, text hlavičky a motív snímok organizácie.",
   "office.admin.docMgmt.brandingSaved": "Predvolené nastavenia značky dokumentov boli uložené.",
   "office.admin.docMgmt.brandingTitle": "Vizuálna identita dokumentov",
   "office.admin.docMgmt.defaultCategory": "Všeobecné",
   "office.admin.docMgmt.deleteTemplate": "Odstrániť",
   "office.admin.docMgmt.effectivePreview": "Platné predvolené hodnoty",
-  "office.admin.docMgmt.effectiveSummary": "Písmo: {font} · Zvýraznenie: {color} · Hlavička: {header} · Motív snímok: {theme}",
+  "office.admin.docMgmt.effectiveSummary":
+    "Písmo: {font} · Zvýraznenie: {color} · Hlavička: {header} · Motív snímok: {theme}",
   "office.admin.docMgmt.enableBranding": "Automaticky používať predvolené nastavenia značky v dokumentoch",
   "office.admin.docMgmt.fontFamily": "Predvolená rodina písiem",
   "office.admin.docMgmt.headerNone": "Žiadne",
@@ -35,7 +46,8 @@ export default {
   "office.admin.docMgmt.publishTemplate": "Zverejniť šablónu",
   "office.admin.docMgmt.restoreTemplate": "Zverejniť",
   "office.admin.docMgmt.saveBranding": "Uložiť predvolené nastavenia značky",
-  "office.admin.docMgmt.sheetHeaderStyle": "Nastaviť štýl hlavičiek v prvom riadku a farbu kariet hárkov v nových tabuľkách",
+  "office.admin.docMgmt.sheetHeaderStyle":
+    "Nastaviť štýl hlavičiek v prvom riadku a farbu kariet hárkov v nových tabuľkách",
   "office.admin.docMgmt.slideTheme": "Predvolený motív snímok",
   "office.admin.docMgmt.slideTheme.dark": "Tmavý",
   "office.admin.docMgmt.slideTheme.light": "Svetlý",
@@ -60,21 +72,27 @@ export default {
   "office.admin.docMgmt.title": "Knižnica šablón",
   "office.admin.docMgmt.useOrgBrand": "Pre zdedené polia prevziať značku organizácie (Účet › Značka)",
   "office.admin.exchange.cluster": "Otvoriť nastavenia klastra",
-  "office.admin.exchange.hint": "Ak veľké konverzie spomaľujú úpravy, môžete pridať jeden vyhradený server bez obsadenia miesta pre spoluprácu.",
+  "office.admin.exchange.hint":
+    "Ak veľké konverzie spomaľujú úpravy, môžete pridať jeden vyhradený server bez obsadenia miesta pre spoluprácu.",
   "office.admin.exchange.license": "Skontrolovať licenciu",
-  "office.admin.exchange.licenseHint": "Konverzný server nahlásil problém s licenciou. Podrobnosti nájdete v rozšírených nastaveniach.",
+  "office.admin.exchange.licenseHint":
+    "Konverzný server nahlásil problém s licenciou. Podrobnosti nájdete v rozšírených nastaveniach.",
   "office.admin.exchange.missing": "Nenašla sa žiadna služba",
-  "office.admin.exchange.missingHint": "Skontrolujte, či je spustená služba na pozadí (worker). Import a export možno budú musieť počkať.",
+  "office.admin.exchange.missingHint":
+    "Skontrolujte, či je spustená služba na pozadí (worker). Import a export možno budú musieť počkať.",
   "office.admin.exchange.offline": "Vyhradený server nie je dostupný",
-  "office.admin.exchange.offlineHint": "Import a export budú čakať. Reštartujte server alebo ho odstráňte z klastra, aby úlohy prevzali služby na pozadí.",
+  "office.admin.exchange.offlineHint":
+    "Import a export budú čakať. Reštartujte server alebo ho odstráňte z klastra, aby úlohy prevzali služby na pozadí.",
   "office.admin.exchange.online": "Vyhradený server online",
   "office.admin.exchange.onlineHint": "Server spracúva iba import a export Office.",
   "office.admin.exchange.settings.name": "Nastavenia Univer Office",
   "office.admin.exchange.shared": "Spracovanie na pozadí",
-  "office.admin.exchange.sharedHint": "Ďalší server netreba. Ak chcete vyhradiť server, vytvorte v časti Klaster token na pripojenie pre exchange.",
+  "office.admin.exchange.sharedHint":
+    "Ďalší server netreba. Ak chcete vyhradiť server, vytvorte v časti Klaster token na pripojenie pre exchange.",
   "office.admin.exchange.title": "Import a export Office",
   "office.admin.exchange.waiting": "Čaká sa na hlásenie stavu",
-  "office.admin.exchange.waitingHint": "Služba importu a exportu sa ešte neohlásila. Skontrolujte spustenie vyhradeného servera.",
+  "office.admin.exchange.waitingHint":
+    "Služba importu a exportu sa ešte neohlásila. Skontrolujte spustenie vyhradeného servera.",
   "office.admin.lead": "Skontrolujte aktívnu licenciu a služby úprav a konverzie súborov.",
   "office.admin.library.actions": "Akcie pre položku {name}",
   "office.admin.library.active": "Dostupné",
@@ -85,8 +103,10 @@ export default {
   "office.admin.library.cancel": "Zrušiť",
   "office.admin.library.clear": "Zrušiť výber súboru",
   "office.admin.library.confirmDelete": "Natrvalo odstrániť šablónu?",
-  "office.admin.library.confirmHide": "Odstrániť túto šablónu z galérie pre skupinu „{audience}“? Existujúce súbory sa nezmenia.",
-  "office.admin.library.confirmRestore": "Obnoviť šablónu pre skupinu „{audience}“? Ostatné obmedzenia publika zostanú v platnosti.",
+  "office.admin.library.confirmHide":
+    "Odstrániť túto šablónu z galérie pre skupinu „{audience}“? Existujúce súbory sa nezmenia.",
+  "office.admin.library.confirmRestore":
+    "Obnoviť šablónu pre skupinu „{audience}“? Ostatné obmedzenia publika zostanú v platnosti.",
   "office.admin.library.count": "{count, plural, one {# šablóna} few {# šablóny} other {# šablón}}",
   "office.admin.library.cover.failed": "Zlyhalo",
   "office.admin.library.cover.queued": "Vykresľovanie",
@@ -94,7 +114,8 @@ export default {
   "office.admin.library.create": "Vytvoriť kategóriu",
   "office.admin.library.customCategory": "Vlastná kategória",
   "office.admin.library.defaultCategory": "Predvolená kategória",
-  "office.admin.library.defaultHint": "Ak chcete presunúť predvolenú šablónu, vyberte ju v inej kategórii. Zrušením výberu ju vrátite späť.",
+  "office.admin.library.defaultHint":
+    "Ak chcete presunúť predvolenú šablónu, vyberte ju v inej kategórii. Zrušením výberu ju vrátite späť.",
   "office.admin.library.department": "Oddelenie",
   "office.admin.library.deployment": "Celé nasadenie",
   "office.admin.library.edit": "Upraviť",
@@ -102,9 +123,11 @@ export default {
   "office.admin.library.editTitle": "Upraviť šablónu",
   "office.admin.library.empty": "Pred zverejnením šablón vytvorte kategóriu pre svoje oddelenie.",
   "office.admin.library.emptyHint": "Žiadne dostupné šablóny. Kategória sa zobrazí iba v správe.",
-  "office.admin.library.fileHelp": "Vyberte jeden alebo viac súborov pre tento editor. Tvorba obálok sa po zverejnení automaticky zaradí do frontu.",
+  "office.admin.library.fileHelp":
+    "Vyberte jeden alebo viac súborov pre tento editor. Tvorba obálok sa po zverejnení automaticky zaradí do frontu.",
   "office.admin.library.fileTitle": "Názov pre {name}",
-  "office.admin.library.help": "Každá kategória určuje editor a používateľov šablón. Mesačné tabuľky môžete napríklad zdieľať s finančným oddelením. Vyradenie kategórie skryje šablóny bez zmeny existujúcich súborov.",
+  "office.admin.library.help":
+    "Každá kategória určuje editor a používateľov šablón. Mesačné tabuľky môžete napríklad zdieľať s finančným oddelením. Vyradenie kategórie skryje šablóny bez zmeny existujúcich súborov.",
   "office.admin.library.hidden": "Odstránené",
   "office.admin.library.importFail": "Pred ďalším nahratím skontrolujte typ súboru, editor a vložené obrázky.",
   "office.admin.library.inactive": "Odstránené alebo archivované",
@@ -136,7 +159,8 @@ export default {
   "office.admin.library.restoreTitle": "Obnoviť „{name}“?",
   "office.admin.library.restored": "Šablóna „{name}“ bola obnovená v galérii.",
   "office.admin.library.retire": "Vyradiť",
-  "office.admin.library.retireHint": "Šablóny tejto kategórie sa skryjú pre skupinu „{audience}“. Existujúce súbory sa nezmenia.",
+  "office.admin.library.retireHint":
+    "Šablóny tejto kategórie sa skryjú pre skupinu „{audience}“. Existujúce súbory sa nezmenia.",
   "office.admin.library.retireTitle": "Vyradiť „{name}“?",
   "office.admin.library.retired": "Vyradené",
   "office.admin.library.retiredHint": "Kategória je vyradená. Členovia tieto šablóny nevidia.",
@@ -148,10 +172,12 @@ export default {
   "office.admin.library.selected": "Vybraný súbor",
   "office.admin.library.selectedCount": "Vybrané: {count}",
   "office.admin.library.shared": "Zdieľané",
-  "office.admin.library.siteHelp": "Pre jeden web vyberte index.html s jeho zdrojmi, pre dávku samostatné súbory HTML bez index.html. Prepojené médiá z Disku a väzby sa neprenesú.",
+  "office.admin.library.siteHelp":
+    "Pre jeden web vyberte index.html s jeho zdrojmi, pre dávku samostatné súbory HTML bez index.html. Prepojené médiá z Disku a väzby sa neprenesú.",
   "office.admin.library.source": "ID zdrojového súboru alebo nahratie",
   "office.admin.library.sources": "Všetky šablóny",
-  "office.admin.library.starterHint": "Vyberte šablóny, ktoré tu chcete zoskupiť pre toto publikum. Zrušením výberu obnovíte pôvodnú kategóriu. Prázdne kategórie zostanú v správe.",
+  "office.admin.library.starterHint":
+    "Vyberte šablóny, ktoré tu chcete zoskupiť pre toto publikum. Zrušením výberu obnovíte pôvodnú kategóriu. Prázdne kategórie zostanú v správe.",
   "office.admin.library.starters": "Vstavané šablóny (vybrané: {count})",
   "office.admin.library.success": "Kategória šablóny bola uložená.",
   "office.admin.library.templates": "Šablóny",
@@ -178,11 +204,13 @@ export default {
   "office.admin.license.expires": "Bezplatná licencia vyprší {time}.",
   "office.admin.license.expiry": "Platnosť licencie sa skončí {time}.",
   "office.admin.license.file": "Licenčný súbor Univer (.zip alebo .json)",
-  "office.admin.license.fileError": "Vyberte archív ZIP od Univer (license.txt a licenseKey.txt) alebo súbor JSON s poľami license a licenseKey.",
+  "office.admin.license.fileError":
+    "Vyberte archív ZIP od Univer (license.txt a licenseKey.txt) alebo súbor JSON s poľami license a licenseKey.",
   "office.admin.license.hint": "Ak potrebujete viac serverov na spoluprácu, nahrajte licenčný súbor od Univer.",
   "office.admin.license.host": "Licencia spravovaná hostiteľom",
   "office.admin.license.hostHint": "Tento server používa vlastnú licenciu. Nahratím súboru sem ju neprepíšete.",
-  "office.admin.license.inactive": "Automatické licencovanie nie je aktívne. Podrobnosti nájdete v rozšírených nastaveniach.",
+  "office.admin.license.inactive":
+    "Automatické licencovanie nie je aktívne. Podrobnosti nájdete v rozšírených nastaveniach.",
   "office.admin.license.invalid": "Univer neprijal túto dvojicu licenčných údajov. Skontrolujte obe polia a platnosť.",
   "office.admin.license.lastCheck": "Posledná kontrola: {time}.",
   "office.admin.license.localCoverage": "Iba na lokálny vývoj na localhost a 127.0.0.1.",
@@ -199,11 +227,13 @@ export default {
   "office.admin.license.save": "Overiť a uložiť licenciu",
   "office.admin.license.saved": "Licencia bola uložená. Server naďalej používa vlastnú licenciu.",
   "office.admin.license.savedLive": "Licencia bola overená a použitá. Reštart nie je potrebný.",
-  "office.admin.license.savedRestartBus": "Licencia bola použitá. Postupne reštartujte servery Office, aby ste zapli spoluprácu medzi servermi.",
+  "office.admin.license.savedRestartBus":
+    "Licencia bola použitá. Postupne reštartujte servery Office, aby ste zapli spoluprácu medzi servermi.",
   "office.admin.license.sdkHint": "Skontrolujte zdieľané pripojenie a licenciu na každom serveri na spoluprácu.",
   "office.admin.license.sdkRefused": "Servery nesynchronizujú úpravy",
   "office.admin.license.single": "Táto licencia Univer umožňuje jeden uzol. Zadajte licenciu pre viac uzlov.",
-  "office.admin.license.splitRoles": "Stav nahlásili len tieto služby: {roles}. Ostatné služby servera nie sú potvrdené.",
+  "office.admin.license.splitRoles":
+    "Stav nahlásili len tieto služby: {roles}. Ostatné služby servera nie sú potvrdené.",
   "office.admin.license.splitUnknown": "Server zatiaľ neuviedol, ktoré služby sú spustené.",
   "office.admin.license.standing": "Hlásený stav",
   "office.admin.license.title": "Licencia servera Office",
@@ -216,8 +246,10 @@ export default {
   "office.admin.reportedAt": "Posledná aktualizácia stavu: {time}",
   "office.admin.title": "Nastavenia Univer Office",
   "office.admin.unavailable": "Služby Office sa nepodarilo skontrolovať. Skontrolujte pripojenie a obnovte stránku.",
-  "office.agent.banner": "Pracujete ako {app}. Zmeny sa priradia aplikácii a v dokumentoch vyžadujúcich kontrolu čakajú na kontrolu človekom.",
-  "office.agent.bannerUnnamed": "Pracujete ako aplikácia. Zmeny sa priradia aplikácii a v dokumentoch vyžadujúcich kontrolu čakajú na kontrolu človekom.",
+  "office.agent.banner":
+    "Pracujete ako {app}. Zmeny sa priradia aplikácii a v dokumentoch vyžadujúcich kontrolu čakajú na kontrolu človekom.",
+  "office.agent.bannerUnnamed":
+    "Pracujete ako aplikácia. Zmeny sa priradia aplikácii a v dokumentoch vyžadujúcich kontrolu čakajú na kontrolu človekom.",
   "office.altColors.addCustom": "Pridať vlastný štýl",
   "office.altColors.applyToRange": "Použiť na rozsah",
   "office.altColors.color1": "Farba 1",
@@ -326,7 +358,8 @@ export default {
   "office.comments.unavailableDocument": "Tento dokument už nie je dostupný.",
   "office.comparison.byHistory": "Zmeny sa zosúladia podľa histórie úprav medzi oboma verziami.",
   "office.comparison.bySnapshot": "Obe verzie sa porovnávajú priamo. Medziľahlé úpravy sa nezobrazia.",
-  "office.comparison.draftFormulas": "Koncepty zobrazujú vzorce, pretože vypočítané hodnoty sa môžu pri zlúčení zmeniť.",
+  "office.comparison.draftFormulas":
+    "Koncepty zobrazujú vzorce, pretože vypočítané hodnoty sa môžu pri zlúčení zmeniť.",
   "office.comparison.latest": "Najnovšia pri otvorení · Revízia {revision}",
   "office.comparison.loading": "Načítavajú sa obe verzie…",
   "office.comparison.method": "Ako sa porovnávajú verzie",
@@ -335,7 +368,8 @@ export default {
   "office.comparison.revision": "Revízia {revision}",
   "office.comparison.target": "Porovnať s",
   "office.comparison.title": "Porovnať verzie",
-  "office.comparison.unavailable": "Jedna alebo obe verzie sa nedajú otvoriť. Skontrolujte prístup alebo to skúste znova.",
+  "office.comparison.unavailable":
+    "Jedna alebo obe verzie sa nedajú otvoriť. Skontrolujte prístup alebo to skúste znova.",
   "office.imageInsertFailed": "Obrázok sa nepodarilo vložiť.",
   "office.kind.base.label": "Inteligentná tabuľka",
   "office.kind.base.plural": "Inteligentné tabuľky",
@@ -365,7 +399,8 @@ export default {
   "office.pdf.exportFailedPrint": "Export súboru PDF zlyhal. Skúste súbor uložiť ako PDF v dialógovom okne tlače.",
   "office.starter.failed": "Šablónu sa nepodarilo pripraviť. Skúste to znova.",
   "office.sheetAi.emptyPrompt": "AI: zadajte pokyn",
-  "office.sheetAi.functionHelp": "Zavolajte model AI pracovného priestoru z bunky. Výpočet spustite pomocou asistenta tabuliek.",
+  "office.sheetAi.functionHelp":
+    "Zavolajte model AI pracovného priestoru z bunky. Výpočet spustite pomocou asistenta tabuliek.",
   "office.loadFailure.sheet": "Server pracovného priestoru nemohol poskytnúť túto tabuľku.",
   "office.loadFailure.slide": "Server pracovného priestoru nemohol poskytnúť túto prezentáciu.",
   "office.mention.inFormula": "Vzorec nemôže obsahovať zmienku. Odstráňte ju alebo zadajte obsah bunky ako text.",
@@ -382,7 +417,8 @@ export default {
   "office.parts.change": "Chrániť alebo zmeniť",
   "office.parts.everyone": "Všetci v organizácii",
   "office.parts.failed": "Ochranu sa nepodarilo načítať alebo uložiť. Skúste to znova.",
-  "office.parts.hint": "Chránenú časť môžu meniť iba osoba, ktorá ju zamkla, určené osoby a vlastník súboru. Vidí ju každý s prístupom k súboru. Na kopírovanie celého súboru potrebujete prístup ku každej časti.",
+  "office.parts.hint":
+    "Chránenú časť môžu meniť iba osoba, ktorá ju zamkla, určené osoby a vlastník súboru. Vidí ju každý s prístupom k súboru. Na kopírovanie celého súboru potrebujete prístup ku každej časti.",
   "office.parts.kind.base.dashboard": "Panel",
   "office.parts.kind.base.field": "Pole",
   "office.parts.kind.base.record": "Záznam",
@@ -400,8 +436,10 @@ export default {
   "office.parts.loading": "Načítavajú sa chránené časti…",
   "office.parts.named": "Osoby, ktoré ho môžu meniť",
   "office.parts.namesNobody": "Nie je uvedená žiadna osoba. Zmeny môže robiť iba vlastník súboru.",
-  "office.parts.none": "V súbore nie sú chránené časti. Vyberte rozsah, hárok, odsek, snímku alebo objekt a zapnite jeho ochranu.",
-  "office.parts.notYours": "Ochranu môže meniť iba osoba, ktorá ju zapla, vlastník a správcovia súboru. V časti Súbor › Chránené časti zistíte, kto môže časť meniť, a môžete požiadať o prístup.",
+  "office.parts.none":
+    "V súbore nie sú chránené časti. Vyberte rozsah, hárok, odsek, snímku alebo objekt a zapnite jeho ochranu.",
+  "office.parts.notYours":
+    "Ochranu môže meniť iba osoba, ktorá ju zapla, vlastník a správcovia súboru. V časti Súbor › Chránené časti zistíte, kto môže časť meniť, a môžete požiadať o prístup.",
   "office.parts.peopleHint": "Pridané osoby potrebujú aj povolenie na úpravu samotného súboru.",
   "office.parts.protected": "Chránené",
   "office.parts.reach.all": "Všetci, ktorí môžu upravovať súbor",
@@ -434,7 +472,8 @@ export default {
   "office.proofread.acceptAll": "Prijať všetko",
   "office.proofread.allResolved": "Všetky pravopisné a gramatické návrhy boli skontrolované.",
   "office.proofread.applying": "Používajú sa opravy…",
-  "office.proofread.catalogError": "Nepodarilo sa overiť dostupnosť kontroly pravopisu a gramatiky v pracovnom priestore.",
+  "office.proofread.catalogError":
+    "Nepodarilo sa overiť dostupnosť kontroly pravopisu a gramatiky v pracovnom priestore.",
   "office.proofread.category.clarity": "Zrozumiteľnosť",
   "office.proofread.category.grammar": "Gramatika",
   "office.proofread.category.punctuation": "Interpunkcia",
@@ -472,19 +511,26 @@ export default {
   "office.review.enabled": "Zmeny agentov vyžadujú kontrolu",
   "office.review.excluded": "Vylúčené zmeny · {count}",
   "office.review.feedback": "Pokyny na úpravu",
-  "office.review.help": "Po zapnutí sa všetky zmeny obsahu od agentov, aplikácií a účtov služieb uložia do pracovného stromu, ktorý človek skontroluje a zlúči. Ľudia s právom na úpravy naďalej upravujú samotný dokument.",
+  "office.review.help":
+    "Po zapnutí sa všetky zmeny obsahu od agentov, aplikácií a účtov služieb uložia do pracovného stromu, ktorý človek skontroluje a zlúči. Ľudia s právom na úpravy naďalej upravujú samotný dokument.",
   "office.review.join": "Otvoriť",
-  "office.review.limitOrganization": "Vaša organizácia neponúka pracovné stromy. Správca ich môže zapnúť v sekcii Funkcie v správcovskej konzole.",
-  "office.review.limitPdf": "Nedostupné. Editor nevytvára vetvy súborov PDF, takže zmeny agenta nemožno oddeliť na kontrolu.",
-  "office.review.limitService": "Na tomto serveri nie je spustená služba spolupráce, ktorá uchováva pracovné stromy dokumentov. Zmeny agenta preto nemožno uložiť samostatne na kontrolu.",
+  "office.review.limitOrganization":
+    "Vaša organizácia neponúka pracovné stromy. Správca ich môže zapnúť v sekcii Funkcie v správcovskej konzole.",
+  "office.review.limitPdf":
+    "Nedostupné. Editor nevytvára vetvy súborov PDF, takže zmeny agenta nemožno oddeliť na kontrolu.",
+  "office.review.limitService":
+    "Na tomto serveri nie je spustená služba spolupráce, ktorá uchováva pracovné stromy dokumentov. Zmeny agenta preto nemožno uložiť samostatne na kontrolu.",
   "office.review.loading": "Načítava sa nastavenie…",
-  "office.review.local": "V tomto pracovnom priestore nie sú účty. Program pripojený cez MCP alebo príkazový riadok koná vo vašom mene a mení dokument priamo bez pracovného stromu.",
+  "office.review.local":
+    "V tomto pracovnom priestore nie sú účty. Program pripojený cez MCP alebo príkazový riadok koná vo vašom mene a mení dokument priamo bez pracovného stromu.",
   "office.review.merge": "Zlúčiť",
   "office.review.merged": "Zlúčil",
   "office.review.noWorktrees": "Žiadny agent ešte nevytvoril pracovný strom tohto dokumentu.",
   "office.review.none": "—",
-  "office.review.openHidden": "Pracovný strom môžu otvoriť len editori a recenzenti dokumentu a agent, ktorý ho vytvoril, pretože obsahuje ešte nezlúčené zmeny.",
-  "office.review.ownerOnly": "Zmenu môže vykonať len vlastník dokumentu alebo jeho správca na zdieľanom disku. Samotné povolenie na úpravy nestačí.",
+  "office.review.openHidden":
+    "Pracovný strom môžu otvoriť len editori a recenzenti dokumentu a agent, ktorý ho vytvoril, pretože obsahuje ešte nezlúčené zmeny.",
+  "office.review.ownerOnly":
+    "Zmenu môže vykonať len vlastník dokumentu alebo jeho správca na zdieľanom disku. Samotné povolenie na úpravy nestačí.",
   "office.review.reject": "Odmietnuť",
   "office.review.rejectChangeFor": "Odmietnuť zmenu na mieste {place}",
   "office.review.rejectPrompt": "Zahodiť tento koncept? Uložený súbor sa nezmení.",
@@ -492,12 +538,16 @@ export default {
   "office.review.review": "Skontrolovať zmeny",
   "office.review.reviewAfter": "Po zlúčení",
   "office.review.reviewBack": "Späť na zoznam",
-  "office.review.reviewBehind": "Dokument sa od začiatku práce agenta zmenil. Jeho zmeny sa použijú na to, čo ľudia medzitým napísali. Editor zobrazuje výsledok. Do zlúčenia sa nič nezmení.",
+  "office.review.reviewBehind":
+    "Dokument sa od začiatku práce agenta zmenil. Jeho zmeny sa použijú na to, čo ľudia medzitým napísali. Editor zobrazuje výsledok. Do zlúčenia sa nič nezmení.",
   "office.review.reviewChanges": "Čo sa zmení po zlúčení",
-  "office.review.reviewConflict": "Tieto zmeny už nezodpovedajú aktuálnemu dokumentu a niet čo zlúčiť. Požiadajte agenta o úpravy alebo zmeny zahoďte.",
+  "office.review.reviewConflict":
+    "Tieto zmeny už nezodpovedajú aktuálnemu dokumentu a niet čo zlúčiť. Požiadajte agenta o úpravy alebo zmeny zahoďte.",
   "office.review.reviewDecision": "Ponechať",
-  "office.review.reviewFits": "Tieto zmeny možno použiť v dokumente. Editor zobrazuje očakávaný výsledok. Do zlúčenia sa nič nezmení.",
-  "office.review.reviewHidden": "Náhľad výsledku zlúčenia vidí iba vlastník, správcovia a recenzenti dokumentu, pretože obsahuje ešte nezlúčené zmeny.",
+  "office.review.reviewFits":
+    "Tieto zmeny možno použiť v dokumente. Editor zobrazuje očakávaný výsledok. Do zlúčenia sa nič nezmení.",
+  "office.review.reviewHidden":
+    "Náhľad výsledku zlúčenia vidí iba vlastník, správcovia a recenzenti dokumentu, pretože obsahuje ešte nezlúčené zmeny.",
   "office.review.reviewLoading": "Počíta sa výsledok zlúčenia dokumentu…",
   "office.review.reviewMerged": "Tieto zmeny už boli zlúčené.",
   "office.review.reviewMore": "Nasledujú ďalšie zmeny. Editor ich zobrazuje všetky.",
@@ -527,19 +577,27 @@ export default {
   "office.review.worktrees": "Pracovné stromy dokumentu",
   "office.review.wrote": "Autor",
   "office.settings.base": "Nastavenia tejto inteligentnej tabuľky",
-  "office.settings.conflict": "Niekto medzitým zmenil nastavenia. Zatvorte okno a znova ho otvorte, aby ste videli zmeny.",
+  "office.settings.conflict":
+    "Niekto medzitým zmenil nastavenia. Zatvorte okno a znova ho otvorte, aby ste videli zmeny.",
   "office.settings.contentLanguage": "Jazyk obsahu",
-  "office.settings.contentLanguageHelp": "Jazyk textu pre kontrolu pravopisu, písma a čítačky obrazovky. Je rovnaký pre všetkých a nič neprekladá.",
+  "office.settings.contentLanguageHelp":
+    "Jazyk textu pre kontrolu pravopisu, písma a čítačky obrazovky. Je rovnaký pre všetkých a nič neprekladá.",
   "office.settings.dateSystem": "Systém dátumov",
-  "office.settings.dateSystemHelp": "Nastavenie tabuľky sa zachováva v súboroch Excel. Tu ho nemožno meniť, pretože by sa posunuli všetky dátumy.",
+  "office.settings.dateSystemHelp":
+    "Nastavenie tabuľky sa zachováva v súboroch Excel. Tu ho nemožno meniť, pretože by sa posunuli všetky dátumy.",
   "office.settings.document": "Nastavenia tohto dokumentu",
-  "office.settings.imported": "Importované zo súboru CSV s kódovaním {encoding}, oddeľovačom polí {delimiter}, desatinným oddeľovačom {decimal} a poradím dátumov {dates}.",
-  "office.settings.limitDirection": "Nedostupné. Kým Univer nebude zobrazovať text sprava doľava, editor usporadúva obsah zľava doprava.",
-  "office.settings.limitLocale": "Editor toto nastavenie ešte nepoužíva pre názvy funkcií. Kým Univer nezačne čítať miestne nastavenia tabuľky, názvy sa riadia jazykom rozhrania jednotlivých používateľov.",
-  "office.settings.limitTimeZone": "Nedostupné. Kým Univer nezačne používať časové pásmo tabuľky, NOW() a TODAY() sa riadia pásmom prehliadača alebo servera vykonávajúceho výpočet. Pásmo tabuľky sa uchováva od vytvorenia.",
+  "office.settings.imported":
+    "Importované zo súboru CSV s kódovaním {encoding}, oddeľovačom polí {delimiter}, desatinným oddeľovačom {decimal} a poradím dátumov {dates}.",
+  "office.settings.limitDirection":
+    "Nedostupné. Kým Univer nebude zobrazovať text sprava doľava, editor usporadúva obsah zľava doprava.",
+  "office.settings.limitLocale":
+    "Editor toto nastavenie ešte nepoužíva pre názvy funkcií. Kým Univer nezačne čítať miestne nastavenia tabuľky, názvy sa riadia jazykom rozhrania jednotlivých používateľov.",
+  "office.settings.limitTimeZone":
+    "Nedostupné. Kým Univer nezačne používať časové pásmo tabuľky, NOW() a TODAY() sa riadia pásmom prehliadača alebo servera vykonávajúceho výpočet. Pásmo tabuľky sa uchováva od vytvorenia.",
   "office.settings.loading": "Načítavajú sa nastavenia…",
   "office.settings.locale": "Miestne nastavenie",
-  "office.settings.localeHelp": "Región pre vzorce a dátumy. Hodnoty, vzorce a formáty zostávajú tak, ako boli uložené.",
+  "office.settings.localeHelp":
+    "Región pre vzorce a dátumy. Hodnoty, vzorce a formáty zostávajú tak, ako boli uložené.",
   "office.settings.rightToLeft": "Obsah sprava doľava",
   "office.settings.save": "Uložiť nastavenia",
   "office.settings.sheet": "Nastavenia tejto tabuľky",
@@ -554,7 +612,8 @@ export default {
   "office.sourceLocationUnavailable": "Zdrojové umiestnenie nie je dostupné.",
   "office.sourceLocationUnavailable.deleted": "Zdrojové umiestnenie nie je dostupné, bolo odstránené.",
   "office.sourceLocationUnavailable.unreadable": "Zdrojové umiestnenie už nemožno prečítať.",
-  "office.sourceLocationUnavailable.versionNotRetained": "Zdrojové umiestnenie nie je dostupné, pretože sa verzia nezachovala.",
+  "office.sourceLocationUnavailable.versionNotRetained":
+    "Zdrojové umiestnenie nie je dostupné, pretože sa verzia nezachovala.",
   "office.tablePicker.label": "Vložiť tabuľku",
   "office.template.base.bookings.name": "Kalendár štúdia",
   "office.template.base.bookings.subtitle": "Rezervácie, odbory a termíny",
@@ -885,7 +944,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "Piatok",
   "office.template.sheet.todo.cell.3.3": "Nie",
   "office.template.sheet.todo.cell.4.0": "Otvorené úlohy",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"Nie\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"Nie")',
   "office.template.sheet.todo.name": "Zoznam úloh",
   "office.template.sheet.todo.subtitle": "Sledujte úlohy",
   "office.template.sheet.wallet.name": "Mesačné výdavky",
@@ -1068,5 +1127,5 @@ export default {
   "office.wordCount.ok": "OK",
   "office.wordCount.pages": "Strany",
   "office.wordCount.title": "Počet slov",
-  "office.wordCount.words": "Slová"
+  "office.wordCount.words": "Slová",
 };

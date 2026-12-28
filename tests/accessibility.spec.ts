@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { startEmpty, tool } from "./support/workspace";
 import { resetPreferences, setLanguage } from "./support/localization";
+import { startEmpty, tool } from "./support/workspace";
 
 /*
  * WCAG 2.2 Level AA automated accessibility checks across every workspace application (BP47, A11Y-001 to A11Y-003,
@@ -26,77 +26,107 @@ const CORE_APPS: AppRoute[] = [
   {
     name: "Drive home",
     url: "/#/",
-    ready: async (page) => { await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible();
+    },
   },
   {
     name: "Drive files",
     url: "/#/files",
-    ready: async (page) => { await expect(page.getByRole("main")).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.getByRole("main")).toBeVisible();
+    },
   },
   {
     name: "Docs home",
     url: "/#/doc",
-    ready: async (page) => { await expect(page.locator(".ph-template").first()).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator(".ph-template").first()).toBeVisible();
+    },
   },
   {
     name: "Sheets home",
     url: "/#/sheet",
-    ready: async (page) => { await expect(page.getByRole("heading", { name: "Start a new spreadsheet" })).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.getByRole("heading", { name: "Start a new spreadsheet" })).toBeVisible();
+    },
   },
   {
     name: "Calendar",
     url: "/#/calendar/week/2026-11-20",
-    ready: async (page) => { await expect(page.locator(".cal-today")).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator(".cal-today")).toBeVisible();
+    },
   },
   {
     name: "Calendar month",
     url: "/#/calendar/month/2026-11-01",
-    ready: async (page) => { await expect(page.locator(".cal-month")).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator(".cal-month")).toBeVisible();
+    },
   },
   {
     name: "Tasks",
     url: "/#/calendar/tasks",
-    ready: async (page) => { await expect(page.locator(".cal-shell, .td-shell, main").first()).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator(".cal-shell, .td-shell, main").first()).toBeVisible();
+    },
   },
   {
     name: "Chat",
     url: "/#/chat",
-    ready: async (page) => { await expect(page.locator(".ch-setup h1, .ch-shell, main").first()).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator(".ch-setup h1, .ch-shell, main").first()).toBeVisible();
+    },
   },
   {
     name: "Meet",
     url: "/#/meet",
-    ready: async (page) => { await expect(page.locator(".mh-code input")).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator(".mh-code input")).toBeVisible();
+    },
   },
   {
     name: "Contacts",
     url: "/#/contacts",
-    ready: async (page) => { await expect(page.getByRole("heading", { name: "My contacts" })).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.getByRole("heading", { name: "My contacts" })).toBeVisible();
+    },
   },
   {
     name: "Mail",
     url: "/#/mail",
-    ready: async (page) => { await expect(page.locator(".ml-empty h1, .ml-shell, main").first()).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator(".ml-empty h1, .ml-shell, main").first()).toBeVisible();
+    },
   },
   {
     name: "Sites",
     url: "/#/sites",
-    ready: async (page) => { await expect(page.locator(".ph-template").first()).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator(".ph-template").first()).toBeVisible();
+    },
   },
   {
     name: "Studio",
     url: "/#/flows",
-    ready: async (page) => { await expect(page.locator("main, .fl-shell").first()).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator("main, .fl-shell").first()).toBeVisible();
+    },
   },
   {
     name: "Copilot",
     url: "/#/copilot",
-    ready: async (page) => { await expect(page.locator("main, .cp-shell").first()).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator("main, .cp-shell").first()).toBeVisible();
+    },
   },
   {
     name: "Settings",
     url: "/#/settings",
-    ready: async (page) => { await expect(page.locator("main, h1").first()).toBeVisible(); },
+    ready: async (page) => {
+      await expect(page.locator("main, h1").first()).toBeVisible();
+    },
   },
   {
     name: "Admin home",
@@ -137,7 +167,12 @@ function formatViolations(context: string, violations: Awaited<ReturnType<AxeBui
   return [
     `${context}: ${violations.length} WCAG 2.2 AA violation(s):`,
     ...violations.map((v) => {
-      const nodes = v.nodes.slice(0, 5).map((n) => `    - ${n.target.join(" > ")} | ${n.html.slice(0, 140)} | ${n.failureSummary?.replace(/\s+/g, " ") ?? ""}`);
+      const nodes = v.nodes
+        .slice(0, 5)
+        .map(
+          (n) =>
+            `    - ${n.target.join(" > ")} | ${n.html.slice(0, 140)} | ${n.failureSummary?.replace(/\s+/g, " ") ?? ""}`,
+        );
       const more = v.nodes.length > 5 ? [`    ... and ${v.nodes.length - 5} more node(s)`] : [];
       return `  [${v.impact ?? "unknown"}] ${v.id}: ${v.help} (${v.nodes.length} node(s))\n${[...nodes, ...more].join("\n")}`;
     }),
@@ -153,7 +188,9 @@ async function setTheme(page: Page, theme: "light" | "dark") {
   // excluding infinite CSS animations (such as loading spinners) so this never hangs.
   await page.evaluate(async () => {
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-    const finite = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity));
+    const finite = document
+      .getAnimations()
+      .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime ?? Infinity));
     await Promise.all(finite.map((a) => a.finished.catch(() => {})));
   });
 }
@@ -177,7 +214,9 @@ async function auditPage(page: Page, context: string, exclude: string[] = []) {
   expect(cardMismatches, `${context}: Drive card aria-label must contain visible title`).toEqual([]);
   const violations = results.violations.flatMap((violation) => {
     if (violation.id !== "label-content-name-mismatch") return [violation];
-    const remaining = violation.nodes.filter((node) => !/class="[^"]*\bdr-card\b/.test(node.html) || !/role="gridcell"/.test(node.html));
+    const remaining = violation.nodes.filter(
+      (node) => !/class="[^"]*\bdr-card\b/.test(node.html) || !/role="gridcell"/.test(node.html),
+    );
     return remaining.length ? [{ ...violation, nodes: remaining }] : [];
   });
   expect(violations, formatViolations(context, violations)).toEqual([]);
@@ -185,7 +224,10 @@ async function auditPage(page: Page, context: string, exclude: string[] = []) {
 
 test.beforeEach(startEmpty);
 
-test("the global header keeps active project names out of the interface in either language", async ({ page, request }) => {
+test("the global header keeps active project names out of the interface in either language", async ({
+  page,
+  request,
+}) => {
   const projects: { id: string; title: string }[] = [];
   try {
     for (const title of ["Launch planning", "Q4预算复核"]) {
@@ -260,7 +302,9 @@ test("keyboard navigation, visible focus, and Escape dialog dismissal work acros
     };
   });
   expect(focused).not.toBeNull();
-  expect((focused!.outlineStyle !== "none" && focused!.outlineWidth !== "0px") || focused!.boxShadow !== "none").toBe(true);
+  expect((focused!.outlineStyle !== "none" && focused!.outlineWidth !== "0px") || focused!.boxShadow !== "none").toBe(
+    true,
+  );
 
   // Apps launcher opens from keyboard and closes with Escape, returning focus cleanly.
   const appsButton = page.getByRole("button", { name: "Apps", exact: true });
@@ -318,7 +362,10 @@ test("editor menu bar is operable by keyboard", async ({ page }) => {
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("menu").first()).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
 });

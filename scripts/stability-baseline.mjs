@@ -12,13 +12,19 @@
 //   WORKSPACE_TEST_DATABASE_URL="postgres://..." node --experimental-strip-types scripts/stability-baseline.mjs
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { workspaceMigrations } from "../platform/database/src/schema/index.ts";
-import { removeTestDirectory } from "../platform/database/src/testing/directory.ts";
-import { startTestPostgres } from "../platform/database/src/testing/postgres.ts";
 import {
   compactSqliteBaseline,
   dumpPostgresBaselineSql,
@@ -27,6 +33,9 @@ import {
   readBaselineSnapshot,
   seedBaselineWorkspace,
 } from "../apps/api/src/upgrade-drill-helpers.ts";
+import { workspaceMigrations } from "../platform/database/src/schema/index.ts";
+import { removeTestDirectory } from "../platform/database/src/testing/directory.ts";
+import { startTestPostgres } from "../platform/database/src/testing/postgres.ts";
 import {
   buildMigrationBaseline,
   checkCascadePolicy,
@@ -52,7 +61,11 @@ function writeFileAtomic(filePath, content) {
     writeFileSync(tmpPath, content, typeof content === "string" ? "utf8" : undefined);
     renameSync(tmpPath, filePath);
   } catch (error) {
-    try { unlinkSync(tmpPath); } catch { /* ignore cleanup error */ }
+    try {
+      unlinkSync(tmpPath);
+    } catch {
+      /* ignore cleanup error */
+    }
     throw error;
   }
 }
@@ -74,7 +87,9 @@ export async function advanceStabilityBaseline({
   const cascadeInspection = inspectWorkspaceCascades(workspaceMigrations);
   const cascadeProblems = checkCascadePolicy(cascadeInspection, existingBaseline.cascadeAllowlist ?? {});
   if (cascadeProblems.length) {
-    throw new Error(`Cannot advance stability baseline with un-allowlisted cascade violations:\n  ${cascadeProblems.join("\n  ")}`);
+    throw new Error(
+      `Cannot advance stability baseline with un-allowlisted cascade violations:\n  ${cascadeProblems.join("\n  ")}`,
+    );
   }
 
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -103,7 +118,11 @@ export async function advanceStabilityBaseline({
   const sqliteMatrixDest = join(outDir, "baseline.matrix.sqlite.json");
   try {
     const sqliteMatrixWork = join(sqliteWork, "matrix.json");
-    const sqliteCtx = await openDrillServer({ engine: "sqlite", dataDir: sqliteWork, matrixStateFile: sqliteMatrixWork });
+    const sqliteCtx = await openDrillServer({
+      engine: "sqlite",
+      dataDir: sqliteWork,
+      matrixStateFile: sqliteMatrixWork,
+    });
     try {
       await seedBaselineWorkspace(sqliteCtx);
       sqliteExpected = await readBaselineSnapshot(sqliteCtx);
@@ -127,7 +146,12 @@ export async function advanceStabilityBaseline({
   try {
     const dbUrl = await pgServer.database();
     const pgMatrixWork = join(pgWork, "matrix.json");
-    const pgCtx = await openDrillServer({ engine: "postgres", dataDir: pgWork, postgresUrl: dbUrl, matrixStateFile: pgMatrixWork });
+    const pgCtx = await openDrillServer({
+      engine: "postgres",
+      dataDir: pgWork,
+      postgresUrl: dbUrl,
+      matrixStateFile: pgMatrixWork,
+    });
     let pgExpected;
     try {
       await seedBaselineWorkspace(pgCtx);
@@ -198,13 +222,13 @@ export async function advanceStabilityBaseline({
   writeFileAtomic(baselinePath, `${JSON.stringify(nextBaseline, null, 2)}\n`);
 
   console.log(
-    `\nStability baseline advanced (${targetMode}: ${resolvedRelease}, ${workspaceMigrations.length} migrations through id ${manifest.lastMigrationId}):\n`
-    + `  - ${relative(root, sqliteSnapshotPath)}\n`
-    + `  - ${relative(root, postgresSnapshotPath)}\n`
-    + `  - ${relative(root, sqliteDest)} (${(sqliteBytes.length / 1024).toFixed(1)} KB)\n`
-    + `  - ${relative(root, postgresDest)} (${(pgBytes.length / 1024).toFixed(1)} KB)\n`
-    + `  - ${relative(root, expectedPath)}\n`
-    + `  - ${relative(root, baselinePath)}`,
+    `\nStability baseline advanced (${targetMode}: ${resolvedRelease}, ${workspaceMigrations.length} migrations through id ${manifest.lastMigrationId}):\n` +
+      `  - ${relative(root, sqliteSnapshotPath)}\n` +
+      `  - ${relative(root, postgresSnapshotPath)}\n` +
+      `  - ${relative(root, sqliteDest)} (${(sqliteBytes.length / 1024).toFixed(1)} KB)\n` +
+      `  - ${relative(root, postgresDest)} (${(pgBytes.length / 1024).toFixed(1)} KB)\n` +
+      `  - ${relative(root, expectedPath)}\n` +
+      `  - ${relative(root, baselinePath)}`,
   );
   return { manifest, baseline: nextBaseline };
 }

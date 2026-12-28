@@ -10,14 +10,16 @@ export default {
   "images.change.background.working": "Rimozione dello sfondo…",
   "images.change.cancel": "Annulla",
   "images.change.cancelling": "Annullamento…",
-  "images.change.conflict": "L’immagine è stata salvata altrove durante l’elaborazione. Non è stata modificata. Riprova.",
+  "images.change.conflict":
+    "L’immagine è stata salvata altrove durante l’elaborazione. Non è stata modificata. Riprova.",
   "images.change.dismiss": "Chiudi",
   "images.change.failed": "Impossibile modificare l’immagine. Riprova.",
   "images.change.prompt": "Descrivi una modifica da apportare all’immagine",
   "images.change.prompt.area": "Descrivi una modifica all’area selezionata",
   "images.change.prompt.working": "Modifica dell’immagine…",
   "images.change.send": "Modifica immagine",
-  "images.change.sent": "Il modello di immagini dell’organizzazione riceve l’immagine visualizzata senza le parti ritagliate.",
+  "images.change.sent":
+    "Il modello di immagini dell’organizzazione riceve l’immagine visualizzata senza le parti ritagliate.",
   "images.change.text": "Testo",
   "images.change.text.working": "Modifica del testo…",
   "images.change.title": "Modifica l’immagine con l’IA",
@@ -26,12 +28,15 @@ export default {
   "images.import.animated": "Non puoi modificare immagini animate qui perché rimarrebbe solo il primo fotogramma.",
   "images.import.bytes": "Senza il server dell’area di lavoro puoi modificare immagini fino a 24 MB.",
   "images.import.decode": "Impossibile leggere questa immagine.",
-  "images.import.heic": "L’area di lavoro non dispone di un lettore HEIC. Un amministratore può aggiungerlo. In alternativa, salva l’immagine in JPEG o PNG e caricala.",
+  "images.import.heic":
+    "L’area di lavoro non dispone di un lettore HEIC. Un amministratore può aggiungerlo. In alternativa, salva l’immagine in JPEG o PNG e caricala.",
   "images.import.large": "L’immagine è troppo grande per essere modificata qui.",
   "images.import.pages": "Non puoi modificare un TIFF multipagina qui perché rimarrebbe solo la prima pagina.",
-  "images.import.renderer": "Per modificare un TIFF serve il servizio immagini, che non è attivo in quest’area di lavoro. Un amministratore può configurarlo.",
+  "images.import.renderer":
+    "Per modificare un TIFF serve il servizio immagini, che non è attivo in quest’area di lavoro. Un amministratore può configurarlo.",
   "images.import.time": "La lettura di questa immagine richiede troppo tempo o troppa memoria.",
-  "images.import.type": "Non puoi modificare questo tipo di immagine qui. L’editor apre immagini PNG, JPEG, WebP, BMP, AVIF, SVG e TIFF.",
+  "images.import.type":
+    "Non puoi modificare questo tipo di immagine qui. L’editor apre immagini PNG, JPEG, WebP, BMP, AVIF, SVG e TIFF.",
   "images.kind.image.label": "Immagine",
   "images.kind.image.plural": "Immagini",
   "images.kind.image.title": "Immagine senza titolo",
@@ -78,5 +83,5 @@ export default {
   "images.transform.subtitle": "Regola la cornice",
   "images.transform.title": "Trasforma",
   "images.transform.turn": "Ruota di 90° in senso antiorario",
-  "images.unreadable": "Impossibile visualizzare il file perché non contiene un’immagine creata con questo editor."
+  "images.unreadable": "Impossibile visualizzare il file perché non contiene un’immagine creata con questo editor.",
 };

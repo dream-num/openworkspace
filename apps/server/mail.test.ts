@@ -47,13 +47,23 @@ test("native: waitForNativeMailTest requires ok=true healthz and detects prematu
 
   const exitedChild = spawn(process.execPath, ["-e", "process.exit(7)"], { stdio: ["ignore", "ignore", "pipe"] });
   await assert.rejects(
-    () => waitForNativeMailTest(exitedChild, { endpoint: "http://127.0.0.1:1", secret: "s" }, 2_000, async () => new Response("{}", { status: 503 }), false),
+    () =>
+      waitForNativeMailTest(
+        exitedChild,
+        { endpoint: "http://127.0.0.1:1", secret: "s" },
+        2_000,
+        async () => new Response("{}", { status: 503 }),
+        false,
+      ),
     /stopped before healthz was ready/,
   );
 });
 
 test("native: waitForNativeMailTest rejects unowned loopback listener and reports HTTP status", async (t) => {
-  const other = createServer((_req, res) => { res.statusCode = 503; res.end("{}"); });
+  const other = createServer((_req, res) => {
+    res.statusCode = 503;
+    res.end("{}");
+  });
   other.listen(0, "127.0.0.1");
   await once(other, "listening");
   t.after(() => new Promise((done) => other.close(() => done(undefined))));
@@ -71,7 +81,8 @@ test("native: waitForNativeMailTest rejects unowned loopback listener and report
     /waiting for the process to own its loopback listener/,
   );
   await assert.rejects(
-    () => waitForNativeMailTest(child, { endpoint: `http://127.0.0.1:${port}`, secret: "s" }, 450, globalThis.fetch, false),
+    () =>
+      waitForNativeMailTest(child, { endpoint: `http://127.0.0.1:${port}`, secret: "s" }, 450, globalThis.fetch, false),
     /HTTP 503/,
   );
 });

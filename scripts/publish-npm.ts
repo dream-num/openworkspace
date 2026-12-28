@@ -8,18 +8,20 @@ import { readManifest } from "./workspace.mjs";
 
 const registry = "https://registry.npmjs.org/";
 const applications = ["@openworkspace.io/cli", "openworkspace.io"];
-type Metadata = {
-  versions: Record<string, { dist: { integrity: string } }>;
-  "dist-tags": { latest?: string };
-} | {
-  time: { unpublished: { time: string; versions: string[] } };
-};
+type Metadata =
+  | {
+      versions: Record<string, { dist: { integrity: string } }>;
+      "dist-tags": { latest?: string };
+    }
+  | {
+      time: { unpublished: { time: string; versions: string[] } };
+    };
 
 async function lookup(name: string): Promise<Metadata | undefined> {
   const reply = await fetch(registry + name.replace("/", "%2f"), { signal: AbortSignal.timeout(30_000) });
   if (reply.status === 404) return;
   if (!reply.ok) throw new Error("Cannot check " + name + " on npm (HTTP " + reply.status + ").");
-  return await reply.json() as Metadata;
+  return (await reply.json()) as Metadata;
 }
 
 // Only the stage placeholder, numbered betas and stable releases can hold the application tag.
@@ -40,9 +42,12 @@ export async function publishNpm(
   const { version } = readManifest(root, ".");
   if (ref !== "refs/tags/v" + version) throw new Error("Release tag does not match the workspace version.");
   const next = releaseNumber(version);
-  const packages = engines().flatMap(engine => platforms.map(platform => ({
-    name: engine.npmPrefix + "-" + platform, version: engine.version,
-  })));
+  const packages = engines().flatMap((engine) =>
+    platforms.map((platform) => ({
+      name: engine.npmPrefix + "-" + platform,
+      version: engine.version,
+    })),
+  );
   for (const name of applications) packages.push({ name, version });
 
   // Check the entire set before the first write. Never publish an unrelated file from the release directory.
@@ -75,9 +80,13 @@ export async function publishNpm(
       if (latest) {
         const previous = releaseNumber(latest);
         const index = next.findIndex((value, i) => value !== previous[i]);
-        if (index >= 0 && next[index] < previous[index]) throw new Error("Refusing to move latest backwards for " + name);
+        if (index >= 0 && next[index] < previous[index])
+          throw new Error("Refusing to move latest backwards for " + name);
       }
-      if (existing && existing.dist.integrity !== "sha512-" + createHash("sha512").update(readFileSync(file)).digest("base64")) {
+      if (
+        existing &&
+        existing.dist.integrity !== "sha512-" + createHash("sha512").update(readFileSync(file)).digest("base64")
+      ) {
         throw new Error("Published contents differ for " + name + "@" + pin);
       }
     }
@@ -94,5 +103,5 @@ if (import.meta.main) {
     throw new Error("Only a product release can publish the npm packages.");
   }
   if (!NODE_AUTH_TOKEN) throw new Error("Configure NPM_TOKEN for npm publication.");
-  await publishNpm(process.argv[2], GITHUB_REF, lookup, args => execFileSync("npm", args, { stdio: "inherit" }));
+  await publishNpm(process.argv[2], GITHUB_REF, lookup, (args) => execFileSync("npm", args, { stdio: "inherit" }));
 }

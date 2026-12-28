@@ -4,20 +4,20 @@ import { once } from "node:events";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { removeTestDirectory } from "../testing/directory.ts";
 import { test, type TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import type { WorkspaceFile } from "@open-workspace/core/files";
 import { openWorkspaceDatabase } from "../open.ts";
 import { workspaceMigrations } from "../schema/index.ts";
-import { sqliteIdempotency, sqliteOutbox } from "./work.ts";
+import { removeTestDirectory } from "../testing/directory.ts";
 import { transactionRules } from "../testing/transactions.ts";
-import { sqliteAccounts } from "./accounts.ts";
 import { sqliteAccess } from "./access.ts";
+import { sqliteAccounts } from "./accounts.ts";
 import { sqliteConfig } from "./config.ts";
 import { openDatabase } from "./database.ts";
 import { sqliteFiles } from "./files.ts";
 import { sqliteOrganization } from "./organization.ts";
+import { sqliteIdempotency, sqliteOutbox } from "./work.ts";
 
 /*
  * What the SQLite repositories promise about order and about transactions, whatever a caller waits for in
@@ -32,9 +32,14 @@ async function repositories(context: TestContext) {
     removeTestDirectory(directory);
   });
   return {
-    directory, receipts: sqliteIdempotency(database),
-    files: sqliteFiles(database), accounts: sqliteAccounts(database), outbox: sqliteOutbox(database),
-    access: sqliteAccess(database), organization: sqliteOrganization(database), config: sqliteConfig(database),
+    directory,
+    receipts: sqliteIdempotency(database),
+    files: sqliteFiles(database),
+    accounts: sqliteAccounts(database),
+    outbox: sqliteOutbox(database),
+    access: sqliteAccess(database),
+    organization: sqliteOrganization(database),
+    config: sqliteConfig(database),
   };
 }
 
@@ -57,7 +62,15 @@ async function withOtherWriter(directory: string, holdMs: number, use: () => Pro
 
 test("sqlite: a completed request survives a brief writer lock and a sustained lock leaves no new receipt", async (context) => {
   const { directory, receipts } = await repositories(context);
-  const entry = { workspace: "default", actor: "me", key: "replay", capability: "office.doc.write", fingerprint: "document", createdAt: 1, expiresAt: 10 };
+  const entry = {
+    workspace: "default",
+    actor: "me",
+    key: "replay",
+    capability: "office.doc.write",
+    fingerprint: "document",
+    createdAt: 1,
+    expiresAt: 10,
+  };
   await receipts.claim(entry);
   await receipts.complete(entry.workspace, entry.actor, entry.key, "Recorded once");
 
@@ -72,7 +85,14 @@ test("sqlite: a completed request survives a brief writer lock and a sustained l
   assert.equal(await receipts.get(entry.workspace, entry.actor, "another", 2), undefined);
 });
 
-const folder = (id: string): WorkspaceFile => ({ id, name: id, kind: "folder", parentId: null, createdAt: 1, modifiedAt: 1 });
+const folder = (id: string): WorkspaceFile => ({
+  id,
+  name: id,
+  kind: "folder",
+  parentId: null,
+  createdAt: 1,
+  modifiedAt: 1,
+});
 const ids = (all: WorkspaceFile[]) => all.map((file) => file.id).sort();
 
 test("sqlite: nothing else reaches the database while a transaction is open", async (context) => {

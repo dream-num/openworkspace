@@ -29,10 +29,10 @@ export const skillTemplates = [
       "Concise bullets of completed work since the last update.",
       "",
       "## Next",
-      "Bullets of upcoming milestones, each with an owner and target date where the source provides them (write \"TBD\" rather than guessing).",
+      'Bullets of upcoming milestones, each with an owner and target date where the source provides them (write "TBD" rather than guessing).',
       "",
       "## Risks and decisions needed",
-      "Bullets naming the risk or decision and who needs to weigh in; write \"None\" when there are none.",
+      'Bullets naming the risk or decision and who needs to weigh in; write "None" when there are none.',
       "",
       "Preserve every name, number, and date verbatim. Leave out anything not grounded in the source.",
     ].join("\n"),
@@ -78,7 +78,7 @@ export const skillTemplates = [
       "One to two sentences stating what the discussion covered and its main outcome.",
       "",
       "## Key decisions",
-      "Numbered list of confirmed decisions. Write \"None recorded\" if no decision was finalized.",
+      'Numbered list of confirmed decisions. Write "None recorded" if no decision was finalized.',
       "",
       "## Action items",
       "Bullets in the form: `[Owner] — [Action] (Due: [Date or TBD])`. Only assign an owner or date explicitly stated in the source.",
@@ -121,7 +121,8 @@ export const skillTemplates = [
     featured: true,
     name: "Draft external reply",
     description: "When asked to draft a customer, partner, or external email or message reply.",
-    outcomeSummary: "Key response points, internal gaps to verify first, and a ready-to-review professional reply draft.",
+    outcomeSummary:
+      "Key response points, internal gaps to verify first, and a ready-to-review professional reply draft.",
     examplePrompt: "@Draft external reply respond to this customer question about delivery dates",
     instructions: [
       "Prepare an external reply for review under three headings:",
@@ -130,7 +131,7 @@ export const skillTemplates = [
       "Two to four concise bullets covering what the recipient asked.",
       "",
       "## Verify internally first",
-      "List any pricing, schedule, SLA, policy, or technical detail that must be confirmed internally before sending; write \"None\" if every fact is verified.",
+      'List any pricing, schedule, SLA, policy, or technical detail that must be confirmed internally before sending; write "None" if every fact is verified.',
       "",
       "## Ready-to-review reply draft",
       "Write a polite, clear, professional reply in the recipient's language. Mark any unconfirmed detail with `[VERIFY: ...]` instead of guessing. Never promise unapproved discounts, legal terms, or firm dates.",
@@ -163,7 +164,8 @@ export const skillTemplates = [
     featured: true,
     name: "Shorten & polish",
     description: "When asked to shorten, tighten, polish, or cut a text down without losing facts.",
-    outcomeSummary: "Cuts length roughly in half while keeping every fact, number, date, and original tone — outputs final text directly.",
+    outcomeSummary:
+      "Cuts length roughly in half while keeping every fact, number, date, and original tone — outputs final text directly.",
     examplePrompt: "@Shorten & polish tighten this update into a crisp note",
     instructions: [
       "Shorten and polish the provided text to roughly half its length.",
@@ -199,8 +201,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "general",
     name: "Executive pyramid memo (SCQA)",
-    description: "When writing an executive memo, SCQA decision brief, leadership proposal, or one-page recommendation.",
-    outcomeSummary: "Answer-first 1-page SCQA memo with upfront decision ask, supporting evidence pillars, risks, and trade-offs.",
+    description:
+      "When writing an executive memo, SCQA decision brief, leadership proposal, or one-page recommendation.",
+    outcomeSummary:
+      "Answer-first 1-page SCQA memo with upfront decision ask, supporting evidence pillars, risks, and trade-offs.",
     examplePrompt: "@Executive pyramid memo (SCQA) turn these notes into a one-page decision brief for leadership",
     instructions: [
       "Write an answer-first executive memo using the Pyramid Principle and SCQA structure, strictly within one page (under 400 words):",
@@ -268,7 +272,7 @@ export const skillTemplates = [
       "State affected teams, locations, or roles, plus exact effective dates and transition milestones.",
       "",
       "## What you need to do",
-      "Numbered action steps with deadlines and links/owners, or explicitly state \"No action is required from you.\"",
+      'Numbered action steps with deadlines and links/owners, or explicitly state "No action is required from you."',
       "",
       "## Frequently asked questions (FAQ)",
       "Provide 3 to 5 candid Q&As addressing practical employee concerns and name the contact channel for follow-up questions. Never fabricate dates or policy commitments.",
@@ -307,8 +311,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "finance-legal",
     name: "Expense & quote check",
-    description: "When checking an expense claim, invoice, vendor quote, or budget table for math errors and missing items.",
-    outcomeSummary: "Checks line-item math, tax and currency consistency, missing receipts or terms, and flags anomalies in a checklist.",
+    description:
+      "When checking an expense claim, invoice, vendor quote, or budget table for math errors and missing items.",
+    outcomeSummary:
+      "Checks line-item math, tax and currency consistency, missing receipts or terms, and flags anomalies in a checklist.",
     examplePrompt: "@Expense & quote check review this vendor quote for math and missing terms",
     instructions: [
       "Review the expense claim, invoice, or vendor quote and report findings under these headings:",
@@ -355,7 +361,8 @@ export const skillTemplates = [
     category: "finance-legal",
     name: "Contract risk brief",
     description: "When reviewing a contract, MSA, SLA, or NDA to extract key commercial terms and risk clauses.",
-    outcomeSummary: "Summarizes commercial terms, flags high-risk clauses (liability, IP, renewal, termination), and lists questions for legal.",
+    outcomeSummary:
+      "Summarizes commercial terms, flags high-risk clauses (liability, IP, renewal, termination), and lists questions for legal.",
     examplePrompt: "@Contract risk brief highlight key commercial terms and risks in this agreement",
     instructions: [
       "Produce a structured review brief for business and legal stakeholders:",
@@ -399,8 +406,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "finance-legal",
     name: "Month-end close & reconciliation",
-    description: "When preparing a month-end close checklist, GL reconciliation, accrual review, or intercompany audit.",
-    outcomeSummary: "Structured close checklist covering accruals, intercompany eliminations, bank/GL variances, and sign-off readiness.",
+    description:
+      "When preparing a month-end close checklist, GL reconciliation, accrual review, or intercompany audit.",
+    outcomeSummary:
+      "Structured close checklist covering accruals, intercompany eliminations, bank/GL variances, and sign-off readiness.",
     examplePrompt: "@Month-end close & reconciliation review these month-end variances and close readiness notes",
     instructions: [
       "Audit the provided close package, trial balance notes, or reconciliation sheet under these headings:",
@@ -446,8 +455,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "finance-legal",
     name: "Vendor RFP & quote comparison",
-    description: "When comparing vendor RFP responses, supplier bids, TCO quotes, SLA commitments, or procurement options.",
-    outcomeSummary: "Normalized TCO comparison matrix, commercial & SLA gaps, security findings, and negotiation levers.",
+    description:
+      "When comparing vendor RFP responses, supplier bids, TCO quotes, SLA commitments, or procurement options.",
+    outcomeSummary:
+      "Normalized TCO comparison matrix, commercial & SLA gaps, security findings, and negotiation levers.",
     examplePrompt: "@Vendor RFP & quote comparison compare these three vendor bids on 3-year TCO and SLA gaps",
     instructions: [
       "Evaluate and compare the vendor RFP submissions or supplier quotes under these headings:",
@@ -493,8 +504,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "finance-legal",
     name: "Board financial pack narrative",
-    description: "When writing a board financial summary, revenue and margin bridge, cash runway commentary, or budget variance narrative.",
-    outcomeSummary: "Executive board narrative covering revenue/margin/cash runway bridge, key variance drivers, and forecast commentary.",
+    description:
+      "When writing a board financial summary, revenue and margin bridge, cash runway commentary, or budget variance narrative.",
+    outcomeSummary:
+      "Executive board narrative covering revenue/margin/cash runway bridge, key variance drivers, and forecast commentary.",
     examplePrompt: "@Board financial pack narrative draft Q2 financial commentary from these P&L and cash tables",
     instructions: [
       "Draft an investor- and board-ready financial narrative grounded strictly in the provided figures:",
@@ -540,8 +553,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "finance-legal",
     name: "Policy & compliance gap check",
-    description: "When auditing a draft document, workflow, or business practice against internal policy or regulatory compliance rules.",
-    outcomeSummary: "Maps document or practice against policy/regulatory requirements, ranks compliance gaps by severity, and lists fixes.",
+    description:
+      "When auditing a draft document, workflow, or business practice against internal policy or regulatory compliance rules.",
+    outcomeSummary:
+      "Maps document or practice against policy/regulatory requirements, ranks compliance gaps by severity, and lists fixes.",
     examplePrompt: "@Policy & compliance gap check check this data retention draft against our internal privacy policy",
     instructions: [
       "Compare the target draft, workflow, or operational practice against the referenced internal policy or regulatory baseline:",
@@ -590,7 +605,8 @@ export const skillTemplates = [
     category: "sales-customer",
     name: "Deal & opportunity review",
     description: "When reviewing customer discovery notes, a sales opportunity, or an account pipeline update.",
-    outcomeSummary: "Maps customer goals, stakeholders, budget and timeline evidence, blockers, and concrete next steps to advance the deal.",
+    outcomeSummary:
+      "Maps customer goals, stakeholders, budget and timeline evidence, blockers, and concrete next steps to advance the deal.",
     examplePrompt: "@Deal & opportunity review summarize discovery notes and gaps for this account",
     instructions: [
       "Structure the customer discovery or opportunity review under these headings:",
@@ -643,7 +659,8 @@ export const skillTemplates = [
     category: "sales-customer",
     name: "Support triage & reply",
     description: "When triaging a customer ticket, complaint, or issue report and drafting a clear first response.",
-    outcomeSummary: "Classifies severity and symptom, lists missing diagnostic info and escalation path, and drafts an empathetic customer reply.",
+    outcomeSummary:
+      "Classifies severity and symptom, lists missing diagnostic info and escalation path, and drafts an empathetic customer reply.",
     examplePrompt: "@Support triage & reply triage this customer ticket and draft an initial response",
     instructions: [
       "Triage the customer ticket or complaint under four headings:",
@@ -689,8 +706,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "sales-customer",
     name: "B2B proposal & executive pitch",
-    description: "When drafting a B2B sales proposal, solution pitch, scope of work summary, or ROI business case for a prospect.",
-    outcomeSummary: "Customer-centered proposal covering pain points, solution scope, phased rollout timeline, ROI, and commercial summary.",
+    description:
+      "When drafting a B2B sales proposal, solution pitch, scope of work summary, or ROI business case for a prospect.",
+    outcomeSummary:
+      "Customer-centered proposal covering pain points, solution scope, phased rollout timeline, ROI, and commercial summary.",
     examplePrompt: "@B2B proposal & executive pitch draft an executive proposal from these discovery notes",
     instructions: [
       "Draft a persuasive, grounded B2B proposal tailored to the customer's documented priorities:",
@@ -742,8 +761,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "sales-customer",
     name: "Deal review & risk diagnosis (MEDDPICC)",
-    description: "When inspecting a complex enterprise deal with MEDDPICC, diagnosing forecast risk, or preparing a pipeline review.",
-    outcomeSummary: "MEDDPICC scorecard rating evidence vs gaps across all 8 dimensions, top deal risks, and a 7-day action plan.",
+    description:
+      "When inspecting a complex enterprise deal with MEDDPICC, diagnosing forecast risk, or preparing a pipeline review.",
+    outcomeSummary:
+      "MEDDPICC scorecard rating evidence vs gaps across all 8 dimensions, top deal risks, and a 7-day action plan.",
     examplePrompt: "@Deal review & risk diagnosis (MEDDPICC) audit this enterprise opportunity and flag forecast risks",
     instructions: [
       "Run a rigorous MEDDPICC inspection on the opportunity notes and separate verified customer evidence from rep assumptions:",
@@ -760,7 +781,7 @@ export const skillTemplates = [
       "- **Paper Process:** Legal, security review, and procurement timeline.",
       "- **Identify Pain:** Compelling event and executive urgency.",
       "- **Champion:** Power, influence, and proven test of advocacy.",
-      "- **Competition:** Incumbent, rival vendors, and " + "\"do nothing\"" + " risk.",
+      "- **Competition:** Incumbent, rival vendors, and " + '"do nothing"' + " risk.",
       "",
       "## Top deal risks & 7-day de-risking plan",
       "List the 3 biggest close blockers and concrete owner/date actions to validate or close each gap this week.",
@@ -799,8 +820,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "sales-customer",
     name: "QBR & renewal outline",
-    description: "When preparing a quarterly business review (QBR), customer success deck, adoption review, or renewal and expansion plan.",
-    outcomeSummary: "Structured QBR & renewal outline: delivered ROI metrics, adoption gaps, roadmap alignment, and expansion plan.",
+    description:
+      "When preparing a quarterly business review (QBR), customer success deck, adoption review, or renewal and expansion plan.",
+    outcomeSummary:
+      "Structured QBR & renewal outline: delivered ROI metrics, adoption gaps, roadmap alignment, and expansion plan.",
     examplePrompt: "@QBR & renewal outline build a Q3 QBR and renewal agenda from this customer health summary",
     instructions: [
       "Create a structured Quarterly Business Review (QBR) and renewal outline grounded in customer usage and outcome data:",
@@ -849,7 +872,8 @@ export const skillTemplates = [
     category: "hr-operations",
     name: "JD & interview kit",
     description: "When drafting a job description, role scorecard, or structured interview guide from hiring notes.",
-    outcomeSummary: "Produces a clear role summary, must-have vs nice-to-have skills, structured interview questions, and objective scoring signals.",
+    outcomeSummary:
+      "Produces a clear role summary, must-have vs nice-to-have skills, structured interview questions, and objective scoring signals.",
     examplePrompt: "@JD & interview kit draft a role scorecard and interview guide from these hiring notes",
     instructions: [
       "Create a hiring kit from the provided role notes under these headings:",
@@ -858,7 +882,7 @@ export const skillTemplates = [
       "Plain-language mission of the role and concrete outcomes expected in the first 3–6 months.",
       "",
       "## Qualifications",
-      "Separate \"Must-have\" capabilities from \"Nice-to-have\" experience.",
+      'Separate "Must-have" capabilities from "Nice-to-have" experience.',
       "",
       "## Structured interview questions",
       "Four to six behavioral and practical scenario questions mapped to the core competencies.",
@@ -900,7 +924,8 @@ export const skillTemplates = [
     category: "hr-operations",
     name: "Multi-source rollup",
     description: "When rolling up multiple team updates, chat threads, or documents into one executive weekly report.",
-    outcomeSummary: "Merges updates across teams into highlights, stream progress, cross-team blockers, and leadership decisions needed.",
+    outcomeSummary:
+      "Merges updates across teams into highlights, stream progress, cross-team blockers, and leadership decisions needed.",
     examplePrompt: "@Multi-source rollup combine these team updates into one leadership weekly report",
     instructions: [
       "Synthesize multiple team or project updates into one leadership rollup:",
@@ -950,8 +975,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "hr-operations",
     name: "30-60-90 day onboarding plan",
-    description: "When creating a 30-60-90 day onboarding plan, new-hire ramp checklist, or probation milestone schedule.",
-    outcomeSummary: "Role-specific 30/60/90-day milestones, stakeholder intro map, required reading/policies, and measurable outcomes.",
+    description:
+      "When creating a 30-60-90 day onboarding plan, new-hire ramp checklist, or probation milestone schedule.",
+    outcomeSummary:
+      "Role-specific 30/60/90-day milestones, stakeholder intro map, required reading/policies, and measurable outcomes.",
     examplePrompt: "@30-60-90 day onboarding plan create a ramp plan for our new senior product operations manager",
     instructions: [
       "Build a practical, measurable 30-60-90 day onboarding plan from the provided role details:",
@@ -1003,8 +1030,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "hr-operations",
     name: "Employee handbook & policy draft",
-    description: "When drafting an employee handbook section, HR policy, leave or expense guideline, or workplace procedure.",
-    outcomeSummary: "Consistent policy structure: scope, eligibility, step-by-step procedure, exceptions & approver, effective date, and FAQ.",
+    description:
+      "When drafting an employee handbook section, HR policy, leave or expense guideline, or workplace procedure.",
+    outcomeSummary:
+      "Consistent policy structure: scope, eligibility, step-by-step procedure, exceptions & approver, effective date, and FAQ.",
     examplePrompt: "@Employee handbook & policy draft draft a hybrid work and remote equipment policy",
     instructions: [
       "Draft a clear, plain-language internal policy or handbook section under these exact headings:",
@@ -1059,7 +1088,8 @@ export const skillTemplates = [
     category: "engineering-product",
     name: "Incident & 8D postmortem",
     description: "When writing an incident postmortem, outage review, or 8D corrective action report.",
-    outcomeSummary: "Blameless 8D postmortem: impact, timeline, containment, verified root cause, and preventive actions with owners.",
+    outcomeSummary:
+      "Blameless 8D postmortem: impact, timeline, containment, verified root cause, and preventive actions with owners.",
     examplePrompt: "@Incident & 8D postmortem turn this outage timeline into a blameless postmortem",
     instructions: [
       "Write a blameless, factual incident postmortem (8D structure):",
@@ -1116,7 +1146,8 @@ export const skillTemplates = [
     category: "engineering-product",
     name: "Change & release notice",
     description: "When writing a product release note, maintenance window notice, or operational change announcement.",
-    outcomeSummary: "States what changes, who is affected, timing and rollback plan, and exact action required from recipients.",
+    outcomeSummary:
+      "States what changes, who is affected, timing and rollback plan, and exact action required from recipients.",
     examplePrompt: "@Change & release notice write a maintenance notice for Saturday's upgrade",
     instructions: [
       "Draft a clear change or release announcement under four headings:",
@@ -1128,7 +1159,7 @@ export const skillTemplates = [
       "Affected teams, tools, or workflows, plus exact date, time window, and time zone.",
       "",
       "## Action required",
-      "Step-by-step instructions with deadlines, or explicitly state \"No action is required.\"",
+      'Step-by-step instructions with deadlines, or explicitly state "No action is required."',
       "",
       "## Rollback and support",
       "Expected downtime or fallback behavior, rollback plan if needed, and where to report issues.",
@@ -1162,8 +1193,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "engineering-product",
     name: "PRD & functional spec",
-    description: "When drafting a PRD, product requirements document, feature specification, user stories, or acceptance criteria.",
-    outcomeSummary: "Complete PRD: problem statement, user stories, testable acceptance criteria, non-goals, edge cases, metrics, and rollout.",
+    description:
+      "When drafting a PRD, product requirements document, feature specification, user stories, or acceptance criteria.",
+    outcomeSummary:
+      "Complete PRD: problem statement, user stories, testable acceptance criteria, non-goals, edge cases, metrics, and rollout.",
     examplePrompt: "@PRD & functional spec draft a PRD for role-based approval delegation from these notes",
     instructions: [
       "Write a crisp, engineering-ready Product Requirements Document (PRD) under these headings:",
@@ -1215,9 +1248,12 @@ export const skillTemplates = [
     source: "workspace",
     category: "engineering-product",
     name: "Architecture decision & RFC review",
-    description: "When writing or reviewing an ADR, engineering RFC, system architecture design, or technical trade-off comparison.",
-    outcomeSummary: "Structured ADR/RFC analysis: context, options matrix, trade-offs, security/data/migration impact, and reversibility.",
-    examplePrompt: "@Architecture decision & RFC review review this RFC for migration risks, security gaps, and trade-offs",
+    description:
+      "When writing or reviewing an ADR, engineering RFC, system architecture design, or technical trade-off comparison.",
+    outcomeSummary:
+      "Structured ADR/RFC analysis: context, options matrix, trade-offs, security/data/migration impact, and reversibility.",
+    examplePrompt:
+      "@Architecture decision & RFC review review this RFC for migration risks, security gaps, and trade-offs",
     instructions: [
       "Draft or critically review the Architecture Decision Record (ADR) or engineering RFC under these headings:",
       "",
@@ -1270,8 +1306,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "marketing-data",
     name: "Campaign brief & positioning",
-    description: "When creating a marketing campaign brief, product launch positioning, GTM messaging plan, or channel deliverables.",
-    outcomeSummary: "GTM campaign brief: target audience, core positioning, messaging pillars, channel mix, KPIs, deliverables, and timeline.",
+    description:
+      "When creating a marketing campaign brief, product launch positioning, GTM messaging plan, or channel deliverables.",
+    outcomeSummary:
+      "GTM campaign brief: target audience, core positioning, messaging pillars, channel mix, KPIs, deliverables, and timeline.",
     examplePrompt: "@Campaign brief & positioning build a launch brief for our Q4 enterprise security release",
     instructions: [
       "Produce an actionable go-to-market campaign brief under these headings:",
@@ -1323,8 +1361,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "marketing-data",
     name: "Competitive battlecard",
-    description: "When building a competitive battlecard, competitor comparison, win/loss talk track, or objection handling sheet.",
-    outcomeSummary: "Sales-ready battlecard: head-to-head strengths/weaknesses, objection talk tracks, trap questions, and verified proof points.",
+    description:
+      "When building a competitive battlecard, competitor comparison, win/loss talk track, or objection handling sheet.",
+    outcomeSummary:
+      "Sales-ready battlecard: head-to-head strengths/weaknesses, objection talk tracks, trap questions, and verified proof points.",
     examplePrompt: "@Competitive battlecard create a sales battlecard comparing our platform against Competitor X",
     instructions: [
       "Build a concise, field-ready competitive battlecard grounded strictly in verified facts:",
@@ -1376,8 +1416,10 @@ export const skillTemplates = [
     source: "workspace",
     category: "marketing-data",
     name: "KPI & metric anomaly analysis",
-    description: "When diagnosing a KPI drop, metric spike, conversion anomaly, revenue variance, or dashboard data fluctuation.",
-    outcomeSummary: "Data-quality check first, then segment/funnel breakdown, external/seasonal checks, ranked hypotheses, and verification queries.",
+    description:
+      "When diagnosing a KPI drop, metric spike, conversion anomaly, revenue variance, or dashboard data fluctuation.",
+    outcomeSummary:
+      "Data-quality check first, then segment/funnel breakdown, external/seasonal checks, ranked hypotheses, and verification queries.",
     examplePrompt: "@KPI & metric anomaly analysis diagnose why weekly activation dropped 18% on Tuesday",
     instructions: [
       "Investigate the metric spike or drop systematically without jumping to conclusions:",
@@ -1397,7 +1439,8 @@ export const skillTemplates = [
     translations: {
       "zh-CN": {
         name: "核心指标异动归因分析",
-        description: "当需要排查核心指标异动、数据波动、转化率下滑、营收异常，或分析仪表板上关键绩效指标（KPI）的变化原因时。",
+        description:
+          "当需要排查核心指标异动、数据波动、转化率下滑、营收异常，或分析仪表板上关键绩效指标（KPI）的变化原因时。",
         outcomeSummary: "先核验数据质量，再拆解细分维度与漏斗、排查外部与季节因素，输出按可能性排序的假设与验证方案。",
         examplePrompt: "@核心指标异动归因分析 分析本周二新用户激活率环比下降 18% 的可能原因",
         instructions: [
@@ -1420,16 +1463,19 @@ export const skillTemplates = [
   },
 ] as const satisfies readonly SkillTemplate[];
 
-export type SkillTemplatePack = Record<typeof skillTemplates[number]["id"], Required<SkillTemplateTranslation>>;
+export type SkillTemplatePack = Record<(typeof skillTemplates)[number]["id"], Required<SkillTemplateTranslation>>;
 const languages = interfaceLanguages.map(({ tag }) => tag);
 
 /** Send only the reader's pack alongside the original. A skill file keeps the text chosen at creation. */
-export async function skillTemplatesFor(locale?: string): Promise<{ tag: string; templates: readonly SkillTemplate[] }> {
+export async function skillTemplatesFor(
+  locale?: string,
+): Promise<{ tag: string; templates: readonly SkillTemplate[] }> {
   const { locale: tag } = negotiate(locale ? [locale] : [], languages, FALLBACK_LANGUAGE);
   if (tag === FALLBACK_LANGUAGE || tag === "zh-CN") return { tag, templates: skillTemplates };
   const pack: SkillTemplatePack = (await import(`./skill-templates/${tag}.ts`)).default;
   const templates = skillTemplates.map(({ translations: _chinese, ...template }) => ({
-    ...template, translations: { [tag]: pack[template.id] },
+    ...template,
+    translations: { [tag]: pack[template.id] },
   }));
   return { tag, templates };
 }
@@ -1441,7 +1487,10 @@ export const legacySkillTemplateAliases: Readonly<Record<string, string>> = {
 };
 
 /** Resolves a shipped workspace skill template by canonical id or legacy alias. */
-export function resolveSkillTemplate(id: string, templates: readonly SkillTemplate[] = skillTemplates): SkillTemplate | undefined {
+export function resolveSkillTemplate(
+  id: string,
+  templates: readonly SkillTemplate[] = skillTemplates,
+): SkillTemplate | undefined {
   const canonical = legacySkillTemplateAliases[id] ?? id;
   return templates.find((entry) => entry.id === canonical);
 }

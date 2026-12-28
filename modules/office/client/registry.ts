@@ -1,19 +1,19 @@
-import { createElement, Fragment, useEffect, useRef } from "react";
-import { CommandType } from "@univerjs/core";
-import { DISABLE_AUTO_FOCUS_KEY } from "@univerjs/ui";
-import type { EditorEvents, EditorModule } from "@open-workspace/client-core/editor/session";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import type { EditorEvents, EditorModule } from "@open-workspace/client-core/editor/session";
+import { registerMessages } from "@open-workspace/client-core/i18n";
 import { isPresentableKind } from "@open-workspace/core/call-presentation";
 import { officeReviewCapabilities, type DocumentReviewSetting } from "@open-workspace/core/office-review";
-import type { OfficeKind } from "./kinds";
-import { registerMessages } from "@open-workspace/client-core/i18n";
-import type { EditorSession, OfficeMountOptions, ProductModule } from "./session";
-import { formatTarget, officeShortcuts } from "./formatting";
-import { watchPassage } from "./knowledge-navigation";
-import { watchCommentMenus } from "./comment-menus";
-import { readComparisonTarget, watchOfficeLinkTarget } from "./link-target";
-import { comparisonOf } from "./compare";
+import { CommandType } from "@univerjs/core";
+import { DISABLE_AUTO_FOCUS_KEY } from "@univerjs/ui";
+import { createElement, Fragment, useEffect, useRef } from "react";
 import { agentApp } from "./agent-page";
+import { watchCommentMenus } from "./comment-menus";
+import { comparisonOf } from "./compare";
+import { formatTarget, officeShortcuts } from "./formatting";
+import type { OfficeKind } from "./kinds";
+import { watchPassage } from "./knowledge-navigation";
+import { readComparisonTarget, watchOfficeLinkTarget } from "./link-target";
+import type { EditorSession, OfficeMountOptions, ProductModule } from "./session";
 import "./editor.css";
 import "./review.css";
 
@@ -28,18 +28,24 @@ function ComparisonLink({ file, openDialog }: Parameters<NonNullable<EditorSessi
       if (!change) return;
       const { PendingComparison } = await import("./PendingComparison");
       if (!alive || readComparisonTarget(window.location.hash, file.id) !== change) return;
-      open.current(props => createElement(PendingComparison, { ...props, change }));
+      open.current((props) => createElement(PendingComparison, { ...props, change }));
     };
     void show();
     window.addEventListener("hashchange", show);
-    return () => { alive = false; window.removeEventListener("hashchange", show); };
+    return () => {
+      alive = false;
+      window.removeEventListener("hashchange", show);
+    };
   }, [file.id]);
   return null;
 }
 
 // The menus and toolbars of every editor keep their English beside their entries; their translations come here.
-registerMessages("office.menu", { "zh-CN": () => import("./menus.zh-CN") },
-  locale => import(`./menus/locales/${locale}.ts`));
+registerMessages(
+  "office.menu",
+  { "zh-CN": () => import("./menus.zh-CN") },
+  (locale) => import(`./menus/locales/${locale}.ts`),
+);
 
 /**
  * One entry per product. Each module is its own chunk and loads when a file of that kind opens,
@@ -62,8 +68,14 @@ function watch(session: EditorSession, unitId: string, events: EditorEvents, gro
   const { api } = session;
   const commands = api.addEvent(api.Event.CommandExecuted, (event) => {
     // A mutation is a change to a document. Other units, such as a cell editor's own document, are not the file.
-    if (event.type === CommandType.MUTATION && (!event.params?.unitId || event.params.unitId === unitId)) events.edited();
-    if (event.type === CommandType.MUTATION && event.params?.unitId === unitId && !event.options?.onlyLocal && !event.options?.fromCollab) {
+    if (event.type === CommandType.MUTATION && (!event.params?.unitId || event.params.unitId === unitId))
+      events.edited();
+    if (
+      event.type === CommandType.MUTATION &&
+      event.params?.unitId === unitId &&
+      !event.options?.onlyLocal &&
+      !event.options?.fromCollab
+    ) {
       events.mutation?.({ id: event.id, params: { ...event.params, unitId } });
     }
     events.acted();
@@ -83,7 +95,12 @@ function watch(session: EditorSession, unitId: string, events: EditorEvents, gro
   // What the editor learns from the server after it opened, such as the document's review setting.
   const told = () => events.grew();
   grown.add(told);
-  return () => { stopSelection?.(); commands.dispose(); lifecycle.dispose(); grown.delete(told); };
+  return () => {
+    stopSelection?.();
+    commands.dispose();
+    lifecycle.dispose();
+    grown.delete(told);
+  };
 }
 
 /**
@@ -114,7 +131,7 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
     async prepareLocale(locale, collaborating) {
       await Promise.all([
         product.prepareLocale?.(locale, collaborating),
-        collaborating && import("./collaboration").then(module => module.collaborationTexts(kind, locale)),
+        collaborating && import("./collaboration").then((module) => module.collaborationTexts(kind, locale)),
       ]);
     },
     // A draft kept on a conflict is compared with the file cell by cell or paragraph by paragraph (ENT-001).
@@ -127,7 +144,8 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
         const fit = session.fitPreview;
         session.fitPreview = () => {
           // Plugins may still be loading after the SDK has created the first canvas.
-          if (!container.firstElementChild || container.querySelector('[data-u-comp="workbench-skeleton-toolbar"]')) return false;
+          if (!container.firstElementChild || container.querySelector('[data-u-comp="workbench-skeleton-toolbar"]'))
+            return false;
           return fit?.() ?? true;
         };
       }
@@ -143,14 +161,21 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
       else if (options.collaboration && !viewer && !presenting) void readReview(session, file.id, grown);
       if (app === undefined && !presenting && !(options as OfficeMountOptions).view) {
         const overlay = session.overlay;
-        session.overlay = context => createElement(Fragment, null, overlay?.(context), createElement(ComparisonLink, context));
+        session.overlay = (context) =>
+          createElement(Fragment, null, overlay?.(context), createElement(ComparisonLink, context));
       }
       if (presenting && isPresentableKind(file.kind)) {
         const { takePresentationTarget } = await import("./collaboration");
         const target = takePresentationTarget(container);
         if (target) {
           const { createPresentationBridge } = await import("./presentation");
-          session.presentation = await createPresentationBridge(target.univer, target.kind, target.fileId, container, options.presentation!.role);
+          session.presentation = await createPresentationBridge(
+            target.univer,
+            target.kind,
+            target.fileId,
+            container,
+            options.presentation!.role,
+          );
         }
       }
       if (app === undefined && !viewer && !presenting) {
@@ -164,19 +189,36 @@ export async function load(kind: OfficeKind): Promise<EditorModule> {
           const isViewOverlay = Boolean((options as OfficeMountOptions).view);
           const isLiveCanvas = app === undefined && !isViewOverlay && !presenting;
           const isInteractive = app === undefined && !viewer && !presenting;
-          const stopPassage = !file.protected && isLiveCanvas
-            ? watchPassage(container, session, file.id, file.kind, options.locale) : undefined;
-          const stopCommentMenus = !file.protected && isInteractive
-            ? watchCommentMenus(session, file.id) : undefined;
+          const stopPassage =
+            !file.protected && isLiveCanvas
+              ? watchPassage(container, session, file.id, file.kind, options.locale)
+              : undefined;
+          const stopCommentMenus = !file.protected && isInteractive ? watchCommentMenus(session, file.id) : undefined;
           const stopTarget = isLiveCanvas ? watchOfficeLinkTarget(session, file.id) : undefined;
           // @ in the text, for whoever may write in it (MN2), and in comments, for whoever may comment (MN3). Loaded with its editor's SDK packages, apart from the shell.
-          let stopMentions: (() => void) | undefined, stopped = false;
-          if (isInteractive && session.mentionHost && (file.capabilities?.canEdit !== false || file.capabilities.canComment)) {
-            void import("./mentions").then(({ watchMentions }) => { if (!stopped) stopMentions = watchMentions(container, session.mentionHost!, file, session.api); });
+          let stopMentions: (() => void) | undefined,
+            stopped = false;
+          if (
+            isInteractive &&
+            session.mentionHost &&
+            (file.capabilities?.canEdit !== false || file.capabilities.canComment)
+          ) {
+            void import("./mentions").then(({ watchMentions }) => {
+              if (!stopped) stopMentions = watchMentions(container, session.mentionHost!, file, session.api);
+            });
           } else if (!app && !presenting && session.mentionHost) {
-            void import("./mention-cards").then(({ watchMentionCards }) => { if (!stopped) stopMentions = watchMentionCards(session.mentionHost!.injector, file.id); });
+            void import("./mention-cards").then(({ watchMentionCards }) => {
+              if (!stopped) stopMentions = watchMentionCards(session.mentionHost!.injector, file.id);
+            });
           }
-          return () => { stopped = true; stopMentions?.(); stopTarget?.(); stopCommentMenus?.(); stopPassage?.(); stop(); };
+          return () => {
+            stopped = true;
+            stopMentions?.();
+            stopTarget?.();
+            stopCommentMenus?.();
+            stopPassage?.();
+            stop();
+          };
         },
         // The SDK's own switch for "do not reach for the keyboard". An editor that is still opening claims the
         // focus once, and a claim that fails against the shell's open menu is never made again: it then takes

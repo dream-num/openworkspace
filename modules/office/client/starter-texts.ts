@@ -9,10 +9,12 @@ export function starterTexts<T>(load: Load<T>) {
     const tag = interfaceLanguageTag(locale);
     let request = requests.get(tag);
     if (!request) {
-      request = load(tag).then(module => module.default).catch(error => {
-        requests.delete(tag);
-        throw error;
-      });
+      request = load(tag)
+        .then((module) => module.default)
+        .catch((error) => {
+          requests.delete(tag);
+          throw error;
+        });
       requests.set(tag, request);
     }
     return request;

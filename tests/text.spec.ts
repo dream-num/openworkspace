@@ -22,7 +22,9 @@ const FAMILY = "👨\u200D👩\u200D👧\u200D👦";
 /** A folder made as a program makes one, before the page opens, so that the page starts from exactly these names. */
 async function folders(request: APIRequestContext, ...names: string[]) {
   for (const name of names) {
-    const made = await request.post(`${SERVER}/workspace-api/files`, { data: { kind: "folder", name, parentId: null } });
+    const made = await request.post(`${SERVER}/workspace-api/files`, {
+      data: { kind: "folder", name, parentId: null },
+    });
     expect(made.status(), name).toBe(201);
   }
 }
@@ -38,12 +40,19 @@ async function rename(page: Page, value: string) {
   await row(page, value).getByRole("button", { name: "Rename", exact: true }).click();
 }
 /** The names of the rows, top to bottom. */
-const names = (page: Page) => page.locator("tr.dr-row").evaluateAll((rows) => rows.map((element) => element.getAttribute("aria-label")));
+const names = (page: Page) =>
+  page.locator("tr.dr-row").evaluateAll((rows) => rows.map((element) => element.getAttribute("aria-label")));
 const name = (page: Page, value: string) => row(page, value).locator("bdi");
 const box = async (page: Page, selector: ReturnType<Page["locator"]>) => (await selector.boundingBox())!;
-const noSidewaysScroll = (page: Page) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+const noSidewaysScroll = (page: Page) =>
+  expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
+    .toBe(true);
 
-test("GAT-23: an Arabic name in a list keeps its own direction and leaves the columns, the icons and the page where they are", async ({ page, request }) => {
+test("GAT-23: an Arabic name in a list keeps its own direction and leaves the columns, the icons and the page where they are", async ({
+  page,
+  request,
+}) => {
   await folders(request, "Budget", ARABIC, MIXED, SPOOF);
   await listed(page);
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
@@ -65,7 +74,9 @@ test("GAT-23: an Arabic name in a list keeps its own direction and leaves the co
     const text = await box(page, mixed.locator("strong"));
     expect(icon.x, value).toBeLessThan(text.x);
     for (const column of [1, 2, 3]) {
-      expect((await box(page, mixed.locator("td").nth(column))).x, `${value}, column ${column}`).toBe((await box(page, plain.locator("td").nth(column))).x);
+      expect((await box(page, mixed.locator("td").nth(column))).x, `${value}, column ${column}`).toBe(
+        (await box(page, plain.locator("td").nth(column))).x,
+      );
     }
     // What follows the name reads as it does in any other row: the override in a name does not reach it.
     await expect(mixed.locator("td").nth(1)).toHaveText(await plain.locator("td").nth(1).innerText());
@@ -90,7 +101,10 @@ test("GAT-23: an Arabic name in a list keeps its own direction and leaves the co
   await noSidewaysScroll(page);
 });
 
-test("GAT-23: in a right-to-left interface the layout turns, and only the icons that point along the reading direction", async ({ page, request }) => {
+test("GAT-23: in a right-to-left interface the layout turns, and only the icons that point along the reading direction", async ({
+  page,
+  request,
+}) => {
   await folders(request, "Budget", ARABIC);
   await listed(page);
   await row(page, "Budget").dblclick();
@@ -102,7 +116,9 @@ test("GAT-23: in a right-to-left interface the layout turns, and only the icons 
   await expect(crumb).toHaveCSS("transform", "none");
 
   // No right-to-left language is offered yet (decision 0009), so the direction is set as their choice will set it.
-  await page.evaluate(() => { document.documentElement.dir = "rtl"; });
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
   expect((await box(page, navigation)).x).toBeGreaterThan((await box(page, panel)).x);
   // The arrow between the crumbs points the other way; the mark of a kind of file is a picture and does not turn.
   await expect(crumb).toHaveCSS("transform", "matrix(-1, 0, 0, 1, 0, 0)");
@@ -118,7 +134,10 @@ test("GAT-23: in a right-to-left interface the layout turns, and only the icons 
   await noSidewaysScroll(page);
 });
 
-test("GAT-24: Enter while an input method composes creates nothing, and shortcuts wait for the composition to end", async ({ page, request }) => {
+test("GAT-24: Enter while an input method composes creates nothing, and shortcuts wait for the composition to end", async ({
+  page,
+  request,
+}) => {
   await folders(request, "Budget");
   await listed(page);
   await page.getByRole("button", { name: "New", exact: true }).click();
@@ -145,9 +164,20 @@ test("GAT-24: Enter while an input method composes creates nothing, and shortcut
   // A selected file and a key that would move it to the trash: while composing, the key is not a shortcut.
   await row(page, "Budget").click();
   await expect(page.getByRole("toolbar")).toContainText("1 selected");
-  const press = (key: string, isComposing: boolean) => page.evaluate(([pressed, composing]) => {
-    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: pressed as string, bubbles: true, cancelable: true, isComposing: composing as boolean }));
-  }, [key, isComposing]);
+  const press = (key: string, isComposing: boolean) =>
+    page.evaluate(
+      ([pressed, composing]) => {
+        document.body.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: pressed as string,
+            bubbles: true,
+            cancelable: true,
+            isComposing: composing as boolean,
+          }),
+        );
+      },
+      [key, isComposing],
+    );
   await press("Delete", true);
   await press("Escape", true);
   await expect(page.getByRole("toolbar")).toContainText("1 selected");
@@ -156,7 +186,10 @@ test("GAT-24: Enter while an input method composes creates nothing, and shortcut
   await expect(page.getByText("1 selected")).toHaveCount(0);
 });
 
-test("GAT-24: a name is limited and cut by the characters a person sees, and nothing is cut off at 200% zoom", async ({ page, request }) => {
+test("GAT-24: a name is limited and cut by the characters a person sees, and nothing is cut off at 200% zoom", async ({
+  page,
+  request,
+}) => {
   const long = `${FAMILY} 季度销售报告 e\u0301te\u0301 مُحَمَّد ${"very long name ".repeat(12)}`.trim();
   await folders(request, long, "Budget");
   await listed(page);
@@ -181,7 +214,11 @@ test("GAT-24: a name is limited and cut by the characters a person sees, and not
   // 200% zoom of a 1440 by 900 window leaves 720 by 450 CSS pixels. The search, New and both rows are within them.
   await page.setViewportSize({ width: 720, height: 450 });
   await noSidewaysScroll(page);
-  for (const part of [page.getByRole("searchbox", { name: "Search in Drive" }), row(page, long).locator("strong"), row(page, "Budget").locator("strong")]) {
+  for (const part of [
+    page.getByRole("searchbox", { name: "Search in Drive" }),
+    row(page, long).locator("strong"),
+    row(page, "Budget").locator("strong"),
+  ]) {
     await expect(part).toBeVisible();
     const place = await box(page, part);
     expect(place.x).toBeGreaterThanOrEqual(0);
@@ -189,13 +226,19 @@ test("GAT-24: a name is limited and cut by the characters a person sees, and not
   }
 });
 
-test("GAT-25: names are in the order of the interface language, and change order with it", async ({ page, request }) => {
+test("GAT-25: names are in the order of the interface language, and change order with it", async ({
+  page,
+  request,
+}) => {
   await folders(request, "张伟", "李娜", "阿强", "File 10", "File 2", "apple", "Äpfel");
   await listed(page);
   // English: Latin first with 2 before 10, then Chinese by its strokes.
   await expect.poll(() => names(page)).toEqual(["Äpfel", "apple", "File 2", "File 10", "张伟", "李娜", "阿强"]);
   // The order a program is given for the same language is the same one.
-  const search = async (collation: string) => (await (await request.post(`${SERVER}/workspace-api/capabilities/drive.file.search`, { data: { collation } })).json()) as { files: { name: string }[]; sort: { collation: { locale: string } } };
+  const search = async (collation: string) =>
+    (await (
+      await request.post(`${SERVER}/workspace-api/capabilities/drive.file.search`, { data: { collation } })
+    ).json()) as { files: { name: string }[]; sort: { collation: { locale: string } } };
   expect((await search("en-US")).files.map((file) => file.name)).toEqual(await names(page));
 
   await setLanguage(request, "zh-CN");
@@ -208,8 +251,20 @@ test("GAT-25: names are in the order of the interface language, and change order
   expect(chinese.files.map((file) => file.name)).toEqual(await names(page));
 });
 
-test("GAT-26: search finds a name by the words of its own language and shows it as it was written", async ({ page, request }) => {
-  await folders(request, "季度销售报告", "東京都庁の地図", "京都の地図", "분기 매출 보고서", "تقرير المبيعات", "Résumé", "Final report");
+test("GAT-26: search finds a name by the words of its own language and shows it as it was written", async ({
+  page,
+  request,
+}) => {
+  await folders(
+    request,
+    "季度销售报告",
+    "東京都庁の地図",
+    "京都の地図",
+    "분기 매출 보고서",
+    "تقرير المبيعات",
+    "Résumé",
+    "Final report",
+  );
   await listed(page);
   const search = page.getByRole("searchbox", { name: "Search in Drive" });
   const found = async (question: string) => {
@@ -235,28 +290,58 @@ test("GAT-26: search finds a name by the words of its own language and shows it 
   await expect(name(page, "Résumé")).toHaveText("Résumé");
 });
 
-test("GLB-043: a deployment's fonts are declared by its page, fetched from its own origin and put first for their script", async ({ page, request, baseURL }) => {
+test("GLB-043: a deployment's fonts are declared by its page, fetched from its own origin and put first for their script", async ({
+  page,
+  request,
+  baseURL,
+}) => {
   await folders(request, "Budget", "季度报告");
   // A stand-in for a deployment's fonts: two made-up families whose files are never real. What is checked is which
   // fonts the page names and where it asks for them, not how they look.
   const manifest = {
     version: 1,
     sets: [
-      { family: "Stand-in Sans SC", scripts: ["Hans"], version: "1.000", license: "OFL-1.1", faces: [{ src: "sc/regular.woff2", format: "woff2", unicodeRange: "U+4E00-9FFF" }] },
-      { family: "Stand-in Kufi", scripts: ["Arab"], version: "1.000", license: "OFL-1.1", faces: [{ src: "arabic/kufi.woff2", format: "woff2" }] },
+      {
+        family: "Stand-in Sans SC",
+        scripts: ["Hans"],
+        version: "1.000",
+        license: "OFL-1.1",
+        faces: [{ src: "sc/regular.woff2", format: "woff2", unicodeRange: "U+4E00-9FFF" }],
+      },
+      {
+        family: "Stand-in Kufi",
+        scripts: ["Arab"],
+        version: "1.000",
+        license: "OFL-1.1",
+        faces: [{ src: "arabic/kufi.woff2", format: "woff2" }],
+      },
     ],
   };
   const asked: string[] = [];
   const elsewhere: string[] = [];
   page.on("request", (sent) => {
     asked.push(sent.url());
-    if (["font", "stylesheet"].includes(sent.resourceType()) && !sent.url().startsWith(`${baseURL}/`) && !sent.url().startsWith("data:")) elsewhere.push(sent.url());
+    if (
+      ["font", "stylesheet"].includes(sent.resourceType()) &&
+      !sent.url().startsWith(`${baseURL}/`) &&
+      !sent.url().startsWith("data:")
+    )
+      elsewhere.push(sent.url());
   });
   // The deployment's page names its manifest in a meta tag; here the tag is put into the built page on its way in.
-  await page.route((url) => url.origin === baseURL && url.pathname === "/", async (route) => {
-    const answer = await route.fetch();
-    await route.fulfill({ response: answer, body: (await answer.text()).replace("</head>", "<meta name=\"workspace-fonts\" content=\"fonts/manifest.json\"></head>") });
-  });
+  await page.route(
+    (url) => url.origin === baseURL && url.pathname === "/",
+    async (route) => {
+      const answer = await route.fetch();
+      await route.fulfill({
+        response: answer,
+        body: (await answer.text()).replace(
+          "</head>",
+          '<meta name="workspace-fonts" content="fonts/manifest.json"></head>',
+        ),
+      });
+    },
+  );
   await page.route("**/fonts/manifest.json", (route) => route.fulfill({ json: manifest }));
   await page.route("**/fonts/**/*.woff2", (route) => route.fulfill({ status: 404, body: "" }));
 
@@ -270,23 +355,43 @@ test("GLB-043: a deployment's fonts are declared by its page, fetched from its o
   expect(family).toMatch(/^"?Google Sans Variable"?, .*"Stand-in Sans SC", "?PingFang SC"?, .*sans-serif$/);
   // Its face is declared from beside the manifest; Arabic, which nothing on the page is written in, is not.
   const rules = await page.locator("style#ow-fonts").evaluate((element) => element.textContent ?? "");
-  expect(rules).toContain("font-family: \"Stand-in Sans SC\"");
-  expect(rules).toContain("url(\"/fonts/sc/regular.woff2\") format(\"woff2\")");
+  expect(rules).toContain('font-family: "Stand-in Sans SC"');
+  expect(rules).toContain('url("/fonts/sc/regular.woff2") format("woff2")');
   expect(rules).not.toContain("Stand-in Kufi");
   await expect.poll(() => asked.some((url) => url === `${baseURL}/fonts/sc/regular.woff2`)).toBe(true);
-  expect(await page.evaluate(() => (globalThis as unknown as { openWorkspaceFonts: { state(): { sets: { family: string; version: string; license: string }[] } } }).openWorkspaceFonts.state().sets))
-    .toEqual([{ family: "Stand-in Sans SC", scripts: ["Hans"], version: "1.000", license: "OFL-1.1" }, { family: "Stand-in Kufi", scripts: ["Arab"], version: "1.000", license: "OFL-1.1" }]);
+  expect(
+    await page.evaluate(
+      () =>
+        (
+          globalThis as unknown as {
+            openWorkspaceFonts: { state(): { sets: { family: string; version: string; license: string }[] } };
+          }
+        ).openWorkspaceFonts.state().sets,
+    ),
+  ).toEqual([
+    { family: "Stand-in Sans SC", scripts: ["Hans"], version: "1.000", license: "OFL-1.1" },
+    { family: "Stand-in Kufi", scripts: ["Arab"], version: "1.000", license: "OFL-1.1" },
+  ]);
   // No font and no stylesheet was asked of any origin but the page's own: no public font service.
   expect(elsewhere).toEqual([]);
 });
 
-test("GLB-043: a page whose deployment declares no fonts asks for none and keeps the interface's own", async ({ page, request, baseURL }) => {
+test("GLB-043: a page whose deployment declares no fonts asks for none and keeps the interface's own", async ({
+  page,
+  request,
+  baseURL,
+}) => {
   await folders(request, "Budget");
   const asked: string[] = [];
   const elsewhere: string[] = [];
   page.on("request", (sent) => {
     asked.push(sent.url());
-    if (["font", "stylesheet"].includes(sent.resourceType()) && !sent.url().startsWith(`${baseURL}/`) && !sent.url().startsWith("data:")) elsewhere.push(sent.url());
+    if (
+      ["font", "stylesheet"].includes(sent.resourceType()) &&
+      !sent.url().startsWith(`${baseURL}/`) &&
+      !sent.url().startsWith("data:")
+    )
+      elsewhere.push(sent.url());
   });
   await listed(page);
   await expect(row(page, "Budget")).toBeVisible();
@@ -294,7 +399,9 @@ test("GLB-043: a page whose deployment declares no fonts asks for none and keeps
   await expect(page.locator("html")).toHaveAttribute("data-font-scripts", "");
   expect(asked.filter((url) => url.includes("/fonts/manifest"))).toEqual([]);
   await expect(page.locator("style#ow-fonts")).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--ow-font-family-display"))).toBe("");
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--ow-font-family-display"))).toBe(
+    "",
+  );
   expect(elsewhere).toEqual([]);
 });
 
@@ -302,23 +409,42 @@ test.describe("release font recovery", () => {
   // The optional manifest serves an existing Hebrew subset. The language remains independent from the four scripts in Drive.
   test.use({ locale: "he-IL" });
 
-  test("GAT-32: Drive draws real system glyphs when offline fonts are unavailable and recovers the local manifest on reconnect", async ({ page, request, baseURL }, info) => {
+  test("GAT-32: Drive draws real system glyphs when offline fonts are unavailable and recovers the local manifest on reconnect", async ({
+    page,
+    request,
+    baseURL,
+  }, info) => {
     const samples = { Hans: "项目", Hant: "圖書", Jpan: "かな", Kore: "한글", Arab: "عمل" };
     await folders(request, ...Object.values(samples));
     const outside: string[] = [];
-    let attempts = 0, restored = false, faceRequests = 0;
+    let attempts = 0,
+      restored = false,
+      faceRequests = 0;
     const font = "Workspace Hebrew";
-    const manifest = { version: 1, sets: [{ family: font, scripts: ["Hebr"], version: "5.3.2", license: "OFL-1.1",
-      faces: [{ src: "hebrew.woff2", format: "woff2", unicodeRange: "U+0590-05FF" }] }] };
+    const manifest = {
+      version: 1,
+      sets: [
+        {
+          family: font,
+          scripts: ["Hebr"],
+          version: "5.3.2",
+          license: "OFL-1.1",
+          faces: [{ src: "hebrew.woff2", format: "woff2", unicodeRange: "U+0590-05FF" }],
+        },
+      ],
+    };
     const origin = new URL(baseURL!).origin;
-    await page.route("**/*", async route => {
+    await page.route("**/*", async (route) => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) {
         outside.push(url.origin);
         await route.abort();
       } else if (url.pathname === "/") {
         const response = await route.fetch();
-        const html = (await response.text()).replace("</head>", '<meta name="workspace-fonts" content="/release-fonts/manifest.json"></head>');
+        const html = (await response.text()).replace(
+          "</head>",
+          '<meta name="workspace-fonts" content="/release-fonts/manifest.json"></head>',
+        );
         await route.fulfill({ response, body: html });
       } else if (url.pathname === "/release-fonts/manifest.json") {
         attempts++;
@@ -326,10 +452,18 @@ test.describe("release font recovery", () => {
         else await route.fulfill({ status: 503, body: "Unavailable" });
       } else if (url.pathname === "/release-fonts/hebrew.woff2") {
         faceRequests++;
-        await route.fulfill({ path: "node_modules/@fontsource-variable/google-sans/files/google-sans-hebrew-wght-normal.woff2", contentType: "font/woff2" });
+        await route.fulfill({
+          path: "node_modules/@fontsource-variable/google-sans/files/google-sans-hebrew-wght-normal.woff2",
+          contentType: "font/woff2",
+        });
       } else await route.continue();
     });
-    const state = () => page.evaluate(() => (window as unknown as { openWorkspaceFonts?: { state(): { manifest?: string } } }).openWorkspaceFonts?.state().manifest);
+    const state = () =>
+      page.evaluate(
+        () =>
+          (window as unknown as { openWorkspaceFonts?: { state(): { manifest?: string } } }).openWorkspaceFonts?.state()
+            .manifest,
+      );
     await listed(page);
     await expect.poll(state).toBe("unavailable");
     await page.evaluate(() => document.fonts.ready);
@@ -344,20 +478,28 @@ test.describe("release font recovery", () => {
       for (const [script, value] of Object.entries(samples)) {
         const label = name(page, value);
         await expect(label).toBeVisible();
-        const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: `tr.dr-row[aria-label="${value}"] bdi` });
+        const { nodeId } = await cdp.send("DOM.querySelector", {
+          nodeId: root.nodeId,
+          selector: `tr.dr-row[aria-label="${value}"] bdi`,
+        });
         const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
-        expect(fonts.some(face => face.glyphCount > 0 && !face.isCustomFont && !/last.?resort/i.test(face.familyName)), script).toBe(true);
+        expect(
+          fonts.some((face) => face.glyphCount > 0 && !face.isCustomFont && !/last.?resort/i.test(face.familyName)),
+          script,
+        ).toBe(true);
         // An installed family can still render missing glyphs. Compare distinct characters in this row's actual font stack.
-        const distinct = await label.evaluate(element => {
+        const distinct = await label.evaluate((element) => {
           const canvas = document.createElement("canvas");
           canvas.width = canvas.height = 64;
           const context = canvas.getContext("2d")!;
           context.font = "32px " + getComputedStyle(element).fontFamily;
           const characters = [...element.textContent!.trim()].slice(0, 2).concat("\u0378");
-          const masks = characters.map(character => {
+          const masks = characters.map((character) => {
             context.clearRect(0, 0, 64, 64);
             context.fillText(character, 6, 45);
-            return Array.from(context.getImageData(0, 0, 64, 64).data).filter((_, i) => i % 4 === 3).join(",");
+            return Array.from(context.getImageData(0, 0, 64, 64).data)
+              .filter((_, i) => i % 4 === 3)
+              .join(",");
           });
           return new Set(masks).size;
         });
@@ -371,7 +513,11 @@ test.describe("release font recovery", () => {
       restored = true;
       await page.context().setOffline(false);
       await expect.poll(state).toBe("ready");
-      await expect.poll(() => page.evaluate(async family => (await document.fonts.load('16px "' + family + '"', "שלום")).length, font)).toBe(1);
+      await expect
+        .poll(() =>
+          page.evaluate(async (family) => (await document.fonts.load('16px "' + family + '"', "שלום")).length, font),
+        )
+        .toBe(1);
       expect(faceRequests).toBe(1);
       expect(attempts).toBe(2);
       await expect(name(page, samples.Arab)).toBeVisible();

@@ -25,15 +25,15 @@ import { TARGET_AUDIENCE_SUBJECT } from "@open-workspace/core/groups";
 import type { PartKind } from "@open-workspace/core/parts";
 import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import { noteAudit } from "@open-workspace/server-core/audit";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ModuleManifest } from "@open-workspace/server-core/module";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
-import { appRolesForCoreRole, normalizeResourceRoleMappings } from "@open-workspace/server-core/resource-roles";
-import type { Authorization } from "@open-workspace/server-core/authorization";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
-import { isRemovalMarker, type ReviewDecisions, type ReviewReads } from "./service.ts";
+import { appRolesForCoreRole, normalizeResourceRoleMappings } from "@open-workspace/server-core/resource-roles";
 import { sameSubject, type AccessRepository, type GrantRow } from "./repository.ts";
+import { isRemovalMarker, type ReviewDecisions, type ReviewReads } from "./service.ts";
 
 /*
  * Cross-app Access Review service (BP57 Step D; Part A.3.4, A.3.5; ROL-BP-AT-06):
@@ -51,21 +51,26 @@ type ReviewedResource = AccessReviewDecision & { type: string; id: string; role:
 
 function reader(workspace: string, member: ReviewMember): ExecutionContext {
   return {
-    workspace, actor: { kind: "person", id: member.userId, name: member.name }, role: member.role,
-    scopes: [], channel: "automation", requestId: "access-review",
+    workspace,
+    actor: { kind: "person", id: member.userId, name: member.name },
+    role: member.role,
+    scopes: [],
+    channel: "automation",
+    requestId: "access-review",
   };
 }
 
 function reviewActions(data: ReviewResult, id: string) {
   const checks = data.decisions.get(id)!.actions;
   if (!data.actions) return checks;
-  return Object.fromEntries(data.actions.map(action => [action, checks[action]]));
+  return Object.fromEntries(data.actions.map((action) => [action, checks[action]]));
 }
 
 function limitNames(data: ReviewResult, id: string) {
   const names = new Map<string, string>();
   for (const { limitedBy } of Object.values(data.decisions.get(id)!.actions)) {
-    if (!limitedBy?.where || limitedBy.where === id || (limitedBy.kind !== "setting" && limitedBy.kind !== "drive")) continue;
+    if (!limitedBy?.where || limitedBy.where === id || (limitedBy.kind !== "setting" && limitedBy.kind !== "drive"))
+      continue;
     const name = data.names.get(limitedBy.where);
     if (name) names.set(limitedBy.where, name);
   }
@@ -73,7 +78,9 @@ function limitNames(data: ReviewResult, id: string) {
 }
 
 function sourcesOf(
-  data: ReviewResult, id: string, member: ReviewMember,
+  data: ReviewResult,
+  id: string,
+  member: ReviewMember,
   described: (on: string) => AccessReviewSource[] = () => [],
 ): AccessReviewSource[] {
   const placement = data.placements.get(id)!;
@@ -84,34 +91,70 @@ function sourcesOf(
     const reason = placement.boundary?.reviewSource ?? (data.organizationRead ? "organization" : undefined);
     if (via === "drive" && reason) {
       const origin = decision.owner && reason !== "parent" ? "owner" : reason;
-      const label = origin === "owner" ? member.name : data.origins?.get(id) ?? nameOf(on);
+      const label = origin === "owner" ? member.name : (data.origins?.get(id) ?? nameOf(on));
       result.push({
-        via: origin, role, subjectKind: origin, subjectId: origin === "owner" ? member.userId : on,
-        subjectName: label, chain: origin === "parent" ? [label] : [], explanation: origin === "owner" ? "Resource owner" : label, grantedBy: "", grantedAt: 0,
+        via: origin,
+        role,
+        subjectKind: origin,
+        subjectId: origin === "owner" ? member.userId : on,
+        subjectName: label,
+        chain: origin === "parent" ? [label] : [],
+        explanation: origin === "owner" ? "Resource owner" : label,
+        grantedBy: "",
+        grantedAt: 0,
       });
       continue;
     }
     const kind = subject?.kind ?? (via === "owner" ? "owner" : "container");
-    const subjectId = subject ? subject.kind === "members" ? undefined : subject.id : via === "owner" ? member.userId : on;
-    const grant = subject && data.grants.get(on)?.find(row => sameSubject(row.subject, subject));
-    const matches = described(on).filter(source => source.subjectKind === kind && source.subjectId === subjectId);
+    const subjectId = subject
+      ? subject.kind === "members"
+        ? undefined
+        : subject.id
+      : via === "owner"
+        ? member.userId
+        : on;
+    const grant = subject && data.grants.get(on)?.find((row) => sameSubject(row.subject, subject));
+    const matches = described(on).filter((source) => source.subjectKind === kind && source.subjectId === subjectId);
     const parent = placement.parents.indexOf(on);
     const inheritedFrom = parent >= 0 ? { id: on, name: nameOf(on) } : undefined;
     const path = inheritedFrom ? [...placement.parents.slice(0, parent + 1).reverse(), id].map(nameOf) : undefined;
     if (!matches.length) {
       const creator = subject?.kind === "user" && !grant;
-      const label = via === "owner" || creator ? member.name : via === "drive" ? data.origins?.get(id) ?? nameOf(on) : subjectId ?? kind;
+      const label =
+        via === "owner" || creator
+          ? member.name
+          : via === "drive"
+            ? (data.origins?.get(id) ?? nameOf(on))
+            : (subjectId ?? kind);
       matches.push({
-        via: via === "owner" ? "owner" : via === "drive" ? "container" : creator ? "creator" :
-          kind === "user" ? "direct" : kind === "members" ? "members" : kind === "group" ? "group" : "module_subject",
-        subjectKind: creator ? "creator" : kind, subjectId, subjectName: label,
-        role, chain: [label], explanation: via === "owner" ? "Resource owner" : creator ? "Creator management default" : label,
-        grantedBy: grant?.grantedBy ?? "", grantedAt: grant?.grantedAt ?? 0,
+        via:
+          via === "owner"
+            ? "owner"
+            : via === "drive"
+              ? "container"
+              : creator
+                ? "creator"
+                : kind === "user"
+                  ? "direct"
+                  : kind === "members"
+                    ? "members"
+                    : kind === "group"
+                      ? "group"
+                      : "module_subject",
+        subjectKind: creator ? "creator" : kind,
+        subjectId,
+        subjectName: label,
+        role,
+        chain: [label],
+        explanation: via === "owner" ? "Resource owner" : creator ? "Creator management default" : label,
+        grantedBy: grant?.grantedBy ?? "",
+        grantedAt: grant?.grantedAt ?? 0,
       });
     }
     for (const source of matches) {
       result.push({
-        ...source, role,
+        ...source,
+        role,
         ...(inheritedFrom ? { inheritedFrom, path, explanation: `${source.explanation} · ${path!.join(" → ")}` } : {}),
       });
     }
@@ -162,7 +205,8 @@ export function createAccessReview(options: AccessReviewOptions) {
   /** Sets on what is a part which part it is and what it is inside: the id of a part says nothing to who reads a review. */
   async function nameParts(workspace: string, listed: readonly { resource: AccessReviewResource }[]): Promise<void> {
     const byType = new Map<string, Set<string>>();
-    for (const { resource } of listed) byType.set(resource.type, (byType.get(resource.type) ?? new Set()).add(resource.id));
+    for (const { resource } of listed)
+      byType.set(resource.type, (byType.get(resource.type) ?? new Set()).add(resource.id));
     for (const { type, parent } of partKinds()) {
       const ids = byType.get(type);
       if (!ids) continue;
@@ -175,7 +219,12 @@ export function createAccessReview(options: AccessReviewOptions) {
   }
 
   function sanitizeFilenamePart(raw: string): string {
-    return raw.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "review";
+    return (
+      raw
+        .replace(/[^A-Za-z0-9._-]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48) || "review"
+    );
   }
 
   async function loadDepartmentsById(workspace: string) {
@@ -188,11 +237,13 @@ export function createAccessReview(options: AccessReviewOptions) {
     deptsById: ReadonlyMap<string, { id: string; name: string; displayPath: string }>,
   ): string {
     if (!scopes.length) return "Organization-wide";
-    return scopes.map((s) => {
-      const dept = deptsById.get(s.departmentId);
-      const label = dept ? `${dept.displayPath}` : s.departmentId;
-      return s.includeDescendants ? `${label} (and sub-departments)` : `${label} (department only)`;
-    }).join(", ");
+    return scopes
+      .map((s) => {
+        const dept = deptsById.get(s.departmentId);
+        const label = dept ? `${dept.displayPath}` : s.departmentId;
+        return s.includeDescendants ? `${label} (and sub-departments)` : `${label} (department only)`;
+      })
+      .join(", ");
   }
 
   /**
@@ -249,7 +300,13 @@ export function createAccessReview(options: AccessReviewOptions) {
 
   async function runByPerson(
     workspace: string,
-    input: { userId: string; assignment?: DepartmentAssignment; resourceType?: string; limit?: number; offset?: number },
+    input: {
+      userId: string;
+      assignment?: DepartmentAssignment;
+      resourceType?: string;
+      limit?: number;
+      offset?: number;
+    },
   ): Promise<AccessReviewByPersonResult> {
     const generatedAt = clock();
     const limit = input.limit ?? 500;
@@ -259,8 +316,11 @@ export function createAccessReview(options: AccessReviewOptions) {
       throw new WorkspaceError("not_found", `Member "${input.userId}" was not found in this organization.`);
     }
 
-    const projection = input.assignment ? await memberships?.previewDepartments?.(workspace, member.userId, input.assignment) : undefined;
-    if (input.assignment && !projection) throw new WorkspaceError("not_configured", "Transfer previews are unavailable.");
+    const projection = input.assignment
+      ? await memberships?.previewDepartments?.(workspace, member.userId, input.assignment)
+      : undefined;
+    if (input.assignment && !projection)
+      throw new WorkspaceError("not_configured", "Transfer previews are unavailable.");
     const deptsById = await loadDepartmentsById(workspace);
     const byResource = new Map<string, ReviewedResource>();
     const addGrant = (grant: GrantRow, source: AccessReviewSource) => {
@@ -294,18 +354,21 @@ export function createAccessReview(options: AccessReviewOptions) {
 
       // 2. Groups: standard (including nested), department, and dynamic groups
       const groups = (await memberships?.listGroupsForReview?.(workspace)) ?? [];
-      const userGroupChains = expandUserGroupChains(member.userId, projection
-        ? groups.map(group => ({ ...group, directUserIds: projection.direct.includes(group.id) ? [member.userId] : [] }))
-        : groups);
+      const userGroupChains = expandUserGroupChains(
+        member.userId,
+        projection
+          ? groups.map((group) => ({
+              ...group,
+              directUserIds: projection.direct.includes(group.id) ? [member.userId] : [],
+            }))
+          : groups,
+      );
       for (const [groupId, { group, chain }] of userGroupChains) {
         const groupGrants = await repository.grantsOf(workspace, { kind: "group", id: groupId });
         if (!groupGrants.length) continue;
         const dept = group.departmentId ? deptsById.get(group.departmentId) : undefined;
-        const via: AccessReviewSource["via"] = group.kind === "department"
-          ? "department_group"
-          : group.kind === "dynamic"
-            ? "dynamic_group"
-            : "group";
+        const via: AccessReviewSource["via"] =
+          group.kind === "department" ? "department_group" : group.kind === "dynamic" ? "dynamic_group" : "group";
         for (const grant of groupGrants) {
           let explanation: string;
           if (group.kind === "department") {
@@ -338,17 +401,26 @@ export function createAccessReview(options: AccessReviewOptions) {
       }
 
       // A department subject uses only the primary chain, unlike the automatic department groups.
-      const chain = projection?.departments ?? await memberships?.departmentChain?.(workspace, { user: member.userId }) ?? [];
+      const chain =
+        projection?.departments ?? (await memberships?.departmentChain?.(workspace, { user: member.userId })) ?? [];
       for (const id of chain) {
         const dept = deptsById.get(id);
         if (!dept) continue;
         const grants = await repository.grantsOf(workspace, { kind: "organization.department", id });
         for (const grant of grants) {
           addGrant(grant, {
-            via: "module_subject", role: grant.role, subjectKind: "organization.department", subjectId: id,
-            subjectName: dept.name, departmentId: id, departmentName: dept.name, departmentPath: dept.displayPath,
-            chain: [member.name, dept.displayPath], explanation: `Primary department chain includes ${dept.displayPath}`,
-            grantedBy: grant.grantedBy, grantedAt: grant.grantedAt,
+            via: "module_subject",
+            role: grant.role,
+            subjectKind: "organization.department",
+            subjectId: id,
+            subjectName: dept.name,
+            departmentId: id,
+            departmentName: dept.name,
+            departmentPath: dept.displayPath,
+            chain: [member.name, dept.displayPath],
+            explanation: `Primary department chain includes ${dept.displayPath}`,
+            grantedBy: grant.grantedBy,
+            grantedAt: grant.grantedAt,
           });
         }
       }
@@ -369,14 +441,14 @@ export function createAccessReview(options: AccessReviewOptions) {
           if (!roleGrants.length) continue;
           for (const grant of roleGrants) {
             for (const holding of holdings) {
-              const placeLabel = holding.departmentId === null
-                ? "Organization root"
-                : holding.departmentName
-                  ? `${holding.departmentName}${holding.departmentPath ? ` (${holding.departmentPath})` : ""}`
-                  : (holding.departmentPath ?? holding.departmentId);
-              const scopeSuffix = holding.departmentId !== null && holding.scope === "department_only"
-                ? ", department only"
-                : "";
+              const placeLabel =
+                holding.departmentId === null
+                  ? "Organization root"
+                  : holding.departmentName
+                    ? `${holding.departmentName}${holding.departmentPath ? ` (${holding.departmentPath})` : ""}`
+                    : (holding.departmentPath ?? holding.departmentId);
+              const scopeSuffix =
+                holding.departmentId !== null && holding.scope === "department_only" ? ", department only" : "";
               addGrant(grant, {
                 via: "organization_role",
                 role: grant.role,
@@ -398,11 +470,14 @@ export function createAccessReview(options: AccessReviewOptions) {
 
       // 4. Preset target audiences (BP25)
       if (memberships?.audiencesOf && member.role !== "guest") {
-        const audienceIds = projection?.audiences ?? await memberships.audiencesOf(workspace, member.userId);
+        const audienceIds = projection?.audiences ?? (await memberships.audiencesOf(workspace, member.userId));
         if (audienceIds.length > 0) {
           const names = (await memberships.audienceNames?.(workspace, audienceIds)) ?? new Map<string, string>();
           for (const audienceId of audienceIds) {
-            const audienceGrants = await repository.grantsOf(workspace, { kind: TARGET_AUDIENCE_SUBJECT, id: audienceId });
+            const audienceGrants = await repository.grantsOf(workspace, {
+              kind: TARGET_AUDIENCE_SUBJECT,
+              id: audienceId,
+            });
             const audienceName = names.get(audienceId) ?? audienceId;
             for (const grant of audienceGrants) {
               addGrant(grant, {
@@ -463,42 +538,62 @@ export function createAccessReview(options: AccessReviewOptions) {
         for (const [id, decision] of data.decisions) {
           if (!decision.role) continue;
           byResource.set(`${type}\u0000${id}`, {
-            type, id, name: data.names.get(id), role: decision.role, actions: reviewActions(data, id),
-            readScope: data.placements.get(id)?.boundary?.readScope, owner: decision.owner, limitNames: limitNames(data, id), protected: protectedIds.has(id),
-            sources: sourcesOf(data, id, member, on => byId.get(on) ?? []),
+            type,
+            id,
+            name: data.names.get(id),
+            role: decision.role,
+            actions: reviewActions(data, id),
+            readScope: data.placements.get(id)?.boundary?.readScope,
+            owner: decision.owner,
+            limitNames: limitNames(data, id),
+            protected: protectedIds.has(id),
+            sources: sourcesOf(data, id, member, (on) => byId.get(on) ?? []),
           });
         }
       }
     }
-    const publications = input.assignment ? [] : (await engine.publications(workspace))
-      .filter(p => !input.resourceType || p.type === input.resourceType || p.related?.type === input.resourceType);
+    const publications = input.assignment
+      ? []
+      : (await engine.publications(workspace)).filter(
+          (p) => !input.resourceType || p.type === input.resourceType || p.related?.type === input.resourceType,
+        );
     const sortedResources = [...byResource.values()]
-      .filter(item => !input.resourceType || item.type === input.resourceType)
+      .filter((item) => !input.resourceType || item.type === input.resourceType)
       .sort((a, b) => a.type.localeCompare(b.type) || a.id.localeCompare(b.id));
-    const entries: AccessReviewResourceEntry[] = sortedResources.slice(input.offset ?? 0, (input.offset ?? 0) + limit).map((item) => ({
-      name: item.name, readScope: item.readScope, owner: item.owner, actions: item.actions, limitNames: item.limitNames, protected: item.protected,
-      resource: { type: item.type, id: item.id },
-      role: item.role,
-      appRoles: appRolesForCoreRole(mappingsByKind, item.type, item.role),
-      sources: item.sources,
-    }));
+    const entries: AccessReviewResourceEntry[] = sortedResources
+      .slice(input.offset ?? 0, (input.offset ?? 0) + limit)
+      .map((item) => ({
+        name: item.name,
+        readScope: item.readScope,
+        owner: item.owner,
+        actions: item.actions,
+        limitNames: item.limitNames,
+        protected: item.protected,
+        resource: { type: item.type, id: item.id },
+        role: item.role,
+        appRoles: appRolesForCoreRole(mappingsByKind, item.type, item.role),
+        sources: item.sources,
+      }));
     await nameParts(workspace, entries);
 
     // 6. Admin roles & scoped assignments (BP57 Step A)
     const adminRoles: AccessReviewAdminRoleEntry[] = [];
-    const standing = !projection && member.state === "active"
-      ? await adminPrivileges()?.standingForUser(workspace, member.userId)
-      : undefined;
+    const standing =
+      !projection && member.state === "active"
+        ? await adminPrivileges()?.standingForUser(workspace, member.userId)
+        : undefined;
     if (standing) {
       for (const entry of standing.roles) {
-        const scopeLabel = entry.scopeKind === "organization"
-          ? "organization-wide"
-          : `over ${formatScopeLabels(entry.scopes, deptsById)}`;
-        const sourceLabel = entry.source === "workspace_role"
-          ? `via workspace role '${member.role}'`
-          : entry.source === "group"
-            ? `via group '${entry.viaGroupName ?? entry.viaGroupId ?? "group"}'`
-            : "via direct assignment";
+        const scopeLabel =
+          entry.scopeKind === "organization"
+            ? "organization-wide"
+            : `over ${formatScopeLabels(entry.scopes, deptsById)}`;
+        const sourceLabel =
+          entry.source === "workspace_role"
+            ? `via workspace role '${member.role}'`
+            : entry.source === "group"
+              ? `via group '${entry.viaGroupName ?? entry.viaGroupId ?? "group"}'`
+              : "via direct assignment";
         adminRoles.push({
           roleId: entry.roleId,
           roleName: entry.roleName,
@@ -566,12 +661,14 @@ export function createAccessReview(options: AccessReviewOptions) {
     if (input.subjectKind === "group") {
       const groups = (await memberships?.listGroupsForReview?.(workspace)) ?? [];
       const target = groups.find((g) => g.id === input.subjectId);
-      if (!target) throw new WorkspaceError("not_found", `Group "${input.subjectId}" was not found in this organization.`);
-      const detail = target.kind === "dynamic"
-        ? `Dynamic group (rule: ${target.ruleExpression ?? "none"})`
-        : target.kind === "department"
-          ? `Department group (${deptsById.get(target.departmentId ?? "")?.displayPath ?? target.departmentId ?? ""})`
-          : "Standard group";
+      if (!target)
+        throw new WorkspaceError("not_found", `Group "${input.subjectId}" was not found in this organization.`);
+      const detail =
+        target.kind === "dynamic"
+          ? `Dynamic group (rule: ${target.ruleExpression ?? "none"})`
+          : target.kind === "department"
+            ? `Department group (${deptsById.get(target.departmentId ?? "")?.displayPath ?? target.departmentId ?? ""})`
+            : "Standard group";
       subjectInfo = { kind: "group", id: target.id, name: target.name, detail };
 
       const directGrants = await repository.grantsOf(workspace, { kind: "group", id: target.id });
@@ -585,13 +682,14 @@ export function createAccessReview(options: AccessReviewOptions) {
       for (const userId of effectiveUserIds) {
         const m = membersById.get(userId);
         if (!m || m.state !== "active") continue;
-        const explanation = target.kind === "dynamic"
-          ? `Matched dynamic group '${target.name}' (${target.ruleExpression ?? "rule"})`
-          : target.kind === "department"
-            ? `Member of department group '${target.name}'`
-            : directSet.has(userId)
-              ? `Direct member of group '${target.name}'`
-              : `Member of group '${target.name}' through nested child group`;
+        const explanation =
+          target.kind === "dynamic"
+            ? `Matched dynamic group '${target.name}' (${target.ruleExpression ?? "rule"})`
+            : target.kind === "department"
+              ? `Member of department group '${target.name}'`
+              : directSet.has(userId)
+                ? `Direct member of group '${target.name}'`
+                : `Member of group '${target.name}' through nested child group`;
         people.push({
           userId: m.userId,
           name: m.name,
@@ -606,7 +704,11 @@ export function createAccessReview(options: AccessReviewOptions) {
     } else if (input.subjectKind === "organization.role") {
       const orgRolesPort = orgRoles();
       const role = orgRolesPort ? await orgRolesPort.getRole(workspace, input.subjectId) : undefined;
-      if (!role) throw new WorkspaceError("not_found", `Organization role "${input.subjectId}" was not found in this organization.`);
+      if (!role)
+        throw new WorkspaceError(
+          "not_found",
+          `Organization role "${input.subjectId}" was not found in this organization.`,
+        );
       subjectInfo = {
         kind: "organization.role",
         id: role.id,
@@ -620,13 +722,15 @@ export function createAccessReview(options: AccessReviewOptions) {
         grants.push(formatGrant(g, ORGANIZATION_ROLE_SUBJECT, role.id, role.name));
       }
 
-      const holders = (await orgRolesPort?.listHoldersForReview?.(workspace))?.filter((h) => h.roleId === role.id) ?? [];
+      const holders =
+        (await orgRolesPort?.listHoldersForReview?.(workspace))?.filter((h) => h.roleId === role.id) ?? [];
       for (const h of holders) {
         const m = membersById.get(h.userId);
         if (!m || m.state !== "active" || m.role === "guest") continue;
-        const where = h.departmentId === null
-          ? "Organization root"
-          : `${h.departmentName ?? h.departmentId}${h.departmentPath ? ` (${h.departmentPath})` : ""}`;
+        const where =
+          h.departmentId === null
+            ? "Organization root"
+            : `${h.departmentName ?? h.departmentId}${h.departmentPath ? ` (${h.departmentPath})` : ""}`;
         people.push({
           userId: m.userId,
           name: m.name,
@@ -640,12 +744,14 @@ export function createAccessReview(options: AccessReviewOptions) {
       }
     } else if (input.subjectKind === "department") {
       const dept = deptsById.get(input.subjectId);
-      if (!dept) throw new WorkspaceError("not_found", `Department "${input.subjectId}" was not found in this organization.`);
+      if (!dept)
+        throw new WorkspaceError("not_found", `Department "${input.subjectId}" was not found in this organization.`);
       subjectInfo = { kind: "department", id: dept.id, name: dept.name, detail: dept.displayPath };
 
       const groups = (await memberships?.listGroupsForReview?.(workspace)) ?? [];
       for (const grant of await repository.grantsOf(workspace, { kind: "organization.department", id: dept.id })) {
-        if (!input.resourceType || grant.type === input.resourceType) grants.push(formatGrant(grant, "organization.department", dept.id, dept.name));
+        if (!input.resourceType || grant.type === input.resourceType)
+          grants.push(formatGrant(grant, "organization.department", dept.id, dept.name));
       }
       const deptGroups = groups.filter((g) => g.kind === "department" && g.departmentId === dept.id);
       for (const dg of deptGroups) {
@@ -675,7 +781,8 @@ export function createAccessReview(options: AccessReviewOptions) {
       // `admin.role`
       const privs = adminPrivileges();
       const role = privs ? await privs.getRole(workspace, input.subjectId) : undefined;
-      if (!role) throw new WorkspaceError("not_found", `Admin role "${input.subjectId}" was not found in this organization.`);
+      if (!role)
+        throw new WorkspaceError("not_found", `Admin role "${input.subjectId}" was not found in this organization.`);
       subjectInfo = {
         kind: "admin.role",
         id: role.id,
@@ -684,11 +791,11 @@ export function createAccessReview(options: AccessReviewOptions) {
       };
 
       const assignments = (await privs?.listAssignments(workspace))?.filter((a) => a.roleId === role.id) ?? [];
-      const peopleById = new Map<string, { base: Omit<AccessReviewSubjectPerson, "explanation">; explanations: string[] }>();
-      const addRolePerson = (
-        m: (typeof allMembers)[number],
-        explanation: string,
-      ) => {
+      const peopleById = new Map<
+        string,
+        { base: Omit<AccessReviewSubjectPerson, "explanation">; explanations: string[] }
+      >();
+      const addRolePerson = (m: (typeof allMembers)[number], explanation: string) => {
         let entry = peopleById.get(m.userId);
         if (!entry) {
           entry = {
@@ -736,7 +843,10 @@ export function createAccessReview(options: AccessReviewOptions) {
           for (const userId of groupUsers) {
             const m = membersById.get(userId);
             if (!m || m.state !== "active" || m.role === "guest") continue;
-            addRolePerson(m, `Assigned '${role.name}' ${scopeLabel} via group '${assignment.principalName ?? assignment.principalId}'`);
+            addRolePerson(
+              m,
+              `Assigned '${role.name}' ${scopeLabel} via group '${assignment.principalName ?? assignment.principalId}'`,
+            );
           }
         }
       }
@@ -769,8 +879,14 @@ export function createAccessReview(options: AccessReviewOptions) {
       definition: accessReviewCapabilities.byPerson,
       run: async (rawInput, context) => {
         await assertCanReview(context);
-        const input = rawInput as { userId: string; assignment?: DepartmentAssignment; resourceType?: string; limit?: number };
-        if (input.assignment && !isUnrestrictedOrgAdmin(context)) throw new WorkspaceError("forbidden", "Only organization administrators can preview a transfer.");
+        const input = rawInput as {
+          userId: string;
+          assignment?: DepartmentAssignment;
+          resourceType?: string;
+          limit?: number;
+        };
+        if (input.assignment && !isUnrestrictedOrgAdmin(context))
+          throw new WorkspaceError("forbidden", "Only organization administrators can preview a transfer.");
         const result = await runByPerson(context.workspace, input);
         noteAudit(context, {
           service: "authorization",
@@ -788,8 +904,10 @@ export function createAccessReview(options: AccessReviewOptions) {
         if (isRemovalMarker(type)) throw new WorkspaceError("not_found", "No such resource.");
         const grants = await repository.grants(workspace, type, [id]);
         const effective = engine.reviewTypes().includes(type);
-        const members = (await memberships?.listMembersForReview?.(workspace) ?? []).filter(m => m.state === "active");
-        const names = new Map(members.map(m => [m.userId, m.name]));
+        const members = ((await memberships?.listMembersForReview?.(workspace)) ?? []).filter(
+          (m) => m.state === "active",
+        );
+        const names = new Map(members.map((m) => [m.userId, m.name]));
         const result: AccessReviewGrant[] = [];
         for (const { subject, role } of grants) {
           const kind = subject.kind;
@@ -800,7 +918,7 @@ export function createAccessReview(options: AccessReviewOptions) {
             users = [target];
             name = names.get(target) ?? target;
           } else if (kind === "members") {
-            if (!effective) users = members.filter(m => m.role !== "guest").map(m => m.userId);
+            if (!effective) users = members.filter((m) => m.role !== "guest").map((m) => m.userId);
           } else if (kind === "group") {
             name = (await memberships?.groupNames?.(workspace, [target]))?.get(target) ?? target;
             if (!effective) users = await memberships?.groupMemberUsers?.(workspace, target);
@@ -811,22 +929,27 @@ export function createAccessReview(options: AccessReviewOptions) {
             const departments = await loadDepartmentsById(workspace);
             name = departments.get(target)?.displayPath ?? target;
             users = [];
-            if (!effective) for (const member of members) {
-              const path = await memberships?.departmentChain?.(workspace, { user: member.userId });
-              if (path?.includes(target)) users.push(member.userId);
-            }
+            if (!effective)
+              for (const member of members) {
+                const path = await memberships?.departmentChain?.(workspace, { user: member.userId });
+                if (path?.includes(target)) users.push(member.userId);
+              }
           } else if (kind === ORGANIZATION_ROLE_SUBJECT) {
-            const holders = (await orgRoles()?.listHoldersForReview?.(workspace) ?? []).filter(h => h.roleId === target);
+            const holders = ((await orgRoles()?.listHoldersForReview?.(workspace)) ?? []).filter(
+              (h) => h.roleId === target,
+            );
             name = holders[0]?.roleName ?? target;
-            users = holders.map(h => h.userId);
+            users = holders.map((h) => h.userId);
           }
-          const people = users && [...new Set(users)].filter(uid => names.has(uid)).map(uid => ({ userId: uid, name: names.get(uid)! }));
+          const people =
+            users &&
+            [...new Set(users)].filter((uid) => names.has(uid)).map((uid) => ({ userId: uid, name: names.get(uid)! }));
           result.push({ kind, id: target, name, role, people: effective ? [] : people });
         }
         if (effective) {
-          const groups = await memberships?.listGroupsForReview?.(workspace) ?? [];
-          const labels = new Map(groups.map(group => [group.id, group.name]));
-          const roles = await orgRoles()?.listHoldersForReview?.(workspace) ?? [];
+          const groups = (await memberships?.listGroupsForReview?.(workspace)) ?? [];
+          const labels = new Map(groups.map((group) => [group.id, group.name]));
+          const roles = (await orgRoles()?.listHoldersForReview?.(workspace)) ?? [];
           for (const holder of roles) labels.set(holder.roleId, holder.roleName);
           for (const dept of (await loadDepartmentsById(workspace)).values()) labels.set(dept.id, dept.displayPath);
           const review = engine.reviewSession();
@@ -839,32 +962,68 @@ export function createAccessReview(options: AccessReviewOptions) {
             for (const source of sourcesOf(data, id, member)) {
               const kind = source.subjectKind;
               const target = source.subjectId ?? "";
-              const grant = data.grants.get(source.inheritedFrom?.id ?? id)?.find(g => g.subject.kind === kind
-                && (g.subject.kind === "members" || g.subject.id === target));
+              const grant = data.grants
+                .get(source.inheritedFrom?.id ?? id)
+                ?.find((g) => g.subject.kind === kind && (g.subject.kind === "members" || g.subject.id === target));
               const grantedRole = grant?.role ?? source.role;
-              let row = result.find(entry => entry.kind === kind && entry.id === target
-                && entry.inheritedFrom?.id === source.inheritedFrom?.id && entry.role === grantedRole);
+              let row = result.find(
+                (entry) =>
+                  entry.kind === kind &&
+                  entry.id === target &&
+                  entry.inheritedFrom?.id === source.inheritedFrom?.id &&
+                  entry.role === grantedRole,
+              );
               if (!row) {
-                const name = kind === "members" ? "" : kind === "user" ? names.get(target)
-                  : kind === TARGET_AUDIENCE_SUBJECT ? (await memberships?.audienceNames?.(workspace, [target]))?.get(target)
-                  : labels.get(target);
-                row = { kind, id: target, role: grantedRole, name: name ?? source.subjectName ?? target, inheritedFrom: source.inheritedFrom, path: source.path };
+                const name =
+                  kind === "members"
+                    ? ""
+                    : kind === "user"
+                      ? names.get(target)
+                      : kind === TARGET_AUDIENCE_SUBJECT
+                        ? (await memberships?.audienceNames?.(workspace, [target]))?.get(target)
+                        : labels.get(target);
+                row = {
+                  kind,
+                  id: target,
+                  role: grantedRole,
+                  name: name ?? source.subjectName ?? target,
+                  inheritedFrom: source.inheritedFrom,
+                  path: source.path,
+                };
                 result.push(row);
               }
               row.resourceName = data.names.get(id);
               (row.people ??= []).push({
-                userId: member.userId, name: member.name, role: decision.role, owner: decision.owner,
-                readScope: data.placements.get(id)?.boundary?.readScope, actions: reviewActions(data, id), limitNames: limitNames(data, id), protected: protectedResource,
+                userId: member.userId,
+                name: member.name,
+                role: decision.role,
+                owner: decision.owner,
+                readScope: data.placements.get(id)?.boundary?.readScope,
+                actions: reviewActions(data, id),
+                limitNames: limitNames(data, id),
+                protected: protectedResource,
               });
             }
           }
         }
         for (const publication of await engine.publications(workspace)) {
-          if ((publication.type === type && publication.id === id) || (publication.related?.type === type && publication.related.id === id)) {
-            result.push({ kind: "public_link", id: publication.id, name: publication.name, role: "viewer", publication });
+          if (
+            (publication.type === type && publication.id === id) ||
+            (publication.related?.type === type && publication.related.id === id)
+          ) {
+            result.push({
+              kind: "public_link",
+              id: publication.id,
+              name: publication.name,
+              role: "viewer",
+              publication,
+            });
           }
         }
-        noteAudit(context, { service: "authorization", resource: { workspace, type: AUTHORIZATION_REVIEW_RESOURCE, id: `resource:${type}:${id}` } });
+        noteAudit(context, {
+          service: "authorization",
+          resource: { workspace, type: AUTHORIZATION_REVIEW_RESOURCE, id: `resource:${type}:${id}` },
+        });
         return result;
       },
     },
@@ -872,11 +1031,20 @@ export function createAccessReview(options: AccessReviewOptions) {
       definition: accessReviewCapabilities.bySubject,
       run: async (rawInput, context) => {
         await assertCanReview(context);
-        const input = rawInput as { subjectKind: AccessReviewSubjectKind; subjectId: string; resourceType?: string; limit?: number };
+        const input = rawInput as {
+          subjectKind: AccessReviewSubjectKind;
+          subjectId: string;
+          resourceType?: string;
+          limit?: number;
+        };
         const result = await runBySubject(context.workspace, input);
         noteAudit(context, {
           service: "authorization",
-          resource: { workspace: context.workspace, type: AUTHORIZATION_REVIEW_RESOURCE, id: `${input.subjectKind}:${input.subjectId}` },
+          resource: {
+            workspace: context.workspace,
+            type: AUTHORIZATION_REVIEW_RESOURCE,
+            id: `${input.subjectKind}:${input.subjectId}`,
+          },
         });
         return result;
       },
@@ -904,12 +1072,22 @@ export function createAccessReview(options: AccessReviewOptions) {
           });
           noteAudit(context, {
             service: "authorization",
-            resource: { workspace: context.workspace, type: AUTHORIZATION_REVIEW_RESOURCE, id: `export:person:${input.userId.trim()}` },
+            resource: {
+              workspace: context.workspace,
+              type: AUTHORIZATION_REVIEW_RESOURCE,
+              id: `export:person:${input.userId.trim()}`,
+            },
           });
           const slug = sanitizeFilenamePart(data.person.userId);
           if (input.format === "csv") {
             const { csv, rowCount } = formatByPersonReviewCsv(data);
-            return { format: "csv", filename: `access-review-person-${slug}.csv`, mediaType: "text/csv; charset=utf-8", rowCount, content: csv };
+            return {
+              format: "csv",
+              filename: `access-review-person-${slug}.csv`,
+              mediaType: "text/csv; charset=utf-8",
+              rowCount,
+              content: csv,
+            };
           }
           return {
             format: "json",
@@ -920,7 +1098,10 @@ export function createAccessReview(options: AccessReviewOptions) {
           };
         }
         if (!input.subjectKind || !input.subjectId?.trim()) {
-          throw new WorkspaceError("invalid_input", "subjectKind and subjectId are required when exporting a by_subject access review.");
+          throw new WorkspaceError(
+            "invalid_input",
+            "subjectKind and subjectId are required when exporting a by_subject access review.",
+          );
         }
         const data = await runBySubject(context.workspace, {
           subjectKind: input.subjectKind,
@@ -930,12 +1111,22 @@ export function createAccessReview(options: AccessReviewOptions) {
         });
         noteAudit(context, {
           service: "authorization",
-          resource: { workspace: context.workspace, type: AUTHORIZATION_REVIEW_RESOURCE, id: `export:${input.subjectKind}:${input.subjectId.trim()}` },
+          resource: {
+            workspace: context.workspace,
+            type: AUTHORIZATION_REVIEW_RESOURCE,
+            id: `export:${input.subjectKind}:${input.subjectId.trim()}`,
+          },
         });
         const slug = sanitizeFilenamePart(`${input.subjectKind}-${data.subject.id}`);
         if (input.format === "csv") {
           const { csv, rowCount } = formatBySubjectReviewCsv(data);
-          return { format: "csv", filename: `access-review-subject-${slug}.csv`, mediaType: "text/csv; charset=utf-8", rowCount, content: csv };
+          return {
+            format: "csv",
+            filename: `access-review-subject-${slug}.csv`,
+            mediaType: "text/csv; charset=utf-8",
+            rowCount,
+            content: csv,
+          };
         }
         return {
           format: "json",
@@ -950,9 +1141,10 @@ export function createAccessReview(options: AccessReviewOptions) {
       definition: accessReviewCapabilities.resourceRolesList,
       run: async (rawInput) => {
         const input = rawInput as { module?: string; resourceKind?: string };
-        const mappings = normalizedMappings.filter((m) =>
-          (!input.module || m.module === input.module)
-          && (!input.resourceKind || m.resourceKind === input.resourceKind),
+        const mappings = normalizedMappings.filter(
+          (m) =>
+            (!input.module || m.module === input.module) &&
+            (!input.resourceKind || m.resourceKind === input.resourceKind),
         );
         return { mappings };
       },

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { flowEvents } from "@open-workspace/automation-contracts";
 import { durableEvents } from "@open-workspace/automation-contracts/durable";
+import { evaluate, parse } from "@open-workspace/automation-contracts/expression";
 import { approvalStarterTemplates, type ApprovalChainSpec } from "@open-workspace/core/approvals";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { createTimeService, epochMilliseconds, fixedClock } from "@open-workspace/intl/time";
@@ -10,8 +11,12 @@ import { createEvents } from "@open-workspace/server-core/events";
 import { memoryOutbox } from "@open-workspace/server-core/events/repository";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
-import { APPROVAL_FLOW_STEP, compileApprovalCondition, compileApprovalTemplateFlow, createApprovalFlowEngine } from "./approval-flows.ts";
-import { evaluate, parse } from "@open-workspace/automation-contracts/expression";
+import {
+  APPROVAL_FLOW_STEP,
+  compileApprovalCondition,
+  compileApprovalTemplateFlow,
+  createApprovalFlowEngine,
+} from "./approval-flows.ts";
 import { memoryAutomation } from "./memory.ts";
 import { startRunner, type EngineStep } from "./runner.ts";
 import { workflowSchemaError } from "./schema.ts";
@@ -109,8 +114,15 @@ test("all 5 approval starter templates compile into valid Open Workflow DSL 1.0 
       formSchema: starter.formSchema,
       ...(starter.specialCases?.timeouts ? { timeoutConfig: starter.specialCases.timeouts } : {}),
     });
-    assert.equal(workflowSchemaError(doc), undefined, `Starter ${starter.slug} must compile to a schema-valid FlowDocument`);
-    assert.equal((doc.schedule as { on?: { one?: { with?: { type?: string } } } })?.on?.one?.with?.type, "form.submitted");
+    assert.equal(
+      workflowSchemaError(doc),
+      undefined,
+      `Starter ${starter.slug} must compile to a schema-valid FlowDocument`,
+    );
+    assert.equal(
+      (doc.schedule as { on?: { one?: { with?: { type?: string } } } })?.on?.one?.with?.type,
+      "form.submitted",
+    );
     assert.equal((doc.document.metadata as { kind?: string } | undefined)?.kind, "approval_template");
   }
 });
@@ -129,11 +141,25 @@ test("real Flows engine runs multi-step approval chain with conditional branchin
             id: "high",
             label: "Over 5000",
             when: { kind: "leaf", field: "amount", op: "gt", value: 5000 },
-            steps: [{ id: "cfo", kind: "step", label: "CFO Sign-Off", mode: "any_one", target: { kind: "users", userIds: [carol.id] } }],
+            steps: [
+              {
+                id: "cfo",
+                kind: "step",
+                label: "CFO Sign-Off",
+                mode: "any_one",
+                target: { kind: "users", userIds: [carol.id] },
+              },
+            ],
           },
         ],
         defaultSteps: [
-          { id: "ops", kind: "step", label: "Finance Ops", mode: "any_one", target: { kind: "users", userIds: [linus.id] } },
+          {
+            id: "ops",
+            kind: "step",
+            label: "Finance Ops",
+            mode: "any_one",
+            target: { kind: "users", userIds: [linus.id] },
+          },
         ],
       },
     ],
@@ -161,8 +187,24 @@ test("real Flows engine runs multi-step approval chain with conditional branchin
     formValues: { amount: 8500, category: "Software" },
     contextData: { amount: 8500, currency: "USD" },
     steps: [
-      { stepId: "step-mgr-1", stepSpecId: "mgr", stepOrder: 0, label: "Manager", mode: "any_one", status: "active", assignedUserIds: [linus.id] },
-      { stepId: "step-cfo-1", stepSpecId: "cfo", stepOrder: 1, label: "CFO Sign-Off", mode: "any_one", status: "waiting", assignedUserIds: [carol.id] },
+      {
+        stepId: "step-mgr-1",
+        stepSpecId: "mgr",
+        stepOrder: 0,
+        label: "Manager",
+        mode: "any_one",
+        status: "active",
+        assignedUserIds: [linus.id],
+      },
+      {
+        stepId: "step-cfo-1",
+        stepSpecId: "cfo",
+        stepOrder: 1,
+        label: "CFO Sign-Off",
+        mode: "any_one",
+        status: "waiting",
+        assignedUserIds: [carol.id],
+      },
     ],
     chainSpec,
   });
@@ -183,9 +225,15 @@ test("real Flows engine runs multi-step approval chain with conditional branchin
 
   const afterStep1 = await engine.port.getApprovalRun!(person(ada), started.flowRunId);
   const rawRun1 = await repository.documentRun("default", started.flowRunId);
-  assert.equal(afterStep1?.state, "waiting", `Flow run MUST advance through conditional branch and wait at CFO step (error=${JSON.stringify(rawRun1?.error)})`);
+  assert.equal(
+    afterStep1?.state,
+    "waiting",
+    `Flow run MUST advance through conditional branch and wait at CFO step (error=${JSON.stringify(rawRun1?.error)})`,
+  );
   assert.ok(
-    afterStep1?.steps.some((s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-mgr-1"),
+    afterStep1?.steps.some(
+      (s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-mgr-1",
+    ),
     "Manager step MUST be recorded as done on the Flow run",
   );
   assert.ok(
@@ -206,7 +254,9 @@ test("real Flows engine runs multi-step approval chain with conditional branchin
   const finalRun = await engine.port.getApprovalRun!(person(ada), started.flowRunId);
   assert.equal(finalRun?.state, "done", "Flow run MUST reach done once all approval steps complete");
   assert.ok(
-    finalRun?.steps.some((s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-cfo-1"),
+    finalRun?.steps.some(
+      (s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-cfo-1",
+    ),
     "CFO step MUST be recorded as done",
   );
 });
@@ -233,8 +283,24 @@ test("real Flows engine short-circuits immediately on declined step and handles 
     formValues: {},
     contextData: {},
     steps: [
-      { stepId: "step-1", stepSpecId: "s1", stepOrder: 0, label: "First", mode: "any_one", status: "active", assignedUserIds: [linus.id] },
-      { stepId: "step-2", stepSpecId: "s2", stepOrder: 1, label: "Second", mode: "any_one", status: "waiting", assignedUserIds: [carol.id] },
+      {
+        stepId: "step-1",
+        stepSpecId: "s1",
+        stepOrder: 0,
+        label: "First",
+        mode: "any_one",
+        status: "active",
+        assignedUserIds: [linus.id],
+      },
+      {
+        stepId: "step-2",
+        stepSpecId: "s2",
+        stepOrder: 1,
+        label: "Second",
+        mode: "any_one",
+        status: "waiting",
+        assignedUserIds: [carol.id],
+      },
     ],
     chainSpec,
   });
@@ -371,7 +437,11 @@ test("real Flows engine executes expanded multi-level DoA steps via baseStepSpec
 
   await work();
   const atLevel1 = await engine.port.getApprovalRun!(person(ada), started.flowRunId);
-  assert.equal(atLevel1?.state, "waiting", "Expanded DoA chain MUST pause at Level 1 instead of skipping suffixed stepSpecId");
+  assert.equal(
+    atLevel1?.state,
+    "waiting",
+    "Expanded DoA chain MUST pause at Level 1 instead of skipping suffixed stepSpecId",
+  );
 
   await engine.port.advanceApprovalRun!(person(linus), {
     flowRunId: started.flowRunId,
@@ -385,7 +455,9 @@ test("real Flows engine executes expanded multi-level DoA steps via baseStepSpec
   const atLevel2 = await engine.port.getApprovalRun!(person(ada), started.flowRunId);
   assert.equal(atLevel2?.state, "waiting", "Expanded DoA chain MUST advance to Level 2 and pause in waiting");
   assert.ok(
-    atLevel2?.steps.some((s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-doa-lvl1"),
+    atLevel2?.steps.some(
+      (s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-doa-lvl1",
+    ),
     "Level 1 DoA step MUST be recorded as done",
   );
 
@@ -401,7 +473,9 @@ test("real Flows engine executes expanded multi-level DoA steps via baseStepSpec
   const done = await engine.port.getApprovalRun!(person(ada), started.flowRunId);
   assert.equal(done?.state, "done", "Expanded DoA chain MUST complete after Level 2 approval");
   assert.ok(
-    done?.steps.some((s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-doa-lvl2"),
+    done?.steps.some(
+      (s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-doa-lvl2",
+    ),
     "Level 2 DoA step MUST be recorded as done",
   );
 });
@@ -426,7 +500,16 @@ test("real Flows engine waits for dynamically inserted step from insertApprovalS
     formValues: {},
     contextData: {},
     steps: [
-      { stepId: "step-mgr-1", stepSpecId: "mgr", baseStepSpecId: "mgr", stepOrder: 0, label: "Manager", mode: "any_one", status: "active", assignedUserIds: [linus.id] },
+      {
+        stepId: "step-mgr-1",
+        stepSpecId: "mgr",
+        baseStepSpecId: "mgr",
+        stepOrder: 0,
+        label: "Manager",
+        mode: "any_one",
+        status: "active",
+        assignedUserIds: [linus.id],
+      },
     ],
     chainSpec,
   });
@@ -450,7 +533,11 @@ test("real Flows engine waits for dynamically inserted step from insertApprovalS
   await work();
 
   const waitingOnExtra = await engine.port.getApprovalRun!(person(ada), started.flowRunId);
-  assert.equal(waitingOnExtra?.state, "waiting", "Flow run MUST pause for dynamically inserted after_current step instead of finishing early");
+  assert.equal(
+    waitingOnExtra?.state,
+    "waiting",
+    "Flow run MUST pause for dynamically inserted after_current step instead of finishing early",
+  );
 
   await engine.port.advanceApprovalRun!(person(carol), {
     flowRunId: started.flowRunId,
@@ -464,23 +551,58 @@ test("real Flows engine waits for dynamically inserted step from insertApprovalS
   const done = await engine.port.getApprovalRun!(person(ada), started.flowRunId);
   assert.equal(done?.state, "done");
   assert.ok(
-    done?.steps.some((s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-extra-2"),
+    done?.steps.some(
+      (s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-extra-2",
+    ),
     "Inserted after_current step MUST be completed in Flow run history",
   );
 });
 
 for (const decided of [false, true]) {
-  test(`a step added while the run is at work is kept${decided ? " when the step before it is decided too" : ""}`, async t => {
+  test(`a step added while the run is at work is kept${decided ? " when the step before it is decided too" : ""}`, async (t) => {
     const { repository, engine, work } = createHarness();
     const started = await engine.port.startApprovalRun!(person(ada), {
-      templateId: "tpl-late", templateSlug: "late-insert", templateName: "Late Insert", templateVersion: 1,
-      requestId: "req-late", title: "Late Review Request", requesterId: ada.id, requesterName: ada.name, formValues: {}, contextData: {},
-      steps: [{ stepId: "step-mgr", stepSpecId: "mgr", stepOrder: 0, label: "Manager", mode: "any_one", status: "active", assignedUserIds: [linus.id] }],
-      chainSpec: { nodes: [{ id: "mgr", kind: "step", label: "Manager", mode: "any_one", target: { kind: "users", userIds: [linus.id] } }] },
+      templateId: "tpl-late",
+      templateSlug: "late-insert",
+      templateName: "Late Insert",
+      templateVersion: 1,
+      requestId: "req-late",
+      title: "Late Review Request",
+      requesterId: ada.id,
+      requesterName: ada.name,
+      formValues: {},
+      contextData: {},
+      steps: [
+        {
+          stepId: "step-mgr",
+          stepSpecId: "mgr",
+          stepOrder: 0,
+          label: "Manager",
+          mode: "any_one",
+          status: "active",
+          assignedUserIds: [linus.id],
+        },
+      ],
+      chainSpec: {
+        nodes: [
+          {
+            id: "mgr",
+            kind: "step",
+            label: "Manager",
+            mode: "any_one",
+            target: { kind: "users", userIds: [linus.id] },
+          },
+        ],
+      },
     });
-    const approve = (stepId: string, by: typeof linus) => engine.port.advanceApprovalRun!(person(by), {
-      flowRunId: started.flowRunId, requestId: "req-late", stepId, outcome: "approved", decidedBy: by,
-    });
+    const approve = (stepId: string, by: typeof linus) =>
+      engine.port.advanceApprovalRun!(person(by), {
+        flowRunId: started.flowRunId,
+        requestId: "req-late",
+        stepId,
+        outcome: "approved",
+        decidedBy: by,
+      });
 
     // The run has read its input and is about to look at the manager's step.
     const waitOf = repository.waitOf.bind(repository);
@@ -489,7 +611,8 @@ for (const decided of [false, true]) {
       if (inserted === undefined) {
         inserted = false;
         ({ inserted } = await engine.port.insertApprovalStep!(person(linus), {
-          flowRunId: started.flowRunId, afterStepId: "step-mgr",
+          flowRunId: started.flowRunId,
+          afterStepId: "step-mgr",
           step: { stepId: "step-late", label: "Security Sign-Off", assignedUserIds: [carol.id] },
         }));
         if (decided) await approve("step-mgr", linus);
@@ -508,6 +631,10 @@ for (const decided of [false, true]) {
     await work();
     const done = await now();
     assert.equal(done.state, "done");
-    assert.ok(done.steps.some(s => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-late"));
+    assert.ok(
+      done.steps.some(
+        (s) => s.state === "done" && (s.output as { stepId?: string } | undefined)?.stepId === "step-late",
+      ),
+    );
   });
 }

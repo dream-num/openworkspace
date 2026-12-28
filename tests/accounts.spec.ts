@@ -25,28 +25,47 @@ async function signInAs(page: Page, person: string) {
 test("serves nobody who has not signed in, and no page from another site", async ({ request }) => {
   const session = await request.get(`${SERVER}/workspace-api/session`).then((response) => response.json());
   // The workspace keeps accounts of its own beside the directory (K7): those have no address to go to.
-  expect(session).toEqual({ principal: null, methods: [
-    { id: "account", kind: "password", name: "Open Workspace account" },
-    { id: "oidc", kind: "oidc", name: "Test directory", start: "/workspace-api/sign-in/oidc" },
-  ] });
+  expect(session).toEqual({
+    principal: null,
+    methods: [
+      { id: "account", kind: "password", name: "Open Workspace account" },
+      { id: "oidc", kind: "oidc", name: "Test directory", start: "/workspace-api/sign-in/oidc" },
+    ],
+  });
 
   // The routes of the page, the capabilities over HTTP and MCP, and the Univer SDK's own routes all ask who is there.
   expect((await request.get(`${SERVER}/workspace-api/files`)).status()).toBe(401);
-  expect((await request.post(`${SERVER}/workspace-api/files`, { data: { kind: "folder", name: "Nobody's", parentId: null } })).status()).toBe(401);
-  expect((await request.post(`${SERVER}/workspace-api/mcp`, {
-    headers: { Accept: "application/json, text/event-stream" }, data: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} },
-  })).status()).toBe(401);
+  expect(
+    (
+      await request.post(`${SERVER}/workspace-api/files`, {
+        data: { kind: "folder", name: "Nobody's", parentId: null },
+      })
+    ).status(),
+  ).toBe(401);
+  expect(
+    (
+      await request.post(`${SERVER}/workspace-api/mcp`, {
+        headers: { Accept: "application/json, text/event-stream" },
+        data: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} },
+      })
+    ).status(),
+  ).toBe(401);
   expect((await request.get(`${SERVER}/workspace-api/capabilities`)).status()).toBe(401);
   expect((await request.post(`${SERVER}/workspace-api/capabilities/drive.file.list`, { data: {} })).status()).toBe(401);
   expect((await request.get(`${SERVER}/universer-api/exchange/task/none`)).status()).toBe(401);
 
   // An answer that no attempt in this browser asked for signs nobody in.
-  const stray = await request.get(`${SERVER}/workspace-api/sign-in/oidc/callback?code=made-up&state=made-up`, { maxRedirects: 0 });
+  const stray = await request.get(`${SERVER}/workspace-api/sign-in/oidc/callback?code=made-up&state=made-up`, {
+    maxRedirects: 0,
+  });
   expect(stray.status()).toBe(302);
   expect(stray.headers().location).toBe(`${PAGE}/?sign-in-error=failed`);
   expect((await request.get(`${SERVER}/workspace-api/sign-in/saml`, { maxRedirects: 0 })).status()).toBe(404);
   // Signing in ends on the workspace's own page, wherever the request asks to be sent.
-  const start = await request.get(`${SERVER}/workspace-api/sign-in/oidc?return=${encodeURIComponent("https://elsewhere.example/")}`, { maxRedirects: 0 });
+  const start = await request.get(
+    `${SERVER}/workspace-api/sign-in/oidc?return=${encodeURIComponent("https://elsewhere.example/")}`,
+    { maxRedirects: 0 },
+  );
   expect(start.status()).toBe(302);
   const asked = new URL(start.headers().location);
   expect(asked.origin).toBe("http://127.0.0.1:3011");
@@ -67,7 +86,9 @@ test("signs people in through the directory, keeps their files apart and signs t
   await expect(page.getByRole("alert")).toHaveText("Signing in was cancelled.");
   await expect(page).toHaveURL(`${PAGE}/#/sheet`);
   await signInAs(page, "Mallory Outside");
-  await expect(page.getByRole("alert")).toHaveText("That account may not use this workspace. Ask whoever runs it to let you in.");
+  await expect(page.getByRole("alert")).toHaveText(
+    "That account may not use this workspace. Ask whoever runs it to let you in.",
+  );
   expect((await page.request.get(api("files"))).status()).toBe(401);
 
   // Ada signs in and lands on the address she asked for.
@@ -76,24 +97,43 @@ test("signs people in through the directory, keeps their files apart and signs t
   await expect(page.getByRole("heading", { name: "Start a new spreadsheet" })).toBeVisible();
   await expect(account(page, "Ada Lovelace")).toHaveAccessibleName("Account: Ada Lovelace (ada@example.com)");
   const ada = (await page.request.get(api("session")).then((response) => response.json())).principal;
-  expect(ada).toMatchObject({ user: { name: "Ada Lovelace", email: "ada@example.com" }, kind: "person", scopes: ["read", "write"] });
+  expect(ada).toMatchObject({
+    user: { name: "Ada Lovelace", email: "ada@example.com" },
+    kind: "person",
+    scopes: ["read", "write"],
+  });
   // She does not administer the workspace: Admin is not offered to her, and the server refuses its settings.
   await page.getByLabel("Apps").click();
   await expect(page.locator(".apps-card").getByRole("link", { name: "Admin", exact: true })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  expect((await page.request.post(api("capabilities/admin.setting.list"), { data: { scope: "organization" } })).status()).toBe(403);
+  expect(
+    (await page.request.post(api("capabilities/admin.setting.list"), { data: { scope: "organization" } })).status(),
+  ).toBe(403);
 
   // Her browser hands the sample files it starts with to her empty workspace. She adds a folder of her own.
   await page.goto(`${PAGE}/#/files`);
   await expect(page.getByRole("gridcell", { name: "Studio projects", exact: true })).toBeVisible();
   const folder = `Ada's plans ${Date.now()}`;
-  expect((await page.request.post(api("files"), { data: { kind: "folder", name: folder, parentId: null } })).status()).toBe(201);
+  expect(
+    (await page.request.post(api("files"), { data: { kind: "folder", name: folder, parentId: null } })).status(),
+  ).toBe(201);
   await page.reload();
   await expect(page.getByRole("gridcell", { name: folder, exact: true })).toBeVisible();
   // Her session is hers on the workspace's page only: cross-origin state-changing requests are refused.
-  expect((await page.request.post(api("files"), { headers: { Origin: "http://elsewhere.example" }, data: { kind: "folder", name: "Planted", parentId: null } })).status()).toBe(403);
-  expect((await page.request.post(api("sign-out"), { headers: { Origin: "http://elsewhere.example" } })).status()).toBe(403);
-  expect((await page.request.get(api("session")).then((response) => response.json())).principal.user.name).toBe("Ada Lovelace");
+  expect(
+    (
+      await page.request.post(api("files"), {
+        headers: { Origin: "http://elsewhere.example" },
+        data: { kind: "folder", name: "Planted", parentId: null },
+      })
+    ).status(),
+  ).toBe(403);
+  expect((await page.request.post(api("sign-out"), { headers: { Origin: "http://elsewhere.example" } })).status()).toBe(
+    403,
+  );
+  expect((await page.request.get(api("session")).then((response) => response.json())).principal.user.name).toBe(
+    "Ada Lovelace",
+  );
 
   // The account menu says who she is and signs her out; the files then answer to nobody.
   await account(page, "Ada Lovelace").click();
@@ -117,17 +157,39 @@ test("signs people in through the directory, keeps their files apart and signs t
   const now = Date.now();
   const brought = [
     { id: "sample-studio", kind: "folder", name: "Grace's studio", parentId: null, createdAt: now, modifiedAt: now },
-    { id: `grace-note-${now}`, kind: "doc", name: "Grace's note", parentId: "sample-studio", createdAt: now, modifiedAt: now },
+    {
+      id: `grace-note-${now}`,
+      kind: "doc",
+      name: "Grace's note",
+      parentId: "sample-studio",
+      createdAt: now,
+      modifiedAt: now,
+    },
   ];
-  const { ids } = await page.request.post(api("import"), { data: { files: brought } }).then((response) => response.json());
+  const { ids } = await page.request
+    .post(api("import"), { data: { files: brought } })
+    .then((response) => response.json());
   expect(Object.keys(ids)).toEqual(["sample-studio"]);
   // What others shared with her is theirs, and stays apart from what she brought.
-  const arrived: { id: string; name: string; parentId: string | null; owner: { me: boolean } }[] = await page.request.get(api("files")).then((response) => response.json());
-  expect(arrived.filter((file) => file.owner.me).map(({ id, name, parentId }) => ({ id, name, parentId })).sort((left, right) => left.name.localeCompare(right.name))).toEqual([
+  const arrived: { id: string; name: string; parentId: string | null; owner: { me: boolean } }[] = await page.request
+    .get(api("files"))
+    .then((response) => response.json());
+  expect(
+    arrived
+      .filter((file) => file.owner.me)
+      .map(({ id, name, parentId }) => ({ id, name, parentId }))
+      .sort((left, right) => left.name.localeCompare(right.name)),
+  ).toEqual([
     { id: brought[1].id, name: "Grace's note", parentId: ids["sample-studio"] },
     { id: ids["sample-studio"], name: "Grace's studio", parentId: null },
   ]);
-  expect((await page.request.put(api(`import/${brought[1].id}/snapshot`), { data: { id: brought[1].id, body: { dataStream: "Hers\r\n" } } })).ok()).toBe(true);
+  expect(
+    (
+      await page.request.put(api(`import/${brought[1].id}/snapshot`), {
+        data: { id: brought[1].id, body: { dataStream: "Hers\r\n" } },
+      })
+    ).ok(),
+  ).toBe(true);
 
   // A session that ends while the page is open sends the page back to signing in by itself: the live channel is closed
   // within seconds and says why (K2), as the page's next request would.

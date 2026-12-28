@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "양식 머리글",
   "forms.header.hint": "이 이미지는 제목 위와 양식 미리보기 이미지에 표시됩니다.",
-  "forms.header.external": "이 머리글은 외부 이미지를 사용합니다. 옵션 더보기 → URL에서를 선택하여 미리보기 이미지에 복사하세요.",
+  "forms.header.external":
+    "이 머리글은 외부 이미지를 사용합니다. 옵션 더보기 → URL에서를 선택하여 미리보기 이미지에 복사하세요.",
   "forms.header.crop": "양식에 전체 이미지가 저장됩니다. 지금 또는 나중에 표시 영역을 조정할 수 있습니다.",
   "forms.header.respondent": "양식에 표시",
   "forms.header.thumbnail": "미리보기 이미지",
@@ -230,10 +231,12 @@ export default {
   "forms.publish.manageCollaborators": "편집자 및 뷰어 관리",
   "forms.publish.prefillFailed": "미리 채워진 링크를 만들 수 없습니다.",
   "forms.publish.prefillHeading": "미리 채워진 링크",
-  "forms.publish.publicPolicyDisabledHint": "조직 정책에 따라 공개 링크가 사용 중지되었습니다. 관리자가 관리 › 앱 › 양식에서 사용 설정할 수 있습니다.",
+  "forms.publish.publicPolicyDisabledHint":
+    "조직 정책에 따라 공개 링크가 사용 중지되었습니다. 관리자가 관리 › 앱 › 양식에서 사용 설정할 수 있습니다.",
   "forms.publish.publishButton": "양식 게시",
   "forms.publish.publishedNotice": "양식을 게시했습니다.",
-  "forms.publish.signInRequiredWarning": "현재 양식 설정 또는 파일 업로드 질문에 로그인이 필요하므로 공개 액세스가 거부됩니다.",
+  "forms.publish.signInRequiredWarning":
+    "현재 양식 설정 또는 파일 업로드 질문에 로그인이 필요하므로 공개 액세스가 거부됩니다.",
   "forms.publish.targetIdsLabel": "대상 ID(쉼표로 구분)",
   "forms.publish.title": "게시 및 공유",
   "forms.qtype.checkboxGrid": "체크박스 그리드",
@@ -290,14 +293,16 @@ export default {
   "forms.responses.recordLocked": "레코드 잠김",
   "forms.responses.recordLockedDeleteHint": "잠긴 응답은 삭제할 수 없습니다.",
   "forms.responses.sheetLinked": "연결된 스프레드시트에 응답 {count}개를 동기화했습니다.",
-  "forms.responses.smartTableOneWayHint": "새 응답은 연결된 스마트 표에 자동으로 동기화됩니다. 스마트 표에서 직접 수정해도 여기에 있는 원본 제출 기록은 변경되지 않습니다.",
+  "forms.responses.smartTableOneWayHint":
+    "새 응답은 연결된 스마트 표에 자동으로 동기화됩니다. 스마트 표에서 직접 수정해도 여기에 있는 원본 제출 기록은 변경되지 않습니다.",
   "forms.responses.statAvg": "평균: {value}",
   "forms.responses.statMax": "최댓값: {value}",
   "forms.responses.statMin": "최솟값: {value}",
   "forms.responses.tabIndividual": "개별 보기",
   "forms.responses.tabQuestion": "질문",
   "forms.responses.tabSummary": "요약",
-  "forms.runner.anonymousBanner": "내부 익명 양식입니다. 1인 1회 응답을 위해 신원을 확인하며, 응답을 읽는 사람에게는 신원을 공개하지 않습니다.",
+  "forms.runner.anonymousBanner":
+    "내부 익명 양식입니다. 1인 1회 응답을 위해 신원을 확인하며, 응답을 읽는 사람에게는 신원을 공개하지 않습니다.",
   "forms.runner.challengeAnswerLabel": "인증 질문 답변",
   "forms.runner.challengeFailed": "인증 질문을 불러올 수 없습니다.",
   "forms.runner.challengeHeading": "간단한 인증 필요",
@@ -449,5 +454,5 @@ export default {
   "forms.share.manager": "응답 표 액세스 관리",
   "forms.share.commenter": "응답 표에 댓글 달기",
   "forms.share.viewerHint": "모든 응답을 포함한 연결된 표 전체를 읽을 수 있습니다.",
-  "forms.share.editorHint": "질문과 응답이 포함된 연결된 표를 편집할 수 있습니다."
+  "forms.share.editorHint": "질문과 응답이 포함된 연결된 표를 편집할 수 있습니다.",
 };

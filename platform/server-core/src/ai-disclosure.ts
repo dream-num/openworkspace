@@ -109,7 +109,7 @@ function escapeXml(value: string): string {
 
 function unescapeXml(value: string): string {
   return value
-    .replace(/&quot;/g, "\"")
+    .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
@@ -252,7 +252,8 @@ export function decodePngRgba(bytes: Uint8Array): DecodedPng | undefined {
     if (type === "IEND") break;
   }
 
-  if (!width || !height || width > MAX_PNG_DIM || height > MAX_PNG_DIM || width * height > MAX_PNG_PIXELS) return undefined;
+  if (!width || !height || width > MAX_PNG_DIM || height > MAX_PNG_DIM || width * height > MAX_PNG_PIXELS)
+    return undefined;
   if (bitDepth !== 8 || interlace !== 0 || idats.length === 0) return undefined;
   const bpp = colorType === 6 ? 4 : colorType === 2 ? 3 : colorType === 4 ? 2 : colorType === 0 ? 1 : 0;
   if (bpp === 0) return undefined;
@@ -316,7 +317,12 @@ export function decodePngRgba(bytes: Uint8Array): DecodedPng | undefined {
   return { width, height, colorType, rgba, preservedChunks };
 }
 
-function encodePngRgba(width: number, height: number, rgba: Uint8Array, extraChunks: { type: string; data: Uint8Array }[] = []): Uint8Array {
+function encodePngRgba(
+  width: number,
+  height: number,
+  rgba: Uint8Array,
+  extraChunks: { type: string; data: Uint8Array }[] = [],
+): Uint8Array {
   const sig = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   const ihdr = new Uint8Array(13);
   ihdr[0] = (width >>> 24) & 0xff;
@@ -349,7 +355,17 @@ function encodePngRgba(width: number, height: number, rgba: Uint8Array, extraChu
   return concatBytes(...chunks);
 }
 
-function blendPixel(rgba: Uint8Array, width: number, height: number, x: number, y: number, r: number, g: number, b: number, a: number) {
+function blendPixel(
+  rgba: Uint8Array,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+  r: number,
+  g: number,
+  b: number,
+  a: number,
+) {
   if (x < 0 || y < 0 || x >= width || y >= height) return;
   const idx = (y * width + x) * 4;
   const alpha = Math.max(0, Math.min(1, a));
@@ -630,7 +646,8 @@ const CUSTOM_PROPS_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument
 function buildCustomPropsXml(existingXml: string | undefined, props: Record<string, string>): string {
   const retained: { name: string; value: string }[] = [];
   if (existingXml) {
-    const propRegex = /<property\b[^>]*\bname="([^"]+)"[^>]*>[\s\S]*?<vt:lpwstr>([\s\S]*?)<\/vt:lpwstr>[\s\S]*?<\/property>/gi;
+    const propRegex =
+      /<property\b[^>]*\bname="([^"]+)"[^>]*>[\s\S]*?<vt:lpwstr>([\s\S]*?)<\/vt:lpwstr>[\s\S]*?<\/property>/gi;
     for (const m of existingXml.matchAll(propRegex)) {
       const name = unescapeXml(m[1]);
       if (!Object.hasOwn(props, name)) {
@@ -638,13 +655,13 @@ function buildCustomPropsXml(existingXml: string | undefined, props: Record<stri
       }
     }
   }
-  const all = [
-    ...retained,
-    ...Object.entries(props).map(([name, value]) => ({ name, value })),
-  ];
-  const items = all.map((p, idx) =>
-    `<property fmtid="${CUSTOM_PROPS_FMTID}" pid="${idx + 2}" name="${escapeXml(p.name)}"><vt:lpwstr>${escapeXml(p.value)}</vt:lpwstr></property>`,
-  ).join("");
+  const all = [...retained, ...Object.entries(props).map(([name, value]) => ({ name, value }))];
+  const items = all
+    .map(
+      (p, idx) =>
+        `<property fmtid="${CUSTOM_PROPS_FMTID}" pid="${idx + 2}" name="${escapeXml(p.name)}"><vt:lpwstr>${escapeXml(p.value)}</vt:lpwstr></property>`,
+    )
+    .join("");
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">${items}</Properties>`;
 }
 
@@ -667,12 +684,13 @@ export function embedOoxmlAiMetadata(bytes: Uint8Array, input: AiProvenanceMetad
 
   const byName = new Map(entries.map((entry, index) => [entry.name, index]));
   const existingCustomIdx = byName.get("docProps/custom.xml");
-  const existingCustomXml = existingCustomIdx !== undefined
-    ? (() => {
-      const raw = inflateZipEntry(entries[existingCustomIdx]);
-      return raw ? textDecoder.decode(raw) : undefined;
-    })()
-    : undefined;
+  const existingCustomXml =
+    existingCustomIdx !== undefined
+      ? (() => {
+          const raw = inflateZipEntry(entries[existingCustomIdx]);
+          return raw ? textDecoder.decode(raw) : undefined;
+        })()
+      : undefined;
   const customXml = buildCustomPropsXml(existingCustomXml, props);
   const customEntry = makeZipEntry("docProps/custom.xml", textEncoder.encode(customXml));
   if (existingCustomIdx !== undefined) {
@@ -748,7 +766,8 @@ export function inspectOoxmlAiMetadata(bytes: Uint8Array): AiProvenanceInspectio
       if (!raw) continue;
       totalInflatedBytes += raw.byteLength;
       const xml = textDecoder.decode(raw);
-      const propRegex = /<property\b[^>]*\bname="([^"]+)"[^>]*>[\s\S]*?<vt:lpwstr>([\s\S]*?)<\/vt:lpwstr>[\s\S]*?<\/property>/gi;
+      const propRegex =
+        /<property\b[^>]*\bname="([^"]+)"[^>]*>[\s\S]*?<vt:lpwstr>([\s\S]*?)<\/vt:lpwstr>[\s\S]*?<\/property>/gi;
       for (const m of xml.matchAll(propRegex)) {
         const name = unescapeXml(m[1]);
         const value = unescapeXml(m[2]);
@@ -840,7 +859,9 @@ export function embedAiProvenance(
 
   if (isPngBytes(bytes)) {
     const visuallyStamped = options.stampVisibleLabel
-      ? stampVisibleLabelOnPng(bytes, options.explicitLabel ?? defaultExplicitLabel(), { placement: options.explicitPlacement })
+      ? stampVisibleLabelOnPng(bytes, options.explicitLabel ?? defaultExplicitLabel(), {
+          placement: options.explicitPlacement,
+        })
       : bytes;
     return includeImplicit ? embedPngAiMetadata(visuallyStamped, enriched) : visuallyStamped;
   }
@@ -928,7 +949,14 @@ export interface AiDisclosurePort {
   /** Reads a person's own-view badge preference (`hideBadgesOwnView`); NEVER applies to content addressed to others. */
   userPreferences(workspace: string, userId: string): Promise<AiDisclosureUserPreferences>;
   /** Stamps implicit provenance (C2PA + GB 45438) and optional visible label onto generated/exported bytes per policy. */
-  stampMedia(input: StampMediaInput): Promise<{ bytes: Uint8Array; standards: AiProvenanceStandard[]; explicitApplied: boolean; explicitLabel?: string }>;
+  stampMedia(
+    input: StampMediaInput,
+  ): Promise<{
+    bytes: Uint8Array;
+    standards: AiProvenanceStandard[];
+    explicitApplied: boolean;
+    explicitLabel?: string;
+  }>;
   /** Inspects incoming bytes for C2PA / GB 45438 / IPTC provenance and persists a disclosure record when detected. */
   inspectAndRecord(input: InspectAndRecordInput): Promise<AiProvenanceInspection>;
   /** Records a privacy-safe disclosure entry by `modelUse` (NEVER recording `userId` or person name). */
@@ -938,13 +966,20 @@ export interface AiDisclosurePort {
   /** Marks a resource's provenance record as human-edited while keeping full AI history intact (W.2/W.3). */
   markHumanEdited(workspace: string, resourceType: string, resourceId: string, blockKey?: string): Promise<void>;
   /** Records an inline AI-written text mark on a document/presentation/sheet block that clears on human edit. */
-  recordTextMark(workspace: string, mark: Omit<AiTextMark, "id" | "humanEdited" | "humanEditedAt">): Promise<AiTextMark>;
+  recordTextMark(
+    workspace: string,
+    mark: Omit<AiTextMark, "id" | "humanEdited" | "humanEditedAt">,
+  ): Promise<AiTextMark>;
   /** Marks one or all AI text blocks of a file as human-edited (visual mark clears while history remains). */
   markTextEdited(workspace: string, fileId: string, blockKey?: string): Promise<AiTextMark[]>;
   /** Lists AI text marks (both active visual marks and historical human-edited records) for a file. */
   listTextMarks(workspace: string, fileId: string): Promise<AiTextMark[]>;
   /** Summarizes AI disclosure status for a batch of resource IDs (for Drive list, Chat cards, Mail attachments). */
-  summariesFor(workspace: string, resourceType: string, resourceIds: readonly string[]): Promise<Map<string, FileAiDisclosureSummary>>;
+  summariesFor(
+    workspace: string,
+    resourceType: string,
+    resourceIds: readonly string[],
+  ): Promise<Map<string, FileAiDisclosureSummary>>;
 }
 
 export const AI_DISCLOSURE_PORT = token<AiDisclosurePort>(

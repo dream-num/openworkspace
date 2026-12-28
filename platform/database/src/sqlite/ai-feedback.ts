@@ -50,7 +50,9 @@ export function sqliteAiFeedback(database: SqliteDatabase): AiFeedbackRepository
   const getFeedback = sql("SELECT * FROM ai_feedback WHERE workspace_id = ? AND id = ?");
   const deleteFeedback = sql("DELETE FROM ai_feedback WHERE workspace_id = ? AND id = ?");
   const deleteFeedbackByUser = sql("DELETE FROM ai_feedback WHERE workspace_id = ? AND user_id = ?");
-  const hasFeedbackForOutput = sql("SELECT 1 FROM ai_feedback WHERE workspace_id = ? AND user_id = ? AND output_id = ? LIMIT 1");
+  const hasFeedbackForOutput = sql(
+    "SELECT 1 FROM ai_feedback WHERE workspace_id = ? AND user_id = ? AND output_id = ? LIMIT 1",
+  );
 
   const putRequest = sql(`INSERT INTO ai_feedback_requests (
       id, workspace_id, status, asker_label, created_by, target_kind, target_id, target_label,
@@ -82,12 +84,22 @@ export function sqliteAiFeedback(database: SqliteDatabase): AiFeedbackRepository
       status = excluded.status,
       resolved_at = excluded.resolved_at`);
   const getPrompt = sql("SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = ? AND id = ?");
-  const findPrompt = sql("SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = ? AND request_id = ? AND user_id = ? AND output_id = ? LIMIT 1");
-  const findPromptForOutput = sql("SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = ? AND user_id = ? AND output_id = ? LIMIT 1");
-  const countPromptsInDay = sql("SELECT COUNT(*) AS cnt FROM ai_feedback_request_prompts WHERE workspace_id = ? AND user_id = ? AND prompted_at >= ? AND prompted_at < ?");
-  const countPromptsForRequest = sql("SELECT COUNT(*) AS cnt FROM ai_feedback_request_prompts WHERE workspace_id = ? AND user_id = ? AND request_id = ?");
+  const findPrompt = sql(
+    "SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = ? AND request_id = ? AND user_id = ? AND output_id = ? LIMIT 1",
+  );
+  const findPromptForOutput = sql(
+    "SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = ? AND user_id = ? AND output_id = ? LIMIT 1",
+  );
+  const countPromptsInDay = sql(
+    "SELECT COUNT(*) AS cnt FROM ai_feedback_request_prompts WHERE workspace_id = ? AND user_id = ? AND prompted_at >= ? AND prompted_at < ?",
+  );
+  const countPromptsForRequest = sql(
+    "SELECT COUNT(*) AS cnt FROM ai_feedback_request_prompts WHERE workspace_id = ? AND user_id = ? AND request_id = ?",
+  );
   const deletePromptsByUser = sql("DELETE FROM ai_feedback_request_prompts WHERE workspace_id = ? AND user_id = ?");
-  const clearPromptsForOutput = sql("DELETE FROM ai_feedback_request_prompts WHERE workspace_id = ? AND user_id = ? AND output_id = ?");
+  const clearPromptsForOutput = sql(
+    "DELETE FROM ai_feedback_request_prompts WHERE workspace_id = ? AND user_id = ? AND output_id = ?",
+  );
 
   const getPrefs = sql("SELECT * FROM ai_feedback_user_prefs WHERE workspace_id = ? AND user_id = ?");
   const putPrefs = sql(`INSERT INTO ai_feedback_user_prefs (
@@ -118,7 +130,9 @@ export function sqliteAiFeedback(database: SqliteDatabase): AiFeedbackRepository
       recipient_user_id = COALESCE(excluded.recipient_user_id, ai_output_registry.recipient_user_id),
       output_text_redacted = COALESCE(excluded.output_text_redacted, ai_output_registry.output_text_redacted)`);
   const getOutput = sql("SELECT * FROM ai_output_registry WHERE workspace_id = ? AND output_id = ?");
-  const listOutputsByCorrelation = sql("SELECT * FROM ai_output_registry WHERE workspace_id = ? AND correlation_id = ? ORDER BY created_at ASC, output_id ASC");
+  const listOutputsByCorrelation = sql(
+    "SELECT * FROM ai_output_registry WHERE workspace_id = ? AND correlation_id = ? ORDER BY created_at ASC, output_id ASC",
+  );
   const deleteOutputsByUser = sql("DELETE FROM ai_output_registry WHERE workspace_id = ? AND recipient_user_id = ?");
 
   const putChatLink = sql(`INSERT INTO chat_platform_output_links (
@@ -143,22 +157,57 @@ export function sqliteAiFeedback(database: SqliteDatabase): AiFeedbackRepository
     listFeedback(workspace, filter = {}) {
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (filter.userId) { where.push("user_id = ?"); values.push(filter.userId); }
-      if (filter.outputId) { where.push("output_id = ?"); values.push(filter.outputId); }
-      if (filter.skillId) { where.push("skill_id = ?"); values.push(filter.skillId); }
-      if (filter.taskId) { where.push("task_id = ?"); values.push(filter.taskId); }
-      if (filter.releaseId) { where.push("release_id = ?"); values.push(filter.releaseId); }
-      if (filter.departmentId) { where.push("department_id = ?"); values.push(filter.departmentId); }
-      if (filter.requestId) { where.push("request_id = ?"); values.push(filter.requestId); }
-      if (filter.verdict) { where.push("verdict = ?"); values.push(filter.verdict); }
-      if (filter.evalCandidateState) { where.push("eval_candidate_state = ?"); values.push(filter.evalCandidateState); }
-      if (filter.explicitOnly) { where.push("verdict IS NOT NULL"); }
-      if (filter.from !== undefined) { where.push("created_at >= ?"); values.push(filter.from); }
-      if (filter.to !== undefined) { where.push("created_at <= ?"); values.push(filter.to); }
+      if (filter.userId) {
+        where.push("user_id = ?");
+        values.push(filter.userId);
+      }
+      if (filter.outputId) {
+        where.push("output_id = ?");
+        values.push(filter.outputId);
+      }
+      if (filter.skillId) {
+        where.push("skill_id = ?");
+        values.push(filter.skillId);
+      }
+      if (filter.taskId) {
+        where.push("task_id = ?");
+        values.push(filter.taskId);
+      }
+      if (filter.releaseId) {
+        where.push("release_id = ?");
+        values.push(filter.releaseId);
+      }
+      if (filter.departmentId) {
+        where.push("department_id = ?");
+        values.push(filter.departmentId);
+      }
+      if (filter.requestId) {
+        where.push("request_id = ?");
+        values.push(filter.requestId);
+      }
+      if (filter.verdict) {
+        where.push("verdict = ?");
+        values.push(filter.verdict);
+      }
+      if (filter.evalCandidateState) {
+        where.push("eval_candidate_state = ?");
+        values.push(filter.evalCandidateState);
+      }
+      if (filter.explicitOnly) {
+        where.push("verdict IS NOT NULL");
+      }
+      if (filter.from !== undefined) {
+        where.push("created_at >= ?");
+        values.push(filter.from);
+      }
+      if (filter.to !== undefined) {
+        where.push("created_at <= ?");
+        values.push(filter.to);
+      }
       values.push(Math.max(1, Math.min(5000, filter.limit ?? 500)));
-      const rows = database.prepare(
-        `SELECT * FROM ai_feedback WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`,
-      ).all(...values) as AiFeedbackRow[];
+      const rows = database
+        .prepare(`SELECT * FROM ai_feedback WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`)
+        .all(...values) as AiFeedbackRow[];
       return rows.map(aiFeedbackFromRow);
     },
     updateFeedback(record) {
@@ -184,13 +233,24 @@ export function sqliteAiFeedback(database: SqliteDatabase): AiFeedbackRepository
     listRequests(workspace, filter = {}) {
       const where = ["workspace_id = ?"];
       const values: unknown[] = [workspace];
-      if (filter.status) { where.push("status = ?"); values.push(filter.status); }
-      if (filter.targetKind) { where.push("target_kind = ?"); values.push(filter.targetKind); }
-      if (filter.targetId) { where.push("target_id = ?"); values.push(filter.targetId); }
+      if (filter.status) {
+        where.push("status = ?");
+        values.push(filter.status);
+      }
+      if (filter.targetKind) {
+        where.push("target_kind = ?");
+        values.push(filter.targetKind);
+      }
+      if (filter.targetId) {
+        where.push("target_id = ?");
+        values.push(filter.targetId);
+      }
       values.push(Math.max(1, Math.min(500, filter.limit ?? 200)));
-      const rows = database.prepare(
-        `SELECT * FROM ai_feedback_requests WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`,
-      ).all(...values) as AiFeedbackRequestRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM ai_feedback_requests WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id ASC LIMIT ?`,
+        )
+        .all(...values) as AiFeedbackRequestRow[];
       return rows.map(aiFeedbackRequestFromRow);
     },
     expireRequestIfActive(workspace, id, now) {
@@ -211,25 +271,42 @@ export function sqliteAiFeedback(database: SqliteDatabase): AiFeedbackRepository
     listPromptsForUser(workspace, userId, filter = {}) {
       const where = ["workspace_id = ?", "user_id = ?"];
       const values: unknown[] = [workspace, userId];
-      if (filter.requestId) { where.push("request_id = ?"); values.push(filter.requestId); }
-      if (filter.from !== undefined) { where.push("prompted_at >= ?"); values.push(filter.from); }
-      if (filter.to !== undefined) { where.push("prompted_at <= ?"); values.push(filter.to); }
-      const rows = database.prepare(
-        `SELECT * FROM ai_feedback_request_prompts WHERE ${where.join(" AND ")} ORDER BY prompted_at DESC, id ASC`,
-      ).all(...values) as AiFeedbackRequestPromptRow[];
+      if (filter.requestId) {
+        where.push("request_id = ?");
+        values.push(filter.requestId);
+      }
+      if (filter.from !== undefined) {
+        where.push("prompted_at >= ?");
+        values.push(filter.from);
+      }
+      if (filter.to !== undefined) {
+        where.push("prompted_at <= ?");
+        values.push(filter.to);
+      }
+      const rows = database
+        .prepare(
+          `SELECT * FROM ai_feedback_request_prompts WHERE ${where.join(" AND ")} ORDER BY prompted_at DESC, id ASC`,
+        )
+        .all(...values) as AiFeedbackRequestPromptRow[];
       return rows.map(aiFeedbackPromptFromRow);
     },
     claimPromptAtomically(workspace, input) {
-      const existingRow = findPromptForOutput.get(workspace, input.userId, input.outputId) as AiFeedbackRequestPromptRow | undefined;
+      const existingRow = findPromptForOutput.get(workspace, input.userId, input.outputId) as
+        | AiFeedbackRequestPromptRow
+        | undefined;
       if (existingRow) {
         const existing = aiFeedbackPromptFromRow(existingRow);
         if (existing.status === "shown") return { outcome: "existing_shown", prompt: existing };
         return { outcome: "already_prompted" };
       }
-      const today = countPromptsInDay.get(workspace, input.userId, input.dayStart, input.dayEnd) as { cnt: number } | undefined;
+      const today = countPromptsInDay.get(workspace, input.userId, input.dayStart, input.dayEnd) as
+        | { cnt: number }
+        | undefined;
       if (Number(today?.cnt ?? 0) >= input.dailyCap) return { outcome: "daily_limit" };
       for (const cand of input.candidates) {
-        const reqCnt = countPromptsForRequest.get(workspace, input.userId, cand.requestId) as { cnt: number } | undefined;
+        const reqCnt = countPromptsForRequest.get(workspace, input.userId, cand.requestId) as
+          | { cnt: number }
+          | undefined;
         if (Number(reqCnt?.cnt ?? 0) >= cand.maxPerPerson) continue;
         const promptRow = {
           id: input.promptId,
@@ -282,7 +359,9 @@ export function sqliteAiFeedback(database: SqliteDatabase): AiFeedbackRepository
       putChatLink.run(...chatPlatformOutputLinkValues(link));
     },
     getChatPlatformLink(workspace, installationId, conversation, platformMessageId) {
-      const row = getChatLink.get(workspace, installationId, conversation, platformMessageId) as ChatPlatformOutputLinkRow | undefined;
+      const row = getChatLink.get(workspace, installationId, conversation, platformMessageId) as
+        | ChatPlatformOutputLinkRow
+        | undefined;
       return row ? chatPlatformOutputLinkFromRow(row) : undefined;
     },
   });

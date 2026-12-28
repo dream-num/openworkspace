@@ -1,5 +1,5 @@
-import type { IDrawingManagerService } from "@univerjs/drawing";
 import { createInternalEditorID, type IDocumentData, type RichTextValue } from "@univerjs/core";
+import type { IDrawingManagerService } from "@univerjs/drawing";
 
 /*
  * The text of shapes as mentions read it (MN2). The SDK edits a shape's text in a document of its own, laid over the
@@ -16,28 +16,53 @@ const TABLE_CELLS = createInternalEditorID("EDITOR_UI_");
 export const isShapeEditor = (unitId: string) => SHAPE_EDITORS.has(unitId) || unitId.startsWith(TABLE_CELLS);
 
 /** The text editor has closed by the time the recipient opens the document. Select the owning drawing. */
-export function focusMentionShape(drawings: IDrawingManagerService, unitId: string, drawingId: string, sheetId?: string) {
+export function focusMentionShape(
+  drawings: IDrawingManagerService,
+  unitId: string,
+  drawingId: string,
+  sheetId?: string,
+) {
   const subUnits = sheetId ? [sheetId] : Object.keys(drawings.getDrawingDataForUnit(unitId));
   for (const subUnitId of subUnits) {
     const target = { unitId, subUnitId, drawingId };
     if (!drawings.getDrawingByParam(target)) continue;
     drawings.focusDrawing([target]);
-    return drawings.getFocusDrawings().some(item => item.unitId === unitId && item.subUnitId === subUnitId && item.drawingId === drawingId);
+    return drawings
+      .getFocusDrawings()
+      .some((item) => item.unitId === unitId && item.subUnitId === subUnitId && item.drawingId === drawingId);
   }
   return false;
 }
 
 /** One text a shape holds. */
-export interface ShapeText { data(): IDocumentData | undefined; write(data: IDocumentData): void }
+export interface ShapeText {
+  data(): IDocumentData | undefined;
+  write(data: IDocumentData): void;
+}
 
-interface HoldsText { getRichText(): RichTextValue | null; setRichText(text: RichTextValue): unknown }
+interface HoldsText {
+  getRichText(): RichTextValue | null;
+  setRichText(text: RichTextValue): unknown;
+}
 
 /** The texts of shapes and other elements the Facade gives: each element's own, or the one its `getText` answers. */
-export function shapeTexts(api: { newRichTextFromDocumentData(data: IDocumentData): RichTextValue }, elements: readonly object[]): ShapeText[] {
+export function shapeTexts(
+  api: { newRichTextFromDocumentData(data: IDocumentData): RichTextValue },
+  elements: readonly object[],
+): ShapeText[] {
   return elements.flatMap((element) => {
-    const holder = ("getText" in element && !("getRichText" in element) ? (element as { getText(): unknown }).getText() : element) as Partial<HoldsText> | null;
+    const holder = (
+      "getText" in element && !("getRichText" in element) ? (element as { getText(): unknown }).getText() : element
+    ) as Partial<HoldsText> | null;
     if (!holder || typeof holder.getRichText !== "function" || typeof holder.setRichText !== "function") return [];
     const text = holder as HoldsText;
-    return [{ data: () => text.getRichText()?.getData(), write: (data: IDocumentData) => { text.setRichText(api.newRichTextFromDocumentData(data)); } }];
+    return [
+      {
+        data: () => text.getRichText()?.getData(),
+        write: (data: IDocumentData) => {
+          text.setRichText(api.newRichTextFromDocumentData(data));
+        },
+      },
+    ];
   });
 }

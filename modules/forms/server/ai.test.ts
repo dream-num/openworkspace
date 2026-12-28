@@ -24,11 +24,18 @@ function assertStrictJsonSchema(node: unknown, path = "$"): void {
   const obj = node as Record<string, unknown>;
   const types = Array.isArray(obj.type) ? obj.type : [obj.type];
   if (types.includes("object")) {
-    assert.equal(obj.additionalProperties, false, `${path}: additionalProperties must be false for strict structured outputs`);
+    assert.equal(
+      obj.additionalProperties,
+      false,
+      `${path}: additionalProperties must be false for strict structured outputs`,
+    );
     const props = (obj.properties ?? {}) as Record<string, unknown>;
     const required = new Set(Array.isArray(obj.required) ? obj.required.map(String) : []);
     for (const key of Object.keys(props)) {
-      assert.ok(required.has(key), `${path}: property "${key}" must be listed in required for strict structured outputs`);
+      assert.ok(
+        required.has(key),
+        `${path}: property "${key}" must be listed in required for strict structured outputs`,
+      );
       assertStrictJsonSchema(props[key], `${path}.${key}`);
     }
   }
@@ -106,19 +113,56 @@ function modelReturning(output: unknown): ModelService {
 }
 
 test("drafts reachable sections, configured grids, ratings, scales and manually graded answers", async () => {
-  const model = modelReturning({ questions: [
-    { sectionTitle: "Visit", title: "Venue", type: "multiple_choice_grid", gridRows: ["Room", "Hall"], gridColumns: ["Good", "Bad"] },
-    { sectionTitle: "Visit", title: "Schedule", type: "checkbox_grid", gridRows: ["Day"], gridColumns: ["AM", "PM"] },
-    { sectionTitle: "Review", title: "Score", type: "rating", ratingIcon: "heart", ratingMax: 7 },
-    { sectionTitle: "Review", title: "Recommend", type: "linear_scale", scaleMin: 0, scaleMax: 10, scaleMinLabel: "Never" },
-    { sectionTitle: "Review", title: "Cost", type: "currency", currencyCode: "cny", points: 3, correctAnswers: ["10"] },
-    { sectionTitle: "Review", title: "Why?", type: "paragraph", points: 2 },
-  ] });
+  const model = modelReturning({
+    questions: [
+      {
+        sectionTitle: "Visit",
+        title: "Venue",
+        type: "multiple_choice_grid",
+        gridRows: ["Room", "Hall"],
+        gridColumns: ["Good", "Bad"],
+      },
+      { sectionTitle: "Visit", title: "Schedule", type: "checkbox_grid", gridRows: ["Day"], gridColumns: ["AM", "PM"] },
+      { sectionTitle: "Review", title: "Score", type: "rating", ratingIcon: "heart", ratingMax: 7 },
+      {
+        sectionTitle: "Review",
+        title: "Recommend",
+        type: "linear_scale",
+        scaleMin: 0,
+        scaleMax: 10,
+        scaleMinLabel: "Never",
+      },
+      {
+        sectionTitle: "Review",
+        title: "Cost",
+        type: "currency",
+        currencyCode: "cny",
+        points: 3,
+        correctAnswers: ["10"],
+      },
+      { sectionTitle: "Review", title: "Why?", type: "paragraph", points: 2 },
+    ],
+  });
   const { sections, questions } = await draftFormWithModel(model, ctx, { prompt: "Site visit", quiz: true });
-  assert.deepEqual(sections.map((s) => [s.title, s.nextAction.kind]), [["Visit", "continue"], ["Review", "submit"]]);
-  assert.deepEqual(questions.map((q) => q.sectionId), ["sec-1", "sec-1", "sec-2", "sec-2", "sec-2", "sec-2"]);
-  assert.deepEqual(questions[0].gridRows?.map((r) => r.label), ["Room", "Hall"]);
-  assert.deepEqual(questions[1].gridColumns?.map((c) => c.label), ["AM", "PM"]);
+  assert.deepEqual(
+    sections.map((s) => [s.title, s.nextAction.kind]),
+    [
+      ["Visit", "continue"],
+      ["Review", "submit"],
+    ],
+  );
+  assert.deepEqual(
+    questions.map((q) => q.sectionId),
+    ["sec-1", "sec-1", "sec-2", "sec-2", "sec-2", "sec-2"],
+  );
+  assert.deepEqual(
+    questions[0].gridRows?.map((r) => r.label),
+    ["Room", "Hall"],
+  );
+  assert.deepEqual(
+    questions[1].gridColumns?.map((c) => c.label),
+    ["AM", "PM"],
+  );
   assert.equal(questions[2].ratingMax, 7);
   assert.equal(questions[2].ratingIcon, "heart");
   assert.equal(questions[3].scaleMin, 0);
@@ -131,34 +175,54 @@ test("drafts reachable sections, configured grids, ratings, scales and manually 
 
 test("suggestions skip duplicate titles and broken choices without colliding with persisted ids", async () => {
   const form = {
-    title: "Party", sections: [{ id: "start" }], quizConfig: { enabled: false },
+    title: "Party",
+    sections: [{ id: "start" }],
+    quizConfig: { enabled: false },
     questions: [{ id: "q-2", title: "Attending?", type: "short_answer" }],
   } as FormDefinition;
-  const model = modelReturning({ questions: [
-    { title: "attending", type: "multiple_choice", options: ["Yes", "No"] },
-    { title: "Size", type: "dropdown", options: [" "] },
-    { title: "Transport", type: "dropdown", options: ["Walk", "Bus", " Bus "], points: 1 },
-    { title: "Transport?", type: "short_answer" },
-  ] });
+  const model = modelReturning({
+    questions: [
+      { title: "attending", type: "multiple_choice", options: ["Yes", "No"] },
+      { title: "Size", type: "dropdown", options: [" "] },
+      { title: "Transport", type: "dropdown", options: ["Walk", "Bus", " Bus "], points: 1 },
+      { title: "Transport?", type: "short_answer" },
+    ],
+  });
   const items = await suggestQuestionsWithModel(model, ctx, form);
-  assert.deepEqual(items.map((q) => [q.id, q.sectionId, q.title]), [["q-3", "start", "Transport"]]);
-  assert.deepEqual(items[0].options?.map((o) => o.label), ["Walk", "Bus"]);
+  assert.deepEqual(
+    items.map((q) => [q.id, q.sectionId, q.title]),
+    [["q-3", "start", "Transport"]],
+  );
+  assert.deepEqual(
+    items[0].options?.map((o) => o.label),
+    ["Walk", "Bus"],
+  );
   assert.equal(items[0].quiz, undefined);
 });
 
 test("currency keys require one numeric answer and generation errors respect the request locale", async () => {
   const context = { ...ctx, localization: { ...productLocalization, uiLocale: "zh-CN" } };
-  const model = modelReturning({ questions: [
-    { title: "Cost", type: "currency", correctAnswers: ["$12"] },
-    { title: "Fare", type: "currency", correctAnswers: ["10", "12"] },
-    { title: "Price", type: "currency", correctAnswers: ["0"] },
-  ] });
+  const model = modelReturning({
+    questions: [
+      { title: "Cost", type: "currency", correctAnswers: ["$12"] },
+      { title: "Fare", type: "currency", correctAnswers: ["10", "12"] },
+      { title: "Price", type: "currency", correctAnswers: ["0"] },
+    ],
+  });
   const { questions } = await draftFormWithModel(model, context, { prompt: "Fees", quiz: true });
-  assert.deepEqual(questions.map((q) => q.quiz), [
-    { points: 1, manualGrading: true }, { points: 1, manualGrading: true }, { points: 1, correctAnswers: 0 },
-  ]);
+  assert.deepEqual(
+    questions.map((q) => q.quiz),
+    [
+      { points: 1, manualGrading: true },
+      { points: 1, manualGrading: true },
+      { points: 1, correctAnswers: 0 },
+    ],
+  );
   const form = { questions, quizConfig: { enabled: true } } as FormDefinition;
-  await assert.rejects(draftFormWithModel(modelReturning({}), context, { prompt: "Fees", language: "en-US" }), /没有生成可用的新题目/);
+  await assert.rejects(
+    draftFormWithModel(modelReturning({}), context, { prompt: "Fees", language: "en-US" }),
+    /没有生成可用的新题目/,
+  );
   await assert.rejects(suggestQuestionsWithModel(model, context, form), /没有生成可用的新题目/);
   await assert.rejects(suggestOptionsWithModel(model, context, form, questions[0].id), /请选择已有的单选题/);
   await assert.rejects(draftFormWithModel(undefined, context, { prompt: "Fees" }), /没有可用的 AI 模型服务/);
@@ -167,16 +231,36 @@ test("currency keys require one numeric answer and generation errors respect the
 test("a drafted amount is in the organization's currency unless the author or the model names one (GLB-039)", async () => {
   const context = { ...ctx, localization: { ...productLocalization, defaultCurrency: "CNY" } };
   const asked: string[] = [];
-  const model = { async generate({ messages }: { messages: { content: string }[] }) {
-    asked.push(messages[0].content);
-    return { text: "", output: { questions: [
-      { title: "Fare", type: "currency" }, { title: "Hotel", type: "currency", currencyCode: "eur" }, { title: "Receipts", type: "line_items" },
-    ] } };
-  } } as unknown as ModelService;
+  const model = {
+    async generate({ messages }: { messages: { content: string }[] }) {
+      asked.push(messages[0].content);
+      return {
+        text: "",
+        output: {
+          questions: [
+            { title: "Fare", type: "currency" },
+            { title: "Hotel", type: "currency", currencyCode: "eur" },
+            { title: "Receipts", type: "line_items" },
+          ],
+        },
+      };
+    },
+  } as unknown as ModelService;
   const { questions } = await draftFormWithModel(model, context, { prompt: "Travel costs" });
-  assert.deepEqual(questions.map((q) => q.currencyCode ?? q.lineItemCurrency), ["CNY", "EUR", "CNY"]);
-  const suggested = await suggestQuestionsWithModel(model, ctx, { ...questions[0], questions: [], sections: [{ id: "s" }], quizConfig: { enabled: false } } as unknown as FormDefinition);
-  assert.deepEqual(suggested.map((q) => q.currencyCode ?? q.lineItemCurrency), ["USD", "EUR", "USD"]);
+  assert.deepEqual(
+    questions.map((q) => q.currencyCode ?? q.lineItemCurrency),
+    ["CNY", "EUR", "CNY"],
+  );
+  const suggested = await suggestQuestionsWithModel(model, ctx, {
+    ...questions[0],
+    questions: [],
+    sections: [{ id: "s" }],
+    quizConfig: { enabled: false },
+  } as unknown as FormDefinition);
+  assert.deepEqual(
+    suggested.map((q) => q.currencyCode ?? q.lineItemCurrency),
+    ["USD", "EUR", "USD"],
+  );
   assert.match(asked[0], /currencyCode, CNY unless the author names another/);
 });
 
@@ -188,18 +272,29 @@ test("invalid model output never invents a question or a successful summary", as
   await assert.rejects(summarizeResponsesWithModel(model, ctx, form, []), /written response/i);
   form.questions = [{ id: "q", sectionId: "start", title: "Feedback", type: "paragraph", order: 0, required: false }];
   const response: FormResponseView = {
-    id: "response", formId: "form", respondentUserId: null, answers: { q: "More breaks" },
-    gradeStatus: "none", recordLocked: false, version: 1, createdAt: 1, updatedAt: 1,
+    id: "response",
+    formId: "form",
+    respondentUserId: null,
+    answers: { q: "More breaks" },
+    gradeStatus: "none",
+    recordLocked: false,
+    version: 1,
+    createdAt: 1,
+    updatedAt: 1,
   };
   await assert.rejects(summarizeResponsesWithModel(model, ctx, form, [response]), /response summary/i);
 });
 
 test("drafting keeps author instructions out of the description and bounds rating controls", async () => {
   const prompt = "Make a rating form and add a scale";
-  const model = modelReturning({ title: "Session", description: prompt, questions: [
-    { type: "rating", title: "Talk", ratingMax: 1000000000, ratingIcon: "invalid" },
-    { type: "linear_scale", title: "Venue", scaleMin: -1, scaleMax: 1 },
-  ] });
+  const model = modelReturning({
+    title: "Session",
+    description: prompt,
+    questions: [
+      { type: "rating", title: "Talk", ratingMax: 1000000000, ratingIcon: "invalid" },
+      { type: "linear_scale", title: "Venue", scaleMin: -1, scaleMax: 1 },
+    ],
+  });
   const draft = await draftFormWithModel(model, ctx, { prompt });
   assert.equal(draft.description, "");
   assert.equal(draft.questions[0].ratingMax, 5);
@@ -209,14 +304,29 @@ test("drafting keeps author instructions out of the description and bounds ratin
 });
 
 test("drafts honor explicitly named section order even if the model reverses it", async () => {
-  const model = modelReturning({ questions: [
-    { sectionTitle: "Attendance", title: "Session", type: "dropdown", options: ["PM", "AM"] },
-    { sectionTitle: "Contact", title: "Name", type: "short_answer" },
-    { sectionTitle: "Contact", title: "Email", type: "email" },
-  ] });
+  const model = modelReturning({
+    questions: [
+      { sectionTitle: "Attendance", title: "Session", type: "dropdown", options: ["PM", "AM"] },
+      { sectionTitle: "Contact", title: "Name", type: "short_answer" },
+      { sectionTitle: "Contact", title: "Email", type: "email" },
+    ],
+  });
   const { sections, questions } = await draftFormWithModel(model, ctx, { prompt: "Two sections: Contact, Attendance" });
-  assert.deepEqual(sections.map((s) => [s.order, s.title, s.nextAction.kind]), [[0, "Contact", "continue"], [1, "Attendance", "submit"]]);
-  assert.deepEqual(questions.map((q) => [q.order, q.title]), [[0, "Name"], [1, "Email"], [2, "Session"]]);
+  assert.deepEqual(
+    sections.map((s) => [s.order, s.title, s.nextAction.kind]),
+    [
+      [0, "Contact", "continue"],
+      [1, "Attendance", "submit"],
+    ],
+  );
+  assert.deepEqual(
+    questions.map((q) => [q.order, q.title]),
+    [
+      [0, "Name"],
+      [1, "Email"],
+      [2, "Session"],
+    ],
+  );
   assert.equal(questions[0].sectionId, sections[0].id);
   assert.equal(questions[2].sectionId, sections[1].id);
 });
@@ -238,35 +348,58 @@ test("option suggestions exclude existing and repeated labels without changing t
 });
 
 test("reference tags retain original quotes and weights while inline numbers remain distinct", async () => {
-  const form = { title: "Survey", questions: [{ id: "q", title: "Feedback", type: "paragraph" }] } as unknown as FormDefinition;
+  const form = {
+    title: "Survey",
+    questions: [{ id: "q", title: "Feedback", type: "paragraph" }],
+  } as unknown as FormDefinition;
   const texts = ["Slow. Ticket 111", "Slow. Ticket 112", "See ticket 111", "See ticket 112"];
-  const responses = texts.map(q => ({ answers: { q } })) as unknown as FormResponseView[];
-  const models = modelReturning({ overview: "Issues", themes: [
-    { theme: "Speed", answers: [1] }, { theme: "First", answers: [2] }, { theme: "Second", answers: [3] },
-  ] });
+  const responses = texts.map((q) => ({ answers: { q } })) as unknown as FormResponseView[];
+  const models = modelReturning({
+    overview: "Issues",
+    themes: [
+      { theme: "Speed", answers: [1] },
+      { theme: "First", answers: [2] },
+      { theme: "Second", answers: [3] },
+    ],
+  });
   const { themes } = await summarizeResponsesWithModel(models, ctx, form, responses);
-  assert.deepEqual(themes.map(t => t.count), [2, 1, 1]);
-  assert.deepEqual(themes.flatMap(t => t.examples), texts);
+  assert.deepEqual(
+    themes.map((t) => t.count),
+    [2, 1, 1],
+  );
+  assert.deepEqual(
+    themes.flatMap((t) => t.examples),
+    texts,
+  );
 });
 
 test("retries classify only missing answers and cannot invent counts or example quotes", async () => {
-  const form = { title: "Survey", questions: [{ id: "q", title: "Feedback", type: "paragraph" }] } as unknown as FormDefinition;
-  const responses = ["Slow", "Slow", "Offline"].map(q => ({ answers: { q } })) as unknown as FormResponseView[];
+  const form = {
+    title: "Survey",
+    questions: [{ id: "q", title: "Feedback", type: "paragraph" }],
+  } as unknown as FormDefinition;
+  const responses = ["Slow", "Slow", "Offline"].map((q) => ({ answers: { q } })) as unknown as FormResponseView[];
   let calls = 0;
   const models = {
     async generate(input: { messages: { content: string }[] }) {
       calls++;
       if (calls === 2) assert.doesNotMatch(input.messages[1].content, /Slow/);
-      return { output: { overview: "One hundred answers", themes: [
-        { theme: "Issues", answers: [1, 1, 9], count: 100, examples: ["Invented"] },
-      ] } };
+      return {
+        output: {
+          overview: "One hundred answers",
+          themes: [{ theme: "Issues", answers: [1, 1, 9], count: 100, examples: ["Invented"] }],
+        },
+      };
     },
   } as unknown as ModelService;
   const { overview, themes } = await summarizeResponsesWithModel(models, ctx, form, responses);
   assert.equal(calls, 2);
   assert.equal(overview, "Issues");
   assert.deepEqual(themes, [{ theme: "Issues", count: 3, examples: ["Slow", "Offline"] }]);
-  await assert.rejects(summarizeResponsesWithModel(modelReturning({ overview: "Partial", themes: [] }), ctx, form, responses), /response summary/i);
+  await assert.rejects(
+    summarizeResponsesWithModel(modelReturning({ overview: "Partial", themes: [] }), ctx, form, responses),
+    /response summary/i,
+  );
 });
 
 test("response pages preserve question identity and all answers across a multilingual form", async () => {
@@ -275,15 +408,21 @@ test("response pages preserve question identity and all answers across a multili
     async generate(input: { messages: { content: string }[] }) {
       const text = input.messages[1].content;
       assert.ok(text.length < 8000);
-      seen.push(...text.match(/answer-\d+-\d+/g) ?? []);
-      const answers = [...text.matchAll(/"id":(\d+)/g)].map(hit => Number(hit[1]));
+      seen.push(...(text.match(/answer-\d+-\d+/g) ?? []));
+      const answers = [...text.matchAll(/"id":(\d+)/g)].map((hit) => Number(hit[1]));
       return { output: { overview: "Grouped responses", themes: [{ theme: "Feedback", answers }] } };
     },
   } as unknown as ModelService;
-  const questions = Array.from({ length: 10 }, (_, i) => ({ id: String(i), title: "Question " + i, type: "paragraph" }));
+  const questions = Array.from({ length: 10 }, (_, i) => ({
+    id: String(i),
+    title: "Question " + i,
+    type: "paragraph",
+  }));
   const form = { title: "Annual survey", questions } as unknown as FormDefinition;
   const responses = Array.from({ length: 60 }, (_, index) => ({
-    answers: Object.fromEntries(questions.map(q => [q.id, "answer-" + q.id + "-" + index + " " + "\u6587".repeat(280)])),
+    answers: Object.fromEntries(
+      questions.map((q) => [q.id, "answer-" + q.id + "-" + index + " " + "\u6587".repeat(280)]),
+    ),
   })) as unknown as FormResponseView[];
   const answer = await summarizeResponsesWithModel(models, ctx, form, responses);
   assert.equal(answer.openQuestionsAnalyzed, 10);
@@ -294,7 +433,10 @@ test("response pages preserve question identity and all answers across a multili
 });
 
 test("repetition inside a response never increases weight or changes its quote", async () => {
-  const form = { title: "Survey", questions: [{ id: "q", title: "Feedback", type: "paragraph" }] } as unknown as FormDefinition;
+  const form = {
+    title: "Survey",
+    questions: [{ id: "q", title: "Feedback", type: "paragraph" }],
+  } as unknown as FormDefinition;
   const q = "Allow offline use. ".repeat(10) + "Ticket 19";
   const responses = [{ answers: { q } }] as unknown as FormResponseView[];
   const models = {

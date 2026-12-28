@@ -1,16 +1,27 @@
-import { workspacePage } from "@open-workspace/server-core/address";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { CONTROL_PORT, clusterCapabilities, clusterEvents, type EnableCheck, type EnableReport } from "@open-workspace/core/cluster";
-import type { Actor, ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError } from "@open-workspace/core/errors";
 import { openBlobStores } from "@open-workspace/connector-storage";
 import { moveLocalAreas } from "@open-workspace/connector-storage/move";
+import {
+  CONTROL_PORT,
+  clusterCapabilities,
+  clusterEvents,
+  type EnableCheck,
+  type EnableReport,
+} from "@open-workspace/core/cluster";
+import type { Actor, ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import { openWorkspaceDatabase } from "@open-workspace/database/open";
-import { checkExistingDatabase, collaborationMoveProblem, databaseHolds, moveToPostgres } from "@open-workspace/database/tools/move";
+import {
+  checkExistingDatabase,
+  collaborationMoveProblem,
+  databaseHolds,
+  moveToPostgres,
+} from "@open-workspace/database/tools/move";
+import { workspacePage } from "@open-workspace/server-core/address";
 import { createRedisBus } from "@open-workspace/server-core/bus/redis";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { createClusterService } from "@open-workspace/server-core/cluster";
@@ -58,13 +69,23 @@ const failedPath = (data: string) => join(data, "cluster", "enable.failed.json")
 export function objectsEnvironment(text: string): Record<string, string> {
   const url = URL.parse(text.trim());
   if (!url || url.protocol !== "s3:" || !url.hostname) {
-    throw new WorkspaceError("invalid_input", "Name the object store as s3://bucket[/prefix], with ?endpoint=https://… for a store of your own, and the key pair as s3://key:secret@bucket where the environment does not give one.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "Name the object store as s3://bucket[/prefix], with ?endpoint=https://… for a store of your own, and the key pair as s3://key:secret@bucket where the environment does not give one.",
+    );
   }
-  const given: Record<string, string> = { WORKSPACE_STORAGE: "s3", WORKSPACE_S3_BUCKET: decodeURIComponent(url.hostname) };
+  const given: Record<string, string> = {
+    WORKSPACE_STORAGE: "s3",
+    WORKSPACE_S3_BUCKET: decodeURIComponent(url.hostname),
+  };
   const prefix = decodeURIComponent(url.pathname).replace(/^\/+|\/+$/g, "");
   if (prefix) given.WORKSPACE_S3_PREFIX = prefix;
   if (url.username || url.password) {
-    if (!url.username || !url.password) throw new WorkspaceError("invalid_input", "The object store's key pair is s3://key:secret@bucket: give both, or neither.");
+    if (!url.username || !url.password)
+      throw new WorkspaceError(
+        "invalid_input",
+        "The object store's key pair is s3://key:secret@bucket: give both, or neither.",
+      );
     given.WORKSPACE_S3_ACCESS_KEY_ID = decodeURIComponent(url.username);
     given.WORKSPACE_S3_SECRET_ACCESS_KEY = decodeURIComponent(url.password);
   }
@@ -82,7 +103,11 @@ export function objectsEnvironment(text: string): Record<string, string> {
  * has already: a machine on PostgreSQL keeps its database, one whose files are in an object store keeps it.
  */
 export function targetEnvironment(config: Config, target: EnableTarget): Record<string, string> {
-  if (config.node) throw new WorkspaceError("conflict", `This machine is in cluster ${config.node.cluster} already: make tokens for the next machines in Admin › Cluster.`);
+  if (config.node)
+    throw new WorkspaceError(
+      "conflict",
+      `This machine is in cluster ${config.node.cluster} already: make tokens for the next machines in Admin › Cluster.`,
+    );
   const given: Record<string, string> = {};
   if (target.database?.trim()) {
     const url = URL.parse(target.database.trim());
@@ -90,28 +115,56 @@ export function targetEnvironment(config: Config, target: EnableTarget): Record<
       throw new WorkspaceError("invalid_input", "Name the database as postgres://user:password@host:5432/name.");
     }
     if (config.database === "postgres" && config.databaseUrl !== target.database.trim()) {
-      throw new WorkspaceError("invalid_input", "This installation is on PostgreSQL already, and keeps its database: leave the database out. To move it to another PostgreSQL, use PostgreSQL's own tools first.");
+      throw new WorkspaceError(
+        "invalid_input",
+        "This installation is on PostgreSQL already, and keeps its database: leave the database out. To move it to another PostgreSQL, use PostgreSQL's own tools first.",
+      );
     }
-    if (config.database !== "postgres") Object.assign(given, { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: target.database.trim() });
+    if (config.database !== "postgres")
+      Object.assign(given, { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: target.database.trim() });
   } else if (config.database !== "postgres") {
-    throw new WorkspaceError("invalid_input", "A cluster keeps its data in PostgreSQL: name the empty database to move into, postgres://user:password@host:5432/name.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "A cluster keeps its data in PostgreSQL: name the empty database to move into, postgres://user:password@host:5432/name.",
+    );
   }
   if (target.objects?.trim()) {
-    if (config.storage.kind === "s3") throw new WorkspaceError("invalid_input", "This installation keeps its files in an object store already, and keeps it: leave the object store out.");
+    if (config.storage.kind === "s3")
+      throw new WorkspaceError(
+        "invalid_input",
+        "This installation keeps its files in an object store already, and keeps it: leave the object store out.",
+      );
     Object.assign(given, objectsEnvironment(target.objects));
   } else if (config.storage.kind !== "s3") {
-    throw new WorkspaceError("invalid_input", "A cluster keeps its files in an S3-compatible object store: name it, s3://bucket[/prefix].");
+    throw new WorkspaceError(
+      "invalid_input",
+      "A cluster keeps its files in an S3-compatible object store: name it, s3://bucket[/prefix].",
+    );
   }
   if (target.bus?.trim()) {
     let bus;
-    try { bus = busOf(target.bus); } catch (error) { throw new WorkspaceError("invalid_input", error instanceof Error ? error.message : String(error)); }
-    if (bus.kind !== "redis") throw new WorkspaceError("invalid_input", "A cluster requires a shared Redis bus. Supply a URL such as redis://host:6379.");
+    try {
+      bus = busOf(target.bus);
+    } catch (error) {
+      throw new WorkspaceError("invalid_input", error instanceof Error ? error.message : String(error));
+    }
+    if (bus.kind !== "redis")
+      throw new WorkspaceError(
+        "invalid_input",
+        "A cluster requires a shared Redis bus. Supply a URL such as redis://host:6379.",
+      );
     if (config.bus.kind !== "redis") given.WORKSPACE_BUS = target.bus.trim();
     else if (bus.urls.join(",") !== config.bus.urls.join(",")) {
-      throw new WorkspaceError("invalid_input", "This installation already uses a Redis bus. Leave the bus out or supply the same endpoints.");
+      throw new WorkspaceError(
+        "invalid_input",
+        "This installation already uses a Redis bus. Leave the bus out or supply the same endpoints.",
+      );
     }
   } else if (config.bus.kind !== "redis") {
-    throw new WorkspaceError("invalid_input", "A cluster requires a shared Redis bus (decision 0017). Supply a URL such as redis://host:6379.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "A cluster requires a shared Redis bus (decision 0017). Supply a URL such as redis://host:6379.",
+    );
   }
   return given;
 }
@@ -120,7 +173,7 @@ export function targetEnvironment(config: Config, target: EnableTarget): Record<
 const targetConfig = (config: Config, environment: Record<string, string>) =>
   readConfig({ ...environment, ...config.variables, WORKSPACE_DATA: config.data });
 
-const reason = (error: unknown) => error instanceof Error ? error.message : String(error);
+const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** The cluster this installation is, as its SQLite database keeps it: what a database moved before is recognized by. */
 function clusterHere(data: string) {
@@ -128,7 +181,8 @@ function clusterHere(data: string) {
   if (!existsSync(file)) return undefined;
   const database = new DatabaseSync(file, { readOnly: true });
   try {
-    if (!database.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'cluster'").get()) return undefined;
+    if (!database.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'cluster'").get())
+      return undefined;
     return (database.prepare("SELECT id FROM cluster LIMIT 1").get() as { id: string } | undefined)?.id;
   } finally {
     database.close();
@@ -139,10 +193,18 @@ function clusterHere(data: string) {
 export async function checkTarget(config: Config, environment: Record<string, string>): Promise<EnableCheck[]> {
   const checks: EnableCheck[] = [];
   // The environment wins over the node file: a store it names itself would hide the cluster's on the next start.
-  const hidden = Object.keys(environment).filter((name) => config.variables[name] !== undefined && config.variables[name] !== environment[name]);
-  checks.push(hidden.length
-    ? { store: "settings", ok: false, detail: `This machine's environment sets ${hidden.join(", ")} itself, which would win over the cluster's stores on the next start. Remove ${hidden.length === 1 ? "it" : "them"} from the service's environment first.` }
-    : { store: "settings", ok: true, detail: "Nothing in this machine's environment hides the cluster's stores." });
+  const hidden = Object.keys(environment).filter(
+    (name) => config.variables[name] !== undefined && config.variables[name] !== environment[name],
+  );
+  checks.push(
+    hidden.length
+      ? {
+          store: "settings",
+          ok: false,
+          detail: `This machine's environment sets ${hidden.join(", ")} itself, which would win over the cluster's stores on the next start. Remove ${hidden.length === 1 ? "it" : "them"} from the service's environment first.`,
+        }
+      : { store: "settings", ok: true, detail: "Nothing in this machine's environment hides the cluster's stores." },
+  );
   let target: Config | undefined;
   try {
     target = targetConfig(config, environment);
@@ -161,11 +223,18 @@ export async function checkTarget(config: Config, environment: Record<string, st
         checks.push({ store: "database", ok: true, detail: "PostgreSQL answers and keeps the existing workspace." });
       } else {
         const holds = await databaseHolds(target.databaseUrl, clusterHere(config.data));
-        checks.push(holds === "empty"
-          ? { store: "database", ok: true, detail: "PostgreSQL answers and is empty." }
-          : { store: "database", ok: false, detail: holds === "ours"
-            ? "A previous copy of this installation may be out of date. Keep it for recovery and move into an empty database."
-            : "The PostgreSQL database holds another workspace's data. Move into an empty database." });
+        checks.push(
+          holds === "empty"
+            ? { store: "database", ok: true, detail: "PostgreSQL answers and is empty." }
+            : {
+                store: "database",
+                ok: false,
+                detail:
+                  holds === "ours"
+                    ? "A previous copy of this installation may be out of date. Keep it for recovery and move into an empty database."
+                    : "The PostgreSQL database holds another workspace's data. Move into an empty database.",
+              },
+        );
       }
     } catch (error) {
       checks.push({ store: "database", ok: false, detail: `PostgreSQL preflight failed: ${reason(error)}` });
@@ -175,7 +244,14 @@ export async function checkTarget(config: Config, environment: Record<string, st
     const opened = openBlobStores(target.storage, config.data);
     try {
       await opened.stores.ping();
-      checks.push({ store: "objects", ok: true, detail: config.storage.kind === "s3" ? "This installation's files are in the object store already." : `The object store answers: ${opened.stores.where}.` });
+      checks.push({
+        store: "objects",
+        ok: true,
+        detail:
+          config.storage.kind === "s3"
+            ? "This installation's files are in the object store already."
+            : `The object store answers: ${opened.stores.where}.`,
+      });
     } catch (error) {
       checks.push({ store: "objects", ok: false, detail: `The object store did not answer: ${reason(error)}` });
     } finally {
@@ -196,13 +272,24 @@ export async function checkTarget(config: Config, environment: Record<string, st
     }
   }
   if (config.database !== "postgres") {
-    checks.push({ store: "documents", ok: true, detail: "Nothing kept on this machine stands in the way of the move." });
+    checks.push({
+      store: "documents",
+      ok: true,
+      detail: "Nothing kept on this machine stands in the way of the move.",
+    });
   }
   return checks;
 }
 
-const refusal = (checks: EnableCheck[]) => new WorkspaceError("precondition_failed",
-  `This installation cannot become a cluster's first machine yet: ${checks.filter((check) => !check.ok).map((check) => check.detail).join(" ")}`, { detail: { checks } });
+const refusal = (checks: EnableCheck[]) =>
+  new WorkspaceError(
+    "precondition_failed",
+    `This installation cannot become a cluster's first machine yet: ${checks
+      .filter((check) => !check.ok)
+      .map((check) => check.detail)
+      .join(" ")}`,
+    { detail: { checks } },
+  );
 
 export interface EnableOptions {
   version: string;
@@ -214,13 +301,25 @@ export interface EnableOptions {
 }
 
 /** The move itself, with the server stopped. Answers what was moved and who this machine is now. */
-export async function enableCluster(config: Config, target: EnableTarget, options: EnableOptions): Promise<EnableReport> {
+export async function enableCluster(
+  config: Config,
+  target: EnableTarget,
+  options: EnableOptions,
+): Promise<EnableReport> {
   const log = options.log ?? (() => undefined);
   const environment = targetEnvironment(config, target);
   const url = target.url?.trim() || workspacePage(config);
-  if (!url) throw new WorkspaceError("invalid_input", "Name the address people open the workspace at, which the next machines join through: --url https://work.example.com, or WORKSPACE_URL.");
+  if (!url)
+    throw new WorkspaceError(
+      "invalid_input",
+      "Name the address people open the workspace at, which the next machines join through: --url https://work.example.com, or WORKSPACE_URL.",
+    );
   const address = target.address?.trim() || `${hostname()}:${CONTROL_PORT}`;
-  if (!/^[^\s/]+:\d{1,5}$/.test(address)) throw new WorkspaceError("invalid_input", `The address is host:port, where the other machines reach this one, not ${address}.`);
+  if (!/^[^\s/]+:\d{1,5}$/.test(address))
+    throw new WorkspaceError(
+      "invalid_input",
+      `The address is host:port, where the other machines reach this one, not ${address}.`,
+    );
   const name = target.name?.trim() || hostname();
   const checks = await checkTarget(config, environment);
   if (checks.some((check) => !check.ok)) throw refusal(checks);
@@ -244,15 +343,25 @@ export async function enableCluster(config: Config, target: EnableTarget, option
   // A matching cluster id says nothing about edits since the last copy. Recheck emptiness under the move's locks.
   if (config.database !== "postgres" && settings.databaseUrl) {
     const holds = await databaseHolds(settings.databaseUrl, clusterHere(config.data));
-    if (holds !== "empty") throw new WorkspaceError("precondition_failed", holds === "ours"
-      ? "The PostgreSQL database now holds a previous copy. Move into an empty database."
-      : "The PostgreSQL database now holds another workspace. The source installation was kept.");
+    if (holds !== "empty")
+      throw new WorkspaceError(
+        "precondition_failed",
+        holds === "ours"
+          ? "The PostgreSQL database now holds a previous copy. Move into an empty database."
+          : "The PostgreSQL database now holds another workspace. The source installation was kept.",
+      );
     const destination = openBlobStores(settings.storage, config.data);
     try {
-      const report = await moveToPostgres({ directory: config.data, url: settings.databaseUrl, objects: destination.objects });
+      const report = await moveToPostgres({
+        directory: config.data,
+        url: settings.databaseUrl,
+        objects: destination.objects,
+      });
       moved.rows = report.tables.reduce((sum, table) => sum + table.rows, 0);
       log(`Data: ${moved.rows} rows in ${report.tables.length} tables in PostgreSQL.`);
-    } finally { await destination.stores.close(); }
+    } finally {
+      await destination.stores.close();
+    }
   }
 
   // This machine, the roster's first, on the stores it moved to; its settings in the node file, last.
@@ -263,24 +372,67 @@ export async function enableCluster(config: Config, target: EnableTarget, option
     const events = createEvents({ outbox: database.work.outbox, tasks });
     events.declare("workspace", clusterEvents);
     const cluster = createClusterService({
-      repository: database.cluster, audit: database.work.audit, events, sealer: sealer(key), version: options.version, features: options.features,
-      stores: { database: settings.database, objects: settings.storage.kind, bus: settings.bus.kind }, handOver: handOver(settings, key),
+      repository: database.cluster,
+      audit: database.work.audit,
+      events,
+      sealer: sealer(key),
+      version: options.version,
+      features: options.features,
+      stores: { database: settings.database, objects: settings.storage.kind, bus: settings.bus.kind },
+      handOver: handOver(settings, key),
     });
     const keys = makeNodeKeys();
-    const first = await cluster.registerFirst({ name, roles: ["api", "collab", "worker"], address, publicKey: keys.publicKey }, options.actor, async first => {
-      const context: ExecutionContext = { workspace: "default", actor: options.actor, scopes: ["read", "write", "admin"], channel: options.channel, requestId: randomUUID() };
-      await database.work.audit.add({
-        id: randomUUID(), workspace: "default", at: await database.cluster.now(), actor: options.actor, channel: options.channel, capability: clusterCapabilities.enable.id,
-        outcome: "done", requestId: context.requestId, operation: { service: "workspace", cluster: { node: first.node.id, name } },
-      });
-      await events.publish(context, "workspace.cluster.enabled", { id: first.cluster.id, node: first.node.id, name }, { subject: first.cluster.id });
-      writeNodeFile(config.data, {
-        cluster: first.cluster.id, node: first.node.id, name, roles: first.node.roles, address, certificate: first.node.certificate, privateKey: keys.privateKey,
-        authority: first.authority, control: [], url, environment, locations: storeLocations(settings), joinedAt: new Date().toISOString(),
-      });
-    });
+    const first = await cluster.registerFirst(
+      { name, roles: ["api", "collab", "worker"], address, publicKey: keys.publicKey },
+      options.actor,
+      async (first) => {
+        const context: ExecutionContext = {
+          workspace: "default",
+          actor: options.actor,
+          scopes: ["read", "write", "admin"],
+          channel: options.channel,
+          requestId: randomUUID(),
+        };
+        await database.work.audit.add({
+          id: randomUUID(),
+          workspace: "default",
+          at: await database.cluster.now(),
+          actor: options.actor,
+          channel: options.channel,
+          capability: clusterCapabilities.enable.id,
+          outcome: "done",
+          requestId: context.requestId,
+          operation: { service: "workspace", cluster: { node: first.node.id, name } },
+        });
+        await events.publish(
+          context,
+          "workspace.cluster.enabled",
+          { id: first.cluster.id, node: first.node.id, name },
+          { subject: first.cluster.id },
+        );
+        writeNodeFile(config.data, {
+          cluster: first.cluster.id,
+          node: first.node.id,
+          name,
+          roles: first.node.roles,
+          address,
+          certificate: first.node.certificate,
+          privateKey: keys.privateKey,
+          authority: first.authority,
+          control: [],
+          url,
+          environment,
+          locations: storeLocations(settings),
+          joinedAt: new Date().toISOString(),
+        });
+      },
+    );
     return {
-      state: "enabled", checks, cluster: first.cluster.id, node: first.node.id, moved,
+      state: "enabled",
+      checks,
+      cluster: first.cluster.id,
+      node: first.node.id,
+      moved,
       next: `This machine is ${name}, the first of cluster ${first.cluster.id}. Start it with ows start; make tokens for the next machines in ${new URL("/#/admin/p/console.cluster", url)} or with ows token create.`,
     };
   } finally {
@@ -293,7 +445,11 @@ export function schedule(config: Config, keys: Sealer, target: EnableTarget, act
   const path = pendingPath(config.data);
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   rmSync(failedPath(config.data), { force: true });
-  writeFileSync(path, `${JSON.stringify({ sealed: keys.seal(JSON.stringify(target)), actor: { id: actor.id, name: actor.name, kind: actor.kind }, at: new Date().toISOString() })}\n`, { mode: 0o600 });
+  writeFileSync(
+    path,
+    `${JSON.stringify({ sealed: keys.seal(JSON.stringify(target)), actor: { id: actor.id, name: actor.name, kind: actor.kind }, at: new Date().toISOString() })}\n`,
+    { mode: 0o600 },
+  );
 }
 
 /**
@@ -301,19 +457,28 @@ export function schedule(config: Config, keys: Sealer, target: EnableTarget, act
  * so that the settings are read again. A move that fails leaves the machine as it was, says why in the log, and keeps
  * the reason, without the request's secrets, beside the node file.
  */
-export async function enablePending(config: Config, options: Omit<EnableOptions, "actor" | "channel">): Promise<boolean> {
+export async function enablePending(
+  config: Config,
+  options: Omit<EnableOptions, "actor" | "channel">,
+): Promise<boolean> {
   const path = pendingPath(config.data);
   if (!existsSync(path)) return false;
   const kept = JSON.parse(readFileSync(path, "utf8")) as { sealed: string; actor: Actor };
   try {
-    const target = JSON.parse(sealer(() => secretKey(config.secretKey, join(config.data, "secret.key"))).open(kept.sealed)) as EnableTarget;
+    const target = JSON.parse(
+      sealer(() => secretKey(config.secretKey, join(config.data, "secret.key"))).open(kept.sealed),
+    ) as EnableTarget;
     const report = await enableCluster(config, target, { ...options, actor: kept.actor, channel: "http" });
     rmSync(path, { force: true });
     options.log?.(report.next);
     return true;
   } catch (error) {
     renameSync(path, failedPath(config.data));
-    writeFileSync(failedPath(config.data), `${JSON.stringify({ at: new Date().toISOString(), reason: reason(error) })}\n`, { mode: 0o600 });
+    writeFileSync(
+      failedPath(config.data),
+      `${JSON.stringify({ at: new Date().toISOString(), reason: reason(error) })}\n`,
+      { mode: 0o600 },
+    );
     options.log?.(`This machine did not become a cluster's first machine, and runs alone as before: ${reason(error)}`);
     return false;
   }
@@ -322,18 +487,26 @@ export async function enablePending(config: Config, options: Omit<EnableOptions,
 /** `workspace.cluster.enable` on the running server: checks, and keeps the request for the next start. */
 export function enableCapability(config: Config, keys: Sealer, events: () => Events | undefined): Capability {
   async function run(input: EnableTarget & { check?: boolean }, context: ExecutionContext): Promise<EnableReport> {
-    if (!context.scopes.includes("admin")) throw new WorkspaceError("forbidden", "Only the deployment's administrators make this installation a cluster.");
+    if (!context.scopes.includes("admin"))
+      throw new WorkspaceError("forbidden", "Only the deployment's administrators make this installation a cluster.");
     const environment = targetEnvironment(config, input);
     const checks = await checkTarget(config, environment);
     if (input.check) {
-      return { state: "checked", checks, next: checks.every((check) => check.ok) ? "Every store answers: ask again without check, then restart the server." : "Put right what the checks say, then check again." };
+      return {
+        state: "checked",
+        checks,
+        next: checks.every((check) => check.ok)
+          ? "Every store answers: ask again without check, then restart the server."
+          : "Put right what the checks say, then check again.",
+      };
     }
     if (checks.some((check) => !check.ok)) throw refusal(checks);
     schedule(config, keys, input, context.actor);
     const stores = ["database", "objects", "bus"].filter((store) => checks.some((check) => check.store === store));
     await events()?.publish(context, "workspace.cluster.enable.scheduled", { stores });
     return {
-      state: "scheduled", checks,
+      state: "scheduled",
+      checks,
       next: "Restart the workspace server, for example with the service manager: as it starts, it moves its data, files and settings to these stores and becomes the cluster's first machine. Nothing moves while it runs.",
     };
   }

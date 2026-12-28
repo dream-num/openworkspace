@@ -102,10 +102,7 @@ const ALL_19_ANCHORS: readonly PassageAnchor[] = [
 test("PassageAnchor defines all 19 kinds and 7 text-bearing kinds matching both JSON Schema and runtime validator (E.8)", () => {
   assert.equal(PASSAGE_ANCHOR_KINDS.length, 19);
   assert.equal(TEXT_BEARING_ANCHOR_KINDS.length, 7);
-  assert.deepEqual(
-    [...ALL_19_ANCHORS.map((a) => a.kind)].sort(),
-    [...PASSAGE_ANCHOR_KINDS].sort(),
-  );
+  assert.deepEqual([...ALL_19_ANCHORS.map((a) => a.kind)].sort(), [...PASSAGE_ANCHOR_KINDS].sort());
 
   for (const anchor of ALL_19_ANCHORS) {
     assert.equal(validateAnchor(anchor), true, `JSON Schema rejected ${anchor.kind}`);
@@ -227,11 +224,18 @@ test("toWebAnnotationTarget maps all 19 PassageAnchor kinds with E.10 compliance
   assert.equal(toWebAnnotationTarget(uri, { kind: "source", href: "#/sites/policy-1" }), uri);
   const pinnedFile = toWebAnnotationTarget(uri, { kind: "file" }, "rev-1") as WebAnnotationSpecificResource;
   assert.equal(pinnedFile.selector, undefined);
-  const pinnedSource = toWebAnnotationTarget(uri, { kind: "source", href: "#/sites/policy-1" }, "rev-1") as WebAnnotationSpecificResource;
+  const pinnedSource = toWebAnnotationTarget(
+    uri,
+    { kind: "source", href: "#/sites/policy-1" },
+    "rev-1",
+  ) as WebAnnotationSpecificResource;
   assert.equal(pinnedSource.selector, undefined);
 
   // RFC 8118 for PDF pages.
-  const pdfTarget = toWebAnnotationTarget("urn:ow:file:pdf-1", { kind: "page", page: 7 }) as WebAnnotationSpecificResource;
+  const pdfTarget = toWebAnnotationTarget("urn:ow:file:pdf-1", {
+    kind: "page",
+    page: 7,
+  }) as WebAnnotationSpecificResource;
   assert.deepEqual(pdfTarget.selector, {
     type: "FragmentSelector",
     value: "page=7",
@@ -341,7 +345,10 @@ test("resolvePinnedAnchor enforces rights-first canRead, exact/moved/changed_rea
   let inspectCalled = false;
   const denied = await resolvePinnedAnchor(pinned, {
     canRead: () => false,
-    isDeleted: () => { isDeletedCalled = true; return false; },
+    isDeleted: () => {
+      isDeletedCalled = true;
+      return false;
+    },
     async inspect() {
       inspectCalled = true;
       return {
@@ -362,7 +369,9 @@ test("resolvePinnedAnchor enforces rights-first canRead, exact/moved/changed_rea
 
   // Anti-oracle: `inspection.readable === false` beats `exists: false` and blocks `isDeleted` when `canRead` is omitted.
   const unreadableEvenIfMissing = await resolvePinnedAnchor(pinned, {
-    async inspect() { return { exists: false, readable: false }; },
+    async inspect() {
+      return { exists: false, readable: false };
+    },
   });
   assert.equal(unreadableEvenIfMissing.status, "unavailable");
   assert.equal(unreadableEvenIfMissing.reason, "unreadable");
@@ -372,8 +381,13 @@ test("resolvePinnedAnchor enforces rights-first canRead, exact/moved/changed_rea
   const unauthWithoutCanRead = await resolvePinnedAnchor(
     { resource: sampleResource, anchor: { kind: "file" } },
     {
-      isDeleted: () => { unauthIsDeletedCalled = true; return true; },
-      async inspect() { return { exists: false, readable: false }; },
+      isDeleted: () => {
+        unauthIsDeletedCalled = true;
+        return true;
+      },
+      async inspect() {
+        return { exists: false, readable: false };
+      },
     },
   );
   assert.equal(unauthWithoutCanRead.status, "unavailable");
@@ -505,7 +519,9 @@ test("resolvePinnedAnchor enforces rights-first canRead, exact/moved/changed_rea
     { resource: sampleResource, anchor: { kind: "paragraph", start: 0, quote: { exact: "missing" } } },
     {
       canRead: () => true,
-      async inspect() { return { exists: true, readable: true, structuralMatch: false, currentText: "other text" }; },
+      async inspect() {
+        return { exists: true, readable: true, structuralMatch: false, currentText: "other text" };
+      },
     },
   );
   assert.equal(notFound.status, "unavailable");
@@ -529,23 +545,29 @@ test("LEGACY_CITATION_SHAPES lists 10 unique unmigrated shapes and every path re
   assert.equal(LEGACY_CITATION_SHAPES.length, 10);
   assert.equal(new Set(LEGACY_CITATION_SHAPES.map((entry) => entry.name)).size, 10);
   assert.equal(new Set(LEGACY_CITATION_SHAPES.map((entry) => `${entry.path}:${entry.name}`)).size, 10);
-  assert.deepEqual(LEGACY_CITATION_SHAPES.map((entry) => entry.name), expectedNames);
+  assert.deepEqual(
+    LEGACY_CITATION_SHAPES.map((entry) => entry.name),
+    expectedNames,
+  );
 
   const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
   for (const entry of LEGACY_CITATION_SHAPES) {
     const abs = resolve(repoRoot, entry.path);
     assert.equal(existsSync(abs), true, `missing file ${entry.path} for ${entry.name}`);
     const content = readFileSync(abs, "utf8");
-    assert.match(content, new RegExp(`export\\s+(?:interface|type)\\s+${entry.name}\\b`), `${entry.name} not exported by ${entry.path}`);
+    assert.match(
+      content,
+      new RegExp(`export\\s+(?:interface|type)\\s+${entry.name}\\b`),
+      `${entry.name} not exported by ${entry.path}`,
+    );
   }
 });
 
 test("findQuoteInText disambiguates repeated quotes via prefix/suffix context and handles partial edits (E.8)", () => {
   // Unique occurrence returns exact start/end offsets.
-  const single = findQuoteInText(
-    "Manager note: 85% is fine, this order only, with a full year paid in advance.",
-    { exact: "85% is fine, this order only, with a full year paid in advance" },
-  );
+  const single = findQuoteInText("Manager note: 85% is fine, this order only, with a full year paid in advance.", {
+    exact: "85% is fine, this order only, with a full year paid in advance",
+  });
   assert.ok(single);
   assert.equal(single.start, "Manager note: ".length);
   assert.equal(single.end, single.start + "85% is fine, this order only, with a full year paid in advance".length);
@@ -584,10 +606,13 @@ test("findQuoteInText disambiguates repeated quotes via prefix/suffix context an
   assert.equal(findQuoteInText(multi, undefined), undefined);
 
   // anchorQuoteOf extracts normalized quote for text-bearing anchors only.
-  assert.deepEqual(anchorQuoteOf({ kind: "cell", sheetId: "s", row: 0, column: 0, quote: { exact: "85%", prefix: "x".repeat(40) } }), {
-    exact: "85%",
-    prefix: "x".repeat(32),
-  });
+  assert.deepEqual(
+    anchorQuoteOf({ kind: "cell", sheetId: "s", row: 0, column: 0, quote: { exact: "85%", prefix: "x".repeat(40) } }),
+    {
+      exact: "85%",
+      prefix: "x".repeat(32),
+    },
+  );
   assert.equal(anchorQuoteOf({ kind: "file" }), undefined);
   assert.equal(anchorQuoteOf({ kind: "chart", sheetId: "s", chartId: "c1" }), undefined);
 });
@@ -638,7 +663,14 @@ test("findQuoteInText handles CRLF/CR context, Unicode code-point comparison, an
 test("passageAnchorHref produces canonical deep links for mailPart, transcriptSegment, calendarEvent, task, and quoted Office files", () => {
   const mailHref = passageAnchorHref(
     { workspace: "default", type: "mail.message", id: '["alice@test","msg-1"]' },
-    { kind: "mailPart", mailboxId: "alice@test", messageId: "msg-1", mimePart: "text/plain", startOffset: 12, quote: { exact: "85% approved", prefix: "Note: ", suffix: " today" } },
+    {
+      kind: "mailPart",
+      mailboxId: "alice@test",
+      messageId: "msg-1",
+      mimePart: "text/plain",
+      startOffset: 12,
+      quote: { exact: "85% approved", prefix: "Note: ", suffix: " today" },
+    },
     { revision: "rev-mail" },
   );
   assert.equal(
@@ -648,7 +680,15 @@ test("passageAnchorHref produces canonical deep links for mailPart, transcriptSe
 
   const txHref = passageAnchorHref(
     { workspace: "default", type: "transcription.transcript", id: "tx-1" },
-    { kind: "transcriptSegment", callId: "call-1", transcriptRevision: "2", segmentId: "mic-1:0", startMs: 1010, endMs: 1080, quote: { exact: "Revised résumé." } },
+    {
+      kind: "transcriptSegment",
+      callId: "call-1",
+      transcriptRevision: "2",
+      segmentId: "mic-1:0",
+      startMs: 1010,
+      endMs: 1080,
+      quote: { exact: "Revised résumé." },
+    },
     { passageId: "p-tx" },
   );
   assert.equal(

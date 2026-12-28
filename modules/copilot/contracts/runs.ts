@@ -47,7 +47,11 @@ export function setupContext(provider?: string) {
 }
 
 /** A suggestion made in the introduction. Only the person may apply it, at the version the agent read. */
-export interface IdentityProposal { name: string; persona: AgentPersona; expectedVersion: number }
+export interface IdentityProposal {
+  name: string;
+  persona: AgentPersona;
+  expectedVersion: number;
+}
 /** The organization feature whose confirmed model handles interactive conversations. */
 export const COPILOT_FEATURE = "copilot.assistant";
 
@@ -81,9 +85,22 @@ export const endedStates: readonly RunState[] = ["done", "failed", "cancelled"];
  * The resource a run works on and the revision it read. It stays the run's while the person moves to another page
  * (COP-05, SAT-02); before a call changes it, its revision is compared again.
  */
-export interface RunTarget { resource: ResourceRef; name?: string; revision?: number }
+export interface RunTarget {
+  resource: ResourceRef;
+  name?: string;
+  revision?: number;
+}
 
-export const stepOutcomes = ["running", "waiting", "done", "failed", "refused", "declined", "conflict", "proposed"] as const;
+export const stepOutcomes = [
+  "running",
+  "waiting",
+  "done",
+  "failed",
+  "refused",
+  "declined",
+  "conflict",
+  "proposed",
+] as const;
 /** How a tool call ended: `refused` by the gate, `declined` by the person, `conflict` when the target moved on, `proposed` to the person by a run of the agent on its own (WA2). */
 export type StepOutcome = (typeof stepOutcomes)[number];
 
@@ -126,7 +143,12 @@ export { COPILOT_VOICE_USE } from "@open-workspace/core/voice";
  * `id` is the request's, decided on its page (`link`) or by `workspace.request.decide`, by the person signed in.
  */
 export interface RunAsk {
-  id: string; call: string; capability: string; effect: CapabilityDefinition["effect"]; question: string; link?: string;
+  id: string;
+  call: string;
+  capability: string;
+  effect: CapabilityDefinition["effect"];
+  question: string;
+  link?: string;
   /** What the call would be made with, so that its person sees what they allow: whom a file is shared with, what is sent. */
   input?: unknown;
 }
@@ -156,7 +178,14 @@ export interface RunView extends Partial<Delivery> {
   /** A private Flow draft saved in this turn, opened in its permission-checked editor. */
   flowDraft?: string;
   /** Navigation only. Only a fresh read of the owner's run can resolve the destination. */
-  adminReview?: { action: string; expiresAt: number; page?: string; focus?: "office" | "files" | "ai"; revision?: string; forward?: { preview: string; ref: string; request?: string } };
+  adminReview?: {
+    action: string;
+    expiresAt: number;
+    page?: string;
+    focus?: "office" | "files" | "ai";
+    revision?: string;
+    forward?: { preview: string; ref: string; request?: string };
+  };
   /** The answer as far as it is written. */
   answer: string;
   target?: RunTarget;
@@ -191,60 +220,154 @@ export interface RunView extends Partial<Delivery> {
   time?: RunTime;
 }
 
-export interface SessionSummary { id: string; title: string; createdAt: number; updatedAt: number; runs: number }
-export interface SessionView extends SessionSummary { turns: RunView[] }
+export interface SessionSummary {
+  id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  runs: number;
+}
+export interface SessionView extends SessionSummary {
+  turns: RunView[];
+}
 
 type RunEventOf<Type extends string, Data> = { type: Type; seq: number; run: string; at: number } & Data;
 /** What a run says while it works, in order, each with its number in the run. */
 export type RunEvent =
-  | RunEventOf<"run.started", { session: string; prompt: string; input?: "voice"; target?: RunTarget; skills?: UsedSkill[]; attachments?: RunAttachment[] }>
+  | RunEventOf<
+      "run.started",
+      {
+        session: string;
+        prompt: string;
+        input?: "voice";
+        target?: RunTarget;
+        skills?: UsedSkill[];
+        attachments?: RunAttachment[];
+      }
+    >
   | RunEventOf<"text.delta", { message: string; delta: string }>
   | RunEventOf<"text.done", { message: string; text: string }>
-  | RunEventOf<"tool.started", { call: string; capability: string; title: string; effect: RunStep["effect"]; input: unknown; target: boolean }>
-  | RunEventOf<"tool.ended", { call: string; outcome: StepOutcome; issue?: StepIssue; retried?: boolean; corrects?: string; reason?: string; summary?: string; outputFile?: string; outputWorktree?: string }>
+  | RunEventOf<
+      "tool.started",
+      { call: string; capability: string; title: string; effect: RunStep["effect"]; input: unknown; target: boolean }
+    >
+  | RunEventOf<
+      "tool.ended",
+      {
+        call: string;
+        outcome: StepOutcome;
+        issue?: StepIssue;
+        retried?: boolean;
+        corrects?: string;
+        reason?: string;
+        summary?: string;
+        outputFile?: string;
+        outputWorktree?: string;
+      }
+    >
   | RunEventOf<"ask", { ask: RunAsk }>
   | RunEventOf<"answered", { ask: string; allowed: boolean }>
   | RunEventOf<"steered", { text: string; input?: "voice" }>
   | RunEventOf<"state", { state: RunState }>
-  | RunEventOf<"feedback.submitted", { feedbackId: string; outputId: string; verdict: "good" | "bad" | "problem"; reasons?: string[]; channel?: string }>
-  | RunEventOf<"run.finished", { modelCalls?: number; searchSources?: true; state: "done" | "failed" | "cancelled"; error?: string; adminReview?: RunView["adminReview"]; flowDraft?: string; identityProposal?: IdentityProposal; slideParagraphs?: string[][] }>;
+  | RunEventOf<
+      "feedback.submitted",
+      {
+        feedbackId: string;
+        outputId: string;
+        verdict: "good" | "bad" | "problem";
+        reasons?: string[];
+        channel?: string;
+      }
+    >
+  | RunEventOf<
+      "run.finished",
+      {
+        modelCalls?: number;
+        searchSources?: true;
+        state: "done" | "failed" | "cancelled";
+        error?: string;
+        adminReview?: RunView["adminReview"];
+        flowDraft?: string;
+        identityProposal?: IdentityProposal;
+        slideParagraphs?: string[][];
+      }
+    >;
 export type RunEventType = RunEvent["type"];
 
 /**
  * What an agent provider really does (COP-08). Where it lacks something, the client steps down and says so: without
  * `resume`, a run cut off by a restart is ended, not continued.
  */
-export interface AgentSupports { streaming: boolean; tools: boolean; state: boolean; cancel: boolean; resume: boolean }
+export interface AgentSupports {
+  streaming: boolean;
+  tools: boolean;
+  state: boolean;
+  cancel: boolean;
+  resume: boolean;
+}
 
 /** A Mail shortcut restricts the run to the selected conversation and never offers a send action. */
 export const mailActions = ["summarizeConversation", "draftReply"] as const;
-export type MailAction = typeof mailActions[number];
+export type MailAction = (typeof mailActions)[number];
 
 /** Chat shortcuts read only the chosen timeline or thread. A reply stays with its author until they choose to send it. */
-export const chatActions = ["summarizeChat", "summarizeUnreadChat", "summarizeChatWithDocuments", "draftChatReply"] as const;
-export type ChatAction = typeof chatActions[number];
+export const chatActions = [
+  "summarizeChat",
+  "summarizeUnreadChat",
+  "summarizeChatWithDocuments",
+  "draftChatReply",
+] as const;
+export type ChatAction = (typeof chatActions)[number];
 
-const pinnedIdentifiers = ["id", "conversation", "thread", "mailbox", "message", "sheetId", "slideId", "site", "path", "projectId", "decisionId", "decision"];
+const pinnedIdentifiers = [
+  "id",
+  "conversation",
+  "thread",
+  "mailbox",
+  "message",
+  "sheetId",
+  "slideId",
+  "site",
+  "path",
+  "projectId",
+  "decisionId",
+  "decision",
+];
 
 /** A single resource can contain several messages, threads, sheets or slides. */
 export function samePinnedContent(pinned: ContentRef[] = [], current: ContentRef[] = []) {
-  return pinned.length === current.length && pinned.every((ref, index) => {
-    const other = current[index];
-    return ref.capability === other.capability && pinnedIdentifiers.every(key => ref.input[key] === other.input[key]);
-  });
+  return (
+    pinned.length === current.length &&
+    pinned.every((ref, index) => {
+      const other = current[index];
+      return (
+        ref.capability === other.capability && pinnedIdentifiers.every((key) => ref.input[key] === other.input[key])
+      );
+    })
+  );
 }
 
 /** Only keep identifiers for future reads. A selection, a draft or a revision belongs to one visit. */
 export function pinnedContext(context: ResolvedContext, action?: ChatAction) {
   const main = context.resources[0];
-  if (!main || context.resources.length !== 1 || context.refused.length || main.protected || !main.may.read || context.moduleId === "admin") return;
+  if (
+    !main ||
+    context.resources.length !== 1 ||
+    context.refused.length ||
+    main.protected ||
+    !main.may.read ||
+    context.moduleId === "admin"
+  )
+    return;
   // A selected HTML element is addressed by its offset in a specific draft revision.
   if (context.providerId === "sites.part") return;
-  if (context.moduleId === "chat" && !context.contentRefs.some(ref => ref.capability === "chat.message.list")) return;
+  if (context.moduleId === "chat" && !context.contentRefs.some((ref) => ref.capability === "chat.message.list")) return;
   const view = context.viewState;
-  const chatName = context.moduleId === "chat" && view && typeof view === "object" && "conversationName" in view
-    ? view.conversationName : undefined;
-  const name = typeof chatName === "string" && chatName.trim() ? chatName : main.name ?? "";
+  const chatName =
+    context.moduleId === "chat" && view && typeof view === "object" && "conversationName" in view
+      ? view.conversationName
+      : undefined;
+  const name = typeof chatName === "string" && chatName.trim() ? chatName : (main.name ?? "");
   const contentRefs = context.contentRefs.map(({ resource, capability, description, input }) => {
     const ids: Record<string, unknown> = {};
     for (const key of pinnedIdentifiers) {
@@ -261,47 +384,89 @@ export function pinnedContext(context: ResolvedContext, action?: ChatAction) {
 
 /** `bulletSlideText` rewords the selected text box as one short bullet per paragraph, which become bullets when applied (BP19). */
 export const slideActions = ["summarizeSlide", "suggestSlideTitle", "reviseSlideText", "bulletSlideText"] as const;
-export type SlideAction = typeof slideActions[number];
+export type SlideAction = (typeof slideActions)[number];
 
 export const sheetActions = ["summarizeSheet", "explainSelection", "totalRow"] as const;
-export type SheetAction = typeof sheetActions[number];
+export type SheetAction = (typeof sheetActions)[number];
 
 /** A finished proofreadPassage returns the replacement, or an empty answer when the selected text needs no change. */
-export const docActions = ["summarizePassage", "suggestRewrite", "proofreadPassage", "summarizeDriveDocument", "referenceDocuments", "inlineDocumentSummary"] as const;
-export type DocAction = typeof docActions[number];
+export const docActions = [
+  "summarizePassage",
+  "suggestRewrite",
+  "proofreadPassage",
+  "summarizeDriveDocument",
+  "referenceDocuments",
+  "inlineDocumentSummary",
+] as const;
+export type DocAction = (typeof docActions)[number];
 
 /** Page recommendations are restricted by intent, independently of the language of the button. */
 export const starterActions = [
-  "appHelp", "appWorkflow", "whatCanYouDo", "planProject", "priorities", "recentFiles", "openTasks",
-  "todayEvents", "waitingApprovals", "projectOverview", "adminPage", "adminAi", "adminReview", "summarizeFile",
+  "appHelp",
+  "appWorkflow",
+  "whatCanYouDo",
+  "planProject",
+  "priorities",
+  "recentFiles",
+  "openTasks",
+  "todayEvents",
+  "waitingApprovals",
+  "projectOverview",
+  "adminPage",
+  "adminAi",
+  "adminReview",
+  "summarizeFile",
 ] as const;
-export type StarterAction = typeof starterActions[number];
+export type StarterAction = (typeof starterActions)[number];
 
-const surfaceActions = { starterAction: starterActions, slideAction: slideActions, docAction: docActions, chatAction: chatActions, mailAction: mailActions, sheetAction: sheetActions };
+const surfaceActions = {
+  starterAction: starterActions,
+  slideAction: slideActions,
+  docAction: docActions,
+  chatAction: chatActions,
+  mailAction: mailActions,
+  sheetAction: sheetActions,
+};
 export type SurfaceAction = StarterAction | DocAction | ChatAction | MailAction | SheetAction | SlideAction;
 
 export function surfaceAction(key: string) {
   for (const [field, actions] of Object.entries(surfaceActions)) {
-    const action = actions.find(value => value === key);
+    const action = actions.find((value) => value === key);
     if (action) return { field, action };
   }
 }
 
 /** Each Drive selection pairs the actual file kind and grant with exactly one whole-document read. */
 function completeDriveReads(context: ResolvedContext) {
-  if (context.moduleId !== "drive" || context.surfaceId !== "drive:selection" || context.refused.length ||
-      context.resources.length !== context.contentRefs.length) return false;
+  if (
+    context.moduleId !== "drive" ||
+    context.surfaceId !== "drive:selection" ||
+    context.refused.length ||
+    context.resources.length !== context.contentRefs.length
+  )
+    return false;
   const ids = new Set(context.resources.map(({ ref }) => ref.id));
-  return ids.size === context.resources.length && context.resources.every(({ ref, kind }, index) => {
-    const source = context.contentRefs[index];
-    return (kind === "doc" || kind === "smartdoc") && ref.type === "drive.file" && source.capability === "office.doc.read" &&
-      source.resource.workspace === ref.workspace && source.resource.type === ref.type && source.resource.id === ref.id &&
-      source.input.id === ref.id && Object.keys(source.input).length === 1;
-  });
+  return (
+    ids.size === context.resources.length &&
+    context.resources.every(({ ref, kind }, index) => {
+      const source = context.contentRefs[index];
+      return (
+        (kind === "doc" || kind === "smartdoc") &&
+        ref.type === "drive.file" &&
+        source.capability === "office.doc.read" &&
+        source.resource.workspace === ref.workspace &&
+        source.resource.type === ref.type &&
+        source.resource.id === ref.id &&
+        source.input.id === ref.id &&
+        Object.keys(source.input).length === 1
+      );
+    })
+  );
 }
 
 export function driveDocument(context?: ResolvedContext | null) {
-  if (context?.providerId === "drive.document" && context.resources.length === 1 && completeDriveReads(context)) return context.resources[0].ref;
+  if (context?.providerId === "drive.document" && context.resources.length === 1 && completeDriveReads(context))
+    return context.resources[0].ref;
 }
 
 export function hasDriveDocuments(context?: ResolvedContext | null) {
@@ -309,12 +474,24 @@ export function hasDriveDocuments(context?: ResolvedContext | null) {
 }
 
 /** The saved native title currently open in the presentation editor. Only its address is captured. */
-export function slideTitle(context?: { moduleId: string; providerId?: string; selection?: unknown; contentRefs?: ContentRef[] } | null) {
+export function slideTitle(
+  context?: { moduleId: string; providerId?: string; selection?: unknown; contentRefs?: ContentRef[] } | null,
+) {
   if (context?.moduleId !== "office" || context.providerId !== "office.slide") return;
   const slideId = (context.selection as { slide?: unknown } | undefined)?.slide;
-  const source = context.contentRefs?.find(entry => entry.capability === "office.slide.read" && entry.input.titleRevision !== undefined);
-  if (!source || typeof slideId !== "string" || !slideId || source.input.slideId !== slideId ||
-      source.resource.type !== "drive.file" || source.input.id !== source.resource.id || Object.keys(source.input).length !== 3) return;
+  const source = context.contentRefs?.find(
+    (entry) => entry.capability === "office.slide.read" && entry.input.titleRevision !== undefined,
+  );
+  if (
+    !source ||
+    typeof slideId !== "string" ||
+    !slideId ||
+    source.input.slideId !== slideId ||
+    source.resource.type !== "drive.file" ||
+    source.input.id !== source.resource.id ||
+    Object.keys(source.input).length !== 3
+  )
+    return;
   const revision = source.input.titleRevision;
   if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) return;
   return { workspace: source.resource.workspace, id: source.resource.id, slideId, revision };
@@ -328,35 +505,66 @@ export function slideTitle(context?: { moduleId: string; providerId?: string; se
  * Why slides cannot be added to the open presentation now, where it is one (BP19): the person may only read it, their
  * own changes are still being saved, or it is a snapshot that is not on the collaboration service.
  */
-export function presentationBlocked(context?: { moduleId: string; providerId?: string; viewState?: unknown; resources?: readonly unknown[] } | null) {
+export function presentationBlocked(
+  context?: { moduleId: string; providerId?: string; viewState?: unknown; resources?: readonly unknown[] } | null,
+) {
   if (context?.moduleId !== "office" || context.providerId !== "office.slide") return;
-  const state = (context.viewState as { presentation?: { revision?: unknown; unsaved?: unknown; standalone?: unknown } } | undefined)?.presentation;
+  const state = (
+    context.viewState as { presentation?: { revision?: unknown; unsaved?: unknown; standalone?: unknown } } | undefined
+  )?.presentation;
   // The server's resolved context says what the person may do; the page's own description says nothing of it.
-  if ((context.resources?.[0] as { may?: { edit?: boolean } } | undefined)?.may?.edit === false) return "readOnly" as const;
+  if ((context.resources?.[0] as { may?: { edit?: boolean } } | undefined)?.may?.edit === false)
+    return "readOnly" as const;
   if (state?.unsaved) return "unsaved" as const;
   if (!state || state.standalone || typeof state.revision !== "number") return "standalone" as const;
 }
 
-export function openPresentation(context?: { moduleId: string; providerId?: string; viewState?: unknown; selection?: unknown; contentRefs?: ContentRef[] } | null) {
+export function openPresentation(
+  context?: {
+    moduleId: string;
+    providerId?: string;
+    viewState?: unknown;
+    selection?: unknown;
+    contentRefs?: ContentRef[];
+  } | null,
+) {
   if (context?.moduleId !== "office" || context.providerId !== "office.slide") return;
-  const whole = context.contentRefs?.find(entry => entry.capability === "office.slide.read" && Object.keys(entry.input).length === 1 &&
-    entry.resource.type === "drive.file" && entry.input.id === entry.resource.id);
+  const whole = context.contentRefs?.find(
+    (entry) =>
+      entry.capability === "office.slide.read" &&
+      Object.keys(entry.input).length === 1 &&
+      entry.resource.type === "drive.file" &&
+      entry.input.id === entry.resource.id,
+  );
   const revision = (context.viewState as { presentation?: { revision?: unknown } } | undefined)?.presentation?.revision;
   if (!whole || typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) return;
   const slide = (context.selection as { slide?: unknown } | undefined)?.slide;
-  return { workspace: whole.resource.workspace, id: whole.resource.id, revision, ...(typeof slide === "string" && slide && { slide }) };
+  return {
+    workspace: whole.resource.workspace,
+    id: whole.resource.id,
+    revision,
+    ...(typeof slide === "string" && slide && { slide }),
+  };
 }
 
 /**
  * Why a draft cannot be placed into the open document now, where it is a doc or smart doc (BP19, GEN-015): it is
  * protected, the person may only read it, their latest changes are still being saved, or it is a standalone snapshot.
  */
-export function documentBlocked(context?: { moduleId: string; providerId?: string; viewState?: unknown; resources?: readonly unknown[] } | null) {
-  if (context?.moduleId !== "office" || (context.providerId !== "office.doc" && context.providerId !== "office.smartdoc")) return;
+export function documentBlocked(
+  context?: { moduleId: string; providerId?: string; viewState?: unknown; resources?: readonly unknown[] } | null,
+) {
+  if (
+    context?.moduleId !== "office" ||
+    (context.providerId !== "office.doc" && context.providerId !== "office.smartdoc")
+  )
+    return;
   const resource = context.resources?.[0] as { protected?: boolean; may?: { edit?: boolean } } | undefined;
   if (resource?.protected) return "protected" as const;
   if (resource?.may?.edit === false) return "readOnly" as const;
-  const state = (context.viewState as { document?: { revision?: unknown; unsaved?: unknown; standalone?: unknown } } | undefined)?.document;
+  const state = (
+    context.viewState as { document?: { revision?: unknown; unsaved?: unknown; standalone?: unknown } } | undefined
+  )?.document;
   if (state?.unsaved) return "unsaved" as const;
   if (!state || state.standalone || typeof state.revision !== "number") return "standalone" as const;
 }
@@ -365,27 +573,48 @@ export function documentBlocked(context?: { moduleId: string; providerId?: strin
  * The open doc or smart doc at its saved collaboration revision (BP19; GEN-005, GEN-006): what a reviewed draft is
  * inserted into or replaces. A standalone snapshot or an unsaved document offers none.
  */
-export function openDocument(context?: { moduleId: string; providerId?: string; viewState?: unknown; contentRefs?: ContentRef[] } | null) {
-  if (context?.moduleId !== "office" || (context.providerId !== "office.doc" && context.providerId !== "office.smartdoc")) return;
-  const source = context.contentRefs?.find(entry => entry.capability === "office.doc.read" &&
-    entry.resource.type === "drive.file" && entry.input.id === entry.resource.id);
-  const state = (context.viewState as { document?: { revision?: unknown; beforeParagraph?: unknown } } | undefined)?.document;
+export function openDocument(
+  context?: { moduleId: string; providerId?: string; viewState?: unknown; contentRefs?: ContentRef[] } | null,
+) {
+  if (
+    context?.moduleId !== "office" ||
+    (context.providerId !== "office.doc" && context.providerId !== "office.smartdoc")
+  )
+    return;
+  const source = context.contentRefs?.find(
+    (entry) =>
+      entry.capability === "office.doc.read" &&
+      entry.resource.type === "drive.file" &&
+      entry.input.id === entry.resource.id,
+  );
+  const state = (context.viewState as { document?: { revision?: unknown; beforeParagraph?: unknown } } | undefined)
+    ?.document;
   const revision = state?.revision;
   if (!source || typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) return;
-  const beforeParagraph = typeof state?.beforeParagraph === "string" && state.beforeParagraph ? state.beforeParagraph : undefined;
-  return { workspace: source.resource.workspace, id: source.resource.id, revision, ...(beforeParagraph && { beforeParagraph }) };
+  const beforeParagraph =
+    typeof state?.beforeParagraph === "string" && state.beforeParagraph ? state.beforeParagraph : undefined;
+  return {
+    workspace: source.resource.workspace,
+    id: source.resource.id,
+    revision,
+    ...(beforeParagraph && { beforeParagraph }),
+  };
 }
 
 /**
  * Why a Sheets AI action cannot modify the open spreadsheet now (BP28; SAI-004): it is protected, the person may only
  * read it, their latest changes are still being saved, or it is a standalone snapshot.
  */
-export function sheetBlocked(context?: { moduleId: string; providerId?: string; viewState?: unknown; resources?: readonly unknown[] } | null) {
+export function sheetBlocked(
+  context?: { moduleId: string; providerId?: string; viewState?: unknown; resources?: readonly unknown[] } | null,
+) {
   if (context?.moduleId !== "office" || context.providerId !== "office.sheet") return;
   const resource = context.resources?.[0] as { protected?: boolean; may?: { edit?: boolean } } | undefined;
   if (resource?.protected) return "protected" as const;
   if (resource?.may?.edit === false) return "readOnly" as const;
-  const state = (context.viewState as { sheet?: { revision?: unknown; unsaved?: unknown; standalone?: unknown } } | undefined)?.sheet;
+  const state = (
+    context.viewState as { sheet?: { revision?: unknown; unsaved?: unknown; standalone?: unknown } } | undefined
+  )?.sheet;
   if (state?.unsaved) return "unsaved" as const;
   if (!state || state.standalone || typeof state.revision !== "number") return "standalone" as const;
 }
@@ -393,32 +622,81 @@ export function sheetBlocked(context?: { moduleId: string; providerId?: string; 
 /**
  * The open spreadsheet at its saved collaboration revision, with active sheet name and optional selection range (BP28).
  */
-export function openSheet(context?: { moduleId: string; providerId?: string; viewState?: unknown; selection?: unknown; contentRefs?: ContentRef[] } | null) {
+export function openSheet(
+  context?: {
+    moduleId: string;
+    providerId?: string;
+    viewState?: unknown;
+    selection?: unknown;
+    contentRefs?: ContentRef[];
+  } | null,
+) {
   if (context?.moduleId !== "office" || context.providerId !== "office.sheet") return;
-  const source = context.contentRefs?.find(entry => entry.capability === "office.sheet.read" &&
-    entry.resource.type === "drive.file" && entry.input.id === entry.resource.id);
+  const source = context.contentRefs?.find(
+    (entry) =>
+      entry.capability === "office.sheet.read" &&
+      entry.resource.type === "drive.file" &&
+      entry.input.id === entry.resource.id,
+  );
   const view = context.viewState as { activeSheet?: unknown; sheet?: { revision?: unknown } } | undefined;
   const revision = view?.sheet?.revision;
   if (!source || typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) return;
   const selection = context.selection as { sheet?: unknown; range?: unknown } | undefined;
-  const sheet = typeof selection?.sheet === "string" && selection.sheet
-    ? selection.sheet
-    : typeof view?.activeSheet === "string" && view.activeSheet ? view.activeSheet : undefined;
+  const sheet =
+    typeof selection?.sheet === "string" && selection.sheet
+      ? selection.sheet
+      : typeof view?.activeSheet === "string" && view.activeSheet
+        ? view.activeSheet
+        : undefined;
   const range = typeof selection?.range === "string" && selection.range ? selection.range : undefined;
-  return { workspace: source.resource.workspace, id: source.resource.id, revision, ...(sheet && { sheet }), ...(range && { range }) };
+  return {
+    workspace: source.resource.workspace,
+    id: source.resource.id,
+    revision,
+    ...(sheet && { sheet }),
+    ...(range && { range }),
+  };
 }
 
 /** One selected text box and its saved revision. Its words are fetched only after the author requests them. */
-export function slideTextBox(context?: { moduleId: string; providerId?: string; selection?: unknown; contentRefs?: ContentRef[] } | null) {
+export function slideTextBox(
+  context?: { moduleId: string; providerId?: string; selection?: unknown; contentRefs?: ContentRef[] } | null,
+) {
   if (context?.moduleId !== "office" || context.providerId !== "office.slide") return;
   const selection = context.selection as { slide?: unknown; element?: unknown } | undefined;
-  if (!selection || typeof selection.slide !== "string" || !selection.slide || typeof selection.element !== "string" || !selection.element) return;
-  const source = context.contentRefs?.find(entry => entry.capability === "office.slide.read" &&
-    entry.input.slideId === selection.slide && entry.input.element === selection.element && entry.input.expectedRevision !== undefined);
+  if (
+    !selection ||
+    typeof selection.slide !== "string" ||
+    !selection.slide ||
+    typeof selection.element !== "string" ||
+    !selection.element
+  )
+    return;
+  const source = context.contentRefs?.find(
+    (entry) =>
+      entry.capability === "office.slide.read" &&
+      entry.input.slideId === selection.slide &&
+      entry.input.element === selection.element &&
+      entry.input.expectedRevision !== undefined,
+  );
   const revision = source?.input.expectedRevision;
-  if (!source || source.resource.type !== "drive.file" || source.input.id !== source.resource.id || Object.keys(source.input).length !== 4 ||
-      typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) return;
-  return { workspace: source.resource.workspace, id: source.resource.id, slideId: selection.slide, element: selection.element, revision };
+  if (
+    !source ||
+    source.resource.type !== "drive.file" ||
+    source.input.id !== source.resource.id ||
+    Object.keys(source.input).length !== 4 ||
+    typeof revision !== "number" ||
+    !Number.isSafeInteger(revision) ||
+    revision < 0
+  )
+    return;
+  return {
+    workspace: source.resource.workspace,
+    id: source.resource.id,
+    slideId: selection.slide,
+    element: selection.element,
+    revision,
+  };
 }
 
 export interface DocumentPassage {
@@ -428,35 +706,83 @@ export interface DocumentPassage {
 }
 
 /** The acknowledged main document revision used to propose and accept an inline summary. */
-export function inlineDocument(context?: { moduleId: string; providerId?: string; contentRefs?: ContentRef[]; viewState?: unknown } | null) {
-  if (context?.moduleId !== "office" || (context.providerId !== "office.doc" && context.providerId !== "office.smartdoc")) return;
+export function inlineDocument(
+  context?: { moduleId: string; providerId?: string; contentRefs?: ContentRef[]; viewState?: unknown } | null,
+) {
+  if (
+    context?.moduleId !== "office" ||
+    (context.providerId !== "office.doc" && context.providerId !== "office.smartdoc")
+  )
+    return;
   const [ref] = context.contentRefs ?? [];
-  if (context.contentRefs?.length !== 1 || ref?.capability !== "office.doc.read" || ref.resource.type !== "drive.file" ||
-      ref.input.id !== ref.resource.id || ref.input.range !== undefined) return;
-  const view = (context.viewState as { inlineSummary?: { revision?: unknown; beforeParagraph?: unknown } } | undefined)?.inlineSummary;
+  if (
+    context.contentRefs?.length !== 1 ||
+    ref?.capability !== "office.doc.read" ||
+    ref.resource.type !== "drive.file" ||
+    ref.input.id !== ref.resource.id ||
+    ref.input.range !== undefined
+  )
+    return;
+  const view = (context.viewState as { inlineSummary?: { revision?: unknown; beforeParagraph?: unknown } } | undefined)
+    ?.inlineSummary;
   const revision = ref.input.summaryRevision ?? view?.revision;
   if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) return;
   const before = view?.beforeParagraph;
-  return { workspace: ref.resource.workspace, id: ref.resource.id, revision, ...(typeof before === "string" && before && { beforeParagraph: before }) };
+  return {
+    workspace: ref.resource.workspace,
+    id: ref.resource.id,
+    revision,
+    ...(typeof before === "string" && before && { beforeParagraph: before }),
+  };
 }
 
-export function documentPassage(context?: { moduleId: string; providerId?: string; selection?: unknown; contentRefs?: ContentRef[] } | null): DocumentPassage | undefined {
+export function documentPassage(
+  context?: { moduleId: string; providerId?: string; selection?: unknown; contentRefs?: ContentRef[] } | null,
+): DocumentPassage | undefined {
   const source = context?.contentRefs?.[0];
-  if (context?.moduleId !== "office" || (context.providerId !== "office.doc" && context.providerId !== "office.smartdoc") ||
-      context.contentRefs?.length !== 1 || source?.capability !== "office.doc.read" || source.resource.type !== "drive.file" ||
-      source.input.id !== source.resource.id || !source.input.range || typeof source.input.range !== "object") return;
+  if (
+    context?.moduleId !== "office" ||
+    (context.providerId !== "office.doc" && context.providerId !== "office.smartdoc") ||
+    context.contentRefs?.length !== 1 ||
+    source?.capability !== "office.doc.read" ||
+    source.resource.type !== "drive.file" ||
+    source.input.id !== source.resource.id ||
+    !source.input.range ||
+    typeof source.input.range !== "object"
+  )
+    return;
   const { start, end, revision, segment } = source.input.range as Record<string, unknown>;
-  if (typeof start !== "number" || !Number.isSafeInteger(start) || start < 0 || typeof end !== "number" || !Number.isSafeInteger(end) || end <= start ||
-      typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0 || (segment !== undefined && (typeof segment !== "string" || !segment))) return;
+  if (
+    typeof start !== "number" ||
+    !Number.isSafeInteger(start) ||
+    start < 0 ||
+    typeof end !== "number" ||
+    !Number.isSafeInteger(end) ||
+    end <= start ||
+    typeof revision !== "number" ||
+    !Number.isSafeInteger(revision) ||
+    revision < 0 ||
+    (segment !== undefined && (typeof segment !== "string" || !segment))
+  )
+    return;
   const selected = context.selection as Record<string, unknown> | undefined;
   if (selected?.start !== start || selected.end !== end || selected.segment !== segment) return;
-  return { workspace: source.resource.workspace, id: source.resource.id, range: { start, end, revision, ...(typeof segment === "string" ? { segment } : {}) } };
+  return {
+    workspace: source.resource.workspace,
+    id: source.resource.id,
+    range: { start, end, revision, ...(typeof segment === "string" ? { segment } : {}) },
+  };
 }
 
 export function matchesPassage(expected: DocumentPassage, input: Record<string, unknown>) {
   const range = input.range as Record<string, unknown> | undefined;
-  return input.id === expected.id && range?.start === expected.range.start && range.end === expected.range.end &&
-    range.revision === expected.range.revision && range.segment === expected.range.segment;
+  return (
+    input.id === expected.id &&
+    range?.start === expected.range.start &&
+    range.end === expected.range.end &&
+    range.revision === expected.range.revision &&
+    range.segment === expected.range.segment
+  );
 }
 
 /** UTF-16 offsets refer to the submitted prompt. A follow-up can inherit a project without repeating its name. */
@@ -484,8 +810,13 @@ export interface ProjectCitationItem {
 
 /** A source the server read and can still verify for the person viewing this turn. */
 export type RunSourceCitation =
-  | { kind: "project"; projectId: string; title: string; items: ProjectCitationItem[];
-      reviewReferences?: { document: string; source: string }[] }
+  | {
+      kind: "project";
+      projectId: string;
+      title: string;
+      items: ProjectCitationItem[];
+      reviewReferences?: { document: string; source: string }[];
+    }
   | ({ kind: "connection"; connector: string; connection: string; operation: string } & ExternalRecordReference)
   | { kind: "workspace"; passage: KnowledgePassage };
 
@@ -549,7 +880,8 @@ export interface CopilotRuns {
  * not import. The Copilot module provides it; an interaction adapter requires it.
  */
 export const COPILOT_RUNS: { readonly key: string; readonly description: string; readonly type?: CopilotRuns } = {
-  key: "copilot.runs", description: "Copilot's runs, for the ways in that show them",
+  key: "copilot.runs",
+  description: "Copilot's runs, for the ways in that show them",
 };
 
 /** The page's stream of a run's events, as server-sent events. */

@@ -2,15 +2,18 @@ export default {
   "identity.request.admin.open": "Mở trang quản trị",
   "identity.request.admin.verify": "Xác minh và đóng",
   "identity.request.admin.verified": "Đã xác minh kết quả",
-  "identity.request.admin.effect": "Thay đổi trong trang quản trị. Thao tác đóng chỉ kiểm tra kết quả và không cấp quyền.",
+  "identity.request.admin.effect":
+    "Thay đổi trong trang quản trị. Thao tác đóng chỉ kiểm tra kết quả và không cấp quyền.",
   "identity.request.admin.notice": "Chọn thông báo đã gửi đến nơi",
   "identity.transport.solo": "Cần tài khoản không gian làm việc. Cấu hình HTTPS và thiết bị tin cậy trên máy chủ.",
   "identity.transport.browser": "Trình duyệt · {protocol}",
-  "identity.transport.recheck": "Không thể xác nhận chính sách hiện tại. Hãy kiểm tra lại kết nối của quản trị viên trước khi thử lại.",
+  "identity.transport.recheck":
+    "Không thể xác nhận chính sách hiện tại. Hãy kiểm tra lại kết nối của quản trị viên trước khi thử lại.",
   "identity.transport.verify": "Kiểm tra kết nối quản trị",
   "identity.transport.verified": "Đã xác minh HTTPS",
   "identity.transport.blocked": "Chưa xác minh truy cập HTTPS",
-  "identity.transport.reconnect": "Giữ trang này mở. Đăng nhập lại bằng địa chỉ HTTPS do quản trị viên cung cấp và kiểm tra trang trước khi bắt buộc dùng HTTPS.",
+  "identity.transport.reconnect":
+    "Giữ trang này mở. Đăng nhập lại bằng địa chỉ HTTPS do quản trị viên cung cấp và kiểm tra trang trước khi bắt buộc dùng HTTPS.",
   "identity.transport.certificates": "HTTPS và thiết bị tin cậy",
   "identity.transport.enable": "Bắt buộc dùng HTTPS trong tổ chức",
   "identity.transport.disable": "Cho phép kết nối không mã hóa",
@@ -20,8 +23,10 @@ export default {
   "identity.request.definition.approve": "Phê duyệt và công bố",
   "identity.request.definition.approved": "Đã công bố",
   "identity.request.definition.back": "Trung tâm phê duyệt",
-  "identity.request.definition.effect": "Sau khi được phê duyệt, các thay đổi sẽ được công bố trong toàn tổ chức. Quyền truy cập vào bản ghi gốc vẫn giữ nguyên.",
-  "identity.request.definition.pending": "Đang chờ quản trị viên của tổ chức xét duyệt. Định nghĩa hiện tại vẫn có hiệu lực.",
+  "identity.request.definition.effect":
+    "Sau khi được phê duyệt, các thay đổi sẽ được công bố trong toàn tổ chức. Quyền truy cập vào bản ghi gốc vẫn giữ nguyên.",
+  "identity.request.definition.pending":
+    "Đang chờ quản trị viên của tổ chức xét duyệt. Định nghĩa hiện tại vẫn có hiệu lực.",
   "identity.request.definition.done": "Đã công bố trong toàn tổ chức. Quyền truy cập không thay đổi.",
   "identity.request.definition.ended": "Yêu cầu này không thay đổi định nghĩa nghiệp vụ của tổ chức.",
   "identity.request.definition.description": "Định nghĩa nghiệp vụ",
@@ -47,12 +52,14 @@ export default {
   "identity.shared.needsOwner": "Cần chuyển giao",
   "identity.shared.maintainer": "Người bảo trì",
   "identity.shared.removeAction": "Xóa",
-  "identity.shared.removeHint": "Thao tác này sẽ xoá quyền trực tiếp bảo trì {name}. Quyền của phòng ban và tổ chức vẫn có hiệu lực.",
+  "identity.shared.removeHint":
+    "Thao tác này sẽ xoá quyền trực tiếp bảo trì {name}. Quyền của phòng ban và tổ chức vẫn có hiệu lực.",
   "identity.shared.discard": "Huỷ thay đổi?",
   "identity.shared.discardAction": "Huỷ thay đổi",
   "identity.shared.unsaved": "Các thay đổi của bạn trên hồ sơ này chưa được lưu.",
   "identity.shared.saveFirst": "Hãy lưu hoặc huỷ thay đổi hồ sơ trước khi thay đổi quyền truy cập.",
-  "identity.shared.lead": "Quản lý các tài khoản dịch vụ bạn phụ trách. Tác nhân cá nhân, các cuộc trò chuyện và quyền của tác nhân đó vẫn tách biệt.",
+  "identity.shared.lead":
+    "Quản lý các tài khoản dịch vụ bạn phụ trách. Tác nhân cá nhân, các cuộc trò chuyện và quyền của tác nhân đó vẫn tách biệt.",
   "identity.shared.root": "Tổ chức",
   "identity.shared.unit": "Thuộc về",
   "identity.shared.create": "Tạo tác nhân dùng chung",
@@ -63,11 +70,14 @@ export default {
   "identity.shared.transfer": "Chuyển giao trách nhiệm",
   "identity.shared.remove": "Xóa {name}",
   "identity.shared.pick": "Tìm thành viên tổ chức",
-  "identity.shared.application": "Thao tác này sẽ tạo tài khoản dịch vụ không có khoá đăng nhập. Hãy cấp riêng quyền truy cập vào tệp và không gian.",
-  "identity.shared.access": "Quyền bảo trì không cấp quyền truy cập vào thông tin xác thực, tệp hay quy trình làm việc. Hãy quản lý từng tài nguyên tại nơi chia sẻ.",
+  "identity.shared.application":
+    "Thao tác này sẽ tạo tài khoản dịch vụ không có khoá đăng nhập. Hãy cấp riêng quyền truy cập vào tệp và không gian.",
+  "identity.shared.access":
+    "Quyền bảo trì không cấp quyền truy cập vào thông tin xác thực, tệp hay quy trình làm việc. Hãy quản lý từng tài nguyên tại nơi chia sẻ.",
   "identity.shared.unavailable": "Phòng ban không khả dụng",
   "identity.shared.spaceUnavailable": "Không gian hiện tại không khả dụng",
-  "identity.shared.inactive": "Người phụ trách không hoạt động. Hãy chuyển giao trách nhiệm cho một thành viên đang hoạt động.",
+  "identity.shared.inactive":
+    "Người phụ trách không hoạt động. Hãy chuyển giao trách nhiệm cho một thành viên đang hoạt động.",
   "identity.shared.back": "Tất cả tác nhân dùng chung",
   "identity.shared.refresh": "Làm mới",
   "identity.shared.newFace": "Đổi ảnh đại diện",
@@ -87,13 +97,16 @@ export default {
   "identity.shared.noSpace": "Không có không gian chính",
   "identity.shared.missing": "Bạn không còn dùng được tác nhân này.",
   "identity.apps.off": "Không thể quản lý quyền truy cập của ứng dụng",
-  "identity.apps.offHint": "Không gian làm việc này không hỗ trợ uỷ quyền cho ứng dụng. Hãy hỏi quản trị viên về chế độ cài đặt triển khai.",
-  "identity.sa.unavailable": "Tài khoản dịch vụ cho phép các chương trình hoạt động thay mặt tổ chức của bạn. Hãy nhờ quản trị viên triển khai kiểm tra xem tài khoản tổ chức và tính năng quản lý tài khoản dịch vụ đã bật chưa. Khi đã bật, quản trị viên có thể tạo tài khoản dịch vụ tại đây.",
+  "identity.apps.offHint":
+    "Không gian làm việc này không hỗ trợ uỷ quyền cho ứng dụng. Hãy hỏi quản trị viên về chế độ cài đặt triển khai.",
+  "identity.sa.unavailable":
+    "Tài khoản dịch vụ cho phép các chương trình hoạt động thay mặt tổ chức của bạn. Hãy nhờ quản trị viên triển khai kiểm tra xem tài khoản tổ chức và tính năng quản lý tài khoản dịch vụ đã bật chưa. Khi đã bật, quản trị viên có thể tạo tài khoản dịch vụ tại đây.",
   "identity.apps.checkFailed": "Không kiểm tra được các biện pháp kiểm soát truy cập hiện có.",
   "identity.apps.retry": "Thử lại",
   "identity.apps.access": "Quyền truy cập",
   "identity.apps.accessOf": "Quyền truy cập của {app}",
-  "identity.apps.allowedToolsetsHint": "Tên mô-đun hoặc bộ công cụ, phân tách bằng dấu phẩy (ví dụ: drive, office). Để trống để cho phép tất cả.",
+  "identity.apps.allowedToolsetsHint":
+    "Tên mô-đun hoặc bộ công cụ, phân tách bằng dấu phẩy (ví dụ: drive, office). Để trống để cho phép tất cả.",
   "identity.apps.allowedToolsetsLabel": "Bộ công cụ được phép",
   "identity.apps.allowedToolsetsPlaceholder": "drive, office",
   "identity.apps.app": "Ứng dụng",
@@ -104,12 +117,14 @@ export default {
   "identity.apps.audienceRestricted": "Chỉ những người, nhóm hoặc phòng ban đã chọn",
   "identity.apps.audienceUsers": "Mã người dùng được phép (phân tách bằng dấu phẩy)",
   "identity.apps.blocked": "Đã chặn",
-  "identity.apps.blockedLabelsHint": "Tên hoặc mã nhãn độ nhạy cảm mà ứng dụng hoặc tác nhân bên ngoài này không được đọc hay liệt kê, phân tách bằng dấu phẩy.",
+  "identity.apps.blockedLabelsHint":
+    "Tên hoặc mã nhãn độ nhạy cảm mà ứng dụng hoặc tác nhân bên ngoài này không được đọc hay liệt kê, phân tách bằng dấu phẩy.",
   "identity.apps.blockedLabelsLabel": "Nhãn độ nhạy cảm bị chặn",
   "identity.apps.blockedLabelsPlaceholder": "Mật, Hạn chế",
   "identity.apps.editRules": "Chỉnh sửa quy tắc",
   "identity.apps.editRulesOf": "Chỉnh sửa quy tắc cho {app}",
-  "identity.apps.lead": "Các ứng dụng mà thành viên tổ chức đã cấp quyền truy cập vào tài khoản của họ. Ứng dụng đáng tin cậy vẫn dùng được khi tổ chức chỉ cho phép các ứng dụng này. Ứng dụng bị chặn sẽ ngừng hoạt động ngay với mọi người.",
+  "identity.apps.lead":
+    "Các ứng dụng mà thành viên tổ chức đã cấp quyền truy cập vào tài khoản của họ. Ứng dụng đáng tin cậy vẫn dùng được khi tổ chức chỉ cho phép các ứng dụng này. Ứng dụng bị chặn sẽ ngừng hoạt động ngay với mọi người.",
   "identity.apps.none": "Chưa có ai trong tổ chức cấp quyền truy cập cho ứng dụng nào.",
   "identity.apps.people": "Số người dùng",
   "identity.apps.readOnlyHint": "Xoá quyền ghi và quản trị, đồng thời từ chối mọi thao tác ngoài việc đọc.",
@@ -130,7 +145,8 @@ export default {
   "identity.agents.recentActs": "Hoạt động được kiểm tra gần đây",
   "identity.sa.actions": "Thao tác",
   "identity.sa.active": "Đang hoạt động",
-  "identity.sa.administerClosed": "Quyền quản trị chưa có hiệu lực vì tổ chức chưa cho phép quản trị bằng chương trình.",
+  "identity.sa.administerClosed":
+    "Quyền quản trị chưa có hiệu lực vì tổ chức chưa cho phép quản trị bằng chương trình.",
   "identity.sa.administerNote": "Chỉ có hiệu lực khi tổ chức cho phép quản trị bằng chương trình (quản trị qua MCP).",
   "identity.sa.cancel": "Hủy",
   "identity.sa.chooseResponsible": "Chọn thành viên",
@@ -152,13 +168,17 @@ export default {
   "identity.sa.editTitle": "Chỉnh sửa {name}",
   "identity.sa.enable": "Bật",
   "identity.sa.enableOf": "Bật {name}",
-  "identity.sa.howToSignIn": "Chương trình yêu cầu mã thông báo từ điểm cuối mã thông báo bằng grant_type=client_credentials rồi dùng mã đó để gọi API, MCP hoặc dòng lệnh. Mã có hiệu lực trong một giờ.",
+  "identity.sa.howToSignIn":
+    "Chương trình yêu cầu mã thông báo từ điểm cuối mã thông báo bằng grant_type=client_credentials rồi dùng mã đó để gọi API, MCP hoặc dòng lệnh. Mã có hiệu lực trong một giờ.",
   "identity.sa.issuedTitle": "Thông tin xác thực của {name}",
   "identity.sa.key": "Cặp khoá",
-  "identity.sa.keyNote": "Chương trình giữ khoá riêng tư và đăng nhập bằng xác nhận có chữ ký. Chỉ khoá công khai được đăng ký tại đây.",
-  "identity.sa.keyRegistered": "Đã đăng ký khoá công khai. Chương trình đăng nhập bằng xác nhận ký bằng khoá riêng tư của chương trình.",
+  "identity.sa.keyNote":
+    "Chương trình giữ khoá riêng tư và đăng nhập bằng xác nhận có chữ ký. Chỉ khoá công khai được đăng ký tại đây.",
+  "identity.sa.keyRegistered":
+    "Đã đăng ký khoá công khai. Chương trình đăng nhập bằng xác nhận ký bằng khoá riêng tư của chương trình.",
   "identity.sa.lastCalled": "Lần gọi gần nhất",
-  "identity.sa.lead": "Tài khoản dịch vụ là danh tính để chương trình thực hiện lệnh gọi thay cho tổ chức chứ không đại diện cho cá nhân. Tài khoản này không chiếm suất thành viên, không thể đăng nhập vào trang web và chỉ truy cập được các tài nguyên được cấp đích danh.",
+  "identity.sa.lead":
+    "Tài khoản dịch vụ là danh tính để chương trình thực hiện lệnh gọi thay cho tổ chức chứ không đại diện cho cá nhân. Tài khoản này không chiếm suất thành viên, không thể đăng nhập vào trang web và chỉ truy cập được các tài nguyên được cấp đích danh.",
   "identity.sa.loading": "Đang tải…",
   "identity.sa.may": "Quyền",
   "identity.sa.name": "Tên",
@@ -174,15 +194,18 @@ export default {
   "identity.sa.publicKey": "Khoá công khai (JSON Web Key)",
   "identity.sa.publicKeyInvalid": "Định dạng không phải JSON. Hãy dán khoá công khai ở dạng JSON Web Key.",
   "identity.sa.purpose": "Mục đích",
-  "identity.sa.reachLead": "Các tài nguyên mà tài khoản dịch vụ này được gán vai trò đích danh. Hãy cấp hoặc thu hồi vai trò tại nơi chia sẻ tệp hoặc thư mục.",
+  "identity.sa.reachLead":
+    "Các tài nguyên mà tài khoản dịch vụ này được gán vai trò đích danh. Hãy cấp hoặc thu hồi vai trò tại nơi chia sẻ tệp hoặc thư mục.",
   "identity.sa.reachNone": "Chưa được cấp quyền nên tài khoản không thể truy cập tài nguyên nào.",
-  "identity.sa.reachNote": "Tài khoản dịch vụ không thể truy cập gì cho đến khi được gán đích danh một vai trò trên tệp, thư mục hoặc tài nguyên khác.",
+  "identity.sa.reachNote":
+    "Tài khoản dịch vụ không thể truy cập gì cho đến khi được gán đích danh một vai trò trên tệp, thư mục hoặc tài nguyên khác.",
   "identity.sa.reachOf": "Tài nguyên {name} có thể truy cập",
   "identity.sa.reachTitle": "Tài nguyên {name} có thể truy cập",
   "identity.sa.resource": "Tài nguyên",
   "identity.sa.responsible": "Người phụ trách",
   "identity.sa.revoke": "Thu hồi thông tin xác thực",
-  "identity.sa.revokeNotice": "Mọi thông tin xác thực của {name} và các mã thông báo tạo bằng chúng sẽ lập tức hết hiệu lực. Các quyền vẫn được giữ nguyên. Hãy xoay vòng để cấp thông tin xác thực mới.",
+  "identity.sa.revokeNotice":
+    "Mọi thông tin xác thực của {name} và các mã thông báo tạo bằng chúng sẽ lập tức hết hiệu lực. Các quyền vẫn được giữ nguyên. Hãy xoay vòng để cấp thông tin xác thực mới.",
   "identity.sa.revokeOf": "Thu hồi thông tin xác thực của {name}",
   "identity.sa.revokeTitle": "Thu hồi thông tin xác thực của {name}?",
   "identity.sa.role.commenter": "Người nhận xét",
@@ -191,8 +214,10 @@ export default {
   "identity.sa.role.viewer": "Người xem",
   "identity.sa.roleGiven": "Vai trò",
   "identity.sa.rotate": "Xoay vòng thông tin xác thực",
-  "identity.sa.rotateAlready": "Thông tin xác thực đã thay trước đây vẫn có hiệu lực đến {date}, nhưng không quá thời hạn chọn bên dưới.",
-  "identity.sa.rotateLead": "Tài khoản dịch vụ sẽ nhận thông tin xác thực mới. Thông tin hiện tại vẫn có hiệu lực trong thời hạn bạn chọn rồi hết hạn.",
+  "identity.sa.rotateAlready":
+    "Thông tin xác thực đã thay trước đây vẫn có hiệu lực đến {date}, nhưng không quá thời hạn chọn bên dưới.",
+  "identity.sa.rotateLead":
+    "Tài khoản dịch vụ sẽ nhận thông tin xác thực mới. Thông tin hiện tại vẫn có hiệu lực trong thời hạn bạn chọn rồi hết hạn.",
   "identity.sa.rotateOf": "Xoay vòng thông tin xác thực của {name}",
   "identity.sa.rotateTitle": "Xoay vòng thông tin xác thực của {name}",
   "identity.sa.save": "Lưu",
@@ -201,7 +226,8 @@ export default {
   "identity.sa.scopeWrite": "Ghi",
   "identity.sa.secret": "Khoá bí mật",
   "identity.sa.secretNote": "Không gian làm việc tạo khoá bí mật và chỉ hiển thị một lần.",
-  "identity.sa.secretOnce": "Hãy sao chép khoá bí mật ngay. Khoá chỉ hiển thị lần này. Không gian làm việc chỉ giữ giá trị băm nên không thể hiển thị lại khoá.",
+  "identity.sa.secretOnce":
+    "Hãy sao chép khoá bí mật ngay. Khoá chỉ hiển thị lần này. Không gian làm việc chỉ giữ giá trị băm nên không thể hiển thị lại khoá.",
   "identity.sa.state": "Trạng thái",
   "identity.sa.title": "Tài khoản dịch vụ",
   "identity.sa.tokenEndpoint": "Điểm cuối mã thông báo",
@@ -232,8 +258,10 @@ export default {
   "identity.platformSetup.addressLater": "Địa chỉ yêu cầu sẽ xuất hiện ở đây khi bạn nhập {field} bên dưới.",
   "identity.platformSetup.create": "Tạo cấu hình",
   "identity.platformSetup.configuration": "Cấu hình ứng dụng",
-  "identity.platformSetup.copyInstructions": "Dùng tệp kê khai này để tạo ứng dụng trên nền tảng. Nếu nền tảng yêu cầu URL sự kiện, hãy sao chép địa chỉ yêu cầu.",
-  "identity.platformSetup.privateChannelMessages": "Nhận tin nhắn từ kênh riêng tư {platform} đã liên kết. Hãy áp dụng quyền mới của ứng dụng trong {platform} trước khi liên kết kênh.",
+  "identity.platformSetup.copyInstructions":
+    "Dùng tệp kê khai này để tạo ứng dụng trên nền tảng. Nếu nền tảng yêu cầu URL sự kiện, hãy sao chép địa chỉ yêu cầu.",
+  "identity.platformSetup.privateChannelMessages":
+    "Nhận tin nhắn từ kênh riêng tư {platform} đã liên kết. Hãy áp dụng quyền mới của ứng dụng trong {platform} trước khi liên kết kênh.",
   "identity.platformSetup.manifest": "Tệp kê khai ứng dụng",
   "identity.platformSetup.address": "Địa chỉ yêu cầu",
   "identity.platformSetup.copyOf": "Sao chép {label}",
@@ -282,20 +310,25 @@ export default {
   "identity.platformCredential.discord.botToken": "Bot Token",
   "identity.platformCredential.discord.guildIds": "Mã máy chủ",
   "identity.platformSetup.connectedNow": "Đã kết nối",
-  "identity.platformSetup.note.public_bot": "Bất kỳ ai có địa chỉ bot đều có thể thêm bot vào máy chủ của họ. Hãy tắt Public Bot trong phần cài đặt dành cho nhà phát triển của nền tảng. Bản cài đặt này chỉ trả lời trên các máy chủ đã chỉ định.",
-  "identity.platformSetup.keptConnection": "{platform} gửi qua kết nối do các tiến trình nền của không gian làm việc duy trì, nên bản cài đặt này không có địa chỉ yêu cầu.",
+  "identity.platformSetup.note.public_bot":
+    "Bất kỳ ai có địa chỉ bot đều có thể thêm bot vào máy chủ của họ. Hãy tắt Public Bot trong phần cài đặt dành cho nhà phát triển của nền tảng. Bản cài đặt này chỉ trả lời trên các máy chủ đã chỉ định.",
+  "identity.platformSetup.keptConnection":
+    "{platform} gửi qua kết nối do các tiến trình nền của không gian làm việc duy trì, nên bản cài đặt này không có địa chỉ yêu cầu.",
   "identity.platformSetup.connection": "Kết nối",
   "identity.platformSetup.connected": "Đã kết nối từ {time}",
   "identity.platformSetup.reconnecting": "Đang kết nối lại: {reason}",
   "identity.platformSetup.connectionOff": "Đóng khi bản cài đặt không nhận tin nhắn",
   "identity.platformSetup.reason.starting": "một tiến trình nền đang mở kết nối.",
-  "identity.platformSetup.reason.unheld": "không có tiến trình nền nào duy trì kết nối. Một tiến trình nền sẽ mở kết nối hoặc tiếp quản ngay sau khi tiến trình trước dừng.",
+  "identity.platformSetup.reason.unheld":
+    "không có tiến trình nền nào duy trì kết nối. Một tiến trình nền sẽ mở kết nối hoặc tiếp quản ngay sau khi tiến trình trước dừng.",
   "identity.platformSetup.reason.dropped": "kết nối đã đóng và đang được mở lại.",
   "identity.platformSetup.reason.unreachable": "không thể kết nối với nền tảng.",
-  "identity.platformSetup.reason.intents": "nền tảng đã từ chối nội dung kết nối yêu cầu nhận. Hãy kiểm tra chế độ cài đặt bot trên nền tảng.",
+  "identity.platformSetup.reason.intents":
+    "nền tảng đã từ chối nội dung kết nối yêu cầu nhận. Hãy kiểm tra chế độ cài đặt bot trên nền tảng.",
   "identity.platformSetup.reason.rate_limited": "nền tảng yêu cầu chờ.",
   "identity.platformSetup.reason.session_limit": "đã đạt giới hạn kết nối mới hằng ngày của nền tảng.",
-  "identity.platformSetup.reason.another_application": "mã thông báo bot thuộc về một ứng dụng khác với ứng dụng của bản cài đặt này.",
+  "identity.platformSetup.reason.another_application":
+    "mã thông báo bot thuộc về một ứng dụng khác với ứng dụng của bản cài đặt này.",
   "identity.platformSetup.reason.rejected": "nền tảng đã từ chối kết nối.",
   "identity.platformSetup.identifyOnSave": "Khi bạn lưu thông tin xác thực, {platform} cung cấp mã người dùng của bot.",
   "identity.platformSetup.setTo": "Đã đặt: {value}",
@@ -315,14 +348,18 @@ export default {
   "identity.platformSetup.turnOff": "Tắt",
   "identity.platformSetup.remove": "Xóa",
   "identity.platformSetup.removeNamed": "Xoá “{name}”?",
-  "identity.platformSetup.removeNote": "Xoá bản cài đặt này sẽ xoá thông tin xác thực và các lần gửi đã lưu. Địa chỉ yêu cầu sẽ ngừng nhận sự kiện.",
+  "identity.platformSetup.removeNote":
+    "Xoá bản cài đặt này sẽ xoá thông tin xác thực và các lần gửi đã lưu. Địa chỉ yêu cầu sẽ ngừng nhận sự kiện.",
   "identity.platformSetup.cancel": "Hủy",
   "identity.platformSetup.loading": "Đang tải các nền tảng trò chuyện…",
   "identity.platformSetup.missing": "Bản cài đặt hoặc nền tảng này không khả dụng.",
-  "identity.platformSetup.loadError": "Không tải được các nền tảng trò chuyện. Hãy kiểm tra xem bạn có quyền quản trị viên không rồi thử lại.",
-  "identity.platformSetup.publicUrl": "Trước khi tạo bản cài đặt, hãy thiết lập địa chỉ HTTPS công khai của không gian làm việc.",
+  "identity.platformSetup.loadError":
+    "Không tải được các nền tảng trò chuyện. Hãy kiểm tra xem bạn có quyền quản trị viên không rồi thử lại.",
+  "identity.platformSetup.publicUrl":
+    "Trước khi tạo bản cài đặt, hãy thiết lập địa chỉ HTTPS công khai của không gian làm việc.",
   "identity.platformSetup.conflict": "Mã bản cài đặt nền tảng này đã được đăng ký.",
-  "identity.platformSetup.createError": "Không tạo được bản cài đặt. Hãy kiểm tra tên ứng dụng và mã bản cài đặt rồi thử lại.",
+  "identity.platformSetup.createError":
+    "Không tạo được bản cài đặt. Hãy kiểm tra tên ứng dụng và mã bản cài đặt rồi thử lại.",
   "identity.platformSetup.updateError": "Không cập nhật được bản cài đặt. Hãy làm mới trạng thái rồi thử lại.",
   "identity.platformSetup.removeError": "Không xoá được bản cài đặt. Hãy thử lại.",
   "identity.platformSetup.enterValue": "Nhập giá trị trước khi lưu.",
@@ -330,38 +367,52 @@ export default {
   "identity.connect.vscode": "VS Code · .vscode/mcp.json",
   "identity.connect.claudeCode": "Claude Code · trình dòng lệnh",
   "identity.connect.address": "Địa chỉ",
-  "identity.connect.cliLead": "Dành cho tác nhân lập trình, tập lệnh và hệ thống CI chạy lệnh. Dòng lệnh không giữ danh sách công cụ trong ngữ cảnh của tác nhân và chỉ hiển thị trợ giúp khi được yêu cầu.",
+  "identity.connect.cliLead":
+    "Dành cho tác nhân lập trình, tập lệnh và hệ thống CI chạy lệnh. Dòng lệnh không giữ danh sách công cụ trong ngữ cảnh của tác nhân và chỉ hiển thị trợ giúp khi được yêu cầu.",
   "identity.connect.cliTitle": "Bằng dòng lệnh",
   "identity.connect.copyFailed": "Không sao chép được. Chọn văn bản rồi sao chép theo cách thủ công.",
   "identity.connect.copied": "Đã sao chép",
   "identity.connect.copy": "Sao chép",
   "identity.connect.copyOf": "Sao chép {what}",
   "identity.connect.fromCopy": "Đăng nhập từ bản sao kho lưu trữ",
-  "identity.connect.deviceCode": "Mở đường liên kết trong cửa sổ dòng lệnh, nhập mã và xác nhận tổ chức. Lệnh này yêu cầu quyền đọc. Để chỉnh sửa tệp, hãy đăng nhập lại bằng --scope \"read write\".",
-  "identity.connect.localCli": "Không cần đăng nhập. Hãy chạy lệnh bên dưới trong cửa sổ dòng lệnh đã đăng xuất khỏi các không gian làm việc khác. Trong PowerShell, đặt $env:WORKSPACE_SERVER thành địa chỉ không gian làm việc trước rồi chạy pnpm cli skills get core.",
+  "identity.connect.deviceCode":
+    'Mở đường liên kết trong cửa sổ dòng lệnh, nhập mã và xác nhận tổ chức. Lệnh này yêu cầu quyền đọc. Để chỉnh sửa tệp, hãy đăng nhập lại bằng --scope "read write".',
+  "identity.connect.localCli":
+    "Không cần đăng nhập. Hãy chạy lệnh bên dưới trong cửa sổ dòng lệnh đã đăng xuất khỏi các không gian làm việc khác. Trong PowerShell, đặt $env:WORKSPACE_SERVER thành địa chỉ không gian làm việc trước rồi chạy pnpm cli skills get core.",
   "identity.connect.install": "Cài đặt",
-  "identity.connect.installLater": "Công cụ dòng lệnh chưa có trong kho gói công khai. Hãy dùng Node.js 24.7.0 trở lên và pnpm trong kho lưu trữ dream-num/openworkspace. Chạy pnpm install --frozen-lockfile một lần rồi dùng pnpm cli.",
+  "identity.connect.installLater":
+    "Công cụ dòng lệnh chưa có trong kho gói công khai. Hãy dùng Node.js 24.7.0 trở lên và pnpm trong kho lưu trữ dream-num/openworkspace. Chạy pnpm install --frozen-lockfile một lần rồi dùng pnpm cli.",
   "identity.connect.lead": "Kết nối trợ lý bằng MCP hoặc chạy CLI trong cửa sổ dòng lệnh.",
-  "identity.connect.mcpLead": "Cung cấp địa chỉ này cho mọi trợ lý, kể cả trong ứng dụng trò chuyện hoặc trên điện thoại. Không cần cài đặt gì.",
+  "identity.connect.mcpLead":
+    "Cung cấp địa chỉ này cho mọi trợ lý, kể cả trong ứng dụng trò chuyện hoặc trên điện thoại. Không cần cài đặt gì.",
   "identity.connect.mcpTitle": "Bằng MCP",
-  "identity.connect.noTokens": "Không gian làm việc này không có tài khoản nên không ứng dụng nào giữ mã thông báo cho nó.",
+  "identity.connect.noTokens":
+    "Không gian làm việc này không có tài khoản nên không ứng dụng nào giữ mã thông báo cho nó.",
   "identity.connect.scopes": "Quyền được yêu cầu",
   "identity.connect.signIn": "Đăng nhập",
-  "identity.connect.signInAccounts": "Trợ lý mở một trang trong không gian làm việc này để bạn đăng nhập một lần và cấp các quyền được yêu cầu:",
-  "identity.connect.signInLocal": "Không gian làm việc này không có tài khoản. Trợ lý trên máy tính này kết nối mà không cần đăng nhập và địa chỉ chỉ phản hồi trên máy tính này.",
+  "identity.connect.signInAccounts":
+    "Trợ lý mở một trang trong không gian làm việc này để bạn đăng nhập một lần và cấp các quyền được yêu cầu:",
+  "identity.connect.signInLocal":
+    "Không gian làm việc này không có tài khoản. Trợ lý trên máy tính này kết nối mà không cần đăng nhập và địa chỉ chỉ phản hồi trên máy tính này.",
   "identity.connect.skills": "Kỹ năng",
-  "identity.connect.skillsLead": "Không gian làm việc cung cấp hướng dẫn cho tác nhân theo phiên bản máy chủ này. Tác nhân đọc hướng dẫn trước khi thực hiện thay đổi đầu tiên.",
+  "identity.connect.skillsLead":
+    "Không gian làm việc cung cấp hướng dẫn cho tác nhân theo phiên bản máy chủ này. Tác nhân đọc hướng dẫn trước khi thực hiện thay đổi đầu tiên.",
   "identity.connect.title": "Cài đặt MCP / CLI",
   "identity.connect.tools": "Công cụ được liệt kê",
-  "identity.connect.toolAccess": "Chọn tất cả công cụ chỉ làm thay đổi danh sách. Quyền của tài khoản, quyền truy cập bạn cấp và chế độ cài đặt của tổ chức quyết định trợ lý dùng được công cụ nào.",
+  "identity.connect.toolAccess":
+    "Chọn tất cả công cụ chỉ làm thay đổi danh sách. Quyền của tài khoản, quyền truy cập bạn cấp và chế độ cài đặt của tổ chức quyết định trợ lý dùng được công cụ nào.",
   "identity.connect.toolsAll": "Tất cả công cụ",
   "identity.connect.toolsCore": "Công cụ cốt lõi: tệp, tài liệu và bảng tính (nên dùng)",
   "identity.security.title": "Đăng nhập và bảo mật",
-  "identity.security.lead": "Chọn cách đăng nhập vào Open Workspace. Khóa truy cập an toàn nhất. Với mật khẩu, bạn có thể thêm bước xác minh thứ hai.",
-  "identity.security.notOwn": "Tài khoản này không có mật khẩu hay khóa truy cập riêng của không gian làm việc và dùng cách đăng nhập khác, chẳng hạn như dịch vụ đăng nhập của tổ chức.",
-  "identity.security.boundTo": "Tài khoản của bạn được liên kết với {provider}. Tổ chức có thể yêu cầu bạn đăng nhập ở đó.",
+  "identity.security.lead":
+    "Chọn cách đăng nhập vào Open Workspace. Khóa truy cập an toàn nhất. Với mật khẩu, bạn có thể thêm bước xác minh thứ hai.",
+  "identity.security.notOwn":
+    "Tài khoản này không có mật khẩu hay khóa truy cập riêng của không gian làm việc và dùng cách đăng nhập khác, chẳng hạn như dịch vụ đăng nhập của tổ chức.",
+  "identity.security.boundTo":
+    "Tài khoản của bạn được liên kết với {provider}. Tổ chức có thể yêu cầu bạn đăng nhập ở đó.",
   "identity.security.passkeys": "Khóa truy cập",
-  "identity.security.passkeysLead": "Khóa truy cập cho phép bạn đăng nhập bằng vân tay, khuôn mặt hoặc khóa màn hình. Hãy đặt tên mỗi khóa theo thiết bị lưu khóa.",
+  "identity.security.passkeysLead":
+    "Khóa truy cập cho phép bạn đăng nhập bằng vân tay, khuôn mặt hoặc khóa màn hình. Hãy đặt tên mỗi khóa theo thiết bị lưu khóa.",
   "identity.security.passkeyName": "Tên",
   "identity.security.save": "Lưu",
   "identity.security.cancel": "Hủy",
@@ -391,20 +442,24 @@ export default {
   "identity.security.setUp": "Thiết lập",
   "identity.security.turnOn": "Bật",
   "identity.security.turnOff": "Tắt",
-  "identity.security.scanLead": "Thêm khóa này vào ứng dụng xác thực hoặc mở khóa trong ứng dụng, rồi nhập mã hiển thị.",
+  "identity.security.scanLead":
+    "Thêm khóa này vào ứng dụng xác thực hoặc mở khóa trong ứng dụng, rồi nhập mã hiển thị.",
   "identity.security.setupKey": "Khóa thiết lập",
   "identity.security.openInApp": "Mở trong ứng dụng xác thực",
   "identity.security.backupCodes": "Mã dự phòng",
-  "identity.security.backupCodesLead": "Hãy cất mã ở nơi an toàn. Nếu mất điện thoại, bạn có thể dùng mỗi mã để đăng nhập một lần. Mã sẽ không hiển thị lại.",
+  "identity.security.backupCodesLead":
+    "Hãy cất mã ở nơi an toàn. Nếu mất điện thoại, bạn có thể dùng mỗi mã để đăng nhập một lần. Mã sẽ không hiển thị lại.",
   "identity.sso.title": "Ứng dụng web và di động",
   "identity.sso.heading": "Ứng dụng cho phép đăng nhập bằng Open Workspace",
   "identity.sso.add": "Thêm ứng dụng",
-  "identity.sso.lead": "Thành viên tổ chức có thể dùng tài khoản Open Workspace để đăng nhập vào các công cụ khác của công ty qua OpenID Connect. Thêm từng công cụ tại đây cùng địa chỉ chuyển hướng và thông tin được phép nhận. Công cụ chỉ nhận các thông tin này và chỉ thành viên đang hoạt động của tổ chức mới có thể đăng nhập.",
+  "identity.sso.lead":
+    "Thành viên tổ chức có thể dùng tài khoản Open Workspace để đăng nhập vào các công cụ khác của công ty qua OpenID Connect. Thêm từng công cụ tại đây cùng địa chỉ chuyển hướng và thông tin được phép nhận. Công cụ chỉ nhận các thông tin này và chỉ thành viên đang hoạt động của tổ chức mới có thể đăng nhập.",
   "identity.sso.issuer": "Nhà phát hành cần thiết lập trong mỗi công cụ: {issuer}",
   "identity.sso.none": "Chưa có ứng dụng nào dùng Open Workspace để đăng nhập.",
   "identity.sso.name": "Tên",
   "identity.sso.receives": "Thông tin nhận được",
-  "identity.sso.receivesNote": "Ngoài danh tính người dùng, ứng dụng chỉ nhận các thông tin này khi yêu cầu và không nhận thêm gì khác.",
+  "identity.sso.receivesNote":
+    "Ngoài danh tính người dùng, ứng dụng chỉ nhận các thông tin này khi yêu cầu và không nhận thêm gì khác.",
   "identity.sso.people": "Người dùng",
   "identity.sso.lastSignIn": "Lần đăng nhập gần nhất",
   "identity.sso.onlyWho": "Chỉ danh tính người dùng",
@@ -412,9 +467,11 @@ export default {
   "identity.sso.claimEmail": "Địa chỉ email",
   "identity.sso.claimGroups": "Nhóm của người dùng",
   "identity.sso.public": "Ứng dụng công khai",
-  "identity.sso.publicNote": "Dành cho ứng dụng trong trình duyệt hoặc trên thiết bị không thể lưu khoá bí mật một cách an toàn. Ứng dụng chỉ xác minh bằng PKCE.",
+  "identity.sso.publicNote":
+    "Dành cho ứng dụng trong trình duyệt hoặc trên thiết bị không thể lưu khoá bí mật một cách an toàn. Ứng dụng chỉ xác minh bằng PKCE.",
   "identity.sso.confidential": "Máy chủ có khoá bí mật của ứng dụng khách",
-  "identity.sso.confidentialNote": "Dành cho công cụ chạy trên máy chủ và lưu khoá bí mật của ứng dụng khách ở đó. Nên dùng.",
+  "identity.sso.confidentialNote":
+    "Dành cho công cụ chạy trên máy chủ và lưu khoá bí mật của ứng dụng khách ở đó. Nên dùng.",
   "identity.sso.kind": "Loại ứng dụng",
   "identity.sso.on": "Tài nguyên",
   "identity.sso.off": "Tắt",
@@ -425,33 +482,42 @@ export default {
   "identity.sso.rotate": "Khoá bí mật mới",
   "identity.sso.rotateOf": "Khoá bí mật mới cho {name}",
   "identity.sso.rotateTitle": "Tạo khoá bí mật mới cho {name}?",
-  "identity.sso.rotateNotice": "{name} sẽ nhận khoá bí mật mới cho ứng dụng khách. Khoá hiện tại sẽ hết hiệu lực ngay. Hãy nhập ngay khoá mới vào công cụ.",
+  "identity.sso.rotateNotice":
+    "{name} sẽ nhận khoá bí mật mới cho ứng dụng khách. Khoá hiện tại sẽ hết hiệu lực ngay. Hãy nhập ngay khoá mới vào công cụ.",
   "identity.sso.remove": "Xóa",
   "identity.sso.removeOf": "Xóa {name}",
   "identity.sso.removeTitle": "Xoá “{name}”?",
-  "identity.sso.removeNotice": "Không ai có thể đăng nhập qua {name} nữa. Các quyền người dùng đã cấp cũng sẽ bị xoá. Nếu thêm lại công cụ, công cụ sẽ nhận mã ứng dụng khách mới.",
+  "identity.sso.removeNotice":
+    "Không ai có thể đăng nhập qua {name} nữa. Các quyền người dùng đã cấp cũng sẽ bị xoá. Nếu thêm lại công cụ, công cụ sẽ nhận mã ứng dụng khách mới.",
   "identity.sso.homePage": "Trang chủ (không bắt buộc)",
   "identity.sso.redirectUris": "Địa chỉ chuyển hướng sau khi đăng nhập, mỗi dòng một địa chỉ",
   "identity.sso.logoutUris": "Địa chỉ chuyển hướng sau khi đăng xuất, mỗi dòng một địa chỉ (không bắt buộc)",
-  "identity.sso.addressesNote": "Mỗi địa chỉ phải khớp chính xác. Hãy dùng HTTPS hoặc dùng HTTP tại 127.0.0.1 hay localhost cho công cụ trên cùng máy tính.",
+  "identity.sso.addressesNote":
+    "Mỗi địa chỉ phải khớp chính xác. Hãy dùng HTTPS hoặc dùng HTTP tại 127.0.0.1 hay localhost cho công cụ trên cùng máy tính.",
   "identity.sso.issuedTitle": "Định cấu hình {name}",
-  "identity.sso.secretOnce": "Hãy sao chép khoá bí mật của ứng dụng khách ngay. Khoá chỉ hiển thị lần này. Không gian làm việc chỉ giữ giá trị băm nên không thể hiển thị lại khoá.",
+  "identity.sso.secretOnce":
+    "Hãy sao chép khoá bí mật của ứng dụng khách ngay. Khoá chỉ hiển thị lần này. Không gian làm việc chỉ giữ giá trị băm nên không thể hiển thị lại khoá.",
   "identity.sso.publicIssued": "Ứng dụng này không lưu khoá bí mật. Hãy cung cấp mã ứng dụng khách và nhà phát hành.",
   "identity.sso.issuerLabel": "Nhà phát hành",
-  "identity.sso.howToConfigure": "Trong công cụ, chọn OpenID Connect, nhập nhà phát hành, mã ứng dụng khách và khoá bí mật rồi yêu cầu phạm vi openid, profile, email hoặc groups. Công cụ lấy thông tin còn lại tại /.well-known/openid-configuration của nhà phát hành.",
+  "identity.sso.howToConfigure":
+    "Trong công cụ, chọn OpenID Connect, nhập nhà phát hành, mã ứng dụng khách và khoá bí mật rồi yêu cầu phạm vi openid, profile, email hoặc groups. Công cụ lấy thông tin còn lại tại /.well-known/openid-configuration của nhà phát hành.",
   "identity.browsers.title": "Trình duyệt cho tệp được bảo vệ",
-  "identity.browsers.lead": "Tệp được bảo vệ chỉ mở trong trình duyệt được người phê duyệt chấp thuận. Mỗi trình duyệt gửi yêu cầu một lần bằng khoá bảo mật hoặc khoá thiết bị rồi thỉnh thoảng xác minh lại.",
+  "identity.browsers.lead":
+    "Tệp được bảo vệ chỉ mở trong trình duyệt được người phê duyệt chấp thuận. Mỗi trình duyệt gửi yêu cầu một lần bằng khoá bảo mật hoặc khoá thiết bị rồi thỉnh thoảng xác minh lại.",
   "identity.browsers.askTitle": "Yêu cầu mở tệp được bảo vệ trong trình duyệt này",
-  "identity.browsers.askLead": "{count, number} vị trí được bảo vệ yêu cầu phê duyệt trình duyệt này. Hãy xác minh bằng khoá bảo mật hoặc khoá thiết bị. Sau đó, người phê duyệt sẽ chấp thuận trình duyệt.",
+  "identity.browsers.askLead":
+    "{count, number} vị trí được bảo vệ yêu cầu phê duyệt trình duyệt này. Hãy xác minh bằng khoá bảo mật hoặc khoá thiết bị. Sau đó, người phê duyệt sẽ chấp thuận trình duyệt.",
   "identity.browsers.ask": "Yêu cầu phê duyệt",
   "identity.browsers.asked": "Đã gửi yêu cầu. Người phê duyệt sẽ chấp thuận trình duyệt này.",
-  "identity.browsers.noAuthenticator": "Trình duyệt này không dùng được khoá bảo mật hoặc khoá thiết bị nên không thể được phê duyệt.",
+  "identity.browsers.noAuthenticator":
+    "Trình duyệt này không dùng được khoá bảo mật hoặc khoá thiết bị nên không thể được phê duyệt.",
   "identity.browsers.unavailable": "Không gian làm việc này không hỗ trợ trình duyệt cho tệp được bảo vệ.",
   "identity.browsers.none": "Chưa có trình duyệt nào của bạn yêu cầu mở tệp được bảo vệ.",
   "identity.browsers.generic": "Trình duyệt",
   "identity.browsers.unknownSystem": "Hệ thống không xác định",
   "identity.browsers.noKey": "Trình duyệt này chưa có khóa.",
-  "identity.browsers.revokeNeedsAuthenticator": "Để thu hồi quyền của trình duyệt, hãy dùng trình xác thực đã đăng ký trước đó.",
+  "identity.browsers.revokeNeedsAuthenticator":
+    "Để thu hồi quyền của trình duyệt, hãy dùng trình xác thực đã đăng ký trước đó.",
   "identity.browsers.serverError": "Máy chủ không gian làm việc trả về lỗi (HTTP {status}).",
   "identity.browsers.failed": "Không thể hoàn tất xác minh trình duyệt. Hãy thử lại.",
   "identity.browsers.name": "{name} trên {system}",
@@ -468,7 +534,8 @@ export default {
   "identity.browsers.revoke": "Đăng xuất",
   "identity.browsers.revokeOf": "Đăng xuất khỏi {name} trên {system}",
   "identity.browsers.revokedNow": "Đã đăng xuất. Trình duyệt đó không mở được tệp được bảo vệ nữa.",
-  "identity.browsers.howToAsk": "Để xin phê duyệt trình duyệt này, hãy mở tệp được bảo vệ tại đây. Bạn sẽ thấy tuỳ chọn gửi yêu cầu.",
+  "identity.browsers.howToAsk":
+    "Để xin phê duyệt trình duyệt này, hãy mở tệp được bảo vệ tại đây. Bạn sẽ thấy tuỳ chọn gửi yêu cầu.",
   "identity.platformLink.title": "Liên kết tài khoản trò chuyện",
   "identity.platformLink.review": "Xem lại tài khoản cần liên kết",
   "identity.platformLink.speaker": "Tài khoản trò chuyện",
@@ -481,8 +548,10 @@ export default {
   "identity.platformLink.declined": "Đã từ chối quyền truy cập. Bạn có thể đóng trang này.",
   "identity.platformLink.loading": "Đang kiểm tra đường liên kết…",
   "identity.platformLink.done": "Tài khoản trò chuyện của bạn đã được liên kết. Bạn có thể quay lại cuộc trò chuyện.",
-  "identity.platformLink.unavailable": "Đường liên kết này đã được dùng, đã hết hạn hoặc không khả dụng trong tổ chức này. Hãy nhắc đến ứng dụng lần nữa để nhận liên kết mới.",
-  "identity.platformLink.changed": "Tài khoản hoặc quyền truy cập được yêu cầu đã thay đổi. Hãy tải lại trang để xem xét lại.",
+  "identity.platformLink.unavailable":
+    "Đường liên kết này đã được dùng, đã hết hạn hoặc không khả dụng trong tổ chức này. Hãy nhắc đến ứng dụng lần nữa để nhận liên kết mới.",
+  "identity.platformLink.changed":
+    "Tài khoản hoặc quyền truy cập được yêu cầu đã thay đổi. Hãy tải lại trang để xem xét lại.",
   "identity.platformLink.failed": "Không gian làm việc không kiểm tra được liên kết. Hãy tải lại trang để thử lại.",
   "identity.platformTask.title": "Nhiệm vụ",
   "identity.platformTask.namedTitle": "Nhiệm vụ cùng {name}",
@@ -511,7 +580,8 @@ export default {
   "identity.platformTask.actionFailed": "Không cập nhật được nhiệm vụ. Hãy kiểm tra trạng thái rồi thử lại.",
   "identity.platformTask.input": "Nội dung sẽ sử dụng",
   "identity.platformTask.answer": "Câu trả lời của tác nhân của bạn",
-  "identity.platformTask.private": "Tác nhân đã trả lời riêng bạn tại đây. Những người khác trong cuộc trò chuyện chỉ thấy câu trả lời nếu bạn đăng lên.",
+  "identity.platformTask.private":
+    "Tác nhân đã trả lời riêng bạn tại đây. Những người khác trong cuộc trò chuyện chỉ thấy câu trả lời nếu bạn đăng lên.",
   "identity.platformTask.post": "Đăng vào cuộc trò chuyện",
   "identity.platformTask.posted": "Đang đăng câu trả lời của bạn vào cuộc trò chuyện.",
   "identity.request.heading": "Yêu cầu",
@@ -539,10 +609,12 @@ export default {
   "identity.request.title.exception": "{who} xin ngoại lệ cho một quy tắc",
   "identity.request.title.grant": "{who} xin cấp quyền",
   "identity.request.title.plan": "{who} yêu cầu bạn phê duyệt kế hoạch",
-  "identity.request.title.access": "{who} xin quyền {access, select, edit {chỉnh sửa} comment {nhận xét về} other {mở}} {named, select, yes {“{name}”} other {một tệp}}",
+  "identity.request.title.access":
+    "{who} xin quyền {access, select, edit {chỉnh sửa} comment {nhận xét về} other {mở}} {named, select, yes {“{name}”} other {một tệp}}",
   "identity.request.message": "Tin nhắn của họ",
   "identity.request.reply.body": "Câu trả lời sẽ gửi",
-  "identity.request.reply.revise": "Mở cuộc trò chuyện riêng với trợ lý để rút ngắn câu trả lời và yêu cầu phê duyệt lại.",
+  "identity.request.reply.revise":
+    "Mở cuộc trò chuyện riêng với trợ lý để rút ngắn câu trả lời và yêu cầu phê duyệt lại.",
   "identity.request.openFile": "Mở tệp",
   "identity.request.fact.for": "Thay mặt",
   "identity.request.fact.resource": "Tài nguyên",
@@ -556,18 +628,25 @@ export default {
   "identity.request.mail.preview": "Xem trước email",
   "identity.request.mail.noSubject": "(Không có tiêu đề)",
   "identity.request.meeting.highlights": "Điểm nổi bật của cuộc họp sẽ gửi",
-  "identity.request.meeting.unavailable": "Văn bản đã duyệt không khả dụng. Mở lại biên bản để yêu cầu xem xét phiên bản hiện tại.",
+  "identity.request.meeting.unavailable":
+    "Văn bản đã duyệt không khả dụng. Mở lại biên bản để yêu cầu xem xét phiên bản hiện tại.",
   "identity.request.mail.body": "Nội dung email",
   "identity.request.mail.empty": "(Thư trống)",
-  "identity.request.mail.unavailable": "Không xem được toàn bộ email. Hãy tải lại yêu cầu. Nếu vẫn không thấy bản xem trước, hãy đề nghị người gửi gửi lại yêu cầu.",
-  "identity.request.decider.taskOwner": "Người được chỉ định phụ trách nhiệm vụ hoặc quản trị viên hiện tại của tổ chức nếu vị trí này còn trống",
+  "identity.request.mail.unavailable":
+    "Không xem được toàn bộ email. Hãy tải lại yêu cầu. Nếu vẫn không thấy bản xem trước, hãy đề nghị người gửi gửi lại yêu cầu.",
+  "identity.request.decider.taskOwner":
+    "Người được chỉ định phụ trách nhiệm vụ hoặc quản trị viên hiện tại của tổ chức nếu vị trí này còn trống",
   "identity.request.fact.guests": "Khách mời",
-  "identity.request.calendar.title": "{who} muốn {action, select, create {lên lịch} update {thay đổi} other {hủy}} một sự kiện",
-  "identity.request.calendar.approve": "Phê duyệt {action, select, create {việc lên lịch} update {các thay đổi} other {việc hủy}}",
-  "identity.request.calendar.effect": "Khi được phê duyệt, {action, select, create {sự kiện này sẽ được thêm vào lịch.} update {các thay đổi đã hiển thị sẽ được áp dụng cho sự kiện này.} other {sự kiện này sẽ bị hủy.}} Mọi thay đổi đối với yêu cầu đều cần được phê duyệt lại.",
+  "identity.request.calendar.title":
+    "{who} muốn {action, select, create {lên lịch} update {thay đổi} other {hủy}} một sự kiện",
+  "identity.request.calendar.approve":
+    "Phê duyệt {action, select, create {việc lên lịch} update {các thay đổi} other {việc hủy}}",
+  "identity.request.calendar.effect":
+    "Khi được phê duyệt, {action, select, create {sự kiện này sẽ được thêm vào lịch.} update {các thay đổi đã hiển thị sẽ được áp dụng cho sự kiện này.} other {sự kiện này sẽ bị hủy.}} Mọi thay đổi đối với yêu cầu đều cần được phê duyệt lại.",
   "identity.request.calendar.untitled": "Sự kiện không có tiêu đề",
   "identity.request.calendar.scope": "Áp dụng cho",
-  "identity.request.calendar.scopeValue": "{scope, select, this {Chỉ lần này} following {Lần này và các lần sau} other {Tất cả các lần}}",
+  "identity.request.calendar.scopeValue":
+    "{scope, select, this {Chỉ lần này} following {Lần này và các lần sau} other {Tất cả các lần}}",
   "identity.request.fact.review": "Lý do cần phê duyệt",
   "identity.request.organizationReview": "Nhiệm vụ này của tổ chức cần quyết định của người xét duyệt được chỉ định.",
   "identity.request.calendar.name": "Lịch",
@@ -591,10 +670,12 @@ export default {
   "identity.request.file.version": "Phiên bản",
   "identity.request.file.due": "Hạn xét duyệt",
   "identity.request.file.approve": "Phê duyệt phiên bản",
-  "identity.request.file.effect": "Quyết định của bạn áp dụng cho phiên bản này. Tệp sẽ bị khóa khi nhận đủ mọi phê duyệt cần thiết.",
+  "identity.request.file.effect":
+    "Quyết định của bạn áp dụng cho phiên bản này. Tệp sẽ bị khóa khi nhận đủ mọi phê duyệt cần thiết.",
   "identity.request.fact.targetVersion": "Phiên bản sẽ thay đổi",
   "identity.request.fact.rule": "Quy tắc",
-  "identity.request.fact.ruleLevel": "{rule}, {level, select, deployment {đặt ở cấp triển khai} organization {do tổ chức đặt} group {do nhóm đặt} person {do bạn đặt} other {mặc định}}",
+  "identity.request.fact.ruleLevel":
+    "{rule}, {level, select, deployment {đặt ở cấp triển khai} organization {do tổ chức đặt} group {do nhóm đặt} person {do bạn đặt} other {mặc định}}",
   "identity.request.fact.deciders": "Người quyết định",
   "identity.request.fact.until": "Chờ đến",
   "identity.request.fact.decidedBy": "Người đã quyết định",
@@ -610,12 +691,16 @@ export default {
   "identity.request.state.approved": "Đã phê duyệt",
   "identity.request.state.lapsed": "Không ai quyết định kịp thời nên yêu cầu đã hết hạn.",
   "identity.request.state.cancelled": "Đã rút lại",
-  "identity.request.effect.confirmation": "Khi phê duyệt, bạn chỉ cho phép thực hiện thao tác này một lần. Mọi thay đổi đều cần được phê duyệt lại.",
-  "identity.request.effect.mail": "Khi được phê duyệt, email ở trên sẽ được gửi một lần. Nếu thay đổi nội dung hoặc người nhận, bạn cần phê duyệt lại.",
-  "identity.request.effect.exception": "Khi phê duyệt, bạn cho phép thực hiện thao tác này một lần như một ngoại lệ đối với quy tắc.",
+  "identity.request.effect.confirmation":
+    "Khi phê duyệt, bạn chỉ cho phép thực hiện thao tác này một lần. Mọi thay đổi đều cần được phê duyệt lại.",
+  "identity.request.effect.mail":
+    "Khi được phê duyệt, email ở trên sẽ được gửi một lần. Nếu thay đổi nội dung hoặc người nhận, bạn cần phê duyệt lại.",
+  "identity.request.effect.exception":
+    "Khi phê duyệt, bạn cho phép thực hiện thao tác này một lần như một ngoại lệ đối với quy tắc.",
   "identity.request.effect.grant": "Khi phê duyệt, bạn cấp quyền được yêu cầu.",
   "identity.request.effect.access": "Khi phê duyệt, bạn chia sẻ tệp với họ ở cấp quyền truy cập này.",
-  "identity.request.effect.plan": "Khi phê duyệt, bạn cho phép thực hiện mỗi thao tác một lần theo thứ tự này dưới danh nghĩa của bạn. Mọi thao tác khác đều cần phê duyệt lại.",
+  "identity.request.effect.plan":
+    "Khi phê duyệt, bạn cho phép thực hiện mỗi thao tác một lần theo thứ tự này dưới danh nghĩa của bạn. Mọi thao tác khác đều cần phê duyệt lại.",
   "identity.request.plan.acts": "Thao tác sẽ thực hiện",
   "identity.request.plan.why": "Lý do: {why}",
   "identity.request.plan.on": "Trên {type} {id}",
@@ -627,10 +712,13 @@ export default {
   "identity.request.approve.mail": "Phê duyệt gửi cho {count, plural, =1 {{recipient}} other {# người nhận}}",
   "identity.request.approve.once.to": "Chỉ cho phép gửi cho {recipients} lần này",
   "identity.request.approve.plan": "Cho phép {count, number} thao tác này",
-  "identity.request.approve.access": "Cho phép {who} {access, select, edit {chỉnh sửa} comment {nhận xét} other {mở}} tệp",
+  "identity.request.approve.access":
+    "Cho phép {who} {access, select, edit {chỉnh sửa} comment {nhận xét} other {mở}} tệp",
   "identity.agents.title": "Quyền và phê duyệt",
-  "identity.agents.lead": "Chọn những việc trợ lý và ứng dụng được kết nối có thể làm thay bạn và khi nào cần xin phê duyệt.",
-  "identity.agents.noAccounts": "Không gian làm việc này không có tài khoản. Mọi chương trình trên máy này đều hoạt động dưới danh nghĩa của bạn mà không cần đăng nhập, nên ở đây chỉ phân biệt được tác nhân của riêng bạn.",
+  "identity.agents.lead":
+    "Chọn những việc trợ lý và ứng dụng được kết nối có thể làm thay bạn và khi nào cần xin phê duyệt.",
+  "identity.agents.noAccounts":
+    "Không gian làm việc này không có tài khoản. Mọi chương trình trên máy này đều hoạt động dưới danh nghĩa của bạn mà không cần đăng nhập, nên ở đây chỉ phân biệt được tác nhân của riêng bạn.",
   "identity.agents.loading": "Đang tải…",
   "identity.agents.tab.activity": "Nhật ký hoạt động",
   "identity.agents.none": "Chưa có tác nhân hay ứng dụng nào làm việc thay bạn.",
@@ -642,17 +730,21 @@ export default {
   "identity.agents.state.active": "Đang hoạt động",
   "identity.agents.state.paused": "Đã tạm dừng",
   "identity.agents.state.suspended": "Bị đình chỉ",
-  "identity.agents.pausedSince": "Tính năng trò chuyện và các tác vụ nền đã tạm dừng từ {date}. Bạn vẫn có thể xem các thao tác trước đây trong nhật ký hoạt động.",
-  "identity.agents.suspended": "Bị đình chỉ trong thời gian bạn không phải là thành viên đang hoạt động của tổ chức này.",
+  "identity.agents.pausedSince":
+    "Tính năng trò chuyện và các tác vụ nền đã tạm dừng từ {date}. Bạn vẫn có thể xem các thao tác trước đây trong nhật ký hoạt động.",
+  "identity.agents.suspended":
+    "Bị đình chỉ trong thời gian bạn không phải là thành viên đang hoạt động của tổ chức này.",
   "identity.agents.insideMay": "Tác nhân sử dụng quyền truy cập của bạn theo các quy tắc dưới đây.",
-  "identity.agents.pauseEffect": "Tạm dừng {agent} sẽ tắt tính năng trò chuyện và các tác vụ nền, đồng thời kết thúc các ủy nhiệm đang có hiệu lực.",
+  "identity.agents.pauseEffect":
+    "Tạm dừng {agent} sẽ tắt tính năng trò chuyện và các tác vụ nền, đồng thời kết thúc các ủy nhiệm đang có hiệu lực.",
   "identity.agents.pauseOf": "Tạm dừng {agent}",
   "identity.agents.resumeOf": "Tiếp tục chạy {agent}",
   "identity.agents.elsewhere": "Chuyển sang {organization} để thay đổi mục này.",
   "identity.agents.granted": "Đã kết nối vào {date}",
   "identity.agents.lastUsed": "Dùng lần cuối: {date}",
   "identity.agents.neverUsed": "Chưa sử dụng",
-  "identity.agents.signInOnly": "Ứng dụng xác định danh tính của bạn khi đăng nhập. Ứng dụng không thể thực hiện thao tác nào trong không gian làm việc.",
+  "identity.agents.signInOnly":
+    "Ứng dụng xác định danh tính của bạn khi đăng nhập. Ứng dụng không thể thực hiện thao tác nào trong không gian làm việc.",
   "identity.agents.itemsOf": "Những việc {agent} được phép làm",
   "identity.agents.noItems": "Hiện không thể thực hiện thao tác nào vì mọi quyền đều đã hết hạn hoặc bị thu hồi.",
   "identity.agents.everything": "Mọi thao tác đọc và ghi tài khoản của bạn được phép thực hiện",
@@ -665,13 +757,17 @@ export default {
   "identity.agents.ends": "Kết thúc vào {date}",
   "identity.agents.untilRevoked": "Cho đến khi bạn thu hồi",
   "identity.agents.appointments": "Ủy nhiệm",
-  "identity.agents.appointmentsLead": "Xem những việc tác nhân có thể tự làm thay bạn, cần hỏi bạn trước hoặc không bao giờ làm trong một cuộc họp hay không gian cụ thể. Việc thu hồi ủy nhiệm có hiệu lực từ thao tác tiếp theo.",
+  "identity.agents.appointmentsLead":
+    "Xem những việc tác nhân có thể tự làm thay bạn, cần hỏi bạn trước hoặc không bao giờ làm trong một cuộc họp hay không gian cụ thể. Việc thu hồi ủy nhiệm có hiệu lực từ thao tác tiếp theo.",
   "identity.agents.appointmentsEnded": "Đã kết thúc {count, number} ủy nhiệm",
-  "identity.agents.appointment.title": "{role, select, host {Chủ trì} attendee {Tham dự thay bạn tại} spaceAgent {Quản lý} other {Hoạt động trong}} {place}",
+  "identity.agents.appointment.title":
+    "{role, select, host {Chủ trì} attendee {Tham dự thay bạn tại} spaceAgent {Quản lý} other {Hoạt động trong}} {place}",
   "identity.agents.appointment.place.rtc.call": "một cuộc họp",
   "identity.agents.appointment.place.chat.conversation": "một không gian trò chuyện",
-  "identity.agents.appointment.source": "{source, select, consent {Do bạn ủy nhiệm} administrator {Do quản trị viên ủy nhiệm} other {Ủy nhiệm theo quy tắc}}",
-  "identity.agents.appointment.ended": "Đã kết thúc vào {date}: {reason, select, stopped {đã thu hồi} expired {đã hết hạn} place_ended {cuộc họp hoặc không gian đã kết thúc} appointer_left {người ủy nhiệm không còn quyền ủy nhiệm} agent_paused {tác nhân của bạn đã tạm dừng} removed {tác nhân của bạn đã bị loại bỏ} replaced {đã thay bằng ủy nhiệm khác} other {đã kết thúc}}",
+  "identity.agents.appointment.source":
+    "{source, select, consent {Do bạn ủy nhiệm} administrator {Do quản trị viên ủy nhiệm} other {Ủy nhiệm theo quy tắc}}",
+  "identity.agents.appointment.ended":
+    "Đã kết thúc vào {date}: {reason, select, stopped {đã thu hồi} expired {đã hết hạn} place_ended {cuộc họp hoặc không gian đã kết thúc} appointer_left {người ủy nhiệm không còn quyền ủy nhiệm} agent_paused {tác nhân của bạn đã tạm dừng} removed {tác nhân của bạn đã bị loại bỏ} replaced {đã thay bằng ủy nhiệm khác} other {đã kết thúc}}",
   "identity.agents.appointment.free": "Không cần hỏi: {acts}",
   "identity.agents.appointment.ask": "Hỏi trước: {acts}",
   "identity.agents.appointment.never": "Không bao giờ: {acts}",
@@ -694,7 +790,8 @@ export default {
   "identity.agents.expired": "Đã hết hạn vào {date}",
   "identity.agents.disconnect": "Ngắt kết nối",
   "identity.agents.trustedUntil": "Được tin cậy đến {time}",
-  "identity.agents.trustedLead": "Bạn đã tin cậy thiết bị đầu cuối dùng để đăng nhập. Đến thời điểm đó, các thao tác thường cần xác nhận như xóa vĩnh viễn hoặc gửi ra ngoài không gian làm việc sẽ được thực hiện mà không cần hỏi. Các thao tác bị cấm vẫn sẽ bị chặn.",
+  "identity.agents.trustedLead":
+    "Bạn đã tin cậy thiết bị đầu cuối dùng để đăng nhập. Đến thời điểm đó, các thao tác thường cần xác nhận như xóa vĩnh viễn hoặc gửi ra ngoài không gian làm việc sẽ được thực hiện mà không cần hỏi. Các thao tác bị cấm vẫn sẽ bị chặn.",
   "identity.agents.stopTrusting": "Ngừng tin cậy",
   "identity.agents.stopTrustingOf": "Ngừng tin cậy thiết bị đầu cuối của {agent} trong {organization}",
   "identity.agents.step.trusted": "Đã thực hiện mà không cần hỏi vì bạn tin cậy thiết bị đầu cuối gửi yêu cầu.",
@@ -703,7 +800,8 @@ export default {
   "identity.agents.filterRules": "Lọc quy tắc",
   "identity.agents.noRules": "Không có quy tắc nào khớp với tìm kiếm của bạn.",
   "identity.agents.rules": "Quy tắc cho tác nhân của bạn",
-  "identity.agents.rulesLead": "Các quy tắc này áp dụng cho mọi tác nhân và ứng dụng hoạt động thay bạn trong {organization}. Quy tắc nghiêm ngặt nhất được ưu tiên.",
+  "identity.agents.rulesLead":
+    "Các quy tắc này áp dụng cho mọi tác nhân và ứng dụng hoạt động thay bạn trong {organization}. Quy tắc nghiêm ngặt nhất được ưu tiên.",
   "identity.agents.effect.none": "Đọc",
   "identity.agents.effect.write": "Thay đổi trong không gian làm việc",
   "identity.agents.effect.external": "Thao tác có tác động ngoài không gian làm việc",
@@ -773,7 +871,8 @@ export default {
   "identity.agents.step.recipients": "Gửi đến {names}",
   "identity.agents.step.outside": "Qua kết nối {connection}",
   "identity.agents.step.revision": "Phiên bản {revision}",
-  "identity.agents.step.attempts": "Ghi nhận {count} lần thử lại cùng một thao tác, không phải {count} thao tác khác nhau.",
+  "identity.agents.step.attempts":
+    "Ghi nhận {count} lần thử lại cùng một thao tác, không phải {count} thao tác khác nhau.",
   "identity.agents.step.queued": "Đã chạy dưới dạng nhiệm vụ {task}",
   "identity.agents.step.queuedState": "Đã chạy dưới dạng nhiệm vụ {task}. Trạng thái hiện tại: {state}",
   "identity.agents.step.request": "Đang chờ xử lý yêu cầu {request}. Hãy trả lời trên trang xét duyệt yêu cầu.",
@@ -800,11 +899,14 @@ export default {
   "identity.agents.scopes": "Phạm vi mã thông báo cho phép: {scopes}",
   "identity.agents.step.sources": "Tác nhân đã đọc {count, number} nguồn để quyết định.",
   "identity.agents.unnamed": "tài nguyên bạn không xem được tại đây",
-  "identity.agents.activityIn": "Những việc tác nhân đã làm thay bạn trong {organization}. Để xem hoạt động ở tổ chức khác, hãy chuyển tổ chức từ trình đơn tài khoản.",
+  "identity.agents.activityIn":
+    "Những việc tác nhân đã làm thay bạn trong {organization}. Để xem hoạt động ở tổ chức khác, hãy chuyển tổ chức từ trình đơn tài khoản.",
   "identity.agents.step.resource": "Tài nguyên",
-  "identity.platformSetup.lead": "Kết nối các dịch vụ trò chuyện mà công ty bạn sử dụng. Webhook đăng vào một cuộc trò chuyện. Ứng dụng cài trên tài khoản công ty có thể đăng vào nhiều cuộc trò chuyện và nhận lượt nhắc đến.",
+  "identity.platformSetup.lead":
+    "Kết nối các dịch vụ trò chuyện mà công ty bạn sử dụng. Webhook đăng vào một cuộc trò chuyện. Ứng dụng cài trên tài khoản công ty có thể đăng vào nhiều cuộc trò chuyện và nhận lượt nhắc đến.",
   "identity.platformTarget.title": "Đích gửi",
-  "identity.platformTarget.lead": "Cuộc trò chuyện trên các nền tảng mà thành viên có thể gửi tin nhắn đến. Họ chỉ thấy tên, không thấy địa chỉ hoặc ID.",
+  "identity.platformTarget.lead":
+    "Cuộc trò chuyện trên các nền tảng mà thành viên có thể gửi tin nhắn đến. Họ chỉ thấy tên, không thấy địa chỉ hoặc ID.",
   "identity.platformTarget.addWebhook": "Thêm webhook",
   "identity.platformTarget.addConversation": "Thêm cuộc trò chuyện từ ứng dụng",
   "identity.platformTarget.empty": "Tổ chức của bạn chưa có đích gửi tin nhắn.",
@@ -822,7 +924,8 @@ export default {
   "identity.platformTarget.notTested": "Chưa kiểm tra",
   "identity.platformTarget.sentAt": "Đã gửi lúc {time}",
   "identity.platformTarget.failedAt": "Không gửi được lúc {time}: {reason}",
-  "identity.platformTarget.why.not_in_conversation": "Ứng dụng chưa có trong cuộc trò chuyện. Hãy thêm ứng dụng rồi thử lại.",
+  "identity.platformTarget.why.not_in_conversation":
+    "Ứng dụng chưa có trong cuộc trò chuyện. Hãy thêm ứng dụng rồi thử lại.",
   "identity.platformTarget.why.may_not_post": "Nền tảng không cho phép ứng dụng đăng trong cuộc trò chuyện đó.",
   "identity.platformTarget.why.removed": "Webhook hoặc cuộc trò chuyện đã bị xóa trên nền tảng.",
   "identity.platformTarget.why.credentials_refused": "Nền tảng đã từ chối thông tin xác thực.",
@@ -830,12 +933,16 @@ export default {
   "identity.platformTarget.why.connection_off": "Ứng dụng đã cài đặt đang tắt hoặc chưa sẵn sàng.",
   "identity.platformTarget.why.unreachable": "Không thể kết nối với nền tảng.",
   "identity.platformTarget.audience.rulesNamed": "Quy tắc do thành viên của {groups} tạo",
-  "identity.platformTarget.audience.ruleGroups": "Thành viên của các nhóm đã chọn có thể tạo quy tắc cho đích này. Nếu không chọn nhóm nào, mọi thành viên đều có thể tạo.",
-  "identity.platformTarget.why.missing_permission": "Ứng dụng thiếu quyền. Hãy cập nhật phạm vi quyền trên nền tảng rồi cài đặt lại ứng dụng.",
+  "identity.platformTarget.audience.ruleGroups":
+    "Thành viên của các nhóm đã chọn có thể tạo quy tắc cho đích này. Nếu không chọn nhóm nào, mọi thành viên đều có thể tạo.",
+  "identity.platformTarget.why.missing_permission":
+    "Ứng dụng thiếu quyền. Hãy cập nhật phạm vi quyền trên nền tảng rồi cài đặt lại ứng dụng.",
   "identity.platformTarget.why.not_allowed": "Người gửi không còn quyền gửi đến đích này.",
-  "identity.platformTarget.why.unknown": "Không xác nhận được tin nhắn đã đến nơi. Hãy kiểm tra cuộc trò chuyện gốc trước khi tiếp tục.",
+  "identity.platformTarget.why.unknown":
+    "Không xác nhận được tin nhắn đã đến nơi. Hãy kiểm tra cuộc trò chuyện gốc trước khi tiếp tục.",
   "identity.platformTarget.secret.signingSecret": "Khoá bí mật để ký",
-  "identity.platformTarget.webhookLead": "Dán địa chỉ webhook đến do nền tảng cung cấp và đặt tên cuộc trò chuyện nhận tin. Webhook chỉ có thể gửi tin nhắn.",
+  "identity.platformTarget.webhookLead":
+    "Dán địa chỉ webhook đến do nền tảng cung cấp và đặt tên cuộc trò chuyện nhận tin. Webhook chỉ có thể gửi tin nhắn.",
   "identity.platformTarget.address": "Địa chỉ webhook",
   "identity.platformTarget.addressNote": "Địa chỉ được giữ bí mật và sẽ không hiển thị lại cho bất kỳ ai, kể cả bạn.",
   "identity.platformTarget.secretRequired": "{name}",
@@ -850,33 +957,45 @@ export default {
   "identity.platformTarget.byName": "Tìm theo tên",
   "identity.platformTarget.query": "Tên cuộc trò chuyện bắt đầu bằng",
   "identity.platformTarget.search": "Tìm kiếm",
-  "identity.platformTarget.noneFound": "Không có cuộc trò chuyện nào mang tên đó trong danh sách ứng dụng có thể hiển thị.",
+  "identity.platformTarget.noneFound":
+    "Không có cuộc trò chuyện nào mang tên đó trong danh sách ứng dụng có thể hiển thị.",
   "identity.platformTarget.found": "Cuộc trò chuyện tìm thấy",
   "identity.platformTarget.addNamed": "Thêm {name}",
   "identity.platformTarget.test": "Kiểm tra",
   "identity.platformTarget.sendTest": "Gửi tin nhắn thử",
-  "identity.platformTarget.scopeNote.googlechat": "Google yêu cầu quyền quản lý không gian để cho biết không gian có riêng tư hay không. OWS chỉ dùng thông tin xác thực này để đọc.",
+  "identity.platformTarget.scopeNote.googlechat":
+    "Google yêu cầu quyền quản lý không gian để cho biết không gian có riêng tư hay không. OWS chỉ dùng thông tin xác thực này để đọc.",
   "identity.platformTarget.privateText": "Nhận văn bản từ không gian riêng tư",
   "identity.platformTarget.requiresPairing": "Cần ghép nối không gian",
-  "identity.platformTarget.sourceWhy.not_allowed": "Chọn không gian thuộc tổ chức đã cấu hình, chỉ tham gia theo lời mời và không cho phép người dùng bên ngoài.",
-  "identity.platformTarget.sourceWhy.unknown": "Nhà cung cấp không xác nhận được quyền truy cập. Hãy kiểm tra bản cài đặt này rồi thử lại.",
+  "identity.platformTarget.sourceWhy.not_allowed":
+    "Chọn không gian thuộc tổ chức đã cấu hình, chỉ tham gia theo lời mời và không cho phép người dùng bên ngoài.",
+  "identity.platformTarget.sourceWhy.unknown":
+    "Nhà cung cấp không xác nhận được quyền truy cập. Hãy kiểm tra bản cài đặt này rồi thử lại.",
   "identity.platformTarget.sourceTitle": "Nguồn sự kiện không gian riêng tư",
   "identity.platformTarget.writeTitle": "Gửi đến kênh riêng tư này",
-  "identity.platformTarget.write.off": "Tính năng nhận có thể hoạt động độc lập. Bật gửi bằng bot cho kênh này để người quản lý không gian tạo quy tắc văn bản hai chiều.",
-  "identity.platformTarget.write.waiting": "Trên {platform}, tạo bài đăng chính mới trong kênh riêng tư này. Nhắc đến bot đã cài rồi dán lệnh này. Lệnh hết hạn sau 15 phút.",
-  "identity.platformTarget.write.received": "Đã nhận được hoạt động của bot. Hãy đối chiếu với bài đăng gốc trên kênh và gửi một tin nhắn thử để bật tuyến này.",
-  "identity.platformTarget.write.checking": "Đã thử gửi tin nhắn kiểm tra. Hãy kiểm tra lại xác nhận đã nhận. OWS sẽ không gửi thêm bản nào khi chưa rõ kết quả.",
-  "identity.platformTarget.write.ready": "Đã xác minh bài đăng thử của bot trong kênh riêng tư này. Người quản lý không gian OWS có thể bật văn bản hai chiều khi tạo quy tắc.",
+  "identity.platformTarget.write.off":
+    "Tính năng nhận có thể hoạt động độc lập. Bật gửi bằng bot cho kênh này để người quản lý không gian tạo quy tắc văn bản hai chiều.",
+  "identity.platformTarget.write.waiting":
+    "Trên {platform}, tạo bài đăng chính mới trong kênh riêng tư này. Nhắc đến bot đã cài rồi dán lệnh này. Lệnh hết hạn sau 15 phút.",
+  "identity.platformTarget.write.received":
+    "Đã nhận được hoạt động của bot. Hãy đối chiếu với bài đăng gốc trên kênh và gửi một tin nhắn thử để bật tuyến này.",
+  "identity.platformTarget.write.checking":
+    "Đã thử gửi tin nhắn kiểm tra. Hãy kiểm tra lại xác nhận đã nhận. OWS sẽ không gửi thêm bản nào khi chưa rõ kết quả.",
+  "identity.platformTarget.write.ready":
+    "Đã xác minh bài đăng thử của bot trong kênh riêng tư này. Người quản lý không gian OWS có thể bật văn bản hai chiều khi tạo quy tắc.",
   "identity.platformTarget.write.expired": "Lệnh thiết lập đã hết hạn. Hãy bắt đầu xác minh lại.",
   "identity.platformTarget.writeBegin": "Thiết lập gửi bằng bot",
   "identity.platformTarget.writeCheck": "Gửi thử và bật",
   "identity.platformTarget.writeRefresh": "Kiểm tra xác nhận đã nhận",
   "identity.platformTarget.writeDisable": "Tắt gửi bằng bot",
   "identity.platformTarget.writeUpdate": "Kiểm tra hoạt động của bot",
-  "identity.platformTarget.writeError": "Không thể xác minh kênh riêng tư, tư cách thành viên công ty và tin nhắn gốc của bot. Hãy kiểm tra bản cài đặt và quyền rồi thử lại.",
+  "identity.platformTarget.writeError":
+    "Không thể xác minh kênh riêng tư, tư cách thành viên công ty và tin nhắn gốc của bot. Hãy kiểm tra bản cài đặt và quyền rồi thử lại.",
   "identity.platformTarget.sourceCheck": "Kiểm tra quyền đọc",
-  "identity.platformTarget.sourceScopes": "Quản trị viên nền tảng phải phê duyệt các quyền này và thêm ứng dụng vào không gian riêng tư này.",
-  "identity.platformTarget.sourceReady": "Ứng dụng có thể đọc không gian riêng tư này và các sự kiện trong đó. Người quản lý có thể ghép nối với một không gian OWS.",
+  "identity.platformTarget.sourceScopes":
+    "Quản trị viên nền tảng phải phê duyệt các quyền này và thêm ứng dụng vào không gian riêng tư này.",
+  "identity.platformTarget.sourceReady":
+    "Ứng dụng có thể đọc không gian riêng tư này và các sự kiện trong đó. Người quản lý có thể ghép nối với một không gian OWS.",
   "identity.platformTarget.testNote": "Đăng tin nhắn ngắn mà người tham gia có thể nhận ra.",
   "identity.platformTarget.sent": "Đã gửi tin nhắn thử.",
   "identity.platformTarget.notSent": "Chưa gửi: {reason}",
@@ -896,10 +1015,13 @@ export default {
   "identity.platformTarget.setHidden": "Đã đặt, sẽ không hiển thị lại",
   "identity.platformTarget.replace": "Thay thế",
   "identity.platformTarget.saveAudience": "Lưu",
-  "identity.platformTarget.removeNote": "Sẽ không ai gửi được tin nhắn đến cuộc trò chuyện này từ không gian làm việc nữa. Địa chỉ và khóa bí mật của webhook sẽ bị xóa.",
+  "identity.platformTarget.removeNote":
+    "Sẽ không ai gửi được tin nhắn đến cuộc trò chuyện này từ không gian làm việc nữa. Địa chỉ và khóa bí mật của webhook sẽ bị xóa.",
   "identity.platformTarget.missing": "Đích gửi này không khả dụng.",
-  "identity.platformTarget.error.invalid": "Kiểm tra dữ liệu đã nhập. Phải dùng địa chỉ webhook của chính nền tảng và liên kết tới cuộc trò chuyện ứng dụng có thể truy cập.",
-  "identity.platformTarget.error.conflict": "Đã có đích khác cùng tên hoặc trỏ đến cùng cuộc trò chuyện. Hãy đặt tên để phân biệt hai đích.",
+  "identity.platformTarget.error.invalid":
+    "Kiểm tra dữ liệu đã nhập. Phải dùng địa chỉ webhook của chính nền tảng và liên kết tới cuộc trò chuyện ứng dụng có thể truy cập.",
+  "identity.platformTarget.error.conflict":
+    "Đã có đích khác cùng tên hoặc trỏ đến cùng cuộc trò chuyện. Hãy đặt tên để phân biệt hai đích.",
   "identity.platformTarget.error.unsupported": "Ứng dụng của nền tảng này không hỗ trợ tính năng đó.",
   "identity.platformTarget.error.unavailable": "Nền tảng không phản hồi. Hãy thử lại.",
   "identity.platformTarget.error.missing": "Bản cài đặt hoặc đích gửi không còn tồn tại. Hãy tải lại trang.",
@@ -913,23 +1035,29 @@ export default {
   "identity.sessions.hours": "{count, number} giờ",
   "identity.sessions.days": "{count, number} ngày",
   "identity.sessions.web.title": "Kiểm soát phiên trong không gian làm việc",
-  "identity.sessions.web.lead": "Thời gian duy trì đăng nhập vào không gian làm việc trên trình duyệt trước khi phải đăng nhập lại. Trên mọi thiết bị, phiên quá hạn sẽ bị đăng xuất ở yêu cầu tiếp theo.",
+  "identity.sessions.web.lead":
+    "Thời gian duy trì đăng nhập vào không gian làm việc trên trình duyệt trước khi phải đăng nhập lại. Trên mọi thiết bị, phiên quá hạn sẽ bị đăng xuất ở yêu cầu tiếp theo.",
   "identity.sessions.web.label": "Thời lượng phiên web",
   "identity.sessions.apps.title": "Ứng dụng và chương trình đã kết nối",
-  "identity.sessions.apps.lead": "Thời gian trước khi người dùng phải đăng nhập lại vào ứng dụng, trợ lý hoặc dòng lệnh đã kết nối. Sau đó, mã thông báo bị từ chối và ứng dụng yêu cầu đăng nhập lại. Quyền đã cấp vẫn có hiệu lực. Tài khoản dịch vụ dùng thông tin xác thực riêng nên không bị ảnh hưởng.",
+  "identity.sessions.apps.lead":
+    "Thời gian trước khi người dùng phải đăng nhập lại vào ứng dụng, trợ lý hoặc dòng lệnh đã kết nối. Sau đó, mã thông báo bị từ chối và ứng dụng yêu cầu đăng nhập lại. Quyền đã cấp vẫn có hiệu lực. Tài khoản dịch vụ dùng thông tin xác thực riêng nên không bị ảnh hưởng.",
   "identity.sessions.apps.scope": "Áp dụng cho",
   "identity.sessions.apps.scope.administration": "Ứng dụng có quyền quản trị",
   "identity.sessions.apps.scope.all": "Tất cả ứng dụng đã kết nối",
-  "identity.sessions.apps.scopeNote": "Các ứng dụng khác tuân theo thời lượng phiên web. Thiết bị đầu cuối đáng tin cậy giữ thời hạn tin cậy riêng trừ khi có quyền quản trị.",
+  "identity.sessions.apps.scopeNote":
+    "Các ứng dụng khác tuân theo thời lượng phiên web. Thiết bị đầu cuối đáng tin cậy giữ thời hạn tin cậy riêng trừ khi có quyền quản trị.",
   "identity.sessions.apps.label": "Đăng nhập lại sau mỗi",
   "identity.sessions.apps.exempt": "Miễn áp dụng cho ứng dụng đáng tin cậy",
-  "identity.sessions.apps.exemptNote": "Ứng dụng được đánh dấu đáng tin cậy trong Kiểm soát quyền truy cập ứng dụng sẽ hoạt động đến khi hết quyền.",
+  "identity.sessions.apps.exemptNote":
+    "Ứng dụng được đánh dấu đáng tin cậy trong Kiểm soát quyền truy cập ứng dụng sẽ hoạt động đến khi hết quyền.",
   "identity.sessions.members.title": "Thiết bị đã đăng nhập",
-  "identity.sessions.members.lead": "Xem nơi thành viên đăng nhập vào tổ chức này. Bạn có thể đăng xuất họ khỏi một trình duyệt hoặc mọi trình duyệt và ứng dụng đã kết nối trong tổ chức này. Phiên ở các tổ chức khác không được hiển thị và không bị ảnh hưởng. Họ có thể đăng nhập lại ngay. Để ngăn việc này, hãy đình chỉ hoặc xóa thành viên trong mục Người dùng.",
+  "identity.sessions.members.lead":
+    "Xem nơi thành viên đăng nhập vào tổ chức này. Bạn có thể đăng xuất họ khỏi một trình duyệt hoặc mọi trình duyệt và ứng dụng đã kết nối trong tổ chức này. Phiên ở các tổ chức khác không được hiển thị và không bị ảnh hưởng. Họ có thể đăng nhập lại ngay. Để ngăn việc này, hãy đình chỉ hoặc xóa thành viên trong mục Người dùng.",
   "identity.sessions.members.member": "Thành viên",
   "identity.sessions.members.choose": "Chọn thành viên",
   "identity.sessions.members.none": "{name} không đăng nhập vào tổ chức này trên bất kỳ thiết bị nào.",
-  "identity.sessions.members.nothingToEnd": "{name} không có phiên hoặc ứng dụng đã kết nối nào để đăng xuất trong tổ chức này.",
+  "identity.sessions.members.nothingToEnd":
+    "{name} không có phiên hoặc ứng dụng đã kết nối nào để đăng xuất trong tổ chức này.",
   "identity.sessions.members.tableOf": "Phiên của {name}",
   "identity.sessions.members.device": "Thiết bị",
   "identity.sessions.members.signedIn": "Thời gian đăng nhập",
@@ -938,17 +1066,21 @@ export default {
   "identity.sessions.members.signOut": "Đăng xuất",
   "identity.sessions.members.signOutOf": "Đăng xuất {name} khỏi {device}",
   "identity.sessions.members.signOutAll": "Đăng xuất khỏi tổ chức này",
-  "identity.sessions.members.apps": "{count, plural, =0 {Không có ứng dụng nào} other {Có # ứng dụng}} được kết nối trong tổ chức này.",
+  "identity.sessions.members.apps":
+    "{count, plural, =0 {Không có ứng dụng nào} other {Có # ứng dụng}} được kết nối trong tổ chức này.",
   "identity.sessions.members.allTitle": "Đăng xuất {name} khỏi tổ chức này?",
-  "identity.sessions.members.allNotice": "{name} phải đăng nhập lại trên mọi trình duyệt đã đăng nhập vào tổ chức này. Các phiên cũ ở tổ chức khác không thể chuyển sang đây nữa. Ứng dụng kết nối trong tổ chức này và nhiệm vụ đang xếp hàng sẽ dừng cho đến khi đăng nhập lại. Quyền đã cấp vẫn có hiệu lực. Phiên ở tổ chức khác không bị ảnh hưởng.",
+  "identity.sessions.members.allNotice":
+    "{name} phải đăng nhập lại trên mọi trình duyệt đã đăng nhập vào tổ chức này. Các phiên cũ ở tổ chức khác không thể chuyển sang đây nữa. Ứng dụng kết nối trong tổ chức này và nhiệm vụ đang xếp hàng sẽ dừng cho đến khi đăng nhập lại. Quyền đã cấp vẫn có hiệu lực. Phiên ở tổ chức khác không bị ảnh hưởng.",
   "identity.sessions.deviceOn": "{browser} trên {system}",
   "identity.sessions.deviceUnknown": "Thiết bị không xác định",
   "identity.sessions.endedOne": "Đã đăng xuất {name} khỏi thiết bị đó.",
-  "identity.sessions.endedAll": "Đã đăng xuất {name} khỏi tổ chức này: {sessions, number} phiên và {apps, number} ứng dụng.",
+  "identity.sessions.endedAll":
+    "Đã đăng xuất {name} khỏi tổ chức này: {sessions, number} phiên và {apps, number} ứng dụng.",
   "identity.auth.title": "Xác thực",
   "identity.auth.saved": "Đã lưu. Thay đổi có hiệu lực từ yêu cầu tiếp theo của từng người dùng.",
   "identity.auth.twoStep": "Xác minh 2 bước",
-  "identity.auth.twoStepLead": "Yêu cầu thành viên đăng nhập bằng mật khẩu không gian làm việc xác minh thêm bằng mã từ ứng dụng xác thực hoặc khóa truy cập. Người chưa thiết lập phải làm việc này trước tiên vào lần đăng nhập sau. Thành viên dùng dịch vụ đăng nhập của công ty không bị ảnh hưởng.",
+  "identity.auth.twoStepLead":
+    "Yêu cầu thành viên đăng nhập bằng mật khẩu không gian làm việc xác minh thêm bằng mã từ ứng dụng xác thực hoặc khóa truy cập. Người chưa thiết lập phải làm việc này trước tiên vào lần đăng nhập sau. Thành viên dùng dịch vụ đăng nhập của công ty không bị ảnh hưởng.",
   "identity.auth.enforcement": "Bắt buộc áp dụng",
   "identity.auth.off": "Tắt",
   "identity.auth.required": "Bật",
@@ -956,43 +1088,52 @@ export default {
   "identity.auth.from": "Bật từ ngày",
   "identity.auth.fromNote": "Để trống để áp dụng ngay. Thành viên sẽ không được yêu cầu trước ngày này.",
   "identity.auth.enrollment": "Thời hạn đăng ký của người dùng mới",
-  "identity.auth.enrollmentNote": "Khoảng thời gian từ lúc tạo tài khoản đến khi áp dụng các yêu cầu này cho thành viên mới.",
+  "identity.auth.enrollmentNote":
+    "Khoảng thời gian từ lúc tạo tài khoản đến khi áp dụng các yêu cầu này cho thành viên mới.",
   "identity.auth.none": "Không có",
   "identity.auth.keys": "Khóa bảo mật",
-  "identity.auth.keysLead": "Yêu cầu khóa bảo mật, tức khóa truy cập mà trình xác thực xác nhận là không thể sao lưu hoặc đồng bộ. Chỉ mật khẩu, mã hoặc khóa đã đồng bộ sẽ không đủ. Thường đặt cho nhóm cần dùng.",
+  "identity.auth.keysLead":
+    "Yêu cầu khóa bảo mật, tức khóa truy cập mà trình xác thực xác nhận là không thể sao lưu hoặc đồng bộ. Chỉ mật khẩu, mã hoặc khóa đã đồng bộ sẽ không đủ. Thường đặt cho nhóm cần dùng.",
   "identity.auth.keyRequired": "Yêu cầu khóa bảo mật",
   "identity.auth.groups": "Nhóm",
-  "identity.auth.groupsLead": "Nhóm có thể đặt yêu cầu nghiêm ngặt hơn tổ chức nhưng không được lỏng hơn. Thành viên phải đáp ứng yêu cầu của mọi nhóm mình tham gia.",
+  "identity.auth.groupsLead":
+    "Nhóm có thể đặt yêu cầu nghiêm ngặt hơn tổ chức nhưng không được lỏng hơn. Thành viên phải đáp ứng yêu cầu của mọi nhóm mình tham gia.",
   "identity.auth.group": "Nhóm",
   "identity.auth.chooseGroup": "Chọn nhóm",
   "identity.auth.noGroups": "Tổ chức chưa có nhóm nào. Hãy tạo nhóm trong Thư mục › Nhóm.",
   "identity.auth.groupTwoStep": "Xác minh 2 bước cho {group}",
   "identity.auth.groupKey": "Khóa bảo mật cho {group}",
   "identity.auth.help": "Giúp thành viên bị khóa tài khoản",
-  "identity.auth.helpLead": "Dành cho thành viên mất cả ứng dụng xác thực và mã dự phòng. Bước thứ hai sẽ bị tắt và mọi phiên của họ sẽ kết thúc. Nếu bắt buộc, họ phải thiết lập lại ở lần đăng nhập sau. Thao tác này không hiển thị mã hay đăng nhập cho bất kỳ ai.",
+  "identity.auth.helpLead":
+    "Dành cho thành viên mất cả ứng dụng xác thực và mã dự phòng. Bước thứ hai sẽ bị tắt và mọi phiên của họ sẽ kết thúc. Nếu bắt buộc, họ phải thiết lập lại ở lần đăng nhập sau. Thao tác này không hiển thị mã hay đăng nhập cho bất kỳ ai.",
   "identity.auth.reset": "Tắt xác minh 2 bước",
   "identity.auth.pickMember": "Hãy chọn thành viên trước.",
   "identity.auth.resetTitle": "Tắt xác minh 2 bước cho {name}?",
-  "identity.auth.resetNotice": "Khóa ứng dụng xác thực và mã dự phòng sẽ bị xóa. Thành viên sẽ bị đăng xuất ở mọi nơi, kể cả ứng dụng. Các khóa truy cập vẫn được giữ lại. Chỉ thực hiện sau khi xác minh chính thành viên đó yêu cầu.",
+  "identity.auth.resetNotice":
+    "Khóa ứng dụng xác thực và mã dự phòng sẽ bị xóa. Thành viên sẽ bị đăng xuất ở mọi nơi, kể cả ứng dụng. Các khóa truy cập vẫn được giữ lại. Chỉ thực hiện sau khi xác minh chính thành viên đó yêu cầu.",
   "identity.auth.resetDone": "Đã tắt xác minh 2 bước cho {name} và đăng xuất người này.",
   "identity.auth.resetNone": "{name} chưa bật xác minh 2 bước. Không có thay đổi nào.",
   "identity.auth.exempt": "Miễn xác minh 2 bước cho {group}",
-  "identity.auth.exemptNote": "Giống như trong Google Workspace, cài đặt nhóm được ưu tiên hơn cài đặt tổ chức. Thành viên nhóm không phải thực hiện bước thứ hai dù tổ chức yêu cầu. Yêu cầu khóa bảo mật vẫn có hiệu lực.",
+  "identity.auth.exemptNote":
+    "Giống như trong Google Workspace, cài đặt nhóm được ưu tiên hơn cài đặt tổ chức. Thành viên nhóm không phải thực hiện bước thứ hai dù tổ chức yêu cầu. Yêu cầu khóa bảo mật vẫn có hiệu lực.",
   "identity.auth.passkeys": "Khóa truy cập",
   "identity.auth.noPasskeys": "Thành viên này không có khóa truy cập.",
   "identity.auth.isKey": "Khoá bảo mật",
   "identity.auth.isPasskey": "Khoá truy cập",
   "identity.auth.removePasskey": "Xóa",
   "identity.auth.removeTitle": "Xóa khóa truy cập “{name}”?",
-  "identity.auth.removeNotice": "Khóa này sẽ không dùng để đăng nhập được nữa và thành viên sẽ bị đăng xuất ở mọi nơi, kể cả ứng dụng. Nếu bắt buộc dùng khóa bảo mật, họ phải thêm khóa khác vào lần đăng nhập sau. Nếu đây là cách đăng nhập duy nhất, hãy cấp liên kết khôi phục. Chỉ thực hiện sau khi xác minh chính thành viên đó yêu cầu.",
+  "identity.auth.removeNotice":
+    "Khóa này sẽ không dùng để đăng nhập được nữa và thành viên sẽ bị đăng xuất ở mọi nơi, kể cả ứng dụng. Nếu bắt buộc dùng khóa bảo mật, họ phải thêm khóa khác vào lần đăng nhập sau. Nếu đây là cách đăng nhập duy nhất, hãy cấp liên kết khôi phục. Chỉ thực hiện sau khi xác minh chính thành viên đó yêu cầu.",
   "identity.auth.passkeyRemoved": "Đã xóa khóa truy cập “{name}” của {member} và đăng xuất thành viên này.",
   "identity.auth.keylessTitle": "Yêu cầu mọi người dùng khóa bảo mật?",
-  "identity.auth.keylessNotice": "Có {count, number} quản trị viên chưa có khóa bảo mật: {names}. Khi khóa trở thành bắt buộc, họ chỉ có thể vào bước thêm khóa. Nếu mất khóa, họ cần quản trị viên khác xóa khóa đó.",
+  "identity.auth.keylessNotice":
+    "Có {count, number} quản trị viên chưa có khóa bảo mật: {names}. Khi khóa trở thành bắt buộc, họ chỉ có thể vào bước thêm khóa. Nếu mất khóa, họ cần quản trị viên khác xóa khóa đó.",
   "identity.auth.requireAnyway": "Vẫn yêu cầu",
   "identity.passwords.title": "Quản lý mật khẩu",
   "identity.passwords.saved": "Đã lưu. Thay đổi có hiệu lực khi mỗi thành viên đăng nhập hoặc đổi mật khẩu lần tới.",
   "identity.passwords.policy": "Chính sách mật khẩu",
-  "identity.passwords.policyLead": "Áp dụng cho thành viên dùng mật khẩu không gian làm việc để đăng nhập. Người dùng dịch vụ đăng nhập của công ty không bị ảnh hưởng. Thành viên của nhiều tổ chức phải tuân theo chính sách nghiêm ngặt nhất.",
+  "identity.passwords.policyLead":
+    "Áp dụng cho thành viên dùng mật khẩu không gian làm việc để đăng nhập. Người dùng dịch vụ đăng nhập của công ty không bị ảnh hưởng. Thành viên của nhiều tổ chức phải tuân theo chính sách nghiêm ngặt nhất.",
   "identity.passwords.minLength": "Độ dài tối thiểu",
   "identity.passwords.maxLength": "Độ dài tối đa",
   "identity.passwords.lengthNote": "Từ 8 đến 128 ký tự, mặc định là 8.",
@@ -1002,9 +1143,11 @@ export default {
   "identity.passwords.expiry": "Thời hạn",
   "identity.passwords.never": "Không bao giờ hết hạn",
   "identity.passwords.enforce": "Bắt buộc áp dụng chính sách mật khẩu khi đăng nhập lần tới",
-  "identity.passwords.enforceNote": "Thành viên có mật khẩu không đáp ứng chính sách phải đổi mật khẩu trước tiên khi đăng nhập lần tới. Nếu tắt, chính sách chỉ áp dụng vào lần đổi mật khẩu tiếp theo.",
+  "identity.passwords.enforceNote":
+    "Thành viên có mật khẩu không đáp ứng chính sách phải đổi mật khẩu trước tiên khi đăng nhập lần tới. Nếu tắt, chính sách chỉ áp dụng vào lần đổi mật khẩu tiếp theo.",
   "identity.passwords.report": "Báo cáo mật khẩu",
-  "identity.passwords.reportLead": "Xem mức tuân thủ chính sách của từng thành viên đăng nhập bằng mật khẩu không gian làm việc. Mật khẩu không bao giờ được hiển thị hay lưu ở dạng đọc được.",
+  "identity.passwords.reportLead":
+    "Xem mức tuân thủ chính sách của từng thành viên đăng nhập bằng mật khẩu không gian làm việc. Mật khẩu không bao giờ được hiển thị hay lưu ở dạng đọc được.",
   "identity.passwords.none": "Không có thành viên nào đăng nhập bằng mật khẩu không gian làm việc trong tổ chức này.",
   "identity.passwords.member": "Thành viên",
   "identity.passwords.lengthColumn": "Độ dài",
@@ -1020,17 +1163,21 @@ export default {
   "identity.passwords.on": "Bật",
   "identity.passwords.off": "Tắt",
   "identity.passwords.strong": "Bắt buộc dùng mật khẩu mạnh",
-  "identity.passwords.strongNote": "Mật khẩu phổ biến, dễ đoán hoặc được tạo từ tên hay địa chỉ của thành viên đều bị từ chối bất kể độ dài.",
+  "identity.passwords.strongNote":
+    "Mật khẩu phổ biến, dễ đoán hoặc được tạo từ tên hay địa chỉ của thành viên đều bị từ chối bất kể độ dài.",
   "identity.passwords.history": "Mật khẩu được ghi nhớ",
   "identity.passwords.historyCount": "{count, plural, =1 {Mật khẩu hiện tại} other {# mật khẩu gần nhất}}",
   "identity.transport.title": "Kết nối được mã hóa",
   "identity.transport.saved": "Đã lưu. Áp dụng từ yêu cầu tiếp theo.",
   "identity.transport.policy": "Chính sách truyền dữ liệu",
-  "identity.transport.policyLead": "Yêu cầu mọi lần đăng nhập, yêu cầu mã thông báo OAuth và lệnh gọi API của tổ chức này đều qua TLS.",
+  "identity.transport.policyLead":
+    "Yêu cầu mọi lần đăng nhập, yêu cầu mã thông báo OAuth và lệnh gọi API của tổ chức này đều qua TLS.",
   "identity.transport.require": "Yêu cầu kết nối được mã hóa (HTTPS)",
-  "identity.transport.requireNote": "Khi bật, yêu cầu HTTP không mã hóa sẽ bị từ chối kèm lý do và phản hồi mã hóa sẽ gửi Strict-Transport-Security. Khi dùng proxy ngược, chỉ tin cậy X-Forwarded-Proto từ các máy trong WORKSPACE_TRUSTED_PROXIES.",
+  "identity.transport.requireNote":
+    "Khi bật, yêu cầu HTTP không mã hóa sẽ bị từ chối kèm lý do và phản hồi mã hóa sẽ gửi Strict-Transport-Security. Khi dùng proxy ngược, chỉ tin cậy X-Forwarded-Proto từ các máy trong WORKSPACE_TRUSTED_PROXIES.",
   "identity.transport.posture": "Kết nối hiện tại và proxy đáng tin cậy",
-  "identity.transport.postureLead": "Cách yêu cầu này đến máy chủ không gian làm việc và những proxy ngược được bản triển khai tin cậy.",
+  "identity.transport.postureLead":
+    "Cách yêu cầu này đến máy chủ không gian làm việc và những proxy ngược được bản triển khai tin cậy.",
   "identity.transport.current": "Yêu cầu hiện tại",
   "identity.transport.via.tls": "Đã mã hóa (TLS trực tiếp)",
   "identity.transport.via.trusted_proxy": "Đã mã hóa (HTTPS qua proxy đáng tin cậy)",
@@ -1041,18 +1188,22 @@ export default {
   "identity.sso.template": "Cấu hình sẵn từ danh mục ứng dụng (không bắt buộc)",
   "identity.sso.templateCustom": "Ứng dụng OIDC tùy chỉnh",
   "identity.ssoPage.title": "Đăng nhập một lần",
-  "identity.ssoPage.lead": "Thiết lập đăng nhập một lần theo hai chiều. Thành viên có thể đăng nhập qua nhà cung cấp danh tính OpenID Connect hoặc SAML 2.0 của công ty và dùng tài khoản Open Workspace để vào các công cụ khác của công ty.",
+  "identity.ssoPage.lead":
+    "Thiết lập đăng nhập một lần theo hai chiều. Thành viên có thể đăng nhập qua nhà cung cấp danh tính OpenID Connect hoặc SAML 2.0 của công ty và dùng tài khoản Open Workspace để vào các công cụ khác của công ty.",
   "identity.ssoPage.providersHeading": "Nhà cung cấp danh tính của công ty",
-  "identity.ssoPage.providersLead": "Cho phép thành viên đăng nhập qua nhà cung cấp danh tính bên ngoài OpenID Connect hoặc SAML 2.0 khớp với miền email.",
+  "identity.ssoPage.providersLead":
+    "Cho phép thành viên đăng nhập qua nhà cung cấp danh tính bên ngoài OpenID Connect hoặc SAML 2.0 khớp với miền email.",
   "identity.ssoPage.addProvider": "Thêm nhà cung cấp danh tính",
   "identity.ssoPage.noneProviders": "Chưa thiết lập nhà cung cấp danh tính bên ngoài cho tổ chức này.",
   "identity.ssoPage.protocol": "Giao thức",
   "identity.ssoPage.protocolSaml": "SAML 2.0",
-  "identity.ssoPage.protocolSamlNote": "Nhà cung cấp dịch vụ gọn nhẹ (HTTP-Redirect AuthnRequest, HTTP-POST ACS có xác minh chữ ký X.509).",
+  "identity.ssoPage.protocolSamlNote":
+    "Nhà cung cấp dịch vụ gọn nhẹ (HTTP-Redirect AuthnRequest, HTTP-POST ACS có xác minh chữ ký X.509).",
   "identity.ssoPage.protocolOidc": "OpenID Connect",
   "identity.ssoPage.protocolOidcNote": "Luồng mã ủy quyền có PKCE với bên phát hành OIDC của công ty.",
   "identity.ssoPage.domains": "Miền email",
-  "identity.ssoPage.domainsNote": "Các miền phân tách bằng dấu phẩy (ví dụ acme.example). Chỉ chấp nhận địa chỉ đã xác minh thuộc các miền này.",
+  "identity.ssoPage.domainsNote":
+    "Các miền phân tách bằng dấu phẩy (ví dụ acme.example). Chỉ chấp nhận địa chỉ đã xác minh thuộc các miền này.",
   "identity.ssoPage.configuration": "Cấu hình",
   "identity.ssoPage.secretSet": "Khóa bí mật của ứng dụng khách đã niêm phong",
   "identity.ssoPage.publicClient": "Ứng dụng khách công khai (PKCE)",
@@ -1060,7 +1211,8 @@ export default {
   "identity.ssoPage.setup": "Thông tin thiết lập",
   "identity.ssoPage.setupOf": "Thông tin thiết lập cho {name}",
   "identity.ssoPage.setupTitle": "Thiết lập nhà cung cấp dịch vụ cho {name}",
-  "identity.ssoPage.samlSetupLead": "Sao chép các giá trị nhà cung cấp dịch vụ này vào bảng điều khiển của nhà cung cấp danh tính SAML 2.0 hoặc nhập XML siêu dữ liệu.",
+  "identity.ssoPage.samlSetupLead":
+    "Sao chép các giá trị nhà cung cấp dịch vụ này vào bảng điều khiển của nhà cung cấp danh tính SAML 2.0 hoặc nhập XML siêu dữ liệu.",
   "identity.ssoPage.oidcSetupLead": "Đăng ký địa chỉ chuyển hướng này với nhà cung cấp danh tính OpenID Connect.",
   "identity.ssoPage.spEntityId": "ID thực thể SP",
   "identity.ssoPage.acsUrl": "URL dịch vụ tiếp nhận xác nhận (ACS)",
@@ -1076,7 +1228,8 @@ export default {
   "identity.ssoPage.certificate": "Chứng chỉ ký X.509 của IdP (PEM)",
   "identity.ssoPage.certKeepHint": "Để trống để giữ chứng chỉ hiện tại",
   "identity.ssoPage.enableNow": "Bật đăng nhập qua nhà cung cấp này",
-  "identity.ssoPage.removeProviderNotice": "Nhà cung cấp {name} và mọi khóa bí mật ứng dụng khách đã niêm phong sẽ bị xóa. Thành viên sẽ không thể đăng nhập qua nhà cung cấp này nữa.",
+  "identity.ssoPage.removeProviderNotice":
+    "Nhà cung cấp {name} và mọi khóa bí mật ứng dụng khách đã niêm phong sẽ bị xóa. Thành viên sẽ không thể đăng nhập qua nhà cung cấp này nữa.",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
@@ -1088,15 +1241,19 @@ export default {
   "identity.agents.filterAll": "Tất cả hoạt động",
   "identity.agents.filterPlaces": "Cuộc họp và không gian",
   "identity.scim.title": "Cấp tài khoản qua SCIM",
-  "identity.scim.lead": "Kết nối Okta, Microsoft Entra ID hoặc Google Cloud Identity qua SCIM 2.0 để tự động cấp phát người dùng, phòng ban và nhóm, đồng thời thu hồi ngay các phiên khi tài khoản bị vô hiệu hóa.",
+  "identity.scim.lead":
+    "Kết nối Okta, Microsoft Entra ID hoặc Google Cloud Identity qua SCIM 2.0 để tự động cấp phát người dùng, phòng ban và nhóm, đồng thời thu hồi ngay các phiên khi tài khoản bị vô hiệu hóa.",
   "identity.scim.endpointHeading": "Điểm cuối SCIM 2.0",
-  "identity.scim.endpointLead": "Thiết lập URL cơ sở này và mã Bearer có phạm vi giới hạn trong tổ chức tại phần cài đặt cấp phát SCIM 2.0 của nhà cung cấp danh tính.",
+  "identity.scim.endpointLead":
+    "Thiết lập URL cơ sở này và mã Bearer có phạm vi giới hạn trong tổ chức tại phần cài đặt cấp phát SCIM 2.0 của nhà cung cấp danh tính.",
   "identity.scim.baseUrlLabel": "URL cơ sở SCIM 2.0",
-  "identity.scim.idpGuide": "Các điểm cuối được hỗ trợ: /ServiceProviderConfig, /Schemas, /ResourceTypes, /Users (có phần mở rộng Enterprise User cho department, costCenter, employeeNumber, manager) và /Groups. Tương thích với Okta, Microsoft Entra ID và Google Cloud Identity.",
+  "identity.scim.idpGuide":
+    "Các điểm cuối được hỗ trợ: /ServiceProviderConfig, /Schemas, /ResourceTypes, /Users (có phần mở rộng Enterprise User cho department, costCenter, employeeNumber, manager) và /Groups. Tương thích với Okta, Microsoft Entra ID và Google Cloud Identity.",
   "identity.scim.copy": "Sao chép",
   "identity.scim.copied": "Đã sao chép",
   "identity.scim.tokensHeading": "Mã Bearer",
-  "identity.scim.tokensLead": "Mỗi mã chỉ gắn với tổ chức này, được hiển thị một lần khi tạo và chỉ được lưu dưới dạng mã băm SHA-256 có thêm salt.",
+  "identity.scim.tokensLead":
+    "Mỗi mã chỉ gắn với tổ chức này, được hiển thị một lần khi tạo và chỉ được lưu dưới dạng mã băm SHA-256 có thêm salt.",
   "identity.scim.createToken": "Tạo mã thông báo SCIM",
   "identity.scim.none": "Chưa có mã Bearer cho SCIM.",
   "identity.scim.colName": "Tên",
@@ -1117,16 +1274,20 @@ export default {
   "identity.scim.expiresDaysLabel": "Số ngày có hiệu lực (không bắt buộc)",
   "identity.scim.expiresDaysHint": "Để trống nếu muốn mã không hết hạn hoặc nhập từ 1 đến 730 ngày.",
   "identity.scim.issuedTitle": "Mã SCIM cho {name}",
-  "identity.scim.issuedOnceWarning": "Hãy sao chép mã Bearer này ngay. Mã chỉ hiển thị một lần và bạn không thể lấy lại mã sau khi đóng hộp thoại này.",
+  "identity.scim.issuedOnceWarning":
+    "Hãy sao chép mã Bearer này ngay. Mã chỉ hiển thị một lần và bạn không thể lấy lại mã sau khi đóng hộp thoại này.",
   "identity.scim.bearerTokenLabel": "Mã Bearer cho SCIM",
   "identity.scim.revokeTitle": "Thu hồi {name}?",
   "identity.scim.revokeNotice": "Việc thu hồi {name} sẽ chặn ngay mọi yêu cầu SCIM 2.0 sử dụng mã này.",
   "identity.scim.deptOwnershipHeading": "Quyền quản lý cây phòng ban",
-  "identity.scim.deptOwnershipLead": "Khi bật tùy chọn này và có mã SCIM đang hoạt động, dữ liệu cấp phát đến từ SCIM sẽ quyết định cây phòng ban. Bạn không thể tạo, chỉnh sửa, di chuyển hay lưu trữ phòng ban theo cách thủ công.",
+  "identity.scim.deptOwnershipLead":
+    "Khi bật tùy chọn này và có mã SCIM đang hoạt động, dữ liệu cấp phát đến từ SCIM sẽ quyết định cây phòng ban. Bạn không thể tạo, chỉnh sửa, di chuyển hay lưu trữ phòng ban theo cách thủ công.",
   "identity.scim.ownsDepartmentTreeLabel": "SCIM quản lý cây phòng ban",
-  "identity.scim.ownsDepartmentTreeNeedsToken": "Chế độ khóa có hiệu lực ngay khi bạn thiết lập ít nhất một mã Bearer cho SCIM đang hoạt động bên dưới.",
+  "identity.scim.ownsDepartmentTreeNeedsToken":
+    "Chế độ khóa có hiệu lực ngay khi bạn thiết lập ít nhất một mã Bearer cho SCIM đang hoạt động bên dưới.",
   "identity.agents.tab.pending": "Thay đổi chờ xác nhận",
-  "identity.agents.pending.lead": "Các thay đổi do tác nhân bên ngoài hoặc Tác nhân không gian làm việc chuẩn bị đang chờ bạn xem xét trước khi có hiệu lực.",
+  "identity.agents.pending.lead":
+    "Các thay đổi do tác nhân bên ngoài hoặc Tác nhân không gian làm việc chuẩn bị đang chờ bạn xem xét trước khi có hiệu lực.",
   "identity.agents.pending.empty": "Không có thay đổi nào đang chờ xem xét.",
   "identity.agents.pending.viewDetails": "Xem chi tiết",
   "identity.agents.pending.hideDetails": "Ẩn chi tiết",
@@ -1136,7 +1297,8 @@ export default {
   "identity.agents.pending.undo": "Hoàn tác",
   "identity.agents.pending.openToConfirm": "Hãy mở phần chi tiết trước để xác nhận thay đổi này.",
   "identity.agents.pending.cannotUndo": "Không thể hoàn tác sau khi xác nhận.",
-  "identity.agents.pending.conflict": "Tệp đã bị chỉnh sửa kể từ khi thay đổi này được chuẩn bị. Hãy kiểm tra chi tiết trước khi xác nhận.",
+  "identity.agents.pending.conflict":
+    "Tệp đã bị chỉnh sửa kể từ khi thay đổi này được chuẩn bị. Hãy kiểm tra chi tiết trước khi xác nhận.",
   "identity.agents.pending.confirmedNotice": "Đã xác nhận và áp dụng thay đổi.",
   "identity.agents.pending.discardedNotice": "Đã loại bỏ thay đổi chờ xác nhận.",
   "identity.agents.pending.undoneNotice": "Đã hoàn tác thay đổi.",
@@ -1159,28 +1321,39 @@ export default {
   "identity.admin.identity.sso.name": "Đăng nhập một lần",
   "identity.admin.identity.scim.name": "Cấp tài khoản qua SCIM",
   "identity.setup.administrator.title": "Quản trị viên và tổ chức",
-  "identity.setup.administrator.description": "Thiết lập quản trị viên không gian làm việc và cách đăng nhập, tên tổ chức, ngôn ngữ, định dạng và múi giờ.",
+  "identity.setup.administrator.description":
+    "Thiết lập quản trị viên không gian làm việc và cách đăng nhập, tên tổ chức, ngôn ngữ, định dạng và múi giờ.",
   "identity.platformSetup.choose": "Chọn nền tảng",
   "identity.platformSetup.createApp": "Tạo ứng dụng",
   "identity.platformSetup.enterCredentials": "Nhập thông tin xác thực",
   "identity.platformSetup.verify": "Xác minh kết nối",
   "identity.platformSetup.progress": "Tiến trình thiết lập bot",
   "identity.platformSetup.prepare": "Trước khi kết nối {platform}",
-  "identity.platformSetup.workspace": "Chọn một không gian làm việc nơi bạn có thể cài đặt ứng dụng hoặc gửi yêu cầu phê duyệt.",
-  "identity.platformSetup.slackPrepare": "Hãy tạo cấu hình tại đây trước. Ở bước tiếp theo, dùng tệp kê khai để tạo ứng dụng Slack mới hoặc cập nhật ứng dụng hiện có.",
-  "identity.platformSetup.feishuPrepare": "Tìm App ID và App Secret trong mục Credentials & Basic Info, rồi nhập vào đây ở bước tiếp theo.",
-  "identity.platformSetup.network": "Đảm bảo tiến trình xử lý luôn chạy và có quyền truy cập HTTPS cùng WebSocket ra bên ngoài. Thành viên cần mở được URL của không gian làm việc.",
-  "identity.platformSetup.callbackHelp": "Chọn tùy chọn này khi nền tảng có thể truy cập được điểm cuối HTTPS công khai của bạn.",
+  "identity.platformSetup.workspace":
+    "Chọn một không gian làm việc nơi bạn có thể cài đặt ứng dụng hoặc gửi yêu cầu phê duyệt.",
+  "identity.platformSetup.slackPrepare":
+    "Hãy tạo cấu hình tại đây trước. Ở bước tiếp theo, dùng tệp kê khai để tạo ứng dụng Slack mới hoặc cập nhật ứng dụng hiện có.",
+  "identity.platformSetup.feishuPrepare":
+    "Tìm App ID và App Secret trong mục Credentials & Basic Info, rồi nhập vào đây ở bước tiếp theo.",
+  "identity.platformSetup.network":
+    "Đảm bảo tiến trình xử lý luôn chạy và có quyền truy cập HTTPS cùng WebSocket ra bên ngoài. Thành viên cần mở được URL của không gian làm việc.",
+  "identity.platformSetup.callbackHelp":
+    "Chọn tùy chọn này khi nền tảng có thể truy cập được điểm cuối HTTPS công khai của bạn.",
   "identity.platformSetup.import": "Nhập vào Slack",
-  "identity.platformSetup.slackKeys": "Lấy Bot User OAuth Token (xoxb-) từ mục OAuth & Permissions sau khi cài đặt ứng dụng.",
-  "identity.platformSetup.feishuKeys": "Sao chép App ID và App Secret từ mục Credentials & Basic Info của cùng ứng dụng tùy chỉnh đó.",
-  "identity.platformSetup.secretHint": "Khi lưu với đầy đủ thông tin xác thực bắt buộc, hệ thống sẽ kiểm tra danh tính bot. Các khóa bí mật đã lưu sẽ không hiển thị lại.",
+  "identity.platformSetup.slackKeys":
+    "Lấy Bot User OAuth Token (xoxb-) từ mục OAuth & Permissions sau khi cài đặt ứng dụng.",
+  "identity.platformSetup.feishuKeys":
+    "Sao chép App ID và App Secret từ mục Credentials & Basic Info của cùng ứng dụng tùy chỉnh đó.",
+  "identity.platformSetup.secretHint":
+    "Khi lưu với đầy đủ thông tin xác thực bắt buộc, hệ thống sẽ kiểm tra danh tính bot. Các khóa bí mật đã lưu sẽ không hiển thị lại.",
   "identity.platformSetup.apply": "Yêu cầu quyền",
-  "identity.platformSetup.applyHint": "Trong mục Permissions, chọn quyền cấp đối tượng thuê (tenant permissions) rồi tìm kiếm từng mã bên dưới. Gửi yêu cầu phê duyệt nếu cần.",
+  "identity.platformSetup.applyHint":
+    "Trong mục Permissions, chọn quyền cấp đối tượng thuê (tenant permissions) rồi tìm kiếm từng mã bên dưới. Gửi yêu cầu phê duyệt nếu cần.",
   "identity.platformSetup.tenantScopes": "Quyền cấp đối tượng thuê ({count})",
   "identity.platformSetup.botScopes": "Phạm vi mã thông báo bot ({count})",
   "identity.platformSetup.events": "Đăng ký sự kiện",
-  "identity.platformSetup.slackEvents": "Trong Event Subscriptions, bật sự kiện, kiểm tra mục Subscribe to bot events và giữ Socket Mode luôn bật.",
+  "identity.platformSetup.slackEvents":
+    "Trong Event Subscriptions, bật sự kiện, kiểm tra mục Subscribe to bot events và giữ Socket Mode luôn bật.",
   "identity.platformSetup.viewManifest": "Xem JSON cấu hình",
   "identity.platformSetup.mentions": "Đọc các lượt nhắc đến bot",
   "identity.platformSetup.direct": "Đọc tin nhắn gửi trực tiếp cho bot",
@@ -1198,49 +1371,72 @@ export default {
   "identity.platformSetup.checkedAt": "Đã kiểm tra trạng thái lúc {time}",
   "identity.platformSetup.checking": "Đang kiểm tra…",
   "identity.platformSetup.confirm": "Kiểm tra việc nhận sự kiện",
-  "identity.platformSetup.worker": "Đang chờ tiến trình xử lý. Hãy kiểm tra trạng thái kết nối ở trên và tải lại trang sau khi khắc phục sự cố.",
-  "identity.platformSetup.verifyAddress": "Đang chờ nền tảng xác minh URL yêu cầu này. Hãy lưu URL đó trong bảng điều khiển nhà phát triển.",
-  "identity.platformSetup.transportReady": "Kết nối đã được xác minh. Hãy kiểm tra các sự kiện đã đăng ký, rồi thử gửi tin nhắn trong ứng dụng.",
-  "identity.platformSetup.manual": "Hãy kiểm tra câu trả lời trong ứng dụng trò chuyện. Trang này không gửi tin nhắn thử nghiệm.",
-  "identity.platformSetup.testInvite": "Nhắn tin trực tiếp cho {app}, hoặc mời ứng dụng vào một nhóm nội bộ và @nhắc đến nó.",
-  "identity.platformSetup.testLink": "Trong lần sử dụng đầu tiên, hãy mở liên kết riêng tư, đăng nhập vào không gian làm việc và cho phép trả lời.",
-  "identity.platformSetup.testReply": "Gửi một tin nhắn khác và kiểm tra câu trả lời. Các câu trả lời dựa trên dữ liệu không gian làm việc sẽ ở chế độ riêng tư cho đến khi bạn chọn chia sẻ.",
-  "identity.platformSetup.testHelp": "Không nhận được liên kết? Hãy kiểm tra đối tượng sử dụng ứng dụng và các sự kiện. Vẫn không có câu trả lời sau khi liên kết? Hãy kiểm tra mô hình trò chuyện của không gian làm việc.",
+  "identity.platformSetup.worker":
+    "Đang chờ tiến trình xử lý. Hãy kiểm tra trạng thái kết nối ở trên và tải lại trang sau khi khắc phục sự cố.",
+  "identity.platformSetup.verifyAddress":
+    "Đang chờ nền tảng xác minh URL yêu cầu này. Hãy lưu URL đó trong bảng điều khiển nhà phát triển.",
+  "identity.platformSetup.transportReady":
+    "Kết nối đã được xác minh. Hãy kiểm tra các sự kiện đã đăng ký, rồi thử gửi tin nhắn trong ứng dụng.",
+  "identity.platformSetup.manual":
+    "Hãy kiểm tra câu trả lời trong ứng dụng trò chuyện. Trang này không gửi tin nhắn thử nghiệm.",
+  "identity.platformSetup.testInvite":
+    "Nhắn tin trực tiếp cho {app}, hoặc mời ứng dụng vào một nhóm nội bộ và @nhắc đến nó.",
+  "identity.platformSetup.testLink":
+    "Trong lần sử dụng đầu tiên, hãy mở liên kết riêng tư, đăng nhập vào không gian làm việc và cho phép trả lời.",
+  "identity.platformSetup.testReply":
+    "Gửi một tin nhắn khác và kiểm tra câu trả lời. Các câu trả lời dựa trên dữ liệu không gian làm việc sẽ ở chế độ riêng tư cho đến khi bạn chọn chia sẻ.",
+  "identity.platformSetup.testHelp":
+    "Không nhận được liên kết? Hãy kiểm tra đối tượng sử dụng ứng dụng và các sự kiện. Vẫn không có câu trả lời sau khi liên kết? Hãy kiểm tra mô hình trò chuyện của không gian làm việc.",
   "identity.platformSetup.details": "Tính năng và thông tin xác thực",
   "identity.platformSetup.both": "Kết nối dài hạn hoặc HTTPS callback",
   "identity.platformSetup.transport": "Phương thức kết nối",
   "identity.platformSetup.socket": "Kết nối dài hạn",
   "identity.platformSetup.callback": "HTTPS callback",
   "identity.platformSetup.socketHint": "Khuyên dùng cho mạng nội bộ. Không cần URL callback công khai.",
-  "identity.platformSetup.callbackHint": "Đặt WORKSPACE_URL thành địa chỉ HTTPS công khai của không gian làm việc trước khi tạo cấu hình.",
+  "identity.platformSetup.callbackHint":
+    "Đặt WORKSPACE_URL thành địa chỉ HTTPS công khai của không gian làm việc trước khi tạo cấu hình.",
   "identity.platformSetup.change": "Đổi phương thức kết nối",
-  "identity.platformSetup.switchNote": "Thao tác này sẽ dừng kết nối hiện tại và xóa thông tin xác thực riêng của phương thức đó. Thông tin xác thực dùng chung và các tài khoản đã liên kết vẫn được giữ lại. Hãy cập nhật cài đặt ứng dụng trên nền tảng nữa.",
+  "identity.platformSetup.switchNote":
+    "Thao tác này sẽ dừng kết nối hiện tại và xóa thông tin xác thực riêng của phương thức đó. Thông tin xác thực dùng chung và các tài khoản đã liên kết vẫn được giữ lại. Hãy cập nhật cài đặt ứng dụng trên nền tảng nữa.",
   "identity.platformSetup.connecting": "Đang chờ kết nối",
   "identity.platformSetup.console": "Mở bảng điều khiển nhà phát triển {platform}",
   "identity.platformSetup.teamHint": "Mở Slack trong trình duyệt và sao chép đoạn T… từ app.slack.com/client/T…/C….",
-  "identity.platformSetup.slackApp": "Chọn Create New App → From a manifest. Chọn không gian làm việc tương ứng và dán JSON. Với ứng dụng đã có, hãy cập nhật App Manifest.",
-  "identity.platformSetup.slackSocket": "Bật Socket Mode. Trong Basic Information → App-Level Tokens, tạo mã thông báo với phạm vi này.",
-  "identity.platformSetup.slackCallback": "Tắt Socket Mode. Lưu Signing Secret từ Basic Information tại đây trước khi xác minh URL yêu cầu trong Event Subscriptions.",
-  "identity.platformSetup.slackInstall": "Kiểm tra lại các quyền của bot, rồi cài đặt hoặc cài đặt lại ứng dụng. Gửi yêu cầu cho quản trị viên Slack nếu được nhắc phê duyệt.",
-  "identity.platformSetup.feishuApp": "Tạo ứng dụng tùy chỉnh trong bảng điều khiển nhà phát triển. Trong mục Add features, bật Bot.",
+  "identity.platformSetup.slackApp":
+    "Chọn Create New App → From a manifest. Chọn không gian làm việc tương ứng và dán JSON. Với ứng dụng đã có, hãy cập nhật App Manifest.",
+  "identity.platformSetup.slackSocket":
+    "Bật Socket Mode. Trong Basic Information → App-Level Tokens, tạo mã thông báo với phạm vi này.",
+  "identity.platformSetup.slackCallback":
+    "Tắt Socket Mode. Lưu Signing Secret từ Basic Information tại đây trước khi xác minh URL yêu cầu trong Event Subscriptions.",
+  "identity.platformSetup.slackInstall":
+    "Kiểm tra lại các quyền của bot, rồi cài đặt hoặc cài đặt lại ứng dụng. Gửi yêu cầu cho quản trị viên Slack nếu được nhắc phê duyệt.",
+  "identity.platformSetup.feishuApp":
+    "Tạo ứng dụng tùy chỉnh trong bảng điều khiển nhà phát triển. Trong mục Add features, bật Bot.",
   "identity.platformSetup.feishuSubscribe": "Trong Events & Callbacks, chọn kết nối dài hạn và thêm các sự kiện này.",
-  "identity.platformSetup.feishuSocket": "Sau khi OWS hiển thị đã kết nối, hãy vào Events & Callbacks, chọn kết nối dài hạn và thêm các sự kiện này.",
-  "identity.platformSetup.feishuCallback": "Lưu Verification Token và Encrypt Key tại đây trước. Trong Events & Callbacks, nhập URL yêu cầu đã tạo và thêm các sự kiện này.",
-  "identity.platformSetup.feishuInstall": "Tạo phiên bản, thiết lập phạm vi người được phép sử dụng ứng dụng rồi gửi duyệt để phát hành.",
+  "identity.platformSetup.feishuSocket":
+    "Sau khi OWS hiển thị đã kết nối, hãy vào Events & Callbacks, chọn kết nối dài hạn và thêm các sự kiện này.",
+  "identity.platformSetup.feishuCallback":
+    "Lưu Verification Token và Encrypt Key tại đây trước. Trong Events & Callbacks, nhập URL yêu cầu đã tạo và thêm các sự kiện này.",
+  "identity.platformSetup.feishuInstall":
+    "Tạo phiên bản, thiết lập phạm vi người được phép sử dụng ứng dụng rồi gửi duyệt để phát hành.",
   "identity.platformSetup.tryBot": "Thử nghiệm trong trò chuyện",
   "identity.platformSetup.reference": "Kiểm tra quyền và sự kiện ({count} phạm vi bot)",
-  "identity.platformSetup.checkCredentials": "Kiểm tra xem thông tin xác thực của ứng dụng và bot có thuộc không gian làm việc đã chọn hay không rồi thử lại.",
+  "identity.platformSetup.checkCredentials":
+    "Kiểm tra xem thông tin xác thực của ứng dụng và bot có thuộc không gian làm việc đã chọn hay không rồi thử lại.",
   "identity.platformCredential.slack.appToken": "Mã thông báo cấp ứng dụng (xapp-)",
   "identity.platformLink.accounts": "Tài khoản trò chuyện đã liên kết",
-  "identity.platformLink.start": "Để liên kết tài khoản, hãy nhắn tin cho bot của tổ chức hoặc nhắc đến bot trong một kênh nội bộ. Mở liên kết dùng một lần được gửi riêng cho bạn. Nếu liên kết đã hết hạn, hãy nhắn lại cho bot.",
+  "identity.platformLink.start":
+    "Để liên kết tài khoản, hãy nhắn tin cho bot của tổ chức hoặc nhắc đến bot trong một kênh nội bộ. Mở liên kết dùng một lần được gửi riêng cho bạn. Nếu liên kết đã hết hạn, hãy nhắn lại cho bot.",
   "identity.platformLink.remove": "Hủy liên kết",
-  "identity.platformLink.stop": "Tài khoản trò chuyện này sẽ mất quyền truy cập vào tác nhân của bạn. Nhắc đến bot lần nữa để kết nối lại.",
+  "identity.platformLink.stop":
+    "Tài khoản trò chuyện này sẽ mất quyền truy cập vào tác nhân của bạn. Nhắc đến bot lần nữa để kết nối lại.",
   "identity.platformLink.confirmRemove": "Xác nhận hủy liên kết",
-  "identity.platformLink.privacy": "Cho phép bot trả lời tin nhắn trực tiếp và các lượt nhắc đến bạn trong nhóm. Tác nhân của bạn sử dụng quyền hạn không gian làm việc của bạn. Câu trả lời dựa trên dữ liệu không gian làm việc sẽ được giữ riêng tư cho đến khi bạn chọn chia sẻ.",
-  "identity.platformLink.next": "Hãy gửi lại yêu cầu của bạn. Trong nhóm, hãy nhắc đến bot mỗi lần sử dụng. Dùng liên kết nhiệm vụ riêng tư để xem xét hành động hoặc chia sẻ câu trả lời.",
+  "identity.platformLink.privacy":
+    "Cho phép bot trả lời tin nhắn trực tiếp và các lượt nhắc đến bạn trong nhóm. Tác nhân của bạn sử dụng quyền hạn không gian làm việc của bạn. Câu trả lời dựa trên dữ liệu không gian làm việc sẽ được giữ riêng tư cho đến khi bạn chọn chia sẻ.",
+  "identity.platformLink.next":
+    "Hãy gửi lại yêu cầu của bạn. Trong nhóm, hãy nhắc đến bot mỗi lần sử dụng. Dùng liên kết nhiệm vụ riêng tư để xem xét hành động hoặc chia sẻ câu trả lời.",
   "identity.platformLink.manage": "Quản lý tài khoản trò chuyện trong Tác nhân của tôi",
   "identity.platformName.dingtalk": "DingTalk",
   "identity.platformTask.kept": "Bạn đã giữ câu trả lời này ở chế độ riêng tư.",
   "identity.platformTask.review": "Xem xét trước khi chia sẻ",
-  "identity.platformTask.keep": "Giữ riêng tư"
+  "identity.platformTask.keep": "Giữ riêng tư",
 };

@@ -9,7 +9,8 @@ export default {
   "admin.indexing.verify": "3 · Validar la búsqueda",
   "admin.indexing.example": "Texto del documento",
   "admin.indexing.search": "Comprobar resultados",
-  "admin.indexing.readable": "Busca una frase de la carpeta. Solo aparecen originales que puedes leer. El índice no da acceso.",
+  "admin.indexing.readable":
+    "Busca una frase de la carpeta. Solo aparecen originales que puedes leer. El índice no da acceso.",
   "admin.indexing.noHit": "Sin resultados accesibles. Revisa la fuente y su índice e inténtalo de nuevo.",
   "admin.indexing.advanced": "Avanzado · OCR, búsqueda y ontología",
   "admin.indexing.stop": "Detener indexación",
@@ -17,7 +18,8 @@ export default {
   "admin.indexing.stopHint": "Se excluirá de la búsqueda. Se conservan archivos y permisos.",
   "admin.indexing.startHint": "Se indexará el contenido apto. Se sigue necesitando acceso a cada fuente.",
   "admin.indexing.rebuild": "Confirmar reconstrucción",
-  "admin.indexing.rebuildHint": "Se reconstruirá el índice local de toda la organización. La búsqueda seguirá usando la base de datos.",
+  "admin.indexing.rebuildHint":
+    "Se reconstruirá el índice local de toda la organización. La búsqueda seguirá usando la base de datos.",
   "admin.identity.title": "Cuentas y políticas de inicio de sesión",
   "admin.identity.directory": "Sincronización de directorio · SCIM",
   "admin.identity.delivery": "Entrega de mensajes de chat",
@@ -36,7 +38,8 @@ export default {
   "admin.notices.irreversible": "El envío es irreversible. Cancela para cambiar el aviso o los destinatarios.",
   "admin.notices.uncertain": "Envío sin confirmar. Revisa los envíos antes de crear otro aviso.",
   "admin.review.reload": "Volver a comprobar",
-  "admin.review.jobs": "Los miembros pierden la aplicación y sus herramientas. Las tareas se detienen en el próximo paso. Se conserva lo hecho. Se desconoce cuántas hay en curso.",
+  "admin.review.jobs":
+    "Los miembros pierden la aplicación y sus herramientas. Las tareas se detienen en el próximo paso. Se conserva lo hecho. Se desconoce cuántas hay en curso.",
   "admin.review.consumers": "Servicios que usan estas interfaces · {names}",
   "admin.review.none": "Ninguno declarado",
   "admin.review.saving": "Aplicando…",
@@ -46,17 +49,21 @@ export default {
   "admin.review.direct": "Selección",
   "admin.review.related": "Cambio por dependencia",
   "admin.review.unchanged": "Sin cambios",
-  "admin.review.visibility": "Afecta a miembros, herramientas y tareas programadas. La activación no concede ni restablece permisos.",
+  "admin.review.visibility":
+    "Afecta a miembros, herramientas y tareas programadas. La activación no concede ni restablece permisos.",
   "admin.review.onlyEnabled": "Solo paquetes activos",
   "admin.phone.memberColumn": "Miembro",
-  "admin.phone.memberHint": "Selecciona a un miembro para asignarle una extensión. Edita el número aquí y guarda antes de configurar una línea externa.",
+  "admin.phone.memberHint":
+    "Selecciona a un miembro para asignarle una extensión. Edita el número aquí y guarda antes de configurar una línea externa.",
   "admin.phone.direct": "Línea directa",
   "admin.phone.permission": "Llamadas salientes",
   "admin.phone.setupLine": "Configurar línea",
   "admin.phone.accessFor": "Líneas externas de {name}",
-  "admin.phone.keepRoute": "Debe quedar al menos una persona para recibir o hacer llamadas. Elige Gestionar para cambiar la asignación.",
+  "admin.phone.keepRoute":
+    "Debe quedar al menos una persona para recibir o hacer llamadas. Elige Gestionar para cambiar la asignación.",
   "admin.phone.saveFirst": "Guarda o cancela los cambios antes de configurar las líneas externas.",
-  "admin.phone.deploy": "Pide al administrador que configure la escucha SIP y las redes permitidas y reinicie el servicio. Después, actualiza el estado de las líneas.",
+  "admin.phone.deploy":
+    "Pide al administrador que configure la escucha SIP y las redes permitidas y reinicie el servicio. Después, actualiza el estado de las líneas.",
   "admin.phone.unlink": "Desvincula al miembro de las líneas externas antes de quitar su extensión.",
   "admin.phone.allowedPrefixes": "Prefijos permitidos",
   "admin.phone.internalOnly": "Solo internas",
@@ -66,13 +73,17 @@ export default {
   "admin.phone.numbersStep": "Extensiones",
   "admin.phone.try": "Prueba",
   "admin.phone.selectPeople": "¿Quién necesita una extensión?",
-  "admin.phone.selectHint": "Inclúyete para hacer una prueba. Cada persona recibirá un número corto para llamadas internas.",
+  "admin.phone.selectHint":
+    "Inclúyete para hacer una prueba. Cada persona recibirá un número corto para llamadas internas.",
   "admin.phone.selected": "Selección de miembros ({count})",
   "admin.phone.checkNumbers": "Confirmar las extensiones",
-  "admin.phone.numberHint": "Conserva los números sugeridos o edítalos. Guarda para activar las llamadas internas sin operador.",
+  "admin.phone.numberHint":
+    "Conserva los números sugeridos o edítalos. Guarda para activar las llamadas internas sin operador.",
   "admin.phone.setUp": "Extensiones configuradas",
-  "admin.phone.tryHint": "Pide a otra persona que inicie sesión en otro dispositivo. Abre Llamadas en Meet, marca su extensión y comprueba que ambos os oís.",
-  "admin.phone.askHint": "Pide a dos miembros con extensión que inicien sesión y se llamen en Meet. Para llamar desde esta cuenta, asígnate una extensión.",
+  "admin.phone.tryHint":
+    "Pide a otra persona que inicie sesión en otro dispositivo. Abre Llamadas en Meet, marca su extensión y comprueba que ambos os oís.",
+  "admin.phone.askHint":
+    "Pide a dos miembros con extensión que inicien sesión y se llamen en Meet. Para llamar desde esta cuenta, asígnate una extensión.",
   "admin.phone.openCalls": "Abrir llamadas",
   "admin.phone.done": "Listo",
   "admin.phone.formatExtension": "Introduce entre 4 y 8 dígitos sin cero inicial.",
@@ -87,48 +98,63 @@ export default {
   "admin.phone.network": "Ajustes de reuniones y diagnóstico de red",
   "admin.phone.rosterError": "No se pudieron cargar los empleados.",
   "admin.phone.addNumber": "Añadir número",
-  "admin.phone.reuse": "Reutiliza esta conexión y sus credenciales. Configura por separado los permisos para recibir y hacer llamadas con el nuevo número.",
-  "admin.phone.affects": "Los cambios en la conexión también afectan a otros números ({count}). Cada número conserva sus propios permisos.",
+  "admin.phone.reuse":
+    "Reutiliza esta conexión y sus credenciales. Configura por separado los permisos para recibir y hacer llamadas con el nuevo número.",
+  "admin.phone.affects":
+    "Los cambios en la conexión también afectan a otros números ({count}). Cada número conserva sus propios permisos.",
   "admin.phone.auto": "Automático · según el proveedor",
   "admin.phone.srtp": "Exigir audio cifrado (SRTP)",
   "admin.phone.plain": "RTP sin cifrar",
-  "admin.phone.needTls": "Pide al administrador del sistema que configure la dirección de escucha TLS y el certificado para las llamadas entrantes.",
+  "admin.phone.needTls":
+    "Pide al administrador del sistema que configure la dirección de escucha TLS y el certificado para las llamadas entrantes.",
   "admin.phone.region": "Números sin prefijo internacional",
   "admin.phone.global": "Incluir el prefijo internacional",
   "admin.phone.us": "Norteamérica (+1)",
   "admin.phone.cn": "Móviles de China continental (+86)",
   "admin.phone.ringGroup": "Llamar a la vez",
   "admin.phone.routeHint": "Elige a qué miembros les sonará el teléfono a la vez cuando llamen a este número.",
-  "admin.phone.callerHint": "Elige quién puede llamar desde este número y establece los destinos permitidos y los límites de uso.",
-  "admin.phone.firstAnswer": "Elige a más miembros. Quien responda primero atenderá la llamada. Si alguien la rechaza, solo dejará de sonar su teléfono.",
+  "admin.phone.callerHint":
+    "Elige quién puede llamar desde este número y establece los destinos permitidos y los límites de uso.",
+  "admin.phone.firstAnswer":
+    "Elige a más miembros. Quien responda primero atenderá la llamada. Si alguien la rechaza, solo dejará de sonar su teléfono.",
   "admin.phone.diagnostics": "Pruebas y diagnóstico",
   "admin.phone.probe": "Señalización SIP",
   "admin.phone.authorized": "Miembros autorizados a llamar · {count}",
-  "admin.phone.noDial": "OPTIONS solo comprueba la señalización. Algunos proveedores no responden. Esta prueba nunca realiza una llamada.",
+  "admin.phone.noDial":
+    "OPTIONS solo comprueba la señalización. Algunos proveedores no responden. Esta prueba nunca realiza una llamada.",
   "admin.phone.checkSip": "Comprobar señalización",
   "admin.phone.noResponse": "Sin respuesta · {time}",
   "admin.phone.testNumber": "Número de destino de prueba",
   "admin.phone.preview": "Revisar en Meet",
-  "admin.phone.charge": "Comprueba el número de destino y el identificador de llamada en Meet. La llamada puede tener un coste.",
-  "admin.phone.receiveTest": "Llama al {number} desde otro teléfono. Responde en Meet y comprueba que ambos podéis oíros.",
-  "admin.phone.telnyxSteps": "En Telnyx, asigna este número y un Outbound Voice Profile activo a la misma conexión. Comprueba Allowed Destinations y las restricciones del periodo de prueba.",
-  "admin.phone.twilioSteps": "En Twilio, comprueba el número asignado al troncal, la URI de origen, el acceso de terminación y los permisos geográficos.",
-  "admin.phone.sipSteps": "Comprueba el identificador de llamada, las reglas de marcación, la ruta de entrada y los formatos de audio admitidos por el proveedor.",
-  "admin.phone.verification": "Esta cuenta solo puede llamar a números verificados. Comprueba el número de destino y el nivel de la cuenta.",
+  "admin.phone.charge":
+    "Comprueba el número de destino y el identificador de llamada en Meet. La llamada puede tener un coste.",
+  "admin.phone.receiveTest":
+    "Llama al {number} desde otro teléfono. Responde en Meet y comprueba que ambos podéis oíros.",
+  "admin.phone.telnyxSteps":
+    "En Telnyx, asigna este número y un Outbound Voice Profile activo a la misma conexión. Comprueba Allowed Destinations y las restricciones del periodo de prueba.",
+  "admin.phone.twilioSteps":
+    "En Twilio, comprueba el número asignado al troncal, la URI de origen, el acceso de terminación y los permisos geográficos.",
+  "admin.phone.sipSteps":
+    "Comprueba el identificador de llamada, las reglas de marcación, la ruta de entrada y los formatos de audio admitidos por el proveedor.",
+  "admin.phone.verification":
+    "Esta cuenta solo puede llamar a números verificados. Comprueba el número de destino y el nivel de la cuenta.",
   "admin.phone.country": "Comprueba Allowed Destinations en el perfil de llamadas salientes.",
   "admin.phone.outboundProfile": "Vincula un Outbound Voice Profile activo a esta conexión.",
   "admin.phone.identity": "Comprueba que el proveedor permite usar este identificador en las llamadas salientes.",
   "admin.phone.budget": "Comprueba el saldo, el límite de gasto diario y la tarifa máxima para el destino.",
-  "admin.phone.limit": "Comprueba los límites de llamadas simultáneas de la cuenta, el perfil de llamadas salientes y la conexión.",
+  "admin.phone.limit":
+    "Comprueba los límites de llamadas simultáneas de la cuenta, el perfil de llamadas salientes y la conexión.",
   "admin.phone.credentials": "Confirma el nombre de usuario y la contraseña SIP con el proveedor.",
-  "admin.phone.rejected": "Se ha rechazado la llamada. Confirma con tu proveedor el identificador de llamada, los destinos permitidos y el estado de la cuenta.",
+  "admin.phone.rejected":
+    "Se ha rechazado la llamada. Confirma con tu proveedor el identificador de llamada, los destinos permitidos y el estado de la cuenta.",
   "admin.phone.destination": "Comprueba el número de destino y el prefijo internacional.",
   "admin.phone.incompatible": "Comprueba los códecs de audio, el cifrado y las redes multimedia en ambos extremos.",
   "admin.phone.busy": "La línea está ocupada. Vuelve a intentarlo más tarde.",
   "admin.phone.unreachable": "Comprueba el servidor SIP y consulta el registro del proveedor a la hora indicada.",
   "admin.phone.primary": "Línea predeterminada para llamadas salientes",
   "admin.phone.makePrimary": "Establecer como predeterminada",
-  "admin.phone.install": "Para ofrecer extensiones o líneas telefónicas, pide al administrador del servidor que instale OWS Phone con el comando ows add phone.",
+  "admin.phone.install":
+    "Para ofrecer extensiones o líneas telefónicas, pide al administrador del servidor que instale OWS Phone con el comando ows add phone.",
   "admin.phone.refresh": "Actualizar estado de la línea",
   "admin.phone.connected": "Conexión establecida a las {time} · Comprueba el audio con la otra persona",
   "admin.phone.failedRegistration": "No se ha podido completar el registro. Comprueba las credenciales y el servidor.",
@@ -137,13 +163,17 @@ export default {
   "admin.phone.resume": "Reanudar",
   "admin.phone.stop": "Desactivar la telefonía de empresa y finalizar todas las llamadas telefónicas",
   "admin.phone.confirmStop": "Confirmar y colgar",
-  "admin.phone.disconnect": "Se colgarán de inmediato todas las llamadas por extensiones y líneas externas de esta organización. Las reuniones y las llamadas del espacio de trabajo continuarán.",
-  "admin.phone.drain": "Al pausar, no se podrán hacer ni recibir llamadas nuevas. Las llamadas en curso podrán terminar con normalidad.",
+  "admin.phone.disconnect":
+    "Se colgarán de inmediato todas las llamadas por extensiones y líneas externas de esta organización. Las reuniones y las llamadas del espacio de trabajo continuarán.",
+  "admin.phone.drain":
+    "Al pausar, no se podrán hacer ni recibir llamadas nuevas. Las llamadas en curso podrán terminar con normalidad.",
   "admin.phone.title": "Telefonía de empresa",
   "admin.phone.on": "Activada",
   "admin.phone.off": "Desactivada",
-  "admin.phone.intro": "Asigna extensiones para que los miembros puedan llamarse entre sí en Meet. Añade un proveedor solo para hacer o recibir llamadas externas.",
-  "admin.phone.offline": "El servicio de telefonía no está disponible. Pide al administrador del sistema que lo revise.",
+  "admin.phone.intro":
+    "Asigna extensiones para que los miembros puedan llamarse entre sí en Meet. Añade un proveedor solo para hacer o recibir llamadas externas.",
+  "admin.phone.offline":
+    "El servicio de telefonía no está disponible. Pide al administrador del sistema que lo revise.",
   "admin.phone.extensions": "Extensiones",
   "admin.phone.extension": "Extensión",
   "admin.phone.for": "Extensión de {name}",
@@ -158,17 +188,22 @@ export default {
   "admin.phone.registered": "Registrada",
   "admin.phone.pending": "Pendiente de registro",
   "admin.phone.unverified": "Se requiere una llamada de prueba",
-  "admin.phone.lineHint": "Guarda primero las extensiones. Usa una cuenta y un número que ya tengas con tu proveedor. Las llamadas externas pueden tener coste.",
-  "admin.phone.noSip": "Antes de añadir un proveedor, pide al administrador del despliegue que habilite las conexiones SIP.",
+  "admin.phone.lineHint":
+    "Guarda primero las extensiones. Usa una cuenta y un número que ya tengas con tu proveedor. Las llamadas externas pueden tener coste.",
+  "admin.phone.noSip":
+    "Antes de añadir un proveedor, pide al administrador del despliegue que habilite las conexiones SIP.",
   "admin.phone.twilio": "Twilio",
   "admin.phone.telnyx": "Telnyx",
   "admin.phone.sip": "Otro servicio SIP o centralita de empresa (PBX)",
   "admin.phone.connect": "Conectar proveedor",
   "admin.phone.assign": "Asignar número",
   "admin.phone.review": "Comprobar y activar",
-  "admin.phone.twilioHint": "Usa Elastic SIP Trunking. Introduce el dominio de terminación y asegúrate de que la lista de credenciales o de IP permitidas coincida con la de Twilio. No hace falta registrarse.",
-  "admin.phone.telnyxHint": "Usa tu conexión SIP de Telnyx. Asígnale el número y vincula un Outbound Voice Profile para realizar llamadas.",
-  "admin.phone.sipHint": "Usa el servidor y la cuenta que te facilite el operador o el administrador de la centralita de tu empresa.",
+  "admin.phone.twilioHint":
+    "Usa Elastic SIP Trunking. Introduce el dominio de terminación y asegúrate de que la lista de credenciales o de IP permitidas coincida con la de Twilio. No hace falta registrarse.",
+  "admin.phone.telnyxHint":
+    "Usa tu conexión SIP de Telnyx. Asígnale el número y vincula un Outbound Voice Profile para realizar llamadas.",
+  "admin.phone.sipHint":
+    "Usa el servidor y la cuenta que te facilite el operador o el administrador de la centralita de tu empresa.",
   "admin.phone.guide": "Guía del proveedor",
   "admin.phone.name": "Nombre de la línea",
   "admin.phone.number": "Número de la empresa",
@@ -198,7 +233,8 @@ export default {
   "admin.phone.duration": "Máximo de minutos por llamada",
   "admin.phone.concurrent": "Máximo de llamadas simultáneas",
   "admin.phone.checked": "Se han comprobado la configuración y el DNS. No se ha realizado ninguna llamada.",
-  "admin.phone.caution": "Confirma el identificador de llamada, los permisos y los costes. Tras la activación, prueba por separado las llamadas entrantes y salientes. En caso de emergencia, utiliza el servicio local de llamadas de emergencia.",
+  "admin.phone.caution":
+    "Confirma el identificador de llamada, los permisos y los costes. Tras la activación, prueba por separado las llamadas entrantes y salientes. En caso de emergencia, utiliza el servicio local de llamadas de emergencia.",
   "admin.phone.cutover": "Al registrar esta cuenta podría desconectarse un teléfono que ya esté en uso.",
   "admin.phone.check": "Comprobar configuración",
   "admin.phone.next": "Siguiente",
@@ -211,7 +247,8 @@ export default {
   "admin.category.defaults": "Valores predeterminados de la organización",
   "admin.assistant.settings": "Ajustes de la organización",
   "admin.assistant.title": "Copilot para empleados",
-  "admin.assistant.scope": "Configura los valores predeterminados y los límites para toda la organización. Para cambiar solo tu asistente, usa tus ajustes personales.",
+  "admin.assistant.scope":
+    "Configura los valores predeterminados y los límites para toda la organización. Para cambiar solo tu asistente, usa tus ajustes personales.",
   "admin.assistant.mine": "Mis preferencias",
   "admin.assistant.default": "Predeterminado · los miembros pueden cambiarlo",
   "admin.assistant.enforced": "Bloqueado para todos",
@@ -222,12 +259,14 @@ export default {
   "admin.assistant.cadence": "Trabajo proactivo",
   "admin.assistant.pending": "Cambios pendientes y seguridad",
   "admin.assistant.askDeployment": "Pide primero a un administrador del despliegue que conecte un modelo.",
-  "admin.assistant.askAdmin": "Pide a un administrador con permisos para gestionar modelos y funciones que revise la configuración de Copilot.",
+  "admin.assistant.askAdmin":
+    "Pide a un administrador con permisos para gestionar modelos y funciones que revise la configuración de Copilot.",
   "admin.assistant.connect": "Conecta un modelo para activar Copilot en tu organización.",
   "admin.assistant.check": "Para usar Copilot, confirma el modelo principal y activa Copilot en «Funciones».",
   "admin.assistant.setup": "Configurar Copilot",
   "admin.assistant.serviceOff": "El servicio Copilot está desactivado para esta cuenta.",
-  "admin.assistant.suiteOff": "El conjunto de funciones «Asistente de IA para el día a día» está desactivado para esta organización.",
+  "admin.assistant.suiteOff":
+    "El conjunto de funciones «Asistente de IA para el día a día» está desactivado para esta organización.",
   "admin.assistant.ready": "Ya puedes usar Copilot con tu cuenta.",
   "admin.assistant.open": "Abrir Copilot",
   "admin.people.pickFirst": "Selecciona un miembro de los resultados o borra la búsqueda antes de continuar.",
@@ -246,27 +285,38 @@ export default {
   "admin.driveFileEvents": "Eventos de archivos",
   "admin.driveActions": "Acciones y otros eventos",
   "admin.filterRegions": "Buscar por nombre o ID de región",
-  "admin.blockedModulesHint": "Selecciona los módulos que los flujos no pueden usar como activadores ni en sus pasos. Los flujos que los usen no superarán la validación hasta que vuelvas a permitirlos.",
-  "admin.connectionDepartmentsHint": "Si el acceso se limita a determinados miembros, los de estos departamentos y sus subdepartamentos pueden añadir conexiones de datos personales.",
-  "admin.connectionGroupsHint": "Si el acceso se limita a determinados miembros, los de estos grupos pueden añadir conexiones de datos personales.",
-  "admin.creationKindsHint": "Elige los tipos de archivo que los miembros pueden crear o subir. Los grupos solo pueden restringir las opciones de la organización.",
-  "admin.visibleDepartmentsHint": "Si limitas la visibilidad del directorio a determinados departamentos, los miembros verán los que selecciones y sus subdepartamentos.",
+  "admin.blockedModulesHint":
+    "Selecciona los módulos que los flujos no pueden usar como activadores ni en sus pasos. Los flujos que los usen no superarán la validación hasta que vuelvas a permitirlos.",
+  "admin.connectionDepartmentsHint":
+    "Si el acceso se limita a determinados miembros, los de estos departamentos y sus subdepartamentos pueden añadir conexiones de datos personales.",
+  "admin.connectionGroupsHint":
+    "Si el acceso se limita a determinados miembros, los de estos grupos pueden añadir conexiones de datos personales.",
+  "admin.creationKindsHint":
+    "Elige los tipos de archivo que los miembros pueden crear o subir. Los grupos solo pueden restringir las opciones de la organización.",
+  "admin.visibleDepartmentsHint":
+    "Si limitas la visibilidad del directorio a determinados departamentos, los miembros verán los que selecciones y sus subdepartamentos.",
   "admin.unlockAndInherit": "Desbloquear y usar el valor heredado",
   "admin.excludedStartPages": "Servicios excluidos de las páginas de inicio",
   "admin.languageRequired": "Selecciona al menos un idioma disponible.",
   "admin.languagesHint": "Elige los idiomas de interfaz disponibles para los miembros.",
   "admin.unavailableChoice": "{id} (no disponible)",
   "admin.choicesFailed": "No se han podido cargar las opciones disponibles.",
-  "admin.groupServicesHint": "Selecciona los servicios que quieras excluir de las opciones de página de inicio de este grupo. Los miembros podrán seguir usándolos. Para desactivar un servicio para todos, ve a Aplicaciones › Vista general.",
-  "admin.servicesHint": "Selecciona los servicios que quieras desactivar para todos. Sus aplicaciones desaparecerán del selector de aplicaciones, se bloquearán las llamadas a esos servicios y las tareas se detendrán en el siguiente paso. Los servicios obligatorios seguirán activos.",
+  "admin.groupServicesHint":
+    "Selecciona los servicios que quieras excluir de las opciones de página de inicio de este grupo. Los miembros podrán seguir usándolos. Para desactivar un servicio para todos, ve a Aplicaciones › Vista general.",
+  "admin.servicesHint":
+    "Selecciona los servicios que quieras desactivar para todos. Sus aplicaciones desaparecerán del selector de aplicaciones, se bloquearán las llamadas a esos servicios y las tareas se detendrán en el siguiente paso. Los servicios obligatorios seguirán activos.",
   "admin.myPreferences": "Mi idioma y región",
-  "admin.preferencesLead": "Estos son los valores predeterminados de la organización. Los miembros pueden cambiar su idioma, región de formato y zona horaria, salvo que bloquees esos ajustes.",
+  "admin.preferencesLead":
+    "Estos son los valores predeterminados de la organización. Los miembros pueden cambiar su idioma, región de formato y zona horaria, salvo que bloquees esos ajustes.",
   "admin.managedPreference": "Gestionado por los administradores",
   "admin.memberPreference": "Los miembros pueden personalizarlo",
   "admin.followsLanguage": "Según el idioma de la interfaz de cada persona",
-  "admin.noDepartmentOverrides": "Este departamento hereda sus políticas. Para cambiar una, elige un servicio o busca la política.",
-  "admin.noGroupOverrides": "No hay excepciones para este grupo. Para añadir una, filtra por servicio o busca una política.",
-  "admin.groupPoliciesLead": "Cuando guardes una excepción, solo los administradores podrán cambiar los miembros de este grupo.",
+  "admin.noDepartmentOverrides":
+    "Este departamento hereda sus políticas. Para cambiar una, elige un servicio o busca la política.",
+  "admin.noGroupOverrides":
+    "No hay excepciones para este grupo. Para añadir una, filtra por servicio o busca una política.",
+  "admin.groupPoliciesLead":
+    "Cuando guardes una excepción, solo los administradores podrán cambiar los miembros de este grupo.",
   "admin.searchAllPolicies": "Buscar en todas las políticas y servicios",
   "admin.allPolicies": "Todas las políticas",
   "admin.departmentOverrides": "Definidas para este departamento",
@@ -276,9 +326,11 @@ export default {
   "admin.category.signIn": "Inicio de sesión y confianza",
   "admin.category.runtime": "Operaciones y supervisión",
   "admin.category.services": "Conexiones a servicios",
-  "admin.mappings.typeHint": "Usa org. seguido de un nombre que empiece por mayúscula, como org.Contract. Los responsables pueden enviar cambios en la definición al centro de aprobaciones.",
+  "admin.mappings.typeHint":
+    "Usa org. seguido de un nombre que empiece por mayúscula, como org.Contract. Los responsables pueden enviar cambios en la definición al centro de aprobaciones.",
   "admin.mappings.ownerId": "Responsable del tipo (opcional)",
-  "admin.departmentPoliciesLead": "A los miembros se les aplican las políticas de su departamento principal. Los subdepartamentos heredan las políticas del departamento superior. Las políticas bloqueadas en un nivel superior no se pueden cambiar.",
+  "admin.departmentPoliciesLead":
+    "A los miembros se les aplican las políticas de su departamento principal. Los subdepartamentos heredan las políticas del departamento superior. Las políticas bloqueadas en un nivel superior no se pueden cambiar.",
   "admin.settingLockReason": "Motivo del bloqueo (obligatorio)",
   "admin.lockReasonHelp": "Explica a los miembros por qué este ajuste es obligatorio",
   "admin.developer.findEvent": "Buscar esquemas de eventos",
@@ -286,7 +338,8 @@ export default {
   "admin.tasks.search": "Buscar en las últimas 200 tareas por tipo, persona o estado",
   "admin.retention.checkMember": "Miembro (opcional)",
   "admin.retention.pickUsers": "Añadir personas a la retención legal",
-  "admin.storage.firstPage": "Se muestran hasta {count} resultados ordenados por espacio de almacenamiento utilizado. Acota la búsqueda para encontrar una entrada concreta.",
+  "admin.storage.firstPage":
+    "Se muestran hasta {count} resultados ordenados por espacio de almacenamiento utilizado. Acota la búsqueda para encontrar una entrada concreta.",
   "admin.storage.searchDrives": "Buscar unidades compartidas",
   "admin.storage.searchUsers": "Buscar por nombre o correo electrónico",
   "admin.access.action": "Acción",
@@ -304,7 +357,8 @@ export default {
   "admin.access.browser": "{name} en {system}",
   "admin.access.browser.pending": "{browser} está pendiente de aprobación.",
   "admin.access.browser.revoked": "Se ha revocado la aprobación de {browser}. No puede abrir contenido protegido.",
-  "admin.access.browser.unapproved": "{browser} no tiene aprobación para todas las ubicaciones protegidas. Se denegó, revocó o caducó.",
+  "admin.access.browser.unapproved":
+    "{browser} no tiene aprobación para todas las ubicaciones protegidas. Se denegó, revocó o caducó.",
   "admin.access.choosePerson": "Seleccionar persona",
   "admin.access.direct": "Uso compartido directo",
   "admin.access.explain": "Explicar",
@@ -312,9 +366,11 @@ export default {
   "admin.access.fileHint": "ID o enlace del archivo",
   "admin.access.from": "Definido por",
   "admin.access.granted": "Rol en el archivo: {role}. Concedido mediante: {sources}.",
-  "admin.access.hardware": "{browser} tiene aprobación hasta {until}. La clave está vinculada al hardware del dispositivo.",
+  "admin.access.hardware":
+    "{browser} tiene aprobación hasta {until}. La clave está vinculada al hardware del dispositivo.",
   "admin.access.inBrowser": "{browser} tiene aprobación hasta {until}. La clave se guarda en el navegador.",
-  "admin.access.inactive": "No es un miembro activo. Nunca se unió, se suspendió su cuenta o se le eliminó, por lo que no tiene acceso a la organización.",
+  "admin.access.inactive":
+    "No es un miembro activo. Nunca se unió, se suspendió su cuenta o se le eliminó, por lo que no tiene acceso a la organización.",
   "admin.access.inactiveRole": "Sin rol porque no es miembro activo.",
   "admin.access.kind.agent": "Regla del agente",
   "admin.access.kind.browser": "Navegador aprobado",
@@ -326,25 +382,31 @@ export default {
   "admin.access.kind.revocation": "Acceso revocado",
   "admin.access.kind.role": "Rol",
   "admin.access.kind.setting": "Ajuste del archivo",
-  "admin.access.lead": "Consulta si alguien puede abrir, cambiar, descargar o compartir un archivo y por qué. Se muestran su pertenencia, rol y origen, configuración y protección del archivo, navegadores aprobados y accesos revocados. No se lee el contenido.",
+  "admin.access.lead":
+    "Consulta si alguien puede abrir, cambiar, descargar o compartir un archivo y por qué. Se muestran su pertenencia, rol y origen, configuración y protección del archivo, navegadores aprobados y accesos revocados. No se lee el contenido.",
   "admin.access.limited": "Restricción: {rule}.",
   "admin.access.locked": "Bloqueado",
   "admin.access.managers": "Administradores de la organización o de la unidad compartida",
   "admin.access.needs": "Rol necesario: {role}.",
   "admin.access.no": "No",
-  "admin.access.noPrograms": "Los programas, los agentes, Copilot, la indexación y la generación de portadas no pueden acceder al contenido.",
+  "admin.access.noPrograms":
+    "Los programas, los agentes, Copilot, la indexación y la generación de portadas no pueden acceder al contenido.",
   "admin.access.noProtection": "No hay más restricciones sobre dónde puede abrir el archivo.",
   "admin.access.noRevocations": "No se ha revocado ningún acceso a este archivo.",
   "admin.access.noRole": "Esta persona no tiene ningún rol en el archivo.",
-  "admin.access.noneApproved": "No hay navegadores aprobados. Para solicitar aprobación, abre el archivo en el navegador que quieras usar.",
-  "admin.access.notShared": "Sin rol. El archivo no se comparte con esta persona, sus grupos ni la organización, y tampoco pertenece a la unidad compartida.",
+  "admin.access.noneApproved":
+    "No hay navegadores aprobados. Para solicitar aprobación, abre el archivo en el navegador que quieras usar.",
+  "admin.access.notShared":
+    "Sin rol. El archivo no se comparte con esta persona, sus grupos ni la organización, y tampoco pertenece a la unidad compartida.",
   "admin.access.owner": "Esta persona es la propietaria del archivo.",
   "admin.access.person": "Persona",
-  "admin.access.protected": "{place} tiene protección. Solo un navegador aprobado puede abrir el contenido. Aprobadores: {approval}. Vigencia en días: {days, number}. Intervalo de verificación de claves guardadas en el navegador en horas: {hours, number}.",
+  "admin.access.protected":
+    "{place} tiene protección. Solo un navegador aprobado puede abrir el contenido. Aprobadores: {approval}. Vigencia en días: {days, number}. Intervalo de verificación de claves guardadas en el navegador en horas: {hours, number}.",
   "admin.access.protection": "Protección y navegadores aprobados",
   "admin.access.reasons": "Motivos",
   "admin.access.removed": "{by} ha revocado el acceso de {subject}.",
-  "admin.access.reverify": "Vuelve a verificar tu identidad con una llave de seguridad o el bloqueo del dispositivo antes de abrir el contenido.",
+  "admin.access.reverify":
+    "Vuelve a verificar tu identidad con una llave de seguridad o el bloqueo del dispositivo antes de abrir el contenido.",
   "admin.access.revocations": "Acceso revocado",
   "admin.access.role": "Rol en el archivo: {role}.",
   "admin.access.setting": "Ajuste",
@@ -357,20 +419,24 @@ export default {
   "admin.access.where": "Establecido en {where}.",
   "admin.access.yes": "Sí",
   "admin.address.advanced": "Ajustes avanzados de red",
-  "admin.address.advancedHint": "Una entrada por línea. Incluye el esquema y los puertos no estándar. Confía solo en proxies que sobrescriban las cabeceras de host y protocolo reenviadas.",
+  "admin.address.advancedHint":
+    "Una entrada por línea. Incluye el esquema y los puertos no estándar. Confía solo en proxies que sobrescriban las cabeceras de host y protocolo reenviadas.",
   "admin.address.aliases": "Otras direcciones de confianza",
   "admin.address.auto": "Detección automática",
   "admin.address.check": "Comprobar conexión",
-  "admin.address.checkHint": "Se comprueba el servicio web desde tu navegador. Para verificar el acceso externo, repite la prueba en otra red. El audio y el vídeo usan puertos independientes.",
+  "admin.address.checkHint":
+    "Se comprueba el servicio web desde tu navegador. Para verificar el acceso externo, repite la prueba en otra red. El audio y el vídeo usan puertos independientes.",
   "admin.address.confirm": "Recordar {address} para los enlaces y las devoluciones de llamada",
   "admin.address.current": "Dirección activa",
-  "admin.address.hint": "Las invitaciones, los enlaces compartidos y las devoluciones de llamada de inicio de sesión usan esta dirección.",
+  "admin.address.hint":
+    "Las invitaciones, los enlaces compartidos y las devoluciones de llamada de inicio de sesión usan esta dirección.",
   "admin.address.locked": "La implementación gestiona esta dirección. Cámbiala en los ajustes del host.",
   "admin.address.manual": "Selección manual",
   "admin.address.mode": "Selección de dirección",
   "admin.address.primary": "Dirección principal",
   "admin.address.proxies": "Direcciones IP o rangos CIDR de proxies de confianza",
-  "admin.address.restart": "Ajustes guardados. Reinicia el espacio de trabajo y los procesos de trabajo para aplicarlos. Actualiza las devoluciones de llamada de inicio de sesión registradas.",
+  "admin.address.restart":
+    "Ajustes guardados. Reinicia el espacio de trabajo y los procesos de trabajo para aplicarlos. Actualiza las devoluciones de llamada de inicio de sesión registradas.",
   "admin.address.retry": "Volver a intentar",
   "admin.address.save": "Guardar configuración de la dirección",
   "admin.address.saved": "Se ha guardado la configuración de la dirección.",
@@ -415,7 +481,8 @@ export default {
   "admin.admin.ontology.Conversation": "Un mensaje directo, una conversación de grupo o un espacio.",
   "admin.admin.ontology.Customer": "Una empresa o persona a la que vende la organización.",
   "admin.admin.ontology.Decision": "Una decisión, dónde se tomó y quién la tomó.",
-  "admin.admin.ontology.Document": "Un archivo con contenido, como un documento, una hoja de cálculo, una presentación o un archivo subido.",
+  "admin.admin.ontology.Document":
+    "Un archivo con contenido, como un documento, una hoja de cálculo, una presentación o un archivo subido.",
   "admin.admin.ontology.Drive": "Una unidad compartida cuyos archivos pertenecen a un equipo en vez de a una persona.",
   "admin.admin.ontology.Event": "Una entrada de calendario.",
   "admin.admin.ontology.Folder": "Una carpeta de archivos.",
@@ -425,40 +492,56 @@ export default {
   "admin.admin.ontology.Message": "Un mensaje de la cronología principal de una conversación o de un hilo.",
   "admin.admin.ontology.Organization": "La organización de quien realiza la llamada o una empresa con la que trabaja.",
   "admin.admin.ontology.Person": "Un miembro o invitado de la organización, o alguien a quien esta escribe.",
-  "admin.admin.ontology.Policy": "Una regla o política aprobada y vigente con fechas de aplicación para una organización, departamento o tipo de decisión.",
+  "admin.admin.ontology.Policy":
+    "Una regla o política aprobada y vigente con fechas de aplicación para una organización, departamento o tipo de decisión.",
   "admin.admin.ontology.Project": "Trabajo que varias personas comparten durante un tiempo con un objetivo.",
   "admin.admin.ontology.Site": "Un sitio formado por páginas, con borradores y versiones publicadas.",
   "admin.admin.ontology.Todo": "Una tarea que alguien ha anotado para hacerla.",
   "admin.admin.ontology.Topic": "Un tema sobre el que se escribe y que no encaja en otro tipo.",
-  "admin.admin.ontology.about": "El primer elemento trata del segundo, como un documento sobre un proyecto o un mensaje sobre un cliente.",
-  "admin.admin.ontology.appliesTo": "El primer elemento es una política que se aplica al segundo, una organización, un departamento, un grupo o un tipo de decisión.",
+  "admin.admin.ontology.about":
+    "El primer elemento trata del segundo, como un documento sobre un proyecto o un mensaje sobre un cliente.",
+  "admin.admin.ontology.appliesTo":
+    "El primer elemento es una política que se aplica al segundo, una organización, un departamento, un grupo o un tipo de decisión.",
   "admin.admin.ontology.assignedTo": "El primer elemento es una tarea asignada al segundo.",
   "admin.admin.ontology.authorOf": "El primer elemento escribió o creó el segundo.",
-  "admin.admin.ontology.decidedIn": "El primer elemento es una decisión tomada en el segundo, como una reunión, conversación o documento.",
-  "admin.admin.ontology.followsFrom": "El primer elemento surge del segundo, como una tarea de una reunión o un documento derivado de otro.",
-  "admin.admin.ontology.memberOf": "El primer elemento pertenece al segundo, como una persona a un grupo, una organización, una conversación o un proyecto.",
+  "admin.admin.ontology.decidedIn":
+    "El primer elemento es una decisión tomada en el segundo, como una reunión, conversación o documento.",
+  "admin.admin.ontology.followsFrom":
+    "El primer elemento surge del segundo, como una tarea de una reunión o un documento derivado de otro.",
+  "admin.admin.ontology.memberOf":
+    "El primer elemento pertenece al segundo, como una persona a un grupo, una organización, una conversación o un proyecto.",
   "admin.admin.ontology.mentions": "El primer elemento menciona al segundo en su contenido.",
-  "admin.admin.ontology.minutes.SpokenPassage": "Una intervención citada en el acta cuyo hablante en la transcripción ha sido confirmado por una persona.",
-  "admin.admin.ontology.minutes.speakerOf": "Se ha confirmado que esta persona hizo la intervención citada de la reunión.",
+  "admin.admin.ontology.minutes.SpokenPassage":
+    "Una intervención citada en el acta cuyo hablante en la transcripción ha sido confirmado por una persona.",
+  "admin.admin.ontology.minutes.speakerOf":
+    "Se ha confirmado que esta persona hizo la intervención citada de la reunión.",
   "admin.admin.ontology.owns": "El primer elemento es propietario o responsable del segundo.",
-  "admin.admin.ontology.partOf": "El primer elemento forma parte del segundo, como un mensaje de una conversación, un archivo de una carpeta o una decisión de un proyecto.",
-  "admin.admin.ontology.projects.Approval": "Una solicitud de aprobación de flujo de OA o una aprobación de archivo de Drive vinculada a un proyecto.",
-  "admin.admin.ontology.projects.Project": "Un proyecto independiente que agrupa aprobaciones de OA y de archivos, elementos vinculados del espacio de trabajo, conclusiones de asesores, seguimientos e informes ejecutivos.",
-  "admin.admin.ontology.projects.discussedIn": "Una tarea se ha asociado explícitamente a un evento del calendario o a una reunión instantánea.",
-  "admin.admin.ontology.projects.governs": "Un proyecto gestiona una tarea, evento, documento, reunión, conversación o aprobación vinculados.",
-  "admin.admin.ontology.projects.producedReport": "Un proyecto generó un sitio informativo, un documento inteligente, un documento o una presentación para la dirección.",
+  "admin.admin.ontology.partOf":
+    "El primer elemento forma parte del segundo, como un mensaje de una conversación, un archivo de una carpeta o una decisión de un proyecto.",
+  "admin.admin.ontology.projects.Approval":
+    "Una solicitud de aprobación de flujo de OA o una aprobación de archivo de Drive vinculada a un proyecto.",
+  "admin.admin.ontology.projects.Project":
+    "Un proyecto independiente que agrupa aprobaciones de OA y de archivos, elementos vinculados del espacio de trabajo, conclusiones de asesores, seguimientos e informes ejecutivos.",
+  "admin.admin.ontology.projects.discussedIn":
+    "Una tarea se ha asociado explícitamente a un evento del calendario o a una reunión instantánea.",
+  "admin.admin.ontology.projects.governs":
+    "Un proyecto gestiona una tarea, evento, documento, reunión, conversación o aprobación vinculados.",
+  "admin.admin.ontology.projects.producedReport":
+    "Un proyecto generó un sitio informativo, un documento inteligente, un documento o una presentación para la dirección.",
   "admin.admin.ontology.supersedes": "La primera política sustituye a una versión anterior de la misma política.",
   "admin.admin.organization.groups.name": "Grupos",
   "admin.admin.organization.units.name": "Unidades organizativas",
   "admin.admin.organization.users.name": "Usuarios",
   "admin.admin.outbound.settings.name": "Correo del espacio de trabajo",
   "admin.admin.projects.settings.name": "Proyectos",
-  "admin.admin.provider.admin.audit": "Almacenamiento de registros de auditoría, alertas, datos retenidos y exportaciones",
+  "admin.admin.provider.admin.audit":
+    "Almacenamiento de registros de auditoría, alertas, datos retenidos y exportaciones",
   "admin.admin.provider.calendar.events": "Almacenamiento de eventos y reservas del calendario",
   "admin.admin.provider.chat.messages": "Almacenamiento de conversaciones y mensajes de chat",
   "admin.admin.provider.copilot.assistant": "Almacenamiento de sesiones, recuerdos y habilidades de Copilot",
   "admin.admin.provider.files.storage": "Catálogo de Drive y almacenamiento de objetos",
-  "admin.admin.provider.forms.store": "Almacenamiento de definiciones, respuestas y preguntas de verificación de formularios",
+  "admin.admin.provider.forms.store":
+    "Almacenamiento de definiciones, respuestas y preguntas de verificación de formularios",
   "admin.admin.provider.mail.imap": "Servidor IMAP",
   "admin.admin.provider.mail.workspace": "Almacenamiento de buzones del espacio de trabajo",
   "admin.admin.provider.meet.sessions": "Almacenamiento de horarios de reuniones y metadatos de sesiones",
@@ -466,7 +549,8 @@ export default {
   "admin.admin.provider.organization.groups": "Almacenamiento de grupos y directorio",
   "admin.admin.provider.recording.recorder": "Grabadora",
   "admin.admin.provider.rtc.media": "Servicio multimedia",
-  "admin.admin.provider.sites.content": "Almacenamiento de borradores, objetos binarios y versiones publicadas de sitios",
+  "admin.admin.provider.sites.content":
+    "Almacenamiento de borradores, objetos binarios y versiones publicadas de sitios",
   "admin.admin.region.audit": "Auditoría y exportaciones",
   "admin.admin.region.calendar": "Calendario",
   "admin.admin.region.chat": "Chat",
@@ -487,7 +571,8 @@ export default {
   "admin.aiops.anyState": "Cualquier estado",
   "admin.aiops.askSecretary": "Preguntar al secretario",
   "admin.aiops.askSecretaryAlertPrompt": "Investiga la alerta de seguridad «{title}» y sugiere los próximos pasos.",
-  "admin.aiops.askSecretaryIncidentPrompt": "Diagnostica el incidente «{title}» y resume el plan de corrección recomendado.",
+  "admin.aiops.askSecretaryIncidentPrompt":
+    "Diagnostica el incidente «{title}» y resume el plan de corrección recomendado.",
   "admin.aiops.askSecretarySettingPrompt": "¿Por qué no se aplica el ajuste {key} y qué nivel lo controla?",
   "admin.aiops.check.fail": "Error",
   "admin.aiops.check.ok": "Correcto",
@@ -498,20 +583,26 @@ export default {
   "admin.aiops.diagnosisHeading": "Diagnóstico de solo lectura",
   "admin.aiops.emergencyStop.activate": "Activar la parada de emergencia",
   "admin.aiops.emergencyStop.activatedAt": "Activación: {time}",
-  "admin.aiops.emergencyStop.activatedNotice": "Parada de emergencia activada. Se han pausado el inicio proactivo de los agentes y las acciones automáticas de AIOps.",
+  "admin.aiops.emergencyStop.activatedNotice":
+    "Parada de emergencia activada. Se han pausado el inicio proactivo de los agentes y las acciones automáticas de AIOps.",
   "admin.aiops.emergencyStop.activeBadge": "Activo",
   "admin.aiops.emergencyStop.activeSummary": "Parada de emergencia activa: {reason}",
   "admin.aiops.emergencyStop.confirmActivate": "Activar ahora",
-  "admin.aiops.emergencyStop.dialogLead": "Se pausa de inmediato el inicio proactivo de los agentes y se bloquean las revisiones y correcciones automáticas de AIOps. Cada activación y desactivación queda registrada en el registro de auditoría.",
+  "admin.aiops.emergencyStop.dialogLead":
+    "Se pausa de inmediato el inicio proactivo de los agentes y se bloquean las revisiones y correcciones automáticas de AIOps. Cada activación y desactivación queda registrada en el registro de auditoría.",
   "admin.aiops.emergencyStop.dialogTitle": "Activar la parada de emergencia para toda la organización",
   "admin.aiops.emergencyStop.inactiveBadge": "Inactivo",
-  "admin.aiops.emergencyStop.lead": "Pausa de inmediato el inicio proactivo del agente del espacio de trabajo y las revisiones o correcciones automáticas de AIOps en toda la organización hasta que se desactive.",
+  "admin.aiops.emergencyStop.lead":
+    "Pausa de inmediato el inicio proactivo del agente del espacio de trabajo y las revisiones o correcciones automáticas de AIOps en toda la organización hasta que se desactive.",
   "admin.aiops.emergencyStop.lift": "Desactivar la parada de emergencia",
-  "admin.aiops.emergencyStop.liftedNotice": "Parada de emergencia desactivada. Se pueden reanudar el inicio proactivo de los agentes y las acciones de AIOps.",
+  "admin.aiops.emergencyStop.liftedNotice":
+    "Parada de emergencia desactivada. Se pueden reanudar el inicio proactivo de los agentes y las acciones de AIOps.",
   "admin.aiops.emergencyStop.noReason": "sin motivo indicado",
   "admin.aiops.emergencyStop.reasonLabel": "Motivo",
-  "admin.aiops.emergencyStop.reasonPlaceholder": "Explica por qué se pausan los agentes proactivos y las acciones automáticas de AIOps",
-  "admin.aiops.emergencyStop.restrictedHint": "Solo los superadministradores y los administradores de seguridad pueden activar o desactivar la parada de emergencia.",
+  "admin.aiops.emergencyStop.reasonPlaceholder":
+    "Explica por qué se pausan los agentes proactivos y las acciones automáticas de AIOps",
+  "admin.aiops.emergencyStop.restrictedHint":
+    "Solo los superadministradores y los administradores de seguridad pueden activar o desactivar la parada de emergencia.",
   "admin.aiops.emergencyStop.title": "Parada de emergencia de la organización",
   "admin.aiops.evidenceCount": "{count, plural, one {# señal} other {# señales relacionadas}}",
   "admin.aiops.evidenceHeading": "Evidencias relacionadas ({count, number})",
@@ -522,7 +613,8 @@ export default {
   "admin.aiops.homeTitle": "Incidentes operativos relacionados",
   "admin.aiops.incident": "Incidente",
   "admin.aiops.inspect": "Inspeccionar y diagnosticar",
-  "admin.aiops.noModelNotice": "No hay ningún modelo de IA configurado. Las alertas siguen agrupándose en incidentes y las comprobaciones del manual continúan. Añade una conexión en «Modelos y políticas de IA» para activar el diagnóstico del asistente.",
+  "admin.aiops.noModelNotice":
+    "No hay ningún modelo de IA configurado. Las alertas siguen agrupándose en incidentes y las comprobaciones del manual continúan. Añade una conexión en «Modelos y políticas de IA» para activar el diagnóstico del asistente.",
   "admin.aiops.noOpenIncidents": "No hay incidentes abiertos en este momento.",
   "admin.aiops.noReason": "sin motivo indicado",
   "admin.aiops.none": "Ningún incidente relacionado coincide con los filtros actuales.",
@@ -530,7 +622,8 @@ export default {
   "admin.aiops.openCount": "Abiertos: {count, number}",
   "admin.aiops.patrol.latestTitle": "Última revisión diaria",
   "admin.aiops.patrol.pausedNotice": "Se omitió la revisión diaria porque la parada de emergencia está activa.",
-  "admin.aiops.patrol.ranNotice": "Revisión diaria completada. Incidentes abiertos o actualizados: {count, number}. Predicciones: {predictions, number}.",
+  "admin.aiops.patrol.ranNotice":
+    "Revisión diaria completada. Incidentes abiertos o actualizados: {count, number}. Predicciones: {predictions, number}.",
   "admin.aiops.patrol.run": "Ejecutar revisión diaria",
   "admin.aiops.patrol.status.incidents_opened": "Incidentes abiertos",
   "admin.aiops.patrol.status.ok": "Correcto",
@@ -543,15 +636,18 @@ export default {
   "admin.aiops.remediate.verifiedNotice": "Se ejecutó la corrección y se superó la verificación posterior.",
   "admin.aiops.remediate.verifyLabel": "Verificación posterior: {check}",
   "admin.aiops.remediationsHeading": "Pasos de corrección propuestos",
-  "admin.aiops.remediationsLead": "Las correcciones que realizan cambios requieren confirmación explícita de una persona y se verifican tras la ejecución.",
+  "admin.aiops.remediationsLead":
+    "Las correcciones que realizan cambios requieren confirmación explícita de una persona y se verifican tras la ejecución.",
   "admin.aiops.resolve": "Resolver",
   "admin.aiops.resolvedNotice": "Incidente resuelto.",
   "admin.aiops.revisionProposed": "Revisión propuesta",
   "admin.aiops.runbook": "Habilidad del manual",
   "admin.aiops.runbookLabel": "Manual: {skill}",
   "admin.aiops.runbookStats": "Eficacia del manual",
-  "admin.aiops.runbookStatsSummary": "Intentos: {attempts, number} · Verificados: {successes, number} · Fallidos: {failures, number}",
-  "admin.aiops.sectionLead": "Las señales operativas relacionadas recibidas en el mismo intervalo se agrupan en un incidente y solo se envían a administradores con el privilegio correspondiente.",
+  "admin.aiops.runbookStatsSummary":
+    "Intentos: {attempts, number} · Verificados: {successes, number} · Fallidos: {failures, number}",
+  "admin.aiops.sectionLead":
+    "Las señales operativas relacionadas recibidas en el mismo intervalo se agrupan en un incidente y solo se envían a administradores con el privilegio correspondiente.",
   "admin.aiops.sectionTitle": "Incidentes operativos relacionados",
   "admin.aiops.severity": "Gravedad",
   "admin.aiops.state": "Estado",
@@ -570,7 +666,8 @@ export default {
   "admin.alerts.assignee": "Responsable",
   "admin.alerts.assigneeHint": "ID o nombre del administrador",
   "admin.alerts.evaluate": "Evaluar ahora",
-  "admin.alerts.evaluatedNotice": "Evaluación completada. Alertas coincidentes: {count, number}. Abiertas: {open, number}.",
+  "admin.alerts.evaluatedNotice":
+    "Evaluación completada. Alertas coincidentes: {count, number}. Abiertas: {open, number}.",
   "admin.alerts.events": "Eventos",
   "admin.alerts.firstSeen": "Primera detección",
   "admin.alerts.investigate": "Investigar",
@@ -582,7 +679,8 @@ export default {
   "admin.alerts.kind.saml_sso_failure": "Error de SAML / SSO",
   "admin.alerts.kind.untrusted_domain_sharing_refused": "Uso compartido no fiable rechazado",
   "admin.alerts.lastSeen": "Última detección",
-  "admin.alerts.lead": "Revisa y gestiona las alertas de seguridad sobre autenticación, cambios de privilegios, rechazos de uso compartido externo, descargas masivas y exportaciones de datos.",
+  "admin.alerts.lead":
+    "Revisa y gestiona las alertas de seguridad sobre autenticación, cambios de privilegios, rechazos de uso compartido externo, descargas masivas y exportaciones de datos.",
   "admin.alerts.none": "Ninguna alerta de seguridad coincide con los filtros actuales.",
   "admin.alerts.openAudit": "Abrir en el registro de auditoría",
   "admin.alerts.refresh": "Actualizar",
@@ -661,7 +759,8 @@ export default {
   "admin.audit.changeKind.topic_manage": "Gestión de temas",
   "admin.audit.changeKind.update": "Actualizado",
   "admin.audit.clearAdvanced": "Borrar filtros avanzados",
-  "admin.audit.copiesLeft": "No se pueden recuperar las copias descargadas o impresas. Aquí se registra cada descarga para que puedas ver qué copias han salido de la organización.",
+  "admin.audit.copiesLeft":
+    "No se pueden recuperar las copias descargadas o impresas. Aquí se registra cada descarga para que puedas ver qué copias han salido de la organización.",
   "admin.audit.correlationId": "ID de correlación",
   "admin.audit.deliveryStatus.blocked": "Bloqueado",
   "admin.audit.deliveryStatus.bounced": "Devuelto",
@@ -735,7 +834,8 @@ export default {
   "admin.audit.kind.signIn": "Inicio de sesión y cuentas",
   "admin.audit.kind.sites": "Sitios",
   "admin.audit.kind.spaceAgents": "Agentes de gestión de espacios",
-  "admin.audit.lead": "Consulta quién realizó cada cambio o solicitud rechazada en tu organización, por qué medio y con qué resultado. Aquí no se registra el contenido de los archivos.",
+  "admin.audit.lead":
+    "Consulta quién realizó cada cambio o solicitud rechazada en tu organización, por qué medio y con qué resultado. Aquí no se registra el contenido de los archivos.",
   "admin.audit.mail.deliveryStatus": "Estado de entrega",
   "admin.audit.mail.messageId": "ID de mensaje",
   "admin.audit.mail.messageIdHint": "ID del mensaje o del envío",
@@ -793,16 +893,21 @@ export default {
   "admin.audit.when": "Fecha y hora",
   "admin.audit.who": "Autor",
   "admin.brand.advanced": "Ajustes avanzados",
-  "admin.brand.advancedHint": "Sube otra imagen para una ubicación concreta. Se usará en ambos temas salvo que añadas una versión oscura. Quita los ajustes específicos para volver a los logotipos compartidos.",
+  "admin.brand.advancedHint":
+    "Sube otra imagen para una ubicación concreta. Se usará en ambos temas salvo que añadas una versión oscura. Quita los ajustes específicos para volver a los logotipos compartidos.",
   "admin.brand.builtIn": "Se usa el logotipo de Open Workspace",
   "admin.brand.color": "Color de la marca",
   "admin.brand.colorForm": "Escribe el color en formato #rrggbb, por ejemplo #0b5c4a.",
-  "admin.brand.colorHint": "Los botones, enlaces y elementos seleccionados usan este color. Los tonos más claros y oscuros se calculan a partir de él.",
+  "admin.brand.colorHint":
+    "Los botones, enlaces y elementos seleccionados usan este color. Los tonos más claros y oscuros se calculan a partir de él.",
   "admin.brand.colorNone": "No hay un color definido. La interfaz conserva el suyo.",
   "admin.brand.colorPick": "Elegir un color",
-  "admin.brand.colorReadable": "Legible. El contraste es {onTint}:1 como texto sobre un tono claro y {underWhite}:1 como fondo de texto blanco. Se requiere {needed, number}:1.",
-  "admin.brand.colorUnreadableOnTint": "El texto de este color no se lee sobre su tono claro. El contraste es {ratio}:1. Se requiere {needed, number}:1.",
-  "admin.brand.colorUnreadableUnderWhite": "El texto blanco no se lee sobre este color. El contraste es {ratio}:1. Se requiere {needed, number}:1.",
+  "admin.brand.colorReadable":
+    "Legible. El contraste es {onTint}:1 como texto sobre un tono claro y {underWhite}:1 como fondo de texto blanco. Se requiere {needed, number}:1.",
+  "admin.brand.colorUnreadableOnTint":
+    "El texto de este color no se lee sobre su tono claro. El contraste es {ratio}:1. Se requiere {needed, number}:1.",
+  "admin.brand.colorUnreadableUnderWhite":
+    "El texto blanco no se lee sobre este color. El contraste es {ratio}:1. Se requiere {needed, number}:1.",
   "admin.brand.colorUseNearest": "Usar {color}",
   "admin.brand.discard": "Descartar cambios",
   "admin.brand.entry": "Nombre del producto y logotipos compartidos",
@@ -815,10 +920,14 @@ export default {
   "admin.brand.font.default": "Predeterminado de la interfaz",
   "admin.brand.font.serif": "Con serifa",
   "admin.brand.font.system": "Fuente del dispositivo",
-  "admin.brand.fontHint": "Fuente de la interfaz. Solo se usan fuentes del dispositivo o del espacio de trabajo, nunca de otros sitios.",
-  "admin.brand.imageLimits": "Sube un archivo PNG, JPEG, GIF, WebP o SVG estático de hasta {kilobytes, number} KB y {width, number} × {height, number} píxeles. Los SVG se ajustan y se guardan como PNG.",
-  "admin.brand.invalidImage": "Comprueba el tamaño y las dimensiones. Usa PNG, JPEG, GIF, WebP o un SVG estático sin scripts ni recursos externos.",
-  "admin.brand.lead": "Personaliza el nombre, el logotipo, el color, la fuente, las esquinas y los enlaces del espacio de trabajo. Toda la organización verá tu marca en cada aplicación.",
+  "admin.brand.fontHint":
+    "Fuente de la interfaz. Solo se usan fuentes del dispositivo o del espacio de trabajo, nunca de otros sitios.",
+  "admin.brand.imageLimits":
+    "Sube un archivo PNG, JPEG, GIF, WebP o SVG estático de hasta {kilobytes, number} KB y {width, number} × {height, number} píxeles. Los SVG se ajustan y se guardan como PNG.",
+  "admin.brand.invalidImage":
+    "Comprueba el tamaño y las dimensiones. Usa PNG, JPEG, GIF, WebP o un SVG estático sin scripts ni recursos externos.",
+  "admin.brand.lead":
+    "Personaliza el nombre, el logotipo, el color, la fuente, las esquinas y los enlaces del espacio de trabajo. Toda la organización verá tu marca en cada aplicación.",
   "admin.brand.linkAdd": "Añadir enlace",
   "admin.brand.linkAddress": "Dirección del enlace {number, number}",
   "admin.brand.linkLabel": "Etiqueta del enlace {number, number}",
@@ -842,22 +951,27 @@ export default {
   "admin.brand.markDarkHint": "Sustituye al logotipo compacto en modo oscuro.",
   "admin.brand.markDarkRemove": "Quitar el logotipo compacto del tema oscuro",
   "admin.brand.markFile": "Imagen del logotipo compacto",
-  "admin.brand.markHint": "Imagen cuadrada pequeña que sustituye al logotipo si no cabe en el móvil. También es el avatar del propietario de los agentes de la organización.",
+  "admin.brand.markHint":
+    "Imagen cuadrada pequeña que sustituye al logotipo si no cabe en el móvil. También es el avatar del propietario de los agentes de la organización.",
   "admin.brand.markRemove": "Quitar el logotipo compacto",
   "admin.brand.name": "Nombre de la marca",
-  "admin.brand.nameHint": "Se muestra junto al logotipo o en su lugar si no hay uno. Deja el campo en blanco para ocultar el nombre.",
+  "admin.brand.nameHint":
+    "Se muestra junto al logotipo o en su lugar si no hay uno. Deja el campo en blanco para ocultar el nombre.",
   "admin.brand.navigation": "Enlaces de navegación",
-  "admin.brand.navigationHint": "Hasta {count, number} enlaces a tus sistemas bajo las aplicaciones del lanzador. Usa una dirección que empiece por https:// o una página del espacio de trabajo como #/files.",
+  "admin.brand.navigationHint":
+    "Hasta {count, number} enlaces a tus sistemas bajo las aplicaciones del lanzador. Usa una dirección que empiece por https:// o una página del espacio de trabajo como #/files.",
   "admin.brand.noOverride": "Sin ajuste específico",
   "admin.brand.organization": "Organización y aspecto",
   "admin.brand.otherTheme": "Se usa el logotipo del otro tema",
   "admin.brand.overrides": "{count, plural, one {# ajuste específico} other {# ajustes específicos}}",
   "admin.brand.preview": "Vista previa",
   "admin.brand.previewHint": "Las imágenes se guardan de inmediato. Revisa aquí los demás cambios antes de guardarlos.",
-  "admin.brand.private": "Estos ajustes se aplican al iniciar sesión. La organización predeterminada controla la página pública de acceso.",
+  "admin.brand.private":
+    "Estos ajustes se aplican al iniciar sesión. La organización predeterminada controla la página pública de acceso.",
   "admin.brand.productHint": "Aparece en el título del navegador y en las páginas de acceso.",
   "admin.brand.productName": "Nombre del producto",
-  "admin.brand.public": "El nombre del producto, los logotipos compartidos, el icono de la pestaña y los logotipos de acceso son públicos en la página de inicio de sesión del servidor.",
+  "admin.brand.public":
+    "El nombre del producto, los logotipos compartidos, el icono de la pestaña y los logotipos de acceso son públicos en la página de inicio de sesión del servidor.",
   "admin.brand.remove": "Quitar",
   "admin.brand.replace": "Reemplazar",
   "admin.brand.sampleButton": "Botón",
@@ -876,10 +990,12 @@ export default {
   "admin.brand.sharedLogoDark": "Logotipo del tema oscuro",
   "admin.brand.sharedLogoDarkCurrent": "Logotipo del tema oscuro actual",
   "admin.brand.sharedLogoDarkFile": "Imagen del logotipo del tema oscuro",
-  "admin.brand.sharedLogoDarkHint": "Elige un logotipo que destaque sobre fondos oscuros. Si solo subes uno, se usará en ambos temas.",
+  "admin.brand.sharedLogoDarkHint":
+    "Elige un logotipo que destaque sobre fondos oscuros. Si solo subes uno, se usará en ambos temas.",
   "admin.brand.sharedLogoDarkRemove": "Quitar el logotipo del tema oscuro",
   "admin.brand.sharedLogoFile": "Imagen del logotipo del tema claro",
-  "admin.brand.sharedLogoHint": "Se usa por defecto en pestañas del navegador, páginas de acceso, cabeceras de aplicaciones y dispositivos móviles.",
+  "admin.brand.sharedLogoHint":
+    "Se usa por defecto en pestañas del navegador, páginas de acceso, cabeceras de aplicaciones y dispositivos móviles.",
   "admin.brand.sharedLogoRemove": "Quitar el logotipo del tema claro",
   "admin.brand.signInLogo": "Logotipo de inicio de sesión",
   "admin.brand.signInLogoCurrent": "Logotipo de inicio de sesión actual",
@@ -903,20 +1019,30 @@ export default {
   "admin.calls.check.region": "Región de los medios",
   "admin.calls.check.relay": "Retransmisores TURN",
   "admin.calls.check.turn": "STUN y TURN",
-  "admin.calls.checkHelp.grantKey": "Firma la credencial que presenta el dispositivo para acceder al audio y vídeo de la llamada. Todos los servidores del espacio deben usar la misma clave.",
-  "admin.calls.checkHelp.lease": "Comprueba si el servicio corta automáticamente el audio y el vídeo del dispositivo al dejar de renovarse el acceso. Así, quien se expulse de la llamada pierde el acceso aunque el espacio no pueda contactar con el servicio.",
-  "admin.calls.checkHelp.media": "Comprueba si el servicio de audio y vídeo responde con el protocolo del espacio de trabajo y firma la respuesta con su secreto.",
-  "admin.calls.checkHelp.network": "Direcciones y puertos a los que el servicio indica a los navegadores que envíen los medios. El cortafuegos debe permitir el acceso a los participantes.",
-  "admin.calls.checkHelp.provider": "Motor multimedia asignado a las llamadas, protocolos admitidos y clientes externos que pueden unirse.",
-  "admin.calls.checkHelp.region": "Comprueba si tu organización permite procesar sus datos en la región declarada del servicio multimedia.",
-  "admin.calls.checkHelp.relay": "Consulta cada dirección STUN y TURN como un navegador por UDP, TCP o TLS, con credenciales generadas como las de un dispositivo. Indica dónde se detiene la prueba y si TURN retransmite tráfico de desconocidos.",
-  "admin.calls.checkHelp.turn": "Muestra los servidores STUN y TURN facilitados a los dispositivos y comprueba si las redes que bloquean UDP acceden a los medios mediante TURN sobre TCP o TLS.",
+  "admin.calls.checkHelp.grantKey":
+    "Firma la credencial que presenta el dispositivo para acceder al audio y vídeo de la llamada. Todos los servidores del espacio deben usar la misma clave.",
+  "admin.calls.checkHelp.lease":
+    "Comprueba si el servicio corta automáticamente el audio y el vídeo del dispositivo al dejar de renovarse el acceso. Así, quien se expulse de la llamada pierde el acceso aunque el espacio no pueda contactar con el servicio.",
+  "admin.calls.checkHelp.media":
+    "Comprueba si el servicio de audio y vídeo responde con el protocolo del espacio de trabajo y firma la respuesta con su secreto.",
+  "admin.calls.checkHelp.network":
+    "Direcciones y puertos a los que el servicio indica a los navegadores que envíen los medios. El cortafuegos debe permitir el acceso a los participantes.",
+  "admin.calls.checkHelp.provider":
+    "Motor multimedia asignado a las llamadas, protocolos admitidos y clientes externos que pueden unirse.",
+  "admin.calls.checkHelp.region":
+    "Comprueba si tu organización permite procesar sus datos en la región declarada del servicio multimedia.",
+  "admin.calls.checkHelp.relay":
+    "Consulta cada dirección STUN y TURN como un navegador por UDP, TCP o TLS, con credenciales generadas como las de un dispositivo. Indica dónde se detiene la prueba y si TURN retransmite tráfico de desconocidos.",
+  "admin.calls.checkHelp.turn":
+    "Muestra los servidores STUN y TURN facilitados a los dispositivos y comprueba si las redes que bloquean UDP acceden a los medios mediante TURN sobre TCP o TLS.",
   "admin.calls.checks": "Comprobaciones",
   "admin.calls.engine": "Proveedor",
   "admin.calls.interoperation": "Clientes externos que pueden unirse",
-  "admin.calls.lead": "Consulta qué servicio transmite el audio y el vídeo de las llamadas de Meet y Chat, dónde se ejecuta y qué falta. Sin él, las llamadas suenan y puedes unirte, pero sin audio ni vídeo.",
+  "admin.calls.lead":
+    "Consulta qué servicio transmite el audio y el vídeo de las llamadas de Meet y Chat, dónde se ejecuta y qué falta. Sin él, las llamadas suenan y puedes unirte, pero sin audio ni vídeo.",
   "admin.calls.mediaProtocol": "protocolo multimedia {version}",
-  "admin.calls.noInteroperation": "Ninguno. Solo pueden unirse los clientes propios del espacio de trabajo. No se admiten clientes Matrix, SIP ni la red telefónica.",
+  "admin.calls.noInteroperation":
+    "Ninguno. Solo pueden unirse los clientes propios del espacio de trabajo. No se admiten clientes Matrix, SIP ni la red telefónica.",
   "admin.calls.noNode": "Sin respuesta o sin configurar",
   "admin.calls.node": "Responde como {engine}. Salas: {rooms, number}, procesos: {workers, number}",
   "admin.calls.protocols": "Protocolos",
@@ -986,23 +1112,27 @@ export default {
   "admin.cluster.heartbeat": "Última señal de actividad",
   "admin.cluster.id": "ID del clúster",
   "admin.cluster.joinCommand": "Comando para unirse",
-  "admin.cluster.lead": "Consulta las máquinas del espacio y los tokens de unión. Cada máquina nueva usa ows join y un token creado aquí y solo recibe la configuración que necesitan sus roles.",
+  "admin.cluster.lead":
+    "Consulta las máquinas del espacio y los tokens de unión. Cada máquina nueva usa ows join y un token creado aquí y solo recibe la configuración que necesitan sus roles.",
   "admin.cluster.load": "Carga",
   "admin.cluster.madeBy": "Creado por",
-  "admin.cluster.madeNotice": "Ejecuta esto en la máquina nueva. El token solo se muestra ahora. Cópialo antes de cerrar el cuadro de diálogo.",
+  "admin.cluster.madeNotice":
+    "Ejecuta esto en la máquina nueva. El token solo se muestra ahora. Cópialo antes de cerrar el cuadro de diálogo.",
   "admin.cluster.make": "Crear token",
   "admin.cluster.makeToken": "Crear un token de unión",
   "admin.cluster.memory": "Memoria {value}",
   "admin.cluster.name": "Nombre",
   "admin.cluster.needsShared": "Requiere PostgreSQL, almacenamiento de objetos y Redis compartidos",
-  "admin.cluster.noNodes": "Aún no se ha unido ninguna máquina. Ejecuta ows init en la única máquina del espacio de trabajo para que sea la primera del clúster.",
+  "admin.cluster.noNodes":
+    "Aún no se ha unido ninguna máquina. Ejecuta ows init en la única máquina del espacio de trabajo para que sea la primera del clúster.",
   "admin.cluster.noTokens": "Aún no hay tokens de unión.",
   "admin.cluster.nodes": "Máquinas",
   "admin.cluster.note": "Nota",
   "admin.cluster.oneMachine": "Solo una máquina",
   "admin.cluster.remove": "Quitar",
   "admin.cluster.removeNamed": "Quitar {name}",
-  "admin.cluster.removeNotice": "Se revoca su certificado. Las demás máquinas la rechazan de inmediato, sus tareas vuelven a las colas y se detiene en la siguiente señal de actividad. Necesita un token nuevo para volver.",
+  "admin.cluster.removeNotice":
+    "Se revoca su certificado. Las demás máquinas la rechazan de inmediato, sus tareas vuelven a las colas y se detiene en la siguiente señal de actividad. Necesita un token nuevo para volver.",
   "admin.cluster.removeTitle": "¿Quitar «{name}»?",
   "admin.cluster.revoke": "Revocar",
   "admin.cluster.revokeNamed": "Revocar el token para {roles}",
@@ -1021,17 +1151,20 @@ export default {
   "admin.cluster.token.usable": "Disponible",
   "admin.cluster.token.used": "Usado",
   "admin.cluster.tokens": "Tokens de unión",
-  "admin.cluster.tokensHint": "El token indica qué roles puede ejecutar la máquina. De forma predeterminada dura una hora y es de un solo uso. Solo se muestra al crearlo.",
+  "admin.cluster.tokensHint":
+    "El token indica qué roles puede ejecutar la máquina. De forma predeterminada dura una hora y es de un solo uso. Solo se muestra al crearlo.",
   "admin.cluster.uses": "Máquinas que pueden unirse con el token",
   "admin.cluster.usesLeft": "Usos restantes",
   "admin.cluster.version": "Versión",
-  "admin.conflict": "Alguien ha cambiado este ajuste desde que lo abriste. Vuelve a cargar la página para ver el cambio.",
+  "admin.conflict":
+    "Alguien ha cambiado este ajuste desde que lo abriste. Vuelve a cargar la página para ver el cambio.",
   "admin.conflicts.acceptValue": "Aceptar este valor",
   "admin.conflicts.declared": "Declarado por la fuente",
   "admin.conflicts.empty": "No hay conflictos de conocimiento que coincidan con el filtro.",
   "admin.conflicts.extracted": "Extraído ({confidence})",
   "admin.conflicts.filter": "Filtro de estado de conflictos",
-  "admin.conflicts.lead": "Revisa los datos con periodos de validez solapados en los que discrepan dos fuentes. Hasta que se resuelva el conflicto, las respuestas citarán ambos valores y sus fuentes.",
+  "admin.conflicts.lead":
+    "Revisa los datos con periodos de validez solapados en los que discrepan dos fuentes. Hasta que se resuelva el conflicto, las respuestas citarán ambos valores y sus fuentes.",
   "admin.conflicts.loading": "Cargando conflictos…",
   "admin.conflicts.note": "Nota de resolución",
   "admin.conflicts.noteInput": "Nota de resolución (opcional)",
@@ -1061,7 +1194,8 @@ export default {
   "admin.dataExport.close": "Cerrar",
   "admin.dataExport.created": "Fecha de solicitud",
   "admin.dataExport.delete": "Eliminar",
-  "admin.dataExport.deleteLead": "Se eliminarán definitivamente el registro de exportación y su archivo ZIP del almacenamiento de la organización.",
+  "admin.dataExport.deleteLead":
+    "Se eliminarán definitivamente el registro de exportación y su archivo ZIP del almacenamiento de la organización.",
   "admin.dataExport.deleteTitle": "¿Eliminar la exportación de datos?",
   "admin.dataExport.deletedNotice": "Se eliminó la exportación y se quitó el archivo del almacenamiento.",
   "admin.dataExport.download": "Descargar",
@@ -1070,17 +1204,20 @@ export default {
   "admin.dataExport.entrySize": "Tamaño",
   "admin.dataExport.expires": "Caducidad",
   "admin.dataExport.history": "Historial de exportaciones",
-  "admin.dataExport.lead": "Exporta los datos de la organización por aplicación en un archivo ZIP portátil con un manifiesto SHA-256. El proceso de trabajo se ejecuta en segundo plano. Los archivos se guardan en el almacenamiento de la organización hasta que caducan.",
+  "admin.dataExport.lead":
+    "Exporta los datos de la organización por aplicación en un archivo ZIP portátil con un manifiesto SHA-256. El proceso de trabajo se ejecuta en segundo plano. Los archivos se guardan en el almacenamiento de la organización hasta que caducan.",
   "admin.dataExport.manifest": "Manifiesto",
   "admin.dataExport.manifestTitle": "Manifiesto del archivo",
   "admin.dataExport.none": "Aún no se ha solicitado ninguna exportación.",
-  "admin.dataExport.privacyNote": "Se excluyen siempre los secretos, hashes de contraseñas, secretos de OAuth y TOTP, tokens de sesión, códigos de recuperación y claves privadas. Cada solicitud, finalización y descarga queda en el registro de auditoría.",
+  "admin.dataExport.privacyNote":
+    "Se excluyen siempre los secretos, hashes de contraseñas, secretos de OAuth y TOTP, tokens de sesión, códigos de recuperación y claves privadas. Cada solicitud, finalización y descarga queda en el registro de auditoría.",
   "admin.dataExport.refresh": "Actualizar",
   "admin.dataExport.retentionDays": "Conservar archivo (días)",
   "admin.dataExport.selectApps": "Aplicaciones para exportar",
   "admin.dataExport.start": "Iniciar exportación",
   "admin.dataExport.startConfirm": "Iniciar exportación",
-  "admin.dataExport.startLead": "Elige las aplicaciones que se incluirán en el archivo. El proceso de trabajo realiza la exportación en segundo plano.",
+  "admin.dataExport.startLead":
+    "Elige las aplicaciones que se incluirán en el archivo. El proceso de trabajo realiza la exportación en segundo plano.",
   "admin.dataExport.startTitle": "Iniciar exportación de datos de la organización",
   "admin.dataExport.startedNotice": "Exportación añadida a la cola de trabajo.",
   "admin.dataExport.status": "Estado",
@@ -1092,16 +1229,20 @@ export default {
   "admin.dataExport.status.running": "En ejecución",
   "admin.dataExport.title": "Exportación de datos",
   "admin.dataExport.viewAudit": "Ver auditoría de Takeout",
-  "admin.dataImport.lead": "Traslada archivos, calendarios y contactos de Google Takeout, Feishu, DingTalk o archivos de exportación a la cuenta de cualquier miembro activo del espacio. Cada importación muestra una vista previa, omite el historial del chat y deja un registro de auditoría.",
+  "admin.dataImport.lead":
+    "Traslada archivos, calendarios y contactos de Google Takeout, Feishu, DingTalk o archivos de exportación a la cuenta de cualquier miembro activo del espacio. Cada importación muestra una vista previa, omite el historial del chat y deja un registro de auditoría.",
   "admin.dataImport.title": "Importación de datos",
   "admin.dataImport.viewAudit": "Ver registro de auditoría de importación",
   "admin.departmentPolicies": "Políticas de departamento",
   "admin.deploymentLanguages": "Idioma y región del despliegue",
   "admin.deploymentOnly": "Variable {variable}",
   "admin.deploymentSwitch": "{label} para todas las organizaciones",
-  "admin.deploymentSwitchHint": "Las organizaciones heredan este ajuste y pueden desactivarlo por separado. Permitir la grabación no la inicia.",
-  "admin.deploymentSwitchHost": "La grabación está desactivada en el servidor. Comprueba {variable} y el archivo de despliegue.",
-  "admin.deploymentSwitchOff": "Un administrador del despliegue debe permitir la grabación para que esta organización pueda activarla.",
+  "admin.deploymentSwitchHint":
+    "Las organizaciones heredan este ajuste y pueden desactivarlo por separado. Permitir la grabación no la inicia.",
+  "admin.deploymentSwitchHost":
+    "La grabación está desactivada en el servidor. Comprueba {variable} y el archivo de despliegue.",
+  "admin.deploymentSwitchOff":
+    "Un administrador del despliegue debe permitir la grabación para que esta organización pueda activarla.",
   "admin.developer.access": "Acceso",
   "admin.developer.activeGrants": "Autorizaciones activas: {count, number}",
   "admin.developer.allSubscriptions": "Todas las suscripciones",
@@ -1145,7 +1286,8 @@ export default {
   "admin.developer.resume": "Reanudar suscripción",
   "admin.developer.retryAt": "Próximo intento: {time}",
   "admin.developer.revoke": "Revocar acceso",
-  "admin.developer.revokeNotice": "¿Revocar el acceso que {user} concedió a {app}? Los tokens actuales de esta autorización dejarán de funcionar.",
+  "admin.developer.revokeNotice":
+    "¿Revocar el acceso que {user} concedió a {app}? Los tokens actuales de esta autorización dejarán de funcionar.",
   "admin.developer.scopes": "Ámbitos",
   "admin.developer.search": "Buscar funciones",
   "admin.developer.sendTest": "Enviar prueba",
@@ -1165,11 +1307,13 @@ export default {
   "admin.developer.unavailable": "No disponible",
   "admin.diagnostics.details": "Detalles técnicos",
   "admin.disabledSuitePage.action": "Abrir Paquetes de funciones",
-  "admin.disabledSuitePage.body": "Esta página requiere el conjunto de funciones {suite}. Actívalo en Consola de administración › Cuenta › Conjuntos de funciones.",
+  "admin.disabledSuitePage.body":
+    "Esta página requiere el conjunto de funciones {suite}. Actívalo en Consola de administración › Cuenta › Conjuntos de funciones.",
   "admin.exceptionOrder": "Prioridad de excepciones",
   "admin.exceptionOrderAdd": "Añadir grupo a la lista de prioridades",
   "admin.exceptionOrderEmpty": "No hay un orden de prioridad personalizado.",
-  "admin.exceptionOrderLead": "Si un miembro pertenece a varios grupos con excepciones para este ajuste, tiene prioridad el primero de la lista.",
+  "admin.exceptionOrderLead":
+    "Si un miembro pertenece a varios grupos con excepciones para este ajuste, tiene prioridad el primero de la lista.",
   "admin.exceptionOrderMoveDown": "Bajar",
   "admin.exceptionOrderMoveUp": "Subir",
   "admin.exceptionOrderRemove": "Quitar",
@@ -1183,44 +1327,63 @@ export default {
   "admin.featureSuites.group.policies": "Políticas",
   "admin.featureSuites.group.projects": "Proyectos",
   "admin.featureSuites.group.workspace": "Espacio de trabajo",
-  "admin.featureSuites.lead": "Elige las funciones del espacio de trabajo. Los conjuntos que requieren un modelo de IA se ocultan automáticamente hasta que configures una conexión a un modelo.",
-  "admin.featureSuites.noModelBanner": "Aún no hay conexión a un modelo de IA. Los miembros no verán los conjuntos de IA hasta que se añada un modelo.",
+  "admin.featureSuites.lead":
+    "Elige las funciones del espacio de trabajo. Los conjuntos que requieren un modelo de IA se ocultan automáticamente hasta que configures una conexión a un modelo.",
+  "admin.featureSuites.noModelBanner":
+    "Aún no hay conexión a un modelo de IA. Los miembros no verán los conjuntos de IA hasta que se añada un modelo.",
   "admin.featureSuites.noticeDisabled": "Se ha desactivado {suite}.",
-  "admin.featureSuites.noticeDisabledCascade": "Se ha desactivado {suite}. También se han desactivado los conjuntos dependientes: {others}.",
+  "admin.featureSuites.noticeDisabledCascade":
+    "Se ha desactivado {suite}. También se han desactivado los conjuntos dependientes: {others}.",
   "admin.featureSuites.noticeEnabled": "Se ha activado {suite}.",
-  "admin.featureSuites.noticeEnabledCascade": "Se ha activado {suite}. También se han activado los conjuntos necesarios: {others}.",
+  "admin.featureSuites.noticeEnabledCascade":
+    "Se ha activado {suite}. También se han activado los conjuntos necesarios: {others}.",
   "admin.featureSuites.suite.ai.assistant.include.0": "Copilot del espacio de trabajo y agente personal",
   "admin.featureSuites.suite.ai.assistant.include.1": "Síntesis de actas y ayuda con la transcripción",
   "admin.featureSuites.suite.ai.assistant.include.2": "Resúmenes de proyectos e informes",
   "admin.featureSuites.suite.ai.assistant.name": "Asistente de IA para el día a día",
-  "admin.featureSuites.suite.ai.assistant.summary": "Copilot, actas de reuniones, resúmenes de proyectos e informes. Se oculta automáticamente si no se configura un modelo de IA.",
-  "admin.featureSuites.suite.ai.operations.include.0": "Versiones de configuración de LLMOps, entornos aislados y despliegues graduales",
+  "admin.featureSuites.suite.ai.assistant.summary":
+    "Copilot, actas de reuniones, resúmenes de proyectos e informes. Se oculta automáticamente si no se configura un modelo de IA.",
+  "admin.featureSuites.suite.ai.operations.include.0":
+    "Versiones de configuración de LLMOps, entornos aislados y despliegues graduales",
   "admin.featureSuites.suite.ai.operations.include.1": "Panel de aprendizaje, políticas de captura y evaluaciones",
   "admin.featureSuites.suite.ai.operations.name": "Operaciones de IA y conjuntos de datos",
-  "admin.featureSuites.suite.ai.operations.summary": "Gestiona versiones de modelos, evaluaciones y datos de aprendizaje. Se oculta automáticamente si no se configura un modelo de IA.",
-  "admin.featureSuites.suite.automation.flows.include.0": "Centro de aprobaciones unificado y formularios vinculados a tablas inteligentes",
-  "admin.featureSuites.suite.automation.flows.include.1": "Flujos del espacio de trabajo, webhooks entrantes y automatizaciones programadas",
+  "admin.featureSuites.suite.ai.operations.summary":
+    "Gestiona versiones de modelos, evaluaciones y datos de aprendizaje. Se oculta automáticamente si no se configura un modelo de IA.",
+  "admin.featureSuites.suite.automation.flows.include.0":
+    "Centro de aprobaciones unificado y formularios vinculados a tablas inteligentes",
+  "admin.featureSuites.suite.automation.flows.include.1":
+    "Flujos del espacio de trabajo, webhooks entrantes y automatizaciones programadas",
   "admin.featureSuites.suite.automation.flows.include.2": "Conexiones externas y trazas entre sistemas",
   "admin.featureSuites.suite.automation.flows.name": "Automatización y flujos de trabajo",
-  "admin.featureSuites.suite.automation.flows.summary": "Aprobaciones, Formularios, Flujos de trabajo, Conexiones externas y trazas entre sistemas.",
-  "admin.featureSuites.suite.policies.include.0": "Políticas aprobadas y bloqueadas con fechas de entrada en vigor y seguimiento de sustituciones",
-  "admin.featureSuites.suite.policies.include.1": "Vista personal «Mis políticas» y respuestas del asistente según la fecha",
+  "admin.featureSuites.suite.automation.flows.summary":
+    "Aprobaciones, Formularios, Flujos de trabajo, Conexiones externas y trazas entre sistemas.",
+  "admin.featureSuites.suite.policies.include.0":
+    "Políticas aprobadas y bloqueadas con fechas de entrada en vigor y seguimiento de sustituciones",
+  "admin.featureSuites.suite.policies.include.1":
+    "Vista personal «Mis políticas» y respuestas del asistente según la fecha",
   "admin.featureSuites.suite.policies.name": "Políticas vigentes",
-  "admin.featureSuites.suite.policies.summary": "Políticas aprobadas y bloqueadas con fechas de entrada en vigor, «Mis políticas» y respuestas del asistente según la fecha.",
-  "admin.featureSuites.suite.projects.core.include.0": "Permisos para crear proyectos, paneles compartidos, roles de participantes, solicitudes de aprobación y referencias históricas",
+  "admin.featureSuites.suite.policies.summary":
+    "Políticas aprobadas y bloqueadas con fechas de entrada en vigor, «Mis políticas» y respuestas del asistente según la fecha.",
+  "admin.featureSuites.suite.projects.core.include.0":
+    "Permisos para crear proyectos, paneles compartidos, roles de participantes, solicitudes de aprobación y referencias históricas",
   "admin.featureSuites.suite.projects.core.include.1": "Mensajes, reuniones y versiones de archivos vinculados",
   "admin.featureSuites.suite.projects.core.include.2": "Progreso, recordatorios, informes y retrospectivas",
   "admin.featureSuites.suite.projects.core.name": "Proyectos",
-  "admin.featureSuites.suite.projects.core.summary": "Organiza por proyecto las personas, comunicaciones, versiones de archivos, tareas, calendarios, aprobaciones, informes y revisiones.",
-  "admin.featureSuites.suite.workspace.core.include.0": "Drive, Unidades compartidas y editores de Office (Documentos, Hojas de cálculo, Presentaciones, Tablas inteligentes, Pizarras, PDF)",
+  "admin.featureSuites.suite.projects.core.summary":
+    "Organiza por proyecto las personas, comunicaciones, versiones de archivos, tareas, calendarios, aprobaciones, informes y revisiones.",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "Drive, Unidades compartidas y editores de Office (Documentos, Hojas de cálculo, Presentaciones, Tablas inteligentes, Pizarras, PDF)",
   "admin.featureSuites.suite.workspace.core.include.1": "Chat, Correo, Calendario, Tareas, Contactos y Reuniones",
-  "admin.featureSuites.suite.workspace.core.include.2": "Cuentas básicas, directorio de la organización y permisos del espacio",
+  "admin.featureSuites.suite.workspace.core.include.2":
+    "Cuentas básicas, directorio de la organización y permisos del espacio",
   "admin.featureSuites.suite.workspace.core.name": "Espacio de trabajo básico",
-  "admin.featureSuites.suite.workspace.core.summary": "Colaboración diaria con Drive, Office, Chat, Correo, Calendario, Tareas y Reuniones.",
+  "admin.featureSuites.suite.workspace.core.summary":
+    "Colaboración diaria con Drive, Office, Chat, Correo, Calendario, Tareas y Reuniones.",
   "admin.featureSuites.title": "Conjuntos de funciones",
   "admin.featureSuites.toggleLabel": "Activar {suite}",
   "admin.feedback.empty": "Aún no hay comentarios sobre el producto.",
-  "admin.feedback.lead": "Revisa los comentarios y las capturas de pantalla editadas de los miembros. Los envíos son anónimos salvo que la persona elija incluir su nombre.",
+  "admin.feedback.lead":
+    "Revisa los comentarios y las capturas de pantalla editadas de los miembros. Los envíos son anónimos salvo que la persona elija incluir su nombre.",
   "admin.feedback.loading": "Cargando comentarios…",
   "admin.feedback.refresh": "Actualizar",
   "admin.feedback.reporterAnonymous": "Anónimo (sin datos personales)",
@@ -1236,7 +1399,8 @@ export default {
   "admin.goalPolicy.departmentsLabel": "Departamentos permitidos",
   "admin.goalPolicy.groupsLabel": "Grupos permitidos",
   "admin.goalPolicy.heading": "Quién puede crear proyectos",
-  "admin.goalPolicy.lead": "Elige qué miembros pueden crear proyectos. Los propietarios y administradores de la organización siempre pueden hacerlo. Los invitados no pueden.",
+  "admin.goalPolicy.lead":
+    "Elige qué miembros pueden crear proyectos. Los propietarios y administradores de la organización siempre pueden hacerlo. Los invitados no pueden.",
   "admin.goalPolicy.modeEveryone": "Todos los miembros activos de la organización",
   "admin.goalPolicy.modeScoped": "Grupos, departamentos o personas específicos",
   "admin.goalPolicy.noneAvailable": "Ninguna opción disponible",
@@ -1256,11 +1420,14 @@ export default {
   "admin.https.confirm": "Confirmar",
   "admin.https.createQr": "Crear código QR de registro",
   "admin.https.desktopTrust": "Confianza con un clic en el ordenador",
-  "admin.https.desktopTrustHint": "Descarga el certificado raíz público o el script de confianza para macOS, Windows o Linux. El script verifica la huella SHA-256 antes de confiar en la raíz.",
-  "admin.https.deviceHint": "En dispositivos de la misma LAN que la instalación registrada, descarga el asistente de confianza con un clic o escanea el código QR con el móvil. Compara la huella SHA-256 antes de otorgar confianza en el dispositivo. Cada código nuevo sustituye al anterior.",
+  "admin.https.desktopTrustHint":
+    "Descarga el certificado raíz público o el script de confianza para macOS, Windows o Linux. El script verifica la huella SHA-256 antes de confiar en la raíz.",
+  "admin.https.deviceHint":
+    "En dispositivos de la misma LAN que la instalación registrada, descarga el asistente de confianza con un clic o escanea el código QR con el móvil. Compara la huella SHA-256 antes de otorgar confianza en el dispositivo. Cada código nuevo sustituye al anterior.",
   "admin.https.devices": "Registro de dispositivos en la red privada",
   "admin.https.disable": "Desactivar HTTPS público",
-  "admin.https.disableConfirm": "¿Quieres detener la escucha pública y la renovación automática y eliminar la credencial DNS guardada?",
+  "admin.https.disableConfirm":
+    "¿Quieres detener la escucha pública y la renovación automática y eliminar la credencial DNS guardada?",
   "admin.https.domain": "Dominio público",
   "admin.https.downloadLinuxCert": "Certificado de Linux (.crt)",
   "admin.https.downloadLinuxScript": "Script de Linux (.sh)",
@@ -1271,43 +1438,56 @@ export default {
   "admin.https.downloaded": "Se ha descargado {filename}. Compara la huella SHA-256 antes de otorgar confianza.",
   "admin.https.email": "Correo de la cuenta ACME",
   "admin.https.expires": "Válido hasta {when}",
-  "admin.https.external": "La prueba usa el entorno de pruebas de Let's Encrypt y crea un registro DNS TXT temporal. En el primer uso se descarga el cliente lego y se verifica su suma de comprobación. La emisión implica aceptar las condiciones de la autoridad de certificación. Permite el puerto TCP elegido en el cortafuegos del host.",
+  "admin.https.external":
+    "La prueba usa el entorno de pruebas de Let's Encrypt y crea un registro DNS TXT temporal. En el primer uso se descarga el cliente lego y se verifica su suma de comprobación. La emisión implica aceptar las condiciones de la autoridad de certificación. Permite el puerto TCP elegido en el cortafuegos del host.",
   "admin.https.format": "Perfil de dispositivo",
   "admin.https.issue": "Emitir o renovar certificado",
   "admin.https.lanEnrolled": "Se ha registrado la autoridad HTTPS local para {ip} en la LAN.",
-  "admin.https.lanNotEnrolled": "Aún no se ha registrado una autoridad para IPv4 privada. Ejecuta {command} en el servidor para activar HTTPS en la red local.",
+  "admin.https.lanNotEnrolled":
+    "Aún no se ha registrado una autoridad para IPv4 privada. Ejecuta {command} en el servidor para activar HTTPS en la red local.",
   "admin.https.live": "Certificado que presenta este host",
   "admin.https.mediaPorts": "Comprobar los puertos UDP y TCP del nodo multimedia en Llamadas",
   "admin.https.phoneQr": "Código QR de registro del móvil",
   "admin.https.port": "Puerto HTTPS público (TCP)",
   "admin.https.production": "Certificado de producción",
   "admin.https.provider": "Proveedor de DNS",
-  "admin.https.publishConfirm": "¿Publicar {domain} en el puerto TCP público {port} con un certificado de producción y activar la renovación automática?",
+  "admin.https.publishConfirm":
+    "¿Publicar {domain} en el puerto TCP público {port} con un certificado de producción y activar la renovación automática?",
   "admin.https.qrAlt": "Código QR de un solo uso para registrar dispositivos en la red privada",
   "admin.https.qrUntil": "Una descarga antes de {when}",
-  "admin.https.restart": "Reinicia el servicio del espacio de trabajo para usar esta dirección en el inicio de sesión, el acceso mediante programas y las actualizaciones en tiempo real. Si usas proveedores de identidad externos, registra primero la nueva dirección de devolución de llamada.",
-  "admin.https.result.challengeFailed": "La autoridad de certificación no ha devuelto un certificado. Comprueba la credencial DNS, la delegación de zona y la conectividad de salida.",
-  "admin.https.result.clientUnavailable": "No se ha podido instalar el cliente lego verificado. Comprueba el acceso a las versiones de GitHub y la utilidad tar del host.",
-  "admin.https.result.invalidCertificate": "Ha fallado la verificación del certificado, la cadena, la clave o el periodo de validez.",
-  "admin.https.result.listenerFailed": "No se ha podido activar la escucha pública. Comprueba el puerto y los permisos de la cuenta de servicio.",
+  "admin.https.restart":
+    "Reinicia el servicio del espacio de trabajo para usar esta dirección en el inicio de sesión, el acceso mediante programas y las actualizaciones en tiempo real. Si usas proveedores de identidad externos, registra primero la nueva dirección de devolución de llamada.",
+  "admin.https.result.challengeFailed":
+    "La autoridad de certificación no ha devuelto un certificado. Comprueba la credencial DNS, la delegación de zona y la conectividad de salida.",
+  "admin.https.result.clientUnavailable":
+    "No se ha podido instalar el cliente lego verificado. Comprueba el acceso a las versiones de GitHub y la utilidad tar del host.",
+  "admin.https.result.invalidCertificate":
+    "Ha fallado la verificación del certificado, la cadena, la clave o el periodo de validez.",
+  "admin.https.result.listenerFailed":
+    "No se ha podido activar la escucha pública. Comprueba el puerto y los permisos de la cuenta de servicio.",
   "admin.https.result.ok": "Completado",
   "admin.https.result.unsupportedHost": "El cliente ACME no está disponible para la arquitectura de este host.",
   "admin.https.save": "Guardar configuración",
-  "admin.https.savedKey": "Ya hay una credencial guardada. Introduce una nueva para renovarla o cambiar de dominio o proveedor.",
-  "admin.https.scope": "Usa una credencial limitada a esta zona DNS. Cloudflare requiere los permisos Zone Read y DNS Edit.",
+  "admin.https.savedKey":
+    "Ya hay una credencial guardada. Introduce una nueva para renovarla o cambiar de dominio o proveedor.",
+  "admin.https.scope":
+    "Usa una credencial limitada a esta zona DNS. Cloudflare requiere los permisos Zone Read y DNS Edit.",
   "admin.https.secret": "Secreto de la clave de acceso",
   "admin.https.source": "Configuración del certificado",
   "admin.https.staging": "Prueba de DNS en preproducción",
-  "admin.https.startup": "El host no ha podido leer la configuración guardada o iniciar la escucha. Comprueba la clave de instalación, la validez del certificado y la disponibilidad del puerto.",
+  "admin.https.startup":
+    "El host no ha podido leer la configuración guardada o iniciar la escucha. Comprueba la clave de instalación, la validez del certificado y la disponibilidad del puerto.",
   "admin.https.test": "Probar desafío DNS",
   "admin.https.token": "Token de API de la zona",
-  "admin.https.unsupported": "El HTTPS gestionado requiere un solo equipo que ejecute la API con cuentas y la colaboración en 127.0.0.1 con un puerto de backend fijo. Las pasarelas de un clúster usan sus propios ajustes TLS.",
+  "admin.https.unsupported":
+    "El HTTPS gestionado requiere un solo equipo que ejecute la API con cuentas y la colaboración en 127.0.0.1 con un puerto de backend fijo. Las pasarelas de un clúster usan sus propios ajustes TLS.",
   "admin.https.validation": "Verificar y publicar",
   "admin.https.working": "Esperando al proveedor de DNS y a la autoridad de certificación…",
   "admin.indexing.find": "Buscar carpetas y unidades compartidas",
   "admin.indexing.findSpaces": "Buscar espacios",
   "admin.indexing.folder": "Nombre de carpeta o unidad compartida",
-  "admin.indexing.inherited": "La indexación está desactivada en una carpeta superior, una unidad compartida o toda la fuente.",
+  "admin.indexing.inherited":
+    "La indexación está desactivada en una carpeta superior, una unidad compartida o toda la fuente.",
   "admin.indexing.more": "Mostrar más resultados",
   "admin.indexing.noPlaces": "No hay carpetas ni unidades compartidas que coincidan.",
   "admin.indexing.noSpaces": "No hay espacios coincidentes.",
@@ -1319,17 +1499,21 @@ export default {
   "admin.inherit": "Usar el valor heredado",
   "admin.interface.active": "Activo",
   "admin.interface.confirmApply": "Cambiar diseño",
-  "admin.interface.confirmBody": "¿Cambiar tu organización a {pack}? Todos los miembros verán este diseño la próxima vez que recarguen la página.",
-  "admin.interface.confirmReloadNote": "Las pestañas abiertas mostrarán un aviso que invita a recargar cuando convenga sin interrumpir el trabajo.",
+  "admin.interface.confirmBody":
+    "¿Cambiar tu organización a {pack}? Todos los miembros verán este diseño la próxima vez que recarguen la página.",
+  "admin.interface.confirmReloadNote":
+    "Las pestañas abiertas mostrarán un aviso que invita a recargar cuando convenga sin interrumpir el trabajo.",
   "admin.interface.confirmTitle": "¿Cambiar el diseño de la organización?",
   "admin.interface.lead": "Elige el diseño y los colores predeterminados de tu organización.",
   "admin.interface.defaultPalettePolicy": "Política de la organización sobre la paleta predeterminada",
   "admin.interface.lockPalette": "Bloquear la paleta para todos los miembros",
-  "admin.interface.lockPaletteHint": "Los miembros aún podrán cambiar entre el modo claro y el oscuro, pero no modificar la paleta de la organización.",
+  "admin.interface.lockPaletteHint":
+    "Los miembros aún podrán cambiar entre el modo claro y el oscuro, pero no modificar la paleta de la organización.",
   "admin.interface.packHeading": "Paquete de interfaz",
   "admin.interface.packHint": "Elige la aplicación que se abre primero en Cuenta › Página de inicio.",
   "admin.interface.paletteHeading": "Paleta de colores predeterminada",
-  "admin.interface.paletteHint": "Los miembros pueden personalizar la paleta si no bloqueas la predeterminada de la organización más abajo.",
+  "admin.interface.paletteHint":
+    "Los miembros pueden personalizar la paleta si no bloqueas la predeterminada de la organización más abajo.",
   "admin.interface.reloadNow": "Volver a cargar ahora",
   "admin.interface.saved": "Se ha guardado la configuración de la interfaz.",
   "admin.interface.title": "Interfaz",
@@ -1348,15 +1532,19 @@ export default {
   "admin.mail.again": "Volver a comprobar",
   "admin.mail.chooseRoute": "Elige el servidor de correo de tu organización o un relay SMTP.",
   "admin.mail.from": "Remitente",
-  "admin.mail.from.domain": "Se usa no-reply en tu dominio principal, el primero verificado, salvo que definas una dirección abajo.",
+  "admin.mail.from.domain":
+    "Se usa no-reply en tu dominio principal, el primero verificado, salvo que definas una dirección abajo.",
   "admin.mail.from.none": "Falta la dirección. Verifica un dominio o configura abajo el remitente.",
   "admin.mail.from.setting": "La dirección del remitente definida abajo.",
-  "admin.mail.from.unverified": "La dirección no pertenece a un dominio verificado por tu organización. Los servidores receptores podrían marcar su correo como spam.",
+  "admin.mail.from.unverified":
+    "La dirección no pertenece a un dominio verificado por tu organización. Los servidores receptores podrían marcar su correo como spam.",
   "admin.mail.guide": "Configura tu dominio de envío",
-  "admin.mail.guide.lead": "Los servidores receptores confían en los dominios que indican quién puede enviar correo en su nombre. Sigue estos pasos una vez para el dominio del remitente.",
+  "admin.mail.guide.lead":
+    "Los servidores receptores confían en los dominios que indican quién puede enviar correo en su nombre. Sigue estos pasos una vez para el dominio del remitente.",
   "admin.mail.lastFailure": "Último error",
   "admin.mail.lastSent": "Último envío",
-  "admin.mail.lead": "Elige cómo envía el espacio las invitaciones, notificaciones como las de calendario y avisos automáticos. Hasta que elijas no se enviará nada. Cada mensaje se pone en cola y se reintenta si el servidor está ocupado.",
+  "admin.mail.lead":
+    "Elige cómo envía el espacio las invitaciones, notificaciones como las de calendario y avisos automáticos. Hasta que elijas no se enviará nada. Cada mensaje se pone en cola y se reintenta si el servidor está ocupado.",
   "admin.mail.never": "Aún no hay ninguna",
   "admin.mail.none": "Ninguno",
   "admin.mail.record": "Registro",
@@ -1367,7 +1555,8 @@ export default {
   "admin.mail.record.type": "Tipo",
   "admin.mail.record.unknown.dkim": "El proveedor del relay facilita el selector y la clave.",
   "admin.mail.record.unknown.dmarc": "Consulta a quien administra el servidor de envío.",
-  "admin.mail.record.unknown.spf": "El proveedor del relay indica qué incluir, por ejemplo v=spf1 include:_spf.google.com ~all para Google Workspace.",
+  "admin.mail.record.unknown.spf":
+    "El proveedor del relay indica qué incluir, por ejemplo v=spf1 include:_spf.google.com ~all para Google Workspace.",
   "admin.mail.record.value": "Valor",
   "admin.mail.records": "Registros DNS",
   "admin.mail.records.none": "Los registros aparecerán cuando tu organización tenga un dominio de envío.",
@@ -1375,7 +1564,8 @@ export default {
   "admin.mail.route.off": "Sin método de envío",
   "admin.mail.route.server": "Servidor de correo de tu organización",
   "admin.mail.route.smtp": "Relay SMTP {host}, puerto {port}",
-  "admin.mail.server.none": "Ninguna aplicación ofrece un servidor de correo propio para la organización. Elige un relay SMTP.",
+  "admin.mail.server.none":
+    "Ninguna aplicación ofrece un servidor de correo propio para la organización. Elige un relay SMTP.",
   "admin.mail.server.notReady": "El servidor de la organización aún no puede enviar correo: {reason}",
   "admin.mail.server.ready": "El servidor de correo de la organización está listo en {host}.",
   "admin.mail.state": "Estado",
@@ -1383,24 +1573,32 @@ export default {
   "admin.mail.state.not_configured": "Sin configurar",
   "admin.mail.state.ready": "Listo",
   "admin.mail.step.dkim": "4. Activa DKIM",
-  "admin.mail.step.dkim.text": "DKIM firma cada mensaje para que el servidor receptor detecte cambios en tránsito. El servidor de envío genera la clave. Añade el registro TXT que te da en el host de abajo y activa la firma según sus indicaciones.",
+  "admin.mail.step.dkim.text":
+    "DKIM firma cada mensaje para que el servidor receptor detecte cambios en tránsito. El servidor de envío genera la clave. Añade el registro TXT que te da en el host de abajo y activa la firma según sus indicaciones.",
   "admin.mail.step.dmarc": "5. Añade un registro DMARC",
-  "admin.mail.step.dmarc.text": "DMARC indica a los servidores receptores cómo tratar el correo que no supera SPF ni DKIM y adónde enviar informes. Empieza con none, revisa los informes unas semanas y pasa a quarantine y después a reject.",
+  "admin.mail.step.dmarc.text":
+    "DMARC indica a los servidores receptores cómo tratar el correo que no supera SPF ni DKIM y adónde enviar informes. Empieza con none, revisa los informes unas semanas y pasa a quarantine y después a reject.",
   "admin.mail.step.route": "2. Elige cómo enviar",
-  "admin.mail.step.route.relay": "Usa el host, puerto y cuenta del proveedor, por ejemplo smtp-relay.gmail.com para el relay SMTP de Google Workspace o smtp.office365.com para Microsoft 365. Ambos admiten STARTTLS en el puerto 587.",
-  "admin.mail.step.route.text": "En los ajustes de abajo elige server para usar el servidor de la organización que gestiona la aplicación Correo, o smtp para un relay SMTP.",
+  "admin.mail.step.route.relay":
+    "Usa el host, puerto y cuenta del proveedor, por ejemplo smtp-relay.gmail.com para el relay SMTP de Google Workspace o smtp.office365.com para Microsoft 365. Ambos admiten STARTTLS en el puerto 587.",
+  "admin.mail.step.route.text":
+    "En los ajustes de abajo elige server para usar el servidor de la organización que gestiona la aplicación Correo, o smtp para un relay SMTP.",
   "admin.mail.step.spf": "3. Añade un registro SPF",
-  "admin.mail.step.spf.text": "SPF enumera los servidores que pueden enviar correo en nombre de tu dominio. Añade el registro TXT de abajo en tu proveedor. Solo se admite un registro SPF por dominio. Si ya existe, añade el servidor a ese registro.",
+  "admin.mail.step.spf.text":
+    "SPF enumera los servidores que pueden enviar correo en nombre de tu dominio. Añade el registro TXT de abajo en tu proveedor. Solo se admite un registro SPF por dominio. Si ya existe, añade el servidor a ese registro.",
   "admin.mail.step.test": "6. Enviar un mensaje de prueba",
-  "admin.mail.step.test.text": "Los cambios de DNS pueden tardar hasta 48 horas. Después, envía un mensaje de prueba arriba y comprueba que llega y no va a spam.",
+  "admin.mail.step.test.text":
+    "Los cambios de DNS pueden tardar hasta 48 horas. Después, envía un mensaje de prueba arriba y comprueba que llega y no va a spam.",
   "admin.mail.step.verify": "1. Verifica el dominio",
   "admin.mail.step.verify.done": "Verificados: {domains}. Dominio principal: {primary}.",
   "admin.mail.step.verify.none": "Tu organización aún no ha verificado ningún dominio.",
   "admin.mail.step.verify.open": "Abrir Dominios",
-  "admin.mail.step.verify.text": "Añade en tu proveedor de dominios el registro TXT de la página Dominios para demostrar la propiedad. El primer dominio verificado será el principal y se usará su dirección no-reply salvo que indiques otra.",
+  "admin.mail.step.verify.text":
+    "Añade en tu proveedor de dominios el registro TXT de la página Dominios para demostrar la propiedad. El primer dominio verificado será el principal y se usará su dirección no-reply salvo que indiques otra.",
   "admin.mail.test": "Enviar un mensaje de prueba",
   "admin.mail.test.needsRoute": "Elige primero el método de envío en los ajustes de abajo.",
-  "admin.mail.test.queued": "El mensaje de prueba está en camino. El estado de arriba indica si se entregó al servidor.",
+  "admin.mail.test.queued":
+    "El mensaje de prueba está en camino. El estado de arriba indica si se entregó al servidor.",
   "admin.mail.test.send": "Enviar mensaje de prueba",
   "admin.mail.test.to": "Enviar un mensaje de prueba a",
   "admin.mail.title": "Correo del espacio de trabajo",
@@ -1415,12 +1613,14 @@ export default {
   "admin.mappings.chooseVersion": "Seleccionar versión",
   "admin.mappings.confirmRemove": "Confirmar eliminación",
   "admin.mappings.connection": "ID de conexión de Studio",
-  "admin.mappings.connectionHint": "Solo se muestran las referencias accesibles de esta conexión habilitada. El estado refleja la última observación y su marca de tiempo.",
+  "admin.mappings.connectionHint":
+    "Solo se muestran las referencias accesibles de esta conexión habilitada. El estado refleja la última observación y su marca de tiempo.",
   "admin.mappings.description": "Significado",
   "admin.mappings.details": "Ver datos de origen",
   "admin.mappings.draft": "Borrador guardado",
   "admin.mappings.edit": "Editar asignaciones",
-  "admin.mappings.emptyBody": "Por ejemplo, asigna los contratos a documentos y añade una relación con sus responsables.",
+  "admin.mappings.emptyBody":
+    "Por ejemplo, asigna los contratos a documentos y añade una relación con sus responsables.",
   "admin.mappings.emptyStatus": "No hay términos publicados",
   "admin.mappings.emptyTitle": "Empieza con un objeto empresarial conocido",
   "admin.mappings.entity": "ID de entidad accesible del grafo",
@@ -1460,7 +1660,8 @@ export default {
   "admin.mappings.same": "No se ha modificado ninguna definición.",
   "admin.mappings.sampleTerm": "Vista previa del término",
   "admin.mappings.save": "Guardar borrador de asignaciones",
-  "admin.mappings.saveBeforePublish": "Guarda el borrador y vuelve a obtener una vista previa para publicar estos cambios.",
+  "admin.mappings.saveBeforePublish":
+    "Guarda el borrador y vuelve a obtener una vista previa para publicar estos cambios.",
   "admin.mappings.saveFirst": "Guarda los cambios anteriores antes de crear un borrador de tipo.",
   "admin.mappings.source": "Término de origen",
   "admin.mappings.states": "Estados empresariales",
@@ -1472,7 +1673,8 @@ export default {
   "admin.mappings.unavailable": "No tienes acceso a ninguna conexión que coincida. Comprueba el ID y tus permisos.",
   "admin.mappings.unknownStates": "Añade primero estos valores a Estados empresariales: {names}",
   "admin.mappings.unsaved": "Cambios sin guardar",
-  "admin.mappings.vocabularyHint": "Separa los valores con comas. Los estados supervisados deben coincidir exactamente con un estado de la lista.",
+  "admin.mappings.vocabularyHint":
+    "Separa los valores con comas. Los estados supervisados deben coincidir exactamente con un estado de la lista.",
   "admin.mappings.watchStates": "Estados que supervisar",
   "admin.mappings.watched": "En seguimiento",
   "admin.mappings.zoomIn": "Acercar",
@@ -1492,16 +1694,19 @@ export default {
   "admin.nav.sharedContacts": "Contactos compartidos",
   "admin.nav.signIn": "Inicio de sesión y cuentas",
   "admin.navigation": "Consola de administración",
-  "admin.nextcloudHelp": "El conector disponible es Nextcloud. Define aquí la URL del servidor. Los miembros vinculan su cuenta con una contraseña de aplicación para explorar y abrir archivos externos en modo de solo lectura.",
+  "admin.nextcloudHelp":
+    "El conector disponible es Nextcloud. Define aquí la URL del servidor. Los miembros vinculan su cuenta con una contraseña de aplicación para explorar y abrir archivos externos en modo de solo lectura.",
   "admin.noGroupAccess": "No tienes permiso para abrir esta página de administración.",
   "admin.noGroupHistory": "No hay cambios registrados para esta política.",
   "admin.noModelPage.action": "Abrir «Modelos y políticas de IA»",
-  "admin.noModelPage.body": "Esta página requiere una conexión a un modelo de IA. Añádela en «Modelos y políticas de IA» para activar la página.",
+  "admin.noModelPage.body":
+    "Esta página requiere una conexión a un modelo de IA. Añádela en «Modelos y políticas de IA» para activar la página.",
   "admin.noPage": "Esta página no existe en la consola.",
   "admin.noServer": "El servidor del espacio de trabajo que necesita la consola de administración no responde.",
   "admin.noSettings": "No hay ajustes que coincidan.",
   "admin.none": "Ninguno",
-  "admin.notAdministrator": "Solo los administradores del espacio de trabajo pueden abrir la consola de administración.",
+  "admin.notAdministrator":
+    "Solo los administradores del espacio de trabajo pueden abrir la consola de administración.",
   "admin.notSet": "Sin definir",
   "admin.notices.audience.group": "Grupo: {name}",
   "admin.notices.audience.person": "{name}",
@@ -1516,8 +1721,10 @@ export default {
   "admin.notices.kind.group": "Un grupo",
   "admin.notices.kind.organization": "Todos los miembros de la organización",
   "admin.notices.kind.person": "Una persona",
-  "admin.notices.language": "Escribe en un idioma que entienda tu organización. El aviso se enviará tal como lo escribas.",
-  "admin.notices.lead": "Envía un aviso a toda tu organización, a un grupo o a una persona. Escríbelo una sola vez. Cada persona lo recibe en sus notificaciones, en el móvil o por correo con las indicaciones en su idioma.",
+  "admin.notices.language":
+    "Escribe en un idioma que entienda tu organización. El aviso se enviará tal como lo escribas.",
+  "admin.notices.lead":
+    "Envía un aviso a toda tu organización, a un grupo o a una persona. Escríbelo una sola vez. Cada persona lo recibe en sus notificaciones, en el móvil o por correo con las indicaciones en su idioma.",
   "admin.notices.list": "Avisos enviados",
   "admin.notices.mailNote": "El correo solo llega si tu organización tiene activado el envío.",
   "admin.notices.mailSettings": "Correo del espacio de trabajo",
@@ -1536,7 +1743,8 @@ export default {
   "admin.notices.when": "Fecha de envío",
   "admin.notices.where": "Dónde mostrarlo",
   "admin.notices.write": "Redactar un aviso",
-  "admin.ocr.benchmark": "La precisión general es la media ponderada de PaddleOCR en {scenarios, number} escenarios de reconocimiento de texto. PaddleOCR midió el tiempo por imagen en un Xeon 8350C con OpenVINO. Los resultados varían según el archivo y el hardware.",
+  "admin.ocr.benchmark":
+    "La precisión general es la media ponderada de PaddleOCR en {scenarios, number} escenarios de reconocimiento de texto. PaddleOCR midió el tiempo por imagen en un Xeon 8350C con OpenVINO. Los resultados varían según el archivo y el hardware.",
   "admin.ocr.failed": "No se ha podido acceder al servicio OCR seleccionado con estos ajustes.",
   "admin.ocr.localMissing": "No se ha configurado un servicio local para el modelo seleccionado en este equipo.",
   "admin.ocr.localReady": "Se puede acceder al servicio OCR local.",
@@ -1563,7 +1771,8 @@ export default {
   "admin.ontology.graph.allSources": "Todas las fuentes",
   "admin.ontology.graph.badgeDraft": "Borrador",
   "admin.ontology.graph.badgeSuggested": "Borrador sugerido",
-  "admin.ontology.graph.canvasLabel": "Grafo de la ontología con {nodes, plural, one {# tipo de entidad} other {# tipos de entidad}} y {edges, plural, one {# relación} other {# relaciones}}",
+  "admin.ontology.graph.canvasLabel":
+    "Grafo de la ontología con {nodes, plural, one {# tipo de entidad} other {# tipos de entidad}} y {edges, plural, one {# relación} other {# relaciones}}",
   "admin.ontology.graph.createFromEdge": "Asignar como relación org.",
   "admin.ontology.graph.createFromNode": "Asignar como tipo org.",
   "admin.ontology.graph.currentVersion": "Actual (borrador r{draft} / activa v{published})",
@@ -1581,7 +1790,8 @@ export default {
   "admin.ontology.graph.publishedVersion": "Versión publicada {version}",
   "admin.ontology.graph.resetView": "Restablecer vista",
   "admin.ontology.graph.sourceOrg": "Organización (org.)",
-  "admin.ontology.graph.suggested": "Sugerencia basada en el tema recurrente «{topic}» ({count, plural, one {# fuente} other {# fuentes}}).",
+  "admin.ontology.graph.suggested":
+    "Sugerencia basada en el tema recurrente «{topic}» ({count, plural, one {# fuente} other {# fuentes}}).",
   "admin.ontology.graph.title": "Vista de grafo de la ontología",
   "admin.ontology.graph.zoomControls": "Controles de zoom del grafo",
   "admin.ontology.noRelations": "No hay relaciones accesibles que coincidan con este ejemplo.",
@@ -1628,12 +1838,14 @@ export default {
   "admin.operations.kind.storage": "Almacenamiento",
   "admin.operations.language": "Idioma",
   "admin.operations.languages": "Idiomas",
-  "admin.operations.lead": "Entorno y limitaciones del servidor. Se indica si un problema solo afecta a la visualización. Si no se puede realizar una comprobación necesaria, el trabajo se detiene.",
+  "admin.operations.lead":
+    "Entorno y limitaciones del servidor. Se indica si un problema solo afecta a la visualización. Si no se puede realizar una comprobación necesaria, el trabajo se detiene.",
   "admin.operations.missing": "Mensajes que faltan en esta página",
   "admin.operations.missingCount": "{count, plural, one {# mensaje} other {# mensajes}}",
   "admin.operations.no": "No",
   "admin.operations.noFonts": "No hay conjuntos de fuentes registrados",
-  "admin.operations.noProviders": "Ningún módulo ha declarado proveedores externos al almacenamiento del espacio de trabajo.",
+  "admin.operations.noProviders":
+    "Ningún módulo ha declarado proveedores externos al almacenamiento del espacio de trabajo.",
   "admin.operations.noneMissing": "Ninguno",
   "admin.operations.nonePending": "No hay cambios de configuración pendientes de reiniciar el servidor.",
   "admin.operations.notAllowed": "No permitido",
@@ -1678,7 +1890,8 @@ export default {
   "admin.outcome.unsupported": "No compatible",
   "admin.overview.empty": "No hay servicios que coincidan.",
   "admin.overview.essential": "Este servicio permanece activo porque todos los demás dependen de él.",
-  "admin.overview.lead": "Activa o desactiva servicios para toda la organización. Al desactivarlos, se bloquean las nuevas llamadas y las tareas se detienen en el siguiente paso. Se conserva el trabajo terminado. WORKSPACE_MODULES determina qué servicios carga el servidor.",
+  "admin.overview.lead":
+    "Activa o desactiva servicios para toda la organización. Al desactivarlos, se bloquean las nuevas llamadas y las tareas se detienen en el siguiente paso. Se conserva el trabajo terminado. WORKSPACE_MODULES determina qué servicios carga el servidor.",
   "admin.overview.offForEveryone": "Desactivado para todos",
   "admin.overview.onForEveryone": "Activado para todos",
   "admin.overview.organization": "Para tu organización",
@@ -1689,9 +1902,11 @@ export default {
   "admin.pending": "Se aplica al reiniciar el servidor",
   "admin.pendingPolicy": "Revisar la política de cambios pendientes del agente",
   "admin.planned.comesWith": "Se incluirá en el paquete de trabajo {package}.",
-  "admin.planned.lead": "Esta sección aún no está implementada. Como en la consola de Google, se reserva el espacio para que el módulo añada su página sin modificar la consola.",
+  "admin.planned.lead":
+    "Esta sección aún no está implementada. Como en la consola de Google, se reserva el espacio para que el módulo añada su página sin modificar la consola.",
   "admin.planned.notPlanned": "Aún no se ha asignado a un paquete de trabajo.",
-  "admin.policyImpact": "Miembros comprobados: {count, number}. Cambios en el valor efectivo o el bloqueo: {changed, number}. Se muestran {shown, number}.",
+  "admin.policyImpact":
+    "Miembros comprobados: {count, number}. Cambios en el valor efectivo o el bloqueo: {changed, number}. Se muestran {shown, number}.",
   "admin.posture.all": "Todo",
   "admin.posture.category.authentication": "Autenticación",
   "admin.posture.category.directory": "Directorio",
@@ -1709,7 +1924,8 @@ export default {
   "admin.posture.grade.good": "Bueno",
   "admin.posture.grade.needs_attention": "Requiere atención",
   "admin.posture.grade.strong": "Sólido",
-  "admin.posture.lead": "Evaluación en tiempo real de los controles de autenticación, transporte, uso compartido, correo, directorio y gobernanza de la organización, con enlaces de corrección por prioridad.",
+  "admin.posture.lead":
+    "Evaluación en tiempo real de los controles de autenticación, transporte, uso compartido, correo, directorio y gobernanza de la organización, con enlaces de corrección por prioridad.",
   "admin.posture.metricActionNeeded": "Requiere atención",
   "admin.posture.metricHighRisk": "Riesgo alto",
   "admin.posture.metricMediumRisk": "Riesgo medio",
@@ -1747,7 +1963,8 @@ export default {
   "admin.regions.check.verify": "Comparación con el origen",
   "admin.regions.checks": "Resultados de las comprobaciones",
   "admin.regions.choose": "Elegir región",
-  "admin.regions.compliance.lead": "Comprueba las regiones de almacenamiento de todos los servicios de la fase 1 ({services}) según tu política de residencia.",
+  "admin.regions.compliance.lead":
+    "Comprueba las regiones de almacenamiento de todos los servicios de la fase 1 ({services}) según tu política de residencia.",
   "admin.regions.compliance.none": "No se ha declarado ningún proveedor",
   "admin.regions.compliance.providers": "Proveedores de almacenamiento y procesamiento",
   "admin.regions.compliance.region": "Región",
@@ -1758,7 +1975,8 @@ export default {
   "admin.regions.compliance.status.attention_needed": "Requiere atención",
   "admin.regions.compliance.status.compliant": "Conforme",
   "admin.regions.compliance.status.non_compliant": "No conforme",
-  "admin.regions.compliance.summary": "Servicios conformes: {compliant, number} de {total, plural, other {#}} · Excepciones de departamento: {overrides, plural, other {#}}",
+  "admin.regions.compliance.summary":
+    "Servicios conformes: {compliant, number} de {total, plural, other {#}} · Excepciones de departamento: {overrides, plural, other {#}}",
   "admin.regions.compliance.title": "Cobertura y cumplimiento de datos en reposo por servicio",
   "admin.regions.compliance.undeclared": "Sin declarar",
   "admin.regions.computes": "Cómputo",
@@ -1767,9 +1985,11 @@ export default {
   "admin.regions.departments.clear": "Heredar del nivel superior",
   "admin.regions.departments.department": "Departamento",
   "admin.regions.departments.effective": "Región efectiva",
-  "admin.regions.departments.empty": "Aún no hay departamentos. Créalos en Directorio › Departamentos para asignar regiones de datos.",
+  "admin.regions.departments.empty":
+    "Aún no hay departamentos. Créalos en Directorio › Departamentos para asignar regiones de datos.",
   "admin.regions.departments.inherited": "Heredada",
-  "admin.regions.departments.lead": "Los departamentos heredan la región de datos de la organización salvo que un administrador les asigne otra región registrada.",
+  "admin.regions.departments.lead":
+    "Los departamentos heredan la región de datos de la organización salvo que un administrador les asigne otra región registrada.",
   "admin.regions.departments.override": "Asignación directa",
   "admin.regions.departments.save": "Asignar región",
   "admin.regions.departments.source": "Asignación",
@@ -1781,13 +2001,16 @@ export default {
   "admin.regions.id": "ID de región",
   "admin.regions.inventory": "Copiado hasta ahora: {items}",
   "admin.regions.keeps": "Almacenamiento",
-  "admin.regions.lead": "Consulta dónde se guardan los datos de tu organización, dónde más se pueden almacenar, procesar o enviar y cómo trasladarlos a otra región. Cambiar el idioma, la región de formato o la zona horaria nunca mueve los datos.",
+  "admin.regions.lead":
+    "Consulta dónde se guardan los datos de tu organización, dónde más se pueden almacenar, procesar o enviar y cómo trasladarlos a otra región. Cambiar el idioma, la región de formato o la zona horaria nunca mueve los datos.",
   "admin.regions.move": "Trasladar a otra región",
-  "admin.regions.moveLead": "Planifica y revisa el traslado aquí. Un administrador del despliegue lo inicia en segundo plano. Se puede trabajar durante la copia. La escritura solo se pausa brevemente al cambiar de región. Hasta entonces, la organización sigue en su región.",
+  "admin.regions.moveLead":
+    "Planifica y revisa el traslado aquí. Un administrador del despliegue lo inicia en segundo plano. Se puede trabajar durante la copia. La escritura solo se pausa brevemente al cambiar de región. Hasta entonces, la organización sigue en su región.",
   "admin.regions.moveTo": "Trasladar a {region}",
   "admin.regions.name": "Nombre",
   "admin.regions.noLimit": "Sin límite establecido",
-  "admin.regions.noOther": "Solo hay una región. Un administrador del despliegue debe registrar otra antes de planificar el traslado.",
+  "admin.regions.noOther":
+    "Solo hay una región. Un administrador del despliegue debe registrar otra antes de planificar el traslado.",
   "admin.regions.notLaw": "Una política establece un límite técnico y no acredita el cumplimiento de ninguna ley.",
   "admin.regions.notRegistered": "Sin registrar aquí",
   "admin.regions.note": "Motivo (opcional)",
@@ -1799,13 +2022,15 @@ export default {
   "admin.regions.ownOnly": "Solo en su propia región",
   "admin.regions.plan": "Planificar traslado",
   "admin.regions.policy": "Política de residencia de datos",
-  "admin.regions.policyLead": "Define adónde pueden ir los datos fuera de la región de la organización. El despliegue fija los límites y la organización solo puede endurecerlos.",
+  "admin.regions.policyLead":
+    "Define adónde pueden ir los datos fuera de la región de la organización. El despliegue fija los límites y la organización solo puede endurecerlos.",
   "admin.regions.processed": "Procesamiento permitido",
   "admin.regions.refusals": "Operaciones rechazadas por la política y sus destinos:",
   "admin.regions.region": "Región",
   "admin.regions.register": "Registrar una región",
   "admin.regions.registerAction": "Registrar",
-  "admin.regions.registerHint": "Una región es una ubicación gestionada por el operador, que elige su ID, por ejemplo eu-central. Registrarla no mueve datos.",
+  "admin.regions.registerHint":
+    "Una región es una ubicación gestionada por el operador, que elige su ID, por ejemplo eu-central. Registrarla no mueve datos.",
   "admin.regions.registerOperators": "Los administradores del despliegue registran las regiones.",
   "admin.regions.remove": "Quitar",
   "admin.regions.removeNamed": "Quitar {region}",
@@ -1841,7 +2066,8 @@ export default {
   "admin.regions.thisDeployment": "Este despliegue",
   "admin.regions.title": "Regiones de datos",
   "admin.regions.trail": "Historial del traslado",
-  "admin.regions.unknown": "Regiones sin registrar en la política: {regions}. No coincidirán con ninguna ubicación hasta que un administrador del despliegue las registre.",
+  "admin.regions.unknown":
+    "Regiones sin registrar en la política: {regions}. No coincidirán con ninguna ubicación hasta que un administrador del despliegue las registre.",
   "admin.regions.where": "Ubicación",
   "admin.regions.yours": "Ubicación de los datos de la organización",
   "admin.reload": "Recargar",
@@ -1867,7 +2093,8 @@ export default {
   "admin.reports.app.meet": "Reuniones",
   "admin.reports.app.office": "Documentos, hojas de cálculo y presentaciones",
   "admin.reports.app.sites": "Sitios",
-  "admin.reports.appsSummary": "Miembros activos de la organización en este periodo: {active, number} de {total, number}.",
+  "admin.reports.appsSummary":
+    "Miembros activos de la organización en este periodo: {active, number} de {total, number}.",
   "admin.reports.col.actions": "Acciones",
   "admin.reports.col.activity": "Eventos",
   "admin.reports.col.actor": "Miembro o administrador",
@@ -1885,7 +2112,8 @@ export default {
   "admin.reports.investigate": "Investigar",
   "admin.reports.kindFilter": "Prefijo de acción",
   "admin.reports.kindHint": "p. ej., drive. o admin.",
-  "admin.reports.lead": "Consulta las tendencias de actividad de la organización, la adopción de aplicaciones del espacio de trabajo y la actividad de miembros y administradores.",
+  "admin.reports.lead":
+    "Consulta las tendencias de actividad de la organización, la adopción de aplicaciones del espacio de trabajo y la actividad de miembros y administradores.",
   "admin.reports.metric.activeUsers": "Usuarios activos",
   "admin.reports.metric.adminActions": "Acciones de administración",
   "admin.reports.metric.aiRuns": "Ejecuciones de IA",
@@ -1917,7 +2145,8 @@ export default {
   "admin.reports.tab.apps": "Adopción de aplicaciones",
   "admin.reports.tab.trends": "Tendencias",
   "admin.reports.tabs": "Secciones del informe",
-  "admin.reports.threshold": "Hay menos de {count, number} personas en este grupo. El informe estará disponible cuando se alcance el mínimo.",
+  "admin.reports.threshold":
+    "Hay menos de {count, number} personas en este grupo. El informe estará disponible cuando se alcance el mínimo.",
   "admin.reports.title": "Informes",
   "admin.restore.action.access": "Revocar el acceso de {subject} a {resource}.",
   "admin.restore.action.appGrant": "Revocar el permiso concedido por {user} a {app}.",
@@ -1934,8 +2163,10 @@ export default {
   "admin.restore.backup": "Fecha de la copia de origen",
   "admin.restore.cancel": "Cancelar",
   "admin.restore.facts": "Detalles de la restauración",
-  "admin.restore.held": "En suspensión. Revisa lo que se volvió a aplicar antes de levantarla. Las personas podrán iniciar sesión y se reanudarán las entregas, el correo y los flujos pendientes.",
-  "admin.restore.heldApart": "Restauración aislada para un simulacro, en suspensión. Al levantarla, las suscripciones externas seguirán en pausa y esta copia no escribirá ningún registro.",
+  "admin.restore.held":
+    "En suspensión. Revisa lo que se volvió a aplicar antes de levantarla. Las personas podrán iniciar sesión y se reanudarán las entregas, el correo y los flujos pendientes.",
+  "admin.restore.heldApart":
+    "Restauración aislada para un simulacro, en suspensión. Al levantarla, las suscripciones externas seguirán en pausa y esta copia no escribirá ningún registro.",
   "admin.restore.howToBackUp": "Crear una copia de seguridad con el servidor en funcionamiento:",
   "admin.restore.invalidated": "Elementos invalidados",
   "admin.restore.invalidated.appCodes": "Códigos de autorización de aplicaciones",
@@ -1951,16 +2182,20 @@ export default {
   "admin.restore.journalEntries": "Entradas",
   "admin.restore.journalLast": "Última entrada",
   "admin.restore.journalLastEntry": "{seq}, {when}",
-  "admin.restore.journalNone": "Este despliegue no escribe ningún registro (WORKSPACE_JOURNAL). Configúralo en otro volumen, en syslog o en un bucket para poder repetir las revocaciones posteriores a la copia al restaurar.",
+  "admin.restore.journalNone":
+    "Este despliegue no escribe ningún registro (WORKSPACE_JOURNAL). Configúralo en otro volumen, en syslog o en un bucket para poder repetir las revocaciones posteriores a la copia al restaurar.",
   "admin.restore.journalRead": "Entradas posteriores a la copia de seguridad leídas de {source}: {count, number}",
   "admin.restore.journalTitle": "Registro de revocaciones",
   "admin.restore.journalWhere": "Destino de escritura",
-  "admin.restore.journalWhole": "Todas las entradas están presentes, en orden y firmadas con la clave de este despliegue.",
+  "admin.restore.journalWhole":
+    "Todas las entradas están presentes, en orden y firmadas con la clave de este despliegue.",
   "admin.restore.last": "Última restauración",
-  "admin.restore.lead": "Usa ows backup y ows restore en la máquina del servidor. Tras la restauración, solo los administradores del despliegue pueden iniciar sesión. No se realizan cambios ni entregas hasta que uno levante la suspensión aquí.",
+  "admin.restore.lead":
+    "Usa ows backup y ows restore en la máquina del servidor. Tras la restauración, solo los administradores del despliegue pueden iniciar sesión. No se realizan cambios ni entregas hasta que uno levante la suspensión aquí.",
   "admin.restore.never": "Este despliegue nunca se ha restaurado a partir de una copia de seguridad.",
   "admin.restore.no": "No",
-  "admin.restore.noJournal": "No se proporcionó registro. No se pudieron repetir las revocaciones posteriores a la copia de seguridad.",
+  "admin.restore.noJournal":
+    "No se proporcionó registro. No se pudieron repetir las revocaciones posteriores a la copia de seguridad.",
   "admin.restore.noneApplied": "No se revocó ningún acceso tras la copia de seguridad.",
   "admin.restore.nonePassedOver": "No se omitió ninguna entrada.",
   "admin.restore.passedOver": "Omitido",
@@ -1968,11 +2203,13 @@ export default {
   "admin.restore.problem.chain": "La entrada {seq} no sigue a la {previous}. Se ha sustituido una de ellas.",
   "admin.restore.problem.gap": "Faltan las entradas de {from} a {to}.",
   "admin.restore.problem.missing": "Falta la entrada {seq}.",
-  "admin.restore.problem.signature": "La entrada {seq} no tiene la firma de este despliegue. Se modificó o se escribió desde otro despliegue.",
+  "admin.restore.problem.signature":
+    "La entrada {seq} no tiene la firma de este despliegue. Se modificó o se escribió desde otro despliegue.",
   "admin.restore.problem.unreadable": "Una línea del registro no es una entrada válida.",
   "admin.restore.problems": "Problemas del registro",
   "admin.restore.release": "Levantar la suspensión",
-  "admin.restore.releaseConfirm": "Todos podrán volver a iniciar sesión y se entregará todo lo pendiente. No se podrá volver a suspender.",
+  "admin.restore.releaseConfirm":
+    "Todos podrán volver a iniciar sesión y se entregará todo lo pendiente. No se podrá volver a suspender.",
   "admin.restore.releaseNow": "Levantar",
   "admin.restore.released": "Suspensión levantada el {when} por {who}.",
   "admin.restore.restoredAt": "Fecha de restauración",
@@ -1980,10 +2217,12 @@ export default {
   "admin.restore.skip.empty": "No hay nada que aplicar.",
   "admin.restore.skip.ended": "Ya había terminado en la copia de seguridad.",
   "admin.restore.skip.invalidated": "La restauración invalidó todas las sesiones, tokens y aprobaciones.",
-  "admin.restore.skip.manual": "Esta versión no puede aplicar la entrada. Revísala manualmente antes de levantar la suspensión.",
+  "admin.restore.skip.manual":
+    "Esta versión no puede aplicar la entrada. Revísala manualmente antes de levantar la suspensión.",
   "admin.restore.skip.noAccess": "El archivo no está en la copia de seguridad o ya se revocó el acceso.",
   "admin.restore.skip.noDelegation": "La copia de seguridad no incluye esta asignación.",
-  "admin.restore.skip.noDriveMember": "La copia de seguridad no incluye la unidad compartida o la persona ya la había dejado.",
+  "admin.restore.skip.noDriveMember":
+    "La copia de seguridad no incluye la unidad compartida o la persona ya la había dejado.",
   "admin.restore.skip.noGrant": "La copia de seguridad no incluye este permiso.",
   "admin.restore.skip.noItem": "La copia de seguridad no incluye ningún elemento activo con este ID.",
   "admin.restore.skip.noMember": "La copia de seguridad no incluye esta pertenencia.",
@@ -2011,7 +2250,8 @@ export default {
   "admin.retention.checkButton": "Comprobar política",
   "admin.retention.checkContainer": "ID de contenedor o ámbito",
   "admin.retention.checkHeading": "Comprobar eliminación por política",
-  "admin.retention.checkLead": "Comprueba si las retenciones legales y reglas activas permiten eliminar un recurso por política.",
+  "admin.retention.checkLead":
+    "Comprueba si las retenciones legales y reglas activas permiten eliminar un recurso por política.",
   "admin.retention.checkResourceId": "ID del recurso",
   "admin.retention.col.action": "Acción",
   "admin.retention.col.actions": "Acciones",
@@ -2028,9 +2268,11 @@ export default {
   "admin.retention.createHoldTitle": "Crear retención legal",
   "admin.retention.csvPlaceholder": "IDs separados por comas (opcional)",
   "admin.retention.daysValue": "{days, plural, one {# día} other {# días}}",
-  "admin.retention.discoveryNotice": "Los registros que se conservan aquí pueden solicitarse en un proceso judicial. Lo que cubre una retención legal se conserva tras su vencimiento mientras haya alguna retención vigente.",
+  "admin.retention.discoveryNotice":
+    "Los registros que se conservan aquí pueden solicitarse en un proceso judicial. Lo que cubre una retención legal se conserva tras su vencimiento mientras haya alguna retención vigente.",
   "admin.retention.delete": "Eliminar",
-  "admin.retention.deleteRuleLead": "¿Eliminar la regla de retención «{name}»? No afecta a las retenciones legales activas.",
+  "admin.retention.deleteRuleLead":
+    "¿Eliminar la regla de retención «{name}»? No afecta a las retenciones legales activas.",
   "admin.retention.deleteRuleTitle": "¿Eliminar regla de retención?",
   "admin.retention.disable": "Inhabilitar",
   "admin.retention.disabled": "Deshabilitado",
@@ -2044,9 +2286,11 @@ export default {
   "admin.retention.holdState.active": "Activo",
   "admin.retention.holdState.released": "Levantada",
   "admin.retention.holdsHeading": "Retenciones legales",
-  "admin.retention.holdsHint": "Las retenciones legales activas siempre prevalecen sobre las reglas de retención e impiden la eliminación por política.",
+  "admin.retention.holdsHint":
+    "Las retenciones legales activas siempre prevalecen sobre las reglas de retención e impiden la eliminación por política.",
   "admin.retention.indefinite": "Indefinida",
-  "admin.retention.lead": "Configura las reglas de retención por aplicación y establece retenciones legales que prevalezcan sobre la caducidad automática.",
+  "admin.retention.lead":
+    "Configura las reglas de retención por aplicación y establece retenciones legales que prevalezcan sobre la caducidad automática.",
   "admin.retention.noHolds": "Aún no hay retenciones legales.",
   "admin.retention.noRules": "Aún no hay reglas de retención.",
   "admin.retention.optionalPlaceholder": "Opcional",
@@ -2054,7 +2298,8 @@ export default {
   "admin.retention.refresh": "Actualizar",
   "admin.retention.release": "Levantar",
   "admin.retention.releaseHoldConfirm": "Levantar retención",
-  "admin.retention.releaseHoldLead": "¿Levantar la retención legal «{name}»? Las reglas de caducidad podrán volver a aplicarse a los elementos afectados.",
+  "admin.retention.releaseHoldLead":
+    "¿Levantar la retención legal «{name}»? Las reglas de caducidad podrán volver a aplicarse a los elementos afectados.",
   "admin.retention.releaseHoldTitle": "¿Levantar retención legal?",
   "admin.retention.releaseReason": "Motivo del levantamiento",
   "admin.retention.releasedWithReason": "Nota de levantamiento: {reason}",
@@ -2084,21 +2329,26 @@ export default {
   "admin.searchBackend.active": "El índice local de Tantivy está actualizado.",
   "admin.searchBackend.catching_up": "Se está sincronizando el índice local de Tantivy.",
   "admin.searchBackend.current": "El índice de OpenSearch está sincronizado.",
-  "admin.searchBackend.fallback_database": "Las búsquedas locales por palabra clave usan la base de datos del espacio de trabajo.",
+  "admin.searchBackend.fallback_database":
+    "Las búsquedas locales por palabra clave usan la base de datos del espacio de trabajo.",
   "admin.searchBackend.missing": "Configura la URL del clúster de OpenSearch.",
   "admin.searchBackend.rebuild": "Reconstruir índice local",
   "admin.searchBackend.refresh": "Actualizar estado del índice",
   "admin.searchBackend.result.incompatible": "El punto de conexión no se ha identificado como OpenSearch.",
   "admin.searchBackend.result.not_configured": "Define la URL del clúster antes de la prueba.",
   "admin.searchBackend.result.ready": "El clúster ha indexado, encontrado y eliminado un registro de prueba.",
-  "admin.searchBackend.result.unavailable": "No se ha podido completar la prueba. Revisa la URL, las credenciales, las reglas de residencia de datos y los permisos del índice.",
-  "admin.searchBackend.statistics": "{docs, plural, one {# pasaje} other {# pasajes}} · {lag, plural, one {# recurso pendiente} other {# recursos pendientes}} · {bytes, plural, one {# byte} other {# bytes}} en disco",
-  "admin.searchBackend.sync": "Las búsquedas por palabra clave se realizan localmente mientras se sincroniza OpenSearch.",
+  "admin.searchBackend.result.unavailable":
+    "No se ha podido completar la prueba. Revisa la URL, las credenciales, las reglas de residencia de datos y los permisos del índice.",
+  "admin.searchBackend.statistics":
+    "{docs, plural, one {# pasaje} other {# pasajes}} · {lag, plural, one {# recurso pendiente} other {# recursos pendientes}} · {bytes, plural, one {# byte} other {# bytes}} en disco",
+  "admin.searchBackend.sync":
+    "Las búsquedas por palabra clave se realizan localmente mientras se sincroniza OpenSearch.",
   "admin.searchBackend.test": "Probar conexión con OpenSearch",
   "admin.searchBackend.title": "Conexión al índice de búsqueda",
   "admin.searchResults": "Resultados de búsqueda",
   "admin.searchSettings": "Buscar páginas y ajustes",
-  "admin.secretHint": "Deja el campo vacío para conservar el secreto actual. Una vez guardado, no se volverá a mostrar.",
+  "admin.secretHint":
+    "Deja el campo vacío para conservar el secreto actual. Una vez guardado, no se volverá a mostrar.",
   "admin.secretNotSet": "Sin definir",
   "admin.secretSet": "Configurado",
   "admin.section.account": "Cuenta",
@@ -2109,13 +2359,15 @@ export default {
   "admin.section.directory": "Organización y miembros",
   "admin.section.reporting": "Informes",
   "admin.section.security": "Seguridad",
-  "admin.serverLead": "Al iniciarse, el servidor lee estos ajustes de su entorno o del archivo de despliegue. La consola los muestra. Modifícalos en su origen.",
+  "admin.serverLead":
+    "Al iniciarse, el servidor lee estos ajustes de su entorno o del archivo de despliegue. La consola los muestra. Modifícalos en su origen.",
   "admin.settingCount": "{count, plural, one {# ajuste} other {# ajustes}}",
   "admin.settingVersion": "Versión {version}",
   "admin.setup.continue": "Continuar",
   "admin.setup.dismiss": "Descartar",
   "admin.setup.interface.apply": "Usar {pack} y continuar",
-  "admin.setup.interface.description": "Elige cómo abre las aplicaciones tu equipo. Puedes cambiar el diseño más adelante en la consola de administración.",
+  "admin.setup.interface.description":
+    "Elige cómo abre las aplicaciones tu equipo. Puedes cambiar el diseño más adelante en la consola de administración.",
   "admin.setup.interface.saving": "Guardando diseño…",
   "admin.setup.interface.title": "Elige el diseño de tu espacio de trabajo",
   "admin.setup.later": "Dejado para más tarde",
@@ -2140,14 +2392,16 @@ export default {
   "admin.startPage.companyHome": "Inicio de la empresa",
   "admin.startPage.groupColumn": "Grupo",
   "admin.startPage.groupOverrides": "Excepciones por grupo",
-  "admin.startPage.groupOverridesHint": "Define otra página de inicio para ciertos grupos. Si alguien pertenece a varios, tiene prioridad el primero de la lista.",
+  "admin.startPage.groupOverridesHint":
+    "Define otra página de inicio para ciertos grupos. Si alguien pertenece a varios, tiene prioridad el primero de la lista.",
   "admin.startPage.groupTargetLabel": "Página de inicio de {group}",
   "admin.startPage.lead": "Página que se abre al iniciar sesión",
   "admin.startPage.moveDown": "Bajar",
   "admin.startPage.moveUp": "Subir",
   "admin.startPage.noGroupOverrides": "No hay excepciones por grupo configuradas.",
   "admin.startPage.organizationDefault": "Página de inicio de la organización",
-  "admin.startPage.organizationDefaultHint": "Aplicación que se abre al iniciar sesión o visitar la raíz del espacio de trabajo. Los enlaces directos siempre abren su destino.",
+  "admin.startPage.organizationDefaultHint":
+    "Aplicación que se abre al iniciar sesión o visitar la raíz del espacio de trabajo. Los enlaces directos siempre abren su destino.",
   "admin.startPage.personalHeading": "Página de inicio personal",
   "admin.startPage.personalHint": "Cada miembro puede elegir su página de inicio en Configuración › General.",
   "admin.startPage.priorityColumn": "Prioridad",
@@ -2186,21 +2440,25 @@ export default {
   "admin.storage.drivesHeading": "Almacenamiento de unidades compartidas",
   "admin.storage.editDriveLimitTitle": "Fijar límite de almacenamiento de {name}",
   "admin.storage.editUserLimitTitle": "Fijar límite de almacenamiento de {name}",
-  "admin.storage.enforceHardLimit": "Rechazar nuevas subidas y escrituras de archivos al llegar al 100 % de uso. Siempre se permite eliminar archivos y vaciar la papelera.",
+  "admin.storage.enforceHardLimit":
+    "Rechazar nuevas subidas y escrituras de archivos al llegar al 100 % de uso. Siempre se permite eliminar archivos y vaciar la papelera.",
   "admin.storage.extraPoolLabel": "Ampliación de capacidad común",
   "admin.storage.extraPoolUnit": "Unidad de ampliación",
   "admin.storage.invalidExtraPool": "La ampliación de capacidad debe ser igual o mayor que cero.",
   "admin.storage.invalidPerSeat": "El almacenamiento por licencia debe ser mayor que cero.",
   "admin.storage.invalidThresholds": "El umbral de aviso (1–99 %) no puede superar el crítico (1–100 %).",
-  "admin.storage.invalidUserLimit": "Introduce un límite válido igual o mayor que cero o deja el campo vacío para usar el espacio común.",
+  "admin.storage.invalidUserLimit":
+    "Introduce un límite válido igual o mayor que cero o deja el campo vacío para usar el espacio común.",
   "admin.storage.largestFilesHeading": "Archivos más grandes",
-  "admin.storage.lead": "Supervisa el almacenamiento compartido de Drive, correo, chat y reuniones. Amplía la capacidad, fija límites por usuario y unidad compartida y consulta las recomendaciones de limpieza.",
+  "admin.storage.lead":
+    "Supervisa el almacenamiento compartido de Drive, correo, chat y reuniones. Amplía la capacidad, fija límites por usuario y unidad compartida y consulta las recomendaciones de limpieza.",
   "admin.storage.limitSavedNotice": "Cuota de almacenamiento actualizada.",
   "admin.storage.noDrives": "No se encontraron unidades compartidas.",
   "admin.storage.noLargestFiles": "No se encontraron archivos grandes para limpiar.",
   "admin.storage.noUsers": "No se encontraron miembros.",
   "admin.storage.ofPoolTotal": "de {total} en uso ({percent})",
-  "admin.storage.overrideBlankHint": "Deja el campo vacío para quitar la excepción y heredar el valor de la organización.",
+  "admin.storage.overrideBlankHint":
+    "Deja el campo vacío para quitar la excepción y heredar el valor de la organización.",
   "admin.storage.overrideLimitLabel": "Límite de almacenamiento",
   "admin.storage.overrideNoteLabel": "Nota (opcional)",
   "admin.storage.overrideUnit": "Unidad del límite",
@@ -2212,7 +2470,8 @@ export default {
   "admin.storage.poolShared": "Espacio común",
   "admin.storage.reclaimable": "Espacio que puedes liberar ahora",
   "admin.storage.refresh": "Actualizar",
-  "admin.storage.removeTrash": "Elimina este archivo de la papelera de forma definitiva para liberar espacio de inmediato.",
+  "admin.storage.removeTrash":
+    "Elimina este archivo de la papelera de forma definitiva para liberar espacio de inmediato.",
   "admin.storage.reviewFile": "Revisa, archiva o elimina este archivo grande para liberar espacio común.",
   "admin.storage.saveLimit": "Guardar límite",
   "admin.storage.saveSettings": "Guardar ajustes de almacenamiento",
@@ -2244,9 +2503,11 @@ export default {
   "admin.tasks.attempts": "Intentos",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "Error",
-  "admin.tasks.lead": "El espacio de trabajo envía eventos y ejecuta flujos en segundo plano. Más adelante también convertirá archivos y hará grabaciones. Consulta el progreso de cada tarea y vuelve a intentar las que fallen.",
+  "admin.tasks.lead":
+    "El espacio de trabajo envía eventos y ejecuta flujos en segundo plano. Más adelante también convertirá archivos y hará grabaciones. Consulta el progreso de cada tarea y vuelve a intentar las que fallen.",
   "admin.tasks.limits": "Límites",
-  "admin.tasks.limitsOf": "{concurrency, number} a la vez, {share, number} por organización, hasta {waiting, number} en espera",
+  "admin.tasks.limitsOf":
+    "{concurrency, number} a la vez, {share, number} por organización, hasta {waiting, number} en espera",
   "admin.tasks.none": "Tu organización aún no tiene tareas.",
   "admin.tasks.position": "Posición {position, number} en la cola",
   "admin.tasks.queue": "Cola",
@@ -2260,7 +2521,8 @@ export default {
   "admin.tasks.what": "Tarea",
   "admin.welcome": "Te damos la bienvenida a la consola de administración",
   "admin.brand.sound": "Paquete de sonidos",
-  "admin.brand.soundHint": "Estilo acústico y melodías integradas para la invocación por voz, tonos de llamada y avisos de reunión. Sintetizados en el navegador sin archivos de audio externos.",
+  "admin.brand.soundHint":
+    "Estilo acústico y melodías integradas para la invocación por voz, tonos de llamada y avisos de reunión. Sintetizados en el navegador sin archivos de audio externos.",
   "admin.brand.sound.crystal": "Crystal · Campanas cristalinas (predeterminado)",
   "admin.brand.sound.marimba": "Marimba · Percusión cálida de madera",
   "admin.brand.sound.rhodes": "Warm Rhodes · Acordes de piano eléctrico",

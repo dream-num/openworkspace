@@ -6,17 +6,25 @@ import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
 import { made, watchCapture } from "./support/meet-capture.ts";
 import { startModelStub } from "./support/model-stub.mjs";
 
-test.skip(process.env.WORKSPACE_TEST_EXPECT_MEDIA !== "ready" || process.env.WORKSPACE_TEST_EXPECT_RECORDER !== "ready",
-  "Needs a running media service and recorder to capture the browser microphone.");
+test.skip(
+  process.env.WORKSPACE_TEST_EXPECT_MEDIA !== "ready" || process.env.WORKSPACE_TEST_EXPECT_RECORDER !== "ready",
+  "Needs a running media service and recorder to capture the browser microphone.",
+);
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } });
 
 const requestedRun = process.env.WORKSPACE_TEST_RECORDING_NOTES === "requested";
-test("RTC-040 and RTC-048: a co-host admission starts recording and only the organizer receives the cited Smart Doc", async ({ page, browser }, info) => {
+test("RTC-040 and RTC-048: a co-host admission starts recording and only the organizer receives the cited Smart Doc", async ({
+  page,
+  browser,
+}, info) => {
   test.skip(requestedRun, "The private qualification selected the in-call request.");
   await organizerRecording(page, browser, info, false);
 });
 
-test("RTC-048: an organizer requests private cited notes in a live recording and leaves before filing", async ({ page, browser }, info) => {
+test("RTC-048: an organizer requests private cited notes in a live recording and leaves before filing", async ({
+  page,
+  browser,
+}, info) => {
   test.skip(!requestedRun, "Run the requested-notes qualification with the native media service and recorder.");
   await organizerRecording(page, browser, info, true);
 });
@@ -24,18 +32,27 @@ test("RTC-048: an organizer requests private cited notes in a live recording and
 async function organizerRecording(organizer: Page, browser: Browser, info: TestInfo, requested: boolean) {
   test.setTimeout(180_000);
   if (requested) await organizer.setViewportSize({ width: 1440, height: 900 });
-  const server = await freshServer(CORE + ",files,drive,rtc,meet,recording,transcription,models,minutes,office", "embedded", {
-    WORKSPACE_RECORDING_ALLOWED: "true", WORKSPACE_RECORDING_TRANSCRIPTION: requested ? "off" : "ready",
-  });
+  const server = await freshServer(
+    CORE + ",files,drive,rtc,meet,recording,transcription,models,minutes,office",
+    "embedded",
+    {
+      WORKSPACE_RECORDING_ALLOWED: "true",
+      WORKSPACE_RECORDING_TRANSCRIPTION: requested ? "off" : "ready",
+    },
+  );
   const speech = await startModelStub();
-  const starter = await browser.newPage(), stopper = await browser.newPage();
-  const session = async (page: Page) => (await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal;
-  const call = (page: Page, id: string, data: object) => page.request.post(server.origin + "/workspace-api/capabilities/" + id, {
-    data, headers: { origin: server.origin },
-  });
+  const starter = await browser.newPage(),
+    stopper = await browser.newPage();
+  const session = async (page: Page) =>
+    (await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal;
+  const call = (page: Page, id: string, data: object) =>
+    page.request.post(server.origin + "/workspace-api/capabilities/" + id, {
+      data,
+      headers: { origin: server.origin },
+    });
   const asOrganizer = async (id: string, data: object) => {
     const answer = await call(organizer, id, data);
-    expect(answer.ok(), id + ": " + await answer.text()).toBe(true);
+    expect(answer.ok(), id + ": " + (await answer.text())).toBe(true);
     return { status: answer.status(), body: await answer.json() };
   };
   try {
@@ -45,9 +62,14 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
     await expect.poll(async () => (await session(organizer))?.workspace?.id).toBe("default");
     const owner = (await session(organizer)).user.id;
     await configureMinutes(asOrganizer, speech);
-    if (!requested) for (const key of ["recording.autoStart", "minutes.automatic"]) await asOrganizer("admin.setting.change", { key, value: true, expectedVersion: 0 });
+    if (!requested)
+      for (const key of ["recording.autoStart", "minutes.automatic"])
+        await asOrganizer("admin.setting.change", { key, value: true, expectedVersion: 0 });
     const cohosts: string[] = [];
-    for (const [member, name, email] of [[starter, "Bob Partner", "bob@example.test"], [stopper, "Grace Partner", "grace@example.test"]] as const) {
+    for (const [member, name, email] of [
+      [starter, "Bob Partner", "bob@example.test"],
+      [stopper, "Grace Partner", "grace@example.test"],
+    ] as const) {
       const { body } = await asOrganizer("organization.invitation.create", { email, link: true });
       await member.goto(body.link);
       await member.getByLabel("Your name").fill(name);
@@ -60,11 +82,18 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
       await expect.poll(async () => (await session(member))?.workspace?.id).toBe("default");
       cohosts.push((await session(member)).user.id);
     }
-    const { meeting } = (await asOrganizer("meet.meeting.create", {
-      title: "Design review", start: Date.now() - 60_000, end: Date.now() + 3_600_000, invitees: cohosts,
-    })).body;
+    const { meeting } = (
+      await asOrganizer("meet.meeting.create", {
+        title: "Design review",
+        start: Date.now() - 60_000,
+        end: Date.now() + 3_600_000,
+        invitees: cohosts,
+      })
+    ).body;
     const recordings = async (person: Page): Promise<RecordingView[]> => {
-      const answer = await call(person, "recording.recording.list", { origin: { type: "meet.meeting", id: meeting.id } });
+      const answer = await call(person, "recording.recording.list", {
+        origin: { type: "meet.meeting", id: meeting.id },
+      });
       expect(answer.ok()).toBe(true);
       return (await answer.json()).recordings;
     };
@@ -76,7 +105,8 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
       await participant.getByRole("button", { name: "Join now" }).click();
       await expect(participant.getByRole("button", { name: "Leave call" })).toBeVisible();
     }
-    const recordingPanel = (member: Page) => member.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true });
+    const recordingPanel = (member: Page) =>
+      member.locator(".mc-bar-end").getByRole("button", { name: "AI meeting notes", exact: true });
     if (requested) {
       await recordingPanel(organizer).click();
       const before = organizer.getByRole("complementary", { name: "AI meeting notes" });
@@ -91,18 +121,34 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
       expect((await call(starter, "recording.recording.start", { call: calls[0].id, mode: "tracks" })).ok()).toBe(true);
     }
     await organizer.getByRole("button", { name: "Turn on microphone", exact: true }).click();
-    await expect.poll(async () => (await made(organizer)).map(track => track.source)).toContain("microphone");
+    await expect.poll(async () => (await made(organizer)).map((track) => track.source)).toContain("microphone");
     await expect(stopper.locator(".mr-pill")).toBeVisible();
-    await expect.poll(async () => (await recordings(starter))[0]?.tracks.some(track => track.source === "microphone" && track.state === "receiving"), { timeout: 30_000 }).toBe(true);
+    await expect
+      .poll(
+        async () =>
+          (await recordings(starter))[0]?.tracks.some(
+            (track) => track.source === "microphone" && track.state === "receiving",
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
     if (requested) {
       await recordingPanel(organizer).click();
       const panel = organizer.getByRole("complementary", { name: "AI meeting notes" });
       const request = panel.getByRole("button", { name: "Request private notes" });
       await expect(request).toBeVisible();
       await expect(starter.getByRole("button", { name: "Request private notes" })).toHaveCount(0);
-      const screenshot = info.outputPath("request-private-notes.png"), layout = info.outputPath("request-layout.json");
+      const screenshot = info.outputPath("request-private-notes.png"),
+        layout = info.outputPath("request-layout.json");
       await panel.screenshot({ path: screenshot });
-      await writeFile(layout, JSON.stringify({ viewport: organizer.viewportSize(), panel: await panel.boundingBox(), button: await request.boundingBox() }));
+      await writeFile(
+        layout,
+        JSON.stringify({
+          viewport: organizer.viewportSize(),
+          panel: await panel.boundingBox(),
+          button: await request.boundingBox(),
+        }),
+      );
       await info.attach("request-private-notes", { path: screenshot, contentType: "image/png" });
       await info.attach("request-layout", { path: layout, contentType: "application/json" });
       await request.click();
@@ -111,7 +157,7 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
       await recordingPanel(organizer).click();
       await expect(panel.getByText("Private notes requested for this recording.")).toBeVisible();
     }
-    const track = (await recordings(starter))[0].tracks.find(track => track.source === "microphone")!;
+    const track = (await recordings(starter))[0].tracks.find((track) => track.source === "microphone")!;
     const citation = track.id + ":0";
     const item = { kind: "topic", text: "A short meeting.", segments: [citation], due: null };
     const script = await organizer.request.post(`http://127.0.0.1:${speech.port}/stub/script`, {
@@ -122,26 +168,32 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
     await organizer.waitForTimeout(4_000);
     if (requested) {
       await organizer.getByRole("button", { name: "Leave call" }).click();
-      await organizer.getByRole("dialog", { name: "Leave or end the call?" }).getByRole("button", { name: "Just leave" }).click();
+      await organizer
+        .getByRole("dialog", { name: "Leave or end the call?" })
+        .getByRole("button", { name: "Just leave" })
+        .click();
       await expect(organizer.getByRole("button", { name: "Leave call" })).toBeHidden();
     }
     await recordingPanel(stopper).click();
     const stopLabel = requested ? "Stop taking notes" : "Stop recording";
     await stopper.getByRole("button", { name: stopLabel, exact: true }).click();
     await stopper.getByRole("dialog").getByRole("button", { name: stopLabel, exact: true }).click();
-    await expect.poll(async () => (await recordings(starter))[0]?.state, { timeout: 60_000 }).toMatch(/^(ready|partial|failed)$/);
+    await expect
+      .poll(async () => (await recordings(starter))[0]?.state, { timeout: 60_000 })
+      .toMatch(/^(ready|partial|failed)$/);
     const [finished] = await recordings(starter);
-    expect(finished.state, finished.tracks.map(track => track.reason).join(", ") || finished.reason).toBe("ready");
+    expect(finished.state, finished.tracks.map((track) => track.reason).join(", ") || finished.reason).toBe("ready");
     await expect.poll(async () => (await recordings(organizer))[0]?.drive?.owner).toBe(owner);
     const [recording] = await recordings(organizer);
     expect(recording.startedBy.id).toBe(cohosts[0]);
     expect(recording.state).toBe("ready");
-    const audio = recording.objects.find(object => object.mediaType === "audio/ogg");
+    const audio = recording.objects.find((object) => object.mediaType === "audio/ogg");
     expect(audio?.durationMs).toBeGreaterThan(0);
     const args = { recording: recording.id, sourceRevision: recording.revision };
     const find = async () => (await asOrganizer("transcription.transcript.find", args)).body.transcript;
     await expect.poll(find).toBeTruthy();
-    const transcript = await find(), file = server.origin + "/#/file/" + recording.drive!.file;
+    const transcript = await find(),
+      file = server.origin + "/#/file/" + recording.drive!.file;
     await organizer.goto("about:blank");
     await organizer.goto(file);
     const panel = organizer.getByRole("region", { name: "Transcript" });
@@ -162,8 +214,13 @@ async function organizerRecording(organizer: Page, browser: Browser, info: TestI
     const content = await asOrganizer("office.doc.read", { id: document });
     expect(String(content.body)).toContain(citation);
     expect(String(content.body)).toContain(item.text);
-    const calls = await (await organizer.request.get(`http://127.0.0.1:${speech.port}/stub/requests`)).json() as { path: string; digest?: string }[];
-    expect(calls.filter(call => call.path === "/v1/audio/transcriptions").map(call => call.digest)).toEqual([audio!.sha256]);
+    const calls = (await (await organizer.request.get(`http://127.0.0.1:${speech.port}/stub/requests`)).json()) as {
+      path: string;
+      digest?: string;
+    }[];
+    expect(calls.filter((call) => call.path === "/v1/audio/transcriptions").map((call) => call.digest)).toEqual([
+      audio!.sha256,
+    ]);
     const screenshot = info.outputPath("organizer-private-transcript.png");
     await panel.screenshot({ path: screenshot });
     await info.attach("organizer-private-transcript", { path: screenshot, contentType: "image/png" });

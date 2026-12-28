@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
-import { offerCapabilities } from "./support/workspace";
 import { trackPosition } from "./support/track-position";
+import { offerCapabilities } from "./support/workspace";
 
 for (const pack of ["google", "slack"]) {
   for (const width of [1440, 1024, 390]) {
-    test(`${pack} keeps an urgent notification steady when joining and leaving a meeting at ${width}px`, async ({ browser }) => {
+    test(`${pack} keeps an urgent notification steady when joining and leaving a meeting at ${width}px`, async ({
+      browser,
+    }) => {
       const pages = await prepareAccounts(browser);
       const [host] = pages;
       const prefs = await call<{ allowP0OutsideHours: boolean }>(host, "notifications.attention.preferences.get");
@@ -17,7 +19,11 @@ for (const pack of ["google", "slack"]) {
         const code = host.getByRole("textbox", { name: "Enter a code or link" });
         await expect(code).toBeVisible();
         const { ids } = await call<{ ids: string[] }>(host, "notifications.attention.create", {
-          kind: "admin.incident.open", title: "Urgent meeting notice", level: "P0", levelReason: "Delivery is blocked", decision: false,
+          kind: "admin.incident.open",
+          title: "Urgent meeting notice",
+          level: "P0",
+          levelReason: "Delivery is blocked",
+          decision: false,
         });
         const card = host.getByTestId("attention-card");
         await expect(card).toContainText("Urgent meeting notice");
@@ -38,7 +44,9 @@ for (const pack of ["google", "slack"]) {
         await check();
         await call(host, "notifications.notification.remove", { ids });
       } finally {
-        await call(host, "notifications.attention.preferences.update", { allowP0OutsideHours: prefs.allowP0OutsideHours });
+        await call(host, "notifications.attention.preferences.update", {
+          allowP0OutsideHours: prefs.allowP0OutsideHours,
+        });
         await closeAccounts(pages);
       }
     });
@@ -53,20 +61,30 @@ test("the phone lobby shows when an active camera or microphone stops", async ({
     // The browser owns the tracks and emits ended when their test sources close.
     await phone.addInitScript(() => {
       type GeneratedTrack = MediaStreamTrack & { writable: WritableStream };
-      const Generator = (window as unknown as {
-        MediaStreamTrackGenerator: new (init: { kind: "video" | "audio" }) => GeneratedTrack;
-      }).MediaStreamTrackGenerator;
-      Object.defineProperty(navigator.mediaDevices, "getUserMedia", { value: async (constraints: MediaStreamConstraints) => {
-        const kind = constraints.video ? "video" : "audio";
-        const track = new Generator({ kind });
-        const writer = track.writable.getWriter();
-        document.documentElement.dataset[kind] = track.id;
-        if (typeof constraints.video === "object") {
-          document.documentElement.dataset.facing = String(constraints.video.facingMode);
+      const Generator = (
+        window as unknown as {
+          MediaStreamTrackGenerator: new (init: { kind: "video" | "audio" }) => GeneratedTrack;
         }
-        window.addEventListener(`finish-${kind}`, () => { if (track.readyState === "live") void writer.close(); }, { once: true });
-        return new MediaStream([track]);
-      } });
+      ).MediaStreamTrackGenerator;
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        value: async (constraints: MediaStreamConstraints) => {
+          const kind = constraints.video ? "video" : "audio";
+          const track = new Generator({ kind });
+          const writer = track.writable.getWriter();
+          document.documentElement.dataset[kind] = track.id;
+          if (typeof constraints.video === "object") {
+            document.documentElement.dataset.facing = String(constraints.video.facingMode);
+          }
+          window.addEventListener(
+            `finish-${kind}`,
+            () => {
+              if (track.readyState === "live") void writer.close();
+            },
+            { once: true },
+          );
+          return new MediaStream([track]);
+        },
+      });
     });
     const { meeting } = await call<{ meeting: { link: string } }>(phone, "meet.meeting.create", {});
     await visit(phone, meeting.link);
@@ -77,20 +95,28 @@ test("the phone lobby shows when an active camera or microphone stops", async ({
     await expect(phone.locator("html")).toHaveAttribute("data-facing", "environment");
     await phone.getByRole("button", { name: "Turn on microphone" }).click();
     await expect(phone.locator("html")).toHaveAttribute("data-audio", /.+/);
-    await phone.evaluate(() => { window.dispatchEvent(new Event("finish-video")); });
+    await phone.evaluate(() => {
+      window.dispatchEvent(new Event("finish-video"));
+    });
     await expect(phone.getByText("The camera stopped. Turn it off and on to retry.")).toBeVisible();
     await expect(phone.locator("video.mg-self")).toHaveCount(0);
-    await phone.evaluate(() => { window.dispatchEvent(new Event("finish-audio")); });
+    await phone.evaluate(() => {
+      window.dispatchEvent(new Event("finish-audio"));
+    });
     await expect(phone.getByText("The microphone stopped. Turn it off and on to retry.")).toBeVisible();
     await phone.getByRole("button", { name: "Turn off camera" }).click();
     await phone.getByRole("button", { name: "Turn on camera" }).click();
     await expect(phone.locator("video.mg-self")).toBeVisible();
     await expect(phone.getByText("The camera stopped. Turn it off and on to retry.")).toHaveCount(0);
     await expect(phone.getByText("The microphone stopped. Turn it off and on to retry.")).toBeVisible();
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("a call without a media service says so and keeps the microphone, the camera and the screen off with the reason", async ({ browser }) => {
+test("a call without a media service says so and keeps the microphone, the camera and the screen off with the reason", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const host = pages[0];
   try {
@@ -130,22 +156,35 @@ test("a call without a media service says so and keeps the microphone, the camer
       if (!entry) throw new Error("Missing meeting endpoint");
       return JSON.parse(entry[1]) as { call: string; endpoint: string };
     });
-    const { join } = await call<{ join: { media: { state: string }; grant?: string; signaling?: string; call: { mediaEpoch: number } } }>(host, "meet.session.join", { code: meeting.code, endpoint: stored.endpoint });
-    expect([join.media.state, join.grant, join.signaling, join.call.mediaEpoch]).toEqual(["not_configured", undefined, undefined, 0]);
+    const { join } = await call<{
+      join: { media: { state: string }; grant?: string; signaling?: string; call: { mediaEpoch: number } };
+    }>(host, "meet.session.join", { code: meeting.code, endpoint: stored.endpoint });
+    expect([join.media.state, join.grant, join.signaling, join.call.mediaEpoch]).toEqual([
+      "not_configured",
+      undefined,
+      undefined,
+      0,
+    ]);
     await expect(host.locator(".mc-top").getByRole("button", { name: "People", exact: true })).toHaveText("1");
     await expect(host.getByRole("button", { name: "Leave call" })).not.toHaveAttribute("aria-haspopup");
     await host.getByRole("button", { name: "Leave call" }).click();
     await expect(host.getByRole("heading", { name: "You left the meeting" })).toBeVisible();
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("RAT-33: a three-person call fills the available stage and keeps the controls centered", async ({ browser }, info) => {
+test("RAT-33: a three-person call fills the available stage and keeps the controls centered", async ({
+  browser,
+}, info) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [host, first] = pages;
   try {
     await offerCapabilities(host, "copilot.run.start");
     await host.setViewportSize({ width: 2560, height: 1350 });
-    const { meeting } = await call<{ meeting: { link: string } }>(host, "meet.meeting.create", { title: "Design review" });
+    const { meeting } = await call<{ meeting: { link: string } }>(host, "meet.meeting.create", {
+      title: "Design review",
+    });
     const grid = host.locator(".mc-grid");
     const tiles = grid.getByTestId("tile");
     for (const [index, page] of pages.entries()) {
@@ -160,15 +199,20 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     }
 
     async function layout() {
-      return grid.evaluate(stage => {
+      return grid.evaluate((stage) => {
         const area = stage.getBoundingClientRect();
-        const boxes = Array.from(stage.children, element => element.getBoundingClientRect());
+        const boxes = Array.from(stage.children, (element) => element.getBoundingClientRect());
         const bar = document.querySelector(".mc-bar")!;
         const controls = bar.querySelector(".mc-controls")!.getBoundingClientRect();
         return {
           rows: boxes.filter((box, index) => !index || box.top !== boxes[index - 1].top).length,
-          inside: boxes.every(box => box.left >= area.left - 1 && box.right <= area.right + 1
-            && box.top >= area.top - 1 && box.bottom <= area.bottom + 1),
+          inside: boxes.every(
+            (box) =>
+              box.left >= area.left - 1 &&
+              box.right <= area.right + 1 &&
+              box.top >= area.top - 1 &&
+              box.bottom <= area.bottom + 1,
+          ),
           coverage: boxes.reduce((sum, box) => sum + box.width * box.height, 0) / (area.width * area.height),
           offset: Math.abs(controls.left + controls.width / 2 - innerWidth / 2),
           overflow: bar.scrollWidth - bar.clientWidth,
@@ -219,10 +263,16 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     await expect(options).toBeHidden();
     await expect(languages).toBeFocused();
     const hints = [
-      ["Backgrounds and effects", "Backgrounds and effects"], ["AI assistant", "AI assistant"],
-      ["Agenda", "Agenda"], ["Sources", "Sources and open questions"],
-      ["Meeting details", "Meeting details"], ["People", "People"], ["In-call messages", "In-call messages"],
-      ["Activities", "Activities: polls, Q&A, breakout rooms and quizzes"], ["Host controls", "Host controls"], ["AI meeting notes", "AI meeting notes"],
+      ["Backgrounds and effects", "Backgrounds and effects"],
+      ["AI assistant", "AI assistant"],
+      ["Agenda", "Agenda"],
+      ["Sources", "Sources and open questions"],
+      ["Meeting details", "Meeting details"],
+      ["People", "People"],
+      ["In-call messages", "In-call messages"],
+      ["Activities", "Activities: polls, Q&A, breakout rooms and quizzes"],
+      ["Host controls", "Host controls"],
+      ["AI meeting notes", "AI meeting notes"],
     ] as const;
     const tip = host.getByRole("tooltip");
     for (const [label, hint] of hints) {
@@ -249,7 +299,7 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     await expect(invite).toBeHidden();
     await add.click();
     await expect(invite).toBeVisible();
-    expect(await invite.evaluate(form => form.scrollWidth - form.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await invite.evaluate((form) => form.scrollWidth - form.clientWidth)).toBeLessThanOrEqual(1);
     await add.click();
     const search = people.getByRole("searchbox", { name: "Search for people" });
     await search.fill("ada");
@@ -260,7 +310,7 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     await host.keyboard.press("Enter");
     await expect(host.getByRole("menuitem", { name: "Make co-host" })).toBeVisible();
     const actions = host.getByRole("menu").filter({ has: host.getByRole("menuitem", { name: "Make co-host" }) });
-    expect(await actions.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await actions.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
     await host.keyboard.press("Escape");
     await expect(more).toBeFocused();
     await search.fill("nobody-here");
@@ -273,7 +323,14 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     expect((await layout()).coverage).toBeGreaterThan(0.94);
     await host.getByRole("button", { name: "People", exact: true }).click();
 
-    for (const [width, height] of [[2560, 1350], [1440, 900], [1280, 800], [1024, 768], [900, 768], [390, 844]]) {
+    for (const [width, height] of [
+      [2560, 1350],
+      [1440, 900],
+      [1280, 800],
+      [1024, 768],
+      [900, 768],
+      [390, 844],
+    ]) {
       await host.setViewportSize({ width, height });
       await expect.poll(async () => (await layout()).inside).toBe(true);
       const result = await layout();
@@ -296,7 +353,7 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     await present.click();
     const menu = host.getByRole("menu");
     await expect(menu.getByRole("menuitem")).toHaveCount(2);
-    expect(await menu.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await menu.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
     const bounds = (await menu.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
@@ -309,11 +366,13 @@ test("RAT-33: a three-person call fills the available stage and keeps the contro
     await expect(present).toBeFocused();
     await hangUp.click();
     await expect(choice).toBeVisible();
-    expect(await choice.evaluate(dialog => dialog.scrollWidth - dialog.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await choice.evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)).toBeLessThanOrEqual(1);
     await info.attach("hang-up", { body: await host.screenshot(), contentType: "image/png" });
     await choice.getByRole("button", { name: "End the call for everyone" }).click();
     await expect(first.getByRole("heading", { name: "The call has ended" })).toBeVisible();
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
 test("Meet schedules on a phone with Calendar availability and returns to the meeting list", async ({ browser }) => {
@@ -346,7 +405,9 @@ test("Meet schedules on a phone with Calendar availability and returns to the me
     await expect(form).toBeHidden();
     await expect(host).toHaveURL(/#\/meet$/);
     await expect(host.getByText(title, { exact: true }).first()).toBeVisible();
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
 test("a phone opens a device-free lobby, rotates and returns to the same call endpoint", async ({ browser }) => {
@@ -382,13 +443,17 @@ test("a phone opens a device-free lobby, rotates and returns to the same call en
     await host.setViewportSize({ width: 390, height: 844 });
     await host.getByRole("button", { name: "Raise hand" }).click();
     await expect(host.getByRole("button", { name: "Lower hand" })).toBeVisible();
-    const state = await call<{ participants: { endpoints: { id: string }[] }[] }>(host, "rtc.call.get", { call: endpoint.call });
+    const state = await call<{ participants: { endpoints: { id: string }[] }[] }>(host, "rtc.call.get", {
+      call: endpoint.call,
+    });
     expect(state.participants).toHaveLength(1);
-    expect(state.participants[0].endpoints.map(item => item.id)).toEqual([endpoint.endpoint]);
+    expect(state.participants[0].endpoints.map((item) => item.id)).toEqual([endpoint.endpoint]);
     await host.getByRole("button", { name: "Leave call" }).click();
     await expect(host.getByRole("heading", { name: "You left the meeting" })).toBeVisible();
     expect(await host.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
 test("a removed member loses the roster and the same meeting code opens a fresh session", async ({ browser }) => {
@@ -399,7 +464,9 @@ test("a removed member loses the roster and the same meeting code opens a fresh 
     await visit(host, `#/meet/${meeting.code}`);
     await host.getByRole("button", { name: "Join now" }).click();
     await expect(host.getByTestId("tile")).toHaveCount(1);
-    const { meeting: { call: first } } = await call<{ meeting: { call: { id: string } } }>(host, "meet.meeting.get", { code: meeting.code });
+    const {
+      meeting: { call: first },
+    } = await call<{ meeting: { call: { id: string } } }>(host, "meet.meeting.get", { code: meeting.code });
     await visit(member, `#/meet/${meeting.code}`);
     await member.getByRole("button", { name: "Join now" }).click();
     await expect(member.getByTestId("tile")).toHaveCount(2);
@@ -413,9 +480,11 @@ test("a removed member loses the roster and the same meeting code opens a fresh 
     await member.getByRole("button", { name: "Raise hand" }).click();
     await expect(member.getByRole("button", { name: "Lower hand" })).toBeVisible();
 
-    const storage = await member.evaluate(() => Object.entries(sessionStorage).find(([key]) => key.startsWith("meet.endpoint.")));
+    const storage = await member.evaluate(() =>
+      Object.entries(sessionStorage).find(([key]) => key.startsWith("meet.endpoint.")),
+    );
     expect(storage).toBeDefined();
-    await Promise.all([host, member].map(page => page.getByRole("button", { name: "People", exact: true }).click()));
+    await Promise.all([host, member].map((page) => page.getByRole("button", { name: "People", exact: true }).click()));
     await expect(member.getByRole("button", { name: "Host controls" })).toHaveCount(0);
     await expect(member.getByRole("button", { name: "End the call for everyone" })).toHaveCount(0);
     await expect(member.getByRole("button", { name: /Turn off .* microphone|Remove .* from the call/ })).toHaveCount(0);
@@ -423,7 +492,9 @@ test("a removed member loses the roster and the same meeting code opens a fresh 
     const mute = host.getByRole("button", { name: "Turn off Ada Lovelace's microphone" });
     await mute.click();
     for (const page of [host, member]) {
-      const muted = page.getByRole("listitem").filter({ has: page.getByText("Microphone turned off by a host", { exact: true }) });
+      const muted = page
+        .getByRole("listitem")
+        .filter({ has: page.getByText("Microphone turned off by a host", { exact: true }) });
       await expect(muted).toContainText("Ada Lovelace");
     }
     await expect(mute).toHaveCount(0);
@@ -443,8 +514,12 @@ test("a removed member loses the roster and the same meeting code opens a fresh 
     await visit(member, `#/meet/${meeting.code}`);
     await member.getByRole("button", { name: "Join now" }).click();
     await expect(member.getByTestId("tile")).toHaveCount(2);
-    expect(await member.evaluate(key => JSON.parse(sessionStorage.getItem(key)!).call, storage![0])).toBe(next.join.call.id);
-  } finally { await closeAccounts(pages); }
+    expect(await member.evaluate((key) => JSON.parse(sessionStorage.getItem(key)!).call, storage![0])).toBe(
+      next.join.call.id,
+    );
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
 test("a member leaves a meeting for themselves and a co-host can end it for everyone", async ({ browser }) => {
@@ -476,15 +551,22 @@ test("a member leaves a meeting for themselves and a co-host can end it for ever
       await expect(page.getByRole("button", { name: /Turn off .* microphone|Remove .* from the call/ })).toHaveCount(0);
     }
     await member.getByRole("button", { name: "Leave call" }).click();
-    await member.getByRole("dialog", { name: "Leave or end the call?" }).getByRole("button", { name: "End the call for everyone" }).click();
+    await member
+      .getByRole("dialog", { name: "Leave or end the call?" })
+      .getByRole("button", { name: "End the call for everyone" })
+      .click();
     for (const page of [host, member]) {
       await expect(page.getByRole("heading", { name: "The call has ended" })).toBeVisible();
       await expect(page.getByTestId("tile")).toHaveCount(0);
     }
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("the caller and the invited person enter a direct call and another member sees the refusal", async ({ browser }) => {
+test("the caller and the invited person enter a direct call and another member sees the refusal", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [caller, invitee, other] = pages;
   try {
@@ -505,8 +587,11 @@ test("the caller and the invited person enter a direct call and another member s
     await invitee.getByRole("button", { name: "Leave call" }).click();
     await expect(caller.getByTestId("tile")).toHaveCount(0);
   } finally {
-    try { await call(caller, "identity.account.avatar.remove"); }
-    finally { await closeAccounts(pages); }
+    try {
+      await call(caller, "identity.account.avatar.remove");
+    } finally {
+      await closeAccounts(pages);
+    }
   }
 });
 
@@ -514,13 +599,21 @@ test("a guest asks to enter a later occurrence and sees only that call's message
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [host, guest] = pages;
   try {
-    const org = await call<{ id: string }>(host, "organization.organization.create", { name: "Recurring meeting test" });
+    const org = await call<{ id: string }>(host, "organization.organization.create", {
+      name: "Recurring meeting test",
+    });
     await workIn(host, org.id);
-    const invitation = await call<{ id: string }>(host, "organization.invitation.create", { email: "grace@example.com", role: "guest" });
+    const invitation = await call<{ id: string }>(host, "organization.invitation.create", {
+      email: "grace@example.com",
+      role: "guest",
+    });
     expect((await guest.request.post(api("invitations/" + invitation.id))).ok()).toBe(true);
     await workIn(guest, org.id);
-    const { meeting } = await call<{ meeting: { id: string; link: string } }>(host, "meet.meeting.create",
-      { recurrence: "FREQ=WEEKLY;BYDAY=MO", guests: true, access: "trusted" });
+    const { meeting } = await call<{ meeting: { id: string; link: string } }>(host, "meet.meeting.create", {
+      recurrence: "FREQ=WEEKLY;BYDAY=MO",
+      guests: true,
+      access: "trusted",
+    });
     const session = () => call<{ join: { call: { id: string } } }>(host, "meet.session.join", { meeting: meeting.id });
     const first = (await session()).join.call.id;
     await call(host, "meet.message.post", { call: first, text: "Private first occurrence" });
@@ -533,33 +626,49 @@ test("a guest asks to enter a later occurrence and sees only that call's message
     await guest.getByRole("button", { name: "Ask to join" }).click();
     await expect(guest.getByRole("heading", { name: "Asking to be let in…" })).toBeVisible();
     await expect(guest.getByTestId("tile")).toHaveCount(0);
-    const roster = await call<{ participants: { id: string; admission: string }[] }>(host, "rtc.call.get", { call: second });
-    const waiting = roster.participants.find(person => person.admission === "waiting")!;
+    const roster = await call<{ participants: { id: string; admission: string }[] }>(host, "rtc.call.get", {
+      call: second,
+    });
+    const waiting = roster.participants.find((person) => person.admission === "waiting")!;
     await call(host, "rtc.participant.admit", { call: second, participant: waiting.id, admit: true });
     await expect(guest.getByTestId("tile")).toHaveCount(2);
     await guest.getByRole("button", { name: "In-call messages" }).click();
     await expect(guest.getByText("Welcome to this occurrence", { exact: true })).toBeVisible();
     await expect(guest.getByText("Private first occurrence", { exact: true })).toHaveCount(0);
     await call(host, "rtc.call.end", { call: second });
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("a meeting planned in another time zone shows the reader's time first, with its own time and zone beside it (G7)", async ({ browser }) => {
+test("a meeting planned in another time zone shows the reader's time first, with its own time and zone beside it (G7)", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const host = pages[0];
   try {
     // Kiritimati is UTC+14: no reader of these tests is on its clock, so the meeting's own time is always named.
     const start = Date.now() + 2 * 60_000;
     const title = "Line Islands sync " + start;
-    const { meeting } = await call<{ meeting: { timeZone: string; local: { start: string } } }>(host, "meet.meeting.create", {
-      title, start, end: start + 30 * 60_000, timeZone: "Pacific/Kiritimati",
-    });
+    const { meeting } = await call<{ meeting: { timeZone: string; local: { start: string } } }>(
+      host,
+      "meet.meeting.create",
+      {
+        title,
+        start,
+        end: start + 30 * 60_000,
+        timeZone: "Pacific/Kiritimati",
+      },
+    );
     expect(meeting.timeZone).toBe("Pacific/Kiritimati");
     await visit(host, "#/meet");
     const item = host.getByRole("listitem").filter({ hasText: title });
     await expect(item).toBeVisible();
     await expect(item.locator(".mh-list-zone")).toContainText("GMT+14");
-    await expect(item.locator(".mh-list-zone")).toHaveAttribute("title", "In the meeting's own time zone, Pacific/Kiritimati");
+    await expect(item.locator(".mh-list-zone")).toHaveAttribute(
+      "title",
+      "In the meeting's own time zone, Pacific/Kiritimati",
+    );
   } finally {
     await closeAccounts(pages);
   }

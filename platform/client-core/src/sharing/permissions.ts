@@ -4,7 +4,7 @@ import type { DeliveryItem } from "../apps";
 
 /** A business label cannot add a role. Drive and Chat still authorize every grant on the server. */
 export function sharingRoles(mine: Role | undefined, access: DeliveryItem["access"]) {
-  return roles.filter(role => atLeast(mine, role) && (!access || access.roles.includes(role)));
+  return roles.filter((role) => atLeast(mine, role) && (!access || access.roles.includes(role)));
 }
 
 export function chatRoles({ file, access }: DeliveryItem) {

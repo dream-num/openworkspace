@@ -8,7 +8,13 @@ import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/contex
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { MEET_REPOSITORY, type MeetRepository } from "@open-workspace/meet-server/repository";
-import { AGENT_DELEGATIONS, HOST_ACTS, withAppointment, type AgentDelegations, type HostActs } from "@open-workspace/server-core/agent-delegations";
+import {
+  AGENT_DELEGATIONS,
+  HOST_ACTS,
+  withAppointment,
+  type AgentDelegations,
+  type HostActs,
+} from "@open-workspace/server-core/agent-delegations";
 import { CALLS, type Calls } from "@open-workspace/server-core/calls";
 import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { EVENTS } from "@open-workspace/server-core/events";
@@ -27,26 +33,49 @@ for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: HAT-51, HAT-53, HAT-54, HAT-55 — polls, Q&A, ephemeral reactions, breakouts & quizzes with NO model configured`, async (t) => {
     const pg = engine === "postgres" ? await startTestPostgres() : undefined;
     const secret = randomBytes(32).toString("hex");
-    const media = await mediaStandIn(t, secret, { addresses: ["203.0.113.10"], protocols: ["udp"], ports: { first: 44100, last: 44110 }, webRtcServer: true });
+    const media = await mediaStandIn(t, secret, {
+      addresses: ["203.0.113.10"],
+      protocols: ["udp"],
+      ports: { first: 44100, last: 44110 },
+      webRtcServer: true,
+    });
     const observedEvents: EventEnvelope[] = [];
     let meetRepo!: MeetRepository;
     let calls!: Calls;
     const observer: ServerModule = {
-      manifest: { id: "ma7observer", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [CALLS, EVENTS, MEET_REPOSITORY] },
+      manifest: {
+        id: "ma7observer",
+        platform: PLATFORM_API,
+        version: "1.0.0",
+        testing: true,
+        requires: [CALLS, EVENTS, MEET_REPOSITORY],
+      },
       start(_ctx, services) {
         meetRepo = services.get(MEET_REPOSITORY);
         calls = services.get(CALLS);
-        const stop = services.get(EVENTS).listen((ev) => { observedEvents.push(ev); });
-        return { close() { stop(); } };
+        const stop = services.get(EVENTS).listen((ev) => {
+          observedEvents.push(ev);
+        });
+        return {
+          close() {
+            stop();
+          },
+        };
       },
     };
-    const app = await accountsServer(t, {
-      WORKSPACE_TESTING: "1",
-      WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-for-ma7-tests-only",
-      WORKSPACE_RTC_MEDIA_URL: media.url,
-      WORKSPACE_RTC_MEDIA_SECRET: secret,
-      ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
-    }, [...installed, observer]).finally(() => { if (pg) t.after(() => pg.stop()); });
+    const app = await accountsServer(
+      t,
+      {
+        WORKSPACE_TESTING: "1",
+        WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-for-ma7-tests-only",
+        WORKSPACE_RTC_MEDIA_URL: media.url,
+        WORKSPACE_RTC_MEDIA_SECRET: secret,
+        ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
+      },
+      [...installed, observer],
+    ).finally(() => {
+      if (pg) t.after(() => pg.stop());
+    });
 
     await app.server.app.listen({ port: 0, host: "127.0.0.1" });
     const { port } = app.server.app.server.address() as AddressInfo;
@@ -90,32 +119,51 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // ---- HAT-51: Polls (named + anonymous, HTTP + MCP, no model configured) ----
     // Non-host cannot create poll; outsider & cross-workspace caller refused.
-    assert.equal((await app.capability("meet.poll.create", { call: callId, question: "Hi?", options: ["Yes", "No"] }, p1)).status, 403);
-    assert.equal((await app.capability("meet.poll.create", { call: callId, question: "Hi?", options: ["Yes", "No"] }, outsider)).status, 404);
-    assert.equal((await app.capability("meet.poll.create", { call: callId, question: "Hi?", options: ["Yes", "No"] }, otherWs)).status, 404);
+    assert.equal(
+      (await app.capability("meet.poll.create", { call: callId, question: "Hi?", options: ["Yes", "No"] }, p1)).status,
+      403,
+    );
+    assert.equal(
+      (await app.capability("meet.poll.create", { call: callId, question: "Hi?", options: ["Yes", "No"] }, outsider))
+        .status,
+      404,
+    );
+    assert.equal(
+      (await app.capability("meet.poll.create", { call: callId, question: "Hi?", options: ["Yes", "No"] }, otherWs))
+        .status,
+      404,
+    );
 
     const waitForEvent = async (what: string, match: (e: EventEnvelope) => boolean): Promise<EventEnvelope> => {
       const end = Date.now() + 3000;
       while (true) {
         const found = observedEvents.find(match);
         if (found) return found;
-        if (Date.now() > end) assert.fail(`Event ${what} not observed; got: ${JSON.stringify(observedEvents.map((e) => e.type))}`);
+        if (Date.now() > end)
+          assert.fail(`Event ${what} not observed; got: ${JSON.stringify(observedEvents.map((e) => e.type))}`);
         await new Promise((r) => setTimeout(r, 20));
       }
     };
 
     // Host creates an anonymous poll over MCP.
-    const anonCreated = await mcp("meet_poll_create", {
-      call: callId,
-      question: "Ship on Friday?",
-      options: ["Yes", "No"],
-      anonymous: true,
-      showResults: true,
-    }, ada);
+    const anonCreated = await mcp(
+      "meet_poll_create",
+      {
+        call: callId,
+        question: "Ship on Friday?",
+        options: ["Yes", "No"],
+        anonymous: true,
+        showResults: true,
+      },
+      ada,
+    );
     const anonPollId = anonCreated.poll.id as string;
     const anonPollCreatedAt = anonCreated.poll.createdAt as number;
     assert.equal(anonCreated.poll.anonymous, true);
-    await waitForEvent("meet.poll.opened", (e) => e.type === "meet.poll.opened" && (e.data as { poll?: string }).poll === anonPollId);
+    await waitForEvent(
+      "meet.poll.opened",
+      (e) => e.type === "meet.poll.opened" && (e.data as { poll?: string }).poll === anonPollId,
+    );
 
     // Wait briefly so voter receipt timestamps strictly differ from poll.createdAt (proves B1a decoupling).
     await new Promise((r) => setTimeout(r, 15));
@@ -127,8 +175,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const optNo = anonCreated.poll.options[1].id as string;
     await ok("meet.poll.vote", { call: callId, poll: anonPollId, options: [optYes] }, p1);
     await mcp("meet_poll_vote", { call: callId, poll: anonPollId, options: [optNo] }, p2);
-    assert.equal((await app.capability("meet.poll.vote", { call: callId, poll: anonPollId, options: [optYes] }, p1)).status, 409, "duplicate vote refused");
-    assert.equal((await app.capability("meet.poll.vote", { call: callId, poll: anonPollId, options: [optYes] }, outsider)).status, 404);
+    assert.equal(
+      (await app.capability("meet.poll.vote", { call: callId, poll: anonPollId, options: [optYes] }, p1)).status,
+      409,
+      "duplicate vote refused",
+    );
+    assert.equal(
+      (await app.capability("meet.poll.vote", { call: callId, poll: anonPollId, options: [optYes] }, outsider)).status,
+      404,
+    );
 
     // B1a: Verify anonymous ballot rows have NO voterId/voterName AND votedAt === poll.createdAt (decoupled from vote time / meet_poll_voters.voted_at).
     const rawAnonVotes = await meetRepo.pollVotes("default", anonPollId);
@@ -158,19 +213,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(anonClosed.poll.options[1].votes, 1);
     assert.equal(anonClosed.poll.options[0].voters, undefined, "anonymous poll must never expose voters");
     assert.equal(anonClosed.poll.options[1].voters, undefined, "anonymous poll must never expose voters");
-    await waitForEvent("meet.poll.closed", (e) => e.type === "meet.poll.closed" && (e.data as { poll?: string }).poll === anonPollId);
+    await waitForEvent(
+      "meet.poll.closed",
+      (e) => e.type === "meet.poll.closed" && (e.data as { poll?: string }).poll === anonPollId,
+    );
     // Voting after close is refused.
-    assert.equal((await app.capability("meet.poll.vote", { call: callId, poll: anonPollId, options: [optYes] }, p3)).status, 409);
+    assert.equal(
+      (await app.capability("meet.poll.vote", { call: callId, poll: anonPollId, options: [optYes] }, p3)).status,
+      409,
+    );
 
     // ---- HAT-53: Q&A queue (submit, upvote, sort by upvotes & time, answer with assignee, hide) ----
     const q1 = (await ok("meet.question.submit", { call: callId, text: "First question?" }, p1)).question;
     const q2 = (await ok("meet.question.submit", { call: callId, text: "Most popular question?" }, p2)).question;
-    const q3 = (await ok("meet.question.submit", { call: callId, text: "Anonymous question?", anonymous: true }, p3)).question;
+    const q3 = (await ok("meet.question.submit", { call: callId, text: "Anonymous question?", anonymous: true }, p3))
+      .question;
     assert.equal(q3.author, undefined, "anonymous question omits author");
-    const q2SubmittedEvent = await waitForEvent("meet.question.submitted", (e) => e.type === "meet.question.submitted" && (e.data as { question?: string }).question === q2.id);
+    const q2SubmittedEvent = await waitForEvent(
+      "meet.question.submitted",
+      (e) => e.type === "meet.question.submitted" && (e.data as { question?: string }).question === q2.id,
+    );
     assert.equal(q2SubmittedEvent.actorid, "p2", "named question event keeps submitter actorid");
     // B1b: Verify anonymous question event strips submitter actorid!
-    const q3SubmittedEvent = await waitForEvent("meet.question.submitted (anonymous)", (e) => e.type === "meet.question.submitted" && (e.data as { question?: string }).question === q3.id);
+    const q3SubmittedEvent = await waitForEvent(
+      "meet.question.submitted (anonymous)",
+      (e) => e.type === "meet.question.submitted" && (e.data as { question?: string }).question === q3.id,
+    );
     assert.equal(q3SubmittedEvent.actorid, SYSTEM_ACTOR.id, "anonymous question event must not leak submitter actorid");
     assert.equal(q3SubmittedEvent.actorkind, "system");
     // Outsider & cross-workspace caller refused 404 on question list and reaction summary.
@@ -185,30 +253,56 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("meet.question.vote", { call: callId, question: q1.id, upvote: true }, p4);
 
     const listed = await mcp("meet_question_list", { call: callId, sort: "popular" }, p1);
-    assert.deepEqual(listed.questions.map((q: { id: string }) => q.id), [q2.id, q1.id, q3.id]);
+    assert.deepEqual(
+      listed.questions.map((q: { id: string }) => q.id),
+      [q2.id, q1.id, q3.id],
+    );
     assert.equal(listed.questions[0].upvotes, 2);
     assert.equal(listed.questions[0].upvotedByMe, true);
 
     // Non-host cannot answer or hide.
-    assert.equal((await app.capability("meet.question.answer", { call: callId, question: q2.id, answer: "Nope" }, p1)).status, 403);
+    assert.equal(
+      (await app.capability("meet.question.answer", { call: callId, question: q2.id, answer: "Nope" }, p1)).status,
+      403,
+    );
     assert.equal((await app.capability("meet.question.hide", { call: callId, question: q3.id }, p1)).status, 403);
 
     // Host answers top-voted question and assigns to p2; hides q3.
-    const answered = await mcp("meet_question_answer", { call: callId, question: q2.id, answer: "Shipping Monday.", assignedTo: "p2" }, ada);
+    const answered = await mcp(
+      "meet_question_answer",
+      { call: callId, question: q2.id, answer: "Shipping Monday.", assignedTo: "p2" },
+      ada,
+    );
     assert.equal(answered.question.state, "answered");
     assert.equal(answered.question.assignedTo.id, "p2");
-    await waitForEvent("meet.question.answered", (e) => e.type === "meet.question.answered" && (e.data as { question?: string }).question === q2.id);
+    await waitForEvent(
+      "meet.question.answered",
+      (e) => e.type === "meet.question.answered" && (e.data as { question?: string }).question === q2.id,
+    );
 
     await ok("meet.question.hide", { call: callId, question: q3.id, hidden: true }, ada);
     const visibleToP1 = (await ok("meet.question.list", { call: callId }, p1)).questions;
-    assert.equal(visibleToP1.some((q: { id: string }) => q.id === q3.id), false, "hidden question invisible to non-host");
+    assert.equal(
+      visibleToP1.some((q: { id: string }) => q.id === q3.id),
+      false,
+      "hidden question invisible to non-host",
+    );
     const visibleToHost = (await ok("meet.question.list", { call: callId }, ada)).questions;
-    assert.equal(visibleToHost.some((q: { id: string }) => q.id === q3.id), true, "host still sees hidden question");
+    assert.equal(
+      visibleToHost.some((q: { id: string }) => q.id === q3.id),
+      true,
+      "host still sees hidden question",
+    );
 
     // ---- HAT-54: Ephemeral emoji reactions (live signaling broadcast, off business bus, rate limit, host disable) ----
-    const sig = await signalingClient(t, port, p1, { callId, endpointId: p1Join.endpoint!, mediaEpoch: p1Join.call.mediaEpoch });
+    const sig = await signalingClient(t, port, p1, {
+      callId,
+      endpointId: p1Join.endpoint!,
+      mediaEpoch: p1Join.call.mediaEpoch,
+    });
     await sig.ok("session.open", { grant: p1Join.grant! });
-    const liveMessages = () => (sig.received as unknown as SignalingLive[]).filter((m) => m.event === "live").flatMap((m) => m.messages);
+    const liveMessages = () =>
+      (sig.received as unknown as SignalingLive[]).filter((m) => m.event === "live").flatMap((m) => m.messages);
 
     const eventsBeforeReactions = observedEvents.length;
     const sentReaction = await ok("meet.reaction.send", { call: callId, emoji: "🎉" }, p2);
@@ -219,16 +313,23 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Wait for live signaling broadcast of the reaction.
     const deadline = Date.now() + 3000;
     while (!liveMessages().some((item) => item.type === "reaction" && item.reaction.emoji === "🎉")) {
-      if (Date.now() > deadline) assert.fail(`No live reaction received over signaling: ${JSON.stringify(sig.received)}`);
+      if (Date.now() > deadline)
+        assert.fail(`No live reaction received over signaling: ${JSON.stringify(sig.received)}`);
       await new Promise((r) => setTimeout(r, 25));
     }
     await new Promise((r) => setTimeout(r, 80));
     // Reactions MUST stay off the business event bus (AGH-046)!
     // An event of an earlier step may still arrive here, so what counts is what the new events are about.
-    assert.deepEqual(observedEvents.slice(eventsBeforeReactions).filter((e) => /reaction|🎉/.test(JSON.stringify(e))), [], "reactions must NOT emit business events");
+    assert.deepEqual(
+      observedEvents.slice(eventsBeforeReactions).filter((e) => /reaction|🎉/.test(JSON.stringify(e))),
+      [],
+      "reactions must NOT emit business events",
+    );
 
     // Rate limit enforcement (burst = 5, one spent above). Sent at once: one by one, a slow machine regains its allowance in between.
-    const burst = await Promise.all(Array.from({ length: 20 }, () => app.capability("meet.reaction.send", { call: callId, emoji: "👍" }, p2)));
+    const burst = await Promise.all(
+      Array.from({ length: 20 }, () => app.capability("meet.reaction.send", { call: callId, emoji: "👍" }, p2)),
+    );
     const refused = burst.filter((answer) => answer.status === 429).length;
     assert.ok(refused > 0, "rate limit triggers");
     assert.ok(burst.filter((answer) => answer.status === 200).length >= 4, "the rest of the burst is allowed");
@@ -249,7 +350,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     const createdBr = await mcp("meet_breakout_create", { call: callId, count: 3, shuffle: true }, ada);
     assert.equal(createdBr.breakout.rooms.length, 3);
-    const totalAssigned = createdBr.breakout.rooms.reduce((sum: number, r: { participants: unknown[] }) => sum + r.participants.length, 0);
+    const totalAssigned = createdBr.breakout.rooms.reduce(
+      (sum: number, r: { participants: unknown[] }) => sum + r.participants.length,
+      0,
+    );
     assert.equal(totalAssigned, 6, "all 6 non-host participants randomly split across 3 rooms");
     for (const r of createdBr.breakout.rooms) assert.equal(r.participants.length, 2, "even random split: 2 per room");
     assert.equal((await app.capability("meet.breakout.assign", { call: callId, shuffle: true }, p1)).status, 403);
@@ -258,7 +362,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const openedBr = await mcp("meet_breakout_open", { call: callId, durationSeconds: 300, countdownSeconds: 30 }, ada);
     assert.equal(openedBr.breakout.state, "open");
     assert.equal(openedBr.breakout.countdownSeconds, 30);
-    assert.ok(openedBr.breakout.rooms.every((r: { callId?: string }) => typeof r.callId === "string" && r.callId.length > 0));
+    assert.ok(
+      openedBr.breakout.rooms.every((r: { callId?: string }) => typeof r.callId === "string" && r.callId.length > 0),
+    );
     await waitForEvent("meet.breakout.opened", (e) => e.type === "meet.breakout.opened");
     assert.equal((await app.capability("meet.breakout.broadcast", { call: callId, text: "Nope" }, p1)).status, 403);
     assert.equal((await app.capability("meet.breakout.close", { call: callId }, p1)).status, 403);
@@ -271,13 +377,28 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const memberInRoom1 = headersByUser[room1.participants[0].id];
     const joinedRoom0 = await ok("rtc.call.join", { call: room0.callId, clientKind: "page" }, memberInRoom0);
     assert.equal(joinedRoom0.admission.outcome, "admit");
-    assert.equal((await app.capability("rtc.call.join", { call: room0.callId, clientKind: "page" }, memberInRoom1)).status, 404, "unassigned participant refused from another breakout room");
+    assert.equal(
+      (await app.capability("rtc.call.join", { call: room0.callId, clientKind: "page" }, memberInRoom1)).status,
+      404,
+      "unassigned participant refused from another breakout room",
+    );
 
     // Room 0 calls for help; reaches host! Unassigned participant cannot call for help for room 0.
-    assert.equal((await app.capability("meet.breakout.help", { call: callId, room: room0.id, message: "Help" }, memberInRoom1)).status, 403);
-    const helpRes = await ok("meet.breakout.help", { call: callId, room: room0.id, message: "Need clarification on Q2" }, memberInRoom0);
+    assert.equal(
+      (await app.capability("meet.breakout.help", { call: callId, room: room0.id, message: "Help" }, memberInRoom1))
+        .status,
+      403,
+    );
+    const helpRes = await ok(
+      "meet.breakout.help",
+      { call: callId, room: room0.id, message: "Need clarification on Q2" },
+      memberInRoom0,
+    );
     assert.equal(helpRes.breakout.rooms[0].help.message, "Need clarification on Q2");
-    await waitForEvent("meet.breakout.help", (e) => e.type === "meet.breakout.help" && (e.data as { room?: string }).room === room0.id);
+    await waitForEvent(
+      "meet.breakout.help",
+      (e) => e.type === "meet.breakout.help" && (e.data as { room?: string }).room === room0.id,
+    );
 
     // Host broadcasts message to all breakout rooms.
     const broadcastRes = await mcp("meet_breakout_broadcast", { call: callId, text: "Wrapping up soon!" }, ada);
@@ -292,11 +413,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Who may stay in a call is asked on a timer too, and may be asked just before each room's call ends.
     const closeCall = calls.closeCall!.bind(calls);
-    const closing = t.mock.method(calls as Required<Pick<Calls, "closeCall">>, "closeCall", async (...input: Parameters<typeof closeCall>) => {
-      const room = closingBr.breakout.rooms.find((r: { callId?: string }) => r.callId === input[1]);
-      await calls.revisit({ workspace: input[0], actor: SYSTEM_ACTOR, scopes: [], channel: "page", requestId: "revisit" }, { type: "meet.breakout", id: room.id });
-      return closeCall(...input);
-    });
+    const closing = t.mock.method(
+      calls as Required<Pick<Calls, "closeCall">>,
+      "closeCall",
+      async (...input: Parameters<typeof closeCall>) => {
+        const room = closingBr.breakout.rooms.find((r: { callId?: string }) => r.callId === input[1]);
+        await calls.revisit(
+          { workspace: input[0], actor: SYSTEM_ACTOR, scopes: [], channel: "page", requestId: "revisit" },
+          { type: "meet.breakout", id: room.id },
+        );
+        return closeCall(...input);
+      },
+    );
     const closedBr = await mcp("meet_breakout_close", { call: callId }, ada);
     assert.equal(closing.mock.callCount(), 3);
     closing.mock.restore();
@@ -305,7 +433,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Breakout room RTC call is ended cleanly!
     const room0After = await ok("rtc.call.get", { call: room0.callId }, memberInRoom0);
     assert.equal(room0After.call.state, "ended");
-    assert.ok(!observedEvents.some((e) => e.type === "rtc.participant.removed"), "closing the rooms removes nobody from their call");
+    assert.ok(
+      !observedEvents.some((e) => e.type === "rtc.participant.removed"),
+      "closing the rooms removes nobody from their call",
+    );
 
     // B2c: Reopen closed breakout session WITHOUT durationSeconds — stale endsAt & help alerts must be cleared!
     const reopenedBr = await ok("meet.breakout.open", { call: callId }, ada);
@@ -319,15 +450,19 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("meet.breakout.close", { call: callId }, ada);
 
     // Quick quiz (anonymous & named): verify answer hiding while open, reveal & score summary on close, zero leakage on anonymous!
-    const anonQuiz = await mcp("meet_poll_create", {
-      call: callId,
-      kind: "quiz",
-      question: "What is the breakout room limit?",
-      options: ["10", "50", "100"],
-      correctOptions: [2],
-      explanation: "Google Meet supports up to 100 breakout rooms.",
-      anonymous: true,
-    }, ada);
+    const anonQuiz = await mcp(
+      "meet_poll_create",
+      {
+        call: callId,
+        kind: "quiz",
+        question: "What is the breakout room limit?",
+        options: ["10", "50", "100"],
+        correctOptions: [2],
+        explanation: "Google Meet supports up to 100 breakout rooms.",
+        anonymous: true,
+      },
+      ada,
+    );
     const qzId = anonQuiz.poll.id as string;
     // Non-host does NOT see correct answers while quiz is open!
     const p1SeesOpen = await ok("meet.poll.get", { call: callId, poll: qzId }, p1);
@@ -346,30 +481,47 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(closedAnonQuiz.poll.options[2].voters, undefined, "anonymous quiz must NOT leak voters");
 
     // Named quiz reveals individual scores on close!
-    const namedQuiz = await ok("meet.poll.create", {
-      call: callId,
-      kind: "quiz",
-      question: "Countdown length?",
-      options: ["15s", "30s"],
-      correctOptions: [1],
-      anonymous: false,
-    }, ada);
+    const namedQuiz = await ok(
+      "meet.poll.create",
+      {
+        call: callId,
+        kind: "quiz",
+        question: "Countdown length?",
+        options: ["15s", "30s"],
+        correctOptions: [1],
+        anonymous: false,
+      },
+      ada,
+    );
     await ok("meet.poll.vote", { call: callId, poll: namedQuiz.poll.id, options: [namedQuiz.poll.options[1].id] }, p1);
     const closedNamedQuiz = await ok("meet.poll.close", { call: callId, poll: namedQuiz.poll.id }, ada);
     assert.equal(closedNamedQuiz.poll.quizSummary.correctCount, 1);
     assert.equal(closedNamedQuiz.poll.quizSummary.accuracy, 100);
-    assert.deepEqual(closedNamedQuiz.poll.quizSummary.scores, [{ userId: "p1", name: "p1", correct: true, score: 100 }]);
+    assert.deepEqual(closedNamedQuiz.poll.quizSummary.scores, [
+      { userId: "p1", name: "p1", correct: true, score: 100 },
+    ]);
   });
 
   test(`${engine}: HAT-52 & AX1 security — appointed hosting agent operates polls, Q&A, reactions summary (no names), breakouts; held/stopped/cross-call refused`, async (t) => {
     const pg = engine === "postgres" ? await startTestPostgres() : undefined;
     const secret = randomBytes(32).toString("hex");
-    const media = await mediaStandIn(t, secret, { addresses: ["203.0.113.10"], protocols: ["udp"], ports: { first: 44120, last: 44130 }, webRtcServer: true });
+    const media = await mediaStandIn(t, secret, {
+      addresses: ["203.0.113.10"],
+      protocols: ["udp"],
+      ports: { first: 44120, last: 44130 },
+      webRtcServer: true,
+    });
     let registry!: CapabilityRegistry;
     let delegations!: AgentDelegations;
     let hostActs!: HostActs;
     const probe: ServerModule = {
-      manifest: { id: "ma7agentprobe", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [CAPABILITIES, AGENT_DELEGATIONS, HOST_ACTS] },
+      manifest: {
+        id: "ma7agentprobe",
+        platform: PLATFORM_API,
+        version: "1.0.0",
+        testing: true,
+        requires: [CAPABILITIES, AGENT_DELEGATIONS, HOST_ACTS],
+      },
       start(_ctx, services) {
         registry = services.get(CAPABILITIES);
         delegations = services.get(AGENT_DELEGATIONS);
@@ -377,83 +529,140 @@ for (const engine of ["sqlite", "postgres"] as const) {
         return {};
       },
     };
-    const app = await accountsServer(t, {
-      WORKSPACE_TESTING: "1",
-      WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-for-ma7-agent-tests",
-      WORKSPACE_RTC_MEDIA_URL: media.url,
-      WORKSPACE_RTC_MEDIA_SECRET: secret,
-      ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
-    }, [...installed, probe]).finally(() => { if (pg) t.after(() => pg.stop()); });
+    const app = await accountsServer(
+      t,
+      {
+        WORKSPACE_TESTING: "1",
+        WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-for-ma7-agent-tests",
+        WORKSPACE_RTC_MEDIA_URL: media.url,
+        WORKSPACE_RTC_MEDIA_SECRET: secret,
+        ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
+      },
+      [...installed, probe],
+    ).finally(() => {
+      if (pg) t.after(() => pg.stop());
+    });
 
-    const [ada, bob] = await Promise.all([
-      app.person("ada", "owner"),
-      app.person("bob", "member"),
-    ]);
+    const [ada, bob] = await Promise.all([app.person("ada", "owner"), app.person("bob", "member")]);
 
     // Ensure Ada has her Workspace Agent ("Mochi").
     const ensureAgent = await app.capability("copilot.agent.get", {}, ada);
     assert.equal(ensureAgent.status, 200);
-    const updatedAgent = await app.capability("copilot.agent.update", { name: "Mochi", expectedVersion: ensureAgent.body.version }, ada);
+    const updatedAgent = await app.capability(
+      "copilot.agent.update",
+      { name: "Mochi", expectedVersion: ensureAgent.body.version },
+      ada,
+    );
     assert.equal(updatedAgent.status, 200);
 
     // Start two meetings: callA (agent appointed) and callB (no agent appointed).
     const mA = (await app.capability("meet.meeting.create", { access: "trusted", title: "Call A" }, ada)).body.meeting;
     const mB = (await app.capability("meet.meeting.create", { access: "trusted", title: "Call B" }, ada)).body.meeting;
-    const callA = (await app.capability("meet.session.join", { code: mA.code, clientKind: "page" }, ada)).body.join.call.id as string;
+    const callA = (await app.capability("meet.session.join", { code: mA.code, clientKind: "page" }, ada)).body.join.call
+      .id as string;
     await app.capability("meet.session.join", { code: mA.code, clientKind: "page" }, bob);
-    const callB = (await app.capability("meet.session.join", { code: mB.code, clientKind: "page" }, ada)).body.join.call.id as string;
+    const callB = (await app.capability("meet.session.join", { code: mB.code, clientKind: "page" }, ada)).body.join.call
+      .id as string;
 
     // Appoint Mochi to callA.
     const appointed = await app.capability("meet.agent.appoint", { call: callA }, ada);
     assert.equal(appointed.status, 200, JSON.stringify(appointed.body));
     const delegation = appointed.body.delegation as { id: string; agent: { id: string; name: string } };
-    assert.ok(hostActs.of("host").some((a) => a.capability === "meet.poll.create"), "MA7 host acts registered in HOST_ACTS");
+    assert.ok(
+      hostActs.of("host").some((a) => a.capability === "meet.poll.create"),
+      "MA7 host acts registered in HOST_ACTS",
+    );
 
-    const agentContext = (): ExecutionContext => withAppointment({
-      workspace: "default",
-      actor: { id: "ada", name: "Ada", kind: "person", agent: { id: delegation.agent.id, name: delegation.agent.name } },
-      role: "owner",
-      scopes: ["read", "write"],
-      channel: "http",
-      requestId: "agent-req",
-    }, delegation);
+    const agentContext = (): ExecutionContext =>
+      withAppointment(
+        {
+          workspace: "default",
+          actor: {
+            id: "ada",
+            name: "Ada",
+            kind: "person",
+            agent: { id: delegation.agent.id, name: delegation.agent.name },
+          },
+          role: "owner",
+          scopes: ["read", "write"],
+          channel: "http",
+          requestId: "agent-req",
+        },
+        delegation,
+      );
 
     // 1. AX1 guard check: poll runs "free", quiz returns "ask" (AGH-165)!
-    const pollRuling = await delegations.rule(agentContext(), { id: "meet.poll.create" }, { call: callA, kind: "poll", question: "A or B?", options: ["A", "B"] });
+    const pollRuling = await delegations.rule(
+      agentContext(),
+      { id: "meet.poll.create" },
+      { call: callA, kind: "poll", question: "A or B?", options: ["A", "B"] },
+    );
     assert.equal(pollRuling?.ruling, "free");
-    const quizRuling = await delegations.rule(agentContext(), { id: "meet.poll.create" }, { call: callA, kind: "quiz", question: "Q?", options: ["A", "B"], correctOptions: [0] });
+    const quizRuling = await delegations.rule(
+      agentContext(),
+      { id: "meet.poll.create" },
+      { call: callA, kind: "quiz", question: "Q?", options: ["A", "B"], correctOptions: [0] },
+    );
     assert.equal(quizRuling?.ruling, "ask", "agent quiz creation must ask host first (AGH-165)");
 
     // 2. HAT-52: Appointed agent creates poll, Bob votes, agent closes poll and reads result!
-    const createdPoll = await registry.execute("meet.poll.create", { call: callA, question: "Vote on A or B", options: ["A", "B"] }, agentContext()) as { poll: { id: string; options: { id: string }[] } };
-    await app.capability("meet.poll.vote", { call: callA, poll: createdPoll.poll.id, options: [createdPoll.poll.options[0].id] }, bob);
-    const closedPoll = await registry.execute("meet.poll.close", { call: callA, poll: createdPoll.poll.id }, agentContext()) as { poll: { state: string; totalVotes: number } };
+    const createdPoll = (await registry.execute(
+      "meet.poll.create",
+      { call: callA, question: "Vote on A or B", options: ["A", "B"] },
+      agentContext(),
+    )) as { poll: { id: string; options: { id: string }[] } };
+    await app.capability(
+      "meet.poll.vote",
+      { call: callA, poll: createdPoll.poll.id, options: [createdPoll.poll.options[0].id] },
+      bob,
+    );
+    const closedPoll = (await registry.execute(
+      "meet.poll.close",
+      { call: callA, poll: createdPoll.poll.id },
+      agentContext(),
+    )) as { poll: { state: string; totalVotes: number } };
     assert.equal(closedPoll.poll.state, "closed");
     assert.equal(closedPoll.poll.totalVotes, 1);
 
     // 3. HAT-54: Bob sends reaction; agent reads reaction summary and sees ONLY count, NEVER sender names!
     assert.equal((await app.capability("meet.reaction.send", { call: callA, emoji: "👍" }, bob)).status, 200);
-    const summaryForAgent = await registry.execute("meet.reaction.summary", { call: callA }, agentContext()) as { total: number; counts: Record<string, number>; recent?: unknown };
+    const summaryForAgent = (await registry.execute("meet.reaction.summary", { call: callA }, agentContext())) as {
+      total: number;
+      counts: Record<string, number>;
+      recent?: unknown;
+    };
     assert.equal(summaryForAgent.total, 1);
     assert.equal(summaryForAgent.counts["👍"], 1);
     assert.equal(summaryForAgent.recent, undefined, "agent must NEVER see who reacted");
 
     // 4. Cross-call refusal: agent appointed to callA CANNOT act in callB!
     await assert.rejects(
-      () => registry.execute("meet.poll.create", { call: callB, question: "Wrong call", options: ["X", "Y"] }, agentContext()),
+      () =>
+        registry.execute(
+          "meet.poll.create",
+          { call: callB, question: "Wrong call", options: ["X", "Y"] },
+          agentContext(),
+        ),
       (err: { code?: string }) => err.code === "forbidden",
     );
 
     // 5. Held refusal: host holds agent -> mutating host acts refused!
     assert.equal((await app.capability("meet.agent.hold", { call: callA }, ada)).status, 200);
     await assert.rejects(
-      () => registry.execute("meet.poll.create", { call: callA, question: "While held", options: ["X", "Y"] }, agentContext()),
+      () =>
+        registry.execute(
+          "meet.poll.create",
+          { call: callA, question: "While held", options: ["X", "Y"] },
+          agentContext(),
+        ),
       (err: { code?: string }) => err.code === "forbidden",
     );
 
     // 6. Resume -> works again; Stop -> refused!
     assert.equal((await app.capability("meet.agent.resume", { call: callA }, ada)).status, 200);
-    const afterResume = await registry.execute("meet.breakout.create", { call: callA, count: 2 }, agentContext()) as { breakout: { rooms: unknown[] } };
+    const afterResume = (await registry.execute("meet.breakout.create", { call: callA, count: 2 }, agentContext())) as {
+      breakout: { rooms: unknown[] };
+    };
     assert.equal(afterResume.breakout.rooms.length, 2);
 
     assert.equal((await app.capability("meet.agent.stop", { call: callA }, ada)).status, 200);

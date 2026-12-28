@@ -55,5 +55,9 @@ export function PeoplePopup({ anchor, children }: { anchor: RefObject<HTMLElemen
       panel.hidePopover();
     };
   }, [anchor]);
-  return <div ref={popup} popover="manual" className="pp-popup">{children}</div>;
+  return (
+    <div ref={popup} popover="manual" className="pp-popup">
+      {children}
+    </div>
+  );
 }

@@ -1,36 +1,39 @@
-import { lazy } from "react";
 import type { AppManifest, MiniatureProps } from "@open-workspace/client-core/apps";
-import { registerMessages } from "@open-workspace/client-core/i18n";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { registerMessages } from "@open-workspace/client-core/i18n";
 import { Building } from "@open-workspace/client-core/ui/icons";
-import { COMPANY_HOME, PUBLISHED_SITE, SITE_KIND, type CompanyHomeEntry } from "@open-workspace/sites-contracts";
 import { artworkIcon } from "@open-workspace/client-core/ui/symbol";
-import { siteStarters } from "./starter-titles";
-import sprite from "./product-mark.svg?no-inline";
-import growth from "./covers/growth.webp?no-inline";
-import revenue from "./covers/revenue.webp?no-inline";
-import studio from "./covers/studio.webp?no-inline";
-import folio from "./covers/folio.webp?no-inline";
-import hub from "./covers/hub.webp?no-inline";
-
-import servicesCover from "./covers/services.webp?no-inline";
-import negativeCover from "./covers/negative.webp?no-inline";
-import lightboxCover from "./covers/lightbox.webp?no-inline";
-import typeCover from "./covers/type.webp?no-inline";
-import cinemaCover from "./covers/cinema.webp?no-inline";
-import projectsCover from "./covers/projects.webp?no-inline";
+import { COMPANY_HOME, PUBLISHED_SITE, SITE_KIND, type CompanyHomeEntry } from "@open-workspace/sites-contracts";
+import { lazy } from "react";
 import advisorCover from "./covers/advisor.webp?no-inline";
-import towerCover from "./covers/tower.webp?no-inline";
-import moodCover from "./covers/mood.webp?no-inline";
-import crimsonCover from "./covers/crimson.webp?no-inline";
-import puppetCover from "./covers/puppet.webp?no-inline";
-import valleyCover from "./covers/valley.webp?no-inline";
 import blueprintCover from "./covers/blueprint.webp?no-inline";
+import cinemaCover from "./covers/cinema.webp?no-inline";
 import citrusCover from "./covers/citrus.webp?no-inline";
+import crimsonCover from "./covers/crimson.webp?no-inline";
+import folio from "./covers/folio.webp?no-inline";
+import growth from "./covers/growth.webp?no-inline";
+import hub from "./covers/hub.webp?no-inline";
 import launchCover from "./covers/launch.webp?no-inline";
+import lightboxCover from "./covers/lightbox.webp?no-inline";
+import moodCover from "./covers/mood.webp?no-inline";
+import negativeCover from "./covers/negative.webp?no-inline";
+import projectsCover from "./covers/projects.webp?no-inline";
+import puppetCover from "./covers/puppet.webp?no-inline";
+import revenue from "./covers/revenue.webp?no-inline";
+import servicesCover from "./covers/services.webp?no-inline";
+import studio from "./covers/studio.webp?no-inline";
+import towerCover from "./covers/tower.webp?no-inline";
+import typeCover from "./covers/type.webp?no-inline";
+import valleyCover from "./covers/valley.webp?no-inline";
+import sprite from "./product-mark.svg?no-inline";
+import { siteStarters } from "./starter-titles";
 
 const covers: Record<string, string> = {
-  growth, revenue, studio, folio, hub,
+  growth,
+  revenue,
+  studio,
+  folio,
+  hub,
   services: servicesCover,
   negative: negativeCover,
   lightbox: lightboxCover,
@@ -51,27 +54,45 @@ const SitesMark = artworkIcon(sprite, "app-sites");
 
 const SITE_PAGE_TYPE = ["sites", "page"].join(".");
 
-registerMessages("sites", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "sites",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /** Fallback colors for existing sites created from the original templates. */
 const looks: Record<string, [string, string]> = {
-  event: ["#c5221f", "#ffffff"], club: ["#0b8043", "#ffffff"], project: ["#1a73e8", "#ffffff"], team: ["#e37400", "#fffbf5"], "help-center": ["#7b1fa2", "#faf5ff"],
+  event: ["#c5221f", "#ffffff"],
+  club: ["#0b8043", "#ffffff"],
+  project: ["#1a73e8", "#ffffff"],
+  team: ["#e37400", "#fffbf5"],
+  "help-center": ["#7b1fa2", "#faf5ff"],
 };
 
 /** A Site drawn small: a banner over a few lines of page, in its template's colors. */
 function SiteMiniature({ templateId }: MiniatureProps) {
   if (templateId && Object.hasOwn(covers, templateId)) {
-    return <img src={covers[templateId]} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }}/>;
+    return (
+      <img
+        src={covers[templateId]}
+        alt=""
+        loading="lazy"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    );
   }
   const [banner, page] = looks[templateId ?? ""] ?? ["#5e35b1", "#ffffff"];
-  return <svg viewBox="0 0 160 120" width="100%" height="100%" aria-hidden preserveAspectRatio="xMidYMid slice">
-    <rect width="160" height="120" fill={page}/>
-    <rect width="160" height="46" fill={banner}/>
-    <rect x="14" y="20" width="70" height="8" rx="2" fill="#ffffff" opacity=".9"/>
-    {[60, 72, 84].map((y) => <rect key={y} x="14" y={y} width={y === 84 ? 80 : 120} height="5" rx="2" fill="#dadce0"/>)}
-    <rect x="14" y="98" width="36" height="10" rx="2" fill={banner}/>
-  </svg>;
+  return (
+    <svg viewBox="0 0 160 120" width="100%" height="100%" aria-hidden preserveAspectRatio="xMidYMid slice">
+      <rect width="160" height="120" fill={page} />
+      <rect width="160" height="46" fill={banner} />
+      <rect x="14" y="20" width="70" height="8" rx="2" fill="#ffffff" opacity=".9" />
+      {[60, 72, 84].map((y) => (
+        <rect key={y} x="14" y={y} width={y === 84 ? 80 : 120} height="5" rx="2" fill="#dadce0" />
+      ))}
+      <rect x="14" y="98" width="36" height="10" rx="2" fill={banner} />
+    </svg>
+  );
 }
 
 /**
@@ -88,12 +109,22 @@ export const sites: AppManifest = {
   startPage: true,
   Page: lazy(() => import("./Sites")),
   publicPage: { path: "public-sites", Page: lazy(() => import("./PublicSite")) },
-  title: (route, _files, t) => route.startsWith("/sites/preview/") ? t("sites.previewTitle") : undefined,
-  kinds: [{
-    id: SITE_KIND, label: "Site", plural: "Sites", title: "Untitled site", color: "#5069ca", icon: SitesMark, frame: "sheet",
-    View: lazy(() => import("./Editor")), Miniature: SiteMiniature, SavedCover: lazy(() => import("./SiteCover")),
-    templates: siteStarters,
-  }],
+  title: (route, _files, t) => (route.startsWith("/sites/preview/") ? t("sites.previewTitle") : undefined),
+  kinds: [
+    {
+      id: SITE_KIND,
+      label: "Site",
+      plural: "Sites",
+      title: "Untitled site",
+      color: "#5069ca",
+      icon: SitesMark,
+      frame: "sheet",
+      View: lazy(() => import("./Editor")),
+      Miniature: SiteMiniature,
+      SavedCover: lazy(() => import("./SiteCover")),
+      templates: siteStarters,
+    },
+  ],
   resourceLinks: [
     {
       module: "sites",
@@ -136,6 +167,14 @@ export const company: AppManifest = {
   color: "#1a73e8",
   icon: Building,
   Page: lazy(() => import("./Company")),
-  offered: () => companyHome().then((home) => home.open, () => false),
-  landing: () => companyHome().then((home) => home.open && home.published && home.landing ? COMPANY_HOME : undefined, () => undefined),
+  offered: () =>
+    companyHome().then(
+      (home) => home.open,
+      () => false,
+    ),
+  landing: () =>
+    companyHome().then(
+      (home) => (home.open && home.published && home.landing ? COMPANY_HOME : undefined),
+      () => undefined,
+    ),
 };

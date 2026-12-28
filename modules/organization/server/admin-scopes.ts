@@ -1,9 +1,20 @@
 import { randomUUID } from "node:crypto";
-import { DEPARTMENT_ADMIN_ROLE_ID, prebuiltAdminRoles, type AdminRoleAssignment } from "@open-workspace/core/admin-roles";
+import {
+  DEPARTMENT_ADMIN_ROLE_ID,
+  prebuiltAdminRoles,
+  type AdminRoleAssignment,
+} from "@open-workspace/core/admin-roles";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
-  adminScopeCapabilities, DEFAULT_DEPARTMENT_ADMIN_ROLE, delegatableAdminPrivileges, departmentEvents, isDescendantPath,
-  type AdminScope, type AdminScopeTarget, type DelegatableAdminPrivilege, type Department,
+  adminScopeCapabilities,
+  DEFAULT_DEPARTMENT_ADMIN_ROLE,
+  delegatableAdminPrivileges,
+  departmentEvents,
+  isDescendantPath,
+  type AdminScope,
+  type AdminScopeTarget,
+  type DelegatableAdminPrivilege,
+  type Department,
 } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
@@ -12,8 +23,8 @@ import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
-import { texts } from "./texts.ts";
 import type { OrganizationRepository } from "./repository.ts";
+import { texts } from "./texts.ts";
 
 /*
  * Delegated department administration (BP51 Step B; decision 0074; DEP-019, DEP-020, DAT-06):
@@ -49,8 +60,9 @@ export async function activeAdminScopesFor(
   const member = await store.member(workspace, userId);
   if (!member || member.state !== "active" || member.role === "guest") return [];
   const groups = new Set(await store.groupsOf(workspace, userId));
-  return (await departmentAdminScopes(store, workspace)).filter(scope =>
-    scope.principalKind === "user" ? scope.principalId === userId : groups.has(scope.principalId));
+  return (await departmentAdminScopes(store, workspace)).filter((scope) =>
+    scope.principalKind === "user" ? scope.principalId === userId : groups.has(scope.principalId),
+  );
 }
 
 /** Resolve role overrides and legacy rows the same way for both a caller and a department's administrator list. */
@@ -153,11 +165,15 @@ export async function assertCanModifyRoleAssignedGroup(
   const scopedPrivs = adminPrivileges?.withStore(store);
   if (isUnrestrictedOrgAdmin(context) || (await scopedPrivs?.isUnrestrictedAdmin(context))) return;
   if (!scopedPrivs) {
-    throw new WorkspaceError("forbidden", (await texts(context))("organization.refusal.lockedGroup"), { detail: { resolution: "ask_admin" } });
+    throw new WorkspaceError("forbidden", (await texts(context))("organization.refusal.lockedGroup"), {
+      detail: { resolution: "ask_admin" },
+    });
   }
   const manageScope = await scopedPrivs.scopeForPrivileges(context, ["admin.roles.manage"]);
   if (!manageScope) {
-    throw new WorkspaceError("forbidden", (await texts(context))("organization.refusal.lockedGroup"), { detail: { resolution: "ask_admin", privileges: ["admin.roles.manage"] } });
+    throw new WorkspaceError("forbidden", (await texts(context))("organization.refusal.lockedGroup"), {
+      detail: { resolution: "ask_admin", privileges: ["admin.roles.manage"] },
+    });
   }
   for (const assignment of locked) {
     await scopedPrivs.assertCanGrant(context, ["admin.roles.manage"], assignment.scopeKind, assignment.scopes);
@@ -307,8 +323,9 @@ export async function matchDepartmentAdmin(
   privilege: DelegatableAdminPrivilege,
   options?: { requireDescendants?: boolean },
 ): Promise<MatchedAdminScope | undefined> {
-  const scopes = (await activeAdminScopesFor(store, workspace, userId))
-    .filter((scope) => scope.privileges.includes(privilege));
+  const scopes = (await activeAdminScopesFor(store, workspace, userId)).filter((scope) =>
+    scope.privileges.includes(privilege),
+  );
   if (!scopes.length) return undefined;
   const allDepts = await store.departments(workspace, { includeArchived: true });
   const byId = new Map(allDepts.map((dept) => [dept.id, dept]));
@@ -384,8 +401,9 @@ export async function scopedMemberIdsFor(
   userId: string,
   privilege: DelegatableAdminPrivilege,
 ): Promise<string[] | undefined> {
-  const scopes = (await activeAdminScopesFor(store, workspace, userId))
-    .filter((scope) => scope.privileges.includes(privilege));
+  const scopes = (await activeAdminScopesFor(store, workspace, userId)).filter((scope) =>
+    scope.privileges.includes(privilege),
+  );
   if (!scopes.length) return undefined;
   const allDepts = await store.departments(workspace, { includeArchived: false });
   const allMembers = await store.members(workspace);
@@ -411,7 +429,9 @@ export async function requireOrgOrDepartmentAdmin(
   privilege: DelegatableAdminPrivilege,
 ): Promise<MatchedAdminScope | undefined> {
   if (isOrgAdmin(context)) return undefined;
-  const matched = departmentId ? await matchDepartmentAdmin(store, context.workspace, context.actor.id, departmentId, privilege) : undefined;
+  const matched = departmentId
+    ? await matchDepartmentAdmin(store, context.workspace, context.actor.id, departmentId, privilege)
+    : undefined;
   if (!matched) throw await privilegeRefusal(context, [privilege], "department");
   noteAudit(context, { adminScope: matched });
   return matched;
@@ -434,7 +454,9 @@ export async function requireOrgOrMemberAdmin(
   return matched;
 }
 
-function normalizeTargets(rawTargets: readonly { departmentId: string; includeDescendants?: boolean }[]): AdminScopeTarget[] {
+function normalizeTargets(
+  rawTargets: readonly { departmentId: string; includeDescendants?: boolean }[],
+): AdminScopeTarget[] {
   const byDept = new Map<string, AdminScopeTarget>();
   for (const item of rawTargets) {
     const departmentId = item.departmentId.trim();
@@ -515,7 +537,8 @@ export function createAdminScopes(options: {
     {
       definition: adminScopeCapabilities.list,
       async run(rawInput, context): Promise<{ scopes: AdminScope[] }> {
-        if (context.role === "guest") throw new WorkspaceError("forbidden", "Guests cannot read administrative scopes.");
+        if (context.role === "guest")
+          throw new WorkspaceError("forbidden", "Guests cannot read administrative scopes.");
         const input = rawInput as { departmentId?: string; principalId?: string; mine?: boolean };
         if (input.mine) {
           let mine = await activeAdminScopesFor(repository, context.workspace, context.actor.id);
@@ -523,7 +546,9 @@ export function createAdminScopes(options: {
             const depts = await repository.departments(context.workspace, { includeArchived: true });
             const byId = new Map(depts.map((d) => [d.id, d]));
             const target = byId.get(input.departmentId);
-            mine = target ? mine.filter((scope) => scope.scopes.some((t) => targetCoversDepartment(t, target, byId))) : [];
+            mine = target
+              ? mine.filter((scope) => scope.scopes.some((t) => targetCoversDepartment(t, target, byId)))
+              : [];
           }
           return { scopes: mine };
         }
@@ -540,7 +565,11 @@ export function createAdminScopes(options: {
           visible = allScopes;
         } else {
           const mine = await activeAdminScopesFor(repository, context.workspace, context.actor.id);
-          if (!mine.length) throw new WorkspaceError("forbidden", "Only organization or delegated department administrators can list admin scopes.");
+          if (!mine.length)
+            throw new WorkspaceError(
+              "forbidden",
+              "Only organization or delegated department administrators can list admin scopes.",
+            );
           const myIds = new Set(mine.map((s) => s.id));
           const managing = mine.filter((s) => s.privileges.includes("adminscopes.manage"));
           visible = allScopes.filter((scope) => {
@@ -557,7 +586,9 @@ export function createAdminScopes(options: {
         }
         if (input.departmentId) {
           const target = byId.get(input.departmentId);
-          visible = target ? visible.filter((scope) => scope.scopes.some((t) => targetCoversDepartment(t, target, byId))) : [];
+          visible = target
+            ? visible.filter((scope) => scope.scopes.some((t) => targetCoversDepartment(t, target, byId)))
+            : [];
         }
         return { scopes: visible };
       },
@@ -578,7 +609,8 @@ export function createAdminScopes(options: {
         if (!targets.length) throw new WorkspaceError("invalid_input", "At least one department target is required.");
         const privileges = normalizePrivileges(input.privileges);
         const roleName = (input.role ?? DEFAULT_DEPARTMENT_ADMIN_ROLE).trim();
-        if (!roleName || roleName.length > 80) throw new WorkspaceError("invalid_input", "Role name must be between 1 and 80 characters.");
+        if (!roleName || roleName.length > 80)
+          throw new WorkspaceError("invalid_input", "Role name must be between 1 and 80 characters.");
         const now = clock();
 
         return repository.atomically(async (store) => {
@@ -589,17 +621,31 @@ export function createAdminScopes(options: {
 
           for (const target of targets) {
             const dept = byId.get(target.departmentId);
-            if (!dept) throw new WorkspaceError("not_found", `Department ${target.departmentId} does not exist in this organization.`);
-            if (dept.state !== "active") throw new WorkspaceError("conflict", `Department ${dept.name} is archived and cannot be assigned an admin scope.`);
+            if (!dept)
+              throw new WorkspaceError(
+                "not_found",
+                `Department ${target.departmentId} does not exist in this organization.`,
+              );
+            if (dept.state !== "active")
+              throw new WorkspaceError(
+                "conflict",
+                `Department ${dept.name} is archived and cannot be assigned an admin scope.`,
+              );
           }
 
           if (input.principalKind === "user") {
             const member = await store.member(context.workspace, input.principalId);
             if (!member || member.state !== "active" || member.role === "guest") {
-              throw new WorkspaceError("invalid_input", "Delegated department administrators must be active non-guest members of this organization.");
+              throw new WorkspaceError(
+                "invalid_input",
+                "Delegated department administrators must be active non-guest members of this organization.",
+              );
             }
             if (!fullAdmin && administers(member.role)) {
-              throw new WorkspaceError("forbidden", "Department administrators cannot modify or assign scopes for organization administrators.");
+              throw new WorkspaceError(
+                "forbidden",
+                "Department administrators cannot modify or assign scopes for organization administrators.",
+              );
             }
           } else {
             const group = await store.group(context.workspace, input.principalId);
@@ -620,16 +666,23 @@ export function createAdminScopes(options: {
           }
 
           const existing = input.id ? await store.adminScope(context.workspace, input.id) : undefined;
-          if (input.id && !existing) throw new WorkspaceError("not_found", "There is no such admin scope in this organization.");
+          if (input.id && !existing)
+            throw new WorkspaceError("not_found", "There is no such admin scope in this organization.");
           if (existing && input.expectedVersion !== undefined && existing.version !== input.expectedVersion) {
-            throw new WorkspaceError("precondition_failed", "This admin scope changed since you read it. Reload and try again.");
+            throw new WorkspaceError(
+              "precondition_failed",
+              "This admin scope changed since you read it. Reload and try again.",
+            );
           }
 
           if (!fullAdmin) {
             if (existing && existing.principalKind === "user") {
               const existingMember = await store.member(context.workspace, existing.principalId);
               if (existingMember && administers(existingMember.role)) {
-                throw new WorkspaceError("forbidden", "Department administrators cannot modify admin scopes belonging to organization administrators.");
+                throw new WorkspaceError(
+                  "forbidden",
+                  "Department administrators cannot modify admin scopes belonging to organization administrators.",
+                );
               }
             }
             if (txPrivs) {
@@ -646,12 +699,23 @@ export function createAdminScopes(options: {
               const callerScopes = await activeAdminScopesFor(store, context.workspace, context.actor.id);
               const matched = authorizeSubDelegation(callerScopes, targets, privileges, byId);
               if (!matched) {
-                throw new WorkspaceError("forbidden", "You may only delegate privileges you hold within your own department scope.");
+                throw new WorkspaceError(
+                  "forbidden",
+                  "You may only delegate privileges you hold within your own department scope.",
+                );
               }
               if (existing) {
-                const canModifyExisting = authorizeSubDelegation(callerScopes, existing.scopes, existing.privileges, byId);
+                const canModifyExisting = authorizeSubDelegation(
+                  callerScopes,
+                  existing.scopes,
+                  existing.privileges,
+                  byId,
+                );
                 if (!canModifyExisting) {
-                  throw new WorkspaceError("forbidden", "You cannot modify an admin scope that extends outside your own department scope or privileges.");
+                  throw new WorkspaceError(
+                    "forbidden",
+                    "You cannot modify an admin scope that extends outside your own department scope or privileges.",
+                  );
                 }
               }
               noteAudit(context, { adminScope: matched });
@@ -687,16 +751,21 @@ export function createAdminScopes(options: {
             updatedAt: now,
             version,
           });
-          await events?.publish(context, departmentEvents.adminScopeChanged.type, {
-            action: existing ? "updated" : "assigned",
-            scopeId: id,
-            principalKind: input.principalKind,
-            principalId: input.principalId,
-            role: roleName,
-            scopes: targets,
-            privileges,
-            version,
-          }, { subject: id });
+          await events?.publish(
+            context,
+            departmentEvents.adminScopeChanged.type,
+            {
+              action: existing ? "updated" : "assigned",
+              scopeId: id,
+              principalKind: input.principalKind,
+              principalId: input.principalId,
+              role: roleName,
+              scopes: targets,
+              privileges,
+              version,
+            },
+            { subject: id },
+          );
           const saved = (await store.adminScope(context.workspace, id))!;
           adminPrivileges?.invalidate(context.workspace);
           return saved;
@@ -717,7 +786,10 @@ export function createAdminScopes(options: {
             if (existing.principalKind === "user") {
               const existingMember = await store.member(context.workspace, existing.principalId);
               if (existingMember && administers(existingMember.role)) {
-                throw new WorkspaceError("forbidden", "Department administrators cannot revoke admin scopes belonging to organization administrators.");
+                throw new WorkspaceError(
+                  "forbidden",
+                  "Department administrators cannot revoke admin scopes belonging to organization administrators.",
+                );
               }
             }
             if (txPrivs) {
@@ -734,7 +806,10 @@ export function createAdminScopes(options: {
               const byId = new Map(allDepts.map((d) => [d.id, d]));
               const matched = authorizeSubDelegation(callerScopes, existing.scopes, existing.privileges, byId);
               if (!matched) {
-                throw new WorkspaceError("forbidden", "You may only revoke admin scopes whose departments and privileges fall within your own scope.");
+                throw new WorkspaceError(
+                  "forbidden",
+                  "You may only revoke admin scopes whose departments and privileges fall within your own scope.",
+                );
               }
               noteAudit(context, { adminScope: matched });
             }
@@ -742,16 +817,21 @@ export function createAdminScopes(options: {
 
           await store.removeAdminScope(context.workspace, id);
           await store.deleteAdminRoleAssignment(context.workspace, id);
-          await events?.publish(context, departmentEvents.adminScopeChanged.type, {
-            action: "revoked",
-            scopeId: existing.id,
-            principalKind: existing.principalKind,
-            principalId: existing.principalId,
-            role: existing.role,
-            scopes: existing.scopes,
-            privileges: existing.privileges,
-            version: existing.version + 1,
-          }, { subject: existing.id });
+          await events?.publish(
+            context,
+            departmentEvents.adminScopeChanged.type,
+            {
+              action: "revoked",
+              scopeId: existing.id,
+              principalKind: existing.principalKind,
+              principalId: existing.principalId,
+              role: existing.role,
+              scopes: existing.scopes,
+              privileges: existing.privileges,
+              version: existing.version + 1,
+            },
+            { subject: existing.id },
+          );
           adminPrivileges?.invalidate(context.workspace);
           return { revoked: id };
         });

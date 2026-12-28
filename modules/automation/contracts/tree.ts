@@ -1,7 +1,7 @@
 import { organizationGoalAddressed } from "@open-workspace/core/mention";
-import { evaluate, isExpression, expressionBody, parse, pathOf, type Node, type Reference } from "./expression.ts";
 import { declaredOutput } from "./ai.ts";
 import { announcementReviewStep } from "./durable.ts";
+import { evaluate, isExpression, expressionBody, parse, pathOf, type Node, type Reference } from "./expression.ts";
 import { startsOnIncomingWebhook } from "./incoming-webhooks.ts";
 import type { FlowDocument, FlowTask, FlowTasks } from "./index.ts";
 
@@ -27,21 +27,36 @@ import type { FlowDocument, FlowTask, FlowTasks } from "./index.ts";
 export const escapePointer = (part: string | number) => String(part).replace(/~/g, "~0").replace(/\//g, "~1");
 export const unescapePointer = (part: string) => part.replace(/~1/g, "/").replace(/~0/g, "~");
 /** The pointer of the task at `index` of the sequence at `sequence`, named `name`. */
-export const taskPointer = (sequence: string, index: number, name: string) => `${sequence}/${index}/${escapePointer(name)}`;
+export const taskPointer = (sequence: string, index: number, name: string) =>
+  `${sequence}/${index}/${escapePointer(name)}`;
 
 export type FlowNode =
   | { kind: "call"; name: string; pointer: string; task: FlowTask & { call: string }; function: string }
   | { kind: "set" | "raise"; name: string; pointer: string; task: FlowTask }
   | { kind: "branch"; name: string; pointer: string; task: FlowTask; condition: string; paths: FlowPath[] }
-  | { kind: "loop"; name: string; pointer: string; task: FlowTask & { for: { in: string; each?: string; at?: string } }; sequence: string; body: FlowNode[] }
+  | {
+      kind: "loop";
+      name: string;
+      pointer: string;
+      task: FlowTask & { for: { in: string; each?: string; at?: string } };
+      sequence: string;
+      body: FlowNode[];
+    }
   | { kind: "group"; name: string; pointer: string; task: FlowTask; sequence: string; body: FlowNode[] }
   | { kind: "wait"; name: string; pointer: string; task: FlowTask & { wait: unknown } }
   | { kind: "listen"; name: string; pointer: string; task: FlowTask; event?: string }
   | {
-    kind: "try"; name: string; pointer: string; task: FlowTask; sequence: string; body: FlowNode[];
-    /** The `catch`'s steps, and the variable the error is named by in them. */
-    handler: string; recovery: FlowNode[]; as: string;
-  }
+      kind: "try";
+      name: string;
+      pointer: string;
+      task: FlowTask;
+      sequence: string;
+      body: FlowNode[];
+      /** The `catch`'s steps, and the variable the error is named by in them. */
+      handler: string;
+      recovery: FlowNode[];
+      as: string;
+    }
   | { kind: "unknown"; name: string; pointer: string; task: FlowTask; what: string };
 
 export interface FlowPath {
@@ -70,7 +85,8 @@ const caseOf = (rule: Record<string, Case>): [string, Case] => {
 
 /** Which of the DSL's tasks a task is. */
 export function kindOf(task: FlowTask): string {
-  for (const kind of ["call", "switch", "for", "fork", "try", "wait", "listen", "emit", "run", "set", "raise", "do"]) if (kind in (task as object)) return kind;
+  for (const kind of ["call", "switch", "for", "fork", "try", "wait", "listen", "emit", "run", "set", "raise", "do"])
+    if (kind in (task as object)) return kind;
   return "unknown";
 }
 
@@ -85,15 +101,19 @@ function pathsOf(sequence: FlowTasks, pointer: string): Omit<FlowPath, "steps">[
     const [name, task] = entryOf(entry);
     const [caseName, rule] = caseOf(cases[index] as Record<string, Case>);
     const last = index === sequence.length - 2;
-    if (kindOf(task) !== "do" || rule?.then !== name || (last ? task.then !== undefined : task.then !== "exit")) return undefined;
+    if (kindOf(task) !== "do" || rule?.then !== name || (last ? task.then !== undefined : task.then !== "exit"))
+      return undefined;
     if (last && rule.when !== undefined) return undefined;
     const metadata = (task as { metadata?: { label?: unknown } }).metadata;
     const sequencePointer = `${pointer}/do/${index + 1}/${escapePointer(name)}/do`;
     // A draft from a program may have omitted a comparison. Let the author repair it in place.
     paths.push({
-      name, caseName, label: typeof metadata?.label === "string" ? metadata.label : name,
+      name,
+      caseName,
+      label: typeof metadata?.label === "string" ? metadata.label : name,
       ...(!last ? { when: rule.when ?? unfinishedCondition } : {}),
-      pointer: taskPointer(`${pointer}/do`, index + 1, name), sequence: sequencePointer,
+      pointer: taskPointer(`${pointer}/do`, index + 1, name),
+      sequence: sequencePointer,
     });
   }
   return paths;
@@ -105,11 +125,25 @@ export function readSequence(tasks: FlowTasks, sequence: string): FlowNode[] {
     const [name, task] = entryOf(entry);
     const pointer = taskPointer(sequence, index, name);
     const kind = kindOf(task);
-    if (kind === "call") return { kind, name, pointer, task: task as FlowTask & { call: string }, function: (task as { call: string }).call };
+    if (kind === "call")
+      return {
+        kind,
+        name,
+        pointer,
+        task: task as FlowTask & { call: string },
+        function: (task as { call: string }).call,
+      };
     if (kind === "set" || kind === "raise") return { kind, name, pointer, task };
     if (kind === "for") {
       const body = (task as { do: FlowTasks }).do ?? [];
-      return { kind: "loop", name, pointer, task: task as FlowTask & { for: { in: string } }, sequence: `${pointer}/do`, body: readSequence(body, `${pointer}/do`) };
+      return {
+        kind: "loop",
+        name,
+        pointer,
+        task: task as FlowTask & { for: { in: string } },
+        sequence: `${pointer}/do`,
+        body: readSequence(body, `${pointer}/do`),
+      };
     }
     if (kind === "wait") return { kind, name, pointer, task: task as FlowTask & { wait: unknown } };
     if (kind === "listen") {
@@ -119,8 +153,15 @@ export function readSequence(tasks: FlowTasks, sequence: string): FlowNode[] {
     if (kind === "try") {
       const spec = task as { try?: FlowTasks; catch?: { as?: string; do?: FlowTasks } };
       return {
-        kind, name, pointer, task, sequence: `${pointer}/try`, body: readSequence(Array.isArray(spec.try) ? spec.try : [], `${pointer}/try`),
-        handler: `${pointer}/catch/do`, recovery: readSequence(Array.isArray(spec.catch?.do) ? spec.catch.do : [], `${pointer}/catch/do`), as: spec.catch?.as ?? "error",
+        kind,
+        name,
+        pointer,
+        task,
+        sequence: `${pointer}/try`,
+        body: readSequence(Array.isArray(spec.try) ? spec.try : [], `${pointer}/try`),
+        handler: `${pointer}/catch/do`,
+        recovery: readSequence(Array.isArray(spec.catch?.do) ? spec.catch.do : [], `${pointer}/catch/do`),
+        as: spec.catch?.as ?? "error",
       };
     }
     if (kind === "do") {
@@ -129,11 +170,28 @@ export function readSequence(tasks: FlowTasks, sequence: string): FlowNode[] {
       if (paths) {
         const [switchName] = entryOf(body[0]);
         return {
-          kind: "branch", name, pointer, task, condition: switchName,
-          paths: paths.map((path, index) => ({ ...path, steps: readSequence(((body[index + 1] as Record<string, { do: FlowTasks }>)[path.name].do) ?? [], path.sequence) })),
+          kind: "branch",
+          name,
+          pointer,
+          task,
+          condition: switchName,
+          paths: paths.map((path, index) => ({
+            ...path,
+            steps: readSequence(
+              (body[index + 1] as Record<string, { do: FlowTasks }>)[path.name].do ?? [],
+              path.sequence,
+            ),
+          })),
         };
       }
-      return { kind: "group", name, pointer, task, sequence: `${pointer}/do`, body: readSequence(body, `${pointer}/do`) };
+      return {
+        kind: "group",
+        name,
+        pointer,
+        task,
+        sequence: `${pointer}/do`,
+        body: readSequence(body, `${pointer}/do`),
+      };
     }
     return { kind: "unknown", name, pointer, task, what: kind };
   });
@@ -146,15 +204,21 @@ export function* walk(nodes: FlowNode[]): Generator<FlowNode> {
   for (const node of nodes) {
     yield node;
     if (node.kind === "loop" || node.kind === "group") yield* walk(node.body);
-    if (node.kind === "try") { yield* walk(node.body); yield* walk(node.recovery); }
+    if (node.kind === "try") {
+      yield* walk(node.body);
+      yield* walk(node.recovery);
+    }
     if (node.kind === "branch") for (const path of node.paths) yield* walk(path.steps);
   }
 }
 
 /** Saved organization templates and existing announcement steps run under an appointed service account. */
 export function requiresOrganizationReview(document: FlowDocument) {
-  return document.document.metadata?.meetingReportDelivery === true || [...walk(readFlow(document))].some(
-    node => node.kind === "call" && node.function.split(":")[0] === announcementReviewStep,
+  return (
+    document.document.metadata?.meetingReportDelivery === true ||
+    [...walk(readFlow(document))].some(
+      (node) => node.kind === "call" && node.function.split(":")[0] === announcementReviewStep,
+    )
   );
 }
 
@@ -180,7 +244,10 @@ export function namesOf(document: FlowDocument): Set<string> {
 
 /** A name from `base` that no task has yet: `addRow`, then `addRow2`. */
 export function uniqueName(document: FlowDocument, base: string, taken: Set<string> = namesOf(document)) {
-  const clean = (base.replace(/[^A-Za-z0-9]+(.)?/g, (_match, next: string | undefined) => next ? next.toUpperCase() : "").replace(/^[^A-Za-z]+/, "") || "step");
+  const clean =
+    base
+      .replace(/[^A-Za-z0-9]+(.)?/g, (_match, next: string | undefined) => (next ? next.toUpperCase() : ""))
+      .replace(/^[^A-Za-z]+/, "") || "step";
   const start = clean[0].toLowerCase() + clean.slice(1);
   let name = start;
   for (let count = 2; taken.has(name); count++) name = `${start}${count}`;
@@ -200,15 +267,22 @@ function sequenceAt(document: FlowDocument, sequence: string): FlowTasks {
 }
 
 /** The task a pointer names, and where it is. */
-export function taskAt(document: FlowDocument, pointer: string): { sequence: string; index: number; name: string; task: FlowTask } | undefined {
+export function taskAt(
+  document: FlowDocument,
+  pointer: string,
+): { sequence: string; index: number; name: string; task: FlowTask } | undefined {
   const match = /^(.*)\/(\d+)\/([^/]+)$/.exec(pointer);
   if (!match) return undefined;
   const [, sequence, index, escaped] = match;
   try {
     const entry = sequenceAt(document, sequence)[Number(index)];
     const name = unescapePointer(escaped);
-    return entry && Object.hasOwn(entry, name) ? { sequence, index: Number(index), name, task: entry[name] } : undefined;
-  } catch { return undefined; }
+    return entry && Object.hasOwn(entry, name)
+      ? { sequence, index: Number(index), name, task: entry[name] }
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 const copy = <T>(value: T): T => structuredClone(value);
@@ -223,7 +297,13 @@ function blockOf(document: FlowDocument, sequence: string) {
 }
 
 /** Adds a task at a + point: `index` in the sequence `sequence`. Answers the new document and the task's pointer. */
-export function insertTask(document: FlowDocument, sequence: string, index: number, name: string, task: FlowTask): { document: FlowDocument; pointer: string } {
+export function insertTask(
+  document: FlowDocument,
+  sequence: string,
+  index: number,
+  name: string,
+  task: FlowTask,
+): { document: FlowDocument; pointer: string } {
   const next = copy(document);
   const tasks = sequenceAt(next, sequence);
   const at = Math.max(0, Math.min(index, tasks.length));
@@ -241,7 +321,12 @@ export function removeTask(document: FlowDocument, pointer: string): FlowDocumen
 }
 
 /** Moves a task to a + point elsewhere: into another sequence or another place in its own. */
-export function moveTask(document: FlowDocument, pointer: string, sequence: string, index: number): { document: FlowDocument; pointer: string } {
+export function moveTask(
+  document: FlowDocument,
+  pointer: string,
+  sequence: string,
+  index: number,
+): { document: FlowDocument; pointer: string } {
   const found = taskAt(document, pointer);
   if (!found) return { document, pointer };
   // A task cannot go inside itself.
@@ -265,8 +350,10 @@ function pointerOf(document: FlowDocument, wanted: Record<string, FlowTask>): st
       const [name, task] = entryOf(entry);
       const pointer = taskPointer(sequence, index, name);
       if (entry === wanted) return pointer;
-      const inner = visit((task as { do?: FlowTasks }).do, `${pointer}/do`)
-        ?? visit((task as { try?: FlowTasks }).try, `${pointer}/try`) ?? visit((task as { catch?: { do?: FlowTasks } }).catch?.do, `${pointer}/catch/do`);
+      const inner =
+        visit((task as { do?: FlowTasks }).do, `${pointer}/do`) ??
+        visit((task as { try?: FlowTasks }).try, `${pointer}/try`) ??
+        visit((task as { catch?: { do?: FlowTasks } }).catch?.do, `${pointer}/catch/do`);
       if (inner) return inner;
     }
     return undefined;
@@ -290,7 +377,11 @@ export const exportAs = (name: string) => ({ as: `\${ $context + { ${name}: . } 
 export const unfinishedCondition = "${ () }";
 
 /** A Check if block with two paths: one taken when `when` holds, the other otherwise. */
-export function checkIfTask(document: FlowDocument, labels: { yes: string; no: string }, when = unfinishedCondition): { name: string; task: FlowTask } {
+export function checkIfTask(
+  document: FlowDocument,
+  labels: { yes: string; no: string },
+  when = unfinishedCondition,
+): { name: string; task: FlowTask } {
   const taken = namesOf(document);
   const name = uniqueName(document, "checkIf", taken);
   taken.add(name);
@@ -312,7 +403,12 @@ export function checkIfTask(document: FlowDocument, labels: { yes: string; no: s
 }
 
 /** Adds a path to a Check if, before the one taken otherwise. */
-export function addPath(document: FlowDocument, blockPointer: string, label: string, when = unfinishedCondition): FlowDocument {
+export function addPath(
+  document: FlowDocument,
+  blockPointer: string,
+  label: string,
+  when = unfinishedCondition,
+): FlowDocument {
   const block = taskAt(document, blockPointer);
   if (!block) return document;
   const name = uniqueName(document, `${block.name}Path`);
@@ -351,7 +447,12 @@ export function removePath(document: FlowDocument, blockPointer: string, path: s
 }
 
 /** Sets the condition of a path. */
-export function setPathCondition(document: FlowDocument, blockPointer: string, path: string, when: string): FlowDocument {
+export function setPathCondition(
+  document: FlowDocument,
+  blockPointer: string,
+  path: string,
+  when: string,
+): FlowDocument {
   const block = taskAt(document, blockPointer);
   if (!block) return document;
   const next = copy(document);
@@ -371,17 +472,32 @@ export function loopTask(document: FlowDocument, over = "${ [] }"): { name: stri
   return { name, task: { for: { each: "item", in: over, at: "index" }, do: [] } };
 }
 
-export interface ListFilter { list: string; when: string }
-const filterExpression = ({ list, when }: ListFilter) => `\${ (${expressionBody(list)}) | map(select(${expressionBody(when)})) }`;
+export interface ListFilter {
+  list: string;
+  when: string;
+}
+const filterExpression = ({ list, when }: ListFilter) =>
+  `\${ (${expressionBody(list)}) | map(select(${expressionBody(when)})) }`;
 
 /** The saved operation is an ordinary set with map/select. Metadata only lets the editor reopen its controls. */
 export function withListFilter(task: FlowTask, { list, when }: ListFilter): FlowTask {
-  return { ...task, set: { items: filterExpression({ list, when }) }, metadata: { ...task.metadata, listFilter: { list, when } } };
+  return {
+    ...task,
+    set: { items: filterExpression({ list, when }) },
+    metadata: { ...task.metadata, listFilter: { list, when } },
+  };
 }
 
 export function listFilterOf(task: FlowTask): ListFilter | undefined {
   const filter = task.metadata?.listFilter as Partial<ListFilter> | undefined;
-  if (!filter || !isExpression(filter.list) || !isExpression(filter.when) || !("set" in task) || Object.keys(task.set).length !== 1) return undefined;
+  if (
+    !filter ||
+    !isExpression(filter.list) ||
+    !isExpression(filter.when) ||
+    !("set" in task) ||
+    Object.keys(task.set).length !== 1
+  )
+    return undefined;
   const { list, when } = filter;
   return task.set.items === filterExpression({ list, when }) ? { list, when } : undefined;
 }
@@ -411,7 +527,9 @@ export function tryTask(document: FlowDocument): { name: string; task: FlowTask 
 export const errorVariables = (as: string, label: string): Variable[] => [
   { reference: { variable: as, path: [] }, label, schema: { type: "object" } },
   ...(["title", "code", "type", "status", "detail"] as const).map((field): Variable => ({
-    reference: { variable: as, path: [field] }, label: `${label} › ${field}`, schema: { type: field === "status" ? "integer" : "string" },
+    reference: { variable: as, path: [field] },
+    label: `${label} › ${field}`,
+    schema: { type: field === "status" ? "integer" : "string" },
   })),
 ];
 
@@ -422,7 +540,12 @@ export const isPath = (document: FlowDocument, sequence: string) => Boolean(bloc
 // Variables: what each step may read, by where it is (FLW-012, FLW-020).
 
 /** What the checks and the step panel know about a function: its output's schema and its input's. */
-export interface FunctionShape { name: string; input: Record<string, unknown>; output: Record<string, unknown>; title?: string }
+export interface FunctionShape {
+  name: string;
+  input: Record<string, unknown>;
+  output: Record<string, unknown>;
+  title?: string;
+}
 
 export interface Variable {
   /** The path to read it, as a chip writes it. */
@@ -437,33 +560,67 @@ export function starterVariables(document: FlowDocument, eventData?: Record<stri
   const found: Variable[] = [];
   const type = document.schedule && "on" in document.schedule ? document.schedule.on?.one?.with?.type : undefined;
   if (type === organizationGoalAddressed) {
-    return [{ reference: { variable: "workflow", path: ["input", "goal"] }, label: "Starter › goal", schema: { type: "string" } }];
+    return [
+      {
+        reference: { variable: "workflow", path: ["input", "goal"] },
+        label: "Starter › goal",
+        schema: { type: "string" },
+      },
+    ];
   }
   if (type) {
     const data = eventData ?? { type: "object" };
     found.push({ reference: { variable: "workflow", path: ["input", 0, "data"] }, label: "Starter", schema: data });
     for (const [field, schema] of Object.entries((data.properties ?? {}) as Record<string, Record<string, unknown>>)) {
-      found.push({ reference: { variable: "workflow", path: ["input", 0, "data", field] }, label: `Starter › ${field}`, schema });
+      found.push({
+        reference: { variable: "workflow", path: ["input", 0, "data", field] },
+        label: `Starter › ${field}`,
+        schema,
+      });
     }
-    found.push({ reference: { variable: "workflow", path: ["input", 0, "actorid"] }, label: "Starter › actor", schema: { type: "string" } });
-    found.push({ reference: { variable: "workflow", path: ["input", 0, "subject"] }, label: "Starter › subject", schema: { type: "string" } });
+    found.push({
+      reference: { variable: "workflow", path: ["input", 0, "actorid"] },
+      label: "Starter › actor",
+      schema: { type: "string" },
+    });
+    found.push({
+      reference: { variable: "workflow", path: ["input", 0, "subject"] },
+      label: "Starter › subject",
+      schema: { type: "string" },
+    });
     return found;
   }
-  if (document.schedule && ("cron" in document.schedule || "every" in document.schedule || "after" in document.schedule)) {
+  if (
+    document.schedule &&
+    ("cron" in document.schedule || "every" in document.schedule || "after" in document.schedule)
+  ) {
     for (const day of ["yesterday", "today", "tomorrow"]) {
       for (const edge of ["start", "end"]) {
-        found.push({ reference: { variable: "workflow", path: ["input", "schedule", day, edge] },
-          label: `Starter › schedule › ${day} › ${edge}`, schema: { type: "string", format: "date-time" } });
+        found.push({
+          reference: { variable: "workflow", path: ["input", "schedule", day, edge] },
+          label: `Starter › schedule › ${day} › ${edge}`,
+          schema: { type: "string", format: "date-time" },
+        });
       }
     }
   }
   const schema = (document as { input?: { schema?: { document?: Record<string, unknown> } } }).input?.schema?.document;
   if (startsOnIncomingWebhook(document)) {
-    found.push({ reference: { variable: "workflow", path: ["input"] }, label: "Starter", schema: schema ?? { type: "object" } });
+    found.push({
+      reference: { variable: "workflow", path: ["input"] },
+      label: "Starter",
+      schema: schema ?? { type: "object" },
+    });
     const visitPayload = (current: Record<string, unknown> | undefined, path: string[], depth: number) => {
       if (!current || depth > 2) return;
-      for (const [field, value] of Object.entries((current.properties ?? {}) as Record<string, Record<string, unknown>>)) {
-        found.push({ reference: { variable: "workflow", path: ["input", ...path, field] }, label: ["Starter", ...path, field].join(" › "), schema: value });
+      for (const [field, value] of Object.entries(
+        (current.properties ?? {}) as Record<string, Record<string, unknown>>,
+      )) {
+        found.push({
+          reference: { variable: "workflow", path: ["input", ...path, field] },
+          label: ["Starter", ...path, field].join(" › "),
+          schema: value,
+        });
         visitPayload(value, [...path, field], depth + 1);
       }
     };
@@ -471,7 +628,11 @@ export function starterVariables(document: FlowDocument, eventData?: Record<stri
     return found;
   }
   for (const [field, value] of Object.entries((schema?.properties ?? {}) as Record<string, Record<string, unknown>>)) {
-    found.push({ reference: { variable: "workflow", path: ["input", field] }, label: `Starter › ${field}`, schema: value });
+    found.push({
+      reference: { variable: "workflow", path: ["input", field] },
+      label: `Starter › ${field}`,
+      schema: value,
+    });
   }
   return found;
 }
@@ -480,7 +641,10 @@ export function starterVariables(document: FlowDocument, eventData?: Record<stri
  * What a call gives, by its function's output schema, or for an AI step whose output is declared in the step itself,
  * by that declaration: an Extract's fields, a Classify's categories, the records of an Ask's list (FLW-013, FLW-016).
  */
-export function outputSchemaOf(task: { call: string; with?: Record<string, unknown> }, output: Record<string, unknown>): Record<string, unknown> {
+export function outputSchemaOf(
+  task: { call: string; with?: Record<string, unknown> },
+  output: Record<string, unknown>,
+): Record<string, unknown> {
   return declaredOutput(task.call.split(":")[0], task.with ?? {}, output);
 }
 
@@ -489,8 +653,14 @@ function outputVariables(name: string, title: string, schema: Record<string, unk
   const found: Variable[] = [{ reference: { variable: "context", path: [name] }, label: title, schema }];
   const visit = (current: Record<string, unknown>, path: string[], depth: number) => {
     if (depth > 2) return;
-    for (const [field, value] of Object.entries((current.properties ?? {}) as Record<string, Record<string, unknown>>)) {
-      found.push({ reference: { variable: "context", path: [name, ...path, field] }, label: [title, ...path, field].join(" › "), schema: value });
+    for (const [field, value] of Object.entries(
+      (current.properties ?? {}) as Record<string, Record<string, unknown>>,
+    )) {
+      found.push({
+        reference: { variable: "context", path: [name, ...path, field] },
+        label: [title, ...path, field].join(" › "),
+        schema: value,
+      });
       visit(value, [...path, field], depth + 1);
     }
   };
@@ -499,14 +669,22 @@ function outputVariables(name: string, title: string, schema: Record<string, unk
 }
 
 /** The pointer of the sequence a + point is in, and the index of the point. */
-export interface Slot { sequence: string; index: number }
+export interface Slot {
+  sequence: string;
+  index: number;
+}
 
 /**
  * The variables a step at a slot may read: the starter's, each earlier step's on every path to it, and a loop's item
  * inside the loop. A step inside a path of a Check if or a loop is not on every path to what comes after, so what it
  * gives stays inside.
  */
-export function variablesAt(document: FlowDocument, slot: Slot, functions: (name: string) => FunctionShape | undefined, eventData?: Record<string, unknown>): Variable[] {
+export function variablesAt(
+  document: FlowDocument,
+  slot: Slot,
+  functions: (name: string) => FunctionShape | undefined,
+  eventData?: Record<string, unknown>,
+): Variable[] {
   const found = [...starterVariables(document, eventData)];
   const visit = (nodes: FlowNode[], sequence: string): boolean => {
     for (const [index, node] of nodes.entries()) {
@@ -520,11 +698,16 @@ export function variablesAt(document: FlowDocument, slot: Slot, functions: (name
         const each = node.task.for.each ?? "item";
         const at = node.task.for.at ?? "index";
         const listSchema = schemaOfValue(node.task.for.in, found);
-        const itemSchema = ((listSchema?.items ?? {}) as Record<string, unknown>);
+        const itemSchema = (listSchema?.items ?? {}) as Record<string, unknown>;
         const loopVariables: Variable[] = [
           { reference: { variable: each, path: [] }, label: `${node.name} › ${each}`, schema: itemSchema },
-          ...Object.entries((itemSchema.properties ?? {}) as Record<string, Record<string, unknown>>).map(([field, schema]): Variable =>
-            ({ reference: { variable: each, path: [field] }, label: `${node.name} › ${each} › ${field}`, schema })),
+          ...Object.entries((itemSchema.properties ?? {}) as Record<string, Record<string, unknown>>).map(
+            ([field, schema]): Variable => ({
+              reference: { variable: each, path: [field] },
+              label: `${node.name} › ${each} › ${field}`,
+              schema,
+            }),
+          ),
           { reference: { variable: at, path: [] }, label: `${node.name} › ${at}`, schema: { type: "integer" } },
         ];
         if (inside(node.body, node.sequence, loopVariables)) return true;
@@ -534,16 +717,29 @@ export function variablesAt(document: FlowDocument, slot: Slot, functions: (name
         if (inside(node.body, node.sequence)) return true;
         if (inside(node.recovery, node.handler, errorVariables(node.as, node.name))) return true;
       } else if (node.kind === "listen" && node.task.export) {
-        found.push({ reference: { variable: "context", path: [node.name] }, label: node.name, schema: { type: "array", items: { type: "object", properties: { data: { type: "object" }, subject: { type: "string" }, type: { type: "string" } } } } });
+        found.push({
+          reference: { variable: "context", path: [node.name] },
+          label: node.name,
+          schema: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { data: { type: "object" }, subject: { type: "string" }, type: { type: "string" } },
+            },
+          },
+        });
       } else if (node.kind === "branch") {
         for (const path of node.paths) if (inside(path.steps, path.sequence)) return true;
       } else if (node.kind === "call" && node.task.export) {
         const shape = functions(node.function);
-        if (shape) found.push(...outputVariables(node.name, shape.title ?? node.name, outputSchemaOf(node.task, shape.output)));
+        if (shape)
+          found.push(...outputVariables(node.name, shape.title ?? node.name, outputSchemaOf(node.task, shape.output)));
         else found.push({ reference: { variable: "context", path: [node.name] }, label: node.name, schema: {} });
       } else if (node.kind === "set") {
         const filter = listFilterOf(node.task);
-        const schema = filter ? { type: "object", properties: { items: schemaOfValue(filter.list, found) ?? { type: "array" } } } : { type: "object" };
+        const schema = filter
+          ? { type: "object", properties: { items: schemaOfValue(filter.list, found) ?? { type: "array" } } }
+          : { type: "object" };
         found.push(...outputVariables(node.name, node.name, schema));
       }
     }
@@ -559,13 +755,20 @@ export function slotOf(pointer: string): Slot {
   return match ? { sequence: match[1], index: Number(match[2]) } : { sequence: "/do", index: 0 };
 }
 
-const samePath = (left: Reference, right: Reference) => left.variable === right.variable && left.path.length === right.path.length && left.path.every((part, index) => part === right.path[index]);
+const samePath = (left: Reference, right: Reference) =>
+  left.variable === right.variable &&
+  left.path.length === right.path.length &&
+  left.path.every((part, index) => part === right.path[index]);
 
 /** The schema a value has when it is one chip, from the variables that may be read where it is. */
 export function schemaOfValue(value: unknown, variables: Variable[]): Record<string, unknown> | undefined {
   if (!isExpression(value)) return undefined;
   let node: Node;
-  try { node = parse(expressionBody(value)); } catch { return undefined; }
+  try {
+    node = parse(expressionBody(value));
+  } catch {
+    return undefined;
+  }
   const reference = pathOf(node);
   return reference && variables.find((variable) => samePath(variable.reference, reference))?.schema;
 }
@@ -574,11 +777,15 @@ export function schemaOfValue(value: unknown, variables: Variable[]): Record<str
 export function isAvailable(reference: Reference, variables: Variable[]) {
   if (["runtime", "task", "input", "output"].includes(reference.variable)) return true;
   if (reference.variable === "workflow" && reference.path[0] !== "input") return true;
-  return variables.some((variable) => variable.reference.variable === reference.variable
-    && variable.reference.path.length <= reference.path.length
-    && variable.reference.path.every((part, index) => part === reference.path[index])
-    && (variable.reference.variable !== "context" || variable.reference.path.length >= 1));
+  return variables.some(
+    (variable) =>
+      variable.reference.variable === reference.variable &&
+      variable.reference.path.length <= reference.path.length &&
+      variable.reference.path.every((part, index) => part === reference.path[index]) &&
+      (variable.reference.variable !== "context" || variable.reference.path.length >= 1),
+  );
 }
 
 /** Evaluates a condition on sample values, for a test of the editor's own forms. */
-export const holds = (condition: string, variables: Record<string, unknown>) => Boolean(evaluate(parse(expressionBody(condition)), { input: null, variables }));
+export const holds = (condition: string, variables: Record<string, unknown>) =>
+  Boolean(evaluate(parse(expressionBody(condition)), { input: null, variables }));

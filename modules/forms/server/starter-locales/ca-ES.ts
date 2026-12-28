@@ -19,5 +19,5 @@ export default {
   fieldAccess: "Tria una taula intel·ligent que puguis editar.",
   fieldChanged: "Un camp enllaçat ha canviat. L’editor del formulari l’ha de tornar a seleccionar.",
   invalidBinding: "Tria cada camp només un cop a la mateixa taula. Comprova els tipus i les opcions.",
-  options: ["Opció 1","Opció 2"],
+  options: ["Opció 1", "Opció 2"],
 };

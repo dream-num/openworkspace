@@ -35,8 +35,16 @@ export function Popover({
   children,
 }: PopoverProps) {
   return (
-    <BasePopover.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
-      <BasePopover.Trigger {...triggerProps} className={`ow-ui-popover-trigger ${triggerClassName}`.trim()} aria-label={triggerLabel}>
+    <BasePopover.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
+    >
+      <BasePopover.Trigger
+        {...triggerProps}
+        className={`ow-ui-popover-trigger ${triggerClassName}`.trim()}
+        aria-label={triggerLabel}
+      >
         {trigger}
       </BasePopover.Trigger>
       <BasePopover.Portal container={ownerDocument?.body}>
@@ -46,7 +54,11 @@ export function Popover({
           side={side}
           align={align}
           sideOffset={sideOffset}
-          collisionBoundary={ownerDocument && typeof document !== "undefined" && ownerDocument !== document ? ownerDocument.documentElement : undefined}
+          collisionBoundary={
+            ownerDocument && typeof document !== "undefined" && ownerDocument !== document
+              ? ownerDocument.documentElement
+              : undefined
+          }
           collisionPadding={8}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
         >

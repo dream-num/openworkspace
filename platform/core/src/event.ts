@@ -2,7 +2,7 @@ import type { JsonSchema } from "./capability.ts";
 
 /** Physical retention of dispatched events, separate from the outside subscription replay window. */
 export const EVENT_STORAGE_DAYS = { default: 90, options: [30, 90, 180, 365] } as const;
-export type EventStorageDays = typeof EVENT_STORAGE_DAYS.options[number];
+export type EventStorageDays = (typeof EVENT_STORAGE_DAYS.options)[number];
 
 /*
  * Events: what a module tells the rest of the workspace has happened (architecture.md, section 16). A module
@@ -32,7 +32,14 @@ export interface EventDefinition {
   /** For private inboxes keyed by user id, narrow live candidates before the normal resource read check. */
   liveRecipient?: "subject";
   /** Personal secretaries may follow the named recipients. Read the subject through this product query with the employee's current permissions. */
-  attention?: { people: string[]; read: { capability: string; argument: string; /** Current recipient fields in the query result, when membership can change. */ people?: string[] } };
+  attention?: {
+    people: string[];
+    read: {
+      capability: string;
+      argument: string;
+      /** Current recipient fields in the query result, when membership can change. */ people?: string[];
+    };
+  };
   /**
    * The JSON Schema of the event's data. An event refers to what changed instead of carrying it: ids, a version,
    * the names of the fields that changed. Whoever needs the content reads it with their own permission.
@@ -41,7 +48,8 @@ export interface EventDefinition {
 }
 
 /** The form of an event's type: the same as a capability's id (plus spec-defined admin.featureSuites.updated, copilot.feedbackRequest.started/ended, calendar.externalAccount.synced, authorization.decisionRights.updated/deleted, automation.trace.spanRecorded, automation.externalRef.observed, automation.driver.handoverCompleted, and projects.policy.inForce, projects.agentDecision.*, and projects.outcome.stepRecorded/stepWithdrawn). */
-export const EVENT_TYPE = /^(?:admin\.featureSuites\.updated|copilot\.feedbackRequest\.(?:started|ended)|calendar\.externalAccount\.synced|authorization\.decisionRights\.(?:updated|deleted)|automation\.(?:trace\.spanRecorded|externalRef\.observed|driver\.handoverCompleted)|projects\.(?:policy\.inForce|agentDecision\.(?:proposed|decided|reopened)|outcome\.(?:stepRecorded|stepWithdrawn))|[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*){2,})$/;
+export const EVENT_TYPE =
+  /^(?:admin\.featureSuites\.updated|copilot\.feedbackRequest\.(?:started|ended)|calendar\.externalAccount\.synced|authorization\.decisionRights\.(?:updated|deleted)|automation\.(?:trace\.spanRecorded|externalRef\.observed|driver\.handoverCompleted)|projects\.(?:policy\.inForce|agentDecision\.(?:proposed|decided|reopened)|outcome\.(?:stepRecorded|stepWithdrawn))|[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*){2,})$/;
 
 /**
  * An event as it is published: the attributes of CloudEvents 1.0 and, as CloudEvents extensions (lower-case

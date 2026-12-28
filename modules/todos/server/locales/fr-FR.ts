@@ -21,5 +21,6 @@ export default {
   "todos.notify.reopened": "{actor} a rouvert « {title} »",
   "todos.notify.spaceProposed": "Confirmez la tâche : {title}",
   "todos.error.members": "Seuls les membres de cette organisation peuvent être ajoutés à une tâche.",
-  "todos.error.move": "Une tâche ne peut être déplacée qu’entre les listes de son propriétaire. Attribuez-la à quelqu’un pour la lui confier.",
+  "todos.error.move":
+    "Une tâche ne peut être déplacée qu’entre les listes de son propriétaire. Attribuez-la à quelqu’un pour la lui confier.",
 };

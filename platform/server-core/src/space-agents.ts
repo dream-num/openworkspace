@@ -28,7 +28,13 @@ import { token } from "./module.ts";
 
 /** Chat and Identity independently derive the same principal. No client id, secret or membership is issued. */
 export function spaceAgentId(workspace: string, conversation: string): string {
-  return "space-agent-" + createHash("sha256").update(JSON.stringify([workspace, conversation])).digest("hex").slice(0, 48);
+  return (
+    "space-agent-" +
+    createHash("sha256")
+      .update(JSON.stringify([workspace, conversation]))
+      .digest("hex")
+      .slice(0, 48)
+  );
 }
 
 /** Why Chat wakes the agent: a member's message mentions it, or managed mode's rules let it act by itself. */
@@ -39,7 +45,15 @@ export interface SpaceAgentWake {
   /** The appointment the run is under, read as in force just before. */
   delegation: AgentDelegation;
   /** What the space keeps for its agent. A source is named by type and id: the run reads it through the audience check, or not at all (AGH-010). */
-  space: { conversation: string; mode: SpaceAgentMode; duties: SpaceAgentDuty[]; sources: Pick<SpaceAgentSource, "type" | "id">[]; tone?: string; skill?: string; instructions?: string };
+  space: {
+    conversation: string;
+    mode: SpaceAgentMode;
+    duties: SpaceAgentDuty[];
+    sources: Pick<SpaceAgentSource, "type" | "id">[];
+    tone?: string;
+    skill?: string;
+    instructions?: string;
+  };
   reason: SpaceAgentWakeReason;
   /** The message that woke it, and the root of the thread its answer belongs in: the message itself when it is in the main timeline (CHAT-100). */
   message: string;
@@ -62,7 +76,12 @@ export interface SpaceAgentRuns {
    * runner's queue (decision 0016), and a failure is the runner's to record. Chat asks once per message: it wakes
    * nothing for a message the agent already answered in its thread.
    */
-  wake(context: ExecutionContext, wake: SpaceAgentWake, started: (run: string) => Promise<void>, signal?: AbortSignal): Promise<void>;
+  wake(
+    context: ExecutionContext,
+    wake: SpaceAgentWake,
+    started: (run: string) => Promise<void>,
+    signal?: AbortSignal,
+  ): Promise<void>;
   /**
    * Cancels what runs under an appointment: all of it when the appointment ended, the unprompted runs alone when
    * managed mode was turned off (AGH-004, AGH-202). The pipeline refuses the run's next call either way; this ends
@@ -72,4 +91,8 @@ export interface SpaceAgentRuns {
 }
 
 /** Looked up when used: the module that runs agents starts after Chat. */
-export const SPACE_AGENT_RUNS = token<SpaceAgentRuns>("workspace.space-agent-runs", "the run of the agent appointed to a Chat space", "on-use");
+export const SPACE_AGENT_RUNS = token<SpaceAgentRuns>(
+  "workspace.space-agent-runs",
+  "the run of the agent appointed to a Chat space",
+  "on-use",
+);

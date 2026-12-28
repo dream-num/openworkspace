@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { namesAgent, type AgentDelegation } from "@open-workspace/core/agent-delegation";
 import { CALL_RESOURCE, callOver } from "@open-workspace/core/call";
 import type { CallAnswerView, CallSourceCitation } from "@open-workspace/core/call-agent";
-import { meetAssistantModes, meetAssistantReplySchema, type MeetAssistantMode, type MeetAssistantReply } from "@open-workspace/core/call-management";
+import {
+  meetAssistantModes,
+  meetAssistantReplySchema,
+  type MeetAssistantMode,
+  type MeetAssistantReply,
+} from "@open-workspace/core/call-management";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
@@ -35,8 +40,15 @@ export interface MeetAssistantOptions {
   audiences(): Audiences | undefined;
   documents(): Documents | undefined;
   events?: Pick<Events, "publish">;
-  inForce(workspace: string, call: string): Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
-  delegatePublicAsk(context: ExecutionContext, input: { call: string; question: string; files?: string[] }, signal?: AbortSignal): Promise<{ answer: CallAnswerView }>;
+  inForce(
+    workspace: string,
+    call: string,
+  ): Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
+  delegatePublicAsk(
+    context: ExecutionContext,
+    input: { call: string; question: string; files?: string[] },
+    signal?: AbortSignal,
+  ): Promise<{ answer: CallAnswerView }>;
   now?: () => number;
 }
 
@@ -79,7 +91,13 @@ function scoreMatch(queryTokens: string[], text: string): number {
 export function createMeetAssistant(options: MeetAssistantOptions) {
   const { repository, calls, events, now = Date.now } = options;
 
-  async function gatherContext(context: ExecutionContext, callId: string, meeting: MeetingRecord | undefined, extraFiles: string[], isPublic: boolean): Promise<{
+  async function gatherContext(
+    context: ExecutionContext,
+    callId: string,
+    meeting: MeetingRecord | undefined,
+    extraFiles: string[],
+    isPublic: boolean,
+  ): Promise<{
     spoken: GroundedItem[];
     agendaDecisions: string[];
     agendaActions: string[];
@@ -87,7 +105,10 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
     files: GroundedItem[];
   }> {
     const [rawCaptions, rawMessages, agenda, openQs, qaQueue] = await Promise.all([
-      options.agents()?.callCaptions?.(context.workspace, callId, { limit: 60 }).catch(() => []) ?? [],
+      options
+        .agents()
+        ?.callCaptions?.(context.workspace, callId, { limit: 60 })
+        .catch(() => []) ?? [],
       repository.messages(context.workspace, callId, 60),
       repository.agendaByCall(context.workspace, callId),
       repository.openQuestions(context.workspace, callId, 40),
@@ -131,8 +152,22 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
     }
 
     const openQuestions: GroundedItem[] = [
-      ...openQs.map((q) => ({ id: `oq:${q.id}`, kind: "message" as const, title: `Open question · ${q.askedByName}`, text: q.question, at: q.at })),
-      ...qaQueue.filter((q) => q.state === "open").map((q) => ({ id: `qa:${q.id}`, kind: "message" as const, title: `Q&A · ${q.authorName ?? "Anonymous"}`, text: q.text, at: q.createdAt })),
+      ...openQs.map((q) => ({
+        id: `oq:${q.id}`,
+        kind: "message" as const,
+        title: `Open question · ${q.askedByName}`,
+        text: q.question,
+        at: q.at,
+      })),
+      ...qaQueue
+        .filter((q) => q.state === "open")
+        .map((q) => ({
+          id: `qa:${q.id}`,
+          kind: "message" as const,
+          title: `Q&A · ${q.authorName ?? "Anonymous"}`,
+          text: q.text,
+          at: q.createdAt,
+        })),
     ];
 
     // Check attached meeting files strictly against caller's read access (and AX2 call audience when public).
@@ -147,7 +182,11 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
         if (!allowed) continue;
         if (isPublic) {
           if (!audiences) continue;
-          const check = await readableNow(audiences, { workspace: context.workspace, type: CALL_RESOURCE, id: callId }, [{ workspace: context.workspace, type: FILE_RESOURCE_TYPE, id: fileId }]).catch(() => ({ all: false }));
+          const check = await readableNow(
+            audiences,
+            { workspace: context.workspace, type: CALL_RESOURCE, id: callId },
+            [{ workspace: context.workspace, type: FILE_RESOURCE_TYPE, id: fileId }],
+          ).catch(() => ({ all: false }));
           if (!check.all) continue;
         }
         const entry = await docs.find(caller, fileId).catch(() => undefined);
@@ -178,7 +217,11 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
     };
   }
 
-  async function assist(context: ExecutionContext, input: AssistantAskInput, signal?: AbortSignal): Promise<{ reply: MeetAssistantReply }> {
+  async function assist(
+    context: ExecutionContext,
+    input: AssistantAskInput,
+    signal?: AbortSignal,
+  ): Promise<{ reply: MeetAssistantReply }> {
     if (namesAgent(context)) {
       throw new WorkspaceError("forbidden", "Only human participants may use the in-call AI assistant.");
     }
@@ -189,25 +232,32 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
     }
 
     const call = await calls.get(context, input.call);
-    const participant = call && await calls.participant(context, input.call);
-    if (!call || !participant || (participant.admission !== "admitted" && !(callOver(call.state) && participant.joinedAt !== undefined))) {
+    const participant = call && (await calls.participant(context, input.call));
+    if (
+      !call ||
+      !participant ||
+      (participant.admission !== "admitted" && !(callOver(call.state) && participant.joinedAt !== undefined))
+    ) {
       throw new WorkspaceError("not_found", "There is no such call, or you are not in it.");
     }
 
-    const meeting = call.origin.type === MEETING_ORIGIN
-      ? await repository.meeting(context.workspace, call.origin.id)
-      : undefined;
+    const meeting =
+      call.origin.type === MEETING_ORIGIN ? await repository.meeting(context.workspace, call.origin.id) : undefined;
 
     // Public question when a hosting agent is active: delegate to MA6 meet.agent.ask for full AX2 + Sources integration!
     const isPrivate = input.private !== undefined ? Boolean(input.private) : mode !== "ask";
     if (mode === "ask" && !isPrivate && !callOver(call.state)) {
       const active = await options.inForce(context.workspace, input.call);
       if (active) {
-        const delegated = await options.delegatePublicAsk(context, {
-          call: input.call,
-          question: question!,
-          ...(input.files?.length ? { files: input.files } : {}),
-        }, signal);
+        const delegated = await options.delegatePublicAsk(
+          context,
+          {
+            call: input.call,
+            question: question!,
+            ...(input.files?.length ? { files: input.files } : {}),
+          },
+          signal,
+        );
         const reply: MeetAssistantReply = {
           id: delegated.answer.id,
           call: input.call,
@@ -219,7 +269,12 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
           citations: delegated.answer.citations,
           at: delegated.answer.at,
         };
-        await events?.publish(context, "meet.assistant.responded", { call: input.call, reply: reply.id, mode, visibility: reply.visibility }, { subject: input.call });
+        await events?.publish(
+          context,
+          "meet.assistant.responded",
+          { call: input.call, reply: reply.id, mode, visibility: reply.visibility },
+          { subject: input.call },
+        );
         return { reply };
       }
     }
@@ -242,7 +297,13 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
         citations = recent.map(toCitation);
       }
       if (gathered.agendaActions.length) parts.push(`Action items noted: ${gathered.agendaActions.join("; ")}.`);
-      if (gathered.openQuestions.length) parts.push(`Open questions: ${gathered.openQuestions.slice(-3).map((q) => q.text).join("; ")}.`);
+      if (gathered.openQuestions.length)
+        parts.push(
+          `Open questions: ${gathered.openQuestions
+            .slice(-3)
+            .map((q) => q.text)
+            .join("; ")}.`,
+        );
       if (!parts.length && gathered.files.length) {
         parts.push(`Attached meeting materials available to you: ${gathered.files.map((f) => f.title).join(", ")}.`);
         citations = gathered.files.slice(0, 4).map(toCitation);
@@ -255,7 +316,8 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
       }
     } else if (mode === "actions") {
       const actionLines = [...gathered.agendaActions];
-      const actionKeywords = /\b(action|todo|to-do|follow up|will send|will prepare|by friday|by monday|deadline|assign|owner)\b/i;
+      const actionKeywords =
+        /\b(action|todo|to-do|follow up|will send|will prepare|by friday|by monday|deadline|assign|owner)\b/i;
       const spokenActions = gathered.spoken.filter((item) => actionKeywords.test(item.text));
       for (const item of spokenActions.slice(-5)) {
         actionLines.push(`${item.title}: "${item.text}" (owner/due date to be confirmed)`);
@@ -268,14 +330,19 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
         answer = `Action items so far:\n- ${actionLines.join("\n- ")}`;
       }
     } else if (mode === "questions") {
-      const questionMessages = gathered.spoken.filter((item) => item.text.includes("?") || item.text.includes("\uFF1F"));
+      const questionMessages = gathered.spoken.filter(
+        (item) => item.text.includes("?") || item.text.includes("\uFF1F"),
+      );
       const combined = [...gathered.openQuestions, ...questionMessages.slice(-5)];
       if (!combined.length) {
         status = "unknown";
         answer = "No open questions have been raised in this meeting so far.";
       } else {
         citations = combined.slice(0, 6).map(toCitation);
-        answer = `Open questions in this meeting:\n- ${combined.slice(0, 6).map((q) => `${q.title}: ${q.text}`).join("\n- ")}`;
+        answer = `Open questions in this meeting:\n- ${combined
+          .slice(0, 6)
+          .map((q) => `${q.title}: ${q.text}`)
+          .join("\n- ")}`;
       }
     } else {
       // mode === "ask": grounded Q&A over live transcript, messages, open questions and caller-readable files.
@@ -287,7 +354,8 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
         .slice(0, 4);
       if (!ranked.length) {
         status = "unknown";
-        answer = "I did not find an answer to that in the meeting transcript, in-call messages, or meeting files you can access.";
+        answer =
+          "I did not find an answer to that in the meeting transcript, in-call messages, or meeting files you can access.";
       } else {
         citations = ranked.map((entry) => toCitation(entry.item));
         answer = `Based on the meeting so far: ${ranked.map((entry) => `${entry.item.title}: "${entry.item.text}"`).join(" • ")}`;
@@ -305,7 +373,12 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
       citations,
       at: now(),
     };
-    await events?.publish(context, "meet.assistant.responded", { call: input.call, reply: reply.id, mode, visibility }, { subject: input.call });
+    await events?.publish(
+      context,
+      "meet.assistant.responded",
+      { call: input.call, reply: reply.id, mode, visibility },
+      { subject: input.call },
+    );
     return { reply };
   }
 
@@ -322,17 +395,34 @@ export function createMeetAssistant(options: MeetAssistantOptions) {
       module: "meet",
       version: 1,
       acts: [{ act: "read", resource: "rtc.call", target: "call" }],
-      description: "Ask about a meeting in progress or request in-call AI assistance (summary, action items, open questions, or catch-up), grounded strictly in the live transcript, in-call messages, agenda and meeting files the caller is authorized to read.",
+      description:
+        "Ask about a meeting in progress or request in-call AI assistance (summary, action items, open questions, or catch-up), grounded strictly in the live transcript, in-call messages, agenda and meeting files the caller is authorized to read.",
       input: {
         type: "object",
         required: ["call"],
         additionalProperties: false,
         properties: {
           call: { type: "string", minLength: 1, maxLength: 64, description: "The active call id." },
-          mode: { enum: [...meetAssistantModes], description: "ask (default), summary, actions, questions, or catchup." },
-          question: { type: "string", minLength: 1, maxLength: 4000, description: "Question about the meeting in progress (required when mode is ask)." },
-          private: { type: "boolean", description: "Keep the answer private to you (default true for assistance modes, optional for ask)." },
-          files: { type: "array", maxItems: 20, items: { type: "string", minLength: 1, maxLength: 100 }, description: "Optional Drive file ids to consider (still checked against caller/audience access)." },
+          mode: {
+            enum: [...meetAssistantModes],
+            description: "ask (default), summary, actions, questions, or catchup.",
+          },
+          question: {
+            type: "string",
+            minLength: 1,
+            maxLength: 4000,
+            description: "Question about the meeting in progress (required when mode is ask).",
+          },
+          private: {
+            type: "boolean",
+            description: "Keep the answer private to you (default true for assistance modes, optional for ask).",
+          },
+          files: {
+            type: "array",
+            maxItems: 20,
+            items: { type: "string", minLength: 1, maxLength: 100 },
+            description: "Optional Drive file ids to consider (still checked against caller/audience access).",
+          },
         },
       },
       output: {

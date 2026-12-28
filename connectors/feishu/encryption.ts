@@ -2,7 +2,8 @@ import { isUtf8 } from "node:buffer";
 import { createDecipheriv, createHash } from "node:crypto";
 import type { PlatformCredentials, PlatformDelivery } from "@open-workspace/core/chat-platform";
 
-const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** A credential the installation has, or nothing while it was not entered. */
 export const entered = (credentials: PlatformCredentials, id: string): string | undefined => {
@@ -26,7 +27,11 @@ export function decrypted(encrypted: string, encryptKey: string): string | undef
   const data = Buffer.from(encrypted, "base64");
   if (data.length < 32 || data.length % 16 !== 0) return undefined;
   try {
-    const decipher = createDecipheriv("aes-256-cbc", createHash("sha256").update(encryptKey, "utf8").digest(), data.subarray(0, 16));
+    const decipher = createDecipheriv(
+      "aes-256-cbc",
+      createHash("sha256").update(encryptKey, "utf8").digest(),
+      data.subarray(0, 16),
+    );
     const plain = Buffer.concat([decipher.update(data.subarray(16)), decipher.final()]);
     return isUtf8(plain) ? plain.toString("utf8") : undefined;
   } catch {
@@ -47,7 +52,8 @@ export function plainBody(rawBody: string, encryptKey: string): string | undefin
 /** After verification. A signed body that carries no `encrypt` is already plain and is returned as it arrived. */
 export function openFeishu(delivery: PlatformDelivery, credentials: PlatformCredentials): PlatformDelivery | undefined {
   const encryptKey = entered(credentials, "encryptKey");
-  const envelope = encryptKey !== undefined && typeof delivery?.rawBody === "string" ? parsed(delivery.rawBody) : undefined;
+  const envelope =
+    encryptKey !== undefined && typeof delivery?.rawBody === "string" ? parsed(delivery.rawBody) : undefined;
   if (encryptKey === undefined || !envelope) return undefined;
   if (!("encrypt" in envelope)) return delivery;
   const rawBody = plainBody(delivery.rawBody, encryptKey);

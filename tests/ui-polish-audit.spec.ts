@@ -14,7 +14,8 @@ import { SERVER, startEmpty } from "./support/workspace";
  *   - zh-CN localization parity with zero raw message keys
  */
 
-const RAW_KEY_RE = /^(admin|drive|mail|calendar|chat|meet|contacts|organization|forms|approvals|flows|sites|copilot|notifications|models|identity|localization)\.[a-zA-Z0-9_.-]+$/;
+const RAW_KEY_RE =
+  /^(admin|drive|mail|calendar|chat|meet|contacts|organization|forms|approvals|flows|sites|copilot|notifications|models|identity|localization)\.[a-zA-Z0-9_.-]+$/;
 
 interface ErrorCollector {
   consoleErrors: string[];
@@ -79,34 +80,46 @@ async function assertNoOverflowOrRawKeys(page: Page, label: string) {
     return { scrollWidth, innerWidth, rawKeys };
   }, RAW_KEY_RE.source);
 
-  expect(result.scrollWidth, `${label}: horizontal overflow (${result.scrollWidth} > ${result.innerWidth})`).toBeLessThanOrEqual(result.innerWidth + 2);
+  expect(
+    result.scrollWidth,
+    `${label}: horizontal overflow (${result.scrollWidth} > ${result.innerWidth})`,
+  ).toBeLessThanOrEqual(result.innerWidth + 2);
   expect(result.rawKeys, `${label}: raw untranslated message keys rendered`).toEqual([]);
 }
 
 async function assertNoDarkModeWhiteSurfaces(page: Page, label: string) {
-  await expect.poll(async () => {
-    return page.evaluate(() => {
-      const bad: string[] = [];
-      const nodes = document.querySelectorAll<HTMLElement>("main *, .fm-shell *, .fm-home *, .ap-page *, .ad-main *, [role='dialog'] *, dialog *");
-      for (const el of nodes) {
-        if (el.closest(".univer-mount") || el.closest("details:not([open])")) continue;
-        if (typeof el.checkVisibility === "function" && !el.checkVisibility({ contentVisibilityAuto: true })) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.width < 120 || rect.height < 28) continue;
-        const style = getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden") continue;
-        const match = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)$/.exec(style.backgroundColor);
-        if (!match) continue;
-        const alpha = match[4] === undefined ? 1 : parseFloat(match[4]);
-        const lum = Number(match[1]) * 0.299 + Number(match[2]) * 0.587 + Number(match[3]) * 0.114;
-        if (alpha > 0.7 && lum > 225) {
-          const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
-          bad.push(`${el.tagName.toLowerCase()}${cls ? "." + cls : ""} (${style.backgroundColor})`);
-        }
-      }
-      return bad.slice(0, 6);
-    });
-  }, { message: `${label}: bright light-mode surfaces leaked in dark mode`, timeout: 2500 }).toEqual([]);
+  await expect
+    .poll(
+      async () => {
+        return page.evaluate(() => {
+          const bad: string[] = [];
+          const nodes = document.querySelectorAll<HTMLElement>(
+            "main *, .fm-shell *, .fm-home *, .ap-page *, .ad-main *, [role='dialog'] *, dialog *",
+          );
+          for (const el of nodes) {
+            if (el.closest(".univer-mount") || el.closest("details:not([open])")) continue;
+            if (typeof el.checkVisibility === "function" && !el.checkVisibility({ contentVisibilityAuto: true }))
+              continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width < 120 || rect.height < 28) continue;
+            const style = getComputedStyle(el);
+            if (style.display === "none" || style.visibility === "hidden") continue;
+            const match = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)$/.exec(style.backgroundColor);
+            if (!match) continue;
+            const alpha = match[4] === undefined ? 1 : parseFloat(match[4]);
+            const lum = Number(match[1]) * 0.299 + Number(match[2]) * 0.587 + Number(match[3]) * 0.114;
+            if (alpha > 0.7 && lum > 225) {
+              const cls =
+                typeof el.className === "string" ? el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+              bad.push(`${el.tagName.toLowerCase()}${cls ? "." + cls : ""} (${style.backgroundColor})`);
+            }
+          }
+          return bad.slice(0, 6);
+        });
+      },
+      { message: `${label}: bright light-mode surfaces leaked in dark mode`, timeout: 2500 },
+    )
+    .toEqual([]);
 }
 
 test.describe("UI polish, layout & interactive health audit", () => {
@@ -116,12 +129,20 @@ test.describe("UI polish, layout & interactive health audit", () => {
   test.afterEach(resetPreferences);
   test.afterEach(startEmpty);
 
-  test("end-user apps load cleanly with working interactive controls, aligned layouts, and dark mode", async ({ page }) => {
+  test("end-user apps load cleanly with working interactive controls, aligned layouts, and dark mode", async ({
+    page,
+  }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 1440, height: 900 });
     const errors = trackErrors(page);
     const stubConnRes = await page.request.post(`${SERVER}/workspace-api/capabilities/models.connection.create`, {
-      data: { preset: "self-hosted", name: "Audit E2E Stub", address: "http://127.0.0.1:1/v1", models: ["stub-chat"], private: true },
+      data: {
+        preset: "self-hosted",
+        name: "Audit E2E Stub",
+        address: "http://127.0.0.1:1/v1",
+        models: ["stub-chat"],
+        private: true,
+      },
     });
     expect(stubConnRes.ok(), await stubConnRes.text()).toBe(true);
     const stubConnId = ((await stubConnRes.json()) as { id: string }).id;
@@ -140,7 +161,9 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await expect(page.locator(".apps-card")).toBeVisible();
       await expect(page.locator(".apps-card .apps-group").first()).toBeVisible();
       // Drive uses the same unified soft-tile ProductIcon style as the other apps (both in launcher and top-left header).
-      await expect(page.locator(".apps-card").getByRole("link", { name: "Drive", exact: true }).locator(".product-icon > span")).toBeVisible();
+      await expect(
+        page.locator(".apps-card").getByRole("link", { name: "Drive", exact: true }).locator(".product-icon > span"),
+      ).toBeVisible();
       await expect(page.locator(".dr-logo .product-icon > span")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page.locator(".apps-card")).toBeHidden();
@@ -157,7 +180,9 @@ test.describe("UI polish, layout & interactive health audit", () => {
         window.addEventListener("scroll", onScroll, { passive: true });
         const observer = new MutationObserver(sample);
         observer.observe(document.body, { childList: true, subtree: true, attributes: true });
-        (window as unknown as { __owPopoverSample?: () => { maxScrollX: number; maxOverflow: number } }).__owPopoverSample = () => {
+        (
+          window as unknown as { __owPopoverSample?: () => { maxScrollX: number; maxOverflow: number } }
+        ).__owPopoverSample = () => {
           sample();
           window.removeEventListener("scroll", onScroll);
           observer.disconnect();
@@ -167,11 +192,19 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await page.locator(".popover.account > .popover-trigger").click();
       await expect(page.locator(".account-panel")).toBeVisible();
       await expect(page.locator(".popover.account .popover-positioner")).toHaveCSS("position", "fixed");
-      const popoverSample = await page.evaluate(() => (window as unknown as { __owPopoverSample?: () => { maxScrollX: number; maxOverflow: number } }).__owPopoverSample!());
+      const popoverSample = await page.evaluate(() =>
+        (window as unknown as { __owPopoverSample?: () => { maxScrollX: number; maxOverflow: number } })
+          .__owPopoverSample!(),
+      );
       expect(popoverSample.maxScrollX, "Account popover should not scroll the viewport horizontally").toBe(0);
       expect(popoverSample.maxOverflow, "Account popover should not overflow document width").toBeLessThanOrEqual(1);
-      const internalOverflow = await page.locator(".popover.account .popover-items").evaluate((el) => el.scrollWidth - el.clientWidth);
-      expect(internalOverflow, "Account popover rows should not overflow horizontally inside the panel").toBeLessThanOrEqual(1);
+      const internalOverflow = await page
+        .locator(".popover.account .popover-items")
+        .evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(
+        internalOverflow,
+        "Account popover rows should not overflow horizontally inside the panel",
+      ).toBeLessThanOrEqual(1);
       await page.keyboard.press("Escape");
       await expect(page.locator(".account-panel")).toHaveCount(0);
 
@@ -201,10 +234,29 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await expect(page.locator('button[data-panel="calendar"]')).toHaveCount(0);
       await launcher.click();
       await expect(page.locator(".apps-panels")).toHaveCount(0);
-      await expect(page.locator(".apps-card").getByRole("region", { name: "Communication" }).getByRole("link", { name: "Tasks", exact: true })).toBeVisible();
-      await expect(page.locator(".apps-card").getByRole("region", { name: "Files & creation" }).getByRole("link", { name: "Forms", exact: true })).toHaveCount(0);
-      await expect(page.locator(".apps-card").getByRole("region", { name: "Workflows" }).getByRole("link", { name: "Forms", exact: true })).toBeVisible();
-      await expect(page.locator('.apps-card .apps-group[data-variant="row"]:first-child').getByRole("link", { name: "Admin", exact: true })).toBeVisible();
+      await expect(
+        page
+          .locator(".apps-card")
+          .getByRole("region", { name: "Communication" })
+          .getByRole("link", { name: "Tasks", exact: true }),
+      ).toBeVisible();
+      await expect(
+        page
+          .locator(".apps-card")
+          .getByRole("region", { name: "Files & creation" })
+          .getByRole("link", { name: "Forms", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        page
+          .locator(".apps-card")
+          .getByRole("region", { name: "Workflows" })
+          .getByRole("link", { name: "Forms", exact: true }),
+      ).toBeVisible();
+      await expect(
+        page
+          .locator('.apps-card .apps-group[data-variant="row"]:first-child')
+          .getByRole("link", { name: "Admin", exact: true }),
+      ).toBeVisible();
       await page.keyboard.press("Escape");
 
       // Chat main menu toggle works even before Matrix is configured
@@ -227,7 +279,10 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await page.getByRole("button", { name: "Next week", exact: true }).click();
       await expect(page.locator(".mh-illustration .atmo-hairline-svg")).toBeVisible();
       await assertNoOverflowOrRawKeys(page, "Meet 1440x900");
-      for (const vp of [{ width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+      for (const vp of [
+        { width: 1440, height: 900 },
+        { width: 1920, height: 1080 },
+      ]) {
         await page.setViewportSize(vp);
         const meetLayout = await page.evaluate(() => {
           const main = document.querySelector(".mh-main")?.getBoundingClientRect();
@@ -249,7 +304,9 @@ test.describe("UI polish, layout & interactive health audit", () => {
         });
         const leftMargin = meetLayout.dayLeft - meetLayout.mainLeft;
         const rightMargin = meetLayout.mainRight - meetLayout.dayRight;
-        expect(Math.abs(leftMargin - rightMargin), `Meet agenda column centered at ${vp.width}px`).toBeLessThanOrEqual(4);
+        expect(Math.abs(leftMargin - rightMargin), `Meet agenda column centered at ${vp.width}px`).toBeLessThanOrEqual(
+          4,
+        );
         expect(meetLayout.codeRadius, "Meet code+Join bar is a full pill capsule").toBeGreaterThanOrEqual(24);
         expect(meetLayout.calW, "Meet calendar shortcut button is 40px wide").toBe(40);
         expect(meetLayout.calH, "Meet calendar shortcut button is 40px tall").toBe(40);
@@ -333,7 +390,10 @@ test.describe("UI polish, layout & interactive health audit", () => {
       await assertNoOverflowOrRawKeys(page, "Approvals Hub");
       const typeLabelBox = await page.locator(".ap-filters label").first().boundingBox();
       const personBox = await page.locator(".ap-filters .ap-filter-person").boundingBox();
-      expect(Math.abs((typeLabelBox?.y ?? 0) - (personBox?.y ?? 0)), "Person filter should align with Type filter").toBeLessThanOrEqual(4);
+      expect(
+        Math.abs((typeLabelBox?.y ?? 0) - (personBox?.y ?? 0)),
+        "Person filter should align with Type filter",
+      ).toBeLessThanOrEqual(4);
 
       await page.getByRole("button", { name: "Templates" }).click();
       await expect(page.getByRole("heading", { name: "Approval templates" })).toBeVisible();
@@ -341,16 +401,26 @@ test.describe("UI polish, layout & interactive health audit", () => {
       const designer = page.locator(".ap-designer");
       await designer.getByRole("button", { name: "Advanced setup", exact: true }).click();
       await designer.getByRole("button", { name: "Fields", exact: true }).click();
-      await designer.locator('[data-section="fields"]').getByRole("combobox", { name: "Type", exact: true }).first().selectOption("number");
+      await designer
+        .locator('[data-section="fields"]')
+        .getByRole("combobox", { name: "Type", exact: true })
+        .first()
+        .selectOption("number");
       const minInput = designer.getByLabel("Min value", { exact: true });
       const maxInput = designer.getByLabel("Max value", { exact: true });
       await expect(minInput).toBeVisible();
       await expect(maxInput).toBeVisible();
       const minRect = await minInput.boundingBox();
       const maxRect = await maxInput.boundingBox();
-      expect((minRect?.x ?? 0) + (minRect?.width ?? 0), "Min value input must not overlap Max value input").toBeLessThanOrEqual((maxRect?.x ?? 0) + 1);
+      expect(
+        (minRect?.x ?? 0) + (minRect?.width ?? 0),
+        "Min value input must not overlap Max value input",
+      ).toBeLessThanOrEqual((maxRect?.x ?? 0) + 1);
 
-      await page.getByRole("button", { name: /New request/i }).first().click();
+      await page
+        .getByRole("button", { name: /New request/i })
+        .first()
+        .click();
       await expect(page.locator(".ap-modal")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page.locator(".ap-modal")).toHaveCount(0);
@@ -360,7 +430,13 @@ test.describe("UI polish, layout & interactive health audit", () => {
         ["#/mail", () => page.getByRole("heading", { name: /Mail is not set up|Inbox/i }).first()],
         ["#/meet", () => page.getByRole("button", { name: /New meeting/i }).first()],
         ["#/contacts", () => page.getByRole("button", { name: /Create contact/i }).first()],
-        ["#/flows", () => page.getByRole("region", { name: "Discover", exact: true }).getByRole("heading", { name: "Automate your work", level: 1 })],
+        [
+          "#/flows",
+          () =>
+            page
+              .getByRole("region", { name: "Discover", exact: true })
+              .getByRole("heading", { name: "Automate your work", level: 1 }),
+        ],
         ["#/sites", () => page.getByText("Start a new site").first()],
         ["#/copilot", () => page.getByRole("button", { name: /New conversation/i })],
         ["#/agent", () => page.locator("h1.ag-name, #ag-now").first()],
@@ -376,7 +452,10 @@ test.describe("UI polish, layout & interactive health audit", () => {
 
       // Verify Contacts Create contact modal opens and closes with Escape
       await page.goto("/#/contacts");
-      await page.getByRole("button", { name: /Create contact/i }).first().click();
+      await page
+        .getByRole("button", { name: /Create contact/i })
+        .first()
+        .click();
       await expect(page.locator(".ct-modal")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page.locator(".ct-modal")).toHaveCount(0);
@@ -387,7 +466,10 @@ test.describe("UI polish, layout & interactive health audit", () => {
       const accountNav = page.getByRole("navigation", { name: "Account settings" });
       await expect(accountNav).toBeVisible();
       await expect(page.locator(".md-mine-page .ad-card").first()).toBeVisible();
-      const cardBorder = await page.locator(".md-mine-page .ad-card").first().evaluate((el) => getComputedStyle(el).borderTopWidth);
+      const cardBorder = await page
+        .locator(".md-mine-page .ad-card")
+        .first()
+        .evaluate((el) => getComputedStyle(el).borderTopWidth);
       expect(cardBorder).toBe("1px");
       const eraseButton = page.getByRole("button", { name: "Request erasure", exact: true });
       await expect(eraseButton).toBeVisible();
@@ -399,23 +481,40 @@ test.describe("UI polish, layout & interactive health audit", () => {
 
       errors.assertClean("end-user apps");
     } finally {
-      await page.request.post(`${SERVER}/workspace-api/capabilities/admin.featureSuites.set`, { data: { suiteId: "ai.operations", enabled: false } }).catch(() => undefined);
+      await page.request
+        .post(`${SERVER}/workspace-api/capabilities/admin.featureSuites.set`, {
+          data: { suiteId: "ai.operations", enabled: false },
+        })
+        .catch(() => undefined);
       if (stubConnId) {
-        await page.request.post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: stubConnId } }).catch(() => undefined);
+        await page.request
+          .post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: stubConnId } })
+          .catch(() => undefined);
       }
       errors.detach();
     }
   });
 
-  test("Admin Console, Groups & Chat render cleanly with zero clipping, overlap, or console errors", async ({ browser }) => {
+  test("Admin Console, Groups & Chat render cleanly with zero clipping, overlap, or console errors", async ({
+    browser,
+  }) => {
     test.setTimeout(180_000);
     const accounts = await prepareAccounts(browser, "Ada Lovelace");
     const [hedy] = accounts;
     await hedy.setViewportSize({ width: 1440, height: 900 });
     const errors = trackErrors(hedy);
-    const stubConnRes = await hedy.request.post(`${ACCOUNTS_PAGE}/workspace-api/capabilities/models.connection.create`, {
-      data: { preset: "self-hosted", name: "Audit Admin Stub", address: "http://127.0.0.1:1/v1", models: ["stub-chat"], private: true },
-    });
+    const stubConnRes = await hedy.request.post(
+      `${ACCOUNTS_PAGE}/workspace-api/capabilities/models.connection.create`,
+      {
+        data: {
+          preset: "self-hosted",
+          name: "Audit Admin Stub",
+          address: "http://127.0.0.1:1/v1",
+          models: ["stub-chat"],
+          private: true,
+        },
+      },
+    );
     expect(stubConnRes.ok(), await stubConnRes.text()).toBe(true);
     const stubConnId = ((await stubConnRes.json()) as { id: string }).id;
     await hedy.request.post(`${ACCOUNTS_PAGE}/workspace-api/capabilities/admin.featureSuites.set`, {
@@ -480,7 +579,8 @@ test.describe("UI polish, layout & interactive health audit", () => {
           for (const sel of selects) {
             const sr = sel.getBoundingClientRect();
             const fr = fields[i].getBoundingClientRect();
-            if (sr.right > fr.right + 2) overlaps.push(`select overflowed field (${Math.round(sr.right)} > ${Math.round(fr.right)})`);
+            if (sr.right > fr.right + 2)
+              overlaps.push(`select overflowed field (${Math.round(sr.right)} > ${Math.round(fr.right)})`);
           }
         }
         return overlaps;
@@ -500,7 +600,9 @@ test.describe("UI polish, layout & interactive health audit", () => {
       const ocrBtn = hedy.getByRole("button", { name: /Test OCR/i });
       await expect(ocrBtn).toBeVisible();
       const ocrBox = await ocrBtn.boundingBox();
-      expect(ocrBox && ocrBox.width, "Test OCR button should be auto-width, not stretched full-width").toBeLessThan(300);
+      expect(ocrBox && ocrBox.width, "Test OCR button should be auto-width, not stretched full-width").toBeLessThan(
+        300,
+      );
       await hedy.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
       await assertNoDarkModeWhiteSurfaces(hedy, "Admin Knowledge Dark");
       await hedy.evaluate(() => document.documentElement.removeAttribute("data-theme"));
@@ -567,16 +669,25 @@ test.describe("UI polish, layout & interactive health audit", () => {
 
       errors.assertClean("Admin Console");
     } finally {
-      await hedy.request.post(`${ACCOUNTS_PAGE}/workspace-api/capabilities/admin.featureSuites.set`, { data: { suiteId: "ai.operations", enabled: false } }).catch(() => undefined);
+      await hedy.request
+        .post(`${ACCOUNTS_PAGE}/workspace-api/capabilities/admin.featureSuites.set`, {
+          data: { suiteId: "ai.operations", enabled: false },
+        })
+        .catch(() => undefined);
       if (stubConnId) {
-        await hedy.request.post(`${ACCOUNTS_PAGE}/workspace-api/capabilities/models.connection.remove`, { data: { id: stubConnId } }).catch(() => undefined);
+        await hedy.request
+          .post(`${ACCOUNTS_PAGE}/workspace-api/capabilities/models.connection.remove`, { data: { id: stubConnId } })
+          .catch(() => undefined);
       }
       errors.detach();
       await closeAccounts(accounts);
     }
   });
 
-  test("zh-CN localization renders cleanly across Drive, Forms, Approvals and Admin with zero raw keys", async ({ page, request }) => {
+  test("zh-CN localization renders cleanly across Drive, Forms, Approvals and Admin with zero raw keys", async ({
+    page,
+    request,
+  }) => {
     test.setTimeout(90_000);
     await setLanguage(request, "zh-CN");
     await page.setViewportSize({ width: 1440, height: 900 });

@@ -4,13 +4,21 @@ import { expect, test, type Page } from "@playwright/test";
 import { call, closeAccounts, make, prepareAccounts, sessionUserId, visit, workIn } from "./support/accounts";
 
 async function capture(page: Page, name: string) {
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-  await expect.poll(() => page.locator(".grp-main").evaluateAll(nodes =>
-    nodes.every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
+    .toBeLessThanOrEqual(1);
+  await expect
+    .poll(() =>
+      page.locator(".grp-main").evaluateAll((nodes) => nodes.every((node) => node.scrollWidth <= node.clientWidth + 1)),
+    )
+    .toBe(true);
   if (!process.env.GOUT) return;
   await page.mouse.move(1, 1);
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ animations: "disabled", path: `${process.env.GOUT}/screens/${process.env.WORKSPACE_E2E_PACK}/${name}.png` });
+  await page.screenshot({
+    animations: "disabled",
+    path: `${process.env.GOUT}/screens/${process.env.WORKSPACE_E2E_PACK}/${name}.png`,
+  });
 }
 
 test("Group purposes, subscriptions, departmental mail and effective policy previews", async ({ browser }) => {
@@ -26,10 +34,16 @@ test("Group purposes, subscriptions, departmental mail and effective policy prev
     await workIn(page, org.id);
     const userId = await sessionUserId(page);
     const support = await create("organization.group.create", {
-      name: "Customer Care", email: "care@example.com", description: "Customer requests and follow-ups",
+      name: "Customer Care",
+      email: "care@example.com",
+      description: "Customer requests and follow-ups",
       settings: { collaborativeInbox: true, joinPolicy: "ask" },
     });
-    await create("organization.group.create", { name: "Release Team", email: "release@example.com", description: "Weekly release planning" });
+    await create("organization.group.create", {
+      name: "Release Team",
+      email: "release@example.com",
+      description: "Weekly release planning",
+    });
     const policy = await create("organization.group.save", { name: "Early access", policyOnly: true });
     await call(page, "organization.group.add", { id: policy.id, kind: "user", member: userId });
     await open("admin/p/organization.groups");
@@ -51,12 +65,23 @@ test("Group purposes, subscriptions, departmental mail and effective policy prev
     const design = await create("organization.department.create", { name: "Design" });
     const studio = await create("organization.department.create", { name: "Studio", parentId: design.id });
     await call(page, "organization.member.departments.set", { userId, primaryDepartmentId: studio.id });
-    const directory = await call<{ id: string; departmentId?: string; includeDescendants?: boolean }[]>(page, "organization.group.list");
-    const dept = directory.find(g => g.departmentId === design.id && g.includeDescendants)!;
+    const directory = await call<{ id: string; departmentId?: string; includeDescendants?: boolean }[]>(
+      page,
+      "organization.group.list",
+    );
+    const dept = directory.find((g) => g.departmentId === design.id && g.includeDescendants)!;
     await call(page, "organization.group.settings.update", { id: dept.id, email: "design@example.com" });
-    await call(page, "admin.setting.change", { departmentId: studio.id, key: "copilot.agentDailyBudget", expectedVersion: 0, value: 200 });
+    await call(page, "admin.setting.change", {
+      departmentId: studio.id,
+      key: "copilot.agentDailyBudget",
+      expectedVersion: 0,
+      value: 200,
+    });
     await call(page, "organization.group.topic.create", {
-      groupId: support.id, subject: "Onboarding checklist", body: "Can we add a quick guide to the next welcome email?", distribute: false,
+      groupId: support.id,
+      subject: "Onboarding checklist",
+      body: "Can we add a quick guide to the next welcome email?",
+      distribute: false,
     });
     await open("groups");
     const row = page.locator("article.grp-record").filter({ hasText: "Customer Care" });
@@ -141,7 +166,14 @@ test("Group purposes, subscriptions, departmental mail and effective policy prev
     await discard.getByRole("button", { name: "Discard" }).click();
     await expect(dialog).toHaveCount(0);
     await page.setViewportSize({ width: 1440, height: 920 });
-    for (const [i, name] of ["Collaborative inbox", "Moderation", "Members", "About", "My membership settings", "Settings"].entries()) {
+    for (const [i, name] of [
+      "Collaborative inbox",
+      "Moderation",
+      "Members",
+      "About",
+      "My membership settings",
+      "Settings",
+    ].entries()) {
       const tab = page.getByRole("tab", { name: new RegExp("^" + name) });
       await tab.click();
       await expect(tab).toHaveAttribute("aria-selected", "true");
@@ -162,21 +194,25 @@ test("Group purposes, subscriptions, departmental mail and effective policy prev
     for (const [i, name] of ["Recent groups", "All groups", "Favorite groups", "Starred conversations"].entries()) {
       await page.getByRole("link", { name, exact: true }).click();
       await expect(page.getByRole("heading", { name: new RegExp(name) })).toBeVisible();
-      await expect(page.getByText(name === "Starred conversations" ? "Onboarding checklist" : /Customer Care/).first()).toBeVisible();
-      await capture(page, (14 + i) + "-" + name.replaceAll(" ", "-"));
+      await expect(
+        page.getByText(name === "Starred conversations" ? "Onboarding checklist" : /Customer Care/).first(),
+      ).toBeVisible();
+      await capture(page, 14 + i + "-" + name.replaceAll(" ", "-"));
     }
     await open("admin/p/organization.groups");
     for (const [i, name] of ["Collaboration groups", "Department groups", "Policy groups"].entries()) {
       await button(name).click();
       await expect(page.locator(".og-table").first()).toBeVisible();
-      await capture(page, (18 + i) + "-" + name.replaceAll(" ", "-"));
+      await capture(page, 18 + i + "-" + name.replaceAll(" ", "-"));
     }
     await page.getByRole("link", { name: "Early access" }).click();
     const policies = page.getByRole("region", { name: "IT policy exceptions" });
     await policies.getByRole("searchbox", { name: "Filter policies" }).fill("Department directory visibility");
     const setting = policies.getByRole("region", { name: "Department directory visibility", exact: true });
     await setting.getByRole("button", { name: "Change" }).click();
-    await setting.getByRole("combobox", { name: "Department directory visibility" }).selectOption("selected_departments");
+    await setting
+      .getByRole("combobox", { name: "Department directory visibility" })
+      .selectOption("selected_departments");
     await setting.getByRole("button", { name: "Preview" }).click();
     await expect(setting).toContainText("Members checked: 1. Effective value or lock changes: 1. Shown: 1.");
     await setting.scrollIntoViewIfNeeded();
@@ -213,9 +249,11 @@ test("Cross-app group selection and department scope", async ({ browser }) => {
   page.setDefaultTimeout(12_000);
   const step = async (name: string, work: () => Promise<void>) => {
     await test.step(name, async () => {
-      try { await work(); }
-      catch (error) {
-        if (process.env.GOUT) await page.screenshot({ path: process.env.GOUT + "/fail-" + name + ".png" }).catch(() => {});
+      try {
+        await work();
+      } catch (error) {
+        if (process.env.GOUT)
+          await page.screenshot({ path: process.env.GOUT + "/fail-" + name + ".png" }).catch(() => {});
         throw error;
       }
     });
@@ -225,10 +263,16 @@ test("Cross-app group selection and department scope", async ({ browser }) => {
     const org = await call<{ id: string }>(page, "organization.organization.create", { name: "Northwind Product" });
     await workIn(page, org.id);
     const dept = await call<{ id: string }>(page, "organization.department.create", { name: "Research" });
-    await call(page, "organization.member.departments.set", { userId: await sessionUserId(page), primaryDepartmentId: dept.id });
+    await call(page, "organization.member.departments.set", {
+      userId: await sessionUserId(page),
+      primaryDepartmentId: dept.id,
+    });
     await call(page, "organization.group.save", { name: "Research private policy", policyOnly: true });
     // Group mail is delivered only on a domain served by this organization.
-    const group = await call<{ id: string }>(page, "organization.group.create", { name: "Research Lab", email: "research@openworkspace.test" });
+    const group = await call<{ id: string }>(page, "organization.group.create", {
+      name: "Research Lab",
+      email: "research@openworkspace.test",
+    });
     const folder = await call<{ id: string }>(page, "drive.folder.create", { name: "Research notes" });
     await make(page, "sheet", "Review schedule");
     await step("Drive", async () => {
@@ -267,13 +311,21 @@ test("Cross-app group selection and department scope", async ({ browser }) => {
     await step("Mail", async () => {
       const secret = "groups-mail-test";
       const child = spawn(process.execPath, ["tests/support/native-mail-server.mjs"], {
-        env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: secret }, stdio: ["ignore", "pipe", "inherit"],
+        env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: secret },
+        stdio: ["ignore", "pipe", "inherit"],
       });
       try {
-        const line = await new Promise<string>(resolve => createInterface({ input: child.stdout! }).once("line", resolve));
+        const line = await new Promise<string>((resolve) =>
+          createInterface({ input: child.stdout! }).once("line", resolve),
+        );
         const address = "alice@openworkspace.test";
         const url = /(http:\/\/\S+)/.exec(line)![1];
-        for (const [key, value] of [["mail.native.mode", "test"], ["mail.native.url", url], ["mail.native.secret", secret], ["mail.undoSendSeconds", "5"]]) {
+        for (const [key, value] of [
+          ["mail.native.mode", "test"],
+          ["mail.native.url", url],
+          ["mail.native.secret", secret],
+          ["mail.undoSendSeconds", "5"],
+        ]) {
           await call(page, "admin.setting.change", { key, value, expectedVersion: 0 });
         }
         await call(page, "mail.admin.binding.set", { user: await sessionUserId(page), address, bound: true });
@@ -287,15 +339,24 @@ test("Cross-app group selection and department scope", async ({ browser }) => {
         const composer = page.locator(".ml-composer");
         await composer.getByPlaceholder("Subject").fill(subject);
         await composer.getByRole("textbox", { name: "Message", exact: true }).fill("Planning session");
-        const queued = page.waitForResponse(response => response.url().endsWith("/mail.message.send"));
+        const queued = page.waitForResponse((response) => response.url().endsWith("/mail.message.send"));
         await composer.getByRole("button", { name: "Send", exact: true }).click();
         const response = await queued;
         expect(response.ok(), await response.text()).toBe(true);
-        await expect.poll(async () => {
-          const topics = await call<{ subject: string }[]>(page, "organization.group.topic.list", { groupId: group.id });
-          return topics.map(topic => topic.subject);
-        }, { timeout: 25_000 }).toEqual([subject]);
-      } finally { child.kill(); }
+        await expect
+          .poll(
+            async () => {
+              const topics = await call<{ subject: string }[]>(page, "organization.group.topic.list", {
+                groupId: group.id,
+              });
+              return topics.map((topic) => topic.subject);
+            },
+            { timeout: 25_000 },
+          )
+          .toEqual([subject]);
+      } finally {
+        child.kill();
+      }
     });
     await step("Chat", async () => {
       await open("chat");
@@ -331,10 +392,18 @@ test("Administrator group creation, priority, audience scope and approval templa
     await page.setViewportSize({ width: 1440, height: 920 });
     const org = await call<{ id: string }>(page, "organization.organization.create", { name: "Northwind Design" });
     await workIn(page, org.id);
-    const dept = await call<{ id: string; groupId: string }>(page, "organization.department.create", { name: "Design" });
-    await call(page, "organization.member.departments.set", { userId: await sessionUserId(page), primaryDepartmentId: dept.id });
+    const dept = await call<{ id: string; groupId: string }>(page, "organization.department.create", {
+      name: "Design",
+    });
+    await call(page, "organization.member.departments.set", {
+      userId: await sessionUserId(page),
+      primaryDepartmentId: dept.id,
+    });
     await call(page, "organization.group.create", { name: "Project Leads", email: "leads@example.com" });
-    const pilot = await call<{ id: string }>(page, "organization.group.save", { name: "Pilot users", policyOnly: true });
+    const pilot = await call<{ id: string }>(page, "organization.group.save", {
+      name: "Pilot users",
+      policyOnly: true,
+    });
     await open("admin/p/organization.groups");
     const source = page.getByRole("combobox", { name: "Filter by membership source" });
     await expect(page.getByRole("link", { name: "Project Leads" })).toBeVisible();
@@ -389,7 +458,10 @@ test("Administrator group creation, priority, audience scope and approval templa
     await page.getByRole("combobox", { name: "Approver rule" }).selectOption("group");
     const field = page.getByRole("combobox", { name: "Group approvers" }).first();
     await field.fill("Project Leads");
-    await page.getByRole("option", { name: /Project Leads/ }).first().click();
+    await page
+      .getByRole("option", { name: /Project Leads/ })
+      .first()
+      .click();
     await expect(page.getByText("Project Leads", { exact: true }).first()).toBeVisible();
     await capture(page, "37-template");
   } catch (error) {
@@ -409,11 +481,16 @@ test("Inbox keeps drafts and pending replies with their topic across tabs and lo
     const org = await call<{ id: string }>(page, "organization.organization.create", { name: "Help desk" });
     await workIn(page, org.id);
     const group = await call<{ id: string }>(page, "organization.group.create", {
-      name: "Requests", email: "requests@example.com", settings: { collaborativeInbox: true },
+      name: "Requests",
+      email: "requests@example.com",
+      settings: { collaborativeInbox: true },
     });
     for (let i = 1; i <= 12; i++) {
       await call(page, "organization.group.topic.create", {
-        groupId: group.id, subject: "Request " + i, body: "Please review ticket " + i, distribute: false,
+        groupId: group.id,
+        subject: "Request " + i,
+        body: "Please review ticket " + i,
+        distribute: false,
       });
     }
     await visit(page, "#/groups/" + encodeURIComponent(group.id));
@@ -440,7 +517,7 @@ test("Inbox keeps drafts and pending replies with their topic across tabs and lo
     await expect(note).toHaveValue("Check with support");
 
     // Delay the real request until the reader has opened another topic and returned.
-    await page.route("**/capabilities/organization.group.post.create", async route => {
+    await page.route("**/capabilities/organization.group.post.create", async (route) => {
       await pending.promise;
       await route.continue();
     });
@@ -466,7 +543,9 @@ test("Inbox keeps drafts and pending replies with their topic across tabs and lo
   }
 });
 
-test("Group pagination clears the selection and subscription retries keep only unfinished groups", async ({ browser }) => {
+test("Group pagination clears the selection and subscription retries keep only unfinished groups", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [page] = pages;
@@ -476,7 +555,8 @@ test("Group pagination clears the selection and subscription retries keep only u
     const ids: string[] = [];
     for (let i = 1; i <= 51; i++) {
       const group = await call<{ id: string }>(page, "organization.group.create", {
-        name: "Lab " + i, email: "lab" + i + "@example.com",
+        name: "Lab " + i,
+        email: "lab" + i + "@example.com",
       });
       ids.push(group.id);
     }

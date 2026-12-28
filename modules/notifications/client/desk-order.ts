@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FocusEvent } from "react";
 /** While a hand is on the widget, what it shows keeps its order, and what comes in waits behind it. */
 export function inOrder<T extends { id: string }>(items: readonly T[], held?: readonly string[]): readonly T[] {
   if (!held) return items;
-  const place = ({ id }: T) => held.includes(id) ? held.indexOf(id) : held.length;
+  const place = ({ id }: T) => (held.includes(id) ? held.indexOf(id) : held.length);
   return [...items].sort((a, b) => place(a) - place(b));
 }
 
@@ -16,15 +16,23 @@ export function useHold<T extends { id: string }>(items: readonly T[] | undefine
   const shown = items && inOrder(items, held);
   const now = (what: typeof inside.current) => {
     const { pointer, focus } = Object.assign(inside.current, what);
-    setHeld(order => pointer || focus ? order ?? shown?.map(({ id }) => id) : undefined);
+    setHeld((order) => (pointer || focus ? (order ?? shown?.map(({ id }) => id)) : undefined));
   };
   // A control that goes away or is turned off gives up the focus without a word.
-  useEffect(() => { if (inside.current.focus && document.activeElement !== inside.current.focus) now({ focus: undefined }); });
+  useEffect(() => {
+    if (inside.current.focus && document.activeElement !== inside.current.focus) now({ focus: undefined });
+  });
   return {
     shown,
     hold: {
-      onPointerEnter: () => now({ pointer: true }), onPointerLeave: () => now({ pointer: false }), onFocus: ({ target }: FocusEvent) => { if (target.matches(":focus-visible")) now({ focus: target }); },
-      onBlur: ({ currentTarget, relatedTarget }: FocusEvent) => { if (!currentTarget.contains(relatedTarget)) now({ focus: undefined }); },
+      onPointerEnter: () => now({ pointer: true }),
+      onPointerLeave: () => now({ pointer: false }),
+      onFocus: ({ target }: FocusEvent) => {
+        if (target.matches(":focus-visible")) now({ focus: target });
+      },
+      onBlur: ({ currentTarget, relatedTarget }: FocusEvent) => {
+        if (!currentTarget.contains(relatedTarget)) now({ focus: undefined });
+      },
     },
   };
 }

@@ -1,34 +1,49 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Button } from "@open-workspace/client-core/ui/Button";
-import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { Popover } from "@open-workspace/client-core/ui/Popover";
-import { Tabs } from "@open-workspace/client-core/ui/Tabs";
-import { displayNumber } from "@open-workspace/client-core/localization";
 import type { ChatMessage, ConversationView, ReceiptPage, ReceiptStatus } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
-import { errorText, Modal } from "@open-workspace/client-core/shell";
-import { Avatar } from "@open-workspace/client-core/PersonAvatar";
+import { displayNumber } from "@open-workspace/client-core/localization";
 import { PersonName } from "@open-workspace/client-core/people/PersonCard";
+import { Avatar } from "@open-workspace/client-core/PersonAvatar";
+import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Check, X } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { Popover } from "@open-workspace/client-core/ui/Popover";
+import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { chatApi, openRecipient } from "./api";
 import { External, personCardOf } from "./PersonLabel";
 
 type Watch = (element: HTMLElement) => () => void;
-interface ReaderNavigation { me: string; onFound(conversation: string): void }
+interface ReaderNavigation {
+  me: string;
+  onFound(conversation: string): void;
+}
 const Receipts = createContext<{
-  observe?: Watch; counts: ReadonlyMap<string, number>; disabled?: boolean; navigation?: ReaderNavigation;
+  observe?: Watch;
+  counts: ReadonlyMap<string, number>;
+  disabled?: boolean;
+  navigation?: ReaderNavigation;
 }>({ counts: new Map() });
 
 // Only outgoing bubbles register. Batch visible ids on each timeline and never poll individual reader lists.
-export function VisibleReceipts({ conversation, children, me, onFound }: ReaderNavigation & { conversation: ConversationView; children: ReactNode }) {
+export function VisibleReceipts({
+  conversation,
+  children,
+  me,
+  onFound,
+}: ReaderNavigation & { conversation: ConversationView; children: ReactNode }) {
   const [observe, setObserve] = useState<Watch>();
   const [counts, setCounts] = useState<ReadonlyMap<string, number>>(() => new Map());
   const [disabled, setDisabled] = useState(false);
   useEffect(() => {
     const direct = conversation.kind === "direct";
-    if (conversation.receiptsAvailable === false || (!direct && conversation.kind !== "group" && conversation.kind !== "space")) return;
+    if (
+      conversation.receiptsAvailable === false ||
+      (!direct && conversation.kind !== "group" && conversation.kind !== "space")
+    )
+      return;
     const visible = new Set<HTMLElement>();
     let active = true;
     let running = false;
@@ -37,7 +52,10 @@ export function VisibleReceipts({ conversation, children, me, onFound }: ReaderN
     function schedule(delay: number) {
       window.clearTimeout(timer);
       if (!active || document.hidden || !visible.size) return;
-      if (running) { dirty = true; return; }
+      if (running) {
+        dirty = true;
+        return;
+      }
       timer = window.setTimeout(refresh, delay);
     }
     async function refresh() {
@@ -59,7 +77,10 @@ export function VisibleReceipts({ conversation, children, me, onFound }: ReaderN
             if (!active || document.hidden) return;
             const batch = messages.slice(index, index + 100);
             const result = await chatApi.receipts(conversation.id, batch, direct ? {} : { summary: true });
-            if (result.disabled) { off = true; break; }
+            if (result.disabled) {
+              off = true;
+              break;
+            }
             for (const id of result.seen) next.set(id, 1);
             for (const entry of result.counts ?? []) next.set(entry.message, entry.count);
           }
@@ -67,9 +88,10 @@ export function VisibleReceipts({ conversation, children, me, onFound }: ReaderN
         }
         if (active) {
           setDisabled(off);
-          setCounts(previous => {
+          setCounts((previous) => {
             if (off) return new Map();
-            if (previous.size === next.size && [...next].every(([id, count]) => previous.get(id) === count)) return previous;
+            if (previous.size === next.size && [...next].every(([id, count]) => previous.get(id) === count))
+              return previous;
             return next;
           });
         }
@@ -80,7 +102,7 @@ export function VisibleReceipts({ conversation, children, me, onFound }: ReaderN
         schedule(dirty ? 150 : 5000);
       }
     }
-    const watch = new IntersectionObserver(entries => {
+    const watch = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         const element = entry.target as HTMLElement;
         if (!element.isConnected) continue;
@@ -110,7 +132,9 @@ export function VisibleReceipts({ conversation, children, me, onFound }: ReaderN
       setDisabled(false);
     };
   }, [conversation.id, conversation.kind, conversation.receiptsAvailable]);
-  return <Receipts.Provider value={{ observe, counts, disabled, navigation: { me, onFound } }}>{children}</Receipts.Provider>;
+  return (
+    <Receipts.Provider value={{ observe, counts, disabled, navigation: { me, onFound } }}>{children}</Receipts.Provider>
+  );
 }
 
 interface ReceiptPlacement {
@@ -158,12 +182,20 @@ export function MessageReceipt({ message, direct }: { message: ChatMessage; dire
   useEffect(() => {
     const target = ref.current;
     if (!open || !target) return;
-    if (disabled) { setPlacement(undefined); return; }
+    if (disabled) {
+      setPlacement(undefined);
+      return;
+    }
     const position = () => {
       const next = receiptPlacement(target);
-      setPlacement(previous => {
+      setPlacement((previous) => {
         if (!previous) return previous;
-        if (previous.side === next.side && previous.sideOffset === next.sideOffset && previous.maxHeight === next.maxHeight) return previous;
+        if (
+          previous.side === next.side &&
+          previous.sideOffset === next.sideOffset &&
+          previous.maxHeight === next.maxHeight
+        )
+          return previous;
         return next;
       });
     };
@@ -193,34 +225,69 @@ export function MessageReceipt({ message, direct }: { message: ChatMessage; dire
     };
   }, [open, disabled]);
   const count = counts.get(message.id);
-  const label = direct ? t(count ? "chat.receipts.read" : "chat.receipts.pending")
-    : count === undefined ? t("chat.receipts.show") : t("chat.receipts.count", { count });
-  return <span className="ch-receipt" ref={ref} data-receipt={message.id} data-thread={message.thread} data-read={Boolean(count)}>
-    {!disabled && (direct
-      ? <span className="ch-receipt-ring" role="img" aria-label={label} title={label}>{!!count && <Check size={14}/>}</span>
-      : <Popover className="ch-readers" side={placement?.side} sideOffset={placement?.sideOffset} align="center"
-          open={open} onOpenChange={show => setPlacement(show && ref.current ? receiptPlacement(ref.current) : undefined)} triggerLabel={label}
-          trigger={<span className="ch-receipt-ring" title={label}>{count === undefined ? "…" : displayNumber(count)}</span>}>
-          <BasePopover.Arrow className="ch-readers-arrow"/>
-          {placement && <div className="ch-readers-content" style={{ maxHeight: placement.maxHeight }}>
-            <ReaderTabs conversation={message.conversation} message={message.id} marker={ref}/>
-          </div>}
-        </Popover>)}
-  </span>;
+  const label = direct
+    ? t(count ? "chat.receipts.read" : "chat.receipts.pending")
+    : count === undefined
+      ? t("chat.receipts.show")
+      : t("chat.receipts.count", { count });
+  return (
+    <span
+      className="ch-receipt"
+      ref={ref}
+      data-receipt={message.id}
+      data-thread={message.thread}
+      data-read={Boolean(count)}
+    >
+      {!disabled &&
+        (direct ? (
+          <span className="ch-receipt-ring" role="img" aria-label={label} title={label}>
+            {!!count && <Check size={14} />}
+          </span>
+        ) : (
+          <Popover
+            className="ch-readers"
+            side={placement?.side}
+            sideOffset={placement?.sideOffset}
+            align="center"
+            open={open}
+            onOpenChange={(show) => setPlacement(show && ref.current ? receiptPlacement(ref.current) : undefined)}
+            triggerLabel={label}
+            trigger={
+              <span className="ch-receipt-ring" title={label}>
+                {count === undefined ? "…" : displayNumber(count)}
+              </span>
+            }
+          >
+            <BasePopover.Arrow className="ch-readers-arrow" />
+            {placement && (
+              <div className="ch-readers-content" style={{ maxHeight: placement.maxHeight }}>
+                <ReaderTabs conversation={message.conversation} message={message.id} marker={ref} />
+              </div>
+            )}
+          </Popover>
+        ))}
+    </span>
+  );
 }
 
-interface ReadersProps { conversation: string; message: string; marker?: RefObject<HTMLElement | null> }
+interface ReadersProps {
+  conversation: string;
+  message: string;
+  marker?: RefObject<HTMLElement | null>;
+}
 
 // Incoming messages have no receipt marker. Keep their More options entry available.
 export function Readers(props: ReadersProps & { close(): void }) {
   const t = useT();
-  return <Modal className="ch-readers" labelledBy="ch-readers-title" onClose={props.close}>
-    <header className="ch-settings-head">
-      <h2 id="ch-readers-title">{t("chat.receipts.show")}</h2>
-      <IconButton className="ch-icon-button" icon={X} label={t("chat.close")} onClick={props.close}/>
-    </header>
-    <ReaderTabs conversation={props.conversation} message={props.message}/>
-  </Modal>;
+  return (
+    <Modal className="ch-readers" labelledBy="ch-readers-title" onClose={props.close}>
+      <header className="ch-settings-head">
+        <h2 id="ch-readers-title">{t("chat.receipts.show")}</h2>
+        <IconButton className="ch-icon-button" icon={X} label={t("chat.close")} onClick={props.close} />
+      </header>
+      <ReaderTabs conversation={props.conversation} message={props.message} />
+    </Modal>
+  );
 }
 
 function ReaderTabs({ conversation, message, marker }: ReadersProps) {
@@ -232,18 +299,42 @@ function ReaderTabs({ conversation, message, marker }: ReadersProps) {
   // Keep both tabs in place when switching from a long list to a short or empty one.
   const rows = totals ? Math.min(10, Math.max(2, totals.read, totals.unread)) : undefined;
   if (disabled || off) return <p>{t("chat.receipts.forcedOff")}</p>;
-  return <Tabs value={status} onValueChange={value => setStatus(value === "read" ? "read" : "unread")}
-    aria-label={t("chat.receipts.title")}
-    items={(["read", "unread"] as const).map(value => ({
-      value,
-      label: <><strong>{totals ? displayNumber(totals[value]) : "…"}</strong>{t(value === "read" ? "chat.receipts.read" : "chat.unread")}</>,
-      panel: value === status ? <ReaderList conversation={conversation} message={message} marker={marker} status={value} rows={rows}
-        onTotals={setTotals} onDisabled={setOff}/> : undefined,
-    }))}/>;
+  return (
+    <Tabs
+      value={status}
+      onValueChange={(value) => setStatus(value === "read" ? "read" : "unread")}
+      aria-label={t("chat.receipts.title")}
+      items={(["read", "unread"] as const).map((value) => ({
+        value,
+        label: (
+          <>
+            <strong>{totals ? displayNumber(totals[value]) : "…"}</strong>
+            {t(value === "read" ? "chat.receipts.read" : "chat.unread")}
+          </>
+        ),
+        panel:
+          value === status ? (
+            <ReaderList
+              conversation={conversation}
+              message={message}
+              marker={marker}
+              status={value}
+              rows={rows}
+              onTotals={setTotals}
+              onDisabled={setOff}
+            />
+          ) : undefined,
+      }))}
+    />
+  );
 }
 
 // Keep the person and the dismissal target clickable even after the full profile loads.
-function positionReaderCard(trigger: HTMLElement, card: { left: number; width: number; height: number }, marker?: HTMLElement | null) {
+function positionReaderCard(
+  trigger: HTMLElement,
+  card: { left: number; width: number; height: number },
+  marker?: HTMLElement | null,
+) {
   const roster = trigger.closest(".ch-readers")?.getBoundingClientRect();
   const list = trigger.closest(".ch-readers-list")?.getBoundingClientRect();
   if (!roster || !list) return;
@@ -280,9 +371,19 @@ function positionReaderCard(trigger: HTMLElement, card: { left: number; width: n
   return { left: card.left, top, width: card.width, maxHeight };
 }
 
-function ReaderList({ conversation, message, marker, status, rows, onTotals, onDisabled }: ReadersProps & {
-  status: ReceiptStatus; rows?: number;
-  onTotals(totals: ReceiptPage["totals"]): void; onDisabled(disabled: boolean): void;
+function ReaderList({
+  conversation,
+  message,
+  marker,
+  status,
+  rows,
+  onTotals,
+  onDisabled,
+}: ReadersProps & {
+  status: ReceiptStatus;
+  rows?: number;
+  onTotals(totals: ReceiptPage["totals"]): void;
+  onDisabled(disabled: boolean): void;
 }) {
   const t = useT();
   const { navigation } = useContext(Receipts);
@@ -291,14 +392,21 @@ function ReaderList({ conversation, message, marker, status, rows, onTotals, onD
   const [failure, setFailure] = useState<{ id: string; text: string }>();
   const selection = useRef(0);
   // Closing the roster or changing tabs cancels navigation from a late response.
-  useEffect(() => () => { selection.current++; }, []);
+  useEffect(
+    () => () => {
+      selection.current++;
+    },
+    [],
+  );
   async function openChat(reader: ReceiptPage["readers"][number]) {
     if (!navigation || opening) return;
     const request = ++selection.current;
     setOpening(reader.id);
     setFailure(undefined);
     try {
-      const id = await openRecipient(reader.id === navigation.me ? { kind: "me", name: reader.name } : { kind: "member", ...reader });
+      const id = await openRecipient(
+        reader.id === navigation.me ? { kind: "me", name: reader.name } : { kind: "member", ...reader },
+      );
       if (id && request === selection.current) navigation.onFound(id);
     } catch (reason) {
       if (request === selection.current) setFailure({ id: reader.id, text: errorText(reason) });
@@ -314,37 +422,87 @@ function ReaderList({ conversation, message, marker, status, rows, onTotals, onD
     let active = true;
     setBusy(true);
     setError("");
-    void chatApi.receipts(conversation, [message], { status, after: request.after }).then(result => {
-      if (!active) return;
-      if (result.disabled) { onDisabled(true); return; }
-      if (!request.after) onTotals(result.totals);
-      const page = status === "read" ? result.readers : result.unread ?? [];
-      setMembers(previous => request.after ? [...previous, ...page] : page);
-      setNext(result.next);
-    }).catch(failure => {
-      if (active) setError(errorText(failure));
-    }).finally(() => { if (active) setBusy(false); });
-    return () => { active = false; };
+    void chatApi
+      .receipts(conversation, [message], { status, after: request.after })
+      .then((result) => {
+        if (!active) return;
+        if (result.disabled) {
+          onDisabled(true);
+          return;
+        }
+        if (!request.after) onTotals(result.totals);
+        const page = status === "read" ? result.readers : (result.unread ?? []);
+        setMembers((previous) => (request.after ? [...previous, ...page] : page));
+        setNext(result.next);
+      })
+      .catch((failure) => {
+        if (active) setError(errorText(failure));
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [conversation, message, status, request, onTotals, onDisabled]);
-  return <div className="ch-readers-list" style={{ height: rows && 16 + rows * 44 }} onScroll={({ currentTarget }) => {
-    if (!next || busy || error) return;
-    if (currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < 100) setRequest({ after: next });
-  }}>
-    {members.length > 0 && <ul>{members.map(reader => <li key={reader.id}>
-      <PersonName defer fitViewport id={reader.id} entry={reader} fallbackCard={personCardOf(reader)} className="ch-reader"
-        onActivate={() => void openChat(reader)} positionCard={(trigger, card) => positionReaderCard(trigger, card, marker?.current)}>
-        <span aria-hidden><Avatar user={reader} size={32} className="ch-avatar"/></span>
-        <span className="ch-reader-name" dir="auto">{reader.name}</span>
-        {reader.external && <External/>}
-      </PersonName>
-      {opening === reader.id && <LoadingBar placement="overlay" label={t("chat.loading")}/>}
-      {failure?.id === reader.id && <p className="ch-error" role="alert">{failure.text}</p>}
-    </li>)}</ul>}
-    {busy ? <LoadingBar placement={members.length ? undefined : "list"} label={t("chat.loading")}/>
-      : error ? <div className="ch-readers-error">
-        <p className="ch-error" role="alert">{error}</p>
-        <Button size="sm" onClick={() => setRequest({ ...request })}>{t("chat.retry")}</Button>
-      </div>
-      : !members.length && <p role="status">{t(status === "read" ? "chat.receipts.empty" : "chat.receipts.emptyUnread")}</p>}
-  </div>;
+  return (
+    <div
+      className="ch-readers-list"
+      style={{ height: rows && 16 + rows * 44 }}
+      onScroll={({ currentTarget }) => {
+        if (!next || busy || error) return;
+        if (currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight < 100)
+          setRequest({ after: next });
+      }}
+    >
+      {members.length > 0 && (
+        <ul>
+          {members.map((reader) => (
+            <li key={reader.id}>
+              <PersonName
+                defer
+                fitViewport
+                id={reader.id}
+                entry={reader}
+                fallbackCard={personCardOf(reader)}
+                className="ch-reader"
+                onActivate={() => void openChat(reader)}
+                positionCard={(trigger, card) => positionReaderCard(trigger, card, marker?.current)}
+              >
+                <span aria-hidden>
+                  <Avatar user={reader} size={32} className="ch-avatar" />
+                </span>
+                <span className="ch-reader-name" dir="auto">
+                  {reader.name}
+                </span>
+                {reader.external && <External />}
+              </PersonName>
+              {opening === reader.id && <LoadingBar placement="overlay" label={t("chat.loading")} />}
+              {failure?.id === reader.id && (
+                <p className="ch-error" role="alert">
+                  {failure.text}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {busy ? (
+        <LoadingBar placement={members.length ? undefined : "list"} label={t("chat.loading")} />
+      ) : error ? (
+        <div className="ch-readers-error">
+          <p className="ch-error" role="alert">
+            {error}
+          </p>
+          <Button size="sm" onClick={() => setRequest({ ...request })}>
+            {t("chat.retry")}
+          </Button>
+        </div>
+      ) : (
+        !members.length && (
+          <p role="status">{t(status === "read" ? "chat.receipts.empty" : "chat.receipts.emptyUnread")}</p>
+        )
+      )}
+    </div>
+  );
 }

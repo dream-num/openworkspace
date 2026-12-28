@@ -1,5 +1,5 @@
-import { createElement, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import type { ResolvedCard } from "@open-workspace/core/resource-links";
+import { createElement, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 
 /*
  * Pure TypeScript store and `createElement`-based contribution slots for resource cards (LK0; CHAT-129, CHAT-134).
@@ -96,7 +96,11 @@ export function ResourceCardBodySlot({
   onOpen,
   fallback = null,
 }: ResourceCardBodyProps & { fallback?: ReactNode }) {
-  const map = useSyncExternalStore(subscribeResourceCardSlots, () => bodyRenderers, () => bodyRenderers);
+  const map = useSyncExternalStore(
+    subscribeResourceCardSlots,
+    () => bodyRenderers,
+    () => bodyRenderers,
+  );
   const Renderer = map.get(card.ref.type) ?? (card.state === "ok" ? map.get(card.kind) : undefined);
   if (!Renderer) return fallback;
   return createElement(Renderer, { card, href, onOpen });
@@ -104,11 +108,7 @@ export function ResourceCardBodySlot({
 
 /** Renders the registered `ResourceCard` component, or `null` before one is installed. */
 export function ResourceCardSlot(props: ResourceCardSlotProps) {
-  const Renderer = useSyncExternalStore(
-    subscribeResourceCardSlots,
-    getResourceCardRenderer,
-    getResourceCardRenderer,
-  );
+  const Renderer = useSyncExternalStore(subscribeResourceCardSlots, getResourceCardRenderer, getResourceCardRenderer);
   if (!Renderer) return null;
   return createElement(Renderer, props);
 }

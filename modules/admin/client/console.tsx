@@ -1,14 +1,14 @@
-import { focusAdminReview } from "@open-workspace/client-core/surface";
-import { useEffect, useRef, useState } from "react";
-import { routes } from "@open-workspace/core/api";
-import { ImpactDialog } from "./ImpactDialog";
 import { refreshSession, useSession } from "@open-workspace/client-core/account";
 import type { AdminPage, AdminSection } from "@open-workspace/client-core/admin";
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Search } from "@open-workspace/client-core/ui/icons";
-import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { errorText } from "@open-workspace/client-core/shell";
+import { focusAdminReview } from "@open-workspace/client-core/surface";
+import { Search } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
+import { routes } from "@open-workspace/core/api";
+import { useEffect, useRef, useState } from "react";
+import { ImpactDialog } from "./ImpactDialog";
 
 /*
  * The console's skeleton, after Google's: the pages each section has there. A page nothing here has built yet is kept
@@ -53,10 +53,18 @@ const placeholders: Omit<Entry, "href" | "messages">[] = [
 export const overview = { id: "console.apps", section: "apps" as const, name: "Overview", order: 0 };
 
 const sectionNames: Record<AdminSection, string> = {
-  directory: "Directory", devices: "Devices", apps: "Apps", connections: "Connections", security: "Security", reporting: "Reporting", billing: "Billing", account: "Account",
+  directory: "Directory",
+  devices: "Devices",
+  apps: "Apps",
+  connections: "Connections",
+  security: "Security",
+  reporting: "Reporting",
+  billing: "Billing",
+  account: "Account",
 };
 export const sectionName = (section: AdminSection) => translateText(`admin.section.${section}`, sectionNames[section]);
-export const entryName = (entry: Pick<Entry, "id" | "name" | "messages">) => translateText(`${entry.messages}.admin.${entry.id}.name`, entry.name);
+export const entryName = (entry: Pick<Entry, "id" | "name" | "messages">) =>
+  translateText(`${entry.messages}.admin.${entry.id}.name`, entry.name);
 
 /**
  * Every page of the console, by section: what modules contribute, the console's own, each module's settings, and the
@@ -64,23 +72,55 @@ export const entryName = (entry: Pick<Entry, "id" | "name" | "messages">) => tra
  * given an admin role (`role`), `contributed` and `settings` are already the ones the role reaches, and what is left is
  * the overview, when the role turns services on and off.
  */
-export function entries(contributed: AdminPage[], settings: { module: string; name: string }[], role?: { overview: boolean }): Entry[] {
+export function entries(
+  contributed: AdminPage[],
+  settings: { module: string; name: string }[],
+  role?: { overview: boolean },
+): Entry[] {
   // A module that contributes its settings page itself (`<module>.settings`) has one entry, its own, and the console
   // draws the module's settings under what the page shows.
   const own = new Set(contributed.map((page) => page.id));
   const managed = new Set(contributed.map(settingsModuleOf));
   // When both pages are available the shared profile editor is reached from the agent page.
-  const agents = contributed.some(page => `#/admin/p/${page.id}` === "#/admin/p/copilot.agents");
-  const listed = contributed.filter(page => !page.unlisted && !(agents && `#/admin/p/${page.id}` === "#/admin/p/identity.sharedagents"));
+  const agents = contributed.some((page) => `#/admin/p/${page.id}` === "#/admin/p/copilot.agents");
+  const listed = contributed.filter(
+    (page) => !page.unlisted && !(agents && `#/admin/p/${page.id}` === "#/admin/p/identity.sharedagents"),
+  );
   const all: Entry[] = [
     ...(!role || role.overview ? [{ ...overview, href: `#/admin/p/${overview.id}`, messages: "admin" }] : []),
-    ...settings.filter(({ module }) => !managed.has(module)).map(({ module, name }, index) => module === "workspace" || module === "localization"
-      ? { id: `${module}.settings`, section: "account" as const, name, order: module === "workspace" ? 10 : 30, href: `#/admin/${module}`, messages: "admin" }
-      : { id: `${module}.settings`, section: "apps" as const, name, order: module === "copilot" ? 32 : 100 + index, href: `#/admin/${module}`, messages: "admin" }),
-    ...listed.map((page) => ({ id: page.id, section: page.section, name: page.name, order: page.order, href: `#/admin/p/${page.id}`, messages: page.messages })),
+    ...settings
+      .filter(({ module }) => !managed.has(module))
+      .map(({ module, name }, index) =>
+        module === "workspace" || module === "localization"
+          ? {
+              id: `${module}.settings`,
+              section: "account" as const,
+              name,
+              order: module === "workspace" ? 10 : 30,
+              href: `#/admin/${module}`,
+              messages: "admin",
+            }
+          : {
+              id: `${module}.settings`,
+              section: "apps" as const,
+              name,
+              order: module === "copilot" ? 32 : 100 + index,
+              href: `#/admin/${module}`,
+              messages: "admin",
+            },
+      ),
+    ...listed.map((page) => ({
+      id: page.id,
+      section: page.section,
+      name: page.name,
+      order: page.order,
+      href: `#/admin/p/${page.id}`,
+      messages: page.messages,
+    })),
   ];
   for (const placeholder of role ? [] : placeholders) {
-    if (!own.has(placeholder.id) && !all.some((entry) => entry.id === placeholder.id)) all.push({ ...placeholder, href: `#/admin/p/${placeholder.id}`, messages: "admin" });
+    if (!own.has(placeholder.id) && !all.some((entry) => entry.id === placeholder.id))
+      all.push({ ...placeholder, href: `#/admin/p/${placeholder.id}`, messages: "admin" });
   }
   return all.sort((left, right) => left.order - right.order);
 }
@@ -96,22 +136,43 @@ export function settingsModuleOf(page: AdminPage) {
 /** The page of a part of the console that is not built yet. */
 export function Planned({ entry }: { entry: Entry }) {
   const t = useT();
-  return <>
-    <h1>{entryName(entry)}</h1>
-    <p className="ad-lead">{t("admin.planned.lead")}</p>
-    <p className="ad-message">{entry.planned ? t("admin.planned.comesWith", { package: entry.planned }) : t("admin.planned.notPlanned")}</p>
-  </>;
+  return (
+    <>
+      <h1>{entryName(entry)}</h1>
+      <p className="ad-lead">{t("admin.planned.lead")}</p>
+      <p className="ad-message">
+        {entry.planned ? t("admin.planned.comesWith", { package: entry.planned }) : t("admin.planned.notPlanned")}
+      </p>
+    </>
+  );
 }
 
 /** A module as the host's list of modules answers it. */
-export interface Listed { id: string; name?: string; translations?: Record<string, string>; version: string; state: "running" | "not_loaded" | "planned"; on?: boolean; essential?: boolean; revision: string; requires: string[]; provides: string[] }
+export interface Listed {
+  id: string;
+  name?: string;
+  translations?: Record<string, string>;
+  version: string;
+  state: "running" | "not_loaded" | "planned";
+  on?: boolean;
+  essential?: boolean;
+  revision: string;
+  requires: string[];
+  provides: string[];
+}
 
 export function visibleServices(listed: Listed[]) {
   // The files service represents Drive here, including the Team Drive runtime and its events.
   return listed.some(({ id }) => id === "files") ? listed.filter(({ id }) => id !== "drive") : listed;
 }
 
-const call = (address: string, input: object) => fetch(address, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input), cache: "no-store" });
+const call = (address: string, input: object) =>
+  fetch(address, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    cache: "no-store",
+  });
 
 /**
  * Apps › Overview: every service this server has, whether the server runs it, and whether the organization's people
@@ -129,19 +190,20 @@ export function Overview() {
   const [modules, setModules] = useState<Listed[]>();
   const [failure, setFailure] = useState<string>();
   const [busy, setBusy] = useState<string>();
-  const load = () => call(routes.capability("workspace.module.list"), {})
-    .then(async (response) => {
-      if (!response.ok) throw new Error(t("admin.noServer"));
-      const listed = await response.json() as Listed[];
-      if (listed.some(item => item.state === "running" && !item.revision)) throw new Error(t("admin.conflict"));
-      setModules(listed);
-      setFailure(undefined);
-      return listed;
-    })
-    .catch((error: unknown) => {
-      setModules(undefined);
-      setFailure(errorText(error));
-    });
+  const load = () =>
+    call(routes.capability("workspace.module.list"), {})
+      .then(async (response) => {
+        if (!response.ok) throw new Error(t("admin.noServer"));
+        const listed = (await response.json()) as Listed[];
+        if (listed.some((item) => item.state === "running" && !item.revision)) throw new Error(t("admin.conflict"));
+        setModules(listed);
+        setFailure(undefined);
+        return listed;
+      })
+      .catch((error: unknown) => {
+        setModules(undefined);
+        setFailure(errorText(error));
+      });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => void load(), []);
   async function turn(module: Listed, on: boolean) {
@@ -150,13 +212,17 @@ export function Overview() {
     setBusy(module.id);
     setFailure(undefined);
     try {
-      const response = await call(routes.capability("workspace.module.turn"), { module: module.id, on, expectedRevision: module.revision });
+      const response = await call(routes.capability("workspace.module.turn"), {
+        module: module.id,
+        on,
+        expectedRevision: module.revision,
+      });
       if (response.status === 409) throw new Error(t("admin.conflict"));
       if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message ?? response.statusText);
       // The launcher follows what the session says the organization has.
       await refreshSession();
       const current = await load();
-      if (current && current.find(item => item.id === module.id)?.on !== on) setFailure(t("admin.conflict"));
+      if (current && current.find((item) => item.id === module.id)?.on !== on) setFailure(t("admin.conflict"));
     } catch (error) {
       if (await load()) setFailure(errorText(error));
     } finally {
@@ -166,43 +232,131 @@ export function Overview() {
     }
   }
   const words = filter.trim().toLocaleLowerCase(locale);
-  const dependents = modules?.filter(item => item.id !== review?.id && item.state === "running" && item.on && item.requires.some(key => review?.provides.includes(key)));
-  const matches = modules && visibleServices(modules).filter(module => serviceName(module).toLocaleLowerCase(locale).includes(words) || module.id.includes(words));
+  const dependents = modules?.filter(
+    (item) =>
+      item.id !== review?.id &&
+      item.state === "running" &&
+      item.on &&
+      item.requires.some((key) => review?.provides.includes(key)),
+  );
+  const matches =
+    modules &&
+    visibleServices(modules).filter(
+      (module) => serviceName(module).toLocaleLowerCase(locale).includes(words) || module.id.includes(words),
+    );
   const order = { running: 0, not_loaded: 1, planned: 2 };
-  return <>
-    <h1>{entryName({ ...overview, messages: "admin" })}</h1>
-    <p className="ad-lead">{t("admin.overview.lead")}</p>
-    <p>{workspace?.name}</p>
-    {failure && <p className="ad-message" role="alert">{failure} <button type="button" className="ad-button" onClick={() => void load()}>{t("admin.review.reload")}</button></p>}
-    {review && <ImpactDialog title={t("admin.review.title", { name: workspace?.name ?? serviceName(review) })}
-      busy={Boolean(busy)} action={t("admin.review.disable", { name: serviceName(review) })}
-      onCancel={() => setReview(undefined)} onConfirm={() => void turn(review, false)}>
-      <strong>{serviceName(review)} · {t("admin.overview.offForEveryone")}</strong>
-      <p>{t("admin.review.jobs")}</p>
-      <p>{t("admin.review.consumers", { names: dependents?.map(serviceName).join(", ") || t("admin.review.none") })}</p>
-    </ImpactDialog>}
-    {!failure && !modules && <LoadingBar label={t("admin.loading")}/>}
-    {modules && <div className="ad-filter-input">
-      <Search size={20}/>
-      <TextField inputRef={focusAdminReview} type="search" aria-label={t("admin.overview.filter")} placeholder={t("admin.overview.filter")}
-        value={filter} onChange={event => setFilter(event.target.value)}/>
-    </div>}
-    {matches?.length === 0 && <p className="ad-message" role="status">{t("admin.overview.empty")}</p>}
-    {matches && matches.length > 0 && <div className="ad-scroll"><table className="ad-table ad-records ad-overview-table">
-      <thead><tr><th>{t("admin.overview.service")}</th><th>{t("admin.overview.status")}</th><th>{t("admin.overview.organization")}</th><th>{t("admin.overview.version")}</th></tr></thead>
-      <tbody>
-        {matches.sort((left, right) => order[left.state] - order[right.state] || serviceName(left).localeCompare(serviceName(right), locale)).map((module) =>
-          <tr key={module.id} className={module.state === "planned" ? "planned" : undefined}>
-            <td ref={focusAdminReview} tabIndex={-1} data-review-control={module.id} className="ad-record-title" aria-label={serviceName(module)}>{serviceName(module)}<code className="ad-service-id">{module.id}</code></td>
-            <td className="ad-record-status"><span className={`ad-status ${module.state}`}>{t(`admin.status.${module.state}`)}</span></td>
-            <td>{module.state === "running" && <label className="ad-switch" title={module.essential ? t("admin.overview.essential") : undefined}>
-              <input type="checkbox" role="switch" aria-label={t("admin.overview.turn", { service: serviceName(module) })}
-                checked={module.on !== false} disabled={module.essential || busy !== undefined} onChange={() => module.on === false ? void turn(module, true) : setReview(module)}/>
-              <span>{module.on === false ? t("admin.overview.offForEveryone") : t("admin.overview.onForEveryone")}</span>
-            </label>}{module.essential && <p className="ad-hint">{t("admin.overview.essential")}</p>}</td>
-            <td data-label={t("admin.overview.version")}>{module.state === "planned" ? "" : module.version}</td>
-          </tr>)}
-      </tbody>
-    </table></div>}
-  </>;
+  return (
+    <>
+      <h1>{entryName({ ...overview, messages: "admin" })}</h1>
+      <p className="ad-lead">{t("admin.overview.lead")}</p>
+      <p>{workspace?.name}</p>
+      {failure && (
+        <p className="ad-message" role="alert">
+          {failure}{" "}
+          <button type="button" className="ad-button" onClick={() => void load()}>
+            {t("admin.review.reload")}
+          </button>
+        </p>
+      )}
+      {review && (
+        <ImpactDialog
+          title={t("admin.review.title", { name: workspace?.name ?? serviceName(review) })}
+          busy={Boolean(busy)}
+          action={t("admin.review.disable", { name: serviceName(review) })}
+          onCancel={() => setReview(undefined)}
+          onConfirm={() => void turn(review, false)}
+        >
+          <strong>
+            {serviceName(review)} · {t("admin.overview.offForEveryone")}
+          </strong>
+          <p>{t("admin.review.jobs")}</p>
+          <p>
+            {t("admin.review.consumers", { names: dependents?.map(serviceName).join(", ") || t("admin.review.none") })}
+          </p>
+        </ImpactDialog>
+      )}
+      {!failure && !modules && <LoadingBar label={t("admin.loading")} />}
+      {modules && (
+        <div className="ad-filter-input">
+          <Search size={20} />
+          <TextField
+            inputRef={focusAdminReview}
+            type="search"
+            aria-label={t("admin.overview.filter")}
+            placeholder={t("admin.overview.filter")}
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+          />
+        </div>
+      )}
+      {matches?.length === 0 && (
+        <p className="ad-message" role="status">
+          {t("admin.overview.empty")}
+        </p>
+      )}
+      {matches && matches.length > 0 && (
+        <div className="ad-scroll">
+          <table className="ad-table ad-records ad-overview-table">
+            <thead>
+              <tr>
+                <th>{t("admin.overview.service")}</th>
+                <th>{t("admin.overview.status")}</th>
+                <th>{t("admin.overview.organization")}</th>
+                <th>{t("admin.overview.version")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {matches
+                .sort(
+                  (left, right) =>
+                    order[left.state] - order[right.state] ||
+                    serviceName(left).localeCompare(serviceName(right), locale),
+                )
+                .map((module) => (
+                  <tr key={module.id} className={module.state === "planned" ? "planned" : undefined}>
+                    <td
+                      ref={focusAdminReview}
+                      tabIndex={-1}
+                      data-review-control={module.id}
+                      className="ad-record-title"
+                      aria-label={serviceName(module)}
+                    >
+                      {serviceName(module)}
+                      <code className="ad-service-id">{module.id}</code>
+                    </td>
+                    <td className="ad-record-status">
+                      <span className={`ad-status ${module.state}`}>{t(`admin.status.${module.state}`)}</span>
+                    </td>
+                    <td>
+                      {module.state === "running" && (
+                        <label
+                          className="ad-switch"
+                          title={module.essential ? t("admin.overview.essential") : undefined}
+                        >
+                          <input
+                            type="checkbox"
+                            role="switch"
+                            aria-label={t("admin.overview.turn", { service: serviceName(module) })}
+                            checked={module.on !== false}
+                            disabled={module.essential || busy !== undefined}
+                            onChange={() => (module.on === false ? void turn(module, true) : setReview(module))}
+                          />
+                          <span>
+                            {module.on === false
+                              ? t("admin.overview.offForEveryone")
+                              : t("admin.overview.onForEveryone")}
+                          </span>
+                        </label>
+                      )}
+                      {module.essential && <p className="ad-hint">{t("admin.overview.essential")}</p>}
+                    </td>
+                    <td data-label={t("admin.overview.version")}>{module.state === "planned" ? "" : module.version}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
 }

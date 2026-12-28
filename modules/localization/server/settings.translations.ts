@@ -9,8 +9,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "語言套件來源",
-      description: "使用內建語言套件時，貴組織可以修改已通過審校的語言譯文。使用受管理的語言套件時，貴組織還可以為待審校的語言發布譯文。",
-      options: { "bundled": "內建語言套件", "managed": "受管理的語言套件" },
+      description:
+        "使用內建語言套件時，貴組織可以修改已通過審校的語言譯文。使用受管理的語言套件時，貴組織還可以為待審校的語言發布譯文。",
+      options: { bundled: "內建語言套件", managed: "受管理的語言套件" },
     },
     "localization.fallbackUiLocale": {
       label: "備用語言",
@@ -19,7 +20,7 @@ export default {
     "localization.currencyDisplay": {
       label: "貨幣顯示方式",
       description: "設定金額原始幣別的顯示方式，不會換算金額。",
-      options: { "symbol": "貨幣符號", "code": "貨幣代碼", "name": "貨幣名稱", "narrowSymbol": "簡短貨幣符號" },
+      options: { symbol: "貨幣符號", code: "貨幣代碼", name: "貨幣名稱", narrowSymbol: "簡短貨幣符號" },
     },
     "localization.defaultCurrency": {
       label: "預設幣別",
@@ -49,8 +50,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "語言套件來源",
-      description: "使用內置語言套件時，機構可修改已通過審校的語言譯文。使用受管理的語言套件時，機構亦可為待審校的語言發佈譯文。",
-      options: { "bundled": "內置語言套件", "managed": "受管理的語言套件" },
+      description:
+        "使用內置語言套件時，機構可修改已通過審校的語言譯文。使用受管理的語言套件時，機構亦可為待審校的語言發佈譯文。",
+      options: { bundled: "內置語言套件", managed: "受管理的語言套件" },
     },
     "localization.fallbackUiLocale": {
       label: "後備語言",
@@ -59,7 +61,7 @@ export default {
     "localization.currencyDisplay": {
       label: "貨幣顯示方式",
       description: "設定金額原有貨幣的顯示方式，不會換算金額。",
-      options: { "symbol": "貨幣符號", "code": "貨幣代碼", "name": "貨幣名稱", "narrowSymbol": "簡短貨幣符號" },
+      options: { symbol: "貨幣符號", code: "貨幣代碼", name: "貨幣名稱", narrowSymbol: "簡短貨幣符號" },
     },
     "localization.defaultCurrency": {
       label: "預設貨幣",
@@ -89,8 +91,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "言語パックの提供元",
-      description: "同梱パックを使用する場合、組織は校閲済みの言語の訳文を編集できます。管理対象パックを使用する場合、組織は校閲待ちの言語の訳文も公開できます。",
-      options: { "bundled": "同梱パック", "managed": "管理対象パック" },
+      description:
+        "同梱パックを使用する場合、組織は校閲済みの言語の訳文を編集できます。管理対象パックを使用する場合、組織は校閲待ちの言語の訳文も公開できます。",
+      options: { bundled: "同梱パック", managed: "管理対象パック" },
     },
     "localization.fallbackUiLocale": {
       label: "代替言語",
@@ -99,11 +102,12 @@ export default {
     "localization.currencyDisplay": {
       label: "通貨の表示",
       description: "元の通貨の表示方法です。金額の換算は行いません。",
-      options: { "symbol": "通貨記号", "code": "通貨コード", "name": "通貨名", "narrowSymbol": "短い通貨記号" },
+      options: { symbol: "通貨記号", code: "通貨コード", name: "通貨名", narrowSymbol: "短い通貨記号" },
     },
     "localization.defaultCurrency": {
       label: "既定の通貨",
-      description: "新しい申請、フォーム、承認テンプレートで最初に使う通貨です。選択するまでは書式の地域に従います。既存の金額の通貨は変わりません。",
+      description:
+        "新しい申請、フォーム、承認テンプレートで最初に使う通貨です。選択するまでは書式の地域に従います。既存の金額の通貨は変わりません。",
     },
     "localization.followDevice": {
       label: "このデバイスのタイムゾーンに合わせる",
@@ -129,8 +133,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "언어 팩 출처",
-      description: "기본 제공 팩을 사용하면 조직에서 검토가 끝난 언어의 번역을 수정할 수 있습니다. 관리형 팩을 사용하면 조직에서 검토 대기 중인 언어의 번역도 게시할 수 있습니다.",
-      options: { "bundled": "기본 제공 팩", "managed": "관리형 팩" },
+      description:
+        "기본 제공 팩을 사용하면 조직에서 검토가 끝난 언어의 번역을 수정할 수 있습니다. 관리형 팩을 사용하면 조직에서 검토 대기 중인 언어의 번역도 게시할 수 있습니다.",
+      options: { bundled: "기본 제공 팩", managed: "관리형 팩" },
     },
     "localization.fallbackUiLocale": {
       label: "대체 언어",
@@ -139,11 +144,12 @@ export default {
     "localization.currencyDisplay": {
       label: "통화 표시",
       description: "원래 통화를 표시하는 방식입니다. 금액은 환산하지 않습니다.",
-      options: { "symbol": "통화 기호", "code": "통화 코드", "name": "통화 이름", "narrowSymbol": "짧은 통화 기호" },
+      options: { symbol: "통화 기호", code: "통화 코드", name: "통화 이름", narrowSymbol: "짧은 통화 기호" },
     },
     "localization.defaultCurrency": {
       label: "기본 통화",
-      description: "새 요청, 양식, 승인 템플릿에서 처음 사용하는 통화입니다. 선택하기 전에는 지역 형식을 따릅니다. 기존 금액의 통화는 바뀌지 않습니다.",
+      description:
+        "새 요청, 양식, 승인 템플릿에서 처음 사용하는 통화입니다. 선택하기 전에는 지역 형식을 따릅니다. 기존 금액의 통화는 바뀌지 않습니다.",
     },
     "localization.followDevice": {
       label: "이 기기의 시간대 사용",
@@ -169,8 +175,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Source des packs linguistiques",
-      description: "Avec les packs inclus, votre organisation peut modifier les traductions des langues déjà révisées. Avec les packs gérés, votre organisation peut aussi publier des traductions pour les langues en attente de révision.",
-      options: { "bundled": "Packs inclus", "managed": "Packs gérés" },
+      description:
+        "Avec les packs inclus, votre organisation peut modifier les traductions des langues déjà révisées. Avec les packs gérés, votre organisation peut aussi publier des traductions pour les langues en attente de révision.",
+      options: { bundled: "Packs inclus", managed: "Packs gérés" },
     },
     "localization.fallbackUiLocale": {
       label: "Langue de secours",
@@ -179,11 +186,17 @@ export default {
     "localization.currencyDisplay": {
       label: "Affichage de la devise",
       description: "Mode d’affichage de la devise d’origine, sans conversion des montants.",
-      options: { "symbol": "Symbole", "code": "Code de la devise", "name": "Nom de la devise", "narrowSymbol": "Symbole court" },
+      options: {
+        symbol: "Symbole",
+        code: "Code de la devise",
+        name: "Nom de la devise",
+        narrowSymbol: "Symbole court",
+      },
     },
     "localization.defaultCurrency": {
       label: "Devise par défaut",
-      description: "Devise de départ des nouvelles demandes, des nouveaux formulaires et des nouveaux modèles d’approbation. Tant que vous n’en choisissez pas, elle suit la région des formats. Les montants existants gardent leur devise.",
+      description:
+        "Devise de départ des nouvelles demandes, des nouveaux formulaires et des nouveaux modèles d’approbation. Tant que vous n’en choisissez pas, elle suit la région des formats. Les montants existants gardent leur devise.",
     },
     "localization.followDevice": {
       label: "Suivre le fuseau horaire de cet appareil",
@@ -191,7 +204,8 @@ export default {
     },
     "localization.formatLocale": {
       label: "Région des formats",
-      description: "Conventions pour les nombres, les dates et les autres valeurs mises en forme. Tant qu’aucune région n’est choisie, elles suivent la langue d’interface de chaque personne.",
+      description:
+        "Conventions pour les nombres, les dates et les autres valeurs mises en forme. Tant qu’aucune région n’est choisie, elles suivent la langue d’interface de chaque personne.",
     },
     "localization.timeZone": {
       label: "Fuseau horaire",
@@ -209,8 +223,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Quelle der Sprachpakete",
-      description: "Bei mitgelieferten Paketen kann Ihre Organisation die Übersetzungen bereits geprüfter Sprachen bearbeiten. Bei verwalteten Paketen kann Ihre Organisation auch Übersetzungen für Sprachen veröffentlichen, deren Prüfung noch aussteht.",
-      options: { "bundled": "Mitgelieferte Pakete", "managed": "Verwaltete Pakete" },
+      description:
+        "Bei mitgelieferten Paketen kann Ihre Organisation die Übersetzungen bereits geprüfter Sprachen bearbeiten. Bei verwalteten Paketen kann Ihre Organisation auch Übersetzungen für Sprachen veröffentlichen, deren Prüfung noch aussteht.",
+      options: { bundled: "Mitgelieferte Pakete", managed: "Verwaltete Pakete" },
     },
     "localization.fallbackUiLocale": {
       label: "Ersatzsprache",
@@ -219,19 +234,27 @@ export default {
     "localization.currencyDisplay": {
       label: "Währungsanzeige",
       description: "Legt fest, wie die ursprüngliche Währung angezeigt wird. Beträge werden nicht umgerechnet.",
-      options: { "symbol": "Währungssymbol", "code": "Währungscode", "name": "Währungsname", "narrowSymbol": "Kurzes Währungssymbol" },
+      options: {
+        symbol: "Währungssymbol",
+        code: "Währungscode",
+        name: "Währungsname",
+        narrowSymbol: "Kurzes Währungssymbol",
+      },
     },
     "localization.defaultCurrency": {
       label: "Standardwährung",
-      description: "Die Währung, mit der neue Anträge, Formulare und Genehmigungsvorlagen beginnen. Solange Sie keine auswählen, richtet sie sich nach der Region für Formate. Vorhandene Beträge behalten ihre Währung.",
+      description:
+        "Die Währung, mit der neue Anträge, Formulare und Genehmigungsvorlagen beginnen. Solange Sie keine auswählen, richtet sie sich nach der Region für Formate. Vorhandene Beträge behalten ihre Währung.",
     },
     "localization.followDevice": {
       label: "Zeitzone dieses Geräts übernehmen",
-      description: "Wenn die Organisation es erlaubt, wird die Zeitzone des Geräts für die persönliche Anzeige verwendet.",
+      description:
+        "Wenn die Organisation es erlaubt, wird die Zeitzone des Geräts für die persönliche Anzeige verwendet.",
     },
     "localization.formatLocale": {
       label: "Region für Formate",
-      description: "Konventionen für Zahlen, Datumsangaben und andere formatierte Werte. Solange nichts gewählt ist, richten sie sich nach der Oberflächensprache der jeweiligen Person.",
+      description:
+        "Konventionen für Zahlen, Datumsangaben und andere formatierte Werte. Solange nichts gewählt ist, richten sie sich nach der Oberflächensprache der jeweiligen Person.",
     },
     "localization.timeZone": {
       label: "Zeitzone",
@@ -249,8 +272,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Origen de los paquetes de idioma",
-      description: "Con los paquetes incluidos, tu organización puede editar las traducciones de los idiomas revisados. Con los paquetes administrados, tu organización también puede publicar traducciones de los idiomas pendientes de revisión.",
-      options: { "bundled": "Paquetes incluidos", "managed": "Paquetes administrados" },
+      description:
+        "Con los paquetes incluidos, tu organización puede editar las traducciones de los idiomas revisados. Con los paquetes administrados, tu organización también puede publicar traducciones de los idiomas pendientes de revisión.",
+      options: { bundled: "Paquetes incluidos", managed: "Paquetes administrados" },
     },
     "localization.fallbackUiLocale": {
       label: "Idioma alternativo",
@@ -259,11 +283,17 @@ export default {
     "localization.currencyDisplay": {
       label: "Visualización de la moneda",
       description: "Cómo se muestra la moneda original de un importe. No se convierten los importes.",
-      options: { "symbol": "Símbolo", "code": "Código de moneda", "name": "Nombre de la moneda", "narrowSymbol": "Símbolo corto" },
+      options: {
+        symbol: "Símbolo",
+        code: "Código de moneda",
+        name: "Nombre de la moneda",
+        narrowSymbol: "Símbolo corto",
+      },
     },
     "localization.defaultCurrency": {
       label: "Moneda predeterminada",
-      description: "La moneda inicial de las nuevas solicitudes, formularios y plantillas de aprobación. Mientras no elijas una, sigue la región de formato. Los importes existentes conservan su moneda.",
+      description:
+        "La moneda inicial de las nuevas solicitudes, formularios y plantillas de aprobación. Mientras no elijas una, sigue la región de formato. Los importes existentes conservan su moneda.",
     },
     "localization.followDevice": {
       label: "Usar la zona horaria de este dispositivo",
@@ -271,7 +301,8 @@ export default {
     },
     "localization.formatLocale": {
       label: "Región de formato",
-      description: "Convenciones para números, fechas y otros valores con formato. Mientras no se elija ninguna, siguen el idioma de la interfaz de cada persona.",
+      description:
+        "Convenciones para números, fechas y otros valores con formato. Mientras no se elija ninguna, siguen el idioma de la interfaz de cada persona.",
     },
     "localization.timeZone": {
       label: "Zona horaria",
@@ -289,8 +320,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Origen dels paquets d’idioma",
-      description: "Amb els paquets inclosos, la vostra organització pot editar les traduccions dels idiomes revisats. Amb els paquets gestionats, la vostra organització també pot publicar traduccions dels idiomes pendents de revisió.",
-      options: { "bundled": "Paquets inclosos", "managed": "Paquets gestionats" },
+      description:
+        "Amb els paquets inclosos, la vostra organització pot editar les traduccions dels idiomes revisats. Amb els paquets gestionats, la vostra organització també pot publicar traduccions dels idiomes pendents de revisió.",
+      options: { bundled: "Paquets inclosos", managed: "Paquets gestionats" },
     },
     "localization.fallbackUiLocale": {
       label: "Idioma alternatiu",
@@ -299,11 +331,12 @@ export default {
     "localization.currencyDisplay": {
       label: "Visualització de la moneda",
       description: "Com es mostra la moneda original d’un import. No es converteixen els imports.",
-      options: { "symbol": "Símbol", "code": "Codi de moneda", "name": "Nom de la moneda", "narrowSymbol": "Símbol curt" },
+      options: { symbol: "Símbol", code: "Codi de moneda", name: "Nom de la moneda", narrowSymbol: "Símbol curt" },
     },
     "localization.defaultCurrency": {
       label: "Moneda predeterminada",
-      description: "La moneda inicial de les noves sol·licituds, formularis i plantilles d’aprovació. Mentre no en triïs cap, segueix la regió de format. Els imports existents conserven la seva moneda.",
+      description:
+        "La moneda inicial de les noves sol·licituds, formularis i plantilles d’aprovació. Mentre no en triïs cap, segueix la regió de format. Els imports existents conserven la seva moneda.",
     },
     "localization.followDevice": {
       label: "Segueix el fus horari d’aquest dispositiu",
@@ -311,7 +344,8 @@ export default {
     },
     "localization.formatLocale": {
       label: "Regió de format",
-      description: "Convencions per a nombres, dates i altres valors amb format. Mentre no se’n triï cap, segueixen la llengua de la interfície de cada persona.",
+      description:
+        "Convencions per a nombres, dates i altres valors amb format. Mentre no se’n triï cap, segueixen la llengua de la interfície de cada persona.",
     },
     "localization.timeZone": {
       label: "Fus horari",
@@ -329,8 +363,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Origine dei pacchetti di lingue",
-      description: "Con i pacchetti inclusi, la tua organizzazione può modificare le traduzioni delle lingue già revisionate. Con i pacchetti gestiti, la tua organizzazione può anche pubblicare traduzioni per le lingue in attesa di revisione.",
-      options: { "bundled": "Pacchetti inclusi", "managed": "Pacchetti gestiti" },
+      description:
+        "Con i pacchetti inclusi, la tua organizzazione può modificare le traduzioni delle lingue già revisionate. Con i pacchetti gestiti, la tua organizzazione può anche pubblicare traduzioni per le lingue in attesa di revisione.",
+      options: { bundled: "Pacchetti inclusi", managed: "Pacchetti gestiti" },
     },
     "localization.fallbackUiLocale": {
       label: "Lingua di riserva",
@@ -339,11 +374,12 @@ export default {
     "localization.currencyDisplay": {
       label: "Visualizzazione della valuta",
       description: "Come mostrare la valuta originale di un importo. Gli importi non vengono convertiti.",
-      options: { "symbol": "Simbolo", "code": "Codice valuta", "name": "Nome valuta", "narrowSymbol": "Simbolo breve" },
+      options: { symbol: "Simbolo", code: "Codice valuta", name: "Nome valuta", narrowSymbol: "Simbolo breve" },
     },
     "localization.defaultCurrency": {
       label: "Valuta predefinita",
-      description: "La valuta iniziale di nuove richieste, nuovi moduli e nuovi modelli di approvazione. Finché non ne scegli una, segue l’area geografica per i formati. Gli importi esistenti mantengono la propria valuta.",
+      description:
+        "La valuta iniziale di nuove richieste, nuovi moduli e nuovi modelli di approvazione. Finché non ne scegli una, segue l’area geografica per i formati. Gli importi esistenti mantengono la propria valuta.",
     },
     "localization.followDevice": {
       label: "Usa il fuso orario del dispositivo",
@@ -351,11 +387,13 @@ export default {
     },
     "localization.formatLocale": {
       label: "Area geografica per i formati",
-      description: "Convenzioni per numeri, date e altri valori formattati. Finché non se ne sceglie una, seguono la lingua dell’interfaccia di ogni persona.",
+      description:
+        "Convenzioni per numeri, date e altri valori formattati. Finché non se ne sceglie una, seguono la lingua dell’interfaccia di ogni persona.",
     },
     "localization.timeZone": {
       label: "Fuso orario",
-      description: "Fuso orario IANA per la visualizzazione degli orari e come impostazione predefinita per i nuovi contenuti.",
+      description:
+        "Fuso orario IANA per la visualizzazione degli orari e come impostazione predefinita per i nuovi contenuti.",
     },
     "localization.uiLocale": {
       label: "Lingua dell’interfaccia",
@@ -369,8 +407,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Origem dos pacotes de idiomas",
-      description: "Com os pacotes incluídos, sua organização pode editar as traduções dos idiomas já revisados. Com os pacotes gerenciados, sua organização também pode publicar traduções dos idiomas que aguardam revisão.",
-      options: { "bundled": "Pacotes incluídos", "managed": "Pacotes gerenciados" },
+      description:
+        "Com os pacotes incluídos, sua organização pode editar as traduções dos idiomas já revisados. Com os pacotes gerenciados, sua organização também pode publicar traduções dos idiomas que aguardam revisão.",
+      options: { bundled: "Pacotes incluídos", managed: "Pacotes gerenciados" },
     },
     "localization.fallbackUiLocale": {
       label: "Idioma alternativo",
@@ -379,11 +418,12 @@ export default {
     "localization.currencyDisplay": {
       label: "Exibição de moeda",
       description: "Como mostrar a moeda original de um valor. Os valores não são convertidos.",
-      options: { "symbol": "Símbolo", "code": "Código da moeda", "name": "Nome da moeda", "narrowSymbol": "Símbolo curto" },
+      options: { symbol: "Símbolo", code: "Código da moeda", name: "Nome da moeda", narrowSymbol: "Símbolo curto" },
     },
     "localization.defaultCurrency": {
       label: "Moeda padrão",
-      description: "A moeda inicial de novas solicitações, formulários e modelos de aprovação. Enquanto você não escolher uma, ela segue a região dos formatos. Os valores existentes mantêm a moeda deles.",
+      description:
+        "A moeda inicial de novas solicitações, formulários e modelos de aprovação. Enquanto você não escolher uma, ela segue a região dos formatos. Os valores existentes mantêm a moeda deles.",
     },
     "localization.followDevice": {
       label: "Usar o fuso horário deste dispositivo",
@@ -391,7 +431,8 @@ export default {
     },
     "localization.formatLocale": {
       label: "Região dos formatos",
-      description: "Convenções para números, datas e outros valores formatados. Até que uma seja escolhida, elas seguem o idioma da interface de cada pessoa.",
+      description:
+        "Convenções para números, datas e outros valores formatados. Até que uma seja escolhida, elas seguem o idioma da interface de cada pessoa.",
     },
     "localization.timeZone": {
       label: "Fuso horário",
@@ -409,8 +450,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Источник языковых пакетов",
-      description: "При использовании встроенных пакетов организация может редактировать переводы для языков, прошедших проверку. При использовании управляемых пакетов организация также может публиковать переводы для языков, ожидающих проверки.",
-      options: { "bundled": "Встроенные пакеты", "managed": "Управляемые пакеты" },
+      description:
+        "При использовании встроенных пакетов организация может редактировать переводы для языков, прошедших проверку. При использовании управляемых пакетов организация также может публиковать переводы для языков, ожидающих проверки.",
+      options: { bundled: "Встроенные пакеты", managed: "Управляемые пакеты" },
     },
     "localization.fallbackUiLocale": {
       label: "Запасной язык",
@@ -419,11 +461,17 @@ export default {
     "localization.currencyDisplay": {
       label: "Отображение валюты",
       description: "Как показывать исходную валюту суммы. Суммы не пересчитываются.",
-      options: { "symbol": "Символ валюты", "code": "Код валюты", "name": "Название валюты", "narrowSymbol": "Краткий символ валюты" },
+      options: {
+        symbol: "Символ валюты",
+        code: "Код валюты",
+        name: "Название валюты",
+        narrowSymbol: "Краткий символ валюты",
+      },
     },
     "localization.defaultCurrency": {
       label: "Валюта по умолчанию",
-      description: "Валюта, с которой начинаются новые заявки, формы и шаблоны согласования. Пока вы её не выбрали, она определяется регионом форматов. Валюта существующих сумм не меняется.",
+      description:
+        "Валюта, с которой начинаются новые заявки, формы и шаблоны согласования. Пока вы её не выбрали, она определяется регионом форматов. Валюта существующих сумм не меняется.",
     },
     "localization.followDevice": {
       label: "Использовать часовой пояс устройства",
@@ -431,7 +479,8 @@ export default {
     },
     "localization.formatLocale": {
       label: "Регион форматов",
-      description: "Правила записи чисел, дат и других значений. Пока регион не выбран, они следуют языку интерфейса каждого человека.",
+      description:
+        "Правила записи чисел, дат и других значений. Пока регион не выбран, они следуют языку интерфейса каждого человека.",
     },
     "localization.timeZone": {
       label: "Часовой пояс",
@@ -449,8 +498,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Źródło pakietów językowych",
-      description: "W przypadku pakietów wbudowanych organizacja może edytować tłumaczenia w językach, które przeszły weryfikację. W przypadku pakietów zarządzanych organizacja może też publikować tłumaczenia w językach oczekujących na weryfikację.",
-      options: { "bundled": "Pakiety wbudowane", "managed": "Pakiety zarządzane" },
+      description:
+        "W przypadku pakietów wbudowanych organizacja może edytować tłumaczenia w językach, które przeszły weryfikację. W przypadku pakietów zarządzanych organizacja może też publikować tłumaczenia w językach oczekujących na weryfikację.",
+      options: { bundled: "Pakiety wbudowane", managed: "Pakiety zarządzane" },
     },
     "localization.fallbackUiLocale": {
       label: "Język zastępczy",
@@ -459,19 +509,27 @@ export default {
     "localization.currencyDisplay": {
       label: "Wyświetlanie waluty",
       description: "Sposób wyświetlania pierwotnej waluty kwoty. Kwoty nie są przeliczane.",
-      options: { "symbol": "Symbol waluty", "code": "Kod waluty", "name": "Nazwa waluty", "narrowSymbol": "Krótki symbol waluty" },
+      options: {
+        symbol: "Symbol waluty",
+        code: "Kod waluty",
+        name: "Nazwa waluty",
+        narrowSymbol: "Krótki symbol waluty",
+      },
     },
     "localization.defaultCurrency": {
       label: "Waluta domyślna",
-      description: "Waluta początkowa nowych wniosków, formularzy i szablonów zatwierdzania. Dopóki jej nie wybierzesz, wynika z regionu formatowania. Istniejące kwoty zachowują swoją walutę.",
+      description:
+        "Waluta początkowa nowych wniosków, formularzy i szablonów zatwierdzania. Dopóki jej nie wybierzesz, wynika z regionu formatowania. Istniejące kwoty zachowują swoją walutę.",
     },
     "localization.followDevice": {
       label: "Używaj strefy czasowej tego urządzenia",
-      description: "Jeśli organizacja na to pozwala, wyświetlaj czas w widoku osobistym według strefy czasowej urządzenia.",
+      description:
+        "Jeśli organizacja na to pozwala, wyświetlaj czas w widoku osobistym według strefy czasowej urządzenia.",
     },
     "localization.formatLocale": {
       label: "Region formatowania",
-      description: "Zasady zapisu liczb, dat i innych wartości. Dopóki nic nie wybrano, zależą od języka interfejsu danej osoby.",
+      description:
+        "Zasady zapisu liczb, dat i innych wartości. Dopóki nic nie wybrano, zależą od języka interfejsu danej osoby.",
     },
     "localization.timeZone": {
       label: "Strefa czasowa",
@@ -489,8 +547,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Zdroj jazykových balíkov",
-      description: "Pri vstavaných balíkoch môže vaša organizácia upravovať preklady pre už skontrolované jazyky. Pri spravovaných balíkoch môže vaša organizácia zverejňovať preklady aj pre jazyky čakajúce na kontrolu.",
-      options: { "bundled": "Vstavané balíky", "managed": "Spravované balíky" },
+      description:
+        "Pri vstavaných balíkoch môže vaša organizácia upravovať preklady pre už skontrolované jazyky. Pri spravovaných balíkoch môže vaša organizácia zverejňovať preklady aj pre jazyky čakajúce na kontrolu.",
+      options: { bundled: "Vstavané balíky", managed: "Spravované balíky" },
     },
     "localization.fallbackUiLocale": {
       label: "Náhradný jazyk",
@@ -499,11 +558,12 @@ export default {
     "localization.currencyDisplay": {
       label: "Zobrazenie meny",
       description: "Spôsob zobrazenia pôvodnej meny sumy. Sumy sa neprepočítavajú.",
-      options: { "symbol": "Symbol meny", "code": "Kód meny", "name": "Názov meny", "narrowSymbol": "Krátky symbol meny" },
+      options: { symbol: "Symbol meny", code: "Kód meny", name: "Názov meny", narrowSymbol: "Krátky symbol meny" },
     },
     "localization.defaultCurrency": {
       label: "Predvolená mena",
-      description: "Mena, s ktorou začínajú nové žiadosti, formuláre a šablóny schvaľovania. Kým si nejakú nevyberiete, riadi sa oblasťou formátovania. Existujúce sumy si ponechajú svoju menu.",
+      description:
+        "Mena, s ktorou začínajú nové žiadosti, formuláre a šablóny schvaľovania. Kým si nejakú nevyberiete, riadi sa oblasťou formátovania. Existujúce sumy si ponechajú svoju menu.",
     },
     "localization.followDevice": {
       label: "Použiť časové pásmo tohto zariadenia",
@@ -511,7 +571,8 @@ export default {
     },
     "localization.formatLocale": {
       label: "Oblasť formátovania",
-      description: "Pravidlá zápisu čísel, dátumov a iných hodnôt. Kým sa nevyberú, riadia sa jazykom rozhrania každého človeka.",
+      description:
+        "Pravidlá zápisu čísel, dátumov a iných hodnôt. Kým sa nevyberú, riadia sa jazykom rozhrania každého človeka.",
     },
     "localization.timeZone": {
       label: "Časové pásmo",
@@ -529,8 +590,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Sumber paket bahasa",
-      description: "Dengan paket bawaan, organisasi Anda dapat mengedit terjemahan untuk bahasa yang sudah ditinjau. Dengan paket terkelola, organisasi Anda juga dapat menerbitkan terjemahan untuk bahasa yang menunggu peninjauan.",
-      options: { "bundled": "Paket bawaan", "managed": "Paket terkelola" },
+      description:
+        "Dengan paket bawaan, organisasi Anda dapat mengedit terjemahan untuk bahasa yang sudah ditinjau. Dengan paket terkelola, organisasi Anda juga dapat menerbitkan terjemahan untuk bahasa yang menunggu peninjauan.",
+      options: { bundled: "Paket bawaan", managed: "Paket terkelola" },
     },
     "localization.fallbackUiLocale": {
       label: "Bahasa pengganti",
@@ -539,11 +601,12 @@ export default {
     "localization.currencyDisplay": {
       label: "Tampilan mata uang",
       description: "Cara menampilkan mata uang asli suatu nilai. Nilai tidak dikonversi.",
-      options: { "symbol": "Simbol", "code": "Kode mata uang", "name": "Nama mata uang", "narrowSymbol": "Simbol singkat" },
+      options: { symbol: "Simbol", code: "Kode mata uang", name: "Nama mata uang", narrowSymbol: "Simbol singkat" },
     },
     "localization.defaultCurrency": {
       label: "Mata uang default",
-      description: "Mata uang awal untuk permintaan, formulir, dan templat persetujuan baru. Sebelum Anda memilihnya, mata uang mengikuti wilayah format. Nilai yang sudah ada tetap memakai mata uangnya.",
+      description:
+        "Mata uang awal untuk permintaan, formulir, dan templat persetujuan baru. Sebelum Anda memilihnya, mata uang mengikuti wilayah format. Nilai yang sudah ada tetap memakai mata uangnya.",
     },
     "localization.followDevice": {
       label: "Ikuti zona waktu perangkat ini",
@@ -551,7 +614,8 @@ export default {
     },
     "localization.formatLocale": {
       label: "Wilayah format",
-      description: "Aturan penulisan angka, tanggal, dan nilai lain. Sebelum dipilih, aturan ini mengikuti bahasa antarmuka setiap orang.",
+      description:
+        "Aturan penulisan angka, tanggal, dan nilai lain. Sebelum dipilih, aturan ini mengikuti bahasa antarmuka setiap orang.",
     },
     "localization.timeZone": {
       label: "Zona waktu",
@@ -569,8 +633,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "Nguồn gói ngôn ngữ",
-      description: "Khi dùng gói tích hợp, tổ chức của bạn có thể chỉnh sửa bản dịch cho các ngôn ngữ đã được duyệt. Khi dùng gói được quản lý, tổ chức của bạn cũng có thể xuất bản bản dịch cho các ngôn ngữ đang chờ duyệt.",
-      options: { "bundled": "Gói tích hợp", "managed": "Gói được quản lý" },
+      description:
+        "Khi dùng gói tích hợp, tổ chức của bạn có thể chỉnh sửa bản dịch cho các ngôn ngữ đã được duyệt. Khi dùng gói được quản lý, tổ chức của bạn cũng có thể xuất bản bản dịch cho các ngôn ngữ đang chờ duyệt.",
+      options: { bundled: "Gói tích hợp", managed: "Gói được quản lý" },
     },
     "localization.fallbackUiLocale": {
       label: "Ngôn ngữ dự phòng",
@@ -579,11 +644,12 @@ export default {
     "localization.currencyDisplay": {
       label: "Cách hiển thị tiền tệ",
       description: "Cách hiển thị đơn vị tiền tệ gốc của số tiền. Số tiền không được quy đổi.",
-      options: { "symbol": "Ký hiệu", "code": "Mã tiền tệ", "name": "Tên đơn vị tiền tệ", "narrowSymbol": "Ký hiệu ngắn" },
+      options: { symbol: "Ký hiệu", code: "Mã tiền tệ", name: "Tên đơn vị tiền tệ", narrowSymbol: "Ký hiệu ngắn" },
     },
     "localization.defaultCurrency": {
       label: "Đơn vị tiền tệ mặc định",
-      description: "Đơn vị tiền tệ ban đầu của yêu cầu, biểu mẫu và mẫu phê duyệt mới. Khi bạn chưa chọn, đơn vị này theo khu vực định dạng. Các số tiền hiện có giữ nguyên đơn vị tiền tệ.",
+      description:
+        "Đơn vị tiền tệ ban đầu của yêu cầu, biểu mẫu và mẫu phê duyệt mới. Khi bạn chưa chọn, đơn vị này theo khu vực định dạng. Các số tiền hiện có giữ nguyên đơn vị tiền tệ.",
     },
     "localization.followDevice": {
       label: "Theo múi giờ của thiết bị này",
@@ -591,7 +657,8 @@ export default {
     },
     "localization.formatLocale": {
       label: "Khu vực định dạng",
-      description: "Quy ước cho số, ngày tháng và các giá trị khác. Khi chưa chọn, quy ước theo ngôn ngữ giao diện của từng người.",
+      description:
+        "Quy ước cho số, ngày tháng và các giá trị khác. Khi chưa chọn, quy ước theo ngôn ngữ giao diện của từng người.",
     },
     "localization.timeZone": {
       label: "Múi giờ",
@@ -609,8 +676,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "مصدر حزم اللغات",
-      description: "تتيح الحزم المدمجة لمؤسستك تعديل ترجمات اللغات التي تمت مراجعتها. تتيح الحزم المُدارة لمؤسستك أيضًا نشر ترجمات للغات التي تنتظر المراجعة.",
-      options: { "bundled": "حزم مدمجة", "managed": "حزم مُدارة" },
+      description:
+        "تتيح الحزم المدمجة لمؤسستك تعديل ترجمات اللغات التي تمت مراجعتها. تتيح الحزم المُدارة لمؤسستك أيضًا نشر ترجمات للغات التي تنتظر المراجعة.",
+      options: { bundled: "حزم مدمجة", managed: "حزم مُدارة" },
     },
     "localization.fallbackUiLocale": {
       label: "اللغة الاحتياطية",
@@ -619,11 +687,12 @@ export default {
     "localization.currencyDisplay": {
       label: "عرض العملة",
       description: "طريقة عرض العملة الأصلية للمبلغ دون تحويل قيمته.",
-      options: { "symbol": "رمز العملة", "code": "كود العملة", "name": "اسم العملة", "narrowSymbol": "رمز العملة المختصر" },
+      options: { symbol: "رمز العملة", code: "كود العملة", name: "اسم العملة", narrowSymbol: "رمز العملة المختصر" },
     },
     "localization.defaultCurrency": {
       label: "العملة الافتراضية",
-      description: "العملة التي تبدأ بها الطلبات والنماذج وقوالب الموافقة الجديدة. تتبع منطقة التنسيق إلى أن تختار عملة. تحتفظ المبالغ الحالية بعملتها.",
+      description:
+        "العملة التي تبدأ بها الطلبات والنماذج وقوالب الموافقة الجديدة. تتبع منطقة التنسيق إلى أن تختار عملة. تحتفظ المبالغ الحالية بعملتها.",
     },
     "localization.followDevice": {
       label: "اتباع المنطقة الزمنية لهذا الجهاز",
@@ -649,8 +718,9 @@ export default {
     },
     "localization.catalogMode": {
       label: "منبع بسته‌های زبان",
-      description: "با بسته‌های داخلی، سازمان شما می‌تواند ترجمه‌های زبان‌های بازبینی‌شده را ویرایش کند. با بسته‌های مدیریت‌شده، سازمان شما می‌تواند برای زبان‌هایی که در انتظار بازبینی هستند نیز ترجمه منتشر کند.",
-      options: { "bundled": "بسته‌های داخلی", "managed": "بسته‌های مدیریت‌شده" },
+      description:
+        "با بسته‌های داخلی، سازمان شما می‌تواند ترجمه‌های زبان‌های بازبینی‌شده را ویرایش کند. با بسته‌های مدیریت‌شده، سازمان شما می‌تواند برای زبان‌هایی که در انتظار بازبینی هستند نیز ترجمه منتشر کند.",
+      options: { bundled: "بسته‌های داخلی", managed: "بسته‌های مدیریت‌شده" },
     },
     "localization.fallbackUiLocale": {
       label: "زبان جایگزین",
@@ -659,11 +729,12 @@ export default {
     "localization.currencyDisplay": {
       label: "نمایش ارز",
       description: "شیوهٔ نمایش ارز اصلی مبلغ. مبلغ تبدیل نمی‌شود.",
-      options: { "symbol": "نماد ارز", "code": "کد ارز", "name": "نام ارز", "narrowSymbol": "نماد کوتاه ارز" },
+      options: { symbol: "نماد ارز", code: "کد ارز", name: "نام ارز", narrowSymbol: "نماد کوتاه ارز" },
     },
     "localization.defaultCurrency": {
       label: "ارز پیش‌فرض",
-      description: "ارزی که درخواست‌ها، فرم‌ها و الگوهای تأیید جدید با آن شروع می‌شوند. تا زمانی که ارزی انتخاب نکنید، از منطقهٔ قالب‌بندی پیروی می‌کند. ارز مبلغ‌های موجود تغییر نمی‌کند.",
+      description:
+        "ارزی که درخواست‌ها، فرم‌ها و الگوهای تأیید جدید با آن شروع می‌شوند. تا زمانی که ارزی انتخاب نکنید، از منطقهٔ قالب‌بندی پیروی می‌کند. ارز مبلغ‌های موجود تغییر نمی‌کند.",
     },
     "localization.followDevice": {
       label: "استفاده از منطقهٔ زمانی این دستگاه",
@@ -671,7 +742,8 @@ export default {
     },
     "localization.formatLocale": {
       label: "منطقهٔ قالب‌بندی",
-      description: "قواعد نمایش اعداد، تاریخ‌ها و مقدارهای دیگر. تا وقتی منطقه‌ای انتخاب نشده، از زبان رابط هر شخص پیروی می‌کند.",
+      description:
+        "قواعد نمایش اعداد، تاریخ‌ها و مقدارهای دیگر. تا وقتی منطقه‌ای انتخاب نشده، از زبان رابط هر شخص پیروی می‌کند.",
     },
     "localization.timeZone": {
       label: "منطقهٔ زمانی",

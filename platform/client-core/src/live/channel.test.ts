@@ -4,9 +4,21 @@ import type { EventEnvelope } from "@open-workspace/core/event";
 import { connectLive } from "./channel.ts";
 
 const fileChanged = (id: string, workspace = "one"): EventEnvelope => ({
-  specversion: "1.0", id, workspace, type: "files.file.changed", typeversion: 1, module: "files", actorid: "writer",
-  actorkind: "person", subject: "file", requestid: id, correlationid: id, source: `/workspaces/${workspace}/modules/files`,
-  time: "2026-11-22T00:00:00Z", datacontenttype: "application/json", data: {},
+  specversion: "1.0",
+  id,
+  workspace,
+  type: "files.file.changed",
+  typeversion: 1,
+  module: "files",
+  actorid: "writer",
+  actorkind: "person",
+  subject: "file",
+  requestid: id,
+  correlationid: id,
+  source: `/workspaces/${workspace}/modules/files`,
+  time: "2026-11-22T00:00:00Z",
+  datacontenttype: "application/json",
+  data: {},
 });
 
 function browser(context: TestContext) {
@@ -23,10 +35,19 @@ function browser(context: TestContext) {
     onerror?: () => void;
     onmessage?: (frame: { data: string }) => void;
     onclose?: (event?: { code: number }) => void;
-    constructor() { sockets.push(this); }
-    send(frame: string) { this.sent.push(JSON.parse(frame)); }
-    frame(message: unknown) { this.onmessage?.({ data: JSON.stringify(message) }); }
-    close() { this.closing = true; this.readyState = TestSocket.CLOSING; }
+    constructor() {
+      sockets.push(this);
+    }
+    send(frame: string) {
+      this.sent.push(JSON.parse(frame));
+    }
+    frame(message: unknown) {
+      this.onmessage?.({ data: JSON.stringify(message) });
+    }
+    close() {
+      this.closing = true;
+      this.readyState = TestSocket.CLOSING;
+    }
   }
   context.mock.timers.enable({ apis: ["setTimeout", "Date"] });
   context.mock.method(Math, "random", () => 0);
@@ -45,14 +66,18 @@ function browser(context: TestContext) {
   return sockets;
 }
 
-const options = { url: "wss://workspace.example/workspace-api/live", workspace: "one", backoff: { first: 100, longest: 400 } };
+const options = {
+  url: "wss://workspace.example/workspace-api/live",
+  workspace: "one",
+  backoff: { first: 100, longest: 400 },
+};
 const types = ["files.file.*"];
 
-test("RT1: a silent open socket resumes from the last event and ignores stale callbacks", t => {
+test("RT1: a silent open socket resumes from the last event and ignores stale callbacks", (t) => {
   const sockets = browser(t);
   const channel = connectLive(options);
   const seen: string[] = [];
-  channel.listen(types, event => seen.push(event.id));
+  channel.listen(types, (event) => seen.push(event.id));
   const stale = sockets[0];
   stale.onopen!();
   stale.frame({ type: "event", event: fileChanged("a") });
@@ -79,7 +104,7 @@ test("RT1: a silent open socket resumes from the last event and ignores stale ca
   channel.close();
 });
 
-test("RT1: focus follows reconnect, ignores late cleanup and clears when the view closes", t => {
+test("RT1: focus follows reconnect, ignores late cleanup and clears when the view closes", (t) => {
   const sockets = browser(t);
   const channel = connectLive(options);
   const views: unknown[] = [];
@@ -180,10 +205,20 @@ test("a new listener never inherits late frames or a cursor from the retiring so
 test("a reset waits for the current workspace and can continue on the same subscription", async (context) => {
   const sockets = browser(context);
   const confirmed: ((current: boolean) => void)[] = [];
-  const channel = connectLive({ ...options, onReset: () => new Promise<boolean>((resolve) => { confirmed.push(resolve); }) });
+  const channel = connectLive({
+    ...options,
+    onReset: () =>
+      new Promise<boolean>((resolve) => {
+        confirmed.push(resolve);
+      }),
+  });
   const readAgain: string[] = [];
   const delivered: string[] = [];
-  channel.listen(types, ({ id }) => delivered.push(id), (reason) => readAgain.push(reason));
+  channel.listen(
+    types,
+    ({ id }) => delivered.push(id),
+    (reason) => readAgain.push(reason),
+  );
   const [socket] = sockets;
   socket.onopen?.();
   assert.deepEqual(readAgain, []);
@@ -206,11 +241,15 @@ test("a reset waits for the current workspace and can continue on the same subsc
   channel.close();
 });
 
-test("a burst of gaps triggers one trailing refresh and a disconnect cannot skip it", context => {
+test("a burst of gaps triggers one trailing refresh and a disconnect cannot skip it", (context) => {
   const sockets = browser(context);
   const channel = connectLive(options);
   const resets: string[] = [];
-  channel.listen(types, () => {}, reason => resets.push(reason));
+  channel.listen(
+    types,
+    () => {},
+    (reason) => resets.push(reason),
+  );
   const [first] = sockets;
   first.onopen?.();
   const gap = { type: "reset", reason: "Reload" };
@@ -246,7 +285,8 @@ test("an over-limit listener leaves existing subscriptions intact", (context) =>
   stop();
   channel.listen(["files.file.next"], () => {});
   assert.deepEqual(socket.sent.slice(1), [
-    { type: "unsubscribe", types: held }, { type: "subscribe", types: ["files.file.next"] },
+    { type: "unsubscribe", types: held },
+    { type: "subscribe", types: ["files.file.next"] },
   ]);
   channel.close();
 });

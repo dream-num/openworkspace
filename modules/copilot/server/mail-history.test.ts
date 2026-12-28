@@ -5,46 +5,79 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { mailHistory } from "./mail-history.ts";
 
-const context: ExecutionContext = { workspace: "office", actor: { kind: "person", id: "reader", name: "Reader" },
-  channel: "page", scopes: ["read"], requestId: "question" };
+const context: ExecutionContext = {
+  workspace: "office",
+  actor: { kind: "person", id: "reader", name: "Reader" },
+  channel: "page",
+  scopes: ["read"],
+  requestId: "question",
+};
 const input = { mailbox: "orders@example.test", question: "When is the Cedar delivery?" };
 const message = { id: "provider-only-identifier", text: "Delivery is on 3 June.", subject: "Cedar" };
-const viewer = Object.fromEntries(Object.keys(capabilityOf).map(key => [key, key === "canRead"])) as unknown as FileCapabilities;
+const viewer = Object.fromEntries(
+  Object.keys(capabilityOf).map((key) => [key, key === "canRead"]),
+) as unknown as FileCapabilities;
 
-function fixture(beforeSend: (leg: number, state: { readable: boolean; included: boolean; draftHit: boolean; draftBody: boolean }) => void, excerpt = "on 3 June") {
+function fixture(
+  beforeSend: (
+    leg: number,
+    state: { readable: boolean; included: boolean; draftHit: boolean; draftBody: boolean },
+  ) => void,
+  excerpt = "on 3 June",
+) {
   const state = { readable: true, included: true, draftHit: false, draftBody: false };
   const sent: number[] = [];
   let calls = 0;
   const service = mailHistory({
     use: "copilot.chat",
-    authorization: { async check(caller, ref, action) {
-      assert.deepEqual([caller, ref, action], [context, { workspace: context.workspace, type: "mail.mailbox", id: input.mailbox }, "read"]);
-      if (!state.readable) throw new WorkspaceError("forbidden", "Access removed.");
-      return { role: "viewer", owner: false, capabilities: viewer };
-    } },
+    authorization: {
+      async check(caller, ref, action) {
+        assert.deepEqual(
+          [caller, ref, action],
+          [context, { workspace: context.workspace, type: "mail.mailbox", id: input.mailbox }, "read"],
+        );
+        if (!state.readable) throw new WorkspaceError("forbidden", "Access removed.");
+        return { role: "viewer", owner: false, capabilities: viewer };
+      },
+    },
     registry: {
-      async check() { return { findings: [] }; },
+      async check() {
+        return { findings: [] };
+      },
       async execute(id, args, caller) {
         assert.deepEqual(caller, context);
         if (id === "mail.message.search") {
           assert.deepEqual(args, { mailbox: input.mailbox, folder: "all", text: "Cedar", limit: 5 });
-          return { mailbox: input.mailbox, messages: state.included ? [{ id: message.id, draft: state.draftHit }] : [] };
+          return {
+            mailbox: input.mailbox,
+            messages: state.included ? [{ id: message.id, draft: state.draftHit }] : [],
+          };
         }
         assert.equal(id, "mail.thread.get");
         assert.deepEqual(args, { mailbox: input.mailbox, message: message.id });
-        return { mailbox: input.mailbox, messages: [{ ...message, folders: state.draftBody ? ["drafts"] : ["inbox"] }] };
+        return {
+          mailbox: input.mailbox,
+          messages: [{ ...message, folders: state.draftBody ? ["drafts"] : ["inbox"] }],
+        };
       },
     },
     models: {
-      async available() { return { state: "ready" }; },
+      async available() {
+        return { state: "ready" };
+      },
       async generate(request) {
         const leg = ++calls;
         // The model queue calls authorize again when a provider slot opens, immediately before sending a request.
         beforeSend(leg, state);
         await request.authorize!();
         sent.push(leg);
-        return { finish: "stop", toolCalls: [], usage: {}, text: "",
-          output: leg === 1 ? { term: "Cedar" } : { source: 1, excerpt } };
+        return {
+          finish: "stop",
+          toolCalls: [],
+          usage: {},
+          text: "",
+          output: leg === 1 ? { term: "Cedar" } : { source: 1, excerpt },
+        };
       },
     },
   });
@@ -53,14 +86,18 @@ function fixture(beforeSend: (leg: number, state: { readable: boolean; included:
 
 test("a shared mailbox revoked in the model queue cannot be sent to either provider leg", async () => {
   for (const blocked of [1, 2]) {
-    const { ask, sent } = fixture((leg, state) => { if (leg === blocked) state.readable = false; });
+    const { ask, sent } = fixture((leg, state) => {
+      if (leg === blocked) state.readable = false;
+    });
     await assert.rejects(async () => ask(), { code: "forbidden" });
     assert.deepEqual(sent, blocked === 1 ? [] : [1]);
   }
 });
 
 test("mail that leaves All Mail in the provider queue is excluded even if its thread is still readable", async () => {
-  const { ask, sent } = fixture((leg, state) => { if (leg === 2) state.included = false; });
+  const { ask, sent } = fixture((leg, state) => {
+    if (leg === 2) state.included = false;
+  });
   await assert.rejects(async () => ask(), { code: "conflict" });
   assert.deepEqual(sent, [1]);
 });
@@ -68,7 +105,9 @@ test("mail that leaves All Mail in the provider queue is excluded even if its th
 test("a draft in search or in a thread cannot supply an answer, including after reauthorization", async () => {
   for (const field of ["draftHit", "draftBody"] as const) {
     for (const changed of [1, 2]) {
-      const { ask, sent } = fixture((leg, state) => { if (leg === changed) state[field] = true; });
+      const { ask, sent } = fixture((leg, state) => {
+        if (leg === changed) state[field] = true;
+      });
       if (changed === 1) assert.deepEqual(await ask(), { found: false });
       else await assert.rejects(async () => ask(), { code: "conflict" });
       assert.deepEqual(sent, [1]);

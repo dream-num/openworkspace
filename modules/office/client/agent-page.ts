@@ -19,7 +19,10 @@ let held: { file: string; token: string } | undefined;
 const apps = new Map<string, string>();
 
 /** Reads the token from the address, and leaves the address without it. */
-export function takeAgentToken(location: Pick<Location, "hash" | "pathname" | "search">, history: Pick<History, "replaceState">) {
+export function takeAgentToken(
+  location: Pick<Location, "hash" | "pathname" | "search">,
+  history: Pick<History, "replaceState">,
+) {
   const match = route.exec(location.hash);
   if (!match?.[2]) return;
   const token = new URLSearchParams(match[2]).get(AGENT_PAGE_TOKEN);
@@ -48,6 +51,8 @@ export function takeHeldToken(file: string) {
 }
 
 /** Says which app the agent's page of `file` works as, once the editor has asked the workspace. */
-export const setAgentApp = (file: string, app: string) => { apps.set(file, app); };
+export const setAgentApp = (file: string, app: string) => {
+  apps.set(file, app);
+};
 /** The app the agent's page of `file` works as: `undefined` where it is not such a page's document. */
 export const agentApp = (file: string) => apps.get(file);

@@ -13,11 +13,26 @@ import type { EventDefinition } from "./event.ts";
  */
 
 /** What a machine can run. The store roles below share the database, the object store and the bus. */
-export const clusterRoles = ["api", "collab", "worker", "search", "live", "exchange", "media", "recorder", "speech", "chat", "llm", "mail", "gateway"] as const;
+export const clusterRoles = [
+  "api",
+  "collab",
+  "worker",
+  "search",
+  "live",
+  "exchange",
+  "media",
+  "recorder",
+  "speech",
+  "chat",
+  "llm",
+  "mail",
+  "gateway",
+] as const;
 export type ClusterRole = (typeof clusterRoles)[number];
 /** The roles that are given the shared stores and the secret key (design, section 8, "Least privilege per role"). */
 export const storeRoles: readonly ClusterRole[] = ["api", "collab", "worker", "search", "live", "exchange"];
-export const holdsStores = (roles: readonly string[]) => roles.some((role) => (storeRoles as readonly string[]).includes(role));
+export const holdsStores = (roles: readonly string[]) =>
+  roles.some((role) => (storeRoles as readonly string[]).includes(role));
 
 /** A machine writes its heartbeat this often, and one silent for `UNREACHABLE_MS` is shown unreachable and given no new work. */
 export const HEARTBEAT_MS = 10_000;
@@ -38,9 +53,14 @@ export const CONTROL_PORT = 3011;
 
 /** A token as it is handed out: `owj_<cluster id>.<secret>.<fingerprint of the cluster's authority>`. */
 export const TOKEN_PREFIX = "owj_";
-export interface JoinToken { cluster: string; secret: string; fingerprint: string }
+export interface JoinToken {
+  cluster: string;
+  secret: string;
+  fingerprint: string;
+}
 const tokenPart = /^[A-Za-z0-9_-]{16,128}$/;
-export const formatJoinToken = (token: JoinToken) => `${TOKEN_PREFIX}${token.cluster}.${token.secret}.${token.fingerprint}`;
+export const formatJoinToken = (token: JoinToken) =>
+  `${TOKEN_PREFIX}${token.cluster}.${token.secret}.${token.fingerprint}`;
 /** Reads a token, or answers `undefined` for text that is not one. */
 export function parseJoinToken(text: string): JoinToken | undefined {
   const trimmed = text.trim();
@@ -57,8 +77,17 @@ export function parseJoinToken(text: string): JoinToken | undefined {
  * that keeps its data on one machine (SQLite, or files in the data directory).
  */
 export const joinRefusals = [
-  "token_unknown", "token_used", "token_expired", "token_revoked", "role_not_allowed", "cluster_mismatch",
-  "version_mismatch", "features_mismatch", "needs_shared_stores", "proof_invalid", "name_taken",
+  "token_unknown",
+  "token_used",
+  "token_expired",
+  "token_revoked",
+  "role_not_allowed",
+  "cluster_mismatch",
+  "version_mismatch",
+  "features_mismatch",
+  "needs_shared_stores",
+  "proof_invalid",
+  "name_taken",
 ] as const;
 export type JoinRefusal = (typeof joinRefusals)[number];
 
@@ -165,112 +194,266 @@ export interface NodeConfiguration {
 /* Capabilities and events. */
 
 const base = {
-  version: 1, module: "workspace", execution: "inline", openWorld: false, channels: ["http", "cli"],
-  leftOut: administrationLeftOut, administrative: true,
+  version: 1,
+  module: "workspace",
+  execution: "inline",
+  openWorld: false,
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+  administrative: true,
 } as const;
 const roleSchema = { type: "string", enum: clusterRoles } as const;
 const nodeSchema = {
-  type: "object", required: ["id", "name", "roles", "address", "version", "features", "state", "reachable", "load", "joinedAt", "certificate"],
+  type: "object",
+  required: [
+    "id",
+    "name",
+    "roles",
+    "address",
+    "version",
+    "features",
+    "state",
+    "reachable",
+    "load",
+    "joinedAt",
+    "certificate",
+  ],
   properties: {
-    id: { type: "string" }, name: { type: "string" }, roles: { type: "array", items: roleSchema },
+    id: { type: "string" },
+    name: { type: "string" },
+    roles: { type: "array", items: roleSchema },
     address: { type: "string", description: "Where the other machines reach its control listener, host:port." },
-    version: { type: "string" }, features: { type: "array", items: { type: "string" } },
+    version: { type: "string" },
+    features: { type: "array", items: { type: "string" } },
     state: { type: "string", enum: ["active", "draining", "left", "removed"] },
     reachable: { type: "boolean", description: "Whether it wrote a heartbeat within the last 30 seconds." },
-    load: { type: "object", additionalProperties: { type: "number" }, description: "cpu and memory from 0 to 1, and what its roles count." },
-    joinedAt: { type: "string", description: "An ISO 8601 time." }, heartbeatAt: { type: "string", description: "An ISO 8601 time." }, removedAt: { type: "string", description: "An ISO 8601 time." },
-    certificate: { type: "object", required: ["serial", "expiresAt"], properties: { serial: { type: "string" }, expiresAt: { type: "string", description: "An ISO 8601 time." } } },
+    load: {
+      type: "object",
+      additionalProperties: { type: "number" },
+      description: "cpu and memory from 0 to 1, and what its roles count.",
+    },
+    joinedAt: { type: "string", description: "An ISO 8601 time." },
+    heartbeatAt: { type: "string", description: "An ISO 8601 time." },
+    removedAt: { type: "string", description: "An ISO 8601 time." },
+    certificate: {
+      type: "object",
+      required: ["serial", "expiresAt"],
+      properties: { serial: { type: "string" }, expiresAt: { type: "string", description: "An ISO 8601 time." } },
+    },
   },
 } as const;
 const tokenSchema = {
-  type: "object", required: ["id", "roles", "createdAt", "createdBy", "expiresAt", "usesLeft", "uses", "state"],
+  type: "object",
+  required: ["id", "roles", "createdAt", "createdBy", "expiresAt", "usesLeft", "uses", "state"],
   properties: {
-    id: { type: "string" }, roles: { type: "array", items: roleSchema }, createdAt: { type: "string", description: "An ISO 8601 time." },
-    createdBy: { type: "object", required: ["id", "name"], properties: { id: { type: "string" }, name: { type: "string" } } },
-    expiresAt: { type: "string", description: "An ISO 8601 time." }, usesLeft: { type: "integer" }, uses: { type: "integer" },
-    state: { type: "string", enum: ["usable", "used", "expired", "revoked"] }, note: { type: "string" },
+    id: { type: "string" },
+    roles: { type: "array", items: roleSchema },
+    createdAt: { type: "string", description: "An ISO 8601 time." },
+    createdBy: {
+      type: "object",
+      required: ["id", "name"],
+      properties: { id: { type: "string" }, name: { type: "string" } },
+    },
+    expiresAt: { type: "string", description: "An ISO 8601 time." },
+    usesLeft: { type: "integer" },
+    uses: { type: "integer" },
+    state: { type: "string", enum: ["usable", "used", "expired", "revoked"] },
+    note: { type: "string" },
   },
 } as const;
 
 export const clusterCapabilities = {
   get: {
-    ...base, id: "workspace.cluster.get", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...base,
+    id: "workspace.cluster.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "workspace.cluster" }],
-    description: "Reads the cluster this workspace runs on: its id, the version and features every machine must have, the fingerprint of its certificate authority, whether its stores can be shared, and every machine of its roster with roles, address, version, state, load and last heartbeat. For the deployment's administrators.",
+    description:
+      "Reads the cluster this workspace runs on: its id, the version and features every machine must have, the fingerprint of its certificate authority, whether its stores can be shared, and every machine of its roster with roles, address, version, state, load and last heartbeat. For the deployment's administrators.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: {
-      type: "object", required: ["id", "version", "features", "fingerprint", "stores", "createdAt", "nodes"],
+      type: "object",
+      required: ["id", "version", "features", "fingerprint", "stores", "createdAt", "nodes"],
       properties: {
-        id: { type: "string" }, version: { type: "string" }, features: { type: "array", items: { type: "string" } },
-        fingerprint: { type: "string", description: "SHA-256 of the authority's certificate, base64url; the last part of every token." },
-        stores: { type: "object", required: ["database", "objects", "shared"], properties: { database: { type: "string" }, objects: { type: "string" }, shared: { type: "boolean" } } },
-        createdAt: { type: "string", description: "An ISO 8601 time." }, nodes: { type: "array", items: nodeSchema },
+        id: { type: "string" },
+        version: { type: "string" },
+        features: { type: "array", items: { type: "string" } },
+        fingerprint: {
+          type: "string",
+          description: "SHA-256 of the authority's certificate, base64url; the last part of every token.",
+        },
+        stores: {
+          type: "object",
+          required: ["database", "objects", "shared"],
+          properties: { database: { type: "string" }, objects: { type: "string" }, shared: { type: "boolean" } },
+        },
+        createdAt: { type: "string", description: "An ISO 8601 time." },
+        nodes: { type: "array", items: nodeSchema },
       },
     },
   },
   createToken: {
-    ...base, id: "workspace.cluster.token.create", kind: "command", effect: "write", idempotent: false, oneTimeResult: true, requires: { scopes: ["write"] },
+    ...base,
+    id: "workspace.cluster.token.create",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    oneTimeResult: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "create", resource: "workspace.token", undo: "workspace.cluster.token.revoke" }],
-    description: "Makes a token a new machine joins the cluster with, for the roles named: ows join <address> --token <token>. The token is shown once; it lives an hour and is used once unless said otherwise. For the deployment's administrators.",
+    description:
+      "Makes a token a new machine joins the cluster with, for the roles named: ows join <address> --token <token>. The token is shown once; it lives an hour and is used once unless said otherwise. For the deployment's administrators.",
     input: {
-      type: "object", additionalProperties: false, required: ["roles"],
+      type: "object",
+      additionalProperties: false,
+      required: ["roles"],
       properties: {
-        roles: { type: "array", items: roleSchema, minItems: 1, uniqueItems: true, description: "The roles a machine that joins with it may run." },
-        expiresInMinutes: { type: "integer", minimum: 1, maximum: TOKEN_MAX_MINUTES, description: `How long it can be used. Default ${TOKEN_MINUTES}.` },
-        uses: { type: "integer", minimum: 1, maximum: TOKEN_MAX_USES, description: "How many machines may join with it. Default 1." },
+        roles: {
+          type: "array",
+          items: roleSchema,
+          minItems: 1,
+          uniqueItems: true,
+          description: "The roles a machine that joins with it may run.",
+        },
+        expiresInMinutes: {
+          type: "integer",
+          minimum: 1,
+          maximum: TOKEN_MAX_MINUTES,
+          description: `How long it can be used. Default ${TOKEN_MINUTES}.`,
+        },
+        uses: {
+          type: "integer",
+          minimum: 1,
+          maximum: TOKEN_MAX_USES,
+          description: "How many machines may join with it. Default 1.",
+        },
         note: { type: "string", maxLength: 200, description: "What it is for, shown in the list of tokens." },
       },
     },
-    output: { type: "object", required: ["token", "view"], properties: { token: { type: "string", description: "owj_<cluster>.<secret>.<fingerprint>, shown this once." }, view: tokenSchema } },
+    output: {
+      type: "object",
+      required: ["token", "view"],
+      properties: {
+        token: { type: "string", description: "owj_<cluster>.<secret>.<fingerprint>, shown this once." },
+        view: tokenSchema,
+      },
+    },
   },
   listTokens: {
-    ...base, id: "workspace.cluster.token.list", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...base,
+    id: "workspace.cluster.token.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "workspace.token" }],
-    description: "Lists the cluster's join tokens, newest first, each with its roles, maker, expiry, uses left and whether it can still be used. Never the tokens themselves. For the deployment's administrators.",
-    input: { type: "object", additionalProperties: false, properties: { limit: { type: "integer", minimum: 1, maximum: 200 } } },
+    description:
+      "Lists the cluster's join tokens, newest first, each with its roles, maker, expiry, uses left and whether it can still be used. Never the tokens themselves. For the deployment's administrators.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      properties: { limit: { type: "integer", minimum: 1, maximum: 200 } },
+    },
     output: { type: "array", items: tokenSchema },
   },
   revokeToken: {
-    ...base, id: "workspace.cluster.token.revoke", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    ...base,
+    id: "workspace.cluster.token.revoke",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "revoke", resource: "workspace.token" }],
-    description: "Revokes a join token so that no machine can join with it any more. Machines that joined with it stay. For the deployment's administrators.",
+    description:
+      "Revokes a join token so that no machine can join with it any more. Machines that joined with it stay. For the deployment's administrators.",
     input: { type: "object", additionalProperties: false, required: ["id"], properties: { id: { type: "string" } } },
     output: tokenSchema,
   },
   removeNode: {
-    ...base, id: "workspace.cluster.node.remove", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+    ...base,
+    id: "workspace.cluster.node.remove",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "remove_member", resource: "workspace.node" }],
-    description: "Removes a machine from the cluster while it runs: its certificate is revoked, the other machines refuse it at once, the tasks it held go back to the queues for others, and it stops at its next heartbeat. It must join again with a new token to come back. For the deployment's administrators.",
+    description:
+      "Removes a machine from the cluster while it runs: its certificate is revoked, the other machines refuse it at once, the tasks it held go back to the queues for others, and it stops at its next heartbeat. It must join again with a new token to come back. For the deployment's administrators.",
     input: { type: "object", additionalProperties: false, required: ["id"], properties: { id: { type: "string" } } },
     output: nodeSchema,
   },
   enable: {
-    ...base, id: "workspace.cluster.enable", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    ...base,
+    id: "workspace.cluster.enable",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "enable", resource: "workspace.cluster" }],
-    description: "Turns this one-machine installation into the first machine of a cluster (ows cluster enable). It checks that the PostgreSQL database, the S3-compatible object store and the bus named answer, that the database holds no other workspace, that nothing kept here cannot move, and that this machine's environment does not set other stores; with check it stops there and answers the checks. Otherwise the server moves the data, the files and the settings to those stores the next time it starts, and becomes the cluster's first machine, ready for tokens; on the command line, with the server stopped, the move is made at once. Answers the checks, what happens next and, once moved, the cluster and this machine. For the deployment's administrators.",
+    description:
+      "Turns this one-machine installation into the first machine of a cluster (ows cluster enable). It checks that the PostgreSQL database, the S3-compatible object store and the bus named answer, that the database holds no other workspace, that nothing kept here cannot move, and that this machine's environment does not set other stores; with check it stops there and answers the checks. Otherwise the server moves the data, the files and the settings to those stores the next time it starts, and becomes the cluster's first machine, ready for tokens; on the command line, with the server stopped, the move is made at once. Answers the checks, what happens next and, once moved, the cluster and this machine. For the deployment's administrators.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        database: { type: "string", maxLength: 2000, description: "The empty PostgreSQL database to move into, postgres://user:password@host:5432/name. Leave out on an installation that is on PostgreSQL already." },
-        objects: { type: "string", maxLength: 2000, description: "The S3-compatible object store, s3://[key:secret@]bucket[/prefix][?endpoint=https://…&region=…&path-style=true]. Leave out on an installation whose files are in one already." },
-        bus: { type: "string", maxLength: 2000, description: "The bus every machine shares, one or more redis:// or rediss:// addresses of Valkey separated by commas. Leave out where WORKSPACE_BUS names one." },
-        url: { type: "string", maxLength: 2000, description: "The address people open the workspace at, which machines join through. Default: WORKSPACE_URL." },
-        address: { type: "string", maxLength: 300, description: `host:port where the other machines reach this one's control listener. Default: this machine's name and port ${CONTROL_PORT}.` },
-        name: { type: "string", maxLength: 120, description: "This machine's name in the roster. Default: its host name." },
+        database: {
+          type: "string",
+          maxLength: 2000,
+          description:
+            "The empty PostgreSQL database to move into, postgres://user:password@host:5432/name. Leave out on an installation that is on PostgreSQL already.",
+        },
+        objects: {
+          type: "string",
+          maxLength: 2000,
+          description:
+            "The S3-compatible object store, s3://[key:secret@]bucket[/prefix][?endpoint=https://…&region=…&path-style=true]. Leave out on an installation whose files are in one already.",
+        },
+        bus: {
+          type: "string",
+          maxLength: 2000,
+          description:
+            "The bus every machine shares, one or more redis:// or rediss:// addresses of Valkey separated by commas. Leave out where WORKSPACE_BUS names one.",
+        },
+        url: {
+          type: "string",
+          maxLength: 2000,
+          description: "The address people open the workspace at, which machines join through. Default: WORKSPACE_URL.",
+        },
+        address: {
+          type: "string",
+          maxLength: 300,
+          description: `host:port where the other machines reach this one's control listener. Default: this machine's name and port ${CONTROL_PORT}.`,
+        },
+        name: {
+          type: "string",
+          maxLength: 120,
+          description: "This machine's name in the roster. Default: its host name.",
+        },
         check: { type: "boolean", description: "Only check the stores and answer, changing nothing." },
       },
     },
     output: {
-      type: "object", required: ["state", "checks", "next"],
+      type: "object",
+      required: ["state", "checks", "next"],
       properties: {
-        state: { type: "string", enum: ["checked", "scheduled", "enabled"], description: "checked: only checked; scheduled: moved when the server next starts; enabled: moved, this machine is the cluster's first." },
+        state: {
+          type: "string",
+          enum: ["checked", "scheduled", "enabled"],
+          description:
+            "checked: only checked; scheduled: moved when the server next starts; enabled: moved, this machine is the cluster's first.",
+        },
         checks: {
           type: "array",
           items: {
-            type: "object", required: ["store", "ok", "detail"],
+            type: "object",
+            required: ["store", "ok", "detail"],
             properties: {
               store: { type: "string", enum: ["settings", "database", "objects", "bus", "documents"] },
-              ok: { type: "boolean" }, detail: { type: "string", description: "What was found, naming no secret." },
+              ok: { type: "boolean" },
+              detail: { type: "string", description: "What was found, naming no secret." },
             },
           },
         },
@@ -278,7 +461,9 @@ export const clusterCapabilities = {
         cluster: { type: "string", description: "The cluster's id, once moved." },
         node: { type: "string", description: "This machine's id in the roster, once moved." },
         moved: {
-          type: "object", required: ["rows", "files", "bytes"], description: "What was moved, once moved.",
+          type: "object",
+          required: ["rows", "files", "bytes"],
+          description: "What was moved, once moved.",
           properties: { rows: { type: "integer" }, files: { type: "integer" }, bytes: { type: "integer" } },
         },
       },
@@ -287,7 +472,11 @@ export const clusterCapabilities = {
 } satisfies Record<string, CapabilityDefinition>;
 
 /** What `workspace.cluster.enable` checks before a one-machine installation becomes a cluster's first machine. */
-export type EnableCheck = { store: "settings" | "database" | "objects" | "bus" | "documents"; ok: boolean; detail: string };
+export type EnableCheck = {
+  store: "settings" | "database" | "objects" | "bus" | "documents";
+  ok: boolean;
+  detail: string;
+};
 export interface EnableReport {
   state: "checked" | "scheduled" | "enabled";
   checks: EnableCheck[];
@@ -298,30 +487,85 @@ export interface EnableReport {
 }
 
 const nodeData = {
-  type: "object", additionalProperties: false, required: ["id", "name", "roles"],
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "name", "roles"],
   properties: { id: { type: "string" }, name: { type: "string" }, roles: { type: "array", items: { type: "string" } } },
 } as const;
 const tokenData = {
-  type: "object", additionalProperties: false, required: ["id", "roles"],
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "roles"],
   properties: { id: { type: "string" }, roles: { type: "array", items: { type: "string" } } },
 } as const;
 export const clusterEvents: EventDefinition[] = [
-  { type: "workspace.cluster.node.joined", version: 1, resource: "workspace.node", description: "A machine joined the cluster with a token and was given a certificate and the configuration of its roles.", data: nodeData },
-  { type: "workspace.cluster.node.left", version: 1, resource: "workspace.node", description: "A machine left the cluster by itself, after finishing or handing back what it held.", data: nodeData },
-  { type: "workspace.cluster.node.removed", version: 1, resource: "workspace.node", description: "An administrator removed a machine from the cluster: its certificate is revoked and its tasks went back to the queues.", data: nodeData },
-  { type: "workspace.cluster.token.created", version: 1, resource: "workspace.token", description: "An administrator made a token for machines to join the cluster with, for the roles it names.", data: tokenData },
-  { type: "workspace.cluster.token.revoked", version: 1, resource: "workspace.token", description: "An administrator revoked a join token, so no machine can join with it any more.", data: tokenData },
   {
-    type: "workspace.cluster.enable.scheduled", version: 1, resource: "workspace.cluster",
-    description: "An administrator asked that this one-machine installation become a cluster's first machine: the server moves to the stores named the next time it starts.",
-    data: { type: "object", additionalProperties: false, required: ["stores"], properties: { stores: { type: "array", items: { type: "string" }, description: "What moves: database, objects, bus." } } },
+    type: "workspace.cluster.node.joined",
+    version: 1,
+    resource: "workspace.node",
+    description:
+      "A machine joined the cluster with a token and was given a certificate and the configuration of its roles.",
+    data: nodeData,
   },
   {
-    type: "workspace.cluster.enabled", version: 1, resource: "workspace.cluster",
-    description: "A one-machine installation became the first machine of a cluster: its data, files and settings moved to the shared stores, and the machine is in the roster.",
+    type: "workspace.cluster.node.left",
+    version: 1,
+    resource: "workspace.node",
+    description: "A machine left the cluster by itself, after finishing or handing back what it held.",
+    data: nodeData,
+  },
+  {
+    type: "workspace.cluster.node.removed",
+    version: 1,
+    resource: "workspace.node",
+    description:
+      "An administrator removed a machine from the cluster: its certificate is revoked and its tasks went back to the queues.",
+    data: nodeData,
+  },
+  {
+    type: "workspace.cluster.token.created",
+    version: 1,
+    resource: "workspace.token",
+    description: "An administrator made a token for machines to join the cluster with, for the roles it names.",
+    data: tokenData,
+  },
+  {
+    type: "workspace.cluster.token.revoked",
+    version: 1,
+    resource: "workspace.token",
+    description: "An administrator revoked a join token, so no machine can join with it any more.",
+    data: tokenData,
+  },
+  {
+    type: "workspace.cluster.enable.scheduled",
+    version: 1,
+    resource: "workspace.cluster",
+    description:
+      "An administrator asked that this one-machine installation become a cluster's first machine: the server moves to the stores named the next time it starts.",
     data: {
-      type: "object", additionalProperties: false, required: ["id", "node", "name"],
-      properties: { id: { type: "string", description: "The cluster's id." }, node: { type: "string", description: "The machine's id." }, name: { type: "string" } },
+      type: "object",
+      additionalProperties: false,
+      required: ["stores"],
+      properties: {
+        stores: { type: "array", items: { type: "string" }, description: "What moves: database, objects, bus." },
+      },
+    },
+  },
+  {
+    type: "workspace.cluster.enabled",
+    version: 1,
+    resource: "workspace.cluster",
+    description:
+      "A one-machine installation became the first machine of a cluster: its data, files and settings moved to the shared stores, and the machine is in the roster.",
+    data: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "node", "name"],
+      properties: {
+        id: { type: "string", description: "The cluster's id." },
+        node: { type: "string", description: "The machine's id." },
+        name: { type: "string" },
+      },
     },
   },
 ];

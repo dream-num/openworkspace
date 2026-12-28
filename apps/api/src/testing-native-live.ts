@@ -7,13 +7,16 @@ import { IncomingMessage, type IncomingHttpHeaders } from "node:http";
 import { Socket } from "node:net";
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
-import type { AttachLive } from "./live.ts";
 import { LIVE_LIMITS, LIVE_PING_SECONDS, LIVE_PROTOCOL, LIVE_ROUTE } from "@open-workspace/core/live";
+import type { AttachLive } from "./live.ts";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason: Error) => void;
-  const promise = new Promise<T>((done, fail) => { resolve = done; reject = fail; });
+  const promise = new Promise<T>((done, fail) => {
+    resolve = done;
+    reject = fail;
+  });
   return { promise, resolve, reject };
 }
 
@@ -27,17 +30,25 @@ export function nativeCommands(target: {
 }) {
   return new Writable({
     highWaterMark: 256 * 1024,
-    write(chunk, _encoding, done) { target.write(chunk, done); },
+    write(chunk, _encoding, done) {
+      target.write(chunk, done);
+    },
     // Submit the commands that accumulated during the last OS write in one
     // turn. A callback per command otherwise consumes the approval window.
-    writev(chunks, done) { target.write(Buffer.concat(chunks.map(entry => entry.chunk)), done); },
-    final(done) { target.end(done); },
+    writev(chunks, done) {
+      target.write(Buffer.concat(chunks.map((entry) => entry.chunk)), done);
+    },
+    final(done) {
+      target.end(done);
+    },
   });
 }
 
 export async function nativeLive(executable: string, attach: AttachLive) {
   const child = spawn(executable, [LIVE_ROUTE, LIVE_PROTOCOL, String(LIVE_LIMITS.bytes), String(LIVE_PING_SECONDS)], {
-    windowsHide: true, stdio: "pipe", env: { SystemRoot: process.env.SystemRoot },
+    windowsHide: true,
+    stdio: "pipe",
+    env: { SystemRoot: process.env.SystemRoot },
   });
   const pipe = nativeCommands(child.stdin);
   child.stdin.on("error", () => child.kill());
@@ -74,7 +85,10 @@ export async function nativeLive(executable: string, attach: AttachLive) {
   pipe.on("drain", drain);
   function write(command: object) {
     if (pipe.destroyed || pipe.writableEnded) return;
-    if (pipe.writableLength > 4 * 1024 * 1024) { child.kill(); return; }
+    if (pipe.writableLength > 4 * 1024 * 1024) {
+      child.kill();
+      return;
+    }
     if (!pipe.write(JSON.stringify(command) + "\n") && !capacity) {
       waits++;
       blockedAt = performance.now();
@@ -98,7 +112,10 @@ export async function nativeLive(executable: string, attach: AttachLive) {
     if (!scheduled) {
       scheduled = true;
       // Submit before the next I/O turn can run another round of authorization.
-      queueMicrotask(() => { scheduled = false; flush(); });
+      queueMicrotask(() => {
+        scheduled = false;
+        flush();
+      });
     }
   }
   function open(id: number, headers: IncomingHttpHeaders) {
@@ -108,23 +125,32 @@ export async function nativeLive(executable: string, attach: AttachLive) {
     request.headers = headers;
     request.method = "GET";
     request.url = LIVE_ROUTE;
-    const connection = attach(request, {
-      send: text => send(id, text, 0),
-      buffered: () => 0, // Per-socket capacity belongs to the bounded Rust queue.
-      queued: {
-        // Leave time for the shared pipe and the socket even on a busy turn.
-        transitMs: 250,
-        writable: () => capacity?.promise,
-        sendApproved(text, expires) {
-          if (closed.signal.aborted || pipe.destroyed || pipe.writableEnded) return Promise.resolve("closed" as const);
-          return new Promise<Receipt>(resolve => {
-            pending.set(id, resolve);
-            send(id, text, expires);
-          });
+    const connection = attach(
+      request,
+      {
+        send: (text) => send(id, text, 0),
+        buffered: () => 0, // Per-socket capacity belongs to the bounded Rust queue.
+        queued: {
+          // Leave time for the shared pipe and the socket even on a busy turn.
+          transitMs: 250,
+          writable: () => capacity?.promise,
+          sendApproved(text, expires) {
+            if (closed.signal.aborted || pipe.destroyed || pipe.writableEnded)
+              return Promise.resolve("closed" as const);
+            return new Promise<Receipt>((resolve) => {
+              pending.set(id, resolve);
+              send(id, text, expires);
+            });
+          },
+        },
+        close(code, reason) {
+          flush();
+          write({ op: "close", id, code, reason });
         },
       },
-      close(code, reason) { flush(); write({ op: "close", id, code, reason }); },
-    }, () => write({ op: "accept", id }), closed.signal).catch(() => {
+      () => write({ op: "accept", id }),
+      closed.signal,
+    ).catch(() => {
       write({ op: "close", id, code: 1011, reason: "Live unavailable" });
       return undefined;
     });
@@ -136,7 +162,7 @@ export async function nativeLive(executable: string, attach: AttachLive) {
     devices.delete(id);
   }
   const lines = createInterface({ input: child.stdout });
-  lines.on("line", line => {
+  lines.on("line", (line) => {
     const [kind, id, data, detail] = JSON.parse(line);
     if (kind === "ready") {
       if (data === "pulse") {
@@ -153,21 +179,24 @@ export async function nativeLive(executable: string, attach: AttachLive) {
     if (kind === "open") open(id, data);
     if (kind === "probe") {
       const delivery = channel("open-workspace.live.delivery");
-      if (delivery.hasSubscribers) void devices.get(id)?.connection.then(connection => {
-        if (connection) delivery.publish({ step: "probe", connection: connection.id, value: data, nativeWriteMicros: detail });
-      });
+      if (delivery.hasSubscribers)
+        void devices.get(id)?.connection.then((connection) => {
+          if (connection)
+            delivery.publish({ step: "probe", connection: connection.id, value: data, nativeWriteMicros: detail });
+        });
     }
-    if (kind === "text") void devices.get(id)?.connection.then(connection => {
-      if (!connection) return;
-      connection.receive(data);
-      // Acknowledge this exact input after its hub response has entered
-      // the pipe. An older pong cannot confirm a newer subscription.
-      const serial = detail;
-      if (serial !== null && serial !== undefined) {
-        flush();
-        write({ op: "barrier", id, serial });
-      }
-    });
+    if (kind === "text")
+      void devices.get(id)?.connection.then((connection) => {
+        if (!connection) return;
+        connection.receive(data);
+        // Acknowledge this exact input after its hub response has entered
+        // the pipe. An older pong cannot confirm a newer subscription.
+        const serial = detail;
+        if (serial !== null && serial !== undefined) {
+          flush();
+          write({ op: "barrier", id, serial });
+        }
+      });
     if (kind === "end") {
       channel("open-workspace.live.native-end").publish({ id, reason: data });
       end(id);
@@ -190,7 +219,8 @@ export async function nativeLive(executable: string, attach: AttachLive) {
   }
   void exited.then(disconnected, disconnected);
   return {
-    address: await ready.promise, pid: child.pid,
+    address: await ready.promise,
+    pid: child.pid,
     sample() {
       const result = { waits, longestWaitMs, peakPipeBytes, batches, targets, expired, pending: pending.size };
       waits = longestWaitMs = peakPipeBytes = batches = targets = expired = 0;
@@ -204,7 +234,9 @@ export async function nativeLive(executable: string, attach: AttachLive) {
       try {
         const [code] = await exited;
         if (code !== 0) throw new Error("Live gateway failed");
-      } finally { clearTimeout(timer); }
+      } finally {
+        clearTimeout(timer);
+      }
     },
   };
 }

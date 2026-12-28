@@ -9,12 +9,20 @@ import { loadAdminConversation } from "./support/admin";
  * and a person keeps one conversation with themselves across cases.
  */
 
-interface Conversation { id: string; name: string; kind: string }
-interface Message { id: string; text: string }
+interface Conversation {
+  id: string;
+  name: string;
+  kind: string;
+}
+interface Message {
+  id: string;
+  text: string;
+}
 
 const chatNav = (page: Page) => page.getByRole("navigation", { name: "Chat" });
 const timeline = (page: Page) => page.getByRole("log", { name: "Messages" });
-const message = (scope: Page | Locator, text: string) => scope.getByRole("article", { name: /^Message from / }).filter({ hasText: text });
+const message = (scope: Page | Locator, text: string) =>
+  scope.getByRole("article", { name: /^Message from / }).filter({ hasText: text });
 
 /** Opens New chat's menu, from the drawer, which a phone's width keeps closed until the main menu opens it. */
 async function newChat(page: Page) {
@@ -23,7 +31,8 @@ async function newChat(page: Page) {
   // only then does it say whether it is open.
   await expect(page.locator("nav.ch-drawer")).toBeAttached();
   const button = nav.getByRole("button", { name: "New chat" });
-  if (page.viewportSize()!.width < 900 && !await button.isVisible()) await page.getByRole("button", { name: "Main menu" }).click();
+  if (page.viewportSize()!.width < 900 && !(await button.isVisible()))
+    await page.getByRole("button", { name: "Main menu" }).click();
   await button.click();
 }
 
@@ -31,7 +40,9 @@ let accounts: Page[];
 test.beforeAll(async ({ browser }) => {
   accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
 });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
 test("CHAT-001 and CHAT-062: searching for members leaves the form and its actions in place", async () => {
   const [, ada] = accounts;
@@ -50,7 +61,7 @@ test("CHAT-001 and CHAT-062: searching for members leaves the form and its actio
     await expect(list.getByRole("option", { name: /Grace Hopper/ })).toBeInViewport();
     expect(await dialog.boundingBox()).toEqual(bounds);
     expect(await cancel.boundingBox()).toEqual(actions);
-    expect(await dialog.evaluate(node => node.scrollHeight - node.clientHeight)).toBe(0);
+    expect(await dialog.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
     await field.fill("NoSuchColleague");
     await expect(list).toHaveText("No one found");
     expect(await dialog.boundingBox()).toEqual(bounds);
@@ -77,7 +88,11 @@ test("BRG-012: a person writes to themselves, finds it first in the list, replie
   await ada.setViewportSize({ width: 1440, height: 900 });
   const word = `ledger${Date.now()}`;
   // Another conversation with later activity, which the list still shows after one's own.
-  const space = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: `Later ${word}`, people: [] });
+  const space = await call<Conversation>(ada, "chat.conversation.create", {
+    kind: "space",
+    name: `Later ${word}`,
+    people: [],
+  });
 
   await visit(ada, "#/chat");
   await newChat(ada);
@@ -100,13 +115,19 @@ test("BRG-012: a person writes to themselves, finds it first in the list, replie
   await call(ada, "chat.message.send", { conversation: space.id, text: "Activity after the note" });
   await visit(ada, "#/chat");
   // Listed first among direct messages once it holds anything.
-  await expect(chatNav(ada).getByRole("region", { name: "Direct messages" }).locator(".ch-nav-item").first()).toContainText("Ada Lovelace (you)");
+  await expect(
+    chatNav(ada).getByRole("region", { name: "Direct messages" }).locator(".ch-nav-item").first(),
+  ).toContainText("Ada Lovelace (you)");
 
   // Replying works as in any conversation.
-  const sent = (await call<{ messages: Message[] }>(ada, "chat.message.list", { conversation: own })).messages.find((entry) => entry.text.includes(word))!;
+  const sent = (await call<{ messages: Message[] }>(ada, "chat.message.list", { conversation: own })).messages.find(
+    (entry) => entry.text.includes(word),
+  )!;
   await call(ada, "chat.message.send", { conversation: own, thread: sent.id, text: `And the forecast ${word}` });
   await visit(ada, `#/chat/c/${encodeURIComponent(own)}`);
-  await expect(message(timeline(ada), `Check the numbers ${word}`).getByRole("link", { name: /1 reply/ })).toBeVisible();
+  await expect(
+    message(timeline(ada), `Check the numbers ${word}`).getByRole("link", { name: /1 reply/ }),
+  ).toBeVisible();
 
   // Search finds it for Ada...
   await ada.getByRole("searchbox", { name: "Search in chat" }).fill(word);
@@ -118,7 +139,9 @@ test("BRG-012: a person writes to themselves, finds it first in the list, replie
   await grace.getByRole("searchbox", { name: "Search in chat" }).fill(word);
   await grace.getByRole("searchbox", { name: "Search in chat" }).press("Enter");
   await expect(grace.getByRole("list", { name: "Search results" }).getByRole("link")).toHaveCount(0);
-  expect((await grace.request.post(api("capabilities/chat.conversation.get"), { data: { conversation: own } })).status()).toBe(404);
+  expect(
+    (await grace.request.post(api("capabilities/chat.conversation.get"), { data: { conversation: own } })).status(),
+  ).toBe(404);
   await visit(grace, `#/chat/c/${encodeURIComponent(own)}`);
   await expect(grace.getByRole("textbox", { name: "Message", exact: true })).toHaveCount(0);
   await expect(chatNav(grace)).not.toContainText("Ada Lovelace (you)");
@@ -132,7 +155,10 @@ test("BRG-012: a person writes to themselves, finds it first in the list, replie
   await ada.setViewportSize({ width: 1440, height: 900 });
 });
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
   test(`BRG-011: Chat search opens people by name or email and spaces by keyboard (${viewport.width}px)`, async ({}, info) => {
     const [, ada] = accounts;
     await ada.setViewportSize(viewport);
@@ -141,8 +167,12 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await visit(ada, "#/chat");
     const search = ada.getByRole("searchbox", { name: "Search in chat" });
     const list = ada.getByRole("listbox", { name: "Find a person or conversation" });
-    const person = list.getByRole("option").filter({ hasText: "Grace Hopper" }).filter({ hasText: "grace@example.com" });
-    if (viewport.width < 900) await expect(ada.getByRole("button", { name: "Main menu" })).toHaveAttribute("aria-expanded", "false");
+    const person = list
+      .getByRole("option")
+      .filter({ hasText: "Grace Hopper" })
+      .filter({ hasText: "grace@example.com" });
+    if (viewport.width < 900)
+      await expect(ada.getByRole("button", { name: "Main menu" })).toHaveAttribute("aria-expanded", "false");
     await search.click();
     await search.fill("Grace Hopper");
     await expect(person).toContainText("grace@example.com");
@@ -188,21 +218,28 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect(person.locator(".pp-avatar")).toBeInViewport();
     const suggestions = ada.locator(".ch-search-suggestions");
     for (const mode of ["light", "dark"] as const) {
-      await ada.evaluate(theme => {
+      await ada.evaluate((theme) => {
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
       }, mode);
-      await expect(suggestions).toHaveCSS("background-color", mode === "light" ? "rgb(255, 255, 255)" : "rgb(34, 37, 41)");
-      const contrast = await suggestions.evaluate(panel => {
+      await expect(suggestions).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(255, 255, 255)" : "rgb(34, 37, 41)",
+      );
+      const contrast = await suggestions.evaluate((panel) => {
         function luminance(color: string) {
-          const [r, g, b] = color.match(/\d+/g)!.slice(0, 3).map(Number).map(channel => {
-            const c = channel / 255;
-            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-          });
+          const [r, g, b] = color
+            .match(/\d+/g)!
+            .slice(0, 3)
+            .map(Number)
+            .map((channel) => {
+              const c = channel / 255;
+              return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+            });
           return 0.2126 * r + 0.7152 * g + 0.0722 * b;
         }
         const background = luminance(getComputedStyle(panel).backgroundColor);
-        return [".pp-name", ".pp-detail", "button"].map(selector => {
+        return [".pp-name", ".pp-detail", "button"].map((selector) => {
           const text = luminance(getComputedStyle(panel.querySelector(selector)!).color);
           return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
         });
@@ -223,8 +260,17 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     const [, ada] = accounts;
     await ada.setViewportSize(viewport);
     const word = `Roadmap ${Date.now()}`;
-    const grace = (await call<{ results: { id: string; name: string }[] }>(ada, "organization.people.search", { query: "Grace Hopper", kinds: ["person"] })).results[0];
-    const space = await call<Conversation>(ada, "chat.conversation.create", { kind: "space", name: word, people: [grace.id] });
+    const grace = (
+      await call<{ results: { id: string; name: string }[] }>(ada, "organization.people.search", {
+        query: "Grace Hopper",
+        kinds: ["person"],
+      })
+    ).results[0];
+    const space = await call<Conversation>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: word,
+      people: [grace.id],
+    });
 
     await visit(ada, "#/chat");
     await newChat(ada);
@@ -249,7 +295,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     expect(await ada.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
     const bounds = await dialog.boundingBox();
     await dialog.getByRole("button", { name: "Cancel" }).click({ trial: true });
-    expect(await dialog.evaluate(node => node.scrollHeight - node.clientHeight)).toBe(0);
+    expect(await dialog.evaluate((node) => node.scrollHeight - node.clientHeight)).toBe(0);
     await field.press("Escape");
     await expect(list).toBeHidden();
     await expect(field).toBeFocused();
@@ -280,7 +326,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
   });
 }
 
-test("BRG-010 and BRG-015: forward one private message with a note, preview it and open its source only as a reader", async ({ browser }, info) => {
+test("BRG-010 and BRG-015: forward one private message with a note, preview it and open its source only as a reader", async ({
+  browser,
+}, info) => {
   const [, ada, grace] = accounts;
   const own = await call<Conversation>(ada, "chat.conversation.self", {});
   const longName = `Planning ${Date.now()} · Customer experience and product design across international markets`;
@@ -303,7 +351,7 @@ test("BRG-010 and BRG-015: forward one private message with a note, preview it a
   await dialog.getByRole("option").filter({ hasText: longName }).click();
   const chip = dialog.locator(".rp-chip").filter({ hasText: longName });
   await expect(chip.getByTestId("conversation-avatar")).toHaveAttribute("data-avatar-size", "24");
-  expect(await dialog.locator(".rp-box").evaluate(box => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await dialog.locator(".rp-box").evaluate((box) => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(1);
   await chip.getByRole("button", { name: `Remove ${longName}` }).click();
   await picker.click();
   await dialog.getByRole("option").filter({ hasText: "Your own conversation in Chat" }).click();
@@ -322,9 +370,14 @@ test("BRG-010 and BRG-015: forward one private message with a note, preview it a
   await dialog.getByRole("button", { name: "Done" }).click();
   const selfCopy = message(timeline(ada), note);
   await expect(selfCopy).toContainText("Forwarded from");
-  await expect(selfCopy.getByRole("link", { name: "Open original message" })).toHaveAttribute("href", new RegExp(encodeURIComponent(sent.id)));
+  await expect(selfCopy.getByRole("link", { name: "Open original message" })).toHaveAttribute(
+    "href",
+    new RegExp(encodeURIComponent(sent.id)),
+  );
   const rooms = await call<(Conversation & { people: { name: string }[] })[]>(grace, "chat.conversation.list", {});
-  const direct = rooms.find(room => room.kind === "direct" && room.people.some(person => person.name === "Ada Lovelace"))!;
+  const direct = rooms.find(
+    (room) => room.kind === "direct" && room.people.some((person) => person.name === "Ada Lovelace"),
+  )!;
   await visit(grace, `#/chat/c/${encodeURIComponent(direct.id)}`);
   const received = message(timeline(grace), note);
   await expect(received).toContainText(text);
@@ -351,7 +404,10 @@ test("BRG-010 and BRG-015: forward one private message with a note, preview it a
     const twice = message(timeline(grace), note);
     await expect(twice.locator(".ch-forward-origin")).toHaveText(attribution);
     await expect(twice.getByRole("link", { name: "Open original message" })).toHaveCount(0);
-  } finally { await anonymous.close(); await remove(ada, file); }
+  } finally {
+    await anonymous.close();
+    await remove(ada, file);
+  }
 });
 
 test("BRG-035: an administrator saves forward size and target policy independently on a phone", async ({}, info) => {
@@ -365,7 +421,9 @@ test("BRG-035: an administrator saves forward size and target policy independent
   const originalAll = await all.isChecked();
   const originalSize = await limit.inputValue();
   async function clickSave(name: string) {
-    const response = hedy.waitForResponse(reply => reply.url().includes("/capabilities/admin.setting.change") && reply.request().method() === "POST");
+    const response = hedy.waitForResponse(
+      (reply) => reply.url().includes("/capabilities/admin.setting.change") && reply.request().method() === "POST",
+    );
     await policy.getByRole("button", { name }).click();
     expect((await response).ok()).toBe(true);
     await expect(limit).toBeEnabled();
@@ -393,15 +451,31 @@ test("BRG-035: an administrator saves forward size and target policy independent
 test("BAT-05: space managers set a standing destination, members see it and an administrator pauses it", async ({}, info) => {
   const [admin, manager, member] = accounts;
   const name = `Sales ${Date.now()}`;
-  const colleague = (await call<{ results: { id: string }[] }>(manager, "organization.people.search", { query: "Grace Hopper", kinds: ["person"] })).results[0];
-  const source = await call<Conversation>(manager, "chat.conversation.create", { kind: "space", name, people: [colleague.id] });
-  const destination = await call<Conversation>(manager, "chat.conversation.create", { kind: "space", name: `${name} reports`, people: [colleague.id] });
+  const colleague = (
+    await call<{ results: { id: string }[] }>(manager, "organization.people.search", {
+      query: "Grace Hopper",
+      kinds: ["person"],
+    })
+  ).results[0];
+  const source = await call<Conversation>(manager, "chat.conversation.create", {
+    kind: "space",
+    name,
+    people: [colleague.id],
+  });
+  const destination = await call<Conversation>(manager, "chat.conversation.create", {
+    kind: "space",
+    name: `${name} reports`,
+    people: [colleague.id],
+  });
   await Promise.all([visit(manager, `#/chat/c/${source.id}`), visit(member, `#/chat/c/${source.id}`)]);
   const managerHeader = manager.locator(".ch-conversation-head");
   await managerHeader.getByRole("button", { name: "More options" }).click();
   await manager.locator(".ch-conversation-menu").getByText("Manage conversation", { exact: true }).click();
   await manager.getByRole("button", { name: "Space settings" }).click();
-  await manager.getByRole("dialog", { name: "Space settings" }).getByRole("button", { name: "Automatic forwarding" }).click();
+  await manager
+    .getByRole("dialog", { name: "Space settings" })
+    .getByRole("button", { name: "Automatic forwarding" })
+    .click();
   const panel = manager.getByRole("dialog", { name: "Automatic forwarding" });
   await panel.getByRole("combobox", { name: "Forward new messages to" }).fill(destination.name);
   await panel.getByRole("option").filter({ hasText: destination.name }).click();
@@ -413,7 +487,9 @@ test("BAT-05: space managers set a standing destination, members see it and an a
   expect(dialogBounds!.width).toBeGreaterThan(200);
   await info.attach("Automatic forwarding settings", { body: await panel.screenshot(), contentType: "image/png" });
   await panel.getByRole("button", { name: "Close" }).click();
-  const badge = member.locator(".ch-conversation-head").getByRole("button", { name: `Forwarding to ${destination.name}` });
+  const badge = member
+    .locator(".ch-conversation-head")
+    .getByRole("button", { name: `Forwarding to ${destination.name}` });
   await expect(badge).toBeVisible();
   const header = member.locator(".ch-conversation-head");
   const heading = await header.getByRole("heading", { name, exact: true }).boundingBox();
@@ -427,14 +503,28 @@ test("BAT-05: space managers set a standing destination, members see it and an a
   await readonly.getByRole("button", { name: "Close" }).click();
   const text = `Live message ${name}`;
   const box = manager.getByRole("textbox", { name: "Message", exact: true });
-  await box.fill(text); await box.press("Enter");
-  await expect.poll(async () => (await call<{ messages: Message[] }>(member, "chat.message.list", { conversation: destination.id })).messages.filter(post => post.text === text).length).toBe(1);
+  await box.fill(text);
+  await box.press("Enter");
+  await expect
+    .poll(
+      async () =>
+        (
+          await call<{ messages: Message[] }>(member, "chat.message.list", { conversation: destination.id })
+        ).messages.filter((post) => post.text === text).length,
+    )
+    .toBe(1);
   const department = await call<{ id: string }>(admin, "organization.group.save", { name: name + " department" });
   await visit(admin, "#/admin/p/chat.settings/connections");
   const binding = admin.getByRole("group", { name: "Conversation department", exact: true });
   const sourcePicker = binding.getByRole("combobox", { name: "Group conversation or space" });
   const departmentPicker = binding.getByRole("combobox", { name: "Department", exact: true });
-  const storedDepartment = async () => (await call<{ department?: string }[]>(admin, "chat.admin.conversation.list", { conversation: source.id, summary: true }))[0]?.department;
+  const storedDepartment = async () =>
+    (
+      await call<{ department?: string }[]>(admin, "chat.admin.conversation.list", {
+        conversation: source.id,
+        summary: true,
+      })
+    )[0]?.department;
   const sourceOption = sourcePicker.locator(`option[value="${source.id}"]`);
   try {
     await loadAdminConversation(admin, sourceOption);

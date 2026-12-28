@@ -27,8 +27,16 @@ export interface TextTranslator {
    * Translates a single text segment into `to` (canonical BCP 47 tag) using the organization's translator.
    * Calls `authorize` right before releasing text to the model provider.
    */
-  translate(input: { text: string; from?: string; to: string; authorize?: () => Promise<void>; signal?: AbortSignal }, context: ExecutionContext, use?: string): Promise<TextTranslationResult>;
+  translate(
+    input: { text: string; from?: string; to: string; authorize?: () => Promise<void>; signal?: AbortSignal },
+    context: ExecutionContext,
+    use?: string,
+  ): Promise<TextTranslationResult>;
 }
 
 /** `modules/translation` provides it; `modules/meet` names it under `optional` and disables live translation without it. */
-export const TEXT_TRANSLATOR = token<TextTranslator>("translation.text", "translates short texts through the organization's configured translator", "on-use");
+export const TEXT_TRANSLATOR = token<TextTranslator>(
+  "translation.text",
+  "translates short texts through the organization's configured translator",
+  "on-use",
+);

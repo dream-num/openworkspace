@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import {
+  ancestorIdsOf,
+  formatDepartmentPath,
+  isDescendantPath,
+  type Department,
+} from "@open-workspace/core/departments";
 import type { Member } from "@open-workspace/core/organization";
-import { ancestorIdsOf, formatDepartmentPath, isDescendantPath, type Department } from "@open-workspace/core/departments";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { DepartmentChatSpaces } from "@open-workspace/server-core/chat-posts";
 import type { OrganizationRepository } from "./repository.ts";
@@ -21,7 +26,9 @@ import type { OrganizationRepository } from "./repository.ts";
 export const departmentSubtreeGroupId = (departmentId: string) => `dept-group:${departmentId}:subtree`;
 export const departmentDirectGroupId = (departmentId: string) => `dept-group:${departmentId}:direct`;
 
-export function displayPathsMap(departments: readonly Department[]): Map<string, ReturnType<typeof formatDepartmentPath>> {
+export function displayPathsMap(
+  departments: readonly Department[],
+): Map<string, ReturnType<typeof formatDepartmentPath>> {
   const byId = new Map(departments.map((department) => [department.id, department]));
   const result = new Map<string, ReturnType<typeof formatDepartmentPath>>();
   for (const department of departments) {
@@ -71,28 +78,30 @@ export async function auditDepartmentGroupSync(
 ): Promise<void> {
   if (!audit || synced.length === 0) return;
   for (const item of synced) {
-    await audit.add({
-      id: randomUUID(),
-      workspace: context.workspace,
-      at,
-      actor: context.actor,
-      channel: context.channel,
-      capability: "organization.group.department.sync",
-      outcome: "done",
-      requestId: context.requestId,
-      ...(context.correlationId ? { correlationId: context.correlationId } : {}),
-      operation: {
-        service: "organization",
-        resource: { workspace: context.workspace, type: "organization.group", id: item.groupId },
-        groupChange: {
-          groupId: item.groupId,
-          groupName: item.groupName,
-          groupKind: "department",
-          action: item.removed ? "delete" : "department_sync",
-          memberCount: item.memberCount,
+    await audit
+      .add({
+        id: randomUUID(),
+        workspace: context.workspace,
+        at,
+        actor: context.actor,
+        channel: context.channel,
+        capability: "organization.group.department.sync",
+        outcome: "done",
+        requestId: context.requestId,
+        ...(context.correlationId ? { correlationId: context.correlationId } : {}),
+        operation: {
+          service: "organization",
+          resource: { workspace: context.workspace, type: "organization.group", id: item.groupId },
+          groupChange: {
+            groupId: item.groupId,
+            groupName: item.groupName,
+            groupKind: "department",
+            action: item.removed ? "delete" : "department_sync",
+            memberCount: item.memberCount,
+          },
         },
-      },
-    }).catch(() => undefined);
+      })
+      .catch(() => undefined);
   }
 }
 
@@ -123,9 +132,7 @@ export async function syncDepartmentGroups(
 ): Promise<SyncedDepartmentGroup[]> {
   const synced: SyncedDepartmentGroup[] = [];
   const { allDepartments, allMembers, memberDeptMap } = await departmentRoster(store, workspace);
-  const activeMemberIds = new Set(
-    allMembers.filter(onDepartmentRoster).map((member) => member.userId),
-  );
+  const activeMemberIds = new Set(allMembers.filter(onDepartmentRoster).map((member) => member.userId));
   const displayPaths = displayPathsMap(allDepartments);
   const byId = new Map(allDepartments.map((department) => [department.id, department]));
 
@@ -146,11 +153,12 @@ export async function syncDepartmentGroups(
     }
   }
 
-  const targets = departmentIds === undefined
-    ? allDepartments
-    : expandAffectedDepartmentIds(allDepartments, departmentIds)
-      .map((id) => byId.get(id))
-      .filter((dept): dept is Department => Boolean(dept));
+  const targets =
+    departmentIds === undefined
+      ? allDepartments
+      : expandAffectedDepartmentIds(allDepartments, departmentIds)
+          .map((id) => byId.get(id))
+          .filter((dept): dept is Department => Boolean(dept));
 
   for (const dept of targets) {
     const subtreeId = departmentSubtreeGroupId(dept.id);
@@ -159,8 +167,20 @@ export async function syncDepartmentGroups(
       await store.removeGroup(workspace, subtreeId);
       await store.removeGroup(workspace, directId);
       synced.push(
-        { groupId: subtreeId, groupName: `${dept.name} and below`, departmentId: dept.id, memberCount: 0, removed: true },
-        { groupId: directId, groupName: `${dept.name} (direct only)`, departmentId: dept.id, memberCount: 0, removed: true },
+        {
+          groupId: subtreeId,
+          groupName: `${dept.name} and below`,
+          departmentId: dept.id,
+          memberCount: 0,
+          removed: true,
+        },
+        {
+          groupId: directId,
+          groupName: `${dept.name} (direct only)`,
+          departmentId: dept.id,
+          memberCount: 0,
+          removed: true,
+        },
       );
       continue;
     }
@@ -201,8 +221,18 @@ export async function syncDepartmentGroups(
     await store.setGroupUserMembers(workspace, directId, directUsers);
     await store.setGroupUserMembers(workspace, subtreeId, subtreeUsers);
     synced.push(
-      { groupId: subtreeId, groupName: `${dept.name} and below`, departmentId: dept.id, memberCount: subtreeUsers.length },
-      { groupId: directId, groupName: `${dept.name} (direct only)`, departmentId: dept.id, memberCount: directUsers.length },
+      {
+        groupId: subtreeId,
+        groupName: `${dept.name} and below`,
+        departmentId: dept.id,
+        memberCount: subtreeUsers.length,
+      },
+      {
+        groupId: directId,
+        groupName: `${dept.name} (direct only)`,
+        departmentId: dept.id,
+        memberCount: directUsers.length,
+      },
     );
   }
   return synced;
@@ -219,9 +249,7 @@ export async function activeDepartmentMemberIds(
     store.departmentMembers(workspace, departmentId, includeDescendants),
     store.members(workspace),
   ]);
-  const activeIds = new Set(
-    allOrgMembers.filter(onDepartmentRoster).map((member) => member.userId),
-  );
+  const activeIds = new Set(allOrgMembers.filter(onDepartmentRoster).map((member) => member.userId));
   return [...new Set(members.map((entry) => entry.memberId).filter((id) => activeIds.has(id)))].sort();
 }
 
@@ -239,7 +267,7 @@ export async function syncLinkedChatSpaces(options: {
   const port = options.chatSpaces?.();
   if (!port) return;
   const workspace = options.context.workspace;
-  if (!await port.available(workspace).catch(() => false)) return;
+  if (!(await port.available(workspace).catch(() => false))) return;
 
   const allDepartments = await options.repository.departments(workspace, { includeArchived: true });
   const linked = allDepartments.filter((dept) => dept.state === "active" && Boolean(dept.chatSpaceId));

@@ -13,7 +13,13 @@ import { token } from "@open-workspace/server-core/module";
 
 export interface EmbeddedImageStore {
   /** Keeps validated picture bytes for the document `unitId` as the person or program of `context`, and answers the id its content names them by. */
-  save(input: { unitId: string; context: ExecutionContext; name: string; contentType: string; bytes: Uint8Array }): Promise<{ fileId: string }>;
+  save(input: {
+    unitId: string;
+    context: ExecutionContext;
+    name: string;
+    contentType: string;
+    bytes: Uint8Array;
+  }): Promise<{ fileId: string }>;
   /**
    * Takes back bytes kept for a change that failed. A part goes only with its file, so for a part this does nothing:
    * the same bytes placed again are the same part.
@@ -21,7 +27,10 @@ export interface EmbeddedImageStore {
   remove?(fileId: string, context: ExecutionContext): Promise<void>;
 }
 
-export const EMBEDDED_FILES = token<EmbeddedImageStore>("office.embeddedFiles", "binary assets embedded inside Office collaboration units");
+export const EMBEDDED_FILES = token<EmbeddedImageStore>(
+  "office.embeddedFiles",
+  "binary assets embedded inside Office collaboration units",
+);
 
 /**
  * Keeps a tool's picture as a part of the document's file, named by the SHA-256 of its bytes: the same picture placed
@@ -30,10 +39,18 @@ export const EMBEDDED_FILES = token<EmbeddedImageStore>("office.embeddedFiles", 
  * does not refuse it. `holds` is the hold the document tools route by, so it is said only of a picture whose change is
  * a worktree's.
  */
-export function pictureParts(documents: Pick<Documents, "putPart">, holds?: (context: ExecutionContext, unit: string) => Promise<unknown>): EmbeddedImageStore["save"] {
+export function pictureParts(
+  documents: Pick<Documents, "putPart">,
+  holds?: (context: ExecutionContext, unit: string) => Promise<unknown>,
+): EmbeddedImageStore["save"] {
   return async ({ unitId, context, name, contentType, bytes }) => {
     const forDraft = agentCall(context) && Boolean(await holds?.(context, unitId).catch(() => false));
-    const part = await documents.putPart!(callerOf(context), unitId, { bytes, mediaType: contentType, fileName: name, ...(forDraft ? { forDraft } : {}) });
+    const part = await documents.putPart!(callerOf(context), unitId, {
+      bytes,
+      mediaType: contentType,
+      fileName: name,
+      ...(forDraft ? { forDraft } : {}),
+    });
     return { fileId: part.name };
   };
 }

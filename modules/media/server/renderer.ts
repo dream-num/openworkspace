@@ -1,9 +1,14 @@
 import type { ErrorCode } from "@open-workspace/core/errors";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  PICTURE_ORDER, PICTURE_SOURCE_SIZE, pictureRoutes, type PictureOrder, type PictureRefusal, type PictureServiceRefusal,
-} from "@open-workspace/media-contracts/pictures";
 import type { ImageSize } from "@open-workspace/media-contracts/image";
+import {
+  PICTURE_ORDER,
+  PICTURE_SOURCE_SIZE,
+  pictureRoutes,
+  type PictureOrder,
+  type PictureRefusal,
+  type PictureServiceRefusal,
+} from "@open-workspace/media-contracts/pictures";
 
 /*
  * The picture renderer as the workspace asks it (decision 0103): the optional service that draws the covers draws an
@@ -27,12 +32,20 @@ const refusals: Record<PictureRefusal, string> = {
   memory: "Reading this picture took more memory than the workspace gives one picture.",
 };
 /** A refusal that says the same each time, with its reason for the page, which words it in the person's language. */
-export const pictureRefused = (reason: PictureRefusal, code: ErrorCode = "invalid_input") => new WorkspaceError(code, refusals[reason], { detail: { picture: reason } });
+export const pictureRefused = (reason: PictureRefusal, code: ErrorCode = "invalid_input") =>
+  new WorkspaceError(code, refusals[reason], { detail: { picture: reason } });
 
-export const RENDERER_MISSING = "Drawing pictures needs the optional covers service. Start it and set WORKSPACE_COVERS_URL to its address.";
-const unavailable = () => new WorkspaceError("unavailable", "The picture renderer is out of reach. Try again after it recovers.", { retryable: true });
+export const RENDERER_MISSING =
+  "Drawing pictures needs the optional covers service. Start it and set WORKSPACE_COVERS_URL to its address.";
+const unavailable = () =>
+  new WorkspaceError("unavailable", "The picture renderer is out of reach. Try again after it recovers.", {
+    retryable: true,
+  });
 
-export interface DrawnPicture { bytes: Buffer; source: ImageSize }
+export interface DrawnPicture {
+  bytes: Buffer;
+  source: ImageSize;
+}
 export interface PictureRenderer {
   readonly configured: boolean;
   draw(bytes: Uint8Array, order: PictureOrder, signal?: AbortSignal): Promise<DrawnPicture>;
@@ -43,7 +56,11 @@ async function bounded(reply: Response, limit: number) {
   let length = 0;
   for await (const chunk of reply.body ?? []) {
     length += chunk.byteLength;
-    if (length > limit) throw new WorkspaceError("invalid_input", "The picture is too large to be kept as a file. Make its frame smaller, or export it as jpg.");
+    if (length > limit)
+      throw new WorkspaceError(
+        "invalid_input",
+        "The picture is too large to be kept as a file. Make its frame smaller, or export it as jpg.",
+      );
     chunks.push(chunk);
   }
   return Buffer.concat(chunks, length);
@@ -59,24 +76,38 @@ export function pictureRenderer(address: string | undefined): PictureRenderer {
       const limit = AbortSignal.timeout(PATIENCE_MS);
       try {
         const reply = await fetch(new URL(pictureRoutes.draw, base), {
-          method: "POST", headers: { "content-type": "application/octet-stream", [PICTURE_ORDER]: JSON.stringify(order) },
-          body: Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), redirect: "error", signal: signal ? AbortSignal.any([signal, limit]) : limit,
+          method: "POST",
+          headers: { "content-type": "application/octet-stream", [PICTURE_ORDER]: JSON.stringify(order) },
+          body: Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+          redirect: "error",
+          signal: signal ? AbortSignal.any([signal, limit]) : limit,
         });
         if (reply.ok && reply.headers.get("content-type") === order.type) {
           const [width, height] = (reply.headers.get(PICTURE_SOURCE_SIZE) ?? "").split(",").map(Number);
           if (!(width >= 1) || !(height >= 1)) throw unavailable();
           return { bytes: await bounded(reply, MAX_DRAWN_BYTES), source: { width, height } };
         }
-        const said = reply.status === 422 ? (await reply.json().catch(() => undefined) as PictureServiceRefusal | undefined)?.reason : undefined;
+        const said =
+          reply.status === 422
+            ? ((await reply.json().catch(() => undefined)) as PictureServiceRefusal | undefined)?.reason
+            : undefined;
         if (!reply.bodyUsed) await reply.body?.cancel();
         // A reader of HEIC is for the service's operator to add (decision 0103, point 4), so it is missing rather than refused.
-        if (said && Object.hasOwn(refusals, said)) throw pictureRefused(said, said === "heic" ? "not_configured" : undefined);
+        if (said && Object.hasOwn(refusals, said))
+          throw pictureRefused(said, said === "heic" ? "not_configured" : undefined);
         if (reply.status === 413) throw pictureRefused("large");
         // A covers service from before it drew pictures answers as for any address it does not know.
-        if (reply.status === 404) throw new WorkspaceError("not_configured", "The covers service at WORKSPACE_COVERS_URL does not draw pictures yet. Update it to this release.");
+        if (reply.status === 404)
+          throw new WorkspaceError(
+            "not_configured",
+            "The covers service at WORKSPACE_COVERS_URL does not draw pictures yet. Update it to this release.",
+          );
         if (reply.status === 429) {
           const after = Number(reply.headers.get("retry-after"));
-          throw new WorkspaceError("rate_limited", "The picture renderer is busy.", { retryable: true, retryAfter: Number.isSafeInteger(after) && after > 0 ? after : 2 });
+          throw new WorkspaceError("rate_limited", "The picture renderer is busy.", {
+            retryable: true,
+            retryAfter: Number.isSafeInteger(after) && after > 0 ? after : 2,
+          });
         }
         throw unavailable();
       } catch (error) {

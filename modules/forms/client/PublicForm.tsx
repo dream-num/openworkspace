@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
-import type { RespondentFormView } from "@open-workspace/forms-contracts";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import type { RespondentFormView } from "@open-workspace/forms-contracts";
+import { useEffect, useState } from "react";
 import { formsApi, type PublicApiError } from "./api";
 import { FormRunner } from "./FormRunner";
 import "./forms.css";
@@ -21,7 +21,9 @@ export default function PublicForm({ route }: { route: string }) {
       if (res.ok) setForm(res.data);
       else setError(res.error);
     });
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [token]);
 
   if (error) {
@@ -30,8 +32,12 @@ export default function PublicForm({ route }: { route: string }) {
       <div className="fm-shell">
         <div className="fm-canvas">
           <div className="fm-card fm-card-header fm-col">
-            <h1 style={{ margin: 0 }}>{signInRequired ? t("forms.public.signInRequiredTitle") : t("forms.public.unavailableTitle")}</h1>
-            <div className="fm-banner fm-banner-error" role="alert">{error.message}</div>
+            <h1 style={{ margin: 0 }}>
+              {signInRequired ? t("forms.public.signInRequiredTitle") : t("forms.public.unavailableTitle")}
+            </h1>
+            <div className="fm-banner fm-banner-error" role="alert">
+              {error.message}
+            </div>
             {signInRequired && (
               <a className="fm-btn fm-btn-primary" href="#/forms" style={{ width: "fit-content" }}>
                 {t("forms.public.signInAction")}
@@ -47,7 +53,7 @@ export default function PublicForm({ route }: { route: string }) {
     return (
       <div className="fm-shell">
         <div className="fm-canvas">
-          <LoadingBar label={t("forms.loading")}/>
+          <LoadingBar label={t("forms.loading")} />
         </div>
       </div>
     );

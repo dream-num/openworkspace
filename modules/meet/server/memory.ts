@@ -1,7 +1,23 @@
 import type { MeetingAgenda } from "@open-workspace/core/call-agenda";
 import type {
-  ActionFollowupRecord, AgentActRecord, AgentAppointmentRecord, AttendeeAgentRecord, AttendeeNotesRecord, BreakoutSessionRecord, CallAnswerRecord, CallInteractionSettingsRecord,
-  CallOpenQuestionRecord, ExternalInviteRecord, MeetRepository, MeetingRecord, MessageRecord, MinutesPostRecord, PollRecord, PollVoteRecord, QuestionRecord, UserPreferencesRecord,
+  ActionFollowupRecord,
+  AgentActRecord,
+  AgentAppointmentRecord,
+  AttendeeAgentRecord,
+  AttendeeNotesRecord,
+  BreakoutSessionRecord,
+  CallAnswerRecord,
+  CallInteractionSettingsRecord,
+  CallOpenQuestionRecord,
+  ExternalInviteRecord,
+  MeetRepository,
+  MeetingRecord,
+  MessageRecord,
+  MinutesPostRecord,
+  PollRecord,
+  PollVoteRecord,
+  QuestionRecord,
+  UserPreferencesRecord,
 } from "./repository.ts";
 
 /* Meetings and their messages/interactions in memory: the repository's second implementation, for tests. */
@@ -30,13 +46,21 @@ export function memoryMeet(): MeetRepository {
   };
   const key = (workspace: string, id: string) => JSON.stringify([workspace, id]);
   const key3 = (a: string, b: string, c: string) => JSON.stringify([a, b, c]);
-  const voteKey = (workspace: string, question: string, userId: string) => JSON.stringify([workspace, question, userId]);
+  const voteKey = (workspace: string, question: string, userId: string) =>
+    JSON.stringify([workspace, question, userId]);
   const copy = <T>(value: T): T => structuredClone(value);
   const store: Omit<MeetRepository, "atomically"> = {
-    async meeting(workspace, id) { const found = state.meetings.get(id); return found && found.workspace === workspace ? copy(found) : undefined; },
-    async meetingByCode(code) { const found = [...state.meetings.values()].find((meeting) => meeting.code === code); return found && copy(found); },
+    async meeting(workspace, id) {
+      const found = state.meetings.get(id);
+      return found && found.workspace === workspace ? copy(found) : undefined;
+    },
+    async meetingByCode(code) {
+      const found = [...state.meetings.values()].find((meeting) => meeting.code === code);
+      return found && copy(found);
+    },
     async insertMeeting(meeting) {
-      if (state.meetings.has(meeting.id) || [...state.meetings.values()].some(row => row.code === meeting.code)) return false;
+      if (state.meetings.has(meeting.id) || [...state.meetings.values()].some((row) => row.code === meeting.code))
+        return false;
       state.meetings.set(meeting.id, copy(meeting));
       return true;
     },
@@ -47,66 +71,116 @@ export function memoryMeet(): MeetRepository {
       return next;
     },
     async putMeeting(meeting) {
-      if ([...state.meetings.values()].some((entry) => entry.code === meeting.code && entry.id !== meeting.id)) throw new Error(`The code ${meeting.code} is taken.`);
+      if ([...state.meetings.values()].some((entry) => entry.code === meeting.code && entry.id !== meeting.id))
+        throw new Error(`The code ${meeting.code} is taken.`);
       state.meetings.set(meeting.id, copy(meeting));
     },
     async meetingsOf(workspace, user, limit) {
       return [...state.meetings.values()]
-        .filter((meeting) => meeting.workspace === workspace && !meeting.calendarSchedule?.cancelled && (meeting.host === user || meeting.cohosts.includes(user) || meeting.invitees.includes(user)))
-        .sort((left, right) => right.createdAt - left.createdAt || right.id.localeCompare(left.id)).slice(0, limit).map(copy);
+        .filter(
+          (meeting) =>
+            meeting.workspace === workspace &&
+            !meeting.calendarSchedule?.cancelled &&
+            (meeting.host === user || meeting.cohosts.includes(user) || meeting.invitees.includes(user)),
+        )
+        .sort((left, right) => right.createdAt - left.createdAt || right.id.localeCompare(left.id))
+        .slice(0, limit)
+        .map(copy);
     },
     async callFiles(workspace, call) {
-      return [...new Set(state.messages.filter((message) => message.workspace === workspace && message.call === call).flatMap((message) => message.files ?? []))].sort();
+      return [
+        ...new Set(
+          state.messages
+            .filter((message) => message.workspace === workspace && message.call === call)
+            .flatMap((message) => message.files ?? []),
+        ),
+      ].sort();
     },
     async messages(workspace, call, limit) {
-      return state.messages.filter((message) => message.workspace === workspace && message.call === call)
-        .sort((left, right) => left.at - right.at || left.id.localeCompare(right.id)).slice(-limit).map(copy);
+      return state.messages
+        .filter((message) => message.workspace === workspace && message.call === call)
+        .sort((left, right) => left.at - right.at || left.id.localeCompare(right.id))
+        .slice(-limit)
+        .map(copy);
     },
-    async putMessage(message) { state.messages.push(copy(message)); },
-    async agentAppointment(workspace, meeting) { const found = state.appointments.get(key(workspace, meeting)); return found && copy(found); },
-    async agentAppointmentOfCall(workspace, call) {
-      const found = [...state.appointments.values()].find((entry) => entry.workspace === workspace && entry.call === call && entry.state === "appointed");
+    async putMessage(message) {
+      state.messages.push(copy(message));
+    },
+    async agentAppointment(workspace, meeting) {
+      const found = state.appointments.get(key(workspace, meeting));
       return found && copy(found);
     },
-    async putAgentAppointment(appointment) { state.appointments.set(key(appointment.workspace, appointment.meeting), copy(appointment)); },
-    async removeAgentAppointment(workspace, meeting) { state.appointments.delete(key(workspace, meeting)); },
+    async agentAppointmentOfCall(workspace, call) {
+      const found = [...state.appointments.values()].find(
+        (entry) => entry.workspace === workspace && entry.call === call && entry.state === "appointed",
+      );
+      return found && copy(found);
+    },
+    async putAgentAppointment(appointment) {
+      state.appointments.set(key(appointment.workspace, appointment.meeting), copy(appointment));
+    },
+    async removeAgentAppointment(workspace, meeting) {
+      state.appointments.delete(key(workspace, meeting));
+    },
     async agenda(workspace, scopeKey) {
       const found = state.agendas.get(key(workspace, scopeKey));
       return found && copy(found.agenda);
     },
     async agendaByCall(workspace, call) {
-      const found = [...state.agendas.values()].find((entry) => entry.agenda.workspace === workspace && entry.agenda.call === call);
+      const found = [...state.agendas.values()].find(
+        (entry) => entry.agenda.workspace === workspace && entry.agenda.call === call,
+      );
       return found && copy(found.agenda);
     },
     async previousCallAgenda(workspace, meeting, excludeCall) {
       const matches = [...state.agendas.values()]
         .map((entry) => entry.agenda)
-        .filter((agenda) => agenda.workspace === workspace && agenda.meeting === meeting && agenda.call !== undefined && agenda.call !== excludeCall)
+        .filter(
+          (agenda) =>
+            agenda.workspace === workspace &&
+            agenda.meeting === meeting &&
+            agenda.call !== undefined &&
+            agenda.call !== excludeCall,
+        )
         .sort((left, right) => right.updatedAt - left.updatedAt || right.revision - left.revision);
       return matches[0] && copy(matches[0]);
     },
     async putAgenda(scopeKey, agenda) {
       state.agendas.set(key(agenda.workspace, scopeKey), { scopeKey, agenda: copy(agenda) });
     },
-    async putCallAnswer(answer) { state.answers.push(copy(answer)); },
+    async putCallAnswer(answer) {
+      state.answers.push(copy(answer));
+    },
     async callAnswer(workspace, call, id) {
-      const found = state.answers.find((entry) => entry.workspace === workspace && entry.call === call && entry.id === id);
+      const found = state.answers.find(
+        (entry) => entry.workspace === workspace && entry.call === call && entry.id === id,
+      );
       return found && copy(found);
     },
     async callAnswers(workspace, call, options) {
       const visibility = options?.visibility ?? "public";
       const limit = options?.limit ?? 200;
       return state.answers
-        .filter((entry) => entry.workspace === workspace && entry.call === call && entry.visibility === visibility && (visibility === "public" || entry.recipient === options?.privateFor))
+        .filter(
+          (entry) =>
+            entry.workspace === workspace &&
+            entry.call === call &&
+            entry.visibility === visibility &&
+            (visibility === "public" || entry.recipient === options?.privateFor),
+        )
         .sort((left, right) => left.at - right.at || left.id.localeCompare(right.id))
         .slice(-limit)
         .map(copy);
     },
     async setAnswerOpenQuestion(workspace, call, answerId, openQuestionId) {
-      const found = state.answers.find((entry) => entry.workspace === workspace && entry.call === call && entry.id === answerId);
+      const found = state.answers.find(
+        (entry) => entry.workspace === workspace && entry.call === call && entry.id === answerId,
+      );
       if (found) found.openQuestionId = openQuestionId;
     },
-    async putOpenQuestion(entry) { state.openQuestions.push(copy(entry)); },
+    async putOpenQuestion(entry) {
+      state.openQuestions.push(copy(entry));
+    },
     async openQuestions(workspace, call, limit = 200) {
       return state.openQuestions
         .filter((entry) => entry.workspace === workspace && entry.call === call)
@@ -124,11 +198,16 @@ export function memoryMeet(): MeetRepository {
       const found = state.polls.get(id);
       return found && found.workspace === workspace ? copy(found) : undefined;
     },
-    async putPoll(poll) { state.polls.set(poll.id, copy(poll)); },
+    async putPoll(poll) {
+      state.polls.set(poll.id, copy(poll));
+    },
     async recordPollVoter(workspace, poll, userId) {
       const k = key(workspace, poll);
       let voters = state.pollVoters.get(k);
-      if (!voters) { voters = new Set(); state.pollVoters.set(k, voters); }
+      if (!voters) {
+        voters = new Set();
+        state.pollVoters.set(k, voters);
+      }
       if (voters.has(userId)) return false;
       voters.add(userId);
       return true;
@@ -136,7 +215,9 @@ export function memoryMeet(): MeetRepository {
     async pollVoters(workspace, poll) {
       return [...(state.pollVoters.get(key(workspace, poll)) ?? [])];
     },
-    async putPollVote(vote) { state.pollVotes.push(copy(vote)); },
+    async putPollVote(vote) {
+      state.pollVotes.push(copy(vote));
+    },
     async pollVotes(workspace, poll) {
       return state.pollVotes.filter((v) => v.workspace === workspace && v.poll === poll).map(copy);
     },
@@ -150,9 +231,13 @@ export function memoryMeet(): MeetRepository {
       const found = state.questions.get(id);
       return found && found.workspace === workspace ? copy(found) : undefined;
     },
-    async putQuestion(question) { state.questions.set(question.id, copy(question)); },
+    async putQuestion(question) {
+      state.questions.set(question.id, copy(question));
+    },
     async questionVotes(workspace, call) {
-      const ids = new Set([...state.questions.values()].filter((q) => q.workspace === workspace && q.call === call).map((q) => q.id));
+      const ids = new Set(
+        [...state.questions.values()].filter((q) => q.workspace === workspace && q.call === call).map((q) => q.id),
+      );
       const result: { question: string; userId: string }[] = [];
       for (const entry of state.questionVotes) {
         const [ws, q, userId] = JSON.parse(entry) as [string, string, string];
@@ -170,10 +255,14 @@ export function memoryMeet(): MeetRepository {
       return found && copy(found);
     },
     async breakoutByRoom(workspace, roomId) {
-      const found = [...state.breakouts.values()].find((b) => b.workspace === workspace && b.rooms.some((r) => r.id === roomId));
+      const found = [...state.breakouts.values()].find(
+        (b) => b.workspace === workspace && b.rooms.some((r) => r.id === roomId),
+      );
       return found && copy(found);
     },
-    async putBreakout(session) { state.breakouts.set(key(session.workspace, session.call), copy(session)); },
+    async putBreakout(session) {
+      state.breakouts.set(key(session.workspace, session.call), copy(session));
+    },
     async expiredBreakouts(at) {
       return [...state.breakouts.values()]
         .filter((b) => (b.state === "open" || b.state === "closing") && b.endsAt !== undefined && b.endsAt <= at)
@@ -190,8 +279,11 @@ export function memoryMeet(): MeetRepository {
       if (!state.acts.some((each) => each.id === entry.id)) state.acts.push(copy(entry));
     },
     async agentActs(workspace, call, limit) {
-      return state.acts.filter((each) => each.workspace === workspace && each.call === call)
-        .sort((left, right) => left.at - right.at || left.id.localeCompare(right.id)).slice(-limit).map(copy);
+      return state.acts
+        .filter((each) => each.workspace === workspace && each.call === call)
+        .sort((left, right) => left.at - right.at || left.id.localeCompare(right.id))
+        .slice(-limit)
+        .map(copy);
     },
     async minutesPost(workspace, summary) {
       const found = state.minutesPosts.get(key(workspace, summary));
@@ -200,9 +292,12 @@ export function memoryMeet(): MeetRepository {
     async minutesPosts(workspace, filter) {
       const limit = filter?.limit ?? 100;
       return [...state.minutesPosts.values()]
-        .filter((entry) => entry.workspace === workspace
-          && (!filter?.meeting || entry.meeting === filter.meeting)
-          && (!filter?.call || entry.call === filter.call))
+        .filter(
+          (entry) =>
+            entry.workspace === workspace &&
+            (!filter?.meeting || entry.meeting === filter.meeting) &&
+            (!filter?.call || entry.call === filter.call),
+        )
         .sort((left, right) => right.updatedAt - left.updatedAt || right.summary.localeCompare(left.summary))
         .slice(0, limit)
         .map(copy);
@@ -215,18 +310,23 @@ export function memoryMeet(): MeetRepository {
       return found && copy(found);
     },
     async actionFollowupByTodo(workspace, todoId) {
-      const found = [...state.actionFollowups.values()].find((entry) => entry.workspace === workspace && entry.todoId === todoId);
+      const found = [...state.actionFollowups.values()].find(
+        (entry) => entry.workspace === workspace && entry.todoId === todoId,
+      );
       return found && copy(found);
     },
     async actionFollowups(workspace, filter) {
       const limit = filter?.limit ?? 200;
       return [...state.actionFollowups.values()]
-        .filter((entry) => entry.workspace === workspace
-          && (!filter?.meeting || entry.meeting === filter.meeting)
-          && (!filter?.call || entry.call === filter.call)
-          && (!filter?.owner || entry.owner === filter.owner)
-          && (!filter?.host || entry.host === filter.host)
-          && (!filter?.state || entry.state === filter.state))
+        .filter(
+          (entry) =>
+            entry.workspace === workspace &&
+            (!filter?.meeting || entry.meeting === filter.meeting) &&
+            (!filter?.call || entry.call === filter.call) &&
+            (!filter?.owner || entry.owner === filter.owner) &&
+            (!filter?.host || entry.host === filter.host) &&
+            (!filter?.state || entry.state === filter.state),
+        )
         .sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id))
         .slice(0, limit)
         .map(copy);
@@ -245,7 +345,9 @@ export function memoryMeet(): MeetRepository {
         .map(copy);
     },
     async attendeeAgentByCall(workspace, call, person) {
-      const found = [...state.attendeeAgents.values()].find((entry) => entry.workspace === workspace && entry.call === call && entry.person === person);
+      const found = [...state.attendeeAgents.values()].find(
+        (entry) => entry.workspace === workspace && entry.call === call && entry.person === person,
+      );
       return found && copy(found);
     },
     async putAttendeeAgent(record) {
@@ -281,8 +383,13 @@ export function memoryMeet(): MeetRepository {
         .map(copy);
     },
     async externalInviteById(workspace, meeting, id) {
-      const found = [...state.externalInvites.values()].find(entry =>
-        entry.workspace === workspace && entry.meeting === meeting && entry.id === id && entry.revokedAt === undefined);
+      const found = [...state.externalInvites.values()].find(
+        (entry) =>
+          entry.workspace === workspace &&
+          entry.meeting === meeting &&
+          entry.id === id &&
+          entry.revokedAt === undefined,
+      );
       return found && copy(found);
     },
     async externalInviteByEmail(workspace, meeting, email) {
@@ -316,7 +423,12 @@ export function memoryMeet(): MeetRepository {
     atomically<T>(change: (store: MeetRepository) => Promise<T>): Promise<T> {
       const run = turn.then(async () => {
         const before = structuredClone(state);
-        try { return await change(inside); } catch (error) { state = before; throw error; }
+        try {
+          return await change(inside);
+        } catch (error) {
+          state = before;
+          throw error;
+        }
       });
       turn = run.catch(() => undefined);
       return run;

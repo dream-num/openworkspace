@@ -1,22 +1,17 @@
-import { useId, useState } from "react";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { SetupStepProps } from "@open-workspace/client-core/setup";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { MessageSquare } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { agentPersonaIds, type AgentFace, type AgentPersona, type AgentView } from "@open-workspace/copilot-contracts";
 import { setupCapabilities } from "@open-workspace/core/setup";
-import {
-  agentPersonaIds,
-  type AgentFace,
-  type AgentPersona,
-  type AgentView,
-} from "@open-workspace/copilot-contracts";
+import { useId, useState } from "react";
+import { changeAgent, loadAgent, useAgent } from "./agent-store";
+import AgentIdentityFields from "./AgentIdentityFields";
 import { FirstIdentityConversation } from "./FirstIdentityConversation";
 import { SetupModelConsent } from "./SetupModelConsent";
-import AgentIdentityFields from "./AgentIdentityFields";
-import { changeAgent, loadAgent, useAgent } from "./agent-store";
 import { SetupPreferences } from "./SetupPreferences";
 import "./copilot.css";
 
@@ -29,11 +24,13 @@ interface IdentityDraft {
 
 function hasIdentityChanges(draft: IdentityDraft | undefined, agent: AgentView | undefined): boolean {
   if (!draft || !agent) return false;
-  return draft.name.trim() !== agent.name
-    || draft.persona !== agent.persona
-    || draft.face.shape !== agent.face.shape
-    || draft.face.color !== agent.face.color
-    || draft.face.eyes !== agent.face.eyes;
+  return (
+    draft.name.trim() !== agent.name ||
+    draft.persona !== agent.persona ||
+    draft.face.shape !== agent.face.shape ||
+    draft.face.color !== agent.face.color ||
+    draft.face.eyes !== agent.face.eyes
+  );
 }
 
 function AgentIdentityEditor({
@@ -86,44 +83,69 @@ function AgentIdentityEditor({
     });
   }
 
-  return <>
-    <AgentIdentityFields seed={agent.id} label={agent.label} name={name} face={face} first={agent.firstFace}
-      disabled={disabled} thinking={thinking} still={agent.state === "suspended"}
-      onName={name => patch({ name })} onFace={face => patch({ face })}>
-      <div className="cp-field">
-        <label htmlFor={personaId}>{t("copilot.agent.persona")}</label>
-        <SelectControl
-          id={personaId}
-          value={persona}
-          disabled={disabled}
-          onChange={(event) => patch({ persona: event.target.value as AgentPersona })}
-        >
-          {agentPersonaIds.map((id) => <option key={id} value={id}>{t(`copilot.persona.${id}`)}</option>)}
-        </SelectControl>
-        <p className="cp-persona-hint">{t(`copilot.personaHint.${persona}`)}</p>
-      </div>
-    </AgentIdentityFields>
+  return (
+    <>
+      <AgentIdentityFields
+        seed={agent.id}
+        label={agent.label}
+        name={name}
+        face={face}
+        first={agent.firstFace}
+        disabled={disabled}
+        thinking={thinking}
+        still={agent.state === "suspended"}
+        onName={(name) => patch({ name })}
+        onFace={(face) => patch({ face })}
+      >
+        <div className="cp-field">
+          <label htmlFor={personaId}>{t("copilot.agent.persona")}</label>
+          <SelectControl
+            id={personaId}
+            value={persona}
+            disabled={disabled}
+            onChange={(event) => patch({ persona: event.target.value as AgentPersona })}
+          >
+            {agentPersonaIds.map((id) => (
+              <option key={id} value={id}>
+                {t(`copilot.persona.${id}`)}
+              </option>
+            ))}
+          </SelectControl>
+          <p className="cp-persona-hint">{t(`copilot.personaHint.${persona}`)}</p>
+        </div>
+      </AgentIdentityFields>
 
-    {agent.state === "suspended" && <p className="setup-error" role="alert">{t("copilot.agent.suspended")}</p>}
+      {agent.state === "suspended" && (
+        <p className="setup-error" role="alert">
+          {t("copilot.agent.suspended")}
+        </p>
+      )}
 
-    {canTalk ? <details className="cp-hello-fold">
-      <summary className="cp-hello-summary">
-        <MessageSquare size={16} aria-hidden="true"/>
-        <span>{t("copilot.setup.agent.sayHello", { name: name.trim() || agent.name })}</span>
-      </summary>
-      <div className="cp-hello-body">
-        <SetupModelConsent identity>{(scope) =>
-          <FirstIdentityConversation
-            key={scope}
-            onThinking={setThinking}
-            onSaving={setSaving}
-            onSkip={onSkipIntro}
-            onSaved={handleIntroSaved}
-          />
-        }</SetupModelConsent>
-      </div>
-    </details> : <p className="setup-note">{t("copilot.setup.agent.waiting")}</p>}
-  </>;
+      {canTalk ? (
+        <details className="cp-hello-fold">
+          <summary className="cp-hello-summary">
+            <MessageSquare size={16} aria-hidden="true" />
+            <span>{t("copilot.setup.agent.sayHello", { name: name.trim() || agent.name })}</span>
+          </summary>
+          <div className="cp-hello-body">
+            <SetupModelConsent identity>
+              {(scope) => (
+                <FirstIdentityConversation
+                  key={scope}
+                  onThinking={setThinking}
+                  onSaving={setSaving}
+                  onSkip={onSkipIntro}
+                  onSaved={handleIntroSaved}
+                />
+              )}
+            </SetupModelConsent>
+          </div>
+        </details>
+      ) : (
+        <p className="setup-note">{t("copilot.setup.agent.waiting")}</p>
+      )}
+    </>
+  );
 }
 
 export interface AgentIdentityStepProps {
@@ -185,32 +207,55 @@ export function AgentIdentityStep({
     }
   }
 
-  return <section className="setup-step">
-    {showHeader && <>
-      <h1>{t("copilot.setup.agent.title")}</h1>
-      <p className="setup-lead">{t("copilot.setup.agent.description")}</p>
-    </>}
-    {agent && <AgentIdentityEditor
-      agent={agent}
-      draft={draft}
-      setDraft={setDraft}
-      thinking={thinking}
-      setThinking={setThinking}
-      saving={saving}
-      setSaving={setSaving}
-      canTalk={canTalk}
-      onSkipIntro={() => save(false)}
-    />}
-    {!agent && !error && <LoadingBar label={t("copilot.loading")}/>}
-    {(error || failure) && <p className="setup-error" role="alert">{error || failure}</p>}
-    <div className="setup-actions">
-      {onLater && <button type="button" onClick={() => void onLater()} disabled={saving}>{t("workspace.setup.later")}</button>}
-      {changed && <button type="button" onClick={() => void save(false)} disabled={saving}>{t("copilot.setup.agent.skipChanges")}</button>}
-      <button type="button" className="primary" onClick={() => void save(true)} disabled={!agent || !nameValid || saving}>
-        {primaryLabel ?? t("copilot.setup.agent.keep")}
-      </button>
-    </div>
-  </section>;
+  return (
+    <section className="setup-step">
+      {showHeader && (
+        <>
+          <h1>{t("copilot.setup.agent.title")}</h1>
+          <p className="setup-lead">{t("copilot.setup.agent.description")}</p>
+        </>
+      )}
+      {agent && (
+        <AgentIdentityEditor
+          agent={agent}
+          draft={draft}
+          setDraft={setDraft}
+          thinking={thinking}
+          setThinking={setThinking}
+          saving={saving}
+          setSaving={setSaving}
+          canTalk={canTalk}
+          onSkipIntro={() => save(false)}
+        />
+      )}
+      {!agent && !error && <LoadingBar label={t("copilot.loading")} />}
+      {(error || failure) && (
+        <p className="setup-error" role="alert">
+          {error || failure}
+        </p>
+      )}
+      <div className="setup-actions">
+        {onLater && (
+          <button type="button" onClick={() => void onLater()} disabled={saving}>
+            {t("workspace.setup.later")}
+          </button>
+        )}
+        {changed && (
+          <button type="button" onClick={() => void save(false)} disabled={saving}>
+            {t("copilot.setup.agent.skipChanges")}
+          </button>
+        )}
+        <button
+          type="button"
+          className="primary"
+          onClick={() => void save(true)}
+          disabled={!agent || !nameValid || saving}
+        >
+          {primaryLabel ?? t("copilot.setup.agent.keep")}
+        </button>
+      </div>
+    </section>
+  );
 }
 
 export interface AgentWorkAndSkillsStepProps {
@@ -237,24 +282,40 @@ export function AgentWorkAndSkillsStep({
 
   async function finish() {
     setBusy(true);
-    try { await onComplete?.(); } finally { setBusy(false); }
+    try {
+      await onComplete?.();
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return <section className="setup-step">
-    {showHeader && <>
-      <h1>{t("copilot.setup.workSkills.title")}</h1>
-      <p className="setup-lead">{t("copilot.setup.workSkills.description")}</p>
-    </>}
-    {agent && <SetupPreferences key={agent.id} agentId={agent.id}/>}
-    {!agent && !error && <LoadingBar label={t("copilot.loading")}/>}
-    {error && <p className="setup-error" role="alert">{error}</p>}
-    <div className="setup-actions">
-      {onLater && <button type="button" onClick={() => void onLater()} disabled={busy}>{t("workspace.setup.later")}</button>}
-      <button type="button" className="primary" onClick={() => void finish()} disabled={!agent || busy}>
-        {primaryLabel ?? t("copilot.setup.workSkills.continue")}
-      </button>
-    </div>
-  </section>;
+  return (
+    <section className="setup-step">
+      {showHeader && (
+        <>
+          <h1>{t("copilot.setup.workSkills.title")}</h1>
+          <p className="setup-lead">{t("copilot.setup.workSkills.description")}</p>
+        </>
+      )}
+      {agent && <SetupPreferences key={agent.id} agentId={agent.id} />}
+      {!agent && !error && <LoadingBar label={t("copilot.loading")} />}
+      {error && (
+        <p className="setup-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="setup-actions">
+        {onLater && (
+          <button type="button" onClick={() => void onLater()} disabled={busy}>
+            {t("workspace.setup.later")}
+          </button>
+        )}
+        <button type="button" className="primary" onClick={() => void finish()} disabled={!agent || busy}>
+          {primaryLabel ?? t("copilot.setup.workSkills.continue")}
+        </button>
+      </div>
+    </section>
+  );
 }
 
 export default function SetupAgent({ step, done, later }: SetupStepProps) {
@@ -296,27 +357,48 @@ export default function SetupAgent({ step, done, later }: SetupStepProps) {
     }
   }
 
-  return <section className="setup-step">
-    <h1>{t("copilot.setup.agent.title")}</h1>
-    <p className="setup-lead">{t("copilot.setup.agent.description")}</p>
-    {agent && <AgentIdentityEditor
-      agent={agent}
-      draft={draft}
-      setDraft={setDraft}
-      thinking={thinking}
-      setThinking={setThinking}
-      saving={saving}
-      setSaving={setSaving}
-      canTalk={canTalk}
-      onSkipIntro={() => keep(false)}
-    />}
-    {!agent && !error && <LoadingBar label={t("copilot.loading")}/>}
-    {(error || failure) && <p className="setup-error" role="alert">{error || failure}</p>}
-    {agent && <SetupPreferences key={agent.id} agentId={agent.id}/>}
-    <div className="setup-actions">
-      {later && <button type="button" onClick={later} disabled={saving}>{t("workspace.setup.later")}</button>}
-      <button type="button" onClick={() => void keep(false)} disabled={saving}>{t(changed ? "copilot.setup.agent.skipChanges" : "copilot.setup.intro.skip")}</button>
-      <button type="button" className="primary" onClick={() => void keep(true)} disabled={!agent || !nameValid || saving}>{t("copilot.setup.agent.keep")}</button>
-    </div>
-  </section>;
+  return (
+    <section className="setup-step">
+      <h1>{t("copilot.setup.agent.title")}</h1>
+      <p className="setup-lead">{t("copilot.setup.agent.description")}</p>
+      {agent && (
+        <AgentIdentityEditor
+          agent={agent}
+          draft={draft}
+          setDraft={setDraft}
+          thinking={thinking}
+          setThinking={setThinking}
+          saving={saving}
+          setSaving={setSaving}
+          canTalk={canTalk}
+          onSkipIntro={() => keep(false)}
+        />
+      )}
+      {!agent && !error && <LoadingBar label={t("copilot.loading")} />}
+      {(error || failure) && (
+        <p className="setup-error" role="alert">
+          {error || failure}
+        </p>
+      )}
+      {agent && <SetupPreferences key={agent.id} agentId={agent.id} />}
+      <div className="setup-actions">
+        {later && (
+          <button type="button" onClick={later} disabled={saving}>
+            {t("workspace.setup.later")}
+          </button>
+        )}
+        <button type="button" onClick={() => void keep(false)} disabled={saving}>
+          {t(changed ? "copilot.setup.agent.skipChanges" : "copilot.setup.intro.skip")}
+        </button>
+        <button
+          type="button"
+          className="primary"
+          onClick={() => void keep(true)}
+          disabled={!agent || !nameValid || saving}
+        >
+          {t("copilot.setup.agent.keep")}
+        </button>
+      </div>
+    </section>
+  );
 }

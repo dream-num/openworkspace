@@ -1,9 +1,9 @@
-import { CellValueType, type CellValue, type IDocumentData } from "@univerjs/core";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { contentRevision, type WorkspaceFile } from "@open-workspace/core/files";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { CellValueType, type CellValue, type IDocumentData } from "@univerjs/core";
 import type { Collaboration } from "../collaboration.ts";
 import { kinds } from "./define.ts";
 import { openDocument, previewOf as docPreview, replaceContent } from "./docs.ts";
@@ -31,7 +31,10 @@ function sheetBounds(sheet: SheetLike | undefined): { rows: number; cols: number
     for (const [cKey, cell] of Object.entries(rowMap)) {
       const c = Number(cKey);
       if (!Number.isInteger(c) || c < 0 || !cell) continue;
-      if (cell.v !== undefined && cell.v !== null && cell.v !== "" || (typeof cell.f === "string" && cell.f.length > 0)) {
+      if (
+        (cell.v !== undefined && cell.v !== null && cell.v !== "") ||
+        (typeof cell.f === "string" && cell.f.length > 0)
+      ) {
         if (r > maxRow) maxRow = r;
         if (c > maxCol) maxCol = c;
       }
@@ -106,7 +109,9 @@ export async function recordSnapshotApplyMutations(
             const safeCols = Math.min(cols, 200);
             if (safeRows > ws.getMaxRows()) ws.setRowCount(safeRows);
             if (safeCols > ws.getMaxColumns()) ws.setColumnCount(safeCols);
-            ws.getRange(0, 0, safeRows, safeCols).setValues(targetGrid(targetSheet, safeRows, safeCols) as CellValue[][]);
+            ws.getRange(0, 0, safeRows, safeCols).setValues(
+              targetGrid(targetSheet, safeRows, safeCols) as CellValue[][],
+            );
           }
           await api.getFormula().onCalculationResultApplied(20_000);
         }
@@ -151,13 +156,17 @@ export async function restoreSnapshotToMain(options: {
   const caller = callerOf(context);
   const file = await documents.find(caller, fileId);
   if (!file) throw new WorkspaceError("not_found", "There is no file with that id.");
-  if (!await documents.allowed(caller, file.id, "edit")) {
+  if (!(await documents.allowed(caller, file.id, "edit"))) {
     throw new WorkspaceError("forbidden", "Undoing this change requires edit access to the document.");
   }
   const lock = await documents.lockState?.(caller.workspace, file.id);
   if (lock?.locked) {
     throw new WorkspaceError("conflict", fileLockRefusalMessage(lock), {
-      detail: { reason: "file_locked", lockReason: lock.lockReason ?? "manual", ...(lock.lockedForApprovalId ? { approvalId: lock.lockedForApprovalId } : {}) },
+      detail: {
+        reason: "file_locked",
+        lockReason: lock.lockReason ?? "manual",
+        ...(lock.lockedForApprovalId ? { approvalId: lock.lockedForApprovalId } : {}),
+      },
       retryable: false,
     });
   }
@@ -168,7 +177,14 @@ export async function restoreSnapshotToMain(options: {
       throw new WorkspaceError(
         "conflict",
         `This document has newer edits since that change (revision ${revision}, expected ${expectedCurrentRevision}). Open version history to restore an earlier version safely without overwriting newer work.`,
-        { detail: { reason: "newer_edits_present", currentRevision: revision, expectedRevision: expectedCurrentRevision }, retryable: false },
+        {
+          detail: {
+            reason: "newer_edits_present",
+            currentRevision: revision,
+            expectedRevision: expectedCurrentRevision,
+          },
+          retryable: false,
+        },
       );
     }
     const { mutations } = await recordSnapshotApplyMutations(license, file, currentSnapshot, snapshot);
@@ -187,7 +203,10 @@ export async function restoreSnapshotToMain(options: {
     throw new WorkspaceError(
       "conflict",
       `This document has newer edits since that change (revision ${revision}, expected ${expectedCurrentRevision}). Open version history to restore an earlier version safely without overwriting newer work.`,
-      { detail: { reason: "newer_edits_present", currentRevision: revision, expectedRevision: expectedCurrentRevision }, retryable: false },
+      {
+        detail: { reason: "newer_edits_present", currentRevision: revision, expectedRevision: expectedCurrentRevision },
+        retryable: false,
+      },
     );
   }
   const saved = await documents.save(caller, file.id, { snapshot, preview: "" }, revision);

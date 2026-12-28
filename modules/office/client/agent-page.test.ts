@@ -4,7 +4,11 @@ import { onAgentPage, takeAgentToken, takeHeldToken, watchAgentToken } from "./a
 
 test("a browser agent's page takes its token out of the address and keeps it for its document alone (AGP-053)", () => {
   const replaced: string[] = [];
-  const history = { replaceState: (_state: unknown, _title: string, url?: string | URL | null) => { replaced.push(String(url)); } };
+  const history = {
+    replaceState: (_state: unknown, _title: string, url?: string | URL | null) => {
+      replaced.push(String(url));
+    },
+  };
   takeAgentToken({ hash: "#/file/quote%201/agent?token=secret-1", pathname: "/", search: "" }, history);
   assert.deepEqual(replaced, ["/#/file/quote%201/agent"]);
   assert.equal(takeHeldToken("another"), undefined);
@@ -25,13 +29,23 @@ test("a page that moves to an agent's page without loading takes the token out b
   const listeners: (() => void)[] = [];
   const location = { hash: "#/", pathname: "/", search: "" };
   const page = {
-    location, addEventListener: (type: string, listener: () => void) => { assert.equal(type, "hashchange"); listeners.push(listener); },
-    history: { replaceState: (_state: unknown, _title: string, url?: string | URL | null) => { location.hash = String(url).slice(1); } },
+    location,
+    addEventListener: (type: string, listener: () => void) => {
+      assert.equal(type, "hashchange");
+      listeners.push(listener);
+    },
+    history: {
+      replaceState: (_state: unknown, _title: string, url?: string | URL | null) => {
+        location.hash = String(url).slice(1);
+      },
+    },
   };
   watchAgentToken(page as never);
   // The shell's listener comes after, and reads the address as the first one left it.
   let seen = "";
-  listeners.push(() => { seen = location.hash; });
+  listeners.push(() => {
+    seen = location.hash;
+  });
   location.hash = "#/file/plan/agent?token=secret-2";
   for (const listener of listeners) listener();
   assert.equal(seen, "#/file/plan/agent");

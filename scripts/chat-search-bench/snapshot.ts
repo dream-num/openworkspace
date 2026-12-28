@@ -9,17 +9,42 @@ import type { ChatFixture } from "./fixture.ts";
 
 const run = promisify(execFile);
 // Only the benchmark's synthetic records cross runners. Sessions, configuration, audit payloads and signing keys stay local.
-const tables = ["schema_migrations", "workspaces", "users", "memberships", "grants", "files", "file_contents", "file_sent_places",
-  "chat_conversations", "chat_counters", "chat_files", "chat_members", "chat_messages", "chat_provider_counters", "chat_provider_events", "chat_reads"];
+const tables = [
+  "schema_migrations",
+  "workspaces",
+  "users",
+  "memberships",
+  "grants",
+  "files",
+  "file_contents",
+  "file_sent_places",
+  "chat_conversations",
+  "chat_counters",
+  "chat_files",
+  "chat_members",
+  "chat_messages",
+  "chat_provider_counters",
+  "chat_provider_events",
+  "chat_reads",
+];
 const pngHash = "7bd5c966c8adf024397f7066bcd55ac3ea0de81327846bbd7d1d40c11a73a413";
 
 function clientEnvironment(address: string) {
   const url = new URL(address);
   assert.ok(["postgres:", "postgresql:"].includes(url.protocol) && ["localhost", "127.0.0.1"].includes(url.hostname));
-  assert.ok(!url.search && !url.hash && /^\/workspace_test_[a-f0-9]{12}$/.test(url.pathname), "only a database allocated by startTestPostgres can be snapshotted");
+  assert.ok(
+    !url.search && !url.hash && /^\/workspace_test_[a-f0-9]{12}$/.test(url.pathname),
+    "only a database allocated by startTestPostgres can be snapshotted",
+  );
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("PG")));
-  return { ...env, PGHOST: url.hostname, PGPORT: url.port || "5432", PGDATABASE: url.pathname.slice(1),
-    PGUSER: decodeURIComponent(url.username), PGPASSWORD: decodeURIComponent(url.password) };
+  return {
+    ...env,
+    PGHOST: url.hostname,
+    PGPORT: url.port || "5432",
+    PGDATABASE: url.pathname.slice(1),
+    PGUSER: decodeURIComponent(url.username),
+    PGPASSWORD: decodeURIComponent(url.password),
+  };
 }
 
 function imageKey(fixture: ChatFixture, key: string) {
@@ -45,17 +70,32 @@ export async function saveSnapshot(directory: string, url: string, data: string,
     assert.equal(rows[0].file_id, fixture.imageId);
     assert.equal(rows[0].sha256, pngHash);
     blobKey = imageKey(fixture, rows[0].blob_key);
-  } finally { await db.close(); }
+  } finally {
+    await db.close();
+  }
   await writeFile(join(directory, "fixture.png"), await imageBytes(join(data, "blobs", blobKey)));
   const common = ["--format=custom", "--no-owner", "--no-privileges", "--compress=1"];
   await run("pg_dump", [...common, "--schema-only", "--file", join(directory, "schema.dump")], { env });
-  await run("pg_dump", [...common, "--data-only", ...tables.map(table => "--table=public." + table), "--file", join(directory, "corpus.dump")], { env });
+  await run(
+    "pg_dump",
+    [
+      ...common,
+      "--data-only",
+      ...tables.map((table) => "--table=public." + table),
+      "--file",
+      join(directory, "corpus.dump"),
+    ],
+    { env },
+  );
   await writeFile(join(directory, "fixture.json"), JSON.stringify({ fixture, blobKey }));
 }
 
 export async function restoreSnapshot(directory: string, url: string, data: string): Promise<ChatFixture> {
   const env = clientEnvironment(url);
-  const { fixture, blobKey } = JSON.parse(await readFile(join(directory, "fixture.json"), "utf8")) as { fixture: ChatFixture; blobKey: string };
+  const { fixture, blobKey } = JSON.parse(await readFile(join(directory, "fixture.json"), "utf8")) as {
+    fixture: ChatFixture;
+    blobKey: string;
+  };
   const name = imageKey(fixture, blobKey);
   const bytes = await imageBytes(join(directory, "fixture.png"));
   await mkdir(join(data, "blobs"), { recursive: true });
@@ -68,10 +108,18 @@ export async function restoreSnapshot(directory: string, url: string, data: stri
   const db = await openPostgres(url, []);
   try {
     await db.pool.query("ANALYZE");
-    const { rows } = await db.pool.query(`SELECT conversation_id, count(*)::int AS messages FROM chat_messages
-      WHERE workspace_id='default' AND conversation_id = ANY($1::text[]) AND notice IS NULL GROUP BY conversation_id`, [fixture.conversations]);
+    const { rows } = await db.pool.query(
+      `SELECT conversation_id, count(*)::int AS messages FROM chat_messages
+      WHERE workspace_id='default' AND conversation_id = ANY($1::text[]) AND notice IS NULL GROUP BY conversation_id`,
+      [fixture.conversations],
+    );
     assert.equal(rows.length, fixture.conversations.length);
-    assert.ok(rows.every(row => row.messages === fixture.perRoom), "the restored rooms must have the complete history");
-  } finally { await db.close(); }
+    assert.ok(
+      rows.every((row) => row.messages === fixture.perRoom),
+      "the restored rooms must have the complete history",
+    );
+  } finally {
+    await db.close();
+  }
   return fixture;
 }

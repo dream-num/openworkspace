@@ -67,17 +67,33 @@ export interface ScimDirectory {
   /** Finds a group in `workspace` by case-insensitive display name. */
   findGroupByName(workspace: string, name: string): Promise<ScimGroupRecord | undefined>;
   /** Creates a group in `workspace` and populates initial user members. */
-  createGroup(workspace: string, input: { name: string; description?: string; memberIds?: string[] }, now: number): Promise<ScimGroupRecord>;
+  createGroup(
+    workspace: string,
+    input: { name: string; description?: string; memberIds?: string[] },
+    now: number,
+  ): Promise<ScimGroupRecord>;
   /** Replaces a group's name/description and optionally replaces its user member list. */
-  updateGroup(workspace: string, groupId: string, input: { name?: string; description?: string; memberIds?: string[] }): Promise<ScimGroupRecord>;
+  updateGroup(
+    workspace: string,
+    groupId: string,
+    input: { name?: string; description?: string; memberIds?: string[] },
+  ): Promise<ScimGroupRecord>;
   /** Adds or removes user members on a group. */
-  patchGroupMembers(workspace: string, groupId: string, input: { add?: string[]; remove?: string[]; replace?: string[] }): Promise<ScimGroupRecord>;
+  patchGroupMembers(
+    workspace: string,
+    groupId: string,
+    input: { add?: string[]; remove?: string[]; replace?: string[] },
+  ): Promise<ScimGroupRecord>;
   /** Deletes a group in `workspace`. */
   deleteGroup(workspace: string, groupId: string): Promise<boolean>;
 }
 
 /** Provided by `modules/organization` and consumed by `modules/identity` for SCIM 2.0 provisioning. */
-export const SCIM_DIRECTORY = token<ScimDirectory>("workspace.scim-directory", "organization directory operations for SCIM 2.0 provisioning", "on-use");
+export const SCIM_DIRECTORY = token<ScimDirectory>(
+  "workspace.scim-directory",
+  "organization directory operations for SCIM 2.0 provisioning",
+  "on-use",
+);
 
 export interface ProvisionedAccount {
   userId: string;
@@ -88,7 +104,10 @@ export interface ProvisionedAccount {
 
 export interface AccountProvisioning {
   /** New fictional directory identities only. No email, sign-in method, password, invite or session. */
-  createSamplePeople?(profiles: { name: string; portraitKey: string }[], now: number): Promise<{ id: string; name: string }[]>;
+  createSamplePeople?(
+    profiles: { name: string; portraitKey: string }[],
+    now: number,
+  ): Promise<{ id: string; name: string }[]>;
   /** Issued-at times of live temporary sign-ins, for members of an installed sample team only. */
   sampleAccessTimes?(ids: string[], now: number): Promise<Map<string, number>>;
   /** Looks up an existing user account by email without creating one. */
@@ -97,11 +116,20 @@ export interface AccountProvisioning {
    * Ensures `userId` is not a deployment administrator, an account belonging to another organization, or
    * (unless `allowOwner` is true) an organization owner in `workspace`. Throws `WorkspaceError("forbidden")` otherwise.
    */
-  assertNotProtectedAccount(workspace: string, userId: string, options?: { allowOwner?: boolean; allowMultiOrg?: boolean }): Promise<void>;
+  assertNotProtectedAccount(
+    workspace: string,
+    userId: string,
+    options?: { allowOwner?: boolean; allowMultiOrg?: boolean },
+  ): Promise<void>;
   /** Looks up an existing user account by email (refusing deployment admins and foreign-org accounts), or creates a verified account. */
   ensureAccount(workspace: string, input: { email: string; name: string }, now: number): Promise<ProvisionedAccount>;
   /** Updates a user's display name or email atomically while preserving picture and refusing protected or conflicting accounts. */
-  updateAccount(workspace: string, userId: string, input: { name?: string; email?: string; allowOwner?: boolean }, now: number): Promise<void>;
+  updateAccount(
+    workspace: string,
+    userId: string,
+    input: { name?: string; email?: string; allowOwner?: boolean },
+    now: number,
+  ): Promise<void>;
   /** Immediately revokes active web sessions and OAuth app tokens for `userId` strictly in `workspace`. */
   revokeMemberSessions(workspace: string, userId: string, now: number): Promise<void>;
   /** Whether `workspace` currently has at least one active (non-revoked, non-expired) SCIM 2.0 provisioning token. */
@@ -121,6 +149,10 @@ export function isScimProvisioning(context: ExecutionContext): boolean {
 }
 
 /** Provided by `modules/identity` and consumed by `modules/organization` for bulk CSV onboarding and session revocation. */
-export const ACCOUNT_PROVISIONING = token<AccountProvisioning>("workspace.account-provisioning", "account provisioning and session revocation for directory onboarding", "on-use");
+export const ACCOUNT_PROVISIONING = token<AccountProvisioning>(
+  "workspace.account-provisioning",
+  "account provisioning and session revocation for directory onboarding",
+  "on-use",
+);
 
 export type { Group, Member };

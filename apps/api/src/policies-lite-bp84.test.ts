@@ -3,9 +3,9 @@ import { test, type TestContext } from "node:test";
 import { API, type Session } from "@open-workspace/core/api";
 import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
 import type { PolicyAnswerResult, PolicyView } from "@open-workspace/projects-server/policy-service";
-import { PROJECT_RECORDS_PORT, type ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import { EVENTS, type Events } from "@open-workspace/server-core/events";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PROJECT_RECORDS_PORT, type ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import { installed } from "./modules.ts";
 import { accountsServerOn, type Headers } from "./testing.ts";
 
@@ -32,7 +32,6 @@ import { accountsServerOn, type Headers } from "./testing.ts";
  */
 
 async function setupServer(context: TestContext, engine: "sqlite" | "postgres") {
-
   let projectRecordsPort: ProjectRecordsPort | undefined;
   const observedEvents: Array<{ type: string; data: Record<string, unknown> }> = [];
 
@@ -48,11 +47,7 @@ async function setupServer(context: TestContext, engine: "sqlite" | "postgres") 
     },
     start(_host, services) {
       const events: Events = services.get(EVENTS);
-      const tracked = new Set([
-        "projects.policy.approved",
-        "projects.policy.pinned",
-        "projects.policy.excepted",
-      ]);
+      const tracked = new Set(["projects.policy.approved", "projects.policy.pinned", "projects.policy.excepted"]);
       events.listen((env) => {
         if (tracked.has(env.type)) {
           observedEvents.push({ type: env.type, data: env.data as Record<string, unknown> });
@@ -66,7 +61,8 @@ async function setupServer(context: TestContext, engine: "sqlite" | "postgres") 
   };
 
   const harness = await accountsServerOn(
-    context, engine,
+    context,
+    engine,
     {
       WORKSPACE_TESTING: "1",
       WORKSPACE_WORKER: "embedded",
@@ -75,13 +71,13 @@ async function setupServer(context: TestContext, engine: "sqlite" | "postgres") 
     [...installed, probe],
   );
 
-  const okHttp = async <T,>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
+  const okHttp = async <T>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
     const res = await harness.capability(id, input, headers);
     assert.equal(res.status, 200, `${id} failed (${res.status}): ${JSON.stringify(res.body)}`);
     return res.body as T;
   };
 
-  const callMcp = async <T = unknown,>(capId: string, args: object = {}, headers: Headers = {}) => {
+  const callMcp = async <T = unknown>(capId: string, args: object = {}, headers: Headers = {}) => {
     const res = await harness.mcp("tools/call", { name: toolName(capId), arguments: args }, headers);
     const parsed = res.body as {
       result?: { content?: { text: string }[]; isError?: boolean; structuredContent?: T };
@@ -118,16 +114,10 @@ async function setupServer(context: TestContext, engine: "sqlite" | "postgres") 
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`BP84-Lite Policies in Force full suite (${engine}, HTTP + MCP, model-free P.3)`, async (t) => {
-    const {
-      call,
-      database,
-      person,
-      app,
-      observedEvents,
-      getProjectRecordsPort,
-      okHttp,
-      callMcp,
-    } = await setupServer(t, engine);
+    const { call, database, person, app, observedEvents, getProjectRecordsPort, okHttp, callMcp } = await setupServer(
+      t,
+      engine,
+    );
 
     const admin = await person("ada", "owner", "default");
     await database.accounts.addAdministrator("ada@example.com", Date.now());
@@ -179,97 +169,193 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const salesDept = await okHttp<{ id: string }>("organization.department.create", { name: "Sales" }, admin);
     const engDept = await okHttp<{ id: string }>("organization.department.create", { name: "Engineering" }, admin);
 
-    await okHttp("organization.member.departments.set", {
-      userId: salesId,
-      primaryDepartmentId: salesDept.id,
-    }, admin);
-    await okHttp("organization.member.departments.set", {
-      userId: engId,
-      primaryDepartmentId: engDept.id,
-    }, admin);
+    await okHttp(
+      "organization.member.departments.set",
+      {
+        userId: salesId,
+        primaryDepartmentId: salesDept.id,
+      },
+      admin,
+    );
+    await okHttp(
+      "organization.member.departments.set",
+      {
+        userId: engId,
+        primaryDepartmentId: engDept.id,
+      },
+      admin,
+    );
 
     // Create Drive files + "Policy" organization classification label, and share Travel Policy file with org members.
-    const travelFileRes = await call("POST", `${API}/files`, { name: "Travel Policy", kind: "doc", parentId: null }, admin);
+    const travelFileRes = await call(
+      "POST",
+      `${API}/files`,
+      { name: "Travel Policy", kind: "doc", parentId: null },
+      admin,
+    );
     assert.equal(travelFileRes.status, 201, JSON.stringify(travelFileRes.body));
     const travelFile = travelFileRes.body as { id: string };
-    await okHttp("drive.access.grant", {
-      id: travelFile.id,
-      subject: { kind: "members" },
-      role: "viewer",
-    }, admin);
-    const privateAdminFileRes = await call("POST", `${API}/files`, { name: "Secret Unshared Doc", kind: "doc", parentId: null }, admin);
+    await okHttp(
+      "drive.access.grant",
+      {
+        id: travelFile.id,
+        subject: { kind: "members" },
+        role: "viewer",
+      },
+      admin,
+    );
+    const privateAdminFileRes = await call(
+      "POST",
+      `${API}/files`,
+      { name: "Secret Unshared Doc", kind: "doc", parentId: null },
+      admin,
+    );
     assert.equal(privateAdminFileRes.status, 201, JSON.stringify(privateAdminFileRes.body));
     const privateAdminFile = privateAdminFileRes.body as { id: string };
 
-    const labelCreate = await okHttp<{ id: string }>("drive.label.definition.create", {
-      name: "Policy",
-      description: "Approved workspace policy document",
-    }, admin);
+    const labelCreate = await okHttp<{ id: string }>(
+      "drive.label.definition.create",
+      {
+        name: "Policy",
+        description: "Approved workspace policy document",
+      },
+      admin,
+    );
     const policyLabelId = labelCreate.id;
 
     // Security check (Finding 4): Non-admin cannot create org-wide or cross-department drafts.
-    const bobOrgWideDraft = await call("POST", `${API}/projects/policies/drafts`, {
-      title: "Rogue Org Policy",
-      rulesText: "Members cannot create org-wide policy drafts.",
-      departmentIds: [],
-    }, salesMember);
+    const bobOrgWideDraft = await call(
+      "POST",
+      `${API}/projects/policies/drafts`,
+      {
+        title: "Rogue Org Policy",
+        rulesText: "Members cannot create org-wide policy drafts.",
+        departmentIds: [],
+      },
+      salesMember,
+    );
     assert.equal(bobOrgWideDraft.status, 403);
 
-    const bobCrossDeptDraft = await call("POST", `${API}/projects/policies/drafts`, {
-      title: "Rogue Eng Policy",
-      rulesText: "Sales member cannot create Engineering drafts.",
-      departmentIds: [engDept.id],
-    }, salesMember);
+    const bobCrossDeptDraft = await call(
+      "POST",
+      `${API}/projects/policies/drafts`,
+      {
+        title: "Rogue Eng Policy",
+        rulesText: "Sales member cannot create Engineering drafts.",
+        departmentIds: [engDept.id],
+      },
+      salesMember,
+    );
     assert.equal(bobCrossDeptDraft.status, 403);
 
     // Preparing a draft for another department does not confer publishing or organization-wide access.
-    const drafting = await okHttp<{ id: string }>("organization.adminscope.assign", {
-      principalKind: "user", principalId: salesId, scopes: [{ departmentId: engDept.id, includeDescendants: false }],
-      privileges: ["projects.policies.draft", "approvals.templates.manage"],
-    }, admin);
-    const delegatedDraft = await okHttp<{ id: string }>("projects.policy.createDraft", {
-      departmentIds: [engDept.id], title: "Engineering draft", rulesText: "Review release notes.",
-    }, salesMember);
-    assert.equal((await call("POST", `${API}/projects/policies/${delegatedDraft.id}/approve-lock`, { effectiveFrom: "2026-01-01" }, salesMember)).status, 403);
-    assert.equal((await call("POST", `${API}/projects/policies/drafts`, {
-      departmentIds: [], title: "Global draft", rulesText: "Too broad.",
-    }, salesMember)).status, 403);
+    const drafting = await okHttp<{ id: string }>(
+      "organization.adminscope.assign",
+      {
+        principalKind: "user",
+        principalId: salesId,
+        scopes: [{ departmentId: engDept.id, includeDescendants: false }],
+        privileges: ["projects.policies.draft", "approvals.templates.manage"],
+      },
+      admin,
+    );
+    const delegatedDraft = await okHttp<{ id: string }>(
+      "projects.policy.createDraft",
+      {
+        departmentIds: [engDept.id],
+        title: "Engineering draft",
+        rulesText: "Review release notes.",
+      },
+      salesMember,
+    );
+    assert.equal(
+      (
+        await call(
+          "POST",
+          `${API}/projects/policies/${delegatedDraft.id}/approve-lock`,
+          { effectiveFrom: "2026-01-01" },
+          salesMember,
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (
+        await call(
+          "POST",
+          `${API}/projects/policies/drafts`,
+          {
+            departmentIds: [],
+            title: "Global draft",
+            rulesText: "Too broad.",
+          },
+          salesMember,
+        )
+      ).status,
+      403,
+    );
     await okHttp("organization.adminscope.revoke", { id: drafting.id }, admin);
-    assert.equal((await call("PATCH", `${API}/projects/policies/${delegatedDraft.id}/draft`, { title: "After revocation" }, salesMember)).status, 403);
+    assert.equal(
+      (
+        await call(
+          "PATCH",
+          `${API}/projects/policies/${delegatedDraft.id}/draft`,
+          { title: "After revocation" },
+          salesMember,
+        )
+      ).status,
+      403,
+    );
 
     // Security check: Bob cannot create a draft policy linked to Admin's unreadable Drive file!
-    const badFileDraft = await call("POST", `${API}/projects/policies/drafts`, {
-      title: "Unauthorized File Policy",
-      driveFileId: privateAdminFile.id,
-      departmentIds: [salesDept.id],
-      rulesText: "Should fail because Bob cannot read or edit this file.",
-    }, salesMember);
+    const badFileDraft = await call(
+      "POST",
+      `${API}/projects/policies/drafts`,
+      {
+        title: "Unauthorized File Policy",
+        driveFileId: privateAdminFile.id,
+        departmentIds: [salesDept.id],
+        rulesText: "Should fail because Bob cannot read or edit this file.",
+      },
+      salesMember,
+    );
     assert.ok(
       badFileDraft.status === 403 || badFileDraft.status === 404,
       `Expected 403/404, got ${badFileDraft.status}: ${JSON.stringify(badFileDraft.body)}`,
     );
 
     // Security check (Finding 6): pinnedFileVersion without driveFileId is rejected (400).
-    const bogusPinnedVer = await call("POST", `${API}/projects/policies/drafts`, {
-      title: "Bogus Pinned Version",
-      pinnedFileVersion: "99",
-      rulesText: "No driveFileId attached.",
-    }, admin);
+    const bogusPinnedVer = await call(
+      "POST",
+      `${API}/projects/policies/drafts`,
+      {
+        title: "Bogus Pinned Version",
+        pinnedFileVersion: "99",
+        rulesText: "No driveFileId attached.",
+      },
+      admin,
+    );
     assert.equal(bogusPinnedVer.status, 400);
 
     // =========================================================================
     // DEC-BP-AT-26: Policy lifecycle, effectiveFrom boundaries & immutability
     // =========================================================================
 
-    const travelDraftV1Res = await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "travel-policy",
-      title: "Travel Policy",
-      category: "finance",
-      driveFileId: travelFile.id,
-      summary: "Org-wide travel and lodging limits for business travel.",
-      rulesText: "Hotel limit is $200/night for standard cities. Economy airfare is required for flights under 6 hours.",
-      policyLimits: { hotel_per_night: "$200/night", flight_class: "Economy (<6h)" },
-    }, admin);
+    const travelDraftV1Res = await call(
+      "POST",
+      `${API}/projects/policies/drafts`,
+      {
+        slug: "travel-policy",
+        title: "Travel Policy",
+        category: "finance",
+        driveFileId: travelFile.id,
+        summary: "Org-wide travel and lodging limits for business travel.",
+        rulesText:
+          "Hotel limit is $200/night for standard cities. Economy airfare is required for flights under 6 hours.",
+        policyLimits: { hotel_per_night: "$200/night", flight_class: "Economy (<6h)" },
+      },
+      admin,
+    );
     assert.equal(travelDraftV1Res.status, 201, JSON.stringify(travelDraftV1Res.body));
     const travelDraftV1 = travelDraftV1Res.body as PolicyView;
     assert.equal(travelDraftV1.status, "draft");
@@ -280,12 +366,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const fileLabelsRes = await call("GET", `${API}/files/${travelFile.id}/labels`, undefined, admin);
       if (fileLabelsRes.status === 200) {
         const list = (fileLabelsRes.body as { labels?: Array<{ labelId: string }> }).labels ?? [];
-        assert.ok(list.some((l) => l.labelId === policyLabelId), "Drive file should carry Policy label");
+        assert.ok(
+          list.some((l) => l.labelId === policyLabelId),
+          "Drive file should carry Policy label",
+        );
       }
     }
 
     // Draft is NOT in force yet.
-    const beforeLock = await call("GET", `${API}/projects/policies/in-force?slug=travel-policy&asOf=2026-03-20`, undefined, salesMember);
+    const beforeLock = await call(
+      "GET",
+      `${API}/projects/policies/in-force?slug=travel-policy&asOf=2026-03-20`,
+      undefined,
+      salesMember,
+    );
     assert.equal(beforeLock.status, 200);
     assert.equal((beforeLock.body as { policies: PolicyView[] }).policies.length, 0);
 
@@ -303,15 +397,24 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { policyId: travelDraftV1.id, effectiveFrom: "2026-01-01" },
       adminMcp,
     );
-    assert.equal(delegatedAdminLockMcp.isError, true, "Non-admin delegated OAuth token of admin MUST be refused approveAndLock");
+    assert.equal(
+      delegatedAdminLockMcp.isError,
+      true,
+      "Non-admin delegated OAuth token of admin MUST be refused approveAndLock",
+    );
 
     // Security check (Finding 4): cannot supersede an unapproved draft policy (409).
-    const supersedeDraftAttempt = await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "travel-policy",
-      title: "Travel Policy",
-      supersedesPolicyId: travelDraftV1.id,
-      rulesText: "Cannot supersede an unapproved draft.",
-    }, admin);
+    const supersedeDraftAttempt = await call(
+      "POST",
+      `${API}/projects/policies/drafts`,
+      {
+        slug: "travel-policy",
+        title: "Travel Policy",
+        supersedesPolicyId: travelDraftV1.id,
+        rulesText: "Cannot supersede an unapproved draft.",
+      },
+      admin,
+    );
     assert.equal(supersedeDraftAttempt.status, 409);
 
     // Admin approves & locks Travel Policy v1 effective 2026-01-01 (concurrent lock test: Finding 6!).
@@ -320,7 +423,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
       call("POST", `${API}/projects/policies/${travelDraftV1.id}/approve-lock`, { effectiveFrom: "2026-01-01" }, admin),
     ]);
     const lockStatuses = [lockRaceA.status, lockRaceB.status].sort((a, b) => a - b);
-    assert.deepEqual(lockStatuses, [200, 409], `Expected one 200 and one 409 in concurrent lock race, got ${JSON.stringify(lockStatuses)}`);
+    assert.deepEqual(
+      lockStatuses,
+      [200, 409],
+      `Expected one 200 and one 409 in concurrent lock race, got ${JSON.stringify(lockStatuses)}`,
+    );
     const travelV1 = (lockRaceA.status === 200 ? lockRaceA.body : lockRaceB.body) as PolicyView;
     assert.equal(travelV1.status, "approved_locked");
     assert.equal(travelV1.effectiveFrom, "2026-01-01T00:00:00.000Z");
@@ -343,10 +450,20 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(relockAttempt.status, 409);
 
     // Before effectiveFrom (2025-12-31): NOT in force. On 2026-01-01: IS in force.
-    const dec31 = await call("GET", `${API}/projects/policies/in-force?slug=travel-policy&asOf=2025-12-31`, undefined, salesMember);
+    const dec31 = await call(
+      "GET",
+      `${API}/projects/policies/in-force?slug=travel-policy&asOf=2025-12-31`,
+      undefined,
+      salesMember,
+    );
     assert.equal((dec31.body as { policies: PolicyView[] }).policies.length, 0);
 
-    const jan01 = await call("GET", `${API}/projects/policies/in-force?slug=travel-policy&asOf=2026-01-01`, undefined, salesMember);
+    const jan01 = await call(
+      "GET",
+      `${API}/projects/policies/in-force?slug=travel-policy&asOf=2026-01-01`,
+      undefined,
+      salesMember,
+    );
     assert.equal((jan01.body as { policies: PolicyView[] }).policies.length, 1);
     assert.equal((jan01.body as { policies: PolicyView[] }).policies[0]!.versionNumber, 1);
 
@@ -356,17 +473,25 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((markV1.body as { lastSeenVersion: number }).lastSeenVersion, 1);
 
     // Travel Policy v2 superseding v1 with effectiveFrom = 2026-04-01 ($250/night)
-    const travelDraftV2 = (await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "travel-policy",
-      title: "Travel Policy",
-      category: "finance",
-      driveFileId: travelFile.id,
-      pinnedFileVersion: "2",
-      supersedesPolicyId: travelV1.id,
-      summary: "Updated travel lodging cap effective April 1.",
-      rulesText: "Hotel limit is $250/night for standard cities. Economy airfare is required for flights under 6 hours.",
-      policyLimits: { hotel_per_night: "$250/night", flight_class: "Economy (<6h)" },
-    }, admin)).body as PolicyView;
+    const travelDraftV2 = (
+      await call(
+        "POST",
+        `${API}/projects/policies/drafts`,
+        {
+          slug: "travel-policy",
+          title: "Travel Policy",
+          category: "finance",
+          driveFileId: travelFile.id,
+          pinnedFileVersion: "2",
+          supersedesPolicyId: travelV1.id,
+          summary: "Updated travel lodging cap effective April 1.",
+          rulesText:
+            "Hotel limit is $250/night for standard cities. Economy airfare is required for flights under 6 hours.",
+          policyLimits: { hotel_per_night: "$250/night", flight_class: "Economy (<6h)" },
+        },
+        admin,
+      )
+    ).body as PolicyView;
     assert.equal(travelDraftV2.versionNumber, 2);
 
     // Validation: effectiveFrom <= prior version's effectiveFrom is refused!
@@ -391,12 +516,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(travelV2.effectiveFrom, "2026-04-01T00:00:00.000Z");
 
     // 20 March -> strictly v1 (HTTP)! 20 April -> strictly v2 (HTTP & MCP)!
-    const mar20 = (await call("GET", `${API}/projects/policies/in-force?slug=travel-policy&asOf=2026-03-20`, undefined, salesMember)).body as { policies: PolicyView[] };
+    const mar20 = (
+      await call("GET", `${API}/projects/policies/in-force?slug=travel-policy&asOf=2026-03-20`, undefined, salesMember)
+    ).body as { policies: PolicyView[] };
     assert.equal(mar20.policies.length, 1);
     assert.equal(mar20.policies[0]!.versionNumber, 1);
     assert.equal(mar20.policies[0]!.policyLimits.hotel_per_night, "$200/night");
 
-    const apr20 = (await call("GET", `${API}/projects/policies/in-force?slug=travel-policy&asOf=2026-04-20`, undefined, salesMember)).body as { policies: PolicyView[] };
+    const apr20 = (
+      await call("GET", `${API}/projects/policies/in-force?slug=travel-policy&asOf=2026-04-20`, undefined, salesMember)
+    ).body as { policies: PolicyView[] };
     assert.equal(apr20.policies.length, 1);
     assert.equal(apr20.policies[0]!.versionNumber, 2);
     assert.equal(apr20.policies[0]!.policyLimits.hotel_per_night, "$250/night");
@@ -411,83 +540,135 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(apr20Mcp.body.policies[0]!.versionNumber, 2);
 
     // Future-dated v3 approved early (effective 2030-01-01) is NOT in force today!
-    const travelDraftV3 = (await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "travel-policy",
-      title: "Travel Policy",
-      category: "finance",
-      supersedesPolicyId: travelV2.id,
-      rulesText: "Hotel limit is $300/night starting 2030.",
-      policyLimits: { hotel_per_night: "$300/night" },
-    }, admin)).body as PolicyView;
-    const travelV3 = (await call(
-      "POST",
-      `${API}/projects/policies/${travelDraftV3.id}/approve-lock`,
-      { effectiveFrom: "2030-01-01" },
-      admin,
-    )).body as PolicyView;
+    const travelDraftV3 = (
+      await call(
+        "POST",
+        `${API}/projects/policies/drafts`,
+        {
+          slug: "travel-policy",
+          title: "Travel Policy",
+          category: "finance",
+          supersedesPolicyId: travelV2.id,
+          rulesText: "Hotel limit is $300/night starting 2030.",
+          policyLimits: { hotel_per_night: "$300/night" },
+        },
+        admin,
+      )
+    ).body as PolicyView;
+    const travelV3 = (
+      await call(
+        "POST",
+        `${API}/projects/policies/${travelDraftV3.id}/approve-lock`,
+        { effectiveFrom: "2030-01-01" },
+        admin,
+      )
+    ).body as PolicyView;
     assert.equal(travelV3.inForceAsOf, false);
 
     // Security check (Finding 6): stale draft superseding v1 after v2 is already locked is refused (409)!
-    const staleSupersedeDraft = (await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "travel-policy",
-      title: "Travel Policy",
-      supersedesPolicyId: travelV1.id,
-      rulesText: "Stale supersede attempt targeting v1 after v2 is locked.",
-    }, admin)).body as PolicyView;
+    const staleSupersedeDraft = (
+      await call(
+        "POST",
+        `${API}/projects/policies/drafts`,
+        {
+          slug: "travel-policy",
+          title: "Travel Policy",
+          supersedesPolicyId: travelV1.id,
+          rulesText: "Stale supersede attempt targeting v1 after v2 is locked.",
+        },
+        admin,
+      )
+    ).body as PolicyView;
     const staleLockRes = await call(
       "POST",
       `${API}/projects/policies/${staleSupersedeDraft.id}/approve-lock`,
       { effectiveFrom: "2027-01-01" },
       admin,
     );
-    assert.equal(staleLockRes.status, 409, "Locking a draft that supersedes an outdated version must fail with 409 conflict");
+    assert.equal(
+      staleLockRes.status,
+      409,
+      "Locking a draft that supersedes an outdated version must fail with 409 conflict",
+    );
 
     // Current in-force (default asOf = now) must still be v2, NOT future-dated v3!
-    const todayTravel = (await call("GET", `${API}/projects/policies/in-force?slug=travel-policy`, undefined, salesMember)).body as { policies: PolicyView[] };
+    const todayTravel = (
+      await call("GET", `${API}/projects/policies/in-force?slug=travel-policy`, undefined, salesMember)
+    ).body as { policies: PolicyView[] };
     assert.equal(todayTravel.policies.length, 1);
     assert.equal(todayTravel.policies[0]!.versionNumber, 2);
 
     // Security check (Finding 3): Drive file read ACL is enforced live across get, inForce, mine, answerForDate & BP68 facts!
-    const aclFileRes = await call("POST", `${API}/files`, { name: "Restricted Expense Addendum", kind: "doc", parentId: null }, admin);
+    const aclFileRes = await call(
+      "POST",
+      `${API}/files`,
+      { name: "Restricted Expense Addendum", kind: "doc", parentId: null },
+      admin,
+    );
     assert.equal(aclFileRes.status, 201);
     const aclFile = aclFileRes.body as { id: string };
-    await okHttp("drive.access.grant", {
-      id: aclFile.id,
-      subject: { kind: "user", id: salesId },
-      role: "viewer",
-    }, admin);
-    const aclDraft = (await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "expense-addendum",
-      title: "Expense Addendum Policy",
-      category: "finance",
-      driveFileId: aclFile.id,
-      rulesText: "Meal limit is $75/day for client dinners.",
-      policyLimits: { meal_per_day: "$75/day" },
-    }, admin)).body as PolicyView;
-    const aclLocked = (await call(
-      "POST",
-      `${API}/projects/policies/${aclDraft.id}/approve-lock`,
-      { effectiveFrom: "2026-01-01" },
+    await okHttp(
+      "drive.access.grant",
+      {
+        id: aclFile.id,
+        subject: { kind: "user", id: salesId },
+        role: "viewer",
+      },
       admin,
-    )).body as PolicyView;
+    );
+    const aclDraft = (
+      await call(
+        "POST",
+        `${API}/projects/policies/drafts`,
+        {
+          slug: "expense-addendum",
+          title: "Expense Addendum Policy",
+          category: "finance",
+          driveFileId: aclFile.id,
+          rulesText: "Meal limit is $75/day for client dinners.",
+          policyLimits: { meal_per_day: "$75/day" },
+        },
+        admin,
+      )
+    ).body as PolicyView;
+    const aclLocked = (
+      await call("POST", `${API}/projects/policies/${aclDraft.id}/approve-lock`, { effectiveFrom: "2026-01-01" }, admin)
+    ).body as PolicyView;
     // Before revoke: Bob CAN read it across get, inForce, mine, answerForDate, and knowledge.facts.list.
     assert.equal((await call("GET", `${API}/projects/policies/${aclLocked.id}`, undefined, salesMember)).status, 200);
-    const aclMineBefore = (await call("GET", `${API}/projects/policies/mine`, undefined, salesMember)).body as { policies: PolicyView[] };
+    const aclMineBefore = (await call("GET", `${API}/projects/policies/mine`, undefined, salesMember)).body as {
+      policies: PolicyView[];
+    };
     assert.ok(aclMineBefore.policies.some((p) => p.id === aclLocked.id));
     // Revoke Bob's Drive read access -> policy immediately disappears everywhere!
-    await okHttp("drive.access.revoke", {
-      id: aclFile.id,
-      subject: { kind: "user", id: salesId },
-    }, admin);
+    await okHttp(
+      "drive.access.revoke",
+      {
+        id: aclFile.id,
+        subject: { kind: "user", id: salesId },
+      },
+      admin,
+    );
     assert.equal((await call("GET", `${API}/projects/policies/${aclLocked.id}`, undefined, salesMember)).status, 404);
-    const aclInForceAfter = (await call("GET", `${API}/projects/policies/in-force?slug=expense-addendum`, undefined, salesMember)).body as { policies: PolicyView[] };
+    const aclInForceAfter = (
+      await call("GET", `${API}/projects/policies/in-force?slug=expense-addendum`, undefined, salesMember)
+    ).body as { policies: PolicyView[] };
     assert.equal(aclInForceAfter.policies.length, 0);
-    const aclMineAfter = (await call("GET", `${API}/projects/policies/mine`, undefined, salesMember)).body as { policies: PolicyView[] };
+    const aclMineAfter = (await call("GET", `${API}/projects/policies/mine`, undefined, salesMember)).body as {
+      policies: PolicyView[];
+    };
     assert.ok(!aclMineAfter.policies.some((p) => p.id === aclLocked.id));
-    const aclAnswerAfter = (await call("POST", `${API}/projects/policies/answer`, {
-      question: "What is the meal limit?",
-      slug: "expense-addendum",
-    }, salesMember)).body as PolicyAnswerResult;
+    const aclAnswerAfter = (
+      await call(
+        "POST",
+        `${API}/projects/policies/answer`,
+        {
+          question: "What is the meal limit?",
+          slug: "expense-addendum",
+        },
+        salesMember,
+      )
+    ).body as PolicyAnswerResult;
     assert.equal(aclAnswerAfter.answered, false);
     const aclFactsAfter = await callMcp<{ facts: Array<{ value?: string }> }>(
       "knowledge.facts.list",
@@ -495,43 +676,64 @@ for (const engine of ["sqlite", "postgres"] as const) {
       salesMcp,
     );
     assert.equal(aclFactsAfter.isError, false);
-    assert.ok(!aclFactsAfter.body.facts.some((f) => f.value === "$75/day"), "Revoked Drive ACL must hide BP68 policy facts too");
+    assert.ok(
+      !aclFactsAfter.body.facts.some((f) => f.value === "$75/day"),
+      "Revoked Drive ACL must hide BP68 policy facts too",
+    );
 
     // =========================================================================
     // DEC-BP-AT-27: "My policies" department scoping + Update notice + P2 alert
     // =========================================================================
 
-    const salesPolicyDraft = (await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "sales-discount-policy",
-      title: "Sales Discount Policy",
-      category: "sales",
-      summary: "Standard discount approval thresholds for Sales.",
-      rulesText: "Sales reps may offer up to 15% discount; above 15% requires VP exception.",
-      policyLimits: { max_standard_discount: "15%" },
-      departmentIds: [salesDept.id],
-    }, admin)).body as PolicyView;
-    const salesPolicyV1 = (await call(
-      "POST",
-      `${API}/projects/policies/${salesPolicyDraft.id}/approve-lock`,
-      { effectiveFrom: "2026-01-01" },
-      admin,
-    )).body as PolicyView;
+    const salesPolicyDraft = (
+      await call(
+        "POST",
+        `${API}/projects/policies/drafts`,
+        {
+          slug: "sales-discount-policy",
+          title: "Sales Discount Policy",
+          category: "sales",
+          summary: "Standard discount approval thresholds for Sales.",
+          rulesText: "Sales reps may offer up to 15% discount; above 15% requires VP exception.",
+          policyLimits: { max_standard_discount: "15%" },
+          departmentIds: [salesDept.id],
+        },
+        admin,
+      )
+    ).body as PolicyView;
+    const salesPolicyV1 = (
+      await call(
+        "POST",
+        `${API}/projects/policies/${salesPolicyDraft.id}/approve-lock`,
+        { effectiveFrom: "2026-01-01" },
+        admin,
+      )
+    ).body as PolicyView;
 
-    const engPolicyDraft = (await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "engineering-on-call",
-      title: "Engineering On-Call Policy",
-      category: "engineering",
-      summary: "Pager rotation and incident escalation SLA for Engineering.",
-      rulesText: "Primary on-call engineer must acknowledge P0 pages within 15 minutes.",
-      policyLimits: { p0_ack_minutes: "15 minutes" },
-      departmentIds: [engDept.id],
-    }, admin)).body as PolicyView;
-    const engPolicyV1 = (await call(
-      "POST",
-      `${API}/projects/policies/${engPolicyDraft.id}/approve-lock`,
-      { effectiveFrom: "2026-01-01" },
-      admin,
-    )).body as PolicyView;
+    const engPolicyDraft = (
+      await call(
+        "POST",
+        `${API}/projects/policies/drafts`,
+        {
+          slug: "engineering-on-call",
+          title: "Engineering On-Call Policy",
+          category: "engineering",
+          summary: "Pager rotation and incident escalation SLA for Engineering.",
+          rulesText: "Primary on-call engineer must acknowledge P0 pages within 15 minutes.",
+          policyLimits: { p0_ack_minutes: "15 minutes" },
+          departmentIds: [engDept.id],
+        },
+        admin,
+      )
+    ).body as PolicyView;
+    const engPolicyV1 = (
+      await call(
+        "POST",
+        `${API}/projects/policies/${engPolicyDraft.id}/approve-lock`,
+        { effectiveFrom: "2026-01-01" },
+        admin,
+      )
+    ).body as PolicyView;
 
     // Sales member "My policies": sees Travel (org-wide, updatedSinceLastOpened: true) + Sales Discount;
     // NEVER sees Engineering On-Call!
@@ -556,11 +758,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
 
     // Once Bob opens Travel v2, updatedSinceLastOpened clears to false.
-    const markV2 = (await call("POST", `${API}/projects/policies/${travelV2.id}/opened`, {}, salesMember)).body as { policy: PolicyView };
+    const markV2 = (await call("POST", `${API}/projects/policies/${travelV2.id}/opened`, {}, salesMember)).body as {
+      policy: PolicyView;
+    };
     assert.equal(markV2.policy.updatedSinceLastOpened, false);
 
     // Engineering member "My policies": sees Travel + Engineering On-Call, NOT Sales Discount!
-    const carolMine = (await call("GET", `${API}/projects/policies/mine`, undefined, engMember)).body as { policies: PolicyView[] };
+    const carolMine = (await call("GET", `${API}/projects/policies/mine`, undefined, engMember)).body as {
+      policies: PolicyView[];
+    };
     assert.deepEqual(carolMine.policies.map((p) => p.slug).sort(), ["engineering-on-call", "travel-policy"]);
 
     // Strict Department Isolation & Anti-Oracle Checks (Finding 4):
@@ -568,51 +774,72 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const bobGetEng = await call("GET", `${API}/projects/policies/${engPolicyV1.id}`, undefined, salesMember);
     assert.equal(bobGetEng.status, 404);
 
-    const bobUpdateEng = await call("PATCH", `${API}/projects/policies/${engPolicyV1.id}/draft`, {
-      rulesText: "Probing locked status oracle",
-    }, salesMember);
+    const bobUpdateEng = await call(
+      "PATCH",
+      `${API}/projects/policies/${engPolicyV1.id}/draft`,
+      {
+        rulesText: "Probing locked status oracle",
+      },
+      salesMember,
+    );
     assert.equal(bobUpdateEng.status, 404, "Unreadable locked policy MUST return 404, not 409/403 status oracle");
 
-    const bobSupersedeEng = await call("POST", `${API}/projects/policies/drafts`, {
-      title: "Hijack Eng Policy",
-      supersedesPolicyId: engPolicyV1.id,
-      departmentIds: [salesDept.id],
-      rulesText: "Attempt to supersede Engineering policy",
-    }, salesMember);
+    const bobSupersedeEng = await call(
+      "POST",
+      `${API}/projects/policies/drafts`,
+      {
+        title: "Hijack Eng Policy",
+        supersedesPolicyId: engPolicyV1.id,
+        departmentIds: [salesDept.id],
+        rulesText: "Attempt to supersede Engineering policy",
+      },
+      salesMember,
+    );
     assert.equal(bobSupersedeEng.status, 404, "Superseding unreadable policy MUST return 404");
 
-    const bobSquatEngSlug = await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "engineering-on-call",
-      title: "Slug Squatting Attempt",
-      departmentIds: [salesDept.id],
-      rulesText: "Attempt to reuse Engineering policy slug",
-    }, salesMember);
+    const bobSquatEngSlug = await call(
+      "POST",
+      `${API}/projects/policies/drafts`,
+      {
+        slug: "engineering-on-call",
+        title: "Slug Squatting Attempt",
+        departmentIds: [salesDept.id],
+        rulesText: "Attempt to reuse Engineering policy slug",
+      },
+      salesMember,
+    );
     assert.equal(bobSquatEngSlug.status, 403, "Reusing an unreadable department policy slug MUST be refused");
 
-    const bobInForceEng = (await call(
-      "GET",
-      `${API}/projects/policies/in-force?slug=engineering-on-call`,
-      undefined,
-      salesMember,
-    )).body as { policies: PolicyView[] };
+    const bobInForceEng = (
+      await call("GET", `${API}/projects/policies/in-force?slug=engineering-on-call`, undefined, salesMember)
+    ).body as { policies: PolicyView[] };
     assert.equal(bobInForceEng.policies.length, 0);
 
     // Finding 7: Non-admin draft author who created a Sales policy draft later locked by admin
     // MUST NOT be allowed to mutate/retract BP68 bitemporal facts of the locked policy!
-    const bobOwnSalesDraft = (await call("POST", `${API}/projects/policies/drafts`, {
-      slug: "sales-playbook-rule",
-      title: "Sales Playbook Rule",
-      category: "sales",
-      departmentIds: [salesDept.id],
-      rulesText: "Demos require qualified discovery notes.",
-      policyLimits: { min_discovery_score: "70" },
-    }, salesMember)).body as PolicyView;
-    const lockedSalesPlaybook = (await call(
-      "POST",
-      `${API}/projects/policies/${bobOwnSalesDraft.id}/approve-lock`,
-      { effectiveFrom: "2026-01-01" },
-      admin,
-    )).body as PolicyView;
+    const bobOwnSalesDraft = (
+      await call(
+        "POST",
+        `${API}/projects/policies/drafts`,
+        {
+          slug: "sales-playbook-rule",
+          title: "Sales Playbook Rule",
+          category: "sales",
+          departmentIds: [salesDept.id],
+          rulesText: "Demos require qualified discovery notes.",
+          policyLimits: { min_discovery_score: "70" },
+        },
+        salesMember,
+      )
+    ).body as PolicyView;
+    const lockedSalesPlaybook = (
+      await call(
+        "POST",
+        `${API}/projects/policies/${bobOwnSalesDraft.id}/approve-lock`,
+        { effectiveFrom: "2026-01-01" },
+        admin,
+      )
+    ).body as PolicyView;
     const bobTamperFact = await callMcp(
       "knowledge.fact.record",
       {
@@ -624,12 +851,23 @@ for (const engine of ["sqlite", "postgres"] as const) {
       },
       salesMcp,
     );
-    assert.equal(bobTamperFact.isError, true, "Non-admin draft author must NOT be able to tamper with locked policy bitemporal facts");
+    assert.equal(
+      bobTamperFact.isError,
+      true,
+      "Non-admin draft author must NOT be able to tamper with locked policy bitemporal facts",
+    );
 
-    const bobAnswerEng = (await call("POST", `${API}/projects/policies/answer`, {
-      question: "What is the P0 pager acknowledge SLA?",
-      slug: "engineering-on-call",
-    }, salesMember)).body as PolicyAnswerResult;
+    const bobAnswerEng = (
+      await call(
+        "POST",
+        `${API}/projects/policies/answer`,
+        {
+          question: "What is the P0 pager acknowledge SLA?",
+          slug: "engineering-on-call",
+        },
+        salesMember,
+      )
+    ).body as PolicyAnswerResult;
     assert.equal(bobAnswerEng.answered, false);
     assert.equal(bobAnswerEng.citations.length, 0);
 
@@ -637,10 +875,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // DEC-BP-AT-28: Date-aware policy answers (20 March v1 vs 20 April v2) + BP68
     // =========================================================================
 
-    const ansMar20Http = (await call("POST", `${API}/projects/policies/answer`, {
-      question: "What is the hotel limit per night?",
-      asOf: "2026-03-20",
-    }, salesMember)).body as PolicyAnswerResult;
+    const ansMar20Http = (
+      await call(
+        "POST",
+        `${API}/projects/policies/answer`,
+        {
+          question: "What is the hotel limit per night?",
+          asOf: "2026-03-20",
+        },
+        salesMember,
+      )
+    ).body as PolicyAnswerResult;
     assert.equal(ansMar20Http.answered, true);
     assert.equal(ansMar20Http.citations.length, 1);
     assert.equal(ansMar20Http.citations[0]!.versionNumber, 1);

@@ -1,4 +1,12 @@
-import { loopbackAddress, mediaEntryMethods, type MediaEntry, type MediaEntryRpc, type MediaExitTarget, type MediaRtpParameters, type MediaSrtpParameters } from "./media-service.ts";
+import {
+  loopbackAddress,
+  mediaEntryMethods,
+  type MediaEntry,
+  type MediaEntryRpc,
+  type MediaExitTarget,
+  type MediaRtpParameters,
+  type MediaSrtpParameters,
+} from "./media-service.ts";
 
 /*
  * The call voice service's protocol (MA2, MA3; docs/design/agent-host.md, sections 2 to 4): what the workspace's RTC
@@ -49,7 +57,11 @@ export const CALL_VOICE_RPC = {
   /** How often each side of a stream sends at least a `ping`, and after how long of nothing the stream counts as ended, in seconds. */
   streamPingSeconds: 1,
   streamIdleSeconds: 3,
-  headers: { timestamp: "x-workspace-call-voice-timestamp", nonce: "x-workspace-call-voice-nonce", signature: "x-workspace-call-voice-signature" },
+  headers: {
+    timestamp: "x-workspace-call-voice-timestamp",
+    nonce: "x-workspace-call-voice-nonce",
+    signature: "x-workspace-call-voice-signature",
+  },
 } as const;
 
 /** What a signed opening of a session's stream is signed as. */
@@ -72,7 +84,8 @@ export const voiceStreamSigned = (sessionId: string, fence: number) => JSON.stri
  * What an opening of a session's stream does, given the highest fence a stream of the session was opened with (0
  * before any): a lower fence is refused, an equal one replaces the stream it equals, a higher one takes over.
  */
-export const streamOpening = (highest: number, fence: number): "refuse" | "replace" | "take" => fence < highest ? "refuse" : fence === highest && highest > 0 ? "replace" : "take";
+export const streamOpening = (highest: number, fence: number): "refuse" | "replace" | "take" =>
+  fence < highest ? "refuse" : fence === highest && highest > 0 ? "replace" : "take";
 
 /**
  * What is wrong with a call voice service's address, or `undefined`: it is `https`, or `http` to a loopback address
@@ -88,15 +101,41 @@ export function callVoiceAddressProblem(address: string): string | undefined {
 }
 
 /** The text both sides sign: the media service's shape, with a prefix of its own so that neither is replayed to the other. */
-export const callVoiceSigningText = (part: { direction: "request" | "response"; method: string; timestamp: string; nonce: string; bodySha256: string }) =>
-  ["open-workspace-call-voice-rpc-v1", part.direction, part.method, part.timestamp, part.nonce, part.bodySha256].join("\n");
+export const callVoiceSigningText = (part: {
+  direction: "request" | "response";
+  method: string;
+  timestamp: string;
+  nonce: string;
+  bodySha256: string;
+}) =>
+  ["open-workspace-call-voice-rpc-v1", part.direction, part.method, part.timestamp, part.nonce, part.bodySha256].join(
+    "\n",
+  );
 
-export const callVoiceErrors = ["unauthenticated", "invalid_request", "not_found", "stale_fence", "conflict", "capacity", "unavailable", "unsupported"] as const;
+export const callVoiceErrors = [
+  "unauthenticated",
+  "invalid_request",
+  "not_found",
+  "stale_fence",
+  "conflict",
+  "capacity",
+  "unavailable",
+  "unsupported",
+] as const;
 export type CallVoiceErrorCode = (typeof callVoiceErrors)[number];
 export const callVoiceStatus: Record<CallVoiceErrorCode, number> = {
-  unauthenticated: 401, invalid_request: 400, not_found: 404, stale_fence: 409, conflict: 409, capacity: 503, unavailable: 503, unsupported: 422,
+  unauthenticated: 401,
+  invalid_request: 400,
+  not_found: 404,
+  stale_fence: 409,
+  conflict: 409,
+  capacity: 503,
+  unavailable: 503,
+  unsupported: 422,
 };
-export interface CallVoiceErrorBody { error: { code: CallVoiceErrorCode; message: string } }
+export interface CallVoiceErrorBody {
+  error: { code: CallVoiceErrorCode; message: string };
+}
 
 /** How audio crosses the stream: Opus packets as the call carries them, or 16-bit little-endian PCM. */
 export const voiceFormats = ["opus", "pcm16"] as const;
@@ -119,7 +158,14 @@ export interface CallVoiceNode {
 }
 
 export const voiceTrackStates = ["allocated", "ready", "receiving", "stopped", "failed"] as const;
-export interface CallVoiceTrack { trackId: string; track: number; participant: string; format: VoiceFormat; state: (typeof voiceTrackStates)[number]; reason?: string }
+export interface CallVoiceTrack {
+  trackId: string;
+  track: number;
+  participant: string;
+  format: VoiceFormat;
+  state: (typeof voiceTrackStates)[number];
+  reason?: string;
+}
 export interface CallVoiceSession {
   sessionId: string;
   callId: string;
@@ -133,30 +179,57 @@ export interface CallVoiceSession {
 export interface CallVoiceRpc {
   "node.describe": { request: Record<string, never>; response: CallVoiceNode };
   /** Opens a session, or answers the one this id has. A session of an older epoch of the call is closed. */
-  "session.open": { request: { operationId: string; sessionId: string; workspace: string; callId: string; epoch: number }; response: CallVoiceSession };
+  "session.open": {
+    request: { operationId: string; sessionId: string; workspace: string; callId: string; epoch: number };
+    response: CallVoiceSession;
+  };
   "session.get": { request: { sessionId: string }; response: CallVoiceSession };
   /** Ends the session, its tracks, its voice and its stream. A session that is not there is answered `closed: false`. */
   "session.close": { request: { sessionId: string }; response: { closed: boolean } };
   /** Opens a receiving address for one microphone and answers it, with the number its frames carry on the stream. */
-  "track.add": { request: { operationId: string; sessionId: string; trackId: string; participant: string; format: VoiceFormat }; response: { track: number; target: MediaExitTarget } };
+  "track.add": {
+    request: { operationId: string; sessionId: string; trackId: string; participant: string; format: VoiceFormat };
+    response: { track: number; target: MediaExitTarget };
+  };
   /** Starts listening with what the exit sends; answers once it can receive, which is when the exit is resumed. */
-  "track.start": { request: { sessionId: string; trackId: string; rtpParameters: MediaRtpParameters; srtp?: MediaSrtpParameters }; response: { ready: true } };
+  "track.start": {
+    request: { sessionId: string; trackId: string; rtpParameters: MediaRtpParameters; srtp?: MediaSrtpParameters };
+    response: { ready: true };
+  };
   "track.stop": { request: { sessionId: string; trackId: string; reason: string }; response: { stopped: boolean } };
   /** Makes the session's voice: the address it will send from and what it will send, for the media service's entry. */
-  "voice.open": { request: { operationId: string; sessionId: string }; response: { source: MediaExitTarget; rtpParameters: MediaRtpParameters; srtp?: MediaSrtpParameters } };
+  "voice.open": {
+    request: { operationId: string; sessionId: string };
+    response: { source: MediaExitTarget; rtpParameters: MediaRtpParameters; srtp?: MediaSrtpParameters };
+  };
   /** Says where the entry listens. From then on what the stream is given to say is sent there. */
-  "voice.start": { request: { sessionId: string; target: MediaExitTarget; srtp?: MediaSrtpParameters }; response: { ready: true } };
+  "voice.start": {
+    request: { sessionId: string; target: MediaExitTarget; srtp?: MediaSrtpParameters };
+    response: { ready: true };
+  };
   /**
    * Drops what the voice is playing and has queued, at once, from any process of the workspace, the holder or not: a
    * hold or a stop made on an API machine needs no stream and no worker. `hold: true` also makes the service play
    * nothing the stream gives it until a `voice.clear` with `hold: false`, so a holder that missed the notice stays
    * silent. Answers what was cut and how much of it had been played.
    */
-  "voice.clear": { request: { sessionId: string; hold?: boolean }; response: { cleared: boolean; utterance?: number; playedMs: number; held: boolean } };
+  "voice.clear": {
+    request: { sessionId: string; hold?: boolean };
+    response: { cleared: boolean; utterance?: number; playedMs: number; held: boolean };
+  };
 }
 export type CallVoiceRpcMethod = keyof CallVoiceRpc;
 export const callVoiceRpcMethods = [
-  "node.describe", "session.open", "session.get", "session.close", "track.add", "track.start", "track.stop", "voice.open", "voice.start", "voice.clear",
+  "node.describe",
+  "session.open",
+  "session.get",
+  "session.close",
+  "track.add",
+  "track.start",
+  "track.stop",
+  "voice.open",
+  "voice.start",
+  "voice.clear",
 ] as const satisfies readonly CallVoiceRpcMethod[];
 
 /*
@@ -191,10 +264,14 @@ export interface VoiceFrame {
 }
 
 export function encodeVoiceFrame(frame: VoiceFrame): Uint8Array {
-  if (frame.payload.byteLength > CALL_VOICE_RPC.frameBytes) throw new RangeError("An audio frame holds at most " + CALL_VOICE_RPC.frameBytes + " bytes.");
+  if (frame.payload.byteLength > CALL_VOICE_RPC.frameBytes)
+    throw new RangeError("An audio frame holds at most " + CALL_VOICE_RPC.frameBytes + " bytes.");
   // The header has 16 bits for the track's or utterance's number and 32 for the others: a larger one would be written as another's.
-  if (!Number.isInteger(frame.stream) || frame.stream < 0 || frame.stream > 0xffff) throw new RangeError("A frame's track or utterance number is a whole number from 0 to 65535.");
-  for (const count of [frame.sequence, frame.timestamp]) if (!Number.isInteger(count) || count < 0 || count > 0xffffffff) throw new RangeError("A frame's sequence and timestamp are whole numbers of 32 bits.");
+  if (!Number.isInteger(frame.stream) || frame.stream < 0 || frame.stream > 0xffff)
+    throw new RangeError("A frame's track or utterance number is a whole number from 0 to 65535.");
+  for (const count of [frame.sequence, frame.timestamp])
+    if (!Number.isInteger(count) || count < 0 || count > 0xffffffff)
+      throw new RangeError("A frame's sequence and timestamp are whole numbers of 32 bits.");
   const bytes = new Uint8Array(VOICE_FRAME_HEADER + frame.payload.byteLength);
   const view = new DataView(bytes.buffer);
   view.setUint8(0, frame.direction === "heard" ? 1 : 2);
@@ -210,19 +287,31 @@ export function encodeVoiceFrame(frame: VoiceFrame): Uint8Array {
 
 /** Reads one binary message: the frame, or what is wrong with it in words. The payload is a view, not a copy. */
 export function decodeVoiceFrame(bytes: Uint8Array): { frame: VoiceFrame } | { problem: string } {
-  if (bytes.byteLength < VOICE_FRAME_HEADER) return { problem: "An audio frame starts with a header of " + VOICE_FRAME_HEADER + " bytes." };
-  if (bytes.byteLength - VOICE_FRAME_HEADER > CALL_VOICE_RPC.frameBytes) return { problem: "An audio frame holds at most " + CALL_VOICE_RPC.frameBytes + " bytes." };
+  if (bytes.byteLength < VOICE_FRAME_HEADER)
+    return { problem: "An audio frame starts with a header of " + VOICE_FRAME_HEADER + " bytes." };
+  if (bytes.byteLength - VOICE_FRAME_HEADER > CALL_VOICE_RPC.frameBytes)
+    return { problem: "An audio frame holds at most " + CALL_VOICE_RPC.frameBytes + " bytes." };
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const direction = view.getUint8(0), format = view.getUint8(1), level = view.getUint8(12);
+  const direction = view.getUint8(0),
+    format = view.getUint8(1),
+    level = view.getUint8(12);
   if (direction !== 1 && direction !== 2) return { problem: "The direction is 1, heard, or 2, say." };
   if (format !== 1 && format !== 2) return { problem: "The format is 1, opus, or 2, pcm16." };
   if (level > 127 && level !== 255) return { problem: "The level is 0 to 127, or 255 when unknown." };
   const payload = bytes.subarray(VOICE_FRAME_HEADER);
   if (format === 2 && payload.byteLength % 2) return { problem: "16-bit PCM has an even number of bytes." };
-  return { frame: {
-    direction: direction === 1 ? "heard" : "say", format: format === 1 ? "opus" : "pcm16", stream: view.getUint16(2), sequence: view.getUint32(4),
-    timestamp: view.getUint32(8), ...(level === 255 ? {} : { level }), voice: (view.getUint8(13) & 1) === 1, payload,
-  } };
+  return {
+    frame: {
+      direction: direction === 1 ? "heard" : "say",
+      format: format === 1 ? "opus" : "pcm16",
+      stream: view.getUint16(2),
+      sequence: view.getUint32(4),
+      timestamp: view.getUint32(8),
+      ...(level === 255 ? {} : { level }),
+      voice: (view.getUint8(13) & 1) === 1,
+      payload,
+    },
+  };
 }
 
 /*
@@ -242,25 +331,44 @@ export type VoiceStreamMessage =
   /** Either side, when it has nothing else to send: the stream lives. */
   | { type: "ping" };
 
-const whole = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+const whole = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 /** Reads a text message of the stream: the message, or what is wrong with it. Both sides read it the same way. */
 export function readVoiceStreamMessage(text: string): { message: VoiceStreamMessage } | { problem: string } {
   let value: unknown;
-  try { value = JSON.parse(text); } catch { return { problem: "A text message is a JSON object." }; }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return { problem: "A text message is a JSON object." };
-  const { type, track, speaking, atMs, utterance, playedMs, done, reason, format, sampleRate } = value as Record<string, unknown>;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { problem: "A text message is a JSON object." };
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return { problem: "A text message is a JSON object." };
+  const { type, track, speaking, atMs, utterance, playedMs, done, reason, format, sampleRate } = value as Record<
+    string,
+    unknown
+  >;
   switch (type) {
     case "voice":
-      return whole(track) && typeof speaking === "boolean" && whole(atMs) ? { message: { type, track, speaking, atMs } } : { problem: "`voice` names a track, whether it speaks and when." };
+      return whole(track) && typeof speaking === "boolean" && whole(atMs)
+        ? { message: { type, track, speaking, atMs } }
+        : { problem: "`voice` names a track, whether it speaks and when." };
     case "played":
-      return whole(utterance) && whole(playedMs) && typeof done === "boolean" ? { message: { type, utterance, playedMs, done } } : { problem: "`played` names an utterance, the milliseconds played and whether it is done." };
+      return whole(utterance) && whole(playedMs) && typeof done === "boolean"
+        ? { message: { type, utterance, playedMs, done } }
+        : { problem: "`played` names an utterance, the milliseconds played and whether it is done." };
     case "track.closed":
-      return whole(track) && typeof reason === "string" && reason.length <= 200 ? { message: { type, track, reason } } : { problem: "`track.closed` names a track and a reason." };
+      return whole(track) && typeof reason === "string" && reason.length <= 200
+        ? { message: { type, track, reason } }
+        : { problem: "`track.closed` names a track and a reason." };
     case "utterance": {
-      if (!whole(utterance) || (format !== "opus" && format !== "pcm16")) return { problem: "`utterance` names its number and its format, opus or pcm16." };
-      if (format === "pcm16" && !(VOICE_PCM.sayRates as readonly unknown[]).includes(sampleRate)) return { problem: "PCM to say comes at " + VOICE_PCM.sayRates.join(", ") + " Hz." };
-      return { message: { type, utterance, format, ...(format === "pcm16" ? { sampleRate: sampleRate as number } : {}) } };
+      if (!whole(utterance) || (format !== "opus" && format !== "pcm16"))
+        return { problem: "`utterance` names its number and its format, opus or pcm16." };
+      if (format === "pcm16" && !(VOICE_PCM.sayRates as readonly unknown[]).includes(sampleRate))
+        return { problem: "PCM to say comes at " + VOICE_PCM.sayRates.join(", ") + " Hz." };
+      return {
+        message: { type, utterance, format, ...(format === "pcm16" ? { sampleRate: sampleRate as number } : {}) },
+      };
     }
     case "end":
       return whole(utterance) ? { message: { type, utterance } } : { problem: "`end` names an utterance." };
@@ -285,8 +393,10 @@ export const OPUS_SILENCE: readonly number[] = [0xf8, 0xff, 0xfe];
 /** How long an Opus packet lasts, in milliseconds, or `undefined` for bytes that are no Opus packet. */
 export function opusPacketMs(packet: Uint8Array): number | undefined {
   if (!packet.byteLength) return undefined;
-  const toc = packet[0], config = toc >> 3;
-  const frameMs = config < 12 ? [10, 20, 40, 60][config % 4] : config < 16 ? [10, 20][config % 2] : [2.5, 5, 10, 20][config % 4];
+  const toc = packet[0],
+    config = toc >> 3;
+  const frameMs =
+    config < 12 ? [10, 20, 40, 60][config % 4] : config < 16 ? [10, 20][config % 2] : [2.5, 5, 10, 20][config % 4];
   const code = toc & 3;
   let frames = code === 0 ? 1 : 2;
   if (code === 3) {

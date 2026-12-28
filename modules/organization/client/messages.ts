@@ -2,7 +2,8 @@
 export default {
   "organization.trial.domain": "Test an external domain",
   "organization.trial.summary": "Trusted partners: {count} · Verified domains: {own}",
-  "organization.trial.hint": "Only this domain rule is tested. Other policies still apply. No invitations or messages are sent. Affected people are not counted. Existing access stays in place.",
+  "organization.trial.hint":
+    "Only this domain rule is tested. Other policies still apply. No invitations or messages are sent. Affected people are not counted. Existing access stays in place.",
   "organization.trial.open": "Unrestricted by domain",
   "organization.trial.blocked": "Blocked · no match",
   "organization.trial.verified": "Allowed · verified domain",
@@ -17,10 +18,13 @@ export default {
   "organization.trial.invalid": "Enter one exact domain without wildcards or an email address.",
   "organization.previousStep": "Back",
   "organization.orgRoles.importAssign": "Assign",
-  "organization.adminscopes.eligibleGroups": "Only manually managed groups are listed. The group and any nested groups must require an invitation to join.",
+  "organization.adminscopes.eligibleGroups":
+    "Only manually managed groups are listed. The group and any nested groups must require an invitation to join.",
   "organization.adminscopes.groupRecipient": "Group · {name}",
-  "organization.adminscopes.groupHelp": "Members of this group receive the permissions you choose in the next step. Review its membership before saving.",
-  "organization.adminscopes.scopeHelp": "Choose what this person can manage in the next step. Their department role grants no organization-wide access.",
+  "organization.adminscopes.groupHelp":
+    "Members of this group receive the permissions you choose in the next step. Review its membership before saving.",
+  "organization.adminscopes.scopeHelp":
+    "Choose what this person can manage in the next step. Their department role grants no organization-wide access.",
   "organization.adminscopes.selected": "Department permissions ({count} selected)",
   "organization.adminscopes.subtree": "Includes sub-departments",
   "organization.adminscopes.single": "This department only",
@@ -30,7 +34,8 @@ export default {
   "organization.share.entry": "Share demo",
   "organization.share.title": "Share demo accounts",
   "organization.share.people": "{count} sample teammates",
-  "organization.share.scope": "Send a login link, username and temporary password to someone you trust. They’ll have member access to {organization} for 24 hours, including shared chats and files. If phone is on, they can call extensions within the organization. Outside lines are unavailable.",
+  "organization.share.scope":
+    "Send a login link, username and temporary password to someone you trust. They’ll have member access to {organization} for 24 hours, including shared chats and files. If phone is on, they can call extensions within the organization. Outside lines are unavailable.",
   "organization.share.searchExtension": "Search by name, role, department or extension",
   "organization.share.search": "Search by name, role or department",
   "organization.share.noMatch": "No matching demo accounts.",
@@ -38,23 +43,29 @@ export default {
   "organization.share.copyHint": "Copy the sign-in link, username and temporary password for {name}.",
   "organization.share.again": "Copy again",
   "organization.share.copyAs": "Copy login details for {name}",
-  "organization.share.copiedFor": "Login copied for {name}. Send it privately. The recipient opens the link and enters the temporary password.",
+  "organization.share.copiedFor":
+    "Login copied for {name}. Send it privately. The recipient opens the link and enters the temporary password.",
   "organization.share.manualFor": "Select and copy the login for {name}",
   "organization.share.calls": "Your extension is {number}. After signing in, open Calls at {link}.",
-  "organization.share.details": "{organization} · {name}\nSign in at {link}\nUsername: {username}\nTemporary password: {password}\nAccess ends {date}.",
+  "organization.share.details":
+    "{organization} · {name}\nSign in at {link}\nUsername: {username}\nTemporary password: {password}\nAccess ends {date}.",
   "organization.share.showDetails": "Show login details",
   "organization.share.hideDetails": "Hide login details",
-  "organization.share.replace": "Passwords are shown only when issued. To share an active account again, revoke its access first.",
+  "organization.share.replace":
+    "Passwords are shown only when issued. To share an active account again, revoke its access first.",
   "organization.share.revokeFor": "Revoke access for {name}",
-  "organization.share.confirmMember": "Sign {name} out and revoke this password? Their work stays in the organization. You can issue a new password later.",
+  "organization.share.confirmMember":
+    "Sign {name} out and revoke this password? Their work stays in the organization. You can issue a new password later.",
   "organization.share.revokedFor": "Access revoked for {name}.",
   "organization.share.revokeMember": "Revoke access",
   "organization.share.expires": "Access ends {date}",
   "organization.share.close": "Close",
   "organization.share.failure": "Couldn’t update sign-in details. Reopen the dialog and try again.",
-  "organization.share.conflict": "This account already has a password. Reopen the dialog and revoke access to issue a new one.",
+  "organization.share.conflict":
+    "This account already has a password. Reopen the dialog and revoke access to issue a new one.",
   "organization.share.denied": "This member or the organization’s sign-in policy doesn’t allow a temporary password.",
-  "organization.share.local": "This address opens on this device only. To share with others, open OWS at an address they can reach.",
+  "organization.share.local":
+    "This address opens on this device only. To share with others, open OWS at an address they can reach.",
   "organization.share.hide": "Don’t show again",
   "organization.share.recover": "You can still share accounts in Admin › Account › Starter packs.",
   "organization.share.minimize": "Close to keep a shortcut in the top right of Workbench.",
@@ -95,15 +106,19 @@ export default {
   "organization.spaces.configure": "Sync settings",
   "organization.spaces.unlink": "Unlink",
   "organization.spaces.choose": "Choose a space or create one",
-  "organization.spaces.pausedHint": "Automatic additions are off. Saving these settings keeps new group members out of this space.",
+  "organization.spaces.pausedHint":
+    "Automatic additions are off. Saving these settings keeps new group members out of this space.",
   "organization.spaces.destination": "Space",
   "organization.spaces.name": "Space name",
   "organization.spaces.mode": "Membership sync",
   "organization.spaces.incremental": "Keep other members",
   "organization.spaces.strict": "Group members only",
-  "organization.spaces.incrementalHint": "Current group members will be added. People added directly or through other groups will stay.",
-  "organization.spaces.strictHint": "This replaces the space roster and cancels invitations outside the group. Only group members can join. You must belong to the group.",
-  "organization.spaces.sharedHint": "Other groups also use this space. Their members and direct members will stay. Exclusive sync is unavailable.",
+  "organization.spaces.incrementalHint":
+    "Current group members will be added. People added directly or through other groups will stay.",
+  "organization.spaces.strictHint":
+    "This replaces the space roster and cancels invitations outside the group. Only group members can join. You must belong to the group.",
+  "organization.spaces.sharedHint":
+    "Other groups also use this space. Their members and direct members will stay. Exclusive sync is unavailable.",
   "organization.spaces.add": "Add new group members automatically",
   "organization.spaces.remove": "Remove people who leave this group unless added another way",
   "organization.spaces.matched": "Already in space or invited",
@@ -112,7 +127,8 @@ export default {
   "organization.spaces.keeping": "Others to keep",
   "organization.spaces.removing": "To remove",
   "organization.spaces.count": "{count, number}",
-  "organization.spaces.history": "Chat’s invitation and history policies apply to newcomers. Existing members keep their history access.",
+  "organization.spaces.history":
+    "Chat’s invitation and history policies apply to newcomers. Existing members keep their history access.",
   "organization.spaces.reviewRemoval": "Members to remove or invitations to cancel",
   "organization.spaces.confirmRemoval": "I’ve reviewed these removals and cancellations",
   "organization.spaces.unlinkTitle": "Unlink {name}?",
@@ -124,10 +140,12 @@ export default {
   "organization.spaces.unlinked": "Space unlinked",
   "organization.spaces.retry": "Retry",
   "organization.spaces.loadError": "Couldn’t load the spaces you manage.",
-  "organization.spaces.denied": "Check that you manage both the group and the space, and that all members are eligible to join.",
+  "organization.spaces.denied":
+    "Check that you manage both the group and the space, and that all members are eligible to join.",
   "organization.spaces.failed": "Couldn’t sync members. Review the settings and try again.",
   "organization.spaces.stale": "Membership has changed. Preview the latest changes before confirming.",
-  "organization.spaces.noOptions": "No other spaces are available. Only spaces you manage and that allow linking are shown.",
+  "organization.spaces.noOptions":
+    "No other spaces are available. Only spaces you manage and that allow linking are shown.",
   "organization.accessReview.type.drive.file": "Drive",
   "organization.accessReview.type.sites.site": "Site",
   "organization.accessReview.type.todos.list": "Task list",
@@ -157,7 +175,8 @@ export default {
   "organization.accessReview.owner": "Owner",
   "organization.accessReview.more": "Show more ({count} of {total})",
   "organization.accessReview.links": "Public links",
-  "organization.accessReview.linkHint": "Anyone with the link can use the published page. This does not grant access to source files or responses.",
+  "organization.accessReview.linkHint":
+    "Anyone with the link can use the published page. This does not grant access to source files or responses.",
   "organization.accessReview.link.view": "View the published site",
   "organization.accessReview.link.book": "View availability and request a booking",
   "organization.accessReview.link.respond": "Open the public form and submit a response",
@@ -210,16 +229,20 @@ export default {
   "organization.accessReview.individual": "Individual grant",
   "organization.accessReview.noLinks": "No active public links found for this selection.",
   "organization.accessReview.link.view_closed_form": "View form only · Responses closed",
-  "organization.accessReview.explicit": "Check who can access a resource, how each person gained access and what is public.",
+  "organization.accessReview.explicit":
+    "Check who can access a resource, how each person gained access and what is public.",
   "organization.groups.stopMailHint": "Clear the address and save to turn off the mailing list.",
   "organization.groups.viewRule": "View rule",
   "organization.groups.departmentExample": "team@example.com",
   "organization.groups.allSources": "All membership sources",
   "organization.groups.filterSource": "Filter by membership source",
   "organization.groups.manageDepartments": "Manage departments",
-  "organization.groups.guide.departments": "Membership follows department assignments. Enable an address on a department and its subdepartments for email and discussions.",
-  "organization.groups.guide.collaboration": "People use these groups to share files, invite teams and discuss by email. A policy can restrict who manages membership.",
-  "organization.groups.guide.policy": "Only administrators see these groups. Use them to set policy exceptions without publishing a mailing list or sharing target.",
+  "organization.groups.guide.departments":
+    "Membership follows department assignments. Enable an address on a department and its subdepartments for email and discussions.",
+  "organization.groups.guide.collaboration":
+    "People use these groups to share files, invite teams and discuss by email. A policy can restrict who manages membership.",
+  "organization.groups.guide.policy":
+    "Only administrators see these groups. Use them to set policy exceptions without publishing a mailing list or sharing target.",
   "organization.groups.transferShort": "{groups} membership changes · {settings} policy changes",
   "organization.mail.title": "Mail permissions",
   "organization.mail.permission": "Permission",
@@ -242,8 +265,10 @@ export default {
   "organization.groups.policies": "Effective policies",
   "organization.groups.findPolicy": "Search by setting or source",
   "organization.groups.transfer": "Preview transfer",
-  "organization.groups.transferSummary": "{groups} membership changes · {settings} policy changes · {resources} resource role changes",
-  "organization.groups.transferNote": "Preview covers memberships, policy values and resource grants. Admin role assignments are reviewed separately.",
+  "organization.groups.transferSummary":
+    "{groups} membership changes · {settings} policy changes · {resources} resource role changes",
+  "organization.groups.transferNote":
+    "Preview covers memberships, policy values and resource grants. Admin role assignments are reviewed separately.",
   "organization.groups.transferPartial": "Only a subset of resource grants is shown.",
   "organization.groups.floor": "Safety limit",
   "organization.groups.rank": "Priority {rank}",
@@ -268,7 +293,8 @@ export default {
   "organization.groups.purpose": "Purpose",
   "organization.groups.source": "Membership source",
   "organization.groups.departmentMail": "Department mailing list address",
-  "organization.groups.departmentHelp": "Messages go to group discussions for this department and its sub-departments. Members receive mail according to their subscriptions. There is no shared inbox.",
+  "organization.groups.departmentHelp":
+    "Messages go to group discussions for this department and its sub-departments. Members receive mail according to their subscriptions. There is no shared inbox.",
   "organization.groups.access": "Review access",
   "organization.groups.subscription": "Subscription",
   "organization.groups.subscription.each": "Each email",
@@ -278,7 +304,8 @@ export default {
   "organization.groups.initialSubscription": "Subscription for new members",
   "organization.groups.favorite": "Favorite",
   "organization.groups.avatar": "Group avatar",
-  "organization.groups.avatarHint": "Images are cropped to a square. By default, the group shows a collage of visible members.",
+  "organization.groups.avatarHint":
+    "Images are cropped to a square. By default, the group shows a collage of visible members.",
   "organization.groups.avatarError": "Choose a valid PNG, JPEG or WebP image up to 5 MB.",
   "organization.groups.uploadAvatar": "Upload image",
   "organization.groups.resetAvatar": "Use member avatars",
@@ -325,7 +352,8 @@ export default {
   "organization.groups.searchMembers": "Search members by name or email",
   "organization.groups.noMatchingMembers": "No members match your search.",
   "organization.groups.noMatchingTopics": "No conversations match your search.",
-  "organization.groups.removeImpact": "Removing this membership may revoke access to files and spaces shared with {group}.",
+  "organization.groups.removeImpact":
+    "Removing this membership may revoke access to files and spaces shared with {group}.",
   "organization.groups.addMembers": "Add members",
   "organization.groups.joinSettings": "Membership and posting",
   "organization.groups.groupDetails": "Group details",
@@ -348,15 +376,18 @@ export default {
   "organization.groups.status.mine": "Assigned to me",
   "organization.groups.status.unassigned": "Unassigned",
   "organization.groups.itLockedBadge": "IT policy lock",
-  "organization.groups.membershipLocked": "Membership is locked to IT administrators because this group carries IT policy exceptions ({settings}).",
+  "organization.groups.membershipLocked":
+    "Membership is locked to IT administrators because this group carries IT policy exceptions ({settings}).",
   "organization.account.created": "Created {date}",
   "organization.account.joining": "Who can join",
   "organization.account.joiningLead": "Invited people can always join. Choose who else joins when they sign in.",
   "organization.account.heads": "Organization business heads",
-  "organization.account.headsLead": "Approval templates can name these people as signatories. This assignment grants no administrator access.",
+  "organization.account.headsLead":
+    "Approval templates can name these people as signatories. This assignment grants no administrator access.",
   "organization.account.noHeads": "No business heads assigned",
   "organization.account.groupMembers": "Who sees a group's members",
-  "organization.account.groupMembersLead": "Everyone who finds a group sees its name, description and size. Choose who also sees who is in it. Administrators of the organization and of the group always do.",
+  "organization.account.groupMembersLead":
+    "Everyone who finds a group sees its name, description and size. Choose who also sees who is in it. Administrators of the organization and of the group always do.",
   "organization.account.lead": "Your organization's name, and who can join it.",
   "organization.account.name": "Organization name",
   "organization.account.nameLead": "Shown to everyone in the organization, in the account menu and on invitations.",
@@ -366,14 +397,17 @@ export default {
   "organization.create": "Create",
   "organization.description": "Description",
   "organization.domains.add": "Add a domain",
-  "organization.domains.addLead": "Add a domain your organization owns, such as example.com. You'll get a TXT record to add to its DNS.",
+  "organization.domains.addLead":
+    "Add a domain your organization owns, such as example.com. You'll get a TXT record to add to its DNS.",
   "organization.domains.copy": "Copy the record",
   "organization.domains.domain": "Domain",
-  "organization.domains.lead": "Domains your organization holds. Verify one by adding its TXT record to the domain's DNS. People with a verified address at a verified domain can then join, if Account settings let them.",
+  "organization.domains.lead":
+    "Domains your organization holds. Verify one by adding its TXT record to the domain's DNS. People with a verified address at a verified domain can then join, if Account settings let them.",
   "organization.domains.none": "Your organization holds no domains yet.",
   "organization.domains.record": "TXT record",
   "organization.domains.remove": "Remove",
-  "organization.domains.removeLead": "People at this domain no longer join by it. Those who joined already stay members.",
+  "organization.domains.removeLead":
+    "People at this domain no longer join by it. Those who joined already stay members.",
   "organization.domains.removeTitle": "Remove {domain}?",
   "organization.domains.title": "Domains",
   "organization.domains.unverified": "Not verified",
@@ -385,7 +419,8 @@ export default {
   "organization.groups.choose": "Name, email or group",
   "organization.groups.create": "Create group",
   "organization.groups.delete": "Delete group",
-  "organization.groups.deleteLead": "The group goes, and with it whatever was shared with the group. Its members stay in the organization.",
+  "organization.groups.deleteLead":
+    "The group goes, and with it whatever was shared with the group. Its members stay in the organization.",
   "organization.groups.deleteTitle": "Delete {name}?",
   "organization.groups.edit": "Edit group",
   "organization.groups.empty": "This group has no members yet.",
@@ -405,25 +440,31 @@ export default {
   "organization.invitations.sent": "Sent",
   "organization.invitations.title": "Invitations",
   "organization.join.anyone": "Everyone who can sign in",
-  "organization.join.anyone.lead": "Anyone the deployment lets sign in joins as a member. Only the deployment's administrators can choose this.",
+  "organization.join.anyone.lead":
+    "Anyone the deployment lets sign in joins as a member. Only the deployment's administrators can choose this.",
   "organization.join.domain": "People at your verified domains",
-  "organization.join.domain.lead": "Anyone who signs in with a verified address at one of your verified domains joins as a member.",
+  "organization.join.domain.lead":
+    "Anyone who signs in with a verified address at one of your verified domains joins as a member.",
   "organization.join.invitation": "Only invited people",
   "organization.join.invitation.lead": "Nobody joins without an invitation.",
   "organization.groupMembers.organization": "Everyone in the organization",
-  "organization.groupMembers.organization.lead": "A group's card and its page show its members to every member of the organization.",
+  "organization.groupMembers.organization.lead":
+    "A group's card and its page show its members to every member of the organization.",
   "organization.groupMembers.members": "Only the group's members",
-  "organization.groupMembers.members.lead": "Only people in the group, directly or through a group it holds, see who else is in it.",
+  "organization.groupMembers.members.lead":
+    "Only people in the group, directly or through a group it holds, see who else is in it.",
   "organization.joined": "Joined",
   "organization.loading": "Loading…",
   "organization.name": "Name",
   "organization.notAllowed": "Only the organization's administrators can do this.",
   "organization.organizations.search": "Search by organization name",
   "organization.organizations.create": "Create organization",
-  "organization.organizations.createLead": "A new organization lets in only the people it invites, until its administrators verify a domain.",
+  "organization.organizations.createLead":
+    "A new organization lets in only the people it invites, until its administrators verify a domain.",
   "organization.organizations.created": "Created",
   "organization.organizations.deploymentOnly": "Only the deployment's administrators can see its organizations.",
-  "organization.organizations.lead": "Every organization of this deployment. You're the first owner of an organization you create, and can hand it to someone by inviting them as an owner.",
+  "organization.organizations.lead":
+    "Every organization of this deployment. You're the first owner of an organization you create, and can hand it to someone by inviting them as an owner.",
   "organization.organizations.members": "Active members",
   "organization.organizations.current": "Current organization",
   "organization.organizations.noMembership": "No active membership",
@@ -437,14 +478,17 @@ export default {
   "organization.role.member": "Member",
   "organization.role.owner": "Owner",
   "organization.roleOf": "Role of {name}",
-  "organization.roles.admin": "Invite and remove people, change roles below owner, suspend users, manage groups and domains, and change the organization's settings.",
+  "organization.roles.admin":
+    "Invite and remove people, change roles below owner, suspend users, manage groups and domains, and change the organization's settings.",
   "organization.roles.count": "{count, plural, one {# user} other {# users}}",
   "organization.roles.guest": "Work on what is shared with them. Guests don't see the organization's people or groups.",
   "organization.roles.held": "Held by",
-  "organization.roles.lead": "The roles of your organization and who holds them. Give someone a role on Directory › Users.",
+  "organization.roles.lead":
+    "The roles of your organization and who holds them. Give someone a role on Directory › Users.",
   "organization.roles.may": "Can",
   "organization.roles.member": "Work in the organization: create and share files, and see its people and groups.",
-  "organization.roles.owner": "Everything an administrator can, and also make or change owners. An organization always keeps one owner.",
+  "organization.roles.owner":
+    "Everything an administrator can, and also make or change owners. An organization always keeps one owner.",
   "organization.roles.title": "Admin roles",
   "organization.save": "Save",
   "organization.saved": "Saved",
@@ -460,21 +504,29 @@ export default {
   "organization.users.noneMatching": "No users match this filter.",
   "organization.users.assignManager": "Assign manager",
   "organization.users.assignManagerOf": "Assign manager for {name}",
-  "organization.users.inviteLead": "Whoever signs in with this address, verified by their sign-in provider, joins the organization with the role you choose. The invitation lasts 30 days.",
-  "organization.users.lead": "The people in your organization. A suspended user can't work here and keeps their files; removing someone ends their membership and every access it gave them.",
+  "organization.users.inviteLead":
+    "Whoever signs in with this address, verified by their sign-in provider, joins the organization with the role you choose. The invitation lasts 30 days.",
+  "organization.users.lead":
+    "The people in your organization. A suspended user can't work here and keeps their files; removing someone ends their membership and every access it gave them.",
   "organization.users.reactivate": "Reactivate",
   "organization.users.remove": "Remove from organization",
-  "organization.users.removeLead": "They lose every access their membership gave them. Their account stays, and so do the files they own here.",
+  "organization.users.removeLead":
+    "They lose every access their membership gave them. Their account stays, and so do the files they own here.",
   "organization.users.removeName": "Remove {name} from the organization",
   "organization.users.removeTitle": "Remove {name}?",
   "organization.users.transferChoose": "Choose a member",
-  "organization.users.transferDrive": "Drive and Docs: files, folders, Sites and flows, and shared drives they manage alone",
-  "organization.users.transferLead": "Links and sharing stay as they are, now from the new owner, and each file handed over is in the audit log. Copies already downloaded or printed cannot be taken back.",
-  "organization.users.transferNotYours": "Your admin role cannot hand over files. To give them to someone else, ask an organization administrator to transfer them before you remove this person.",
+  "organization.users.transferDrive":
+    "Drive and Docs: files, folders, Sites and flows, and shared drives they manage alone",
+  "organization.users.transferLead":
+    "Links and sharing stay as they are, now from the new owner, and each file handed over is in the audit log. Copies already downloaded or printed cannot be taken back.",
+  "organization.users.transferNotYours":
+    "Your admin role cannot hand over files. To give them to someone else, ask an organization administrator to transfer them before you remove this person.",
   "organization.users.transferTitle": "Transfer data",
   "organization.users.transferTo": "Transfer to",
-  "organization.users.transferred": "{files, plural, one {# file} other {# files}} and {drives, plural, one {# shared drive} other {# shared drives}} handed over.",
-  "organization.users.transferredMore": "{count, plural, one {# flow or other item} other {# flows and other items}} handed over too. Flows that ran as them are off until the new owner turns them on.",
+  "organization.users.transferred":
+    "{files, plural, one {# file} other {# files}} and {drives, plural, one {# shared drive} other {# shared drives}} handed over.",
+  "organization.users.transferredMore":
+    "{count, plural, one {# flow or other item} other {# flows and other items}} handed over too. Flows that ran as them are off until the new owner turns them on.",
   "organization.users.send": "Send invitation",
   "organization.users.suspend": "Suspend",
   "organization.users.title": "Users",
@@ -482,24 +534,31 @@ export default {
   "organization.users.inviteByLink": "Create a link to share instead of sending an email",
   "organization.users.createLink": "Create link",
   "organization.users.inviteLinkTitle": "Share this invitation link",
-  "organization.users.inviteLinkLead": "Send this link to the person you invited. It works once and makes their account. You won't see it again.",
+  "organization.users.inviteLinkLead":
+    "Send this link to the person you invited. It works once and makes their account. You won't see it again.",
   "organization.users.recoveryLink": "Recovery link",
   "organization.users.recoveryTitle": "Recovery link for {name}",
-  "organization.users.recoveryLead": "Give this link to the person directly. It signs them in once so they can add a passkey or choose a new password. You won't see it again, and its use is in the audit log.",
+  "organization.users.recoveryLead":
+    "Give this link to the person directly. It signs them in once so they can add a passkey or choose a new password. You won't see it again, and its use is in the audit log.",
   "organization.users.link": "Link",
   "organization.users.copyLink": "Copy link",
   "organization.users.done": "Done",
   "organization.users.reading": "Reading",
   "organization.users.readingOf": "How {name} is read",
   "organization.users.setReading": "Set how the name is read",
-  "organization.users.readingLead": "Pinyin, kana or a romanization of the name, so that people find it by how it sounds and by its initials. Leave it empty to remove it.",
+  "organization.users.readingLead":
+    "Pinyin, kana or a romanization of the name, so that people find it by how it sounds and by its initials. Leave it empty to remove it.",
   "organization.trustedDomains.title": "Trusted domains",
-  "organization.trustedDomains.lead": "Allowlist external partner domains for file sharing, guest invitations and outside messaging.",
+  "organization.trustedDomains.lead":
+    "Allowlist external partner domains for file sharing, guest invitations and outside messaging.",
   "organization.trustedDomains.saved": "Saved. It holds from the next request.",
   "organization.trustedDomains.policy": "External collaboration policy",
-  "organization.trustedDomains.policyLead": "Control whether external sharing, guest invitations and outside messaging are limited to trusted domains.",
-  "organization.trustedDomains.only": "Limit external sharing, guest invitations and outside messaging to trusted domains",
-  "organization.trustedDomains.onlyNote": "When on, only addresses at this organization's verified domains, internal members and the partner domains listed below are allowed.",
+  "organization.trustedDomains.policyLead":
+    "Control whether external sharing, guest invitations and outside messaging are limited to trusted domains.",
+  "organization.trustedDomains.only":
+    "Limit external sharing, guest invitations and outside messaging to trusted domains",
+  "organization.trustedDomains.onlyNote":
+    "When on, only addresses at this organization's verified domains, internal members and the partner domains listed below are allowed.",
   "organization.trustedDomains.list": "Trusted partner domains",
   "organization.trustedDomains.none": "No trusted partner domains are listed yet.",
   "organization.trustedDomains.domain": "Domain",
@@ -507,16 +566,21 @@ export default {
   "organization.trustedDomains.note": "Note",
   "organization.trustedDomains.added": "Added",
   "organization.trustedDomains.add": "Add trusted domain",
-  "organization.trustedDomains.addLead": "Enter an external domain name to allow when trusted-domain enforcement is on.",
+  "organization.trustedDomains.addLead":
+    "Enter an external domain name to allow when trusted-domain enforcement is on.",
   "organization.trustedDomains.remove": "Remove",
   "organization.trustedDomains.removeTitle": "Remove {domain} from trusted domains?",
-  "organization.trustedDomains.removeLead": "When trusted-domain enforcement is on, new file shares, guest invitations and outside messages to this domain will be refused. Existing grants and memberships stay until revoked.",
+  "organization.trustedDomains.removeLead":
+    "When trusted-domain enforcement is on, new file shares, guest invitations and outside messages to this domain will be refused. Existing grants and memberships stay until revoked.",
   "organization.departments.removeManager": "Deselect {name} as a Chat manager",
-  "organization.departments.managerHelp": "Managers can manage members and settings in this Chat space only. You can choose more than one.",
+  "organization.departments.managerHelp":
+    "Managers can manage members and settings in this Chat space only. You can choose more than one.",
   "organization.departments.adminsLimited": "Your access does not include the full list of assignments.",
-  "organization.departments.adminsHelp": "Grant specific permissions, such as managing members or department policies. Department heads and Chat managers need a separate grant.",
+  "organization.departments.adminsHelp":
+    "Grant specific permissions, such as managing members or department policies. Department heads and Chat managers need a separate grant.",
   "organization.departments.title": "Departments",
-  "organization.departments.lead": "Organize members into a department tree. Policy and delegated administration follow each member's primary department; secondary departments apply to the directory and department groups.",
+  "organization.departments.lead":
+    "Organize members into a department tree. Policy and delegated administration follow each member's primary department; secondary departments apply to the directory and department groups.",
   "organization.departments.tree": "Department tree",
   "organization.departments.details": "Department details",
   "organization.departments.create": "Add department",
@@ -526,16 +590,19 @@ export default {
   "organization.departments.editTitle": "Edit {name}",
   "organization.departments.move": "Move",
   "organization.departments.moveTitle": "Move {name}",
-  "organization.departments.moveLead": "Choose a new parent department. Moving a department moves its entire subtree and updates ancestor paths.",
+  "organization.departments.moveLead":
+    "Choose a new parent department. Moving a department moves its entire subtree and updates ancestor paths.",
   "organization.departments.destinationParent": "Destination parent",
   "organization.departments.archive": "Archive",
   "organization.departments.archiveTitle": "Archive {name}?",
-  "organization.departments.archiveLead": "Archived departments keep their history for reports and audit logs. A department can be archived only after all members and active sub-departments are moved out.",
+  "organization.departments.archiveLead":
+    "Archived departments keep their history for reports and audit logs. A department can be archived only after all members and active sub-departments are moved out.",
   "organization.departments.archived": "Archived",
   "organization.departments.showArchived": "Show archived departments",
   "organization.departments.search": "Search departments",
   "organization.departments.searchPlaceholder": "Search departments by name, code or path",
-  "organization.departments.none": "No departments yet. Everyone sits at the organization root until you add a department.",
+  "organization.departments.none":
+    "No departments yet. Everyone sits at the organization root until you add a department.",
   "organization.departments.noMatches": "No departments match your search.",
   "organization.departments.selectPrompt": "Select a department from the tree to view its heads and members.",
   "organization.departments.parent": "Parent department",
@@ -550,7 +617,8 @@ export default {
   "organization.departments.heads": "Department heads",
   "organization.departments.manageHeads": "Manage heads",
   "organization.departments.headsTitle": "Heads of {name}",
-  "organization.departments.headsLead": "Department heads are a business role used for org charts, approvals and notifications. They do not grant administrative privileges.",
+  "organization.departments.headsLead":
+    "Department heads are a business role used for org charts, approvals and notifications. They do not grant administrative privileges.",
   "organization.departments.noHeads": "No department heads assigned.",
   "organization.departments.adminsHeading": "Department administrators",
   "organization.departments.manageAdmins": "Review admin roles",
@@ -569,9 +637,11 @@ export default {
   "organization.departments.primaryDepartment": "Primary department",
   "organization.departments.secondaryDepartments": "Secondary departments",
   "organization.departments.unassigned": "Unassigned (organization root)",
-  "organization.departments.primaryRequiredForSecondary": "Choose a primary department first to add secondary departments.",
+  "organization.departments.primaryRequiredForSecondary":
+    "Choose a primary department first to add secondary departments.",
   "organization.departments.memberDepartmentsTitle": "Departments for {name}",
-  "organization.departments.memberDepartmentsLead": "Each member has one primary department and zero or more secondary departments.",
+  "organization.departments.memberDepartmentsLead":
+    "Each member has one primary department and zero or more secondary departments.",
   "organization.departments.editMemberDepartments": "Departments",
   "organization.departments.editProfile": "Edit profile",
   "organization.departments.profileTitle": "Profile for {name}",
@@ -582,7 +652,8 @@ export default {
   "organization.departments.costCenter": "Cost center",
   "organization.departments.policies": "Policies",
   "organization.adminscopes.title": "Delegated department administrators",
-  "organization.adminscopes.lead": "Delegate scoped IT administration over a department subtree. Department administrators cannot manage organization administrators or organization-wide locks.",
+  "organization.adminscopes.lead":
+    "Delegate scoped IT administration over a department subtree. Department administrators cannot manage organization administrators or organization-wide locks.",
   "organization.adminscopes.assign": "Assign department admin",
   "organization.adminscopes.none": "No delegated department administrators assigned yet.",
   "organization.adminscopes.principal": "Administrator",
@@ -594,7 +665,8 @@ export default {
   "organization.adminscopes.privileges": "Privileges",
   "organization.adminscopes.revoke": "Revoke",
   "organization.adminscopes.revokeTitle": "Revoke delegated scope for {name}?",
-  "organization.adminscopes.revokeLead": "This removes the selected assignment immediately. Other direct and inherited permissions remain in effect.",
+  "organization.adminscopes.revokeLead":
+    "This removes the selected assignment immediately. Other direct and inherited permissions remain in effect.",
   "organization.adminscopes.priv.people.manage": "Manage people",
   "organization.adminscopes.priv.departments.manage": "Manage sub-departments",
   "organization.adminscopes.priv.departments.membership": "Manage membership",
@@ -608,11 +680,13 @@ export default {
   "organization.adminscopes.priv.departments.connections": "Department data connections & nodes",
   "organization.adminscopes.priv.departments.nodeGrants": "Grant organization nodes onward",
   "organization.csv.title": "Bulk CSV import",
-  "organization.csv.lead": "Upload or paste a CSV file to onboard or update organization members, titles, departments, groups, roles, and statuses. Preview changes with a dry run before applying.",
+  "organization.csv.lead":
+    "Upload or paste a CSV file to onboard or update organization members, titles, departments, groups, roles, and statuses. Preview changes with a dry run before applying.",
   "organization.csv.backToUsers": "Back to Users",
   "organization.csv.adminOnly": "Only organization administrators can run bulk CSV imports.",
   "organization.csv.stepInput": "1. Upload or paste CSV",
-  "organization.csv.columnsHint": "Supported columns: email (required), name, role, status, title, department (e.g. /Engineering/Platform), groups (semicolon-separated), employee_id, cost_center, manager_email.",
+  "organization.csv.columnsHint":
+    "Supported columns: email (required), name, role, status, title, department (e.g. /Engineering/Platform), groups (semicolon-separated), employee_id, cost_center, manager_email.",
   "organization.csv.uploadFile": "Choose CSV file",
   "organization.csv.loadSample": "Load sample CSV",
   "organization.csv.pasteLabel": "CSV content",
@@ -623,8 +697,10 @@ export default {
   "organization.csv.readError": "Could not read the selected CSV file.",
   "organization.csv.previewHeading": "Dry-run preview",
   "organization.csv.appliedHeading": "Import applied",
-  "organization.csv.previewSummary": "Preview of {total, plural, one {# row} other {# rows}}. {created, number} to create, {updated, number} to update, {suspended, number} to suspend, {reactivated, number} to reactivate, {errors, plural, one {# error} other {# errors}}. No changes have been saved yet.",
-  "organization.csv.appliedSummary": "Processed {total, plural, one {# row} other {# rows}}. {created, number} created, {updated, number} updated, {suspended, number} suspended, {reactivated, number} reactivated, {errors, plural, one {# error} other {# errors}}.",
+  "organization.csv.previewSummary":
+    "Preview of {total, plural, one {# row} other {# rows}}. {created, number} to create, {updated, number} to update, {suspended, number} to suspend, {reactivated, number} to reactivate, {errors, plural, one {# error} other {# errors}}. No changes have been saved yet.",
+  "organization.csv.appliedSummary":
+    "Processed {total, plural, one {# row} other {# rows}}. {created, number} created, {updated, number} updated, {suspended, number} suspended, {reactivated, number} reactivated, {errors, plural, one {# error} other {# errors}}.",
   "organization.csv.newDepartments": "New departments: {list}.",
   "organization.csv.newGroups": "New groups: {list}.",
   "organization.csv.colRow": "Row",
@@ -637,10 +713,12 @@ export default {
   "organization.csv.action.unchanged": "Unchanged",
   "organization.csv.action.error": "Error",
   "organization.groups.departmentBadge": "Department",
-  "organization.groups.departmentManaged": "This group is automatically synchronized from the department tree. Membership is read-only and updates when people join, move or leave.",
+  "organization.groups.departmentManaged":
+    "This group is automatically synchronized from the department tree. Membership is read-only and updates when people join, move or leave.",
   "organization.groups.openDepartment": "Open department",
   "organization.departments.autoGroups": "Automatic department groups",
-  "organization.departments.autoGroupsLead": "System-managed read-only groups kept in sync with department membership for Drive, Calendar and Mail sharing.",
+  "organization.departments.autoGroupsLead":
+    "System-managed read-only groups kept in sync with department membership for Drive, Calendar and Mail sharing.",
   "organization.departments.groupSubtree": "This department and below",
   "organization.departments.groupDirect": "Direct members only",
   "organization.departments.autoSyncedBadge": "Auto-synced · Read-only",
@@ -648,18 +726,22 @@ export default {
   "organization.departments.spaceRoles": "Assign a space owner and managers",
   "organization.account.removeHead": "Remove {name} as business head",
   "organization.departments.addManagers": "Chat managers (optional, {count} selected)",
-  "organization.departments.rolesHelp": "Sync members to transfer ownership or add managers. Remove existing managers in Chat.",
+  "organization.departments.rolesHelp":
+    "Sync members to transfer ownership or add managers. Remove existing managers in Chat.",
   "organization.departments.changeOwner": "The former owner loses management access unless also selected as a manager.",
   "organization.departments.disconnectHelp": "Stop syncing members of {name}? The existing Chat space will be kept.",
   "organization.departments.noSpaceMembers": "Add members to this department to assign a space owner.",
   "organization.groups.mailSaved": "Mailing list updated",
   "organization.groups.disableMail": "Turn off the mailing list?",
-  "organization.groups.disableMailDetail": "This removes {address} from the department group. Members will no longer receive group mail at that address.",
-  "organization.departments.spaceRolesLead": "Select one owner. If members must accept invitations first, assign roles after they join.",
+  "organization.groups.disableMailDetail":
+    "This removes {address} from the department group. Members will no longer receive group mail at that address.",
+  "organization.departments.spaceRolesLead":
+    "Select one owner. If members must accept invitations first, assign roles after they join.",
   "organization.departments.keepOwner": "Keep the current owner",
   "organization.departments.chooseOwner": "Choose an owner",
   "organization.departments.appointHeads": "On this sync, make current department heads in the space managers",
-  "organization.departments.chatSpaceLead": "Optionally link a Chat space whose membership follows this department automatically.",
+  "organization.departments.chatSpaceLead":
+    "Optionally link a Chat space whose membership follows this department automatically.",
   "organization.departments.chatSpaceEnable": "Enable Chat space",
   "organization.departments.chatSpaceDisable": "Disconnect Chat space",
   "organization.departments.chatSpaceSync": "Sync members",
@@ -668,14 +750,18 @@ export default {
   "organization.departments.openOrgChart": "Org chart",
   "organization.departments.importCsv": "Import CSV",
   "organization.departments.importTitle": "Import departments & members (CSV)",
-  "organization.departments.importLead": "Use Google-style paths such as /Sales/East. Preview changes with a dry run before applying.",
+  "organization.departments.importLead":
+    "Use Google-style paths such as /Sales/East. Preview changes with a dry run before applying.",
   "organization.departments.importInput": "CSV content",
-  "organization.departments.importPlaceholder": "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Account Executive,bob@example.com,E-101,CC-20",
+  "organization.departments.importPlaceholder":
+    "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Account Executive,bob@example.com,E-101,CC-20",
   "organization.departments.importFile": "Load CSV file",
   "organization.departments.importDryRun": "Preview dry run",
   "organization.departments.importApply": "Apply import",
-  "organization.departments.importSummary": "Dry-run preview: {created} to create, {updated} to update, {moved} to move, {unchanged} unchanged, {members} member updates ({errors} errors, {warnings} warnings).",
-  "organization.departments.importApplied": "Import applied: {created} created, {updated} updated, {moved} moved, {members} member updates.",
+  "organization.departments.importSummary":
+    "Dry-run preview: {created} to create, {updated} to update, {moved} to move, {unchanged} unchanged, {members} member updates ({errors} errors, {warnings} warnings).",
+  "organization.departments.importApplied":
+    "Import applied: {created} created, {updated} updated, {moved} moved, {members} member updates.",
   "organization.departments.importChanges": "Planned changes",
   "organization.departments.importErrors": "Validation errors",
   "organization.departments.importWarnings": "Warnings",
@@ -684,7 +770,8 @@ export default {
   "organization.departments.importAction.move": "Move",
   "organization.departments.importAction.unchanged": "Unchanged",
   "organization.orgchart.title": "Org chart",
-  "organization.orgchart.lead": "Explore reporting lines, peers, direct reports and department heads across the organization.",
+  "organization.orgchart.lead":
+    "Explore reporting lines, peers, direct reports and department heads across the organization.",
   "organization.orgchart.filterDepartment": "Filter by department",
   "organization.orgchart.allDepartments": "All visible departments",
   "organization.orgchart.jumpPerson": "Focus person",
@@ -778,7 +865,8 @@ export default {
   "organization.groups.app.sendReply": "Send reply",
   "organization.groups.app.pendingModerationNotice": "Your message was submitted for moderation.",
   "organization.groups.app.postedNotice": "Conversation posted.",
-  "organization.groups.app.postedAndDistributed": "Conversation posted and distributed to {count, plural, one {# member} other {# members}}.",
+  "organization.groups.app.postedAndDistributed":
+    "Conversation posted and distributed to {count, plural, one {# member} other {# members}}.",
   "organization.groups.app.noPendingModeration": "No messages waiting for moderation.",
   "organization.groups.app.approve": "Approve",
   "organization.groups.app.reject": "Reject",
@@ -789,12 +877,14 @@ export default {
   "organization.groups.app.viaGroup": "Via {name}",
   "organization.groups.app.joinRequests": "Pending join requests",
   "organization.audiences.title": "Target audiences",
-  "organization.audiences.lead": "Named sharing audiences backed by groups or departments, offered in Drive and Calendar sharing dialogs.",
+  "organization.audiences.lead":
+    "Named sharing audiences backed by groups or departments, offered in Drive and Calendar sharing dialogs.",
   "organization.audiences.create": "Create target audience",
   "organization.audiences.edit": "Edit target audience",
   "organization.audiences.delete": "Delete",
   "organization.audiences.deleteTitle": "Delete target audience {name}?",
-  "organization.audiences.deleteLead": "Resources shared with this target audience will no longer grant access through it.",
+  "organization.audiences.deleteLead":
+    "Resources shared with this target audience will no longer grant access through it.",
   "organization.audiences.none": "No target audiences created yet.",
   "organization.audiences.members": "Included groups & departments",
   "organization.audiences.entireOrg": "Entire organization",
@@ -806,7 +896,8 @@ export default {
   "organization.seats.title": "Member capacity",
   "organization.seats.unlimited": "{active, number} active members · No limit",
   "organization.seats.enable": "Set a member limit",
-  "organization.seats.lead": "All active members count, including template employees. Guests and suspended members are excluded.",
+  "organization.seats.lead":
+    "All active members count, including template employees. Guests and suspended members are excluded.",
   "organization.seats.usage": "{active} of {limit} licensed seats used ({percent}%)",
   "organization.seats.manage": "Seat settings",
   "organization.seats.status.ok": "Within capacity",
@@ -820,9 +911,11 @@ export default {
   "organization.seats.limitLabel": "Licensed seat limit (1–300)",
   "organization.seats.limitLead": "Maximum number of licensed members in this organization.",
   "organization.seats.enforcementLabel": "Enforcement mode",
-  "organization.seats.enforcementLead": "Choose whether reaching the seat limit blocks new seats or warns administrators.",
+  "organization.seats.enforcementLead":
+    "Choose whether reaching the seat limit blocks new seats or warns administrators.",
   "organization.seats.enforcement.hard": "Hard limit",
-  "organization.seats.enforcement.hard.lead": "Block inviting, importing or reactivating non-guest members once the limit is reached.",
+  "organization.seats.enforcement.hard.lead":
+    "Block inviting, importing or reactivating non-guest members once the limit is reached.",
   "organization.seats.enforcement.soft": "Soft limit",
   "organization.seats.enforcement.soft.lead": "Allow exceeding the limit while surfacing capacity warnings and events.",
   "organization.seats.warningLabel": "Warning threshold (%)",
@@ -833,28 +926,36 @@ export default {
   "organization.users.hideFromDirectory": "Hide this person from non-administrator directory search",
   "organization.users.hiddenBadge": "Hidden",
   "organization.dirAdmin.title": "Directory settings",
-  "organization.dirAdmin.lead": "Manage employee directory sharing, external guest visibility, profile field rules and custom directory attributes.",
+  "organization.dirAdmin.lead":
+    "Manage employee directory sharing, external guest visibility, profile field rules and custom directory attributes.",
   "organization.dirAdmin.sharing": "Directory sharing",
-  "organization.dirAdmin.sharingLead": "Control whether non-administrator members can search and browse the organization directory.",
+  "organization.dirAdmin.sharingLead":
+    "Control whether non-administrator members can search and browse the organization directory.",
   "organization.dirAdmin.sharing.enabled": "Enabled",
-  "organization.dirAdmin.sharing.enabled.lead": "Members can find active colleagues, groups and departments allowed by visibility rules.",
+  "organization.dirAdmin.sharing.enabled.lead":
+    "Members can find active colleagues, groups and departments allowed by visibility rules.",
   "organization.dirAdmin.sharing.disabled": "Disabled",
   "organization.dirAdmin.sharing.disabled.lead": "Non-administrators can only view their own directory entry.",
   "organization.dirAdmin.departmentScope": "Department directory visibility",
-  "organization.dirAdmin.departmentScopeLead": "Choose which departments regular members can browse in the directory and org chart.",
+  "organization.dirAdmin.departmentScopeLead":
+    "Choose which departments regular members can browse in the directory and org chart.",
   "organization.dirAdmin.deptScope.everyone": "All departments in the organization",
   "organization.dirAdmin.deptScope.own_and_descendants": "Own departments and sub-departments only",
   "organization.dirAdmin.deptScope.selected_departments": "Selected departments only",
   "organization.dirAdmin.external": "External directory sharing",
-  "organization.dirAdmin.externalLead": "Control what profile details external guests can see for members they collaborate with.",
+  "organization.dirAdmin.externalLead":
+    "Control what profile details external guests can see for members they collaborate with.",
   "organization.dirAdmin.external.none": "Name only",
   "organization.dirAdmin.external.none.lead": "Hide email addresses and profile fields from guests.",
   "organization.dirAdmin.external.organization_users": "Organization users in shared places",
-  "organization.dirAdmin.external.organization_users.lead": "Show name, email, job title and department for shared collaborators.",
+  "organization.dirAdmin.external.organization_users.lead":
+    "Show name, email, job title and department for shared collaborators.",
   "organization.dirAdmin.external.all_contacts": "All visible profile fields",
-  "organization.dirAdmin.external.all_contacts.lead": "Show all organization-visible profile fields for shared collaborators.",
+  "organization.dirAdmin.external.all_contacts.lead":
+    "Show all organization-visible profile fields for shared collaborators.",
   "organization.dirAdmin.visibleFields": "Visible profile fields",
-  "organization.dirAdmin.visibleFieldsLead": "Choose which profile fields appear on member directory cards for non-administrators.",
+  "organization.dirAdmin.visibleFieldsLead":
+    "Choose which profile fields appear on member directory cards for non-administrators.",
   "organization.dirAdmin.editableFields": "Member self-editing",
   "organization.dirAdmin.editableFieldsLead": "Choose which profile fields members can update themselves.",
   "organization.dirAdmin.field.reading": "Name reading",
@@ -867,7 +968,8 @@ export default {
   "organization.dirAdmin.field.costCenter": "Cost center",
   "organization.dirAdmin.field.customAttributes": "Custom attributes",
   "organization.dirAdmin.attributes.title": "Custom directory attributes",
-  "organization.dirAdmin.attributes.lead": "Define organization-specific fields shown on employee profiles and directory cards.",
+  "organization.dirAdmin.attributes.lead":
+    "Define organization-specific fields shown on employee profiles and directory cards.",
   "organization.dirAdmin.attributes.none": "No custom directory attributes defined yet.",
   "organization.dirAdmin.attributes.key": "Key",
   "organization.dirAdmin.attributes.keyPlaceholder": "e.g. badge_number",
@@ -876,7 +978,8 @@ export default {
   "organization.dirAdmin.attributes.type": "Value type",
   "organization.dirAdmin.attributes.visibility": "Visibility",
   "organization.dirAdmin.attributes.selfEditable": "Self-editable",
-  "organization.dirAdmin.attributes.selfEditableHint": "Allow members to edit this custom attribute on their own profile",
+  "organization.dirAdmin.attributes.selfEditableHint":
+    "Allow members to edit this custom attribute on their own profile",
   "organization.dirAdmin.attributes.add": "Add or update custom attribute",
   "organization.dirAdmin.attributes.save": "Save attribute",
   "organization.dirAdmin.attributes.delete": "Delete",
@@ -895,7 +998,8 @@ export default {
   "organization.adminroles.selectMatches": "Select matching privileges in {name}",
   "organization.adminroles.selectAll": "Select all privileges in {name}",
   "organization.adminroles.title": "Administrator roles",
-  "organization.adminroles.lead": "Prebuilt read-only roles and custom roles assembled from module-declared privileges.",
+  "organization.adminroles.lead":
+    "Prebuilt read-only roles and custom roles assembled from module-declared privileges.",
   "organization.adminroles.create": "Create custom role",
   "organization.adminroles.edit": "Edit",
   "organization.adminroles.editTitle": "Edit custom role “{name}”",
@@ -912,31 +1016,37 @@ export default {
   "organization.adminroles.morePrivileges": "+{count} more",
   "organization.adminroles.entireOrg": "Entire organization",
   "organization.adminroles.specificDepartment": "Specific department",
-  "organization.adminroles.orgOnlyHint": "This role includes organization-wide privileges and can only be assigned over the entire organization.",
+  "organization.adminroles.orgOnlyHint":
+    "This role includes organization-wide privileges and can only be assigned over the entire organization.",
   "organization.adminroles.filterPrivileges": "Filter privileges",
   "organization.adminroles.filterPrivilegesPlaceholder": "Search by module, name or id",
   "organization.adminroles.selectedPrivileges": "Privileges ({count} selected)",
   "organization.adminroles.deptScopable": "Department-scopable",
   "organization.adminroles.assignments.title": "Administrator role assignments",
-  "organization.adminroles.assignments.lead": "Assign prebuilt or custom administrator roles to people or groups across the entire organization or specific departments.",
+  "organization.adminroles.assignments.lead":
+    "Assign prebuilt or custom administrator roles to people or groups across the entire organization or specific departments.",
   "organization.adminroles.assignments.assign": "Assign admin role",
   "organization.adminroles.assignments.none": "No scoped administrator role assignments yet.",
   "organization.adminroles.assignments.revokeTitle": "Revoke role assignment for {name}?",
-  "organization.adminroles.assignments.revokeLead": "Only this assignment will be removed. Other grants remain in effect. This change is recorded in the audit log.",
+  "organization.adminroles.assignments.revokeLead":
+    "Only this assignment will be removed. Other grants remain in effect. This change is recorded in the audit log.",
   "organization.orgRoles.title": "Organization roles",
-  "organization.orgRoles.lead": "Define functional roles (such as Finance partner, HR partner, Legal, Purchasing), assign department holders with inheritance, enforce Separation of Duties, and use them as subjects in Drive sharing, data nodes, and approvals.",
+  "organization.orgRoles.lead":
+    "Define functional roles (such as Finance partner, HR partner, Legal, Purchasing), assign department holders with inheritance, enforce Separation of Duties, and use them as subjects in Drive sharing, data nodes, and approvals.",
   "organization.orgRoles.definitionsTitle": "Role definitions",
   "organization.orgRoles.create": "Create organization role",
   "organization.orgRoles.edit": "Edit",
   "organization.orgRoles.editTitle": "Edit organization role “{name}”",
   "organization.orgRoles.delete": "Delete",
   "organization.orgRoles.deleteTitle": "Delete organization role “{name}”?",
-  "organization.orgRoles.deleteLead": "Deleting this organization role removes all its holder assignments and SoD conflict rules.",
+  "organization.orgRoles.deleteLead":
+    "Deleting this organization role removes all its holder assignments and SoD conflict rules.",
   "organization.orgRoles.none": "No functional organization roles defined yet.",
   "organization.orgRoles.holdersCount": "Active holders",
   "organization.orgRoles.namePlaceholder": "e.g. Finance partner",
   "organization.orgRoles.holdersTitle": "Department holders",
-  "organization.orgRoles.holdersLead": "Assign people to hold a role for a specific department (with or without sub-department inheritance) or as the organization root default.",
+  "organization.orgRoles.holdersLead":
+    "Assign people to hold a role for a specific department (with or without sub-department inheritance) or as the organization root default.",
   "organization.orgRoles.assignHolder": "Assign role holder",
   "organization.orgRoles.holdersNone": "No role holders assigned yet.",
   "organization.orgRoles.holderPerson": "Person",
@@ -947,9 +1057,11 @@ export default {
   "organization.orgRoles.scopeOnly": "Department only",
   "organization.orgRoles.removeHolder": "Remove",
   "organization.orgRoles.removeHolderTitle": "Remove role assignment for {name}?",
-  "organization.orgRoles.removeHolderLead": "This person will immediately lose resource access granted solely through this role.",
+  "organization.orgRoles.removeHolderLead":
+    "This person will immediately lose resource access granted solely through this role.",
   "organization.orgRoles.resolveTitle": "Test role resolution",
-  "organization.orgRoles.resolveLead": "Check which active holders resolve for any role and department (direct assignment, nearest inheriting ancestor, or root default).",
+  "organization.orgRoles.resolveLead":
+    "Check which active holders resolve for any role and department (direct assignment, nearest inheriting ancestor, or root default).",
   "organization.orgRoles.resolveAction": "Resolve",
   "organization.orgRoles.resolveResult": "{role} · {source} ({path})",
   "organization.orgRoles.resolveNone": "No active holders resolved for this department.",
@@ -958,7 +1070,8 @@ export default {
   "organization.orgRoles.source.root_default": "Organization root default",
   "organization.orgRoles.source.none": "Unassigned",
   "organization.orgRoles.sodTitle": "Separation of duties (SoD)",
-  "organization.orgRoles.sodLead": "Prevent any single person from holding two conflicting roles effectively in the same department.",
+  "organization.orgRoles.sodLead":
+    "Prevent any single person from holding two conflicting roles effectively in the same department.",
   "organization.orgRoles.sodAdd": "Add conflict rule",
   "organization.orgRoles.sodNone": "No separation of duties conflict rules defined yet.",
   "organization.orgRoles.sodRoleA": "First role",
@@ -966,22 +1079,26 @@ export default {
   "organization.orgRoles.sodReason": "Reason",
   "organization.orgRoles.sodReasonPlaceholder": "e.g. Dual-control financial approval policy",
   "organization.orgRoles.sodRemoveTitle": "Remove conflict rule?",
-  "organization.orgRoles.sodRemoveLead": "Removing this rule allows the two roles to be assigned to the same person in the same department.",
+  "organization.orgRoles.sodRemoveLead":
+    "Removing this rule allows the two roles to be assigned to the same person in the same department.",
   "organization.orgRoles.csvImport": "Import CSV",
   "organization.orgRoles.csvTitle": "Import organization role holders (CSV)",
-  "organization.orgRoles.csvLead": "Paste CSV rows with columns role, email, department_path (/ for root) and scope (department_and_below or department_only). Preview checks Separation of Duties before saving.",
+  "organization.orgRoles.csvLead":
+    "Paste CSV rows with columns role, email, department_path (/ for root) and scope (department_and_below or department_only). Preview checks Separation of Duties before saving.",
   "organization.orgRoles.csvLabel": "CSV content",
   "organization.orgRoles.csvSummary": "{total} rows · {assigned} to assign · {unchanged} unchanged · {errors} errors",
   "organization.orgRoles.csvPreview": "Preview import",
   "organization.orgRoles.csvApply": "Apply import",
   "organization.groups.dynamicBadge": "Dynamic",
-  "organization.groups.dynamicManaged": "Membership is computed automatically from the dynamic group rule and cannot be edited manually:",
+  "organization.groups.dynamicManaged":
+    "Membership is computed automatically from the dynamic group rule and cannot be edited manually:",
   "organization.dynamic.createAction": "Create dynamic group",
   "organization.dynamic.editAction": "Edit rule",
   "organization.dynamic.recomputeAction": "Recompute now",
   "organization.dynamic.createTitle": "Create dynamic group",
   "organization.dynamic.editTitle": "Edit dynamic group rule",
-  "organization.dynamic.lead": "Membership is kept up to date automatically from non-self-editable directory attributes and group rules. Manual membership changes are disabled.",
+  "organization.dynamic.lead":
+    "Membership is kept up to date automatically from non-self-editable directory attributes and group rules. Manual membership changes are disabled.",
   "organization.dynamic.ruleHeading": "Membership rule",
   "organization.dynamic.modeVisual": "Visual builder",
   "organization.dynamic.modeCel": "Expression (CEL)",
@@ -998,9 +1115,11 @@ export default {
   "organization.dynamic.removeCondition": "Remove condition",
   "organization.dynamic.expressionPreview": "Rule expression",
   "organization.dynamic.celLabel": "Rule expression (CEL)",
-  "organization.dynamic.celExample": "title == \"Sales manager\" && department_and_below == \"dept-sales\"",
-  "organization.dynamic.celHint": "Supports ==, !=, in [...], .contains(), .startsWith(), has(), &&, ||, and ! over non-self-editable attributes.",
-  "organization.dynamic.cannotSwitchVisual": "This nested expression cannot be flattened into a single-level visual rule; keep editing in Expression (CEL) mode.",
+  "organization.dynamic.celExample": 'title == "Sales manager" && department_and_below == "dept-sales"',
+  "organization.dynamic.celHint":
+    "Supports ==, !=, in [...], .contains(), .startsWith(), has(), &&, ||, and ! over non-self-editable attributes.",
+  "organization.dynamic.cannotSwitchVisual":
+    "This nested expression cannot be flattened into a single-level visual rule; keep editing in Expression (CEL) mode.",
   "organization.dynamic.ruleRequired": "Provide a name and at least one valid condition.",
   "organization.dynamic.noValueNeeded": "Checks presence only",
   "organization.dynamic.chooseDepartment": "Select department…",
@@ -1048,7 +1167,8 @@ export default {
   "organization.accessReview.inspect": "Review access",
   "organization.accessReview.exportCsv": "Export CSV",
   "organization.accessReview.exportJson": "Export JSON",
-  "organization.accessReview.resourceCount": "{count, plural, one {# reachable resource} other {# reachable resources}}",
+  "organization.accessReview.resourceCount":
+    "{count, plural, one {# reachable resource} other {# reachable resources}}",
   "organization.accessReview.adminRoleCount": "{count, plural, one {# admin role} other {# admin roles}}",
   "organization.accessReview.grantCount": "{count, plural, one {# resource grant} other {# resource grants}}",
   "organization.accessReview.peopleCount": "{count, plural, one {# active person} other {# active people}}",
@@ -1067,9 +1187,11 @@ export default {
   "organization.accessReview.noGrants": "This subject has no direct resource grants.",
   "organization.accessReview.noPeople": "No active people currently gain access through this subject.",
   "organization.privacy.title": "People analytics privacy",
-  "organization.privacy.lead": "Suppress aggregate metrics on any people dashboard or report when a cohort has fewer people than the threshold (default {defaultSize}, hard floor {floor}).",
+  "organization.privacy.lead":
+    "Suppress aggregate metrics on any people dashboard or report when a cohort has fewer people than the threshold (default {defaultSize}, hard floor {floor}).",
   "organization.privacy.minimumGroupSize": "Minimum group size",
-  "organization.privacy.minimumGroupSizeLead": "Dashboards and reports hide rates, counts, and raw rows for any filtered cohort smaller than this number. Cannot be lowered below {floor}.",
+  "organization.privacy.minimumGroupSizeLead":
+    "Dashboards and reports hide rates, counts, and raw rows for any filtered cohort smaller than this number. Cannot be lowered below {floor}.",
   "organization.privacy.minimumGroupSizeLabel": "Minimum people per cohort",
   "organization.setup.starterPack.title": "Workspace starter pack",
   "organization.setup.starterPack.description": "Choose an industry example or start with an empty workspace.",
@@ -1079,7 +1201,8 @@ export default {
   "organization.starterPack.language": "Pack language",
   "organization.starterPack.industry": "Industry example",
   "organization.starterPack.quickTeam": "Adds {count} employees, chats and files to {name}. Remove the pack in Admin.",
-  "organization.starterPack.quickFiles": "Add files, departments, roles, skills and approval templates to {name}. You can remove the pack in Admin.",
+  "organization.starterPack.quickFiles":
+    "Add files, departments, roles, skills and approval templates to {name}. You can remove the pack in Admin.",
   "organization.starterPack.customize": "Customize starter pack",
   "organization.starterPack.back": "Back to quick start",
   "organization.starterPack.addTo": "Choose what to add to {name}",
@@ -1091,21 +1214,28 @@ export default {
   "organization.starterPack.showFiles": "Show sample files",
   "organization.starterPack.new": "Start in a new organization",
   "organization.starterPack.createAndOpen": "Create and switch",
-  "organization.starterPack.newLead": "You’ll own the new organization. It starts without a starter pack. You can switch back at any time. Nothing is copied or deleted.",
-  "organization.starterPack.switch": "Switch between organizations you belong to from your account menu. Each keeps its own data.",
+  "organization.starterPack.newLead":
+    "You’ll own the new organization. It starts without a starter pack. You can switch back at any time. Nothing is copied or deleted.",
+  "organization.starterPack.switch":
+    "Switch between organizations you belong to from your account menu. Each keeps its own data.",
   "organization.starterPack.local": "Local mode has one organization. Enable accounts to create more.",
-  "organization.starterPack.switchFailed": "Created “{name}”, but couldn’t switch. Open Organizations to try switching again.",
+  "organization.starterPack.switchFailed":
+    "Created “{name}”, but couldn’t switch. Open Organizations to try switching again.",
   "organization.starterPack.confirm": "Remove “{name}”?",
-  "organization.starterPack.cleanup": "This pack tracks {count} items. Its files go to Trash, including any edits. Copy files you need first. Templates and empty departments are archived. Assigned roles, occupied departments and other files stay.",
+  "organization.starterPack.cleanup":
+    "This pack tracks {count} items. Its files go to Trash, including any edits. Copy files you need first. Templates and empty departments are archived. Assigned roles, occupied departments and other files stay.",
   "organization.demo.current": "Current",
   "organization.demo.proposed": "Proposed",
   "organization.demo.modelHint": "Change F3 and compare totals in E8 and G8",
   "organization.demo.decisionHint": "Evidence, owner and next checkpoint",
   "organization.demo.teamHeading": "Join the Northstar team",
-  "organization.demo.teamIntro": "Join Northstar’s renewal discussion or choose another industry. Try a case to explore the decisions without saving anything.",
+  "organization.demo.teamIntro":
+    "Join Northstar’s renewal discussion or choose another industry. Try a case to explore the decisions without saving anything.",
   "organization.demo.teamStart": "Open sample workspace",
-  "organization.demo.teamLead": "These {count} employees join as members. Enabled apps also add two private meetings, a project and a draft workflow.",
-  "organization.demo.teamRequirement": "To try a team, use an organization with only you, built-in Chat, Drive and Office, and no directory sync.",
+  "organization.demo.teamLead":
+    "These {count} employees join as members. Enabled apps also add two private meetings, a project and a draft workflow.",
+  "organization.demo.teamRequirement":
+    "To try a team, use an organization with only you, built-in Chat, Drive and Office, and no directory sync.",
   "organization.demo.teamSpace": "Team discussion",
   "organization.demo.teamGroup": "Group chat",
   "organization.demo.teamDirect": "Message {name}",
@@ -1115,9 +1245,11 @@ export default {
   "organization.demo.teamFlow": "Draft workflow",
   "organization.demo.teamMeetings": "Meetings",
   "organization.demo.previewMaterials": "Preview the case files",
-  "organization.demo.teamCleanup": "This also removes the sample members and their chat notifications, hides your direct messages, leaves the chats, archives the project and deletes the meetings and workflow, including changes. Chat history may be retained.",
+  "organization.demo.teamCleanup":
+    "This also removes the sample members and their chat notifications, hides your direct messages, leaves the chats, archives the project and deletes the meetings and workflow, including changes. Chat history may be retained.",
   "organization.demo.open": "Open case",
-  "organization.demo.evidence": "Sales expects October. The signed addendum says November. At $55 a seat each month, what changes for Q4?",
+  "organization.demo.evidence":
+    "Sales expects October. The signed addendum says November. At $55 a seat each month, what changes for Q4?",
   "organization.demo.recommendation": "See the team’s recommendation",
   "organization.demo.quarter": "Northstar Meridian    /    Q4 2026",
   "organization.demo.question": "Should Globex pay in October?",
@@ -1135,7 +1267,8 @@ export default {
   "organization.demo.ready": "Your review files are ready in My Drive",
   "organization.demo.manage": "Manage starter packs",
   "organization.demo.heading": "Northstar Meridian · Decision inbox",
-  "organization.demo.lead": "{people} fictional colleagues, {cases} decisions. Try a case without creating accounts, changing data or connecting a model.",
+  "organization.demo.lead":
+    "{people} fictional colleagues, {cases} decisions. Try a case without creating accounts, changing data or connecting a model.",
   "organization.demo.start": "Try a case",
   "organization.demo.hide": "Hide cases",
   "organization.demo.preview": "Preview Northstar pack",
@@ -1151,32 +1284,41 @@ export default {
   "organization.demo.renewalPrompt": "Sales wants to invoice Globex for October at $55 per seat. Can we send it today?",
   "organization.demo.invoice": "Invoice October",
   "organization.demo.reconcile": "Hold for review",
-  "organization.demo.renewalReason": "One month for 250 seats comes to {amount}. The sales draft starts in October, but the signed addendum says November. Ask Legal and Finance to confirm the billing date before invoicing.",
+  "organization.demo.renewalReason":
+    "One month for 250 seats comes to {amount}. The sales draft starts in October, but the signed addendum says November. Ask Legal and Finance to confirm the billing date before invoicing.",
   "organization.demo.outage": "Sign-in outage",
   "organization.demo.page": "Page Engineering · P0",
   "organization.demo.queue": "Queue for support",
-  "organization.demo.outageReason": "The entire customer team is locked out. Page the on-call engineer immediately and attach the start time and affected user count.",
+  "organization.demo.outageReason":
+    "The entire customer team is locked out. Page the on-call engineer immediately and attach the start time and affected user count.",
   "organization.demo.contract": "Enterprise contract",
   "organization.demo.joint": "Legal and Finance",
   "organization.demo.sales": "Sales operations",
-  "organization.demo.contractReason": "Either the value or the uncapped liability clause would trigger joint review. Both apply to this agreement.",
+  "organization.demo.contractReason":
+    "Either the value or the uncapped liability clause would trigger joint review. Both apply to this agreement.",
   "organization.demo.hotel": "Hotel claim",
   "organization.demo.manager": "Manager approval",
   "organization.demo.audit": "Flag for audit",
   "organization.demo.finance": "Finance approval",
-  "organization.demo.hotelReason": "The claim exceeds the two-night limit by $420. Check the duplicate against EXP-0988 before any payment.",
+  "organization.demo.hotelReason":
+    "The claim exceeds the two-night limit by $420. Check the duplicate against EXP-0988 before any payment.",
   "organization.demo.transit": "Tokyo transit",
   "organization.demo.both": "Record both fares",
   "organization.demo.train": "Record the train only",
-  "organization.demo.transitReason": "The train and bus are separate transit expenses. Keep both lines and their $60.50 total. Request the missing date.",
+  "organization.demo.transitReason":
+    "The train and bus are separate transit expenses. Keep both lines and their $60.50 total. Request the missing date.",
   "organization.demo.nda": "Mutual NDA",
-  "organization.demo.ndaReason": "The buyer accepted the standard wording. Sales operations can handle the agreement without a joint review.",
+  "organization.demo.ndaReason":
+    "The buyer accepted the standard wording. Sales operations can handle the agreement without a joint review.",
   "organization.demo.booth": "Conference booth",
-  "organization.demo.boothReason": "The invoice is present. The amount still exceeds the $2,000 threshold for Finance approval.",
+  "organization.demo.boothReason":
+    "The invoice is present. The amount still exceeds the $2,000 threshold for Finance approval.",
   "organization.demo.dinner": "Client dinner",
-  "organization.demo.dinnerReason": "The itemized receipt satisfies the meal rule. The manager can review this amount directly.",
+  "organization.demo.dinnerReason":
+    "The itemized receipt satisfies the meal rule. The manager can review this amount directly.",
   "organization.starterPack.appliedHeading": "Applied starter packs",
-  "organization.starterPack.appliedMeta": "Applied {date} · {count, plural, one {# tracked item} other {# tracked items}}",
+  "organization.starterPack.appliedMeta":
+    "Applied {date} · {count, plural, one {# tracked item} other {# tracked items}}",
   "organization.starterPack.removeAction": "Remove starter pack",
   "organization.starterPack.removing": "Removing…",
   "organization.starterPack.searchLabel": "Search starter packs",
@@ -1195,35 +1337,44 @@ export default {
   "organization.starterPack.catalogLabel": "Available starter packs",
   "organization.starterPack.statusApplied": "Applied",
   "organization.starterPack.demoBadge": "Full demo",
-  "organization.starterPack.blankNote": "Clean Slate adds nothing. Existing packs, files and members stay in this organization.",
+  "organization.starterPack.blankNote":
+    "Clean Slate adds nothing. Existing packs, files and members stay in this organization.",
   "organization.starterPack.componentsHeading": "Choose components to include",
   "organization.starterPack.component.departments": "Departments & roles",
-  "organization.starterPack.component.departments.lead": "Pre-configured department tree and functional organization roles with optional approval limits.",
+  "organization.starterPack.component.departments.lead":
+    "Pre-configured department tree and functional organization roles with optional approval limits.",
   "organization.starterPack.component.policiesDrive": "Policies Team Drive",
-  "organization.starterPack.component.policiesDrive.lead": "Shared Policies Drive readable by all members and editable by administrators, seeded with starter policy documents.",
+  "organization.starterPack.component.policiesDrive.lead":
+    "Shared Policies Drive readable by all members and editable by administrators, seeded with starter policy documents.",
   "organization.starterPack.component.skills": "Organization skills",
-  "organization.starterPack.component.skills.lead": "Published organization skills added to the new-member welcome experience.",
+  "organization.starterPack.component.skills.lead":
+    "Published organization skills added to the new-member welcome experience.",
   "organization.starterPack.component.approvals": "Approval templates",
-  "organization.starterPack.component.approvals.lead": "Ready-to-use Discover approval templates published for immediate submissions.",
+  "organization.starterPack.component.approvals.lead":
+    "Ready-to-use Discover approval templates published for immediate submissions.",
   "organization.starterPack.component.samples": "Sample files",
   "organization.starterPack.component.samples.lead": "Editable documents, spreadsheets or presentations in My Drive.",
   "organization.starterPack.itemCount": "{count, plural, one {# item} other {# items}}",
-  "organization.starterPack.safetyNote": "Remove a pack from Admin › Account › Starter packs. Copy edited samples you want to keep before removal.",
+  "organization.starterPack.safetyNote":
+    "Remove a pack from Admin › Account › Starter packs. Copy edited samples you want to keep before removal.",
   "organization.starterPack.preparingCovers": "Preparing preview {index} of {total}…",
   "organization.starterPack.continueNow": "Continue now",
   "organization.starterPack.applying": "Applying…",
   "organization.starterPack.applyBlank": "Continue with Clean Slate",
   "organization.starterPack.applyAction": "Apply starter pack",
   "organization.starterPack.appliedNotice": "Applied starter pack “{name}”.",
-  "organization.starterPack.removedNotice": "Removed starter pack “{name}”. You can apply it again or choose another pack.",
+  "organization.starterPack.removedNotice":
+    "Removed starter pack “{name}”. You can apply it again or choose another pack.",
   "organization.csv.activation.title": "Activate newly imported members",
-  "organization.csv.activation.lead": "Issue one-time activation links and 8-character codes for {count, plural, one {# newly created member} other {# newly created members}}.",
+  "organization.csv.activation.lead":
+    "Issue one-time activation links and 8-character codes for {count, plural, one {# newly created member} other {# newly created members}}.",
   "organization.csv.activation.requireEmployeeId": "Require employee ID check during activation",
   "organization.csv.activation.sendEmail": "Send activation emails automatically (when mail is configured)",
   "organization.csv.activation.generating": "Generating…",
   "organization.csv.activation.generateButton": "Generate one-time activation links & codes",
   "organization.csv.activation.downloadCsv": "Download one-time distribution CSV",
-  "organization.csv.activation.securityWarning": "Shown once only: plaintext activation codes and links are never stored on the server. Download the distribution CSV or copy them securely before leaving this page.",
+  "organization.csv.activation.securityWarning":
+    "Shown once only: plaintext activation codes and links are never stored on the server. Download the distribution CSV or copy them securely before leaving this page.",
   "organization.csv.activation.colCode": "Activation code",
   "organization.csv.activation.colLink": "Activation link",
   "organization.csv.activation.colExpires": "Expires",
@@ -1232,16 +1383,20 @@ export default {
   "organization.csv.activation.copied": "Copied",
   "organization.csv.activation.copyError": "Could not copy to clipboard.",
   "organization.dirAdmin.identityEditing.title": "Account identity editing",
-  "organization.dirAdmin.identityEditing.lead": "Control whether organization members can edit their own display name and profile picture.",
+  "organization.dirAdmin.identityEditing.lead":
+    "Control whether organization members can edit their own display name and profile picture.",
   "organization.dirAdmin.identityEditing.nameTitle": "Display name",
-  "organization.dirAdmin.identityEditing.nameLead": "When off, names stay synced with your organization directory or SSO provider.",
+  "organization.dirAdmin.identityEditing.nameLead":
+    "When off, names stay synced with your organization directory or SSO provider.",
   "organization.dirAdmin.identityEditing.nameToggle": "Allow members to edit their display name",
   "organization.dirAdmin.avatarStyle.title": "Default member avatar",
-  "organization.dirAdmin.avatarStyle.lead": "Choose what to show for members without a profile picture. Each member keeps the same 3D portrait across the workspace.",
+  "organization.dirAdmin.avatarStyle.lead":
+    "Choose what to show for members without a profile picture. Each member keeps the same 3D portrait across the workspace.",
   "organization.dirAdmin.avatarStyle.portraits": "3D portraits",
   "organization.dirAdmin.avatarStyle.initials": "Name initials",
   "organization.dirAdmin.identityEditing.avatarTitle": "Profile picture",
-  "organization.dirAdmin.identityEditing.avatarLead": "Members can choose a built-in portrait or upload a PNG, JPEG, GIF, or WebP photo. Enabled by default.",
+  "organization.dirAdmin.identityEditing.avatarLead":
+    "Members can choose a built-in portrait or upload a PNG, JPEG, GIF, or WebP photo. Enabled by default.",
   "organization.dirAdmin.identityEditing.avatarToggle": "Allow members to upload or change their profile picture",
   "organization.users.viewTabs": "Directory member views",
   "organization.users.tabActive": "Current members ({count, number})",
@@ -1252,14 +1407,18 @@ export default {
   "organization.users.lastOwner": "Only active owner",
   "organization.users.serviceOwner": "Service account owner",
   "organization.users.serviceMaintainer": "Service maintainer (removed automatically)",
-  "organization.users.serviceTransfer": "Transfer these service accounts first. Suspend the member to block access immediately.",
-  "organization.users.handoverRequired": "Assign another active owner to each marked group first. To revoke access immediately, suspend the account.",
-  "organization.users.offboardLead": "Marks this member as departed, revokes their active sessions and personal agent delegations, and frees their seat while preserving their name and snapshot on historical records.",
+  "organization.users.serviceTransfer":
+    "Transfer these service accounts first. Suspend the member to block access immediately.",
+  "organization.users.handoverRequired":
+    "Assign another active owner to each marked group first. To revoke access immediately, suspend the account.",
+  "organization.users.offboardLead":
+    "Marks this member as departed, revokes their active sessions and personal agent delegations, and frees their seat while preserving their name and snapshot on historical records.",
   "organization.users.offboardReason": "Offboarding note (optional)",
   "organization.users.offboardReasonPlaceholder": "e.g., Left company, contract ended",
   "organization.former.title": "Former members",
   "organization.former.showAvatar": "Show last profile photo for former members",
-  "organization.former.showAvatarLead": "When enabled, historical messages, documents, and person cards for departed members show their last profile photo in grayscale. Turn off to show initial avatars instead.",
+  "organization.former.showAvatarLead":
+    "When enabled, historical messages, documents, and person cards for departed members show their last profile photo in grayscale. Turn off to show initial avatars instead.",
   "organization.former.searchPlaceholder": "Search former members by name, email, title, or department",
   "organization.former.count": "{count, plural, one {# former member} other {# former members}}",
   "organization.former.none": "No former members have been archived yet.",
@@ -1270,28 +1429,40 @@ export default {
   "organization.former.deletedUser": "Deleted user",
   "organization.former.restore": "Restore member",
   "organization.former.restoreTitle": "Restore {name}?",
-  "organization.former.restoreLead": "Restores this former member to active membership with the selected role and consumes a licensed seat when applicable.",
+  "organization.former.restoreLead":
+    "Restores this former member to active membership with the selected role and consumes a licensed seat when applicable.",
   "organization.former.erase": "Erase personal data",
   "organization.former.eraseTitle": "Erase personal data for {name}?",
-  "organization.former.eraseLead": "Permanently removes their archived name, email, photo, title, and department path across the organization. Historical records will display “Deleted user”. This cannot be undone and is blocked while any active legal hold protects this member.",
-  "organization.former.eraseConfirm": "I understand this permanently anonymizes this former member and cannot be undone",
+  "organization.former.eraseLead":
+    "Permanently removes their archived name, email, photo, title, and department path across the organization. Historical records will display “Deleted user”. This cannot be undone and is blocked while any active legal hold protects this member.",
+  "organization.former.eraseConfirm":
+    "I understand this permanently anonymizes this former member and cannot be undone",
   "organization.users.workspaceMail": "Workspace mail",
   "organization.users.thisOrganization": "your organization",
-  "organization.users.inviteOwnLinkLead": "Creates a one-time link valid for 30 days. Share it directly so the invited person can set their name and passkey or password to join.",
-  "organization.users.inviteOwnEmailLead": "Invites this address with the role you choose (valid for 30 days). When Workspace mail is configured, a one-time join link is emailed automatically.",
-  "organization.users.inviteMailReady": "Workspace mail is ready — an invitation email with a one-time join link will be sent automatically.",
-  "organization.users.inviteNoMailSso": "No email will be sent. The invited person will join automatically when they sign in with their company sign-in service.",
-  "organization.users.inviteNoMailWarning": "Workspace mail is not configured, so no email will be sent. Select “Create a link to share” or set up email delivery first.",
+  "organization.users.inviteOwnLinkLead":
+    "Creates a one-time link valid for 30 days. Share it directly so the invited person can set their name and passkey or password to join.",
+  "organization.users.inviteOwnEmailLead":
+    "Invites this address with the role you choose (valid for 30 days). When Workspace mail is configured, a one-time join link is emailed automatically.",
+  "organization.users.inviteMailReady":
+    "Workspace mail is ready — an invitation email with a one-time join link will be sent automatically.",
+  "organization.users.inviteNoMailSso":
+    "No email will be sent. The invited person will join automatically when they sign in with their company sign-in service.",
+  "organization.users.inviteNoMailWarning":
+    "Workspace mail is not configured, so no email will be sent. Select “Create a link to share” or set up email delivery first.",
   "organization.users.inviteMailSetupHint": "Set up workspace mail to send invitations automatically.",
-  "organization.users.inviteLinkRenewedLead": "A fresh one-time invitation link has been created and the previous link has been invalidated. Send this link directly; it will not be shown again.",
+  "organization.users.inviteLinkRenewedLead":
+    "A fresh one-time invitation link has been created and the previous link has been invalidated. Send this link directly; it will not be shown again.",
   "organization.users.inviteSentEmailNotice": "Invitation email sent to {email}.",
   "organization.users.inviteCreatedNotice": "Invitation created for {email}.",
   "organization.users.copyMessage": "Copy message",
   "organization.users.copiedMessage": "Message copied",
-  "organization.users.inviteCopyMessageBody": "You're invited to join {organization} on Open Workspace ({email}).\n\nOpen this one-time link to set up your account:\n{link}",
+  "organization.users.inviteCopyMessageBody":
+    "You're invited to join {organization} on Open Workspace ({email}).\n\nOpen this one-time link to set up your account:\n{link}",
   "organization.users.pendingBannerLabel": "Accounts pending activation",
-  "organization.users.pendingBannerTitle": "{count, plural, one {# member hasn't activated their account yet} other {# members haven't activated their accounts yet}}",
-  "organization.users.pendingBannerLead": "Issue one-time activation codes and links so pre-created members can set their passkey or password.",
+  "organization.users.pendingBannerTitle":
+    "{count, plural, one {# member hasn't activated their account yet} other {# members haven't activated their accounts yet}}",
+  "organization.users.pendingBannerLead":
+    "Issue one-time activation codes and links so pre-created members can set their passkey or password.",
   "organization.users.filterPendingShort": "Show pending",
   "organization.users.issueBatchActivation": "Issue activation codes",
   "organization.users.filterPendingActivation": "Pending activation ({count})",
@@ -1310,36 +1481,50 @@ export default {
   "organization.activation.expiry.72h": "72 hours (recommended)",
   "organization.activation.expiry.7d": "7 days",
   "organization.activation.expiry.30d": "30 days",
-  "organization.activation.emailUnconfigured": "Outbound mail is not configured. Share the code or link directly, or set up email delivery.",
+  "organization.activation.emailUnconfigured":
+    "Outbound mail is not configured. Share the code or link directly, or set up email delivery.",
   "organization.activation.emailSentOne": "Activation email sent to {email}.",
-  "organization.activation.emailSentCount": "{count, plural, one {Activation email sent to # member.} other {Activation emails sent to # members.}}",
-  "organization.activation.emailPartial": "Sent {sent, plural, one {# activation email} other {# activation emails}}. Delivery failed for {failed, plural, one {# member} other {# members}}. Share their codes or links directly using the list below.",
-  "organization.activation.emailFailed": "Could not send {count, plural, one {# activation email} other {# activation emails}}. Share the activation details below directly with each member.",
+  "organization.activation.emailSentCount":
+    "{count, plural, one {Activation email sent to # member.} other {Activation emails sent to # members.}}",
+  "organization.activation.emailPartial":
+    "Sent {sent, plural, one {# activation email} other {# activation emails}}. Delivery failed for {failed, plural, one {# member} other {# members}}. Share their codes or links directly using the list below.",
+  "organization.activation.emailFailed":
+    "Could not send {count, plural, one {# activation email} other {# activation emails}}. Share the activation details below directly with each member.",
   "organization.activation.memberTitle": "Activation code for {name}",
   "organization.activation.permanent": "Set up permanent access",
-  "organization.activation.permanentHint": "Enter the employee’s email and share the activation link privately. When they set a password or passkey, temporary access ends and removing the template keeps their account.",
-  "organization.activation.memberLead": "Generate a one-time 8-character activation code and direct link so this member can set their passkey or password.",
-  "organization.activation.existingPending": "{count, plural, one {# pending activation code} other {# pending activation codes}}",
-  "organization.activation.existingHiddenHint": "Plaintext codes are never stored. Revoke an unused code or generate a fresh one below.",
+  "organization.activation.permanentHint":
+    "Enter the employee’s email and share the activation link privately. When they set a password or passkey, temporary access ends and removing the template keeps their account.",
+  "organization.activation.memberLead":
+    "Generate a one-time 8-character activation code and direct link so this member can set their passkey or password.",
+  "organization.activation.existingPending":
+    "{count, plural, one {# pending activation code} other {# pending activation codes}}",
+  "organization.activation.existingHiddenHint":
+    "Plaintext codes are never stored. Revoke an unused code or generate a fresh one below.",
   "organization.activation.pendingRecordMeta": "Issued {created} · expires {expires}",
   "organization.activation.empIdCheckedBadge": "Employee ID required",
   "organization.activation.noEmployeeIdHint": "No employee ID on file for this member yet.",
   "organization.activation.mailNotReadyHint": "Set up outbound mail to send activation emails automatically.",
   "organization.activation.generateOne": "Generate activation code",
   "organization.activation.expiresMeta": "Valid until {date}.",
-  "organization.activation.copyMessageBody": "Your {organization} account ({email}) is ready on Open Workspace.\n\nActivate directly via this one-time link (valid until {expires}):\n{link}\n\nOr choose “Activate a new account” on the sign-in page and enter your email with code: {code}",
+  "organization.activation.copyMessageBody":
+    "Your {organization} account ({email}) is ready on Open Workspace.\n\nActivate directly via this one-time link (valid until {expires}):\n{link}\n\nOr choose “Activate a new account” on the sign-in page and enter your email with code: {code}",
   "organization.activation.batchTitle": "Issue activation codes",
-  "organization.activation.batchLead": "Generate one-time 8-character activation codes and direct links for {count, plural, one {# member who has not activated their account} other {# members who have not activated their accounts}}.",
-  "organization.activation.includeAlreadyIssued": "Also replace pending codes for {count, plural, one {# member} other {# members}}",
+  "organization.activation.batchLead":
+    "Generate one-time 8-character activation codes and direct links for {count, plural, one {# member who has not activated their account} other {# members who have not activated their accounts}}.",
+  "organization.activation.includeAlreadyIssued":
+    "Also replace pending codes for {count, plural, one {# member} other {# members}}",
   "organization.activation.noneHaveEmployeeId": "None of the selected members have an employee ID on file.",
-  "organization.activation.partialEmployeeIdWarning": "Of the {total, number} members selected, {missing, plural, one {# has no employee ID} other {# have no employee ID}}. Only members with an employee ID need to verify it.",
-  "organization.activation.generateForCount": "{count, plural, one {Generate for # member} other {Generate for # members}}",
+  "organization.activation.partialEmployeeIdWarning":
+    "Of the {total, number} members selected, {missing, plural, one {# has no employee ID} other {# have no employee ID}}. Only members with an employee ID need to verify it.",
+  "organization.activation.generateForCount":
+    "{count, plural, one {Generate for # member} other {Generate for # members}}",
   "organization.csv.downloadTemplate": "Download template CSV",
   "organization.csv.statCreated": "{count} created",
   "organization.csv.statUpdated": "{count} updated",
   "organization.csv.statSuspended": "{count} suspended",
   "organization.csv.statReactivated": "{count} reactivated",
   "organization.csv.statErrors": "{count} errors",
-  "organization.csv.activation.manageInUsersHint": "You can reissue or revoke activation codes later on the Users page.",
+  "organization.csv.activation.manageInUsersHint":
+    "You can reissue or revoke activation codes later on the Users page.",
   "organization.csv.activation.openUsers": "Directory › Users",
 } satisfies Record<string, string>;

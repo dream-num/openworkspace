@@ -1,6 +1,6 @@
-import { defaultApprovalCategories } from "@open-workspace/core/approvals";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { defaultApprovalCategories } from "@open-workspace/core/approvals";
 import { compareCatalogs } from "@open-workspace/intl/messages";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";

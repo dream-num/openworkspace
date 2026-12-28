@@ -66,7 +66,18 @@ export function gradeForPostureScore(score: number): PostureGrade {
 const checkSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "category", "severity", "status", "title", "summary", "recommendation", "currentValue", "remediationHref", "weight"],
+  required: [
+    "id",
+    "category",
+    "severity",
+    "status",
+    "title",
+    "summary",
+    "recommendation",
+    "currentValue",
+    "remediationHref",
+    "weight",
+  ],
   properties: {
     id: { type: "string" },
     category: { type: "string", enum: [...postureCategories] },
@@ -98,7 +109,8 @@ export const securityPostureCapability: CapabilityDefinition = {
   leftOut: administrationLeftOut,
   requires: { scopes: ["read"] },
   acts: [{ act: "read", resource: SECURITY_POSTURE_RESOURCE }],
-  description: "Evaluates live organization and deployment security controls (2-Step/passkey enforcement, SSO, password strength, HTTPS/TLS transport, session lifetimes, external sharing defaults, mail filtering, retention/legal-hold readiness, and administrator hygiene) and returns a weighted security posture score with prioritized remediation links and capabilities.",
+  description:
+    "Evaluates live organization and deployment security controls (2-Step/passkey enforcement, SSO, password strength, HTTPS/TLS transport, session lifetimes, external sharing defaults, mail filtering, retention/legal-hold readiness, and administrator hygiene) and returns a weighted security posture score with prioritized remediation links and capabilities.",
   input: {
     type: "object",
     additionalProperties: false,

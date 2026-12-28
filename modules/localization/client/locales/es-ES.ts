@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Usar la zona horaria de este dispositivo",
   "localization.suggestion": "Este dispositivo sugiere {values}.",
   "localization.useSuggestion": "Usar sugerencias del dispositivo",
-  "localization.locked": "{by, select, department {Tu departamento lo ha bloqueado.} group {Bloqueado por una política de grupo.} other {Tu organización lo ha bloqueado.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Tu departamento lo ha bloqueado.} group {Bloqueado por una política de grupo.} other {Tu organización lo ha bloqueado.}} {reason}",
   "localization.inherit": "Usar el valor predeterminado de la organización",
   "localization.source.default": "Heredado del producto",
   "localization.source.language": "Según el idioma de la interfaz",
@@ -30,10 +31,13 @@ export default {
   "localization.conflict": "La configuración cambió desde que abriste la página. Vuelve a cargarla antes de guardar.",
   "localization.reload": "Recargar configuración",
   "localization.packs.title": "Paquetes de idiomas",
-  "localization.packs.lead": "Los miembros ven los textos de interfaz de tu organización con preferencia a los incluidos en la versión. Cambia algunos textos, como nombres de productos, o añade un idioma completo si la implementación gestiona los paquetes.",
+  "localization.packs.lead":
+    "Los miembros ven los textos de interfaz de tu organización con preferencia a los incluidos en la versión. Cambia algunos textos, como nombres de productos, o añade un idioma completo si la implementación gestiona los paquetes.",
   "localization.packs.loading": "Cargando paquetes de idiomas.",
-  "localization.packs.mode.bundled": "Con los paquetes incluidos, tu organización puede editar las traducciones de los idiomas revisados.",
-  "localization.packs.mode.managed": "Con los paquetes administrados, tu organización también puede publicar traducciones de los idiomas pendientes de revisión.",
+  "localization.packs.mode.bundled":
+    "Con los paquetes incluidos, tu organización puede editar las traducciones de los idiomas revisados.",
+  "localization.packs.mode.managed":
+    "Con los paquetes administrados, tu organización también puede publicar traducciones de los idiomas pendientes de revisión.",
   "localization.packs.languages": "Idiomas de la interfaz",
   "localization.packs.language": "Idioma",
   "localization.packs.release": "En la versión",
@@ -41,16 +45,19 @@ export default {
   "localization.packs.state.complete": "Completo",
   "localization.packs.state.partial": "Pendiente de revisión",
   "localization.packs.state.fallback": "Sin traducir",
-  "localization.packs.version": "Versión {version} · {entries, plural, one {# texto} other {# textos}}, revisados: {reviewed}",
+  "localization.packs.version":
+    "Versión {version} · {entries, plural, one {# texto} other {# textos}}, revisados: {reviewed}",
   "localization.packs.none": "Ninguno",
   "localization.packs.manage": "Gestionar",
   "localization.packs.open": "Gestionar el paquete de {language}",
   "localization.packs.needsManaged": "Requiere paquetes de idiomas gestionados",
-  "localization.packs.languageLead": "Los miembros que usan este idioma ven primero los textos publicados aquí. Cada traducción conserva el original en inglés. Si el original cambia en una versión, la traducción deja de mostrarse hasta que se actualice.",
+  "localization.packs.languageLead":
+    "Los miembros que usan este idioma ven primero los textos publicados aquí. Cada traducción conserva el original en inglés. Si el original cambia en una versión, la traducción deja de mostrarse hasta que se actualice.",
   "localization.packs.coverage": "Cobertura",
   "localization.packs.current": "Versión {version}, publicada el {when}",
   "localization.packs.notPublished": "Tu organización no ha publicado ningún paquete para este idioma.",
-  "localization.packs.counts": "Mensajes traducidos para esta versión: {translated} de {total}, revisados: {reviewed}, obsoletos: {stale}",
+  "localization.packs.counts":
+    "Mensajes traducidos para esta versión: {translated} de {total}, revisados: {reviewed}, obsoletos: {stale}",
   "localization.packs.texts": "Textos",
   "localization.packs.messageId": "ID de mensaje",
   "localization.packs.text": "Texto",
@@ -70,8 +77,10 @@ export default {
   "localization.packs.glossary": "ID de glosario (opcional)",
   "localization.packs.check": "Comprobar",
   "localization.packs.publish": "Publicar",
-  "localization.packs.valid": "Listo para publicar: {entries, plural, one {# texto} other {# textos}}, revisados: {reviewed}.",
-  "localization.packs.invalid": "{count, plural, one {# problema impide} other {# problemas impiden}} publicar el paquete.",
+  "localization.packs.valid":
+    "Listo para publicar: {entries, plural, one {# texto} other {# textos}}, revisados: {reviewed}.",
+  "localization.packs.invalid":
+    "{count, plural, one {# problema impide} other {# problemas impiden}} publicar el paquete.",
   "localization.packs.finding.locale": "Este idioma de la interfaz no es compatible.",
   "localization.packs.finding.mode": "Para publicar este paquete se necesita el modo administrado.",
   "localization.packs.finding.id": "ID de mensaje no válido. Usa un nombre como drive.moveToTrash.",
@@ -98,8 +107,10 @@ export default {
   "localization.packs.restore": "Volver a publicar",
   "localization.packs.restoreVersion": "Volver a publicar la versión {version}",
   "localization.learning.title": "Aviso sobre los datos de aprendizaje de la IA",
-  "localization.learning.contentOn": "Tu departamento tiene activada la recopilación de contenido en estas aplicaciones: {apps}.",
-  "localization.learning.contentOff": "La recopilación de contenido está desactivada en tu departamento. Salvo que te opongas, solo se recogen datos sobre la estructura de los flujos de trabajo.",
+  "localization.learning.contentOn":
+    "Tu departamento tiene activada la recopilación de contenido en estas aplicaciones: {apps}.",
+  "localization.learning.contentOff":
+    "La recopilación de contenido está desactivada en tu departamento. Salvo que te opongas, solo se recogen datos sobre la estructura de los flujos de trabajo.",
   "localization.learning.optOutContent": "Rechazar la recopilación de contenido para entrenar modelos",
   "localization.learning.optOutStructure": "Rechazar también la recopilación de la estructura de los flujos",
   "localization.learning.requestErasure": "Borrar mis datos de aprendizaje",
@@ -112,5 +123,5 @@ export default {
   "localization.startPage.useOrganization": "Usar la página de inicio de mi organización",
   "localization.startPage.saved": "Se ha guardado tu preferencia de página de inicio.",
   "localization.app.settings.name": "Configuración",
-  "localization.admin.localization.packs.name": "Paquetes de idiomas"
+  "localization.admin.localization.packs.name": "Paquetes de idiomas",
 };

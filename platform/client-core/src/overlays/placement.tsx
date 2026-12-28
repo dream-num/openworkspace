@@ -15,5 +15,7 @@ export function usePopoverPlacement(): PopoverPlacementOptions {
 
 /** Provides default popover placement for triggers rendered inside a shell region such as a vertical rail footer. */
 export function PopoverPlacement({ side, align, offset, children }: PopoverPlacementOptions & { children: ReactNode }) {
-  return <PopoverPlacementContext.Provider value={{ side, align, offset }}>{children}</PopoverPlacementContext.Provider>;
+  return (
+    <PopoverPlacementContext.Provider value={{ side, align, offset }}>{children}</PopoverPlacementContext.Provider>
+  );
 }

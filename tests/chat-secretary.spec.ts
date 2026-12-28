@@ -5,21 +5,27 @@ import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { createHomeserver } from "./support/matrix-homeserver.mjs";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
-test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply before it reaches Chat", async ({ page, browser }, info) => {
+test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply before it reaches Chat", async ({
+  page,
+  browser,
+}, info) => {
   test.setTimeout(220_000);
   const key = randomUUID();
   const matrix = createHomeserver({ jwtKey: key, jwtIssuer: "open-workspace", jwtAudience: "open-workspace-chat" });
   const port = await matrix.listen(0);
   const server = await freshServer(WITH_AI + ",chat,notifications,calendar,approvals", "embedded", {
-    WORKSPACE_CHAT_MATRIX_URL: `http://127.0.0.1:${port}`, WORKSPACE_CHAT_MATRIX_JWT_KEY: key,
+    WORKSPACE_CHAT_MATRIX_URL: `http://127.0.0.1:${port}`,
+    WORKSPACE_CHAT_MATRIX_JWT_KEY: key,
   });
   const model = await startModelStub();
   const member = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  const api = (who: Page) => async (id: string, input: object = {}) => {
-    const response = await who.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: input });
-    expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
-    return response.json();
-  };
+  const api =
+    (who: Page) =>
+    async (id: string, input: object = {}) => {
+      const response = await who.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: input });
+      expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
+      return response.json();
+    };
   const shot = async (name: string, who = page) => {
     await who.screenshot({ path: info.outputPath(name + ".png"), animations: "disabled" });
   };
@@ -28,14 +34,27 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "A model that works" })).toBeVisible();
     const call = api(page);
-    const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Conversation model", address: model.url, key: STUB_KEY });
+    const connection = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Conversation model",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
     await turnOnWithDefaults(call, ["copilot.assistant"]);
     const agent = await call("copilot.agent.get");
-    const { id: conversation } = await call("chat.conversation.create", { kind: "space", name: "Launch team", people: [] });
+    const { id: conversation } = await call("chat.conversation.create", {
+      kind: "space",
+      name: "Launch team",
+      people: [],
+    });
     const invite = async (person: Page, name: string, email: string) => {
-      const invitation = await call("organization.invitation.create", { email, link: true, destination: { type: "chat.conversation", id: conversation } });
+      const invitation = await call("organization.invitation.create", {
+        email,
+        link: true,
+        destination: { type: "chat.conversation", id: conversation },
+      });
       await person.goto(invitation.link);
       await person.getByLabel("Your name").fill(name);
       const password = person.getByRole("button", { name: "Use a password instead" });
@@ -69,7 +88,22 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     expect(active.secretary?.id).toBe(agent.id);
     expect(active.memberCount).toBe(2);
     const { principal } = await (await page.request.get(server.origin + "/workspace-api/session")).json();
-    const forged = { conversation, text: "@" + agent.name + " hello", mentions: [{ secretary: true, start: 0, length: agent.name.length + 1, ref: { kind: "agent", id: agent.id, resource: { workspace: principal.workspace.id, type: "chat.conversation", id: conversation } } }] };
+    const forged = {
+      conversation,
+      text: "@" + agent.name + " hello",
+      mentions: [
+        {
+          secretary: true,
+          start: 0,
+          length: agent.name.length + 1,
+          ref: {
+            kind: "agent",
+            id: agent.id,
+            resource: { workspace: principal.workspace.id, type: "chat.conversation", id: conversation },
+          },
+        },
+      ],
+    };
     expect((await member.request.post(url("chat.message.send"), { data: forged })).status()).toBe(403);
     const field = page.getByRole("textbox", { name: "Message", exact: true });
     const mention = async (prompt: string, capture = false) => {
@@ -82,7 +116,9 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
       await field.press("Enter");
     };
     const text = "Our launch is scheduled for Thursday at 14:00.";
-    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, { data: { model: "gpt-4.1", responses: [{ text }] } });
+    await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
+      data: { model: "gpt-4.1", responses: [{ text }] },
+    });
     await mention("When is the launch?", true);
     await expect(page.getByRole("button", { name: agent.name + " received the request" })).toBeVisible();
     const review = page.locator(".ch-secretary-review");
@@ -90,8 +126,12 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await expect(member.getByRole("button", { name: agent.name + " received the request" })).toBeVisible();
     await expect(member.locator(".ch-secretary-review")).toHaveCount(0);
     expect(JSON.stringify(await api(member)("chat.message.list", { conversation }))).not.toContain(text);
-    const [request] = (await call("workspace.request.list", { role: "decider", inPlace: true })).filter((entry: { action: string }) => entry.action === "chat.secretary.prepare");
-    expect(await call("workspace.request.list", { role: "decider" })).not.toContainEqual(expect.objectContaining({ id: request.id }));
+    const [request] = (await call("workspace.request.list", { role: "decider", inPlace: true })).filter(
+      (entry: { action: string }) => entry.action === "chat.secretary.prepare",
+    );
+    expect(await call("workspace.request.list", { role: "decider" })).not.toContainEqual(
+      expect.objectContaining({ id: request.id }),
+    );
     for (const view of ["awaiting_me", "sent"]) {
       const hub = await call("approvals.hub.list", { view });
       expect(hub.items).not.toContainEqual(expect.objectContaining({ ap3RequestId: request.id }));
@@ -130,10 +170,14 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(review).toBeVisible();
     await shot("06-mobile");
-    await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = "dark";
+    });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await shot("06b-mobile-dark");
-    await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = "light";
+    });
     await page.setViewportSize({ width: 1360, height: 850 });
     await review.getByRole("button", { name: "Send reply" }).click();
     await expect(member.getByText(text, { exact: true })).toBeVisible();
@@ -143,8 +187,10 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await mention('Create a poll: "Which day?" options: Tuesday, Thursday');
     await expect(review.getByRole("button", { name: "Start poll" })).toBeVisible();
     await shot("08-poll-draft");
-    const waiting = async () => (await call("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] }))
-      .find((item: { action: string }) => item.action === "chat.secretary.prepare");
+    const waiting = async () =>
+      (await call("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] })).find(
+        (item: { action: string }) => item.action === "chat.secretary.prepare",
+      );
     const poll = await waiting();
     const inbox = await page.context().newPage();
     await inbox.goto(server.origin + "/#/chat/agent");
@@ -175,14 +221,21 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await member.locator(".ch-poll-vote-btn").first().click();
     await expect(member.locator(".ch-poll-options")).toContainText("100%");
     // Both tabs reflect the decision without an attention item.
-    await expect.poll(async () => (await call("notifications.attention.list")).items
-      .filter((item: { resource?: { type: string } }) => item.resource?.type === "workspace.request")).toEqual([]);
+    await expect
+      .poll(async () =>
+        (await call("notifications.attention.list")).items.filter(
+          (item: { resource?: { type: string } }) => item.resource?.type === "workspace.request",
+        ),
+      )
+      .toEqual([]);
     const messages = (await call("chat.message.list", { conversation })).messages;
     expect(messages.filter((row: { text: string }) => row.text === text)).toHaveLength(1);
     const direct = await call("chat.conversation.create", { kind: "direct", people: [bob] });
     expect((await call("chat.conversation.get", { conversation: direct.id })).secretary?.id).toBe(agent.id);
     const propose = async (answer: string) => {
-      await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, { data: { model: "gpt-4.1", responses: [{ text: answer }] } });
+      await page.request.post(`http://127.0.0.1:${model.port}/stub/script`, {
+        data: { model: "gpt-4.1", responses: [{ text: answer }] },
+      });
     };
     await page.goto(server.origin + "/#/chat/c/" + direct.id);
     await propose("Only the owner can discard this draft.");
@@ -191,13 +244,20 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await shot("10-direct");
     await review.getByRole("button", { name: "Discard" }).click();
     await expect(review).toHaveCount(0);
-    expect(JSON.stringify(await api(member)("chat.message.list", { conversation: direct.id }))).not.toContain("Only the owner can discard");
+    expect(JSON.stringify(await api(member)("chat.message.list", { conversation: direct.id }))).not.toContain(
+      "Only the owner can discard",
+    );
 
     await page.goto(room);
-    await propose(JSON.stringify({ title: "Feedback", questions: [
-      { prompt: "How did it go?", kind: "choice", options: ["Well", "Unsure"] },
-      { prompt: "Any suggestions?", kind: "text", required: false },
-    ] }));
+    await propose(
+      JSON.stringify({
+        title: "Feedback",
+        questions: [
+          { prompt: "How did it go?", kind: "choice", options: ["Well", "Unsure"] },
+          { prompt: "Any suggestions?", kind: "text", required: false },
+        ],
+      }),
+    );
     await mention("Create a survey for launch feedback");
     await expect(review).toContainText("Any suggestions?");
     await expect(member.locator(".ch-survey-card")).toHaveCount(0);
@@ -250,9 +310,14 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     const file = await opening;
     await expect(file).toHaveURL(new RegExp("#/file/" + doc.id));
     await file.close();
-    await propose(JSON.stringify({
-      title: "Launch briefing", lead: "Review the plan.", points: [{ label: "Time", detail: "Thursday at 14:00" }], resources: [0],
-    }));
+    await propose(
+      JSON.stringify({
+        title: "Launch briefing",
+        lead: "Review the plan.",
+        points: [{ label: "Time", detail: "Thursday at 14:00" }],
+        resources: [0],
+      }),
+    );
     await mention("Prepare an announcement card with the launch notes " + docUrl);
     const access = page.getByRole("dialog", { name: "Some people can't open these files" });
     await access.getByLabel("Don't share").click();
@@ -299,17 +364,30 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await expect(published.locator("img, a, .ow-copy-link")).toHaveCount(0);
     await expect(page.locator(".ch-post-links a")).toHaveAttribute("href", docUrl);
     await expect(page.locator(".ch-post")).toHaveCount(1);
-    const briefs = await Promise.all(["Plan", "Speakers", "Dates"].map(name => call("office.document.create", { kind: "doc", name, text: "Internal briefing" })));
-    const materials = briefs.map(file => server.origin + "/#/file/" + file.id);
+    const briefs = await Promise.all(
+      ["Plan", "Speakers", "Dates"].map((name) =>
+        call("office.document.create", { kind: "doc", name, text: "Internal briefing" }),
+      ),
+    );
+    const materials = briefs.map((file) => server.origin + "/#/file/" + file.id);
     await call("chat.message.send", { conversation, text: materials.join("\n") });
-    await propose(JSON.stringify({
-      title: "Launch materials", lead: "Please read before Thursday.", points: [{ label: "Time", detail: "14:00" }], resources: [0, 1, 2],
-    }));
+    await propose(
+      JSON.stringify({
+        title: "Launch materials",
+        lead: "Please read before Thursday.",
+        points: [{ label: "Time", detail: "14:00" }],
+        resources: [0, 1, 2],
+      }),
+    );
     const resolution = Promise.withResolvers<void>();
-    await page.route(url("chat.link.resolve"), async route => {
-      await resolution.promise;
-      await route.continue();
-    }, { times: 1 });
+    await page.route(
+      url("chat.link.resolve"),
+      async (route) => {
+        await resolution.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
     try {
       await mention("Prepare a rich message card with the three briefing files.");
       for (const destination of materials) await expect(review).toContainText(destination);
@@ -341,7 +419,9 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await mention("Draft a rich message card for the launch.");
     const failure = "Your secretary could not create the card. Try asking again.";
     await expect.poll(async () => JSON.stringify(await call("notifications.notification.list"))).toContain(failure);
-    expect(JSON.stringify(await call("notifications.notification.list"))).not.toContain("Background task dead-lettered");
+    expect(JSON.stringify(await call("notifications.notification.list"))).not.toContain(
+      "Background task dead-lettered",
+    );
     expect(JSON.stringify(await api(member)("notifications.notification.list"))).not.toContain(failure);
     expect(await waiting()).toBeUndefined();
     await expect(review).toHaveCount(0);
@@ -362,13 +442,16 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await review.getByRole("button", { name: "Send reply" }).click();
     await expect(review).toHaveCount(0);
     await page.goto(room);
-    await expect.poll(async () => JSON.stringify(await api(member)("chat.message.list", { conversation, thread: root.id }))).toContain("This stays inside the thread.");
+    await expect
+      .poll(async () => JSON.stringify(await api(member)("chat.message.list", { conversation, thread: root.id })))
+      .toContain("This stays inside the thread.");
     await propose("Cancelled draft");
     const edited = await call("chat.message.send", forged);
     await expect.poll(waiting).toBeTruthy();
     const stale = await waiting();
     await call("chat.message.edit", { conversation, message: edited.id, text: "No longer needed" });
-    const approve = (id: string) => page.request.post(url("workspace.request.decide"), { data: { id, decision: "approve" } });
+    const approve = (id: string) =>
+      page.request.post(url("workspace.request.decide"), { data: { id, decision: "approve" } });
     expect((await approve(stale.id)).ok()).toBe(false);
     await expect.poll(async () => (await call("workspace.request.get", { id: stale.id })).state).toBe("cancelled");
     await expect(shortcut).toBeHidden();
@@ -391,12 +474,16 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     expect(split.cards.map((entry: { cannotOpen: number }) => entry.cannotOpen)).toEqual([1, 1]);
     expect(split.affectedMembers).toBe(2);
     expect((await call("chat.conversation.get", { conversation: group.id })).secretary).toBeUndefined();
-    expect((await member.request.post(url("chat.conversation.update"), { data: { ...open, conversation: group.id } })).ok()).toBe(false);
+    expect(
+      (await member.request.post(url("chat.conversation.update"), { data: { ...open, conversation: group.id } })).ok(),
+    ).toBe(false);
     await page.goto(server.origin + "/#/chat/c/" + group.id);
     await page.locator(".ch-conversation-head").getByRole("button", { name: "More options", exact: true }).click();
     await page.locator(".ch-conversation-menu").getByText("Manage conversation", { exact: true }).click();
     await page.getByLabel("Let members @ their own secretary").check();
-    await expect.poll(async () => (await call("chat.conversation.get", { conversation: group.id })).secretary?.id).toBe(agent.id);
+    await expect
+      .poll(async () => (await call("chat.conversation.get", { conversation: group.id })).secretary?.id)
+      .toBe(agent.id);
     await expect(page.getByLabel("Let members @ their own secretary")).toBeEnabled();
     await shot("13-group");
     await page.keyboard.press("Escape");
@@ -404,20 +491,30 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await mention("Please summarize the schedule");
     await expect(review).toContainText("发布会");
     const prefs = await call("localization.preferences.get");
-    await call("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } } });
+    await call("localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: prefs.preferences.uiLocale.version } },
+    });
     await page.reload();
     await expect(review).toContainText("草稿仅你可见");
     await shot("14-chinese");
     await review.getByRole("button", { name: "发送回复" }).click();
     await expect(review).toHaveCount(0);
-    await expect.poll(async () => JSON.stringify(await api(member)("chat.message.list", { conversation: group.id }))).toContain("发布会");
+    await expect
+      .poll(async () => JSON.stringify(await api(member)("chat.message.list", { conversation: group.id })))
+      .toContain("发布会");
     // Keep the owner at the bottom while other people chat, then read back without being pulled down.
     await call("notifications.notification.read", { all: true });
     const calendars = await call("calendar.businesscalendar.list");
     const mine = calendars.find((calendar: { id: string }) => calendar.id === "person:" + principal.user.id);
     await call("calendar.workinghours.save", {
       expectedVersion: mine?.version ?? 0,
-      rules: { timeZone: "UTC", workingDays: [1, 2, 3, 4, 5, 6, 7], hours: [{ start: "00:00", end: "23:59" }], holidays: [], exceptions: [] },
+      rules: {
+        timeZone: "UTC",
+        workingDays: [1, 2, 3, 4, 5, 6, 7],
+        hours: [{ start: "00:00", end: "23:59" }],
+        holidays: [],
+        exceptions: [],
+      },
     });
     const later = "周四 14:00 开始，建议提前十分钟到场。";
     await propose(later);
@@ -443,16 +540,34 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     const send = composer.getByRole("button", { name: "发送消息", exact: true });
     const checkOverlay = async () => {
       await expect(attention).toHaveCSS("position", "fixed");
-      await expect.poll(async () => {
-        const card = (await attention.boundingBox())!;
-        const input = (await composer.boundingBox())!;
-        return card.y + card.height <= input.y || card.x >= input.x + input.width;
-      }).toBe(true);
+      await expect
+        .poll(async () => {
+          const card = (await attention.boundingBox())!;
+          const input = (await composer.boundingBox())!;
+          return card.y + card.height <= input.y || card.x >= input.x + input.width;
+        })
+        .toBe(true);
       await send.click({ trial: true, timeout: 4000 });
     };
     const chat = async (text: string) => api(member)("chat.message.send", { conversation: group.id, text });
     // Enough lines to carry the draft off the screen, also where the time is short and a row is low.
-    const updates = ["我先把议程发给大家。", "开场预留五分钟。", "接下来是产品演示。", "我来介绍协作功能。", "演示环境已经准备好了。", "现场会有投影吗？", "有，转接线也带好了。", "我负责录屏。", "问答环节留十分钟吧。", "没问题。", "会后我来整理纪要。", "海报下午送到。", "座位按部门排好了。", "茶歇放在后半场。", "大家周四见！"];
+    const updates = [
+      "我先把议程发给大家。",
+      "开场预留五分钟。",
+      "接下来是产品演示。",
+      "我来介绍协作功能。",
+      "演示环境已经准备好了。",
+      "现场会有投影吗？",
+      "有，转接线也带好了。",
+      "我负责录屏。",
+      "问答环节留十分钟吧。",
+      "没问题。",
+      "会后我来整理纪要。",
+      "海报下午送到。",
+      "座位按部门排好了。",
+      "茶歇放在后半场。",
+      "大家周四见！",
+    ];
     for (const update of updates) await chat(update);
     await expect(page.locator(".ch-timeline").getByText(updates.at(-1)!, { exact: true })).toBeInViewport();
     await expect(review).not.toBeInViewport();
@@ -479,7 +594,9 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await expect(timeline).toContainText("还有远程参会的同事。");
     await expect(review).toBeInViewport();
     await shot("16-back");
-    await timeline.evaluate(node => { node.scrollTop = node.scrollHeight; });
+    await timeline.evaluate((node) => {
+      node.scrollTop = node.scrollHeight;
+    });
     await expect(shortcut).toBeVisible();
     // An unrelated permission request floats above the composer. Granting it cannot publish the Chat draft.
     const folder = await call("drive.folder.create", { name: "发布会物料" });
@@ -509,12 +626,24 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await review.getByRole("button", { name: "发送回复" }).click();
     await expect(review).toHaveCount(0);
     await expect(shortcut).toBeHidden();
-    await expect.poll(async () => (await api(member)("chat.message.list", { conversation: group.id })).messages.filter((row: { text: string }) => row.text === later)).toHaveLength(1);
+    await expect
+      .poll(async () =>
+        (await api(member)("chat.message.list", { conversation: group.id })).messages.filter(
+          (row: { text: string }) => row.text === later,
+        ),
+      )
+      .toHaveLength(1);
     const posted = "secretary-" + draft.id;
     expect(await call("chat.notification.list")).not.toContainEqual(expect.objectContaining({ message: posted }));
-    await expect.poll(async () => (await api(member)("chat.notification.list")).some((row: { message: string }) => row.message === posted)).toBe(true);
-    const memberNotice = async () => (await api(member)("notifications.notification.list")).notifications
-      .find((item: { link?: string }) => item.link?.includes(posted));
+    await expect
+      .poll(async () =>
+        (await api(member)("chat.notification.list")).some((row: { message: string }) => row.message === posted),
+      )
+      .toBe(true);
+    const memberNotice = async () =>
+      (await api(member)("notifications.notification.list")).notifications.find((item: { link?: string }) =>
+        item.link?.includes(posted),
+      );
     await expect.poll(memberNotice).toBeTruthy();
     expect(JSON.stringify(await memberNotice())).not.toContain(agent.id);
     await expect(chineseField).toHaveValue("我的输入还没发");
@@ -532,11 +661,13 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await chineseField.pressSequentially("再提醒大家带胸卡");
     await chineseField.press("Enter");
     await expect(review).toContainText("携带胸卡");
-    await expect.poll(async () => {
-      const card = await directNotice.boundingBox();
-      const draft = await review.boundingBox();
-      return !card || (draft && card.y + card.height <= draft.y);
-    }).toBe(true);
+    await expect
+      .poll(async () => {
+        const card = await directNotice.boundingBox();
+        const draft = await review.boundingBox();
+        return !card || (draft && card.y + card.height <= draft.y);
+      })
+      .toBe(true);
     await shot("19-direct-notice");
     await review.getByRole("button", { name: "放弃" }).click();
     await expect(review).toBeHidden();
@@ -545,7 +676,12 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     await call("models.default.set", { kind: "fast", model: { connection: connection.id, model: "gpt-4.1-mini" } });
     await turnOnWithDefaults(call, ["copilot.agentWork"]);
     const { calling } = await call("copilot.agent.conversation.get");
-    await call("copilot.agent.call.configure", { expectedVersion: calling.version, enabled: false, onProposal: false, at: Date.now() + 2000 });
+    await call("copilot.agent.call.configure", {
+      expectedVersion: calling.version,
+      enabled: false,
+      onProposal: false,
+      at: Date.now() + 2000,
+    });
     await chineseField.fill("待会儿一起核对议程。");
     await expect(attention).toContainText("你预约的智能体通话时间到了");
     await expect(attention.getByTestId("agent-avatar")).toBeVisible();
@@ -561,6 +697,10 @@ test("WSA-030, CHAT-011, AGP-031: address only my secretary and review a reply b
     expect((await call("chat.conversation.get", { conversation: group.id })).secretary).toBeUndefined();
   } finally {
     await member.close();
-    try { await server.stop(); } finally { await Promise.allSettled([model.close(), matrix.close()]); }
+    try {
+      await server.stop();
+    } finally {
+      await Promise.allSettled([model.close(), matrix.close()]);
+    }
   }
 });

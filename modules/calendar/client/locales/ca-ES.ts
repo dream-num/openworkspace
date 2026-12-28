@@ -2,7 +2,8 @@ export default {
   "calendar.tasks.addProject": "Afegeix al projecte",
   "calendar.tasks.openProject": "Obre el projecte",
   "calendar.desk.free": "Lliure",
-  "calendar.desk.left": "{date}. {count, plural, =0 {No queda res per avui} one {Queda # esdeveniment avui} other {Queden # esdeveniments avui}}",
+  "calendar.desk.left":
+    "{date}. {count, plural, =0 {No queda res per avui} one {Queda # esdeveniment avui} other {Queden # esdeveniments avui}}",
   "calendar.desk.more": "{count} més",
   "calendar.desk.none": "No hi ha res previst per als pròxims set dies",
   "calendar.desk.sample.call": "Trucada amb un client",
@@ -34,11 +35,13 @@ export default {
   "calendar.desk.skip": "No hi aniré",
   "calendar.desk.span": "{hours, plural, =0 {} one {# hora} other {# hores}}{minutes, plural, =0 {} other { # min}}",
   "calendar.desk.underWay": "En curs, queden {left} min",
-  "calendar.widget.agenda.description": "La data d'avui i què en queda, el pròxim esdeveniment amb el temps que falta, o els dies que venen.",
+  "calendar.widget.agenda.description":
+    "La data d'avui i què en queda, el pròxim esdeveniment amb el temps que falta, o els dies que venen.",
   "calendar.widget.agenda.label": "Calendari",
   "calendar.widget.focus.description": "Quant temps sense interrupcions queda avui, i un sol clic per reservar-lo.",
   "calendar.widget.focus.label": "Temps de concentració",
-  "calendar.widget.tasks.description": "La tasca d’ara, les d’avui i les dels dies següents, per marcar-les, canviar-ne la data o el títol allà mateix.",
+  "calendar.widget.tasks.description":
+    "La tasca d’ara, les d’avui i les dels dies següents, per marcar-les, canviar-ne la data o el títol allà mateix.",
   "calendar.widget.tasks.label": "Tasques",
   "calendar.addDescription": "Afegeix una descripció",
   "calendar.addGuests": "Afegeix convidats",
@@ -79,7 +82,8 @@ export default {
   "calendar.admin.resourceKind": "Tipus",
   "calendar.admin.resourceName": "Nom",
   "calendar.admin.resourceNamePlaceholder": "Sala de reunions A",
-  "calendar.admin.resourcesSubtitle": "Configura els edificis, les sales de reunions i els equips que es poden reservar per automatitzar les reserves sense conflictes.",
+  "calendar.admin.resourcesSubtitle":
+    "Configura els edificis, les sales de reunions i els equips que es poden reservar per automatitzar les reserves sense conflictes.",
   "calendar.admin.resourcesTitle": "Recursos de calendari",
   "calendar.admin.roomsAndEquipment": "Sales i equips",
   "calendar.agent.attendingLabel": "Hi assistirà l’agent",
@@ -88,9 +92,11 @@ export default {
   "calendar.agent.hostDisabled": "L’amfitrió ha desactivat la participació d’agents en aquesta reunió.",
   "calendar.agent.saved": "S’ha desat. L’agent assistirà a la reunió i t’enviarà notes privades.",
   "calendar.agent.saveUpdate": "Desa l’informe",
-  "calendar.agent.updateHint": "L’agent només llegeix aquest text si li donen la paraula. No vota mai ni assumeix compromisos i t’envia notes privades.",
+  "calendar.agent.updateHint":
+    "L’agent només llegeix aquest text si li donen la paraula. No vota mai ni assumeix compromisos i t’envia notes privades.",
   "calendar.agent.updateLabel": "Informe preparat (opcional)",
-  "calendar.agent.updatePlaceholder": "Escriu un informe breu del progrés perquè l’agent el llegeixi si li donen la paraula…",
+  "calendar.agent.updatePlaceholder":
+    "Escriu un informe breu del progrés perquè l’agent el llegeixi si li donen la paraula…",
   "calendar.ai.findSlots": "Cerca els millors horaris",
   "calendar.ai.hideAssistant": "Amaga l’assistent d’IA",
   "calendar.ai.needRoom": "Cerca una sala de reunions disponible",
@@ -108,9 +114,12 @@ export default {
   "calendar.app.calendar.name": "Calendari",
   "calendar.app.tasks.description": "Tasques personals i compartides, dates límit i llistes de tasques.",
   "calendar.app.tasks.name": "Tasques",
-  "calendar.applied.earlier": "L’hora d’inici es repeteix quan el rellotge s’endarrereix. Es fa servir la primera de les dues.",
-  "calendar.applied.later": "L’hora d’inici es repeteix quan el rellotge s’endarrereix. Es fa servir la segona de les dues.",
-  "calendar.applied.shiftForward": "L’hora d’inici cau dins l’hora que s’omet quan s’avança el rellotge. L’esdeveniment comença després del canvi d’hora.",
+  "calendar.applied.earlier":
+    "L’hora d’inici es repeteix quan el rellotge s’endarrereix. Es fa servir la primera de les dues.",
+  "calendar.applied.later":
+    "L’hora d’inici es repeteix quan el rellotge s’endarrereix. Es fa servir la segona de les dues.",
+  "calendar.applied.shiftForward":
+    "L’hora d’inici cau dins l’hora que s’omet quan s’avança el rellotge. L’esdeveniment comença després del canvi d’hora.",
   "calendar.attachFile": "Afegeix un fitxer adjunt de la Unitat",
   "calendar.attachments": "Fitxers adjunts",
   "calendar.backToCalendar": "Torna al calendari",
@@ -120,7 +129,8 @@ export default {
   "calendar.booking.cancelAppointment": "Cancel·la la cita",
   "calendar.booking.cancelled": "Cita cancel·lada",
   "calendar.booking.cancelQuestion": "Vols cancel·lar la cita?",
-  "calendar.booking.cannotSchedule": "No es pot programar una reunió aquí. Comprova els permisos d’edició del calendari i la disponibilitat del servei de reunions.",
+  "calendar.booking.cannotSchedule":
+    "No es pot programar una reunió aquí. Comprova els permisos d’edició del calendari i la disponibilitat del servei de reunions.",
   "calendar.booking.change": "Vols fer algun canvi?",
   "calendar.booking.confirmCancel": "Confirma la cancel·lació",
   "calendar.booking.confirmed": "Reserva confirmada",
@@ -142,8 +152,10 @@ export default {
   "calendar.booking.page": "Reserva una cita",
   "calendar.booking.powered": "Amb la tecnologia del Calendari d’Open Workspace",
   "calendar.booking.projectArchived": "Aquest projecte està arxivat. Tria un projecte actiu per programar una reunió.",
-  "calendar.booking.projectCancelled": "Aquest projecte s’ha cancel·lat. Tria un projecte actiu per programar una reunió.",
-  "calendar.booking.projectReadOnly": "Necessites permís per editar aquest projecte per poder programar una reunió al seu calendari.",
+  "calendar.booking.projectCancelled":
+    "Aquest projecte s’ha cancel·lat. Tria un projecte actiu per programar una reunió.",
+  "calendar.booking.projectReadOnly":
+    "Necessites permís per editar aquest projecte per poder programar una reunió al seu calendari.",
   "calendar.booking.rangeEmpty": "No hi ha cites disponibles aquests dies",
   "calendar.booking.rateLimited": "Hi ha massa sol·licituds de reserva. Espera un moment i torna-ho a provar.",
   "calendar.booking.rebook": "Reserva una altra cita",
@@ -157,7 +169,8 @@ export default {
   "calendar.booking.unavailable": "Aquest enllaç de reserva no està disponible.",
   "calendar.booking.verification": "Verificació: {prompt}",
   "calendar.booking.verificationLoading": "S’està carregant la verificació…",
-  "calendar.booking.verifiedOnly": "Només el destinatari amb l’adreça verificada pot obrir la cita aquí. També pots fer servir l’enllaç privat per a convidats del correu de confirmació.",
+  "calendar.booking.verifiedOnly":
+    "Només el destinatari amb l’adreça verificada pot obrir la cita aquí. També pots fer servir l’enllaç privat per a convidats del correu de confirmació.",
   "calendar.booking.videoHint": "Open Meet · Rebràs per correu les dades per unir-t’hi",
   "calendar.booking.yearEmpty": "No hi ha cites disponibles en els dotze mesos vinents",
   "calendar.busy": "Ocupat",
@@ -181,7 +194,8 @@ export default {
   "calendar.coex.admin.abilitiesHeading": "Funcions del proveïdor",
   "calendar.coex.admin.addProvider": "Afegeix un proveïdor",
   "calendar.coex.admin.addProviderHeading": "Afegeix un proveïdor de calendaris",
-  "calendar.coex.admin.allowOrgWrite": "Permet que els membres triïn si volen desar els esdeveniments de l’espai de treball amb aquest proveïdor",
+  "calendar.coex.admin.allowOrgWrite":
+    "Permet que els membres triïn si volen desar els esdeveniments de l’espai de treball amb aquest proveïdor",
   "calendar.coex.admin.allowOrgWriteShort": "Permet l’escriptura externa",
   "calendar.coex.admin.builtIn": "Integrades",
   "calendar.coex.admin.caldavUrlPlaceholder": "https://caldav.example.com/calendars/user/",
@@ -199,17 +213,21 @@ export default {
   "calendar.coex.admin.enabled": "Activat",
   "calendar.coex.admin.endpointOptionalPlaceholder": "URL base de l’API personalitzada (opcional)",
   "calendar.coex.admin.endpointUrl": "URL del punt de connexió",
-  "calendar.coex.admin.privacyBoundary": "Només es desen a la memòria cau les franges ocupades imprescindibles per ajustar les notificacions i planificar. No es recullen mai títols d’esdeveniments externs, transcripcions ni historials de xat.",
+  "calendar.coex.admin.privacyBoundary":
+    "Només es desen a la memòria cau les franges ocupades imprescindibles per ajustar les notificacions i planificar. No es recullen mai títols d’esdeveniments externs, transcripcions ni historials de xat.",
   "calendar.coex.admin.providerKind": "Proveïdor",
   "calendar.coex.admin.secretSealed": "Secret xifrat",
-  "calendar.coex.admin.subtitle": "Connecta Google Calendar, Microsoft 365 o CalDAV per ajustar el ritme de les notificacions, consultar la disponibilitat en tots dos sentits i, si vols, desar esdeveniments al calendari extern.",
+  "calendar.coex.admin.subtitle":
+    "Connecta Google Calendar, Microsoft 365 o CalDAV per ajustar el ritme de les notificacions, consultar la disponibilitat en tots dos sentits i, si vols, desar esdeveniments al calendari extern.",
   "calendar.coex.admin.title": "Proveïdors de calendaris",
   "calendar.coex.admin.toggleEnabledFor": "Activa {name}",
   "calendar.coex.admin.toggleOrgWriteFor": "Permet l’escriptura externa a {name}",
   "calendar.coex.admin.updated": "S’ha actualitzat el proveïdor de calendaris",
   "calendar.coex.alsoWriteExternal": "Crea una còpia a {label} (els canvis posteriors es queden a Open Calendar)",
-  "calendar.coex.awaitingSync": "Compte desat. Fes servir el botó d’actualització al costat del compte per tornar a provar la primera sincronització de disponibilitat.",
-  "calendar.coex.busySpanSummary": "{count, plural, one {# franja ocupada activa a la memòria cau} other {# franges ocupades actives a la memòria cau}}",
+  "calendar.coex.awaitingSync":
+    "Compte desat. Fes servir el botó d’actualització al costat del compte per tornar a provar la primera sincronització de disponibilitat.",
+  "calendar.coex.busySpanSummary":
+    "{count, plural, one {# franja ocupada activa a la memòria cau} other {# franges ocupades actives a la memòria cau}}",
   "calendar.coex.chooseCalendar": "Tria un calendari",
   "calendar.coex.chooseTime": "Tria una hora per a aquesta repetició",
   "calendar.coex.connectButton": "Connecta el calendari",
@@ -226,23 +244,31 @@ export default {
   "calendar.coex.meetingsRefreshed": "S’han actualitzat les reunions i la disponibilitat",
   "calendar.coex.newAccessToken": "Testimoni d’accés de Google nou",
   "calendar.coex.noAccounts": "Encara no hi ha calendaris externs connectats.",
-  "calendar.coex.noOrgProviders": "La teva organització no té cap proveïdor de calendaris externs activat. Un administrador pot connectar Google Calendar, Microsoft 365 o CalDAV a Administració › Aplicacions › Calendari.",
+  "calendar.coex.noOrgProviders":
+    "La teva organització no té cap proveïdor de calendaris externs activat. Un administrador pot connectar Google Calendar, Microsoft 365 o CalDAV a Administració › Aplicacions › Calendari.",
   "calendar.coex.notSupported": "No compatible",
   "calendar.coex.oauth.active": "Renovació automàtica activada",
   "calendar.coex.oauth.changed": "Revisa la configuració de connexió i tria el compte de Google original.",
   "calendar.coex.oauth.connect": "Connecta amb Google",
   "calendar.coex.oauth.connected": "S’ha connectat Google Calendar",
-  "calendar.coex.oauth.denied": "S’ha cancel·lat l’inici de sessió a Google. La configuració del calendari no ha canviat.",
-  "calendar.coex.oauth.failed": "No s’ha pogut connectar. Torna a iniciar la sessió i concedeix els permisos de calendari sol·licitats.",
-  "calendar.coex.oauth.hint": "Inicia la sessió per sincronitzar la disponibilitat. Un cop establerta la connexió, podràs activar per separat la sincronització bidireccional de reunions.",
+  "calendar.coex.oauth.denied":
+    "S’ha cancel·lat l’inici de sessió a Google. La configuració del calendari no ha canviat.",
+  "calendar.coex.oauth.failed":
+    "No s’ha pogut connectar. Torna a iniciar la sessió i concedeix els permisos de calendari sol·licitats.",
+  "calendar.coex.oauth.hint":
+    "Inicia la sessió per sincronitzar la disponibilitat. Un cop establerta la connexió, podràs activar per separat la sincronització bidireccional de reunions.",
   "calendar.coex.oauth.reconnect": "Torna a connectar amb Google",
   "calendar.coex.oauth.redirect": "URI de redirecció autoritzat per a Google Cloud",
   "calendar.coex.oauth.renewed": "Renovació automàtica el {time}",
-  "calendar.coex.orgWriteOffHint": "L’escriptura externa està desactivada a l’organització. Els esdeveniments es quedaran a Open Workspace fins que un administrador l’activi.",
+  "calendar.coex.orgWriteOffHint":
+    "L’escriptura externa està desactivada a l’organització. Els esdeveniments es quedaran a Open Workspace fins que un administrador l’activi.",
   "calendar.coex.password": "Contrasenya d’aplicació",
-  "calendar.coex.pendingMeetings": "{count, plural, one {Encara hi ha # reunió pendent} other {Encara hi ha # reunions pendents}}. Consulta les notificacions per veure’n els detalls.",
-  "calendar.coex.privacyNote": "Per defecte, només es desen les franges ocupades. Activa per separat la sincronització bidireccional de reunions per desar els detalls dels esdeveniments al calendari privat de l’espai de treball.",
-  "calendar.coex.privateMeetings": "Sincronitza en tots dos sentits els detalls de les reunions, els convidats i les respostes amb un calendari privat de l’espai de treball",
+  "calendar.coex.pendingMeetings":
+    "{count, plural, one {Encara hi ha # reunió pendent} other {Encara hi ha # reunions pendents}}. Consulta les notificacions per veure’n els detalls.",
+  "calendar.coex.privacyNote":
+    "Per defecte, només es desen les franges ocupades. Activa per separat la sincronització bidireccional de reunions per desar els detalls dels esdeveniments al calendari privat de l’espai de treball.",
+  "calendar.coex.privateMeetings":
+    "Sincronitza en tots dos sentits els detalls de les reunions, els convidats i les respostes amb un calendari privat de l’espai de treball",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
   "calendar.coex.provider.microsoft": "Microsoft 365",
@@ -251,16 +277,19 @@ export default {
   "calendar.coex.reconnectButton": "Torna a connectar el calendari",
   "calendar.coex.refreshCalendar": "Actualitza les reunions i la disponibilitat",
   "calendar.coex.reviewTimes": "Els horaris han canviat. Revisa els horaris actuals abans de triar.",
-  "calendar.coex.savedLocally": "S’ha desat l’esdeveniment a Open Calendar. No s’ha pogut crear una còpia al calendari extern.",
+  "calendar.coex.savedLocally":
+    "S’ha desat l’esdeveniment a Open Calendar. No s’ha pogut crear una còpia al calendari extern.",
   "calendar.coex.status.connected": "Connectat",
   "calendar.coex.status.disabled": "Desactivat",
   "calendar.coex.status.reconnect_required": "Cal tornar a connectar",
   "calendar.coex.supported": "Compatible",
-  "calendar.coex.syncedToast": "{count, plural, one {S’ha sincronitzat # franja ocupada} other {S’han sincronitzat # franges ocupades}} del calendari extern",
+  "calendar.coex.syncedToast":
+    "{count, plural, one {S’ha sincronitzat # franja ocupada} other {S’han sincronitzat # franges ocupades}} del calendari extern",
   "calendar.coex.syncNamed": "Sincronitza les franges ocupades de {label}",
   "calendar.coex.syncNow": "Sincronitza les franges ocupades",
   "calendar.coex.syncUpdated": "S’ha actualitzat la configuració de sincronització de reunions",
-  "calendar.coex.timePending": "S’ha desat la teva tria. El Calendari tornarà a provar la sincronització automàticament.",
+  "calendar.coex.timePending":
+    "S’ha desat la teva tria. El Calendari tornarà a provar la sincronització automàticament.",
   "calendar.coex.timeSaved": "S’ha desat l’hora per a aquesta repetició",
   "calendar.coex.title": "Calendaris externs",
   "calendar.coex.toggleUserWriteFor": "Activa o desactiva l’escriptura al calendari extern {label}",
@@ -312,7 +341,8 @@ export default {
   "calendar.find.loading": "S’està cercant als calendaris…",
   "calendar.find.more": "Mostra més esdeveniments",
   "calendar.find.options": "Opcions de cerca",
-  "calendar.find.range": "Tria un interval de fins a onze anys. La data de finalització ha de ser igual o posterior a la d’inici.",
+  "calendar.find.range":
+    "Tria un interval de fins a onze anys. La data de finalització ha de ser igual o posterior a la d’inici.",
   "calendar.find.results": "{count, plural, one {S’ha trobat # esdeveniment} other {S’han trobat # esdeveniments}}",
   "calendar.find.switch": "Calendari i Tasques",
   "calendar.find.to": "Fins a",
@@ -377,7 +407,8 @@ export default {
   "calendar.lanes.locate": "Mostra la següent persona amb un conflicte",
   "calendar.lanes.me": "Jo · ",
   "calendar.lanes.more": "Més participants",
-  "calendar.lanes.move": "Arrossega per triar l’hora. Fes servir les fletxes amunt i avall per moure la franja i prem Maj per canviar l’hora de fi.",
+  "calendar.lanes.move":
+    "Arrossega per triar l’hora. Fes servir les fletxes amunt i avall per moure la franja i prem Maj per canviar l’hora de fi.",
   "calendar.lanes.prior": "Participants anteriors",
   "calendar.lanes.reset": "Fes servir {count} min",
   "calendar.lanes.retry": "Torna a comprovar la disponibilitat",
@@ -397,17 +428,21 @@ export default {
   "calendar.mail.category.hotel": "Hotel",
   "calendar.mail.category.invite": "Invitació",
   "calendar.mail.category.reservation": "Reserva",
-  "calendar.mail.description": "Afegeix automàticament vols, estades en hotels, reserves i invitacions dels correus que pots llegir.",
+  "calendar.mail.description":
+    "Afegeix automàticament vols, estades en hotels, reserves i invitacions dels correus que pots llegir.",
   "calendar.mail.enableToggle": "Afegeix automàticament esdeveniments del Correu",
-  "calendar.mail.importedTotal": "{count, plural, one {# esdeveniment importat} other {# esdeveniments importats}} del Correu fins ara",
+  "calendar.mail.importedTotal":
+    "{count, plural, one {# esdeveniment importat} other {# esdeveniments importats}} del Correu fins ara",
   "calendar.mail.locked": "L’administrador de la teva organització ha blocat aquesta opció.",
   "calendar.mail.openInMail": "Obre el Correu",
   "calendar.mail.orgDisabled": "L’administrador de la teva organització ha desactivat aquesta opció.",
   "calendar.mail.provenance": "Afegit des del Correu: {subject}",
   "calendar.mail.scanning": "S’està analitzant el Correu…",
   "calendar.mail.scanNow": "Analitza el Correu ara",
-  "calendar.mail.scanSummary": "Missatges analitzats: {scanned}. Esdeveniments afegits: {created}. Ja al calendari: {skipped}.",
-  "calendar.mail.syncedToast": "{count, plural, one {S’ha afegit # esdeveniment} other {S’han afegit # esdeveniments}} del Correu",
+  "calendar.mail.scanSummary":
+    "Missatges analitzats: {scanned}. Esdeveniments afegits: {created}. Ja al calendari: {skipped}.",
+  "calendar.mail.syncedToast":
+    "{count, plural, one {S’ha afegit # esdeveniment} other {S’han afegit # esdeveniments}} del Correu",
   "calendar.mail.title": "Esdeveniments del Correu",
   "calendar.mainMenu": "Menú principal",
   "calendar.meet.add": "Afegeix una videoconferència d’Open Meet",
@@ -479,9 +514,11 @@ export default {
   "calendar.project.reopened": "Reobert per {name}",
   "calendar.project.send": "Desa i convida ({count})",
   "calendar.project.unpin": "Torna a la pista d’esdeveniments",
-  "calendar.range.duration": "{hours, plural, one {# hora} other {# hores}} i {minutes, plural, one {# minut} other {# minuts}}",
+  "calendar.range.duration":
+    "{hours, plural, one {# hora} other {# hores}} i {minutes, plural, one {# minut} other {# minuts}}",
   "calendar.reminder.custom": "Hora personalitzada",
-  "calendar.reminder.lead": "{minutes, select, 0 {A l’inici} 60 {1 hora abans} 1440 {1 dia abans} 10080 {1 setmana abans} other {{minutes, plural, one {# minut abans} other {# minuts abans}}}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {A l’inici} 60 {1 hora abans} 1440 {1 dia abans} 10080 {1 setmana abans} other {{minutes, plural, one {# minut abans} other {# minuts abans}}}}",
   "calendar.reminder.minutes": "Minuts abans de cada repetició",
   "calendar.reminder.off": "Sense recordatori",
   "calendar.reminder.save": "Desa el meu recordatori",
@@ -498,7 +535,8 @@ export default {
   "calendar.repeat.yearly": "Cada any",
   "calendar.repeatInterval": "Repeteix cada",
   "calendar.repeats": "Es repeteix",
-  "calendar.repeatUnit": "{count, plural, one {{unit, select, DAILY {dia} WEEKLY {setmana} MONTHLY {mes} YEARLY {any} HOURLY {hora} other {minut}}} other {{unit, select, DAILY {dies} WEEKLY {setmanes} MONTHLY {mesos} YEARLY {anys} HOURLY {hores} other {minuts}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, one {{unit, select, DAILY {dia} WEEKLY {setmana} MONTHLY {mes} YEARLY {any} HOURLY {hora} other {minut}}} other {{unit, select, DAILY {dies} WEEKLY {setmanes} MONTHLY {mesos} YEARLY {anys} HOURLY {hores} other {minuts}}}}",
   "calendar.resource.addPrompt": "Afegeix una sala o un equip",
   "calendar.resource.busyTag": "Ocupat",
   "calendar.resource.capacity": "Places: {count}",
@@ -553,7 +591,8 @@ export default {
   "calendar.schedule.days": "{count, plural, one {# dia} other {# dies}}",
   "calendar.schedule.dayUnit": "dies",
   "calendar.schedule.description": "Descripció",
-  "calendar.schedule.descriptionHint": "Afegeix una nota que expliqui el servei. Es mostrarà a la pàgina de reserves i als correus de confirmació.",
+  "calendar.schedule.descriptionHint":
+    "Afegeix una nota que expliqui el servei. Es mostrarà a la pàgina de reserves i als correus de confirmació.",
   "calendar.schedule.discard": "Descarta",
   "calendar.schedule.discardQuestion": "Vols descartar els canvis sense desar?",
   "calendar.schedule.draft": "Esborrany",
@@ -574,7 +613,8 @@ export default {
   "calendar.schedule.hourUnit": "hores",
   "calendar.schedule.identity": "Nom de la pàgina de reserves",
   "calendar.schedule.invalid": "Comprova que cada franja acabi després de començar i que no hi hagi solapaments.",
-  "calendar.schedule.invalidReminder": "Tria un nombre enter per avisar amb una antelació d’entre zero i quatre setmanes.",
+  "calendar.schedule.invalidReminder":
+    "Tria un nombre enter per avisar amb una antelació d’entre zero i quatre setmanes.",
   "calendar.schedule.invite": "Afegeix una invitació (comparteix la meva adreça electrònica)",
   "calendar.schedule.italic": "Cursiva",
   "calendar.schedule.itemType": "Tipus de pregunta",
@@ -585,7 +625,8 @@ export default {
   "calendar.schedule.link": "Insereix un enllaç",
   "calendar.schedule.linkText": "Text que es mostrarà",
   "calendar.schedule.loading": "S’estan carregant les pàgines de reserves…",
-  "calendar.schedule.longDescription": "Escurça la descripció o simplifica el format. El límit és de 8.000 caràcters, incloses les adreces dels enllaços.",
+  "calendar.schedule.longDescription":
+    "Escurça la descripció o simplifica el format. El límit és de 8.000 caràcters, incloses les adreces dels enllaços.",
   "calendar.schedule.mail": "Correu de confirmació",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "Tria com us reunireu.",
@@ -601,7 +642,8 @@ export default {
   "calendar.schedule.pages": "Pàgines de reserves",
   "calendar.schedule.phone": "Número de telèfon",
   "calendar.schedule.preview": "Previsualització setmanal",
-  "calendar.schedule.previewHint": "Es mostren l’horari setmanal i les hores ocupades. Els límits de reserva s’apliquen a la pàgina pública.",
+  "calendar.schedule.previewHint":
+    "Es mostren l’horari setmanal i les hores ocupades. Els límits de reserva s’apliquen a la pàgina pública.",
   "calendar.schedule.publish": "Publica la pàgina de reserves",
   "calendar.schedule.published": "Publicat",
   "calendar.schedule.question": "Pregunta",
@@ -629,7 +671,8 @@ export default {
   "calendar.schedule.weeks": "{count, plural, one {# setmana} other {# setmanes}}",
   "calendar.schedule.weekUnit": "setmanes",
   "calendar.schedule.withdraw": "Retira la pàgina",
-  "calendar.schedule.withdrawNote": "En retirar la pàgina, l’enllaç públic deixarà de funcionar. Es conservaran les reserves existents.",
+  "calendar.schedule.withdrawNote":
+    "En retirar la pàgina, l’enllaç públic deixarà de funcionar. Es conservaran les reserves existents.",
   "calendar.scheduleEmpty": "No hi ha esdeveniments pròxims en aquest interval.",
   "calendar.scope.all": "Tots els esdeveniments",
   "calendar.scope.following": "Aquest esdeveniment i els següents",
@@ -746,7 +789,8 @@ export default {
   "calendar.tasks.off": "Les tasques no estan disponibles en aquest servidor o a la teva organització.",
   "calendar.tasks.openDetails": "Detalls i programació",
   "calendar.tasks.openNamedSource": "Obre l’origen ({name})",
-  "calendar.tasks.openStepsQuestion": "{count, plural, one {Aquesta tasca té # subtasca pendent. També la vols completar?} other {Aquesta tasca té # subtasques pendents. També les vols completar?}}",
+  "calendar.tasks.openStepsQuestion":
+    "{count, plural, one {Aquesta tasca té # subtasca pendent. També la vols completar?} other {Aquesta tasca té # subtasques pendents. També les vols completar?}}",
   "calendar.tasks.overdueOn": "Endarrerida, data límit: {when}",
   "calendar.tasks.pendingCount": "{count, plural, one {# tasca per confirmar} other {# tasques per confirmar}}",
   "calendar.tasks.planned": "Planificació",
@@ -764,7 +808,8 @@ export default {
   "calendar.tasks.rule.organizedMeeting": "Confirma les accions amb data límit de les reunions que he organitzat",
   "calendar.tasks.rule.weeklyPlan": "Planifica dins del meu horari laboral les tasques que vencen aquesta setmana",
   "calendar.tasks.ruleAccept": "Accepta el suggeriment",
-  "calendar.tasks.ruleBy.organizedMeeting": "{agent} ha confirmat aquesta acció amb data límit segons la regla de l’organitzador de la reunió.",
+  "calendar.tasks.ruleBy.organizedMeeting":
+    "{agent} ha confirmat aquesta acció amb data límit segons la regla de l’organitzador de la reunió.",
   "calendar.tasks.ruleBy.weeklyPlan": "{agent} ha programat aquest bloc dins del teu horari laboral.",
   "calendar.tasks.ruleConfirm": "Confirma aquesta acció amb data límit d’una reunió que vas organitzar",
   "calendar.tasks.ruleFailed": "No s’ha pogut carregar el suggeriment.",
@@ -909,5 +954,5 @@ export default {
   "calendar.workloc.thisDay": "Només aquest dia",
   "calendar.workloc.title": "Lloc de treball",
   "calendar.workloc.weekdays": "Repeteix els",
-  "calendar.workloc.weeklyRepeat": "Horari setmanal"
+  "calendar.workloc.weeklyRepeat": "Horari setmanal",
 };

@@ -1,7 +1,7 @@
+import type { ClusterView } from "@open-workspace/core/cluster";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { openAdminPage } from "./support/admin";
 import { preferences, resetPreferences } from "./support/localization";
-import type { ClusterView } from "@open-workspace/core/cluster";
 import { SERVER } from "./support/workspace";
 
 /*
@@ -12,21 +12,30 @@ import { SERVER } from "./support/workspace";
  */
 
 const api = (id: string) => `${SERVER}/workspace-api/capabilities/${id}`;
-async function call<T = Record<string, unknown>>(request: APIRequestContext, id: string, input: object = {}): Promise<T> {
+async function call<T = Record<string, unknown>>(
+  request: APIRequestContext,
+  id: string,
+  input: object = {},
+): Promise<T> {
   const answer = await request.post(api(id), { data: input });
   expect(answer.ok(), `${id}: ${await answer.text()}`).toBeTruthy();
-  return await answer.json() as T;
+  return (await answer.json()) as T;
 }
 /** No usable token is left behind for the next case. */
 async function clean({ request }: { request: APIRequestContext }) {
-  for (const token of await call<{ id: string; state: string }[]>(request, "workspace.cluster.token.list", { limit: 200 })) {
+  for (const token of await call<{ id: string; state: string }[]>(request, "workspace.cluster.token.list", {
+    limit: 200,
+  })) {
     if (token.state === "usable") await call(request, "workspace.cluster.token.revoke", { id: token.id });
   }
 }
 test.beforeEach(clean);
 test.afterEach(clean);
 
-test("an administrator sees the cluster, makes a token for a media machine that is shown once, and revokes it", async ({ page, request }) => {
+test("an administrator sees the cluster, makes a token for a media machine that is shown once, and revokes it", async ({
+  page,
+  request,
+}) => {
   const cluster = await call<ClusterView>(request, "workspace.cluster.get");
   const shared = cluster.stores.shared;
   if (shared) expect([cluster.stores.database, cluster.stores.objects]).toEqual(["postgres", "s3"]);
@@ -35,9 +44,15 @@ test("an administrator sees the cluster, makes a token for a media machine that 
   await expect(page.getByRole("heading", { name: "Cluster", exact: true, level: 1 })).toBeVisible();
 
   const about = page.getByRole("table", { name: "This cluster" });
-  await expect(about.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Cluster ID", exact: true }) })).toContainText(cluster.id);
-  await expect(about.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Version", exact: true }) })).toContainText(cluster.version);
-  await expect(about.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Authority fingerprint", exact: true }) })).toContainText(cluster.fingerprint);
+  await expect(
+    about.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Cluster ID", exact: true }) }),
+  ).toContainText(cluster.id);
+  await expect(
+    about.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Version", exact: true }) }),
+  ).toContainText(cluster.version);
+  await expect(
+    about.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Authority fingerprint", exact: true }) }),
+  ).toContainText(cluster.fingerprint);
   const stores = about.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Database and storage" }) });
   await expect(stores).toContainText(`${cluster.stores.database}, ${cluster.stores.objects}`);
   await expect(stores).toContainText(shared ? "Shared by every machine" : "One machine only");
@@ -47,8 +62,11 @@ test("an administrator sees the cluster, makes a token for a media machine that 
   await page.getByRole("button", { name: "Make a join token" }).click();
   const dialog = page.getByRole("dialog", { name: "Make a join token" });
   const storeRoles = ["api", "collab", "worker", "search", "live", "exchange"];
-  for (const role of storeRoles) await expect(dialog.getByRole("checkbox", { name: role, exact: true })).toBeEnabled({ enabled: shared });
-  await expect(dialog.getByText("Requires shared PostgreSQL, object storage and Redis")).toHaveCount(shared ? 0 : storeRoles.length);
+  for (const role of storeRoles)
+    await expect(dialog.getByRole("checkbox", { name: role, exact: true })).toBeEnabled({ enabled: shared });
+  await expect(dialog.getByText("Requires shared PostgreSQL, object storage and Redis")).toHaveCount(
+    shared ? 0 : storeRoles.length,
+  );
   await expect(dialog.getByRole("button", { name: "Make token" })).toBeDisabled();
   const exchange = dialog.getByRole("checkbox", { name: "exchange", exact: true });
   await expect(dialog).toContainText("Office import and export only");
@@ -64,7 +82,9 @@ test("an administrator sees the cluster, makes a token for a media machine that 
   await dialog.getByRole("button", { name: "Make token" }).click();
   const command = dialog.getByRole("textbox", { name: "Command to join" });
   await expect(command).toHaveAttribute("dir", "ltr");
-  await expect(command).toHaveValue(new RegExp(`^ows join \\S+ --token owj_${cluster.id}\\.[A-Za-z0-9_-]+\\.${cluster.fingerprint} --roles media$`));
+  await expect(command).toHaveValue(
+    new RegExp(`^ows join \\S+ --token owj_${cluster.id}\\.[A-Za-z0-9_-]+\\.${cluster.fingerprint} --roles media$`),
+  );
   await dialog.getByRole("button", { name: "Done" }).click();
   await expect(dialog).toBeHidden();
 
@@ -90,15 +110,20 @@ test("the cluster page fits a phone", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
-test("cluster counts follow the chosen digits while identifiers and roles remain copyable", async ({ page, request }) => {
+test("cluster counts follow the chosen digits while identifiers and roles remain copyable", async ({
+  page,
+  request,
+}) => {
   const cluster = await call<ClusterView>(request, "workspace.cluster.get");
   const { preferences: current } = await preferences(request);
   try {
     const saved = await request.post(SERVER + "/workspace-api/capabilities/localization.preferences.update", {
-      data: { changes: {
-        uiLocale: { value: "ar-SA", expectedVersion: current.uiLocale.version },
-        formatLocale: { value: "en-US-u-nu-arab", expectedVersion: current.formatLocale.version },
-      } },
+      data: {
+        changes: {
+          uiLocale: { value: "ar-SA", expectedVersion: current.uiLocale.version },
+          formatLocale: { value: "en-US-u-nu-arab", expectedVersion: current.formatLocale.version },
+        },
+      },
     });
     expect(saved.ok()).toBeTruthy();
     await page.goto("/#/admin/p/console.cluster");

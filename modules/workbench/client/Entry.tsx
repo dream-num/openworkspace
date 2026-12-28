@@ -10,10 +10,12 @@ import { groupsWaiting, pendingAccess } from "./responsibilities";
 export function ManagementEntry({ waiting }: { waiting: boolean }) {
   const t = useT();
   const label = t("workbench.manage.title");
-  return <Button href="#/workbench?view=management" icon={Users} className="wb-entry" title={label}>
-    <span>{label}</span>
-    {waiting && <span className="wb-duty-indicator" role="img" aria-label={t("workbench.manage.pending")}/>}
-  </Button>;
+  return (
+    <Button href="#/workbench?view=management" icon={Users} className="wb-entry" title={label}>
+      <span>{label}</span>
+      {waiting && <span className="wb-duty-indicator" role="img" aria-label={t("workbench.manage.pending")} />}
+    </Button>
+  );
 }
 
 /** Whether someone waits for this person's decision, for the mark on the management entry. A source that does not answer adds none. */
@@ -22,11 +24,20 @@ export function useWaitingForMe(requests: boolean, groups: boolean) {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const found = (answer: boolean) => { if (answer && !signal.aborted) setWaiting(true); };
+    const found = (answer: boolean) => {
+      if (answer && !signal.aborted) setWaiting(true);
+    };
     setWaiting(false);
-    if (requests) void pendingAccess(signal).then(({ pending }) => found(pending.length > 0), () => {});
-    if (groups) void callCapability<GroupDetail[]>("organization.group.browse", { filter: "my_groups" }, { signal })
-      .then(mine => found(groupsWaiting(mine)), () => {});
+    if (requests)
+      void pendingAccess(signal).then(
+        ({ pending }) => found(pending.length > 0),
+        () => {},
+      );
+    if (groups)
+      void callCapability<GroupDetail[]>("organization.group.browse", { filter: "my_groups" }, { signal }).then(
+        (mine) => found(groupsWaiting(mine)),
+        () => {},
+      );
     return () => controller.abort();
   }, [requests, groups]);
   return waiting;

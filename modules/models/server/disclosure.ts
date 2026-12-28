@@ -39,9 +39,9 @@ import { recordedFirst, type AuditRecord, type AuditRepository } from "@open-wor
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
+import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { RegionPolicyService } from "@open-workspace/server-core/region";
 import type { BlobStores } from "@open-workspace/server-core/storage";
-import { privilegeRefusal } from "@open-workspace/server-core/refusals";
 import type { AiDisclosureRepository } from "./disclosure-repository.ts";
 
 /*
@@ -59,7 +59,10 @@ import type { AiDisclosureRepository } from "./disclosure-repository.ts";
 const MAX_INSPECT_BYTES = MAX_AI_INSPECT_BYTES;
 const MAX_INSPECT_BASE64 = Math.ceil((MAX_INSPECT_BYTES * 4) / 3) + 64;
 
-async function readStreamBounded(stream: AsyncIterable<Uint8Array | Buffer>, maxBytes: number): Promise<Uint8Array | undefined> {
+async function readStreamBounded(
+  stream: AsyncIterable<Uint8Array | Buffer>,
+  maxBytes: number,
+): Promise<Uint8Array | undefined> {
   const chunks: Buffer[] = [];
   let total = 0;
   for await (const chunk of stream) {
@@ -82,9 +85,17 @@ const styleConfigSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    style: { type: "string", enum: [...aiExplicitStyles], description: "Explicit visual or spoken style for this content kind." },
+    style: {
+      type: "string",
+      enum: [...aiExplicitStyles],
+      description: "Explicit visual or spoken style for this content kind.",
+    },
     label: { type: "string", maxLength: 64, description: "Optional custom explicit disclosure label text." },
-    placement: { type: "string", enum: [...aiExplicitPlacements], description: "Placement for visible labels or banners." },
+    placement: {
+      type: "string",
+      enum: [...aiExplicitPlacements],
+      description: "Placement for visible labels or banners.",
+    },
   },
 };
 
@@ -102,19 +113,49 @@ const stylesMapSchema: JsonSchema = {
 
 const effectivePolicySchema: JsonSchema = {
   type: "object",
-  required: ["workspace", "explicitEnabled", "implicitEnabled", "interactionEnabled", "styles", "jurisdiction", "locks", "updatedAt"],
+  required: [
+    "workspace",
+    "explicitEnabled",
+    "implicitEnabled",
+    "interactionEnabled",
+    "styles",
+    "jurisdiction",
+    "locks",
+    "updatedAt",
+  ],
   properties: {
     workspace: { type: "string", description: "Workspace identifier." },
     explicitEnabled: { type: "boolean", description: "Whether explicit visible or spoken AI labels are active." },
-    implicitEnabled: { type: "boolean", description: "Whether C2PA and China GB 45438-2025 implicit metadata is embedded." },
-    interactionEnabled: { type: "boolean", description: "Whether AI interaction disclosures are shown in chat, mail, meetings, and external chat platforms." },
+    implicitEnabled: {
+      type: "boolean",
+      description: "Whether C2PA and China GB 45438-2025 implicit metadata is embedded.",
+    },
+    interactionEnabled: {
+      type: "boolean",
+      description: "Whether AI interaction disclosures are shown in chat, mail, meetings, and external chat platforms.",
+    },
     styles: stylesMapSchema,
-    serviceProviderCode: { type: "string", description: "Optional organization service provider identifier for GB 45438-2025 ContentProducer and C2PA issuer." },
+    serviceProviderCode: {
+      type: "string",
+      description:
+        "Optional organization service provider identifier for GB 45438-2025 ContentProducer and C2PA issuer.",
+    },
     updatedAt: { type: "integer", description: "Unix millisecond timestamp of last update (0 when default)." },
     updatedBy: { type: "string", description: "Administrator who last changed the policy." },
     jurisdiction: {
       type: "object",
-      required: ["regime", "regionId", "label", "citation", "explicitMandatory", "implicitMandatory", "interactionMandatory", "publishedTextAndMediaExplicitMandatory", "serviceProviderCodeRequired", "mandatoryStandards"],
+      required: [
+        "regime",
+        "regionId",
+        "label",
+        "citation",
+        "explicitMandatory",
+        "implicitMandatory",
+        "interactionMandatory",
+        "publishedTextAndMediaExplicitMandatory",
+        "serviceProviderCodeRequired",
+        "mandatoryStandards",
+      ],
       properties: {
         regime: { type: "string", enum: [...aiDisclosureRegimes] },
         regionId: { type: "string" },
@@ -132,7 +173,13 @@ const effectivePolicySchema: JsonSchema = {
     },
     locks: {
       type: "object",
-      required: ["explicitLocked", "implicitLocked", "interactionLocked", "publishedExplicitLocked", "serviceProviderCodeRequired"],
+      required: [
+        "explicitLocked",
+        "implicitLocked",
+        "interactionLocked",
+        "publishedExplicitLocked",
+        "serviceProviderCodeRequired",
+      ],
       properties: {
         explicitLocked: { type: "boolean" },
         implicitLocked: { type: "boolean" },
@@ -151,7 +198,19 @@ const effectivePolicySchema: JsonSchema = {
 
 const disclosureRecordSchema: JsonSchema = {
   type: "object",
-  required: ["id", "workspace", "resourceType", "resourceId", "contentKind", "modelUse", "standards", "humanEdited", "sourceOrigin", "createdAt", "updatedAt"],
+  required: [
+    "id",
+    "workspace",
+    "resourceType",
+    "resourceId",
+    "contentKind",
+    "modelUse",
+    "standards",
+    "humanEdited",
+    "sourceOrigin",
+    "createdAt",
+    "updatedAt",
+  ],
   properties: {
     id: { type: "string" },
     workspace: { type: "string" },
@@ -229,10 +288,7 @@ export interface AiDisclosureService {
     contentKind: "media" | "audio";
     locale?: string;
   }): Promise<{ bytes: Uint8Array; mediaType: string }>;
-  onModelTextGenerated(input: {
-    workspace: string;
-    useId: string;
-  }): Promise<void>;
+  onModelTextGenerated(input: { workspace: string; useId: string }): Promise<void>;
 }
 
 const leftOutAdmin = administrationLeftOut;
@@ -259,28 +315,29 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       const info = await region.regionInfo(workspace).catch(() => undefined);
       if (info?.id) return { id: info.id, ...(info.place ? { place: info.place } : {}) };
     }
-    const id = await region?.regionOf(workspace).catch(() => undefined) ?? region?.homeRegion?.() ?? "local-primary";
+    const id = (await region?.regionOf(workspace).catch(() => undefined)) ?? region?.homeRegion?.() ?? "local-primary";
     return { id };
   }
 
   async function effectivePolicy(workspace: string): Promise<EffectiveAiDisclosurePolicy> {
-    const [stored, reg] = await Promise.all([
-      repository.getPolicy(workspace),
-      resolveRegion(workspace),
-    ]);
+    const [stored, reg] = await Promise.all([repository.getPolicy(workspace), resolveRegion(workspace)]);
     return effectiveDisclosurePolicy(stored ?? defaultDisclosurePolicy(workspace), reg.id, reg.place);
   }
 
   async function userPreferences(workspace: string, userId: string): Promise<AiDisclosureUserPreferences> {
-    return (await repository.getUserPreferences(workspace, userId)) ?? {
-      workspace,
-      userId,
-      hideBadgesOwnView: false,
-      updatedAt: 0,
-    };
+    return (
+      (await repository.getUserPreferences(workspace, userId)) ?? {
+        workspace,
+        userId,
+        hideBadgesOwnView: false,
+        updatedAt: 0,
+      }
+    );
   }
 
-  async function recordDisclosure(input: Parameters<AiDisclosurePort["recordDisclosure"]>[0]): Promise<AiDisclosureRecord> {
+  async function recordDisclosure(
+    input: Parameters<AiDisclosurePort["recordDisclosure"]>[0],
+  ): Promise<AiDisclosureRecord> {
     const at = now();
     const policy = await effectivePolicy(input.workspace);
     const record: AiDisclosureRecord = {
@@ -290,7 +347,11 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       resourceId: input.resourceId,
       contentKind: input.contentKind,
       modelUse: input.modelUse,
-      standards: input.standards?.length ? [...new Set(input.standards)] : (policy.implicitEnabled ? ["c2pa", "gb45438"] : []),
+      standards: input.standards?.length
+        ? [...new Set(input.standards)]
+        : policy.implicitEnabled
+          ? ["c2pa", "gb45438"]
+          : [],
       humanEdited: Boolean(input.humanEdited),
       sourceOrigin: input.sourceOrigin ?? "generated",
       ...(input.explicitLabel ? { explicitLabel: input.explicitLabel } : {}),
@@ -307,29 +368,34 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
     const policy = await effectivePolicy(input.workspace);
     const kindStyle = policy.styles[input.contentKind];
     const explicitLabel = kindStyle?.label?.trim() || defaultExplicitLabel(input.locale);
-    const shouldStampVisible = input.forceVisibleLabel !== undefined
-      ? input.forceVisibleLabel
-      : (policy.explicitEnabled && (input.contentKind === "media" || input.contentKind === "published"));
+    const shouldStampVisible =
+      input.forceVisibleLabel !== undefined
+        ? input.forceVisibleLabel
+        : policy.explicitEnabled && (input.contentKind === "media" || input.contentKind === "published");
     const shouldEmbedImplicit = policy.implicitEnabled;
 
     let bytes = input.bytes;
     let standards: AiProvenanceStandard[] = [];
     if (shouldEmbedImplicit || shouldStampVisible) {
-      bytes = embedAiProvenance(input.bytes, {
-        modelUse: input.modelUse,
-        generatedAt: new Date(now()).toISOString(),
-        humanEdited: Boolean(input.humanEdited),
-        contentKind: input.contentKind,
-        mediaType: input.mediaType,
-        serviceProviderCode: policy.serviceProviderCode,
-      }, {
-        mediaType: input.mediaType,
-        filename: input.filename,
-        implicitMetadata: shouldEmbedImplicit,
-        stampVisibleLabel: shouldStampVisible,
-        explicitLabel,
-        explicitPlacement: kindStyle?.placement,
-      });
+      bytes = embedAiProvenance(
+        input.bytes,
+        {
+          modelUse: input.modelUse,
+          generatedAt: new Date(now()).toISOString(),
+          humanEdited: Boolean(input.humanEdited),
+          contentKind: input.contentKind,
+          mediaType: input.mediaType,
+          serviceProviderCode: policy.serviceProviderCode,
+        },
+        {
+          mediaType: input.mediaType,
+          filename: input.filename,
+          implicitMetadata: shouldEmbedImplicit,
+          stampVisibleLabel: shouldStampVisible,
+          explicitLabel,
+          explicitPlacement: kindStyle?.placement,
+        },
+      );
       if (bytes !== input.bytes && shouldEmbedImplicit) {
         const verified = inspectAiProvenance(bytes, input.mediaType, input.filename);
         standards = [...verified.standards];
@@ -417,11 +483,15 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       });
     }
     for (const mark of marks) {
-      await repository.putTextMark(workspace, {
-        ...mark,
-        id: randomUUID(),
-        fileId: toResourceId,
-      }, { createdAt: at, updatedAt: at });
+      await repository.putTextMark(
+        workspace,
+        {
+          ...mark,
+          id: randomUUID(),
+          fileId: toResourceId,
+        },
+        { createdAt: at, updatedAt: at },
+      );
     }
   }
 
@@ -464,7 +534,13 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
 
   async function markTextEdited(workspace: string, fileId: string, blockKey?: string) {
     const at = now();
-    const updated = await repository.markTextMarksHumanEdited(workspace, fileId, blockKey, new Date(at).toISOString(), at);
+    const updated = await repository.markTextMarksHumanEdited(
+      workspace,
+      fileId,
+      blockKey,
+      new Date(at).toISOString(),
+      at,
+    );
     await repository.markRecordsHumanEdited(workspace, "drive.file", fileId, at);
     return updated;
   }
@@ -473,7 +549,11 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
     return repository.listTextMarks(workspace, fileId);
   }
 
-  async function summariesFor(workspace: string, resourceType: string, resourceIds: readonly string[]): Promise<Map<string, FileAiDisclosureSummary>> {
+  async function summariesFor(
+    workspace: string,
+    resourceType: string,
+    resourceIds: readonly string[],
+  ): Promise<Map<string, FileAiDisclosureSummary>> {
     const out = new Map<string, FileAiDisclosureSummary>();
     if (!resourceIds.length) return out;
     const rows = await repository.listRecordsForResources(workspace, resourceType, resourceIds);
@@ -517,7 +597,10 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
 
   /* ---- Capabilities (HTTP + MCP + CLI) ---- */
 
-  const policyGet: Capability<Record<string, never>, EffectiveAiDisclosurePolicy & { allowedStylesByKind: typeof ALLOWED_STYLES_BY_KIND }> = {
+  const policyGet: Capability<
+    Record<string, never>,
+    EffectiveAiDisclosurePolicy & { allowedStylesByKind: typeof ALLOWED_STYLES_BY_KIND }
+  > = {
     definition: {
       id: "models.disclosure.policy.get",
       version: 1,
@@ -532,7 +615,8 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       channels: ["http", "cli"],
       leftOut: leftOutAdmin,
       acts: [{ act: "read", resource: AI_DISCLOSURE_RESOURCE }],
-      description: "Reads the organization's effective AI-generated content disclosure policy, including the policy for its G9 region (China GB 45438-2025, EU AI Act Article 50, Japan, North America, or default), mandatory locks, explicit label styles per content kind, and service provider code.",
+      description:
+        "Reads the organization's effective AI-generated content disclosure policy, including the policy for its G9 region (China GB 45438-2025, EU AI Act Article 50, Japan, North America, or default), mandatory locks, explicit label styles per content kind, and service provider code.",
       input: { type: "object", additionalProperties: false, properties: {} },
       output: effectivePolicySchema,
     } satisfies CapabilityDefinition,
@@ -551,7 +635,10 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
     serviceProviderCode?: string | null;
   }
 
-  const policySet: Capability<PolicySetInput, EffectiveAiDisclosurePolicy & { allowedStylesByKind: typeof ALLOWED_STYLES_BY_KIND }> = {
+  const policySet: Capability<
+    PolicySetInput,
+    EffectiveAiDisclosurePolicy & { allowedStylesByKind: typeof ALLOWED_STYLES_BY_KIND }
+  > = {
     definition: {
       id: "models.disclosure.policy.set",
       version: 1,
@@ -566,16 +653,33 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       channels: ["http", "cli"],
       leftOut: leftOutAdmin,
       acts: [{ act: "set_policy", resource: AI_DISCLOSURE_RESOURCE }],
-      description: "Updates the organization's AI-generated content disclosure policy, label styles, placement, and service provider code. The CN policy locks explicit, implicit and interaction disclosures. The EU/EEA policy locks interaction disclosures, implicit C2PA metadata and explicit labels on published content. Other regional policies allow customization.",
+      description:
+        "Updates the organization's AI-generated content disclosure policy, label styles, placement, and service provider code. The CN policy locks explicit, implicit and interaction disclosures. The EU/EEA policy locks interaction disclosures, implicit C2PA metadata and explicit labels on published content. Other regional policies allow customization.",
       input: {
         type: "object",
         additionalProperties: false,
         properties: {
-          explicitEnabled: { type: "boolean", description: "Whether explicit visible or spoken labels are enabled (locked ON in CN and for published media/text in EU)." },
-          implicitEnabled: { type: "boolean", description: "Whether C2PA and GB 45438-2025 implicit metadata is embedded (locked ON in CN and EU)." },
-          interactionEnabled: { type: "boolean", description: "Whether AI interaction disclosures are shown in Chat, Mail, Meet, and chat platforms (locked ON in CN and EU)." },
+          explicitEnabled: {
+            type: "boolean",
+            description:
+              "Whether explicit visible or spoken labels are enabled (locked ON in CN and for published media/text in EU).",
+          },
+          implicitEnabled: {
+            type: "boolean",
+            description: "Whether C2PA and GB 45438-2025 implicit metadata is embedded (locked ON in CN and EU).",
+          },
+          interactionEnabled: {
+            type: "boolean",
+            description:
+              "Whether AI interaction disclosures are shown in Chat, Mail, Meet, and chat platforms (locked ON in CN and EU).",
+          },
           styles: stylesMapSchema,
-          serviceProviderCode: { type: ["string", "null"], maxLength: 128, description: "Organization service provider code written into GB 45438-2025 ContentProducer and C2PA issuer. Pass null to clear." },
+          serviceProviderCode: {
+            type: ["string", "null"],
+            maxLength: 128,
+            description:
+              "Organization service provider code written into GB 45438-2025 ContentProducer and C2PA issuer. Pass null to clear.",
+          },
         },
       },
       output: effectivePolicySchema,
@@ -585,7 +689,11 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       const reg = await resolveRegion(context.workspace);
       const check = validateDisclosurePolicyUpdate(input, reg.id, reg.place);
       if (!check.ok) {
-        throw new WorkspaceError(check.code, check.reason, check.citation ? { detail: { citation: check.citation, regionId: reg.id } } : {});
+        throw new WorkspaceError(
+          check.code,
+          check.reason,
+          check.citation ? { detail: { citation: check.citation, regionId: reg.id } } : {},
+        );
       }
 
       const existing = (await repository.getPolicy(context.workspace)) ?? defaultDisclosurePolicy(context.workspace);
@@ -598,8 +706,12 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
         ...(input.serviceProviderCode === null
           ? {}
           : input.serviceProviderCode !== undefined
-            ? (input.serviceProviderCode.trim() ? { serviceProviderCode: input.serviceProviderCode.trim() } : {})
-            : (existing.serviceProviderCode ? { serviceProviderCode: existing.serviceProviderCode } : {})),
+            ? input.serviceProviderCode.trim()
+              ? { serviceProviderCode: input.serviceProviderCode.trim() }
+              : {}
+            : existing.serviceProviderCode
+              ? { serviceProviderCode: existing.serviceProviderCode }
+              : {}),
         updatedAt: now(),
         updatedBy: context.actor.id,
       };
@@ -625,17 +737,25 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
         try {
           await audit.add(auditEntry);
         } catch {
-          throw new WorkspaceError("unavailable", "Could not record the audit entry for this AI disclosure policy change.");
+          throw new WorkspaceError(
+            "unavailable",
+            "Could not record the audit entry for this AI disclosure policy change.",
+          );
         }
       }
       await repository.putPolicy(next);
-      await events?.publish(context, "models.disclosure.policy.changed", {
-        workspace: context.workspace,
-        regime: effective.jurisdiction.regime,
-        explicitEnabled: effective.explicitEnabled,
-        implicitEnabled: effective.implicitEnabled,
-        interactionEnabled: effective.interactionEnabled,
-      }, { subject: context.workspace });
+      await events?.publish(
+        context,
+        "models.disclosure.policy.changed",
+        {
+          workspace: context.workspace,
+          regime: effective.jurisdiction.regime,
+          explicitEnabled: effective.explicitEnabled,
+          implicitEnabled: effective.implicitEnabled,
+          interactionEnabled: effective.interactionEnabled,
+        },
+        { subject: context.workspace },
+      );
       if (audit && !recordedFirst(context)) {
         await audit.add(auditEntry).catch(() => undefined);
       }
@@ -667,22 +787,45 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
         { act: "read", resource: "drive.file", target: "fileId", when: "fileId" },
         { act: "read", resource: AI_DISCLOSURE_RESOURCE, unless: "fileId" },
       ],
-      description: "Inspects either a readable Drive file (by fileId) or base64-encoded file bytes for C2PA Content Credentials, China GB 45438-2025 AIGC metadata, IPTC/XMP provenance, and recorded editor AI text marks. Verifies caller read access before inspecting any Drive file and never removes provenance marks.",
+      description:
+        "Inspects either a readable Drive file (by fileId) or base64-encoded file bytes for C2PA Content Credentials, China GB 45438-2025 AIGC metadata, IPTC/XMP provenance, and recorded editor AI text marks. Verifies caller read access before inspecting any Drive file and never removes provenance marks.",
       input: {
         type: "object",
         additionalProperties: false,
         properties: {
-          fileId: { type: "string", minLength: 1, maxLength: 128, description: "Drive file identifier to inspect (caller must have read access)." },
-          contentBase64: { type: "string", minLength: 1, maxLength: MAX_INSPECT_BASE64 * 2, description: "Base64-encoded raw bytes to inspect directly (PNG, JPEG, WebP, WAV, MP3, MP4, WebM/OGG, PDF, PPTX/DOCX/XLSX, or HTML)." },
-          mediaType: { type: "string", maxLength: 128, description: "Optional MIME media type hint when passing contentBase64." },
-          filename: { type: "string", maxLength: 256, description: "Optional filename hint when passing contentBase64." },
+          fileId: {
+            type: "string",
+            minLength: 1,
+            maxLength: 128,
+            description: "Drive file identifier to inspect (caller must have read access).",
+          },
+          contentBase64: {
+            type: "string",
+            minLength: 1,
+            maxLength: MAX_INSPECT_BASE64 * 2,
+            description:
+              "Base64-encoded raw bytes to inspect directly (PNG, JPEG, WebP, WAV, MP3, MP4, WebM/OGG, PDF, PPTX/DOCX/XLSX, or HTML).",
+          },
+          mediaType: {
+            type: "string",
+            maxLength: 128,
+            description: "Optional MIME media type hint when passing contentBase64.",
+          },
+          filename: {
+            type: "string",
+            maxLength: 256,
+            description: "Optional filename hint when passing contentBase64.",
+          },
         },
       },
       output: inspectionSchema,
     } satisfies CapabilityDefinition,
     async run(input, context) {
       if (!input.fileId && !input.contentBase64) {
-        throw new WorkspaceError("invalid_input", "Provide either fileId or contentBase64 to inspect for AI-generated content provenance.");
+        throw new WorkspaceError(
+          "invalid_input",
+          "Provide either fileId or contentBase64 to inspect for AI-generated content provenance.",
+        );
       }
       if (input.fileId && input.contentBase64) {
         throw new WorkspaceError("invalid_input", "Provide either fileId or contentBase64, not both.");
@@ -690,10 +833,11 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
 
       if (input.fileId) {
         const docs = options.documents?.();
-        if (!docs) throw new WorkspaceError("not_configured", "Drive documents service is unavailable for file inspection.");
+        if (!docs)
+          throw new WorkspaceError("not_configured", "Drive documents service is unavailable for file inspection.");
         const caller = callerOf(context);
         const file = await docs.find(caller, input.fileId);
-        if (!file || !await docs.allowed(caller, input.fileId, "read")) {
+        if (!file || !(await docs.allowed(caller, input.fileId, "read"))) {
           throw new WorkspaceError("not_found", "File not found or you do not have permission to read it.");
         }
         let inspected = inspectAiProvenance(new Uint8Array(0));
@@ -709,7 +853,11 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
           }
         }
         const [records, textMarks] = await Promise.all([
-          repository.listRecords(context.workspace, { resourceType: "drive.file", resourceId: input.fileId, limit: 50 }),
+          repository.listRecords(context.workspace, {
+            resourceType: "drive.file",
+            resourceId: input.fileId,
+            limit: 50,
+          }),
           repository.listTextMarks(context.workspace, input.fileId),
         ]);
         const standards = new Set<AiProvenanceStandard>(inspected.standards);
@@ -772,7 +920,15 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
     limit?: number;
   }
 
-  const auditList: Capability<AuditListInput, { records: AiDisclosureRecord[]; byModelUse: Record<string, number>; byContentKind: Record<string, number>; total: number }> = {
+  const auditList: Capability<
+    AuditListInput,
+    {
+      records: AiDisclosureRecord[];
+      byModelUse: Record<string, number>;
+      byContentKind: Record<string, number>;
+      total: number;
+    }
+  > = {
     definition: {
       id: "models.disclosure.audit.list",
       version: 1,
@@ -787,15 +943,32 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       channels: ["http", "cli"],
       leftOut: leftOutAdmin,
       acts: [{ act: "read", resource: AI_DISCLOSURE_RESOURCE }],
-      description: "Lists privacy-safe AI-generated content provenance and disclosure audit records for the organization, filterable by modelUse, contentKind, sourceOrigin, resource, and time range. Never stores or filters by individual user identity.",
+      description:
+        "Lists privacy-safe AI-generated content provenance and disclosure audit records for the organization, filterable by modelUse, contentKind, sourceOrigin, resource, and time range. Never stores or filters by individual user identity.",
       input: {
         type: "object",
         additionalProperties: false,
         properties: {
-          modelUse: { type: "string", maxLength: 120, description: "Filter by workspace model use identifier (e.g. office.illustration, office.draft)." },
-          contentKind: { type: "string", enum: [...aiContentKinds], description: "Filter by content kind (media, audio, text, published, interaction)." },
-          sourceOrigin: { type: "string", enum: [...aiSourceOrigins], description: "Filter by provenance origin (generated, uploaded, exported)." },
-          resourceType: { type: "string", maxLength: 80, description: "Filter by resource type (e.g. drive.file, mail.message, sites.site)." },
+          modelUse: {
+            type: "string",
+            maxLength: 120,
+            description: "Filter by workspace model use identifier (e.g. office.illustration, office.draft).",
+          },
+          contentKind: {
+            type: "string",
+            enum: [...aiContentKinds],
+            description: "Filter by content kind (media, audio, text, published, interaction).",
+          },
+          sourceOrigin: {
+            type: "string",
+            enum: [...aiSourceOrigins],
+            description: "Filter by provenance origin (generated, uploaded, exported).",
+          },
+          resourceType: {
+            type: "string",
+            maxLength: 80,
+            description: "Filter by resource type (e.g. drive.file, mail.message, sites.site).",
+          },
           resourceId: { type: "string", maxLength: 128, description: "Filter by resource identifier." },
           from: { type: "integer", description: "Earliest createdAt Unix millisecond timestamp (inclusive)." },
           to: { type: "integer", description: "Latest createdAt Unix millisecond timestamp (inclusive)." },
@@ -826,7 +999,19 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
     },
   };
 
-  const preferencesGet: Capability<Record<string, never>, { preferences: AiDisclosureUserPreferences; policy: { regime: string; explicitEnabled: boolean; implicitEnabled: boolean; interactionEnabled: boolean; styles: Record<AiContentKind, AiDisclosureStyleConfig> } }> = {
+  const preferencesGet: Capability<
+    Record<string, never>,
+    {
+      preferences: AiDisclosureUserPreferences;
+      policy: {
+        regime: string;
+        explicitEnabled: boolean;
+        implicitEnabled: boolean;
+        interactionEnabled: boolean;
+        styles: Record<AiContentKind, AiDisclosureStyleConfig>;
+      };
+    }
+  > = {
     definition: {
       id: "models.disclosure.preferences.get",
       version: 1,
@@ -839,7 +1024,8 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       requires: { scopes: ["read"] },
       channels: ["http", "mcp", "cli", "automation"],
       acts: [{ act: "read", resource: "models.preference" }],
-      description: "Reads the signed-in person's own-view AI disclosure badge preference (hideBadgesOwnView) along with a read-only summary of the organization's active disclosure regime and explicit styles. Own-view preferences affect only the caller's screen and never hide disclosure on content addressed to others.",
+      description:
+        "Reads the signed-in person's own-view AI disclosure badge preference (hideBadgesOwnView) along with a read-only summary of the organization's active disclosure regime and explicit styles. Own-view preferences affect only the caller's screen and never hide disclosure on content addressed to others.",
       input: { type: "object", additionalProperties: false, properties: {} },
       output: {
         type: "object",
@@ -871,7 +1057,10 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
     } satisfies CapabilityDefinition,
     async run(_input, context) {
       if (context.role === "guest" || context.actor.kind !== "person") {
-        throw new WorkspaceError("forbidden", "AI disclosure preferences are available only to signed-in organization members.");
+        throw new WorkspaceError(
+          "forbidden",
+          "AI disclosure preferences are available only to signed-in organization members.",
+        );
       }
       const [preferences, policy] = await Promise.all([
         userPreferences(context.workspace, context.actor.id),
@@ -903,13 +1092,17 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
       requires: { scopes: ["write"] },
       channels: ["http", "mcp", "cli", "automation"],
       acts: [{ act: "edit", resource: "models.preference" }],
-      description: "Updates the signed-in person's own-view AI disclosure badge preference (hideBadgesOwnView). This setting affects only the caller's own UI view and NEVER suppresses explicit badges on content addressed to other people or removes C2PA/GB 45438 implicit provenance metadata.",
+      description:
+        "Updates the signed-in person's own-view AI disclosure badge preference (hideBadgesOwnView). This setting affects only the caller's own UI view and NEVER suppresses explicit badges on content addressed to other people or removes C2PA/GB 45438 implicit provenance metadata.",
       input: {
         type: "object",
         required: ["hideBadgesOwnView"],
         additionalProperties: false,
         properties: {
-          hideBadgesOwnView: { type: "boolean", description: "When true, softens or hides AI disclosure badges in the caller's own UI view only." },
+          hideBadgesOwnView: {
+            type: "boolean",
+            description: "When true, softens or hides AI disclosure badges in the caller's own UI view only.",
+          },
         },
       },
       output: {
@@ -931,7 +1124,10 @@ export function createAiDisclosureService(options: AiDisclosureServiceOptions): 
     } satisfies CapabilityDefinition,
     async run(input, context) {
       if (context.role === "guest" || context.actor.kind !== "person" || agentCall(context)) {
-        throw new WorkspaceError("forbidden", "Only the signed-in person may change their own-view AI disclosure badge preference.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only the signed-in person may change their own-view AI disclosure badge preference.",
+        );
       }
       const prefs: AiDisclosureUserPreferences = {
         workspace: context.workspace,

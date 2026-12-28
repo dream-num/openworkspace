@@ -25,7 +25,7 @@ export async function deferredMail(_t: TestContext, origin: string, secret: stri
         signal: AbortSignal.timeout(10_000),
       });
       assert.equal(response.status, 200);
-      const body = await response.json() as {
+      const body = (await response.json()) as {
         items?: { recipients?: { recipient: string; status: string; tries?: number }[] }[];
       };
       let total = 0;

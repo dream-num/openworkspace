@@ -1,12 +1,38 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { FileAccess, WorkspaceFile } from "@open-workspace/core/files";
-import { DRAWN, drawnFor, filterByType, found, moved, offered, remaining, room, rowsOf, tabOf, toggle, trail, unchoosable, unreached, uploads, usable } from "./picker-logic.ts";
+import {
+  DRAWN,
+  drawnFor,
+  filterByType,
+  found,
+  moved,
+  offered,
+  remaining,
+  room,
+  rowsOf,
+  tabOf,
+  toggle,
+  trail,
+  unchoosable,
+  unreached,
+  uploads,
+  usable,
+} from "./picker-logic.ts";
 
 type File = WorkspaceFile & Partial<FileAccess>;
 const me = { id: "ada", me: true };
 const other = { id: "grace", name: "Grace", me: false };
-const file = (id: string, more: Partial<File> = {}): File => ({ id, name: id, kind: "doc", parentId: null, createdAt: 1, modifiedAt: 1, owner: me, ...more });
+const file = (id: string, more: Partial<File> = {}): File => ({
+  id,
+  name: id,
+  kind: "doc",
+  parentId: null,
+  createdAt: 1,
+  modifiedAt: 1,
+  owner: me,
+  ...more,
+});
 const files: File[] = [
   file("folder", { kind: "folder", name: "Plans", modifiedAt: 2 }),
   file("plan", { name: "Plan", parentId: "folder", openedAt: 50 }),
@@ -29,7 +55,10 @@ test("the tabs show what Google's picker shows, without Trash", () => {
   assert.deepEqual(ids(rowsOf("shared", all, {})), ["theirs"]);
   assert.deepEqual(ids(rowsOf("drives", all, {})), ["drive"]);
   assert.deepEqual(ids(rowsOf("drives", all, {}, "drive")), ["in-drive"]);
-  assert.deepEqual(trail(all, "folder").map((entry) => entry.id), ["folder"]);
+  assert.deepEqual(
+    trail(all, "folder").map((entry) => entry.id),
+    ["folder"],
+  );
   // Kinds: what the app does not take is left out, folders stay to be opened.
   assert.deepEqual(ids(rowsOf("mine", all, { kinds: ["sheet"] })), ["folder", "sheet"]);
   assert.deepEqual(ids(rowsOf("recent", all, { kinds: ["upload"] })), ["photo"]);
@@ -38,17 +67,22 @@ test("the tabs show what Google's picker shows, without Trash", () => {
 });
 
 test("type filters use Drive's upload types, retain folders when browsing and apply before the Recent limit", () => {
-  const all = usable([...files, file("budget.xlsx", { kind: "upload" }), file("scan", { kind: "upload", mediaType: "application/pdf" })]);
-  const ids = (rows: File[]) => rows.map(entry => entry.id);
+  const all = usable([
+    ...files,
+    file("budget.xlsx", { kind: "upload" }),
+    file("scan", { kind: "upload", mediaType: "application/pdf" }),
+  ]);
+  const ids = (rows: File[]) => rows.map((entry) => entry.id);
   assert.deepEqual(ids(rowsOf("mine", filterByType(all, "sheet", false), {})), ["folder", "sheet", "budget.xlsx"]);
-  assert.deepEqual(ids(found(filterByType(all, "doc", true), {}, name => /plan/i.test(name))), ["plan"]);
+  assert.deepEqual(ids(found(filterByType(all, "doc", true), {}, (name) => /plan/i.test(name))), ["plan"]);
   const recent = Array.from({ length: 60 }, (_, index) => file(String(index), { openedAt: 100 }));
   assert.deepEqual(ids(rowsOf("recent", filterByType([...recent, ...all], "pdf", false), {})), ["scan"]);
   assert.equal(filterByType(all, undefined, true), all);
 });
 
 test("a folder opened from a search or Recent is shown on the tab its path belongs to", () => {
-  const all: File[] = [...files,
+  const all: File[] = [
+    ...files,
     file("inner", { kind: "folder", parentId: "folder" }),
     file("drive-folder", { kind: "folder", parentId: "drive", driveId: "drive", owner: me }),
     file("shared-folder", { kind: "folder", owner: other, shared: true }),
@@ -58,7 +92,11 @@ test("a folder opened from a search or Recent is shown on the tab its path belon
     file("far", { kind: "folder", parentId: "unseen", driveId: "elsewhere" }),
     file("alone", { kind: "folder", parentId: "hidden", owner: other }),
   ];
-  const tab = (id: string) => tabOf(all, all.find((entry) => entry.id === id)!);
+  const tab = (id: string) =>
+    tabOf(
+      all,
+      all.find((entry) => entry.id === id)!,
+    );
   assert.deepEqual(["folder", "inner", "theirs-in-mine"].map(tab), ["mine", "mine", "mine"]);
   assert.deepEqual(["drive", "drive-folder", "far"].map(tab), ["drives", "drives", "drives"]);
   assert.deepEqual(["shared-folder", "in-shared", "alone"].map(tab), ["shared", "shared", "shared"]);

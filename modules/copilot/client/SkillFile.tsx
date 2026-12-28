@@ -11,10 +11,14 @@ import "./copilot.css";
 export default function SkillFile({ file, back }: FileViewProps) {
   const t = useT();
   const app = appById("copilot")!;
-  return <PageSurface mode="file" app={app} title={file.name} className="ph cp-page">
-    <main className="cp-skill-file" aria-label={file.name}>
-      <a className="cp-link" href={`#${back}`}>{t("copilot.back")}</a>
-      <SkillEditor id={file.id}/>
-    </main>
-  </PageSurface>;
+  return (
+    <PageSurface mode="file" app={app} title={file.name} className="ph cp-page">
+      <main className="cp-skill-file" aria-label={file.name}>
+        <a className="cp-link" href={`#${back}`}>
+          {t("copilot.back")}
+        </a>
+        <SkillEditor id={file.id} />
+      </main>
+    </PageSurface>
+  );
 }

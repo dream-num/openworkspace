@@ -4,12 +4,17 @@
 // runtime has the document model but no canvas, so a real browser is what makes the picture match the editor.
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { createUnitScreenshot, isUnitScreenshotError, type UnitScreenshotInput } from "@univer-cli/unit-screenshot";
-import { createUniverRenderRuntime, isUniverRenderError, resolveUniverRenderBrowser, type UniverPrintPdfInput } from "@univer-cli/univer-render-runtime";
 // The Unit types the screenshot SDK draws are the cover units of platform/core/src/api.ts. PDF Units are not among them.
 import type { CoverUnit, PrintableUnit, RenderedLayoutReview } from "@open-workspace/core/api";
-import { createPdfCoverRenderer, PdfContentError } from "./pdf.ts";
+import { createUnitScreenshot, isUnitScreenshotError, type UnitScreenshotInput } from "@univer-cli/unit-screenshot";
+import {
+  createUniverRenderRuntime,
+  isUniverRenderError,
+  resolveUniverRenderBrowser,
+  type UniverPrintPdfInput,
+} from "@univer-cli/univer-render-runtime";
 import { launch, type Browser } from "puppeteer-core";
+import { createPdfCoverRenderer, PdfContentError } from "./pdf.ts";
 import { captureSite, SiteCoverError } from "./site.ts";
 
 type Runtime = Awaited<ReturnType<typeof createUniverRenderRuntime>>;
@@ -22,13 +27,23 @@ const RENDER_TIMEOUT = 15_000;
 
 const columnName = (index: number) => {
   let name = "";
-  for (let rest = index; rest >= 0; rest = Math.floor(rest / 26) - 1) name = String.fromCharCode(65 + rest % 26) + name;
+  for (let rest = index; rest >= 0; rest = Math.floor(rest / 26) - 1)
+    name = String.fromCharCode(65 + (rest % 26)) + name;
   return name;
 };
 
-interface Region { left: number; top: number; width: number; height: number }
+interface Region {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 /** One way to draw a cover: what to render, and which part of the picture to keep when not all of it. */
-interface Plan { data: Snapshot; target: NonNullable<UnitScreenshotInput["target"]>; crop?: Region }
+interface Plan {
+  data: Snapshot;
+  target: NonNullable<UnitScreenshotInput["target"]>;
+  crop?: Region;
+}
 
 /** A sheet's logical capture frame: rendered at 1.5x HiDPI (~960x720) so cells stay razor sharp on Retina cards. */
 const FRAME = { width: 640, height: 480 };
@@ -38,9 +53,19 @@ const BASE_GRID: Region = { left: 251, top: 82, width: 720, height: 540 };
 /** A pageless document that is too long to draw whole is drawn as a page of this height instead. */
 const LONG_PAGE = 1280;
 
-interface Track { w?: number; h?: number; ah?: number; hd?: number }
+interface Track {
+  w?: number;
+  h?: number;
+  ah?: number;
+  hd?: number;
+}
 /** How many rows or columns it takes to fill `length` pixels, from their saved sizes. */
-function span(tracks: Record<number, Track> | undefined, size: (track: Track | undefined) => number, length: number, limit: number) {
+function span(
+  tracks: Record<number, Track> | undefined,
+  size: (track: Track | undefined) => number,
+  length: number,
+  limit: number,
+) {
   let filled = 0;
   let count = 0;
   while (count < limit && filled < length) {
@@ -63,7 +88,9 @@ function slideScale(data: Snapshot): number {
   const order = Array.isArray(data.slideOrder) ? data.slideOrder : [];
   const slides = (data.slides as Record<string, Record<string, unknown>> | undefined) ?? {};
   const first = typeof order[0] === "string" ? slides[order[0]] : undefined;
-  const pageSize = (first?.pageSize ?? data.pageSize ?? data.defaultPageSize) as { width?: unknown; height?: unknown } | undefined;
+  const pageSize = (first?.pageSize ?? data.pageSize ?? data.defaultPageSize) as
+    | { width?: unknown; height?: unknown }
+    | undefined;
   const width = typeof pageSize?.width === "number" && pageSize.width > 0 ? pageSize.width : 0;
   const height = typeof pageSize?.height === "number" && pageSize.height > 0 ? pageSize.height : 0;
   if (!width || !height) return 1;
@@ -76,8 +103,14 @@ function slideScale(data: Snapshot): number {
 function plans(kind: CoverUnit, data: Snapshot): Plan[] {
   if (kind === "sheet") {
     interface Sheet {
-      name?: string; hidden?: number; rowCount?: number; columnCount?: number; defaultColumnWidth?: number; defaultRowHeight?: number;
-      columnData?: Record<number, Track>; rowData?: Record<number, Track>;
+      name?: string;
+      hidden?: number;
+      rowCount?: number;
+      columnCount?: number;
+      defaultColumnWidth?: number;
+      defaultRowHeight?: number;
+      columnData?: Record<number, Track>;
+      rowData?: Record<number, Track>;
       mergeData?: { startRow: number; startColumn: number; endColumn: number }[];
     }
     const sheets = (data.sheets ?? {}) as Record<string, Sheet>;
@@ -87,7 +120,7 @@ function plans(kind: CoverUnit, data: Snapshot): Plan[] {
     const limit = Math.min(sheet.columnCount ?? 26, 26);
     let columns = span(sheet.columnData, columnWidth, FRAME.width, limit);
     // Keep a dashboard's merged title and the columns below it together when they fit the cover at 1x.
-    const title = sheet.mergeData?.find(range => range.startRow === 0 && range.startColumn === 0);
+    const title = sheet.mergeData?.find((range) => range.startRow === 0 && range.startColumn === 0);
     if (title && title.endColumn >= columns && title.endColumn < limit) {
       let width = 0;
       for (let col = 0; col <= title.endColumn; col++) {
@@ -96,8 +129,23 @@ function plans(kind: CoverUnit, data: Snapshot): Plan[] {
       }
       if (width <= FRAME.width * 1.5) columns = title.endColumn + 1;
     }
-    const rows = span(sheet.rowData, (track) => track?.ah ?? track?.h ?? sheet.defaultRowHeight ?? 24, FRAME.height, Math.min(sheet.rowCount ?? 100, 100));
-    return [{ data, target: { kind: "sheet-range", range: `A1:${columnName(columns - 1)}${rows}`, scale: 1.5, ...(sheet.name ? { sheetName: sheet.name } : {}) } }];
+    const rows = span(
+      sheet.rowData,
+      (track) => track?.ah ?? track?.h ?? sheet.defaultRowHeight ?? 24,
+      FRAME.height,
+      Math.min(sheet.rowCount ?? 100, 100),
+    );
+    return [
+      {
+        data,
+        target: {
+          kind: "sheet-range",
+          range: `A1:${columnName(columns - 1)}${rows}`,
+          scale: 1.5,
+          ...(sheet.name ? { sheetName: sheet.name } : {}),
+        },
+      },
+    ];
   }
   if (kind === "doc") {
     const style = (data.documentStyle ?? {}) as { documentFlavor?: number; pageSize?: { width?: number } };
@@ -117,13 +165,19 @@ function plans(kind: CoverUnit, data: Snapshot): Plan[] {
 }
 
 /** A rendered cover image, and the part of it that is the cover when that is not the whole picture. */
-export interface CoverImage { bytes: Uint8Array; width: number; height: number; contentType?: "image/png" | "image/webp"; crop?: Region }
+export interface CoverImage {
+  bytes: Uint8Array;
+  width: number;
+  height: number;
+  contentType?: "image/png" | "image/webp";
+  crop?: Region;
+}
 
 /** Whether the browser and its page are still good after this error: the Unit could not be drawn as asked. */
 const recoverable = (error: unknown) =>
-  error instanceof PdfContentError
-  || (isUnitScreenshotError(error) && error.code !== "SCREENSHOT_ABORTED")
-  || (isUniverRenderError(error) && (error.code === "RENDER_FAILED" || error.code === "RENDER_TARGET_INVALID"));
+  error instanceof PdfContentError ||
+  (isUnitScreenshotError(error) && error.code !== "SCREENSHOT_ABORTED") ||
+  (isUniverRenderError(error) && (error.code === "RENDER_FAILED" || error.code === "RENDER_TARGET_INVALID"));
 
 /** Whether a failed cover is the file's own doing (nothing to draw, too large) and not worth asking for again. */
 export const isContentError = (error: unknown) => error instanceof SiteCoverError || recoverable(error);
@@ -153,35 +207,54 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
     if (!browser) {
       const resolved = await resolveUniverRenderBrowser();
       if (resolved.status !== "found") throw new Error("Chromium is unavailable.");
-      browser = await launch({ executablePath: resolved.executablePath, headless: true, timeout: RENDER_TIMEOUT,
-        args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"] });
+      browser = await launch({
+        executablePath: resolved.executablePath,
+        headless: true,
+        timeout: RENDER_TIMEOUT,
+        args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+      });
     }
     return browser;
   }
 
   async function getRuntime() {
     if (browser) await stop();
-    runtime ??= createUniverRenderRuntime({ renderPageRoot: pageRoot, ...(options.license ? { license: options.license } : {}) });
+    runtime ??= createUniverRenderRuntime({
+      renderPageRoot: pageRoot,
+      ...(options.license ? { license: options.license } : {}),
+    });
     return runtime;
   }
 
   async function render(kind: CoverUnit | "site", data: Snapshot): Promise<CoverImage> {
     if (kind === "site") return captureSite(await getBrowser(), data, RENDER_TIMEOUT);
-    const screenshot = createUnitScreenshot({ runtime: await getRuntime(), limits: { maxPages: 1, maxPixels: 12_000_000 } });
+    const screenshot = createUnitScreenshot({
+      runtime: await getRuntime(),
+      limits: { maxPages: 1, maxPixels: 12_000_000 },
+    });
     let failure: unknown;
     for (const plan of plans(kind, data)) {
       try {
         // The snapshot arrives as JSON from the browser; the render page is what checks it.
         const result = await screenshot.capture({
-          unitType: kind, unitData: plan.data, target: plan.target, signal: AbortSignal.timeout(RENDER_TIMEOUT),
+          unitType: kind,
+          unitData: plan.data,
+          target: plan.target,
+          signal: AbortSignal.timeout(RENDER_TIMEOUT),
         } as unknown as UnitScreenshotInput);
         const [image] = result.images;
         if (!image) throw new Error("The renderer returned no image.");
         const crop = plan.crop && {
           ...plan.crop,
-          width: Math.min(plan.crop.width, image.width - plan.crop.left), height: Math.min(plan.crop.height, image.height - plan.crop.top),
+          width: Math.min(plan.crop.width, image.width - plan.crop.left),
+          height: Math.min(plan.crop.height, image.height - plan.crop.top),
         };
-        return { bytes: image.bytes, width: image.width, height: image.height, ...(crop && crop.width > 0 && crop.height > 0 ? { crop } : {}) };
+        return {
+          bytes: image.bytes,
+          width: image.width,
+          height: image.height,
+          ...(crop && crop.width > 0 && crop.height > 0 ? { crop } : {}),
+        };
       } catch (error) {
         failure = error;
         // Only a picture that cannot be framed this way is worth another plan; a lost browser is not.
@@ -200,7 +273,9 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
         if (!isContentError(error)) await stop();
         throw error;
       } finally {
-        idle = setTimeout(() => { queue = queue.then(stop, stop); }, IDLE);
+        idle = setTimeout(() => {
+          queue = queue.then(stop, stop);
+        }, IDLE);
         idle.unref();
       }
     });
@@ -226,22 +301,31 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
           const pageId = data.activePageId ?? (Array.isArray(data.pageOrder) && data.pageOrder[0]);
           if (typeof pageId !== "string") return { status: "unavailable" };
           const result = await instance.captureBoardLayout({
-            unitType: kind, unitData: data, pages: [pageId], signal,
+            unitType: kind,
+            unitData: data,
+            pages: [pageId],
+            signal,
           } as unknown as Parameters<Runtime["captureBoardLayout"]>[0]);
           const analysis = result.pages[0]?.analysis;
           if (analysis?.source !== "rendered") return { status: "unavailable" };
           return {
-            status: "rendered", errors: analysis.summary.errorCount, warnings: analysis.summary.warningCount,
+            status: "rendered",
+            errors: analysis.summary.errorCount,
+            warnings: analysis.summary.warningCount,
             unresolved: analysis.summary.unresolvedConnectorCount,
-            issues: analysis.issues.slice(0, 12).map(item => ({
-              rule: item.rule, ids: [...item.elementIds, ...item.connectorIds].slice(0, 6),
+            issues: analysis.issues.slice(0, 12).map((item) => ({
+              rule: item.rule,
+              ids: [...item.elementIds, ...item.connectorIds].slice(0, 6),
             })),
           };
         }
         const result = await instance.captureSlideLayout({
-          unitType: kind, unitData: data, pages: [page], signal,
+          unitType: kind,
+          unitData: data,
+          pages: [page],
+          signal,
         } as unknown as Parameters<Runtime["captureSlideLayout"]>[0]);
-        const layout = result.pages.find(item => item.page === page);
+        const layout = result.pages.find((item) => item.page === page);
         if (!layout) return { status: "unavailable" };
         // Use the browser's measured glyph bounds. The declared text box
         // alone cannot tell us if the actual letters fit on the page.
@@ -249,10 +333,19 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
         // Limit pairwise comparisons on imported decks. Compiled pages
         // already have a much smaller element limit.
         if (layout.elements.length > 2000) return { status: "unavailable" };
-        const opaque = layout.elements.filter(element => element.visible !== false && element.shapeType === "rect" &&
-          !element.rotation && element.fill?.type === "solid" && (element.fill.opacity ?? 1) >= 0.99);
-        const text = layout.elements.flatMap(element => element.visible !== false && element.text?.content.trim()
-          ? [{ id: element.elementId, z: element.zIndex, ...element.text.ink }] : []);
+        const opaque = layout.elements.filter(
+          (element) =>
+            element.visible !== false &&
+            element.shapeType === "rect" &&
+            !element.rotation &&
+            element.fill?.type === "solid" &&
+            (element.fill.opacity ?? 1) >= 0.99,
+        );
+        const text = layout.elements.flatMap((element) =>
+          element.visible !== false && element.text?.content.trim()
+            ? [{ id: element.elementId, z: element.zIndex, ...element.text.ink }]
+            : [],
+        );
         for (const [i, box] of text.entries()) {
           const right = box.left + box.width;
           const bottom = box.top + box.height;
@@ -289,7 +382,9 @@ export function createCoverRenderer(options: { pageRoot: string; license?: strin
       return enqueue(async () => {
         const instance = await getRuntime();
         const { bytes, pageCount } = await instance.printPdf({
-          unitType: kind, unitData: data, signal: AbortSignal.timeout(60_000),
+          unitType: kind,
+          unitData: data,
+          signal: AbortSignal.timeout(60_000),
         } as unknown as UniverPrintPdfInput);
         if (pageCount < 1 || pageCount > 1000 || bytes.byteLength > 50 * 1024 * 1024) {
           throw new PdfContentError("The document exceeds the PDF print limits.");

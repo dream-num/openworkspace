@@ -36,8 +36,20 @@ export function dingtalkDeliveryId(delivery: PlatformDelivery): string | undefin
 export function readDingtalk(delivery: PlatformDelivery): PlatformEvent {
   const value = message(delivery);
   if (!value) return { kind: "ignored", reason: "unreadable" };
-  const { robotCode, msgId, conversationType, conversationId, senderId, chatbotUserId, senderStaffId, senderCorpId, chatbotCorpId, createAt } = value;
-  if (!id(robotCode) || !id(msgId) || (conversationType !== "1" && conversationType !== "2")) return { kind: "ignored", reason: "incomplete" };
+  const {
+    robotCode,
+    msgId,
+    conversationType,
+    conversationId,
+    senderId,
+    chatbotUserId,
+    senderStaffId,
+    senderCorpId,
+    chatbotCorpId,
+    createAt,
+  } = value;
+  if (!id(robotCode) || !id(msgId) || (conversationType !== "1" && conversationType !== "2"))
+    return { kind: "ignored", reason: "incomplete" };
   if (id(senderId) && senderId === chatbotUserId) return { kind: "ignored", reason: "from_a_bot" };
   // The robot belongs to one organization. A speaker of another, in a group shared across organizations, is outside it.
   if (!id(chatbotCorpId)) return { kind: "ignored", reason: "incomplete" };
@@ -46,12 +58,25 @@ export function readDingtalk(delivery: PlatformDelivery): PlatformEvent {
   if (conversationType === "2" && value.isInAtList !== true) return { kind: "ignored", reason: "not_a_mention" };
   if (value.msgtype !== "text") return { kind: "ignored", reason: "not_a_mention" };
   const text = record(value.text) && typeof value.text.content === "string" ? value.text.content : undefined;
-  if (text === undefined || !id(senderStaffId) || !id(conversationId) || typeof createAt !== "number" || !Number.isSafeInteger(createAt)) {
+  if (
+    text === undefined ||
+    !id(senderStaffId) ||
+    !id(conversationId) ||
+    typeof createAt !== "number" ||
+    !Number.isSafeInteger(createAt)
+  ) {
     return { kind: "ignored", reason: "incomplete" };
   }
-  return { kind: "mention", mention: {
-    installation: robotCode, speaker: { platform: "dingtalk", workspace: chatbotCorpId, user: senderStaffId },
-    // DingTalk takes the robot's own mention out of the text, and leaves the space that followed it.
-    text: text.trim(), conversation: conversationType === "1" ? directConversation + senderStaffId : conversationId, deliveryId: msgId, sentAt: createAt,
-  } };
+  return {
+    kind: "mention",
+    mention: {
+      installation: robotCode,
+      speaker: { platform: "dingtalk", workspace: chatbotCorpId, user: senderStaffId },
+      // DingTalk takes the robot's own mention out of the text, and leaves the space that followed it.
+      text: text.trim(),
+      conversation: conversationType === "1" ? directConversation + senderStaffId : conversationId,
+      deliveryId: msgId,
+      sentAt: createAt,
+    },
+  };
 }

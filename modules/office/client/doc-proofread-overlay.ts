@@ -1,4 +1,11 @@
-import { CommandType, ICommandService, IUniverInstanceService, UniverInstanceType, type DocumentDataModel, type Injector } from "@univerjs/core";
+import {
+  CommandType,
+  ICommandService,
+  IUniverInstanceService,
+  UniverInstanceType,
+  type DocumentDataModel,
+  type Injector,
+} from "@univerjs/core";
 import { DocSkeletonManagerService } from "@univerjs/docs";
 import {
   DocBackScrollRenderController,
@@ -139,7 +146,8 @@ export function createDocProofreadRenderer(unitId: string, injector: Injector): 
     const located = locateProofreadRanges(readDataStream(), currentItems);
 
     for (const item of located) {
-      if (item.startOffset === undefined || item.endOffset === undefined || item.endOffset <= item.startOffset) continue;
+      if (item.startOffset === undefined || item.endOffset === undefined || item.endOffset <= item.startOffset)
+        continue;
       const isSpelling = item.category === "spelling";
       const isActive = item.id === currentActiveId;
       const strokeColor = isSpelling ? SPELLING_WAVE_COLOR : GRAMMAR_WAVE_COLOR;
@@ -170,7 +178,13 @@ export function createDocProofreadRenderer(unitId: string, injector: Injector): 
 
       // 2. Draw crisp wavy underline under every wrapped line segment of this character range.
       try {
-        const positions = findDocRangeNodePositions(skeleton, item.startOffset, Math.max(item.startOffset, item.endOffset - 1), "", -1);
+        const positions = findDocRangeNodePositions(
+          skeleton,
+          item.startOffset,
+          Math.max(item.startOffset, item.endOffset - 1),
+          "",
+          -1,
+        );
         if (!positions) continue;
         const { contentBoxPointGroup } = converter.getRangePointData(positions.startPosition, positions.endPosition);
         contentBoxPointGroup.forEach((polygon, lineIdx) => {

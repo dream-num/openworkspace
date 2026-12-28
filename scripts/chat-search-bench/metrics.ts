@@ -4,9 +4,9 @@ import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { currentRequestId } from "../../apps/api/src/logs.ts";
-import type { Queryable } from "../../platform/database/src/postgres/database.ts";
 import type { ChatMessage } from "../../modules/chat/contracts/index.ts";
 import type { ChatRepository } from "../../modules/chat/server/repository.ts";
+import type { Queryable } from "../../platform/database/src/postgres/database.ts";
 import type { SearchReplicas } from "../../platform/server-core/src/search-replicas.ts";
 
 type Distribution = (values: number[]) => { p50Ms: number; p95Ms: number; p99Ms: number; maxMs: number };
@@ -17,11 +17,19 @@ type Call = <T>(name: string, input: object) => Promise<T>;
 async function postgresCounters() {
   const directory = process.env.CHAT_BENCH_PG_CGROUP;
   if (!directory) return;
-  const [cpu, io] = await Promise.all([readFile(join(directory, "cpu.stat"), "utf8"), readFile(join(directory, "io.stat"), "utf8")]);
+  const [cpu, io] = await Promise.all([
+    readFile(join(directory, "cpu.stat"), "utf8"),
+    readFile(join(directory, "io.stat"), "utf8"),
+  ]);
   const usage = /^usage_usec (\d+)$/m.exec(cpu);
   assert.ok(usage, "PostgreSQL cgroup must expose processor usage");
   const bytes = (field: RegExp) => Array.from(io.matchAll(field)).reduce((sum, match) => sum + Number(match[1]), 0);
-  return { at: performance.now(), cpuUs: Number(usage[1]), readBytes: bytes(/\brbytes=(\d+)/g), writeBytes: bytes(/\bwbytes=(\d+)/g) };
+  return {
+    at: performance.now(),
+    cpuUs: Number(usage[1]),
+    readBytes: bytes(/\brbytes=(\d+)/g),
+    writeBytes: bytes(/\bwbytes=(\d+)/g),
+  };
 }
 
 async function postgresDelta(start: Awaited<ReturnType<typeof postgresCounters>>) {
@@ -30,7 +38,13 @@ async function postgresDelta(start: Awaited<ReturnType<typeof postgresCounters>>
   assert.ok(end && end.cpuUs >= start.cpuUs && end.readBytes >= start.readBytes && end.writeBytes >= start.writeBytes);
   const elapsedMs = end.at - start.at;
   const cpuMs = (end.cpuUs - start.cpuUs) / 1000;
-  return { elapsedMs, cpuMs, meanCores: cpuMs / elapsedMs, readBytes: end.readBytes - start.readBytes, writeBytes: end.writeBytes - start.writeBytes };
+  return {
+    elapsedMs,
+    cpuMs,
+    meanCores: cpuMs / elapsedMs,
+    readBytes: end.readBytes - start.readBytes,
+    writeBytes: end.writeBytes - start.writeBytes,
+  };
 }
 
 type Phase = "scope" | "candidates" | "messageLookup" | "visibility";
@@ -43,7 +57,15 @@ interface Sample {
 
 function phases(sample: Sample) {
   assert.ok(sample.end, "the HTTP search must finish before collecting its timings");
-  const values = { scope: 0, candidates: 0, messageLookup: 0, renderAndFilter: 0, visibility: 0, other: 0, server: sample.end - sample.start };
+  const values = {
+    scope: 0,
+    candidates: 0,
+    messageLookup: 0,
+    renderAndFilter: 0,
+    visibility: 0,
+    other: 0,
+    server: sample.end - sample.start,
+  };
   let last = sample.start;
   let afterLookup = false;
   for (const span of sample.spans.sort((a, b) => a.start - b.start)) {
@@ -57,7 +79,10 @@ function phases(sample: Sample) {
     last = Math.max(last, span.end);
   }
   values.other += sample.end - last;
-  assert.ok(sample.spans.some(s => s.phase === "candidates"), "the measured request must reach the candidate provider");
+  assert.ok(
+    sample.spans.some((s) => s.phase === "candidates"),
+    "the measured request must reach the candidate provider",
+  );
   return values;
 }
 
@@ -68,9 +93,15 @@ export function observeApi(repository: ChatRepository, server: Server, replicas?
     if (!active || request.url !== "/workspace-api/capabilities/chat.message.search") return;
     const id = currentRequestId();
     assert.ok(id);
-    const sample: Sample = { start: performance.now(), spans: [], details: { threadDetails: [], providerEventsByIds: [] } };
+    const sample: Sample = {
+      start: performance.now(),
+      spans: [],
+      details: { threadDetails: [], providerEventsByIds: [] },
+    };
     active.set(id, sample);
-    response.once("finish", () => { sample.end = performance.now(); });
+    response.once("finish", () => {
+      sample.end = performance.now();
+    });
   }
   function measure<A extends unknown[], R>(phase: Phase | keyof Sample["details"], method: (...args: A) => Promise<R>) {
     return async (...args: A) => {
@@ -78,12 +109,19 @@ export function observeApi(repository: ChatRepository, server: Server, replicas?
       if (!sample) return method.apply(repository, args);
       const start = performance.now();
       const result = await method.apply(repository, args);
-      if (phase === "threadDetails" || phase === "providerEventsByIds") sample.details[phase].push(performance.now() - start);
+      if (phase === "threadDetails" || phase === "providerEventsByIds")
+        sample.details[phase].push(performance.now() - start);
       else sample.spans.push({ phase, start, end: performance.now() });
       return result;
     };
   }
-  const { conversationMembership, activeConversationMemberships, messagesByEvents, messagesById, searchProviderEvents } = repository;
+  const {
+    conversationMembership,
+    activeConversationMemberships,
+    messagesByEvents,
+    messagesById,
+    searchProviderEvents,
+  } = repository;
   const query = replicas?.query;
   if (replicas && query) replicas.query = measure("candidates", query.bind(replicas)) as SearchReplicas["query"];
   repository.conversationMembership = measure("scope", conversationMembership);
@@ -118,7 +156,15 @@ export function observeApi(repository: ChatRepository, server: Server, replicas?
       active = undefined;
       server.off("request", track);
       if (replicas && query) replicas.query = query;
-      Object.assign(repository, { threadDetails, providerEventsByIds, conversationMembership, activeConversationMemberships, messagesByEvents, messagesById, searchProviderEvents });
+      Object.assign(repository, {
+        threadDetails,
+        providerEventsByIds,
+        conversationMembership,
+        activeConversationMemberships,
+        messagesByEvents,
+        messagesById,
+        searchProviderEvents,
+      });
     },
   };
 }
@@ -132,7 +178,9 @@ export interface Observer {
 // The isolated CI database includes both APIs, both Search workers and their heartbeats.
 // These are server execution counters, separate from repository time (including pool waits).
 async function statements(db: Queryable) {
-  const { rows: [row] } = await db.query(`SELECT sum(calls)::bigint AS calls, sum(total_exec_time) AS ms
+  const {
+    rows: [row],
+  } = await db.query(`SELECT sum(calls)::bigint AS calls, sum(total_exec_time) AS ms
     FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
       AND query NOT LIKE '%pg_stat_statements%'`);
   return { calls: Number(row.calls), ms: Number(row.ms) };
@@ -141,61 +189,90 @@ async function statements(db: Queryable) {
 export function collectMetrics(apis: Observer[], distribution: Distribution, db?: Queryable) {
   return {
     async begin() {
-      const baseline = db && await statements(db);
+      const baseline = db && (await statements(db));
       const start = await postgresCounters();
-      await Promise.all(apis.map(api => api.begin()));
-      const collect = () => Promise.all(apis.map(api => api.finish()));
+      await Promise.all(apis.map((api) => api.begin()));
+      const collect = () => Promise.all(apis.map((api) => api.finish()));
       return {
-        async discard() { await collect(); },
+        async discard() {
+          await collect();
+        },
         async finish(times: number[]) {
           const batches = await collect();
           const postgres = await postgresDelta(start);
-          const current = db && await statements(db);
-          const sql = baseline && current && {
-            callsPerPage: (current.calls - baseline.calls) / times.length, executionMsPerPage: (current.ms - baseline.ms) / times.length,
-          };
-          const samples = batches.flatMap(batch => batch.samples);
+          const current = db && (await statements(db));
+          const sql = baseline &&
+            current && {
+              callsPerPage: (current.calls - baseline.calls) / times.length,
+              executionMsPerPage: (current.ms - baseline.ms) / times.length,
+            };
+          const samples = batches.flatMap((batch) => batch.samples);
           assert.equal(samples.length, times.length);
-          const counts = batches.map(batch => batch.api.requests);
+          const counts = batches.map((batch) => batch.api.requests);
           assert.ok(Math.max(...counts) - Math.min(...counts) <= 1, "requests must be balanced across APIs");
           const rows = samples.map(phases);
-          const summary = (phase: keyof ReturnType<typeof phases>) => distribution(rows.map(row => row[phase]));
+          const summary = (phase: keyof ReturnType<typeof phases>) => distribution(rows.map((row) => row[phase]));
           // Nested calls can overlap one another and belong to the renderAndFilter phase.
           const detail = (key: keyof Sample["details"]) => ({
             callsPerPage: samples.reduce((n, row) => n + row.details[key].length, 0) / samples.length,
-            ...distribution(samples.map(row => row.details[key].reduce((total, ms) => total + ms, 0))),
+            ...distribution(samples.map((row) => row.details[key].reduce((total, ms) => total + ms, 0))),
           });
-          return { postgres, sql, apis: batches.map(batch => batch.api),
+          return {
+            postgres,
+            sql,
+            apis: batches.map((batch) => batch.api),
             assembly: { threadDetails: detail("threadDetails"), providerEventsByIds: detail("providerEventsByIds") },
             phases: {
-              scope: summary("scope"), candidates: summary("candidates"), messageLookup: summary("messageLookup"),
-              renderAndFilter: summary("renderAndFilter"), visibility: summary("visibility"), other: summary("other"), server: summary("server"),
-            } };
+              scope: summary("scope"),
+              candidates: summary("candidates"),
+              messageLookup: summary("messageLookup"),
+              renderAndFilter: summary("renderAndFilter"),
+              visibility: summary("visibility"),
+              other: summary("other"),
+              server: summary("server"),
+            },
+          };
         },
       };
     },
   };
 }
 
-export function startMetrics(repository: ChatRepository, server: Server, distribution: Distribution, replicas?: SearchReplicas) {
+export function startMetrics(
+  repository: ChatRepository,
+  server: Server,
+  distribution: Distribution,
+  replicas?: SearchReplicas,
+) {
   const api = observeApi(repository, server, replicas);
   return { ...collectMetrics([api], distribution), close: api.close };
 }
 
 /** Compare identical paced writes with and without sustained cross-room searches. Keep the native tailer active in both. */
 export async function writeLoad(options: {
-  conversation: string; writer: Call; reader: Call; publish?: () => Promise<void>; distribution: Distribution; terms: readonly string[];
+  conversation: string;
+  writer: Call;
+  reader: Call;
+  publish?: () => Promise<void>;
+  distribution: Distribution;
+  terms: readonly string[];
 }) {
   const { conversation, writer, reader, publish, distribution, terms } = options;
-  const writes = 24, writeIntervalMs = 200;
-  const search = async (query: string) => (await reader<{ results: ChatMessage[] }>("chat.message.search", { query, limit: 20 })).results.map(row => row.id);
+  const writes = 24,
+    writeIntervalMs = 200;
+  const search = async (query: string) =>
+    (await reader<{ results: ChatMessage[] }>("chat.message.search", { query, limit: 20 })).results.map(
+      (row) => row.id,
+    );
   assert.ok(terms.length > 0);
   const expected: string[][] = [];
   for (const term of terms) expected.push(await search(term));
 
   async function round(concurrency: number) {
-    const writeMs: number[] = [], searchMs: number[] = [];
-    let stopped = false, issued = 0;
+    const writeMs: number[] = [],
+      searchMs: number[] = [];
+    let stopped = false,
+      issued = 0;
     async function send() {
       let next = performance.now();
       for (let i = 0; i < writes && !stopped; i++) {
@@ -228,15 +305,28 @@ export async function writeLoad(options: {
     const counters = await postgresCounters();
     const start = performance.now();
     const jobs = [send, tail, ...Array.from({ length: concurrency }, () => load)];
-    const results = await Promise.allSettled(jobs.map(async job => {
-      try { await job(); } catch (error) { stopped = true; throw error; }
-    }));
+    const results = await Promise.allSettled(
+      jobs.map(async (job) => {
+        try {
+          await job();
+        } catch (error) {
+          stopped = true;
+          throw error;
+        }
+      }),
+    );
     for (const result of results) if (result.status === "rejected") throw result.reason;
     if (publish) await publish();
     const elapsedMs = performance.now() - start;
     assert.equal(writeMs.length, writes);
-    return { concurrency, elapsedMs, writeResponse: distribution(writeMs), searchRequests: searchMs.length,
-      searchResponse: searchMs.length ? distribution(searchMs) : null, postgres: await postgresDelta(counters) };
+    return {
+      concurrency,
+      elapsedMs,
+      writeResponse: distribution(writeMs),
+      searchRequests: searchMs.length,
+      searchResponse: searchMs.length ? distribution(searchMs) : null,
+      postgres: await postgresDelta(counters),
+    };
   }
 
   return { writes, writeIntervalMs, idle: await round(0), loaded: await round(8) };

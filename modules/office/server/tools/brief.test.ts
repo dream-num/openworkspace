@@ -1,22 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DocumentFlavor, NamedStyleType, type IDocumentData, type IWorkbookData } from "@univerjs/core";
-import { readConfig } from "@open-workspace/server-core/config";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import { loadStarterPackLanguage, STARTER_PACKS } from "@open-workspace/core/starter-packs";
-import { withUniver } from "./headless.ts";
+import { readConfig } from "@open-workspace/server-core/config";
+import { DocumentFlavor, NamedStyleType, type IDocumentData, type IWorkbookData } from "@univerjs/core";
 import { SetHeadingCollapsedCommand } from "@univerjs/docs";
 import { kinds } from "./define.ts";
 import { compileMarkdown, documentFromMarkdown, documentStructure, replaceContent, textOf } from "./docs.ts";
+import { withUniver } from "./headless.ts";
 import { initialContent } from "./initial-content.ts";
 
 const license = readConfig({ WORKSPACE_DATA: "/tmp/workspace-unused" }).browserLicense;
 
 test("both Markdown layouts keep native tables, list semantics, runs and links across creation and collaboration", async () => {
-  const text = "# Update\n\n- **12** tasks\n- [link](https://example.com)\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n## Next";
+  const text =
+    "# Update\n\n- **12** tasks\n- [link](https://example.com)\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n## Next";
   for (const modern of [true, false]) {
     const id = modern ? "modern" : "paged";
-    await withUniver(license, { id, type: kinds.doc }, async api => {
+    await withUniver(license, { id, type: kinds.doc }, async (api) => {
       const doc = await documentFromMarkdown(api, id, "Report", "Old content", modern);
       const draft = await documentFromMarkdown(api, id + "-scratch", "Report", text, modern, doc.save());
       const expected = draft.save();
@@ -29,10 +30,13 @@ test("both Markdown layouts keep native tables, list semantics, runs and links a
         const table = snapshot.tableSource![snapshot.body!.tables![0].tableId];
         assert.equal(table.tableRows.length, 2);
         assert.ok(table.size.width.v <= width);
-        assert.equal(table.tableColumns.reduce((sum, col) => sum + col.size.width.v, 0), table.size.width.v);
-        assert.equal(snapshot.body!.paragraphs?.filter(p => p.bullet).length, 2);
-        assert.ok(snapshot.body?.textRuns?.some(r => r.ts?.bl));
-        assert.ok(snapshot.body?.customRanges?.some(r => r.properties?.url === "https://example.com"));
+        assert.equal(
+          table.tableColumns.reduce((sum, col) => sum + col.size.width.v, 0),
+          table.size.width.v,
+        );
+        assert.equal(snapshot.body!.paragraphs?.filter((p) => p.bullet).length, 2);
+        assert.ok(snapshot.body?.textRuns?.some((r) => r.ts?.bl));
+        assert.ok(snapshot.body?.customRanges?.some((r) => r.properties?.url === "https://example.com"));
         assert.match(textOf(snapshot), /## Next$/);
       }
     });
@@ -42,19 +46,21 @@ test("both Markdown layouts keep native tables, list semantics, runs and links a
 test("both document layouts preserve times, revisions and source labels without rewriting links or code", async () => {
   for (const modern of [true, false]) {
     const id = modern ? "modern" : "paged";
-    await withUniver(license, { id, type: kinds.doc }, async api => {
-      const text = "Source (crm:Acme) at 14:30, v2:3, in Persian \u06f1\u06f6:\u06f0\u06f0. [Details](https://example.org/id:3) and `key:Value`. Args {\"limit\":5}.";
+    await withUniver(license, { id, type: kinds.doc }, async (api) => {
+      const text =
+        'Source (crm:Acme) at 14:30, v2:3, in Persian \u06f1\u06f6:\u06f0\u06f0. [Details](https://example.org/id:3) and `key:Value`. Args {"limit":5}.';
       const doc = await documentFromMarkdown(api, id, "Report", text, modern);
       const snapshot = doc.save();
       assert.match(textOf(snapshot), /Source \(crm:Acme\) at 14:30, v2:3, in Persian \u06f1\u06f6:\u06f0\u06f0/);
-      assert.ok(snapshot.body?.customRanges?.some(r => r.properties?.url === "https://example.org/id:3"));
+      assert.ok(snapshot.body?.customRanges?.some((r) => r.properties?.url === "https://example.org/id:3"));
       assert.match(textOf(snapshot), /key:Value/);
     });
   }
 });
 
 test("native columns stay editable in a smart doc and cannot silently change a paged layout", async () => {
-  const text = "# Tasks\n\n::::columns{#work}\n\n:::column{#left}\n\nPlan\n\n:::\n\n:::column{#right}\n\nDeliver\n\n:::\n\n::::";
+  const text =
+    "# Tasks\n\n::::columns{#work}\n\n:::column{#left}\n\nPlan\n\n:::\n\n:::column{#right}\n\nDeliver\n\n:::\n\n::::";
   const file = { id: "columns", name: "Tasks" };
   const { snapshot } = await initialContent(license, { ...file, kind: "smartdoc" }, { text });
   assert.equal((snapshot as IDocumentData).body?.columnGroups?.length, 1);
@@ -70,19 +76,24 @@ test("the structure readback distinguishes checked tasks from pending tasks and 
 
 test("native smart document headings can fold independently without losing checklist items", async () => {
   const id = "sections";
-  await withUniver(license, { id, type: kinds.doc }, async api => {
+  await withUniver(license, { id, type: kinds.doc }, async (api) => {
     const text = "# Shifts\n\n## Open\n\n- [ ] Unlock\n\n## Close\n\n- [ ] Lock";
     const doc = await documentFromMarkdown(api, id, "Shifts", text, true);
     const before = doc.save();
     const { headings, unchecked } = documentStructure(before, 1, "smartdoc");
     assert.deepEqual(headings, { 1: 1, 2: 2 });
     assert.equal(unchecked, 2);
-    const paragraphId = before.body!.paragraphs!.find(p => p.paragraphStyle?.namedStyleType === NamedStyleType.HEADING_2)?.paragraphId;
+    const paragraphId = before.body!.paragraphs!.find(
+      (p) => p.paragraphStyle?.namedStyleType === NamedStyleType.HEADING_2,
+    )?.paragraphId;
     assert.ok(paragraphId);
     for (const collapsed of [true, false]) {
       assert.ok(await api.executeCommand(SetHeadingCollapsedCommand.id, { unitId: id, paragraphId, collapsed }));
       const saved = doc.save();
-      assert.deepEqual(saved.body!.paragraphs!.filter(p => p.headingCollapsed).map(p => p.paragraphId), collapsed ? [paragraphId] : []);
+      assert.deepEqual(
+        saved.body!.paragraphs!.filter((p) => p.headingCollapsed).map((p) => p.paragraphId),
+        collapsed ? [paragraphId] : [],
+      );
       assert.equal(textOf(saved), textOf(before));
     }
   });
@@ -90,7 +101,9 @@ test("native smart document headings can fold independently without losing check
 
 test("a smart document keeps literal schedule times in headings and tasks", async () => {
   const file = { id: "schedule", name: "Opening", kind: "smartdoc" as const };
-  const { snapshot } = await initialContent(license, file, { text: "# Opening 09:30\n\n- [ ] 10:45 Welcome\n- [ ] 11:00 Review" });
+  const { snapshot } = await initialContent(license, file, {
+    text: "# Opening 09:30\n\n- [ ] 10:45 Welcome\n- [ ] 11:00 Review",
+  });
   const actual = textOf(snapshot);
   assert.match(actual, /Opening 09:30/);
   assert.match(actual, /10:45 Welcome/);
@@ -108,7 +121,11 @@ test("only a brief starting with the file title promotes that line", async () =>
 
 test("sheet precision preserves the original numbers, formula and total styling", async () => {
   const file = { id: "budget", name: "Budget", kind: "sheet" as const };
-  const rows = [["Item", "Amount"], ["Cost", 1.245], ["Total", "=SUM(B2:B2)"]];
+  const rows = [
+    ["Item", "Amount"],
+    ["Cost", 1.245],
+    ["Total", "=SUM(B2:B2)"],
+  ];
   const { snapshot } = await initialContent(license, file, { rows, brief: true, decimalPlaces: 2 });
   const book = snapshot as IWorkbookData;
   const cells = book.sheets[book.sheetOrder[0]]!.cellData!;
@@ -141,15 +158,17 @@ test("a dashboard styles its header and total without moving formulas or hiding 
 test("a document brief keeps its heading levels and a smart brief keeps the native checklist and table", async () => {
   const file = { id: "report", name: "Report" };
   const text = "# Launch\nSummary\n## Actions\nReview the estimate";
-  const doc = (await initialContent(license, { ...file, kind: "doc" }, { text, brief: true })).snapshot as IDocumentData;
+  const doc = (await initialContent(license, { ...file, kind: "doc" }, { text, brief: true }))
+    .snapshot as IDocumentData;
   const paragraphs = doc.body!.paragraphs!;
   assert.equal(paragraphs[0].paragraphStyle?.namedStyleType, NamedStyleType.HEADING_1);
   assert.equal(paragraphs[2].paragraphStyle?.namedStyleType, NamedStyleType.HEADING_2);
   assert.ok(paragraphs[0].paragraphStyle?.borderBottom);
   const markdown = "# Launch\n\n| Day | Owner |\n| --- | --- |\n| Friday | Ali |\n\n- [ ] Review the estimate";
-  const smart = (await initialContent(license, { ...file, kind: "smartdoc" }, { text: markdown, brief: true })).snapshot as IDocumentData;
+  const smart = (await initialContent(license, { ...file, kind: "smartdoc" }, { text: markdown, brief: true }))
+    .snapshot as IDocumentData;
   assert.equal(smart.body?.tables?.length, 1);
-  assert.ok(smart.body?.paragraphs?.some(p => p.bullet?.listType === "CHECK_LIST"));
+  assert.ok(smart.body?.paragraphs?.some((p) => p.bullet?.listType === "CHECK_LIST"));
   assert.ok(smart.body?.dataStream.includes("Review the estimate"));
 });
 
@@ -157,7 +176,10 @@ test("every document of every sample can be made in each interface language", as
   for (const { tag } of interfaceLanguages) {
     const language = await loadStarterPackLanguage(tag);
     for (const pack of STARTER_PACKS) {
-      const documents = [...pack.policiesDrive?.documents ?? [], ...pack.samples.filter(({ kind }) => kind === "doc")];
+      const documents = [
+        ...(pack.policiesDrive?.documents ?? []),
+        ...pack.samples.filter(({ kind }) => kind === "doc"),
+      ];
       for (const { key, body } of documents) {
         await assert.doesNotReject(compileMarkdown(key, key, language.text(body)), `${key} in ${tag}`);
       }

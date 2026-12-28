@@ -1,4 +1,3 @@
-import { expect, test } from "@playwright/test";
 import type {
   ProjectRecord,
   ProjectIdentitySnapshot,
@@ -6,6 +5,7 @@ import type {
   GoalReportArtifact,
   GoalWatch,
 } from "@open-workspace/core/projects";
+import { expect, test } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 
 /*
@@ -23,7 +23,9 @@ import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./supp
  *      clicks `[E1]` Quote v2 snapshot link -> opens read-only Univer historical snapshot with approval banner.
  */
 
-test("ADR 0122: Scoped project policy, shared Project access, approval attachments, watch trigger, Sites/Docs/Slides reports & viewer historical snapshot", async ({ browser }) => {
+test("ADR 0122: Scoped project policy, shared Project access, approval attachments, watch trigger, Sites/Docs/Slides reports & viewer historical snapshot", async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper", "Katherine Johnson");
   const [hedy, ada, grace, katherine] = accounts;
@@ -34,8 +36,11 @@ test("ADR 0122: Scoped project policy, shared Project access, approval attachmen
     await Promise.all([hedy, ada, grace, katherine].map((p) => workIn(p, "default")));
 
     // Only clean up projects left by this case. Other projects belong to their own scenarios.
-    const existingActive = await call<{ goals: ProjectRecord[] }>(ada, "projects.project.list", { state: "active", role: "owner" });
-    for (const g of existingActive.goals.filter(row => /^Approve Q4 Acme Quote \d+$/.test(row.title))) {
+    const existingActive = await call<{ goals: ProjectRecord[] }>(ada, "projects.project.list", {
+      state: "active",
+      role: "owner",
+    });
+    for (const g of existingActive.goals.filter((row) => /^Approve Q4 Acme Quote \d+$/.test(row.title))) {
       await call(ada, "projects.project.archive", { projectId: g.id, note: "Cleanup prior test run" });
     }
 
@@ -44,7 +49,12 @@ test("ADR 0122: Scoped project policy, shared Project access, approval attachmen
         modelsConfigured?: boolean;
         principal: { user: { id: string; name: string }; workspace: { id: string } };
       };
-      return { id: s.principal.user.id, name: s.principal.user.name, workspace: s.principal.workspace.id, modelsConfigured: Boolean(s.modelsConfigured) };
+      return {
+        id: s.principal.user.id,
+        name: s.principal.user.name,
+        workspace: s.principal.workspace.id,
+        modelsConfigured: Boolean(s.modelsConfigured),
+      };
     };
 
     const [adaInfo, graceInfo, katherineInfo] = await Promise.all([who(ada), who(grace), who(katherine)]);
@@ -187,7 +197,11 @@ test("ADR 0122: Scoped project policy, shared Project access, approval attachmen
     createdProjectId = goal.id;
     expect(goal).not.toHaveProperty("primaryDecisionId");
     expect(goal.bindings).toHaveLength(1);
-    expect(goal.bindings[0]).toMatchObject({ pinnedRevision, pinnedNativeRevision: currentVer.nativeRevision, retained: true });
+    expect(goal.bindings[0]).toMatchObject({
+      pinnedRevision,
+      pinnedNativeRevision: currentVer.nativeRevision,
+      retained: true,
+    });
 
     // Verify Grace (decider) gains collector identity while Katherine (observer) does NOT!
     const [graceIdSnap, katherineIdSnap] = await Promise.all([
@@ -207,7 +221,9 @@ test("ADR 0122: Scoped project policy, shared Project access, approval attachmen
     await expect(grace.getByTestId("shell-goal-indicator")).toHaveCount(0);
     await expect(graceMsgAfter.getByTestId("chat-make-decision")).toHaveCount(0);
     await expect(graceMsgAfter.getByTestId("chat-propose-for-decision")).toHaveCount(0);
-    await test.info().attach("round2-decider", { body: await grace.screenshot({ animations: "disabled" }), contentType: "image/png" });
+    await test
+      .info()
+      .attach("round2-decider", { body: await grace.screenshot({ animations: "disabled" }), contentType: "image/png" });
 
     await visit(katherine, `#/chat/c/${room.id}`);
     const katherineMsg = katherine.getByRole("log", { name: "Messages" }).locator(`[id="message-${chatMsg.id}"]`);
@@ -215,7 +231,12 @@ test("ADR 0122: Scoped project policy, shared Project access, approval attachmen
     await katherineMsg.getByRole("button", { name: "More options" }).click();
     await expect(katherineMsg.getByTestId("chat-use-as-evidence")).toHaveCount(0);
     await expect(katherineMsg.getByTestId("chat-make-decision")).toHaveCount(0);
-    await test.info().attach("round2-observer", { body: await katherine.screenshot({ animations: "disabled" }), contentType: "image/png" });
+    await test
+      .info()
+      .attach("round2-observer", {
+        body: await katherine.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
 
     const advisorRes = await call<{ created: GoalAdvisorFinding[]; findings: GoalAdvisorFinding[] }>(
       ada,
@@ -251,19 +272,30 @@ test("ADR 0122: Scoped project policy, shared Project access, approval attachmen
 
     // Returning from a source document refreshes project access without clearing the user's chosen version.
     await call(hedy, "approvals.template.create", {
-      name: `Quote review ${stamp}`, category: "finance", publish: true,
+      name: `Quote review ${stamp}`,
+      category: "finance",
+      publish: true,
       formSchema: { fields: [{ id: "amount", label: "Amount", type: "number", required: true }] },
-      chainSpec: { nodes: [{ id: "review", kind: "step", label: "Review", mode: "any_one",
-        target: { kind: "users", userIds: [graceInfo.id] } }] },
+      chainSpec: {
+        nodes: [
+          {
+            id: "review",
+            kind: "step",
+            label: "Review",
+            mode: "any_one",
+            target: { kind: "users", userIds: [graceInfo.id] },
+          },
+        ],
+      },
     });
     await visit(ada, `#/projects/p/${goal.id}?section=approvals`);
     await ada.getByTestId("goal-start-approval-btn").click();
-    const attachment = ada.locator(".ap-check").filter({ hasText: quoteSheet.name }).locator('input:enabled').first();
+    const attachment = ada.locator(".ap-check").filter({ hasText: quoteSheet.name }).locator("input:enabled").first();
     await attachment.check();
     const latest = await call<ProjectRecord>(ada, "projects.project.get", { projectId: goal.id });
     const summary = "The quote is ready for sign-off.";
     await call(ada, "projects.project.update", { projectId: goal.id, summary, expectedVersion: latest.version });
-    const refreshed = ada.waitForResponse(response => response.url().endsWith("/capabilities/projects.project.get"));
+    const refreshed = ada.waitForResponse((response) => response.url().endsWith("/capabilities/projects.project.get"));
     await ada.evaluate(() => window.dispatchEvent(new Event("focus")));
     await (await refreshed).finished();
     await expect(ada.locator(".dg-hero-summary")).toHaveText(summary);
@@ -359,10 +391,14 @@ test("ADR 0122: Scoped project policy, shared Project access, approval attachmen
     await expect(firstEvidenceLink).toBeVisible();
   } finally {
     if (createdProjectId) {
-      await call(ada, "projects.project.archive", { projectId: createdProjectId, note: "Test teardown" }).catch(() => undefined);
+      await call(ada, "projects.project.archive", { projectId: createdProjectId, note: "Test teardown" }).catch(
+        () => undefined,
+      );
     }
     // Restore default policy (`everyone`) before closing so shared workspace state stays clean.
-    const latest = await call<{ policy: { version: number } }>(hedy, "authorization.project.policy.get", {}).catch(() => undefined);
+    const latest = await call<{ policy: { version: number } }>(hedy, "authorization.project.policy.get", {}).catch(
+      () => undefined,
+    );
     if (latest) {
       await call(hedy, "authorization.project.policy.set", {
         mode: "everyone",

@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title}（OA 承認 · {state}）",
   "projects.report.intro": "プロジェクト「{title}」の現在の状態は「{state}」、担当者は {owner} です。",
-  "projects.report.archiveIntro": "プロジェクト「{title}」の現在の状態は「{state}」（アーカイブ日：{date}）、担当者は {owner} です。",
+  "projects.report.archiveIntro":
+    "プロジェクト「{title}」の現在の状態は「{state}」（アーカイブ日：{date}）、担当者は {owner} です。",
   "projects.report.evidence": "関連付けられたリソースは {resources} 件、検証済みの根拠は {items} 件です{refs}。",
   "projects.report.state.active": "進行中",
   "projects.report.state.archived": "アーカイブ済み",
@@ -52,16 +53,19 @@ export default {
   "projects.report.openDashboard": "目標ダッシュボードを開く",
   "projects.report.advisor": "プロジェクトアドバイザーとリマインダー",
   "projects.report.steps": "次のステップ",
-  "projects.report.access": "以下の引用は閲覧者の現在のワークスペース権限で開きます。固定された過去のスナップショットは読み取り専用です。",
+  "projects.report.access":
+    "以下の引用は閲覧者の現在のワークスペース権限で開きます。固定された過去のスナップショットは読み取り専用です。",
   "projects.report.tailored": "{audience} 向けに作成しました。",
   "projects.report.trigger": "[監視条件に一致] {summary}",
   "projects.report.clear": "未解決の指摘や作動済みのリマインダーはありません。",
   "projects.report.monitor": "有効なリマインダー {count, number} 件を監視し、ずれや再確認の必要性を確認してください。",
-  "projects.report.review": "添付のプロジェクトソースで検証済みの根拠リンクを確認し、現在のアクセス権に従って関係者と共有してください。",
+  "projects.report.review":
+    "添付のプロジェクトソースで検証済みの根拠リンクを確認し、現在のアクセス権に従って関係者と共有してください。",
   "projects.report.meta": "目標：{goal} · 状態：{state} · 担当者：{owner} · 作成日：{date}",
   "projects.report.audience": "対象読者：{audience}",
   "projects.report.snapshot": "アーカイブ済みスナップショット：{date}",
-  "projects.report.sourceInfo": "各項目はワークスペースの正式なソースまたは過去の版のスナップショットにリンクし、開く際に閲覧者の現在の権限を確認します。",
+  "projects.report.sourceInfo":
+    "各項目はワークスペースの正式なソースまたは過去の版のスナップショットにリンクし、開く際に閲覧者の現在の権限を確認します。",
   "projects.report.noBound": "レポート作成時に関連リソースや根拠は添付されていませんでした。",
   "projects.report.slideTitle": "プロジェクト：{goal}（{state}）",
   "projects.report.owner": "担当者：{owner} · 日付：{date}",
@@ -135,5 +139,5 @@ export default {
   "projects.notify.policyUpdated": "ポリシーが更新されました：{title}（v{version}）",
   "projects.notify.policyUpdatedBody": "{effectiveFrom} から適用：{summary}",
   "projects.availability.guest": "ゲストはワークスペースのプロジェクト ワークフローを利用できません。",
-  "projects.availability.service": "サービス アカウントはメンバーのプロジェクト ワークフローを利用できません。"
+  "projects.availability.service": "サービス アカウントはメンバーのプロジェクト ワークフローを利用できません。",
 };

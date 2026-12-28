@@ -1,5 +1,3 @@
-import { approvalStarterTemplates, formInCurrency, type ApprovalChainNode, type ApprovalChainSpec, type ApprovalFormField, type ApprovalFormSchema, type ApprovalStarterTemplate } from "./approvals.ts";
-import { starterLabels } from "./approval-starters.zh-CN.ts";
 import arSA from "./approval-starter-locales/ar-SA.ts";
 import caES from "./approval-starter-locales/ca-ES.ts";
 import deDE from "./approval-starter-locales/de-DE.ts";
@@ -17,10 +15,21 @@ import skSK from "./approval-starter-locales/sk-SK.ts";
 import viVN from "./approval-starter-locales/vi-VN.ts";
 import zhHK from "./approval-starter-locales/zh-HK.ts";
 import zhTW from "./approval-starter-locales/zh-TW.ts";
+import { starterLabels } from "./approval-starters.zh-CN.ts";
+import {
+  approvalStarterTemplates,
+  formInCurrency,
+  type ApprovalChainNode,
+  type ApprovalChainSpec,
+  type ApprovalFormField,
+  type ApprovalFormSchema,
+  type ApprovalStarterTemplate,
+} from "./approvals.ts";
 
 type StarterCatalog = {
   [Slug in keyof typeof starterLabels]: Record<
-    "name" | "description" | Exclude<keyof typeof starterLabels[Slug], "name.legacy" | "description.legacy">, string
+    "name" | "description" | Exclude<keyof (typeof starterLabels)[Slug], "name.legacy" | "description.legacy">,
+    string
   >;
 };
 
@@ -156,9 +165,14 @@ export function starterSchema(slug: string, source: ApprovalFormSchema, locale?:
  */
 export function starterInCurrency(source: ApprovalFormSchema, currency: string): ApprovalFormSchema {
   const schema = formInCurrency(source, currency);
-  return { ...schema, fields: schema.fields.map((field) =>
-    field.id === schema.currencyFieldId && field.options?.length && !(field.options as unknown[]).includes(currency)
-      ? { ...field, options: [currency, ...field.options] } : field) };
+  return {
+    ...schema,
+    fields: schema.fields.map((field) =>
+      field.id === schema.currencyFieldId && field.options?.length && !(field.options as unknown[]).includes(currency)
+        ? { ...field, options: [currency, ...field.options] }
+        : field,
+    ),
+  };
 }
 
 export function starterChain(slug: string, source: ApprovalChainSpec, locale?: string) {
@@ -182,14 +196,17 @@ export function starterChain(slug: string, source: ApprovalChainSpec, locale?: s
 export function starterSummary(starter: ApprovalStarterTemplate, locale?: string) {
   const labels = labelsFor(starter.slug, locale);
   if (!labels) return { name: starter.name, description: starter.description };
-  return { name: labels.local?.name ?? starter.nameZh, description: labels.local?.description ?? starter.descriptionZh };
+  return {
+    name: labels.local?.name ?? starter.nameZh,
+    description: labels.local?.description ?? starter.descriptionZh,
+  };
 }
 
 // A saved template may have been renamed or given an organization-specific description.
 export function savedStarterText(slug: string, key: "name" | "description", text: string, locale?: string) {
   const labels = labelsFor(slug, locale);
   if (!labels) return text;
-  const source = approvalStarterTemplates.find(starter => starter.slug === slug);
+  const source = approvalStarterTemplates.find((starter) => starter.slug === slug);
   if (source) {
     const legacy = labels.defaults[`${key}.legacy`];
     if (source[key] === text || legacy?.includes(text)) return starterSummary(source, locale)[key];

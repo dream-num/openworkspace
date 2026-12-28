@@ -29,8 +29,15 @@ export function makeAuthority(cluster: string, now = Date.now()): Authority {
   const who = { common: `Open Workspace cluster ${cluster}`, organization: ORGANIZATION };
   return {
     certificate: certificate({
-      serial: newSerial(), subject: who, issuer: who, publicKey, issuerPublicKey: publicKey, signer: privateKey,
-      notBefore: new Date(now - 60_000), notAfter: new Date(now + 3650 * DAY), authority: true,
+      serial: newSerial(),
+      subject: who,
+      issuer: who,
+      publicKey,
+      issuerPublicKey: publicKey,
+      signer: privateKey,
+      notBefore: new Date(now - 60_000),
+      notAfter: new Date(now + 3650 * DAY),
+      authority: true,
     }),
     privateKey: privateKey.export({ type: "pkcs8", format: "pem" }) as string,
   };
@@ -39,11 +46,18 @@ export function makeAuthority(cluster: string, now = Date.now()): Authority {
 /** A machine's key pair, made on the machine itself: the private half never leaves it. */
 export function makeNodeKeys() {
   const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
-  return { publicKey: publicKey.export({ type: "spki", format: "pem" }) as string, privateKey: privateKey.export({ type: "pkcs8", format: "pem" }) as string };
+  return {
+    publicKey: publicKey.export({ type: "spki", format: "pem" }) as string,
+    privateKey: privateKey.export({ type: "pkcs8", format: "pem" }) as string,
+  };
 }
 
 /** Signs a machine's certificate: its id as the common name, good for a year, for servers and clients alike. */
-export function issueCertificate(authority: Authority, request: { node: string; publicKey: string; names?: string[]; serial?: string; days?: number }, now = Date.now()) {
+export function issueCertificate(
+  authority: Authority,
+  request: { node: string; publicKey: string; names?: string[]; serial?: string; days?: number },
+  now = Date.now(),
+) {
   const ca = new X509Certificate(authority.certificate);
   const serial = request.serial ?? newSerial();
   const publicKey = createPublicKey(request.publicKey);
@@ -55,17 +69,29 @@ export function issueCertificate(authority: Authority, request: { node: string; 
     serial,
     expiresAt: notAfter.getTime(),
     certificate: certificate({
-      serial, subject: { common: request.node, organization: ORGANIZATION }, issuer: { common: commonName(ca.subject), organization: ORGANIZATION },
-      publicKey, issuerPublicKey: ca.publicKey, signer: createPrivateKey(authority.privateKey),
-      notBefore: new Date(now - 60_000), notAfter, authority: false, names: request.names,
+      serial,
+      subject: { common: request.node, organization: ORGANIZATION },
+      issuer: { common: commonName(ca.subject), organization: ORGANIZATION },
+      publicKey,
+      issuerPublicKey: ca.publicKey,
+      signer: createPrivateKey(authority.privateKey),
+      notBefore: new Date(now - 60_000),
+      notAfter,
+      authority: false,
+      names: request.names,
     }),
   };
 }
 
-const commonName = (subject: string) => subject.split("\n").find((line) => line.startsWith("CN="))!.slice(3);
+const commonName = (subject: string) =>
+  subject
+    .split("\n")
+    .find((line) => line.startsWith("CN="))!
+    .slice(3);
 
 /** The SHA-256 of a certificate's DER, base64url: what a token carries to name the cluster's authority. */
-export const fingerprintOf = (pem: string) => createHash("sha256").update(new X509Certificate(pem).raw).digest("base64url");
+export const fingerprintOf = (pem: string) =>
+  createHash("sha256").update(new X509Certificate(pem).raw).digest("base64url");
 
 /** Whether `pem` was signed by the authority and holds now; answers its serial and common name. */
 export function verifyIssued(authority: string, pem: string, now = Date.now()) {

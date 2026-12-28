@@ -11,7 +11,8 @@ export default {
   "forms.fields.empty": "No hay campos coincidentes",
   "forms.fields.unsupported": "No hay ningún tipo de pregunta compatible",
   "forms.fields.noChoices": "Añade primero las opciones a la tabla",
-  "forms.fields.hint": "Solo los campos seleccionados se convierten en preguntas. Las respuestas se guardan en las columnas originales.",
+  "forms.fields.hint":
+    "Solo los campos seleccionados se convierten en preguntas. Las respuestas se guardan en las columnas originales.",
   "forms.fields.linked": "Campo vinculado · Editar el título de la pregunta no cambia el nombre de la columna.",
   "forms.fields.cancel": "Cancelar",
   "forms.fields.reload": "Volver a cargar los campos",
@@ -33,7 +34,8 @@ export default {
   "forms.media.removeImage": "Quitar imagen",
   "forms.media.upload": "Subir imagen",
   "forms.media.drive": "Elegir de Drive",
-  "forms.media.copy": "Las imágenes subidas y seleccionadas se copian en el formulario y son visibles para quienes responden.",
+  "forms.media.copy":
+    "Las imágenes subidas y seleccionadas se copian en el formulario y son visibles para quienes responden.",
   "forms.media.failed": "No se ha podido leer esta imagen. Elige otro archivo.",
   "forms.style.header": "Encabezado",
   "forms.style.question": "Pregunta",
@@ -114,7 +116,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Encabezado del formulario",
   "forms.header.hint": "Esta imagen se muestra encima del título y en las miniaturas del formulario.",
-  "forms.header.external": "El encabezado usa una imagen externa. Elige Más opciones → Desde URL para copiarla en las miniaturas.",
+  "forms.header.external":
+    "El encabezado usa una imagen externa. Elige Más opciones → Desde URL para copiarla en las miniaturas.",
   "forms.header.crop": "El formulario guarda la imagen completa. Ajusta el encuadre aquí o cámbialo más tarde.",
   "forms.header.respondent": "En el formulario",
   "forms.header.thumbnail": "Miniatura",
@@ -222,7 +225,8 @@ export default {
   "forms.publish.audienceLabel": "Quién puede responder",
   "forms.publish.closeForm": "Cerrar formulario",
   "forms.publish.closedNotice": "Formulario cerrado y registros de respuestas bloqueados.",
-  "forms.publish.collaboratorsHint": "Los colaboradores pueden editar preguntas y ver respuestas según sus permisos en Drive.",
+  "forms.publish.collaboratorsHint":
+    "Los colaboradores pueden editar preguntas y ver respuestas según sus permisos en Drive.",
   "forms.publish.copyLink": "Copiar enlace",
   "forms.publish.generatePrefill": "Generar enlace prellenado",
   "forms.publish.includeDescendants": "Incluir subdepartamentos",
@@ -230,10 +234,12 @@ export default {
   "forms.publish.manageCollaborators": "Gestionar editores y lectores",
   "forms.publish.prefillFailed": "No se ha podido crear el enlace prellenado.",
   "forms.publish.prefillHeading": "Enlace prellenado",
-  "forms.publish.publicPolicyDisabledHint": "La política de la organización desactiva los enlaces públicos. Un administrador puede activarlos en Administración › Aplicaciones › Formularios.",
+  "forms.publish.publicPolicyDisabledHint":
+    "La política de la organización desactiva los enlaces públicos. Un administrador puede activarlos en Administración › Aplicaciones › Formularios.",
   "forms.publish.publishButton": "Publicar formulario",
   "forms.publish.publishedNotice": "Formulario publicado.",
-  "forms.publish.signInRequiredWarning": "Los ajustes actuales o las preguntas de subida de archivos requieren iniciar sesión. Se denegará el acceso público.",
+  "forms.publish.signInRequiredWarning":
+    "Los ajustes actuales o las preguntas de subida de archivos requieren iniciar sesión. Se denegará el acceso público.",
   "forms.publish.targetIdsLabel": "ID de destino (separados por comas)",
   "forms.publish.title": "Publicar y compartir",
   "forms.qtype.checkboxGrid": "Cuadrícula de casillas",
@@ -269,7 +275,8 @@ export default {
   "forms.responses.acceptingLabel": "Aceptar respuestas",
   "forms.responses.acceptingOff": "Se ha pausado la recepción de respuestas.",
   "forms.responses.acceptingOn": "Se aceptan respuestas.",
-  "forms.responses.aiNeedsText": "Añade una pregunta de respuesta corta o párrafo y recoge una respuesta escrita para resumirla.",
+  "forms.responses.aiNeedsText":
+    "Añade una pregunta de respuesta corta o párrafo y recoge una respuesta escrita para resumirla.",
   "forms.responses.aiSummarize": "Resumir con IA",
   "forms.responses.aiSummaryHeading": "Resumen de respuestas con IA",
   "forms.responses.anonymousRespondent": "Participante anónimo",
@@ -290,14 +297,16 @@ export default {
   "forms.responses.recordLocked": "Registro bloqueado",
   "forms.responses.recordLockedDeleteHint": "No se pueden eliminar las respuestas bloqueadas.",
   "forms.responses.sheetLinked": "Respuestas sincronizadas con la hoja de cálculo vinculada: {count}.",
-  "forms.responses.smartTableOneWayHint": "Las respuestas nuevas se sincronizan con la tabla inteligente vinculada automáticamente. Los cambios directos en la tabla no alteran este registro original de envíos.",
+  "forms.responses.smartTableOneWayHint":
+    "Las respuestas nuevas se sincronizan con la tabla inteligente vinculada automáticamente. Los cambios directos en la tabla no alteran este registro original de envíos.",
   "forms.responses.statAvg": "Media: {value}",
   "forms.responses.statMax": "Máx.: {value}",
   "forms.responses.statMin": "Mín.: {value}",
   "forms.responses.tabIndividual": "Individual",
   "forms.responses.tabQuestion": "Pregunta",
   "forms.responses.tabSummary": "Resumen",
-  "forms.runner.anonymousBanner": "Formulario interno anónimo. Se verifica tu identidad para limitar las respuestas a una por persona y nunca se muestra a quienes las leen.",
+  "forms.runner.anonymousBanner":
+    "Formulario interno anónimo. Se verifica tu identidad para limitar las respuestas a una por persona y nunca se muestra a quienes las leen.",
   "forms.runner.challengeAnswerLabel": "Respuesta de verificación",
   "forms.runner.challengeFailed": "No se ha podido cargar la pregunta de verificación.",
   "forms.runner.challengeHeading": "Se requiere una verificación rápida",

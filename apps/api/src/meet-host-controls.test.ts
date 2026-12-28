@@ -1,24 +1,28 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { setTimeout as wait } from "node:timers/promises";
 import { test, type TestContext } from "node:test";
+import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
+import type { CallSnapshot, JoinAnswer, ParticipantView } from "@open-workspace/core/call";
 import type { AgentState, CallHostActNotice, CallPendingConfirmation } from "@open-workspace/core/call-agent";
 import { CALL_AGENT_BOUNDS } from "@open-workspace/core/call-agent";
 import type { CallRecordingStatus } from "@open-workspace/core/call-artifacts";
-import type { CallSnapshot, JoinAnswer, ParticipantView } from "@open-workspace/core/call";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { AGENT_DELEGATIONS, withAppointment, type AgentDelegations } from "@open-workspace/server-core/agent-delegations";
+import {
+  AGENT_DELEGATIONS,
+  withAppointment,
+  type AgentDelegations,
+} from "@open-workspace/server-core/agent-delegations";
 import { AGENT_ACCOUNTS, type AgentAccounts } from "@open-workspace/server-core/agents";
 import { CAPABILITIES, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
 import { mediaStandIn } from "./rtc-media.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
 import { installed } from "./server.ts";
+import { accountsServer, type Headers } from "./testing.ts";
 
 /*
  * Host controls by the appointed agent (MA8; docs/requirements-agent-host.md: AGH-170 to AGH-176, AGH-302,
@@ -39,15 +43,22 @@ interface AppointmentView {
 }
 
 async function recorderStandIn(t: TestContext, secret: string) {
-  const child = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", recorderScript], {
-    env: { ...process.env, PORT: "0", WORKSPACE_RECORDING_SECRET: secret },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  t.after(() => new Promise<void>((resolve) => {
-    if (child.exitCode !== null) return resolve();
-    child.once("exit", () => resolve());
-    child.kill();
-  }));
+  const child = spawn(
+    process.execPath,
+    ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", recorderScript],
+    {
+      env: { ...process.env, PORT: "0", WORKSPACE_RECORDING_SECRET: secret },
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  t.after(
+    () =>
+      new Promise<void>((resolve) => {
+        if (child.exitCode !== null) return resolve();
+        child.once("exit", () => resolve());
+        child.kill();
+      }),
+  );
   const url = await new Promise<string>((resolve, reject) => {
     child.stdout.on("data", (chunk: Buffer) => {
       const found = /listens on port (\d+)/.exec(chunk.toString());
@@ -61,14 +72,25 @@ async function recorderStandIn(t: TestContext, secret: string) {
 async function workspace(t: TestContext, engine: "sqlite" | "postgres", options: { recorder?: boolean } = {}) {
   const pg = engine === "postgres" ? await startTestPostgres() : undefined;
   const mediaSecret = randomBytes(32).toString("hex");
-  const media = await mediaStandIn(t, mediaSecret, { addresses: ["203.0.113.10"], protocols: ["udp"], ports: { first: 44000, last: 44010 }, webRtcServer: true });
+  const media = await mediaStandIn(t, mediaSecret, {
+    addresses: ["203.0.113.10"],
+    protocols: ["udp"],
+    ports: { first: 44000, last: 44010 },
+    webRtcServer: true,
+  });
   const recorderSecret = randomBytes(32).toString("hex");
   const recorder = options.recorder ? await recorderStandIn(t, recorderSecret) : undefined;
   let accounts!: AgentAccounts;
   let registry!: CapabilityRegistry;
   let delegations!: AgentDelegations;
   const probe: ServerModule = {
-    manifest: { id: "hostcontrolsprobe", platform: PLATFORM_API, version: "1.0.0", testing: true, requires: [AGENT_ACCOUNTS, CAPABILITIES, AGENT_DELEGATIONS] },
+    manifest: {
+      id: "hostcontrolsprobe",
+      platform: PLATFORM_API,
+      version: "1.0.0",
+      testing: true,
+      requires: [AGENT_ACCOUNTS, CAPABILITIES, AGENT_DELEGATIONS],
+    },
     start(_ctx, services) {
       accounts = services.get(AGENT_ACCOUNTS);
       registry = services.get(CAPABILITIES);
@@ -76,18 +98,31 @@ async function workspace(t: TestContext, engine: "sqlite" | "postgres", options:
       return {};
     },
   };
-  const app = await accountsServer(t, {
-    WORKSPACE_TESTING: "1",
-    WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-ma8-tests",
-    WORKSPACE_MODULES: "organization,authorization,admin,notifications,models,copilot,rtc,meet,recording,hostcontrolsprobe",
-    WORKSPACE_WORKER: "embedded",
-    WORKSPACE_WORKER_INTERVAL: "50",
-    WORKSPACE_RTC_MEDIA_TIMEOUT_SECONDS: "1",
-    WORKSPACE_RTC_MEDIA_URL: media.url,
-    WORKSPACE_RTC_MEDIA_SECRET: mediaSecret,
-    ...(recorder ? { WORKSPACE_RECORDING_URL: recorder.url, WORKSPACE_RECORDING_SECRET: recorderSecret, WORKSPACE_RECORDING_ALLOWED: "true" } : {}),
-    ...(pg ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() } : {}),
-  }, [...installed, probe]).finally(() => { if (pg) t.after(() => pg.stop()); });
+  const app = await accountsServer(
+    t,
+    {
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-ma8-tests",
+      WORKSPACE_MODULES:
+        "organization,authorization,admin,notifications,models,copilot,rtc,meet,recording,hostcontrolsprobe",
+      WORKSPACE_WORKER: "embedded",
+      WORKSPACE_WORKER_INTERVAL: "50",
+      WORKSPACE_RTC_MEDIA_TIMEOUT_SECONDS: "1",
+      WORKSPACE_RTC_MEDIA_URL: media.url,
+      WORKSPACE_RTC_MEDIA_SECRET: mediaSecret,
+      ...(recorder
+        ? {
+            WORKSPACE_RECORDING_URL: recorder.url,
+            WORKSPACE_RECORDING_SECRET: recorderSecret,
+            WORKSPACE_RECORDING_ALLOWED: "true",
+          }
+        : {}),
+      ...(pg ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() } : {}),
+    },
+    [...installed, probe],
+  ).finally(() => {
+    if (pg) t.after(() => pg.stop());
+  });
 
   const who: Record<string, Headers> = {
     olga: await app.person("olga", "owner"),
@@ -110,24 +145,40 @@ async function workspace(t: TestContext, engine: "sqlite" | "postgres", options:
     return JSON.parse(body.result.content[0].text) as T;
   };
   const meeting = async (host: string, input: Record<string, unknown> = {}) => {
-    const made = await http<{ meeting: { id: string; code: string } }>("meet.meeting.create", {
-      title: "Team sync", cohosts: ["bob"], invitees: ["cho"], ...input,
-    }, host);
+    const made = await http<{ meeting: { id: string; code: string } }>(
+      "meet.meeting.create",
+      {
+        title: "Team sync",
+        cohosts: ["bob"],
+        invitees: ["cho"],
+        ...input,
+      },
+      host,
+    );
     return made.meeting;
   };
   const join = async (code: string, as: string) =>
     (await http<{ join: JoinAnswer }>("meet.session.join", { code, clientKind: "page" }, as)).join;
 
-  const acting = (delegation: AgentDelegation): ExecutionContext => withAppointment({
-    workspace: "default",
-    role: "member",
-    actor: { id: "ada", name: "ada", kind: "person", agent: { id: mochi.id, name: mochi.label, onItsOwn: true } },
-    scopes: ["read", "write"],
-    channel: "mcp",
-    requestId: randomUUID(),
-  }, delegation);
+  const acting = (delegation: AgentDelegation): ExecutionContext =>
+    withAppointment(
+      {
+        workspace: "default",
+        role: "member",
+        actor: { id: "ada", name: "ada", kind: "person", agent: { id: mochi.id, name: mochi.label, onItsOwn: true } },
+        scopes: ["read", "write"],
+        channel: "mcp",
+        requestId: randomUUID(),
+      },
+      delegation,
+    );
 
-  async function eventually<T>(read: () => Promise<T> | T, holds: (value: T) => boolean, what: string, ms = 10_000): Promise<T> {
+  async function eventually<T>(
+    read: () => Promise<T> | T,
+    holds: (value: T) => boolean,
+    what: string,
+    ms = 10_000,
+  ): Promise<T> {
     const end = Date.now() + ms;
     for (;;) {
       const value = await read();
@@ -138,7 +189,11 @@ async function workspace(t: TestContext, engine: "sqlite" | "postgres", options:
   }
 
   const events = async (type: string) =>
-    ((await app.database.work.outbox.list({ workspace: "default", type, limit: 200 })) as unknown as { data: Record<string, any> }[]).reverse();
+    (
+      (await app.database.work.outbox.list({ workspace: "default", type, limit: 200 })) as unknown as {
+        data: Record<string, any>;
+      }[]
+    ).reverse();
 
   const expectConfirmation = async (run: Promise<unknown>, what: string): Promise<string> => {
     let reqId = "";
@@ -156,7 +211,22 @@ async function workspace(t: TestContext, engine: "sqlite" | "postgres", options:
     return reqId;
   };
 
-  return { app, media, delegations, who, mochi, http, tool, meeting, join, acting, eventually, events, expectConfirmation, registry: () => registry };
+  return {
+    app,
+    media,
+    delegations,
+    who,
+    mochi,
+    http,
+    tool,
+    meeting,
+    join,
+    acting,
+    eventually,
+    events,
+    expectConfirmation,
+    registry: () => registry,
+  };
 }
 
 for (const engine of ["sqlite", "postgres"] as const) {
@@ -183,7 +253,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(gusJoin.admission.outcome, "wait");
     const waitingState = await ws.eventually(
       () => ws.tool<AppointmentView>("meet.agent.get", { call }, "ada"),
-      (view) => (view.pending?.length ?? 0) >= 1 && view.pending!.some((req) => req.capability === "rtc.participant.admit"),
+      (view) =>
+        (view.pending?.length ?? 0) >= 1 && view.pending!.some((req) => req.capability === "rtc.participant.admit"),
       "pending confirmation for admitting external guest gus",
     );
     const req = waitingState.pending!.find((entry) => entry.capability === "rtc.participant.admit")!;
@@ -219,11 +290,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // RTC-022: if the meeting disables guests while a guest is waiting, the agent is refused from admitting them.
     const mtgNoGuests = await ws.meeting("ada", { access: "restricted", guests: true });
     const call2 = (await ws.join(mtgNoGuests.code, "ada")).call.id;
-    const app2 = await ws.http<AppointmentView>("meet.agent.appoint", { call: call2, admitRule: { invited: true, organization: false } }, "ada");
+    const app2 = await ws.http<AppointmentView>(
+      "meet.agent.appoint",
+      { call: call2, admitRule: { invited: true, organization: false } },
+      "ada",
+    );
     const gusWaiting2 = await ws.join(mtgNoGuests.code, "gus");
     await ws.http("meet.meeting.update", { meeting: mtgNoGuests.id, guests: false }, "ada");
     await assert.rejects(
-      ws.registry().execute("rtc.participant.admit", { call: call2, participant: gusWaiting2.participant, admit: true }, ws.acting(app2.delegation!)),
+      ws
+        .registry()
+        .execute(
+          "rtc.participant.admit",
+          { call: call2, participant: gusWaiting2.participant, admit: true },
+          ws.acting(app2.delegation!),
+        ),
       (err: unknown) => err instanceof WorkspaceError && err.code === "forbidden",
       "RTC-022: agent cannot admit a guest when the meeting disables guests",
     );
@@ -240,9 +321,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const agent = ws.acting(delegation);
 
     // Mochi mutes Cho with a reason (free host act, no confirmation needed).
-    await ws.registry().execute("rtc.participant.restrict", {
-      call, participant: choJoin.participant, stop: ["audio"], reason: "Background noise",
-    }, agent);
+    await ws.registry().execute(
+      "rtc.participant.restrict",
+      {
+        call,
+        participant: choJoin.participant,
+        stop: ["audio"],
+        reason: "Background noise",
+      },
+      agent,
+    );
 
     const snap = await ws.tool<CallSnapshot>("rtc.call.get", { call }, "cho");
     const choView = snap.participants.find((p) => p.user.id === "cho")!;
@@ -260,15 +348,27 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(muteNotice.private, true);
 
     const forDan = await ws.http<AppointmentView>("meet.agent.get", { call }, "dan");
-    assert.equal((forDan.activity ?? []).some((act) => act.action === "mute" && act.target?.user === "cho"), false, "private mute notice is hidden from unrelated participant Dan");
+    assert.equal(
+      (forDan.activity ?? []).some((act) => act.action === "mute" && act.target?.user === "cho"),
+      false,
+      "private mute notice is hidden from unrelated participant Dan",
+    );
 
     // Privacy invariant: call-wide SSE/business events (`rtc.call.changed`, `meet.agent.acted`) must NEVER leak Cho's private mute reason.
     const changedEvents = await ws.events("rtc.call.changed");
-    assert.equal(changedEvents.some((e) => JSON.stringify(e.data).includes("Background noise") || "reason" in e.data || "targetUser" in e.data), false,
-      "rtc.call.changed never leaks private mute reason or targetUser");
+    assert.equal(
+      changedEvents.some(
+        (e) => JSON.stringify(e.data).includes("Background noise") || "reason" in e.data || "targetUser" in e.data,
+      ),
+      false,
+      "rtc.call.changed never leaks private mute reason or targetUser",
+    );
     const actedEvents = await ws.events("meet.agent.acted");
-    assert.equal(actedEvents.some((e) => e.data.action === "mute" || JSON.stringify(e.data).includes("Background noise")), false,
-      "meet.agent.acted never broadcasts private mute notices call-wide");
+    assert.equal(
+      actedEvents.some((e) => e.data.action === "mute" || JSON.stringify(e.data).includes("Background noise")),
+      false,
+      "meet.agent.acted never broadcasts private mute notices call-wide",
+    );
 
     // Cho receives a private notification explaining why and that they can unmute anytime.
     const choNotifs = await ws.eventually(
@@ -280,17 +380,26 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Hard invariant (RTC-010, RTC-012): no capability turns a participant's microphone or camera ON,
     // and Cho keeps `media.publishAudio` in their own actions so they can unmute themselves locally at any time.
-    const allCaps = ws.registry().definitions().map((c) => c.id);
-    assert.equal(allCaps.some((id) => /unmute|unstop|enable.*audio|enable.*video/i.test(id)), false, "no server capability enables anyone's mic or camera (RTC-010, RTC-012)");
+    const allCaps = ws
+      .registry()
+      .definitions()
+      .map((c) => c.id);
+    assert.equal(
+      allCaps.some((id) => /unmute|unstop|enable.*audio|enable.*video/i.test(id)),
+      false,
+      "no server capability enables anyone's mic or camera (RTC-010, RTC-012)",
+    );
     const choSnap = await ws.http<CallSnapshot>("rtc.call.get", { call }, "cho");
     assert.equal(choSnap.participants.find((p) => p.user.id === "cho")!.stopped.audio, true);
     assert.ok(choSnap.you.actions.includes("media.publishAudio"), "Cho retains local permission to unmute themselves");
 
     // Audit record names the agent actor and delegation appointment id (AGH-176).
-    const audits = await ws.http<{ capability: string; actor: { id: string; agent?: { id: string } }; operation?: { appointment?: string } }[]>(
-      "admin.audit.list", { limit: 50 }, "olga",
+    const audits = await ws.http<
+      { capability: string; actor: { id: string; agent?: { id: string } }; operation?: { appointment?: string } }[]
+    >("admin.audit.list", { limit: 50 }, "olga");
+    const muteAudit = audits.find(
+      (entry) => entry.capability === "rtc.participant.restrict" && entry.actor.agent?.id === ws.mochi.id,
     );
-    const muteAudit = audits.find((entry) => entry.capability === "rtc.participant.restrict" && entry.actor.agent?.id === ws.mochi.id);
     assert.ok(muteAudit, "audit log records agent-attributed mute");
     assert.equal(muteAudit!.operation?.appointment, delegation.id);
   });
@@ -320,7 +429,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Declining leaves Cho in the call.
     await ws.http("workspace.request.decide", { id: reqId, decision: "decline" }, "ada");
     await wait(200);
-    assert.equal((await ws.http<CallSnapshot>("rtc.call.get", { call }, "ada")).participants.find((p) => p.user.id === "cho")?.admission, "admitted");
+    assert.equal(
+      (await ws.http<CallSnapshot>("rtc.call.get", { call }, "ada")).participants.find((p) => p.user.id === "cho")
+        ?.admission,
+      "admitted",
+    );
 
     // Asking again and approving executes the removal once and records attribution.
     const reqId2 = await ws.expectConfirmation(
@@ -361,19 +474,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
     };
     await ws.http("meet.agent.update", { call, revision: delegation.revision, lists }, "ada");
     await ws.registry().execute("rtc.participant.remove", { call, participant: danJoin.participant }, agent);
-    assert.equal((await ws.http<CallSnapshot>("rtc.call.get", { call }, "ada")).participants.find((p) => p.user.id === "dan")?.admission, "removed");
+    assert.equal(
+      (await ws.http<CallSnapshot>("rtc.call.get", { call }, "ada")).participants.find((p) => p.user.id === "dan")
+        ?.admission,
+      "removed",
+    );
 
     // Organization sets `copilot.agentHostRemoveParticipant = "never"` -> narrowing policy overrides the host's `free` setting immediately!
-    await ws.http("admin.setting.change", { key: "copilot.agentHostRemoveParticipant", value: "never", expectedVersion: 0 }, "olga");
+    await ws.http(
+      "admin.setting.change",
+      { key: "copilot.agentHostRemoveParticipant", value: "never", expectedVersion: 0 },
+      "olga",
+    );
     const afterPolicy = await ws.http<AppointmentView>("meet.agent.get", { call }, "ada");
     const removePolicy = afterPolicy.actPolicies?.find((entry) => entry.capability === "rtc.participant.remove");
     assert.equal(removePolicy?.most, "never");
     assert.equal(removePolicy?.rule?.key, "copilot.agentHostRemoveParticipant");
 
-    const bobParticipant = (await ws.http<CallSnapshot>("rtc.call.get", { call }, "ada")).participants.find((p) => p.user.id === "ada")!;
+    const bobParticipant = (await ws.http<CallSnapshot>("rtc.call.get", { call }, "ada")).participants.find(
+      (p) => p.user.id === "ada",
+    )!;
     await assert.rejects(
       ws.registry().execute("rtc.participant.remove", { call, participant: bobParticipant.id }, agent),
-      (err: unknown) => err instanceof WorkspaceError && err.code === "forbidden" && /copilot\.agentHostRemoveParticipant/.test(JSON.stringify(err.toBody())),
+      (err: unknown) =>
+        err instanceof WorkspaceError &&
+        err.code === "forbidden" &&
+        /copilot\.agentHostRemoveParticipant/.test(JSON.stringify(err.toBody())),
       "organization narrowing rule forbids removal even when host moved it to free",
     );
   });
@@ -390,7 +516,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const agent = ws.acting(delegation);
 
     const attendance = await ws.eventually(
-      () => ws.registry().execute("meet.attendance.get", { meeting: mtg.id, call }, agent) as Promise<{ enabled: boolean }>,
+      () =>
+        ws.registry().execute("meet.attendance.get", { meeting: mtg.id, call }, agent) as Promise<{ enabled: boolean }>,
       (res) => res.enabled === true,
       "attendance enabled automatically when configured on appointment",
     );
@@ -401,7 +528,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const unmarkedAgent: ExecutionContext = {
       workspace: "default",
       role: "member",
-      actor: { id: "ada", name: "ada", kind: "person", agent: { id: ws.mochi.id, name: ws.mochi.label, onItsOwn: true } },
+      actor: {
+        id: "ada",
+        name: "ada",
+        kind: "person",
+        agent: { id: ws.mochi.id, name: ws.mochi.label, onItsOwn: true },
+      },
       scopes: ["read", "write"],
       channel: "mcp",
       requestId: randomUUID(),
@@ -453,7 +585,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ws.registry().execute("recording.recording.stop", { call }, agent);
     await ws.eventually(
       () => ws.http<CallRecordingStatus>("recording.call.get", { call }, "ada"),
-      (st) => !st.recording || st.recording.state === "finalizing" || st.recording.state === "ready" || st.recording.state === "failed" || st.recording.state === "partial",
+      (st) =>
+        !st.recording ||
+        st.recording.state === "finalizing" ||
+        st.recording.state === "ready" ||
+        st.recording.state === "failed" ||
+        st.recording.state === "partial",
       "agent stopped its own recording without asking",
     );
 
@@ -466,7 +603,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ws.http("recording.recording.start", { call }, "bob");
     const humanRec = await ws.eventually(
       () => ws.http<CallRecordingStatus>("recording.call.get", { call }, "ada"),
-      (st) => st.recording !== undefined && (st.recording.state === "requested" || st.recording.state === "recording") && !st.recording.startedByAgent,
+      (st) =>
+        st.recording !== undefined &&
+        (st.recording.state === "requested" || st.recording.state === "recording") &&
+        !st.recording.startedByAgent,
       "human co-host started recording",
     );
     assert.equal(humanRec.recording?.startedByAgent, undefined);
@@ -498,7 +638,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
   test(`${engine}: HAT-60: take over withdraws pending confirmations & blocks all host acts immediately; resume restores; stop ends within 5s and only stops one occurrence of a series (AGH-175, AGH-302)`, async (t) => {
     const ws = await workspace(t, engine);
-    const weekly = await ws.meeting("ada", { start: Date.now() + 3_600_000, end: Date.now() + 7_200_000, recurrence: "FREQ=WEEKLY" });
+    const weekly = await ws.meeting("ada", {
+      start: Date.now() + 3_600_000,
+      end: Date.now() + 7_200_000,
+      recurrence: "FREQ=WEEKLY",
+    });
     await ws.http("meet.agent.appoint", { meeting: weekly.id, series: true }, "ada");
     const call = (await ws.join(weekly.code, "ada")).call.id;
     const bobJoin = await ws.join(weekly.code, "bob");
@@ -516,7 +660,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
       ws.registry().execute("rtc.participant.remove", { call, participant: choJoin.participant }, agent),
       "pending confirmation created before hold",
     );
-    assert.ok((await ws.http<AppointmentView>("meet.agent.get", { call }, "ada")).pending?.some((p) => p.id === pendingId));
+    assert.ok(
+      (await ws.http<AppointmentView>("meet.agent.get", { call }, "ada")).pending?.some((p) => p.id === pendingId),
+    );
 
     // Co-host Bob takes over ("hold"): pending confirmations are withdrawn immediately!
     await ws.tool("meet.agent.hold", { call }, "bob");
@@ -528,26 +674,44 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // While held, ANY host act (even a free one like mute) is strictly refused!
     await assert.rejects(
-      ws.registry().execute("rtc.participant.restrict", { call, participant: choJoin.participant, stop: ["audio"] }, agent),
-      (err: unknown) => err instanceof WorkspaceError && err.code === "forbidden" && /took over|held/i.test(err.message),
+      ws
+        .registry()
+        .execute("rtc.participant.restrict", { call, participant: choJoin.participant, stop: ["audio"] }, agent),
+      (err: unknown) =>
+        err instanceof WorkspaceError && err.code === "forbidden" && /took over|held/i.test(err.message),
       "agent cannot perform host acts while held",
     );
 
     // Appointer Ada resumes hosting -> host acts work again.
     await ws.http("meet.agent.resume", { call }, "ada");
-    await ws.registry().execute("rtc.participant.restrict", { call, participant: choJoin.participant, stop: ["audio"], reason: "Echo" }, agent);
-    assert.equal((await ws.http<CallSnapshot>("rtc.call.get", { call }, "cho")).participants.find((p) => p.user.id === "cho")?.stopped.audio, true);
+    await ws
+      .registry()
+      .execute(
+        "rtc.participant.restrict",
+        { call, participant: choJoin.participant, stop: ["audio"], reason: "Echo" },
+        agent,
+      );
+    assert.equal(
+      (await ws.http<CallSnapshot>("rtc.call.get", { call }, "cho")).participants.find((p) => p.user.id === "cho")
+        ?.stopped.audio,
+      true,
+    );
 
     // Stopping by `{ call }` ends this occurrence within 5s, while keeping the recurring series waiting for future occurrences.
     const startedStop = Date.now();
     await ws.tool("meet.agent.stop", { call }, "ada");
-    assert.ok(Date.now() - startedStop < CALL_AGENT_BOUNDS.stopSeconds * 1000, "stop completed within 5 seconds (AGH-302)");
+    assert.ok(
+      Date.now() - startedStop < CALL_AGENT_BOUNDS.stopSeconds * 1000,
+      "stop completed within 5 seconds (AGH-302)",
+    );
     const seriesState = await ws.http<AppointmentView>("meet.agent.get", { meeting: weekly.id }, "ada");
     assert.equal(seriesState.waiting, true, "stopping one occurrence leaves the recurring series waiting");
 
     // After stop, the revoked delegation cannot execute host acts.
     await assert.rejects(
-      ws.registry().execute("rtc.participant.restrict", { call, participant: choJoin.participant, stop: ["audio"] }, agent),
+      ws
+        .registry()
+        .execute("rtc.participant.restrict", { call, participant: choJoin.participant, stop: ["audio"] }, agent),
       (err: unknown) => err instanceof WorkspaceError && err.code === "forbidden",
       "revoked agent cannot perform host acts",
     );

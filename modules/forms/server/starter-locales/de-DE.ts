@@ -18,6 +18,7 @@ export default {
   titleRequired: "Ein Formulartitel ist erforderlich.",
   fieldAccess: "Wählen Sie eine intelligente Tabelle aus, die Sie bearbeiten können.",
   fieldChanged: "Ein verknüpftes Feld wurde geändert. Der Formularbearbeiter muss es erneut auswählen.",
-  invalidBinding: "Wählen Sie jedes Feld nur einmal aus derselben Tabelle aus. Prüfen Sie Feldtypen und Auswahloptionen.",
-  options: ["Option 1","Option 2"],
+  invalidBinding:
+    "Wählen Sie jedes Feld nur einmal aus derselben Tabelle aus. Prüfen Sie Feldtypen und Auswahloptionen.",
+  options: ["Option 1", "Option 2"],
 };

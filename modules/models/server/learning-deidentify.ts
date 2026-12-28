@@ -11,39 +11,159 @@ import type { DeidentificationRules, LearningSamplePayload, TrlMessage } from "@
 
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const SSN_RE = /\b\d{3}-\d{2}-\d{4}\b/g;
-const PREFIXED_ID_RE = /\b(?:SSN|EIN|TIN|ID|EMP|TAX|INV|ACCT|ACC|PASSPORT|CUST|CONTRACT)[-#:\s]?[A-Z0-9]{2,}(?:-[A-Z0-9]{2,})*\b/g;
+const PREFIXED_ID_RE =
+  /\b(?:SSN|EIN|TIN|ID|EMP|TAX|INV|ACCT|ACC|PASSPORT|CUST|CONTRACT)[-#:\s]?[A-Z0-9]{2,}(?:-[A-Z0-9]{2,})*\b/g;
 const CODE_ID_RE = /\b[A-Z]{2,4}-\d{4,}(?:-[A-Z0-9]+)?\b/g;
 const PHONE_RE = /(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)|\b\d{3})[\s.-]\d{3,4}[\s.-]\d{4}\b/g;
 
-const MONEY_PREFIX_RE = /(?:[$€£¥₹\uFFE5]|(?:USD|EUR|GBP|CNY|RMB|JPY|CAD|AUD)\s?)\s?\d[\d,]*(?:\.\d{1,2})?(?:\s?(?:k|K|M|B|million|billion|thousand))?(?![A-Za-z0-9_])/g;
-const MONEY_SUFFIX_RE = /(?<![A-Za-z0-9_])\d[\d,]*(?:\.\d{1,2})?\s?(?:(?:USD|EUR|GBP|CNY|RMB|JPY|dollars?|euros?|yuan|pounds?)(?![A-Za-z0-9_])|\u5143)/gi;
+const MONEY_PREFIX_RE =
+  /(?:[$€£¥₹\uFFE5]|(?:USD|EUR|GBP|CNY|RMB|JPY|CAD|AUD)\s?)\s?\d[\d,]*(?:\.\d{1,2})?(?:\s?(?:k|K|M|B|million|billion|thousand))?(?![A-Za-z0-9_])/g;
+const MONEY_SUFFIX_RE =
+  /(?<![A-Za-z0-9_])\d[\d,]*(?:\.\d{1,2})?\s?(?:(?:USD|EUR|GBP|CNY|RMB|JPY|dollars?|euros?|yuan|pounds?)(?![A-Za-z0-9_])|\u5143)/gi;
 
 const HONORIFIC_PERSON_RE = /\b(?:Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.)\s+\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+)?\b/gu;
-const CONTEXT_PERSON_RE = /\b(Dear|Hi|Hello|From|To|Signed|Approver|Author|Owner|Manager|Reviewer|Prepared by|Approved by|Contact)(:?\s+)(\p{Lu}\p{Ll}{1,24}\s+\p{Lu}\p{Ll}{1,24})(?![\p{L}\p{N}_])/gu;
+const CONTEXT_PERSON_RE =
+  /\b(Dear|Hi|Hello|From|To|Signed|Approver|Author|Owner|Manager|Reviewer|Prepared by|Approved by|Contact)(:?\s+)(\p{Lu}\p{Ll}{1,24}\s+\p{Lu}\p{Ll}{1,24})(?![\p{L}\p{N}_])/gu;
 const FULL_NAME_RE = /(?<![\p{L}\p{N}_])(\p{Lu}\p{Ll}{1,20})\s+(\p{Lu}\p{Ll}{1,20})(?![\p{L}\p{N}_])/gu;
 
 const CJK_SCRIPT_RE = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 
 /** Keys inside `payload.metadata` carrying opaque identifiers or structural metadata rather than free text. */
 const OPAQUE_METADATA_KEYS = new Set([
-  "captureId", "resourceId", "sourceResourceId", "sourceResourceType", "resourceType",
-  "templateId", "id", "userId", "departmentId", "capabilityIds", "objectTypes", "kind", "outcome",
+  "captureId",
+  "resourceId",
+  "sourceResourceId",
+  "sourceResourceType",
+  "resourceType",
+  "templateId",
+  "id",
+  "userId",
+  "departmentId",
+  "capabilityIds",
+  "objectTypes",
+  "kind",
+  "outcome",
 ]);
 
 /** Common two-word capitalized phrases, product terms and ontology types that are NOT person names. */
 const NON_PERSON_WORDS = new Set([
-  "Open", "Workspace", "Google", "Microsoft", "Sales", "Engineering", "Finance", "Legal", "Marketing",
-  "Human", "Resources", "Annual", "Quarterly", "Monthly", "Weekly", "Daily", "Project", "Contract",
-  "Document", "Spreadsheet", "Presentation", "Action", "Item", "Meeting", "Minutes", "Shared", "Drive",
-  "Team", "Department", "Organization", "Company", "Policy", "Review", "Approval", "Budget", "Report",
-  "Summary", "Status", "Update", "Draft", "Final", "Version", "Release", "Dataset", "Model", "Prompt",
-  "System", "Assistant", "User", "Tool", "Call", "Result", "North", "South", "East", "West", "United",
-  "States", "New", "York", "San", "Francisco", "Los", "Angeles", "Please", "Thank", "Best", "Regards",
-  "Kind", "Hello", "Dear", "Subject", "Date", "Time", "Total", "Amount", "Invoice", "Order", "Purchase",
-  "Expense", "Claim", "Service", "Account", "Knowledge", "Graph", "Ontology", "Topic", "Decision",
-  "Message", "Conversation", "Calendar", "Event", "Mail", "Chat", "Meet", "Sites", "Flows", "Copilot",
-  "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
-  "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
+  "Open",
+  "Workspace",
+  "Google",
+  "Microsoft",
+  "Sales",
+  "Engineering",
+  "Finance",
+  "Legal",
+  "Marketing",
+  "Human",
+  "Resources",
+  "Annual",
+  "Quarterly",
+  "Monthly",
+  "Weekly",
+  "Daily",
+  "Project",
+  "Contract",
+  "Document",
+  "Spreadsheet",
+  "Presentation",
+  "Action",
+  "Item",
+  "Meeting",
+  "Minutes",
+  "Shared",
+  "Drive",
+  "Team",
+  "Department",
+  "Organization",
+  "Company",
+  "Policy",
+  "Review",
+  "Approval",
+  "Budget",
+  "Report",
+  "Summary",
+  "Status",
+  "Update",
+  "Draft",
+  "Final",
+  "Version",
+  "Release",
+  "Dataset",
+  "Model",
+  "Prompt",
+  "System",
+  "Assistant",
+  "User",
+  "Tool",
+  "Call",
+  "Result",
+  "North",
+  "South",
+  "East",
+  "West",
+  "United",
+  "States",
+  "New",
+  "York",
+  "San",
+  "Francisco",
+  "Los",
+  "Angeles",
+  "Please",
+  "Thank",
+  "Best",
+  "Regards",
+  "Kind",
+  "Hello",
+  "Dear",
+  "Subject",
+  "Date",
+  "Time",
+  "Total",
+  "Amount",
+  "Invoice",
+  "Order",
+  "Purchase",
+  "Expense",
+  "Claim",
+  "Service",
+  "Account",
+  "Knowledge",
+  "Graph",
+  "Ontology",
+  "Topic",
+  "Decision",
+  "Message",
+  "Conversation",
+  "Calendar",
+  "Event",
+  "Mail",
+  "Chat",
+  "Meet",
+  "Sites",
+  "Flows",
+  "Copilot",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ]);
 
 export interface DeidentificationContext {
@@ -85,7 +205,9 @@ class SampleReplacer {
     // Longest names first so "Alice Johnson" replaces before "Alice".
     this.knownNames = [...names].sort((a, b) => b.length - a.length);
     this.knownEmails = [...emails].sort((a, b) => b.length - a.length);
-    this.ontologyWords = new Set((context.ontologyTypes ?? []).flatMap((t) => t.replace(/^org\./, "").split(/(?=[A-Z])/)));
+    this.ontologyWords = new Set(
+      (context.ontologyTypes ?? []).flatMap((t) => t.replace(/^org\./, "").split(/(?=[A-Z])/)),
+    );
     this.customKeyMap = new Map();
     for (const custom of context.rules.customTypes ?? []) {
       const short = custom.replace(/^org\./, "");
@@ -147,7 +269,10 @@ class SampleReplacer {
       const short = custom.replace(/^org\./, "");
       if (!short) continue;
       const prefix = short.toUpperCase().replace(/[^A-Z0-9]/g, "_");
-      const tagged = new RegExp(`(\\b(?:${escapeRegExp(custom)}|${escapeRegExp(short)})\\s*:\\s*)([^\\n,.;"\\}\\]]{2,60})`, "g");
+      const tagged = new RegExp(
+        `(\\b(?:${escapeRegExp(custom)}|${escapeRegExp(short)})\\s*:\\s*)([^\\n,.;"\\}\\]]{2,60})`,
+        "g",
+      );
       out = out.replace(tagged, (match, lead: string, val: string) => {
         const trimmed = val.trim();
         if (!trimmed || /^\[[A-Z0-9_]+\]$/.test(trimmed)) return match;
@@ -165,10 +290,13 @@ class SampleReplacer {
         out = out.replace(re, (m) => this.token("Person", "PERSON", m));
       }
       out = out.replace(HONORIFIC_PERSON_RE, (m) => this.token("Person", "PERSON", m));
-      out = out.replace(CONTEXT_PERSON_RE, (_full, lead: string, sep: string, name: string) =>
-        `${lead}${sep}${this.token("Person", "PERSON", name)}`);
+      out = out.replace(
+        CONTEXT_PERSON_RE,
+        (_full, lead: string, sep: string, name: string) => `${lead}${sep}${this.token("Person", "PERSON", name)}`,
+      );
       out = out.replace(FULL_NAME_RE, (full, first: string, second: string) =>
-        this.isLikelyPersonPair(first, second) ? this.token("Person", "PERSON", full) : full);
+        this.isLikelyPersonPair(first, second) ? this.token("Person", "PERSON", full) : full,
+      );
     }
 
     return out;
@@ -249,7 +377,10 @@ export function deidentifyText(text: string, context: DeidentificationContext): 
   return { value: replacer.text(text), placeholders: replacer.summary() };
 }
 
-export function deidentifySamplePayload(payload: LearningSamplePayload, context: DeidentificationContext): DeidentificationResult<LearningSamplePayload> {
+export function deidentifySamplePayload(
+  payload: LearningSamplePayload,
+  context: DeidentificationContext,
+): DeidentificationResult<LearningSamplePayload> {
   const replacer = new SampleReplacer(context);
   if (payload.format === "trl_dpo") {
     return {

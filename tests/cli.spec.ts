@@ -1,9 +1,9 @@
-import { cli, installCli, signInCli } from "./support/cli";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { call, closeAccounts, PAGE, prepareAccounts, remove, visit } from "./support/accounts";
+import { cli, installCli, signInCli } from "./support/cli";
 
 /*
  * The command line (apps/cli, W9) against the server with accounts: it signs in with a device code that Grace
@@ -11,8 +11,12 @@ import { call, closeAccounts, PAGE, prepareAccounts, remove, visit } from "./sup
  */
 
 let accounts: Page[];
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Grace Hopper"); });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Grace Hopper");
+});
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
 test("the command line signs in with a code Grace confirms on the page, works as her, reads its skills, edits a sheet, and logs out (W9, AGT-13)", async () => {
   test.setTimeout(90_000);
@@ -33,7 +37,9 @@ test("the command line signs in with a code Grace confirms on the page, works as
     expect(files.output()).toContain(name);
     // The organization's audit log says it was Grace, through the command line.
     await visit(hedy, "#/admin/p/console.audit");
-    await expect(hedy.getByRole("row", { name: /drive\.folder\.create/ }).first()).toContainText("Grace Hopper through Open Workspace CLI");
+    await expect(hedy.getByRole("row", { name: /drive\.folder\.create/ }).first()).toContainText(
+      "Grace Hopper through Open Workspace CLI",
+    );
     // An administrative capability needs the grant to say so, which this one does not.
     const refused = cli(home, "call", "identity.client.list");
     expect(await refused.ended).toBe(4);
@@ -70,17 +76,45 @@ test("the command line signs in with a code Grace confirms on the page, works as
     expect(await skill.ended, skill.errors()).toBe(0);
     expect(skill.output()).toContain(`This is Open Workspace ${version}.`);
     expect(skill.output()).toContain("`ows drive file list`");
-    const sheet = cli(home, "office", "document", "create", "--kind", "sheet", "--name", `${name} budget`, "--folder", folder.id, "--data", JSON.stringify({ rows: [["Item", "Cost"]] }));
+    const sheet = cli(
+      home,
+      "office",
+      "document",
+      "create",
+      "--kind",
+      "sheet",
+      "--name",
+      `${name} budget`,
+      "--folder",
+      folder.id,
+      "--data",
+      JSON.stringify({ rows: [["Item", "Cost"]] }),
+    );
     expect(await sheet.ended, sheet.errors()).toBe(0);
     const book = JSON.parse(sheet.output()) as { id: string };
     const sheets = cli(home, "office", "sheet", "read", book.id);
     expect(await sheets.ended, sheets.errors()).toBe(0);
     const first = (JSON.parse(sheets.output()) as { sheets: { name: string }[] }).sheets[0].name;
-    const written = cli(home, "office", "sheet", "write", book.id, "--sheet", first, "--cell", "A2", "--rows", JSON.stringify([["Pens", 2]]));
+    const written = cli(
+      home,
+      "office",
+      "sheet",
+      "write",
+      book.id,
+      "--sheet",
+      first,
+      "--cell",
+      "A2",
+      "--rows",
+      JSON.stringify([["Pens", 2]]),
+    );
     expect(await written.ended, written.errors()).toBe(0);
     const read = cli(home, "office", "sheet", "read", book.id);
     expect(await read.ended, read.errors()).toBe(0);
-    expect((JSON.parse(read.output()) as { values: unknown[][] }).values).toEqual([["Item", "Cost"], ["Pens", 2]]);
+    expect((JSON.parse(read.output()) as { values: unknown[][] }).values).toEqual([
+      ["Item", "Cost"],
+      ["Pens", 2],
+    ]);
 
     // Logging out takes the access back; the folder goes too, so the next run finds the workspace as it was.
     const logout = cli(home, "logout");
@@ -102,10 +136,27 @@ test("GAT-13: instants, dates and local times go through the command line as the
     installCli(home);
     await signInCli(home, page);
     // A local time and its zone in, an instant out: each in its own field, in its own form.
-    const resolved = cli(home, "call", "calendar.time.resolve", JSON.stringify({ local: "2026-11-20T09:00", timeZone: "Asia/Tokyo" }));
+    const resolved = cli(
+      home,
+      "call",
+      "calendar.time.resolve",
+      JSON.stringify({ local: "2026-11-20T09:00", timeZone: "Asia/Tokyo" }),
+    );
     expect(await resolved.ended, resolved.errors()).toBe(0);
-    const answer = JSON.parse(resolved.output()) as { kind: string; local: string; instant: string; timeZone: string; offsetSeconds: number };
-    expect(answer).toMatchObject({ kind: "exact", local: "2026-11-20T09:00:00", instant: "2026-11-20T00:00:00.000Z", timeZone: "Asia/Tokyo", offsetSeconds: 32_400 });
+    const answer = JSON.parse(resolved.output()) as {
+      kind: string;
+      local: string;
+      instant: string;
+      timeZone: string;
+      offsetSeconds: number;
+    };
+    expect(answer).toMatchObject({
+      kind: "exact",
+      local: "2026-11-20T09:00:00",
+      instant: "2026-11-20T00:00:00.000Z",
+      timeZone: "Asia/Tokyo",
+      offsetSeconds: 32_400,
+    });
     // What came out goes back in as it is, as flags of the capability's own command, and gives back what went in.
     const back = cli(home, "calendar", "time", "resolve", "--instant", answer.instant, "--time-zone", "Asia/Tokyo");
     expect(await back.ended, back.errors()).toBe(0);
@@ -113,13 +164,34 @@ test("GAT-13: instants, dates and local times go through the command line as the
     // A date is a day with bounds in a zone, never a midnight.
     const day = cli(home, "calendar", "time", "resolve", "--date", "2026-03-08", "--time-zone", "America/New_York");
     expect(await day.ended, day.errors()).toBe(0);
-    expect(JSON.parse(day.output())).toMatchObject({ kind: "day", date: "2026-03-08", start: "2026-03-08T05:00:00.000Z", end: "2026-03-09T04:00:00.000Z" });
+    expect(JSON.parse(day.output())).toMatchObject({
+      kind: "day",
+      date: "2026-03-08",
+      start: "2026-03-08T05:00:00.000Z",
+      end: "2026-03-09T04:00:00.000Z",
+    });
     // A time the clocks skip comes back with the reason and the choice, not with a guess.
-    const skipped = cli(home, "calendar", "time", "resolve", "--local", "2026-03-08T02:30", "--time-zone", "America/New_York");
+    const skipped = cli(
+      home,
+      "calendar",
+      "time",
+      "resolve",
+      "--local",
+      "2026-03-08T02:30",
+      "--time-zone",
+      "America/New_York",
+    );
     expect(await skipped.ended, skipped.errors()).toBe(0);
-    expect(JSON.parse(skipped.output())).toMatchObject({ kind: "skipped", shiftedForward: { local: "2026-03-08T03:30:00", instant: "2026-03-08T07:30:00.000Z" } });
+    expect(JSON.parse(skipped.output())).toMatchObject({
+      kind: "skipped",
+      shiftedForward: { local: "2026-03-08T03:30:00", instant: "2026-03-08T07:30:00.000Z" },
+    });
     // Display text and one kind given for another are refused.
-    for (const wrong of [["--date", "Mar 8, 2026"], ["--instant", "2026-03-08T02:30:00"], ["--local", "2026-03-08T02:30:00Z"]]) {
+    for (const wrong of [
+      ["--date", "Mar 8, 2026"],
+      ["--instant", "2026-03-08T02:30:00"],
+      ["--local", "2026-03-08T02:30:00Z"],
+    ]) {
       const refused = cli(home, "calendar", "time", "resolve", ...wrong, "--time-zone", "America/New_York");
       expect(await refused.ended, wrong.join(" ")).not.toBe(0);
       expect(refused.errors(), wrong.join(" ")).toContain("invalid_input");
@@ -141,14 +213,28 @@ test("LAT-11: a to-do is made from the terminal as Grace with todos item create 
     const title = `Send the contract ${Date.now()}`;
     const made = cli(home, "todos", "item", "create", "--title", title, "--due", "2026-11-25");
     expect(await made.ended, made.errors()).toBe(0);
-    const todo = JSON.parse(made.output()) as { id: string; title: string; state: string; due: { date: string }; owner: { id: string }; createdBy: { kind: string; name: string } };
-    expect(todo).toMatchObject({ title, state: "open", due: { date: "2026-11-25" }, createdBy: { kind: "app", name: "Open Workspace CLI" } });
+    const todo = JSON.parse(made.output()) as {
+      id: string;
+      title: string;
+      state: string;
+      due: { date: string };
+      owner: { id: string };
+      createdBy: { kind: string; name: string };
+    };
+    expect(todo).toMatchObject({
+      title,
+      state: "open",
+      due: { date: "2026-11-25" },
+      createdBy: { kind: "app", name: "Open Workspace CLI" },
+    });
     // It is in her list, read back over the same command line.
     const listed = cli(home, "todos", "item", "list", "--view", "open");
     expect(await listed.ended, listed.errors()).toBe(0);
     expect(listed.output()).toContain(todo.id);
     await visit(hedy, "#/admin/p/console.audit");
-    await expect(hedy.getByRole("row", { name: /todos\.item\.create/ }).first()).toContainText("Grace Hopper through Open Workspace CLI");
+    await expect(hedy.getByRole("row", { name: /todos\.item\.create/ }).first()).toContainText(
+      "Grace Hopper through Open Workspace CLI",
+    );
     // Deleting cannot be undone, so the command line, an app acting for Grace, asks her first (AGP-031, AGP-034). Run
     // without a person at the terminal it ends at once, saying where she approves and the key to run it again with.
     const asked = cli(home, "todos", "item", "delete", todo.id);
@@ -157,7 +243,9 @@ test("LAT-11: a to-do is made from the terminal as Grace with todos item create 
     const key = /--key (cli-[0-9a-f-]{36})/.exec(asked.errors())?.[1];
     expect(request, asked.errors()).toBeTruthy();
     expect(key, asked.errors()).toBeTruthy();
-    expect(asked.errors()).toContain(`You must approve this yourself before it runs: open ${PAGE}/#/requests/${request}`);
+    expect(asked.errors()).toContain(
+      `You must approve this yourself before it runs: open ${PAGE}/#/requests/${request}`,
+    );
     // Run again with that key, it waits while she approves on the page, then deletes the to-do once.
     const removed = cli(home, "todos", "item", "delete", todo.id, "--key", key!, "--wait", "60");
     await expect.poll(() => removed.errors(), { timeout: 20_000 }).toContain("Waiting for your decision.");
@@ -198,11 +286,15 @@ test("Grace trusts the terminal for a day when she confirms its sign-in: what as
 
     // My agents shows the trust on the command line's card, and she stops it there.
     await visit(page, "#/agents");
-    const card = page.getByRole("region", { name: "Open Workspace CLI", exact: true }).filter({ hasText: "Trusted until" });
+    const card = page
+      .getByRole("region", { name: "Open Workspace CLI", exact: true })
+      .filter({ hasText: "Trusted until" });
     await expect(card).toHaveCount(1);
     await expect(card.getByText(/^Trusted until /)).toBeVisible();
     await card.getByRole("button", { name: /^Stop trusting Open Workspace CLI's terminal in / }).click();
-    await expect(page.getByRole("region", { name: "Open Workspace CLI", exact: true }).filter({ hasText: "Trusted until" })).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Open Workspace CLI", exact: true }).filter({ hasText: "Trusted until" }),
+    ).toHaveCount(0);
 
     // From the next call it asks her first again.
     const again = cli(home, "todos", "item", "create", "--title", `Untrusted ${Date.now()}`);

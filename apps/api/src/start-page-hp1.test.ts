@@ -99,21 +99,28 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(initialAlice.groupOverrides, undefined, "non-admins should not receive org groupOverrides");
 
       // Designate and publish a Company home with all members in its audience (`sites.home.landing` defaults to true).
-      const site = (await ok<{ id: string }>("sites.project.create", {
-        name: "Acme Intranet",
-        files: [{ path: "index.html", content: "<h1>Acme Intranet</h1>" }],
-      }, admin)).id;
+      const site = (
+        await ok<{ id: string }>(
+          "sites.project.create",
+          {
+            name: "Acme Intranet",
+            files: [{ path: "index.html", content: "<h1>Acme Intranet</h1>" }],
+          },
+          admin,
+        )
+      ).id;
       await ok("sites.home.designate", { site, name: "Acme Home" }, admin);
       await ok("sites.home.audience.set", { subjects: [{ kind: "members" }] }, admin);
       await ok("sites.home.publishers.set", { subjects: [{ kind: "user", id: "hedy" }] }, admin);
       await ok("sites.release.publish", { site }, admin);
 
       // With no explicit `workspace.startPage`, Company home is preserved on upgrade.
-      const upgradeAlice = await ok<{ startPage: string; address: string; reason: string; companyHomeAvailable: boolean }>(
-        "workspace.startpage.get",
-        {},
-        alice,
-      );
+      const upgradeAlice = await ok<{
+        startPage: string;
+        address: string;
+        reason: string;
+        companyHomeAvailable: boolean;
+      }>("workspace.startpage.get", {}, alice);
       assert.equal(upgradeAlice.startPage, "company");
       assert.equal(upgradeAlice.address, "#/company");
       assert.equal(upgradeAlice.reason, "organization");
@@ -121,7 +128,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       // Explicit org override to "drive" overrides Company home even when `sites.home.landing` is still on.
       await ok("workspace.startpage.set", { scope: "organization", target: "drive" }, admin);
-      const explicitDrive = await ok<{ startPage: string; address: string; reason: string }>("workspace.startpage.get", {}, alice);
+      const explicitDrive = await ok<{ startPage: string; address: string; reason: string }>(
+        "workspace.startpage.get",
+        {},
+        alice,
+      );
       assert.equal(explicitDrive.startPage, "drive");
       assert.equal(explicitDrive.address, "#/");
       assert.equal(explicitDrive.reason, "organization");
@@ -129,7 +140,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
       // ---- Scenario 34: Org default + ordered per-group overrides + admin guard + audit + events ----
       const nonAdminOrg = await capability("workspace.startpage.set", { scope: "organization", target: "chat" }, alice);
       assert.equal(nonAdminOrg.status, 403);
-      const nonAdminGroup = await capability("workspace.startpage.set", { scope: "group", groupId: sales, target: "mail" }, alice);
+      const nonAdminGroup = await capability(
+        "workspace.startpage.set",
+        { scope: "group", groupId: sales, target: "mail" },
+        alice,
+      );
       assert.equal(nonAdminGroup.status, 403);
 
       const afterOrg = await ok<{ startPage: string; address: string; reason: string; organizationDefault: string }>(
@@ -144,18 +159,30 @@ for (const engine of ["sqlite", "postgres"] as const) {
       await ok("workspace.startpage.set", { scope: "group", groupId: sales, target: "mail", order: 0 }, admin);
       await ok("workspace.startpage.set", { scope: "group", groupId: support, target: "calendar", order: 1 }, admin);
 
-      const aliceOrg = await ok<{ startPage: string; address: string; reason: string }>("workspace.startpage.get", {}, alice);
+      const aliceOrg = await ok<{ startPage: string; address: string; reason: string }>(
+        "workspace.startpage.get",
+        {},
+        alice,
+      );
       assert.equal(aliceOrg.startPage, "chat");
       assert.equal(aliceOrg.address, "#/chat");
       assert.equal(aliceOrg.reason, "organization");
 
-      const bobSales = await ok<{ startPage: string; address: string; reason: string }>("workspace.startpage.get", {}, bob);
+      const bobSales = await ok<{ startPage: string; address: string; reason: string }>(
+        "workspace.startpage.get",
+        {},
+        bob,
+      );
       assert.equal(bobSales.startPage, "mail");
       assert.equal(bobSales.address, "#/mail");
       assert.equal(bobSales.reason, "group Sales");
 
       // Dave is in both Sales (order 0) and Support (order 1): Sales wins first.
-      const daveFirst = await ok<{ startPage: string; address: string; reason: string }>("workspace.startpage.get", {}, dave);
+      const daveFirst = await ok<{ startPage: string; address: string; reason: string }>(
+        "workspace.startpage.get",
+        {},
+        dave,
+      );
       assert.equal(daveFirst.startPage, "mail");
       assert.equal(daveFirst.reason, "group Sales");
 
@@ -167,15 +194,26 @@ for (const engine of ["sqlite", "postgres"] as const) {
       );
       assert.deepEqual(
         reordered.groupOverrides.map((entry) => [entry.groupId, entry.target, entry.order]),
-        [[support, "calendar", 0], [sales, "mail", 1]],
+        [
+          [support, "calendar", 0],
+          [sales, "mail", 1],
+        ],
       );
-      const daveReordered = await ok<{ startPage: string; address: string; reason: string }>("workspace.startpage.get", {}, dave);
+      const daveReordered = await ok<{ startPage: string; address: string; reason: string }>(
+        "workspace.startpage.get",
+        {},
+        dave,
+      );
       assert.equal(daveReordered.startPage, "calendar");
       assert.equal(daveReordered.address, "#/calendar");
       assert.equal(daveReordered.reason, "group Support");
 
       // Verify policy change event and audit log entry.
-      const eventsList = await ok<{ events?: { type: string }[] } | { type: string }[]>("admin.event.list", { limit: 50 }, admin);
+      const eventsList = await ok<{ events?: { type: string }[] } | { type: string }[]>(
+        "admin.event.list",
+        { limit: 50 },
+        admin,
+      );
       const eventRows = Array.isArray(eventsList) ? eventsList : (eventsList.events ?? []);
       assert.ok(
         eventRows.some((entry) => entry.type === "admin.startpage.policy.changed"),
@@ -196,22 +234,31 @@ for (const engine of ["sqlite", "postgres"] as const) {
         { key: "workspace.servicesOff", groupId: noChat, value: ["chat"], expectedVersion: 0 },
         admin,
       );
-      const caraFallback = await ok<{ startPage: string; address: string; reason: string }>("workspace.startpage.get", {}, cara);
+      const caraFallback = await ok<{ startPage: string; address: string; reason: string }>(
+        "workspace.startpage.get",
+        {},
+        cara,
+      );
       assert.equal(caraFallback.startPage, "drive");
       assert.equal(caraFallback.address, "#/");
       assert.match(caraFallback.reason, /^fallback:.*chat/i);
 
       // Alice (not in NoChat) still lands on Chat.
-      const aliceStillChat = await ok<{ startPage: string; address: string; reason: string }>("workspace.startpage.get", {}, alice);
+      const aliceStillChat = await ok<{ startPage: string; address: string; reason: string }>(
+        "workspace.startpage.get",
+        {},
+        alice,
+      );
       assert.equal(aliceStillChat.startPage, "chat");
       assert.equal(aliceStillChat.reason, "organization");
 
       // ---- Scenario 36: Personal choice over HTTP & MCP ----
-      const bobPersonal = await ok<{ startPage: string; address: string; reason: string; personalChoice: string | null }>(
-        "workspace.startpage.set",
-        { scope: "personal", target: "calendar" },
-        bob,
-      );
+      const bobPersonal = await ok<{
+        startPage: string;
+        address: string;
+        reason: string;
+        personalChoice: string | null;
+      }>("workspace.startpage.set", { scope: "personal", target: "calendar" }, bob);
       assert.equal(bobPersonal.startPage, "calendar");
       assert.equal(bobPersonal.address, "#/calendar");
       assert.equal(bobPersonal.reason, "personal");
@@ -250,9 +297,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.equal(bobAfterDisallow.reason, "group Sales");
 
       // Personal updates are now refused over both HTTP and MCP.
-      const bobHttpRefused = await capability("workspace.startpage.set", { scope: "personal", target: "calendar" }, bob);
+      const bobHttpRefused = await capability(
+        "workspace.startpage.set",
+        { scope: "personal", target: "calendar" },
+        bob,
+      );
       assert.equal(bobHttpRefused.status, 403);
-      const bobMcpRefused = await mcpTool("workspace.startpage.set", { scope: "personal", target: "calendar" }, bobApp.headers);
+      const bobMcpRefused = await mcpTool(
+        "workspace.startpage.set",
+        { scope: "personal", target: "calendar" },
+        bobApp.headers,
+      );
       assert.equal(bobMcpRefused.error, true);
     },
   );

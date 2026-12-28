@@ -26,11 +26,12 @@ const adminCtx: ExecutionContext = {
 
 test("Finding 1: read-only ops.aiops.view holder can read telemetry summary but cannot write telemetry", async () => {
   const service = createOutsideAgentTelemetryService({
-    adminPrivileges: () => ({
-      isUnrestrictedAdmin: async () => false,
-      scopeForPrivileges: async (_ctx: ExecutionContext, privs: string[]) =>
-        privs.includes("ops.aiops.view") ? { mode: "organization" } : undefined,
-    } as never),
+    adminPrivileges: () =>
+      ({
+        isUnrestrictedAdmin: async () => false,
+        scopeForPrivileges: async (_ctx: ExecutionContext, privs: string[]) =>
+          privs.includes("ops.aiops.view") ? { mode: "organization" } : undefined,
+      }) as never,
   });
   const ctx = memberCtx("ops-viewer");
   const summary = await service.summarizeTelemetry(ctx, {});

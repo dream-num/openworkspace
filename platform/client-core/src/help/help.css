@@ -62,7 +62,10 @@
   gap: 8px;
 }
 
-.ow-help-topbar-actions .ow-ui-select { width: auto; max-width: 100%; }
+.ow-help-topbar-actions .ow-ui-select {
+  width: auto;
+  max-width: 100%;
+}
 
 .ow-help-action-btn {
   display: inline-flex;
@@ -226,7 +229,9 @@
   border-radius: var(--ow-radius-20, 20px);
   border: 1px solid var(--ow-color-outline-variant);
   background: var(--ow-color-surface);
-  transition: box-shadow 150ms ease, border-color 150ms ease;
+  transition:
+    box-shadow 150ms ease,
+    border-color 150ms ease;
 }
 
 .ow-help-card:hover {

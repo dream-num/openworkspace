@@ -1,8 +1,7 @@
-import { managedSkip, type ManagedMessage, type ManagedSkip } from "@open-workspace/core/space-agent";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { agentReader } from "./space-reader.ts";
+import { managedSkip, type ManagedMessage, type ManagedSkip } from "@open-workspace/core/space-agent";
 import type { DelegationPolicy } from "@open-workspace/server-core/agent-delegations";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Notifications } from "@open-workspace/server-core/notifications";
@@ -12,6 +11,7 @@ import type { ChatRepository, StoredSpaceAgent } from "./repository.ts";
 import type { Chat } from "./service.ts";
 import type { ChatSettings } from "./settings.ts";
 import type { SpaceAgents } from "./space-agent.ts";
+import { agentReader } from "./space-reader.ts";
 
 /*
  * Managed mode's wake (CA2; AGH-202, AGH-212, AGH-032, AGH-306; docs/design/agent-host.md, section 10). A member's
@@ -24,7 +24,10 @@ import type { SpaceAgents } from "./space-agent.ts";
  */
 
 export const MANAGED_TASK = "chat.agent.managed";
-export interface ManagedTask { conversation: string; message: string }
+export interface ManagedTask {
+  conversation: string;
+  message: string;
+}
 
 export interface ManagedDeps {
   chat: Pick<Chat, "message" | "rolesOf">;
@@ -40,7 +43,9 @@ export interface ManagedDeps {
   now?: () => number;
 }
 
-const appointed = (record: StoredSpaceAgent | undefined): record is StoredSpaceAgent & Required<Pick<StoredSpaceAgent, "agent" | "delegation" | "appointedBy">> =>
+const appointed = (
+  record: StoredSpaceAgent | undefined,
+): record is StoredSpaceAgent & Required<Pick<StoredSpaceAgent, "agent" | "delegation" | "appointedBy">> =>
   Boolean(record?.delegation && record.agent && record.appointedBy);
 
 export function managedWake(deps: ManagedDeps) {
@@ -48,17 +53,43 @@ export function managedWake(deps: ManagedDeps) {
   const now = deps.now ?? Date.now;
 
   /** What the rules say of a message now: why it wakes nothing, or `undefined` when it may wake the agent. */
-  async function decide(workspace: string, conversation: string, message: string): Promise<ManagedSkip | "question" | "gone" | undefined> {
+  async function decide(
+    workspace: string,
+    conversation: string,
+    message: string,
+  ): Promise<ManagedSkip | "question" | "gone" | undefined> {
     const record = await repository.spaceAgent(workspace, conversation);
-    if (!appointed(record) || (!record.duties.includes("answering") && !record.duties.includes("housekeeping"))) return "mode";
-    if ((await deps.delegationPolicy?.()?.space?.(workspace, record.agent.kind !== "personal" ? record.agent.id : record.appointedBy))?.managedMode === false) return "mode";
+    if (!appointed(record) || (!record.duties.includes("answering") && !record.duties.includes("housekeeping")))
+      return "mode";
+    if (
+      (
+        await deps
+          .delegationPolicy?.()
+          ?.space?.(workspace, record.agent.kind !== "personal" ? record.agent.id : record.appointedBy)
+      )?.managedMode === false
+    )
+      return "mode";
     const space = await repository.conversation(workspace, conversation);
     const stored = await repository.message(workspace, message);
-    if (!space || space.deletedAt || space.kind !== "space" || !stored || stored.conversation !== conversation || stored.removedAt) return "gone";
+    if (
+      !space ||
+      space.deletedAt ||
+      space.kind !== "space" ||
+      !stored ||
+      stored.conversation !== conversation ||
+      stored.removedAt
+    )
+      return "gone";
     const limits = await deps.settings.agents(workspace);
     const facts: ManagedMessage = {
-      author: stored.app ? (stored.app.personalFace || stored.app.organizationAgent || stored.app.spaceAgent ? "agent" : "app") : "person",
-      ...(space.encrypted ? { encrypted: true } : {}), ...(stored.notice ? { notice: true } : {}), ...(stored.editedAt ? { edited: true } : {}),
+      author: stored.app
+        ? stored.app.personalFace || stored.app.organizationAgent || stored.app.spaceAgent
+          ? "agent"
+          : "app"
+        : "person",
+      ...(space.encrypted ? { encrypted: true } : {}),
+      ...(stored.notice ? { notice: true } : {}),
+      ...(stored.editedAt ? { edited: true } : {}),
     };
     // A message an agent or an app wrote is never read for the rules: it starts nothing (AGH-027).
     if (facts.author === "person" && !facts.notice && !facts.encrypted) {
@@ -66,18 +97,30 @@ export function managedWake(deps: ManagedDeps) {
       if (!context) return "mode";
       const shown = await deps.chat.message(context, { conversation, message }).catch(() => undefined);
       if (!shown) return "gone";
-      facts.mentionsAgent = shown.mentions.some((mention) => mention.ref.kind === "agent" && mention.ref.id === record.agent.id);
+      facts.mentionsAgent = shown.mentions.some(
+        (mention) => mention.ref.kind === "agent" && mention.ref.id === record.agent.id,
+      );
       facts.addressed = shown.everyone || shown.mentions.some((mention) => mention.ref.kind !== "agent");
       const thread = stored.thread || stored.id;
-      const replies = (await repository.timeline(workspace, conversation, { thread, from: 0, limit: 200, order: "asc" })).filter((entry) => !entry.removedAt && !entry.notice);
+      const replies = (
+        await repository.timeline(workspace, conversation, { thread, from: 0, limit: 200, order: "asc" })
+      ).filter((entry) => !entry.removedAt && !entry.notice);
       // Answered: a person other than its author wrote in its thread after it. Inside a thread people talk to each
       // other (AGH-212): a reply there is left to them where the thread is someone else's, or anyone else wrote in it.
       const root = stored.thread ? await repository.message(workspace, stored.thread) : undefined;
       facts.answered = stored.thread
-        ? !root || root.sender !== stored.sender || Boolean(root.app) || replies.some((entry) => !entry.app && entry.sender !== stored.sender)
+        ? !root ||
+          root.sender !== stored.sender ||
+          Boolean(root.app) ||
+          replies.some((entry) => !entry.app && entry.sender !== stored.sender)
         : replies.some((entry) => entry.position > stored.position && !entry.app && entry.sender !== stored.sender);
-      const lastPerson = Math.max(stored.position, ...replies.filter((entry) => !entry.app).map((entry) => entry.position));
-      facts.repliesInThread = replies.filter((entry) => entry.app && entry.sender === record.agent.id && entry.position > lastPerson).length;
+      const lastPerson = Math.max(
+        stored.position,
+        ...replies.filter((entry) => !entry.app).map((entry) => entry.position),
+      );
+      facts.repliesInThread = replies.filter(
+        (entry) => entry.app && entry.sender === record.agent.id && entry.position > lastPerson,
+      ).length;
       const given = (await repository.unprompted(workspace, conversation, now() - 86_400_000)).map((entry) => entry.at);
       const skip = managedSkip(record, facts, given, now(), limits);
       if (skip) return skip;
@@ -95,7 +138,12 @@ export function managedWake(deps: ManagedDeps) {
     if (skip === "hour" || skip === "day") await limited(event.workspace, conversation, skip);
     if (skip) return;
     const { waitSeconds } = await deps.settings.agents(event.workspace);
-    await deps.schedule({ conversation, message }, now() + waitSeconds * 1000, `chat-managed:${event.workspace}:${message}`, event);
+    await deps.schedule(
+      { conversation, message },
+      now() + waitSeconds * 1000,
+      `chat-managed:${event.workspace}:${message}`,
+      event,
+    );
   }
 
   /**
@@ -104,7 +152,10 @@ export function managedWake(deps: ManagedDeps) {
    * that tasks due at once cannot all pass the count. The place is the asked message's own row, which the answer
    * keeps; a wake that posts nothing gives it back.
    */
-  async function reserve(workspace: string, task: ManagedTask): Promise<"hour" | "day" | "thread" | "answered" | undefined> {
+  async function reserve(
+    workspace: string,
+    task: ManagedTask,
+  ): Promise<"hour" | "day" | "thread" | "answered" | undefined> {
     const limits = await deps.settings.agents(workspace);
     return repository.atomically(workspace, async (store) => {
       const stored = await store.message(workspace, task.message);
@@ -116,10 +167,12 @@ export function managedWake(deps: ManagedDeps) {
       if (given.some((entry) => entry.message === task.message)) return "answered";
       if (given.filter((entry) => entry.at >= at - 3_600_000).length >= limits.perHour) return "hour";
       if (given.length >= limits.perDay) return "day";
-      const [lastPerson] = (await store.timeline(workspace, task.conversation, { thread, from: 0, limit: 50, order: "desc" }))
-        .filter((entry) => !entry.app && !entry.notice && !entry.removedAt);
+      const [lastPerson] = (
+        await store.timeline(workspace, task.conversation, { thread, from: 0, limit: 50, order: "desc" })
+      ).filter((entry) => !entry.app && !entry.notice && !entry.removedAt);
       const since = Math.max(stored.sentAt, lastPerson?.sentAt ?? 0);
-      if (given.filter((entry) => entry.thread === thread && entry.at >= since).length >= limits.perThread) return "thread";
+      if (given.filter((entry) => entry.thread === thread && entry.at >= since).length >= limits.perThread)
+        return "thread";
       await store.putUnprompted({ workspace, conversation: task.conversation, message: task.message, thread, at });
       return undefined;
     });
@@ -127,7 +180,7 @@ export function managedWake(deps: ManagedDeps) {
 
   /** The wait is over: the rules are asked again, and the agent is woken, or the space's people are told why not. */
   async function due(workspace: string, task: ManagedTask, cause: Pick<EventEnvelope, "id" | "correlationid">) {
-    const skip = await decide(workspace, task.conversation, task.message) ?? await reserve(workspace, task);
+    const skip = (await decide(workspace, task.conversation, task.message)) ?? (await reserve(workspace, task));
     if (skip === "hour" || skip === "day") await limited(workspace, task.conversation, skip);
     if (skip) return { woken: false, skip };
     let woken = false;
@@ -149,15 +202,34 @@ export function managedWake(deps: ManagedDeps) {
   async function limited(workspace: string, conversation: string, skip: "hour" | "day" | "budget") {
     const record = await repository.spaceAgent(workspace, conversation);
     if (!appointed(record)) return;
-    await deps.events?.publish(systemContext(workspace), "chat.agent.limited", { conversation, agent: record.agent.id, reason: skip }, { subject: conversation })
+    await deps.events
+      ?.publish(
+        systemContext(workspace),
+        "chat.agent.limited",
+        { conversation, agent: record.agent.id, reason: skip },
+        { subject: conversation },
+      )
       .catch((error) => deps.log?.(error));
     if (!deps.notifications) return;
-    const recipients = [...new Set([...(record.agent.kind !== "personal" ? [] : [record.appointedBy]), ...await deps.agents.managers(workspace, conversation)])];
+    const recipients = [
+      ...new Set([
+        ...(record.agent.kind !== "personal" ? [] : [record.appointedBy]),
+        ...(await deps.agents.managers(workspace, conversation)),
+      ]),
+    ];
     const window = Math.floor(now() / (skip === "day" ? 86_400_000 : 3_600_000));
-    await deps.notifications.notify(systemContext(workspace), {
-      recipients, app: "chat", category: "agent", key: `chat-agent-limit:${conversation}:${skip}:${window}`, title: { id: "chat.agentLimit.title" },
-      body: { id: "chat.agentLimit.body" }, link: `/#${conversationRoute(conversation)}`, resource: { type: "chat.conversation", id: conversation },
-    }).catch((error) => deps.log?.(error));
+    await deps.notifications
+      .notify(systemContext(workspace), {
+        recipients,
+        app: "chat",
+        category: "agent",
+        key: `chat-agent-limit:${conversation}:${skip}:${window}`,
+        title: { id: "chat.agentLimit.title" },
+        body: { id: "chat.agentLimit.body" },
+        link: `/#${conversationRoute(conversation)}`,
+        resource: { type: "chat.conversation", id: conversation },
+      })
+      .catch((error) => deps.log?.(error));
   }
 
   return { created, due, decide };

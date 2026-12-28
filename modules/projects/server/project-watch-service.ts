@@ -1,9 +1,6 @@
-import { moduleMessages } from "@open-workspace/server-core/localization";
-import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
-import type { LocalizationService } from "@open-workspace/server-core/localization";
 import { randomUUID } from "node:crypto";
 import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import {
   PROJECT_EVENTS,
   GOAL_WATCH_KINDS,
@@ -14,21 +11,19 @@ import {
   type ProjectRecord,
   PROJECT_RESOURCE_TYPE,
 } from "@open-workspace/core/projects";
-import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Events } from "@open-workspace/server-core/events";
-import type { Tasks } from "@open-workspace/server-core/tasks";
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Notifications } from "@open-workspace/server-core/notifications";
-import {
-  materializeGoalWatch,
-  type ProjectsRepository,
-  type StoredGoalWatch,
-} from "./project-repository.ts";
+import type { Tasks } from "@open-workspace/server-core/tasks";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
 import type { GoalAdvisorService } from "./project-advisor-service.ts";
+import { materializeGoalWatch, type ProjectsRepository, type StoredGoalWatch } from "./project-repository.ts";
 import type { ProjectsService } from "./project-service.ts";
 
-const watchMessages = moduleMessages(english, { "zh-CN": chinese },
-  locale => import(`./locales/${locale}.ts`));
+const watchMessages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 
 export interface GoalWatchServiceOptions {
   localization?: LocalizationService;
@@ -65,7 +60,7 @@ function visibleTo(project: ProjectRecord, watch: Pick<GoalWatch, "kind" | "targ
   const type = normalizeResourceType(String(watch.target.resourceType ?? "drive.file"));
   if (watch.kind !== "outside_record_field" && type !== "drive.file") return false;
   const id = watch.target.resourceId ?? watch.target.fileId;
-  return project.bindings.some(binding => binding.resource.type === type && binding.resource.id === id);
+  return project.bindings.some((binding) => binding.resource.type === type && binding.resource.id === id);
 }
 
 function systemContext(workspace: string): ExecutionContext {
@@ -80,28 +75,36 @@ function systemContext(workspace: string): ExecutionContext {
 
 export function createGoalWatchService(options: GoalWatchServiceOptions) {
   const now = options.now ?? Date.now;
-  const {
-    goalsRepository,
-    goalsService,
-    advisorService,
-    events,
-  } = options;
+  const { goalsRepository, goalsService, advisorService, events } = options;
 
   const delivery = "projects.reminder.send";
   if (options.tasks) {
-    options.tasks.defineQueue({ name: "projects.reminders", concurrency: 2, timeoutMs: 30_000,
-      maxWaiting: 100_000, maxWaitingPerOrganization: 20_000, organizationShare: 2 });
+    options.tasks.defineQueue({
+      name: "projects.reminders",
+      concurrency: 2,
+      timeoutMs: 30_000,
+      maxWaiting: 100_000,
+      maxWaitingPerOrganization: 20_000,
+      organizationShare: 2,
+    });
     options.tasks.define({
-      kind: delivery, queue: "projects.reminders", description: "Check a project reminder at its scheduled time.",
+      kind: delivery,
+      queue: "projects.reminders",
+      description: "Check a project reminder at its scheduled time.",
       async run(input: { watchId: string }, { context }) {
-        if (options.enabled && !await options.enabled(context.workspace)) return;
+        if (options.enabled && !(await options.enabled(context.workspace))) return;
         const row = await goalsRepository.getWatch(context.workspace, input.watchId);
         if (!row || row.status === "dismissed" || row.createdBy !== context.actor.id) return;
         const project = await goalsService.getGoal(context, row.projectId).catch(() => undefined);
-        if (row.decisionId || !project || project.state !== "active" || !visibleTo(project, materializeGoalWatch(row))) return;
-        if (row.status === "watching" && !await checkDate(context, row)) return;
+        if (row.decisionId || !project || project.state !== "active" || !visibleTo(project, materializeGoalWatch(row)))
+          return;
+        if (row.status === "watching" && !(await checkDate(context, row))) return;
         await options.notifications?.notify(context, {
-          recipients: [row.createdBy], includeActor: true, app: "projects", category: "reminder", key: delivery + "." + row.id,
+          recipients: [row.createdBy],
+          includeActor: true,
+          app: "projects",
+          category: "reminder",
+          key: delivery + "." + row.id,
           title: { id: "projects.notify.reminder", params: { title: project.title } },
           link: "/#/projects/p/" + encodeURIComponent(project.id),
           resource: { type: PROJECT_RESOURCE_TYPE, id: project.id },
@@ -110,10 +113,7 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
     });
   }
 
-  async function createWatch(
-    context: ExecutionContext,
-    input: CreateGoalWatchInput,
-  ): Promise<GoalWatch> {
+  async function createWatch(context: ExecutionContext, input: CreateGoalWatchInput): Promise<GoalWatch> {
     await goalsService.requireGoalAccess(context, input.projectId, "collect");
     if (!GOAL_WATCH_KINDS.includes(input.kind)) {
       throw new WorkspaceError("invalid_input", `Unsupported watch kind: ${String(input.kind)}`);
@@ -151,8 +151,11 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
     await goalsRepository.insertWatch(stored);
     if (scheduled && options.tasks) {
       try {
-        await options.tasks.enqueue(delivery, { watchId: stored.id }, context,
-          { idempotencyKey: delivery + "." + stored.id, runAfter: due, priority: "batch" });
+        await options.tasks.enqueue(delivery, { watchId: stored.id }, context, {
+          idempotencyKey: delivery + "." + stored.id,
+          runAfter: due,
+          priority: "batch",
+        });
       } catch (error) {
         await goalsRepository.updateWatch({ ...stored, status: "dismissed", updatedAt: now() });
         throw error;
@@ -174,18 +177,21 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
       projectId,
       ...(status ? { status } : {}),
     });
-    return rows.filter(row => !row.decisionId).map(materializeGoalWatch).filter(row => visibleTo(project, row));
+    return rows
+      .filter((row) => !row.decisionId)
+      .map(materializeGoalWatch)
+      .filter((row) => visibleTo(project, row));
   }
 
-  async function dismissWatch(
-    context: ExecutionContext,
-    projectId: string,
-    watchId: string,
-  ): Promise<GoalWatch> {
+  async function dismissWatch(context: ExecutionContext, projectId: string, watchId: string): Promise<GoalWatch> {
     await goalsService.requireGoalAccess(context, projectId, "collect");
     const existing = await goalsRepository.getWatch(context.workspace, watchId);
-    if (!existing || existing.decisionId || existing.projectId !== projectId ||
-        !visibleTo(await goalsService.getGoal(context, projectId), materializeGoalWatch(existing))) {
+    if (
+      !existing ||
+      existing.decisionId ||
+      existing.projectId !== projectId ||
+      !visibleTo(await goalsService.getGoal(context, projectId), materializeGoalWatch(existing))
+    ) {
       throw new WorkspaceError("not_found", `Watch "${watchId}" was not found on this goal.`);
     }
     const next: StoredGoalWatch = {
@@ -214,7 +220,9 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
     };
     await goalsRepository.updateWatch(updated);
 
-    const localization = await options.localization?.resolve({ workspace: watch.workspaceId, user: watch.createdBy }).catch(() => undefined);
+    const localization = await options.localization
+      ?.resolve({ workspace: watch.workspaceId, user: watch.createdBy })
+      .catch(() => undefined);
     const t = await watchMessages({ localization });
     await advisorService
       .recordAdvisorFinding(systemContext(watch.workspaceId), {
@@ -227,12 +235,17 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
       })
       .catch(() => undefined);
 
-    await events.publish(context, PROJECT_EVENTS.watchTriggered, {
-      projectId: watch.projectId,
-      watchId: updated.id,
-      kind: updated.kind,
-      reason: "Project follow-up due",
-    }, { subject: watch.projectId });
+    await events.publish(
+      context,
+      PROJECT_EVENTS.watchTriggered,
+      {
+        projectId: watch.projectId,
+        watchId: updated.id,
+        kind: updated.kind,
+        reason: "Project follow-up due",
+      },
+      { subject: watch.projectId },
+    );
 
     return materializeGoalWatch(updated);
   }
@@ -243,7 +256,8 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
     const at = now();
     if (!Number.isFinite(due) || due > at) return;
     return triggerWatch(context, row, {
-      evaluatedAt: new Date(at).toISOString(), triggerAt: new Date(due).toISOString(),
+      evaluatedAt: new Date(at).toISOString(),
+      triggerAt: new Date(due).toISOString(),
     });
   }
 
@@ -252,7 +266,7 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
     await goalsService.requireGoalAccess(context, projectId, "collect");
     const project = await goalsService.getGoal(context, projectId);
     const rows = await goalsRepository.listWatches(context.workspace, { projectId, status: "watching" });
-    const watches = rows.filter(row => !row.decisionId && visibleTo(project, materializeGoalWatch(row)));
+    const watches = rows.filter((row) => !row.decisionId && visibleTo(project, materializeGoalWatch(row)));
     const triggered: GoalWatch[] = [];
     for (const watch of watches) {
       const result = await checkDate(context, watch);
@@ -287,15 +301,16 @@ export function createGoalWatchService(options: GoalWatchServiceOptions) {
       } catch {
         target = {};
       }
-      const targetType = typeof target.resourceType === "string"
-        ? normalizeResourceType(target.resourceType)
-        : "drive.file";
-      const targetId = typeof target.resourceId === "string"
-        ? target.resourceId
-        : typeof target.fileId === "string"
-          ? target.fileId
-          : "";
-      if (targetType !== normType || targetId !== resource.id || !bindings.some(b => b.projectId === w.projectId)) continue;
+      const targetType =
+        typeof target.resourceType === "string" ? normalizeResourceType(target.resourceType) : "drive.file";
+      const targetId =
+        typeof target.resourceId === "string"
+          ? target.resourceId
+          : typeof target.fileId === "string"
+            ? target.fileId
+            : "";
+      if (targetType !== normType || targetId !== resource.id || !bindings.some((b) => b.projectId === w.projectId))
+        continue;
 
       await triggerWatch(sysCtx, w, {
         resourceType: normType,

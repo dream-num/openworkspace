@@ -1,5 +1,5 @@
-import { chooseEvent } from "./support/flow-starter";
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { chooseEvent } from "./support/flow-starter";
 import { SERVER, startEmpty } from "./support/workspace";
 
 /*
@@ -22,13 +22,15 @@ test.describe("Durable runs in Flows", () => {
   test.beforeEach(startEmpty);
 
   test("a review card shows the referenced output without exposing expression syntax", async ({ page, request }) => {
-    const { id } = await capability<{ id: string }>(request, "automation.flow.create", { definition: {
-      document: head("report", "Review report"),
-      do: [
-        { prepare: { set: { text: "Weekly report" }, export: { as: "${ $context + { prepare: . } }" } } },
-        { review: { call: "automation.decision.ask:1@default", with: { message: "${ $context.prepare.text }" } } },
-      ],
-    } });
+    const { id } = await capability<{ id: string }>(request, "automation.flow.create", {
+      definition: {
+        document: head("report", "Review report"),
+        do: [
+          { prepare: { set: { text: "Weekly report" }, export: { as: "${ $context + { prepare: . } }" } } },
+          { review: { call: "automation.decision.ask:1@default", with: { message: "${ $context.prepare.text }" } } },
+        ],
+      },
+    });
     await page.goto(`/#/flows/f/${id}`);
     const card = page.locator('[data-pointer="/do/1/review"]');
     await expect(card).toContainText("Text from prepare");
@@ -52,9 +54,14 @@ test.describe("Durable runs in Flows", () => {
     await expect(card).toContainText("Flow runner");
   });
 
-  test("a meeting offset keeps the selected calendar, end time and minutes after reloading", async ({ page, request }) => {
+  test("a meeting offset keeps the selected calendar, end time and minutes after reloading", async ({
+    page,
+    request,
+  }) => {
     const calendar = (await capability<{ id: string }[]>(request, "calendar.calendar.list"))[0].id;
-    const flow = await capability<{ id: string }>(request, "automation.flow.create", { definition: { document: head("after-meeting", "After a meeting"), do: [{ recorded: { set: { seen: true } } }] } });
+    const flow = await capability<{ id: string }>(request, "automation.flow.create", {
+      definition: { document: head("after-meeting", "After a meeting"), do: [{ recorded: { set: { seen: true } } }] },
+    });
     await page.goto(`/#/flows/f/${flow.id}`);
     await page.locator('[data-pointer="starter"]').click();
     const panel = page.getByRole("complementary", { name: "Step" });
@@ -63,7 +70,17 @@ test.describe("Durable runs in Flows", () => {
     await panel.getByLabel("Meeting time").selectOption("end");
     await panel.getByLabel("When to run").selectOption("after");
     await panel.getByLabel("Minutes", { exact: true }).fill("10");
-    await expect.poll(async () => (await capability<{ definition: { document: { metadata?: { calendarOffset?: unknown } } } }>(request, "automation.flow.get", { id: flow.id })).definition.document.metadata?.calendarOffset)
+    await expect
+      .poll(
+        async () =>
+          (
+            await capability<{ definition: { document: { metadata?: { calendarOffset?: unknown } } } }>(
+              request,
+              "automation.flow.get",
+              { id: flow.id },
+            )
+          ).definition.document.metadata?.calendarOffset,
+      )
       .toEqual({ calendar, anchor: "end", minutes: 10 });
     await page.reload();
     await page.locator('[data-pointer="starter"]').click();
@@ -74,7 +91,14 @@ test.describe("Durable runs in Flows", () => {
     const event = panel.getByRole("textbox", { name: "Event ID" });
     await expect(event).toBeVisible();
     await event.fill("pending-selection");
-    const selected = async () => (await capability<{ definition: { schedule: { on: { one: { with: { subject?: string } } } } } }>(request, "automation.flow.get", { id: flow.id })).definition.schedule.on.one.with.subject;
+    const selected = async () =>
+      (
+        await capability<{ definition: { schedule: { on: { one: { with: { subject?: string } } } } } }>(
+          request,
+          "automation.flow.get",
+          { id: flow.id },
+        )
+      ).definition.schedule.on.one.with.subject;
     await expect.poll(selected).toBe("pending-selection");
     await event.fill("");
     await expect.poll(selected).toBe("");
@@ -82,18 +106,39 @@ test.describe("Durable runs in Flows", () => {
     await expect.poll(selected).toBeUndefined();
   });
   test.afterEach(async ({ request }) => {
-    for (const flow of await capability<{ id: string }[]>(request, "automation.flow.list", { format: "document" })) await request.post(`${SERVER}/workspace-api/capabilities/automation.flow.delete`, { data: { id: flow.id } });
+    for (const flow of await capability<{ id: string }[]>(request, "automation.flow.list", { format: "document" }))
+      await request.post(`${SERVER}/workspace-api/capabilities/automation.flow.delete`, { data: { id: flow.id } });
   });
 
-  test("EVT-04: a run waits for the person's approval, which they give from Activity, and the run goes on along the path it leads to", async ({ page, request }) => {
-    const table = await capability<{ id: string }>(request, "flowsfixture.table.create", { name: "Payments", columns: ["Amount"] });
-    const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", { definition: {
-      document: head("payments", "Pay after approval"),
-      do: [
-        { approve: { call: "automation.decision.ask:1@default", with: { message: "Pay the invoice from ERP?" }, export: { as: "${ $context + { approve: . } }" } } },
-        { pay: { call: "flowsfixture.table.row.add:1@default", if: "${ $context.approve.approved }", with: { table: table.id, row: { Amount: 1200 } } } },
-      ],
-    } });
+  test("EVT-04: a run waits for the person's approval, which they give from Activity, and the run goes on along the path it leads to", async ({
+    page,
+    request,
+  }) => {
+    const table = await capability<{ id: string }>(request, "flowsfixture.table.create", {
+      name: "Payments",
+      columns: ["Amount"],
+    });
+    const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", {
+      definition: {
+        document: head("payments", "Pay after approval"),
+        do: [
+          {
+            approve: {
+              call: "automation.decision.ask:1@default",
+              with: { message: "Pay the invoice from ERP?" },
+              export: { as: "${ $context + { approve: . } }" },
+            },
+          },
+          {
+            pay: {
+              call: "flowsfixture.table.row.add:1@default",
+              if: "${ $context.approve.approved }",
+              with: { table: table.id, row: { Amount: 1200 } },
+            },
+          },
+        ],
+      },
+    });
     await capability(request, "automation.flow.turnon", { id: flow.id, revision: flow.draftRevision });
     const started = await capability<{ run: string }>(request, "automation.flow.run", { id: flow.id, mode: "live" });
 
@@ -122,14 +167,18 @@ test.describe("Durable runs in Flows", () => {
     // The run took the path the answer led to.
     await page.goto(`/#/flows/r/${started.run}`);
     await expect(page.locator('[data-pointer="/do/1/pay"]')).toContainText("Done");
-    expect((await capability<{ rows: unknown[] }>(request, "flowsfixture.table.read", { table: table.id })).rows).toEqual([{ Amount: 1200 }]);
+    expect(
+      (await capability<{ rows: unknown[] }>(request, "flowsfixture.table.read", { table: table.id })).rows,
+    ).toEqual([{ Amount: 1200 }]);
   });
 
   test("Studio can decide a waiting flow from the embedded approvals inbox", async ({ page, request }) => {
-    const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", { definition: {
-      document: head("review", "Review a draft"),
-      do: [{ review: { call: "automation.decision.ask:1@default", with: { message: "Publish this draft?" } } }],
-    } });
+    const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", {
+      definition: {
+        document: head("review", "Review a draft"),
+        do: [{ review: { call: "automation.decision.ask:1@default", with: { message: "Publish this draft?" } } }],
+      },
+    });
     await capability(request, "automation.flow.turnon", { id: flow.id, revision: flow.draftRevision });
     const started = await capability<{ run: string }>(request, "automation.flow.run", { id: flow.id, mode: "live" });
     await page.goto("/#/flows/activity");
@@ -142,11 +191,18 @@ test.describe("Durable runs in Flows", () => {
     await expect(rail.getByRole("link", { name: "Awaiting me" })).toHaveAttribute("aria-current", "page");
     await rail.getByRole("link", { name: "Flows" }).click();
     await page.getByRole("link", { name: "Activity", exact: true }).click();
-    await expect(page.getByRole("row").filter({ has: page.locator(`a[href="#/flows/r/${started.run}"]`) })).toContainText("Done");
+    await expect(
+      page.getByRole("row").filter({ has: page.locator(`a[href="#/flows/r/${started.run}"]`) }),
+    ).toContainText("Done");
   });
 
-  test("EVT-04: a person adds a wait, a wait for an event and a failure path at the + points, each with its form", async ({ page, request }) => {
-    const flow = await capability<{ id: string }>(request, "automation.flow.create", { definition: { document: head("steps", "Wait and watch"), do: [] } });
+  test("EVT-04: a person adds a wait, a wait for an event and a failure path at the + points, each with its form", async ({
+    page,
+    request,
+  }) => {
+    const flow = await capability<{ id: string }>(request, "automation.flow.create", {
+      definition: { document: head("steps", "Wait and watch"), do: [] },
+    });
     await page.goto(`/#/flows/f/${flow.id}`);
     const chart = page.getByRole("list", { name: "Steps" });
 
@@ -161,12 +217,18 @@ test.describe("Durable runs in Flows", () => {
     await expect(chart.locator(".fl-card").filter({ hasText: "For 2 days" })).toBeVisible();
 
     await chart.getByRole("button", { name: "Add a step here" }).last().click();
-    await page.getByRole("dialog").getByRole("button", { name: /^Wait until a date and time/ }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^Wait until a date and time/ })
+      .click();
     await panel.getByLabel("Date and time (UTC)").fill("2027-01-04T09:30");
     await expect(chart.locator(".fl-card").filter({ hasText: "2027-01-04T09:30:00Z" })).toBeVisible();
 
     await chart.getByRole("button", { name: "Add a step here" }).last().click();
-    await page.getByRole("dialog").getByRole("button", { name: /^Filter a list/ }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^Filter a list/ })
+      .click();
     await panel.getByLabel("Item field").fill("owner");
     await panel.getByLabel("Value", { exact: true }).fill("Bob");
     await expect(chart).toContainText('Keep items where owner = "Bob"');
@@ -199,9 +261,15 @@ test.describe("Durable runs in Flows", () => {
     await expect(panel.getByText(/When one of them fails for good/)).toBeVisible();
 
     // Ask for approval sits with the logic, by its own name.
-    await chart.getByRole("region", { name: "If a step fails" }).getByRole("button", { name: "Add a step here" }).first().click();
+    await chart
+      .getByRole("region", { name: "If a step fails" })
+      .getByRole("button", { name: "Add a step here" })
+      .first()
+      .click();
     add = page.getByRole("dialog", { name: "Add a step" });
-    await expect(add.getByRole("region", { name: "Logic" }).getByRole("button", { name: /^Ask for approval/ })).toBeVisible();
+    await expect(
+      add.getByRole("region", { name: "Logic" }).getByRole("button", { name: /^Ask for approval/ }),
+    ).toBeVisible();
     await add.getByRole("button", { name: "Close", exact: true }).click();
 
     // What was made is kept: reading the flow again shows the same cards.

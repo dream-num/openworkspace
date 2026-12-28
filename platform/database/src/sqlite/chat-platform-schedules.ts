@@ -4,8 +4,11 @@ import { repositoryOf, type SqliteDatabase } from "./database.ts";
 
 export function sqlitePlatformSchedules(database: SqliteDatabase): PlatformScheduleRepository {
   const sql = scheduleStatements(() => "?");
-  const add = database.prepare(sql.add), list = database.prepare(sql.list), get = database.prepare(sql.get);
-  const advance = database.prepare(sql.advance), remove = database.prepare(sql.remove);
+  const add = database.prepare(sql.add),
+    list = database.prepare(sql.list),
+    get = database.prepare(sql.get);
+  const advance = database.prepare(sql.advance),
+    remove = database.prepare(sql.remove);
   return repositoryOf<PlatformScheduleRepository>(database, {
     add: (org, row, next) => add.run(...scheduleParameters(org, row, next)).changes === 1,
     list: (org, installation) => (list.all(org, installation) as ScheduleRow[]).map(scheduleOf),

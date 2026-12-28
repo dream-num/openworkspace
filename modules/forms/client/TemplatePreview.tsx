@@ -1,10 +1,15 @@
-import { use, useEffect, useMemo, useRef } from "react";
-import type { FormCoverContent } from "@open-workspace/core/api";
 import type { MiniatureProps } from "@open-workspace/client-core/apps";
 import { useLocale } from "@open-workspace/client-core/i18n";
 import { PlainMiniature } from "@open-workspace/client-core/Miniature";
-import { localizeStarter, starterCatalog, templateById, type FormTemplateDefinition } from "@open-workspace/forms-contracts";
+import type { FormCoverContent } from "@open-workspace/core/api";
+import {
+  localizeStarter,
+  starterCatalog,
+  templateById,
+  type FormTemplateDefinition,
+} from "@open-workspace/forms-contracts";
 import { coverHeight, coverOf, coverWidth, headerHeight, paintCover } from "@open-workspace/forms-contracts/cover";
+import { use, useEffect, useMemo, useRef } from "react";
 import { artwork, imagePosition, templateName } from "./artwork";
 
 export function TemplatePreview({ template }: { template: FormTemplateDefinition }) {
@@ -23,10 +28,27 @@ export function CoverPreview({ cover }: { cover: FormCoverContent }) {
   }, [cover, src]);
   return (
     <span style={{ display: "block", position: "relative", width: "100%", height: "100%" }} aria-hidden="true">
-      <canvas ref={canvas} width={coverWidth * 2} height={coverHeight * 2} style={{ display: "block", width: "100%", height: "100%" }} />
-      {src && <img src={src} alt="" loading="lazy" style={{
-        position: "absolute", inset: 0, width: "100%", height: `${headerHeight / coverHeight * 100}%`, objectFit: "cover", objectPosition: imagePosition(cover),
-      }} />}
+      <canvas
+        ref={canvas}
+        width={coverWidth * 2}
+        height={coverHeight * 2}
+        style={{ display: "block", width: "100%", height: "100%" }}
+      />
+      {src && (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: `${(headerHeight / coverHeight) * 100}%`,
+            objectFit: "cover",
+            objectPosition: imagePosition(cover),
+          }}
+        />
+      )}
     </span>
   );
 }

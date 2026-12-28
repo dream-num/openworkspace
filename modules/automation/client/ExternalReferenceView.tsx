@@ -1,15 +1,15 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { ArrowLeft, CircleAlert, CircleCheck, ExternalLink, Globe } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { AnchorResolutionResult } from "@open-workspace/core/anchors";
 import { externalRecordLocator } from "@open-workspace/core/resource";
 import {
   AUTOMATION_EXTERNAL_REF_CAPABILITIES,
   type StoredExternalRecordReference,
 } from "@open-workspace/core/trace-propagation";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import {
   parseOutsideRecordAnchorRoute,
   resolveOutsideRecordPassageTarget,
@@ -33,7 +33,9 @@ interface ResolvedExternalRefResponse {
 export function ExternalReferenceView({ route }: { route: string }) {
   const t = useT();
   const fieldId = useId();
-  const [target, setTarget] = useState<OutsideRecordAnchorTarget | undefined>(() => parseOutsideRecordAnchorRoute(route));
+  const [target, setTarget] = useState<OutsideRecordAnchorTarget | undefined>(() =>
+    parseOutsideRecordAnchorRoute(route),
+  );
   const [resolved, setResolved] = useState<ResolvedExternalRefResponse>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -76,7 +78,9 @@ export function ExternalReferenceView({ route }: { route: string }) {
       .finally(() => {
         if (active) setLoading(false);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [route]);
 
   const refreshStatus = async (event: FormEvent) => {
@@ -86,14 +90,13 @@ export function ExternalReferenceView({ route }: { route: string }) {
     setError("");
     setSavedNotice("");
     try {
-      const updated = await callCapability<StoredExternalRecordReference & { statusAsOfText: string; anchorHref: string }>(
-        AUTOMATION_EXTERNAL_REF_CAPABILITIES.refreshStatus,
-        {
-          id: resolved.reference.id,
-          lastSeenStatus: newStatus.trim(),
-        },
-      );
-      setResolved((prev) => prev ? { ...prev, reference: updated, statusAsOfText: updated.statusAsOfText } : prev);
+      const updated = await callCapability<
+        StoredExternalRecordReference & { statusAsOfText: string; anchorHref: string }
+      >(AUTOMATION_EXTERNAL_REF_CAPABILITIES.refreshStatus, {
+        id: resolved.reference.id,
+        lastSeenStatus: newStatus.trim(),
+      });
+      setResolved((prev) => (prev ? { ...prev, reference: updated, statusAsOfText: updated.statusAsOfText } : prev));
       setSavedNotice(t("flows.extref.statusUpdated"));
     } catch (err) {
       setError(errorText(err));
@@ -108,7 +111,9 @@ export function ExternalReferenceView({ route }: { route: string }) {
         <a className="fl-back" href="#/flows/traces" aria-label={t("flows.trace.backToTraces")}>
           <ArrowLeft size={20} />
         </a>
-        <p className="fl-error" role="alert">{t("flows.extref.invalidRoute")}</p>
+        <p className="fl-error" role="alert">
+          {t("flows.extref.invalidRoute")}
+        </p>
       </section>
     );
   }
@@ -147,15 +152,23 @@ export function ExternalReferenceView({ route }: { route: string }) {
             <strong>{t("flows.extref.anchorBannerTitle")}</strong>
             <p>
               {focusedField
-                ? t("flows.extref.anchorBannerField", { record: ref.recordId, field: focusedField, system: ref.systemName })
+                ? t("flows.extref.anchorBannerField", {
+                    record: ref.recordId,
+                    field: focusedField,
+                    system: ref.systemName,
+                  })
                 : t("flows.extref.anchorBannerRecord", { record: ref.recordId, system: ref.systemName })}
             </p>
           </div>
         </div>
       )}
 
-      {loading && <LoadingBar label={t("flows.extref.loading")}/>}
-      {error && <p className="fl-error" role="alert">{error}</p>}
+      {loading && <LoadingBar label={t("flows.extref.loading")} />}
+      {error && (
+        <p className="fl-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {!loading && unavailable && (
         <div className="fl-extref-unavailable" role="alert" data-testid="outside-record-unavailable">
@@ -185,7 +198,9 @@ export function ExternalReferenceView({ route }: { route: string }) {
             </div>
             <div>
               <dt>{t("flows.extref.connection")}</dt>
-              <dd><code className="fl-wh-mono">{ref.connectionId}</code></dd>
+              <dd>
+                <code className="fl-wh-mono">{ref.connectionId}</code>
+              </dd>
             </div>
             <div>
               <dt>{t("flows.extref.recordType")}</dt>
@@ -193,12 +208,20 @@ export function ExternalReferenceView({ route }: { route: string }) {
             </div>
             <div>
               <dt>{t("flows.extref.recordId")}</dt>
-              <dd><code className="fl-wh-mono">{ref.recordId}</code></dd>
+              <dd>
+                <code className="fl-wh-mono">{ref.recordId}</code>
+              </dd>
             </div>
             {focusedField && (
-              <div className="fl-extref-field-highlight" data-testid="outside-record-highlighted-field" data-anchor-field={focusedField}>
+              <div
+                className="fl-extref-field-highlight"
+                data-testid="outside-record-highlighted-field"
+                data-anchor-field={focusedField}
+              >
                 <dt>{t("flows.extref.field")}</dt>
-                <dd><code className="fl-wh-mono">{focusedField}</code></dd>
+                <dd>
+                  <code className="fl-wh-mono">{focusedField}</code>
+                </dd>
               </div>
             )}
           </dl>
@@ -217,10 +240,7 @@ export function ExternalReferenceView({ route }: { route: string }) {
               </a>
             )}
             {ref.correlationId && (
-              <a
-                className="fl-button"
-                href={`#/flows/traces?correlation=${encodeURIComponent(ref.correlationId)}`}
-              >
+              <a className="fl-button" href={`#/flows/traces?correlation=${encodeURIComponent(ref.correlationId)}`}>
                 {t("flows.extref.viewTrace")}
               </a>
             )}
@@ -239,7 +259,11 @@ export function ExternalReferenceView({ route }: { route: string }) {
                 {saving ? t("flows.extref.refreshing") : t("flows.extref.refreshSubmit")}
               </button>
             </div>
-            {savedNotice && <p className="fl-field-hint" role="status">{savedNotice}</p>}
+            {savedNotice && (
+              <p className="fl-field-hint" role="status">
+                {savedNotice}
+              </p>
+            )}
           </form>
         </div>
       )}

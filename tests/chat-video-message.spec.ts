@@ -10,13 +10,25 @@ import { api, call, closeAccounts, prepareAccounts, visit } from "./support/acco
  * and microphone are recorded; the person's real devices, Safari and a phone are named in the handover.
  */
 
-test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] } });
+test.use({
+  launchOptions: {
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--autoplay-policy=no-user-gesture-required",
+    ],
+  },
+});
 
-const idOf = async (page: Page): Promise<string> => (await (await page.request.get(api("session"))).json()).principal.user.id as string;
-const message = (page: Page, text: RegExp | string) => page.getByRole("article", { name: /^Message from / }).filter({ hasText: text });
+const idOf = async (page: Page): Promise<string> =>
+  (await (await page.request.get(api("session"))).json()).principal.user.id as string;
+const message = (page: Page, text: RegExp | string) =>
+  page.getByRole("article", { name: /^Message from / }).filter({ hasText: text });
 
 async function setting(admin: Page, key: string, value: unknown) {
-  const own = (await call<{ key: string; own?: { version: number } }[]>(admin, "admin.setting.list", { scope: "organization" })).find((entry) => entry.key === key);
+  const own = (
+    await call<{ key: string; own?: { version: number } }[]>(admin, "admin.setting.list", { scope: "organization" })
+  ).find((entry) => entry.key === key);
   await call(admin, "admin.setting.change", { key, value, expectedVersion: own?.own?.version ?? 0 });
 }
 async function openConversation(page: Page, conversation: string) {
@@ -26,7 +38,12 @@ async function openConversation(page: Page, conversation: string) {
 /** What the review's player says of the recording: its length, once it knows it. */
 async function lengthOf(page: Page) {
   const video = page.getByTestId("chat-video-message").locator("video[controls]");
-  const known = () => video.evaluate((element: HTMLVideoElement) => ({ duration: Number.isFinite(element.duration) ? element.duration : -1, ready: element.readyState, type: element.currentSrc.slice(0, 5) }));
+  const known = () =>
+    video.evaluate((element: HTMLVideoElement) => ({
+      duration: Number.isFinite(element.duration) ? element.duration : -1,
+      ready: element.readyState,
+      type: element.currentSrc.slice(0, 5),
+    }));
   await expect.poll(async () => (await known()).duration, { timeout: 15_000 }).toBeGreaterThan(0);
   return (await known()).duration;
 }
@@ -34,7 +51,9 @@ async function lengthOf(page: Page) {
 test.describe("Video messages from Chat's composer (VM1: CHAT-166)", () => {
   let accounts: Page[];
 
-  test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper"); });
+  test.beforeAll(async ({ browser }) => {
+    accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+  });
   test.afterAll(async () => {
     const [hedy] = accounts ?? [];
     if (hedy) {
@@ -46,7 +65,11 @@ test.describe("Video messages from Chat's composer (VM1: CHAT-166)", () => {
 
   test("a busy camera offers a retry and leaves the typed draft alone", async () => {
     const [, ada, grace] = accounts;
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Camera ${Date.now()}`, people: [await idOf(grace)] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Camera ${Date.now()}`,
+      people: [await idOf(grace)],
+    });
     try {
       await openConversation(ada, room.id);
       const field = ada.getByRole("textbox", { name: "Message", exact: true });
@@ -75,13 +98,19 @@ test.describe("Video messages from Chat's composer (VM1: CHAT-166)", () => {
     test.setTimeout(240_000);
     const [, ada, grace] = accounts;
     const stamp = Date.now();
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Video ${stamp}`, people: [await idOf(grace)] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Video ${stamp}`,
+      people: [await idOf(grace)],
+    });
     try {
       await openConversation(ada, room.id);
       await ada.getByRole("button", { name: "Record a video message" }).click();
       const dialog = ada.getByRole("dialog", { name: "Video message" });
       await expect(dialog.getByRole("button", { name: "Start recording" })).toBeVisible({ timeout: 15_000 });
-      await expect.poll(() => dialog.locator("video.mirror").evaluate((video: HTMLVideoElement) => video.videoWidth)).toBeGreaterThan(0);
+      await expect
+        .poll(() => dialog.locator("video.mirror").evaluate((video: HTMLVideoElement) => video.videoWidth))
+        .toBeGreaterThan(0);
 
       // A first take, stopped early, then recorded again.
       await dialog.getByRole("button", { name: "Start recording" }).click();
@@ -121,17 +150,27 @@ test.describe("Video messages from Chat's composer (VM1: CHAT-166)", () => {
       await openConversation(grace, room.id);
       const sent = message(grace, /Video message · 0:2[01]/);
       await expect(sent).toBeVisible({ timeout: 30_000 });
-      const listed = await call<{ messages: { clip?: { kind: string; seconds: number; width: number; height: number } }[] }>(grace, "chat.message.list", { conversation: room.id });
+      const listed = await call<{
+        messages: { clip?: { kind: string; seconds: number; width: number; height: number } }[];
+      }>(grace, "chat.message.list", { conversation: room.id });
       const clip = listed.messages.find((entry) => entry.clip)?.clip;
       expect(clip?.kind).toBe("video");
       expect(clip!.seconds).toBeGreaterThanOrEqual(20);
       expect(clip!.width).toBeGreaterThan(0);
       await sent.getByRole("button", { name: /^Play video Video message / }).click();
       const card = sent.locator(".ch-video-card");
-      await expect.poll(() => card.evaluate((element) => {
-        const video = element.querySelector("video");
-        return video && (video.currentTime > 0.2 || video.ended) ? "plays" : element.getAttribute("data-video-state") ?? "waiting";
-      }), { timeout: 30_000 }).toBe("plays");
+      await expect
+        .poll(
+          () =>
+            card.evaluate((element) => {
+              const video = element.querySelector("video");
+              return video && (video.currentTime > 0.2 || video.ended)
+                ? "plays"
+                : (element.getAttribute("data-video-state") ?? "waiting");
+            }),
+          { timeout: 30_000 },
+        )
+        .toBe("plays");
     } finally {
       await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
     }
@@ -140,7 +179,11 @@ test.describe("Video messages from Chat's composer (VM1: CHAT-166)", () => {
   test("the limit stops a video message by itself, and the setting takes the button away", async () => {
     test.setTimeout(180_000);
     const [hedy, ada, grace] = accounts;
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Video limit ${Date.now()}`, people: [await idOf(grace)] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Video limit ${Date.now()}`,
+      people: [await idOf(grace)],
+    });
     try {
       await setting(hedy, "chat.videoMessage.maxSeconds", 10);
       await openConversation(ada, room.id);

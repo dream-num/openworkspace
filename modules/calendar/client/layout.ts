@@ -1,6 +1,18 @@
 import type { Instant, LocalDateTime, PlainDate, TimeZoneId, WeekDay } from "@open-workspace/core/localization";
 import { formatRecurrence, parseRecurrence, type EventTime } from "@open-workspace/intl/recurrence";
-import { addDays, dateOf, daysInMonth, epochMilliseconds, instant, isPlainDate, localMilliseconds, parsePlainDate, plainDate, weekDayOf, type ITimeService } from "@open-workspace/intl/time";
+import {
+  addDays,
+  dateOf,
+  daysInMonth,
+  epochMilliseconds,
+  instant,
+  isPlainDate,
+  localMilliseconds,
+  parsePlainDate,
+  plainDate,
+  weekDayOf,
+  type ITimeService,
+} from "@open-workspace/intl/time";
 
 /*
  * Where things go in the grid, worked out apart from drawing them so that it can be tested without a browser. Days are
@@ -9,7 +21,10 @@ import { addDays, dateOf, daysInMonth, epochMilliseconds, instant, isPlainDate, 
  */
 
 export type View = "day" | "week" | "month" | "year" | "schedule" | "fourDays";
-export interface Place { view: View; date: PlainDate }
+export interface Place {
+  view: View;
+  date: PlainDate;
+}
 
 export interface AnchorRect {
   left: number;
@@ -24,12 +39,16 @@ const views: View[] = ["day", "week", "month", "year", "schedule", "fourDays"];
 /** `#/calendar/<view>/<date>`; anything else is the week of today. */
 export function placeOf(route: string, today: PlainDate): Place {
   const [, , view, date] = route.split("?")[0].split("/");
-  return { view: views.includes(view as View) ? view as View : "week", date: date && isPlainDate(date) ? date : today };
+  return {
+    view: views.includes(view as View) ? (view as View) : "week",
+    date: date && isPlainDate(date) ? date : today,
+  };
 }
 export const routeOf = (place: Place) => `#/calendar/${place.view}/${place.date}`;
 
 /** The first day of the week a date is in. Days of the week are 1 (Monday) to 7 (Sunday). */
-export const weekStart = (date: PlainDate, firstDay: WeekDay): PlainDate => addDays(date, -((weekDayOf(date) - firstDay + 7) % 7));
+export const weekStart = (date: PlainDate, firstDay: WeekDay): PlainDate =>
+  addDays(date, -((weekDayOf(date) - firstDay + 7) % 7));
 const firstOfMonth = (date: PlainDate) => plainDate({ ...parsePlainDate(date), day: 1 });
 
 /** The weeks a month view shows: every week that has a day of the month, five or six of them. */
@@ -81,16 +100,37 @@ export function step(place: Place, direction: 1 | -1): PlainDate {
   if (place.view === "schedule") return addDays(place.date, 30 * direction);
   const { year, month } = parsePlainDate(place.date);
   const index = year * 12 + month - 1 + direction;
-  return plainDate({ year: Math.floor(index / 12), month: index % 12 + 1, day: 1 });
+  return plainDate({ year: Math.floor(index / 12), month: (index % 12) + 1, day: 1 });
 }
 
-export interface Placed { id: string; start: Instant; end: Instant; time: EventTime }
-interface GridSpan { day: PlainDate; top: number; bottom: number }
-interface GridColumn { column: number; columns: number }
+export interface Placed {
+  id: string;
+  start: Instant;
+  end: Instant;
+  time: EventTime;
+}
+interface GridSpan {
+  day: PlainDate;
+  top: number;
+  bottom: number;
+}
+interface GridColumn {
+  column: number;
+  columns: number;
+}
 /** A timed occurrence on one day: minutes from the day's midnight, and its column among those it overlaps. */
-export interface Block<O extends Placed> extends GridSpan, GridColumn { occurrence: O; continues: boolean; continued: boolean }
+export interface Block<O extends Placed> extends GridSpan, GridColumn {
+  occurrence: O;
+  continues: boolean;
+  continued: boolean;
+}
 /** An occurrence in the all-day row: the first day it covers among those shown, how many, and its lane. */
-export interface Bar<O extends Placed> { occurrence: O; first: number; span: number; lane: number }
+export interface Bar<O extends Placed> {
+  occurrence: O;
+  first: number;
+  span: number;
+  lane: number;
+}
 
 const DAY_MINUTES = 24 * 60;
 /** The shortest block drawn, so that a short event can still be read and pressed. */
@@ -99,19 +139,24 @@ export const SHORTEST = 15;
 /** Map a busy interval in the visible week to its wall-clock spans. Across a fall-back,
  * equal local endpoints can still enclose an hour of busy time. */
 export function busyWallTimes(time: ITimeService, zone: TimeZoneId, start: Instant, end: Instant) {
-  const from = epochMilliseconds(start), to = epochMilliseconds(end);
+  const from = epochMilliseconds(start),
+    to = epochMilliseconds(end);
   if (from >= to) return [];
   const offset = (ms: number) => time.offsetSeconds(zone, instant(ms)) * 1000;
-  const before = offset(from), after = offset(to - 1);
+  const before = offset(from),
+    after = offset(to - 1);
   if (before === after) return [{ start: from + before, end: to + before }];
-  let low = from, high = to - 1;
+  let low = from,
+    high = to - 1;
   while (high - low > 1) {
     const mid = Math.floor((low + high) / 2);
     if (offset(mid) === before) low = mid;
     else high = mid;
   }
-  const spans = [{ start: from + before, end: high + before }, { start: high + after, end: to + after }]
-    .sort((a, b) => a.start - b.start);
+  const spans = [
+    { start: from + before, end: high + before },
+    { start: high + after, end: to + after },
+  ].sort((a, b) => a.start - b.start);
   if (spans[0].end < spans[1].start) return spans;
   return [{ start: spans[0].start, end: Math.max(spans[0].end, spans[1].end) }];
 }
@@ -124,7 +169,11 @@ export function snapMinutes(offsetY: number, hourHeight: number, stepMinutes = 1
 }
 
 /** Normalizes a dragged minute selection (supporting upward or downward drag) with a minimum duration. */
-export function normalizedMinuteRange(anchorMinute: number, currentMinute: number, minDuration = 15): { start: number; end: number } {
+export function normalizedMinuteRange(
+  anchorMinute: number,
+  currentMinute: number,
+  minDuration = 15,
+): { start: number; end: number } {
   const low = Math.max(0, Math.min(anchorMinute, currentMinute));
   const high = Math.min(DAY_MINUTES, Math.max(anchorMinute, currentMinute));
   if (high - low >= minDuration) return { start: low, end: high };
@@ -210,11 +259,17 @@ export function anchoredPopoverPosition(
 }
 
 /** Whether an occurrence goes in the all-day row: an all-day event, or one that lasts a day or more. */
-export const inAllDayRow = (occurrence: Placed) => occurrence.time.kind === "allDay" || epochMilliseconds(occurrence.end) - epochMilliseconds(occurrence.start) >= 86_400_000;
+export const inAllDayRow = (occurrence: Placed) =>
+  occurrence.time.kind === "allDay" ||
+  epochMilliseconds(occurrence.end) - epochMilliseconds(occurrence.start) >= 86_400_000;
 
 /** The dates an occurrence covers on the viewer's wall clock, first and last (inclusive). */
-export function datesOf(occurrence: Placed, toLocal: (at: Instant) => LocalDateTime): { first: PlainDate; last: PlainDate } {
-  if (occurrence.time.kind === "allDay") return { first: occurrence.time.start, last: addDays(occurrence.time.end, -1) };
+export function datesOf(
+  occurrence: Placed,
+  toLocal: (at: Instant) => LocalDateTime,
+): { first: PlainDate; last: PlainDate } {
+  if (occurrence.time.kind === "allDay")
+    return { first: occurrence.time.start, last: addDays(occurrence.time.end, -1) };
   const first = dateOf(toLocal(occurrence.start));
   const endMs = epochMilliseconds(occurrence.end);
   // An event that ends at midnight ends on the day before.
@@ -224,13 +279,18 @@ export function datesOf(occurrence: Placed, toLocal: (at: Instant) => LocalDateT
 
 /** Lays out occurrences for days shown as columns: the all-day row's bars, and the timed blocks with their columns. */
 export function layOut<O extends Placed, L extends GridSpan = GridSpan>(
-  occurrences: O[], days: PlainDate[], toLocal: (at: Instant) => LocalDateTime, labels: L[] = [],
+  occurrences: O[],
+  days: PlainDate[],
+  toLocal: (at: Instant) => LocalDateTime,
+  labels: L[] = [],
 ) {
   const bars: Bar<O>[] = [];
   const blocks: Block<O>[] = [];
   const index = new Map(days.map((day, at) => [day, at]));
   const lanes: number[][] = [];
-  for (const occurrence of [...occurrences].sort((left, right) => left.start.localeCompare(right.start) || right.end.localeCompare(left.end))) {
+  for (const occurrence of [...occurrences].sort(
+    (left, right) => left.start.localeCompare(right.start) || right.end.localeCompare(left.end),
+  )) {
     if (inAllDayRow(occurrence)) {
       const { first, last } = datesOf(occurrence, toLocal);
       const from = first < days[0] ? 0 : index.get(first);
@@ -242,24 +302,45 @@ export function layOut<O extends Placed, L extends GridSpan = GridSpan>(
       bars.push({ occurrence, first: from, span: to - from + 1, lane });
       continue;
     }
-    const start = localMilliseconds(toLocal(occurrence.start)), end = localMilliseconds(toLocal(occurrence.end));
+    const start = localMilliseconds(toLocal(occurrence.start)),
+      end = localMilliseconds(toLocal(occurrence.end));
     for (const day of days) {
       const midnight = localMilliseconds(`${day}T00:00:00`);
-      const top = Math.max(0, (start - midnight) / 60_000), bottom = Math.min(DAY_MINUTES, (end - midnight) / 60_000);
+      const top = Math.max(0, (start - midnight) / 60_000),
+        bottom = Math.min(DAY_MINUTES, (end - midnight) / 60_000);
       const inside = bottom > top || (start === end && start >= midnight && start < midnight + 86_400_000);
       if (!inside || top >= DAY_MINUTES || bottom < 0) continue;
-      blocks.push({ occurrence, day, top, bottom: Math.min(DAY_MINUTES, Math.max(bottom, top + SHORTEST)), column: 0, columns: 1, continues: end > midnight + 86_400_000, continued: start < midnight });
+      blocks.push({
+        occurrence,
+        day,
+        top,
+        bottom: Math.min(DAY_MINUTES, Math.max(bottom, top + SHORTEST)),
+        column: 0,
+        columns: 1,
+        continues: end > midnight + 86_400_000,
+        continued: start < midnight,
+      });
     }
   }
   // Labels share horizontal space with blocks but never add an interval to the calendar.
-  const placedLabels = labels.map(label => ({ ...label, column: 0, columns: 1 }));
+  const placedLabels = labels.map((label) => ({ ...label, column: 0, columns: 1 }));
   const spans = [...blocks, ...placedLabels];
   for (const day of days) {
-    const today = spans.filter((block) => block.day === day).sort((left, right) => left.top - right.top || right.bottom - left.bottom);
-    let cluster: (GridSpan & GridColumn)[] = [], reach = -1;
-    const close = () => { const columns = Math.max(1, ...cluster.map((block) => block.column + 1)); for (const block of cluster) block.columns = columns; cluster = []; };
+    const today = spans
+      .filter((block) => block.day === day)
+      .sort((left, right) => left.top - right.top || right.bottom - left.bottom);
+    let cluster: (GridSpan & GridColumn)[] = [],
+      reach = -1;
+    const close = () => {
+      const columns = Math.max(1, ...cluster.map((block) => block.column + 1));
+      for (const block of cluster) block.columns = columns;
+      cluster = [];
+    };
     for (const block of today) {
-      if (block.top >= reach) { close(); reach = -1; }
+      if (block.top >= reach) {
+        close();
+        reach = -1;
+      }
       const ends: number[] = [];
       for (const other of cluster) ends[other.column] = Math.max(ends[other.column] ?? -1, other.bottom);
       let column = 0;
@@ -274,11 +355,19 @@ export function layOut<O extends Placed, L extends GridSpan = GridSpan>(
 }
 
 /** The occurrences that fall on a date, for a month's cell: all-day ones covering it, and timed ones starting on it. */
-export function onDate<O extends Placed>(occurrences: O[], date: PlainDate, toLocal: (at: Instant) => LocalDateTime): O[] {
-  return occurrences.filter((occurrence) => {
-    const { first, last } = datesOf(occurrence, toLocal);
-    return inAllDayRow(occurrence) ? first <= date && date <= last : first === date;
-  }).sort((left, right) => Number(inAllDayRow(right)) - Number(inAllDayRow(left)) || left.start.localeCompare(right.start));
+export function onDate<O extends Placed>(
+  occurrences: O[],
+  date: PlainDate,
+  toLocal: (at: Instant) => LocalDateTime,
+): O[] {
+  return occurrences
+    .filter((occurrence) => {
+      const { first, last } = datesOf(occurrence, toLocal);
+      return inAllDayRow(occurrence) ? first <= date && date <= last : first === date;
+    })
+    .sort(
+      (left, right) => Number(inAllDayRow(right)) - Number(inAllDayRow(left)) || left.start.localeCompare(right.start),
+    );
 }
 
 /** Keep filters and end conditions on imported rules when editing only their interval. */
@@ -287,7 +376,9 @@ export function editableRepeat(rule: string | null) {
   try {
     const parsed = parseRecurrence(rule);
     return { parsed, base: formatRecurrence({ ...parsed, interval: 1 }) };
-  } catch { return; }
+  } catch {
+    return;
+  }
 }
 
 /** The repetition choices of Google Calendar's menu, as RRULEs for an event starting on a date. */
@@ -298,7 +389,12 @@ export function repeatChoices(date: PlainDate, timed = false): { id: string; rul
   const nth = Math.ceil(day / 7);
   return [
     { id: "none", rule: null },
-    ...(timed ? [{ id: "minutely", rule: "FREQ=MINUTELY" }, { id: "hourly", rule: "FREQ=HOURLY" }] : []),
+    ...(timed
+      ? [
+          { id: "minutely", rule: "FREQ=MINUTELY" },
+          { id: "hourly", rule: "FREQ=HOURLY" },
+        ]
+      : []),
     { id: "daily", rule: "FREQ=DAILY" },
     { id: "weekly", rule: `FREQ=WEEKLY;BYDAY=${days[weekDay - 1]}` },
     { id: "monthly", rule: `FREQ=MONTHLY;BYDAY=${nth > 4 ? -1 : nth}${days[weekDay - 1]}` },

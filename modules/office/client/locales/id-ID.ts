@@ -1,24 +1,31 @@
 export default {
   "office.admin.advanced": "Setelan lanjutan",
-  "office.admin.collaboration.beyond": "Jumlah server melebihi batas lisensi. Kurangi jumlah server atau perbarui lisensi.",
+  "office.admin.collaboration.beyond":
+    "Jumlah server melebihi batas lisensi. Kurangi jumlah server atau perbarui lisensi.",
   "office.admin.collaboration.check": "Periksa lisensi",
-  "office.admin.collaboration.hint": "Beberapa orang dapat mengedit bersama di satu server. Setelah akses LAN diaktifkan, bagikan alamat LAN kepada orang di jaringan Anda. localhost dan 127.* hanya berfungsi di perangkat Anda.",
+  "office.admin.collaboration.hint":
+    "Beberapa orang dapat mengedit bersama di satu server. Setelah akses LAN diaktifkan, bagikan alamat LAN kepada orang di jaringan Anda. localhost dan 127.* hanya berfungsi di perangkat Anda.",
   "office.admin.collaboration.limit": "Lisensi Univer mengizinkan {count, plural, other {# node}}.",
-  "office.admin.collaboration.localHint": "Untuk mengedit bersama di jaringan Anda, dapatkan lisensi yang mencakup alamat LAN. Lalu aktifkan akses LAN dan bagikan alamat itu.",
-  "office.admin.collaboration.missing": "Belum ada laporan dari server kolaborasi. Periksa apakah layanan kolaborasi berjalan.",
+  "office.admin.collaboration.localHint":
+    "Untuk mengedit bersama di jaringan Anda, dapatkan lisensi yang mencakup alamat LAN. Lalu aktifkan akses LAN dan bagikan alamat itu.",
+  "office.admin.collaboration.missing":
+    "Belum ada laporan dari server kolaborasi. Periksa apakah layanan kolaborasi berjalan.",
   "office.admin.collaboration.noLimit": "Lisensi Univer tidak membatasi jumlah node.",
   "office.admin.collaboration.one": "Satu mesin",
   "office.admin.collaboration.oneHint": "Lisensi multi-node hanya diperlukan untuk beberapa server kolaborasi.",
   "office.admin.collaboration.online": "{count, plural, other {# server kolaborasi online}}",
   "office.admin.collaboration.refused": "Terbatas pada satu server",
-  "office.admin.collaboration.refusedHint": "Gunakan server kolaborasi yang sama untuk semua orang agar pengeditan tetap sinkron. Untuk menambah server, upload lisensi multi-node di bawah.",
+  "office.admin.collaboration.refusedHint":
+    "Gunakan server kolaborasi yang sama untuk semua orang agar pengeditan tetap sinkron. Untuk menambah server, upload lisensi multi-node di bawah.",
   "office.admin.collaboration.several": "Pengeditan antarserver",
-  "office.admin.collaboration.severalHint": "Editor yang terhubung ke server berbeda dapat bekerja sama pada dokumen yang sama.",
+  "office.admin.collaboration.severalHint":
+    "Editor yang terhubung ke server berbeda dapat bekerja sama pada dokumen yang sama.",
   "office.admin.collaboration.title": "Server kolaborasi",
   "office.admin.docMgmt.accentColor": "Warna aksen utama",
   "office.admin.docMgmt.accentPlaceholder": "inherit atau #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "Arsipkan",
-  "office.admin.docMgmt.brandingLead": "Otomatis terapkan font, warna aksen, teks header, dan tema slide organisasi saat anggota membuat dokumen baru.",
+  "office.admin.docMgmt.brandingLead":
+    "Otomatis terapkan font, warna aksen, teks header, dan tema slide organisasi saat anggota membuat dokumen baru.",
   "office.admin.docMgmt.brandingSaved": "Setelan merek default dokumen disimpan.",
   "office.admin.docMgmt.brandingTitle": "Identitas merek dokumen",
   "office.admin.docMgmt.defaultCategory": "Umum",
@@ -45,7 +52,8 @@ export default {
   "office.admin.docMgmt.templateActions": "Tindakan",
   "office.admin.docMgmt.templateCategory": "Kategori",
   "office.admin.docMgmt.templateContent": "Konten awal (opsional)",
-  "office.admin.docMgmt.templateContentPlaceholder": "Paragraf dokumen, baris CSV untuk spreadsheet, atau isi teks slide",
+  "office.admin.docMgmt.templateContentPlaceholder":
+    "Paragraf dokumen, baris CSV untuk spreadsheet, atau isi teks slide",
   "office.admin.docMgmt.templateDeleted": "Template organisasi dihapus.",
   "office.admin.docMgmt.templateDescription": "Deskripsi",
   "office.admin.docMgmt.templateKind": "Jenis dokumen",
@@ -60,18 +68,23 @@ export default {
   "office.admin.docMgmt.title": "Pustaka template",
   "office.admin.docMgmt.useOrgBrand": "Gunakan merek organisasi (Akun › Merek) untuk kolom yang diwarisi",
   "office.admin.exchange.cluster": "Buka setelan klaster",
-  "office.admin.exchange.hint": "Jika konversi besar memperlambat pengeditan, tambahkan satu server khusus tanpa memakai slot kolaborasi.",
+  "office.admin.exchange.hint":
+    "Jika konversi besar memperlambat pengeditan, tambahkan satu server khusus tanpa memakai slot kolaborasi.",
   "office.admin.exchange.license": "Periksa lisensi",
-  "office.admin.exchange.licenseHint": "Server konversi melaporkan masalah lisensi. Periksa detailnya di Setelan lanjutan.",
+  "office.admin.exchange.licenseHint":
+    "Server konversi melaporkan masalah lisensi. Periksa detailnya di Setelan lanjutan.",
   "office.admin.exchange.missing": "Tidak ada layanan terdeteksi",
-  "office.admin.exchange.missingHint": "Pastikan layanan latar belakang (worker) berjalan. Impor dan ekspor mungkin harus menunggu.",
+  "office.admin.exchange.missingHint":
+    "Pastikan layanan latar belakang (worker) berjalan. Impor dan ekspor mungkin harus menunggu.",
   "office.admin.exchange.offline": "Server khusus tidak tersedia",
-  "office.admin.exchange.offlineHint": "Impor dan ekspor akan menunggu. Mulai ulang server ini atau hapus dari klaster agar layanan latar belakang mengambil alih.",
+  "office.admin.exchange.offlineHint":
+    "Impor dan ekspor akan menunggu. Mulai ulang server ini atau hapus dari klaster agar layanan latar belakang mengambil alih.",
   "office.admin.exchange.online": "Server khusus online",
   "office.admin.exchange.onlineHint": "Server ini hanya menangani impor dan ekspor Office.",
   "office.admin.exchange.settings.name": "Setelan Univer Office",
   "office.admin.exchange.shared": "Diproses di latar belakang",
-  "office.admin.exchange.sharedHint": "Tidak perlu server tambahan. Untuk memakai server khusus, buat token bergabung untuk exchange di Klaster.",
+  "office.admin.exchange.sharedHint":
+    "Tidak perlu server tambahan. Untuk memakai server khusus, buat token bergabung untuk exchange di Klaster.",
   "office.admin.exchange.title": "Impor dan ekspor Office",
   "office.admin.exchange.waiting": "Menunggu laporan status",
   "office.admin.exchange.waitingHint": "Layanan impor dan ekspor belum melapor. Pastikan server khusus sudah dimulai.",
@@ -85,8 +98,10 @@ export default {
   "office.admin.library.cancel": "Batal",
   "office.admin.library.clear": "Batalkan pilihan file",
   "office.admin.library.confirmDelete": "Hapus template ini secara permanen?",
-  "office.admin.library.confirmHide": "Hapus template ini dari galeri untuk {audience}? File yang sudah ada tidak akan berubah.",
-  "office.admin.library.confirmRestore": "Pulihkan template ini untuk {audience}? Pembatasan audiens lainnya tetap berlaku.",
+  "office.admin.library.confirmHide":
+    "Hapus template ini dari galeri untuk {audience}? File yang sudah ada tidak akan berubah.",
+  "office.admin.library.confirmRestore":
+    "Pulihkan template ini untuk {audience}? Pembatasan audiens lainnya tetap berlaku.",
   "office.admin.library.count": "{count, plural, other {# template}}",
   "office.admin.library.cover.failed": "Gagal",
   "office.admin.library.cover.queued": "Merender",
@@ -94,7 +109,8 @@ export default {
   "office.admin.library.create": "Buat kategori",
   "office.admin.library.customCategory": "Kategori kustom",
   "office.admin.library.defaultCategory": "Kategori default",
-  "office.admin.library.defaultHint": "Untuk memindahkan template default, pilih di kategori lain. Batalkan pilihan untuk mengembalikannya.",
+  "office.admin.library.defaultHint":
+    "Untuk memindahkan template default, pilih di kategori lain. Batalkan pilihan untuk mengembalikannya.",
   "office.admin.library.department": "Departemen",
   "office.admin.library.deployment": "Seluruh penerapan",
   "office.admin.library.edit": "Edit",
@@ -102,9 +118,11 @@ export default {
   "office.admin.library.editTitle": "Edit template",
   "office.admin.library.empty": "Buat kategori untuk departemen Anda sebelum memublikasikan template.",
   "office.admin.library.emptyHint": "Tidak ada template tersedia. Kategori ini hanya muncul di Admin.",
-  "office.admin.library.fileHelp": "Pilih satu atau beberapa file untuk editor ini. Pembuatan sampul otomatis masuk antrean setelah publikasi.",
+  "office.admin.library.fileHelp":
+    "Pilih satu atau beberapa file untuk editor ini. Pembuatan sampul otomatis masuk antrean setelah publikasi.",
   "office.admin.library.fileTitle": "Judul untuk {name}",
-  "office.admin.library.help": "Setiap kategori menentukan editor dan pengguna template. Misalnya, Anda dapat membagikan spreadsheet bulanan dengan bagian Keuangan. Menonaktifkan kategori menyembunyikan template tanpa mengubah file yang sudah ada.",
+  "office.admin.library.help":
+    "Setiap kategori menentukan editor dan pengguna template. Misalnya, Anda dapat membagikan spreadsheet bulanan dengan bagian Keuangan. Menonaktifkan kategori menyembunyikan template tanpa mengubah file yang sudah ada.",
   "office.admin.library.hidden": "Dihapus",
   "office.admin.library.importFail": "Periksa jenis file, editor, dan gambar tersemat sebelum mengupload ulang.",
   "office.admin.library.inactive": "Dihapus atau diarsipkan",
@@ -136,7 +154,8 @@ export default {
   "office.admin.library.restoreTitle": "Pulihkan “{name}”?",
   "office.admin.library.restored": "“{name}” dipulihkan ke galeri ini.",
   "office.admin.library.retire": "Nonaktifkan",
-  "office.admin.library.retireHint": "Template dalam kategori ini akan disembunyikan dari {audience}. File yang sudah ada tidak terpengaruh.",
+  "office.admin.library.retireHint":
+    "Template dalam kategori ini akan disembunyikan dari {audience}. File yang sudah ada tidak terpengaruh.",
   "office.admin.library.retireTitle": "Nonaktifkan “{name}”?",
   "office.admin.library.retired": "Dinonaktifkan",
   "office.admin.library.retiredHint": "Kategori ini dinonaktifkan. Anggota tidak dapat melihat template ini.",
@@ -148,10 +167,12 @@ export default {
   "office.admin.library.selected": "File terpilih",
   "office.admin.library.selectedCount": "{count} dipilih",
   "office.admin.library.shared": "Dibagikan",
-  "office.admin.library.siteHelp": "Untuk satu situs, pilih index.html beserta asetnya. Untuk pengiriman massal, pilih file HTML mandiri tanpa index.html. Media Drive tertaut dan pengikatan tidak disertakan.",
+  "office.admin.library.siteHelp":
+    "Untuk satu situs, pilih index.html beserta asetnya. Untuk pengiriman massal, pilih file HTML mandiri tanpa index.html. Media Drive tertaut dan pengikatan tidak disertakan.",
   "office.admin.library.source": "ID file sumber atau upload",
   "office.admin.library.sources": "Semua template",
-  "office.admin.library.starterHint": "Pilih template yang akan dikelompokkan di sini untuk audiens ini. Batalkan pilihan untuk memulihkan kategori biasanya. Kategori kosong tetap ada di Admin.",
+  "office.admin.library.starterHint":
+    "Pilih template yang akan dikelompokkan di sini untuk audiens ini. Batalkan pilihan untuk memulihkan kategori biasanya. Kategori kosong tetap ada di Admin.",
   "office.admin.library.starters": "Template bawaan ({count} dipilih)",
   "office.admin.library.success": "Kategori template disimpan.",
   "office.admin.library.templates": "Template",
@@ -178,11 +199,13 @@ export default {
   "office.admin.license.expires": "Lisensi gratis kedaluwarsa pada {time}.",
   "office.admin.license.expiry": "Lisensi kedaluwarsa pada {time}.",
   "office.admin.license.file": "File lisensi Univer (.zip atau .json)",
-  "office.admin.license.fileError": "Pilih arsip ZIP Univer (license.txt dan licenseKey.txt) atau file JSON berisi license dan licenseKey.",
+  "office.admin.license.fileError":
+    "Pilih arsip ZIP Univer (license.txt dan licenseKey.txt) atau file JSON berisi license dan licenseKey.",
   "office.admin.license.hint": "Jika perlu lebih dari satu server kolaborasi, upload file lisensi dari Univer.",
   "office.admin.license.host": "Lisensi yang dikelola host",
   "office.admin.license.hostHint": "Server ini memakai lisensi sendiri. Mengupload file di sini tidak akan menimpanya.",
-  "office.admin.license.inactive": "Pemberian lisensi otomatis tidak aktif. Lihat detail konfigurasi di Setelan lanjutan.",
+  "office.admin.license.inactive":
+    "Pemberian lisensi otomatis tidak aktif. Lihat detail konfigurasi di Setelan lanjutan.",
   "office.admin.license.invalid": "Univer menolak pasangan data lisensi ini. Periksa kedua kolom dan masa berlakunya.",
   "office.admin.license.lastCheck": "Terakhir diperiksa {time}.",
   "office.admin.license.localCoverage": "Hanya untuk pengembangan lokal di localhost dan 127.0.0.1.",
@@ -199,7 +222,8 @@ export default {
   "office.admin.license.save": "Verifikasi dan simpan lisensi",
   "office.admin.license.saved": "Lisensi disimpan. Server ini tetap memakai lisensinya sendiri.",
   "office.admin.license.savedLive": "Lisensi diverifikasi dan diterapkan. Tidak perlu memulai ulang.",
-  "office.admin.license.savedRestartBus": "Lisensi diterapkan. Mulai ulang server Office satu per satu untuk mengaktifkan kolaborasi antarserver.",
+  "office.admin.license.savedRestartBus":
+    "Lisensi diterapkan. Mulai ulang server Office satu per satu untuk mengaktifkan kolaborasi antarserver.",
   "office.admin.license.sdkHint": "Periksa koneksi bersama dan lisensi di setiap server kolaborasi.",
   "office.admin.license.sdkRefused": "Server tidak menyinkronkan pengeditan",
   "office.admin.license.single": "Lisensi Univer ini hanya mengizinkan satu node. Berikan lisensi untuk beberapa node.",
@@ -216,8 +240,10 @@ export default {
   "office.admin.reportedAt": "Status terakhir diperbarui {time}",
   "office.admin.title": "Setelan Univer Office",
   "office.admin.unavailable": "Layanan Office tidak dapat diperiksa. Periksa koneksi dan muat ulang.",
-  "office.agent.banner": "Anda bekerja sebagai {app}. Perubahan dicatat atas nama aplikasi dan pada dokumen yang memerlukan peninjauan, perubahan menunggu pemeriksaan manusia.",
-  "office.agent.bannerUnnamed": "Anda bekerja sebagai aplikasi. Perubahan dicatat atas nama aplikasi dan pada dokumen yang memerlukan peninjauan, perubahan menunggu pemeriksaan manusia.",
+  "office.agent.banner":
+    "Anda bekerja sebagai {app}. Perubahan dicatat atas nama aplikasi dan pada dokumen yang memerlukan peninjauan, perubahan menunggu pemeriksaan manusia.",
+  "office.agent.bannerUnnamed":
+    "Anda bekerja sebagai aplikasi. Perubahan dicatat atas nama aplikasi dan pada dokumen yang memerlukan peninjauan, perubahan menunggu pemeriksaan manusia.",
   "office.altColors.addCustom": "Tambahkan gaya kustom",
   "office.altColors.applyToRange": "Terapkan ke rentang",
   "office.altColors.color1": "Warna 1",
@@ -365,7 +391,8 @@ export default {
   "office.pdf.exportFailedPrint": "PDF tidak dapat diekspor. Coba simpan sebagai PDF melalui dialog cetak.",
   "office.starter.failed": "Templat tidak dapat disiapkan. Coba lagi.",
   "office.sheetAi.emptyPrompt": "AI: masukkan perintah",
-  "office.sheetAi.functionHelp": "Panggil model AI ruang kerja dari sel. Jalankan perhitungan melalui asisten spreadsheet.",
+  "office.sheetAi.functionHelp":
+    "Panggil model AI ruang kerja dari sel. Jalankan perhitungan melalui asisten spreadsheet.",
   "office.loadFailure.sheet": "Server ruang kerja tidak dapat menyediakan spreadsheet ini.",
   "office.loadFailure.slide": "Server ruang kerja tidak dapat menyediakan presentasi ini.",
   "office.mention.inFormula": "Rumus tidak boleh memuat sebutan. Hapus sebutan atau tulis isi sel sebagai teks.",
@@ -382,7 +409,8 @@ export default {
   "office.parts.change": "Lindungi atau ubah",
   "office.parts.everyone": "Semua orang di organisasi",
   "office.parts.failed": "Perlindungan tidak dapat dibaca atau disimpan. Coba lagi.",
-  "office.parts.hint": "Hanya orang yang melindungi bagian, orang yang ditunjuk, dan pemilik file yang dapat mengubahnya. Semua orang yang memiliki akses ke file bisa melihatnya. Untuk menyalin seluruh file, Anda perlu akses ke setiap bagian.",
+  "office.parts.hint":
+    "Hanya orang yang melindungi bagian, orang yang ditunjuk, dan pemilik file yang dapat mengubahnya. Semua orang yang memiliki akses ke file bisa melihatnya. Untuk menyalin seluruh file, Anda perlu akses ke setiap bagian.",
   "office.parts.kind.base.dashboard": "Dasbor",
   "office.parts.kind.base.field": "Kolom",
   "office.parts.kind.base.record": "Data",
@@ -400,8 +428,10 @@ export default {
   "office.parts.loading": "Memuat bagian terlindungi…",
   "office.parts.named": "Orang yang dapat mengubahnya",
   "office.parts.namesNobody": "Tidak ada yang ditunjuk. Hanya pemilik file yang dapat mengubahnya.",
-  "office.parts.none": "Belum ada bagian yang dilindungi di file ini. Pilih rentang, sheet, paragraf, slide, atau objek dan aktifkan perlindungan di sana.",
-  "office.parts.notYours": "Hanya orang yang mengaktifkan perlindungan, pemilik, dan pengelola file yang dapat mengubah perlindungan. Di File › Bagian yang dilindungi, lihat siapa yang dapat mengubah bagian ini dan minta akses.",
+  "office.parts.none":
+    "Belum ada bagian yang dilindungi di file ini. Pilih rentang, sheet, paragraf, slide, atau objek dan aktifkan perlindungan di sana.",
+  "office.parts.notYours":
+    "Hanya orang yang mengaktifkan perlindungan, pemilik, dan pengelola file yang dapat mengubah perlindungan. Di File › Bagian yang dilindungi, lihat siapa yang dapat mengubah bagian ini dan minta akses.",
   "office.parts.peopleHint": "Orang yang Anda tambahkan tetap memerlukan izin mengedit file itu sendiri.",
   "office.parts.protected": "Dilindungi",
   "office.parts.reach.all": "Semua orang yang dapat mengedit file",
@@ -434,7 +464,8 @@ export default {
   "office.proofread.acceptAll": "Terima semua",
   "office.proofread.allResolved": "Semua saran ejaan dan tata bahasa sudah ditinjau.",
   "office.proofread.applying": "Menerapkan koreksi…",
-  "office.proofread.catalogError": "Ketersediaan pemeriksaan ejaan dan tata bahasa di ruang kerja tidak dapat diperiksa.",
+  "office.proofread.catalogError":
+    "Ketersediaan pemeriksaan ejaan dan tata bahasa di ruang kerja tidak dapat diperiksa.",
   "office.proofread.category.clarity": "Kejelasan",
   "office.proofread.category.grammar": "Tata bahasa",
   "office.proofread.category.punctuation": "Tanda baca",
@@ -472,19 +503,26 @@ export default {
   "office.review.enabled": "Perubahan agen perlu ditinjau",
   "office.review.excluded": "Perubahan yang dikecualikan · {count}",
   "office.review.feedback": "Petunjuk revisi",
-  "office.review.help": "Saat aktif, semua perubahan isi dokumen oleh agen, aplikasi, atau akun layanan masuk ke pohon kerja untuk ditinjau dan digabungkan oleh manusia. Orang yang memiliki akses edit tetap mengedit dokumen secara langsung.",
+  "office.review.help":
+    "Saat aktif, semua perubahan isi dokumen oleh agen, aplikasi, atau akun layanan masuk ke pohon kerja untuk ditinjau dan digabungkan oleh manusia. Orang yang memiliki akses edit tetap mengedit dokumen secara langsung.",
   "office.review.join": "Buka",
-  "office.review.limitOrganization": "Organisasi Anda tidak menyediakan pohon kerja. Administrator dapat mengaktifkannya di bagian Fitur di konsol Admin.",
-  "office.review.limitPdf": "Tidak tersedia. Editor tidak membuat cabang file PDF sehingga perubahan agen tidak dapat dipisahkan untuk ditinjau.",
-  "office.review.limitService": "Server ini tidak menjalankan layanan kolaborasi yang menyimpan pohon kerja dokumen. Perubahan agen tidak dapat disimpan terpisah untuk ditinjau.",
+  "office.review.limitOrganization":
+    "Organisasi Anda tidak menyediakan pohon kerja. Administrator dapat mengaktifkannya di bagian Fitur di konsol Admin.",
+  "office.review.limitPdf":
+    "Tidak tersedia. Editor tidak membuat cabang file PDF sehingga perubahan agen tidak dapat dipisahkan untuk ditinjau.",
+  "office.review.limitService":
+    "Server ini tidak menjalankan layanan kolaborasi yang menyimpan pohon kerja dokumen. Perubahan agen tidak dapat disimpan terpisah untuk ditinjau.",
   "office.review.loading": "Memuat setelan…",
-  "office.review.local": "Ruang kerja ini tidak memiliki akun. Program yang terhubung melalui MCP atau baris perintah bertindak atas nama Anda dan langsung mengubah dokumen tanpa pohon kerja.",
+  "office.review.local":
+    "Ruang kerja ini tidak memiliki akun. Program yang terhubung melalui MCP atau baris perintah bertindak atas nama Anda dan langsung mengubah dokumen tanpa pohon kerja.",
   "office.review.merge": "Gabungkan",
   "office.review.merged": "Digabungkan oleh",
   "office.review.noWorktrees": "Belum ada agen yang membuat pohon kerja untuk dokumen ini.",
   "office.review.none": "—",
-  "office.review.openHidden": "Pohon kerja berisi perubahan yang belum digabungkan, jadi hanya editor, peninjau dokumen, dan agen pembuatnya yang dapat membukanya.",
-  "office.review.ownerOnly": "Hanya pemilik dokumen atau pengelolanya di drive bersama yang dapat mengubah ini. Akses edit saja tidak cukup.",
+  "office.review.openHidden":
+    "Pohon kerja berisi perubahan yang belum digabungkan, jadi hanya editor, peninjau dokumen, dan agen pembuatnya yang dapat membukanya.",
+  "office.review.ownerOnly":
+    "Hanya pemilik dokumen atau pengelolanya di drive bersama yang dapat mengubah ini. Akses edit saja tidak cukup.",
   "office.review.reject": "Tolak",
   "office.review.rejectChangeFor": "Tolak perubahan di {place}",
   "office.review.rejectPrompt": "Buang draf ini? File yang disimpan tidak akan berubah.",
@@ -492,12 +530,16 @@ export default {
   "office.review.review": "Tinjau perubahan",
   "office.review.reviewAfter": "Setelah digabung",
   "office.review.reviewBack": "Kembali ke daftar",
-  "office.review.reviewBehind": "Dokumen berubah sejak agen mulai bekerja. Perubahannya diterapkan di atas tulisan pengguna selama itu. Editor menampilkan hasilnya. Tidak ada yang berubah sebelum digabungkan.",
+  "office.review.reviewBehind":
+    "Dokumen berubah sejak agen mulai bekerja. Perubahannya diterapkan di atas tulisan pengguna selama itu. Editor menampilkan hasilnya. Tidak ada yang berubah sebelum digabungkan.",
   "office.review.reviewChanges": "Yang berubah setelah digabungkan",
-  "office.review.reviewConflict": "Perubahan ini tidak lagi cocok dengan dokumen saat ini sehingga tidak ada yang dapat digabungkan. Minta agen merevisi atau buang perubahannya.",
+  "office.review.reviewConflict":
+    "Perubahan ini tidak lagi cocok dengan dokumen saat ini sehingga tidak ada yang dapat digabungkan. Minta agen merevisi atau buang perubahannya.",
   "office.review.reviewDecision": "Pertahankan",
-  "office.review.reviewFits": "Perubahan ini cocok dengan dokumen. Editor menampilkan pratinjau hasilnya. Tidak ada yang berubah sebelum digabungkan.",
-  "office.review.reviewHidden": "Hanya pemilik, pengelola, dan peninjau dokumen yang dapat melihat pratinjau hasil karena berisi perubahan yang belum digabungkan.",
+  "office.review.reviewFits":
+    "Perubahan ini cocok dengan dokumen. Editor menampilkan pratinjau hasilnya. Tidak ada yang berubah sebelum digabungkan.",
+  "office.review.reviewHidden":
+    "Hanya pemilik, pengelola, dan peninjau dokumen yang dapat melihat pratinjau hasil karena berisi perubahan yang belum digabungkan.",
   "office.review.reviewLoading": "Menghitung hasil penggabungan dokumen…",
   "office.review.reviewMerged": "Perubahan ini sudah digabungkan.",
   "office.review.reviewMore": "Masih ada perubahan lain. Editor menampilkan semuanya.",
@@ -505,7 +547,8 @@ export default {
   "office.review.reviewNow": "Sekarang",
   "office.review.reviewPlace": "Lokasi",
   "office.review.reviewResult": "Setelah digabung",
-  "office.review.reviewSame": "Ringkasan tidak memuat perubahan sel atau paragraf. Bandingkan versi untuk melihat perubahan lain.",
+  "office.review.reviewSame":
+    "Ringkasan tidak memuat perubahan sel atau paragraf. Bandingkan versi untuk melihat perubahan lain.",
   "office.review.reviewTitle": "Tinjau perubahan agen",
   "office.review.reviewWritten": "Ditulis oleh {who}",
   "office.review.reviewed": "Ditinjau oleh",
@@ -523,23 +566,32 @@ export default {
   "office.review.suggestedByContent": "Saran berdasarkan konten",
   "office.review.through": "{name} melalui {app}",
   "office.review.title": "Perubahan agen",
-  "office.review.wholeDraft": "Draf ini hanya dapat digabungkan seluruhnya. Untuk mempertahankan sebagian, minta perubahan.",
+  "office.review.wholeDraft":
+    "Draf ini hanya dapat digabungkan seluruhnya. Untuk mempertahankan sebagian, minta perubahan.",
   "office.review.worktrees": "Pohon kerja dokumen ini",
   "office.review.wrote": "Ditulis oleh",
   "office.settings.base": "Setelan tabel pintar ini",
-  "office.settings.conflict": "Seseorang telah mengubah setelan ini. Tutup dan buka kembali dialog untuk melihat perubahannya.",
+  "office.settings.conflict":
+    "Seseorang telah mengubah setelan ini. Tutup dan buka kembali dialog untuk melihat perubahannya.",
   "office.settings.contentLanguage": "Bahasa konten",
-  "office.settings.contentLanguageHelp": "Bahasa teks untuk pemeriksaan ejaan, font, dan pembaca layar. Setelan ini sama untuk semua orang dan tidak menerjemahkan konten.",
+  "office.settings.contentLanguageHelp":
+    "Bahasa teks untuk pemeriksaan ejaan, font, dan pembaca layar. Setelan ini sama untuk semua orang dan tidak menerjemahkan konten.",
   "office.settings.dateSystem": "Sistem tanggal",
-  "office.settings.dateSystemHelp": "Setelan khusus spreadsheet ini dipertahankan dalam file Excel. Setelan ini tidak dapat diubah di sini karena semua tanggal akan bergeser.",
+  "office.settings.dateSystemHelp":
+    "Setelan khusus spreadsheet ini dipertahankan dalam file Excel. Setelan ini tidak dapat diubah di sini karena semua tanggal akan bergeser.",
   "office.settings.document": "Setelan dokumen ini",
-  "office.settings.imported": "Diimpor dari file CSV dengan encoding {encoding}, pemisah kolom {delimiter}, pemisah desimal {decimal}, dan urutan tanggal {dates}.",
-  "office.settings.limitDirection": "Belum tersedia. Hingga Univer dapat menampilkan teks dari kanan ke kiri, editor menyusun konten dari kiri ke kanan.",
-  "office.settings.limitLocale": "Editor belum memakai setelan ini untuk nama fungsi. Sampai Univer dapat membaca lokal spreadsheet, nama fungsi mengikuti bahasa antarmuka masing-masing pengguna.",
-  "office.settings.limitTimeZone": "Belum tersedia. Hingga Univer mendukung zona waktu spreadsheet, NOW() dan TODAY() memakai zona waktu browser atau server yang menghitung. Zona waktu spreadsheet disimpan sejak awal.",
+  "office.settings.imported":
+    "Diimpor dari file CSV dengan encoding {encoding}, pemisah kolom {delimiter}, pemisah desimal {decimal}, dan urutan tanggal {dates}.",
+  "office.settings.limitDirection":
+    "Belum tersedia. Hingga Univer dapat menampilkan teks dari kanan ke kiri, editor menyusun konten dari kiri ke kanan.",
+  "office.settings.limitLocale":
+    "Editor belum memakai setelan ini untuk nama fungsi. Sampai Univer dapat membaca lokal spreadsheet, nama fungsi mengikuti bahasa antarmuka masing-masing pengguna.",
+  "office.settings.limitTimeZone":
+    "Belum tersedia. Hingga Univer mendukung zona waktu spreadsheet, NOW() dan TODAY() memakai zona waktu browser atau server yang menghitung. Zona waktu spreadsheet disimpan sejak awal.",
   "office.settings.loading": "Memuat setelan…",
   "office.settings.locale": "Lokal",
-  "office.settings.localeHelp": "Wilayah untuk rumus dan tanggal. Nilai, rumus, dan format tetap seperti saat disimpan.",
+  "office.settings.localeHelp":
+    "Wilayah untuk rumus dan tanggal. Nilai, rumus, dan format tetap seperti saat disimpan.",
   "office.settings.rightToLeft": "Konten kanan ke kiri",
   "office.settings.save": "Simpan setelan",
   "office.settings.sheet": "Setelan spreadsheet ini",
@@ -885,7 +937,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "Jumat",
   "office.template.sheet.todo.cell.3.3": "Tidak",
   "office.template.sheet.todo.cell.4.0": "Tugas terbuka",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"Tidak\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"Tidak")',
   "office.template.sheet.todo.name": "Daftar tugas",
   "office.template.sheet.todo.subtitle": "Pantau tugas",
   "office.template.sheet.wallet.name": "Pengeluaran bulanan",
@@ -1068,5 +1120,5 @@ export default {
   "office.wordCount.ok": "Oke",
   "office.wordCount.pages": "Halaman",
   "office.wordCount.title": "Jumlah kata",
-  "office.wordCount.words": "Kata"
+  "office.wordCount.words": "Kata",
 };

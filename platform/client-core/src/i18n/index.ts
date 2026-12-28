@@ -1,8 +1,14 @@
-import { useCallback, useSyncExternalStore } from "react";
 import { FALLBACK_LANGUAGE, interfaceLanguages, type LocaleTag } from "@open-workspace/core/localization";
 import type { Formatters } from "@open-workspace/intl/format";
-import { formatMessage, formatMessageParts, loadMessageRuntime, nounParams, type MessageParams } from "@open-workspace/intl/messages";
+import {
+  formatMessage,
+  formatMessageParts,
+  loadMessageRuntime,
+  nounParams,
+  type MessageParams,
+} from "@open-workspace/intl/messages";
 import { fallbackChain, negotiate } from "@open-workspace/intl/negotiate";
+import { useCallback, useSyncExternalStore } from "react";
 
 /*
  * The page's texts (docs/design/globalization.md, section 5). Every text is a message: an id in its module's
@@ -19,9 +25,13 @@ export type Locale = LocaleTag;
 export type { MessageParams };
 
 /** The languages a person can choose: those with texts of their own. */
-export const locales: readonly Locale[] = interfaceLanguages.filter(({ state }) => state !== "fallback").map(({ tag }) => tag);
+export const locales: readonly Locale[] = interfaceLanguages
+  .filter(({ state }) => state !== "fallback")
+  .map(({ tag }) => tag);
 /** Each language's name for itself. */
-export const localeNames: Readonly<Record<Locale, string>> = Object.fromEntries(interfaceLanguages.map(({ tag, name }) => [tag, name]));
+export const localeNames: Readonly<Record<Locale, string>> = Object.fromEntries(
+  interfaceLanguages.map(({ tag, name }) => [tag, name]),
+);
 const everyLanguage = interfaceLanguages.map(({ tag }) => tag);
 
 type Catalog = Record<string, string>;
@@ -50,7 +60,7 @@ async function fetchSetupCatalog(url: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error("Setup catalog unavailable");
   const catalog: Catalog = await response.json();
-  if (!catalog["workspace.setup.title"] || Object.values(catalog).some(text => typeof text !== "string")) {
+  if (!catalog["workspace.setup.title"] || Object.values(catalog).some((text) => typeof text !== "string")) {
     throw new Error("Invalid setup catalog");
   }
   return { default: catalog };
@@ -74,15 +84,20 @@ export function registerMessages(
   }
   loaders.set(namespace, merged);
 }
-registerMessages("workspace", { "en-US": () => import("./messages.ts"), "zh-CN": () => import("./zh-CN.ts") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "workspace",
+  { "en-US": () => import("./messages.ts"), "zh-CN": () => import("./zh-CN.ts") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 const STORAGE_KEY = "open-workspace:locale";
 function initialLocale(): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && locales.includes(saved)) return saved;
-  } catch { /* A portal can open a frame with browser storage disabled. */ }
+  } catch {
+    /* A portal can open a frame with browser storage disabled. */
+  }
   const browser = typeof navigator !== "undefined" ? (navigator.languages ?? [navigator.language]) : [];
   return negotiate(browser, locales, FALLBACK_LANGUAGE).locale;
 }
@@ -100,7 +115,9 @@ show(current);
 
 export const getLocale = () => current;
 let catalogFallback = FALLBACK_LANGUAGE;
-export const setCatalogFallback = (locale: Locale) => { if (locales.includes(locale)) catalogFallback = locale; };
+export const setCatalogFallback = (locale: Locale) => {
+  if (locales.includes(locale)) catalogFallback = locale;
+};
 // A page resolves many messages against the same interface language and organization fallback.
 let lastChain: { locale: Locale; fallback: Locale; tags: Locale[] } | undefined;
 function chainOf(locale: Locale) {
@@ -116,7 +133,10 @@ export const messageFallbacks = (locale: Locale) => [...chainOf(locale)];
  * the language's chain, which ends in English. The app waits for it before it first draws; an editor waits again
  * for its module. When switching languages, include modules registered while the organization pack loads.
  */
-export async function loadLocale(locale: Locale = current, options: { organizationPack?: Promise<unknown>; strict?: boolean } = {}) {
+export async function loadLocale(
+  locale: Locale = current,
+  options: { organizationPack?: Promise<unknown>; strict?: boolean } = {},
+) {
   const { organizationPack, strict } = options;
   await loadMessageRuntime();
   let arrived = false;
@@ -136,15 +156,20 @@ export async function loadLocale(locale: Locale = current, options: { organizati
         const key = `${tag}\u0000${namespace}`;
         if (!load) continue;
         const cached = fetched.get(key);
-        const done = cached ?? Promise.resolve().then(load).then(({ default: catalog }) => {
-          const into = texts.get(tag) ?? new Map<string, string>();
-          texts.set(tag, into);
-          for (const [id, text] of Object.entries(catalog)) {
-            if (namespace && !id.startsWith(`${namespace}.`)) throw new Error(`The message "${id}" is outside its namespace "${namespace}".`);
-            into.set(id, text);
-          }
-          arrived = true;
-        });
+        const done =
+          cached ??
+          Promise.resolve()
+            .then(load)
+            .then(({ default: catalog }) => {
+              const into = texts.get(tag) ?? new Map<string, string>();
+              texts.set(tag, into);
+              for (const [id, text] of Object.entries(catalog)) {
+                if (namespace && !id.startsWith(`${namespace}.`))
+                  throw new Error(`The message "${id}" is outside its namespace "${namespace}".`);
+                into.set(id, text);
+              }
+              arrived = true;
+            });
         if (!cached) {
           fetched.set(key, done);
           done.catch(() => fetched.delete(key));
@@ -155,7 +180,7 @@ export async function loadLocale(locale: Locale = current, options: { organizati
     }
     // Wait for the other modules before drawing even when a source chunk failed first.
     const results = await Promise.allSettled(pending);
-    failure ??= results.find(result => result.status === "rejected");
+    failure ??= results.find((result) => result.status === "rejected");
   }
   // A module's catalog that arrives after the page first drew (an editor's) is new text: what was worked out from the
   // texts before it, by `useT()`'s function, is worked out again.
@@ -194,7 +219,11 @@ export function applyLoadedLocale(locale: Locale, display?: Formatters["messages
 
 function activateLocale(locale: Locale, remember: boolean, display?: Formatters["messages"]) {
   if (remember) {
-    try { localStorage.setItem(STORAGE_KEY, locale); } catch { /* Session only when storage is unavailable. */ }
+    try {
+      localStorage.setItem(STORAGE_KEY, locale);
+    } catch {
+      /* Session only when storage is unavailable. */
+    }
   }
   if (current === locale && messageDisplay === display) return;
   if (messageDisplay !== display) {
@@ -207,7 +236,8 @@ function activateLocale(locale: Locale, remember: boolean, display?: Formatters[
 }
 
 /** Chinese sets a space between its characters and a Latin word or a number next to them, as in "New PDF" written in Chinese. */
-const spaced = (text: string) => text.replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g, "$1 $2").replace(/([A-Za-z0-9])([\u4e00-\u9fff])/g, "$1 $2");
+const spaced = (text: string) =>
+  text.replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g, "$1 $2").replace(/([A-Za-z0-9])([\u4e00-\u9fff])/g, "$1 $2");
 
 /*
  * The organization's published texts for its language (G3.2, GLB-023): the pack version its localization context
@@ -215,7 +245,11 @@ const spaced = (text: string) => text.replace(/([\u4e00-\u9fff])([A-Za-z0-9])/g,
  * message: after an upgrade changes a message, its old translation is passed over and the release's text shows until
  * the pack is brought up to date (GLB-024). Set together with the language, so that one never shows with the other's.
  */
-interface OrganizationTexts { locale: Locale; revision: string; entries: ReadonlyMap<string, { source: string; text: string }> }
+interface OrganizationTexts {
+  locale: Locale;
+  revision: string;
+  entries: ReadonlyMap<string, { source: string; text: string }>;
+}
 let organization: OrganizationTexts | undefined;
 let textsRevision = 0;
 /** Messages of the organization's pack whose source is no longer the release's: kept for the operations view. */
@@ -238,7 +272,10 @@ function organizationText(id: string, locale: Locale, english: string | undefine
   if (organization?.locale !== locale) return undefined;
   const entry = organization.entries.get(id);
   if (!entry) return undefined;
-  if (english === undefined || entry.source !== english) { stale.add(id); return undefined; }
+  if (english === undefined || entry.source !== english) {
+    stale.add(id);
+    return undefined;
+  }
   return entry.text;
 }
 
@@ -271,7 +308,7 @@ export function translateParts<T extends object>(id: string, params: Record<stri
   const found = lookup(id, current);
   if (!found) return [id];
   const parts = formatMessageParts<T>(found.tag, found.text, params, messageDisplay);
-  return found.tag.startsWith("zh") ? parts.map(part => typeof part === "string" ? spaced(part) : part) : parts;
+  return found.tag.startsWith("zh") ? parts.map((part) => (typeof part === "string" ? spaced(part) : part)) : parts;
 }
 
 /**
@@ -345,8 +382,10 @@ export function declareMessages(messages: Iterable<readonly [string, string]>) {
  */
 export function missingMessages(locale: Locale = current): { id: string; english: string }[] {
   const own = texts.get(locale);
-  const every = new Map([...texts.get(FALLBACK_LANGUAGE) ?? [], ...inline]);
-  const fromCatalogs = [...every].filter(([id, english]) => !own?.has(id) && organizationText(id, locale, english) === undefined).map(([id, english]) => ({ id, english }));
+  const every = new Map([...(texts.get(FALLBACK_LANGUAGE) ?? []), ...inline]);
+  const fromCatalogs = [...every]
+    .filter(([id, english]) => !own?.has(id) && organizationText(id, locale, english) === undefined)
+    .map(([id, english]) => ({ id, english }));
   const fromDynamic = [...(missingDynamic.get(locale) ?? [])]
     .filter(([id, english]) => organizationText(id, locale, english) === undefined)
     .map(([id, english]) => ({ id, english }));
@@ -358,18 +397,23 @@ export function missingMessages(locale: Locale = current): { id: string; english
  */
 export async function englishMessages(): Promise<ReadonlyMap<string, string>> {
   await loadLocale(FALLBACK_LANGUAGE);
-  return new Map([...texts.get(FALLBACK_LANGUAGE) ?? [], ...inline, ...dynamicEnglish]);
+  return new Map([...(texts.get(FALLBACK_LANGUAGE) ?? []), ...inline, ...dynamicEnglish]);
 }
 
 /** The organization's messages passed over because the release changed their source since they were translated. */
 export const staleMessages = () => [...stale];
-Object.defineProperty(globalThis, "openWorkspaceMessages", { value: { missing: missingMessages, stale: staleMessages, getLocale, catalogRevision }, configurable: true });
+Object.defineProperty(globalThis, "openWorkspaceMessages", {
+  value: { missing: missingMessages, stale: staleMessages, getLocale, catalogRevision },
+  configurable: true,
+});
 
 export { nounParams };
 
 function subscribeTexts(listener: () => void) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 export function useLocale() {

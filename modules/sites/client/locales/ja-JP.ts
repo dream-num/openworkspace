@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "{name} のデータ",
   "sites.dashboard.create": "サンプルのスプレッドシートを作成してリンク",
   "sites.dashboard.retry": "作成したスプレッドシートのリンクを再試行",
-  "sites.dashboard.growth": "日付（YYYY-MM-DD）、チャネル、訪問数、有効化数を選択します。0 以上の数値を使用してください。ダッシュボードでは日別に集計します。",
-  "sites.dashboard.revenue": "月（YYYY-MM）、チャネル、売上、返金額を選択します。金額は 0 以上の米ドル（USD）で入力してください。月間純売上は売上から返金額を引いた額です。",
+  "sites.dashboard.growth":
+    "日付（YYYY-MM-DD）、チャネル、訪問数、有効化数を選択します。0 以上の数値を使用してください。ダッシュボードでは日別に集計します。",
+  "sites.dashboard.revenue":
+    "月（YYYY-MM）、チャネル、売上、返金額を選択します。金額は 0 以上の米ドル（USD）で入力してください。月間純売上は売上から返金額を引いた額です。",
   "sites.dashboard.day": "日",
   "sites.dashboard.month": "月",
   "sites.dashboard.channel": "チャネル",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "前のメンバー",
   "sites.admin.nextPeople": "次のメンバー",
   "sites.buildWithAi": "AI でサイトを作成",
-  "sites.buildPrompt": "ウェブサイト作成を手伝ってください。まず対象者、目的、必要なページを確認し、公開前にプレビューできる下書きを作ってください。",
+  "sites.buildPrompt":
+    "ウェブサイト作成を手伝ってください。まず対象者、目的、必要なページを確認し、公開前にプレビューできる下書きを作ってください。",
   "sites.accept": "承諾",
   "sites.addItem": "項目を追加",
   "sites.addressStays": "このアドレスからサイトを開けます。再公開してもアドレスは変わりません。",
@@ -27,18 +30,21 @@ export default {
   "sites.admin.addGroup": "グループを追加",
   "sites.admin.addPerson": "ユーザーを追加",
   "sites.admin.audience": "公開対象",
-  "sites.admin.audienceHint": "公開済みの会社のホームページを開けるのは、組織全員、グループ、または指定したユーザーです。ゲストは個別に指定した場合のみ閲覧できます。",
+  "sites.admin.audienceHint":
+    "公開済みの会社のホームページを開けるのは、組織全員、グループ、または指定したユーザーです。ゲストは個別に指定した場合のみ閲覧できます。",
   "sites.admin.audienceNone": "まだ誰も指定されていません。公開担当者と共有ドライブのメンバーだけが開けます。",
   "sites.admin.change": "変更",
   "sites.admin.current": "現在の会社のホームページ",
   "sites.admin.designate": "指定",
   "sites.admin.designateAnother": "別のサイトを指定",
-  "sites.admin.designateHint": "指定するとサイトは共有ドライブに移動し、組織の所有になります。作成者に残るのはここで付与した権限のみです。名前、ロゴ、ナビゲーション、対象者、公開担当者、アドレスは変わりません。",
+  "sites.admin.designateHint":
+    "指定するとサイトは共有ドライブに移動し、組織の所有になります。作成者に残るのはここで付与した権限のみです。名前、ロゴ、ナビゲーション、対象者、公開担当者、アドレスは変わりません。",
   "sites.admin.designateNamed": "「{name}」を指定",
   "sites.admin.designatedBy": "{name} が指定",
   "sites.admin.everyone": "組織内の全員",
   "sites.admin.everyoneHint": "ゲストを除く組織内の全員",
-  "sites.admin.fileHint": "ドライブのファイルはリンクか ID を貼り付けます。ファイルを開けないユーザーには項目が表示されません。",
+  "sites.admin.fileHint":
+    "ドライブのファイルはリンクか ID を貼り付けます。ファイルを開けないユーザーには項目が表示されません。",
   "sites.admin.findSite": "サイト名で検索",
   "sites.admin.inDrive": "共有ドライブ「{drive}」内",
   "sites.admin.itemKind": "項目 {number} のリンク先の種類",
@@ -48,7 +54,8 @@ export default {
   "sites.admin.kind.page": "サイト内のページ",
   "sites.admin.kind.url": "ウェブアドレス",
   "sites.admin.label": "ラベル",
-  "sites.admin.lead": "会社のホームページは組織が所有するサイトです。ワークスペースは専用アドレスで、ロゴとナビゲーションを含むヘッダーの下に公開版を表示します。",
+  "sites.admin.lead":
+    "会社のホームページは組織が所有するサイトです。ワークスペースは専用アドレスで、ロゴとナビゲーションを含むヘッダーの下に公開版を表示します。",
   "sites.admin.leadsTo.file": "ドライブのファイル：{value}",
   "sites.admin.leadsTo.page": "ページ：{value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -56,7 +63,8 @@ export default {
   "sites.admin.logoHint": "{size} KB 以下の PNG、JPEG、WebP、GIF 画像。",
   "sites.admin.logoTooLarge": "画像が {size} KB を超えています。小さい画像を選択してください。",
   "sites.admin.look": "名前、ロゴ、色",
-  "sites.admin.lookHint": "会社のホームページのヘッダーに表示する内容です。色とロゴは各ページに渡され、HTML は変更されません。",
+  "sites.admin.lookHint":
+    "会社のホームページのヘッダーに表示する内容です。色とロゴは各ページに渡され、HTML は変更されません。",
   "sites.admin.moveDown": "項目 {number} を下に移動",
   "sites.admin.moveUp": "項目 {number} を上に移動",
   "sites.admin.name": "名前",
@@ -84,8 +92,10 @@ export default {
   "sites.admin.save": "保存",
   "sites.admin.site": "会社のホーム",
   "sites.admin.siteGone": "削除されたサイト",
-  "sites.admin.siteHint": "サイトアプリで作成し、組織のドライブに保存したサイトを選択します。公開版が会社のホームページになります。名前で検索できます。",
-  "sites.admin.siteUnavailable": "このサイトはゴミ箱にあるか、削除されています。ドライブで復元するか、別のサイトを指定してください。",
+  "sites.admin.siteHint":
+    "サイトアプリで作成し、組織のドライブに保存したサイトを選択します。公開版が会社のホームページになります。名前で検索できます。",
+  "sites.admin.siteUnavailable":
+    "このサイトはゴミ箱にあるか、削除されています。ドライブで復元するか、別のサイトを指定してください。",
   "sites.admin.sitesFound": "見つかったサイト",
   "sites.admin.surface": "ヘッダーの背景",
   "sites.admin.title": "サイト",
@@ -109,7 +119,8 @@ export default {
   "sites.bound.inForm": "フォーム内",
   "sites.bound.manage": "スプレッドシートのデータ",
   "sites.bound.name": "ページ内の名前",
-  "sites.bound.nameHint": "小文字の英字で始め、小文字の英字、数字、ハイフンを使います。ページではこの名前でリストとフォームを宣言します。",
+  "sites.bound.nameHint":
+    "小文字の英字で始め、小文字の英字、数字、ハイフンを使います。ページではこの名前でリストとフォームを宣言します。",
   "sites.bound.namedRange": "{name}（{range}）、名前付き範囲",
   "sites.bound.noHeaders": "先頭行が空です。先頭行に列見出しを入れてください。",
   "sites.bound.none": "このサイトにはスプレッドシートのデータは表示されていません。",
@@ -123,9 +134,11 @@ export default {
   "sites.bound.problem.table": "バインド先のテーブルが削除されました。再度バインドしてください。",
   "sites.bound.publishAnyway": "このまま公開",
   "sites.bound.range": "範囲",
-  "sites.bound.rangeHint": "先頭行は見出しです。名前付き範囲として保存するため、上に行を挿入してもデータは範囲内に残ります。",
+  "sites.bound.rangeHint":
+    "先頭行は見出しです。名前付き範囲として保存するため、上に行を挿入してもデータは範囲内に残ります。",
   "sites.bound.readColumns": "列を読み込む",
-  "sites.bound.readersNote": "訪問者は各自のスプレッドシートの権限でデータを閲覧・追加します。サイトを共有してもスプレッドシートは共有されません。",
+  "sites.bound.readersNote":
+    "訪問者は各自のスプレッドシートの権限でデータを閲覧・追加します。サイトを共有してもスプレッドシートは共有されません。",
   "sites.bound.removeName": "「{name}」を削除",
   "sites.bound.role.none": "フォームに含めない",
   "sites.bound.role.required": "必須",
@@ -145,20 +158,23 @@ export default {
   "sites.bound.table": "{name}（{range}）、テーブル",
   "sites.bound.target": "データ",
   "sites.bound.text.cannotDownload": "このデータをダウンロードする権限がありません。",
-  "sites.bound.text.cannotSubmit": "データは閲覧できます。レコードの追加にはシートの編集権限が必要です。シートのオーナーに依頼してください。",
+  "sites.bound.text.cannotSubmit":
+    "データは閲覧できます。レコードの追加にはシートの編集権限が必要です。シートのオーナーに依頼してください。",
   "sites.bound.text.download": "ダウンロード",
   "sites.bound.text.downloadAll": "リストの全レコードを CSV でダウンロード",
   "sites.bound.text.downloaded": "{records} 件のレコードをダウンロードしました",
   "sites.bound.text.empty": "まだ何もありません。",
   "sites.bound.text.next": "次へ",
-  "sites.bound.text.noAccess": "このページは開けますが、データの保存先シートはあなたと共有されていません。オーナーにアクセス権をリクエストしてください。",
+  "sites.bound.text.noAccess":
+    "このページは開けますが、データの保存先シートはあなたと共有されていません。オーナーにアクセス権をリクエストしてください。",
   "sites.bound.text.previous": "前へ",
   "sites.bound.text.range": "全 {total} 件中 {from}～{to} 件",
   "sites.bound.text.sending": "送信中…",
   "sites.bound.text.submit": "送信",
   "sites.bound.text.submitted": "保存しました。レコードが追加されました。",
   "sites.bound.text.trying": "計算中…",
-  "sites.bound.text.unavailable": "ページのこの部分は利用できません。サイトの編集者がシートに再度バインドする必要があります。",
+  "sites.bound.text.unavailable":
+    "ページのこの部分は利用できません。サイトの編集者がシートに再度バインドする必要があります。",
   "sites.bound.text.unsaved": "未保存です。この値で作成されるレコード：",
   "sites.bound.title": "スプレッドシートのデータを表示",
   "sites.bound.type": "種類",
@@ -173,12 +189,14 @@ export default {
   "sites.byVia": "{name}（{via} 経由）",
   "sites.cancel": "キャンセル",
   "sites.cannotOpen": "このサイトを開けません",
-  "sites.cannotPublish": "このサイトの編集はできますが、公開はできません。オーナーは [共有] › [設定] で編集者による公開を許可できます。",
+  "sites.cannotPublish":
+    "このサイトの編集はできますが、公開はできません。オーナーは [共有] › [設定] で編集者による公開を許可できます。",
   "sites.changedElsewhere": "他の場所で下書きが変更されたため、最後の変更は保存されませんでした",
   "sites.company.backToFiles": "ドライブに移動",
   "sites.company.navigation": "会社のホーム",
   "sites.company.needAccess": "アクセス権が必要です",
-  "sites.company.needAccessHint": "会社のホームページは組織の管理者が指定したユーザー向けです。管理者に追加を依頼してください。",
+  "sites.company.needAccessHint":
+    "会社のホームページは組織の管理者が指定したユーザー向けです。管理者に追加を依頼してください。",
   "sites.company.none": "会社のホームページは未設定です",
   "sites.company.noneHint": "組織の管理者が会社のホームページを指定していません。",
   "sites.company.notPublished": "まだ何も公開されていません",
@@ -210,7 +228,8 @@ export default {
   "sites.embedCode": "埋め込みコード",
   "sites.embedCodeHint": "ここに HTML を貼り付け",
   "sites.embedFromWeb": "ウェブから埋め込む",
-  "sites.emptyDraft": "この下書きにはまだページがありません。ページを追加するか、エージェントに作成を依頼してください。",
+  "sites.emptyDraft":
+    "この下書きにはまだページがありません。ページを追加するか、エージェントに作成を依頼してください。",
   "sites.exitPreview": "プレビューを終了",
   "sites.filesCount": "ファイル {count, number} 件",
   "sites.hideFromNavigation": "サイトメニューから削除",
@@ -244,8 +263,10 @@ export default {
   "sites.notPublishedYet": "未公開",
   "sites.notSaved": "未保存",
   "sites.opening": "開いています…",
-  "sites.starterPreview": "テンプレートのプレビューです。編集のプレビュー、ライブデータの接続、公開には、管理者に WORKSPACE_SITES_ORIGIN の設定を依頼してください。",
-  "sites.originRequired": "このサイトのプレビューや公開には、サイト専用の別のホスト名（WORKSPACE_SITES_ORIGIN）の設定を管理者に依頼してください。",
+  "sites.starterPreview":
+    "テンプレートのプレビューです。編集のプレビュー、ライブデータの接続、公開には、管理者に WORKSPACE_SITES_ORIGIN の設定を依頼してください。",
+  "sites.originRequired":
+    "このサイトのプレビューや公開には、サイト専用の別のホスト名（WORKSPACE_SITES_ORIGIN）の設定を管理者に依頼してください。",
   "sites.page": "ページ",
   "sites.pageActions": "「{page}」の操作",
   "sites.pageLabel": "ページ",
@@ -287,7 +308,8 @@ export default {
   "sites.settingsBanner": "お知らせバナー",
   "sites.settingsBrand": "外観",
   "sites.settingsLanguages": "言語",
-  "sites.languagesHint": "訪問者にはここで選んだ言語で表示されます。未選択の場合は訪問者の言語、非対応なら既定の言語を使用します。あなたの言語設定は影響しません。",
+  "sites.languagesHint":
+    "訪問者にはここで選んだ言語で表示されます。未選択の場合は訪問者の言語、非対応なら既定の言語を使用します。あなたの言語設定は影響しません。",
   "sites.languagesSupported": "ページの記述言語",
   "sites.languagesDefault": "デフォルトの言語",
   "sites.languagesRouting": "他の言語のページ",
@@ -309,7 +331,8 @@ export default {
   "sites.share.manage": "管理",
   "sites.share.noPublishedPeople": "個別に追加されたユーザーはいません。",
   "sites.share.onlyAdded": "追加されたユーザーだけが下書きを開けます",
-  "sites.share.onlyNamed": "{count, plural, =0 {サイトの編集者のみ閲覧できます} other {追加済みのユーザーまたはグループ # 件が閲覧できます}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {サイトの編集者のみ閲覧できます} other {追加済みのユーザーまたはグループ # 件が閲覧できます}}",
   "sites.share.onlyOwners": "サイトのオーナーのみ変更できます。",
   "sites.share.organizationEdits": "この組織の全員が下書きを編集できます",
   "sites.share.organizationViews": "この組織の全員が公開済みサイトを閲覧できます",
@@ -415,9 +438,10 @@ export default {
   "sites.template.site.launch.subtitle": "製品",
   "sites.admin.sites.settings.name": "サイト",
   "sites.app.company.name": "会社のホームページ",
-  "sites.app.sites.description": "テンプレートまたは AI でサイトを作成し、チームで共同編集して公開前にプレビューできます。",
+  "sites.app.sites.description":
+    "テンプレートまたは AI でサイトを作成し、チームで共同編集して公開前にプレビューできます。",
   "sites.app.sites.name": "サイト",
   "sites.kind.site.label": "サイト",
   "sites.kind.site.plural": "サイト",
-  "sites.kind.site.title": "無題のサイト"
+  "sites.kind.site.title": "無題のサイト",
 };

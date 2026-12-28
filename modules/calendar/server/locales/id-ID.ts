@@ -9,9 +9,11 @@ export default {
   "calendar.bookMail.heading": "Pengingat janji temu",
   "calendar.bookMail.join": "Masuk untuk bergabung dengan Open Meet:",
   "calendar.bookMail.passcode": "Kode akses rapat: {password}",
-  "calendar.bookMail.privacy": "Rahasiakan pesan ini. Siapa pun yang memiliki tautan tamu dapat membatalkan janji temu Anda.",
+  "calendar.bookMail.privacy":
+    "Rahasiakan pesan ini. Siapa pun yang memiliki tautan tamu dapat membatalkan janji temu Anda.",
   "calendar.bookMail.reminder": "{title} — pengingat janji temu",
-  "calendar.bookMail.visitorReminder": "Gunakan link rapat pribadi dan kode akses di konfirmasi pemesanan untuk bergabung tanpa login.",
+  "calendar.bookMail.visitorReminder":
+    "Gunakan link rapat pribadi dan kode akses di konfirmasi pemesanan untuk bergabung tanpa login.",
   "calendar.import.booking": "Reservasi hotel",
   "calendar.import.confirmation": "Konfirmasi: {code}",
   "calendar.import.event": "Acara",
@@ -21,14 +23,19 @@ export default {
   "calendar.import.invitation": "Undangan kalender",
   "calendar.import.reservation": "Reservasi",
   "calendar.import.stay": "Menginap di {hotel}",
-  "calendar.insightsDisabled": "Analisis waktu dinonaktifkan untuk organisasi Anda. Administrator dapat mengaktifkannya di Admin › Aplikasi › Kalender.",
+  "calendar.insightsDisabled":
+    "Analisis waktu dinonaktifkan untuk organisasi Anda. Administrator dapat mengaktifkannya di Admin › Aplikasi › Kalender.",
   "calendar.invitation.cancelled": "{actor} membatalkan {hasTitle, select, yes {“{title}”} other {acara}}",
-  "calendar.invitation.cancelledOccurrence": "{actor} membatalkan salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
+  "calendar.invitation.cancelledOccurrence":
+    "{actor} membatalkan salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
   "calendar.invitation.changed": "{actor} mengubah waktu {hasTitle, select, yes {“{title}”} other {acara}}",
-  "calendar.invitation.changedOccurrence": "{actor} mengubah salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
+  "calendar.invitation.changedOccurrence":
+    "{actor} mengubah salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
   "calendar.invitation.new": "{actor} mengundang Anda ke {hasTitle, select, yes {“{title}”} other {acara}}",
-  "calendar.invitation.newOccurrence": "{actor} mengundang Anda ke salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
-  "calendar.invitation.when": "{allDay, select, yes {{start}, sepanjang hari} other {{start}}}{repeats, select, yes {, berulang} other {}}",
+  "calendar.invitation.newOccurrence":
+    "{actor} mengundang Anda ke salah satu jadwal {hasTitle, select, yes {“{title}”} other {acara}}",
+  "calendar.invitation.when":
+    "{allDay, select, yes {{start}, sepanjang hari} other {{start}}}{repeats, select, yes {, berulang} other {}}",
   "calendar.invitationMail.cancelled": "Dibatalkan: {title}",
   "calendar.invitationMail.subject": "Undangan: {title}",
   "calendar.locationDisabled": "Lokasi kerja dinonaktifkan untuk organisasi Anda.",
@@ -36,12 +43,17 @@ export default {
   "calendar.reconnect.title": "Hubungkan kembali {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Acara kalender}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, sepanjang hari} other {Mulai {start}}}",
-  "calendar.syncConflict.address": "{dated, select, yes {Jadwal: {occurrence}. } other {}}Untuk menyinkronkan rapat ini, tambahkan alamat email setiap anggota ruang kerja yang diundang.",
-  "calendar.syncConflict.body": "{dated, select, yes {Jadwal: {occurrence}. } other {}}Perubahan di OWS dan Google Kalender berbeda. Kedua versi disimpan. Rapat lain tetap disinkronkan.",
+  "calendar.syncConflict.address":
+    "{dated, select, yes {Jadwal: {occurrence}. } other {}}Untuk menyinkronkan rapat ini, tambahkan alamat email setiap anggota ruang kerja yang diundang.",
+  "calendar.syncConflict.body":
+    "{dated, select, yes {Jadwal: {occurrence}. } other {}}Perubahan di OWS dan Google Kalender berbeda. Kedua versi disimpan. Rapat lain tetap disinkronkan.",
   "calendar.syncConflict.paused": "Sinkronisasi dijeda · {named, select, yes {{title}} other {Rapat tanpa judul}}",
-  "calendar.syncConflict.recurrence": "{dated, select, yes {Jadwal: {occurrence}. } other {}}OWS tidak dapat mengimpor aturan pengulangan ini. Tinjau rangkaian acara di Google Kalender.",
-  "calendar.syncConflict.roster": "{dated, select, yes {Jadwal: {occurrence}. } other {}}Google hanya mengembalikan sebagian daftar tamu. Perbarui daftar tamu di Google Kalender.",
-  "calendar.syncConflict.title": "Konflik sinkronisasi kalender · {named, select, yes {{title}} other {Rapat tanpa judul}}",
+  "calendar.syncConflict.recurrence":
+    "{dated, select, yes {Jadwal: {occurrence}. } other {}}OWS tidak dapat mengimpor aturan pengulangan ini. Tinjau rangkaian acara di Google Kalender.",
+  "calendar.syncConflict.roster":
+    "{dated, select, yes {Jadwal: {occurrence}. } other {}}Google hanya mengembalikan sebagian daftar tamu. Perbarui daftar tamu di Google Kalender.",
+  "calendar.syncConflict.title":
+    "Konflik sinkronisasi kalender · {named, select, yes {{title}} other {Rapat tanpa judul}}",
   "calendar.refusal.calendar": "Kalender ini tidak ada atau tidak dibagikan kepada Anda.",
   "calendar.refusal.event": "Acara ini tidak ada atau Anda tidak dapat melihatnya.",
   "calendar.refusal.resource": "Ruang atau sumber daya ini tidak dapat dipesan lagi. Pilih yang lain.",

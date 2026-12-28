@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chooseAdminMember, openAdminPage } from "./support/admin";
 import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
+import { chooseAdminMember, openAdminPage } from "./support/admin";
 import { menuItem } from "./support/workspace";
 
 /*
@@ -10,7 +10,10 @@ import { menuItem } from "./support/workspace";
  */
 
 async function shareSettings(page: Page, name: string) {
-  await page.getByRole("gridcell", { name, exact: true }).or(page.getByRole("row", { name, exact: true })).click({ button: "right" });
+  await page
+    .getByRole("gridcell", { name, exact: true })
+    .or(page.getByRole("row", { name, exact: true }))
+    .click({ button: "right" });
   await menuItem(page, "Share").hover();
   await page.getByRole("menu", { name: "Share" }).getByRole("menuitem", { name: "Share", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: `Share “${name}”` });
@@ -20,8 +23,12 @@ async function shareSettings(page: Page, name: string) {
 }
 
 let accounts: Page[];
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper"); });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+});
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
 test("Hedy locks a setting of Ada's file from Admin, removes Grace's access and hands it over, without opening it (W13)", async () => {
   test.setTimeout(120_000);
@@ -49,15 +56,23 @@ test("Hedy locks a setting of Ada's file from Admin, removes Grace's access and 
   const settings = hedy.getByRole("table", { name: "Settings" });
   const takeOut = settings.getByRole("combobox", { name: "Downloading, printing, exporting and making copies" });
   await takeOut.selectOption("manager");
-  await expect(settings.getByRole("row", { name: /Downloading, printing/ })).toContainText("Hedy Lamarr, an administrator");
-  await settings.getByRole("textbox", { name: "Why Downloading, printing, exporting and making copies is locked" }).fill("Pay data stays in the workspace");
+  await expect(settings.getByRole("row", { name: /Downloading, printing/ })).toContainText(
+    "Hedy Lamarr, an administrator",
+  );
+  await settings
+    .getByRole("textbox", { name: "Why Downloading, printing, exporting and making copies is locked" })
+    .fill("Pay data stays in the workspace");
   await settings.getByRole("button", { name: "Lock Downloading, printing, exporting and making copies" }).click();
-  await expect(settings.getByRole("row", { name: /Downloading, printing/ })).toContainText("Locked by Hedy Lamarr: Pay data stays in the workspace");
+  await expect(settings.getByRole("row", { name: /Downloading, printing/ })).toContainText(
+    "Locked by Hedy Lamarr: Pay data stays in the workspace",
+  );
 
   // Ada sees why in her Share dialog, and cannot change it there or by asking the server.
   await visit(ada, "#/files");
   const dialog = await shareSettings(ada, name);
-  await expect(dialog.getByText("Locked by your organization's administrator: Pay data stays in the workspace")).toBeVisible();
+  await expect(
+    dialog.getByText("Locked by your organization's administrator: Pay data stays in the workspace"),
+  ).toBeVisible();
   const limit = dialog.getByRole("combobox", { name: "Who can download, export, print or make a copy" });
   await expect(limit).toBeDisabled();
   await expect(limit).toHaveValue("manager");
@@ -68,8 +83,12 @@ test("Hedy locks a setting of Ada's file from Admin, removes Grace's access and 
     await expect(select.locator("option[value=viewer]")).toHaveJSProperty("disabled", true);
     await expect(select.locator("option[value=editor]")).toHaveJSProperty("disabled", true);
   }
-  const own = (await call<{ settings: { key: string; version: number }[] }>(ada, "drive.access.get", { id: file })).settings.find((setting) => setting.key === "take_out")!;
-  const refused = await ada.request.post(api("capabilities/drive.access.settings.update"), { data: { id: file, key: "take_out", value: "viewer", expectedVersion: own.version } });
+  const own = (
+    await call<{ settings: { key: string; version: number }[] }>(ada, "drive.access.get", { id: file })
+  ).settings.find((setting) => setting.key === "take_out")!;
+  const refused = await ada.request.post(api("capabilities/drive.access.settings.update"), {
+    data: { id: file, key: "take_out", value: "viewer", expectedVersion: own.version },
+  });
   expect(refused.status()).toBe(403);
 
   // Hedy removes Grace's access, then hands the file to her; Ada keeps editing it.

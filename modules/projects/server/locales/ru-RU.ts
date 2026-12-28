@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (согласование OA · {state})",
   "projects.report.intro": "Текущий статус проекта «{title}» — «{state}». Ответственный: {owner}.",
-  "projects.report.archiveIntro": "Текущий статус проекта «{title}» — «{state}» (в архиве с {date}). Ответственный: {owner}.",
+  "projects.report.archiveIntro":
+    "Текущий статус проекта «{title}» — «{state}» (в архиве с {date}). Ответственный: {owner}.",
   "projects.report.evidence": "Связанных ресурсов: {resources}. Проверенных подтверждений: {items}{refs}.",
   "projects.report.state.active": "В работе",
   "projects.report.state.archived": "В архиве",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "Открыть панель цели",
   "projects.report.advisor": "Советник проекта и напоминания",
   "projects.report.steps": "Дальнейшие действия",
-  "projects.report.access": "Ссылки ниже открываются с текущими правами посетителя в рабочем пространстве. Закреплённые снимки прежних версий доступны только для чтения.",
+  "projects.report.access":
+    "Ссылки ниже открываются с текущими правами посетителя в рабочем пространстве. Закреплённые снимки прежних версий доступны только для чтения.",
   "projects.report.tailored": "Подготовлено для аудитории: {audience}.",
   "projects.report.trigger": "[СРАБОТАЛО НАБЛЮДЕНИЕ] {summary}",
   "projects.report.clear": "Нет нерешённых замечаний советника или сработавших напоминаний.",
-  "projects.report.monitor": "Отслеживайте активные напоминания ({count, number}), чтобы заметить отклонения и поводы для повторной проверки.",
-  "projects.report.review": "Проверьте ссылки на подтверждённые материалы в приложенных источниках проекта и поделитесь ими с заинтересованными лицами с учётом текущих прав.",
+  "projects.report.monitor":
+    "Отслеживайте активные напоминания ({count, number}), чтобы заметить отклонения и поводы для повторной проверки.",
+  "projects.report.review":
+    "Проверьте ссылки на подтверждённые материалы в приложенных источниках проекта и поделитесь ими с заинтересованными лицами с учётом текущих прав.",
   "projects.report.meta": "Цель: {goal} · Статус: {state} · Ответственный: {owner} · Создано: {date}",
   "projects.report.audience": "Аудитория: {audience}",
   "projects.report.snapshot": "Архивный снимок: {date}",
-  "projects.report.sourceInfo": "Каждый пункт ведёт к первоисточнику в рабочем пространстве или снимку предыдущей версии. При открытии проверяются текущие права посетителя.",
+  "projects.report.sourceInfo":
+    "Каждый пункт ведёт к первоисточнику в рабочем пространстве или снимку предыдущей версии. При открытии проверяются текущие права посетителя.",
   "projects.report.noBound": "При создании отчёта не приложено связанных ресурсов или подтверждений.",
   "projects.report.slideTitle": "Проект: {goal} ({state})",
   "projects.report.owner": "Ответственный: {owner} · Дата: {date}",
@@ -70,7 +75,8 @@ export default {
   "projects.report.stepTitle": "Выводы советника, наблюдения и дальнейшие действия",
   "projects.report.counts": "Выводы советника: {findings} · Напоминания: {watches}.",
   "projects.report.empty": "Подтверждения ещё не приложены.",
-  "projects.report.drawer": "Для перехода по прямым ссылкам откройте панель источников отчёта в верхней части редактора:",
+  "projects.report.drawer":
+    "Для перехода по прямым ссылкам откройте панель источников отчёта в верхней части редактора:",
   "projects.report.link": "Связанный материал ({format}) — {title}: {href}",
   "projects.report.sources": "Источники проекта",
   "projects.watch.due": "Пора проверить ход проекта",
@@ -135,5 +141,5 @@ export default {
   "projects.notify.policyUpdated": "Политика обновлена: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "Действует с {effectiveFrom}: {summary}",
   "projects.availability.guest": "Гостям недоступны процессы проектов рабочего пространства.",
-  "projects.availability.service": "Сервисным аккаунтам недоступны процессы проектов участников."
+  "projects.availability.service": "Сервисным аккаунтам недоступны процессы проектов участников.",
 };

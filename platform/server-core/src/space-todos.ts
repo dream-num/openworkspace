@@ -23,7 +23,9 @@ export interface SpaceTodoItem {
   state: "pending" | "open" | "done" | "dismissed";
   due?: { date: PlainDate; time?: PlainTime; timeZone?: TimeZoneId; at?: Instant };
   overdue: boolean;
-  source?: { type: string; id: string; anchor?: { kind: string; id: string; at?: number; thread?: string }; available: true } | { type: string; available: false };
+  source?:
+    | { type: string; id: string; anchor?: { kind: string; id: string; at?: number; thread?: string }; available: true }
+    | { type: string; available: false };
   createdBy: { kind: "person" | "agent" | "app"; id: string; name?: string; for?: string };
   version: number;
   access: "manage" | "edit" | "read";
@@ -52,7 +54,11 @@ export interface CreateTaskFromSourceInput {
 
 export interface SpaceTodos {
   /** Ensures the space's shared list exists and is granted to the conversation (AGH-231). */
-  ensureSpaceList(context: ExecutionContext, conversation: string, title: string): Promise<{ id: string; title: string }>;
+  ensureSpaceList(
+    context: ExecutionContext,
+    conversation: string,
+    title: string,
+  ): Promise<{ id: string; title: string }>;
   /** Keeps the space's shared list title in line when a space is renamed. */
   renameSpaceList?(workspace: string, conversation: string, title: string): Promise<void>;
   /** Removes the space's shared list when a space is deleted. */
@@ -68,8 +74,15 @@ export interface SpaceTodos {
   /** Reads a single to-do by id for reminder verification and check-mark completion matching (system read). */
   getSystem(workspace: string, id: string, timeZone: TimeZoneId): Promise<SpaceTodoItem | undefined>;
   /** Creates a task in the caller's default personal Tasks list linked back to `source` (CHAT-145, LK5). */
-  createFromSource?(context: ExecutionContext, input: CreateTaskFromSourceInput): Promise<{ id: string; list: string; title: string }>;
+  createFromSource?(
+    context: ExecutionContext,
+    input: CreateTaskFromSourceInput,
+  ): Promise<{ id: string; list: string; title: string }>;
 }
 
 /** Looked up on-use because Todos and Chat are independent modules. */
-export const SPACE_TODOS = token<SpaceTodos>("workspace.space-todos", "a Chat space's shared task board and commitment proposals", "on-use");
+export const SPACE_TODOS = token<SpaceTodos>(
+  "workspace.space-todos",
+  "a Chat space's shared task board and commitment proposals",
+  "on-use",
+);

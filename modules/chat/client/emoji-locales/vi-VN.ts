@@ -1573,7 +1573,7 @@ export default {
   "🆑": "nút CL",
   "🆒": "nút COOL",
   "🆓": "nút FREE",
-  "ℹ️": "thông tin",
+  ℹ️: "thông tin",
   "🆔": "nút ID",
   "Ⓜ️": "chữ M trong vòng tròn",
   "🆕": "nút NEW",

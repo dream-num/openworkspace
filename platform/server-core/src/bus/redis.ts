@@ -63,7 +63,10 @@ interface Standalone extends Connection {
 }
 interface Cluster extends Connection {
   readonly masters: { client?: { isReady: boolean }; pubSub?: { client?: { isReady: boolean } } }[];
-  multi(routing: string): { addCommand(firstKey: string, isReadonly: boolean, args: string[]): unknown; exec(): Promise<unknown[]> };
+  multi(routing: string): {
+    addCommand(firstKey: string, isReadonly: boolean, args: string[]): unknown;
+    exec(): Promise<unknown[]>;
+  };
   sPublish(channel: string, message: string): Promise<unknown>;
   sSubscribe(channel: string, listener: Listener): Promise<void>;
   sUnsubscribe(channel: string, listener: Listener): Promise<void>;
@@ -90,18 +93,22 @@ const withoutSecrets = (url: string) => {
   try {
     const parsed = new URL(url);
     return `${parsed.protocol}//${parsed.host}`;
-  } catch { return "the address"; }
+  } catch {
+    return "the address";
+  }
 };
 
 function within<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
   return Promise.race([
     promise,
-    new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`${what} did not answer within ${ms} ms.`)), ms); }),
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${what} did not answer within ${ms} ms.`)), ms);
+    }),
   ]).finally(() => clearTimeout(timer));
 }
 
-const message = (error: unknown) => error instanceof Error ? error.message : String(error);
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /**
  * Connects to the server WORKSPACE_BUS names and answers the bus once its connections are ready. Refuses when no
@@ -119,11 +126,17 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
   let cluster: boolean | undefined;
   const refusals: string[] = [];
   for (const url of options.urls) {
-    const probe = redis.createClient({ url, RESP: 2, socket: { connectTimeout, reconnectStrategy: false } }) as unknown as Standalone;
+    const probe = redis.createClient({
+      url,
+      RESP: 2,
+      socket: { connectTimeout, reconnectStrategy: false },
+    }) as unknown as Standalone;
     probe.on("error", () => {});
     try {
       await within(probe.connect(), connectTimeout, withoutSecrets(url));
-      cluster = /^cluster_enabled:1\s*$/m.test(String(await within(probe.sendCommand(["INFO", "cluster"]), commandTimeout, withoutSecrets(url))));
+      cluster = /^cluster_enabled:1\s*$/m.test(
+        String(await within(probe.sendCommand(["INFO", "cluster"]), commandTimeout, withoutSecrets(url))),
+      );
       break;
     } catch (error) {
       refusals.push(`${withoutSecrets(url)}: ${message(error)}`);
@@ -136,7 +149,10 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
   let wire: Wire;
   if (!cluster) {
     const client = redis.createClient({
-      url: options.urls[0], RESP: 2, disableOfflineQueue: true, name: "open-workspace-bus",
+      url: options.urls[0],
+      RESP: 2,
+      disableOfflineQueue: true,
+      name: "open-workspace-bus",
       socket: { connectTimeout, reconnectStrategy: reconnect },
     }) as unknown as Standalone;
     // Subscriptions wait for the connection to come back rather than fail, so that they are sent again with it.
@@ -156,7 +172,9 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
           for (const event of ["ready", "reconnecting", "end", "error"]) connection.on(event, changed);
         }
       },
-      async connect() { await Promise.all([client.connect(), subscriber.connect()]); },
+      async connect() {
+        await Promise.all([client.connect(), subscriber.connect()]);
+      },
       destroy() {
         subscriber.destroy();
         client.destroy();
@@ -167,16 +185,21 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
     const first = new URL(options.urls[0]!);
     const tls = first.protocol === "rediss:";
     const client = redis.createCluster({
-      rootNodes: options.urls.map((url) => ({ url })), RESP: 2,
+      rootNodes: options.urls.map((url) => ({ url })),
+      RESP: 2,
       defaults: {
         ...(first.username ? { username: decodeURIComponent(first.username) } : {}),
         ...(first.password ? { password: decodeURIComponent(first.password) } : {}),
-        socket: tls ? { tls: true, connectTimeout, reconnectStrategy: reconnect } : { connectTimeout, reconnectStrategy: reconnect },
+        socket: tls
+          ? { tls: true, connectTimeout, reconnectStrategy: reconnect }
+          : { connectTimeout, reconnectStrategy: reconnect },
       },
     }) as unknown as Cluster;
     wire = {
       // Every primary's connection and the sharded subscriptions on it.
-      up: () => client.isReady && client.masters.every((node) => (node.client?.isReady ?? true) && (node.pubSub?.client?.isReady ?? true)),
+      up: () =>
+        client.isReady &&
+        client.masters.every((node) => (node.client?.isReady ?? true) && (node.pubSub?.client?.isReady ?? true)),
       async transaction(key, commands) {
         const multi = client.multi(key);
         for (const command of commands) multi.addCommand(command[1], false, command);
@@ -186,10 +209,23 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
       subscribe: (channel, listener) => client.sSubscribe(channel, listener),
       unsubscribe: (channel, listener) => client.sUnsubscribe(channel, listener),
       watch(changed) {
-        for (const event of ["node-ready", "node-reconnecting", "node-disconnect", "node-error", "connect", "disconnect", "error"]) client.on(event, changed);
+        for (const event of [
+          "node-ready",
+          "node-reconnecting",
+          "node-disconnect",
+          "node-error",
+          "connect",
+          "disconnect",
+          "error",
+        ])
+          client.on(event, changed);
       },
-      async connect() { await client.connect(); },
-      destroy() { client.destroy(); },
+      async connect() {
+        await client.connect();
+      },
+      destroy() {
+        client.destroy();
+      },
     };
   }
 
@@ -204,13 +240,19 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
     const up = wire.up();
     if (!up && down === undefined) {
       down = now();
-      options.log?.(`The bus between machines is down${lastTrouble ? `: ${lastTrouble}` : ""}. Nothing that was saved is lost; it is tried again.`);
+      options.log?.(
+        `The bus between machines is down${lastTrouble ? `: ${lastTrouble}` : ""}. Nothing that was saved is lost; it is tried again.`,
+      );
     } else if (up && down !== undefined) {
       const since = down;
       down = undefined;
       lastTrouble = undefined;
       for (const listener of [...resumes]) {
-        try { listener(since); } catch (error) { options.log?.(`A listener of the bus failed: ${message(error)}`); }
+        try {
+          listener(since);
+        } catch (error) {
+          options.log?.(`A listener of the bus failed: ${message(error)}`);
+        }
       }
     }
   };
@@ -229,8 +271,10 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
   const timer = setInterval(check, options.checkMs ?? 1_000);
   timer.unref();
 
-  const state = (): BusState => !closed && down === undefined && wire.up() ? "up" : "down";
-  const usable = () => { if (state() === "down") throw busDown(); };
+  const state = (): BusState => (!closed && down === undefined && wire.up() ? "up" : "down");
+  const usable = () => {
+    if (state() === "down") throw busDown();
+  };
   /** A command that the server refuses or does not answer: the bus is treated as down until it says otherwise. */
   const command = async <T>(run: () => Promise<T>): Promise<T> => {
     usable();
@@ -244,7 +288,10 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
   };
 
   // One listener per channel on the server, which hands each message to every handler of this machine.
-  const channels = new Map<string, { handlers: Set<(message: string) => void>; listener: Listener; ready: Promise<void> }>();
+  const channels = new Map<
+    string,
+    { handlers: Set<(message: string) => void>; listener: Listener; ready: Promise<void> }
+  >();
   const name = (channel: string) => `${namespace}${channel}`;
   // Presence: `{group}` is the hash tag both keys share.
   const keys = (group: string) => {
@@ -262,13 +309,15 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
       const at = now();
       // A single shard serializes pruning, insertion and counting. Trim the
       // newest excess entries so retries cannot move the window forward.
-      const replies = await command(() => wire.transaction(name, [
-        ["ZREMRANGEBYSCORE", name, "-inf", String(at - windowMs)],
-        ["ZADD", name, String(at), randomUUID()],
-        ["ZCARD", name],
-        ["ZREMRANGEBYRANK", name, String(limit), "-1"],
-        ["PEXPIRE", name, String(windowMs)],
-      ]));
+      const replies = await command(() =>
+        wire.transaction(name, [
+          ["ZREMRANGEBYSCORE", name, "-inf", String(at - windowMs)],
+          ["ZADD", name, String(at), randomUUID()],
+          ["ZCARD", name],
+          ["ZREMRANGEBYRANK", name, String(limit), "-1"],
+          ["PEXPIRE", name, String(windowMs)],
+        ]),
+      );
       if (typeof replies[2] !== "number") throw busDown();
       return replies[2] <= limit;
     },
@@ -295,7 +344,11 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
         const handlers = new Set<(message: string) => void>();
         const listener: Listener = (text) => {
           for (const each of [...handlers]) {
-            try { each(text); } catch (error) { options.log?.(`A subscriber of the bus failed: ${message(error)}`); }
+            try {
+              each(text);
+            } catch (error) {
+              options.log?.(`A subscriber of the bus failed: ${message(error)}`);
+            }
           }
         };
         const ready = wire.subscribe(name(channel), listener);
@@ -304,45 +357,65 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
         ready.catch((error: unknown) => options.log?.(`The bus could not subscribe to ${channel}: ${message(error)}`));
       }
       const own = entry;
-      const wrapped = (text: string) => { if (!closed) handler(text); };
+      const wrapped = (text: string) => {
+        if (!closed) handler(text);
+      };
       own.handlers.add(wrapped);
       return () => {
         own.handlers.delete(wrapped);
         if (own.handlers.size || channels.get(channel) !== own) return;
         channels.delete(channel);
-        if (!closed) wire.unsubscribe(name(channel), own.listener).catch(() => { /* Gone with the connection. */ });
+        if (!closed)
+          wire.unsubscribe(name(channel), own.listener).catch(() => {
+            /* Gone with the connection. */
+          });
       };
     },
     onResume(listener) {
-      const wrapped = (since: number) => { if (!closed) listener(since); };
+      const wrapped = (since: number) => {
+        if (!closed) listener(since);
+      };
       resumes.add(wrapped);
-      return () => { resumes.delete(wrapped); };
+      return () => {
+        resumes.delete(wrapped);
+      };
     },
     presence: {
       async put(group, member, value, ttlMs) {
         const { members, values } = keys(group);
         const ttl = String(Math.max(1, Math.ceil(ttlMs)));
-        await command(() => wire.transaction(members, [
-          ["ZADD", members, String(now() + ttlMs), member],
-          ["HSET", values, member, value],
-          // Each key lives as long as its longest entry: set when it has no expiry, lengthened when this one is later.
-          ["PEXPIRE", members, ttl, "NX"], ["PEXPIRE", members, ttl, "GT"],
-          ["PEXPIRE", values, ttl, "NX"], ["PEXPIRE", values, ttl, "GT"],
-        ]));
+        await command(() =>
+          wire.transaction(members, [
+            ["ZADD", members, String(now() + ttlMs), member],
+            ["HSET", values, member, value],
+            // Each key lives as long as its longest entry: set when it has no expiry, lengthened when this one is later.
+            ["PEXPIRE", members, ttl, "NX"],
+            ["PEXPIRE", members, ttl, "GT"],
+            ["PEXPIRE", values, ttl, "NX"],
+            ["PEXPIRE", values, ttl, "GT"],
+          ]),
+        );
       },
       async remove(group, member) {
         const { members, values } = keys(group);
-        await command(() => wire.transaction(members, [["ZREM", members, member], ["HDEL", values, member]]));
+        await command(() =>
+          wire.transaction(members, [
+            ["ZREM", members, member],
+            ["HDEL", values, member],
+          ]),
+        );
       },
       async list(group) {
         const { members, values } = keys(group);
         // What expired is dropped and the rest read in one transaction. A value whose member expired stays in the hash
         // until the key does: dropping it here could drop the value of someone who came back meanwhile.
-        const replies = await command(() => wire.transaction(members, [
-          ["ZREMRANGEBYSCORE", members, "-inf", String(now())],
-          ["ZRANGE", members, "0", "-1", "WITHSCORES"],
-          ["HGETALL", values],
-        ]));
+        const replies = await command(() =>
+          wire.transaction(members, [
+            ["ZREMRANGEBYSCORE", members, "-inf", String(now())],
+            ["ZRANGE", members, "0", "-1", "WITHSCORES"],
+            ["HGETALL", values],
+          ]),
+        );
         const scored = (replies[1] ?? []) as string[];
         const pairs = (replies[2] ?? []) as string[];
         const valueOf = new Map<string, string>();
@@ -352,13 +425,15 @@ export async function createRedisBus(options: RedisBusOptions): Promise<RedisBus
           const member = String(scored[i]);
           entries.push({ member, value: valueOf.get(member) ?? "", expiresAt: Number(scored[i + 1]) });
         }
-        return entries.sort((a, b) => a.member < b.member ? -1 : a.member > b.member ? 1 : 0);
+        return entries.sort((a, b) => (a.member < b.member ? -1 : a.member > b.member ? 1 : 0));
       },
     },
     once: {
       async put(key, value, ttlMs) {
         const name = `${namespace}workspace.once:${key}`;
-        await command(() => wire.transaction(name, [["SET", name, value, "PX", String(Math.max(1, Math.ceil(ttlMs)))]]));
+        await command(() =>
+          wire.transaction(name, [["SET", name, value, "PX", String(Math.max(1, Math.ceil(ttlMs)))]]),
+        );
       },
       async take(key) {
         const name = `${namespace}workspace.once:${key}`;

@@ -1,14 +1,17 @@
 import { matchesPostText, postText, type ChatPost } from "@open-workspace/chat-contracts";
 import { MAX_MESSAGE_LINKS } from "./resource-cards.ts";
 
-export const postInstruction = 'Draft a rich message card. Return only JSON shaped like {"title":"...","lead":"...","points":[{"label":"...","detail":"..."}],"resources":[0,1]}. ' +
+export const postInstruction =
+  'Draft a rich message card. Return only JSON shaped like {"title":"...","lead":"...","points":[{"label":"...","detail":"..."}],"resources":[0,1]}. ' +
   "Write a title (up to 60 characters), a one-sentence lead, and 1-6 points with a short label (up to 32) and a single concise detail. " +
   "Extract only stated facts. Do not add conditions, incentives or assumptions. Avoid repeating points in the lead. " +
   "Match the requested points in order. Keep exact dates, times, deadlines and locations from the source. Use plain text without HTML, Markdown, URLs or line breaks. " +
   "In resources, return only the integer index of each relevant supplied resource, in the requested order. Use [] if none apply.";
 
 export function wantsPost(prompt: string) {
-  return /(?:图文(?:消息|卡片|邀请|通知|公告|简报)|(?:邀请|通知|公告|简报|活动|周报|富文本)卡片)|\b(?:rich|announcement|invitation|event|summary|newsletter)\s+(?:message\s+)?card\b/iu.test(prompt);
+  return /(?:图文(?:消息|卡片|邀请|通知|公告|简报)|(?:邀请|通知|公告|简报|活动|周报|富文本)卡片)|\b(?:rich|announcement|invitation|event|summary|newsletter)\s+(?:message\s+)?card\b/iu.test(
+    prompt,
+  );
 }
 
 function line(value: unknown, limit: number) {

@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { menu, openProduct, saved } from "./support/workspace";
 import type { LocalizationPreferencesView } from "../platform/core/src/localization-settings";
+import { menu, openProduct, saved } from "./support/workspace";
 
 /*
  * Global plain tooltips (`TooltipHost`) must never overlap Univer SDK's own tooltips in any Office editor
@@ -10,18 +10,26 @@ import type { LocalizationPreferencesView } from "../platform/core/src/localizat
 
 async function resetWorkspace({ request }: { request: APIRequestContext }) {
   expect((await request.post("/workspace-api/testing/reset")).status()).toBe(204);
-  const view = await (await request.post("/workspace-api/capabilities/localization.preferences.get", { data: {} })).json() as LocalizationPreferencesView;
+  const view = (await (
+    await request.post("/workspace-api/capabilities/localization.preferences.get", { data: {} })
+  ).json()) as LocalizationPreferencesView;
   const expectedVersions = Object.fromEntries(
-    Object.entries(view.preferences).filter(([, { own }]) => own !== undefined).map(([name, setting]) => [name, setting.version]),
+    Object.entries(view.preferences)
+      .filter(([, { own }]) => own !== undefined)
+      .map(([name, setting]) => [name, setting.version]),
   );
   if (Object.keys(expectedVersions).length) {
-    const res = await request.post("/workspace-api/capabilities/localization.preferences.reset", { data: { expectedVersions } });
+    const res = await request.post("/workspace-api/capabilities/localization.preferences.reset", {
+      data: { expectedVersions },
+    });
     expect(res.ok()).toBeTruthy();
   }
 }
 
 async function setUiLocale(request: APIRequestContext, locale: string) {
-  const view = await (await request.post("/workspace-api/capabilities/localization.preferences.get", { data: {} })).json() as LocalizationPreferencesView;
+  const view = (await (
+    await request.post("/workspace-api/capabilities/localization.preferences.get", { data: {} })
+  ).json()) as LocalizationPreferencesView;
   const res = await request.post("/workspace-api/capabilities/localization.preferences.update", {
     data: { changes: { uiLocale: { value: locale, expectedVersion: view.preferences.uiLocale.version } } },
   });
@@ -54,7 +62,10 @@ async function triggerDocFloatToolbar(page: Page) {
   return floatBar;
 }
 
-test("Docs and Smart Docs floating toolbars show only Univer tooltips without OWS overlap or aria-label leaks", async ({ page, request }, info) => {
+test("Docs and Smart Docs floating toolbars show only Univer tooltips without OWS overlap or aria-label leaks", async ({
+  page,
+  request,
+}, info) => {
   test.setTimeout(120_000);
   await setUiLocale(request, "zh-CN");
 
@@ -115,7 +126,9 @@ test("Docs and Smart Docs floating toolbars show only Univer tooltips without OW
     // 4. Workspace's own editor toolbar and popover menus use `data-tooltip` instead of native `title`,
     // render `.ow-tooltip` cleanly (including when `html.univer-dark` is active), and never leak a
     // native `title` attribute before or after clicking open a menu trigger.
-    const nativeTitlesOnToolbar = await page.locator(".ow-toolbar-bar button:not(:disabled)[title], .ow-toolbar-bar input[title], .popover-trigger[title]").count();
+    const nativeTitlesOnToolbar = await page
+      .locator(".ow-toolbar-bar button:not(:disabled)[title], .ow-toolbar-bar input[title], .popover-trigger[title]")
+      .count();
     expect(nativeTitlesOnToolbar).toBe(0);
 
     const owFirst = page.locator(".ow-toolbar button.ow-tool").first();
@@ -160,7 +173,9 @@ test("Docs and Smart Docs floating toolbars show only Univer tooltips without OW
   }
 });
 
-test("other Univer Office editors (Sheets, Slides, Smart Tables, Whiteboard, PDF) never trigger overlapping .ow-tooltip", async ({ page }) => {
+test("other Univer Office editors (Sheets, Slides, Smart Tables, Whiteboard, PDF) never trigger overlapping .ow-tooltip", async ({
+  page,
+}) => {
   test.setTimeout(180_000);
   const editors = [
     ["Sheets", /Blank spreadsheet/],
@@ -206,7 +221,10 @@ test("other Univer Office editors (Sheets, Slides, Smart Tables, Whiteboard, PDF
     for (const idx of candidateIndexes) {
       await univerButtons.nth(idx).hover({ force: true });
       await page.waitForTimeout(300);
-      await expect(page.locator(".ow-tooltip"), `${product} Univer button #${idx} must not open .ow-tooltip`).toHaveCount(0);
+      await expect(
+        page.locator(".ow-tooltip"),
+        `${product} Univer button #${idx} must not open .ow-tooltip`,
+      ).toHaveCount(0);
     }
 
     // Confirm OWS chrome icon button still gets its `.ow-tooltip` on the same editor page.

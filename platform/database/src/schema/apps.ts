@@ -244,19 +244,64 @@ const agentDelegations = (big: string) => `
 export const appsMigrations: Migration[] = [
   { id: 11, name: "apps, their grants and tokens", sqlite: tables("INTEGER"), postgres: tables("BIGINT") },
   // The audit log names the app a call came through (AG-03).
-  { id: 12, name: "the app behind an audited call", sqlite: "ALTER TABLE audit_log ADD COLUMN delegation TEXT;", postgres: "ALTER TABLE audit_log ADD COLUMN delegation TEXT;" },
-  { id: 170, name: "service accounts, their credentials and attempts", sqlite: serviceAccounts("INTEGER"), postgres: serviceAccounts("BIGINT") },
-  { id: 183, name: "sign-in apps of organizations, and the keys ID tokens are signed with", sqlite: signInService("INTEGER"), postgres: signInService("BIGINT") },
+  {
+    id: 12,
+    name: "the app behind an audited call",
+    sqlite: "ALTER TABLE audit_log ADD COLUMN delegation TEXT;",
+    postgres: "ALTER TABLE audit_log ADD COLUMN delegation TEXT;",
+  },
+  {
+    id: 170,
+    name: "service accounts, their credentials and attempts",
+    sqlite: serviceAccounts("INTEGER"),
+    postgres: serviceAccounts("BIGINT"),
+  },
+  {
+    id: 183,
+    name: "sign-in apps of organizations, and the keys ID tokens are signed with",
+    sqlite: signInService("INTEGER"),
+    postgres: signInService("BIGINT"),
+  },
   { id: 230, name: "OAuth resource grant items", sqlite: grantItems("INTEGER"), postgres: grantItems("BIGINT") },
   { id: 245, name: "operation receipts for single-use grants", sqlite: grantReceipts, postgres: grantReceipts },
   { id: 246, name: "acts spent by a root task", sqlite: receiptActs, postgres: receiptActs },
-  { id: 258, name: "the credential of one mention task: its reference, its bearer and its consent", sqlite: taskCredentials, postgres: taskCredentials },
+  {
+    id: 258,
+    name: "the credential of one mention task: its reference, its bearer and its consent",
+    sqlite: taskCredentials,
+    postgres: taskCredentials,
+  },
   // A terminal its person trusts (K1; requirements-agent-permissions.md, section 11, item 23): given on one device
   // sign-in, held by the tokens issued for it and their refreshes, never by the grant's other tokens.
-  { id: 262, name: "a terminal its person trusts for a while", sqlite: terminalTrusts("INTEGER"), postgres: terminalTrusts("BIGINT") },
-  { id: 305, name: "organization agent profiles", sqlite: "ALTER TABLE service_accounts ADD COLUMN agent_profile TEXT;", postgres: "ALTER TABLE service_accounts ADD COLUMN agent_profile TEXT;" },
-  { id: 335, name: "agents appointed to one place for a time, and the runs and requests bound to them", sqlite: agentDelegations("INTEGER"), postgres: agentDelegations("BIGINT") },
+  {
+    id: 262,
+    name: "a terminal its person trusts for a while",
+    sqlite: terminalTrusts("INTEGER"),
+    postgres: terminalTrusts("BIGINT"),
+  },
+  {
+    id: 305,
+    name: "organization agent profiles",
+    sqlite: "ALTER TABLE service_accounts ADD COLUMN agent_profile TEXT;",
+    postgres: "ALTER TABLE service_accounts ADD COLUMN agent_profile TEXT;",
+  },
+  {
+    id: 335,
+    name: "agents appointed to one place for a time, and the runs and requests bound to them",
+    sqlite: agentDelegations("INTEGER"),
+    postgres: agentDelegations("BIGINT"),
+  },
   // V.8 (migration 682): per-client outside agent policy rules (audience, allowed toolsets, read-only lock, blocked BP30 sensitivity labels).
-  { id: 682, name: "outside agent client policy rules (V.8)", sqlite: "ALTER TABLE oauth_client_policies ADD COLUMN rules TEXT;", postgres: "ALTER TABLE oauth_client_policies ADD COLUMN rules TEXT;" },
-  { id: 871, name: "department ownership of service accounts", sqlite: "ALTER TABLE service_accounts ADD COLUMN department_id TEXT;", postgres: "ALTER TABLE service_accounts ADD COLUMN department_id TEXT;" },
+  {
+    id: 682,
+    name: "outside agent client policy rules (V.8)",
+    sqlite: "ALTER TABLE oauth_client_policies ADD COLUMN rules TEXT;",
+    postgres: "ALTER TABLE oauth_client_policies ADD COLUMN rules TEXT;",
+  },
+  {
+    id: 871,
+    name: "department ownership of service accounts",
+    sqlite: "ALTER TABLE service_accounts ADD COLUMN department_id TEXT;",
+    postgres: "ALTER TABLE service_accounts ADD COLUMN department_id TEXT;",
+  },
 ];

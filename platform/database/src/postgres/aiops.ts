@@ -86,88 +86,109 @@ const upsertEmergencyStopSql = `
 `;
 
 export function postgresAiops(database: PostgresDatabase): AiopsRepository {
-  return repositoryOf<AiopsRepository>(database, {
-    async getIncident(on, workspaceId, id) {
-      const row = (await on.query<IncidentRow>(
-        "SELECT * FROM admin_incidents WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
-      return row ? incidentFromRow(row) : undefined;
-    },
-    async listIncidents(on, workspaceId, filter = {}) {
-      if (filter.requiredPrivileges !== undefined && filter.requiredPrivileges.length === 0) return [];
-      const where = ["workspace_id = $1"];
-      const params: unknown[] = [workspaceId];
-      if (filter.state) { params.push(filter.state); where.push(`state = $${params.length}`); }
-      if (filter.severity) { params.push(filter.severity); where.push(`severity = $${params.length}`); }
-      if (filter.component) { params.push(filter.component); where.push(`component = $${params.length}`); }
-      if (filter.ownerUserId) { params.push(filter.ownerUserId); where.push(`owner_user_id = $${params.length}`); }
-      if (filter.requiredPrivileges && filter.requiredPrivileges.length > 0) {
-        params.push([...filter.requiredPrivileges]);
-        where.push(`required_privilege = ANY($${params.length}::text[])`);
-      }
-      const limit = Math.max(1, Math.min(200, filter.limit ?? 50));
-      params.push(limit);
-      const { rows } = await on.query<IncidentRow>(
-        `SELECT * FROM admin_incidents WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      );
-      return rows.map(incidentFromRow);
-    },
-    async findCorrelatableIncident(on, workspaceId, correlationKey, sinceMs) {
-      const row = (await on.query<IncidentRow>(
-        `SELECT * FROM admin_incidents
+  return repositoryOf<AiopsRepository>(
+    database,
+    {
+      async getIncident(on, workspaceId, id) {
+        const row = (
+          await on.query<IncidentRow>("SELECT * FROM admin_incidents WHERE workspace_id = $1 AND id = $2", [
+            workspaceId,
+            id,
+          ])
+        ).rows[0];
+        return row ? incidentFromRow(row) : undefined;
+      },
+      async listIncidents(on, workspaceId, filter = {}) {
+        if (filter.requiredPrivileges !== undefined && filter.requiredPrivileges.length === 0) return [];
+        const where = ["workspace_id = $1"];
+        const params: unknown[] = [workspaceId];
+        if (filter.state) {
+          params.push(filter.state);
+          where.push(`state = $${params.length}`);
+        }
+        if (filter.severity) {
+          params.push(filter.severity);
+          where.push(`severity = $${params.length}`);
+        }
+        if (filter.component) {
+          params.push(filter.component);
+          where.push(`component = $${params.length}`);
+        }
+        if (filter.ownerUserId) {
+          params.push(filter.ownerUserId);
+          where.push(`owner_user_id = $${params.length}`);
+        }
+        if (filter.requiredPrivileges && filter.requiredPrivileges.length > 0) {
+          params.push([...filter.requiredPrivileges]);
+          where.push(`required_privilege = ANY($${params.length}::text[])`);
+        }
+        const limit = Math.max(1, Math.min(200, filter.limit ?? 50));
+        params.push(limit);
+        const { rows } = await on.query<IncidentRow>(
+          `SELECT * FROM admin_incidents WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
+          params,
+        );
+        return rows.map(incidentFromRow);
+      },
+      async findCorrelatableIncident(on, workspaceId, correlationKey, sinceMs) {
+        const row = (
+          await on.query<IncidentRow>(
+            `SELECT * FROM admin_incidents
          WHERE workspace_id = $1 AND correlation_key = $2 AND state <> 'resolved' AND updated_at >= $3
          ORDER BY updated_at DESC, id COLLATE "C" ASC
          LIMIT 1`,
-        [workspaceId, correlationKey, sinceMs],
-      )).rows[0];
-      return row ? incidentFromRow(row) : undefined;
+            [workspaceId, correlationKey, sinceMs],
+          )
+        ).rows[0];
+        return row ? incidentFromRow(row) : undefined;
+      },
+      async saveIncident(on, incident) {
+        const row = (await on.query<IncidentRow>(upsertIncidentSql, incidentValues(incident))).rows[0];
+        return incidentFromRow(row);
+      },
+      async getRunbookStat(on, workspaceId, runbookSkill) {
+        const row = (
+          await on.query<RunbookStatRow>(
+            "SELECT * FROM admin_incident_runbook_stats WHERE workspace_id = $1 AND runbook_skill = $2",
+            [workspaceId, runbookSkill],
+          )
+        ).rows[0];
+        return row ? runbookStatFromRow(row) : undefined;
+      },
+      async listRunbookStats(on, workspaceId) {
+        const { rows } = await on.query<RunbookStatRow>(
+          `SELECT * FROM admin_incident_runbook_stats WHERE workspace_id = $1 ORDER BY runbook_skill COLLATE "C" ASC`,
+          [workspaceId],
+        );
+        return rows.map(runbookStatFromRow);
+      },
+      async saveRunbookStat(on, stat) {
+        const row = (await on.query<RunbookStatRow>(upsertRunbookStatSql, runbookStatValues(stat))).rows[0];
+        return runbookStatFromRow(row);
+      },
+      async savePatrolRun(on, run) {
+        const row = (await on.query<PatrolRunRow>(upsertPatrolRunSql, patrolRunValues(run))).rows[0];
+        return patrolRunFromRow(row);
+      },
+      async listPatrolRuns(on, workspaceId, limit = 20) {
+        const clamped = Math.max(1, Math.min(100, limit));
+        const { rows } = await on.query<PatrolRunRow>(
+          `SELECT * FROM admin_patrol_runs WHERE workspace_id = $1 ORDER BY ran_at DESC, id COLLATE "C" ASC LIMIT $2`,
+          [workspaceId, clamped],
+        );
+        return rows.map(patrolRunFromRow);
+      },
+      async getEmergencyStop(on, workspaceId) {
+        const row = (
+          await on.query<EmergencyStopRow>("SELECT * FROM admin_emergency_stops WHERE workspace_id = $1", [workspaceId])
+        ).rows[0];
+        return row ? emergencyStopFromRow(row) : undefined;
+      },
+      async saveEmergencyStop(on, state) {
+        const row = (await on.query<EmergencyStopRow>(upsertEmergencyStopSql, emergencyStopValues(state))).rows[0];
+        return emergencyStopFromRow(row);
+      },
     },
-    async saveIncident(on, incident) {
-      const row = (await on.query<IncidentRow>(upsertIncidentSql, incidentValues(incident))).rows[0];
-      return incidentFromRow(row);
-    },
-    async getRunbookStat(on, workspaceId, runbookSkill) {
-      const row = (await on.query<RunbookStatRow>(
-        "SELECT * FROM admin_incident_runbook_stats WHERE workspace_id = $1 AND runbook_skill = $2",
-        [workspaceId, runbookSkill],
-      )).rows[0];
-      return row ? runbookStatFromRow(row) : undefined;
-    },
-    async listRunbookStats(on, workspaceId) {
-      const { rows } = await on.query<RunbookStatRow>(
-        `SELECT * FROM admin_incident_runbook_stats WHERE workspace_id = $1 ORDER BY runbook_skill COLLATE "C" ASC`,
-        [workspaceId],
-      );
-      return rows.map(runbookStatFromRow);
-    },
-    async saveRunbookStat(on, stat) {
-      const row = (await on.query<RunbookStatRow>(upsertRunbookStatSql, runbookStatValues(stat))).rows[0];
-      return runbookStatFromRow(row);
-    },
-    async savePatrolRun(on, run) {
-      const row = (await on.query<PatrolRunRow>(upsertPatrolRunSql, patrolRunValues(run))).rows[0];
-      return patrolRunFromRow(row);
-    },
-    async listPatrolRuns(on, workspaceId, limit = 20) {
-      const clamped = Math.max(1, Math.min(100, limit));
-      const { rows } = await on.query<PatrolRunRow>(
-        `SELECT * FROM admin_patrol_runs WHERE workspace_id = $1 ORDER BY ran_at DESC, id COLLATE "C" ASC LIMIT $2`,
-        [workspaceId, clamped],
-      );
-      return rows.map(patrolRunFromRow);
-    },
-    async getEmergencyStop(on, workspaceId) {
-      const row = (await on.query<EmergencyStopRow>(
-        "SELECT * FROM admin_emergency_stops WHERE workspace_id = $1",
-        [workspaceId],
-      )).rows[0];
-      return row ? emergencyStopFromRow(row) : undefined;
-    },
-    async saveEmergencyStop(on, state) {
-      const row = (await on.query<EmergencyStopRow>(upsertEmergencyStopSql, emergencyStopValues(state))).rows[0];
-      return emergencyStopFromRow(row);
-    },
-  }, { joinMethods: ["getEmergencyStop"] });
+    { joinMethods: ["getEmergencyStop"] },
+  );
 }

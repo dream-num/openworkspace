@@ -9,20 +9,28 @@ async function call<T = { id: string }>(request: APIRequestContext, id: string, 
 }
 
 async function draft(request: APIRequestContext) {
-  const created = await call(request, "automation.flow.create", { definition: {
-    document: { dsl: "1.0.0", namespace: "default", name: "files", version: "1.0.0", title: "File choices" },
-    schedule: { on: { one: { with: { type: "files.file.saved" } } } },
-    do: [
-      { create: { call: "office.document.create:1@default", with: { kind: "doc", name: "Draft" }, export: { as: "${ $context + { create: . } }" } } },
-      { read: { call: "office.doc.read:1@default", with: {} } },
-      { cells: { call: "office.sheet.read:1@default", with: {} } },
-      { records: { call: "office.range.read:1@default", with: {} } },
-      { files: { call: "drive.file.list:1@default", with: {} } },
-      { sources: { call: "office.doc.draft:1@default", with: { instructions: "Summarize the sources." } } },
-      { submit: { call: "office.tool.submit:1@default", with: {} } },
-      { approve: { call: "approvals.request.create:1@default", with: {} } },
-    ],
-  } });
+  const created = await call(request, "automation.flow.create", {
+    definition: {
+      document: { dsl: "1.0.0", namespace: "default", name: "files", version: "1.0.0", title: "File choices" },
+      schedule: { on: { one: { with: { type: "files.file.saved" } } } },
+      do: [
+        {
+          create: {
+            call: "office.document.create:1@default",
+            with: { kind: "doc", name: "Draft" },
+            export: { as: "${ $context + { create: . } }" },
+          },
+        },
+        { read: { call: "office.doc.read:1@default", with: {} } },
+        { cells: { call: "office.sheet.read:1@default", with: {} } },
+        { records: { call: "office.range.read:1@default", with: {} } },
+        { files: { call: "drive.file.list:1@default", with: {} } },
+        { sources: { call: "office.doc.draft:1@default", with: { instructions: "Summarize the sources." } } },
+        { submit: { call: "office.tool.submit:1@default", with: {} } },
+        { approve: { call: "approvals.request.create:1@default", with: {} } },
+      ],
+    },
+  });
   return {
     id: created.id,
     async input(index: number) {
@@ -41,22 +49,50 @@ test.afterEach(async ({ request }) => {
   }
 });
 
-test("FLW-012: a saved workbook and a step output resolve to different files at run time", async ({ page, request }) => {
+test("FLW-012: a saved workbook and a step output resolve to different files at run time", async ({
+  page,
+  request,
+}) => {
   const source = await call(request, "office.document.create", { kind: "sheet", name: "Source", rows: [[1]] });
-  const flow = await call(request, "automation.flow.create", { definition: {
-    document: { dsl: "1.0.0", namespace: "default", name: "references", version: "1.0.0", title: "Read two workbooks" },
-    schedule: { on: { one: { with: { type: "files.file.saved", data: { id: source.id } } } } },
-    do: [
-      { first: { call: "office.sheet.read:1@default", with: { range: "A1" } } },
-      { create: { call: "office.document.create:1@default", with: { kind: "sheet", name: "Created", rows: [[42]] }, export: { as: "${ $context + { create: . } }" } } },
-      { last: { call: "office.sheet.read:1@default", with: { range: "A1" } } },
-    ],
-  } });
+  const flow = await call(request, "automation.flow.create", {
+    definition: {
+      document: {
+        dsl: "1.0.0",
+        namespace: "default",
+        name: "references",
+        version: "1.0.0",
+        title: "Read two workbooks",
+      },
+      schedule: { on: { one: { with: { type: "files.file.saved", data: { id: source.id } } } } },
+      do: [
+        { first: { call: "office.sheet.read:1@default", with: { range: "A1" } } },
+        {
+          create: {
+            call: "office.document.create:1@default",
+            with: { kind: "sheet", name: "Created", rows: [[42]] },
+            export: { as: "${ $context + { create: . } }" },
+          },
+        },
+        { last: { call: "office.sheet.read:1@default", with: { range: "A1" } } },
+      ],
+    },
+  });
   await page.goto(`/#/flows/f/${flow.id}`);
-  const view = () => call<{ draftRevision: number; definition: { do: Record<string, { with: { id?: string } }>[] } }>(request, "automation.flow.get", { id: flow.id });
-  for (const [index, step, ref] of [[0, "first", "Starter › id"], [2, "last", "create › id"]] as const) {
+  const view = () =>
+    call<{ draftRevision: number; definition: { do: Record<string, { with: { id?: string } }>[] } }>(
+      request,
+      "automation.flow.get",
+      { id: flow.id },
+    );
+  for (const [index, step, ref] of [
+    [0, "first", "Starter › id"],
+    [2, "last", "create › id"],
+  ] as const) {
     await page.locator(`[data-pointer="/do/${index}/${step}"]`).click();
-    await page.locator('.fl-panel-form [data-target="workbook"]').getByRole("button", { name: "Insert a variable" }).click();
+    await page
+      .locator('.fl-panel-form [data-target="workbook"]')
+      .getByRole("button", { name: "Insert a variable" })
+      .click();
     const menu = page.getByRole("dialog", { name: "Insert a variable" });
     await menu.getByRole("searchbox").fill(ref);
     await menu.getByRole("button", { name: ref, exact: true }).click();
@@ -64,11 +100,16 @@ test("FLW-012: a saved workbook and a step output resolve to different files at 
   }
   await call(request, "automation.flow.turnon", { id: flow.id, revision: (await view()).draftRevision });
   await call(request, "office.sheet.write", { id: source.id, cell: "A1", rows: [[7]] });
-  const runs = () => call<{ id: string; state: string }[]>(request, "automation.run.list", { format: "document", flow: flow.id });
-  await expect.poll(async () => (await runs()).map(run => run.state), { timeout: 30_000 }).toEqual(["done"]);
-  const run = await call<{ steps: { name: string; outputValue: { values?: number[][] } }[] }>(request, "automation.run.get", { id: (await runs())[0].id });
-  expect(run.steps.find(step => step.name === "first")?.outputValue.values).toEqual([[7]]);
-  expect(run.steps.find(step => step.name === "last")?.outputValue.values).toEqual([[42]]);
+  const runs = () =>
+    call<{ id: string; state: string }[]>(request, "automation.run.list", { format: "document", flow: flow.id });
+  await expect.poll(async () => (await runs()).map((run) => run.state), { timeout: 30_000 }).toEqual(["done"]);
+  const run = await call<{ steps: { name: string; outputValue: { values?: number[][] } }[] }>(
+    request,
+    "automation.run.get",
+    { id: (await runs())[0].id },
+  );
+  expect(run.steps.find((step) => step.name === "first")?.outputValue.values).toEqual([[7]]);
+  expect(run.steps.find((step) => step.name === "last")?.outputValue.values).toEqual([[42]]);
 });
 
 for (const pack of ["google", "slack"]) {
@@ -101,7 +142,10 @@ for (const pack of ["google", "slack"]) {
     await link.fill(`${page.url().split("#")[0]}#/file/${other.id}?from=%2Fchat&back=page`);
     await link.press("Enter");
     await expect.poll(() => flow.input(1)).toEqual({ id: other.id });
-    for (const [ref, expected] of [["Starter › id", "${ $workflow.input[0].data.id }"], ["create › id", "${ $context.create.id }"]]) {
+    for (const [ref, expected] of [
+      ["Starter › id", "${ $workflow.input[0].data.id }"],
+      ["create › id", "${ $context.create.id }"],
+    ]) {
       await field.getByRole("button", { name: "Insert a variable" }).click();
       const menu = page.getByRole("dialog", { name: "Insert a variable" });
       await menu.getByRole("searchbox").fill(ref);
@@ -134,9 +178,20 @@ for (const pack of ["google", "slack"]) {
 }
 
 test("FLW-012: workbook changes clear old addresses, and range actions keep stable ids", async ({ page, request }) => {
-  const book = await call(request, "office.document.create", { kind: "sheet", name: "Orders", rows: [["Item", "Count"], ["Map", 3]] });
+  const book = await call(request, "office.document.create", {
+    kind: "sheet",
+    name: "Orders",
+    rows: [
+      ["Item", "Count"],
+      ["Map", 3],
+    ],
+  });
   const other = await call(request, "office.document.create", { kind: "sheet", name: "Shipping" });
-  const named = await call<{ name: { id: string }; sheet: { id: string } }>(request, "office.range.name", { id: book.id, name: "Items", range: "A1:B2" });
+  const named = await call<{ name: { id: string }; sheet: { id: string } }>(request, "office.range.name", {
+    id: book.id,
+    name: "Items",
+    range: "A1:B2",
+  });
   const flow = await draft(request);
   await page.goto(`/#/flows/f/${flow.id}`);
   const panel = page.locator(".fl-panel-form");
@@ -165,10 +220,15 @@ test("FLW-012: workbook changes clear old addresses, and range actions keep stab
   await expect.poll(() => flow.input(3)).toEqual({ id: book.id, sheet: named.sheet.id, name: named.name.id });
   await page.reload();
   await page.locator('[data-pointer="/do/3/records"]').click();
-  await expect(panel.getByRole("combobox", { name: "Table or named range" }).locator("option:checked")).toHaveText(/^Items · /);
+  await expect(panel.getByRole("combobox", { name: "Table or named range" }).locator("option:checked")).toHaveText(
+    /^Items · /,
+  );
 });
 
-test("FLW-012: Office tasks, approval attachments and folder links retain their own input shapes", async ({ page, request }) => {
+test("FLW-012: Office tasks, approval attachments and folder links retain their own input shapes", async ({
+  page,
+  request,
+}) => {
   const file = await call(request, "office.document.create", { kind: "doc", name: "Review materials" });
   const folder = await call(request, "drive.folder.create", { name: "Inbox" });
   const flow = await draft(request);

@@ -3,13 +3,15 @@ export default {
   "workbench.desk.added": "{widget} hinzugefügt",
   "workbench.desk.already": "Hinzugefügt",
   "workbench.desk.apps": "Apps",
-  "workbench.desk.changed": "Dein Layout wurde in einem anderen Fenster oder von deinem Agenten geändert. Du siehst jetzt den neuesten Stand.",
+  "workbench.desk.changed":
+    "Dein Layout wurde in einem anderen Fenster oder von deinem Agenten geändert. Du siehst jetzt den neuesten Stand.",
   "workbench.desk.done": "Fertig",
   "workbench.desk.earlier": "Nach vorn verschieben",
   "workbench.desk.edit": "Anordnung bearbeiten",
   "workbench.desk.empty": "Hier gibt es noch keine Widgets.",
   "workbench.desk.general": "Allgemein",
-  "workbench.desk.help": "Pfeiltasten verschieben dieses Widget. Im Optionsmenü können Sie die Größe ändern oder das Widget entfernen.",
+  "workbench.desk.help":
+    "Pfeiltasten verschieben dieses Widget. Im Optionsmenü können Sie die Größe ändern oder das Widget entfernen.",
   "workbench.desk.later": "Nach hinten verschieben",
   "workbench.desk.moved": "{widget} auf Position {position} von {count} verschoben",
   "workbench.desk.arrange": "Zum Verschieben ziehen. Über ⋯ Größe ändern oder entfernen.",
@@ -53,7 +55,8 @@ export default {
   "workbench.rhythm.files": "Geänderte Dateien",
   "workbench.rhythm.none": "Deine erfasste Arbeit erscheint hier",
   "workbench.rhythm.tasks": "Erledigte Aufgaben",
-  "workbench.rhythm.total": "{count, plural, one {# Sache} other {# Dinge}} in {weeks, plural, one {# Woche} other {# Wochen}} erledigt",
+  "workbench.rhythm.total":
+    "{count, plural, one {# Sache} other {# Dinge}} in {weeks, plural, one {# Woche} other {# Wochen}} erledigt",
   "workbench.rhythm.week": "Diese Woche",
   "workbench.rhythm.ask": "Fasse zusammen, was ich diese Woche gemacht habe",
   "workbench.noDesk": "„Meine Arbeit“ ist für dieses Konto nicht verfügbar.",
@@ -67,7 +70,8 @@ export default {
   "workbench.desk.pick": "Bild wählen",
   "workbench.desk.pickTitle": "Hintergrund auswählen",
   "workbench.desk.pictureLoading": "Bild wird geladen",
-  "workbench.desk.unreadable": "Dieses Bild lässt sich nicht öffnen. Wählen Sie ein Bild im Format JPEG, PNG oder WebP.",
+  "workbench.desk.unreadable":
+    "Dieses Bild lässt sich nicht öffnen. Wählen Sie ein Bild im Format JPEG, PNG oder WebP.",
   "workbench.desk.tooLarge": "Dieses Bild ist größer als 16 MB. Wählen Sie ein kleineres.",
   "workbench.backdrop.dusk": "Berge in der Dämmerung",
   "workbench.backdrop.fjord": "Isländischer See",
@@ -86,8 +90,10 @@ export default {
   "workbench.manage.clear": "Keine offenen Zugriffs- oder Gruppenanfragen",
   "workbench.manage.drive": "Geteilte Ablagen",
   "workbench.manage.editor": "Bearbeiter",
-  "workbench.manage.empty": "Sobald Sie eine Aufgabe übernehmen, werden die von Ihnen verwalteten Ressourcen hier angezeigt.",
-  "workbench.manage.failed": "Einige Ergebnisse sind nicht verfügbar. Aktualisieren Sie die Seite, um es erneut zu versuchen ({apps}).",
+  "workbench.manage.empty":
+    "Sobald Sie eine Aufgabe übernehmen, werden die von Ihnen verwalteten Ressourcen hier angezeigt.",
+  "workbench.manage.failed":
+    "Einige Ergebnisse sind nicht verfügbar. Aktualisieren Sie die Seite, um es erneut zu versuchen ({apps}).",
   "workbench.manage.filter": "Nach App filtern",
   "workbench.manage.flows": "Automatisierungen",
   "workbench.manage.groups": "Gruppen",
@@ -97,7 +103,8 @@ export default {
   "workbench.manage.manager": "Administrator",
   "workbench.manage.moderate": "Zu prüfende Beiträge ({count})",
   "workbench.manage.moreProjects": "Alle Projekte ansehen",
-  "workbench.manage.moreRequests": "Die letzten 200 Anfragen werden angezeigt. Öffnen Sie „Anfragen“, um weitere zu prüfen.",
+  "workbench.manage.moreRequests":
+    "Die letzten 200 Anfragen werden angezeigt. Öffnen Sie „Anfragen“, um weitere zu prüfen.",
   "workbench.manage.noMatch": "Keine passenden Zuständigkeiten.",
   "workbench.manage.noTransfer": "Alle von Ihnen verwalteten geteilten Agenten haben einen aktiven Inhaber.",
   "workbench.manage.openGroups": "Gruppen durchsuchen",
@@ -116,17 +123,23 @@ export default {
   "workbench.search": "Diesen Arbeitsbereich durchsuchen",
   "workbench.template.everyday.description": "Von allem etwas: was auf Sie wartet, der Tag, Menschen und Dateien.",
   "workbench.template.everyday.label": "Alltag",
-  "workbench.template.lead.description": "Für alle, auf die andere warten: zuerst Entscheidungen, dann der Stand der Projekte.",
+  "workbench.template.lead.description":
+    "Für alle, auf die andere warten: zuerst Entscheidungen, dann der Stand der Projekte.",
   "workbench.template.lead.label": "Leitung",
-  "workbench.template.maker.description": "Für Design und Entwicklung: zuerst Zeit ohne Besprechungen, die eigene Arbeit groß, der Rest klein.",
+  "workbench.template.maker.description":
+    "Für Design und Entwicklung: zuerst Zeit ohne Besprechungen, die eigene Arbeit groß, der Rest klein.",
   "workbench.template.maker.label": "Kreativ",
-  "workbench.template.people.description": "Für Vertrieb, Support und Personal: Chat und E-Mail groß, die nächste Besprechung daneben.",
+  "workbench.template.people.description":
+    "Für Vertrieb, Support und Personal: Chat und E-Mail groß, die nächste Besprechung daneben.",
   "workbench.template.people.label": "Gespräche",
-  "workbench.template.project.description": "Für Produkt- und Projektarbeit: Stand der Projekte, nächste Schritte und Dateien.",
+  "workbench.template.project.description":
+    "Für Produkt- und Projektarbeit: Stand der Projekte, nächste Schritte und Dateien.",
   "workbench.template.project.label": "Projekte",
-  "workbench.template.quiet.description": "Ihre Liste, die nächste Besprechung und die Datei, an der Sie waren. Der Rest sind ein paar Zahlen.",
+  "workbench.template.quiet.description":
+    "Ihre Liste, die nächste Besprechung und die Datei, an der Sie waren. Der Rest sind ein paar Zahlen.",
   "workbench.template.quiet.label": "Ruhig",
-  "workbench.template.week.description": "Für Tage voller Besprechungen: die Woche als Stundenplan mit der Zeit, die jeder Tag noch hat.",
+  "workbench.template.week.description":
+    "Für Tage voller Besprechungen: die Woche als Stundenplan mit der Zeit, die jeder Tag noch hat.",
   "workbench.template.week.label": "Voller Kalender",
   "workbench.untitled": "Ohne Titel",
 };

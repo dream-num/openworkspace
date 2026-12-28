@@ -67,7 +67,12 @@ test("matchResourceLink recognizes deployment links, share links, and target par
     ref: { workspace: "org-1", type: "drive.folder", id: "fld-3" },
   });
 
-  const msg = matchResourceLink("https://workspace.example.com/#/chat/conv-1/t/root-5/m/msg-9", origin, declarations, "org-1");
+  const msg = matchResourceLink(
+    "https://workspace.example.com/#/chat/conv-1/t/root-5/m/msg-9",
+    origin,
+    declarations,
+    "org-1",
+  );
   assert.deepEqual(msg, {
     url: "https://workspace.example.com/#/chat/conv-1/t/root-5/m/msg-9",
     module: "chat",
@@ -98,7 +103,10 @@ test("extractResourceLinks handles plain text, markdown links, deduplication, an
   ].join(" ");
   const links = extractResourceLinks(text, origin, declarations, { workspace: "org-1" });
   assert.equal(links.length, 5);
-  assert.deepEqual(links.map((l) => l.ref.id), ["f1", "f2", "f3", "f4", "f5"]);
+  assert.deepEqual(
+    links.map((l) => l.ref.id),
+    ["f1", "f2", "f3", "f4", "f5"],
+  );
   assert.deepEqual(links[0]!.target, { range: "A1:C5" });
 });
 

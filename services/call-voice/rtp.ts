@@ -56,8 +56,12 @@ export function readRtp(bytes: Uint8Array): RtpPacket | undefined {
     if (profile === 0xbede) {
       while (at < headerBytes) {
         const head = bytes[at];
-        if (head === 0) { at++; continue; }
-        const id = head >> 4, length = (head & 0x0f) + 1;
+        if (head === 0) {
+          at++;
+          continue;
+        }
+        const id = head >> 4,
+          length = (head & 0x0f) + 1;
         // Id 15 is reserved: what follows it is not read.
         if (id === 15 || at + 1 + length > headerBytes) break;
         extensions.set(id, bytes.subarray(at + 1, at + 1 + length));
@@ -66,7 +70,10 @@ export function readRtp(bytes: Uint8Array): RtpPacket | undefined {
     } else if (profile >> 4 === 0x100) {
       while (at + 1 < headerBytes) {
         const id = bytes[at];
-        if (id === 0) { at++; continue; }
+        if (id === 0) {
+          at++;
+          continue;
+        }
         const length = bytes[at + 1];
         if (at + 2 + length > headerBytes) break;
         extensions.set(id, bytes.subarray(at + 2, at + 2 + length));
@@ -75,16 +82,31 @@ export function readRtp(bytes: Uint8Array): RtpPacket | undefined {
     }
   }
   return {
-    marker: (bytes[1] & 0x80) !== 0, payloadType: bytes[1] & 0x7f, sequence: view.getUint16(2), timestamp: view.getUint32(4), ssrc: view.getUint32(8),
-    extensions, headerBytes, payload: bytes.subarray(headerBytes, end),
+    marker: (bytes[1] & 0x80) !== 0,
+    payloadType: bytes[1] & 0x7f,
+    sequence: view.getUint16(2),
+    timestamp: view.getUint32(4),
+    ssrc: view.getUint32(8),
+    extensions,
+    headerBytes,
+    payload: bytes.subarray(headerBytes, end),
   };
 }
 
 /** Writes one packet, its extensions in the one-byte form: what the service's voice sends and what a test stands a sender on. */
-export function writeRtp(packet: { marker?: boolean; payloadType: number; sequence: number; timestamp: number; ssrc: number; extensions?: Map<number, Uint8Array>; payload: Uint8Array }): Uint8Array {
+export function writeRtp(packet: {
+  marker?: boolean;
+  payloadType: number;
+  sequence: number;
+  timestamp: number;
+  ssrc: number;
+  extensions?: Map<number, Uint8Array>;
+  payload: Uint8Array;
+}): Uint8Array {
   const extensions = [...(packet.extensions ?? [])];
   for (const [id, data] of extensions) {
-    if (!Number.isInteger(id) || id < 1 || id > 14 || !data.byteLength || data.byteLength > 16) throw new RangeError("A one-byte header extension has an id from 1 to 14 and 1 to 16 bytes.");
+    if (!Number.isInteger(id) || id < 1 || id > 14 || !data.byteLength || data.byteLength > 16)
+      throw new RangeError("A one-byte header extension has an id from 1 to 14 and 1 to 16 bytes.");
   }
   const extensionBytes = extensions.reduce((sum, [, data]) => sum + 1 + data.byteLength, 0);
   const padded = Math.ceil(extensionBytes / 4) * 4;
@@ -115,7 +137,8 @@ export function audioLevel(packet: RtpPacket, id: number | undefined): { level: 
   const data = id === undefined ? undefined : packet.extensions.get(id);
   return data?.byteLength ? { level: data[0] & 0x7f, voice: (data[0] & 0x80) !== 0 } : undefined;
 }
-export const audioLevelExtension = (level: number, voice = false) => new Uint8Array([(voice ? 0x80 : 0) | (Math.min(127, Math.max(0, Math.round(level))) & 0x7f)]);
+export const audioLevelExtension = (level: number, voice = false) =>
+  new Uint8Array([(voice ? 0x80 : 0) | (Math.min(127, Math.max(0, Math.round(level))) & 0x7f)]);
 
 /** The level of 16-bit PCM as RFC 6464 writes it: the root mean square against full scale, in -dBov, 0 to 127. */
 export function pcmLevel(pcm: Uint8Array): number {
@@ -123,7 +146,10 @@ export function pcmLevel(pcm: Uint8Array): number {
   if (!samples) return 127;
   const view = new DataView(pcm.buffer, pcm.byteOffset, pcm.byteLength);
   let sum = 0;
-  for (let index = 0; index < samples; index++) { const sample = view.getInt16(index * 2, true) / 32768; sum += sample * sample; }
+  for (let index = 0; index < samples; index++) {
+    const sample = view.getInt16(index * 2, true) / 32768;
+    sum += sample * sample;
+  }
   const rms = Math.sqrt(sum / samples);
   return rms <= 0 ? 127 : Math.min(127, Math.max(0, Math.round(-20 * Math.log10(rms))));
 }
@@ -138,13 +164,16 @@ export function sequenceExtender() {
     /** The extended number of `sequence`, without remembering it; below 0 for a packet from before the first one. */
     of(sequence: number): number {
       if (highest === undefined) return sequence;
-      const cycles = Math.floor(highest / 65536) * 65536, low = highest % 65536;
+      const cycles = Math.floor(highest / 65536) * 65536,
+        low = highest % 65536;
       let extended = cycles + sequence;
       if (sequence - low > 32768) extended -= 65536;
       else if (low - sequence > 32768) extended += 65536;
       return extended;
     },
     /** Remembers an extended number once its packet was accepted. */
-    seen(extended: number) { if (highest === undefined || extended > highest) highest = extended; },
+    seen(extended: number) {
+      if (highest === undefined || extended > highest) highest = extended;
+    },
   };
 }

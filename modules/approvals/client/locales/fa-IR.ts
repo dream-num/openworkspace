@@ -13,7 +13,8 @@ export default {
   "approvals.limits.effective": "سقف‌های جاری",
   "approvals.limits.manage": "مدیریت سقف‌ها",
   "approvals.limits.sample": "مبلغ نمونه",
-  "approvals.limits.quickHelp": "پیش‌نمایش مسیر با فیلدهای دیگر خالی است. برای آزمودن فرم کامل از شبیه‌سازی استفاده کنید.",
+  "approvals.limits.quickHelp":
+    "پیش‌نمایش مسیر با فیلدهای دیگر خالی است. برای آزمودن فرم کامل از شبیه‌سازی استفاده کنید.",
   "approvals.limits.covered": "در محدودهٔ سقف",
   "approvals.limits.below": "سقف ناکافی",
   "approvals.limits.notReached": "این نمونه از مرحلهٔ انتخابی می‌گذرد.",
@@ -38,7 +39,8 @@ export default {
   "approvals.subject.definition": "تعریف کسب‌وکار",
   "approvals.definition.title": "به‌روزرسانی تعریف کسب‌وکار",
   "approvals.definition.review": "بازبینی تغییرات",
-  "approvals.definition.notice": "مدیر سازمان تغییر را پیش از اعمال در سراسر سازمان بررسی می‌کند. توافق‌های هر پروژه را در همان پروژه نگه دارید.",
+  "approvals.definition.notice":
+    "مدیر سازمان تغییر را پیش از اعمال در سراسر سازمان بررسی می‌کند. توافق‌های هر پروژه را در همان پروژه نگه دارید.",
   "approvals.definition.type": "شیء کسب‌وکار",
   "approvals.definition.description": "تعریف کسب‌وکار",
   "approvals.definition.aliases": "نام‌های دیگر",
@@ -47,7 +49,8 @@ export default {
   "approvals.definition.watch": "وضعیت‌های نیازمند توجه",
   "approvals.definition.reason": "دلیل (اختیاری)",
   "approvals.definition.submit": "ارسال برای تأیید",
-  "approvals.definition.invalid": "حداکثر 16 نام یکتا، هر کدام تا 120 نویسه، و 32 وضعیت یکتا، هر کدام تا 80 نویسه، وارد کنید.",
+  "approvals.definition.invalid":
+    "حداکثر 16 نام یکتا، هر کدام تا 120 نویسه، و 32 وضعیت یکتا، هر کدام تا 80 نویسه، وارد کنید.",
   "approvals.definition.failed": "تعریف‌های کسب‌وکار شما بارگیری نشد. دوباره امتحان کنید.",
   "approvals.definition.retry": "تلاش دوباره",
   "approvals.definition.failedSubmit": "تغییر ارسال نشد. دوباره امتحان کنید.",
@@ -56,7 +59,8 @@ export default {
   "approvals.author.again": "اجرای دوباره",
   "approvals.author.examples": "آزمایش مقدار نمونه",
   "approvals.author.overrideApplied": "قواعد بخش برای {name} اعمال شد",
-  "approvals.author.overrideHelp": "بخشی را انتخاب کنید تا مسیر کنونی کپی شود و بتوانید آن را جداگانه ویرایش کنید. بخش نزدیک‌تر بر بخش بالادست اولویت دارد.",
+  "approvals.author.overrideHelp":
+    "بخشی را انتخاب کنید تا مسیر کنونی کپی شود و بتوانید آن را جداگانه ویرایش کنید. بخش نزدیک‌تر بر بخش بالادست اولویت دارد.",
   "approvals.author.addOverride": "افزودن مسیر بخش",
   "approvals.author.removeOverride": "حذف استثنای بخش",
   "approvals.author.inherited": "از مسیر اصلی استفاده می‌کند.",
@@ -68,10 +72,13 @@ export default {
   "approvals.author.timing": "مهلت را پس از یادآوری تنظیم کنید.",
   "approvals.author.openRoute": "ویرایش این مراحل در تنظیمات پیشرفته",
   "approvals.author.insights": "پیشنهادهای دوره انتخابی",
-  "approvals.author.backlog": "در {step} تعداد {count, number} درخواست معوق است. دسترسی بازبینان و برنامه یادآوری را بررسی کنید.",
-  "approvals.author.returns": "در {template} تعداد {count, number} درخواست برگشت خورده است. دستورالعمل‌ها و فیلدهای لازم را بررسی کنید.",
+  "approvals.author.backlog":
+    "در {step} تعداد {count, number} درخواست معوق است. دسترسی بازبینان و برنامه یادآوری را بررسی کنید.",
+  "approvals.author.returns":
+    "در {template} تعداد {count, number} درخواست برگشت خورده است. دستورالعمل‌ها و فیلدهای لازم را بررسی کنید.",
   "approvals.author.details": "فیلدها و قواعد گردش کار",
-  "approvals.author.schedule": "یادآوری پس از {reminder, number} ساعت. رسیدگی به پایان مهلت پس از {escalation, number} ساعت.",
+  "approvals.author.schedule":
+    "یادآوری پس از {reminder, number} ساعت. رسیدگی به پایان مهلت پس از {escalation, number} ساعت.",
   "approvals.author.awayOn": "واگذاری هنگام غیبت فعال است.",
   "approvals.author.awayOff": "واگذاری هنگام غیبت غیرفعال است.",
   "approvals.author.include": "حذف استثنا",
@@ -96,8 +103,10 @@ export default {
   "approvals.author.help.users": "اعضای مشخصی انتخاب کنید. با تغییر تیم‌ها واگذاری‌ها ثابت می‌مانند.",
   "approvals.author.help.department_head": "بخش درخواست‌کننده یا بخش ثابتی را انتخاب کنید. رئیس کنونی آن بررسی می‌کند.",
   "approvals.author.help.department_heads": "حداقل دو بخش انتخاب کنید. انتخاب بخش بالادست شامل زیربخش‌ها نمی‌شود.",
-  "approvals.author.help.branch": "از بالا به پایین بررسی می‌شود. فقط نخستین مسیر منطبق اجرا می‌شود. سایر درخواست‌ها از مسیر «در غیر این صورت» می‌روند.",
-  "approvals.author.help.organization_head": "از مسئول کسب‌وکار تعیین‌شده استفاده کنید. حتی با فعال بودن مسیر جایگزین، بازبین واجد شرایط لازم است.",
+  "approvals.author.help.branch":
+    "از بالا به پایین بررسی می‌شود. فقط نخستین مسیر منطبق اجرا می‌شود. سایر درخواست‌ها از مسیر «در غیر این صورت» می‌روند.",
+  "approvals.author.help.organization_head":
+    "از مسئول کسب‌وکار تعیین‌شده استفاده کنید. حتی با فعال بودن مسیر جایگزین، بازبین واجد شرایط لازم است.",
   "approvals.author.help.group": "از اعضای فعال گروه در زمان ارسال استفاده کنید.",
   "approvals.author.help.role": "افراد دارای نقش انتخابی را هنگام ارسال پیدا کنید.",
   "approvals.author.help.template_admins": "برای مدیران این الگو بفرستید.",
@@ -109,16 +118,21 @@ export default {
   "approvals.author.headStop": "توقف در رئیس بخش",
   "approvals.author.depth": "عمق هدف (ریشه ۰ است)",
   "approvals.author.levels": "دو سطح یعنی مدیر مستقیم و سپس مدیر او.",
-  "approvals.author.until_title_or_role": "در نخستین مدیری که با یکی از قواعد انتخابی عنوان، نقش یا ریاست بخش منطبق است توقف کنید.",
+  "approvals.author.until_title_or_role":
+    "در نخستین مدیری که با یکی از قواعد انتخابی عنوان، نقش یا ریاست بخش منطبق است توقف کنید.",
   "approvals.author.until_department_level": "در درخت بخش‌ها به‌سمت ریشه بروید و سطح هدف را نیز در نظر بگیرید.",
-  "approvals.author.until_approval_limit": "تا زمانی که سقف تفویض‌شده به تأییدکننده مبلغ را پوشش دهد ادامه دهید. پیش از انتشار ارزها را بررسی کنید.",
+  "approvals.author.until_approval_limit":
+    "تا زمانی که سقف تفویض‌شده به تأییدکننده مبلغ را پوشش دهد ادامه دهید. پیش از انتشار ارزها را بررسی کنید.",
   "approvals.author.basis": "مبلغ از {field} · {currency}",
-  "approvals.author.exceptions": "هیچ‌کس نمی‌تواند درخواست خود را تأیید کند. تعارض نقش‌ها ممکن است مانع بررسی شود. یادآوری‌ها تصمیم نمی‌گیرند. جانشینی به تاریخ‌ها و دامنه واگذاری بستگی دارد.",
+  "approvals.author.exceptions":
+    "هیچ‌کس نمی‌تواند درخواست خود را تأیید کند. تعارض نقش‌ها ممکن است مانع بررسی شود. یادآوری‌ها تصمیم نمی‌گیرند. جانشینی به تاریخ‌ها و دامنه واگذاری بستگی دارد.",
   "approvals.author.addCondition": "افزودن شرط",
   "approvals.author.assistant": "تهیه پیش‌نویس با دستیار",
   "approvals.author.goal": "موارد افزوده یا تغییرات را شرح دهید",
-  "approvals.author.prompt": "برای مثال، اگر درخواست شامل اشتراک‌گذاری بیرونی است پس از بررسی مدیر، بررسی حقوقی اضافه کنید.",
-  "approvals.author.notice": "مدل هوش مصنوعی تنظیم‌شده دستورها، نام الگو، برچسب فیلدها و قواعد بازبین را دریافت می‌کند. پیش از اعمال، پیشنهادها را بررسی کنید.",
+  "approvals.author.prompt":
+    "برای مثال، اگر درخواست شامل اشتراک‌گذاری بیرونی است پس از بررسی مدیر، بررسی حقوقی اضافه کنید.",
+  "approvals.author.notice":
+    "مدل هوش مصنوعی تنظیم‌شده دستورها، نام الگو، برچسب فیلدها و قواعد بازبین را دریافت می‌کند. پیش از اعمال، پیشنهادها را بررسی کنید.",
   "approvals.author.generate": "پیشنهاد تغییرات",
   "approvals.author.apply": "اعمال روی پیش‌نویس",
   "approvals.author.simulation": "شبیه‌سازی",
@@ -172,7 +186,8 @@ export default {
   "approvals.report.stageHint": "مراحل الگو به ترتیب میانگین زمان تصمیم‌گیری.",
   "approvals.report.drill": "نامی انتخاب کنید تا درخواست‌هایی را که مجاز به باز کردنشان هستید ببینید.",
   "approvals.report.empty": "فعالیتی با این فیلترها مطابقت ندارد.",
-  "approvals.report.note": "نرخ تأخیر از درخواست‌های در انتظار و میانگین زمان از درخواست‌های تکمیل‌شده محاسبه می‌شود. هر درخواست برگشتی یک بار شمرده می‌شود.",
+  "approvals.report.note":
+    "نرخ تأخیر از درخواست‌های در انتظار و میانگین زمان از درخواست‌های تکمیل‌شده محاسبه می‌شود. هر درخواست برگشتی یک بار شمرده می‌شود.",
   "approvals.report.export": "خروجی CSV",
   "approvals.report.save": "ذخیره گزارش",
   "approvals.report.saved": "گزارش‌های ذخیره‌شده",
@@ -183,8 +198,10 @@ export default {
   "approvals.report.off": "بدون خلاصه",
   "approvals.report.weekly": "هفتگی",
   "approvals.report.monthly": "ماهانه",
-  "approvals.report.private": "فقط شما این گزارش را می‌بینید. خلاصه‌ها از مجوزهای کنونی شما استفاده می‌کنند. برای پوشش همیشگی ۳۰ روز گذشته، تاریخ‌ها را خالی بگذارید.",
-  "approvals.recordsHint": "فقط درخواست‌هایی که می‌توانید باز کنید فهرست می‌شوند. تحلیل ممکن است درخواست‌های دیگری را هم شامل شود.",
+  "approvals.report.private":
+    "فقط شما این گزارش را می‌بینید. خلاصه‌ها از مجوزهای کنونی شما استفاده می‌کنند. برای پوشش همیشگی ۳۰ روز گذشته، تاریخ‌ها را خالی بگذارید.",
+  "approvals.recordsHint":
+    "فقط درخواست‌هایی که می‌توانید باز کنید فهرست می‌شوند. تحلیل ممکن است درخواست‌های دیگری را هم شامل شود.",
   "approvals.denied": "اجازه دیدن این گزارش را ندارید.",
   "approvals.grouping": "گروه‌بندی دسته‌ها",
   "approvals.original": "مطابق زمان ارسال",
@@ -211,14 +228,17 @@ export default {
   "approvals.catalog.usage": "{count, plural, other {# الگو}}",
   "approvals.catalog.inactive": "غیرفعال",
   "approvals.catalog.saved": "دسته‌ها به‌روز شدند",
-  "approvals.catalog.history": "درخواست‌های موجود نام زمان ارسال را حفظ می‌کنند. درخواست‌های قدیمی بدون دسته همچنان دسته‌بندی‌نشده می‌مانند.",
+  "approvals.catalog.history":
+    "درخواست‌های موجود نام زمان ارسال را حفظ می‌کنند. درخواست‌های قدیمی بدون دسته همچنان دسته‌بندی‌نشده می‌مانند.",
   "approvals.catalog.name": "نام دسته",
   "approvals.catalog.icon": "نماد",
   "approvals.catalog.merge": "ادغام دسته",
   "approvals.catalog.disable": "غیرفعال کردن",
   "approvals.catalog.enable": "فعال کردن",
-  "approvals.catalog.inUse": "در {count, number} الگو استفاده می‌شود. پیش از غیرفعال‌سازی آن‌ها را منتقل یا دسته را ادغام کنید.",
-  "approvals.catalog.mergeHint": "«{name}» و {count, number} الگوی آن را در دسته‌ای دیگر ادغام کنید. درخواست‌های بعدی و گزارش‌های ترکیبی از دسته مقصد استفاده می‌کنند. این عمل بازگشت‌پذیر نیست.",
+  "approvals.catalog.inUse":
+    "در {count, number} الگو استفاده می‌شود. پیش از غیرفعال‌سازی آن‌ها را منتقل یا دسته را ادغام کنید.",
+  "approvals.catalog.mergeHint":
+    "«{name}» و {count, number} الگوی آن را در دسته‌ای دیگر ادغام کنید. درخواست‌های بعدی و گزارش‌های ترکیبی از دسته مقصد استفاده می‌کنند. این عمل بازگشت‌پذیر نیست.",
   "approvals.catalog.target": "ادغام در",
   "approvals.catalog.choose": "انتخاب دسته",
   "approvals.catalog.confirmDisable": "«{name}» برای درخواست‌های جدید پنهان شود؟ در گزارش‌ها همچنان موجود خواهد بود.",
@@ -270,7 +290,8 @@ export default {
   "approvals.routing.up": "انتقال به بالا",
   "approvals.routing.down": "انتقال به پایین",
   "approvals.routing.test": "آزمایش این مسیر",
-  "approvals.routing.sample": "مقادیر نمونه را برای بررسی ترتیب وارد کنید. نام‌ها و استثناها هنگام شروع درخواست تعیین می‌شوند.",
+  "approvals.routing.sample":
+    "مقادیر نمونه را برای بررسی ترتیب وارد کنید. نام‌ها و استثناها هنگام شروع درخواست تعیین می‌شوند.",
   "approvals.routing.empty": "هیچ مرحله بررسی با این مقادیر مطابق نیست.",
   "approvals.routing.sequence": "مدیر و سپس رئیس بخش",
   "approvals.routing.method": "چه کسی این درخواست را بررسی می‌کند؟",
@@ -308,7 +329,8 @@ export default {
   "approvals.cover.source": "نمایش مرخصی تأییدشده",
   "approvals.progress.notes": "جزئیات مسیر",
   "approvals.cover.title": "واگذاری تأییدها در مرخصی",
-  "approvals.cover.hint": "پس از تأیید، نماینده درخواست‌های ورودی این تاریخ‌ها را رسیدگی می‌کند. مرخصی خودتان روند عادی تأیید را طی می‌کند.",
+  "approvals.cover.hint":
+    "پس از تأیید، نماینده درخواست‌های ورودی این تاریخ‌ها را رسیدگی می‌کند. مرخصی خودتان روند عادی تأیید را طی می‌کند.",
   "approvals.cover.limit": "محدود به الگوهای انتخابی",
   "approvals.cover.transfer": "شامل موارد در انتظار تأیید من",
   "approvals.cover.choose": "حداقل یک الگو انتخاب کنید.",
@@ -349,7 +371,8 @@ export default {
   "approvals.materials.hiddenFile": "فایل محدود یا در دسترس نیست",
   "approvals.materials.hiddenRequest": "تأیید محدود یا در دسترس نیست",
   "approvals.materials.access": "فایل‌ها و تأییدهای پیوندشده تنظیمات دسترسی کنونی را حفظ می‌کنند.",
-  "approvals.materials.driveAccess": "دسترسی فایل پیش از ارسال بررسی می‌شود. تأییدهای پیوندشده مجوزهایشان را حفظ می‌کنند.",
+  "approvals.materials.driveAccess":
+    "دسترسی فایل پیش از ارسال بررسی می‌شود. تأییدهای پیوندشده مجوزهایشان را حفظ می‌کنند.",
   "approvals.designer.chooseUser": "حداقل یک تأییدکننده انتخاب کنید.",
   "approvals.target.users": "افراد مشخص",
   "approvals.detail.openReference": "باز کردن تأیید ارجاع‌شده",
@@ -612,7 +635,8 @@ export default {
   "approvals.designer.condValue": "مقدار آستانه",
   "approvals.designer.specialCasesHeading": "موارد خاص و خط‌مشی SLA",
   "approvals.designer.reportingHeading": "جدول هوشمند گزارش‌های فقط‌خواندنی (اختیاری)",
-  "approvals.designer.reportingHelp": "سوابق تأیید در فضای اختصاصی با کنترل دقیق دسترسی به هر رکورد نگهداری می‌شوند. برای داشبوردها می‌توانید نسخه فقط‌خواندنی خلاصه را با جدول هوشمند Base متعلق به مدیر همگام کنید.",
+  "approvals.designer.reportingHelp":
+    "سوابق تأیید در فضای اختصاصی با کنترل دقیق دسترسی به هر رکورد نگهداری می‌شوند. برای داشبوردها می‌توانید نسخه فقط‌خواندنی خلاصه را با جدول هوشمند Base متعلق به مدیر همگام کنید.",
   "approvals.designer.reportingFileId": "شناسه فایل جدول هوشمند Base",
   "approvals.designer.reportingTableId": "شناسه جدول (اختیاری)",
   "approvals.designer.syncNow": "همگام‌سازی گزارش‌ها اکنون",
@@ -644,7 +668,8 @@ export default {
   "approvals.delegation.title": "واگذاری اختیار تأیید",
   "approvals.delegation.awayTab": "نماینده در زمان غیاب",
   "approvals.delegation.agentTab": "عامل شخصی (AX1)",
-  "approvals.delegation.awayHelp": "درخواست‌های دریافتی در نبودتان را به یک همکار ارجاع دهید. تصمیم‌های او به‌عنوان تصمیم از طرف شما ثبت می‌شوند.",
+  "approvals.delegation.awayHelp":
+    "درخواست‌های دریافتی در نبودتان را به یک همکار ارجاع دهید. تصمیم‌های او به‌عنوان تصمیم از طرف شما ثبت می‌شوند.",
   "approvals.delegation.delegatePerson": "نماینده",
   "approvals.delegation.delegatePlaceholder": "جستجوی همکار برای نمایندگی شما…",
   "approvals.delegation.startDate": "تاریخ شروع",
@@ -654,7 +679,8 @@ export default {
   "approvals.delegation.clear": "حذف نماینده",
   "approvals.delegation.saved": "نماینده در زمان غیاب ذخیره شد.",
   "approvals.delegation.cleared": "نماینده در زمان غیاب حذف شد.",
-  "approvals.delegation.agentHelp": "به‌طور پیش‌فرض عامل‌های هوش مصنوعی نمی‌توانند درخواست‌ها را تأیید یا رد کنند. فقط در صورتی که می‌خواهید Workspace Agent شخصی شما درباره درخواست‌های کم‌خطر مشخص تصمیم بگیرد، اینجا برای هر الگو صریحاً اختیار بدهید.",
+  "approvals.delegation.agentHelp":
+    "به‌طور پیش‌فرض عامل‌های هوش مصنوعی نمی‌توانند درخواست‌ها را تأیید یا رد کنند. فقط در صورتی که می‌خواهید Workspace Agent شخصی شما درباره درخواست‌های کم‌خطر مشخص تصمیم بگیرد، اینجا برای هر الگو صریحاً اختیار بدهید.",
   "approvals.delegation.allowApprove": "اجازه تأیید",
   "approvals.delegation.allowDecline": "اجازه رد",
   "approvals.delegation.maxAmount": "سقف مبلغ",
@@ -667,5 +693,6 @@ export default {
   "approvals.aiDisclosure.badge": "تولیدشده با هوش مصنوعی",
   "approvals.app.approvals.name": "تأییدها",
   "approvals.app.approvals.launcher": "مرکز تأیید",
-  "approvals.app.approvals.description": "درخواست‌های تأیید را بررسی و پیگیری کنید و الگوها، مسیرهای شرطی و زنجیره‌های تفویض اختیار (DoA) را تنظیم کنید."
+  "approvals.app.approvals.description":
+    "درخواست‌های تأیید را بررسی و پیگیری کنید و الگوها، مسیرهای شرطی و زنجیره‌های تفویض اختیار (DoA) را تنظیم کنید.",
 };

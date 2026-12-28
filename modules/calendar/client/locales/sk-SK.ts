@@ -2,7 +2,8 @@ export default {
   "calendar.tasks.addProject": "Pridať do projektu",
   "calendar.tasks.openProject": "Otvoriť projekt",
   "calendar.desk.free": "Voľno",
-  "calendar.desk.left": "{date}. {count, plural, =0 {Na dnes už nič nezostáva} one {Dnes ešte # udalosť} few {Dnes ešte # udalosti} many {Dnes ešte # udalosti} other {Dnes ešte # udalostí}}",
+  "calendar.desk.left":
+    "{date}. {count, plural, =0 {Na dnes už nič nezostáva} one {Dnes ešte # udalosť} few {Dnes ešte # udalosti} many {Dnes ešte # udalosti} other {Dnes ešte # udalostí}}",
   "calendar.desk.more": "Ďalšie: {count}",
   "calendar.desk.none": "Na najbližších sedem dní nie je nič naplánované",
   "calendar.desk.sample.call": "Hovor so zákazníkom",
@@ -14,14 +15,18 @@ export default {
   "calendar.desk.addOn": "Pridať udalosť: {day}",
   "calendar.desk.added": "{title}: pridané, {when}",
   "calendar.desk.change": "Zmeniť čas: {title}",
-  "calendar.desk.count": "{count, plural, =0 {Voľno} one {# udalosť} few {# udalosti} many {# udalosti} other {# udalostí}}",
-  "calendar.desk.day": "{date}: {count, plural, =0 {voľno} one {# udalosť} few {# udalosti} many {# udalosti} other {# udalostí}}",
+  "calendar.desk.count":
+    "{count, plural, =0 {Voľno} one {# udalosť} few {# udalosti} many {# udalosti} other {# udalostí}}",
+  "calendar.desk.day":
+    "{date}: {count, plural, =0 {voľno} one {# udalosť} few {# udalosti} many {# udalosti} other {# udalostí}}",
   "calendar.desk.declined": "Nezúčastníte sa: {title}",
   "calendar.desk.gap": "{span} voľna",
   "calendar.desk.go": "Zúčastním sa",
-  "calendar.desk.headline": "O {minutes, plural, one {# minútu} few {# minúty} many {# minúty} other {# minút}}: {title}",
+  "calendar.desk.headline":
+    "O {minutes, plural, one {# minútu} few {# minúty} many {# minúty} other {# minút}}: {title}",
   "calendar.desk.later": "O {minutes} minút neskôr",
-  "calendar.desk.leftToday": "{count, plural, one {Dnes ešte #} few {Dnes ešte #} many {Dnes ešte #} other {Dnes ešte #}}",
+  "calendar.desk.leftToday":
+    "{count, plural, one {Dnes ešte #} few {Dnes ešte #} many {Dnes ešte #} other {Dnes ešte #}}",
   "calendar.desk.monthAfter": "Nasledujúci mesiac",
   "calendar.desk.monthBefore": "Predchádzajúci mesiac",
   "calendar.desk.moved": "{title}: presunuté na {when}",
@@ -32,13 +37,17 @@ export default {
   "calendar.desk.removed": "{title}: odstránené",
   "calendar.desk.sample.planning": "Plánovanie",
   "calendar.desk.skip": "Nezúčastním sa",
-  "calendar.desk.span": "{hours, plural, =0 {} one {# hodina} few {# hodiny} many {# hodiny} other {# hodín}}{minutes, plural, =0 {} other { # min}}",
+  "calendar.desk.span":
+    "{hours, plural, =0 {} one {# hodina} few {# hodiny} many {# hodiny} other {# hodín}}{minutes, plural, =0 {} other { # min}}",
   "calendar.desk.underWay": "Práve prebieha, zostáva {left} min",
-  "calendar.widget.agenda.description": "Dnešný dátum a čo z dňa zostáva, ďalšia udalosť s časom do začiatku alebo najbližšie dni.",
+  "calendar.widget.agenda.description":
+    "Dnešný dátum a čo z dňa zostáva, ďalšia udalosť s časom do začiatku alebo najbližšie dni.",
   "calendar.widget.agenda.label": "Kalendár",
-  "calendar.widget.focus.description": "Koľko neprerušeného času dnes ešte zostáva a jedno stlačenie, ktorým si ho ponecháte.",
+  "calendar.widget.focus.description":
+    "Koľko neprerušeného času dnes ešte zostáva a jedno stlačenie, ktorým si ho ponecháte.",
   "calendar.widget.focus.label": "Čas na sústredenie",
-  "calendar.widget.tasks.description": "Úloha na teraz, na dnes a na ďalšie dni, s odškrtnutím, novým dátumom alebo lepším názvom priamo na mieste.",
+  "calendar.widget.tasks.description":
+    "Úloha na teraz, na dnes a na ďalšie dni, s odškrtnutím, novým dátumom alebo lepším názvom priamo na mieste.",
   "calendar.widget.tasks.label": "Úlohy",
   "calendar.addDescription": "Pridať popis",
   "calendar.addGuests": "Pridať hostí",
@@ -79,7 +88,8 @@ export default {
   "calendar.admin.resourceKind": "Typ",
   "calendar.admin.resourceName": "Názov",
   "calendar.admin.resourceNamePlaceholder": "Zasadacia miestnosť A",
-  "calendar.admin.resourcesSubtitle": "Nastavte budovy, zasadacie miestnosti a dostupné vybavenie na automatické rezervácie bez konfliktov.",
+  "calendar.admin.resourcesSubtitle":
+    "Nastavte budovy, zasadacie miestnosti a dostupné vybavenie na automatické rezervácie bez konfliktov.",
   "calendar.admin.resourcesTitle": "Zdroje kalendára",
   "calendar.admin.roomsAndEquipment": "Miestnosti a vybavenie",
   "calendar.agent.attendingLabel": "Zúčastní sa agent",
@@ -88,7 +98,8 @@ export default {
   "calendar.agent.hostDisabled": "Hostiteľ zakázal účasť agentov na tejto schôdzke.",
   "calendar.agent.saved": "Uložené. Váš agent sa zúčastní schôdzky a pošle vám súkromné poznámky.",
   "calendar.agent.saveUpdate": "Uložiť správu o pokroku",
-  "calendar.agent.updateHint": "Ak agent dostane slovo, prečíta iba túto správu. Nikdy nehlasuje ani neprijíma záväzky a pošle vám súkromné poznámky.",
+  "calendar.agent.updateHint":
+    "Ak agent dostane slovo, prečíta iba túto správu. Nikdy nehlasuje ani neprijíma záväzky a pošle vám súkromné poznámky.",
   "calendar.agent.updateLabel": "Pripravená správa o pokroku (nepovinné)",
   "calendar.agent.updatePlaceholder": "Napíšte krátku správu o pokroku, ktorú agent prečíta, ak dostane slovo…",
   "calendar.ai.findSlots": "Nájsť najlepšie časy",
@@ -110,7 +121,8 @@ export default {
   "calendar.app.tasks.name": "Úlohy",
   "calendar.applied.earlier": "Pri posune hodín späť sa čas začiatku vyskytne dvakrát. Použije sa prvý výskyt.",
   "calendar.applied.later": "Pri posune hodín späť sa čas začiatku vyskytne dvakrát. Použije sa druhý výskyt.",
-  "calendar.applied.shiftForward": "Začiatok pripadá na hodinu, ktorá sa pri posune hodín dopredu preskočí. Udalosť sa začne po zmene času.",
+  "calendar.applied.shiftForward":
+    "Začiatok pripadá na hodinu, ktorá sa pri posune hodín dopredu preskočí. Udalosť sa začne po zmene času.",
   "calendar.attachFile": "Pridať prílohu z Disku",
   "calendar.attachments": "Prílohy",
   "calendar.backToCalendar": "Späť do kalendára",
@@ -120,7 +132,8 @@ export default {
   "calendar.booking.cancelAppointment": "Zrušiť termín",
   "calendar.booking.cancelled": "Termín zrušený",
   "calendar.booking.cancelQuestion": "Zrušiť rezervovaný termín?",
-  "calendar.booking.cannotSchedule": "Tu nemožno naplánovať schôdzku. Skontrolujte povolenie na úpravu kalendára a dostupnosť služby schôdzok.",
+  "calendar.booking.cannotSchedule":
+    "Tu nemožno naplánovať schôdzku. Skontrolujte povolenie na úpravu kalendára a dostupnosť služby schôdzok.",
   "calendar.booking.change": "Potrebujete niečo zmeniť?",
   "calendar.booking.confirmCancel": "Potvrdiť zrušenie",
   "calendar.booking.confirmed": "Rezervácia potvrdená",
@@ -141,9 +154,12 @@ export default {
   "calendar.booking.noDate": "{date}, žiadne voľné termíny",
   "calendar.booking.page": "Rezervovať termín",
   "calendar.booking.powered": "Používa Kalendár Open Workspace",
-  "calendar.booking.projectArchived": "Tento projekt je archivovaný. Ak chcete naplánovať schôdzku, vyberte aktívny projekt.",
-  "calendar.booking.projectCancelled": "Tento projekt bol zrušený. Ak chcete naplánovať schôdzku, vyberte aktívny projekt.",
-  "calendar.booking.projectReadOnly": "Na naplánovanie schôdzky v kalendári tohto projektu potrebujete povolenie na jeho úpravu.",
+  "calendar.booking.projectArchived":
+    "Tento projekt je archivovaný. Ak chcete naplánovať schôdzku, vyberte aktívny projekt.",
+  "calendar.booking.projectCancelled":
+    "Tento projekt bol zrušený. Ak chcete naplánovať schôdzku, vyberte aktívny projekt.",
+  "calendar.booking.projectReadOnly":
+    "Na naplánovanie schôdzky v kalendári tohto projektu potrebujete povolenie na jeho úpravu.",
   "calendar.booking.rangeEmpty": "V týchto dňoch nie sú voľné termíny",
   "calendar.booking.rateLimited": "Príliš veľa žiadostí o rezerváciu. Chvíľu počkajte a skúste to znova.",
   "calendar.booking.rebook": "Rezervovať ďalší termín",
@@ -157,7 +173,8 @@ export default {
   "calendar.booking.unavailable": "Tento rezervačný odkaz nie je k dispozícii.",
   "calendar.booking.verification": "Overenie: {prompt}",
   "calendar.booking.verificationLoading": "Načítava sa overovacia otázka…",
-  "calendar.booking.verifiedOnly": "Tento termín tu môže otvoriť iba príjemca s overenou e-mailovou adresou. Môžete použiť aj súkromný odkaz pre hostí v potvrdzovacom e-maile.",
+  "calendar.booking.verifiedOnly":
+    "Tento termín tu môže otvoriť iba príjemca s overenou e-mailovou adresou. Môžete použiť aj súkromný odkaz pre hostí v potvrdzovacom e-maile.",
   "calendar.booking.videoHint": "Open Meet · Pokyny na pripojenie dostanete e-mailom",
   "calendar.booking.yearEmpty": "V najbližších dvanástich mesiacoch nie sú voľné termíny",
   "calendar.busy": "Obsadené",
@@ -181,7 +198,8 @@ export default {
   "calendar.coex.admin.abilitiesHeading": "Funkcie poskytovateľa",
   "calendar.coex.admin.addProvider": "Pridať poskytovateľa",
   "calendar.coex.admin.addProviderHeading": "Pridať poskytovateľa kalendárov",
-  "calendar.coex.admin.allowOrgWrite": "Povoliť členom zapnúť spätný zápis udalostí pracovného priestoru u tohto poskytovateľa",
+  "calendar.coex.admin.allowOrgWrite":
+    "Povoliť členom zapnúť spätný zápis udalostí pracovného priestoru u tohto poskytovateľa",
   "calendar.coex.admin.allowOrgWriteShort": "Povoliť spätný zápis",
   "calendar.coex.admin.builtIn": "Vstavané",
   "calendar.coex.admin.caldavUrlPlaceholder": "https://caldav.example.com/calendars/user/",
@@ -199,16 +217,19 @@ export default {
   "calendar.coex.admin.enabled": "Povolené",
   "calendar.coex.admin.endpointOptionalPlaceholder": "Vlastná základná URL rozhrania API (voliteľné)",
   "calendar.coex.admin.endpointUrl": "URL koncového bodu",
-  "calendar.coex.admin.privacyBoundary": "Do vyrovnávacej pamäte sa ukladajú iba obsadené časy nevyhnutné na načasovanie upozornení a plánovanie. Názvy externých udalostí, prepisy ani história četov sa nikdy nezískavajú.",
+  "calendar.coex.admin.privacyBoundary":
+    "Do vyrovnávacej pamäte sa ukladajú iba obsadené časy nevyhnutné na načasovanie upozornení a plánovanie. Názvy externých udalostí, prepisy ani história četov sa nikdy nezískavajú.",
   "calendar.coex.admin.providerKind": "Poskytovateľ",
   "calendar.coex.admin.secretSealed": "Tajný kľúč je zašifrovaný",
-  "calendar.coex.admin.subtitle": "Pripojte Google Calendar, Microsoft 365 alebo CalDAV na úpravu načasovania upozornení, obojsmerné zisťovanie dostupnosti a voliteľný spätný zápis udalostí.",
+  "calendar.coex.admin.subtitle":
+    "Pripojte Google Calendar, Microsoft 365 alebo CalDAV na úpravu načasovania upozornení, obojsmerné zisťovanie dostupnosti a voliteľný spätný zápis udalostí.",
   "calendar.coex.admin.title": "Poskytovatelia kalendárov",
   "calendar.coex.admin.toggleEnabledFor": "Zapnúť {name}",
   "calendar.coex.admin.toggleOrgWriteFor": "Povoliť spätný zápis pre {name}",
   "calendar.coex.admin.updated": "Poskytovateľ kalendárov bol aktualizovaný",
   "calendar.coex.alsoWriteExternal": "Vytvoriť kópiu v {label} (neskoršie zmeny zostanú v Open Calendar)",
-  "calendar.coex.awaitingSync": "Účet bol uložený. Tlačidlom obnovenia vedľa účtu zopakujte prvú synchronizáciu dostupnosti.",
+  "calendar.coex.awaitingSync":
+    "Účet bol uložený. Tlačidlom obnovenia vedľa účtu zopakujte prvú synchronizáciu dostupnosti.",
   "calendar.coex.busySpanSummary": "Aktívne obsadené časy vo vyrovnávacej pamäti: {count, number}",
   "calendar.coex.chooseCalendar": "Vybrať kalendár",
   "calendar.coex.chooseTime": "Vybrať čas tohto výskytu",
@@ -226,23 +247,30 @@ export default {
   "calendar.coex.meetingsRefreshed": "Stretnutia a dostupnosť boli obnovené",
   "calendar.coex.newAccessToken": "Nový prístupový token Google",
   "calendar.coex.noAccounts": "Zatiaľ nie sú pripojené žiadne externé kalendáre.",
-  "calendar.coex.noOrgProviders": "Vo vašej organizácii nie sú zapnutí poskytovatelia externých kalendárov. Správca môže pripojiť Google Calendar, Microsoft 365 alebo CalDAV v časti Správa › Aplikácie › Kalendár.",
+  "calendar.coex.noOrgProviders":
+    "Vo vašej organizácii nie sú zapnutí poskytovatelia externých kalendárov. Správca môže pripojiť Google Calendar, Microsoft 365 alebo CalDAV v časti Správa › Aplikácie › Kalendár.",
   "calendar.coex.notSupported": "Nepodporované",
   "calendar.coex.oauth.active": "Automatické obnovenie je zapnuté",
   "calendar.coex.oauth.changed": "Skontrolujte nastavenia pripojenia a vyberte pôvodný účet Google.",
   "calendar.coex.oauth.connect": "Pripojiť ku Google",
   "calendar.coex.oauth.connected": "Služba Google Calendar bola pripojená",
   "calendar.coex.oauth.denied": "Prihlásenie do služby Google bolo zrušené. Nastavenia kalendára sa nezmenili.",
-  "calendar.coex.oauth.failed": "Nepodarilo sa pripojiť. Prihláste sa znova a udeľte požadované povolenia pre kalendár.",
-  "calendar.coex.oauth.hint": "Prihláste sa a synchronizujte dostupnosť. Po pripojení môžete samostatne zapnúť obojsmernú synchronizáciu stretnutí.",
+  "calendar.coex.oauth.failed":
+    "Nepodarilo sa pripojiť. Prihláste sa znova a udeľte požadované povolenia pre kalendár.",
+  "calendar.coex.oauth.hint":
+    "Prihláste sa a synchronizujte dostupnosť. Po pripojení môžete samostatne zapnúť obojsmernú synchronizáciu stretnutí.",
   "calendar.coex.oauth.reconnect": "Znova pripojiť ku Google",
   "calendar.coex.oauth.redirect": "Povolený URI presmerovania pre Google Cloud",
   "calendar.coex.oauth.renewed": "Automaticky obnovené: {time}",
-  "calendar.coex.orgWriteOffHint": "Spätný zápis je v organizácii vypnutý. Kým ho správca nezapne, udalosti zostanú v Open Workspace.",
+  "calendar.coex.orgWriteOffHint":
+    "Spätný zápis je v organizácii vypnutý. Kým ho správca nezapne, udalosti zostanú v Open Workspace.",
   "calendar.coex.password": "Heslo aplikácie",
-  "calendar.coex.pendingMeetings": "{count, plural, one {# stretnutie stále čaká} few {# stretnutia stále čakajú} other {# stretnutí stále čaká}}. Podrobnosti nájdete v upozorneniach.",
-  "calendar.coex.privacyNote": "Predvolene sa ukladajú iba obsadené časy. Ak chcete ukladať podrobnosti udalostí do súkromného kalendára pracovného priestoru, samostatne zapnite obojsmernú synchronizáciu stretnutí.",
-  "calendar.coex.privateMeetings": "Obojsmerne synchronizovať podrobnosti stretnutí, hostí a odpovede so súkromným kalendárom pracovného priestoru",
+  "calendar.coex.pendingMeetings":
+    "{count, plural, one {# stretnutie stále čaká} few {# stretnutia stále čakajú} other {# stretnutí stále čaká}}. Podrobnosti nájdete v upozorneniach.",
+  "calendar.coex.privacyNote":
+    "Predvolene sa ukladajú iba obsadené časy. Ak chcete ukladať podrobnosti udalostí do súkromného kalendára pracovného priestoru, samostatne zapnite obojsmernú synchronizáciu stretnutí.",
+  "calendar.coex.privateMeetings":
+    "Obojsmerne synchronizovať podrobnosti stretnutí, hostí a odpovede so súkromným kalendárom pracovného priestoru",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
   "calendar.coex.provider.microsoft": "Microsoft 365",
@@ -251,7 +279,8 @@ export default {
   "calendar.coex.reconnectButton": "Znova pripojiť kalendár",
   "calendar.coex.refreshCalendar": "Obnoviť stretnutia a dostupnosť",
   "calendar.coex.reviewTimes": "Časy sa zmenili. Pred výberom skontrolujte aktuálne časy.",
-  "calendar.coex.savedLocally": "Udalosť bola uložená v Open Calendar. Kópiu v externom kalendári sa nepodarilo vytvoriť.",
+  "calendar.coex.savedLocally":
+    "Udalosť bola uložená v Open Calendar. Kópiu v externom kalendári sa nepodarilo vytvoriť.",
   "calendar.coex.status.connected": "Pripojené",
   "calendar.coex.status.disabled": "Zakázané",
   "calendar.coex.status.reconnect_required": "Vyžaduje sa opätovné pripojenie",
@@ -313,7 +342,8 @@ export default {
   "calendar.find.more": "Zobraziť ďalšie udalosti",
   "calendar.find.options": "Možnosti vyhľadávania",
   "calendar.find.range": "Vyberte obdobie najviac jedenástich rokov. Dátum ukončenia nesmie byť pred dátumom začiatku.",
-  "calendar.find.results": "{count, plural, one {Našla sa # udalosť} few {Našli sa # udalosti} other {Našlo sa # udalostí}}",
+  "calendar.find.results":
+    "{count, plural, one {Našla sa # udalosť} few {Našli sa # udalosti} other {Našlo sa # udalostí}}",
   "calendar.find.switch": "Kalendár a úlohy",
   "calendar.find.to": "Do",
   "calendar.find.where": "Miesto",
@@ -322,7 +352,8 @@ export default {
   "calendar.findTime": "Nájsť čas",
   "calendar.focusDesk.declines": "Ostatní vidia, že máte obsadené",
   "calendar.focusDesk.hours": "{hours, plural, one {hodina} few {hodiny} many {hodiny} other {hodín}} bez schôdzky",
-  "calendar.focusDesk.instead": "{day}: ešte {hours, plural, one {# hodina} few {# hodiny} many {# hodiny} other {# hodín}} bez schôdzky",
+  "calendar.focusDesk.instead":
+    "{day}: ešte {hours, plural, one {# hodina} few {# hodiny} many {# hodiny} other {# hodín}} bez schôdzky",
   "calendar.focusDesk.keep": "Vyhradiť",
   "calendar.focusDesk.keepDay": "Vyhradiť {day}, {range}",
   "calendar.focusDesk.keepOn": "{day}: vyhradiť {range} pre seba",
@@ -351,7 +382,8 @@ export default {
   "calendar.insights.focusTime": "Čas na sústredenie",
   "calendar.insights.groupMeetings": "Skupinové stretnutia",
   "calendar.insights.loading": "Prebieha analýza času…",
-  "calendar.insights.meetingCount": "{count, plural, one {# stretnutie} few {# stretnutia} many {# stretnutia} other {# stretnutí}}",
+  "calendar.insights.meetingCount":
+    "{count, plural, one {# stretnutie} few {# stretnutia} many {# stretnutia} other {# stretnutí}}",
   "calendar.insights.noCollaborators": "V tomto období nie sú žiadni spolupracovníci.",
   "calendar.insights.noMeetings": "Žiadne stretnutia",
   "calendar.insights.oneOnOne": "Individuálne stretnutia",
@@ -368,7 +400,8 @@ export default {
   "calendar.insights.weeklyTarget": "Týždenný cieľ času na stretnutiach (hodiny)",
   "calendar.invalidAddress": "Vyberte osobu alebo zadajte platnú e-mailovú adresu.",
   "calendar.invited": "Máte pozvánku",
-  "calendar.lanes.conflicts": "{count, plural, one {# konflikt} few {# konflikty} many {# konfliktu} other {# konfliktov}}",
+  "calendar.lanes.conflicts":
+    "{count, plural, one {# konflikt} few {# konflikty} many {# konfliktu} other {# konfliktov}}",
   "calendar.lanes.days": " (+{count} d)",
   "calendar.lanes.end": "Koniec",
   "calendar.lanes.free": "Voľní: {count}",
@@ -377,7 +410,8 @@ export default {
   "calendar.lanes.locate": "Zobraziť ďalšiu osobu s konfliktom",
   "calendar.lanes.me": "Ja · ",
   "calendar.lanes.more": "Ďalší účastníci",
-  "calendar.lanes.move": "Čas vyberte potiahnutím. Posúvajte ho šípkami nahor a nadol. Ak chcete zmeniť koniec, podržte Shift.",
+  "calendar.lanes.move":
+    "Čas vyberte potiahnutím. Posúvajte ho šípkami nahor a nadol. Ak chcete zmeniť koniec, podržte Shift.",
   "calendar.lanes.prior": "Predchádzajúci účastníci",
   "calendar.lanes.reset": "Použiť {count} min",
   "calendar.lanes.retry": "Znova overiť dostupnosť",
@@ -397,7 +431,8 @@ export default {
   "calendar.mail.category.hotel": "Hotel",
   "calendar.mail.category.invite": "Pozvánka",
   "calendar.mail.category.reservation": "Rezervácia",
-  "calendar.mail.description": "Automaticky pridávať lety, pobyty v hoteloch, rezervácie a pozvánky z e-mailov, ktoré môžete čítať.",
+  "calendar.mail.description":
+    "Automaticky pridávať lety, pobyty v hoteloch, rezervácie a pozvánky z e-mailov, ktoré môžete čítať.",
   "calendar.mail.enableToggle": "Automaticky pridávať udalosti z Pošty",
   "calendar.mail.importedTotal": "Počet doteraz importovaných udalostí z Pošty: {count, number}",
   "calendar.mail.locked": "Uzamknuté správcom vašej organizácie.",
@@ -479,9 +514,11 @@ export default {
   "calendar.project.reopened": "Znova otvoril používateľ {name}",
   "calendar.project.send": "Uložiť a pozvať ({count})",
   "calendar.project.unpin": "Vrátiť na časovú os udalostí",
-  "calendar.range.duration": "{hours, plural, one {# hodina} few {# hodiny} other {# hodín}} {minutes, plural, one {# minúta} few {# minúty} other {# minút}}",
+  "calendar.range.duration":
+    "{hours, plural, one {# hodina} few {# hodiny} other {# hodín}} {minutes, plural, one {# minúta} few {# minúty} other {# minút}}",
   "calendar.reminder.custom": "Vlastný čas",
-  "calendar.reminder.lead": "{minutes, select, 0 {Na začiatku} 60 {1 hodinu vopred} 1440 {1 deň vopred} 10080 {1 týždeň vopred} other {{minutes, plural, one {# minútu vopred} few {# minúty vopred} other {# minút vopred}}}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {Na začiatku} 60 {1 hodinu vopred} 1440 {1 deň vopred} 10080 {1 týždeň vopred} other {{minutes, plural, one {# minútu vopred} few {# minúty vopred} other {# minút vopred}}}}",
   "calendar.reminder.minutes": "Minúty pred každým výskytom",
   "calendar.reminder.off": "Bez pripomienky",
   "calendar.reminder.save": "Uložiť moju pripomienku",
@@ -498,7 +535,8 @@ export default {
   "calendar.repeat.yearly": "Každý rok",
   "calendar.repeatInterval": "Interval opakovania",
   "calendar.repeats": "Opakuje sa",
-  "calendar.repeatUnit": "{count, plural, one {{unit, select, DAILY {deň} WEEKLY {týždeň} MONTHLY {mesiac} YEARLY {rok} HOURLY {hodina} other {minúta}}} few {{unit, select, DAILY {dni} WEEKLY {týždne} MONTHLY {mesiace} YEARLY {roky} HOURLY {hodiny} other {minúty}}} other {{unit, select, DAILY {dní} WEEKLY {týždňov} MONTHLY {mesiacov} YEARLY {rokov} HOURLY {hodín} other {minút}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, one {{unit, select, DAILY {deň} WEEKLY {týždeň} MONTHLY {mesiac} YEARLY {rok} HOURLY {hodina} other {minúta}}} few {{unit, select, DAILY {dni} WEEKLY {týždne} MONTHLY {mesiace} YEARLY {roky} HOURLY {hodiny} other {minúty}}} other {{unit, select, DAILY {dní} WEEKLY {týždňov} MONTHLY {mesiacov} YEARLY {rokov} HOURLY {hodín} other {minút}}}}",
   "calendar.resource.addPrompt": "Pridať miestnosť alebo vybavenie",
   "calendar.resource.busyTag": "Obsadené",
   "calendar.resource.capacity": "Počet miest: {count}",
@@ -553,7 +591,8 @@ export default {
   "calendar.schedule.days": "{count, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}",
   "calendar.schedule.dayUnit": "dni",
   "calendar.schedule.description": "Popis",
-  "calendar.schedule.descriptionHint": "Pridajte poznámku s opisom svojej služby. Zobrazí sa na rezervačnej stránke a v potvrdzovacích e-mailoch.",
+  "calendar.schedule.descriptionHint":
+    "Pridajte poznámku s opisom svojej služby. Zobrazí sa na rezervačnej stránke a v potvrdzovacích e-mailoch.",
   "calendar.schedule.discard": "Zahodiť",
   "calendar.schedule.discardQuestion": "Zahodiť neuložené zmeny?",
   "calendar.schedule.draft": "Koncept",
@@ -585,7 +624,8 @@ export default {
   "calendar.schedule.link": "Vložiť odkaz",
   "calendar.schedule.linkText": "Text na zobrazenie",
   "calendar.schedule.loading": "Načítavajú sa rezervačné stránky…",
-  "calendar.schedule.longDescription": "Skráťte popis alebo zjednodušte formátovanie. Limit je 8 000 znakov vrátane adries odkazov.",
+  "calendar.schedule.longDescription":
+    "Skráťte popis alebo zjednodušte formátovanie. Limit je 8 000 znakov vrátane adries odkazov.",
   "calendar.schedule.mail": "Potvrdzovací e-mail",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "Vyberte spôsob stretnutia.",
@@ -601,12 +641,14 @@ export default {
   "calendar.schedule.pages": "Rezervačné stránky",
   "calendar.schedule.phone": "Telefónne číslo",
   "calendar.schedule.preview": "Týždenná ukážka",
-  "calendar.schedule.previewHint": "Týždenné hodiny a obsadené časy. Limity rezervácií sa uplatňujú na verejnej stránke.",
+  "calendar.schedule.previewHint":
+    "Týždenné hodiny a obsadené časy. Limity rezervácií sa uplatňujú na verejnej stránke.",
   "calendar.schedule.publish": "Zverejniť rezervačnú stránku",
   "calendar.schedule.published": "Zverejnené",
   "calendar.schedule.question": "Otázka",
   "calendar.schedule.range": "Obdobie rezervácie",
-  "calendar.schedule.rangeHint": "Najskôr {days, plural, one {# deň} few {# dni} other {# dní}} a najneskôr {notice} vopred",
+  "calendar.schedule.rangeHint":
+    "Najskôr {days, plural, one {# deň} few {# dni} other {# dní}} a najneskôr {notice} vopred",
   "calendar.schedule.refresh": "Znova načítať rezervačné stránky",
   "calendar.schedule.reminderHint": "Osoba, ktorá si rezervovala termín, dostane pred stretnutím pripomienku e-mailom.",
   "calendar.schedule.reminderTime": "Pripomienka {count}",
@@ -629,7 +671,8 @@ export default {
   "calendar.schedule.weeks": "{count, plural, one {# týždeň} few {# týždne} other {# týždňov}}",
   "calendar.schedule.weekUnit": "týždne",
   "calendar.schedule.withdraw": "Zrušiť zverejnenie stránky",
-  "calendar.schedule.withdrawNote": "Zrušením zverejnenia sa verejný odkaz deaktivuje. Existujúce rezervácie zostanú zachované.",
+  "calendar.schedule.withdrawNote":
+    "Zrušením zverejnenia sa verejný odkaz deaktivuje. Existujúce rezervácie zostanú zachované.",
   "calendar.scheduleEmpty": "V tomto období nie sú naplánované žiadne udalosti.",
   "calendar.scope.all": "Všetky udalosti",
   "calendar.scope.following": "Táto a nasledujúce udalosti",
@@ -746,9 +789,11 @@ export default {
   "calendar.tasks.off": "Úlohy nie sú dostupné na tomto serveri alebo vo vašej organizácii.",
   "calendar.tasks.openDetails": "Podrobnosti a plán",
   "calendar.tasks.openNamedSource": "Otvoriť zdroj ({name})",
-  "calendar.tasks.openStepsQuestion": "{count, plural, one {Táto úloha má # otvorenú podúlohu. Dokončiť aj ju?} few {Táto úloha má # otvorené podúlohy. Dokončiť aj tie?} other {Táto úloha má # otvorených podúloh. Dokončiť aj tie?}}",
+  "calendar.tasks.openStepsQuestion":
+    "{count, plural, one {Táto úloha má # otvorenú podúlohu. Dokončiť aj ju?} few {Táto úloha má # otvorené podúlohy. Dokončiť aj tie?} other {Táto úloha má # otvorených podúloh. Dokončiť aj tie?}}",
   "calendar.tasks.overdueOn": "Po termíne, pôvodný termín: {when}",
-  "calendar.tasks.pendingCount": "{count, plural, one {# úloha na potvrdenie} few {# úlohy na potvrdenie} other {# úloh na potvrdenie}}",
+  "calendar.tasks.pendingCount":
+    "{count, plural, one {# úloha na potvrdenie} few {# úlohy na potvrdenie} other {# úloh na potvrdenie}}",
   "calendar.tasks.planned": "Plán",
   "calendar.tasks.plannedAt": "Naplánované: {when}",
   "calendar.tasks.plannedDate": "Dátum začiatku úlohy",
@@ -764,7 +809,8 @@ export default {
   "calendar.tasks.rule.organizedMeeting": "Potvrdiť kroky s termínom zo schôdzok, ktoré som organizoval",
   "calendar.tasks.rule.weeklyPlan": "Naplánovať úlohy s termínom tento týždeň do môjho pracovného času",
   "calendar.tasks.ruleAccept": "Prijať návrh",
-  "calendar.tasks.ruleBy.organizedMeeting": "Agent {agent} potvrdil tento krok s termínom podľa pravidla organizátora schôdzky.",
+  "calendar.tasks.ruleBy.organizedMeeting":
+    "Agent {agent} potvrdil tento krok s termínom podľa pravidla organizátora schôdzky.",
   "calendar.tasks.ruleBy.weeklyPlan": "Agent {agent} naplánoval tento blok počas vášho pracovného času.",
   "calendar.tasks.ruleConfirm": "Potvrdiť tento krok s termínom zo schôdzky, ktorú ste organizovali",
   "calendar.tasks.ruleFailed": "Návrh sa nepodarilo načítať.",
@@ -847,7 +893,8 @@ export default {
   "calendar.todoDesk.lane.later": "Neskôr",
   "calendar.todoDesk.lane.today": "Dnes",
   "calendar.todoDesk.lane.week": "Nasledujúcich 7 dní",
-  "calendar.todoDesk.left": "{count, plural, =0 {Nič ďalšie na splnenie} one {Zostáva # úloha} few {Zostávajú # úlohy} many {Zostáva # úlohy} other {Zostáva # úloh}}",
+  "calendar.todoDesk.left":
+    "{count, plural, =0 {Nič ďalšie na splnenie} one {Zostáva # úloha} few {Zostávajú # úlohy} many {Zostáva # úlohy} other {Zostáva # úloh}}",
   "calendar.todoDesk.moved": "{title}: presunuté na {when}",
   "calendar.todoDesk.nextMonday": "Budúci pondelok",
   "calendar.todoDesk.noDate": "Bez dátumu",
@@ -866,10 +913,12 @@ export default {
   "calendar.todoDesk.sample.roster": "Aktualizovať rozpis pohotovosti",
   "calendar.todoDesk.sample.scope": "Určiť rozsah vydania",
   "calendar.todoDesk.title": "Názov",
-  "calendar.todoDesk.today": "{count, plural, one {Dnes má termín # úloha} few {Dnes majú termín # úlohy} many {Dnes má termín # úlohy} other {Dnes má termín # úloh}}",
+  "calendar.todoDesk.today":
+    "{count, plural, one {Dnes má termín # úloha} few {Dnes majú termín # úlohy} many {Dnes má termín # úlohy} other {Dnes má termín # úloh}}",
   "calendar.todoDesk.tomorrow": "Urobiť zajtra",
   "calendar.todoDesk.undated": "{title}: už nemá dátum",
-  "calendar.todoDesk.unit": "{count, plural, one {úloha zostáva} few {úlohy zostávajú} many {úlohy zostáva} other {úloh zostáva}}",
+  "calendar.todoDesk.unit":
+    "{count, plural, one {úloha zostáva} few {úlohy zostávajú} many {úlohy zostáva} other {úloh zostáva}}",
   "calendar.todoDesk.was": "Termín bol {when}",
   "calendar.todoDesk.word": "Úlohy",
   "calendar.undo": "Späť",
@@ -909,5 +958,5 @@ export default {
   "calendar.workloc.thisDay": "Iba tento deň",
   "calendar.workloc.title": "Miesto práce",
   "calendar.workloc.weekdays": "Opakovať v dňoch",
-  "calendar.workloc.weeklyRepeat": "Týždenný plán"
+  "calendar.workloc.weeklyRepeat": "Týždenný plán",
 };

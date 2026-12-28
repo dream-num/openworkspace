@@ -135,11 +135,7 @@ export interface ResolvedCardDeleted extends ResolvedCardBase {
   state: "deleted";
 }
 
-export type ResolvedCard =
-  | ResolvedCardOk
-  | ResolvedCardRestricted
-  | ResolvedCardTrashed
-  | ResolvedCardDeleted;
+export type ResolvedCard = ResolvedCardOk | ResolvedCardRestricted | ResolvedCardTrashed | ResolvedCardDeleted;
 
 /** Strips any unintended fields from a non-ok card so a restricted or deleted reader learns nothing private. */
 export function sanitizeResolvedCard(card: ResolvedCard): ResolvedCard {
@@ -182,7 +178,9 @@ function compilePattern(declaration: ResourceLinkDeclaration, pattern: string): 
   const segments = rawPath
     .split("/")
     .filter(Boolean)
-    .map((segment) => (segment.startsWith(":") && segment.length > 1 ? { param: segment.slice(1) } : { literal: segment }));
+    .map((segment) =>
+      segment.startsWith(":") && segment.length > 1 ? { param: segment.slice(1) } : { literal: segment },
+    );
 
   const query: { key: string; param: string }[] = [];
   if (rawQuery) {
@@ -272,7 +270,10 @@ function matchCompiled(compiled: CompiledPattern, parsed: URL): Record<string, s
   return captured;
 }
 
-function pickResourceId(compiled: CompiledPattern, captured: Record<string, string>): { idParam: string; id: string } | undefined {
+function pickResourceId(
+  compiled: CompiledPattern,
+  captured: Record<string, string>,
+): { idParam: string; id: string } | undefined {
   const explicit = compiled.declaration.idParam;
   if (explicit && captured[explicit]) return { idParam: explicit, id: captured[explicit]! };
   // Prefer the last path parameter if it matches a known id parameter name, else check known id names, else last path param.
@@ -419,7 +420,10 @@ export const resourceLinkDeclarationSchema: JsonSchema = {
     module: { type: "string", minLength: 1, maxLength: 64 },
     patterns: { type: "array", minItems: 1, items: { type: "string", minLength: 1, maxLength: 512 } },
     types: { type: "array", minItems: 1, items: { type: "string", pattern: "^[a-z][a-z0-9]*\\.[a-z][a-zA-Z0-9]*$" } },
-    patternTypes: { type: "object", additionalProperties: { type: "string", pattern: "^[a-z][a-z0-9]*\\.[a-z][a-zA-Z0-9]*$" } },
+    patternTypes: {
+      type: "object",
+      additionalProperties: { type: "string", pattern: "^[a-z][a-z0-9]*\\.[a-z][a-zA-Z0-9]*$" },
+    },
     idParam: { type: "string", minLength: 1, maxLength: 64 },
   },
 };

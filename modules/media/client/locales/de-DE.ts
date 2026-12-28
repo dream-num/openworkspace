@@ -10,28 +10,36 @@ export default {
   "images.change.background.working": "Hintergrund wird entfernt…",
   "images.change.cancel": "Abbrechen",
   "images.change.cancelling": "Wird abgebrochen…",
-  "images.change.conflict": "Das Bild wurde während der Verarbeitung anderweitig gespeichert. Es wurde nichts geändert. Versuchen Sie es erneut.",
+  "images.change.conflict":
+    "Das Bild wurde während der Verarbeitung anderweitig gespeichert. Es wurde nichts geändert. Versuchen Sie es erneut.",
   "images.change.dismiss": "Schließen",
   "images.change.failed": "Das Bild konnte nicht geändert werden. Versuchen Sie es erneut.",
   "images.change.prompt": "Beschreiben Sie die gewünschte Änderung am Bild",
   "images.change.prompt.area": "Beschreiben Sie die Änderung am ausgewählten Bereich",
   "images.change.prompt.working": "Bild wird bearbeitet…",
   "images.change.send": "Bild bearbeiten",
-  "images.change.sent": "Das Bildmodell Ihrer Organisation erhält nur das sichtbare Bild ohne die abgeschnittenen Bereiche.",
+  "images.change.sent":
+    "Das Bildmodell Ihrer Organisation erhält nur das sichtbare Bild ohne die abgeschnittenen Bereiche.",
   "images.change.text": "Text",
   "images.change.text.working": "Text wird geändert…",
   "images.change.title": "Bild mit KI bearbeiten",
   "images.change.unread": "Das Bild konnte nicht gelesen werden. Versuchen Sie es erneut.",
-  "images.change.unusable": "Die Antwort des Modells war unbrauchbar. Es wurde nichts geändert. Versuchen Sie es erneut.",
-  "images.import.animated": "Animierte Bilder können hier nicht bearbeitet werden, da nur das erste Einzelbild erhalten bliebe.",
+  "images.change.unusable":
+    "Die Antwort des Modells war unbrauchbar. Es wurde nichts geändert. Versuchen Sie es erneut.",
+  "images.import.animated":
+    "Animierte Bilder können hier nicht bearbeitet werden, da nur das erste Einzelbild erhalten bliebe.",
   "images.import.bytes": "Ohne Arbeitsbereichsserver lassen sich Bilder bis 24 MB bearbeiten.",
   "images.import.decode": "Dieses Bild konnte nicht gelesen werden.",
-  "images.import.heic": "Der Arbeitsbereich kann keine HEIC-Bilder lesen. Ein Administrator kann die Unterstützung hinzufügen. Alternativ können Sie das Bild als JPEG oder PNG speichern und hochladen.",
+  "images.import.heic":
+    "Der Arbeitsbereich kann keine HEIC-Bilder lesen. Ein Administrator kann die Unterstützung hinzufügen. Alternativ können Sie das Bild als JPEG oder PNG speichern und hochladen.",
   "images.import.large": "Dieses Bild ist zu groß, um es hier zu bearbeiten.",
-  "images.import.pages": "Mehrseitige TIFF-Dateien können hier nicht bearbeitet werden, da nur die erste Seite erhalten bliebe.",
-  "images.import.renderer": "Zum Bearbeiten von TIFF-Dateien ist der Bilddienst erforderlich. In diesem Arbeitsbereich ist er nicht aktiv. Ein Administrator kann ihn einrichten.",
+  "images.import.pages":
+    "Mehrseitige TIFF-Dateien können hier nicht bearbeitet werden, da nur die erste Seite erhalten bliebe.",
+  "images.import.renderer":
+    "Zum Bearbeiten von TIFF-Dateien ist der Bilddienst erforderlich. In diesem Arbeitsbereich ist er nicht aktiv. Ein Administrator kann ihn einrichten.",
   "images.import.time": "Das Einlesen des Bilds dauert zu lange oder erfordert zu viel Speicher.",
-  "images.import.type": "Dieser Bildtyp kann hier nicht bearbeitet werden. Der Editor öffnet PNG, JPEG, WebP, BMP, AVIF, SVG und TIFF.",
+  "images.import.type":
+    "Dieser Bildtyp kann hier nicht bearbeitet werden. Der Editor öffnet PNG, JPEG, WebP, BMP, AVIF, SVG und TIFF.",
   "images.kind.image.label": "Bild",
   "images.kind.image.plural": "Bilder",
   "images.kind.image.title": "Unbenanntes Bild",
@@ -78,5 +86,5 @@ export default {
   "images.transform.subtitle": "Rahmen anpassen",
   "images.transform.title": "Transformieren",
   "images.transform.turn": "90° gegen den Uhrzeigersinn drehen",
-  "images.unreadable": "Die Datei kann nicht angezeigt werden. Sie enthält kein mit diesem Editor erstelltes Bild."
+  "images.unreadable": "Die Datei kann nicht angezeigt werden. Sie enthält kein mit diesem Editor erstelltes Bild.",
 };

@@ -1,5 +1,5 @@
-import type { Formatters } from "./format.ts";
 import type { LocaleTag } from "@open-workspace/core/localization";
+import type { Formatters } from "./format.ts";
 
 /*
  * Messages (GLB-019, GLB-020). A message is ICU MessageFormat text under a stable id; its arguments, plurals and
@@ -39,13 +39,27 @@ function formatter(locale: LocaleTag, source: string, display?: Formatters["mess
 }
 
 /** A message in `locale` with its arguments filled in. */
-export function formatMessage(locale: LocaleTag, source: string, params?: MessageParams, display?: Formatters["messages"]): string {
+export function formatMessage(
+  locale: LocaleTag,
+  source: string,
+  params?: MessageParams,
+  display?: Formatters["messages"],
+): string {
   return plain(source) ? source : String(formatter(locale, source, display).format(params));
 }
 
 /** Opaque arguments keep their place in the translation. Only the caller decides how to render them. */
-export function formatMessageParts<T extends object>(locale: LocaleTag, source: string, params: Record<string, MessageParams[string] | T>, display?: Formatters["messages"]): (string | T)[] {
-  return plain(source) ? [source] : formatter(locale, source, display).formatToParts<T>(params).map(part => part.value);
+export function formatMessageParts<T extends object>(
+  locale: LocaleTag,
+  source: string,
+  params: Record<string, MessageParams[string] | T>,
+  display?: Formatters["messages"],
+): (string | T)[] {
+  return plain(source)
+    ? [source]
+    : formatter(locale, source, display)
+        .formatToParts<T>(params)
+        .map((part) => part.value);
 }
 
 /**
@@ -71,9 +85,13 @@ export async function argumentsOf(source: string): Promise<Set<string>> {
   const walk = (elements: Element[]) => {
     for (const element of elements) {
       if (element.type === TYPE.literal || element.type === TYPE.pound) continue;
-      if (element.type === TYPE.tag) { walk(element.children); continue; }
+      if (element.type === TYPE.tag) {
+        walk(element.children);
+        continue;
+      }
       names.add(element.value);
-      if (element.type === TYPE.plural || element.type === TYPE.select) for (const option of Object.values(element.options)) walk(option.value);
+      if (element.type === TYPE.plural || element.type === TYPE.select)
+        for (const option of Object.values(element.options)) walk(option.value);
     }
   };
   walk(parse(source, { ignoreTag: true }));
@@ -88,14 +106,20 @@ export function argumentDifference(wanted: Set<string>, got: Set<string>): strin
   const forms = (names: Set<string>) => new Set([...names].map(form));
   const missing = [...forms(wanted)].filter((name) => !forms(got).has(name));
   const extra = [...forms(got)].filter((name) => !forms(wanted).has(name));
-  return missing.length || extra.length ? [...missing.map((name) => `-${name}`), ...extra.map((name) => `+${name}`)].join(" ") : undefined;
+  return missing.length || extra.length
+    ? [...missing.map((name) => `-${name}`), ...extra.map((name) => `+${name}`)].join(" ")
+    : undefined;
 }
 
 /**
  * What is wrong with a translation of a catalog: ids it lacks or has in addition, messages that do not parse, and
  * messages whose arguments differ from the source's. A pack with any of these is refused (GLB-021).
  */
-export async function compareCatalogs(source: Record<string, string>, translation: Record<string, string>, complete = true): Promise<string[]> {
+export async function compareCatalogs(
+  source: Record<string, string>,
+  translation: Record<string, string>,
+  complete = true,
+): Promise<string[]> {
   const problems: string[] = [];
   for (const id of Object.keys(translation)) if (!(id in source)) problems.push(`${id}: not in the source catalog`);
   for (const [id, text] of Object.entries(source)) {

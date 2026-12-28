@@ -1,5 +1,7 @@
 import {
-  DANGEROUS_EXTENSIONS, EICAR_TEST_SIGNATURE, GTUBE_SPAM_SIGNATURE,
+  DANGEROUS_EXTENSIONS,
+  EICAR_TEST_SIGNATURE,
+  GTUBE_SPAM_SIGNATURE,
   type MailSpamAction,
 } from "@open-workspace/mail-contracts";
 import type { MailBlockedSenderRecord, MailOrgRuleRecord } from "./repository.ts";
@@ -24,7 +26,11 @@ function dangerousFilename(rawName: string): boolean {
   const candidates = new Set<string>();
   const beforeNul = rawName.split("\u0000")[0] ?? "";
   for (const part of [rawName, beforeNul]) {
-    const cleaned = part.replace(/[\u0000-\u001f\u007f]/g, "").trim().replace(/[. ]+$/g, "").toLowerCase();
+    const cleaned = part
+      .replace(/[\u0000-\u001f\u007f]/g, "")
+      .trim()
+      .replace(/[. ]+$/g, "")
+      .toLowerCase();
     if (cleaned) candidates.add(cleaned);
   }
   for (const candidate of candidates) {
@@ -40,10 +46,18 @@ export function scanForMalware(
 ): MalwareScanResult {
   if (policy.virusScanEnabled) {
     if (input.text && containsEicar(input.text)) {
-      return { clean: false, code: "MALWARE_DETECTED", reason: "Infected mail content detected (EICAR malware signature)." };
+      return {
+        clean: false,
+        code: "MALWARE_DETECTED",
+        reason: "Infected mail content detected (EICAR malware signature).",
+      };
     }
     if (input.html && containsEicar(input.html)) {
-      return { clean: false, code: "MALWARE_DETECTED", reason: "Infected HTML content detected (EICAR malware signature)." };
+      return {
+        clean: false,
+        code: "MALWARE_DETECTED",
+        reason: "Infected HTML content detected (EICAR malware signature).",
+      };
     }
   }
   for (const file of input.attachments ?? []) {
@@ -167,7 +181,7 @@ function ruleMatches(rule: MailOrgRuleRecord, message: RuleEvalMessage): boolean
       if (!Object.values(headers).some((v) => v.toLowerCase().includes(needle))) return false;
     }
   }
-  if (c.hasAttachment !== undefined && (attachments.length > 0) !== c.hasAttachment) return false;
+  if (c.hasAttachment !== undefined && attachments.length > 0 !== c.hasAttachment) return false;
   if (c.attachmentNameContains) {
     const needle = c.attachmentNameContains.trim().toLowerCase();
     if (!attachments.some((file) => file.name.toLowerCase().includes(needle))) return false;
@@ -204,7 +218,10 @@ export function evaluateOrgRules(
 }
 
 /** Matches a sender email address against a user's personal blocked senders list (exact address or @domain). */
-export function matchesBlockedSender(from: string, blocked: MailBlockedSenderRecord[]): MailBlockedSenderRecord | undefined {
+export function matchesBlockedSender(
+  from: string,
+  blocked: MailBlockedSenderRecord[],
+): MailBlockedSenderRecord | undefined {
   const lower = from.trim().toLowerCase();
   if (!lower) return undefined;
   return blocked.find((entry) => {

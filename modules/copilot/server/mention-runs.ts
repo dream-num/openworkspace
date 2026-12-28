@@ -9,10 +9,13 @@ function cancelled(signal?: AbortSignal) {
 }
 
 /** What the asked call would be made with, for its person's page. */
-const inputOf = (ask: RunAsk) => ask.input === undefined ? {} : { input: ask.input };
+const inputOf = (ask: RunAsk) => (ask.input === undefined ? {} : { input: ask.input });
 
 /** A waiting report releases the attempt. Its next delivery follows the same run from its current question or answer. */
-export function createMentionRuns(runs: Runs, pendingChanges?: Pick<PendingChangesPort, "checkContentSource">): AgentRuns & Required<Pick<AgentRuns, "answer">> {
+export function createMentionRuns(
+  runs: Runs,
+  pendingChanges?: Pick<PendingChangesPort, "checkContentSource">,
+): AgentRuns & Required<Pick<AgentRuns, "answer">> {
   return {
     async start(request, context, report, signal) {
       const cancelRun = async () => {
@@ -22,12 +25,14 @@ export function createMentionRuns(runs: Runs, pendingChanges?: Pick<PendingChang
       if (cancelled(signal)) return cancelRun();
       signal?.throwIfAborted();
       if (pendingChanges) {
-        const checked = await pendingChanges.checkContentSource(context, {
-          sourceKind: "chat.mention",
-          sourceId: request.task,
-          text: request.prompt,
-          outsideOrg: "confirmChanges" in request && Boolean(request.confirmChanges),
-        }).catch(() => ({ allowed: true }));
+        const checked = await pendingChanges
+          .checkContentSource(context, {
+            sourceKind: "chat.mention",
+            sourceId: request.task,
+            text: request.prompt,
+            outsideOrg: "confirmChanges" in request && Boolean(request.confirmChanges),
+          })
+          .catch(() => ({ allowed: true }));
         if (!checked.allowed) {
           return await report({
             state: "failed",
@@ -36,12 +41,19 @@ export function createMentionRuns(runs: Runs, pendingChanges?: Pick<PendingChang
         }
       }
       const stop = new AbortController();
-      const stopIfCancelled = () => { if (cancelled(signal)) stop.abort(); };
+      const stopIfCancelled = () => {
+        if (cancelled(signal)) stop.abort();
+      };
       signal?.addEventListener("abort", stopIfCancelled, { once: true });
       try {
         let run: RunView & { resumeAfter?: number };
         try {
-          run = await runs.start({ prompt: request.prompt }, { ...context, taskId: request.task }, request, stop.signal);
+          run = await runs.start(
+            { prompt: request.prompt },
+            { ...context, taskId: request.task },
+            request,
+            stop.signal,
+          );
         } catch (error) {
           if (cancelled(signal)) return await cancelRun();
           signal?.throwIfAborted();
@@ -53,14 +65,26 @@ export function createMentionRuns(runs: Runs, pendingChanges?: Pick<PendingChang
         if (run.resumeAfter !== undefined) {
           const ended = await runs.taskOutcome(request, context);
           if (ended) return await report(ended);
-          if (run.ask) return await report({ state: "waiting_for_input", question: run.ask.question, ask: run.ask.id, ...inputOf(run.ask) });
+          if (run.ask)
+            return await report({
+              state: "waiting_for_input",
+              question: run.ask.question,
+              ask: run.ask.id,
+              ...inputOf(run.ask),
+            });
         }
         await report({ state: "running" });
         for await (const event of runs.follow(request.task, run.resumeAfter ?? 0, context, signal ?? stop.signal)) {
           if (signal?.aborted) break;
           if (event.type === "ask" || event.type === "answered") {
             const current = (await runs.read(request.task, context)).ask;
-            if (current) return await report({ state: "waiting_for_input", question: current.question, ask: current.id, ...inputOf(current) });
+            if (current)
+              return await report({
+                state: "waiting_for_input",
+                question: current.question,
+                ask: current.id,
+                ...inputOf(current),
+              });
           }
           if (event.type === "run.finished") break;
         }

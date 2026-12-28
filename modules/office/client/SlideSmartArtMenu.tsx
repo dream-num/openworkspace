@@ -1,17 +1,31 @@
-import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from "react";
 import type { MenuAction, MenuEntry } from "@open-workspace/client-core/ui/menu";
-import { applySmartArtOperation, isSmartArtShapeData, SmartArtDirectionEnum, SmartArtInsertPositionEnum, SmartArtOperationTypeEnum, type SmartArtOperation } from "@univerjs-pro/engine-shape";
+import {
+  applySmartArtOperation,
+  isSmartArtShapeData,
+  SmartArtDirectionEnum,
+  SmartArtInsertPositionEnum,
+  SmartArtOperationTypeEnum,
+  type SmartArtOperation,
+} from "@univerjs-pro/engine-shape";
 import { getSmartArtNodeEditState, type ISmartArtRibbonControlProps } from "@univerjs-pro/shape-editor-ui";
-import { canEditSlideTargets, getSlideElementEditPermissionObjectIds, ISlideDrawingService, PageElementTypeEnum, PageTypeEnum, UpdateSlideDrawingCommand } from "@univerjs-pro/slides";
-import { IPermissionService } from "@univerjs/core";
+import {
+  canEditSlideTargets,
+  getSlideElementEditPermissionObjectIds,
+  ISlideDrawingService,
+  PageElementTypeEnum,
+  PageTypeEnum,
+  UpdateSlideDrawingCommand,
+} from "@univerjs-pro/slides";
 import { ISlideDrawingStateService } from "@univerjs-pro/slides-ui";
+import { IPermissionService } from "@univerjs/core";
 import { ComponentManager, connectInjector } from "@univerjs/ui";
-import { designGalleries, diagramTools } from "./SmartArtGallery";
+import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from "react";
 import type { EditorContext } from "./session";
 import type { SlideSession } from "./slide";
+import { designGalleries, diagramTools } from "./SmartArtGallery";
 
 function nodeTools(props: Partial<ISmartArtRibbonControlProps>) {
-  const needs = (allowed?: boolean) => () => allowed === false && "selection" as const;
+  const needs = (allowed?: boolean) => () => allowed === false && ("selection" as const);
   return {
     add: { id: "format.smart-art.add", label: "Add shape" },
     after: { id: "format.smart-art.add.after", label: "Add shape after", blocked: needs(props.canAddAfter) },
@@ -39,11 +53,23 @@ function DesignItems(props: ISmartArtRibbonControlProps) {
   return render(props);
 }
 
-function DesignPanel({ control, session, render }: { control: SmartArtControl; session: SlideSession; render: RenderDesign }) {
+function DesignPanel({
+  control,
+  session,
+  render,
+}: {
+  control: SmartArtControl;
+  session: SlideSession;
+  render: RenderDesign;
+}) {
   const Design = useMemo(() => connectInjector(control, session.injector), [control, session.injector]);
-  return <DesignContext.Provider value={render}>
-    <div className="office-smart-art-actions"><Design ControlComponent={DesignItems}/></div>
-  </DesignContext.Provider>;
+  return (
+    <DesignContext.Provider value={render}>
+      <div className="office-smart-art-actions">
+        <Design ControlComponent={DesignItems} />
+      </div>
+    </DesignContext.Provider>
+  );
 }
 
 function selectedDiagram({ injector }: SlideSession) {
@@ -51,7 +77,8 @@ function selectedDiagram({ injector }: SlideSession) {
   if (!context || selectedIds.length !== 1) return;
   const target = { unitId: context.unitId, subUnitId: context.subUnitId, drawingId: selectedIds[0] };
   const drawing = injector.get(ISlideDrawingService).getDrawingByParam(target);
-  if (!drawing || drawing.sourcePageType !== PageTypeEnum.Slide || drawing.element.type !== PageElementTypeEnum.Shape) return;
+  if (!drawing || drawing.sourcePageType !== PageTypeEnum.Slide || drawing.element.type !== PageElementTypeEnum.Shape)
+    return;
   const ids = getSlideElementEditPermissionObjectIds(drawing.sourcePageType, target.subUnitId, target.drawingId);
   if (!canEditSlideTargets(injector.get(IPermissionService), target.unitId, ids)) return;
   const { element } = drawing;
@@ -71,9 +98,13 @@ function applyDesign(session: SlideSession, drawingId: string, operation: SmartA
 
 /** The SDK tracks the focused node and supplies its commands. Render those as workspace menu items. */
 export function smartArtDesignEntry(session: SlideSession): MenuAction<Context> {
-  const control: SmartArtControl | undefined = session.injector.get(ComponentManager).get("slide.shape-format.smart-art-ribbon-control");
+  const control: SmartArtControl | undefined = session.injector
+    .get(ComponentManager)
+    .get("slide.shape-format.smart-art-ribbon-control");
   return {
-    id: "format.smart-art", label: "SmartArt", reason: "plugin",
+    id: "format.smart-art",
+    label: "SmartArt",
+    reason: "plugin",
     blocked: ({ session }) => !selectedDiagram(session) && "selection",
     panelItems: () => {
       const selected = selectedDiagram(session);
@@ -92,39 +123,68 @@ export function smartArtDesignEntry(session: SlideSession): MenuAction<Context> 
       return [...Object.values(diagramTools), ...Object.values(tools)];
     },
     panel: control
-      ? (_, close, renderEntries) => <DesignPanel control={control} session={session}
-        render={props => renderEntries(designItems(props, session, close))}/>
+      ? (_, close, renderEntries) => (
+          <DesignPanel
+            control={control}
+            session={session}
+            render={(props) => renderEntries(designItems(props, session, close))}
+          />
+        )
       : undefined,
   };
 }
 
-function designItems(props: ISmartArtRibbonControlProps, session: SlideSession, close: () => void): MenuEntry<Context>[] {
+function designItems(
+  props: ISmartArtRibbonControlProps,
+  session: SlideSession,
+  close: () => void,
+): MenuEntry<Context>[] {
   const { data } = props;
   const drawings = session.injector.get(ISlideDrawingStateService);
   const { selectedIds, smartArtTextPaneDrawingId } = drawings.getSnapshot();
   const tools = nodeTools(props);
   return [
-    ...designGalleries<SlideSession>({
-      ...props,
-      onSelectColor: color => applyDesign(session, selectedIds[0], { type: SmartArtOperationTypeEnum.SetColorStyle, colorStyleId: color.id }),
-      onSelectStyle: style => applyDesign(session, selectedIds[0], { type: SmartArtOperationTypeEnum.SetQuickStyle, quickStyleId: style.id }),
-    }, close),
+    ...designGalleries<SlideSession>(
+      {
+        ...props,
+        onSelectColor: (color) =>
+          applyDesign(session, selectedIds[0], {
+            type: SmartArtOperationTypeEnum.SetColorStyle,
+            colorStyleId: color.id,
+          }),
+        onSelectStyle: (style) =>
+          applyDesign(session, selectedIds[0], {
+            type: SmartArtOperationTypeEnum.SetQuickStyle,
+            quickStyleId: style.id,
+          }),
+      },
+      close,
+    ),
     "separator",
-    { ...tools.add, children: [
-      { ...tools.after, run: () => props.onAddNode(SmartArtInsertPositionEnum.After) },
-      { ...tools.below, run: () => props.onAddNode(SmartArtInsertPositionEnum.Below) },
-      { ...tools.assistant, run: () => props.onAddNode(SmartArtInsertPositionEnum.Assistant) },
-    ] },
+    {
+      ...tools.add,
+      children: [
+        { ...tools.after, run: () => props.onAddNode(SmartArtInsertPositionEnum.After) },
+        { ...tools.below, run: () => props.onAddNode(SmartArtInsertPositionEnum.Below) },
+        { ...tools.assistant, run: () => props.onAddNode(SmartArtInsertPositionEnum.Assistant) },
+      ],
+    },
     { ...tools.remove, run: props.onDeleteNode },
     { ...tools.promote, run: props.onPromoteNode },
     { ...tools.demote, run: props.onDemoteNode },
     { ...tools.up, run: () => props.onMoveNode(SmartArtInsertPositionEnum.Before) },
     { ...tools.down, run: () => props.onMoveNode(SmartArtInsertPositionEnum.After) },
     "separator",
-    { ...tools.direction,
-      checked: () => data.direction === SmartArtDirectionEnum.RightToLeft, run: props.onToggleDirection },
-    { ...tools.text, checked: () => smartArtTextPaneDrawingId === selectedIds[0],
-      run: () => drawings.toggleSmartArtTextPane(selectedIds[0]) },
+    {
+      ...tools.direction,
+      checked: () => data.direction === SmartArtDirectionEnum.RightToLeft,
+      run: props.onToggleDirection,
+    },
+    {
+      ...tools.text,
+      checked: () => smartArtTextPaneDrawingId === selectedIds[0],
+      run: () => drawings.toggleSmartArtTextPane(selectedIds[0]),
+    },
     "separator",
     { ...diagramTools.reset, run: props.onReset },
     { ...diagramTools.convert, run: props.onConvertToShapes },

@@ -1,20 +1,42 @@
-import { useEffect, useState } from "react";
-import { CommandType, CustomRangeType, ICommandService, IUniverInstanceService, LifecycleService, LifecycleStages, LocaleService, UniverInstanceType, type Workbook, type ICustomRange, type IDisposable, type Injector } from "@univerjs/core";
+import { readCard } from "@open-workspace/client-core/people/directory";
+import { PersonCard, type RichPersonCard } from "@open-workspace/client-core/people/PersonCard";
+import { officeMentionPerson } from "@open-workspace/core/office-mention";
+import {
+  CommandType,
+  CustomRangeType,
+  ICommandService,
+  IUniverInstanceService,
+  LifecycleService,
+  LifecycleStages,
+  LocaleService,
+  UniverInstanceType,
+  type Workbook,
+  type ICustomRange,
+  type IDisposable,
+  type Injector,
+} from "@univerjs/core";
 import { DocCanvasPopManagerService, DocEventManagerService } from "@univerjs/docs-ui";
 import { IRenderManagerService, Vector2, type IRender } from "@univerjs/engine-render";
-import { getCustomRangePosition, HoverManagerService, SheetCanvasPopManagerService, type IHoverRichTextPosition } from "@univerjs/sheets-ui";
+import {
+  getCustomRangePosition,
+  HoverManagerService,
+  SheetCanvasPopManagerService,
+  type IHoverRichTextPosition,
+} from "@univerjs/sheets-ui";
 import { ComponentManager, ICanvasPopupService } from "@univerjs/ui";
+import { useEffect, useState } from "react";
 import { of } from "rxjs";
-import { PersonCard, type RichPersonCard } from "@open-workspace/client-core/people/PersonCard";
-import { readCard } from "@open-workspace/client-core/people/directory";
-import { officeMentionPerson } from "@open-workspace/core/office-mention";
-import { isMentionField } from "./mention-text";
 import { shapeMentionAt } from "./mention-shape-hit";
+import { isMentionField } from "./mention-text";
 
 const CARD = "workspace.office.mention-card";
 const HOVER_DELAY = 400;
 
-export function watchMentionCards(injector: Injector, file: string, draftPerson?: (editorId: string, range: ICustomRange) => string | undefined) {
+export function watchMentionCards(
+  injector: Injector,
+  file: string,
+  draftPerson?: (editorId: string, range: ICustomRange) => string | undefined,
+) {
   const renders = injector.get(IRenderManagerService);
   const docPopups = injector.get(DocCanvasPopManagerService);
   const subscriptions = new Map<string, { unsubscribe(): void }>();
@@ -48,7 +70,10 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
     }
   }
   function hover(unit: string, key: string, show: () => IDisposable | null | void, delay = HOVER_DELAY) {
-    if (owner === unit && hitKey === key) { if (popup) clearTimeout(timer); return; }
+    if (owner === unit && hitKey === key) {
+      if (popup) clearTimeout(timer);
+      return;
+    }
     close();
     owner = unit;
     hitKey = key;
@@ -66,16 +91,34 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
     const [card, setCard] = useState<RichPersonCard>();
     useEffect(() => {
       let live = true;
-      void readCard(person).then((found) => { if (live) setCard(found); });
-      return () => { live = false; };
+      void readCard(person).then((found) => {
+        if (live) setCard(found);
+      });
+      return () => {
+        live = false;
+      };
     }, [person]);
-    return card ? <div role="dialog" aria-label={card.name} className="office-mention-card" tabIndex={-1}
-      onMouseEnter={() => clearTimeout(timer)} onMouseLeave={dismiss} onFocus={() => clearTimeout(timer)}>
-      <PersonCard card={card}/>
-    </div> : null;
+    return card ? (
+      <div
+        role="dialog"
+        aria-label={card.name}
+        className="office-mention-card"
+        tabIndex={-1}
+        onMouseEnter={() => clearTimeout(timer)}
+        onMouseLeave={dismiss}
+        onFocus={() => clearTimeout(timer)}
+      >
+        <PersonCard card={card} />
+      </div>
+    ) : null;
   }
   const registration = injector.get(ComponentManager).register(CARD, Card);
-  const options = (person: string) => ({ componentKey: CARD, direction: "vertical" as const, extraProps: { person }, onClickOutside: close });
+  const options = (person: string) => ({
+    componentKey: CARD,
+    direction: "vertical" as const,
+    extraProps: { person },
+    onClickOutside: close,
+  });
 
   function fieldPerson(range: ICustomRange | null | void) {
     if (range && isMentionField(range)) return officeMentionPerson(range.properties?.instruction);
@@ -87,7 +130,13 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
       for (const { range, segmentId } of ranges) {
         const person = range.rangeType === CustomRangeType.MENTION ? draftPerson?.(unit, range) : fieldPerson(range);
         if (!person) continue;
-        hover(unit, `${segmentId}:${range.rangeId}`, () => docPopups.attachPopupToRange({ startOffset: range.startIndex, endOffset: range.endIndex + 1, collapsed: false, segmentId }, options(person), unit));
+        hover(unit, `${segmentId}:${range.rangeId}`, () =>
+          docPopups.attachPopupToRange(
+            { startOffset: range.startIndex, endOffset: range.endIndex + 1, collapsed: false, segmentId },
+            options(person),
+            unit,
+          ),
+        );
         return;
       }
       leave(unit);
@@ -98,11 +147,14 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
   // The SDK registers document hover events on the render units at the Rendered stage.
   let stopped = false;
   let created: { unsubscribe(): void } | undefined;
-  void injector.get(LifecycleService).onStage(LifecycleStages.Rendered).then(() => {
-    if (stopped) return;
-    for (const render of renders.getRenderAll().values()) listen(render);
-    created = renders.created$.subscribe(listen);
-  });
+  void injector
+    .get(LifecycleService)
+    .onStage(LifecycleStages.Rendered)
+    .then(() => {
+      if (stopped) return;
+      for (const render of renders.getRenderAll().values()) listen(render);
+      created = renders.created$.subscribe(listen);
+    });
   const disposed = renders.disposed$.subscribe((unit) => {
     subscriptions.get(unit)?.unsubscribe();
     subscriptions.delete(unit);
@@ -115,9 +167,11 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
   // The hover service accounts for text overflowing into a neighboring cell. Geometry for a FIELD
   // is only needed when the pointer settles, especially in sheets with many overflowing cells.
   let cell: IHoverRichTextPosition | undefined;
-  const sheet = workbook && injector.get(HoverManagerService).currentRichTextNoDistinct$.subscribe((hit) => {
-    cell = hit && hit.unitId === file ? hit : undefined;
-  });
+  const sheet =
+    workbook &&
+    injector.get(HoverManagerService).currentRichTextNoDistinct$.subscribe((hit) => {
+      cell = hit && hit.unitId === file ? hit : undefined;
+    });
   function hoverCell(point: Vector2) {
     if (!cell || !render || !workbook) return false;
     const { row, col, subUnitId } = cell;
@@ -133,8 +187,13 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
       if (!person) continue;
       const hit = getCustomRangePosition(injector, file, subUnitId, row, col, range.rangeId);
       if (hit?.rects?.some((r) => r.left <= x && x <= r.right && r.top <= y && y <= r.bottom)) {
-        hover(surface, `${subUnitId}:${row}:${col}:${range.rangeId}`, () =>
-          injector.get(SheetCanvasPopManagerService).attachPopupToCell(row, col, options(person), file, subUnitId), 0);
+        hover(
+          surface,
+          `${subUnitId}:${row}:${col}:${range.rangeId}`,
+          () =>
+            injector.get(SheetCanvasPopManagerService).attachPopupToCell(row, col, options(person), file, subUnitId),
+          0,
+        );
         return true;
       }
     }
@@ -142,7 +201,10 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
   }
   const pointer = (event: PointerEvent) => {
     clearTimeout(canvasTimer);
-    if (!render || !canvas || event.buttons) { close(); return; }
+    if (!render || !canvas || event.buttons) {
+      close();
+      return;
+    }
     const { offsetX, offsetY, clientX: left, clientY: top } = event;
     // A closed shape has no document render of its own. Inspect only the object under a resting pointer.
     canvasTimer = setTimeout(() => {
@@ -152,12 +214,23 @@ export function watchMentionCards(injector: Injector, file: string, draftPerson?
         if (!hoverCell(point)) leave(surface);
         return;
       }
-      hover(surface, hit.key, () => {
-        const popups = injector.get(ICanvasPopupService);
-        const id = popups.addPopup({ ...options(hit.person), unitId: file, subUnitId: file, canvasElement: canvas,
-          anchorRect$: of({ left, top, right: left, bottom: top }), offset: [0, 10] });
-        return { dispose: () => popups.removePopup(id) };
-      }, 0);
+      hover(
+        surface,
+        hit.key,
+        () => {
+          const popups = injector.get(ICanvasPopupService);
+          const id = popups.addPopup({
+            ...options(hit.person),
+            unitId: file,
+            subUnitId: file,
+            canvasElement: canvas,
+            anchorRect$: of({ left, top, right: left, bottom: top }),
+            offset: [0, 10],
+          });
+          return { dispose: () => popups.removePopup(id) };
+        },
+        0,
+      );
     }, HOVER_DELAY);
   };
   function leaveCanvas() {

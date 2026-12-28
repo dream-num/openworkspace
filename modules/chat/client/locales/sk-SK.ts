@@ -8,7 +8,8 @@ export default {
   "chat.paste.picture": "Prilepiť ako obrázok",
   "chat.paste.missing": "Časť obsahu sa nepodarilo prilepiť. Chýbajúce obrázky pridajte zo zariadenia.",
   "chat.pastedFile": "Prilepený súbor",
-  "chat.upload.interrupted": "Nahrávanie bolo prerušené alebo vypršal časový limit. Odstráňte súbor a pridajte ho znova.",
+  "chat.upload.interrupted":
+    "Nahrávanie bolo prerušené alebo vypršal časový limit. Odstráňte súbor a pridajte ho znova.",
   "chat.upload.save": "Uložiť {name} na Disk",
   "chat.upload.private": "{size} · Iba vy",
   "chat.upload.restored": "{size} · Uložte na zobrazenie ukážky",
@@ -20,7 +21,8 @@ export default {
   "chat.secretary.profile": "Asistent používateľa {owner}",
   "chat.secretary.identity": "{name} · Asistent používateľa {owner}",
   "chat.secretary.received": "Asistent {name} prijal žiadosť",
-  "chat.secretary.pending": "{count, plural, one {# koncept na kontrolu} few {# koncepty na kontrolu} other {# konceptov na kontrolu}}",
+  "chat.secretary.pending":
+    "{count, plural, one {# koncept na kontrolu} few {# koncepty na kontrolu} other {# konceptov na kontrolu}}",
   "chat.secretary.onlyYou": "Tento koncept vidíte iba vy",
   "chat.secretary.anonymous": "Anonymné",
   "chat.secretary.named": "Hlasovanie s menom",
@@ -41,11 +43,14 @@ export default {
   "chat.admin.platforms": "Spravovať pripojené četové platformy",
   "chat.admin.spacesDenied": "Na správu konverzácií potrebujete oprávnenie na správu priestorov.",
   "chat.admin.tabs.policy": "Správy a zdieľanie",
-  "chat.admin.tabs.policyHelp": "Spravujte históriu konverzácií, odvolávanie správ, pozvánky, prílohy a externých účastníkov.",
+  "chat.admin.tabs.policyHelp":
+    "Spravujte históriu konverzácií, odvolávanie správ, pozvánky, prílohy a externých účastníkov.",
   "chat.admin.tabs.spaces": "Konverzácie",
-  "chat.admin.tabs.spacesHelp": "Otvorte konverzáciu, aby ste načítali členov a spravovali roly. Obsah správ zostane súkromný.",
+  "chat.admin.tabs.spacesHelp":
+    "Otvorte konverzáciu, aby ste načítali členov a spravovali roly. Obsah správ zostane súkromný.",
   "chat.admin.tabs.connections": "Externé pripojenia",
-  "chat.admin.tabs.connectionsHelp": "Pripojte četové platformy a nastavte, z ktorých konverzácií na ne možno preposielať správy.",
+  "chat.admin.tabs.connectionsHelp":
+    "Pripojte četové platformy a nastavte, z ktorých konverzácií na ne možno preposielať správy.",
   "chat.admin.tabs.emoji": "Emodži",
   "chat.admin.tabs.emojiHelp": "Kontrolujte a spravujte vlastné emodži organizácie.",
   "chat.admin.tabs.service": "Četová služba",
@@ -72,7 +77,8 @@ export default {
   "chat.board.empty": "Žiadne ďalšie navrhované zdroje.",
   "chat.board.link": "Odkaz (https://…)",
   "chat.board.post": "Zdieľať a pripnúť",
-  "chat.board.disclose": "Nové odkazy a súbory z Disku sa odošlú do tejto konverzácie a pripnú sa. Prístup k súborom sa nezmení.",
+  "chat.board.disclose":
+    "Nové odkazy a súbory z Disku sa odošlú do tejto konverzácie a pripnú sa. Prístup k súborom sa nezmení.",
   "chat.board.retry": "Zdieľané v čete. Skúste pripnúť znova.",
   "chat.board.pin": "Pripnúť zdroj",
   "chat.board.invalid": "Zadajte odkaz http alebo https.",
@@ -112,7 +118,8 @@ export default {
   "chat.rules.incomingDirection": "{source} ← {target}",
   "chat.rules.sourceHeader": "Prijímanie z {targets}",
   "chat.rules.receivePrivateText": "Prijímať v tomto priestore aj nové textové správy zo súkromného kanála {platform}",
-  "chat.rules.receivingPrivateText": "Nové príspevky zo spárovanej súkromnej konverzácie sa zobrazia v tomto priestore s menom pôvodného autora.",
+  "chat.rules.receivingPrivateText":
+    "Nové príspevky zo spárovanej súkromnej konverzácie sa zobrazia v tomto priestore s menom pôvodného autora.",
   "chat.rules.title": "Automatické preposielanie",
   "chat.rules.direction": "{source} → {target}",
   "chat.rules.state.active": "Preposielanie nových správ",
@@ -169,7 +176,8 @@ export default {
   "chat.forward.sent": "Doručené",
   "chat.forward.queued": "Vo fronte na doručenie",
   "chat.forward.refused": "Nepodarilo sa doručiť",
-  "chat.forward.refusal.textLimit": "Správa spolu s odkazmi na súbory prekračuje limit tohto cieľa. Skráťte poznámku alebo vyberte iný cieľ.",
+  "chat.forward.refusal.textLimit":
+    "Správa spolu s odkazmi na súbory prekračuje limit tohto cieľa. Skráťte poznámku alebo vyberte iný cieľ.",
   "chat.forward.refusal.encrypted": "Šifrované správy možno preposielať iba v rámci pracovného priestoru.",
   "chat.forward.refusal.guest": "Hostia môžu preposielať správy iba v rámci pracovného priestoru.",
   "chat.forward.refusal.platform": "Túto správu možno odoslať späť iba na pôvodnú platformu.",
@@ -184,21 +192,26 @@ export default {
   "chat.spaceQuestion.unavailable": "Tento agent už v tomto priestore nie je dostupný.",
   "chat.spaceQuestion.home": "Opýtať sa agenta organizácie",
   "chat.spaceQuestion.prompt": "Vaša otázka",
-  "chat.spaceQuestion.private": "Odpoveď vidíte iba vy. Využíva súbory zdieľané v tomto priestore, ktoré môže čítať priestor aj agent.",
+  "chat.spaceQuestion.private":
+    "Odpoveď vidíte iba vy. Využíva súbory zdieľané v tomto priestore, ktoré môže čítať priestor aj agent.",
   "chat.spaceQuestion.ask": "Opýtať sa",
   "chat.spaceQuestion.empty": "V zdieľaných súboroch, ktoré môžem čítať, sa mi nepodarilo nájsť odpoveď.",
   "chat.spaceQuestion.source": "Otvoriť zdrojový súbor",
   "chat.spaceQuestion.withMessages": "Opýtať sa agenta {name} na tento priestor",
-  "chat.spaceQuestion.messagesPrivate": "Odpoveď vidíte iba vy. Môže citovať zdieľané súbory a správy viditeľné pre všetkých aktuálnych členov priestoru.",
-  "chat.spaceQuestion.messagesEmpty": "V zdieľaných súboroch ani správach tohto priestoru sa mi nepodarilo nájsť odpoveď.",
+  "chat.spaceQuestion.messagesPrivate":
+    "Odpoveď vidíte iba vy. Môže citovať zdieľané súbory a správy viditeľné pre všetkých aktuálnych členov priestoru.",
+  "chat.spaceQuestion.messagesEmpty":
+    "V zdieľaných súboroch ani správach tohto priestoru sa mi nepodarilo nájsť odpoveď.",
   "chat.spaceQuestion.message": "Otvoriť pôvodnú správu",
   "chat.spaceQuestion.extractTopics": "Zahrnúť správy z tohto priestoru pri získavaní tém pre databázu znalostí",
-  "chat.spaceQuestion.allowMessages": "Povoliť agentovi organizácie citovať správy, ktoré môžu čítať všetci aktuálni členovia priestoru",
+  "chat.spaceQuestion.allowMessages":
+    "Povoliť agentovi organizácie citovať správy, ktoré môžu čítať všetci aktuálni členovia priestoru",
   "chat.appLabel": "Aplikácia",
   "chat.task.details": "Podrobnosti úlohy",
   "chat.task.open": "Otvoriť úlohu",
   "chat.task.viewAnswer": "Zobraziť odpoveď v úlohe",
-  "chat.task.kept.audience": "Odpoveď je na stránke úlohy, pretože aplikácia nesmie odpovedať všetkým účastníkom tejto konverzácie.",
+  "chat.task.kept.audience":
+    "Odpoveď je na stránke úlohy, pretože aplikácia nesmie odpovedať všetkým účastníkom tejto konverzácie.",
   "chat.task.kept.files": "Odpoveď je na stránke úlohy, pretože niekto tu nemôže otvoriť zdroj, z ktorého vychádza.",
   "chat.task.back": "Späť na konverzáciu",
   "chat.task.read": "Prečítané zdroje",
@@ -233,9 +246,11 @@ export default {
   "chat.receipts.personal": "Nechať rozhodnúť každého",
   "chat.receipts.on": "Vždy zapnuté",
   "chat.receipts.off": "Vždy vypnuté",
-  "chat.receipts.forcedOn": "Vaša organizácia vyžaduje potvrdenia o prečítaní. Každý, kto vidí správu v skupine, uvidí, že ste ju prečítali.",
+  "chat.receipts.forcedOn":
+    "Vaša organizácia vyžaduje potvrdenia o prečítaní. Každý, kto vidí správu v skupine, uvidí, že ste ju prečítali.",
   "chat.receipts.forcedOff": "Vaša organizácia vypla potvrdenia o prečítaní.",
-  "chat.receipts.hint": "Dajte druhej osobe vedieť, že ste si prečítali jej správu. V skupinách každý, kto správu vidí, uvidí, že ste ju prečítali.",
+  "chat.receipts.hint":
+    "Dajte druhej osobe vedieť, že ste si prečítali jej správu. V skupinách každý, kto správu vidí, uvidí, že ste ju prečítali.",
   "chat.receipts.read": "Prečítané",
   "chat.receipts.pending": "Zatiaľ bez potvrdenia o prečítaní",
   "chat.receipts.count": "Prečítali: {count, number}",
@@ -251,7 +266,8 @@ export default {
   "chat.settings.fromDeployment": "Nastavené pre tento pracovný priestor.",
   "chat.settings.fromOrganization": "Nastavila vaša organizácia.",
   "chat.settings.fromYou": "Nastavili ste to vy.",
-  "chat.settings.locked": "{level, select, deployment {Zamknuté pre tento pracovný priestor: {reason}} other {Zamknuté vašou organizáciou: {reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {Zamknuté pre tento pracovný priestor: {reason}} other {Zamknuté vašou organizáciou: {reason}}}",
   "chat.accessRole": "Prístup",
   "chat.add": "Pridať",
   "chat.addButton": "Pridať",
@@ -261,11 +277,13 @@ export default {
   "chat.addPeopleField": "Pridať ľudí podľa mena alebo e-mailu",
   "chat.addReaction": "Pridať reakciu",
   "chat.addingGuests": "Pridávate ľudí mimo organizácie. Dostanú označenie „Externé“.",
-  "chat.inviteExternalFirst": "Používateľ {name} ({email}) ešte nie je členom tohto pracovného priestoru. Pred začatím četu ho pozvite ako hosťa.",
+  "chat.inviteExternalFirst":
+    "Používateľ {name} ({email}) ešte nie je členom tohto pracovného priestoru. Pred začatím četu ho pozvite ako hosťa.",
   "chat.adminActivity": "Posledná aktivita",
   "chat.adminBackup": "Posledná záloha",
   "chat.adminConversations": "Konverzácie",
-  "chat.adminCounts": "{conversations, plural, one {# konverzácia} few {# konverzácie} other {# konverzácií}}, {messages, plural, one {# správa} few {# správy} other {# správ}}",
+  "chat.adminCounts":
+    "{conversations, plural, one {# konverzácia} few {# konverzácie} other {# konverzácií}}, {messages, plural, one {# správa} few {# správy} other {# správ}}",
   "chat.adminDirect": "Priama správa",
   "chat.adminSelf": "Konverzácia so sebou",
   "chat.adminGroup": "Skupinová konverzácia",
@@ -309,8 +327,10 @@ export default {
   "chat.bulletedList": "Zoznam s odrážkami",
   "chat.cancel": "Zrušiť",
   "chat.cannotOpen": "Túto konverzáciu nemôžete otvoriť",
-  "chat.cannotOpenFile": "{count, plural, one {# osoba nemôže otvoriť súbor {name}} few {# osoby nemôžu otvoriť súbor {name}} other {# osôb nemôže otvoriť súbor {name}}}: {people}",
-  "chat.cannotShare": "Tieto súbory nemôžete zdieľať. Ľuďom, ktorí ich nemôžu otvoriť, sa zobrazí upozornenie o chýbajúcom prístupe.",
+  "chat.cannotOpenFile":
+    "{count, plural, one {# osoba nemôže otvoriť súbor {name}} few {# osoby nemôžu otvoriť súbor {name}} other {# osôb nemôže otvoriť súbor {name}}}: {people}",
+  "chat.cannotShare":
+    "Tieto súbory nemôžete zdieľať. Ľuďom, ktorí ich nemôžu otvoriť, sa zobrazí upozornenie o chýbajúcom prístupe.",
   "chat.clearSearch": "Vymazať vyhľadávanie",
   "chat.close": "Zavrieť",
   "chat.closeThread": "Zavrieť vlákno",
@@ -325,15 +345,18 @@ export default {
   "chat.dm.delete": "Odstrániť konverzáciu",
   "chat.dm.confirmDelete": "Odstrániť",
   "chat.dm.deleteTitle": "Odstrániť túto konverzáciu?",
-  "chat.dm.deleteHint": "Konverzácia s používateľom {name} sa natrvalo odstráni z vašej histórie. Druhá osoba ju naďalej uvidí.",
+  "chat.dm.deleteHint":
+    "Konverzácia s používateľom {name} sa natrvalo odstráni z vašej histórie. Druhá osoba ju naďalej uvidí.",
   "chat.dm.blockTitle": "Blokovať {name}",
-  "chat.dm.blockHint": "Používateľ {name} vám nebude môcť posielať priame správy. Jeho správy v spoločných priestoroch a skupinách sa vám skryjú. Vaše príspevky tam bude môcť čítať aj naďalej.",
+  "chat.dm.blockHint":
+    "Používateľ {name} vám nebude môcť posielať priame správy. Jeho správy v spoločných priestoroch a skupinách sa vám skryjú. Vaše príspevky tam bude môcť čítať aj naďalej.",
   "chat.dm.blocked": "Zablokovali ste používateľa {name}.",
   "chat.dm.hiddenPost": "Správa od zablokovanej osoby",
   "chat.dm.showPost": "Zobraziť správu",
   "chat.why.directUnavailable": "Priame správy nie sú dostupné.",
   "chat.deleteSpace": "Odstrániť priestor",
-  "chat.deleteText": "Všetci stratia prístup k priestoru aj správam v ňom. Odoslané súbory zostanú na Diskoch vlastníkov.",
+  "chat.deleteText":
+    "Všetci stratia prístup k priestoru aj správam v ňom. Odoslané súbory zostanú na Diskoch vlastníkov.",
   "chat.deleteTitle": "Odstrániť „{name}“?",
   "chat.privateAgent": "Váš agent",
   "chat.agents": "Agenti",
@@ -367,7 +390,8 @@ export default {
   "chat.emoji.upload": "Nahrať emodži",
   "chat.emoji.file": "Vybrať obrázok emodži",
   "chat.emoji.name": "Názov emodži",
-  "chat.emoji.hint": "PNG, GIF, WebP alebo JPEG do 256 kB a 1024 × 1024. Použite 2 až 32 malých písmen, číslic alebo podčiarkovníkov.",
+  "chat.emoji.hint":
+    "PNG, GIF, WebP alebo JPEG do 256 kB a 1024 × 1024. Použite 2 až 32 malých písmen, číslic alebo podčiarkovníkov.",
   "chat.emoji.pending": "Čaká na kontrolu",
   "chat.emoji.requiresReview": "Správca skontroluje nahraný obrázok.",
   "chat.emoji.approve": "Schváliť",
@@ -529,7 +553,8 @@ export default {
   "chat.notOnServer": "Server pracovného priestoru nemá čet.",
   "chat.notSent": "Neodoslané",
   "chat.notSetUp": "Čet nie je nastavený",
-  "chat.notSetUpHint": "Organizácia ešte nemá server správ pre čet. Správca ho nastaví v časti Správa › Aplikácie › Čet.",
+  "chat.notSetUpHint":
+    "Organizácia ešte nemá server správ pre čet. Správca ho nastaví v časti Správa › Aplikácie › Čet.",
   "chat.notice.added": "Pridaní: {people} ({count}). Vidia: {history}",
   "chat.notice.created": "Konverzáciu vytvoril(a) {name}",
   "chat.notice.guestsOff": "Hostí vypol používateľ {by}",
@@ -589,7 +614,8 @@ export default {
   "chat.searchResults": "Výsledky vyhľadávania",
   "chat.searchWords": "Slová",
   "chat.send": "Poslať správu",
-  "chat.sendFiles": "{count, plural, =0 {Odoslať súbory} one {Odoslať # súbor} few {Odoslať # súbory} other {Odoslať # súborov}}",
+  "chat.sendFiles":
+    "{count, plural, =0 {Odoslať súbory} one {Odoslať # súbor} few {Odoslať # súbory} other {Odoslať # súborov}}",
   "chat.sendAnyway": "Odoslať bez zdieľania",
   "chat.sending": "Odosiela sa…",
   "chat.shareAndSend": "Zdieľať a odoslať",
@@ -644,7 +670,8 @@ export default {
   "chat.shared.viewer": "Môže zobraziť",
   "chat.shared.editor": "Môže upravovať",
   "chat.digest.title": "Súhrn",
-  "chat.digest.means": "Rozhodnutia, otvorené otázky, nové súbory a úlohy s odkazmi na príslušné vlákna. Ak nie sú žiadne novinky, súhrn sa nevytvorí.",
+  "chat.digest.means":
+    "Rozhodnutia, otvorené otázky, nové súbory a úlohy s odkazmi na príslušné vlákna. Ak nie sú žiadne novinky, súhrn sa nevytvorí.",
   "chat.digest.frequency": "Frekvencia",
   "chat.digest.off": "Vypnuté",
   "chat.digest.daily": "Denne",
@@ -656,7 +683,8 @@ export default {
   "chat.digest.is.weekly": "Pre tento priestor je nastavený týždenný súhrn.",
   "chat.digest.none": "Pre tento priestor nie je nastavený súhrn.",
   "chat.digest.goes.posted": "Zverejní sa v priestore o {time} ({zone}).",
-  "chat.digest.goes.private": "Odošle sa súkromne o {time} ({zone}) členom, ktorí o to požiadajú. Zverejní sa len pri zapnutom spravovanom režime.",
+  "chat.digest.goes.private":
+    "Odošle sa súkromne o {time} ({zone}) členom, ktorí o to požiadajú. Zverejní sa len pri zapnutom spravovanom režime.",
   "chat.digest.subscribe": "Posielať mi súhrn súkromne",
   "chat.digest.subscribeMeans": "Vytvorí sa z obsahu, ktorý smiete čítať. Uvidíte ho iba vy.",
   "chat.digest.mine": "Váš súhrn · {period}",
@@ -677,10 +705,13 @@ export default {
   "chat.catchUp.unavailable": "Prehľad teraz nemožno vytvoriť.",
   "chat.unread": "Neprečítané",
   "chat.unreadCount": "Neprečítané: {count}",
-  "chat.unreadMessages": "{count, plural, one {# neprečítaná správa} few {# neprečítané správy} other {# neprečítaných správ}}",
+  "chat.unreadMessages":
+    "{count, plural, one {# neprečítaná správa} few {# neprečítané správy} other {# neprečítaných správ}}",
   "chat.unreadOnly": "Neprečítané",
-  "chat.unreadReplies": "{count, plural, one {# neprečítaná odpoveď} few {# neprečítané odpovede} other {# neprečítaných odpovedí}}",
-  "chat.unreadThreads": "{count, plural, one {# vlákno s neprečítanými odpoveďami} few {# vlákna s neprečítanými odpoveďami} other {# vlákien s neprečítanými odpoveďami}}",
+  "chat.unreadReplies":
+    "{count, plural, one {# neprečítaná odpoveď} few {# neprečítané odpovede} other {# neprečítaných odpovedí}}",
+  "chat.unreadThreads":
+    "{count, plural, one {# vlákno s neprečítanými odpoveďami} few {# vlákna s neprečítanými odpoveďami} other {# vlákien s neprečítanými odpoveďami}}",
   "chat.unstar": "Odstrániť hviezdičku",
   "chat.uploadFromDevice": "Nahrať zo zariadenia",
   "chat.uploading": "Nahráva sa…",
@@ -695,7 +726,8 @@ export default {
   "chat.voice.dictateHelp": "Prevod reči na upraviteľný text",
   "chat.voice.hideTranscript": "Skryť prepis",
   "chat.voice.interrupted": "Mikrofón prestal fungovať, preto sa nahrávanie skončilo.",
-  "chat.voice.limit": "Hlasová správa môže trvať najviac {minutes, plural, one {# minútu} few {# minúty} other {# minút}}. Vypočujte si ju a potom ju odošlite alebo nahrajte znova.",
+  "chat.voice.limit":
+    "Hlasová správa môže trvať najviac {minutes, plural, one {# minútu} few {# minúty} other {# minút}}. Vypočujte si ju a potom ju odošlite alebo nahrajte znova.",
   "chat.voice.listen": "Vypočuť si nahrávku",
   "chat.voice.message": "Hlasová správa",
   "chat.voice.messageHelp": "Nahrať zvuk na odoslanie",
@@ -704,7 +736,8 @@ export default {
   "chat.voice.noTranscript": "Prepis sa nepodarilo vytvoriť.",
   "chat.voice.nothing": "Nič sa nenahralo.",
   "chat.voice.pause": "Pozastaviť",
-  "chat.voice.permission": "Mikrofón je zablokovaný. V paneli s adresou prehliadača povoľte tejto stránke prístup k mikrofónu a nahrajte správu znova.",
+  "chat.voice.permission":
+    "Mikrofón je zablokovaný. V paneli s adresou prehliadača povoľte tejto stránke prístup k mikrofónu a nahrajte správu znova.",
   "chat.voice.play": "Prehrať hlasovú správu",
   "chat.voice.record": "Nahrať hlasovú správu",
   "chat.voice.recorded": "Nahrávanie sa skončilo. Vypočujte si nahrávku a odošlite ju alebo nahrajte znova.",
@@ -756,7 +789,8 @@ export default {
   "chat.spaceAgent.which": "Agent",
   "chat.spaceAgent.own": "{name}, váš agent",
   "chat.spaceAgent.ofOrganization": "{name}, agent organizácie",
-  "chat.spaceAgent.noOwn": "Nemáte agenta, ktorého by ste mohli poveriť, alebo je pozastavený. Najprv otvorte svojho agenta.",
+  "chat.spaceAgent.noOwn":
+    "Nemáte agenta, ktorého by ste mohli poveriť, alebo je pozastavený. Najprv otvorte svojho agenta.",
   "chat.spaceAgent.appoint": "Poveriť",
   "chat.spaceAgent.duties": "Povinnosti",
   "chat.spaceAgent.duty.answering": "Odpovedanie na otázky",
@@ -781,12 +815,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "Voliteľné usmernenia na správu tohto priestoru (iba pokyny)",
   "chat.spaceAgent.skillSecurityNote": "Zručnosti a pokyny nikdy nerozširujú oprávnenia agenta.",
   "chat.spaceAgent.sources": "Zdroje",
-  "chat.spaceAgent.sourcesMeans": "Zdroje, ktoré môže agent využívať okrem správ a súborov v tomto priestore. Zdroje, ktoré niektorí členovia nemôžu otvoriť, sa verejne nepoužijú.",
+  "chat.spaceAgent.sourcesMeans":
+    "Zdroje, ktoré môže agent využívať okrem správ a súborov v tomto priestore. Zdroje, ktoré niektorí členovia nemôžu otvoriť, sa verejne nepoužijú.",
   "chat.spaceAgent.noSources": "Okrem tohto priestoru nie sú žiadne zdroje.",
   "chat.spaceAgent.addSource": "Pridať z Disku",
   "chat.spaceAgent.removeSource": "Odstrániť {name}",
   "chat.spaceAgent.sourceRestricted": "Zdroj, ktorý nemôžete otvoriť",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {Zdroj môžu otvoriť všetci členovia} other {Zdroj sa verejne nepoužije. Počet členov bez prístupu: #}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {Zdroj môžu otvoriť všetci členovia} other {Zdroj sa verejne nepoužije. Počet členov bez prístupu: #}}",
   "chat.spaceAgent.appointedBy": "Poverenie od {name}",
   "chat.spaceAgent.whom": "Opýtajte sa používateľa {name} alebo iného správcu tohto priestoru.",
   "chat.spaceAgent.until": "Poverenie platí do {date}.",
@@ -795,18 +831,25 @@ export default {
   "chat.spaceAgent.save": "Uložiť",
   "chat.spaceAgent.stop": "Zastaviť agenta",
   "chat.spaceAgent.stopTitle": "Zastaviť agenta {name}?",
-  "chat.spaceAgent.stopText": "Agent prestane pôsobiť v tomto priestore. Jeho predchádzajúce správy zostanú a správca môže znova poveriť agenta.",
+  "chat.spaceAgent.stopText":
+    "Agent prestane pôsobiť v tomto priestore. Jeho predchádzajúce správy zostanú a správca môže znova poveriť agenta.",
   "chat.spaceAgent.mention": "Agent tohto priestoru",
-  "chat.notice.agentAppointed": "{by} poveruje agenta {agent} správou tohto priestoru. Agent koná, keď ho člen spomenie.",
-  "chat.notice.agentManaged": "{by} zapína spravovaný režim. Agent {agent} teraz odpovedá a plní svoje povinnosti aj bez zmienky.",
+  "chat.notice.agentAppointed":
+    "{by} poveruje agenta {agent} správou tohto priestoru. Agent koná, keď ho člen spomenie.",
+  "chat.notice.agentManaged":
+    "{by} zapína spravovaný režim. Agent {agent} teraz odpovedá a plní svoje povinnosti aj bez zmienky.",
   "chat.notice.agentMentioned": "{by} vypína spravovaný režim. Agent {agent} koná iba vtedy, keď ho člen spomenie.",
   "chat.notice.agentStoppedBy": "{by} zastavuje agenta {agent}. Agent už v tomto priestore nekoná.",
-  "chat.notice.agentStopped": "Agent {agent} už v tomto priestore nekoná.{reason, select, appointer_left { Osoba, ktorá ho poverila, odišla alebo už nie je správcom.} expired { Platnosť poverenia vypršala.} agent_paused { Agent bol pozastavený.} removed { Organizácia prevzala správu priestoru späť.} other {}}",
+  "chat.notice.agentStopped":
+    "Agent {agent} už v tomto priestore nekoná.{reason, select, appointer_left { Osoba, ktorá ho poverila, odišla alebo už nie je správcom.} expired { Platnosť poverenia vypršala.} agent_paused { Agent bol pozastavený.} removed { Organizácia prevzala správu priestoru späť.} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
-  "chat.why.agentEncrypted": "Šifrovaný priestor nemá agenta, pretože pracovný priestor preňho nedokáže prečítať správy.",
+  "chat.why.agentEncrypted":
+    "Šifrovaný priestor nemá agenta, pretože pracovný priestor preňho nedokáže prečítať správy.",
   "chat.why.agentsNotInstalled": "V tomto pracovnom priestore nie sú nainštalovaní agenti pre priestory.",
-  "chat.why.agentsOff": "Agenti pre priestory alebo potrebná funkcia AI sú pre vašu organizáciu vypnuté. Správca ich môže zapnúť v časti Správa.",
-  "chat.why.agentsNoModel": "Pre agentov priestorov nie je vybraný model. Správca ho môže vybrať v časti Správa › Aplikácie › Modely a pravidlá AI.",
+  "chat.why.agentsOff":
+    "Agenti pre priestory alebo potrebná funkcia AI sú pre vašu organizáciu vypnuté. Správca ich môže zapnúť v časti Správa.",
+  "chat.why.agentsNoModel":
+    "Pre agentov priestorov nie je vybraný model. Správca ho môže vybrať v časti Správa › Aplikácie › Modely a pravidlá AI.",
   "chat.why.agentsUnavailable": "Agenti priestorov sú momentálne nedostupní. Skúste to o chvíľu znova.",
   "chat.answer.feedback": "Bola táto odpoveď správna?",
   "chat.answer.helpful": "Užitočná",
@@ -816,7 +859,8 @@ export default {
   "chat.thread.resolve": "Vyriešiť",
   "chat.thread.resolved": "Vyriešené",
   "chat.spaceAgent.contacts": "Kto na čo odpovedá",
-  "chat.spaceAgent.contactsMeans": "Ak zdroje neposkytnú odpoveď na otázku k téme, agent namiesto hádania raz uvedie túto osobu.",
+  "chat.spaceAgent.contactsMeans":
+    "Ak zdroje neposkytnú odpoveď na otázku k téme, agent namiesto hádania raz uvedie túto osobu.",
   "chat.spaceAgent.topic": "Téma",
   "chat.spaceAgent.person": "Osoba",
   "chat.spaceAgent.addContact": "Pridať tému",
@@ -836,7 +880,8 @@ export default {
   "chat.tooLong": "Správa by prekročila limit znakov.",
   "chat.tasks.new": "Vytvoriť úlohu",
   "chat.tasks.spaceHint": "Túto úlohu vidia všetci v tomto priestore.",
-  "chat.tasks.invitationHint": "Do odpovede je úloha súkromná. Keď ju pridelená osoba prijme alebo odmietne, uvidia ju všetci v priestore.",
+  "chat.tasks.invitationHint":
+    "Do odpovede je úloha súkromná. Keď ju pridelená osoba prijme alebo odmietne, uvidia ju všetci v priestore.",
   "chat.tasks.personalHint": "Úloha sa uloží do časti Moje úlohy bez zverejnenia v čete.",
   "chat.tasks.column": "Názov",
   "chat.tasks.notes": "Podrobnosti",
@@ -863,7 +908,8 @@ export default {
   "chat.tasks.openInTasks": "Otvoriť v Úlohách",
   "chat.tasks.remindPrivate": "Pripomenúť mi súkromne",
   "chat.tasks.pendingTitle": "Čakajúce návrhy úloh",
-  "chat.tasks.pendingCount": "{count, plural, one {# čakajúci návrh} few {# čakajúce návrhy} other {# čakajúcich návrhov}}",
+  "chat.tasks.pendingCount":
+    "{count, plural, one {# čakajúci návrh} few {# čakajúce návrhy} other {# čakajúcich návrhov}}",
   "chat.tasks.onlyYou": "Vidíte iba vy",
   "chat.tasks.sourceMessage": "Pôvodná správa",
   "chat.tasks.confirm": "Potvrdiť",
@@ -886,7 +932,8 @@ export default {
   "chat.todoReminder.card": "Pripomenutie úlohy",
   "chat.meeting.arrange": "Naplánovať stretnutie",
   "chat.meeting.arrangeTitle": "Naplánovať stretnutie",
-  "chat.meeting.arrangeMeans": "Agent priestoru overí len dostupnosť a pracovný čas členov, nikdy nie názvy udalostí. V ankete ponúkne najviac tri termíny.",
+  "chat.meeting.arrangeMeans":
+    "Agent priestoru overí len dostupnosť a pracovný čas členov, nikdy nie názvy udalostí. V ankete ponúkne najviac tri termíny.",
   "chat.meeting.titleField": "Názov stretnutia",
   "chat.meeting.titlePlaceholder": "Napr. koordinácia uvedenia na trh v 4. štvrťroku",
   "chat.meeting.duration": "Trvanie",
@@ -909,7 +956,8 @@ export default {
   "chat.meeting.reviewMinutes": "Skontrolovať zápisnicu pred zverejnením",
   "chat.meeting.minutesAccess": "Prístup členov priestoru k zápisnici",
   "chat.joinApproval": "Na pripojenie vyžadovať súhlas správcu",
-  "chat.joinApprovalMeans": "Členovia, ktorí si prezerajú tento priestor, požiadajú o pripojenie. Rozhodnúť môže ktorýkoľvek správca.",
+  "chat.joinApprovalMeans":
+    "Členovia, ktorí si prezerajú tento priestor, požiadajú o pripojenie. Rozhodnúť môže ktorýkoľvek správca.",
   "chat.requestToJoin": "Požiadať o pripojenie",
   "chat.joinRequested": "Žiadosť odoslaná",
   "chat.pins": "Pripnuté správy",
@@ -918,7 +966,8 @@ export default {
   "chat.pin.unpin": "Zrušiť pripnutie",
   "chat.pin.byAgent": "Pripnuté agentom",
   "chat.spaceAgent.rules": "Pravidlá priestoru a privítanie",
-  "chat.spaceAgent.rulesMeans": "Pravidlá sa zobrazia pri privítaní nových členov a overujú sa podľa nich porušenia, ktoré sa súkromne nahlásia správcom.",
+  "chat.spaceAgent.rulesMeans":
+    "Pravidlá sa zobrazia pri privítaní nových členov a overujú sa podľa nich porušenia, ktoré sa súkromne nahlásia správcom.",
   "chat.spaceAgent.ruleItem": "Pravidlo {index}",
   "chat.spaceAgent.rulePlaceholder": "Napíšte jasné pravidlo pre tento priestor",
   "chat.spaceAgent.addRule": "Pridať pravidlo",
@@ -928,7 +977,8 @@ export default {
   "chat.spaceAgent.welcomeStart": "Kde začať",
   "chat.spaceAgent.welcomeStartPlaceholder": "Dôležité odkazy alebo prvé kroky pre nových členov",
   "chat.spaceAgent.actRules": "Pravidlá spravovaného režimu",
-  "chat.spaceAgent.actRulesMeans": "Pre každú akciu vyberte, či ju agent vykoná priamo, navrhne správcom alebo ju nikdy nevykoná.",
+  "chat.spaceAgent.actRulesMeans":
+    "Pre každú akciu vyberte, či ju agent vykoná priamo, navrhne správcom alebo ju nikdy nevykoná.",
   "chat.spaceAgent.noPersonalDrive": "Vyhradený agent nemá osobný Disk na denník rozhodnutí.",
   "chat.spaceAgent.actNeverLocked": "Agent nikdy nevykoná",
   "chat.spaceAgent.ruling.free": "Vykonať",
@@ -942,7 +992,8 @@ export default {
   "chat.spaceAgent.act.chat_member_remove": "Odstrániť člena",
   "chat.spaceAgent.act.chat_conversation_update": "Zmeniť nastavenia priestoru",
   "chat.governance.title": "Správa priestoru",
-  "chat.governance.means": "Viditeľné len pre správcov. Skontrolujte žiadosti o pripojenie, návrhy agenta, hlásenia porušení a neaktívnych členov.",
+  "chat.governance.means":
+    "Viditeľné len pre správcov. Skontrolujte žiadosti o pripojenie, návrhy agenta, hlásenia porušení a neaktívnych členov.",
   "chat.governance.proposals": "Čakajúce návrhy a žiadosti o pripojenie",
   "chat.governance.noProposals": "Žiadne čakajúce návrhy ani žiadosti o pripojenie.",
   "chat.governance.joinFrom": "Žiadosť o pripojenie od {name}",
@@ -959,7 +1010,8 @@ export default {
   "chat.governance.inactive": "Neaktívni členovia ({days} dní a viac)",
   "chat.governance.noInactive": "Žiadne návrhy týkajúce sa neaktívnych členov.",
   "chat.governance.scanInactive": "Vyhľadať neaktívnych členov",
-  "chat.governance.needsHousekeeping": "Ak chcete vyhľadať neaktívnych členov, zapnite povinnosť „Udržiavanie poriadku v priestore“.",
+  "chat.governance.needsHousekeeping":
+    "Ak chcete vyhľadať neaktívnych členov, zapnite povinnosť „Udržiavanie poriadku v priestore“.",
   "chat.governance.inactiveFor": "Počet dní bez aktivity: {days}",
   "chat.governance.removeMember": "Odstrániť člena",
   "chat.poll.create": "Vytvoriť anketu",
@@ -988,7 +1040,8 @@ export default {
   "chat.poll.voteCount": "{count, number} ({pct, number} %)",
   "chat.poll.castVote": "Hlasovať",
   "chat.poll.anonVoted": "Váš anonymný hlas bol zaznamenaný.",
-  "chat.poll.votersTotal": "{count, plural, =0 {Zatiaľ žiadne hlasy} one {# hlasujúci} few {# hlasujúci} other {# hlasujúcich}}",
+  "chat.poll.votersTotal":
+    "{count, plural, =0 {Zatiaľ žiadne hlasy} one {# hlasujúci} few {# hlasujúci} other {# hlasujúcich}}",
   "chat.poll.remind": "Pripomenúť tým, ktorí nehlasovali",
   "chat.poll.reminded": "Pripomienka bola odoslaná {count, plural, one {# členovi} other {# členom}}.",
   "chat.poll.everyoneVoted": "Všetci členovia tohto priestoru už hlasovali.",
@@ -1000,7 +1053,8 @@ export default {
   "chat.survey.descriptionField": "Opis (nepovinný)",
   "chat.survey.descriptionPlaceholder": "Informácie pre členov vypĺňajúcich dotazník",
   "chat.survey.anonymous": "Anonymný dotazník",
-  "chat.survey.anonymousMeans": "Odpovede sa ukladajú bez mien a časových pečiatok, takže nikto vrátane správcov nemôže priradiť odpoveď ku konkrétnemu členovi.",
+  "chat.survey.anonymousMeans":
+    "Odpovede sa ukladajú bez mien a časových pečiatok, takže nikto vrátane správcov nemôže priradiť odpoveď ku konkrétnemu členovi.",
   "chat.survey.anonymousNotice": "Tento dotazník je anonymný. Odpovede sa ukladajú bez vášho mena a času odoslania.",
   "chat.survey.questionNumber": "Otázka {number}",
   "chat.survey.questionPrompt": "Znenie otázky {number}",
@@ -1016,7 +1070,8 @@ export default {
   "chat.survey.cardLabel": "Dotazník: {title}",
   "chat.survey.questionCount": "{count, plural, one {# otázka} few {# otázky} other {# otázok}}",
   "chat.survey.anonymousBadge": "Anonymné",
-  "chat.survey.responseCount": "{count, plural, =0 {Zatiaľ žiadne odpovede} one {# odpoveď} few {# odpovede} other {# odpovedí}}",
+  "chat.survey.responseCount":
+    "{count, plural, =0 {Zatiaľ žiadne odpovede} one {# odpoveď} few {# odpovede} other {# odpovedí}}",
   "chat.survey.answerPrivately": "Odpovedať súkromne",
   "chat.survey.answered": "Odoslané",
   "chat.survey.closeAndCompile": "Ukončiť a spracovať výsledky",
@@ -1025,7 +1080,8 @@ export default {
   "chat.survey.submitAnswer": "Odoslať súkromne",
   "chat.survey.noTextAnswers": "Žiadne písomné odpovede.",
   "chat.spaceMemory.title": "Pamäť priestoru",
-  "chat.spaceMemory.intro": "Spoločné poznámky z obsahu, ktorý môžu čítať všetci členovia priestoru. Sú oddelené od osobnej pamäte každého člena a zostanú aj po poverení agenta iného správcu.",
+  "chat.spaceMemory.intro":
+    "Spoločné poznámky z obsahu, ktorý môžu čítať všetci členovia priestoru. Sú oddelené od osobnej pamäte každého člena a zostanú aj po poverení agenta iného správcu.",
   "chat.spaceMemory.empty": "Pamäť tohto priestoru je zatiaľ prázdna.",
   "chat.spaceMemory.categoryLabel": "Kategória",
   "chat.spaceMemory.category.decision": "Rozhodnutie",
@@ -1049,7 +1105,8 @@ export default {
   "chat.why.externalMessagingOff": "Vaša organizácia nepovoľuje priame ani skupinové správy s ľuďmi mimo organizácie.",
   "chat.why.externalSpacesOff": "Vaša organizácia nepovoľuje priestory s externými členmi.",
   "chat.why.fileSharingOff": "Vaša organizácia vypla zdieľanie súborov v Čete.",
-  "chat.why.fileSharingExternalOff": "Vaša organizácia nepovoľuje zdieľanie súborov v konverzáciách s ľuďmi mimo organizácie.",
+  "chat.why.fileSharingExternalOff":
+    "Vaša organizácia nepovoľuje zdieľanie súborov v konverzáciách s ľuďmi mimo organizácie.",
   "chat.why.historyLocked": "Vaša organizácia zamkla nastavenie histórie konverzácií.",
   "chat.why.thirdPartyAppsOff": "Vaša organizácia vypla aplikácie tretích strán pre Čet.",
   "chat.why.departed": "Tento člen odišiel z organizácie.",
@@ -1059,17 +1116,21 @@ export default {
   "chat.history.isOff": "História je vypnutá",
   "chat.history.turnOn": "Zapnúť históriu",
   "chat.history.turnOff": "Vypnúť históriu",
-  "chat.history.offBanner": "História je vypnutá. Nové správy vypršia po {hours, plural, one {# hodine} other {# hodinách}}",
+  "chat.history.offBanner":
+    "História je vypnutá. Nové správy vypršia po {hours, plural, one {# hodine} other {# hodinách}}",
   "chat.history.setting": "História konverzácií",
   "chat.history.settingMeans": "Uchovávať správy v histórii tejto konverzácie.",
   "chat.invitations.title": "Pozvánky",
   "chat.invitations.from": "Pozvánka od {name}",
   "chat.invitations.accept": "Prijať",
   "chat.invitations.decline": "Odmietnuť",
-  "chat.offline.banner": "Ste offline. Koncepty a správy sú uložené v tomto zariadení a po opätovnom pripojení sa automaticky odošlú.",
-  "chat.offline.queued": "Ste offline. V tomto zariadení {count, plural, one {čaká # správa} few {čakajú # správy} other {čaká # správ}}. Po obnovení pripojenia sa automaticky začne odosielanie.",
+  "chat.offline.banner":
+    "Ste offline. Koncepty a správy sú uložené v tomto zariadení a po opätovnom pripojení sa automaticky odošlú.",
+  "chat.offline.queued":
+    "Ste offline. V tomto zariadení {count, plural, one {čaká # správa} few {čakajú # správy} other {čaká # správ}}. Po obnovení pripojenia sa automaticky začne odosielanie.",
   "chat.policy.title": "Pravidlá Četu",
-  "chat.policy.lead": "Nastavte predvolené hodnoty organizácie pre históriu konverzácií, automatické vypršanie správ cez rozhranie uchovávania, prijímanie pozvánok, externé správy a priestory, obmedzenia zdieľania súborov a aplikácie tretích strán pre Čet.",
+  "chat.policy.lead":
+    "Nastavte predvolené hodnoty organizácie pre históriu konverzácií, automatické vypršanie správ cez rozhranie uchovávania, prijímanie pozvánok, externé správy a priestory, obmedzenia zdieľania súborov a aplikácie tretích strán pre Čet.",
   "chat.policy.saved": "Pravidlá Četu sa uložili.",
   "chat.policy.saving": "Ukladá sa…",
   "chat.policy.save": "Uložiť pravidlá",
@@ -1100,15 +1161,20 @@ export default {
   "chat.policy.appsOff": "Zablokovať aplikácie tretích strán pre Čet",
   "chat.policy.thirdPartyAppsAllowlist": "ID dôveryhodných aplikácií tretích strán",
   "chat.policy.thirdPartyAppsAllowlistHint": "ID konektorov alebo aplikácií oddelené čiarkami",
-  "chat.policy.trustedDomainsActive": "Obmedzenie na domény dôveryhodných partnerov je aktívne v celej organizácii a platí aj pre Čet.",
-  "chat.policy.identityTrustedAppsActive": "V časti Zabezpečenie › Riadenie prístupu aplikácií je prístup k organizácii obmedzený na dôveryhodné aplikácie.",
+  "chat.policy.trustedDomainsActive":
+    "Obmedzenie na domény dôveryhodných partnerov je aktívne v celej organizácii a platí aj pre Čet.",
+  "chat.policy.identityTrustedAppsActive":
+    "V časti Zabezpečenie › Riadenie prístupu aplikácií je prístup k organizácii obmedzený na dôveryhodné aplikácie.",
   "chat.policy.previewSweep": "Ukážka čistenia správ po platnosti",
   "chat.policy.runSweep": "Vyčistiť správy po platnosti teraz",
-  "chat.policy.confirmSweepPrompt": "Natrvalo odstrániť vyhovujúce správy, na ktoré sa nevzťahuje právna povinnosť uchovávania?",
+  "chat.policy.confirmSweepPrompt":
+    "Natrvalo odstrániť vyhovujúce správy, na ktoré sa nevzťahuje právna povinnosť uchovávania?",
   "chat.policy.confirmSweep": "Potvrdiť čistenie správ po platnosti",
   "chat.policy.openRetention": "Spravovať pravidlá a právne povinnosti uchovávania",
-  "chat.policy.sweepPreviewResult": "Ukážka. Skontrolované správy: {checked}. Na odstránenie: {removed}. Uchované z právnych dôvodov: {holds}. Uchované podľa pravidiel: {rules}.",
-  "chat.policy.sweepResult": "Čistenie dokončené. Skontrolované správy: {checked}. Odstránené: {removed}. Uchované z právnych dôvodov: {holds}. Uchované podľa pravidiel: {rules}.",
+  "chat.policy.sweepPreviewResult":
+    "Ukážka. Skontrolované správy: {checked}. Na odstránenie: {removed}. Uchované z právnych dôvodov: {holds}. Uchované podľa pravidiel: {rules}.",
+  "chat.policy.sweepResult":
+    "Čistenie dokončené. Skontrolované správy: {checked}. Odstránené: {removed}. Uchované z právnych dôvodov: {holds}. Uchované podľa pravidiel: {rules}.",
   "chat.approvalCard.card": "Karta žiadosti o schválenie",
   "chat.approvalCard.approve": "Schváliť",
   "chat.approvalCard.decline": "Odmietnuť",
@@ -1130,8 +1196,10 @@ export default {
   "chat.personAction.viewHistory": "Zobraziť históriu četu",
   "chat.formerMember": "Bývalý člen",
   "chat.deletedUser": "Odstránený používateľ",
-  "chat.readonly.departed": "Používateľ {name} opustil organizáciu. Históriu četu si môžete pozrieť, ale už nemôžete posielať správy.",
-  "chat.readonly.erased": "Účet tohto používateľa bol odstránený. Históriu četu si môžete pozrieť, ale už nemôžete posielať správy.",
+  "chat.readonly.departed":
+    "Používateľ {name} opustil organizáciu. Históriu četu si môžete pozrieť, ale už nemôžete posielať správy.",
+  "chat.readonly.erased":
+    "Účet tohto používateľa bol odstránený. Históriu četu si môžete pozrieť, ale už nemôžete posielať správy.",
   "chat.recall": "Stiahnuť",
   "chat.recalledBy": "Používateľ {name} stiahol správu",
   "chat.youRecalled": "Stiahli ste správu",
@@ -1143,9 +1211,11 @@ export default {
   "chat.bridgeWarning.dismiss": "Zavrieť oznámenie o stiahnutí",
   "chat.policy.takeBack.title": "Stiahnutie a odstránenie správ",
   "chat.policy.takeBack.removeLabel": "Odstrániť (ako v Google Chat)",
-  "chat.policy.takeBack.removeMeans": "Autori môžu kedykoľvek odstrániť vlastné správy. Ostatní uvidia text „Správa bola odstránená“.",
+  "chat.policy.takeBack.removeMeans":
+    "Autori môžu kedykoľvek odstrániť vlastné správy. Ostatní uvidia text „Správa bola odstránená“.",
   "chat.policy.takeBack.recallLabel": "Stiahnuť (ako vo WeChat, Feishu a DingTalk)",
-  "chat.policy.takeBack.recallMeans": "Autori môžu stiahnuť správy v časovom limite. Každý vidí, kto správu stiahol. Po uplynutí limitu správy zostanú v čete.",
+  "chat.policy.takeBack.recallMeans":
+    "Autori môžu stiahnuť správy v časovom limite. Každý vidí, kto správu stiahol. Po uplynutí limitu správy zostanú v čete.",
   "chat.policy.takeBack.windowLabel": "Časový limit na stiahnutie",
   "chat.policy.takeBack.windowUnit": "Jednotka časového limitu na stiahnutie",
   "chat.policy.takeBack.unitMinutes": "minúty",
@@ -1154,17 +1224,22 @@ export default {
   "chat.policy.takeBack.windowHint": "Od 2 minút do 7 dní (predvolene 24 hodín).",
   "chat.policy.takeBack.reeditLabel": "Povoliť autorom znova upraviť stiahnutý text",
   "chat.policy.takeBack.reeditMinutesLabel": "Čas na opätovnú úpravu (v minútach, 1 až 60)",
-  "chat.policy.takeBack.note": "Správcovia priestoru môžu naďalej kedykoľvek odstrániť ktorúkoľvek správu. Na stiahnuté správy sa vzťahujú vaše pravidlá uchovávania a právne povinnosti zachovania údajov. Zmena platí odteraz.",
+  "chat.policy.takeBack.note":
+    "Správcovia priestoru môžu naďalej kedykoľvek odstrániť ktorúkoľvek správu. Na stiahnuté správy sa vzťahujú vaše pravidlá uchovávania a právne povinnosti zachovania údajov. Zmena platí odteraz.",
   "chat.policy.takeBack.helpSummary": "O režimoch Odstrániť a Stiahnuť",
-  "chat.policy.takeBack.helpModes": "Režim Odstrániť funguje ako v Google Chat. Autori môžu kedykoľvek odstrániť svoje správy a ostatní uvidia text „Správa bola odstránená“. Režim Stiahnuť funguje ako vo WeChat, Feishu a DingTalk. Autori môžu správu stiahnuť iba v časovom limite a každý vidí, kto ju stiahol. Zmena režimu neovplyvní staršie správy.",
-  "chat.policy.takeBack.helpDefaults": "Predvolené hodnoty vychádzajú z bežných pracovných zvyklostí. 24 hodín (1 440 minút) je predvolená hodnota organizácií vo Feishu. Minimálne 2 minúty a 5 minút na opätovnú úpravu zodpovedajú WeChat. Maximum je 7 dní (10 080 minút).",
-  "chat.policy.takeBack.helpGuide": "Informácie o uchovávaní, právnych povinnostiach zachovania údajov a sťahovaní správ cez mosty medzi platformami nájdete v príručke správcu četu.",
+  "chat.policy.takeBack.helpModes":
+    "Režim Odstrániť funguje ako v Google Chat. Autori môžu kedykoľvek odstrániť svoje správy a ostatní uvidia text „Správa bola odstránená“. Režim Stiahnuť funguje ako vo WeChat, Feishu a DingTalk. Autori môžu správu stiahnuť iba v časovom limite a každý vidí, kto ju stiahol. Zmena režimu neovplyvní staršie správy.",
+  "chat.policy.takeBack.helpDefaults":
+    "Predvolené hodnoty vychádzajú z bežných pracovných zvyklostí. 24 hodín (1 440 minút) je predvolená hodnota organizácií vo Feishu. Minimálne 2 minúty a 5 minút na opätovnú úpravu zodpovedajú WeChat. Maximum je 7 dní (10 080 minút).",
+  "chat.policy.takeBack.helpGuide":
+    "Informácie o uchovávaní, právnych povinnostiach zachovania údajov a sťahovaní správ cez mosty medzi platformami nájdete v príručke správcu četu.",
   "chat.dropFilesHint": "Pustením priložíte súbory",
   "chat.attachmentsQueue": "Prílohy vo fronte",
   "chat.upload.ready": "Pripravené",
   "chat.upload.failed": "Nahrávanie zlyhalo",
   "chat.upload.retryAttachment": "Znova nahrať {name}",
-  "chat.upload.waitBeforeSend": "Pred odoslaním počkajte na dokončenie nahrávania alebo odstráňte prílohy, ktoré sa nepodarilo nahrať.",
+  "chat.upload.waitBeforeSend":
+    "Pred odoslaním počkajte na dokončenie nahrávania alebo odstráňte prílohy, ktoré sa nepodarilo nahrať.",
   "chat.attachment.unavailable": "Do tejto konverzácie momentálne nemožno pridať ďalšiu prílohu.",
   "chat.media.preview": "Ukážka súboru {name}",
   "chat.media.edit": "Upraviť",
@@ -1182,7 +1257,8 @@ export default {
   "chat.media.playVideo": "Prehrať video {name}",
   "chat.media.closeVideo": "Zavrieť prehrávač videa",
   "chat.media.videoError": "V tomto prehliadači nemožno prehrať toto video.",
-  "chat.media.videoNoRange": "Tento zdroj videa neumožňuje pretáčanie. Ak chcete používať všetky funkcie prehrávania, otvorte video na Disku.",
+  "chat.media.videoNoRange":
+    "Tento zdroj videa neumožňuje pretáčanie. Ak chcete používať všetky funkcie prehrávania, otvorte video na Disku.",
   "chat.pinned": "Pripnuté",
   "chat.pin": "Pripnúť",
   "chat.pinConversation": "Pripnúť konverzáciu",
@@ -1196,14 +1272,16 @@ export default {
   "chat.searchType.file": "Súbory",
   "chat.clearHistory.action": "Vymazať moju históriu četu",
   "chat.clearHistory.title": "Vymazať históriu v konverzácii {name}?",
-  "chat.clearHistory.text": "Na všetkých vašich zariadeniach sa vymaže iba história tejto konverzácie viditeľná pre vás. Ostatným členom história zostane a nové správy sa budú zobrazovať ako zvyčajne.",
+  "chat.clearHistory.text":
+    "Na všetkých vašich zariadeniach sa vymaže iba história tejto konverzácie viditeľná pre vás. Ostatným členom história zostane a nové správy sa budú zobrazovať ako zvyčajne.",
   "chat.clearHistory.confirm": "Vymazať históriu",
   "chat.edit.disabled": "Vaša organizácia nepovoľuje úpravu odoslaných správ.",
   "chat.edit.expiredMinutes": "Správu možno upraviť do {count, plural, one {# minúty} other {# minút}} od odoslania",
   "chat.edit.expiredHours": "Správu možno upraviť do {count, plural, one {# hodiny} other {# hodín}} od odoslania",
   "chat.edit.expiredDays": "Správu možno upraviť do {count, plural, one {# dňa} other {# dní}} od odoslania",
   "chat.delete.disabled": "Vaša organizácia nepovoľuje odstraňovanie odoslaných správ.",
-  "chat.delete.expiredMinutes": "Správu možno odstrániť do {count, plural, one {# minúty} other {# minút}} od odoslania",
+  "chat.delete.expiredMinutes":
+    "Správu možno odstrániť do {count, plural, one {# minúty} other {# minút}} od odoslania",
   "chat.delete.expiredHours": "Správu možno odstrániť do {count, plural, one {# hodiny} other {# hodín}} od odoslania",
   "chat.delete.expiredDays": "Správu možno odstrániť do {count, plural, one {# dňa} other {# dní}} od odoslania",
   "chat.policy.windows.title": "Úprava a odstránenie správ",
@@ -1211,16 +1289,19 @@ export default {
   "chat.policy.windows.editWindowMinutes": "Čas na úpravu (minúty, 0 = bez obmedzenia, najviac 10 080)",
   "chat.policy.windows.deleteEnabled": "Povoliť autorom odstraňovať odoslané správy",
   "chat.policy.windows.deleteWindowMinutes": "Čas na odstránenie (minúty, 0 = bez obmedzenia, najviac 10 080)",
-  "chat.policy.windows.note": "Správcovia priestoru a organizácie môžu naďalej moderovať správy ostatných členov bez časového obmedzenia.",
+  "chat.policy.windows.note":
+    "Správcovia priestoru a organizácie môžu naďalej moderovať správy ostatných členov bez časového obmedzenia.",
   "chat.why.ephemeral": "Táto akcia nie je dostupná v dočasných konverzáciách s obyčajným textom.",
   "chat.why.ephemeralOff": "Vaša organizácia vypla dočasné konverzácie.",
   "chat.why.ephemeralEnded": "Táto dočasná konverzácia sa skončila.",
   "chat.why.notEphemeral": "Iba dočasné konverzácie možno ukončiť pre oboch účastníkov.",
-  "chat.notice.ephemeralTimer": "Používateľ {by} nastavil miznutie nových správ po uplynutí {read} od prečítania (po {unread}, ak zostanú neprečítané)",
+  "chat.notice.ephemeralTimer":
+    "Používateľ {by} nastavil miznutie nových správ po uplynutí {read} od prečítania (po {unread}, ak zostanú neprečítané)",
   "chat.notice.ephemeralEnded": "Používateľ {by} ukončil túto dočasnú konverzáciu pre oboch účastníkov",
   "chat.ephemeral.start": "Začať dočasný čet",
   "chat.ephemeral.dialogTitle": "Začať dočasný čet",
-  "chat.ephemeral.dialogLead": "Samostatná konverzácia dvoch ľudí s obyčajným textom, oddelená od bežných priamych správ. Správy automaticky zmiznú po prečítaní alebo ak zostanú neprečítané.",
+  "chat.ephemeral.dialogLead":
+    "Samostatná konverzácia dvoch ľudí s obyčajným textom, oddelená od bežných priamych správ. Správy automaticky zmiznú po prečítaní alebo ak zostanú neprečítané.",
   "chat.ephemeral.personLabel": "Príjemca",
   "chat.ephemeral.readTimerLabel": "Čas do zmiznutia po prečítaní (sekundy)",
   "chat.ephemeral.unreadLifetimeLabel": "Čas do zmiznutia neprečítanej správy (sekundy)",
@@ -1232,14 +1313,17 @@ export default {
   "chat.ephemeral.notificationBody": "Nová miznúca správa",
   "chat.ephemeral.bannerTimers": "Zmizne po uplynutí {read} od prečítania · po {unread}, ak zostane neprečítaná.",
   "chat.ephemeral.bannerEndRights": "Ktorýkoľvek účastník môže ukončiť tento čet pre oboch.",
-  "chat.ephemeral.bannerLimits": "Miznúce správy nezabránia snímkam obrazovky ani zálohám a neodstránia už skopírovaný text.",
-  "chat.ephemeral.endedBanner": "Táto dočasná konverzácia bola ukončená pre oboch účastníkov. Ďalšie správy už nemožno posielať.",
+  "chat.ephemeral.bannerLimits":
+    "Miznúce správy nezabránia snímkam obrazovky ani zálohám a neodstránia už skopírovaný text.",
+  "chat.ephemeral.endedBanner":
+    "Táto dočasná konverzácia bola ukončená pre oboch účastníkov. Ďalšie správy už nemožno posielať.",
   "chat.ephemeral.timersAction": "Časovače",
   "chat.ephemeral.timersTitle": "Aktualizovať časovače miznúcich správ",
   "chat.ephemeral.timersNote": "Zmeny platia len pre budúce správy. Existujúce správy si ponechajú pôvodné termíny.",
   "chat.ephemeral.endAction": "Ukončiť pre oboch",
   "chat.ephemeral.endTitle": "Ukončiť dočasný čet pre oboch?",
-  "chat.ephemeral.endText": "Ukončením konverzácie sa okamžite zablokuje odosielanie ďalších správ a obom účastníkom sa odstránia správy tejto relácie. Bežných priamych správ s používateľom {name} sa to nedotkne.",
+  "chat.ephemeral.endText":
+    "Ukončením konverzácie sa okamžite zablokuje odosielanie ďalších správ a obom účastníkom sa odstránia správy tejto relácie. Bežných priamych správ s používateľom {name} sa to nedotkne.",
   "chat.ephemeral.countdownRead": "Zmizne o {remaining}",
   "chat.ephemeral.countdownUnread": "Neprečítané · zostáva {remaining}",
   "chat.ephemeral.plainTextPlaceholder": "Napíšte používateľovi {name} miznúcu správu s obyčajným textom",
@@ -1255,7 +1339,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "Minimálny čas uchovania neprečítaných správ (sekundy)",
   "chat.policy.ephemeral.defaultUnread": "Predvolený čas uchovania neprečítaných správ (sekundy)",
   "chat.policy.ephemeral.maxUnread": "Maximálny čas uchovania neprečítaných správ (sekundy)",
-  "chat.policy.ephemeral.note": "Predvolene vypnuté. Dočasné konverzácie sú oddelené od bežných priamych správ, umožňujú len obyčajný text a vždy dodržiavajú platné právne povinnosti zachovania údajov a pravidlá uchovávania.",
+  "chat.policy.ephemeral.note":
+    "Predvolene vypnuté. Dočasné konverzácie sú oddelené od bežných priamych správ, umožňujú len obyčajný text a vždy dodržiavajú platné právne povinnosti zachovania údajov a pravidlá uchovávania.",
   "chat.useAsEvidence": "Pridať do projektu…",
   "chat.removeLinkPreview": "Odstrániť ukážku odkazu",
   "chat.preview.card": "[{kind}] {title}",
@@ -1287,7 +1372,8 @@ export default {
   "chat.cardAccess.direct.commenter": "Používateľ {name} môže komentovať",
   "chat.cardAccess.direct.editor": "Používateľ {name} môže upravovať",
   "chat.cardAccess.sharedWith": "Zdieľané s {count, plural, one {# osobou} other {# osobami}}",
-  "chat.cardAccess.cannotOpen": "{count, plural, one {# člen nemôže súbor otvoriť} few {# členovia nemôžu súbor otvoriť} other {# členov nemôže súbor otvoriť}}",
+  "chat.cardAccess.cannotOpen":
+    "{count, plural, one {# člen nemôže súbor otvoriť} few {# členovia nemôžu súbor otvoriť} other {# členov nemôže súbor otvoriť}}",
   "chat.cardAccess.can.viewer": "Môže zobraziť",
   "chat.cardAccess.can.commenter": "Môže komentovať",
   "chat.cardAccess.can.editor": "Môže upravovať",
@@ -1295,19 +1381,22 @@ export default {
   "chat.cardAccess.removeSpace": "Odobrať prístup priestoru",
   "chat.cardAccess.removeDirect": "Odobrať prístup",
   "chat.cardAccess.openSettings": "Otvoriť nastavenia zdieľania",
-  "chat.forward.cannotOpen": "{file} · {count, plural, one {# člen nemôže súbor otvoriť} few {# členovia nemôžu súbor otvoriť} other {# členov nemôže súbor otvoriť}}",
+  "chat.forward.cannotOpen":
+    "{file} · {count, plural, one {# člen nemôže súbor otvoriť} few {# členovia nemôžu súbor otvoriť} other {# členov nemôže súbor otvoriť}}",
   "chat.forward.grantViewer": "Udeliť prístup na zobrazenie",
   "chat.linkPreview.card": "Ukážka odkazu: {title}",
   "chat.linkPreview.remove": "Odstrániť ukážku odkazu",
   "chat.settings.outsideLinkPreviews": "Zobraziť ukážku externých odkazov, ktoré odosielam",
-  "chat.settings.outsideLinkPreviewsHint": "Zobraziť kartu s ukážkou externých odkazov https, ktoré odošlete. Po vypnutí sa zobrazia iba odkazy.",
+  "chat.settings.outsideLinkPreviewsHint":
+    "Zobraziť kartu s ukážkou externých odkazov https, ktoré odošlete. Po vypnutí sa zobrazia iba odkazy.",
   "chat.policy.linkPreviews.title": "Karty odkazov a ukážky externých odkazov",
   "chat.policy.linkPreviews.workspaceCards": "Zobrazovať rozšírené karty odkazov pracovného priestoru",
   "chat.policy.linkPreviews.outside": "Zobraziť ukážku externých odkazov https",
   "chat.policy.linkPreviews.withGuests": "Povoliť ukážky externých odkazov v konverzáciách s hosťami",
   "chat.policy.linkPreviews.cacheMinutes": "Životnosť vyrovnávacej pamäte ukážok (minúty, 0 ju vypne)",
   "chat.policy.linkPreviews.blockedDomains": "Domény blokované pre ukážky odkazov",
-  "chat.policy.linkPreviews.allowedDomains": "Domény povolené pre ukážky odkazov (prázdne pole povolí všetky neblokované domény)",
+  "chat.policy.linkPreviews.allowedDomains":
+    "Domény povolené pre ukážky odkazov (prázdne pole povolí všetky neblokované domény)",
   "chat.policy.linkPreviews.domainsHint": "example.com, docs.partner.org",
   "chat.deleteMessage": "Odstrániť",
   "chat.linkCopied": "Odkaz bol skopírovaný",
@@ -1336,8 +1425,10 @@ export default {
   "chat.capture.screenshotName": "Snímka obrazovky",
   "chat.capture.recordingName": "Nahrávanie obrazovky",
   "chat.capture.problem.unsupported": "Váš prehliadač tu nemôže zachytiť obrazovku.",
-  "chat.capture.problem.busy": "Skontrolujte povolenie na nahrávanie obrazovky v nastaveniach systému a potom vyberte otvorené okno.",
-  "chat.capture.loadFailed": "Nástroje na zachytenie obrazovky sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
+  "chat.capture.problem.busy":
+    "Skontrolujte povolenie na nahrávanie obrazovky v nastaveniach systému a potom vyberte otvorené okno.",
+  "chat.capture.loadFailed":
+    "Nástroje na zachytenie obrazovky sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
   "chat.capture.problem.failed": "Zachytenie obrazovky zlyhalo. Skúste to znova.",
   "chat.capture.addToMessage": "Pridať do správy",
   "chat.capture.addedAndCopied": "Pridané do správy a skopírované",
@@ -1406,8 +1497,10 @@ export default {
   "chat.desk.back": "Späť na všetkých",
   "chat.desk.file": "Zdieľané: {name}",
   "chat.desk.files": "Zdieľané tu",
-  "chat.desk.headline": "{count, plural, one {# konverzácia má nové správy} few {# konverzácie majú nové správy} many {# konverzácie má nové správy} other {# konverzácií má nové správy}}",
-  "chat.desk.latest": "{count, plural, =0 {{name}: {text}} one {# neprečítaná konverzácia. {name}: {text}} few {# neprečítané konverzácie. {name}: {text}} many {# neprečítanej konverzácie. {name}: {text}} other {# neprečítaných konverzácií. {name}: {text}}}",
+  "chat.desk.headline":
+    "{count, plural, one {# konverzácia má nové správy} few {# konverzácie majú nové správy} many {# konverzácie má nové správy} other {# konverzácií má nové správy}}",
+  "chat.desk.latest":
+    "{count, plural, =0 {{name}: {text}} one {# neprečítaná konverzácia. {name}: {text}} few {# neprečítané konverzácie. {name}: {text}} many {# neprečítanej konverzácie. {name}: {text}} other {# neprečítaných konverzácií. {name}: {text}}}",
   "chat.desk.like": "Reagovať 👍",
   "chat.desk.liked": "Reakcia 👍 odoslaná: {name}",
   "chat.desk.lines": "Najnovšie správy: {name}",
@@ -1440,14 +1533,17 @@ export default {
   "chat.desk.show": "Správy: {name}",
   "chat.desk.showNew": "Nové správy: {name}",
   "chat.desk.unread": "neprečítané",
-  "chat.secretary.access": "{members, plural, one {# člen potrebuje prístup} few {# členovia potrebujú prístup} other {# členov potrebuje prístup}} · {files, plural, one {# súbor} few {# súbory} other {# súborov}}",
-  "chat.secretary.accessUnknown": "{files, plural, one {Niektorí členovia nemôžu otvoriť tento súbor} few {Prístup k # súborom je obmedzený} other {Prístup k # súborom je obmedzený}}",
+  "chat.secretary.access":
+    "{members, plural, one {# člen potrebuje prístup} few {# členovia potrebujú prístup} other {# členov potrebuje prístup}} · {files, plural, one {# súbor} few {# súbory} other {# súborov}}",
+  "chat.secretary.accessUnknown":
+    "{files, plural, one {Niektorí členovia nemôžu otvoriť tento súbor} few {Prístup k # súborom je obmedzený} other {Prístup k # súborom je obmedzený}}",
   "chat.secretary.shareFiles": "Zdieľať súbory",
   "chat.secretary.backToDraft": "Späť na koncept",
   "chat.secretary.shareNote": "Zdieľanie sa prejaví okamžite. Odpoveď zostane v konceptoch, kým ju neodošlete.",
-  "chat.post.restricted": "{count, plural, one {Prístup k # zdroju je obmedzený} other {Prístup k # zdrojom je obmedzený}}",
+  "chat.post.restricted":
+    "{count, plural, one {Prístup k # zdroju je obmedzený} other {Prístup k # zdrojom je obmedzený}}",
   "chat.secretary.invalidPost": "Asistent nemohol vytvoriť kartu. Zopakujte požiadavku.",
   "chat.widget.messages.description": "Čo vám ľudia napísali, jedna bublina na osobu, s odpoveďou priamo na mieste.",
   "chat.widget.messages.label": "Čet",
-  "chat.shared.commenter": "Môže komentovať"
+  "chat.shared.commenter": "Môže komentovať",
 };

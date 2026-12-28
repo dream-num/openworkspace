@@ -32,7 +32,32 @@ if (!release) {
 const migrationsScript = join(root, "scripts", "migrations.mjs");
 const contractsScript = join(root, "scripts", "contract-compat.mjs");
 
-execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", migrationsScript, "--freeze", "--release", release], { stdio: "inherit" });
-execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", contractsScript, "--write-baseline", "--freeze", "--release", release], { stdio: "inherit" });
+execFileSync(
+  process.execPath,
+  [
+    "--experimental-strip-types",
+    "--no-warnings=ExperimentalWarning",
+    migrationsScript,
+    "--freeze",
+    "--release",
+    release,
+  ],
+  { stdio: "inherit" },
+);
+execFileSync(
+  process.execPath,
+  [
+    "--experimental-strip-types",
+    "--no-warnings=ExperimentalWarning",
+    contractsScript,
+    "--write-baseline",
+    "--freeze",
+    "--release",
+    release,
+  ],
+  { stdio: "inherit" },
+);
 
-console.log(`\nStability baselines frozen for release ${release}. Next: update the compatibility rule in AGENTS.md (see docs/guides/stability.md) and run pnpm verify.`);
+console.log(
+  `\nStability baselines frozen for release ${release}. Next: update the compatibility rule in AGENTS.md (see docs/guides/stability.md) and run pnpm verify.`,
+);

@@ -1,5 +1,5 @@
-import { createElement, useEffect, type ReactNode } from "react";
 import { hasDirectionControls, hasRightToLeft, isolate, text } from "@open-workspace/intl/text";
+import { createElement, useEffect, type ReactNode } from "react";
 
 /*
  * Text that people wrote, shown and taken by the page (G5; GLB-044 to GLB-047). A name may be in any language and
@@ -19,7 +19,8 @@ export function UserText({ children, className }: { children: ReactNode; classNa
   // A name in a script the interface language does not use brings that script's fonts with it (GLB-043).
   // The fonts load apart from the first script, and only once a text beyond Latin is on screen.
   useEffect(() => {
-    if (typeof children === "string" && /[^\u0000-\u024F]/.test(children)) void import("./fonts.ts").then(({ needFontsFor }) => needFontsFor(children));
+    if (typeof children === "string" && /[^\u0000-\u024F]/.test(children))
+      void import("./fonts.ts").then(({ needFontsFor }) => needFontsFor(children));
   }, [children]);
   return createElement("bdi", { className }, children);
 }
@@ -33,7 +34,12 @@ export function embedded(name: string): string {
   return hasRightToLeft(name) || hasDirectionControls(name) ? isolate(name) : name;
 }
 
-type KeyLike = { key?: string; keyCode?: number; isComposing?: boolean; nativeEvent?: { isComposing?: boolean; keyCode?: number } };
+type KeyLike = {
+  key?: string;
+  keyCode?: number;
+  isComposing?: boolean;
+  nativeEvent?: { isComposing?: boolean; keyCode?: number };
+};
 
 /**
  * Whether a key was pressed while an input method was composing. Enter then confirms a candidate and Escape

@@ -11,29 +11,56 @@ import { menu, saved } from "./support/workspace";
  * who may only comment mentions people like anyone.
  */
 
-interface Listed { notifications: { title: string; app: string; category: string }[] }
-interface Threads { threads: { threadId: string; comments: { commentId: string; replyToCommentId?: string; author: { id: string }; text: string; mentions: { person: { id: string } }[] }[] }[] }
+interface Listed {
+  notifications: { title: string; app: string; category: string }[];
+}
+interface Threads {
+  threads: {
+    threadId: string;
+    comments: {
+      commentId: string;
+      replyToCommentId?: string;
+      author: { id: string };
+      text: string;
+      mentions: { person: { id: string } }[];
+    }[];
+  }[];
+}
 
 const DELAY_KEY = "notifications.mention.delaySeconds";
 const DELAY_SECONDS = 12;
 const notice = (page: Page) => page.getByTestId("mention-notice");
 const panel = (page: Page) => page.getByTestId("office-mention-panel");
 const person = (page: Page, name: RegExp) => panel(page).getByRole("option", { name });
-const idOf = async (page: Page): Promise<string> => (await (await page.request.get(api("session"))).json()).principal.user.id;
-const version = async (hedy: Page) => (await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" }))
-  .find((setting) => setting.key === DELAY_KEY)?.own?.version ?? 0;
-const told = async (page: Page) => (await call<Listed>(page, "notifications.notification.list", { limit: 100 })).notifications
-  .filter((entry) => entry.app === "office" && entry.category === "mention").map((entry) => entry.title);
+const idOf = async (page: Page): Promise<string> =>
+  (await (await page.request.get(api("session"))).json()).principal.user.id;
+const version = async (hedy: Page) =>
+  (
+    await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" })
+  ).find((setting) => setting.key === DELAY_KEY)?.own?.version ?? 0;
+const told = async (page: Page) =>
+  (await call<Listed>(page, "notifications.notification.list", { limit: 100 })).notifications
+    .filter((entry) => entry.app === "office" && entry.category === "mention")
+    .map((entry) => entry.title);
 async function clear(page: Page) {
-  const { notifications } = await call<{ notifications: { id: string }[] }>(page, "notifications.notification.list", { limit: 100 });
-  if (notifications.length) await call(page, "notifications.notification.remove", { ids: notifications.map((entry) => entry.id) });
+  const { notifications } = await call<{ notifications: { id: string }[] }>(page, "notifications.notification.list", {
+    limit: 100,
+  });
+  if (notifications.length)
+    await call(page, "notifications.notification.remove", { ids: notifications.map((entry) => entry.id) });
 }
 const pastTheDelay = (page: Page) => page.waitForTimeout(DELAY_SECONDS * 1000 + 3000);
 /** The comments of a document as they are kept: each one's words, without the space after a last mention, and whom it mentions. */
-const kept = async (page: Page, id: string) => (await call<Threads>(page, "office.comment.list", { id })).threads
-  .map((thread) => thread.comments.map((comment) => ({ text: comment.text.trim(), mentions: comment.mentions.map((mention) => mention.person.id) })));
+const kept = async (page: Page, id: string) =>
+  (await call<Threads>(page, "office.comment.list", { id })).threads.map((thread) =>
+    thread.comments.map((comment) => ({
+      text: comment.text.trim(),
+      mentions: comment.mentions.map((mention) => mention.person.id),
+    })),
+  );
 /** A thread's card, in the side panel or beside its place. */
-const card = (page: Page, text: string): Locator => page.locator('[id^="PANEL-"], [id^="CELL-"]').filter({ hasText: text }).filter({ visible: true }).first();
+const card = (page: Page, text: string): Locator =>
+  page.locator('[id^="PANEL-"], [id^="CELL-"]').filter({ hasText: text }).filter({ visible: true }).first();
 /**
  * Opens the side panel of comments. A document opened with its caret in a commented text opens the panel itself, and the
  * button closes it then: it is pressed again where the two met. A board and a smart table have a button of the SDK's too.
@@ -41,7 +68,11 @@ const card = (page: Page, text: string): Locator => page.locator('[id^="PANEL-"]
 async function openComments(page: Page) {
   const title = page.locator('[data-u-comp="sidebar"]').getByText("Comments", { exact: true });
   await expect(async () => {
-    if (!await title.isVisible()) await page.getByRole("button", { name: /^(Open )?comments$/i }).first().click();
+    if (!(await title.isVisible()))
+      await page
+        .getByRole("button", { name: /^(Open )?comments$/i })
+        .first()
+        .click();
     await expect(title).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 20_000 });
 }
@@ -50,7 +81,9 @@ async function reply(thread: Locator, text: string) {
   await thread.getByText(text).first().click();
   await thread.locator("canvas").last().click();
   // The canvas can receive the click before Univer transfers input to its reply editor.
-  await expect(thread.page().locator('[data-u-comp="editor"][id*="COMMENT_EDITOR"][contenteditable="true"]:focus')).toBeAttached();
+  await expect(
+    thread.page().locator('[data-u-comp="editor"][id*="COMMENT_EDITOR"][contenteditable="true"]:focus'),
+  ).toBeAttached();
 }
 
 let accounts: Page[];
@@ -69,10 +102,18 @@ test.beforeAll(async ({ browser }, info) => {
   }
   ada = await idOf(adaPage);
   grace = await idOf(gracePage);
-  await call(hedy, "admin.setting.change", { key: DELAY_KEY, value: DELAY_SECONDS, expectedVersion: await version(hedy) });
+  await call(hedy, "admin.setting.change", {
+    key: DELAY_KEY,
+    value: DELAY_SECONDS,
+    expectedVersion: await version(hedy),
+  });
 });
 test.afterAll(async () => {
-  if (accounts?.[0]) await call(accounts[0], "admin.setting.change", { key: DELAY_KEY, expectedVersion: await version(accounts[0]) }).catch(() => {});
+  if (accounts?.[0])
+    await call(accounts[0], "admin.setting.change", {
+      key: DELAY_KEY,
+      expectedVersion: await version(accounts[0]),
+    }).catch(() => {});
   try {
     for (const page of originallyQuiet) await call(page, "office.mention.preference.set", { quiet: true });
   } finally {
@@ -85,11 +126,18 @@ test("Docs: someone who may only comment mentions a person in a new thread; the 
   test.setTimeout(180_000);
   const [, adaPage, gracePage] = accounts;
   await clear(adaPage);
-  const doc = await call<{ id: string }>(adaPage, "office.document.create", { kind: "doc", name: `Reviewed ${Date.now()}`, text: "Office acceptance paragraph" });
+  const doc = await call<{ id: string }>(adaPage, "office.document.create", {
+    kind: "doc",
+    name: `Reviewed ${Date.now()}`,
+    text: "Office acceptance paragraph",
+  });
   await call(adaPage, "drive.access.grant", { id: doc.id, subject: { kind: "user", id: grace }, role: "commenter" });
   await visit(gracePage, `#/file/${doc.id}`);
   await saved(gracePage, 120_000);
-  await gracePage.locator(".univer-host canvas:visible").last().click({ position: { x: 550, y: 100 } });
+  await gracePage
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 550, y: 100 } });
   for (const _ of "Office acceptance paragraph") await gracePage.keyboard.press("ArrowLeft");
   for (const _ of "Office") await gracePage.keyboard.press("Shift+ArrowRight");
   await gracePage.getByRole("button", { name: "Insert comment", exact: true }).click();
@@ -117,10 +165,18 @@ test("Docs: someone who may only comment mentions a person in a new thread; the 
   await expect(person(gracePage, /Ada Lovelace/)).toBeVisible({ timeout: 15_000 });
   const keys = await gracePage.context().newCDPSession(gracePage);
   // Both "ad" and "ada" match Ada. Wait for the committed text's results before picking her.
-  const composed = gracePage.waitForResponse((response) => response.url() === api("capabilities/organization.people.search")
-    && response.request().postDataJSON()?.query === "ada");
+  const composed = gracePage.waitForResponse(
+    (response) =>
+      response.url() === api("capabilities/organization.people.search") &&
+      response.request().postDataJSON()?.query === "ada",
+  );
   await keys.send("Input.imeSetComposition", { text: "a", selectionStart: 1, selectionEnd: 1 });
-  await keys.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 229 });
+  await keys.send("Input.dispatchKeyEvent", {
+    type: "rawKeyDown",
+    key: "Enter",
+    code: "Enter",
+    windowsVirtualKeyCode: 229,
+  });
   await expect(person(gracePage, /Ada Lovelace/), "the panel is still open").toBeVisible();
   await keys.send("Input.insertText", { text: "a" });
   await composed;
@@ -134,7 +190,9 @@ test("Docs: someone who may only comment mentions a person in a new thread; the 
   expect(await kept(gracePage, doc.id)).toEqual([]);
 
   await send.click();
-  await expect.poll(() => kept(gracePage, doc.id), { timeout: 20_000 }).toEqual([[{ text: "Ask @Ada Lovelace first", mentions: [ada] }]]);
+  await expect
+    .poll(() => kept(gracePage, doc.id), { timeout: 20_000 })
+    .toEqual([[{ text: "Ask @Ada Lovelace first", mentions: [ada] }]]);
   await expect(notice(gracePage)).toContainText(/^Ada Lovelace will be notified in \d+ seconds?/, { timeout: 15_000 });
   await expect.poll(() => told(adaPage), { timeout: 40_000 }).toEqual(["Grace Hopper mentioned you in a comment"]);
 
@@ -143,7 +201,11 @@ test("Docs: someone who may only comment mentions a person in a new thread; the 
     const response = await adaPage.request.get(api("files/" + doc.id + "/content"));
     expect(response.status()).toBe(200);
     const { dataStream, customDecorations } = (await response.json()).body as IDocumentBody;
-    return customDecorations?.filter((mark) => mark.id === root.commentId).map((mark) => dataStream.slice(mark.startIndex, mark.endIndex + 1)) ?? [];
+    return (
+      customDecorations
+        ?.filter((mark) => mark.id === root.commentId)
+        .map((mark) => dataStream.slice(mark.startIndex, mark.endIndex + 1)) ?? []
+    );
   };
   await expect.poll(selection, { timeout: 15_000 }).toEqual(["Office"]);
 
@@ -186,7 +248,8 @@ test("Silent mentions follow the author across Office files and keep the choice 
   const preference = (page: Page) => call<{ quiet: boolean }>(page, "office.mention.preference.get", {});
   const original = await preference(author);
   const toggle = panel(author).getByRole("switch", { name: "Silent mentions" });
-  const mentions = async (id: string) => (await call<{ mentions: { withoutNotifying?: true }[] }>(author, "office.mention.list", { id })).mentions;
+  const mentions = async (id: string) =>
+    (await call<{ mentions: { withoutNotifying?: true }[] }>(author, "office.mention.list", { id })).mentions;
   await clear(reader);
   try {
     await call(author, "office.mention.preference.set", { quiet: false });
@@ -194,7 +257,10 @@ test("Silent mentions follow the author across Office files and keep the choice 
     await call(author, "drive.access.grant", { id: doc.id, subject: { kind: "user", id: grace }, role: "viewer" });
     await visit(author, `#/file/${doc.id}`);
     await saved(author, 90_000);
-    await author.locator(".univer-host canvas:visible").last().click({ position: { x: 600, y: 200 } });
+    await author
+      .locator(".univer-host canvas:visible")
+      .last()
+      .click({ position: { x: 600, y: 200 } });
     await author.keyboard.type("Reviewed by @hop");
     await expect(person(author, /Grace Hopper/)).toBeVisible({ timeout: 15_000 });
     await expect(toggle).not.toBeChecked();
@@ -207,7 +273,11 @@ test("Silent mentions follow the author across Office files and keep the choice 
     expect(await preference(author)).toEqual({ quiet: true });
     expect(await preference(reader)).toEqual({ quiet: false });
 
-    const sheet = await call<{ id: string }>(reader, "office.document.create", { kind: "sheet", name: "Visit schedule", rows: [["Date"]] });
+    const sheet = await call<{ id: string }>(reader, "office.document.create", {
+      kind: "sheet",
+      name: "Visit schedule",
+      rows: [["Date"]],
+    });
     await call(reader, "drive.access.grant", { id: sheet.id, subject: { kind: "user", id: ada }, role: "commenter" });
     await call(reader, "office.comment.add", { id: sheet.id, cell: "A1", text: "Who can attend?" });
     await visit(author, `#/file/${sheet.id}`);
@@ -244,18 +314,26 @@ test("Silent mentions follow the author across Office files and keep the choice 
     await expect(toggle).not.toBeChecked();
     // Keep typing while the real access check is in flight.
     const resume = Promise.withResolvers<void>();
-    await author.route(api("capabilities/drive.file.access.check"), async (route) => {
-      await resume.promise;
-      await route.continue();
-    }, { times: 1 });
+    await author.route(
+      api("capabilities/drive.file.access.check"),
+      async (route) => {
+        await resume.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
     try {
       await person(author, /Grace Hopper/).click();
       await author.keyboard.type("today");
-    } finally { resume.resolve(); }
+    } finally {
+      resume.resolve();
+    }
     await expect(panel(author)).toHaveCount(0);
     await author.keyboard.type(".");
     await send.click();
-    await expect.poll(async () => (await kept(author, sheet.id))[0].at(-1)).toEqual({ text: "Please confirm @Grace Hopper today.", mentions: [grace] });
+    await expect
+      .poll(async () => (await kept(author, sheet.id))[0].at(-1))
+      .toEqual({ text: "Please confirm @Grace Hopper today.", mentions: [grace] });
     await expect.poll(() => told(reader), { timeout: 40_000 }).toEqual(["Ada Lovelace mentioned you in a comment"]);
   } finally {
     await call(author, "office.mention.preference.set", original);
@@ -265,9 +343,17 @@ test("Silent mentions follow the author across Office files and keep the choice 
 test("Sheets: the owner can resolve and reopen a thread after another person's reply", async () => {
   test.setTimeout(120_000);
   const [owner, commenter] = accounts;
-  const { id } = await call<{ id: string }>(owner, "office.document.create", { kind: "sheet", name: "Visit estimates", rows: [["Rail"]] });
+  const { id } = await call<{ id: string }>(owner, "office.document.create", {
+    kind: "sheet",
+    name: "Visit estimates",
+    rows: [["Rail"]],
+  });
   await call(owner, "drive.access.grant", { id, subject: { kind: "user", id: ada }, role: "commenter" });
-  const { threadId } = await call<{ threadId: string }>(owner, "office.comment.add", { id, cell: "A1", text: "Both trips?" });
+  const { threadId } = await call<{ threadId: string }>(owner, "office.comment.add", {
+    id,
+    cell: "A1",
+    text: "Both trips?",
+  });
   await call(commenter, "office.comment.reply", { id, threadId, text: "Yes, both trips." });
 
   await visit(owner, `#/file/${id}`);
@@ -276,7 +362,9 @@ test("Sheets: the owner can resolve and reopen a thread after another person's r
   const thread = owner.locator(`[id^="PANEL-"][id$="-${threadId}"]`);
   const resolve = thread.getByRole("button", { name: "Mark as resolved and hide discussion", exact: true });
   const reopen = thread.getByRole("button", { name: "Re-open", exact: true });
-  const resolved = async () => (await call<{ threads: { resolved: boolean }[] }>(commenter, "office.comment.list", { id, threadId })).threads[0].resolved;
+  const resolved = async () =>
+    (await call<{ threads: { resolved: boolean }[] }>(commenter, "office.comment.list", { id, threadId })).threads[0]
+      .resolved;
   await expect(resolve.locator("svg")).toBeVisible();
   await resolve.hover();
   await expect(owner.getByRole("tooltip").filter({ hasText: "Mark as resolved" })).toHaveCount(1);
@@ -291,12 +379,29 @@ test("Sheets: the owner can resolve and reopen a thread after another person's r
 test("Sheets: another account and a fresh page show the exact reply being answered, even after removing the prefilled mention", async () => {
   test.setTimeout(150_000);
   const [hedy, adaPage, gracePage] = accounts;
-  const { id } = await call<{ id: string }>(hedy, "office.document.create", { kind: "sheet", name: "Cost review", rows: [["Estimate"]] });
-  for (const user of [ada, grace]) await call(hedy, "drive.access.grant", { id, subject: { kind: "user", id: user }, role: "commenter" });
-  const { threadId } = await call<{ threadId: string }>(hedy, "office.comment.add", { id, cell: "A1", text: "Cost review" });
+  const { id } = await call<{ id: string }>(hedy, "office.document.create", {
+    kind: "sheet",
+    name: "Cost review",
+    rows: [["Estimate"]],
+  });
+  for (const user of [ada, grace])
+    await call(hedy, "drive.access.grant", { id, subject: { kind: "user", id: user }, role: "commenter" });
+  const { threadId } = await call<{ threadId: string }>(hedy, "office.comment.add", {
+    id,
+    cell: "A1",
+    text: "Cost review",
+  });
   await call(hedy, "office.comment.add", { id, cell: "B2", text: "Other review" });
-  const first = await call<{ commentId: string }>(adaPage, "office.comment.reply", { id, threadId, text: "First estimate" });
-  const second = await call<{ commentId: string }>(adaPage, "office.comment.reply", { id, threadId, text: "Second estimate" });
+  const first = await call<{ commentId: string }>(adaPage, "office.comment.reply", {
+    id,
+    threadId,
+    text: "First estimate",
+  });
+  const second = await call<{ commentId: string }>(adaPage, "office.comment.reply", {
+    id,
+    threadId,
+    text: "Second estimate",
+  });
   async function open(page: Page) {
     await visit(page, `#/file/${id}`);
     await saved(page, 60_000);
@@ -311,8 +416,16 @@ test("Sheets: another account and a fresh page show the exact reply being answer
   await gracePage.keyboard.press(process.platform === "darwin" ? "Meta+a" : "Control+a");
   await gracePage.keyboard.type("Approved estimate");
   await thread(gracePage).getByRole("button", { name: "Reply", exact: true }).last().click();
-  const comments = async () => (await call<Threads>(adaPage, "office.comment.list", { id, threadId })).threads[0].comments;
-  await expect.poll(async () => (await comments()).at(-1)).toMatchObject({ author: { id: grace }, text: "Approved estimate", mentions: [], replyToCommentId: second.commentId });
+  const comments = async () =>
+    (await call<Threads>(adaPage, "office.comment.list", { id, threadId })).threads[0].comments;
+  await expect
+    .poll(async () => (await comments()).at(-1))
+    .toMatchObject({
+      author: { id: grace },
+      text: "Approved estimate",
+      mentions: [],
+      replyToCommentId: second.commentId,
+    });
   const { commentId } = (await comments()).at(-1)!;
   const row = (page: Page) => thread(page).locator(`[data-comment-id="${commentId}"]`);
   const quote = (page: Page) => row(page).locator(`[data-reply-to-comment-id="${second.commentId}"]`);
@@ -344,7 +457,11 @@ test("Sheets: a person picked with the mouse in a new thread is taken back by Un
   test.setTimeout(240_000);
   const [, adaPage, gracePage] = accounts;
   await clear(gracePage);
-  const book = await call<{ id: string }>(adaPage, "office.document.create", { kind: "sheet", name: `Budget ${Date.now()}`, rows: [["Owner"]] });
+  const book = await call<{ id: string }>(adaPage, "office.document.create", {
+    kind: "sheet",
+    name: `Budget ${Date.now()}`,
+    rows: [["Owner"]],
+  });
   await call(adaPage, "drive.access.grant", { id: book.id, subject: { kind: "user", id: grace }, role: "viewer" });
   await visit(adaPage, `#/file/${book.id}`);
   await saved(adaPage, 120_000);
@@ -358,9 +475,13 @@ test("Sheets: a person picked with the mouse in a new thread is taken back by Un
   await expect(send, "picking a person leaves the draft open").toBeVisible();
   await adaPage.keyboard.type("soon");
   await send.click();
-  await expect.poll(() => kept(adaPage, book.id), { timeout: 20_000 }).toEqual([[{ text: "Check with @Grace Hopper soon", mentions: [grace] }]]);
+  await expect
+    .poll(() => kept(adaPage, book.id), { timeout: 20_000 })
+    .toEqual([[{ text: "Check with @Grace Hopper soon", mentions: [grace] }]]);
   await notice(adaPage).getByRole("button", { name: "Undo" }).click({ timeout: 15_000 });
-  await expect.poll(() => kept(adaPage, book.id), { timeout: 20_000 }).toEqual([[{ text: "Check with soon", mentions: [] }]]);
+  await expect
+    .poll(() => kept(adaPage, book.id), { timeout: 20_000 })
+    .toEqual([[{ text: "Check with soon", mentions: [] }]]);
   await pastTheDelay(adaPage);
   expect(await told(gracePage)).toEqual([]);
 
@@ -369,9 +490,10 @@ test("Sheets: a person picked with the mouse in a new thread is taken back by Un
   await reply(card(adaPage, "Check with soon"), "Check with soon");
   await adaPage.keyboard.type("@ada");
   await expect(person(adaPage, /Ada Lovelace/)).toBeVisible();
-  const pending = Promise.withResolvers<void>(), release = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<void>(),
+    release = Promise.withResolvers<void>();
   const search = api("capabilities/organization.people.search");
-  await adaPage.route(search, async route => {
+  await adaPage.route(search, async (route) => {
     if (route.request().postDataJSON()?.query === "gra") {
       pending.resolve();
       await release.promise;
@@ -395,16 +517,28 @@ test("Sheets: a person picked with the mouse in a new thread is taken back by Un
   await expect(panel(adaPage)).toHaveCount(0);
   await adaPage.keyboard.type("please");
   await card(adaPage, "Check with soon").getByRole("button", { name: "Reply", exact: true }).last().click();
-  await expect.poll(() => kept(adaPage, book.id), { timeout: 20_000 }).toEqual([[{ text: "Check with soon", mentions: [] }, { text: "@Grace Hopper please", mentions: [grace] }]]);
+  await expect
+    .poll(() => kept(adaPage, book.id), { timeout: 20_000 })
+    .toEqual([
+      [
+        { text: "Check with soon", mentions: [] },
+        { text: "@Grace Hopper please", mentions: [grace] },
+      ],
+    ]);
   await expect.poll(() => told(gracePage), { timeout: 40_000 }).toEqual(["Ada Lovelace mentioned you in a comment"]);
 
   await gracePage.bringToFront();
   await visit(gracePage, "#/files");
   await gracePage.getByRole("button", { name: /^Notifications: [1-9]/ }).click();
   const opened = gracePage.waitForEvent("popup");
-  await gracePage.getByRole("list", { name: "Notifications" }).getByText("Ada Lovelace mentioned you in a comment").click();
+  await gracePage
+    .getByRole("list", { name: "Notifications" })
+    .getByText("Ada Lovelace mentioned you in a comment")
+    .click();
   const editor = await opened;
-  await expect(editor.locator('[data-u-comp="sidebar"] [data-comment-active="true"]')).toContainText("please", { timeout: 20_000 });
+  await expect(editor.locator('[data-u-comp="sidebar"] [data-comment-active="true"]')).toContainText("please", {
+    timeout: 20_000,
+  });
   await editor.close();
   await expect(gracePage).toHaveURL(/#\/files$/);
 });
@@ -414,7 +548,11 @@ test("an edited comment tells only whom it newly names; the SDK's own Reply butt
   const [, adaPage, gracePage] = accounts;
   await clear(gracePage);
   await clear(adaPage);
-  const book = await call<{ id: string }>(adaPage, "office.document.create", { kind: "sheet", name: `Edited ${Date.now()}`, rows: [["Owner"]] });
+  const book = await call<{ id: string }>(adaPage, "office.document.create", {
+    kind: "sheet",
+    name: `Edited ${Date.now()}`,
+    rows: [["Owner"]],
+  });
   await call(adaPage, "drive.access.grant", { id: book.id, subject: { kind: "user", id: grace }, role: "commenter" });
   await call(adaPage, "office.comment.add", { id: book.id, cell: "B2", text: "Who owns this?" });
   await visit(adaPage, `#/file/${book.id}`);
@@ -429,7 +567,9 @@ test("an edited comment tells only whom it newly names; the SDK's own Reply butt
   await expect(person(adaPage, /Grace Hopper/)).toHaveAttribute("aria-selected", "true", { timeout: 15_000 });
   await adaPage.keyboard.press("Enter");
   await adaPage.getByRole("button", { name: "Save", exact: true }).click();
-  await expect.poll(() => kept(adaPage, book.id), { timeout: 20_000 }).toEqual([[{ text: "Who owns this? @Grace Hopper", mentions: [grace] }]]);
+  await expect
+    .poll(() => kept(adaPage, book.id), { timeout: 20_000 })
+    .toEqual([[{ text: "Who owns this? @Grace Hopper", mentions: [grace] }]]);
   await expect.poll(() => told(gracePage), { timeout: 40_000 }).toEqual(["Ada Lovelace mentioned you in a comment"]);
   // Edited again, the comment keeps its mention, and Grace is not told a second time.
   const mentioning = card(adaPage, "Who owns this?");
@@ -439,7 +579,9 @@ test("an edited comment tells only whom it newly names; the SDK's own Reply butt
   await adaPage.keyboard.press(process.platform === "darwin" ? "Meta+ArrowRight" : "End");
   await adaPage.keyboard.type("today");
   await adaPage.getByRole("button", { name: "Save", exact: true }).click();
-  await expect.poll(() => kept(adaPage, book.id), { timeout: 20_000 }).toEqual([[{ text: "Who owns this? @Grace Hopper today", mentions: [grace] }]]);
+  await expect
+    .poll(() => kept(adaPage, book.id), { timeout: 20_000 })
+    .toEqual([[{ text: "Who owns this? @Grace Hopper today", mentions: [grace] }]]);
   await pastTheDelay(adaPage);
   expect(await told(gracePage)).toHaveLength(1);
 
@@ -451,20 +593,50 @@ test("an edited comment tells only whom it newly names; the SDK's own Reply butt
   await read.getByRole("button", { name: "Reply", exact: true }).first().click();
   await gracePage.keyboard.type("I do");
   await read.getByRole("button", { name: "Reply", exact: true }).last().click();
-  await expect.poll(async () => (await kept(adaPage, book.id))[0][1], { timeout: 20_000 }).toEqual({ text: "@Ada Lovelace I do", mentions: [ada] });
+  await expect
+    .poll(async () => (await kept(adaPage, book.id))[0][1], { timeout: 20_000 })
+    .toEqual({ text: "@Ada Lovelace I do", mentions: [ada] });
   await expect.poll(() => told(adaPage), { timeout: 40_000 }).toEqual(["Grace Hopper mentioned you in a comment"]);
 });
 
 test("Slides, boards and smart tables: @ works in their comments too, and Escape closes the panel before it closes a draft", async () => {
   test.setTimeout(240_000);
   const [, adaPage] = accounts;
-  const deck = await call<{ id: string }>(adaPage, "office.document.create", { kind: "slide", name: `Pitch ${Date.now()}`, slides: [{ title: "Opening" }] });
-  const { slides: [slide] } = await call<{ slides: { id: string; elements: { id: string }[] }[] }>(adaPage, "office.slide.read", { id: deck.id });
-  const board = await call<{ id: string }>(adaPage, "office.document.create", { kind: "board", name: `Ideas ${Date.now()}` });
-  const { added: [sticky] } = await call<{ added: string[] }>(adaPage, "office.board.add", { id: board.id, items: [{ type: "sticky", text: "Idea" }] });
-  const table = await call<{ id: string }>(adaPage, "office.document.create", { kind: "base", name: `Tasks ${Date.now()}` });
-  const { records: [record] } = await call<{ records: { id: string }[] }>(adaPage, "office.base.write", { id: table.id, records: [{ values: { Name: "Call" } }] });
-  for (const [id, place] of [[deck.id, { pageId: slide.id, elementId: slide.elements[0].id }], [board.id, { elementId: sticky }], [table.id, { recordId: record.id }]] as const) {
+  const deck = await call<{ id: string }>(adaPage, "office.document.create", {
+    kind: "slide",
+    name: `Pitch ${Date.now()}`,
+    slides: [{ title: "Opening" }],
+  });
+  const {
+    slides: [slide],
+  } = await call<{ slides: { id: string; elements: { id: string }[] }[] }>(adaPage, "office.slide.read", {
+    id: deck.id,
+  });
+  const board = await call<{ id: string }>(adaPage, "office.document.create", {
+    kind: "board",
+    name: `Ideas ${Date.now()}`,
+  });
+  const {
+    added: [sticky],
+  } = await call<{ added: string[] }>(adaPage, "office.board.add", {
+    id: board.id,
+    items: [{ type: "sticky", text: "Idea" }],
+  });
+  const table = await call<{ id: string }>(adaPage, "office.document.create", {
+    kind: "base",
+    name: `Tasks ${Date.now()}`,
+  });
+  const {
+    records: [record],
+  } = await call<{ records: { id: string }[] }>(adaPage, "office.base.write", {
+    id: table.id,
+    records: [{ values: { Name: "Call" } }],
+  });
+  for (const [id, place] of [
+    [deck.id, { pageId: slide.id, elementId: slide.elements[0].id }],
+    [board.id, { elementId: sticky }],
+    [table.id, { recordId: record.id }],
+  ] as const) {
     await call(adaPage, "drive.access.grant", { id, subject: { kind: "user", id: grace }, role: "viewer" });
     await call(adaPage, "office.comment.add", { id, ...place, text: "Is this right?" });
     await visit(adaPage, `#/file/${id}`);
@@ -483,6 +655,13 @@ test("Slides, boards and smart tables: @ works in their comments too, and Escape
     await expect(panel(adaPage)).toHaveCount(0);
     await adaPage.keyboard.type("knows");
     await thread.getByRole("button", { name: "Reply", exact: true }).last().click();
-    await expect.poll(() => kept(adaPage, id), { timeout: 20_000 }).toEqual([[{ text: "Is this right?", mentions: [] }, { text: "@Grace Hopper knows", mentions: [grace] }]]);
+    await expect
+      .poll(() => kept(adaPage, id), { timeout: 20_000 })
+      .toEqual([
+        [
+          { text: "Is this right?", mentions: [] },
+          { text: "@Grace Hopper knows", mentions: [grace] },
+        ],
+      ]);
   }
 });

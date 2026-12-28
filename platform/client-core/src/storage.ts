@@ -1,13 +1,13 @@
 import type { FilePart } from "@open-workspace/core/file-parts";
 import { draftOperations, type DraftReason, type FileDraft } from "@open-workspace/core/files";
 import { describe, kindById } from "./apps";
-import { clearFileOffline } from "./home/offline";
 import { callCapability, CapabilityRefusal } from "./capabilities";
+import { clearFileOffline } from "./home/offline";
 import type { FilePatch, Kind, WorkspaceFile } from "./model";
 import { routes, serverStatus } from "./server";
 import { copyCover, dropCovers, local } from "./storage/local";
-import { moveIn, remote, remoteUpload, type NewIds } from "./storage/remote";
 import type { NewPartOptions } from "./storage/parts";
+import { moveIn, remote, remoteUpload, type NewIds } from "./storage/remote";
 import type { ConvertOptions } from "./storage/store";
 import type { FileStore } from "./storage/store";
 
@@ -27,33 +27,64 @@ export { readCover, saveCover, setStarterFiles, type Cover } from "./storage/loc
 
 const MOVED = "open-workspace:files-on-server";
 // A browser that forbids storage simply asks again on the next visit; the server keeps what it was given.
-const recall = () => { try { return localStorage.getItem(MOVED); } catch { return null; } };
-const remember = (state: string) => { try { localStorage.setItem(MOVED, state); } catch { /* see above */ } };
+const recall = () => {
+  try {
+    return localStorage.getItem(MOVED);
+  } catch {
+    return null;
+  }
+};
+const remember = (state: string) => {
+  try {
+    localStorage.setItem(MOVED, state);
+  } catch {
+    /* see above */
+  }
+};
 // While a move is under way: the ids the server gave to files whose own were taken.
 const NEW_IDS = "open-workspace:moved-ids";
 const newIds: NewIds = {
-  read() { try { return JSON.parse(localStorage.getItem(NEW_IDS) ?? "{}") as Record<string, string>; } catch { return {}; } },
-  write(ids) { try { localStorage.setItem(NEW_IDS, JSON.stringify(ids)); } catch { /* see above */ } },
+  read() {
+    try {
+      return JSON.parse(localStorage.getItem(NEW_IDS) ?? "{}") as Record<string, string>;
+    } catch {
+      return {};
+    }
+  },
+  write(ids) {
+    try {
+      localStorage.setItem(NEW_IDS, JSON.stringify(ids));
+    } catch {
+      /* see above */
+    }
+  },
 };
 
 let chosen: Promise<FileStore> | undefined;
 let onServer = false;
 function store() {
-  return chosen ??= (async () => {
+  return (chosen ??= (async () => {
     const moved = recall();
     if ((await serverStatus(Boolean(moved)))?.modules.files?.ready) {
       if (moved !== "done") {
         remember("moving");
         await moveIn(local, moved === "moving", newIds);
         remember("done");
-        try { localStorage.removeItem(NEW_IDS); } catch { /* see above */ }
+        try {
+          localStorage.removeItem(NEW_IDS);
+        } catch {
+          /* see above */
+        }
       }
       onServer = true;
       return remote;
     }
     if (moved) throw new Error("The workspace server is not running. Start it and reload this page.");
     return local;
-  })().catch((error: unknown) => { chosen = undefined; throw error; });
+  })().catch((error: unknown) => {
+    chosen = undefined;
+    throw error;
+  }));
 }
 
 // Without a server, the tabs of this browser tell each other of their changes. With one, every change reaches every
@@ -61,9 +92,13 @@ function store() {
 const changes = new BroadcastChannel("open-workspace");
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((listener) => listener());
-changes.onmessage = () => { if (!onServer) tell(); };
+changes.onmessage = () => {
+  if (!onServer) tell();
+};
 // Another browser may have changed the server's files while this tab was in the background.
-document.addEventListener("visibilitychange", () => { if (onServer && document.visibilityState === "visible") tell(); });
+document.addEventListener("visibilitychange", () => {
+  if (onServer && document.visibilityState === "visible") tell();
+});
 
 function notify() {
   tell();
@@ -78,12 +113,22 @@ function notify() {
  * Opens an editor's file for collaboration on the workspace server (W8): its unit is made from what the server keeps,
  * or from `initial` for a file with nothing yet. Answers the unit's newest revision.
  */
-export async function openForCollaboration(id: string, initial?: unknown): Promise<{ revision: number; presentedSlides?: unknown }> {
+export async function openForCollaboration(
+  id: string,
+  initial?: unknown,
+): Promise<{ revision: number; presentedSlides?: unknown }> {
   const response = await fetch(window.location.origin + routes.fileUnit(id), {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(initial === undefined ? {} : { initial }),
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(initial === undefined ? {} : { initial }),
   });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new CapabilityRefusal(body.code ?? "internal", typeof body.message === "string" ? body.message : `The workspace server answered ${response.status}.`, body);
+  if (!response.ok)
+    throw new CapabilityRefusal(
+      body.code ?? "internal",
+      typeof body.message === "string" ? body.message : `The workspace server answered ${response.status}.`,
+      body,
+    );
   return body;
 }
 
@@ -101,14 +146,27 @@ export const sharingHere = () => onServer;
 /** Says that the catalog may have changed for reasons the page did not cause itself, such as a share. */
 export const filesChanged = () => notify();
 
-export const filesPlace = () => onServer
-  ? { saved: "workspace.place.server.saved", name: "workspace.place.server.name", kept: "workspace.place.server.kept", note: "workspace.place.server.note" }
-  : { saved: "workspace.place.local.saved", name: "workspace.place.local.name", kept: "workspace.place.local.kept", note: "workspace.place.local.note" };
+export const filesPlace = () =>
+  onServer
+    ? {
+        saved: "workspace.place.server.saved",
+        name: "workspace.place.server.name",
+        kept: "workspace.place.server.kept",
+        note: "workspace.place.server.note",
+      }
+    : {
+        saved: "workspace.place.local.saved",
+        name: "workspace.place.local.name",
+        kept: "workspace.place.local.kept",
+        note: "workspace.place.local.note",
+      };
 
 /** Calls `listener` whenever the catalog may have changed: in this tab, and without a server in another tab of this browser. */
 export function subscribe(listener: () => void) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 export const listFiles = async () => (await store()).list();
@@ -153,19 +211,28 @@ export const readFilePart = async (id: string, name: string): Promise<Blob> => (
  * Adds bytes to a file as a part and answers it: its `name` is what the file's content keeps to find the bytes again.
  * Bytes the file already has answer the part there is.
  */
-export const putFilePart = async (id: string, bytes: Blob, options?: NewPartOptions): Promise<FilePart> => (await partsStore()).put(id, bytes, options);
+export const putFilePart = async (id: string, bytes: Blob, options?: NewPartOptions): Promise<FilePart> =>
+  (await partsStore()).put(id, bytes, options);
 
 /**
  * The address of a part's bytes, for an element that loads them itself, such as an image. The server answers it only
  * to whoever may read the file, and no cache keeps the answer.
  */
-export const filePartUrl = (id: string, name: string) => window.location.origin + routes.filePart(id, encodeURIComponent(name));
+export const filePartUrl = (id: string, name: string) =>
+  window.location.origin + routes.filePart(id, encodeURIComponent(name));
 
-export async function createFile(kind: Kind, parentId: string | null, options: {
-  name?: string; templateId?: string; blob?: File; preview?: string;
-  /** With `blob` for an editor file: the Office file's name; the editor converts the bytes on first open. */
-  importName?: string;
-} = {}) {
+export async function createFile(
+  kind: Kind,
+  parentId: string | null,
+  options: {
+    name?: string;
+    templateId?: string;
+    blob?: File;
+    preview?: string;
+    /** With `blob` for an editor file: the Office file's name; the editor converts the bytes on first open. */
+    importName?: string;
+  } = {},
+) {
   const customCreate = !options.blob ? kindById(kind)?.create : undefined;
   if (customCreate) {
     const file = await customCreate({
@@ -176,11 +243,20 @@ export async function createFile(kind: Kind, parentId: string | null, options: {
     notify();
     return file;
   }
-  const file = await (await store()).create({
-    kind, parentId, name: options.name?.trim() || describe(kind).title, templateId: options.templateId,
-    preview: options.preview, importName: options.importName,
-    ...(kind === "upload" ? { mediaType: options.blob?.type, size: options.blob?.size } : {}),
-  }, options.blob);
+  const file = await (
+    await store()
+  ).create(
+    {
+      kind,
+      parentId,
+      name: options.name?.trim() || describe(kind).title,
+      templateId: options.templateId,
+      preview: options.preview,
+      importName: options.importName,
+      ...(kind === "upload" ? { mediaType: options.blob?.type, size: options.blob?.size } : {}),
+    },
+    options.blob,
+  );
   notify();
   return file;
 }
@@ -234,9 +310,15 @@ export async function deleteFile(id: string) {
  * action cleans up the untouched copy instead of leaving duplicates behind on every open and close.
  */
 const freshFiles = new Set<string>();
-export function markFreshFile(id: string) { freshFiles.add(id); }
-export function isFreshFile(id: string) { return freshFiles.has(id); }
-export function keepFreshFile(id: string) { freshFiles.delete(id); }
+export function markFreshFile(id: string) {
+  freshFiles.add(id);
+}
+export function isFreshFile(id: string) {
+  return freshFiles.has(id);
+}
+export function keepFreshFile(id: string) {
+  freshFiles.delete(id);
+}
 export async function discardFreshFile(id: string): Promise<boolean> {
   if (!freshFiles.delete(id)) return false;
   clearFileOffline(id);
@@ -255,7 +337,13 @@ export async function discardFreshFile(id: string): Promise<boolean> {
  * the person finds it. Without a server there is nowhere else to keep one, and the page offers to download it instead.
  */
 export const keepDraft = (id: string, content: unknown, preview: string, reason: DraftReason, base?: number) =>
-  callCapability<FileDraft>(draftOperations.keep, { id, content, preview: preview.slice(0, 1000), reason, ...(base === undefined ? {} : { base }) });
+  callCapability<FileDraft>(draftOperations.keep, {
+    id,
+    content,
+    preview: preview.slice(0, 1000),
+    reason,
+    ...(base === undefined ? {} : { base }),
+  });
 /** The person's draft of a file, without its content, or `undefined`. */
 export async function draftOf(id: string): Promise<FileDraft | undefined> {
   if (!onServer) return undefined;

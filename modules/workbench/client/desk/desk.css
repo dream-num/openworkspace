@@ -1,259 +1,939 @@
-:root { --wd-ground: color-mix(in srgb, var(--ow-color-surface-container) 60%, var(--ow-color-surface)); }
+:root {
+  --wd-ground: color-mix(in srgb, var(--ow-color-surface-container) 60%, var(--ow-color-surface));
+}
 /* In the dark theme the cards are the lighter part, so the page keeps to its own surface. */
-:root[data-theme="dark"] { --wd-ground: var(--ow-color-surface); }
+:root[data-theme="dark"] {
+  --wd-ground: var(--ow-color-surface);
+}
 .wd {
   --wd-ink: var(--ow-color-on-surface);
   --wd-soft: var(--ow-color-on-surface-variant);
   --wd-line: color-mix(in srgb, var(--ow-color-on-surface) 7%, transparent);
   --wd-wash: color-mix(in srgb, var(--ow-color-on-surface) 6%, transparent);
-  box-sizing: border-box; width: 100%; min-height: 100%; padding: 0 clamp(12px, 2.2vw, 48px) 72px; color: var(--wd-ink);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  padding: 0 clamp(12px, 2.2vw, 48px) 72px;
+  color: var(--wd-ink);
   /* A widget on its way to its place after the page became narrower is not a reason to scroll sideways. */
   overflow-x: clip;
   /* One flat tone. What is on it brings the color. */
   background: var(--wd-ground);
 }
 /* A picture instead, chosen by the person. The veil over it is what the words of the header stand on. */
-.wd[data-picture], .wd-scene[data-picture] { --wd-veil: var(--ow-color-surface); isolation: isolate; background: var(--ow-color-surface); }
-:root[data-theme="dark"] :is(.wd, .wd-scene)[data-picture] { --wd-veil: color-mix(in srgb, var(--ow-palette-neutral-1000) 62%, var(--ow-color-surface)); }
-.wd-picture { position: absolute; inset: 0; z-index: -1; overflow: clip; }
-.wd[data-picture] { position: relative; }
-.wd-picture > i { position: sticky; inset-block-start: 0; display: block; height: min(100%, 100dvh); background: center / cover no-repeat; }
-.wd-picture > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--wd-veil) 72%, transparent) 0 72px, color-mix(in srgb, var(--wd-veil) 22%, transparent) 240px); }
-:root[data-theme="dark"] .wd-picture > i::after { background: linear-gradient(color-mix(in srgb, var(--wd-veil) 86%, transparent) 0 72px, color-mix(in srgb, var(--wd-veil) var(--wd-veil-dark, 72%), transparent) 240px); }
-@media (forced-colors: active), (prefers-contrast: more) { .wd-picture { display: none; } }
+.wd[data-picture],
+.wd-scene[data-picture] {
+  --wd-veil: var(--ow-color-surface);
+  isolation: isolate;
+  background: var(--ow-color-surface);
+}
+:root[data-theme="dark"] :is(.wd, .wd-scene)[data-picture] {
+  --wd-veil: color-mix(in srgb, var(--ow-palette-neutral-1000) 62%, var(--ow-color-surface));
+}
+.wd-picture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+}
+.wd[data-picture] {
+  position: relative;
+}
+.wd-picture > i {
+  position: sticky;
+  inset-block-start: 0;
+  display: block;
+  height: min(100%, 100dvh);
+  background: center / cover no-repeat;
+}
+.wd-picture > i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--wd-veil) 72%, transparent) 0 72px,
+    color-mix(in srgb, var(--wd-veil) 22%, transparent) 240px
+  );
+}
+:root[data-theme="dark"] .wd-picture > i::after {
+  background: linear-gradient(
+    color-mix(in srgb, var(--wd-veil) 86%, transparent) 0 72px,
+    color-mix(in srgb, var(--wd-veil) var(--wd-veil-dark, 72%), transparent) 240px
+  );
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .wd-picture {
+    display: none;
+  }
+}
 /* The light covers the whole page, however few widgets there are. */
-.wb-page:has(> .wb-body > .wd) { display: flex; flex-direction: column; }
-.wb-body:has(> .wd) { flex: 1; display: flex; flex-direction: column; }
-.wb-body > .wd { flex: 1; }
-.wd :is(h1, p) { margin: 0; }
+.wb-page:has(> .wb-body > .wd) {
+  display: flex;
+  flex-direction: column;
+}
+.wb-body:has(> .wd) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.wb-body > .wd {
+  flex: 1;
+}
+.wd :is(h1, p) {
+  margin: 0;
+}
 /* One height with and without the line about now, so that arranging the desk moves nothing. */
-.wd-head { display: flex; align-items: center; gap: 14px; min-height: 88px; }
-.wd-head h1 { font: 600 26px/38px var(--ow-font-family-display); }
-.wd-heading { min-width: 0; }
-.wd-hold { display: none; }
-.wd-saved, .wd-hold { font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-18); color: var(--wd-soft); }
-.wd-saved { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; margin-inline-end: 6px; }
-.wd-head time { color: var(--wd-soft); font-size: var(--ow-font-size-14); }
-.wd-now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 0; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
-.wd-arrange { color: var(--wd-soft); font-weight: var(--ow-font-weight-regular); }
-.wd-actions > .ow-ui-btn[data-variant="tonal"] { background: color-mix(in srgb, var(--ow-color-on-surface) 8%, transparent); color: var(--wd-ink); }
-.wd-actions > .ow-ui-btn[data-variant="tonal"]:hover:not(:disabled) { background: color-mix(in srgb, var(--ow-color-on-surface) 13%, transparent); filter: none; }
-.wd-actions > .ow-ui-btn[data-variant="text"] { color: var(--wd-soft); }
-.wd-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.wd-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 88px;
+}
+.wd-head h1 {
+  font: 600 26px/38px var(--ow-font-family-display);
+}
+.wd-heading {
+  min-width: 0;
+}
+.wd-hold {
+  display: none;
+}
+.wd-saved,
+.wd-hold {
+  font-size: var(--ow-font-size-12);
+  line-height: var(--ow-font-line-18);
+  color: var(--wd-soft);
+}
+.wd-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  margin-inline-end: 6px;
+}
+.wd-head time {
+  color: var(--wd-soft);
+  font-size: var(--ow-font-size-14);
+}
+.wd-now {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 0;
+  font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+}
+.wd-arrange {
+  color: var(--wd-soft);
+  font-weight: var(--ow-font-weight-regular);
+}
+.wd-actions > .ow-ui-btn[data-variant="tonal"] {
+  background: color-mix(in srgb, var(--ow-color-on-surface) 8%, transparent);
+  color: var(--wd-ink);
+}
+.wd-actions > .ow-ui-btn[data-variant="tonal"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ow-color-on-surface) 13%, transparent);
+  filter: none;
+}
+.wd-actions > .ow-ui-btn[data-variant="text"] {
+  color: var(--wd-soft);
+}
+.wd-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
 
 /* Cells follow the width of the page, so nothing here has to be measured before it can be drawn. */
-.wd-board { container-type: inline-size; position: relative; }
-.wd-tile, .wd-landing {
+.wd-board {
+  container-type: inline-size;
+  position: relative;
+}
+.wd-tile,
+.wd-landing {
   --cell: calc((100cqw - (var(--columns) - 1) * var(--gap)) / var(--columns));
   --row: 92px;
   --turn: 1;
-  --tx: var(--px, calc(var(--x) * (var(--cell) + var(--gap)))); --ty: var(--py, calc(var(--y) * (var(--row) + var(--gap))));
-  position: absolute; inset-block-start: 0; inset-inline-start: 0; box-sizing: border-box;
-  width: calc(var(--w) * (var(--cell) + var(--gap)) - var(--gap)); height: calc(var(--h) * (var(--row) + var(--gap)) - var(--gap));
+  --tx: var(--px, calc(var(--x) * (var(--cell) + var(--gap))));
+  --ty: var(--py, calc(var(--y) * (var(--row) + var(--gap))));
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: calc(var(--w) * (var(--cell) + var(--gap)) - var(--gap));
+  height: calc(var(--h) * (var(--row) + var(--gap)) - var(--gap));
   translate: calc(var(--turn) * var(--tx)) var(--ty);
   border-radius: var(--ow-radius-16);
 }
 /* Named with the desk's own blocks: the shell marks itself compact too, at other widths. */
-:is(.wd-board, .wd-stage)[data-compact] :is(.wd-tile, .wd-landing) { --row: var(--cell); border-radius: var(--ow-radius-14); }
-.wd-tile[hidden] { display: none; }
-:is(.wd-tile, .wd-landing):dir(rtl) { --turn: -1; }
+:is(.wd-board, .wd-stage)[data-compact] :is(.wd-tile, .wd-landing) {
+  --row: var(--cell);
+  border-radius: var(--ow-radius-14);
+}
+.wd-tile[hidden] {
+  display: none;
+}
+:is(.wd-tile, .wd-landing):dir(rtl) {
+  --turn: -1;
+}
 /* A row can be full even under the pointer. Show the one place the widget will land. */
 .wd-landing {
-  pointer-events: none; background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent);
   border: 2px dashed color-mix(in srgb, var(--ow-color-primary) 60%, transparent);
 }
-.wd-board::after { content: ""; display: block; height: calc(var(--rows) * (92px + var(--gap)) - var(--gap)); min-height: 200px; }
-.wd-board[data-compact]::after { height: calc(var(--rows) * ((100cqw - (var(--columns) - 1) * var(--gap)) / var(--columns) + var(--gap)) - var(--gap)); }
+.wd-board::after {
+  content: "";
+  display: block;
+  height: calc(var(--rows) * (92px + var(--gap)) - var(--gap));
+  min-height: 200px;
+}
+.wd-board[data-compact]::after {
+  height: calc(var(--rows) * ((100cqw - (var(--columns) - 1) * var(--gap)) / var(--columns) + var(--gap)) - var(--gap));
+}
 .wd-body {
-  position: relative; box-sizing: border-box; height: 100%; padding: 18px 20px; overflow: clip; border-radius: inherit;
-  display: flex; flex-direction: column; color: var(--wd-ink); background: var(--ow-color-surface);
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 18px 20px;
+  overflow: clip;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  color: var(--wd-ink);
+  background: var(--ow-color-surface);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent);
 }
-:is(.wd-board, .wd-stage)[data-compact] .wd-body { padding: 13px 14px; }
-:root[data-theme="dark"] .wd-body { background: color-mix(in srgb, var(--ow-color-on-surface) 8%, var(--ow-color-surface)); }
+:is(.wd-board, .wd-stage)[data-compact] .wd-body {
+  padding: 13px 14px;
+}
+:root[data-theme="dark"] .wd-body {
+  background: color-mix(in srgb, var(--ow-color-on-surface) 8%, var(--ow-color-surface));
+}
 
 /* A card as frosted glass: the blurred picture stands still where the backdrop has it, under most of the card's own surface. A solid card stays solid.
  * The picture is brought near the card's own brightness and its colors up, so that a card lets light and color through rather than gray (own.ts reckons with it). */
-.wd-body:has(> .wd-glass) { isolation: isolate; }
-.wd-glass { position: absolute; inset: 0; z-index: -1; overflow: clip; border-radius: inherit; background: inherit; }
-.wd-glass > img {
-  position: absolute; inset-block-start: 0; inset-inline-start: 0; width: var(--gw); height: var(--gh); max-width: none; object-fit: cover;
-  filter: saturate(1.6) contrast(.4) brightness(1.4); translate: calc(var(--turn) * -1 * var(--gx)) calc(-1 * var(--gy)); transform: translate(calc(var(--turn) * -1 * var(--tx)), calc(-1 * var(--ty)));
+.wd-body:has(> .wd-glass) {
+  isolation: isolate;
 }
-.wd-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; opacity: var(--wd-card, .62); }
-.wd-glass::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ow-color-on-surface) 10%, transparent); }
-:root[data-theme="dark"] .wd-glass > img { filter: saturate(1.4) brightness(.55); }
-:root[data-theme="dark"] .wd-glass::after { opacity: .7; }
-.wd-body:has(> .wk[data-surface="solid"]) > .wd-glass { display: none; }
-@media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) { .wd-glass { display: none; } }
+.wd-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  border-radius: inherit;
+  background: inherit;
+}
+.wd-glass > img {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--gw);
+  height: var(--gh);
+  max-width: none;
+  object-fit: cover;
+  filter: saturate(1.6) contrast(0.4) brightness(1.4);
+  translate: calc(var(--turn) * -1 * var(--gx)) calc(-1 * var(--gy));
+  transform: translate(calc(var(--turn) * -1 * var(--tx)), calc(-1 * var(--ty)));
+}
+.wd-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  opacity: var(--wd-card, 0.62);
+}
+.wd-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ow-color-on-surface) 10%, transparent);
+}
+:root[data-theme="dark"] .wd-glass > img {
+  filter: saturate(1.4) brightness(0.55);
+}
+:root[data-theme="dark"] .wd-glass::after {
+  opacity: 0.7;
+}
+.wd-body:has(> .wk[data-surface="solid"]) > .wd-glass {
+  display: none;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
+  .wd-glass {
+    display: none;
+  }
+}
 
 /* The menu floats above the padding so it never takes space from the widget. */
 .wd-tile > .wd-more {
-  position: absolute; inset-block-start: -10px; inset-inline-end: -10px; width: 40px; height: 40px;
-  display: grid; place-items: center; border-radius: var(--ow-radius-circle); -webkit-tap-highlight-color: transparent;
+  position: absolute;
+  inset-block-start: -10px;
+  inset-inline-end: -10px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--ow-radius-circle);
+  -webkit-tap-highlight-color: transparent;
 }
 .wd-more > i {
-  display: grid; place-items: center; width: 28px; height: 28px; border-radius: inherit;
-  background: var(--ow-color-surface); color: var(--ow-color-on-surface-variant); box-shadow: 0 0 0 1px var(--wd-line), var(--ow-elevation-control);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: inherit;
+  background: var(--ow-color-surface);
+  color: var(--ow-color-on-surface-variant);
+  box-shadow:
+    0 0 0 1px var(--wd-line),
+    var(--ow-elevation-control);
 }
-.wd-more:is(:hover, :active, [data-popup-open]) > i { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
-.wd-tile:focus-visible, .wd-more:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
-.wd-board[data-editing] > .wd-tile { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+.wd-more:is(:hover, :active, [data-popup-open]) > i {
+  background: var(--ow-color-primary-container);
+  color: var(--ow-color-on-primary-container);
+}
+.wd-tile:focus-visible,
+.wd-more:focus-visible {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: 2px;
+}
+.wd-board[data-editing] > .wd-tile {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+}
 /* An inset outline keeps the widget's content and hit area in place, including on glass. */
 .wd-board[data-editing] > .wd-tile > .wd-body {
-  outline: 1px solid color-mix(in srgb, var(--ow-color-primary) 32%, transparent); outline-offset: -1px;
+  outline: 1px solid color-mix(in srgb, var(--ow-color-primary) 32%, transparent);
+  outline-offset: -1px;
 }
-.wd-board[data-editing] > .wd-tile:is([data-held], :focus-within, :has(> .wd-more[data-popup-open])) > .wd-body { outline-color: var(--ow-color-primary); }
+.wd-board[data-editing] > .wd-tile:is([data-held], :focus-within, :has(> .wd-more[data-popup-open])) > .wd-body {
+  outline-color: var(--ow-color-primary);
+}
 @media (hover: hover) and (pointer: fine) {
-  .wd-tile:not(:hover, :focus-within) > .wd-more:not([data-popup-open]) { opacity: 0; pointer-events: none; }
-  .wd-board[data-editing]:not([data-holding]) > .wd-tile:hover > .wd-body { outline-color: var(--ow-color-primary); }
+  .wd-tile:not(:hover, :focus-within) > .wd-more:not([data-popup-open]) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .wd-board[data-editing]:not([data-holding]) > .wd-tile:hover > .wd-body {
+    outline-color: var(--ow-color-primary);
+  }
 }
-.wd-board[data-holding] > .wd-tile { cursor: grabbing; }
-.wd-board[data-holding] .wd-more { visibility: hidden; }
-.wd-tile[data-held] { z-index: 3; }
-.wd-tile[data-held] > .wd-body { scale: 1.02; box-shadow: inset 0 0 0 1px var(--wd-line), var(--ow-elevation-dialog); }
-.wd[data-picture] .wd-empty { background: color-mix(in srgb, var(--ow-color-surface) 84%, transparent); }
-.wd-empty { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 200px; text-align: center; color: var(--wd-soft); font-size: var(--ow-font-size-15); }
-.wd-board > .wd-empty { position: absolute; inset: 0; border-radius: var(--ow-radius-16); border: 1px dashed color-mix(in srgb, var(--wd-ink) 20%, transparent); }
-.wd-note { position: fixed; z-index: 40; inset-block-end: 24px; inset-inline: 16px; margin-inline: auto; width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box; }
+.wd-board[data-holding] > .wd-tile {
+  cursor: grabbing;
+}
+.wd-board[data-holding] .wd-more {
+  visibility: hidden;
+}
+.wd-tile[data-held] {
+  z-index: 3;
+}
+.wd-tile[data-held] > .wd-body {
+  scale: 1.02;
+  box-shadow:
+    inset 0 0 0 1px var(--wd-line),
+    var(--ow-elevation-dialog);
+}
+.wd[data-picture] .wd-empty {
+  background: color-mix(in srgb, var(--ow-color-surface) 84%, transparent);
+}
+.wd-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 200px;
+  text-align: center;
+  color: var(--wd-soft);
+  font-size: var(--ow-font-size-15);
+}
+.wd-board > .wd-empty {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ow-radius-16);
+  border: 1px dashed color-mix(in srgb, var(--wd-ink) 20%, transparent);
+}
+.wd-note {
+  position: fixed;
+  z-index: 40;
+  inset-block-end: 24px;
+  inset-inline: 16px;
+  margin-inline: auto;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  box-sizing: border-box;
+}
 
-.wd-menu { min-width: min(220px, calc(100vw - 16px)); max-height: var(--available-height); overflow-y: auto; }
-.wd-menu .ow-ui-menu-item > span { flex: 1; }
-.wd-size { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.wd-size bdi { margin-inline-start: auto; font-size: var(--ow-font-size-12); font-variant-numeric: tabular-nums; }
-.wd-shape { display: grid; place-items: center; width: 28px; height: 22px; flex: none; }
-.wd-shape i { border-radius: 3px; box-shadow: inset 0 0 0 1.5px currentColor; }
+.wd-menu {
+  min-width: min(220px, calc(100vw - 16px));
+  max-height: var(--available-height);
+  overflow-y: auto;
+}
+.wd-menu .ow-ui-menu-item > span {
+  flex: 1;
+}
+.wd-size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.wd-size bdi {
+  margin-inline-start: auto;
+  font-size: var(--ow-font-size-12);
+  font-variant-numeric: tabular-nums;
+}
+.wd-shape {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 22px;
+  flex: none;
+}
+.wd-shape i {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
 
 /* Keep the action row outside the scrollable choices, even with a short viewport. */
-.ow-ui-dialog:is(.wd-gallery, .wd-looks) { overflow: hidden; }
-:is(.wd-gallery, .wd-looks) :is(.ow-ui-dialog-head, .ow-ui-dialog-actions) { flex: none; }
-.wd-notice { flex: 1 1 160px; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
-.ow-ui-dialog.wd-gallery { box-sizing: border-box; width: min(760px, calc(100vw - 24px)); max-width: none; }
-.wd-gallery .ow-ui-dialog-body { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; overflow-y: auto; padding: 4px; margin: -4px; }
-.wd-gallery fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.wd-gallery legend { padding: 0; margin-bottom: 6px; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-18); }
-.wd-choices { display: flex; flex-wrap: wrap; gap: 14px 28px; }
+.ow-ui-dialog:is(.wd-gallery, .wd-looks) {
+  overflow: hidden;
+}
+:is(.wd-gallery, .wd-looks) :is(.ow-ui-dialog-head, .ow-ui-dialog-actions) {
+  flex: none;
+}
+.wd-notice {
+  flex: 1 1 160px;
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-14);
+  line-height: var(--ow-font-line-20);
+}
+.ow-ui-dialog.wd-gallery {
+  box-sizing: border-box;
+  width: min(760px, calc(100vw - 24px));
+  max-width: none;
+}
+.wd-gallery .ow-ui-dialog-body {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  overflow-y: auto;
+  padding: 4px;
+  margin: -4px;
+}
+.wd-gallery fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wd-gallery legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-12);
+  line-height: var(--ow-font-line-18);
+}
+.wd-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
 .wd-choice {
-  position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; cursor: pointer;
-  border-radius: var(--ow-radius-pill); background: var(--ow-color-surface-tonal); color: var(--ow-color-on-surface); font-size: var(--ow-font-size-14);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  cursor: pointer;
+  border-radius: var(--ow-radius-pill);
+  background: var(--ow-color-surface-tonal);
+  color: var(--ow-color-on-surface);
+  font-size: var(--ow-font-size-14);
 }
-.wd-choice:hover { background: var(--ow-color-surface-container); }
-.wd-choice:has(:checked) { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
-.wd-choice:has(:focus-visible) { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
-.wd-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.wd-choice:hover {
+  background: var(--ow-color-surface-container);
+}
+.wd-choice:has(:checked) {
+  background: var(--ow-color-primary-container);
+  color: var(--ow-color-on-primary-container);
+}
+.wd-choice:has(:focus-visible) {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: 2px;
+}
+.wd-choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
 .wd-stage {
-  --wd-line: color-mix(in srgb, var(--ow-color-on-surface) 7%, transparent); --wd-ink: var(--ow-color-on-surface); --wd-soft: var(--ow-color-on-surface-variant);
-  display: grid; place-items: center; height: min(320px, 40dvh); overflow: hidden; border-radius: var(--ow-radius-20); background: color-mix(in oklab, var(--ow-color-primary) 7%, var(--ow-color-surface-tonal));
+  --wd-line: color-mix(in srgb, var(--ow-color-on-surface) 7%, transparent);
+  --wd-ink: var(--ow-color-on-surface);
+  --wd-soft: var(--ow-color-on-surface-variant);
+  display: grid;
+  place-items: center;
+  height: min(320px, 40dvh);
+  overflow: hidden;
+  border-radius: var(--ow-radius-20);
+  background: color-mix(in oklab, var(--ow-color-primary) 7%, var(--ow-color-surface-tonal));
 }
-.wd-model { position: relative; }
-.wd-model > .wd-tile { translate: none; transform-origin: 0 0; }
-.wd-model:dir(rtl) > .wd-tile { transform-origin: 100% 0; }
+.wd-model {
+  position: relative;
+}
+.wd-model > .wd-tile {
+  translate: none;
+  transform-origin: 0 0;
+}
+.wd-model:dir(rtl) > .wd-tile {
+  transform-origin: 100% 0;
+}
 /* Templates and backdrops: what there is on one side, and on the other a whole desk as it will look. */
-.ow-ui-dialog.wd-looks { box-sizing: border-box; width: min(1180px, calc(100vw - 32px)); max-width: none; }
-.wd-looks .ow-ui-dialog-body { display: grid; grid-template-columns: 316px minmax(0, 1fr); gap: 20px; height: min(640px, calc(100dvh - 220px)); overflow: hidden; }
-.wd-looks fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.wd-looks legend { padding: 0; margin-block-end: 8px; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-18); }
-.wd-looks .wd-templates { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding: 2px 6px 2px 2px; }
-.wd-template { position: relative; flex: none; display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 14px; padding: 10px; border-radius: var(--ow-radius-16); cursor: pointer; }
-.wd-template:hover { background: color-mix(in srgb, var(--ow-color-on-surface) 6%, transparent); }
-.wd-template:has(:checked) { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
-.wd-template:has(:focus-visible) { outline: 2px solid var(--ow-color-focus-ring); outline-offset: -2px; }
-.wd-looks input[type="radio"] { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.wd-template b, .wd-template small { display: block; }
-.wd-template b { font: var(--ow-font-weight-medium) var(--ow-font-size-15)/var(--ow-font-line-20) var(--ow-font-family-display); }
-.wd-template small { margin-block-start: 2px; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); text-wrap: pretty; }
-.wd-template:has(:checked) small { color: inherit; }
-.wd-plan { display: grid; gap: 3px; width: 104px; box-sizing: border-box; padding: 5px; border-radius: var(--ow-radius-8); background: var(--wd-ground); }
-.wd-plan > i { display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--ow-radius-4); background: var(--ow-color-surface); color: oklch(from var(--wk-app) min(l, .47) c h); }
-:root[data-theme="dark"] .wd-plan > i { background: color-mix(in srgb, var(--ow-color-on-surface) 12%, var(--ow-color-surface)); color: oklch(from var(--wk-app) max(l, .82) min(c, .1) h); }
-.wd-look { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 0 4px 5px 0; }
-.wd-scene {
-  --wd-line: color-mix(in srgb, var(--ow-color-on-surface) 7%, transparent); --wd-ink: var(--ow-color-on-surface); --wd-soft: var(--ow-color-on-surface-variant);
-  position: relative; flex: 1; min-height: 0; padding: 24px; box-sizing: border-box; overflow: hidden; border-radius: var(--ow-radius-24);
+.ow-ui-dialog.wd-looks {
+  box-sizing: border-box;
+  width: min(1180px, calc(100vw - 32px));
+  max-width: none;
+}
+.wd-looks .ow-ui-dialog-body {
+  display: grid;
+  grid-template-columns: 316px minmax(0, 1fr);
+  gap: 20px;
+  height: min(640px, calc(100dvh - 220px));
+  overflow: hidden;
+}
+.wd-looks fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.wd-looks legend {
+  padding: 0;
+  margin-block-end: 8px;
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-12);
+  line-height: var(--ow-font-line-18);
+}
+.wd-looks .wd-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding: 2px 6px 2px 2px;
+}
+.wd-template {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: var(--ow-radius-16);
+  cursor: pointer;
+}
+.wd-template:hover {
+  background: color-mix(in srgb, var(--ow-color-on-surface) 6%, transparent);
+}
+.wd-template:has(:checked) {
+  background: var(--ow-color-primary-container);
+  color: var(--ow-color-on-primary-container);
+}
+.wd-template:has(:focus-visible) {
+  outline: 2px solid var(--ow-color-focus-ring);
+  outline-offset: -2px;
+}
+.wd-looks input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wd-template b,
+.wd-template small {
+  display: block;
+}
+.wd-template b {
+  font: var(--ow-font-weight-medium) var(--ow-font-size-15)/var(--ow-font-line-20) var(--ow-font-family-display);
+}
+.wd-template small {
+  margin-block-start: 2px;
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-12);
+  line-height: var(--ow-font-line-16);
+  text-wrap: pretty;
+}
+.wd-template:has(:checked) small {
+  color: inherit;
+}
+.wd-plan {
+  display: grid;
+  gap: 3px;
+  width: 104px;
+  box-sizing: border-box;
+  padding: 5px;
+  border-radius: var(--ow-radius-8);
   background: var(--wd-ground);
 }
-.wd-scene .wd-picture > i::after { background: color-mix(in srgb, var(--wd-veil) 22%, transparent); }
-:root[data-theme="dark"] .wd-scene .wd-picture > i::after { background: color-mix(in srgb, var(--wd-veil) var(--wd-veil-dark, 72%), transparent); }
-.wd-scene .wd-board { transform-origin: 0 0; }
-.wd-scene .wd-board:dir(rtl) { transform-origin: 100% 0; }
-.wd-looks .wd-backdrops { flex: none; display: flex; flex-wrap: wrap; gap: 10px; }
-.wd-looks .wd-backdrops legend { float: inline-start; width: 100%; margin-block-end: 0; }
-.wd-pick {
-  flex: 1 1 64px; max-width: 104px; height: 58px; box-sizing: border-box; padding: 0 4px; display: grid; place-content: center; justify-items: center; gap: 2px; cursor: pointer;
-  border: 1px dashed var(--ow-color-outline); border-radius: var(--ow-radius-12); background: none; color: var(--ow-color-on-surface-variant); font: inherit; font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16);
+.wd-plan > i {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ow-radius-4);
+  background: var(--ow-color-surface);
+  color: oklch(from var(--wk-app) min(l, 0.47) c h);
 }
-.wd-pick:hover { background: var(--wd-wash); color: var(--ow-color-on-surface); }
-.wd-problem { flex: none; margin: 0; color: var(--ow-color-error); font-size: var(--ow-font-size-13); line-height: var(--ow-font-line-18); }
-.wd-frost { flex: none; }
-.wd-frost small { display: block; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
-.wd-backdrops > label { position: relative; flex: 1 1 64px; max-width: 104px; height: 58px; border-radius: var(--ow-radius-12); cursor: pointer; }
-.wd-backdrops i { position: absolute; inset: 0; border-radius: inherit; background: var(--wd-ground) center / cover; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ow-color-on-surface) 10%, transparent); }
-.wd-backdrops label:has(:checked) { outline: 2px solid var(--ow-color-primary); outline-offset: 2px; }
-.wd-backdrops label:has(:focus-visible) { outline: 3px solid var(--ow-color-focus-ring); outline-offset: 2px; }
-.wd-backdrops input[type="radio"] { z-index: 1; }
+:root[data-theme="dark"] .wd-plan > i {
+  background: color-mix(in srgb, var(--ow-color-on-surface) 12%, var(--ow-color-surface));
+  color: oklch(from var(--wk-app) max(l, 0.82) min(c, 0.1) h);
+}
+.wd-look {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 4px 5px 0;
+}
+.wd-scene {
+  --wd-line: color-mix(in srgb, var(--ow-color-on-surface) 7%, transparent);
+  --wd-ink: var(--ow-color-on-surface);
+  --wd-soft: var(--ow-color-on-surface-variant);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--ow-radius-24);
+  background: var(--wd-ground);
+}
+.wd-scene .wd-picture > i::after {
+  background: color-mix(in srgb, var(--wd-veil) 22%, transparent);
+}
+:root[data-theme="dark"] .wd-scene .wd-picture > i::after {
+  background: color-mix(in srgb, var(--wd-veil) var(--wd-veil-dark, 72%), transparent);
+}
+.wd-scene .wd-board {
+  transform-origin: 0 0;
+}
+.wd-scene .wd-board:dir(rtl) {
+  transform-origin: 100% 0;
+}
+.wd-looks .wd-backdrops {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wd-looks .wd-backdrops legend {
+  float: inline-start;
+  width: 100%;
+  margin-block-end: 0;
+}
+.wd-pick {
+  flex: 1 1 64px;
+  max-width: 104px;
+  height: 58px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  cursor: pointer;
+  border: 1px dashed var(--ow-color-outline);
+  border-radius: var(--ow-radius-12);
+  background: none;
+  color: var(--ow-color-on-surface-variant);
+  font: inherit;
+  font-size: var(--ow-font-size-12);
+  line-height: var(--ow-font-line-16);
+}
+.wd-pick:hover {
+  background: var(--wd-wash);
+  color: var(--ow-color-on-surface);
+}
+.wd-problem {
+  flex: none;
+  margin: 0;
+  color: var(--ow-color-error);
+  font-size: var(--ow-font-size-13);
+  line-height: var(--ow-font-line-18);
+}
+.wd-frost {
+  flex: none;
+}
+.wd-frost small {
+  display: block;
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-12);
+  line-height: var(--ow-font-line-16);
+}
+.wd-backdrops > label {
+  position: relative;
+  flex: 1 1 64px;
+  max-width: 104px;
+  height: 58px;
+  border-radius: var(--ow-radius-12);
+  cursor: pointer;
+}
+.wd-backdrops i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--wd-ground) center / cover;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ow-color-on-surface) 10%, transparent);
+}
+.wd-backdrops label:has(:checked) {
+  outline: 2px solid var(--ow-color-primary);
+  outline-offset: 2px;
+}
+.wd-backdrops label:has(:focus-visible) {
+  outline: 3px solid var(--ow-color-focus-ring);
+  outline-offset: 2px;
+}
+.wd-backdrops input[type="radio"] {
+  z-index: 1;
+}
 
-.wd-gallery .wd-about { margin: 0; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
+.wd-gallery .wd-about {
+  margin: 0;
+  color: var(--ow-color-on-surface-variant);
+  font-size: var(--ow-font-size-14);
+  line-height: var(--ow-font-line-20);
+}
 
 @media (pointer: coarse) {
-  .wd-hold { display: block; }
-  .wd-arrange { display: none; }
-  .wd-menu .ow-ui-menu-item { min-height: 40px; }
-  .wd-choice { min-height: 44px; }
+  .wd-hold {
+    display: block;
+  }
+  .wd-arrange {
+    display: none;
+  }
+  .wd-menu .ow-ui-menu-item {
+    min-height: 40px;
+  }
+  .wd-choice {
+    min-height: 44px;
+  }
 }
 @media (max-width: 860px) {
-  .wd-looks .ow-ui-dialog-body { display: flex; flex-direction: column; height: auto; overflow-y: auto; }
-  .wd-looks .wd-look { flex: none; }
-  .wd-looks .wd-templates { flex: none; flex-direction: row; overflow-x: auto; padding: 2px; scroll-snap-type: x proximity; }
-  .wd-looks .wd-templates legend { float: inline-start; display: none; }
-  .wd-template { width: 112px; padding: 6px; grid-template-columns: minmax(0, 1fr); gap: 8px; scroll-snap-align: start; }
-  .wd-template small { display: none; }
-  .wd-scene { flex: none; height: min(380px, 40dvh); padding: 12px; }
-  .wd-looks .wd-backdrops { flex-wrap: nowrap; overflow-x: auto; margin: -4px; padding: 4px; }
-  .wd-looks .wd-backdrops legend { display: none; }
-  .wd-backdrops > label, .wd-pick { flex: none; width: 84px; }
+  .wd-looks .ow-ui-dialog-body {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow-y: auto;
+  }
+  .wd-looks .wd-look {
+    flex: none;
+  }
+  .wd-looks .wd-templates {
+    flex: none;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 2px;
+    scroll-snap-type: x proximity;
+  }
+  .wd-looks .wd-templates legend {
+    float: inline-start;
+    display: none;
+  }
+  .wd-template {
+    width: 112px;
+    padding: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    scroll-snap-align: start;
+  }
+  .wd-template small {
+    display: none;
+  }
+  .wd-scene {
+    flex: none;
+    height: min(380px, 40dvh);
+    padding: 12px;
+  }
+  .wd-looks .wd-backdrops {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: -4px;
+    padding: 4px;
+  }
+  .wd-looks .wd-backdrops legend {
+    display: none;
+  }
+  .wd-backdrops > label,
+  .wd-pick {
+    flex: none;
+    width: 84px;
+  }
   /* Keep all layout actions on the same line as the title, even on a phone. */
-  .wd-actions > .ow-ui-btn.wd-tool { width: 40px; min-height: 40px; padding: 0; }
-  .wd-tool > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .wd-now { display: none; }
+  .wd-actions > .ow-ui-btn.wd-tool {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+  .wd-tool > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .wd-now {
+    display: none;
+  }
 }
 @media (max-width: 640px) {
-  .ow-ui-dialog:is(.wd-gallery, .wd-looks) { padding: 16px; }
-  :is(.wd-gallery, .wd-looks) .ow-ui-dialog-actions { margin-block-start: 12px; }
-  .wd-gallery .ow-ui-dialog-body, .wd-choices { gap: 12px; }
-  .wd-choice { gap: 6px; padding-inline: 10px; }
-  .wd-gallery .wd-sizes { gap: 6px; }
-  .wd-sizes .wd-choice { flex: 1 0 auto; max-width: 96px; min-height: 54px; flex-direction: column; justify-content: center; gap: 0; padding-inline: 6px; border-radius: var(--ow-radius-14); }
-  .wd-stage { height: min(240px, 32dvh); }
-  .wd-choices + .wd-stage { height: min(206px, 28dvh); }
-  .wd-head { min-height: 64px; }
+  .ow-ui-dialog:is(.wd-gallery, .wd-looks) {
+    padding: 16px;
+  }
+  :is(.wd-gallery, .wd-looks) .ow-ui-dialog-actions {
+    margin-block-start: 12px;
+  }
+  .wd-gallery .ow-ui-dialog-body,
+  .wd-choices {
+    gap: 12px;
+  }
+  .wd-choice {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .wd-gallery .wd-sizes {
+    gap: 6px;
+  }
+  .wd-sizes .wd-choice {
+    flex: 1 0 auto;
+    max-width: 96px;
+    min-height: 54px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding-inline: 6px;
+    border-radius: var(--ow-radius-14);
+  }
+  .wd-stage {
+    height: min(240px, 32dvh);
+  }
+  .wd-choices + .wd-stage {
+    height: min(206px, 28dvh);
+  }
+  .wd-head {
+    min-height: 64px;
+  }
   /* Two lines of a longer translated title still fit above the same first row. */
-  .wd-head h1 { font-size: var(--ow-font-size-20); line-height: var(--ow-font-line-22); }
-  .wd-head:has(.wd-hold) :is(h1, .wd-hold) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .wd-head:has(.wd-saved) time { display: none; }
+  .wd-head h1 {
+    font-size: var(--ow-font-size-20);
+    line-height: var(--ow-font-line-22);
+  }
+  .wd-head:has(.wd-hold) :is(h1, .wd-hold) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wd-head:has(.wd-saved) time {
+    display: none;
+  }
 }
 @media (max-width: 520px) {
-  .wd-head { gap: 8px; padding-block: 8px 12px; min-height: 44px; }
-  .wd-head time { display: none; }
-  .wd-saved { margin: 0; }
-  .wd-saved > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .wd-actions > .ow-ui-btn[aria-pressed] { padding-inline: 12px; }
+  .wd-head {
+    gap: 8px;
+    padding-block: 8px 12px;
+    min-height: 44px;
+  }
+  .wd-head time {
+    display: none;
+  }
+  .wd-saved {
+    margin: 0;
+  }
+  .wd-saved > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .wd-actions > .ow-ui-btn[aria-pressed] {
+    padding-inline: 12px;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wd-tile { transition: translate .34s var(--ow-motion-easing), width .34s var(--ow-motion-easing), height .34s var(--ow-motion-easing); }
-  .wd-tile[data-held="move"] { transition: width .2s var(--ow-motion-easing), height .2s var(--ow-motion-easing); }
-  .wd-body { transition: scale .2s var(--ow-motion-easing), outline-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-  .wd-board[data-editing] > .wd-tile > .wd-body { animation: wd-edit var(--ow-motion-duration-long) var(--ow-motion-easing); }
-  .wd-tile:not([data-held="move"]) > .wd-body > .wd-glass > img { transition: transform .34s var(--ow-motion-easing); }
-  .wd-more { transition: opacity var(--ow-motion-duration-short) var(--ow-motion-easing); }
-  .wd-model .wd-tile { transition: none; }
+  .wd-tile {
+    transition:
+      translate 0.34s var(--ow-motion-easing),
+      width 0.34s var(--ow-motion-easing),
+      height 0.34s var(--ow-motion-easing);
+  }
+  .wd-tile[data-held="move"] {
+    transition:
+      width 0.2s var(--ow-motion-easing),
+      height 0.2s var(--ow-motion-easing);
+  }
+  .wd-body {
+    transition:
+      scale 0.2s var(--ow-motion-easing),
+      outline-color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .wd-board[data-editing] > .wd-tile > .wd-body {
+    animation: wd-edit var(--ow-motion-duration-long) var(--ow-motion-easing);
+  }
+  .wd-tile:not([data-held="move"]) > .wd-body > .wd-glass > img {
+    transition: transform 0.34s var(--ow-motion-easing);
+  }
+  .wd-more {
+    transition: opacity var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .wd-model .wd-tile {
+    transition: none;
+  }
   /* It comes after the page, once it is read and made smaller. */
-  .wd[data-own] > .wd-picture { animation: wd-show .4s; }
-  .wd-scene > .wd-model { animation: wd-arrive .32s var(--ow-motion-easing); }
+  .wd[data-own] > .wd-picture {
+    animation: wd-show 0.4s;
+  }
+  .wd-scene > .wd-model {
+    animation: wd-arrive 0.32s var(--ow-motion-easing);
+  }
 }
-@keyframes wd-show { from { opacity: 0; } }
-@keyframes wd-edit { from, 25% { outline-color: color-mix(in srgb, var(--ow-color-primary) 80%, transparent); } }
-@keyframes wd-arrive { from { opacity: 0; translate: 0 10px; } }
+@keyframes wd-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wd-edit {
+  from,
+  25% {
+    outline-color: color-mix(in srgb, var(--ow-color-primary) 80%, transparent);
+  }
+}
+@keyframes wd-arrive {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
 @media (forced-colors: active) {
-  .wd-body, .wd-choice { border: 1px solid CanvasText; }
-  .wd-choice:has(:checked) { outline: 2px solid Highlight; }
+  .wd-body,
+  .wd-choice {
+    border: 1px solid CanvasText;
+  }
+  .wd-choice:has(:checked) {
+    outline: 2px solid Highlight;
+  }
 }

@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 
 /** Whether the person asked for less motion: then everything is still and complete (SET-027). */
-export const stillness = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const stillness = () =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Words that appear a letter at a time, as the agent's first words do when a model answers (SET-011, SET-027). With
@@ -9,9 +12,12 @@ export const stillness = () => typeof window !== "undefined" && typeof window.ma
  * the live region once it is complete.
  */
 export function Typed({ text, className }: { text: string; className?: string }) {
-  const [shown, setShown] = useState(() => stillness() ? text.length : 0);
+  const [shown, setShown] = useState(() => (stillness() ? text.length : 0));
   useEffect(() => {
-    if (stillness()) { setShown(text.length); return; }
+    if (stillness()) {
+      setShown(text.length);
+      return;
+    }
     setShown(0);
     let frame = 0;
     let started: number | undefined;
@@ -26,8 +32,14 @@ export function Typed({ text, className }: { text: string; className?: string })
     return () => cancelAnimationFrame(frame);
   }, [text]);
   const complete = shown >= text.length;
-  return <p className={`setup-typed${className ? ` ${className}` : ""}`} aria-live="polite" aria-busy={!complete}>
-    <span aria-hidden={!complete}>{text.slice(0, shown)}</span>
-    {!complete && <span className="setup-typed-rest" aria-hidden="true">{text.slice(shown)}</span>}
-  </p>;
+  return (
+    <p className={`setup-typed${className ? ` ${className}` : ""}`} aria-live="polite" aria-busy={!complete}>
+      <span aria-hidden={!complete}>{text.slice(0, shown)}</span>
+      {!complete && (
+        <span className="setup-typed-rest" aria-hidden="true">
+          {text.slice(shown)}
+        </span>
+      )}
+    </p>
+  );
 }

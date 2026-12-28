@@ -10,7 +10,14 @@ import type { TaskRun, Tasks } from "@open-workspace/server-core/tasks";
 import { findingMessage, regionMessages } from "./localization.ts";
 import type { Residency } from "./policy.ts";
 import {
-  migrationEnded, migrationFreezes, type MigrationFinding, type MigrationRecord, type MigrationState, type Person, type RegionRecord, type RegionRepository,
+  migrationEnded,
+  migrationFreezes,
+  type MigrationFinding,
+  type MigrationRecord,
+  type MigrationState,
+  type Person,
+  type RegionRecord,
+  type RegionRepository,
 } from "./repository.ts";
 import type { RegionMove, RegionTransport } from "./transport.ts";
 
@@ -41,19 +48,38 @@ const DAY = 24 * 60 * 60 * 1000;
 const NEEDED = ["database", "objects"];
 
 export const migrationChanged = {
-  type: "region.migration.changed", version: 1, resource: "region.migration",
-  description: "A move of the organization to another region was planned, authorized, reached its cut-over, completed, failed or was cancelled. region.migration.get reads it.",
+  type: "region.migration.changed",
+  version: 1,
+  resource: "region.migration",
+  description:
+    "A move of the organization to another region was planned, authorized, reached its cut-over, completed, failed or was cancelled. region.migration.get reads it.",
   data: {
-    type: "object", additionalProperties: false, required: ["id", "state", "source", "target"],
-    properties: { id: { type: "string" }, state: { type: "string", description: "Where the move stands now." }, source: { type: "string" }, target: { type: "string" } },
+    type: "object",
+    additionalProperties: false,
+    required: ["id", "state", "source", "target"],
+    properties: {
+      id: { type: "string" },
+      state: { type: "string", description: "Where the move stands now." },
+      source: { type: "string" },
+      target: { type: "string" },
+    },
   },
 } satisfies EventDefinition;
 export const assignmentChanged = {
-  type: "region.assignment.changed", version: 1, resource: "region.assignment",
+  type: "region.assignment.changed",
+  version: 1,
+  resource: "region.assignment",
   description: "The organization belongs to another region: a move completed and its data now lives there.",
   data: {
-    type: "object", additionalProperties: false, required: ["region", "previous", "version", "migration"],
-    properties: { region: { type: "string" }, previous: { type: "string" }, version: { type: "integer" }, migration: { type: "string", description: "The move that brought it there." } },
+    type: "object",
+    additionalProperties: false,
+    required: ["region", "previous", "version", "migration"],
+    properties: {
+      region: { type: "string" },
+      previous: { type: "string" },
+      version: { type: "integer" },
+      migration: { type: "string", description: "The move that brought it there." },
+    },
   },
 } satisfies EventDefinition;
 
@@ -92,19 +118,48 @@ export function createMoves(options: {
 }): Moves {
   const { repository, configuration, tasks, events, audit, residency, transport, home } = options;
   const now = options.now ?? Date.now;
-  const refOf = (move: MigrationRecord): RegionMove => ({ id: move.id, workspace: move.workspace, source: move.source, target: move.target });
+  const refOf = (move: MigrationRecord): RegionMove => ({
+    id: move.id,
+    workspace: move.workspace,
+    source: move.source,
+    target: move.target,
+  });
 
   /** The record at its next version, with the state it reached written into its trail. */
-  function stamped(move: MigrationRecord, change: Partial<MigrationRecord>, entry?: { state: MigrationState; by?: Person; note?: string }): MigrationRecord {
+  function stamped(
+    move: MigrationRecord,
+    change: Partial<MigrationRecord>,
+    entry?: { state: MigrationState; by?: Person; note?: string },
+  ): MigrationRecord {
     return {
-      ...move, ...change, version: move.version + 1,
-      ...(entry ? { state: entry.state, history: [...move.history, { at: now(), state: entry.state, ...(entry.by ? { by: entry.by } : {}), ...(entry.note ? { note: entry.note } : {}) }] } : {}),
+      ...move,
+      ...change,
+      version: move.version + 1,
+      ...(entry
+        ? {
+            state: entry.state,
+            history: [
+              ...move.history,
+              {
+                at: now(),
+                state: entry.state,
+                ...(entry.by ? { by: entry.by } : {}),
+                ...(entry.note ? { note: entry.note } : {}),
+              },
+            ],
+          }
+        : {}),
     };
   }
 
   /** Writes a change only while the move is still in one of the states it was made from. Answers the move as it is then. */
-  async function advance(move: MigrationRecord, from: MigrationState[], change: Partial<MigrationRecord>, entry?: { state: MigrationState; by?: Person; note?: string },
-    with_?: (next: MigrationRecord, store: RegionRepository) => Promise<void>): Promise<{ moved: boolean; move: MigrationRecord }> {
+  async function advance(
+    move: MigrationRecord,
+    from: MigrationState[],
+    change: Partial<MigrationRecord>,
+    entry?: { state: MigrationState; by?: Person; note?: string },
+    with_?: (next: MigrationRecord, store: RegionRepository) => Promise<void>,
+  ): Promise<{ moved: boolean; move: MigrationRecord }> {
     return repository.atomically(async (store) => {
       const current = await store.migration(move.workspace, move.id);
       if (!current) throw new WorkspaceError("not_found", "The move is no longer there.");
@@ -117,21 +172,46 @@ export function createMoves(options: {
   }
 
   async function logged(context: ExecutionContext, move: MigrationRecord, outcome: "done" | ErrorCode) {
-    await audit?.add({
-      id: randomUUID(), workspace: move.workspace, at: now(), actor: context.actor, channel: context.channel, capability: MOVE_TASK, outcome, requestId: context.requestId,
-      ...(context.correlationId ? { correlationId: context.correlationId } : {}), ...(move.task ? { taskId: move.task } : {}),
-      operation: { service: "region", resource: { workspace: move.workspace, type: "region.migration", id: move.id }, resourceRevision: move.version, ending: move.state },
-    }).catch(() => undefined);
+    await audit
+      ?.add({
+        id: randomUUID(),
+        workspace: move.workspace,
+        at: now(),
+        actor: context.actor,
+        channel: context.channel,
+        capability: MOVE_TASK,
+        outcome,
+        requestId: context.requestId,
+        ...(context.correlationId ? { correlationId: context.correlationId } : {}),
+        ...(move.task ? { taskId: move.task } : {}),
+        operation: {
+          service: "region",
+          resource: { workspace: move.workspace, type: "region.migration", id: move.id },
+          resourceRevision: move.version,
+          ending: move.state,
+        },
+      })
+      .catch(() => undefined);
   }
   const told = (context: ExecutionContext, move: MigrationRecord) =>
-    events.publish(context, migrationChanged.type, { id: move.id, state: move.state, source: move.source, target: move.target }, { subject: move.id });
+    events.publish(
+      context,
+      migrationChanged.type,
+      { id: move.id, state: move.state, source: move.source, target: move.target },
+      { subject: move.id },
+    );
 
   /** What stands in the way of moving the organization to `target`, and what there is to move. */
   async function inspect(context: ExecutionContext, target: string, ownTask?: string) {
     const workspace = context.workspace;
     const findings: MigrationFinding[] = [];
     const diagnostic = await regionMessages({});
-    function add(check: string, state: MigrationFinding["state"], key: NonNullable<MigrationFinding["display"]>["key"], params: Record<string, string | number> = {}) {
+    function add(
+      check: string,
+      state: MigrationFinding["state"],
+      key: NonNullable<MigrationFinding["display"]>["key"],
+      params: Record<string, string | number> = {},
+    ) {
       findings.push({ check, state, message: diagnostic(key, params), display: { key, params } });
     }
     const assignment = await repository.assignment(workspace);
@@ -145,12 +225,18 @@ export function createMoves(options: {
     else {
       const lacking = NEEDED.filter((ability) => !region.storage.includes(ability));
       if (lacking.length) add("target", "blocked", "region.finding.missing", { target, storage: lacking.join(", ") });
-      else add("target", "passed", "region.finding.target", { target: region.place ? `${target} (${region.place})` : target, storage: region.storage.join(", ") });
+      else
+        add("target", "passed", "region.finding.target", {
+          target: region.place ? `${target} (${region.place})` : target,
+          storage: region.storage.join(", "),
+        });
     }
     add("policy", "passed", "region.finding.policy", { target });
 
     // Work in progress is not lost: at the cut-over it is asked to wait, and goes on once the switch has ended.
-    const busy = (await tasks.list({ workspace, states: ["queued", "running", "waiting", "retrying"], limit: 500 })).filter((task) => task.id !== ownTask);
+    const busy = (
+      await tasks.list({ workspace, states: ["queued", "running", "waiting", "retrying"], limit: 500 })
+    ).filter((task) => task.id !== ownTask);
     if (busy.length) add("tasks", "warning", "region.finding.tasks", { count: busy.length });
     else add("tasks", "passed", "region.finding.idle");
 
@@ -159,11 +245,14 @@ export function createMoves(options: {
     const declared = (await residency.providers(workspace)).flatMap((entry) => entry.providers);
     const outside = declared.filter((provider) => {
       const line = provider.stores ? policy.store : policy.process;
-      return line.limited && !(provider.region && (provider.region === target || line.permitted.includes(provider.region)));
+      return (
+        line.limited && !(provider.region && (provider.region === target || line.permitted.includes(provider.region)))
+      );
     });
-    if (outside.length) add("providers", "warning", "region.finding.outside", {
-      providers: outside.map((provider) => `${provider.name} (${provider.region ?? "—"})`).join(", "),
-    });
+    if (outside.length)
+      add("providers", "warning", "region.finding.outside", {
+        providers: outside.map((provider) => `${provider.name} (${provider.region ?? "—"})`).join(", "),
+      });
     else add("providers", "passed", declared.length ? "region.finding.providers" : "region.finding.none");
 
     let inventory: { kind: string; items: number }[] = [];
@@ -177,9 +266,22 @@ export function createMoves(options: {
     return { source, assignmentVersion: assignment?.version ?? 0, findings, inventory };
   }
 
-  async function failed(context: ExecutionContext, move: MigrationRecord, error: unknown, from: MigrationState[]): Promise<MigrationRecord> {
-    const refusal = isWorkspaceError(error) ? { code: error.code, message: error.message } : { code: "internal", message: error instanceof Error ? error.message : String(error) };
-    const ended = await advance(move, from, { error: refusal, endedAt: now() }, { state: "failed", note: refusal.message }, (next) => told(context, next).then(() => undefined));
+  async function failed(
+    context: ExecutionContext,
+    move: MigrationRecord,
+    error: unknown,
+    from: MigrationState[],
+  ): Promise<MigrationRecord> {
+    const refusal = isWorkspaceError(error)
+      ? { code: error.code, message: error.message }
+      : { code: "internal", message: error instanceof Error ? error.message : String(error) };
+    const ended = await advance(
+      move,
+      from,
+      { error: refusal, endedAt: now() },
+      { state: "failed", note: refusal.message },
+      (next) => told(context, next).then(() => undefined),
+    );
     if (ended.moved) {
       // What was copied is of no use to anyone; the organization is where it was.
       await transport?.discard(refOf(move)).catch(() => undefined);
@@ -212,30 +314,61 @@ export function createMoves(options: {
       await discard();
       return true;
     };
-    const step = async (from: MigrationState[], change: Partial<MigrationRecord>, entry?: { state: MigrationState; note?: string }, announce = false) => {
-      const result = await advance(move, from, change, entry, announce ? (next) => told(context, next).then(() => undefined) : undefined);
+    const step = async (
+      from: MigrationState[],
+      change: Partial<MigrationRecord>,
+      entry?: { state: MigrationState; note?: string },
+      announce = false,
+    ) => {
+      const result = await advance(
+        move,
+        from,
+        change,
+        entry,
+        announce ? (next) => told(context, next).then(() => undefined) : undefined,
+      );
       move = result.move;
       return result.moved;
     };
     /** Stops where the attempt was asked to stop: it timed out, was cancelled, or lost its turn. */
-    const alive = () => { if (signal.aborted) throw signal.reason instanceof Error ? signal.reason : new Error("aborted"); };
+    const alive = () => {
+      if (signal.aborted) throw signal.reason instanceof Error ? signal.reason : new Error("aborted");
+    };
     try {
-      if (!transport) throw new WorkspaceError("precondition_failed", "This deployment has nothing that carries data to another region.");
+      if (!transport)
+        throw new WorkspaceError(
+          "precondition_failed",
+          "This deployment has nothing that carries data to another region.",
+        );
       if (move.state === "queued" || move.state === "checking") {
-        if (!await step(["queued", "checking"], {}, move.state === "queued" ? { state: "checking" } : undefined)) return summary();
+        if (!(await step(["queued", "checking"], {}, move.state === "queued" ? { state: "checking" } : undefined)))
+          return summary();
         // What was true when the plan was made is asked again now that it runs: the policy first, which refuses outright.
-        await residency.check(context, "store", { service: "region.migration", region: move.target, resources: [{ workspace: move.workspace, type: "region.migration", id: move.id }] });
+        await residency.check(context, "store", {
+          service: "region.migration",
+          region: move.target,
+          resources: [{ workspace: move.workspace, type: "region.migration", id: move.id }],
+        });
         const seen = await inspect(context, move.target, task.task.id);
-        if (seen.assignmentVersion !== move.assignmentVersion) throw new WorkspaceError("conflict", "The organization's region changed since this move was planned. Plan it again.");
+        if (seen.assignmentVersion !== move.assignmentVersion)
+          throw new WorkspaceError(
+            "conflict",
+            "The organization's region changed since this move was planned. Plan it again.",
+          );
         const stops = blocking(seen.findings);
-        if (stops.length) throw new WorkspaceError("precondition_failed", `The move cannot start: ${stops.map((finding) => finding.message).join(" ")}`);
-        if (!await step(["checking"], { findings: seen.findings, inventory: seen.inventory }, { state: "copying" })) return summary();
+        if (stops.length)
+          throw new WorkspaceError(
+            "precondition_failed",
+            `The move cannot start: ${stops.map((finding) => finding.message).join(" ")}`,
+          );
+        if (!(await step(["checking"], { findings: seen.findings, inventory: seen.inventory }, { state: "copying" })))
+          return summary();
       }
       let checkpoint = (task.checkpoint as { copy?: unknown } | undefined)?.copy;
       const copy = async (final: boolean) => {
         for (;;) {
           alive();
-          if (!final && await stopped()) return false;
+          if (!final && (await stopped())) return false;
           const part = await transport.copy(ref, checkpoint, { final, signal });
           checkpoint = part.checkpoint;
           alive();
@@ -247,28 +380,40 @@ export function createMoves(options: {
             if ((await tasks.get(task.task.id))?.cancelRequested) throw new Stopped("The task was cancelled.");
             throw new Superseded(error instanceof Error ? error.message : String(error));
           }
-          if (!await step(final ? ["cutover"] : ["copying"], { copied: part.copied })) return false;
+          if (!(await step(final ? ["cutover"] : ["copying"], { copied: part.copied }))) return false;
           if (part.done) return true;
         }
       };
       if (move.state === "copying") {
-        if (!await copy(false)) { await stopped(); return summary(); }
+        if (!(await copy(false))) {
+          await stopped();
+          return summary();
+        }
         // From here until the switch nothing of the organization is written anywhere: the check answers so.
-        if (!await step(["copying"], {}, { state: "cutover" }, true)) { await stopped(); return summary(); }
+        if (!(await step(["copying"], {}, { state: "cutover" }, true))) {
+          await stopped();
+          return summary();
+        }
         await logged(context, move, "done");
       }
       if (move.state === "cutover") {
         if (!move.recoveryPoint) {
           const point = await transport.freeze(ref);
-          await step(["cutover"], { recoveryPoint: { id: point.id, at: now(), assignmentVersion: move.assignmentVersion } });
+          await step(["cutover"], {
+            recoveryPoint: { id: point.id, at: now(), assignmentVersion: move.assignmentVersion },
+          });
         }
-        if (!await copy(true)) return summary();
-        if (!await step(["cutover"], {}, { state: "verifying" })) return summary();
+        if (!(await copy(true))) return summary();
+        if (!(await step(["cutover"], {}, { state: "verifying" }))) return summary();
       }
       if (move.state === "verifying") {
         alive();
         const stops = blocking(await transport.verify(ref));
-        if (stops.length) throw new WorkspaceError("precondition_failed", `The target does not hold what the source holds: ${stops.map((finding) => finding.message).join(" ")}`);
+        if (stops.length)
+          throw new WorkspaceError(
+            "precondition_failed",
+            `The target does not hold what the source holds: ${stops.map((finding) => finding.message).join(" ")}`,
+          );
         alive();
         // The switch: the assignment, the move's end, the events, the record and the old copies' task, together or not at all.
         const at = now();
@@ -277,16 +422,44 @@ export function createMoves(options: {
           const current = await store.migration(move.workspace, move.id);
           if (current?.state !== "verifying") return undefined;
           const assignment = await store.assignment(move.workspace);
-          if ((assignment?.version ?? 0) !== current.assignmentVersion) throw new WorkspaceError("conflict", "The organization's region changed since this move was planned.");
+          if ((assignment?.version ?? 0) !== current.assignmentVersion)
+            throw new WorkspaceError("conflict", "The organization's region changed since this move was planned.");
           const version = current.assignmentVersion + 1;
-          await store.putAssignment({ workspace: move.workspace, region: move.target, version, assignedAt: at, assignedBy: current.authorizedBy ?? person(context), migration: move.id });
-          const next = stamped(current, { switchedAt: at, endedAt: at, oldCopies: { state: "kept", until } }, { state: "completed", note: `The organization belongs to region ${move.target}.` });
+          await store.putAssignment({
+            workspace: move.workspace,
+            region: move.target,
+            version,
+            assignedAt: at,
+            assignedBy: current.authorizedBy ?? person(context),
+            migration: move.id,
+          });
+          const next = stamped(
+            current,
+            { switchedAt: at, endedAt: at, oldCopies: { state: "kept", until } },
+            { state: "completed", note: `The organization belongs to region ${move.target}.` },
+          );
           await store.putMigration(next);
-          await events.publish(context, assignmentChanged.type, { region: move.target, previous: move.source, version, migration: move.id }, { subject: move.workspace });
+          await events.publish(
+            context,
+            assignmentChanged.type,
+            { region: move.target, previous: move.source, version, migration: move.id },
+            { subject: move.workspace },
+          );
           await told(context, next);
           // The old copies are the workspace's to remove, weeks from now, whether or not whoever started the move is still here.
-          await tasks.enqueue(OLD_COPIES_TASK, { migration: move.id }, { workspace: move.workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: context.requestId, correlationId: context.correlationId ?? context.requestId },
-            { runAfter: until, idempotencyKey: `old-copies:${move.id}` });
+          await tasks.enqueue(
+            OLD_COPIES_TASK,
+            { migration: move.id },
+            {
+              workspace: move.workspace,
+              actor: SYSTEM_ACTOR,
+              scopes: [],
+              channel: "automation",
+              requestId: context.requestId,
+              correlationId: context.correlationId ?? context.requestId,
+            },
+            { runAfter: until, idempotencyKey: `old-copies:${move.id}` },
+          );
           return next;
         });
         if (!switched) return summary();
@@ -295,38 +468,69 @@ export function createMoves(options: {
       }
       return summary();
     } catch (error) {
-      const why = error instanceof Stopped ? "cancelled" : signal.aborted ? (signal.reason as Error | undefined)?.message : undefined;
+      const why =
+        error instanceof Stopped
+          ? "cancelled"
+          : signal.aborted
+            ? (signal.reason as Error | undefined)?.message
+            : undefined;
       // Another process took the task over: it goes on from where this one stood.
       if (error instanceof Superseded || why === "lost") throw error;
       if (await stopped()) return summary();
       // Someone stopped the task itself. Before the switch that is always safe: the organization is where it was.
       if (why === "cancelled") {
-        const ended = await advance(move, active, { endedAt: now() }, { state: "cancelled", note: "Its task was cancelled." }, (next) => told(context, next).then(() => undefined));
+        const ended = await advance(
+          move,
+          active,
+          { endedAt: now() },
+          { state: "cancelled", note: "Its task was cancelled." },
+          (next) => told(context, next).then(() => undefined),
+        );
         move = ended.move;
-        if (ended.moved) { await discard(); await logged(context, move, "conflict"); }
+        if (ended.moved) {
+          await discard();
+          await logged(context, move, "conflict");
+        }
         return summary();
       }
       const last = task.task.attempts >= task.task.maxAttempts;
       const frozen = migrationFreezes(move.state);
-      const passing = !isWorkspaceError(error) || error.code === "unavailable" || error.code === "rate_limited" || error.code === "internal";
+      const passing =
+        !isWorkspaceError(error) ||
+        error.code === "unavailable" ||
+        error.code === "rate_limited" ||
+        error.code === "internal";
       // Before the cut-over a failure that may pass is tried again from where the copy stands. In the cut-over nothing
       // waits: the organization is frozen, so the switch is taken back at once.
       if (passing && !frozen && !last) throw error;
       move = await failed(context, move, error, active);
-      if (frozen) throw new WorkspaceError("precondition_failed", `The switch was taken back and the organization stays in region ${move.source}: ${error instanceof Error ? error.message : String(error)}`);
+      if (frozen)
+        throw new WorkspaceError(
+          "precondition_failed",
+          `The switch was taken back and the organization stays in region ${move.source}: ${error instanceof Error ? error.message : String(error)}`,
+        );
       throw error;
     }
   }
 
   async function removeOldCopies(input: { migration: string }, task: TaskRun) {
     const move = await repository.migration(task.context.workspace, input.migration);
-    if (!move || move.state !== "completed" || move.oldCopies?.state !== "kept") return { migration: input.migration, removed: false };
-    if (!transport) throw new WorkspaceError("precondition_failed", "This deployment has nothing that reaches the region the old copies are in.");
+    if (!move || move.state !== "completed" || move.oldCopies?.state !== "kept")
+      return { migration: input.migration, removed: false };
+    if (!transport)
+      throw new WorkspaceError(
+        "precondition_failed",
+        "This deployment has nothing that reaches the region the old copies are in.",
+      );
     await transport.removeOldCopies(refOf(move));
     const result = await repository.atomically(async (store) => {
       const current = await store.migration(move.workspace, move.id);
       if (!current || current.oldCopies?.state !== "kept") return undefined;
-      const next = stamped(current, { oldCopies: { ...current.oldCopies, state: "removed", removedAt: now() } }, { state: "completed", note: `The old copies in region ${move.source} were removed.` });
+      const next = stamped(
+        current,
+        { oldCopies: { ...current.oldCopies, state: "removed", removedAt: now() } },
+        { state: "completed", note: `The old copies in region ${move.source} were removed.` },
+      );
       await store.putMigration(next);
       return next;
     });
@@ -337,34 +541,77 @@ export function createMoves(options: {
   tasks.defineQueue({
     // One move at a time in a process, and one per organization: a move is heavy for both regions. An attempt may
     // take hours; what it copied is kept, so the next goes on from there.
-    name: REGION_QUEUE, concurrency: 1, timeoutMs: 6 * 60 * 60_000, maxWaiting: 10_000, maxWaitingPerOrganization: 100, organizationShare: 1,
+    name: REGION_QUEUE,
+    concurrency: 1,
+    timeoutMs: 6 * 60 * 60_000,
+    maxWaiting: 10_000,
+    maxWaitingPerOrganization: 100,
+    organizationShare: 1,
     breaker: { failures: 5, cooldownMs: 60_000 },
   });
-  tasks.define({ kind: MOVE_TASK, queue: REGION_QUEUE, maxAttempts: 10, description: "Moves an organization's data to another region and switches the organization to it.", run });
-  tasks.define({ kind: OLD_COPIES_TASK, queue: REGION_QUEUE, maxAttempts: 10, description: "Removes the copies a completed move left in the region the organization came from.", run: removeOldCopies });
+  tasks.define({
+    kind: MOVE_TASK,
+    queue: REGION_QUEUE,
+    maxAttempts: 10,
+    description: "Moves an organization's data to another region and switches the organization to it.",
+    run,
+  });
+  tasks.define({
+    kind: OLD_COPIES_TASK,
+    queue: REGION_QUEUE,
+    maxAttempts: 10,
+    description: "Removes the copies a completed move left in the region the organization came from.",
+    run: removeOldCopies,
+  });
 
   const moves: Moves = {
     async plan(context, input) {
       const target = input.target.trim().toLowerCase();
       // Forbidden by the policy, the plan is not made at all, and the refusal is recorded.
       await residency.check(context, "store", { service: "region.migration", region: target });
-      if (!await options.describe(target)) throw new WorkspaceError("not_found", (await regionMessages(context))("region.refusal.region", { region: target }), { hint: "`region.region.list` names the regions.", hintCapabilities: ["region.region.list"] });
-      if (await residency.regionOf(context.workspace) === target) throw new WorkspaceError("conflict", `The organization already belongs to region ${target}.`);
+      if (!(await options.describe(target)))
+        throw new WorkspaceError(
+          "not_found",
+          (await regionMessages(context))("region.refusal.region", { region: target }),
+          { hint: "`region.region.list` names the regions.", hintCapabilities: ["region.region.list"] },
+        );
+      if ((await residency.regionOf(context.workspace)) === target)
+        throw new WorkspaceError("conflict", `The organization already belongs to region ${target}.`);
       // Asked before the target is looked at, and again where the plan is kept: two plans at once leave one.
       const busy = (other: MigrationRecord | undefined) => {
-        if (other) throw new WorkspaceError("conflict", `A move to region ${other.target} is ${other.state === "planned" ? "planned" : "under way"}. Cancel it before planning another.`, { detail: { migration: other.id, state: other.state }, hintCapabilities: ["region.migration.cancel"], hint: "`region.migration.cancel` ends it." });
+        if (other)
+          throw new WorkspaceError(
+            "conflict",
+            `A move to region ${other.target} is ${other.state === "planned" ? "planned" : "under way"}. Cancel it before planning another.`,
+            {
+              detail: { migration: other.id, state: other.state },
+              hintCapabilities: ["region.migration.cancel"],
+              hint: "`region.migration.cancel` ends it.",
+            },
+          );
       };
       busy(await repository.activeMigration(context.workspace));
       const seen = await inspect(context, target);
-      const days = await configuration.value<number>(oldCopiesKey, { organization: context.workspace }) ?? 30;
+      const days = (await configuration.value<number>(oldCopiesKey, { organization: context.workspace })) ?? 30;
       const by = person(context);
       return repository.atomically(async (store) => {
         busy(await store.activeMigration(context.workspace));
         const at = now();
         const move: MigrationRecord = {
-          id: randomUUID(), workspace: context.workspace, source: seen.source, target, state: "planned", version: 1, assignmentVersion: seen.assignmentVersion,
-          findings: seen.findings, inventory: seen.inventory, oldCopiesDays: days, ...(input.note?.trim() ? { note: input.note.trim() } : {}),
-          requestedAt: at, requestedBy: by, history: [{ at, state: "planned", by }],
+          id: randomUUID(),
+          workspace: context.workspace,
+          source: seen.source,
+          target,
+          state: "planned",
+          version: 1,
+          assignmentVersion: seen.assignmentVersion,
+          findings: seen.findings,
+          inventory: seen.inventory,
+          oldCopiesDays: days,
+          ...(input.note?.trim() ? { note: input.note.trim() } : {}),
+          requestedAt: at,
+          requestedBy: by,
+          history: [{ at, state: "planned", by }],
         };
         await store.putMigration(move);
         await told(context, move);
@@ -375,16 +622,29 @@ export function createMoves(options: {
       const by = person(context);
       const started = await repository.atomically(async (store) => {
         const move = await store.migration(context.workspace, input.id);
-        if (!move) throw new WorkspaceError("not_found", (await regionMessages(context))("region.refusal.move"), { hint: "`region.migration.list` names them.", hintCapabilities: ["region.migration.list"] });
-        if (move.state !== "planned") throw new WorkspaceError("conflict", `This move is ${move.state}; only a planned one is started.`);
-        if (move.version !== input.expectedVersion) throw new WorkspaceError("conflict", `The plan changed since it was read (version ${move.version}, read at ${input.expectedVersion}). Read it again before starting it.`);
+        if (!move)
+          throw new WorkspaceError("not_found", (await regionMessages(context))("region.refusal.move"), {
+            hint: "`region.migration.list` names them.",
+            hintCapabilities: ["region.migration.list"],
+          });
+        if (move.state !== "planned")
+          throw new WorkspaceError("conflict", `This move is ${move.state}; only a planned one is started.`);
+        if (move.version !== input.expectedVersion)
+          throw new WorkspaceError(
+            "conflict",
+            `The plan changed since it was read (version ${move.version}, read at ${input.expectedVersion}). Read it again before starting it.`,
+          );
         const stops = blocking(move.findings);
         if (stops.length) {
           const t = await regionMessages(context);
           const findings = stops.map((finding) => findingMessage(finding, t)).join(" ");
-          throw new WorkspaceError("precondition_failed", t("region.finding.blocked", { findings }), { detail: { findings: stops.map((finding) => finding.check) } });
+          throw new WorkspaceError("precondition_failed", t("region.finding.blocked", { findings }), {
+            detail: { findings: stops.map((finding) => finding.check) },
+          });
         }
-        const task = await tasks.enqueue(MOVE_TASK, { migration: move.id }, context, { idempotencyKey: `move:${move.id}` });
+        const task = await tasks.enqueue(MOVE_TASK, { migration: move.id }, context, {
+          idempotencyKey: `move:${move.id}`,
+        });
         const next = stamped(move, { authorizedAt: now(), authorizedBy: by, task: task.id }, { state: "queued", by });
         await store.putMigration(next);
         await told(context, next);
@@ -396,9 +656,18 @@ export function createMoves(options: {
       const by = person(context);
       const cancelled = await repository.atomically(async (store) => {
         const move = await store.migration(context.workspace, input.id);
-        if (!move) throw new WorkspaceError("not_found", (await regionMessages(context))("region.refusal.move"), { hint: "`region.migration.list` names them.", hintCapabilities: ["region.migration.list"] });
-        if (migrationEnded(move.state)) throw new WorkspaceError("conflict", `This move has ended: it is ${move.state}.`);
-        if (migrationFreezes(move.state)) throw new WorkspaceError("conflict", "The switch is under way. It ends by itself within moments, completed or taken back; it cannot be stopped in between.");
+        if (!move)
+          throw new WorkspaceError("not_found", (await regionMessages(context))("region.refusal.move"), {
+            hint: "`region.migration.list` names them.",
+            hintCapabilities: ["region.migration.list"],
+          });
+        if (migrationEnded(move.state))
+          throw new WorkspaceError("conflict", `This move has ended: it is ${move.state}.`);
+        if (migrationFreezes(move.state))
+          throw new WorkspaceError(
+            "conflict",
+            "The switch is under way. It ends by itself within moments, completed or taken back; it cannot be stopped in between.",
+          );
         const next = stamped(move, { endedAt: now() }, { state: "cancelled", by });
         await store.putMigration(next);
         await told(context, next);
@@ -410,7 +679,11 @@ export function createMoves(options: {
     },
     async get(workspace, id) {
       const move = await repository.migration(workspace, id);
-      if (!move) throw new WorkspaceError("not_found", "There is no such move in this organization.", { hint: "`region.migration.list` names them.", hintCapabilities: ["region.migration.list"] });
+      if (!move)
+        throw new WorkspaceError("not_found", "There is no such move in this organization.", {
+          hint: "`region.migration.list` names them.",
+          hintCapabilities: ["region.migration.list"],
+        });
       return moves.settle(move);
     },
     async list(workspace, limit) {
@@ -421,9 +694,23 @@ export function createMoves(options: {
       const task = await tasks.get(move.task);
       if (task && !finished(task.state)) return move;
       // The task is gone or ended, and the move is not: nothing will carry it on.
-      const context: ExecutionContext = { workspace: move.workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "automation", requestId: randomUUID() };
+      const context: ExecutionContext = {
+        workspace: move.workspace,
+        actor: SYSTEM_ACTOR,
+        scopes: [],
+        channel: "automation",
+        requestId: randomUUID(),
+      };
       const reason = task?.error?.message ?? (task ? `Its task ended ${task.state}.` : "Its task is no longer kept.");
-      return failed(context, move, new WorkspaceError("precondition_failed", `The move stopped before the switch and the organization stays in region ${move.source}: ${reason}`), active);
+      return failed(
+        context,
+        move,
+        new WorkspaceError(
+          "precondition_failed",
+          `The move stopped before the switch and the organization stays in region ${move.source}: ${reason}`,
+        ),
+        active,
+      );
     },
   };
   return moves;

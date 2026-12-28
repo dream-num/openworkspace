@@ -3,8 +3,8 @@
 // through one SSH forward. Both ends are loopback-only test infrastructure.
 import { once } from "node:events";
 import { connect, createServer as createMultiplexer } from "node:http2";
-import { connect as dial, createServer } from "node:net";
 import type { ServerHttp2Session } from "node:http2";
+import { connect as dial, createServer } from "node:net";
 import type { Duplex } from "node:stream";
 
 function bridge(left: Duplex, right: Duplex) {
@@ -18,11 +18,11 @@ function bridge(left: Duplex, right: Duplex) {
 export async function receiveConnections(port: number) {
   const server = createMultiplexer({ settings: { maxConcurrentStreams: 16384 }, maxSessionMemory: 512 });
   const sessions = new Set<ServerHttp2Session>();
-  server.on("session", session => {
+  server.on("session", (session) => {
     sessions.add(session);
     session.once("close", () => sessions.delete(session));
   });
-  server.on("stream", stream => {
+  server.on("stream", (stream) => {
     stream.respond({ ":status": 200 });
     bridge(stream, dial(port, "127.0.0.1"));
   });
@@ -37,7 +37,7 @@ export async function receiveConnections(port: number) {
 export async function forwardConnections(port: number, listener: number) {
   const session = connect(`http://127.0.0.1:${port + 3}`, { maxSessionMemory: 512 });
   await once(session, "remoteSettings");
-  const server = createServer(socket => {
+  const server = createServer((socket) => {
     if (session.closed || session.destroyed) {
       socket.destroy();
       return;

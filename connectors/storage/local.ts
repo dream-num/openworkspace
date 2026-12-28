@@ -3,7 +3,14 @@ import { constants, createReadStream } from "node:fs";
 import { copyFile, link, lstat, mkdir, open, readdir, rm, stat, utimes } from "node:fs/promises";
 import { resolve } from "node:path";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import type { BlobFacts, BlobStorage, BlobStores, PendingBlob, PendingState, StoredBlob } from "@open-workspace/server-core/storage";
+import type {
+  BlobFacts,
+  BlobStorage,
+  BlobStores,
+  PendingBlob,
+  PendingState,
+  StoredBlob,
+} from "@open-workspace/server-core/storage";
 import { checkedKey, checkedRange, verify } from "@open-workspace/server-core/storage/memory";
 
 /*
@@ -49,15 +56,20 @@ function localArea(folder: string): BlobStorage {
     // The sweep grace interval starts at publication, even if the original bytes are old.
     const now = new Date();
     await utimes(snapshot, now, now);
-    try { await link(snapshot, at(key)); } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "EEXIST") throw new WorkspaceError("conflict", "This object key has already been committed.");
+    try {
+      await link(snapshot, at(key));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EEXIST")
+        throw new WorkspaceError("conflict", "This object key has already been committed.");
       throw error;
     }
   }
   function handle(key: string, id: string, offset: number): PendingBlob {
     let state: PendingState = { key, offset, store: { id } };
     return {
-      get state() { return state; },
+      get state() {
+        return state;
+      },
       async write(bytes) {
         const file = await open(pendingAt(key, id), constants.O_APPEND | constants.O_WRONLY).catch((error: unknown) => {
           if (isMissing(error)) throw new WorkspaceError("not_found", "The upload is gone.");
@@ -124,13 +136,15 @@ function localArea(folder: string): BlobStorage {
       const path = at(key);
       if (range) checkedRange(range);
       const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW).catch((error: unknown) => {
-        if (isMissing(error) || (error as NodeJS.ErrnoException).code === "ELOOP") throw new WorkspaceError("not_found", `There are no bytes under ${key}.`);
+        if (isMissing(error) || (error as NodeJS.ErrnoException).code === "ELOOP")
+          throw new WorkspaceError("not_found", `There are no bytes under ${key}.`);
         throw error;
       });
       try {
         const found = await file.stat();
         if (!found.isFile()) throw new WorkspaceError("not_found", `There are no bytes under ${key}.`);
-        if (range && range.start >= found.size) throw new WorkspaceError("invalid_input", "The byte range starts beyond the last byte.");
+        if (range && range.start >= found.size)
+          throw new WorkspaceError("invalid_input", "The byte range starts beyond the last byte.");
         return file.createReadStream(range);
       } catch (error) {
         await file.close();
@@ -138,7 +152,10 @@ function localArea(folder: string): BlobStorage {
       }
     },
     async stat(key) {
-      const found = await lstat(at(key)).catch((error: unknown) => { if (isMissing(error)) return undefined; throw error; });
+      const found = await lstat(at(key)).catch((error: unknown) => {
+        if (isMissing(error)) return undefined;
+        throw error;
+      });
       return found?.isFile() ? { key, size: found.size, modifiedAt: found.mtimeMs } : undefined;
     },
     async copy(from, to) {
@@ -163,19 +180,31 @@ function localArea(folder: string): BlobStorage {
       await rm(at(key), { force: true });
     },
     async *list(): AsyncIterable<StoredBlob> {
-      const names = await readdir(folder).catch((error: unknown) => { if (isMissing(error)) return [] as string[]; throw error; });
+      const names = await readdir(folder).catch((error: unknown) => {
+        if (isMissing(error)) return [] as string[];
+        throw error;
+      });
       for (const name of names.sort()) {
         if (name.startsWith(".")) continue;
-        const found = await lstat(resolve(folder, name)).catch((error: unknown) => { if (!isMissing(error)) throw error; return undefined; });
+        const found = await lstat(resolve(folder, name)).catch((error: unknown) => {
+          if (!isMissing(error)) throw error;
+          return undefined;
+        });
         // A file that went between the listing and now is not listed; a folder is not an object.
         if (found?.isFile()) yield { key: name, size: found.size, modifiedAt: found.mtimeMs };
       }
     },
     async abandon(before) {
-      const names = await readdir(pendingFolder).catch((error: unknown) => { if (isMissing(error)) return [] as string[]; throw error; });
+      const names = await readdir(pendingFolder).catch((error: unknown) => {
+        if (isMissing(error)) return [] as string[];
+        throw error;
+      });
       let count = 0;
       for (const name of names) {
-        const found = await lstat(resolve(pendingFolder, name)).catch((error: unknown) => { if (!isMissing(error)) throw error; return undefined; });
+        const found = await lstat(resolve(pendingFolder, name)).catch((error: unknown) => {
+          if (!isMissing(error)) throw error;
+          return undefined;
+        });
         if (found && found.mtimeMs < before) {
           await rm(resolve(pendingFolder, name), { force: true });
           count += 1;

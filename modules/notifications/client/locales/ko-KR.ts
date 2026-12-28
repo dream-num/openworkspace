@@ -13,10 +13,12 @@ export default {
   "notifications.admin.alertAcked": "P0 한도 알림을 확인했습니다.",
   "notifications.admin.capAlertsEmpty": "기록된 P0 한도 초과 알림이 없습니다.",
   "notifications.admin.capAlertsHeading": "P0 한도 초과 알림",
-  "notifications.admin.capAlertsLead": "사용자가 하루 동안 받은 P0 항목이 일일 한도를 넘으면 관리자가 P0 기준을 강화할 수 있도록 알립니다.",
+  "notifications.admin.capAlertsLead":
+    "사용자가 하루 동안 받은 P0 항목이 일일 한도를 넘으면 관리자가 P0 기준을 강화할 수 있도록 알립니다.",
   "notifications.admin.cardCollapseSeconds": "카드 자동 접기 기본 시간(5~300초)",
   "notifications.admin.cardsEnabled": "페이지 오른쪽 아래에 카드 표시",
-  "notifications.admin.cardsNote": "끄면 모든 사용자에게 카드가 표시되지 않습니다. 알림 종과 휴대전화에는 그대로 남습니다.",
+  "notifications.admin.cardsNote":
+    "끄면 모든 사용자에게 카드가 표시되지 않습니다. 알림 종과 휴대전화에는 그대로 남습니다.",
   "notifications.admin.channel": "전송 채널",
   "notifications.admin.colAction": "작업",
   "notifications.admin.colAvgDecision": "평균 결정 시간",
@@ -41,10 +43,12 @@ export default {
   "notifications.admin.mentionDelayNote": "Gmail의 전송 취소 시간은 기본 5초, 최대 30초입니다.",
   "notifications.admin.mentionDelaySeconds": "멘션 알림 지연 시간(0~{most}초, 0은 즉시 알림)",
   "notifications.admin.mentionsHeading": "멘션 및 카드",
-  "notifications.admin.mentionsLead": "멘션한 사람이 취소할 수 있도록 잠시 후에 상대방에게 알립니다. 지연 시간이 지나면 알림 종에 표시되고 카드를 켠 경우 카드로도 표시됩니다.",
+  "notifications.admin.mentionsLead":
+    "멘션한 사람이 취소할 수 있도록 잠시 후에 상대방에게 알립니다. 지연 시간이 지나면 알림 종에 표시되고 카드를 켠 경우 카드로도 표시됩니다.",
   "notifications.admin.metricsEmpty": "아직 집계된 알림 측정항목이 없습니다.",
   "notifications.admin.metricsHeading": "알림 집계 측정항목",
-  "notifications.admin.metricsLead": "지난 30일간 부서 및 유형별 집계만 표시합니다. 최소 인원({min}) 미만인 그룹은 절대 표시되지 않습니다.",
+  "notifications.admin.metricsLead":
+    "지난 30일간 부서 및 유형별 집계만 표시합니다. 최소 인원({min}) 미만인 그룹은 절대 표시되지 않습니다.",
   "notifications.admin.notifications.push.name": "모바일 푸시",
   "notifications.admin.notifications.settings.name": "알림",
   "notifications.admin.orgUnassigned": "전체 조직",
@@ -54,13 +58,15 @@ export default {
   "notifications.admin.p0DailyCap": "P0 일일 방해 한도(1~50)",
   "notifications.admin.p0EscalationMinutes": "P0 에스컬레이션 간격(1~240분)",
   "notifications.admin.policyHeading": "알림 정책",
-  "notifications.admin.policyLead": "P0 일일 방해 한도, 에스컬레이션 시간, 카드 자동 접기 기본값을 설정하고 필요한 경우 유형별 우선순위를 변경하세요.",
+  "notifications.admin.policyLead":
+    "P0 일일 방해 한도, 에스컬레이션 시간, 카드 자동 접기 기본값을 설정하고 필요한 경우 유형별 우선순위를 변경하세요.",
   "notifications.admin.policySaved": "알림 정책을 저장했습니다.",
   "notifications.admin.retry": "다시 시도",
   "notifications.admin.runSweep": "에스컬레이션 일괄 검사 실행",
   "notifications.admin.save": "저장",
   "notifications.admin.suppressedCohort": "{count}명 미만",
-  "notifications.admin.sweepDone": "검사 완료: 재전송 {repushed}개, 에스컬레이션 {escalated}개, 다시 활성화 {woken}개, 만료 {expired}개.",
+  "notifications.admin.sweepDone":
+    "검사 완료: 재전송 {repushed}개, 에스컬레이션 {escalated}개, 다시 활성화 {woken}개, 만료 {expired}개.",
   "notifications.admin.tabs.alerts": "한도 알림",
   "notifications.admin.tabs.alertsHelp": "구성원이 도달한 일일 한도를 검토한 후 알림을 확인 처리하세요.",
   "notifications.admin.tabs.attention": "우선순위",
@@ -70,7 +76,8 @@ export default {
   "notifications.admin.tabs.metrics": "측정항목",
   "notifications.admin.tabs.metricsHelp": "조직의 알림 처리 방식과 구성원의 응답 속도를 확인하세요.",
   "notifications.admin.tabs.push": "모바일 푸시",
-  "notifications.admin.tabs.pushHelp": "푸시를 사용하려면 앱 설치와 기기 등록이 필요합니다. 앱에서 사용하는 전송 서비스만 설정하세요.",
+  "notifications.admin.tabs.pushHelp":
+    "푸시를 사용하려면 앱 설치와 기기 등록이 필요합니다. 앱에서 사용하는 전송 서비스만 설정하세요.",
   "notifications.admin.title": "알림 및 주의 항목",
   "notifications.admin.unacknowledged": "미확인",
   "notifications.admin.useDefault": "모듈 기본값",
@@ -91,11 +98,13 @@ export default {
   "notifications.attention.addDigestTimeLabel": "요약 시간 추가",
   "notifications.attention.allKinds": "모든 종류",
   "notifications.attention.allowP0OutsideHours": "근무 시간 외 P0 방해 허용",
-  "notifications.attention.allowP0OutsideHoursHint": "기본적으로 꺼져 있습니다. 켜면 캘린더에 설정된 근무 시간 외에도 긴급 P0 항목이 방해할 수 있습니다.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "기본적으로 꺼져 있습니다. 켜면 캘린더에 설정된 근무 시간 외에도 긴급 P0 항목이 방해할 수 있습니다.",
   "notifications.attention.buildDigest": "요약 만들기",
   "notifications.attention.cannotUndo": "확인 후에는 실행취소할 수 없습니다.",
   "notifications.attention.cardCollapseSeconds": "카드 자동 접기 대기 시간(초)",
-  "notifications.attention.cardCollapseSecondsHint": "조작하지 않은 P1/P2 카드는 지정한 시간(5~300초) 후 알림 종으로 접힙니다. P0는 자동으로 접히지 않습니다.",
+  "notifications.attention.cardCollapseSecondsHint":
+    "조작하지 않은 P1/P2 카드는 지정한 시간(5~300초) 후 알림 종으로 접힙니다. P0는 자동으로 접히지 않습니다.",
   "notifications.attention.contentTriggered": "콘텐츠로 트리거됨",
   "notifications.attention.delegateClear": "대리인 삭제",
   "notifications.attention.delegateCurrent": "현재 대리인: {name}",
@@ -104,7 +113,8 @@ export default {
   "notifications.attention.delegatePickerLabel": "알림 대리인 선택",
   "notifications.attention.delegatePlaceholder": "동료 검색…",
   "notifications.attention.desktopKinds": "추가 데스크톱 알림 유형",
-  "notifications.attention.desktopKindsHint": "P0 항목은 자동으로 데스크톱 알림을 보냅니다. 데스크톱에서 추가로 받을 유형을 선택하세요.",
+  "notifications.attention.desktopKindsHint":
+    "P0 항목은 자동으로 데스크톱 알림을 보냅니다. 데스크톱에서 추가로 받을 유형을 선택하세요.",
   "notifications.attention.digestCreated": "항목 {count}개로 요약을 만들었습니다.",
   "notifications.attention.digestEmpty": "요약에 포함할 정보성 항목이나 접힌 항목이 없습니다.",
   "notifications.attention.digestMail": "이메일로 요약 보내기",
@@ -168,9 +178,12 @@ export default {
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
   "notifications.desk.day.allQuiet": "{count, plural, other {#개 모두 목록에만 추가됨}}",
-  "notifications.desk.day.app": "{app}: {count, plural, other {#개가 방해함}}, {quiet, plural, other {#개는 목록에만 추가됨}}. 이 앱의 알림 열기",
-  "notifications.desk.day.chart": "오늘 시간대별: {total, plural, other {알림 #개}}, {count, plural, other {#개가 방해함}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, other {#개가 방해함}}, {quiet, plural, other {#개는 목록에만 추가됨}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, other {#개가 방해함}}, {quiet, plural, other {#개는 목록에만 추가됨}}. 이 앱의 알림 열기",
+  "notifications.desk.day.chart":
+    "오늘 시간대별: {total, plural, other {알림 #개}}, {count, plural, other {#개가 방해함}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, other {#개가 방해함}}, {quiet, plural, other {#개는 목록에만 추가됨}}",
   "notifications.desk.day.interrupted": "{count, plural, =0 {오늘은 방해한 알림이 없습니다} other {#번 방해받음}}",
   "notifications.desk.day.listOnly": "목록에만",
   "notifications.desk.day.loud": "방해함",
@@ -180,7 +193,8 @@ export default {
   "notifications.desk.day.requests": "요청",
   "notifications.desk.day.silence": "목록에만 보내기",
   "notifications.desk.day.silenced": "이제 {kind} 알림은 목록에만 추가됩니다",
-  "notifications.desk.day.suggest": "{kind} 알림이 {count, plural, other {#번}} 방해했으며, 그중 {ignored}개는 그대로 두었습니다",
+  "notifications.desk.day.suggest":
+    "{kind} 알림이 {count, plural, other {#번}} 방해했으며, 그중 {ignored}개는 그대로 두었습니다",
   "notifications.desk.day.suggestAll": "{kind} 알림이 {count, plural, other {#번}} 방해했지만 모두 그대로 두었습니다",
   "notifications.desk.day.times": "{count, plural, other {번 방해}}",
   "notifications.desk.day.total": "오늘 {count, plural, other {알림 #개}}",
@@ -214,7 +228,8 @@ export default {
   "notifications.desk.sample.person": "Li Wei",
   "notifications.desk.sample.quote": "Globex에 지금 견적서를 보낼까요?",
   "notifications.desk.sample.quoteLabel": "견적 총액",
-  "notifications.desk.sample.quoteText": "에이전트가 버전 3 전송을 제안합니다. 회사 외부로 전송되며 되돌릴 수 없습니다.",
+  "notifications.desk.sample.quoteText":
+    "에이전트가 버전 3 전송을 제안합니다. 회사 외부로 전송되며 되돌릴 수 없습니다.",
   "notifications.desk.sample.sales": "영업팀",
   "notifications.desk.sample.send": "네, 보내기",
   "notifications.desk.sample.use": "사용하기",
@@ -222,13 +237,15 @@ export default {
   "notifications.desk.snoozed": "{when}에 다시 알림",
   "notifications.desk.waiting": "{count, plural, other {결정할 일 #건}}",
   "notifications.desktop.ask": "이 사이트의 알림 표시를 허용할지 브라우저에서 묻습니다.",
-  "notifications.desktop.blocked": "이 브라우저에서 사이트 알림을 차단했습니다. 먼저 브라우저의 사이트 설정에서 알림을 허용하세요.",
+  "notifications.desktop.blocked":
+    "이 브라우저에서 사이트 알림을 차단했습니다. 먼저 브라우저의 사이트 설정에서 알림을 허용하세요.",
   "notifications.desktop.label": "데스크톱에 알림 표시",
   "notifications.desktop.note": "이 브라우저에서 워크스페이스를 열어 두면 새 알림이 올 때마다 표시됩니다.",
   "notifications.desktop.title": "데스크톱 알림",
   "notifications.desktop.unsupported": "이 브라우저는 데스크톱 알림을 표시할 수 없습니다.",
   "notifications.devices.none": "등록된 휴대전화가 없습니다.",
-  "notifications.devices.note": "로그인하면 모바일 앱이 사용 중인 휴대전화를 등록합니다. 삭제한 휴대전화는 앱에서 다시 등록할 때까지 알림을 받지 않습니다.",
+  "notifications.devices.note":
+    "로그인하면 모바일 앱이 사용 중인 휴대전화를 등록합니다. 삭제한 휴대전화는 앱에서 다시 등록할 때까지 알림을 받지 않습니다.",
   "notifications.devices.remove": "삭제",
   "notifications.devices.removeNamed": "{name} 삭제",
   "notifications.devices.revoked.grant": "앱에 더 이상 내 계정 액세스 권한이 없음",
@@ -270,8 +287,10 @@ export default {
   "notifications.push.gateway.unavailable": "게이트웨이가 사용 중이거나 연결할 수 없습니다. 다시 시도하세요.",
   "notifications.push.gatewayCheck": "통화 게이트웨이 확인",
   "notifications.push.gatewayMissing": "제조사 통화가 사용 설정되었지만 게이트웨이 URL 또는 Bearer 토큰이 없습니다.",
-  "notifications.push.gatewayOff": "제조사 통화는 일반 푸시를 사용합니다. 승인된 기본 통화 채널에는 전용 게이트웨이를 사용 설정하세요.",
-  "notifications.push.gatewayOn": "제조사 통화는 전용 게이트웨이를 사용합니다. 각 휴대전화에서 기본 통화 채널을 확인하세요.",
+  "notifications.push.gatewayOff":
+    "제조사 통화는 일반 푸시를 사용합니다. 승인된 기본 통화 채널에는 전용 게이트웨이를 사용 설정하세요.",
+  "notifications.push.gatewayOn":
+    "제조사 통화는 전용 게이트웨이를 사용합니다. 각 휴대전화에서 기본 통화 채널을 확인하세요.",
   "notifications.push.less": "사용하지 않는 서비스 숨기기",
   "notifications.push.missing": "설정 미완료",
   "notifications.push.more": "다른 Android 서비스 표시",
@@ -283,10 +302,12 @@ export default {
   "notifications.push.receipt.gone": "기기 등록 만료",
   "notifications.push.receipt.pending": "제공업체 수신 확인 대기 중",
   "notifications.push.refresh": "결과 새로고침",
-  "notifications.push.statusNote": "인증 정보 상태에서 필수 설정을 모두 마친 제공업체를 볼 수 있습니다. 테스트 알림을 보내 연결을 확인하세요.",
+  "notifications.push.statusNote":
+    "인증 정보 상태에서 필수 설정을 모두 마친 제공업체를 볼 수 있습니다. 테스트 알림을 보내 연결을 확인하세요.",
   "notifications.push.testHeading": "내 휴대전화로 전송 테스트",
   "notifications.push.testNotCreated": "알림 설정에서 앱 내 테스트 알림을 켠 후 다시 시도하세요.",
-  "notifications.push.testNote": "워커가 각 제공업체의 응답을 기록합니다. 휴대전화에서 수신 여부와 전화가 올 때의 동작을 확인하세요.",
+  "notifications.push.testNote":
+    "워커가 각 제공업체의 응답을 기록합니다. 휴대전화에서 수신 여부와 전화가 올 때의 동작을 확인하세요.",
   "notifications.push.title": "모바일 푸시",
   "notifications.restore": "복원",
   "notifications.restoreFailed": "알림을 복원할 수 없습니다. ‘무시됨’을 확인하고 다시 시도하세요.",
@@ -308,8 +329,10 @@ export default {
   "notifications.title": "알림",
   "notifications.unread": "읽지 않음",
   "notifications.unreadOnly": "읽지 않음",
-  "notifications.widget.decisions.description": "결정을 기다리는 일의 핵심 수치, 질문, 바로 결정할 수 있는 버튼을 보여 줍니다.",
+  "notifications.widget.decisions.description":
+    "결정을 기다리는 일의 핵심 수치, 질문, 바로 결정할 수 있는 버튼을 보여 줍니다.",
   "notifications.widget.decisions.label": "결정할 일",
-  "notifications.widget.statistics.description": "오늘 알림이 방해한 횟수를 시간대별, 앱별로 보여 주고, 알림을 줄이는 제안 하나를 제공합니다.",
-  "notifications.widget.statistics.label": "알림 통계"
+  "notifications.widget.statistics.description":
+    "오늘 알림이 방해한 횟수를 시간대별, 앱별로 보여 주고, 알림을 줄이는 제안 하나를 제공합니다.",
+  "notifications.widget.statistics.label": "알림 통계",
 };

@@ -83,7 +83,10 @@ export interface KeptConnections {
   stop(): Promise<void>;
 }
 
-export const KEPT_CONNECTIONS = token<KeptConnections>("workspace.kept-connections", "connections the workers keep open, one holder each by a lease");
+export const KEPT_CONNECTIONS = token<KeptConnections>(
+  "workspace.kept-connections",
+  "connections the workers keep open, one holder each by a lease",
+);
 
 /**
  * A WebSocket to an outside address, as a kept connection opens one. Binary protocols opt in to binary frames.
@@ -109,20 +112,26 @@ export interface OutsideSocketEvents {
 export type OpenOutsideSocket = (url: string, on: OutsideSocketEvents, hosts: readonly string[]) => OutsideSocket;
 
 /** How the server opens an outside WebSocket: `openPublicSocket`, or a stand-in in tests, behind `guardOutsideSocket`. */
-export const OUTSIDE_SOCKET = token<OpenOutsideSocket>("workspace.outside-socket", "WebSockets to the outside wss hosts a connector names");
+export const OUTSIDE_SOCKET = token<OpenOutsideSocket>(
+  "workspace.outside-socket",
+  "WebSockets to the outside wss hosts a connector names",
+);
 
 /** Whether `url` is `wss:`, without credentials, on one of `hosts` or a subdomain of one. */
 export function allowedSocketAddress(url: string, hosts: readonly string[]) {
   const address = URL.parse(url);
   if (address?.protocol !== "wss:" || address.username || address.password) return false;
   const name = address.hostname.toLowerCase();
-  return hosts.some((host) => host.length > 0 && (name === host.toLowerCase() || name.endsWith("." + host.toLowerCase())));
+  return hosts.some(
+    (host) => host.length > 0 && (name === host.toLowerCase() || name.endsWith("." + host.toLowerCase())),
+  );
 }
 
 /** Refuses an address that is not `wss:` on the hosts given, whatever opens the socket behind it. */
 export function guardOutsideSocket(open: OpenOutsideSocket): OpenOutsideSocket {
   return (url, on, hosts) => {
-    if (!allowedSocketAddress(url, hosts)) throw new Error("An outside WebSocket must use wss and one of the hosts its connector names.");
+    if (!allowedSocketAddress(url, hosts))
+      throw new Error("An outside WebSocket must use wss and one of the hosts its connector names.");
     return open(url, on, hosts);
   };
 }
@@ -135,7 +144,12 @@ export const openPublicSocket: OpenOutsideSocket = guardOutsideSocket((url, on) 
   const socket = new WebSocket(url);
   socket.binaryType = "arraybuffer";
   let closed = false;
-  const end = (code: number, reason: string) => { if (!closed) { closed = true; on.close(code, reason); } };
+  const end = (code: number, reason: string) => {
+    if (!closed) {
+      closed = true;
+      on.close(code, reason);
+    }
+  };
   socket.addEventListener("open", () => on.open());
   socket.addEventListener("message", (event) => {
     if (typeof event.data === "string") on.message(event.data);
@@ -144,9 +158,19 @@ export const openPublicSocket: OpenOutsideSocket = guardOutsideSocket((url, on) 
   socket.addEventListener("close", (event) => end(event.code || 1006, event.reason));
   socket.addEventListener("error", () => end(1006, ""));
   return {
-    sendBinary: (data) => { if (socket.readyState === WebSocket.OPEN) socket.send(data); },
-    send: (text) => { if (socket.readyState === WebSocket.OPEN) socket.send(text); },
-    close: (code, reason) => { try { socket.close(code, reason); } catch { socket.close(); } },
+    sendBinary: (data) => {
+      if (socket.readyState === WebSocket.OPEN) socket.send(data);
+    },
+    send: (text) => {
+      if (socket.readyState === WebSocket.OPEN) socket.send(text);
+    },
+    close: (code, reason) => {
+      try {
+        socket.close(code, reason);
+      } catch {
+        socket.close();
+      }
+    },
   };
 });
 
@@ -165,12 +189,17 @@ const connectionPrefix = "kept:";
 /** Each process that keeps connections holds one of these while it runs, so that every process knows how many share the work. */
 const processPrefix = "kept-process:";
 const leaseName = (source: string, key: string) => `${connectionPrefix}${source}:${key}`;
-const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve) => {
-  if (signal.aborted) return resolve();
-  const timer = setTimeout(done, ms);
-  function done() { clearTimeout(timer); signal.removeEventListener("abort", done); resolve(); }
-  signal.addEventListener("abort", done, { once: true });
-});
+const pause = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    if (signal.aborted) return resolve();
+    const timer = setTimeout(done, ms);
+    function done() {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", done);
+      resolve();
+    }
+    signal.addEventListener("abort", done, { once: true });
+  });
 
 export function keptConnections(options: {
   leases: Pick<ClusterRepository, "takeLease" | "releaseLease" | "lease" | "leases" | "forgetLeases" | "now">;
@@ -194,15 +223,21 @@ export function keptConnections(options: {
   const lengths = (source: KeptConnectionSource) => {
     const lease = source.lease?.leaseMs ?? leaseMs;
     // A lease is treated as lapsed this much before the database would let another process take it.
-    return { leaseMs: lease, intervalMs: source.lease?.intervalMs ?? intervalMs, margin: Math.min(5_000, Math.floor(lease / 5)) };
+    return {
+      leaseMs: lease,
+      intervalMs: source.lease?.intervalMs ?? intervalMs,
+      margin: Math.min(5_000, Math.floor(lease / 5)),
+    };
   };
   const backoff = options.backoff ?? taskBackoff;
   const clock = options.clock ?? (() => performance.now());
-  const deadlineTimer = options.deadlineTimer ?? ((delay, expire) => {
-    const timer = setTimeout(expire, delay);
-    timer.unref?.();
-    return () => clearTimeout(timer);
-  });
+  const deadlineTimer =
+    options.deadlineTimer ??
+    ((delay, expire) => {
+      const timer = setTimeout(expire, delay);
+      timer.unref?.();
+      return () => clearTimeout(timer);
+    });
   const sources = new Map<string, KeptConnectionSource>();
   const held = new Map<string, Held>();
   // Each lease name's holding that is closing: none is opened again under that name until it has closed, so that one
@@ -227,17 +262,26 @@ export function keptConnections(options: {
   const alive = (entry: Held) => !entry.controller.signal.aborted && clock() < entry.deadline;
 
   async function keep(entry: Held) {
-    const { source, key, fence, controller: { signal } } = entry;
+    const {
+      source,
+      key,
+      fence,
+      controller: { signal },
+    } = entry;
     let attempt = 0;
     // Never past the lease's deadline: a process that was paused or cut off from the database opens nothing again.
     while (alive(entry)) {
       let connected = false;
       let end: KeptConnectionEnd;
       try {
-        end = await source.hold(key, { signal, fence, async report(status) {
-          if (status.state === "connected") connected = true;
-          await source.report?.(key, status, fence);
-        } });
+        end = await source.hold(key, {
+          signal,
+          fence,
+          async report(status) {
+            if (status.state === "connected") connected = true;
+            await source.report?.(key, status, fence);
+          },
+        });
       } catch (error) {
         fail(error);
         end = { reason: "unreachable" };
@@ -249,7 +293,11 @@ export function keptConnections(options: {
       }
       // A connection that was open starts its backoff over: the platform dropped it, it did not refuse it.
       attempt = connected ? 1 : attempt + 1;
-      try { await source.report?.(key, { state: "reconnecting", reason: end.reason }, fence); } catch (error) { fail(error); }
+      try {
+        await source.report?.(key, { state: "reconnecting", reason: end.reason }, fence);
+      } catch (error) {
+        fail(error);
+      }
       await pause(Math.max(end.afterMs ?? 0, backoff(attempt)), signal);
     }
   }
@@ -258,7 +306,9 @@ export function keptConnections(options: {
   function until(name: string, entry: Held, deadline: number) {
     entry.deadline = deadline;
     entry.cancelDeadline?.();
-    entry.cancelDeadline = deadlineTimer(Math.max(0, deadline - clock()), () => { void close(name, false); });
+    entry.cancelDeadline = deadlineTimer(Math.max(0, deadline - clock()), () => {
+      void close(name, false);
+    });
   }
 
   function open(source: KeptConnectionSource, key: string, fence: number, deadline: number) {
@@ -270,7 +320,11 @@ export function keptConnections(options: {
   }
 
   /** Closes a connection without holding up the round; `release` gives its lease back once it said where it stands. */
-  function close(name: string, release: boolean, why: keyof typeof keptConnectionAborts = release ? "stopping" : "lost"): Promise<void> {
+  function close(
+    name: string,
+    release: boolean,
+    why: keyof typeof keptConnectionAborts = release ? "stopping" : "lost",
+  ): Promise<void> {
     const entry = held.get(name);
     if (!entry) return closing.get(name) ?? Promise.resolve();
     held.delete(name);
@@ -280,7 +334,9 @@ export function keptConnections(options: {
       if (release) await leases.releaseLease(name, holder).catch(fail);
     });
     closing.set(name, closed);
-    void closed.finally(() => { if (closing.get(name) === closed) closing.delete(name); });
+    void closed.finally(() => {
+      if (closing.get(name) === closed) closing.delete(name);
+    });
     return closed;
   }
 
@@ -295,17 +351,25 @@ export function keptConnections(options: {
     // for: a deadline counted from it is never later than the lease the database records.
     const began = clock();
     let at: number;
-    try { at = await leases.now(); } catch (error) { fail(error); return; }
+    try {
+      at = await leases.now();
+    } catch (error) {
+      fail(error);
+      return;
+    }
     const wanted: { source: KeptConnectionSource; key: string; name: string }[] = [];
     for (const source of only ?? sources.values()) {
       let keys: string[];
-      try { keys = await source.wanted(); } catch (error) {
+      try {
+        keys = await source.wanted();
+      } catch (error) {
         fail(error);
         // What a source cannot say now it still wants: its connections are renewed below.
         keys = [...held.values()].filter((entry) => entry.source === source).map((entry) => entry.key);
       }
       const set = new Set(keys);
-      for (const [name, entry] of held) if (entry.source === source && !set.has(entry.key)) void close(name, true, "unwanted");
+      for (const [name, entry] of held)
+        if (entry.source === source && !set.has(entry.key)) void close(name, true, "unwanted");
       for (const key of set) wanted.push({ source, key, name: leaseName(source.name, key) });
     }
     if (stopped) return;
@@ -317,10 +381,13 @@ export function keptConnections(options: {
       await leases.takeLease(processPrefix + holder, holder, at, at + processLeaseMs());
       processes = (await leases.leases(processPrefix)).filter((lease) => lease.expiresAt > at).length;
       share = Math.ceil(wanted.length / Math.max(1, processes)) + 1;
-    } catch (error) { fail(error); }
+    } catch (error) {
+      fail(error);
+    }
     // Connections another process holds now are not asked for: only those held here are renewed, and free ones taken.
     // A lease another process let lapse is that process's death or its cutting off.
-    let others = new Set<string>(), lapsed = new Set<string>();
+    let others = new Set<string>(),
+      lapsed = new Set<string>();
     try {
       const prefix = only?.length === 1 ? leaseName(only[0].name, "") : connectionPrefix;
       for (const lease of await leases.leases(prefix)) {
@@ -332,40 +399,50 @@ export function keptConnections(options: {
         }
         (lease.expiresAt > at ? others : lapsed).add(lease.name);
       }
-    } catch (error) { fail(error); }
+    } catch (error) {
+      fail(error);
+    }
     let room = share - wanted.filter((item) => held.has(item.name)).length;
     // A name whose last holding is still closing is not taken again before it has closed.
     // Only a source with a lease of its own, whose takeover is bounded in seconds, takes a lapsed lease outside the
     // share; the others' lapsed connections are spread by the share as new ones are, so that after a crash the
     // processes that are left divide them instead of the first to look taking all.
-    const urgent = (item: { source: KeptConnectionSource; name: string }) => item.source.lease !== undefined && lapsed.has(item.name);
-    const asked = wanted.filter((item) => held.has(item.name) || (!others.has(item.name) && !closing.has(item.name) && (urgent(item) || room-- > 0)));
-    await Promise.all(asked.map(async ({ source, key, name }) => {
-      const length = lengths(source), deadline = began + length.leaseMs - length.margin;
-      try {
-        const lease = await leases.takeLease(name, holder, at, at + length.leaseMs);
-        const mine = held.get(name);
-        if (stopped) return;
-        if (lease.holder !== holder) {
-          // Another process holds it: this one was cut off past its lease. It lets go without touching the lease.
-          if (mine) void close(name, false);
-        } else if (mine && mine.fence === lease.takenAt && alive(mine)) {
-          until(name, mine, deadline);
-        } else {
-          // A fresh fence or a locally expired holding needs a new connection after the old source has closed.
-          if (mine) await close(name, false);
-          await closing.get(name);
-          // A delayed round may still own the database lease after its local safety deadline.
-          if (stopped || held.has(name) || clock() >= deadline) return;
-          open(source, key, lease.takenAt, deadline);
+    const urgent = (item: { source: KeptConnectionSource; name: string }) =>
+      item.source.lease !== undefined && lapsed.has(item.name);
+    const asked = wanted.filter(
+      (item) =>
+        held.has(item.name) || (!others.has(item.name) && !closing.has(item.name) && (urgent(item) || room-- > 0)),
+    );
+    await Promise.all(
+      asked.map(async ({ source, key, name }) => {
+        const length = lengths(source),
+          deadline = began + length.leaseMs - length.margin;
+        try {
+          const lease = await leases.takeLease(name, holder, at, at + length.leaseMs);
+          const mine = held.get(name);
+          if (stopped) return;
+          if (lease.holder !== holder) {
+            // Another process holds it: this one was cut off past its lease. It lets go without touching the lease.
+            if (mine) void close(name, false);
+          } else if (mine && mine.fence === lease.takenAt && alive(mine)) {
+            until(name, mine, deadline);
+          } else {
+            // A fresh fence or a locally expired holding needs a new connection after the old source has closed.
+            if (mine) await close(name, false);
+            await closing.get(name);
+            // A delayed round may still own the database lease after its local safety deadline.
+            if (stopped || held.has(name) || clock() >= deadline) return;
+            open(source, key, lease.takenAt, deadline);
+          }
+        } catch (error) {
+          // Not renewed: its deadline stands, and the connection closes when it passes.
+          fail(error);
         }
-      } catch (error) {
-        // Not renewed: its deadline stands, and the connection closes when it passes.
-        fail(error);
-      }
-    }));
+      }),
+    );
     // Leases nobody renewed for long are forgotten: those of connections no longer wanted and of processes gone.
-    if (whole && rounds % 30 === 1) await leases.forgetLeases(connectionPrefix.slice(0, -1), at - 10 * leaseMs).catch(fail);
+    if (whole && rounds % 30 === 1)
+      await leases.forgetLeases(connectionPrefix.slice(0, -1), at - 10 * leaseMs).catch(fail);
   }
 
   /** Queues a round behind the rounds of its interval. */
@@ -377,10 +454,16 @@ export function keptConnections(options: {
   /** The rounds of one interval: the keeper's own, which every source without a lease of its own shares, or a source's. */
   function arm(interval: number) {
     if (timers.has(interval) || stopped) return;
-    const run = () => interval === intervalMs
-      ? round([...sources.values()].filter((source) => lengths(source).intervalMs === intervalMs))
-      : round([...sources.values()].filter((source) => lengths(source).intervalMs === interval), false);
-    const timer = setInterval(() => { void queue(interval, run); }, interval);
+    const run = () =>
+      interval === intervalMs
+        ? round([...sources.values()].filter((source) => lengths(source).intervalMs === intervalMs))
+        : round(
+            [...sources.values()].filter((source) => lengths(source).intervalMs === interval),
+            false,
+          );
+    const timer = setInterval(() => {
+      void queue(interval, run);
+    }, interval);
     timer.unref();
     timers.set(interval, timer);
     void queue(interval, run);
@@ -399,13 +482,19 @@ export function keptConnections(options: {
     },
     async leaseOf(source, key) {
       const [lease, at] = await Promise.all([leases.lease(leaseName(source, key)), leases.now()]);
-      return lease && lease.expiresAt > at ? { holder: lease.holder, until: lease.expiresAt, fence: lease.takenAt } : undefined;
+      return lease && lease.expiresAt > at
+        ? { holder: lease.holder, until: lease.expiresAt, fence: lease.takenAt }
+        : undefined;
     },
     held: (source) => [...held.values()].filter((entry) => entry.source.name === source).map((entry) => entry.key),
     start() {
       if (started || stopped) return;
       started = true;
-      for (const interval of new Set([intervalMs, ...[...sources.values()].map((source) => lengths(source).intervalMs)])) arm(interval);
+      for (const interval of new Set([
+        intervalMs,
+        ...[...sources.values()].map((source) => lengths(source).intervalMs),
+      ]))
+        arm(interval);
     },
     round() {
       // After every round that runs now, and before any that a timer queues meanwhile: one round at a time per source.
@@ -415,7 +504,10 @@ export function keptConnections(options: {
       return all;
     },
     async stop() {
-      if (stopped) { await Promise.all(closing.values()); return; }
+      if (stopped) {
+        await Promise.all(closing.values());
+        return;
+      }
       stopped = true;
       for (const timer of timers.values()) clearInterval(timer);
       await Promise.all(chains.values());

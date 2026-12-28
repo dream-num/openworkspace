@@ -2,10 +2,20 @@ import assert from "node:assert/strict";
 import { createServer, type AddressInfo } from "node:net";
 import { test, type TestContext } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { MAIL_IMPORT_MAX_ARCHIVE_BYTES, MAIL_IMPORT_MAX_MAILBOXES, parseMailboxMappingCsv, sanitizeFolderName } from "@open-workspace/mail-contracts";
-import { createMailImportJobs, parseRawImportedMessage, resolveAndPinImapHost, splitMboxArchive } from "./import-jobs.ts";
-import { parseMessage } from "./mime.ts";
+import {
+  MAIL_IMPORT_MAX_ARCHIVE_BYTES,
+  MAIL_IMPORT_MAX_MAILBOXES,
+  parseMailboxMappingCsv,
+  sanitizeFolderName,
+} from "@open-workspace/mail-contracts";
+import {
+  createMailImportJobs,
+  parseRawImportedMessage,
+  resolveAndPinImapHost,
+  splitMboxArchive,
+} from "./import-jobs.ts";
 import { memoryMail } from "./memory.ts";
+import { parseMessage } from "./mime.ts";
 import type { SelfHostedMailboxClient } from "./providers/backend.ts";
 import { mailSettingsOf } from "./settings.ts";
 
@@ -51,7 +61,7 @@ async function startFakeImap(t: TestContext, mailboxes: Record<string, FakeMailb
         const rest = line.slice(space + 1).trim();
         const parts = rest.match(/"(?:\\.|[^"])*"|\S+/g) ?? [];
         const cmd = (parts[0] ?? "").toUpperCase();
-        const unquote = (v = "") => v.startsWith('"') && v.endsWith('"') ? v.slice(1, -1).replace(/\\(.)/g, "$1") : v;
+        const unquote = (v = "") => (v.startsWith('"') && v.endsWith('"') ? v.slice(1, -1).replace(/\\(.)/g, "$1") : v);
 
         if (cmd === "CAPABILITY") {
           write("* CAPABILITY IMAP4rev1 SPECIAL-USE");
@@ -67,7 +77,10 @@ async function startFakeImap(t: TestContext, mailboxes: Record<string, FakeMailb
           }
         } else if (cmd === "LIST") {
           const box = currentUser ? mailboxes[currentUser] : undefined;
-          if (!box) { write(`${tag} NO Not authenticated`); continue; }
+          if (!box) {
+            write(`${tag} NO Not authenticated`);
+            continue;
+          }
           for (const [name, meta] of Object.entries(box.folders)) {
             write(`* LIST (${meta.flags.join(" ")}) "/" "${name}"`);
           }
@@ -75,7 +88,10 @@ async function startFakeImap(t: TestContext, mailboxes: Record<string, FakeMailb
         } else if (cmd === "EXAMINE" || cmd === "SELECT") {
           const folder = unquote(parts[1]);
           const box = currentUser ? mailboxes[currentUser] : undefined;
-          if (!box || !box.folders[folder]) { write(`${tag} NO No such folder`); continue; }
+          if (!box || !box.folders[folder]) {
+            write(`${tag} NO No such folder`);
+            continue;
+          }
           currentFolder = folder;
           write(`* ${box.folders[folder].messages.length} EXISTS`);
           write("* OK [UIDVALIDITY 1001] UIDs valid");
@@ -83,7 +99,10 @@ async function startFakeImap(t: TestContext, mailboxes: Record<string, FakeMailb
         } else if (cmd === "UID") {
           const sub = (parts[1] ?? "").toUpperCase();
           const box = currentUser && currentFolder ? mailboxes[currentUser]?.folders[currentFolder] : undefined;
-          if (!box) { write(`${tag} NO No folder selected`); continue; }
+          if (!box) {
+            write(`${tag} NO No folder selected`);
+            continue;
+          }
           if (sub === "SEARCH") {
             const uids = box.messages.map((m) => m.uid).join(" ");
             write(`* SEARCH${uids ? ` ${uids}` : ""}`);
@@ -94,7 +113,9 @@ async function startFakeImap(t: TestContext, mailboxes: Record<string, FakeMailb
               const msg = box.messages[i];
               if (!wanted.has(msg.uid)) continue;
               const rawBuf = Buffer.from(msg.raw, "utf8");
-              socket.write(`* ${i + 1} FETCH (UID ${msg.uid} FLAGS (${msg.flags.join(" ")}) INTERNALDATE "${msg.internalDate}" BODY[] {${rawBuf.byteLength}}\r\n`);
+              socket.write(
+                `* ${i + 1} FETCH (UID ${msg.uid} FLAGS (${msg.flags.join(" ")}) INTERNALDATE "${msg.internalDate}" BODY[] {${rawBuf.byteLength}}\r\n`,
+              );
               socket.write(rawBuf);
               socket.write(")\r\n");
             }
@@ -113,48 +134,95 @@ async function startFakeImap(t: TestContext, mailboxes: Record<string, FakeMailb
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
-  t.after(async () => { await new Promise<void>((resolve) => server.close(() => resolve())); });
+  t.after(async () => {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
   const { port } = server.address() as AddressInfo;
   return { host: "127.0.0.1", port };
 }
 
 test("SSRF and DNS-rebinding protection blocks private, link-local, metadata, and non-test loopback addresses", async () => {
   const blockedEverywhere = [
-    "10.0.0.1", "172.16.0.1", "192.168.1.5", "169.254.169.254", "0.0.0.0", "100.100.100.200",
-    "fc00::1", "fd00:ec2::254", "fe80::1", "ff02::1", "2001:db8::1", "100::1",
-    "::ffff:169.254.169.254", "::ffff:10.0.0.5", "::ffff:a9fe:a9fe",
-    "0:0:0:0:0:ffff:169.254.169.254", "0::0", "::169.254.169.254",
-    "0064:ff9b::169.254.169.254", "64:ff9b:1::1", "2002:a9fe:a9fe::",
+    "10.0.0.1",
+    "172.16.0.1",
+    "192.168.1.5",
+    "169.254.169.254",
+    "0.0.0.0",
+    "100.100.100.200",
+    "fc00::1",
+    "fd00:ec2::254",
+    "fe80::1",
+    "ff02::1",
+    "2001:db8::1",
+    "100::1",
+    "::ffff:169.254.169.254",
+    "::ffff:10.0.0.5",
+    "::ffff:a9fe:a9fe",
+    "0:0:0:0:0:ffff:169.254.169.254",
+    "0::0",
+    "::169.254.169.254",
+    "0064:ff9b::169.254.169.254",
+    "64:ff9b:1::1",
+    "2002:a9fe:a9fe::",
   ];
   for (const host of blockedEverywhere) {
-    await assert.rejects(resolveAndPinImapHost(host, "tls", { allowLoopback: false }), /private|loopback|metadata|blocked/i, `non-test must block ${host}`);
-    await assert.rejects(resolveAndPinImapHost(host, "tls", { allowLoopback: true }), /private|loopback|metadata|blocked/i, `test mode must also block ${host}`);
+    await assert.rejects(
+      resolveAndPinImapHost(host, "tls", { allowLoopback: false }),
+      /private|loopback|metadata|blocked/i,
+      `non-test must block ${host}`,
+    );
+    await assert.rejects(
+      resolveAndPinImapHost(host, "tls", { allowLoopback: true }),
+      /private|loopback|metadata|blocked/i,
+      `test mode must also block ${host}`,
+    );
   }
   // Loopback (all IPv4 and IPv6 forms) and unencrypted transport are refused outside test mode.
   for (const loopback of ["127.0.0.1", "::1", "0::1", "::ffff:7f00:1", "::ffff:127.0.0.1"]) {
-    await assert.rejects(resolveAndPinImapHost(loopback, "tls", { allowLoopback: false }), /private|loopback|blocked/i, `non-test must block loopback ${loopback}`);
+    await assert.rejects(
+      resolveAndPinImapHost(loopback, "tls", { allowLoopback: false }),
+      /private|loopback|blocked/i,
+      `non-test must block loopback ${loopback}`,
+    );
   }
-  await assert.rejects(resolveAndPinImapHost("imap.example.com", "none", { allowLoopback: false }), /Unencrypted IMAP/i);
+  await assert.rejects(
+    resolveAndPinImapHost("imap.example.com", "none", { allowLoopback: false }),
+    /Unencrypted IMAP/i,
+  );
   // Even in test mode, security: "none" is strictly refused for non-loopback hosts!
-  await assert.rejects(resolveAndPinImapHost("imap.public.example", "none", {
-    allowLoopback: true,
-    lookupFn: async () => [{ address: "93.184.216.34", family: 4 }],
-  }), /Unencrypted IMAP/i);
+  await assert.rejects(
+    resolveAndPinImapHost("imap.public.example", "none", {
+      allowLoopback: true,
+      lookupFn: async () => [{ address: "93.184.216.34", family: 4 }],
+    }),
+    /Unencrypted IMAP/i,
+  );
   // DNS rebinding: hostname returning any private/metadata address is refused.
-  await assert.rejects(resolveAndPinImapHost("rebind.example.com", "tls", {
-    allowLoopback: false,
-    lookupFn: async () => [{ address: "93.184.216.34", family: 4 }, { address: "169.254.169.254", family: 4 }],
-  }), /private|metadata|blocked/i);
+  await assert.rejects(
+    resolveAndPinImapHost("rebind.example.com", "tls", {
+      allowLoopback: false,
+      lookupFn: async () => [
+        { address: "93.184.216.34", family: 4 },
+        { address: "169.254.169.254", family: 4 },
+      ],
+    }),
+    /private|metadata|blocked/i,
+  );
   // Valid public hostname pins the resolved IP into the lookup callback so rebinding cannot occur later.
   let calls = 0;
   const pinned = await resolveAndPinImapHost("imap.public.example", "tls", {
     allowLoopback: false,
-    lookupFn: async () => { calls++; return [{ address: "93.184.216.34", family: 4 }]; },
+    lookupFn: async () => {
+      calls++;
+      return [{ address: "93.184.216.34", family: 4 }];
+    },
   });
   assert.equal(calls, 1);
   assert.equal(pinned.address, "93.184.216.34");
   const resolvedAgain = await new Promise<{ address: string; family: number }>((resolve, reject) => {
-    pinned.lookup("imap.public.example", { all: false }, (err, address, family) => err ? reject(err) : resolve({ address: String(address), family: family ?? 0 }));
+    pinned.lookup("imap.public.example", { all: false }, (err, address, family) =>
+      err ? reject(err) : resolve({ address: String(address), family: family ?? 0 }),
+    );
   });
   assert.deepEqual(resolvedAgain, { address: "93.184.216.34", family: 4 });
   assert.equal(calls, 1, "pinned lookup never re-queries DNS");
@@ -164,11 +232,14 @@ test("SSRF and DNS-rebinding protection blocks private, link-local, metadata, an
   assert.equal(local.address, "127.0.0.1");
 
   // Allowed hosts policy enforcement.
-  await assert.rejects(resolveAndPinImapHost("imap.other.example", "tls", {
-    allowLoopback: false,
-    allowedHosts: ["imap.company.example"],
-    lookupFn: async () => [{ address: "93.184.216.34", family: 4 }],
-  }), /not in the organization's allowed IMAP servers/i);
+  await assert.rejects(
+    resolveAndPinImapHost("imap.other.example", "tls", {
+      allowLoopback: false,
+      allowedHosts: ["imap.company.example"],
+      lookupFn: async () => [{ address: "93.184.216.34", family: 4 }],
+    }),
+    /not in the organization's allowed IMAP servers/i,
+  );
 });
 
 test("MBOX and EML parser extracts flags, headers, attachments, unescapes >From, and enforces size limits", () => {
@@ -224,7 +295,12 @@ test("CSV mailbox mapping parser parses standard and quoted rows and skips heade
   ].join("\n");
   const rows = parseMailboxMappingCsv(csv);
   assert.deepEqual(rows, [
-    { sourceAddress: "alice@old.example", targetAddress: "alice@openworkspace.test", sourceUser: "alice-login", password: "pass1" },
+    {
+      sourceAddress: "alice@old.example",
+      targetAddress: "alice@openworkspace.test",
+      sourceUser: "alice-login",
+      password: "pass1",
+    },
     { sourceAddress: "bob@old.example", targetAddress: "bob@openworkspace.test", sourceUser: "bob@old.example" },
   ]);
 });
@@ -239,11 +315,15 @@ test("Bulk IMAP sync preserves folders/flags, reports partial errors, deduplicat
           flags: ["\\HasNoChildren"],
           messages: [
             {
-              uid: 1, flags: ["\\Seen", "\\Flagged"], internalDate: "01-Dec-2025 10:00:00 +0000",
+              uid: 1,
+              flags: ["\\Seen", "\\Flagged"],
+              internalDate: "01-Dec-2025 10:00:00 +0000",
               raw: "From: boss@legacy.test\r\nTo: alice@legacy.test\r\nSubject: Welcome\r\nDate: Mon, 01 Dec 2025 10:00:00 +0000\r\nMessage-ID: <m-1@legacy.test>\r\n\r\nHello Alice!",
             },
             {
-              uid: 2, flags: [], internalDate: "02-Dec-2025 10:00:00 +0000",
+              uid: 2,
+              flags: [],
+              internalDate: "02-Dec-2025 10:00:00 +0000",
               raw: "corrupted-payload-no-headers",
             },
           ],
@@ -252,7 +332,9 @@ test("Bulk IMAP sync preserves folders/flags, reports partial errors, deduplicat
           flags: ["\\HasNoChildren"],
           messages: [
             {
-              uid: 10, flags: ["\\Answered"], internalDate: "03-Dec-2025 12:00:00 +0000",
+              uid: 10,
+              flags: ["\\Answered"],
+              internalDate: "03-Dec-2025 12:00:00 +0000",
               raw: "From: client@legacy.test\r\nTo: alice@legacy.test\r\nSubject: Project Alpha\r\nDate: Wed, 03 Dec 2025 12:00:00 +0000\r\nMessage-ID: <m-10@legacy.test>\r\n\r\nSpec attached.",
             },
           ],
@@ -262,11 +344,26 @@ test("Bulk IMAP sync preserves folders/flags, reports partial errors, deduplicat
   };
   const imap = await startFakeImap(t, mailboxes);
   const repo = memoryMail();
-  const imported: { address: string; folder: string; subject: string; messageId: string; keywords?: Record<string, boolean> }[] = [];
+  const imported: {
+    address: string;
+    folder: string;
+    subject: string;
+    messageId: string;
+    keywords?: Record<string, boolean>;
+  }[] = [];
   const fakeNative = {
     hasMailbox: async (addr: string) => addr === "alice@openworkspace.test",
-    importMessage: async (address: string, input: { folder: string; subject: string; messageId: string; keywords?: Record<string, boolean> }) => {
-      imported.push({ address, folder: input.folder, subject: input.subject, messageId: input.messageId, keywords: input.keywords });
+    importMessage: async (
+      address: string,
+      input: { folder: string; subject: string; messageId: string; keywords?: Record<string, boolean> },
+    ) => {
+      imported.push({
+        address,
+        folder: input.folder,
+        subject: input.subject,
+        messageId: input.messageId,
+        keywords: input.keywords,
+      });
       return { id: `e-${imported.length}`, folderId: `f-${input.folder}`, targetFolder: input.folder };
     },
   } as unknown as SelfHostedMailboxClient;
@@ -290,25 +387,42 @@ test("Bulk IMAP sync preserves folders/flags, reports partial errors, deduplicat
     settings,
     mailClientOf: async () => fakeNative,
     secrets: secrets as never,
-    events: { publish: async (_ctx: unknown, type: string, data: unknown) => { published.push({ type, data }); } } as never,
+    events: {
+      publish: async (_ctx: unknown, type: string, data: unknown) => {
+        published.push({ type, data });
+      },
+    } as never,
   });
   const adminCtx: ExecutionContext = {
-    workspace: "default", actor: { id: "u-admin", kind: "person", name: "Ada" }, role: "owner",
-    scopes: ["read", "write", "admin"], channel: "http", requestId: "req-1",
+    workspace: "default",
+    actor: { id: "u-admin", kind: "person", name: "Ada" },
+    role: "owner",
+    scopes: ["read", "write", "admin"],
+    channel: "http",
+    requestId: "req-1",
   };
 
   // Refuse > 100 mailboxes.
   const tooMany = Array.from({ length: MAIL_IMPORT_MAX_MAILBOXES + 1 }, (_, i) => ({
-    sourceAddress: `u${i}@legacy.test`, targetAddress: "alice@openworkspace.test",
+    sourceAddress: `u${i}@legacy.test`,
+    targetAddress: "alice@openworkspace.test",
   }));
-  await assert.rejects(service.createOrgJob(adminCtx, {
-    host: imap.host, port: imap.port, security: "none", items: tooMany,
-  }), /at most 100 mailboxes/i);
+  await assert.rejects(
+    service.createOrgJob(adminCtx, {
+      host: imap.host,
+      port: imap.port,
+      security: "none",
+      items: tooMany,
+    }),
+    /at most 100 mailboxes/i,
+  );
 
   // First run: 2 messages succeed (INBOX + Projects->ClientWork), 1 malformed message fails partially.
   const job = await service.createOrgJob(adminCtx, {
     name: "Legacy Migration",
-    host: imap.host, port: imap.port, security: "none",
+    host: imap.host,
+    port: imap.port,
+    security: "none",
     folderMap: { Projects: "ClientWork" },
     items: [{ sourceAddress: "alice@legacy.test", targetAddress: "alice@openworkspace.test", password: secretPass }],
   });
@@ -340,7 +454,9 @@ test("Bulk IMAP sync preserves folders/flags, reports partial errors, deduplicat
   // Queued job cancellation erases sealed credentials immediately.
   const queued = await service.createOrgJob(adminCtx, {
     name: "Queued Job",
-    host: imap.host, port: imap.port, security: "none",
+    host: imap.host,
+    port: imap.port,
+    security: "none",
     items: [{ sourceAddress: "alice@legacy.test", targetAddress: "alice@openworkspace.test", password: secretPass }],
     runNow: false,
   });
@@ -398,24 +514,43 @@ test("MIME recursion cap, folder sanitization, mid-folder crash checkpointing, a
     },
   });
   const adminCtx: ExecutionContext = {
-    workspace: "default", actor: { id: "u-admin", kind: "person", name: "Ada" }, role: "owner",
-    scopes: ["read", "write", "admin"], channel: "http", requestId: "req-2",
+    workspace: "default",
+    actor: { id: "u-admin", kind: "person", name: "Ada" },
+    role: "owner",
+    scopes: ["read", "write", "admin"],
+    channel: "http",
+    requestId: "req-2",
   };
 
   // Second row targets unbound mailbox -> refuses BEFORE sealing row 1's credential!
-  await assert.rejects(service.createOrgJob(adminCtx, {
-    host: "local.test", port: 1143, security: "none",
-    items: [
-      { sourceAddress: "alice@legacy.test", targetAddress: "alice@openworkspace.test", password: "must-not-seal-on-failure" },
-      { sourceAddress: "outsider@legacy.test", targetAddress: "outsider@other-org.test", password: "also-not-sealed" },
-    ],
-    runNow: false,
-  }), /not actively bound/i);
+  await assert.rejects(
+    service.createOrgJob(adminCtx, {
+      host: "local.test",
+      port: 1143,
+      security: "none",
+      items: [
+        {
+          sourceAddress: "alice@legacy.test",
+          targetAddress: "alice@openworkspace.test",
+          password: "must-not-seal-on-failure",
+        },
+        {
+          sourceAddress: "outsider@legacy.test",
+          targetAddress: "outsider@other-org.test",
+          password: "also-not-sealed",
+        },
+      ],
+      runNow: false,
+    }),
+    /not actively bound/i,
+  );
   assert.equal(sealed.size, 0, "no credentials sealed when any mapping row fails validation");
 
   // Queue valid job, then break DNS before retry: job transitions cleanly to failed (not stuck in running).
   const queued = await service.createOrgJob(adminCtx, {
-    host: "local.test", port: 1143, security: "none",
+    host: "local.test",
+    port: 1143,
+    security: "none",
     items: [{ sourceAddress: "alice@legacy.test", targetAddress: "alice@openworkspace.test", password: "ok-pass" }],
     runNow: false,
   });

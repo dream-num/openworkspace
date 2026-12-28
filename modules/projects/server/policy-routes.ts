@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { API } from "@open-workspace/core/api";
 import { isWorkspaceError, WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
 import { contextFor, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ServerContext } from "@open-workspace/server-core/module";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { POLICY_CAPABILITIES } from "./policy-capabilities.ts";
 
 /*
@@ -75,78 +75,94 @@ export function registerPolicyRoutes(options: {
 
   // --- Static policy paths first ---
 
-  app.post<{ Body: Record<string, unknown> }>(`${API}/projects/policies/drafts`, {
-    preHandler: allow("write", { pipeline: true }),
-    schema: {
-      tags: ["projects"],
-      summary: "Create a draft policy version linked to a Drive file",
+  app.post<{ Body: Record<string, unknown> }>(
+    `${API}/projects/policies/drafts`,
+    {
+      preHandler: allow("write", { pipeline: true }),
+      schema: {
+        tags: ["projects"],
+        summary: "Create a draft policy version linked to a Drive file",
+      },
     },
-  }, async (request, reply) => {
-    try {
-      const body = asPlainBody(request.body);
-      const created = await exec(request, POLICY_CAPABILITIES.createDraft, body);
-      return reply.code(201).send(created);
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+    async (request, reply) => {
+      try {
+        const body = asPlainBody(request.body);
+        const created = await exec(request, POLICY_CAPABILITIES.createDraft, body);
+        return reply.code(201).send(created);
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
   app.get<{
     Querystring: { asOf?: string; slug?: string; departmentId?: string; query?: string };
-  }>(`${API}/projects/policies/in-force`, {
-    preHandler: allow("read", { pipeline: true }),
-    schema: {
-      tags: ["projects"],
-      summary: "List approved locked policies in force as of an optional date",
+  }>(
+    `${API}/projects/policies/in-force`,
+    {
+      preHandler: allow("read", { pipeline: true }),
+      schema: {
+        tags: ["projects"],
+        summary: "List approved locked policies in force as of an optional date",
+      },
     },
-  }, async (request, reply) => {
-    try {
-      const q = request.query;
-      return await exec(request, POLICY_CAPABILITIES.inForce, {
-        ...(q.asOf ? { asOf: q.asOf } : {}),
-        ...(q.slug ? { slug: q.slug } : {}),
-        ...(q.departmentId ? { departmentId: q.departmentId } : {}),
-        ...(q.query ? { query: q.query } : {}),
-      });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+    async (request, reply) => {
+      try {
+        const q = request.query;
+        return await exec(request, POLICY_CAPABILITIES.inForce, {
+          ...(q.asOf ? { asOf: q.asOf } : {}),
+          ...(q.slug ? { slug: q.slug } : {}),
+          ...(q.departmentId ? { departmentId: q.departmentId } : {}),
+          ...(q.query ? { query: q.query } : {}),
+        });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
   app.get<{
     Querystring: { asOf?: string; query?: string };
-  }>(`${API}/projects/policies/mine`, {
-    preHandler: allow("read", { pipeline: true }),
-    schema: {
-      tags: ["projects"],
-      summary: "List active in-force policies applicable to the caller's organization and departments",
+  }>(
+    `${API}/projects/policies/mine`,
+    {
+      preHandler: allow("read", { pipeline: true }),
+      schema: {
+        tags: ["projects"],
+        summary: "List active in-force policies applicable to the caller's organization and departments",
+      },
     },
-  }, async (request, reply) => {
-    try {
-      const q = request.query;
-      return await exec(request, POLICY_CAPABILITIES.mine, {
-        ...(q.asOf ? { asOf: q.asOf } : {}),
-        ...(q.query ? { query: q.query } : {}),
-      });
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+    async (request, reply) => {
+      try {
+        const q = request.query;
+        return await exec(request, POLICY_CAPABILITIES.mine, {
+          ...(q.asOf ? { asOf: q.asOf } : {}),
+          ...(q.query ? { query: q.query } : {}),
+        });
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
-  app.post<{ Body: Record<string, unknown> }>(`${API}/projects/policies/answer`, {
-    preHandler: allow("read", { pipeline: true }),
-    schema: {
-      tags: ["projects"],
-      summary: "Answer a date-aware policy question strictly from the policy version in force on asOf",
+  app.post<{ Body: Record<string, unknown> }>(
+    `${API}/projects/policies/answer`,
+    {
+      preHandler: allow("read", { pipeline: true }),
+      schema: {
+        tags: ["projects"],
+        summary: "Answer a date-aware policy question strictly from the policy version in force on asOf",
+      },
     },
-  }, async (request, reply) => {
-    try {
-      const body = asPlainBody(request.body);
-      return await exec(request, POLICY_CAPABILITIES.answerForDate, body);
-    } catch (error) {
-      return sendError(request, reply, error);
-    }
-  });
+    async (request, reply) => {
+      try {
+        const body = asPlainBody(request.body);
+        return await exec(request, POLICY_CAPABILITIES.answerForDate, body);
+      } catch (error) {
+        return sendError(request, reply, error);
+      }
+    },
+  );
 
   // --- Parameterized policy routes ---
 

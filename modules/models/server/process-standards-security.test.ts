@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { performance } from "node:perf_hooks";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { performance } from "node:perf_hooks";
 import { parseBpmn2Xml } from "./process-standards-bpmn.ts";
 import { deriveCasesAndStepsFromOcel2, parseOcel2Json, parseOcel2SqliteBuffer } from "./process-standards-ocel.ts";
 import { parseXesXml } from "./process-standards-xes.ts";
@@ -27,18 +27,18 @@ function buildSqliteBuffer(setup: (db: DatabaseSync) => void): Buffer {
 
 test("BPMN 2.0 parser rejects 30k unclosed <lane> and 30k unclosed <!-- in < 50 ms (linear O(N), zero ReDoS)", () => {
   const unclosedLanes =
-    `<?xml version="1.0"?><bpmn:definitions><bpmn:process id="p1" name="Evil">`
-    + `<bpmn:lane id="l" name="L">`.repeat(30_000)
-    + `</bpmn:process></bpmn:definitions>`;
+    `<?xml version="1.0"?><bpmn:definitions><bpmn:process id="p1" name="Evil">` +
+    `<bpmn:lane id="l" name="L">`.repeat(30_000) +
+    `</bpmn:process></bpmn:definitions>`;
   const t0 = performance.now();
   assert.throws(() => parseBpmn2Xml(unclosedLanes), /depth|exceed/i);
   const elapsedLanes = performance.now() - t0;
   assert.ok(elapsedLanes < 50, `Expected unclosed <lane> rejection in <50 ms, took ${elapsedLanes.toFixed(1)} ms`);
 
   const unclosedComments =
-    `<?xml version="1.0"?><bpmn:definitions>`
-    + `<!-- `.repeat(30_000)
-    + `<bpmn:process id="p1"></bpmn:process></bpmn:definitions>`;
+    `<?xml version="1.0"?><bpmn:definitions>` +
+    `<!-- `.repeat(30_000) +
+    `<bpmn:process id="p1"></bpmn:process></bpmn:definitions>`;
   const t1 = performance.now();
   assert.throws(() => parseBpmn2Xml(unclosedComments), /unclosed comment/i);
   const elapsedComments = performance.now() - t1;
@@ -94,15 +94,37 @@ test("XES org:role vs org:resource never leaks person full names into step.role"
 });
 
 test("OCEL 2.0 Y.9 strict outcome inference: decision.decided without confirmed business outcome stays unknown", () => {
-  const { log } = parseOcel2Json(JSON.stringify({
-    objectTypes: [{ name: "Case", attributes: [] }],
-    eventTypes: [{ name: "decision.decided", attributes: [] }, { name: "Approve Invoice", attributes: [] }],
-    objects: [{ id: "case:unconfirmed", type: "Case", attributes: [{ name: "outcome_status", time: "2026-11-01T00:00:00Z", value: "approved" }] }],
-    events: [
-      { id: "e1", type: "decision.decided", time: "2026-11-01T09:00:00Z", relationships: [{ objectId: "case:unconfirmed", qualifier: "belongs_to_case" }] },
-      { id: "e2", type: "Approve Invoice", time: "2026-11-01T10:00:00Z", attributes: [{ name: "status", value: "decided" }], relationships: [{ objectId: "case:unconfirmed", qualifier: "belongs_to_case" }] },
-    ],
-  }));
+  const { log } = parseOcel2Json(
+    JSON.stringify({
+      objectTypes: [{ name: "Case", attributes: [] }],
+      eventTypes: [
+        { name: "decision.decided", attributes: [] },
+        { name: "Approve Invoice", attributes: [] },
+      ],
+      objects: [
+        {
+          id: "case:unconfirmed",
+          type: "Case",
+          attributes: [{ name: "outcome_status", time: "2026-11-01T00:00:00Z", value: "approved" }],
+        },
+      ],
+      events: [
+        {
+          id: "e1",
+          type: "decision.decided",
+          time: "2026-11-01T09:00:00Z",
+          relationships: [{ objectId: "case:unconfirmed", qualifier: "belongs_to_case" }],
+        },
+        {
+          id: "e2",
+          type: "Approve Invoice",
+          time: "2026-11-01T10:00:00Z",
+          attributes: [{ name: "status", value: "decided" }],
+          relationships: [{ objectId: "case:unconfirmed", qualifier: "belongs_to_case" }],
+        },
+      ],
+    }),
+  );
   const derived = deriveCasesAndStepsFromOcel2(log);
   assert.equal(derived.cases.length, 1);
   assert.equal(derived.cases[0]!.outcomeStatus, "unknown");

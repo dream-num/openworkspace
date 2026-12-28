@@ -1,8 +1,5 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type {
-  EvidenceExtractionRunStatus,
-  EvidenceExtractionSourceKind,
-} from "@open-workspace/core/knowledge";
+import type { EvidenceExtractionRunStatus, EvidenceExtractionSourceKind } from "@open-workspace/core/knowledge";
 import { token } from "./module.ts";
 
 /*

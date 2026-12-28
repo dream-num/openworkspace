@@ -10,16 +10,25 @@ import type { Collaboration } from "../collaboration.ts";
 import { memoryOffice } from "../locale/memory.ts";
 import type { WorktreeEngine } from "../review/engine.ts";
 import { documentReviews } from "../review/service.ts";
-import { privateDiagnostics, resumeTool, submitToolChange } from "./recovery.ts";
 import { queuedTools } from "./queue.ts";
 import { rangeTools } from "./range.tools.ts";
+import { privateDiagnostics, resumeTool, submitToolChange } from "./recovery.ts";
 
 test("a task retry targets only the exact draft or published file prepared before the SDK failure", async () => {
   const repository = memoryOffice();
   const unused = () => assert.fail("Unexpected operation");
   const file = { id: "quote", kind: "sheet" as const, name: "Quote", parentId: null, createdAt: 1, modifiedAt: 1 };
-  const documents: Documents = { find: async () => file, allowed: async () => true, create: unused, read: unused,
-    upload: unused, save: unused, capabilities: unused, entry: unused, mirror: unused };
+  const documents: Documents = {
+    find: async () => file,
+    allowed: async () => true,
+    create: unused,
+    read: unused,
+    upload: unused,
+    save: unused,
+    capabilities: unused,
+    entry: unused,
+    mirror: unused,
+  };
   const writes: [string, number][] = [];
   let held = true;
   let fail = true;
@@ -37,27 +46,65 @@ test("a task retry targets only the exact draft or published file prepared befor
     create: async () => ({ baseRevision: 7, revision: 1 }),
     read: async () => ({ snapshot: {}, revision: 7 }),
     submit: async (_caller, at, _mutations, revision) => submit(at.worktree, revision),
-    ready: unused, reopen: unused, discard: unused, evaluate: unused, merge: unused,
+    ready: unused,
+    reopen: unused,
+    discard: unused,
+    evaluate: unused,
+    merge: unused,
   };
-  const routed = documentReviews({ repository, documents, collaboration: main, engine,
-    offered: async () => true, holds: async () => held }).routed(main);
-  const base = contextFor({ user: { id: "ada", name: "Ada" }, kind: "person", scopes: ["read", "write"],
-    workspace: { id: "sales", name: "Sales", role: "member" } }, "mcp");
+  const routed = documentReviews({
+    repository,
+    documents,
+    collaboration: main,
+    engine,
+    offered: async () => true,
+    holds: async () => held,
+  }).routed(main);
+  const base = contextFor(
+    {
+      user: { id: "ada", name: "Ada" },
+      kind: "person",
+      scopes: ["read", "write"],
+      workspace: { id: "sales", name: "Sales", role: "member" },
+    },
+    "mcp",
+  );
   let checkpoint: unknown;
   const run = async (taskId: string) => {
     const { context, result } = observeDocumentSave({ ...base, taskId }, file.id);
     const task: TaskRun = {
-      context, checkpoint, signal: AbortSignal.timeout(5000),
-      task: { id: taskId, kind: "office.sheet.write", queue: "office", state: "running", workspace: base.workspace,
-        actor: base.actor, priority: "interactive", attempts: 1, maxAttempts: 3, createdAt: 1 },
+      context,
+      checkpoint,
+      signal: AbortSignal.timeout(5000),
+      task: {
+        id: taskId,
+        kind: "office.sheet.write",
+        queue: "office",
+        state: "running",
+        workspace: base.workspace,
+        actor: base.actor,
+        priority: "interactive",
+        attempts: 1,
+        maxAttempts: 3,
+        createdAt: 1,
+      },
       readCheckpoint: async () => checkpoint,
-      saveCheckpoint: async value => { checkpoint = structuredClone(value); },
+      saveCheckpoint: async (value) => {
+        checkpoint = structuredClone(value);
+      },
     };
     await privateDiagnostics(task, file.id, async () => {
       await resumeTool(task, documents, routed, async () => {
         const { revision } = await routed.read(callerOf(context), file.id);
-        return submitToolChange(routed, context, file.id, [{ id: "write", params: {} }], revision,
-          { capability: task.task.kind, kind: file.kind }, "Saved");
+        return submitToolChange(
+          routed,
+          context,
+          file.id,
+          [{ id: "write", params: {} }],
+          revision,
+          { capability: task.task.kind, kind: file.kind },
+          "Saved",
+        );
       });
     });
     return result();
@@ -69,7 +116,10 @@ test("a task retry targets only the exact draft or published file prepared befor
   assert.notEqual(draft, "main");
   fail = false;
   assert.deepEqual(await run("first"), { file: file.id, worktree: draft, revision: 2 });
-  assert.deepEqual(writes, [[draft, 1], [draft, 1]]);
+  assert.deepEqual(writes, [
+    [draft, 1],
+    [draft, 1],
+  ]);
 
   // A later edit reads that existing draft at revision 7. Main has the same revision.
   checkpoint = undefined;
@@ -103,14 +153,40 @@ test("a failed Office task without a checkpoint never advertises a pending job o
   const registry = createRegistry({ authorize: () => undefined });
   const tasks = createTasks({ repository: memoryTasks() });
   const unused = () => assert.fail("Checking a missing receipt must not touch a document.");
-  const documents = { find: unused, read: unused, create: unused, upload: unused, save: unused, allowed: unused,
-    capabilities: unused, entry: unused, mirror: unused };
+  const documents = {
+    find: unused,
+    read: unused,
+    create: unused,
+    upload: unused,
+    save: unused,
+    allowed: unused,
+    capabilities: unused,
+    entry: unused,
+    mirror: unused,
+  };
   const tools = rangeTools({ fileOf: unused, read: unused, change: unused });
-  registry.register(queuedTools(tools, registry, {
-    ...tasks, ownedTask: async id => id === "lost" ? { kind: "office.range.append", state: "failed", checkpoint: undefined } : undefined,
-  }, documents, undefined));
-  const context = contextFor({ user: { id: "ada", name: "Ada" }, kind: "person", scopes: ["read", "write"],
-    workspace: { id: "sales", name: "Sales", role: "member" } }, "mcp");
+  registry.register(
+    queuedTools(
+      tools,
+      registry,
+      {
+        ...tasks,
+        ownedTask: async (id) =>
+          id === "lost" ? { kind: "office.range.append", state: "failed", checkpoint: undefined } : undefined,
+      },
+      documents,
+      undefined,
+    ),
+  );
+  const context = contextFor(
+    {
+      user: { id: "ada", name: "Ada" },
+      kind: "person",
+      scopes: ["read", "write"],
+      workspace: { id: "sales", name: "Sales", role: "member" },
+    },
+    "mcp",
+  );
   await assert.rejects(registry.execute("office.tool.result", { id: "lost" }, context), (error: unknown) => {
     assert.ok(error instanceof WorkspaceError);
     const body = error.toBody();
@@ -125,25 +201,47 @@ test("a failed Office task without a checkpoint never advertises a pending job o
 
 test("queued submission checks the selected tool's document and access before running it", async () => {
   let uses: ResourceUse[] = [];
-  const registry = createRegistry({ authorize: (_context, _definition, resources) => { uses = resources; } });
+  const registry = createRegistry({
+    authorize: (_context, _definition, resources) => {
+      uses = resources;
+    },
+  });
   const tasks = createTasks({ repository: memoryTasks() });
   const unused = () => assert.fail("Checking submission should not open a document.");
-  const documents = { find: unused, read: unused, create: unused, upload: unused, save: unused, allowed: unused,
-    capabilities: unused, entry: unused, mirror: unused };
+  const documents = {
+    find: unused,
+    read: unused,
+    create: unused,
+    upload: unused,
+    save: unused,
+    allowed: unused,
+    capabilities: unused,
+    entry: unused,
+    mirror: unused,
+  };
   const tools = rangeTools({ fileOf: unused, read: unused, change: unused });
   registry.register(queuedTools(tools, registry, tasks, documents, undefined));
-  const caller = contextFor({ user: { id: "ada", name: "Ada" }, kind: "person", scopes: ["read", "write"],
-    workspace: { id: "sales", name: "Sales", role: "member" } }, "mcp");
+  const caller = contextFor(
+    {
+      user: { id: "ada", name: "Ada" },
+      kind: "person",
+      scopes: ["read", "write"],
+      workspace: { id: "sales", name: "Sales", role: "member" },
+    },
+    "mcp",
+  );
   async function check(capability: string, input: Record<string, unknown>) {
     const result = await registry.check("office.tool.submit", { capability, input }, caller);
     assert.equal(result.refusal, undefined);
     return uses;
   }
 
-  assert.deepEqual(await check("office.range.read", { id: "quote-A", sheet: "tab", name: "costs" }),
-    [{ resource: { workspace: "sales", type: "drive.file", id: "quote-A" }, action: "read" }]);
-  assert.deepEqual(await check("office.range.append", { id: "quote-B", sheet: "tab", table: "sales" }),
-    [{ resource: { workspace: "sales", type: "drive.file", id: "quote-B" }, action: "edit" }]);
+  assert.deepEqual(await check("office.range.read", { id: "quote-A", sheet: "tab", name: "costs" }), [
+    { resource: { workspace: "sales", type: "drive.file", id: "quote-A" }, action: "read" },
+  ]);
+  assert.deepEqual(await check("office.range.append", { id: "quote-B", sheet: "tab", table: "sales" }), [
+    { resource: { workspace: "sales", type: "drive.file", id: "quote-B" }, action: "edit" },
+  ]);
   assert.deepEqual(await check("office.range.read", { sheet: "quote-A" }), []);
   assert.deepEqual(await check("uninstalled.tool.run", { id: "quote-A" }), []);
 });

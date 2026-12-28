@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { filenameQuery, requiresAdminAudit } from "./tool-discovery.ts";
-import { fitConversation, pageResults, savedSlideChange, slideOverview } from "./context-pages.ts";
-import { contextRecords, pageBudget, readPage, READ_CONTEXT, skillRecords, type ContextSources } from "@open-workspace/server-core/agent-access";
+import {
+  contextRecords,
+  pageBudget,
+  readPage,
+  READ_CONTEXT,
+  skillRecords,
+  type ContextSources,
+} from "@open-workspace/server-core/agent-access";
 import { textCost, type Message } from "@open-workspace/server-core/models";
+import { fitConversation, pageResults, savedSlideChange, slideOverview } from "./context-pages.ts";
+import { filenameQuery, requiresAdminAudit } from "./tool-discovery.ts";
 
 test("audit log requests are distinct from explicit Drive document tasks", () => {
   assert.ok(requiresAdminAudit("Read the audit logs."));
@@ -20,13 +27,26 @@ test("literal filename searches keep the exact original terms without changing f
 });
 
 test("a worksheet result keeps the original row number across pages", async () => {
-  const sheet = { range: "B20:C22", values: [["x", 1], ["y", 2], ["last", 3]] };
+  const sheet = {
+    range: "B20:C22",
+    values: [
+      ["x", 1],
+      ["y", 2],
+      ["last", 3],
+    ],
+  };
   const source = "result/sheet";
   const sources = { [source]: async () => contextRecords(sheet) };
   const first = await readPage(sources, { source, limit: 2 });
   assert.equal(first.next, 2);
   const last = await readPage(sources, { source, offset: first.next });
-  assert.deepEqual(last.items?.map(text => JSON.parse(text)), [{ row: 21, values: ["y", 2] }, { row: 22, values: ["last", 3] }]);
+  assert.deepEqual(
+    last.items?.map((text) => JSON.parse(text)),
+    [
+      { row: 21, values: ["y", 2] },
+      { row: 22, values: ["last", 3] },
+    ],
+  );
 });
 
 test("read pages filter by query and half-open time range before applying offsets", async () => {
@@ -42,13 +62,24 @@ test("overflow from parallel slide reads keeps the latest evidence and exposes a
   const messages = (): Message[] => [
     { role: "system", content: "s".repeat(24000) },
     { role: "user", content: "Update these slides" },
-    { role: "assistant", content: ["one", "two"].map(id => ({ type: "tool-call" as const, name: "office_slide_read", id, input: { id } })) },
-    ...["one", "two"].map((id): Message => ({ role: "tool", content: [
-      { type: "tool-result", name: "office_slide_read", id, output: id.repeat(2200) },
-    ] })),
+    {
+      role: "assistant",
+      content: ["one", "two"].map((id) => ({
+        type: "tool-call" as const,
+        name: "office_slide_read",
+        id,
+        input: { id },
+      })),
+    },
+    ...["one", "two"].map((id): Message => ({
+      role: "tool",
+      content: [{ type: "tool-result", name: "office_slide_read", id, output: id.repeat(2200) }],
+    })),
   ];
   const tools = [{ name: READ_CONTEXT, description: "Read a page", input: { type: "object" } }];
-  const copy = messages(), sources: ContextSources = {}, keep = new Set([READ_CONTEXT]);
+  const copy = messages(),
+    sources: ContextSources = {},
+    keep = new Set([READ_CONTEXT]);
   fitConversation(copy, tools, keep, new Set(["two"]), sources);
   assert.deepEqual(Object.keys(sources), ["result/one"]);
   assert.deepEqual(await sources["result/one"](), [{ text: "one".repeat(2200) }]);
@@ -57,21 +88,42 @@ test("overflow from parallel slide reads keeps the latest evidence and exposes a
 });
 
 test("parallel note receipts retain just the confirmed note for each native page", () => {
-  const deck = { slides: [{ id: "2", number: 1, notes: "First" }, { id: "p2", number: 2, notes: "Next" }] };
-  assert.deepEqual(savedSlideChange(deck, { slide: "2", change: "set_notes" }), { id: "2", number: 1, notes: "First", slideCount: 2 });
-  assert.deepEqual(savedSlideChange(deck, { slide: 2, change: "set_notes" }), { id: "p2", number: 2, notes: "Next", slideCount: 2 });
+  const deck = {
+    slides: [
+      { id: "2", number: 1, notes: "First" },
+      { id: "p2", number: 2, notes: "Next" },
+    ],
+  };
+  assert.deepEqual(savedSlideChange(deck, { slide: "2", change: "set_notes" }), {
+    id: "2",
+    number: 1,
+    notes: "First",
+    slideCount: 2,
+  });
+  assert.deepEqual(savedSlideChange(deck, { slide: 2, change: "set_notes" }), {
+    id: "p2",
+    number: 2,
+    notes: "Next",
+    slideCount: 2,
+  });
   assert.equal(savedSlideChange(deck, { slide: "unknown", change: "set_notes" }), deck);
   const box = { id: "box", text: "Monthly cost" };
   const result = { slides: [{ id: "slide", number: 1, elements: [box, { id: "other" }] }] };
-  assert.deepEqual(savedSlideChange(result, { slide: 1, change: "set_text", element: box.id }),
-    { id: "slide", number: 1, slideCount: 1, element: box });
+  assert.deepEqual(savedSlideChange(result, { slide: 1, change: "set_text", element: box.id }), {
+    id: "slide",
+    number: 1,
+    slideCount: 1,
+    element: box,
+  });
   assert.equal(savedSlideChange(result, { slide: 1, change: "set_text", element: "missing" }), result);
   assert.equal(savedSlideChange(result, { slide: 1, change: "move" }), result);
 });
 
 test("slide overviews preserve the last notes and text IDs without rewriting a native response", () => {
-  const slides = [1, 2, 3, 4].map(number => ({
-    number, id: "p" + number, notes: "Notes " + number,
+  const slides = [1, 2, 3, 4].map((number) => ({
+    number,
+    id: "p" + number,
+    notes: "Notes " + number,
     elements: [{ id: "box" + number, text: "Part " + number, left: 20 }, { id: "line" }],
   }));
   const overview = slideOverview({ slides }) as { slides: unknown[] };
@@ -83,7 +135,11 @@ test("slide overviews preserve the last notes and text IDs without rewriting a n
 });
 
 test("a short slide deck stays together while oversized reads and unrelated results still page", () => {
-  for (const [name, count, inline] of [["office_slide_read", 9000, true], ["office_slide_read", 19000, false], ["office_sheet_read", 9000, false]] as const) {
+  for (const [name, count, inline] of [
+    ["office_slide_read", 9000, true],
+    ["office_slide_read", 19000, false],
+    ["office_sheet_read", 9000, false],
+  ] as const) {
     const output = "a".repeat(count);
     const messages: Message[] = [{ role: "tool", content: [{ type: "tool-result", name, id: "deck", output }] }];
     const sources: ContextSources = {};
@@ -94,8 +150,9 @@ test("a short slide deck stays together while oversized reads and unrelated resu
 });
 
 test("a required sheet page cannot be evicted in favor of a later one", () => {
-  const results: Message[] = ["first", "last"].map(id => ({
-    role: "tool", content: [{ type: "tool-result", name: "read_workspace_context", id, output: "a".repeat(6000) }],
+  const results: Message[] = ["first", "last"].map((id) => ({
+    role: "tool",
+    content: [{ type: "tool-result", name: "read_workspace_context", id, output: "a".repeat(6000) }],
   }));
   assert.throws(() => pageResults(results, {}, new Set(["first", "last"])), /smaller range/);
 });
@@ -117,9 +174,14 @@ test("a large tool result can be paged to its last character in its own run only
   assert.ok((await readPage({}, { source: "result/a" })).error);
 });
 
-test("a directory of 100,000 files serializes one page plus one lookahead and stays searchable", async t => {
+test("a directory of 100,000 files serializes one page plus one lookahead and stays searchable", async (t) => {
   let visited = 0;
-  const files = Array.from({ length: 100_000 }, (_, id) => ({ get name() { visited++; return "draft-" + id; } }));
+  const files = Array.from({ length: 100_000 }, (_, id) => ({
+    get name() {
+      visited++;
+      return "draft-" + id;
+    },
+  }));
   const records = contextRecords({ files });
   const sources = { files: async () => records };
   const first = await readPage(sources, { source: "files", limit: 3 });
@@ -128,11 +190,16 @@ test("a directory of 100,000 files serializes one page plus one lookahead and st
   const start = performance.now();
   const last = await readPage(sources, { source: "files", query: "DRAFT-99999" });
   assert.deepEqual(last, { items: ['{"name":"draft-99999"}'] });
-  t.diagnostic("100,000 files, first page visited 3 files, last match in " + Math.round(performance.now() - start) + " ms");
+  t.diagnostic(
+    "100,000 files, first page visited 3 files, last match in " + Math.round(performance.now() - start) + " ms",
+  );
 });
 
 test("notification pages preserve each request link with its body and the server cursor", async () => {
-  const notifications = Array.from({ length: 6 }, (_, i) => ({ link: "/#/requests/" + i, body: "Calendar event " + i }));
+  const notifications = Array.from({ length: 6 }, (_, i) => ({
+    link: "/#/requests/" + i,
+    body: "Calendar event " + i,
+  }));
   const records = contextRecords({ notifications, cursor: "remaining" });
   assert.equal(records.length, 7);
   const sources = { notices: async () => records };
@@ -140,7 +207,10 @@ test("notification pages preserve each request link with its body and the server
   assert.equal(first.next, 3);
   assert.deepEqual(JSON.parse(first.items![0]), { notifications: { count: 6 }, cursor: "remaining" });
   const rest = await readPage(sources, { source: "notices", offset: first.next });
-  assert.deepEqual([...first.items!.slice(1), ...rest.items!].map(item => JSON.parse(item)), notifications);
+  assert.deepEqual(
+    [...first.items!.slice(1), ...rest.items!].map((item) => JSON.parse(item)),
+    notifications,
+  );
 });
 
 test("long HTML supports a literal search across chunk boundaries and at the tail", async () => {

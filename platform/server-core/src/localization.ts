@@ -1,6 +1,11 @@
-import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EffectiveSetting } from "@open-workspace/core/configuration";
-import { FALLBACK_LANGUAGE, interfaceLanguages, productDefaults, type LocalizationContext } from "@open-workspace/core/localization";
+import type { ExecutionContext } from "@open-workspace/core/context";
+import {
+  FALLBACK_LANGUAGE,
+  interfaceLanguages,
+  productDefaults,
+  type LocalizationContext,
+} from "@open-workspace/core/localization";
 import { deriveContext } from "@open-workspace/intl/context";
 import { formatters } from "@open-workspace/intl/format";
 import { formatMessage, loadMessageRuntime, type MessageParams } from "@open-workspace/intl/messages";
@@ -8,20 +13,29 @@ import { fallbackChain, negotiate } from "@open-workspace/intl/negotiate";
 import type { ConfigContext, ConfigReader } from "./config/service.ts";
 import { token } from "./module.ts";
 
-export interface LocalizationSubject { workspace: string; user?: string }
+export interface LocalizationSubject {
+  workspace: string;
+  user?: string;
+}
 export type LocalizationResolver = (subject: LocalizationSubject) => Promise<LocalizationContext>;
 export interface LocalizationService {
   resolve: LocalizationResolver;
   defaultLanguage(organization?: string, target?: ConfigContext, reader?: ConfigReader): Promise<EffectiveSetting>;
 }
-export const LOCALIZATION = token<LocalizationService>("workspace.localization", "the language, format region and time zone of one call");
+export const LOCALIZATION = token<LocalizationService>(
+  "workspace.localization",
+  "the language, format region and time zone of one call",
+);
 
 export const productLocalization = Object.freeze(deriveContext(productDefaults).context);
 
 const messageLanguages = interfaceLanguages.map(({ tag }) => tag);
 
 /** Speech and saved proposals may specify their own language, including a bare or regional tag. */
-export function messageLocalization(language?: string, reader: LocalizationContext = productLocalization): LocalizationContext {
+export function messageLocalization(
+  language?: string,
+  reader: LocalizationContext = productLocalization,
+): LocalizationContext {
   if (!language) return reader;
   const { locale } = negotiate([language], messageLanguages, reader.uiLocale);
   if (locale === reader.uiLocale) return reader;
@@ -37,7 +51,10 @@ export const subjectOf = ({ workspace, actor }: Pick<ExecutionContext, "workspac
  * can push even a small group policy response past the MCP result limit. English is already inline.
  * Keep the original English/Chinese pair for English callers and send other readers their own labels.
  */
-export function readerTranslations<T>(translations: Record<string, T> | undefined, context: Pick<ExecutionContext, "localization">): Record<string, T> | undefined {
+export function readerTranslations<T>(
+  translations: Record<string, T> | undefined,
+  context: Pick<ExecutionContext, "localization">,
+): Record<string, T> | undefined {
   if (!translations) return undefined;
   const locale = context.localization?.uiLocale ?? FALLBACK_LANGUAGE;
   const tag = locale === FALLBACK_LANGUAGE ? "zh-CN" : locale;
@@ -50,14 +67,16 @@ export type CatalogLoader = (locale: string) => Promise<{ default: Record<string
 export function lazyCatalog(load: CatalogLoader) {
   const pending = new Map<string, Promise<Record<string, string> | undefined>>();
   return (tag: string) => {
-    if (tag === FALLBACK_LANGUAGE || !interfaceLanguages.some(language => language.tag === tag)) return undefined;
+    if (tag === FALLBACK_LANGUAGE || !interfaceLanguages.some((language) => language.tag === tag)) return undefined;
     let loading = pending.get(tag);
     if (!loading) {
-      loading = load(tag).then(pack => pack.default).catch(() => {
-        // A rolling deployment can briefly lack a language chunk. Retry it on the next request.
-        pending.delete(tag);
-        return undefined;
-      });
+      loading = load(tag)
+        .then((pack) => pack.default)
+        .catch(() => {
+          // A rolling deployment can briefly lack a language chunk. Retry it on the next request.
+          pending.delete(tag);
+          return undefined;
+        });
       pending.set(tag, loading);
     }
     return loading;
@@ -76,7 +95,7 @@ export function moduleMessages<Key extends string>(
     const reader = context.localization ?? productLocalization;
     const chain = fallbackChain(reader.uiLocale, languages, FALLBACK_LANGUAGE);
     const display = formatters(reader).messages;
-    const catalogs = await Promise.all(chain.map(tag => translations[tag] ?? extra?.(tag)));
+    const catalogs = await Promise.all(chain.map((tag) => translations[tag] ?? extra?.(tag)));
     await loadMessageRuntime();
     return (id: Key, params?: MessageParams) => {
       for (const [index, messages] of catalogs.entries()) {

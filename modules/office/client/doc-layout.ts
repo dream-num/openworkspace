@@ -1,7 +1,26 @@
 import {
-  BlockType, BooleanNumber, createParagraphId, createSectionId, DashStyleType, DataStreamTreeTokenType as Token,
-  DrawingTypeEnum, generateRandomId, HorizontalAlign, ImageSourceType, NamedStyleType, PositionedObjectLayoutType, PresetListType, TableLayoutType, TableSizeType, TabStopAlignment, TextDirection, WrapTextType,
-  type IDocDrawingBase, type IDocumentData, type IParagraphStyle, type ITextStyle,
+  BlockType,
+  BooleanNumber,
+  createParagraphId,
+  createSectionId,
+  DashStyleType,
+  DataStreamTreeTokenType as Token,
+  DrawingTypeEnum,
+  generateRandomId,
+  HorizontalAlign,
+  ImageSourceType,
+  NamedStyleType,
+  PositionedObjectLayoutType,
+  PresetListType,
+  TableLayoutType,
+  TableSizeType,
+  TabStopAlignment,
+  TextDirection,
+  WrapTextType,
+  type IDocDrawingBase,
+  type IDocumentData,
+  type IParagraphStyle,
+  type ITextStyle,
 } from "@univerjs/core";
 import { buildDocTransform, docDrawingPositionToTransform } from "@univerjs/docs";
 import { genTableSource, getTableColumn } from "@univerjs/docs-ui";
@@ -68,7 +87,9 @@ export function docLayout(doc: IDocumentData, smart: boolean, rtl: boolean) {
 
   function type(options: TypeStyle): ITextStyle {
     return {
-      ff: options.face ?? sans, fs: options.size ?? (smart ? 13 : 12), cl: { rgb: options.color ?? "#24282c" },
+      ff: options.face ?? sans,
+      fs: options.size ?? (smart ? 13 : 12),
+      cl: { rgb: options.color ?? "#24282c" },
       bl: options.bold ? BooleanNumber.TRUE : BooleanNumber.FALSE,
       it: options.italic ? BooleanNumber.TRUE : BooleanNumber.FALSE,
     };
@@ -81,8 +102,11 @@ export function docLayout(doc: IDocumentData, smart: boolean, rtl: boolean) {
     const end = body.dataStream.length;
     if (end > st) body.textRuns!.push({ st, ed: end, ts });
     const paragraphStyle: IParagraphStyle = {
-      textStyle: ts, spaceAbove: { v: line.before ?? 0 }, spaceBelow: { v: line.after ?? 8 },
-      lineSpacing: line.spacing ?? 1.18, horizontalAlign: line.align ?? start,
+      textStyle: ts,
+      spaceAbove: { v: line.before ?? 0 },
+      spaceBelow: { v: line.after ?? 8 },
+      lineSpacing: line.spacing ?? 1.18,
+      horizontalAlign: line.align ?? start,
     };
     if (rtl) paragraphStyle.direction = TextDirection.RIGHT_TO_LEFT;
     if (value.includes(Token.TAB)) paragraphStyle.tabStops = [{ alignment: TabStopAlignment.END, offset: width - 4 }];
@@ -92,12 +116,18 @@ export function docLayout(doc: IDocumentData, smart: boolean, rtl: boolean) {
       paragraphStyle.keepNext = BooleanNumber.TRUE;
     }
     if (line.nextPage) paragraphStyle.pageBreakBefore = BooleanNumber.TRUE;
-    if (line.rule) paragraphStyle.borderBottom = { color: { rgb: line.rule }, width: 2, padding: 5, dashStyle: DashStyleType.SOLID };
+    if (line.rule)
+      paragraphStyle.borderBottom = { color: { rgb: line.rule }, width: 2, padding: 5, dashStyle: DashStyleType.SOLID };
     if (line.background) paragraphStyle.shading = { backgroundColor: { rgb: line.background } };
     if (line.inset) paragraphStyle.indentStart = { v: line.inset };
-    const bullet = line.checked === undefined ? undefined : {
-      listId, listType: line.checked ? PresetListType.CHECK_LIST_CHECKED : PresetListType.CHECK_LIST, nestingLevel: 0,
-    };
+    const bullet =
+      line.checked === undefined
+        ? undefined
+        : {
+            listId,
+            listType: line.checked ? PresetListType.CHECK_LIST_CHECKED : PresetListType.CHECK_LIST,
+            nestingLevel: 0,
+          };
     body.paragraphs!.push({ startIndex: end, paragraphId: createParagraphId(paragraphIds), paragraphStyle, bullet });
     body.dataStream += Token.PARAGRAPH;
   }
@@ -106,7 +136,14 @@ export function docLayout(doc: IDocumentData, smart: boolean, rtl: boolean) {
     body.dataStream += Token.SECTION_BREAK;
   }
   function title(value: string, line: Line = {}) {
-    paragraph(value, { bold: true, size: smart ? 34 : 44, after: 12, spacing: 1.03, heading: NamedStyleType.TITLE, ...line });
+    paragraph(value, {
+      bold: true,
+      size: smart ? 34 : 44,
+      after: 12,
+      spacing: 1.03,
+      heading: NamedStyleType.TITLE,
+      ...line,
+    });
   }
   function heading(value: string, line: Line = {}) {
     paragraph(value, { size: 18, bold: true, before: 13, after: 7, heading: NamedStyleType.HEADING_1, ...line });
@@ -118,11 +155,23 @@ export function docLayout(doc: IDocumentData, smart: boolean, rtl: boolean) {
     const drawingId = generateRandomId(10);
     const docTransform = buildDocTransform(w, height);
     const drawing: IDocDrawingBase & { imageSourceType: ImageSourceType; source: string } = {
-      unitId: doc.id, subUnitId: doc.id, drawingId, drawingType: DrawingTypeEnum.DRAWING_IMAGE,
-      imageSourceType: ImageSourceType.BASE64, source,
-      docTransform, transform: docDrawingPositionToTransform(docTransform), behindDoc: BooleanNumber.FALSE,
-      title: alt, description: alt, layoutType: PositionedObjectLayoutType.INLINE, wrapText: WrapTextType.BOTH_SIDES,
-      distB: 0, distL: 0, distR: 0, distT: 0,
+      unitId: doc.id,
+      subUnitId: doc.id,
+      drawingId,
+      drawingType: DrawingTypeEnum.DRAWING_IMAGE,
+      imageSourceType: ImageSourceType.BASE64,
+      source,
+      docTransform,
+      transform: docDrawingPositionToTransform(docTransform),
+      behindDoc: BooleanNumber.FALSE,
+      title: alt,
+      description: alt,
+      layoutType: PositionedObjectLayoutType.INLINE,
+      wrapText: WrapTextType.BOTH_SIDES,
+      distB: 0,
+      distL: 0,
+      distR: 0,
+      distT: 0,
     };
     (doc.drawings ??= {})[drawingId] = drawing;
     (doc.drawingsOrder ??= []).push(drawingId);
@@ -147,7 +196,7 @@ export function docLayout(doc: IDocumentData, smart: boolean, rtl: boolean) {
     source.layout = TableLayoutType.FIXED;
     source.size.type = TableSizeType.SPECIFIED;
     const weight = widths.reduce((sum, n) => sum + n, 0);
-    source.tableColumns = widths.map(n => getTableColumn(Math.floor(width * n / weight)));
+    source.tableColumns = widths.map((n) => getTableColumn(Math.floor((width * n) / weight)));
     const startIndex = body.dataStream.length;
     body.dataStream += Token.TABLE_START;
     rows.forEach((row, r) => {
@@ -163,10 +212,16 @@ export function docLayout(doc: IDocumentData, smart: boolean, rtl: boolean) {
         cell.borderLeft = cell.borderRight = cell.borderTop = cell.borderBottom = border;
         body.dataStream += Token.TABLE_CELL_START;
         if (typeof value === "function") value();
-        else paragraph(value, {
-          size: size ?? 11, color: head ? options.headerInk ?? "#ffffff" : color, bold: head || c === 0 && options.emphasizeFirst,
-          align: right?.includes(c) ? HorizontalAlign.RIGHT : start, spacing: 1.13, before: 2, after: 2,
-        });
+        else
+          paragraph(value, {
+            size: size ?? 11,
+            color: head ? (options.headerInk ?? "#ffffff") : color,
+            bold: head || (c === 0 && options.emphasizeFirst),
+            align: right?.includes(c) ? HorizontalAlign.RIGHT : start,
+            spacing: 1.13,
+            before: 2,
+            after: 2,
+          });
         section();
         body.dataStream += Token.TABLE_CELL_END;
       });

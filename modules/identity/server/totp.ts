@@ -84,5 +84,6 @@ export function newRecoveryCodes(count = 10): string[] {
   return Array.from({ length: count }, () => base32(randomBytes(10)).toLowerCase().match(/.{4}/g)!.join("-"));
 }
 /** A recovery code is long and random, so a fast hash keeps it well: there is nothing to guess that a slow one would guard. */
-export const recoveryHash = (code: string) => createHash("sha256").update(code.toLowerCase().replace(/[\s-]/g, "")).digest("hex");
+export const recoveryHash = (code: string) =>
+  createHash("sha256").update(code.toLowerCase().replace(/[\s-]/g, "")).digest("hex");
 export const isRecoveryCode = (code: string) => /^[a-z2-7]{4}(-?[a-z2-7]{4}){3}$/i.test(code.trim());

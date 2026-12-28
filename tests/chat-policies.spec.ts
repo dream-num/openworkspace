@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
+import type {
+  ChatPolicyView,
+  ConversationSummary,
+  ConversationView,
+  RetentionSweepResult,
+} from "@open-workspace/chat-contracts";
 import { expect, test, type Page } from "@playwright/test";
-import type { ChatPolicyView, ConversationSummary, ConversationView, RetentionSweepResult } from "@open-workspace/chat-contracts";
 import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -19,9 +24,13 @@ import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
  *   - Summarizing conversations together with readable attached Drive files (never leaking unreadable files)
  */
 
-const idOf = async (page: Page): Promise<string> => (await (await page.request.get(api("session"))).json()).principal.user.id;
+const idOf = async (page: Page): Promise<string> =>
+  (await (await page.request.get(api("session"))).json()).principal.user.id;
 const timeline = (page: Page) => page.getByRole("log", { name: "Messages" });
-const message = (scope: Page, text: string) => timeline(scope).getByRole("article", { name: /^Message from / }).filter({ hasText: text });
+const message = (scope: Page, text: string) =>
+  timeline(scope)
+    .getByRole("article", { name: /^Message from / })
+    .filter({ hasText: text });
 
 async function openConversation(page: Page, conversation: string) {
   await visit(page, `#/chat/c/${conversation}`);
@@ -54,7 +63,10 @@ test.describe("BP33 Chat policies on accounts server", () => {
   test.afterAll(async () => {
     if (accounts?.[0]) {
       await call(accounts[0], "chat.policy.update", DEFAULT_POLICY).catch(() => {});
-      if (ids?.katherine) await call(accounts[0], "organization.member.update", { userId: ids.katherine, role: "member" }).catch(() => {});
+      if (ids?.katherine)
+        await call(accounts[0], "organization.member.update", { userId: ids.katherine, role: "member" }).catch(
+          () => {},
+        );
     }
     await closeAccounts(accounts ?? []);
   });
@@ -75,7 +87,9 @@ test.describe("BP33 Chat policies on accounts server", () => {
 
       // New space inherits history OFF and locked toggle is disabled with reason.
       const room = await call<ConversationView>(ada, "chat.conversation.create", {
-        kind: "space", name: `History ${Date.now()}`, people: [ids.grace],
+        kind: "space",
+        name: `History ${Date.now()}`,
+        people: [ids.grace],
       });
       spaces.push(room.id);
       expect(room.historyEnabled).toBe(false);
@@ -107,7 +121,10 @@ test.describe("BP33 Chat policies on accounts server", () => {
 
       // 3. Automatic message expiry sweep + legal hold preview in Admin › Apps › Chat.
       const hold = await call<{ id: string }>(hedy, "admin.retention.hold.create", {
-        name: "E2E Chat Hold", app: "chat", targetResources: [room.id], reason: "Legal discovery hold",
+        name: "E2E Chat Hold",
+        app: "chat",
+        targetResources: [room.id],
+        reason: "Legal discovery hold",
       });
       try {
         await visit(hedy, "#/admin/p/chat.overview");
@@ -127,7 +144,9 @@ test.describe("BP33 Chat policies on accounts server", () => {
       // 4. Disable auto-accept invitations -> Grace sees pending invitation in Chat drawer and accepts it!
       await call(hedy, "chat.policy.update", { autoAcceptInvitations: false });
       const invitedRoom = await call<ConversationView>(ada, "chat.conversation.create", {
-        kind: "space", name: `Pending Invite ${Date.now()}`, people: [ids.grace],
+        kind: "space",
+        name: `Pending Invite ${Date.now()}`,
+        people: [ids.grace],
       });
       spaces.push(invitedRoom.id);
       await visit(grace, "#/chat");
@@ -170,7 +189,9 @@ test.describe("BP33 Chat policies on accounts server", () => {
       // Re-allow external messaging & external spaces -> DM, external group & external space succeed with External badge.
       await call<ChatPolicyView>(hedy, "chat.policy.update", { externalMessaging: "anyone", externalSpaces: "anyone" });
       const extGroup = await call<ConversationView>(ada, "chat.conversation.create", {
-        kind: "group", people: [ids.grace, ids.katherine], allowsGuests: true,
+        kind: "group",
+        people: [ids.grace, ids.katherine],
+        allowsGuests: true,
       });
       extGroupId = extGroup.id;
       expect(extGroup.external).toBe(true);
@@ -178,7 +199,10 @@ test.describe("BP33 Chat policies on accounts server", () => {
       await expect(ada.getByText("External", { exact: true }).first()).toBeVisible();
 
       const extSpace = await call<ConversationView>(ada, "chat.conversation.create", {
-        kind: "space", name: `Partner Team ${Date.now()}`, people: [ids.grace, ids.katherine], allowsGuests: true,
+        kind: "space",
+        name: `Partner Team ${Date.now()}`,
+        people: [ids.grace, ids.katherine],
+        allowsGuests: true,
       });
       extSpaceId = extSpace.id;
       await openConversation(katherine, extSpace.id);
@@ -213,11 +237,16 @@ test.describe("BP33 Chat policies on accounts server", () => {
     try {
       await call(hedy, "organization.member.update", { userId: ids.katherine, role: "guest" });
       const internalSpace = await call<ConversationView>(ada, "chat.conversation.create", {
-        kind: "space", name: `Internal Files ${Date.now()}`, people: [ids.grace],
+        kind: "space",
+        name: `Internal Files ${Date.now()}`,
+        people: [ids.grace],
       });
       spaces.push(internalSpace.id);
       const externalSpace = await call<ConversationView>(ada, "chat.conversation.create", {
-        kind: "space", name: `External Files ${Date.now()}`, people: [ids.grace, ids.katherine], allowsGuests: true,
+        kind: "space",
+        name: `External Files ${Date.now()}`,
+        people: [ids.grace, ids.katherine],
+        allowsGuests: true,
       });
       spaces.push(externalSpace.id);
       fileId = await make(ada, "doc", `PolicyDoc ${Date.now()}`);
@@ -269,7 +298,10 @@ test.describe("BP33 Chat policies on accounts server", () => {
   });
 });
 
-test("CHT-BP-AT-11 and CHT-BP-AT-12: work offline with local draft persistence and summarize conversations with attached Drive files", async ({ page, browser }) => {
+test("CHT-BP-AT-11 and CHT-BP-AT-12: work offline with local draft persistence and summarize conversations with attached Drive files", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(180_000);
   const key = randomUUID();
   const matrix = createHomeserver({ jwtKey: key, jwtIssuer: "open-workspace", jwtAudience: "open-workspace-chat" });
@@ -281,11 +313,13 @@ test("CHT-BP-AT-11 and CHT-BP-AT-12: work offline with local draft persistence a
   const model = await startModelStub();
   const member = await browser.newPage();
 
-  const callCap = (who: Page) => async <T = Record<string, unknown>>(id: string, input: object = {}): Promise<T> => {
-    const response = await who.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: input });
-    expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
-    return response.json() as Promise<T>;
-  };
+  const callCap =
+    (who: Page) =>
+    async <T = Record<string, unknown>>(id: string, input: object = {}): Promise<T> => {
+      const response = await who.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: input });
+      expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
+      return response.json() as Promise<T>;
+    };
 
   try {
     await page.goto(server.link);
@@ -294,7 +328,10 @@ test("CHT-BP-AT-11 and CHT-BP-AT-12: work offline with local draft persistence a
     const adminCall = callCap(page);
 
     // Create a member account (Bob).
-    const invitation = await adminCall<{ link: string }>("organization.invitation.create", { email: "bob@example.test", link: true });
+    const invitation = await adminCall<{ link: string }>("organization.invitation.create", {
+      email: "bob@example.test",
+      link: true,
+    });
     await member.goto(invitation.link);
     await member.getByLabel("Your name").fill("Bob Reader");
     const pwBtn = member.getByRole("button", { name: "Use a password instead" });
@@ -303,11 +340,14 @@ test("CHT-BP-AT-11 and CHT-BP-AT-12: work offline with local draft persistence a
     await member.getByLabel("Confirm", { exact: true }).fill("orchard river pebble silver");
     await member.getByRole("button", { name: "Create account" }).click();
     await expect(member.getByRole("heading", { name: "Welcome, Bob Reader" })).toBeVisible();
-    const bobId = (await (await member.request.get(server.origin + "/workspace-api/session")).json()).principal.user.id as string;
+    const bobId = (await (await member.request.get(server.origin + "/workspace-api/session")).json()).principal.user
+      .id as string;
 
     // Create a space with Ada and Bob.
     const space = await adminCall<ConversationView>("chat.conversation.create", {
-      kind: "space", name: "Offline & Summary Space", people: [bobId],
+      kind: "space",
+      name: "Offline & Summary Space",
+      people: [bobId],
     });
     const spaceUrl = `${server.origin}/#/chat/c/${space.id}`;
 
@@ -337,12 +377,20 @@ test("CHT-BP-AT-11 and CHT-BP-AT-12: work offline with local draft persistence a
     await page.context().setOffline(false);
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
     await expect(page.locator(".ch-offline-banner")).toHaveCount(0);
-    await expect(page.getByRole("log", { name: "Messages" }).getByRole("article", { name: /^Message from / }).filter({ hasText: queuedText })).toHaveCount(1);
+    await expect(
+      page
+        .getByRole("log", { name: "Messages" })
+        .getByRole("article", { name: /^Message from / })
+        .filter({ hasText: queuedText }),
+    ).toHaveCount(1);
     await expect(composer).toHaveValue(draftText);
 
     // CHT-BP-AT-12 part 2: Configure model + enable chat.catchUp, attach readable & unreadable Drive docs, summarize together!
     const conn = await adminCall<{ id: string }>("models.connection.create", {
-      preset: "openai-compatible", name: "Summary Model", address: model.url, key: STUB_KEY,
+      preset: "openai-compatible",
+      name: "Summary Model",
+      address: model.url,
+      key: STUB_KEY,
     });
     await adminCall("models.connection.test", { id: conn.id });
     await adminCall("models.default.set", { kind: "chat", model: { connection: conn.id, model: "gpt-4.1" } });
@@ -354,13 +402,21 @@ test("CHT-BP-AT-11 and CHT-BP-AT-12: work offline with local draft persistence a
       id: sharedDoc.id,
       text: "Launch milestone confirmed for April 15 with budget 420k.",
     });
-    const privateDoc = await adminCall<{ id: string }>("office.document.create", { kind: "doc", name: "Private HR Notes" });
+    const privateDoc = await adminCall<{ id: string }>("office.document.create", {
+      kind: "doc",
+      name: "Private HR Notes",
+    });
     await adminCall("office.doc.write", {
       id: privateDoc.id,
       text: "Confidential executive compensation 999k.",
     });
 
-    await adminCall("chat.file.grant", { conversation: space.id, files: [sharedDoc.id], to: "conversation", role: "viewer" });
+    await adminCall("chat.file.grant", {
+      conversation: space.id,
+      files: [sharedDoc.id],
+      to: "conversation",
+      role: "viewer",
+    });
     await adminCall("chat.message.send", {
       conversation: space.id,
       text: "Please check the attached launch files.",
@@ -373,12 +429,14 @@ test("CHT-BP-AT-11 and CHT-BP-AT-12: work offline with local draft persistence a
     await page.request.post(control + "script", {
       data: {
         model: "gpt-4.1",
-        responses: [{
-          text: JSON.stringify({
-            // The first message was sent offline. Only the second carries the shared document.
-            points: [{ text: "Launch milestone confirmed for April 15 with budget 420k.", messages: [2] }],
-          }),
-        }],
+        responses: [
+          {
+            text: JSON.stringify({
+              // The first message was sent offline. Only the second carries the shared document.
+              points: [{ text: "Launch milestone confirmed for April 15 with budget 420k.", messages: [2] }],
+            }),
+          },
+        ],
       },
     });
 
@@ -389,15 +447,21 @@ test("CHT-BP-AT-11 and CHT-BP-AT-12: work offline with local draft persistence a
     await expect(sumBtn).toHaveCount(0);
     await expect(member.getByRole("complementary", { name: "Conversation summary" })).toHaveCount(0);
     // The programmatic capability still honors the caller's access. The assistant UI is covered in chat-assistant.spec.ts.
-    const summary = await callCap(member)<ConversationSummary>("chat.summary.create", { conversation: space.id, includeFiles: true });
+    const summary = await callCap(member)<ConversationSummary>("chat.summary.create", {
+      conversation: space.id,
+      includeFiles: true,
+    });
     expect(summary.points[0].text).toBe("Launch milestone confirmed for April 15 with budget 420k.");
-    expect(summary.includedFiles.map(file => file.name)).toEqual(["Shared Spec"]);
+    expect(summary.includedFiles.map((file) => file.name)).toEqual(["Shared Spec"]);
     expect(summary.skippedFiles).toBe(1);
     await member.setViewportSize({ width: 1440, height: 900 });
     await expect(member.getByRole("region", { name: "Home", exact: true })).toBeVisible();
 
     // Verify model request included sharedDoc content and NEVER leaked privateDoc title or content!
-    const recorded = await (await page.request.get(control + "requests")).json() as { path: string; messages: unknown[] }[];
+    const recorded = (await (await page.request.get(control + "requests")).json()) as {
+      path: string;
+      messages: unknown[];
+    }[];
     const chatReq = recorded.find((r) => r.path === "/v1/chat/completions");
     expect(chatReq).toBeTruthy();
     const payload = JSON.stringify(chatReq!.messages);

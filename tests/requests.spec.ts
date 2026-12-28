@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
+import { expect, test, type Page } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
 import { attachChatScreen, chatViewports } from "./support/chat-platforms";
 
@@ -14,7 +14,9 @@ const button = (page: Page, name: string) => card(page).getByRole("button", { na
 
 for (const viewport of chatViewports) {
   const size = `${viewport.width}x${viewport.height}`;
-  test(`AGP-AT-05 someone asks for access to a file they cannot open, and its owner decides from the link at ${size}`, async ({ browser }, info) => {
+  test(`AGP-AT-05 someone asks for access to a file they cannot open, and its owner decides from the link at ${size}`, async ({
+    browser,
+  }, info) => {
     test.setTimeout(120_000);
     const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper", "Katherine Johnson");
     const [, ada, grace, katherine] = pages;
@@ -29,12 +31,16 @@ for (const viewport of chatViewports) {
       // Where the file would open, Grace is told it is unavailable and offered to ask whoever may share it.
       await visit(grace, `#/open/${budget}`);
       await expect(card(grace).getByRole("heading", { name: "File unavailable" })).toBeVisible();
-      await expect(section(grace)).toContainText("If this file was not shared with you, you can ask whoever may share it.");
+      await expect(section(grace)).toContainText(
+        "If this file was not shared with you, you can ask whoever may share it.",
+      );
       await section(grace).getByRole("combobox", { name: "Access" }).selectOption("editor");
       await section(grace).getByRole("textbox", { name: "Message (optional)" }).fill("For the review on Friday");
       await screen(grace, "asking");
       await section(grace).getByRole("button", { name: "Ask for access", exact: true }).click();
-      await expect(section(grace).getByRole("status")).toHaveText("Asked. Whoever may share the file decides, and you are told when they do.");
+      await expect(section(grace).getByRole("status")).toHaveText(
+        "Asked. Whoever may share the file decides, and you are told when they do.",
+      );
       await screen(grace, "asked");
 
       // Her request says where it stands, without the name of what she could not open, and she may take it back.
@@ -49,8 +55,14 @@ for (const viewport of chatViewports) {
       const waiting = await call<WorkspaceRequest[]>(ada, "workspace.request.list", { role: "decider" });
       const asked = waiting.find((request) => request.resource?.id === budget)!;
       expect(asked.link).toBe(`/#/requests/${asked.id}`);
-      const told = await call<{ notifications: { link?: string; title: string }[] }>(ada, "notifications.notification.list", { app: "requests" });
-      expect(told.notifications.find((entry) => entry.link === asked.link)?.title).toBe(`Grace Hopper asks for access to Budget ${size}`);
+      const told = await call<{ notifications: { link?: string; title: string }[] }>(
+        ada,
+        "notifications.notification.list",
+        { app: "requests" },
+      );
+      expect(told.notifications.find((entry) => entry.link === asked.link)?.title).toBe(
+        `Grace Hopper asks for access to Budget ${size}`,
+      );
       await ada.request.post(api("sign-out"));
       await visit(ada, asked.link.slice(1));
       const signIn = ada.getByRole("link", { name: "Continue with Test directory" });
@@ -62,7 +74,8 @@ for (const viewport of chatViewports) {
       await expect(card(ada).getByRole("status")).toHaveText("Waiting for a decision");
       await expect(card(ada).locator("header").getByText("Grace Hopper", { exact: true })).toBeVisible();
       await expect(card(ada).getByRole("heading", { name: `Budget ${size}`, exact: true })).toBeVisible();
-      for (const text of ["For the review on Friday", "Approving shares the file with them at this access."]) await expect(card(ada).getByText(text, { exact: true })).toBeVisible();
+      for (const text of ["For the review on Friday", "Approving shares the file with them at this access."])
+        await expect(card(ada).getByText(text, { exact: true })).toBeVisible();
       const details = card(ada).getByText("Approval details", { exact: true });
       await details.click();
       await expect(card(ada).getByText("One person", { exact: true })).toBeVisible();
@@ -75,7 +88,9 @@ for (const viewport of chatViewports) {
 
       // Someone the request is not for finds nothing at its address.
       await visit(katherine, asked.link.slice(1));
-      await expect(card(katherine).getByRole("alert")).toHaveText("This request does not exist, or it is not yours to see or decide.");
+      await expect(card(katherine).getByRole("alert")).toHaveText(
+        "This request does not exist, or it is not yours to see or decide.",
+      );
       await expect(button(katherine, "Let Grace Hopper edit")).toHaveCount(0);
 
       // The button says what it does, and does it: the file is shared with Grace as an editor.
@@ -87,7 +102,9 @@ for (const viewport of chatViewports) {
       const access = await call<{ role: string | null }>(grace, "drive.access.explain", { id: budget });
       expect(access.role).toBe("editor");
       await visit(grace, `#/requests/${asked.id}`);
-      await expect(card(grace).getByRole("heading", { name: `Grace Hopper asks to edit Budget ${size}` })).toBeVisible();
+      await expect(
+        card(grace).getByRole("heading", { name: `Grace Hopper asks to edit Budget ${size}` }),
+      ).toBeVisible();
       await expect(card(grace).getByRole("status")).toHaveText("Approved");
       await expect(button(grace, "Take back this request")).toHaveCount(0);
 
@@ -95,11 +112,16 @@ for (const viewport of chatViewports) {
       await visit(grace, `#/open/${plan}`);
       await section(grace).getByRole("button", { name: "Ask for access", exact: true }).click();
       await expect(section(grace).getByRole("status")).toBeVisible();
-      const second = (await call<WorkspaceRequest[]>(ada, "workspace.request.list", { role: "decider" })).find((request) => request.resource?.id === plan)!;
+      const second = (await call<WorkspaceRequest[]>(ada, "workspace.request.list", { role: "decider" })).find(
+        (request) => request.resource?.id === plan,
+      )!;
       await visit(ada, `#/requests`);
       await expect(card(ada).getByRole("heading", { name: "Waiting for your decision" })).toBeVisible();
       await screen(ada, "inbox");
-      await card(ada).getByRole("list", { name: "Waiting for your decision" }).getByRole("link", { name: `Grace Hopper asks to open Plan ${size}` }).click();
+      await card(ada)
+        .getByRole("list", { name: "Waiting for your decision" })
+        .getByRole("link", { name: `Grace Hopper asks to open Plan ${size}` })
+        .click();
       await expect(button(ada, "Let Grace Hopper open it")).toBeVisible();
       await card(ada).getByText("Add a reason for declining", { exact: true }).click();
       await card(ada).getByRole("textbox", { name: "Reason, if you decline" }).fill("It is not ready to be read.");
@@ -137,10 +159,12 @@ test("AGP-AT-05 access fields and submit action share both edges in each pack", 
           await expect(control).toBeFocused();
           await control.blur();
         }
-        const fields = await form.locator("select, input, button[type=submit]").evaluateAll(items => items.map(item => {
-          const { x, width, height } = item.getBoundingClientRect();
-          return { x, width, height };
-        }));
+        const fields = await form.locator("select, input, button[type=submit]").evaluateAll((items) =>
+          items.map((item) => {
+            const { x, width, height } = item.getBoundingClientRect();
+            return { x, width, height };
+          }),
+        );
         expect(fields).toHaveLength(3);
         const [first, second, submit] = fields;
         expect(first.height).toBe(pack === "google" ? 40 : 36);
@@ -150,7 +174,10 @@ test("AGP-AT-05 access fields and submit action share both edges in each pack", 
         expect(first.x + first.width).toBeLessThan(width);
         await expect(role).toHaveValue("commenter");
         await expect(message).toHaveValue("For review");
-        await info.attach(`access-${pack}-${width}`, { body: await card(reader).screenshot(), contentType: "image/png" });
+        await info.attach(`access-${pack}-${width}`, {
+          body: await card(reader).screenshot(),
+          contentType: "image/png",
+        });
       }
     }
   } finally {

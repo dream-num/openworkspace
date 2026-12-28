@@ -9,11 +9,16 @@ function microphone(enabled = true) {
   const applied: MediaTrackConstraints[] = [];
   const track = {
     readyState: "live",
-    stop() { track.readyState = "ended"; },
+    stop() {
+      track.readyState = "ended";
+    },
     getSettings: () => ({ deviceId: "usb", noiseSuppression: enabled }),
     getConstraints: () => constraints,
     getCapabilities: () => ({ noiseSuppression: [true, false] }),
-    async applyConstraints(next: MediaTrackConstraints) { applied.push(next); if (device.accepts) enabled = (next.noiseSuppression as ConstrainBooleanParameters).exact!; },
+    async applyConstraints(next: MediaTrackConstraints) {
+      applied.push(next);
+      if (device.accepts) enabled = (next.noiseSuppression as ConstrainBooleanParameters).exact!;
+    },
   };
   return { device, track, media: track as unknown as MediaStreamTrack, applied, constraints };
 }
@@ -22,7 +27,12 @@ test("a local preference needs no device and follows the chosen microphone witho
   const noise = createNoisePreference();
   assert.equal(audioConstraints().noiseSuppression, true);
   await noise.set(false);
-  assert.deepEqual(audioConstraints("usb", noise.state().preferred), { deviceId: { exact: "usb" }, echoCancellation: true, noiseSuppression: false, autoGainControl: true });
+  assert.deepEqual(audioConstraints("usb", noise.state().preferred), {
+    deviceId: { exact: "usb" },
+    echoCancellation: true,
+    noiseSuppression: false,
+    autoGainControl: true,
+  });
   const mic = microphone();
   await noise.set(false, mic.media);
   assert.deepEqual(mic.applied, [{ ...mic.constraints, noiseSuppression: { exact: false } }]);
@@ -43,7 +53,10 @@ test("fixed microphone processing stays disabled and a device ending during a ch
   mic.track.getCapabilities = () => ({ noiseSuppression: [true] });
   assert.equal(noiseAvailable(true, mic.media), false);
   let release!: () => void;
-  mic.track.applyConstraints = () => new Promise<void>(resolve => { release = resolve; });
+  mic.track.applyConstraints = () =>
+    new Promise<void>((resolve) => {
+      release = resolve;
+    });
   const first = noise.set(false, mic.media);
   assert.equal(noise.state().pending, true);
   await noise.set(false);
@@ -56,7 +69,8 @@ test("fixed microphone processing stays disabled and a device ending during a ch
 test("a pinned microphone recovers its old setting if refused and stops a capture arriving after leave", async () => {
   const original = microphone();
   original.device.accepts = false;
-  const wrong = microphone(true), restored = microphone(true);
+  const wrong = microphone(true),
+    restored = microphone(true);
   const opened = [wrong, restored];
   const choices: boolean[] = [];
   const noise = createNoisePreference(async (constraints, id, value) => {
@@ -75,10 +89,14 @@ test("a pinned microphone recovers its old setting if refused and stops a captur
   assert.equal(restored.track.readyState, "live");
   assert.deepEqual(noise.state(), { preferred: true, pending: false, failed: true });
 
-  const late = microphone(false), second = microphone();
+  const late = microphone(false),
+    second = microphone();
   second.device.accepts = false;
   let current = true;
-  const leaving = createNoisePreference(async () => { current = false; return late.media; });
+  const leaving = createNoisePreference(async () => {
+    current = false;
+    return late.media;
+  });
   await leaving.set(false, second.media, async (_, open) => open(() => current));
   assert.equal(late.track.readyState, "ended");
   assert.equal(leaving.state().preferred, true);

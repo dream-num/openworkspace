@@ -25,11 +25,16 @@ export async function matrix(method, path, actor, input) {
       const outgoing = request({ socketPath, method, path, headers, signal }, (incoming) => {
         let data = "";
         incoming.setEncoding("utf8");
-        incoming.on("data", (chunk) => { data += chunk; });
+        incoming.on("data", (chunk) => {
+          data += chunk;
+        });
         incoming.once("error", reject);
         incoming.once("end", () => {
-          try { resolve({ status: incoming.statusCode ?? 502, body: JSON.parse(data) }); }
-          catch (error) { reject(error); }
+          try {
+            resolve({ status: incoming.statusCode ?? 502, body: JSON.parse(data) });
+          } catch (error) {
+            reject(error);
+          }
         });
       });
       outgoing.once("error", reject);
@@ -50,7 +55,11 @@ export async function register(username) {
   const next = await matrix("POST", "/_matrix/client/v3/register", null, {
     username,
     password,
-    auth: { type: "m.login.registration_token", token: fixtureCredential("M1_PROBE_REGISTRATION_TOKEN"), session: start.body.session },
+    auth: {
+      type: "m.login.registration_token",
+      token: fixtureCredential("M1_PROBE_REGISTRATION_TOKEN"),
+      session: start.body.session,
+    },
   });
   return passed(next, "register " + username);
 }
@@ -58,8 +67,11 @@ export const api = "/_matrix/client/v3";
 export const room = (roomId) => api + "/rooms/" + encodeURIComponent(roomId);
 const adminFile = new URL("./admin.json", import.meta.url);
 export async function admin() {
-  try { return JSON.parse(await readFile(adminFile, "utf8")); }
-  catch (error) { if (error.code !== "ENOENT") throw error; }
+  try {
+    return JSON.parse(await readFile(adminFile, "utf8"));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
   const user = await register("m1probeadmin");
   await writeFile(adminFile, JSON.stringify(user), { mode: 0o600, flag: "wx" });
   return user;

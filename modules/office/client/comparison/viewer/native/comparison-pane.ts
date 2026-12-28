@@ -1,4 +1,7 @@
-import { FUniver } from "@univerjs/core/facade";
+import type { IBoardData } from "@univerjs-pro/boards";
+import { IBoardUIStateService } from "@univerjs-pro/boards-ui";
+import { SetSlideZoomRatioOperation, type ISlideData, type ISlidePageSize } from "@univerjs-pro/slides";
+import { ISlideDrawingStateService } from "@univerjs-pro/slides-ui";
 import {
   IUniverInstanceService,
   Tools,
@@ -8,6 +11,11 @@ import {
   type IDocumentData,
   type IWorkbookData,
 } from "@univerjs/core";
+import { ICommandService, type LocaleType } from "@univerjs/core";
+import { FUniver } from "@univerjs/core/facade";
+import { SetDocZoomRatioOperation } from "@univerjs/docs-ui";
+import type { UnitComparisonUniverFactory } from "../comparison-types.js";
+import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
 import {
   UNIT_TYPE_BASE,
   UNIT_TYPE_BOARD,
@@ -16,25 +24,13 @@ import {
   UNIT_TYPE_SLIDE,
   type UnitType,
 } from "../unit-types.js";
-import type { IBoardData } from "@univerjs-pro/boards";
-import { IBoardUIStateService } from "@univerjs-pro/boards-ui";
-import {
-  SetSlideZoomRatioOperation,
-  type ISlideData,
-  type ISlidePageSize,
-} from "@univerjs-pro/slides";
-import { ISlideDrawingStateService } from "@univerjs-pro/slides-ui";
-import { ICommandService, type LocaleType } from "@univerjs/core";
-import { SetDocZoomRatioOperation } from "@univerjs/docs-ui";
-import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
-import type { UnitComparisonUniverFactory } from "../comparison-types.js";
+import { focusPreviewComparisonTarget, type PreviewFocusTarget } from "./comparison-focus.js";
 import {
   decorateDocumentComparisonSide,
   type ComparisonSide,
   type DocumentComparisonInput,
 } from "./document-decoration.js";
 import { createNativeComparisonHighlightController } from "./native-highlights.js";
-import { focusPreviewComparisonTarget, type PreviewFocusTarget } from "./comparison-focus.js";
 
 type ComparisonUnitData = IWorkbookData | IDocumentData | ISlideData | IBaseSnapshot | IBoardData;
 
@@ -67,9 +63,7 @@ export interface BoardComparisonViewport {
   readonly panOffset: { readonly x: number; readonly y: number };
 }
 
-export async function createComparisonPane(
-  options: ICreateComparisonPaneOptions,
-): Promise<ComparisonPaneHandle> {
+export async function createComparisonPane(options: ICreateComparisonPaneOptions): Promise<ComparisonPaneHandle> {
   const runtime = await options.createUniver({
     container: options.container,
     unitType: options.unitType,
@@ -78,17 +72,13 @@ export async function createComparisonPane(
   });
   const { univer } = runtime;
   let api: ReturnType<typeof FUniver.newAPI> | undefined;
-  let comparisonHighlights:
-    | ReturnType<typeof createNativeComparisonHighlightController>
-    | undefined;
+  let comparisonHighlights: ReturnType<typeof createNativeComparisonHighlightController> | undefined;
 
   try {
     let unitId = "";
     let docPageWidth: number | undefined;
     let slidePageSize: ISlidePageSize | undefined;
-    let updateDocumentComparisonSelection:
-      | ((itemId: string | undefined) => Promise<void>)
-      | undefined;
+    let updateDocumentComparisonSelection: ((itemId: string | undefined) => Promise<void>) | undefined;
 
     if (options.unitType === UNIT_TYPE_DOC) {
       const source = options.unitData as IDocumentData;
@@ -156,13 +146,9 @@ export async function createComparisonPane(
     void comparisonHighlights.refresh();
 
     const slideDrawingStateService =
-      options.unitType === UNIT_TYPE_SLIDE
-        ? univer.__getInjector().get(ISlideDrawingStateService)
-        : undefined;
+      options.unitType === UNIT_TYPE_SLIDE ? univer.__getInjector().get(ISlideDrawingStateService) : undefined;
     const boardUIStateService =
-      options.unitType === UNIT_TYPE_BOARD
-        ? univer.__getInjector().get(IBoardUIStateService)
-        : undefined;
+      options.unitType === UNIT_TYPE_BOARD ? univer.__getInjector().get(IBoardUIStateService) : undefined;
     let disposed = false;
 
     return {
@@ -171,20 +157,10 @@ export async function createComparisonPane(
         await comparisonHighlights?.setSelectedItem(itemId);
       },
       focusComparisonTarget: async (target) => {
-        const focused = await focusPreviewComparisonTarget(
-          api!,
-          options.unitType,
-          options.container.id,
-          target,
-          {
-            selectSlideElement: (slideId, elementId) =>
-              slideDrawingStateService?.selectDrawings(
-                { unitId, subUnitId: slideId },
-                [elementId],
-                elementId,
-              ),
-          },
-        );
+        const focused = await focusPreviewComparisonTarget(api!, options.unitType, options.container.id, target, {
+          selectSlideElement: (slideId, elementId) =>
+            slideDrawingStateService?.selectDrawings({ unitId, subUnitId: slideId }, [elementId], elementId),
+        });
         if (focused) await comparisonHighlights?.refresh();
         return focused;
       },
@@ -238,11 +214,7 @@ async function fitDocToPane(
   if (canvas === null || pageWidth <= 0) return;
   const gutter = 20;
   const zoomRatio = Math.min(1, Math.max(1, canvas.clientWidth - gutter * 2) / pageWidth);
-  await commandService.executeCommand(
-    SetDocZoomRatioOperation.id,
-    { unitId, zoomRatio },
-    { onlyLocal: true },
-  );
+  await commandService.executeCommand(SetDocZoomRatioOperation.id, { unitId, zoomRatio }, { onlyLocal: true });
   await nextFrame();
 }
 
@@ -260,18 +232,11 @@ async function fitSlideToPane(
     Math.max(1, host.clientWidth - gutter * 2) / pageSize.width,
     Math.max(1, host.clientHeight - gutter * 2) / pageSize.height,
   );
-  await commandService.executeCommand(
-    SetSlideZoomRatioOperation.id,
-    { unitId, zoomRatio },
-    { onlyLocal: true },
-  );
+  await commandService.executeCommand(SetSlideZoomRatioOperation.id, { unitId, zoomRatio }, { onlyLocal: true });
   await nextFrame();
 }
 
-async function waitForElementSize(
-  container: HTMLElement,
-  selector: string,
-): Promise<HTMLElement | null> {
+async function waitForElementSize(container: HTMLElement, selector: string): Promise<HTMLElement | null> {
   for (let attempt = 0; attempt < 120; attempt += 1) {
     const element = container.querySelector<HTMLElement>(selector);
     if (element !== null && element.clientWidth > 0 && element.clientHeight > 0) return element;

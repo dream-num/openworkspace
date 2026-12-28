@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (zatwierdzenie OA · {state})",
   "projects.report.intro": "Projekt „{title}” ma status „{state}”. Osoba odpowiedzialna: {owner}.",
-  "projects.report.archiveIntro": "Projekt „{title}” ma status „{state}” (archiwizacja: {date}). Osoba odpowiedzialna: {owner}.",
+  "projects.report.archiveIntro":
+    "Projekt „{title}” ma status „{state}” (archiwizacja: {date}). Osoba odpowiedzialna: {owner}.",
   "projects.report.evidence": "Powiązane zasoby: {resources}. Zweryfikowane dowody: {items}{refs}.",
   "projects.report.state.active": "W toku",
   "projects.report.state.archived": "Zarchiwizowano",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "Otwórz panel celu",
   "projects.report.advisor": "Doradca projektu i przypomnienia",
   "projects.report.steps": "Kolejne kroki",
-  "projects.report.access": "Poniższe odwołania uwzględniają aktualne uprawnienia gościa w obszarze roboczym. Przypięte migawki historyczne są tylko do odczytu.",
+  "projects.report.access":
+    "Poniższe odwołania uwzględniają aktualne uprawnienia gościa w obszarze roboczym. Przypięte migawki historyczne są tylko do odczytu.",
   "projects.report.tailored": "Dostosowano do odbiorców: {audience}.",
   "projects.report.trigger": "[ALERT MONITOROWANIA] {summary}",
   "projects.report.clear": "Brak otwartych uwag doradcy i uruchomionych przypomnień.",
-  "projects.report.monitor": "Śledź aktywne przypomnienia ({count, number}) pod kątem odchyleń i potrzeby ponownej weryfikacji.",
-  "projects.report.review": "Sprawdź linki do zweryfikowanych dowodów w załączonych źródłach projektu i udostępnij je interesariuszom zgodnie z aktualnymi uprawnieniami.",
+  "projects.report.monitor":
+    "Śledź aktywne przypomnienia ({count, number}) pod kątem odchyleń i potrzeby ponownej weryfikacji.",
+  "projects.report.review":
+    "Sprawdź linki do zweryfikowanych dowodów w załączonych źródłach projektu i udostępnij je interesariuszom zgodnie z aktualnymi uprawnieniami.",
   "projects.report.meta": "Cel: {goal} · Status: {state} · Osoba odpowiedzialna: {owner} · Utworzono: {date}",
   "projects.report.audience": "Odbiorcy: {audience}",
   "projects.report.snapshot": "Zarchiwizowana migawka: {date}",
-  "projects.report.sourceInfo": "Każda pozycja prowadzi do źródła w obszarze roboczym lub migawki wcześniejszej wersji. Przy otwieraniu sprawdzane są aktualne uprawnienia odwiedzającego.",
+  "projects.report.sourceInfo":
+    "Każda pozycja prowadzi do źródła w obszarze roboczym lub migawki wcześniejszej wersji. Przy otwieraniu sprawdzane są aktualne uprawnienia odwiedzającego.",
   "projects.report.noBound": "Przy tworzeniu raportu nie dołączono powiązanych zasobów ani dowodów.",
   "projects.report.slideTitle": "Projekt: {goal} ({state})",
   "projects.report.owner": "Osoba odpowiedzialna: {owner} · Data: {date}",
@@ -70,7 +75,8 @@ export default {
   "projects.report.stepTitle": "Ustalenia doradcy, monitorowanie i kolejne kroki",
   "projects.report.counts": "Ustalenia doradcy: {findings} · Przypomnienia: {watches}.",
   "projects.report.empty": "Nie dołączono jeszcze dowodów.",
-  "projects.report.drawer": "Aby skorzystać z bezpośrednich linków, otwórz panel źródeł raportu na górnym pasku edytora:",
+  "projects.report.drawer":
+    "Aby skorzystać z bezpośrednich linków, otwórz panel źródeł raportu na górnym pasku edytora:",
   "projects.report.link": "Materiał uzupełniający ({format}) — {title}: {href}",
   "projects.report.sources": "Źródła projektu",
   "projects.watch.due": "Termin sprawdzenia projektu",
@@ -135,5 +141,5 @@ export default {
   "projects.notify.policyUpdated": "Zaktualizowano zasady: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "Obowiązuje od {effectiveFrom}: {summary}",
   "projects.availability.guest": "Goście nie mają dostępu do przepływów pracy projektów w obszarze roboczym.",
-  "projects.availability.service": "Konta usług nie mają dostępu do przepływów pracy projektów członków."
+  "projects.availability.service": "Konta usług nie mają dostępu do przepływów pracy projektów członków.",
 };

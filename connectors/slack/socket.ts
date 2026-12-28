@@ -7,8 +7,10 @@ export const slackSocket: KeptChatConnection = {
     const { appToken } = session.credentials;
     if (!appToken || !session.bootstrap) return { reason: "rejected" };
     const response = await session.bootstrap({
-      method: "POST", url: slackOrigin + "/api/apps.connections.open",
-      headers: { authorization: "Bearer " + appToken, "content-type": "application/x-www-form-urlencoded" }, body: "",
+      method: "POST",
+      url: slackOrigin + "/api/apps.connections.open",
+      headers: { authorization: "Bearer " + appToken, "content-type": "application/x-www-form-urlencoded" },
+      body: "",
     });
     if (response.status === 429) return { reason: "rate_limited" };
     if (response.status !== 200) return { reason: "unreachable" };
@@ -37,9 +39,15 @@ export const slackSocket: KeptChatConnection = {
           const team = payload?.team_id ?? payload?.team?.id;
           if (team !== session.installation || payload?.api_app_id !== app) return end("another_application");
           // App-level and bot tokens can belong to two different apps in the same workspace.
-          if (session.botUserId && Array.isArray(payload.authorizations) && !payload.authorizations.some(
-            (entry: { is_bot?: boolean; user_id?: string }) => entry?.is_bot === true && entry.user_id === session.botUserId,
-          )) return end("another_application");
+          if (
+            session.botUserId &&
+            Array.isArray(payload.authorizations) &&
+            !payload.authorizations.some(
+              (entry: { is_bot?: boolean; user_id?: string }) =>
+                entry?.is_bot === true && entry.user_id === session.botUserId,
+            )
+          )
+            return end("another_application");
           await session.deliver({ rawBody: JSON.stringify(payload), headers: {} }, "", acknowledge);
         },
       };

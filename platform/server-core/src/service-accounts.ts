@@ -1,6 +1,6 @@
-import { token } from "./module.ts";
-import type { Person } from "./memberships.ts";
 import type { OrganizationAgentProfile } from "@open-workspace/core/agent-face";
+import type { Person } from "./memberships.ts";
+import { token } from "./module.ts";
 
 /*
  * Which callers are service accounts (decision 0056), for the modules that decide about people by their
@@ -14,7 +14,20 @@ export interface ServiceAccounts {
    * The service account with this id, whichever organization it belongs to: the caller compares `workspace` with
    * the organization it decides for. `active` is false while its administrators have it disabled.
    */
-  of(id: string): Promise<{ id: string; workspace: string; name: string; responsible?: string; scopes?: ("read" | "write")[]; active: boolean; agentProfile?: OrganizationAgentProfile } | undefined>;
+  of(
+    id: string,
+  ): Promise<
+    | {
+        id: string;
+        workspace: string;
+        name: string;
+        responsible?: string;
+        scopes?: ("read" | "write")[];
+        active: boolean;
+        agentProfile?: OrganizationAgentProfile;
+      }
+    | undefined
+  >;
   /** Internal homepage candidates. Chat admits the viewer and resolves each current space binding before returning any. */
   homeSpaces?(workspace: string): Promise<{ account: string; conversation: string }[]>;
   /** The names of those of these ids that are service accounts of the organization, for where a member's would be shown. */
@@ -35,16 +48,35 @@ export interface OrganizationTaskReview {
   approvers: string[];
 }
 export interface FlowTaskReviewers {
-  forRun(workspace: string, run: string, service: string, transactional?: boolean): Promise<OrganizationTaskReview | undefined>;
+  forRun(
+    workspace: string,
+    run: string,
+    service: string,
+    transactional?: boolean,
+  ): Promise<OrganizationTaskReview | undefined>;
   /** Displayable input from a governed run, read on its current reviewer's request detail only. */
-  inputForReview?(run: string, request: string, capability: string, callKey?: string): Promise<Record<string, unknown> | undefined>;
+  inputForReview?(
+    run: string,
+    request: string,
+    capability: string,
+    callKey?: string,
+  ): Promise<Record<string, unknown> | undefined>;
 }
-export const FLOW_TASK_REVIEWERS = token<FlowTaskReviewers>("workspace.flow-task-reviewers", "current human reviewers of a governed service flow run", "on-use");
+export const FLOW_TASK_REVIEWERS = token<FlowTaskReviewers>(
+  "workspace.flow-task-reviewers",
+  "current human reviewers of a governed service flow run",
+  "on-use",
+);
 
 /** Mail returns only the dedicated addresses from which this service is currently allowed to send. */
 export const ORGANIZATION_SENDERS = token<{ addresses(workspace: string, service: string): Promise<string[]> }>(
-  "workspace.organization-senders", "sending addresses assigned to an organization service", "on-use",
+  "workspace.organization-senders",
+  "sending addresses assigned to an organization service",
+  "on-use",
 );
 
 /** The accounts module provides it when the deployment has accounts. */
-export const SERVICE_ACCOUNTS = token<ServiceAccounts>("workspace.service-accounts", "which callers are service accounts of an organization");
+export const SERVICE_ACCOUNTS = token<ServiceAccounts>(
+  "workspace.service-accounts",
+  "which callers are service accounts of an organization",
+);

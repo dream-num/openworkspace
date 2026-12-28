@@ -28,11 +28,24 @@ export function accessReasons(): AccessReasons {
       providers.push(provider);
     },
     async of(workspace, user, resource) {
-      const answers = await Promise.all(providers.map((provider) => provider.reasons(workspace, user, resource)
-        .catch((error: unknown): AccessReason[] => [{ kind: "protection", message: `A module could not say: ${error instanceof Error ? error.message : String(error)}` }])));
+      const answers = await Promise.all(
+        providers.map((provider) =>
+          provider
+            .reasons(workspace, user, resource)
+            .catch((error: unknown): AccessReason[] => [
+              {
+                kind: "protection",
+                message: `A module could not say: ${error instanceof Error ? error.message : String(error)}`,
+              },
+            ]),
+        ),
+      );
       return answers.flat();
     },
   };
 }
 
-export const ACCESS_REASONS = token<AccessReasons>("workspace.access-reasons", "what other modules say about whether someone may reach a resource");
+export const ACCESS_REASONS = token<AccessReasons>(
+  "workspace.access-reasons",
+  "what other modules say about whether someone may reach a resource",
+);

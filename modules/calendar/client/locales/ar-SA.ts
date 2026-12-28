@@ -2,7 +2,8 @@ export default {
   "calendar.tasks.addProject": "إضافة إلى المشروع",
   "calendar.tasks.openProject": "فتح المشروع",
   "calendar.desk.free": "متفرغ",
-  "calendar.desk.left": "{date}. {count, plural, =0 {لا أحداث متبقية اليوم} one {بقي حدث واحد اليوم} two {بقي حدثان اليوم} few {بقيت # أحداث اليوم} many {بقي # حدثًا اليوم} other {بقي # حدث اليوم}}",
+  "calendar.desk.left":
+    "{date}. {count, plural, =0 {لا أحداث متبقية اليوم} one {بقي حدث واحد اليوم} two {بقي حدثان اليوم} few {بقيت # أحداث اليوم} many {بقي # حدثًا اليوم} other {بقي # حدث اليوم}}",
   "calendar.desk.more": "{count} أخرى",
   "calendar.desk.none": "لا شيء مخطط للأيام السبعة القادمة",
   "calendar.desk.sample.call": "مكالمة مع عميل",
@@ -14,14 +15,18 @@ export default {
   "calendar.desk.addOn": "إضافة حدث يوم {day}",
   "calendar.desk.added": "{title}: تمت الإضافة، {when}",
   "calendar.desk.change": "تغيير وقت «{title}»",
-  "calendar.desk.count": "{count, plural, =0 {متفرّغ} zero {متفرّغ} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}",
-  "calendar.desk.day": "{date}: {count, plural, =0 {متفرّغ} zero {متفرّغ} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}",
+  "calendar.desk.count":
+    "{count, plural, =0 {متفرّغ} zero {متفرّغ} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}",
+  "calendar.desk.day":
+    "{date}: {count, plural, =0 {متفرّغ} zero {متفرّغ} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}",
   "calendar.desk.declined": "لن تحضر «{title}»",
   "calendar.desk.gap": "{span} متاحة",
   "calendar.desk.go": "سأحضر",
-  "calendar.desk.headline": "بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}: {title}",
+  "calendar.desk.headline":
+    "بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}: {title}",
   "calendar.desk.later": "بعد {minutes} دقيقة",
-  "calendar.desk.leftToday": "{count, plural, zero {# حدث آخر اليوم} one {حدث واحد آخر اليوم} two {حدثان آخران اليوم} few {# أحداث أخرى اليوم} many {# حدثًا آخر اليوم} other {# حدث آخر اليوم}}",
+  "calendar.desk.leftToday":
+    "{count, plural, zero {# حدث آخر اليوم} one {حدث واحد آخر اليوم} two {حدثان آخران اليوم} few {# أحداث أخرى اليوم} many {# حدثًا آخر اليوم} other {# حدث آخر اليوم}}",
   "calendar.desk.monthAfter": "الشهر التالي",
   "calendar.desk.monthBefore": "الشهر السابق",
   "calendar.desk.moved": "{title}: تم النقل إلى {when}",
@@ -32,13 +37,16 @@ export default {
   "calendar.desk.removed": "{title}: تمت الإزالة",
   "calendar.desk.sample.planning": "التخطيط",
   "calendar.desk.skip": "لن أحضر",
-  "calendar.desk.span": "{hours, plural, =0 {} zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}{minutes, plural, =0 {} zero { # د} one { # د} two { # د} few { # د} many { # د} other { # د}}",
+  "calendar.desk.span":
+    "{hours, plural, =0 {} zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}{minutes, plural, =0 {} zero { # د} one { # د} two { # د} few { # د} many { # د} other { # د}}",
   "calendar.desk.underWay": "جارٍ الآن، متبقٍّ {left} د",
-  "calendar.widget.agenda.description": "تاريخ اليوم وما تبقى منه، والحدث التالي والوقت المتبقي لبدئه، أو الأيام القادمة.",
+  "calendar.widget.agenda.description":
+    "تاريخ اليوم وما تبقى منه، والحدث التالي والوقت المتبقي لبدئه، أو الأيام القادمة.",
   "calendar.widget.agenda.label": "التقويم",
   "calendar.widget.focus.description": "مقدار الوقت المتبقي اليوم بلا مقاطعة، وبضغطة واحدة تُبقيه خاليًا.",
   "calendar.widget.focus.label": "وقت التركيز",
-  "calendar.widget.tasks.description": "المهمة المطلوبة الآن ومهام اليوم والأيام التالية، مع إمكانية وضع علامة الإنجاز أو تغيير التاريخ أو تحسين العنوان في مكانها.",
+  "calendar.widget.tasks.description":
+    "المهمة المطلوبة الآن ومهام اليوم والأيام التالية، مع إمكانية وضع علامة الإنجاز أو تغيير التاريخ أو تحسين العنوان في مكانها.",
   "calendar.widget.tasks.label": "المهام",
   "calendar.addDescription": "إضافة وصف",
   "calendar.addGuests": "إضافة ضيوف",
@@ -79,7 +87,8 @@ export default {
   "calendar.admin.resourceKind": "النوع",
   "calendar.admin.resourceName": "الاسم",
   "calendar.admin.resourceNamePlaceholder": "قاعة الاجتماعات A",
-  "calendar.admin.resourcesSubtitle": "اضبط المباني وقاعات الاجتماعات والمعدات المتاحة للحجز لتتم الحجوزات تلقائيًا دون تعارض.",
+  "calendar.admin.resourcesSubtitle":
+    "اضبط المباني وقاعات الاجتماعات والمعدات المتاحة للحجز لتتم الحجوزات تلقائيًا دون تعارض.",
   "calendar.admin.resourcesTitle": "موارد التقويم",
   "calendar.admin.roomsAndEquipment": "القاعات والمعدات",
   "calendar.agent.attendingLabel": "سيحضر الوكيل نيابةً عني",
@@ -88,7 +97,8 @@ export default {
   "calendar.agent.hostDisabled": "أوقف المضيف مشاركة الوكلاء في هذا الاجتماع.",
   "calendar.agent.saved": "تم الحفظ. سيحضر وكيلك الاجتماع ويرسل إليك ملاحظات خاصة.",
   "calendar.agent.saveUpdate": "حفظ التقرير",
-  "calendar.agent.updateHint": "إذا أُعطي وكيلك الكلمة، فلن يقرأ سوى هذا التقرير. لن يصوّت أو يقدّم أي التزامات، وسيرسل إليك ملاحظات خاصة.",
+  "calendar.agent.updateHint":
+    "إذا أُعطي وكيلك الكلمة، فلن يقرأ سوى هذا التقرير. لن يصوّت أو يقدّم أي التزامات، وسيرسل إليك ملاحظات خاصة.",
   "calendar.agent.updateLabel": "تقرير موجز مُعدّ مسبقًا (اختياري)",
   "calendar.agent.updatePlaceholder": "اكتب تقريرًا موجزًا ليقرأه وكيلك إذا طُلب منه التحدّث…",
   "calendar.ai.findSlots": "العثور على أفضل الأوقات",
@@ -110,7 +120,8 @@ export default {
   "calendar.app.tasks.name": "المهام",
   "calendar.applied.earlier": "يتكرّر وقت البدء مرتين عند تأخير الساعة. يُستخدم الوقت الأول.",
   "calendar.applied.later": "يتكرّر وقت البدء مرتين عند تأخير الساعة. يُستخدم الوقت الثاني.",
-  "calendar.applied.shiftForward": "يقع وقت البدء ضمن الساعة التي يجري تخطّيها عند تقديم الساعة. يبدأ الحدث بعد تقديمها.",
+  "calendar.applied.shiftForward":
+    "يقع وقت البدء ضمن الساعة التي يجري تخطّيها عند تقديم الساعة. يبدأ الحدث بعد تقديمها.",
   "calendar.attachFile": "إضافة مرفق من مساحة الملفات",
   "calendar.attachments": "المرفقات",
   "calendar.backToCalendar": "العودة إلى التقويم",
@@ -157,7 +168,8 @@ export default {
   "calendar.booking.unavailable": "رابط الحجز هذا غير متاح.",
   "calendar.booking.verification": "التحقّق: {prompt}",
   "calendar.booking.verificationLoading": "جارٍ تحميل سؤال التحقّق…",
-  "calendar.booking.verifiedOnly": "لا يمكن فتح هذا الموعد هنا إلا للمستلِم الذي تم التحقّق من بريده الإلكتروني. يمكنك أيضًا استخدام رابط الضيف الخاص في رسالة التأكيد.",
+  "calendar.booking.verifiedOnly":
+    "لا يمكن فتح هذا الموعد هنا إلا للمستلِم الذي تم التحقّق من بريده الإلكتروني. يمكنك أيضًا استخدام رابط الضيف الخاص في رسالة التأكيد.",
   "calendar.booking.videoHint": "Open Meet · ستُرسَل تفاصيل الانضمام بالبريد الإلكتروني",
   "calendar.booking.yearEmpty": "لا توجد مواعيد متاحة خلال الأشهر الاثني عشر المقبلة",
   "calendar.busy": "مشغول",
@@ -199,10 +211,12 @@ export default {
   "calendar.coex.admin.enabled": "مفعّل",
   "calendar.coex.admin.endpointOptionalPlaceholder": "عنوان URL أساسي مخصّص لواجهة API (اختياري)",
   "calendar.coex.admin.endpointUrl": "عنوان URL لنقطة النهاية",
-  "calendar.coex.admin.privacyBoundary": "لا تُخزَّن مؤقتًا إلا فترات الانشغال الضرورية لضبط وتيرة الإشعارات والجدولة. لا تُجمع أبدًا عناوين الأحداث الخارجية أو النصوص المفرّغة أو سجلات المحادثات.",
+  "calendar.coex.admin.privacyBoundary":
+    "لا تُخزَّن مؤقتًا إلا فترات الانشغال الضرورية لضبط وتيرة الإشعارات والجدولة. لا تُجمع أبدًا عناوين الأحداث الخارجية أو النصوص المفرّغة أو سجلات المحادثات.",
   "calendar.coex.admin.providerKind": "مقدّم الخدمة",
   "calendar.coex.admin.secretSealed": "تم تشفير السر",
-  "calendar.coex.admin.subtitle": "اربط Google Calendar أو Microsoft 365 أو CalDAV لضبط وتيرة الإشعارات والتحقق من التفرغ في الاتجاهين وكتابة الأحداث في التقويم الخارجي عند الرغبة.",
+  "calendar.coex.admin.subtitle":
+    "اربط Google Calendar أو Microsoft 365 أو CalDAV لضبط وتيرة الإشعارات والتحقق من التفرغ في الاتجاهين وكتابة الأحداث في التقويم الخارجي عند الرغبة.",
   "calendar.coex.admin.title": "موفّرو التقويم",
   "calendar.coex.admin.toggleEnabledFor": "تفعيل {name}",
   "calendar.coex.admin.toggleOrgWriteFor": "السماح بالكتابة في {name}",
@@ -226,7 +240,8 @@ export default {
   "calendar.coex.meetingsRefreshed": "تم تحديث الاجتماعات وأوقات التفرغ",
   "calendar.coex.newAccessToken": "رمز دخول Google جديد",
   "calendar.coex.noAccounts": "لم يتم ربط أي تقويم خارجي بعد.",
-  "calendar.coex.noOrgProviders": "لم يتم تفعيل أي موفّر تقويم خارجي لمؤسستك. يمكن للمشرف ربط Google Calendar أو Microsoft 365 أو CalDAV في الإدارة › التطبيقات › التقويم.",
+  "calendar.coex.noOrgProviders":
+    "لم يتم تفعيل أي موفّر تقويم خارجي لمؤسستك. يمكن للمشرف ربط Google Calendar أو Microsoft 365 أو CalDAV في الإدارة › التطبيقات › التقويم.",
   "calendar.coex.notSupported": "غير مدعوم",
   "calendar.coex.oauth.active": "التجديد التلقائي مفعّل",
   "calendar.coex.oauth.changed": "تحقّق من إعدادات الاتصال واختر حساب Google الأصلي.",
@@ -234,14 +249,18 @@ export default {
   "calendar.coex.oauth.connected": "تم الربط مع Google Calendar",
   "calendar.coex.oauth.denied": "أُلغي تسجيل الدخول إلى Google. لم تتغيّر إعدادات تقويمك.",
   "calendar.coex.oauth.failed": "تعذّر الاتصال. سجّل الدخول مجددًا وامنح أذونات التقويم المطلوبة.",
-  "calendar.coex.oauth.hint": "سجّل الدخول لمزامنة أوقات التفرغ. يمكنك تفعيل مزامنة الاجتماعات في الاتجاهين بشكل منفصل بعد الربط.",
+  "calendar.coex.oauth.hint":
+    "سجّل الدخول لمزامنة أوقات التفرغ. يمكنك تفعيل مزامنة الاجتماعات في الاتجاهين بشكل منفصل بعد الربط.",
   "calendar.coex.oauth.reconnect": "إعادة الربط مع Google",
   "calendar.coex.oauth.redirect": "معرّف URI المعتمَد لإعادة التوجيه في Google Cloud",
   "calendar.coex.oauth.renewed": "تم التجديد تلقائيًا في {time}",
-  "calendar.coex.orgWriteOffHint": "الكتابة في التقويم الخارجي معطّلة في مؤسستك. ستبقى الأحداث في Open Workspace حتى يفعّلها المشرف.",
+  "calendar.coex.orgWriteOffHint":
+    "الكتابة في التقويم الخارجي معطّلة في مؤسستك. ستبقى الأحداث في Open Workspace حتى يفعّلها المشرف.",
   "calendar.coex.password": "كلمة مرور التطبيق",
-  "calendar.coex.pendingMeetings": "عدد الاجتماعات التي لا تزال معلّقة: {count, number}. راجع الإشعارات للاطّلاع على التفاصيل.",
-  "calendar.coex.privacyNote": "يتم تلقائيًا حفظ أوقات الانشغال فقط. فعّل مزامنة الاجتماعات في الاتجاهين بشكل منفصل لحفظ تفاصيل الأحداث في تقويمك الخاص ضمن مساحة العمل.",
+  "calendar.coex.pendingMeetings":
+    "عدد الاجتماعات التي لا تزال معلّقة: {count, number}. راجع الإشعارات للاطّلاع على التفاصيل.",
+  "calendar.coex.privacyNote":
+    "يتم تلقائيًا حفظ أوقات الانشغال فقط. فعّل مزامنة الاجتماعات في الاتجاهين بشكل منفصل لحفظ تفاصيل الأحداث في تقويمك الخاص ضمن مساحة العمل.",
   "calendar.coex.privateMeetings": "مزامنة تفاصيل الاجتماعات والمدعوين والردود في الاتجاهين مع تقويم خاص ضمن مساحة العمل",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
@@ -313,7 +332,8 @@ export default {
   "calendar.find.more": "عرض المزيد من الأحداث",
   "calendar.find.options": "خيارات البحث",
   "calendar.find.range": "اختر فترة لا تتجاوز أحد عشر عامًا على ألّا يسبق تاريخ الانتهاء تاريخ البدء.",
-  "calendar.find.results": "{count, plural, zero {لم يتم العثور على أحداث} one {تم العثور على حدث واحد} two {تم العثور على حدثين} few {تم العثور على # أحداث} many {تم العثور على # حدثًا} other {تم العثور على # حدث}}",
+  "calendar.find.results":
+    "{count, plural, zero {لم يتم العثور على أحداث} one {تم العثور على حدث واحد} two {تم العثور على حدثين} few {تم العثور على # أحداث} many {تم العثور على # حدثًا} other {تم العثور على # حدث}}",
   "calendar.find.switch": "التقويم والمهام",
   "calendar.find.to": "إلى",
   "calendar.find.where": "الموضع",
@@ -321,8 +341,10 @@ export default {
   "calendar.find.without": "لا يتضمّن",
   "calendar.findTime": "البحث عن وقت",
   "calendar.focusDesk.declines": "يراك الآخرون مشغولاً",
-  "calendar.focusDesk.hours": "{hours, plural, zero {ساعة} one {ساعة} two {ساعتان} few {ساعات} many {ساعة} other {ساعة}} بلا اجتماعات",
-  "calendar.focusDesk.instead": "لا يزال في {day} {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}} بلا اجتماعات",
+  "calendar.focusDesk.hours":
+    "{hours, plural, zero {ساعة} one {ساعة} two {ساعتان} few {ساعات} many {ساعة} other {ساعة}} بلا اجتماعات",
+  "calendar.focusDesk.instead":
+    "لا يزال في {day} {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}} بلا اجتماعات",
   "calendar.focusDesk.keep": "احجزها",
   "calendar.focusDesk.keepDay": "حجز {day}، {range}",
   "calendar.focusDesk.keepOn": "{day}: حجز {range} لنفسي",
@@ -338,7 +360,8 @@ export default {
   "calendar.focusDesk.until": "حتى {time}",
   "calendar.free": "متاح",
   "calendar.going": "هل ستحضر؟",
-  "calendar.guestCount": "{count, plural, zero {لا ضيوف} one {ضيف واحد} two {ضيفان} few {# ضيوف} many {# ضيفًا} other {# ضيف}}",
+  "calendar.guestCount":
+    "{count, plural, zero {لا ضيوف} one {ضيف واحد} two {ضيفان} few {# ضيوف} many {# ضيفًا} other {# ضيف}}",
   "calendar.guestInvite": "دعوة آخرين",
   "calendar.guestList": "عرض قائمة المدعوين",
   "calendar.guestModify": "تعديل الحدث",
@@ -351,7 +374,8 @@ export default {
   "calendar.insights.focusTime": "وقت التركيز",
   "calendar.insights.groupMeetings": "الاجتماعات الجماعية",
   "calendar.insights.loading": "جارٍ تحليل الوقت…",
-  "calendar.insights.meetingCount": "{count, plural, zero {لا توجد اجتماعات} one {اجتماع واحد} two {اجتماعان} few {# اجتماعات} many {# اجتماعًا} other {# اجتماع}}",
+  "calendar.insights.meetingCount":
+    "{count, plural, zero {لا توجد اجتماعات} one {اجتماع واحد} two {اجتماعان} few {# اجتماعات} many {# اجتماعًا} other {# اجتماع}}",
   "calendar.insights.noCollaborators": "لا يوجد متعاونون خلال هذه الفترة.",
   "calendar.insights.noMeetings": "لا توجد اجتماعات",
   "calendar.insights.oneOnOne": "الاجتماعات الثنائية",
@@ -368,7 +392,8 @@ export default {
   "calendar.insights.weeklyTarget": "الوقت المستهدف للاجتماعات أسبوعيًا (بالساعات)",
   "calendar.invalidAddress": "اختر شخصًا أو أدخل عنوان بريد إلكتروني صالحًا.",
   "calendar.invited": "أنت مدعوّ",
-  "calendar.lanes.conflicts": "{count, plural, zero {لا تعارضات} one {تعارض واحد} two {تعارضان} few {# تعارضات} many {# تعارضًا} other {# تعارض}}",
+  "calendar.lanes.conflicts":
+    "{count, plural, zero {لا تعارضات} one {تعارض واحد} two {تعارضان} few {# تعارضات} many {# تعارضًا} other {# تعارض}}",
   "calendar.lanes.days": " (+{count} ي)",
   "calendar.lanes.end": "النهاية",
   "calendar.lanes.free": "المتفرّغون: {count}",
@@ -377,7 +402,8 @@ export default {
   "calendar.lanes.locate": "إظهار الشخص التالي الذي لديه تعارض",
   "calendar.lanes.me": "أنا · ",
   "calendar.lanes.more": "المزيد من المشاركين",
-  "calendar.lanes.move": "اسحب لاختيار وقت. استخدم السهمين لأعلى ولأسفل للتحريك واضغط مع الاستمرار على Shift لتغيير وقت الانتهاء.",
+  "calendar.lanes.move":
+    "اسحب لاختيار وقت. استخدم السهمين لأعلى ولأسفل للتحريك واضغط مع الاستمرار على Shift لتغيير وقت الانتهاء.",
   "calendar.lanes.prior": "المشاركون السابقون",
   "calendar.lanes.reset": "استخدام {count} دقيقة",
   "calendar.lanes.retry": "إعادة التحقّق من التفرغ",
@@ -397,7 +423,8 @@ export default {
   "calendar.mail.category.hotel": "فندق",
   "calendar.mail.category.invite": "دعوة",
   "calendar.mail.category.reservation": "حجز",
-  "calendar.mail.description": "إضافة الرحلات الجوية والإقامات الفندقية والحجوزات والدعوات تلقائيًا من رسائل البريد الإلكتروني التي يمكنك قراءتها.",
+  "calendar.mail.description":
+    "إضافة الرحلات الجوية والإقامات الفندقية والحجوزات والدعوات تلقائيًا من رسائل البريد الإلكتروني التي يمكنك قراءتها.",
   "calendar.mail.enableToggle": "إضافة الأحداث تلقائيًا من البريد الإلكتروني",
   "calendar.mail.importedTotal": "عدد الأحداث المستوردة من البريد الإلكتروني حتى الآن: {count, number}",
   "calendar.mail.locked": "قفله مشرف مؤسستك.",
@@ -406,7 +433,8 @@ export default {
   "calendar.mail.provenance": "أُضيف من البريد الإلكتروني: {subject}",
   "calendar.mail.scanning": "جارٍ فحص البريد الإلكتروني…",
   "calendar.mail.scanNow": "فحص البريد الإلكتروني الآن",
-  "calendar.mail.scanSummary": "الرسائل المفحوصة: {scanned}. الأحداث المضافة: {created}. الأحداث الموجودة في تقويمك: {skipped}.",
+  "calendar.mail.scanSummary":
+    "الرسائل المفحوصة: {scanned}. الأحداث المضافة: {created}. الأحداث الموجودة في تقويمك: {skipped}.",
   "calendar.mail.syncedToast": "عدد الأحداث التي أُضيفت من البريد الإلكتروني: {count, number}",
   "calendar.mail.title": "أحداث من البريد الإلكتروني",
   "calendar.mainMenu": "القائمة الرئيسية",
@@ -479,9 +507,11 @@ export default {
   "calendar.project.reopened": "أعاد {name} فتحه",
   "calendar.project.send": "حفظ ودعوة ({count})",
   "calendar.project.unpin": "إعادة إلى مسار الأحداث",
-  "calendar.range.duration": "{hours, plural, one {ساعة} two {ساعتان} few {# ساعات} other {# ساعة}} و{minutes, plural, one {دقيقة} two {دقيقتان} few {# دقائق} other {# دقيقة}}",
+  "calendar.range.duration":
+    "{hours, plural, one {ساعة} two {ساعتان} few {# ساعات} other {# ساعة}} و{minutes, plural, one {دقيقة} two {دقيقتان} few {# دقائق} other {# دقيقة}}",
   "calendar.reminder.custom": "وقت مخصّص",
-  "calendar.reminder.lead": "{minutes, select, 0 {عند البدء} 60 {قبل ساعة} 1440 {قبل يوم} 10080 {قبل أسبوع} other {قبل {minutes, plural, one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {عند البدء} 60 {قبل ساعة} 1440 {قبل يوم} 10080 {قبل أسبوع} other {قبل {minutes, plural, one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}}}",
   "calendar.reminder.minutes": "عدد الدقائق قبل كل تكرار",
   "calendar.reminder.off": "بدون تذكير",
   "calendar.reminder.save": "حفظ تذكيري",
@@ -498,7 +528,8 @@ export default {
   "calendar.repeat.yearly": "سنويًا",
   "calendar.repeatInterval": "تكرار كل",
   "calendar.repeats": "التكرار",
-  "calendar.repeatUnit": "{count, plural, one {{unit, select, DAILY {يوم} WEEKLY {أسبوع} MONTHLY {شهر} YEARLY {سنة} HOURLY {ساعة} other {دقيقة}}} two {{unit, select, DAILY {يومين} WEEKLY {أسبوعين} MONTHLY {شهرين} YEARLY {سنتين} HOURLY {ساعتين} other {دقيقتين}}} few {{unit, select, DAILY {أيام} WEEKLY {أسابيع} MONTHLY {أشهر} YEARLY {سنوات} HOURLY {ساعات} other {دقائق}}} other {{unit, select, DAILY {يومًا} WEEKLY {أسبوعًا} MONTHLY {شهرًا} YEARLY {سنة} HOURLY {ساعة} other {دقيقة}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, one {{unit, select, DAILY {يوم} WEEKLY {أسبوع} MONTHLY {شهر} YEARLY {سنة} HOURLY {ساعة} other {دقيقة}}} two {{unit, select, DAILY {يومين} WEEKLY {أسبوعين} MONTHLY {شهرين} YEARLY {سنتين} HOURLY {ساعتين} other {دقيقتين}}} few {{unit, select, DAILY {أيام} WEEKLY {أسابيع} MONTHLY {أشهر} YEARLY {سنوات} HOURLY {ساعات} other {دقائق}}} other {{unit, select, DAILY {يومًا} WEEKLY {أسبوعًا} MONTHLY {شهرًا} YEARLY {سنة} HOURLY {ساعة} other {دقيقة}}}}",
   "calendar.resource.addPrompt": "إضافة قاعة أو معدات",
   "calendar.resource.busyTag": "مشغول",
   "calendar.resource.capacity": "عدد المقاعد: {count}",
@@ -550,7 +581,8 @@ export default {
   "calendar.schedule.customItem": "سؤال مخصّص",
   "calendar.schedule.customReminder": "تذكير مخصّص",
   "calendar.schedule.customReminderOption": "مخصّص…",
-  "calendar.schedule.days": "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+  "calendar.schedule.days":
+    "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
   "calendar.schedule.dayUnit": "أيام",
   "calendar.schedule.description": "الوصف",
   "calendar.schedule.descriptionHint": "أضف ملاحظة تشرح خدمتك. ستظهر في صفحة الحجز ورسائل التأكيد الإلكترونية.",
@@ -570,7 +602,8 @@ export default {
   "calendar.schedule.formHint": "الاسم الأول · اسم العائلة · عنوان البريد الإلكتروني · التحقّق",
   "calendar.schedule.from": "من",
   "calendar.schedule.hostName": "اسم المضيف الظاهر للجميع (اختياري)",
-  "calendar.schedule.hours": "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
+  "calendar.schedule.hours":
+    "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
   "calendar.schedule.hourUnit": "ساعات",
   "calendar.schedule.identity": "اسم صفحة الحجز",
   "calendar.schedule.invalid": "تأكّد من أن وقت نهاية كل فترة يلي وقت بدايتها وأن الفترات لا تتداخل.",
@@ -589,7 +622,8 @@ export default {
   "calendar.schedule.mail": "رسالة تأكيد بالبريد الإلكتروني",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "اختر طريقة الاجتماع.",
-  "calendar.schedule.minutes": "{count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+  "calendar.schedule.minutes":
+    "{count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
   "calendar.schedule.minuteUnit": "دقائق",
   "calendar.schedule.needsPeriod": "أضف فترة زمنية قبل النشر.",
   "calendar.schedule.new": "جدول المواعيد",
@@ -606,7 +640,8 @@ export default {
   "calendar.schedule.published": "منشور",
   "calendar.schedule.question": "السؤال",
   "calendar.schedule.range": "فترة الحجز",
-  "calendar.schedule.rangeHint": "قبل الموعد بما لا يزيد عن {days, plural, one {يوم} two {يومين} few {# أيام} other {# يومًا}} ولا يقل عن {notice}",
+  "calendar.schedule.rangeHint":
+    "قبل الموعد بما لا يزيد عن {days, plural, one {يوم} two {يومين} few {# أيام} other {# يومًا}} ولا يقل عن {notice}",
   "calendar.schedule.refresh": "إعادة تحميل صفحات الحجز",
   "calendar.schedule.reminderHint": "سيتلقّى من حجز الموعد رسالة تذكير بالبريد الإلكتروني قبل الموعد.",
   "calendar.schedule.reminderTime": "التذكير {count}",
@@ -746,16 +781,19 @@ export default {
   "calendar.tasks.off": "المهام غير متاحة على هذا الخادم أو في مؤسستك.",
   "calendar.tasks.openDetails": "التفاصيل والجدول الزمني",
   "calendar.tasks.openNamedSource": "فتح المصدر ({name})",
-  "calendar.tasks.openStepsQuestion": "{count, plural, one {لهذه المهمة مهمة فرعية واحدة مفتوحة. هل تريد إكمالها أيضًا؟} two {لهذه المهمة مهمتان فرعيتان مفتوحتان. هل تريد إكمالهما أيضًا؟} few {لهذه المهمة # مهام فرعية مفتوحة. هل تريد إكمالها أيضًا؟} other {لهذه المهمة # مهمة فرعية مفتوحة. هل تريد إكمالها أيضًا؟}}",
+  "calendar.tasks.openStepsQuestion":
+    "{count, plural, one {لهذه المهمة مهمة فرعية واحدة مفتوحة. هل تريد إكمالها أيضًا؟} two {لهذه المهمة مهمتان فرعيتان مفتوحتان. هل تريد إكمالهما أيضًا؟} few {لهذه المهمة # مهام فرعية مفتوحة. هل تريد إكمالها أيضًا؟} other {لهذه المهمة # مهمة فرعية مفتوحة. هل تريد إكمالها أيضًا؟}}",
   "calendar.tasks.overdueOn": "متأخرة، موعد الاستحقاق الأصلي: {when}",
-  "calendar.tasks.pendingCount": "{count, plural, one {مهمة واحدة بانتظار التأكيد} two {مهمتان بانتظار التأكيد} few {# مهام بانتظار التأكيد} other {# مهمة بانتظار التأكيد}}",
+  "calendar.tasks.pendingCount":
+    "{count, plural, one {مهمة واحدة بانتظار التأكيد} two {مهمتان بانتظار التأكيد} few {# مهام بانتظار التأكيد} other {# مهمة بانتظار التأكيد}}",
   "calendar.tasks.planned": "الجدول الزمني",
   "calendar.tasks.plannedAt": "مجدولة في {when}",
   "calendar.tasks.plannedDate": "تاريخ بدء المهمة",
   "calendar.tasks.plannedEnd": "وقت انتهاء المهمة",
   "calendar.tasks.plannedStart": "وقت بدء المهمة",
   "calendar.tasks.related": "الأشخاص",
-  "calendar.tasks.relatedCount": "{count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
+  "calendar.tasks.relatedCount":
+    "{count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
   "calendar.tasks.removedFromMine": "تمت الإزالة من مهامي",
   "calendar.tasks.removeFromMine": "إزالة من مهامي",
   "calendar.tasks.renameList": "إعادة تسمية القائمة",
@@ -841,13 +879,15 @@ export default {
   "calendar.todoDesk.change": "تغيير تاريخ «{title}» أو عنوانها",
   "calendar.todoDesk.doToday": "تنفيذها اليوم",
   "calendar.todoDesk.done": "اكتملت: {title}",
-  "calendar.todoDesk.dueToday": "{count, plural, zero {# اليوم} one {# اليوم} two {# اليوم} few {# اليوم} many {# اليوم} other {# اليوم}}",
+  "calendar.todoDesk.dueToday":
+    "{count, plural, zero {# اليوم} one {# اليوم} two {# اليوم} few {# اليوم} many {# اليوم} other {# اليوم}}",
   "calendar.todoDesk.finish": "إكمال «{title}»",
   "calendar.todoDesk.free": "لا شيء هنا",
   "calendar.todoDesk.lane.later": "لاحقًا",
   "calendar.todoDesk.lane.today": "اليوم",
   "calendar.todoDesk.lane.week": "الأيام السبعة القادمة",
-  "calendar.todoDesk.left": "{count, plural, =0 {لم يتبقَّ شيء} zero {لم يتبقَّ شيء} one {تبقّت مهمة واحدة} two {تبقّت مهمتان} few {تبقّت # مهام} many {تبقّت # مهمة} other {تبقّت # مهمة}}",
+  "calendar.todoDesk.left":
+    "{count, plural, =0 {لم يتبقَّ شيء} zero {لم يتبقَّ شيء} one {تبقّت مهمة واحدة} two {تبقّت مهمتان} few {تبقّت # مهام} many {تبقّت # مهمة} other {تبقّت # مهمة}}",
   "calendar.todoDesk.moved": "{title}: نُقلت إلى {when}",
   "calendar.todoDesk.nextMonday": "الاثنين القادم",
   "calendar.todoDesk.noDate": "بدون تاريخ",
@@ -866,10 +906,12 @@ export default {
   "calendar.todoDesk.sample.roster": "تحديث جدول المناوبة",
   "calendar.todoDesk.sample.scope": "تحديد نطاق الإصدار",
   "calendar.todoDesk.title": "العنوان",
-  "calendar.todoDesk.today": "{count, plural, zero {لا مهام تستحق اليوم} one {مهمة واحدة تستحق اليوم} two {مهمتان تستحقان اليوم} few {# مهام تستحق اليوم} many {# مهمة تستحق اليوم} other {# مهمة تستحق اليوم}}",
+  "calendar.todoDesk.today":
+    "{count, plural, zero {لا مهام تستحق اليوم} one {مهمة واحدة تستحق اليوم} two {مهمتان تستحقان اليوم} few {# مهام تستحق اليوم} many {# مهمة تستحق اليوم} other {# مهمة تستحق اليوم}}",
   "calendar.todoDesk.tomorrow": "تنفيذها غدًا",
   "calendar.todoDesk.undated": "{title}: لم يعُد لها تاريخ",
-  "calendar.todoDesk.unit": "{count, plural, zero {مهمة متبقية} one {مهمة متبقية} two {مهمتان متبقيتان} few {مهام متبقية} many {مهمة متبقية} other {مهمة متبقية}}",
+  "calendar.todoDesk.unit":
+    "{count, plural, zero {مهمة متبقية} one {مهمة متبقية} two {مهمتان متبقيتان} few {مهام متبقية} many {مهمة متبقية} other {مهمة متبقية}}",
   "calendar.todoDesk.was": "كان موعدها {when}",
   "calendar.todoDesk.word": "للتنفيذ",
   "calendar.undo": "تراجع",
@@ -909,5 +951,5 @@ export default {
   "calendar.workloc.thisDay": "هذا اليوم فقط",
   "calendar.workloc.title": "مكان العمل",
   "calendar.workloc.weekdays": "أيام التكرار",
-  "calendar.workloc.weeklyRepeat": "الجدول الأسبوعي"
+  "calendar.workloc.weeklyRepeat": "الجدول الأسبوعي",
 };

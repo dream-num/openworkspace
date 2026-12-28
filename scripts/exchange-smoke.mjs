@@ -8,15 +8,22 @@ const SHEET = 2; // UniverType.UNIVER_SHEET
 async function upload(name, type, content, source) {
   const form = new FormData();
   form.append("file", new Blob([content], { type }), name);
-  const response = await fetch(`${base}/stream/file/upload?size=${content.length}&source=${source}`, { method: "POST", body: form });
+  const response = await fetch(`${base}/stream/file/upload?size=${content.length}&source=${source}`, {
+    method: "POST",
+    body: form,
+  });
   const body = await response.json();
   if (!body.FileId) throw new Error(`upload failed: ${JSON.stringify(body)}`);
   return body.FileId;
 }
 async function task(path, request) {
-  const created = await (await fetch(`${base}${path}`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request),
-  })).json();
+  const created = await (
+    await fetch(`${base}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    })
+  ).json();
   if (!created.taskID) throw new Error(`task not created: ${JSON.stringify(created)}`);
   for (let attempt = 0; attempt < 120; attempt++) {
     const state = await (await fetch(`${base}/exchange/task/${created.taskID}`)).json();
@@ -34,7 +41,10 @@ async function download(fileID) {
 }
 
 const csv = "Item,Quantity\nPens,82\nCards,42\n";
-const imported = await task(`/exchange/${SHEET}/import`, { fileID: await upload("stock.csv", "text/csv", csv, 1), outputType: 2 });
+const imported = await task(`/exchange/${SHEET}/import`, {
+  fileID: await upload("stock.csv", "text/csv", csv, 1),
+  outputType: 2,
+});
 const json = await download(imported.import.jsonID);
 console.log("import csv -> snapshot JSON:", json.length, "bytes");
 
@@ -45,12 +55,16 @@ const xlsx = await download(exported.export.fileID);
 console.log("export -> xlsx:", xlsx.length, "bytes, zip header:", xlsx.subarray(0, 2).toString() === "PK");
 
 const again = await task(`/exchange/${SHEET}/import`, {
-  fileID: await upload("stock.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsx, 1), outputType: 2,
+  fileID: await upload("stock.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsx, 1),
+  outputType: 2,
 });
 // Cell data travels as base64 blocks inside the snapshot JSON; decode them before looking for the text.
 const snapshot = JSON.parse((await download(again.import.jsonID)).toString("utf8"));
 const decoded = JSON.stringify(snapshot, (_key, value) =>
-  typeof value === "string" && value.length > 16 && /^[A-Za-z0-9+/=]+$/.test(value) ? Buffer.from(value, "base64").toString("latin1") : value);
+  typeof value === "string" && value.length > 16 && /^[A-Za-z0-9+/=]+$/.test(value)
+    ? Buffer.from(value, "base64").toString("latin1")
+    : value,
+);
 if (process.env.DEBUG) console.log(JSON.stringify(snapshot).slice(0, 600));
 if (!decoded.includes("Pens") || !decoded.includes("Cards")) throw new Error("the re-imported workbook lost its cells");
 console.log("re-import xlsx -> snapshot JSON keeps the cells: ok");

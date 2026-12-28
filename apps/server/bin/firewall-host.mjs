@@ -1,9 +1,9 @@
-import { fileURLToPath } from "node:url";
 import { win32 } from "node:path";
-import { firewalldLeases } from "./lan-firewall.mjs";
-import { activeUfw, ufwLeases } from "./firewall-ufw.mjs";
-import { pfLeases } from "./firewall-pf.mjs";
+import { fileURLToPath } from "node:url";
 import { nativeCommand, nativeLeases } from "./firewall-leases.mjs";
+import { pfLeases } from "./firewall-pf.mjs";
+import { activeUfw, ufwLeases } from "./firewall-ufw.mjs";
+import { firewalldLeases } from "./lan-firewall.mjs";
 
 function windowsLeases(run, systemRoot) {
   const script = fileURLToPath(new URL("./firewall-windows.ps1", import.meta.url));
@@ -19,21 +19,28 @@ function windowsLeases(run, systemRoot) {
       throw new Error(`Windows firewall lease ${op} failed (${reason}).`);
     }
   }
-  return nativeLeases({ add: (id, endpoints, expires) => call("add", id, endpoints, expires), remove: id => call("remove", id) });
+  return nativeLeases({
+    add: (id, endpoints, expires) => call("add", id, endpoints, expires),
+    remove: (id) => call("remove", id),
+  });
 }
 
-export async function selectFirewall(preferred = "auto", { platform = process.platform, run = nativeCommand, pfHook, systemRoot = process.env.SystemRoot } = {}) {
-  if (pfHook !== undefined && (platform !== "darwin" || !["open-workspace", "system"].includes(pfHook))) throw new Error("--pf-hook applies only to macOS PF (open-workspace or system).");
+export async function selectFirewall(
+  preferred = "auto",
+  { platform = process.platform, run = nativeCommand, pfHook, systemRoot = process.env.SystemRoot } = {},
+) {
+  if (pfHook !== undefined && (platform !== "darwin" || !["open-workspace", "system"].includes(pfHook)))
+    throw new Error("--pf-hook applies only to macOS PF (open-workspace or system).");
   if (platform === "win32" && ["auto", "windows"].includes(preferred)) return windowsLeases(run, systemRoot);
   if (platform === "darwin" && ["auto", "pf"].includes(preferred)) return pfLeases({ run, hook: pfHook });
   if (platform === "linux" && ["auto", "firewalld", "ufw"].includes(preferred)) {
     if (preferred === "ufw") return ufwLeases({ run });
-    if (preferred === "firewalld") return firewalldLeases({ run: args => run("/usr/bin/firewall-cmd", args) });
+    if (preferred === "firewalld") return firewalldLeases({ run: (args) => run("/usr/bin/firewall-cmd", args) });
     const firewall = await run("/usr/bin/firewall-cmd", ["--state"]);
     const active = firewall.status === 0 && firewall.stdout === "running";
     const ufw = await activeUfw(run);
     if (active && ufw) throw new Error("Both Linux firewalls are active. Select --backend firewalld or --backend ufw.");
-    if (active) return firewalldLeases({ run: args => run("/usr/bin/firewall-cmd", args) });
+    if (active) return firewalldLeases({ run: (args) => run("/usr/bin/firewall-cmd", args) });
     if (ufw) return ufwLeases({ run });
     throw new Error("Start the host's configured firewalld or UFW before watching private listeners.");
   }

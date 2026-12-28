@@ -104,7 +104,14 @@ function formatterFor(timeZone: TimeZoneId): Intl.DateTimeFormat {
   let formatter = formatters.get(timeZone);
   if (!formatter) {
     formatter = new Intl.DateTimeFormat("en-US", {
-      timeZone, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
     });
     formatters.set(timeZone, formatter);
   }
@@ -114,7 +121,12 @@ function formatterFor(timeZone: TimeZoneId): Intl.DateTimeFormat {
 /** Resolves an instant to local YYYY-MM-DD, ISO weekday (1-7), and HH:MM in an IANA time zone. */
 export function defaultWallClock(epochMs: number, timeZone: TimeZoneId): LocalWallClock {
   const parts = formatterFor(timeZone).formatToParts(new Date(epochMs));
-  let year = "1970", month = "01", day = "01", weekday = 1, hour = "00", minute = "00";
+  let year = "1970",
+    month = "01",
+    day = "01",
+    weekday = 1,
+    hour = "00",
+    minute = "00";
   for (const part of parts) {
     if (part.type === "year") year = part.value;
     else if (part.type === "month") month = part.value;
@@ -133,7 +145,12 @@ function hhmm(value: string): string {
   return value.slice(0, 5);
 }
 
-function insideWorkingHours(clock: WallClockResolver, startMs: number, endMs: number, person: PersonAvailability): boolean {
+function insideWorkingHours(
+  clock: WallClockResolver,
+  startMs: number,
+  endMs: number,
+  person: PersonAvailability,
+): boolean {
   const days = person.workingDays ?? DEFAULT_WORKING_DAYS;
   const windows = person.hours ?? DEFAULT_WORKING_HOURS;
   if (!days.length || !windows.length) return false;
@@ -152,7 +169,8 @@ function insideWorkingHours(clock: WallClockResolver, startMs: number, endMs: nu
   if (!matching) return false;
   for (const point of checkPoints) {
     const sample = clock(point, person.timeZone);
-    if (!days.includes(sample.weekday) || sample.time < hhmm(matching.start) || sample.time >= hhmm(matching.end)) return false;
+    if (!days.includes(sample.weekday) || sample.time < hhmm(matching.start) || sample.time >= hhmm(matching.end))
+      return false;
   }
   return true;
 }
@@ -234,12 +252,21 @@ export function findCommonSlots(options: FindSlotsOptions): SpaceMeetingSlot[] {
 export function asksToArrangeMeeting(text: string): boolean {
   const cleaned = text.trim();
   if (!cleaned) return false;
-  return /\b(find\s+(us\s+)?\d+\s*(min(ute)?s?|hr|hours?)|find\s+(us\s+)?(a\s+)?time\b|(arrange|schedule|book)\s+(us\s+)?(a\s+)?(\d+\s*(min(ute)?s?|hr|hours?)\s+)?(meeting|call|sync|time))\b/iu.test(cleaned)
-    || /(安排|约|订)(一个|个|一下)?(会|会议|通话|时间)|找(一个|个|一下)?.{0,10}(分钟|小时|半小时).{0,10}(时间|开会|会议)/u.test(cleaned);
+  return (
+    /\b(find\s+(us\s+)?\d+\s*(min(ute)?s?|hr|hours?)|find\s+(us\s+)?(a\s+)?time\b|(arrange|schedule|book)\s+(us\s+)?(a\s+)?(\d+\s*(min(ute)?s?|hr|hours?)\s+)?(meeting|call|sync|time))\b/iu.test(
+      cleaned,
+    ) ||
+    /(安排|约|订)(一个|个|一下)?(会|会议|通话|时间)|找(一个|个|一下)?.{0,10}(分钟|小时|半小时).{0,10}(时间|开会|会议)/u.test(
+      cleaned,
+    )
+  );
 }
 
 /** Extracts duration and time window from a member's meeting request message. */
-export function parseMeetingRequest(text: string, nowMs: number): { durationMinutes: number; from: number; to: number; title?: string } {
+export function parseMeetingRequest(
+  text: string,
+  nowMs: number,
+): { durationMinutes: number; from: number; to: number; title?: string } {
   let durationMinutes = DEFAULT_MEETING_DURATION_MINUTES;
   const minMatch = text.match(/(\d{1,3})\s*(?:min(?:ute)?s?|m\b|分钟)/iu);
   const hourMatch = text.match(/(\d{1,2})\s*(?:hours?|hrs?|小时)/iu);
@@ -259,7 +286,8 @@ export function parseMeetingRequest(text: string, nowMs: number): { durationMinu
     to = nowMs + 2 * DAY;
   }
 
-  const aboutMatch = text.match(/\b(?:about|for|on|regarding)\s+([^.!?\n]{3,80})/iu) ?? text.match(/(?:讨论|关于)([^。！？\n]{2,60})/u);
+  const aboutMatch =
+    text.match(/\b(?:about|for|on|regarding)\s+([^.!?\n]{3,80})/iu) ?? text.match(/(?:讨论|关于)([^。！？\n]{2,60})/u);
   const title = aboutMatch?.[1]?.trim().replace(/\s+/g, " ");
   return { durationMinutes, from, to, ...(title ? { title } : {}) };
 }

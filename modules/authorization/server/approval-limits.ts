@@ -25,12 +25,19 @@ export function approvalLimits(deps: {
 
   async function canManage(context: ExecutionContext) {
     const grant = grantedAdminPrivilege(context);
-    if (isUnrestrictedOrgAdmin(context) || (grant?.mode === "organization" && grant.privilegeId === adminPrivilegeIds.organizationRolesManage)) return true;
-    return (await deps.adminPrivileges()?.scopeForPrivileges(context, [adminPrivilegeIds.organizationRolesManage]))?.mode === "organization";
+    if (
+      isUnrestrictedOrgAdmin(context) ||
+      (grant?.mode === "organization" && grant.privilegeId === adminPrivilegeIds.organizationRolesManage)
+    )
+      return true;
+    return (
+      (await deps.adminPrivileges()?.scopeForPrivileges(context, [adminPrivilegeIds.organizationRolesManage]))?.mode ===
+      "organization"
+    );
   }
 
   async function validate(context: ExecutionContext, changes: ApprovalLimitChange[]) {
-    if (!await canManage(context)) throw await privilegeRefusal(context, [adminPrivilegeIds.organizationRolesManage]);
+    if (!(await canManage(context))) throw await privilegeRefusal(context, [adminPrivilegeIds.organizationRolesManage]);
     const seen = new Set<string>();
     for (const input of changes) {
       const { roleId, expectedRoleVersion } = input;
@@ -38,7 +45,8 @@ export function approvalLimits(deps: {
       seen.add(roleId);
       const role = await deps.roles()?.getRole(context.workspace, roleId);
       if (!role) throw new WorkspaceError("not_found", "Organization role not found.");
-      if (role.version !== expectedRoleVersion) throw new WorkspaceError("conflict", "The role changed. Reload its general limit.");
+      if (role.version !== expectedRoleVersion)
+        throw new WorkspaceError("conflict", "The role changed. Reload its general limit.");
     }
   }
 
@@ -59,16 +67,34 @@ export function approvalLimits(deps: {
     const version = (before?.version ?? 0) + 1;
     // Keep the revision on removal so a stale editor cannot overwrite a re-created exception.
     await store.putRule({
-      id, workspaceId: context.workspace, decisionTypeId, version,
-      priority: 100, departmentId: null, includeDescendants: false,
-      condition: { field: "templateId", operator: "eq", value: templateId,
-        ...(limit && { maxAmount: limit.amount, currency: limit.currency }) },
+      id,
+      workspaceId: context.workspace,
+      decisionTypeId,
+      version,
+      priority: 100,
+      departmentId: null,
+      includeDescendants: false,
+      condition: {
+        field: "templateId",
+        operator: "eq",
+        value: templateId,
+        ...(limit && { maxAmount: limit.amount, currency: limit.currency }),
+      },
       deciders: limit ? [{ kind: "organization_role", id: roleId }] : [],
-      consulted: [], informed: [], agentDecision: "not_allowed",
-      createdBy: before?.createdBy ?? context.actor.id, createdAt: before?.createdAt ?? at,
-      updatedBy: context.actor.id, updatedAt: at,
+      consulted: [],
+      informed: [],
+      agentDecision: "not_allowed",
+      createdBy: before?.createdBy ?? context.actor.id,
+      createdAt: before?.createdAt ?? at,
+      updatedBy: context.actor.id,
+      updatedAt: at,
     });
-    await deps.events?.publish(context, approvalsEvents.limitChanged.type, { templateId, roleId, version, removed: !limit }, { subject: templateId });
+    await deps.events?.publish(
+      context,
+      approvalsEvents.limitChanged.type,
+      { templateId, roleId, version, removed: !limit },
+      { subject: templateId },
+    );
     return { version };
   }
 
@@ -92,12 +118,30 @@ export function approvalLimits(deps: {
         if (rule.decisionTypeId !== decisionTypeId || !rule.deciders.length) continue;
         const { field, operator, value: templateId, maxAmount, currency } = rule.condition;
         const [subject] = rule.deciders;
-        if (field !== "templateId" || operator !== "eq" || typeof templateId !== "string"
-          || rule.deciders.length !== 1 || subject.kind !== "organization_role" || rule.id !== ruleId(templateId, subject.id)
-          || typeof maxAmount !== "number" || !Number.isFinite(maxAmount) || maxAmount < 0 || !currency || !CURRENCY_CODE_PATTERN.test(currency)) {
-          throw new WorkspaceError("precondition_failed", "Invalid approval decision right. Review the template limit before submitting.");
+        if (
+          field !== "templateId" ||
+          operator !== "eq" ||
+          typeof templateId !== "string" ||
+          rule.deciders.length !== 1 ||
+          subject.kind !== "organization_role" ||
+          rule.id !== ruleId(templateId, subject.id) ||
+          typeof maxAmount !== "number" ||
+          !Number.isFinite(maxAmount) ||
+          maxAmount < 0 ||
+          !currency ||
+          !CURRENCY_CODE_PATTERN.test(currency)
+        ) {
+          throw new WorkspaceError(
+            "precondition_failed",
+            "Invalid approval decision right. Review the template limit before submitting.",
+          );
         }
-        const entry = { templateId, roleId: subject.id, approvalLimit: { amount: maxAmount, currency }, version: rule.version };
+        const entry = {
+          templateId,
+          roleId: subject.id,
+          approvalLimit: { amount: maxAmount, currency },
+          version: rule.version,
+        };
         overrides.push(entry);
         const roles = byTemplate.get(templateId) ?? new Map<string, TemplateApprovalLimit>();
         roles.set(entry.roleId, entry);
@@ -115,7 +159,8 @@ export function approvalLimits(deps: {
           for (const role of roles) {
             const override = exact.get(role.id);
             if (override) limits.push(override);
-            else if (role.approvalLimit) limits.push({ roleId: role.id, approvalLimit: role.approvalLimit, version: role.version });
+            else if (role.approvalLimit)
+              limits.push({ roleId: role.id, approvalLimit: role.approvalLimit, version: role.version });
           }
           return limits;
         },
@@ -124,7 +169,7 @@ export function approvalLimits(deps: {
 
     async change(context, input) {
       await validate(context, [input]);
-      return repository.atomically(store => write(store, context, input));
+      return repository.atomically((store) => write(store, context, input));
     },
   };
 }

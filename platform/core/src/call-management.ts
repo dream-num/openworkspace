@@ -129,13 +129,28 @@ const integer = { type: "integer", minimum: 0 } as const;
 export const meetingAutoCaptureSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  description: "Per-meeting automatic capture settings for recording, transcripts, notes and shared-screen recording quality.",
+  description:
+    "Per-meeting automatic capture settings for recording, transcripts, notes and shared-screen recording quality.",
   properties: {
-    recording: { type: "boolean", description: "Automatically start recording when a host joins with media (requires organization recording.allowed)." },
-    transcript: { type: "boolean", description: "Automatically transcribe the finished recording and file the transcript in Drive." },
+    recording: {
+      type: "boolean",
+      description:
+        "Automatically start recording when a host joins with media (requires organization recording.allowed).",
+    },
+    transcript: {
+      type: "boolean",
+      description: "Automatically transcribe the finished recording and file the transcript in Drive.",
+    },
     notes: { type: "boolean", description: "Generate cited meeting notes from a transcript." },
-    notesAudio: { type: "boolean", description: "With notes, capture audio and transcribe when a host joins. With recording, use the same video replay." },
-    quality: { enum: [...recordingQualities], description: "Recording quality: standard (720p), high (1080p), or screen_hd (high-detail shared screen)." },
+    notesAudio: {
+      type: "boolean",
+      description:
+        "With notes, capture audio and transcribe when a host joins. With recording, use the same video replay.",
+    },
+    quality: {
+      enum: [...recordingQualities],
+      description: "Recording quality: standard (720p), high (1080p), or screen_hd (high-detail shared screen).",
+    },
   },
 };
 
@@ -156,13 +171,29 @@ export const meetExternalInviteSchema: JsonSchema = {
 export const meetUserPreferencesSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["noiseSuppression", "studioSound", "appearanceTouchUp", "lightingAdjustment", "recordingQuality", "updatedAt"],
+  required: [
+    "noiseSuppression",
+    "studioSound",
+    "appearanceTouchUp",
+    "lightingAdjustment",
+    "recordingQuality",
+    "updatedAt",
+  ],
   properties: {
     noiseSuppression: { type: "boolean", description: "Enable WebRTC microphone noise suppression." },
-    studioSound: { type: "boolean", description: "Enable studio voice enhancement (EQ, dynamics and noise filtering)." },
-    appearanceTouchUp: { enum: [...appearanceTouchUpLevels], description: "Soft-focus camera appearance enhancement: off, subtle, or smooth." },
+    studioSound: {
+      type: "boolean",
+      description: "Enable studio voice enhancement (EQ, dynamics and noise filtering).",
+    },
+    appearanceTouchUp: {
+      enum: [...appearanceTouchUpLevels],
+      description: "Soft-focus camera appearance enhancement: off, subtle, or smooth.",
+    },
     lightingAdjustment: { type: "boolean", description: "Enable low-light video brightness and contrast enhancement." },
-    recordingQuality: { enum: [...recordingQualities], description: "Default shared-screen and video recording quality: standard, high, or screen_hd." },
+    recordingQuality: {
+      enum: [...recordingQualities],
+      description: "Default shared-screen and video recording quality: standard, high, or screen_hd.",
+    },
     updatedAt: integer,
   },
 };
@@ -175,7 +206,14 @@ export const meetMediaOverviewSchema: JsonSchema = {
     call: {
       type: "object",
       required: ["id", "state", "mode"],
-      properties: { id, state: id, mode: id, startedAt: integer, endedAt: integer, maxDurationMinutes: { type: "integer", minimum: 1 } },
+      properties: {
+        id,
+        state: id,
+        mode: id,
+        startedAt: integer,
+        endedAt: integer,
+        maxDurationMinutes: { type: "integer", minimum: 1 },
+      },
     },
     meeting: {
       type: "object",
@@ -197,8 +235,14 @@ export const meetMediaOverviewSchema: JsonSchema = {
         type: "object",
         required: ["id", "state", "mode", "canExport"],
         properties: {
-          id, state: id, mode: id, quality: { enum: [...recordingQualities] },
-          startedAt: integer, durationMs: integer, driveFile: id, canExport: { type: "boolean" },
+          id,
+          state: id,
+          mode: id,
+          quality: { enum: [...recordingQualities] },
+          startedAt: integer,
+          durationMs: integer,
+          driveFile: id,
+          canExport: { type: "boolean" },
         },
       },
     },
@@ -208,7 +252,11 @@ export const meetMediaOverviewSchema: JsonSchema = {
         type: "object",
         required: ["id", "source", "state", "revision", "language", "canExport"],
         properties: {
-          id, source: id, state: id, revision: { type: "integer", minimum: 1 }, language: id,
+          id,
+          source: id,
+          state: id,
+          revision: { type: "integer", minimum: 1 },
+          language: id,
           driveFile: { type: "object", required: ["file", "name"], properties: { file: id, name: text } },
           canExport: { type: "boolean" },
         },
@@ -257,7 +305,8 @@ export const callManagementEvents: EventDefinition[] = [
     type: "meet.external.invited",
     version: 1,
     resource: "meet.meeting",
-    description: "A host or co-host invited an external guest email to a meeting under the organization's guest and trusted-domain policies.",
+    description:
+      "A host or co-host invited an external guest email to a meeting under the organization's guest and trusted-domain policies.",
     data: {
       type: "object",
       required: ["meeting", "invite", "email"],
@@ -279,7 +328,8 @@ export const callManagementEvents: EventDefinition[] = [
     type: "meet.assistant.responded",
     version: 1,
     resource: "rtc.call",
-    description: "The in-call AI assistant answered a question or generated a meeting summary, action list, open questions or catch-up.",
+    description:
+      "The in-call AI assistant answered a question or generated a meeting summary, action list, open questions or catch-up.",
     data: {
       type: "object",
       required: ["call", "reply", "mode", "visibility"],

@@ -37,7 +37,7 @@ const CRC32_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
     let c = n;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
     table[n] = c >>> 0;
   }
   return table;
@@ -66,7 +66,11 @@ function validPng(tag: string): Buffer {
   ihdr[8] = 8;
   ihdr[9] = 2;
   // Embed unique pixel payload in IDAT so distinct images have distinct SHA-256 keys.
-  const idat = Buffer.concat([Buffer.from([0x78, 0x9c, 0x63, 0x00]), Buffer.from(tag, "latin1"), Buffer.from([0x00, 0x01])]);
+  const idat = Buffer.concat([
+    Buffer.from([0x78, 0x9c, 0x63, 0x00]),
+    Buffer.from(tag, "latin1"),
+    Buffer.from([0x00, 0x01]),
+  ]);
   return Buffer.concat([
     sig,
     pngChunk("IHDR", ihdr),
@@ -94,11 +98,7 @@ function lk4Fixture(options: { transport: LinkPreviewTransport; now: () => numbe
   };
 }
 
-async function runSuite(
-  t: TestContext,
-  engine: "sqlite" | "postgres",
-  databaseUrl?: string,
-) {
+async function runSuite(t: TestContext, engine: "sqlite" | "postgres", databaseUrl?: string) {
   let clock = Date.now();
   const fetchCounts = new Map<string, number>();
   const heroOne = validPng("hero-one");
@@ -140,17 +140,27 @@ async function runSuite(
       return {
         status: 200,
         headers: { "content-type": "text/html" },
-        body: Buffer.from(`<html><head><title>Vector Page</title><meta property="og:image" content="https://cdn.public-example.org/icon.svg"></head></html>`),
+        body: Buffer.from(
+          `<html><head><title>Vector Page</title><meta property="og:image" content="https://cdn.public-example.org/icon.svg"></head></html>`,
+        ),
       };
     }
     if (url === "https://cdn.public-example.org/icon.svg") {
-      return { status: 200, headers: { "content-type": "image/svg+xml" }, body: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') };
+      return {
+        status: 200,
+        headers: { "content-type": "image/svg+xml" },
+        body: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'),
+      };
     }
     if (url === "https://docs.public-example.org/redir-loopback") {
       return { status: 302, headers: { location: "https://127.0.0.1/secret" }, body: Buffer.alloc(0) };
     }
     if (url === "https://docs.public-example.org/private-401") {
-      return { status: 401, headers: { "content-type": "text/html" }, body: Buffer.from("<html><head><title>Login</title></head></html>") };
+      return {
+        status: 401,
+        headers: { "content-type": "text/html" },
+        body: Buffer.from("<html><head><title>Login</title></head></html>"),
+      };
     }
     if (url === "https://docs.public-example.org/slow-timeout") {
       throw new Error("Request timed out.");
@@ -167,12 +177,9 @@ async function runSuite(
       : {}),
   };
 
-  const srv = await accountsServer(
-    t,
-    env,
-    [...installed, lk4Fixture({ transport, now: () => clock })],
-    { clock: () => clock },
-  );
+  const srv = await accountsServer(t, env, [...installed, lk4Fixture({ transport, now: () => clock })], {
+    clock: () => clock,
+  });
 
   const admin = await srv.person("admin", "owner", "default");
   const ada = await srv.person("ada", "member", "default");
@@ -189,30 +196,42 @@ async function runSuite(
   };
 
   // Create an internal space with ada & bob, and a guest space with ada & guest.
-  const spaceRes = await srv.capability("chat.conversation.create", {
-    kind: "space",
-    name: "Engineering",
-    people: ["bob"],
-  }, ada);
+  const spaceRes = await srv.capability(
+    "chat.conversation.create",
+    {
+      kind: "space",
+      name: "Engineering",
+      people: ["bob"],
+    },
+    ada,
+  );
   assert.equal(spaceRes.status, 200);
   const spaceId = spaceRes.body.id as string;
 
-  const guestSpaceRes = await srv.capability("chat.conversation.create", {
-    kind: "space",
-    name: "Partners",
-    allowsGuests: true,
-    people: ["guest"],
-  }, ada);
+  const guestSpaceRes = await srv.capability(
+    "chat.conversation.create",
+    {
+      kind: "space",
+      name: "Partners",
+      allowsGuests: true,
+      people: ["guest"],
+    },
+    ada,
+  );
   assert.equal(guestSpaceRes.status, 200);
   const guestSpaceId = guestSpaceRes.body.id as string;
 
   // ---------------------------------------------------------------------------------------------------------------
   // Scenario 24: Valid article preview over HTTP & MCP, local sanitized blob image, message send & search by title.
 
-  const previewRes = await srv.capability("chat.link.preview", {
-    url: "https://docs.public-example.org/release-notes",
-    conversation: spaceId,
-  }, ada);
+  const previewRes = await srv.capability(
+    "chat.link.preview",
+    {
+      url: "https://docs.public-example.org/release-notes",
+      conversation: spaceId,
+    },
+    ada,
+  );
   assert.equal(previewRes.status, 200);
   const preview = previewRes.body.preview as OutsideLinkPreview;
   assert.ok(preview);
@@ -259,7 +278,11 @@ async function runSuite(
   });
   assert.equal(mcpPreview.isError, false);
   assert.deepEqual(mcpPreview.payload.preview, preview);
-  assert.equal(fetchCounts.get("https://docs.public-example.org/release-notes"), hitsBeforeMcp, "per-org cache avoids refetch");
+  assert.equal(
+    fetchCounts.get("https://docs.public-example.org/release-notes"),
+    hitsBeforeMcp,
+    "per-org cache avoids refetch",
+  );
 
   const url = "https://docs.public-example.org/release-notes";
   const article = await srv.capability("chat.link.read", { url }, ada);
@@ -270,11 +293,15 @@ async function runSuite(
   assert.equal((await srv.capability("chat.link.read", { url }, guest)).status, 403);
 
   // Send message M1 with the accepted preview; reader Bob sees stored preview cleanly.
-  const m1Res = await srv.capability("chat.message.send", {
-    conversation: spaceId,
-    text: "Check out https://docs.public-example.org/release-notes",
-    linkPreview: preview,
-  }, ada);
+  const m1Res = await srv.capability(
+    "chat.message.send",
+    {
+      conversation: spaceId,
+      text: "Check out https://docs.public-example.org/release-notes",
+      linkPreview: preview,
+    },
+    ada,
+  );
   assert.equal(m1Res.status, 200);
   assert.deepEqual(m1Res.body.linkPreview, preview);
   const m1Id = m1Res.body.id as string;
@@ -284,10 +311,14 @@ async function runSuite(
   assert.deepEqual(bobRead.body.linkPreview, preview);
 
   // Search finds M1 by its outside preview title ("Aurora Borealis"), even though the message text doesn't say it!
-  const searchHit = await srv.capability("chat.message.search", {
-    query: "Aurora Borealis",
-    conversation: spaceId,
-  }, bob);
+  const searchHit = await srv.capability(
+    "chat.message.search",
+    {
+      query: "Aurora Borealis",
+      conversation: spaceId,
+    },
+    bob,
+  );
   assert.equal(searchHit.status, 200);
   assert.equal(searchHit.body.results.length, 1);
   assert.equal(searchHit.body.results[0].id, m1Id);
@@ -311,49 +342,69 @@ async function runSuite(
   }
 
   // SVG image is rejected while HTML title still previews without an imageKey.
-  const svgRes = await srv.capability("chat.link.preview", {
-    url: "https://docs.public-example.org/svg-only",
-    conversation: spaceId,
-  }, ada);
+  const svgRes = await srv.capability(
+    "chat.link.preview",
+    {
+      url: "https://docs.public-example.org/svg-only",
+      conversation: spaceId,
+    },
+    ada,
+  );
   assert.equal(svgRes.status, 200);
   assert.equal(svgRes.body.preview?.title, "Vector Page");
   assert.equal(svgRes.body.preview?.imageKey, undefined);
 
   // Removed-before-send (`linkPreview: null`): message stores no preview.
-  const mRemovedBeforeSend = await srv.capability("chat.message.send", {
-    conversation: spaceId,
-    text: "Plain link https://docs.public-example.org/release-notes",
-    linkPreview: null,
-  }, ada);
+  const mRemovedBeforeSend = await srv.capability(
+    "chat.message.send",
+    {
+      conversation: spaceId,
+      text: "Plain link https://docs.public-example.org/release-notes",
+      linkPreview: null,
+    },
+    ada,
+  );
   assert.equal(mRemovedBeforeSend.status, 200);
   assert.equal(mRemovedBeforeSend.body.linkPreview, undefined);
 
   // Editing M1 without changing the link keeps the stored preview WITHOUT refetching!
   const hitsBeforeKeepEdit = fetchCounts.get("https://docs.public-example.org/release-notes") ?? 0;
-  const editKeep = await srv.capability("chat.message.edit", {
-    conversation: spaceId,
-    message: m1Id,
-    text: "Updated note: https://docs.public-example.org/release-notes",
-  }, ada);
+  const editKeep = await srv.capability(
+    "chat.message.edit",
+    {
+      conversation: spaceId,
+      message: m1Id,
+      text: "Updated note: https://docs.public-example.org/release-notes",
+    },
+    ada,
+  );
   assert.equal(editKeep.status, 200);
   assert.deepEqual(editKeep.body.linkPreview, preview);
   assert.equal(fetchCounts.get("https://docs.public-example.org/release-notes"), hitsBeforeKeepEdit);
 
   // Send M2 sharing the same preview imageKey so we can test reference counting on edit/recall.
-  const m2Res = await srv.capability("chat.message.send", {
-    conversation: spaceId,
-    text: "Second share https://docs.public-example.org/release-notes",
-    linkPreview: preview,
-  }, ada);
+  const m2Res = await srv.capability(
+    "chat.message.send",
+    {
+      conversation: spaceId,
+      text: "Second share https://docs.public-example.org/release-notes",
+      linkPreview: preview,
+    },
+    ada,
+  );
   assert.equal(m2Res.status, 200);
   const m2Id = m2Res.body.id as string;
 
   // Editing M1 to a DIFFERENT URL refetches the new preview; hero-1 stays alive because M2 still references it!
-  const editChanged = await srv.capability("chat.message.edit", {
-    conversation: spaceId,
-    message: m1Id,
-    text: "Now see https://docs.public-example.org/second-guide",
-  }, ada);
+  const editChanged = await srv.capability(
+    "chat.message.edit",
+    {
+      conversation: spaceId,
+      message: m1Id,
+      text: "Now see https://docs.public-example.org/second-guide",
+    },
+    ada,
+  );
   assert.equal(editChanged.status, 200);
   const secondPreview = editChanged.body.linkPreview as OutsideLinkPreview;
   assert.ok(secondPreview);
@@ -381,13 +432,21 @@ async function runSuite(
     url: chatLinkPreviewImageUrl(preview.imageKey),
     headers: { host: new URL(srv.config.url!).host, ...bob },
   });
-  assert.equal(hero1AfterRecall.statusCode, 404, "recalling the last referencing message deletes the stored preview image");
+  assert.equal(
+    hero1AfterRecall.statusCode,
+    404,
+    "recalling the last referencing message deletes the stored preview image",
+  );
 
   // Recalled M2 no longer appears in search for "Aurora Borealis".
-  const searchAfterRecall = await srv.capability("chat.message.search", {
-    query: "Aurora Borealis",
-    conversation: spaceId,
-  }, bob);
+  const searchAfterRecall = await srv.capability(
+    "chat.message.search",
+    {
+      query: "Aurora Borealis",
+      conversation: spaceId,
+    },
+    bob,
+  );
   assert.equal(searchAfterRecall.status, 200);
   assert.equal(searchAfterRecall.body.results.length, 0);
 
@@ -420,33 +479,53 @@ async function runSuite(
   // Scenario 26: Organization & personal policies govern previews (withGuests, blockedDomains, outside, personal).
 
   // 26a. Disable previews in guest conversations.
-  const guestPolicyOff = await srv.capability("chat.policy.update", {
-    outsideLinkPreviewsWithGuests: false,
-  }, admin);
+  const guestPolicyOff = await srv.capability(
+    "chat.policy.update",
+    {
+      outsideLinkPreviewsWithGuests: false,
+    },
+    admin,
+  );
   assert.equal(guestPolicyOff.status, 200);
   assert.equal(guestPolicyOff.body.outsideLinkPreviewsWithGuests, false);
 
-  const guestPreview = await srv.capability("chat.link.preview", {
-    url: "https://docs.public-example.org/release-notes",
-    conversation: guestSpaceId,
-  }, ada);
+  const guestPreview = await srv.capability(
+    "chat.link.preview",
+    {
+      url: "https://docs.public-example.org/release-notes",
+      conversation: guestSpaceId,
+    },
+    ada,
+  );
   assert.deepEqual(guestPreview.body, { preview: null });
 
   // Internal space still previews while guest space is refused.
-  const internalPreview = await srv.capability("chat.link.preview", {
-    url: "https://docs.public-example.org/release-notes",
-    conversation: spaceId,
-  }, ada);
+  const internalPreview = await srv.capability(
+    "chat.link.preview",
+    {
+      url: "https://docs.public-example.org/release-notes",
+      conversation: spaceId,
+    },
+    ada,
+  );
   assert.equal(internalPreview.body.preview?.title, "Aurora Borealis Release");
 
   // 26b. Blocked domain refuses previewing.
-  await srv.capability("chat.policy.update", {
-    linkPreviewBlockedDomains: ["public-example.org"],
-  }, admin);
-  const blockedRes = await srv.capability("chat.link.preview", {
-    url: "https://docs.public-example.org/release-notes",
-    conversation: spaceId,
-  }, ada);
+  await srv.capability(
+    "chat.policy.update",
+    {
+      linkPreviewBlockedDomains: ["public-example.org"],
+    },
+    admin,
+  );
+  const blockedRes = await srv.capability(
+    "chat.link.preview",
+    {
+      url: "https://docs.public-example.org/release-notes",
+      conversation: spaceId,
+    },
+    ada,
+  );
   assert.deepEqual(blockedRes.body, { preview: null });
   await srv.capability("chat.policy.update", { linkPreviewBlockedDomains: [] }, admin);
 
@@ -456,33 +535,53 @@ async function runSuite(
   assert.equal(adaPrefOff.body.outsideLinkPreviews, false);
 
   assert.equal((await srv.capability("chat.link.read", { url }, ada)).status, 403);
-  const adaPersonalRefused = await srv.capability("chat.link.preview", {
-    url: "https://docs.public-example.org/release-notes",
-    conversation: spaceId,
-  }, ada);
+  const adaPersonalRefused = await srv.capability(
+    "chat.link.preview",
+    {
+      url: "https://docs.public-example.org/release-notes",
+      conversation: spaceId,
+    },
+    ada,
+  );
   assert.deepEqual(adaPersonalRefused.body, { preview: null });
 
-  const bobStillAllowed = await srv.capability("chat.link.preview", {
-    url: "https://docs.public-example.org/release-notes",
-    conversation: spaceId,
-  }, bob);
+  const bobStillAllowed = await srv.capability(
+    "chat.link.preview",
+    {
+      url: "https://docs.public-example.org/release-notes",
+      conversation: spaceId,
+    },
+    bob,
+  );
   assert.equal(bobStillAllowed.body.preview?.title, "Aurora Borealis Release");
 
   await srv.capability("chat.preference.update", { outsideLinkPreviews: true }, ada);
 
   // 26d. Turning organization outsideLinkPreviews off leaves links plain on both preview & send.
-  const orgOff = await srv.capability("chat.policy.update", {
-    outsideLinkPreviews: false,
-    linkCardsWorkspace: false,
-    linkPreviewCacheMinutes: 30,
-  }, admin);
+  const orgOff = await srv.capability(
+    "chat.policy.update",
+    {
+      outsideLinkPreviews: false,
+      linkCardsWorkspace: false,
+      linkPreviewCacheMinutes: 30,
+    },
+    admin,
+  );
   assert.equal(orgOff.status, 200);
   assert.equal(orgOff.body.outsideLinkPreviews, false);
   assert.equal(orgOff.body.linkCardsWorkspace, false);
   assert.equal(orgOff.body.linkPreviewCacheMinutes, 30);
-  const policyEvents = await srv.database.work.outbox.list({ workspace: "default", type: "chat.policy.changed", limit: 20 });
+  const policyEvents = await srv.database.work.outbox.list({
+    workspace: "default",
+    type: "chat.policy.changed",
+    limit: 20,
+  });
   assert.ok(
-    policyEvents.some((ev) => Array.isArray((ev.data as { keys?: string[] }).keys) && (ev.data as { keys: string[] }).keys.includes("chat.linkPreviews.outside")),
+    policyEvents.some(
+      (ev) =>
+        Array.isArray((ev.data as { keys?: string[] }).keys) &&
+        (ev.data as { keys: string[] }).keys.includes("chat.linkPreviews.outside"),
+    ),
     "updating link preview policy publishes chat.policy.changed",
   );
 
@@ -491,18 +590,26 @@ async function runSuite(
   assert.equal(policyRead.body.outsideLinkPreviews, false);
   assert.equal(policyRead.body.linkCardsWorkspace, false);
 
-  const offPreview = await srv.capability("chat.link.preview", {
-    url: "https://docs.public-example.org/release-notes",
-    conversation: spaceId,
-  }, ada);
+  const offPreview = await srv.capability(
+    "chat.link.preview",
+    {
+      url: "https://docs.public-example.org/release-notes",
+      conversation: spaceId,
+    },
+    ada,
+  );
   assert.deepEqual(offPreview.body, { preview: null });
 
   // Even if a client sends a previously fetched linkPreview object while org policy is off, server strips it.
-  const sentWhileOff = await srv.capability("chat.message.send", {
-    conversation: spaceId,
-    text: "Link while policy off https://docs.public-example.org/release-notes",
-    linkPreview: bobStillAllowed.body.preview,
-  }, bob);
+  const sentWhileOff = await srv.capability(
+    "chat.message.send",
+    {
+      conversation: spaceId,
+      text: "Link while policy off https://docs.public-example.org/release-notes",
+      linkPreview: bobStillAllowed.body.preview,
+    },
+    bob,
+  );
   assert.equal(sentWhileOff.status, 200);
   assert.equal(sentWhileOff.body.linkPreview, undefined);
 }

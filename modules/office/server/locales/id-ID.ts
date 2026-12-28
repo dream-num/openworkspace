@@ -1,6 +1,7 @@
 export default {
   "office.author.agent": "{name} (AI)",
-  "office.starter.pending": "Editor harus menyelesaikan pembuatan file dari template terlebih dahulu. Coba lagi sebentar lagi.",
+  "office.starter.pending":
+    "Editor harus menyelesaikan pembuatan file dari template terlebih dahulu. Coba lagi sebentar lagi.",
   "office.author.app": "{name} (aplikasi)",
   "office.author.delegated": "{person} melalui {app} (AI)",
   "office.covers.browser": "Layanan sampul memerlukan browser Chromium (`pnpm covers`).",
@@ -8,18 +9,26 @@ export default {
   "office.covers.page": "Layanan sampul memerlukan halaman perenderan yang sudah dibangun (`pnpm build:render`).",
   "office.covers.setup": "Tetapkan WORKSPACE_COVERS_URL atau jalankan `pnpm covers` untuk mengaktifkan sampul file.",
   "office.generate.audioName": "{name} (audio)",
-  "office.review.disabled": "Organisasi Anda tidak menyediakan pohon kerja. Administrator dapat mengaktifkannya di bagian Fitur di konsol Admin.",
-  "office.review.service": "Server ini tidak menjalankan layanan kolaborasi yang menyimpan pohon kerja dokumen. Perubahan agen tidak dapat disimpan terpisah untuk ditinjau.",
-  "office.review.staleDiscardedBody": "Pohon kerja agen yang belum digabungkan dibuang setelah {days, number} hari tanpa konfirmasi.",
+  "office.review.disabled":
+    "Organisasi Anda tidak menyediakan pohon kerja. Administrator dapat mengaktifkannya di bagian Fitur di konsol Admin.",
+  "office.review.service":
+    "Server ini tidak menjalankan layanan kolaborasi yang menyimpan pohon kerja dokumen. Perubahan agen tidak dapat disimpan terpisah untuk ditinjau.",
+  "office.review.staleDiscardedBody":
+    "Pohon kerja agen yang belum digabungkan dibuang setelah {days, number} hari tanpa konfirmasi.",
   "office.review.staleDiscardedTitle": "Draf agen yang sudah usang dibuang",
-  "office.review.staleReminderBody": "Pohon kerja agen telah menunggu lebih dari {days, number} hari. Sistem membandingkannya kembali dengan dokumen terbaru.",
+  "office.review.staleReminderBody":
+    "Pohon kerja agen telah menunggu lebih dari {days, number} hari. Sistem membandingkannya kembali dengan dokumen terbaru.",
   "office.review.staleReminderTitle": "Draf agen yang belum digabungkan menunggu peninjauan",
   "office.refusal.file": "File ini tidak ada atau tidak dibagikan kepada Anda.",
   "office.refusal.worktree": "Pohon kerja ini sudah tidak ada atau Anda tidak dapat melihatnya.",
-  "office.refusal.worktreeHidden": "Hanya orang yang boleh mengedit dokumen ini dan peninjaunya yang dapat membuka pohon kerja agen. Isinya perubahan yang belum digabungkan siapa pun.",
+  "office.refusal.worktreeHidden":
+    "Hanya orang yang boleh mengedit dokumen ini dan peninjaunya yang dapat membuka pohon kerja agen. Isinya perubahan yang belum digabungkan siapa pun.",
   "office.review.staleWaiting": "Draf dari {agent} sudah menunggu konfirmasi selama {days, plural, other {# hari}}.",
-  "office.review.staleConflict": "Draf dari {agent} tidak lagi cocok dengan dokumen. Orang lain telah mengubah bagian yang sama.",
-  "office.review.staleDiscardRule": "Draf dibuang setelah {days, plural, other {# hari}} jika tidak ada yang mengonfirmasi.",
-  "office.review.staleDiscarded": "Draf dari {agent} dibuang karena tidak ada yang mengonfirmasinya dalam {days, plural, other {# hari}}. Dokumen tidak berubah.",
+  "office.review.staleConflict":
+    "Draf dari {agent} tidak lagi cocok dengan dokumen. Orang lain telah mengubah bagian yang sama.",
+  "office.review.staleDiscardRule":
+    "Draf dibuang setelah {days, plural, other {# hari}} jika tidak ada yang mengonfirmasi.",
+  "office.review.staleDiscarded":
+    "Draf dari {agent} dibuang karena tidak ada yang mengonfirmasinya dalam {days, plural, other {# hari}}. Dokumen tidak berubah.",
   "office.review.openDraft": "Tinjau draf",
 };

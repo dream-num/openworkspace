@@ -14,7 +14,9 @@ export function wavOf(frames: readonly ArrayBuffer[], sampleRate: number): Uint8
   const size = frames.reduce((sum, frame) => sum + frame.byteLength, 0);
   const wav = new Uint8Array(44 + size);
   const view = new DataView(wav.buffer);
-  const ascii = (at: number, text: string) => { for (let index = 0; index < text.length; index++) wav[at + index] = text.charCodeAt(index); };
+  const ascii = (at: number, text: string) => {
+    for (let index = 0; index < text.length; index++) wav[at + index] = text.charCodeAt(index);
+  };
   ascii(0, "RIFF");
   view.setUint32(4, 36 + size, true);
   ascii(8, "WAVE");
@@ -29,7 +31,10 @@ export function wavOf(frames: readonly ArrayBuffer[], sampleRate: number): Uint8
   ascii(36, "data");
   view.setUint32(40, size, true);
   let at = 44;
-  for (const frame of frames) { wav.set(new Uint8Array(frame), at); at += frame.byteLength; }
+  for (const frame of frames) {
+    wav.set(new Uint8Array(frame), at);
+    at += frame.byteLength;
+  }
   return wav;
 }
 
@@ -39,13 +44,16 @@ export function wavOf(frames: readonly ArrayBuffer[], sampleRate: number): Uint8
  * otherwise draw as a flat line beside one loud word.
  */
 export function barsOf(levels: readonly number[], bars = WAVEFORM_BARS): number[] {
-  const scaled = levels.map((level) => Math.min(WAVEFORM_MAX, Math.round(Math.sqrt(Math.max(0, level)) * WAVEFORM_MAX)));
+  const scaled = levels.map((level) =>
+    Math.min(WAVEFORM_MAX, Math.round(Math.sqrt(Math.max(0, level)) * WAVEFORM_MAX)),
+  );
   if (scaled.length <= bars) return scaled;
   return Array.from({ length: bars }, (_, bar) => {
-    const from = Math.floor(bar * scaled.length / bars);
-    return Math.max(...scaled.slice(from, Math.max(from + 1, Math.floor((bar + 1) * scaled.length / bars))));
+    const from = Math.floor((bar * scaled.length) / bars);
+    return Math.max(...scaled.slice(from, Math.max(from + 1, Math.floor(((bar + 1) * scaled.length) / bars))));
   });
 }
 
 /** Seconds as a recorder and a player show them: 0:07, 1:30. */
-export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+export const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;

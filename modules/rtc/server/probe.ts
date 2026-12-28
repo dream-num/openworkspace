@@ -19,10 +19,25 @@ import { iceUrlSafetyProblem, isBlockedRelayIp, parseIceUrl, turnCredential, typ
  */
 
 const MAGIC = 0x2112a442;
-const TYPE = { binding: 0x0001, bindingOk: 0x0101, allocate: 0x0003, allocateOk: 0x0103, allocateError: 0x0113, refresh: 0x0004 } as const;
+const TYPE = {
+  binding: 0x0001,
+  bindingOk: 0x0101,
+  allocate: 0x0003,
+  allocateOk: 0x0103,
+  allocateError: 0x0113,
+  refresh: 0x0004,
+} as const;
 const ATTRIBUTE = {
-  username: 0x0006, integrity: 0x0008, errorCode: 0x0009, lifetime: 0x000d, realm: 0x0014, nonce: 0x0015,
-  relayed: 0x0016, transport: 0x0019, mapped: 0x0020, software: 0x8022,
+  username: 0x0006,
+  integrity: 0x0008,
+  errorCode: 0x0009,
+  lifetime: 0x000d,
+  realm: 0x0014,
+  nonce: 0x0015,
+  relayed: 0x0016,
+  transport: 0x0019,
+  mapped: 0x0020,
+  software: 0x8022,
 } as const;
 /** REQUESTED-TRANSPORT: the relay speaks UDP to the media service, whichever way the device reaches the relay. */
 const UDP_PROTOCOL = 17;
@@ -42,7 +57,11 @@ export interface IceProbe {
 }
 
 /** A STUN message: its type, its transaction and its attributes, the first of each type. */
-export interface StunMessage { type: number; transaction: Buffer; attributes: Map<number, Buffer> }
+export interface StunMessage {
+  type: number;
+  transaction: Buffer;
+  attributes: Map<number, Buffer>;
+}
 
 /** Writes a STUN message. With `key`, a MESSAGE-INTEGRITY over everything before it (RFC 8489, section 14.5). */
 export function encodeStun(type: number, transaction: Buffer, attributes: [number, Buffer][], key?: Buffer): Buffer {
@@ -63,7 +82,10 @@ export function encodeStun(type: number, transaction: Buffer, attributes: [numbe
   const integrity = Buffer.alloc(24);
   integrity.writeUInt16BE(ATTRIBUTE.integrity, 0);
   integrity.writeUInt16BE(20, 2);
-  createHmac("sha1", key).update(Buffer.concat([header, body])).digest().copy(integrity, 4);
+  createHmac("sha1", key)
+    .update(Buffer.concat([header, body]))
+    .digest()
+    .copy(integrity, 4);
   return Buffer.concat([header, body, integrity]);
 }
 
@@ -74,7 +96,8 @@ export function decodeStun(data: Buffer): StunMessage | undefined {
   if (data.length < 20 + length) return undefined;
   const attributes = new Map<number, Buffer>();
   for (let at = 20; at + 4 <= 20 + length;) {
-    const kind = data.readUInt16BE(at), size = data.readUInt16BE(at + 2);
+    const kind = data.readUInt16BE(at),
+      size = data.readUInt16BE(at + 2);
     if (at + 4 + size > 20 + length) return undefined;
     if (!attributes.has(kind)) attributes.set(kind, data.subarray(at + 4, at + 4 + size));
     at += 4 + Math.ceil(size / 4) * 4;
@@ -94,13 +117,15 @@ export function stunIntegrityHolds(data: Buffer, key: Buffer): boolean {
 }
 
 /** The long-term key of TURN (RFC 8489, section 9.2.2): MD5 of username, realm and password. */
-export const stunKey = (username: string, realm: string, password: string) => createHash("md5").update(`${username}:${realm}:${password}`).digest();
+export const stunKey = (username: string, realm: string, password: string) =>
+  createHash("md5").update(`${username}:${realm}:${password}`).digest();
 
 /** An XOR-MAPPED-ADDRESS or XOR-RELAYED-ADDRESS, as text. */
 export function xorAddress(value: Buffer | undefined, transaction: Buffer): string | undefined {
   if (!value || value.length < 8) return undefined;
   const port = value.readUInt16BE(2) ^ (MAGIC >>> 16);
-  if (value[1] === 0x01) return `${[0, 1, 2, 3].map((index) => value[4 + index] ^ ((MAGIC >>> (24 - 8 * index)) & 0xff)).join(".")}:${port}`;
+  if (value[1] === 0x01)
+    return `${[0, 1, 2, 3].map((index) => value[4 + index] ^ ((MAGIC >>> (24 - 8 * index)) & 0xff)).join(".")}:${port}`;
   if (value[1] === 0x02 && value.length >= 20) {
     const mask = Buffer.concat([Buffer.from([0x21, 0x12, 0xa4, 0x42]), transaction]);
     const bytes = Buffer.from(value.subarray(4, 20).map((byte, index) => byte ^ mask[index]));
@@ -113,49 +138,97 @@ export function encodeXorAddress(address: string, port: number): Buffer {
   const value = Buffer.alloc(8);
   value[1] = 0x01;
   value.writeUInt16BE(port ^ (MAGIC >>> 16), 2);
-  address.split(".").map(Number).forEach((byte, index) => { value[4 + index] = byte ^ ((MAGIC >>> (24 - 8 * index)) & 0xff); });
+  address
+    .split(".")
+    .map(Number)
+    .forEach((byte, index) => {
+      value[4 + index] = byte ^ ((MAGIC >>> (24 - 8 * index)) & 0xff);
+    });
   return value;
 }
 
 const errorOf = (message: StunMessage) => {
   const value = message.attributes.get(ATTRIBUTE.errorCode);
-  return value && value.length >= 4 ? { code: (value[2] & 0x07) * 100 + value[3], reason: value.subarray(4).toString("utf8") } : undefined;
+  return value && value.length >= 4
+    ? { code: (value[2] & 0x07) * 100 + value[3], reason: value.subarray(4).toString("utf8") }
+    : undefined;
 };
 
 /** One way to one server: a request out, the answer with the same transaction back. */
-interface Wire { ask(message: Buffer, transaction: Buffer): Promise<StunMessage & { raw: Buffer }>; close(): void }
+interface Wire {
+  ask(message: Buffer, transaction: Buffer): Promise<StunMessage & { raw: Buffer }>;
+  close(): void;
+}
 class Unanswered extends Error {}
 
-async function open(address: IceAddress, ip: string, family: number, timeoutMs: number, ca?: string | Buffer): Promise<Wire> {
+async function open(
+  address: IceAddress,
+  ip: string,
+  family: number,
+  timeoutMs: number,
+  ca?: string | Buffer,
+): Promise<Wire> {
   const pending = new Map<string, (message: StunMessage & { raw: Buffer }) => void>();
   const deliver = (raw: Buffer) => {
     const message = decodeStun(raw);
     if (message) pending.get(message.transaction.toString("hex"))?.({ ...message, raw });
   };
-  const wait = (transaction: Buffer, send: () => void, resend: boolean) => new Promise<StunMessage & { raw: Buffer }>((resolve, reject) => {
-    const key = transaction.toString("hex");
-    let delay = 500;
-    let retry: NodeJS.Timeout | undefined;
-    const again = () => { send(); if (resend) retry = setTimeout(again, delay *= 2); };
-    const limit = setTimeout(() => { clearTimeout(retry); pending.delete(key); reject(new Unanswered()); }, timeoutMs);
-    pending.set(key, (message) => { clearTimeout(limit); clearTimeout(retry); pending.delete(key); resolve(message); });
-    again();
-  });
+  const wait = (transaction: Buffer, send: () => void, resend: boolean) =>
+    new Promise<StunMessage & { raw: Buffer }>((resolve, reject) => {
+      const key = transaction.toString("hex");
+      let delay = 500;
+      let retry: NodeJS.Timeout | undefined;
+      const again = () => {
+        send();
+        if (resend) retry = setTimeout(again, (delay *= 2));
+      };
+      const limit = setTimeout(() => {
+        clearTimeout(retry);
+        pending.delete(key);
+        reject(new Unanswered());
+      }, timeoutMs);
+      pending.set(key, (message) => {
+        clearTimeout(limit);
+        clearTimeout(retry);
+        pending.delete(key);
+        resolve(message);
+      });
+      again();
+    });
   if (address.transport === "udp") {
     const socket = createSocket(family === 6 ? "udp6" : "udp4");
     socket.on("message", deliver);
     socket.on("error", () => undefined);
     return {
       ask: (message, transaction) => wait(transaction, () => socket.send(message, address.port, ip), true),
-      close: () => { try { socket.close(); } catch { /* Closed already. */ } },
+      close: () => {
+        try {
+          socket.close();
+        } catch {
+          /* Closed already. */
+        }
+      },
     };
   }
   const socket: Socket = await new Promise((resolve, reject) => {
-    const made: Socket = address.transport === "tls"
-      ? tls({ host: ip, port: address.port, servername: /^[\d.]+$|:/.test(address.host) ? undefined : address.host, ...(ca ? { ca } : {}), timeout: timeoutMs }, () => resolve(made))
-      : tcp({ host: ip, port: address.port, timeout: timeoutMs }, () => resolve(made));
+    const made: Socket =
+      address.transport === "tls"
+        ? tls(
+            {
+              host: ip,
+              port: address.port,
+              servername: /^[\d.]+$|:/.test(address.host) ? undefined : address.host,
+              ...(ca ? { ca } : {}),
+              timeout: timeoutMs,
+            },
+            () => resolve(made),
+          )
+        : tcp({ host: ip, port: address.port, timeout: timeoutMs }, () => resolve(made));
     made.once("error", reject);
-    made.once("timeout", () => { made.destroy(); reject(new Unanswered()); });
+    made.once("timeout", () => {
+      made.destroy();
+      reject(new Unanswered());
+    });
   });
   socket.setTimeout(0);
   socket.on("error", () => undefined);
@@ -169,7 +242,10 @@ async function open(address: IceAddress, ip: string, family: number, timeoutMs: 
       buffered = buffered.subarray(size);
     }
   });
-  return { ask: (message, transaction) => wait(transaction, () => socket.write(message), false), close: () => socket.destroy() };
+  return {
+    ask: (message, transaction) => wait(transaction, () => socket.write(message), false),
+    close: () => socket.destroy(),
+  };
 }
 
 export interface ProbeOptions {
@@ -186,32 +262,72 @@ export interface ProbeOptions {
 
 /** Asks one STUN or TURN address what a browser would, and says how far it got. */
 export async function probeIceServer(url: string, options: ProbeOptions = {}): Promise<IceProbe> {
-  const t = options.t ?? await texts({});
+  const t = options.t ?? (await texts({}));
   const startedAt = performance.now();
   const elapsed = () => Math.max(0, Math.round(performance.now() - startedAt));
   const address = parseIceUrl(url);
-  if (!address) return { url, relay: false, transport: "udp", ok: false, step: "address", latencyMs: elapsed(), detail: t("rtc.probe.invalid") };
+  if (!address)
+    return {
+      url,
+      relay: false,
+      transport: "udp",
+      ok: false,
+      step: "address",
+      latencyMs: elapsed(),
+      detail: t("rtc.probe.invalid"),
+    };
   const safety = iceUrlSafetyProblem(url, { allowLoopback: options.allowLoopback });
-  if (safety) return { url: address.url, relay: address.relay, transport: address.transport, ok: false, step: "address", latencyMs: elapsed(), detail: t(safety) };
+  if (safety)
+    return {
+      url: address.url,
+      relay: address.relay,
+      transport: address.transport,
+      ok: false,
+      step: "address",
+      latencyMs: elapsed(),
+      detail: t(safety),
+    };
   const timeoutMs = options.timeoutMs ?? 5000;
   const way = address.transport.toUpperCase();
-  const result = (ok: boolean, detail: string, step?: ProbeStep): IceProbe => ({ url: address.url, relay: address.relay, transport: address.transport, ok, ...(step ? { step } : {}), latencyMs: elapsed(), detail });
+  const result = (ok: boolean, detail: string, step?: ProbeStep): IceProbe => ({
+    url: address.url,
+    relay: address.relay,
+    transport: address.transport,
+    ok,
+    ...(step ? { step } : {}),
+    latencyMs: elapsed(),
+    detail,
+  });
   let resolved: { address: string; family: number }[];
-  try { resolved = await lookup(address.host, { all: true }); } catch { return result(false, t("rtc.probe.dns"), "address"); }
+  try {
+    resolved = await lookup(address.host, { all: true });
+  } catch {
+    return result(false, t("rtc.probe.dns"), "address");
+  }
   if (!resolved.length) return result(false, t("rtc.probe.dns"), "address");
   if (resolved.some((record) => isBlockedRelayIp(record.address, { allowLoopback: options.allowLoopback }))) {
     return result(false, t("rtc.probe.blocked"), "address");
   }
   const { address: ip, family } = resolved[0];
   let wire: Wire;
-  try { wire = await open(address, ip, family, timeoutMs, options.ca); } catch (error) {
-    return result(false, error instanceof Unanswered ? t("rtc.probe.timeout", { way, seconds: timeoutMs / 1000 })
-      : address.transport === "tls" && /certificate|self.signed|altname/i.test(String((error as Error)?.message)) ? t("rtc.probe.certificate")
-      : t("rtc.probe.refused", { way }), "connect");
+  try {
+    wire = await open(address, ip, family, timeoutMs, options.ca);
+  } catch (error) {
+    return result(
+      false,
+      error instanceof Unanswered
+        ? t("rtc.probe.timeout", { way, seconds: timeoutMs / 1000 })
+        : address.transport === "tls" && /certificate|self.signed|altname/i.test(String((error as Error)?.message))
+          ? t("rtc.probe.certificate")
+          : t("rtc.probe.refused", { way }),
+      "connect",
+    );
   }
   const ask = async (type: number, attributes: [number, Buffer][], key?: Buffer) => {
     const transaction = randomBytes(12);
-    return wire.ask(encodeStun(type, transaction, attributes, key), transaction).then((message) => ({ ...message, transaction }));
+    return wire
+      .ask(encodeStun(type, transaction, attributes, key), transaction)
+      .then((message) => ({ ...message, transaction }));
   };
   try {
     if (!address.relay) {
@@ -226,30 +342,55 @@ export async function probeIceServer(url: string, options: ProbeOptions = {}): P
       return result(false, t("rtc.probe.open"), "credentials");
     }
     const refused = errorOf(challenge);
-    const realm = challenge.attributes.get(ATTRIBUTE.realm), nonce = challenge.attributes.get(ATTRIBUTE.nonce);
-    if (refused?.code !== 401 || !realm || !nonce) return result(false, t("rtc.probe.allocation", { coded: refused ? "yes" : "no", status: String(refused?.code ?? "") }), "answer");
+    const realm = challenge.attributes.get(ATTRIBUTE.realm),
+      nonce = challenge.attributes.get(ATTRIBUTE.nonce);
+    if (refused?.code !== 401 || !realm || !nonce)
+      return result(
+        false,
+        t("rtc.probe.allocation", { coded: refused ? "yes" : "no", status: String(refused?.code ?? "") }),
+        "answer",
+      );
     if (!options.secret) return result(false, t("rtc.probe.secret"), "credentials");
-    const { username, credential } = turnCredential(options.secret, "deployment-check", Math.floor((options.now ?? Date.now()) / 1000) + 60);
+    const { username, credential } = turnCredential(
+      options.secret,
+      "deployment-check",
+      Math.floor((options.now ?? Date.now()) / 1000) + 60,
+    );
     const key = stunKey(username, realm.toString("utf8"), credential);
-    const signed = (more: [number, Buffer][], fresh: Buffer) => [...more, [ATTRIBUTE.username, Buffer.from(username)], [ATTRIBUTE.realm, realm], [ATTRIBUTE.nonce, fresh]] as [number, Buffer][];
+    const signed = (more: [number, Buffer][], fresh: Buffer) =>
+      [...more, [ATTRIBUTE.username, Buffer.from(username)], [ATTRIBUTE.realm, realm], [ATTRIBUTE.nonce, fresh]] as [
+        number,
+        Buffer,
+      ][];
     let allocated = await ask(TYPE.allocate, signed([requested], nonce), key);
     // A nonce that went stale in between is answered with a new one, once (RFC 8489, section 9.2.4).
     const stale = errorOf(allocated);
-    if (stale?.code === 438 && allocated.attributes.get(ATTRIBUTE.nonce)) allocated = await ask(TYPE.allocate, signed([requested], allocated.attributes.get(ATTRIBUTE.nonce)!), key);
+    if (stale?.code === 438 && allocated.attributes.get(ATTRIBUTE.nonce))
+      allocated = await ask(TYPE.allocate, signed([requested], allocated.attributes.get(ATTRIBUTE.nonce)!), key);
     if (allocated.type !== TYPE.allocateOk) {
       const error = errorOf(allocated);
       if (error?.code === 401) return result(false, t("rtc.probe.mismatch"), "credentials");
-      return result(false, t("rtc.probe.quota", {
-        coded: error ? "yes" : "no", status: error ? [error.code, error.reason].filter(Boolean).join(" ") : "",
-      }), "relay");
+      return result(
+        false,
+        t("rtc.probe.quota", {
+          coded: error ? "yes" : "no",
+          status: error ? [error.code, error.reason].filter(Boolean).join(" ") : "",
+        }),
+        "relay",
+      );
     }
     const relayed = xorAddress(allocated.attributes.get(ATTRIBUTE.relayed), allocated.transaction);
     // The allocation is given back at once: a check uses no relay for longer than it takes.
     const lifetime = Buffer.alloc(4);
-    await ask(TYPE.refresh, signed([[ATTRIBUTE.lifetime, lifetime]], allocated.attributes.get(ATTRIBUTE.nonce) ?? nonce), key).catch(() => undefined);
+    await ask(
+      TYPE.refresh,
+      signed([[ATTRIBUTE.lifetime, lifetime]], allocated.attributes.get(ATTRIBUTE.nonce) ?? nonce),
+      key,
+    ).catch(() => undefined);
     return result(true, t("rtc.probe.relays", { way, mapped: relayed ? "yes" : "no", address: relayed ?? "" }));
   } catch (error) {
-    if (error instanceof Unanswered) return result(false, t("rtc.probe.silent", { way, seconds: timeoutMs / 1000 }), "answer");
+    if (error instanceof Unanswered)
+      return result(false, t("rtc.probe.silent", { way, seconds: timeoutMs / 1000 }), "answer");
     return result(false, t("rtc.probe.failed", { way }), "answer");
   } finally {
     wire.close();

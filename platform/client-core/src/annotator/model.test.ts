@@ -1,8 +1,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arrowHead, captureFileName, commit, keptRect, mosaicBlock, pixelate, rectOf, redo, startHistory, tooSmall, undo, type Shape } from "./model.ts";
+import {
+  arrowHead,
+  captureFileName,
+  commit,
+  keptRect,
+  mosaicBlock,
+  pixelate,
+  rectOf,
+  redo,
+  startHistory,
+  tooSmall,
+  undo,
+  type Shape,
+} from "./model.ts";
 
-const line: Shape = { kind: "pen", points: [{ x: 1, y: 1 }, { x: 5, y: 5 }], color: "#000", width: 2 };
+const line: Shape = {
+  kind: "pen",
+  points: [
+    { x: 1, y: 1 },
+    { x: 5, y: 5 },
+  ],
+  color: "#000",
+  width: 2,
+};
 
 test("a step can be undone and done again, and a new step forgets what was undone", () => {
   let history = commit(startHistory(), { shapes: [line] });
@@ -33,8 +54,8 @@ test("an arrow's head sits at its end and opens toward its start", () => {
 test("a mosaic leaves one colour for each block and nothing of what it covered", () => {
   // A 4×2 picture: the left block is black and white pixels, the right one all red.
   const data = new Uint8ClampedArray([
-    0, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 255, 255, 0, 0, 255,
-    255, 255, 255, 255, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255,
+    0, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 0, 0, 255,
+    255, 0, 0, 255,
   ]);
   pixelate(data, 4, 2, 2);
   for (const pixel of [0, 1, 4, 5]) assert.deepEqual([...data.slice(pixel * 4, pixel * 4 + 4)], [128, 128, 128, 255]);
@@ -49,10 +70,23 @@ test("a mosaic's blocks grow with the picture and never get fine enough to read 
 test("without a crop, or with one too small to be meant, the whole picture is kept", () => {
   const picture = { width: 300, height: 200 };
   assert.deepEqual(keptRect({ shapes: [] }, picture), { x: 0, y: 0, width: 300, height: 200 });
-  assert.deepEqual(keptRect({ shapes: [], crop: { x: 3, y: 3, width: 2, height: 90 } }, picture), { x: 0, y: 0, width: 300, height: 200 });
-  assert.deepEqual(keptRect({ shapes: [], crop: { x: 10, y: 20, width: 100, height: 90 } }, picture), { x: 10, y: 20, width: 100, height: 90 });
+  assert.deepEqual(keptRect({ shapes: [], crop: { x: 3, y: 3, width: 2, height: 90 } }, picture), {
+    x: 0,
+    y: 0,
+    width: 300,
+    height: 200,
+  });
+  assert.deepEqual(keptRect({ shapes: [], crop: { x: 10, y: 20, width: 100, height: 90 } }, picture), {
+    x: 10,
+    y: 20,
+    width: 100,
+    height: 90,
+  });
 });
 
 test("a capture's file is named by its time, without characters a file system refuses", () => {
-  assert.equal(captureFileName("Screenshot", new Date(2026, 11, 10, 14, 5, 7), "png"), "Screenshot 2026-12-10 14.05.07.png");
+  assert.equal(
+    captureFileName("Screenshot", new Date(2026, 11, 10, 14, 5, 7), "png"),
+    "Screenshot 2026-12-10 14.05.07.png",
+  );
 });

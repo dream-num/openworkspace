@@ -47,7 +47,8 @@ export default {
   "approvals.definition.watch": "需要留意的狀態",
   "approvals.definition.reason": "原因（選填）",
   "approvals.definition.submit": "提交審批",
-  "approvals.definition.invalid": "名稱和狀態不可重複。名稱最多 16 個，每個上限 120 個字元。狀態最多 32 個，每個上限 80 個字元。",
+  "approvals.definition.invalid":
+    "名稱和狀態不可重複。名稱最多 16 個，每個上限 120 個字元。狀態最多 32 個，每個上限 80 個字元。",
   "approvals.definition.failed": "未能載入你負責的業務定義，請重試。",
   "approvals.definition.retry": "重試",
   "approvals.definition.failedSubmit": "未能提交變更，請重試。",
@@ -113,7 +114,8 @@ export default {
   "approvals.author.until_department_level": "沿部門樹向根節點追溯，包括目標層級。",
   "approvals.author.until_approval_limit": "繼續向上送審，直至審批人的授權限額涵蓋該金額。發佈前請核對貨幣。",
   "approvals.author.basis": "金額來自 {field} · {currency}",
-  "approvals.author.exceptions": "任何人都不能批准自己的申請。角色衝突可能令審批人無法審批。提醒不會代為決定。外出代理視乎代理日期及範圍。",
+  "approvals.author.exceptions":
+    "任何人都不能批准自己的申請。角色衝突可能令審批人無法審批。提醒不會代為決定。外出代理視乎代理日期及範圍。",
   "approvals.author.addCondition": "新增條件",
   "approvals.author.assistant": "使用助理起草",
   "approvals.author.goal": "描述要新增或更改的內容",
@@ -218,7 +220,8 @@ export default {
   "approvals.catalog.disable": "停用",
   "approvals.catalog.enable": "啟用",
   "approvals.catalog.inUse": "有 {count, number} 個範本使用此類別。停用前請移動範本或合併此類別。",
-  "approvals.catalog.mergeHint": "將「{name}」及當中 {count, number} 個範本合併至其他類別。日後的申請及合併報告會使用目標類別。此操作無法復原。",
+  "approvals.catalog.mergeHint":
+    "將「{name}」及當中 {count, number} 個範本合併至其他類別。日後的申請及合併報告會使用目標類別。此操作無法復原。",
   "approvals.catalog.target": "合併至",
   "approvals.catalog.choose": "選擇類別",
   "approvals.catalog.confirmDisable": "要在新申請中隱藏「{name}」嗎？報告仍會顯示此類別。",
@@ -612,7 +615,8 @@ export default {
   "approvals.designer.condValue": "閾值",
   "approvals.designer.specialCasesHeading": "特殊情況及 SLA 政策",
   "approvals.designer.reportingHeading": "唯讀報表智能表格（選填）",
-  "approvals.designer.reportingHelp": "審批記錄保存在專用儲存空間，每筆記錄的存取權限均受嚴格管控。你可將唯讀摘要副本同步至管理員擁有的 Base 智能表格，供儀表板使用。",
+  "approvals.designer.reportingHelp":
+    "審批記錄保存在專用儲存空間，每筆記錄的存取權限均受嚴格管控。你可將唯讀摘要副本同步至管理員擁有的 Base 智能表格，供儀表板使用。",
   "approvals.designer.reportingFileId": "Base 智能表格檔案 ID",
   "approvals.designer.reportingTableId": "資料表 ID（選填）",
   "approvals.designer.syncNow": "立即同步報表",
@@ -654,7 +658,8 @@ export default {
   "approvals.delegation.clear": "取消代理",
   "approvals.delegation.saved": "已儲存外出代理人。",
   "approvals.delegation.cleared": "已取消外出代理人。",
-  "approvals.delegation.agentHelp": "預設禁止 AI 智能體批准或拒絕申請。如要讓個人 Workspace Agent 代為處理特定低風險申請，請在此逐一授予範本權限。",
+  "approvals.delegation.agentHelp":
+    "預設禁止 AI 智能體批准或拒絕申請。如要讓個人 Workspace Agent 代為處理特定低風險申請，請在此逐一授予範本權限。",
   "approvals.delegation.allowApprove": "允許批准",
   "approvals.delegation.allowDecline": "允許拒絕",
   "approvals.delegation.maxAmount": "最高金額上限",
@@ -667,5 +672,5 @@ export default {
   "approvals.aiDisclosure.badge": "由 AI 產生",
   "approvals.app.approvals.name": "審批",
   "approvals.app.approvals.launcher": "審批中心",
-  "approvals.app.approvals.description": "審核及追蹤所有審批要求，設定範本、條件路徑與授權鏈（DoA）。"
+  "approvals.app.approvals.description": "審核及追蹤所有審批要求，設定範本、條件路徑與授權鏈（DoA）。",
 };

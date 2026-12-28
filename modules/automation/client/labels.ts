@@ -1,10 +1,10 @@
-import { getLocale, translateText } from "@open-workspace/client-core/i18n";
-import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
-import type { Formatters } from "@open-workspace/intl/format";
-import { ownMentionReceived } from "@open-workspace/core/chat-platform-installations";
-import { chatMessageCreated } from "@open-workspace/automation-contracts/chat";
 import type { FlowFunction, FlowRunError, FlowStarter } from "@open-workspace/automation-contracts";
 import { AI_STEP_PREFIX, isAiStep } from "@open-workspace/automation-contracts/ai";
+import { chatMessageCreated } from "@open-workspace/automation-contracts/chat";
+import { getLocale, translateText } from "@open-workspace/client-core/i18n";
+import { ownMentionReceived } from "@open-workspace/core/chat-platform-installations";
+import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
+import type { Formatters } from "@open-workspace/intl/format";
 
 type Translate = (id: string) => string;
 
@@ -80,7 +80,9 @@ export function inputLabel(path: string | undefined, key: string) {
   const name = inputText(path, "label", key);
   if (!path || name !== key) return name;
   const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ");
-  return words.replace(/\bids?\b/gi, word => word.length === 2 ? "ID" : "IDs").replace(/^[a-z]/, first => first.toUpperCase());
+  return words
+    .replace(/\bids?\b/gi, (word) => (word.length === 2 ? "ID" : "IDs"))
+    .replace(/^[a-z]/, (first) => first.toUpperCase());
 }
 
 export type InputSchema = Record<string, unknown>;
@@ -91,8 +93,8 @@ export function inputChoices(schema?: InputSchema): unknown[] | undefined {
   if (schema?.const !== undefined) return [schema.const];
   const variants = schema?.anyOf ?? schema?.oneOf;
   if (!Array.isArray(variants) || variants.length !== 2) return;
-  const choices = variants.find(entry => Array.isArray(entry.enum));
-  if (choices && variants.some(entry => entry.type === "null")) return [...choices.enum, null];
+  const choices = variants.find((entry) => Array.isArray(entry.enum));
+  if (choices && variants.some((entry) => entry.type === "null")) return [...choices.enum, null];
 }
 
 /** For the guide and summary only. A tag such as recipient.kind can be fixed in one branch and a list in another. */
@@ -116,7 +118,8 @@ export function displayProperties(schema?: InputSchema): Record<string, InputSch
 export function inputOption(path: string | undefined, option: unknown, t: Translate) {
   if (option === null) return t("flows.panel.resetValue");
   if (path === "automation.ai.ask.fields.entry.type" || path === "automation.ai.extract.fields.entry.type") {
-    if (option === "string" || option === "number" || option === "boolean" || option === "date") return t(`flows.type.${option}`);
+    if (option === "string" || option === "number" || option === "boolean" || option === "date")
+      return t(`flows.type.${option}`);
   }
   return inputText(path, `option.${option}`, String(option));
 }

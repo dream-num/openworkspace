@@ -1,14 +1,10 @@
 import { LocaleType } from "@univerjs/core";
-import type {
-  IUnitComparisonViewerMessages,
-  UnitComparisonViewerMessageOverrides,
-} from "./types.js";
 import { arSAUnitComparisonViewerMessages } from "./locales/ar-SA.js";
-import { faIRUnitComparisonViewerMessages } from "./locales/fa-IR.js";
 import { caESUnitComparisonViewerMessages } from "./locales/ca-ES.js";
 import { deDEUnitComparisonViewerMessages } from "./locales/de-DE.js";
 import { enUSUnitComparisonViewerMessages } from "./locales/en-US.js";
 import { esESUnitComparisonViewerMessages } from "./locales/es-ES.js";
+import { faIRUnitComparisonViewerMessages } from "./locales/fa-IR.js";
 import { frFRUnitComparisonViewerMessages } from "./locales/fr-FR.js";
 import { idIDUnitComparisonViewerMessages } from "./locales/id-ID.js";
 import { itITUnitComparisonViewerMessages } from "./locales/it-IT.js";
@@ -22,6 +18,7 @@ import { viVNUnitComparisonViewerMessages } from "./locales/vi-VN.js";
 import { zhCNUnitComparisonViewerMessages } from "./locales/zh-CN.js";
 import { zhHKUnitComparisonViewerMessages } from "./locales/zh-HK.js";
 import { zhTWUnitComparisonViewerMessages } from "./locales/zh-TW.js";
+import type { IUnitComparisonViewerMessages, UnitComparisonViewerMessageOverrides } from "./types.js";
 
 export const UNIT_COMPARISON_VIEWER_LOCALES = [
   LocaleType.EN_US,

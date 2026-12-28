@@ -4,8 +4,8 @@ import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ConfigValue } from "@open-workspace/core/configuration";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { memoryAudit } from "@open-workspace/server-core/audit";
 import { memoryMail } from "./memory.ts";
 import { nativeClient, nativeProvider } from "./providers/native.ts";
@@ -22,38 +22,87 @@ import { textOfHtml } from "./text.ts";
 
 const standIn = fileURLToPath(new URL("../../../tests/support/native-mail-server.mjs", import.meta.url));
 const SECRET = "stand-in-admin-secret";
-const ALICE = "alice@openworkspace.test", BOB = "bob@openworkspace.test", SUPPORT = "support@openworkspace.test";
+const ALICE = "alice@openworkspace.test",
+  BOB = "bob@openworkspace.test",
+  SUPPORT = "support@openworkspace.test";
 
 async function launch(context: TestContext, env: Record<string, string> = {}) {
-  const child = spawn(process.execPath, [standIn], { env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET, ...env }, stdio: ["ignore", "pipe", "inherit"] });
-  context.after(async () => { const closed = once(child, "exit"); child.kill(); await closed; });
-  const [line] = await once(createInterface({ input: child.stdout! }), "line") as [string];
+  const child = spawn(process.execPath, [standIn], {
+    env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET, ...env },
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  context.after(async () => {
+    const closed = once(child, "exit");
+    child.kill();
+    await closed;
+  });
+  const [line] = (await once(createInterface({ input: child.stdout! }), "line")) as [string];
   return /(http:\/\/\S+)/.exec(line)![1];
 }
 
-const as = (id: string, role: "owner" | "admin" | "member" = "member"): ExecutionContext => ({
-  workspace: "default", role, actor: { kind: "person", id, name: id[0].toUpperCase() + id.slice(1) }, scopes: ["read", "write"], channel: "http", requestId: `request-${id}`,
-} as unknown as ExecutionContext);
+const as = (id: string, role: "owner" | "admin" | "member" = "member"): ExecutionContext =>
+  ({
+    workspace: "default",
+    role,
+    actor: { kind: "person", id, name: id[0].toUpperCase() + id.slice(1) },
+    scopes: ["read", "write"],
+    channel: "http",
+    requestId: `request-${id}`,
+  }) as unknown as ExecutionContext;
 
-function setUp(url: string, options: { timeoutMs?: number; fetch?: typeof fetch } = {}, authorization: Pick<Parameters<typeof createMail>[0], "memberships" | "serviceAccounts"> = {}) {
+function setUp(
+  url: string,
+  options: { timeoutMs?: number; fetch?: typeof fetch } = {},
+  authorization: Pick<Parameters<typeof createMail>[0], "memberships" | "serviceAccounts"> = {},
+) {
   const values: Record<string, ConfigValue> = { "mail.native.mode": "test", "mail.native.url": url };
-  const settings = mailSettingsOf({ value: async <T extends ConfigValue>(key: string) => values[key] as T | undefined, secret: async () => SECRET });
+  const settings = mailSettingsOf({
+    value: async <T extends ConfigValue>(key: string) => values[key] as T | undefined,
+    secret: async () => SECRET,
+  });
   const published: { type: string; data: Record<string, unknown> }[] = [];
   const audit = memoryAudit();
   const repository = memoryMail();
   const people = ["ada", "grace", "hedy"].map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) }));
   const mail = createMail({
-    ...authorization, settings, repository, audit, provider: nativeProvider((workspace) => settings.nativeConnection(workspace), options),
-    events: { publish: async (_context: unknown, type: string, data: Record<string, unknown>) => { published.push({ type, data }); } } as never,
-    people: async (_workspace, ids) => people.filter((person) => ids.includes(person.id)), wait: async () => {},
+    ...authorization,
+    settings,
+    repository,
+    audit,
+    provider: nativeProvider((workspace) => settings.nativeConnection(workspace), options),
+    events: {
+      publish: async (_context: unknown, type: string, data: Record<string, unknown>) => {
+        published.push({ type, data });
+      },
+    } as never,
+    people: async (_workspace, ids) => people.filter((person) => ids.includes(person.id)),
+    wait: async () => {},
   });
   return { mail, published, audit, repository };
 }
 
 /** Puts a message straight into a mailbox, as mail brought in would be, with its own date and files. */
-async function seed(url: string, address: string, message: { from: string; subject: string; text: string; receivedAt: string; file?: string; sentAt?: string; language?: string[] }) {
-  const headers = { authorization: `Bearer ${SECRET}`, "x-workspace-id": "default", "content-type": "application/json" };
-  const mbxList = (await (await fetch(`${url}/internal/v1/mailboxes?workspaceId=default&address=${encodeURIComponent(address)}`, { headers })).json()) as { mailboxes: { id: string }[] };
+async function seed(
+  url: string,
+  address: string,
+  message: {
+    from: string;
+    subject: string;
+    text: string;
+    receivedAt: string;
+    file?: string;
+    sentAt?: string;
+    language?: string[];
+  },
+) {
+  const headers = {
+    authorization: `Bearer ${SECRET}`,
+    "x-workspace-id": "default",
+    "content-type": "application/json",
+  };
+  const mbxList = (await (
+    await fetch(`${url}/internal/v1/mailboxes?workspaceId=default&address=${encodeURIComponent(address)}`, { headers })
+  ).json()) as { mailboxes: { id: string }[] };
   const mailboxId = mbxList.mailboxes[0].id;
   const crlf = "\r\n";
   const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
@@ -108,26 +157,39 @@ async function seed(url: string, address: string, message: { from: string; subje
   });
 }
 
-test("a live search detail batch cannot cross mailboxes or survive access withdrawal", async t => {
+test("a live search detail batch cannot cross mailboxes or survive access withdrawal", async (t) => {
   const url = await launch(t);
-  const owner = as("hedy", "owner"), ada = as("ada");
+  const owner = as("hedy", "owner"),
+    ada = as("ada");
   const binding = { user: "ada", address: ALICE };
   let revoke: (() => Promise<unknown>) | undefined;
   let batches = 0;
-  const { mail } = setUp(url, { fetch: async (input, init) => {
-    const response = await fetch(input, init);
-    if (String(input).endsWith("/search/details")) {
-      batches++;
-      await revoke?.();
-    }
-    return response;
-  } });
+  const { mail } = setUp(url, {
+    fetch: async (input, init) => {
+      const response = await fetch(input, init);
+      if (String(input).endsWith("/search/details")) {
+        batches++;
+        await revoke?.();
+      }
+      return response;
+    },
+  });
   await mail.bind(owner, { ...binding, bound: true });
-  const message = { from: "sender@example.test", subject: "Dispatch", text: "Current schedule", receivedAt: "2024-03-10T09:00:00Z" };
+  const message = {
+    from: "sender@example.test",
+    subject: "Dispatch",
+    text: "Current schedule",
+    receivedAt: "2024-03-10T09:00:00Z",
+  };
   for (const address of [ALICE, BOB]) await seed(url, address, message);
-  const id = async (mailbox: string) => (await mail.search(owner, { mailbox, subject: message.subject })).messages[0].id;
-  const own = await id(ALICE), other = await id(BOB);
-  assert.deepEqual((await mail.searchDetails(ada, ALICE, [own, other]))?.map(row => row.id), [own]);
+  const id = async (mailbox: string) =>
+    (await mail.search(owner, { mailbox, subject: message.subject })).messages[0].id;
+  const own = await id(ALICE),
+    other = await id(BOB);
+  assert.deepEqual(
+    (await mail.searchDetails(ada, ALICE, [own, other]))?.map((row) => row.id),
+    [own],
+  );
   await assert.rejects(mail.searchDetails(ada, BOB, [other]), { code: "forbidden" });
   assert.equal(batches, 1);
   revoke = () => mail.bind(owner, { ...binding, bound: false });
@@ -139,16 +201,53 @@ test("a person finds mail by sender, dates and files together, within a folder o
   const url = await launch(t);
   const { mail } = setUp(url);
   const hedy = as("hedy", "owner");
-  await seed(url, BOB, { from: "carol@example.com", subject: "Invoice March", text: "The invoice for March is attached.", receivedAt: "2024-03-10T09:00:00Z", file: "total: 120" });
-  await seed(url, BOB, { from: "carol@example.com", subject: "Invoice April", text: "No file this time.", receivedAt: "2024-04-10T09:00:00Z" });
-  await seed(url, BOB, { from: "dave@example.com", subject: "Invoice March", text: "Mine has a file too.", receivedAt: "2024-03-12T09:00:00Z", file: "total: 80" });
-  await seed(url, BOB, { from: "carol@example.com", subject: "Lunch", text: "Friday?", receivedAt: "2025-01-02T09:00:00Z", file: "menu" });
+  await seed(url, BOB, {
+    from: "carol@example.com",
+    subject: "Invoice March",
+    text: "The invoice for March is attached.",
+    receivedAt: "2024-03-10T09:00:00Z",
+    file: "total: 120",
+  });
+  await seed(url, BOB, {
+    from: "carol@example.com",
+    subject: "Invoice April",
+    text: "No file this time.",
+    receivedAt: "2024-04-10T09:00:00Z",
+  });
+  await seed(url, BOB, {
+    from: "dave@example.com",
+    subject: "Invoice March",
+    text: "Mine has a file too.",
+    receivedAt: "2024-03-12T09:00:00Z",
+    file: "total: 80",
+  });
+  await seed(url, BOB, {
+    from: "carol@example.com",
+    subject: "Lunch",
+    text: "Friday?",
+    receivedAt: "2025-01-02T09:00:00Z",
+    file: "menu",
+  });
 
-  const subjects = async (query: Record<string, unknown>) => (await mail.search(hedy, { mailbox: BOB, ...query })).messages.map((message) => `${message.from} ${message.subject}`);
+  const subjects = async (query: Record<string, unknown>) =>
+    (await mail.search(hedy, { mailbox: BOB, ...query })).messages.map(
+      (message) => `${message.from} ${message.subject}`,
+    );
   assert.equal((await mail.search(hedy, { mailbox: BOB })).total, 4);
   // Sender, a range of dates and having files, together: one message.
-  assert.deepEqual(await subjects({ from: "carol", after: Date.parse("2024-01-01"), before: Date.parse("2024-12-31"), hasAttachment: true }), ["carol@example.com Invoice March"]);
-  assert.deepEqual(await subjects({ subject: "invoice", body: "file" }), ["carol@example.com Invoice April", "dave@example.com Invoice March"]);
+  assert.deepEqual(
+    await subjects({
+      from: "carol",
+      after: Date.parse("2024-01-01"),
+      before: Date.parse("2024-12-31"),
+      hasAttachment: true,
+    }),
+    ["carol@example.com Invoice March"],
+  );
+  assert.deepEqual(await subjects({ subject: "invoice", body: "file" }), [
+    "carol@example.com Invoice April",
+    "dave@example.com Invoice March",
+  ]);
   assert.deepEqual(await subjects({ text: "friday" }), ["carol@example.com Lunch"]);
   assert.deepEqual(await subjects({ to: "bob@", hasAttachment: false }), ["carol@example.com Invoice April"]);
   // Sent mail is its own folder; the whole mailbox holds both.
@@ -173,7 +272,14 @@ test("a person reads a conversation, replies to all and forwards with its files,
   const url = await launch(t);
   const { mail, published } = setUp(url);
   const hedy = as("hedy", "owner");
-  const sent = await mail.send(hedy, { mailbox: ALICE, to: [BOB], cc: ["carol@openworkspace.test"], subject: "Plan", text: "Here is the plan.", attachments: [{ name: "plan.txt", type: "text/plain", content: Buffer.from("step one").toString("base64") }] });
+  const sent = await mail.send(hedy, {
+    mailbox: ALICE,
+    to: [BOB],
+    cc: ["carol@openworkspace.test"],
+    subject: "Plan",
+    text: "Here is the plan.",
+    attachments: [{ name: "plan.txt", type: "text/plain", content: Buffer.from("step one").toString("base64") }],
+  });
   // carol is not a mailbox of the instance: the server refuses her and takes Bob.
   assert.equal(sent.state, "partial");
   const [received] = (await mail.search(hedy, { mailbox: BOB })).messages;
@@ -187,41 +293,87 @@ test("a person reads a conversation, replies to all and forwards with its files,
   assert.equal(message.text, "Here is the plan.");
   assert.deepEqual(message.cc, ["carol@openworkspace.test"]);
   assert.deepEqual(message.folders, ["inbox"]);
-  const file = await mail.attachment(hedy, { mailbox: BOB, message: message.id, attachment: message.attachments[0].blobId });
+  const file = await mail.attachment(hedy, {
+    mailbox: BOB,
+    message: message.id,
+    attachment: message.attachments[0].blobId,
+  });
   assert.equal(Buffer.from(file.content, "base64").toString(), "step one");
   assert.equal(file.name, "plan.txt");
-  await assert.rejects(mail.attachment(hedy, { mailbox: BOB, message: message.id, attachment: "Bnothere" }), { code: "not_found" });
+  await assert.rejects(mail.attachment(hedy, { mailbox: BOB, message: message.id, attachment: "Bnothere" }), {
+    code: "not_found",
+  });
 
   await mail.mark(hedy, { mailbox: BOB, messages: [received.id], seen: true });
   assert.equal((await mail.search(hedy, { mailbox: BOB })).messages[0].unread, false);
 
   // Replying to all goes to Alice with carol copied, Re: before the subject, in the same conversation.
-  const reply = await mail.reply(hedy, { mailbox: BOB, message: received.id, all: true, text: "Looks good.", ifUnanswered: true });
-  assert.deepEqual(reply.recipients.map((recipient) => recipient.address), [ALICE, "carol@openworkspace.test"]);
+  const reply = await mail.reply(hedy, {
+    mailbox: BOB,
+    message: received.id,
+    all: true,
+    text: "Looks good.",
+    ifUnanswered: true,
+  });
+  assert.deepEqual(
+    reply.recipients.map((recipient) => recipient.address),
+    [ALICE, "carol@openworkspace.test"],
+  );
   const [answer] = (await mail.search(hedy, { mailbox: ALICE })).messages;
   assert.equal(answer.subject, "Re: Plan");
   const conversation = await mail.thread(hedy, { mailbox: ALICE, message: answer.id });
-  assert.deepEqual(conversation.messages.map((entry) => entry.subject), ["Plan", "Re: Plan"]);
-  assert.match(conversation.messages[1].text, /^Looks good\.\n\nOn .+, alice@openworkspace\.test wrote:\n> Here is the plan\.$/);
+  assert.deepEqual(
+    conversation.messages.map((entry) => entry.subject),
+    ["Plan", "Re: Plan"],
+  );
+  assert.match(
+    conversation.messages[1].text,
+    /^Looks good\.\n\nOn .+, alice@openworkspace\.test wrote:\n> Here is the plan\.$/,
+  );
   assert.deepEqual(conversation.messages[0].folders, ["sent"]);
 
   // Forwarding carries the files.
   await mail.forward(hedy, { mailbox: BOB, message: received.id, to: [ALICE], text: "FYI" });
   const forwarded = (await mail.search(hedy, { mailbox: ALICE, subject: "Fwd" })).messages[0];
-  const read = (await mail.thread(hedy, { mailbox: ALICE, message: forwarded.id })).messages.find((entry) => entry.id === forwarded.id)!;
+  const read = (await mail.thread(hedy, { mailbox: ALICE, message: forwarded.id })).messages.find(
+    (entry) => entry.id === forwarded.id,
+  )!;
   assert.equal(read.subject, "Fwd: Plan");
   assert.match(read.text, /^FYI\n\n---------- Forwarded message ---------\nFrom: alice@openworkspace\.test\n/);
-  assert.deepEqual(read.attachments.map((attachment) => attachment.name), ["plan.txt"]);
-  assert.equal(Buffer.from((await mail.attachment(hedy, { mailbox: ALICE, message: read.id, attachment: read.attachments[0].blobId })).content, "base64").toString(), "step one");
+  assert.deepEqual(
+    read.attachments.map((attachment) => attachment.name),
+    ["plan.txt"],
+  );
+  assert.equal(
+    Buffer.from(
+      (await mail.attachment(hedy, { mailbox: ALICE, message: read.id, attachment: read.attachments[0].blobId }))
+        .content,
+      "base64",
+    ).toString(),
+    "step one",
+  );
 
-  assert.deepEqual(published.map((event) => event.type).filter((type) => type !== "mail.delivery.changed"), ["mail.message.sent", "mail.message.marked", "mail.message.sent", "mail.message.sent"]);
-  assert.deepEqual(published.filter((event) => event.type === "mail.message.sent").map((event) => event.data.kind), ["new", "reply", "forward"]);
+  assert.deepEqual(
+    published.map((event) => event.type).filter((type) => type !== "mail.delivery.changed"),
+    ["mail.message.sent", "mail.message.marked", "mail.message.sent", "mail.message.sent"],
+  );
+  assert.deepEqual(
+    published.filter((event) => event.type === "mail.message.sent").map((event) => event.data.kind),
+    ["new", "reply", "forward"],
+  );
   // Events say what happened, never what was written.
   assert.ok(!JSON.stringify(published).includes("plan"));
   // Too much to carry, or nobody to send to, is refused before anything is sent.
   await assert.rejects(mail.send(hedy, { mailbox: ALICE, to: [], subject: "Nobody" }), { code: "invalid_input" });
   await assert.rejects(mail.send(hedy, { mailbox: ALICE, to: ["not an address"] }), { code: "invalid_input" });
-  await assert.rejects(mail.send(hedy, { mailbox: ALICE, to: [BOB], attachments: [{ name: "big.bin", content: Buffer.alloc(26 * 1024 * 1024).toString("base64") }] }), { code: "invalid_input" });
+  await assert.rejects(
+    mail.send(hedy, {
+      mailbox: ALICE,
+      to: [BOB],
+      attachments: [{ name: "big.bin", content: Buffer.alloc(26 * 1024 * 1024).toString("base64") }],
+    }),
+    { code: "invalid_input" },
+  );
 });
 
 test("a send that times out is looked for before it is tried again, and never delivered twice (MAIL-021)", async (t) => {
@@ -230,7 +382,11 @@ test("a send that times out is looked for before it is tried again, and never de
   const { mail, repository } = setUp(url, { timeoutMs: 300 });
   const hedy = as("hedy", "owner");
   const input = { mailbox: ALICE, send: "send-1", to: [BOB], subject: "Once", text: "Only once." };
-  await assert.rejects(mail.send(hedy, input), (error: Error & { code?: string; retryable?: boolean }) => error.code === "unavailable" && /same send id/.test(error.message));
+  await assert.rejects(
+    mail.send(hedy, input),
+    (error: Error & { code?: string; retryable?: boolean }) =>
+      error.code === "unavailable" && /same send id/.test(error.message),
+  );
   assert.equal((await repository.send("default", "send-1"))?.state, "pending");
   // The submission did go out meanwhile. Tried again with the same id, it is found and not sent again.
   await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -247,7 +403,14 @@ test("a send that times out is looked for before it is tried again, and never de
 
   // A retry whose first attempt never reached the instance sends it once.
   const client = nativeClient({ url, secret: SECRET }, { workspace: "default" });
-  const message = { send: "send-2", messageId: "<never-sent@openworkspace.test>", from: ALICE, to: [BOB], subject: "Never sent", text: "" };
+  const message = {
+    send: "send-2",
+    messageId: "<never-sent@openworkspace.test>",
+    from: ALICE,
+    to: [BOB],
+    subject: "Never sent",
+    text: "",
+  };
   assert.equal((await client.send(ALICE, message, { retry: true })).found, undefined);
   assert.equal((await client.search({ address: BOB }, { subject: "Never sent", limit: 10 })).total, 1);
 });
@@ -255,14 +418,21 @@ test("a send that times out is looked for before it is tried again, and never de
 test("shared mailboxes: members read and send as rights allow, sent mail stays shared, the audit names the sender, removal ends access (MAIL-024, MAT-02)", async (t) => {
   const url = await launch(t);
   const { mail, published, audit } = setUp(url);
-  const hedy = as("hedy", "owner"), ada = as("ada"), grace = as("grace");
+  const hedy = as("hedy", "owner"),
+    ada = as("ada"),
+    grace = as("grace");
   // Ada's mailbox is alice@ and Grace's bob@; both reach support@ through them.
   await mail.bind(hedy, { user: "ada", address: ALICE, bound: true });
   await mail.bind(hedy, { user: "grace", address: BOB, bound: true });
   await assert.rejects(mail.bind(ada, { user: "ada", address: BOB, bound: true }), { code: "forbidden" });
-  await assert.rejects(mail.bind(hedy, { user: "ada", address: "nobody@openworkspace.test", bound: true }), { code: "not_found" });
+  await assert.rejects(mail.bind(hedy, { user: "ada", address: "nobody@openworkspace.test", bound: true }), {
+    code: "not_found",
+  });
   await assert.rejects(mail.bind(hedy, { user: "stranger", address: BOB, bound: true }), { code: "invalid_input" });
-  assert.deepEqual((await mail.mailboxes(ada)).map((mailbox) => `${mailbox.kind} ${mailbox.address}`), [`personal ${ALICE}`]);
+  assert.deepEqual(
+    (await mail.mailboxes(ada)).map((mailbox) => `${mailbox.kind} ${mailbox.address}`),
+    [`personal ${ALICE}`],
+  );
 
   await assert.rejects(mail.sharedCreate(ada, { address: SUPPORT }), { code: "forbidden" });
   await assert.rejects(mail.sharedCreate(hedy, { address: ALICE }), { code: "conflict" });
@@ -271,24 +441,62 @@ test("shared mailboxes: members read and send as rights allow, sent mail stays s
   assert.deepEqual(made.members, []);
   await assert.rejects(mail.sharedCreate(hedy, { address: SUPPORT }), { code: "conflict" });
   await mail.sharedMemberSet(hedy, { mailbox: SUPPORT, user: "ada", read: true, sendAs: true, manage: false });
-  const both = await mail.sharedMemberSet(hedy, { mailbox: SUPPORT, user: "grace", read: true, sendAs: false, manage: false });
-  assert.deepEqual(both.members.map((member) => [member.name, member.read, member.sendAs]), [["Ada", true, true], ["Grace", true, false]]);
+  const both = await mail.sharedMemberSet(hedy, {
+    mailbox: SUPPORT,
+    user: "grace",
+    read: true,
+    sendAs: false,
+    manage: false,
+  });
+  assert.deepEqual(
+    both.members.map((member) => [member.name, member.read, member.sendAs]),
+    [
+      ["Ada", true, true],
+      ["Grace", true, false],
+    ],
+  );
   const page = await mail.sharedList(hedy, { address: SUPPORT, memberOffset: 1, memberLimit: 1 });
-  assert.deepEqual(page[0].members.map(member => member.user), ["grace"]);
-  await assert.rejects(mail.sharedMemberSet(hedy, {
-    mailbox: SUPPORT, user: "ada", read: true, sendAs: false, manage: false, createOnly: true,
-  }), { code: "conflict" });
+  assert.deepEqual(
+    page[0].members.map((member) => member.user),
+    ["grace"],
+  );
+  await assert.rejects(
+    mail.sharedMemberSet(hedy, {
+      mailbox: SUPPORT,
+      user: "ada",
+      read: true,
+      sendAs: false,
+      manage: false,
+      createOnly: true,
+    }),
+    { code: "conflict" },
+  );
   assert.deepEqual((await mail.sharedList(hedy))[0].members, both.members);
   // Hedy has no mailbox of her own bound, so she cannot be a member who reads.
-  await assert.rejects(mail.sharedMemberSet(hedy, { mailbox: SUPPORT, user: "hedy", read: true, sendAs: false, manage: false }), { code: "precondition_failed" });
+  await assert.rejects(
+    mail.sharedMemberSet(hedy, { mailbox: SUPPORT, user: "hedy", read: true, sendAs: false, manage: false }),
+    { code: "precondition_failed" },
+  );
   // Grace does not manage it.
-  await assert.rejects(mail.sharedMemberSet(grace, { mailbox: SUPPORT, user: "grace", read: true, sendAs: true, manage: true }), { code: "forbidden" });
+  await assert.rejects(
+    mail.sharedMemberSet(grace, { mailbox: SUPPORT, user: "grace", read: true, sendAs: true, manage: true }),
+    { code: "forbidden" },
+  );
   assert.deepEqual(await mail.sharedList(grace), []);
-  assert.deepEqual((await mail.sharedList(hedy)).map((shared) => shared.address), [SUPPORT]);
+  assert.deepEqual(
+    (await mail.sharedList(hedy)).map((shared) => shared.address),
+    [SUPPORT],
+  );
 
   // Both see support@ in their menu after their own, with their rights.
-  assert.deepEqual((await mail.mailboxes(ada)).map((mailbox) => `${mailbox.kind} ${mailbox.address} ${mailbox.rights.sendAs}`), [`personal ${ALICE} true`, `shared ${SUPPORT} true`]);
-  assert.deepEqual((await mail.mailboxes(grace)).map((mailbox) => `${mailbox.kind} ${mailbox.address} ${mailbox.rights.sendAs}`), [`personal ${BOB} true`, `shared ${SUPPORT} false`]);
+  assert.deepEqual(
+    (await mail.mailboxes(ada)).map((mailbox) => `${mailbox.kind} ${mailbox.address} ${mailbox.rights.sendAs}`),
+    [`personal ${ALICE} true`, `shared ${SUPPORT} true`],
+  );
+  assert.deepEqual(
+    (await mail.mailboxes(grace)).map((mailbox) => `${mailbox.kind} ${mailbox.address} ${mailbox.rights.sendAs}`),
+    [`personal ${BOB} true`, `shared ${SUPPORT} false`],
+  );
 
   // A customer writes to support@; both members find it there, and only there.
   await mail.send(hedy, { mailbox: BOB, to: [SUPPORT], subject: "Help please", text: "My sheet will not open." });
@@ -302,39 +510,84 @@ test("shared mailboxes: members read and send as rights allow, sent mail stays s
   assert.equal(reply.state, "submitted");
   const back = (await mail.search(grace, { mailbox: BOB, subject: "Re: Help please" })).messages[0];
   assert.equal(back.from, SUPPORT);
-  assert.deepEqual((await mail.search(grace, { mailbox: SUPPORT, folder: "sent" })).messages.map((message) => message.subject), ["Re: Help please"]);
-  assert.deepEqual((await mail.search(ada, { mailbox: ALICE, folder: "sent" })).messages, [], "not in the member's own sent mail");
+  assert.deepEqual(
+    (await mail.search(grace, { mailbox: SUPPORT, folder: "sent" })).messages.map((message) => message.subject),
+    ["Re: Help please"],
+  );
+  assert.deepEqual(
+    (await mail.search(ada, { mailbox: ALICE, folder: "sent" })).messages,
+    [],
+    "not in the member's own sent mail",
+  );
   const records = await audit.list({ workspace: "default", resource: SUPPORT, limit: 10 });
-  assert.deepEqual(records.map((record) => [record.actor.id, record.capability, record.operation?.onBehalfOf]), [["ada", "mail.message.reply", SUPPORT]]);
-  assert.deepEqual(published.find((event) => event.type === "mail.message.sent" && event.data.mailbox === SUPPORT)?.data.shared, true);
+  assert.deepEqual(
+    records.map((record) => [record.actor.id, record.capability, record.operation?.onBehalfOf]),
+    [["ada", "mail.message.reply", SUPPORT]],
+  );
+  assert.deepEqual(
+    published.find((event) => event.type === "mail.message.sent" && event.data.mailbox === SUPPORT)?.data.shared,
+    true,
+  );
 
   // Bob may only read: his send as support@ is refused by the server, and so are his reply and forward.
-  await assert.rejects(mail.send(grace, { mailbox: SUPPORT, to: [ALICE], subject: "From Bob", text: "?" }), { code: "forbidden" });
+  await assert.rejects(mail.send(grace, { mailbox: SUPPORT, to: [ALICE], subject: "From Bob", text: "?" }), {
+    code: "forbidden",
+  });
   await assert.rejects(mail.reply(grace, { mailbox: SUPPORT, message: question.id, text: "?" }), { code: "forbidden" });
-  await assert.rejects(mail.forward(grace, { mailbox: SUPPORT, message: question.id, to: [ALICE] }), { code: "forbidden" });
+  await assert.rejects(mail.forward(grace, { mailbox: SUPPORT, message: question.id, to: [ALICE] }), {
+    code: "forbidden",
+  });
 
   // Bob's access is taken away: the menu no longer lists it, opening it is refused.
   const admin = nativeClient({ url, secret: SECRET }, { workspace: "default" });
-  const mixed = { send: "support-mixed", messageId: "mixed@openworkspace.test", from: SUPPORT, to: [BOB, "check@outside.invalid"], subject: "Mixed replies", text: "Two recipients" };
+  const mixed = {
+    send: "support-mixed",
+    messageId: "mixed@openworkspace.test",
+    from: SUPPORT,
+    to: [BOB, "check@outside.invalid"],
+    subject: "Mixed replies",
+    text: "Two recipients",
+  };
   const shared = { address: SUPPORT, via: ALICE };
   assert.equal((await admin.send(shared, mixed)).state, "partial");
   assert.equal((await admin.send(shared, mixed, { retry: true })).found, true);
   assert.equal((await mail.search(ada, { mailbox: ALICE, folder: "sent", subject: mixed.subject })).messages.length, 0);
-  assert.equal((await mail.search(ada, { mailbox: SUPPORT, folder: "sent", subject: mixed.subject })).messages.length, 1);
+  assert.equal(
+    (await mail.search(ada, { mailbox: SUPPORT, folder: "sent", subject: mixed.subject })).messages.length,
+    1,
+  );
   assert.equal((await mail.search(grace, { mailbox: BOB, subject: mixed.subject })).messages.length, 1);
 
   await mail.sharedMemberSet(hedy, { mailbox: SUPPORT, user: "grace", read: false, sendAs: false, manage: false });
-  assert.deepEqual((await mail.mailboxes(grace)).map((mailbox) => mailbox.address), [BOB]);
+  assert.deepEqual(
+    (await mail.mailboxes(grace)).map((mailbox) => mailbox.address),
+    [BOB],
+  );
   await assert.rejects(mail.search(grace, { mailbox: SUPPORT }), { code: "forbidden" });
   assert.ok(await admin.domains());
 
   // Removing the mailbox ends Ada's access too; its mail stays on the server.
   await assert.rejects(mail.sharedRemove(ada, { mailbox: SUPPORT }), { code: "forbidden" });
   await mail.sharedRemove(hedy, { mailbox: SUPPORT });
-  assert.deepEqual((await mail.mailboxes(ada)).map((mailbox) => mailbox.address), [ALICE]);
+  assert.deepEqual(
+    (await mail.mailboxes(ada)).map((mailbox) => mailbox.address),
+    [ALICE],
+  );
   await assert.rejects(mail.search(ada, { mailbox: SUPPORT }), { code: "forbidden" });
-  assert.deepEqual(published.filter((event) => event.type.startsWith("mail.shared.") || event.type === "mail.binding.changed").map((event) => event.type),
-    ["mail.binding.changed", "mail.binding.changed", "mail.shared.created", "mail.shared.member.changed", "mail.shared.member.changed", "mail.shared.member.changed", "mail.shared.removed"]);
+  assert.deepEqual(
+    published
+      .filter((event) => event.type.startsWith("mail.shared.") || event.type === "mail.binding.changed")
+      .map((event) => event.type),
+    [
+      "mail.binding.changed",
+      "mail.binding.changed",
+      "mail.shared.created",
+      "mail.shared.member.changed",
+      "mail.shared.member.changed",
+      "mail.shared.member.changed",
+      "mail.shared.removed",
+    ],
+  );
   // Taking a person's mailbox away.
   await mail.bind(hedy, { user: "grace", address: BOB, bound: false });
   assert.deepEqual(await mail.mailboxes(grace), []);
@@ -342,7 +595,12 @@ test("shared mailboxes: members read and send as rights allow, sent mail stays s
 });
 
 test("a message with HTML only is read as its text, with nothing of the markup", () => {
-  assert.equal(textOfHtml("<html><head><style>p{}</style></head><body><p>Hello&nbsp;<b>Bob</b></p><script>alert(1)</script><p>A &amp; B &#x263A;</p><img src=\"https://tracker.example/p.gif\"></body></html>"), "Hello Bob\nA & B ☺");
+  assert.equal(
+    textOfHtml(
+      '<html><head><style>p{}</style></head><body><p>Hello&nbsp;<b>Bob</b></p><script>alert(1)</script><p>A &amp; B &#x263A;</p><img src="https://tracker.example/p.gif"></body></html>',
+    ),
+    "Hello Bob\nA & B ☺",
+  );
 });
 
 test("a message keeps its own date with its sender's offset and its declared language, apart from when it arrived (G7, GLB-049)", async (t) => {
@@ -350,52 +608,115 @@ test("a message keeps its own date with its sender's offset and its declared lan
   const { mail } = setUp(url);
   const hedy = as("hedy", "owner");
   // Written in Shanghai at 09:00 on its sender's clock, received an hour and a half later; its text says it is Chinese.
-  await seed(url, BOB, { from: "li@example.cn", subject: "季度报告", text: "附件是报告。", sentAt: "2026-12-03T09:00:00+08:00", receivedAt: "2026-12-03T02:30:00Z", language: ["zh-CN"] });
+  await seed(url, BOB, {
+    from: "li@example.cn",
+    subject: "季度报告",
+    text: "附件是报告。",
+    sentAt: "2026-12-03T09:00:00+08:00",
+    receivedAt: "2026-12-03T02:30:00Z",
+    language: ["zh-CN"],
+  });
   const [summary] = (await mail.search(hedy, { mailbox: BOB, subject: "季度报告" })).messages;
   assert.deepEqual(summary.sent, { at: Date.parse("2026-12-03T01:00:00Z"), offset: "+08:00" });
-  assert.equal(summary.receivedAt, Date.parse("2026-12-03T02:30:00Z"), "when it arrived stays apart from when it was sent");
+  assert.equal(
+    summary.receivedAt,
+    Date.parse("2026-12-03T02:30:00Z"),
+    "when it arrived stays apart from when it was sent",
+  );
   const read = await mail.thread(hedy, { mailbox: BOB, message: summary.id });
   const message = read.messages.find((entry) => entry.id === summary.id)!;
-  assert.deepEqual([message.sent, message.receivedAt, message.language, message.subject], [summary.sent, summary.receivedAt, ["zh-CN"], "季度报告"]);
+  assert.deepEqual(
+    [message.sent, message.receivedAt, message.language, message.subject],
+    [summary.sent, summary.receivedAt, ["zh-CN"], "季度报告"],
+  );
   // The provider says what it keeps, for the page and for programs.
   const mailboxes = await mail.mailboxes(hedy);
-  assert.deepEqual(mailboxes.find((entry) => entry.address === BOB)?.regional, { sentDate: "offset", receivedDate: true, contentLanguage: true, storage: "organization" });
+  assert.deepEqual(mailboxes.find((entry) => entry.address === BOB)?.regional, {
+    sentDate: "offset",
+    receivedDate: true,
+    contentLanguage: true,
+    storage: "organization",
+  });
 });
 
-test("a withdrawn organization grant stops native mail submission at its release point", async t => {
+test("a withdrawn organization grant stops native mail submission at its release point", async (t) => {
   const url = await launch(t);
-  let authorized = true, uploads = 0, submissions = 0;
-  const client = nativeClient({ url, secret: SECRET }, { workspace: "default", fetch: async (input, init) => {
-    const endpoint = String(input);
-    const upload = endpoint.includes("/internal/v1/blobs");
-    if (upload) ++uploads;
-    if (endpoint.includes("/send")) ++submissions;
-    const response = await fetch(input, init);
-    if (upload) authorized = false;
-    return response;
-  } });
-  const authorize = async () => { if (!authorized) throw new Error("The approved organization sender changed."); };
-  await assert.rejects(client.send(ALICE, {
-    send: "withdraw-upload", messageId: "<withdraw-upload@openworkspace.test>", from: ALICE, to: [BOB],
-    subject: "Withdrawn", text: "Should stay unsent", attachments: [{ name: "note.txt", type: "text/plain", bytes: Uint8Array.of(65) }],
-  }, { authorize }), /approved organization sender changed/);
+  let authorized = true,
+    uploads = 0,
+    submissions = 0;
+  const client = nativeClient(
+    { url, secret: SECRET },
+    {
+      workspace: "default",
+      fetch: async (input, init) => {
+        const endpoint = String(input);
+        const upload = endpoint.includes("/internal/v1/blobs");
+        if (upload) ++uploads;
+        if (endpoint.includes("/send")) ++submissions;
+        const response = await fetch(input, init);
+        if (upload) authorized = false;
+        return response;
+      },
+    },
+  );
+  const authorize = async () => {
+    if (!authorized) throw new Error("The approved organization sender changed.");
+  };
+  await assert.rejects(
+    client.send(
+      ALICE,
+      {
+        send: "withdraw-upload",
+        messageId: "<withdraw-upload@openworkspace.test>",
+        from: ALICE,
+        to: [BOB],
+        subject: "Withdrawn",
+        text: "Should stay unsent",
+        attachments: [{ name: "note.txt", type: "text/plain", bytes: Uint8Array.of(65) }],
+      },
+      { authorize },
+    ),
+    /approved organization sender changed/,
+  );
   assert.equal(uploads, 1);
   assert.equal(submissions, 0);
 });
 
-test("a change of administrator or service account during native mail verification prevents a sender grant", async t => {
+test("a change of administrator or service account during native mail verification prevents a sender grant", async (t) => {
   const url = await launch(t);
   for (const changed of ["administrator", "service"]) {
     let verified = false;
-    const { mail, repository } = setUp(url, { fetch: async (input, init) => {
-      const response = await fetch(input, init);
-      if (String(input).includes("/internal/v1/mailboxes")) verified = true;
-      return response;
-    } }, {
-      memberships: { of: async () => [{ id: "default", name: "Default", role: verified && changed === "administrator" ? "member" : "owner" }] },
-      serviceAccounts: { of: async id => ({ id, workspace: "default", name: "Operations", scopes: ["write"], active: !(verified && changed === "service") }), people: async () => [] },
-    });
-    await assert.rejects(mail.bindSender(as("ada", "owner"), { serviceAccount: "operations", address: ALICE, bound: true }), { code: changed === "administrator" ? "forbidden" : "invalid_input" });
+    const { mail, repository } = setUp(
+      url,
+      {
+        fetch: async (input, init) => {
+          const response = await fetch(input, init);
+          if (String(input).includes("/internal/v1/mailboxes")) verified = true;
+          return response;
+        },
+      },
+      {
+        memberships: {
+          of: async () => [
+            { id: "default", name: "Default", role: verified && changed === "administrator" ? "member" : "owner" },
+          ],
+        },
+        serviceAccounts: {
+          of: async (id) => ({
+            id,
+            workspace: "default",
+            name: "Operations",
+            scopes: ["write"],
+            active: !(verified && changed === "service"),
+          }),
+          people: async () => [],
+        },
+      },
+    );
+    await assert.rejects(
+      mail.bindSender(as("ada", "owner"), { serviceAccount: "operations", address: ALICE, bound: true }),
+      { code: changed === "administrator" ? "forbidden" : "invalid_input" },
+    );
     assert.ok(verified);
     assert.deepEqual(await repository.bindings("default"), []);
   }

@@ -13,7 +13,10 @@ export function installCli(home: string) {
   symlinkSync(resolve("apps/cli/node_modules"), join(source, "node_modules"), "junction");
   const installation = join(home, "installation");
   mkdirSync(installation);
-  execSync("npm install --prefix . --offline --ignore-scripts --no-audit --no-fund --no-package-lock ../source", { cwd: installation, stdio: "pipe" });
+  execSync("npm install --prefix . --offline --ignore-scripts --no-audit --no-fund --no-package-lock ../source", {
+    cwd: installation,
+    stdio: "pipe",
+  });
   accessSync(join(installation, "node_modules/.bin", process.platform === "win32" ? "ows.cmd" : "ows"), constants.F_OK);
 }
 
@@ -22,15 +25,28 @@ export function cli(home: string, ...args: string[]) {
   const fromPackage = existsSync(installed);
   const env = { ...process.env, XDG_CONFIG_HOME: home, WORKSPACE_SERVER: PAGE };
   // Windows installs a .cmd shim. Invoke its installed Node entry directly without interpreting arguments in a shell.
-  const child = fromPackage && process.platform !== "win32"
-    ? spawn(join(home, "installation/node_modules/.bin/ows"), args, { env })
-    : spawn(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning",
-      fromPackage ? installed : "apps/cli/src/main.ts", ...args], { env });
+  const child =
+    fromPackage && process.platform !== "win32"
+      ? spawn(join(home, "installation/node_modules/.bin/ows"), args, { env })
+      : spawn(
+          process.execPath,
+          [
+            "--experimental-strip-types",
+            "--no-warnings=ExperimentalWarning",
+            fromPackage ? installed : "apps/cli/src/main.ts",
+            ...args,
+          ],
+          { env },
+        );
   let out = "";
   let err = "";
   // A multibyte character in a large translated catalog can straddle two pipe chunks.
-  child.stdout.setEncoding("utf8").on("data", (chunk) => { out += chunk; });
-  child.stderr.setEncoding("utf8").on("data", (chunk) => { err += chunk; });
+  child.stdout.setEncoding("utf8").on("data", (chunk) => {
+    out += chunk;
+  });
+  child.stderr.setEncoding("utf8").on("data", (chunk) => {
+    err += chunk;
+  });
   const ended = new Promise<number>((resolve) => child.on("close", (code) => resolve(code ?? 1)));
   return { output: () => out, errors: () => err, ended };
 }
@@ -41,13 +57,17 @@ export function cli(home: string, ...args: string[]) {
  */
 export async function signInCli(home: string, page: Page, trust?: string, args: string[] = ["login"]) {
   const login = cli(home, ...args);
-  await expect.poll(() => /enter the code ([A-Z]{4}-[A-Z]{4})/.exec(login.output())?.[1], { timeout: 20_000 }).toBeTruthy();
+  await expect
+    .poll(() => /enter the code ([A-Z]{4}-[A-Z]{4})/.exec(login.output())?.[1], { timeout: 20_000 })
+    .toBeTruthy();
   const code = /enter the code ([A-Z]{4}-[A-Z]{4})/.exec(login.output())![1];
   expect(login.output()).toContain(`${PAGE}/#/device`);
   await visit(page, "#/device");
   await page.getByLabel("Enter the code shown on your device").fill(code);
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Open Workspace CLI wants to access your Open Workspace account" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Open Workspace CLI wants to access your Open Workspace account" }),
+  ).toBeVisible();
   const trusting = page.getByRole("checkbox", { name: "Trust this terminal", exact: true });
   await expect(trusting).not.toBeChecked();
   if (trust) {

@@ -1,3 +1,3 @@
 export default {
-  "minutes.notify.ready": "Protokół ze spotkania jest gotowy"
+  "minutes.notify.ready": "Protokół ze spotkania jest gotowy",
 };

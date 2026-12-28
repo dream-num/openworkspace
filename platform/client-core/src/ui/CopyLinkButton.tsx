@@ -6,7 +6,11 @@ import { Check, CircleAlert, Copy } from "./icons";
 import "./copy-link-button.css";
 
 /** Place beside the link inside an ow-copy-target. Keep the link and the button independently focusable. */
-export function CopyLinkButton({ url, name, onCopy }: {
+export function CopyLinkButton({
+  url,
+  name,
+  onCopy,
+}: {
   url: string;
   name?: string;
   onCopy?: () => void | Promise<void>;
@@ -31,16 +35,31 @@ export function CopyLinkButton({ url, name, onCopy }: {
     }
   }
 
-  const feedback = state === "copied" ? t("workspace.resourceCard.linkCopied") :
-    state === "failed" ? t("workspace.resourceCard.copyFailed") : "";
+  const feedback =
+    state === "copied"
+      ? t("workspace.resourceCard.linkCopied")
+      : state === "failed"
+        ? t("workspace.resourceCard.copyFailed")
+        : "";
   const label = name ? t("workspace.resourceCard.copyNamedLink", { name }) : t("workspace.resourceCard.copyLink");
-  return <span className="ow-copy-action" data-copy={state}>
-    <IconButton className="ow-copy-link" size="sm" aria-busy={state === "pending"}
-      data-ow-custom-tooltip={state === "failed" ? "" : undefined}
-      title={state === "failed" ? "" : undefined}
-      label={feedback || label}
-      icon={state === "copied" ? Check : state === "failed" ? CircleAlert : Copy}
-      onClick={event => { event.stopPropagation(); void copy(); }}/>
-    <span role="status" className={state === "failed" ? "ow-copy-error" : "sr-only"}>{feedback}</span>
-  </span>;
+  return (
+    <span className="ow-copy-action" data-copy={state}>
+      <IconButton
+        className="ow-copy-link"
+        size="sm"
+        aria-busy={state === "pending"}
+        data-ow-custom-tooltip={state === "failed" ? "" : undefined}
+        title={state === "failed" ? "" : undefined}
+        label={feedback || label}
+        icon={state === "copied" ? Check : state === "failed" ? CircleAlert : Copy}
+        onClick={(event) => {
+          event.stopPropagation();
+          void copy();
+        }}
+      />
+      <span role="status" className={state === "failed" ? "ow-copy-error" : "sr-only"}>
+        {feedback}
+      </span>
+    </span>
+  );
 }

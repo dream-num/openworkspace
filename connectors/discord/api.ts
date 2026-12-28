@@ -17,7 +17,12 @@ export const messageContentIntent = 1 << 15;
 
 /** VIEW_CHANNEL (1 << 10), SEND_MESSAGES (1 << 11), READ_MESSAGE_HISTORY (1 << 16), which a reply needs, and
  * SEND_MESSAGES_IN_THREADS (1 << 38). Permissions are strings since API v8, being wider than 32 bits. */
-export const permissions = { VIEW_CHANNEL: 1n << 10n, SEND_MESSAGES: 1n << 11n, READ_MESSAGE_HISTORY: 1n << 16n, SEND_MESSAGES_IN_THREADS: 1n << 38n } as const;
+export const permissions = {
+  VIEW_CHANNEL: 1n << 10n,
+  SEND_MESSAGES: 1n << 11n,
+  READ_MESSAGE_HISTORY: 1n << 16n,
+  SEND_MESSAGES_IN_THREADS: 1n << 38n,
+} as const;
 export const permissionValue = String(Object.values(permissions).reduce((sum, bit) => sum | bit, 0n));
 
 /** A message's content holds at most 2000 characters. */
@@ -26,5 +31,10 @@ export const contentLimit = 2000;
 /** The Gateway's hosts: what `GET /gateway/bot` and READY's `resume_gateway_url` name. Nothing else is connected to. */
 export function gatewayHost(url: string) {
   const parsed = URL.parse(url);
-  return parsed?.protocol === "wss:" && !parsed.username && !parsed.password && (parsed.hostname === "discord.gg" || parsed.hostname.endsWith(".discord.gg"));
+  return (
+    parsed?.protocol === "wss:" &&
+    !parsed.username &&
+    !parsed.password &&
+    (parsed.hostname === "discord.gg" || parsed.hostname.endsWith(".discord.gg"))
+  );
 }

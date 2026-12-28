@@ -1,5 +1,14 @@
 import type { LocaleTag } from "@open-workspace/core/localization";
-import { fontFaceRules, fontStack, parseFontManifest, scriptOrder, scriptsIn, withFallbacks, type FontManifest, type ScriptCode } from "@open-workspace/intl/fonts";
+import {
+  fontFaceRules,
+  fontStack,
+  parseFontManifest,
+  scriptOrder,
+  scriptsIn,
+  withFallbacks,
+  type FontManifest,
+  type ScriptCode,
+} from "@open-workspace/intl/fonts";
 import { TOKENS_CHANGED } from "./brand.ts";
 
 /*
@@ -20,11 +29,18 @@ import { TOKENS_CHANGED } from "./brand.ts";
  * fetched for a page that shows no character of its script.
  */
 
-const TOKENS = [["--ow-font-family-display", "sans"], ["--ow-font-family-body", "sans"], ["--ow-font-family-mono", "mono"]] as const;
+const TOKENS = [
+  ["--ow-font-family-display", "sans"],
+  ["--ow-font-family-body", "sans"],
+  ["--ow-font-family-mono", "mono"],
+] as const;
 const STYLE_ID = "ow-fonts";
 export const FONTS_META = "workspace-fonts";
 
-interface Registered { manifest: FontManifest; base: string }
+interface Registered {
+  manifest: FontManifest;
+  base: string;
+}
 
 const registered: Registered[] = [];
 /** The scripts content has shown so far, beyond those of the reader's languages. */
@@ -40,7 +56,10 @@ let scheduled = false;
 const merged = (): FontManifest => ({ version: 1, sets: registered.flatMap(({ manifest }) => manifest.sets) });
 
 /** The reader's languages: the interface's first, then the browser's, which say whose Han shapes to prefer. */
-const languages = () => [...(language ? [language] : []), ...(typeof navigator === "undefined" ? [] : navigator.languages ?? [])];
+const languages = () => [
+  ...(language ? [language] : []),
+  ...(typeof navigator === "undefined" ? [] : (navigator.languages ?? [])),
+];
 
 function apply() {
   scheduled = false;
@@ -67,9 +86,15 @@ function apply() {
     else root.style.removeProperty(token);
   }
   // Only the sets of scripts in use are declared, each from where its manifest lies.
-  const rules = registered.map(({ manifest: own, base }) => fontFaceRules(own, base, scripts)).filter(Boolean).join("\n");
+  const rules = registered
+    .map(({ manifest: own, base }) => fontFaceRules(own, base, scripts))
+    .filter(Boolean)
+    .join("\n");
   let style = document.getElementById(STYLE_ID);
-  if (!rules) { style?.remove(); return; }
+  if (!rules) {
+    style?.remove();
+    return;
+  }
   if (!style) {
     style = document.createElement("style");
     style.id = STYLE_ID;
@@ -82,7 +107,8 @@ function apply() {
 function schedule() {
   if (scheduled) return;
   scheduled = true;
-  if (typeof queueMicrotask === "function") queueMicrotask(apply); else void Promise.resolve().then(apply);
+  if (typeof queueMicrotask === "function") queueMicrotask(apply);
+  else void Promise.resolve().then(apply);
 }
 
 function reconnect() {
@@ -97,7 +123,10 @@ function reconnect() {
 // A brand may change the stacks under the families put into them (brand.ts): they are read again, from what the
 // root element has now.
 if (typeof window !== "undefined") {
-  window.addEventListener(TOKENS_CHANGED, () => { packStacks = undefined; schedule(); });
+  window.addEventListener(TOKENS_CHANGED, () => {
+    packStacks = undefined;
+    schedule();
+  });
   window.addEventListener("online", reconnect);
 }
 
@@ -133,11 +162,17 @@ export function showFonts(locale: LocaleTag): Promise<void> {
   schedule();
   pending ??= (async () => {
     const address = typeof document === "undefined" ? undefined : declaredManifest();
-    if (!address) { manifestState = undefined; return; }
+    if (!address) {
+      manifestState = undefined;
+      return;
+    }
     manifestState = "loading";
     try {
       const answer = await fetch(address, { credentials: "same-origin", mode: "same-origin" });
-      if (!answer.ok) { manifestState = "unavailable"; return; }
+      if (!answer.ok) {
+        manifestState = "unavailable";
+        return;
+      }
       registerFonts(await answer.json(), new URL(".", answer.url || address).pathname);
       manifestState = "ready";
     } catch (error) {
@@ -161,13 +196,21 @@ export function showFonts(locale: LocaleTag): Promise<void> {
 export function needFontsFor(text: string) {
   let added = false;
   for (const script of scriptsIn(text)) {
-    if (!seen.has(script)) { seen.add(script); added = true; }
+    if (!seen.has(script)) {
+      seen.add(script);
+      added = true;
+    }
   }
   if (added) schedule();
 }
 
 /** What is in force, for the tests and for an operations view: the scripts in order and the sets with their versions. */
 export function fontState() {
-  return { ...(manifestState && { manifest: manifestState }), scripts: scriptOrder(languages(), [...seen]), sets: merged().sets.map(({ family, scripts, version, license }) => ({ family, scripts, version, license })) };
+  return {
+    ...(manifestState && { manifest: manifestState }),
+    scripts: scriptOrder(languages(), [...seen]),
+    sets: merged().sets.map(({ family, scripts, version, license }) => ({ family, scripts, version, license })),
+  };
 }
-if (typeof globalThis !== "undefined") Object.defineProperty(globalThis, "openWorkspaceFonts", { value: { state: fontState }, configurable: true });
+if (typeof globalThis !== "undefined")
+  Object.defineProperty(globalThis, "openWorkspaceFonts", { value: { state: fontState }, configurable: true });

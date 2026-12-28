@@ -54,6 +54,8 @@ export function reorderBuffer<Packet>(holdMs: number, capacity = 64) {
       for (const held of waiting.values()) if (earliest === undefined || held.at < earliest) earliest = held.at;
       return earliest === undefined ? undefined : earliest + holdMs;
     },
-    get waiting() { return waiting.size; },
+    get waiting() {
+      return waiting.size;
+    },
   };
 }

@@ -1,14 +1,20 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CustomRangeType, generateRandomId, type IDocumentBody, type Injector, type ICustomRange } from "@univerjs/core";
-import { DOC_INTERCEPTOR_POINT, DocInterceptorService, DocSkeletonManagerService } from "@univerjs/docs";
-import { DocCanvasPopManagerService, IDocClipboardService } from "@univerjs/docs-ui";
-import { IRenderManagerService, type IRender } from "@univerjs/engine-render";
-import { findCommentLinks, type IThreadCommentLinkProps } from "@univerjs/thread-comment-ui";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { DRIVE_FOLDER_TYPE, isDriveFileCardType, parseResourceLink } from "@open-workspace/client-core/resource-links";
 import { fileAsNow } from "@open-workspace/client-core/storage";
 import { ExternalLink, Link, Lock } from "@open-workspace/client-core/ui/icons";
+import {
+  CustomRangeType,
+  generateRandomId,
+  type IDocumentBody,
+  type Injector,
+  type ICustomRange,
+} from "@univerjs/core";
+import { DOC_INTERCEPTOR_POINT, DocInterceptorService, DocSkeletonManagerService } from "@univerjs/docs";
+import { DocCanvasPopManagerService, IDocClipboardService } from "@univerjs/docs-ui";
+import { IRenderManagerService, type IRender } from "@univerjs/engine-render";
+import { findCommentLinks, type IThreadCommentLinkProps } from "@univerjs/thread-comment-ui";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CommentFileIcon } from "./comment-file-icon";
 
 /** The visible title belongs to the reader. Copy, undo and storage all use the original address. */
@@ -17,28 +23,40 @@ export function markCommentLinks(body: IDocumentBody): IDocumentBody {
   const links: ICustomRange[] = [];
   for (const { start, end, url } of findCommentLinks(body.dataStream)) {
     if (ranges.some((range) => range.startIndex < end && start <= range.endIndex)) continue;
-    links.push({ rangeType: CustomRangeType.HYPERLINK, rangeId: generateRandomId(12), startIndex: start,
-      endIndex: end - 1, wholeEntity: true, properties: { url } });
+    links.push({
+      rangeType: CustomRangeType.HYPERLINK,
+      rangeId: generateRandomId(12),
+      startIndex: start,
+      endIndex: end - 1,
+      wholeEntity: true,
+      properties: { url },
+    });
   }
-  return links.length ? { ...body, customRanges: [...ranges, ...links].sort((a, b) => a.startIndex - b.startIndex) } : body;
+  return links.length
+    ? { ...body, customRanges: [...ranges, ...links].sort((a, b) => a.startIndex - b.startIndex) }
+    : body;
 }
 
-interface Description { title: string; icon: ReactNode; restricted?: boolean }
+interface Description {
+  title: string;
+  icon: ReactNode;
+  restricted?: boolean;
+}
 const pending = new Map<string, Promise<Description>>();
 
 async function describe(url: string): Promise<Description> {
   const resource = parseResourceLink(url);
   if (resource && (isDriveFileCardType(resource.ref.type) || resource.ref.type === DRIVE_FOLDER_TYPE)) {
     const file = await fileAsNow(resource.ref.id);
-    if (!file) return { title: "", icon: <Lock size={16}/>, restricted: true };
-    return { title: file.name, icon: <CommentFileIcon file={file} size={16}/> };
+    if (!file) return { title: "", icon: <Lock size={16} />, restricted: true };
+    return { title: file.name, icon: <CommentFileIcon file={file} size={16} /> };
   }
   const address = new URL(url);
   if (address.protocol === "https:" && address.origin !== location.origin && !address.username && !address.password) {
     const { preview } = await callCapability<{ preview: { title: string } | null }>("chat.link.preview", { url });
-    if (preview?.title?.trim()) return { title: preview.title.trim(), icon: <ExternalLink size={16}/> };
+    if (preview?.title?.trim()) return { title: preview.title.trim(), icon: <ExternalLink size={16} /> };
   }
-  return { title: url, icon: <Link size={16}/> };
+  return { title: url, icon: <Link size={16} /> };
 }
 
 type Measure = (url: string, width: number) => void;
@@ -52,42 +70,97 @@ function LinkLabel({ url, measure }: { url: string; measure?: Measure }) {
     const load = () => {
       let request = pending.get(url);
       if (!request) {
-        request = describe(url).catch(() => ({ title: url, icon: <Link size={16}/> })).finally(() => pending.delete(url));
+        request = describe(url)
+          .catch(() => ({ title: url, icon: <Link size={16} /> }))
+          .finally(() => pending.delete(url));
         pending.set(url, request);
       }
-      void request.then((next) => { if (live) setValue(next); });
+      void request.then((next) => {
+        if (live) setValue(next);
+      });
     };
     load();
     if (parseResourceLink(url)) window.addEventListener("focus", load);
-    return () => { live = false; window.removeEventListener("focus", load); };
+    return () => {
+      live = false;
+      window.removeEventListener("focus", load);
+    };
   }, [url]);
   const label = value?.restricted ? t("workspace.resourceCard.restricted") : value?.title || "\u2026";
   useLayoutEffect(() => {
     // A 15px product mark, the label gap and a pixel for fractional text widths.
     if (value && text.current && measure) measure(url, text.current.scrollWidth + 19);
   }, [measure, label, url, value]);
-  const content = <>{value?.icon ?? <Link size={16}/>}<bdi ref={text}>{label}</bdi></>;
+  const content = (
+    <>
+      {value?.icon ?? <Link size={16} />}
+      <bdi ref={text}>{label}</bdi>
+    </>
+  );
   if (measure || value?.restricted || !value) return <span className="office-comment-link">{content}</span>;
-  return <a className="office-comment-link" href={url} title={new URL(url).hostname} target="_blank" rel="noopener noreferrer"
-    onClick={(event) => event.stopPropagation()}>{content}</a>;
+  return (
+    <a
+      className="office-comment-link"
+      href={url}
+      title={new URL(url).hostname}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(event) => event.stopPropagation()}
+    >
+      {content}
+    </a>
+  );
 }
 
 export function CommentLink({ url, label }: IThreadCommentLinkProps) {
   if (!/^https?:\/\//i.test(url) || !URL.canParse(url)) {
-    return <a href={url} target="_blank" rel="noopener noreferrer" className="office-comment-link" onClick={(event) => event.stopPropagation()}>{label}</a>;
+    return (
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="office-comment-link"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {label}
+      </a>
+    );
   }
-  return <LinkLabel key={url} url={url}/>;
+  return <LinkLabel key={url} url={url} />;
 }
 
-interface PlacedLink { key: string; url: string; left: number; top: number; width: number; height: number; clipPath?: string }
+interface PlacedLink {
+  key: string;
+  url: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  clipPath?: string;
+}
 
 function linkUrl(range: ICustomRange) {
   const url = range.properties?.url;
-  if (range.rangeType === CustomRangeType.HYPERLINK && range.wholeEntity && typeof url === "string" && /^https?:\/\//i.test(url) && URL.canParse(url)) return url;
+  if (
+    range.rangeType === CustomRangeType.HYPERLINK &&
+    range.wholeEntity &&
+    typeof url === "string" &&
+    /^https?:\/\//i.test(url) &&
+    URL.canParse(url)
+  )
+    return url;
 }
 
 /** Give a pasted URL one glyph in the SDK layout. The host paints its icon and title in that glyph's bounds. */
-export function CommentLinkDraft({ editorId, injector, children }: { editorId: string; injector: Injector; children: ReactNode }) {
+export function CommentLinkDraft({
+  editorId,
+  injector,
+  children,
+}: {
+  editorId: string;
+  injector: Injector;
+  children: ReactNode;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const measure = useRef<Measure>(() => {});
   const [links, setLinks] = useState<PlacedLink[]>([]);
@@ -96,7 +169,7 @@ export function CommentLinkDraft({ editorId, injector, children }: { editorId: s
     const renders = injector.get(IRenderManagerService);
     const popups = injector.get(DocCanvasPopManagerService);
     const clipboard = injector.get(IDocClipboardService).addClipboardHook({
-      onBeforePaste: (body, context) => context.targetUnitId === editorId ? markCommentLinks(body) : body,
+      onBeforePaste: (body, context) => (context.targetUnitId === editorId ? markCommentLinks(body) : body),
     });
     function attach(render: IRender) {
       const manager = render.with(DocSkeletonManagerService);
@@ -124,7 +197,13 @@ export function CommentLinkDraft({ editorId, injector, children }: { editorId: s
           if (!current) return current;
           const url = linkUrl(current);
           if (!url) return current;
-          return { ...current, show: false, glyphAscentEm: 0.92, glyphDescentEm: 0.25, glyphWidthEm: widths.get(url) ?? initialWidth };
+          return {
+            ...current,
+            show: false,
+            glyphAscentEm: 0.92,
+            glyphDescentEm: 0.25,
+            glyphWidthEm: widths.get(url) ?? initialWidth,
+          };
         },
       });
       let frame = 0;
@@ -133,7 +212,7 @@ export function CommentLinkDraft({ editorId, injector, children }: { editorId: s
         frame = requestAnimationFrame(() => {
           const ranges = manager.getViewModel().getBody()?.customRanges ?? [];
           if (!ranges.length) {
-            setLinks((previous) => previous.length ? [] : previous);
+            setLinks((previous) => (previous.length ? [] : previous));
             return;
           }
           const origin = root.getBoundingClientRect();
@@ -142,15 +221,23 @@ export function CommentLinkDraft({ editorId, injector, children }: { editorId: s
           for (const range of ranges) {
             const url = linkUrl(range);
             if (!url) continue;
-            const bounds = popups.getRangeBounds({ startOffset: range.startIndex, endOffset: range.endIndex + 1, collapsed: false, segmentId: "" }, editorId)?.[0];
+            const bounds = popups.getRangeBounds(
+              { startOffset: range.startIndex, endOffset: range.endIndex + 1, collapsed: false, segmentId: "" },
+              editorId,
+            )?.[0];
             if (!bounds) continue;
-            if (!widths.has(url) && bounds.right > bounds.left) pixelsPerEm = (bounds.right - bounds.left) / initialWidth;
+            if (!widths.has(url) && bounds.right > bounds.left)
+              pixelsPerEm = (bounds.right - bounds.left) / initialWidth;
             // Keep wrapped links mounted while the canvas grows. Their titles can change the line breaks.
             const above = viewport ? Math.max(0, viewport.top - bounds.top) : 0;
             const below = viewport ? Math.max(0, bounds.bottom - viewport.bottom) : 0;
             result.push({
-              key: range.rangeId, url, left: bounds.left - origin.left, top: bounds.top - origin.top,
-              width: bounds.right - bounds.left, height: bounds.bottom - bounds.top,
+              key: range.rangeId,
+              url,
+              left: bounds.left - origin.left,
+              top: bounds.top - origin.top,
+              width: bounds.right - bounds.left,
+              height: bounds.bottom - bounds.top,
               clipPath: above || below ? `inset(${above}px 0 ${below}px)` : undefined,
             });
           }
@@ -181,9 +268,20 @@ export function CommentLinkDraft({ editorId, injector, children }: { editorId: s
       detach?.();
       detach = attach(render);
     });
-    return () => { clipboard.dispose(); created.unsubscribe(); detach?.(); };
+    return () => {
+      clipboard.dispose();
+      created.unsubscribe();
+      detach?.();
+    };
   }, [editorId, injector]);
-  return <div className="office-comment-draft" ref={host}>{children}
-    {links.map(({ key, url, ...position }) => <span className="office-comment-draft-link" key={key} style={position}><LinkLabel url={url} measure={measure.current}/></span>)}
-  </div>;
+  return (
+    <div className="office-comment-draft" ref={host}>
+      {children}
+      {links.map(({ key, url, ...position }) => (
+        <span className="office-comment-draft-link" key={key} style={position}>
+          <LinkLabel url={url} measure={measure.current} />
+        </span>
+      ))}
+    </div>
+  );
 }

@@ -92,11 +92,7 @@ export interface SimulatedFlow {
   steps: string[];
 }
 
-export type SimulatedReplayTaskKind =
-  | "expense_pre_review"
-  | "contract_routing"
-  | "receipt_extraction"
-  | "triage";
+export type SimulatedReplayTaskKind = "expense_pre_review" | "contract_routing" | "receipt_extraction" | "triage";
 
 export interface SimulatedBitemporalFact {
   id: string;
@@ -209,10 +205,21 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
     },
   ],
   orgRoles: [
-    { id: "sim-role-budget-owner", name: { en: "Budget Owner", "zh-CN": "预算负责人", ja: "予算責任者" }, approvalLimitUsd: 5000 },
-    { id: "sim-role-finance-partner", name: { en: "Finance Partner", "zh-CN": "财务合作伙伴", ja: "財務パートナー" }, approvalLimitUsd: 50000 },
+    {
+      id: "sim-role-budget-owner",
+      name: { en: "Budget Owner", "zh-CN": "预算负责人", ja: "予算責任者" },
+      approvalLimitUsd: 5000,
+    },
+    {
+      id: "sim-role-finance-partner",
+      name: { en: "Finance Partner", "zh-CN": "财务合作伙伴", ja: "財務パートナー" },
+      approvalLimitUsd: 50000,
+    },
     { id: "sim-role-legal-counsel", name: { en: "Legal Counsel", "zh-CN": "法务顾问", ja: "法務担当" } },
-    { id: "sim-role-hr-partner", name: { en: "HR Business Partner", "zh-CN": "人事业务伙伴", ja: "人事ビジネスパートナー" } },
+    {
+      id: "sim-role-hr-partner",
+      name: { en: "HR Business Partner", "zh-CN": "人事业务伙伴", ja: "人事ビジネスパートナー" },
+    },
   ],
   people: [
     {
@@ -309,7 +316,11 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
       id: "sim-doc-contract-globex-a",
       departmentId: "sim-dept-sales",
       kind: "doc",
-      title: { en: "Globex Renewal Order Form (Sales Draft)", "zh-CN": "Globex 续约订单（销售版本）", ja: "Globex更新注文書（営業版）" },
+      title: {
+        en: "Globex Renewal Order Form (Sales Draft)",
+        "zh-CN": "Globex 续约订单（销售版本）",
+        ja: "Globex更新注文書（営業版）",
+      },
       summary: {
         en: "Globex annual renewal effective 1 October 2026 for 250 enterprise seats.",
         "zh-CN": "Globex 年度续约自2026年10月1日起生效，共250个企业席位。",
@@ -321,7 +332,11 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
       id: "sim-doc-contract-globex-b",
       departmentId: "sim-dept-hr",
       kind: "doc",
-      title: { en: "Globex Renewal Addendum (Legal Signed)", "zh-CN": "Globex 续约补充协议（法务签署版）", ja: "Globex更新覚書（法務署名版）" },
+      title: {
+        en: "Globex Renewal Addendum (Legal Signed)",
+        "zh-CN": "Globex 续约补充协议（法务签署版）",
+        ja: "Globex更新覚書（法務署名版）",
+      },
       summary: {
         en: "Globex annual renewal effective 1 November 2026 pending quarterly billing alignment.",
         "zh-CN": "Globex 年度续约自2026年11月1日起生效，配合季度账期调整。",
@@ -376,10 +391,30 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
       slug: "expense-claim",
       name: { en: "Expense Claim Approval", "zh-CN": "费用报销审批", ja: "経費精算承認" },
       steps: [
-        { id: "extract", label: { en: "Receipt Extraction", "zh-CN": "票据识别", ja: "領収書抽出" }, roleId: "sim-role-budget-owner", slaHours: 2 },
-        { id: "pre_review", label: { en: "Policy Pre-Review", "zh-CN": "制度预审", ja: "規程事前審査" }, roleId: "sim-role-budget-owner", slaHours: 4 },
-        { id: "manager_approve", label: { en: "Manager Approval", "zh-CN": "主管审批", ja: "上長承認" }, roleId: "sim-role-budget-owner", slaHours: 24 },
-        { id: "finance_settle", label: { en: "Finance Verification", "zh-CN": "财务复核", ja: "財務確認" }, roleId: "sim-role-finance-partner", slaHours: 24 },
+        {
+          id: "extract",
+          label: { en: "Receipt Extraction", "zh-CN": "票据识别", ja: "領収書抽出" },
+          roleId: "sim-role-budget-owner",
+          slaHours: 2,
+        },
+        {
+          id: "pre_review",
+          label: { en: "Policy Pre-Review", "zh-CN": "制度预审", ja: "規程事前審査" },
+          roleId: "sim-role-budget-owner",
+          slaHours: 4,
+        },
+        {
+          id: "manager_approve",
+          label: { en: "Manager Approval", "zh-CN": "主管审批", ja: "上長承認" },
+          roleId: "sim-role-budget-owner",
+          slaHours: 24,
+        },
+        {
+          id: "finance_settle",
+          label: { en: "Finance Verification", "zh-CN": "财务复核", ja: "財務確認" },
+          roleId: "sim-role-finance-partner",
+          slaHours: 24,
+        },
       ],
       policySummary: {
         en: "Verify receipt total, check $250/night hotel limit, flag duplicates, escalate claims > $2,000 to Finance.",
@@ -392,10 +427,30 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
       slug: "contract-review",
       name: { en: "Contract Review", "zh-CN": "合同评审流程", ja: "契約審査プロセス" },
       steps: [
-        { id: "intake", label: { en: "Contract Intake", "zh-CN": "合同受理", ja: "契約受付" }, roleId: "sim-role-budget-owner", slaHours: 4 },
-        { id: "routing", label: { en: "AI Clause Routing", "zh-CN": "AI 条款路由", ja: "AI 条項ルーティング" }, roleId: "sim-role-legal-counsel", slaHours: 6 },
-        { id: "legal_review", label: { en: "Legal Review", "zh-CN": "法务审查", ja: "法務審査" }, roleId: "sim-role-legal-counsel", slaHours: 48 },
-        { id: "finance_signoff", label: { en: "Finance Sign-Off", "zh-CN": "财务签批", ja: "財務承認" }, roleId: "sim-role-finance-partner", slaHours: 24 },
+        {
+          id: "intake",
+          label: { en: "Contract Intake", "zh-CN": "合同受理", ja: "契約受付" },
+          roleId: "sim-role-budget-owner",
+          slaHours: 4,
+        },
+        {
+          id: "routing",
+          label: { en: "AI Clause Routing", "zh-CN": "AI 条款路由", ja: "AI 条項ルーティング" },
+          roleId: "sim-role-legal-counsel",
+          slaHours: 6,
+        },
+        {
+          id: "legal_review",
+          label: { en: "Legal Review", "zh-CN": "法务审查", ja: "法務審査" },
+          roleId: "sim-role-legal-counsel",
+          slaHours: 48,
+        },
+        {
+          id: "finance_signoff",
+          label: { en: "Finance Sign-Off", "zh-CN": "财务签批", ja: "財務承認" },
+          roleId: "sim-role-finance-partner",
+          slaHours: 24,
+        },
       ],
       policySummary: {
         en: "Route standard NDAs to Sales Ops; route custom indemnity or deals >= $50,000 to Legal and Finance.",
@@ -415,7 +470,11 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
     {
       id: "sim-form-it-access",
       slug: "employee-onboarding-form",
-      name: { en: "New Hire Equipment & Access", "zh-CN": "新员工设备与权限申请表", ja: "新入社員機材・権限申請フォーム" },
+      name: {
+        en: "New Hire Equipment & Access",
+        "zh-CN": "新员工设备与权限申请表",
+        ja: "新入社員機材・権限申請フォーム",
+      },
       departmentId: "sim-dept-hr",
       fields: ["employeeName", "department", "startDate", "laptopProfile"],
     },
@@ -456,7 +515,14 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
           ja: "経費申請 EXP-1001 を事前審査：顧客会食145ドル、明細領収書あり、費目飲食、営業部。",
         },
         policyRules: ["receipt_required_over_25", "finance_escalation_over_2000", "lodging_cap_250_night"],
-        structuredInput: { claimId: "EXP-1001", amountUsd: 145, category: "meals", hasReceipt: true, nights: 0, duplicateReceipt: false },
+        structuredInput: {
+          claimId: "EXP-1001",
+          amountUsd: 145,
+          category: "meals",
+          hasReceipt: true,
+          nights: 0,
+          duplicateReceipt: false,
+        },
       },
       expected: {
         route: "manager_approve",
@@ -485,8 +551,20 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
           "zh-CN": "预审报销单 EXP-1002：2晚住宿920美元（460美元/晚超过250上限），且与历史报销单 EXP-0988 发票重复。",
           ja: "経費申請 EXP-1002 を事前審査：2泊920ドル（1泊460ドルで250ドル上限超過）、過去申請 EXP-0988 と領収書重複。",
         },
-        policyRules: ["receipt_required_over_25", "finance_escalation_over_2000", "lodging_cap_250_night", "flag_duplicate_receipt"],
-        structuredInput: { claimId: "EXP-1002", amountUsd: 920, category: "lodging", hasReceipt: true, nights: 2, duplicateReceipt: true },
+        policyRules: [
+          "receipt_required_over_25",
+          "finance_escalation_over_2000",
+          "lodging_cap_250_night",
+          "flag_duplicate_receipt",
+        ],
+        structuredInput: {
+          claimId: "EXP-1002",
+          amountUsd: 920,
+          category: "lodging",
+          hasReceipt: true,
+          nights: 2,
+          duplicateReceipt: true,
+        },
       },
       expected: {
         route: "finance_audit",
@@ -516,7 +594,14 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
           ja: "経費申請 EXP-1003 を事前審査：開発者会議出展費3,400ドル、明細請求書あり、開発部。",
         },
         policyRules: ["receipt_required_over_25", "finance_escalation_over_2000"],
-        structuredInput: { claimId: "EXP-1003", amountUsd: 3400, category: "events", hasReceipt: true, nights: 0, duplicateReceipt: false },
+        structuredInput: {
+          claimId: "EXP-1003",
+          amountUsd: 3400,
+          category: "events",
+          hasReceipt: true,
+          nights: 0,
+          duplicateReceipt: false,
+        },
       },
       expected: {
         route: "finance_partner",
@@ -603,11 +688,19 @@ export const SIMULATED_COMPANY: SimulatedCompanyDataset = {
       snapshot: {
         prompt: {
           en: "Extract vendor, date, currency, category, and total USD from receipt: Narita Express $42.50 + Airport Bus $18.00 = $60.50 (transit).",
-          "zh-CN": "从票据中提取商户、日期、币种、类别和美元总额：成田特快42.50美元 + 机场大巴18.00美元 = 60.50美元（交通）。",
+          "zh-CN":
+            "从票据中提取商户、日期、币种、类别和美元总额：成田特快42.50美元 + 机场大巴18.00美元 = 60.50美元（交通）。",
           ja: "領収書から支払先・日付・通貨・費目・合計を抽出：成田エクスプレス42.50ドル＋空港バス18.00ドル＝60.50ドル（交通費）。",
         },
         policyRules: ["sum_line_items_exact"],
-        structuredInput: { receiptId: "RCP-3001", lines: [{ item: "Narita Express", usd: 42.5 }, { item: "Airport Bus", usd: 18.0 }], category: "transit" },
+        structuredInput: {
+          receiptId: "RCP-3001",
+          lines: [
+            { item: "Narita Express", usd: 42.5 },
+            { item: "Airport Bus", usd: 18.0 },
+          ],
+          category: "transit",
+        },
       },
       expected: {
         route: "expense_line_items",

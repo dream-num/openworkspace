@@ -1,8 +1,8 @@
 import { deflateSync } from "node:zlib";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { openAccountSettings } from "./support/workspace";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
+import { openAccountSettings } from "./support/workspace";
 
 /*
  * End-to-end Chrome verification of Shared Drive Governance, Controlled Publishing,
@@ -30,7 +30,7 @@ function makeSolidPng(width = 24, height = 24): Buffer {
   const crcTable = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
     let c = i;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
     crcTable[i] = c >>> 0;
   }
   const crc32 = (buf: Buffer) => {
@@ -90,7 +90,10 @@ async function joinInvitedMember(
   return { context, page };
 }
 
-test("Shared Drive governance UI, controlled publishing N=2 quorum, clickable PersonChip & horizontal PersonCard actions, and Send email pre-addressed compose", async ({ page, browser }) => {
+test("Shared Drive governance UI, controlled publishing N=2 quorum, clickable PersonChip & horizontal PersonCard actions, and Send email pre-addressed compose", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(240_000);
   const server = await freshServer(GOVERNANCE_MODULES, "embedded");
   const mail = await firstDayInbox();
@@ -211,7 +214,9 @@ test("Shared Drive governance UI, controlled publishing N=2 quorum, clickable Pe
     });
     const uploadedAvatar = editRegion.locator('img.avatar[src*="/workspace-api/identity/avatar/"]');
     await expect(uploadedAvatar).toBeVisible({ timeout: 15_000 });
-    await expect.poll(async () => uploadedAvatar.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(async () => uploadedAvatar.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
 
     await editRegion.getByLabel("Personal signature").fill(claraBio);
     const saveProfileBtn = editRegion.getByRole("button", { name: "Save", exact: true });
@@ -254,7 +259,9 @@ test("Shared Drive governance UI, controlled publishing N=2 quorum, clickable Pe
     await expect(requesterChip).toBeVisible();
     const chipAvatar = requesterChip.locator("img.pp-avatar");
     await expect(chipAvatar).toHaveAttribute("src", /\/workspace-api\/identity\/avatar\//);
-    await expect.poll(async () => chipAvatar.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(async () => chipAvatar.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
 
     await requesterChip.locator(".pc-trigger").click();
     const claraCard = morgan.page.getByRole("dialog", { name: "Clara Oswald" });
@@ -263,7 +270,9 @@ test("Shared Drive governance UI, controlled publishing N=2 quorum, clickable Pe
     const cardAvatar = claraCard.locator(".pc-head img.pp-avatar");
     await expect(cardAvatar).toBeVisible();
     await expect(cardAvatar).toHaveAttribute("src", /\/workspace-api\/identity\/avatar\//);
-    await expect.poll(async () => cardAvatar.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(async () => cardAvatar.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
     await expect(claraCard.locator(".pc-name")).toHaveText("Clara Oswald");
     await expect(claraCard.locator(".pc-bio")).toHaveText(claraBio);
     await expect(claraCard.locator(".pc-facts")).toContainText("Organization: Analytical Engines");
@@ -345,10 +354,9 @@ test("Shared Drive governance UI, controlled publishing N=2 quorum, clickable Pe
     const drives = await claraCall<{ id: string; name: string }[]>("drive.drive.list");
     const financeDrive = drives.find((d) => d.name === "Finance Templates");
     expect(financeDrive).toBeTruthy();
-    const publishedFiles = await claraCall<{ id: string; name: string; role: string; lock?: { locked: boolean; lockReason?: string } }[]>(
-      "drive.file.list",
-      { folder: financeDrive!.id },
-    );
+    const publishedFiles = await claraCall<
+      { id: string; name: string; role: string; lock?: { locked: boolean; lockReason?: string } }[]
+    >("drive.file.list", { folder: financeDrive!.id });
     const publishedDoc = publishedFiles.find((f) => f.name === "Q4 Budget Template");
     expect(publishedDoc?.role).toBe("viewer");
     expect(publishedDoc?.lock?.locked).toBe(true);

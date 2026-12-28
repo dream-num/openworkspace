@@ -1,5 +1,13 @@
 import type { Instant, LocalDateTime, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
-import { addDays, addLocal, dateOf, icalendarDstPolicy, isLocalDateTime, localMilliseconds, type ITimeService } from "@open-workspace/intl/time";
+import {
+  addDays,
+  addLocal,
+  dateOf,
+  icalendarDstPolicy,
+  isLocalDateTime,
+  localMilliseconds,
+  type ITimeService,
+} from "@open-workspace/intl/time";
 import type { Todo } from "./todos";
 
 /*
@@ -22,15 +30,18 @@ function safeDecodeURIComponent(raw: string): string | undefined {
 }
 
 /** `#/tasks`, `#/tasks/item/<id>`, `#/calendar/tasks` and `#/calendar/tasks/item/<id>`: the Tasks view and a to-do opened in it, with optional anchor parameters. */
-export function tasksPlace(route: string): { item?: string; list?: string; anchor?: boolean; passage?: string } | undefined {
+export function tasksPlace(
+  route: string,
+): { item?: string; list?: string; anchor?: boolean; passage?: string } | undefined {
   const [path, query = ""] = route.split("?", 2);
   const parts = path.split("/");
   const base = parts[1] === "tasks" ? 1 : parts[1] === "calendar" && parts[2] === "tasks" ? 2 : -1;
   if (base < 0) return undefined;
   const params = query ? new URLSearchParams(query) : undefined;
-  const item = parts[base + 1] === "item" && parts[base + 2]
-    ? safeDecodeURIComponent(parts[base + 2])
-    : params?.get("task")?.trim() || undefined;
+  const item =
+    parts[base + 1] === "item" && parts[base + 2]
+      ? safeDecodeURIComponent(parts[base + 2])
+      : params?.get("task")?.trim() || undefined;
   const list = params?.get("list")?.trim() || undefined;
   const passage = params?.get("passage")?.trim() || undefined;
   const anchor = params?.get("anchor") === "1" || Boolean(list && item) || Boolean(passage);
@@ -48,7 +59,13 @@ export function extractSelectionAnchor(selection: unknown): string | undefined {
   if (typeof selection === "string" && selection.trim()) return selection.trim().slice(0, 120);
   if (typeof selection === "object") {
     const rec = selection as Record<string, unknown>;
-    if (typeof rec.start === "number" && typeof rec.end === "number" && Number.isFinite(rec.start) && Number.isFinite(rec.end) && rec.end > rec.start) {
+    if (
+      typeof rec.start === "number" &&
+      typeof rec.end === "number" &&
+      Number.isFinite(rec.start) &&
+      Number.isFinite(rec.end) &&
+      rec.end > rec.start
+    ) {
       const seg = typeof rec.segment === "string" && rec.segment.trim() ? `${rec.segment.trim()}:` : "";
       return `doc:${seg}${Math.floor(rec.start)}-${Math.floor(rec.end)}`.slice(0, 120);
     }
@@ -88,19 +105,36 @@ export function dueMarks(todos: Todo[], days: PlainDate[], toLocal: (at: Instant
     const local = toLocal(todo.due.at);
     const day = dateOf(local);
     if (!index.has(day)) continue;
-    marks.times.push({ todo, day, minutes: (localMilliseconds(local) - localMilliseconds(`${day}T00:00:00`)) / 60_000 });
+    marks.times.push({
+      todo,
+      day,
+      minutes: (localMilliseconds(local) - localMilliseconds(`${day}T00:00:00`)) / 60_000,
+    });
   }
   return marks;
 }
 
 /** A planned block as the grid lays out timed things: its instants. */
-export const placedBlock = (todo: Todo) => ({ id: `todo:${todo.id}`, start: todo.planned!.startAt, end: todo.planned!.endAt, time: { kind: "instant" as const, start: todo.planned!.startAt, end: todo.planned!.endAt }, todo });
+export const placedBlock = (todo: Todo) => ({
+  id: `todo:${todo.id}`,
+  start: todo.planned!.startAt,
+  end: todo.planned!.endAt,
+  time: { kind: "instant" as const, start: todo.planned!.startAt, end: todo.planned!.endAt },
+  todo,
+});
 
 /** A local time in a zone as an instant, the way the server reads a planned block (a skipped time shifted forward). */
-const instantOf = (time: ITimeService, local: LocalDateTime, zone: TimeZoneId) => time.toInstant(local, zone, icalendarDstPolicy).instant!;
+const instantOf = (time: ITimeService, local: LocalDateTime, zone: TimeZoneId) =>
+  time.toInstant(local, zone, icalendarDstPolicy).instant!;
 
 /** A date-only deadline covers the entire day. Timed deadlines and plans can use different zones. */
-export function startsAfterDue(time: ITimeService, start: string, planZone: TimeZoneId, due: string, dueZone: TimeZoneId) {
+export function startsAfterDue(
+  time: ITimeService,
+  start: string,
+  planZone: TimeZoneId,
+  due: string,
+  dueZone: TimeZoneId,
+) {
   if (!due || !isLocalDateTime(start)) return false;
   if (due.length === 10) return dateOf(start) > due;
   return isLocalDateTime(due) && instantOf(time, start, planZone) > instantOf(time, due, dueZone);
@@ -114,12 +148,20 @@ const minuteOf = (time: ITimeService, at: Instant, zone: TimeZoneId) => time.toL
  * A planned block moved on the viewer's wall clock by days and minutes, or only its end moved (stretched), and given
  * back in the block's own zone: what `todos.item.schedule` takes.
  */
-export function movedBlock(time: ITimeService, planned: NonNullable<Todo["planned"]>, viewerZone: TimeZoneId, change: { days?: number; minutes?: number; endMinutes?: number }) {
+export function movedBlock(
+  time: ITimeService,
+  planned: NonNullable<Todo["planned"]>,
+  viewerZone: TimeZoneId,
+  change: { days?: number; minutes?: number; endMinutes?: number },
+) {
   const shift = (change.days ?? 0) * DAY + (change.minutes ?? 0) * 60_000;
   const viewerStart = addLocal(time.toLocal(planned.startAt, viewerZone), shift);
   const viewerEnd = addLocal(time.toLocal(planned.endAt, viewerZone), shift + (change.endMinutes ?? 0) * 60_000);
   // A block is at least a quarter of an hour.
-  const end = localMilliseconds(viewerEnd) - localMilliseconds(viewerStart) < 15 * 60_000 ? addLocal(viewerStart, 15 * 60_000) : viewerEnd;
+  const end =
+    localMilliseconds(viewerEnd) - localMilliseconds(viewerStart) < 15 * 60_000
+      ? addLocal(viewerStart, 15 * 60_000)
+      : viewerEnd;
   return {
     start: minuteOf(time, instantOf(time, viewerStart, viewerZone), planned.timeZone),
     end: minuteOf(time, instantOf(time, end, viewerZone), planned.timeZone),
@@ -128,7 +170,12 @@ export function movedBlock(time: ITimeService, planned: NonNullable<Todo["planne
 }
 
 /** A due mark moved by days and, for a due time, minutes on the viewer's wall clock: what `todos.item.update` takes. */
-export function movedDue(time: ITimeService, due: NonNullable<Todo["due"]>, viewerZone: TimeZoneId, change: { days?: number; minutes?: number }): { due: string; dueTimeZone?: TimeZoneId } {
+export function movedDue(
+  time: ITimeService,
+  due: NonNullable<Todo["due"]>,
+  viewerZone: TimeZoneId,
+  change: { days?: number; minutes?: number },
+): { due: string; dueTimeZone?: TimeZoneId } {
   if (!due.at || !due.timeZone) return { due: addDays(due.date, change.days ?? 0) };
   const viewer = addLocal(time.toLocal(due.at, viewerZone), (change.days ?? 0) * DAY + (change.minutes ?? 0) * 60_000);
   return { due: minuteOf(time, instantOf(time, viewer, viewerZone), due.timeZone), dueTimeZone: due.timeZone };

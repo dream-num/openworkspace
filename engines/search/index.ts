@@ -36,9 +36,18 @@ export interface SearchFilter {
   blockedLabels?: readonly string[];
 }
 
-export interface SearchCursor { score: number; pid: string }
-export interface SearchHit extends SearchCursor { revision: string; entityIds?: string[] }
-export interface SearchCheckpoint { version: number; key: string }
+export interface SearchCursor {
+  score: number;
+  pid: string;
+}
+export interface SearchHit extends SearchCursor {
+  revision: string;
+  entityIds?: string[];
+}
+export interface SearchCheckpoint {
+  version: number;
+  key: string;
+}
 export interface SearchBatch {
   resources: readonly string[];
   documents: readonly SearchDocument[];
@@ -65,7 +74,11 @@ export interface SearchSnapshotStorage {
   read(key: string): Promise<AsyncIterable<Uint8Array>>;
 }
 
-export interface SearchSnapshot { key: string; sha256: string; checkpoint: SearchCheckpoint }
+export interface SearchSnapshot {
+  key: string;
+  sha256: string;
+  checkpoint: SearchCheckpoint;
+}
 
 export interface SearchEngine {
   /** Atomically replace all passages of these resources and advance the disk checkpoint. */
@@ -73,12 +86,25 @@ export interface SearchEngine {
   upsertBatch(workspace: string, docs: readonly SearchDocument[]): Promise<void>;
   deleteByResources(workspace: string, resources: readonly string[]): Promise<void>;
   deleteByPids(workspace: string, pids: readonly string[]): Promise<void>;
-  updateResourceAcl(workspace: string, resource: string, aclTokens: readonly string[], labels: readonly string[]): Promise<void>;
+  updateResourceAcl(
+    workspace: string,
+    resource: string,
+    aclTokens: readonly string[],
+    labels: readonly string[],
+  ): Promise<void>;
   commit(workspace: string, checkpoint?: SearchCheckpoint): Promise<void>;
   checkpoint(workspace: string): Promise<SearchCheckpoint | undefined>;
-  search(workspace: string, words: readonly string[], filter: SearchFilter, limit: number, after?: SearchCursor): Promise<SearchHit[]>;
+  search(
+    workspace: string,
+    words: readonly string[],
+    filter: SearchFilter,
+    limit: number,
+    after?: SearchCursor,
+  ): Promise<SearchHit[]>;
   dropWorkspace(workspace: string): Promise<void>;
-  stats(workspace: string): Promise<{ docs: number; segments: number; diskBytes: number; checkpoint?: SearchCheckpoint }>;
+  stats(
+    workspace: string,
+  ): Promise<{ docs: number; segments: number; diskBytes: number; checkpoint?: SearchCheckpoint }>;
   snapshotTo?(workspace: string, storage: SearchSnapshotStorage): Promise<SearchSnapshot>;
   hydrateFrom?(workspace: string, storage: SearchSnapshotStorage, snapshot: SearchSnapshot): Promise<void>;
   close(): Promise<void>;
@@ -88,13 +114,23 @@ export function isSearchCorruption(error: unknown): boolean {
   return error instanceof Error && error.message.startsWith("search_index_corrupt:");
 }
 
-export interface ChatSearchEvent { room: string; eventId: string; seq: number; searchText: string }
+export interface ChatSearchEvent {
+  room: string;
+  eventId: string;
+  seq: number;
+  searchText: string;
+}
 export interface ChatSearchIndex {
   append(rows: ChatSearchEvent[]): Promise<void>;
   remove(ids: string[]): Promise<void>;
   checkpoint(): Promise<number>;
   commit(sequence: number): Promise<void>;
-  search(rooms: string[], tokens: string[], before: number | undefined, limit: number): Promise<Omit<ChatSearchEvent, "searchText">[]>;
+  search(
+    rooms: string[],
+    tokens: string[],
+    before: number | undefined,
+    limit: number,
+  ): Promise<Omit<ChatSearchEvent, "searchText">[]>;
   close(): Promise<void>;
 }
 
@@ -105,9 +141,14 @@ interface Binding {
 
 function load() {
   const require = createRequire(import.meta.url);
-  const suffix = process.platform === "linux"
-    ? ((process.report.getReport() as { header: { glibcVersionRuntime?: string } }).header.glibcVersionRuntime ? "-gnu" : "-musl")
-    : process.platform === "win32" ? "-msvc" : "";
+  const suffix =
+    process.platform === "linux"
+      ? (process.report.getReport() as { header: { glibcVersionRuntime?: string } }).header.glibcVersionRuntime
+        ? "-gnu"
+        : "-musl"
+      : process.platform === "win32"
+        ? "-msvc"
+        : "";
   const platform = process.platform + "-" + process.arch + suffix;
   for (const source of ["./search.node", "@openworkspace.io/engine-search-" + platform, "cache"]) {
     try {
@@ -154,30 +195,34 @@ export function createSearchEngine(options: SearchEngineOptions): SearchEngine |
     cancel(workspace);
     const id = key(workspace);
     await write(id);
-    idle.set(workspace, setTimeout(() => {
-      idle.delete(workspace);
-      native.commit(id).catch(error => failures.set(workspace, error));
-    }, 60_000).unref());
+    idle.set(
+      workspace,
+      setTimeout(() => {
+        idle.delete(workspace);
+        native.commit(id).catch((error) => failures.set(workspace, error));
+      }, 60_000).unref(),
+    );
   }
   return {
     applyBatch: (workspace, batch) => native.applyBatch(key(workspace), batch),
-    upsertBatch: (workspace, docs) => stage(workspace, id => native.upsertBatch(id, docs)),
-    deleteByResources: (workspace, resources) => stage(workspace, id => native.deleteByResources(id, resources)),
-    deleteByPids: (workspace, pids) => stage(workspace, id => native.deleteByPids(id, pids)),
-    updateResourceAcl: (workspace, resource, aclTokens, labels) => stage(workspace, id => native.updateResourceAcl(id, resource, aclTokens, labels)),
+    upsertBatch: (workspace, docs) => stage(workspace, (id) => native.upsertBatch(id, docs)),
+    deleteByResources: (workspace, resources) => stage(workspace, (id) => native.deleteByResources(id, resources)),
+    deleteByPids: (workspace, pids) => stage(workspace, (id) => native.deleteByPids(id, pids)),
+    updateResourceAcl: (workspace, resource, aclTokens, labels) =>
+      stage(workspace, (id) => native.updateResourceAcl(id, resource, aclTokens, labels)),
     async commit(workspace, checkpoint) {
       check(workspace);
       cancel(workspace);
       await native.commit(key(workspace), checkpoint);
     },
-    checkpoint: async workspace => (await native.checkpoint(key(workspace))) ?? undefined,
+    checkpoint: async (workspace) => (await native.checkpoint(key(workspace))) ?? undefined,
     search: (workspace, words, filter, limit, after) => native.search(key(workspace), words, filter, limit, after),
     async dropWorkspace(workspace) {
       cancel(workspace);
       failures.delete(workspace);
       await native.dropWorkspace(key(workspace));
     },
-    stats: workspace => native.stats(key(workspace)),
+    stats: (workspace) => native.stats(key(workspace)),
     async close() {
       for (const workspace of idle.keys()) cancel(workspace);
       await native.close();

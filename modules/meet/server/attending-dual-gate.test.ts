@@ -62,7 +62,12 @@ function setupHarness(config: { hosting: boolean; attending: boolean; modelConfi
     async ready() {
       return { ready: true };
     },
-    async join(_ctx: ExecutionContext, callId: string, _delegation: AgentDelegation, details: { id: string; role?: string }) {
+    async join(
+      _ctx: ExecutionContext,
+      callId: string,
+      _delegation: AgentDelegation,
+      details: { id: string; role?: string },
+    ) {
       joinedCalls.push({ call: callId, agentId: details.id, role: details.role });
       return { id: `part-${details.id}`, user: { id: details.id, name: "Ava" }, role: "member", admission: "admitted" };
     },
@@ -136,7 +141,11 @@ test("strict dual gate: refuses when admin disables attending even if model is c
   const { availabilityCap, answerCap } = setupHarness({ hosting: true, attending: false, modelConfigured: true });
   const ada = asPerson("ada");
 
-  const status = await availabilityCap.run({}, ada) as { available: boolean; adminEnabled: boolean; modelConfigured: boolean };
+  const status = (await availabilityCap.run({}, ada)) as {
+    available: boolean;
+    adminEnabled: boolean;
+    modelConfigured: boolean;
+  };
   assert.equal(status.available, false);
   assert.equal(status.adminEnabled, false);
   assert.equal(status.modelConfigured, true);
@@ -151,7 +160,11 @@ test("strict dual gate: refuses with not_configured when admin enables attending
   const { availabilityCap, answerCap } = setupHarness({ hosting: true, attending: true, modelConfigured: false });
   const ada = asPerson("ada");
 
-  const status = await availabilityCap.run({}, ada) as { available: boolean; adminEnabled: boolean; modelConfigured: boolean };
+  const status = (await availabilityCap.run({}, ada)) as {
+    available: boolean;
+    adminEnabled: boolean;
+    modelConfigured: boolean;
+  };
   assert.equal(status.available, false);
   assert.equal(status.adminEnabled, true);
   assert.equal(status.modelConfigured, false);
@@ -163,16 +176,28 @@ test("strict dual gate: refuses with not_configured when admin enables attending
 });
 
 test("strict dual gate: allows when BOTH admin policy AND AI model are configured, joining agent and dismissing ring without disrupting active calls", async () => {
-  const { availabilityCap, answerCap, dismissedCalls, joinedCalls } = setupHarness({ hosting: true, attending: true, modelConfigured: true });
+  const { availabilityCap, answerCap, dismissedCalls, joinedCalls } = setupHarness({
+    hosting: true,
+    attending: true,
+    modelConfigured: true,
+  });
   const ada = asPerson("ada");
 
-  const status = await availabilityCap.run({}, ada) as { available: boolean; adminEnabled: boolean; modelConfigured: boolean; agentName?: string };
+  const status = (await availabilityCap.run({}, ada)) as {
+    available: boolean;
+    adminEnabled: boolean;
+    modelConfigured: boolean;
+    agentName?: string;
+  };
   assert.equal(status.available, true);
   assert.equal(status.adminEnabled, true);
   assert.equal(status.modelConfigured, true);
   assert.equal(status.agentName, "Ava");
 
-  const result = await answerCap.run({ call: "call-incoming-1", update: "Currently in another call; please capture action items." }, ada) as {
+  const result = (await answerCap.run(
+    { call: "call-incoming-1", update: "Currently in another call; please capture action items." },
+    ada,
+  )) as {
     call: string;
     agentName: string;
     dismissedRing: boolean;

@@ -11,12 +11,25 @@ export { buildDiscordStanceMessage, parseDiscordStanceAction } from "./stances.t
  * What this connector does on Discord. A private message is the bot's direct message to the speaker. An answer is a
  * reply to the message that asked, in its channel or thread. Files are not built yet.
  */
-export const discordSupport = { identify: true, privateReplies: true, threads: true, editAnswer: true, states: true, directMessages: true, files: false, links: true } as const;
+export const discordSupport = {
+  identify: true,
+  privateReplies: true,
+  threads: true,
+  editAnswer: true,
+  states: true,
+  directMessages: true,
+  files: false,
+  links: true,
+} as const;
 
 /** The Application ID is public and is also the installation's id; the bot token is the bearer; `guildIds` names the
  * company's servers, the only ones the installation answers in. No public key is kept: it checks interactions sent to
  * an address, which this connector does not take. */
-export const discordCredentials = [{ id: "applicationId", secret: false }, { id: "botToken", secret: true }, { id: "guildIds", secret: false }] as const;
+export const discordCredentials = [
+  { id: "applicationId", secret: false },
+  { id: "botToken", secret: true },
+  { id: "guildIds", secret: false },
+] as const;
 
 export function discordConnector(botUserId?: string): ChatPlatformConnector {
   return {
@@ -32,8 +45,8 @@ export function discordConnector(botUserId?: string): ChatPlatformConnector {
     authorizationScheme: "Bot",
     verify: verifyDiscord,
     deliveryId: discordDeliveryId,
-    read: delivery => readDiscord(delivery, botUserId),
-    privateMessage: delivery => discordPrivateMessage(delivery, botUserId),
+    read: (delivery) => readDiscord(delivery, botUserId),
+    privateMessage: (delivery) => discordPrivateMessage(delivery, botUserId),
     ...discordRequests,
     identified: discordIdentified,
     sent: discordSent,

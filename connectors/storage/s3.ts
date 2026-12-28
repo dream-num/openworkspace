@@ -3,13 +3,30 @@ import type { Agent as HttpAgent } from "node:http";
 import type { Agent as HttpsAgent } from "node:https";
 import type { Readable } from "node:stream";
 import {
-  AbortMultipartUploadCommand, CompleteMultipartUploadCommand, CopyObjectCommand, CreateMultipartUploadCommand, DeleteObjectCommand,
-  GetObjectCommand, HeadBucketCommand, HeadObjectCommand, ListMultipartUploadsCommand, ListObjectsV2Command, ListPartsCommand,
-  S3Client, UploadPartCommand, UploadPartCopyCommand,
+  AbortMultipartUploadCommand,
+  CompleteMultipartUploadCommand,
+  CopyObjectCommand,
+  CreateMultipartUploadCommand,
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadBucketCommand,
+  HeadObjectCommand,
+  ListMultipartUploadsCommand,
+  ListObjectsV2Command,
+  ListPartsCommand,
+  S3Client,
+  UploadPartCommand,
+  UploadPartCopyCommand,
 } from "@aws-sdk/client-s3";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { S3Settings } from "@open-workspace/server-core/config";
-import type { BlobStorage, BlobStores, PendingBlob, PendingState, StoredBlob } from "@open-workspace/server-core/storage";
+import type {
+  BlobStorage,
+  BlobStores,
+  PendingBlob,
+  PendingState,
+  StoredBlob,
+} from "@open-workspace/server-core/storage";
 import { checkedKey, checkedRange, verify } from "@open-workspace/server-core/storage/memory";
 
 /*
@@ -36,7 +53,9 @@ export function s3Client(settings: S3Settings, options?: S3ClientOptions) {
     region: settings.region,
     ...(settings.endpoint ? { endpoint: settings.endpoint } : {}),
     forcePathStyle: settings.pathStyle,
-    ...(settings.accessKeyId && settings.secretAccessKey ? { credentials: { accessKeyId: settings.accessKeyId, secretAccessKey: settings.secretAccessKey } } : {}),
+    ...(settings.accessKeyId && settings.secretAccessKey
+      ? { credentials: { accessKeyId: settings.accessKeyId, secretAccessKey: settings.secretAccessKey } }
+      : {}),
     ...(options?.httpAgent || options?.httpsAgent || options?.requestTimeoutMs !== undefined
       ? {
           requestHandler: {
@@ -54,7 +73,8 @@ export function s3Client(settings: S3Settings, options?: S3ClientOptions) {
 
 const statusOf = (error: unknown) => (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
 const nameOf = (error: unknown) => (error as { name?: string })?.name ?? "";
-const isMissing = (error: unknown) => ["NoSuchKey", "NotFound", "NoSuchUpload"].includes(nameOf(error)) || statusOf(error) === 404;
+const isMissing = (error: unknown) =>
+  ["NoSuchKey", "NotFound", "NoSuchUpload"].includes(nameOf(error)) || statusOf(error) === 404;
 const gone = () => new WorkspaceError("not_found", "The upload is gone.");
 
 /**
@@ -64,12 +84,20 @@ const gone = () => new WorkspaceError("not_found", "The upload is gone.");
 function unavailable(error: unknown): never {
   if (error instanceof WorkspaceError) throw error;
   const status = statusOf(error);
-  if (status === 412 || nameOf(error) === "ConditionalRequestConflict") throw new WorkspaceError("conflict", "This object key has already been committed.");
+  if (status === 412 || nameOf(error) === "ConditionalRequestConflict")
+    throw new WorkspaceError("conflict", "This object key has already been committed.");
   const name = nameOf(error) || (error as { code?: string })?.code || "an error";
-  throw new WorkspaceError("unavailable", `The object store ${status ? `answered ${status} (${name})` : `could not be reached (${name})`}.`);
+  throw new WorkspaceError(
+    "unavailable",
+    `The object store ${status ? `answered ${status} (${name})` : `could not be reached (${name})`}.`,
+  );
 }
 
-interface Part { n: number; etag: string; size: number }
+interface Part {
+  n: number;
+  etag: string;
+  size: number;
+}
 
 export interface S3Location {
   client: S3Client;
@@ -108,7 +136,15 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
   async function publish(source: string, dest: string, size: number, etag: string) {
     const copySource = [bucket, ...source.split("/")].map(encodeURIComponent).join("/");
     if (size <= 5 * 1024 ** 3) {
-      await client.send(new CopyObjectCommand({ Bucket: bucket, Key: dest, CopySource: copySource, CopySourceIfMatch: etag, IfNoneMatch: "*" }));
+      await client.send(
+        new CopyObjectCommand({
+          Bucket: bucket,
+          Key: dest,
+          CopySource: copySource,
+          CopySourceIfMatch: etag,
+          IfNoneMatch: "*",
+        }),
+      );
       return;
     }
     const place = { Bucket: bucket, Key: dest };
@@ -120,11 +156,20 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
       const step = Math.max(64 * 1024 ** 2, Math.ceil(size / 10_000));
       for (let from = 0; from < size; from += step) {
         const PartNumber = parts.length + 1;
-        const result = await client.send(new UploadPartCopyCommand({ ...upload, PartNumber, CopySource: copySource,
-          CopySourceIfMatch: etag, CopySourceRange: `bytes=${from}-${Math.min(from + step, size) - 1}` }));
+        const result = await client.send(
+          new UploadPartCopyCommand({
+            ...upload,
+            PartNumber,
+            CopySource: copySource,
+            CopySourceIfMatch: etag,
+            CopySourceRange: `bytes=${from}-${Math.min(from + step, size) - 1}`,
+          }),
+        );
         parts.push({ PartNumber, ETag: result.CopyPartResult!.ETag });
       }
-      await client.send(new CompleteMultipartUploadCommand({ ...upload, IfNoneMatch: "*", MultipartUpload: { Parts: parts } }));
+      await client.send(
+        new CompleteMultipartUploadCommand({ ...upload, IfNoneMatch: "*", MultipartUpload: { Parts: parts } }),
+      );
     } catch (error) {
       await client.send(new AbortMultipartUploadCommand(upload)).catch(() => undefined);
       throw error;
@@ -136,8 +181,12 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
     const parts: Part[] = [];
     let marker: string | undefined;
     for (;;) {
-      const page = await client.send(new ListPartsCommand({ Bucket: bucket, Key: staging, UploadId: upload, PartNumberMarker: marker }))
-        .catch((error: unknown) => { if (isMissing(error)) throw gone(); return unavailable(error); });
+      const page = await client
+        .send(new ListPartsCommand({ Bucket: bucket, Key: staging, UploadId: upload, PartNumberMarker: marker }))
+        .catch((error: unknown) => {
+          if (isMissing(error)) throw gone();
+          return unavailable(error);
+        });
       for (const part of page.Parts ?? []) parts.push({ n: part.PartNumber!, etag: part.ETag!, size: part.Size! });
       if (!page.IsTruncated) break;
       marker = page.NextPartNumberMarker;
@@ -160,16 +209,26 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
     let state: PendingState = { key, offset: parts.reduce((sum, part) => sum + part.size, 0), store: { id, upload } };
     async function put(bytes: Buffer) {
       const n = parts.length + 1;
-      const { ETag } = await send(client.send(new UploadPartCommand({
-        ...place, PartNumber: n, Body: bytes, ContentLength: bytes.length,
-      })));
+      const { ETag } = await send(
+        client.send(
+          new UploadPartCommand({
+            ...place,
+            PartNumber: n,
+            Body: bytes,
+            ContentLength: bytes.length,
+          }),
+        ),
+      );
       parts.push({ n, etag: ETag!, size: bytes.length });
       state = { ...state, offset: state.offset + bytes.length };
     }
     return {
-      get state() { return state; },
+      get state() {
+        return state;
+      },
       async write(bytes, options) {
-        if (parts.length && parts.at(-1)!.size < PART) throw new WorkspaceError("conflict", "The upload already has its last bytes.");
+        if (parts.length && parts.at(-1)!.size < PART)
+          throw new WorkspaceError("conflict", "The upload already has its last bytes.");
         let pieces: Buffer[] = [];
         let size = 0;
         for await (const piece of bytes) {
@@ -191,14 +250,27 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
       async commit(expect) {
         if (!parts.length) await put(Buffer.alloc(0));
         // A resumed handle has no trustworthy digest. Read the actual staged bytes in both cases.
-        const sealed = await client.send(new CompleteMultipartUploadCommand({ ...place,
-          MultipartUpload: { Parts: parts.map(({ n, etag }) => ({ PartNumber: n, ETag: etag })) },
-        })).catch((error: unknown) => { if (isMissing(error)) throw gone(); return unavailable(error); });
+        const sealed = await client
+          .send(
+            new CompleteMultipartUploadCommand({
+              ...place,
+              MultipartUpload: { Parts: parts.map(({ n, etag }) => ({ PartNumber: n, ETag: etag })) },
+            }),
+          )
+          .catch((error: unknown) => {
+            if (isMissing(error)) throw gone();
+            return unavailable(error);
+          });
         try {
-          const { Body } = await send(client.send(new GetObjectCommand({ Bucket: bucket, Key: staging, IfMatch: sealed.ETag })));
+          const { Body } = await send(
+            client.send(new GetObjectCommand({ Bucket: bucket, Key: staging, IfMatch: sealed.ETag })),
+          );
           const digest = createHash("sha256");
           let size = 0;
-          for await (const chunk of Body as Readable) { digest.update(chunk as Buffer); size += (chunk as Buffer).length; }
+          for await (const chunk of Body as Readable) {
+            digest.update(chunk as Buffer);
+            size += (chunk as Buffer).length;
+          }
           const facts = verify({ size, sha256: digest.digest("hex") }, expect);
           await send(publish(staging, objectKey(key), size, sealed.ETag!));
           return facts;
@@ -208,8 +280,9 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
         }
       },
       async abort() {
-        await client.send(new AbortMultipartUploadCommand(place))
-          .catch((error: unknown) => { if (!isMissing(error)) unavailable(error); });
+        await client.send(new AbortMultipartUploadCommand(place)).catch((error: unknown) => {
+          if (!isMissing(error)) unavailable(error);
+        });
       },
     };
   }
@@ -218,7 +291,9 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
     granularity: PART,
     async begin(key) {
       const id = randomUUID();
-      const { UploadId } = await send(client.send(new CreateMultipartUploadCommand({ Bucket: bucket, Key: stageKey(key, id) })));
+      const { UploadId } = await send(
+        client.send(new CreateMultipartUploadCommand({ Bucket: bucket, Key: stageKey(key, id) })),
+      );
       return handle(key, id, UploadId!, []);
     },
     async resume(state) {
@@ -228,39 +303,62 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
     },
     async read(key, range) {
       if (range) checkedRange(range);
-      const answer = await client.send(new GetObjectCommand({
-        Bucket: bucket, Key: objectKey(key), ...(range ? { Range: `bytes=${range.start}-${range.end ?? ""}` } : {}),
-      })).catch((error: unknown) => {
-        if (statusOf(error) === 416) throw new WorkspaceError("invalid_input", "The byte range starts beyond the last byte.");
-        if (isMissing(error)) throw new WorkspaceError("not_found", `There are no bytes under ${key}.`);
-        return unavailable(error);
-      });
+      const answer = await client
+        .send(
+          new GetObjectCommand({
+            Bucket: bucket,
+            Key: objectKey(key),
+            ...(range ? { Range: `bytes=${range.start}-${range.end ?? ""}` } : {}),
+          }),
+        )
+        .catch((error: unknown) => {
+          if (statusOf(error) === 416)
+            throw new WorkspaceError("invalid_input", "The byte range starts beyond the last byte.");
+          if (isMissing(error)) throw new WorkspaceError("not_found", `There are no bytes under ${key}.`);
+          return unavailable(error);
+        });
       return answer.Body as Readable;
     },
     async stat(key) {
-      const answer = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: objectKey(key) }))
-        .catch((error: unknown) => { if (isMissing(error)) return undefined; return unavailable(error); });
+      const answer = await client
+        .send(new HeadObjectCommand({ Bucket: bucket, Key: objectKey(key) }))
+        .catch((error: unknown) => {
+          if (isMissing(error)) return undefined;
+          return unavailable(error);
+        });
       return answer && { key, size: answer.ContentLength ?? 0, modifiedAt: answer.LastModified?.getTime() ?? 0 };
     },
     async copy(from, to) {
       const source = objectKey(from);
       const destination = objectKey(to);
-      const found = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: source }))
-        .catch((error: unknown) => { if (!isMissing(error)) unavailable(error); });
+      const found = await client
+        .send(new HeadObjectCommand({ Bucket: bucket, Key: source }))
+        .catch((error: unknown) => {
+          if (!isMissing(error)) unavailable(error);
+        });
       if (!found) return undefined;
       await send(publish(source, destination, found.ContentLength!, found.ETag!));
       return area.stat(to);
     },
     async remove(key) {
-      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: objectKey(key) }))
-        .catch((error: unknown) => { if (!isMissing(error)) unavailable(error); });
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: objectKey(key) })).catch((error: unknown) => {
+        if (!isMissing(error)) unavailable(error);
+      });
     },
     async *list(): AsyncIterable<StoredBlob> {
       let token: string | undefined;
       do {
-        const page = await send(client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, Delimiter: "/", ContinuationToken: token })));
+        const page = await send(
+          client.send(
+            new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, Delimiter: "/", ContinuationToken: token }),
+          ),
+        );
         for (const object of page.Contents ?? []) {
-          yield { key: object.Key!.slice(prefix.length), size: object.Size ?? 0, modifiedAt: object.LastModified?.getTime() ?? 0 };
+          yield {
+            key: object.Key!.slice(prefix.length),
+            size: object.Size ?? 0,
+            modifiedAt: object.LastModified?.getTime() ?? 0,
+          };
         }
         token = page.IsTruncated ? page.NextContinuationToken : undefined;
       } while (token);
@@ -270,7 +368,9 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
       // A process can stop after completing its private multipart object and before deleting it.
       let token: string | undefined;
       do {
-        const page = await send(client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: stagingPrefix, ContinuationToken: token })));
+        const page = await send(
+          client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: stagingPrefix, ContinuationToken: token })),
+        );
         for (const object of page.Contents ?? []) {
           if (object.LastModified && object.LastModified.getTime() < before) {
             await send(client.send(new DeleteObjectCommand({ Bucket: bucket, Key: object.Key! })));
@@ -282,11 +382,23 @@ function s3Area(client: S3Client, bucket: string, prefix: string): BlobStorage {
       let keyMarker: string | undefined;
       let uploadMarker: string | undefined;
       for (;;) {
-        const page = await send(client.send(new ListMultipartUploadsCommand({ Bucket: bucket, Prefix: prefix, KeyMarker: keyMarker, UploadIdMarker: uploadMarker })));
+        const page = await send(
+          client.send(
+            new ListMultipartUploadsCommand({
+              Bucket: bucket,
+              Prefix: prefix,
+              KeyMarker: keyMarker,
+              UploadIdMarker: uploadMarker,
+            }),
+          ),
+        );
         for (const upload of page.Uploads ?? []) {
           if ((upload.Initiated?.getTime() ?? 0) >= before) continue;
-          await client.send(new AbortMultipartUploadCommand({ Bucket: bucket, Key: upload.Key!, UploadId: upload.UploadId! }))
-            .catch((error: unknown) => { if (!isMissing(error)) unavailable(error); });
+          await client
+            .send(new AbortMultipartUploadCommand({ Bucket: bucket, Key: upload.Key!, UploadId: upload.UploadId! }))
+            .catch((error: unknown) => {
+              if (!isMissing(error)) unavailable(error);
+            });
           count += 1;
         }
         if (!page.IsTruncated) break;

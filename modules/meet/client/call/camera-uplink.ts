@@ -9,7 +9,13 @@ interface Layer {
   framesEncoded?: number;
   qualityLimitationReason?: string;
 }
-interface Sample { thumbnail: Layer; main?: Layer; captured?: number; available?: number; roundTripMs?: number }
+interface Sample {
+  thumbnail: Layer;
+  main?: Layer;
+  captured?: number;
+  available?: number;
+  roundTripMs?: number;
+}
 
 // The counters are cumulative. A missing counter, replacement SSRC or suspended tab proves nothing about a queue.
 function sent(first: Layer, last: Layer) {
@@ -18,14 +24,18 @@ function sent(first: Layer, last: Layer) {
   const packets = Number(last.packetsSent) - Number(first.packetsSent);
   const delay = Number(last.totalPacketSendDelay) - Number(first.totalPacketSendDelay);
   if (!(packets >= 0 && delay >= 0)) return;
-  return { packets, queueMs: packets ? 1000 * delay / packets : 0 };
+  return { packets, queueMs: packets ? (1000 * delay) / packets : 0 };
 }
 
 /** Only change the high encoding. The browser still owns bandwidth estimation and the user owns capture. */
 export function cameraUplink(recoverySamples: number) {
   let previous: Sample | undefined;
-  let pressure = 0, dormant = 0, clear = 0, progressing = 0;
-  let probed = false, retryAt: number | undefined;
+  let pressure = 0,
+    dormant = 0,
+    clear = 0,
+    progressing = 0;
+  let probed = false,
+    retryAt: number | undefined;
   let requiredClear = recoverySamples;
   return (current: Sample | undefined, limited: boolean) => {
     const first = previous;
@@ -49,11 +59,17 @@ export function cameraUplink(recoverySamples: number) {
       return;
     }
     if (!high || !current.main || !first.main) return;
-    const idle = !high.packets && current.main.framesEncoded !== undefined &&
-      current.main.framesEncoded === first.main.framesEncoded && current.main.qualityLimitationReason === "bandwidth";
+    const idle =
+      !high.packets &&
+      current.main.framesEncoded !== undefined &&
+      current.main.framesEncoded === first.main.framesEncoded &&
+      current.main.qualityLimitationReason === "bandwidth";
     pressure = queued >= 100 ? pressure + 1 : 0;
     dormant = idle && low.packets && queued < 40 && prompt ? dormant + 1 : 0;
-    progressing = high.packets && queued < 40 && Number(current.main.framesEncoded) > Number(first.main.framesEncoded) ? progressing + 1 : 0;
+    progressing =
+      high.packets && queued < 40 && Number(current.main.framesEncoded) > Number(first.main.framesEncoded)
+        ? progressing + 1
+        : 0;
     if (progressing >= 5) {
       probed = false;
       retryAt = undefined;
@@ -83,15 +99,22 @@ export function cameraUplink(recoverySamples: number) {
 // reach the normal release threshold, even after the send queue drains.
 export function economyRecovery(required: number) {
   let previous: Sample | undefined;
-  let ready = 0, recovered = 0, cooldown = 0, backoff = 30;
+  let ready = 0,
+    recovered = 0,
+    cooldown = 0,
+    backoff = 30;
   return (level: number, current?: Sample) => {
     const before = previous;
     previous = current;
     const rate = Number(current?.available);
     const high = before?.main && current?.main && sent(before.main, current.main);
     const low = before && current && sent(before.thumbnail, current.thumbnail);
-    const flowing = high?.packets && low?.packets && Math.max(high.queueMs, low.queueMs) < 40 &&
-      Number(current?.roundTripMs) < 40 && current?.main?.qualityLimitationReason === "none" &&
+    const flowing =
+      high?.packets &&
+      low?.packets &&
+      Math.max(high.queueMs, low.queueMs) < 40 &&
+      Number(current?.roundTripMs) < 40 &&
+      current?.main?.qualityLimitationReason === "none" &&
       Number(current.captured) > Number(before?.captured) &&
       Number(current.main.framesEncoded) > Number(before?.main?.framesEncoded);
     recovered = flowing && level < 2 && rate >= 900_000 ? recovered + 1 : 0;
@@ -112,14 +135,15 @@ export function economyRecovery(required: number) {
 /** Keep margin for speech, screen content and the low RID. Use distinct entry and
  * exit thresholds so an estimate near one boundary cannot alternate every poll. */
 export function cameraBudget() {
-  let pressure = 0, relief = 0;
+  let pressure = 0,
+    relief = 0;
   return (level: number, available?: number, reason?: string, feedbackMs?: number) => {
     const rate = Number(available);
     // A transient RTCP backlog can depress the estimate for several polls.
     // Shed load at the original resolution before paying for a resize.
     const delayed = Number(feedbackMs) >= 100;
-    const constrained = reason === "cpu" || (level === 0 && delayed) ||
-      (rate > 0 && rate < (level === 0 ? 1_500_000 : 550_000));
+    const constrained =
+      reason === "cpu" || (level === 0 && delayed) || (rate > 0 && rate < (level === 0 ? 1_500_000 : 550_000));
     const clear = Number.isFinite(rate) && rate >= (level === 2 ? 900_000 : 1_900_000) && reason !== "cpu";
     // A trial starts a new observation period. Economy samples cannot reverse it on the first poll.
     pressure = level < 2 && constrained ? pressure + 1 : 0;
@@ -139,11 +163,14 @@ export function cameraBudget() {
 
 export function watchCameraUplink(camera: types.Producer, random = Math.random) {
   const encodings = camera.rtpParameters.encodings;
-  const low = encodings?.[0]?.rid, high = encodings?.[1]?.rid;
+  const low = encodings?.[0]?.rid,
+    high = encodings?.[1]?.rid;
   if (!low || !high || encodings?.length !== 2) return;
   // Spread recovery across senders so that simultaneous key frames do not refill the queue.
   const decide = cameraUplink(2 + Math.floor(random() * 3));
-  let limited = false, holds = 0, releaseAt = 0;
+  let limited = false,
+    holds = 0,
+    releaseAt = 0;
   const budget = cameraBudget();
   const recover = economyRecovery(12 + Math.floor(random() * 12));
   let trials = 0;
@@ -154,9 +181,14 @@ export function watchCameraUplink(camera: types.Producer, random = Math.random) 
     const sender = camera.rtpSender;
     if (!sender || level === next) return;
     const parameters = sender.getParameters();
-    const main = parameters.encodings.find(row => row.rid === high);
-    if (!main?.active || parameters.encodings.length !== 2 || !parameters.encodings.some(row => row.rid === low)) return;
-    original ??= { maxBitrate: main.maxBitrate, maxFramerate: main.maxFramerate, scaleResolutionDownBy: main.scaleResolutionDownBy };
+    const main = parameters.encodings.find((row) => row.rid === high);
+    if (!main?.active || parameters.encodings.length !== 2 || !parameters.encodings.some((row) => row.rid === low))
+      return;
+    original ??= {
+      maxBitrate: main.maxBitrate,
+      maxFramerate: main.maxFramerate,
+      scaleResolutionDownBy: main.scaleResolutionDownBy,
+    };
     Object.assign(main, original);
     if (next > 0) {
       main.maxBitrate = Math.min(original.maxBitrate ?? Infinity, next === 1 ? 780_000 : 350_000);
@@ -178,8 +210,8 @@ export function watchCameraUplink(camera: types.Producer, random = Math.random) 
     const sender = camera.rtpSender;
     if (sender) {
       const parameters = sender.getParameters();
-      const main = parameters.encodings.find(row => row.rid === high);
-      if (!main || parameters.encodings.length !== 2 || !parameters.encodings.some(row => row.rid === low)) return;
+      const main = parameters.encodings.find((row) => row.rid === high);
+      if (!main || parameters.encodings.length !== 2 || !parameters.encodings.some((row) => row.rid === low)) return;
       if (!enable && main.active === false) return;
       main.active = enable;
       await sender.setParameters(parameters);
@@ -204,22 +236,28 @@ export function watchCameraUplink(camera: types.Producer, random = Math.random) 
       }
       const stats = await camera.getStats();
       if (camera.closed || camera.paused || camera.track?.muted) return reset();
-      const layers = [...stats.values()].filter(row => row.type === "outbound-rtp" && row.kind === "video");
-      const main = layers.find(row => row.rid === high), thumbnail = layers.find(row => row.rid === low);
+      const layers = [...stats.values()].filter((row) => row.type === "outbound-rtp" && row.kind === "video");
+      const main = layers.find((row) => row.rid === high),
+        thumbnail = layers.find((row) => row.rid === low);
       const source = main?.mediaSourceId ?? thumbnail?.mediaSourceId;
       const pairId = thumbnail?.transportId && stats.get(thumbnail.transportId)?.selectedCandidatePairId;
       const pair = pairId && stats.get(pairId);
-      const reports = layers.flatMap(layer => {
+      const reports = layers.flatMap((layer) => {
         const row = layer.remoteId && stats.get(layer.remoteId);
         return row ? [{ id: row.id, count: row.roundTripTimeMeasurements, totalSeconds: row.totalRoundTripTime }] : [];
       });
       const rtcp = feedbackInterval(feedback, reports);
       feedback = reports;
       const ice = pair?.currentRoundTripTime;
-      const sample = thumbnail ? {
-        main, thumbnail, captured: source && stats.get(source)?.frames, available: pair?.availableOutgoingBitrate,
-        roundTripMs: ice === undefined ? rtcp : Math.max(ice * 1000, rtcp ?? 0),
-      } : undefined;
+      const sample = thumbnail
+        ? {
+            main,
+            thumbnail,
+            captured: source && stats.get(source)?.frames,
+            available: pair?.availableOutgoingBitrate,
+            roundTripMs: ice === undefined ? rtcp : Math.max(ice * 1000, rtcp ?? 0),
+          }
+        : undefined;
       const next = decide(sample, limited);
       if (next !== undefined || limited || !main || !thumbnail) {
         budget(level);
@@ -243,5 +281,18 @@ export function watchCameraUplink(camera: types.Producer, random = Math.random) 
   }
   timer = setTimeout(check, 1000 + Math.floor(random() * 1000));
   camera.observer.once("close", () => clearTimeout(timer));
-  return { get trials() { return trials; }, get level() { return level; }, get limited() { return limited; }, get holds() { return holds; } };
+  return {
+    get trials() {
+      return trials;
+    },
+    get level() {
+      return level;
+    },
+    get limited() {
+      return limited;
+    },
+    get holds() {
+      return holds;
+    },
+  };
 }

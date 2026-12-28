@@ -1,4 +1,13 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  createHmac,
+  randomBytes,
+  randomUUID,
+  scryptSync,
+  timingSafeEqual,
+} from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
@@ -58,8 +67,14 @@ const TAG_BYTES = 16;
 
 /** The key a passphrase gives with a set's salt. */
 export function backupKey(passphrase: string, salt: Buffer, cost = SCRYPT): Buffer {
-  if (passphrase.trim().length < 16) throw new Error("A backup key is at least 16 characters, such as the output of `openssl rand -base64 32`.");
-  return scryptSync(passphrase.trim(), salt, 32, { N: cost.n, r: cost.r, p: cost.p, maxmem: 128 * cost.n * cost.r * 2 });
+  if (passphrase.trim().length < 16)
+    throw new Error("A backup key is at least 16 characters, such as the output of `openssl rand -base64 32`.");
+  return scryptSync(passphrase.trim(), salt, 32, {
+    N: cost.n,
+    r: cost.r,
+    p: cost.p,
+    maxmem: 128 * cost.n * cost.r * 2,
+  });
 }
 
 /**
@@ -67,7 +82,13 @@ export function backupKey(passphrase: string, salt: Buffer, cost = SCRYPT): Buff
  * leading/trailing slashes, empty segments, `.` and `..` traversal segments.
  */
 export function safeSubpath(root: string, relativePath: string): string {
-  if (!relativePath || relativePath.includes("\\") || relativePath.includes("\0") || relativePath.startsWith("/") || relativePath.endsWith("/")) {
+  if (
+    !relativePath ||
+    relativePath.includes("\\") ||
+    relativePath.includes("\0") ||
+    relativePath.startsWith("/") ||
+    relativePath.endsWith("/")
+  ) {
     throw new Error(`${relativePath} is not a safe relative path.`);
   }
   const segments = relativePath.split("/");
@@ -106,10 +127,15 @@ export interface SetWriter {
   add(path: string, role: PartRole, source: Readable | Buffer | string): Promise<BackupPart>;
   /** Whether the set is encrypted, so that the secret key may go in. */
   readonly encrypted: boolean;
-  finish(manifest: Omit<BackupManifest, "format" | "version" | "id" | "encryption" | "parts" | "seal">): Promise<BackupManifest>;
+  finish(
+    manifest: Omit<BackupManifest, "format" | "version" | "id" | "encryption" | "parts" | "seal">,
+  ): Promise<BackupManifest>;
 }
 
-export async function createSet(directory: string, options: { passphrase?: string; cost?: typeof SCRYPT } = {}): Promise<SetWriter> {
+export async function createSet(
+  directory: string,
+  options: { passphrase?: string; cost?: typeof SCRYPT } = {},
+): Promise<SetWriter> {
   const set = resolve(directory);
   await mkdir(set, { recursive: true });
   try {
@@ -124,11 +150,14 @@ export async function createSet(directory: string, options: { passphrase?: strin
   const parts: BackupPart[] = [];
   const id = randomUUID();
   return {
-    directory: set, id, encrypted: Boolean(key),
+    directory: set,
+    id,
+    encrypted: Boolean(key),
     async add(path, role, source) {
       const target = inside(set, path);
       await mkdir(dirname(target), { recursive: true });
-      const input = typeof source === "string" || Buffer.isBuffer(source) ? Readable.from([Buffer.from(source)]) : source;
+      const input =
+        typeof source === "string" || Buffer.isBuffer(source) ? Readable.from([Buffer.from(source)]) : source;
       const measure = measuring();
       if (key) {
         const iv = randomBytes(IV_BYTES);
@@ -149,8 +178,13 @@ export async function createSet(directory: string, options: { passphrase?: strin
     },
     async finish(facts) {
       const manifest: BackupManifest = {
-        format: BACKUP_FORMAT, version: 1, id, ...facts,
-        ...(key ? { encryption: { cipher: "aes-256-gcm", kdf: "scrypt", salt: salt.toString("base64"), ...cost } } : {}),
+        format: BACKUP_FORMAT,
+        version: 1,
+        id,
+        ...facts,
+        ...(key
+          ? { encryption: { cipher: "aes-256-gcm", kdf: "scrypt", salt: salt.toString("base64"), ...cost } }
+          : {}),
         parts,
       };
       if (key) manifest.seal = sealOf(key, manifest);
@@ -173,7 +207,8 @@ export async function readManifest(directory: string): Promise<BackupManifest> {
     throw new Error(`${resolve(directory)} holds no finished backup set: its ${MANIFEST} is missing.`);
   }
   const manifest = JSON.parse(text) as BackupManifest;
-  if (manifest.format !== BACKUP_FORMAT || manifest.version !== 1) throw new Error(`${resolve(directory)} is not a backup set this version reads.`);
+  if (manifest.format !== BACKUP_FORMAT || manifest.version !== 1)
+    throw new Error(`${resolve(directory)} is not a backup set this version reads.`);
   return manifest;
 }
 
@@ -185,7 +220,8 @@ export function openSet(manifest: BackupManifest, passphrase: string | undefined
   const key = backupKey(passphrase, Buffer.from(salt, "base64"), { n, r, p });
   const expected = Buffer.from(sealOf(key, manifest));
   const given = Buffer.from(manifest.seal ?? "");
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) throw new Error("This key does not open the backup set, or its manifest was changed.");
+  if (expected.length !== given.length || !timingSafeEqual(expected, given))
+    throw new Error("This key does not open the backup set, or its manifest was changed.");
   return key;
 }
 
@@ -209,7 +245,12 @@ async function readSlice(file: string, start: number, length: number): Promise<B
 }
 
 /** Copies a part out of the set to a file. */
-export async function extractPart(directory: string, part: BackupPart, key: Buffer | undefined, to: string): Promise<void> {
+export async function extractPart(
+  directory: string,
+  part: BackupPart,
+  key: Buffer | undefined,
+  to: string,
+): Promise<void> {
   await mkdir(dirname(to), { recursive: true });
   await pipeline(await readPart(directory, part, key), createWriteStream(to, { mode: 0o600 }));
 }
@@ -233,11 +274,22 @@ export async function verifySet(directory: string, passphrase?: string): Promise
   try {
     manifest = await readManifest(directory);
   } catch (error) {
-    return { ok: false, parts: 0, bytes: 0, encrypted: false, opened: false, problems: [error instanceof Error ? error.message : String(error)] };
+    return {
+      ok: false,
+      parts: 0,
+      bytes: 0,
+      encrypted: false,
+      opened: false,
+      problems: [error instanceof Error ? error.message : String(error)],
+    };
   }
   let key: Buffer | undefined;
   if (manifest.encryption && passphrase) {
-    try { key = openSet(manifest, passphrase); } catch (error) { problems.push(error instanceof Error ? error.message : String(error)); }
+    try {
+      key = openSet(manifest, passphrase);
+    } catch (error) {
+      problems.push(error instanceof Error ? error.message : String(error));
+    }
   }
   let bytes = 0;
   for (const part of manifest.parts) {
@@ -250,7 +302,8 @@ export async function verifySet(directory: string, passphrase?: string): Promise
         size += (chunk as Buffer).length;
       }
       if (size !== part.bytes) problems.push(`${part.path} has ${size} bytes; the manifest says ${part.bytes}.`);
-      else if (hash.digest("hex") !== part.sha256) problems.push(`${part.path} does not match its SHA-256 in the manifest.`);
+      else if (hash.digest("hex") !== part.sha256)
+        problems.push(`${part.path} does not match its SHA-256 in the manifest.`);
       bytes += size;
     } catch {
       problems.push(`${part.path} is missing.`);
@@ -258,18 +311,33 @@ export async function verifySet(directory: string, passphrase?: string): Promise
     }
     if (key) {
       try {
-        for await (const _chunk of await readPart(directory, part, key)) { /* Reading it through checks its tag. */ }
+        for await (const _chunk of await readPart(directory, part, key)) {
+          /* Reading it through checks its tag. */
+        }
       } catch {
         problems.push(`${part.path} does not open with the key: it was changed.`);
       }
     }
   }
   if (!manifest.parts.some((part) => part.role === "database")) problems.push("The set holds no database.");
-  return { ok: problems.length === 0, id: manifest.id, takenAt: manifest.takenAt, parts: manifest.parts.length, bytes, encrypted: Boolean(manifest.encryption), opened: Boolean(key), problems };
+  return {
+    ok: problems.length === 0,
+    id: manifest.id,
+    takenAt: manifest.takenAt,
+    parts: manifest.parts.length,
+    bytes,
+    encrypted: Boolean(manifest.encryption),
+    opened: Boolean(key),
+    problems,
+  };
 }
 
 /** The deployment's variables a set keeps: none that holds a secret, which the customer keeps in their own store. */
 export function configurationOf(variables: Readonly<Record<string, string>>): Record<string, string> {
   const secret = /SECRET|PASSWORD|TOKEN|_KEY$|KEY_ID$|DATABASE_URL|LICENSE/;
-  return Object.fromEntries(Object.entries(variables).filter(([name]) => name.startsWith("WORKSPACE_") && !secret.test(name)).sort(([left], [right]) => left.localeCompare(right)));
+  return Object.fromEntries(
+    Object.entries(variables)
+      .filter(([name]) => name.startsWith("WORKSPACE_") && !secret.test(name))
+      .sort(([left], [right]) => left.localeCompare(right)),
+  );
 }

@@ -52,7 +52,15 @@ test("PRF-001: trashedIds matches isTrashed including nested and cyclic hierarch
   const now = Date.now();
   const files: WorkspaceFile[] = [
     { id: "root-ok", name: "Root OK", kind: "folder", parentId: null, createdAt: now, modifiedAt: now },
-    { id: "root-trash", name: "Root Trash", kind: "folder", parentId: null, createdAt: now, modifiedAt: now, trashedAt: now },
+    {
+      id: "root-trash",
+      name: "Root Trash",
+      kind: "folder",
+      parentId: null,
+      createdAt: now,
+      modifiedAt: now,
+      trashedAt: now,
+    },
     { id: "child-trash", name: "Child", kind: "folder", parentId: "root-trash", createdAt: now, modifiedAt: now },
     { id: "grandchild-trash", name: "Leaf", kind: "doc", parentId: "child-trash", createdAt: now, modifiedAt: now },
     // Cyclic pair with neither trashed
@@ -60,7 +68,15 @@ test("PRF-001: trashedIds matches isTrashed including nested and cyclic hierarch
     { id: "cyc-b", name: "Cycle B", kind: "folder", parentId: "cyc-a", createdAt: now, modifiedAt: now },
     // Cyclic pair with one trashed
     { id: "cyc-t1", name: "Cycle T1", kind: "folder", parentId: "cyc-t2", createdAt: now, modifiedAt: now },
-    { id: "cyc-t2", name: "Cycle T2", kind: "folder", parentId: "cyc-t1", createdAt: now, modifiedAt: now, trashedAt: now },
+    {
+      id: "cyc-t2",
+      name: "Cycle T2",
+      kind: "folder",
+      parentId: "cyc-t1",
+      createdAt: now,
+      modifiedAt: now,
+      trashedAt: now,
+    },
   ];
   for (let i = 0; i < 2_500; i++) {
     const parentId = i % 10 === 0 ? "grandchild-trash" : "root-ok";
@@ -100,16 +116,23 @@ test("PRF-002: in-flight policy read started before invalidation never poisons c
   let resolveStale!: (value: Policy) => void;
   let resolveFresh!: (value: Policy) => void;
 
-  const cache = createPolicyCache<Policy>(async () => {
-    loadCalls += 1;
-    if (loadCalls === 1) {
-      return new Promise<Policy>((resolve) => { resolveStale = resolve; });
-    }
-    if (loadCalls === 2) {
-      return new Promise<Policy>((resolve) => { resolveFresh = resolve; });
-    }
-    return { shareWithMembers: false };
-  }, { maxEntries: 2 });
+  const cache = createPolicyCache<Policy>(
+    async () => {
+      loadCalls += 1;
+      if (loadCalls === 1) {
+        return new Promise<Policy>((resolve) => {
+          resolveStale = resolve;
+        });
+      }
+      if (loadCalls === 2) {
+        return new Promise<Policy>((resolve) => {
+          resolveFresh = resolve;
+        });
+      }
+      return { shareWithMembers: false };
+    },
+    { maxEntries: 2 },
+  );
 
   // 1. Caller A begins reading policy before an admin tightens it.
   const staleRead = cache.get("org-1");
@@ -140,7 +163,10 @@ test("PRF-002: in-flight policy read started before invalidation never poisons c
   // 7. Scenario where stale read completes AFTER invalidation and BEFORE any new caller arrives: must still not poison cache.
   let resolveStale2!: (value: Policy) => void;
   const cache2 = createPolicyCache<Policy>(async () => {
-    if (!resolveStale2) return new Promise<Policy>((resolve) => { resolveStale2 = resolve; });
+    if (!resolveStale2)
+      return new Promise<Policy>((resolve) => {
+        resolveStale2 = resolve;
+      });
     return { shareWithMembers: false };
   });
   const pending2 = cache2.get("org-2");
@@ -168,31 +194,47 @@ test("PRF-002: cached authorization organization policy invalidates immediately 
   const folderId = (created.body as { id: string }).id;
 
   // Prime the policy cache: sharing with all members is allowed by default.
-  const firstGrant = await api.capability("drive.access.grant", {
-    id: folderId,
-    subject: { kind: "members" },
-    role: "viewer",
-  }, admin);
+  const firstGrant = await api.capability(
+    "drive.access.grant",
+    {
+      id: folderId,
+      subject: { kind: "members" },
+      role: "viewer",
+    },
+    admin,
+  );
   assert.equal(firstGrant.status, 200, JSON.stringify(firstGrant.body));
 
   // Admin disables organization-wide member sharing — policy cache must invalidate synchronously.
-  const changed = await api.capability("admin.setting.change", {
-    key: "authorization.shareWithMembers",
-    value: false,
-    expectedVersion: 0,
-  }, admin);
+  const changed = await api.capability(
+    "admin.setting.change",
+    {
+      key: "authorization.shareWithMembers",
+      value: false,
+      expectedVersion: 0,
+    },
+    admin,
+  );
   assert.equal(changed.status, 200, JSON.stringify(changed.body));
 
   const created2 = await api.capability("drive.folder.create", { name: "After Policy Lock" }, bob);
   assert.equal(created2.status, 200);
   const folder2Id = (created2.body as { id: string }).id;
 
-  const refused = await api.capability("drive.access.grant", {
-    id: folder2Id,
-    subject: { kind: "members" },
-    role: "viewer",
-  }, bob);
-  assert.equal(refused.status, 403, `expected policy invalidation refusal, got ${refused.status}: ${JSON.stringify(refused.body)}`);
+  const refused = await api.capability(
+    "drive.access.grant",
+    {
+      id: folder2Id,
+      subject: { kind: "members" },
+      role: "viewer",
+    },
+    bob,
+  );
+  assert.equal(
+    refused.status,
+    403,
+    `expected policy invalidation refusal, got ${refused.status}: ${JSON.stringify(refused.body)}`,
+  );
 });
 
 const engines: BenchmarkEngine[] = process.env.WORKSPACE_TEST_DATABASE_URL ? ["sqlite", "postgres"] : ["sqlite"];
@@ -221,7 +263,11 @@ for (const engine of engines) {
     assert.equal(result.dataset.users, 300);
     assert.ok(result.dataset.files >= 1_500, `expected >= 1,500 seeded Drive files, got ${result.dataset.files}`);
     assert.equal(result.dataset.departments, 16);
-    assert.equal(result.overall.errors, 0, `expected 0 errors, got ${result.overall.errors}: ${result.errorSamples.join("; ")}`);
+    assert.equal(
+      result.overall.errors,
+      0,
+      `expected 0 errors, got ${result.overall.errors}: ${result.errorSamples.join("; ")}`,
+    );
     assert.equal(result.overall.errorRate, 0);
     assert.ok(result.throughputRps > 0, "throughput must be positive");
 

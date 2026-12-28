@@ -13,7 +13,8 @@ import type { ModelCapability, ModelEntry, ModelRef, ModelsRepository } from "./
 export const geminiLiveTranscriber = /^gemini-(?:transcribe-live-1|3\.5-transcribe-live)$/;
 
 /** Native audio conversations cannot be used as text chat or as a verbatim TTS engine. */
-export const geminiConversation = /^gemini-(?:[\d.]+-(?:flash-)?live|live-[\d.]+-flash|[\d.]+-flash-native-audio)(?:-preview(?:-[\d-]+)?)?$/;
+export const geminiConversation =
+  /^gemini-(?:[\d.]+-(?:flash-)?live|live-[\d.]+-flash|[\d.]+-flash-native-audio)(?:-preview(?:-[\d-]+)?)?$/;
 export const qwenAsr = /^qwen(?:3|-audio-3\.1)-asr-flash(?:-(?:latest|\d{4}-\d{2}-\d{2}))?$/;
 export const qwenConversation = /^qwen3\.8-omni-flash-realtime(?:-\d{4}-\d{2}-\d{2})?$/;
 export const qwenInterpretation = /^qwen3\.8-livetranslate-flash-realtime(?:-\d{4}-\d{2}-\d{2})?$/;
@@ -81,9 +82,17 @@ export function capabilitiesOf(found: FoundModel): ModelCapability[] {
 /** A listed model as the module keeps it: previews opt in; known ones keep what was set. */
 export function entryOf(connection: string, found: FoundModel, known?: ModelEntry): ModelEntry {
   const entry: ModelEntry = {
-    connection, model: found.id, name: known?.name ?? found.name ?? found.id,
-    capabilities: known?.corrected ? known.capabilities : capabilitiesOf(found), corrected: known?.corrected ?? false,
-    enabled: known?.enabled ?? (found.id !== scribeRealtime && !geminiConversation.test(found.id) && !qwenConversation.test(found.id) && !qwenInterpretation.test(found.id)),
+    connection,
+    model: found.id,
+    name: known?.name ?? found.name ?? found.id,
+    capabilities: known?.corrected ? known.capabilities : capabilitiesOf(found),
+    corrected: known?.corrected ?? false,
+    enabled:
+      known?.enabled ??
+      (found.id !== scribeRealtime &&
+        !geminiConversation.test(found.id) &&
+        !qwenConversation.test(found.id) &&
+        !qwenInterpretation.test(found.id)),
   };
   const contextLength = found.contextLength ?? known?.contextLength;
   if (contextLength) entry.contextLength = contextLength;
@@ -97,40 +106,56 @@ export async function liveBindingProblem(store: ModelsRepository, model: ModelEn
   if (!interpret && !needs.includes("live-voice")) return;
   const connection = await store.connection(model.connection);
   if (!connection?.enabled || !model.enabled) return "Enable the live model and its connection before assigning it.";
-  const compatible = connection.preset === "qwen"
-    ? (interpret ? qwenInterpretation : qwenConversation).test(model.model)
-    : !interpret && connection.preset === "google" && geminiConversation.test(model.model);
+  const compatible =
+    connection.preset === "qwen"
+      ? (interpret ? qwenInterpretation : qwenConversation).test(model.model)
+      : !interpret && connection.preset === "google" && geminiConversation.test(model.model);
   if (!compatible) return "This connection and model do not support the requested live audio protocol.";
 }
 
 /** What a model of each kind has to be able to do. */
 export const kindNeeds: Record<ModelKind, ModelCapability[]> = {
-  chat: ["chat"], fast: ["chat"], vision: ["chat", "images-in"], embedding: ["embedding"], speech: ["speech"], transcription: ["transcription"], translation: ["translation"], image: ["image"],
+  chat: ["chat"],
+  fast: ["chat"],
+  vision: ["chat", "images-in"],
+  embedding: ["embedding"],
+  speech: ["speech"],
+  transcription: ["transcription"],
+  translation: ["translation"],
+  image: ["image"],
 };
 
 /** Whether a model can serve a use of this kind with these needs. */
 export const serves = (model: Pick<ModelEntry, "capabilities">, kind: ModelKind, needs: readonly ModelNeed[] = []) =>
   needs.includes("live-voice") || needs.includes("live-interpretation")
-    ? kind === "speech" && needs.every(need => model.capabilities.includes(need)) :
-  [...(kind === "translation" && model.capabilities.includes("chat") ? ["chat"] : kindNeeds[kind]), ...needs].every((capability) => model.capabilities.includes(capability as ModelCapability));
+    ? kind === "speech" && needs.every((need) => model.capabilities.includes(need))
+    : [...(kind === "translation" && model.capabilities.includes("chat") ? ["chat"] : kindNeeds[kind]), ...needs].every(
+        (capability) => model.capabilities.includes(capability as ModelCapability),
+      );
 
 const SMALL = /mini|nano|flash|haiku|small|lite|turbo|fast/i;
 
 /** First run and Admin both start from one provider. Its catalog order can change on every refresh. */
 export function proposalOf(entries: ModelEntry[], preset: string) {
-  const ref = (entry: ModelEntry | undefined): ModelRef | undefined => entry && { connection: entry.connection, model: entry.model };
-  const enabled = entries.filter(entry => entry.enabled).sort((a, b) => a.model < b.model ? -1 : a.model > b.model ? 1 : 0);
-  const chat = enabled.filter(entry => serves(entry, "chat"));
+  const ref = (entry: ModelEntry | undefined): ModelRef | undefined =>
+    entry && { connection: entry.connection, model: entry.model };
+  const enabled = entries
+    .filter((entry) => entry.enabled)
+    .sort((a, b) => (a.model < b.model ? -1 : a.model > b.model ? 1 : 0));
+  const chat = enabled.filter((entry) => serves(entry, "chat"));
   // Bailian also lists other providers, dated snapshots and specialized endpoints alongside its general chat models.
-  const tools = chat.filter(entry => serves(entry, "chat", ["tools"]));
+  const tools = chat.filter((entry) => serves(entry, "chat", ["tools"]));
   const candidates = tools.length ? tools : chat;
-  const preferred = preset === "qwen" ? tools.find(entry => entry.model === "qwen-plus") : undefined;
-  const main = preferred ?? candidates.find(entry => !SMALL.test(entry.model)) ?? candidates[0];
-  const quick = chat.filter(entry => entry !== main && SMALL.test(entry.model));
-  const fast = preset === "qwen" ? quick.find(entry => entry.model === "qwen-flash") ?? quick[0] : quick[0];
-  const vision = main && serves(main, "vision") ? main : chat.find(entry => serves(entry, "vision"));
-  const recognizers = enabled.filter(entry => entry.model !== scribeRealtime && !geminiLiveTranscriber.test(entry.model) && serves(entry, "transcription"));
-  const recommended = presetOf(preset)?.speechModels?.find(model => model.recommended);
-  const speech = recognizers.find(entry => entry.model === recommended?.id) ?? recognizers[0];
+  const preferred = preset === "qwen" ? tools.find((entry) => entry.model === "qwen-plus") : undefined;
+  const main = preferred ?? candidates.find((entry) => !SMALL.test(entry.model)) ?? candidates[0];
+  const quick = chat.filter((entry) => entry !== main && SMALL.test(entry.model));
+  const fast = preset === "qwen" ? (quick.find((entry) => entry.model === "qwen-flash") ?? quick[0]) : quick[0];
+  const vision = main && serves(main, "vision") ? main : chat.find((entry) => serves(entry, "vision"));
+  const recognizers = enabled.filter(
+    (entry) =>
+      entry.model !== scribeRealtime && !geminiLiveTranscriber.test(entry.model) && serves(entry, "transcription"),
+  );
+  const recommended = presetOf(preset)?.speechModels?.find((model) => model.recommended);
+  const speech = recognizers.find((entry) => entry.model === recommended?.id) ?? recognizers[0];
   return { main: ref(main), fast: ref(fast), vision: ref(vision), speech: ref(speech) };
 }

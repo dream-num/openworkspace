@@ -26,13 +26,16 @@ export default {
   "notifications.admin.tabs.general": "Delivery",
   "notifications.admin.tabs.generalHelp": "Choose how mentions, attention cards and notification email reach people.",
   "notifications.admin.tabs.attention": "Priority",
-  "notifications.admin.tabs.attentionHelp": "Set daily interruption limits and escalation rules for each notification type.",
+  "notifications.admin.tabs.attentionHelp":
+    "Set daily interruption limits and escalation rules for each notification type.",
   "notifications.admin.tabs.alerts": "Limit alerts",
   "notifications.admin.tabs.alertsHelp": "Review daily limits reached by members and acknowledge alerts after review.",
   "notifications.admin.tabs.metrics": "Metrics",
-  "notifications.admin.tabs.metricsHelp": "See how the organization handles notifications and how quickly people respond.",
+  "notifications.admin.tabs.metricsHelp":
+    "See how the organization handles notifications and how quickly people respond.",
   "notifications.admin.tabs.push": "Mobile push",
-  "notifications.admin.tabs.pushHelp": "Push requires an installed app and a registered device. Configure only the delivery services your apps use.",
+  "notifications.admin.tabs.pushHelp":
+    "Push requires an installed app and a registered device. Configure only the delivery services your apps use.",
   "notifications.allApps": "All apps",
   "notifications.feedError": "Couldn’t load notifications.",
   "notifications.title": "Notifications",
@@ -69,7 +72,8 @@ export default {
   "notifications.desktop.label": "Show notifications on the desktop",
   "notifications.desktop.note": "This browser shows each new notification while the workspace is open in it.",
   "notifications.desktop.ask": "Your browser will ask whether this site may show notifications.",
-  "notifications.desktop.blocked": "This browser blocks notifications from this site. Allow them in the browser's site settings first.",
+  "notifications.desktop.blocked":
+    "This browser blocks notifications from this site. Allow them in the browser's site settings first.",
   "notifications.desktop.unsupported": "This browser cannot show notifications on the desktop.",
   "notifications.apps.title": "What each app tells you",
   "notifications.apps.note": "An app turned off for the list tells you nothing, here or on your phones.",
@@ -81,7 +85,8 @@ export default {
   "notifications.apps.inAppFor": "{app}: in the list",
   "notifications.apps.pushFor": "{app}: on my phones",
   "notifications.devices.title": "Phones",
-  "notifications.devices.note": "The mobile apps register the phone they run on when you sign in. A phone you remove gets nothing until its app registers again.",
+  "notifications.devices.note":
+    "The mobile apps register the phone they run on when you sign in. A phone you remove gets nothing until its app registers again.",
   "notifications.devices.none": "No phone is registered.",
   "notifications.devices.seen": "last reached {when}",
   "notifications.devices.remove": "Remove",
@@ -92,8 +97,10 @@ export default {
   "notifications.devices.revoked.membership": "you no longer belonged to the organization",
   "notifications.test.send": "Send a test notification",
   "notifications.test.sent": "Sent. It shows in your list.",
-  "notifications.test.sentDevices": "{count, plural, one {Added to your list. Queued for # phone.} other {Added to your list. Queued for # phones.}}",
-  "notifications.push.gatewayOn": "Manufacturer calls use the dedicated gateway. Verify its native call channel on each phone.",
+  "notifications.test.sentDevices":
+    "{count, plural, one {Added to your list. Queued for # phone.} other {Added to your list. Queued for # phones.}}",
+  "notifications.push.gatewayOn":
+    "Manufacturer calls use the dedicated gateway. Verify its native call channel on each phone.",
   "notifications.push.gatewayCheck": "Check call gateway",
   "notifications.push.gateway.checking": "Checking gateway…",
   "notifications.push.gateway.ready": "The gateway accepted the credentials and supports the native call protocol.",
@@ -101,10 +108,12 @@ export default {
   "notifications.push.gateway.unavailable": "The gateway is busy or unreachable. Try again.",
   "notifications.push.gateway.rejected": "The gateway refused the credentials or protocol. Check its configuration.",
   "notifications.push.gatewayMissing": "Manufacturer calls are enabled but the gateway URL or bearer token is missing.",
-  "notifications.push.gatewayOff": "Manufacturer calls use ordinary push. Enable a dedicated gateway for approved native call channels.",
+  "notifications.push.gatewayOff":
+    "Manufacturer calls use ordinary push. Enable a dedicated gateway for approved native call channels.",
   "notifications.push.title": "Mobile push",
   "notifications.push.credentials": "Provider credentials",
-  "notifications.push.statusNote": "Credential status shows which providers have all required settings. Send a test to check the connection.",
+  "notifications.push.statusNote":
+    "Credential status shows which providers have all required settings. Send a test to check the connection.",
   "notifications.push.configure": "Configure provider credentials",
   "notifications.push.enabled": "Mobile push is enabled for this organization.",
   "notifications.push.disabled": "Mobile push is turned off for this organization.",
@@ -112,7 +121,8 @@ export default {
   "notifications.push.configured": "Configured",
   "notifications.push.missing": "Incomplete",
   "notifications.push.testHeading": "Test delivery to your phones",
-  "notifications.push.testNote": "The worker records each provider’s response. Confirm receipt and incoming-call behavior on the phone.",
+  "notifications.push.testNote":
+    "The worker records each provider’s response. Confirm receipt and incoming-call behavior on the phone.",
   "notifications.push.testNotCreated": "Turn on in-app test notifications in your notification settings and try again.",
   "notifications.push.refresh": "Refresh results",
   "notifications.push.receipt.pending": "Awaiting a provider receipt",
@@ -173,9 +183,11 @@ export default {
   "notifications.attention.digestEmpty": "No informational or collapsed items waiting for a digest.",
   "notifications.attention.prefsTitle": "Attention pacing and digest",
   "notifications.attention.allowP0OutsideHours": "Allow P0 interruptions outside working hours",
-  "notifications.attention.allowP0OutsideHoursHint": "Off by default. Turn on to allow urgent P0 items to interrupt outside your calendar working hours.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "Off by default. Turn on to allow urgent P0 items to interrupt outside your calendar working hours.",
   "notifications.attention.cardCollapseSeconds": "Card auto-collapse timeout (seconds)",
-  "notifications.attention.cardCollapseSecondsHint": "Untouched P1/P2 cards collapse into the bell after this many seconds (5–300; P0 never auto-collapses).",
+  "notifications.attention.cardCollapseSecondsHint":
+    "Untouched P1/P2 cards collapse into the bell after this many seconds (5–300; P0 never auto-collapses).",
   "notifications.attention.digestMail": "Send digest by mail",
   "notifications.attention.digestMailHint": "Also email your scheduled attention digest of P3 and collapsed items.",
   "notifications.attention.digestTimes": "Digest schedule",
@@ -186,9 +198,11 @@ export default {
   "notifications.attention.filterKinds": "Filter notification kinds",
   "notifications.attention.noKinds": "No notification kinds match your search.",
   "notifications.attention.desktopKinds": "Extra desktop notification kinds",
-  "notifications.attention.desktopKindsHint": "P0 items notify on desktop automatically; select any additional kinds you want as desktop notifications.",
+  "notifications.attention.desktopKindsHint":
+    "P0 items notify on desktop automatically; select any additional kinds you want as desktop notifications.",
   "notifications.attention.delegateHeading": "Away & escalation delegate",
-  "notifications.attention.delegateHint": "Colleague who receives escalated P0 or out-of-office attention items on your behalf.",
+  "notifications.attention.delegateHint":
+    "Colleague who receives escalated P0 or out-of-office attention items on your behalf.",
   "notifications.attention.delegateCurrent": "Current delegate: {name}",
   "notifications.attention.delegateClear": "Clear delegate",
   "notifications.attention.delegatePickerLabel": "Choose attention delegate",
@@ -199,12 +213,15 @@ export default {
   "notifications.admin.title": "Notifications and attention",
   "notifications.admin.policyHeading": "Attention policy",
   "notifications.admin.mentionsHeading": "Mentions and cards",
-  "notifications.admin.mentionsLead": "A mention is told to the person named only after a delay, so that whoever made it can undo it first. After the delay it is in the bell, and shows as a card where cards are on.",
+  "notifications.admin.mentionsLead":
+    "A mention is told to the person named only after a delay, so that whoever made it can undo it first. After the delay it is in the bell, and shows as a card where cards are on.",
   "notifications.admin.mentionDelaySeconds": "Delay before a mention is told, in seconds (0–{most}; 0 tells at once)",
   "notifications.admin.mentionDelayNote": "5 seconds is Gmail's default for Undo Send, and 30 its longest.",
   "notifications.admin.cardsEnabled": "Show cards at the bottom right of the page",
-  "notifications.admin.cardsNote": "Off, nothing shows as a card for anyone. Everything stays in the bell and on phones.",
-  "notifications.admin.policyLead": "Set daily P0 interruption caps, escalation timing, card auto-collapse defaults, and optional per-kind priority overrides.",
+  "notifications.admin.cardsNote":
+    "Off, nothing shows as a card for anyone. Everything stays in the bell and on phones.",
+  "notifications.admin.policyLead":
+    "Set daily P0 interruption caps, escalation timing, card auto-collapse defaults, and optional per-kind priority overrides.",
   "notifications.admin.p0DailyCap": "P0 daily interruption cap (1–50)",
   "notifications.admin.p0EscalationMinutes": "P0 escalation interval in minutes (1–240)",
   "notifications.admin.cardCollapseSeconds": "Default card auto-collapse in seconds (5–300)",
@@ -219,10 +236,12 @@ export default {
   "notifications.admin.useDefault": "Module default",
   "notifications.admin.overridesSaved": "Per-kind overrides saved.",
   "notifications.admin.capAlertsHeading": "P0 cap breach alerts",
-  "notifications.admin.capAlertsLead": "Raised whenever someone receives more P0 items in one day than the daily cap so administrators can tighten P0 criteria.",
+  "notifications.admin.capAlertsLead":
+    "Raised whenever someone receives more P0 items in one day than the daily cap so administrators can tighten P0 criteria.",
   "notifications.admin.capAlertsEmpty": "No P0 cap breach alerts recorded.",
   "notifications.admin.runSweep": "Run escalation sweep",
-  "notifications.admin.sweepDone": "Sweep finished: {repushed} re-pushed, {escalated} escalated, {woken} woken, {expired} expired.",
+  "notifications.admin.sweepDone":
+    "Sweep finished: {repushed} re-pushed, {escalated} escalated, {woken} woken, {expired} expired.",
   "notifications.admin.colDay": "Day",
   "notifications.admin.colP0Count": "P0s / Cap",
   "notifications.admin.colTopKinds": "Top kinds",
@@ -233,7 +252,8 @@ export default {
   "notifications.admin.acknowledge": "Acknowledge",
   "notifications.admin.alertAcked": "P0 cap alert acknowledged.",
   "notifications.admin.metricsHeading": "Aggregate attention metrics",
-  "notifications.admin.metricsLead": "Aggregate-only department and kind figures over the past 30 days. Cohorts below the minimum group size ({min}) are strictly suppressed.",
+  "notifications.admin.metricsLead":
+    "Aggregate-only department and kind figures over the past 30 days. Cohorts below the minimum group size ({min}) are strictly suppressed.",
   "notifications.admin.metricsEmpty": "No aggregate attention metrics recorded yet.",
   "notifications.admin.colDepartment": "Department",
   "notifications.admin.colPeople": "People",
@@ -247,7 +267,8 @@ export default {
   "notifications.admin.orgUnassigned": "Organization",
   "notifications.admin.suppressedCohort": "Fewer than {count} people",
   "notifications.files.title": "Files with custom notifications",
-  "notifications.files.note": "Documents, spreadsheets and other files where you customized comment or edit notifications.",
+  "notifications.files.note":
+    "Documents, spreadsheets and other files where you customized comment or edit notifications.",
   "notifications.files.none": "No files use custom notification settings yet.",
   "notifications.files.summary": "Comments: {comments} · Edits: {edits}",
   "notifications.files.reset": "Reset to default",
@@ -268,7 +289,8 @@ export default {
   "notifications.desk.inDay": "Tomorrow at this time",
   "notifications.desk.first": "Decide this first: {title}",
   "notifications.desk.sample.quote": "Send the quote to Globex now?",
-  "notifications.desk.sample.quoteText": "Your agent suggests sending version 3. It leaves the company and cannot be taken back.",
+  "notifications.desk.sample.quoteText":
+    "Your agent suggests sending version 3. It leaves the company and cannot be taken back.",
   "notifications.desk.sample.quoteLabel": "Total of the quote",
   "notifications.desk.sample.sales": "Sales",
   "notifications.desk.sample.send": "Yes, send",
@@ -289,21 +311,29 @@ export default {
   "notifications.desk.sample.calendar": "Calendar",
   "notifications.desk.sample.agree": "Move it",
   "notifications.desk.sample.keep": "Keep it",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {Nothing interrupted you today} one {Interrupted you once} other {Interrupted you # times}}",
-  "notifications.desk.day.quiet": "{count, plural, one {# more only went to the list} other {# more only went to the list}}",
-  "notifications.desk.day.allQuiet": "{count, plural, one {The one that came only went to the list} other {All # only went to the list}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {Nothing interrupted you today} one {Interrupted you once} other {Interrupted you # times}}",
+  "notifications.desk.day.quiet":
+    "{count, plural, one {# more only went to the list} other {# more only went to the list}}",
+  "notifications.desk.day.allQuiet":
+    "{count, plural, one {The one that came only went to the list} other {All # only went to the list}}",
   "notifications.desk.day.noneQuiet": "Everything that came interrupted you",
   "notifications.desk.day.times": "{count, plural, one {interruption} other {interruptions}}",
   "notifications.desk.day.total": "{count, plural, one {# notification} other {# notifications}} today",
-  "notifications.desk.day.chart": "Today by hour: {total, plural, one {# notification} other {# notifications}}, {count, plural, one {# interrupted you} other {# interrupted you}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, one {# interrupted you} other {# interrupted you}}, {quiet, plural, one {# only went to the list} other {# only went to the list}}",
-  "notifications.desk.day.app": "{app}: {count, plural, one {# interrupted you} other {# interrupted you}}, {quiet, plural, one {# only went to the list} other {# only went to the list}}. Open its notifications",
+  "notifications.desk.day.chart":
+    "Today by hour: {total, plural, one {# notification} other {# notifications}}, {count, plural, one {# interrupted you} other {# interrupted you}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, one {# interrupted you} other {# interrupted you}}, {quiet, plural, one {# only went to the list} other {# only went to the list}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, one {# interrupted you} other {# interrupted you}}, {quiet, plural, one {# only went to the list} other {# only went to the list}}. Open its notifications",
   "notifications.desk.day.loud": "Interrupted you",
   "notifications.desk.day.listOnly": "List only",
   "notifications.desk.day.means": "Shown as a card or pushed to your phone",
   "notifications.desk.day.requests": "Requests",
-  "notifications.desk.day.suggest": "{kind} interrupted you {count, plural, one {once} other {# times}}, and you left {ignored} of them alone",
-  "notifications.desk.day.suggestAll": "{kind} interrupted you {count, plural, one {once} other {# times}}, and you left them all alone",
+  "notifications.desk.day.suggest":
+    "{kind} interrupted you {count, plural, one {once} other {# times}}, and you left {ignored} of them alone",
+  "notifications.desk.day.suggestAll":
+    "{kind} interrupted you {count, plural, one {once} other {# times}}, and you left them all alone",
   "notifications.desk.day.silence": "Send to the list only",
   "notifications.desk.day.silenced": "{kind} now only go to the list",
 } satisfies Record<string, string>;

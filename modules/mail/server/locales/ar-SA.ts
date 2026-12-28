@@ -1,5 +1,6 @@
 export default {
-  "mail.accounts.application": "لم تضبط المؤسسة تطبيقها لدى {provider}. يمكن للمشرف إعداده من الإدارة › التطبيقات › البريد.",
+  "mail.accounts.application":
+    "لم تضبط المؤسسة تطبيقها لدى {provider}. يمكن للمشرف إعداده من الإدارة › التطبيقات › البريد.",
   "mail.accounts.disabled": "أوقف مشرف مؤسستك حسابات البريد الخارجية.",
   "mail.accounts.imap": "لم تسمح المؤسسة بأي خادم IMAP بعد. يمكن للمشرف تحديد الخوادم من الإدارة › التطبيقات › البريد.",
   "mail.accounts.providerDisabled": "لا تسمح المؤسسة بربط صناديق البريد هنا.",
@@ -7,7 +8,8 @@ export default {
   "mail.delivery.gmail": "لا يوضّح Gmail ما يحدث للرسالة بعد قبولها.",
   "mail.delivery.imap": "يؤكّد SMTP فقط أن الخادم قبل الرسالة، ولا يوضّح ما حدث لها بعد ذلك.",
   "mail.delivery.microsoft": "لا يوضّح Microsoft Graph ما يحدث للرسالة بعد قبولها.",
-  "mail.delivery.missingRecord": "لا يوجد سجل تسليم لهذه الرسالة في مساحة العمل. ربما أُرسلت من خارجها أو تجاوزت مدة احتفاظ المؤسسة بسجلات التسليم.",
+  "mail.delivery.missingRecord":
+    "لا يوجد سجل تسليم لهذه الرسالة في مساحة العمل. ربما أُرسلت من خارجها أو تجاوزت مدة احتفاظ المؤسسة بسجلات التسليم.",
   "mail.gateway.connected": "تم الاتصال بـ {host}:{port} ({security}).",
   "mail.gateway.failed": "تعذّر إنشاء اتصال SMTP بالبوابة المضبوطة.",
   "mail.gateway.hostedOnly": "اختَر نطاقًا مستضافًا على خادم بريد هذه المؤسسة.",
@@ -17,13 +19,16 @@ export default {
   "mail.import.notify.started": "بدأ {actor} نسخ صندوق بريدك.",
   "mail.outbound.problem.credentials": "يجب ألا يتضمن عنوان خادم البريد المدمج بيانات اعتماد.",
   "mail.outbound.problem.empty": "لا يمكن ترك عنوان خادم البريد المدمج فارغًا.",
-  "mail.outbound.problem.local": "يستمع الاختبار المحلي على هذا الجهاز فقط. استخدم 127.0.0.1 أو localhost أو مقبس unix://.",
+  "mail.outbound.problem.local":
+    "يستمع الاختبار المحلي على هذا الجهاز فقط. استخدم 127.0.0.1 أو localhost أو مقبس unix://.",
   "mail.outbound.problem.noAnswer": "لا يستجيب خادم البريد المدمج للمؤسسة: {detail}",
-  "mail.outbound.problem.noServer": "ليس للمؤسسة خادم بريد. يمكن للمشرف إعداد خدمة البريد المدمجة في الإدارة › التطبيقات › البريد.",
+  "mail.outbound.problem.noServer":
+    "ليس للمؤسسة خادم بريد. يمكن للمشرف إعداد خدمة البريد المدمجة في الإدارة › التطبيقات › البريد.",
   "mail.outbound.problem.notReady": "أفاد خادم البريد المدمج بأنه غير جاهز.",
   "mail.outbound.problem.protocol": "اتصل بخادم البريد المدمج عبر unix:// أو HTTP أو HTTPS.",
   "mail.outbound.problem.remote": "استخدم HTTPS أو مقبس unix:// للاتصال بجهاز آخر.",
-  "mail.outbound.problem.socket": "يجب أن يحدّد عنوان unix:// مسار مقبس مطلقًا مثل unix:///var/run/open-workspace-mail.sock.",
+  "mail.outbound.problem.socket":
+    "يجب أن يحدّد عنوان unix:// مسار مقبس مطلقًا مثل unix:///var/run/open-workspace-mail.sock.",
   "mail.outbound.problem.space": "يجب ألا يحتوي عنوان خادم البريد المدمج على مسافات.",
   "mail.outbound.problem.syntax": "عنوان خادم البريد المدمج غير صالح.",
   "mail.outbound.problem.unset": "لم يُحدّد عنوان خادم البريد. يمكن للمشرف ضبطه في الإدارة › التطبيقات › البريد.",
@@ -34,7 +39,8 @@ export default {
   "mail.welcome.people": "العثور على زملائك",
   "mail.welcome.phone": "فتح مساحة العمل على الهاتف",
   "mail.welcome.subject": "مرحبًا بك في Open Workspace",
-  "mail.welcome.work": "بعد أن يربط المسؤول نموذجًا، افتح «الوكيل» لقراءة ملف ترفعه أو تنظيم جدول هذا الأسبوع أو صياغة دعوة لفريقك.",
+  "mail.welcome.work":
+    "بعد أن يربط المسؤول نموذجًا، افتح «الوكيل» لقراءة ملف ترفعه أو تنظيم جدول هذا الأسبوع أو صياغة دعوة لفريقك.",
   "mail.refusal.notConnected": "لم تربط صندوق البريد {address}.",
   "mail.refusal.gmailShared": "لا يعرض Gmail قائمة صناديق البريد المشتركة معك. أدخل عنوان صندوق البريد بدلًا من ذلك.",
   "mail.refusal.mailbox": "ليس لديك حق الوصول إلى صندوق البريد {address}.",

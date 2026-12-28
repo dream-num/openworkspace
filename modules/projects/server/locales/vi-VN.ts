@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (phê duyệt OA · {state})",
   "projects.report.intro": "Dự án “{title}” hiện có trạng thái “{state}” và do {owner} phụ trách.",
-  "projects.report.archiveIntro": "Dự án “{title}” hiện có trạng thái “{state}” (lưu trữ ngày {date}) và do {owner} phụ trách.",
+  "projects.report.archiveIntro":
+    "Dự án “{title}” hiện có trạng thái “{state}” (lưu trữ ngày {date}) và do {owner} phụ trách.",
   "projects.report.evidence": "Dự án theo dõi {resources} tài nguyên liên kết và {items} bằng chứng đã xác minh{refs}.",
   "projects.report.state.active": "Đang thực hiện",
   "projects.report.state.archived": "Đã lưu trữ",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "Mở bảng điều khiển mục tiêu",
   "projects.report.advisor": "Cố vấn dự án và lời nhắc",
   "projects.report.steps": "Các bước tiếp theo",
-  "projects.report.access": "Các trích dẫn dưới đây mở theo quyền hiện tại của người xem trong không gian làm việc. Ảnh chụp phiên bản cũ đã ghim chỉ cho phép đọc.",
+  "projects.report.access":
+    "Các trích dẫn dưới đây mở theo quyền hiện tại của người xem trong không gian làm việc. Ảnh chụp phiên bản cũ đã ghim chỉ cho phép đọc.",
   "projects.report.tailored": "Điều chỉnh cho đối tượng: {audience}.",
   "projects.report.trigger": "[ĐÃ KÍCH HOẠT THEO DÕI] {summary}",
   "projects.report.clear": "Không có nhận định chưa xử lý của cố vấn hoặc lời nhắc đã kích hoạt.",
-  "projects.report.monitor": "Theo dõi {count, number} lời nhắc đang hoạt động để phát hiện sai lệch hoặc dấu hiệu cần đánh giá lại.",
-  "projects.report.review": "Xem liên kết bằng chứng đã xác minh trong nguồn dự án đính kèm và chia sẻ với các bên liên quan theo quyền hiện tại.",
+  "projects.report.monitor":
+    "Theo dõi {count, number} lời nhắc đang hoạt động để phát hiện sai lệch hoặc dấu hiệu cần đánh giá lại.",
+  "projects.report.review":
+    "Xem liên kết bằng chứng đã xác minh trong nguồn dự án đính kèm và chia sẻ với các bên liên quan theo quyền hiện tại.",
   "projects.report.meta": "Mục tiêu: {goal} · Trạng thái: {state} · Người phụ trách: {owner} · Ngày tạo: {date}",
   "projects.report.audience": "Đối tượng: {audience}",
   "projects.report.snapshot": "Ảnh chụp lưu trữ: {date}",
-  "projects.report.sourceInfo": "Mỗi mục liên kết đến nguồn chính thức trong không gian làm việc hoặc ảnh chụp phiên bản cũ. Quyền hiện tại của người xem được áp dụng khi mở.",
+  "projects.report.sourceInfo":
+    "Mỗi mục liên kết đến nguồn chính thức trong không gian làm việc hoặc ảnh chụp phiên bản cũ. Quyền hiện tại của người xem được áp dụng khi mở.",
   "projects.report.noBound": "Không có tài nguyên liên kết hay bằng chứng nào được đính kèm khi tạo báo cáo.",
   "projects.report.slideTitle": "Dự án: {goal} ({state})",
   "projects.report.owner": "Người phụ trách: {owner} · Ngày: {date}",
@@ -70,7 +75,8 @@ export default {
   "projects.report.stepTitle": "Nhận định của cố vấn, mục theo dõi và các bước tiếp theo",
   "projects.report.counts": "Nhận định của cố vấn: {findings} · Lời nhắc: {watches}.",
   "projects.report.empty": "Chưa đính kèm bằng chứng nào.",
-  "projects.report.drawer": "Để dùng đường liên kết trực tiếp, mở bảng nguồn báo cáo ở thanh trên cùng của trình chỉnh sửa:",
+  "projects.report.drawer":
+    "Để dùng đường liên kết trực tiếp, mở bảng nguồn báo cáo ở thanh trên cùng của trình chỉnh sửa:",
   "projects.report.link": "Tài liệu đi kèm ({format}) — {title}: {href}",
   "projects.report.sources": "Nguồn dự án",
   "projects.watch.due": "Đến hạn theo dõi dự án",
@@ -135,5 +141,5 @@ export default {
   "projects.notify.policyUpdated": "Đã cập nhật chính sách: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "Có hiệu lực từ {effectiveFrom}: {summary}",
   "projects.availability.guest": "Khách không thể truy cập quy trình dự án trong không gian làm việc.",
-  "projects.availability.service": "Tài khoản dịch vụ không thể truy cập quy trình dự án của thành viên."
+  "projects.availability.service": "Tài khoản dịch vụ không thể truy cập quy trình dự án của thành viên.",
 };

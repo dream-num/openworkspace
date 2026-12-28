@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { interfaceLanguages } from "@open-workspace/core/localization";
-import { evaluateFormPath, formTemplates, localizeStarter, starterCatalog, validateFormStructure } from "@open-workspace/forms-contracts";
+import {
+  evaluateFormPath,
+  formTemplates,
+  localizeStarter,
+  starterCatalog,
+  validateFormStructure,
+} from "@open-workspace/forms-contracts";
 import { starterDefaults } from "./starters.ts";
 
 test("every language has complete starter text and preserves artwork, branching and grading", async () => {
@@ -23,19 +29,29 @@ test("every language has complete starter text and preserves artwork, branching 
       }
       const form = localizeStarter(template, catalog);
       assert.deepEqual(validateFormStructure(form), [], template.id);
-      assert.deepEqual(form.questions.map(q => q.quiz?.correctAnswers), template.questions.map(q => q.quiz?.correctAnswers));
+      assert.deepEqual(
+        form.questions.map((q) => q.quiz?.correctAnswers),
+        template.questions.map((q) => q.quiz?.correctAnswers),
+      );
       if (id === "event-registration") {
-        const remote = form.questions.find(q => q.id === "q-mode")!.options!.find(o => o.id === "opt-remote")!;
-        assert.deepEqual(evaluateFormPath(form, { "q-mode": remote.label }).visitedSectionIds, ["sec-main", "sec-remote"]);
+        const remote = form.questions.find((q) => q.id === "q-mode")!.options!.find((o) => o.id === "opt-remote")!;
+        assert.deepEqual(evaluateFormPath(form, { "q-mode": remote.label }).visitedSectionIds, [
+          "sec-main",
+          "sec-remote",
+        ]);
       }
       if (template.id === "wedding-rsvp") {
-        assert.deepEqual(evaluateFormPath(form, { "q-attend": "opt-1" }).visitedSectionIds, ["sec-main", "sec-details"]);
+        assert.deepEqual(evaluateFormPath(form, { "q-attend": "opt-1" }).visitedSectionIds, [
+          "sec-main",
+          "sec-details",
+        ]);
         assert.deepEqual(evaluateFormPath(form, { "q-attend": "opt-2" }).visitedSectionIds, ["sec-main"]);
       }
     }
   }
   const template = formTemplates[0];
-  const validate = (headerArtwork: string | null) => validateFormStructure({ ...template, theme: { ...template.theme, headerArtwork } });
+  const validate = (headerArtwork: string | null) =>
+    validateFormStructure({ ...template, theme: { ...template.theme, headerArtwork } });
   assert.deepEqual(validate(null), []);
   assert.equal(validate("https://example.com/art.webp")[0].field, "theme.headerArtwork");
 });
@@ -58,7 +74,10 @@ test("Chinese form starters translate the full draft without changing branching 
     for (const text of texts) assert.match(text, /\p{Script=Han}/u, `${template.id}: ${text}`);
     if (template.id === "event-registration") {
       assert.deepEqual(evaluateFormPath(form, { "q-mode": "线上参会" }).visitedSectionIds, ["sec-main", "sec-remote"]);
-      assert.deepEqual(evaluateFormPath(form, { "q-mode": "opt-inperson" }).visitedSectionIds, ["sec-main", "sec-inperson"]);
+      assert.deepEqual(evaluateFormPath(form, { "q-mode": "opt-inperson" }).visitedSectionIds, [
+        "sec-main",
+        "sec-inperson",
+      ]);
     }
     if (template.id === "knowledge-quiz") assert.deepEqual(form.questions[0].quiz?.correctAnswers, ["MCP"]);
     assert.deepEqual(template, original);

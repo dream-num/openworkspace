@@ -3,7 +3,16 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { POLICY_RESOURCE, POLICY_STATUSES } from "./policy-repository.ts";
-import { POLICY_EVENTS, type AnswerPolicyForDateInput, type ApproveAndLockPolicyInput, type CreatePolicyDraftInput, type MyPoliciesInput, type PoliciesInForceInput, type PoliciesService, type UpdatePolicyDraftInput } from "./policy-service.ts";
+import {
+  POLICY_EVENTS,
+  type AnswerPolicyForDateInput,
+  type ApproveAndLockPolicyInput,
+  type CreatePolicyDraftInput,
+  type MyPoliciesInput,
+  type PoliciesInForceInput,
+  type PoliciesService,
+  type UpdatePolicyDraftInput,
+} from "./policy-service.ts";
 
 /*
  * BP84-Lite — Capability & Event Declarations for Policies in Force Lite
@@ -113,7 +122,8 @@ export const policyEvents: EventDefinition[] = [
     type: POLICY_EVENTS.policyApproved,
     version: 1,
     resource: POLICY_RESOURCE,
-    description: "An organization or department policy version was approved, locked as immutable, and scheduled or placed in force as of its effectiveFrom date.",
+    description:
+      "An organization or department policy version was approved, locked as immutable, and scheduled or placed in force as of its effectiveFrom date.",
     data: eventObj(
       {
         policyId: { type: "string", description: "Locked policy version id." },
@@ -121,11 +131,21 @@ export const policyEvents: EventDefinition[] = [
         title: { type: "string", description: "Policy title." },
         versionNumber: { type: "integer", minimum: 1, description: "Monotonic policy version number." },
         effectiveFrom: { type: "string", description: "ISO-8601 timestamp when this version enters force." },
-        supersedesPolicyId: { type: "string", description: "Prior locked policy version id superseded by this version." },
+        supersedesPolicyId: {
+          type: "string",
+          description: "Prior locked policy version id superseded by this version.",
+        },
         driveFileId: { type: "string", description: "Optional linked Drive file id tagged as Policy." },
         pinnedFileVersion: { type: "string", description: "Pinned Drive file revision." },
-        departmentIds: { type: "array", items: { type: "string" }, description: "Department scope (empty means org-wide)." },
-        approvedBy: { type: "string", description: "Administrator or policy owner who approved and locked the version." },
+        departmentIds: {
+          type: "array",
+          items: { type: "string" },
+          description: "Department scope (empty means org-wide).",
+        },
+        approvedBy: {
+          type: "string",
+          description: "Administrator or policy owner who approved and locked the version.",
+        },
       },
       ["policyId", "slug", "title", "versionNumber", "effectiveFrom", "departmentIds", "approvedBy"],
     ),
@@ -138,7 +158,7 @@ export function createPolicyCapabilities(options: {
 }): Capability[] {
   const { policyService, memberAvailability } = options;
 
-  const define = <Input,>(
+  const define = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => Promise<unknown>,
   ): Capability => ({
@@ -158,7 +178,8 @@ export function createPolicyCapabilities(options: {
         channels: [...allChannels],
         requires: { scopes: ["write"] },
         acts: [{ act: "create", resource: POLICY_RESOURCE }],
-        description: "Creates a new draft policy version optionally linked to a Drive file tagged Policy after verifying live Drive file read and edit access. Draft policies are never in force until approved and locked.",
+        description:
+          "Creates a new draft policy version optionally linked to a Drive file tagged Policy after verifying live Drive file read and edit access. Draft policies are never in force until approved and locked.",
         input: {
           type: "object",
           additionalProperties: false,
@@ -193,7 +214,8 @@ export function createPolicyCapabilities(options: {
         channels: [...allChannels],
         requires: { scopes: ["write"] },
         acts: [{ act: "edit", resource: POLICY_RESOURCE, target: "policyId" }],
-        description: "Updates editable fields on an unapproved draft policy version. Refuses with conflict on any approved locked policy version because locked versions are immutable and require a superseding version.",
+        description:
+          "Updates editable fields on an unapproved draft policy version. Refuses with conflict on any approved locked policy version because locked versions are immutable and require a superseding version.",
         input: {
           type: "object",
           additionalProperties: false,
@@ -233,7 +255,8 @@ export function createPolicyCapabilities(options: {
         channels: [...allChannels],
         requires: { scopes: ["write"] },
         acts: [{ act: "approve", resource: POLICY_RESOURCE, target: "policyId" }],
-        description: "Approves and locks a draft policy version as immutable with an effectiveFrom date, emits bitemporal knowledge facts closing any prior version at effectiveFrom, and notifies applicable members when a new version takes effect.",
+        description:
+          "Approves and locks a draft policy version as immutable with an effectiveFrom date, emits bitemporal knowledge facts closing any prior version at effectiveFrom, and notifies applicable members when a new version takes effect.",
         input: {
           type: "object",
           additionalProperties: false,
@@ -261,7 +284,8 @@ export function createPolicyCapabilities(options: {
         channels: [...allChannels],
         requires: { scopes: ["read"] },
         acts: [{ act: "read", resource: POLICY_RESOURCE }],
-        description: "Resolves approved locked policies in force as of an optional date (default now), strictly respecting effectiveFrom and effectiveUntil boundaries and caller department visibility so future versions never appear before effectiveFrom.",
+        description:
+          "Resolves approved locked policies in force as of an optional date (default now), strictly respecting effectiveFrom and effectiveUntil boundaries and caller department visibility so future versions never appear before effectiveFrom.",
         input: {
           type: "object",
           additionalProperties: false,
@@ -295,7 +319,8 @@ export function createPolicyCapabilities(options: {
         channels: [...allChannels],
         requires: { scopes: ["read"] },
         acts: [{ act: "read", resource: POLICY_RESOURCE }],
-        description: "Lists active in-force policies applicable to the signed-in caller's organization and department memberships, excluding policies scoped only to other departments, and flagging policies updated since the caller last opened them.",
+        description:
+          "Lists active in-force policies applicable to the signed-in caller's organization and department memberships, excluding policies scoped only to other departments, and flagging policies updated since the caller last opened them.",
         input: {
           type: "object",
           additionalProperties: false,
@@ -327,7 +352,8 @@ export function createPolicyCapabilities(options: {
         channels: [...allChannels],
         requires: { scopes: ["write"] },
         acts: [{ act: "read", resource: POLICY_RESOURCE, target: "policyId" }],
-        description: "Records that the caller opened a readable policy version so My policies clears the Updated indicator until a newer version comes into force.",
+        description:
+          "Records that the caller opened a readable policy version so My policies clears the Updated indicator until a newer version comes into force.",
         input: {
           type: "object",
           additionalProperties: false,
@@ -359,7 +385,8 @@ export function createPolicyCapabilities(options: {
         channels: [...allChannels],
         requires: { scopes: ["read"] },
         acts: [{ act: "read", resource: POLICY_RESOURCE, target: "policyId" }],
-        description: "Reads one workspace policy version by id after verifying caller organization and department visibility, refusing unauthorized department-scoped policies without existence leakage.",
+        description:
+          "Reads one workspace policy version by id after verifying caller organization and department visibility, refusing unauthorized department-scoped policies without existence leakage.",
         input: {
           type: "object",
           additionalProperties: false,
@@ -383,7 +410,8 @@ export function createPolicyCapabilities(options: {
         channels: [...allChannels],
         requires: { scopes: ["read"] },
         acts: [{ act: "read", resource: POLICY_RESOURCE }],
-        description: "Answers a policy question strictly from the readable policy version in force on the requested asOf date, citing exact policy version, effectiveFrom date, file revision, and matching rule clauses without requiring any model.",
+        description:
+          "Answers a policy question strictly from the readable policy version in force on the requested asOf date, citing exact policy version, effectiveFrom date, file revision, and matching rule clauses without requiring any model.",
         input: {
           type: "object",
           additionalProperties: false,

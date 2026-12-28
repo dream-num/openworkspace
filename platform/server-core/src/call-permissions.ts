@@ -1,7 +1,15 @@
-import type { AdmissionState, ArtifactAction, CallAction, CallPolicy, JoinGrantClaims, MediaObjectBinding, ParticipantRole } from "@open-workspace/core/call";
-import type { MinutesDocumentRequest, SummaryItem, Transcript } from "@open-workspace/core/call-artifacts";
+import type {
+  AdmissionState,
+  ArtifactAction,
+  CallAction,
+  CallPolicy,
+  JoinGrantClaims,
+  MediaObjectBinding,
+  ParticipantRole,
+} from "@open-workspace/core/call";
 import type { ParkedItem } from "@open-workspace/core/call-agenda";
 import type { CallOpenQuestion } from "@open-workspace/core/call-agent";
+import type { MinutesDocumentRequest, SummaryItem, Transcript } from "@open-workspace/core/call-artifacts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { IdempotencyRepository } from "./idempotency.ts";
@@ -21,8 +29,17 @@ export interface CallMembership {
   stopped?: { audio: boolean; video: boolean; screen: boolean };
 }
 export interface CallAuthority {
-  membership(workspace: string, call: string, user: string, context?: ExecutionContext): Promise<CallMembership | undefined>;
-  endpoint(workspace: string, call: string, endpoint: string): Promise<{ participant: string; active: boolean; publishes?: boolean; connectionEpoch?: number } | undefined>;
+  membership(
+    workspace: string,
+    call: string,
+    user: string,
+    context?: ExecutionContext,
+  ): Promise<CallMembership | undefined>;
+  endpoint(
+    workspace: string,
+    call: string,
+    endpoint: string,
+  ): Promise<{ participant: string; active: boolean; publishes?: boolean; connectionEpoch?: number } | undefined>;
   mediaObject(workspace: string, call: string, objectId: string): Promise<MediaObjectBinding | undefined>;
 }
 export interface RtcPermissions {
@@ -32,17 +49,31 @@ export interface RtcPermissions {
   issue(context: ExecutionContext, call: string, endpoint: string): Promise<string>;
   consume(context: ExecutionContext, call: string, endpoint: string, grant: string): Promise<JoinGrantClaims>;
   /** Only a current producer may be subscribed to. Changes to a media object always require the caller's own endpoint. */
-  media(context: ExecutionContext, call: string, endpoint: string, objectId: string, action: "close" | "subscribe"): Promise<void>;
+  media(
+    context: ExecutionContext,
+    call: string,
+    endpoint: string,
+    objectId: string,
+    action: "close" | "subscribe",
+  ): Promise<void>;
 }
-export const RTC_PERMISSIONS = token<RtcPermissions>("rtc.permissions", "current call permissions and scoped join grants");
-export const JOIN_GRANT_USES = token<Pick<IdempotencyRepository, "claim">>("rtc.grant-uses", "durable one-use join grant claims");
+export const RTC_PERMISSIONS = token<RtcPermissions>(
+  "rtc.permissions",
+  "current call permissions and scoped join grants",
+);
+export const JOIN_GRANT_USES = token<Pick<IdempotencyRepository, "claim">>(
+  "rtc.grant-uses",
+  "durable one-use join grant claims",
+);
 
 /** An admitted Meet host has usable media. The optional recording module applies its policy as that host. */
 export const MEETING_CAPTURE = token<{ hostJoined(context: ExecutionContext, call: string): Promise<void> }>(
-  "recording.meeting-capture", "organization-controlled recording on host admission");
+  "recording.meeting-capture",
+  "organization-controlled recording on host admission",
+);
 
 export const artifactTypes = ["recording.recording", "transcription.transcript", "minutes.summary"] as const;
-export type ArtifactType = typeof artifactTypes[number];
+export type ArtifactType = (typeof artifactTypes)[number];
 export interface ArtifactPlacement {
   resource: ResourceRef;
   callId: string;
@@ -80,11 +111,18 @@ export interface ArtifactPermissions {
   record(context: ExecutionContext, call: string, action: "recording.start" | "recording.stop"): Promise<void>;
   artifact(context: ExecutionContext, resource: ResourceRef, action: ArtifactAction): Promise<void>;
   /** Check the whole minutes source chain, then optionally grant or withdraw direct viewer access for one employee. */
-  shareEvidence?(context: ExecutionContext, summary: string, change?: { user: string; shared: boolean; expectedRevision: number }): Promise<void>;
+  shareEvidence?(
+    context: ExecutionContext,
+    summary: string,
+    change?: { user: string; shared: boolean; expectedRevision: number },
+  ): Promise<void>;
   /** Workers receive this narrow grant with the durable task; the region decision is made for the current operation. */
   job(context: ExecutionContext, resource: ResourceRef, action: ArtifactAction): Promise<void>;
 }
-export const ARTIFACT_PERMISSIONS = token<ArtifactPermissions>("recording.permissions", "permissions on meeting recordings, transcripts and minutes");
+export const ARTIFACT_PERMISSIONS = token<ArtifactPermissions>(
+  "recording.permissions",
+  "permissions on meeting recordings, transcripts and minutes",
+);
 
 /** One recorder track on the call timeline. Identifies the endpoint, without assuming who spoke into that microphone. */
 export interface RecordedMicrophone {
@@ -135,11 +173,27 @@ export interface RecordingSpeechSource {
   /** Revalidates the worker's exact delegation and the revision before any model transfer. */
   authorize(context: ExecutionContext, recording: string, revision: number): Promise<void>;
   /** Prepare any missing historical windows under the running task's exact grant. Keeps the recording revision. */
-  prepare?(context: ExecutionContext, recording: string, revision: number, signal: AbortSignal, checkTask: () => Promise<void>): Promise<void>;
+  prepare?(
+    context: ExecutionContext,
+    recording: string,
+    revision: number,
+    signal: AbortSignal,
+    checkTask: () => Promise<void>,
+  ): Promise<void>;
   /** Returns only a recorded, verified microphone's Opus bytes, checked against the same delegation and revision. */
-  read(context: ExecutionContext, recording: string, revision: number, track: string, signal: AbortSignal, part?: number | { window: number }): Promise<Uint8Array>;
+  read(
+    context: ExecutionContext,
+    recording: string,
+    revision: number,
+    track: string,
+    signal: AbortSignal,
+    part?: number | { window: number },
+  ): Promise<Uint8Array>;
 }
-export const RECORDING_SPEECH_SOURCE = token<RecordingSpeechSource>("recording.speech-source", "authorized recorded microphones for speech recognition");
+export const RECORDING_SPEECH_SOURCE = token<RecordingSpeechSource>(
+  "recording.speech-source",
+  "authorized recorded microphones for speech recognition",
+);
 
 /** The current private transcript, as its ordinary reader can open it, including the underlying recording check. */
 export interface MeetingTranscriptSource {
@@ -148,15 +202,26 @@ export interface MeetingTranscriptSource {
     onReady(listener: (context: ExecutionContext, transcript: string, revision: number) => Promise<void>): void;
     eligible(context: ExecutionContext, transcript: string, revision: number): Promise<boolean>;
   };
-  read(context: ExecutionContext, id: string, revision?: number): Promise<{ transcript: Transcript; call: string; clock?: RecordingClock }>;
+  read(
+    context: ExecutionContext,
+    id: string,
+    revision?: number,
+  ): Promise<{ transcript: Transcript; call: string; clock?: RecordingClock }>;
 }
-export const MEETING_TRANSCRIPT_SOURCE = token<MeetingTranscriptSource>("transcription.source", "readable transcript with original recording timestamps");
-
+export const MEETING_TRANSCRIPT_SOURCE = token<MeetingTranscriptSource>(
+  "transcription.source",
+  "readable transcript with original recording timestamps",
+);
 
 /** Reads the literal Markdown export of an exact authorized draft for the Office editor. */
 export interface MeetingMinutesSource {
   /** Hold an organizer's current minutes revision and export access through an approved delivery. */
-  withOrganizerExport?<T>(context: ExecutionContext, summary: string, expectedRevision: number, deliver: () => Promise<T>): Promise<T>;
+  withOrganizerExport?<T>(
+    context: ExecutionContext,
+    summary: string,
+    expectedRevision: number,
+    deliver: () => Promise<T>,
+  ): Promise<T>;
   /** Recheck access to the entire chain before showing a source link. */
   checkRead?(context: ExecutionContext, summary: string): Promise<void>;
   /** Read the organizer's current, cited action from the latest transcript and minutes. */
@@ -164,18 +229,27 @@ export interface MeetingMinutesSource {
   /** Automatic publication rechecks the original organizer and current policy at the point the file is stored. */
   read(context: ExecutionContext, request: MinutesDocumentRequest, automatic?: boolean): Promise<string>;
   /** Metadata and items of a ready summary for posting back to its originating Chat space thread (AGH-253, AGH-180). */
-  describe?(workspace: string, summary: string): Promise<{
-    call: string;
-    owner: string;
-    revision: number;
-    items: SummaryItem[];
-    document?: string;
-    parkedItems?: ParkedItem[];
-    openQuestions?: CallOpenQuestion[];
-    actions?: MeetingActionProposal[];
-  } | undefined>;
+  describe?(
+    workspace: string,
+    summary: string,
+  ): Promise<
+    | {
+        call: string;
+        owner: string;
+        revision: number;
+        items: SummaryItem[];
+        document?: string;
+        parkedItems?: ParkedItem[];
+        openQuestions?: CallOpenQuestion[];
+        actions?: MeetingActionProposal[];
+      }
+    | undefined
+  >;
 }
-export const MEETING_MINUTES_SOURCE = token<MeetingMinutesSource>("minutes.source", "exact, authorized meeting minutes for a native document");
+export const MEETING_MINUTES_SOURCE = token<MeetingMinutesSource>(
+  "minutes.source",
+  "exact, authorized meeting minutes for a native document",
+);
 
 export interface MeetingActionProposal {
   id: string;
@@ -194,6 +268,23 @@ export interface MeetingTodos {
   propose(context: ExecutionContext, summary: string, source: () => Promise<MeetingActionProposal[]>): Promise<number>;
   visible(context: ExecutionContext, ids: string[]): Promise<Set<string>>;
   /** Live status of one proposed meeting action to-do, for follow-up tracking (AGH-183). Never exposes notes or private fields. */
-  status?(workspace: string, id: string): Promise<{ id: string; owner: string; title: string; state: "pending" | "open" | "done" | "dismissed"; dueDate?: string; dueAt?: number } | undefined>;
+  status?(
+    workspace: string,
+    id: string,
+  ): Promise<
+    | {
+        id: string;
+        owner: string;
+        title: string;
+        state: "pending" | "open" | "done" | "dismissed";
+        dueDate?: string;
+        dueAt?: number;
+      }
+    | undefined
+  >;
 }
-export const MEETING_TODOS = token<MeetingTodos>("todos.meeting-actions", "pending to-dos from authorized meeting minutes", "on-use");
+export const MEETING_TODOS = token<MeetingTodos>(
+  "todos.meeting-actions",
+  "pending to-dos from authorized meeting minutes",
+  "on-use",
+);

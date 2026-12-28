@@ -73,7 +73,11 @@ export interface SignInAttempt {
 }
 
 /** `length` in characters, kept since BP18 and at the next sign-in for an older password: what the policy and its report compare. */
-export interface StoredPassword { hash: string; changedAt: number; length?: number }
+export interface StoredPassword {
+  hash: string;
+  changedAt: number;
+  length?: number;
+}
 export interface StoredPasskey {
   /** The credential's id, base64url. */
   id: string;
@@ -91,7 +95,11 @@ export interface StoredPasskey {
   backupEligible?: boolean;
 }
 /** The second step's key is kept as a reference to the sealed secrets, never in this table itself. */
-export interface StoredSecondStep { secret: string; confirmedAt?: number; lastStep: number }
+export interface StoredSecondStep {
+  secret: string;
+  confirmedAt?: number;
+  lastStep: number;
+}
 /** A link that signs in or makes an account once, kept by the SHA-256 of its token. */
 export interface StoredLink {
   id: string;
@@ -111,7 +119,16 @@ export interface StoredLink {
  * A person's Workspace Agent as an account (decision 0032): bound to one member of one organization, named, and
  * holding no credential. `personName` is read with it, for "Mochi · Ada's agent".
  */
-export interface StoredAgentAccount { workspace: string; id: string; person: string; name: string; personName?: string; createdAt: number; updatedAt: number; pausedAt?: number }
+export interface StoredAgentAccount {
+  workspace: string;
+  id: string;
+  person: string;
+  name: string;
+  personName?: string;
+  createdAt: number;
+  updatedAt: number;
+  pausedAt?: number;
+}
 
 /** A user's profile with self-service customization flags preserved across IdP syncs (migrations 695 & 702). */
 export interface StoredUserProfile {
@@ -182,7 +199,14 @@ export interface AccountsRepository {
   link(issuer: string, subject: string, userId: string): Promise<void>;
 
   /** `id` is the SHA-256 of the session's token, so a copy of the database signs nobody in. `userAgent` names the browser that signed in. */
-  putSession(id: string, userId: string, now: number, expiresAt: number, userAgent?: string, method?: SignInWay): Promise<void>;
+  putSession(
+    id: string,
+    userId: string,
+    now: number,
+    expiresAt: number,
+    userAgent?: string,
+    method?: SignInWay,
+  ): Promise<void>;
   /** Says how a session's person has signed in by now: after they enrolled the factor their organization requires. */
   setSessionMethod(id: string, method: SignInWay): Promise<void>;
   /**
@@ -283,7 +307,11 @@ export interface AccountsRepository {
   /** Uses a link once: answers it when it was unused and had not ended, in one statement. */
   takeAccountLink(id: string, now: number): Promise<StoredLink | undefined>;
   /** The links of a kind for a user or an address that are unused and have not ended. */
-  openAccountLinks(kind: StoredLink["kind"], who: { userId?: string; email?: string }, now: number): Promise<StoredLink[]>;
+  openAccountLinks(
+    kind: StoredLink["kind"],
+    who: { userId?: string; email?: string },
+    now: number,
+  ): Promise<StoredLink[]>;
   /** An organization's agent account by its id. */
   agentAccount(workspace: string, id: string): Promise<StoredAgentAccount | undefined>;
   /** The person's agent account in the organization. */
@@ -354,4 +382,7 @@ export interface AccountsRepository {
 }
 
 /** The store of accounts and sessions. The server entry binds the database layer's answer to it. */
-export const ACCOUNTS_REPOSITORY = token<AccountsRepository>("identity.accounts-repository", "the store of accounts and sessions");
+export const ACCOUNTS_REPOSITORY = token<AccountsRepository>(
+  "identity.accounts-repository",
+  "the store of accounts and sessions",
+);

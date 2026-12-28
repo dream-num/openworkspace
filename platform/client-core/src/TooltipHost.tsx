@@ -149,7 +149,11 @@ export function TooltipHost() {
       if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") return;
       // Show on keyboard focus-visible only, not after a mouse click.
       let keyboardFocus = false;
-      try { keyboardFocus = target.matches(":focus-visible"); } catch { keyboardFocus = false; }
+      try {
+        keyboardFocus = target.matches(":focus-visible");
+      } catch {
+        keyboardFocus = false;
+      }
       if (!keyboardFocus) return;
       suppressTitle(target);
       show(target, true);
@@ -161,13 +165,21 @@ export function TooltipHost() {
       // the newly hovered item; only hide when focus leaves the active tooltip target while unhovered.
       if (current && event.target instanceof Node && current.contains(event.target)) {
         let hovered = false;
-        try { hovered = current.matches(":hover"); } catch { hovered = false; }
+        try {
+          hovered = current.matches(":hover");
+        } catch {
+          hovered = false;
+        }
         if (!hovered) hide(false);
       }
       const saved = suppressedRef.current?.el;
       if (saved) {
         let hovered = false;
-        try { hovered = saved.matches(":hover"); } catch { hovered = false; }
+        try {
+          hovered = saved.matches(":hover");
+        } catch {
+          hovered = false;
+        }
         if (!hovered) restoreTitle();
       }
     };
@@ -181,14 +193,25 @@ export function TooltipHost() {
       const saved = suppressedRef.current?.el;
       if (saved && !isPopupTrigger(saved)) restoreTitle();
     };
-    const onInput = () => { if (activeTargetRef.current) hide(false); };
+    const onInput = () => {
+      if (activeTargetRef.current) hide(false);
+    };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" || (activeTargetRef.current && (activeTargetRef.current.tagName === "INPUT" || activeTargetRef.current.tagName === "TEXTAREA"))) {
+      if (
+        event.key === "Escape" ||
+        (activeTargetRef.current &&
+          (activeTargetRef.current.tagName === "INPUT" || activeTargetRef.current.tagName === "TEXTAREA"))
+      ) {
         hide(false);
       }
     };
-    const onScroll = () => { if (activeTargetRef.current) hide(false); };
-    const onBlur = () => { hide(false); restoreTitle(); };
+    const onScroll = () => {
+      if (activeTargetRef.current) hide(false);
+    };
+    const onBlur = () => {
+      hide(false);
+      restoreTitle();
+    };
 
     document.addEventListener("pointerover", onPointerOver, true);
     document.addEventListener("pointerout", onPointerOut, true);
@@ -220,7 +243,10 @@ export function TooltipHost() {
 
   useLayoutEffect(() => {
     if (!tip || tip.ready || !tipRef.current) return;
-    if (!tip.target.isConnected) { setTip(null); return; }
+    if (!tip.target.isConnected) {
+      setTip(null);
+      return;
+    }
     const trigger = tip.target.getBoundingClientRect();
     const box = tipRef.current.getBoundingClientRect();
     const maxX = Math.max(VIEWPORT_MARGIN, window.innerWidth - box.width - VIEWPORT_MARGIN);
@@ -229,16 +255,20 @@ export function TooltipHost() {
     if (y + box.height > window.innerHeight - VIEWPORT_MARGIN) {
       y = Math.round(Math.max(VIEWPORT_MARGIN, trigger.top - box.height - OFFSET_PX));
     }
-    setTip((prev) => prev && prev.target === tip.target ? { ...prev, x, y, ready: true } : prev);
+    setTip((prev) => (prev && prev.target === tip.target ? { ...prev, x, y, ready: true } : prev));
   }, [tip]);
 
   if (!tip) return null;
-  const tooltip = <div
-    ref={tipRef}
-    className="ow-tooltip"
-    role="tooltip"
-    style={{ left: tip.x, top: tip.y, opacity: tip.ready ? 1 : 0 }}
-  >{tip.text}</div>;
+  const tooltip = (
+    <div
+      ref={tipRef}
+      className="ow-tooltip"
+      role="tooltip"
+      style={{ left: tip.x, top: tip.y, opacity: tip.ready ? 1 : 0 }}
+    >
+      {tip.text}
+    </div>
+  );
   // A document-level z-index cannot rise above a native popover or modal.
   const layer = tip.target.closest(":is(:modal, :popover-open, :fullscreen)");
   return layer ? createPortal(tooltip, layer) : tooltip;

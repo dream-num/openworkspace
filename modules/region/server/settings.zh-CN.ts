@@ -16,10 +16,12 @@ export default {
   },
   "region.sendDestinations": {
     label: "数据可发送到的位置",
-    description: "组织的数据可以发送到的外部目的地：以区域 ID 表示的区域，以及 api.example.com 或 *.example.com 这样的主机。未设置时不作限制。",
+    description:
+      "组织的数据可以发送到的外部目的地：以区域 ID 表示的区域，以及 api.example.com 或 *.example.com 这样的主机。未设置时不作限制。",
   },
   "region.storeRegions": {
     label: "可存储数据的区域",
-    description: "除组织自身所在区域外，其数据还可存放的区域，包括备份、索引、日志和副本。未设置时不作限制。若不允许任何其他区域，请只填写组织自身所在区域。",
+    description:
+      "除组织自身所在区域外，其数据还可存放的区域，包括备份、索引、日志和副本。未设置时不作限制。若不允许任何其他区域，请只填写组织自身所在区域。",
   },
 } satisfies Record<string, SettingTranslation>;

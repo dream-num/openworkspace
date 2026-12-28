@@ -9,10 +9,15 @@ for (const pack of ["google", "slack"]) {
     await page.goto("/?pack=" + pack + "#/sheet");
     const title = page.getByRole("heading", { name: "Recent spreadsheets" });
     await expect(title).toBeVisible();
-    expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     const file = page.getByRole("link", { name: "Open Budget tracker", exact: true });
     await expect(file).toBeVisible();
-    expect(await file.locator("span").filter({ hasText: "Budget tracker" }).evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(
+      await file
+        .locator("span")
+        .filter({ hasText: "Budget tracker" })
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
     await page.getByRole("link", { name: /^Sheets( home)?$/ }).click({ trial: true });
     await page.getByRole("button", { name: "Import", exact: true }).click();
     const upload = page.getByRole("tab", { name: "Upload" });
@@ -123,7 +128,7 @@ test("Slack exposes app navigation and form controls in compact sheets", async (
   await page.goto("/?pack=slack#/forms");
   const prompt = page.getByPlaceholder(/Describe a form/);
   await expect(prompt).toBeInViewport();
-  expect(await prompt.evaluate(el => el.clientWidth)).toBeGreaterThan(120);
+  expect(await prompt.evaluate((el) => el.clientWidth)).toBeGreaterThan(120);
   await page.goto("/?pack=slack#/approvals");
   await page.getByRole("button", { name: "Sent by me" }).click();
   await expect(page.getByRole("heading", { name: "Sent by me" })).toBeVisible();

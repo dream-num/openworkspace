@@ -11,7 +11,7 @@ import type { JsonSchema } from "./capability.ts";
  */
 
 export const currencyDisplays = ["symbol", "code", "name", "narrowSymbol"] as const;
-export type CurrencyDisplay = typeof currencyDisplays[number];
+export type CurrencyDisplay = (typeof currencyDisplays)[number];
 /** The currency where nothing says another, and of every amount saved without one. */
 export const FALLBACK_CURRENCY = "USD";
 
@@ -73,12 +73,12 @@ export const FALLBACK_LANGUAGE: LocaleTag = "en-US";
 export function interfaceLanguageTag(locale?: string): string {
   if (!locale) return FALLBACK_LANGUAGE;
   const tag = locale.trim().toLowerCase();
-  const exact = interfaceLanguages.find(language => language.tag.toLowerCase() === tag);
+  const exact = interfaceLanguages.find((language) => language.tag.toLowerCase() === tag);
   if (exact) return exact.tag;
   if (/^zh-(?:hant-)?hk(?:-|$)/.test(tag)) return "zh-HK";
   if (/^zh-(?:hant|tw|mo)(?:-|$)/.test(tag)) return "zh-TW";
   const language = tag.split("-")[0];
-  return interfaceLanguages.find(candidate => candidate.tag.startsWith(language + "-"))?.tag ?? FALLBACK_LANGUAGE;
+  return interfaceLanguages.find((candidate) => candidate.tag.startsWith(language + "-"))?.tag ?? FALLBACK_LANGUAGE;
 }
 
 /** The product's own defaults, the bottom layer of every resolution (GLB-013). */
@@ -177,55 +177,124 @@ const zone = { type: "string", minLength: 1, maxLength: 64, pattern: "^[A-Za-z0-
 const weekDay = { type: "integer", minimum: 1, maximum: 7, examples: [7] };
 const hourCycle = { type: "string", enum: ["h11", "h12", "h23", "h24"], examples: ["h12"] };
 
-export const localeTagSchema: JsonSchema = { ...tag, examples: ["en-US"], description: "A BCP 47 language tag, such as en-US or zh-Hant-HK." };
-export const timeZoneSchema: JsonSchema = { ...zone, examples: ["UTC"], description: "An IANA time zone id, such as UTC or Asia/Tokyo." };
+export const localeTagSchema: JsonSchema = {
+  ...tag,
+  examples: ["en-US"],
+  description: "A BCP 47 language tag, such as en-US or zh-Hant-HK.",
+};
+export const timeZoneSchema: JsonSchema = {
+  ...zone,
+  examples: ["UTC"],
+  description: "An IANA time zone id, such as UTC or Asia/Tokyo.",
+};
 export const instantSchema: JsonSchema = {
-  type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$",
+  type: "string",
+  pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$",
   description: "A point in time in UTC, such as 2026-11-20T03:00:00.000Z.",
 };
-export const plainDateSchema: JsonSchema = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "A calendar date, such as 2026-11-20." };
-export const plainTimeSchema: JsonSchema = { type: "string", pattern: "^\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$", description: "A clock time without a date, such as 09:00." };
+export const plainDateSchema: JsonSchema = {
+  type: "string",
+  pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+  description: "A calendar date, such as 2026-11-20.",
+};
+export const plainTimeSchema: JsonSchema = {
+  type: "string",
+  pattern: "^\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+  description: "A clock time without a date, such as 09:00.",
+};
 export const localDateTimeSchema: JsonSchema = {
-  type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+  type: "string",
+  pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
   description: "A date and a clock time without a time zone, such as 2026-11-20T09:00.",
 };
 export const dstPolicySchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["skipped", "repeated"],
-  properties: { skipped: { type: "string", enum: ["skip", "shiftForward", "reject"] }, repeated: { type: "string", enum: ["earlier", "later", "reject"] } },
+  type: "object",
+  additionalProperties: false,
+  required: ["skipped", "repeated"],
+  properties: {
+    skipped: { type: "string", enum: ["skip", "shiftForward", "reject"] },
+    repeated: { type: "string", enum: ["earlier", "later", "reject"] },
+  },
 };
 export const zonedScheduleSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["start", "timeZone", "dst"],
-  properties: { start: localDateTimeSchema, timeZone: timeZoneSchema, recurrence: { type: "string", maxLength: 1024 }, dst: dstPolicySchema },
+  type: "object",
+  additionalProperties: false,
+  required: ["start", "timeZone", "dst"],
+  properties: {
+    start: localDateTimeSchema,
+    timeZone: timeZoneSchema,
+    recurrence: { type: "string", maxLength: 1024 },
+    dst: dstPolicySchema,
+  },
 };
 const preferenceProperties = {
-  uiLocale: localeTagSchema, formatLocale: localeTagSchema, timeZone: timeZoneSchema,
-  calendar: { type: "string", maxLength: 32 }, numberingSystem: { type: "string", maxLength: 32 },
-  hourCycle, firstDayOfWeek: weekDay, minimalDaysInFirstWeek: { type: "integer", minimum: 1, maximum: 7 },
+  uiLocale: localeTagSchema,
+  formatLocale: localeTagSchema,
+  timeZone: timeZoneSchema,
+  calendar: { type: "string", maxLength: 32 },
+  numberingSystem: { type: "string", maxLength: 32 },
+  hourCycle,
+  firstDayOfWeek: weekDay,
+  minimalDaysInFirstWeek: { type: "integer", minimum: 1, maximum: 7 },
 } satisfies Record<keyof LocalizationPreferences, JsonSchema>;
-export const localizationPreferencesSchema: JsonSchema = { type: "object", additionalProperties: false, properties: preferenceProperties };
+export const localizationPreferencesSchema: JsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: preferenceProperties,
+};
 export const localizationContextSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
-  required: ["schemaVersion", "uiLocale", "formatLocale", "timeZone", "calendar", "numberingSystem", "hourCycle", "firstDayOfWeek", "minimalDaysInFirstWeek", "direction", "configRevision", "catalogRevision"],
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "schemaVersion",
+    "uiLocale",
+    "formatLocale",
+    "timeZone",
+    "calendar",
+    "numberingSystem",
+    "hourCycle",
+    "firstDayOfWeek",
+    "minimalDaysInFirstWeek",
+    "direction",
+    "configRevision",
+    "catalogRevision",
+  ],
   properties: {
-    currencyDisplay: { enum: [...currencyDisplays] }, defaultCurrency: { type: "string", pattern: "^[A-Z]{3}$", examples: ["CNY"] },
-    schemaVersion: { const: 1 }, uiLocale: localeTagSchema, formatLocale: localeTagSchema, timeZone: timeZoneSchema,
-    calendar: { type: "string", examples: ["gregory"] }, numberingSystem: { type: "string", examples: ["latn"] }, hourCycle, firstDayOfWeek: weekDay,
-    minimalDaysInFirstWeek: { type: "integer", minimum: 1, maximum: 7 }, direction: { type: "string", enum: ["ltr", "rtl"] },
-    configRevision: { type: "string" }, catalogRevision: { type: "string" },
+    currencyDisplay: { enum: [...currencyDisplays] },
+    defaultCurrency: { type: "string", pattern: "^[A-Z]{3}$", examples: ["CNY"] },
+    schemaVersion: { const: 1 },
+    uiLocale: localeTagSchema,
+    formatLocale: localeTagSchema,
+    timeZone: timeZoneSchema,
+    calendar: { type: "string", examples: ["gregory"] },
+    numberingSystem: { type: "string", examples: ["latn"] },
+    hourCycle,
+    firstDayOfWeek: weekDay,
+    minimalDaysInFirstWeek: { type: "integer", minimum: 1, maximum: 7 },
+    direction: { type: "string", enum: ["ltr", "rtl"] },
+    configRevision: { type: "string" },
+    catalogRevision: { type: "string" },
   },
 };
 
 export const resolutionTraceSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["field", "effectiveValue", "source", "locked"],
   examples: [{ field: "uiLocale", effectiveValue: "en-US", source: "product", locked: false }],
   properties: {
     field: { enum: [...Object.keys(preferenceProperties), "direction", "currencyDisplay", "defaultCurrency"] },
-    requestedValue: {}, effectiveValue: {}, source: { type: "string" }, locked: { type: "boolean" },
+    requestedValue: {},
+    effectiveValue: {},
+    source: { type: "string" },
+    locked: { type: "boolean" },
     fallbackReason: { type: "string" },
     skipped: {
-      type: "array", items: {
-        type: "object", additionalProperties: false, required: ["source", "reason"],
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["source", "reason"],
         properties: { source: { type: "string" }, reason: { type: "string" } },
       },
     },

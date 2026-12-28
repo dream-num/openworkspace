@@ -17,7 +17,9 @@ const GRACE_PASS = "Grace-E2E-Secret-1234!";
 const ALICE_PASS = "Alice-E2E-Secret-5678!";
 
 let standIn: { address: string; child: ChildProcess } | undefined;
-test.afterAll(() => { standIn?.child.kill(); });
+test.afterAll(() => {
+  standIn?.child.kill();
+});
 
 async function startStandIn() {
   if (standIn) return standIn.address;
@@ -30,8 +32,16 @@ async function startStandIn() {
   return standIn.address;
 }
 
-interface FakeMessage { uid: number; flags: string[]; internalDate: string; raw: string }
-interface FakeMailbox { password: string; folders: Record<string, { flags: string[]; messages: FakeMessage[] }> }
+interface FakeMessage {
+  uid: number;
+  flags: string[];
+  internalDate: string;
+  raw: string;
+}
+interface FakeMailbox {
+  password: string;
+  folders: Record<string, { flags: string[]; messages: FakeMessage[] }>;
+}
 
 async function startFakeImap(mailboxes: Record<string, FakeMailbox>) {
   const server = createServer((socket) => {
@@ -53,24 +63,33 @@ async function startFakeImap(mailboxes: Record<string, FakeMailbox>) {
         const rest = line.slice(space + 1).trim();
         const parts = rest.match(/"(?:\\.|[^"])*"|\S+/g) ?? [];
         const cmd = (parts[0] ?? "").toUpperCase();
-        const unquote = (v = "") => v.startsWith('"') && v.endsWith('"') ? v.slice(1, -1).replace(/\\(.)/g, "$1") : v;
+        const unquote = (v = "") => (v.startsWith('"') && v.endsWith('"') ? v.slice(1, -1).replace(/\\(.)/g, "$1") : v);
         if (cmd === "CAPABILITY") {
           write("* CAPABILITY IMAP4rev1 SPECIAL-USE");
           write(`${tag} OK CAPABILITY completed`);
         } else if (cmd === "LOGIN") {
           const user = unquote(parts[1]).toLowerCase();
           const pass = unquote(parts[2]);
-          if (mailboxes[user]?.password === pass) { currentUser = user; write(`${tag} OK LOGIN completed`); }
-          else write(`${tag} NO [AUTHENTICATIONFAILED] Invalid credentials`);
+          if (mailboxes[user]?.password === pass) {
+            currentUser = user;
+            write(`${tag} OK LOGIN completed`);
+          } else write(`${tag} NO [AUTHENTICATIONFAILED] Invalid credentials`);
         } else if (cmd === "LIST") {
           const box = currentUser ? mailboxes[currentUser] : undefined;
-          if (!box) { write(`${tag} NO Not authenticated`); continue; }
-          for (const [name, meta] of Object.entries(box.folders)) write(`* LIST (${meta.flags.join(" ")}) "/" "${name}"`);
+          if (!box) {
+            write(`${tag} NO Not authenticated`);
+            continue;
+          }
+          for (const [name, meta] of Object.entries(box.folders))
+            write(`* LIST (${meta.flags.join(" ")}) "/" "${name}"`);
           write(`${tag} OK LIST completed`);
         } else if (cmd === "EXAMINE" || cmd === "SELECT") {
           const folder = unquote(parts[1]);
           const box = currentUser ? mailboxes[currentUser] : undefined;
-          if (!box || !box.folders[folder]) { write(`${tag} NO No such folder`); continue; }
+          if (!box || !box.folders[folder]) {
+            write(`${tag} NO No such folder`);
+            continue;
+          }
           currentFolder = folder;
           write(`* ${box.folders[folder].messages.length} EXISTS`);
           write("* OK [UIDVALIDITY 3001] UIDs valid");
@@ -78,7 +97,10 @@ async function startFakeImap(mailboxes: Record<string, FakeMailbox>) {
         } else if (cmd === "UID") {
           const sub = (parts[1] ?? "").toUpperCase();
           const box = currentUser && currentFolder ? mailboxes[currentUser]?.folders[currentFolder] : undefined;
-          if (!box) { write(`${tag} NO No folder selected`); continue; }
+          if (!box) {
+            write(`${tag} NO No folder selected`);
+            continue;
+          }
           if (sub === "SEARCH") {
             const uids = box.messages.map((m) => m.uid).join(" ");
             write(`* SEARCH${uids ? ` ${uids}` : ""}`);
@@ -89,7 +111,9 @@ async function startFakeImap(mailboxes: Record<string, FakeMailbox>) {
               const msg = box.messages[i];
               if (!wanted.has(msg.uid)) continue;
               const rawBuf = Buffer.from(msg.raw, "utf8");
-              socket.write(`* ${i + 1} FETCH (UID ${msg.uid} FLAGS (${msg.flags.join(" ")}) INTERNALDATE "${msg.internalDate}" BODY[] {${rawBuf.byteLength}}\r\n`);
+              socket.write(
+                `* ${i + 1} FETCH (UID ${msg.uid} FLAGS (${msg.flags.join(" ")}) INTERNALDATE "${msg.internalDate}" BODY[] {${rawBuf.byteLength}}\r\n`,
+              );
               socket.write(rawBuf);
               socket.write(")\r\n");
             }
@@ -113,15 +137,23 @@ async function setSetting(page: Page, key: string, value: unknown) {
   const list = await call<Setting[]>(page, "admin.setting.list", { scope: "organization" });
   const own = list.find((s) => s.key === key)?.own;
   if (value === undefined && !own) return;
-  await call(page, "admin.setting.change", { key, ...(value === undefined ? {} : { value }), expectedVersion: own?.version ?? 0 });
+  await call(page, "admin.setting.change", {
+    key,
+    ...(value === undefined ? {} : { value }),
+    expectedVersion: own?.version ?? 0,
+  });
 }
 
 async function assertNoHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+  );
   expect(overflow).toBe(false);
 }
 
-test("BP23: Admin runs bulk IMAP migration wizard with CSV, folder preservation, partial error recovery, and zero overflow", async ({ browser }) => {
+test("BP23: Admin runs bulk IMAP migration wizard with CSV, folder preservation, partial error recovery, and zero overflow", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const stamp = Date.now();
   const fakeBoxes: Record<string, FakeMailbox> = {
@@ -132,11 +164,15 @@ test("BP23: Admin runs bulk IMAP migration wizard with CSV, folder preservation,
           flags: ["\\HasNoChildren"],
           messages: [
             {
-              uid: 1, flags: ["\\Seen", "\\Flagged"], internalDate: "01-Dec-2025 09:00:00 +0000",
+              uid: 1,
+              flags: ["\\Seen", "\\Flagged"],
+              internalDate: "01-Dec-2025 09:00:00 +0000",
               raw: `From: ceo@legacy.test\r\nTo: alice@legacy.test\r\nSubject: Bulk Migrated Memo ${stamp}\r\nDate: Mon, 01 Dec 2025 09:00:00 +0000\r\nMessage-ID: <bulk-${stamp}-1@legacy.test>\r\n\r\nImported from legacy IMAP.`,
             },
             {
-              uid: 2, flags: [], internalDate: "02-Dec-2025 09:00:00 +0000",
+              uid: 2,
+              flags: [],
+              internalDate: "02-Dec-2025 09:00:00 +0000",
               raw: "malformed-raw-payload",
             },
           ],
@@ -145,7 +181,9 @@ test("BP23: Admin runs bulk IMAP migration wizard with CSV, folder preservation,
           flags: ["\\HasNoChildren"],
           messages: [
             {
-              uid: 3, flags: ["\\Seen"], internalDate: "02-Dec-2025 10:00:00 +0000",
+              uid: 3,
+              flags: ["\\Seen"],
+              internalDate: "02-Dec-2025 10:00:00 +0000",
               raw: `From: team@legacy.test\r\nTo: alice@legacy.test\r\nSubject: Custom Folder Note ${stamp}\r\nDate: Tue, 02 Dec 2025 10:00:00 +0000\r\nMessage-ID: <bulk-${stamp}-3@legacy.test>\r\n\r\nPreserved in custom label.`,
             },
           ],
@@ -176,7 +214,11 @@ test("BP23: Admin runs bulk IMAP migration wizard with CSV, folder preservation,
     await wizard.getByLabel("Folder mapping (optional)").fill("LegacyWork=MigratedWork");
 
     await wizard.getByText("Upload or paste CSV mailbox mapping").click();
-    await wizard.getByLabel("Paste CSV rows").fill(`sourceAddress,targetAddress,sourceUser,password\nalice@legacy.test,${ALICE},alice@legacy.test,${ALICE_PASS}`);
+    await wizard
+      .getByLabel("Paste CSV rows")
+      .fill(
+        `sourceAddress,targetAddress,sourceUser,password\nalice@legacy.test,${ALICE},alice@legacy.test,${ALICE_PASS}`,
+      );
     await wizard.getByRole("button", { name: "Load CSV rows" }).click();
     await expect(wizard.getByRole("status").first()).toContainText("Loaded 1 mailbox mapping from CSV.");
 
@@ -204,12 +246,26 @@ test("BP23: Admin runs bulk IMAP migration wizard with CSV, folder preservation,
     // Verify imported mail appears in Web Mail Inbox.
     await hedy.setViewportSize({ width: 1440, height: 900 });
     await visit(hedy, `#/mail/${encodeURIComponent(ALICE)}/inbox`);
-    await expect(hedy.getByRole("list", { name: "Messages" })).toContainText(`Bulk Migrated Memo ${stamp}`, { timeout: 15_000 });
+    await expect(hedy.getByRole("list", { name: "Messages" })).toContainText(`Bulk Migrated Memo ${stamp}`, {
+      timeout: 15_000,
+    });
   } finally {
     await imap.close();
-    for (const binding of (await call<{ bindings?: { user?: string; serviceAccount?: string; address: string }[] }>(hedy, "mail.admin.overview.get").catch(() => ({ bindings: [] }))).bindings ?? []) {
-      const target = binding.serviceAccount ? { serviceAccount: binding.serviceAccount } : binding.user ? { user: binding.user } : undefined;
-      if (target) await call(hedy, "mail.admin.binding.set", { ...target, address: binding.address, bound: false }).catch(() => undefined);
+    for (const binding of (
+      await call<{ bindings?: { user?: string; serviceAccount?: string; address: string }[] }>(
+        hedy,
+        "mail.admin.overview.get",
+      ).catch(() => ({ bindings: [] }))
+    ).bindings ?? []) {
+      const target = binding.serviceAccount
+        ? { serviceAccount: binding.serviceAccount }
+        : binding.user
+          ? { user: binding.user }
+          : undefined;
+      if (target)
+        await call(hedy, "mail.admin.binding.set", { ...target, address: binding.address, bound: false }).catch(
+          () => undefined,
+        );
     }
     await setSetting(hedy, "mail.native.mode", undefined).catch(() => undefined);
     await setSetting(hedy, "mail.native.url", undefined).catch(() => undefined);
@@ -218,7 +274,9 @@ test("BP23: Admin runs bulk IMAP migration wizard with CSV, folder preservation,
   }
 });
 
-test("BP23: Member self-service mail import respects org policy and imports personal MBOX/EML and IMAP into own mailbox", async ({ browser }) => {
+test("BP23: Member self-service mail import respects org policy and imports personal MBOX/EML and IMAP into own mailbox", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const stamp = Date.now();
   const graceAddress = `grace-bp23-${stamp}@openworkspace.test`;
@@ -230,7 +288,9 @@ test("BP23: Member self-service mail import respects org policy and imports pers
           flags: ["\\HasNoChildren"],
           messages: [
             {
-              uid: 1, flags: ["\\Seen"], internalDate: "05-Dec-2025 08:00:00 +0000",
+              uid: 1,
+              flags: ["\\Seen"],
+              internalDate: "05-Dec-2025 08:00:00 +0000",
               raw: `From: friend@personal.test\r\nTo: grace@personal.test\r\nSubject: Personal IMAP Hello ${stamp}\r\nDate: Fri, 05 Dec 2025 08:00:00 +0000\r\nMessage-ID: <pimap-${stamp}@personal.test>\r\n\r\nPersonal IMAP body.`,
             },
           ],
@@ -283,7 +343,9 @@ test("BP23: Member self-service mail import respects org policy and imports pers
     ].join("\r\n");
     await personalSection.getByLabel("Archive or message content").fill(mbox);
     await personalSection.getByRole("button", { name: "Start import" }).click();
-    await expect(personalSection.getByRole("status")).toContainText("Imported 1 messages (0 duplicates skipped).", { timeout: 15_000 });
+    await expect(personalSection.getByRole("status")).toContainText("Imported 1 messages (0 duplicates skipped).", {
+      timeout: 15_000,
+    });
 
     // Repeat IMAP personal import too.
     await personalSection.getByLabel("Import source").selectOption("imap");
@@ -293,7 +355,9 @@ test("BP23: Member self-service mail import respects org policy and imports pers
     await personalSection.getByLabel("IMAP port").fill(String(imap.port));
     await personalSection.getByLabel("Private password or token").fill(GRACE_PASS);
     await personalSection.getByRole("button", { name: "Start import" }).click();
-    await expect(personalSection.getByRole("status")).toContainText("Imported 1 messages (0 duplicates skipped).", { timeout: 15_000 });
+    await expect(personalSection.getByRole("status")).toContainText("Imported 1 messages (0 duplicates skipped).", {
+      timeout: 15_000,
+    });
     expect(await grace.content()).not.toContain(GRACE_PASS);
 
     // Check mobile viewport (390×844) inside dialog has zero horizontal overflow.
@@ -303,13 +367,29 @@ test("BP23: Member self-service mail import respects org policy and imports pers
     await dialog.getByRole("button", { name: "Dismiss" }).click();
     await grace.setViewportSize({ width: 1440, height: 900 });
     await grace.reload();
-    await expect(grace.getByRole("list", { name: "Messages" })).toContainText(`Personal MBOX Note ${stamp}`, { timeout: 15_000 });
-    await expect(grace.getByRole("list", { name: "Messages" })).toContainText(`Personal IMAP Hello ${stamp}`, { timeout: 15_000 });
+    await expect(grace.getByRole("list", { name: "Messages" })).toContainText(`Personal MBOX Note ${stamp}`, {
+      timeout: 15_000,
+    });
+    await expect(grace.getByRole("list", { name: "Messages" })).toContainText(`Personal IMAP Hello ${stamp}`, {
+      timeout: 15_000,
+    });
   } finally {
     await imap.close();
-    for (const binding of (await call<{ bindings?: { user?: string; serviceAccount?: string; address: string }[] }>(hedy, "mail.admin.overview.get").catch(() => ({ bindings: [] }))).bindings ?? []) {
-      const target = binding.serviceAccount ? { serviceAccount: binding.serviceAccount } : binding.user ? { user: binding.user } : undefined;
-      if (target) await call(hedy, "mail.admin.binding.set", { ...target, address: binding.address, bound: false }).catch(() => undefined);
+    for (const binding of (
+      await call<{ bindings?: { user?: string; serviceAccount?: string; address: string }[] }>(
+        hedy,
+        "mail.admin.overview.get",
+      ).catch(() => ({ bindings: [] }))
+    ).bindings ?? []) {
+      const target = binding.serviceAccount
+        ? { serviceAccount: binding.serviceAccount }
+        : binding.user
+          ? { user: binding.user }
+          : undefined;
+      if (target)
+        await call(hedy, "mail.admin.binding.set", { ...target, address: binding.address, bound: false }).catch(
+          () => undefined,
+        );
     }
     await setSetting(hedy, "mail.import.personal", undefined).catch(() => undefined);
     await setSetting(hedy, "mail.native.mode", undefined).catch(() => undefined);

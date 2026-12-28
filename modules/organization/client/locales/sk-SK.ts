@@ -1,7 +1,8 @@
 export default {
   "organization.trial.domain": "Otestovať externú doménu",
   "organization.trial.summary": "Dôveryhodní partneri {count} · Overené domény {own}",
-  "organization.trial.hint": "Testuje sa iba toto pravidlo. Iné pravidlá a prístup zostávajú. Nič sa neodosiela ani sa nepočítajú osoby.",
+  "organization.trial.hint":
+    "Testuje sa iba toto pravidlo. Iné pravidlá a prístup zostávajú. Nič sa neodosiela ani sa nepočítajú osoby.",
   "organization.trial.open": "Bez obmedzenia domény",
   "organization.trial.blocked": "Blokované · bez zhody",
   "organization.trial.verified": "Povolené · overená doména",
@@ -17,7 +18,8 @@ export default {
   "organization.share.entry": "Zdieľať ukážku",
   "organization.share.title": "Zdieľať ukážkové účty",
   "organization.share.people": "Počet členov: {count}",
-  "organization.share.scope": "Pošlite súkromne dôveryhodnej osobe. Získa na 24 hodín prístup člena organizácie {organization} vrátane zdieľaných četov a súborov. Po zapnutí telefonovania sú dostupné iba interné linky organizácie.",
+  "organization.share.scope":
+    "Pošlite súkromne dôveryhodnej osobe. Získa na 24 hodín prístup člena organizácie {organization} vrátane zdieľaných četov a súborov. Po zapnutí telefonovania sú dostupné iba interné linky organizácie.",
   "organization.share.searchExtension": "Hľadať podľa mena, pozície, oddelenia alebo klapky",
   "organization.share.search": "Hľadať meno, pozíciu alebo oddelenie",
   "organization.share.noMatch": "Nenašli sa žiadne účty.",
@@ -28,7 +30,8 @@ export default {
   "organization.share.copiedFor": "Údaje pre {name} skopírované. Pošlite ich súkromne.",
   "organization.share.manualFor": "Vybrať a skopírovať údaje pre {name}",
   "organization.share.calls": "Vaša klapka je {number}. Po prihlásení otvorte hovory na adrese {link}.",
-  "organization.share.details": "{organization} · {name}\nPrihlásenie {link}\nPoužívateľské meno {username}\nDočasné heslo {password}\nPrístup do {date}",
+  "organization.share.details":
+    "{organization} · {name}\nPrihlásenie {link}\nPoužívateľské meno {username}\nDočasné heslo {password}\nPrístup do {date}",
   "organization.share.showDetails": "Zobraziť údaje",
   "organization.share.hideDetails": "Skryť údaje",
   "organization.share.replace": "Heslo sa zobrazí raz. Pred opätovným zdieľaním zrušte prístup.",
@@ -49,12 +52,16 @@ export default {
   "organization.seats.enable": "Obmedziť počet členov",
   "organization.admin.privilegeModule.rtc": "Hovory v reálnom čase",
   "organization.admin.privilege.rtc.phone.manage.name": "Firemná telefónia",
-  "organization.admin.privilege.rtc.phone.manage.description": "Spravuje klapky, pripojenia SIP a povolenia na odchádzajúce hovory organizácie.",
+  "organization.admin.privilege.rtc.phone.manage.description":
+    "Spravuje klapky, pripojenia SIP a povolenia na odchádzajúce hovory organizácie.",
   "organization.previousStep": "Späť",
-  "organization.adminscopes.eligibleGroups": "Zobrazujú sa len manuálne spravované skupiny. Vstup do skupiny aj všetkých vnorených skupín musí byť možný len na pozvanie.",
+  "organization.adminscopes.eligibleGroups":
+    "Zobrazujú sa len manuálne spravované skupiny. Vstup do skupiny aj všetkých vnorených skupín musí byť možný len na pozvanie.",
   "organization.adminscopes.groupRecipient": "Skupina · {name}",
-  "organization.adminscopes.groupHelp": "Členovia tejto skupiny získajú povolenia, ktoré vyberiete v ďalšom kroku. Pred uložením skontrolujte zoznam členov.",
-  "organization.adminscopes.scopeHelp": "V ďalšom kroku vyberte, čo môže táto osoba spravovať. Rola platí iba vo vybraných oddeleniach a nedáva prístup k celej organizácii.",
+  "organization.adminscopes.groupHelp":
+    "Členovia tejto skupiny získajú povolenia, ktoré vyberiete v ďalšom kroku. Pred uložením skontrolujte zoznam členov.",
+  "organization.adminscopes.scopeHelp":
+    "V ďalšom kroku vyberte, čo môže táto osoba spravovať. Rola platí iba vo vybraných oddeleniach a nedáva prístup k celej organizácii.",
   "organization.adminscopes.selected": "Povolenia oddelenia (vybraté: {count})",
   "organization.adminscopes.subtree": "Vrátane pododdelení",
   "organization.adminscopes.single": "Iba toto oddelenie",
@@ -67,18 +74,23 @@ export default {
   "organization.groups.allSources": "Všetky zdroje členstva",
   "organization.groups.filterSource": "Filtrovať skupiny podľa zdroja členstva",
   "organization.groups.departmentMail": "Adresa distribučného zoznamu oddelenia",
-  "organization.groups.departmentHelp": "Správy sa doručia do skupinových diskusií tohto oddelenia a jeho pododdelení. Členovia dostávajú e-maily podľa svojich odberov. Zdieľaná doručená pošta nie je k dispozícii.",
+  "organization.groups.departmentHelp":
+    "Správy sa doručia do skupinových diskusií tohto oddelenia a jeho pododdelení. Členovia dostávajú e-maily podľa svojich odberov. Zdieľaná doručená pošta nie je k dispozícii.",
   "organization.organizations.search": "Hľadať podľa názvu organizácie",
   "organization.departments.removeManager": "Zrušiť výber používateľa {name} ako správcu četového priestoru",
-  "organization.departments.managerHelp": "Správcovia môžu spravovať členov a nastavenia iba v tomto četovom priestore. Môžete vybrať viacerých správcov.",
+  "organization.departments.managerHelp":
+    "Správcovia môžu spravovať členov a nastavenia iba v tomto četovom priestore. Môžete vybrať viacerých správcov.",
   "organization.departments.adminsLimited": "Nemáte oprávnenie zobraziť úplný zoznam priradení.",
-  "organization.departments.adminsHelp": "Udeľte konkrétne povolenia, napríklad na správu členov alebo pravidiel oddelenia. Vedúcim oddelení a správcom četových priestorov ich treba udeliť samostatne.",
+  "organization.departments.adminsHelp":
+    "Udeľte konkrétne povolenia, napríklad na správu členov alebo pravidiel oddelenia. Vedúcim oddelení a správcom četových priestorov ich treba udeliť samostatne.",
   "organization.departments.directColumn": "Priami členovia",
   "organization.departments.manageAdmins": "Skontrolovať roly správcu",
   "organization.departments.noAdmins": "Nie sú priradení žiadni správcovia oddelenia.",
   "organization.departments.addManagers": "Správcovia četového priestoru (voliteľné, vybraté: {count})",
-  "organization.departments.rolesHelp": "Ak chcete previesť vlastníctvo alebo pridať správcov, vyberte možnosť „Synchronizovať členov“. Existujúcich správcov odstráňte v aplikácii Čet.",
-  "organization.departments.spaceRolesLead": "Vyberte jedného vlastníka. Ak musia členovia najprv prijať pozvánku, priraďte im roly až po pripojení k priestoru.",
+  "organization.departments.rolesHelp":
+    "Ak chcete previesť vlastníctvo alebo pridať správcov, vyberte možnosť „Synchronizovať členov“. Existujúcich správcov odstráňte v aplikácii Čet.",
+  "organization.departments.spaceRolesLead":
+    "Vyberte jedného vlastníka. Ak musia členovia najprv prijať pozvánku, priraďte im roly až po pripojení k priestoru.",
   "organization.departments.chooseOwner": "Vybrať vlastníka",
   "organization.adminroles.showAll": "Zobraziť všetky oprávnenia",
   "organization.adminroles.review": "Zobraziť iba vybraté",
@@ -107,7 +119,8 @@ export default {
   "organization.accessReview.action.share": "Zdieľať",
   "organization.accessReview.action.trash": "Presunúť do koša",
   "organization.accessReview.actions": "Zobraziť akcie",
-  "organization.accessReview.adminRoleCount": "{count, plural, one {# rola správcu} few {# roly správcu} other {# rolí správcu}}",
+  "organization.accessReview.adminRoleCount":
+    "{count, plural, one {# rola správcu} few {# roly správcu} other {# rolí správcu}}",
   "organization.accessReview.adminRolesHeading": "Roly správcu",
   "organization.accessReview.byResource": "Podľa zdroja",
   "organization.accessReview.choosePerson": "Vyberte člena…",
@@ -118,14 +131,16 @@ export default {
   "organization.accessReview.colRole": "Roly systému a aplikácií",
   "organization.accessReview.dimensions": "Zobrazenie kontroly prístupu",
   "organization.accessReview.explanation": "Dôvod prístupu",
-  "organization.accessReview.explicit": "Zistite, kto má prístup k zdroju, ako ho jednotlivé osoby získali a čo je verejné.",
+  "organization.accessReview.explicit":
+    "Zistite, kto má prístup k zdroju, ako ho jednotlivé osoby získali a čo je verejné.",
   "organization.accessReview.exportCsv": "Exportovať CSV",
   "organization.accessReview.exportJson": "Exportovať JSON",
   "organization.accessReview.filterResourceType": "Filter typu zdroja (nepovinné)",
   "organization.accessReview.filterResourceTypePlaceholder": "Všetky typy zdrojov",
   "organization.accessReview.finalRole": "Skutočný prístup",
   "organization.accessReview.freeBusy": "Len voľný alebo obsadený čas",
-  "organization.accessReview.grantCount": "{count, plural, one {# oprávnenie na prístup k zdrojom} few {# oprávnenia na prístup k zdrojom} other {# oprávnení na prístup k zdrojom}}",
+  "organization.accessReview.grantCount":
+    "{count, plural, one {# oprávnenie na prístup k zdrojom} few {# oprávnenia na prístup k zdrojom} other {# oprávnení na prístup k zdrojom}}",
   "organization.accessReview.grantOnly": "Len záznam o udelení",
   "organization.accessReview.grantsHeading": "Zdroje sprístupnené tomuto subjektu",
   "organization.accessReview.individual": "Individuálne udelenie",
@@ -146,21 +161,26 @@ export default {
   "organization.accessReview.link.respond": "Otvoriť verejný formulár a odoslať odpoveď",
   "organization.accessReview.link.view": "Zobraziť zverejnený web",
   "organization.accessReview.link.view_closed_form": "Len zobrazenie formulára · Prijímanie odpovedí ukončené",
-  "organization.accessReview.linkHint": "Zverejnenú stránku môže používať každý, kto má odkaz. Odkaz neposkytuje prístup k zdrojovým súborom ani odpovediam.",
+  "organization.accessReview.linkHint":
+    "Zverejnenú stránku môže používať každý, kto má odkaz. Odkaz neposkytuje prístup k zdrojovým súborom ani odpovediam.",
   "organization.accessReview.links": "Verejné odkazy",
   "organization.accessReview.more": "Zobraziť viac ({count, number} z {total, number})",
   "organization.accessReview.no": "Zablokované",
   "organization.accessReview.noGrants": "Tomuto subjektu nebol priamo udelený prístup k žiadnym zdrojom.",
   "organization.accessReview.noLinks": "Pre tento výber sa nenašli žiadne aktívne verejné odkazy.",
-  "organization.accessReview.noPeople": "Momentálne žiadny aktívny člen nezískava prístup prostredníctvom tohto subjektu.",
-  "organization.accessReview.noResources": "Pre tento výber sa nenašli žiadne oprávnenia na prístup k zdrojom po prihlásení.",
+  "organization.accessReview.noPeople":
+    "Momentálne žiadny aktívny člen nezískava prístup prostredníctvom tohto subjektu.",
+  "organization.accessReview.noResources":
+    "Pre tento výber sa nenašli žiadne oprávnenia na prístup k zdrojom po prihlásení.",
   "organization.accessReview.owner": "Vlastník",
   "organization.accessReview.partInside": "v",
-  "organization.accessReview.peopleCount": "{count, plural, one {# aktívny člen} few {# aktívni členovia} other {# aktívnych členov}}",
+  "organization.accessReview.peopleCount":
+    "{count, plural, one {# aktívny člen} few {# aktívni členovia} other {# aktívnych členov}}",
   "organization.accessReview.peopleHeading": "Ľudia, ktorí získajú prístup",
   "organization.accessReview.protected": "Na zobrazenie obsahu je potrebný schválený prehliadač",
   "organization.accessReview.resource": "Zdroj",
-  "organization.accessReview.resourceCount": "{count, plural, one {# dostupný zdroj} few {# dostupné zdroje} other {# dostupných zdrojov}}",
+  "organization.accessReview.resourceCount":
+    "{count, plural, one {# dostupný zdroj} few {# dostupné zdroje} other {# dostupných zdrojov}}",
   "organization.accessReview.resourcesHeading": "Dostupné zdroje vo všetkých aplikáciách",
   "organization.accessReview.scope": "Rozsah",
   "organization.accessReview.selectPerson": "Osoba",
@@ -211,11 +231,14 @@ export default {
   "organization.accessReview.yes": "Povolené",
   "organization.account.created": "Vytvorené {date}",
   "organization.account.groupMembers": "Kto vidí členov skupiny",
-  "organization.account.groupMembersLead": "Každý, kto nájde skupinu, vidí jej názov, popis a počet členov. Vyberte, kto uvidí aj zoznam členov. Správcovia organizácie a skupiny ho vidia vždy.",
+  "organization.account.groupMembersLead":
+    "Každý, kto nájde skupinu, vidí jej názov, popis a počet členov. Vyberte, kto uvidí aj zoznam členov. Správcovia organizácie a skupiny ho vidia vždy.",
   "organization.account.heads": "Vedúci pracovníci organizácie",
-  "organization.account.headsLead": "V šablónach schvaľovania možno tieto osoby určiť ako podpisujúcich. Priradenie neudeľuje práva správcu.",
+  "organization.account.headsLead":
+    "V šablónach schvaľovania možno tieto osoby určiť ako podpisujúcich. Priradenie neudeľuje práva správcu.",
   "organization.account.joining": "Kto sa môže pripojiť",
-  "organization.account.joiningLead": "Pozvaní ľudia sa môžu pripojiť vždy. Vyberte, kto ďalší sa pripojí pri prihlásení.",
+  "organization.account.joiningLead":
+    "Pozvaní ľudia sa môžu pripojiť vždy. Vyberte, kto ďalší sa pripojí pri prihlásení.",
   "organization.account.lead": "Názov organizácie a kto sa môže pripojiť.",
   "organization.account.name": "Názov organizácie",
   "organization.account.nameLead": "Zobrazuje sa všetkým v organizácii v ponuke účtu a v pozvánkach.",
@@ -223,17 +246,25 @@ export default {
   "organization.account.removeHead": "Odobrať rolu vedúceho pracovníka: {name}",
   "organization.account.title": "Nastavenia účtu",
   "organization.actions": "Akcie",
-  "organization.activation.batchLead": "Vygenerujte jednorazové 8-znakové aktivačné kódy a priame odkazy pre {count, plural, one {# člena, ktorý si ešte neaktivoval účet} other {# členov, ktorí si ešte neaktivovali účty}}.",
+  "organization.activation.batchLead":
+    "Vygenerujte jednorazové 8-znakové aktivačné kódy a priame odkazy pre {count, plural, one {# člena, ktorý si ešte neaktivoval účet} other {# členov, ktorí si ešte neaktivovali účty}}.",
   "organization.activation.batchTitle": "Vydať aktivačné kódy",
-  "organization.activation.copyMessageBody": "Váš účet v organizácii „{organization}“ ({email}) je pripravený v Open Workspace.\n\nAktivujte ho cez tento jednorazový odkaz (platí do {expires}):\n{link}\n\nAlebo na prihlasovacej stránke vyberte „Aktivovať nový účet“ a zadajte svoju e-mailovú adresu a kód: {code}",
-  "organization.activation.emailFailed": "Nepodarilo sa odoslať {count, plural, one {# aktivačný e-mail} few {# aktivačné e-maily} other {# aktivačných e-mailov}}. Nižšie uvedené aktivačné údaje odovzdajte priamo jednotlivým členom.",
-  "organization.activation.emailPartial": "Odoslané aktivačné e-maily: {sent, number}. Neúspešné doručenia: {failed, number}. Príslušným členom odovzdajte kódy alebo odkazy zo zoznamu nižšie priamo.",
-  "organization.activation.emailSentCount": "{count, plural, one {Aktivačný e-mail bol odoslaný # členovi.} other {Aktivačné e-maily boli odoslané # členom.}}",
+  "organization.activation.copyMessageBody":
+    "Váš účet v organizácii „{organization}“ ({email}) je pripravený v Open Workspace.\n\nAktivujte ho cez tento jednorazový odkaz (platí do {expires}):\n{link}\n\nAlebo na prihlasovacej stránke vyberte „Aktivovať nový účet“ a zadajte svoju e-mailovú adresu a kód: {code}",
+  "organization.activation.emailFailed":
+    "Nepodarilo sa odoslať {count, plural, one {# aktivačný e-mail} few {# aktivačné e-maily} other {# aktivačných e-mailov}}. Nižšie uvedené aktivačné údaje odovzdajte priamo jednotlivým členom.",
+  "organization.activation.emailPartial":
+    "Odoslané aktivačné e-maily: {sent, number}. Neúspešné doručenia: {failed, number}. Príslušným členom odovzdajte kódy alebo odkazy zo zoznamu nižšie priamo.",
+  "organization.activation.emailSentCount":
+    "{count, plural, one {Aktivačný e-mail bol odoslaný # členovi.} other {Aktivačné e-maily boli odoslané # členom.}}",
   "organization.activation.emailSentOne": "Aktivačný e-mail bol odoslaný na adresu {email}.",
-  "organization.activation.emailUnconfigured": "Odchádzajúca pošta nie je nastavená. Zdieľajte kód alebo odkaz priamo, prípadne nastavte odosielanie pošty.",
+  "organization.activation.emailUnconfigured":
+    "Odchádzajúca pošta nie je nastavená. Zdieľajte kód alebo odkaz priamo, prípadne nastavte odosielanie pošty.",
   "organization.activation.empIdCheckedBadge": "Vyžaduje sa osobné číslo",
-  "organization.activation.existingHiddenHint": "Kódy sa nikdy neukladajú ako otvorený text. Zrušte nepoužitý kód alebo nižšie vygenerujte nový.",
-  "organization.activation.existingPending": "{count, plural, one {# čakajúci aktivačný kód} few {# čakajúce aktivačné kódy} other {# čakajúcich aktivačných kódov}}",
+  "organization.activation.existingHiddenHint":
+    "Kódy sa nikdy neukladajú ako otvorený text. Zrušte nepoužitý kód alebo nižšie vygenerujte nový.",
+  "organization.activation.existingPending":
+    "{count, plural, one {# čakajúci aktivačný kód} few {# čakajúce aktivačné kódy} other {# čakajúcich aktivačných kódov}}",
   "organization.activation.expiresMeta": "Platí do {date}.",
   "organization.activation.expiry.24h": "24 hodín",
   "organization.activation.expiry.30d": "30 dní",
@@ -242,15 +273,20 @@ export default {
   "organization.activation.expiryLabel": "Platnosť aktivačného odkazu a kódu",
   "organization.activation.generateForCount": "Vygenerovať pre {count, plural, one {# člena} other {# členov}}",
   "organization.activation.generateOne": "Vygenerovať aktivačný kód",
-  "organization.activation.includeAlreadyIssued": "Nahradiť aj čakajúce kódy pre {count, plural, one {# člena} other {# členov}}",
-  "organization.activation.mailNotReadyHint": "Ak chcete automaticky odosielať aktivačné e-maily, nastavte odchádzajúcu poštu.",
+  "organization.activation.includeAlreadyIssued":
+    "Nahradiť aj čakajúce kódy pre {count, plural, one {# člena} other {# členov}}",
+  "organization.activation.mailNotReadyHint":
+    "Ak chcete automaticky odosielať aktivačné e-maily, nastavte odchádzajúcu poštu.",
   "organization.activation.permanent": "Nastaviť trvalý prístup",
-  "organization.activation.permanentHint": "Zadajte e-mail zamestnanca a pošlite mu aktivačný odkaz súkromne. Po nastavení hesla alebo prístupového kľúča sa dočasný prístup skončí a účet zostane aj po odstránení šablóny.",
-  "organization.activation.memberLead": "Vygenerujte jednorazový 8-znakový aktivačný kód a priamy odkaz, aby si člen mohol nastaviť prístupový kľúč alebo heslo.",
+  "organization.activation.permanentHint":
+    "Zadajte e-mail zamestnanca a pošlite mu aktivačný odkaz súkromne. Po nastavení hesla alebo prístupového kľúča sa dočasný prístup skončí a účet zostane aj po odstránení šablóny.",
+  "organization.activation.memberLead":
+    "Vygenerujte jednorazový 8-znakový aktivačný kód a priamy odkaz, aby si člen mohol nastaviť prístupový kľúč alebo heslo.",
   "organization.activation.memberTitle": "Aktivačný kód pre {name}",
   "organization.activation.noEmployeeIdHint": "Tento člen zatiaľ nemá evidované osobné číslo.",
   "organization.activation.noneHaveEmployeeId": "Žiadny z vybraných členov nemá evidované osobné číslo.",
-  "organization.activation.partialEmployeeIdWarning": "Z celkového počtu {total, number} vybraných členov {missing, plural, one {# nemá osobné číslo} few {# nemajú osobné číslo} other {# nemá osobné číslo}}. Overenie sa vyžaduje iba od členov s osobným číslom.",
+  "organization.activation.partialEmployeeIdWarning":
+    "Z celkového počtu {total, number} vybraných členov {missing, plural, one {# nemá osobné číslo} few {# nemajú osobné číslo} other {# nemá osobné číslo}}. Overenie sa vyžaduje iba od členov s osobným číslom.",
   "organization.activation.pendingRecordMeta": "Vydané {created} · platí do {expires}",
   "organization.admin.console.roles.name": "Roly správcu",
   "organization.admin.organization.accessReview.name": "Kontrola prístupu",
@@ -267,183 +303,275 @@ export default {
   "organization.admin.organization.trustedDomains.name": "Dôveryhodné domény",
   "organization.admin.organization.units.name": "Oddelenia",
   "organization.admin.organization.users.name": "Používatelia",
-  "organization.admin.privilege.admin.access.read.description": "Vysvetľuje skutočný prístup ktoréhokoľvek člena organizácie k zdrojom a zisťuje držiteľov oprávnení.",
+  "organization.admin.privilege.admin.access.read.description":
+    "Vysvetľuje skutočný prístup ktoréhokoľvek člena organizácie k zdrojom a zisťuje držiteľov oprávnení.",
   "organization.admin.privilege.admin.access.read.name": "Vysvetlenia prístupu",
-  "organization.admin.privilege.admin.brand.manage.description": "Zobrazuje a aktualizuje názov, logá a nastavenia značky organizácie.",
+  "organization.admin.privilege.admin.brand.manage.description":
+    "Zobrazuje a aktualizuje názov, logá a nastavenia značky organizácie.",
   "organization.admin.privilege.admin.brand.manage.name": "Vizuálna identita pracovného priestoru",
-  "organization.admin.privilege.admin.emergencystop.manage.description": "Kontroluje, aktivuje a ruší núdzové zastavenie v celej organizácii, ktoré pozastaví všetky proaktívne spustenia agentov pracovného priestoru a automatické opravy AIOps.",
+  "organization.admin.privilege.admin.emergencystop.manage.description":
+    "Kontroluje, aktivuje a ruší núdzové zastavenie v celej organizácii, ktoré pozastaví všetky proaktívne spustenia agentov pracovného priestoru a automatické opravy AIOps.",
   "organization.admin.privilege.admin.emergencystop.manage.name": "Núdzové zastavenie v celej organizácii",
-  "organization.admin.privilege.admin.events.read.description": "Kontroluje udalosti organizácie, fronty úloh a úlohy na pozadí.",
+  "organization.admin.privilege.admin.events.read.description":
+    "Kontroluje udalosti organizácie, fronty úloh a úlohy na pozadí.",
   "organization.admin.privilege.admin.events.read.name": "Kontrola udalostí, frontov a úloh",
-  "organization.admin.privilege.admin.export.manage.description": "Vytvára, sleduje, ruší a odstraňuje exporty údajov organizácie a spravuje nastavenia exportu.",
+  "organization.admin.privilege.admin.export.manage.description":
+    "Vytvára, sleduje, ruší a odstraňuje exporty údajov organizácie a spravuje nastavenia exportu.",
   "organization.admin.privilege.admin.export.manage.name": "Export údajov organizácie",
-  "organization.admin.privilege.admin.incidents.manage.description": "Kontroluje, prepája, diagnostikuje, napráva a rieši prevádzkové incidenty a spúšťa denné kontroly AIOps.",
+  "organization.admin.privilege.admin.incidents.manage.description":
+    "Kontroluje, prepája, diagnostikuje, napráva a rieši prevádzkové incidenty a spúšťa denné kontroly AIOps.",
   "organization.admin.privilege.admin.incidents.manage.name": "Prevádzkové incidenty a denná kontrola",
-  "organization.admin.privilege.admin.indexing.manage.description": "Určuje moduly a miesta pracovného priestoru indexované pre vyhľadávanie a databázu znalostí.",
+  "organization.admin.privilege.admin.indexing.manage.description":
+    "Určuje moduly a miesta pracovného priestoru indexované pre vyhľadávanie a databázu znalostí.",
   "organization.admin.privilege.admin.indexing.manage.name": "Indexovanie vyhľadávania a znalostí",
-  "organization.admin.privilege.admin.interface.manage.description": "Zobrazuje a aktualizuje balík rozloženia rozhrania a predvolenú paletu farieb organizácie.",
+  "organization.admin.privilege.admin.interface.manage.description":
+    "Zobrazuje a aktualizuje balík rozloženia rozhrania a predvolenú paletu farieb organizácie.",
   "organization.admin.privilege.admin.interface.manage.name": "Balík rozhrania pracovného priestoru",
   "organization.admin.privilege.admin.monitoring.read.description": "Zobrazuje stav nasadenia a jeho monitorovania.",
   "organization.admin.privilege.admin.monitoring.read.name": "Monitorovanie stavu nasadenia",
-  "organization.admin.privilege.admin.projects.manage.description": "Spravuje nastavenia projektov a pravidlá pracovného priestoru.",
+  "organization.admin.privilege.admin.projects.manage.description":
+    "Spravuje nastavenia projektov a pravidlá pracovného priestoru.",
   "organization.admin.privilege.admin.projects.manage.name": "Konfigurácia projektov",
-  "organization.admin.privilege.admin.reports.read.description": "Číta výkazy o využívaní, aktivite a trendoch v celej organizácii alebo pridelených oddeleniach.",
+  "organization.admin.privilege.admin.reports.read.description":
+    "Číta výkazy o využívaní, aktivite a trendoch v celej organizácii alebo pridelených oddeleniach.",
   "organization.admin.privilege.admin.reports.read.name": "Správcovské výkazy a analýzy",
-  "organization.admin.privilege.admin.retention.manage.description": "Nastavuje pravidlá uchovávania údajov, kontroluje ich stav a ukladá alebo ruší právne príkazy na ich uchovanie.",
-  "organization.admin.privilege.admin.retention.manage.name": "Pravidlá uchovávania a právne príkazy na uchovanie údajov",
-  "organization.admin.privilege.admin.roles.manage.description": "Zobrazuje zoznam oprávnení, vytvára a upravuje vlastné roly správcu a v rámci svojich oprávnení prideľuje alebo odoberá roly s obmedzeným rozsahom.",
+  "organization.admin.privilege.admin.retention.manage.description":
+    "Nastavuje pravidlá uchovávania údajov, kontroluje ich stav a ukladá alebo ruší právne príkazy na ich uchovanie.",
+  "organization.admin.privilege.admin.retention.manage.name":
+    "Pravidlá uchovávania a právne príkazy na uchovanie údajov",
+  "organization.admin.privilege.admin.roles.manage.description":
+    "Zobrazuje zoznam oprávnení, vytvára a upravuje vlastné roly správcu a v rámci svojich oprávnení prideľuje alebo odoberá roly s obmedzeným rozsahom.",
   "organization.admin.privilege.admin.roles.manage.name": "Roly správcu a ich priraďovanie",
-  "organization.admin.privilege.admin.security.manage.description": "Kontroluje ukazovatele stavu zabezpečenia, hodnotí upozornenia, zobrazuje ich zoznam a určuje priority.",
+  "organization.admin.privilege.admin.security.manage.description":
+    "Kontroluje ukazovatele stavu zabezpečenia, hodnotí upozornenia, zobrazuje ich zoznam a určuje priority.",
   "organization.admin.privilege.admin.security.manage.name": "Upozornenia a stav zabezpečenia",
-  "organization.admin.privilege.admin.settings.manage.description": "Zobrazuje, kontroluje v ukážke a aktualizuje pravidlá organizácie, oddelení a skupín aj prioritu skupinových výnimiek.",
+  "organization.admin.privilege.admin.settings.manage.description":
+    "Zobrazuje, kontroluje v ukážke a aktualizuje pravidlá organizácie, oddelení a skupín aj prioritu skupinových výnimiek.",
   "organization.admin.privilege.admin.settings.manage.name": "Nastavenia organizácie a výnimky z pravidiel",
-  "organization.admin.privilege.admin.setup.manage.description": "Kontroluje, odkladá, zatvára a znova otvára kroky nastavenia pracovného priestoru.",
+  "organization.admin.privilege.admin.setup.manage.description":
+    "Kontroluje, odkladá, zatvára a znova otvára kroky nastavenia pracovného priestoru.",
   "organization.admin.privilege.admin.setup.manage.name": "Kontrolný zoznam úvodného nastavenia",
-  "organization.admin.privilege.admin.storage.manage.description": "Kontroluje využitie úložiska organizáciou, používateľmi a zdieľanými diskami a nastavuje limity.",
+  "organization.admin.privilege.admin.storage.manage.description":
+    "Kontroluje využitie úložiska organizáciou, používateľmi a zdieľanými diskami a nastavuje limity.",
   "organization.admin.privilege.admin.storage.manage.name": "Kvóty a využitie úložiska",
-  "organization.admin.privilege.admin.tasks.manage.description": "Zobrazuje, ruší a opakuje úlohy na pozadí a kontroluje fronty úloh.",
+  "organization.admin.privilege.admin.tasks.manage.description":
+    "Zobrazuje, ruší a opakuje úlohy na pozadí a kontroluje fronty úloh.",
   "organization.admin.privilege.admin.tasks.manage.name": "Ovládanie úloh na pozadí",
-  "organization.admin.privilege.adminscopes.manage.description": "Prideľuje a odoberá delegované oprávnenia na správu oddelení v rámci vlastných oprávnení a pridelených oddelení.",
+  "organization.admin.privilege.adminscopes.manage.description":
+    "Prideľuje a odoberá delegované oprávnenia na správu oddelení v rámci vlastných oprávnení a pridelených oddelení.",
   "organization.admin.privilege.adminscopes.manage.name": "Ďalšie delegovanie správy oddelení",
-  "organization.admin.privilege.approvals.analytics.read.description": "Zobrazuje súhrnné štatistiky schvaľovania v organizácii alebo pridelených oddeleniach žiadateľov. Neudeľuje prístup k jednotlivým žiadostiam.",
+  "organization.admin.privilege.approvals.analytics.read.description":
+    "Zobrazuje súhrnné štatistiky schvaľovania v organizácii alebo pridelených oddeleniach žiadateľov. Neudeľuje prístup k jednotlivým žiadostiam.",
   "organization.admin.privilege.approvals.analytics.read.name": "Analýza schvaľovania",
-  "organization.admin.privilege.approvals.categories.manage.description": "Spravuje pracovné kategórie schvaľovania na Disku a podľa šablón v celej organizácii.",
+  "organization.admin.privilege.approvals.categories.manage.description":
+    "Spravuje pracovné kategórie schvaľovania na Disku a podľa šablón v celej organizácii.",
   "organization.admin.privilege.approvals.categories.manage.name": "Kategórie schvaľovania",
-  "organization.admin.privilege.approvals.templates.manage.description": "Vytvára, upravuje, zverejňuje a archivuje šablóny schvaľovania, nastavuje synchronizáciu výkazov iba na čítanie a čistí údaje podľa pravidiel uchovávania v organizácii alebo určených oddeleniach.",
+  "organization.admin.privilege.approvals.templates.manage.description":
+    "Vytvára, upravuje, zverejňuje a archivuje šablóny schvaľovania, nastavuje synchronizáciu výkazov iba na čítanie a čistí údaje podľa pravidiel uchovávania v organizácii alebo určených oddeleniach.",
   "organization.admin.privilege.approvals.templates.manage.name": "Šablóny schvaľovania",
-  "organization.admin.privilege.audit.read.description": "Číta a exportuje denníky auditu pracovného priestoru a kontroly prístupu naprieč aplikáciami v celej organizácii alebo pridelených oddeleniach.",
+  "organization.admin.privilege.audit.read.description":
+    "Číta a exportuje denníky auditu pracovného priestoru a kontroly prístupu naprieč aplikáciami v celej organizácii alebo pridelených oddeleniach.",
   "organization.admin.privilege.audit.read.name": "Denníky auditu",
-  "organization.admin.privilege.authorization.decisionRights.manage.description": "Určuje, kto môže vytvárať projekty v organizácii.",
+  "organization.admin.privilege.authorization.decisionRights.manage.description":
+    "Určuje, kto môže vytvárať projekty v organizácii.",
   "organization.admin.privilege.authorization.decisionRights.manage.name": "Pravidlá vytvárania projektov",
-  "organization.admin.privilege.authorization.grants.read.description": "Zobrazuje udelené prístupy k zdrojom pracovného priestoru na kontrolu bezpečnosti a súladu.",
+  "organization.admin.privilege.authorization.grants.read.description":
+    "Zobrazuje udelené prístupy k zdrojom pracovného priestoru na kontrolu bezpečnosti a súladu.",
   "organization.admin.privilege.authorization.grants.read.name": "Audit udelených prístupov",
-  "organization.admin.privilege.authorization.review.read.description": "Kontroluje a exportuje výsledky kontrol prístupu naprieč aplikáciami podľa osoby, skupiny, roly v organizácii, oddelenia alebo roly správcu.",
+  "organization.admin.privilege.authorization.review.read.description":
+    "Kontroluje a exportuje výsledky kontrol prístupu naprieč aplikáciami podľa osoby, skupiny, roly v organizácii, oddelenia alebo roly správcu.",
   "organization.admin.privilege.authorization.review.read.name": "Kontrola prístupu naprieč aplikáciami",
-  "organization.admin.privilege.automation.connections.manage.description": "Spravuje pripojenia automatizácie, konektory, dátové pripojenia, pravidlá osobných pripojení a zverejnené dátové uzly s oprávneniami v organizácii.",
+  "organization.admin.privilege.automation.connections.manage.description":
+    "Spravuje pripojenia automatizácie, konektory, dátové pripojenia, pravidlá osobných pripojení a zverejnené dátové uzly s oprávneniami v organizácii.",
   "organization.admin.privilege.automation.connections.manage.name": "Pripojenia, konektory a dátové uzly",
-  "organization.admin.privilege.automation.flows.manage.description": "Dohliada na postupy organizácie a pozastavuje ich, čistí záznamy spustení, spravuje spúšťače prichádzajúcich webhookov, vytvára šablóny synchronizácie údajov a rozhoduje o správcovskom schválení postupov.",
-  "organization.admin.privilege.automation.flows.manage.name": "Správa postupov, prichádzajúcich webhookov a schvaľovania",
-  "organization.admin.privilege.calendar.providers.manage.description": "Nastavuje externých poskytovateľov kalendárov (Google Calendar, Microsoft 365, CalDAV) a určuje, či do nich členovia môžu zapisovať udalosti pracovného priestoru.",
+  "organization.admin.privilege.automation.flows.manage.description":
+    "Dohliada na postupy organizácie a pozastavuje ich, čistí záznamy spustení, spravuje spúšťače prichádzajúcich webhookov, vytvára šablóny synchronizácie údajov a rozhoduje o správcovskom schválení postupov.",
+  "organization.admin.privilege.automation.flows.manage.name":
+    "Správa postupov, prichádzajúcich webhookov a schvaľovania",
+  "organization.admin.privilege.calendar.providers.manage.description":
+    "Nastavuje externých poskytovateľov kalendárov (Google Calendar, Microsoft 365, CalDAV) a určuje, či do nich členovia môžu zapisovať udalosti pracovného priestoru.",
   "organization.admin.privilege.calendar.providers.manage.name": "Poskytovatelia kalendárov a súbežná prevádzka",
-  "organization.admin.privilege.calendar.resources.manage.description": "Vytvára, upravuje a odstraňuje budovy, zasadacie miestnosti, zdroje a pracovné kalendáre organizácie.",
+  "organization.admin.privilege.calendar.resources.manage.description":
+    "Vytvára, upravuje a odstraňuje budovy, zasadacie miestnosti, zdroje a pracovné kalendáre organizácie.",
   "organization.admin.privilege.calendar.resources.manage.name": "Zdroje kalendára a pracovné kalendáre",
-  "organization.admin.privilege.chat.policy.manage.description": "Číta a aktualizuje pravidlá četu pre organizáciu alebo oddelenia vrátane predvolenej histórie, platnosti správ, externej komunikácie, zdieľania súborov a aplikácií tretích strán.",
+  "organization.admin.privilege.chat.policy.manage.description":
+    "Číta a aktualizuje pravidlá četu pre organizáciu alebo oddelenia vrátane predvolenej histórie, platnosti správ, externej komunikácie, zdieľania súborov a aplikácií tretích strán.",
   "organization.admin.privilege.chat.policy.manage.name": "Pravidlá a nastavenia četu",
-  "organization.admin.privilege.chat.spaces.manage.description": "Zobrazuje, upravuje a odstraňuje priestory četu organizácie a spravuje ich správcov, vydavateľov oznamov, prepojenia s oddeleniami, dohľad nad preposielaním a čistenie podľa doby uchovávania.",
+  "organization.admin.privilege.chat.spaces.manage.description":
+    "Zobrazuje, upravuje a odstraňuje priestory četu organizácie a spravuje ich správcov, vydavateľov oznamov, prepojenia s oddeleniami, dohľad nad preposielaním a čistenie podľa doby uchovávania.",
   "organization.admin.privilege.chat.spaces.manage.name": "Priestory četu a dohľad",
-  "organization.admin.privilege.contacts.external.manage.description": "Vytvára, upravuje a odstraňuje externé kontakty adresára zdieľané s celou organizáciou.",
+  "organization.admin.privilege.contacts.external.manage.description":
+    "Vytvára, upravuje a odstraňuje externé kontakty adresára zdieľané s celou organizáciou.",
   "organization.admin.privilege.contacts.external.manage.name": "Zdieľané externé kontakty",
-  "organization.admin.privilege.copilot.agents.manage.description": "Kontroluje agentov pracovného priestoru organizácie, dokončuje ich nastavenie, preveruje upozornenia na vloženie škodlivých pokynov a spravuje nastavenia Copilot.",
+  "organization.admin.privilege.copilot.agents.manage.description":
+    "Kontroluje agentov pracovného priestoru organizácie, dokončuje ich nastavenie, preveruje upozornenia na vloženie škodlivých pokynov a spravuje nastavenia Copilot.",
   "organization.admin.privilege.copilot.agents.manage.name": "Správa agentov pracovného priestoru",
-  "organization.admin.privilege.copilot.skills.manage.description": "Zverejňuje zručnosti agentov pre celú organizáciu a ruší ich zverejnenie.",
+  "organization.admin.privilege.copilot.skills.manage.description":
+    "Zverejňuje zručnosti agentov pre celú organizáciu a ruší ich zverejnenie.",
   "organization.admin.privilege.copilot.skills.manage.name": "Katalóg zručností organizácie",
-  "organization.admin.privilege.departments.connections.description": "V pridelených oddeleniach vytvára, aktualizuje, testuje a odstraňuje dátové pripojenia, publikuje, aktualizuje a odstraňuje dátové uzly a udeľuje k nim prístup.",
+  "organization.admin.privilege.departments.connections.description":
+    "V pridelených oddeleniach vytvára, aktualizuje, testuje a odstraňuje dátové pripojenia, publikuje, aktualizuje a odstraňuje dátové uzly a udeľuje k nim prístup.",
   "organization.admin.privilege.departments.connections.name": "Dátové pripojenia oddelení",
-  "organization.admin.privilege.departments.manage.description": "Vytvára, premenúva, presúva, archivuje a importuje oddelenia a spravuje ich prepojenia s priestormi četu.",
+  "organization.admin.privilege.departments.manage.description":
+    "Vytvára, premenúva, presúva, archivuje a importuje oddelenia a spravuje ich prepojenia s priestormi četu.",
   "organization.admin.privilege.departments.manage.name": "Správa stromu oddelení",
-  "organization.admin.privilege.departments.membership.description": "Priraďuje a aktualizuje hlavné a vedľajšie oddelenia osôb v rozsahu svojich oprávnení.",
+  "organization.admin.privilege.departments.membership.description":
+    "Priraďuje a aktualizuje hlavné a vedľajšie oddelenia osôb v rozsahu svojich oprávnení.",
   "organization.admin.privilege.departments.membership.name": "Priraďovanie členov k oddeleniam",
-  "organization.admin.privilege.departments.nodeGrants.description": "V rámci vlastných oprávnení deleguje prístup k publikovaným dátovým uzlom na členov pridelených oddelení.",
+  "organization.admin.privilege.departments.nodeGrants.description":
+    "V rámci vlastných oprávnení deleguje prístup k publikovaným dátovým uzlom na členov pridelených oddelení.",
   "organization.admin.privilege.departments.nodeGrants.name": "Oprávnenia k dátovým uzlom oddelení",
-  "organization.admin.privilege.drive.drives.manage.description": "Zobrazuje a spravuje zdieľané disky, členstvá, roly a nastavenia prístupu.",
+  "organization.admin.privilege.drive.drives.manage.description":
+    "Zobrazuje a spravuje zdieľané disky, členstvá, roly a nastavenia prístupu.",
   "organization.admin.privilege.drive.drives.manage.name": "Správa zdieľaných diskov",
-  "organization.admin.privilege.drive.labels.manage.description": "Vytvára, upravuje a archivuje definície štítkov klasifikácie a citlivosti Disku.",
+  "organization.admin.privilege.drive.labels.manage.description":
+    "Vytvára, upravuje a archivuje definície štítkov klasifikácie a citlivosti Disku.",
   "organization.admin.privilege.drive.labels.manage.name": "Klasifikačné štítky Disku",
-  "organization.admin.privilege.drive.sharing.manage.description": "Vyhľadáva súbory organizácie, spravuje pravidlá zdieľania a schvaľovania súborov Disku a udelené prístupy, prevádza vlastníctvo súborov a zabezpečuje dostupnosť úvodných súborov.",
+  "organization.admin.privilege.drive.sharing.manage.description":
+    "Vyhľadáva súbory organizácie, spravuje pravidlá zdieľania a schvaľovania súborov Disku a udelené prístupy, prevádza vlastníctvo súborov a zabezpečuje dostupnosť úvodných súborov.",
   "organization.admin.privilege.drive.sharing.manage.name": "Zdieľanie, schvaľovanie a správa súborov Disku",
-  "organization.admin.privilege.exchange.collaboration.read.description": "Kontroluje funkčnosť a prevádzkový stav služby spolupráce na dokumentoch.",
+  "organization.admin.privilege.exchange.collaboration.read.description":
+    "Kontroluje funkčnosť a prevádzkový stav služby spolupráce na dokumentoch.",
   "organization.admin.privilege.exchange.collaboration.read.name": "Prevádzkový stav služby spolupráce",
-  "organization.admin.privilege.exchange.license.manage.description": "Kontroluje a konfiguruje licenciu na spoluprácu Univer Pro na úrovni nasadenia.",
+  "organization.admin.privilege.exchange.license.manage.description":
+    "Kontroluje a konfiguruje licenciu na spoluprácu Univer Pro na úrovni nasadenia.",
   "organization.admin.privilege.exchange.license.manage.name": "Licencia Office pre nasadenie",
-  "organization.admin.privilege.forms.policy.manage.description": "Nastavuje pravidlá formulárov pre organizáciu, oddelenia a skupiny vrátane verejného publikovania, anonymných odpovedí, externého nahrávania, veľkostných limitov a uchovávania odpovedí.",
+  "organization.admin.privilege.forms.policy.manage.description":
+    "Nastavuje pravidlá formulárov pre organizáciu, oddelenia a skupiny vrátane verejného publikovania, anonymných odpovedí, externého nahrávania, veľkostných limitov a uchovávania odpovedí.",
   "organization.admin.privilege.forms.policy.manage.name": "Správa formulárov a pravidlá",
-  "organization.admin.privilege.groups.department.description": "Spravuje nastavenia a členstvo v skupinách oddelení, ktoré nezamklo oddelenie IT.",
+  "organization.admin.privilege.groups.department.description":
+    "Spravuje nastavenia a členstvo v skupinách oddelení, ktoré nezamklo oddelenie IT.",
   "organization.admin.privilege.groups.department.name": "Správa skupín oddelení",
-  "organization.admin.privilege.identity.activations.manage.description": "Vydáva, zobrazuje a ruší jednorazové aktivačné kódy a odkazy k účtom členov pri hromadnom nástupe zamestnancov.",
+  "organization.admin.privilege.identity.activations.manage.description":
+    "Vydáva, zobrazuje a ruší jednorazové aktivačné kódy a odkazy k účtom členov pri hromadnom nástupe zamestnancov.",
   "organization.admin.privilege.identity.activations.manage.name": "Aktivačné kódy účtov",
-  "organization.admin.privilege.identity.apps.manage.description": "Spravuje zaregistrované aplikácie, pravidlá klientov OAuth, oprávnenia používateľov, inštalácie četových platforiem, ciele, plány a nastavenia identity.",
+  "organization.admin.privilege.identity.apps.manage.description":
+    "Spravuje zaregistrované aplikácie, pravidlá klientov OAuth, oprávnenia používateľov, inštalácie četových platforiem, ciele, plány a nastavenia identity.",
   "organization.admin.privilege.identity.apps.manage.name": "Aplikácie, oprávnenia a četové platformy",
-  "organization.admin.privilege.identity.scim.manage.description": "Vytvára, zobrazuje a ruší tokeny Bearer na zriaďovanie adresára cez SCIM 2.0 a spravuje vlastníctvo stromu oddelení SCIM.",
+  "organization.admin.privilege.identity.scim.manage.description":
+    "Vytvára, zobrazuje a ruší tokeny Bearer na zriaďovanie adresára cez SCIM 2.0 a spravuje vlastníctvo stromu oddelení SCIM.",
   "organization.admin.privilege.identity.scim.manage.name": "Tokeny zriaďovania cez SCIM",
-  "organization.admin.privilege.identity.serviceaccounts.manage.description": "Vytvára, aktualizuje, obmieňa, ruší a kontroluje účty služieb a prihlasovacie údaje organizácie.",
+  "organization.admin.privilege.identity.serviceaccounts.manage.description":
+    "Vytvára, aktualizuje, obmieňa, ruší a kontroluje účty služieb a prihlasovacie údaje organizácie.",
   "organization.admin.privilege.identity.serviceaccounts.manage.name": "Účty služieb",
-  "organization.admin.privilege.identity.sessions.manage.description": "Zobrazuje a ukončuje aktívne relácie členov celej organizácie alebo členov bez roly správcu v pridelených oddeleniach.",
+  "organization.admin.privilege.identity.sessions.manage.description":
+    "Zobrazuje a ukončuje aktívne relácie členov celej organizácie alebo členov bez roly správcu v pridelených oddeleniach.",
   "organization.admin.privilege.identity.sessions.manage.name": "Ovládanie relácií používateľov",
-  "organization.admin.privilege.identity.sharedagents.manage.description": "Vytvára a spravuje zdieľaných agentov a ich správcov v pridelených jednotkách bez prístupu k prihlasovacím údajom.",
+  "organization.admin.privilege.identity.sharedagents.manage.description":
+    "Vytvára a spravuje zdieľaných agentov a ich správcov v pridelených jednotkách bez prístupu k prihlasovacím údajom.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "Zdieľaní agenti",
-  "organization.admin.privilege.identity.sso.manage.description": "Vytvára, upravuje a odstraňuje poskytovateľov identity SSO a aplikácie služieb IdP organizácie a obmieňa ich prihlasovacie údaje.",
+  "organization.admin.privilege.identity.sso.manage.description":
+    "Vytvára, upravuje a odstraňuje poskytovateľov identity SSO a aplikácie služieb IdP organizácie a obmieňa ich prihlasovacie údaje.",
   "organization.admin.privilege.identity.sso.manage.name": "Poskytovatelia SSO a aplikácie SAML/OIDC",
-  "organization.admin.privilege.identity.transport.read.description": "Kontroluje stav šifrovaných pripojení (HTTPS/TLS) a nastavenia dôveryhodných proxy serverov organizácie.",
+  "organization.admin.privilege.identity.transport.read.description":
+    "Kontroluje stav šifrovaných pripojení (HTTPS/TLS) a nastavenia dôveryhodných proxy serverov organizácie.",
   "organization.admin.privilege.identity.transport.read.name": "Stav zabezpečenia prenosu",
-  "organization.admin.privilege.knowledge.ontology.manage.description": "Zobrazuje graf ontológie organizácie, nastavuje mapovania ontológie znalostí, kontroluje a rieši konflikty znalostí, maže znalosti o osobe, zobrazuje ukážku extrakcie entít a testuje pripojenie OCR.",
+  "organization.admin.privilege.knowledge.ontology.manage.description":
+    "Zobrazuje graf ontológie organizácie, nastavuje mapovania ontológie znalostí, kontroluje a rieši konflikty znalostí, maže znalosti o osobe, zobrazuje ukážku extrakcie entít a testuje pripojenie OCR.",
   "organization.admin.privilege.knowledge.ontology.manage.name": "Ontológia znalostí, konflikty a OCR",
-  "organization.admin.privilege.localization.packs.manage.description": "Overuje, zverejňuje a vracia jazykové balíky na predchádzajúce verzie a spravuje prekladové slovníky organizácie.",
+  "organization.admin.privilege.localization.packs.manage.description":
+    "Overuje, zverejňuje a vracia jazykové balíky na predchádzajúce verzie a spravuje prekladové slovníky organizácie.",
   "organization.admin.privilege.localization.packs.manage.name": "Jazykové balíky a slovníky",
-  "organization.admin.privilege.mail.import.manage.description": "Vytvára, sleduje, opakuje, zastavuje a ruší úlohy importu pošty a externé zdroje synchronizácie organizácie.",
+  "organization.admin.privilege.mail.import.manage.description":
+    "Vytvára, sleduje, opakuje, zastavuje a ruší úlohy importu pošty a externé zdroje synchronizácie organizácie.",
   "organization.admin.privilege.mail.import.manage.name": "Migrácia a import pošty",
-  "organization.admin.privilege.mail.mailboxes.manage.description": "Vytvára schránky, spravuje aliasy, zdieľané schránky, väzby účtov a uchovávanie a odpája pripojené účty.",
+  "organization.admin.privilege.mail.mailboxes.manage.description":
+    "Vytvára schránky, spravuje aliasy, zdieľané schránky, väzby účtov a uchovávanie a odpája pripojené účty.",
   "organization.admin.privilege.mail.mailboxes.manage.name": "Schránky, aliasy a zdieľané schránky",
-  "organization.admin.privilege.mail.policy.manage.description": "Spravuje poštové brány, pravidlá organizácie, kontroly doručiteľnosti, pravidlá prístupu, zabezpečenia a externej pošty, vyhľadávanie doručení a nastavenia prichádzajúcej pošty.",
+  "organization.admin.privilege.mail.policy.manage.description":
+    "Spravuje poštové brány, pravidlá organizácie, kontroly doručiteľnosti, pravidlá prístupu, zabezpečenia a externej pošty, vyhľadávanie doručení a nastavenia prichádzajúcej pošty.",
   "organization.admin.privilege.mail.policy.manage.name": "Pravidlá, smerovanie a doručiteľnosť pošty",
-  "organization.admin.privilege.models.assets.manage.description": "Registruje natrénované špecializované modely a adaptéry organizácie, overuje licencie, povyšuje, exportuje a vyraďuje tieto prostriedky.",
+  "organization.admin.privilege.models.assets.manage.description":
+    "Registruje natrénované špecializované modely a adaptéry organizácie, overuje licencie, povyšuje, exportuje a vyraďuje tieto prostriedky.",
   "organization.admin.privilege.models.assets.manage.name": "Prostriedky natrénovaných špecializovaných modelov",
-  "organization.admin.privilege.models.budget.manage.description": "Konfiguruje roly modelov, predvolené priradenia, smerovanie podľa použitia, prehľady využitia modelov a pravidlá rozpočtu AI.",
+  "organization.admin.privilege.models.budget.manage.description":
+    "Konfiguruje roly modelov, predvolené priradenia, smerovanie podľa použitia, prehľady využitia modelov a pravidlá rozpočtu AI.",
   "organization.admin.privilege.models.budget.manage.name": "Pravidlá a rozpočty modelov AI",
-  "organization.admin.privilege.models.connections.manage.description": "Vytvára, aktualizuje, testuje a odstraňuje pripojenia k poskytovateľom modelov AI a položky modelov.",
+  "organization.admin.privilege.models.connections.manage.description":
+    "Vytvára, aktualizuje, testuje a odstraňuje pripojenia k poskytovateľom modelov AI a položky modelov.",
   "organization.admin.privilege.models.connections.manage.name": "Pripojenia k modelom AI",
-  "organization.admin.privilege.models.disclosure.manage.description": "Nastavuje pravidlá a štýly označovania obsahu generovaného AI podľa miestnych predpisov a kontroluje metadáta o pôvode a záznamy auditu označovania.",
+  "organization.admin.privilege.models.disclosure.manage.description":
+    "Nastavuje pravidlá a štýly označovania obsahu generovaného AI podľa miestnych predpisov a kontroluje metadáta o pôvode a záznamy auditu označovania.",
   "organization.admin.privilege.models.disclosure.manage.name": "Označenie a pôvod obsahu AI",
-  "organization.admin.privilege.models.features.manage.description": "Zapína, vypína a potvrdzuje funkcie AI organizácie.",
+  "organization.admin.privilege.models.features.manage.description":
+    "Zapína, vypína a potvrdzuje funkcie AI organizácie.",
   "organization.admin.privilege.models.features.manage.name": "Správa funkcií AI",
-  "organization.admin.privilege.models.learning.manage.description": "Nastavuje pravidlá zberu tréningových údajov, pripravuje a schvaľuje verzie množín údajov, exportuje tréningové balíky, spravuje žiadosti o spätnú väzbu k výstupom AI a kandidátov na hodnotenie, kontroluje súhrnné metriky spätnej väzby, hodnotí modely a riadi ich postupné nasadenie.",
-  "organization.admin.privilege.models.learning.manage.name": "Tréningové údaje, hodnotenia, spätná väzba k AI a nasadenia modelov",
-  "organization.admin.privilege.models.process.manage.description": "Vyhľadáva a registruje podnikové procesy, konfiguruje ich SLO, prezerá mapy procesov, importuje a exportuje údaje OCEL 2.0, XES a BPMN 2.0 a spravuje karty úloh AI a prepísania špecializovaných modelov.",
+  "organization.admin.privilege.models.learning.manage.description":
+    "Nastavuje pravidlá zberu tréningových údajov, pripravuje a schvaľuje verzie množín údajov, exportuje tréningové balíky, spravuje žiadosti o spätnú väzbu k výstupom AI a kandidátov na hodnotenie, kontroluje súhrnné metriky spätnej väzby, hodnotí modely a riadi ich postupné nasadenie.",
+  "organization.admin.privilege.models.learning.manage.name":
+    "Tréningové údaje, hodnotenia, spätná väzba k AI a nasadenia modelov",
+  "organization.admin.privilege.models.process.manage.description":
+    "Vyhľadáva a registruje podnikové procesy, konfiguruje ich SLO, prezerá mapy procesov, importuje a exportuje údaje OCEL 2.0, XES a BPMN 2.0 a spravuje karty úloh AI a prepísania špecializovaných modelov.",
   "organization.admin.privilege.models.process.manage.name": "Katalóg procesov, SLO a karty úloh AI",
-  "organization.admin.privilege.models.release.promote.description": "Navrhuje vydania konfigurácie AI, spúšťa opakovania v izolovanom prostredí, spravuje nasadenia pre oddelenia a A/B s ochrannými pravidlami, sprístupňuje vydania celej organizácii a vracia zmeny.",
+  "organization.admin.privilege.models.release.promote.description":
+    "Navrhuje vydania konfigurácie AI, spúšťa opakovania v izolovanom prostredí, spravuje nasadenia pre oddelenia a A/B s ochrannými pravidlami, sprístupňuje vydania celej organizácii a vracia zmeny.",
   "organization.admin.privilege.models.release.promote.name": "Vydania a nasadenia konfigurácií AI",
-  "organization.admin.privilege.models.trace.read.description": "Číta stopy volaní modelov s automatickým skrytím údajov podľa ontológie na diagnostiku procesov a hodnotenie špecializovaných úloh. Prístup sa audituje, dopyty podľa osoby sú zakázané.",
+  "organization.admin.privilege.models.trace.read.description":
+    "Číta stopy volaní modelov s automatickým skrytím údajov podľa ontológie na diagnostiku procesov a hodnotenie špecializovaných úloh. Prístup sa audituje, dopyty podľa osoby sú zakázané.",
   "organization.admin.privilege.models.trace.read.name": "Kontrola stôp volaní AI so skrytými údajmi",
-  "organization.admin.privilege.notifications.attention.admin.description": "Spravuje denné limity P0, frekvenciu eskalácie, súhrnné metriky pozornosti a upozornenia na úpravu limitov P0.",
+  "organization.admin.privilege.notifications.attention.admin.description":
+    "Spravuje denné limity P0, frekvenciu eskalácie, súhrnné metriky pozornosti a upozornenia na úpravu limitov P0.",
   "organization.admin.privilege.notifications.attention.admin.name": "Frekvencia a ladenie upozornení",
-  "organization.admin.privilege.notifications.gateway.read.description": "Kontroluje pripojenie k bráne mobilných push oznámení na úrovni nasadenia.",
+  "organization.admin.privilege.notifications.gateway.read.description":
+    "Kontroluje pripojenie k bráne mobilných push oznámení na úrovni nasadenia.",
   "organization.admin.privilege.notifications.gateway.read.name": "Diagnostika brány push oznámení",
-  "organization.admin.privilege.office.library.manage.description": "Udržiava typy šablón a šablóny v pridelených oddeleniach alebo v celej organizácii.",
+  "organization.admin.privilege.office.library.manage.description":
+    "Udržiava typy šablón a šablóny v pridelených oddeleniach alebo v celej organizácii.",
   "organization.admin.privilege.office.library.manage.name": "Knižnica šablón",
-  "organization.admin.privilege.office.templates.manage.description": "Publikuje, upravuje a odstraňuje šablóny Office organizácie a nastavuje predvolenú vizuálnu identitu Office.",
+  "organization.admin.privilege.office.templates.manage.description":
+    "Publikuje, upravuje a odstraňuje šablóny Office organizácie a nastavuje predvolenú vizuálnu identitu Office.",
   "organization.admin.privilege.office.templates.manage.name": "Šablóny a vizuálna identita Office",
-  "organization.admin.privilege.office.worktrees.manage.description": "Vyhľadáva zastarané pracovné stromy a kontroluje celkové využitie úložiska pracovnými stromami organizácie.",
+  "organization.admin.privilege.office.worktrees.manage.description":
+    "Vyhľadáva zastarané pracovné stromy a kontroluje celkové využitie úložiska pracovnými stromami organizácie.",
   "organization.admin.privilege.office.worktrees.manage.name": "Operácie s pracovnými stromami Office",
-  "organization.admin.privilege.organization.directory.manage.description": "Spravuje nastavenia organizácie, štartovacie balíky pracovného priestoru, limity miest, overené domény, vlastné atribúty a nastavenia adresára.",
+  "organization.admin.privilege.organization.directory.manage.description":
+    "Spravuje nastavenia organizácie, štartovacie balíky pracovného priestoru, limity miest, overené domény, vlastné atribúty a nastavenia adresára.",
   "organization.admin.privilege.organization.directory.manage.name": "Profil, domény a adresár organizácie",
-  "organization.admin.privilege.organization.groups.manage.description": "Vytvára, upravuje, odstraňuje, zobrazuje v náhľade a spravuje všetky štandardné a dynamické skupiny organizácie, ich členov a predvolené cieľové publiká zdieľania.",
+  "organization.admin.privilege.organization.groups.manage.description":
+    "Vytvára, upravuje, odstraňuje, zobrazuje v náhľade a spravuje všetky štandardné a dynamické skupiny organizácie, ich členov a predvolené cieľové publiká zdieľania.",
   "organization.admin.privilege.organization.groups.manage.name": "Skupiny a cieľové publiká organizácie",
-  "organization.admin.privilege.organization.privacy.manage.description": "Zobrazuje a nastavuje pravidlá ochrany súkromia celej organizácie, napríklad minimálnu veľkosť skupiny na paneloch a v prehľadoch personálu.",
+  "organization.admin.privilege.organization.privacy.manage.description":
+    "Zobrazuje a nastavuje pravidlá ochrany súkromia celej organizácie, napríklad minimálnu veľkosť skupiny na paneloch a v prehľadoch personálu.",
   "organization.admin.privilege.organization.privacy.manage.name": "Prahové hodnoty ochrany súkromia organizácie",
-  "organization.admin.privilege.organization.roles.manage.description": "Vytvára a spravuje funkčné roly, limity schvaľovania, držiteľov rolí podľa oddelení, importy CSV a pravidlá konfliktov pri oddelení povinností.",
-  "organization.admin.privilege.organization.roles.manage.name": "Funkčné roly organizácie a oddelenie povinností (SoD)",
-  "organization.admin.privilege.organization.trusteddomains.manage.description": "Zobrazuje, pridáva a odstraňuje dôveryhodné domény partnerov organizácie na externú spoluprácu.",
+  "organization.admin.privilege.organization.roles.manage.description":
+    "Vytvára a spravuje funkčné roly, limity schvaľovania, držiteľov rolí podľa oddelení, importy CSV a pravidlá konfliktov pri oddelení povinností.",
+  "organization.admin.privilege.organization.roles.manage.name":
+    "Funkčné roly organizácie a oddelenie povinností (SoD)",
+  "organization.admin.privilege.organization.trusteddomains.manage.description":
+    "Zobrazuje, pridáva a odstraňuje dôveryhodné domény partnerov organizácie na externú spoluprácu.",
   "organization.admin.privilege.organization.trusteddomains.manage.name": "Dôveryhodné domény partnerov",
-  "organization.admin.privilege.outbound.mail.manage.description": "Kontroluje nastavenia odosielateľa odchádzajúcich transakčných správ a posiela diagnostické testovacie správy.",
+  "organization.admin.privilege.outbound.mail.manage.description":
+    "Kontroluje nastavenia odosielateľa odchádzajúcich transakčných správ a posiela diagnostické testovacie správy.",
   "organization.admin.privilege.outbound.mail.manage.name": "Odosielateľ odchádzajúcej pošty",
-  "organization.admin.privilege.people.manage.description": "V organizácii alebo pridelených oddeleniach aktualizuje profily členov, spravuje roly, pozastavenia, odstránenia, odchody, opätovné prijatia a vymazávanie údajov, importuje členov z CSV a spravuje pozvánky.",
+  "organization.admin.privilege.people.manage.description":
+    "V organizácii alebo pridelených oddeleniach aktualizuje profily členov, spravuje roly, pozastavenia, odstránenia, odchody, opätovné prijatia a vymazávanie údajov, importuje členov z CSV a spravuje pozvánky.",
   "organization.admin.privilege.people.manage.name": "Správa osôb a členov",
-  "organization.admin.privilege.projects.policies.draft.description": "Pripravuje vlastné koncepty pre vybrané oddelenia bez oprávnenia ich publikovať alebo čítať súkromné koncepty iných osôb.",
+  "organization.admin.privilege.projects.policies.draft.description":
+    "Pripravuje vlastné koncepty pre vybrané oddelenia bez oprávnenia ich publikovať alebo čítať súkromné koncepty iných osôb.",
   "organization.admin.privilege.projects.policies.draft.name": "Koncepty pravidiel oddelení",
-  "organization.admin.privilege.region.operations.read.description": "Zobrazuje stav regionálnych operácií ukladania a prenosu na úrovni nasadenia.",
+  "organization.admin.privilege.region.operations.read.description":
+    "Zobrazuje stav regionálnych operácií ukladania a prenosu na úrovni nasadenia.",
   "organization.admin.privilege.region.operations.read.name": "Diagnostika nasadenia v regióne",
-  "organization.admin.privilege.region.residency.manage.description": "Nastavuje regióny údajov, výnimky z umiestnenia údajov podľa oddelení a migrácie organizácie medzi regiónmi.",
+  "organization.admin.privilege.region.residency.manage.description":
+    "Nastavuje regióny údajov, výnimky z umiestnenia údajov podľa oddelení a migrácie organizácie medzi regiónmi.",
   "organization.admin.privilege.region.residency.manage.name": "Regióny údajov a migrácie",
-  "organization.admin.privilege.reports.read.description": "Číta záznamy auditu a prehľady o prijatí a aktivite členov pridelených oddelení.",
+  "organization.admin.privilege.reports.read.description":
+    "Číta záznamy auditu a prehľady o prijatí a aktivite členov pridelených oddelení.",
   "organization.admin.privilege.reports.read.name": "Audit a prehľady oddelení",
-  "organization.admin.privilege.rtc.deployment.manage.description": "Kontroluje a konfiguruje prenos RTC cez sprostredkovateľa a servery TURN na úrovni nasadenia.",
+  "organization.admin.privilege.rtc.deployment.manage.description":
+    "Kontroluje a konfiguruje prenos RTC cez sprostredkovateľa a servery TURN na úrovni nasadenia.",
   "organization.admin.privilege.rtc.deployment.manage.name": "Nasadenie RTC a TURN",
-  "organization.admin.privilege.settings.department.description": "Číta, zobrazuje v náhľade a mení odomknuté nastavenia pridelených oddelení.",
+  "organization.admin.privilege.settings.department.description":
+    "Číta, zobrazuje v náhľade a mení odomknuté nastavenia pridelených oddelení.",
   "organization.admin.privilege.settings.department.name": "Odomknuté nastavenia oddelení",
-  "organization.admin.privilege.sites.home.manage.description": "Určuje domovskú stránku firmy a konfiguruje publikum, navigáciu, vydavateľov a nastavenia webových lokalít.",
+  "organization.admin.privilege.sites.home.manage.description":
+    "Určuje domovskú stránku firmy a konfiguruje publikum, navigáciu, vydavateľov a nastavenia webových lokalít.",
   "organization.admin.privilege.sites.home.manage.name": "Správa domovskej stránky firmy a webových lokalít",
-  "organization.admin.privilege.workspace.deployment.manage.description": "Spravuje uzly klastra, tokeny na pripojenie a registráciu verejného HTTPS pre nasadenie.",
+  "organization.admin.privilege.workspace.deployment.manage.description":
+    "Spravuje uzly klastra, tokeny na pripojenie a registráciu verejného HTTPS pre nasadenie.",
   "organization.admin.privilege.workspace.deployment.manage.name": "Nasadenie a klaster",
-  "organization.admin.privilege.workspace.services.manage.description": "Zapína a vypína voliteľné moduly pracovného priestoru pre organizáciu.",
+  "organization.admin.privilege.workspace.services.manage.description":
+    "Zapína a vypína voliteľné moduly pracovného priestoru pre organizáciu.",
   "organization.admin.privilege.workspace.services.manage.name": "Služby pracovného priestoru",
   "organization.admin.privilegeModule.admin": "Správcovská konzola",
   "organization.admin.privilegeModule.approvals": "Schválenia",
@@ -469,27 +597,37 @@ export default {
   "organization.admin.privilegeModule.region": "Regióny",
   "organization.admin.privilegeModule.sites": "Webové lokality",
   "organization.admin.privilegeModule.workspace": "Pracovný priestor",
-  "organization.admin.role.audit_reader.description": "Číta a exportuje denníky auditu, trendy, výkazy o využívaní aplikácií a aktivite a udalosti pracovného priestoru bez zmeny konfigurácie.",
+  "organization.admin.role.audit_reader.description":
+    "Číta a exportuje denníky auditu, trendy, výkazy o využívaní aplikácií a aktivite a udalosti pracovného priestoru bez zmeny konfigurácie.",
   "organization.admin.role.audit_reader.name": "Čitateľ denníkov auditu",
-  "organization.admin.role.department_admin.description": "Delegovaná správa oddelenia s deviatimi oprávneniami BP51 obmedziteľnými na oddelenie a právami rozhodovať v oddelení.",
+  "organization.admin.role.department_admin.description":
+    "Delegovaná správa oddelenia s deviatimi oprávneniami BP51 obmedziteľnými na oddelenie a právami rozhodovať v oddelení.",
   "organization.admin.role.department_admin.name": "Správca oddelenia",
-  "organization.admin.role.groups.description": "Vytvára, upravuje, odstraňuje a spravuje skupiny organizácie, členstvá a predvolené publiká na zdieľanie.",
+  "organization.admin.role.groups.description":
+    "Vytvára, upravuje, odstraňuje a spravuje skupiny organizácie, členstvá a predvolené publiká na zdieľanie.",
   "organization.admin.role.groups.name": "Správa skupín",
-  "organization.admin.role.help_desk.description": "Pomáha členom spravovať aktívne relácie, obnoviť prístup a upravovať profily.",
+  "organization.admin.role.help_desk.description":
+    "Pomáha členom spravovať aktívne relácie, obnoviť prístup a upravovať profily.",
   "organization.admin.role.help_desk.name": "Technická podpora",
-  "organization.admin.role.security.description": "Spravuje stav zabezpečenia, upozornenia, SSO, SCIM, dôveryhodné domény, uchovávanie údajov, právne príkazy na ich uchovanie, aplikácie, účty služieb, exporty údajov, roly správcu a denníky auditu.",
+  "organization.admin.role.security.description":
+    "Spravuje stav zabezpečenia, upozornenia, SSO, SCIM, dôveryhodné domény, uchovávanie údajov, právne príkazy na ich uchovanie, aplikácie, účty služieb, exporty údajov, roly správcu a denníky auditu.",
   "organization.admin.role.security.name": "Správa zabezpečenia",
-  "organization.admin.role.services.description": "Konfiguruje aplikácie a služby pracovného priestoru vrátane aplikácií Disk, Office, Čet, Pošta, Kalendár, Kontakty a Webové lokality, automatizácie, služby Copilot, modelov, databázy znalostí, lokalizácie a regiónov.",
+  "organization.admin.role.services.description":
+    "Konfiguruje aplikácie a služby pracovného priestoru vrátane aplikácií Disk, Office, Čet, Pošta, Kalendár, Kontakty a Webové lokality, automatizácie, služby Copilot, modelov, databázy znalostí, lokalizácie a regiónov.",
   "organization.admin.role.services.name": "Správa služieb",
-  "organization.admin.role.super_admin.description": "Má všetky oprávnenia na správu modulov, nastavení, rolí a údajov organizácie.",
+  "organization.admin.role.super_admin.description":
+    "Má všetky oprávnenia na správu modulov, nastavení, rolí a údajov organizácie.",
   "organization.admin.role.super_admin.name": "Hlavný správca",
-  "organization.admin.role.user_management.description": "Spravuje členov, pozvánky, profily, oddelenia, roly organizácie a nastavenia adresára.",
+  "organization.admin.role.user_management.description":
+    "Spravuje členov, pozvánky, profily, oddelenia, roly organizácie a nastavenia adresára.",
   "organization.admin.role.user_management.name": "Správa používateľov",
   "organization.adminroles.allPrivileges": "Všetky oprávnenia",
   "organization.adminroles.assignments.assign": "Priradiť rolu správcu",
-  "organization.adminroles.assignments.lead": "Priraďte ľuďom alebo skupinám preddefinované či vlastné roly správcu pre celú organizáciu alebo konkrétne oddelenia.",
+  "organization.adminroles.assignments.lead":
+    "Priraďte ľuďom alebo skupinám preddefinované či vlastné roly správcu pre celú organizáciu alebo konkrétne oddelenia.",
   "organization.adminroles.assignments.none": "Zatiaľ neboli priradené roly správcu s určeným rozsahom.",
-  "organization.adminroles.assignments.revokeLead": "Odstráni sa len toto priradenie. Ostatné oprávnenia zostanú v platnosti. Zmena sa zapíše do denníka auditu.",
+  "organization.adminroles.assignments.revokeLead":
+    "Odstráni sa len toto priradenie. Ostatné oprávnenia zostanú v platnosti. Zmena sa zapíše do denníka auditu.",
   "organization.adminroles.assignments.revokeTitle": "Odvolať priradenie roly pre {name}?",
   "organization.adminroles.assignments.title": "Priradenia rolí správcu",
   "organization.adminroles.create": "Vytvoriť vlastnú rolu",
@@ -503,9 +641,11 @@ export default {
   "organization.adminroles.entireOrg": "Celá organizácia",
   "organization.adminroles.filterPrivileges": "Filtrovať oprávnenia",
   "organization.adminroles.filterPrivilegesPlaceholder": "Hľadať podľa modulu, názvu alebo ID",
-  "organization.adminroles.lead": "Preddefinované roly len na čítanie a vlastné roly zostavené z oprávnení deklarovaných modulmi.",
+  "organization.adminroles.lead":
+    "Preddefinované roly len na čítanie a vlastné roly zostavené z oprávnení deklarovaných modulmi.",
   "organization.adminroles.morePrivileges": "Ďalších {count, number}",
-  "organization.adminroles.orgOnlyHint": "Táto rola zahŕňa oprávnenia pre celú organizáciu a možno ju priradiť iba v tomto rozsahu.",
+  "organization.adminroles.orgOnlyHint":
+    "Táto rola zahŕňa oprávnenia pre celú organizáciu a možno ju priradiť iba v tomto rozsahu.",
   "organization.adminroles.prebuiltBadge": "Preddefinovaná",
   "organization.adminroles.readOnly": "Iba na čítanie",
   "organization.adminroles.scope": "Rozsah",
@@ -519,7 +659,8 @@ export default {
   "organization.adminscopes.chooseDepartment": "Vybrať oddelenie",
   "organization.adminscopes.department": "Rozsah oddelenia",
   "organization.adminscopes.departments": "Rozsahy oddelení",
-  "organization.adminscopes.lead": "Delegujte správu IT pre oddelenie a jeho pododdelenia. Správcovia oddelení nemôžu spravovať správcov organizácie ani celoorganizačné uzamknutia.",
+  "organization.adminscopes.lead":
+    "Delegujte správu IT pre oddelenie a jeho pododdelenia. Správcovia oddelení nemôžu spravovať správcov organizácie ani celoorganizačné uzamknutia.",
   "organization.adminscopes.none": "Zatiaľ neboli priradení poverení správcovia oddelení.",
   "organization.adminscopes.only": "len toto oddelenie",
   "organization.adminscopes.principal": "Správca",
@@ -531,17 +672,20 @@ export default {
   "organization.adminscopes.priv.departments.membership": "Spravovať členstvo",
   "organization.adminscopes.priv.departments.nodeGrants": "Ďalej udeľovať prístup k uzlom organizácie",
   "organization.adminscopes.priv.groups.department": "Skupiny a priestory oddelenia",
-  "organization.adminscopes.priv.identity.sharedagents.manage": "Spravovať zdieľaných agentov (bez prihlasovacích údajov)",
+  "organization.adminscopes.priv.identity.sharedagents.manage":
+    "Spravovať zdieľaných agentov (bez prihlasovacích údajov)",
   "organization.adminscopes.priv.people.manage": "Spravovať ľudí",
   "organization.adminscopes.priv.projects.policies.draft": "Pripravovať návrhy pravidiel oddelenia (bez zverejnenia)",
   "organization.adminscopes.priv.reports.read": "Audit a prehľady v rozsahu",
   "organization.adminscopes.priv.settings.department": "Pravidlá oddelenia",
   "organization.adminscopes.privileges": "Delegované oprávnenia",
   "organization.adminscopes.revoke": "Odvolať",
-  "organization.adminscopes.revokeLead": "Vybraté priradenie sa ihneď odstráni. Ostatné priame aj zdedené oprávnenia zostanú v platnosti.",
+  "organization.adminscopes.revokeLead":
+    "Vybraté priradenie sa ihneď odstráni. Ostatné priame aj zdedené oprávnenia zostanú v platnosti.",
   "organization.adminscopes.revokeTitle": "Odvolať delegovaný rozsah pre {name}?",
   "organization.adminscopes.title": "Poverení správcovia oddelení",
-  "organization.app.groups.description": "Prezerajte si skupiny, diskusie a zdieľané schránky organizácie a spravujte svoje skupiny.",
+  "organization.app.groups.description":
+    "Prezerajte si skupiny, diskusie a zdieľané schránky organizácie a spravujte svoje skupiny.",
   "organization.app.groups.name": "Skupiny",
   "organization.audiences.andBelow": "a podriadené oddelenia",
   "organization.audiences.create": "Vytvoriť cieľové publikum",
@@ -551,7 +695,8 @@ export default {
   "organization.audiences.deleteTitle": "Odstrániť cieľové publikum „{name}“?",
   "organization.audiences.edit": "Upraviť cieľové publikum",
   "organization.audiences.entireOrg": "Celá organizácia",
-  "organization.audiences.lead": "Pomenované publiká tvorené skupinami alebo oddeleniami, dostupné v dialógoch zdieľania na Disku a v Kalendári.",
+  "organization.audiences.lead":
+    "Pomenované publiká tvorené skupinami alebo oddeleniami, dostupné v dialógoch zdieľania na Disku a v Kalendári.",
   "organization.audiences.members": "Zahrnuté skupiny a oddelenia",
   "organization.audiences.none": "Zatiaľ nie sú vytvorené žiadne cieľové publiká.",
   "organization.audiences.recommendPreset": "Zobraziť ako odporúčanú predvoľbu v dialógoch zdieľania",
@@ -576,33 +721,40 @@ export default {
   "organization.csv.activation.downloadCsv": "Stiahnuť CSV s jednorazovými údajmi na distribúciu",
   "organization.csv.activation.generateButton": "Vygenerovať jednorazové aktivačné odkazy a kódy",
   "organization.csv.activation.generating": "Generuje sa…",
-  "organization.csv.activation.lead": "Vydajte jednorazové aktivačné odkazy a 8-znakové kódy pre {count, plural, one {# nového člena} other {# nových členov}}.",
-  "organization.csv.activation.manageInUsersHint": "Na stránke Používatelia môžete neskôr znova vydať alebo zrušiť aktivačné kódy.",
+  "organization.csv.activation.lead":
+    "Vydajte jednorazové aktivačné odkazy a 8-znakové kódy pre {count, plural, one {# nového člena} other {# nových členov}}.",
+  "organization.csv.activation.manageInUsersHint":
+    "Na stránke Používatelia môžete neskôr znova vydať alebo zrušiť aktivačné kódy.",
   "organization.csv.activation.openUsers": "Organizácia a členovia › Používatelia",
   "organization.csv.activation.requireEmployeeId": "Vyžadovať overenie osobného čísla pri aktivácii",
-  "organization.csv.activation.securityWarning": "Údaje sa zobrazia iba raz. Aktivačné kódy a odkazy sa na serveri nikdy neukladajú ako otvorený text. Pred odchodom zo stránky stiahnite CSV na distribúciu alebo údaje skopírujte na bezpečné miesto.",
+  "organization.csv.activation.securityWarning":
+    "Údaje sa zobrazia iba raz. Aktivačné kódy a odkazy sa na serveri nikdy neukladajú ako otvorený text. Pred odchodom zo stránky stiahnite CSV na distribúciu alebo údaje skopírujte na bezpečné miesto.",
   "organization.csv.activation.sendEmail": "Automaticky odosielať aktivačné e-maily (ak je nastavená pošta)",
   "organization.csv.activation.title": "Aktivovať novo importovaných členov",
   "organization.csv.adminOnly": "Hromadný import CSV môžu spustiť len správcovia organizácie.",
   "organization.csv.appliedHeading": "Import použitý",
-  "organization.csv.appliedSummary": "Spracované riadky: {total, number}. Vytvorené: {created, number}. Aktualizované: {updated, number}. Pozastavené: {suspended, number}. Znova aktivované: {reactivated, number}. Chyby: {errors, number}.",
+  "organization.csv.appliedSummary":
+    "Spracované riadky: {total, number}. Vytvorené: {created, number}. Aktualizované: {updated, number}. Pozastavené: {suspended, number}. Znova aktivované: {reactivated, number}. Chyby: {errors, number}.",
   "organization.csv.applyButton": "Použiť {count, plural, one {# zmenu} few {# zmeny} other {# zmien}}",
   "organization.csv.backToUsers": "Späť na používateľov",
   "organization.csv.colAction": "Akcia",
   "organization.csv.colDetails": "Zmeny / chyba",
   "organization.csv.colRow": "Riadok",
-  "organization.csv.columnsHint": "Podporované stĺpce: email (povinný), name, role, status, title, department (napr. /Engineering/Platform), groups (oddelené bodkočiarkou), employee_id, cost_center, manager_email.",
+  "organization.csv.columnsHint":
+    "Podporované stĺpce: email (povinný), name, role, status, title, department (napr. /Engineering/Platform), groups (oddelené bodkočiarkou), employee_id, cost_center, manager_email.",
   "organization.csv.createDepartments": "Automaticky vytvoriť chýbajúce oddelenia",
   "organization.csv.createGroups": "Automaticky vytvoriť chýbajúce skupiny",
   "organization.csv.downloadTemplate": "Stiahnuť šablónu CSV",
-  "organization.csv.lead": "Nahrajte alebo prilepte súbor CSV na pridanie alebo aktualizáciu členov, pozícií, oddelení, skupín, rolí a stavov. Pred použitím si zmeny overte skúšobným importom.",
+  "organization.csv.lead":
+    "Nahrajte alebo prilepte súbor CSV na pridanie alebo aktualizáciu členov, pozícií, oddelení, skupín, rolí a stavov. Pred použitím si zmeny overte skúšobným importom.",
   "organization.csv.loadSample": "Načítať vzorový súbor CSV",
   "organization.csv.newDepartments": "Nové oddelenia: {list}.",
   "organization.csv.newGroups": "Nové skupiny: {list}.",
   "organization.csv.pasteLabel": "Obsah CSV",
   "organization.csv.previewButton": "Ukážka importu (skúšobné spustenie)",
   "organization.csv.previewHeading": "Ukážka skúšobného spustenia",
-  "organization.csv.previewSummary": "Riadky v ukážke: {total, number}. Vytvoriť: {created, number}. Aktualizovať: {updated, number}. Pozastaviť: {suspended, number}. Znova aktivovať: {reactivated, number}. Chyby: {errors, number}. Zatiaľ sa neuložili žiadne zmeny.",
+  "organization.csv.previewSummary":
+    "Riadky v ukážke: {total, number}. Vytvoriť: {created, number}. Aktualizovať: {updated, number}. Pozastaviť: {suspended, number}. Znova aktivovať: {reactivated, number}. Chyby: {errors, number}. Zatiaľ sa neuložili žiadne zmeny.",
   "organization.csv.readError": "Vybraný súbor CSV sa nepodarilo prečítať.",
   "organization.csv.statCreated": "Vytvorené: {count, number}",
   "organization.csv.statErrors": "Chyby: {count, number}",
@@ -614,41 +766,49 @@ export default {
   "organization.csv.uploadFile": "Vybrať súbor CSV",
   "organization.demo.audit": "Označiť na audit",
   "organization.demo.booth": "Stánok na konferencii",
-  "organization.demo.boothReason": "Faktúra je priložená. Suma stále presahuje hranicu 2 000 USD, preto je potrebné schválenie finančným oddelením.",
+  "organization.demo.boothReason":
+    "Faktúra je priložená. Suma stále presahuje hranicu 2 000 USD, preto je potrebné schválenie finančným oddelením.",
   "organization.demo.both": "Zaúčtovať obe cestovné",
   "organization.demo.choose": "Vyberte svoju odpoveď",
   "organization.demo.contract": "Podniková zmluva",
-  "organization.demo.contractReason": "Na spoločnú kontrolu stačí hodnota zmluvy alebo doložka o neobmedzenej zodpovednosti. Táto zmluva spĺňa obe podmienky.",
+  "organization.demo.contractReason":
+    "Na spoločnú kontrolu stačí hodnota zmluvy alebo doložka o neobmedzenej zodpovednosti. Táto zmluva spĺňa obe podmienky.",
   "organization.demo.current": "Aktuálne",
   "organization.demo.decisionHint": "Podklady, zodpovedná osoba a ďalšia kontrola",
   "organization.demo.dinner": "Večera s klientom",
-  "organization.demo.dinnerReason": "Položkový doklad spĺňa pravidlá pre stravovanie. Túto sumu môže priamo posúdiť nadriadený.",
+  "organization.demo.dinnerReason":
+    "Položkový doklad spĺňa pravidlá pre stravovanie. Túto sumu môže priamo posúdiť nadriadený.",
   "organization.demo.directChat": "Súkromný čet {number, number}",
   "organization.demo.doc": "Prečítať záznam",
   "organization.demo.docHint": "Podklady, zodpovedné osoby a odpoveď zákazníka",
-  "organization.demo.evidence": "Predaj počíta s októbrom. V podpísanom dodatku sa uvádza november. Aký bude rozdiel za štvrtý štvrťrok pri cene 55 USD za miesto mesačne?",
+  "organization.demo.evidence":
+    "Predaj počíta s októbrom. V podpísanom dodatku sa uvádza november. Aký bude rozdiel za štvrtý štvrťrok pri cene 55 USD za miesto mesačne?",
   "organization.demo.finance": "Schválenie finančným oddelením",
   "organization.demo.heading": "Northstar Meridian · Doručené rozhodnutia",
   "organization.demo.hide": "Skryť prípady",
   "organization.demo.hotel": "Preplatenie ubytovania",
-  "organization.demo.hotelReason": "Žiadosť prekračuje limit za dve noci o 420 USD. Pred úhradou ju porovnajte s EXP-0988 a overte, či nejde o duplicitu.",
+  "organization.demo.hotelReason":
+    "Žiadosť prekračuje limit za dve noci o 420 USD. Pred úhradou ju porovnajte s EXP-0988 a overte, či nejde o duplicitu.",
   "organization.demo.impact": "Rozdiel za jeden fakturačný mesiac",
   "organization.demo.inbox": "Vybrať prípad",
   "organization.demo.invoice": "Fakturovať október",
   "organization.demo.joint": "Spoločná právna a finančná kontrola",
-  "organization.demo.lead": "Fiktívni kolegovia: {people, number}. Rozhodnutia: {cases, number}. Vyskúšajte prípad bez vytvárania účtov, zmeny údajov či pripojenia modelu.",
+  "organization.demo.lead":
+    "Fiktívni kolegovia: {people, number}. Rozhodnutia: {cases, number}. Vyskúšajte prípad bez vytvárania účtov, zmeny údajov či pripojenia modelu.",
   "organization.demo.manage": "Spravovať štartovacie balíky",
   "organization.demo.manager": "Schválenie nadriadeným",
   "organization.demo.match": "Zodpovedá posúdeniu prípadu",
   "organization.demo.modelHint": "Zmeňte F3 a porovnajte súčty v E8 a G8",
   "organization.demo.nda": "Vzájomná dohoda o mlčanlivosti",
-  "organization.demo.ndaReason": "Kupujúci prijal štandardné znenie. Oddelenie podpory predaja môže dohodu spracovať bez spoločnej kontroly.",
+  "organization.demo.ndaReason":
+    "Kupujúci prijal štandardné znenie. Oddelenie podpory predaja môže dohodu spracovať bez spoločnej kontroly.",
   "organization.demo.next": "Ďalší prípad",
   "organization.demo.november": "1. nov. · Podpísaný dodatok",
   "organization.demo.october": "1. okt. · Návrh predaja",
   "organization.demo.open": "Otvoriť prípad",
   "organization.demo.outage": "Výpadok prihlasovania",
-  "organization.demo.outageReason": "Nikto z tímu zákazníka sa nemôže prihlásiť. Ihneď privolajte službukonajúceho technika a uveďte čas začiatku výpadku a počet dotknutých používateľov.",
+  "organization.demo.outageReason":
+    "Nikto z tímu zákazníka sa nemôže prihlásiť. Ihneď privolajte službukonajúceho technika a uveďte čas začiatku výpadku a počet dotknutých používateľov.",
   "organization.demo.page": "Privolať službukonajúceho technika · P0",
   "organization.demo.preview": "Ukážka balíka Northstar",
   "organization.demo.previewMaterials": "Ukážka súborov prípadu",
@@ -661,8 +821,10 @@ export default {
   "organization.demo.recommendation": "Zobraziť odporúčanie tímu",
   "organization.demo.reconcile": "Pozastaviť na kontrolu",
   "organization.demo.renewal": "Predĺženie zmluvy s Globex",
-  "organization.demo.renewalPrompt": "Predaj chce spoločnosti Globex fakturovať október po 55 USD za miesto. Môžeme faktúru poslať dnes?",
-  "organization.demo.renewalReason": "Mesiac za 250 miest stojí {amount}. Návrh predaja sa začína v októbri, no podpísaný dodatok uvádza november. Pred fakturáciou požiadajte právne a finančné oddelenie o potvrdenie dátumu začatia účtovania.",
+  "organization.demo.renewalPrompt":
+    "Predaj chce spoločnosti Globex fakturovať október po 55 USD za miesto. Môžeme faktúru poslať dnes?",
+  "organization.demo.renewalReason":
+    "Mesiac za 250 miest stojí {amount}. Návrh predaja sa začína v októbri, no podpísaný dodatok uvádza november. Pred fakturáciou požiadajte právne a finančné oddelenie o potvrdenie dátumu začatia účtovania.",
   "organization.demo.restart": "Začať odznova",
   "organization.demo.reviewed": "Skontrolované",
   "organization.demo.sales": "Kontrola oddelením podpory predaja",
@@ -673,42 +835,50 @@ export default {
   "organization.demo.slideHint": "6 snímok s poznámkami pre prednášajúceho",
   "organization.demo.start": "Vyskúšať prípad",
   "organization.demo.suggest": "Odporúčaná akcia · {action}",
-  "organization.demo.teamCleanup": "Odstránia sa aj ukážkoví členovia a ich upozornenia z četu. Vaše súkromné správy sa skryjú, opustíte čety a projekt sa archivuje. Stretnutia a pracovný postup sa odstránia aj so zmenami. História četov môže zostať zachovaná.",
+  "organization.demo.teamCleanup":
+    "Odstránia sa aj ukážkoví členovia a ich upozornenia z četu. Vaše súkromné správy sa skryjú, opustíte čety a projekt sa archivuje. Stretnutia a pracovný postup sa odstránia aj so zmenami. História četov môže zostať zachovaná.",
   "organization.demo.teamDirect": "Poslať správu: {name}",
   "organization.demo.teamFlow": "Koncept pracovného postupu",
   "organization.demo.teamGroup": "Skupinový čet",
   "organization.demo.teamHeading": "Pridať sa k tímu Northstar",
-  "organization.demo.teamIntro": "Zapojte sa do diskusie tímu Northstar o predĺžení zmluvy alebo si vyberte iné odvetvie. Vyskúšajte prípad a preskúmajte rozhodnutia bez ukladania údajov.",
+  "organization.demo.teamIntro":
+    "Zapojte sa do diskusie tímu Northstar o predĺžení zmluvy alebo si vyberte iné odvetvie. Vyskúšajte prípad a preskúmajte rozhodnutia bez ukladania údajov.",
   "organization.demo.teamLead": "Zamestnanci ({count}) sa pripoja ako členovia.",
   "organization.demo.teamMeetings": "Stretnutia",
   "organization.demo.teamMembers": "Ľudia",
   "organization.demo.teamProject": "Projekt",
-  "organization.demo.teamRequirement": "Na vyskúšanie tímu použite organizáciu, ktorej ste jediným členom, so vstavanými aplikáciami Čet, Disk a Office a bez synchronizácie adresára.",
+  "organization.demo.teamRequirement":
+    "Na vyskúšanie tímu použite organizáciu, ktorej ste jediným členom, so vstavanými aplikáciami Čet, Disk a Office a bez synchronizácie adresára.",
   "organization.demo.teamSpace": "Tímová diskusia",
   "organization.demo.teamStart": "Otvoriť ukážkový pracovný priestor",
   "organization.demo.train": "Zaúčtovať len vlak",
   "organization.demo.transit": "Doprava v Tokiu",
-  "organization.demo.transitReason": "Vlak a autobus sú samostatné cestovné výdavky. Ponechajte obe položky v celkovej sume 60,50 USD. Vyžiadajte si chýbajúci dátum.",
+  "organization.demo.transitReason":
+    "Vlak a autobus sú samostatné cestovné výdavky. Ponechajte obe položky v celkovej sume 60,50 USD. Vyžiadajte si chýbajúci dátum.",
   "organization.demo.try": "Vyskúšajte tu oba scenáre. Vaše súbory zostanú nezmenené.",
   "organization.departments.addSub": "Pridať pododdelenie",
   "organization.departments.addSubTitle": "Pridať pododdelenie do „{name}“",
   "organization.departments.adminInheritedFrom": "Zdedené z {path}",
   "organization.departments.adminsHeading": "Správcovia oddelenia",
-  "organization.departments.appointHeads": "Pri tejto synchronizácii určiť za správcov súčasných vedúcich oddelenia, ktorí už sú v priestore",
+  "organization.departments.appointHeads":
+    "Pri tejto synchronizácii určiť za správcov súčasných vedúcich oddelenia, ktorí už sú v priestore",
   "organization.departments.archive": "Archivovať",
   "organization.departments.archived": "Archivované",
-  "organization.departments.archiveLead": "História archivovaných oddelení sa uchováva pre prehľady a denníky auditu. Pred archiváciou presuňte všetkých členov a aktívne pododdelenia inam.",
+  "organization.departments.archiveLead":
+    "História archivovaných oddelení sa uchováva pre prehľady a denníky auditu. Pred archiváciou presuňte všetkých členov a aktívne pododdelenia inam.",
   "organization.departments.archiveTitle": "Archivovať „{name}“?",
   "organization.departments.assignMember": "Priradiť člena",
   "organization.departments.autoGroups": "Automatické skupiny oddelení",
-  "organization.departments.autoGroupsLead": "Skupiny spravované systémom len na čítanie, synchronizované s členmi oddelenia na zdieľanie v Disku, Kalendári a Pošte.",
+  "organization.departments.autoGroupsLead":
+    "Skupiny spravované systémom len na čítanie, synchronizované s členmi oddelenia na zdieľanie v Disku, Kalendári a Pošte.",
   "organization.departments.autoSyncedBadge": "Automatická synchronizácia · Len na čítanie",
   "organization.departments.changeOwner": "Pôvodný vlastník stratí práva na správu, ak ho nevyberiete aj ako správcu.",
   "organization.departments.chatSpace": "Četový priestor oddelenia",
   "organization.departments.chatSpaceActive": "Prepojený četový priestor je aktívny",
   "organization.departments.chatSpaceDisable": "Odpojiť četový priestor",
   "organization.departments.chatSpaceEnable": "Zapnúť četový priestor",
-  "organization.departments.chatSpaceLead": "Môžete prepojiť četový priestor, ktorého členovia sa budú automaticky aktualizovať podľa členov oddelenia.",
+  "organization.departments.chatSpaceLead":
+    "Môžete prepojiť četový priestor, ktorého členovia sa budú automaticky aktualizovať podľa členov oddelenia.",
   "organization.departments.chatSpaceOff": "Četový priestor oddelenia nie je zapnutý.",
   "organization.departments.chatSpaceSync": "Synchronizovať členov",
   "organization.departments.code": "Kód oddelenia (nepovinné)",
@@ -718,8 +888,10 @@ export default {
   "organization.departments.create": "Pridať oddelenie",
   "organization.departments.destinationParent": "Cieľové nadradené oddelenie",
   "organization.departments.details": "Podrobnosti oddelenia",
-  "organization.departments.directCount": "{count, plural, one {# priamy člen} few {# priami členovia} other {# priamych členov}}",
-  "organization.departments.disconnectHelp": "Zastaviť synchronizáciu členov „{name}“? Existujúci četový priestor zostane zachovaný.",
+  "organization.departments.directCount":
+    "{count, plural, one {# priamy člen} few {# priami členovia} other {# priamych členov}}",
+  "organization.departments.disconnectHelp":
+    "Zastaviť synchronizáciu členov „{name}“? Existujúci četový priestor zostane zachovaný.",
   "organization.departments.dropTopLevel": "Pustením sem presuniete na najvyššiu úroveň",
   "organization.departments.edit": "Upraviť",
   "organization.departments.editMemberDepartments": "Oddelenia",
@@ -730,13 +902,15 @@ export default {
   "organization.departments.groupDirect": "Len priami členovia",
   "organization.departments.groupSubtree": "Toto oddelenie a jeho pododdelenia",
   "organization.departments.heads": "Vedúci oddelení",
-  "organization.departments.headsLead": "Rola vedúceho oddelenia slúži na organizačné schémy, schvaľovanie a upozornenia. Neudeľuje oprávnenia správcu.",
+  "organization.departments.headsLead":
+    "Rola vedúceho oddelenia slúži na organizačné schémy, schvaľovanie a upozornenia. Neudeľuje oprávnenia správcu.",
   "organization.departments.headsTitle": "Vedúci oddelenia „{name}“",
   "organization.departments.importAction.create": "Vytvoriť",
   "organization.departments.importAction.move": "Presunúť",
   "organization.departments.importAction.unchanged": "Bez zmeny",
   "organization.departments.importAction.update": "Aktualizovať",
-  "organization.departments.importApplied": "Import dokončený. Vytvorené oddelenia: {created, number}, aktualizované: {updated, number}, presunuté: {moved, number}. Aktualizovaní členovia: {members, number}.",
+  "organization.departments.importApplied":
+    "Import dokončený. Vytvorené oddelenia: {created, number}, aktualizované: {updated, number}, presunuté: {moved, number}. Aktualizovaní členovia: {members, number}.",
   "organization.departments.importApply": "Použiť import",
   "organization.departments.importChanges": "Plánované zmeny",
   "organization.departments.importCsv": "Importovať CSV",
@@ -744,38 +918,47 @@ export default {
   "organization.departments.importErrors": "Chyby overenia",
   "organization.departments.importFile": "Načítať súbor CSV",
   "organization.departments.importInput": "Obsah CSV",
-  "organization.departments.importLead": "Použite cesty vo formáte Google, napríklad /Sales/East. Pred použitím si zmeny overte skúšobným importom.",
-  "organization.departments.importPlaceholder": "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Manažérka pre klientov,bob@example.com,E-101,CC-20",
-  "organization.departments.importSummary": "Skúšobný import. Oddelenia na vytvorenie: {created, number}, na aktualizáciu: {updated, number}, na presun: {moved, number}, bez zmien: {unchanged, number}. Členovia na aktualizáciu: {members, number}. Chyby: {errors, number}. Upozornenia: {warnings, number}.",
+  "organization.departments.importLead":
+    "Použite cesty vo formáte Google, napríklad /Sales/East. Pred použitím si zmeny overte skúšobným importom.",
+  "organization.departments.importPlaceholder":
+    "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Manažérka pre klientov,bob@example.com,E-101,CC-20",
+  "organization.departments.importSummary":
+    "Skúšobný import. Oddelenia na vytvorenie: {created, number}, na aktualizáciu: {updated, number}, na presun: {moved, number}, bez zmien: {unchanged, number}. Členovia na aktualizáciu: {members, number}. Chyby: {errors, number}. Upozornenia: {warnings, number}.",
   "organization.departments.importTitle": "Importovať oddelenia a členov (CSV)",
   "organization.departments.importWarnings": "Upozornenia",
   "organization.departments.includeDescendants": "Zahrnúť pododdelenia",
   "organization.departments.keepOwner": "Ponechať aktuálneho vlastníka",
-  "organization.departments.lead": "Usporiadajte členov do stromu oddelení. Pravidlá a delegovaná správa sa riadia hlavným oddelením. Vedľajšie oddelenia sa uplatňujú v adresári a skupinách oddelení.",
+  "organization.departments.lead":
+    "Usporiadajte členov do stromu oddelení. Pravidlá a delegovaná správa sa riadia hlavným oddelením. Vedľajšie oddelenia sa uplatňujú v adresári a skupinách oddelení.",
   "organization.departments.manageHeads": "Spravovať vedúcich",
   "organization.departments.manager": "Nadriadený",
   "organization.departments.member": "Člen",
-  "organization.departments.memberDepartmentsLead": "Každý člen má jedno hlavné oddelenie a môže mať aj ďalšie vedľajšie oddelenia.",
+  "organization.departments.memberDepartmentsLead":
+    "Každý člen má jedno hlavné oddelenie a môže mať aj ďalšie vedľajšie oddelenia.",
   "organization.departments.memberDepartmentsTitle": "Oddelenia používateľa {name}",
   "organization.departments.members": "Členovia",
   "organization.departments.membership": "Oddelenie",
   "organization.departments.memberTitle": "Pracovná pozícia",
   "organization.departments.move": "Presunúť",
-  "organization.departments.moveLead": "Vyberte nové nadradené oddelenie. Presunú sa aj všetky pododdelenia a aktualizujú sa nadradené cesty.",
+  "organization.departments.moveLead":
+    "Vyberte nové nadradené oddelenie. Presunú sa aj všetky pododdelenia a aktualizujú sa nadradené cesty.",
   "organization.departments.moveTitle": "Presunúť „{name}“",
   "organization.departments.noHeads": "Nie sú priradení vedúci oddelenia.",
   "organization.departments.noManager": "Bez nadriadeného",
   "organization.departments.noMatches": "Hľadaniu nezodpovedá žiadne oddelenie.",
   "organization.departments.noMembers": "V tomto zobrazení nie sú žiadni členovia.",
-  "organization.departments.none": "Zatiaľ žiadne oddelenia. Kým nepridáte oddelenie, všetci sú na najvyššej úrovni organizácie.",
-  "organization.departments.noSpaceMembers": "Pridajte členov do oddelenia, aby ste mohli priradiť vlastníka priestoru.",
+  "organization.departments.none":
+    "Zatiaľ žiadne oddelenia. Kým nepridáte oddelenie, všetci sú na najvyššej úrovni organizácie.",
+  "organization.departments.noSpaceMembers":
+    "Pridajte členov do oddelenia, aby ste mohli priradiť vlastníka priestoru.",
   "organization.departments.onlyNoManager": "Len bez nadriadeného ({count, number})",
   "organization.departments.openOrgChart": "Organizačná schéma",
   "organization.departments.parent": "Nadradené oddelenie",
   "organization.departments.policies": "Pravidlá",
   "organization.departments.primary": "Hlavné",
   "organization.departments.primaryDepartment": "Hlavné oddelenie",
-  "organization.departments.primaryRequiredForSecondary": "Ak chcete pridať vedľajšie oddelenia, najprv vyberte hlavné oddelenie.",
+  "organization.departments.primaryRequiredForSecondary":
+    "Ak chcete pridať vedľajšie oddelenia, najprv vyberte hlavné oddelenie.",
   "organization.departments.profileTitle": "Profil používateľa {name}",
   "organization.departments.search": "Hľadať oddelenia",
   "organization.departments.searchPlaceholder": "Hľadať oddelenia podľa názvu, kódu alebo cesty",
@@ -795,7 +978,8 @@ export default {
   "organization.dirAdmin.attributes.keyPlaceholder": "Napr. badge_number",
   "organization.dirAdmin.attributes.label": "Zobrazovaný štítok",
   "organization.dirAdmin.attributes.labelPlaceholder": "Napr. číslo preukazu",
-  "organization.dirAdmin.attributes.lead": "Určte polia špecifické pre organizáciu zobrazené v profiloch zamestnancov a na kartách adresára.",
+  "organization.dirAdmin.attributes.lead":
+    "Určte polia špecifické pre organizáciu zobrazené v profiloch zamestnancov a na kartách adresára.",
   "organization.dirAdmin.attributes.none": "Vlastné atribúty adresára zatiaľ nie sú definované.",
   "organization.dirAdmin.attributes.save": "Uložiť atribút",
   "organization.dirAdmin.attributes.selfEditable": "Člen môže upraviť",
@@ -810,11 +994,13 @@ export default {
   "organization.dirAdmin.attrVis.admins_only": "Iba správcovia systému",
   "organization.dirAdmin.attrVis.organization": "Viditeľné v organizácii",
   "organization.dirAdmin.avatarStyle.initials": "Iniciály",
-  "organization.dirAdmin.avatarStyle.lead": "Vyberte, čo sa zobrazí pri členoch bez profilovej fotky. Každý člen má v celom pracovnom priestore rovnaký 3D portrét.",
+  "organization.dirAdmin.avatarStyle.lead":
+    "Vyberte, čo sa zobrazí pri členoch bez profilovej fotky. Každý člen má v celom pracovnom priestore rovnaký 3D portrét.",
   "organization.dirAdmin.avatarStyle.portraits": "3D portréty",
   "organization.dirAdmin.avatarStyle.title": "Predvolený avatar člena",
   "organization.dirAdmin.departmentScope": "Viditeľnosť oddelení v adresári",
-  "organization.dirAdmin.departmentScopeLead": "Vyberte oddelenia, ktoré môžu bežní členovia vidieť v adresári a organizačnej schéme.",
+  "organization.dirAdmin.departmentScopeLead":
+    "Vyberte oddelenia, ktoré môžu bežní členovia vidieť v adresári a organizačnej schéme.",
   "organization.dirAdmin.deptScope.everyone": "Všetky oddelenia organizácie",
   "organization.dirAdmin.deptScope.own_and_descendants": "Len vlastné oddelenia a ich pododdelenia",
   "organization.dirAdmin.deptScope.selected_departments": "Len vybraté oddelenia",
@@ -822,12 +1008,15 @@ export default {
   "organization.dirAdmin.editableFieldsLead": "Vyberte polia profilu, ktoré môžu členovia sami aktualizovať.",
   "organization.dirAdmin.external": "Externé zdieľanie adresára",
   "organization.dirAdmin.external.all_contacts": "Všetky viditeľné polia profilu",
-  "organization.dirAdmin.external.all_contacts.lead": "Zobraziť všetky polia profilu spolupracovníkov viditeľné v organizácii.",
+  "organization.dirAdmin.external.all_contacts.lead":
+    "Zobraziť všetky polia profilu spolupracovníkov viditeľné v organizácii.",
   "organization.dirAdmin.external.none": "Len meno",
   "organization.dirAdmin.external.none.lead": "Skryť e-mailové adresy a polia profilu pred hosťami.",
   "organization.dirAdmin.external.organization_users": "Používatelia organizácie v zdieľaných priestoroch",
-  "organization.dirAdmin.external.organization_users.lead": "Zobraziť meno, e-mail, pracovnú pozíciu a oddelenie spolupracovníkov.",
-  "organization.dirAdmin.externalLead": "Určte, ktoré údaje profilu členov môžu vidieť externí hostia, ktorí s nimi spolupracujú.",
+  "organization.dirAdmin.external.organization_users.lead":
+    "Zobraziť meno, e-mail, pracovnú pozíciu a oddelenie spolupracovníkov.",
+  "organization.dirAdmin.externalLead":
+    "Určte, ktoré údaje profilu členov môžu vidieť externí hostia, ktorí s nimi spolupracujú.",
   "organization.dirAdmin.field.costCenter": "Nákladové stredisko",
   "organization.dirAdmin.field.customAttributes": "Vlastné atribúty",
   "organization.dirAdmin.field.department": "Oddelenie",
@@ -837,31 +1026,40 @@ export default {
   "organization.dirAdmin.field.phone": "Pracovný telefón",
   "organization.dirAdmin.field.reading": "Výslovnosť mena",
   "organization.dirAdmin.field.title": "Pracovná pozícia",
-  "organization.dirAdmin.identityEditing.avatarLead": "Členovia si môžu vybrať vstavaný portrét alebo nahrať fotku vo formáte PNG, JPEG, GIF či WebP. Možnosť je predvolene zapnutá.",
+  "organization.dirAdmin.identityEditing.avatarLead":
+    "Členovia si môžu vybrať vstavaný portrét alebo nahrať fotku vo formáte PNG, JPEG, GIF či WebP. Možnosť je predvolene zapnutá.",
   "organization.dirAdmin.identityEditing.avatarTitle": "Profilová fotka",
   "organization.dirAdmin.identityEditing.avatarToggle": "Povoliť členom nahrať alebo zmeniť profilovú fotku",
-  "organization.dirAdmin.identityEditing.lead": "Určte, či členovia organizácie môžu upraviť svoje zobrazované meno a profilovú fotku.",
-  "organization.dirAdmin.identityEditing.nameLead": "Po vypnutí tejto možnosti sa mená naďalej synchronizujú s adresárom organizácie alebo poskytovateľom SSO.",
+  "organization.dirAdmin.identityEditing.lead":
+    "Určte, či členovia organizácie môžu upraviť svoje zobrazované meno a profilovú fotku.",
+  "organization.dirAdmin.identityEditing.nameLead":
+    "Po vypnutí tejto možnosti sa mená naďalej synchronizujú s adresárom organizácie alebo poskytovateľom SSO.",
   "organization.dirAdmin.identityEditing.nameTitle": "Zobrazované meno",
   "organization.dirAdmin.identityEditing.nameToggle": "Povoliť členom upravovať svoje zobrazované meno",
   "organization.dirAdmin.identityEditing.title": "Úprava údajov profilu účtu",
-  "organization.dirAdmin.lead": "Spravujte zdieľanie adresára zamestnancov, viditeľnosť pre externých hostí, pravidlá polí profilu a vlastné atribúty adresára.",
+  "organization.dirAdmin.lead":
+    "Spravujte zdieľanie adresára zamestnancov, viditeľnosť pre externých hostí, pravidlá polí profilu a vlastné atribúty adresára.",
   "organization.dirAdmin.no": "Nie",
   "organization.dirAdmin.sharing": "Zdieľanie adresára",
   "organization.dirAdmin.sharing.disabled": "Zakázané",
   "organization.dirAdmin.sharing.disabled.lead": "Používatelia bez práv správcu vidia len svoj záznam v adresári.",
   "organization.dirAdmin.sharing.enabled": "Povolené",
-  "organization.dirAdmin.sharing.enabled.lead": "Členovia môžu nájsť aktívnych kolegov, skupiny a oddelenia povolené pravidlami viditeľnosti.",
-  "organization.dirAdmin.sharingLead": "Určte, či môžu členovia bez práv správcu vyhľadávať v adresári organizácie a prehliadať ho.",
+  "organization.dirAdmin.sharing.enabled.lead":
+    "Členovia môžu nájsť aktívnych kolegov, skupiny a oddelenia povolené pravidlami viditeľnosti.",
+  "organization.dirAdmin.sharingLead":
+    "Určte, či môžu členovia bez práv správcu vyhľadávať v adresári organizácie a prehliadať ho.",
   "organization.dirAdmin.title": "Nastavenia adresára",
   "organization.dirAdmin.visibleFields": "Viditeľné polia profilu",
-  "organization.dirAdmin.visibleFieldsLead": "Vyberte polia profilu viditeľné na kartách členov v adresári pre používateľov bez práv správcu.",
+  "organization.dirAdmin.visibleFieldsLead":
+    "Vyberte polia profilu viditeľné na kartách členov v adresári pre používateľov bez práv správcu.",
   "organization.dirAdmin.yes": "Áno",
   "organization.domains.add": "Pridať doménu",
-  "organization.domains.addLead": "Pridajte doménu, ktorú vlastní vaša organizácia, napríklad example.com. Dostanete záznam TXT, ktorý pridáte do jej DNS.",
+  "organization.domains.addLead":
+    "Pridajte doménu, ktorú vlastní vaša organizácia, napríklad example.com. Dostanete záznam TXT, ktorý pridáte do jej DNS.",
   "organization.domains.copy": "Kopírovať záznam",
   "organization.domains.domain": "Doména",
-  "organization.domains.lead": "Domény organizácie. Doménu overíte pridaním záznamu TXT do jej DNS. Ak to nastavenia účtu povoľujú, ľudia s overenou adresou v overenej doméne sa môžu pripojiť.",
+  "organization.domains.lead":
+    "Domény organizácie. Doménu overíte pridaním záznamu TXT do jej DNS. Ak to nastavenia účtu povoľujú, ľudia s overenou adresou v overenej doméne sa môžu pripojiť.",
   "organization.domains.none": "Vaša organizácia zatiaľ nemá žiadne domény.",
   "organization.domains.record": "Záznam TXT",
   "organization.domains.remove": "Odstrániť",
@@ -882,9 +1080,11 @@ export default {
   "organization.dynamic.attr.memberOf": "Člen skupiny",
   "organization.dynamic.attr.title": "Pracovná pozícia",
   "organization.dynamic.attribute": "Atribút",
-  "organization.dynamic.cannotSwitchVisual": "Tento vnorený výraz nemožno previesť na jednoúrovňové vizuálne pravidlo. Pokračujte v úpravách v režime Výraz (CEL).",
-  "organization.dynamic.celExample": "title == \"Manažér predaja\" && department_and_below == \"dept-sales\"",
-  "organization.dynamic.celHint": "Pre atribúty, ktoré členovia nemôžu sami upravovať, sú k dispozícii ==, !=, in [...], .contains(), .startsWith(), has(), &&, || a !.",
+  "organization.dynamic.cannotSwitchVisual":
+    "Tento vnorený výraz nemožno previesť na jednoúrovňové vizuálne pravidlo. Pokračujte v úpravách v režime Výraz (CEL).",
+  "organization.dynamic.celExample": 'title == "Manažér predaja" && department_and_below == "dept-sales"',
+  "organization.dynamic.celHint":
+    "Pre atribúty, ktoré členovia nemôžu sami upravovať, sú k dispozícii ==, !=, in [...], .contains(), .startsWith(), has(), &&, || a !.",
   "organization.dynamic.celLabel": "Výraz pravidla (CEL)",
   "organization.dynamic.chooseDepartment": "Vybrať oddelenie…",
   "organization.dynamic.chooseGroup": "Vyberte skupinu…",
@@ -897,7 +1097,8 @@ export default {
   "organization.dynamic.editTitle": "Upraviť pravidlo dynamickej skupiny",
   "organization.dynamic.expressionPreview": "Výraz pravidla",
   "organization.dynamic.inPlaceholder": "Hodnoty oddelené čiarkami",
-  "organization.dynamic.lead": "Členstvo sa aktualizuje automaticky podľa pravidiel skupiny a atribútov adresára, ktoré členovia nemôžu sami upravovať. Ručné zmeny sú vypnuté.",
+  "organization.dynamic.lead":
+    "Členstvo sa aktualizuje automaticky podľa pravidiel skupiny a atribútov adresára, ktoré členovia nemôžu sami upravovať. Ručné zmeny sú vypnuté.",
   "organization.dynamic.matchAll": "Splnené všetky podmienky (AND)",
   "organization.dynamic.matchAny": "Splnená aspoň jedna podmienka (OR)",
   "organization.dynamic.matchLogic": "Logika podmienok",
@@ -913,8 +1114,10 @@ export default {
   "organization.dynamic.op.startsWith": "začína sa na",
   "organization.dynamic.operator": "Operátor",
   "organization.dynamic.previewAction": "Zobraziť zhodných členov",
-  "organization.dynamic.previewCount": "{count, plural, one {# zhodný člen} few {# zhodní členovia} other {# zhodných členov}}",
-  "organization.dynamic.previewEmpty": "Tomuto pravidlu momentálne nezodpovedá žiadny aktívny člen, ktorý nie je hosťom.",
+  "organization.dynamic.previewCount":
+    "{count, plural, one {# zhodný člen} few {# zhodní členovia} other {# zhodných členov}}",
+  "organization.dynamic.previewEmpty":
+    "Tomuto pravidlu momentálne nezodpovedá žiadny aktívny člen, ktorý nie je hosťom.",
   "organization.dynamic.previewResultHeading": "Ukážka pravidla",
   "organization.dynamic.recomputeAction": "Prepočítať teraz",
   "organization.dynamic.removeCondition": "Odstrániť podmienku",
@@ -929,17 +1132,21 @@ export default {
   "organization.former.departedOn": "Dátum odchodu",
   "organization.former.departmentTitle": "Predchádzajúce oddelenie / pozícia",
   "organization.former.erase": "Vymazať osobné údaje",
-  "organization.former.eraseConfirm": "Rozumiem, že údaje bývalého člena sa natrvalo anonymizujú a akciu nemožno vrátiť späť",
-  "organization.former.eraseLead": "V celej organizácii natrvalo vymaže archivované meno, e-mail, fotku, pozíciu a cestu k oddeleniu. V histórii sa zobrazí „Odstránený používateľ“. Akcia je nezvratná a nie je dostupná, kým platí právny príkaz na uchovanie údajov tohto člena.",
+  "organization.former.eraseConfirm":
+    "Rozumiem, že údaje bývalého člena sa natrvalo anonymizujú a akciu nemožno vrátiť späť",
+  "organization.former.eraseLead":
+    "V celej organizácii natrvalo vymaže archivované meno, e-mail, fotku, pozíciu a cestu k oddeleniu. V histórii sa zobrazí „Odstránený používateľ“. Akcia je nezvratná a nie je dostupná, kým platí právny príkaz na uchovanie údajov tohto člena.",
   "organization.former.eraseTitle": "Natrvalo vymazať osobné údaje člena {name}?",
   "organization.former.none": "Zatiaľ neboli archivovaní žiadni bývalí členovia.",
   "organization.former.noneMatching": "Vyhľadávaniu nezodpovedajú žiadni bývalí členovia.",
   "organization.former.restore": "Obnoviť člena",
-  "organization.former.restoreLead": "Bývalý člen bude znova aktívny s vybranou rolou a v prípade potreby bude využívať jednu licenciu.",
+  "organization.former.restoreLead":
+    "Bývalý člen bude znova aktívny s vybranou rolou a v prípade potreby bude využívať jednu licenciu.",
   "organization.former.restoreTitle": "Obnoviť člena {name}?",
   "organization.former.searchPlaceholder": "Hľadať bývalých členov podľa mena, e-mailu, pozície alebo oddelenia",
   "organization.former.showAvatar": "Zobraziť poslednú profilovú fotku bývalých členov",
-  "organization.former.showAvatarLead": "Po zapnutí sa v starších správach, dokumentoch a kartách osôb zobrazí posledná profilová fotka bývalých členov v odtieňoch sivej. Po vypnutí sa zobrazia iniciály.",
+  "organization.former.showAvatarLead":
+    "Po zapnutí sa v starších správach, dokumentoch a kartách osôb zobrazí posledná profilová fotka bývalých členov v odtieňoch sivej. Po vypnutí sa zobrazia iniciály.",
   "organization.former.title": "Bývalí členovia",
   "organization.grants.allow": "Povoliť ďalšie delegovanie vo vybratom rozsahu",
   "organization.grants.business": "Pracovné povinnosti",
@@ -967,9 +1174,11 @@ export default {
   "organization.grants.title": "Oprávnenia členov",
   "organization.grants.unavailable": "Tento člen nie je k dispozícii.",
   "organization.groupMembers.members": "Len členovia skupiny",
-  "organization.groupMembers.members.lead": "Ostatných členov vidia len ľudia, ktorí patria do skupiny priamo alebo cez podskupinu.",
+  "organization.groupMembers.members.lead":
+    "Ostatných členov vidia len ľudia, ktorí patria do skupiny priamo alebo cez podskupinu.",
   "organization.groupMembers.organization": "Všetci v organizácii",
-  "organization.groupMembers.organization.lead": "Všetci členovia organizácie vidia zoznam členov na karte a stránke skupiny.",
+  "organization.groupMembers.organization.lead":
+    "Všetci členovia organizácie vidia zoznam členov na karte a stránke skupiny.",
   "organization.groups.about": "Informácie",
   "organization.groups.access": "Skontrolovať prístup",
   "organization.groups.addMembers": "Pridať členov",
@@ -1008,7 +1217,8 @@ export default {
   "organization.groups.app.pendingModerationNotice": "Správa bola odoslaná na moderovanie.",
   "organization.groups.app.pendingRequest": "Čakajúca žiadosť",
   "organization.groups.app.postCount": "{count, plural, one {# príspevok} few {# príspevky} other {# príspevkov}}",
-  "organization.groups.app.postedAndDistributed": "Konverzácia bola zverejnená a odoslaná {count, plural, one {# členovi} other {# členom}}.",
+  "organization.groups.app.postedAndDistributed":
+    "Konverzácia bola zverejnená a odoslaná {count, plural, one {# členovi} other {# členom}}.",
   "organization.groups.app.postedNotice": "Konverzácia bola zverejnená.",
   "organization.groups.app.postTopic": "Zverejniť správu",
   "organization.groups.app.reject": "Zamietnuť",
@@ -1037,7 +1247,8 @@ export default {
   "organization.groups.archiveVisibility.owners_only": "Len vlastníci skupiny",
   "organization.groups.avatar": "Avatar skupiny",
   "organization.groups.avatarError": "Vyberte platný obrázok PNG, JPEG alebo WebP do 5 MB.",
-  "organization.groups.avatarHint": "Obrázky sa orežú na štvorec. Predvolene sa zobrazuje koláž z obrázkov viditeľných členov.",
+  "organization.groups.avatarHint":
+    "Obrázky sa orežú na štvorec. Predvolene sa zobrazuje koláž z obrázkov viditeľných členov.",
   "organization.groups.backToTopics": "Späť na konverzácie",
   "organization.groups.browse": "Prehliadať všetky skupiny",
   "organization.groups.bulk": "Upraviť odbery",
@@ -1049,20 +1260,24 @@ export default {
   "organization.groups.create": "Vytvoriť skupinu",
   "organization.groups.default": "Predvolené",
   "organization.groups.delete": "Odstrániť skupinu",
-  "organization.groups.deleteLead": "Skupina sa odstráni a zdieľanie s ňou sa zruší. Jej členovia zostanú v organizácii.",
+  "organization.groups.deleteLead":
+    "Skupina sa odstráni a zdieľanie s ňou sa zruší. Jej členovia zostanú v organizácii.",
   "organization.groups.deleteTitle": "Odstrániť „{name}“?",
   "organization.groups.delivery": "Doručovanie e-mailov",
   "organization.groups.department": "Oddelenie",
   "organization.groups.departmentBadge": "Oddelenie",
-  "organization.groups.departmentManaged": "Skupina sa automaticky synchronizuje so stromom oddelení. Zoznam členov je len na čítanie a aktualizuje sa pri príchode, presune alebo odchode ľudí.",
+  "organization.groups.departmentManaged":
+    "Skupina sa automaticky synchronizuje so stromom oddelení. Zoznam členov je len na čítanie a aktualizuje sa pri príchode, presune alebo odchode ľudí.",
   "organization.groups.departments": "Skupiny oddelení",
   "organization.groups.disableMail": "Vypnúť distribučný zoznam?",
-  "organization.groups.disableMailDetail": "Adresa {address} sa odstráni zo skupiny oddelenia. Členovia už nebudú dostávať e-maily skupiny prostredníctvom tejto adresy.",
+  "organization.groups.disableMailDetail":
+    "Adresa {address} sa odstráni zo skupiny oddelenia. Členovia už nebudú dostávať e-maily skupiny prostredníctvom tejto adresy.",
   "organization.groups.discard": "Zahodiť",
   "organization.groups.discardMessage": "Predmet a správa sa stratia.",
   "organization.groups.discardTitle": "Zahodiť túto konverzáciu?",
   "organization.groups.dynamicBadge": "Dynamická skupina",
-  "organization.groups.dynamicManaged": "Členstvo sa určuje automaticky podľa pravidla dynamickej skupiny a nemožno ho upraviť ručne:",
+  "organization.groups.dynamicManaged":
+    "Členstvo sa určuje automaticky podľa pravidla dynamickej skupiny a nemožno ho upraviť ručne:",
   "organization.groups.edit": "Upraviť skupinu",
   "organization.groups.editNote": "Upraviť poznámku",
   "organization.groups.empty": "Táto skupina zatiaľ nemá členov.",
@@ -1081,9 +1296,12 @@ export default {
   "organization.groups.gone": "Táto skupina už neexistuje.",
   "organization.groups.group": "Skupina",
   "organization.groups.groupDetails": "Podrobnosti skupiny",
-  "organization.groups.guide.collaboration": "Tieto skupiny slúžia na zdieľanie súborov, pozývanie tímov a diskusiu e-mailom. Pravidlo môže obmedziť, kto spravuje členov.",
-  "organization.groups.guide.departments": "Členstvo sa riadi zaradením do oddelení. Aktivujte adresu pre oddelenie a jeho pododdelenia na e-maily a diskusie.",
-  "organization.groups.guide.policy": "Tieto skupiny vidia len správcovia. Umožňujú nastaviť výnimky z pravidiel bez zverejnenia distribučného zoznamu či cieľa zdieľania.",
+  "organization.groups.guide.collaboration":
+    "Tieto skupiny slúžia na zdieľanie súborov, pozývanie tímov a diskusiu e-mailom. Pravidlo môže obmedziť, kto spravuje členov.",
+  "organization.groups.guide.departments":
+    "Členstvo sa riadi zaradením do oddelení. Aktivujte adresu pre oddelenie a jeho pododdelenia na e-maily a diskusie.",
+  "organization.groups.guide.policy":
+    "Tieto skupiny vidia len správcovia. Umožňujú nastaviť výnimky z pravidiel bez zverejnenia distribučného zoznamu či cieľa zdieľania.",
   "organization.groups.inboxHint": "Priraďte konverzácie členom a sledujte ich stav a riešenie.",
   "organization.groups.initialSubscription": "Odber pre nových členov",
   "organization.groups.insertEmoji": "Vložiť emodži",
@@ -1104,7 +1322,8 @@ export default {
   "organization.groups.manual": "Manuálne",
   "organization.groups.members": "Členovia",
   "organization.groups.membersCount": "Členovia ({count, number})",
-  "organization.groups.membershipLocked": "Členstvo môžu spravovať len správcovia IT, pretože pre túto skupinu platia výnimky z pravidiel IT ({settings}).",
+  "organization.groups.membershipLocked":
+    "Členstvo môžu spravovať len správcovia IT, pretože pre túto skupinu platia výnimky z pravidiel IT ({settings}).",
   "organization.groups.moderation.approved": "Schválené",
   "organization.groups.moderation.pending": "Čaká na moderovanie",
   "organization.groups.moderation.rejected": "Odmietnuté",
@@ -1138,12 +1357,14 @@ export default {
   "organization.groups.range": "{start, number}–{end, number} z {count, number}",
   "organization.groups.rank": "Priorita {rank}",
   "organization.groups.readMessage": "Prečítať správu",
-  "organization.groups.readOnly": "Konverzácie môžete čítať. V tejto skupine je zverejňovanie príspevkov a odpovedí obmedzené.",
+  "organization.groups.readOnly":
+    "Konverzácie môžete čítať. V tejto skupine je zverejňovanie príspevkov a odpovedí obmedzené.",
   "organization.groups.rejectImpact": "Správa sa odstráni z frontu bez zverejnenia.",
   "organization.groups.rejectRequest": "Odmietnuť žiadosť od používateľa {name}?",
   "organization.groups.rejectTitle": "Odmietnuť správu od používateľa {name}?",
   "organization.groups.remove": "Odobrať zo skupiny",
-  "organization.groups.removeImpact": "Zrušením členstva môže zaniknúť prístup k súborom a priestorom zdieľaným so skupinou „{group}“.",
+  "organization.groups.removeImpact":
+    "Zrušením členstva môže zaniknúť prístup k súborom a priestorom zdieľaným so skupinou „{group}“.",
   "organization.groups.removeName": "Odobrať zo skupiny: {name}",
   "organization.groups.replyPlaceholder": "Napíšte odpoveď…",
   "organization.groups.replySent": "Odpoveď bola odoslaná.",
@@ -1160,7 +1381,8 @@ export default {
   "organization.groups.searchTopics": "Hľadať konverzácie",
   "organization.groups.section": "Sekcia skupiny",
   "organization.groups.selectAll": "Vybrať všetky odbery",
-  "organization.groups.selected": "{count, plural, one {Vybratá # skupina} few {Vybraté # skupiny} other {Vybratých # skupín}}",
+  "organization.groups.selected":
+    "{count, plural, one {Vybratá # skupina} few {Vybraté # skupiny} other {Vybratých # skupín}}",
   "organization.groups.settings.archiveVisibility": "Kto môže vidieť konverzácie",
   "organization.groups.settings.collaborativeInbox": "Zapnúť spoločnú doručenú poštu",
   "organization.groups.settings.discoverable": "Uviesť v adresári Všetky skupiny",
@@ -1177,20 +1399,24 @@ export default {
   "organization.groups.status.open": "Otvorené",
   "organization.groups.status.resolved": "Vyriešené",
   "organization.groups.status.unassigned": "Nepriradené",
-  "organization.groups.subscribed": "Odbery aktualizované pre {count, plural, one {# skupinu} few {# skupiny} other {# skupín}}.",
+  "organization.groups.subscribed":
+    "Odbery aktualizované pre {count, plural, one {# skupinu} few {# skupiny} other {# skupín}}.",
   "organization.groups.subscription": "Odber",
   "organization.groups.subscription.abridged": "Denný prehľad v skratke",
   "organization.groups.subscription.digest": "Denný súhrn",
   "organization.groups.subscription.each": "Každý e-mail",
   "organization.groups.subscription.none": "Bez e-mailov",
-  "organization.groups.subscriptionHint": "Výberom možnosti „Bez e-mailov“ si ponecháte členstvo v skupine aj prístup k zdieľaným súborom.",
+  "organization.groups.subscriptionHint":
+    "Výberom možnosti „Bez e-mailov“ si ponecháte členstvo v skupine aj prístup k zdieľaným súborom.",
   "organization.groups.sync": "Synchronizácia oddelení",
   "organization.groups.title": "Skupiny",
   "organization.groups.transfer": "Ukážka presunu",
-  "organization.groups.transferNote": "Ukážka zahŕňa členstvá, hodnoty pravidiel a oprávnenia k zdrojom. Priradenia rolí správcu skontrolujte osobitne.",
+  "organization.groups.transferNote":
+    "Ukážka zahŕňa členstvá, hodnoty pravidiel a oprávnenia k zdrojom. Priradenia rolí správcu skontrolujte osobitne.",
   "organization.groups.transferPartial": "Zobrazuje sa len časť oprávnení k zdrojom.",
   "organization.groups.transferShort": "Zmeny členstva: {groups, number} · Zmeny pravidiel: {settings, number}",
-  "organization.groups.transferSummary": "Zmeny členstva: {groups, number} · Zmeny pravidiel: {settings, number} · Zmeny rolí zdrojov: {resources, number}",
+  "organization.groups.transferSummary":
+    "Zmeny členstva: {groups, number} · Zmeny pravidiel: {settings, number} · Zmeny rolí zdrojov: {resources, number}",
   "organization.groups.uploadAvatar": "Nahrať obrázok",
   "organization.groups.user": "Používateľ",
   "organization.groups.visited": "Posledná návšteva",
@@ -1205,9 +1431,11 @@ export default {
   "organization.invitations.sent": "Čas odoslania",
   "organization.invitations.title": "Pozvánky",
   "organization.join.anyone": "Každý, kto sa môže prihlásiť",
-  "organization.join.anyone.lead": "Každý, komu nasadenie umožní prihlásenie, sa stane členom. Túto možnosť môžu vybrať len správcovia nasadenia.",
+  "organization.join.anyone.lead":
+    "Každý, komu nasadenie umožní prihlásenie, sa stane členom. Túto možnosť môžu vybrať len správcovia nasadenia.",
   "organization.join.domain": "Ľudia z overených domén",
-  "organization.join.domain.lead": "Každý, kto sa prihlási s overenou adresou v jednej z vašich overených domén, sa stane členom.",
+  "organization.join.domain.lead":
+    "Každý, kto sa prihlási s overenou adresou v jednej z vašich overených domén, sa stane členom.",
   "organization.join.invitation": "Len pozvaní ľudia",
   "organization.join.invitation.lead": "Bez pozvánky sa nikto nemôže pripojiť.",
   "organization.joined": "Dátum vstupu",
@@ -1234,11 +1462,14 @@ export default {
   "organization.notAllowed": "Túto akciu môžu vykonať len správcovia organizácie.",
   "organization.organizations.create": "Vytvoriť organizáciu",
   "organization.organizations.created": "Dátum vytvorenia",
-  "organization.organizations.createLead": "Kým správcovia neoveria doménu, do novej organizácie sa dá vstúpiť len na pozvanie.",
+  "organization.organizations.createLead":
+    "Kým správcovia neoveria doménu, do novej organizácie sa dá vstúpiť len na pozvanie.",
   "organization.organizations.current": "Aktuálna organizácia",
   "organization.organizations.deploymentOnly": "Organizácie nasadenia môžu vidieť len jeho správcovia.",
-  "organization.organizations.failed": "Organizáciu sa nepodarilo prepnúť. Obnovte stránku a skontrolujte svoj prístup.",
-  "organization.organizations.lead": "Všetky organizácie tohto nasadenia. Ste prvým vlastníkom organizácie, ktorú vytvoríte. Odovzdáte ju pozvaním inej osoby ako vlastníka.",
+  "organization.organizations.failed":
+    "Organizáciu sa nepodarilo prepnúť. Obnovte stránku a skontrolujte svoj prístup.",
+  "organization.organizations.lead":
+    "Všetky organizácie tohto nasadenia. Ste prvým vlastníkom organizácie, ktorú vytvoríte. Odovzdáte ju pozvaním inej osoby ako vlastníka.",
   "organization.organizations.members": "Aktívni členovia",
   "organization.organizations.noMembership": "Žiadne aktívne členstvo",
   "organization.organizations.open": "Prepnúť na túto organizáciu",
@@ -1253,11 +1484,13 @@ export default {
   "organization.orgchart.filterDepartment": "Filtrovať podľa oddelenia",
   "organization.orgchart.headBadge": "Vedúci oddelenia",
   "organization.orgchart.jumpPerson": "Zobraziť osobu",
-  "organization.orgchart.lead": "Prezrite si vzťahy podriadenosti, kolegov na rovnakej úrovni, priamych podriadených a vedúcich oddelení v organizácii.",
+  "organization.orgchart.lead":
+    "Prezrite si vzťahy podriadenosti, kolegov na rovnakej úrovni, priamych podriadených a vedúcich oddelení v organizácii.",
   "organization.orgchart.noDirectReports": "Žiadni priami podriadení.",
   "organization.orgchart.peers": "Kolegovia na rovnakej úrovni",
   "organization.orgchart.reportingChain": "Hierarchia nadriadených",
-  "organization.orgchart.reportsCount": "{count, plural, one {# priamy podriadený} few {# priami podriadení} other {# priamych podriadených}}",
+  "organization.orgchart.reportsCount":
+    "{count, plural, one {# priamy podriadený} few {# priami podriadení} other {# priamych podriadených}}",
   "organization.orgchart.roots": "Najvyššie vedenie",
   "organization.orgchart.selectedPerson": "Vybraná osoba",
   "organization.orgchart.title": "Organizačná schéma",
@@ -1268,32 +1501,38 @@ export default {
   "organization.orgRoles.csvApply": "Použiť import",
   "organization.orgRoles.csvImport": "Importovať CSV",
   "organization.orgRoles.csvLabel": "Obsah CSV",
-  "organization.orgRoles.csvLead": "Prilepte riadky CSV so stĺpcami role, email, department_path (/ pre koreň) a scope (department_and_below alebo department_only). Ukážka pred uložením overí oddelenie povinností.",
+  "organization.orgRoles.csvLead":
+    "Prilepte riadky CSV so stĺpcami role, email, department_path (/ pre koreň) a scope (department_and_below alebo department_only). Ukážka pred uložením overí oddelenie povinností.",
   "organization.orgRoles.csvPreview": "Ukážka importu",
-  "organization.orgRoles.csvSummary": "Riadky: {total, number} · Na priradenie: {assigned, number} · Bez zmien: {unchanged, number} · Chyby: {errors, number}",
+  "organization.orgRoles.csvSummary":
+    "Riadky: {total, number} · Na priradenie: {assigned, number} · Bez zmien: {unchanged, number} · Chyby: {errors, number}",
   "organization.orgRoles.csvTitle": "Importovať držiteľov rolí organizácie (CSV)",
   "organization.orgRoles.definitionsTitle": "Definície rolí",
   "organization.orgRoles.delete": "Odstrániť",
-  "organization.orgRoles.deleteLead": "Odstránením roly organizácie sa zrušia všetky jej priradenia a pravidlá konfliktov pri oddelení povinností (SoD).",
+  "organization.orgRoles.deleteLead":
+    "Odstránením roly organizácie sa zrušia všetky jej priradenia a pravidlá konfliktov pri oddelení povinností (SoD).",
   "organization.orgRoles.deleteTitle": "Odstrániť rolu organizácie „{name}“?",
   "organization.orgRoles.department": "Oddelenie",
   "organization.orgRoles.edit": "Upraviť",
   "organization.orgRoles.editTitle": "Upraviť rolu organizácie „{name}“",
   "organization.orgRoles.holderPerson": "Osoba",
   "organization.orgRoles.holdersCount": "Aktívni držitelia",
-  "organization.orgRoles.holdersLead": "Určte držiteľov roly pre oddelenie s dedením do pododdelení alebo bez neho, prípadne ako predvolených v koreni organizácie.",
+  "organization.orgRoles.holdersLead":
+    "Určte držiteľov roly pre oddelenie s dedením do pododdelení alebo bez neho, prípadne ako predvolených v koreni organizácie.",
   "organization.orgRoles.holdersNone": "Zatiaľ nie sú priradení držitelia roly.",
   "organization.orgRoles.holdersTitle": "Držitelia podľa oddelenia",
   "organization.orgRoles.importAssign": "Priradiť",
   "organization.orgRoles.inheritanceScope": "Dedenie",
-  "organization.orgRoles.lead": "Definujte funkčné roly, napríklad finančný partner, personálny partner, právne oddelenie či nákup. Priraďte držiteľov podľa oddelení s dedením a uplatnite oddelenie povinností. Roly použite na zdieľanie v Disku, v dátových uzloch a schvaľovaní.",
+  "organization.orgRoles.lead":
+    "Definujte funkčné roly, napríklad finančný partner, personálny partner, právne oddelenie či nákup. Priraďte držiteľov podľa oddelení s dedením a uplatnite oddelenie povinností. Roly použite na zdieľanie v Disku, v dátových uzloch a schvaľovaní.",
   "organization.orgRoles.namePlaceholder": "Napr. finančný partner",
   "organization.orgRoles.none": "Zatiaľ nie sú definované funkčné roly organizácie.",
   "organization.orgRoles.removeHolder": "Odstrániť",
   "organization.orgRoles.removeHolderLead": "Táto osoba ihneď stratí prístup k zdrojom udelený výlučne cez túto rolu.",
   "organization.orgRoles.removeHolderTitle": "Odstrániť priradenie roly pre {name}?",
   "organization.orgRoles.resolveAction": "Určiť",
-  "organization.orgRoles.resolveLead": "Overte aktívnych držiteľov roly v oddelení podľa priameho priradenia, dedenia od najbližšieho nadradeného oddelenia alebo predvolenej hodnoty v koreni.",
+  "organization.orgRoles.resolveLead":
+    "Overte aktívnych držiteľov roly v oddelení podľa priameho priradenia, dedenia od najbližšieho nadradeného oddelenia alebo predvolenej hodnoty v koreni.",
   "organization.orgRoles.resolveNone": "Pre toto oddelenie sa nenašli aktívni držitelia.",
   "organization.orgRoles.resolveResult": "{role} · {source} ({path})",
   "organization.orgRoles.resolveTitle": "Otestovať určenie roly",
@@ -1305,7 +1544,8 @@ export default {
   "organization.orgRoles.sodNone": "Zatiaľ nie sú definované pravidlá konfliktov pri oddelení povinností.",
   "organization.orgRoles.sodReason": "Dôvod",
   "organization.orgRoles.sodReasonPlaceholder": "Napr. zásada dvojitej kontroly pri finančnom schvaľovaní",
-  "organization.orgRoles.sodRemoveLead": "Po odstránení pravidla možno obe roly priradiť tej istej osobe v rovnakom oddelení.",
+  "organization.orgRoles.sodRemoveLead":
+    "Po odstránení pravidla možno obe roly priradiť tej istej osobe v rovnakom oddelení.",
   "organization.orgRoles.sodRemoveTitle": "Odstrániť pravidlo konfliktu?",
   "organization.orgRoles.sodRoleA": "Prvá rola",
   "organization.orgRoles.sodRoleB": "Konfliktná rola",
@@ -1315,10 +1555,12 @@ export default {
   "organization.orgRoles.source.none": "Nepriradené",
   "organization.orgRoles.source.root_default": "Predvolená hodnota v koreni organizácie",
   "organization.orgRoles.title": "Roly v organizácii",
-  "organization.privacy.lead": "Skryť súhrnné ukazovatele na všetkých personálnych paneloch a vo výkazoch, ak je počet ľudí v skupine pod hranicou (predvolene {defaultSize, number}, absolútne minimum {floor, number}).",
+  "organization.privacy.lead":
+    "Skryť súhrnné ukazovatele na všetkých personálnych paneloch a vo výkazoch, ak je počet ľudí v skupine pod hranicou (predvolene {defaultSize, number}, absolútne minimum {floor, number}).",
   "organization.privacy.minimumGroupSize": "Minimálna veľkosť skupiny",
   "organization.privacy.minimumGroupSizeLabel": "Minimálny počet ľudí v skupine",
-  "organization.privacy.minimumGroupSizeLead": "Ak má skupina po filtrovaní menej ľudí, panely a výkazy skryjú pomery, počty a riadky pôvodných údajov. Hodnota nesmie byť menšia ako {floor, number}.",
+  "organization.privacy.minimumGroupSizeLead":
+    "Ak má skupina po filtrovaní menej ľudí, panely a výkazy skryjú pomery, počty a riadky pôvodných údajov. Hodnota nesmie byť menšia ako {floor, number}.",
   "organization.privacy.title": "Ochrana súkromia pri analýze zamestnancov",
   "organization.role": "Rola",
   "organization.role.admin": "Správca",
@@ -1326,24 +1568,30 @@ export default {
   "organization.role.member": "Člen",
   "organization.role.owner": "Vlastník",
   "organization.roleOf": "Rola používateľa {name}",
-  "organization.roles.admin": "Pozývať a odoberať ľudí, meniť roly nižšie ako vlastník, pozastavovať účty, spravovať skupiny a domény a meniť nastavenia organizácie.",
+  "organization.roles.admin":
+    "Pozývať a odoberať ľudí, meniť roly nižšie ako vlastník, pozastavovať účty, spravovať skupiny a domény a meniť nastavenia organizácie.",
   "organization.roles.count": "{count, plural, one {# používateľ} few {# používatelia} other {# používateľov}}",
   "organization.roles.guest": "Pracovať s obsahom, ktorý im bol zdieľaný. Hostia nevidia ľudí ani skupiny organizácie.",
   "organization.roles.held": "Držitelia",
-  "organization.roles.lead": "Roly v organizácii a ich držitelia. Roly priraďujte v časti „Organizácia a členovia › Používatelia“.",
+  "organization.roles.lead":
+    "Roly v organizácii a ich držitelia. Roly priraďujte v časti „Organizácia a členovia › Používatelia“.",
   "organization.roles.may": "Môže",
   "organization.roles.member": "Vytvárať a zdieľať súbory v organizácii a zobrazovať jej ľudí a skupiny.",
-  "organization.roles.owner": "Vykonávať všetky úkony správcu a navyše pridávať alebo meniť vlastníkov. Organizácia má vždy aspoň jedného vlastníka.",
+  "organization.roles.owner":
+    "Vykonávať všetky úkony správcu a navyše pridávať alebo meniť vlastníkov. Organizácia má vždy aspoň jedného vlastníka.",
   "organization.roles.title": "Roly správcu",
   "organization.save": "Uložiť",
   "organization.saved": "Uložené",
   "organization.seats.available": "Dostupné: {count, number}",
   "organization.seats.enforcement.hard": "Pevný limit",
-  "organization.seats.enforcement.hard.lead": "Po dosiahnutí limitu zablokovať pozývanie, import a opätovnú aktiváciu členov okrem hostí.",
+  "organization.seats.enforcement.hard.lead":
+    "Po dosiahnutí limitu zablokovať pozývanie, import a opätovnú aktiváciu členov okrem hostí.",
   "organization.seats.enforcement.soft": "Pružný limit",
-  "organization.seats.enforcement.soft.lead": "Povoliť prekročenie limitu a zobrazovať upozornenia a udalosti o kapacite.",
+  "organization.seats.enforcement.soft.lead":
+    "Povoliť prekročenie limitu a zobrazovať upozornenia a udalosti o kapacite.",
   "organization.seats.enforcementLabel": "Spôsob uplatnenia",
-  "organization.seats.enforcementLead": "Vyberte, či sa po dosiahnutí limitu zablokujú nové miesta alebo sa upozornia správcovia.",
+  "organization.seats.enforcementLead":
+    "Vyberte, či sa po dosiahnutí limitu zablokujú nové miesta alebo sa upozornia správcovia.",
   "organization.seats.guests": "Hostia: {count, number}",
   "organization.seats.lead": "Započítavajú sa aktívni členovia okrem hostí a pozastavených účtov.",
   "organization.seats.limitLabel": "Limit licencovaných miest (1 – 300)",
@@ -1359,8 +1607,10 @@ export default {
   "organization.seats.title": "Počet členov",
   "organization.seats.usage": "Využité licencované miesta: {active, number} z {limit, number} ({percent, number} %)",
   "organization.seats.warningLabel": "Prah upozornenia (%)",
-  "organization.seats.warningLead": "Percento využitia licencovaných miest (50 – 99), pri ktorom sa zobrazí upozornenie.",
-  "organization.setup.starterPack.description": "Vyberte si príklad z odvetvia alebo začnite s prázdnym pracovným priestorom.",
+  "organization.seats.warningLead":
+    "Percento využitia licencovaných miest (50 – 99), pri ktorom sa zobrazí upozornenie.",
+  "organization.setup.starterPack.description":
+    "Vyberte si príklad z odvetvia alebo začnite s prázdnym pracovným priestorom.",
   "organization.setup.starterPack.title": "Štartovací balík pracovného priestoru",
   "organization.spaces.add": "Automaticky pridávať nových členov skupiny",
   "organization.spaces.adding": "Na pridanie",
@@ -1370,14 +1620,17 @@ export default {
   "organization.spaces.confirm": "Potvrdiť synchronizáciu",
   "organization.spaces.confirmRemoval": "Potvrdzujem kontrolu členov na odobratie a pozvánok na zrušenie",
   "organization.spaces.count": "{count, number}",
-  "organization.spaces.denied": "Overte, či spravujete skupinu aj priestor a či všetci členovia spĺňajú podmienky na pripojenie.",
+  "organization.spaces.denied":
+    "Overte, či spravujete skupinu aj priestor a či všetci členovia spĺňajú podmienky na pripojenie.",
   "organization.spaces.description": "Synchronizujte členov s priestormi, ktoré spravujete. Prepojenie je nepovinné.",
   "organization.spaces.destination": "Priestor",
   "organization.spaces.existing": "Prepojiť s existujúcim priestorom",
   "organization.spaces.failed": "Členov sa nepodarilo synchronizovať. Skontrolujte nastavenia a skúste to znova.",
-  "organization.spaces.history": "Pre nových členov platia pravidlá četu pre pozvánky a históriu. Existujúci členovia si ponechajú prístup k histórii.",
+  "organization.spaces.history":
+    "Pre nových členov platia pravidlá četu pre pozvánky a históriu. Existujúci členovia si ponechajú prístup k histórii.",
   "organization.spaces.incremental": "Ponechať ostatných členov",
-  "organization.spaces.incrementalHint": "Pridajú sa aktuálni členovia skupiny. Ľudia pridaní priamo alebo cez iné skupiny zostanú v priestore.",
+  "organization.spaces.incrementalHint":
+    "Pridajú sa aktuálni členovia skupiny. Ľudia pridaní priamo alebo cez iné skupiny zostanú v priestore.",
   "organization.spaces.inviting": "Na pozvanie",
   "organization.spaces.keeping": "Ďalší členovia, ktorí zostanú",
   "organization.spaces.link": "Prepojiť s priestorom",
@@ -1387,8 +1640,10 @@ export default {
   "organization.spaces.name": "Názov priestoru",
   "organization.spaces.new": "Vytvoriť nový priestor",
   "organization.spaces.none": "Neprepojiť s priestorom",
-  "organization.spaces.noOptions": "Ďalšie priestory nie sú k dispozícii. Zobrazujú sa len priestory, ktoré spravujete a ktoré umožňujú prepojenie.",
-  "organization.spaces.pausedHint": "Automatické pridávanie je vypnuté. Po uložení týchto nastavení sa noví členovia skupiny nebudú pridávať do tohto priestoru.",
+  "organization.spaces.noOptions":
+    "Ďalšie priestory nie sú k dispozícii. Zobrazujú sa len priestory, ktoré spravujete a ktoré umožňujú prepojenie.",
+  "organization.spaces.pausedHint":
+    "Automatické pridávanie je vypnuté. Po uložení týchto nastavení sa noví členovia skupiny nebudú pridávať do tohto priestoru.",
   "organization.spaces.preview": "Ukážka zmien",
   "organization.spaces.remove": "Odobrať ľudí, ktorí opustia skupinu, pokiaľ neboli pridaní aj inak",
   "organization.spaces.removing": "Na odobratie",
@@ -1396,10 +1651,12 @@ export default {
   "organization.spaces.reviewRemoval": "Členovia na odobratie alebo pozvánky na zrušenie",
   "organization.spaces.reviewTitle": "Synchronizovať s priestorom „{name}“",
   "organization.spaces.saved": "Synchronizácia priestoru bola aktualizovaná",
-  "organization.spaces.sharedHint": "Tento priestor využívajú aj iné skupiny. Ich členovia a priamo pridaní ľudia v ňom zostanú. Synchronizácia iba s touto skupinou nie je k dispozícii.",
+  "organization.spaces.sharedHint":
+    "Tento priestor využívajú aj iné skupiny. Ich členovia a priamo pridaní ľudia v ňom zostanú. Synchronizácia iba s touto skupinou nie je k dispozícii.",
   "organization.spaces.stale": "Zoznam členov sa zmenil. Pred potvrdením si pozrite ukážku najnovších zmien.",
   "organization.spaces.strict": "Len členovia skupiny",
-  "organization.spaces.strictHint": "Zoznam členov priestoru sa nahradí a pozvánky pre ľudí mimo skupiny sa zrušia. Pripojiť sa môžu len členovia skupiny. Aj vy musíte patriť do skupiny.",
+  "organization.spaces.strictHint":
+    "Zoznam členov priestoru sa nahradí a pozvánky pre ľudí mimo skupiny sa zrušia. Pripojiť sa môžu len členovia skupiny. Aj vy musíte patriť do skupiny.",
   "organization.spaces.title": "Četové priestory",
   "organization.spaces.unlink": "Zrušiť prepojenie",
   "organization.spaces.unlinked": "Prepojenie s priestorom bolo zrušené",
@@ -1407,13 +1664,15 @@ export default {
   "organization.spaces.unlinkTitle": "Zrušiť prepojenie s priestorom „{name}“?",
   "organization.starterPack.addTo": "Vyberte, čo pridať do organizácie „{name}“",
   "organization.starterPack.appliedHeading": "Použité štartovacie balíky",
-  "organization.starterPack.appliedMeta": "Použité {date} · {count, plural, one {# sledovaná položka} few {# sledované položky} other {# sledovaných položiek}}",
+  "organization.starterPack.appliedMeta":
+    "Použité {date} · {count, plural, one {# sledovaná položka} few {# sledované položky} other {# sledovaných položiek}}",
   "organization.starterPack.appliedNotice": "Použil sa štartovací balík „{name}“.",
   "organization.starterPack.applyAction": "Použiť štartovací balík",
   "organization.starterPack.applyBlank": "Začať od nuly",
   "organization.starterPack.applying": "Používa sa…",
   "organization.starterPack.back": "Späť na rýchly štart",
-  "organization.starterPack.blankNote": "Možnosť „Začať od nuly“ nič nepridá. Existujúce balíky, súbory a členovia zostanú v tejto organizácii.",
+  "organization.starterPack.blankNote":
+    "Možnosť „Začať od nuly“ nič nepridá. Existujúce balíky, súbory a členovia zostanú v tejto organizácii.",
   "organization.starterPack.catalogLabel": "Dostupné štartovacie balíky",
   "organization.starterPack.category.all": "Všetky",
   "organization.starterPack.category.demo": "Úplná ukážka",
@@ -1421,22 +1680,28 @@ export default {
   "organization.starterPack.category.general": "Všeobecné",
   "organization.starterPack.category.industry": "Odvetvie",
   "organization.starterPack.category.operations": "Prevádzka a rast",
-  "organization.starterPack.cleanup": "Počet položiek sledovaných týmto balíkom: {count, number}. Jeho súbory sa aj s úpravami presunú do koša. Najprv skopírujte potrebné súbory. Šablóny a prázdne oddelenia sa archivujú. Priradené roly, oddelenia s členmi a ostatné súbory sa zachovajú.",
+  "organization.starterPack.cleanup":
+    "Počet položiek sledovaných týmto balíkom: {count, number}. Jeho súbory sa aj s úpravami presunú do koša. Najprv skopírujte potrebné súbory. Šablóny a prázdne oddelenia sa archivujú. Priradené roly, oddelenia s členmi a ostatné súbory sa zachovajú.",
   "organization.starterPack.clearFilters": "Vymazať filtre",
   "organization.starterPack.component.approvals": "Šablóny schvaľovania",
-  "organization.starterPack.component.approvals.lead": "Zverejnia sa hotové šablóny schvaľovania, aby bolo možné ihneď podávať žiadosti.",
+  "organization.starterPack.component.approvals.lead":
+    "Zverejnia sa hotové šablóny schvaľovania, aby bolo možné ihneď podávať žiadosti.",
   "organization.starterPack.component.departments": "Oddelenia a roly",
-  "organization.starterPack.component.departments.lead": "Vopred nastavená hierarchia oddelení a funkčné roly organizácie s voliteľnými limitmi schvaľovania.",
+  "organization.starterPack.component.departments.lead":
+    "Vopred nastavená hierarchia oddelení a funkčné roly organizácie s voliteľnými limitmi schvaľovania.",
   "organization.starterPack.component.policiesDrive": "Zdieľaný disk so smernicami",
-  "organization.starterPack.component.policiesDrive.lead": "Zdieľaný disk so základnými smernicami. Čítať ich môžu všetci členovia a upravovať správcovia.",
+  "organization.starterPack.component.policiesDrive.lead":
+    "Zdieľaný disk so základnými smernicami. Čítať ich môžu všetci členovia a upravovať správcovia.",
   "organization.starterPack.component.samples": "Ukážkové súbory",
   "organization.starterPack.component.samples.lead": "Upraviteľné dokumenty, tabuľky alebo prezentácie na Mojom disku.",
   "organization.starterPack.component.skills": "Zručnosti organizácie",
-  "organization.starterPack.component.skills.lead": "Zverejnené zručnosti organizácie sa pridajú do uvítacieho sprievodcu pre nových členov.",
+  "organization.starterPack.component.skills.lead":
+    "Zverejnené zručnosti organizácie sa pridajú do uvítacieho sprievodcu pre nových členov.",
   "organization.starterPack.componentsHeading": "Vyberte súčasti, ktoré chcete zahrnúť",
   "organization.starterPack.confirm": "Odstrániť „{name}“?",
   "organization.starterPack.continueNow": "Pokračovať teraz",
-  "organization.starterPack.countAll": "{count, plural, one {# štartovací balík} few {# štartovacie balíky} other {# štartovacích balíkov}}",
+  "organization.starterPack.countAll":
+    "{count, plural, one {# štartovací balík} few {# štartovacie balíky} other {# štartovacích balíkov}}",
   "organization.starterPack.countFiltered": "Zobrazené: {visible, number} z {total, number}",
   "organization.starterPack.createAndOpen": "Vytvoriť a prepnúť",
   "organization.starterPack.customize": "Prispôsobiť štartovací balík",
@@ -1447,27 +1712,34 @@ export default {
   "organization.starterPack.industry": "Príklad z odvetvia",
   "organization.starterPack.itemCount": "{count, plural, one {# položka} few {# položky} other {# položiek}}",
   "organization.starterPack.language": "Jazyk balíka",
-  "organization.starterPack.local": "V lokálnom režime je len jedna organizácia. Ak chcete vytvoriť ďalšie, povoľte účty.",
+  "organization.starterPack.local":
+    "V lokálnom režime je len jedna organizácia. Ak chcete vytvoriť ďalšie, povoľte účty.",
   "organization.starterPack.needsFiles": "Vyžaduje ukážkové súbory",
   "organization.starterPack.new": "Začať v novej organizácii",
-  "organization.starterPack.newLead": "Nová organizácia bude patriť vám a začne bez štartovacieho balíka. Kedykoľvek sa môžete prepnúť späť. Nič sa neskopíruje ani neodstráni.",
+  "organization.starterPack.newLead":
+    "Nová organizácia bude patriť vám a začne bez štartovacieho balíka. Kedykoľvek sa môžete prepnúť späť. Nič sa neskopíruje ani neodstráni.",
   "organization.starterPack.noMatches": "Aktuálnemu filtru nezodpovedá žiadny štartovací balík.",
   "organization.starterPack.people": "{count, plural, one {# osoba} few {# osoby} other {# osôb}}",
   "organization.starterPack.preparingCovers": "Pripravuje sa ukážka {index, number} z {total, number}…",
-  "organization.starterPack.quickFiles": "Pridajte do organizácie „{name}“ súbory, oddelenia, roly, zručnosti a šablóny schvaľovania. Balík môžete odstrániť v správe organizácie.",
+  "organization.starterPack.quickFiles":
+    "Pridajte do organizácie „{name}“ súbory, oddelenia, roly, zručnosti a šablóny schvaľovania. Balík môžete odstrániť v správe organizácie.",
   "organization.starterPack.quickTeam": "Pridá zamestnancov ({count}), čety a súbory do {name}.",
   "organization.starterPack.removeAction": "Odstrániť štartovací balík",
-  "organization.starterPack.removedNotice": "Štartovací balík „{name}“ bol odstránený. Môžete ho použiť znova alebo vybrať iný balík.",
+  "organization.starterPack.removedNotice":
+    "Štartovací balík „{name}“ bol odstránený. Môžete ho použiť znova alebo vybrať iný balík.",
   "organization.starterPack.removing": "Odstraňuje sa…",
-  "organization.starterPack.safetyNote": "Balík odstránite v časti Správcovská konzola › Účet › Štartovacie balíky. Najprv skopírujte upravené ukážky, ktoré si chcete ponechať.",
+  "organization.starterPack.safetyNote":
+    "Balík odstránite v časti Správcovská konzola › Účet › Štartovacie balíky. Najprv skopírujte upravené ukážky, ktoré si chcete ponechať.",
   "organization.starterPack.scope": "Aktuálna organizácia · {name}",
   "organization.starterPack.scopeBadge": "Nastavenie organizácie · Voliteľné, kedykoľvek odstrániteľné",
   "organization.starterPack.searchLabel": "Hľadať štartovacie balíky",
   "organization.starterPack.searchPlaceholder": "Hľadať podľa odvetvia, tímu alebo pracovného postupu…",
   "organization.starterPack.showFiles": "Zobraziť ukážkové súbory",
   "organization.starterPack.statusApplied": "Použité",
-  "organization.starterPack.switch": "V ponuke účtu môžete prepínať medzi organizáciami, do ktorých patríte. Každá má vlastné údaje.",
-  "organization.starterPack.switchFailed": "Organizácia „{name}“ sa vytvorila, ale prepnutie zlyhalo. Otvorte „Organizácie“ a skúste to znova.",
+  "organization.starterPack.switch":
+    "V ponuke účtu môžete prepínať medzi organizáciami, do ktorých patríte. Každá má vlastné údaje.",
+  "organization.starterPack.switchFailed":
+    "Organizácia „{name}“ sa vytvorila, ale prepnutie zlyhalo. Otvorte „Organizácie“ a skúste to znova.",
   "organization.starterPack.target": "Pridať nové položky do organizácie „{name}“. Jazyk: {language}.",
   "organization.starterPack.team": "Ukážkový tím",
   "organization.state.active": "Aktívne",
@@ -1478,17 +1750,22 @@ export default {
   "organization.trustedDomains.added": "Pridané",
   "organization.trustedDomains.addLead": "Zadajte externú doménu, ktorá sa povolí pri obmedzení na dôveryhodné domény.",
   "organization.trustedDomains.domain": "Doména",
-  "organization.trustedDomains.lead": "Povoľte domény partnerov na zdieľanie súborov, pozývanie hostí a externé správy.",
+  "organization.trustedDomains.lead":
+    "Povoľte domény partnerov na zdieľanie súborov, pozývanie hostí a externé správy.",
   "organization.trustedDomains.list": "Dôveryhodné domény partnerov",
   "organization.trustedDomains.none": "Zatiaľ nie sú uvedené žiadne dôveryhodné domény partnerov.",
   "organization.trustedDomains.note": "Poznámka",
-  "organization.trustedDomains.only": "Obmedziť externé zdieľanie, pozvánky pre hostí a externé správy na dôveryhodné domény",
-  "organization.trustedDomains.onlyNote": "Po zapnutí sú povolené len adresy z overených domén organizácie, interní členovia a nižšie uvedené domény partnerov.",
+  "organization.trustedDomains.only":
+    "Obmedziť externé zdieľanie, pozvánky pre hostí a externé správy na dôveryhodné domény",
+  "organization.trustedDomains.onlyNote":
+    "Po zapnutí sú povolené len adresy z overených domén organizácie, interní členovia a nižšie uvedené domény partnerov.",
   "organization.trustedDomains.placeholder": "partner.example",
   "organization.trustedDomains.policy": "Pravidlá externej spolupráce",
-  "organization.trustedDomains.policyLead": "Určte, či sa externé zdieľanie, pozvánky pre hostí a externé správy obmedzia na dôveryhodné domény.",
+  "organization.trustedDomains.policyLead":
+    "Určte, či sa externé zdieľanie, pozvánky pre hostí a externé správy obmedzia na dôveryhodné domény.",
   "organization.trustedDomains.remove": "Odstrániť",
-  "organization.trustedDomains.removeLead": "Pri zapnutom obmedzení budú nové zdieľania súborov, pozvánky pre hostí a externé správy pre túto doménu odmietnuté. Existujúce oprávnenia a členstvá zostanú platné až do odvolania.",
+  "organization.trustedDomains.removeLead":
+    "Pri zapnutom obmedzení budú nové zdieľania súborov, pozvánky pre hostí a externé správy pre túto doménu odmietnuté. Existujúce oprávnenia a členstvá zostanú platné až do odvolania.",
   "organization.trustedDomains.removeTitle": "Odstrániť {domain} z dôveryhodných domén?",
   "organization.trustedDomains.saved": "Uložené. Platí od ďalšej požiadavky.",
   "organization.trustedDomains.title": "Dôveryhodné domény",
@@ -1512,47 +1789,66 @@ export default {
   "organization.users.filterPendingActivation": "Čakajú na aktiváciu ({count, number})",
   "organization.users.filterPendingShort": "Zobraziť čakajúce",
   "organization.users.handover": "Povinnosti na kontrolu",
-  "organization.users.handoverRequired": "Každej označenej skupine najprv priraďte iného aktívneho vlastníka. Ak chcete ihneď odobrať prístup, pozastavte účet.",
+  "organization.users.handoverRequired":
+    "Každej označenej skupine najprv priraďte iného aktívneho vlastníka. Ak chcete ihneď odobrať prístup, pozastavte účet.",
   "organization.users.hiddenBadge": "Skrytý",
-  "organization.users.hideFromDirectory": "Skryť túto osobu vo vyhľadávaní v adresári pred používateľmi bez práv správcu",
+  "organization.users.hideFromDirectory":
+    "Skryť túto osobu vo vyhľadávaní v adresári pred používateľmi bez práv správcu",
   "organization.users.invite": "Pozvať nového používateľa",
   "organization.users.inviteByLink": "Namiesto odoslania e-mailu vytvoriť odkaz na zdieľanie",
-  "organization.users.inviteCopyMessageBody": "Dostali ste pozvánku do organizácie „{organization}“ v Open Workspace ({email}).\n\nOtvorte tento jednorazový odkaz a nastavte si účet:\n{link}",
+  "organization.users.inviteCopyMessageBody":
+    "Dostali ste pozvánku do organizácie „{organization}“ v Open Workspace ({email}).\n\nOtvorte tento jednorazový odkaz a nastavte si účet:\n{link}",
   "organization.users.inviteCreatedNotice": "Pozvánka pre {email} bola vytvorená.",
-  "organization.users.inviteLead": "Kto sa prihlási touto adresou overenou poskytovateľom identity, vstúpi do organizácie s vybratou rolou. Pozvánka platí 30 dní.",
-  "organization.users.inviteLinkLead": "Pošlite odkaz pozvanej osobe. Funguje iba raz a vytvorí jej účet. Odkaz sa už nezobrazí.",
-  "organization.users.inviteLinkRenewedLead": "Vytvoril sa nový jednorazový odkaz na pozvánku a pôvodný stratil platnosť. Pošlite ho priamo pozvanej osobe. Znova sa už nezobrazí.",
+  "organization.users.inviteLead":
+    "Kto sa prihlási touto adresou overenou poskytovateľom identity, vstúpi do organizácie s vybratou rolou. Pozvánka platí 30 dní.",
+  "organization.users.inviteLinkLead":
+    "Pošlite odkaz pozvanej osobe. Funguje iba raz a vytvorí jej účet. Odkaz sa už nezobrazí.",
+  "organization.users.inviteLinkRenewedLead":
+    "Vytvoril sa nový jednorazový odkaz na pozvánku a pôvodný stratil platnosť. Pošlite ho priamo pozvanej osobe. Znova sa už nezobrazí.",
   "organization.users.inviteLinkTitle": "Zdieľať tento odkaz na pozvánku",
-  "organization.users.inviteMailReady": "Pošta pracovného priestoru je pripravená. Automaticky sa odošle e-mailová pozvánka s jednorazovým odkazom na pripojenie.",
-  "organization.users.inviteMailSetupHint": "Ak chcete automaticky odosielať pozvánky, nastavte poštu pracovného priestoru.",
-  "organization.users.inviteNoMailSso": "E-mail sa neodošle. Pozvaná osoba sa pripojí automaticky po prihlásení cez firemnú prihlasovaciu službu.",
-  "organization.users.inviteNoMailWarning": "Pošta pracovného priestoru nie je nastavená, preto sa e-mail neodošle. Vyberte „Namiesto odoslania e-mailu vytvoriť odkaz na zdieľanie“ alebo najprv nastavte odosielanie pošty.",
-  "organization.users.inviteOwnEmailLead": "Pozve na túto adresu s vybranou rolou. Pozvánka je platná 30 dní. Ak je nastavená pošta pracovného priestoru, automaticky sa odošle jednorazový odkaz na pripojenie.",
-  "organization.users.inviteOwnLinkLead": "Vytvorí jednorazový odkaz platný 30 dní. Pošlite ho priamo pozvanej osobe, aby mohla zadať meno, nastaviť prístupový kľúč alebo heslo a pripojiť sa.",
+  "organization.users.inviteMailReady":
+    "Pošta pracovného priestoru je pripravená. Automaticky sa odošle e-mailová pozvánka s jednorazovým odkazom na pripojenie.",
+  "organization.users.inviteMailSetupHint":
+    "Ak chcete automaticky odosielať pozvánky, nastavte poštu pracovného priestoru.",
+  "organization.users.inviteNoMailSso":
+    "E-mail sa neodošle. Pozvaná osoba sa pripojí automaticky po prihlásení cez firemnú prihlasovaciu službu.",
+  "organization.users.inviteNoMailWarning":
+    "Pošta pracovného priestoru nie je nastavená, preto sa e-mail neodošle. Vyberte „Namiesto odoslania e-mailu vytvoriť odkaz na zdieľanie“ alebo najprv nastavte odosielanie pošty.",
+  "organization.users.inviteOwnEmailLead":
+    "Pozve na túto adresu s vybranou rolou. Pozvánka je platná 30 dní. Ak je nastavená pošta pracovného priestoru, automaticky sa odošle jednorazový odkaz na pripojenie.",
+  "organization.users.inviteOwnLinkLead":
+    "Vytvorí jednorazový odkaz platný 30 dní. Pošlite ho priamo pozvanej osobe, aby mohla zadať meno, nastaviť prístupový kľúč alebo heslo a pripojiť sa.",
   "organization.users.inviteSentEmailNotice": "Pozvánka bola odoslaná na adresu {email}.",
   "organization.users.issueBatchActivation": "Vydať aktivačné kódy",
   "organization.users.lastOwner": "Jediný aktívny vlastník skupiny",
-  "organization.users.lead": "Ľudia v organizácii. Používateľ s pozastaveným účtom tu nemôže pracovať, no súbory mu zostanú. Odobratím zanikne členstvo aj všetky súvisiace prístupy.",
+  "organization.users.lead":
+    "Ľudia v organizácii. Používateľ s pozastaveným účtom tu nemôže pracovať, no súbory mu zostanú. Odobratím zanikne členstvo aj všetky súvisiace prístupy.",
   "organization.users.link": "Odkaz",
   "organization.users.markDeparted": "Označiť odchod z organizácie",
   "organization.users.moreActions": "Ďalšie akcie pre {name}",
   "organization.users.noneMatching": "Tomuto filtru nezodpovedá žiadny používateľ.",
-  "organization.users.offboardLead": "Zaznamená odchod člena, ukončí aktívne relácie, zruší poverenia osobného agenta a uvoľní licenciu. V histórii zostane meno a snímka profilu.",
+  "organization.users.offboardLead":
+    "Zaznamená odchod člena, ukončí aktívne relácie, zruší poverenia osobného agenta a uvoľní licenciu. V histórii zostane meno a snímka profilu.",
   "organization.users.offboardReason": "Poznámka k odchodu (nepovinné)",
   "organization.users.offboardReasonPlaceholder": "Napr. odchod z firmy, skončenie zmluvy",
   "organization.users.offboardTitle": "Označiť odchod člena {name} z organizácie?",
   "organization.users.pendingBannerLabel": "Účty čakajúce na aktiváciu",
-  "organization.users.pendingBannerLead": "Vydajte jednorazové aktivačné kódy a odkazy, aby si členovia s vopred vytvorenými účtami mohli nastaviť prístupový kľúč alebo heslo.",
-  "organization.users.pendingBannerTitle": "{count, plural, one {# člen si ešte neaktivoval účet} few {# členovia si ešte neaktivovali účty} other {# členov si ešte neaktivovalo účty}}",
+  "organization.users.pendingBannerLead":
+    "Vydajte jednorazové aktivačné kódy a odkazy, aby si členovia s vopred vytvorenými účtami mohli nastaviť prístupový kľúč alebo heslo.",
+  "organization.users.pendingBannerTitle":
+    "{count, plural, one {# člen si ešte neaktivoval účet} few {# členovia si ešte neaktivovali účty} other {# členov si ešte neaktivovalo účty}}",
   "organization.users.reactivate": "Znova aktivovať",
   "organization.users.reading": "Výslovnosť",
-  "organization.users.readingLead": "Zadajte meno v pchin-jine, kane alebo latinke na vyhľadanie podľa výslovnosti a iniciál. Ak chcete výslovnosť odstrániť, pole nechajte prázdne.",
+  "organization.users.readingLead":
+    "Zadajte meno v pchin-jine, kane alebo latinke na vyhľadanie podľa výslovnosti a iniciál. Ak chcete výslovnosť odstrániť, pole nechajte prázdne.",
   "organization.users.readingOf": "Výslovnosť mena {name}",
-  "organization.users.recoveryLead": "Odkaz odovzdajte priamo danej osobe. Umožní jej raz sa prihlásiť a pridať prístupový kľúč alebo zvoliť nové heslo. Odkaz sa už nezobrazí a jeho použitie sa zaznamená v denníku auditu.",
+  "organization.users.recoveryLead":
+    "Odkaz odovzdajte priamo danej osobe. Umožní jej raz sa prihlásiť a pridať prístupový kľúč alebo zvoliť nové heslo. Odkaz sa už nezobrazí a jeho použitie sa zaznamená v denníku auditu.",
   "organization.users.recoveryLink": "Odkaz na obnovenie",
   "organization.users.recoveryTitle": "Odkaz na obnovenie pre {name}",
   "organization.users.remove": "Odobrať z organizácie",
-  "organization.users.removeLead": "Osoba stratí všetky prístupy vyplývajúce z členstva. Účet aj súbory, ktoré tu vlastní, zostanú zachované.",
+  "organization.users.removeLead":
+    "Osoba stratí všetky prístupy vyplývajúce z členstva. Účet aj súbory, ktoré tu vlastní, zostanú zachované.",
   "organization.users.removeName": "Odobrať z organizácie: {name}",
   "organization.users.removeTitle": "Odstrániť „{name}“?",
   "organization.users.searchLabel": "Filtrovať používateľov podľa mena alebo e-mailu",
@@ -1560,7 +1856,8 @@ export default {
   "organization.users.send": "Odoslať pozvánku",
   "organization.users.serviceMaintainer": "Správca údržby služby (odstráni sa automaticky)",
   "organization.users.serviceOwner": "Vlastník účtu služby",
-  "organization.users.serviceTransfer": "Najprv preveďte tieto účty služieb. Ak chcete ihneď zablokovať prístup, pozastavte účet člena.",
+  "organization.users.serviceTransfer":
+    "Najprv preveďte tieto účty služieb. Ak chcete ihneď zablokovať prístup, pozastavte účet člena.",
   "organization.users.setReading": "Nastaviť výslovnosť mena",
   "organization.users.statePendingActivation": "Čaká na aktiváciu",
   "organization.users.suspend": "Pozastaviť",
@@ -1569,14 +1866,19 @@ export default {
   "organization.users.thisOrganization": "vaša organizácia",
   "organization.users.title": "Používatelia",
   "organization.users.transferChoose": "Vybrať člena",
-  "organization.users.transferDrive": "Disk a Dokumenty: súbory, priečinky, webové lokality, postupy a zdieľané disky, ktoré spravuje len táto osoba",
-  "organization.users.transferLead": "Odkazy a zdieľanie zostanú nezmenené a prejdú na nového vlastníka. Každý odovzdaný súbor sa zapíše do denníka auditu. Už stiahnuté ani vytlačené kópie nemožno vziať späť.",
-  "organization.users.transferNotYours": "Vaša rola správcu neumožňuje odovzdať súbory. Ak ich chcete odovzdať niekomu inému, pred odobratím tejto osoby požiadajte správcu organizácie o prevod.",
-  "organization.users.transferred": "Prenesené: {files, plural, one {# súbor} few {# súbory} other {# súborov}} a {drives, plural, one {# zdieľaný disk} few {# zdieľané disky} other {# zdieľaných diskov}}.",
-  "organization.users.transferredMore": "Počet ďalších prenesených položiek vrátane postupov: {count, number}. Postupy spúšťané v mene pôvodného vlastníka sú vypnuté, kým ich nový vlastník nezapne.",
+  "organization.users.transferDrive":
+    "Disk a Dokumenty: súbory, priečinky, webové lokality, postupy a zdieľané disky, ktoré spravuje len táto osoba",
+  "organization.users.transferLead":
+    "Odkazy a zdieľanie zostanú nezmenené a prejdú na nového vlastníka. Každý odovzdaný súbor sa zapíše do denníka auditu. Už stiahnuté ani vytlačené kópie nemožno vziať späť.",
+  "organization.users.transferNotYours":
+    "Vaša rola správcu neumožňuje odovzdať súbory. Ak ich chcete odovzdať niekomu inému, pred odobratím tejto osoby požiadajte správcu organizácie o prevod.",
+  "organization.users.transferred":
+    "Prenesené: {files, plural, one {# súbor} few {# súbory} other {# súborov}} a {drives, plural, one {# zdieľaný disk} few {# zdieľané disky} other {# zdieľaných diskov}}.",
+  "organization.users.transferredMore":
+    "Počet ďalších prenesených položiek vrátane postupov: {count, number}. Postupy spúšťané v mene pôvodného vlastníka sú vypnuté, kým ich nový vlastník nezapne.",
   "organization.users.transferTitle": "Preniesť údaje",
   "organization.users.transferTo": "Preniesť na",
   "organization.users.viewTabs": "Zobrazenia členov adresára",
   "organization.users.workspaceMail": "Pošta pracovného priestoru",
-  "organization.you": "Vy"
+  "organization.you": "Vy",
 };

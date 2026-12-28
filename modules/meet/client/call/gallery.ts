@@ -1,5 +1,5 @@
-import type { types } from "mediasoup-client";
 import type { TrackSource } from "@open-workspace/core/call";
+import type { types } from "mediasoup-client";
 
 type Camera = Pick<types.Consumer, "track" | "closed" | "paused">;
 type Health = "pressure" | "clear" | "uncertain" | "thumbnail";
@@ -11,7 +11,9 @@ export function bufferScreen(consumer: Pick<types.Consumer, "rtpReceiver">) {
   if (!receiver || !("jitterBufferTarget" in receiver)) return;
   try {
     if (receiver.jitterBufferTarget == null) receiver.jitterBufferTarget = 120;
-  } catch { /* A browser may expose the hint but reject it for this receiver. */ }
+  } catch {
+    /* A browser may expose the hint but reject it for this receiver. */
+  }
 }
 interface Sample {
   id: string;
@@ -32,8 +34,8 @@ function health(before: Sample | undefined, after: Sample | undefined, hadHd: bo
   if (!(ms >= 400 && ms <= 3000 && frames >= 0 && packets > 0)) return "uncertain";
   const lost = Math.max(0, Number(after.packetsLost) - Number(before.packetsLost));
   const freezes = Number(after.freezeCount) - Number(before.freezeCount);
-  const decode = 1000 * (Number(after.totalDecodeTime) - Number(before.totalDecodeTime)) / frames;
-  const fps = 1000 * frames / ms;
+  const decode = (1000 * (Number(after.totalDecodeTime) - Number(before.totalDecodeTime))) / frames;
+  const fps = (1000 * frames) / ms;
   // A low-rate source is normal. A camera can also start at 270p and later lose its cadence.
   // A healthy 360p/15 economy stream should not keep every thumbnail disabled.
   const economy = Number(after.frameHeight) >= 360 && Number(after.frameHeight) < 720;
@@ -51,12 +53,19 @@ function health(before: Sample | undefined, after: Sample | undefined, hadHd: bo
 export function galleryPlayback(changed: () => void = () => {}) {
   const cameras = new Set<Camera>();
   const held = new Set<Camera>();
-  let previous: Sample | undefined, hadHd = false, hadMotion = false;
-  let level = 0, pressure = 0, clear = 0, unknown = 0, stableLow = 0;
+  let previous: Sample | undefined,
+    hadHd = false,
+    hadMotion = false;
+  let level = 0,
+    pressure = 0,
+    clear = 0,
+    unknown = 0,
+    stableLow = 0;
   function apply(next: number) {
     level = next;
     const keep = level === 0 ? cameras.size : level === 1 ? Math.ceil(cameras.size / 2) : 1;
-    let index = 0, notify = false;
+    let index = 0,
+      notify = false;
     for (const camera of cameras) {
       if (camera.closed) continue;
       if (index++ < keep) {
@@ -92,8 +101,11 @@ export function galleryPlayback(changed: () => void = () => {}) {
   function update(report?: RTCStatsReport) {
     if (cameras.size < 2) return;
     const primary = cameras.values().next().value!;
-    const current = report && [...report.values()].find(row => row.type === "inbound-rtp" &&
-      row.kind === "video" && row.trackIdentifier === primary.track.id);
+    const current =
+      report &&
+      [...report.values()].find(
+        (row) => row.type === "inbound-rtp" && row.kind === "video" && row.trackIdentifier === primary.track.id,
+      );
     if (current?.id !== previous?.id) {
       hadHd = hadMotion = false;
       pressure = clear = stableLow = 0;
@@ -123,15 +135,30 @@ export function galleryPlayback(changed: () => void = () => {}) {
       apply(level - 1);
     }
   }
-  return { add, update, held: (camera: Camera) => held.has(camera), get size() { return cameras.size; },
-    get level() { return level; }, get paused() { return held.size; } };
+  return {
+    add,
+    update,
+    held: (camera: Camera) => held.has(camera),
+    get size() {
+      return cameras.size;
+    },
+    get level() {
+      return level;
+    },
+    get paused() {
+      return held.size;
+    },
+  };
 }
 
 export function watchGallery(transport: types.Transport, changed?: () => void, random = Math.random) {
   const gallery = galleryPlayback(changed);
   let timer: ReturnType<typeof setTimeout> | undefined;
   async function check() {
-    if (transport.closed || gallery.size < 2) { timer = undefined; return; }
+    if (transport.closed || gallery.size < 2) {
+      timer = undefined;
+      return;
+    }
     const report = await transport.getStats().catch(() => undefined);
     if (transport.closed) return;
     gallery.update(report);
@@ -141,7 +168,9 @@ export function watchGallery(transport: types.Transport, changed?: () => void, r
   return (consumer: types.Consumer, source: TrackSource) => {
     const remove = gallery.add(consumer, source);
     if (!remove) return;
-    consumer.observer.once("close", () => { if (!transport.closed) remove(); });
+    consumer.observer.once("close", () => {
+      if (!transport.closed) remove();
+    });
     if (gallery.size >= 2) timer ??= setTimeout(check, 500 + Math.floor(random() * 500));
     return () => gallery.held(consumer);
   };

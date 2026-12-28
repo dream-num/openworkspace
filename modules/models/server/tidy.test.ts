@@ -16,11 +16,23 @@ test("the words of a text leave out case, punctuation and spacing, and count eac
 
 test("V5-02: an answer that only removes fillers and false starts and sets punctuation is the proposal, with the words as said beside it", () => {
   const spoken = "um so I think we should uh we should ship on on Friday";
-  assert.deepEqual(proposalOf(spoken, "So I think we should ship on Friday."), { text: "So I think we should ship on Friday.", spoken, changed: true });
+  assert.deepEqual(proposalOf(spoken, "So I think we should ship on Friday."), {
+    text: "So I think we should ship on Friday.",
+    spoken,
+    changed: true,
+  });
   // Quotation marks the model put around its answer are not the speaker's.
-  assert.deepEqual(proposalOf("uh send it today", "\"Send it today.\""), { text: "Send it today.", spoken: "uh send it today", changed: true });
+  assert.deepEqual(proposalOf("uh send it today", '"Send it today."'), {
+    text: "Send it today.",
+    spoken: "uh send it today",
+    changed: true,
+  });
   // Nothing to tidy: the same words back, and nothing to propose.
-  assert.deepEqual(proposalOf(" Send it today. ", "Send it today."), { text: "Send it today.", spoken: "Send it today.", changed: false });
+  assert.deepEqual(proposalOf(" Send it today. ", "Send it today."), {
+    text: "Send it today.",
+    spoken: "Send it today.",
+    changed: false,
+  });
   // Chinese, where a filler is a character or two and nothing is spaced.
   const chinese = "嗯那个我们明天开会";
   assert.deepEqual(proposalOf(chinese, "我们明天开会。"), { text: "我们明天开会。", spoken: chinese, changed: true });

@@ -11,13 +11,26 @@ import { UniverDocsTableMobileUIPlugin } from "@univerjs-pro/docs-table-ui";
 import { UniverDocsDrawingMobileUIPlugin } from "@univerjs/preset-docs-drawing";
 import { UniverDocsHyperLinkMobileUIPlugin } from "@univerjs/preset-docs-hyper-link";
 import { UniverDocsThreadCommentMobileUIPlugin } from "@univerjs/preset-docs-thread-comment";
-import { phonePlugins } from "./phone.ts";
 import { sharedPhonePlugins, workbench } from "./phone.shared.ts";
+import { phonePlugins } from "./phone.ts";
 
 // Docs and Smart Docs on a phone: every feature doc.plugins.ts registers that has a mobile part.
-export default phonePlugins([
-  ...sharedPhonePlugins, UniverDocsDrawingMobileUIPlugin, UniverDocsHyperLinkMobileUIPlugin, UniverDocsThreadCommentMobileUIPlugin,
-  UniverDocsCalloutMobileUIPlugin, UniverDocsChartMobileUIPlugin, UniverDocsCodeMobileUIPlugin, UniverDocsColumnMobileUIPlugin,
-  UniverDocsFormulaMobileUIPlugin, UniverDocsLatexMobileUIPlugin, UniverDocsListMobileUIPlugin, UniverDocsQuoteMobileUIPlugin,
-  UniverDocsShapeMobileUIPlugin, UniverDocsTableMobileUIPlugin,
-], workbench);
+export default phonePlugins(
+  [
+    ...sharedPhonePlugins,
+    UniverDocsDrawingMobileUIPlugin,
+    UniverDocsHyperLinkMobileUIPlugin,
+    UniverDocsThreadCommentMobileUIPlugin,
+    UniverDocsCalloutMobileUIPlugin,
+    UniverDocsChartMobileUIPlugin,
+    UniverDocsCodeMobileUIPlugin,
+    UniverDocsColumnMobileUIPlugin,
+    UniverDocsFormulaMobileUIPlugin,
+    UniverDocsLatexMobileUIPlugin,
+    UniverDocsListMobileUIPlugin,
+    UniverDocsQuoteMobileUIPlugin,
+    UniverDocsShapeMobileUIPlugin,
+    UniverDocsTableMobileUIPlugin,
+  ],
+  workbench,
+);

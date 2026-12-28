@@ -154,9 +154,19 @@ export const DEFAULT_BENCHMARK_OPTIONS: Required<Omit<BenchmarkOptions, "engine"
 };
 
 const WORKSPACE_ID = "default";
-const BENCH_KEYWORDS = ["quarterly", "roadmap", "architecture", "budget", "onboarding", "security", "launch", "operations"] as const;
+const BENCH_KEYWORDS = [
+  "quarterly",
+  "roadmap",
+  "architecture",
+  "budget",
+  "onboarding",
+  "security",
+  "launch",
+  "operations",
+] as const;
 const FILE_KINDS = ["doc", "sheet", "slide", "doc", "sheet"] as const;
-const BENCH_MODULES = "organization,authorization,admin,localization,files,drive,office,exchange,calendar,chat,rtc,meet,knowledge";
+const BENCH_MODULES =
+  "organization,authorization,admin,localization,files,drive,office,exchange,calendar,chat,rtc,meet,knowledge";
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -179,7 +189,17 @@ export function percentile(sorted: readonly number[], p: number): number {
 
 export function summarizeLatencies(samples: readonly number[], errors: number): LatencyStats {
   if (!samples.length) {
-    return { count: errors, errors, errorRate: errors ? 1 : 0, minMs: 0, meanMs: 0, p50Ms: 0, p95Ms: 0, p99Ms: 0, maxMs: 0 };
+    return {
+      count: errors,
+      errors,
+      errorRate: errors ? 1 : 0,
+      minMs: 0,
+      meanMs: 0,
+      p50Ms: 0,
+      p95Ms: 0,
+      p99Ms: 0,
+      maxMs: 0,
+    };
   }
   const sorted = [...samples].sort((a, b) => a - b);
   const sum = sorted.reduce((acc, value) => acc + value, 0);
@@ -217,30 +237,124 @@ type RequestFn = (
 
 const DEPARTMENT_TREE = [
   { id: "dept-eng", parentId: null, name: "Engineering", code: "ENG", path: "/dept-eng", sortOrder: 1 },
-  { id: "dept-eng-plat", parentId: "dept-eng", name: "Platform", code: "ENG-PLAT", path: "/dept-eng/dept-eng-plat", sortOrder: 1 },
-  { id: "dept-eng-prod", parentId: "dept-eng", name: "Product Engineering", code: "ENG-PROD", path: "/dept-eng/dept-eng-prod", sortOrder: 2 },
-  { id: "dept-eng-qa", parentId: "dept-eng", name: "Quality Assurance", code: "ENG-QA", path: "/dept-eng/dept-eng-qa", sortOrder: 3 },
-  { id: "dept-eng-sec", parentId: "dept-eng", name: "Security", code: "ENG-SEC", path: "/dept-eng/dept-eng-sec", sortOrder: 4 },
-  { id: "dept-eng-plat-db", parentId: "dept-eng-plat", name: "Storage & Database", code: "ENG-DB", path: "/dept-eng/dept-eng-plat/dept-eng-plat-db", sortOrder: 1 },
+  {
+    id: "dept-eng-plat",
+    parentId: "dept-eng",
+    name: "Platform",
+    code: "ENG-PLAT",
+    path: "/dept-eng/dept-eng-plat",
+    sortOrder: 1,
+  },
+  {
+    id: "dept-eng-prod",
+    parentId: "dept-eng",
+    name: "Product Engineering",
+    code: "ENG-PROD",
+    path: "/dept-eng/dept-eng-prod",
+    sortOrder: 2,
+  },
+  {
+    id: "dept-eng-qa",
+    parentId: "dept-eng",
+    name: "Quality Assurance",
+    code: "ENG-QA",
+    path: "/dept-eng/dept-eng-qa",
+    sortOrder: 3,
+  },
+  {
+    id: "dept-eng-sec",
+    parentId: "dept-eng",
+    name: "Security",
+    code: "ENG-SEC",
+    path: "/dept-eng/dept-eng-sec",
+    sortOrder: 4,
+  },
+  {
+    id: "dept-eng-plat-db",
+    parentId: "dept-eng-plat",
+    name: "Storage & Database",
+    code: "ENG-DB",
+    path: "/dept-eng/dept-eng-plat/dept-eng-plat-db",
+    sortOrder: 1,
+  },
   { id: "dept-sales", parentId: null, name: "Sales", code: "SLS", path: "/dept-sales", sortOrder: 2 },
-  { id: "dept-sales-amer", parentId: "dept-sales", name: "Americas", code: "SLS-AM", path: "/dept-sales/dept-sales-amer", sortOrder: 1 },
-  { id: "dept-sales-emea", parentId: "dept-sales", name: "EMEA", code: "SLS-EM", path: "/dept-sales/dept-sales-emea", sortOrder: 2 },
-  { id: "dept-sales-apac", parentId: "dept-sales", name: "APAC", code: "SLS-AP", path: "/dept-sales/dept-sales-apac", sortOrder: 3 },
+  {
+    id: "dept-sales-amer",
+    parentId: "dept-sales",
+    name: "Americas",
+    code: "SLS-AM",
+    path: "/dept-sales/dept-sales-amer",
+    sortOrder: 1,
+  },
+  {
+    id: "dept-sales-emea",
+    parentId: "dept-sales",
+    name: "EMEA",
+    code: "SLS-EM",
+    path: "/dept-sales/dept-sales-emea",
+    sortOrder: 2,
+  },
+  {
+    id: "dept-sales-apac",
+    parentId: "dept-sales",
+    name: "APAC",
+    code: "SLS-AP",
+    path: "/dept-sales/dept-sales-apac",
+    sortOrder: 3,
+  },
   { id: "dept-ops", parentId: null, name: "Operations", code: "OPS", path: "/dept-ops", sortOrder: 3 },
-  { id: "dept-ops-it", parentId: "dept-ops", name: "IT Infrastructure", code: "OPS-IT", path: "/dept-ops/dept-ops-it", sortOrder: 1 },
-  { id: "dept-ops-fin", parentId: "dept-ops", name: "Finance", code: "OPS-FIN", path: "/dept-ops/dept-ops-fin", sortOrder: 2 },
-  { id: "dept-ops-hr", parentId: "dept-ops", name: "People & HR", code: "OPS-HR", path: "/dept-ops/dept-ops-hr", sortOrder: 3 },
-  { id: "dept-ops-legal", parentId: "dept-ops", name: "Legal", code: "OPS-LEG", path: "/dept-ops/dept-ops-legal", sortOrder: 4 },
+  {
+    id: "dept-ops-it",
+    parentId: "dept-ops",
+    name: "IT Infrastructure",
+    code: "OPS-IT",
+    path: "/dept-ops/dept-ops-it",
+    sortOrder: 1,
+  },
+  {
+    id: "dept-ops-fin",
+    parentId: "dept-ops",
+    name: "Finance",
+    code: "OPS-FIN",
+    path: "/dept-ops/dept-ops-fin",
+    sortOrder: 2,
+  },
+  {
+    id: "dept-ops-hr",
+    parentId: "dept-ops",
+    name: "People & HR",
+    code: "OPS-HR",
+    path: "/dept-ops/dept-ops-hr",
+    sortOrder: 3,
+  },
+  {
+    id: "dept-ops-legal",
+    parentId: "dept-ops",
+    name: "Legal",
+    code: "OPS-LEG",
+    path: "/dept-ops/dept-ops-legal",
+    sortOrder: 4,
+  },
   { id: "dept-mkt", parentId: null, name: "Marketing", code: "MKT", path: "/dept-mkt", sortOrder: 4 },
 ] as const;
 
 const GROUP_NAMES = [
-  "All Hands", "Engineering Leads", "Product Council", "Sales Ops",
-  "Security Response", "Release Captains", "Customer Advisory", "Office Ops",
+  "All Hands",
+  "Engineering Leads",
+  "Product Council",
+  "Sales Ops",
+  "Security Response",
+  "Release Captains",
+  "Customer Advisory",
+  "Office Ops",
 ] as const;
 
 /** Runs async work over items with bounded concurrency to keep seeding fast without flooding Postgres pools. */
-async function batchRun<T>(items: readonly T[], concurrency: number, fn: (item: T, index: number) => Promise<void>): Promise<void> {
+async function batchRun<T>(
+  items: readonly T[],
+  concurrency: number,
+  fn: (item: T, index: number) => Promise<void>,
+): Promise<void> {
   let cursor = 0;
   const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
     while (cursor < items.length) {
@@ -264,8 +378,46 @@ export async function seed300SeatWorkspace(
   const users: SeededWorkspace["users"] = [];
 
   // 1. Seed 300 active users, memberships, and sessions for active benchmark users.
-  const firstNames = ["Ada", "Grace", "Alan", "Linus", "Margaret", "Ken", "Barbara", "Donald", "Radia", "Tim", "Frances", "Vint", "Hedy", "Leslie", "Whitfield", "Shafi"];
-  const lastNames = ["Lovelace", "Hopper", "Turing", "Torvalds", "Hamilton", "Thompson", "Liskov", "Knuth", "Perlman", "Berners", "Allen", "Cerf", "Lamarr", "Lamport", "Diffie", "Goldwasser", "Brooks", "Wirth", "Backus", "Ritchie"];
+  const firstNames = [
+    "Ada",
+    "Grace",
+    "Alan",
+    "Linus",
+    "Margaret",
+    "Ken",
+    "Barbara",
+    "Donald",
+    "Radia",
+    "Tim",
+    "Frances",
+    "Vint",
+    "Hedy",
+    "Leslie",
+    "Whitfield",
+    "Shafi",
+  ];
+  const lastNames = [
+    "Lovelace",
+    "Hopper",
+    "Turing",
+    "Torvalds",
+    "Hamilton",
+    "Thompson",
+    "Liskov",
+    "Knuth",
+    "Perlman",
+    "Berners",
+    "Allen",
+    "Cerf",
+    "Lamarr",
+    "Lamport",
+    "Diffie",
+    "Goldwasser",
+    "Brooks",
+    "Wirth",
+    "Backus",
+    "Ritchie",
+  ];
   const leafDepartments = DEPARTMENT_TREE.filter((d) => d.parentId !== null);
 
   const userSeeds = Array.from({ length: options.seats }, (_, i) => {
@@ -288,7 +440,14 @@ export async function seed300SeatWorkspace(
     }
   });
   for (const entry of userSeeds) {
-    users.push({ id: entry.id, name: entry.name, email: entry.email, departmentId: entry.deptId, cookie: entry.cookie, origin });
+    users.push({
+      id: entry.id,
+      name: entry.name,
+      email: entry.email,
+      departmentId: entry.deptId,
+      cookie: entry.cookie,
+      origin,
+    });
   }
   await database.accounts.addAdministrator(users[0].email, now);
   await database.accounts.claimAdministrator(users[0].email, users[0].id);
@@ -369,7 +528,12 @@ export async function seed300SeatWorkspace(
     // Add 40 members per shared drive (covering active sessions and broader org).
     for (let m = 1; m < 40 && m < users.length; m++) {
       const member = users[(d * 7 + m) % users.length];
-      await database.files.putTeamDriveMember(WORKSPACE_ID, driveId, member.id, m < 5 ? "contentManager" : "contributor");
+      await database.files.putTeamDriveMember(
+        WORKSPACE_ID,
+        driveId,
+        member.id,
+        m < 5 ? "contentManager" : "contributor",
+      );
     }
 
     // Create 3 folders inside each shared drive and files inside them.
@@ -554,10 +718,15 @@ export async function seed300SeatWorkspace(
     for (let m = 0; m < options.messagesPerSpace; m++) {
       const sender = users[m % options.activeSessions];
       const keyword = BENCH_KEYWORDS[(s + m) % BENCH_KEYWORDS.length];
-      const sent = await request("POST", "/workspace-api/capabilities/chat.message.send", { cookie: sender.cookie, origin }, {
-        conversation: space.id,
-        text: `${keyword} update #${m + 1} for ${DEPARTMENT_TREE[s % DEPARTMENT_TREE.length].name} team review.`,
-      });
+      const sent = await request(
+        "POST",
+        "/workspace-api/capabilities/chat.message.send",
+        { cookie: sender.cookie, origin },
+        {
+          conversation: space.id,
+          text: `${keyword} update #${m + 1} for ${DEPARTMENT_TREE[s % DEPARTMENT_TREE.length].name} team review.`,
+        },
+      );
       if (sent.status !== 200) {
         throw new Error(`Failed to seed chat message ${s}/${m}: ${sent.status} ${sent.bodyText}`);
       }
@@ -599,19 +768,21 @@ export async function seed300SeatWorkspace(
       places,
       revision,
       updatedAt: entry.modifiedAt,
-      passages: [{
-        passage: {
-          id: passageId,
-          resource: ref,
-          language: "en-US",
-          text,
-          field: "body",
-          revision,
-          updatedAt: entry.modifiedAt,
-          anchor: { kind: "file" },
+      passages: [
+        {
+          passage: {
+            id: passageId,
+            resource: ref,
+            language: "en-US",
+            text,
+            field: "body",
+            revision,
+            updatedAt: entry.modifiedAt,
+            anchor: { kind: "file" },
+          },
+          words,
         },
-        words,
-      }],
+      ],
     });
     totalPassages++;
   }
@@ -620,10 +791,15 @@ export async function seed300SeatWorkspace(
   const meetingCodes: string[] = [];
   for (let m = 0; m < options.meetings; m++) {
     const host = users[m % options.activeSessions];
-    const res = await request("POST", "/workspace-api/capabilities/meet.meeting.create", { cookie: host.cookie, origin }, {
-      title: `${BENCH_KEYWORDS[m % BENCH_KEYWORDS.length]} Standup #${m + 1}`,
-      access: "trusted",
-    });
+    const res = await request(
+      "POST",
+      "/workspace-api/capabilities/meet.meeting.create",
+      { cookie: host.cookie, origin },
+      {
+        title: `${BENCH_KEYWORDS[m % BENCH_KEYWORDS.length]} Standup #${m + 1}`,
+        access: "trusted",
+      },
+    );
     if (res.status !== 200) {
       throw new Error(`Failed to seed meeting ${m}: ${res.status} ${res.bodyText}`);
     }
@@ -756,7 +932,9 @@ export async function run300SeatBenchmark(input: BenchmarkOptions): Promise<Benc
     ...input,
   };
   const dataDir = mkdtempSync(join(tmpdir(), `ow-bench300-${input.engine}-`));
-  const { createHomeserver } = await import(new URL("../../../tests/support/matrix-homeserver.mjs", import.meta.url).href);
+  const { createHomeserver } = await import(
+    new URL("../../../tests/support/matrix-homeserver.mjs", import.meta.url).href
+  );
   const jwtKey = "bp46-bench-matrix-key";
   const matrix = createHomeserver({
     jwtKey,
@@ -781,7 +959,9 @@ export async function run300SeatBenchmark(input: BenchmarkOptions): Promise<Benc
     const config = readConfig({
       WORKSPACE_DATA: dataDir,
       WORKSPACE_DATABASE: input.engine,
-      ...(databaseUrl ? { WORKSPACE_DATABASE_URL: databaseUrl, WORKSPACE_DATABASE_POOL: String(options.postgresPool) } : {}),
+      ...(databaseUrl
+        ? { WORKSPACE_DATABASE_URL: databaseUrl, WORKSPACE_DATABASE_POOL: String(options.postgresPool) }
+        : {}),
       WORKSPACE_AUTH: "oidc",
       WORKSPACE_URL: baseOrigin,
       WORKSPACE_OIDC_ISSUER: "http://127.0.0.1:9",
@@ -795,7 +975,9 @@ export async function run300SeatBenchmark(input: BenchmarkOptions): Promise<Benc
     });
 
     server = await compose(config, undefined, undefined, {
-      outsideTransport: async () => { throw new Error("Outside network disabled during benchmark."); },
+      outsideTransport: async () => {
+        throw new Error("Outside network disabled during benchmark.");
+      },
     });
 
     let origin = baseOrigin;
@@ -868,9 +1050,16 @@ export async function run300SeatBenchmark(input: BenchmarkOptions): Promise<Benc
     let totalErrors = 0;
     const errorSamples: string[] = [];
     const opList: BenchmarkOperation[] = [
-      "drive.file.list", "drive.file.search", "drive.file.open", "drive.file.update",
-      "calendar.event.list", "chat.message.list", "chat.message.send",
-      "directory.lookup", "knowledge.search", "meet.call.join",
+      "drive.file.list",
+      "drive.file.search",
+      "drive.file.open",
+      "drive.file.update",
+      "calendar.event.list",
+      "chat.message.list",
+      "chat.message.send",
+      "directory.lookup",
+      "knowledge.search",
+      "meet.call.join",
     ];
     const perOpSamples = new Map<BenchmarkOperation, number[]>(opList.map((op) => [op, []]));
     const perOpErrors = new Map<BenchmarkOperation, number>(opList.map((op) => [op, 0]));
@@ -931,7 +1120,7 @@ export async function run300SeatBenchmark(input: BenchmarkOptions): Promise<Benc
         arch: process.arch,
         cpuModel: cpuList[0]?.model ?? "unknown",
         cpuCores: cpuList.length,
-        totalMemoryGb: round2(totalmem() / (1024 ** 3)),
+        totalMemoryGb: round2(totalmem() / 1024 ** 3),
         nodeVersion: process.version,
       },
       config: {
@@ -972,17 +1161,31 @@ export function formatBenchmarkMarkdown(results: readonly BenchmarkResult[]): st
     lines.push(`## Engine: \`${r.engine}\``);
     lines.push("");
     lines.push(`- **Timestamp:** ${r.timestamp}`);
-    lines.push(`- **Machine:** ${r.machine.cpuModel} (${r.machine.cpuCores} vCPU, ${r.machine.totalMemoryGb} GB RAM, ${r.machine.platform}/${r.machine.arch}, Node ${r.machine.nodeVersion})`);
-    lines.push(`- **Dataset:** ${r.dataset.users} seats, ${r.dataset.departments} departments, ${r.dataset.groups} groups, ${r.dataset.sharedDrives} shared drives, ${r.dataset.files} Drive files, ${r.dataset.calendarEvents} events, ${r.dataset.chatSpaces} chat spaces (${r.dataset.chatMessages} messages), ${r.dataset.indexedPassages} search passages, ${r.dataset.meetings} meetings (seeded in ${r.dataset.seedDurationMs} ms)`);
-    lines.push(`- **Load:** ${r.config.concurrency} concurrent active users, ${r.config.totalRequests} mixed HTTP requests in ${r.durationMs} ms (**${r.throughputRps} req/s**, **${(r.overall.errorRate * 100).toFixed(2)}% errors**)`);
-    lines.push(`- **Overall latency:** p50 **${r.overall.p50Ms} ms**, p95 **${r.overall.p95Ms} ms**, p99 **${r.overall.p99Ms} ms**, max ${r.overall.maxMs} ms`);
-    lines.push(`- **Event-loop lag:** p50 ${r.eventLoopLagMs.p50} ms, p95 ${r.eventLoopLagMs.p95} ms, p99 ${r.eventLoopLagMs.p99} ms`);
-    lines.push(`- **Memory:** RSS ${r.memory.before.rssMb} MB → peak ${r.memory.peak.rssMb} MB → after ${r.memory.after.rssMb} MB (Δ ${r.memory.rssDeltaMb} MB); Heap ${r.memory.before.heapUsedMb} MB → ${r.memory.after.heapUsedMb} MB (Δ ${r.memory.heapDeltaMb} MB)`);
+    lines.push(
+      `- **Machine:** ${r.machine.cpuModel} (${r.machine.cpuCores} vCPU, ${r.machine.totalMemoryGb} GB RAM, ${r.machine.platform}/${r.machine.arch}, Node ${r.machine.nodeVersion})`,
+    );
+    lines.push(
+      `- **Dataset:** ${r.dataset.users} seats, ${r.dataset.departments} departments, ${r.dataset.groups} groups, ${r.dataset.sharedDrives} shared drives, ${r.dataset.files} Drive files, ${r.dataset.calendarEvents} events, ${r.dataset.chatSpaces} chat spaces (${r.dataset.chatMessages} messages), ${r.dataset.indexedPassages} search passages, ${r.dataset.meetings} meetings (seeded in ${r.dataset.seedDurationMs} ms)`,
+    );
+    lines.push(
+      `- **Load:** ${r.config.concurrency} concurrent active users, ${r.config.totalRequests} mixed HTTP requests in ${r.durationMs} ms (**${r.throughputRps} req/s**, **${(r.overall.errorRate * 100).toFixed(2)}% errors**)`,
+    );
+    lines.push(
+      `- **Overall latency:** p50 **${r.overall.p50Ms} ms**, p95 **${r.overall.p95Ms} ms**, p99 **${r.overall.p99Ms} ms**, max ${r.overall.maxMs} ms`,
+    );
+    lines.push(
+      `- **Event-loop lag:** p50 ${r.eventLoopLagMs.p50} ms, p95 ${r.eventLoopLagMs.p95} ms, p99 ${r.eventLoopLagMs.p99} ms`,
+    );
+    lines.push(
+      `- **Memory:** RSS ${r.memory.before.rssMb} MB → peak ${r.memory.peak.rssMb} MB → after ${r.memory.after.rssMb} MB (Δ ${r.memory.rssDeltaMb} MB); Heap ${r.memory.before.heapUsedMb} MB → ${r.memory.after.heapUsedMb} MB (Δ ${r.memory.heapDeltaMb} MB)`,
+    );
     lines.push("");
     lines.push("| Operation | Count | Errors | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) |");
     lines.push("| --- | ---: | ---: | ---: | ---: | ---: | ---: |");
     for (const [op, stats] of Object.entries(r.operations)) {
-      lines.push(`| \`${op}\` | ${stats.count} | ${stats.errors} | ${stats.p50Ms} | ${stats.p95Ms} | ${stats.p99Ms} | ${stats.maxMs} |`);
+      lines.push(
+        `| \`${op}\` | ${stats.count} | ${stats.errors} | ${stats.p50Ms} | ${stats.p95Ms} | ${stats.p99Ms} | ${stats.maxMs} |`,
+      );
     }
     if (r.errorSamples.length) {
       lines.push("");

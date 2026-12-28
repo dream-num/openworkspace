@@ -45,7 +45,10 @@ describe("meet sound-effects state transitions", () => {
     assert.deepEqual(diffCallSoundEvents(joined, selfRaised, "p1", false), []);
 
     // Lobby knock chimes for hosts only.
-    const knocked: CallSnapshotLike = { participants: [person("p1"), person("p2"), person("p3", { admission: "waiting" })], invitations: [] };
+    const knocked: CallSnapshotLike = {
+      participants: [person("p1"), person("p2"), person("p3", { admission: "waiting" })],
+      invitations: [],
+    };
     assert.deepEqual(diffCallSoundEvents(joined, knocked, "p1", true), ["call-knock"]);
     assert.deepEqual(diffCallSoundEvents(joined, knocked, "p1", false), []);
 
@@ -57,8 +60,24 @@ describe("meet sound-effects state transitions", () => {
   it("suppresses peer join/leave chimes in large meetings over 10 participants", () => {
     const ten = Array.from({ length: 10 }, (_, i) => person(`p${i + 1}`));
     const eleven = [...ten, person("p11")];
-    assert.deepEqual(diffCallSoundEvents({ participants: ten, invitations: [] }, { participants: eleven, invitations: [] }, "p1", true), []);
-    assert.deepEqual(diffCallSoundEvents({ participants: eleven, invitations: [] }, { participants: ten, invitations: [] }, "p1", true), []);
+    assert.deepEqual(
+      diffCallSoundEvents(
+        { participants: ten, invitations: [] },
+        { participants: eleven, invitations: [] },
+        "p1",
+        true,
+      ),
+      [],
+    );
+    assert.deepEqual(
+      diffCallSoundEvents(
+        { participants: eleven, invitations: [] },
+        { participants: ten, invitations: [] },
+        "p1",
+        true,
+      ),
+      [],
+    );
   });
 
   it("plays outgoing ringback only for active direct/Chat calls while waiting for an offered invitee", () => {
@@ -67,7 +86,10 @@ describe("meet sound-effects state transitions", () => {
     assert.equal(shouldPlayRingback("meeting", ringing, true), false);
     assert.equal(shouldPlayRingback("call", ringing, false), false);
 
-    const answered: CallSnapshotLike = { participants: [person("p1"), person("p2")], invitations: [invite("accepted")] };
+    const answered: CallSnapshotLike = {
+      participants: [person("p1"), person("p2")],
+      invitations: [invite("accepted")],
+    };
     assert.equal(shouldPlayRingback("call", answered, true), false);
 
     const declined: CallSnapshotLike = { participants: [person("p1")], invitations: [invite("declined")] };

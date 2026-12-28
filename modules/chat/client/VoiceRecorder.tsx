@@ -1,9 +1,9 @@
-import { VOICE_AUDIO } from "@open-workspace/core/voice";
 import { translate, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { CirclePause, Mic, Play, RefreshCw, Send, Stop, Trash2 } from "@open-workspace/client-core/ui/icons";
 import { useVoiceMeter } from "@open-workspace/client-core/voice";
 import { openMicrophone, type Microphone } from "@open-workspace/client-core/voice/capture";
+import { VOICE_AUDIO } from "@open-workspace/core/voice";
 import { useEffect, useRef, useState } from "react";
 import type { VoiceDraft } from "./api";
 import { Bars } from "./Message";
@@ -19,18 +19,25 @@ import { barsOf, clock, RECORDING_TYPE, wavOf } from "./recording";
  */
 
 type Phase = "starting" | "recording" | "recorded" | "sending";
-interface Clip { id: string; bytes: Uint8Array; seconds: number; waveform: number[]; url: string }
+interface Clip {
+  id: string;
+  bytes: Uint8Array;
+  seconds: number;
+  waveform: number[];
+  url: string;
+}
 
 /** How far a finger slides to delete (left) or to lock (up), and how long a press is a hold: the voice input's own. */
 const SLIDE = 55;
 const HOLD_MS = 320;
 
-const base64 = (bytes: Uint8Array) => new Promise<string>((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
-  reader.onerror = () => reject(new Error(translate("chat.voice.cannotRead"), { cause: reader.error }));
-  reader.readAsDataURL(new Blob([bytes as BlobPart]));
-});
+const base64 = (bytes: Uint8Array) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => reject(new Error(translate("chat.voice.cannotRead"), { cause: reader.error }));
+    reader.readAsDataURL(new Blob([bytes as BlobPart]));
+  });
 
 export interface VoiceRecorderProps {
   /** The longest recording, in seconds: reached, it stops and waits to be heard or sent. */
@@ -49,7 +56,15 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
   const [playing, setPlaying] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLAudioElement>(null);
-  const capture = useRef<{ lifetime: AbortController; frames: ArrayBuffer[]; levels: number[]; bytes: number; microphone?: Microphone; then?: "review" | "send" | "limit"; ending?: boolean }>(undefined);
+  const capture = useRef<{
+    lifetime: AbortController;
+    frames: ArrayBuffer[];
+    levels: number[];
+    bytes: number;
+    microphone?: Microphone;
+    then?: "review" | "send" | "limit";
+    ending?: boolean;
+  }>(undefined);
   const kept = useRef<Clip | undefined>(undefined);
   const gesture = useRef<{ x: number; y: number; at: number } | undefined>(undefined);
   const suppressClick = useRef(false);
@@ -70,41 +85,68 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
     meter.reset();
   }
   // Leaving the composer lets go of the microphone and of what was recorded.
-  useEffect(() => () => { capture.current?.lifetime.abort(); if (kept.current) URL.revokeObjectURL(kept.current.url); }, []);
+  useEffect(
+    () => () => {
+      capture.current?.lifetime.abort();
+      if (kept.current) URL.revokeObjectURL(kept.current.url);
+    },
+    [],
+  );
 
   /** Opens the microphone and records. `afresh` after a recording was given up for another, whose state is not applied yet. */
   function start(afresh = false) {
     if (phase && !afresh) return;
-    const own = { lifetime: new AbortController(), frames: [] as ArrayBuffer[], levels: [] as number[], bytes: 0 } as NonNullable<typeof capture.current>;
+    const own = {
+      lifetime: new AbortController(),
+      frames: [] as ArrayBuffer[],
+      levels: [] as number[],
+      bytes: 0,
+    } as NonNullable<typeof capture.current>;
     capture.current = own;
     setPhase("starting");
     setStatus(t("chat.voice.starting"));
-    openMicrophone(own.lifetime.signal, (frame) => {
-      if (capture.current !== own) return;
-      // What is past the longest recording is not kept; the recording ends there (VOI-008).
-      if (own.bytes >= maxSeconds * VOICE_AUDIO.bytesPerSecond) return;
-      own.frames.push(frame.pcm);
-      own.levels.push(frame.level);
-      own.bytes += frame.pcm.byteLength;
-      setSeconds(own.bytes / VOICE_AUDIO.bytesPerSecond);
-      meter.measure(frame.level);
-      if (own.bytes >= maxSeconds * VOICE_AUDIO.bytesPerSecond) void finish("limit");
-    }, () => {
-      if (capture.current !== own || own.ending) return;
-      // The microphone went away: what was recorded until then stays, to be heard or sent.
-      void finish("review").then(() => { if (!kept.current) setStatus(t("chat.voice.interrupted")); });
-    }).then((microphone) => {
-      if (capture.current !== own) { microphone.cancel(); return; }
-      own.microphone = microphone;
-      setPhase("recording");
-      setStatus(t("chat.voice.recording"));
-      if (own.then) void finish(own.then);
-    }, (error: unknown) => {
-      if (capture.current !== own) return;
-      reset();
-      const name = error instanceof DOMException ? error.name : "";
-      setStatus(name === "NotAllowedError" || name === "SecurityError" ? t("chat.voice.permission") : t("chat.voice.noMicrophone"));
-    });
+    openMicrophone(
+      own.lifetime.signal,
+      (frame) => {
+        if (capture.current !== own) return;
+        // What is past the longest recording is not kept; the recording ends there (VOI-008).
+        if (own.bytes >= maxSeconds * VOICE_AUDIO.bytesPerSecond) return;
+        own.frames.push(frame.pcm);
+        own.levels.push(frame.level);
+        own.bytes += frame.pcm.byteLength;
+        setSeconds(own.bytes / VOICE_AUDIO.bytesPerSecond);
+        meter.measure(frame.level);
+        if (own.bytes >= maxSeconds * VOICE_AUDIO.bytesPerSecond) void finish("limit");
+      },
+      () => {
+        if (capture.current !== own || own.ending) return;
+        // The microphone went away: what was recorded until then stays, to be heard or sent.
+        void finish("review").then(() => {
+          if (!kept.current) setStatus(t("chat.voice.interrupted"));
+        });
+      },
+    ).then(
+      (microphone) => {
+        if (capture.current !== own) {
+          microphone.cancel();
+          return;
+        }
+        own.microphone = microphone;
+        setPhase("recording");
+        setStatus(t("chat.voice.recording"));
+        if (own.then) void finish(own.then);
+      },
+      (error: unknown) => {
+        if (capture.current !== own) return;
+        reset();
+        const name = error instanceof DOMException ? error.name : "";
+        setStatus(
+          name === "NotAllowedError" || name === "SecurityError"
+            ? t("chat.voice.permission")
+            : t("chat.voice.noMicrophone"),
+        );
+      },
+    );
   }
 
   /** Ends the recording: to be heard first, or sent at once. */
@@ -112,20 +154,37 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
     const own = capture.current;
     if (!own || own.ending) return;
     // Asked before the microphone opened: it ends as soon as it has.
-    if (!own.microphone) { own.then = then; return; }
+    if (!own.microphone) {
+      own.then = then;
+      return;
+    }
     own.ending = true;
     await own.microphone.finish();
     if (capture.current !== own) return;
-    if (!own.bytes) { reset(); setStatus(t("chat.voice.nothing")); return; }
+    if (!own.bytes) {
+      reset();
+      setStatus(t("chat.voice.nothing"));
+      return;
+    }
     const bytes = wavOf(own.frames, VOICE_AUDIO.sampleRate);
-    const made: Clip = { id: crypto.randomUUID(), bytes, seconds: own.bytes / VOICE_AUDIO.bytesPerSecond, waveform: barsOf(own.levels), url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: RECORDING_TYPE })) };
+    const made: Clip = {
+      id: crypto.randomUUID(),
+      bytes,
+      seconds: own.bytes / VOICE_AUDIO.bytesPerSecond,
+      waveform: barsOf(own.levels),
+      url: URL.createObjectURL(new Blob([bytes as BlobPart], { type: RECORDING_TYPE })),
+    };
     capture.current = undefined;
     kept.current = made;
     setClip(made);
     setSeconds(made.seconds);
     if (then === "send") return deliver(made);
     setPhase("recorded");
-    setStatus(then === "limit" ? t("chat.voice.limit", { minutes: Math.max(1, Math.round(maxSeconds / 60)) }) : t("chat.voice.recorded"));
+    setStatus(
+      then === "limit"
+        ? t("chat.voice.limit", { minutes: Math.max(1, Math.round(maxSeconds / 60)) })
+        : t("chat.voice.recorded"),
+    );
   }
 
   async function deliver(made = kept.current) {
@@ -134,7 +193,15 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
     setPhase("sending");
     setStatus(t("chat.voice.sending"));
     try {
-      await send.current({ audio: await base64(made.bytes), mediaType: RECORDING_TYPE, seconds: Math.round(made.seconds * 10) / 10, waveform: made.waveform }, made.id);
+      await send.current(
+        {
+          audio: await base64(made.bytes),
+          mediaType: RECORDING_TYPE,
+          seconds: Math.round(made.seconds * 10) / 10,
+          waveform: made.waveform,
+        },
+        made.id,
+      );
       if (!root.current) return;
       reset();
       setStatus(t("chat.voice.sent"));
@@ -171,56 +238,163 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
   if (!selected && !phase) return null;
   const recording = phase === "starting" || phase === "recording";
   const label = recording ? t("chat.voice.stop") : t("chat.voice.record");
-  return <div ref={root} className="ch-rec" data-phase={phase ?? "idle"}
-    onKeyDown={(event) => { if (event.key === "Escape" && phase && phase !== "sending") { event.preventDefault(); event.stopPropagation(); discard(); } }}>
-    {(!phase || recording) && <button type="button" className="ch-rec-mic" aria-label={label} title={label} aria-pressed={recording}
-      onPointerDown={(event) => {
-        if (event.pointerType !== "touch") { suppressClick.current = false; return; }
-        if (phase) return;
-        gesture.current = { x: event.clientX, y: event.clientY, at: performance.now() };
-        event.currentTarget.setPointerCapture(event.pointerId);
-        suppressClick.current = true;
-        start();
+  return (
+    <div
+      ref={root}
+      className="ch-rec"
+      data-phase={phase ?? "idle"}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && phase && phase !== "sending") {
+          event.preventDefault();
+          event.stopPropagation();
+          discard();
+        }
       }}
-      onPointerMove={(event) => {
-        const held = gesture.current;
-        if (!held) return;
-        if (held.x - event.clientX >= SLIDE) { gesture.current = undefined; discard(); }
-        // Locked: letting go no longer ends it, Stop and Send do.
-        else if (held.y - event.clientY >= SLIDE) gesture.current = undefined;
-      }}
-      onPointerUp={() => {
-        const held = gesture.current;
-        gesture.current = undefined;
-        setTimeout(() => { suppressClick.current = false; }, 0);
-        if (held && performance.now() - held.at >= HOLD_MS) void finish("send");
-      }}
-      onPointerCancel={() => { if (gesture.current) discard(); gesture.current = undefined; suppressClick.current = false; }}
-      // A finger held on the microphone records; it does not ask for a menu.
-      onContextMenu={(event) => { if (gesture.current) event.preventDefault(); }}
-      onClick={() => {
-        if (suppressClick.current) { suppressClick.current = false; return; }
-        if (recording) void finish("review"); else start();
-      }}><Mic aria-hidden="true" size={24} filled={recording}/></button>}
-    {recording && <>
-      <span className="ch-rec-meter" aria-hidden="true">{meter.bars()}</span>
-      <span className="ch-rec-time" aria-hidden="true">{clock(seconds)}</span>
-      <button type="button" aria-label={t("chat.voice.delete")} title={t("chat.voice.delete")} onClick={discard}><Trash2 aria-hidden="true" size={18}/></button>
-      <button type="button" className="ch-rec-stop" aria-label={t("chat.voice.review")} title={t("chat.voice.review")} onClick={() => void finish("review")}><Stop aria-hidden="true" size={24} filled/></button>
-      <button type="button" className="ch-rec-send" aria-label={t("chat.voice.send")} title={t("chat.voice.send")} onClick={() => void finish("send")}><Send aria-hidden="true" size={24} filled/></button>
-    </>}
-    {clip && (phase === "recorded" || phase === "sending") && <>
-      <audio ref={player} src={clip.url} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}/>
-      <button type="button" aria-label={playing ? t("chat.voice.pause") : t("chat.voice.listen")} title={playing ? t("chat.voice.pause") : t("chat.voice.listen")} aria-pressed={playing}
-        onClick={() => void toggle()}>{playing ? <CirclePause aria-hidden="true" size={20}/> : <Play aria-hidden="true" size={20}/>}</button>
-      <Bars values={clip.waveform}/>
-      <span className="ch-rec-time">{clock(clip.seconds)}</span>
-      <button type="button" disabled={phase === "sending"} aria-label={t("chat.voice.again")} title={t("chat.voice.again")} onClick={again}><RefreshCw aria-hidden="true" size={20}/></button>
-      <button type="button" disabled={phase === "sending"} aria-label={t("chat.voice.delete")} title={t("chat.voice.delete")} onClick={discard}><Trash2 aria-hidden="true" size={20}/></button>
-      <button type="button" className="ch-rec-send" disabled={phase === "sending"} aria-label={t("chat.voice.send")} title={t("chat.voice.send")} onClick={() => void deliver()}><Send aria-hidden="true" size={24} filled/></button>
-    </>}
-    <span className="ch-rec-status" role="status" aria-live="polite" aria-atomic="true">{status}</span>
-  </div>;
+    >
+      {(!phase || recording) && (
+        <button
+          type="button"
+          className="ch-rec-mic"
+          aria-label={label}
+          title={label}
+          aria-pressed={recording}
+          onPointerDown={(event) => {
+            if (event.pointerType !== "touch") {
+              suppressClick.current = false;
+              return;
+            }
+            if (phase) return;
+            gesture.current = { x: event.clientX, y: event.clientY, at: performance.now() };
+            event.currentTarget.setPointerCapture(event.pointerId);
+            suppressClick.current = true;
+            start();
+          }}
+          onPointerMove={(event) => {
+            const held = gesture.current;
+            if (!held) return;
+            if (held.x - event.clientX >= SLIDE) {
+              gesture.current = undefined;
+              discard();
+            }
+            // Locked: letting go no longer ends it, Stop and Send do.
+            else if (held.y - event.clientY >= SLIDE) gesture.current = undefined;
+          }}
+          onPointerUp={() => {
+            const held = gesture.current;
+            gesture.current = undefined;
+            setTimeout(() => {
+              suppressClick.current = false;
+            }, 0);
+            if (held && performance.now() - held.at >= HOLD_MS) void finish("send");
+          }}
+          onPointerCancel={() => {
+            if (gesture.current) discard();
+            gesture.current = undefined;
+            suppressClick.current = false;
+          }}
+          // A finger held on the microphone records; it does not ask for a menu.
+          onContextMenu={(event) => {
+            if (gesture.current) event.preventDefault();
+          }}
+          onClick={() => {
+            if (suppressClick.current) {
+              suppressClick.current = false;
+              return;
+            }
+            if (recording) void finish("review");
+            else start();
+          }}
+        >
+          <Mic aria-hidden="true" size={24} filled={recording} />
+        </button>
+      )}
+      {recording && (
+        <>
+          <span className="ch-rec-meter" aria-hidden="true">
+            {meter.bars()}
+          </span>
+          <span className="ch-rec-time" aria-hidden="true">
+            {clock(seconds)}
+          </span>
+          <button type="button" aria-label={t("chat.voice.delete")} title={t("chat.voice.delete")} onClick={discard}>
+            <Trash2 aria-hidden="true" size={18} />
+          </button>
+          <button
+            type="button"
+            className="ch-rec-stop"
+            aria-label={t("chat.voice.review")}
+            title={t("chat.voice.review")}
+            onClick={() => void finish("review")}
+          >
+            <Stop aria-hidden="true" size={24} filled />
+          </button>
+          <button
+            type="button"
+            className="ch-rec-send"
+            aria-label={t("chat.voice.send")}
+            title={t("chat.voice.send")}
+            onClick={() => void finish("send")}
+          >
+            <Send aria-hidden="true" size={24} filled />
+          </button>
+        </>
+      )}
+      {clip && (phase === "recorded" || phase === "sending") && (
+        <>
+          <audio
+            ref={player}
+            src={clip.url}
+            preload="auto"
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+          />
+          <button
+            type="button"
+            aria-label={playing ? t("chat.voice.pause") : t("chat.voice.listen")}
+            title={playing ? t("chat.voice.pause") : t("chat.voice.listen")}
+            aria-pressed={playing}
+            onClick={() => void toggle()}
+          >
+            {playing ? <CirclePause aria-hidden="true" size={20} /> : <Play aria-hidden="true" size={20} />}
+          </button>
+          <Bars values={clip.waveform} />
+          <span className="ch-rec-time">{clock(clip.seconds)}</span>
+          <button
+            type="button"
+            disabled={phase === "sending"}
+            aria-label={t("chat.voice.again")}
+            title={t("chat.voice.again")}
+            onClick={again}
+          >
+            <RefreshCw aria-hidden="true" size={20} />
+          </button>
+          <button
+            type="button"
+            disabled={phase === "sending"}
+            aria-label={t("chat.voice.delete")}
+            title={t("chat.voice.delete")}
+            onClick={discard}
+          >
+            <Trash2 aria-hidden="true" size={20} />
+          </button>
+          <button
+            type="button"
+            className="ch-rec-send"
+            disabled={phase === "sending"}
+            aria-label={t("chat.voice.send")}
+            title={t("chat.voice.send")}
+            onClick={() => void deliver()}
+          >
+            <Send aria-hidden="true" size={24} filled />
+          </button>
+        </>
+      )}
+      <span className="ch-rec-status" role="status" aria-live="polite" aria-atomic="true">
+        {status}
+      </span>
+    </div>
+  );
 }
 
 export default VoiceRecorder;

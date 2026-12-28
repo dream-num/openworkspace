@@ -5,14 +5,18 @@ import { dayIn } from "./days";
 
 export function notificationResumeTime(until: number, locale: string, now = Date.now()) {
   const day = displayFormats()?.day ?? dayIn(displayTimeZone());
-  return displayDate(until, locale, day(until) === day(now)
-    ? { hour: "numeric", minute: "2-digit" }
-    : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return displayDate(
+    until,
+    locale,
+    day(until) === day(now)
+      ? { hour: "numeric", minute: "2-digit" }
+      : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" },
+  );
 }
 
 /** Update the bell at expiry, including after a sleeping tab regains focus. */
 export function useNotificationPause(until: number | null | undefined) {
-  const [, refresh] = useReducer(value => value + 1, 0);
+  const [, refresh] = useReducer((value) => value + 1, 0);
   useEffect(() => {
     if (!until) return;
     const deadline = until;
@@ -25,7 +29,10 @@ export function useNotificationPause(until: number | null | undefined) {
     }
     check();
     window.addEventListener("focus", check);
-    return () => { window.clearTimeout(timer); window.removeEventListener("focus", check); };
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", check);
+    };
   }, [until]);
   return (until ?? 0) > Date.now();
 }

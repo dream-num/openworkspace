@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Header formulir",
   "forms.header.hint": "Gambar ini muncul di atas judul dan dalam thumbnail formulir.",
-  "forms.header.external": "Header ini memakai gambar eksternal. Pilih Opsi lainnya → Dari URL untuk menyalinnya ke thumbnail.",
+  "forms.header.external":
+    "Header ini memakai gambar eksternal. Pilih Opsi lainnya → Dari URL untuk menyalinnya ke thumbnail.",
   "forms.header.crop": "Formulir menyimpan gambar utuh. Sesuaikan bingkai di sini atau ubah nanti.",
   "forms.header.respondent": "Di formulir",
   "forms.header.thumbnail": "Thumbnail",
@@ -230,10 +231,12 @@ export default {
   "forms.publish.manageCollaborators": "Kelola editor dan pelihat",
   "forms.publish.prefillFailed": "Tautan praisi tidak dapat dibuat.",
   "forms.publish.prefillHeading": "Tautan praisi",
-  "forms.publish.publicPolicyDisabledHint": "Tautan publik dinonaktifkan oleh kebijakan organisasi. Administrator dapat mengaktifkannya di Admin › Aplikasi › Formulir.",
+  "forms.publish.publicPolicyDisabledHint":
+    "Tautan publik dinonaktifkan oleh kebijakan organisasi. Administrator dapat mengaktifkannya di Admin › Aplikasi › Formulir.",
   "forms.publish.publishButton": "Publikasikan formulir",
   "forms.publish.publishedNotice": "Formulir dipublikasikan.",
-  "forms.publish.signInRequiredWarning": "Setelan saat ini atau pertanyaan unggah file mengharuskan pengguna masuk. Akses publik akan ditolak.",
+  "forms.publish.signInRequiredWarning":
+    "Setelan saat ini atau pertanyaan unggah file mengharuskan pengguna masuk. Akses publik akan ditolak.",
   "forms.publish.targetIdsLabel": "ID target (dipisahkan koma)",
   "forms.publish.title": "Publikasikan dan bagikan",
   "forms.qtype.checkboxGrid": "Petak kotak centang",
@@ -269,7 +272,8 @@ export default {
   "forms.responses.acceptingLabel": "Terima respons",
   "forms.responses.acceptingOff": "Penerimaan respons dijeda.",
   "forms.responses.acceptingOn": "Respons diterima.",
-  "forms.responses.aiNeedsText": "Tambahkan pertanyaan jawaban singkat atau paragraf dan kumpulkan jawaban tertulis untuk diringkas.",
+  "forms.responses.aiNeedsText":
+    "Tambahkan pertanyaan jawaban singkat atau paragraf dan kumpulkan jawaban tertulis untuk diringkas.",
   "forms.responses.aiSummarize": "Ringkas dengan AI",
   "forms.responses.aiSummaryHeading": "Ringkasan respons oleh AI",
   "forms.responses.anonymousRespondent": "Responden anonim",
@@ -290,14 +294,16 @@ export default {
   "forms.responses.recordLocked": "Catatan dikunci",
   "forms.responses.recordLockedDeleteHint": "Respons yang dikunci tidak dapat dihapus.",
   "forms.responses.sheetLinked": "{count} respons disinkronkan dengan spreadsheet tertaut.",
-  "forms.responses.smartTableOneWayHint": "Kiriman baru otomatis disinkronkan ke tabel pintar tertaut. Pengeditan langsung di tabel pintar tidak mengubah riwayat kiriman asli di sini.",
+  "forms.responses.smartTableOneWayHint":
+    "Kiriman baru otomatis disinkronkan ke tabel pintar tertaut. Pengeditan langsung di tabel pintar tidak mengubah riwayat kiriman asli di sini.",
   "forms.responses.statAvg": "Rata-rata: {value}",
   "forms.responses.statMax": "Maks.: {value}",
   "forms.responses.statMin": "Min.: {value}",
   "forms.responses.tabIndividual": "Per orang",
   "forms.responses.tabQuestion": "Pertanyaan",
   "forms.responses.tabSummary": "Ringkasan",
-  "forms.runner.anonymousBanner": "Formulir internal anonim. Identitas Anda diverifikasi agar setiap orang hanya menjawab sekali dan tidak pernah ditampilkan kepada pembaca respons.",
+  "forms.runner.anonymousBanner":
+    "Formulir internal anonim. Identitas Anda diverifikasi agar setiap orang hanya menjawab sekali dan tidak pernah ditampilkan kepada pembaca respons.",
   "forms.runner.challengeAnswerLabel": "Jawaban verifikasi",
   "forms.runner.challengeFailed": "Pertanyaan verifikasi tidak dapat dimuat.",
   "forms.runner.challengeHeading": "Perlu verifikasi singkat",
@@ -449,5 +455,5 @@ export default {
   "forms.share.manager": "Kelola akses tabel",
   "forms.share.commenter": "Komentari tabel",
   "forms.share.viewerHint": "Membaca seluruh tabel tertaut, termasuk semua respons.",
-  "forms.share.editorHint": "Mengedit pertanyaan dan tabel tertaut, termasuk respons."
+  "forms.share.editorHint": "Mengedit pertanyaan dan tabel tertaut, termasuk respons.",
 };

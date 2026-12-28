@@ -70,9 +70,7 @@ export async function lookupProcessContext(
   return port.getProcessContext(context, input);
 }
 
-export function processContextCapabilities(
-  processContextPort: () => ProcessContextPort | undefined,
-): Capability[] {
+export function processContextCapabilities(processContextPort: () => ProcessContextPort | undefined): Capability[] {
   const definition: CapabilityDefinition = {
     id: "copilot.process.context",
     version: 1,
@@ -85,17 +83,38 @@ export function processContextCapabilities(
     channels: ["http", "mcp", "cli", "automation"],
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "models.process" }],
-    description: "Returns a catalogued process's usual path, current step, typical next steps, typical roles, and rights-filtered similar past cases that ended strictly in completed_in_business_terms (excluding unknown/failed cases and unreadable private decisions). Works deterministically with zero training and without any AI model configured.",
+    description:
+      "Returns a catalogued process's usual path, current step, typical next steps, typical roles, and rights-filtered similar past cases that ended strictly in completed_in_business_terms (excluding unknown/failed cases and unreadable private decisions). Works deterministically with zero training and without any AI model configured.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
         processId: { type: "string", minLength: 1, maxLength: 200, description: "Catalogued process ID or slug." },
         processSlug: { type: "string", minLength: 1, maxLength: 200, description: "Catalogued process slug." },
-        query: { type: "string", minLength: 1, maxLength: 500, description: "Free-text description of the work or process to match." },
-        currentStep: { type: "string", minLength: 1, maxLength: 200, description: "Current step ID or name to derive typical next steps." },
-        departmentId: { type: "string", minLength: 1, maxLength: 200, description: "Optional department scope filter." },
-        limit: { type: "integer", minimum: 1, maximum: 20, description: "Maximum number of confirmed-success past cases to return." },
+        query: {
+          type: "string",
+          minLength: 1,
+          maxLength: 500,
+          description: "Free-text description of the work or process to match.",
+        },
+        currentStep: {
+          type: "string",
+          minLength: 1,
+          maxLength: 200,
+          description: "Current step ID or name to derive typical next steps.",
+        },
+        departmentId: {
+          type: "string",
+          minLength: 1,
+          maxLength: 200,
+          description: "Optional department scope filter.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 20,
+          description: "Maximum number of confirmed-success past cases to return.",
+        },
       },
     },
     output: {

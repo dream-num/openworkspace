@@ -1,7 +1,7 @@
-import { finished, type TaskView } from "@open-workspace/core/task";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { translate } from "@open-workspace/client-core/i18n";
 import { filesChanged, partsHere, readContent } from "@open-workspace/client-core/storage";
+import { finished, type TaskView } from "@open-workspace/core/task";
 import type { ImageStore } from "./store";
 
 /*
@@ -12,7 +12,11 @@ import type { ImageStore } from "./store";
  */
 
 /** What can be asked for, by the capability that does it. */
-const capabilities = { prompt: "media.image.edit", text: "media.image.text.set", background: "media.image.background.remove" } as const;
+const capabilities = {
+  prompt: "media.image.edit",
+  text: "media.image.text.set",
+  background: "media.image.background.remove",
+} as const;
 export type Change = keyof typeof capabilities;
 
 const POLL_MS = 700;
@@ -21,7 +25,7 @@ const POLL_MS = 700;
 export async function offered(store: ImageStore) {
   if (!partsHere()) return;
   const keys = Object.keys(capabilities) as Change[];
-  const states = await Promise.all(keys.map(key => capabilityAvailability(capabilities[key]).catch(() => undefined)));
+  const states = await Promise.all(keys.map((key) => capabilityAvailability(capabilities[key]).catch(() => undefined)));
   const changes = keys.filter((_, index) => states[index]?.state === "ready");
   if (changes.length && !store.closed) store.offer(changes);
 }
@@ -37,16 +41,25 @@ function reason({ error }: TaskView) {
 export async function change(store: ImageStore, what: Change, input: object = {}): Promise<boolean> {
   if (store.locked || !store.document) return false;
   let cancelled = false;
-  const working = { change: what, cancelling: false, cancel: () => {
-    cancelled = true;
-    store.work({ ...working, cancelling: true });
-  } };
+  const working = {
+    change: what,
+    cancelling: false,
+    cancel: () => {
+      cancelled = true;
+      store.work({ ...working, cancelling: true });
+    },
+  };
   store.work(working);
-  let problem = "", done = false;
+  let problem = "",
+    done = false;
   try {
     // The server changes what is saved.
     await store.events?.flush?.();
-    let task = await callCapability<TaskView>(capabilities[what], { id: store.file, ...input }, { idempotencyKey: crypto.randomUUID() });
+    let task = await callCapability<TaskView>(
+      capabilities[what],
+      { id: store.file, ...input },
+      { idempotencyKey: crypto.randomUUID() },
+    );
     let told = false;
     while (!finished(task.state)) {
       if (cancelled && !told) {

@@ -134,15 +134,41 @@ const migration659 = (big: string) => `
 `;
 
 export const attentionMigrations: Migration[] = [
-  { id: 655, name: "notifications: unified attention items table (BP62 Part K)", sqlite: migration655("INTEGER"), postgres: migration655("BIGINT") },
-  { id: 656, name: "notifications: attention item history timeline (BP62 Part K)", sqlite: migration656("INTEGER"), postgres: migration656("BIGINT") },
-  { id: 657, name: "notifications: personal attention preferences and reaction tuning (BP62 Part K)", sqlite: migration657("INTEGER"), postgres: migration657("BIGINT") },
-  { id: 658, name: "notifications: aggregate attention metrics events (BP62 Part K.9)", sqlite: migration658("INTEGER"), postgres: migration658("BIGINT") },
-  { id: 659, name: "notifications: P0 daily cap tuning alerts for administrators (BP62 Part K.3)", sqlite: migration659("INTEGER"), postgres: migration659("BIGINT") },
+  {
+    id: 655,
+    name: "notifications: unified attention items table (BP62 Part K)",
+    sqlite: migration655("INTEGER"),
+    postgres: migration655("BIGINT"),
+  },
+  {
+    id: 656,
+    name: "notifications: attention item history timeline (BP62 Part K)",
+    sqlite: migration656("INTEGER"),
+    postgres: migration656("BIGINT"),
+  },
+  {
+    id: 657,
+    name: "notifications: personal attention preferences and reaction tuning (BP62 Part K)",
+    sqlite: migration657("INTEGER"),
+    postgres: migration657("BIGINT"),
+  },
+  {
+    id: 658,
+    name: "notifications: aggregate attention metrics events (BP62 Part K.9)",
+    sqlite: migration658("INTEGER"),
+    postgres: migration658("BIGINT"),
+  },
+  {
+    id: 659,
+    name: "notifications: P0 daily cap tuning alerts for administrators (BP62 Part K.3)",
+    sqlite: migration659("INTEGER"),
+    postgres: migration659("BIGINT"),
+  },
   // The words beside a notice are kept as its reader read them. Whoever takes the item over may read another language, so
   // the messages they were written from stay with it. An item from before has none and keeps its text.
   {
-    id: 885, name: "notifications: the messages an attention item was written from",
+    id: 885,
+    name: "notifications: the messages an attention item was written from",
     sqlite: "ALTER TABLE notifications_attention_items ADD COLUMN words_json TEXT;",
     postgres: "ALTER TABLE notifications_attention_items ADD COLUMN words_json TEXT;",
   },
@@ -159,13 +185,42 @@ export const attentionTables = [
 const num = (v: number | string | null | undefined) => (v === null || v === undefined ? undefined : Number(v));
 
 export const attentionItemColumns = [
-  "workspace_id", "id", "user_id", "app", "kind", "level", "base_level", "level_reason",
-  "decision", "state", "snooze_until", "deadline_at", "actions_json", "requires_detail_review",
-  "account_text", "facts_json", "evidence_json", "effect_json", "second_level_links_json",
-  "can_undo", "provenance_json", "escalated_count", "last_escalated_at",
-  "delegate_user_id", "on_behalf_of_user_id", "decided_via", "decided_action", "decided_at",
-  "opened_at", "presented_at", "collapsed_at", "digested_at", "popup_suppressed",
-  "created_at", "updated_at", "words_json",
+  "workspace_id",
+  "id",
+  "user_id",
+  "app",
+  "kind",
+  "level",
+  "base_level",
+  "level_reason",
+  "decision",
+  "state",
+  "snooze_until",
+  "deadline_at",
+  "actions_json",
+  "requires_detail_review",
+  "account_text",
+  "facts_json",
+  "evidence_json",
+  "effect_json",
+  "second_level_links_json",
+  "can_undo",
+  "provenance_json",
+  "escalated_count",
+  "last_escalated_at",
+  "delegate_user_id",
+  "on_behalf_of_user_id",
+  "decided_via",
+  "decided_action",
+  "decided_at",
+  "opened_at",
+  "presented_at",
+  "collapsed_at",
+  "digested_at",
+  "popup_suppressed",
+  "created_at",
+  "updated_at",
+  "words_json",
 ] as const;
 
 export interface AttentionItemRow {
@@ -208,13 +263,42 @@ export interface AttentionItemRow {
 }
 
 export const attentionItemValues = (r: StoredAttentionItem): unknown[] => [
-  r.workspaceId, r.id, r.userId, r.app, r.kind, r.level, r.baseLevel, r.levelReason ?? null,
-  r.decision ? 1 : 0, r.state, r.snoozeUntil ?? null, r.deadlineAt ?? null, r.actionsJson, r.requiresDetailReview ? 1 : 0,
-  r.accountText ?? null, r.factsJson ?? null, r.evidenceJson ?? null, r.effectJson ?? null, r.secondLevelLinksJson ?? null,
-  r.canUndo ? 1 : 0, r.provenanceJson ?? null, r.escalatedCount, r.lastEscalatedAt ?? null,
-  r.delegateUserId ?? null, r.onBehalfOfUserId ?? null, r.decidedVia ?? null, r.decidedAction ?? null, r.decidedAt ?? null,
-  r.openedAt ?? null, r.presentedAt ?? null, r.collapsedAt ?? null, r.digestedAt ?? null, r.popupSuppressed ? 1 : 0,
-  r.createdAt, r.updatedAt, r.wordsJson ?? null,
+  r.workspaceId,
+  r.id,
+  r.userId,
+  r.app,
+  r.kind,
+  r.level,
+  r.baseLevel,
+  r.levelReason ?? null,
+  r.decision ? 1 : 0,
+  r.state,
+  r.snoozeUntil ?? null,
+  r.deadlineAt ?? null,
+  r.actionsJson,
+  r.requiresDetailReview ? 1 : 0,
+  r.accountText ?? null,
+  r.factsJson ?? null,
+  r.evidenceJson ?? null,
+  r.effectJson ?? null,
+  r.secondLevelLinksJson ?? null,
+  r.canUndo ? 1 : 0,
+  r.provenanceJson ?? null,
+  r.escalatedCount,
+  r.lastEscalatedAt ?? null,
+  r.delegateUserId ?? null,
+  r.onBehalfOfUserId ?? null,
+  r.decidedVia ?? null,
+  r.decidedAction ?? null,
+  r.decidedAt ?? null,
+  r.openedAt ?? null,
+  r.presentedAt ?? null,
+  r.collapsedAt ?? null,
+  r.digestedAt ?? null,
+  r.popupSuppressed ? 1 : 0,
+  r.createdAt,
+  r.updatedAt,
+  r.wordsJson ?? null,
 ];
 
 export const attentionItemFromRow = (row: AttentionItemRow): StoredAttentionItem => ({
@@ -257,7 +341,15 @@ export const attentionItemFromRow = (row: AttentionItemRow): StoredAttentionItem
 });
 
 export const attentionHistoryColumns = [
-  "workspace_id", "id", "item_id", "at", "event", "actor_id", "actor_name", "via", "detail_json",
+  "workspace_id",
+  "id",
+  "item_id",
+  "at",
+  "event",
+  "actor_id",
+  "actor_name",
+  "via",
+  "detail_json",
 ] as const;
 
 export interface AttentionHistoryRow {
@@ -273,7 +365,15 @@ export interface AttentionHistoryRow {
 }
 
 export const attentionHistoryValues = (r: StoredAttentionHistory): unknown[] => [
-  r.workspaceId, r.id, r.itemId, r.at, r.event, r.actorId ?? null, r.actorName ?? null, r.via ?? null, r.detailJson ?? null,
+  r.workspaceId,
+  r.id,
+  r.itemId,
+  r.at,
+  r.event,
+  r.actorId ?? null,
+  r.actorName ?? null,
+  r.via ?? null,
+  r.detailJson ?? null,
 ];
 
 export const attentionHistoryFromRow = (row: AttentionHistoryRow): StoredAttentionHistory => ({
@@ -289,9 +389,17 @@ export const attentionHistoryFromRow = (row: AttentionHistoryRow): StoredAttenti
 });
 
 export const attentionPreferencesColumns = [
-  "workspace_id", "user_id", "allow_p0_outside_hours", "card_collapse_seconds",
-  "desktop_kinds_json", "digest_times_json", "digest_mail", "muted_kinds_json",
-  "kind_adjustments_json", "delegate_user_id", "updated_at",
+  "workspace_id",
+  "user_id",
+  "allow_p0_outside_hours",
+  "card_collapse_seconds",
+  "desktop_kinds_json",
+  "digest_times_json",
+  "digest_mail",
+  "muted_kinds_json",
+  "kind_adjustments_json",
+  "delegate_user_id",
+  "updated_at",
 ] as const;
 
 export interface AttentionPreferencesRow {
@@ -309,9 +417,17 @@ export interface AttentionPreferencesRow {
 }
 
 export const attentionPreferencesValues = (r: StoredAttentionPreferences): unknown[] => [
-  r.workspaceId, r.userId, r.allowP0OutsideHours ? 1 : 0, r.cardCollapseSeconds,
-  r.desktopKindsJson, r.digestTimesJson, r.digestMail ? 1 : 0, r.mutedKindsJson,
-  r.kindAdjustmentsJson, r.delegateUserId ?? null, r.updatedAt,
+  r.workspaceId,
+  r.userId,
+  r.allowP0OutsideHours ? 1 : 0,
+  r.cardCollapseSeconds,
+  r.desktopKindsJson,
+  r.digestTimesJson,
+  r.digestMail ? 1 : 0,
+  r.mutedKindsJson,
+  r.kindAdjustmentsJson,
+  r.delegateUserId ?? null,
+  r.updatedAt,
 ];
 
 export const attentionPreferencesFromRow = (row: AttentionPreferencesRow): StoredAttentionPreferences => ({
@@ -329,8 +445,19 @@ export const attentionPreferencesFromRow = (row: AttentionPreferencesRow): Store
 });
 
 export const attentionMetricEventColumns = [
-  "workspace_id", "id", "item_id", "user_id", "department_id", "kind", "level",
-  "event_type", "decided_via", "opened_before_decide", "time_to_decision_ms", "day", "at",
+  "workspace_id",
+  "id",
+  "item_id",
+  "user_id",
+  "department_id",
+  "kind",
+  "level",
+  "event_type",
+  "decided_via",
+  "opened_before_decide",
+  "time_to_decision_ms",
+  "day",
+  "at",
 ] as const;
 
 export interface AttentionMetricEventRow {
@@ -350,8 +477,19 @@ export interface AttentionMetricEventRow {
 }
 
 export const attentionMetricEventValues = (r: StoredAttentionMetricEvent): unknown[] => [
-  r.workspaceId, r.id, r.itemId, r.userId, r.departmentId ?? null, r.kind, r.level,
-  r.eventType, r.decidedVia ?? null, r.openedBeforeDecide ? 1 : 0, r.timeToDecisionMs ?? null, r.day, r.at,
+  r.workspaceId,
+  r.id,
+  r.itemId,
+  r.userId,
+  r.departmentId ?? null,
+  r.kind,
+  r.level,
+  r.eventType,
+  r.decidedVia ?? null,
+  r.openedBeforeDecide ? 1 : 0,
+  r.timeToDecisionMs ?? null,
+  r.day,
+  r.at,
 ];
 
 export const attentionMetricEventFromRow = (row: AttentionMetricEventRow): StoredAttentionMetricEvent => ({
@@ -371,8 +509,16 @@ export const attentionMetricEventFromRow = (row: AttentionMetricEventRow): Store
 });
 
 export const p0CapAlertColumns = [
-  "workspace_id", "id", "day", "user_key", "p0_count", "cap", "top_kinds_json",
-  "created_at", "acknowledged_at", "acknowledged_by",
+  "workspace_id",
+  "id",
+  "day",
+  "user_key",
+  "p0_count",
+  "cap",
+  "top_kinds_json",
+  "created_at",
+  "acknowledged_at",
+  "acknowledged_by",
 ] as const;
 
 export interface P0CapAlertRow {
@@ -389,8 +535,16 @@ export interface P0CapAlertRow {
 }
 
 export const p0CapAlertValues = (r: StoredP0CapAlert): unknown[] => [
-  r.workspaceId, r.id, r.day, r.userKey, r.p0Count, r.cap, r.topKindsJson,
-  r.createdAt, r.acknowledgedAt ?? null, r.acknowledgedBy ?? null,
+  r.workspaceId,
+  r.id,
+  r.day,
+  r.userKey,
+  r.p0Count,
+  r.cap,
+  r.topKindsJson,
+  r.createdAt,
+  r.acknowledgedAt ?? null,
+  r.acknowledgedBy ?? null,
 ];
 
 export const p0CapAlertFromRow = (row: P0CapAlertRow): StoredP0CapAlert => ({

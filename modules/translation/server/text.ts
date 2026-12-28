@@ -1,5 +1,5 @@
-import type { IDocumentBody, IDocumentData } from "@univerjs/core";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import type { IDocumentBody, IDocumentData } from "@univerjs/core";
 
 /** Strings that may be sent to the translator, with the edits to make only after every response is validated. */
 export class TranslationText {
@@ -19,18 +19,26 @@ export class TranslationText {
       pieces.push(piece.slice(0, leading), this.parts.length, piece.slice(end));
       this.parts.push(piece.slice(leading, end));
     }
-    return results => pieces.map(piece => typeof piece === "number" ? results[piece] : piece).join("");
+    return (results) => pieces.map((piece) => (typeof piece === "number" ? results[piece] : piece)).join("");
   }
 
   replace(value: string, set: (text: string) => void) {
     const read = this.string(value);
-    this.updates.push(results => set(read(results)));
+    this.updates.push((results) => set(read(results)));
   }
 
-  update(apply: (results: readonly string[]) => void) { this.updates.push(apply); }
+  update(apply: (results: readonly string[]) => void) {
+    this.updates.push(apply);
+  }
 
   apply(results: readonly string[]) {
-    if (!Array.isArray(results) || results.length !== this.parts.length || Array.from(results).some(text => typeof text !== "string" || !text.trim() || /[\u0000-\u001f\u007f\u2028\u2029]/u.test(text))) {
+    if (
+      !Array.isArray(results) ||
+      results.length !== this.parts.length ||
+      Array.from(results).some(
+        (text) => typeof text !== "string" || !text.trim() || /[\u0000-\u001f\u007f\u2028\u2029]/u.test(text),
+      )
+    ) {
       throw new WorkspaceError("unavailable", "The translator returned missing, empty or structurally invalid text.");
     }
     for (const apply of this.updates) apply(results);
@@ -50,28 +58,58 @@ export function collectBody(text: TranslationText, body: IDocumentBody) {
     anchors.push({ at, set });
   };
   for (const run of body.textRuns ?? []) {
-    pin(run.st, value => { run.st = value; });
-    pin(run.ed, value => { run.ed = value; });
+    pin(run.st, (value) => {
+      run.st = value;
+    });
+    pin(run.ed, (value) => {
+      run.ed = value;
+    });
   }
-  for (const point of [...body.paragraphs ?? [], ...body.sectionBreaks ?? [], ...body.customBlocks ?? [],
-    ...body.docxRawCustomBlocks ?? [], ...body.docxRawBlocks ?? []]) {
-    pin(point.startIndex, value => { point.startIndex = value; });
+  for (const point of [
+    ...(body.paragraphs ?? []),
+    ...(body.sectionBreaks ?? []),
+    ...(body.customBlocks ?? []),
+    ...(body.docxRawCustomBlocks ?? []),
+    ...(body.docxRawBlocks ?? []),
+  ]) {
+    pin(point.startIndex, (value) => {
+      point.startIndex = value;
+    });
   }
   for (const table of body.tables ?? []) {
-    pin(table.startIndex, value => { table.startIndex = value; });
-    pin(table.endIndex, value => { table.endIndex = value; });
+    pin(table.startIndex, (value) => {
+      table.startIndex = value;
+    });
+    pin(table.endIndex, (value) => {
+      table.endIndex = value;
+    });
   }
-  for (const range of [...body.customRanges ?? [], ...body.customDecorations ?? [], ...body.columnGroups ?? [], ...body.blockRanges ?? []]) {
-    pin(range.startIndex, value => { range.startIndex = value; });
-    pin(range.endIndex + 1, value => { range.endIndex = value - 1; });
+  for (const range of [
+    ...(body.customRanges ?? []),
+    ...(body.customDecorations ?? []),
+    ...(body.columnGroups ?? []),
+    ...(body.blockRanges ?? []),
+  ]) {
+    pin(range.startIndex, (value) => {
+      range.startIndex = value;
+    });
+    pin(range.endIndex + 1, (value) => {
+      range.endIndex = value - 1;
+    });
   }
   for (const [i, at] of (body.renderedPageBreaks ?? []).entries()) {
-    pin(at, value => { body.renderedPageBreaks![i] = value; });
+    pin(at, (value) => {
+      body.renderedPageBreaks![i] = value;
+    });
   }
   const excluded = body.docxExportExcludedRanges ?? [];
   for (const range of excluded) {
-    pin(range.start, value => { range.start = value; });
-    pin(range.end, value => { range.end = value; });
+    pin(range.start, (value) => {
+      range.start = value;
+    });
+    pin(range.end, (value) => {
+      range.end = value;
+    });
   }
 
   const positions = [...boundaries].sort((a, b) => a - b);
@@ -79,9 +117,9 @@ export function collectBody(text: TranslationText, body: IDocumentBody) {
     const start = positions[i];
     const value = source.slice(start, end);
     // Opaque DOCX content has its own source XML; keep its corresponding slice intact.
-    return excluded.some(range => range.start <= start && end <= range.end) ? () => value : text.string(value);
+    return excluded.some((range) => range.start <= start && end <= range.end) ? () => value : text.string(value);
   });
-  text.update(results => {
+  text.update((results) => {
     const offsets = new Map([[0, 0]]);
     let length = 0;
     const output = spans.map((part, i) => {

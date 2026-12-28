@@ -14,23 +14,28 @@
  * process. No HTTP endpoint or production bus accepts the synthetic input.
  */
 import assert from "node:assert/strict";
-import { focusedReader } from "./chat-reader.mts";
-import { plannedTraffic, traffic, trafficProfile } from "./chat-traffic.mts";
 import { fork } from "node:child_process";
-import { once } from "node:events";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import { after, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { accountsServer, PAGE, type Headers } from "../../apps/api/src/testing.ts";
-import { CONVERSATION, defaultSpaceSettings, type ChatMessage, type ConversationView } from "../../modules/chat/contracts/index.ts";
-import { directKey } from "../../modules/chat/server/rules.ts";
+import {
+  CONVERSATION,
+  defaultSpaceSettings,
+  type ChatMessage,
+  type ConversationView,
+} from "../../modules/chat/contracts/index.ts";
 import { BUILTIN_ROOM_PREFIX } from "../../modules/chat/server/providers/builtin.ts";
-import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "../../platform/core/src/live.ts";
+import { directKey } from "../../modules/chat/server/rules.ts";
 import type { EventEnvelope } from "../../platform/core/src/event.ts";
+import { LIVE_PROTOCOL, LIVE_ROUTE, type LiveServerMessage } from "../../platform/core/src/live.ts";
+import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
 import { busChannels, createBusNetwork } from "../../platform/server-core/src/bus/bus.ts";
 import { affinityOwners } from "../../platform/server-core/src/cluster/gateway.ts";
-import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
 import { countQueries, type QueryTiming } from "./chat-company-queries.mts";
+import { focusedReader } from "./chat-reader.mts";
+import { plannedTraffic, traffic, trafficProfile } from "./chat-traffic.mts";
 
 const stage = process.env.CHAT_COMPANY_STAGE ?? "full";
 assert.ok(["write", "push", "notify", "read", "mark", "full", "client", "focus"].includes(stage));
@@ -43,9 +48,18 @@ const readBodies = client || stage === "read" || stage === "mark" || stage === "
 const markReads = client || stage === "mark" || stage === "full";
 const checkReceipts = client || stage === "full";
 const linked = JSON.parse(process.env.CHAT_COMPANY_PEERS ?? "{}");
-if (process.env.WORKSPACE_TEST_PG_PROJECTION === "1") await import("../../platform/database/src/testing/native-client.mts");
-const native = process.env.WORKSPACE_TEST_PG_NATIVE ? await import("../../platform/database/src/testing/native-client.mts") : undefined;
-type Sample = { micros: number; peakKiB: number; calls?: number; timing?: QueryTiming; native?: typeof import("../../platform/database/src/testing/native-client.mts").transportCounts };
+if (process.env.WORKSPACE_TEST_PG_PROJECTION === "1")
+  await import("../../platform/database/src/testing/native-client.mts");
+const native = process.env.WORKSPACE_TEST_PG_NATIVE
+  ? await import("../../platform/database/src/testing/native-client.mts")
+  : undefined;
+type Sample = {
+  micros: number;
+  peakKiB: number;
+  calls?: number;
+  timing?: QueryTiming;
+  native?: typeof import("../../platform/database/src/testing/native-client.mts").transportCounts;
+};
 const full = process.env.CHAT_COMPANY_FULL === "1";
 const hot = process.env.CHAT_COMPANY_HOT === "1";
 const paging = process.env.CHAT_COMPANY_PAGING === "1";
@@ -53,7 +67,10 @@ const nodes = Number(process.env.CHAT_COMPANY_NODES ?? 1);
 assert.ok(Number.isInteger(nodes) && nodes >= 1 && nodes <= 8);
 assert.ok(linked && typeof linked === "object" && !Array.isArray(linked));
 for (const [index, link] of Object.entries(linked)) {
-  assert.ok(/^[1-7]$/.test(index) && Number(index) < nodes && link && typeof link === "object", "Unexpected peer index");
+  assert.ok(
+    /^[1-7]$/.test(index) && Number(index) < nodes && link && typeof link === "object",
+    "Unexpected peer index",
+  );
 }
 if (synthetic) assert.equal(nodes, 1, "Synthetic delivery uses the isolated in-process bus");
 const dedicated = Number(process.env.CHAT_COMPANY_LIVE ?? 0);
@@ -64,9 +81,14 @@ const writers = Number(process.env.CHAT_COMPANY_WRITERS ?? 0);
 assert.ok(Number.isInteger(writers) && writers >= 0 && writers <= apis);
 const batchReads = process.env.CHAT_COMPANY_BATCH_READS === "1";
 const direct = process.env.CHAT_COMPANY_DIRECT === "1";
-const owners = affinityOwners(Array.from({ length: apis }, (_, i) => ({
-  name: String(i), node: "api-" + i, address: "node-" + i + ":3010",
-})), writers || apis);
+const owners = affinityOwners(
+  Array.from({ length: apis }, (_, i) => ({
+    name: String(i),
+    node: "api-" + i,
+    address: "node-" + i + ":3010",
+  })),
+  writers || apis,
+);
 // Isolate the cost of writing over a forwarded database connection. Leave
 // socket placement, read-only calls and the final authorization unchanged.
 const localWrites = process.env.CHAT_COMPANY_LOCAL_WRITES === "1";
@@ -75,7 +97,7 @@ const owner = (room: string, fallback: number) => {
   if (localWrites) return 0;
   return writers ? Number(owners.order(room)[0].name) : fallback;
 };
-const socketNode = (user: number) => dedicated ? apis + user % dedicated : user % apis;
+const socketNode = (user: number) => (dedicated ? apis + (user % dedicated) : user % apis);
 const roles = (index: number) => {
   if (worker && index === nodes - 1) return "worker";
   if (index >= apis) return "live";
@@ -100,14 +122,14 @@ assert.ok(Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 7200);
 const offset = full ? 100 : 20;
 const span = people / 10;
 const user = (i: number) => `res-${i}`;
-const counts = { pair: people * 10, team: people, dept: people / department * 5, company: 1 };
+const counts = { pair: people * 10, team: people, dept: (people / department) * 5, company: 1 };
 type Kind = keyof typeof counts;
 
 function conversation(kind: Kind, index: number) {
   const number = index % counts[kind];
   const size = { pair: 2, team: 10, dept: department, company: people }[kind];
   const stride = kind === "pair" ? Math.floor(number / people) + 1 : 1;
-  const first = kind === "dept" ? number * department + Math.floor(number * department / people) * 13 : number;
+  const first = kind === "dept" ? number * department + Math.floor((number * department) / people) * 13 : number;
   const members = Array.from({ length: size }, (_, i) => (first + i * stride) % people);
   if (hot && (kind === "pair" || kind === "team") && number >= offset && number < offset + span) members[0] = 0;
   return { id: `${kind}-${number}`, members };
@@ -122,7 +144,7 @@ function origin(index: number, count: number) {
 function workload(index: number, model = profile) {
   const { kind, number, openList } = traffic(model, rate, index);
   const busy = hot && (kind === "pair" || kind === "team");
-  const { id, members } = conversation(kind, busy ? offset + number % span : number);
+  const { id, members } = conversation(kind, busy ? offset + (number % span) : number);
   if (kind === "company") {
     // Rotate the focused readers by offered blocks even if the generator skips sends.
     const first = index % people;
@@ -152,7 +174,12 @@ type ProbeResponses = {
   "chat.receipt.list": ReaderPage & { seen: string[]; counts?: { message: string; count: number }[] };
 };
 
-async function checkReaderPages(list: (after?: string) => Promise<ReaderPage>, author: string, focused: string[], eligible: ReadonlySet<string>) {
+async function checkReaderPages(
+  list: (after?: string) => Promise<ReaderPage>,
+  author: string,
+  focused: string[],
+  eligible: ReadonlySet<string>,
+) {
   const missing = new Set(focused);
   const seen = new Set<string>();
   const cursors = new Set<string>();
@@ -175,20 +202,38 @@ async function checkReaderPages(list: (after?: string) => Promise<ReaderPage>, a
 }
 
 test("RT1: the foreground probe renders a short gap without a duplicate activity or page request", async () => {
-  const message = (position: number) => ({ id: String(position), position, conversation: "room", text: "Body " + position });
+  const message = (position: number) => ({
+    id: String(position),
+    position,
+    conversation: "room",
+    text: "Body " + position,
+  });
   const marks: string[] = [];
   const pane = focusedReader({
-    conversation: "room", initial: 3,
+    conversation: "room",
+    initial: 3,
     page: async () => assert.fail("Unexpected page"),
     activity: async () => assert.fail("Unexpected activity"),
-    mark: async id => { marks.push(id); return { moved: true }; },
+    mark: async (id) => {
+      marks.push(id);
+      return { moved: true };
+    },
   });
   try {
     let shown = 0;
-    const result = await pane.receive("9", "Body 9", {
-      after: 6, message: message(9), catchUp: { after: 3, messages: [message(6)] },
-      activity: { id: "room", last: { id: "9" } },
-    }, () => { shown++; });
+    const result = await pane.receive(
+      "9",
+      "Body 9",
+      {
+        after: 6,
+        message: message(9),
+        catchUp: { after: 3, messages: [message(6)] },
+        activity: { id: "room", last: { id: "9" } },
+      },
+      () => {
+        shown++;
+      },
+    );
     assert.equal(result.moved, true);
     assert.equal(shown, 1);
     assert.equal(pane.accepted(), 1);
@@ -203,11 +248,14 @@ test("RT1: concurrent marks can move a focused reader beyond page two", async ()
   const eligible = new Set(ids);
   const list = async (after = "0") => {
     const offset = Number(after);
-    const readers = ids.slice(offset, offset + 50).map(id => ({ id }));
+    const readers = ids.slice(offset, offset + 50).map((id) => ({ id }));
     return { readers, next: String(offset + 50) };
   };
   await checkReaderPages(list, "author", [ids[0], ids[100]], eligible);
-  await assert.rejects(checkReaderPages(() => list(), "author", [ids[100]], eligible), /Duplicate reader/);
+  await assert.rejects(
+    checkReaderPages(() => list(), "author", [ids[100]], eligible),
+    /Duplicate reader/,
+  );
   await assert.rejects(checkReaderPages(list, ids[0], [ids[100]], eligible), /Unexpected reader/);
   await assert.rejects(checkReaderPages(list, "author", ["missing"], eligible));
 });
@@ -218,7 +266,9 @@ function deliveryTimes() {
   const buckets = new Map<number, number>();
   let length = 0;
   return {
-    get length() { return length; },
+    get length() {
+      return length;
+    },
     add(ms: number) {
       const upper = Math.ceil(ms);
       buckets.set(upper, (buckets.get(upper) ?? 0) + 1);
@@ -290,19 +340,25 @@ test("RT1: missing deliveries count against the latency target", () => {
 let pg: Awaited<ReturnType<typeof startTestPostgres>> | undefined;
 after(() => pg?.stop());
 
-test("RT1: concurrent mixed fan-out, focused reads and private receipts in one company", async context => {
+test("RT1: concurrent mixed fan-out, focused reads and private receipts in one company", async (context) => {
   pg = nodes > 1 || full || native || process.env.WORKSPACE_TEST_DATABASE_URL ? await startTestPostgres() : undefined;
   const sockets: WebSocket[] = [];
-  context.after(() => { for (const socket of sockets) socket.close(); });
+  context.after(() => {
+    for (const socket of sockets) socket.close();
+  });
   const url = await pg?.database();
   const calls = url ? countQueries(context, native?.transportCounts) : undefined;
   const settings = (index: number) => ({
     WORKSPACE_CHAT_BATCH_READS: batchReads ? "1" : "0",
-    WORKSPACE_BUS: bus ?? "memory", WORKSPACE_LIVE_DIRECT: direct ? "1" : "0",
+    WORKSPACE_BUS: bus ?? "memory",
+    WORKSPACE_LIVE_DIRECT: direct ? "1" : "0",
     WORKSPACE_MODULES: "files,drive,organization,authorization,admin,chat",
-    WORKSPACE_ROLES: roles(index), WORKSPACE_WORKER: "", WORKSPACE_WORKER_INTERVAL: "200",
+    WORKSPACE_ROLES: roles(index),
+    WORKSPACE_WORKER: "",
+    WORKSPACE_WORKER_INTERVAL: "200",
     ...(url && {
-      WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: url,
+      WORKSPACE_DATABASE: "postgres",
+      WORKSPACE_DATABASE_URL: url,
       WORKSPACE_DATABASE_POOL: String(Math.floor(30 / nodes) + Number(index < 30 % nodes)),
     }),
   });
@@ -310,7 +366,10 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
   const inbox = network?.connect();
   const publisher = network?.connect();
   const server = await accountsServer(context, settings(0), undefined, inbox && { bus: inbox });
-  context.after(async () => { await publisher?.close(); await inbox?.close(); });
+  context.after(async () => {
+    await publisher?.close();
+    await inbox?.close();
+  });
   const sessions: Headers[] = [];
   // Leave the original setup allowance in addition to the measured window.
   // The two-hour soak starts after seeding, socket handshakes and warm-up.
@@ -322,51 +381,85 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
   // Seed memberships through the repository, outside the measurement. All timed work uses HTTP and live.
   for (const kind of Object.keys(counts) as Kind[]) {
     for (let start = 0; start < counts[kind]; start += 100) {
-      await server.database.chat.atomically("default", async store => {
+      await server.database.chat.atomically("default", async (store) => {
         for (let j = start; j < Math.min(start + 100, counts[kind]); j++) {
           const { id, members } = conversation(kind, j);
           const creator = user(members[0]);
           const space = kind === "dept" || kind === "company";
           await store.putConversation({
-            workspace: "default", id, name: kind === "pair" ? "" : id, room: BUILTIN_ROOM_PREFIX + id,
+            workspace: "default",
+            id,
+            name: kind === "pair" ? "" : id,
+            room: BUILTIN_ROOM_PREFIX + id,
             kind: space ? "space" : kind === "pair" ? "direct" : "group",
             ...(kind === "pair" && { directKey: directKey(creator, user(members[1])) }),
-            settings: defaultSpaceSettings, allowsGuests: false, discoverable: false, historyEnabled: true,
-            createdBy: creator, createdAt: at, changedAt: at, lastActivityAt: at, lastPosition: 0, version: 1,
+            settings: defaultSpaceSettings,
+            allowsGuests: false,
+            discoverable: false,
+            historyEnabled: true,
+            createdBy: creator,
+            createdAt: at,
+            changedAt: at,
+            lastActivityAt: at,
+            lastPosition: 0,
+            version: 1,
           });
           for (const i of members) {
             membership[i]++;
             await store.putMember({
-              workspace: "default", conversation: id, user: user(i), role: space && i === members[0] ? "manager" : "member",
-              state: "active", firstPosition: 0, history: { mode: "all" }, addedBy: creator, addedAt: at,
-              notify: "default", muted: false, starred: false, clearedBeforePosition: 0, changedAt: at,
+              workspace: "default",
+              conversation: id,
+              user: user(i),
+              role: space && i === members[0] ? "manager" : "member",
+              state: "active",
+              firstPosition: 0,
+              history: { mode: "all" },
+              addedBy: creator,
+              addedAt: at,
+              notify: "default",
+              muted: false,
+              starred: false,
+              clearedBeforePosition: 0,
+              changedAt: at,
             });
           }
         }
       });
     }
   }
-  assert.equal(membership.reduce((sum, n) => sum + n), people * 36);
+  assert.equal(
+    membership.reduce((sum, n) => sum + n),
+    people * 36,
+  );
   if (hot) assert.equal(membership[0], 36 + 2 * span);
-  else assert.ok(membership.every(n => n === 36));
+  else assert.ok(membership.every((n) => n === 36));
   const bases = [base];
   const peers: (() => Promise<Sample>)[] = [];
   for (let index = 1; index < nodes; index++) {
     const link = linked[index];
     if (link && roles(index) === "worker") throw new Error("Keep the worker on the driver.");
-    const peer = fork(new URL(link ? "./chat-company-link.mts" : "./chat-company-peer.mts", import.meta.url), link ? [String(index)] : [], {
-      execArgv: ["--experimental-strip-types"], windowsHide: true, env: { ...process.env, NODE_TEST_CONTEXT: undefined },
-    });
+    const peer = fork(
+      new URL(link ? "./chat-company-link.mts" : "./chat-company-peer.mts", import.meta.url),
+      link ? [String(index)] : [],
+      {
+        execArgv: ["--experimental-strip-types"],
+        windowsHide: true,
+        env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+      },
+    );
     const ended = once(peer, "exit");
     context.after(async () => {
       if (peer.connected) peer.disconnect();
       const [code] = await ended;
       assert.equal(code, 0);
     });
-    const response = () => Promise.race([
-      once(peer, "message", { signal: AbortSignal.timeout(90_000) }).then(([value]) => value),
-      ended.then(() => { throw Error("A company API stopped before responding"); }),
-    ]);
+    const response = () =>
+      Promise.race([
+        once(peer, "message", { signal: AbortSignal.timeout(90_000) }).then(([value]) => value),
+        ended.then(() => {
+          throw Error("A company API stopped before responding");
+        }),
+      ]);
     assert.equal(await response(), "ready");
     peer.send(settings(index));
     const address = await response();
@@ -374,13 +467,15 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
     bases.push(address);
     peers.push(async () => {
       peer.send("sample");
-      return await response() as Sample;
+      return (await response()) as Sample;
     });
   }
   async function call<K extends keyof ProbeResponses>(i: number, capability: K, input: object, node = i % apis) {
     const response = await fetch(bases[node] + "/workspace-api/capabilities/" + capability, {
-      method: "POST", headers: { ...sessions[i], "content-type": "application/json" },
-      body: JSON.stringify(input), signal: AbortSignal.timeout(60_000),
+      method: "POST",
+      headers: { ...sessions[i], "content-type": "application/json" },
+      body: JSON.stringify(input),
+      signal: AbortSignal.timeout(60_000),
     });
     assert.equal(response.status, 200, capability);
     return response.json() as Promise<ProbeResponses[K]>;
@@ -404,26 +499,61 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
   const pending = new Set<Promise<void>>();
   const failures: unknown[] = [];
   function track(work: Promise<void>) {
-    const done = work.catch(error => { failures.push(error); }).finally(() => pending.delete(done));
+    const done = work
+      .catch((error) => {
+        failures.push(error);
+      })
+      .finally(() => pending.delete(done));
     pending.add(done);
   }
-  let push = deliveryTimes(), scheduled = deliveryTimes(), lag = deliveryTimes();
+  let push = deliveryTimes(),
+    scheduled = deliveryTimes(),
+    lag = deliveryTimes();
   const delivered = new Map<string, number>();
-  const ack: number[] = [], body: number[] = [], lookup: number[] = [], summary: number[] = [];
-  let groups = 0, expectedLookups = 0;
+  const ack: number[] = [],
+    body: number[] = [],
+    lookup: number[] = [],
+    summary: number[] = [];
+  let groups = 0,
+    expectedLookups = 0;
   const scheduledAck: number[] = [];
   const pages: number[] = [];
   const companyReaders = new Set<string>();
   const marksByPost = new Map<string, number>();
-  let expected = 0, reads = 0, marked = 0, receipts = 0, resets = 0, closed = 0, wrong = 0, duplicate = 0;
-  let posting = 0, broadcasts = 0, submitted = 0, advanced = 0;
+  let expected = 0,
+    reads = 0,
+    marked = 0,
+    receipts = 0,
+    resets = 0,
+    closed = 0,
+    wrong = 0,
+    duplicate = 0;
+  let posting = 0,
+    broadcasts = 0,
+    submitted = 0,
+    advanced = 0;
   const blocked = { posting: 0, broadcasts: 0, both: 0, error: 0 };
   const sendsByApi = Array<number>(apis).fill(0);
-  const messages = new Map<string, { index: number; senderNode: number; room: ReturnType<typeof workload>; start: number; due: number; missing: Set<number> }>();
+  const messages = new Map<
+    string,
+    {
+      index: number;
+      senderNode: number;
+      room: ReturnType<typeof workload>;
+      start: number;
+      due: number;
+      missing: Set<number>;
+    }
+  >();
   const readers = new Map<string, ReturnType<typeof focusedReader>>();
   const focused = new Map<number, string>();
-  let hydrated = 0, pageRequests = 0, activityRequests = 0, markRequests = 0;
-  context.after(() => { for (const pane of readers.values()) pane.stop(); });
+  let hydrated = 0,
+    pageRequests = 0,
+    activityRequests = 0,
+    markRequests = 0;
+  context.after(() => {
+    for (const pane of readers.values()) pane.stop();
+  });
   function pane(i: number, conversation: string) {
     const key = `${i}/${conversation}`;
     const existing = readers.get(key);
@@ -433,7 +563,9 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
       focus(after) {
         if (stage !== "focus" || focused.get(i) === conversation + "/" + after) return;
         focused.set(i, conversation + "/" + after);
-        sockets[i].send(JSON.stringify({ type: "focus", view: { type: "chat.message.created", subject: conversation, after } }));
+        sockets[i].send(
+          JSON.stringify({ type: "focus", view: { type: "chat.message.created", subject: conversation, after } }),
+        );
       },
       page(after) {
         pageRequests++;
@@ -465,7 +597,7 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
         call(i, "chat.conversation.list", { ids: [conversation], activityOnly: true }),
       ]);
       assert.equal(rows[0].id, conversation);
-      assert.ok(page.messages.some(message => message.id === id && message.text === id));
+      assert.ok(page.messages.some((message) => message.id === id && message.text === id));
       body.push(performance.now() - start);
       if (!markReads) return;
       markRequests++;
@@ -479,7 +611,8 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
       marksByPost.set(id, n);
       if (n === room.readers.length) {
         const began = performance.now();
-        const list = (after?: string) => call(room.members[0], "chat.receipt.list", { conversation, messages: [id], after });
+        const list = (after?: string) =>
+          call(room.members[0], "chat.receipt.list", { conversation, messages: [id], after });
         await checkReaderPages(list, user(room.members[0]), room.readers.map(user), companyReaders);
         pages.push(performance.now() - began);
       }
@@ -492,11 +625,16 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
       if (room.kind === "pair") assert.ok(result.seen.includes(id));
       else if (room.kind === "company") {
         const author = room.members[0];
-        await checkReaderPages(after => after
-          ? call(author, "chat.receipt.list", { conversation, messages: [id], after }) : Promise.resolve(result),
-        user(author), [user(i)], companyReaders);
-      }
-      else assert.ok(result.readers.some(person => person.id === user(i)));
+        await checkReaderPages(
+          (after) =>
+            after
+              ? call(author, "chat.receipt.list", { conversation, messages: [id], after })
+              : Promise.resolve(result),
+          user(author),
+          [user(i)],
+          companyReaders,
+        );
+      } else assert.ok(result.readers.some((person) => person.id === user(i)));
       lookup.push(performance.now() - began);
     }
     if (room.kind !== "pair") {
@@ -511,7 +649,8 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
       summary.push(performance.now() - requested);
     }
   }
-  let remote = deliveryTimes(), expectedRemote = 0;
+  let remote = deliveryTimes(),
+    expectedRemote = 0;
   const shards = bases.map((_, index) => ({ index, sockets: 0, expected: 0, times: deliveryTimes() }));
   const probes = new Set<string>();
   const subscribed = new Set<number>();
@@ -519,18 +658,35 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
     assert.ok(publisher);
     const sender = user(room.members[0]);
     const event: EventEnvelope = {
-      specversion: "1.0", id, workspace: "default", source: "/workspaces/default/modules/chat", module: "chat",
-      type: "chat.message.created", time: new Date().toISOString(), datacontenttype: "application/json", typeversion: 1,
-      subject: room.id, resourcetype: CONVERSATION, actorid: sender, actorkind: "person", requestid: id, correlationid: id,
+      specversion: "1.0",
+      id,
+      workspace: "default",
+      source: "/workspaces/default/modules/chat",
+      module: "chat",
+      type: "chat.message.created",
+      time: new Date().toISOString(),
+      datacontenttype: "application/json",
+      typeversion: 1,
+      subject: room.id,
+      resourcetype: CONVERSATION,
+      actorid: sender,
+      actorkind: "person",
+      requestid: id,
+      correlationid: id,
       data: { conversation: room.id, message: id, thread: null, sender },
     };
     assert.ok(await publisher.publish(busChannels.events, JSON.stringify({ from: "fixture", event, liveCandidates })));
   }
   async function open(i: number) {
     const shard = shards[socketNode(i)];
-    const ws = new WebSocket(bases[shard.index].replace("http:", "ws:") + LIVE_ROUTE, { protocols: [LIVE_PROTOCOL], headers: sessions[i] });
+    const ws = new WebSocket(bases[shard.index].replace("http:", "ws:") + LIVE_ROUTE, {
+      protocols: [LIVE_PROTOCOL],
+      headers: sessions[i],
+    });
     sockets.push(ws);
-    ws.onclose = () => { closed++; };
+    ws.onclose = () => {
+      closed++;
+    };
     ws.onmessage = ({ data }) => {
       const frame: LiveServerMessage = JSON.parse(String(data));
       if (frame.type === "reset") resets++;
@@ -557,7 +713,10 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
         else wrong++;
         return;
       }
-      if (event.subject !== item.room.id) { wrong++; return; }
+      if (event.subject !== item.room.id) {
+        wrong++;
+        return;
+      }
       if (!item.missing.delete(i)) {
         if (item.room.members.includes(i)) duplicate++;
         else wrong++;
@@ -594,7 +753,7 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
     while (subscribed.size < people && performance.now() < until) {
       const id = randomUUID();
       probes.add(id);
-      await inject(company, id, company.members.filter(i => !subscribed.has(i)).map(user));
+      await inject(company, id, company.members.filter((i) => !subscribed.has(i)).map(user));
       await sleep(250);
     }
     assert.equal(subscribed.size, people, "Every member must receive a probe before warm-up");
@@ -627,21 +786,33 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
     if (checkReceipts && room.kind !== "pair") groups++;
     if (checkReceipts && (room.kind === "pair" || room.openList)) expectedLookups++;
     if (publisher) {
-      track(inject(room, id, room.kind === "company" ? undefined : room.members.map(user))
-        .finally(() => { posting--; }));
+      track(
+        inject(room, id, room.kind === "company" ? undefined : room.members.map(user)).finally(() => {
+          posting--;
+        }),
+      );
       return;
     }
-    track(call(room.members[0], "chat.message.send", { conversation: room.id, id, text: id }, senderNode)
-      .then(() => {
-        const end = performance.now();
-        ack.push(end - start);
-        scheduledAck.push(end - due);
-      }).finally(() => { posting--; }));
+    track(
+      call(room.members[0], "chat.message.send", { conversation: room.id, id, text: id }, senderNode)
+        .then(() => {
+          const end = performance.now();
+          ack.push(end - start);
+          scheduledAck.push(end - due);
+        })
+        .finally(() => {
+          posting--;
+        }),
+    );
   };
   async function drain() {
     const began = performance.now();
     const until = began + 20_000;
-    while ((pending.size || broadcasts || body.length < reads || (markReads && marked < reads)) && performance.now() < until) await sleep(25);
+    while (
+      (pending.size || broadcasts || body.length < reads || (markReads && marked < reads)) &&
+      performance.now() < until
+    )
+      await sleep(25);
     const elapsed = Math.round(performance.now() - began);
     await sleep(450);
     if (failures.length) throw failures[0];
@@ -677,24 +848,33 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
   hydrated = pageRequests = activityRequests = markRequests = 0;
   const accepted = () => [...readers.values()].reduce((n, pane) => n + pane.accepted(), 0);
   const warmViews = accepted();
-  const initial = await Promise.all(peers.map(sample => sample()));
+  const initial = await Promise.all(peers.map((sample) => sample()));
   const firstCalls = calls?.read();
-  const firstTimes = [calls?.timing?.(), ...initial.map(sample => sample.timing)];
+  const firstTimes = [calls?.timing?.(), ...initial.map((sample) => sample.timing)];
   const baseline = native && { ...native.transportCounts };
   const start = performance.now();
   const cpu = process.cpuUsage();
   let nextSample = 60_000;
   for (let j = 0; j < offered; j++) {
-    const due = start + j * 1000 / rate;
+    const due = start + (j * 1000) / rate;
     const delay = due - performance.now();
     if (delay > 0) await sleep(delay);
     const elapsed = performance.now() - start;
     if (elapsed >= nextSample) {
       const used = process.cpuUsage(cpu);
-      console.log(JSON.stringify({
-        elapsed, offered: j, submitted, posting, broadcasts, outstandingReads: reads - (markReads ? marked : body.length), missing: expected - push.length,
-        processCores: (used.user + used.system) / elapsed / 1000, processRssMiB: process.memoryUsage.rss() / 1048576,
-      }));
+      console.log(
+        JSON.stringify({
+          elapsed,
+          offered: j,
+          submitted,
+          posting,
+          broadcasts,
+          outstandingReads: reads - (markReads ? marked : body.length),
+          missing: expected - push.length,
+          processCores: (used.user + used.system) / elapsed / 1000,
+          processRssMiB: process.memoryUsage.rss() / 1048576,
+        }),
+      );
       nextSample += 60_000;
     }
     if (resets || closed || failures.length) {
@@ -711,62 +891,167 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
     submitted++;
   }
   await sleep(Math.max(0, start + seconds * 1000 - performance.now()));
-  const atEnd = { acknowledged: ack.length, received: push.length, marked, broadcasts, lookups: lookup.length, summaries: summary.length };
+  const atEnd = {
+    acknowledged: ack.length,
+    received: push.length,
+    marked,
+    broadcasts,
+    lookups: lookup.length,
+    summaries: summary.length,
+  };
   const used = process.cpuUsage(cpu);
   const stopped = performance.now();
-  const [samples, drainMs] = await Promise.all([Promise.all(peers.map(sample => sample())), drain()]);
+  const [samples, drainMs] = await Promise.all([Promise.all(peers.map((sample) => sample())), drain()]);
   // CPU ends at cutoff. Query totals include the remaining delivery and read work.
-  const drained = calls ? await Promise.all(peers.map(sample => sample())) : [];
-  const callsByApi = calls && firstCalls !== undefined ? [calls.read() - firstCalls, ...drained.map((sample, i) => {
-    const start = initial[i].calls;
-    return sample.calls === undefined || start === undefined ? null : sample.calls - start;
-  })] : undefined;
-  const meanCallMsByApi = calls?.timing && [calls.timing(), ...drained.map(sample => sample.timing)].map((end, i) => {
-    const start = firstTimes[i];
-    return start && end && end.completed > start.completed ? (end.elapsed - start.elapsed) / (end.completed - start.completed) : null;
-  });
-  const driverCalls = callsByApi?.every(value => value !== null) ? callsByApi.reduce((total, count) => total + count, 0) : undefined;
-  const nativeIo = native && baseline ? [native.transportCounts, ...samples.map(s => s.native)].map((current, i) => {
-    const previous = i ? initial[i - 1].native : baseline;
-    assert.ok(current && previous && current.opened > 0, "Every process must use native PostgreSQL");
-    return { statements: current.statements - previous.statements, commits: current.commits - previous.commits,
-      atomic: current.atomic - previous.atomic, projected: current.projected - previous.projected };
-  }) : undefined;
+  const drained = calls ? await Promise.all(peers.map((sample) => sample())) : [];
+  const callsByApi =
+    calls && firstCalls !== undefined
+      ? [
+          calls.read() - firstCalls,
+          ...drained.map((sample, i) => {
+            const start = initial[i].calls;
+            return sample.calls === undefined || start === undefined ? null : sample.calls - start;
+          }),
+        ]
+      : undefined;
+  const meanCallMsByApi =
+    calls?.timing &&
+    [calls.timing(), ...drained.map((sample) => sample.timing)].map((end, i) => {
+      const start = firstTimes[i];
+      return start && end && end.completed > start.completed
+        ? (end.elapsed - start.elapsed) / (end.completed - start.completed)
+        : null;
+    });
+  const driverCalls = callsByApi?.every((value) => value !== null)
+    ? callsByApi.reduce((total, count) => total + count, 0)
+    : undefined;
+  const nativeIo =
+    native && baseline
+      ? [native.transportCounts, ...samples.map((s) => s.native)].map((current, i) => {
+          const previous = i ? initial[i - 1].native : baseline;
+          assert.ok(current && previous && current.opened > 0, "Every process must use native PostgreSQL");
+          return {
+            statements: current.statements - previous.statements,
+            commits: current.commits - previous.commits,
+            atomic: current.atomic - previous.atomic,
+            projected: current.projected - previous.projected,
+          };
+        })
+      : undefined;
   const peerUsage = samples.map(({ micros, peakKiB }, index) => ({
-    cores: (micros - initial[index].micros) / (stopped - start) / 1000, peakKiB,
+    cores: (micros - initial[index].micros) / (stopped - start) / 1000,
+    peakKiB,
   }));
   const expectedMarks = markReads ? reads : 0;
   const expectedSends = synthetic ? 0 : submitted;
   const expectedBroadcasts = socketsEnabled ? submitted : 0;
   const ack95 = percentile(ack, expectedSends);
   const scheduledAck95 = percentile(scheduledAck, expectedSends);
-  const timely = ackTarget === undefined || (ack95 !== null && ack95 <= ackTarget && scheduledAck95 !== null && scheduledAck95 <= ackTarget);
+  const timely =
+    ackTarget === undefined ||
+    (ack95 !== null && ack95 <= ackTarget && scheduledAck95 !== null && scheduledAck95 <= ackTarget);
   const push95 = push.percentile(expected, 0.95);
   const scheduled95 = scheduled.percentile(expected, 0.95);
-  console.log(JSON.stringify({
-    profile, plan, stage, sendLimit, hydrated, acceptedViews: accepted() - warmViews, pageRequests, activityRequests, markRequests,
-    plannedDeliveryFraction: socketsEnabled ? atEnd.received / plan.deliveries : undefined,
-    scheduledAck95, ack99: percentile(ack, expectedSends, 0.99),
-    callsByApi, meanCallMsByApi, driverCalls, callsPerPost: driverCalls !== undefined && submitted ? driverCalls / submitted : undefined,
-    nodes, linkedPeers: Object.keys(linked), writers, localWrites, direct, batchReads, nativeIo, sendsByApi, roles: bases.map((_, index) => roles(index)), peerUsage, expectedRemote, receivedRemote: remote.length, remote95: remote.percentile(expectedRemote, 0.95),
-    shards: shards.map(({ index, sockets, expected, times }) => ({
-      index, sockets, expected, received: times.length, push95: times.percentile(expected, 0.95),
-    })),
-    people, counts, hot, login, rate, seconds, offered, submitted, atEnd, acknowledged: ack.length, expected, received: push.length,
-    drainMs, lookups: lookup.length, lookup95: percentile(lookup, expectedLookups),
-    summaries: summary.length, summary95: percentile(summary, groups),
-    pages: pages.length, pages95: percentile(pages, marksByPost.size),
-    reads, bodyReads: body.length, expectedMarks, marked, advanced, noOp: marked - advanced, receipts, wrong, duplicate, closed, resets, ack95,
-    skipped: offered - submitted, blocked, complete: delivered.size, pending: pending.size,
-    push95, push99: push.percentile(expected, 0.99), body95: percentile(body, reads),
-    scheduled95, launchLag95: lag.percentile(submitted, 0.95),
-    ackPerSecond: atEnd.acknowledged / seconds, deliveredPerSecond: atEnd.received / seconds,
-    withinTarget: timely && submitted === offered && delivered.size === expectedBroadcasts && remote.length === expectedRemote
-      && push.length === expected && ack.length === expectedSends && !pending.size && body.length === reads && marked === expectedMarks
-      && lookup.length === expectedLookups && summary.length === groups && pages.length === marksByPost.size
-      && !(wrong + duplicate + closed + resets) && (target === undefined || (push95 !== null && push95 <= target && scheduled95 !== null && scheduled95 <= target)),
-    processCores: (used.user + used.system) / (stopped - start) / 1000, processPeakKiB: process.resourceUsage().maxRSS,
-  }));
+  console.log(
+    JSON.stringify({
+      profile,
+      plan,
+      stage,
+      sendLimit,
+      hydrated,
+      acceptedViews: accepted() - warmViews,
+      pageRequests,
+      activityRequests,
+      markRequests,
+      plannedDeliveryFraction: socketsEnabled ? atEnd.received / plan.deliveries : undefined,
+      scheduledAck95,
+      ack99: percentile(ack, expectedSends, 0.99),
+      callsByApi,
+      meanCallMsByApi,
+      driverCalls,
+      callsPerPost: driverCalls !== undefined && submitted ? driverCalls / submitted : undefined,
+      nodes,
+      linkedPeers: Object.keys(linked),
+      writers,
+      localWrites,
+      direct,
+      batchReads,
+      nativeIo,
+      sendsByApi,
+      roles: bases.map((_, index) => roles(index)),
+      peerUsage,
+      expectedRemote,
+      receivedRemote: remote.length,
+      remote95: remote.percentile(expectedRemote, 0.95),
+      shards: shards.map(({ index, sockets, expected, times }) => ({
+        index,
+        sockets,
+        expected,
+        received: times.length,
+        push95: times.percentile(expected, 0.95),
+      })),
+      people,
+      counts,
+      hot,
+      login,
+      rate,
+      seconds,
+      offered,
+      submitted,
+      atEnd,
+      acknowledged: ack.length,
+      expected,
+      received: push.length,
+      drainMs,
+      lookups: lookup.length,
+      lookup95: percentile(lookup, expectedLookups),
+      summaries: summary.length,
+      summary95: percentile(summary, groups),
+      pages: pages.length,
+      pages95: percentile(pages, marksByPost.size),
+      reads,
+      bodyReads: body.length,
+      expectedMarks,
+      marked,
+      advanced,
+      noOp: marked - advanced,
+      receipts,
+      wrong,
+      duplicate,
+      closed,
+      resets,
+      ack95,
+      skipped: offered - submitted,
+      blocked,
+      complete: delivered.size,
+      pending: pending.size,
+      push95,
+      push99: push.percentile(expected, 0.99),
+      body95: percentile(body, reads),
+      scheduled95,
+      launchLag95: lag.percentile(submitted, 0.95),
+      ackPerSecond: atEnd.acknowledged / seconds,
+      deliveredPerSecond: atEnd.received / seconds,
+      withinTarget:
+        timely &&
+        submitted === offered &&
+        delivered.size === expectedBroadcasts &&
+        remote.length === expectedRemote &&
+        push.length === expected &&
+        ack.length === expectedSends &&
+        !pending.size &&
+        body.length === reads &&
+        marked === expectedMarks &&
+        lookup.length === expectedLookups &&
+        summary.length === groups &&
+        pages.length === marksByPost.size &&
+        !(wrong + duplicate + closed + resets) &&
+        (target === undefined ||
+          (push95 !== null && push95 <= target && scheduled95 !== null && scheduled95 <= target)),
+      processCores: (used.user + used.system) / (stopped - start) / 1000,
+      processPeakKiB: process.resourceUsage().maxRSS,
+    }),
+  );
   assert.equal(submitted, offered);
   if (socketsEnabled) assert.equal(expected, plan.deliveries);
   assert.equal(ack.length, expectedSends);
@@ -784,6 +1069,9 @@ test("RT1: concurrent mixed fan-out, focused reads and private receipts in one c
   assert.ok(timely, `Send p95 (actual ${ack95}, scheduled ${scheduledAck95}) exceeds ${ackTarget} ms`);
   if (target !== undefined) {
     assert.ok(push95 !== null && push95 <= target, `Delivery p95 of ${push95} ms exceeds ${target} ms`);
-    assert.ok(scheduled95 !== null && scheduled95 <= target, `Scheduled delivery p95 of ${scheduled95} ms exceeds ${target} ms`);
+    assert.ok(
+      scheduled95 !== null && scheduled95 <= target,
+      `Scheduled delivery p95 of ${scheduled95} ms exceeds ${target} ms`,
+    );
   }
 });

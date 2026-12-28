@@ -24,7 +24,10 @@ function argValue(args: string[], flag: string): string | undefined {
 }
 
 const args = process.argv.slice(2);
-const engineArg = (argValue(args, "--engine") ?? (process.env.WORKSPACE_TEST_DATABASE_URL || process.env.WORKSPACE_DATABASE_URL ? "both" : "sqlite")) as BenchmarkEngine | "both";
+const engineArg = (argValue(args, "--engine") ??
+  (process.env.WORKSPACE_TEST_DATABASE_URL || process.env.WORKSPACE_DATABASE_URL ? "both" : "sqlite")) as
+  | BenchmarkEngine
+  | "both";
 const concurrency = Number(argValue(args, "--concurrency") ?? DEFAULT_BENCHMARK_OPTIONS.concurrency);
 const requestsPerWorker = Number(argValue(args, "--rounds") ?? DEFAULT_BENCHMARK_OPTIONS.requestsPerWorker);
 const seats = Number(argValue(args, "--seats") ?? DEFAULT_BENCHMARK_OPTIONS.seats);
@@ -41,7 +44,9 @@ const engines: BenchmarkEngine[] = engineArg === "both" ? ["sqlite", "postgres"]
 const results: BenchmarkResult[] = [];
 
 for (const engine of engines) {
-  console.error(`[bench:300] Running ${seats}-seat benchmark on ${engine} (${concurrency} concurrent users x ${requestsPerWorker} requests)...`);
+  console.error(
+    `[bench:300] Running ${seats}-seat benchmark on ${engine} (${concurrency} concurrent users x ${requestsPerWorker} requests)...`,
+  );
   const result = await run300SeatBenchmark({
     engine,
     seats,

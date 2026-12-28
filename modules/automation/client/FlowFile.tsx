@@ -8,5 +8,9 @@ import "./flows.css";
 export default function FlowFile({ file, back }: FileViewProps) {
   const me = useSession()?.principal?.user.id;
   const app = appById("flows")!;
-  return <PageSurface mode="file" app={app} title={file.name} className="ph fl-shell"><FlowEditor id={file.id} back={back} me={me}/></PageSurface>;
+  return (
+    <PageSurface mode="file" app={app} title={file.name} className="ph fl-shell">
+      <FlowEditor id={file.id} back={back} me={me} />
+    </PageSurface>
+  );
 }

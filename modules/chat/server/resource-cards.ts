@@ -10,8 +10,8 @@ import {
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import { callerOf, type Documents } from "@open-workspace/server-core/documents";
 import type { ResourceLinkResolveItem, ResourceLinks } from "@open-workspace/server-core/resource-links";
-import type { ChatText } from "./summary-messages.ts";
 import type { ChatRepository, StoredMessage } from "./repository.ts";
+import type { ChatText } from "./summary-messages.ts";
 
 /*
  * Per-reader resource link validation, one-batch card resolution, conversation grant enrichment,
@@ -133,8 +133,8 @@ export async function messageResourceCards(
   const items: ResourceLinkResolveItem[] = [];
   const fileSlots = new Map<string, number>();
   const rooms = groups.map(({ conversation, messages }) => {
-    const ids = [...new Set(messages.flatMap(message => message.files))];
-    const slots = ids.map(id => {
+    const ids = [...new Set(messages.flatMap((message) => message.files))];
+    const slots = ids.map((id) => {
       let slot = fileSlots.get(id);
       if (slot === undefined) {
         slot = items.length;
@@ -157,7 +157,12 @@ export async function messageResourceCards(
   const resolved = (await resourceLinks.resolve(context, items)).map(sanitizeResolvedCard);
   for (const { conversation, ids, slots, sources } of rooms) {
     if (!slots.length) continue;
-    const cards = await enrichResourceCards(context, slots.map(slot => resolved[slot]), conversation, deps);
+    const cards = await enrichResourceCards(
+      context,
+      slots.map((slot) => resolved[slot]),
+      conversation,
+      deps,
+    );
     files.set(conversation, new Map(ids.map((id, index) => [id, cards[index]])));
     for (const [index, source] of sources.entries()) {
       const entries = links.get(source) ?? [];
@@ -188,75 +193,95 @@ export async function resolveResourceCards(
   return affected.size ? { cards, affectedMembers: affected.size } : { cards };
 }
 
-async function enrichResourceCards(context: ExecutionContext, resolved: ResolvedCard[], conversationId: string, deps: CardEnrichmentDeps, affected?: Set<number>) {
+async function enrichResourceCards(
+  context: ExecutionContext,
+  resolved: ResolvedCard[],
+  conversationId: string,
+  deps: CardEnrichmentDeps,
+  affected?: Set<number>,
+) {
   const shareableIds = [
     ...new Set(
       resolved
-        .filter((card): card is Extract<ResolvedCard, { state: "ok" }> =>
-          card.state === "ok" && isDriveFileCardType(card.ref.type) && card.reader.canShare)
+        .filter(
+          (card): card is Extract<ResolvedCard, { state: "ok" }> =>
+            card.state === "ok" && isDriveFileCardType(card.ref.type) && card.reader.canShare,
+        )
         .map((card) => card.ref.id),
     ),
   ];
   if (!shareableIds.length) return resolved;
 
-  const members = (await deps.repository.members(context.workspace, conversationId))
-    .filter((member) => member.state === "active" && member.user !== context.actor.id);
+  const members = (await deps.repository.members(context.workspace, conversationId)).filter(
+    (member) => member.state === "active" && member.user !== context.actor.id,
+  );
   const memberIds = members.map((member) => member.user);
   const memberSet = new Set(memberIds);
-  const roles = memberIds.length ? await deps.rolesOf(context.workspace, memberIds) : new Map<string, ExecutionContext["role"]>();
+  const roles = memberIds.length
+    ? await deps.rolesOf(context.workspace, memberIds)
+    : new Map<string, ExecutionContext["role"]>();
 
   const enrichment = new Map<string, { grant?: ResolvedCardGrant; cannotOpen: number }>();
 
-  await Promise.all(shareableIds.map(async (fileId) => {
-    let grant: ResolvedCardGrant | undefined;
-    if (deps.authorization?.access) {
-      const access = await deps.authorization.access(context, { workspace: context.workspace, type: "drive.file", id: fileId }).catch(() => undefined);
-      if (access) {
-        const convGrant = access.grants.find(
-          (entry) => !entry.inherited && entry.subject.kind === CONVERSATION_SUBJECT && entry.subject.id === conversationId,
-        ) ?? access.grants.find(
-          (entry) => entry.subject.kind === CONVERSATION_SUBJECT && entry.subject.id === conversationId,
-        );
-        if (convGrant && GRANTABLE_ROLES.has(convGrant.role)) {
-          grant = { to: "conversation", role: convGrant.role as "viewer" | "commenter" | "editor" };
-        } else {
-          const directMembers = new Set<string>();
-          for (const entry of access.grants) {
-            if (!entry.inherited && entry.subject.kind === "user" && memberSet.has(entry.subject.id)) {
-              directMembers.add(entry.subject.id);
+  await Promise.all(
+    shareableIds.map(async (fileId) => {
+      let grant: ResolvedCardGrant | undefined;
+      if (deps.authorization?.access) {
+        const access = await deps.authorization
+          .access(context, { workspace: context.workspace, type: "drive.file", id: fileId })
+          .catch(() => undefined);
+        if (access) {
+          const convGrant =
+            access.grants.find(
+              (entry) =>
+                !entry.inherited && entry.subject.kind === CONVERSATION_SUBJECT && entry.subject.id === conversationId,
+            ) ??
+            access.grants.find(
+              (entry) => entry.subject.kind === CONVERSATION_SUBJECT && entry.subject.id === conversationId,
+            );
+          if (convGrant && GRANTABLE_ROLES.has(convGrant.role)) {
+            grant = { to: "conversation", role: convGrant.role as "viewer" | "commenter" | "editor" };
+          } else {
+            const directMembers = new Set<string>();
+            for (const entry of access.grants) {
+              if (!entry.inherited && entry.subject.kind === "user" && memberSet.has(entry.subject.id)) {
+                directMembers.add(entry.subject.id);
+              }
             }
-          }
-          if (directMembers.size > 0) {
-            grant = { to: "members", count: directMembers.size };
+            if (directMembers.size > 0) {
+              grant = { to: "members", count: directMembers.size };
+            }
           }
         }
       }
-    }
 
-    let cannotOpen = 0;
-    if (deps.documents && members.length) {
-      const checks = await Promise.all(members.map(async (member) => {
-        const role = roles.get(member.user);
-        if (!role) return true;
-        const theirs: ExecutionContext = {
-          workspace: context.workspace,
-          role,
-          actor: { id: member.user, name: member.user, kind: "person" },
-          scopes: ["read"],
-          channel: context.channel,
-          requestId: context.requestId,
-        };
-        return deps.documents!.allowed(callerOf(theirs), fileId, "read").catch(() => false);
-      }));
-      for (const [index, allowed] of checks.entries()) {
-        if (allowed) continue;
-        cannotOpen++;
-        affected?.add(index);
+      let cannotOpen = 0;
+      if (deps.documents && members.length) {
+        const checks = await Promise.all(
+          members.map(async (member) => {
+            const role = roles.get(member.user);
+            if (!role) return true;
+            const theirs: ExecutionContext = {
+              workspace: context.workspace,
+              role,
+              actor: { id: member.user, name: member.user, kind: "person" },
+              scopes: ["read"],
+              channel: context.channel,
+              requestId: context.requestId,
+            };
+            return deps.documents!.allowed(callerOf(theirs), fileId, "read").catch(() => false);
+          }),
+        );
+        for (const [index, allowed] of checks.entries()) {
+          if (allowed) continue;
+          cannotOpen++;
+          affected?.add(index);
+        }
       }
-    }
 
-    enrichment.set(fileId, { ...(grant ? { grant } : {}), cannotOpen });
-  }));
+      enrichment.set(fileId, { ...(grant ? { grant } : {}), cannotOpen });
+    }),
+  );
 
   return resolved.map((card) => {
     if (card.state !== "ok" || !isDriveFileCardType(card.ref.type) || !card.reader.canShare) return card;

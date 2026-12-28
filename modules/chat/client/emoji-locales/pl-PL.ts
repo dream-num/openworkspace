@@ -1573,7 +1573,7 @@ export default {
   "🆑": "przycisk CL",
   "🆒": "przycisk COOL",
   "🆓": "przycisk FREE",
-  "ℹ️": "informacja",
+  ℹ️: "informacja",
   "🆔": "przycisk ID",
   "Ⓜ️": "litera M w kółku",
   "🆕": "przycisk NEW",

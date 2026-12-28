@@ -15,5 +15,7 @@ export function MailProviderMark({
   className?: string;
 }) {
   const Mark = brand ? marks.get(brand) : undefined;
-  return Mark ? <Mark className={className ? `ml-provider-mark ${className}` : "ml-provider-mark"} size={size}/> : null;
+  return Mark ? (
+    <Mark className={className ? `ml-provider-mark ${className}` : "ml-provider-mark"} size={size} />
+  ) : null;
 }

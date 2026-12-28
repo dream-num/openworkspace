@@ -1,9 +1,9 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { turnOff, turnOnWithDefaults } from "./support/features";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { SERVER, startEmpty } from "./support/workspace";
+import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { clickOnceWhilePending } from "./support/pending-action";
+import { SERVER, startEmpty } from "./support/workspace";
 
 /*
  * BP36 Flows parity browser acceptance (FLW-BP-AT-01, FLW-BP-AT-02; docs/parity/business-plus.md S13):
@@ -18,11 +18,12 @@ import { clickOnceWhilePending } from "./support/pending-action";
 let stub: Awaited<ReturnType<typeof startModelStub>>;
 let connection: string | undefined;
 
-const script = (responses: object[]) => fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ model: "gpt-4.1", responses }),
-});
+const script = (responses: object[]) =>
+  fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "gpt-4.1", responses }),
+  });
 
 async function capability<T = unknown>(request: APIRequestContext, id: string, input: object = {}): Promise<T> {
   const response = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
@@ -38,19 +39,30 @@ async function deleteFlows(request: APIRequestContext) {
 
 async function connectStub(request: APIRequestContext) {
   const made = await capability<{ id: string }>(request, "models.connection.create", {
-    preset: "openai-compatible", name: "BP36 Stand-in", address: stub.url, key: STUB_KEY,
+    preset: "openai-compatible",
+    name: "BP36 Stand-in",
+    address: stub.url,
+    key: STUB_KEY,
   });
   connection = made.id;
   await capability(request, "models.connection.test", { id: connection });
   await capability(request, "models.default.set", { kind: "chat", model: { connection, model: "gpt-4.1" } });
   await capability(request, "models.default.set", { kind: "fast", model: { connection, model: "gpt-4.1-mini" } });
-  await turnOnWithDefaults((id, input) => capability(request, id, input), ["copilot.assistant", "copilot.agentWork", "automation.aiSteps", "automation.flowDrafts"]);
+  await turnOnWithDefaults(
+    (id, input) => capability(request, id, input),
+    ["copilot.assistant", "copilot.agentWork", "automation.aiSteps", "automation.flowDrafts"],
+  );
 }
 
 async function disconnectStub(request: APIRequestContext) {
   if (!connection) return;
-  await turnOff((id, input) => capability(request, id, input), ["copilot.agentWork", "automation.aiSteps", "automation.flowDrafts"]).catch(() => undefined);
-  await request.post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: connection } }).catch(() => undefined);
+  await turnOff(
+    (id, input) => capability(request, id, input),
+    ["copilot.agentWork", "automation.aiSteps", "automation.flowDrafts"],
+  ).catch(() => undefined);
+  await request
+    .post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: connection } })
+    .catch(() => undefined);
   connection = undefined;
 }
 
@@ -71,7 +83,10 @@ test.describe("BP36 Flows parity", () => {
     await disconnectStub(request);
   });
 
-  test("FLW-BP-AT-01: Workspace Studio workflow authoring builds a zoned scheduled flow visually, enforces limits, exports and imports Open Workflow YAML and JSON, test-runs and activates", async ({ page, request }) => {
+  test("FLW-BP-AT-01: Workspace Studio workflow authoring builds a zoned scheduled flow visually, enforces limits, exports and imports Open Workflow YAML and JSON, test-runs and activates", async ({
+    page,
+    request,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/#/flows/mine");
 
@@ -141,7 +156,11 @@ test.describe("BP36 Flows parity", () => {
     await page.goto("/#/flows/mine");
     await page.getByRole("button", { name: "Import flow" }).click();
     const importDialog = page.getByRole("dialog", { name: "Import Open Workflow" });
-    await importDialog.getByRole("textbox", { name: "Open Workflow YAML or JSON" }).fill("document:\n  dsl: '1.0.0'\n  namespace: default\n  name: bad\n  version: '1.0.0'\ndo:\n  - bad:\n      call: unknown.missing.step:1@default\n      with: {}");
+    await importDialog
+      .getByRole("textbox", { name: "Open Workflow YAML or JSON" })
+      .fill(
+        "document:\n  dsl: '1.0.0'\n  namespace: default\n  name: bad\n  version: '1.0.0'\ndo:\n  - bad:\n      call: unknown.missing.step:1@default\n      with: {}",
+      );
     await importDialog.getByRole("button", { name: "Import draft" }).click();
     await expect(importDialog.getByRole("alert")).toContainText("unknown.missing.step");
 
@@ -154,7 +173,19 @@ test.describe("BP36 Flows parity", () => {
     await expect(page.getByRole("switch")).toHaveAttribute("aria-checked", "false");
 
     // Clean up verification via API confirms schedule metadata round-tripped cleanly.
-    const flows = await capability<{ id: string; name: string; definition: { document: { metadata?: { schedule?: { timeZone?: string; dst?: { skipped?: string; repeated?: string }; expired?: string } } } } }[]>(request, "automation.flow.list", { format: "document", starter: "schedule" });
+    const flows = await capability<
+      {
+        id: string;
+        name: string;
+        definition: {
+          document: {
+            metadata?: {
+              schedule?: { timeZone?: string; dst?: { skipped?: string; repeated?: string }; expired?: string };
+            };
+          };
+        };
+      }[]
+    >(request, "automation.flow.list", { format: "document", starter: "schedule" });
     const imported = flows.find((entry) => entry.name === "Imported finance check");
     expect(imported?.definition.document.metadata?.schedule).toEqual({
       timeZone: "America/New_York",
@@ -163,7 +194,10 @@ test.describe("BP36 Flows parity", () => {
     });
   });
 
-  test("FLW-BP-AT-02: Schedule assistant actions shows disabled without a model, creates a zoned scheduled action in Copilot, inspects next run and limit, runs and pauses or deletes", async ({ page, request }) => {
+  test("FLW-BP-AT-02: Schedule assistant actions shows disabled without a model, creates a zoned scheduled action in Copilot, inspects next run and limit, runs and pauses or deletes", async ({
+    page,
+    request,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // 1. Without a model configured, Scheduled tasks on the Agent page shows disabled cleanly with the reason.
@@ -204,7 +238,9 @@ test.describe("BP36 Flows parity", () => {
 
     // 4. Open in Studio, execute a test run against the stand-in model, and verify the assistant step output.
     await script([
-      { toolCalls: [{ name: "give_answer", arguments: { summary: "Q1 Plan is on track.", items: ["Review Q1 Plan"] } }] },
+      {
+        toolCalls: [{ name: "give_answer", arguments: { summary: "Q1 Plan is on track.", items: ["Review Q1 Plan"] } }],
+      },
       { text: "Done." },
     ]);
     await row.getByRole("link", { name: "Open in Studio" }).click();
@@ -212,7 +248,9 @@ test.describe("BP36 Flows parity", () => {
     await page.getByRole("button", { name: "Test run", exact: true }).click();
     await page.getByRole("button", { name: "Start test run" }).click();
     await page.getByRole("button", { name: "Run it for real" }).click();
-    await expect(page.locator(".fl-card.run.done").filter({ hasText: "Ask my agent" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator(".fl-card.run.done").filter({ hasText: "Ask my agent" })).toBeVisible({
+      timeout: 20_000,
+    });
     await page.locator('[data-pointer="/do/0/assistant"]').click();
     await expect(page.getByRole("complementary", { name: "Test run" })).toContainText("Q1 Plan is on track.");
 

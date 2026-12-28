@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "پیش‌نویس",
   "office.menu.view.watermark.name": "نام فایل",
   "office.menu.view.watermark.none": "بدون واترمارک",
-  "office.menu.view.zoom": "بزرگ‌نمایی"
+  "office.menu.view.zoom": "بزرگ‌نمایی",
 };

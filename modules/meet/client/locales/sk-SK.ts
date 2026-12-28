@@ -5,12 +5,14 @@ export default {
   "meet.phone.cardExtension": "Klapka: {number}",
   "meet.phone.callExtension": "Volať na klapku {number} z čísla {from}",
   "meet.phone.extensionUnavailable": "Táto klapka už nie je dostupná. Skontrolujte kartu osoby a skúste to znova.",
-  "meet.phone.refused": "Hovor zlyhal. Skontrolujte číslo a oznámte správcovi čas hovoru a prípadný zobrazený kód chyby.",
+  "meet.phone.refused":
+    "Hovor zlyhal. Skontrolujte číslo a oznámte správcovi čas hovoru a prípadný zobrazený kód chyby.",
   "meet.phone.hold": "Podržať hovor",
   "meet.phone.resume": "Pokračovať v hovore",
   "meet.phone.held": "Hovor je podržaný",
   "meet.phone.transfer": "Prepojiť",
-  "meet.phone.transferHint": "Keď na klapke začne zvoniť telefón, odpojíte sa od hovoru. Ak nikto nezdvihne, hovor sa skončí.",
+  "meet.phone.transferHint":
+    "Keď na klapke začne zvoniť telefón, odpojíte sa od hovoru. Ak nikto nezdvihne, hovor sa skončí.",
   "meet.phone.choose": "Vyberte klapku",
   "meet.phone.transferred": "Hovor prepojený",
   "meet.phone.elsewhere": "Hovor prijatý inde",
@@ -147,7 +149,8 @@ export default {
   "meet.effects.missing": "Pozadie sa nepodarilo načítať. Skúste to znova.",
   "meet.effects.colors": "Farby",
   "meet.agent.awaiting": "{name} vás počuje. Čo chcete urobiť?",
-  "meet.agent.disclosure": "Ostatní účastníci hovoru vás počujú. Počas počúvania hlasová služba pracovného priestoru prepisuje zvuk z mikrofónu. Do súkromného četu idú len požiadavky adresované agentovi.",
+  "meet.agent.disclosure":
+    "Ostatní účastníci hovoru vás počujú. Počas počúvania hlasová služba pracovného priestoru prepisuje zvuk z mikrofónu. Do súkromného četu idú len požiadavky adresované agentovi.",
   "meet.agent.tools": "Súkromné nástroje agenta {name}",
   "meet.agent.stopNow": "Zastaviť počúvanie",
   "meet.agent.start": "Povoliť agentovi {name} počúvať môj mikrofón",
@@ -169,7 +172,8 @@ export default {
   "meet.agent.previewFlow": "Ukážka konceptu toku",
   "meet.agent.privateReply": "Otvoriť súkromný čet s agentom",
   "meet.agent.unavailable": "Agent alebo hlasový model pracovného priestoru nie je dostupný.",
-  "meet.agent.failed": "Počúvanie sa zastavilo. Skontrolujte mikrofón alebo pripojenie k hlasovej službe pracovného priestoru.",
+  "meet.agent.failed":
+    "Počúvanie sa zastavilo. Skontrolujte mikrofón alebo pripojenie k hlasovej službe pracovného priestoru.",
   "meet.attendance.track": "Sledovanie účasti",
   "meet.attendance.reports": "Správy o účasti",
   "meet.attendance.occurrence": "Relácia stretnutia",
@@ -207,7 +211,8 @@ export default {
   "meet.home.viewInvitation": "Zobraziť pozvánku",
   "meet.home.manageSchedule": "Spravovať udalosť",
   "meet.home.openCalendar": "Otvoriť kalendár",
-  "meet.home.callsOff": "Organizácia vypla hovory. Stretnutia môžete naďalej plánovať a zdieľať. Kým správca nezapne hovory v časti Správa › Aplikácie, nikto ich nemôže začať ani sa pripojiť.",
+  "meet.home.callsOff":
+    "Organizácia vypla hovory. Stretnutia môžete naďalej plánovať a zdieľať. Kým správca nezapne hovory v časti Správa › Aplikácie, nikto ich nemôže začať ani sa pripojiť.",
   "meet.home.nothingToday": "Na dnes nie sú naplánované stretnutia",
   "meet.home.nothingTodayText": "Tu sa zobrazia stretnutia, ktoré vytvoríte alebo na ktoré vás pozvú.",
   "meet.home.now": "Teraz",
@@ -240,10 +245,13 @@ export default {
   "meet.green.presentMany": "{names} sú v tomto hovore",
   "meet.green.oneMore": "ešte 1 osoba",
   "meet.green.more": "ešte {count}",
-  "meet.recording.unavailable": "Automatické nahrávanie sa nespustilo. Podrobnosti nájdete v poznámkach AI zo stretnutia.",
+  "meet.recording.unavailable":
+    "Automatické nahrávanie sa nespustilo. Podrobnosti nájdete v poznámkach AI zo stretnutia.",
   "meet.green.bothHint": "Stretnutie sa nahrá aj s videom pre poznámky AI a prepis.",
-  "meet.green.recordingAccess": "Predvolene vidí poznámky a prepisy len organizátor. Pozvaní kolegovia môžu mať prístup k záznamu.",
-  "meet.green.legacyVideo": "Podľa skoršieho nastavenia sa nahrá video. Zapnite poznámky, ak chcete pridať súhrn a prepis.",
+  "meet.green.recordingAccess":
+    "Predvolene vidí poznámky a prepisy len organizátor. Pozvaní kolegovia môžu mať prístup k záznamu.",
+  "meet.green.legacyVideo":
+    "Podľa skoršieho nastavenia sa nahrá video. Zapnite poznámky, ak chcete pridať súhrn a prepis.",
   "meet.green.scheduledVideo": "Nahrávanie videa je naplánované. Poznámky AI zo stretnutia nie sú dostupné.",
   "meet.green.scheduledAudio": "Nahrávanie zvuku je naplánované. Poznámky AI zo stretnutia nie sú dostupné.",
   "meet.green.cancelVideo": "Vypnúť plánované nahrávanie",
@@ -260,7 +268,8 @@ export default {
   "meet.green.microphone": "Mikrofón",
   "meet.green.speaker": "Reproduktory",
   "meet.green.systemSpeaker": "Predvolené v systéme",
-  "meet.green.speakerWhy": "Prehliadač nedovolí stránke vybrať reproduktory. Zvuk sa prehrá cez reproduktory nastavené v systéme.",
+  "meet.green.speakerWhy":
+    "Prehliadač nedovolí stránke vybrať reproduktory. Zvuk sa prehrá cez reproduktory nastavené v systéme.",
   "meet.green.camera": "Kamera",
   "meet.camera.paused": "Kamera je pozastavená.",
   "meet.camera.ended": "Kamera sa zastavila. Vypnite ju a znova zapnite.",
@@ -335,14 +344,16 @@ export default {
   "meet.devices.none": "Nenašlo sa žiadne zariadenie",
   "meet.devices.test": "Otestovať reproduktory",
   "meet.devices.testing": "Prehráva sa skúšobný zvuk…",
-  "meet.devices.testFailed": "Skúšobný zvuk sa nepodarilo prehrať. Overte povolenia zvuku alebo vyberte iný reproduktor.",
+  "meet.devices.testFailed":
+    "Skúšobný zvuk sa nepodarilo prehrať. Overte povolenia zvuku alebo vyberte iný reproduktor.",
   "meet.devices.outputFailed": "Vybraný reproduktor je nedostupný. Vyberte iný alebo použite predvolený v systéme.",
   "meet.devices.allowAudio": "Povoliť prístup k mikrofónu",
   "meet.devices.allowVideo": "Povoliť prístup ku kamere",
   "meet.devices.unlock": "Na zobrazenie mikrofónov a reproduktorov povoľte prístup k mikrofónu.",
   "meet.devices.unnamed": "Zariadenie {number}",
   "meet.call.media.no_device": "Ste v hovore. Prehliadač nedokázal spustiť zvuk a video.",
-  "meet.call.media.unsupported": "Prehliadač nepodporuje žiadny formát zvuku a videa používaný na hovory (Opus, VP8, H.264).",
+  "meet.call.media.unsupported":
+    "Prehliadač nepodporuje žiadny formát zvuku a videa používaný na hovory (Opus, VP8, H.264).",
   "meet.call.media.ended": "Zvuk a video zariadenia sa ukončili. Ak chcete pokračovať, odíďte a znova sa pripojte.",
   "meet.call.publishNotAllowed": "Pravidlá hovoru vám nedovoľujú zapnúť túto možnosť.",
   "meet.call.cannotSend": "Prehliadač nepodporuje potrebné formáty odosielania v hovore.",
@@ -351,10 +362,12 @@ export default {
   "meet.call.screenOf": "{name} (prezentácia)",
   "meet.call.soundBlocked": "Prehliadač blokuje zvuk hovoru, kým ho tu nepovolíte.",
   "meet.call.soundOn": "Zapnúť zvuk",
-  "meet.call.stoppedByHost": "Hostiteľ vám vypol mikrofón alebo kameru. Ak to pravidlá hovoru dovolia, môžete ich znova zapnúť.",
+  "meet.call.stoppedByHost":
+    "Hostiteľ vám vypol mikrofón alebo kameru. Ak to pravidlá hovoru dovolia, môžete ich znova zapnúť.",
   "meet.call.trackUnsupported": "Prehliadač nedokáže zobraziť tento formát videa",
   "meet.call.micOff": "Mikrofón je vypnutý",
-  "meet.call.waiting": "{count, plural, =1 {{name} sa chce pripojiť} few {# osoby sa chcú pripojiť} other {# osôb sa chce pripojiť}}",
+  "meet.call.waiting":
+    "{count, plural, =1 {{name} sa chce pripojiť} few {# osoby sa chcú pripojiť} other {# osôb sa chce pripojiť}}",
   "meet.call.view": "Zobraziť",
   "meet.role.host": "Hostiteľ stretnutia",
   "meet.role.cohost": "Spoluhostiteľ",
@@ -371,7 +384,8 @@ export default {
   "meet.recording.noMicrophone": "Zvuk z mikrofónu sa nenahral, preto nie je dostupný prepis ani súhrn.",
   "meet.recording.preparingNotes": "Pripravuje sa prepis a súhrn…",
   "meet.recording.audioActive": "Ukladá sa zvuk na prehratie.",
-  "meet.recording.upgradeHint": "Doteraz nahraný zvuk zostane zachovaný. Odteraz bude v tom istom zázname aj obraz z kamier a zdieľaných obrazoviek. Prepis bude sledovať video.",
+  "meet.recording.upgradeHint":
+    "Doteraz nahraný zvuk zostane zachovaný. Odteraz bude v tom istom zázname aj obraz z kamier a zdieľaných obrazoviek. Prepis bude sledovať video.",
   "meet.recording.addVideo": "Pridať video k poznámkam",
   "meet.recording.startNotes": "Spustiť poznámky AI zo stretnutia",
   "meet.recording.videoNotesPill": "Nahráva sa video · Poznámky AI",
@@ -380,12 +394,16 @@ export default {
   "meet.recording.notesTitle": "Súhrn, prepis a záznam",
   "meet.recording.stopNotes": "Zastaviť písanie poznámok",
   "meet.recording.stopNotesTitle": "Zastaviť písanie poznámok?",
-  "meet.recording.stopNotesText": "Nahrávanie sa zastaví. Organizátor dostane súhrn, prepis a záznam doterajšej časti stretnutia.",
+  "meet.recording.stopNotesText":
+    "Nahrávanie sa zastaví. Organizátor dostane súhrn, prepis a záznam doterajšej časti stretnutia.",
   "meet.recording.notesUnavailable": "Poznámky vyžadujú zapnutý prepis aj zápisnice zo stretnutí.",
   "meet.recording.title": "Nahrať videohovor",
-  "meet.recording.tracks": "Videozáznam spája zvuk, obraz z kamier a zdieľané obrazovky. Bez zdroja videa sa uloží len zvuk.",
-  "meet.recording.private": "Záznam patrí osobe, ktorá ho spustila. Kým ho nezdieľa, nik iný ho nemôže prehrať ani stiahnuť.",
-  "meet.recording.encryption": "Hovory sú šifrované pri prenose bez koncového šifrovania. Pracovný priestor ich preto môže nahrávať.",
+  "meet.recording.tracks":
+    "Videozáznam spája zvuk, obraz z kamier a zdieľané obrazovky. Bez zdroja videa sa uloží len zvuk.",
+  "meet.recording.private":
+    "Záznam patrí osobe, ktorá ho spustila. Kým ho nezdieľa, nik iný ho nemôže prehrať ani stiahnuť.",
+  "meet.recording.encryption":
+    "Hovory sú šifrované pri prenose bez koncového šifrovania. Pracovný priestor ich preto môže nahrávať.",
   "meet.recording.requestNotes": "Požiadať o súkromné poznámky",
   "meet.recording.notesScope": "Získajte súkromný súhrn a prepis celého záznamu. Vyberte úryvok na prehratie.",
   "meet.recording.notesRequested": "Vyžiadali sa súkromné poznámky k záznamu.",
@@ -393,14 +411,16 @@ export default {
   "meet.recording.stop": "Zastaviť nahrávanie",
   "meet.recording.saving": "Nahrávanie sa zastavilo. Záznam sa ukladá.",
   "meet.recording.confirmTitle": "Uistite sa, že sú všetci pripravení",
-  "meet.recording.confirmText": "Všetci účastníci vrátane tých, ktorí sa pripoja neskôr, uvidia, že sa nahráva. Overte si ich súhlas.",
+  "meet.recording.confirmText":
+    "Všetci účastníci vrátane tých, ktorí sa pripoja neskôr, uvidia, že sa nahráva. Overte si ich súhlas.",
   "meet.recording.confirmStart": "Spustiť",
   "meet.recording.stopTitle": "Zastaviť nahrávanie?",
   "meet.recording.stopText": "Záznam sa uloží a skontroluje. Vlastník ho potom môže prehrať a zdieľať.",
   "meet.recording.cancel": "Zrušiť",
   "meet.recording.list": "Nahrávky",
   "meet.recording.none": "Žiadne nahrávky, ktoré môžete otvoriť.",
-  "meet.recording.videoTracks": "Zvuk z mikrofónov, obraz z kamier aj zdieľané obrazovky sa ukladajú do jedného záznamu.",
+  "meet.recording.videoTracks":
+    "Zvuk z mikrofónov, obraz z kamier aj zdieľané obrazovky sa ukladajú do jedného záznamu.",
   "meet.recording.videoOnly": "Video zo stretnutia ({format})",
   "meet.recording.combinedVideo": "Video zo stretnutia so zvukom ({format})",
   "meet.recording.combinedAudio": "Zvuk zo stretnutia (Ogg)",
@@ -419,7 +439,8 @@ export default {
   "meet.recording.state.ready": "Pripravené",
   "meet.recording.state.partial": "Čiastočne uložené",
   "meet.recording.state.failed": "Neuložené",
-  "meet.recording.drive": "Záznam sa uloží do priečinka „Meet Recordings“ na Disku organizátora. Ak sa nahrávanie začalo v plánovanom čase, pozvaní členovia organizácie ho môžu prehrať. Ostatným ho musí organizátor sprístupniť.",
+  "meet.recording.drive":
+    "Záznam sa uloží do priečinka „Meet Recordings“ na Disku organizátora. Ak sa nahrávanie začalo v plánovanom čase, pozvaní členovia organizácie ho môžu prehrať. Ostatným ho musí organizátor sprístupniť.",
   "meet.minutes.edit": "Upraviť bod",
   "meet.minutes.editText": "Text bodu",
   "meet.minutes.save": "Uložiť zmeny",
@@ -439,7 +460,8 @@ export default {
   "meet.minutes.openTask": "Otvoriť úlohu",
   "meet.minutes.proposeTasks": "Navrhnúť úlohy zodpovedným osobám",
   "meet.minutes.evidenceAccess": "Zdieľať podklady zo stretnutia",
-  "meet.minutes.evidenceScope": "Zamestnanec môže otvoriť celý záznam, prepis aj zápisnicu. Odobratie priameho prístupu na zobrazenie zachová ostatné roly a prístup cez skupiny alebo priečinky.",
+  "meet.minutes.evidenceScope":
+    "Zamestnanec môže otvoriť celý záznam, prepis aj zápisnicu. Odobratie priameho prístupu na zobrazenie zachová ostatné roly a prístup cez skupiny alebo priečinky.",
   "meet.minutes.evidenceEmployee": "Vybrať zamestnanca",
   "meet.minutes.shareEvidence": "Zdieľať s osobou {name}",
   "meet.minutes.unshareEvidence": "Odobrať osobe {name} právo na zobrazenie",
@@ -447,7 +469,8 @@ export default {
   "meet.minutes.evidenceRemoved": "Osobe {name} bolo odobraté priame právo na zobrazenie.",
   "meet.minutes.tasksProposed": "Spracované úlohy: {count, number}.",
   "meet.transcript.playReplay": "Prehrať v zázname stretnutia",
-  "meet.transcript.fileUnavailable": "Dokument prepisu nie je dostupný. Skontrolujte prístup k Disku a skúste to znova.",
+  "meet.transcript.fileUnavailable":
+    "Dokument prepisu nie je dostupný. Skontrolujte prístup k Disku a skúste to znova.",
   "meet.transcript.citationUnavailable": "Citovaný úryvok prepisu nie je dostupný alebo sa zmenil.",
   "meet.transcript.passageMoved": "Tento úsek bol presunutý.",
   "meet.transcript.passageChanged": "Táto pasáž sa odvtedy zmenila.",
@@ -463,7 +486,8 @@ export default {
   "meet.minutes.state.running": "Príprava zápisnice zo stretnutia",
   "meet.minutes.state.ready": "Zápisnica je pripravená",
   "meet.minutes.state.partial": "Časť zápisnice je neúplná.",
-  "meet.minutes.modelDenied": "Poskytovateľ zamietol prístup k modelu. Správca môže overiť pripojenie alebo priradiť dostupný náhradný model pre zápisnice.",
+  "meet.minutes.modelDenied":
+    "Poskytovateľ zamietol prístup k modelu. Správca môže overiť pripojenie alebo priradiť dostupný náhradný model pre zápisnice.",
   "meet.minutes.state.failed": "Zápisnicu sa nepodarilo vytvoriť. Overte oprávnenia pre model a zdroje.",
   "meet.minutes.state.cancelled": "Vytváranie zápisnice zrušené",
   "meet.minutes.kind.topic": "Téma",
@@ -495,7 +519,8 @@ export default {
   "meet.transcript.download": "Stiahnuť titulky (.vtt)",
   "meet.transcript.title": "Prepis",
   "meet.transcript.destination": "Hlasový model organizácie spracuje zvuk z mikrofónov v tomto zázname.",
-  "meet.transcript.queueFull": "Automatický prepis sa nepodarilo zaradiť do frontu. Požiadajte oň znova, keď sa uvoľní miesto.",
+  "meet.transcript.queueFull":
+    "Automatický prepis sa nepodarilo zaradiť do frontu. Požiadajte oň znova, keď sa uvoľní miesto.",
   "meet.transcript.generate": "Vytvoriť prepis",
   "meet.transcript.mark.overlap": "Prekrývajúca sa reč",
   "meet.transcript.mark.inaudible": "Nepočuteľný úryvok",
@@ -506,21 +531,25 @@ export default {
   "meet.transcript.estimatedVoice": "Odhadovaný hlas {voice}",
   "meet.transcript.endpoint": "Mikrofón {endpoint}",
   "meet.transcript.silence": "Reč sa nerozpoznala.",
-  "meet.transcript.queuePosition": "{count, plural, =0 {Nasleduje v poradí na prepis} one {Pred vami je # úloha na prepis} few {Pred vami sú # úlohy na prepis} other {Pred vami je # úloh na prepis}}",
+  "meet.transcript.queuePosition":
+    "{count, plural, =0 {Nasleduje v poradí na prepis} one {Pred vami je # úloha na prepis} few {Pred vami sú # úlohy na prepis} other {Pred vami je # úloh na prepis}}",
   "meet.transcript.retryTime": "Prepis čaká. Ďalší pokus najskôr {time, date, medium} o {time, time, medium}.",
   "meet.transcript.state.queued": "Čaká sa na prepis",
   "meet.transcript.state.running": "Prepisuje sa záznam",
   "meet.transcript.state.ready": "Prepis dokončený",
   "meet.transcript.state.partial": "Podarilo sa prepísať len niektoré stopy z mikrofónov.",
-  "meet.transcript.historicalIncomplete": "Pôvodná stopa mikrofónu chýba alebo nezodpovedá časovej osi. Na prepis obnovte neporušený originál.",
-  "meet.transcript.historicalRecorder": "Táto staršia stopa mikrofónu vyžaduje súkromný rekordér. Overte jeho pripojenie v nastaveniach nasadenia.",
+  "meet.transcript.historicalIncomplete":
+    "Pôvodná stopa mikrofónu chýba alebo nezodpovedá časovej osi. Na prepis obnovte neporušený originál.",
+  "meet.transcript.historicalRecorder":
+    "Táto staršia stopa mikrofónu vyžaduje súkromný rekordér. Overte jeho pripojenie v nastaveniach nasadenia.",
   "meet.transcript.state.failed": "Prepis zlyhal. Skontrolujte hlasový model a oprávnenia pre zdroje.",
   "meet.transcript.state.cancelled": "Prepis zrušený",
   "meet.recordingFile.back": "Späť",
   "meet.recordingFile.loading": "Otvára sa záznam",
   "meet.recordingFile.download": "Stiahnuť",
   "meet.ended.accessChanged": "K tomuto hovoru už nemáte prístup",
-  "meet.people.inviteUnavailable": "Počas hovoru nemožno pridať ľudí. Začnite skupinový hovor v časti Hovory alebo zdieľajte odkaz na stretnutie.",
+  "meet.people.inviteUnavailable":
+    "Počas hovoru nemožno pridať ľudí. Začnite skupinový hovor v časti Hovory alebo zdieľajte odkaz na stretnutie.",
   "meet.people.add": "Pridať osoby",
   "meet.people.waiting": "Čakajú na pripojenie",
   "meet.people.admit": "Povoliť vstup",
@@ -548,7 +577,8 @@ export default {
   "meet.info.joining": "Údaje na pripojenie",
   "meet.info.copy": "Kopírovať údaje na pripojenie",
   "meet.info.code": "Kód stretnutia: {code}",
-  "meet.info.files": "Účasť na stretnutí nedáva prístup k súborom ani konverzáciám. Každá položka sa zdieľa samostatne.",
+  "meet.info.files":
+    "Účasť na stretnutí nedáva prístup k súborom ani konverzáciám. Každá položka sa zdieľa samostatne.",
   "meet.host.intro": "Týmito nastaveniami môžete riadiť stretnutie. Prístup majú len hostitelia a spoluhostitelia.",
   "meet.host.lock": "Uzamknúť stretnutie",
   "meet.host.letEveryone": "Povoliť všetkým",
@@ -611,9 +641,11 @@ export default {
   "meet.present.noNotes": "Táto snímka nemá poznámky rečníka.",
   "meet.present.lectureChoice": "Spustiť prednášku AI spolu s prezentáciou",
   "meet.present.lectureNotice": "Agent všetkým nahlas prečíta poznámky rečníka alebo vysvetlí každú stranu.",
-  "meet.present.lectureAppoint": "Agent sa pripojí ako spoluhostiteľ a všetkým nahlas prečíta poznámky rečníka alebo vysvetlí každú stranu.",
+  "meet.present.lectureAppoint":
+    "Agent sa pripojí ako spoluhostiteľ a všetkým nahlas prečíta poznámky rečníka alebo vysvetlí každú stranu.",
   "meet.present.voiceChoice": "Povoliť agentovi počúvať stretnutie na hlasové ovládanie",
-  "meet.present.voiceHint": "Zvuk stretnutia sa prepisuje. Povedzte meno agenta a potom „prezentuj súbor Q4 Brief“ na vyhľadanie súboru, „pozastav prednášku“ alebo „pokračuj v prednáške“. Počúvanie trvá, kým ho nevypnete v ovládaní hostiteľa.",
+  "meet.present.voiceHint":
+    "Zvuk stretnutia sa prepisuje. Povedzte meno agenta a potom „prezentuj súbor Q4 Brief“ na vyhľadanie súboru, „pozastav prednášku“ alebo „pokračuj v prednáške“. Počúvanie trvá, kým ho nevypnete v ovládaní hostiteľa.",
   "meet.present.preparingLecture": "Pripravuje sa prednáška…",
   "meet.present.startLecture": "Spustiť prednášku AI",
   "meet.present.pauseLecture": "Pozastaviť prednášku",
@@ -652,7 +684,8 @@ export default {
   "meet.hosting.owner": "{name} · agent používateľa {owner}",
   "meet.hosting.pill": "{name} vedie stretnutie",
   "meet.hosting.title": "Hostiteľský agent",
-  "meet.hosting.explain": "Váš agent pracovného priestoru sa pripojí ako spoluhostiteľ s označením AI a zostane aj po zatvorení stránky. Kedykoľvek môžete prevziať riadenie alebo ho zastaviť.",
+  "meet.hosting.explain":
+    "Váš agent pracovného priestoru sa pripojí ako spoluhostiteľ s označením AI a zostane aj po zatvorení stránky. Kedykoľvek môžete prevziať riadenie alebo ho zastaviť.",
   "meet.hosting.appoint": "Poveriť vedením môjho agenta",
   "meet.hosting.hold": "Prevziať ovládanie",
   "meet.hosting.resume": "Pokračovať",
@@ -660,14 +693,18 @@ export default {
   "meet.hosting.onlyAppointer": "Vedením môže agenta znova poveriť iba ten, kto ho určil.",
   "meet.hosting.refusal.not_host": "Agenta môže určiť iba hostiteľ stretnutia, a to len svojho.",
   "meet.hosting.refusal.not_meeting": "Agent môže viesť len hovory v rámci stretnutí.",
-  "meet.hosting.refusal.organization": "Vaša organizácia nepovoľuje agentom viesť stretnutia. Správca to môže zmeniť v časti Správa.",
-  "meet.hosting.refusal.no_media": "Pracovný priestor nemá mediálnu službu, takže sa agent nemôže pripojiť k hovoru. Správca môže službu pripojiť v časti Správa › Aplikácie › Hovory.",
+  "meet.hosting.refusal.organization":
+    "Vaša organizácia nepovoľuje agentom viesť stretnutia. Správca to môže zmeniť v časti Správa.",
+  "meet.hosting.refusal.no_media":
+    "Pracovný priestor nemá mediálnu službu, takže sa agent nemôže pripojiť k hovoru. Správca môže službu pripojiť v časti Správa › Aplikácie › Hovory.",
   "meet.hosting.refusal.not_installed": "Táto inštalácia nezahŕňa agentov v hovoroch.",
-  "meet.hosting.refusal.no_agent": "Zatiaľ nemáte agenta pracovného priestoru. Najprv agenta raz otvorte a potom ho určte.",
+  "meet.hosting.refusal.no_agent":
+    "Zatiaľ nemáte agenta pracovného priestoru. Najprv agenta raz otvorte a potom ho určte.",
   "meet.hosting.refusal.agent_paused": "Váš agent je pozastavený. Obnovte ho v časti Moji agenti a potom ho určte.",
   "meet.hosting.refusal.another_agent": "Tento hovor vedie iný agent.",
   "meet.hosting.refusal.agent": "Agent nemôže určiť agenta.",
-  "meet.hosting.refusal.not_in_person": "Musíte to urobiť osobne. Aplikácia nemôže vo vašom mene určiť agenta, prevziať riadenie ani agenta zastaviť.",
+  "meet.hosting.refusal.not_in_person":
+    "Musíte to urobiť osobne. Aplikácia nemôže vo vašom mene určiť agenta, prevziať riadenie ani agenta zastaviť.",
   "meet.hosting.lobbyTitle": "Poveriť vedením svojho agenta",
   "meet.hosting.lobbyLine": "Pripojí sa ako spoluhostiteľ s označením AI",
   "meet.hosting.lobbyAppoint": "Určiť",
@@ -752,18 +789,21 @@ export default {
   "meet.agenda.instructHeading": "Dať pokyny hostiteľskému agentovi",
   "meet.agenda.instructPlaceholder": "Napr. pridaj päť minút",
   "meet.agenda.send": "Odoslať",
-  "meet.sources.intro": "Verejné odpovede používajú iba zdroje, ktoré môžu čítať všetci účastníci hovoru. Každá citácia sa otvorí s vašimi oprávneniami.",
+  "meet.sources.intro":
+    "Verejné odpovede používajú iba zdroje, ktoré môžu čítať všetci účastníci hovoru. Každá citácia sa otvorí s vašimi oprávneniami.",
   "meet.sources.scopeLabel": "Kto vidí odpoveď",
   "meet.sources.scopePublic": "Všetci",
   "meet.sources.scopePrivate": "Súkromná (iba vy)",
-  "meet.sources.privateNote": "Odpoveď vidíte iba vy. Nečíta sa nahlas ani sa nepridáva do zápisnice. Použije sa iba obsah, ktorý môžete čítať vy aj hostiteľ.",
+  "meet.sources.privateNote":
+    "Odpoveď vidíte iba vy. Nečíta sa nahlas ani sa nepridáva do zápisnice. Použije sa iba obsah, ktorý môžete čítať vy aj hostiteľ.",
   "meet.sources.ownAgent": "Na svoje súbory a poštu sa opýtajte vlastného agenta",
   "meet.sources.askPlaceholder": "Opýtajte sa agenta stretnutia…",
   "meet.sources.askPrivatePlaceholder": "Opýtajte sa agenta súkromne…",
   "meet.sources.askSend": "Opýtať sa",
   "meet.sources.asking": "Odosiela sa otázka…",
   "meet.sources.agentHeld": "Hostiteľ prevzal riadenie. Agent je pozastavený a teraz nemôže odpovedať.",
-  "meet.sources.noAgent": "Tento hovor zatiaľ nemá hostiteľského agenta. Po jeho určení sa tu zobrazia odpovede s citáciami.",
+  "meet.sources.noAgent":
+    "Tento hovor zatiaľ nemá hostiteľského agenta. Po jeho určení sa tu zobrazia odpovede s citáciami.",
   "meet.sources.publicHeading": "Odpovede s citáciami",
   "meet.sources.privateHeading": "Súkromné odpovede · Iba vy",
   "meet.sources.openQuestionsHeading": "Otvorené otázky do zápisnice",
@@ -805,7 +845,8 @@ export default {
   "meet.interaction.quizLaunch": "Spustiť kvíz",
   "meet.interaction.pollValidation": "Zadajte otázku a aspoň dve možnosti.",
   "meet.interaction.pollEmpty": "Zatiaľ žiadne ankety. Hostitelia môžu spustiť anketu a zbierať odpovede.",
-  "meet.interaction.quizEmpty": "Zatiaľ žiadne rýchle kvízy. Hostitelia môžu spustiť kvíz a po skončení zobraziť skóre.",
+  "meet.interaction.quizEmpty":
+    "Zatiaľ žiadne rýchle kvízy. Hostitelia môžu spustiť kvíz a po skončení zobraziť skóre.",
   "meet.interaction.stateLive": "Prebieha",
   "meet.interaction.stateClosed": "Ukončené",
   "meet.interaction.voteCount": "{count, plural, one {# hlas} few {# hlasy} other {# hlasov}}",
@@ -835,7 +876,8 @@ export default {
   "meet.interaction.breakoutTimerMinutes": "Časovač (minúty)",
   "meet.interaction.breakoutCreateShuffle": "Vytvoriť miestnosti a náhodne rozdeliť účastníkov",
   "meet.interaction.breakoutOpen": "Otvoriť miestnosti",
-  "meet.interaction.breakoutPeopleHint": "{count, plural, one {# osoba v hovore} few {# osoby v hovore} other {# osôb v hovore}}",
+  "meet.interaction.breakoutPeopleHint":
+    "{count, plural, one {# osoba v hovore} few {# osoby v hovore} other {# osôb v hovore}}",
   "meet.interaction.broadcastPlaceholder": "Vyslať správu do všetkých skupinových miestností…",
   "meet.interaction.broadcastSend": "Odoslať",
   "meet.interaction.broadcastLabel": "Oznam hostiteľa",
@@ -847,7 +889,8 @@ export default {
   "meet.interaction.breakoutManage": "Skupinové miestnosti",
   "meet.interaction.breakoutCountdown": "Skupinové miestnosti sa zatvoria o {seconds} s",
   "meet.interaction.breakoutInRoom": "Priradenie do {name}",
-  "meet.interaction.breakoutOpenCount": "{count, plural, one {Otvorená # skupinová miestnosť} few {Otvorené # skupinové miestnosti} other {Otvorených # skupinových miestností}}",
+  "meet.interaction.breakoutOpenCount":
+    "{count, plural, one {Otvorená # skupinová miestnosť} few {Otvorené # skupinové miestnosti} other {Otvorených # skupinových miestností}}",
   "meet.interaction.breakoutRemaining": "Zostáva {seconds} s",
   "meet.interaction.breakoutHelpAlert": "{name} žiada o pomoc v miestnosti {room}",
   "meet.hosting.confirmRegion": "Akcie agenta čakajúce na potvrdenie",
@@ -883,7 +926,8 @@ export default {
   "meet.hosting.act.attendance": "{agent} aktualizuje sledovanie účasti",
   "meet.hosting.act.generic": "{agent} vykonáva akciu {capability}",
   "meet.seriesMemory.title": "Pamäť série stretnutí",
-  "meet.seriesMemory.intro": "Na začiatku ďalšieho stretnutia sa pripomenú rozhodnutia, otvorené úlohy, odložené body a preferencie vedenia. Uchovávajú sa oddelene od osobnej pamäte.",
+  "meet.seriesMemory.intro":
+    "Na začiatku ďalšieho stretnutia sa pripomenú rozhodnutia, otvorené úlohy, odložené body a preferencie vedenia. Uchovávajú sa oddelene od osobnej pamäte.",
   "meet.seriesMemory.empty": "Pre túto sériu stretnutí sa zatiaľ nič neuložilo.",
   "meet.seriesMemory.categoryLabel": "Kategória",
   "meet.seriesMemory.category.decision": "Rozhodnutie",
@@ -907,7 +951,8 @@ export default {
   "meet.afterMeeting.conversation": "Zverejniť zápisnicu v konverzácii",
   "meet.afterMeeting.noConversation": "Žiadna",
   "meet.afterMeeting.reviewBeforePost": "Zobraziť mi zápisnicu pred zverejnením",
-  "meet.afterMeeting.reviewHint": "Pri vypnutí sa hotová zápisnica automaticky zverejní v prepojenej konverzácii. Pri zapnutí počká na vaše schválenie.",
+  "meet.afterMeeting.reviewHint":
+    "Pri vypnutí sa hotová zápisnica automaticky zverejní v prepojenej konverzácii. Pri zapnutí počká na vaše schválenie.",
   "meet.afterMeeting.shareAccess": "Prístup členov konverzácie",
   "meet.afterMeeting.shareViewer": "Môže zobraziť",
   "meet.afterMeeting.shareEditor": "Môže upravovať",
@@ -920,7 +965,8 @@ export default {
   "meet.hosting.releaseFloor": "Odobrať slovo",
   "meet.host.allowAttendingAgents": "Povoliť účasť agentov",
   "meet.attend.lobbyTitle": "Poslať môjho agenta",
-  "meet.attend.lobbyLine": "Agent sa pripojí, po udelení slova prečíta len vami pripravenú správu a pošle vám súkromné poznámky.",
+  "meet.attend.lobbyLine":
+    "Agent sa pripojí, po udelení slova prečíta len vami pripravenú správu a pošle vám súkromné poznámky.",
   "meet.attend.send": "Poslať môjho agenta",
   "meet.attend.cancel": "Zrušiť účasť agenta",
   "meet.attend.save": "Uložiť správu o pokroku",
@@ -945,7 +991,8 @@ export default {
   "meet.enhance.appearance.off": "Vypnuté",
   "meet.enhance.appearance.subtle": "Jemné",
   "meet.enhance.appearance.smooth": "Vyhladené",
-  "meet.assistant.intro": "Pýtajte sa na prebiehajúce stretnutie alebo sa zorientujte podľa toho, čo odznelo, programu a súborov, ku ktorým máte prístup.",
+  "meet.assistant.intro":
+    "Pýtajte sa na prebiehajúce stretnutie alebo sa zorientujte podľa toho, čo odznelo, programu a súborov, ku ktorým máte prístup.",
   "meet.assistant.quickActions": "Pomoc AI počas hovoru",
   "meet.assistant.mode.ask": "Opýtať sa na stretnutie",
   "meet.assistant.mode.summary": "Zhrnúť doterajší priebeh",
@@ -961,7 +1008,8 @@ export default {
   "meet.recording.quality.screen_hd": "Zdieľaná obrazovka s vysokými detailmi (1080p)",
   "meet.transcript.openInDrive": "Otvoriť na Disku: {name}",
   "meet.transcript.shareDocument": "Zdieľať dokument s prepisom",
-  "meet.transcript.saveAudience": "Uložením sa nepridajú čitatelia. Pomocou možnosti „Zdieľať dokument s prepisom“ skontrolujte prístup a vyberte príjemcov.",
+  "meet.transcript.saveAudience":
+    "Uložením sa nepridajú čitatelia. Pomocou možnosti „Zdieľať dokument s prepisom“ skontrolujte prístup a vyberte príjemcov.",
   "meet.transcript.saveToDrive": "Uložiť prepis na Disk",
   "meet.transcript.updateDrive": "Aktualizovať prepis na Disku",
   "meet.people.inviteExternal": "Pozvať externého hosťa",
@@ -989,19 +1037,26 @@ export default {
   "meet.network.state.degraded": "Obmedzené",
   "meet.network.state.failed": "Nedostupné",
   "meet.network.code.media_ready": "Služba zvuku a videa je pripravená.",
-  "meet.network.code.media_not_configured": "Mediálna služba nie je nastavená. Hovory zvonia a môžete sa pripojiť bez zvuku a videa.",
+  "meet.network.code.media_not_configured":
+    "Mediálna služba nie je nastavená. Hovory zvonia a môžete sa pripojiť bez zvuku a videa.",
   "meet.network.code.media_unavailable": "Mediálna služba nie je dostupná pre pravidlá organizácie.",
   "meet.network.code.direct_srflx": "Priamy prechod cez NAT (STUN) z tohto prehliadača bol úspešný.",
   "meet.network.code.direct_host": "Rozhranie lokálnej siete je dostupné. Priame hovory fungujú v otvorených sieťach.",
   "meet.network.code.direct_none": "Nenašli sa priami kandidáti ICE. V tejto sieti sa odporúča relé TURN.",
   "meet.network.code.webrtc_unsupported": "WebRTC nie je v tomto prehliadači dostupné.",
-  "meet.network.code.relay_gathered_tls443": "Našiel sa kandidát TURN. Relé TLS na porte 443 je pripravené na prísne firemné brány firewall.",
+  "meet.network.code.relay_gathered_tls443":
+    "Našiel sa kandidát TURN. Relé TLS na porte 443 je pripravené na prísne firemné brány firewall.",
   "meet.network.code.relay_gathered": "V tomto prehliadači sa našiel kandidát relé TURN.",
-  "meet.network.code.relay_tls443_configured": "Pre proxy servery povoľujúce iba port 443 je na porte 443 nastavený TURN cez TLS s údajmi pre každé zariadenie.",
-  "meet.network.code.relay_tcp_configured": "TURN cez TCP alebo TLS je nastavený. Pre proxy servery povoľujúce iba port 443 pridajte relé turns: na porte 443.",
-  "meet.network.code.relay_udp_only": "TURN je nastavený iba cez UDP. Siete blokujúce UDP potrebujú TCP alebo TLS na porte 443.",
-  "meet.network.code.relay_misconfigured": "Adresy TURN nemajú spoločné tajomstvo. Správca ho musí nastaviť v časti Správa › Aplikácie › Hovory.",
-  "meet.network.code.relay_not_configured": "Nie je nastavené relé TURN. Hovory fungujú v otvorených sieťach. Siete blokujúce UDP potrebujú relé TURN.",
+  "meet.network.code.relay_tls443_configured":
+    "Pre proxy servery povoľujúce iba port 443 je na porte 443 nastavený TURN cez TLS s údajmi pre každé zariadenie.",
+  "meet.network.code.relay_tcp_configured":
+    "TURN cez TCP alebo TLS je nastavený. Pre proxy servery povoľujúce iba port 443 pridajte relé turns: na porte 443.",
+  "meet.network.code.relay_udp_only":
+    "TURN je nastavený iba cez UDP. Siete blokujúce UDP potrebujú TCP alebo TLS na porte 443.",
+  "meet.network.code.relay_misconfigured":
+    "Adresy TURN nemajú spoločné tajomstvo. Správca ho musí nastaviť v časti Správa › Aplikácie › Hovory.",
+  "meet.network.code.relay_not_configured":
+    "Nie je nastavené relé TURN. Hovory fungujú v otvorených sieťach. Siete blokujúce UDP potrebujú relé TURN.",
   "meet.network.candidates": "Kandidáti získaní za {durationMs} ms: miestni {host}, NAT {srflx}, relé {relay}.",
   "meet.network.relayOnlyLabel": "Použiť iba relé (prísna brána firewall / port 443)",
   "meet.network.relayOnlyDisabled": "Bude dostupné, keď správca nastaví relé TURN v časti Správa › Aplikácie › Hovory.",
@@ -1011,7 +1066,8 @@ export default {
   "meet.mini.region": "Váš hovor",
   "meet.mini.back": "Späť na stretnutie",
   "meet.elsewhere.title": "Máte iný hovor",
-  "meet.elsewhere.text": "Na tejto karte stále prebieha hovor. Vráťte sa k nemu alebo ho opustite a pripojte sa k tomuto.",
+  "meet.elsewhere.text":
+    "Na tejto karte stále prebieha hovor. Vráťte sa k nemu alebo ho opustite a pripojte sa k tomuto.",
   "meet.elsewhere.leave": "Opustiť daný hovor",
   "meet.float.more": "Ďalšie možnosti",
   "meet.float.open": "Otvoriť obraz v obraze",
@@ -1022,7 +1078,8 @@ export default {
   "meet.float.choice.always": "Vždy",
   "meet.settings.title": "Nastavenia",
   "meet.settings.general": "Všeobecné",
-  "meet.settings.floatingHint": "Pri prepínaní kariet alebo zdieľaní okna či obrazovky ponechajte hovor v plávajúcom okne. Dostupné v prehliadači Chrome na počítači.",
+  "meet.settings.floatingHint":
+    "Pri prepínaní kariet alebo zdieľaní okna či obrazovky ponechajte hovor v plávajúcom okne. Dostupné v prehliadači Chrome na počítači.",
   "meet.float.back": "Späť na kartu",
   "meet.float.presenting": "{name} prezentuje",
   "meet.float.unsupported": "Obraz v obraze je dostupný v prehliadači Chrome na počítači.",
@@ -1036,5 +1093,5 @@ export default {
   "meet.kind.recording.title": "Nahrávka",
   "meet.afterMeeting.shareCommenter": "Môže komentovať",
   "meet.sound.mute": "Stlmiť zvuky schôdze",
-  "meet.sound.unmute": "Zapnúť zvuky schôdze"
+  "meet.sound.unmute": "Zapnúť zvuky schôdze",
 };

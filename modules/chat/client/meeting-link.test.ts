@@ -13,5 +13,6 @@ test("only direct meeting links get the illustrated join action", () => {
     "http://meet.google.com/abc-defg-hij",
     "https://meet.google.com/lookup/abc-defg-hij",
     "https://meet.google.com/abc-defg-hij/elsewhere",
-  ]) assert.equal(googleMeeting(link), false);
+  ])
+    assert.equal(googleMeeting(link), false);
 });

@@ -66,12 +66,18 @@ export function permitted(expression, licenses = allowed) {
   }
   function and() {
     let value = term();
-    while (peek() === "AND") { at += 1; value = term() && value; }
+    while (peek() === "AND") {
+      at += 1;
+      value = term() && value;
+    }
     return value;
   }
   function or() {
     let value = and();
-    while (peek() === "OR") { at += 1; value = and() || value; }
+    while (peek() === "OR") {
+      at += 1;
+      value = and() || value;
+    }
     return value;
   }
   try {
@@ -96,16 +102,30 @@ export function audit(listing) {
 
 // The embedded engines and native Rust services have a narrower list than npm.
 // CI also checks them with engines/deny.toml and services/mail/deny.toml.
-const rustLicenses = new Set(["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "Unicode-3.0", "CDLA-Permissive-2.0"]);
+const rustLicenses = new Set([
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "CDLA-Permissive-2.0",
+]);
 
 export function auditCrates(crates) {
-  return crates.filter(crate => !permitted(crate.license, rustLicenses))
-    .map(crate => `cargo:${crate.name}@${crate.version}: ${crate.license}`);
+  return crates
+    .filter((crate) => !permitted(crate.license, rustLicenses))
+    .map((crate) => `cargo:${crate.name}@${crate.version}: ${crate.license}`);
 }
 
 export function list(root, production) {
   // The shell resolves the pnpm executable or npm command shim on Windows.
-  const text = execSync(`pnpm licenses list --json${production ? " --prod" : ""}`, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const text = execSync(`pnpm licenses list --json${production ? " --prod" : ""}`, {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
   return JSON.parse(text);
 }
 
@@ -113,21 +133,31 @@ const noticeFiles = /^(licen[cs]e|copying|notice)(\.[a-z]+)?$/i;
 
 /** The notices of every package a deployment runs with: name, version, license, and the package's own texts. */
 export function notices(listing, crates = []) {
-  const entries = crates.filter(crate => !crate.engine).map(({ name, version, license, texts }) => ({
-    title: `cargo:${name} ${version}: ${license}`, texts,
-  }));
+  const entries = crates
+    .filter((crate) => !crate.engine)
+    .map(({ name, version, license, texts }) => ({
+      title: `cargo:${name} ${version}: ${license}`,
+      texts,
+    }));
   // The Office comparison viewer ships from source, outside the installed dependency graph.
   entries.push({
-    title: "@univerkit/unit-comparison-viewer (adapted from 0cd6e02) and Univer Workspace comparison adapters (a4e6419): Apache-2.0",
-    texts: [readFileSync(new URL("../modules/office/client/comparison/viewer/LICENSE", import.meta.url), "utf8").trim()],
+    title:
+      "@univerkit/unit-comparison-viewer (adapted from 0cd6e02) and Univer Workspace comparison adapters (a4e6419): Apache-2.0",
+    texts: [
+      readFileSync(new URL("../modules/office/client/comparison/viewer/LICENSE", import.meta.url), "utf8").trim(),
+    ],
   });
   for (const [license, packages] of Object.entries(listing)) {
     for (const { name, versions, paths = [] } of packages) {
       versions.forEach((version, index) => {
         const path = paths[index] ?? paths[0];
-        const texts = path && existsSync(path)
-          ? readdirSync(path).filter((file) => noticeFiles.test(file)).sort().map((file) => readFileSync(join(path, file), "utf8").trim())
-          : [];
+        const texts =
+          path && existsSync(path)
+            ? readdirSync(path)
+                .filter((file) => noticeFiles.test(file))
+                .sort()
+                .map((file) => readFileSync(join(path, file), "utf8").trim())
+            : [];
         entries.push({ title: `${name} ${version}: ${license}`, texts });
       });
     }
@@ -140,8 +170,14 @@ export function notices(listing, crates = []) {
   }
   const sections = [...groups].map(([body, titles]) => ({ titles: titles.sort((a, b) => a.localeCompare(b)), body }));
   sections.sort((a, b) => a.titles[0].localeCompare(b.titles[0]));
-  const head = "Third-party software in Open Workspace, with the license each is used under and the notices it comes with.\n";
-  return head + sections.map(({ titles, body }) => `\n${"=".repeat(78)}\n${titles.join("\n")}\n${body ? `\n${body}\n` : ""}`).join("");
+  const head =
+    "Third-party software in Open Workspace, with the license each is used under and the notices it comes with.\n";
+  return (
+    head +
+    sections
+      .map(({ titles, body }) => `\n${"=".repeat(78)}\n${titles.join("\n")}\n${body ? `\n${body}\n` : ""}`)
+      .join("")
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -151,7 +187,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const folder = resolve(root, process.argv[service + 1] ?? "");
     const refused = audit(list(folder, false));
     if (refused.length) {
-      console.error(`Licenses of ${process.argv[service + 1]} not allowed by decision 0019 (docs/decisions/0019-licenses.md):\n  ${refused.join("\n  ")}`);
+      console.error(
+        `Licenses of ${process.argv[service + 1]} not allowed by decision 0019 (docs/decisions/0019-licenses.md):\n  ${refused.join("\n  ")}`,
+      );
       process.exit(1);
     }
     console.log(`Every package ${process.argv[service + 1]} installs has an allowed license.`);
@@ -160,7 +198,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const crates = engineCrates(root);
   const refused = [...audit(list(root, false)), ...auditCrates(crates)];
   if (refused.length) {
-    console.error(`Licenses not allowed by decision 0019 (docs/decisions/0019-licenses.md):\n  ${refused.join("\n  ")}`);
+    console.error(
+      `Licenses not allowed by decision 0019 (docs/decisions/0019-licenses.md):\n  ${refused.join("\n  ")}`,
+    );
     process.exit(1);
   }
   const at = process.argv.indexOf("--notices");

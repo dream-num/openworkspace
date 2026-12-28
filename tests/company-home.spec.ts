@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
 import { api, call, closeAccounts, PAGE, prepareAccounts, remove, visit } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * The company home (S4; SITE-12, SAT-13): an administrator designates a Site an employee made in Admin › Apps › Sites
@@ -11,11 +11,21 @@ import { api, call, closeAccounts, PAGE, prepareAccounts, remove, visit } from "
  */
 
 // A 1×1 PNG, for a logo.
-const LOGO = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
-const row = (page: Page, name: string) => page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name, exact: true }) });
+const LOGO = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+const row = (page: Page, name: string) =>
+  page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name, exact: true }) });
 const frame = (page: Page) => page.locator("iframe.ss-frame").contentFrame();
 /** The ids of the organization's people, by their names. */
-const people = async (page: Page) => new Map((await call<{ userId: string; name: string }[]>(page, "organization.member.list")).map((member) => [member.name, member.userId]));
+const people = async (page: Page) =>
+  new Map(
+    (await call<{ userId: string; name: string }[]>(page, "organization.member.list")).map((member) => [
+      member.name,
+      member.userId,
+    ]),
+  );
 /** An earlier run's company home keeps nothing this one would stumble over. */
 async function startClean(hedy: Page) {
   if (!(await hedy.request.post(api("capabilities/sites.home.settings.get"), { data: {} })).ok()) return;
@@ -33,25 +43,40 @@ async function signInAtTheStart(page: Page, person: string) {
   await expect(page.getByRole("button", { name: new RegExp(`^Account: ${person}`) })).toBeVisible();
 }
 
-test("SAT-13 an administrator sets the company home in Admin › Sites, and its audience lands on it in the workspace's header", async ({ browser }) => {
+test("SAT-13 an administrator sets the company home in Admin › Sites, and its audience lands on it in the workspace's header", async ({
+  browser,
+}) => {
   test.slow();
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper", "Katherine Johnson");
   const [hedy, ada, grace, katherine] = pages;
   const stamp = Date.now().toString(36);
   const siteName = `Company Home ${stamp}`;
   const made: string[] = [];
-  const landingSetting = async () => (await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" })).find((entry) => entry.key === "sites.home.landing")?.own;
+  const landingSetting = async () =>
+    (
+      await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" })
+    ).find((entry) => entry.key === "sites.home.landing")?.own;
   let site = "";
   try {
     await startClean(hedy);
     const ids = await people(hedy);
     // An employee makes Company Home, and a handbook she shares with Grace alone.
-    site = (await call<{ id: string }>(ada, "sites.project.create", {
-      name: siteName, files: [{ path: "index.html", content: "<h1>Welcome to Acme</h1>" }, { path: "news.html", content: "<h1>News of the week</h1>" }],
-    })).id;
+    site = (
+      await call<{ id: string }>(ada, "sites.project.create", {
+        name: siteName,
+        files: [
+          { path: "index.html", content: "<h1>Welcome to Acme</h1>" },
+          { path: "news.html", content: "<h1>News of the week</h1>" },
+        ],
+      })
+    ).id;
     const handbook = (await call<{ id: string }>(ada, "drive.folder.create", { name: `Handbook ${stamp}` })).id;
     made.push(handbook);
-    await call(ada, "drive.access.grant", { id: handbook, subject: { kind: "user", id: ids.get("Grace Hopper") }, role: "viewer" });
+    await call(ada, "drive.access.grant", {
+      id: handbook,
+      subject: { kind: "user", id: ids.get("Grace Hopper") },
+      role: "viewer",
+    });
 
     // Step 1. The administrator designates it in Admin › Apps › Sites: the organization owns it from then on.
     await visit(hedy, "#/admin");
@@ -72,7 +97,9 @@ test("SAT-13 an administrator sets the company home in Admin › Sites, and its 
     const look = row(hedy, "Name, logo and colors");
     await look.getByRole("button", { name: "Change" }).click();
     await look.getByLabel("Name", { exact: true }).fill(`Acme ${stamp}`);
-    await look.getByLabel("Logo", { exact: true }).setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: LOGO });
+    await look
+      .getByLabel("Logo", { exact: true })
+      .setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: LOGO });
     await look.getByLabel("Primary color").fill("#0b8043");
     await look.getByRole("button", { name: "Save" }).click();
     await expect(look.locator(".ss-admin-brand")).toContainText(`Acme ${stamp}`);
@@ -94,19 +121,26 @@ test("SAT-13 an administrator sets the company home in Admin › Sites, and its 
     // Its audience, Grace and Katherine by name, and its publisher: the employee who made it, now by the administrator's choice.
     const audience = row(hedy, "Audience");
     await audience.getByRole("button", { name: "Change" }).click();
-    for (const person of ["Grace Hopper", "Katherine Johnson"]) await audience.getByLabel("Add a person").selectOption(ids.get(person)!);
+    for (const person of ["Grace Hopper", "Katherine Johnson"])
+      await audience.getByLabel("Add a person").selectOption(ids.get(person)!);
     await audience.getByRole("button", { name: "Save" }).click();
-    await expect(audience.getByRole("list", { name: "Audience" }).getByRole("listitem")).toHaveText(["Grace Hopper", "Katherine Johnson"]);
+    await expect(audience.getByRole("list", { name: "Audience" }).getByRole("listitem")).toHaveText([
+      "Grace Hopper",
+      "Katherine Johnson",
+    ]);
     const publishers = row(hedy, "Publishers");
     await publishers.getByRole("button", { name: "Change" }).click();
     await publishers.getByLabel("Add a person").selectOption(ids.get("Ada Lovelace")!);
     await publishers.getByRole("button", { name: "Save" }).click();
-    await expect(publishers.getByRole("list", { name: "Publishers" }).getByRole("listitem")).toHaveText(["Ada Lovelace"]);
+    await expect(publishers.getByRole("list", { name: "Publishers" }).getByRole("listitem")).toHaveText([
+      "Ada Lovelace",
+    ]);
     // Sites' settings are drawn under the company home, the landing among them, on by default.
     const landing = row(hedy, "Start on the company home");
     await expect(landing.locator(".ad-value")).toHaveText("On");
     const before = await landingSetting();
-    if (before) await call(hedy, "admin.setting.change", { key: "sites.home.landing", expectedVersion: before.version });
+    if (before)
+      await call(hedy, "admin.setting.change", { key: "sites.home.landing", expectedVersion: before.version });
 
     // The publisher publishes its first release.
     await call(ada, "sites.release.publish", { site });
@@ -123,7 +157,9 @@ test("SAT-13 an administrator sets the company home in Admin › Sites, and its 
     await expect(links.getByRole("link", { name: "News" })).toHaveCSS("font-size", "14px");
     await expect(bar.getByRole("button", { name: /^Account: Grace Hopper/ })).toBeVisible();
     await expect(grace.locator("iframe.ss-frame")).toHaveAttribute("sandbox", "allow-scripts");
-    expect(new URL((await grace.locator("iframe.ss-frame").getAttribute("src"))!).hostname).not.toBe(new URL(grace.url()).hostname);
+    expect(new URL((await grace.locator("iframe.ss-frame").getAttribute("src"))!).hostname).not.toBe(
+      new URL(grace.url()).hostname,
+    );
     await expect(frame(grace).getByRole("heading", { name: "Welcome to Acme" })).toBeVisible();
     await expect(grace).toHaveTitle(`Acme ${stamp}`);
     // The navigation leads to a page of the Site under the same header, and the entry is in the launcher.
@@ -132,7 +168,10 @@ test("SAT-13 an administrator sets the company home in Admin › Sites, and its 
     await expect(frame(grace).getByRole("heading", { name: "News of the week" })).toBeVisible();
     await expect(links.getByRole("link", { name: "News" })).toHaveAttribute("aria-current", "page");
     await grace.getByLabel("Apps").click();
-    const [homeTab] = await Promise.all([grace.waitForEvent("popup"), grace.locator(".apps-card").getByRole("link", { name: "Company home", exact: true }).click()]);
+    const [homeTab] = await Promise.all([
+      grace.waitForEvent("popup"),
+      grace.locator(".apps-card").getByRole("link", { name: "Company home", exact: true }).click(),
+    ]);
     await expect(frame(homeTab).getByRole("heading", { name: "Welcome to Acme" })).toBeVisible();
     await expect(grace).toHaveURL(/#\/company\/news\.html$/);
     await homeTab.close();
@@ -160,7 +199,10 @@ test("SAT-13 an administrator sets the company home in Admin › Sites, and its 
     await expect(navigation.locator(".ss-admin-items li").first()).toContainText("Newsroom");
     await call(ada, "sites.release.publish", { site });
     await visit(grace, "#/company");
-    await expect(grace.getByRole("navigation", { name: "Company home" }).getByRole("link")).toHaveText(["Newsroom", "Handbook"]);
+    await expect(grace.getByRole("navigation", { name: "Company home" }).getByRole("link")).toHaveText([
+      "Newsroom",
+      "Handbook",
+    ]);
     await expect(frame(grace).getByRole("heading", { name: "Welcome to Acme" })).toBeVisible();
 
     // The landing turned off: signing in opens the usual start, and the entry still works.
@@ -176,7 +218,10 @@ test("SAT-13 an administrator sets the company home in Admin › Sites, and its 
   } finally {
     // The other cases on this server find it as it was: nobody lands anywhere, and the Site is gone from Drive.
     const landing = await landingSetting().catch(() => undefined);
-    if (landing) await call(hedy, "admin.setting.change", { key: "sites.home.landing", expectedVersion: landing.version }).catch(() => undefined);
+    if (landing)
+      await call(hedy, "admin.setting.change", { key: "sites.home.landing", expectedVersion: landing.version }).catch(
+        () => undefined,
+      );
     await startClean(hedy).catch(() => undefined);
     if (site) await remove(hedy, site).catch(() => undefined);
     await remove(ada, ...made).catch(() => undefined);
@@ -184,7 +229,9 @@ test("SAT-13 an administrator sets the company home in Admin › Sites, and its 
   }
 });
 
-test("someone outside the company home's audience is refused at its address and has no entry in the launcher (SAT-13)", async ({ browser }) => {
+test("someone outside the company home's audience is refused at its address and has no entry in the launcher (SAT-13)", async ({
+  browser,
+}) => {
   test.slow();
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [hedy, ada, grace] = pages;
@@ -192,7 +239,12 @@ test("someone outside the company home's audience is refused at its address and 
   try {
     await startClean(hedy);
     const ids = await people(hedy);
-    site = (await call<{ id: string }>(hedy, "sites.project.create", { name: `Portal ${Date.now().toString(36)}`, files: [{ path: "index.html", content: "<h1>Portal</h1>" }] })).id;
+    site = (
+      await call<{ id: string }>(hedy, "sites.project.create", {
+        name: `Portal ${Date.now().toString(36)}`,
+        files: [{ path: "index.html", content: "<h1>Portal</h1>" }],
+      })
+    ).id;
     await call(hedy, "sites.home.designate", { site });
     await call(hedy, "sites.home.audience.set", { subjects: [{ kind: "user", id: ids.get("Ada Lovelace") }] });
     await call(hedy, "sites.home.publishers.set", { subjects: [] });
@@ -211,7 +263,9 @@ test("someone outside the company home's audience is refused at its address and 
     await visit(ada, "#/company");
     await expect(ada.getByRole("heading", { name: "No company home yet" })).toBeVisible();
     await visit(hedy, "#/admin/p/sites.settings");
-    await expect(row(hedy, "Company home").getByRole("alert")).toHaveText("This Site is in Trash or gone. Restore it in Drive, or designate another.");
+    await expect(row(hedy, "Company home").getByRole("alert")).toHaveText(
+      "This Site is in Trash or gone. Restore it in Drive, or designate another.",
+    );
   } finally {
     if (site) await remove(hedy, site).catch(() => undefined);
     await closeAccounts(pages);

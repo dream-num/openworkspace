@@ -9,7 +9,8 @@ export default {
   url: (field) => `‘${field}’에 올바른 HTTP 또는 HTTPS URL을 입력하세요.`,
   pattern: (field) => `‘${field}’ 형식이 맞지 않습니다.`,
   single: (field) => `‘${field}’에서 항목 하나를 선택하세요.`,
-  invalidChoice: (field, text, allowed) => `‘${field}’에서 ‘${text}’은 유효하지 않습니다. ${allowed} 중에서 선택하세요.`,
+  invalidChoice: (field, text, allowed) =>
+    `‘${field}’에서 ‘${text}’은 유효하지 않습니다. ${allowed} 중에서 선택하세요.`,
   other: (field, maxLength) => `‘${field}’의 ‘기타’ 답변은 ${maxLength}자 이내로 입력하세요.`,
   multiple: (field) => `‘${field}’에 선택한 항목 목록을 입력하세요.`,
   invalidOption: (field, text) => `‘${field}’의 ‘${text}’ 옵션이 유효하지 않습니다.`,

@@ -12,14 +12,43 @@ async function moveIntoChatFolder(context: TestContext, url?: string) {
   const ada = await person("ada", "member");
   const grace = await person("grace", "member");
   const chat = database.chat;
-  await chat.putConversation({ workspace: "default", id: "room", kind: "space", name: "Planning", allowsGuests: false, discoverable: false,
-    settings: { membersMayAdd: true, everyone: "members" }, createdBy: "ada", createdAt: 1, changedAt: 1, lastPosition: 0, lastActivityAt: 1, version: 1 });
-  const member = { workspace: "default", conversation: "room", user: "grace", role: "member", state: "active", firstPosition: 0,
-    history: { mode: "all" }, addedAt: 1, notify: "default", muted: false, starred: false, changedAt: 1 } as const;
+  await chat.putConversation({
+    workspace: "default",
+    id: "room",
+    kind: "space",
+    name: "Planning",
+    allowsGuests: false,
+    discoverable: false,
+    settings: { membersMayAdd: true, everyone: "members" },
+    createdBy: "ada",
+    createdAt: 1,
+    changedAt: 1,
+    lastPosition: 0,
+    lastActivityAt: 1,
+    version: 1,
+  });
+  const member = {
+    workspace: "default",
+    conversation: "room",
+    user: "grace",
+    role: "member",
+    state: "active",
+    firstPosition: 0,
+    history: { mode: "all" },
+    addedAt: 1,
+    notify: "default",
+    muted: false,
+    starred: false,
+    changedAt: 1,
+  } as const;
   await chat.atomically("default", (store) => store.putMember(member));
   const folder = await call("POST", routes.files, { kind: "folder", name: "Planning", parentId: null }, ada);
   assert.equal(folder.status, 201, JSON.stringify(folder.body));
-  const grant = await capability("drive.access.grant", { id: folder.body.id, subject: { kind: "chat.conversation", id: "room" }, role: "editor" }, ada);
+  const grant = await capability(
+    "drive.access.grant",
+    { id: folder.body.id, subject: { kind: "chat.conversation", id: "room" }, role: "editor" },
+    ada,
+  );
   assert.equal(grant.status, 200, JSON.stringify(grant.body));
   const move = async (name: string) => {
     const file = await call("POST", routes.files, { kind: "folder", name, parentId: null }, grace);
@@ -36,9 +65,14 @@ async function moveIntoChatFolder(context: TestContext, url?: string) {
   assert.equal(denied.file.parentId, null);
 }
 
-test("sqlite: a move into a shared Chat folder follows current conversation membership (CHAT-041)", (context) => moveIntoChatFolder(context));
-test("postgres: a move into a shared Chat folder follows current conversation membership (CHAT-041)", { skip: !process.env.WORKSPACE_TEST_DATABASE_URL }, async (context) => {
-  const postgres = await startTestPostgres();
-  context.after(() => postgres.stop());
-  await moveIntoChatFolder(context, await postgres.database());
-});
+test("sqlite: a move into a shared Chat folder follows current conversation membership (CHAT-041)", (context) =>
+  moveIntoChatFolder(context));
+test(
+  "postgres: a move into a shared Chat folder follows current conversation membership (CHAT-041)",
+  { skip: !process.env.WORKSPACE_TEST_DATABASE_URL },
+  async (context) => {
+    const postgres = await startTestPostgres();
+    context.after(() => postgres.stop());
+    await moveIntoChatFolder(context, await postgres.database());
+  },
+);

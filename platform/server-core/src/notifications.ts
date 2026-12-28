@@ -1,6 +1,10 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { LocaleTag } from "@open-workspace/core/localization";
-import type { CommentNotificationLevel, EditNotificationLevel, NotificationRequest } from "@open-workspace/core/notification";
+import type {
+  CommentNotificationLevel,
+  EditNotificationLevel,
+  NotificationRequest,
+} from "@open-workspace/core/notification";
 import type { CatalogLoader } from "./localization.ts";
 import { token } from "./module.ts";
 
@@ -10,7 +14,11 @@ export interface NotificationPauses {
   putPause(workspace: string, user: string, until: number | undefined): Promise<void>;
 }
 
-export const NOTIFICATION_PAUSES = token<NotificationPauses>("notifications.pauses", "the person's manual Do not disturb deadline", "on-use");
+export const NOTIFICATION_PAUSES = token<NotificationPauses>(
+  "notifications.pauses",
+  "the person's manual Do not disturb deadline",
+  "on-use",
+);
 
 /*
  * Telling people (K3). A module that has something to tell someone names this port under `optional` and hands it what
@@ -22,7 +30,11 @@ export const NOTIFICATION_PAUSES = token<NotificationPauses>("notifications.paus
  * Called inside a repository's `atomically`, a notification is kept with that change or not at all, as an event is:
  * nothing here reads another module's store.
  */
-export type HandoverCheck = (workspace: string, resource: { type: string; id: string }, delegate: string) => Promise<boolean>;
+export type HandoverCheck = (
+  workspace: string,
+  resource: { type: string; id: string },
+  delegate: string,
+) => Promise<boolean>;
 
 /** Only explicitly listed values of a particular message parameter refer to catalog labels. */
 export type NotificationLabels = Record<string, Record<string, ReadonlyMap<string, string>>>;
@@ -36,7 +48,12 @@ export interface Notifications {
    * The texts a module's notifications are rendered from, by language: ICU messages under ids in the module's
    * namespace, English (`en-US`) complete and the other languages beside it. Called once, while the module starts.
    */
-  catalog(module: string, messages: Record<LocaleTag, Record<string, string>>, load?: CatalogLoader, labels?: NotificationLabels): void;
+  catalog(
+    module: string,
+    messages: Record<LocaleTag, Record<string, string>>,
+    load?: CatalogLoader,
+    labels?: NotificationLabels,
+  ): void;
   /**
    * Tells each recipient once per `key`. Answers the people a notification was kept for now: not those told under
    * this key before, and not those who turned the app's notifications off.
@@ -45,17 +62,39 @@ export interface Notifications {
   /** Takes back what was told under `key` and not read yet, as when a message is removed: gone from the lists, nothing more sent. */
   withdraw(context: ExecutionContext, key: string): Promise<void>;
   /** A decision completed in its owning app also closes its open reminders. Never executes the action again. */
-  resolveDecision?(context: ExecutionContext, userId: string, kind: string, resource: { type: string; id: string }, action: string): Promise<void>;
+  resolveDecision?(
+    context: ExecutionContext,
+    userId: string,
+    kind: string,
+    resource: { type: string; id: string },
+    action: string,
+  ): Promise<void>;
   /** Records a K.3 priority reaction signal (for example, an ignored/expired pending change) so personal attention priority adapts over time. */
-  recordAttentionReaction?(workspace: string, userId: string, kind: string, reaction: "ignore" | "snooze" | "quick_act"): Promise<void>;
+  recordAttentionReaction?(
+    workspace: string,
+    userId: string,
+    kind: string,
+    reaction: "ignore" | "snooze" | "quick_act",
+  ): Promise<void>;
   /** Lists user IDs subscribed to all comments or all edits on a specific workspace resource. */
-  resourceSubscribers?(workspace: string, resource: { type: string; id: string }, kind: "comments" | "edits"): Promise<string[]>;
+  resourceSubscribers?(
+    workspace: string,
+    resource: { type: string; id: string },
+    kind: "comments" | "edits",
+  ): Promise<string[]>;
   /** Reads a user's effective comment and edit notification levels for a specific resource. */
-  resourceSubscription?(workspace: string, user: string, resource: { type: string; id: string }): Promise<{ comments: CommentNotificationLevel; edits: EditNotificationLevel }>;
+  resourceSubscription?(
+    workspace: string,
+    user: string,
+    resource: { type: string; id: string },
+  ): Promise<{ comments: CommentNotificationLevel; edits: EditNotificationLevel }>;
 }
 
 /** The notifications module provides it. */
-export const NOTIFICATIONS = token<Notifications>("workspace.notifications", "telling people, in their list and on their phones");
+export const NOTIFICATIONS = token<Notifications>(
+  "workspace.notifications",
+  "telling people, in their list and on their phones",
+);
 
 /**
  * How long the organization holds a mention before its person is told (MN1, decision 0094). The notifications module
@@ -65,7 +104,10 @@ export const NOTIFICATIONS = token<Notifications>("workspace.notifications", "te
 export interface MentionDelay {
   seconds(workspace: string): Promise<number>;
 }
-export const MENTION_DELAY = token<MentionDelay>("workspace.mention-delay", "how long a mention is held before its person is told");
+export const MENTION_DELAY = token<MentionDelay>(
+  "workspace.mention-delay",
+  "how long a mention is held before its person is told",
+);
 
 /**
  * Whether a mention's own alert tells its person anything when its delay ends (MN1). A module that asks for an alert
@@ -77,9 +119,17 @@ export const MENTION_DELAY = token<MentionDelay>("workspace.mention-delay", "how
 export interface MentionAlerts {
   /** Reconcile delivered alerts with the person's actual read positions, including replies in separate threads. */
   readMessages?(workspace: string, person: string, conversation: string, messages: string[]): Promise<string[]>;
-  tells(workspace: string, person: string, place: { resource: { type: string; id: string }; anchor?: { kind: string; id: string } }): Promise<boolean>;
+  tells(
+    workspace: string,
+    person: string,
+    place: { resource: { type: string; id: string }; anchor?: { kind: string; id: string } },
+  ): Promise<boolean>;
 }
-export const MENTION_ALERTS = token<MentionAlerts>("workspace.mention-alerts", "whether a mention's own alert tells its person anything, by their own choices", "on-use");
+export const MENTION_ALERTS = token<MentionAlerts>(
+  "workspace.mention-alerts",
+  "whether a mention's own alert tells its person anything, by their own choices",
+  "on-use",
+);
 
 /** Aggregate K.9 attention measures returned for release rollout guardrails (Part K.9 + M.5). */
 export interface AttentionGuardrailSummary {

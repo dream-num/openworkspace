@@ -36,7 +36,8 @@ export default {
   "admin.notices.irreversible": "لا يمكن سحب الإعلان. ألغِ لتعديل النص أو المستلمين.",
   "admin.notices.uncertain": "الإرسال غير مؤكد. راجع سجل الإرسال قبل إنشاء إعلان جديد.",
   "admin.review.reload": "إعادة الفحص",
-  "admin.review.jobs": "يفقد الأعضاء التطبيق وأدواته. تتوقف المهام في الخطوة التالية وتبقى الإجراءات المكتملة. عدد المهام الجارية غير معروف.",
+  "admin.review.jobs":
+    "يفقد الأعضاء التطبيق وأدواته. تتوقف المهام في الخطوة التالية وتبقى الإجراءات المكتملة. عدد المهام الجارية غير معروف.",
   "admin.review.consumers": "خدمات تستخدم الواجهات · {names}",
   "admin.review.none": "لا خدمات معلنة",
   "admin.review.saving": "جارٍ التطبيق…",
@@ -56,7 +57,8 @@ export default {
   "admin.phone.accessFor": "الخطوط الخارجية للعضو {name}",
   "admin.phone.keepRoute": "أبقِ على شخص واحد على الأقل لاستقبال المكالمات أو إجرائها. اختر إدارة لتغيير التعيين.",
   "admin.phone.saveFirst": "احفظ التغييرات أو ألغها قبل إعداد الخطوط الخارجية.",
-  "admin.phone.deploy": "اطلب من مسؤول الخادم إعداد عنوان استماع SIP والشبكات المسموح بها وإعادة تشغيل الخدمة، ثم حدّث حالة الخط.",
+  "admin.phone.deploy":
+    "اطلب من مسؤول الخادم إعداد عنوان استماع SIP والشبكات المسموح بها وإعادة تشغيل الخدمة، ثم حدّث حالة الخط.",
   "admin.phone.unlink": "افصل العضو عن الخطوط الخارجية قبل إزالة تحويلته.",
   "admin.phone.allowedPrefixes": "البادئات المسموح بها",
   "admin.phone.internalOnly": "داخلي فقط",
@@ -71,8 +73,10 @@ export default {
   "admin.phone.checkNumbers": "تأكيد الأرقام الداخلية",
   "admin.phone.numberHint": "احتفظ بالأرقام المقترحة أو عدّلها. احفظ لتفعيل المكالمات الداخلية دون مزوّد خدمة.",
   "admin.phone.setUp": "تم إعداد الأرقام الداخلية",
-  "admin.phone.tryHint": "اطلب من زميل تسجيل الدخول من جهاز آخر. افتح المكالمات في Meet واتصل برقمه الداخلي وتحققا من سماع بعضكما.",
-  "admin.phone.askHint": "اطلب من عضوين لديهما رقمان داخليان تسجيل الدخول وإجراء مكالمة في Meet. خصص لنفسك رقمًا للاتصال من هذا الحساب.",
+  "admin.phone.tryHint":
+    "اطلب من زميل تسجيل الدخول من جهاز آخر. افتح المكالمات في Meet واتصل برقمه الداخلي وتحققا من سماع بعضكما.",
+  "admin.phone.askHint":
+    "اطلب من عضوين لديهما رقمان داخليان تسجيل الدخول وإجراء مكالمة في Meet. خصص لنفسك رقمًا للاتصال من هذا الحساب.",
   "admin.phone.openCalls": "فتح المكالمات",
   "admin.phone.done": "تم",
   "admin.phone.formatExtension": "أدخل من 4 إلى 8 أرقام لا تبدأ بصفر.",
@@ -87,7 +91,8 @@ export default {
   "admin.phone.network": "إعدادات الاجتماعات وتشخيص الشبكة",
   "admin.phone.rosterError": "تعذّر تحميل الموظفين.",
   "admin.phone.addNumber": "إضافة رقم",
-  "admin.phone.reuse": "أعِد استخدام هذا الاتصال وبيانات اعتماده. اضبط أذونات تلقّي المكالمات وإجرائها للرقم الجديد بشكل منفصل.",
+  "admin.phone.reuse":
+    "أعِد استخدام هذا الاتصال وبيانات اعتماده. اضبط أذونات تلقّي المكالمات وإجرائها للرقم الجديد بشكل منفصل.",
   "admin.phone.affects": "تنطبق تغييرات الاتصال أيضًا على أرقام أخرى (عددها {count}). يحتفظ كل رقم بأذوناته الخاصة.",
   "admin.phone.auto": "تلقائي · وفق إعدادات مقدّم الخدمة",
   "admin.phone.srtp": "اشتراط تشفير الصوت (SRTP)",
@@ -100,7 +105,8 @@ export default {
   "admin.phone.ringGroup": "الرنين المتزامن",
   "admin.phone.routeHint": "حدّد الأعضاء الذين سترن هواتفهم معًا عند الاتصال بهذا الرقم.",
   "admin.phone.callerHint": "حدّد من يمكنه إجراء مكالمات من هذا الرقم واضبط الوجهات المسموح بها وحدود الاستخدام.",
-  "admin.phone.firstAnswer": "اختر أعضاء إضافيين. يتلقى المكالمة أول من يردّ. إذا رفض أحد الأعضاء المكالمة، يتوقف الرنين على هاتفه فقط.",
+  "admin.phone.firstAnswer":
+    "اختر أعضاء إضافيين. يتلقى المكالمة أول من يردّ. إذا رفض أحد الأعضاء المكالمة، يتوقف الرنين على هاتفه فقط.",
   "admin.phone.diagnostics": "الاختبار والتشخيص",
   "admin.phone.probe": "إشارات SIP",
   "admin.phone.authorized": "الأعضاء المصرّح لهم بالاتصال · {count}",
@@ -111,10 +117,14 @@ export default {
   "admin.phone.preview": "مراجعة في Meet",
   "admin.phone.charge": "تحقّق من رقم الوجهة ومعرّف المتصل في Meet. قد تُفرض رسوم على المكالمة.",
   "admin.phone.receiveTest": "اتصل بالرقم {number} من هاتف آخر. ردّ في Meet وتأكّد من أن كلا الطرفين يسمع الآخر.",
-  "admin.phone.telnyxSteps": "في Telnyx، اربط هذا الرقم وملفًا مفعّلًا من نوع Outbound Voice Profile بالاتصال نفسه. تحقّق من إعداد Allowed Destinations وأي قيود على الفترة التجريبية.",
-  "admin.phone.twilioSteps": "في Twilio، تحقّق من الرقم المخصّص لخط الربط ومعرّف URI للمكالمات الواردة وإذن إجراء المكالمات الصادرة والأذونات الجغرافية.",
-  "admin.phone.sipSteps": "تحقّق من معرّف المتصل وقواعد طلب الأرقام ومسار المكالمات الواردة وتنسيقات الصوت التي يدعمها مقدّم الخدمة.",
-  "admin.phone.verification": "يمكن لهذا الحساب الاتصال بالأرقام التي تم التحقق منها فقط. تحقّق من رقم المستلم ومستوى الحساب.",
+  "admin.phone.telnyxSteps":
+    "في Telnyx، اربط هذا الرقم وملفًا مفعّلًا من نوع Outbound Voice Profile بالاتصال نفسه. تحقّق من إعداد Allowed Destinations وأي قيود على الفترة التجريبية.",
+  "admin.phone.twilioSteps":
+    "في Twilio، تحقّق من الرقم المخصّص لخط الربط ومعرّف URI للمكالمات الواردة وإذن إجراء المكالمات الصادرة والأذونات الجغرافية.",
+  "admin.phone.sipSteps":
+    "تحقّق من معرّف المتصل وقواعد طلب الأرقام ومسار المكالمات الواردة وتنسيقات الصوت التي يدعمها مقدّم الخدمة.",
+  "admin.phone.verification":
+    "يمكن لهذا الحساب الاتصال بالأرقام التي تم التحقق منها فقط. تحقّق من رقم المستلم ومستوى الحساب.",
   "admin.phone.country": "تحقّق من إعداد Allowed Destinations في ملف المكالمات الصادرة.",
   "admin.phone.outboundProfile": "اربط بهذا الاتصال ملفًا مفعّلًا من نوع Outbound Voice Profile.",
   "admin.phone.identity": "تأكّد من أن مقدّم الخدمة يسمح باستخدام معرّف المتصل هذا للمكالمات الصادرة.",
@@ -128,7 +138,8 @@ export default {
   "admin.phone.unreachable": "تحقّق من خادم SIP وراجع سجل مقدّم الخدمة في الوقت المعروض.",
   "admin.phone.primary": "الخط الافتراضي للمكالمات الصادرة",
   "admin.phone.makePrimary": "تعيين كخط افتراضي",
-  "admin.phone.install": "لإتاحة أرقام داخلية أو خطوط هاتف، اطلب من مشرف الخادم تثبيت OWS Phone باستخدام الأمر ows add phone.",
+  "admin.phone.install":
+    "لإتاحة أرقام داخلية أو خطوط هاتف، اطلب من مشرف الخادم تثبيت OWS Phone باستخدام الأمر ows add phone.",
   "admin.phone.refresh": "تحديث حالة الخط",
   "admin.phone.connected": "تم الاتصال في {time} · تحقّق من الصوت مع الطرف الآخر",
   "admin.phone.failedRegistration": "تعذّر التسجيل. تحقّق من بيانات الاعتماد والخادم.",
@@ -137,12 +148,14 @@ export default {
   "admin.phone.resume": "استئناف",
   "admin.phone.stop": "إيقاف هاتف الشركة وإنهاء كل المكالمات الهاتفية",
   "admin.phone.confirmStop": "التأكيد وإنهاء المكالمات",
-  "admin.phone.disconnect": "ستنتهي فورًا جميع المكالمات عبر الأرقام الداخلية والخطوط الخارجية في هذه المؤسسة. ستستمر الاجتماعات ومكالمات مساحة العمل.",
+  "admin.phone.disconnect":
+    "ستنتهي فورًا جميع المكالمات عبر الأرقام الداخلية والخطوط الخارجية في هذه المؤسسة. ستستمر الاجتماعات ومكالمات مساحة العمل.",
   "admin.phone.drain": "يمنع الإيقاف المؤقت إجراء مكالمات جديدة أو تلقّيها. يمكن أن تستمر المكالمات الجارية حتى تنتهي.",
   "admin.phone.title": "هاتف الشركة",
   "admin.phone.on": "مفعّل",
   "admin.phone.off": "متوقف",
-  "admin.phone.intro": "خصّص أرقامًا داخلية ليتمكّن الأعضاء من الاتصال ببعضهم في Meet. لا تُضف مقدّم خدمة إلا لإجراء مكالمات خارج مساحة العمل أو تلقّيها.",
+  "admin.phone.intro":
+    "خصّص أرقامًا داخلية ليتمكّن الأعضاء من الاتصال ببعضهم في Meet. لا تُضف مقدّم خدمة إلا لإجراء مكالمات خارج مساحة العمل أو تلقّيها.",
   "admin.phone.offline": "خدمة الهاتف غير متاحة. اطلب من مشرف النظام التحقّق منها.",
   "admin.phone.extensions": "الأرقام الداخلية",
   "admin.phone.extension": "رقم داخلي",
@@ -158,7 +171,8 @@ export default {
   "admin.phone.registered": "مسجّل",
   "admin.phone.pending": "بانتظار التسجيل",
   "admin.phone.unverified": "مطلوب إجراء مكالمة اختبارية",
-  "admin.phone.lineHint": "احفظ الأرقام الداخلية أولًا. استخدم حسابًا ورقمًا حاليين لدى مقدّم الخدمة. قد تُفرض رسوم على المكالمات الخارجية.",
+  "admin.phone.lineHint":
+    "احفظ الأرقام الداخلية أولًا. استخدم حسابًا ورقمًا حاليين لدى مقدّم الخدمة. قد تُفرض رسوم على المكالمات الخارجية.",
   "admin.phone.noSip": "قبل إضافة مقدّم خدمة، اطلب من مشرف النشر تفعيل اتصالات SIP.",
   "admin.phone.twilio": "Twilio",
   "admin.phone.telnyx": "Telnyx",
@@ -166,8 +180,10 @@ export default {
   "admin.phone.connect": "الاتصال بمقدّم الخدمة",
   "admin.phone.assign": "تعيين الرقم",
   "admin.phone.review": "التحقق والتفعيل",
-  "admin.phone.twilioHint": "استخدم Elastic SIP Trunking. أدخل نطاق إنهاء المكالمات وطابق قائمة بيانات الاعتماد أو قائمة عناوين IP المسموح بها مع القائمة في Twilio. لا يلزم التسجيل.",
-  "admin.phone.telnyxHint": "استخدم اتصال SIP الخاص بك في Telnyx. عيّن الرقم لهذا الاتصال واربط به Outbound Voice Profile لإجراء المكالمات الصادرة.",
+  "admin.phone.twilioHint":
+    "استخدم Elastic SIP Trunking. أدخل نطاق إنهاء المكالمات وطابق قائمة بيانات الاعتماد أو قائمة عناوين IP المسموح بها مع القائمة في Twilio. لا يلزم التسجيل.",
+  "admin.phone.telnyxHint":
+    "استخدم اتصال SIP الخاص بك في Telnyx. عيّن الرقم لهذا الاتصال واربط به Outbound Voice Profile لإجراء المكالمات الصادرة.",
   "admin.phone.sipHint": "استخدم الخادم والحساب اللذين وفّرتهما شركة الاتصالات أو مشرف مقسم هاتف الشركة.",
   "admin.phone.guide": "دليل مقدّم الخدمة",
   "admin.phone.name": "اسم الخط",
@@ -198,7 +214,8 @@ export default {
   "admin.phone.duration": "الحد الأقصى للدقائق لكل مكالمة",
   "admin.phone.concurrent": "الحد الأقصى للمكالمات المتزامنة",
   "admin.phone.checked": "تم التحقق من الإعدادات وDNS. لم تُجرَ أي مكالمة.",
-  "admin.phone.caution": "تحقّق من معرّف المتصل والأذونات والتكاليف. بعد التفعيل، اختبر المكالمات الواردة والصادرة كلًا على حدة. في الحالات الطارئة، استخدم وسيلة الاتصال بالطوارئ المعتمدة محليًا.",
+  "admin.phone.caution":
+    "تحقّق من معرّف المتصل والأذونات والتكاليف. بعد التفعيل، اختبر المكالمات الواردة والصادرة كلًا على حدة. في الحالات الطارئة، استخدم وسيلة الاتصال بالطوارئ المعتمدة محليًا.",
   "admin.phone.cutover": "قد يؤدي تسجيل هذا الحساب إلى قطع اتصال هاتف قيد الاستخدام.",
   "admin.phone.check": "التحقق من الإعدادات",
   "admin.phone.next": "التالي",
@@ -211,7 +228,8 @@ export default {
   "admin.category.defaults": "الإعدادات التلقائية للمؤسسة",
   "admin.assistant.settings": "إعدادات المؤسسة",
   "admin.assistant.title": "Copilot للموظفين",
-  "admin.assistant.scope": "حدّد القيم التلقائية والحدود للجميع في هذه المؤسسة. لتعديل مساعدك فقط، استخدم إعداداتك الشخصية.",
+  "admin.assistant.scope":
+    "حدّد القيم التلقائية والحدود للجميع في هذه المؤسسة. لتعديل مساعدك فقط، استخدم إعداداتك الشخصية.",
   "admin.assistant.mine": "تفضيلاتي",
   "admin.assistant.default": "تلقائي · يمكن للأعضاء تغييره",
   "admin.assistant.enforced": "مقفل للجميع",
@@ -246,21 +264,28 @@ export default {
   "admin.driveFileEvents": "أحداث الملفات",
   "admin.driveActions": "الإجراءات والأحداث الأخرى",
   "admin.filterRegions": "البحث باسم المنطقة أو معرّفها",
-  "admin.blockedModulesHint": "اختر الوحدات التي لا يمكن لسير العمل استخدامها في المشغلات أو الخطوات. لن تجتاز مسارات العمل التي تستخدمها عملية التحقق حتى تسمح بها مجددًا.",
-  "admin.connectionDepartmentsHint": "عند قصر الوصول على أعضاء محددين، يمكن لأعضاء هذه الأقسام وأقسامها الفرعية إضافة اتصالات بيانات شخصية.",
+  "admin.blockedModulesHint":
+    "اختر الوحدات التي لا يمكن لسير العمل استخدامها في المشغلات أو الخطوات. لن تجتاز مسارات العمل التي تستخدمها عملية التحقق حتى تسمح بها مجددًا.",
+  "admin.connectionDepartmentsHint":
+    "عند قصر الوصول على أعضاء محددين، يمكن لأعضاء هذه الأقسام وأقسامها الفرعية إضافة اتصالات بيانات شخصية.",
   "admin.connectionGroupsHint": "عند قصر الوصول على أعضاء محددين، يمكن لأعضاء هذه المجموعات إضافة اتصالات بيانات شخصية.",
-  "admin.creationKindsHint": "اختر أنواع الملفات التي يمكن للأعضاء إنشاؤها أو رفعها. يمكن للمجموعات تضييق نطاق خيارات المؤسسة فقط.",
-  "admin.visibleDepartmentsHint": "عند قصر الظهور في الدليل على أقسام محدّدة، يرى الأعضاء الأقسام التي تختارها وأقسامها الفرعية.",
+  "admin.creationKindsHint":
+    "اختر أنواع الملفات التي يمكن للأعضاء إنشاؤها أو رفعها. يمكن للمجموعات تضييق نطاق خيارات المؤسسة فقط.",
+  "admin.visibleDepartmentsHint":
+    "عند قصر الظهور في الدليل على أقسام محدّدة، يرى الأعضاء الأقسام التي تختارها وأقسامها الفرعية.",
   "admin.unlockAndInherit": "إلغاء القفل واستخدام القيمة الموروثة",
   "admin.excludedStartPages": "الخدمات المستبعدة من خيارات صفحة البدء",
   "admin.languageRequired": "اختر لغة واحدة متاحة على الأقل.",
   "admin.languagesHint": "اختر لغات الواجهة المتاحة للأعضاء.",
   "admin.unavailableChoice": "{id} (غير متاح)",
   "admin.choicesFailed": "تعذّر تحميل الخيارات المتاحة.",
-  "admin.groupServicesHint": "اختر الخدمات التي تريد استبعادها من خيارات صفحة البدء لهذه المجموعة. لا يزال بإمكان الأعضاء استخدامها. لإيقاف خدمة للجميع، انتقل إلى «التطبيقات › نظرة عامة».",
-  "admin.servicesHint": "اختر الخدمات التي تريد إيقافها للجميع. تختفي تطبيقاتها من مشغّل التطبيقات وتُحظر استدعاءات الخدمات وتتوقف المهام عند الخطوة التالية. تظل الخدمات المطلوبة مفعّلة.",
+  "admin.groupServicesHint":
+    "اختر الخدمات التي تريد استبعادها من خيارات صفحة البدء لهذه المجموعة. لا يزال بإمكان الأعضاء استخدامها. لإيقاف خدمة للجميع، انتقل إلى «التطبيقات › نظرة عامة».",
+  "admin.servicesHint":
+    "اختر الخدمات التي تريد إيقافها للجميع. تختفي تطبيقاتها من مشغّل التطبيقات وتُحظر استدعاءات الخدمات وتتوقف المهام عند الخطوة التالية. تظل الخدمات المطلوبة مفعّلة.",
   "admin.myPreferences": "لغتي ومنطقتي",
-  "admin.preferencesLead": "هذه هي الإعدادات التلقائية للمؤسسة. يمكن للأعضاء تغيير لغتهم ومنطقة التنسيق والمنطقة الزمنية ما لم تقفل الإعدادات المعنيّة.",
+  "admin.preferencesLead":
+    "هذه هي الإعدادات التلقائية للمؤسسة. يمكن للأعضاء تغيير لغتهم ومنطقة التنسيق والمنطقة الزمنية ما لم تقفل الإعدادات المعنيّة.",
   "admin.managedPreference": "يديره المشرفون",
   "admin.memberPreference": "يمكن للأعضاء تخصيصه",
   "admin.followsLanguage": "حسب لغة واجهة كل شخص",
@@ -276,9 +301,11 @@ export default {
   "admin.category.signIn": "تسجيل الدخول والثقة",
   "admin.category.runtime": "التشغيل والمراقبة",
   "admin.category.services": "الاتصالات بالخدمات",
-  "admin.mappings.typeHint": "استخدِم البادئة org. متبوعة باسم يبدأ بحرف كبير، مثل org.Contract. يمكن للمالكين تقديم تغييرات التعريف في مركز الموافقات.",
+  "admin.mappings.typeHint":
+    "استخدِم البادئة org. متبوعة باسم يبدأ بحرف كبير، مثل org.Contract. يمكن للمالكين تقديم تغييرات التعريف في مركز الموافقات.",
   "admin.mappings.ownerId": "مالك النوع (اختياري)",
-  "admin.departmentPoliciesLead": "تسري على الأعضاء سياسات قسمهم الرئيسي وترث الأقسام الفرعية سياسات القسم الأعلى. لا يمكن تغيير السياسات المقفلة في مستوى أعلى.",
+  "admin.departmentPoliciesLead":
+    "تسري على الأعضاء سياسات قسمهم الرئيسي وترث الأقسام الفرعية سياسات القسم الأعلى. لا يمكن تغيير السياسات المقفلة في مستوى أعلى.",
   "admin.settingLockReason": "سبب القفل (مطلوب)",
   "admin.lockReasonHelp": "وضّح للأعضاء سبب إلزامية هذا الإعداد",
   "admin.developer.findEvent": "البحث في مخططات الأحداث",
@@ -286,7 +313,8 @@ export default {
   "admin.tasks.search": "البحث في آخر 200 مهمة حسب النوع أو الشخص أو الحالة",
   "admin.retention.checkMember": "عضو (اختياري)",
   "admin.retention.pickUsers": "إضافة أشخاص إلى نطاق أمر الحفظ القانوني",
-  "admin.storage.firstPage": "تُعرض النتائج مرتّبة حسب مساحة التخزين المستخدَمة، بحد أقصى {count} من النتائج. ضيّق نطاق البحث للعثور على إدخال محدّد.",
+  "admin.storage.firstPage":
+    "تُعرض النتائج مرتّبة حسب مساحة التخزين المستخدَمة، بحد أقصى {count} من النتائج. ضيّق نطاق البحث للعثور على إدخال محدّد.",
   "admin.storage.searchDrives": "البحث في مساحات التخزين السحابي المشتركة",
   "admin.storage.searchUsers": "البحث بالاسم أو البريد الإلكتروني",
   "admin.access.action": "الإجراء",
@@ -326,7 +354,8 @@ export default {
   "admin.access.kind.revocation": "صلاحية وصول مسحوبة",
   "admin.access.kind.role": "الدور",
   "admin.access.kind.setting": "إعداد الملف",
-  "admin.access.lead": "تحقّق مما إذا كان بإمكان شخص فتح ملف أو تغييره أو تنزيله أو مشاركته وأسباب ذلك، بما فيها عضويته ودوره ومصدره وإعدادات الملف وحمايته والمتصفحات المعتمدة والصلاحيات المسحوبة. لا يُقرأ محتوى الملف.",
+  "admin.access.lead":
+    "تحقّق مما إذا كان بإمكان شخص فتح ملف أو تغييره أو تنزيله أو مشاركته وأسباب ذلك، بما فيها عضويته ودوره ومصدره وإعدادات الملف وحمايته والمتصفحات المعتمدة والصلاحيات المسحوبة. لا يُقرأ محتوى الملف.",
   "admin.access.limited": "سبب التقييد: {rule}.",
   "admin.access.locked": "مقفل",
   "admin.access.managers": "مشرفو المؤسسة أو مديرو مساحة التخزين المشتركة",
@@ -337,10 +366,12 @@ export default {
   "admin.access.noRevocations": "لم تُسحب أي صلاحية وصول إلى هذا الملف.",
   "admin.access.noRole": "ليس لهذا الشخص دور في الملف.",
   "admin.access.noneApproved": "لا يوجد متصفح معتمد. لطلب الاعتماد، افتح الملف في المتصفح الذي تريد استخدامه.",
-  "admin.access.notShared": "لا يوجد دور. لم يُشارَك الملف مع هذا الشخص أو مجموعاته أو المؤسسة، وهو ليس عضوًا في مساحة التخزين المشتركة للملف.",
+  "admin.access.notShared":
+    "لا يوجد دور. لم يُشارَك الملف مع هذا الشخص أو مجموعاته أو المؤسسة، وهو ليس عضوًا في مساحة التخزين المشتركة للملف.",
   "admin.access.owner": "هذا الشخص يملك الملف.",
   "admin.access.person": "الشخص",
-  "admin.access.protected": "{place} محمي. لا يمكن فتح المحتوى إلا في متصفح معتمد. جهات الاعتماد: {approval}. مدة الاعتماد بالأيام: {days, number}. الفاصل بين عمليات التحقّق من المفاتيح المحفوظة في المتصفح بالساعات: {hours, number}.",
+  "admin.access.protected":
+    "{place} محمي. لا يمكن فتح المحتوى إلا في متصفح معتمد. جهات الاعتماد: {approval}. مدة الاعتماد بالأيام: {days, number}. الفاصل بين عمليات التحقّق من المفاتيح المحفوظة في المتصفح بالساعات: {hours, number}.",
   "admin.access.protection": "الحماية والمتصفحات المعتمدة",
   "admin.access.reasons": "الأسباب",
   "admin.access.removed": "سحب {by} صلاحية وصول {subject}.",
@@ -357,11 +388,13 @@ export default {
   "admin.access.where": "تم الضبط في {where}.",
   "admin.access.yes": "نعم",
   "admin.address.advanced": "إعدادات الشبكة المتقدمة",
-  "admin.address.advancedHint": "أدخل عنصرًا في كل سطر، مع تضمين المخطط وأي منفذ غير قياسي. لا تثق إلا بالخوادم الوكيلة التي تستبدل عناوين المضيف والبروتوكول المُعاد توجيهها.",
+  "admin.address.advancedHint":
+    "أدخل عنصرًا في كل سطر، مع تضمين المخطط وأي منفذ غير قياسي. لا تثق إلا بالخوادم الوكيلة التي تستبدل عناوين المضيف والبروتوكول المُعاد توجيهها.",
   "admin.address.aliases": "عناوين موثوقة إضافية",
   "admin.address.auto": "رصد تلقائي",
   "admin.address.check": "التحقّق من الاتصال",
-  "admin.address.checkHint": "يفحص هذا الاختبار خدمة الويب من المتصفّح. للتحقّق من الوصول الخارجي، كرّر الفحص من شبكة أخرى. يستخدم الصوت والفيديو منافذ منفصلة.",
+  "admin.address.checkHint":
+    "يفحص هذا الاختبار خدمة الويب من المتصفّح. للتحقّق من الوصول الخارجي، كرّر الفحص من شبكة أخرى. يستخدم الصوت والفيديو منافذ منفصلة.",
   "admin.address.confirm": "حفظ {address} للروابط وطلبات معاودة الاتصال",
   "admin.address.current": "العنوان النشط",
   "admin.address.hint": "تستخدم الدعوات وروابط المشاركة وطلبات معاودة الاتصال عند تسجيل الدخول هذا العنوان.",
@@ -370,7 +403,8 @@ export default {
   "admin.address.mode": "طريقة اختيار العنوان",
   "admin.address.primary": "العنوان الأساسي",
   "admin.address.proxies": "عناوين IP أو نطاقات CIDR للخوادم الوكيلة الموثوقة",
-  "admin.address.restart": "تم حفظ الإعدادات. أعِد تشغيل مساحة العمل والعمليات العاملة لتطبيقها. حدّث عناوين معاودة الاتصال المسجّلة لتسجيل الدخول.",
+  "admin.address.restart":
+    "تم حفظ الإعدادات. أعِد تشغيل مساحة العمل والعمليات العاملة لتطبيقها. حدّث عناوين معاودة الاتصال المسجّلة لتسجيل الدخول.",
   "admin.address.retry": "إعادة المحاولة",
   "admin.address.save": "حفظ إعدادات العنوان",
   "admin.address.saved": "تم حفظ إعدادات العنوان.",
@@ -436,17 +470,21 @@ export default {
   "admin.admin.ontology.authorOf": "كتب العنصر الأول العنصر الثاني أو أنشأه.",
   "admin.admin.ontology.decidedIn": "العنصر الأول قرار اتُّخذ ضمن الثاني، مثل اجتماع أو محادثة أو مستند.",
   "admin.admin.ontology.followsFrom": "ينتج العنصر الأول عن الثاني، مثل إجراء ناتج عن اجتماع أو مستند مستمدّ من آخر.",
-  "admin.admin.ontology.memberOf": "ينتمي العنصر الأول إلى الثاني، مثل انتماء شخص إلى مجموعة أو مؤسسة أو محادثة أو مشروع.",
+  "admin.admin.ontology.memberOf":
+    "ينتمي العنصر الأول إلى الثاني، مثل انتماء شخص إلى مجموعة أو مؤسسة أو محادثة أو مشروع.",
   "admin.admin.ontology.mentions": "يذكر العنصر الأول الثاني في محتواه.",
   "admin.admin.ontology.minutes.SpokenPassage": "قول مقتبس في محضر الاجتماع أكّد شخص هوية قائله في النص المفرّغ.",
   "admin.admin.ontology.minutes.speakerOf": "تأكّد أن هذا الشخص هو صاحب القول المقتبس من الاجتماع.",
   "admin.admin.ontology.owns": "يملك العنصر الأول الثاني أو يتحمّل مسؤوليته.",
   "admin.admin.ontology.partOf": "العنصر الأول جزء من الثاني، مثل رسالة في محادثة أو ملف في مجلد أو قرار ضمن مشروع.",
   "admin.admin.ontology.projects.Approval": "طلب موافقة ضمن سير عمل OA أو موافقة على ملف في Drive مرتبطة بمشروع.",
-  "admin.admin.ontology.projects.Project": "مشروع مستقل يجمع موافقات OA والملفات ومواد مساحة العمل المرتبطة ونتائج المستشارين وعناصر المتابعة وتقارير الإدارة.",
+  "admin.admin.ontology.projects.Project":
+    "مشروع مستقل يجمع موافقات OA والملفات ومواد مساحة العمل المرتبطة ونتائج المستشارين وعناصر المتابعة وتقارير الإدارة.",
   "admin.admin.ontology.projects.discussedIn": "تم ربط مهمة صراحةً بحدث في التقويم أو اجتماع فوري.",
-  "admin.admin.ontology.projects.governs": "يدير المشروع مهمة أو حدثًا أو مستندًا أو اجتماعًا أو محادثة أو موافقة مرتبطة به.",
-  "admin.admin.ontology.projects.producedReport": "أنتج المشروع موقعًا للموجز التنفيذي أو مستندًا ذكيًا أو مستندًا أو عرضًا تقديميًا للإدارة.",
+  "admin.admin.ontology.projects.governs":
+    "يدير المشروع مهمة أو حدثًا أو مستندًا أو اجتماعًا أو محادثة أو موافقة مرتبطة به.",
+  "admin.admin.ontology.projects.producedReport":
+    "أنتج المشروع موقعًا للموجز التنفيذي أو مستندًا ذكيًا أو مستندًا أو عرضًا تقديميًا للإدارة.",
   "admin.admin.ontology.supersedes": "تحلّ السياسة الأولى محلّ إصدار سابق من السياسة نفسها.",
   "admin.admin.organization.groups.name": "المجموعات",
   "admin.admin.organization.units.name": "الوحدات التنظيمية",
@@ -498,20 +536,24 @@ export default {
   "admin.aiops.diagnosisHeading": "تشخيص للقراءة فقط",
   "admin.aiops.emergencyStop.activate": "تفعيل الإيقاف الطارئ",
   "admin.aiops.emergencyStop.activatedAt": "وقت التفعيل: {time}",
-  "admin.aiops.emergencyStop.activatedNotice": "تم تفعيل الإيقاف الطارئ وتعليق التنشيط الاستباقي للوكلاء وإجراءات AIOps التلقائية.",
+  "admin.aiops.emergencyStop.activatedNotice":
+    "تم تفعيل الإيقاف الطارئ وتعليق التنشيط الاستباقي للوكلاء وإجراءات AIOps التلقائية.",
   "admin.aiops.emergencyStop.activeBadge": "نشط",
   "admin.aiops.emergencyStop.activeSummary": "الإيقاف الطارئ مفعّل: {reason}",
   "admin.aiops.emergencyStop.confirmActivate": "التفعيل الآن",
-  "admin.aiops.emergencyStop.dialogLead": "يُعلّق فورًا كل تنشيط استباقي للوكلاء ويمنع عمليات الفحص والمعالجة التلقائية في AIOps. يُسجَّل كل تفعيل وإلغاء في سجل التدقيق.",
+  "admin.aiops.emergencyStop.dialogLead":
+    "يُعلّق فورًا كل تنشيط استباقي للوكلاء ويمنع عمليات الفحص والمعالجة التلقائية في AIOps. يُسجَّل كل تفعيل وإلغاء في سجل التدقيق.",
   "admin.aiops.emergencyStop.dialogTitle": "تفعيل الإيقاف الطارئ على مستوى المؤسسة",
   "admin.aiops.emergencyStop.inactiveBadge": "غير نشط",
-  "admin.aiops.emergencyStop.lead": "يعلّق فورًا التنشيط الاستباقي لوكيل مساحة العمل وعمليات الفحص والمعالجة التلقائية في AIOps على مستوى المؤسسة إلى أن يُرفع الإيقاف.",
+  "admin.aiops.emergencyStop.lead":
+    "يعلّق فورًا التنشيط الاستباقي لوكيل مساحة العمل وعمليات الفحص والمعالجة التلقائية في AIOps على مستوى المؤسسة إلى أن يُرفع الإيقاف.",
   "admin.aiops.emergencyStop.lift": "إلغاء الإيقاف الطارئ",
   "admin.aiops.emergencyStop.liftedNotice": "أُلغي الإيقاف الطارئ. يمكن استئناف التنشيط الاستباقي للوكلاء وإجراءات AIOps.",
   "admin.aiops.emergencyStop.noReason": "لم يُذكر سبب",
   "admin.aiops.emergencyStop.reasonLabel": "السبب",
   "admin.aiops.emergencyStop.reasonPlaceholder": "وضّح سبب إيقاف الوكلاء الاستباقيين وإجراءات AIOps التلقائية مؤقتًا",
-  "admin.aiops.emergencyStop.restrictedHint": "لا يمكن تفعيل الإيقاف الطارئ أو إلغاؤه إلا للمشرفين المتميّزين ومشرفي الأمان.",
+  "admin.aiops.emergencyStop.restrictedHint":
+    "لا يمكن تفعيل الإيقاف الطارئ أو إلغاؤه إلا للمشرفين المتميّزين ومشرفي الأمان.",
   "admin.aiops.emergencyStop.title": "الإيقاف الطارئ على مستوى المؤسسة",
   "admin.aiops.evidenceCount": "الإشارات المترابطة: {count, number}",
   "admin.aiops.evidenceHeading": "الأدلة المترابطة ({count, number})",
@@ -522,7 +564,8 @@ export default {
   "admin.aiops.homeTitle": "حوادث التشغيل المترابطة",
   "admin.aiops.incident": "الحادثة",
   "admin.aiops.inspect": "الفحص والتشخيص",
-  "admin.aiops.noModelNotice": "لم يتم إعداد نموذج ذكاء اصطناعي. يستمر تجميع التنبيهات في حوادث وإجراء الفحوص وفق دليل التشغيل. أضف اتصالًا بنموذج في «نماذج الذكاء الاصطناعي وسياساته» لتفعيل تشخيص المساعد.",
+  "admin.aiops.noModelNotice":
+    "لم يتم إعداد نموذج ذكاء اصطناعي. يستمر تجميع التنبيهات في حوادث وإجراء الفحوص وفق دليل التشغيل. أضف اتصالًا بنموذج في «نماذج الذكاء الاصطناعي وسياساته» لتفعيل تشخيص المساعد.",
   "admin.aiops.noOpenIncidents": "لا توجد حوادث مفتوحة حاليًا.",
   "admin.aiops.noReason": "لم يُذكر سبب",
   "admin.aiops.none": "لا توجد حوادث مترابطة تطابق الفلاتر الحالية.",
@@ -530,7 +573,8 @@ export default {
   "admin.aiops.openCount": "المفتوحة: {count, number}",
   "admin.aiops.patrol.latestTitle": "آخر فحص يومي",
   "admin.aiops.patrol.pausedNotice": "تم تخطّي الفحص اليومي بسبب تفعيل الإيقاف الطارئ.",
-  "admin.aiops.patrol.ranNotice": "اكتمل الفحص اليومي. الحوادث المفتوحة أو المحدّثة: {count, number}. التوقعات: {predictions, number}.",
+  "admin.aiops.patrol.ranNotice":
+    "اكتمل الفحص اليومي. الحوادث المفتوحة أو المحدّثة: {count, number}. التوقعات: {predictions, number}.",
   "admin.aiops.patrol.run": "تشغيل الفحص اليومي",
   "admin.aiops.patrol.status.incidents_opened": "فُتحت حوادث",
   "admin.aiops.patrol.status.ok": "سليم",
@@ -543,15 +587,18 @@ export default {
   "admin.aiops.remediate.verifiedNotice": "تم تنفيذ المعالجة واجتياز التحقق بعدها.",
   "admin.aiops.remediate.verifyLabel": "الفحص بعد الإجراء: {check}",
   "admin.aiops.remediationsHeading": "خطوات المعالجة المقترحة",
-  "admin.aiops.remediationsLead": "تتطلب إجراءات المعالجة التي تُجري تغييرات تأكيدًا بشريًا صريحًا ويعقبها فحص للتحقق من النتيجة.",
+  "admin.aiops.remediationsLead":
+    "تتطلب إجراءات المعالجة التي تُجري تغييرات تأكيدًا بشريًا صريحًا ويعقبها فحص للتحقق من النتيجة.",
   "admin.aiops.resolve": "حلّ",
   "admin.aiops.resolvedNotice": "تم حل الحادثة.",
   "admin.aiops.revisionProposed": "تم اقتراح مراجعة",
   "admin.aiops.runbook": "مهارة دليل التشغيل",
   "admin.aiops.runbookLabel": "دليل التشغيل: {skill}",
   "admin.aiops.runbookStats": "فعالية دليل التشغيل",
-  "admin.aiops.runbookStatsSummary": "المحاولات: {attempts, number} · تم التحقق منها: {successes, number} · الفاشلة: {failures, number}",
-  "admin.aiops.sectionLead": "تُجمع إشارات التشغيل المترابطة الواردة خلال الفترة نفسها في حادثة واحدة تُحال فقط إلى المشرفين ذوي الصلاحية المناسبة.",
+  "admin.aiops.runbookStatsSummary":
+    "المحاولات: {attempts, number} · تم التحقق منها: {successes, number} · الفاشلة: {failures, number}",
+  "admin.aiops.sectionLead":
+    "تُجمع إشارات التشغيل المترابطة الواردة خلال الفترة نفسها في حادثة واحدة تُحال فقط إلى المشرفين ذوي الصلاحية المناسبة.",
   "admin.aiops.sectionTitle": "حوادث التشغيل المترابطة",
   "admin.aiops.severity": "الخطورة",
   "admin.aiops.state": "الحالة",
@@ -582,7 +629,8 @@ export default {
   "admin.alerts.kind.saml_sso_failure": "فشل SAML / SSO",
   "admin.alerts.kind.untrusted_domain_sharing_refused": "رُفضت المشاركة مع جهة غير موثوقة",
   "admin.alerts.lastSeen": "آخر رصد",
-  "admin.alerts.lead": "راجع وعالج تنبيهات الأمان المتعلقة بالمصادقة وتغيير الصلاحيات ورفض المشاركة الخارجية والتنزيل الجماعي وتصدير البيانات.",
+  "admin.alerts.lead":
+    "راجع وعالج تنبيهات الأمان المتعلقة بالمصادقة وتغيير الصلاحيات ورفض المشاركة الخارجية والتنزيل الجماعي وتصدير البيانات.",
   "admin.alerts.none": "لا توجد تنبيهات أمان تطابق عوامل التصفية الحالية.",
   "admin.alerts.openAudit": "فتح في سجل التدقيق",
   "admin.alerts.refresh": "تحديث",
@@ -661,7 +709,8 @@ export default {
   "admin.audit.changeKind.topic_manage": "إدارة المواضيع",
   "admin.audit.changeKind.update": "تم التحديث",
   "admin.audit.clearAdvanced": "محو الفلاتر المتقدمة",
-  "admin.audit.copiesLeft": "لا يمكن استرجاع نسخة تم تنزيلها أو طباعتها. تُسجّل هنا كل عملية تنزيل لتتمكن من معرفة النسخ التي خرجت من المؤسسة.",
+  "admin.audit.copiesLeft":
+    "لا يمكن استرجاع نسخة تم تنزيلها أو طباعتها. تُسجّل هنا كل عملية تنزيل لتتمكن من معرفة النسخ التي خرجت من المؤسسة.",
   "admin.audit.correlationId": "معرّف الارتباط",
   "admin.audit.deliveryStatus.blocked": "محظور",
   "admin.audit.deliveryStatus.bounced": "مرتدّ",
@@ -735,7 +784,8 @@ export default {
   "admin.audit.kind.signIn": "تسجيل الدخول والحسابات",
   "admin.audit.kind.sites": "المواقع",
   "admin.audit.kind.spaceAgents": "وكلاء إدارة المساحات",
-  "admin.audit.lead": "اطّلع على منفّذ كل تغيير وكل طلب مرفوض في مؤسستك والقناة المستخدمة والنتيجة. لا تُسجّل محتويات الملفات هنا.",
+  "admin.audit.lead":
+    "اطّلع على منفّذ كل تغيير وكل طلب مرفوض في مؤسستك والقناة المستخدمة والنتيجة. لا تُسجّل محتويات الملفات هنا.",
   "admin.audit.mail.deliveryStatus": "حالة التسليم",
   "admin.audit.mail.messageId": "معرّف الرسالة",
   "admin.audit.mail.messageIdHint": "معرّف الرسالة أو الإرسال",
@@ -793,16 +843,21 @@ export default {
   "admin.audit.when": "الوقت",
   "admin.audit.who": "المنفّذ",
   "admin.brand.advanced": "الإعدادات المتقدّمة",
-  "admin.brand.advancedHint": "حمّل صورة مختلفة لموضع معيّن. تُستخدم الصورة العادية في كلا المظهرين ما لم تضف نسخة داكنة. أزل التخصيصات للعودة إلى الشعارات المشتركة.",
+  "admin.brand.advancedHint":
+    "حمّل صورة مختلفة لموضع معيّن. تُستخدم الصورة العادية في كلا المظهرين ما لم تضف نسخة داكنة. أزل التخصيصات للعودة إلى الشعارات المشتركة.",
   "admin.brand.builtIn": "يُستخدم شعار Open Workspace",
   "admin.brand.color": "لون العلامة التجارية",
   "admin.brand.colorForm": "أدخل اللون بصيغة ‎#rrggbb‎، مثل ‎#0b5c4a‎.",
-  "admin.brand.colorHint": "تستخدم الأزرار والروابط والعناصر المحدّدة هذا اللون. وتُشتق منه الدرجات الأفتح والأغمق المجاورة له.",
+  "admin.brand.colorHint":
+    "تستخدم الأزرار والروابط والعناصر المحدّدة هذا اللون. وتُشتق منه الدرجات الأفتح والأغمق المجاورة له.",
   "admin.brand.colorNone": "لم يُحدّد لون. تحتفظ الواجهة بلونها.",
   "admin.brand.colorPick": "اختيار لون",
-  "admin.brand.colorReadable": "النص مقروء. تباين النص على الدرجة الفاتحة ‎{onTint}:1‎ وتباين النص الأبيض على هذا اللون ‎{underWhite}:1‎. المطلوب ‎{needed, number}:1‎.",
-  "admin.brand.colorUnreadableOnTint": "يصعب قراءة النص بهذا اللون على درجته الفاتحة. التباين ‎{ratio}:1‎ والمطلوب ‎{needed, number}:1‎.",
-  "admin.brand.colorUnreadableUnderWhite": "يصعب قراءة النص الأبيض على هذا اللون. التباين ‎{ratio}:1‎ والمطلوب ‎{needed, number}:1‎.",
+  "admin.brand.colorReadable":
+    "النص مقروء. تباين النص على الدرجة الفاتحة ‎{onTint}:1‎ وتباين النص الأبيض على هذا اللون ‎{underWhite}:1‎. المطلوب ‎{needed, number}:1‎.",
+  "admin.brand.colorUnreadableOnTint":
+    "يصعب قراءة النص بهذا اللون على درجته الفاتحة. التباين ‎{ratio}:1‎ والمطلوب ‎{needed, number}:1‎.",
+  "admin.brand.colorUnreadableUnderWhite":
+    "يصعب قراءة النص الأبيض على هذا اللون. التباين ‎{ratio}:1‎ والمطلوب ‎{needed, number}:1‎.",
   "admin.brand.colorUseNearest": "استخدام ‎{color}‎",
   "admin.brand.discard": "تجاهل التغييرات",
   "admin.brand.entry": "اسم المنتج والشعارات المشتركة",
@@ -816,9 +871,12 @@ export default {
   "admin.brand.font.serif": "خط مُذيّل",
   "admin.brand.font.system": "خط الجهاز",
   "admin.brand.fontHint": "خط الواجهة. تُجلب الخطوط من جهاز المستخدم أو مساحة العمل فقط، ولا تُحمّل من أي موقع آخر.",
-  "admin.brand.imageLimits": "حمّل ملف PNG أو JPEG أو GIF أو WebP أو SVG ثابتًا بحجم أقصاه ‎{kilobytes, number} KB‎ وأبعاد لا تتجاوز ‎{width, number} × {height, number}‎ بكسل. يُضبط حجم ملفات SVG وتُحفظ بصيغة PNG.",
-  "admin.brand.invalidImage": "تحقّق من حجم الملف وأبعاد الصورة. استخدم PNG أو JPEG أو GIF أو WebP أو SVG ثابتًا بلا نصوص برمجية أو موارد خارجية.",
-  "admin.brand.lead": "خصّص اسم مساحة العمل وشعارها ولونها وخطها وشكل زواياها وروابطها بما يناسب مؤسستك. سيرى الجميع في المؤسسة علامتك التجارية في كل تطبيق.",
+  "admin.brand.imageLimits":
+    "حمّل ملف PNG أو JPEG أو GIF أو WebP أو SVG ثابتًا بحجم أقصاه ‎{kilobytes, number} KB‎ وأبعاد لا تتجاوز ‎{width, number} × {height, number}‎ بكسل. يُضبط حجم ملفات SVG وتُحفظ بصيغة PNG.",
+  "admin.brand.invalidImage":
+    "تحقّق من حجم الملف وأبعاد الصورة. استخدم PNG أو JPEG أو GIF أو WebP أو SVG ثابتًا بلا نصوص برمجية أو موارد خارجية.",
+  "admin.brand.lead":
+    "خصّص اسم مساحة العمل وشعارها ولونها وخطها وشكل زواياها وروابطها بما يناسب مؤسستك. سيرى الجميع في المؤسسة علامتك التجارية في كل تطبيق.",
   "admin.brand.linkAdd": "إضافة رابط",
   "admin.brand.linkAddress": "عنوان الرابط {number, number}",
   "admin.brand.linkLabel": "تسمية الرابط {number, number}",
@@ -842,12 +900,14 @@ export default {
   "admin.brand.markDarkHint": "يحلّ محل الشعار المصغّر في الوضع الداكن.",
   "admin.brand.markDarkRemove": "إزالة الشعار المصغّر في المظهر الداكن",
   "admin.brand.markFile": "صورة الشعار المصغّر",
-  "admin.brand.markHint": "صورة مربعة صغيرة تظهر على الهاتف عند ضيق المساحة للشعار، وتُستخدم أيضًا كصورة مالك وكلاء المؤسسة.",
+  "admin.brand.markHint":
+    "صورة مربعة صغيرة تظهر على الهاتف عند ضيق المساحة للشعار، وتُستخدم أيضًا كصورة مالك وكلاء المؤسسة.",
   "admin.brand.markRemove": "إزالة الشعار المصغّر",
   "admin.brand.name": "اسم العلامة التجارية",
   "admin.brand.nameHint": "يظهر الاسم بجوار الشعار أو مكانه إن لم يكن هناك شعار. اترك الحقل فارغًا لإخفاء الاسم.",
   "admin.brand.navigation": "روابط التنقل",
-  "admin.brand.navigationHint": "تظهر روابط أنظمتك أسفل التطبيقات في مشغّل التطبيقات بحد أقصى {count, number}. استخدم عنوانًا يبدأ بـ ‎https://‎ أو صفحة في مساحة العمل مثل ‎#/files‎.",
+  "admin.brand.navigationHint":
+    "تظهر روابط أنظمتك أسفل التطبيقات في مشغّل التطبيقات بحد أقصى {count, number}. استخدم عنوانًا يبدأ بـ ‎https://‎ أو صفحة في مساحة العمل مثل ‎#/files‎.",
   "admin.brand.noOverride": "بلا تخصيص",
   "admin.brand.organization": "المؤسسة والمظهر",
   "admin.brand.otherTheme": "يُستخدم شعار المظهر الآخر",
@@ -857,7 +917,8 @@ export default {
   "admin.brand.private": "تُطبّق هذه الإعدادات بعد تسجيل الدخول. تدير المؤسسة التلقائية صفحة تسجيل الدخول العامة.",
   "admin.brand.productHint": "يظهر في عنوان المتصفح وصفحات الدخول.",
   "admin.brand.productName": "اسم المنتج",
-  "admin.brand.public": "يظهر اسم المنتج والشعارات المشتركة وأيقونة علامة تبويب المتصفح وشعارات تسجيل الدخول للجميع في صفحة تسجيل الدخول إلى هذا الخادم.",
+  "admin.brand.public":
+    "يظهر اسم المنتج والشعارات المشتركة وأيقونة علامة تبويب المتصفح وشعارات تسجيل الدخول للجميع في صفحة تسجيل الدخول إلى هذا الخادم.",
   "admin.brand.remove": "إزالة",
   "admin.brand.replace": "استبدال",
   "admin.brand.sampleButton": "زر",
@@ -876,10 +937,12 @@ export default {
   "admin.brand.sharedLogoDark": "شعار المظهر الداكن",
   "admin.brand.sharedLogoDarkCurrent": "شعار المظهر الداكن الحالي",
   "admin.brand.sharedLogoDarkFile": "صورة شعار المظهر الداكن",
-  "admin.brand.sharedLogoDarkHint": "اختر شعارًا واضحًا على الخلفيات الداكنة. إذا حمّلت شعارًا واحدًا فقط، فسيُستخدم في كلا المظهرين.",
+  "admin.brand.sharedLogoDarkHint":
+    "اختر شعارًا واضحًا على الخلفيات الداكنة. إذا حمّلت شعارًا واحدًا فقط، فسيُستخدم في كلا المظهرين.",
   "admin.brand.sharedLogoDarkRemove": "إزالة شعار المظهر الداكن",
   "admin.brand.sharedLogoFile": "صورة شعار المظهر الفاتح",
-  "admin.brand.sharedLogoHint": "يُستخدم تلقائيًا في علامات تبويب المتصفح وصفحات تسجيل الدخول ورؤوس التطبيقات وعلى الأجهزة الجوّالة.",
+  "admin.brand.sharedLogoHint":
+    "يُستخدم تلقائيًا في علامات تبويب المتصفح وصفحات تسجيل الدخول ورؤوس التطبيقات وعلى الأجهزة الجوّالة.",
   "admin.brand.sharedLogoRemove": "إزالة شعار المظهر الفاتح",
   "admin.brand.signInLogo": "شعار تسجيل الدخول",
   "admin.brand.signInLogoCurrent": "شعار تسجيل الدخول الحالي",
@@ -903,20 +966,29 @@ export default {
   "admin.calls.check.region": "منطقة الوسائط",
   "admin.calls.check.relay": "خوادم ترحيل TURN",
   "admin.calls.check.turn": "STUN وTURN",
-  "admin.calls.checkHelp.grantKey": "مفتاح توقيع بيانات الاعتماد التي يقدّمها الجهاز للوصول إلى وسائط المكالمة. يجب أن تستخدم كل خوادم مساحة العمل المفتاح نفسه.",
-  "admin.calls.checkHelp.lease": "يتحقق من أن الخدمة تقطع صوت الجهاز وفيديوه تلقائيًا عندما تتوقف مساحة العمل عن تجديد الإذن. وهكذا يفقد من أُزيل من المكالمة الوصول حتى لو تعذّر على مساحة العمل الاتصال بالخدمة.",
-  "admin.calls.checkHelp.media": "يتحقق من أن خدمة الصوت والفيديو تردّ وفق بروتوكول مساحة العمل وتوقّع الردّ بمفتاحها السري.",
-  "admin.calls.checkHelp.network": "العناوين والمنافذ التي تطلب الخدمة من المتصفحات إرسال الوسائط إليها. يجب أن يسمح جدار الحماية للمشاركين بالوصول إليها.",
-  "admin.calls.checkHelp.provider": "محرك الوسائط المرتبط بالمكالمات والبروتوكولات التي يدعمها وبرامج العميل الخارجية التي يمكنها الانضمام.",
+  "admin.calls.checkHelp.grantKey":
+    "مفتاح توقيع بيانات الاعتماد التي يقدّمها الجهاز للوصول إلى وسائط المكالمة. يجب أن تستخدم كل خوادم مساحة العمل المفتاح نفسه.",
+  "admin.calls.checkHelp.lease":
+    "يتحقق من أن الخدمة تقطع صوت الجهاز وفيديوه تلقائيًا عندما تتوقف مساحة العمل عن تجديد الإذن. وهكذا يفقد من أُزيل من المكالمة الوصول حتى لو تعذّر على مساحة العمل الاتصال بالخدمة.",
+  "admin.calls.checkHelp.media":
+    "يتحقق من أن خدمة الصوت والفيديو تردّ وفق بروتوكول مساحة العمل وتوقّع الردّ بمفتاحها السري.",
+  "admin.calls.checkHelp.network":
+    "العناوين والمنافذ التي تطلب الخدمة من المتصفحات إرسال الوسائط إليها. يجب أن يسمح جدار الحماية للمشاركين بالوصول إليها.",
+  "admin.calls.checkHelp.provider":
+    "محرك الوسائط المرتبط بالمكالمات والبروتوكولات التي يدعمها وبرامج العميل الخارجية التي يمكنها الانضمام.",
   "admin.calls.checkHelp.region": "يتحقق مما إذا كانت مؤسستك تسمح بمعالجة بياناتها في المنطقة المعلنة لخدمة الوسائط.",
-  "admin.calls.checkHelp.relay": "يستعلم عن كل عنوان STUN وTURN كالمتصفح عبر UDP أو TCP أو TLS ببيانات اعتماد منشأة كما تُنشأ للجهاز. يبيّن موضع التوقف وما إذا كان خادم TURN يرحّل البيانات للغرباء.",
-  "admin.calls.checkHelp.turn": "يعرض خوادم STUN وTURN المقدّمة للأجهزة ويتحقق من إمكانية الوصول إلى الوسائط عبر TURN باستخدام TCP أو TLS في الشبكات التي تحظر UDP.",
+  "admin.calls.checkHelp.relay":
+    "يستعلم عن كل عنوان STUN وTURN كالمتصفح عبر UDP أو TCP أو TLS ببيانات اعتماد منشأة كما تُنشأ للجهاز. يبيّن موضع التوقف وما إذا كان خادم TURN يرحّل البيانات للغرباء.",
+  "admin.calls.checkHelp.turn":
+    "يعرض خوادم STUN وTURN المقدّمة للأجهزة ويتحقق من إمكانية الوصول إلى الوسائط عبر TURN باستخدام TCP أو TLS في الشبكات التي تحظر UDP.",
   "admin.calls.checks": "الفحوصات",
   "admin.calls.engine": "مقدّم الخدمة",
   "admin.calls.interoperation": "برامج العميل الخارجية التي يمكنها الانضمام",
-  "admin.calls.lead": "اطّلع على خدمة نقل الصوت والفيديو لمكالمات Meet وChat ومكان تشغيلها والإعدادات الناقصة. بدونها ترنّ المكالمات ويمكن الانضمام إليها لكن دون صوت أو فيديو.",
+  "admin.calls.lead":
+    "اطّلع على خدمة نقل الصوت والفيديو لمكالمات Meet وChat ومكان تشغيلها والإعدادات الناقصة. بدونها ترنّ المكالمات ويمكن الانضمام إليها لكن دون صوت أو فيديو.",
   "admin.calls.mediaProtocol": "بروتوكول الوسائط {version}",
-  "admin.calls.noInteroperation": "لا توجد. يمكن الانضمام فقط عبر برامج العميل الخاصة بمساحة العمل هذه. لا تتوفر المشاركة عبر عملاء Matrix أو SIP أو شبكة الهاتف.",
+  "admin.calls.noInteroperation":
+    "لا توجد. يمكن الانضمام فقط عبر برامج العميل الخاصة بمساحة العمل هذه. لا تتوفر المشاركة عبر عملاء Matrix أو SIP أو شبكة الهاتف.",
   "admin.calls.noNode": "لا استجابة أو لم يتم الإعداد",
   "admin.calls.node": "يستجيب باسم {engine}. عدد الغرف {rooms, number} وعدد العمليات العاملة {workers, number}",
   "admin.calls.protocols": "البروتوكولات",
@@ -944,7 +1016,8 @@ export default {
   "admin.calls.relays.testing": "جارٍ اختبار المرحّلات…",
   "admin.calls.relays.title": "مرحّلات المكالمات",
   "admin.calls.relays.tls443Badge": "TLS 443",
-  "admin.calls.relays.tls443Hint": "أضف {url} ليتمكن المشاركون من الانضمام عبر خوادم وكيلة للشركات لا تسمح إلا بالمنفذ 443.",
+  "admin.calls.relays.tls443Hint":
+    "أضف {url} ليتمكن المشاركون من الانضمام عبر خوادم وكيلة للشركات لا تسمح إلا بالمنفذ 443.",
   "admin.calls.relays.tls443Missing": "لا يمكن الوصول إلى أي مرحّل TLS 443",
   "admin.calls.relays.tls443Ready": "TLS 443 جاهز",
   "admin.calls.title": "المكالمات",
@@ -986,7 +1059,8 @@ export default {
   "admin.cluster.heartbeat": "آخر إشارة نشاط",
   "admin.cluster.id": "معرّف المجموعة العنقودية",
   "admin.cluster.joinCommand": "أمر الانضمام",
-  "admin.cluster.lead": "تعرّف على الأجهزة التي تشغّل مساحة العمل ورموز الانضمام. ينضم الجهاز الجديد باستخدام ows join ورمز تنشئه هنا ويحصل فقط على الإعدادات اللازمة لأدواره.",
+  "admin.cluster.lead":
+    "تعرّف على الأجهزة التي تشغّل مساحة العمل ورموز الانضمام. ينضم الجهاز الجديد باستخدام ows join ورمز تنشئه هنا ويحصل فقط على الإعدادات اللازمة لأدواره.",
   "admin.cluster.load": "الحمل",
   "admin.cluster.madeBy": "أنشأه",
   "admin.cluster.madeNotice": "شغّل هذا الأمر على الجهاز الجديد. يظهر الرمز الآن فقط، فانسخه قبل إغلاق مربع الحوار.",
@@ -995,14 +1069,16 @@ export default {
   "admin.cluster.memory": "الذاكرة {value}",
   "admin.cluster.name": "الاسم",
   "admin.cluster.needsShared": "يتطلب مشاركة PostgreSQL وتخزين الكائنات وRedis",
-  "admin.cluster.noNodes": "لم ينضم أي جهاز بعد. شغّل ows init على الجهاز الوحيد الذي يشغّل مساحة العمل ليصبح أول جهاز في المجموعة العنقودية.",
+  "admin.cluster.noNodes":
+    "لم ينضم أي جهاز بعد. شغّل ows init على الجهاز الوحيد الذي يشغّل مساحة العمل ليصبح أول جهاز في المجموعة العنقودية.",
   "admin.cluster.noTokens": "لا توجد رموز انضمام حتى الآن.",
   "admin.cluster.nodes": "الأجهزة",
   "admin.cluster.note": "ملاحظة",
   "admin.cluster.oneMachine": "جهاز واحد فقط",
   "admin.cluster.remove": "إزالة",
   "admin.cluster.removeNamed": "إزالة {name}",
-  "admin.cluster.removeNotice": "تُلغى شهادة الجهاز فترفضه الأجهزة الأخرى فورًا وتعود مهامه إلى قوائم الانتظار ويتوقف عند إشارة النشاط التالية. يلزم رمز جديد لإعادة الانضمام.",
+  "admin.cluster.removeNotice":
+    "تُلغى شهادة الجهاز فترفضه الأجهزة الأخرى فورًا وتعود مهامه إلى قوائم الانتظار ويتوقف عند إشارة النشاط التالية. يلزم رمز جديد لإعادة الانضمام.",
   "admin.cluster.removeTitle": "هل تريد إزالة «{name}»؟",
   "admin.cluster.revoke": "إبطال",
   "admin.cluster.revokeNamed": "إلغاء رمز {roles}",
@@ -1021,7 +1097,8 @@ export default {
   "admin.cluster.token.usable": "قابل للاستخدام",
   "admin.cluster.token.used": "مستخدَم",
   "admin.cluster.tokens": "رموز الانضمام",
-  "admin.cluster.tokensHint": "يحدّد الرمز الأدوار التي يمكن للجهاز تشغيلها. يسري تلقائيًا لساعة واحدة ولمرة واحدة ما لم تختر خلاف ذلك، ولا يظهر إلا عند إنشائه.",
+  "admin.cluster.tokensHint":
+    "يحدّد الرمز الأدوار التي يمكن للجهاز تشغيلها. يسري تلقائيًا لساعة واحدة ولمرة واحدة ما لم تختر خلاف ذلك، ولا يظهر إلا عند إنشائه.",
   "admin.cluster.uses": "عدد الأجهزة التي يمكنها الانضمام بهذا الرمز",
   "admin.cluster.usesLeft": "مرات الاستخدام المتبقية",
   "admin.cluster.version": "الإصدار",
@@ -1031,7 +1108,8 @@ export default {
   "admin.conflicts.empty": "لا توجد تعارضات معرفية تطابق هذا الفلتر.",
   "admin.conflicts.extracted": "مستخرَج ({confidence})",
   "admin.conflicts.filter": "فلتر حالة التعارض",
-  "admin.conflicts.lead": "راجع الحقائق التي تتعارض فيها قيم مصدرين خلال فترة سريان متداخلة. إلى حين حلّ التعارض، تورد الإجابات القيمتين ومصدريهما.",
+  "admin.conflicts.lead":
+    "راجع الحقائق التي تتعارض فيها قيم مصدرين خلال فترة سريان متداخلة. إلى حين حلّ التعارض، تورد الإجابات القيمتين ومصدريهما.",
   "admin.conflicts.loading": "جارٍ تحميل التعارضات…",
   "admin.conflicts.note": "ملاحظة حول الحل",
   "admin.conflicts.noteInput": "ملاحظة حول الحل (اختيارية)",
@@ -1070,11 +1148,13 @@ export default {
   "admin.dataExport.entrySize": "الحجم",
   "admin.dataExport.expires": "تاريخ انتهاء الصلاحية",
   "admin.dataExport.history": "سجل التصدير",
-  "admin.dataExport.lead": "صدّر بيانات المؤسسة حسب التطبيق إلى أرشيف ZIP قابل للنقل مع بيان SHA-256. تنفّذ عملية عاملة التصدير في الخلفية وتبقى الأرشيفات في مساحة تخزين المؤسسة حتى انتهاء صلاحيتها.",
+  "admin.dataExport.lead":
+    "صدّر بيانات المؤسسة حسب التطبيق إلى أرشيف ZIP قابل للنقل مع بيان SHA-256. تنفّذ عملية عاملة التصدير في الخلفية وتبقى الأرشيفات في مساحة تخزين المؤسسة حتى انتهاء صلاحيتها.",
   "admin.dataExport.manifest": "البيان",
   "admin.dataExport.manifestTitle": "بيان الأرشيف",
   "admin.dataExport.none": "لم يُطلب تصدير بيانات بعد.",
-  "admin.dataExport.privacyNote": "تُستبعد دائمًا الأسرار وتجزئات كلمات المرور وأسرار OAuth وTOTP ورموز الجلسات والاسترداد والمفاتيح الخاصة. يُسجَّل كل طلب وكل عملية إكمال وتنزيل في سجل التدقيق.",
+  "admin.dataExport.privacyNote":
+    "تُستبعد دائمًا الأسرار وتجزئات كلمات المرور وأسرار OAuth وTOTP ورموز الجلسات والاسترداد والمفاتيح الخاصة. يُسجَّل كل طلب وكل عملية إكمال وتنزيل في سجل التدقيق.",
   "admin.dataExport.refresh": "تحديث",
   "admin.dataExport.retentionDays": "مدة الاحتفاظ بالأرشيف (أيام)",
   "admin.dataExport.selectApps": "التطبيقات المراد تصديرها",
@@ -1092,7 +1172,8 @@ export default {
   "admin.dataExport.status.running": "قيد التشغيل",
   "admin.dataExport.title": "تصدير البيانات",
   "admin.dataExport.viewAudit": "عرض تدقيق Takeout",
-  "admin.dataImport.lead": "انقل الملفات والتقاويم وجهات الاتصال من Google Takeout أو Feishu أو DingTalk أو ملفات التصدير إلى حساب أي عضو نشط في مساحة العمل. تعرض كل عملية استيراد معاينة أولًا وتتخطى سجل المحادثات وتُوثّق في سجل التدقيق.",
+  "admin.dataImport.lead":
+    "انقل الملفات والتقاويم وجهات الاتصال من Google Takeout أو Feishu أو DingTalk أو ملفات التصدير إلى حساب أي عضو نشط في مساحة العمل. تعرض كل عملية استيراد معاينة أولًا وتتخطى سجل المحادثات وتُوثّق في سجل التدقيق.",
   "admin.dataImport.title": "استيراد البيانات",
   "admin.dataImport.viewAudit": "عرض سجل تدقيق الاستيراد",
   "admin.departmentPolicies": "سياسات الأقسام",
@@ -1145,7 +1226,8 @@ export default {
   "admin.developer.resume": "استئناف الاشتراك",
   "admin.developer.retryAt": "المحاولة التالية: {time}",
   "admin.developer.revoke": "إبطال الوصول",
-  "admin.developer.revokeNotice": "هل تريد إبطال الوصول الذي منحه {user} لتطبيق {app}؟ ستتوقف الرموز الحالية لهذا الإذن عن العمل.",
+  "admin.developer.revokeNotice":
+    "هل تريد إبطال الوصول الذي منحه {user} لتطبيق {app}؟ ستتوقف الرموز الحالية لهذا الإذن عن العمل.",
   "admin.developer.scopes": "النطاقات",
   "admin.developer.search": "البحث عن الإمكانات",
   "admin.developer.sendTest": "إرسال تجريبي",
@@ -1165,11 +1247,13 @@ export default {
   "admin.developer.unavailable": "غير متاح",
   "admin.diagnostics.details": "التفاصيل الفنية",
   "admin.disabledSuitePage.action": "فتح حزم الميزات",
-  "admin.disabledSuitePage.body": "تتطلب هذه الصفحة حزمة الميزات {suite}. فعّلها في وحدة تحكم المشرف › الحساب › حزم الميزات.",
+  "admin.disabledSuitePage.body":
+    "تتطلب هذه الصفحة حزمة الميزات {suite}. فعّلها في وحدة تحكم المشرف › الحساب › حزم الميزات.",
   "admin.exceptionOrder": "أولوية الاستثناءات",
   "admin.exceptionOrderAdd": "إضافة مجموعة إلى قائمة الأولويات",
   "admin.exceptionOrderEmpty": "لم يتم تحديد ترتيب أولوية مخصّص.",
-  "admin.exceptionOrderLead": "إذا انتمى العضو إلى عدة مجموعات لها استثناءات لهذا الإعداد، تكون الأولوية لأول مجموعة في القائمة.",
+  "admin.exceptionOrderLead":
+    "إذا انتمى العضو إلى عدة مجموعات لها استثناءات لهذا الإعداد، تكون الأولوية لأول مجموعة في القائمة.",
   "admin.exceptionOrderMoveDown": "نقل لأسفل",
   "admin.exceptionOrderMoveUp": "نقل لأعلى",
   "admin.exceptionOrderRemove": "إزالة",
@@ -1183,8 +1267,10 @@ export default {
   "admin.featureSuites.group.policies": "السياسات",
   "admin.featureSuites.group.projects": "المشاريع",
   "admin.featureSuites.group.workspace": "مساحة العمل",
-  "admin.featureSuites.lead": "اختر الميزات التي تريد تفعيلها لمساحة العمل. تُخفى الحزم التي تتطلب نموذج ذكاء اصطناعي تلقائيًا حتى إعداد اتصال بنموذج.",
-  "admin.featureSuites.noModelBanner": "لم يُضبط اتصال بنموذج ذكاء اصطناعي بعد. لن يرى الأعضاء حزم الذكاء الاصطناعي حتى إضافة نموذج.",
+  "admin.featureSuites.lead":
+    "اختر الميزات التي تريد تفعيلها لمساحة العمل. تُخفى الحزم التي تتطلب نموذج ذكاء اصطناعي تلقائيًا حتى إعداد اتصال بنموذج.",
+  "admin.featureSuites.noModelBanner":
+    "لم يُضبط اتصال بنموذج ذكاء اصطناعي بعد. لن يرى الأعضاء حزم الذكاء الاصطناعي حتى إضافة نموذج.",
   "admin.featureSuites.noticeDisabled": "تم إيقاف {suite}.",
   "admin.featureSuites.noticeDisabledCascade": "تم إيقاف {suite}. تم أيضًا إيقاف الحزم التي تعتمد عليها: {others}.",
   "admin.featureSuites.noticeEnabled": "تم تفعيل {suite}.",
@@ -1193,34 +1279,43 @@ export default {
   "admin.featureSuites.suite.ai.assistant.include.1": "إعداد محاضر الاجتماعات والمساعدة في التفريغ النصي",
   "admin.featureSuites.suite.ai.assistant.include.2": "ملخصات المشاريع والتقارير",
   "admin.featureSuites.suite.ai.assistant.name": "مساعد الذكاء الاصطناعي اليومي",
-  "admin.featureSuites.suite.ai.assistant.summary": "Copilot ومحاضر الاجتماعات وملخصات المشاريع والتقارير. تُخفى تلقائيًا عند عدم إعداد نموذج ذكاء اصطناعي.",
+  "admin.featureSuites.suite.ai.assistant.summary":
+    "Copilot ومحاضر الاجتماعات وملخصات المشاريع والتقارير. تُخفى تلقائيًا عند عدم إعداد نموذج ذكاء اصطناعي.",
   "admin.featureSuites.suite.ai.operations.include.0": "إصدارات إعدادات LLMOps وبيئات الاختبار المعزولة والطرح التدريجي",
   "admin.featureSuites.suite.ai.operations.include.1": "لوحة التعلّم وسياسات جمع البيانات والتقييمات",
   "admin.featureSuites.suite.ai.operations.name": "عمليات الذكاء الاصطناعي ومجموعات البيانات",
-  "admin.featureSuites.suite.ai.operations.summary": "أدِر إصدارات النماذج والتقييمات وبيانات التعلّم. تُخفى تلقائيًا عند عدم إعداد نموذج ذكاء اصطناعي.",
+  "admin.featureSuites.suite.ai.operations.summary":
+    "أدِر إصدارات النماذج والتقييمات وبيانات التعلّم. تُخفى تلقائيًا عند عدم إعداد نموذج ذكاء اصطناعي.",
   "admin.featureSuites.suite.automation.flows.include.0": "مركز موافقات موحّد ونماذج مرتبطة بالجداول الذكية",
   "admin.featureSuites.suite.automation.flows.include.1": "مسارات عمل المساحة وخطافات الويب الواردة والأتمتة المجدولة",
   "admin.featureSuites.suite.automation.flows.include.2": "الاتصالات الخارجية والتتبّع عبر الأنظمة",
   "admin.featureSuites.suite.automation.flows.name": "الأتمتة ومسارات العمل",
-  "admin.featureSuites.suite.automation.flows.summary": "الموافقات والنماذج ومسارات العمل والاتصالات الخارجية والتتبّع عبر الأنظمة.",
+  "admin.featureSuites.suite.automation.flows.summary":
+    "الموافقات والنماذج ومسارات العمل والاتصالات الخارجية والتتبّع عبر الأنظمة.",
   "admin.featureSuites.suite.policies.include.0": "سياسات معتمدة ومقفلة مع تواريخ سريانها وتتبع استبدالها",
   "admin.featureSuites.suite.policies.include.1": "عرض شخصي لقسم «سياساتي» وإجابات المساعد التي تراعي التاريخ",
   "admin.featureSuites.suite.policies.name": "السياسات السارية",
-  "admin.featureSuites.suite.policies.summary": "سياسات معتمدة ومقفلة مع تواريخ سريانها، و«سياساتي» وإجابات المساعد التي تراعي التاريخ.",
-  "admin.featureSuites.suite.projects.core.include.0": "أذونات إنشاء المشاريع ولوحات المعلومات المشتركة وأدوار المشاركين وطلبات الموافقة والمراجع السابقة",
+  "admin.featureSuites.suite.policies.summary":
+    "سياسات معتمدة ومقفلة مع تواريخ سريانها، و«سياساتي» وإجابات المساعد التي تراعي التاريخ.",
+  "admin.featureSuites.suite.projects.core.include.0":
+    "أذونات إنشاء المشاريع ولوحات المعلومات المشتركة وأدوار المشاركين وطلبات الموافقة والمراجع السابقة",
   "admin.featureSuites.suite.projects.core.include.1": "الرسائل والاجتماعات وإصدارات الملفات المرتبطة",
   "admin.featureSuites.suite.projects.core.include.2": "التقدم والتذكيرات والتقارير وجلسات استخلاص الدروس",
   "admin.featureSuites.suite.projects.core.name": "المشاريع",
-  "admin.featureSuites.suite.projects.core.summary": "نظّم المشاركين والمراسلات وإصدارات الملفات والمهام والجداول والموافقات والتقارير والمراجعات حسب كل مشروع.",
-  "admin.featureSuites.suite.workspace.core.include.0": "Drive ومساحات التخزين المشتركة ومحررات Office (المستندات، جداول البيانات، العروض التقديمية، الجداول الذكية، السبورات، PDF)",
+  "admin.featureSuites.suite.projects.core.summary":
+    "نظّم المشاركين والمراسلات وإصدارات الملفات والمهام والجداول والموافقات والتقارير والمراجعات حسب كل مشروع.",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "Drive ومساحات التخزين المشتركة ومحررات Office (المستندات، جداول البيانات، العروض التقديمية، الجداول الذكية، السبورات، PDF)",
   "admin.featureSuites.suite.workspace.core.include.1": "الدردشة والبريد والتقويم والمهام وجهات الاتصال والاجتماعات",
   "admin.featureSuites.suite.workspace.core.include.2": "الحسابات الأساسية ودليل المؤسسة وأذونات مساحة العمل",
   "admin.featureSuites.suite.workspace.core.name": "مساحة العمل الأساسية",
-  "admin.featureSuites.suite.workspace.core.summary": "تعاون يومي عبر Drive وOffice والدردشة والبريد والتقويم والمهام والاجتماعات.",
+  "admin.featureSuites.suite.workspace.core.summary":
+    "تعاون يومي عبر Drive وOffice والدردشة والبريد والتقويم والمهام والاجتماعات.",
   "admin.featureSuites.title": "حزم الميزات",
   "admin.featureSuites.toggleLabel": "تفعيل {suite}",
   "admin.feedback.empty": "لم تُرسل أي ملاحظات عن المنتج بعد.",
-  "admin.feedback.lead": "راجِع ملاحظات الأعضاء ولقطات الشاشة المعدّلة. تبقى المشاركات مجهولة الهوية ما لم يختر العضو صراحةً إرفاق اسمه.",
+  "admin.feedback.lead":
+    "راجِع ملاحظات الأعضاء ولقطات الشاشة المعدّلة. تبقى المشاركات مجهولة الهوية ما لم يختر العضو صراحةً إرفاق اسمه.",
   "admin.feedback.loading": "جارٍ تحميل الملاحظات…",
   "admin.feedback.refresh": "تحديث",
   "admin.feedback.reporterAnonymous": "مجهول الهوية (بلا بيانات شخصية)",
@@ -1236,7 +1331,8 @@ export default {
   "admin.goalPolicy.departmentsLabel": "الأقسام المسموح بها",
   "admin.goalPolicy.groupsLabel": "المجموعات المسموح لها",
   "admin.goalPolicy.heading": "من يمكنه إنشاء المشاريع",
-  "admin.goalPolicy.lead": "اختر الأعضاء الذين يمكنهم إنشاء المشاريع. يمكن لمالكي المؤسسة ومشرفيها إنشاؤها دائمًا. لا يمكن للضيوف ذلك.",
+  "admin.goalPolicy.lead":
+    "اختر الأعضاء الذين يمكنهم إنشاء المشاريع. يمكن لمالكي المؤسسة ومشرفيها إنشاؤها دائمًا. لا يمكن للضيوف ذلك.",
   "admin.goalPolicy.modeEveryone": "كل الأعضاء النشطين في المؤسسة",
   "admin.goalPolicy.modeScoped": "مجموعات أو أقسام أو أشخاص محدّدون",
   "admin.goalPolicy.noneAvailable": "لا توجد خيارات متاحة",
@@ -1256,8 +1352,10 @@ export default {
   "admin.https.confirm": "تأكيد",
   "admin.https.createQr": "إنشاء رمز QR للتسجيل",
   "admin.https.desktopTrust": "منح الثقة على الكمبيوتر بنقرة واحدة",
-  "admin.https.desktopTrustHint": "نزّل الشهادة الجذرية العامة أو النص البرمجي لمنح الثقة في macOS أو Windows أو Linux. يتحقّق النص البرمجي من بصمة SHA-256 قبل الوثوق بالشهادة الجذرية.",
-  "admin.https.deviceHint": "للأجهزة على الشبكة المحلية نفسها التي يتصل بها التثبيت المسجّل، نزّل أداة منح الثقة بنقرة واحدة أو امسح رمز QR بالهاتف. قارِن بصمة SHA-256 قبل منح الثقة على الجهاز. يحلّ الرمز الجديد محلّ السابق.",
+  "admin.https.desktopTrustHint":
+    "نزّل الشهادة الجذرية العامة أو النص البرمجي لمنح الثقة في macOS أو Windows أو Linux. يتحقّق النص البرمجي من بصمة SHA-256 قبل الوثوق بالشهادة الجذرية.",
+  "admin.https.deviceHint":
+    "للأجهزة على الشبكة المحلية نفسها التي يتصل بها التثبيت المسجّل، نزّل أداة منح الثقة بنقرة واحدة أو امسح رمز QR بالهاتف. قارِن بصمة SHA-256 قبل منح الثقة على الجهاز. يحلّ الرمز الجديد محلّ السابق.",
   "admin.https.devices": "تسجيل الأجهزة على الشبكة الخاصة",
   "admin.https.disable": "إيقاف HTTPS العام",
   "admin.https.disableConfirm": "هل تريد إيقاف الاستماع العام والتجديد التلقائي وإزالة بيانات اعتماد DNS المحفوظة؟",
@@ -1271,23 +1369,29 @@ export default {
   "admin.https.downloaded": "تم تنزيل {filename}. قارِن بصمة SHA-256 قبل الموافقة على منح الثقة.",
   "admin.https.email": "البريد الإلكتروني لحساب ACME",
   "admin.https.expires": "صالحة حتى {when}",
-  "admin.https.external": "يستخدم الاختبار بيئة Let's Encrypt التجريبية وينشئ سجلّ DNS TXT مؤقتًا. عند أول استخدام يُنزَّل عميل lego ويُتحقَّق من مجموعه الاختباري. يعني الإصدار قبول شروط جهة إصدار الشهادات. اسمح بمنفذ TCP المحدّد في جدار حماية المضيف.",
+  "admin.https.external":
+    "يستخدم الاختبار بيئة Let's Encrypt التجريبية وينشئ سجلّ DNS TXT مؤقتًا. عند أول استخدام يُنزَّل عميل lego ويُتحقَّق من مجموعه الاختباري. يعني الإصدار قبول شروط جهة إصدار الشهادات. اسمح بمنفذ TCP المحدّد في جدار حماية المضيف.",
   "admin.https.format": "ملف تعريف الجهاز",
   "admin.https.issue": "إصدار الشهادة أو تجديدها",
   "admin.https.lanEnrolled": "تم تسجيل جهة إصدار شهادات HTTPS المحلية للعنوان {ip} على الشبكة المحلية.",
-  "admin.https.lanNotEnrolled": "لم يتم تسجيل جهة إصدار شهادات لعناوين IPv4 الخاصة بعد. نفّذ الأمر {command} على الخادم لتفعيل HTTPS على الشبكة المحلية.",
+  "admin.https.lanNotEnrolled":
+    "لم يتم تسجيل جهة إصدار شهادات لعناوين IPv4 الخاصة بعد. نفّذ الأمر {command} على الخادم لتفعيل HTTPS على الشبكة المحلية.",
   "admin.https.live": "الشهادة التي يقدّمها هذا المضيف",
   "admin.https.mediaPorts": "التحقّق من منافذ UDP وTCP لعقدة الوسائط في قسم المكالمات",
   "admin.https.phoneQr": "رمز QR لتسجيل الهاتف",
   "admin.https.port": "منفذ HTTPS العام (TCP)",
   "admin.https.production": "شهادة الإنتاج",
   "admin.https.provider": "موفّر DNS",
-  "admin.https.publishConfirm": "هل تريد إتاحة {domain} على منفذ TCP العام {port} بشهادة إنتاج وتفعيل التجديد التلقائي؟",
+  "admin.https.publishConfirm":
+    "هل تريد إتاحة {domain} على منفذ TCP العام {port} بشهادة إنتاج وتفعيل التجديد التلقائي؟",
   "admin.https.qrAlt": "رمز QR يُستخدم مرة واحدة لتسجيل الجهاز على الشبكة الخاصة",
   "admin.https.qrUntil": "تنزيل واحد قبل {when}",
-  "admin.https.restart": "أعِد تشغيل خدمة مساحة العمل لاستخدام هذا العنوان لتسجيل الدخول ووصول البرامج والتحديثات المباشرة. سجّل عنوان معاودة الاتصال الجديد أولًا لدى موفّري الهوية الخارجيين.",
-  "admin.https.result.challengeFailed": "لم تُرجع جهة الإصدار شهادة. تحقّق من بيانات اعتماد DNS وتفويض المنطقة والاتصال الصادر.",
-  "admin.https.result.clientUnavailable": "تعذّر تثبيت عميل lego الذي تم التحقّق منه. تحقّق من إمكانية الوصول إلى إصدارات GitHub وأداة tar على المضيف.",
+  "admin.https.restart":
+    "أعِد تشغيل خدمة مساحة العمل لاستخدام هذا العنوان لتسجيل الدخول ووصول البرامج والتحديثات المباشرة. سجّل عنوان معاودة الاتصال الجديد أولًا لدى موفّري الهوية الخارجيين.",
+  "admin.https.result.challengeFailed":
+    "لم تُرجع جهة الإصدار شهادة. تحقّق من بيانات اعتماد DNS وتفويض المنطقة والاتصال الصادر.",
+  "admin.https.result.clientUnavailable":
+    "تعذّر تثبيت عميل lego الذي تم التحقّق منه. تحقّق من إمكانية الوصول إلى إصدارات GitHub وأداة tar على المضيف.",
   "admin.https.result.invalidCertificate": "تعذّر التحقّق من الشهادة أو السلسلة أو المفتاح أو فترة الصلاحية.",
   "admin.https.result.listenerFailed": "تعذّر تفعيل الاستماع العام. تحقّق من المنفذ وأذونات حساب الخدمة.",
   "admin.https.result.ok": "مكتمل",
@@ -1298,10 +1402,12 @@ export default {
   "admin.https.secret": "القيمة السرّية لمفتاح الوصول",
   "admin.https.source": "إعدادات الشهادة",
   "admin.https.staging": "اختبار DNS في البيئة التجريبية",
-  "admin.https.startup": "تعذّرت على المضيف قراءة الإعدادات المحفوظة أو بدء الاستماع. تحقّق من مفتاح التثبيت وصلاحية الشهادة وتوفّر المنفذ.",
+  "admin.https.startup":
+    "تعذّرت على المضيف قراءة الإعدادات المحفوظة أو بدء الاستماع. تحقّق من مفتاح التثبيت وصلاحية الشهادة وتوفّر المنفذ.",
   "admin.https.test": "اختبار تحدّي DNS",
   "admin.https.token": "رمز API المميّز للمنطقة",
-  "admin.https.unsupported": "يتطلّب HTTPS المُدار جهازًا واحدًا يشغّل واجهة API المستندة إلى الحسابات وخدمة التعاون على 127.0.0.1 باستخدام منفذ خلفي ثابت. تستخدم بوابات المجموعة إعدادات TLS الخاصة بها.",
+  "admin.https.unsupported":
+    "يتطلّب HTTPS المُدار جهازًا واحدًا يشغّل واجهة API المستندة إلى الحسابات وخدمة التعاون على 127.0.0.1 باستخدام منفذ خلفي ثابت. تستخدم بوابات المجموعة إعدادات TLS الخاصة بها.",
   "admin.https.validation": "التحقّق والنشر",
   "admin.https.working": "في انتظار موفّر DNS وجهة إصدار الشهادات…",
   "admin.indexing.find": "البحث عن مجلدات ومساحات تخزين مشتركة",
@@ -1319,13 +1425,16 @@ export default {
   "admin.inherit": "استخدام القيمة الموروثة",
   "admin.interface.active": "نشط",
   "admin.interface.confirmApply": "تغيير التخطيط",
-  "admin.interface.confirmBody": "هل تريد تحويل مؤسستك إلى {pack}؟ سيظهر التخطيط لكل الأعضاء عند إعادة تحميل الصفحة التالية.",
-  "admin.interface.confirmReloadNote": "سيظهر في علامات التبويب المفتوحة شريط يطلب إعادة التحميل عند الاستعداد دون مقاطعة العمل.",
+  "admin.interface.confirmBody":
+    "هل تريد تحويل مؤسستك إلى {pack}؟ سيظهر التخطيط لكل الأعضاء عند إعادة تحميل الصفحة التالية.",
+  "admin.interface.confirmReloadNote":
+    "سيظهر في علامات التبويب المفتوحة شريط يطلب إعادة التحميل عند الاستعداد دون مقاطعة العمل.",
   "admin.interface.confirmTitle": "هل تريد تغيير تخطيط المؤسسة؟",
   "admin.interface.lead": "اختر التخطيط والألوان التلقائية لمؤسستك.",
   "admin.interface.defaultPalettePolicy": "سياسة لوحة الألوان التلقائية للمؤسسة",
   "admin.interface.lockPalette": "قفل لوحة الألوان لجميع الأعضاء",
-  "admin.interface.lockPaletteHint": "يظل بإمكان الأعضاء التبديل بين الوضعين الفاتح والداكن، لكن لا يمكنهم تغيير لوحة ألوان المؤسسة.",
+  "admin.interface.lockPaletteHint":
+    "يظل بإمكان الأعضاء التبديل بين الوضعين الفاتح والداكن، لكن لا يمكنهم تغيير لوحة ألوان المؤسسة.",
   "admin.interface.packHeading": "حزمة الواجهة",
   "admin.interface.packHint": "لاختيار التطبيق الذي يُفتح أولًا، انتقل إلى الحساب › صفحة البدء.",
   "admin.interface.paletteHeading": "لوحة الألوان التلقائية",
@@ -1351,12 +1460,15 @@ export default {
   "admin.mail.from.domain": "يُستخدم no-reply في نطاقك الأساسي، وهو أول نطاق أثبتّ ملكيته، ما لم تحدّد عنوان المرسل أدناه.",
   "admin.mail.from.none": "لا يوجد عنوان. أثبت ملكية نطاق أو عيّن عنوان المرسل أدناه.",
   "admin.mail.from.setting": "عنوان المرسل المحدّد أدناه.",
-  "admin.mail.from.unverified": "لا ينتمي العنوان إلى نطاق أثبتت مؤسستك ملكيته. قد تعدّ خوادم الاستقبال رسائله غير مرغوب فيها.",
+  "admin.mail.from.unverified":
+    "لا ينتمي العنوان إلى نطاق أثبتت مؤسستك ملكيته. قد تعدّ خوادم الاستقبال رسائله غير مرغوب فيها.",
   "admin.mail.guide": "إعداد نطاق الإرسال",
-  "admin.mail.guide.lead": "تثق خوادم الاستقبال بنطاق يحدّد من يحق له الإرسال باسمه. نفّذ الخطوات التالية مرة واحدة لنطاق عنوان المرسل.",
+  "admin.mail.guide.lead":
+    "تثق خوادم الاستقبال بنطاق يحدّد من يحق له الإرسال باسمه. نفّذ الخطوات التالية مرة واحدة لنطاق عنوان المرسل.",
   "admin.mail.lastFailure": "آخر إخفاق",
   "admin.mail.lastSent": "آخر إرسال",
-  "admin.mail.lead": "اختر طريقة إرسال دعوات مساحة العمل ورسائل الإشعارات مثل دعوات التقويم والإعلانات تلقائيًا. لن يُرسَل شيء قبل اختيارك. تدخل كل رسالة قائمة الانتظار وتُعاد المحاولة إذا كان الخادم مشغولًا.",
+  "admin.mail.lead":
+    "اختر طريقة إرسال دعوات مساحة العمل ورسائل الإشعارات مثل دعوات التقويم والإعلانات تلقائيًا. لن يُرسَل شيء قبل اختيارك. تدخل كل رسالة قائمة الانتظار وتُعاد المحاولة إذا كان الخادم مشغولًا.",
   "admin.mail.never": "لا شيء بعد",
   "admin.mail.none": "بلا",
   "admin.mail.record": "سجلّ",
@@ -1367,7 +1479,8 @@ export default {
   "admin.mail.record.type": "النوع",
   "admin.mail.record.unknown.dkim": "يقدّم مزوّد خدمة الترحيل المحدّد والمفتاح.",
   "admin.mail.record.unknown.dmarc": "اسأل المسؤول عن خادم الإرسال.",
-  "admin.mail.record.unknown.spf": "يحدّد مزوّد خدمة الترحيل ما يجب تضمينه، مثل ‎v=spf1 include:_spf.google.com ~all‎ في Google Workspace.",
+  "admin.mail.record.unknown.spf":
+    "يحدّد مزوّد خدمة الترحيل ما يجب تضمينه، مثل ‎v=spf1 include:_spf.google.com ~all‎ في Google Workspace.",
   "admin.mail.record.value": "القيمة",
   "admin.mail.records": "سجلات DNS",
   "admin.mail.records.none": "ستظهر السجلات عندما يتوفر لمؤسستك نطاق لإرسال البريد.",
@@ -1383,21 +1496,28 @@ export default {
   "admin.mail.state.not_configured": "لم يتم الإعداد",
   "admin.mail.state.ready": "جاهز",
   "admin.mail.step.dkim": "٤. تفعيل DKIM",
-  "admin.mail.step.dkim.text": "يوقّع DKIM كل رسالة لتكتشف خوادم الاستقبال التعديلات أثناء النقل. ينشئ خادم الإرسال المفتاح. أضف سجل TXT الذي يوفّره إلى المضيف أدناه ثم فعّل التوقيع حسب إرشاداته.",
+  "admin.mail.step.dkim.text":
+    "يوقّع DKIM كل رسالة لتكتشف خوادم الاستقبال التعديلات أثناء النقل. ينشئ خادم الإرسال المفتاح. أضف سجل TXT الذي يوفّره إلى المضيف أدناه ثم فعّل التوقيع حسب إرشاداته.",
   "admin.mail.step.dmarc": "٥. إضافة سجل DMARC",
-  "admin.mail.step.dmarc.text": "يحدّد DMARC لخوادم الاستقبال كيفية التعامل مع البريد الذي يفشل في فحصَي SPF وDKIM وأين ترسل التقارير. ابدأ بسياسة none وراجع التقارير لبضعة أسابيع ثم انتقل إلى quarantine وبعدها reject.",
+  "admin.mail.step.dmarc.text":
+    "يحدّد DMARC لخوادم الاستقبال كيفية التعامل مع البريد الذي يفشل في فحصَي SPF وDKIM وأين ترسل التقارير. ابدأ بسياسة none وراجع التقارير لبضعة أسابيع ثم انتقل إلى quarantine وبعدها reject.",
   "admin.mail.step.route": "٢. اختيار طريقة الإرسال",
-  "admin.mail.step.route.relay": "استخدم المضيف والمنفذ والحساب المقدّمة من المزوّد، مثل smtp-relay.gmail.com لمرحّل SMTP في Google Workspace أو smtp.office365.com في Microsoft 365. يدعم كلاهما STARTTLS على المنفذ 587.",
-  "admin.mail.step.route.text": "اختر server أدناه لاستخدام خادم المؤسسة الذي يديره تطبيق البريد، أو smtp لاستخدام مرحّل SMTP.",
+  "admin.mail.step.route.relay":
+    "استخدم المضيف والمنفذ والحساب المقدّمة من المزوّد، مثل smtp-relay.gmail.com لمرحّل SMTP في Google Workspace أو smtp.office365.com في Microsoft 365. يدعم كلاهما STARTTLS على المنفذ 587.",
+  "admin.mail.step.route.text":
+    "اختر server أدناه لاستخدام خادم المؤسسة الذي يديره تطبيق البريد، أو smtp لاستخدام مرحّل SMTP.",
   "admin.mail.step.spf": "٣. إضافة سجل SPF",
-  "admin.mail.step.spf.text": "يحدّد SPF الخوادم المسموح لها بالإرسال باسم نطاقك. أضف سجل TXT أدناه لدى مضيف النطاق. لكل نطاق سجل SPF واحد فقط. إذا كان موجودًا فأضف الخادم الجديد إليه.",
+  "admin.mail.step.spf.text":
+    "يحدّد SPF الخوادم المسموح لها بالإرسال باسم نطاقك. أضف سجل TXT أدناه لدى مضيف النطاق. لكل نطاق سجل SPF واحد فقط. إذا كان موجودًا فأضف الخادم الجديد إليه.",
   "admin.mail.step.test": "٦. إرسال رسالة اختبار",
-  "admin.mail.step.test.text": "قد تستغرق تغييرات DNS حتى 48 ساعة. أرسل بعدها رسالة اختبار أعلاه وتحقق من وصولها خارج مجلد الرسائل غير المرغوب فيها.",
+  "admin.mail.step.test.text":
+    "قد تستغرق تغييرات DNS حتى 48 ساعة. أرسل بعدها رسالة اختبار أعلاه وتحقق من وصولها خارج مجلد الرسائل غير المرغوب فيها.",
   "admin.mail.step.verify": "١. إثبات ملكية النطاق",
   "admin.mail.step.verify.done": "النطاقات المثبتة: {domains}. النطاق الأساسي: {primary}.",
   "admin.mail.step.verify.none": "لم تثبت المؤسسة ملكية أي نطاق بعد.",
   "admin.mail.step.verify.open": "فتح النطاقات",
-  "admin.mail.step.verify.text": "أضف لدى مضيف النطاق سجل TXT الظاهر في صفحة النطاقات لإثبات ملكية المؤسسة. أول نطاق تثبت ملكيته هو النطاق الأساسي، وتُرسل الرسائل من no-reply فيه ما لم تضبط عنوانًا آخر.",
+  "admin.mail.step.verify.text":
+    "أضف لدى مضيف النطاق سجل TXT الظاهر في صفحة النطاقات لإثبات ملكية المؤسسة. أول نطاق تثبت ملكيته هو النطاق الأساسي، وتُرسل الرسائل من no-reply فيه ما لم تضبط عنوانًا آخر.",
   "admin.mail.test": "إرسال رسالة اختبار",
   "admin.mail.test.needsRoute": "اختر أولًا طريقة الإرسال في الإعدادات أدناه.",
   "admin.mail.test.queued": "جارٍ إرسال رسالة الاختبار. تُظهر الحالة أعلاه ما إذا كانت قد سُلّمت إلى الخادم.",
@@ -1492,11 +1612,13 @@ export default {
   "admin.nav.sharedContacts": "جهات الاتصال المشتركة",
   "admin.nav.signIn": "تسجيل الدخول والحسابات",
   "admin.navigation": "وحدة تحكم المشرف",
-  "admin.nextcloudHelp": "الموصّل المتاح هو Nextcloud. اضبط عنوان URL للخادم هنا. يربط الأعضاء حساباتهم باستخدام كلمة مرور تطبيق لتصفّح الملفات الخارجية وفتحها للقراءة فقط.",
+  "admin.nextcloudHelp":
+    "الموصّل المتاح هو Nextcloud. اضبط عنوان URL للخادم هنا. يربط الأعضاء حساباتهم باستخدام كلمة مرور تطبيق لتصفّح الملفات الخارجية وفتحها للقراءة فقط.",
   "admin.noGroupAccess": "ليست لديك صلاحية فتح صفحة الإدارة هذه.",
   "admin.noGroupHistory": "لا توجد تغييرات مسجّلة لهذه السياسة.",
   "admin.noModelPage.action": "فتح «نماذج الذكاء الاصطناعي وسياساته»",
-  "admin.noModelPage.body": "تتطلب هذه الصفحة اتصالًا بنموذج ذكاء اصطناعي. أضف اتصالًا في «نماذج الذكاء الاصطناعي وسياساته» لتفعيلها.",
+  "admin.noModelPage.body":
+    "تتطلب هذه الصفحة اتصالًا بنموذج ذكاء اصطناعي. أضف اتصالًا في «نماذج الذكاء الاصطناعي وسياساته» لتفعيلها.",
   "admin.noPage": "هذه الصفحة غير موجودة في وحدة التحكم.",
   "admin.noServer": "خادم مساحة العمل المطلوب لوحدة تحكم المشرف لا يستجيب.",
   "admin.noSettings": "ما من إعدادات مطابقة.",
@@ -1517,7 +1639,8 @@ export default {
   "admin.notices.kind.organization": "كل من في المؤسسة",
   "admin.notices.kind.person": "شخص واحد",
   "admin.notices.language": "اكتب بلغة يفهمها أعضاء مؤسستك. سيُرسل النص كما كتبته.",
-  "admin.notices.lead": "أرسل إعلانًا للمؤسسة كلها أو لمجموعة أو لشخص واحد. اكتبه مرة واحدة ليتلقاه كل شخص في الإشعارات أو على الهاتف أو بالبريد الإلكتروني، مع توضيحات بلغته.",
+  "admin.notices.lead":
+    "أرسل إعلانًا للمؤسسة كلها أو لمجموعة أو لشخص واحد. اكتبه مرة واحدة ليتلقاه كل شخص في الإشعارات أو على الهاتف أو بالبريد الإلكتروني، مع توضيحات بلغته.",
   "admin.notices.list": "الإعلانات المرسلة",
   "admin.notices.mailNote": "لا تصل الرسائل إلا حيث تفعّل مؤسستك إرسال البريد الإلكتروني.",
   "admin.notices.mailSettings": "بريد مساحة العمل",
@@ -1536,7 +1659,8 @@ export default {
   "admin.notices.when": "وقت الإرسال",
   "admin.notices.where": "مكان العرض",
   "admin.notices.write": "كتابة إعلان",
-  "admin.ocr.benchmark": "الدقة الإجمالية هي المتوسط المرجّح لنتائج PaddleOCR في {scenarios, number} سيناريو للتعرّف على النصوص. قاس PaddleOCR الوقت لكل صورة على معالج Xeon 8350C باستخدام OpenVINO. تختلف النتائج حسب الملف والأجهزة.",
+  "admin.ocr.benchmark":
+    "الدقة الإجمالية هي المتوسط المرجّح لنتائج PaddleOCR في {scenarios, number} سيناريو للتعرّف على النصوص. قاس PaddleOCR الوقت لكل صورة على معالج Xeon 8350C باستخدام OpenVINO. تختلف النتائج حسب الملف والأجهزة.",
   "admin.ocr.failed": "تعذّر الوصول إلى خدمة OCR المحدّدة باستخدام هذه الإعدادات.",
   "admin.ocr.localMissing": "لم يتم إعداد خدمة محلية للنموذج المحدّد على هذا الجهاز.",
   "admin.ocr.localReady": "يمكن الوصول إلى خدمة OCR المحلية.",
@@ -1563,7 +1687,8 @@ export default {
   "admin.ontology.graph.allSources": "كل المصادر",
   "admin.ontology.graph.badgeDraft": "مسودة",
   "admin.ontology.graph.badgeSuggested": "مسودة مقترحة",
-  "admin.ontology.graph.canvasLabel": "الرسم البياني للأنطولوجيا. عدد أنواع الكيانات: {nodes, number}، وعدد العلاقات: {edges, number}",
+  "admin.ontology.graph.canvasLabel":
+    "الرسم البياني للأنطولوجيا. عدد أنواع الكيانات: {nodes, number}، وعدد العلاقات: {edges, number}",
   "admin.ontology.graph.createFromEdge": "تعيين كعلاقة ضمن org.",
   "admin.ontology.graph.createFromNode": "تعيين كنوع ضمن org.",
   "admin.ontology.graph.currentVersion": "الحالية (مسودة r{draft} / نشطة v{published})",
@@ -1628,9 +1753,11 @@ export default {
   "admin.operations.kind.storage": "مساحة التخزين",
   "admin.operations.language": "اللغة",
   "admin.operations.languages": "اللغات",
-  "admin.operations.lead": "بيئة تشغيل الخادم وحدوده. تُميّز المشكلات التي تقتصر على العرض. إذا تعذّر إجراء فحص مطلوب يتوقف العمل المعني.",
+  "admin.operations.lead":
+    "بيئة تشغيل الخادم وحدوده. تُميّز المشكلات التي تقتصر على العرض. إذا تعذّر إجراء فحص مطلوب يتوقف العمل المعني.",
   "admin.operations.missing": "الرسائل الناقصة في هذه الصفحة",
-  "admin.operations.missingCount": "{count, plural, one {رسالة واحدة} two {رسالتان} few {# رسائل} many {# رسالةً} other {# رسالة}}",
+  "admin.operations.missingCount":
+    "{count, plural, one {رسالة واحدة} two {رسالتان} few {# رسائل} many {# رسالةً} other {# رسالة}}",
   "admin.operations.no": "لا",
   "admin.operations.noFonts": "لم تُسجّل مجموعة خطوط",
   "admin.operations.noProviders": "لم تُعلن أي وحدة عن مزوّدين خارج مخازن مساحة العمل الخاصة.",
@@ -1678,7 +1805,8 @@ export default {
   "admin.outcome.unsupported": "غير مدعوم",
   "admin.overview.empty": "ما من خدمات مطابقة.",
   "admin.overview.essential": "تبقى هذه الخدمة مفعّلة لأن جميع الخدمات الأخرى تعتمد عليها.",
-  "admin.overview.lead": "فعّل الخدمات أو أوقفها لجميع أفراد المؤسسة. يؤدي الإيقاف إلى حظر الاستدعاءات الجديدة وتوقف المهام عند الخطوة التالية. يبقى العمل المكتمل محفوظًا. يحدّد WORKSPACE_MODULES الخدمات التي يحمّلها الخادم.",
+  "admin.overview.lead":
+    "فعّل الخدمات أو أوقفها لجميع أفراد المؤسسة. يؤدي الإيقاف إلى حظر الاستدعاءات الجديدة وتوقف المهام عند الخطوة التالية. يبقى العمل المكتمل محفوظًا. يحدّد WORKSPACE_MODULES الخدمات التي يحمّلها الخادم.",
   "admin.overview.offForEveryone": "متوقفة للجميع",
   "admin.overview.onForEveryone": "مفعّلة للجميع",
   "admin.overview.organization": "لمؤسستك",
@@ -1689,9 +1817,11 @@ export default {
   "admin.pending": "يسري عند إعادة تشغيل الخادم",
   "admin.pendingPolicy": "مراجعة سياسة التغييرات المعلّقة للوكيل",
   "admin.planned.comesWith": "سيتوفر ضمن حزمة العمل {package}.",
-  "admin.planned.lead": "لم يُنشأ هذا القسم بعد. كما في وحدة تحكم Google، حُجز مكانه كي تتمكن الوحدة من إضافة صفحتها دون تغيير وحدة التحكم.",
+  "admin.planned.lead":
+    "لم يُنشأ هذا القسم بعد. كما في وحدة تحكم Google، حُجز مكانه كي تتمكن الوحدة من إضافة صفحتها دون تغيير وحدة التحكم.",
   "admin.planned.notPlanned": "لم يُدرج في أي حزمة عمل بعد.",
-  "admin.policyImpact": "عدد الأعضاء الذين تم التحقّق منهم: {count, number}. عدد من تتغيّر لديهم القيمة السارية أو حالة القفل: {changed, number}. المعروض: {shown, number}.",
+  "admin.policyImpact":
+    "عدد الأعضاء الذين تم التحقّق منهم: {count, number}. عدد من تتغيّر لديهم القيمة السارية أو حالة القفل: {changed, number}. المعروض: {shown, number}.",
   "admin.posture.all": "الكل",
   "admin.posture.category.authentication": "المصادقة",
   "admin.posture.category.directory": "الدليل",
@@ -1709,7 +1839,8 @@ export default {
   "admin.posture.grade.good": "جيد",
   "admin.posture.grade.needs_attention": "بحاجة إلى اهتمام",
   "admin.posture.grade.strong": "قوي",
-  "admin.posture.lead": "تقييم فوري لضوابط المصادقة والنقل والمشاركة والبريد والدليل والحوكمة في المؤسسة، مع روابط للمعالجة مرتبة حسب الأولوية.",
+  "admin.posture.lead":
+    "تقييم فوري لضوابط المصادقة والنقل والمشاركة والبريد والدليل والحوكمة في المؤسسة، مع روابط للمعالجة مرتبة حسب الأولوية.",
   "admin.posture.metricActionNeeded": "يلزم اتخاذ إجراء",
   "admin.posture.metricHighRisk": "خطر مرتفع",
   "admin.posture.metricMediumRisk": "خطر متوسط",
@@ -1747,7 +1878,8 @@ export default {
   "admin.regions.check.verify": "المقارنة بالمصدر",
   "admin.regions.checks": "نتائج الفحوصات",
   "admin.regions.choose": "اختيار منطقة",
-  "admin.regions.compliance.lead": "يتحقق من مناطق تخزين بيانات كل خدمات المرحلة الأولى ({services}) وفق سياسة إقامة البيانات.",
+  "admin.regions.compliance.lead":
+    "يتحقق من مناطق تخزين بيانات كل خدمات المرحلة الأولى ({services}) وفق سياسة إقامة البيانات.",
   "admin.regions.compliance.none": "لم يُحدّد مقدّم خدمة",
   "admin.regions.compliance.providers": "مقدّمو خدمات التخزين والمعالجة",
   "admin.regions.compliance.region": "المنطقة",
@@ -1758,7 +1890,8 @@ export default {
   "admin.regions.compliance.status.attention_needed": "يحتاج إلى انتباه",
   "admin.regions.compliance.status.compliant": "متوافق",
   "admin.regions.compliance.status.non_compliant": "غير متوافق",
-  "admin.regions.compliance.summary": "الخدمات المتوافقة: {compliant, number} من {total, plural, other {#}} · تجاوزات الأقسام: {overrides, plural, other {#}}",
+  "admin.regions.compliance.summary":
+    "الخدمات المتوافقة: {compliant, number} من {total, plural, other {#}} · تجاوزات الأقسام: {overrides, plural, other {#}}",
   "admin.regions.compliance.title": "تغطية البيانات المخزّنة وامتثالها حسب الخدمة",
   "admin.regions.compliance.undeclared": "غير محدّد",
   "admin.regions.computes": "المعالجة",
@@ -1781,9 +1914,11 @@ export default {
   "admin.regions.id": "معرّف المنطقة",
   "admin.regions.inventory": "تم نسخه حتى الآن: {items}",
   "admin.regions.keeps": "التخزين",
-  "admin.regions.lead": "تعرّف على مكان حفظ بيانات المؤسسة والأماكن الأخرى المسموح بتخزينها أو معالجتها فيها أو إرسالها إليها وكيفية نقلها إلى منطقة أخرى. لا يؤدي تغيير اللغة أو منطقة التنسيق أو المنطقة الزمنية إلى نقل البيانات.",
+  "admin.regions.lead":
+    "تعرّف على مكان حفظ بيانات المؤسسة والأماكن الأخرى المسموح بتخزينها أو معالجتها فيها أو إرسالها إليها وكيفية نقلها إلى منطقة أخرى. لا يؤدي تغيير اللغة أو منطقة التنسيق أو المنطقة الزمنية إلى نقل البيانات.",
   "admin.regions.move": "النقل إلى منطقة أخرى",
-  "admin.regions.moveLead": "خطّط للنقل وراجعه هنا. يبدأه مشرف النشر في الخلفية. يستمر العمل أثناء النسخ وتتوقف الكتابة لحظات عند التبديل فقط. تبقى المؤسسة في منطقتها حتى ذلك الحين.",
+  "admin.regions.moveLead":
+    "خطّط للنقل وراجعه هنا. يبدأه مشرف النشر في الخلفية. يستمر العمل أثناء النسخ وتتوقف الكتابة لحظات عند التبديل فقط. تبقى المؤسسة في منطقتها حتى ذلك الحين.",
   "admin.regions.moveTo": "النقل إلى {region}",
   "admin.regions.name": "الاسم",
   "admin.regions.noLimit": "لم يُحدّد أي قيد",
@@ -1799,13 +1934,15 @@ export default {
   "admin.regions.ownOnly": "في منطقتها فقط",
   "admin.regions.plan": "التخطيط للنقل",
   "admin.regions.policy": "سياسة إقامة البيانات",
-  "admin.regions.policyLead": "حدّد أين يمكن نقل البيانات خارج منطقة المؤسسة. يحدّد النشر القيود ولا يمكن للمؤسسة سوى تشديدها.",
+  "admin.regions.policyLead":
+    "حدّد أين يمكن نقل البيانات خارج منطقة المؤسسة. يحدّد النشر القيود ولا يمكن للمؤسسة سوى تشديدها.",
   "admin.regions.processed": "مواقع المعالجة المسموحة",
   "admin.regions.refusals": "سجل العمليات التي رفضتها السياسة ووجهاتها:",
   "admin.regions.region": "المنطقة",
   "admin.regions.register": "تسجيل منطقة",
   "admin.regions.registerAction": "تسجيل",
-  "admin.regions.registerHint": "المنطقة موقع يديره مشغّل النشر ويختار له معرّفًا مثل eu-central. لا ينقل التسجيل أي بيانات.",
+  "admin.regions.registerHint":
+    "المنطقة موقع يديره مشغّل النشر ويختار له معرّفًا مثل eu-central. لا ينقل التسجيل أي بيانات.",
   "admin.regions.registerOperators": "يسجّل مشرفو النشر المناطق.",
   "admin.regions.remove": "إزالة",
   "admin.regions.removeNamed": "إزالة {region}",
@@ -1880,12 +2017,14 @@ export default {
   "admin.reports.col.refused": "مرفوض",
   "admin.reports.col.role": "الدور",
   "admin.reports.dailyHeading": "الاتجاه اليومي",
-  "admin.reports.days": "{count, plural, zero {آخر # يوم} one {آخر يوم} two {آخر يومين} few {آخر # أيام} many {آخر # يومًا} other {آخر # يوم}}",
+  "admin.reports.days":
+    "{count, plural, zero {آخر # يوم} one {آخر يوم} two {آخر يومين} few {آخر # أيام} many {آخر # يومًا} other {آخر # يوم}}",
   "admin.reports.exportCsv": "تصدير CSV",
   "admin.reports.investigate": "التحقيق",
   "admin.reports.kindFilter": "بادئة الإجراء",
   "admin.reports.kindHint": "مثل drive. أو admin.",
-  "admin.reports.lead": "تتبّع مؤشرات نشاط المؤسسة ومدى استخدام تطبيقات مساحة العمل ونشاط الأعضاء والمشرفين على مستوى المؤسسة.",
+  "admin.reports.lead":
+    "تتبّع مؤشرات نشاط المؤسسة ومدى استخدام تطبيقات مساحة العمل ونشاط الأعضاء والمشرفين على مستوى المؤسسة.",
   "admin.reports.metric.activeUsers": "المستخدمون النشطون",
   "admin.reports.metric.adminActions": "إجراءات المشرفين",
   "admin.reports.metric.aiRuns": "عمليات تشغيل الذكاء الاصطناعي",
@@ -1934,8 +2073,10 @@ export default {
   "admin.restore.backup": "تاريخ النسخة الاحتياطية المستخدمة",
   "admin.restore.cancel": "إلغاء",
   "admin.restore.facts": "تفاصيل الاستعادة",
-  "admin.restore.held": "معلّق. راجع ما أُعيد تطبيقه قبل رفع التعليق. سيتمكن المستخدمون من تسجيل الدخول مجددًا وتُستأنف عمليات التسليم والبريد ومسارات العمل المنتظرة.",
-  "admin.restore.heldApart": "تمت الاستعادة بشكل منفصل للتدريب مع التعليق. تظل الاشتراكات الخارجية متوقفة بعد رفع التعليق ولا تكتب هذه النسخة سجلًا.",
+  "admin.restore.held":
+    "معلّق. راجع ما أُعيد تطبيقه قبل رفع التعليق. سيتمكن المستخدمون من تسجيل الدخول مجددًا وتُستأنف عمليات التسليم والبريد ومسارات العمل المنتظرة.",
+  "admin.restore.heldApart":
+    "تمت الاستعادة بشكل منفصل للتدريب مع التعليق. تظل الاشتراكات الخارجية متوقفة بعد رفع التعليق ولا تكتب هذه النسخة سجلًا.",
   "admin.restore.howToBackUp": "إنشاء نسخة احتياطية أثناء تشغيل الخادم:",
   "admin.restore.invalidated": "العناصر المُبطلة",
   "admin.restore.invalidated.appCodes": "رموز تفويض التطبيقات",
@@ -1951,13 +2092,15 @@ export default {
   "admin.restore.journalEntries": "الإدخالات",
   "admin.restore.journalLast": "آخر إدخال",
   "admin.restore.journalLastEntry": "{seq}، {when}",
-  "admin.restore.journalNone": "لا يكتب هذا النشر سجلًا (WORKSPACE_JOURNAL). اضبطه على وحدة تخزين أخرى أو في syslog أو حاوية تخزين لإعادة إلغاء الصلاحيات المسحوبة بعد النسخ الاحتياطي عند الاستعادة.",
+  "admin.restore.journalNone":
+    "لا يكتب هذا النشر سجلًا (WORKSPACE_JOURNAL). اضبطه على وحدة تخزين أخرى أو في syslog أو حاوية تخزين لإعادة إلغاء الصلاحيات المسحوبة بعد النسخ الاحتياطي عند الاستعادة.",
   "admin.restore.journalRead": "عدد الإدخالات الأحدث من النسخة الاحتياطية المقروءة من {source}: {count, number}",
   "admin.restore.journalTitle": "سجل الإلغاءات",
   "admin.restore.journalWhere": "وجهة الكتابة",
   "admin.restore.journalWhole": "جميع الإدخالات موجودة ومرتّبة وموقّعة بمفتاح هذا النشر.",
   "admin.restore.last": "آخر استعادة",
-  "admin.restore.lead": "استخدم ows backup وows restore على جهاز الخادم للنسخ الاحتياطي والاستعادة. بعد الاستعادة لا يمكن إلا لمشرفي النشر تسجيل الدخول. تتوقف التغييرات وعمليات التسليم حتى يرفع أحدهم التعليق هنا.",
+  "admin.restore.lead":
+    "استخدم ows backup وows restore على جهاز الخادم للنسخ الاحتياطي والاستعادة. بعد الاستعادة لا يمكن إلا لمشرفي النشر تسجيل الدخول. تتوقف التغييرات وعمليات التسليم حتى يرفع أحدهم التعليق هنا.",
   "admin.restore.never": "لم تتم استعادة هذا النشر من نسخة احتياطية من قبل.",
   "admin.restore.no": "لا",
   "admin.restore.noJournal": "لم يُقدّم سجل، لذا تعذّر إعادة سحب صلاحيات الوصول المسحوبة بعد النسخ الاحتياطي.",
@@ -1972,7 +2115,8 @@ export default {
   "admin.restore.problem.unreadable": "أحد أسطر السجل ليس إدخالًا صالحًا.",
   "admin.restore.problems": "مشاكل السجل",
   "admin.restore.release": "رفع التعليق",
-  "admin.restore.releaseConfirm": "يمكن للجميع تسجيل الدخول مجددًا وسيتم تسليم كل ما ينتظر الإرسال. لا يمكن تفعيل التعليق مجددًا.",
+  "admin.restore.releaseConfirm":
+    "يمكن للجميع تسجيل الدخول مجددًا وسيتم تسليم كل ما ينتظر الإرسال. لا يمكن تفعيل التعليق مجددًا.",
   "admin.restore.releaseNow": "رفع",
   "admin.restore.released": "رفع {who} التعليق في {when}.",
   "admin.restore.restoredAt": "وقت الاستعادة",
@@ -2011,7 +2155,8 @@ export default {
   "admin.retention.checkButton": "التحقق من السياسة",
   "admin.retention.checkContainer": "معرّف الحاوية أو النطاق",
   "admin.retention.checkHeading": "التحقق من الحذف وفق السياسة",
-  "admin.retention.checkLead": "تحقّق مما إذا كانت أوامر الحفظ القانوني وقواعد الاحتفاظ السارية تسمح بحذف المورد وفق السياسة.",
+  "admin.retention.checkLead":
+    "تحقّق مما إذا كانت أوامر الحفظ القانوني وقواعد الاحتفاظ السارية تسمح بحذف المورد وفق السياسة.",
   "admin.retention.checkResourceId": "معرّف المورد",
   "admin.retention.col.action": "الإجراء",
   "admin.retention.col.actions": "الإجراءات",
@@ -2027,8 +2172,10 @@ export default {
   "admin.retention.createHoldConfirm": "تطبيق أمر الحفظ",
   "admin.retention.createHoldTitle": "إنشاء أمر حفظ قانوني",
   "admin.retention.csvPlaceholder": "معرّفات اختيارية مفصولة بفاصلة إنجليزية (,)",
-  "admin.retention.daysValue": "{days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
-  "admin.retention.discoveryNotice": "قد تُطلب السجلات المحفوظة هنا في إجراءات قضائية. يستمر حفظ ما يشمله أمر حفظ قانوني بعد انتهاء مدة الاحتفاظ ما دام أي أمر يشمله ساريًا.",
+  "admin.retention.daysValue":
+    "{days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+  "admin.retention.discoveryNotice":
+    "قد تُطلب السجلات المحفوظة هنا في إجراءات قضائية. يستمر حفظ ما يشمله أمر حفظ قانوني بعد انتهاء مدة الاحتفاظ ما دام أي أمر يشمله ساريًا.",
   "admin.retention.delete": "حذف",
   "admin.retention.deleteRuleLead": "هل تريد حذف قاعدة الاحتفاظ «{name}»؟ لن تتأثر أوامر الحفظ القانوني السارية.",
   "admin.retention.deleteRuleTitle": "هل تريد حذف قاعدة الاحتفاظ؟",
@@ -2054,7 +2201,8 @@ export default {
   "admin.retention.refresh": "تحديث",
   "admin.retention.release": "رفع",
   "admin.retention.releaseHoldConfirm": "رفع الأمر",
-  "admin.retention.releaseHoldLead": "هل تريد رفع أمر الحفظ القانوني «{name}»؟ بعد رفعه يمكن تطبيق قواعد انتهاء مدة الاحتفاظ مجددًا على العناصر المشمولة.",
+  "admin.retention.releaseHoldLead":
+    "هل تريد رفع أمر الحفظ القانوني «{name}»؟ بعد رفعه يمكن تطبيق قواعد انتهاء مدة الاحتفاظ مجددًا على العناصر المشمولة.",
   "admin.retention.releaseHoldTitle": "هل تريد رفع أمر الحفظ القانوني؟",
   "admin.retention.releaseReason": "سبب الرفع",
   "admin.retention.releasedWithReason": "ملاحظة رفع الأمر: {reason}",
@@ -2091,8 +2239,10 @@ export default {
   "admin.searchBackend.result.incompatible": "لم تعرّف نقطة النهاية نفسها على أنها OpenSearch.",
   "admin.searchBackend.result.not_configured": "اضبط عنوان URL للمجموعة قبل الاختبار.",
   "admin.searchBackend.result.ready": "فهرست المجموعة سجلًا تجريبيًا وعثرت عليه ثم أزالته.",
-  "admin.searchBackend.result.unavailable": "تعذّر إكمال الاختبار. تحقّق من عنوان URL وبيانات الاعتماد وقواعد مكان تخزين البيانات وأذونات الفهرس.",
-  "admin.searchBackend.statistics": "عدد المقاطع: {docs, number} · الموارد المعلّقة: {lag, number} · المساحة المستخدمة على القرص بالبايت: {bytes, number}",
+  "admin.searchBackend.result.unavailable":
+    "تعذّر إكمال الاختبار. تحقّق من عنوان URL وبيانات الاعتماد وقواعد مكان تخزين البيانات وأذونات الفهرس.",
+  "admin.searchBackend.statistics":
+    "عدد المقاطع: {docs, number} · الموارد المعلّقة: {lag, number} · المساحة المستخدمة على القرص بالبايت: {bytes, number}",
   "admin.searchBackend.sync": "تُجرى عمليات البحث بالكلمات الرئيسية محليًا أثناء مزامنة OpenSearch.",
   "admin.searchBackend.test": "اختبار اتصال OpenSearch",
   "admin.searchBackend.title": "الاتصال بفهرس البحث",
@@ -2109,7 +2259,8 @@ export default {
   "admin.section.directory": "المؤسسة والأعضاء",
   "admin.section.reporting": "التقارير",
   "admin.section.security": "الأمان",
-  "admin.serverLead": "يقرأ الخادم هذه الإعدادات من بيئته أو ملف النشر عند بدء التشغيل. تعرضها وحدة التحكم، ويمكن تغييرها من المصدر.",
+  "admin.serverLead":
+    "يقرأ الخادم هذه الإعدادات من بيئته أو ملف النشر عند بدء التشغيل. تعرضها وحدة التحكم، ويمكن تغييرها من المصدر.",
   "admin.settingCount": "{count, plural, one {إعداد واحد} two {إعدادان} few {# إعدادات} other {# إعدادًا}}",
   "admin.settingVersion": "الإصدار {version}",
   "admin.setup.continue": "متابعة",
@@ -2140,14 +2291,16 @@ export default {
   "admin.startPage.companyHome": "الصفحة الرئيسية للشركة",
   "admin.startPage.groupColumn": "مجموعة",
   "admin.startPage.groupOverrides": "استثناءات المجموعات",
-  "admin.startPage.groupOverridesHint": "حدّد صفحة بدء مختلفة لمجموعات معيّنة. إذا انضم شخص إلى عدة مجموعات تكون الأولوية للمجموعة الأولى في القائمة.",
+  "admin.startPage.groupOverridesHint":
+    "حدّد صفحة بدء مختلفة لمجموعات معيّنة. إذا انضم شخص إلى عدة مجموعات تكون الأولوية للمجموعة الأولى في القائمة.",
   "admin.startPage.groupTargetLabel": "صفحة بدء {group}",
   "admin.startPage.lead": "الصفحة التي تظهر بعد تسجيل الدخول",
   "admin.startPage.moveDown": "نقل لأسفل",
   "admin.startPage.moveUp": "نقل لأعلى",
   "admin.startPage.noGroupOverrides": "لم تُضبط أي استثناءات للمجموعات.",
   "admin.startPage.organizationDefault": "صفحة بدء المؤسسة",
-  "admin.startPage.organizationDefaultHint": "التطبيق التلقائي عند تسجيل الدخول أو زيارة العنوان الرئيسي لمساحة العمل. تفتح الروابط المباشرة وجهتها دائمًا.",
+  "admin.startPage.organizationDefaultHint":
+    "التطبيق التلقائي عند تسجيل الدخول أو زيارة العنوان الرئيسي لمساحة العمل. تفتح الروابط المباشرة وجهتها دائمًا.",
   "admin.startPage.personalHeading": "صفحة البدء الشخصية",
   "admin.startPage.personalHint": "يمكن لكل عضو اختيار صفحة البدء الخاصة به ضمن الإعدادات › عام.",
   "admin.startPage.priorityColumn": "الأولوية",
@@ -2186,7 +2339,8 @@ export default {
   "admin.storage.drivesHeading": "استخدام مساحات التخزين المشتركة",
   "admin.storage.editDriveLimitTitle": "ضبط حد التخزين لـ {name}",
   "admin.storage.editUserLimitTitle": "ضبط حد التخزين لـ {name}",
-  "admin.storage.enforceHardLimit": "رفض رفع ملفات جديدة والكتابة عند بلوغ الاستخدام 100٪. يظل حذف الملفات وإفراغ المهملات متاحًا دائمًا.",
+  "admin.storage.enforceHardLimit":
+    "رفض رفع ملفات جديدة والكتابة عند بلوغ الاستخدام 100٪. يظل حذف الملفات وإفراغ المهملات متاحًا دائمًا.",
   "admin.storage.extraPoolLabel": "سعة التوسعة المجمّعة",
   "admin.storage.extraPoolUnit": "وحدة التوسعة",
   "admin.storage.invalidExtraPool": "يجب ألا تقل سعة التوسعة عن صفر.",
@@ -2194,7 +2348,8 @@ export default {
   "admin.storage.invalidThresholds": "يجب ألا تتجاوز عتبة التحذير (1–99٪) العتبة الحرجة (1–100٪).",
   "admin.storage.invalidUserLimit": "أدخل حدًا صالحًا غير سالب أو اترك الحقل فارغًا لاستخدام المساحة المجمّعة.",
   "admin.storage.largestFilesHeading": "أكبر الملفات",
-  "admin.storage.lead": "راقب مساحة التخزين المجمّعة لمؤسستك في Drive والبريد والدردشة والاجتماعات. زِد السعة وحدّد الحصص لكل مستخدم ومساحة مشتركة وراجع اقتراحات التنظيف.",
+  "admin.storage.lead":
+    "راقب مساحة التخزين المجمّعة لمؤسستك في Drive والبريد والدردشة والاجتماعات. زِد السعة وحدّد الحصص لكل مستخدم ومساحة مشتركة وراجع اقتراحات التنظيف.",
   "admin.storage.limitSavedNotice": "حُدّث حد حصة التخزين.",
   "admin.storage.noDrives": "لم يتم العثور على مساحات تخزين مشتركة.",
   "admin.storage.noLargestFiles": "لا توجد ملفات كبيرة لتنظيفها.",
@@ -2244,9 +2399,11 @@ export default {
   "admin.tasks.attempts": "المحاولات",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "فشلت العملية",
-  "admin.tasks.lead": "تمرّر مساحة العمل الأحداث وتشغّل المسارات في الخلفية، وستحوّل الملفات وتنشئ التسجيلات لاحقًا. يمكنك متابعة تقدّم كل مهمة وإعادة محاولة المهام التي تعذّر إكمالها.",
+  "admin.tasks.lead":
+    "تمرّر مساحة العمل الأحداث وتشغّل المسارات في الخلفية، وستحوّل الملفات وتنشئ التسجيلات لاحقًا. يمكنك متابعة تقدّم كل مهمة وإعادة محاولة المهام التي تعذّر إكمالها.",
   "admin.tasks.limits": "الحدود",
-  "admin.tasks.limitsOf": "{concurrency, number} في آن واحد، {share, number} لكل مؤسسة، حتى {waiting, number} قيد الانتظار",
+  "admin.tasks.limitsOf":
+    "{concurrency, number} في آن واحد، {share, number} لكل مؤسسة، حتى {waiting, number} قيد الانتظار",
   "admin.tasks.none": "لا توجد مهام لمؤسستك بعد.",
   "admin.tasks.position": "الترتيب في قائمة الانتظار: {position, number}",
   "admin.tasks.queue": "قائمة الانتظار",
@@ -2260,12 +2417,13 @@ export default {
   "admin.tasks.what": "المهمة",
   "admin.welcome": "مرحبًا بك في وحدة تحكم المشرف",
   "admin.brand.sound": "حزمة الأصوات",
-  "admin.brand.soundHint": "نمط صوتي وألحان مدمجة للاستدعاء الصوتي ونغمات المكالمات وتنبيهات الاجتماعات. تُولَّد داخل المتصفّح دون ملفات صوتية خارجية.",
+  "admin.brand.soundHint":
+    "نمط صوتي وألحان مدمجة للاستدعاء الصوتي ونغمات المكالمات وتنبيهات الاجتماعات. تُولَّد داخل المتصفّح دون ملفات صوتية خارجية.",
   "admin.brand.sound.crystal": "كريستال · رنين خفيف (الافتراضي)",
   "admin.brand.sound.marimba": "ماريمبا · إيقاع خشبي دافئ",
   "admin.brand.sound.rhodes": "رودز دافئ · تآلفات بيانو كهربائي",
   "admin.brand.soundPreview": "معاينة حزمة الأصوات",
   "admin.brand.soundPreviewRing": "معاينة نغمة الرنين",
   "admin.brand.soundPreviewJoin": "معاينة صوت الانضمام",
-  "admin.brand.soundPreviewVoice": "معاينة الصوت"
+  "admin.brand.soundPreviewVoice": "معاينة الصوت",
 };

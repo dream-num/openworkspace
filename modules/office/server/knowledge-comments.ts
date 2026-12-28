@@ -1,26 +1,42 @@
-import type { IBaseSnapshot, IDocumentBody, IWorkbookData } from "@univerjs/core";
 import type { IBoardData } from "@univerjs-pro/boards";
 import type { ISlideData } from "@univerjs-pro/slides";
+import type { IBaseSnapshot, IDocumentBody, IWorkbookData } from "@univerjs/core";
 import { deserializeThreadCommentAnchor, ThreadCommentAnchorKind } from "@univerjs/thread-comment";
 
 type Reply = { id: string; threadId: string; text?: IDocumentBody };
-interface SavedThread extends Reply { ref: string; parentId?: string; children?: Reply[] }
+interface SavedThread extends Reply {
+  ref: string;
+  parentId?: string;
+  children?: Reply[];
+}
 
 // The persisted SDK resource contains root locations. Collaboration stores the live thread bodies separately.
-const resources: Record<string, string> = { sheet: "SHEET_UNIVER_THREAD_COMMENT_PLUGIN", doc: "DOC_UNIVER_THREAD_COMMENT_PLUGIN",
-  smartdoc: "DOC_UNIVER_THREAD_COMMENT_PLUGIN", slide: "SLIDE_UNIVER_THREAD_COMMENT_PLUGIN", base: "BASE_UNIVER_THREAD_COMMENT_PLUGIN",
-  board: "BOARD_UNIVER_THREAD_COMMENT_PLUGIN" };
+const resources: Record<string, string> = {
+  sheet: "SHEET_UNIVER_THREAD_COMMENT_PLUGIN",
+  doc: "DOC_UNIVER_THREAD_COMMENT_PLUGIN",
+  smartdoc: "DOC_UNIVER_THREAD_COMMENT_PLUGIN",
+  slide: "SLIDE_UNIVER_THREAD_COMMENT_PLUGIN",
+  base: "BASE_UNIVER_THREAD_COMMENT_PLUGIN",
+  board: "BOARD_UNIVER_THREAD_COMMENT_PLUGIN",
+};
 
 export function savedResource<T>(snapshot: unknown, name: string): T | undefined {
   const items = (snapshot as { resources?: { name: string; data: string }[] } | undefined)?.resources;
   if (!Array.isArray(items)) return;
-  const data = items.find(item => item?.name === name)?.data;
+  const data = items.find((item) => item?.name === name)?.data;
   if (typeof data !== "string" || !data) return;
-  try { return JSON.parse(data) ?? undefined; }
-  catch { return undefined; }
+  try {
+    return JSON.parse(data) ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 
-function ordered<T>(ids: readonly string[] | undefined, entries: Record<string, T> | undefined, visible: (entry: T) => boolean) {
+function ordered<T>(
+  ids: readonly string[] | undefined,
+  entries: Record<string, T> | undefined,
+  visible: (entry: T) => boolean,
+) {
   const found = new Map<string, T>();
   if (!entries) return found;
   for (const id of ids ?? []) {
@@ -32,9 +48,10 @@ function ordered<T>(ids: readonly string[] | undefined, entries: Record<string, 
 }
 
 const shown = (entry: { visible?: boolean }) => entry.visible !== false;
-export const visibleSheets = (book: IWorkbookData) => ordered(book.sheetOrder, book.sheets, sheet => !sheet.hidden);
+export const visibleSheets = (book: IWorkbookData) => ordered(book.sheetOrder, book.sheets, (sheet) => !sheet.hidden);
 export const visibleSlides = (deck: ISlideData) => ordered(deck.slideOrder, deck.slides, shown);
-export const visibleBoardPages = (board: IBoardData) => ordered(board.pageOrder ?? board.slideOrder, board.pages ?? board.slides, shown);
+export const visibleBoardPages = (board: IBoardData) =>
+  ordered(board.pageOrder ?? board.slideOrder, board.pages ?? board.slides, shown);
 
 type Page = { elementOrder: readonly string[]; elements: Record<string, { visible?: boolean }> };
 function pageThread(pages: ReadonlyMap<string, Page>, kind: "slide" | "board") {
@@ -55,7 +72,10 @@ function pageThread(pages: ReadonlyMap<string, Page>, kind: "slide" | "board") {
 
 /** Whether what a comment stands on, named by its sub unit and its `ref`, is there to see. */
 export function commentVisible(kind: string, snapshot: unknown): (id: string, ref: string) => boolean {
-  if (kind === "sheet") { const sheets = visibleSheets(snapshot as IWorkbookData); return id => sheets.has(id); }
+  if (kind === "sheet") {
+    const sheets = visibleSheets(snapshot as IWorkbookData);
+    return (id) => sheets.has(id);
+  }
   if (kind === "slide") return pageThread(visibleSlides(snapshot as ISlideData), kind);
   if (kind === "board") return pageThread(visibleBoardPages(snapshot as IBoardData), kind);
   if (kind === "base") {
@@ -80,8 +100,16 @@ export function commentLocations(kind: string, snapshot: unknown) {
     for (const [subUnitId, threads] of Object.entries(resource)) {
       if (!Array.isArray(threads)) continue;
       for (const thread of threads) {
-        if (thread && typeof thread.threadId === "string" && thread.threadId && typeof thread.id === "string" &&
-            typeof thread.ref === "string" && !thread.parentId && visible(subUnitId, thread.ref)) found.push({ subUnitId: subUnitId || (snapshot as { id: string }).id, thread });
+        if (
+          thread &&
+          typeof thread.threadId === "string" &&
+          thread.threadId &&
+          typeof thread.id === "string" &&
+          typeof thread.ref === "string" &&
+          !thread.parentId &&
+          visible(subUnitId, thread.ref)
+        )
+          found.push({ subUnitId: subUnitId || (snapshot as { id: string }).id, thread });
       }
     }
   }

@@ -24,7 +24,11 @@ import { token } from "../module.ts";
 export type BusState = "up" | "down";
 
 /** Someone present in a group, with what they said about themselves and when that runs out unless said again. */
-export interface PresenceEntry { member: string; value: string; expiresAt: number }
+export interface PresenceEntry {
+  member: string;
+  value: string;
+  expiresAt: number;
+}
 
 /** Who is present where: entries that expire unless they are put again. Not authoritative. */
 export interface Presence {
@@ -91,7 +95,11 @@ export const busChannels = {
 export const BUS_RETRY_SECONDS = 5;
 
 export function busDown(retryAfter = BUS_RETRY_SECONDS) {
-  return new WorkspaceError("unavailable", "The bus between the workspace's machines is not answering. Nothing that was saved is lost; try again in a moment.", { retryable: true, retryAfter });
+  return new WorkspaceError(
+    "unavailable",
+    "The bus between the workspace's machines is not answering. Nothing that was saved is lost; try again in a moment.",
+    { retryable: true, retryAfter },
+  );
 }
 
 /**
@@ -115,7 +123,7 @@ export function createBusNetwork(options: { now?: () => number } = {}) {
     const at = now();
     for (const [member, entry] of entries) if (entry.expiresAt <= at) entries.delete(member);
     if (!entries.size) groups.delete(group);
-    return [...entries.values()].sort((a, b) => a.member < b.member ? -1 : a.member > b.member ? 1 : 0);
+    return [...entries.values()].sort((a, b) => (a.member < b.member ? -1 : a.member > b.member ? 1 : 0));
   };
 
   function connect(connection: { shared?: boolean } = {}): Bus {
@@ -123,8 +131,10 @@ export function createBusNetwork(options: { now?: () => number } = {}) {
     const mine = new Set<{ channel: string; handler: (message: string) => void }>();
     const resumes = new Set<(since: number) => void>();
     let closed = false;
-    const state = (): BusState => !closed && down === undefined ? "up" : "down";
-    const usable = () => { if (state() === "down") throw busDown(); };
+    const state = (): BusState => (!closed && down === undefined ? "up" : "down");
+    const usable = () => {
+      if (state() === "down") throw busDown();
+    };
     return {
       shared,
       state,
@@ -133,10 +143,11 @@ export function createBusNetwork(options: { now?: () => number } = {}) {
         usable();
         const at = now();
         if (at >= pruneAfter) {
-          for (const [name, entries] of admissions) if (entries.every(expiry => expiry <= at)) admissions.delete(name);
+          for (const [name, entries] of admissions)
+            if (entries.every((expiry) => expiry <= at)) admissions.delete(name);
           pruneAfter = at + windowMs;
         }
-        const entries = (admissions.get(key) ?? []).filter(expiry => expiry > at);
+        const entries = (admissions.get(key) ?? []).filter((expiry) => expiry > at);
         if (entries.length >= limit) return false;
         entries.push(at + windowMs);
         admissions.set(key, entries);
@@ -145,16 +156,25 @@ export function createBusNetwork(options: { now?: () => number } = {}) {
       async publish(channel, message) {
         if (state() === "down") return false;
         // Delivered after the publisher goes on, as over a network.
-        for (const handler of [...handlers.get(channel) ?? []]) {
+        for (const handler of [...(handlers.get(channel) ?? [])]) {
           setImmediate(() => {
             if (down !== undefined) return;
-            try { handler(message); } catch { /* A subscriber's trouble is its own. */ }
+            try {
+              handler(message);
+            } catch {
+              /* A subscriber's trouble is its own. */
+            }
           });
         }
         return true;
       },
       subscribe(channel, handler) {
-        const entry = { channel, handler: (message: string) => { if (!closed) handler(message); } };
+        const entry = {
+          channel,
+          handler: (message: string) => {
+            if (!closed) handler(message);
+          },
+        };
         mine.add(entry);
         const set = handlers.get(channel) ?? handlers.set(channel, new Set()).get(channel)!;
         set.add(entry.handler);
@@ -164,7 +184,9 @@ export function createBusNetwork(options: { now?: () => number } = {}) {
         };
       },
       onResume(listener) {
-        const wrapped = (since: number) => { if (!closed) listener(since); };
+        const wrapped = (since: number) => {
+          if (!closed) listener(since);
+        };
         resumes.add(wrapped);
         resumeListeners.add(wrapped);
         return () => {
@@ -212,14 +234,20 @@ export function createBusNetwork(options: { now?: () => number } = {}) {
   return {
     connect,
     /** Takes the bus down: nothing is published, presence is refused, `ready` throws. What it held is kept, as a restarted Valkey with persistence would. */
-    stop() { down ??= now(); },
+    stop() {
+      down ??= now();
+    },
     /** Brings the bus back and tells every machine since when it was down. */
     start() {
       if (down === undefined) return;
       const since = down;
       down = undefined;
       for (const listener of [...resumeListeners]) {
-        try { listener(since); } catch { /* A listener's trouble is its own. */ }
+        try {
+          listener(since);
+        } catch {
+          /* A listener's trouble is its own. */
+        }
       }
     },
   };

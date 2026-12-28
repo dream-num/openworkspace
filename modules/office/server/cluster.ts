@@ -1,10 +1,16 @@
 import { randomBytes } from "node:crypto";
-import { MemorySessionTicketStore, UniverCollabEndpoint, type IPubSubAdapter, type ISessionTicketStore, type SessionTicketRecord } from "@univerjs-pro/collaboration-endpoint";
-import type { UniverCollabService } from "@univerjs-pro/collaboration-service";
 import { administrationLeftOut, type CapabilityDefinition } from "@open-workspace/core/capability";
 import { WorkspaceError, type ErrorBody } from "@open-workspace/core/errors";
-import type { Capability } from "@open-workspace/server-core/capabilities";
 import { BUS_RETRY_SECONDS, busDown, type Bus } from "@open-workspace/server-core/bus";
+import type { Capability } from "@open-workspace/server-core/capabilities";
+import {
+  MemorySessionTicketStore,
+  UniverCollabEndpoint,
+  type IPubSubAdapter,
+  type ISessionTicketStore,
+  type SessionTicketRecord,
+} from "@univerjs-pro/collaboration-endpoint";
+import type { UniverCollabService } from "@univerjs-pro/collaboration-service";
 
 /*
  * Collaboration on several machines (N4; docs/design/cluster.md, section 6; decision 0017). The Univer Server SDK runs
@@ -37,7 +43,12 @@ export function busPubSub(bus: Bus): IPubSubAdapter {
     async subscribe(channel, handler) {
       const stop = bus.subscribe(CHANNELS + channel, handler);
       stops.add(stop);
-      return { dispose() { stops.delete(stop); stop(); } };
+      return {
+        dispose() {
+          stops.delete(stop);
+          stop();
+        },
+      };
     },
     async dispose() {
       for (const stop of stops) stop();
@@ -51,7 +62,11 @@ export function busTickets(bus: Bus): ISessionTicketStore {
   return {
     async issue(record, ttlMs) {
       const ticket = randomBytes(32).toString("base64url");
-      await bus.once.put(TICKETS + ticket, JSON.stringify({ userID: record.userID, customData: record.customData }), ttlMs);
+      await bus.once.put(
+        TICKETS + ticket,
+        JSON.stringify({ userID: record.userID, customData: record.customData }),
+        ttlMs,
+      );
       return ticket;
     },
     async consume(ticket) {
@@ -89,7 +104,11 @@ const sessionRoute = /\/universer-api\/(?:worktrees\/[^/?]+\/)?(?:user\/session-
  * license for one node the SDK refuses the pub/sub at construction (its README, "License", "Nodes"); the endpoint is
  * then made without it, and Admin and the notes say why.
  */
-export function collaborationNodes(service: UniverCollabService, bus: Bus | undefined, options: { log(message: string): void }) {
+export function collaborationNodes(
+  service: UniverCollabService,
+  bus: Bus | undefined,
+  options: { log(message: string): void },
+) {
   const shared = Boolean(bus?.shared);
   const pubSub = shared ? busPubSub(bus!) : undefined;
   // The Worktree endpoint takes its sessions' tickets from the same store as this one (AP5), so on one machine the
@@ -104,17 +123,28 @@ export function collaborationNodes(service: UniverCollabService, bus: Bus | unde
       mode = "refused";
       // Tickets on the bus still let a session open on whichever machine the WebSocket reaches.
       endpoint = new UniverCollabEndpoint(service, { ticketStore });
-      options.log(service.license.nodesLimit === 1 ? "The Univer license permits one collaboration server. A separate exchange server can share its stores." : "The Univer SDK refused shared collaboration on this node. Local editing remains available.");
+      options.log(
+        service.license.nodesLimit === 1
+          ? "The Univer license permits one collaboration server. A separate exchange server can share its stores."
+          : "The Univer SDK refused shared collaboration on this node. Local editing remains available.",
+      );
     }
   } else endpoint = new UniverCollabEndpoint(service, { ticketStore });
 
   return {
-    endpoint, ticketStore,
+    endpoint,
+    ticketStore,
     /** The bus between machines, where the license lets the endpoints use it. */
-    get pubSub() { return mode === "several" ? pubSub : undefined; },
+    get pubSub() {
+      return mode === "several" ? pubSub : undefined;
+    },
     /** Where collaboration stands on this machine. */
     state(): CollaborationNodes {
-      return { mode, nodesLimit: service.license.nodesLimit, nodesStatus: mode === "several" ? endpoint.license.nodes.status : "normal" };
+      return {
+        mode,
+        nodesLimit: service.license.nodesLimit,
+        nodesStatus: mode === "several" ? endpoint.license.nodes.status : "normal",
+      };
     },
     /**
      * Why a request that would begin a session is refused now, or `undefined`: while a shared bus is down, a new
@@ -134,11 +164,18 @@ export function collaborationNodes(service: UniverCollabService, bus: Bus | unde
     notes(): string[] {
       const limit = service.license.nodesLimit;
       if (mode === "refused") {
-        if (limit !== 1) return ["The Univer SDK refused shared collaboration on this machine. Check the shared bus and the SDK license report in Admin › Apps › Univer Office settings."];
-        return [`Sharing rooms across collaboration servers needs a Univer license for several nodes. A single collaboration server can run alongside a dedicated exchange server. To add collaboration servers, upload a multi-node license in Admin › Apps › Univer Office settings or use \`ows license set\` and start the machines again.`];
+        if (limit !== 1)
+          return [
+            "The Univer SDK refused shared collaboration on this machine. Check the shared bus and the SDK license report in Admin › Apps › Univer Office settings.",
+          ];
+        return [
+          `Sharing rooms across collaboration servers needs a Univer license for several nodes. A single collaboration server can run alongside a dedicated exchange server. To add collaboration servers, upload a multi-node license in Admin › Apps › Univer Office settings or use \`ows license set\` and start the machines again.`,
+        ];
       }
       if (mode === "several" && endpoint.license.nodes.status !== "normal") {
-        return [`This collab machine is beyond the ${limit ?? ""} nodes the Univer license allows (${endpoint.license.nodes.status}): new collaboration sessions will be refused once it goes offline. Set a license for more nodes with \`ows license set\`.`];
+        return [
+          `This collab machine is beyond the ${limit ?? ""} nodes the Univer license allows (${endpoint.license.nodes.status}): new collaboration sessions will be refused once it goes offline. Set a license for more nodes with \`ows license set\`.`,
+        ];
       }
       return [];
     },
@@ -150,27 +187,49 @@ export function collaborationNodes(service: UniverCollabService, bus: Bus | unde
 
 /** Admin › Apps › Univer Office settings reads where collaboration stands through this, as a program may. */
 export const collaborationGet: CapabilityDefinition = {
-  id: "exchange.collaboration.get", version: 1, module: "exchange", kind: "query", effect: "none", idempotent: true,
+  id: "exchange.collaboration.get",
+  version: 1,
+  module: "exchange",
+  kind: "query",
+  effect: "none",
+  idempotent: true,
   acts: [{ act: "read", resource: "workspace.cluster" }],
-  requires: { scopes: ["read"] }, execution: "inline", openWorld: false, channels: ["http", "cli"], leftOut: administrationLeftOut, administrative: true,
-  description: "Reads how the editors' collaboration runs on the machine that answers: `one` machine alone, `several` machines sharing their sessions through the bus, or `refused`, several machines whose Univer license is for one node, so that the free tier's limits apply; with the nodes the license allows and this machine's standing against them. For the deployment's administrators.",
+  requires: { scopes: ["read"] },
+  execution: "inline",
+  openWorld: false,
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+  administrative: true,
+  description:
+    "Reads how the editors' collaboration runs on the machine that answers: `one` machine alone, `several` machines sharing their sessions through the bus, or `refused`, several machines whose Univer license is for one node, so that the free tier's limits apply; with the nodes the license allows and this machine's standing against them. For the deployment's administrators.",
   input: { type: "object", additionalProperties: false, properties: {} },
   output: {
-    type: "object", required: ["mode", "nodesLimit", "nodesStatus"], additionalProperties: false,
+    type: "object",
+    required: ["mode", "nodesLimit", "nodesStatus"],
+    additionalProperties: false,
     properties: {
       mode: { type: "string", enum: ["one", "several", "refused"] },
       nodesLimit: { type: ["integer", "null"], description: "The nodes the Univer license allows; null for no limit." },
-      nodesStatus: { type: "string", enum: ["normal", "exceeded", "exceeded-warning", "exceeded-offlineSoon", "exceeded-offline"] },
+      nodesStatus: {
+        type: "string",
+        enum: ["normal", "exceeded", "exceeded-warning", "exceeded-offlineSoon", "exceeded-offline"],
+      },
     },
   },
 };
 
 export function collaborationCapabilities(nodes: { state(): CollaborationNodes }): Capability[] {
-  return [{
-    definition: collaborationGet,
-    async run(_input, context) {
-      if (!context.scopes.includes("admin")) throw new WorkspaceError("forbidden", "Only the deployment's administrators see how collaboration runs across machines.");
-      return nodes.state();
+  return [
+    {
+      definition: collaborationGet,
+      async run(_input, context) {
+        if (!context.scopes.includes("admin"))
+          throw new WorkspaceError(
+            "forbidden",
+            "Only the deployment's administrators see how collaboration runs across machines.",
+          );
+        return nodes.state();
+      },
     },
-  }];
+  ];
 }

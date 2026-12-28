@@ -2,7 +2,8 @@
   "name": "Knowledge",
   "description": "Search what you can currently read, and explore how people, documents and messages connect.",
   "order": 100,
-  "translations": { "zh-CN": { "name": "知识", "description": "搜索当前有权阅读的内容，并了解人员、文档和消息之间的关联。" },
+  "translations": {
+    "zh-CN": { "name": "知识", "description": "搜索当前有权阅读的内容，并了解人员、文档和消息之间的关联。" },
     "zh-TW": {
       "name": "知識",
       "description": "搜尋您目前有權閱讀的內容，並探索人員、文件及訊息之間的關聯。"

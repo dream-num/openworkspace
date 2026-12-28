@@ -23,8 +23,8 @@ export function countText(raw: string): TextCounts {
   // while keeping visible spaces separate so "Characters" excludes control markers and line endings.
   const withoutControls = raw.replace(/[\u0000-\u001f]/g, "\n");
   const forWords = withoutControls.replace(/\n/g, " ");
-  const words = (forWords.match(IDEOGRAPHS)?.length ?? 0)
-    + forWords.replace(IDEOGRAPHS, " ").split(/\s+/).filter(Boolean).length;
+  const words =
+    (forWords.match(IDEOGRAPHS)?.length ?? 0) + forWords.replace(IDEOGRAPHS, " ").split(/\s+/).filter(Boolean).length;
   const visible = withoutControls.replace(/\n/g, "");
   const characters = Array.from(visible).length;
   const charactersExcludingSpaces = Array.from(visible.replace(/\s/g, "")).length;

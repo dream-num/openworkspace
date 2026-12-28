@@ -4,8 +4,17 @@
   "license": "Apache-2.0",
   "description": "Declare a deployment extension for Open Workspace",
   "type": "module",
-  "files": ["dist", "example", "README.md"],
-  "exports": { ".": { "types": "./dist/extensions.d.ts", "import": "./dist/extensions.js" } },
+  "files": [
+    "dist",
+    "example",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/extensions.d.ts",
+      "import": "./dist/extensions.js"
+    }
+  },
   "scripts": {
     "build": "tsrs --ignoreConfig ../../platform/core/src/extensions.ts --skipLibCheck --target ES2022 --module ES2022 --declaration --outDir dist",
     "prepack": "pnpm run build"

@@ -24,12 +24,15 @@ test("CHAT-010, CHAT-012: every keyboard entry and tone is one glyph within Chat
 test("animated and 3D pages use unique, searchable artwork with stable message URLs", async () => {
   const { emojiName } = await emojiCatalog("zh-CN");
   for (const pack of ["anim", "3d"] as const) {
-    const groups = (["faces", "gestures", "moods", "party"] as const).map(group => imagePage(pack, group));
-    assert.ok(groups.every(group => group.length === 20));
+    const groups = (["faces", "gestures", "moods", "party"] as const).map((group) => imagePage(pack, group));
+    assert.ok(groups.every((group) => group.length === 20));
     const all = groups.flat();
     assert.equal(new Set(all.map(imageEmojiUrl)).size, 80);
-    assert.ok(all.every(token => imageEmojiUrl(token) && emojiName(token) !== token));
-    assert.deepEqual(imagePage(pack, "featured"), groups.flatMap(group => group.slice(0, 5)));
+    assert.ok(all.every((token) => imageEmojiUrl(token) && emojiName(token) !== token));
+    assert.deepEqual(
+      imagePage(pack, "featured"),
+      groups.flatMap((group) => group.slice(0, 5)),
+    );
   }
   assert.equal(imageEmojiUrl(":fluent_fire:"), imageEmojiUrl(":3d_fire:"));
   assert.equal(imageEmojiUrl(":blob_wave:"), imageEmojiUrl(":anim_wave:"));
@@ -64,7 +67,10 @@ test("emoji search crosses categories, ranks exact names first and accepts both 
 });
 
 test("CHAT-010: every picker language searches localized names, flags and matching artwork", async () => {
-  const named = Object.values(data).flat().map(([glyph]) => glyph).filter(glyph => !/^\p{Regional_Indicator}{2}$/u.test(glyph));
+  const named = Object.values(data)
+    .flat()
+    .map(([glyph]) => glyph)
+    .filter((glyph) => !/^\p{Regional_Indicator}{2}$/u.test(glyph));
   for (const { tag } of interfaceLanguages) {
     const catalog = await emojiCatalog(tag);
     if (tag !== "en-US" && tag !== "zh-CN") {

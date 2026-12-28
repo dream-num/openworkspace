@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (approvazione OA · {state})",
   "projects.report.intro": "Il progetto «{title}» è nello stato «{state}» sotto la responsabilità di {owner}.",
-  "projects.report.archiveIntro": "Il progetto «{title}» è nello stato «{state}» (archiviato il {date}) sotto la responsabilità di {owner}.",
+  "projects.report.archiveIntro":
+    "Il progetto «{title}» è nello stato «{state}» (archiviato il {date}) sotto la responsabilità di {owner}.",
   "projects.report.evidence": "Risorse collegate: {resources}. Riscontri verificati: {items}{refs}.",
   "projects.report.state.active": "In corso",
   "projects.report.state.archived": "Archiviato",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "Apri la dashboard dell’obiettivo",
   "projects.report.advisor": "Consulente di progetto e promemoria",
   "projects.report.steps": "Prossimi passi",
-  "projects.report.access": "Le citazioni si aprono con le autorizzazioni attuali del visitatore nell’area di lavoro. Le istantanee storiche fissate si aprono in sola lettura.",
+  "projects.report.access":
+    "Le citazioni si aprono con le autorizzazioni attuali del visitatore nell’area di lavoro. Le istantanee storiche fissate si aprono in sola lettura.",
   "projects.report.tailored": "Preparato su misura per: {audience}.",
   "projects.report.trigger": "[AVVISO DI MONITORAGGIO] {summary}",
   "projects.report.clear": "Nessuna osservazione del consulente in sospeso né promemoria attivati.",
-  "projects.report.monitor": "Controlla i promemoria attivi ({count, number}) per individuare scostamenti o necessità di riesame.",
-  "projects.report.review": "Controlla i link ai riscontri verificati nelle fonti di progetto allegate e condividili con le parti interessate secondo le autorizzazioni attuali.",
+  "projects.report.monitor":
+    "Controlla i promemoria attivi ({count, number}) per individuare scostamenti o necessità di riesame.",
+  "projects.report.review":
+    "Controlla i link ai riscontri verificati nelle fonti di progetto allegate e condividili con le parti interessate secondo le autorizzazioni attuali.",
   "projects.report.meta": "Obiettivo: {goal} · Stato: {state} · Responsabile: {owner} · Generato il {date}",
   "projects.report.audience": "Destinatari: {audience}",
   "projects.report.snapshot": "Istantanea archiviata: {date}",
-  "projects.report.sourceInfo": "Ogni voce rimanda alla fonte ufficiale dell’area di lavoro o a un’istantanea storica. All’apertura si applicano i permessi attuali del visitatore.",
+  "projects.report.sourceInfo":
+    "Ogni voce rimanda alla fonte ufficiale dell’area di lavoro o a un’istantanea storica. All’apertura si applicano i permessi attuali del visitatore.",
   "projects.report.noBound": "Alla generazione del rapporto non erano allegate risorse collegate né riscontri.",
   "projects.report.slideTitle": "Progetto: {goal} ({state})",
   "projects.report.owner": "Responsabile: {owner} · Data: {date}",
@@ -70,7 +75,8 @@ export default {
   "projects.report.stepTitle": "Osservazioni del consulente, monitoraggio e prossimi passi",
   "projects.report.counts": "Osservazioni del consulente: {findings} · Promemoria: {watches}.",
   "projects.report.empty": "Nessun riscontro ancora allegato.",
-  "projects.report.drawer": "Per i link diretti apri il pannello delle fonti del rapporto nella barra superiore dell’editor:",
+  "projects.report.drawer":
+    "Per i link diretti apri il pannello delle fonti del rapporto nella barra superiore dell’editor:",
   "projects.report.link": "Materiale associato ({format}) — {title}: {href}",
   "projects.report.sources": "Fonti del progetto",
   "projects.watch.due": "Scadenza del controllo del progetto",
@@ -117,7 +123,8 @@ export default {
   "projects.review.files": "File di supporto",
   "projects.review.issues": "Scostamenti e cause",
   "projects.review.next": "Cosa cambiare la prossima volta",
-  "projects.review.gaps": "Cosa è andato secondo i piani? Cosa è cambiato? Cosa faresti diversamente la prossima volta?",
+  "projects.review.gaps":
+    "Cosa è andato secondo i piani? Cosa è cambiato? Cosa faresti diversamente la prossima volta?",
   "projects.review.pending": "In attesa di approvazione",
   "projects.review.returned": "Restituita per modifiche",
   "projects.review.approved": "Approvato",
@@ -134,6 +141,8 @@ export default {
   "projects.notify.reminder": "Promemoria del progetto · {title}",
   "projects.notify.policyUpdated": "Criterio aggiornato: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "In vigore dal {effectiveFrom}: {summary}",
-  "projects.availability.guest": "Gli ospiti non possono accedere ai flussi di lavoro dei progetti dell’area di lavoro.",
-  "projects.availability.service": "Gli account di servizio non possono accedere ai flussi di lavoro dei progetti dei membri."
+  "projects.availability.guest":
+    "Gli ospiti non possono accedere ai flussi di lavoro dei progetti dell’area di lavoro.",
+  "projects.availability.service":
+    "Gli account di servizio non possono accedere ai flussi di lavoro dei progetti dei membri.",
 };

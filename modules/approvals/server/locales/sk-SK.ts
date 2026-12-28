@@ -1,6 +1,7 @@
 export default {
   "approvals.error.authorityStep": "Tento krok vyžaduje oprávneného schvaľovateľa. Pridajte kontrolóra po tomto kroku.",
-  "approvals.design.limitChanged": "Limit návrhu už nezodpovedá role alebo postupu. Vráťte zmenu a skontrolujte aktuálny limit.",
+  "approvals.design.limitChanged":
+    "Limit návrhu už nezodpovedá role alebo postupu. Vráťte zmenu a skontrolujte aktuálny limit.",
   "approvals.route.fallbackRole": "{role} (náhradné schválenie)",
   "approvals.design.limitManager": "Správca rolí musí skontrolovať a zverejniť čakajúce limity.",
   "approvals.design.fallback": "Priraďte náhradnej role {role} aktívnu osobu a porovnateľný limit.",
@@ -20,12 +21,14 @@ export default {
   "approvals.structure.questionSection": "Otázka „{title}“ odkazuje na neznámu sekciu „{id}“.",
   "approvals.structure.pattern": "Vzor overenia je neplatný alebo nebezpečný.",
   "approvals.structure.option": "Možnosť „{title}“ vedie na neznámu sekciu „{id}“.",
-  "approvals.design.unconfirmed": "Podľa pokynov sa nepodarilo overiť navrhnutého posudzovateľa. Skúste to znova s celým menom alebo pracovným e-mailom.",
+  "approvals.design.unconfirmed":
+    "Podľa pokynov sa nepodarilo overiť navrhnutého posudzovateľa. Skúste to znova s celým menom alebo pracovným e-mailom.",
   "approvals.design.requester": "Táto osoba nemôže podať žiadosť podľa tejto šablóny. Vyberte oprávnenú osobu.",
   "approvals.design.override": "Pre oddelenie platí len jedna trasa. Zlúčte duplicitné trasy.",
   "approvals.design.person": "Zadajte pracovný e-mail osoby {name} na určenie jedného aktívneho posudzovateľa.",
   "approvals.design.name": "Zadajte názov šablóny.",
-  "approvals.design.heads": "Každé vybrané oddelenie potrebuje aktívneho vedúceho. Spoločné posúdenie vyžaduje aspoň dve rôzne osoby.",
+  "approvals.design.heads":
+    "Každé vybrané oddelenie potrebuje aktívneho vedúceho. Spoločné posúdenie vyžaduje aspoň dve rôzne osoby.",
   "approvals.design.inactive": "Posudzovateľ je nedostupný. Vyberte aktívneho člena.",
   "approvals.design.structure": "Skontrolujte polia, schvaľovateľov a štruktúru vetiev.",
   "approvals.design.fields": "Pridajte pole a každému poľu prideľte jedinečné ID.",
@@ -68,10 +71,12 @@ export default {
   "approvals.error.reportName": "Zadajte jedinečný názov správy.",
   "approvals.error.reportDates": "Dátum konca nesmie byť skorší ako dátum začiatku.",
   "approvals.error.reportingNotifications": "Ak chcete dostávať súhrny správ, zapnite oznámenia.",
-  "approvals.route.departments": "Krok „{step}“ vyžaduje oprávnených posudzovateľov aspoň z dvoch oddelení. Skontrolujte vedúcich a duplicitné priradenia.",
+  "approvals.route.departments":
+    "Krok „{step}“ vyžaduje oprávnených posudzovateľov aspoň z dvoch oddelení. Skontrolujte vedúcich a duplicitné priradenia.",
   "approvals.error.awayConflict": "Vybraný zástupca je v tom čase neprítomný. Vyberte inú osobu.",
   "approvals.error.coverScope": "Na delegovanie vyberte zverejnenú šablónu.",
-  "approvals.error.existingCover": "Zastupovanie je už naplánované. Pred nastavením nového ho skontrolujte v centre schvaľovania.",
+  "approvals.error.existingCover":
+    "Zastupovanie je už naplánované. Pred nastavením nového ho skontrolujte v centre schvaľovania.",
   "approvals.route.awayConflict": "Zástupca je tiež neprítomný. Pôvodný posudzovateľ ({step}) zostal priradený.",
   "approvals.progress.upcoming": "Nadchádzajúce posúdenie",
   "approvals.attention.needed": "Vyžaduje sa schválenie: {title} ({step})",
@@ -86,7 +91,8 @@ export default {
   "approvals.error.attachment": "Vyberte súbor na priloženie.",
   "approvals.error.requestMissing": "Žiadosť o schválenie sa nenašla alebo na jej zobrazenie nemáte právo.",
   "approvals.error.management": "Správa šablón schválenia vyžaduje oprávnenie approvals.templates.manage.",
-  "approvals.error.departmentScope": "Správcovia oddelení môžu spravovať iba šablóny obmedzené na im zverené oddelenia (uveďte scopeDepartmentId).",
+  "approvals.error.departmentScope":
+    "Správcovia oddelení môžu spravovať iba šablóny obmedzené na im zverené oddelenia (uveďte scopeDepartmentId).",
   "approvals.error.departmentMissing": "Cieľové oddelenie neexistuje.",
   "approvals.error.name": "Názov šablóny je povinný.",
   "approvals.error.fields": "V časti formSchema šablóny musí byť aspoň jedno pole alebo otázka.",
@@ -96,7 +102,8 @@ export default {
   "approvals.error.submitDenied": "Nemáte oprávnenie podávať žiadosti podľa tejto šablóny schválenia.",
   "approvals.error.unpublished": "Žiadosti možno podať len podľa zverejnenej šablóny schválenia.",
   "approvals.error.audience": "Nepatríte medzi oprávnených žiadateľov tejto šablóny.",
-  "approvals.error.paused": "Váš osobný agent pracovného priestoru je pozastavený alebo neaktívny a nemôže rozhodovať o žiadostiach.",
+  "approvals.error.paused":
+    "Váš osobný agent pracovného priestoru je pozastavený alebo neaktívny a nemôže rozhodovať o žiadostiach.",
   "approvals.error.adHoc": "Bez výslovného poverenia pre šablónu nemôžu agenti rozhodovať o jednorazových žiadostiach.",
   "approvals.error.expired": "Poverenie agenta na schvaľovanie pre túto šablónu vypršalo.",
   "approvals.error.agent": "Vaše výslovné poverenie na schvaľovanie sa nevzťahuje na tohto agenta.",
@@ -123,7 +130,8 @@ export default {
   "approvals.error.comment": "Text komentára je povinný.",
   "approvals.error.noPending": "Žiadny aktívny schvaľovateľ nemá čakajúcu úlohu.",
   "approvals.error.allDecided": "Všetci schvaľovatelia v tomto kroku už rozhodli.",
-  "approvals.error.reporting": "Zadajte ID súboru inteligentnej tabuľky výkazov (baseFileId) alebo ho najprv prepojte so šablónou.",
+  "approvals.error.reporting":
+    "Zadajte ID súboru inteligentnej tabuľky výkazov (baseFileId) alebo ho najprv prepojte so šablónou.",
   "approvals.error.office": "Synchronizácia výkazov v inteligentných tabuľkách vyžaduje modul Office.",
   "approvals.error.away": "Zastupovanie počas neprítomnosti treba nastaviť osobne. Agenti to nesmú robiť.",
   "approvals.error.delegateSelf": "Schvaľovanie nemôžete delegovať sebe.",
@@ -131,7 +139,8 @@ export default {
   "approvals.error.delegateDate": "Pri delegovaní musí byť endsAt neskôr ako startsAt.",
   "approvals.error.delegateAgent": "Delegovanie schvaľovania agentom treba nastaviť osobne. Agenti to nesmú robiť.",
   "approvals.error.maxAmount": "Hodnota maxAmount pri poverení agenta musí byť konečné nezáporné číslo.",
-  "approvals.error.retention": "Služba uchovávania a právnych blokácií je nedostupná. Vymazanie záznamov schválenia bolo odmietnuté.",
+  "approvals.error.retention":
+    "Služba uchovávania a právnych blokácií je nedostupná. Vymazanie záznamov schválenia bolo odmietnuté.",
   "approvals.error.cardSignIn": "O kartách schválenia v čete môže rozhodnúť iba prihlásená osoba.",
   "approvals.error.cardMissing": "Karta schválenia sa nenašla alebo nezodpovedá tejto správe.",
   "approvals.error.cardOwner": "Táto karta bola vydaná inému schvaľovateľovi.",
@@ -145,9 +154,11 @@ export default {
   "approvals.error.scope": "Vaše poverenie na správu nezahŕňa oddelenie „{scopeDepartmentId}“.",
   "approvals.error.duplicateSlug": "Šablóna schválenia so slugom „{slug}“ už existuje.",
   "approvals.error.currency": "Mena poverenia ({expectedCurrency}) sa nezhoduje s menou žiadosti ({reqCurrency}).",
-  "approvals.error.exceeded": "Suma žiadosti ({reqAmount} {reqCurrency}) presahuje limit poverenia agenta ({maxAmount} {expectedCurrency}).",
+  "approvals.error.exceeded":
+    "Suma žiadosti ({reqAmount} {reqCurrency}) presahuje limit poverenia agenta ({maxAmount} {expectedCurrency}).",
   "approvals.error.agentDenied": "Agent nesmie schvaľovať ani zamietať bez výslovného poverenia pre túto šablónu.",
-  "approvals.error.sod": "Oddelenie povinností bráni rozhodnutiu v tomto kroku, pretože ste už schválili krok s konfliktnou rolou{reason}.",
+  "approvals.error.sod":
+    "Oddelenie povinností bráni rozhodnutiu v tomto kroku, pretože ste už schválili krok s konfliktnou rolou{reason}.",
   "approvals.error.sodAdd": "Oddelenie povinností bráni pridaniu schvaľovateľa ({reason}).",
   "approvals.error.roleConflict": "konfliktné roly",
   "approvals.record.autoComment": "Automatické schválenie: osoba {name} už schválila skorší krok tejto žiadosti.",
@@ -163,10 +174,12 @@ export default {
   "approvals.record.added": "Osoba {actor} pridala schvaľovateľa {user}",
   "approvals.record.inserted": "Vložil používateľ {actor}",
   "approvals.record.additional": "Dodatočné posúdenie",
-  "approvals.record.addedNote": "Schvaľovateľ bol pridaný ({position, select, current_step {aktuálny krok} other {ďalší krok}}).",
+  "approvals.record.addedNote":
+    "Schvaľovateľ bol pridaný ({position, select, current_step {aktuálny krok} other {ďalší krok}}).",
   "approvals.record.reminded": "Schvaľovateľom, ktorí v kroku „{step}“ ešte nerozhodli, bolo odoslané pripomenutie.",
   "approvals.record.none": "Okrem žiadateľa neostal žiadny oprávnený schvaľovateľ. Vlastnú žiadosť nesmie schváliť.",
-  "approvals.record.noneAfter": "Po opätovnom podaní neostal okrem žiadateľa žiadny oprávnený schvaľovateľ. Vlastnú žiadosť nesmie schváliť.",
+  "approvals.record.noneAfter":
+    "Po opätovnom podaní neostal okrem žiadateľa žiadny oprávnený schvaľovateľ. Vlastnú žiadosť nesmie schváliť.",
   "approvals.route.level": "{step} (úroveň {level})",
   "approvals.route.roles": "Služba rolí organizácie je nedostupná.",
   "approvals.route.inherited": "Zdedené z oddelenia {department}",
@@ -180,14 +193,17 @@ export default {
   "approvals.route.exchange": "Krok „{step}“: chýba kurz na prepočet sumy z {from} na menu DoA {to}.",
   "approvals.route.covered": "{step} (dostatočné oprávnenie DoA)",
   "approvals.route.manager": "{step} (vedúci na úrovni {level})",
-  "approvals.route.limit": "Limit schválenia {amount} {currency} ({covers, select, yes {pokrýva} other {nižší ako}} {required} {unit})",
+  "approvals.route.limit":
+    "Limit schválenia {amount} {currency} ({covers, select, yes {pokrýva} other {nižší ako}} {required} {unit})",
   "approvals.route.escalate": "Limit DoA nepridelený. Eskalácia pre {required} {unit}",
   "approvals.route.authority": "{role} (oprávnenie DoA)",
   "approvals.route.roleCovers": "Limit roly DoA {amount} {currency} pokrýva {required} {unit}",
-  "approvals.route.compare": "Krok „{step}“: chýba kurz na porovnanie {amount} {from} s limitmi rolí DoA v {currencies}.",
+  "approvals.route.compare":
+    "Krok „{step}“: chýba kurz na porovnanie {amount} {from} s limitmi rolí DoA v {currencies}.",
   "approvals.route.noLimit": "V reťazci nie je schvaľovateľ s limitom DoA aspoň {required} {unit}.",
   "approvals.route.roleLimit": "Limit roly: {amount} {currency}",
-  "approvals.route.noHolder": "Pri eskalácii podľa roly DoA sa nenašiel aktívny držiteľ s limitom aspoň {required} {unit}.",
+  "approvals.route.noHolder":
+    "Pri eskalácii podľa roly DoA sa nenašiel aktívny držiteľ s limitom aspoň {required} {unit}.",
   "approvals.route.separation": "Konflikt oddelenia povinností medzi „{first}“ a „{second}“{reason}",
   "approvals.route.away": "Zástupca osoby {user} je žiadateľom a bol preskočený.",
   "approvals.route.delegate": "Priradené osobe {delegate} v zastúpení osoby {original} (neprítomnosť)",
@@ -202,29 +218,37 @@ export default {
   "approvals.route.conflict": "Krok „{step}“: vylúčená osoba {user}. Dôvod: {reason}.",
   "approvals.route.excluded": "Dôvod vylúčenia: {reason}",
   "approvals.route.skipped": "Schvaľovateľ je žiadateľ (preskočené)",
-  "approvals.route.missing": "Krok „{step}“ nemá oprávneného schvaľovateľa. Pred podaním určte vedúceho, držiteľa roly alebo aktualizujte pravidlá smerovania šablóny.",
+  "approvals.route.missing":
+    "Krok „{step}“ nemá oprávneného schvaľovateľa. Pred podaním určte vedúceho, držiteľa roly alebo aktualizujte pravidlá smerovania šablóny.",
   "approvals.route.fallback": "Krok „{step}“ nemal priameho schvaľovateľa. Použila sa náhradná trasa.",
   "approvals.route.unresolved": "Ani náhradná trasa kroku „{step}“ nenašla oprávneného schvaľovateľa okrem žiadateľa.",
   "approvals.route.duplicate": "Možné automatické schválenie: schvaľovateľ je už v skoršom kroku",
   "approvals.route.fallbackStep": "Náhradná trasa schvaľovania",
-  "approvals.route.rerouted": "Všetky nastavené kroky boli preskočené. Postúpené náhradnému schvaľovateľovi odlišnému od žiadateľa.",
+  "approvals.route.rerouted":
+    "Všetky nastavené kroky boli preskočené. Postúpené náhradnému schvaľovateľovi odlišnému od žiadateľa.",
   "approvals.route.fallbackApproval": "Náhradné schválenie",
-  "approvals.route.fallbackRequired": "Všetky kroky boli preskočené. Vyžaduje sa náhradný schvaľovateľ (vlastné schválenie zakázané).",
-  "approvals.route.self": "Po určení reťazca neostal okrem žiadateľa žiadny oprávnený schvaľovateľ. Vlastnú žiadosť nesmie schváliť.",
+  "approvals.route.fallbackRequired":
+    "Všetky kroky boli preskočené. Vyžaduje sa náhradný schvaľovateľ (vlastné schválenie zakázané).",
+  "approvals.route.self":
+    "Po určení reťazca neostal okrem žiadateľa žiadny oprávnený schvaľovateľ. Vlastnú žiadosť nesmie schváliť.",
   "approvals.summary.flow": "Tok: {name}",
   "approvals.summary.flowApproval": "Schválenie toku",
   "approvals.summary.total": "Celková suma overená serverom: {amount}",
   "approvals.summary.high": "Žiadosť na vysokú sumu ({amount} presahuje hranicu {limit}).",
   "approvals.summary.returned": "Žiadosť bola vrátená a znova podaná {count, number}-krát.",
   "approvals.summary.overdue": "Aktuálny krok „{step}“ prekročil lehotu SLA.",
-  "approvals.summary.delegated": "Zastupovanie počas neprítomnosti je aktívne. Rozhodnutie je zaznamenané v mene pôvodného schvaľovateľa.",
+  "approvals.summary.delegated":
+    "Zastupovanie počas neprítomnosti je aktívne. Rozhodnutie je zaznamenané v mene pôvodného schvaľovateľa.",
   "approvals.summary.duplicate": "Krok s duplicitným schvaľovateľom bol automaticky schválený.",
   "approvals.summary.separation": "Vlastné schválenie zablokované a oddelenie povinností overené.",
   "approvals.summary.default": "Schválenie",
-  "approvals.summary.description": "{template} „{title}“. Žiadateľ: {requester} (stav: {status}, dokončené kroky: {completed, number}/{count, number}{hasAmount, select, yes {, spolu: {amount}} other {}}{waiting, select, yes {, čaká sa na „{step}“} other {}}).",
+  "approvals.summary.description":
+    "{template} „{title}“. Žiadateľ: {requester} (stav: {status}, dokončené kroky: {completed, number}/{count, number}{hasAmount, select, yes {, spolu: {amount}} other {}}{waiting, select, yes {, čaká sa na „{step}“} other {}}).",
   "approvals.summary.confirm": "Položka „{title}“ bola skontrolovaná. Potvrďte: {risk}",
-  "approvals.summary.complete": "Položka „{title}“ bola skontrolovaná. Polia formulára a kontroly pravidiel sa zdajú byť úplné.",
-  "approvals.summary.notice": "Asistent môže vytvárať súhrny a pripomenutia. Bez výslovného poverenia pre túto šablónu rozhoduje o schválení alebo zamietnutí človek.",
+  "approvals.summary.complete":
+    "Položka „{title}“ bola skontrolovaná. Polia formulára a kontroly pravidiel sa zdajú byť úplné.",
+  "approvals.summary.notice":
+    "Asistent môže vytvárať súhrny a pripomenutia. Bez výslovného poverenia pre túto šablónu rozhoduje o schválení alebo zamietnutí človek.",
   "approvals.summary.status.pending": "Čaká na spracovanie",
   "approvals.summary.status.returned": "Vrátené",
   "approvals.summary.status.approved": "schválené",
@@ -235,7 +259,8 @@ export default {
   "approvals.notify.assigned": "Vyžaduje sa schválenie: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Dostali ste kópiu žiadosti o schválenie: {title}",
-  "approvals.notify.completed": "Žiadosť: {outcome, select, approved {schválená} declined {zamietnutá} returned {vrátená} expired {vypršala} withdrawn {stiahnutá} other {spracovaná}} · {title}",
+  "approvals.notify.completed":
+    "Žiadosť: {outcome, select, approved {schválená} declined {zamietnutá} returned {vrátená} expired {vypršala} withdrawn {stiahnutá} other {spracovaná}} · {title}",
   "approvals.notify.returned": "Žiadosť vrátená na úpravu: {title}",
-  "approvals.notify.reminder": "Pripomenutie: „{title}“ ({step}) čaká na vaše schválenie"
+  "approvals.notify.reminder": "Pripomenutie: „{title}“ ({step}) čaká na vaše schválenie",
 };

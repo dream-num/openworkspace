@@ -17,7 +17,7 @@ export function Chip({ selected, icon: Icon, className = "", children, type = "b
       aria-pressed={selected}
       data-selected={selected ? "" : undefined}
     >
-      {Icon && <Icon size={16} filled={selected} aria-hidden/>}
+      {Icon && <Icon size={16} filled={selected} aria-hidden />}
       <span>{children}</span>
     </button>
   );

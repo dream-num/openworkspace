@@ -8,17 +8,26 @@ import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
 import { after, before, beforeEach, test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import pg from "pg";
 import {
-  createTimeService, epochMilliseconds, fixedClock, flowDslVersion,
-  type DataConnectionView, type DataNodeAdminView, type DataNodeGrantView, type DataSyncStepSummary,
-  type FlowDocument, type FlowRunView, type FlowView, type UsableDataNode,
+  createTimeService,
+  epochMilliseconds,
+  fixedClock,
+  flowDslVersion,
+  type DataConnectionView,
+  type DataNodeAdminView,
+  type DataNodeGrantView,
+  type DataSyncStepSummary,
+  type FlowDocument,
+  type FlowRunView,
+  type FlowView,
+  type UsableDataNode,
 } from "@open-workspace/automation-server/flows";
 import type { FileSyncFreshness } from "@open-workspace/core/data-sync";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
 import { TASKS, type Tasks } from "@open-workspace/server-core/tasks";
 import { TIME } from "@open-workspace/server-core/time";
+import pg from "pg";
 import { installed } from "./modules.ts";
 import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
 
@@ -43,7 +52,8 @@ import { accountsServer, turnOnWithDefaults, type Headers } from "./testing.ts";
  */
 
 const KEY = "stub-key-for-tests";
-const MODULES = "files,drive,office,exchange,admin,organization,authorization,localization,notifications,models,modelsfixture,automation,copilot,bp52clock";
+const MODULES =
+  "files,drive,office,exchange,admin,organization,authorization,localization,notifications,models,modelsfixture,automation,copilot,bp52clock";
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
 let modelStub: { port: number; url: string; stop(): void };
@@ -57,8 +67,12 @@ let mockApi: {
 };
 
 before(async () => {
-  const child = spawn(process.execPath, [join(root, "tests/support/model-stub.mjs")], { stdio: ["ignore", "pipe", "inherit"] });
-  const [line] = await new Promise<string[]>((resolve) => createInterface({ input: child.stdout! }).once("line", (text) => resolve([text])));
+  const child = spawn(process.execPath, [join(root, "tests/support/model-stub.mjs")], {
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  const [line] = await new Promise<string[]>((resolve) =>
+    createInterface({ input: child.stdout! }).once("line", (text) => resolve([text])),
+  );
   const { port } = JSON.parse(line) as { port: number };
   modelStub = { port, url: `http://127.0.0.1:${port}/v1`, stop: () => child.kill() };
 
@@ -99,12 +113,27 @@ before(async () => {
     if (["/inventory", "/failure", "/partial"].includes(url.pathname)) {
       res.writeHead(200, { "Content-Type": "application/json" });
       const rows = Array.from({ length: 27 }, (_, index) => ({ units: index + 1 }));
-      res.end(JSON.stringify(url.pathname === "/failure" ? { error: "upstream failure", rows } : { rows, hasMore: url.pathname === "/partial" }));
+      res.end(
+        JSON.stringify(
+          url.pathname === "/failure"
+            ? { error: "upstream failure", rows }
+            : { rows, hasMore: url.pathname === "/partial" },
+        ),
+      );
       return;
     }
     if (url.pathname === "/items") {
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ data: { rows: [{ sku: "A-1", qty: 10 }, { sku: "B-2", qty: 20 }] } }));
+      res.end(
+        JSON.stringify({
+          data: {
+            rows: [
+              { sku: "A-1", qty: 10 },
+              { sku: "B-2", qty: 20 },
+            ],
+          },
+        }),
+      );
       return;
     }
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -117,9 +146,16 @@ before(async () => {
     server,
     url: `http://127.0.0.1:${apiPort}`,
     posts,
-    get slowDelayMs() { return state.slowDelayMs; },
-    set slowDelayMs(v: number) { state.slowDelayMs = v; },
-    reset() { posts.length = 0; state.slowDelayMs = 0; },
+    get slowDelayMs() {
+      return state.slowDelayMs;
+    },
+    set slowDelayMs(v: number) {
+      state.slowDelayMs = v;
+    },
+    reset() {
+      posts.length = 0;
+      state.slowDelayMs = 0;
+    },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
 });
@@ -174,7 +210,11 @@ function createSourceSqliteDb(t: TestContext) {
     path,
     mutate(sql: string) {
       const handle = new DatabaseSync(path);
-      try { handle.exec(sql); } finally { handle.close(); }
+      try {
+        handle.exec(sql);
+      } finally {
+        handle.close();
+      }
     },
   };
 }
@@ -202,7 +242,14 @@ async function startWorld(t: TestContext, engine: "sqlite" | "postgres") {
   const nowMs = () => epochMilliseconds(clock.now());
   let tasks!: Tasks;
   const clockModule: ServerModule = {
-    manifest: { id: "bp52clock", version: "0.0.0", platform: PLATFORM_API, testing: true, provides: [TIME], requires: [TASKS] },
+    manifest: {
+      id: "bp52clock",
+      version: "0.0.0",
+      platform: PLATFORM_API,
+      testing: true,
+      provides: [TIME],
+      requires: [TASKS],
+    },
     start(_context, services) {
       tasks = services.get(TASKS);
       services.provide(TIME, createTimeService({ clock }));
@@ -240,27 +287,57 @@ async function startWorld(t: TestContext, engine: "sqlite" | "postgres") {
   };
   const fail = async (id: string, input: object, expectedStatus: number, who: Headers = ada) => {
     const result = await capability(id, input, who);
-    assert.equal(result.status, expectedStatus, `${id} expected ${expectedStatus}, got ${result.status}: ${JSON.stringify(result.body)}`);
+    assert.equal(
+      result.status,
+      expectedStatus,
+      `${id} expected ${expectedStatus}, got ${result.status}: ${JSON.stringify(result.body)}`,
+    );
     return result.body as { code?: string; message?: string; detail?: Record<string, unknown> };
   };
   const tool = async <T = Record<string, unknown>>(name: string, args: object, headers: Headers = ada) => {
     const res = await mcp("tools/call", { name, arguments: args }, headers);
     const result = res.body.result as { isError?: boolean; structuredContent?: unknown; content: { text: string }[] };
     let value: unknown = result.structuredContent;
-    if (value === undefined) { try { value = JSON.parse(result.content[0].text); } catch { value = result.content[0].text; } }
+    if (value === undefined) {
+      try {
+        value = JSON.parse(result.content[0].text);
+      } catch {
+        value = result.content[0].text;
+      }
+    }
     return { value: value as T, isError: Boolean(result.isError), text: result.content[0].text };
   };
   const setOrgSetting = async (key: string, value: unknown) => {
-    const list = await ok<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, ada);
+    const list = await ok<{ key: string; own?: { version: number } }[]>(
+      "admin.setting.list",
+      { scope: "organization" },
+      ada,
+    );
     const version = list.find((entry) => entry.key === key)?.own?.version ?? 0;
     await ok("admin.setting.change", { key, expectedVersion: version, value }, ada);
   };
 
   return {
-    server, pgUrl, tasks, ada, salesAdmin, eastUser, westUser, engUser, guest,
-    ok, fail, tool, setOrgSetting, nowMs,
-    advanceDays(days: number) { currentMs += days * 24 * 60 * 60 * 1000; },
-    setIso(iso: string) { currentMs = Date.parse(iso); },
+    server,
+    pgUrl,
+    tasks,
+    ada,
+    salesAdmin,
+    eastUser,
+    westUser,
+    engUser,
+    guest,
+    ok,
+    fail,
+    tool,
+    setOrgSetting,
+    nowMs,
+    advanceDays(days: number) {
+      currentMs += days * 24 * 60 * 60 * 1000;
+    },
+    setIso(iso: string) {
+      currentMs = Date.parse(iso);
+    },
   };
 }
 
@@ -284,65 +361,92 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("organization.member.departments.set", { userId: "enguser", primaryDepartmentId: eng.id }, ada);
 
     // Delegate BP51 privileges `departments.connections` and `departments.nodeGrants` to salesAdmin over /Sales subtree
-    await ok("organization.adminscope.assign", {
-      principalKind: "user",
-      principalId: "salesadmin",
-      scopes: [{ departmentId: sales.id, includeDescendants: true }],
-      privileges: ["departments.connections", "departments.nodeGrants"],
-    }, ada);
+    await ok(
+      "organization.adminscope.assign",
+      {
+        principalKind: "user",
+        principalId: "salesadmin",
+        scopes: [{ departmentId: sales.id, includeDescendants: true }],
+        privileges: ["departments.connections", "departments.nodeGrants"],
+      },
+      ada,
+    );
 
     // =========================================================================
     // SCENARIO 1: Org & Dept Connections, Caller-Bound Node, Hierarchical Grants & Cascading Revocation
     // =========================================================================
     // Member-only dataconnection.create rejects organization/department layers (must use administrative dataconnection.admin.create)!
-    await fail("automation.dataconnection.create", {
-      layer: "organization",
-      name: "Rejected Via Member Endpoint",
-      kind: "sqlite",
-      address: srcDb.path,
-      config: { sqlitePath: srcDb.path },
-    }, 403, ada);
-    const orgConn = await ok<DataConnectionView>("automation.dataconnection.admin.create", {
-      layer: "organization",
-      name: "Sales Warehouse Replica",
-      description: "Read-only sales warehouse replica",
-      kind: "sqlite",
-      address: srcDb.path,
-      config: { sqlitePath: srcDb.path },
-      accessMode: "read_only",
-      maxConcurrentQueries: 2,
-    }, ada);
+    await fail(
+      "automation.dataconnection.create",
+      {
+        layer: "organization",
+        name: "Rejected Via Member Endpoint",
+        kind: "sqlite",
+        address: srcDb.path,
+        config: { sqlitePath: srcDb.path },
+      },
+      403,
+      ada,
+    );
+    const orgConn = await ok<DataConnectionView>(
+      "automation.dataconnection.admin.create",
+      {
+        layer: "organization",
+        name: "Sales Warehouse Replica",
+        description: "Read-only sales warehouse replica",
+        kind: "sqlite",
+        address: srcDb.path,
+        config: { sqlitePath: srcDb.path },
+        accessMode: "read_only",
+        maxConcurrentQueries: 2,
+      },
+      ada,
+    );
     assert.equal(orgConn.layer, "organization");
     assert.equal(orgConn.maxConcurrentQueries, 2);
 
-    const connTest = await ok<{ ok: boolean; message: string }>("automation.dataconnection.test", { id: orgConn.id }, ada);
+    const connTest = await ok<{ ok: boolean; message: string }>(
+      "automation.dataconnection.test",
+      { id: orgConn.id },
+      ada,
+    );
     assert.equal(connTest.ok, true);
 
     // Publish org node with caller.department binding, allowedTables, allowedColumns (hiding cost_basis)
-    const ordersNode = await ok<DataNodeAdminView>("automation.datanode.create", {
-      connectionId: orgConn.id,
-      name: "Monthly Orders",
-      description: "Returns regional orders scoped strictly to the caller's department.",
-      kind: "database_query",
-      accessMode: "read",
-      spec: { queryTemplate: "SELECT id, region, customer, amount, cost_basis FROM orders WHERE region = :dept ORDER BY id" },
-      parameterSchema: [],
-      callerBindings: { dept: "caller.department" },
-      allowedTables: ["orders"],
-      allowedColumns: ["id", "region", "customer", "amount"],
-      rowLimit: 500,
-      adminContact: "data-platform@company.example",
-    }, ada);
+    const ordersNode = await ok<DataNodeAdminView>(
+      "automation.datanode.create",
+      {
+        connectionId: orgConn.id,
+        name: "Monthly Orders",
+        description: "Returns regional orders scoped strictly to the caller's department.",
+        kind: "database_query",
+        accessMode: "read",
+        spec: {
+          queryTemplate: "SELECT id, region, customer, amount, cost_basis FROM orders WHERE region = :dept ORDER BY id",
+        },
+        parameterSchema: [],
+        callerBindings: { dept: "caller.department" },
+        allowedTables: ["orders"],
+        allowedColumns: ["id", "region", "customer", "amount"],
+        rowLimit: 500,
+        adminContact: "data-platform@company.example",
+      },
+      ada,
+    );
     assert.equal(ordersNode.currentVersion, 1);
 
     // Grant Monthly Orders to /Sales and below (includeDescendants: true, canRegrant: true)
-    const salesGrant = await ok<DataNodeGrantView>("automation.datanode.grant.create", {
-      nodeId: ordersNode.id,
-      subjectKind: "department",
-      subjectId: sales.id,
-      includeDescendants: true,
-      canRegrant: true,
-    }, ada);
+    const salesGrant = await ok<DataNodeGrantView>(
+      "automation.datanode.grant.create",
+      {
+        nodeId: ordersNode.id,
+        subjectKind: "department",
+        subjectId: sales.id,
+        includeDescendants: true,
+        canRegrant: true,
+      },
+      ada,
+    );
 
     // East user sees node over HTTP & MCP WITHOUT SQL, credentials, or address!
     const eastList = await ok<{ nodes: UsableDataNode[] }>("automation.datanode.list", {}, eastUser);
@@ -363,7 +467,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(eastRead.columnNames, ["id", "region", "customer", "amount"]);
     assert.ok(eastRead.sampleRows.every((r) => r.region === "East" && !("cost_basis" in r)));
 
-    const firstPage = await ok<DataSyncStepSummary>("automation.datanode.read", { nodeId: ordersNode.id, limit: 1 }, eastUser);
+    const firstPage = await ok<DataSyncStepSummary>(
+      "automation.datanode.read",
+      { nodeId: ordersNode.id, limit: 1 },
+      eastUser,
+    );
     assert.equal(firstPage.next, 1);
     assert.ok(firstPage.snapshot);
     const more = { nodeId: ordersNode.id, snapshot: firstPage.snapshot, offset: firstPage.next };
@@ -372,12 +480,25 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual([...firstPage.sampleRows, ...lastPage.value.sampleRows], eastRead.sampleRows);
     assert.equal(lastPage.value.next, undefined);
     await fail("automation.datanode.read", more, 409, westUser);
-    const total = await ok<DataSyncStepSummary>("automation.datanode.read", {
-      nodeId: ordersNode.id, aggregate: { operation: "sum", column: "amount" },
-    }, eastUser);
-    assert.equal(total.aggregate?.value, eastRead.sampleRows.reduce((n, row) => n + Number(row.amount), 0));
+    const total = await ok<DataSyncStepSummary>(
+      "automation.datanode.read",
+      {
+        nodeId: ordersNode.id,
+        aggregate: { operation: "sum", column: "amount" },
+      },
+      eastUser,
+    );
+    assert.equal(
+      total.aggregate?.value,
+      eastRead.sampleRows.reduce((n, row) => n + Number(row.amount), 0),
+    );
     assert.deepEqual(total.sampleRows, []);
-    await fail("automation.datanode.read", { nodeId: ordersNode.id, aggregate: { operation: "sum", column: "cost_basis" } }, 400, eastUser);
+    await fail(
+      "automation.datanode.read",
+      { nodeId: ordersNode.id, aggregate: { operation: "sum", column: "cost_basis" } },
+      400,
+      eastUser,
+    );
 
     const westRead = await ok<DataSyncStepSummary>("automation.datanode.read", { nodeId: ordersNode.id }, westUser);
     assert.equal(westRead.rowCount, 2);
@@ -392,83 +513,126 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await fail("automation.datanode.read", { nodeId: ordersNode.id }, 403, engUser);
 
     // Delegated dept admin (`departments.connections`): creates Layer 2 department connection & node strictly inside /Sales
-    await fail("automation.dataconnection.create", {
-      layer: "department",
-      name: "Rejected Dept Via Member Endpoint",
-      kind: "sqlite",
-      address: srcDb.path,
-      config: { sqlitePath: srcDb.path },
-    }, 403, salesAdmin);
-    const deptConn = await ok<DataConnectionView>("automation.dataconnection.admin.create", {
-      layer: "department",
-      departmentId: sales.id,
-      name: "Sales Regional SQLite",
-      kind: "sqlite",
-      address: srcDb.path,
-      config: { sqlitePath: srcDb.path },
-    }, salesAdmin);
+    await fail(
+      "automation.dataconnection.create",
+      {
+        layer: "department",
+        name: "Rejected Dept Via Member Endpoint",
+        kind: "sqlite",
+        address: srcDb.path,
+        config: { sqlitePath: srcDb.path },
+      },
+      403,
+      salesAdmin,
+    );
+    const deptConn = await ok<DataConnectionView>(
+      "automation.dataconnection.admin.create",
+      {
+        layer: "department",
+        departmentId: sales.id,
+        name: "Sales Regional SQLite",
+        kind: "sqlite",
+        address: srcDb.path,
+        config: { sqlitePath: srcDb.path },
+      },
+      salesAdmin,
+    );
     assert.equal(deptConn.layer, "department");
     assert.equal(deptConn.departmentId, sales.id);
     // Out-of-scope Engineering department connection is refused!
-    await fail("automation.dataconnection.admin.create", {
-      layer: "department",
-      departmentId: eng.id,
-      name: "Unauthorized Eng DB",
-      kind: "sqlite",
-      address: srcDb.path,
-      config: { sqlitePath: srcDb.path },
-    }, 403, salesAdmin);
+    await fail(
+      "automation.dataconnection.admin.create",
+      {
+        layer: "department",
+        departmentId: eng.id,
+        name: "Unauthorized Eng DB",
+        kind: "sqlite",
+        address: srcDb.path,
+        config: { sqlitePath: srcDb.path },
+      },
+      403,
+      salesAdmin,
+    );
 
     // Hierarchical onward grant + cascading revocation (`departments.nodeGrants`):
     // Replace /Sales grant with includeDescendants: false, canRegrant: true so salesAdmin explicitly grants onward to /Sales/East
     await ok("automation.datanode.grant.revoke", { grantId: salesGrant.id }, ada);
     await fail("automation.datanode.read", more, 403, eastUser);
     await fail("automation.datanode.read", { nodeId: ordersNode.id }, 403, eastUser);
-    const parentSalesGrant = await ok<DataNodeGrantView>("automation.datanode.grant.create", {
-      nodeId: ordersNode.id,
-      subjectKind: "department",
-      subjectId: sales.id,
-      includeDescendants: true,
-      canRegrant: true,
-    }, ada);
+    const parentSalesGrant = await ok<DataNodeGrantView>(
+      "automation.datanode.grant.create",
+      {
+        nodeId: ordersNode.id,
+        subjectKind: "department",
+        subjectId: sales.id,
+        includeDescendants: true,
+        canRegrant: true,
+      },
+      ada,
+    );
     // salesAdmin grants onward to /Sales/East (inside scope) -> succeeds with parentGrantId!
-    const childEastGrant = await ok<DataNodeGrantView>("automation.datanode.grant.create", {
-      nodeId: ordersNode.id,
-      subjectKind: "department",
-      subjectId: east.id,
-      includeDescendants: false,
-    }, salesAdmin);
+    const childEastGrant = await ok<DataNodeGrantView>(
+      "automation.datanode.grant.create",
+      {
+        nodeId: ordersNode.id,
+        subjectKind: "department",
+        subjectId: east.id,
+        includeDescendants: false,
+      },
+      salesAdmin,
+    );
     assert.equal(childEastGrant.parentGrantId, parentSalesGrant.id);
     // salesAdmin CANNOT grant onward to /Engineering (outside scope)!
-    await fail("automation.datanode.grant.create", {
-      nodeId: ordersNode.id,
-      subjectKind: "department",
-      subjectId: eng.id,
-    }, 403, salesAdmin);
+    await fail(
+      "automation.datanode.grant.create",
+      {
+        nodeId: ordersNode.id,
+        subjectKind: "department",
+        subjectId: eng.id,
+      },
+      403,
+      salesAdmin,
+    );
     // East user can read via delegated child grant!
-    const eastReadViaChild = await ok<DataSyncStepSummary>("automation.datanode.read", { nodeId: ordersNode.id }, eastUser);
+    const eastReadViaChild = await ok<DataSyncStepSummary>(
+      "automation.datanode.read",
+      { nodeId: ordersNode.id },
+      eastUser,
+    );
     assert.equal(eastReadViaChild.rowCount, 2);
     // Withdrawing upper /Sales grant ATOMICALLY cascades and revokes child /Sales/East grant!
-    const cascaded = await ok<{ nodeId: string; revokedIds: string[] }>("automation.datanode.grant.revoke", { grantId: parentSalesGrant.id }, ada);
+    const cascaded = await ok<{ nodeId: string; revokedIds: string[] }>(
+      "automation.datanode.grant.revoke",
+      { grantId: parentSalesGrant.id },
+      ada,
+    );
     assert.equal(cascaded.revokedIds.length, 2);
     assert.ok(cascaded.revokedIds.includes(parentSalesGrant.id));
     assert.ok(cascaded.revokedIds.includes(childEastGrant.id));
     await fail("automation.datanode.read", { nodeId: ordersNode.id }, 403, eastUser);
 
     // Re-grant /Sales and below for later Copilot & version tests
-    await ok("automation.datanode.grant.create", {
-      nodeId: ordersNode.id,
-      subjectKind: "department",
-      subjectId: sales.id,
-      includeDescendants: true,
-    }, ada);
+    await ok(
+      "automation.datanode.grant.create",
+      {
+        nodeId: ordersNode.id,
+        subjectKind: "department",
+        subjectId: sales.id,
+        includeDescendants: true,
+      },
+      ada,
+    );
 
     // Sales Admin views org node in admin.list for onward granting, with raw SQL/HTTP spec & allowedTables REDACTED (Finding 6)!
     const deptAdminNodes = await ok<{ nodes: DataNodeAdminView[] }>("automation.datanode.admin.list", {}, salesAdmin);
     const orgNodeAsDeptAdmin = deptAdminNodes.nodes.find((n) => n.id === ordersNode.id);
     assert.ok(orgNodeAsDeptAdmin, "dept admin with regrantable parent grant sees org node metadata");
     assert.equal(orgNodeAsDeptAdmin.spec, undefined, "org node raw SQL/HTTP spec must be redacted from non-org-admins");
-    assert.deepEqual(orgNodeAsDeptAdmin.allowedTables, [], "org node allowedTables must be redacted from non-org-admins");
+    assert.deepEqual(
+      orgNodeAsDeptAdmin.allowedTables,
+      [],
+      "org node allowedTables must be redacted from non-org-admins",
+    );
 
     // MCP administration gate (Finding 7): admin-only BP52 tools are NOT exposed over MCP when workspace.mcpAdministration is off!
     const mcpToolsRes = await world.server.mcp("tools/list", {}, ada);
@@ -489,106 +653,192 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Fail-closed caller.department / caller.departmentPath (Finding 5): member with NO primary department gets 412!
     const noDeptUser = await world.server.person("nodeptuser", "member");
-    await ok("automation.datanode.grant.create", {
-      nodeId: ordersNode.id,
-      subjectKind: "user",
-      subjectId: "nodeptuser",
-    }, ada);
+    await ok(
+      "automation.datanode.grant.create",
+      {
+        nodeId: ordersNode.id,
+        subjectKind: "user",
+        subjectId: "nodeptuser",
+      },
+      ada,
+    );
     await fail("automation.datanode.read", { nodeId: ordersNode.id }, 412, noDeptUser);
 
     // Polish Note 1: non-admin running a node with a broken SQL query receives sanitized error without leaking table/SQL!
-    const brokenNode = await ok<DataNodeAdminView>("automation.datanode.create", {
-      connectionId: orgConn.id,
-      name: "Broken Query Node",
-      description: "References missing table to test error sanitization",
-      kind: "database_query",
-      accessMode: "read",
-      spec: { queryTemplate: "SELECT secret_col FROM nonexistent_internal_table_xyz" },
-      parameterSchema: [],
-      callerBindings: {},
-      allowedTables: ["nonexistent_internal_table_xyz"],
-      allowedColumns: [],
-      rowLimit: 10,
-    }, ada);
-    await ok("automation.datanode.grant.create", { nodeId: brokenNode.id, subjectKind: "user", subjectId: "eastuser" }, ada);
+    const brokenNode = await ok<DataNodeAdminView>(
+      "automation.datanode.create",
+      {
+        connectionId: orgConn.id,
+        name: "Broken Query Node",
+        description: "References missing table to test error sanitization",
+        kind: "database_query",
+        accessMode: "read",
+        spec: { queryTemplate: "SELECT secret_col FROM nonexistent_internal_table_xyz" },
+        parameterSchema: [],
+        callerBindings: {},
+        allowedTables: ["nonexistent_internal_table_xyz"],
+        allowedColumns: [],
+        rowLimit: 10,
+      },
+      ada,
+    );
+    await ok(
+      "automation.datanode.grant.create",
+      { nodeId: brokenNode.id, subjectKind: "user", subjectId: "eastuser" },
+      ada,
+    );
     const sanitizedErr = await fail("automation.datanode.read", { nodeId: brokenNode.id }, 503, eastUser);
-    assert.equal(sanitizedErr.message?.includes("nonexistent_internal_table_xyz"), false, "driver error must not leak table names to non-admins");
+    assert.equal(
+      sanitizedErr.message?.includes("nonexistent_internal_table_xyz"),
+      false,
+      "driver error must not leak table names to non-admins",
+    );
     await ok("automation.datanode.delete", { id: brokenNode.id }, ada);
 
     // Finding 4: dataconnection.admin.update MUST re-validate SSRF whenever config OR secret changes (even without address)!
-    const pgUpdateTest = await ok<DataConnectionView>("automation.dataconnection.admin.create", {
-      layer: "organization",
-      name: "SSRF Update Guard Test",
-      kind: "postgres",
-      address: "127.0.0.1:5432/postgres",
-      config: { host: "127.0.0.1", port: 5432, database: "postgres" },
-    }, ada);
-    await fail("automation.dataconnection.admin.update", {
-      id: pgUpdateTest.id,
-      config: { host: "169.254.169.254", port: 5432, database: "postgres" },
-    }, 403, ada);
-    await fail("automation.dataconnection.admin.update", {
-      id: pgUpdateTest.id,
-      secret: "postgres://user:pass@169.254.169.254:5432/postgres",
-    }, 403, ada);
+    const pgUpdateTest = await ok<DataConnectionView>(
+      "automation.dataconnection.admin.create",
+      {
+        layer: "organization",
+        name: "SSRF Update Guard Test",
+        kind: "postgres",
+        address: "127.0.0.1:5432/postgres",
+        config: { host: "127.0.0.1", port: 5432, database: "postgres" },
+      },
+      ada,
+    );
+    await fail(
+      "automation.dataconnection.admin.update",
+      {
+        id: pgUpdateTest.id,
+        config: { host: "169.254.169.254", port: 5432, database: "postgres" },
+      },
+      403,
+      ada,
+    );
+    await fail(
+      "automation.dataconnection.admin.update",
+      {
+        id: pgUpdateTest.id,
+        secret: "postgres://user:pass@169.254.169.254:5432/postgres",
+      },
+      403,
+      ada,
+    );
     await ok("automation.dataconnection.admin.delete", { id: pgUpdateTest.id }, ada);
 
     // =========================================================================
     // SCENARIO 2: Personal Connections, BP51 Policy, 0042 Outbound Approval Floor, Kill Switch & Offboarding
     // =========================================================================
-    const defaultPolicy = await ok<{ allowed: boolean; policy: string; outboundWritePolicy: string }>("automation.dataconnection.personal.policy", {}, eastUser);
+    const defaultPolicy = await ok<{ allowed: boolean; policy: string; outboundWritePolicy: string }>(
+      "automation.dataconnection.personal.policy",
+      {},
+      eastUser,
+    );
     assert.equal(defaultPolicy.allowed, true);
     assert.equal(defaultPolicy.policy, "everyone");
     assert.equal(defaultPolicy.outboundWritePolicy, "ask_first");
 
     // Finding 1: Personal connections NEVER allow local host SQLite files!
-    await fail("automation.dataconnection.create", {
-      layer: "personal", name: "Disallowed Personal SQLite", kind: "sqlite", address: srcDb.path, config: { sqlitePath: srcDb.path },
-    }, 403, eastUser);
+    await fail(
+      "automation.dataconnection.create",
+      {
+        layer: "personal",
+        name: "Disallowed Personal SQLite",
+        kind: "sqlite",
+        address: srcDb.path,
+        config: { sqlitePath: srcDb.path },
+      },
+      403,
+      eastUser,
+    );
 
     // Test BP51 personal connection policies: nobody -> blocks; selected(east) -> allows east, blocks west; restore everyone
     await setOrgSetting("automation.personalConnections.policy", "nobody");
-    await fail("automation.dataconnection.create", {
-      layer: "personal", name: "Blocked", kind: "http", address: mockApi.url, config: { authKind: "none" },
-    }, 403, eastUser);
+    await fail(
+      "automation.dataconnection.create",
+      {
+        layer: "personal",
+        name: "Blocked",
+        kind: "http",
+        address: mockApi.url,
+        config: { authKind: "none" },
+      },
+      403,
+      eastUser,
+    );
 
     await setOrgSetting("automation.personalConnections.policy", "selected");
     await setOrgSetting("automation.personalConnections.departmentIds", [east.id]);
-    await fail("automation.dataconnection.create", {
-      layer: "personal", name: "West Blocked", kind: "http", address: mockApi.url, config: { authKind: "none" },
-    }, 403, westUser);
+    await fail(
+      "automation.dataconnection.create",
+      {
+        layer: "personal",
+        name: "West Blocked",
+        kind: "http",
+        address: mockApi.url,
+        config: { authKind: "none" },
+      },
+      403,
+      westUser,
+    );
 
     // East is allowed to create a personal HTTP connection!
-    const eastPersonalHttp = await ok<DataConnectionView>("automation.dataconnection.create", {
-      layer: "personal",
-      name: "East Personal CRM API",
-      kind: "http",
-      address: mockApi.url,
-      config: { authKind: "bearer" },
-      secret: "super-secret-personal-token",
-    }, eastUser);
+    const eastPersonalHttp = await ok<DataConnectionView>(
+      "automation.dataconnection.create",
+      {
+        layer: "personal",
+        name: "East Personal CRM API",
+        kind: "http",
+        address: mockApi.url,
+        config: { authKind: "bearer" },
+        secret: "super-secret-personal-token",
+      },
+      eastUser,
+    );
     assert.equal(eastPersonalHttp.accessMode, "read_only");
     assert.equal(eastPersonalHttp.secretSet, true);
     assert.equal(JSON.stringify(eastPersonalHttp).includes("super-secret-personal-token"), false);
 
     // A grant to manage a connection must not confer the ability to redirect its stored credential.
-    const warehouse = await ok<DataConnectionView>("automation.dataconnection.admin.create", {
-      layer: "organization", name: "Reports", kind: "databricks", address: "https://127.0.0.1",
-      config: { warehouse: "reports" }, secret: "fixture-warehouse-key",
-    }, ada);
+    const warehouse = await ok<DataConnectionView>(
+      "automation.dataconnection.admin.create",
+      {
+        layer: "organization",
+        name: "Reports",
+        kind: "databricks",
+        address: "https://127.0.0.1",
+        config: { warehouse: "reports" },
+        secret: "fixture-warehouse-key",
+      },
+      ada,
+    );
     const move = { id: warehouse.id, address: "https://127.0.0.1:8443" };
     await fail("automation.dataconnection.admin.update", move, 400, ada);
-    const changed = await ok<DataConnectionView>("automation.dataconnection.admin.update", {
-      ...move, secret: "fixture-replacement-key",
-    }, ada);
+    const changed = await ok<DataConnectionView>(
+      "automation.dataconnection.admin.update",
+      {
+        ...move,
+        secret: "fixture-replacement-key",
+      },
+      ada,
+    );
     assert.equal(changed.address, move.address + "/");
     assert.equal(changed.secretSet, true);
     await ok("automation.dataconnection.admin.delete", { id: warehouse.id }, ada);
 
-    const personalSql = await ok<DataConnectionView>("automation.dataconnection.create", {
-      layer: "personal", name: "Sales", kind: "mysql", address: "127.0.0.1",
-      config: { host: "127.0.0.1", database: "sales", user: "reader" }, secret: "fixture-reader-key",
-    }, eastUser);
+    const personalSql = await ok<DataConnectionView>(
+      "automation.dataconnection.create",
+      {
+        layer: "personal",
+        name: "Sales",
+        kind: "mysql",
+        address: "127.0.0.1",
+        config: { host: "127.0.0.1", database: "sales", user: "reader" },
+        secret: "fixture-reader-key",
+      },
+      eastUser,
+    );
     await fail("automation.dataconnection.update", { id: personalSql.id, config: { port: 3307 } }, 400, eastUser);
     await ok("automation.dataconnection.update", { id: personalSql.id, config: { timeoutMs: 5000 } }, eastUser);
     await setOrgSetting("automation.personalConnections.policy", "nobody");
@@ -598,59 +848,103 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Restore everyone so westUser can also create a personal connection for offboarding check
     await setOrgSetting("automation.personalConnections.policy", "everyone");
-    const westPersonalHttp = await ok<DataConnectionView>("automation.dataconnection.create", {
-      layer: "personal",
-      name: "West Personal API",
-      kind: "http",
-      address: mockApi.url,
-      config: { authKind: "none" },
-    }, westUser);
+    const westPersonalHttp = await ok<DataConnectionView>(
+      "automation.dataconnection.create",
+      {
+        layer: "personal",
+        name: "West Personal API",
+        kind: "http",
+        address: mockApi.url,
+        config: { authKind: "none" },
+      },
+      westUser,
+    );
 
     // Personal connection isolation: westUser cannot see or use eastUser's personal connections!
-    const westPersonalList = await ok<{ connections: DataConnectionView[] }>("automation.dataconnection.list", { layer: "personal" }, westUser);
-    assert.equal(westPersonalList.connections.some((c) => c.id === eastPersonalHttp.id), false);
-    await fail("automation.datanode.read", {
-      connectionId: eastPersonalHttp.id,
-      http: { method: "GET", path: "/items", rowsPath: "data.rows" },
-    }, 403, westUser);
+    const westPersonalList = await ok<{ connections: DataConnectionView[] }>(
+      "automation.dataconnection.list",
+      { layer: "personal" },
+      westUser,
+    );
+    assert.equal(
+      westPersonalList.connections.some((c) => c.id === eastPersonalHttp.id),
+      false,
+    );
+    await fail(
+      "automation.datanode.read",
+      {
+        connectionId: eastPersonalHttp.id,
+        http: { method: "GET", path: "/items", rowsPath: "data.rows" },
+      },
+      403,
+      westUser,
+    );
 
     // East reads from personal read-only HTTP API directly (allowed without approval!)
-    const personalHttpRead = await ok<DataSyncStepSummary>("automation.datanode.read", {
-      connectionId: eastPersonalHttp.id,
-      http: { method: "GET", path: "/items", rowsPath: "data.rows" },
-    }, eastUser);
+    const personalHttpRead = await ok<DataSyncStepSummary>(
+      "automation.datanode.read",
+      {
+        connectionId: eastPersonalHttp.id,
+        http: { method: "GET", path: "/items", rowsPath: "data.rows" },
+      },
+      eastUser,
+    );
     assert.equal(personalHttpRead.rowCount, 2);
     const inventory = { connectionId: eastPersonalHttp.id, http: { method: "GET", path: "/inventory" } };
     const inventoryPage = await ok<DataSyncStepSummary>("automation.datanode.read", inventory, eastUser);
     assert.equal(inventoryPage.next, 20);
-    const rest = await ok<DataSyncStepSummary>("automation.datanode.read", {
-      ...inventory, offset: inventoryPage.next, snapshot: inventoryPage.snapshot,
-    }, eastUser);
+    const rest = await ok<DataSyncStepSummary>(
+      "automation.datanode.read",
+      {
+        ...inventory,
+        offset: inventoryPage.next,
+        snapshot: inventoryPage.snapshot,
+      },
+      eastUser,
+    );
     assert.equal(rest.sampleRows.length, 7);
     assert.deepEqual(rest.sampleRows.at(-1), { units: 27 });
     const aggregate = { operation: "sum", column: "units" };
     const sum = await ok<DataSyncStepSummary>("automation.datanode.read", { ...inventory, aggregate }, eastUser);
     assert.deepEqual(sum.aggregate, { ...aggregate, value: 378, count: 27 });
     await fail("automation.datanode.read", { ...inventory, aggregate, rowLimit: 10 }, 412, eastUser);
-    await fail("automation.datanode.read", { ...inventory, aggregate, http: { method: "GET", path: "/partial" } }, 412, eastUser);
+    await fail(
+      "automation.datanode.read",
+      { ...inventory, aggregate, http: { method: "GET", path: "/partial" } },
+      412,
+      eastUser,
+    );
     await fail("automation.datanode.read", { ...inventory, http: { method: "GET", path: "/failure" } }, 503, eastUser);
 
     const countRows = (path: string) => ({
-      ...inventory, http: { method: "GET", path, rowsPath: "data.rows" }, aggregate: { operation: "count" },
+      ...inventory,
+      http: { method: "GET", path, rowsPath: "data.rows" },
+      aggregate: { operation: "count" },
     });
     for (const path of ["/login", "/broken", "/missing"]) {
       await fail("automation.datanode.read", countRows(path), 503, eastUser);
     }
     await fail("automation.datanode.read", countRows("/nested"), 412, eastUser);
-    assert.equal((await ok<DataSyncStepSummary>("automation.datanode.read", countRows("/empty"), eastUser)).aggregate?.value, 0);
+    assert.equal(
+      (await ok<DataSyncStepSummary>("automation.datanode.read", countRows("/empty"), eastUser)).aggregate?.value,
+      0,
+    );
 
     // Decision 0042 safety floor (Finding 3): outbound write via personal HTTP connection REQUIRES payload-bound explicit approval!
-    const blockedWrite = await fail("automation.datanode.write", {
-      connectionId: eastPersonalHttp.id,
-      http: { method: "POST", path: "/orders", bodyTemplate: { item: "Widget", qty: 5 } },
-    }, 403, eastUser);
+    const blockedWrite = await fail(
+      "automation.datanode.write",
+      {
+        connectionId: eastPersonalHttp.id,
+        http: { method: "POST", path: "/orders", bodyTemplate: { item: "Widget", qty: 5 } },
+      },
+      403,
+      eastUser,
+    );
     assert.equal(blockedWrite.detail?.resolution, "approve_yourself");
-    assert.match(blockedWrite.message ?? "", /^Sending data out of the workspace through “.+” needs your approval each time\.$/);
+    assert.match(
+      blockedWrite.message ?? "",
+      /^Sending data out of the workspace through “.+” needs your approval each time\.$/,
+    );
     const reqInfo = blockedWrite.detail?.request as { id: string; state: string };
     assert.equal(reqInfo.state, "waiting");
     assert.equal(mockApi.posts.length, 0, "outbound POST must NOT have fired before explicit approval");
@@ -659,40 +953,63 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await ok("workspace.request.decide", { id: reqInfo.id, decision: "approve" }, eastUser);
 
     // Finding 3A: Tampering with bodyTemplate while reusing reqInfo.id MUST BE REJECTED!
-    await fail("automation.datanode.write", {
-      connectionId: eastPersonalHttp.id,
-      http: { method: "POST", path: "/orders", bodyTemplate: { item: "Tampered", qty: 999 } },
-      approvalRequestId: reqInfo.id,
-    }, 403, eastUser);
+    await fail(
+      "automation.datanode.write",
+      {
+        connectionId: eastPersonalHttp.id,
+        http: { method: "POST", path: "/orders", bodyTemplate: { item: "Tampered", qty: 999 } },
+        approvalRequestId: reqInfo.id,
+      },
+      403,
+      eastUser,
+    );
     assert.equal(mockApi.posts.length, 0, "tampered payload must NOT fire using previous approval");
 
     // Finding 3B: Cross-user approval theft MUST BE REJECTED!
-    await fail("automation.datanode.write", {
-      connectionId: westPersonalHttp.id,
-      http: { method: "POST", path: "/orders", bodyTemplate: { item: "Widget", qty: 5 } },
-      approvalRequestId: reqInfo.id,
-    }, 403, westUser);
+    await fail(
+      "automation.datanode.write",
+      {
+        connectionId: westPersonalHttp.id,
+        http: { method: "POST", path: "/orders", bodyTemplate: { item: "Widget", qty: 5 } },
+        approvalRequestId: reqInfo.id,
+      },
+      403,
+      westUser,
+    );
     assert.equal(mockApi.posts.length, 0, "another user cannot steal eastUser's approvalRequestId");
 
     // Retry EXACT approved payload -> executes ONCE!
-    const approvedWrite = await ok<DataSyncStepSummary>("automation.datanode.write", {
-      connectionId: eastPersonalHttp.id,
-      http: { method: "POST", path: "/orders", bodyTemplate: { item: "Widget", qty: 5 } },
-      approvalRequestId: reqInfo.id,
-    }, eastUser);
+    const approvedWrite = await ok<DataSyncStepSummary>(
+      "automation.datanode.write",
+      {
+        connectionId: eastPersonalHttp.id,
+        http: { method: "POST", path: "/orders", bodyTemplate: { item: "Widget", qty: 5 } },
+        approvalRequestId: reqInfo.id,
+      },
+      eastUser,
+    );
     assert.equal(approvedWrite.rowCount, 1);
     assert.equal(mockApi.posts.length, 1);
 
     // Finding 3C: Replaying the exact same write after approval was spent MUST BE REJECTED and require a fresh confirmation!
-    const replayBlocked = await fail("automation.datanode.write", {
-      connectionId: eastPersonalHttp.id,
-      http: { method: "POST", path: "/orders", bodyTemplate: { item: "Widget", qty: 5 } },
-    }, 403, eastUser);
+    const replayBlocked = await fail(
+      "automation.datanode.write",
+      {
+        connectionId: eastPersonalHttp.id,
+        http: { method: "POST", path: "/orders", bodyTemplate: { item: "Widget", qty: 5 } },
+      },
+      403,
+      eastUser,
+    );
     assert.equal(replayBlocked.detail?.resolution, "approve_yourself");
     assert.equal(mockApi.posts.length, 1, "spent approval must NEVER replay");
 
     // Org admin sees personal connection metadata (NEVER secrets!) via dedicated administrative capability and uses kill switch!
-    const adminPersonal = await ok<{ connections: DataConnectionView[] }>("automation.dataconnection.personal.list", {}, ada);
+    const adminPersonal = await ok<{ connections: DataConnectionView[] }>(
+      "automation.dataconnection.personal.list",
+      {},
+      ada,
+    );
     const observed = adminPersonal.connections.find((c) => c.id === eastPersonalHttp.id);
     assert.ok(observed);
     assert.equal(observed.ownerUserId, "eastuser");
@@ -704,101 +1021,161 @@ for (const engine of ["sqlite", "postgres"] as const) {
     await fail("automation.dataconnection.personal.disable", { id: eastPersonalHttp.id }, 403, eastUser);
     await fail("automation.dataconnection.delete", { id: eastPersonalHttp.id }, 403, ada);
 
-    const byOwner = await ok<DataConnectionView>("automation.dataconnection.update", {
-      id: eastPersonalHttp.id, enabled: false,
-    }, eastUser);
+    const byOwner = await ok<DataConnectionView>(
+      "automation.dataconnection.update",
+      {
+        id: eastPersonalHttp.id,
+        enabled: false,
+      },
+      eastUser,
+    );
     assert.equal(byOwner.disabledBy, byOwner.ownerUserId);
     assert.equal(byOwner.disabledReason, undefined);
     await ok("automation.dataconnection.update", { id: eastPersonalHttp.id, enabled: true }, eastUser);
-    const byAdmin = await ok<DataConnectionView>("automation.dataconnection.personal.disable", {
-      id: eastPersonalHttp.id,
-    }, ada);
+    const byAdmin = await ok<DataConnectionView>(
+      "automation.dataconnection.personal.disable",
+      {
+        id: eastPersonalHttp.id,
+      },
+      ada,
+    );
     assert.equal(byAdmin.disabledBy, "ada");
     assert.equal(byAdmin.disabledReason, undefined);
     const oldDefault = "Disabled by organization administrator.";
-    const annotated = await ok<DataConnectionView>("automation.dataconnection.personal.disable", {
-      id: eastPersonalHttp.id, reason: oldDefault,
-    }, ada);
+    const annotated = await ok<DataConnectionView>(
+      "automation.dataconnection.personal.disable",
+      {
+        id: eastPersonalHttp.id,
+        reason: oldDefault,
+      },
+      ada,
+    );
     assert.equal(annotated.disabledReason, oldDefault);
-    await ok("automation.dataconnection.personal.disable", {
-      id: eastPersonalHttp.id,
-      enabled: false,
-      reason: "Kill switch activated by security admin",
-    }, ada);
+    await ok(
+      "automation.dataconnection.personal.disable",
+      {
+        id: eastPersonalHttp.id,
+        enabled: false,
+        reason: "Kill switch activated by security admin",
+      },
+      ada,
+    );
     await fail("automation.dataconnection.update", { id: eastPersonalHttp.id, enabled: true }, 403, eastUser);
-    await fail("automation.datanode.read", {
-      connectionId: eastPersonalHttp.id,
-      http: { method: "GET", path: "/items", rowsPath: "data.rows" },
-    }, 403, eastUser);
+    await fail(
+      "automation.datanode.read",
+      {
+        connectionId: eastPersonalHttp.id,
+        http: { method: "GET", path: "/items", rowsPath: "data.rows" },
+      },
+      403,
+      eastUser,
+    );
 
     // Member offboarding / suspension immediately disables their personal connection!
     await ok("organization.member.update", { userId: "westuser", state: "suspended" }, ada);
     await new Promise((r) => setTimeout(r, 150));
-    const afterSuspend = await ok<{ connections: DataConnectionView[] }>("automation.dataconnection.personal.list", {}, ada);
+    const afterSuspend = await ok<{ connections: DataConnectionView[] }>(
+      "automation.dataconnection.personal.list",
+      {},
+      ada,
+    );
     const westAfter = afterSuspend.connections.find((c) => c.id === westPersonalHttp.id);
     assert.equal(westAfter?.enabled, false, "suspended member's personal connection must be immediately disabled");
     // Re-activate westUser so other assertions can reference them if needed (connection stays disabled!)
     await ok("organization.member.update", { userId: "westuser", state: "active" }, ada);
-    await fail("automation.datanode.read", {
-      connectionId: westPersonalHttp.id,
-      http: { method: "GET", path: "/items", rowsPath: "data.rows" },
-    }, 403, westUser);
+    await fail(
+      "automation.datanode.read",
+      {
+        connectionId: westPersonalHttp.id,
+        http: { method: "GET", path: "/items", rowsPath: "data.rows" },
+      },
+      403,
+      westUser,
+    );
 
     // =========================================================================
     // SCENARIO 3 & ALL 7 SAFEGUARDS
     // =========================================================================
 
     // 1. Create BP30 sensitivity label with enforcement rules: noExternalSharing + noDownload
-    const confLabel = await ok<{ id: string; name: string }>("drive.label.definition.create", {
-      name: "Confidential Sales Data",
-      description: "Blocks external sharing and downloads/exports",
-      color: "red",
-      fields: [],
-      rules: { noExternalSharing: true, noDownload: true },
-    }, ada);
+    const confLabel = await ok<{ id: string; name: string }>(
+      "drive.label.definition.create",
+      {
+        name: "Confidential Sales Data",
+        description: "Blocks external sharing and downloads/exports",
+        color: "red",
+        fields: [],
+        rules: { noExternalSharing: true, noDownload: true },
+      },
+      ada,
+    );
 
     // Publish a labelled node returning 55 rows from big_sales
-    const bigSalesNode = await ok<DataNodeAdminView>("automation.datanode.create", {
-      connectionId: orgConn.id,
-      name: "Big Sales Export",
-      description: "Full 55-row confidential sales table",
-      kind: "database_query",
-      accessMode: "read",
-      spec: { queryTemplate: "SELECT id, region, total FROM big_sales ORDER BY id" },
-      parameterSchema: [],
-      callerBindings: {},
-      allowedTables: ["big_sales"],
-      allowedColumns: ["id", "region", "total"],
-      rowLimit: 1000,
-      sensitivityLabelId: confLabel.id,
-      adminContact: "sec-ops@company.example",
-    }, ada);
-    await ok("automation.datanode.grant.create", {
-      nodeId: bigSalesNode.id,
-      subjectKind: "department",
-      subjectId: sales.id,
-      includeDescendants: true,
-    }, ada);
+    const bigSalesNode = await ok<DataNodeAdminView>(
+      "automation.datanode.create",
+      {
+        connectionId: orgConn.id,
+        name: "Big Sales Export",
+        description: "Full 55-row confidential sales table",
+        kind: "database_query",
+        accessMode: "read",
+        spec: { queryTemplate: "SELECT id, region, total FROM big_sales ORDER BY id" },
+        parameterSchema: [],
+        callerBindings: {},
+        allowedTables: ["big_sales"],
+        allowedColumns: ["id", "region", "total"],
+        rowLimit: 1000,
+        sensitivityLabelId: confLabel.id,
+        adminContact: "sec-ops@company.example",
+      },
+      ada,
+    );
+    await ok(
+      "automation.datanode.grant.create",
+      {
+        nodeId: bigSalesNode.id,
+        subjectKind: "department",
+        subjectId: sales.id,
+        includeDescendants: true,
+      },
+      ada,
+    );
 
     // Create target Spreadsheet owned by eastUser and a sync Flow
-    const targetSheet = await ok<{ id: string; name: string }>("office.document.create", {
-      kind: "sheet",
-      name: "Quarterly Sales Sync",
-    }, eastUser);
+    const targetSheet = await ok<{ id: string; name: string }>(
+      "office.document.create",
+      {
+        kind: "sheet",
+        name: "Quarterly Sales Sync",
+      },
+      eastUser,
+    );
     const syncDef: FlowDocument = {
-      document: { dsl: flowDslVersion, namespace: "default", name: "sales-sync", version: "1.0.0", title: "Sales Sync Flow" },
-      do: [{
-        syncBigSales: {
-          call: "automation.datasync.sync:1@default",
-          with: {
-            nodeId: bigSalesNode.id,
-            targetFileId: targetSheet.id,
+      document: {
+        dsl: flowDslVersion,
+        namespace: "default",
+        name: "sales-sync",
+        version: "1.0.0",
+        title: "Sales Sync Flow",
+      },
+      do: [
+        {
+          syncBigSales: {
+            call: "automation.datasync.sync:1@default",
+            with: {
+              nodeId: bigSalesNode.id,
+              targetFileId: targetSheet.id,
+            },
+            export: { as: "${ . }" },
           },
-          export: { as: "${ . }" },
         },
-      }],
+      ],
     };
-    const syncFlow = await ok<FlowView>("automation.flow.create", { definition: syncDef, name: "Sales Sync Flow" }, eastUser);
+    const syncFlow = await ok<FlowView>(
+      "automation.flow.create",
+      { definition: syncDef, name: "Sales Sync Flow" },
+      eastUser,
+    );
     // Verify nodeVersion was auto-pinned to 1 on save!
     const pinnedTask = (syncFlow.definition.do[0] as Record<string, { with: Record<string, unknown> }>).syncBigSales;
     assert.equal(pinnedTask.with.nodeVersion, 1);
@@ -815,36 +1192,78 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(stepSummary.appliedLabelId, confLabel.id);
 
     // Verify all 55 rows (+ header = 56 rows) were actually written to the target Spreadsheet!
-    const sheetData = await ok<{ values: unknown[][] }>("office.sheet.read", { id: targetSheet.id, range: "A1:C56" }, eastUser);
+    const sheetData = await ok<{ values: unknown[][] }>(
+      "office.sheet.read",
+      { id: targetSheet.id, range: "A1:C56" },
+      eastUser,
+    );
     assert.equal(sheetData.values.length, 56);
     assert.deepEqual(sheetData.values[0], ["id", "region", "total"]);
     assert.equal(sheetData.values[55][0], 55);
 
     // Safeguard 1: BP30 sensitivity label followed the data onto the Spreadsheet!
-    const fileLabels = await ok<{ labelId: string; labelName: string }[]>("drive.file.label.list", { id: targetSheet.id }, eastUser);
+    const fileLabels = await ok<{ labelId: string; labelName: string }[]>(
+      "drive.file.label.list",
+      { id: targetSheet.id },
+      eastUser,
+    );
     assert.ok(fileLabels.some((l) => l.labelId === confLabel.id));
     // External sharing with guest is BLOCKED by label rule!
-    await fail("drive.access.grant", { id: targetSheet.id, subject: { kind: "user", id: "outsider" }, role: "viewer" }, 403, eastUser);
+    await fail(
+      "drive.access.grant",
+      { id: targetSheet.id, subject: { kind: "user", id: "outsider" }, role: "viewer" },
+      403,
+      eastUser,
+    );
 
     // Finding 9A: Granting a group that contains a guest on a noExternalSharing-labelled file is BLOCKED!
     const mixedGroup = await ok<{ id: string }>("organization.group.create", { name: "Mixed Partners Group" }, ada);
     await ok("organization.group.member.add", { id: mixedGroup.id, kind: "user", member: "outsider" }, ada);
-    await fail("drive.access.grant", { id: targetSheet.id, subject: { kind: "group", id: mixedGroup.id }, role: "viewer" }, 403, eastUser);
+    await fail(
+      "drive.access.grant",
+      { id: targetSheet.id, subject: { kind: "group", id: mixedGroup.id }, role: "viewer" },
+      403,
+      eastUser,
+    );
 
     // Finding 9B: Existing guest access is cut off IMMEDIATELY once a noExternalSharing label is attached by sync!
-    const preSharedSheet = await ok<{ id: string }>("office.document.create", { kind: "sheet", name: "Pre-Shared Sheet" }, eastUser);
-    await ok("drive.access.grant", { id: preSharedSheet.id, subject: { kind: "user", id: "outsider" }, role: "viewer" }, eastUser);
+    const preSharedSheet = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "sheet", name: "Pre-Shared Sheet" },
+      eastUser,
+    );
+    await ok(
+      "drive.access.grant",
+      { id: preSharedSheet.id, subject: { kind: "user", id: "outsider" }, role: "viewer" },
+      eastUser,
+    );
     await ok("office.sheet.read", { id: preSharedSheet.id, range: "A1:A1" }, guest);
-    await ok("automation.datasync.sync", { nodeId: bigSalesNode.id, nodeVersion: 1, targetFileId: preSharedSheet.id }, eastUser);
+    await ok(
+      "automation.datasync.sync",
+      { nodeId: bigSalesNode.id, nodeVersion: 1, targetFileId: preSharedSheet.id },
+      eastUser,
+    );
     await fail("office.sheet.read", { id: preSharedSheet.id, range: "A1:C5" }, 404, guest);
     const guestFiles = await ok<{ id: string }[]>("drive.file.list", {}, guest);
-    assert.equal(guestFiles.some((f) => f.id === preSharedSheet.id), false, "noExternalSharing label must hide file from existing guest");
+    assert.equal(
+      guestFiles.some((f) => f.id === preSharedSheet.id),
+      false,
+      "noExternalSharing label must hide file from existing guest",
+    );
     // Download/export/print are BLOCKED by label rule (both explain & live export)!
-    const explained = await ok<{ actions: Record<string, { allowed: boolean }> }>("drive.access.explain", { id: targetSheet.id }, eastUser);
+    const explained = await ok<{ actions: Record<string, { allowed: boolean }> }>(
+      "drive.access.explain",
+      { id: targetSheet.id },
+      eastUser,
+    );
     assert.equal(explained.actions.download.allowed, false);
     assert.equal(explained.actions.export.allowed, false);
     assert.equal(explained.actions.print.allowed, false);
-    const exportTask = await ok<{ id: string; state: string }>("office.document.export", { id: targetSheet.id, format: "xlsx" }, eastUser);
+    const exportTask = await ok<{ id: string; state: string }>(
+      "office.document.export",
+      { id: targetSheet.id, format: "xlsx" },
+      eastUser,
+    );
     let settledExport!: { state: string; error?: { code: string; message: string } };
     const expDeadline = Date.now() + 10_000;
     while (Date.now() < expDeadline) {
@@ -856,7 +1275,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(settledExport.error?.code, "forbidden");
 
     // Safeguard 6: Freshness metadata on the synced Spreadsheet + Sync now!
-    const freshness = await ok<{ synced: boolean; freshness?: FileSyncFreshness }>("automation.sync.freshness.get", { fileId: targetSheet.id }, eastUser);
+    const freshness = await ok<{ synced: boolean; freshness?: FileSyncFreshness }>(
+      "automation.sync.freshness.get",
+      { fileId: targetSheet.id },
+      eastUser,
+    );
     assert.equal(freshness.synced, true);
     assert.equal(freshness.freshness?.flowId, syncFlow.id);
     assert.equal(freshness.freshness?.flowName, "Sales Sync Flow");
@@ -864,7 +1287,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(freshness.freshness?.status, "ok");
     assert.equal(freshness.freshness?.canSyncNow, true);
 
-    const syncNowRes = await ok<{ fileId: string; flowId: string; runId: string; state: string }>("automation.sync.now", { fileId: targetSheet.id }, eastUser);
+    const syncNowRes = await ok<{ fileId: string; flowId: string; runId: string; state: string }>(
+      "automation.sync.now",
+      { fileId: targetSheet.id },
+      eastUser,
+    );
     assert.equal(syncNowRes.fileId, targetSheet.id);
     assert.equal(syncNowRes.flowId, syncFlow.id);
     const syncNowRun = await waitForRun(ok, syncNowRes.runId, eastUser);
@@ -872,32 +1299,57 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(syncNowRun.at, world.nowMs(), "run history and retention use the same clock");
 
     // Finding 8A: Person-owned flow CANNOT be triggered via sync.now by another file editor (westUser) or even org admin!
-    await ok("drive.access.grant", { id: targetSheet.id, subject: { kind: "user", id: "westuser" }, role: "editor" }, eastUser);
-    const westFreshness = await ok<{ synced: boolean; freshness?: FileSyncFreshness }>("automation.sync.freshness.get", { fileId: targetSheet.id }, westUser);
+    await ok(
+      "drive.access.grant",
+      { id: targetSheet.id, subject: { kind: "user", id: "westuser" }, role: "editor" },
+      eastUser,
+    );
+    const westFreshness = await ok<{ synced: boolean; freshness?: FileSyncFreshness }>(
+      "automation.sync.freshness.get",
+      { fileId: targetSheet.id },
+      westUser,
+    );
     assert.equal(westFreshness.freshness?.canSyncNow, false);
     await fail("automation.sync.now", { fileId: targetSheet.id }, 403, westUser);
     await fail("automation.sync.now", { fileId: targetSheet.id }, 403, ada);
 
     // Also verify Smart Table (base) target receives synced rows, BP30 label, and freshness metadata!
-    const targetBase = await ok<{ id: string }>("office.document.create", { kind: "base", name: "Confidential Deals Table" }, eastUser);
-    const baseSyncRes = await ok<DataSyncStepSummary>("automation.datasync.sync", {
-      nodeId: bigSalesNode.id,
-      nodeVersion: 1,
-      targetFileId: targetBase.id,
-    }, eastUser);
+    const targetBase = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "base", name: "Confidential Deals Table" },
+      eastUser,
+    );
+    const baseSyncRes = await ok<DataSyncStepSummary>(
+      "automation.datasync.sync",
+      {
+        nodeId: bigSalesNode.id,
+        nodeVersion: 1,
+        targetFileId: targetBase.id,
+      },
+      eastUser,
+    );
     assert.equal(baseSyncRes.rowCount, 55);
     assert.equal(baseSyncRes.sampleRows.length, 20);
     assert.equal(baseSyncRes.appliedLabelId, confLabel.id);
     const baseLabels = await ok<{ labelId: string }[]>("drive.file.label.list", { id: targetBase.id }, eastUser);
     assert.ok(baseLabels.some((l) => l.labelId === confLabel.id));
-    await fail("drive.access.grant", { id: targetBase.id, subject: { kind: "user", id: "outsider" }, role: "viewer" }, 403, eastUser);
+    await fail(
+      "drive.access.grant",
+      { id: targetBase.id, subject: { kind: "user", id: "outsider" }, role: "viewer" },
+      403,
+      eastUser,
+    );
 
     // Immutable Node Versioning & Upgrade Notice + Disabled Node Immediate Stop:
-    const v2Node = await ok<DataNodeAdminView>("automation.datanode.update", {
-      id: bigSalesNode.id,
-      spec: { queryTemplate: "SELECT id, region FROM big_sales ORDER BY id" },
-      allowedColumns: ["id", "region"],
-    }, ada);
+    const v2Node = await ok<DataNodeAdminView>(
+      "automation.datanode.update",
+      {
+        id: bigSalesNode.id,
+        spec: { queryTemplate: "SELECT id, region FROM big_sales ORDER BY id" },
+        allowedColumns: ["id", "region"],
+      },
+      ada,
+    );
     assert.equal(v2Node.currentVersion, 2);
 
     const flowWithNotice = await ok<FlowView>("automation.flow.get", { id: syncFlow.id }, eastUser);
@@ -912,69 +1364,104 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual((pinnedRun.steps[0].outputValue as DataSyncStepSummary).columnNames, ["id", "region", "total"]);
 
     // Disabling node stops flow immediately naming the disabled node & adminContact!
-    await ok("automation.datanode.update", {
-      id: bigSalesNode.id,
-      enabled: false,
-      disabledReason: "Emergency schema freeze",
-      adminContact: "sec-ops@company.example",
-    }, ada);
-    const disabledErr = await fail("automation.datanode.read", { nodeId: bigSalesNode.id, nodeVersion: 1 }, 403, eastUser);
+    await ok(
+      "automation.datanode.update",
+      {
+        id: bigSalesNode.id,
+        enabled: false,
+        disabledReason: "Emergency schema freeze",
+        adminContact: "sec-ops@company.example",
+      },
+      ada,
+    );
+    const disabledErr = await fail(
+      "automation.datanode.read",
+      { nodeId: bigSalesNode.id, nodeVersion: 1 },
+      403,
+      eastUser,
+    );
     assert.match(disabledErr.message ?? "", /Big Sales Export/);
     assert.match(disabledErr.message ?? "", /sec-ops@company\.example/);
     await ok("automation.datanode.update", { id: bigSalesNode.id, enabled: true }, ada);
 
     // Ad-hoc SQL is OFF by default!
-    await fail("automation.datasync.adhoc", {
-      connectionId: orgConn.id,
-      query: "SELECT id FROM orders WHERE region = :region",
-      parameters: { region: "East" },
-    }, 403, eastUser);
+    await fail(
+      "automation.datasync.adhoc",
+      {
+        connectionId: orgConn.id,
+        query: "SELECT id FROM orders WHERE region = :region",
+        parameters: { region: "East" },
+      },
+      403,
+      eastUser,
+    );
     // Enable allowAdhocSql on connection AND grant -> now works (read-only + parameterized + row-limited)!
     await ok("automation.dataconnection.admin.update", { id: orgConn.id, allowAdhocSql: true }, ada);
     await fail("automation.dataconnection.test", { id: orgConn.id }, 403, eastUser);
-    await ok("automation.datanode.grant.create", {
-      nodeId: ordersNode.id,
-      subjectKind: "user",
-      subjectId: "eastuser",
-      allowAdhocSql: true,
-    }, ada);
+    await ok(
+      "automation.datanode.grant.create",
+      {
+        nodeId: ordersNode.id,
+        subjectKind: "user",
+        subjectId: "eastuser",
+        allowAdhocSql: true,
+      },
+      ada,
+    );
     const sharedProbe = await ok<{ ok: boolean }>("automation.dataconnection.test", { id: orgConn.id }, eastUser);
     assert.equal(sharedProbe.ok, true);
     assert.equal("sampleRows" in sharedProbe, false);
     const sqlNodes = await tool<{ nodes: UsableDataNode[] }>("automation_datanode_list", {}, eastUser);
-    assert.equal(sqlNodes.value.nodes.find(node => node.id === ordersNode.id)?.adhocConnectionId, orgConn.id);
-    const adhocRes = await ok<DataSyncStepSummary>("automation.datasync.adhoc", {
-      connectionId: orgConn.id,
-      query: "SELECT id, region FROM orders WHERE region = :region",
-      parameters: { region: "East" },
-    }, eastUser);
+    assert.equal(sqlNodes.value.nodes.find((node) => node.id === ordersNode.id)?.adhocConnectionId, orgConn.id);
+    const adhocRes = await ok<DataSyncStepSummary>(
+      "automation.datasync.adhoc",
+      {
+        connectionId: orgConn.id,
+        query: "SELECT id, region FROM orders WHERE region = :region",
+        parameters: { region: "East" },
+      },
+      eastUser,
+    );
     assert.equal(adhocRes.rowCount, 2);
     // Write SQL in ad-hoc is STILL rejected!
-    await fail("automation.datasync.adhoc", {
-      connectionId: orgConn.id,
-      query: "DELETE FROM orders WHERE id = 1",
-    }, 403, eastUser);
+    await fail(
+      "automation.datasync.adhoc",
+      {
+        connectionId: orgConn.id,
+        query: "DELETE FROM orders WHERE id = 1",
+      },
+      403,
+      eastUser,
+    );
 
     // Safeguard 3: Protect the source (`maxConcurrentQueries` + `allowedRunWindow`)
-    const slowHttpConn = await ok<DataConnectionView>("automation.dataconnection.admin.create", {
-      layer: "organization",
-      name: "Throttled Warehouse API",
-      kind: "http",
-      address: mockApi.url,
-      config: { authKind: "none" },
-      maxConcurrentQueries: 2,
-    }, ada);
-    const slowNode = await ok<DataNodeAdminView>("automation.datanode.create", {
-      connectionId: slowHttpConn.id,
-      name: "Slow Report API",
-      description: "Throttled API endpoint",
-      kind: "http_operation",
-      accessMode: "read",
-      spec: { method: "GET", path: "/slow", rowsPath: "rows" },
-      parameterSchema: [],
-      callerBindings: {},
-      rowLimit: 100,
-    }, ada);
+    const slowHttpConn = await ok<DataConnectionView>(
+      "automation.dataconnection.admin.create",
+      {
+        layer: "organization",
+        name: "Throttled Warehouse API",
+        kind: "http",
+        address: mockApi.url,
+        config: { authKind: "none" },
+        maxConcurrentQueries: 2,
+      },
+      ada,
+    );
+    const slowNode = await ok<DataNodeAdminView>(
+      "automation.datanode.create",
+      {
+        connectionId: slowHttpConn.id,
+        name: "Slow Report API",
+        description: "Throttled API endpoint",
+        kind: "http_operation",
+        accessMode: "read",
+        spec: { method: "GET", path: "/slow", rowsPath: "rows" },
+        parameterSchema: [],
+        callerBindings: {},
+        rowLimit: 100,
+      },
+      ada,
+    );
     mockApi.slowDelayMs = 400;
     const [r1, r2, r3] = await Promise.all([
       world.server.capability("automation.datanode.read", { nodeId: slowNode.id }, ada),
@@ -986,49 +1473,79 @@ for (const engine of ["sqlite", "postgres"] as const) {
     mockApi.slowDelayMs = 0;
 
     // Allowed run window (clock is 10:00 UTC -> night window 22:00-06:00 rejects; 08:00-18:00 allows!)
-    await ok("automation.dataconnection.admin.update", {
-      id: slowHttpConn.id,
-      allowedRunWindow: { startHour: 22, endHour: 6, timezone: "UTC" },
-    }, ada);
+    await ok(
+      "automation.dataconnection.admin.update",
+      {
+        id: slowHttpConn.id,
+        allowedRunWindow: { startHour: 22, endHour: 6, timezone: "UTC" },
+      },
+      ada,
+    );
     const outsideWin = await fail("automation.datanode.read", { nodeId: slowNode.id }, 412, ada);
     assert.equal(outsideWin.detail?.reason, "outside_run_window");
-    await ok("automation.dataconnection.admin.update", {
-      id: slowHttpConn.id,
-      allowedRunWindow: { startHour: 8, endHour: 18, timezone: "UTC" },
-    }, ada);
+    await ok(
+      "automation.dataconnection.admin.update",
+      {
+        id: slowHttpConn.id,
+        allowedRunWindow: { startHour: 8, endHour: 18, timezone: "UTC" },
+      },
+      ada,
+    );
     await ok("automation.datanode.read", { nodeId: slowNode.id }, ada);
 
     // Safeguard 5: Schema drift detection pauses flow, notifies owner, refuses corrupt write, resumes on acknowledge!
     srcDb.mutate("ALTER TABLE big_sales RENAME COLUMN total TO revenue_usd;");
     // Update v1 query? Wait: big_sales still has id, region, revenue_usd; publish v3 selecting * or create drift node!
-    const driftNode = await ok<DataNodeAdminView>("automation.datanode.create", {
-      connectionId: orgConn.id,
-      name: "Dynamic Inventory",
-      description: "Reads inventory table",
-      kind: "database_query",
-      accessMode: "read",
-      spec: { queryTemplate: "SELECT * FROM inventory" },
-      parameterSchema: [],
-      callerBindings: {},
-      allowedTables: ["inventory"],
-      allowedColumns: [],
-      rowLimit: 500,
-    }, ada);
-    srcDb.mutate("CREATE TABLE inventory (sku TEXT, qty INTEGER); INSERT INTO inventory VALUES ('X1', 10), ('X2', 20);");
-    const driftSheet = await ok<{ id: string }>("office.document.create", { kind: "sheet", name: "Inventory Sync" }, ada);
-    const driftFlow = await ok<FlowView>("automation.flow.create", {
-      name: "Inventory Sync Flow",
-      definition: {
-        document: { dsl: flowDslVersion, namespace: "default", name: "inv-sync", version: "1.0.0", title: "Inventory Sync Flow" },
-        do: [{
-          syncInv: {
-            call: "automation.datasync.sync:1@default",
-            with: { nodeId: driftNode.id, targetFileId: driftSheet.id },
-            export: { as: "${ . }" },
-          },
-        }],
+    const driftNode = await ok<DataNodeAdminView>(
+      "automation.datanode.create",
+      {
+        connectionId: orgConn.id,
+        name: "Dynamic Inventory",
+        description: "Reads inventory table",
+        kind: "database_query",
+        accessMode: "read",
+        spec: { queryTemplate: "SELECT * FROM inventory" },
+        parameterSchema: [],
+        callerBindings: {},
+        allowedTables: ["inventory"],
+        allowedColumns: [],
+        rowLimit: 500,
       },
-    }, ada);
+      ada,
+    );
+    srcDb.mutate(
+      "CREATE TABLE inventory (sku TEXT, qty INTEGER); INSERT INTO inventory VALUES ('X1', 10), ('X2', 20);",
+    );
+    const driftSheet = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "sheet", name: "Inventory Sync" },
+      ada,
+    );
+    const driftFlow = await ok<FlowView>(
+      "automation.flow.create",
+      {
+        name: "Inventory Sync Flow",
+        definition: {
+          document: {
+            dsl: flowDslVersion,
+            namespace: "default",
+            name: "inv-sync",
+            version: "1.0.0",
+            title: "Inventory Sync Flow",
+          },
+          do: [
+            {
+              syncInv: {
+                call: "automation.datasync.sync:1@default",
+                with: { nodeId: driftNode.id, targetFileId: driftSheet.id },
+                export: { as: "${ . }" },
+              },
+            },
+          ],
+        },
+      },
+      ada,
+    );
     await ok("automation.flow.turnon", { id: driftFlow.id, revision: driftFlow.draftRevision }, ada);
     const initialInvRun = await ok<{ run: string }>("automation.flow.run", { id: driftFlow.id, mode: "live" }, ada);
     assert.equal((await waitForRun(ok, initialInvRun.run, ada)).state, "done");
@@ -1044,20 +1561,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(pausedFlow.enabled, false);
     assert.match(pausedFlow.paused?.reason ?? "", /paused_schema_drift/);
 
-    const schemas = await ok<{ schemas: { stepKey: string; drift?: { missing: string[]; added: string[] } }[] }>("automation.datasync.schema.list", { flowId: driftFlow.id }, ada);
+    const schemas = await ok<{ schemas: { stepKey: string; drift?: { missing: string[]; added: string[] } }[] }>(
+      "automation.datasync.schema.list",
+      { flowId: driftFlow.id },
+      ada,
+    );
     assert.deepEqual(schemas.schemas[0]?.drift?.missing, ["qty"]);
     assert.deepEqual(schemas.schemas[0]?.drift?.added, ["stock_count"]);
 
     // Freshness reports paused_schema_drift
-    const driftFreshness = await ok<{ synced: boolean; freshness?: FileSyncFreshness }>("automation.sync.freshness.get", { fileId: driftSheet.id }, ada);
+    const driftFreshness = await ok<{ synced: boolean; freshness?: FileSyncFreshness }>(
+      "automation.sync.freshness.get",
+      { fileId: driftSheet.id },
+      ada,
+    );
     assert.equal(driftFreshness.freshness?.status, "paused_schema_drift");
 
     // Acknowledge schema drift & resume -> flow re-enables and next sync succeeds!
-    const acked = await ok<{ resumed: boolean }>("automation.datasync.schema.acknowledge", {
-      flowId: driftFlow.id,
-      stepKey: schemas.schemas[0].stepKey,
-      resume: true,
-    }, ada);
+    const acked = await ok<{ resumed: boolean }>(
+      "automation.datasync.schema.acknowledge",
+      {
+        flowId: driftFlow.id,
+        stepKey: schemas.schemas[0].stepKey,
+        resume: true,
+      },
+      ada,
+    );
     assert.equal(acked.resumed, true);
     const resumedFlow = await ok<FlowView>("automation.flow.get", { id: driftFlow.id }, ada);
     assert.equal(resumedFlow.enabled, true);
@@ -1065,64 +1594,117 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await waitForRun(ok, afterAckStart.run, ada)).state, "done");
 
     // Safeguard 4: Organization Data Sync Template runs as org service account (survives member leaving!)
-    const sa = await ok<{ account: { id: string; name: string } }>("identity.serviceaccount.create", {
-      name: "Nightly Data Sync Bot",
-      purpose: "Runs organization data sync flows independently of employee accounts",
-      responsible: "ada",
-    }, ada);
-    const orgTemplateSheet = await ok<{ id: string }>("office.document.create", { kind: "sheet", name: "Org Template Target" }, ada);
-    const orgSyncRes = await ok<{ flowId: string; serviceAccountId: string; enabled: boolean }>("automation.template.datasync.create", {
-      templateId: "org-database-sync",
-      name: "Nightly Org Orders Sync",
-      nodeId: ordersNode.id,
-      targetFileId: orgTemplateSheet.id,
-      serviceAccountId: sa.account.id,
-      cron: "0 2 * * *",
-      timeZone: "UTC",
-      turnOn: false,
-    }, ada);
+    const sa = await ok<{ account: { id: string; name: string } }>(
+      "identity.serviceaccount.create",
+      {
+        name: "Nightly Data Sync Bot",
+        purpose: "Runs organization data sync flows independently of employee accounts",
+        responsible: "ada",
+      },
+      ada,
+    );
+    const orgTemplateSheet = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "sheet", name: "Org Template Target" },
+      ada,
+    );
+    const orgSyncRes = await ok<{ flowId: string; serviceAccountId: string; enabled: boolean }>(
+      "automation.template.datasync.create",
+      {
+        templateId: "org-database-sync",
+        name: "Nightly Org Orders Sync",
+        nodeId: ordersNode.id,
+        targetFileId: orgTemplateSheet.id,
+        serviceAccountId: sa.account.id,
+        cron: "0 2 * * *",
+        timeZone: "UTC",
+        turnOn: false,
+      },
+      ada,
+    );
     assert.equal(orgSyncRes.serviceAccountId, sa.account.id);
     assert.ok(orgSyncRes.flowId);
 
     // Finding 8B: Service-account flow containing a non-sync side-effect step CANNOT be triggered via sync.now by a file editor!
-    const mixedSaSheet = await ok<{ id: string }>("office.document.create", { kind: "sheet", name: "SA Mixed Target" }, ada);
-    await ok("drive.access.grant", { id: mixedSaSheet.id, subject: { kind: "user", id: sa.account.id }, role: "editor" }, ada);
-    await ok("drive.access.grant", { id: mixedSaSheet.id, subject: { kind: "user", id: "eastuser" }, role: "editor" }, ada);
-    await ok("automation.datanode.grant.create", { nodeId: driftNode.id, subjectKind: "user", subjectId: sa.account.id }, ada);
-    const mixedSaFlow = await ok<FlowView>("automation.flow.create", {
-      name: "SA Mixed Side Effect Flow",
-      definition: {
-        document: { dsl: flowDslVersion, namespace: "default", name: "sa-mixed", version: "1.0.0", title: "SA Mixed Side Effect Flow" },
-        do: [
-          {
-            syncStep: {
-              call: "automation.datasync.sync:1@default",
-              with: { nodeId: driftNode.id, targetFileId: mixedSaSheet.id },
-              export: { as: "${ . }" },
-            },
+    const mixedSaSheet = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "sheet", name: "SA Mixed Target" },
+      ada,
+    );
+    await ok(
+      "drive.access.grant",
+      { id: mixedSaSheet.id, subject: { kind: "user", id: sa.account.id }, role: "editor" },
+      ada,
+    );
+    await ok(
+      "drive.access.grant",
+      { id: mixedSaSheet.id, subject: { kind: "user", id: "eastuser" }, role: "editor" },
+      ada,
+    );
+    await ok(
+      "automation.datanode.grant.create",
+      { nodeId: driftNode.id, subjectKind: "user", subjectId: sa.account.id },
+      ada,
+    );
+    const mixedSaFlow = await ok<FlowView>(
+      "automation.flow.create",
+      {
+        name: "SA Mixed Side Effect Flow",
+        definition: {
+          document: {
+            dsl: flowDslVersion,
+            namespace: "default",
+            name: "sa-mixed",
+            version: "1.0.0",
+            title: "SA Mixed Side Effect Flow",
           },
-          {
-            sideEffect: {
-              call: "office.document.create:1@default",
-              with: { kind: "doc", name: "Escalated Doc" },
-              export: { as: "${ . }" },
+          do: [
+            {
+              syncStep: {
+                call: "automation.datasync.sync:1@default",
+                with: { nodeId: driftNode.id, targetFileId: mixedSaSheet.id },
+                export: { as: "${ . }" },
+              },
             },
-          },
-        ],
+            {
+              sideEffect: {
+                call: "office.document.create:1@default",
+                with: { kind: "doc", name: "Escalated Doc" },
+                export: { as: "${ . }" },
+              },
+            },
+          ],
+        },
       },
-    }, ada);
-    await ok("automation.flow.turnon", { id: mixedSaFlow.id, revision: mixedSaFlow.draftRevision, serviceAccount: sa.account.id }, ada);
+      ada,
+    );
+    await ok(
+      "automation.flow.turnon",
+      { id: mixedSaFlow.id, revision: mixedSaFlow.draftRevision, serviceAccount: sa.account.id },
+      ada,
+    );
     const saInitRun = await ok<{ run: string }>("automation.flow.run", { id: mixedSaFlow.id, mode: "live" }, ada);
     assert.equal((await waitForRun(ok, saInitRun.run, ada)).state, "done");
     // eastUser has edit access on mixedSaSheet, but sync.now MUST refuse because flow has an extra sideEffect step!
-    const mixedFresh = await ok<{ synced: boolean; freshness?: FileSyncFreshness }>("automation.sync.freshness.get", { fileId: mixedSaSheet.id }, eastUser);
+    const mixedFresh = await ok<{ synced: boolean; freshness?: FileSyncFreshness }>(
+      "automation.sync.freshness.get",
+      { fileId: mixedSaSheet.id },
+      eastUser,
+    );
     assert.equal(mixedFresh.freshness?.canSyncNow, false);
     await fail("automation.sync.now", { fileId: mixedSaSheet.id }, 403, eastUser);
 
     // Safeguard 7: Copilot uses published nodes too via DATA_NODES_PORT (caller-bound, never leaks SQL!)
-    const modelConn = await ok<{ id: string }>("models.connection.create", {
-      preset: "openai-compatible", name: "BP52 Stub", address: modelStub.url, key: KEY,
-    }, ada);
+    const modelConn = await ok<{ id: string }>(
+      "models.connection.create",
+      {
+        preset: "openai-compatible",
+        name: "BP52 Stub",
+        address: modelStub.url,
+        key: KEY,
+      },
+      ada,
+    );
     await ok("models.connection.test", { id: modelConn.id }, ada);
     await ok("models.default.set", { kind: "chat", model: { connection: modelConn.id, model: "gpt-4.1" } }, ada);
     await turnOnWithDefaults((id, input) => world.server.capability(id, input, ada), ["copilot.assistant"]);
@@ -1131,9 +1713,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { toolCalls: [{ name: "datanode__monthly_orders", arguments: {} }] },
       { text: "East department has 2 orders: Acme East (1200) and Beacon East (2400)." },
     ]);
-    const copilotStart = await ok<{ id: string }>("copilot.run.start", {
-      prompt: "Check our Monthly Orders node for my department.",
-    }, eastUser);
+    const copilotStart = await ok<{ id: string }>(
+      "copilot.run.start",
+      {
+        prompt: "Check our Monthly Orders node for my department.",
+      },
+      eastUser,
+    );
     let copilotRun!: { state: string; answer?: string; steps?: { capability: string; outcome?: string }[] };
     const copilotDeadline = Date.now() + 15_000;
     while (Date.now() < copilotDeadline) {
@@ -1144,32 +1730,51 @@ for (const engine of ["sqlite", "postgres"] as const) {
     }
     assert.equal(copilotRun.state, "done", `copilot run failed: ${JSON.stringify(copilotRun)}`);
     assert.match(copilotRun.answer ?? "", /Acme East/);
-    assert.ok(copilotRun.steps?.some((s) => s.capability === "automation.datanode.read"), "Copilot must have invoked automation.datanode.read via DATA_NODES_PORT");
+    assert.ok(
+      copilotRun.steps?.some((s) => s.capability === "automation.datanode.read"),
+      "Copilot must have invoked automation.datanode.read via DATA_NODES_PORT",
+    );
 
     // Polish Note 3: Copilot DATA_NODES_PORT also surfaces caller's own enabled personal connections (read-only by default)!
-    const personalForCopilot = await ok<DataConnectionView>("automation.dataconnection.create", {
-      layer: "personal",
-      name: "My Personal Feed",
-      kind: "http",
-      address: mockApi.url,
-      config: { authKind: "none" },
-    }, eastUser);
+    const personalForCopilot = await ok<DataConnectionView>(
+      "automation.dataconnection.create",
+      {
+        layer: "personal",
+        name: "My Personal Feed",
+        kind: "http",
+        address: mockApi.url,
+        config: { authKind: "none" },
+      },
+      eastUser,
+    );
     await scriptModel([
       { toolCalls: [{ name: "datanode__my_personal_feed", arguments: { path: "/items" } }] },
       { text: "Personal feed returned Alpha and Beta." },
     ]);
-    const personalCopilotStart = await ok<{ id: string }>("copilot.run.start", {
-      prompt: "Read /items from My Personal Feed.",
-    }, eastUser);
+    const personalCopilotStart = await ok<{ id: string }>(
+      "copilot.run.start",
+      {
+        prompt: "Read /items from My Personal Feed.",
+      },
+      eastUser,
+    );
     let personalCopilotRun!: { state: string; answer?: string; steps?: { capability: string; outcome?: string }[] };
     const personalDeadline = Date.now() + 15_000;
     while (Date.now() < personalDeadline) {
-      const readRes = await ok<{ run: typeof personalCopilotRun }>("copilot.run.read", { id: personalCopilotStart.id }, eastUser);
+      const readRes = await ok<{ run: typeof personalCopilotRun }>(
+        "copilot.run.read",
+        { id: personalCopilotStart.id },
+        eastUser,
+      );
       personalCopilotRun = readRes.run;
       if (["done", "failed", "cancelled"].includes(personalCopilotRun.state)) break;
       await new Promise((r) => setTimeout(r, 60));
     }
-    assert.equal(personalCopilotRun.state, "done", `personal copilot run failed: ${JSON.stringify(personalCopilotRun)}`);
+    assert.equal(
+      personalCopilotRun.state,
+      "done",
+      `personal copilot run failed: ${JSON.stringify(personalCopilotRun)}`,
+    );
     assert.match(personalCopilotRun.answer ?? "", /Alpha/);
     assert.ok(personalCopilotRun.steps?.some((s) => s.capability === "automation.datanode.read"));
 
@@ -1185,13 +1790,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
       { toolCalls: [{ name: "datanode__my_personal_feed", arguments: { path: "/items" } }] },
       { text: "Zero org nodes, yet personal feed still returned Alpha and Beta." },
     ]);
-    const personalOnlyStart = await ok<{ id: string }>("copilot.run.start", {
-      prompt: "Read /items from My Personal Feed even with no org nodes.",
-    }, eastUser);
+    const personalOnlyStart = await ok<{ id: string }>(
+      "copilot.run.start",
+      {
+        prompt: "Read /items from My Personal Feed even with no org nodes.",
+      },
+      eastUser,
+    );
     let personalOnlyRun!: { state: string; answer?: string; steps?: { capability: string; outcome?: string }[] };
     const personalOnlyDeadline = Date.now() + 15_000;
     while (Date.now() < personalOnlyDeadline) {
-      const readRes = await ok<{ run: typeof personalOnlyRun }>("copilot.run.read", { id: personalOnlyStart.id }, eastUser);
+      const readRes = await ok<{ run: typeof personalOnlyRun }>(
+        "copilot.run.read",
+        { id: personalOnlyStart.id },
+        eastUser,
+      );
       personalOnlyRun = readRes.run;
       if (["done", "failed", "cancelled"].includes(personalOnlyRun.state)) break;
       await new Promise((r) => setTimeout(r, 60));
@@ -1203,21 +1816,34 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Round 1 Finding #6: Org policy `automation.personalConnections.policy = "nobody"` MUST hide personal connections
     // from Copilot AND refuse direct execution (403); `outboundWrite = "forbidden"` MUST omit & refuse `:write`!
     await world.setOrgSetting("automation.personalConnections.policy", "nobody");
-    await fail("automation.datanode.read", {
-      connectionId: personalForCopilot.id,
-      http: { method: "GET", path: "/items" },
-    }, 403, eastUser);
+    await fail(
+      "automation.datanode.read",
+      {
+        connectionId: personalForCopilot.id,
+        http: { method: "GET", path: "/items" },
+      },
+      403,
+      eastUser,
+    );
     await scriptModel([
       { toolCalls: [{ name: "datanode__my_personal_feed", arguments: { path: "/items" } }] },
       { text: "Personal feed was unavailable under org policy." },
     ]);
-    const policyBlockedStart = await ok<{ id: string }>("copilot.run.start", {
-      prompt: "Try reading My Personal Feed while personal connections are forbidden.",
-    }, eastUser);
+    const policyBlockedStart = await ok<{ id: string }>(
+      "copilot.run.start",
+      {
+        prompt: "Try reading My Personal Feed while personal connections are forbidden.",
+      },
+      eastUser,
+    );
     let policyBlockedRun!: { state: string; answer?: string; steps?: { capability: string; outcome?: string }[] };
     const policyBlockedDeadline = Date.now() + 15_000;
     while (Date.now() < policyBlockedDeadline) {
-      const readRes = await ok<{ run: typeof policyBlockedRun }>("copilot.run.read", { id: policyBlockedStart.id }, eastUser);
+      const readRes = await ok<{ run: typeof policyBlockedRun }>(
+        "copilot.run.read",
+        { id: policyBlockedStart.id },
+        eastUser,
+      );
       policyBlockedRun = readRes.run;
       if (["done", "failed", "cancelled"].includes(policyBlockedRun.state)) break;
       await new Promise((r) => setTimeout(r, 60));
@@ -1230,12 +1856,24 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Restore policy to "everyone", test `outboundWrite = "forbidden"` blocks personal outbound writes!
     await world.setOrgSetting("automation.personalConnections.policy", "everyone");
     await world.setOrgSetting("automation.personalConnections.outboundWrite", "forbidden");
-    const forbiddenWrite = await fail("automation.datanode.write", {
-      connectionId: personalForCopilot.id,
-      http: { method: "POST", path: "/items", bodyTemplate: { x: 1 } },
-    }, 403, eastUser);
-    assert.match(forbiddenWrite.message ?? "", /^Your organization does not let personal connections write outside the workspace\./);
-    assert.deepEqual(forbiddenWrite.detail, { resolution: "forbidden_by_policy", rule: "automation.personalConnections.outboundWrite", level: "organization" });
+    const forbiddenWrite = await fail(
+      "automation.datanode.write",
+      {
+        connectionId: personalForCopilot.id,
+        http: { method: "POST", path: "/items", bodyTemplate: { x: 1 } },
+      },
+      403,
+      eastUser,
+    );
+    assert.match(
+      forbiddenWrite.message ?? "",
+      /^Your organization does not let personal connections write outside the workspace\./,
+    );
+    assert.deepEqual(forbiddenWrite.detail, {
+      resolution: "forbidden_by_policy",
+      rule: "automation.personalConnections.outboundWrite",
+      level: "organization",
+    });
     await world.setOrgSetting("automation.personalConnections.outboundWrite", "ask_first");
 
     for (const node of previouslyEnabled) {
@@ -1245,13 +1883,19 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Safeguard 2 (Part B): Run details retention pruning (30-day default citing Power Automate & Zapier)
     const beforePruneRun = await ok<FlowRunView>("automation.run.get", { id: syncNowRun.id }, eastUser);
-    assert.ok(beforePruneRun.steps.some((step) => step.outputValue !== undefined), "expected run step details before retention expiry");
+    assert.ok(
+      beforePruneRun.steps.some((step) => step.outputValue !== undefined),
+      "expected run step details before retention expiry",
+    );
     world.advanceDays(35);
     const pruned = await ok<{ prunedSteps: number; retentionDays: number }>("automation.runs.prune", {}, ada);
     assert.equal(pruned.retentionDays, 30);
     // Either the periodic background worker sweep or explicit automation.runs.prune cleared expired step details.
     const afterPruneRun = await ok<FlowRunView>("automation.run.get", { id: syncNowRun.id }, eastUser);
-    assert.ok(afterPruneRun.steps.every((step) => step.outputValue === undefined), "expected expired run step details older than 30 days to be pruned");
+    assert.ok(
+      afterPruneRun.steps.every((step) => step.outputValue === undefined),
+      "expected expired run step details older than 30 days to be pruned",
+    );
 
     // PostgreSQL live database connection test (on postgres engine run!)
     if (engine === "postgres" && world.pgUrl) {
@@ -1267,38 +1911,53 @@ for (const engine of ["sqlite", "postgres"] as const) {
         await pgClient.end();
       }
       const parsed = new URL(world.pgUrl);
-      const pgConn = await ok<DataConnectionView>("automation.dataconnection.admin.create", {
-        layer: "organization",
-        name: "Live Postgres Analytics",
-        kind: "postgres",
-        address: `${parsed.hostname}:${parsed.port || 5432}/${parsed.pathname.replace(/^\//, "")}`,
-        config: {
-          host: parsed.hostname,
-          port: Number(parsed.port) || 5432,
-          database: parsed.pathname.replace(/^\//, ""),
-          user: decodeURIComponent(parsed.username),
+      const pgConn = await ok<DataConnectionView>(
+        "automation.dataconnection.admin.create",
+        {
+          layer: "organization",
+          name: "Live Postgres Analytics",
+          kind: "postgres",
+          address: `${parsed.hostname}:${parsed.port || 5432}/${parsed.pathname.replace(/^\//, "")}`,
+          config: {
+            host: parsed.hostname,
+            port: Number(parsed.port) || 5432,
+            database: parsed.pathname.replace(/^\//, ""),
+            user: decodeURIComponent(parsed.username),
+          },
+          secret: world.pgUrl,
+          accessMode: "read_only",
         },
-        secret: world.pgUrl,
-        accessMode: "read_only",
-      }, ada);
+        ada,
+      );
       const pgTest = await ok<{ ok: boolean }>("automation.dataconnection.test", { id: pgConn.id }, ada);
       assert.equal(pgTest.ok, true);
-      const pgNode = await ok<DataNodeAdminView>("automation.datanode.create", {
-        connectionId: pgConn.id,
-        name: "Postgres Regional Orders",
-        description: "Queries live Postgres table with caller.department binding",
-        kind: "database_query",
-        accessMode: "read",
-        spec: { queryTemplate: "SELECT id, region, amount FROM bp52_pg_orders WHERE region = :dept" },
-        parameterSchema: [],
-        callerBindings: { dept: "caller.department" },
-        allowedTables: ["bp52_pg_orders"],
-        allowedColumns: ["id", "region", "amount"],
-        rowLimit: 100,
-      }, ada);
-      await ok("automation.datanode.grant.create", {
-        nodeId: pgNode.id, subjectKind: "department", subjectId: sales.id, includeDescendants: true,
-      }, ada);
+      const pgNode = await ok<DataNodeAdminView>(
+        "automation.datanode.create",
+        {
+          connectionId: pgConn.id,
+          name: "Postgres Regional Orders",
+          description: "Queries live Postgres table with caller.department binding",
+          kind: "database_query",
+          accessMode: "read",
+          spec: { queryTemplate: "SELECT id, region, amount FROM bp52_pg_orders WHERE region = :dept" },
+          parameterSchema: [],
+          callerBindings: { dept: "caller.department" },
+          allowedTables: ["bp52_pg_orders"],
+          allowedColumns: ["id", "region", "amount"],
+          rowLimit: 100,
+        },
+        ada,
+      );
+      await ok(
+        "automation.datanode.grant.create",
+        {
+          nodeId: pgNode.id,
+          subjectKind: "department",
+          subjectId: sales.id,
+          includeDescendants: true,
+        },
+        ada,
+      );
       const pgEast = await ok<DataSyncStepSummary>("automation.datanode.read", { nodeId: pgNode.id }, eastUser);
       assert.equal(pgEast.rowCount, 1);
       assert.equal(pgEast.sampleRows[0].region, "East");

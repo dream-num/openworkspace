@@ -7,7 +7,8 @@ export default {
   "contacts.address": "地址",
   "contacts.admin.allOrg": "整個機構",
   "contacts.admin.ask": "詢問我的秘書",
-  "contacts.admin.askPrompt": "請協助我整理共用的外部聯絡人。先詢問清單和可查看的對象，檢查重複項目並讓我預覽。等我確認後再新增任何資料。",
+  "contacts.admin.askPrompt":
+    "請協助我整理共用的外部聯絡人。先詢問清單和可查看的對象，檢查重複項目並讓我預覽。等我確認後再新增任何資料。",
   "contacts.admin.contacts.external.name": "聯絡人",
   "contacts.admin.create": "新增外部聯絡人",
   "contacts.admin.csv": "匯入 CSV",
@@ -17,7 +18,8 @@ export default {
   "contacts.admin.csvDone": "已新增 {count} 位聯絡人，略過 {duplicates} 筆重複資料。",
   "contacts.admin.csvFile": "CSV 檔案",
   "contacts.admin.csvInvalid": "請檢查 CSV 欄位標題、聯絡人詳細資料及檔案大小，然後再試一次。",
-  "contacts.admin.csvLimit": "請選擇最多含 500 位聯絡人、大小不超過 512 KiB 的 Google Contacts 或 Outlook CSV 檔案。匯入前請確認誰可以查看這些聯絡人。",
+  "contacts.admin.csvLimit":
+    "請選擇最多含 500 位聯絡人、大小不超過 512 KiB 的 Google Contacts 或 Outlook CSV 檔案。匯入前請確認誰可以查看這些聯絡人。",
   "contacts.admin.csvPreview": "預覽匯入內容",
   "contacts.admin.csvSummary": "將新增 {count} 位聯絡人，略過 {duplicates} 筆重複資料。最多顯示五筆。",
   "contacts.admin.delete": "刪除外部聯絡人",
@@ -201,5 +203,5 @@ export default {
   "contacts.undo": "復原",
   "contacts.vcard": "匯入的 vCard",
   "contacts.video": "影片",
-  "contacts.year": "年份（選填）"
+  "contacts.year": "年份（選填）",
 };

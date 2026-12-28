@@ -114,7 +114,19 @@ async function seedCheckpoint250Data(driver: SqlDriver) {
   await driver.run(
     "INSERT INTO files (workspace_id, id, owner, kind, name, parent_id, created_at, modified_at, starred, media_type, size) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     "INSERT INTO files (workspace_id, id, owner, kind, name, parent_id, created_at, modified_at, starred, media_type, size) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
-    ["org-stable", "file-doc-1", "u-ada", "doc", "Q4 Stability Plan", "folder-finance", SEED_NOW, SEED_NOW + 5000, 1, "application/json", DOC_BODY.length],
+    [
+      "org-stable",
+      "file-doc-1",
+      "u-ada",
+      "doc",
+      "Q4 Stability Plan",
+      "folder-finance",
+      SEED_NOW,
+      SEED_NOW + 5000,
+      1,
+      "application/json",
+      DOC_BODY.length,
+    ],
   );
   await driver.run(
     "INSERT INTO file_contents (workspace_id, file_id, kind, body, media_type, blob_key, size, sha256) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -129,7 +141,20 @@ async function seedCheckpoint250Data(driver: SqlDriver) {
   await driver.run(
     "INSERT INTO mail_sends (workspace_id, id, user_id, mailbox, from_address, message_id, kind, fingerprint, state, outcome, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     "INSERT INTO mail_sends (workspace_id, id, user_id, mailbox, from_address, message_id, kind, fingerprint, state, outcome, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
-    ["org-stable", "send-1", "u-ada", "ada@acme.example", "ada@acme.example", "<msg-1@acme.example>", "send", "fp-send-1", "delivered", "ok", SEED_NOW, SEED_NOW + 100],
+    [
+      "org-stable",
+      "send-1",
+      "u-ada",
+      "ada@acme.example",
+      "ada@acme.example",
+      "<msg-1@acme.example>",
+      "send",
+      "fp-send-1",
+      "delivered",
+      "ok",
+      SEED_NOW,
+      SEED_NOW + 100,
+    ],
   );
   await driver.run(
     "INSERT INTO mail_delivery (workspace_id, send_id, recipient, status, reason, attempts, first_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -146,17 +171,73 @@ async function seedCheckpoint250Data(driver: SqlDriver) {
   await driver.run(
     "INSERT INTO chat_conversations (workspace_id, id, kind, name, description, room_id, allows_guests, discoverable, settings, direct_key, created_by, created_at, changed_at, last_position, last_activity_at, deleted_at, version, encrypted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     "INSERT INTO chat_conversations (workspace_id, id, kind, name, description, room_id, allows_guests, discoverable, settings, direct_key, created_by, created_at, changed_at, last_position, last_activity_at, deleted_at, version, encrypted) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
-    ["org-stable", "dm-ada-bob", "direct", "", null, "!room-dm-1", 0, 0, JSON.stringify({ membersMayAdd: true, everyone: "members" }), "u-ada|u-bob", "u-ada", SEED_NOW, SEED_NOW, 1, SEED_NOW, null, 1, null],
+    [
+      "org-stable",
+      "dm-ada-bob",
+      "direct",
+      "",
+      null,
+      "!room-dm-1",
+      0,
+      0,
+      JSON.stringify({ membersMayAdd: true, everyone: "members" }),
+      "u-ada|u-bob",
+      "u-ada",
+      SEED_NOW,
+      SEED_NOW,
+      1,
+      SEED_NOW,
+      null,
+      1,
+      null,
+    ],
   );
   await driver.run(
     "INSERT INTO chat_members (workspace_id, conversation_id, user_id, role, state, first_position, history, added_by, added_at, notify, muted, starred, changed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     "INSERT INTO chat_members (workspace_id, conversation_id, user_id, role, state, first_position, history, added_by, added_at, notify, muted, starred, changed_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
-    ["org-stable", "dm-ada-bob", "u-ada", "member", "active", 0, JSON.stringify({ mode: "all" }), "u-ada", SEED_NOW, "default", 0, 0, SEED_NOW],
+    [
+      "org-stable",
+      "dm-ada-bob",
+      "u-ada",
+      "member",
+      "active",
+      0,
+      JSON.stringify({ mode: "all" }),
+      "u-ada",
+      SEED_NOW,
+      "default",
+      0,
+      0,
+      SEED_NOW,
+    ],
   );
   await driver.run(
     "INSERT INTO chat_messages (workspace_id, id, conversation_id, event_id, position, thread_id, sender, sent_at, edited_at, edit_event, removed_at, removed_by, mentions, everyone, files, meeting, notice, retaining, pending_edits, voice, app, state_sequence) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     "INSERT INTO chat_messages (workspace_id, id, conversation_id, event_id, position, thread_id, sender, sent_at, edited_at, edit_event, removed_at, removed_by, mentions, everyone, files, meeting, notice, retaining, pending_edits, voice, app, state_sequence) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)",
-    ["org-stable", "msg-dm-1", "dm-ada-bob", "$ev-dm-1", 1, "", "u-ada", SEED_NOW, null, null, null, null, "[]", 0, "[]", null, null, 0, "[]", null, null, null],
+    [
+      "org-stable",
+      "msg-dm-1",
+      "dm-ada-bob",
+      "$ev-dm-1",
+      1,
+      "",
+      "u-ada",
+      SEED_NOW,
+      null,
+      null,
+      null,
+      null,
+      "[]",
+      0,
+      "[]",
+      null,
+      null,
+      0,
+      "[]",
+      null,
+      null,
+      null,
+    ],
   );
 }
 
@@ -243,12 +324,22 @@ async function verifyUpgradedDatabase(driver: SqlDriver) {
   assert.deepEqual(setting, { value: JSON.stringify("en-US"), version: 1 });
 
   // 2b. Pre-800 Chat direct conversation, member and message survive migration 800 intact with no deletion deadlines.
-  const chatConv = await driver.get<{ direct_key: string; ephemeral_config: string | null; ephemeral_ended_at: number | null; ephemeral_ended_by: string | null }>(
+  const chatConv = await driver.get<{
+    direct_key: string;
+    ephemeral_config: string | null;
+    ephemeral_ended_at: number | null;
+    ephemeral_ended_by: string | null;
+  }>(
     "SELECT direct_key, ephemeral_config, ephemeral_ended_at, ephemeral_ended_by FROM chat_conversations WHERE workspace_id = ? AND id = ?",
     "SELECT direct_key, ephemeral_config, ephemeral_ended_at, ephemeral_ended_by FROM chat_conversations WHERE workspace_id = $1 AND id = $2",
     ["org-stable", "dm-ada-bob"],
   );
-  assert.deepEqual(chatConv, { direct_key: "u-ada|u-bob", ephemeral_config: null, ephemeral_ended_at: null, ephemeral_ended_by: null });
+  assert.deepEqual(chatConv, {
+    direct_key: "u-ada|u-bob",
+    ephemeral_config: null,
+    ephemeral_ended_at: null,
+    ephemeral_ended_by: null,
+  });
 
   const chatMember = await driver.get<{ pinned_at: number | null; cleared_before_position: number | string }>(
     "SELECT pinned_at, cleared_before_position FROM chat_members WHERE workspace_id = ? AND conversation_id = ? AND user_id = ?",
@@ -259,16 +350,30 @@ async function verifyUpgradedDatabase(driver: SqlDriver) {
   assert.equal(Number(chatMember?.cleared_before_position), 0);
 
   const chatMsg = await driver.get<{
-    history_enabled: number | null; expires_at: number | null; unread_expires_at: number | null; read_triggered_at: number | null;
-    has_image: number; has_video: number; has_link: number; has_file: number; classified_at: number | null;
+    history_enabled: number | null;
+    expires_at: number | null;
+    unread_expires_at: number | null;
+    read_triggered_at: number | null;
+    has_image: number;
+    has_video: number;
+    has_link: number;
+    has_file: number;
+    classified_at: number | null;
   }>(
     "SELECT history_enabled, expires_at, unread_expires_at, read_triggered_at, has_image, has_video, has_link, has_file, classified_at FROM chat_messages WHERE workspace_id = ? AND id = ?",
     "SELECT history_enabled, expires_at, unread_expires_at, read_triggered_at, has_image, has_video, has_link, has_file, classified_at FROM chat_messages WHERE workspace_id = $1 AND id = $2",
     ["org-stable", "msg-dm-1"],
   );
   assert.deepEqual(chatMsg, {
-    history_enabled: null, expires_at: null, unread_expires_at: null, read_triggered_at: null,
-    has_image: 0, has_video: 0, has_link: 0, has_file: 0, classified_at: null,
+    history_enabled: null,
+    expires_at: null,
+    unread_expires_at: null,
+    read_triggered_at: null,
+    has_image: 0,
+    has_video: 0,
+    has_link: 0,
+    has_file: 0,
+    classified_at: null,
   });
 
   // 3. Every table declared in workspaceTables is queryable after upgrade.
@@ -296,7 +401,20 @@ async function verifyUpgradedDatabase(driver: SqlDriver) {
   await driver.run(
     "INSERT INTO workspace_retention_rules (workspace_id, id, app, name, retention_days, action, enabled, scope, created_by, created_at, updated_by, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     "INSERT INTO workspace_retention_rules (workspace_id, id, app, name, retention_days, action, enabled, scope, created_by, created_at, updated_by, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
-    ["org-stable", "ret-1", "chat", "30-day retention", 30, "expire", 1, null, "u-ada", SEED_NOW + 10_000, "u-ada", SEED_NOW + 10_000],
+    [
+      "org-stable",
+      "ret-1",
+      "chat",
+      "30-day retention",
+      30,
+      "expire",
+      1,
+      null,
+      "u-ada",
+      SEED_NOW + 10_000,
+      "u-ada",
+      SEED_NOW + 10_000,
+    ],
   );
   const rule = await driver.get<{ id: string; retention_days: number }>(
     "SELECT id, retention_days FROM workspace_retention_rules WHERE workspace_id = ? AND id = ?",
@@ -352,7 +470,9 @@ test("SQLite forward-migrates from checkpoint 250 with real data to HEAD and re-
     dbReopen1.close();
   }
   const dbReopen2 = openDatabase(dir, workspaceMigrations);
-  cleanups.push(() => { dbReopen2.close(); });
+  cleanups.push(() => {
+    dbReopen2.close();
+  });
 
   const afterReopen = await sqliteDriver(dbReopen2).all<{ id: number; applied_at: number }>(
     "SELECT id, applied_at FROM schema_migrations ORDER BY id ASC",

@@ -44,22 +44,50 @@ export const LIVE_LIMITS = { types: 64, bytes: 16 * 1024 } as const;
 export const LIVE_TYPE_PATTERN = /^(\*|[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*\.\*|[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,})$/;
 
 /** Client to server: start receiving events of these types; after a reconnection, from the event after `after`. */
-export interface LiveSubscribe { type: "subscribe"; types: string[]; after?: string }
+export interface LiveSubscribe {
+  type: "subscribe";
+  types: string[];
+  after?: string;
+}
 /** Client to server: stop receiving events of these types. */
-export interface LiveUnsubscribe { type: "unsubscribe"; types: string[] }
+export interface LiveUnsubscribe {
+  type: "unsubscribe";
+  types: string[];
+}
 /** An optional view of one visible resource. This hint never subscribes to events or grants access. */
-export interface LiveFocus { type: string; subject: string; after: number }
+export interface LiveFocus {
+  type: string;
+  subject: string;
+  after: number;
+}
 /** Application-level liveness, independent of the WebSocket control frames hidden by browsers. */
-export interface LivePing { type: "ping"; sequence: number }
-export interface LivePong { type: "pong"; sequence: number }
+export interface LivePing {
+  type: "ping";
+  sequence: number;
+}
+export interface LivePong {
+  type: "pong";
+  sequence: number;
+}
 export type LiveClientMessage = LiveSubscribe | LiveUnsubscribe | LivePing | { type: "focus"; view: LiveFocus | null };
 
 /** Server to client: an event, in the envelope every subscriber gets (event.ts). */
-export interface LiveEvent { type: "event"; event: EventEnvelope; view?: unknown }
+export interface LiveEvent {
+  type: "event";
+  event: EventEnvelope;
+  view?: unknown;
+}
 /** Server to client: what was missed cannot be sent. The client reloads what it shows and resumes from the next event. */
-export interface LiveReset { type: "reset"; reason: string }
+export interface LiveReset {
+  type: "reset";
+  reason: string;
+}
 /** Server to client: a refusal, with one of the standard codes (errors.ts). A refusal of the connection ends it. */
-export interface LiveError { type: "error"; code: ErrorCode; message: string }
+export interface LiveError {
+  type: "error";
+  code: ErrorCode;
+  message: string;
+}
 export type LiveServerMessage = LiveEvent | LiveReset | LiveError | LivePong;
 
 export const LIVE_IDLE_MS = 5_000;
@@ -69,33 +97,63 @@ const sequence = { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER
 /** Whether an event's type is one the patterns name. */
 export const typeMatches = (patterns: Iterable<string>, type: string) => {
   for (const pattern of patterns) {
-    if (pattern === "*" || pattern === type || (pattern.endsWith(".*") && type.startsWith(pattern.slice(0, -1)))) return true;
+    if (pattern === "*" || pattern === type || (pattern.endsWith(".*") && type.startsWith(pattern.slice(0, -1))))
+      return true;
   }
   return false;
 };
 
 const types = {
-  type: "array", minItems: 1, maxItems: LIVE_LIMITS.types,
+  type: "array",
+  minItems: 1,
+  maxItems: LIVE_LIMITS.types,
   items: { type: "string", pattern: LIVE_TYPE_PATTERN.source },
 } as const;
 
 /** The messages a client sends, as JSON Schema. */
 export const liveClientMessageSchema: JsonSchema = {
   oneOf: [
-    { type: "object", required: ["type", "sequence"], additionalProperties: false, properties: { type: { const: "ping" }, sequence } },
     {
-      type: "object", required: ["type", "types"], additionalProperties: false,
+      type: "object",
+      required: ["type", "sequence"],
+      additionalProperties: false,
+      properties: { type: { const: "ping" }, sequence },
+    },
+    {
+      type: "object",
+      required: ["type", "types"],
+      additionalProperties: false,
       properties: { type: { const: "subscribe" }, types, after: { type: "string", minLength: 1, maxLength: 128 } },
     },
-    { type: "object", required: ["type", "types"], additionalProperties: false, properties: { type: { const: "unsubscribe" }, types } },
-    { type: "object", required: ["type", "view"], additionalProperties: false, properties: {
-      type: { const: "focus" },
-      view: { oneOf: [{ type: "null" }, {
-        type: "object", required: ["type", "subject", "after"], additionalProperties: false,
-        properties: { type: { type: "string", pattern: EVENT_TYPE.source }, subject: { type: "string", minLength: 1, maxLength: 256 },
-          after: { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER } },
-      }] },
-    } },
+    {
+      type: "object",
+      required: ["type", "types"],
+      additionalProperties: false,
+      properties: { type: { const: "unsubscribe" }, types },
+    },
+    {
+      type: "object",
+      required: ["type", "view"],
+      additionalProperties: false,
+      properties: {
+        type: { const: "focus" },
+        view: {
+          oneOf: [
+            { type: "null" },
+            {
+              type: "object",
+              required: ["type", "subject", "after"],
+              additionalProperties: false,
+              properties: {
+                type: { type: "string", pattern: EVENT_TYPE.source },
+                subject: { type: "string", minLength: 1, maxLength: 256 },
+                after: { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+              },
+            },
+          ],
+        },
+      },
+    },
   ],
 };
 
@@ -104,18 +162,49 @@ export const liveServerMessageSchema: JsonSchema = {
   oneOf: [
     { type: "object", required: ["type", "sequence"], properties: { type: { const: "pong" }, sequence } },
     {
-      type: "object", required: ["type", "event"],
+      type: "object",
+      required: ["type", "event"],
       properties: {
-        type: { const: "event" }, view: { description: "A private view for this connection only, outside the event envelope." },
+        type: { const: "event" },
+        view: { description: "A private view for this connection only, outside the event envelope." },
         event: {
-          type: "object", description: "The CloudEvents 1.0 envelope of platform/core/src/event.ts.",
-          required: ["specversion", "id", "source", "type", "time", "datacontenttype", "data", "typeversion", "workspace", "module", "actorid", "actorkind", "requestid", "correlationid"],
-          properties: { specversion: { const: "1.0" }, id: { type: "string" }, type: { type: "string", pattern: EVENT_TYPE.source }, subject: { type: "string" } },
+          type: "object",
+          description: "The CloudEvents 1.0 envelope of platform/core/src/event.ts.",
+          required: [
+            "specversion",
+            "id",
+            "source",
+            "type",
+            "time",
+            "datacontenttype",
+            "data",
+            "typeversion",
+            "workspace",
+            "module",
+            "actorid",
+            "actorkind",
+            "requestid",
+            "correlationid",
+          ],
+          properties: {
+            specversion: { const: "1.0" },
+            id: { type: "string" },
+            type: { type: "string", pattern: EVENT_TYPE.source },
+            subject: { type: "string" },
+          },
         },
       },
     },
-    { type: "object", required: ["type", "reason"], properties: { type: { const: "reset" }, reason: { type: "string" } } },
-    { type: "object", required: ["type", "code", "message"], properties: { type: { const: "error" }, code: { enum: [...errorCodes] }, message: { type: "string" } } },
+    {
+      type: "object",
+      required: ["type", "reason"],
+      properties: { type: { const: "reset" }, reason: { type: "string" } },
+    },
+    {
+      type: "object",
+      required: ["type", "code", "message"],
+      properties: { type: { const: "error" }, code: { enum: [...errorCodes] }, message: { type: "string" } },
+    },
   ],
 };
 
@@ -127,12 +216,22 @@ export const liveServerMessageSchema: JsonSchema = {
 export function readLiveClientMessage(text: string): { message: LiveClientMessage } | { problem: string } {
   if (text.length > LIVE_LIMITS.bytes) return { problem: `A message holds at most ${LIVE_LIMITS.bytes} bytes.` };
   let value: unknown;
-  try { value = JSON.parse(text); } catch { return { problem: "A message is a JSON object." }; }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return { problem: "A message is a JSON object." };
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { problem: "A message is a JSON object." };
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return { problem: "A message is a JSON object." };
   const { type, types: named, after, ...rest } = value as Record<string, unknown>;
   if (type === "ping") {
     const sequence = rest.sequence;
-    if (Object.keys(value).length !== 2 || typeof sequence !== "number" || !Number.isSafeInteger(sequence) || sequence < 0) {
+    if (
+      Object.keys(value).length !== 2 ||
+      typeof sequence !== "number" ||
+      !Number.isSafeInteger(sequence) ||
+      sequence < 0
+    ) {
       return { problem: "A ping needs a non-negative integer sequence." };
     }
     return { message: { type, sequence } };
@@ -143,26 +242,39 @@ export function readLiveClientMessage(text: string): { message: LiveClientMessag
       if (view === null) return { message: { type, view } };
       if (typeof view === "object" && !Array.isArray(view) && Object.keys(view).length === 3) {
         const item = view as Record<string, unknown>;
-        if (typeof item.type === "string" && EVENT_TYPE.test(item.type) &&
-            typeof item.subject === "string" && item.subject.length && item.subject.length <= 256 &&
-            typeof item.after === "number" && Number.isSafeInteger(item.after) && item.after >= 0) {
+        if (
+          typeof item.type === "string" &&
+          EVENT_TYPE.test(item.type) &&
+          typeof item.subject === "string" &&
+          item.subject.length &&
+          item.subject.length <= 256 &&
+          typeof item.after === "number" &&
+          Number.isSafeInteger(item.after) &&
+          item.after >= 0
+        ) {
           return { message: { type, view: { type: item.type, subject: item.subject, after: item.after } } };
         }
       }
     }
     return { problem: "Invalid focus." };
   }
-  if (type !== "subscribe" && type !== "unsubscribe") return { problem: "`type` is subscribe, unsubscribe, focus or ping." };
+  if (type !== "subscribe" && type !== "unsubscribe")
+    return { problem: "`type` is subscribe, unsubscribe, focus or ping." };
   const unknown = Object.keys(rest);
   if (unknown.length) return { problem: `A ${type} message has no ${unknown.join(", ")}.` };
-  if (!Array.isArray(named) || !named.length || named.length > LIVE_LIMITS.types) return { problem: `\`types\` lists from 1 to ${LIVE_LIMITS.types} types of event.` };
+  if (!Array.isArray(named) || !named.length || named.length > LIVE_LIMITS.types)
+    return { problem: `\`types\` lists from 1 to ${LIVE_LIMITS.types} types of event.` };
   const wrong = named.find((entry) => typeof entry !== "string" || !LIVE_TYPE_PATTERN.test(entry));
-  if (wrong !== undefined) return { problem: `${JSON.stringify(wrong)} is not a type of event: name one such as files.file.changed, a prefix such as files.file.*, or *.` };
+  if (wrong !== undefined)
+    return {
+      problem: `${JSON.stringify(wrong)} is not a type of event: name one such as files.file.changed, a prefix such as files.file.*, or *.`,
+    };
   const listed = [...new Set(named as string[])];
   if (type === "unsubscribe") {
     if (after !== undefined) return { problem: "An unsubscribe message has no `after`." };
     return { message: { type, types: listed } };
   }
-  if (after !== undefined && (typeof after !== "string" || !after.length || after.length > 128)) return { problem: "`after` is the id of an event." };
+  if (after !== undefined && (typeof after !== "string" || !after.length || after.length > 128))
+    return { problem: "`after` is the id of an event." };
   return { message: { type, types: listed, ...(after === undefined ? {} : { after }) } };
 }

@@ -1,21 +1,28 @@
 export default {
   "models.connections.start": "Skonfiguruj AI",
   "models.connections.verify": "Połącz i kontynuuj",
-  "models.connections.guide": "Poprosimy model o krótkie powitanie i zapiszemy połączenie tylko wtedy, gdy odpowie. Następnie wybierzesz funkcje do włączenia.",
-  "models.connections.startHint": "Skonfiguruj AI, aby przetestować dostawcę, przejrzeć sugerowane modele i wybrać funkcje.",
-  "models.connections.testHint": "Przetestuj połączenie, aby wczytać modele. Następnie otwórz szybką konfigurację i wybierz modele oraz funkcje.",
+  "models.connections.guide":
+    "Poprosimy model o krótkie powitanie i zapiszemy połączenie tylko wtedy, gdy odpowie. Następnie wybierzesz funkcje do włączenia.",
+  "models.connections.startHint":
+    "Skonfiguruj AI, aby przetestować dostawcę, przejrzeć sugerowane modele i wybrać funkcje.",
+  "models.connections.testHint":
+    "Przetestuj połączenie, aby wczytać modele. Następnie otwórz szybką konfigurację i wybierz modele oraz funkcje.",
   "models.tab.advanced": "Ustawienia zaawansowane",
-  "models.usage.noPrice": "Dla części wywołań brakuje szacunkowego kosztu. W sekcji Modele ustaw ceny za milion tokenów wejściowych i wyjściowych, aby oszacować przyszłe koszty.",
+  "models.usage.noPrice":
+    "Dla części wywołań brakuje szacunkowego kosztu. W sekcji Modele ustaw ceny za milion tokenów wejściowych i wyjściowych, aby oszacować przyszłe koszty.",
   "models.usage.noMatch": "Żadne wywołania nie pasują do tych filtrów.",
-  "models.usage.firstCall": "Testy połączenia i powitania podczas konfiguracji są pomijane. Włącz funkcję AI i użyj jej, aby zobaczyć tutaj jej wywołania.",
-  "models.setup.suggested": "Główny model odpowiada na pytania. Możesz zachować sugerowane modele i następnie wybrać funkcje do włączenia.",
+  "models.usage.firstCall":
+    "Testy połączenia i powitania podczas konfiguracji są pomijane. Włącz funkcję AI i użyj jej, aby zobaczyć tutaj jej wywołania.",
+  "models.setup.suggested":
+    "Główny model odpowiada na pytania. Możesz zachować sugerowane modele i następnie wybrać funkcje do włączenia.",
   "models.setup.otherRoles": "Ustawienia zaawansowane (liczba przypisanych dodatkowych ról: {count})",
   "models.setup.chooseMain": "Wybierz główny model, aby kontynuować.",
   "models.setup.customize": "Wybierz funkcje samodzielnie",
   "models.setup.tryAssistant": "Wypróbuj Copilot",
   "models.setup.noCompatible": "Brak dostępnego zgodnego modelu",
   "models.setup.chooseRole": "Wybierz co najmniej jeden model, aby zobaczyć, które funkcje można włączyć.",
-  "models.setup.enabled": "Liczba włączonych funkcji AI: {count}. Użyj funkcji, aby zobaczyć jej wywołania w sekcji Użycie.",
+  "models.setup.enabled":
+    "Liczba włączonych funkcji AI: {count}. Użyj funkcji, aby zobaczyć jej wywołania w sekcji Użycie.",
   "models.actions": "Działania",
   "models.admin.models.ai.name": "Modele i zasady AI",
   "models.admin.models.disclosure.name": "Oznaczanie treści AI",
@@ -23,13 +30,16 @@ export default {
   "models.admin.preset.google.model.gemini-3.1-flash-tts-preview.note": "Wersja zapoznawcza Gemini 3.1 Flash TTS",
   "models.admin.preset.google.model.gemini-3.8-flash-lite-tts.note": "Ekonomiczna synteza mowy z małym opóźnieniem",
   "models.admin.preset.google.model.gemini-3.8-flash-tts.note": "Wielojęzyczna mowa w jakości studyjnej",
-  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note": "Szybkie ASR w języku chińskim i angielskim (SiliconFlow / FunASR)",
+  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
+    "Szybkie ASR w języku chińskim i angielskim (SiliconFlow / FunASR)",
   "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note": "Sterowana synteza mowy (TTS) zgodna z OpenAI",
-  "models.admin.preset.openai-compatible.model.kokoro.note": "Kokoro TTS z otwartymi wagami (Speaches / Kokoro-FastAPI)",
+  "models.admin.preset.openai-compatible.model.kokoro.note":
+    "Kokoro TTS z otwartymi wagami (Speaches / Kokoro-FastAPI)",
   "models.admin.preset.openai-compatible.model.tts-1-hd.note": "Synteza mowy (TTS) wysokiej jakości zgodna z OpenAI",
   "models.admin.preset.openai-compatible.model.tts-1.note": "Standardowa synteza mowy (TTS) zgodna z OpenAI",
   "models.admin.preset.openai-compatible.model.whisper-1.note": "Standardowy Whisper zgodny z OpenAI",
-  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note": "Szybki wielojęzyczny Whisper (Groq / vLLM / SiliconFlow)",
+  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note":
+    "Szybki wielojęzyczny Whisper (Groq / vLLM / SiliconFlow)",
   "models.admin.preset.openai-compatible.model.whisper-large-v3.note": "Precyzyjny wielojęzyczny Whisper",
   "models.admin.preset.openai.model.gpt-4o-mini-transcribe.note": "Szybko, dokładnie i tanio",
   "models.admin.preset.openai.model.gpt-4o-mini-tts.note": "Naturalna mowa z możliwością sterowania, niski koszt",
@@ -40,8 +50,10 @@ export default {
   "models.admin.preset.openrouter.model.deepgram.nova-3.note": "Wielojęzyczne ASR z małym opóźnieniem",
   "models.admin.preset.openrouter.model.elevenlabs.eleven-v4-turbo.note": "ElevenLabs v4 Turbo z ekspresyjnym głosem",
   "models.admin.preset.openrouter.model.fish-audio.s3-pro.note": "Fish Audio S3 Pro, chiński i angielski",
-  "models.admin.preset.openrouter.model.google.gemini-3.1-flash-tts-preview.note": "Wersja zapoznawcza Gemini 3.1 Flash TTS",
-  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note": "Gemini 3.8 Flash-Lite TTS z małym opóźnieniem",
+  "models.admin.preset.openrouter.model.google.gemini-3.1-flash-tts-preview.note":
+    "Wersja zapoznawcza Gemini 3.1 Flash TTS",
+  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note":
+    "Gemini 3.8 Flash-Lite TTS z małym opóźnieniem",
   "models.admin.preset.openrouter.model.google.gemini-3.8-flash-tts.note": "Wielojęzyczny Gemini 3.8 Flash TTS",
   "models.admin.preset.openrouter.model.microsoft.mai-voice-2.1-flash.note": "Microsoft MAI-Voice 2.1 Flash",
   "models.admin.preset.openrouter.model.openai.gpt-4o-mini-transcribe.note": "Szybko, dokładnie i tanio",
@@ -51,7 +63,8 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-large-v3-turbo.note": "Szybki Whisper z otwartymi wagami",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Precyzyjny Whisper z otwartymi wagami",
   "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note": "ASR w języku chińskim i innych językach",
-  "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "ASR w czasie rzeczywistym w języku chińskim i angielskim",
+  "models.admin.preset.qwen.model.paraformer-realtime-v2.note":
+    "ASR w czasie rzeczywistym w języku chińskim i angielskim",
   "models.admin.preset.qwen.model.paraformer-v2.note": "Wielojęzyczne ASR w trybie wsadowym",
   "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
   "models.admin.preset.qwen.model.qwen3-asr-flash.note": "Szybkie ASR w języku chińskim i innych językach",
@@ -66,111 +79,161 @@ export default {
   "models.admin.preset.self-hosted.model.whisper-large-v3.note": "Precyzyjny wielojęzyczny Whisper",
   "models.admin.use.approvals.design.description": "Proponuje do weryfikacji zmiany kroków i pól zatwierdzania.",
   "models.admin.use.approvals.design.label": "Projektant zatwierdzeń",
-  "models.admin.use.automation.document.description": "Pisze dokument według instrukcji kroku i wartości z poprzednich kroków. Krok zapisuje dokument jako nowy plik na Dysku właściciela.",
+  "models.admin.use.automation.document.description":
+    "Pisze dokument według instrukcji kroku i wartości z poprzednich kroków. Krok zapisuje dokument jako nowy plik na Dysku właściciela.",
   "models.admin.use.automation.document.label": "Dokumenty napisane przez przepływy",
-  "models.admin.use.automation.draft.description": "Na podstawie celu i dostępnego katalogu tworzy szkic przepływu lub poleca krok. Użytkownik wybiera, co zachować.",
+  "models.admin.use.automation.draft.description":
+    "Na podstawie celu i dostępnego katalogu tworzy szkic przepływu lub poleca krok. Użytkownik wybiera, co zachować.",
   "models.admin.use.automation.draft.label": "Tworzenie przepływów z opisu",
-  "models.admin.use.automation.research.description": "Tworzy raport na temat pytania z kroku na podstawie fragmentów wiedzy obszaru roboczego dostępnych właścicielowi przepływu.",
+  "models.admin.use.automation.research.description":
+    "Tworzy raport na temat pytania z kroku na podstawie fragmentów wiedzy obszaru roboczego dostępnych właścicielowi przepływu.",
   "models.admin.use.automation.research.label": "Badania w przepływach",
-  "models.admin.use.automation.step.description": "Wykonuje kroki Zapytaj, Wyodrębnij, Streść, Klasyfikuj, Napisz i Zdecyduj zgodnie z instrukcjami i danymi zebranymi przez przepływ, np. treścią e-maila.",
+  "models.admin.use.automation.step.description":
+    "Wykonuje kroki Zapytaj, Wyodrębnij, Streść, Klasyfikuj, Napisz i Zdecyduj zgodnie z instrukcjami i danymi zebranymi przez przepływ, np. treścią e-maila.",
   "models.admin.use.automation.step.label": "Kroki AI w przepływach",
-  "models.admin.use.calendar.scheduling.description": "Poleca terminy, sale i szkice spotkań na podstawie wspólnej dostępności oraz godzin i miejsc pracy uczestników.",
+  "models.admin.use.calendar.scheduling.description":
+    "Poleca terminy, sale i szkice spotkań na podstawie wspólnej dostępności oraz godzin i miejsc pracy uczestników.",
   "models.admin.use.calendar.scheduling.label": "Propozycje terminów w Kalendarzu",
-  "models.admin.use.chat.catchUp.description": "Prywatnie podsumowuje nieprzeczytane wiadomości w pokoju dostępne czytelnikowi i wskazuje wiadomości źródłowe dla każdego punktu.",
+  "models.admin.use.chat.catchUp.description":
+    "Prywatnie podsumowuje nieprzeczytane wiadomości w pokoju dostępne czytelnikowi i wskazuje wiadomości źródłowe dla każdego punktu.",
   "models.admin.use.chat.catchUp.label": "Podsumowanie nieprzeczytanych wiadomości Czatu",
-  "models.admin.use.chat.spaceAsync.description": "Podsumowuje anonimowe odpowiedzi pisemne na ankiety i codzienne raporty ze spotkań w pokoju Czatu. Głosowania i ankiety działają bez modelu.",
+  "models.admin.use.chat.spaceAsync.description":
+    "Podsumowuje anonimowe odpowiedzi pisemne na ankiety i codzienne raporty ze spotkań w pokoju Czatu. Głosowania i ankiety działają bez modelu.",
   "models.admin.use.chat.spaceAsync.label": "Ankiety i krótkie odprawy agenta pokoju",
-  "models.admin.use.chat.spaceSummaries.description": "Dla agenta pokoju tworzy i publikuje podsumowania dzienne lub tygodniowe oraz wnioski z rozwiązanych wątków tylko z wiadomości dostępnych wszystkim. Osobiste podsumowania uwzględniają uprawnienia danej osoby.",
+  "models.admin.use.chat.spaceSummaries.description":
+    "Dla agenta pokoju tworzy i publikuje podsumowania dzienne lub tygodniowe oraz wnioski z rozwiązanych wątków tylko z wiadomości dostępnych wszystkim. Osobiste podsumowania uwzględniają uprawnienia danej osoby.",
   "models.admin.use.chat.spaceSummaries.label": "Podsumowania agenta pokoju",
-  "models.admin.use.chat.spaceTodos.description": "Wykrywa osobiste zobowiązania w wiadomościach pokoju Czatu, aby agent mógł proponować zadania odpowiednim osobom do potwierdzenia.",
+  "models.admin.use.chat.spaceTodos.description":
+    "Wykrywa osobiste zobowiązania w wiadomościach pokoju Czatu, aby agent mógł proponować zadania odpowiednim osobom do potwierdzenia.",
   "models.admin.use.chat.spaceTodos.label": "Zadania agenta pokoju",
-  "models.admin.use.chat.voice.description": "Zamienia mowę na tekst w polu Czatu, na bieżąco przy obsłudze strumieniowania. Wysyła tekst jako zwykłą wiadomość i nie zapisuje dźwięku.",
+  "models.admin.use.chat.voice.description":
+    "Zamienia mowę na tekst w polu Czatu, na bieżąco przy obsłudze strumieniowania. Wysyła tekst jako zwykłą wiadomość i nie zapisuje dźwięku.",
   "models.admin.use.chat.voice.label": "Wprowadzanie głosowe na Czacie",
-  "models.admin.use.chat.voiceMessage.description": "Transkrybuje wiadomości głosowe w tle po wysłaniu. Transkrypcja staje się treścią wiadomości, którą można otworzyć i wyszukać.",
+  "models.admin.use.chat.voiceMessage.description":
+    "Transkrybuje wiadomości głosowe w tle po wysłaniu. Transkrypcja staje się treścią wiadomości, którą można otworzyć i wyszukać.",
   "models.admin.use.chat.voiceMessage.label": "Transkrypcje wiadomości głosowych na Czacie",
-  "models.admin.use.copilot.autonomous.description": "Agent obszaru roboczego samodzielnie działa w imieniu użytkownika według harmonogramu w godzinach pracy i przy istotnych zdarzeniach, korzystając z funkcji obszaru zgodnie ze swoimi regułami.",
+  "models.admin.use.copilot.autonomous.description":
+    "Agent obszaru roboczego samodzielnie działa w imieniu użytkownika według harmonogramu w godzinach pracy i przy istotnych zdarzeniach, korzystając z funkcji obszaru zgodnie ze swoimi regułami.",
   "models.admin.use.copilot.autonomous.label": "Samodzielne działanie agenta obszaru roboczego",
-  "models.admin.use.copilot.callHost.description": "Obsługuje wypowiedź agenta podczas rozmowy na żywo, korzystając tylko ze źródeł dostępnych wszystkim i działań zleconych przez gospodarza.",
+  "models.admin.use.copilot.callHost.description":
+    "Obsługuje wypowiedź agenta podczas rozmowy na żywo, korzystając tylko ze źródeł dostępnych wszystkim i działań zleconych przez gospodarza.",
   "models.admin.use.copilot.callHost.label": "Agent prowadzący rozmowę",
-  "models.admin.use.copilot.callTurn.description": "Ocenia, czy agent prowadzący ma odpowiedzieć na uwagę bez wskazanego adresata, by uruchomić główny model tylko w razie potrzeby.",
+  "models.admin.use.copilot.callTurn.description":
+    "Ocenia, czy agent prowadzący ma odpowiedzieć na uwagę bez wskazanego adresata, by uruchomić główny model tylko w razie potrzeby.",
   "models.admin.use.copilot.callTurn.label": "Decyzja o zabraniu głosu przez prowadzącego rozmowę",
-  "models.admin.use.copilot.chat.description": "Odpowiada w panelu Copilot i jako asystent działa w imieniu użytkownika za pomocą funkcji obszaru roboczego.",
+  "models.admin.use.copilot.chat.description":
+    "Odpowiada w panelu Copilot i jako asystent działa w imieniu użytkownika za pomocą funkcji obszaru roboczego.",
   "models.admin.use.copilot.chat.label": "Rozmowy z Copilot",
-  "models.admin.use.copilot.image.description": "Generuje i edytuje obrazy według poleceń w Copilot przy użyciu standardowego modelu obrazów organizacji.",
+  "models.admin.use.copilot.image.description":
+    "Generuje i edytuje obrazy według poleceń w Copilot przy użyciu standardowego modelu obrazów organizacji.",
   "models.admin.use.copilot.image.label": "Generowanie obrazów w Copilot",
-  "models.admin.use.copilot.speech.description": "Na żądanie odczytuje odpowiedź Copilot. Otrzymuje tylko tekst bez wywołań narzędzi i wyników. Nie zapisuje dźwięku. Bez modelu używa głosu urządzenia, jeśli organizacja zezwala na lokalne silniki.",
+  "models.admin.use.copilot.speech.description":
+    "Na żądanie odczytuje odpowiedź Copilot. Otrzymuje tylko tekst bez wywołań narzędzi i wyników. Nie zapisuje dźwięku. Bez modelu używa głosu urządzenia, jeśli organizacja zezwala na lokalne silniki.",
   "models.admin.use.copilot.speech.label": "Odczytywanie odpowiedzi Copilot",
-  "models.admin.use.copilot.triage.description": "Sortuje zmiany dotyczące użytkownika od ostatniego sprawdzenia i wywołuje główny model tylko wtedy, gdy agent musi działać.",
+  "models.admin.use.copilot.triage.description":
+    "Sortuje zmiany dotyczące użytkownika od ostatniego sprawdzenia i wywołuje główny model tylko wtedy, gdy agent musi działać.",
   "models.admin.use.copilot.triage.label": "Sortowanie zmian przez agenta obszaru roboczego",
-  "models.admin.use.copilot.voice.description": "Zamienia mowę na polecenie w polu Copilot, na bieżąco przy obsłudze strumieniowania. Wysyła tekst jako wiadomość użytkownika i nie zapisuje dźwięku.",
+  "models.admin.use.copilot.voice.description":
+    "Zamienia mowę na polecenie w polu Copilot, na bieżąco przy obsłudze strumieniowania. Wysyła tekst jako wiadomość użytkownika i nie zapisuje dźwięku.",
   "models.admin.use.copilot.voice.label": "Wprowadzanie głosowe w Copilot",
-  "models.admin.use.drive.ai.description": "Odpowiada na pytania o pliki PDF, podając numery stron, i proponuje organizację plików na Dysku za pomocą folderów i etykiet.",
+  "models.admin.use.drive.ai.description":
+    "Odpowiada na pytania o pliki PDF, podając numery stron, i proponuje organizację plików na Dysku za pomocą folderów i etykiet.",
   "models.admin.use.drive.ai.label": "Asystent AI Dysku",
-  "models.admin.use.drive.speech.description": "Tworzy głosowe podsumowanie dokumentu PDF na Dysku za pomocą syntezy mowy.",
+  "models.admin.use.drive.speech.description":
+    "Tworzy głosowe podsumowanie dokumentu PDF na Dysku za pomocą syntezy mowy.",
   "models.admin.use.drive.speech.label": "Podsumowanie głosowe pliku PDF",
-  "models.admin.use.forms.draft.description": "Na podstawie polecenia w języku naturalnym tworzy szkic formularza z sekcjami, pytaniami, opcjami, walidacją i opcjonalnym kluczem odpowiedzi.",
+  "models.admin.use.forms.draft.description":
+    "Na podstawie polecenia w języku naturalnym tworzy szkic formularza z sekcjami, pytaniami, opcjami, walidacją i opcjonalnym kluczem odpowiedzi.",
   "models.admin.use.forms.draft.label": "Szkice formularzy na podstawie opisu",
-  "models.admin.use.forms.suggest.description": "Proponuje dodatkowe trafne pytania i ulepszenia istniejącego formularza.",
+  "models.admin.use.forms.suggest.description":
+    "Proponuje dodatkowe trafne pytania i ulepszenia istniejącego formularza.",
   "models.admin.use.forms.suggest.label": "Propozycje pytań do formularza",
-  "models.admin.use.forms.summarize.description": "Podsumowuje odpowiedzi z formularza i grupuje odpowiedzi otwarte tematycznie.",
+  "models.admin.use.forms.summarize.description":
+    "Podsumowuje odpowiedzi z formularza i grupuje odpowiedzi otwarte tematycznie.",
   "models.admin.use.forms.summarize.label": "Podsumowanie odpowiedzi z formularza",
-  "models.admin.use.knowledge.answer.description": "Odpowiada na podstawie fragmentów, do których użytkownik ma dostęp, i wskazuje wykorzystane fragmenty.",
+  "models.admin.use.knowledge.answer.description":
+    "Odpowiada na podstawie fragmentów, do których użytkownik ma dostęp, i wskazuje wykorzystane fragmenty.",
   "models.admin.use.knowledge.answer.label": "Odpowiedzi na podstawie wiedzy",
-  "models.admin.use.knowledge.embedding.description": "Przedstawia zindeksowane fragmenty jako wektory do wyszukiwania semantycznego.",
+  "models.admin.use.knowledge.embedding.description":
+    "Przedstawia zindeksowane fragmenty jako wektory do wyszukiwania semantycznego.",
   "models.admin.use.knowledge.embedding.label": "Wektory wiedzy",
-  "models.admin.use.knowledge.extract.description": "Rozpoznaje decyzje i działania ze wskazanym źródłem w protokołach oraz nazwane obiekty w dostępnych wiadomościach Czatu.",
+  "models.admin.use.knowledge.extract.description":
+    "Rozpoznaje decyzje i działania ze wskazanym źródłem w protokołach oraz nazwane obiekty w dostępnych wiadomościach Czatu.",
   "models.admin.use.knowledge.extract.label": "Wydobywanie wiedzy",
-  "models.admin.use.mail.assistant.description": "Podsumowuje wątki, proponuje odpowiedzi stosowne do kontekstu, odpowiada na pytania o dostępne e-maile i rozpoznaje zamiar umówienia spotkania.",
+  "models.admin.use.mail.assistant.description":
+    "Podsumowuje wątki, proponuje odpowiedzi stosowne do kontekstu, odpowiada na pytania o dostępne e-maile i rozpoznaje zamiar umówienia spotkania.",
   "models.admin.use.mail.assistant.label": "Asystent poczty",
-  "models.admin.use.mail.compose.description": "Proponuje tekst e-maila zgodnie ze wskazówkami autora, dostosowuje ton lub długość albo koryguje treść przesłanego szkicu.",
+  "models.admin.use.mail.compose.description":
+    "Proponuje tekst e-maila zgodnie ze wskazówkami autora, dostosowuje ton lub długość albo koryguje treść przesłanego szkicu.",
   "models.admin.use.mail.compose.label": "Pisanie e-maili",
-  "models.admin.use.media.background.description": "Usuwa tło w edytorze obrazów i pozostawia obiekt na przezroczystym tle.",
+  "models.admin.use.media.background.description":
+    "Usuwa tło w edytorze obrazów i pozostawia obiekt na przezroczystym tle.",
   "models.admin.use.media.background.label": "Usuwanie tła obrazu",
   "models.admin.use.media.edit.description": "Zmienia obraz lub jego część w edytorze według opisu użytkownika.",
   "models.admin.use.media.edit.label": "Zmiana obrazu według opisu",
-  "models.admin.use.meet.agentLive.description": "Odpowiada na publicznie zadane pytania ustne za pomocą natywnego modelu audio.",
+  "models.admin.use.meet.agentLive.description":
+    "Odpowiada na publicznie zadane pytania ustne za pomocą natywnego modelu audio.",
   "models.admin.use.meet.agentLive.label": "Głosowe pytania i odpowiedzi na spotkaniu",
-  "models.admin.use.meet.agentSpeech.description": "Generuje głos agenta prowadzącego spotkanie, słyszalny dla wszystkich uczestników.",
+  "models.admin.use.meet.agentSpeech.description":
+    "Generuje głos agenta prowadzącego spotkanie, słyszalny dla wszystkich uczestników.",
   "models.admin.use.meet.agentSpeech.label": "Głos agenta prowadzącego spotkanie",
-  "models.admin.use.meet.captionTranslation.description": "Tłumaczy napisy na żywo na języki wybrane przez uczestników spotkania.",
+  "models.admin.use.meet.captionTranslation.description":
+    "Tłumaczy napisy na żywo na języki wybrane przez uczestników spotkania.",
   "models.admin.use.meet.captionTranslation.label": "Tłumaczenie napisów spotkania",
-  "models.admin.use.meet.interpretation.description": "Generuje prywatne tłumaczenie głosowe z przetłumaczonych napisów spotkania dla osób, które je włączyły.",
+  "models.admin.use.meet.interpretation.description":
+    "Generuje prywatne tłumaczenie głosowe z przetłumaczonych napisów spotkania dla osób, które je włączyły.",
   "models.admin.use.meet.interpretation.label": "Tłumaczenie ustne spotkania",
-  "models.admin.use.meet.liveInterpretation.description": "Tłumaczy wypowiedź na prywatny przekaz audio dla każdego słuchacza.",
+  "models.admin.use.meet.liveInterpretation.description":
+    "Tłumaczy wypowiedź na prywatny przekaz audio dla każdego słuchacza.",
   "models.admin.use.meet.liveInterpretation.label": "Bezpośrednie tłumaczenie mowy",
-  "models.admin.use.minutes.summary.description": "Tworzy szkic protokołu z odwołaniami do dozwolonych fragmentów transkrypcji.",
+  "models.admin.use.minutes.summary.description":
+    "Tworzy szkic protokołu z odwołaniami do dozwolonych fragmentów transkrypcji.",
   "models.admin.use.minutes.summary.label": "Protokoły spotkań",
-  "models.admin.use.models.voiceTidy.description": "Jeśli organizacja włączyła porządkowanie tego wejścia głosowego, przed wysłaniem usuwa wtrącenia i urwane początki oraz poprawia interpunkcję. Otrzymuje tylko wypowiedziane słowa, a wynik jest używany tylko wtedy, gdy nie dodano słów.",
+  "models.admin.use.models.voiceTidy.description":
+    "Jeśli organizacja włączyła porządkowanie tego wejścia głosowego, przed wysłaniem usuwa wtrącenia i urwane początki oraz poprawia interpunkcję. Otrzymuje tylko wypowiedziane słowa, a wynik jest używany tylko wtedy, gdy nie dodano słów.",
   "models.admin.use.models.voiceTidy.label": "Porządkowanie dyktowanego tekstu",
-  "models.admin.use.modelsfixture.document.description": "Streszcza dokument w jednym zdaniu. Zdefiniowano w środowisku testowym modułu modeli.",
+  "models.admin.use.modelsfixture.document.description":
+    "Streszcza dokument w jednym zdaniu. Zdefiniowano w środowisku testowym modułu modeli.",
   "models.admin.use.modelsfixture.document.label": "Test podsumowań dokumentów",
-  "models.admin.use.modelsfixture.index.description": "Przekształca teksty w wektory. Zdefiniowano w środowisku testowym modułu modeli.",
+  "models.admin.use.modelsfixture.index.description":
+    "Przekształca teksty w wektory. Zdefiniowano w środowisku testowym modułu modeli.",
   "models.admin.use.modelsfixture.index.label": "Indeks testowy",
-  "models.admin.use.modelsfixture.picture.description": "Rysuje obraz na podstawie opisu. Zdefiniowano w środowisku testowym modułu modeli.",
+  "models.admin.use.modelsfixture.picture.description":
+    "Rysuje obraz na podstawie opisu. Zdefiniowano w środowisku testowym modułu modeli.",
   "models.admin.use.modelsfixture.picture.label": "Test tworzenia obrazów",
-  "models.admin.use.modelsfixture.summary.description": "Streszcza tekst w jednym zdaniu. Zdefiniowano w środowisku testowym modułu modeli.",
+  "models.admin.use.modelsfixture.summary.description":
+    "Streszcza tekst w jednym zdaniu. Zdefiniowano w środowisku testowym modułu modeli.",
   "models.admin.use.modelsfixture.summary.label": "Test podsumowań",
-  "models.admin.use.modelsfixture.voice.description": "Zamienia mowę na tekst w polu redagowania. Zdefiniowano w środowisku testowym modułu modeli.",
+  "models.admin.use.modelsfixture.voice.description":
+    "Zamienia mowę na tekst w polu redagowania. Zdefiniowano w środowisku testowym modułu modeli.",
   "models.admin.use.modelsfixture.voice.label": "Test wprowadzania głosowego",
-  "models.admin.use.office.draft.description": "Układa plan prezentacji według instrukcji i wskazanych dokumentów. Zgodnie z zatwierdzonym planem pisze tekst i notatki prelegenta do każdego slajdu, tworzy lub zmienia pojedyncze slajdy oraz opracowuje, koryguje i skraca dokumenty.",
+  "models.admin.use.office.draft.description":
+    "Układa plan prezentacji według instrukcji i wskazanych dokumentów. Zgodnie z zatwierdzonym planem pisze tekst i notatki prelegenta do każdego slajdu, tworzy lub zmienia pojedyncze slajdy oraz opracowuje, koryguje i skraca dokumenty.",
   "models.admin.use.office.draft.label": "Generowanie prezentacji",
-  "models.admin.use.office.illustration.description": "Rysuje ilustrację do slajdu lub dokumentu na podstawie opisu i opcjonalnie kontekstu otwartego slajdu lub dokumentu.",
+  "models.admin.use.office.illustration.description":
+    "Rysuje ilustrację do slajdu lub dokumentu na podstawie opisu i opcjonalnie kontekstu otwartego slajdu lub dokumentu.",
   "models.admin.use.office.illustration.label": "Ilustracje i obrazy",
-  "models.admin.use.office.imageIsolate.description": "Wyodrębnia główny obiekt obrazu i usuwa tło, tworząc przezroczysty plik PNG do Dokumentów i Prezentacji.",
+  "models.admin.use.office.imageIsolate.description":
+    "Wyodrębnia główny obiekt obrazu i usuwa tło, tworząc przezroczysty plik PNG do Dokumentów i Prezentacji.",
   "models.admin.use.office.imageIsolate.label": "Wyodrębnianie obiektu z obrazu",
-  "models.admin.use.office.sheetAi.description": "Przetwarza polecenia i zakresy komórek funkcji =AI(), tworzy i poprawia arkusze z formułami oraz tworzy edytowalne obszary robocze arkuszy.",
+  "models.admin.use.office.sheetAi.description":
+    "Przetwarza polecenia i zakresy komórek funkcji =AI(), tworzy i poprawia arkusze z formułami oraz tworzy edytowalne obszary robocze arkuszy.",
   "models.admin.use.office.sheetAi.label": "AI w Arkuszach",
-  "models.admin.use.office.speech.description": "Czyta dokument sekcjami, zapisuje plik audio obok oryginału na Dysku i odczytuje tekst narracji każdego slajdu.",
+  "models.admin.use.office.speech.description":
+    "Czyta dokument sekcjami, zapisuje plik audio obok oryginału na Dysku i odczytuje tekst narracji każdego slajdu.",
   "models.admin.use.office.speech.label": "Czytanie dokumentów i narracja slajdów",
-  "models.admin.use.projects.brief.description": "Podsumowuje postępy i tworzy szkice raportów z projektu wyłącznie na podstawie źródeł dostępnych czytelnikowi.",
+  "models.admin.use.projects.brief.description":
+    "Podsumowuje postępy i tworzy szkice raportów z projektu wyłącznie na podstawie źródeł dostępnych czytelnikowi.",
   "models.admin.use.projects.brief.label": "Podsumowania i raporty projektów",
-  "models.admin.use.transcription.live.description": "Rozpoznaje na żywo mowę każdej osoby korzystającej z mikrofonu podczas rozmowy.",
+  "models.admin.use.transcription.live.description":
+    "Rozpoznaje na żywo mowę każdej osoby korzystającej z mikrofonu podczas rozmowy.",
   "models.admin.use.transcription.live.label": "Napisy na żywo",
   "models.admin.use.transcription.speech.description": "Rozpoznaje mowę z nagrań mikrofonów i zwraca znaczniki czasu.",
   "models.admin.use.transcription.speech.label": "Transkrypcja spotkania",
   "models.admin.use.translation.document.description": "Tłumaczy tekst dokumentu, arkusza lub prezentacji.",
   "models.admin.use.translation.document.label": "Tłumaczenie dokumentów",
-  "models.admin.use.translation.message.description": "Tłumaczy wiadomości Czatu na życzenie czytelnika, a przy włączonym tłumaczeniu automatycznym także wiadomości w innych językach podczas wyświetlania.",
+  "models.admin.use.translation.message.description":
+    "Tłumaczy wiadomości Czatu na życzenie czytelnika, a przy włączonym tłumaczeniu automatycznym także wiadomości w innych językach podczas wyświetlania.",
   "models.admin.use.translation.message.label": "Tłumaczenie wiadomości",
   "models.app.my-learning.name": "Moje materiały używane do nauki",
   "models.cancel": "Anuluj",
@@ -189,7 +252,8 @@ export default {
   "models.close": "Zamknij",
   "models.connections.add": "Dodaj połączenie",
   "models.connections.addAction": "Dodaj",
-  "models.connections.addLead": "Połącz konto u dostawcy modeli, usługę pośredniczącą lub własny serwer modeli. Przetestuj połączenie, aby pobrać modele.",
+  "models.connections.addLead":
+    "Połącz konto u dostawcy modeli, usługę pośredniczącą lub własny serwer modeli. Przetestuj połączenie, aby pobrać modele.",
   "models.connections.address": "Adres",
   "models.connections.addressHint": "https://models.example.com/v1",
   "models.connections.advanced": "Zaawansowane ustawienia połączenia",
@@ -200,15 +264,18 @@ export default {
   "models.connections.enabled": "Po włączeniu można używać modeli tego połączenia",
   "models.connections.failing": "Nie działa",
   "models.connections.key": "Klucz API",
-  "models.connections.keyHint": "Klucz jest przechowywany na serwerze w postaci zaszyfrowanej i nie będzie ponownie wyświetlany.",
+  "models.connections.keyHint":
+    "Klucz jest przechowywany na serwerze w postaci zaszyfrowanej i nie będzie ponownie wyświetlany.",
   "models.connections.keyKept": "Klucz jest ustawiony. Pozostaw to pole puste, aby go zachować.",
   "models.connections.keyNotSet": "Nie ustawiono",
   "models.connections.keySet": "Ustawiono",
   "models.connections.kind": "Dostawca",
-  "models.connections.lead": "Dostawcy modeli, usługi pośredniczące i własne serwery modeli dostępne w tym obszarze roboczym. Tylko administratorzy wdrożenia mogą je dodawać lub zmieniać.",
+  "models.connections.lead":
+    "Dostawcy modeli, usługi pośredniczące i własne serwery modeli dostępne w tym obszarze roboczym. Tylko administratorzy wdrożenia mogą je dodawać lub zmieniać.",
   "models.connections.leaves": "Opuszczają firmę",
   "models.connections.models": "Modele (opcjonalnie)",
-  "models.connections.modelsHint": "W przypadku serwerów bez /v1/models możesz podać identyfikatory modeli oddzielone przecinkami. Test odświeża listę z serwera.",
+  "models.connections.modelsHint":
+    "W przypadku serwerów bez /v1/models możesz podać identyfikatory modeli oddzielone przecinkami. Test odświeża listę z serwera.",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
   "models.connections.newKey": "Nowy klucz API",
   "models.connections.none": "Nie połączono jeszcze żadnego dostawcy modeli.",
@@ -216,7 +283,8 @@ export default {
   "models.connections.private": "Działa na naszych maszynach",
   "models.connections.region": "Region",
   "models.connections.reload": "Wczytaj połączenie ponownie",
-  "models.connections.removeLead": "Modele i klucz tego połączenia zostaną usunięte. Powiązane zastosowania przejdą na modele zastępcze.",
+  "models.connections.removeLead":
+    "Modele i klucz tego połączenia zostaną usunięte. Powiązane zastosowania przejdą na modele zastępcze.",
   "models.connections.removeName": "Usuń {name}",
   "models.connections.removeTitle": "Usunąć „{name}”?",
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
@@ -227,7 +295,8 @@ export default {
   "models.connections.testName": "Przetestuj {name}",
   "models.connections.timeout": "Limit czasu (sekundy)",
   "models.connections.untested": "Nie testowano",
-  "models.connections.working": "Działa · {count, plural, one {# model} few {# modele} many {# modeli} other {# modelu}}",
+  "models.connections.working":
+    "Działa · {count, plural, one {# model} few {# modele} many {# modeli} other {# modelu}}",
   "models.data.documents": "Dokumenty",
   "models.data.files": "Zawartość plików odczytana do indeksowania",
   "models.data.messages": "Wiadomości",
@@ -240,20 +309,23 @@ export default {
   "models.disclosure.auditColUse": "Zastosowanie modelu",
   "models.disclosure.auditEmpty": "Żaden zapis oznaczeń AI nie pasuje jeszcze do tego filtra.",
   "models.disclosure.auditHeading": "Audyt generowania i oznaczania",
-  "models.disclosure.auditPrivacyNote": "Rejestrowane są tylko zastosowanie modelu i typ treści. W rejestrze oznaczeń nigdy nie zapisuje się identyfikatorów ani nazw poszczególnych użytkowników.",
+  "models.disclosure.auditPrivacyNote":
+    "Rejestrowane są tylko zastosowanie modelu i typ treści. W rejestrze oznaczeń nigdy nie zapisuje się identyfikatorów ani nazw poszczególnych użytkowników.",
   "models.disclosure.auditTotal": "Łączna liczba rekordów",
   "models.disclosure.colCustomLabel": "Etykieta niestandardowa",
   "models.disclosure.colKind": "Typ treści",
   "models.disclosure.colPlacement": "Położenie",
   "models.disclosure.colStyle": "Styl",
   "models.disclosure.defaultLabelPlaceholder": "Wygenerowano przez AI",
-  "models.disclosure.explicitHelp": "Pokazuje wyraźne etykiety na obrazach, w dokumentach, nagraniach i na opublikowanych stronach wygenerowanych przez AI.",
+  "models.disclosure.explicitHelp":
+    "Pokazuje wyraźne etykiety na obrazach, w dokumentach, nagraniach i na opublikowanych stronach wygenerowanych przez AI.",
   "models.disclosure.explicitLabel": "Wyraźne widoczne etykiety",
   "models.disclosure.filterApply": "Filtruj",
   "models.disclosure.filterContentKind": "Filtruj według typu treści",
   "models.disclosure.filterModelUse": "Filtruj według zastosowania modelu (np. office.slide.illustrate)",
   "models.disclosure.forbidden": "Zarządzanie oznaczeniami treści AI wymaga uprawnień administratora organizacji.",
-  "models.disclosure.implicitHelp": "Osadza poświadczenia treści C2PA JUMBF i metadane AIGC według GB 45438-2025 w wygenerowanych i wyeksportowanych plikach.",
+  "models.disclosure.implicitHelp":
+    "Osadza poświadczenia treści C2PA JUMBF i metadane AIGC według GB 45438-2025 w wygenerowanych i wyeksportowanych plikach.",
   "models.disclosure.implicitLabel": "Niejawne metadane do odczytu maszynowego (C2PA + GB 45438)",
   "models.disclosure.inspectAction": "Sprawdź plik",
   "models.disclosure.inspectDetected": "Zawiera treści wygenerowane przez AI",
@@ -262,10 +334,12 @@ export default {
   "models.disclosure.inspectModelUse": "Zastosowanie modelu",
   "models.disclosure.inspectNone": "Nie wykryto metadanych pochodzenia AI",
   "models.disclosure.inspectorHeading": "Inspektor pochodzenia plików",
-  "models.disclosure.inspectorLead": "Sprawdź, czy dowolny plik na Dysku lub przesłany plik zawiera poświadczenia treści C2PA, metadane AIGC według GB 45438-2025 lub dane pochodzenia IPTC/XMP.",
+  "models.disclosure.inspectorLead":
+    "Sprawdź, czy dowolny plik na Dysku lub przesłany plik zawiera poświadczenia treści C2PA, metadane AIGC według GB 45438-2025 lub dane pochodzenia IPTC/XMP.",
   "models.disclosure.inspectStandards": "Wykryte standardy",
   "models.disclosure.inspectUploadAction": "Sprawdź plik lokalny…",
-  "models.disclosure.interactionHelp": "Oznacza asystentów AI na spotkaniach, w Czacie, Poczcie, Zatwierdzeniach, komentarzach i połączonych komunikatorach.",
+  "models.disclosure.interactionHelp":
+    "Oznacza asystentów AI na spotkaniach, w Czacie, Poczcie, Zatwierdzeniach, komentarzach i połączonych komunikatorach.",
   "models.disclosure.interactionLabel": "Oznaczanie interakcji z AI",
   "models.disclosure.kind.audio": "Dźwięk i podsumowania głosowe",
   "models.disclosure.kind.interaction": "Interakcje z AI (Spotkania, Czat, Poczta, platformy)",
@@ -273,16 +347,20 @@ export default {
   "models.disclosure.kind.published": "Opublikowane witryny, formularze i udostępnione linki",
   "models.disclosure.kind.text": "Tekst napisany przez AI w edytorze",
   "models.disclosure.labelFor": "Etykieta niestandardowa dla „{kind}”",
-  "models.disclosure.lead": "Skonfiguruj widoczne oznaczenia treści generowanych przez AI i interakcji z AI, poświadczenia treści C2PA oraz niejawne metadane według chińskiej normy GB 45438-2025.",
+  "models.disclosure.lead":
+    "Skonfiguruj widoczne oznaczenia treści generowanych przez AI i interakcji z AI, poświadczenia treści C2PA oraz niejawne metadane według chińskiej normy GB 45438-2025.",
   "models.disclosure.loading": "Wczytywanie zasad oznaczania treści AI…",
   "models.disclosure.lockedByPolicy": "Zablokowane przez zasady regionalne",
   "models.disclosure.no": "Nie",
-  "models.disclosure.noModelNotice": "Nie skonfigurowano modelu AI. Ten obszar roboczy niczego nie generuje ani nie oznacza. Poniższy inspektor pochodzenia nadal odczytuje oznaczenia C2PA i GB 45438 w otrzymanych plikach.",
-  "models.disclosure.noRemovalNote": "Open Workspace nie umożliwia usuwania etykiet AI ani metadanych pochodzenia C2PA i GB 45438.",
+  "models.disclosure.noModelNotice":
+    "Nie skonfigurowano modelu AI. Ten obszar roboczy niczego nie generuje ani nie oznacza. Poniższy inspektor pochodzenia nadal odczytuje oznaczenia C2PA i GB 45438 w otrzymanych plikach.",
+  "models.disclosure.noRemovalNote":
+    "Open Workspace nie umożliwia usuwania etykiet AI ani metadanych pochodzenia C2PA i GB 45438.",
   "models.disclosure.origin.exported": "Wyeksportowano",
   "models.disclosure.origin.generated": "Wygenerowano na platformie",
   "models.disclosure.origin.uploaded": "Przesłano z zewnątrz",
-  "models.disclosure.ownViewBoundary": "Dotyczy tylko Twojego ekranu. Treści udostępniane lub wysyłane innym zawsze zachowują oznaczenia organizacji i metadane C2PA / GB 45438.",
+  "models.disclosure.ownViewBoundary":
+    "Dotyczy tylko Twojego ekranu. Treści udostępniane lub wysyłane innym zawsze zachowują oznaczenia organizacji i metadane C2PA / GB 45438.",
   "models.disclosure.ownViewLead": "Wybierz, czy ukrywać dyskretne plakietki AI w Twoim widoku obszaru roboczego.",
   "models.disclosure.ownViewSaved": "Zapisano ustawienie plakietek AI w Twoim widoku.",
   "models.disclosure.ownViewTitle": "Preferencje wyświetlania oznaczeń AI",
@@ -295,7 +373,8 @@ export default {
   "models.disclosure.placement.top-right": "Prawy górny róg",
   "models.disclosure.placementFor": "Położenie dla „{kind}”",
   "models.disclosure.policyHeading": "Zasady oznaczania w organizacji",
-  "models.disclosure.providerCodeHelp": "Osadzany w niejawnych metadanych GB 45438-2025. Nigdy nie zawiera identyfikatorów ani nazw poszczególnych użytkowników.",
+  "models.disclosure.providerCodeHelp":
+    "Osadzany w niejawnych metadanych GB 45438-2025. Nigdy nie zawiera identyfikatorów ani nazw poszczególnych użytkowników.",
   "models.disclosure.providerCodeLabel": "Kod usługodawcy (ContentProducer / ContentPropagator)",
   "models.disclosure.providerCodePlaceholder": "Np. OW-CN-0001",
   "models.disclosure.providerCodeRequired": "Wymagany w Chinach kontynentalnych",
@@ -321,9 +400,11 @@ export default {
   "models.disclosure.title": "Oznaczanie treści wygenerowanych przez AI",
   "models.disclosure.yes": "Tak",
   "models.edit": "Edytuj",
-  "models.features.arrived": "{count, plural, one {Dostępna jest nowa funkcja AI: {names}. Pozostanie wyłączona, dopóki jej nie włączysz.} few {Dostępne są # nowe funkcje AI: {names}. Pozostaną wyłączone, dopóki ich nie włączysz.} other {Dostępnych jest # nowych funkcji AI: {names}. Pozostaną wyłączone, dopóki ich nie włączysz.}}",
+  "models.features.arrived":
+    "{count, plural, one {Dostępna jest nowa funkcja AI: {names}. Pozostanie wyłączona, dopóki jej nie włączysz.} few {Dostępne są # nowe funkcje AI: {names}. Pozostaną wyłączone, dopóki ich nie włączysz.} other {Dostępnych jest # nowych funkcji AI: {names}. Pozostaną wyłączone, dopóki ich nie włączysz.}}",
   "models.features.calls": "Wywołania z 30 dni",
-  "models.features.callsValue": "{count, plural, one {# wywołanie} few {# wywołania} many {# wywołań} other {# wywołania}}",
+  "models.features.callsValue":
+    "{count, plural, one {# wywołanie} few {# wywołania} many {# wywołań} other {# wywołania}}",
   "models.features.choose": "Wybierz model",
   "models.features.details": "Szczegóły",
   "models.features.detailsOf": "Szczegóły funkcji „{feature}”",
@@ -333,7 +414,8 @@ export default {
   "models.features.followRoleUse": "Przywróć dziedziczenie roli dla {use}",
   "models.features.followsRole": "Dziedziczy rolę {role}",
   "models.features.gotIt": "Rozumiem",
-  "models.features.lead": "Wszystkie funkcje AI zainstalowanych modułów, dane wysyłane do modelu i moment uruchomienia. Każda pozostaje wyłączona do czasu jej włączenia i potwierdzenia modeli.",
+  "models.features.lead":
+    "Wszystkie funkcje AI zainstalowanych modułów, dane wysyłane do modelu i moment uruchomienia. Każda pozostaje wyłączona do czasu jej włączenia i potwierdzenia modeli.",
   "models.features.manageRoles": "Zarządzaj rolami",
   "models.features.needsModel": "Aby włączyć funkcję, przypisz model do każdego zastosowania.",
   "models.features.new": "Nowość",
@@ -352,11 +434,13 @@ export default {
   "models.features.proposedFollows": "Propozycja: dziedzicz rolę {role} ({model})",
   "models.features.ready": "Gotowe",
   "models.features.review": "Sprawdź",
-  "models.features.rolesNotice": "Włączone funkcje używają modelu roli, o ile go nie zastąpisz. Skonfiguruj role na karcie Role.",
+  "models.features.rolesNotice":
+    "Włączone funkcje używają modelu roli, o ile go nie zastąpisz. Skonfiguruj role na karcie Role.",
   "models.features.runs.asked": "Na żądanie",
   "models.features.runs.asked.about": "Uruchamia się na żądanie osoby lub programu.",
   "models.features.runs.itself": "Działa automatycznie",
-  "models.features.runs.itself.about": "Uruchamia się automatycznie przy zdarzeniach lub według harmonogramu, bez żądania.",
+  "models.features.runs.itself.about":
+    "Uruchamia się automatycznie przy zdarzeniach lub według harmonogramu, bez żądania.",
   "models.features.saveOverride": "Zapisz zastąpienie",
   "models.features.send.documents": "dokumenty",
   "models.features.send.files": "zawartość plików odczytaną do indeksowania",
@@ -383,7 +467,8 @@ export default {
   "models.feedback.candidateAccepted": "Zaakceptowano przypadek do sprawdzenia przez odtworzenie w piaskownicy.",
   "models.feedback.candidateDismissed": "Kandydat odrzucony.",
   "models.feedback.candidateFilter": "Stan",
-  "models.feedback.candidatesLead": "Negatywne oceny z komentarzem są proponowane jako anonimowe testy regresji do odtworzenia w piaskownicy. Tożsamość autora jest zawsze ukryta, a fragmenty wyniku są widoczne tylko wtedy, gdy włączono zbieranie treści.",
+  "models.feedback.candidatesLead":
+    "Negatywne oceny z komentarzem są proponowane jako anonimowe testy regresji do odtworzenia w piaskownicy. Tożsamość autora jest zawsze ukryta, a fragmenty wyniku są widoczne tylko wtedy, gdy włączono zbieranie treści.",
   "models.feedback.candidateState.accepted": "Zaakceptowano",
   "models.feedback.candidateState.dismissed": "Odrzucono",
   "models.feedback.candidateState.none": "Brak",
@@ -426,7 +511,8 @@ export default {
   "models.feedback.questionText": "Pytanie (opcjonalnie)",
   "models.feedback.refresh": "Odśwież",
   "models.feedback.requestCreated": "Rozpoczęto kierowane zbieranie opinii.",
-  "models.feedback.requestsLead": "Poproś wybrane działy lub grupy o krótką opinię na temat funkcji, zadania, umiejętności lub wdrożenia wydania bez blokowania pracy. Platforma ogranicza monity do 1 na osobę dziennie i nie przerywa spotkań, czasu skupienia ani godzin ciszy.",
+  "models.feedback.requestsLead":
+    "Poproś wybrane działy lub grupy o krótką opinię na temat funkcji, zadania, umiejętności lub wdrożenia wydania bez blokowania pracy. Platforma ogranicza monity do 1 na osobę dziennie i nie przerywa spotkań, czasu skupienia ani godzin ciszy.",
   "models.feedback.requestStatus.active": "W toku",
   "models.feedback.requestStatus.ended": "Zakończono",
   "models.feedback.requestStatus.stopped": "Zatrzymano",
@@ -434,11 +520,14 @@ export default {
   "models.feedback.requestStopped": "Zatrzymano zbieranie opinii.",
   "models.feedback.selectDepartment": "Wybierz dział",
   "models.feedback.selectGroup": "Wybierz grupę",
-  "models.feedback.statsLead": "Udział pozytywnych i negatywnych ocen oraz główne powody według zadań, wydań, umiejętności, działów i próśb o opinię. Grupy poniżej progu prywatności są automatycznie ukrywane. Tożsamość osób pozostaje poufna.",
+  "models.feedback.statsLead":
+    "Udział pozytywnych i negatywnych ocen oraz główne powody według zadań, wydań, umiejętności, działów i próśb o opinię. Grupy poniżej progu prywatności są automatycznie ukrywane. Tożsamość osób pozostaje poufna.",
   "models.feedback.statsTitle": "Oceny wyników AI i powody",
   "models.feedback.stopRequest": "Zatrzymaj",
-  "models.feedback.suppressed": "Ukryte ({count, plural, one {mniej niż # osoba} few {mniej niż # osoby} other {mniej niż # osób}})",
-  "models.feedback.suppressedBreakdowns": "Podział według zadań, wydań, umiejętności, działów i próśb o opinię pozostaje ukryty, aż obszar roboczy osiągnie próg prywatności.",
+  "models.feedback.suppressed":
+    "Ukryte ({count, plural, one {mniej niż # osoba} few {mniej niż # osoby} other {mniej niż # osób}})",
+  "models.feedback.suppressedBreakdowns":
+    "Podział według zadań, wydań, umiejętności, działów i próśb o opinię pozostaje ukryty, aż obszar roboczy osiągnie próg prywatności.",
   "models.feedback.tagRelease": "Wydanie: {id}",
   "models.feedback.tagSkill": "Umiejętność: {id}",
   "models.feedback.tagTask": "Zadanie: {id}",
@@ -464,7 +553,8 @@ export default {
   "models.keys.drive": "Dysk",
   "models.keys.everyone": "Wszyscy członkowie",
   "models.keys.full": "Pełny dostęp do Copilot",
-  "models.keys.hint": "Członkowie sami płacą dostawcy. Nadal obowiązują uprawnienia i zasady zatwierdzania obszaru roboczego.",
+  "models.keys.hint":
+    "Członkowie sami płacą dostawcy. Nadal obowiązują uprawnienia i zasady zatwierdzania obszaru roboczego.",
   "models.keys.limited": "Lista dozwolonych połączeń organizacji blokuje usługi osobiste.",
   "models.keys.mail": "Poczta",
   "models.keys.notice": "Członkowie mogą wysyłać wybranemu dostawcy dane obszaru roboczego, do których mają dostęp.",
@@ -486,7 +576,8 @@ export default {
   "models.learning.cohortPeople": "{name}, {count, plural, one {# osoba} few {# osoby} other {# osób}}",
   "models.learning.confirmRate": "Wskaźnik potwierdzeń",
   "models.learning.consentAcksTitle": "Zapisane potwierdzenia obowiązków regionalnych",
-  "models.learning.contentCapture": "Włącz zbieranie treści dla tego zakresu i aplikacji (z uwzględnieniem sprzeciwu pracowników)",
+  "models.learning.contentCapture":
+    "Włącz zbieranie treści dla tego zakresu i aplikacji (z uwzględnieniem sprzeciwu pracowników)",
   "models.learning.contentCaptureShort": "Zbieranie treści",
   "models.learning.createDataset": "Utwórz definicję zbioru danych",
   "models.learning.createRollout": "Rozpocznij wdrożenie",
@@ -513,7 +604,8 @@ export default {
   "models.learning.evalName": "Nazwa oceny",
   "models.learning.evalNamePlaceholder": "Ocena modelu kandydującego",
   "models.learning.evalRolloutTitle": "Ocena modeli i wdrożenie w działach",
-  "models.learning.evalSummary": "Kandydat {candScore}% a model bazowy {baseScore}% (wygrane kandydata: {wins, number}/{total, number})",
+  "models.learning.evalSummary":
+    "Kandydat {candScore}% a model bazowy {baseScore}% (wygrane kandydata: {wins, number}/{total, number})",
   "models.learning.excludedProviders": "Wykluczeni dostawcy (oddzieleni przecinkami)",
   "models.learning.excludedProvidersPlaceholder": "openai, anthropic",
   "models.learning.exportConnection": "Połączenie z dostawcą",
@@ -529,7 +621,8 @@ export default {
   "models.learning.exportsTitle": "Pakiety eksportu",
   "models.learning.exportTarget": "Miejsce dostarczenia",
   "models.learning.exportToken": "Token przesyłania (zabezpieczony, nigdy niezapisywany jawnym tekstem)",
-  "models.learning.fewerThanPeople": "{count, plural, one {Mniej niż # osoba} few {Mniej niż # osoby} other {Mniej niż # osób}}",
+  "models.learning.fewerThanPeople":
+    "{count, plural, one {Mniej niż # osoba} few {Mniej niż # osoby} other {Mniej niż # osób}}",
   "models.learning.filterApps": "Filtr aplikacji (oddzielonych przecinkami)",
   "models.learning.filterAppsPlaceholder": "copilot, office",
   "models.learning.filterDepartments": "Filtr działów (identyfikatory oddzielone przecinkami)",
@@ -540,7 +633,8 @@ export default {
   "models.learning.kind.org_style": "Styl i szablony organizacji",
   "models.learning.kind.preference_pairs": "Pary preferencji (edycje i zatwierdzenia)",
   "models.learning.kind.trajectories": "Przebiegi użycia narzędzi (uczenie nadzorowane)",
-  "models.learning.lead": "Zarządzaj zbiorami danych do uczenia należącymi do organizacji, sprawdzaj je ręcznie przed eksportem do TRL i Croissant-RAI, porównuj wytrenowane modele i wdrażaj je działami z możliwością natychmiastowego wycofania.",
+  "models.learning.lead":
+    "Zarządzaj zbiorami danych do uczenia należącymi do organizacji, sprawdzaj je ręcznie przed eksportem do TRL i Croissant-RAI, porównuj wytrenowane modele i wdrażaj je działami z możliwością natychmiastowego wycofania.",
   "models.learning.manageReleases": "Otwórz wydania",
   "models.learning.mode.content": "Treść",
   "models.learning.mode.structure_only": "Tylko struktura",
@@ -552,11 +646,13 @@ export default {
   "models.learning.on": "Włączone",
   "models.learning.ontologyVersion": "Ontologia",
   "models.learning.openReviewQueue": "Sprawdź próbki",
-  "models.learning.overviewLead": "Zbiorcze wskaźniki potwierdzeń, edycji i odrzuceń dla organizacji i działów. Grupy poniżej progu prywatności są ukryte.",
+  "models.learning.overviewLead":
+    "Zbiorcze wskaźniki potwierdzeń, edycji i odrzuceń dla organizacji i działów. Grupy poniżej progu prywatności są ukryte.",
   "models.learning.overviewTitle": "Przegląd cyklu uczenia",
   "models.learning.periodEnd": "Koniec okresu (UTC)",
   "models.learning.periodStart": "Początek okresu (UTC)",
-  "models.learning.policyLead": "Domyślnie zbierana jest tylko struktura, bez zapisywania poleceń ani treści. Zbieranie treści jest domyślnie wyłączone i włącza się je dla działu i aplikacji.",
+  "models.learning.policyLead":
+    "Domyślnie zbierana jest tylko struktura, bez zapisywania poleceń ani treści. Zbieranie treści jest domyślnie wyłączone i włącza się je dla działu i aplikacji.",
   "models.learning.policySaved": "Zapisano zasady zbierania danych.",
   "models.learning.policyTitle": "Zasady zbierania danych",
   "models.learning.proposalAccept": "Przyjmij i utwórz szkic",
@@ -564,22 +660,28 @@ export default {
   "models.learning.proposalDecline": "Odrzuć",
   "models.learning.proposalDeclined": "Odrzucono propozycję. Kolejne będą pojawiać się rzadziej.",
   "models.learning.proposalsScan": "Wyszukaj propozycje",
-  "models.learning.proposalsScanned": "Sprawdzono potwierdzoną pracę: {count, plural, one {# nowa propozycja} few {# nowe propozycje} other {# nowych propozycji}}.",
+  "models.learning.proposalsScanned":
+    "Sprawdzono potwierdzoną pracę: {count, plural, one {# nowa propozycja} few {# nowe propozycje} other {# nowych propozycji}}.",
   "models.learning.proposalsTitle": "Propozycje umiejętności i przepływów szybkiego cyklu",
   "models.learning.readinessCost": "Wydatki: {cost}/mies. · Szacowane oszczędności: {saving}/mies.",
   "models.learning.readinessKeepFast": "Kontynuuj szybki cykl",
-  "models.learning.readinessLead": "Małe organizacje zwykle przez kilka miesięcy korzystają z szybkiego cyklu (umiejętności, polecenia i przepływy), zanim opłaci się trenować model specjalistyczny.",
+  "models.learning.readinessLead":
+    "Małe organizacje zwykle przez kilka miesięcy korzystają z szybkiego cyklu (umiejętności, polecenia i przepływy), zanim opłaci się trenować model specjalistyczny.",
   "models.learning.readinessQuality": "Obecna jakość {current}% → szacunek dla modelu specjalistycznego {est}%",
   "models.learning.readinessReady": "Gotowe do treningu",
-  "models.learning.readinessSamples": "{confirmed, plural, one {# potwierdzona próbka} few {# potwierdzone próbki} other {# potwierdzonych próbek}} · {pairs, plural, one {# para preferencji} few {# pary preferencji} other {# par preferencji}}",
+  "models.learning.readinessSamples":
+    "{confirmed, plural, one {# potwierdzona próbka} few {# potwierdzone próbki} other {# potwierdzonych próbek}} · {pairs, plural, one {# para preferencji} few {# pary preferencji} other {# par preferencji}}",
   "models.learning.readinessTitle": "Gotowość do trenowania modeli specjalistycznych według zadań",
   "models.learning.recentReleasesTitle": "Najnowsze wydania konfiguracji AI",
-  "models.learning.regionalDutiesConfirm": "Potwierdź konsultacje z przedstawicielami pracowników w UE i powiadomienie pracowników zgodnie z japońską APPI",
-  "models.learning.regionalDutiesLead": "Przed włączeniem zbierania treści potwierdź przeprowadzenie konsultacji z przedstawicielami pracowników lub radą pracowników we właściwych jurysdykcjach UE oraz dopełnienie obowiązków informacyjnych wobec pracowników zgodnie z japońską ustawą APPI.",
+  "models.learning.regionalDutiesConfirm":
+    "Potwierdź konsultacje z przedstawicielami pracowników w UE i powiadomienie pracowników zgodnie z japońską APPI",
+  "models.learning.regionalDutiesLead":
+    "Przed włączeniem zbierania treści potwierdź przeprowadzenie konsultacji z przedstawicielami pracowników lub radą pracowników we właściwych jurysdykcjach UE oraz dopełnienie obowiązków informacyjnych wobec pracowników zgodnie z japońską ustawą APPI.",
   "models.learning.regionalDutiesTitle": "Wymagane potwierdzenie regionalnych obowiązków prawnych (część L.6)",
   "models.learning.rejectSample": "Odrzuć",
   "models.learning.releaseApproved": "Zatwierdzono wydanie do eksportu.",
-  "models.learning.releaseBuilt": "Zbudowano wydanie v{version}. {count, plural, one {# próbka bez danych identyfikujących} few {# próbki bez danych identyfikujących} other {# próbek bez danych identyfikujących}}.",
+  "models.learning.releaseBuilt":
+    "Zbudowano wydanie v{version}. {count, plural, one {# próbka bez danych identyfikujących} few {# próbki bez danych identyfikujących} other {# próbek bez danych identyfikujących}}.",
   "models.learning.releaseCol": "Wydanie",
   "models.learning.releasesTitle": "Wydania",
   "models.learning.reviewQueue": "Kolejka weryfikacji ręcznej",
@@ -602,7 +704,8 @@ export default {
   "models.learning.selectRelease": "Wybierz wydanie",
   "models.learning.selectUse": "Wybierz zastosowanie AI",
   "models.learning.startExport": "Eksportuj pakiet",
-  "models.learning.structureCapture": "Zbieraj tylko strukturę (identyfikatory funkcji, typy obiektów ontologii, wyniki i czasy, bez treści)",
+  "models.learning.structureCapture":
+    "Zbieraj tylko strukturę (identyfikatory funkcji, typy obiektów ontologii, wyniki i czasy, bez treści)",
   "models.learning.structureCaptureShort": "Zbieranie struktury",
   "models.learning.target.download": "Pobierz",
   "models.learning.target.huggingface": "Hugging Face",
@@ -624,10 +727,12 @@ export default {
   "models.mine.contentState": "Zbieranie treści: {state}",
   "models.mine.department": "Twój dział: {name}",
   "models.mine.erasedActive": "Usuwanie aktywne. Twoja praca jest wykluczona ze zbiorów danych do uczenia",
-  "models.mine.erasureLead": "Poproś o usunięcie swoich zapisów zebranych do uczenia. Surowe dane zostaną natychmiast usunięte, niewyeksportowane wydania zastąpione, a Twoje dane wykluczone z przyszłych zbiorów.",
+  "models.mine.erasureLead":
+    "Poproś o usunięcie swoich zapisów zebranych do uczenia. Surowe dane zostaną natychmiast usunięte, niewyeksportowane wydania zastąpione, a Twoje dane wykluczone z przyszłych zbiorów.",
   "models.mine.erasureReason": "Powód (opcjonalnie)",
   "models.mine.erasureReasonPlaceholder": "Opcjonalna notatka do rejestru usunięcia",
-  "models.mine.erasureRequested": "Zarejestrowano usunięcie. Liczba usuniętych surowych zapisów: {purged, plural, other {#}}. Liczba objętych wydań: {affected, plural, other {#}}.",
+  "models.mine.erasureRequested":
+    "Zarejestrowano usunięcie. Liczba usuniętych surowych zapisów: {purged, plural, other {#}}. Liczba objętych wydań: {affected, plural, other {#}}.",
   "models.mine.erasureTitle": "Usuń moje dane do uczenia",
   "models.mine.feedbackColNote": "Notatka",
   "models.mine.feedbackColOutput": "Wynik AI",
@@ -636,18 +741,24 @@ export default {
   "models.mine.feedbackDelete": "Usuń",
   "models.mine.feedbackDeleted": "Usunięto opinię ze wszystkich zbiorów danych.",
   "models.mine.feedbackEmpty": "Nie masz jeszcze przesłanych opinii o wynikach AI.",
-  "models.mine.feedbackListLead": "Przejrzyj lub usuń swoje opinie o wynikach AI. Usunięcie wpisu trwale usuwa go ze wszystkich zbiorów danych do uczenia i oceny.",
+  "models.mine.feedbackListLead":
+    "Przejrzyj lub usuń swoje opinie o wynikach AI. Usunięcie wpisu trwale usuwa go ze wszystkich zbiorów danych do uczenia i oceny.",
   "models.mine.feedbackListTitle": "Moje opinie o AI",
-  "models.mine.feedbackPrefsLead": "Wybierz, czy organizacja może czasami wyświetlać prośby o opinię na końcu wyników AI.",
+  "models.mine.feedbackPrefsLead":
+    "Wybierz, czy organizacja może czasami wyświetlać prośby o opinię na końcu wyników AI.",
   "models.mine.feedbackPrefsSaved": "Zapisano preferencje próśb o opinię.",
   "models.mine.feedbackPrefsTitle": "Monity z prośbą o opinię",
-  "models.mine.feedbackRequestsHint": "Wyłączenie próśb o opinię zatrzyma kierowane monity. Przyciski „Dobrze” i „Źle” pozostaną dostępne przy wynikach AI bez przypomnień.",
+  "models.mine.feedbackRequestsHint":
+    "Wyłączenie próśb o opinię zatrzyma kierowane monity. Przyciski „Dobrze” i „Źle” pozostaną dostępne przy wynikach AI bez przypomnień.",
   "models.mine.feedbackRequestsToggle": "Zezwalaj na kierowane prośby o opinię",
-  "models.mine.flowDisabledNote": "Zapisano jako wyłączoną wersję roboczą w aplikacji Przepływy. Sprawdź ją i włącz, gdy będzie gotowa.",
+  "models.mine.flowDisabledNote":
+    "Zapisano jako wyłączoną wersję roboczą w aplikacji Przepływy. Sprawdź ją i włącz, gdy będzie gotowa.",
   "models.mine.flowDraftCreated": "Utworzono wersję roboczą przepływu",
-  "models.mine.lead": "Twoja praca nigdy nie służy do indywidualnej oceny. Sprawdź ustawienia zbierania danych w dziale, zarządzaj sprzeciwami i przejrzyj propozycje osobistych umiejętności lub przepływów.",
+  "models.mine.lead":
+    "Twoja praca nigdy nie służy do indywidualnej oceny. Sprawdź ustawienia zbierania danych w dziale, zarządzaj sprzeciwami i przejrzyj propozycje osobistych umiejętności lub przepływów.",
   "models.mine.noContentApps": "We wszystkich aplikacjach wyłączono zbieranie treści.",
-  "models.mine.noModelBody": "W tym obszarze roboczym nie skonfigurowano modelu AI, więc zbieranie danych treningowych, propozycje i zarządzanie opiniami są nieaktywne.",
+  "models.mine.noModelBody":
+    "W tym obszarze roboczym nie skonfigurowano modelu AI, więc zbieranie danych treningowych, propozycje i zarządzanie opiniami są nieaktywne.",
   "models.mine.noModelTitle": "Nie skonfigurowano modelu AI",
   "models.mine.noProposals": "Brak oczekujących propozycji osobistych umiejętności lub przepływów.",
   "models.mine.openFlowEditor": "Otwórz w edytorze przepływów",
@@ -670,10 +781,12 @@ export default {
   "models.models.can": "Możliwości",
   "models.models.connection": "Połączenie",
   "models.models.corrected": "Ustawione przez administratora",
-  "models.models.editLead": "W razie błędów w katalogu popraw możliwości modelu i ustaw cenę do szacowania kosztów użycia. Test połączenia zachowa ustawienia.",
+  "models.models.editLead":
+    "W razie błędów w katalogu popraw możliwości modelu i ustaw cenę do szacowania kosztów użycia. Test połączenia zachowa ustawienia.",
   "models.models.editName": "Edytuj {name}",
   "models.models.editTitle": "Edytuj {name}",
-  "models.models.lead": "Modele dostępne w połączeniach i ich możliwości. Wyłącz model, aby wykluczyć go ze wszystkich zastosowań.",
+  "models.models.lead":
+    "Modele dostępne w połączeniach i ich możliwości. Wyłącz model, aby wykluczyć go ze wszystkich zastosowań.",
   "models.models.model": "Model",
   "models.models.none": "Nie ma jeszcze modeli. Przetestuj połączenie, aby je pobrać.",
   "models.models.on": "Włączone",
@@ -686,23 +799,30 @@ export default {
   "models.name": "Nazwa",
   "models.network.default": "Domyślne ustawienie serwera",
   "models.network.direct": "Połączenie bezpośrednie",
-  "models.network.envHint": "Używa HTTPS_PROXY lub HTTP_PROXY na serwerze. Z adresami z NO_PROXY łączy się bezpośrednio.",
-  "models.network.help": "Dotyczy tylko tego połączenia z dostawcą na serwerze OWS. Zapisz i przetestuj, aby porównać czasy wczytywania listy modeli.",
+  "models.network.envHint":
+    "Używa HTTPS_PROXY lub HTTP_PROXY na serwerze. Z adresami z NO_PROXY łączy się bezpośrednio.",
+  "models.network.help":
+    "Dotyczy tylko tego połączenia z dostawcą na serwerze OWS. Zapisz i przetestuj, aby porównać czasy wczytywania listy modeli.",
   "models.network.label": "Ustawienia proxy",
-  "models.network.macHint": "Używa lokalnego proxy HTTPS na Macu z OWS. Zmiana portu dotyczy nowych żądań. Po zatrzymaniu proxy żądania zakończą się błędem.",
+  "models.network.macHint":
+    "Używa lokalnego proxy HTTPS na Macu z OWS. Zmiana portu dotyczy nowych żądań. Po zatrzymaniu proxy żądania zakończą się błędem.",
   "models.network.macos": "Użyj lokalnego proxy macOS",
   "models.network.missing": "Trasa niedostępna · wybierz inną",
   "models.network.named": "Wybierz zapisane proxy",
-  "models.network.namedHint": "Serwer przechowuje adres i dane logowania proxy. Zapisz zmiany, a następnie przetestuj połączenie.",
-  "models.network.none": "Włącz lokalne proxy HTTPS na Macu z OWS i otwórz ponownie to okno lub ustaw HTTPS_PROXY na serwerze.",
-  "models.network.private": "Aby używać proxy, wybierz publiczne połączenie HTTPS. Wybierz „Połączenie bezpośrednie”, aby pominąć proxy serwera.",
+  "models.network.namedHint":
+    "Serwer przechowuje adres i dane logowania proxy. Zapisz zmiany, a następnie przetestuj połączenie.",
+  "models.network.none":
+    "Włącz lokalne proxy HTTPS na Macu z OWS i otwórz ponownie to okno lub ustaw HTTPS_PROXY na serwerze.",
+  "models.network.private":
+    "Aby używać proxy, wybierz publiczne połączenie HTTPS. Wybierz „Połączenie bezpośrednie”, aby pominąć proxy serwera.",
   "models.network.profile": "Proxy · {name}",
   "models.network.profileName": "Zapisane proxy",
   "models.network.system": "Użyj proxy ze środowiska serwera",
   "models.network.test": "{route} · lista modeli w {ms} ms",
   "models.network.unavailable": "Nie wykryto lokalnego proxy",
   "models.noModelTab.action": "Otwórz Połączenia",
-  "models.noModelTab.body": "Aby korzystać z sekcji Role, Dane treningowe i Wydania, najpierw skonfiguruj połączenie z modelem AI.",
+  "models.noModelTab.body":
+    "Aby korzystać z sekcji Role, Dane treningowe i Wydania, najpierw skonfiguruj połączenie z modelem AI.",
   "models.noServer": "Serwer obszaru roboczego nie odpowiada.",
   "models.notAdministrator": "Tylko administratorzy organizacji mogą zarządzać jej modelami AI.",
   "models.off": "Wyłączone",
@@ -713,7 +833,8 @@ export default {
   "models.outcome.rate_limited": "Limit żądań",
   "models.outcome.timeout": "Przekroczono limit czasu",
   "models.outcome.waited": "Zbyt długie oczekiwanie",
-  "models.policies.agentLimits": "Każda kategoria agenta zatrzymuje się po osiągnięciu swojego limitu. Dla kategorii z limitem ustaw cenę modelu. Pracę autonomiczną ogranicza też dzienny limit wywołań.",
+  "models.policies.agentLimits":
+    "Każda kategoria agenta zatrzymuje się po osiągnięciu swojego limitu. Dla kategorii z limitem ustaw cenę modelu. Pracę autonomiczną ogranicza też dzienny limit wywołań.",
   "models.policies.allow": "Zezwól na {name} z {connection}",
   "models.policies.allowance.docStyleImitation": "Naśladowanie formatowania lub stylu dokumentu (miesięcznie)",
   "models.policies.allowance.driveOrganize": "Porządkowanie plików na Dysku za pomocą modelu (miesięcznie)",
@@ -723,33 +844,41 @@ export default {
   "models.policies.allowance.sheetCanvas": "Tworzenie obszaru roboczego arkusza (miesięcznie)",
   "models.policies.allowance.sheetGeneration": "Tworzenie i poprawianie arkuszy (miesięcznie)",
   "models.policies.allowances": "Limity AI",
-  "models.policies.allowancesLead": "Limity generowania treści na osobę, domyślnie jak w Google Workspace Business Plus. Liczniki są zerowane na początku miesiąca lub dnia (UTC). Ustaw 0, aby wstrzymać.",
+  "models.policies.allowancesLead":
+    "Limity generowania treści na osobę, domyślnie jak w Google Workspace Business Plus. Liczniki są zerowane na początku miesiąca lub dnia (UTC). Ustaw 0, aby wstrzymać.",
   "models.policies.allowed": "Dozwolone",
   "models.policies.budget": "Budżety",
-  "models.policies.budgetLead": "Budżety dotyczą miesiąca kalendarzowego w UTC. Wyczerpanie budżetu organizacji lub łącznego limitu osobistego wstrzymuje pracę w tle. Zadaniami interaktywnymi steruje wtedy powyższe ustawienie.",
+  "models.policies.budgetLead":
+    "Budżety dotyczą miesiąca kalendarzowego w UTC. Wyczerpanie budżetu organizacji lub łącznego limitu osobistego wstrzymuje pracę w tle. Zadaniami interaktywnymi steruje wtedy powyższe ustawienie.",
   "models.policies.byMeter": "Ten miesiąc według kategorii kosztów",
   "models.policies.conversationLimit": "Rozmowy na osobę miesięcznie (USD)",
   "models.policies.data": "Dozwolone miejsca docelowe danych",
   "models.policies.dataKinds": "Przechowuj na serwerach firmy",
-  "models.policies.dataLead": "Zaznaczone dane trafiają tylko do połączeń oznaczonych jako prywatne na sprzęcie firmy. Wywołanie nigdy nie przechodzi do zewnętrznego dostawcy. Czeka lub kończy się błędem z podaniem przyczyny.",
-  "models.policies.diagnosis": "Polecenia i odpowiedzi nie są nigdzie zapisywane. Tymczasowe przechowywanie na potrzeby diagnostyki nie jest jeszcze dostępne.",
+  "models.policies.dataLead":
+    "Zaznaczone dane trafiają tylko do połączeń oznaczonych jako prywatne na sprzęcie firmy. Wywołanie nigdy nie przechodzi do zewnętrznego dostawcy. Czeka lub kończy się błędem z podaniem przyczyny.",
+  "models.policies.diagnosis":
+    "Polecenia i odpowiedzi nie są nigdzie zapisywane. Tymczasowe przechowywanie na potrzeby diagnostyki nie jest jeszcze dostępne.",
   "models.policies.interactive": "Zadania oczekiwane przez użytkowników po wyczerpaniu budżetu",
   "models.policies.interactive.refuse": "Odrzuć",
   "models.policies.interactive.warn": "Ostrzeż i kontynuuj",
-  "models.policies.lead": "Organizacja określa dozwolone modele AI, możliwość wyboru przez użytkowników, dane pozostające na własnych serwerach oraz limit miesięcznych wydatków. Ustawienia i ich źródła znajdziesz w sekcji Konsola administracyjna › Aplikacje › Modele.",
+  "models.policies.lead":
+    "Organizacja określa dozwolone modele AI, możliwość wyboru przez użytkowników, dane pozostające na własnych serwerach oraz limit miesięcznych wydatków. Ustawienia i ich źródła znajdziesz w sekcji Konsola administracyjna › Aplikacje › Modele.",
   "models.policies.limit": "Budżet miesięczny (USD)",
   "models.policies.limitModels": "Zezwalaj tylko na modele włączone poniżej",
   "models.policies.locked": "Ustawione przez wdrożenie: {reason}",
   "models.policies.meetingLimit": "Budżet na spotkanie (USD)",
   "models.policies.models": "Dozwolone modele",
-  "models.policies.modelsLead": "Zastosowania, modele zapasowe i wybory użytkowników ograniczają się do dozwolonych tu modeli. Po wykluczeniu wszystkich modeli danego zastosowania staje się ono niedostępne i widać powód.",
+  "models.policies.modelsLead":
+    "Zastosowania, modele zapasowe i wybory użytkowników ograniczają się do dozwolonych tu modeli. Po wykluczeniu wszystkich modeli danego zastosowania staje się ono niedostępne i widać powód.",
   "models.policies.no": "Niedozwolone",
   "models.policies.none": "Brak",
   "models.policies.ownWorkLimit": "Praca autonomiczna na osobę miesięcznie (USD)",
   "models.policies.personal": "Samodzielny wybór modelu",
-  "models.policies.personalLead": "Dla Copilot i pomocy w pisaniu, spośród dozwolonych modeli. Gdy wybrany model przestaje być dozwolony, zastępuje go model organizacji, a użytkownik otrzymuje powiadomienie.",
+  "models.policies.personalLead":
+    "Dla Copilot i pomocy w pisaniu, spośród dozwolonych modeli. Gdy wybrany model przestaje być dozwolony, zastępuje go model organizacji, a użytkownik otrzymuje powiadomienie.",
   "models.policies.quota": "Miesięczny limit na osobę (USD)",
-  "models.policies.regions": "Regiony przetwarzania i wysyłania danych określa polityka lokalizacji danych organizacji (Konsola administracyjna › Konto › Regiony danych). Jest sprawdzana przy każdym wywołaniu modelu.",
+  "models.policies.regions":
+    "Regiony przetwarzania i wysyłania danych określa polityka lokalizacji danych organizacji (Konsola administracyjna › Konto › Regiony danych). Jest sprawdzana przy każdym wywołaniu modelu.",
   "models.policies.replayLimit": "Miesięczny budżet odtworzeń w izolacji (USD)",
   "models.policies.spaceLimit": "Miesięczny budżet na pokój (USD)",
   "models.policies.spent": "{month}: wydano około {spent} z {limit} według cen modeli.",
@@ -761,7 +890,8 @@ export default {
   "models.policies.yes": "Dozwolone",
   "models.preset.anthropic.description": "Modele Claude firmy Anthropic.",
   "models.preset.anthropic.name": "Anthropic",
-  "models.preset.deepl.description": "Tłumaczenie maszynowe przez API DeepL. Konto Free korzysta z https://api-free.deepl.com/v2.",
+  "models.preset.deepl.description":
+    "Tłumaczenie maszynowe przez API DeepL. Konto Free korzysta z https://api-free.deepl.com/v2.",
   "models.preset.deepl.name": "DeepL",
   "models.preset.deepseek.description": "Modele czatu i rozumowania DeepSeek.",
   "models.preset.deepseek.name": "DeepSeek",
@@ -769,7 +899,8 @@ export default {
   "models.preset.google.name": "Google Gemini",
   "models.preset.grok.description": "Modele Grok firmy xAI.",
   "models.preset.grok.name": "xAI · Grok",
-  "models.preset.openai-compatible.description": "Dowolna usługa lub własny serwer modeli z API zgodnym z OpenAI, np. vLLM, SGLang, Ollama lub Xinference.",
+  "models.preset.openai-compatible.description":
+    "Dowolna usługa lub własny serwer modeli z API zgodnym z OpenAI, np. vLLM, SGLang, Ollama lub Xinference.",
   "models.preset.openai-compatible.name": "Serwer zgodny z OpenAI",
   "models.preset.openai.description": "Modele GPT, osadzenia wektorowe i usługi głosowe OpenAI.",
   "models.preset.openai.name": "OpenAI",
@@ -777,12 +908,14 @@ export default {
   "models.preset.openrouter.name": "OpenRouter",
   "models.preset.qwen.description": "Modele Qwen przez zgodny interfejs API Alibaba Cloud Model Studio.",
   "models.preset.qwen.name": "Alibaba Qwen (Bailian)",
-  "models.preset.self-hosted.description": "Serwer modeli obsługiwany przez organizację (vLLM, SGLang, Ollama, Xinference lub lokalna usługa services/llm w Open Workspace). Zasady ograniczające ruch do serwerów prywatnych pozwalają wysyłać do niego dane.",
+  "models.preset.self-hosted.description":
+    "Serwer modeli obsługiwany przez organizację (vLLM, SGLang, Ollama, Xinference lub lokalna usługa services/llm w Open Workspace). Zasady ograniczające ruch do serwerów prywatnych pozwalają wysyłać do niego dane.",
   "models.preset.self-hosted.name": "Własny serwer modeli",
   "models.processes.aiBadge": "Zadanie AI",
   "models.processes.aiopsOutsideErrors": "Błędy zewnętrzne (AIOps): {count}",
   "models.processes.aiParticipation": "Zadania AI w tym procesie",
-  "models.processes.aiTaskSummary": "{calls, plural, one {# wywołanie} few {# wywołania} other {# wywołań}} · razem {cost} · jakość {quality}%",
+  "models.processes.aiTaskSummary":
+    "{calls, plural, one {# wywołanie} few {# wywołania} other {# wywołań}} · razem {cost} · jakość {quality}%",
   "models.processes.casesPerPersonWeek": "Przypadki na osobę tygodniowo",
   "models.processes.catalogTitle": "Katalog procesów",
   "models.processes.costPerCase": "Koszt na przypadek",
@@ -793,7 +926,8 @@ export default {
   "models.processes.firstPassYield": "Odsetek powodzeń za pierwszym razem",
   "models.processes.hideTraces": "Ukryj ślady",
   "models.processes.inspect": "Sprawdź mapę i wskaźniki",
-  "models.processes.lead": "Monitoruj procesy biznesowe między aplikacjami, wskaźniki wyników, cele SLO i mapy procesów pokazujące wąskie gardła oraz udział zadań AI.",
+  "models.processes.lead":
+    "Monitoruj procesy biznesowe między aplikacjami, wskaźniki wyników, cele SLO i mapy procesów pokazujące wąskie gardła oraz udział zadań AI.",
   "models.processes.llmopsErrorRate": "Odsetek błędów AI (LLMOps): {percent}% ({count})",
   "models.processes.mapTitle": "Mapa procesu",
   "models.processes.metricsTitle": "Wskaźniki wyników",
@@ -825,9 +959,12 @@ export default {
   "models.processes.standards.colSummary": "Podsumowanie",
   "models.processes.standards.downloadFile": "Pobierz plik",
   "models.processes.standards.exportButton": "Eksportuj do narzędzi analizy procesów",
-  "models.processes.standards.exportCounts": "{events, plural, one {# zdarzenie} few {# zdarzenia} other {# zdarzeń}} · {objects, plural, one {# obiekt} few {# obiekty} other {# obiektów}} · {cases, plural, one {# przypadek} few {# przypadki} other {# przypadków}} · {decisions, plural, one {# decyzja} few {# decyzje} other {# decyzji}} · {evidence, plural, one {# dowód} few {# dowody} other {# dowodów}}",
-  "models.processes.standards.exportHint": "Pobierz aktywność, decyzje i dowody z obszaru roboczego do zewnętrznych narzędzi analizy procesów lub wyeksportuj częściowy diagram procesu. Identyfikatory osobowe są domyślnie deidentyfikowane.",
-  "models.processes.standards.exportReady": "Eksport gotowy: {fileName} ({bytes, plural, one {# bajt} few {# bajty} other {# bajtów}})",
+  "models.processes.standards.exportCounts":
+    "{events, plural, one {# zdarzenie} few {# zdarzenia} other {# zdarzeń}} · {objects, plural, one {# obiekt} few {# obiekty} other {# obiektów}} · {cases, plural, one {# przypadek} few {# przypadki} other {# przypadków}} · {decisions, plural, one {# decyzja} few {# decyzje} other {# decyzji}} · {evidence, plural, one {# dowód} few {# dowody} other {# dowodów}}",
+  "models.processes.standards.exportHint":
+    "Pobierz aktywność, decyzje i dowody z obszaru roboczego do zewnętrznych narzędzi analizy procesów lub wyeksportuj częściowy diagram procesu. Identyfikatory osobowe są domyślnie deidentyfikowane.",
+  "models.processes.standards.exportReady":
+    "Eksport gotowy: {fileName} ({bytes, plural, one {# bajt} few {# bajty} other {# bajtów}})",
   "models.processes.standards.exportScopeAll": "Cała aktywność w obszarze roboczym",
   "models.processes.standards.exportScopeLabel": "Co uwzględnić",
   "models.processes.standards.exportScopeSelected": "Tylko wybrany proces",
@@ -843,10 +980,13 @@ export default {
   "models.processes.standards.format.xes": "Dziennik zdarzeń według przypadków (XES)",
   "models.processes.standards.formatLabel": "Format pliku (zaawansowane)",
   "models.processes.standards.importButton": "Importuj dziennik lub diagram procesu",
-  "models.processes.standards.importDone": "Zaimportowano „{process}” ({cases, plural, one {# przypadek} few {# przypadki} other {# przypadków}}, {events, plural, one {# zdarzenie} few {# zdarzenia} other {# zdarzeń}}, {objects, plural, one {# obiekt} few {# obiekty} other {# obiektów}}).",
-  "models.processes.standards.importHint": "Zaimportuj dziennik aktywności lub diagram procesu z innego narzędzia, aby dodać lub zaktualizować proces w katalogu.",
+  "models.processes.standards.importDone":
+    "Zaimportowano „{process}” ({cases, plural, one {# przypadek} few {# przypadki} other {# przypadków}}, {events, plural, one {# zdarzenie} few {# zdarzenia} other {# zdarzeń}}, {objects, plural, one {# obiekt} few {# obiekty} other {# obiektów}}).",
+  "models.processes.standards.importHint":
+    "Zaimportuj dziennik aktywności lub diagram procesu z innego narzędzia, aby dodać lub zaktualizować proces w katalogu.",
   "models.processes.standards.importTitle": "Importuj dziennik lub diagram procesu",
-  "models.processes.standards.partialNotice": "Częściowy eksport diagramu. Formatem wykonywalnym pozostaje Open Workflow. Pominięte szczegóły:",
+  "models.processes.standards.partialNotice":
+    "Częściowy eksport diagramu. Formatem wykonywalnym pozostaje Open Workflow. Pominięte szczegóły:",
   "models.processes.standards.payloadLabel": "Lub wklej zawartość pliku (JSON, XML albo SQLite w Base64)",
   "models.processes.standards.processNameLabel": "Nazwa procesu (opcjonalnie)",
   "models.processes.standards.recentImports": "Ostatnie importy",
@@ -857,15 +997,18 @@ export default {
   "models.processes.traceCost": "Koszt",
   "models.processes.traceDetailTitle": "Szczegóły śladu",
   "models.processes.traceFallbackUsed": "Użyto opcji zapasowej",
-  "models.processes.traceIoWithheld": "Podsumowania wejścia i wyjścia z ukrytymi danymi nie są wyświetlane, bo w tym dziale wyłączono zbieranie treści.",
+  "models.processes.traceIoWithheld":
+    "Podsumowania wejścia i wyjścia z ukrytymi danymi nie są wyświetlane, bo w tym dziale wyłączono zbieranie treści.",
   "models.processes.traceLatency": "Opóźnienie",
   "models.processes.traceLatencyValue": "{ms} ms",
-  "models.processes.traceMeta": "Model {model} · Tokeny wejściowe / wyjściowe: {tokensIn, number} / {tokensOut, number} · {latency, number} ms · {cost}",
+  "models.processes.traceMeta":
+    "Model {model} · Tokeny wejściowe / wyjściowe: {tokensIn, number} / {tokensOut, number} · {latency, number} ms · {cost}",
   "models.processes.traceModel": "Model",
   "models.processes.traceOutput": "Podsumowanie wyniku z ukrytymi danymi",
   "models.processes.tracePrompt": "Podsumowanie polecenia z ukrytymi danymi",
   "models.processes.tracesAllStatuses": "Wszystkie stany",
-  "models.processes.tracesPrivacyHint": "Dane w śladach są ukrywane zgodnie z ontologią, a ślady podlegają audytowi. Filtrowanie według osób jest wyłączone.",
+  "models.processes.tracesPrivacyHint":
+    "Dane w śladach są ukrywane zgodnie z ontologią, a ślady podlegają audytowi. Filtrowanie według osób jest wyłączone.",
   "models.processes.tracesRefresh": "Odśwież ślady",
   "models.processes.tracesScope": "Zakres śledzenia",
   "models.processes.tracesScopeAll": "Wszystkie procesy",
@@ -894,7 +1037,8 @@ export default {
   "models.releases.assetSensitivity": "Identyfikator etykiety poufności",
   "models.releases.assetsTitle": "Zasoby wytrenowanych modeli specjalistycznych",
   "models.releases.baseline": "Wydanie bazowe",
-  "models.releases.budgetPreview": "Szacowany budżet odtworzenia: {cost} za {total, plural, one {# przypadek} few {# przypadki} other {# przypadków}} (zebrano: {captured, number}, zasymulowano: {simulated, number}). Bez rzeczywistych skutków.",
+  "models.releases.budgetPreview":
+    "Szacowany budżet odtworzenia: {cost} za {total, plural, one {# przypadek} few {# przypadki} other {# przypadków}} (zebrano: {captured, number}, zasymulowano: {simulated, number}). Bez rzeczywistych skutków.",
   "models.releases.candidate": "Wydanie kandydujące",
   "models.releases.checkGuardrails": "Sprawdź zabezpieczenia",
   "models.releases.compare": "Porównaj",
@@ -904,13 +1048,16 @@ export default {
   "models.releases.evaluateAb": "Sprawdź istotność A/B",
   "models.releases.failingCases": "Nieudane przypadki odtworzenia",
   "models.releases.feedbackDefaultAsker": "Zespół wydań AI",
-  "models.releases.feedbackOfferLead": "Rozpoczęto wdrożenie „{release}”. Zbieraj krótkie opinie od zaangażowanych działów i monitoruj zabezpieczenia.",
+  "models.releases.feedbackOfferLead":
+    "Rozpoczęto wdrożenie „{release}”. Zbieraj krótkie opinie od zaangażowanych działów i monitoruj zabezpieczenia.",
   "models.releases.feedbackOfferTitle": "Zbierz opinie o wdrożeniu",
   "models.releases.feedbackRequestStarted": "Rozpoczęto zbieranie opinii od działów objętych wdrożeniem.",
-  "models.releases.guardrailsBreached": "Naruszono zabezpieczenie: automatycznie wycofano {count, plural, one {# wdrożenie} few {# wdrożenia} other {# wdrożeń}} i wysłano alert P0.",
+  "models.releases.guardrailsBreached":
+    "Naruszono zabezpieczenie: automatycznie wycofano {count, plural, one {# wdrożenie} few {# wdrożenia} other {# wdrożeń}} i wysłano alert P0.",
   "models.releases.guardrailsOk": "Wszystkie zabezpieczenia aktywnych wdrożeń działają prawidłowo.",
   "models.releases.keepCurrent": "Zachowaj obecny model",
-  "models.releases.lead": "Wersjonuj całą konfigurację AI organizacji (role modeli, zastąpienia, umiejętności, polecenia i zasady), odtwarzaj zmiany w odizolowanym środowisku, wdrażaj działami z zabezpieczeniami lub testami A/B i wycofuj jednym krokiem.",
+  "models.releases.lead":
+    "Wersjonuj całą konfigurację AI organizacji (role modeli, zastąpienia, umiejętności, polecenia i zasady), odtwarzaj zmiany w odizolowanym środowisku, wdrażaj działami z zabezpieczeniami lub testami A/B i wycofuj jednym krokiem.",
   "models.releases.listTitle": "Wydania konfiguracji AI",
   "models.releases.maxAttentionP0": "Maks. alertów P0 na osobę dziennie",
   "models.releases.maxBadFeedbackPlaceholder": "Np. 25",
@@ -944,11 +1091,16 @@ export default {
   "models.releases.proposed": "Zaproponowano wydanie v{version}.",
   "models.releases.proposeTitle": "Zaproponuj nowe wydanie",
   "models.releases.registerAsset": "Zarejestruj wytrenowany zasób",
-  "models.releases.replayBudgetCapNote": "Miesięczny budżet odtworzeń: wydano {spent} z {limit} (pozostało {remaining}).",
-  "models.releases.replayFailed": "Odtworzenie w izolacji nie przeszło kontroli ({failed, plural, one {# przypadek regresji} few {# przypadki regresji} other {# przypadków regresji}}). Promocja zablokowana.",
-  "models.releases.replayFailedSummary": "{acc}% (niezaliczone, {count, plural, one {# przypadek} few {# przypadki} other {# przypadków}})",
-  "models.releases.replayPassed": "Odtworzenie w izolacji zaliczone (trafność {acc}%, {intercepted, plural, one {# symulowany efekt uboczny} few {# symulowane efekty uboczne} other {# symulowanych efektów ubocznych}}, wykonano 0).",
-  "models.releases.replayPassedSummary": "{acc}% (zaliczono, {count, plural, one {# przypadek} few {# przypadki} other {# przypadków}})",
+  "models.releases.replayBudgetCapNote":
+    "Miesięczny budżet odtworzeń: wydano {spent} z {limit} (pozostało {remaining}).",
+  "models.releases.replayFailed":
+    "Odtworzenie w izolacji nie przeszło kontroli ({failed, plural, one {# przypadek regresji} few {# przypadki regresji} other {# przypadków regresji}}). Promocja zablokowana.",
+  "models.releases.replayFailedSummary":
+    "{acc}% (niezaliczone, {count, plural, one {# przypadek} few {# przypadki} other {# przypadków}})",
+  "models.releases.replayPassed":
+    "Odtworzenie w izolacji zaliczone (trafność {acc}%, {intercepted, plural, one {# symulowany efekt uboczny} few {# symulowane efekty uboczne} other {# symulowanych efektów ubocznych}}, wykonano 0).",
+  "models.releases.replayPassedSummary":
+    "{acc}% (zaliczono, {count, plural, one {# przypadek} few {# przypadki} other {# przypadków}})",
   "models.releases.replayScore": "Ostatnie odtworzenie",
   "models.releases.replayShortFail": "{acc}% (niezaliczone)",
   "models.releases.replayShortPass": "{acc}% (zaliczono)",
@@ -959,7 +1111,8 @@ export default {
   "models.releases.rolloutTitle": "Wdrożenie w działach i eksperyment A/B",
   "models.releases.runReplay": "Odtwórz w odizolowanym środowisku",
   "models.releases.selectRelease": "Wybierz wydanie po pomyślnym odtworzeniu",
-  "models.releases.smallOrgProcessNote": "W małych organizacjach bieżące pomiary procesów mogą być opóźnione i niestabilne. Przed statystycznymi testami A/B skorzystaj z odtworzeń w izolacji i wdrożeń w działach z zabezpieczeniami.",
+  "models.releases.smallOrgProcessNote":
+    "W małych organizacjach bieżące pomiary procesów mogą być opóźnione i niestabilne. Przed statystycznymi testami A/B skorzystaj z odtworzeń w izolacji i wdrożeń w działach z zabezpieczeniami.",
   "models.releases.startFeedbackRequest": "Poproś o opinię działy objęte wdrożeniem",
   "models.releases.startRollout": "Rozpocznij wdrożenie",
   "models.releases.status": "Stan",
@@ -968,14 +1121,17 @@ export default {
   "models.roles.change": "Zmień",
   "models.roles.changeName": "Zmień {role}",
   "models.roles.chat": "Model główny",
-  "models.roles.chat.about": "Model asystenta do Copilot, pracy autonomicznej, pomocy w pisaniu, protokołów, przepływów i odpowiedzi na podstawie wiedzy",
-  "models.roles.editLead": "Zmiana roli aktualizuje naraz wszystkie włączone funkcje, które ją dziedziczą. Jawne zastąpienia zachowują własne modele.",
+  "models.roles.chat.about":
+    "Model asystenta do Copilot, pracy autonomicznej, pomocy w pisaniu, protokołów, przepływów i odpowiedzi na podstawie wiedzy",
+  "models.roles.editLead":
+    "Zmiana roli aktualizuje naraz wszystkie włączone funkcje, które ją dziedziczą. Jawne zastąpienia zachowują własne modele.",
   "models.roles.editTitle": "Zmień {role}",
   "models.roles.embedding": "Osadzenia wektorowe",
   "models.roles.embedding.about": "Zamienia tekst na wektory do wyszukiwania wiedzy",
   "models.roles.fallback": "Model zapasowy",
   "models.roles.fast": "Szybki model",
-  "models.roles.fast.about": "Szybki, tańszy model do sortowania, decyzji o zabraniu głosu i poprawiania dyktowanego tekstu",
+  "models.roles.fast.about":
+    "Szybki, tańszy model do sortowania, decyzji o zabraniu głosu i poprawiania dyktowanego tekstu",
   "models.roles.following": "Dziedziczenie i zastąpienia",
   "models.roles.followingCount": "{count, plural, one {# funkcja} few {# funkcje} other {# funkcji}}",
   "models.roles.fromDefault": "Z ustawień domyślnych wdrożenia",
@@ -983,16 +1139,21 @@ export default {
   "models.roles.handlesImagesIn": "Obsługuje też obrazy wejściowe",
   "models.roles.image": "Obrazy wyjściowe",
   "models.roles.image.about": "Tworzy obrazy i ilustracje",
-  "models.roles.impactAffected": "{count, plural, one {# aktywna funkcja od razu przejdzie na ten model: {names}} few {# aktywne funkcje od razu przejdą na ten model: {names}} other {# aktywnych funkcji od razu przejdzie na ten model: {names}}}",
+  "models.roles.impactAffected":
+    "{count, plural, one {# aktywna funkcja od razu przejdzie na ten model: {names}} few {# aktywne funkcje od razu przejdą na ten model: {names}} other {# aktywnych funkcji od razu przejdzie na ten model: {names}}}",
   "models.roles.impactCost": "Szacowany koszt na 30 dni: {current} → {projected} ({delta})",
   "models.roles.impactLoading": "Obliczanie wpływu…",
   "models.roles.impactNone": "Żadna włączona funkcja nie dziedziczy tej roli. Zapisanie jej niczego nie włącza.",
-  "models.roles.impactNoPrice": "Wydatki z 30 dni: {current}. Ustaw ceny na karcie Modele, aby oszacować zmianę kosztów.",
-  "models.roles.impactOverrides": "{count, plural, one {# jawne zastąpienie zachowa swój model.} few {# jawne zastąpienia zachowają swoje modele.} other {# jawnych zastąpień zachowa swoje modele.}}",
+  "models.roles.impactNoPrice":
+    "Wydatki z 30 dni: {current}. Ustaw ceny na karcie Modele, aby oszacować zmianę kosztów.",
+  "models.roles.impactOverrides":
+    "{count, plural, one {# jawne zastąpienie zachowa swój model.} few {# jawne zastąpienia zachowają swoje modele.} other {# jawnych zastąpień zachowa swoje modele.}}",
   "models.roles.impactTitle": "Podsumowanie wpływu",
-  "models.roles.lead": "Wybierz model dla każdej roli. Funkcja AI używa modelu swojej roli, chyba że go zastąpisz. Konfiguracja roli niczego nie włącza.",
+  "models.roles.lead":
+    "Wybierz model dla każdej roli. Funkcja AI używa modelu swojej roli, chyba że go zastąpisz. Konfiguracja roli niczego nie włącza.",
   "models.roles.model": "Model",
-  "models.roles.noConnections": "Nie połączono jeszcze dostawcy modeli. Najpierw dodaj połączenie, aby przypisać modele do ról.",
+  "models.roles.noConnections":
+    "Nie połączono jeszcze dostawcy modeli. Najpierw dodaj połączenie, aby przypisać modele do ról.",
   "models.roles.noFallback": "Brak",
   "models.roles.overrideBy": "Ustawione przez: {who}",
   "models.roles.overrideNoReason": "nie podano powodu",
@@ -1000,8 +1161,10 @@ export default {
   "models.roles.overridesOf": "Pokaż zastąpienia roli {role}",
   "models.roles.reasoningEffortBadge": "Rozumowanie: {effort}",
   "models.roles.replayFirst": "Najpierw odtwórz",
-  "models.roles.replayFirstFailed": "Wydanie kandydujące v{version} nie przeszło odtworzenia w izolacji ({failed, plural, one {# przypadek regresji} few {# przypadki regresji} other {# przypadków regresji}}). Przed promocją sprawdź poniższe błędy.",
-  "models.roles.replayFirstPassed": "Wydanie kandydujące v{version} przeszło odtworzenie w izolacji (trafność {acc}%, {intercepted, plural, one {# symulowany efekt uboczny} few {# symulowane efekty uboczne} other {# symulowanych efektów ubocznych}}). Sprawdź poniżej i wdróż lub promuj wydanie.",
+  "models.roles.replayFirstFailed":
+    "Wydanie kandydujące v{version} nie przeszło odtworzenia w izolacji ({failed, plural, one {# przypadek regresji} few {# przypadki regresji} other {# przypadków regresji}}). Przed promocją sprawdź poniższe błędy.",
+  "models.roles.replayFirstPassed":
+    "Wydanie kandydujące v{version} przeszło odtworzenie w izolacji (trafność {acc}%, {intercepted, plural, one {# symulowany efekt uboczny} few {# symulowane efekty uboczne} other {# symulowanych efektów ubocznych}}). Sprawdź poniżej i wdróż lub promuj wydanie.",
   "models.roles.replaying": "Odtwarzanie…",
   "models.roles.replayReleaseDescription": "Wydanie kandydujące zmieniające {role} na {model}",
   "models.roles.replayReleaseName": "Zaktualizuj {role}",
@@ -1027,16 +1190,19 @@ export default {
   "models.setup.allOn": "Wszystkie funkcje są włączone.",
   "models.setup.backRoles": "Wróć do ról",
   "models.setup.boundaries.autonomy.forMe": "Działaj w imieniu członka — pytaj przed działaniem wpływającym na innych",
-  "models.setup.boundaries.autonomy.forMeAndOthers": "Zezwalaj na reguły członków dla działań zespołowych (wymagana weryfikacja)",
+  "models.setup.boundaries.autonomy.forMeAndOthers":
+    "Zezwalaj na reguły członków dla działań zespołowych (wymagana weryfikacja)",
   "models.setup.boundaries.autonomy.label": "Limit autonomii agenta",
   "models.setup.boundaries.autonomy.suggest": "Tylko sugestie — zawsze pytaj przed działaniem",
   "models.setup.boundaries.currentEffect": "Obecnie obowiązuje: {value}",
   "models.setup.boundaries.inherit": "Użyj ustawienia domyślnego obszaru roboczego",
   "models.setup.boundaries.locked": "Zablokowane przez zasady wdrożenia: {reason}",
-  "models.setup.boundaries.note": "Agenci przygotowują i rekomendują. Domyślnie działania autonomiczne pozostają zmianami oczekującymi na sprawdzenie.",
+  "models.setup.boundaries.note":
+    "Agenci przygotowują i rekomendują. Domyślnie działania autonomiczne pozostają zmianami oczekującymi na sprawdzenie.",
   "models.setup.boundaries.personalSkills.false": "Tylko umiejętności organizacji — osobiste wyłączone",
   "models.setup.boundaries.personalSkills.label": "Umiejętności osobiste utworzone przez członków",
-  "models.setup.boundaries.personalSkills.true": "Dozwolone — członkowie mogą tworzyć własne umiejętności i z nich korzystać",
+  "models.setup.boundaries.personalSkills.true":
+    "Dozwolone — członkowie mogą tworzyć własne umiejętności i z nich korzystać",
   "models.setup.boundaries.previewEffect": "Po potwierdzeniu: {value}",
   "models.setup.boundaries.proactive.false": "Wyłączone — agenci odpowiadają tylko na żądanie",
   "models.setup.boundaries.proactive.label": "Proaktywne kontrole w tle",
@@ -1045,33 +1211,41 @@ export default {
   "models.setup.confirm": "Włącz zaznaczone funkcje",
   "models.setup.confirmMain": "Potwierdź model główny",
   "models.setup.connect": "Połącz",
-  "models.setup.connection.description": "Masz klucz dostawcy lub model lokalny? Połącz się poniżej. Połączenie zostanie zapisane dopiero po odpowiedzi modelu.",
+  "models.setup.connection.description":
+    "Masz klucz dostawcy lub model lokalny? Połącz się poniżej. Połączenie zostanie zapisane dopiero po odpowiedzi modelu.",
   "models.setup.connection.meanwhile": "Agenci nie mogą odpowiadać i nie można włączyć żadnej funkcji AI.",
-  "models.setup.connection.optionalNote": "Możesz korzystać z obszaru roboczego i przeglądać przykłady branżowe bez AI. Aby dodać asystenta później, otwórz Konsola administracyjna › Aplikacje › Modele i zasady AI.",
+  "models.setup.connection.optionalNote":
+    "Możesz korzystać z obszaru roboczego i przeglądać przykłady branżowe bez AI. Aby dodać asystenta później, otwórz Konsola administracyjna › Aplikacje › Modele i zasady AI.",
   "models.setup.connection.skip": "Na razie pomiń konfigurację AI",
   "models.setup.connection.title": "Działający model",
   "models.setup.fast": "Szybki model (opcjonalnie)",
-  "models.setup.fastHint": "Do szybkich odpowiedzi, poprawiania dyktowanego tekstu i tłumaczenia na żywo przy braku osobnego tłumacza.",
+  "models.setup.fastHint":
+    "Do szybkich odpowiedzi, poprawiania dyktowanego tekstu i tłumaczenia na żywo przy braku osobnego tłumacza.",
   "models.setup.features.alsoSelect": "Aby używać wybranych funkcji, zaznacz także {feature}.",
   "models.setup.features.batchAllOnDemand": "Zaznacz wszystkie funkcje na żądanie",
   "models.setup.features.batchClearAll": "Wyczyść wszystko",
   "models.setup.features.batchRecommended": "Wybierz zalecane funkcje na żądanie",
   "models.setup.features.clear": "Wyczyść",
   "models.setup.features.clearGroup": "Odznacz wszystko w grupie {group}",
-  "models.setup.features.confirm": "{count, plural, one {Włącz # funkcję} few {Włącz # funkcje} other {Włącz # funkcji}}",
-  "models.setup.features.description": "Sprawdź proponowane funkcje i wysyłane przez nie dane. Po potwierdzeniu będą dostępne dla członków. Mikrofony pozostaną wyłączone do chwili użycia podczas rozmowy. Wybierz zalecany zestaw lub pojedyncze funkcje.",
+  "models.setup.features.confirm":
+    "{count, plural, one {Włącz # funkcję} few {Włącz # funkcje} other {Włącz # funkcji}}",
+  "models.setup.features.description":
+    "Sprawdź proponowane funkcje i wysyłane przez nie dane. Po potwierdzeniu będą dostępne dla członków. Mikrofony pozostaną wyłączone do chwili użycia podczas rozmowy. Wybierz zalecany zestaw lub pojedyncze funkcje.",
   "models.setup.features.followsRole": "Dziedziczy rolę {role} ({model})",
   "models.setup.features.groupBackground": "Automatyczne funkcje w tle",
-  "models.setup.features.groupBackgroundHint": "Uruchamiają się automatycznie według harmonogramu lub przy zdarzeniach. Nigdy nie są wstępnie zaznaczone. Przed włączeniem sprawdź dane wysyłane przez każdą z nich.",
+  "models.setup.features.groupBackgroundHint":
+    "Uruchamiają się automatycznie według harmonogramu lub przy zdarzeniach. Nigdy nie są wstępnie zaznaczone. Przed włączeniem sprawdź dane wysyłane przez każdą z nich.",
   "models.setup.features.groupOnDemand": "Funkcje AI na żądanie",
   "models.setup.features.groupOnDemandHint": "Uruchamiają się tylko na wyraźne żądanie członka lub programu.",
   "models.setup.features.itself": "Uruchamia się automatycznie i wysyła {sends}. Nigdy nie jest zaznaczone z góry.",
   "models.setup.features.meanwhile": "Żadna funkcja AI nie jest włączona.",
-  "models.setup.features.missingCapabilities": "Wymaga {needs} (bieżący model {model} dla roli {role} nie deklaruje obsługi)",
+  "models.setup.features.missingCapabilities":
+    "Wymaga {needs} (bieżący model {model} dla roli {role} nie deklaruje obsługi)",
   "models.setup.features.missingRole": "Wymaga modelu dla roli {role}",
   "models.setup.features.model": "Korzysta z {model}",
   "models.setup.features.noModel": "Brak odpowiedniego modelu",
-  "models.setup.features.noneReady": "Obecne modele nie obsługują jeszcze dodatkowych funkcji AI. Możesz kontynuować i włączyć je później w sekcji Konsola administracyjna › Aplikacje › Modele i zasady AI.",
+  "models.setup.features.noneReady":
+    "Obecne modele nie obsługują jeszcze dodatkowych funkcji AI. Możesz kontynuować i włączyć je później w sekcji Konsola administracyjna › Aplikacje › Modele i zasady AI.",
   "models.setup.features.selectAll": "Zaznacz wszystko",
   "models.setup.features.selectAllGroup": "Zaznacz wszystko w grupie {group}",
   "models.setup.features.selectedCount": "Wybrano {selected} z {ready} dostępnych",
@@ -1081,25 +1255,32 @@ export default {
   "models.setup.keyHint": "Przechowywany na serwerze w postaci zaszyfrowanej i nigdy więcej niewyświetlany.",
   "models.setup.keyOptional": "Klucz API, jeśli wymagany",
   "models.setup.later": "Później",
-  "models.setup.lead": "Sprawdź, co wysyła każda funkcja. Włącz zalecane funkcje lub wybierz je samodzielnie. Funkcje działające w tle są domyślnie odznaczone.",
+  "models.setup.lead":
+    "Sprawdź, co wysyła każda funkcja. Włącz zalecane funkcje lub wybierz je samodzielnie. Funkcje działające w tle są domyślnie odznaczone.",
   "models.setup.main": "Model główny",
   "models.setup.mainHint": "Do rozmów z Copilot, pomocy w pisaniu, dogłębnych analiz i protokołów spotkań.",
-  "models.setup.mainLead": "Propozycja z połączenia {connection}. Funkcje użyją tego modelu po włączeniu. Potwierdzenie niczego nie włącza.",
+  "models.setup.mainLead":
+    "Propozycja z połączenia {connection}. Funkcje użyją tego modelu po włączeniu. Potwierdzenie niczego nie włącza.",
   "models.setup.mainTitle": "Model główny",
-  "models.setup.moreLead": "Przed potwierdzeniem sprawdź proponowane modele. Możesz je zmienić i ustawić modele zapasowe w sekcji Konsola administracyjna › Aplikacje › Modele i zasady AI.",
+  "models.setup.moreLead":
+    "Przed potwierdzeniem sprawdź proponowane modele. Możesz je zmienić i ustawić modele zapasowe w sekcji Konsola administracyjna › Aplikacje › Modele i zasady AI.",
   "models.setup.nextFeatures": "Zapisz role i kontynuuj",
   "models.setup.none": "Na razie brak",
-  "models.setup.offer": "Dodanie połączenia nie włącza funkcji AI. W szybkiej konfiguracji wybierz funkcje do włączenia oraz ich modele.",
+  "models.setup.offer":
+    "Dodanie połączenia nie włącza funkcji AI. W szybkiej konfiguracji wybierz funkcje do włączenia oraz ich modele.",
   "models.setup.open": "Szybka konfiguracja",
   "models.setup.provider": "Dostawca",
   "models.setup.reasoningEffort": "Poziom rozumowania",
-  "models.setup.reasoningEffortHint": "Określa głębokość rozumowania modelu przed odpowiedzią. Później możesz zmienić ją dla każdej roli w sekcji Konsola administracyjna › Aplikacje › Modele i zasady AI.",
-  "models.setup.recommendations.allowRecording": "Zezwól uprawnionym prowadzącym we wszystkich organizacjach na nagrywanie spotkań. To osobne ustawienie wdrożenia nie uruchamia nagrywania automatycznie.",
+  "models.setup.reasoningEffortHint":
+    "Określa głębokość rozumowania modelu przed odpowiedzią. Później możesz zmienić ją dla każdej roli w sekcji Konsola administracyjna › Aplikacje › Modele i zasady AI.",
+  "models.setup.recommendations.allowRecording":
+    "Zezwól uprawnionym prowadzącym we wszystkich organizacjach na nagrywanie spotkań. To osobne ustawienie wdrożenia nie uruchamia nagrywania automatycznie.",
   "models.setup.recommendations.data": "Te funkcje mogą wysyłać do modeli {models} następujące dane: {data}.",
   "models.setup.recommendations.done": "Włączono zalecane funkcje.",
   "models.setup.recommendations.enable": "Włącz zalecane funkcje",
   "models.setup.recommendations.list": "Funkcje zalecane dla Twojej organizacji: {names}.",
-  "models.setup.recommendations.meetings": "Transkrypcje i protokoły spotkań można tworzyć na żądanie lub zgodnie z bieżącymi zasadami automatyzacji. Ustawienia automatycznego nagrywania pozostają bez zmian.",
+  "models.setup.recommendations.meetings":
+    "Transkrypcje i protokoły spotkań można tworzyć na żądanie lub zgodnie z bieżącymi zasadami automatyzacji. Ustawienia automatycznego nagrywania pozostają bez zmian.",
   "models.setup.rolesLead": "Najpierw wybierz modele dla ról organizacji. Ustawienie ról nie włącza funkcji.",
   "models.setup.scope.deployment": "Ustawienie wdrożenia · dotyczy całego obszaru roboczego",
   "models.setup.scope.organization": "Ustawienie organizacji · dotyczy wszystkich członków",
@@ -1107,25 +1288,31 @@ export default {
   "models.setup.speech.connectDedicated": "Połącz dedykowaną usługę mowy",
   "models.setup.speech.continue": "Dalej",
   "models.setup.speech.customModelId": "Własny identyfikator modelu transkrypcji",
-  "models.setup.speech.customModelIdHint": "Wpisz identyfikator modelu transkrypcji obsługiwanego przez punkt końcowy /audio/transcriptions tego dostawcy.",
-  "models.setup.speech.description": "Zamieniaj mowę i nagrania spotkań na tekst. Wybierz model z istniejącego połączenia lub połącz dostawcę usług rozpoznawania mowy. Możesz też zrobić to później.",
-  "models.setup.speech.meanwhile": "Wprowadzanie głosowe jest niedostępne. Komunikat informuje o potrzebie skonfigurowania modelu mowy.",
+  "models.setup.speech.customModelIdHint":
+    "Wpisz identyfikator modelu transkrypcji obsługiwanego przez punkt końcowy /audio/transcriptions tego dostawcy.",
+  "models.setup.speech.description":
+    "Zamieniaj mowę i nagrania spotkań na tekst. Wybierz model z istniejącego połączenia lub połącz dostawcę usług rozpoznawania mowy. Możesz też zrobić to później.",
+  "models.setup.speech.meanwhile":
+    "Wprowadzanie głosowe jest niedostępne. Komunikat informuje o potrzebie skonfigurowania modelu mowy.",
   "models.setup.speech.model": "Model zamiany mowy na tekst",
   "models.setup.speech.modelAuto": "Wykryj automatycznie u dostawcy",
   "models.setup.speech.modelChoice": "Model transkrypcji",
-  "models.setup.speech.modelChoiceHint": "Wybierz wbudowany model dostawcy, wykryj go automatycznie na liście lub wpisz własny identyfikator modelu.",
+  "models.setup.speech.modelChoiceHint":
+    "Wybierz wbudowany model dostawcy, wykryj go automatycznie na liście lub wpisz własny identyfikator modelu.",
   "models.setup.speech.modelCustomOption": "Własny identyfikator modelu…",
   "models.setup.speech.modelIdPlaceholder": "np. whisper-large-v3-turbo, gpt-4o-mini-transcribe lub qwen3-asr-flash",
   "models.setup.speech.modelOption": "{id} — {note}",
   "models.setup.speech.modelRecommended": "{id} (zalecany) — {note}",
-  "models.setup.speech.none": "Żadne bieżące połączenie nie oferuje modelu zamiany mowy na tekst. Na przykład DeepSeek i Anthropic nie udostępniają /audio/transcriptions. Połącz usługę mowy poniżej lub zrób to później.",
+  "models.setup.speech.none":
+    "Żadne bieżące połączenie nie oferuje modelu zamiany mowy na tekst. Na przykład DeepSeek i Anthropic nie udostępniają /audio/transcriptions. Połącz usługę mowy poniżej lub zrób to później.",
   "models.setup.speech.probing": "Testowanie /audio/transcriptions za pomocą 0,5 sekundy ciszy przed zapisaniem…",
   "models.setup.speech.provider": "Dostawca zamiany mowy na tekst",
   "models.setup.speech.testAndConnect": "Zweryfikuj i połącz",
   "models.setup.speech.testing": "Sprawdzanie transkrypcji…",
   "models.setup.speech.title": "Model zamiany mowy na tekst",
   "models.setup.speech.useExisting": "Wybierz istniejące połączenie",
-  "models.setup.speech.verifiedDetail": "Model {model} w połączeniu {connection} odpowiedział na test transkrypcji w ciągu {ms} ms i został ustawiony do wprowadzania głosowego i transkrypcji spotkań.",
+  "models.setup.speech.verifiedDetail":
+    "Model {model} w połączeniu {connection} odpowiedział na test transkrypcji w ciągu {ms} ms i został ustawiony do wprowadzania głosowego i transkrypcji spotkań.",
   "models.setup.speech.verifiedTitle": "Zweryfikowano model zamiany mowy na tekst",
   "models.setup.stepFeatures": "Krok 2 z 2: wybierz funkcje",
   "models.setup.stepRoles": "Krok 1 z 2: potwierdź modele",
@@ -1136,14 +1323,17 @@ export default {
   "models.setup.tts.connectOption": "Połącz usługę syntezy mowy…",
   "models.setup.tts.customModelId": "Własny identyfikator modelu syntezy mowy",
   "models.setup.tts.customModelIdHint": "Wpisz identyfikator modelu syntezy mowy obsługiwanego przez tego dostawcę.",
-  "models.setup.tts.description": "Opcjonalne. Do czytania na głos, tłumaczenia ustnego spotkań i głosów agentów. Wybierz Brak, aby pominąć syntezę mowy.",
+  "models.setup.tts.description":
+    "Opcjonalne. Do czytania na głos, tłumaczenia ustnego spotkań i głosów agentów. Wybierz Brak, aby pominąć syntezę mowy.",
   "models.setup.tts.key": "Klucz API syntezy mowy",
   "models.setup.tts.keyOptional": "Klucz API syntezy mowy, jeśli wymagany",
   "models.setup.tts.model": "Model czytania na głos",
   "models.setup.tts.modelChoice": "Model syntezy mowy",
-  "models.setup.tts.modelChoiceHint": "Wybierz wbudowany model czytania dostawcy, wykryj go automatycznie na liście lub wpisz własny identyfikator modelu.",
+  "models.setup.tts.modelChoiceHint":
+    "Wybierz wbudowany model czytania dostawcy, wykryj go automatycznie na liście lub wpisz własny identyfikator modelu.",
   "models.setup.tts.modelIdPlaceholder": "np. gpt-4o-mini-tts, gemini-3.8-flash-tts lub google/gemini-3.8-flash-tts",
-  "models.setup.tts.noneHint": "Żadne bieżące połączenie nie oferuje modelu syntezy mowy. Czytanie na głos obsługują OpenAI, Google Gemini, OpenRouter i serwery zgodne z OpenAI. Pomiń ten krok lub wybierz wyżej „Połącz usługę syntezy mowy…”.",
+  "models.setup.tts.noneHint":
+    "Żadne bieżące połączenie nie oferuje modelu syntezy mowy. Czytanie na głos obsługują OpenAI, Google Gemini, OpenRouter i serwery zgodne z OpenAI. Pomiń ten krok lub wybierz wyżej „Połącz usługę syntezy mowy…”.",
   "models.setup.tts.noneOption": "Brak (na razie pomiń)",
   "models.setup.tts.probing": "Krótki test syntezy mowy na żywo przed zapisaniem…",
   "models.setup.tts.provider": "Dostawca syntezy mowy",
@@ -1153,7 +1343,8 @@ export default {
   "models.setup.tts.testAndConnect": "Sprawdź i połącz usługę głosową",
   "models.setup.tts.testing": "Sprawdzanie syntezy mowy…",
   "models.setup.tts.title": "Czytanie na głos (synteza mowy)",
-  "models.setup.tts.verifiedDetail": "Model {model} w połączeniu {connection} odpowiedział na test syntezy mowy w ciągu {ms} ms i został ustawiony do czytania na głos.",
+  "models.setup.tts.verifiedDetail":
+    "Model {model} w połączeniu {connection} odpowiedział na test syntezy mowy w ciągu {ms} ms i został ustawiony do czytania na głos.",
   "models.setup.tts.verifiedTitle": "Zweryfikowano model czytania na głos",
   "models.state.accepted": "Zaakceptowano",
   "models.state.active": "Aktywne",
@@ -1185,7 +1376,8 @@ export default {
   "models.state.unavailable": "Niedostępne",
   "models.state.unsupported": "Jeszcze nieobsługiwane",
   "models.suiteDisabledTab.action": "Otwórz pakiety funkcji",
-  "models.suiteDisabledTab.body": "Aby korzystać z sekcji Dane treningowe i Wydania, włącz pakiet „Obsługa AI i zbiory danych” w sekcji Konsola administracyjna › Konto › Pakiety funkcji.",
+  "models.suiteDisabledTab.body":
+    "Aby korzystać z sekcji Dane treningowe i Wydania, włącz pakiet „Obsługa AI i zbiory danych” w sekcji Konsola administracyjna › Konto › Pakiety funkcji.",
   "models.tab.connections": "Połączenia",
   "models.tab.features": "Funkcje",
   "models.tab.learning": "Dane treningowe",
@@ -1204,7 +1396,8 @@ export default {
   "models.usage.more": "Pokaż więcej",
   "models.usage.none": "Nie wywołano jeszcze żadnego modelu.",
   "models.usage.outcome": "Wynik",
-  "models.usage.outside": "Zewnętrzni agenci używają własnych modeli bez kosztów modeli dla organizacji. Przy ich aplikacji widać tylko wywoływane usługi obszaru roboczego.",
+  "models.usage.outside":
+    "Zewnętrzni agenci używają własnych modeli bez kosztów modeli dla organizacji. Przy ich aplikacji widać tylko wywoływane usługi obszaru roboczego.",
   "models.usage.refresh": "Odśwież",
   "models.usage.seconds": "{seconds} s",
   "models.usage.through": "przez {app}",
@@ -1221,5 +1414,5 @@ export default {
   "models.uses.removeFallback": "Usuń model zapasowy {model}",
   "models.uses.status": "Stan",
   "models.uses.turn": "Używaj AI do „{use}”",
-  "models.uses.use": "Zastosowanie"
+  "models.uses.use": "Zastosowanie",
 };

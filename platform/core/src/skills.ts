@@ -181,7 +181,16 @@ export type WelcomeSkillDepartmentMap = Record<string, string[]>;
 
 /** A name as the Agent Skills format writes it: lower case letters, digits and single hyphens, at most 64 characters. */
 export function skillSlug(name: string): string {
-  return name.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64).replace(/-+$/, "") || "skill";
+  return (
+    name
+      .normalize("NFKD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 64)
+      .replace(/-+$/, "") || "skill"
+  );
 }
 
 const quoted = (text: string) => JSON.stringify(text.replace(/\s+/g, " ").trim());
@@ -189,24 +198,50 @@ const quoted = (text: string) => JSON.stringify(text.replace(/\s+/g, " ").trim()
 /** A skill as a SKILL.md: the form the workspace's own skills are served in (protocols/mcp/skills). */
 export function skillMarkdown(skill: SkillText): string {
   return [
-    "---", `name: ${skillSlug(skill.name)}`, `description: ${quoted(skill.description)}`, "metadata:", `  title: ${quoted(skill.name)}`, "---", "",
-    skill.instructions.trim(), "",
+    "---",
+    `name: ${skillSlug(skill.name)}`,
+    `description: ${quoted(skill.description)}`,
+    "metadata:",
+    `  title: ${quoted(skill.name)}`,
+    "---",
+    "",
+    skill.instructions.trim(),
+    "",
   ].join("\n");
 }
 
 export type SkillProblemMessage = (
-  issue: "frontmatter" | "name" | "nameLength" | "description" | "descriptionLength" | "instructions" | "instructionsLength",
+  issue:
+    | "frontmatter"
+    | "name"
+    | "nameLength"
+    | "description"
+    | "descriptionLength"
+    | "instructions"
+    | "instructionsLength",
   params?: { limit: number },
 ) => string;
 
 /** Why a skill's parts cannot be kept, or nothing when they can. */
 export function skillProblem(skill: Partial<SkillText>, explain?: SkillProblemMessage): string | undefined {
   if (!skill.name?.trim()) return explain?.("name") ?? "A skill needs a name.";
-  if (skill.name.trim().length > SKILL_LIMITS.name) return explain?.("nameLength", { limit: SKILL_LIMITS.name }) ?? `A skill's name is at most ${SKILL_LIMITS.name} characters.`;
+  if (skill.name.trim().length > SKILL_LIMITS.name)
+    return (
+      explain?.("nameLength", { limit: SKILL_LIMITS.name }) ??
+      `A skill's name is at most ${SKILL_LIMITS.name} characters.`
+    );
   if (!skill.description?.trim()) return explain?.("description") ?? "A skill needs a line that says when it applies.";
-  if (skill.description.length > SKILL_LIMITS.description) return explain?.("descriptionLength", { limit: SKILL_LIMITS.description }) ?? `A skill's line is at most ${SKILL_LIMITS.description} characters.`;
+  if (skill.description.length > SKILL_LIMITS.description)
+    return (
+      explain?.("descriptionLength", { limit: SKILL_LIMITS.description }) ??
+      `A skill's line is at most ${SKILL_LIMITS.description} characters.`
+    );
   if (!skill.instructions?.trim()) return explain?.("instructions") ?? "A skill needs its instructions.";
-  if (skill.instructions.length > SKILL_LIMITS.instructions) return explain?.("instructionsLength", { limit: SKILL_LIMITS.instructions }) ?? `A skill's instructions are at most ${SKILL_LIMITS.instructions} characters.`;
+  if (skill.instructions.length > SKILL_LIMITS.instructions)
+    return (
+      explain?.("instructionsLength", { limit: SKILL_LIMITS.instructions }) ??
+      `A skill's instructions are at most ${SKILL_LIMITS.instructions} characters.`
+    );
   return undefined;
 }
 
@@ -235,7 +270,11 @@ export function readSkillMarkdown(text: string, explain?: SkillProblemMessage): 
       const block: string[] = [];
       while (index + 1 < lines.length) {
         const next = lines[index + 1];
-        if (!next.trim()) { block.push(""); index += 1; continue; }
+        if (!next.trim()) {
+          block.push("");
+          index += 1;
+          continue;
+        }
         const nextIndent = /^(\s*)/.exec(next)?.[1].length ?? 0;
         if (nextIndent <= indent.length) break;
         block.push(next.trim());
@@ -245,11 +284,20 @@ export function readSkillMarkdown(text: string, explain?: SkillProblemMessage): 
       continue;
     }
     let value = raw;
-    if (/^".*"$/.test(raw)) { try { value = JSON.parse(raw) as string; } catch { value = raw.slice(1, -1); } }
-    else if (/^'.*'$/.test(raw)) value = raw.slice(1, -1).replaceAll("''", "'");
+    if (/^".*"$/.test(raw)) {
+      try {
+        value = JSON.parse(raw) as string;
+      } catch {
+        value = raw.slice(1, -1);
+      }
+    } else if (/^'.*'$/.test(raw)) value = raw.slice(1, -1).replaceAll("''", "'");
     values[fullKey] = value;
   }
-  return { name: (values["metadata.title"] ?? values.name ?? "").trim(), description: (values.description ?? "").trim(), instructions: found[2].trim() };
+  return {
+    name: (values["metadata.title"] ?? values.name ?? "").trim(),
+    description: (values.description ?? "").trim(),
+    instructions: found[2].trim(),
+  };
 }
 
 /** What a skill's text says in the few lines a file list shows. */
@@ -260,11 +308,18 @@ export const skillPreview = (skill: SkillText) => `${skill.name}: ${skill.descri
  * prompt or after a space, and not followed by a letter or a digit. Longer names are matched first, so that
  * "@Weekly status in three bullets" is not taken for a skill called "Weekly status".
  */
-export function mentionedSkills<Skill extends { id: string; name: string; slug?: string }>(prompt: string, skills: readonly Skill[]): Skill[] {
+export function mentionedSkills<Skill extends { id: string; name: string; slug?: string }>(
+  prompt: string,
+  skills: readonly Skill[],
+): Skill[] {
   const fold = (text: string) => text.toLocaleLowerCase().replace(/\s+/g, " ");
   const text = fold(prompt);
-  const names = skills.flatMap((skill) => [skill.name, skill.slug ?? skillSlug(skill.name)].map((name) => ({ skill, name: fold(name.trim()) })))
-    .filter((entry) => entry.name).sort((left, right) => right.name.length - left.name.length);
+  const names = skills
+    .flatMap((skill) =>
+      [skill.name, skill.slug ?? skillSlug(skill.name)].map((name) => ({ skill, name: fold(name.trim()) })),
+    )
+    .filter((entry) => entry.name)
+    .sort((left, right) => right.name.length - left.name.length);
   const found: Skill[] = [];
   const taken: [number, number][] = [];
   for (const { skill, name } of names) {
@@ -286,32 +341,78 @@ export function mentionedSkills<Skill extends { id: string; name: string; slug?:
 
 /** A skill as programs read it. */
 export const skillViewSchema: JsonSchema = {
-  type: "object", required: ["id", "scope", "name", "slug", "description", "instructions", "owner", "mine", "state", "active", "canEdit", "createdAt", "updatedAt"],
+  type: "object",
+  required: [
+    "id",
+    "scope",
+    "name",
+    "slug",
+    "description",
+    "instructions",
+    "owner",
+    "mine",
+    "state",
+    "active",
+    "canEdit",
+    "createdAt",
+    "updatedAt",
+  ],
   properties: {
     id: { type: "string", description: "For a person's skill, its Drive file's id." },
-    scope: { type: "string", enum: [...skillScopes], description: "personal: a person's own, a Drive file; organization: published by the organization's administrators for everyone." },
+    scope: {
+      type: "string",
+      enum: [...skillScopes],
+      description:
+        "personal: a person's own, a Drive file; organization: published by the organization's administrators for everyone.",
+    },
     name: { type: "string", description: "Its name, which @ completes in Copilot." },
     slug: { type: "string", description: "The name as SKILL.md writes it." },
     description: { type: "string", description: "The line that says when it applies." },
     instructions: { type: "string", description: "What to do, as text." },
-    owner: { type: "object", required: ["id", "name"], properties: { id: { type: "string" }, name: { type: "string" } }, description: "Whose it is, or who published it." },
-    mine: { type: "boolean", description: "Whether the caller can turn it on: their own skill, or the organization's." },
-    state: { type: "string", enum: [...skillStates], description: "On or off for the caller; off until they turn it on." },
+    owner: {
+      type: "object",
+      required: ["id", "name"],
+      properties: { id: { type: "string" }, name: { type: "string" } },
+      description: "Whose it is, or who published it.",
+    },
+    mine: {
+      type: "boolean",
+      description: "Whether the caller can turn it on: their own skill, or the organization's.",
+    },
+    state: {
+      type: "string",
+      enum: [...skillStates],
+      description: "On or off for the caller; off until they turn it on.",
+    },
     active: { type: "boolean", description: "Whether the agent uses it now." },
-    reason: { type: "string", description: "Why it is not used although it is on, or why the caller cannot turn it on." },
+    reason: {
+      type: "string",
+      description: "Why it is not used although it is on, or why the caller cannot turn it on.",
+    },
     revision: { type: "number", description: "The Drive revision its text was read at, to save against." },
     canEdit: { type: "boolean" },
     template: { type: "string", description: "The template it was made from." },
     copiedFrom: { type: "string", description: "The skill it was copied from." },
     publishedFrom: { type: "string", description: "For an organization's skill, the skill it was published from." },
-    role: { type: "string", enum: [...agentSkillRoles], description: "When set, this skill is for hosting meetings (host) or managing Chat spaces (spaceAgent)." },
-    roleDefault: { type: "boolean", description: "For an organization skill with a role: true when it is the organization's default version taking the place of the shipped skill." },
-    createdAt: { type: "number" }, updatedAt: { type: "number" },
+    role: {
+      type: "string",
+      enum: [...agentSkillRoles],
+      description: "When set, this skill is for hosting meetings (host) or managing Chat spaces (spaceAgent).",
+    },
+    roleDefault: {
+      type: "boolean",
+      description:
+        "For an organization skill with a role: true when it is the organization's default version taking the place of the shipped skill.",
+    },
+    createdAt: { type: "number" },
+    updatedAt: { type: "number" },
   },
 };
 
 export const activitySkillRefSchema: JsonSchema = {
-  type: "object", required: ["id", "name", "source"], additionalProperties: false,
+  type: "object",
+  required: ["id", "name", "source"],
+  additionalProperties: false,
   properties: {
     id: { type: "string", minLength: 1, maxLength: 100 },
     name: { type: "string", minLength: 1, maxLength: SKILL_LIMITS.name },
@@ -320,7 +421,9 @@ export const activitySkillRefSchema: JsonSchema = {
 };
 
 export const roleSkillSummarySchema: JsonSchema = {
-  type: "object", required: ["id", "name", "slug", "description", "source", "role", "isDefault"], additionalProperties: false,
+  type: "object",
+  required: ["id", "name", "slug", "description", "source", "role", "isDefault"],
+  additionalProperties: false,
   properties: {
     id: { type: "string" },
     name: { type: "string" },
@@ -334,9 +437,16 @@ export const roleSkillSummarySchema: JsonSchema = {
 
 /** A skill a run or a step used. */
 export const usedSkillSchema: JsonSchema = {
-  type: "object", required: ["id", "name", "scope", "how"],
+  type: "object",
+  required: ["id", "name", "scope", "how"],
   properties: {
-    id: { type: "string" }, name: { type: "string" }, scope: { type: "string", enum: [...skillScopes] },
-    how: { type: "string", enum: ["named", "fits"], description: "named: named with @ or chosen in a step; fits: its line fitted what was asked." },
+    id: { type: "string" },
+    name: { type: "string" },
+    scope: { type: "string", enum: [...skillScopes] },
+    how: {
+      type: "string",
+      enum: ["named", "fits"],
+      description: "named: named with @ or chosen in a step; fits: its line fitted what was asked.",
+    },
   },
 };

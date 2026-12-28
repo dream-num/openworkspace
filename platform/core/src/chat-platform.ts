@@ -48,7 +48,16 @@ export interface PlatformMention {
 }
 
 /** Ignored delivery codes are for logs and counters, never shown to a person. */
-export const platformIgnoreReasons = ["unreadable", "not_a_mention", "from_a_bot", "edited", "incomplete", "outside_installation", "not_linked", "not_a_member"] as const;
+export const platformIgnoreReasons = [
+  "unreadable",
+  "not_a_mention",
+  "from_a_bot",
+  "edited",
+  "incomplete",
+  "outside_installation",
+  "not_linked",
+  "not_a_member",
+] as const;
 export type PlatformIgnoreReason = (typeof platformIgnoreReasons)[number];
 
 /** Explicit Good/Bad feedback received from a chat platform reaction or interactive action button (BP69 X.3). */
@@ -299,9 +308,12 @@ export function decodePlatformStanceValue(raw: unknown): PlatformStancePayload |
   const verRaw = obj.v ?? obj.optionVersion;
   const optionVersion = typeof verRaw === "number" ? verRaw : typeof verRaw === "string" ? Number(verRaw) : NaN;
   const stanceRaw = typeof obj.s === "string" ? obj.s : typeof obj.stance === "string" ? obj.stance : "";
-  const proposalId = typeof obj.p === "string" ? obj.p : typeof obj.proposalId === "string" ? obj.proposalId : undefined;
-  const conditionText = typeof obj.c === "string" ? obj.c : typeof obj.conditionText === "string" ? obj.conditionText : undefined;
-  const questionText = typeof obj.q === "string" ? obj.q : typeof obj.questionText === "string" ? obj.questionText : undefined;
+  const proposalId =
+    typeof obj.p === "string" ? obj.p : typeof obj.proposalId === "string" ? obj.proposalId : undefined;
+  const conditionText =
+    typeof obj.c === "string" ? obj.c : typeof obj.conditionText === "string" ? obj.conditionText : undefined;
+  const questionText =
+    typeof obj.q === "string" ? obj.q : typeof obj.questionText === "string" ? obj.questionText : undefined;
   if (
     !decisionId.trim() ||
     !optionId.trim() ||
@@ -391,7 +403,15 @@ export interface PlatformState {
 /** The caller adds credentials and sends the request. `pending` is never sent: where a platform sends a message in two
  * steps, it is what the connector's `next` builds the second request from, kept with the first. */
 export type PlatformRequest =
-  | { kind: "request"; method: string; url: string; authorization: "bearer"; headers: Record<string, string>; body: string; pending?: string }
+  | {
+      kind: "request";
+      method: string;
+      url: string;
+      authorization: "bearer";
+      headers: Record<string, string>;
+      body: string;
+      pending?: string;
+    }
   | { kind: "unsupported"; feature: keyof PlatformSupport };
 
 export interface PlatformResponse {
@@ -402,7 +422,14 @@ export interface PlatformResponse {
 /** `missing_permission`: the app was not granted a scope or permission the request needs (Slack's missing_scope).
  * `unavailable` is the platform saying it cannot answer now (a busy dependency, a precondition of concurrent
  * changes): the request is tried again later, as a rate limit is, without a wait the platform named. */
-export const platformSendFailures = ["rate_limited", "not_in_conversation", "revoked", "missing_permission", "unknown", "unavailable"] as const;
+export const platformSendFailures = [
+  "rate_limited",
+  "not_in_conversation",
+  "revoked",
+  "missing_permission",
+  "unknown",
+  "unavailable",
+] as const;
 export type PlatformFailure = { failed: (typeof platformSendFailures)[number] };
 export type PlatformSent = { message: string } | PlatformFailure;
 export type PlatformIdentified = { botUserId: string; installation?: string } | PlatformFailure;
@@ -426,8 +453,11 @@ export type PlatformPrivateMessage = {
   message: string;
   text: string;
   sentAt: number;
-} & ({ change?: undefined; speaker: PlatformSpeaker } | { change: "edit"; sequence: number; speaker: PlatformSpeaker }
-  | { change: "remove"; sequence: number });
+} & (
+  | { change?: undefined; speaker: PlatformSpeaker }
+  | { change: "edit"; sequence: number; speaker: PlatformSpeaker }
+  | { change: "remove"; sequence: number }
+);
 
 export interface PlatformManifestOptions {
   /** Explicit administrator consent for receiving private-channel posts in individually paired rooms. */
@@ -509,7 +539,12 @@ export interface ChatPlatformConnector {
   /** Verify the original body with the installation's credentials and the caller's clock in Unix milliseconds,
    * and, for a connector with `signingKeys`, the keys they gave. Credentials that lack what the check needs verify
    * nothing. */
-  verify(delivery: PlatformDelivery, credentials: PlatformCredentials, now: number, keys?: string): boolean | "forbidden";
+  verify(
+    delivery: PlatformDelivery,
+    credentials: PlatformCredentials,
+    now: number,
+    keys?: string,
+  ): boolean | "forbidden";
   /** For a connector with `signingKeys`: whether the keys hold the one the delivery names. A refused delivery reads
    * the keys again only when they do not, so that refusals do not make the caller read them each time. */
   keyKnown?(delivery: PlatformDelivery, keys: string): boolean;
@@ -569,7 +604,10 @@ export interface ChatPlatformConnector {
   /** Present where a platform sends some messages in two steps, such as a private message that first opens the
    * conversation with the person (Discord's Create DM, Teams' Create Conversation): the answer to a request that carries `pending`, read into the request that
    * follows it, or a failure. The caller sends that one in its place and reads its answer with `sent`. */
-  next?(response: PlatformResponse, request: Extract<PlatformRequest, { kind: "request" }>): Extract<PlatformRequest, { kind: "request" }> | PlatformFailure;
+  next?(
+    response: PlatformResponse,
+    request: Extract<PlatformRequest, { kind: "request" }>,
+  ): Extract<PlatformRequest, { kind: "request" }> | PlatformFailure;
   manifest(options: PlatformManifestOptions): Record<string, unknown>;
 }
 
@@ -581,18 +619,44 @@ function object(properties: Record<string, JsonSchema>, required = Object.keys(p
   return { type: "object", properties, required, additionalProperties: false };
 }
 
-export const platformDeliverySchema = object({
-  headers: { type: "object", additionalProperties: { anyOf: [text, { type: "array", items: text }] } }, rawBody: text,
-  query: { type: "object", additionalProperties: { anyOf: [text, { type: "array", items: text }] } }, method: text,
-}, ["headers", "rawBody"]);
+export const platformDeliverySchema = object(
+  {
+    headers: { type: "object", additionalProperties: { anyOf: [text, { type: "array", items: text }] } },
+    rawBody: text,
+    query: { type: "object", additionalProperties: { anyOf: [text, { type: "array", items: text }] } },
+    method: text,
+  },
+  ["headers", "rawBody"],
+);
 export const platformSpeakerSchema = object({ platform: id, workspace: id, user: id });
-export const platformLinkSchema = object({
-  organization: id, speaker: platformSpeakerSchema, account: id, linkedAt: { type: "integer" }, lastUsedAt: { type: "integer" }, revokedAt: { type: "integer" },
-}, ["organization", "speaker", "account", "linkedAt"]);
-export const platformIdentifiedSchema: JsonSchema = { oneOf: [object({ botUserId: id }), object({ failed: { enum: platformSendFailures } })] };
-export const platformMentionSchema = object({
-  installation: id, speaker: platformSpeakerSchema, text, conversation: id, thread: id, deliveryId: id, sentAt: { type: "integer" }, directMessage: flag, outside: flag,
-}, ["installation", "speaker", "text", "conversation", "deliveryId", "sentAt"]);
+export const platformLinkSchema = object(
+  {
+    organization: id,
+    speaker: platformSpeakerSchema,
+    account: id,
+    linkedAt: { type: "integer" },
+    lastUsedAt: { type: "integer" },
+    revokedAt: { type: "integer" },
+  },
+  ["organization", "speaker", "account", "linkedAt"],
+);
+export const platformIdentifiedSchema: JsonSchema = {
+  oneOf: [object({ botUserId: id }), object({ failed: { enum: platformSendFailures } })],
+};
+export const platformMentionSchema = object(
+  {
+    installation: id,
+    speaker: platformSpeakerSchema,
+    text,
+    conversation: id,
+    thread: id,
+    deliveryId: id,
+    sentAt: { type: "integer" },
+    directMessage: flag,
+    outside: flag,
+  },
+  ["installation", "speaker", "text", "conversation", "deliveryId", "sentAt"],
+);
 export const platformEventSchema: JsonSchema = {
   oneOf: [
     object({ kind: { const: "challenge" }, challenge: id }),
@@ -600,27 +664,62 @@ export const platformEventSchema: JsonSchema = {
     object({ kind: { const: "ignored" }, reason: { enum: platformIgnoreReasons } }),
   ],
 };
-const features = { identify: flag, privateReplies: flag, threads: flag, editAnswer: flag, states: flag, directMessages: flag, files: flag, links: flag } satisfies Record<keyof PlatformSupport, JsonSchema>;
+const features = {
+  identify: flag,
+  privateReplies: flag,
+  threads: flag,
+  editAnswer: flag,
+  states: flag,
+  directMessages: flag,
+  files: flag,
+  links: flag,
+} satisfies Record<keyof PlatformSupport, JsonSchema>;
 export const platformSupportSchema = object(features);
-const target = { conversation: id, thread: id, directMessage: flag, personalAgent: object({ name: id, image: id }, ["name"]) };
+const target = {
+  conversation: id,
+  thread: id,
+  directMessage: flag,
+  personalAgent: object({ name: id, image: id }, ["name"]),
+};
 export const platformReplyTargetSchema = object(target, ["conversation"]);
 export const platformAnswerLinksSchema = { type: "array", items: object({ text, url: id }) };
-export const platformAnswerSchema = object({ ...target, text, links: platformAnswerLinksSchema, files: { type: "array", items: id } }, ["conversation", "text"]);
+export const platformAnswerSchema = object(
+  { ...target, text, links: platformAnswerLinksSchema, files: { type: "array", items: id } },
+  ["conversation", "text"],
+);
 export const platformStateSchema = object({ state: { enum: taskStates }, text });
 export const platformRequestSchema: JsonSchema = {
   oneOf: [
-    object({ kind: { const: "request" }, method: id, url: id, authorization: { const: "bearer" }, headers, body: text, pending: text },
-      ["kind", "method", "url", "authorization", "headers", "body"]),
+    object(
+      {
+        kind: { const: "request" },
+        method: id,
+        url: id,
+        authorization: { const: "bearer" },
+        headers,
+        body: text,
+        pending: text,
+      },
+      ["kind", "method", "url", "authorization", "headers", "body"],
+    ),
     object({ kind: { const: "unsupported" }, feature: { enum: Object.keys(features) } }),
   ],
 };
 export const platformResponseSchema = object({ status: { type: "integer" }, body: text });
 export const platformCredentialRequestSchema = object({ method: id, url: id, headers, body: text });
 export const platformBearerSchema: JsonSchema = {
-  oneOf: [object({ bearer: id, expiresIn: { type: "integer", minimum: 1 } }), object({ failed: { enum: platformSendFailures } })],
+  oneOf: [
+    object({ bearer: id, expiresIn: { type: "integer", minimum: 1 } }),
+    object({ failed: { enum: platformSendFailures } }),
+  ],
 };
-export const platformSentSchema: JsonSchema = { oneOf: [object({ message: id }), object({ failed: { enum: platformSendFailures } })] };
-export const platformManifestOptionsSchema = object({ appName: id, installation: id, revision: { type: "integer" }, requestUrl: id, privateChannelMessages: flag }, ["appName"]);
+export const platformSentSchema: JsonSchema = {
+  oneOf: [object({ message: id }), object({ failed: { enum: platformSendFailures } })],
+};
+export const platformManifestOptionsSchema = object(
+  { appName: id, installation: id, revision: { type: "integer" }, requestUrl: id, privateChannelMessages: flag },
+  ["appName"],
+);
 export const platformCredentialFieldSchema = object({ id, secret: flag });
 
 export const platformManifestSchema: JsonSchema = { type: "object" };

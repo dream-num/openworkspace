@@ -17,7 +17,11 @@ import type { ToolEntry } from "./Toolbar";
 export type Placement = string | { id: string; entries: Placement[] };
 
 /** A menu of the menu bar. `label` is the English of the menu's name, translated under `<namespace>.menu.<id>`. */
-export interface MenuPlacement { id: string; label: string; entries: Placement[] }
+export interface MenuPlacement {
+  id: string;
+  label: string;
+  entries: Placement[];
+}
 
 /** Where an editor's commands sit: the menus, the toolbar and the prominent actions of the title bar. */
 export interface EditorArrangement {
@@ -42,7 +46,11 @@ export interface CommandCatalog<C> {
 export const SEPARATOR = "separator";
 
 /** Reads the commands out of an editor's declared menus, toolbar and actions. */
-export function commandCatalog<C>(menus: MenuGroup<C>[], toolbar: ToolEntry<C>[], actions: ToolEntry<C>[] = []): CommandCatalog<C> {
+export function commandCatalog<C>(
+  menus: MenuGroup<C>[],
+  toolbar: ToolEntry<C>[],
+  actions: ToolEntry<C>[] = [],
+): CommandCatalog<C> {
   const menu = new Map<string, MenuAction<C>>();
   const tool = new Map<string, Tool<C>>();
   const duplicates = new Set<string>();
@@ -60,15 +68,25 @@ export function commandCatalog<C>(menus: MenuGroup<C>[], toolbar: ToolEntry<C>[]
     if (tool.has(entry.id)) duplicates.add(entry.id);
     else tool.set(entry.id, entry);
   }
-  return { groups: new Map(menus.map(group => [group.id, group])), menu, tool, duplicates: [...duplicates] };
+  return { groups: new Map(menus.map((group) => [group.id, group])), menu, tool, duplicates: [...duplicates] };
 }
 
 /** The arrangement an editor declared with its commands: Google's, for the editors of the default pack. */
-export function arrangementOf<C>(menus: MenuGroup<C>[], toolbar: ToolEntry<C>[], actions: ToolEntry<C>[] = []): EditorArrangement {
-  const place = (entries: MenuEntry<C>[]): Placement[] => entries.map((entry) => entry === "separator" ? SEPARATOR
-    : entry.children ? { id: entry.id, entries: place(entry.children) } : entry.id);
-  const ids = (entries: ToolEntry<C>[]) => entries.map((entry) => entry === "separator" ? SEPARATOR : entry.id);
-  return { menus: menus.map((group) => ({ id: group.id, label: group.label, entries: place(group.entries) })), toolbar: ids(toolbar), actions: ids(actions) };
+export function arrangementOf<C>(
+  menus: MenuGroup<C>[],
+  toolbar: ToolEntry<C>[],
+  actions: ToolEntry<C>[] = [],
+): EditorArrangement {
+  const place = (entries: MenuEntry<C>[]): Placement[] =>
+    entries.map((entry) =>
+      entry === "separator" ? SEPARATOR : entry.children ? { id: entry.id, entries: place(entry.children) } : entry.id,
+    );
+  const ids = (entries: ToolEntry<C>[]) => entries.map((entry) => (entry === "separator" ? SEPARATOR : entry.id));
+  return {
+    menus: menus.map((group) => ({ id: group.id, label: group.label, entries: place(group.entries) })),
+    toolbar: ids(toolbar),
+    actions: ids(actions),
+  };
 }
 
 /** A divider where something stands on each side of it, and nowhere else. */
@@ -103,23 +121,36 @@ export function arrange<C>(arrangement: EditorArrangement, catalog: CommandCatal
     else if (ambiguous.has(id)) problems.push(`${where}: "${id}" is declared more than once; the first is placed`);
     return found;
   };
-  const place = (entries: Placement[], where: string): MenuEntry<C>[] => tidy(entries.flatMap((entry): MenuEntry<C>[] => {
-    if (entry === SEPARATOR) return ["separator"];
-    const id = typeof entry === "string" ? entry : entry.id;
-    const command = look(catalog.menu, id, where);
-    if (!command) return [];
-    if (typeof entry === "string") return [command];
-    const children = place(entry.entries, `${where} › ${id}`);
-    if (!children.some((child) => child !== "separator")) {
-      problems.push(`${where}: the submenu "${id}" has nothing left in it`);
-      return [];
-    }
-    return [{ ...command, children }];
-  }));
+  const place = (entries: Placement[], where: string): MenuEntry<C>[] =>
+    tidy(
+      entries.flatMap((entry): MenuEntry<C>[] => {
+        if (entry === SEPARATOR) return ["separator"];
+        const id = typeof entry === "string" ? entry : entry.id;
+        const command = look(catalog.menu, id, where);
+        if (!command) return [];
+        if (typeof entry === "string") return [command];
+        const children = place(entry.entries, `${where} › ${id}`);
+        if (!children.some((child) => child !== "separator")) {
+          problems.push(`${where}: the submenu "${id}" has nothing left in it`);
+          return [];
+        }
+        return [{ ...command, children }];
+      }),
+    );
   const tools = (ids: string[], where: string): ToolEntry<C>[] =>
-    tidy(ids.flatMap((id): ToolEntry<C>[] => id === SEPARATOR ? ["separator"] : [look(catalog.tool, id, where)].filter((tool) => tool !== undefined)));
+    tidy(
+      ids.flatMap((id): ToolEntry<C>[] =>
+        id === SEPARATOR ? ["separator"] : [look(catalog.tool, id, where)].filter((tool) => tool !== undefined),
+      ),
+    );
   return {
-    menus: arrangement.menus.map((group) => ({ ...catalog.groups?.get(group.id), id: group.id, label: group.label, entries: place(group.entries, group.id) }))
+    menus: arrangement.menus
+      .map((group) => ({
+        ...catalog.groups?.get(group.id),
+        id: group.id,
+        label: group.label,
+        entries: place(group.entries, group.id),
+      }))
       .filter((group) => group.entries.length > 0),
     toolbar: tools(arrangement.toolbar, "toolbar"),
     actions: tools(arrangement.actions, "actions"),

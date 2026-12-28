@@ -1,18 +1,18 @@
 import { createHash } from "node:crypto";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import type { IWorkbookData } from "@univerjs/core";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { SourcePassage } from "@open-workspace/core/knowledge";
+import type { ResourceRef } from "@open-workspace/core/resource";
+import type { CanonicalPassages } from "@open-workspace/server-core/knowledge";
 import type { ICommentDatabaseAdapter, CommentRecord } from "@univerjs-pro/collaboration-comment-service";
 import type { UnitLoadDataWithBlocks, UnitRecord, UniverCollabService } from "@univerjs-pro/collaboration-service";
+import type { IWorkbookData } from "@univerjs/core";
 import { UniverType } from "@univerjs/protocol";
-import { WorkspaceError } from "@open-workspace/core/errors";
-import type { ResourceRef } from "@open-workspace/core/resource";
-import type { SourcePassage } from "@open-workspace/core/knowledge";
-import type { CanonicalPassages } from "@open-workspace/server-core/knowledge";
-import { addPassage, officePassages, quoteForText, sourceLanguage } from "./knowledge.ts";
 import { commentLocations, visibleSheets } from "./knowledge-comments.ts";
 import { sheetProjection, sheetBlockIndex, unchangedLocations } from "./knowledge-sheet-blocks.ts";
 import { discardResults, replaySheetValues } from "./knowledge-sheet-replay.ts";
 import { indexCell, indexCharts, type SheetDependencies } from "./knowledge-sheet.ts";
+import { addPassage, officePassages, quoteForText, sourceLanguage } from "./knowledge.ts";
 import type { CollaborationStorage } from "./storage.ts";
 import { officeEvents } from "./tools/events.ts";
 
@@ -20,8 +20,11 @@ const db = { userID: "workspace", request: {}, customData: { trusted: true } };
 const stale = () => new WorkspaceError("precondition_failed", "The main document changed. Read its current passage.");
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const revision = (head: number, rows: readonly CommentRecord[], threads?: Map<string, string>) =>
-  rows.length ? head + ":" + digest(rows.map(r =>
-    [threads?.get(r.threadID), r.threadID, r.replyID, r.generation, r.content, r.solved])) : String(head);
+  rows.length
+    ? head +
+      ":" +
+      digest(rows.map((r) => [threads?.get(r.threadID), r.threadID, r.replyID, r.generation, r.content, r.solved]))
+    : String(head);
 
 function commentText(content: string) {
   // The SDK comment API stores a document body as JSON; ordinary text also occurs on imported threads.
@@ -31,31 +34,47 @@ function commentText(content: string) {
     if (typeof body === "number" || typeof body === "boolean") return content;
     if (typeof body?.dataStream === "string") return body.dataStream;
     if (typeof body?.body?.dataStream === "string") return body.body.dataStream;
-  } catch { return content; }
+  } catch {
+    return content;
+  }
 }
 
-export function officeCanonicalPassages(service: UniverCollabService, comments: ICommentDatabaseAdapter,
+export function officeCanonicalPassages(
+  service: UniverCollabService,
+  comments: ICommentDatabaseAdapter,
   dataOf: (type: UniverType, loaded: UnitLoadDataWithBlocks) => Promise<unknown>,
-  fileHeads?: CollaborationStorage["fileHeads"]): CanonicalPassages & { threadRevision(workspace: string, file: string, thread: string): Promise<string | undefined> } {
+  fileHeads?: CollaborationStorage["fileHeads"],
+): CanonicalPassages & {
+  threadRevision(workspace: string, file: string, thread: string): Promise<string | undefined>;
+} {
   // Keep only the committed thread locations, keyed by native revision. A full search page can share the same files.
   const cached = new Map<string, { head: number; threads: Map<string, string> }>();
   const sheets = sheetBlockIndex();
   async function sheetData(at: UnitLoadDataWithBlocks, cellsOnly = false) {
     const replayed = await replaySheetValues(at, cellsOnly);
     if (replayed) return replayed;
-    const book = await dataOf(UniverType.UNIVER_SHEET, at) as IWorkbookData;
+    const book = (await dataOf(UniverType.UNIVER_SHEET, at)) as IWorkbookData;
     if (at.changesets.length) discardResults(book);
     return book;
   }
   async function load(unit: UnitRecord) {
-    const at = await service.getUnitLoadDataWithBlocks({ unitID: unit.unitID, type: unit.type, revision: unit.headRevision }, db);
+    const at = await service.getUnitLoadDataWithBlocks(
+      { unitID: unit.unitID, type: unit.type, revision: unit.headRevision },
+      db,
+    );
     if (at.targetRevision !== unit.headRevision) throw stale();
     if (unit.type === UniverType.UNIVER_SHEET) sheets.loaded(String(unit.metadata.workspace), unit.unitID, at);
     return unit.type === UniverType.UNIVER_SHEET ? sheetData(at) : dataOf(unit.type, at);
   }
   async function state(workspace: string, id: string) {
     const unit = await service.dbAdapter.getUnit(db, id);
-    if (!unit || unit.metadata.file !== true || unit.metadata.workspace !== workspace || typeof unit.metadata.kind !== "string") return;
+    if (
+      !unit ||
+      unit.metadata.file !== true ||
+      unit.metadata.workspace !== workspace ||
+      typeof unit.metadata.kind !== "string"
+    )
+      return;
     const request = { unitID: id, threadIDs: [] };
     const rows = await comments.listThreads(request, { ...db, request });
     const key = JSON.stringify([workspace, id]);
@@ -65,18 +84,28 @@ export function officeCanonicalPassages(service: UniverCollabService, comments: 
     if (rows.length && !threads) {
       if (previous && unit.type === UniverType.UNIVER_SHEET && previous.head < unit.headRevision) {
         const latest = await service.getUnitLoadData({ unitID: id, type: unit.type, revision: unit.headRevision }, db);
-        if (latest.targetRevision === unit.headRevision && unchangedLocations(previous.head, latest)) threads = previous.threads;
+        if (latest.targetRevision === unit.headRevision && unchangedLocations(previous.head, latest))
+          threads = previous.threads;
       }
       if (!threads) {
         snapshot = await load(unit);
-        threads = new Map(commentLocations(unit.metadata.kind, snapshot).map(({ subUnitId, thread }) => [thread.threadId, subUnitId]));
+        threads = new Map(
+          commentLocations(unit.metadata.kind, snapshot).map(({ subUnitId, thread }) => [thread.threadId, subUnitId]),
+        );
       }
       cached.set(key, { head: unit.headRevision, threads });
       if (cached.size > 100) cached.delete(cached.keys().next().value!);
     }
     // A new thread may already exist in the SDK store while only a private worktree has its anchor.
-    const anchored = rows.filter(row => threads?.has(row.threadID));
-    return { unit, kind: unit.metadata.kind, snapshot, threads, rows: anchored, version: revision(unit.headRevision, anchored, threads) };
+    const anchored = rows.filter((row) => threads?.has(row.threadID));
+    return {
+      unit,
+      kind: unit.metadata.kind,
+      snapshot,
+      threads,
+      rows: anchored,
+      version: revision(unit.headRevision, anchored, threads),
+    };
   }
   // Concurrent writes each check the document revision before and after committing. Read the
   // anchored rows once per batch. Close the batch BEFORE the read starts so a later commit
@@ -96,17 +125,26 @@ export function officeCanonicalPassages(service: UniverCollabService, comments: 
   async function current(resource: ResourceRef, expected: string) {
     const source = await state(resource.workspace, resource.id);
     if (!source || source.version !== expected) throw stale();
-    const snapshot = source.snapshot ?? await load(source.unit);
+    const snapshot = source.snapshot ?? (await load(source.unit));
     return { ...source, snapshot };
   }
-  function appendComments(passages: SourcePassage[], language: string, rows: CommentRecord[], threads?: Map<string, string>) {
+  function appendComments(
+    passages: SourcePassage[],
+    language: string,
+    rows: CommentRecord[],
+    threads?: Map<string, string>,
+  ) {
     const add = addPassage(passages, language);
     for (const row of rows) {
       const subUnitId = threads?.get(row.threadID);
       if (!subUnitId) continue;
       const text = commentText(row.content);
       const quote = quoteForText(text);
-      add({ kind: "comment", subUnitId, threadId: row.threadID, commentId: row.replyID, ...(quote ? { quote } : {}) }, text, "comment");
+      add(
+        { kind: "comment", subUnitId, threadId: row.threadID, commentId: row.replyID, ...(quote ? { quote } : {}) },
+        text,
+        "comment",
+      );
     }
   }
   return {
@@ -144,20 +182,30 @@ export function officeCanonicalPassages(service: UniverCollabService, comments: 
       return passages;
     },
     async changes(resource, from, to) {
-      const [start, beforeComments] = from.split(":"), [end, afterComments] = to.split(":");
+      const [start, beforeComments] = from.split(":"),
+        [end, afterComments] = to.split(":");
       if (!/^\d+$/.test(start) || !/^\d+$/.test(end) || from === to || +end < +start || +end - +start > 100) return;
       const unit = await service.dbAdapter.getUnit(db, resource.id);
-      if (!unit || unit.type !== UniverType.UNIVER_SHEET || unit.metadata.workspace !== resource.workspace || unit.metadata.file !== true || unit.headRevision !== +end) return;
+      if (
+        !unit ||
+        unit.type !== UniverType.UNIVER_SHEET ||
+        unit.metadata.workspace !== resource.workspace ||
+        unit.metadata.file !== true ||
+        unit.headRevision !== +end
+      )
+        return;
       // A newer persisted snapshot supersedes the old checkpoint. The full reader loads only that snapshot and its tail.
       const latest = await service.getUnitLoadData({ unitID: resource.id, type: unit.type, revision: +end }, db);
       const source = await state(resource.workspace, resource.id);
       if (latest.targetRevision !== +end || source?.version !== to) return;
-      const selected = await sheets.select(resource.workspace, resource.id, from, latest,
-        block => service.dbAdapter.getSheetBlock(db, resource.id, block));
+      const selected = await sheets.select(resource.workspace, resource.id, from, latest, (block) =>
+        service.dbAdapter.getSheetBlock(db, resource.id, block),
+      );
       if (!selected) return;
       const book = await sheetData(selected.data, true);
       const visible = visibleSheets(book);
-      const passages: SourcePassage[] = [], keys: string[] = [];
+      const passages: SourcePassage[] = [],
+        keys: string[] = [];
       const add = addPassage(passages, sourceLanguage(book.locale));
       for (const cell of selected.cells) {
         const anchor = { kind: "cell" as const, ...cell };

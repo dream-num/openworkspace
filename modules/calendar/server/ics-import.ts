@@ -8,7 +8,11 @@ import type { AddressBookDirectoryPort } from "@open-workspace/server-core/addre
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import { parseIcsEvents } from "@open-workspace/server-core/export-import/ics";
-import type { CalendarIcsImportInput, CalendarIcsImportResult, CalendarImportPort } from "@open-workspace/server-core/export-import/ports";
+import type {
+  CalendarIcsImportInput,
+  CalendarIcsImportResult,
+  CalendarImportPort,
+} from "@open-workspace/server-core/export-import/ports";
 import { primaryId, type CalendarAccess } from "./access.ts";
 import { calendarEvents } from "./definitions.ts";
 import type { CalendarRecord, CalendarRepository, EventRecord } from "./repository.ts";
@@ -36,7 +40,8 @@ export const calendarIcsImportDefinition: CapabilityDefinition = {
   requires: { scopes: ["write"] },
   id: "calendar.ics.import",
   acts: [{ act: "import", resource: "calendar.calendar", target: "calendar", reaches: ["people"] }],
-  description: "Imports RFC 5545 iCalendar (.ics) VEVENT records into a calendar the caller may write to. Unfolds folded lines, parses SUMMARY, DESCRIPTION, LOCATION, DTSTART/DTEND (UTC, floating, TZID, VALUE=DATE all-day), RRULE, ATTENDEE, and UID. Enforces bounded size and event count (max 5,000 events) and skips already-imported UIDs by default for idempotent re-import.",
+  description:
+    "Imports RFC 5545 iCalendar (.ics) VEVENT records into a calendar the caller may write to. Unfolds folded lines, parses SUMMARY, DESCRIPTION, LOCATION, DTSTART/DTEND (UTC, floating, TZID, VALUE=DATE all-day), RRULE, ATTENDEE, and UID. Enforces bounded size and event count (max 5,000 events) and skips already-imported UIDs by default for idempotent re-import.",
   input: {
     type: "object",
     additionalProperties: false,
@@ -56,7 +61,8 @@ export const calendarIcsImportDefinition: CapabilityDefinition = {
       },
       skipExisting: {
         type: "boolean",
-        description: "When true (default), skips events whose UID already exists in the target calendar instead of overwriting them.",
+        description:
+          "When true (default), skips events whose UID already exists in the target calendar instead of overwriting them.",
       },
     },
   },
@@ -70,7 +76,11 @@ export const calendarIcsImportDefinition: CapabilityDefinition = {
       imported: { type: "integer", minimum: 0, description: "Number of new events created." },
       skipped: { type: "integer", minimum: 0, description: "Number of duplicate UIDs skipped." },
       createdIds: { type: "array", items: { type: "string" }, description: "Ids of newly created calendar events." },
-      skippedUids: { type: "array", items: { type: "string" }, description: "UIDs skipped because they already exist in the target calendar." },
+      skippedUids: {
+        type: "array",
+        items: { type: "string" },
+        description: "UIDs skipped because they already exist in the target calendar.",
+      },
       warnings: { type: "array", items: { type: "string" }, description: "Non-fatal parse or timezone notes." },
     },
   },
@@ -122,11 +132,13 @@ async function importIntoCalendar(
         continue;
       }
 
-      const resolvedAttendeeIds = [...new Set(
-        entry.attendees
-          .map((att) => membersByEmail.get(att.email)?.userId)
-          .filter((uid): uid is string => Boolean(uid)),
-      )];
+      const resolvedAttendeeIds = [
+        ...new Set(
+          entry.attendees
+            .map((att) => membersByEmail.get(att.email)?.userId)
+            .filter((uid): uid is string => Boolean(uid)),
+        ),
+      ];
 
       const at = now();
       const baseFields = {
@@ -154,13 +166,18 @@ async function importIntoCalendar(
         };
         await store.putEvent(next);
         createdIds.push(next.id);
-        await events.publish(context, calendarEvents.eventUpdated.type, {
-          calendar: next.calendar,
-          event: next.id,
-          version: next.version,
-          scope: "all",
-          imported: true,
-        }, { subject: next.id });
+        await events.publish(
+          context,
+          calendarEvents.eventUpdated.type,
+          {
+            calendar: next.calendar,
+            event: next.id,
+            version: next.version,
+            scope: "all",
+            imported: true,
+          },
+          { subject: next.id },
+        );
       } else {
         const record: EventRecord = {
           id: randomUUID(),
@@ -176,12 +193,17 @@ async function importIntoCalendar(
         };
         await store.putEvent(record);
         createdIds.push(record.id);
-        await events.publish(context, calendarEvents.eventCreated.type, {
-          calendar: record.calendar,
-          event: record.id,
-          version: 1,
-          imported: true,
-        }, { subject: record.id });
+        await events.publish(
+          context,
+          calendarEvents.eventCreated.type,
+          {
+            calendar: record.calendar,
+            event: record.id,
+            version: 1,
+            imported: true,
+          },
+          { subject: record.id },
+        );
       }
     }
   });
@@ -203,11 +225,16 @@ export function calendarIcsImportCapability(deps: IcsImportDeps): Capability {
     async run(rawInput, context): Promise<CalendarIcsImportResult> {
       const input = rawInput as { calendar?: string; ics: string; skipExisting?: boolean };
       const { calendar } = await deps.access.require(context, input.calendar ?? primaryId(context.actor.id), "write");
-      return importIntoCalendar(deps, calendar, {
-        ics: input.ics,
-        calendarId: calendar.id,
-        skipExisting: input.skipExisting,
-      }, context);
+      return importIntoCalendar(
+        deps,
+        calendar,
+        {
+          ics: input.ics,
+          calendarId: calendar.id,
+          skipExisting: input.skipExisting,
+        },
+        context,
+      );
     },
   };
 }
@@ -230,10 +257,10 @@ export function createCalendarImportPort(deps: IcsImportDeps): CalendarImportPor
         ...(isSelf
           ? { actor: actorContext.actor }
           : {
-            role: "member",
-            scopes: actorContext.scopes.filter((scope) => scope !== "admin"),
-            actor: { id: targetUserId, name: calendar.name || targetUserId, kind: "person" },
-          }),
+              role: "member",
+              scopes: actorContext.scopes.filter((scope) => scope !== "admin"),
+              actor: { id: targetUserId, name: calendar.name || targetUserId, kind: "person" },
+            }),
       };
       return importIntoCalendar(deps, calendar, input, targetContext);
     },

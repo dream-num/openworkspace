@@ -1,15 +1,61 @@
 import type { AdminRole, AdminRoleAssignment, AdminRoleScopeKind } from "@open-workspace/core/admin-roles";
-import type { AdminScope, AdminScopeTarget, DelegatableAdminPrivilege, Department, DepartmentHead, DepartmentMember, DepartmentState } from "@open-workspace/core/departments";
-import type { DirectoryAttributeDefinition, DirectoryAttributeType, DirectoryAttributeValue, DirectoryAttributeVisibility } from "@open-workspace/core/directory-admin";
-import type { DynamicGroupRule, DynamicGroupRuleRecord, DynamicGroupScalar, MemberCustomAttribute } from "@open-workspace/core/dynamic-groups";
 import type {
-  GroupArchiveVisibility, GroupJoinPolicy, GroupJoinRequest, GroupJoinRequestState, GroupModerationPolicy, GroupModerationState,
-  GroupPost, GroupPostPolicy, GroupRole, GroupSettings, GroupTopic, GroupTopicStatus, TargetAudience, TargetAudienceDepartmentTarget,
+  AdminScope,
+  AdminScopeTarget,
+  DelegatableAdminPrivilege,
+  Department,
+  DepartmentHead,
+  DepartmentMember,
+  DepartmentState,
+} from "@open-workspace/core/departments";
+import type {
+  DirectoryAttributeDefinition,
+  DirectoryAttributeType,
+  DirectoryAttributeValue,
+  DirectoryAttributeVisibility,
+} from "@open-workspace/core/directory-admin";
+import type {
+  DynamicGroupRule,
+  DynamicGroupRuleRecord,
+  DynamicGroupScalar,
+  MemberCustomAttribute,
+} from "@open-workspace/core/dynamic-groups";
+import type {
+  GroupArchiveVisibility,
+  GroupJoinPolicy,
+  GroupJoinRequest,
+  GroupJoinRequestState,
+  GroupModerationPolicy,
+  GroupModerationState,
+  GroupPost,
+  GroupPostPolicy,
+  GroupRole,
+  GroupSettings,
+  GroupTopic,
+  GroupTopicStatus,
+  TargetAudience,
+  TargetAudienceDepartmentTarget,
 } from "@open-workspace/core/groups";
 import type {
-  OrganizationRole, OrganizationRoleAttributes, OrganizationRoleConflict, OrganizationRoleHolder, OrganizationRoleScope,
+  OrganizationRole,
+  OrganizationRoleAttributes,
+  OrganizationRoleConflict,
+  OrganizationRoleHolder,
+  OrganizationRoleScope,
 } from "@open-workspace/core/org-roles";
-import type { Group, GroupKind, Invitation, InvitationDestination, JoinPolicy, Member, MemberResponsibilities, MembershipState, Organization, OrganizationDomain, WorkspaceRole } from "@open-workspace/core/organization";
+import type {
+  Group,
+  GroupKind,
+  Invitation,
+  InvitationDestination,
+  JoinPolicy,
+  Member,
+  MemberResponsibilities,
+  MembershipState,
+  Organization,
+  OrganizationDomain,
+  WorkspaceRole,
+} from "@open-workspace/core/organization";
 import type { TrustedDomain } from "@open-workspace/core/trusted-domains";
 import type { Migration } from "./migration.ts";
 
@@ -511,105 +557,229 @@ const groupAvatar = "ALTER TABLE workspace_groups ADD COLUMN avatar_png TEXT;";
 
 const businessHeads = "ALTER TABLE memberships ADD COLUMN business_head_order INTEGER;";
 
-export const organizationMigrations: Migration[] = [{
-  id: 872, name: "organization business heads independent of administrative access",
-  sqlite: businessHeads, postgres: businessHeads,
-}, {
-  id: 866, name: "optional group avatar thumbnail",
-  sqlite: groupAvatar, postgres: groupAvatar,
-}, {
-  id: 858, name: "group purpose, personal subscriptions and membership dates",
-  sqlite: groupPreferences("INTEGER"), postgres: groupPreferences("BIGINT"),
-}, {
-  id: 5,
-  name: "organizations",
-  sqlite: tables("INTEGER") + firstOrganization("CAST(strftime('%s', 'now') AS INTEGER) * 1000"),
-  postgres: tables("BIGINT") + firstOrganization("(EXTRACT(EPOCH FROM now()) * 1000)::BIGINT"),
-}, { id: 72, name: "administrators of individual groups", sqlite: groupAdministrators, postgres: groupAdministrators },
-// How a member's name is read (PE1): pinyin, kana or a romanization, given by the member or an administrator, so that
-// the directory finds them by it. Kept with the membership: a person's name is the accounts module's, how their
-// organization finds it is the organization's.
-{ id: 177, name: "the reading of a member's name", sqlite: "ALTER TABLE memberships ADD COLUMN reading TEXT;", postgres: "ALTER TABLE memberships ADD COLUMN reading TEXT;" },
-// Who sees a group's members (PE2, PEO-009): everyone in the organization, as before, or only the group's members.
-{ id: 191, name: "who sees a group's members", sqlite: groupMembersColumn, postgres: groupMembersColumn },
-{ id: 284, name: "private partner invitation destinations", sqlite: partnerDestination, postgres: partnerDestination },
-// Trusted partner domains allowlist per organization (BP18, ADP-040).
-{ id: 345, name: "trusted partner domains allowlist", sqlite: trustedDomainsTable("INTEGER"), postgres: trustedDomainsTable("BIGINT") },
-// Department tree, primary/secondary memberships, heads and member profile fields (BP51 Step A, decision 0074).
-{ id: 470, name: "departments tree, heads, memberships and member profile fields", sqlite: departmentsTables("INTEGER", ""), postgres: departmentsTables("BIGINT", ' COLLATE "C"') },
-// Delegated department admin scopes and removal of W16 group administrators (BP51 Step B, decision 0074).
-{ id: 476, name: "delegated department admin scopes and drop W16 group administrators", sqlite: adminScopesTable("INTEGER"), postgres: adminScopesTable("BIGINT"), removes: { since: "0.1.0" } },
-// Automatic department groups and optional department Chat spaces (BP51 Step C, decision 0074; DEP-022, DEP-023).
-{ id: 480, name: "automatic department groups and department chat spaces", sqlite: departmentGroupsAndSpaces, postgres: departmentGroupsAndSpaces },
-// Groups for Business: group roles, settings, discussion topics & posts, collaborative inbox, join requests and target audiences (BP25).
-{ id: 495, name: "groups for business settings, discussions, collaborative inbox, join requests and target audiences", sqlite: groupsForBusinessTables("INTEGER"), postgres: groupsForBusinessTables("BIGINT") },
-// Employee directory administration: extended profile fields, hide-from-directory flag, and custom directory attribute definitions (BP38).
-{ id: 575, name: "employee directory administration attributes and extended member profile fields", sqlite: directoryAdminTables("INTEGER"), postgres: directoryAdminTables("BIGINT") },
-// Custom admin roles and scoped admin role assignments (BP57 Step A; decision 0076; ROL-BP-002, ROL-BP-003).
-{ id: 590, name: "custom administrator roles and scoped role assignments", sqlite: adminRolesTables("INTEGER"), postgres: adminRolesTables("BIGINT") },
-// Preserve and upgrade legacy BP51 workspace_admin_scopes into Department administrator role assignments (BP57 Step A).
-{ id: 591, name: "upgrade legacy department admin scopes into role assignments", sqlite: upgradeAdminScopesToAssignments, postgres: upgradeAdminScopesToAssignments },
-// Functional organization role definitions with optional DoA approval limits (BP57 Step B; decision 0076; ROL-BP-005).
-{ id: 592, name: "functional organization roles and approval limits", sqlite: orgRolesTable("INTEGER", "REAL"), postgres: orgRolesTable("BIGINT", "DOUBLE PRECISION") },
-// Department and organization-root holders of functional organization roles (BP57 Step B; ROL-BP-005).
-{ id: 593, name: "organization role holders per department and root", sqlite: orgRoleHoldersTable("INTEGER"), postgres: orgRoleHoldersTable("BIGINT") },
-// Separation of Duties conflicting organization role pairs + widen data node grant subject_kind for organization.role (BP57 Step B; ROL-BP-006, ROL-BP-007).
-{
-  id: 594,
-  name: "organization role separation of duties conflicts and data node role subject",
-  sqlite: orgRoleConflictsTable("INTEGER", "") + widenDataNodeGrantsSubjectSqlite,
-  postgres: orgRoleConflictsTable("BIGINT", ' COLLATE "C"') + widenDataNodeGrantsSubjectPostgres,
-  removes: { since: "0.1.0" },
-  dataMigration: {
-    strategy: "copy-table",
-    description: "Widen automation_data_node_grants.subject_kind CHECK constraint to allow organization.role while preserving all existing grants and parent-child hierarchy.",
+export const organizationMigrations: Migration[] = [
+  {
+    id: 872,
+    name: "organization business heads independent of administrative access",
+    sqlite: businessHeads,
+    postgres: businessHeads,
   },
-}, {
-  id: 640,
-  name: "dynamic groups rule table and member employee_type",
-  sqlite: dynamicGroupRulesTable("INTEGER"),
-  postgres: dynamicGroupRulesTable("BIGINT"),
-}, {
-  id: 641,
-  name: "admin-managed member custom attributes for dynamic groups",
-  sqlite: memberCustomAttributesTable("INTEGER"),
-  postgres: memberCustomAttributesTable("BIGINT"),
-}, {
-  id: 642,
-  name: "dynamic groups and access review indexes",
-  sqlite: dynamicAccessReviewIndexes,
-  postgres: dynamicAccessReviewIndexes,
-}, {
-  id: 797,
-  name: "departed member archive snapshots and erasure columns",
-  sqlite: departedMembersColumns("INTEGER"),
-  postgres: departedMembersColumns("BIGINT"),
-}];
+  {
+    id: 866,
+    name: "optional group avatar thumbnail",
+    sqlite: groupAvatar,
+    postgres: groupAvatar,
+  },
+  {
+    id: 858,
+    name: "group purpose, personal subscriptions and membership dates",
+    sqlite: groupPreferences("INTEGER"),
+    postgres: groupPreferences("BIGINT"),
+  },
+  {
+    id: 5,
+    name: "organizations",
+    sqlite: tables("INTEGER") + firstOrganization("CAST(strftime('%s', 'now') AS INTEGER) * 1000"),
+    postgres: tables("BIGINT") + firstOrganization("(EXTRACT(EPOCH FROM now()) * 1000)::BIGINT"),
+  },
+  { id: 72, name: "administrators of individual groups", sqlite: groupAdministrators, postgres: groupAdministrators },
+  // How a member's name is read (PE1): pinyin, kana or a romanization, given by the member or an administrator, so that
+  // the directory finds them by it. Kept with the membership: a person's name is the accounts module's, how their
+  // organization finds it is the organization's.
+  {
+    id: 177,
+    name: "the reading of a member's name",
+    sqlite: "ALTER TABLE memberships ADD COLUMN reading TEXT;",
+    postgres: "ALTER TABLE memberships ADD COLUMN reading TEXT;",
+  },
+  // Who sees a group's members (PE2, PEO-009): everyone in the organization, as before, or only the group's members.
+  { id: 191, name: "who sees a group's members", sqlite: groupMembersColumn, postgres: groupMembersColumn },
+  {
+    id: 284,
+    name: "private partner invitation destinations",
+    sqlite: partnerDestination,
+    postgres: partnerDestination,
+  },
+  // Trusted partner domains allowlist per organization (BP18, ADP-040).
+  {
+    id: 345,
+    name: "trusted partner domains allowlist",
+    sqlite: trustedDomainsTable("INTEGER"),
+    postgres: trustedDomainsTable("BIGINT"),
+  },
+  // Department tree, primary/secondary memberships, heads and member profile fields (BP51 Step A, decision 0074).
+  {
+    id: 470,
+    name: "departments tree, heads, memberships and member profile fields",
+    sqlite: departmentsTables("INTEGER", ""),
+    postgres: departmentsTables("BIGINT", ' COLLATE "C"'),
+  },
+  // Delegated department admin scopes and removal of W16 group administrators (BP51 Step B, decision 0074).
+  {
+    id: 476,
+    name: "delegated department admin scopes and drop W16 group administrators",
+    sqlite: adminScopesTable("INTEGER"),
+    postgres: adminScopesTable("BIGINT"),
+    removes: { since: "0.1.0" },
+  },
+  // Automatic department groups and optional department Chat spaces (BP51 Step C, decision 0074; DEP-022, DEP-023).
+  {
+    id: 480,
+    name: "automatic department groups and department chat spaces",
+    sqlite: departmentGroupsAndSpaces,
+    postgres: departmentGroupsAndSpaces,
+  },
+  // Groups for Business: group roles, settings, discussion topics & posts, collaborative inbox, join requests and target audiences (BP25).
+  {
+    id: 495,
+    name: "groups for business settings, discussions, collaborative inbox, join requests and target audiences",
+    sqlite: groupsForBusinessTables("INTEGER"),
+    postgres: groupsForBusinessTables("BIGINT"),
+  },
+  // Employee directory administration: extended profile fields, hide-from-directory flag, and custom directory attribute definitions (BP38).
+  {
+    id: 575,
+    name: "employee directory administration attributes and extended member profile fields",
+    sqlite: directoryAdminTables("INTEGER"),
+    postgres: directoryAdminTables("BIGINT"),
+  },
+  // Custom admin roles and scoped admin role assignments (BP57 Step A; decision 0076; ROL-BP-002, ROL-BP-003).
+  {
+    id: 590,
+    name: "custom administrator roles and scoped role assignments",
+    sqlite: adminRolesTables("INTEGER"),
+    postgres: adminRolesTables("BIGINT"),
+  },
+  // Preserve and upgrade legacy BP51 workspace_admin_scopes into Department administrator role assignments (BP57 Step A).
+  {
+    id: 591,
+    name: "upgrade legacy department admin scopes into role assignments",
+    sqlite: upgradeAdminScopesToAssignments,
+    postgres: upgradeAdminScopesToAssignments,
+  },
+  // Functional organization role definitions with optional DoA approval limits (BP57 Step B; decision 0076; ROL-BP-005).
+  {
+    id: 592,
+    name: "functional organization roles and approval limits",
+    sqlite: orgRolesTable("INTEGER", "REAL"),
+    postgres: orgRolesTable("BIGINT", "DOUBLE PRECISION"),
+  },
+  // Department and organization-root holders of functional organization roles (BP57 Step B; ROL-BP-005).
+  {
+    id: 593,
+    name: "organization role holders per department and root",
+    sqlite: orgRoleHoldersTable("INTEGER"),
+    postgres: orgRoleHoldersTable("BIGINT"),
+  },
+  // Separation of Duties conflicting organization role pairs + widen data node grant subject_kind for organization.role (BP57 Step B; ROL-BP-006, ROL-BP-007).
+  {
+    id: 594,
+    name: "organization role separation of duties conflicts and data node role subject",
+    sqlite: orgRoleConflictsTable("INTEGER", "") + widenDataNodeGrantsSubjectSqlite,
+    postgres: orgRoleConflictsTable("BIGINT", ' COLLATE "C"') + widenDataNodeGrantsSubjectPostgres,
+    removes: { since: "0.1.0" },
+    dataMigration: {
+      strategy: "copy-table",
+      description:
+        "Widen automation_data_node_grants.subject_kind CHECK constraint to allow organization.role while preserving all existing grants and parent-child hierarchy.",
+    },
+  },
+  {
+    id: 640,
+    name: "dynamic groups rule table and member employee_type",
+    sqlite: dynamicGroupRulesTable("INTEGER"),
+    postgres: dynamicGroupRulesTable("BIGINT"),
+  },
+  {
+    id: 641,
+    name: "admin-managed member custom attributes for dynamic groups",
+    sqlite: memberCustomAttributesTable("INTEGER"),
+    postgres: memberCustomAttributesTable("BIGINT"),
+  },
+  {
+    id: 642,
+    name: "dynamic groups and access review indexes",
+    sqlite: dynamicAccessReviewIndexes,
+    postgres: dynamicAccessReviewIndexes,
+  },
+  {
+    id: 797,
+    name: "departed member archive snapshots and erasure columns",
+    sqlite: departedMembersColumns("INTEGER"),
+    postgres: departedMembersColumns("BIGINT"),
+  },
+];
 
 /** Rows as both databases hand them back, and what the module is given of them. */
-export interface OrganizationRow { id: string; name: string; join_policy: string; created_at: number; created_by: string; group_members?: string }
+export interface OrganizationRow {
+  id: string;
+  name: string;
+  join_policy: string;
+  created_at: number;
+  created_by: string;
+  group_members?: string;
+}
 export const organizationRow = (row: OrganizationRow): Organization => ({
-  id: row.id, name: row.name, joinPolicy: row.join_policy as JoinPolicy, createdAt: Number(row.created_at),
+  id: row.id,
+  name: row.name,
+  joinPolicy: row.join_policy as JoinPolicy,
+  createdAt: Number(row.created_at),
   groupMembers: row.group_members === "members" ? "members" : "organization",
 });
 
 export interface MemberRow {
-  user_id: string; name: string; email: string | null; picture: string | null; bio?: string | null; reading?: string | null; role: string; state: string; source: string; joined_at: number;
-  title?: string | null; manager_id?: string | null; employee_id?: string | null; cost_center?: string | null; employee_type?: string | null;
-  phone?: string | null; location?: string | null; directory_hidden?: number | null; custom_attributes?: string | null;
-  departed_at?: number | null; departed_by?: string | null; erased_at?: number | null;
-  snapshot_name?: string | null; snapshot_email?: string | null; snapshot_picture?: string | null;
-  snapshot_title?: string | null; snapshot_department_path?: string | null;
+  user_id: string;
+  name: string;
+  email: string | null;
+  picture: string | null;
+  bio?: string | null;
+  reading?: string | null;
+  role: string;
+  state: string;
+  source: string;
+  joined_at: number;
+  title?: string | null;
+  manager_id?: string | null;
+  employee_id?: string | null;
+  cost_center?: string | null;
+  employee_type?: string | null;
+  phone?: string | null;
+  location?: string | null;
+  directory_hidden?: number | null;
+  custom_attributes?: string | null;
+  departed_at?: number | null;
+  departed_by?: string | null;
+  erased_at?: number | null;
+  snapshot_name?: string | null;
+  snapshot_email?: string | null;
+  snapshot_picture?: string | null;
+  snapshot_title?: string | null;
+  snapshot_department_path?: string | null;
 }
 export const memberRow = (row: MemberRow): Member => {
   const erased = row.erased_at !== null && row.erased_at !== undefined;
   const departed = row.state === "departed";
   const hasSnapshot = row.snapshot_name !== null && row.snapshot_name !== undefined;
   const name = erased ? "" : departed && hasSnapshot ? row.snapshot_name! : row.name;
-  const email = erased ? undefined : departed && hasSnapshot ? (row.snapshot_email ?? undefined) : (row.email ?? undefined);
-  const picture = erased ? undefined : departed && hasSnapshot ? (row.snapshot_picture ?? undefined) : (row.picture ?? undefined);
-  const title = erased ? undefined : departed && hasSnapshot ? (row.snapshot_title ?? undefined) : (row.title ?? undefined);
-  const customAttributes = !erased && row.custom_attributes ? JSON.parse(row.custom_attributes) as Record<string, DirectoryAttributeValue> : undefined;
+  const email = erased
+    ? undefined
+    : departed && hasSnapshot
+      ? (row.snapshot_email ?? undefined)
+      : (row.email ?? undefined);
+  const picture = erased
+    ? undefined
+    : departed && hasSnapshot
+      ? (row.snapshot_picture ?? undefined)
+      : (row.picture ?? undefined);
+  const title = erased
+    ? undefined
+    : departed && hasSnapshot
+      ? (row.snapshot_title ?? undefined)
+      : (row.title ?? undefined);
+  const customAttributes =
+    !erased && row.custom_attributes
+      ? (JSON.parse(row.custom_attributes) as Record<string, DirectoryAttributeValue>)
+      : undefined;
   return {
     userId: row.user_id,
     name,
@@ -646,7 +816,15 @@ export const memberSnapshotRow = (row: MemberRow): Member & { departmentPath?: s
 };
 
 export interface DirectoryAttributeRow {
-  id: string; workspace_id: string; key: string; label: string; value_type: string; visibility: string; self_editable: number; created_at: number; updated_at: number;
+  id: string;
+  workspace_id: string;
+  key: string;
+  label: string;
+  value_type: string;
+  visibility: string;
+  self_editable: number;
+  created_at: number;
+  updated_at: number;
 }
 export const directoryAttributeRow = (row: DirectoryAttributeRow): DirectoryAttributeDefinition => ({
   id: row.id,
@@ -685,37 +863,82 @@ export const destinationOf = (value: string | null): InvitationDestination | und
 export const invitationPrimaryDepartmentOf = (value: string | null): string | undefined => {
   if (!value) return undefined;
   const parsed = JSON.parse(value) as Record<string, unknown>;
-  return typeof parsed.primaryDepartmentId === "string" && parsed.primaryDepartmentId.trim() ? parsed.primaryDepartmentId : undefined;
+  return typeof parsed.primaryDepartmentId === "string" && parsed.primaryDepartmentId.trim()
+    ? parsed.primaryDepartmentId
+    : undefined;
 };
 
-export interface InvitationRow { destination: string | null; id: string; workspace_id: string; email: string; role: string; invited_by: string; created_at: number; expires_at: number }
+export interface InvitationRow {
+  destination: string | null;
+  id: string;
+  workspace_id: string;
+  email: string;
+  role: string;
+  invited_by: string;
+  created_at: number;
+  expires_at: number;
+}
 export const invitationRow = (row: InvitationRow): Invitation => {
   const primaryDepartmentId = invitationPrimaryDepartmentOf(row.destination);
   return {
-    id: row.id, workspace: row.workspace_id, email: row.email, role: row.role as WorkspaceRole, invitedBy: row.invited_by,
-    createdAt: Number(row.created_at), expiresAt: Number(row.expires_at),
+    id: row.id,
+    workspace: row.workspace_id,
+    email: row.email,
+    role: row.role as WorkspaceRole,
+    invitedBy: row.invited_by,
+    createdAt: Number(row.created_at),
+    expiresAt: Number(row.expires_at),
     ...(primaryDepartmentId ? { primaryDepartmentId } : {}),
   };
 };
 
-export interface DomainRow { domain: string; workspace_id: string; verification: string; verified_at: number | null; added_at: number }
+export interface DomainRow {
+  domain: string;
+  workspace_id: string;
+  verification: string;
+  verified_at: number | null;
+  added_at: number;
+}
 export const domainRow = (row: DomainRow): OrganizationDomain => ({
-  domain: row.domain, workspace: row.workspace_id, verification: row.verification,
-  ...(row.verified_at === null ? {} : { verifiedAt: Number(row.verified_at) }), addedAt: Number(row.added_at),
+  domain: row.domain,
+  workspace: row.workspace_id,
+  verification: row.verification,
+  ...(row.verified_at === null ? {} : { verifiedAt: Number(row.verified_at) }),
+  addedAt: Number(row.added_at),
 });
 
-export interface TrustedDomainRow { workspace_id: string; domain: string; note: string | null; added_by: string; added_at: number }
+export interface TrustedDomainRow {
+  workspace_id: string;
+  domain: string;
+  note: string | null;
+  added_by: string;
+  added_at: number;
+}
 export const trustedDomainRow = (row: TrustedDomainRow): TrustedDomain => ({
-  domain: row.domain, ...(row.note ? { note: row.note } : {}), addedBy: row.added_by, addedAt: Number(row.added_at),
+  domain: row.domain,
+  ...(row.note ? { note: row.note } : {}),
+  addedBy: row.added_by,
+  addedAt: Number(row.added_at),
 });
 
 export interface AdminScopeRow {
-  id: string; workspace_id: string; principal_kind: string; principal_id: string; role: string;
-  scopes_json: string; privileges_json: string; created_at: number; created_by: string; updated_at: number; version: number;
-  principal_name?: string | null; principal_email?: string | null;
+  id: string;
+  workspace_id: string;
+  principal_kind: string;
+  principal_id: string;
+  role: string;
+  scopes_json: string;
+  privileges_json: string;
+  created_at: number;
+  created_by: string;
+  updated_at: number;
+  version: number;
+  principal_name?: string | null;
+  principal_email?: string | null;
 }
 export const adminScopeRow = (row: AdminScopeRow): AdminScope => ({
-  id: row.id, workspaceId: row.workspace_id,
+  id: row.id,
+  workspaceId: row.workspace_id,
   principalKind: row.principal_kind as "user" | "group",
   principalId: row.principal_id,
   ...(row.principal_name ? { principalName: row.principal_name } : {}),
@@ -723,20 +946,37 @@ export const adminScopeRow = (row: AdminScopeRow): AdminScope => ({
   role: row.role,
   scopes: JSON.parse(row.scopes_json) as AdminScopeTarget[],
   privileges: JSON.parse(row.privileges_json) as DelegatableAdminPrivilege[],
-  createdAt: Number(row.created_at), createdBy: row.created_by, updatedAt: Number(row.updated_at), version: Number(row.version),
+  createdAt: Number(row.created_at),
+  createdBy: row.created_by,
+  updatedAt: Number(row.updated_at),
+  version: Number(row.version),
 });
 
 export interface GroupRow {
   policy_only?: number;
-  id: string; workspace_id: string; name: string; email: string | null; description: string | null; created_at: number; member_count: number;
-  kind?: string | null; department_id?: string | null; include_descendants?: number | null;
-  rule_expression?: string | null; last_evaluated_at?: number | null;
+  id: string;
+  workspace_id: string;
+  name: string;
+  email: string | null;
+  description: string | null;
+  created_at: number;
+  member_count: number;
+  kind?: string | null;
+  department_id?: string | null;
+  include_descendants?: number | null;
+  rule_expression?: string | null;
+  last_evaluated_at?: number | null;
 }
 export const groupRow = (row: GroupRow): Group => {
   const kind: GroupKind = row.kind === "department" ? "department" : row.kind === "dynamic" ? "dynamic" : "standard";
   return {
-    id: row.id, workspace: row.workspace_id, name: row.name, ...(row.email ? { email: row.email } : {}),
-    ...(row.description ? { description: row.description } : {}), createdAt: Number(row.created_at), memberCount: Number(row.member_count),
+    id: row.id,
+    workspace: row.workspace_id,
+    name: row.name,
+    ...(row.email ? { email: row.email } : {}),
+    ...(row.description ? { description: row.description } : {}),
+    createdAt: Number(row.created_at),
+    memberCount: Number(row.member_count),
     ...(row.policy_only ? { policyOnly: true } : {}),
     ...(kind === "department"
       ? {
@@ -748,29 +988,44 @@ export const groupRow = (row: GroupRow): Group => {
         ? {
             kind,
             ...(row.rule_expression ? { ruleExpression: row.rule_expression } : {}),
-            ...(row.last_evaluated_at !== null && row.last_evaluated_at !== undefined ? { lastEvaluatedAt: Number(row.last_evaluated_at) } : {}),
+            ...(row.last_evaluated_at !== null && row.last_evaluated_at !== undefined
+              ? { lastEvaluatedAt: Number(row.last_evaluated_at) }
+              : {}),
           }
         : {}),
   };
 };
 
 export interface DynamicGroupRuleRow {
-  workspace_id: string; group_id: string; rule_json: string; expression: string;
-  last_evaluated_at: number | null; member_count: number; updated_at: number; updated_by: string;
+  workspace_id: string;
+  group_id: string;
+  rule_json: string;
+  expression: string;
+  last_evaluated_at: number | null;
+  member_count: number;
+  updated_at: number;
+  updated_by: string;
 }
 export const dynamicGroupRuleRow = (row: DynamicGroupRuleRow): DynamicGroupRuleRecord => ({
   workspaceId: row.workspace_id,
   groupId: row.group_id,
   rule: JSON.parse(row.rule_json) as DynamicGroupRule,
   expression: row.expression,
-  ...(row.last_evaluated_at !== null && row.last_evaluated_at !== undefined ? { lastEvaluatedAt: Number(row.last_evaluated_at) } : {}),
+  ...(row.last_evaluated_at !== null && row.last_evaluated_at !== undefined
+    ? { lastEvaluatedAt: Number(row.last_evaluated_at) }
+    : {}),
   memberCount: Number(row.member_count),
   updatedAt: Number(row.updated_at),
   updatedBy: row.updated_by,
 });
 
 export interface MemberCustomAttributeRow {
-  workspace_id: string; user_id: string; attr_key: string; value_json: string; updated_at: number; updated_by: string;
+  workspace_id: string;
+  user_id: string;
+  attr_key: string;
+  value_json: string;
+  updated_at: number;
+  updated_by: string;
 }
 export const memberCustomAttributeRow = (row: MemberCustomAttributeRow): MemberCustomAttribute => ({
   workspaceId: row.workspace_id,
@@ -782,46 +1037,97 @@ export const memberCustomAttributeRow = (row: MemberCustomAttributeRow): MemberC
 });
 
 export interface DepartmentRow {
-  id: string; workspace_id: string; parent_id: string | null; name: string; code: string | null;
-  sort_order: number; path: string; state: string; created_at: number; updated_at: number; version: number;
+  id: string;
+  workspace_id: string;
+  parent_id: string | null;
+  name: string;
+  code: string | null;
+  sort_order: number;
+  path: string;
+  state: string;
+  created_at: number;
+  updated_at: number;
+  version: number;
   direct_member_count?: number;
   chat_space_id?: string | null;
   chat_space_include_descendants?: number | null;
 }
 export const departmentRow = (row: DepartmentRow): Department => ({
-  id: row.id, workspaceId: row.workspace_id, parentId: row.parent_id, name: row.name,
-  ...(row.code ? { code: row.code } : {}), sortOrder: Number(row.sort_order), path: row.path,
-  state: row.state as DepartmentState, createdAt: Number(row.created_at), updatedAt: Number(row.updated_at), version: Number(row.version),
+  id: row.id,
+  workspaceId: row.workspace_id,
+  parentId: row.parent_id,
+  name: row.name,
+  ...(row.code ? { code: row.code } : {}),
+  sortOrder: Number(row.sort_order),
+  path: row.path,
+  state: row.state as DepartmentState,
+  createdAt: Number(row.created_at),
+  updatedAt: Number(row.updated_at),
+  version: Number(row.version),
   ...(row.direct_member_count === undefined ? {} : { directMemberCount: Number(row.direct_member_count) }),
   ...(row.chat_space_id !== undefined ? { chatSpaceId: row.chat_space_id } : {}),
   ...(row.chat_space_id ? { chatSpaceIncludeDescendants: Number(row.chat_space_include_descendants ?? 1) === 1 } : {}),
 });
 
 export interface DepartmentHeadRow {
-  department_id: string; member_id: string; sort_order: number; name: string; email: string | null; picture: string | null;
+  department_id: string;
+  member_id: string;
+  sort_order: number;
+  name: string;
+  email: string | null;
+  picture: string | null;
 }
 export const departmentHeadRow = (row: DepartmentHeadRow): DepartmentHead => ({
-  departmentId: row.department_id, memberId: row.member_id, sortOrder: Number(row.sort_order),
-  name: row.name, ...(row.email ? { email: row.email } : {}), ...(row.picture ? { picture: row.picture } : {}),
+  departmentId: row.department_id,
+  memberId: row.member_id,
+  sortOrder: Number(row.sort_order),
+  name: row.name,
+  ...(row.email ? { email: row.email } : {}),
+  ...(row.picture ? { picture: row.picture } : {}),
 });
 
 export interface DepartmentMemberRow {
-  department_id: string; department_name: string; department_path_len?: number; member_id: string; is_primary: number; added_at: number;
-  name: string; email: string | null; picture: string | null;
-  title: string | null; manager_id: string | null; employee_id: string | null; cost_center: string | null;
+  department_id: string;
+  department_name: string;
+  department_path_len?: number;
+  member_id: string;
+  is_primary: number;
+  added_at: number;
+  name: string;
+  email: string | null;
+  picture: string | null;
+  title: string | null;
+  manager_id: string | null;
+  employee_id: string | null;
+  cost_center: string | null;
 }
 export const departmentMemberRow = (row: DepartmentMemberRow): DepartmentMember => ({
-  departmentId: row.department_id, departmentName: row.department_name, memberId: row.member_id,
-  isPrimary: Number(row.is_primary) === 1, addedAt: Number(row.added_at), name: row.name,
-  ...(row.email ? { email: row.email } : {}), ...(row.picture ? { picture: row.picture } : {}),
-  ...(row.title ? { title: row.title } : {}), ...(row.manager_id ? { managerId: row.manager_id } : {}),
-  ...(row.employee_id ? { employeeId: row.employee_id } : {}), ...(row.cost_center ? { costCenter: row.cost_center } : {}),
+  departmentId: row.department_id,
+  departmentName: row.department_name,
+  memberId: row.member_id,
+  isPrimary: Number(row.is_primary) === 1,
+  addedAt: Number(row.added_at),
+  name: row.name,
+  ...(row.email ? { email: row.email } : {}),
+  ...(row.picture ? { picture: row.picture } : {}),
+  ...(row.title ? { title: row.title } : {}),
+  ...(row.manager_id ? { managerId: row.manager_id } : {}),
+  ...(row.employee_id ? { employeeId: row.employee_id } : {}),
+  ...(row.cost_center ? { costCenter: row.cost_center } : {}),
 });
 
 export interface GroupSettingsRow {
-  workspace_id: string; group_id: string; join_policy: string; post_policy: string; archive_visibility: string;
-  discoverable: number; collaborative_inbox: number; moderation_policy: string; distribution_enabled: number;
-  updated_at: number; updated_by: string | null;
+  workspace_id: string;
+  group_id: string;
+  join_policy: string;
+  post_policy: string;
+  archive_visibility: string;
+  discoverable: number;
+  collaborative_inbox: number;
+  moderation_policy: string;
+  distribution_enabled: number;
+  updated_at: number;
+  updated_by: string | null;
 }
 export const groupSettingsRow = (row: GroupSettingsRow): GroupSettings => ({
   workspace: row.workspace_id,
@@ -838,15 +1144,34 @@ export const groupSettingsRow = (row: GroupSettingsRow): GroupSettings => ({
 });
 
 export interface GroupTopicRow {
-  id: string; workspace_id: string; group_id: string; subject: string; author_id: string;
-  author_name: string | null; author_email: string | null;
-  moderation_state: string; moderated_by: string | null; moderated_at: number | null; rejection_reason: string | null;
-  status: string; assignee_id: string | null; assignee_name: string | null; resolution_note: string | null;
-  post_count: number; created_at: number; updated_at: number; last_post_at: number;
+  id: string;
+  workspace_id: string;
+  group_id: string;
+  subject: string;
+  author_id: string;
+  author_name: string | null;
+  author_email: string | null;
+  moderation_state: string;
+  moderated_by: string | null;
+  moderated_at: number | null;
+  rejection_reason: string | null;
+  status: string;
+  assignee_id: string | null;
+  assignee_name: string | null;
+  resolution_note: string | null;
+  post_count: number;
+  created_at: number;
+  updated_at: number;
+  last_post_at: number;
 }
 export const groupTopicRow = (row: GroupTopicRow): GroupTopic => ({
-  id: row.id, workspace: row.workspace_id, groupId: row.group_id, subject: row.subject,
-  authorId: row.author_id, authorName: row.author_name ?? row.author_id, ...(row.author_email ? { authorEmail: row.author_email } : {}),
+  id: row.id,
+  workspace: row.workspace_id,
+  groupId: row.group_id,
+  subject: row.subject,
+  authorId: row.author_id,
+  authorName: row.author_name ?? row.author_id,
+  ...(row.author_email ? { authorEmail: row.author_email } : {}),
   moderationState: row.moderation_state as GroupModerationState,
   ...(row.moderated_by ? { moderatedBy: row.moderated_by } : {}),
   ...(row.moderated_at === null ? {} : { moderatedAt: Number(row.moderated_at) }),
@@ -856,21 +1181,39 @@ export const groupTopicRow = (row: GroupTopicRow): GroupTopic => ({
   ...(row.assignee_name ? { assigneeName: row.assignee_name } : {}),
   ...(row.resolution_note ? { resolutionNote: row.resolution_note } : {}),
   postCount: Number(row.post_count),
-  createdAt: Number(row.created_at), updatedAt: Number(row.updated_at), lastPostAt: Number(row.last_post_at),
+  createdAt: Number(row.created_at),
+  updatedAt: Number(row.updated_at),
+  lastPostAt: Number(row.last_post_at),
 });
 
 export interface GroupPostRow {
   distribute: number;
-  id: string; workspace_id: string; group_id: string; topic_id: string; author_id: string;
-  author_name: string | null; author_email: string | null;
-  body: string; source: string; moderation_state: string;
-  moderated_by: string | null; moderated_at: number | null; rejection_reason: string | null; created_at: number;
+  id: string;
+  workspace_id: string;
+  group_id: string;
+  topic_id: string;
+  author_id: string;
+  author_name: string | null;
+  author_email: string | null;
+  body: string;
+  source: string;
+  moderation_state: string;
+  moderated_by: string | null;
+  moderated_at: number | null;
+  rejection_reason: string | null;
+  created_at: number;
 }
 export const groupPostRow = (row: GroupPostRow): GroupPost => ({
   distribute: Boolean(row.distribute),
-  id: row.id, workspace: row.workspace_id, groupId: row.group_id, topicId: row.topic_id,
-  authorId: row.author_id, authorName: row.author_name ?? row.author_id, ...(row.author_email ? { authorEmail: row.author_email } : {}),
-  body: row.body, source: row.source === "email" ? "email" : "web",
+  id: row.id,
+  workspace: row.workspace_id,
+  groupId: row.group_id,
+  topicId: row.topic_id,
+  authorId: row.author_id,
+  authorName: row.author_name ?? row.author_id,
+  ...(row.author_email ? { authorEmail: row.author_email } : {}),
+  body: row.body,
+  source: row.source === "email" ? "email" : "web",
   moderationState: row.moderation_state as GroupModerationState,
   ...(row.moderated_by ? { moderatedBy: row.moderated_by } : {}),
   ...(row.moderated_at === null ? {} : { moderatedAt: Number(row.moderated_at) }),
@@ -879,13 +1222,25 @@ export const groupPostRow = (row: GroupPostRow): GroupPost => ({
 });
 
 export interface GroupJoinRequestRow {
-  id: string; workspace_id: string; group_id: string; user_id: string;
-  user_name: string | null; user_email: string | null;
-  message: string | null; state: string; reviewed_by: string | null; reviewed_at: number | null; created_at: number;
+  id: string;
+  workspace_id: string;
+  group_id: string;
+  user_id: string;
+  user_name: string | null;
+  user_email: string | null;
+  message: string | null;
+  state: string;
+  reviewed_by: string | null;
+  reviewed_at: number | null;
+  created_at: number;
 }
 export const groupJoinRequestRow = (row: GroupJoinRequestRow): GroupJoinRequest => ({
-  id: row.id, workspace: row.workspace_id, groupId: row.group_id, userId: row.user_id,
-  userName: row.user_name ?? row.user_id, ...(row.user_email ? { userEmail: row.user_email } : {}),
+  id: row.id,
+  workspace: row.workspace_id,
+  groupId: row.group_id,
+  userId: row.user_id,
+  userName: row.user_name ?? row.user_id,
+  ...(row.user_email ? { userEmail: row.user_email } : {}),
   ...(row.message ? { message: row.message } : {}),
   state: row.state as GroupJoinRequestState,
   ...(row.reviewed_by ? { reviewedBy: row.reviewed_by } : {}),
@@ -894,22 +1249,35 @@ export const groupJoinRequestRow = (row: GroupJoinRequestRow): GroupJoinRequest 
 });
 
 export interface TargetAudienceRow {
-  id: string; workspace_id: string; name: string; description: string | null;
-  group_ids_json: string; department_targets_json: string;
-  entire_organization: number; is_default: number;
-  created_by: string; created_at: number; updated_at: number;
+  id: string;
+  workspace_id: string;
+  name: string;
+  description: string | null;
+  group_ids_json: string;
+  department_targets_json: string;
+  entire_organization: number;
+  is_default: number;
+  created_by: string;
+  created_at: number;
+  updated_at: number;
 }
 export const targetAudienceRow = (row: TargetAudienceRow): TargetAudience => ({
-  id: row.id, workspace: row.workspace_id, name: row.name,
+  id: row.id,
+  workspace: row.workspace_id,
+  name: row.name,
   ...(row.description ? { description: row.description } : {}),
   groupIds: JSON.parse(row.group_ids_json) as string[],
   departmentTargets: JSON.parse(row.department_targets_json) as TargetAudienceDepartmentTarget[],
   entireOrganization: Number(row.entire_organization) === 1,
   isDefault: Number(row.is_default) === 1,
-  createdBy: row.created_by, createdAt: Number(row.created_at), updatedAt: Number(row.updated_at),
+  createdBy: row.created_by,
+  createdAt: Number(row.created_at),
+  updatedAt: Number(row.updated_at),
 });
 
-export type GroupResponsibilityRow = Omit<MemberResponsibilities["groups"][number], "lastOwner"> & { lastOwner: boolean | number };
+export type GroupResponsibilityRow = Omit<MemberResponsibilities["groups"][number], "lastOwner"> & {
+  lastOwner: boolean | number;
+};
 
 /** A handover preview and its checks must see the same active co-owners. */
 export const groupResponsibilitiesSql = (engine: "sqlite" | "postgres") => `
@@ -930,8 +1298,15 @@ export const groupMemberRoleOf = (role: string | null | undefined): GroupRole | 
   role === "owner" || role === "manager" ? role : undefined;
 
 export interface AdminRoleRow {
-  id: string; workspace_id: string; name: string; description: string; privileges_json: string;
-  created_at: number; created_by: string; updated_at: number; version: number;
+  id: string;
+  workspace_id: string;
+  name: string;
+  description: string;
+  privileges_json: string;
+  created_at: number;
+  created_by: string;
+  updated_at: number;
+  version: number;
 }
 export const adminRoleRow = (row: AdminRoleRow): AdminRole => ({
   id: row.id,
@@ -948,10 +1323,20 @@ export const adminRoleRow = (row: AdminRoleRow): AdminRole => ({
 });
 
 export interface AdminRoleAssignmentRow {
-  id: string; workspace_id: string; role_id: string; principal_kind: string; principal_id: string;
-  scope_kind: string; scopes_json: string; privileges_override_json: string | null;
-  created_at: number; created_by: string; updated_at: number; version: number;
-  principal_name?: string | null; principal_email?: string | null;
+  id: string;
+  workspace_id: string;
+  role_id: string;
+  principal_kind: string;
+  principal_id: string;
+  scope_kind: string;
+  scopes_json: string;
+  privileges_override_json: string | null;
+  created_at: number;
+  created_by: string;
+  updated_at: number;
+  version: number;
+  principal_name?: string | null;
+  principal_email?: string | null;
 }
 export const adminRoleAssignmentRow = (row: AdminRoleAssignmentRow): AdminRoleAssignment => ({
   id: row.id,
@@ -971,16 +1356,25 @@ export const adminRoleAssignmentRow = (row: AdminRoleAssignmentRow): AdminRoleAs
 });
 
 export interface OrgRoleRow {
-  id: string; workspace_id: string; name: string; description: string;
-  approval_limit_amount: number | null; approval_limit_currency: string | null;
-  attributes_json: string; created_at: number; created_by: string; updated_at: number; version: number;
+  id: string;
+  workspace_id: string;
+  name: string;
+  description: string;
+  approval_limit_amount: number | null;
+  approval_limit_currency: string | null;
+  attributes_json: string;
+  created_at: number;
+  created_by: string;
+  updated_at: number;
+  version: number;
   holder_count?: number;
 }
 export const orgRoleRow = (row: OrgRoleRow): OrganizationRole => {
-  const attrs = row.attributes_json ? JSON.parse(row.attributes_json) as OrganizationRoleAttributes : {};
-  const approvalLimit = row.approval_limit_amount !== null && row.approval_limit_currency
-    ? { amount: Number(row.approval_limit_amount), currency: row.approval_limit_currency }
-    : undefined;
+  const attrs = row.attributes_json ? (JSON.parse(row.attributes_json) as OrganizationRoleAttributes) : {};
+  const approvalLimit =
+    row.approval_limit_amount !== null && row.approval_limit_currency
+      ? { amount: Number(row.approval_limit_amount), currency: row.approval_limit_currency }
+      : undefined;
   return {
     id: row.id,
     workspaceId: row.workspace_id,
@@ -997,9 +1391,19 @@ export const orgRoleRow = (row: OrgRoleRow): OrganizationRole => {
 };
 
 export interface OrgRoleHolderRow {
-  id: string; workspace_id: string; role_id: string; department_id: string | null; user_id: string;
-  scope: string; created_at: number; created_by: string; updated_at: number;
-  role_name?: string | null; department_name?: string | null; user_name?: string | null; user_email?: string | null;
+  id: string;
+  workspace_id: string;
+  role_id: string;
+  department_id: string | null;
+  user_id: string;
+  scope: string;
+  created_at: number;
+  created_by: string;
+  updated_at: number;
+  role_name?: string | null;
+  department_name?: string | null;
+  user_name?: string | null;
+  user_email?: string | null;
 }
 export const orgRoleHolderRow = (row: OrgRoleHolderRow): OrganizationRoleHolder => ({
   id: row.id,
@@ -1018,8 +1422,15 @@ export const orgRoleHolderRow = (row: OrgRoleHolderRow): OrganizationRoleHolder 
 });
 
 export interface OrgRoleConflictRow {
-  id: string; workspace_id: string; role_a_id: string; role_b_id: string; reason: string;
-  created_at: number; created_by: string; role_a_name?: string | null; role_b_name?: string | null;
+  id: string;
+  workspace_id: string;
+  role_a_id: string;
+  role_b_id: string;
+  reason: string;
+  created_at: number;
+  created_by: string;
+  role_a_name?: string | null;
+  role_b_name?: string | null;
 }
 export const orgRoleConflictRow = (row: OrgRoleConflictRow): OrganizationRoleConflict => ({
   id: row.id,
@@ -1042,20 +1453,25 @@ export const directoryColumns = `memberships.user_id, users.name, users.email, u
  * Joined readings and initials may not contain the whole word, but must contain its first letter. */
 export function directoryCandidateSql(engine: "sqlite" | "postgres", byEmail: boolean) {
   const sqlite = engine === "sqlite";
-  const lower = (field: string) => sqlite ? `lower(${field})` : `lower(${field} COLLATE "C")`;
-  const complex = (field: string) => sqlite
-    ? `${field} GLOB '*[^ -~\u4e00-\u9fff]*'`
-    : `${field} COLLATE "C" ~ '[^ -~\u4e00-\u9fff]'`;
+  const lower = (field: string) => (sqlite ? `lower(${field})` : `lower(${field} COLLATE "C")`);
+  const complex = (field: string) =>
+    sqlite ? `${field} GLOB '*[^ -~\u4e00-\u9fff]*'` : `${field} COLLATE "C" ~ '[^ -~\u4e00-\u9fff]'`;
   if (byEmail) {
     const emails = sqlite ? "IN (SELECT value FROM json_each(?))" : "= ANY($2::text[])";
     return `(${lower("trim(users.email)")} ${emails} OR ${complex("users.email")})`;
   }
-  return "(" + ["users.name", "users.email", "memberships.title", "memberships.reading"].map(field => {
-    const value = sqlite ? "?" : "$2";
-    const needle = field === "memberships.reading" ? `substr(${value}, 1, 1)` : value;
-    const includes = sqlite ? "instr" : "strpos";
-    return `${includes}(${lower(field)}, ${needle}) > 0 OR ${complex(field)}`;
-  }).join(" OR ") + ")";
+  return (
+    "(" +
+    ["users.name", "users.email", "memberships.title", "memberships.reading"]
+      .map((field) => {
+        const value = sqlite ? "?" : "$2";
+        const needle = field === "memberships.reading" ? `substr(${value}, 1, 1)` : value;
+        const includes = sqlite ? "instr" : "strpos";
+        return `${includes}(${lower(field)}, ${needle}) > 0 OR ${complex(field)}`;
+      })
+      .join(" OR ") +
+    ")"
+  );
 }
 
 /** UNION visits each member once, even with cycles from an imported directory.

@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { gunzipSync } from "node:zlib";
 import swagger from "@fastify/swagger";
-import { Ajv } from "ajv";
-import Fastify from "fastify";
 import { routes } from "@open-workspace/core/api";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -13,6 +11,8 @@ import { subscriptionCapabilities } from "@open-workspace/core/subscription";
 import { createRegistry, Picture, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import { memoryIdempotency } from "@open-workspace/server-core/idempotency";
 import { localIdentity } from "@open-workspace/server-core/identity";
+import { Ajv } from "ajv";
+import Fastify from "fastify";
 import { serveCapabilities } from "./http.ts";
 
 interface Media {
@@ -36,16 +36,43 @@ interface Document {
 const json = "application/json";
 const specUrl = "/workspace-api/openapi.json";
 const base = {
-  version: 1, channels: ["http", "mcp", "cli", "automation"], execution: "inline", openWorld: false,
-  kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+  version: 1,
+  channels: ["http", "mcp", "cli", "automation"],
+  execution: "inline",
+  openWorld: false,
+  kind: "query",
+  effect: "none",
+  idempotent: true,
+  requires: { scopes: ["read"] },
 } as const;
 const folder: CapabilityDefinition = {
-  ...base, acts: [{ act: "create", resource: "drive.folder" }], id: "drive.folder.create", module: "drive", kind: "command", effect: "write", idempotent: false,
-  requires: { scopes: ["write"] }, description: "Makes a folder.",
-  input: { type: "object", properties: { name: { type: "string" } }, required: ["name"], examples: [{ name: "Plans" }] },
+  ...base,
+  acts: [{ act: "create", resource: "drive.folder" }],
+  id: "drive.folder.create",
+  module: "drive",
+  kind: "command",
+  effect: "write",
+  idempotent: false,
+  requires: { scopes: ["write"] },
+  description: "Makes a folder.",
+  input: {
+    type: "object",
+    properties: { name: { type: "string" } },
+    required: ["name"],
+    examples: [{ name: "Plans" }],
+  },
   output: {
     ...fileEntrySchema,
-    examples: [{ id: "folder-1", name: "Plans", kind: "folder", parentId: null, createdAt: 1767225600000, modifiedAt: 1767225600000 }],
+    examples: [
+      {
+        id: "folder-1",
+        name: "Plans",
+        kind: "folder",
+        parentId: null,
+        createdAt: 1767225600000,
+        modifiedAt: 1767225600000,
+      },
+    ],
   },
 };
 const ajv = new Ajv({ strict: false });
@@ -60,10 +87,13 @@ async function fixtures(t: TestContext, registry: CapabilityRegistry) {
   t.after(() => app.close());
   await app.register(swagger, { openapi: { info: { title: "Test workspace", version: "0.1.0" } } });
   const { identify } = localIdentity(async () => ({ id: "workspace-1", name: "Test workspace", role: "owner" }));
-  serveCapabilities({
-    app,
-    identify: async (request) => request?.headers.authorization === "Bearer test" ? identify() : undefined,
-  }, registry);
+  serveCapabilities(
+    {
+      app,
+      identify: async (request) => (request?.headers.authorization === "Bearer test" ? identify() : undefined),
+    },
+    registry,
+  );
   app.get(specUrl, { schema: { hide: true } }, () => app.swagger());
   return {
     app,
@@ -73,7 +103,12 @@ async function fixtures(t: TestContext, registry: CapabilityRegistry) {
       return answer.json<Document>();
     },
     invoke(id: string, payload: object, headers?: Record<string, string>) {
-      return app.inject({ method: "POST", url: routes.capability(id), payload, headers: { authorization: "Bearer test", ...headers } });
+      return app.inject({
+        method: "POST",
+        url: routes.capability(id),
+        payload,
+        headers: { authorization: "Bearer test", ...headers },
+      });
     },
   };
 }
@@ -81,11 +116,20 @@ async function fixtures(t: TestContext, registry: CapabilityRegistry) {
 test("OpenAPI describes command input, saved results and HTTP refusals", async (t) => {
   const registry = createRegistry({ checkOutputs: true, idempotency: memoryIdempotency() });
   let created = 0;
-  registry.register([{
-    definition: folder, run: ({ name }) => ({
-      id: `folder-${++created}`, name, kind: "folder", parentId: null, createdAt: 1767225600000, modifiedAt: 1767225600000, extra: "preserved",
-    }),
-  }]);
+  registry.register([
+    {
+      definition: folder,
+      run: ({ name }) => ({
+        id: `folder-${++created}`,
+        name,
+        kind: "folder",
+        parentId: null,
+        createdAt: 1767225600000,
+        modifiedAt: 1767225600000,
+        extra: "preserved",
+      }),
+    },
+  ]);
   const server = await fixtures(t, registry);
   const spec = await server.openapi();
   assert.equal(spec.openapi, "3.0.3");
@@ -126,16 +170,31 @@ test("OpenAPI describes command input, saved results and HTTP refusals", async (
   const noSession = await server.app.inject({ method: "POST", url, payload: { name: "Plans" } });
   assert.equal(noSession.statusCode, 401);
   matches(command.responses[401].content[json].schema, noSession.json());
-  const catalog = await server.app.inject({ method: "GET", url: routes.capabilities, headers: { authorization: "Bearer test" } });
+  const catalog = await server.app.inject({
+    method: "GET",
+    url: routes.capabilities,
+    headers: { authorization: "Bearer test" },
+  });
   matches(spec.paths[routes.capabilities].get!.responses[200].content[json].schema, catalog.json());
 });
 
-test("CAP-06: scoped availability skips unrelated checks and full catalogs negotiate gzip", async t => {
+test("CAP-06: scoped availability skips unrelated checks and full catalogs negotiate gzip", async (t) => {
   const registry = createRegistry();
   let checks = 0;
   registry.register([
-    { definition: folder, run: () => ({}), availability: () => { checks++; return { state: "ready" }; } },
-    { definition: subscriptionCapabilities.events, run: () => ({}), availability: () => ({ state: "not_configured", reason: "No provider" }) },
+    {
+      definition: folder,
+      run: () => ({}),
+      availability: () => {
+        checks++;
+        return { state: "ready" };
+      },
+    },
+    {
+      definition: subscriptionCapabilities.events,
+      run: () => ({}),
+      availability: () => ({ state: "not_configured", reason: "No provider" }),
+    },
   ]);
   const { app, openapi } = await fixtures(t, registry);
   const id = subscriptionCapabilities.events.id;
@@ -151,14 +210,18 @@ test("CAP-06: scoped availability skips unrelated checks and full catalogs negot
   assert.equal(compact.headers["cache-control"], "no-store");
   for (const query of ["ids=" + id, "prefix=" + id.split(".").slice(0, 2).join(".")]) {
     const selected = await app.inject({ method: "GET", url: routes.capabilities + "?" + query, headers });
-    assert.deepEqual(selected.json().map((entry: CapabilityDefinition) => entry.id), [id]);
+    assert.deepEqual(
+      selected.json().map((entry: CapabilityDefinition) => entry.id),
+      [id],
+    );
     assert.deepEqual(selected.json()[0].input, subscriptionCapabilities.events.input);
   }
   assert.equal(checks, 0);
   const operation = (await openapi()).paths[routes.capabilities].get!;
-  assert.ok(operation.parameters?.some(p => p.in === "query" && p.name === "availability"));
+  assert.ok(operation.parameters?.some((p) => p.in === "query" && p.name === "availability"));
   matches(operation.responses[200].content[json].schema, compact.json());
-  const full = (encoding: string) => app.inject({ method: "GET", url: routes.capabilities, headers: { ...headers, "accept-encoding": encoding } });
+  const full = (encoding: string) =>
+    app.inject({ method: "GET", url: routes.capabilities, headers: { ...headers, "accept-encoding": encoding } });
   const plain = await full("br, gzip;q=0");
   assert.equal(plain.headers["content-encoding"], undefined);
   const compressed = await full("gzip, deflate, br");
@@ -171,14 +234,16 @@ test("CAP-06: scoped availability skips unrelated checks and full catalogs negot
 test("OpenAPI demonstrates following an event cursor even after an empty page", async (t) => {
   const registry = createRegistry({ checkOutputs: true });
   const definition = subscriptionCapabilities.events;
-  registry.register([{
-    definition,
-    run({ after }) {
-      if (!after) return { events: [], cursor: "event-1", more: true };
-      if (after === "event-1") return { events: [], cursor: "event-2", more: false };
-      throw new WorkspaceError("precondition_failed", "The cursor has expired.");
+  registry.register([
+    {
+      definition,
+      run({ after }) {
+        if (!after) return { events: [], cursor: "event-1", more: true };
+        if (after === "event-1") return { events: [], cursor: "event-2", more: false };
+        throw new WorkspaceError("precondition_failed", "The cursor has expired.");
+      },
     },
-  }]);
+  ]);
   const server = await fixtures(t, registry);
   const spec = await server.openapi();
   const operation = spec.paths[routes.capability(definition.id)].post!;
@@ -206,19 +271,42 @@ test("OpenAPI demonstrates following an event cursor even after an empty page", 
 test("OpenAPI distinguishes PNG bytes and a queued task from JSON capability results", async (t) => {
   const task = subscriptionCapabilities.test;
   const queued = {
-    id: "task-1", kind: "workspace.capability.run", queue: "capabilities", state: "queued", priority: "interactive",
-    workspace: "workspace-1", attempts: 0, maxAttempts: 3, createdAt: 1767225600000, actor: { id: "user-1", name: "Sam", kind: "person" },
+    id: "task-1",
+    kind: "workspace.capability.run",
+    queue: "capabilities",
+    state: "queued",
+    priority: "interactive",
+    workspace: "workspace-1",
+    attempts: 0,
+    maxAttempts: 3,
+    createdAt: 1767225600000,
+    actor: { id: "user-1", name: "Sam", kind: "person" },
     callback: { subscription: "subscription-1" },
   };
-  const registry = createRegistry({ checkOutputs: true, async defer() { return queued; } });
+  const registry = createRegistry({
+    checkOutputs: true,
+    async defer() {
+      return queued;
+    },
+  });
   const png = "office.page.render";
   const bytes = Uint8Array.of(137, 80, 78, 71);
   registry.register([
-    { definition: task, run() { assert.fail("The HTTP request should enqueue the task."); } },
+    {
+      definition: task,
+      run() {
+        assert.fail("The HTTP request should enqueue the task.");
+      },
+    },
     {
       definition: {
-        ...base, acts: [{ act: "preview", resource: "office.input" }], id: png, module: "office", description: "Draws the preview as a PNG.",
-        input: { type: "object" }, output: { type: "string", description: "A PNG picture." },
+        ...base,
+        acts: [{ act: "preview", resource: "office.input" }],
+        id: png,
+        module: "office",
+        description: "Draws the preview as a PNG.",
+        input: { type: "object" },
+        output: { type: "string", description: "A PNG picture." },
       },
       run: () => new Picture(bytes, "image/png"),
     },
@@ -246,7 +334,14 @@ test("OpenAPI distinguishes PNG bytes and a queued task from JSON capability res
 test("OpenAPI labels generated JSON shapes and uses examples from owning schemas", async (t) => {
   const registry = createRegistry();
   const definition = localizationPreferencesCapabilities.update;
-  registry.register([{ definition, run() { assert.fail("This test only describes the capability."); } }]);
+  registry.register([
+    {
+      definition,
+      run() {
+        assert.fail("This test only describes the capability.");
+      },
+    },
+  ]);
   const server = await fixtures(t, registry);
   const spec = await server.openapi();
   const update = spec.paths[routes.capability(definition.id)].post!;

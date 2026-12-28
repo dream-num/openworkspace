@@ -1,7 +1,7 @@
-import { portableSnapshot } from "@open-workspace/core/files";
 import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { download } from "@open-workspace/client-core/shell";
 import { readContent } from "@open-workspace/client-core/storage";
+import { portableSnapshot } from "@open-workspace/core/files";
 import { reviewContent } from "./review-content";
 
 /** Keep downloads from Drive and approval attachments in the same portable format. */
@@ -20,11 +20,12 @@ export async function downloadArchive(files: WorkspaceFile[], versions?: Record<
   const { zipSync } = await import("fflate");
   const entries: Record<string, Uint8Array> = Object.create(null);
   for (const [index, file] of files.entries()) {
-    const entry = !file.protected && !file.trashedAt && !file.source && await downloadEntry(file, versions?.[file.id]);
+    const entry =
+      !file.protected && !file.trashedAt && !file.source && (await downloadEntry(file, versions?.[file.id]));
     if (!entry) throw new Error("Attachment unavailable");
     // Flat, unique paths even if several attachments share a name or contain separators.
     const name = entry.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_");
-    entries[(index + 1) + " - " + name] = new Uint8Array(await entry.blob.arrayBuffer());
+    entries[index + 1 + " - " + name] = new Uint8Array(await entry.blob.arrayBuffer());
   }
   const bytes = zipSync(entries, { level: 0 });
   download(new Blob([bytes], { type: "application/zip" }), "attachments.zip");

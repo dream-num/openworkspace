@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { FileText, Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { policiesApi, type PolicyAnswerResult, type PolicyView } from "./policy-api";
 
 /*
@@ -39,24 +39,27 @@ export function MyPoliciesView({ locale, initialPolicyId }: MyPoliciesViewProps)
   const [answering, setAnswering] = useState(false);
   const [answerResult, setAnswerResult] = useState<PolicyAnswerResult | null>(null);
 
-  const loadPolicies = useCallback(async (dateFilter?: string) => {
-    setLoading(true);
-    setError("");
-    try {
-      const effectiveDate = dateFilter !== undefined ? dateFilter : asOfDate;
-      const res = await policiesApi.mine(effectiveDate ? { asOf: effectiveDate } : {});
-      setPolicies(res.policies);
-      setSelectedId((prev) => {
-        if (initialPolicyId && res.policies.some((p) => p.id === initialPolicyId)) return initialPolicyId;
-        if (prev && res.policies.some((p) => p.id === prev)) return prev;
-        return res.policies[0]?.id ?? null;
-      });
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [asOfDate]);
+  const loadPolicies = useCallback(
+    async (dateFilter?: string) => {
+      setLoading(true);
+      setError("");
+      try {
+        const effectiveDate = dateFilter !== undefined ? dateFilter : asOfDate;
+        const res = await policiesApi.mine(effectiveDate ? { asOf: effectiveDate } : {});
+        setPolicies(res.policies);
+        setSelectedId((prev) => {
+          if (initialPolicyId && res.policies.some((p) => p.id === initialPolicyId)) return initialPolicyId;
+          if (prev && res.policies.some((p) => p.id === prev)) return prev;
+          return res.policies[0]?.id ?? null;
+        });
+      } catch (err) {
+        setError(errorText(err));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [asOfDate],
+  );
 
   useEffect(() => {
     void loadPolicies();
@@ -153,7 +156,11 @@ export function MyPoliciesView({ locale, initialPolicyId }: MyPoliciesViewProps)
         </div>
       </form>
 
-      {error && <p className="dc-error" role="alert">{error}</p>}
+      {error && (
+        <p className="dc-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {answerResult && (
         <div className="dc-policy-answer-card" role="status" data-testid="policy-date-answer">
@@ -175,9 +182,11 @@ export function MyPoliciesView({ locale, initialPolicyId }: MyPoliciesViewProps)
       )}
 
       {loading ? (
-        <LoadingBar label={t("projects.policies.loading")}/>
+        <LoadingBar label={t("projects.policies.loading")} />
       ) : policies.length === 0 ? (
-        <p className="dc-empty" data-testid="policies-empty-state">{t("projects.policies.empty")}</p>
+        <p className="dc-empty" data-testid="policies-empty-state">
+          {t("projects.policies.empty")}
+        </p>
       ) : (
         <div className="dc-policy-grid">
           <div className="dc-policy-list" role="list" data-testid="my-policies-list">
@@ -240,14 +249,15 @@ export function MyPoliciesView({ locale, initialPolicyId }: MyPoliciesViewProps)
                     href={`#/drive/file/${encodeURIComponent(selected.driveFileId)}`}
                     data-testid="policy-drive-file-link"
                   >
-                    <FileText size={14} aria-hidden />{" "}
-                    {t("projects.policies.openLockedFile")}
+                    <FileText size={14} aria-hidden /> {t("projects.policies.openLockedFile")}
                     {selected.pinnedFileVersion ? ` (v${selected.pinnedFileVersion})` : ""}
                   </a>
                 )}
               </header>
 
-              <p className="dc-policy-detail-rules" data-testid="policy-detail-rules">{selected.rulesText}</p>
+              <p className="dc-policy-detail-rules" data-testid="policy-detail-rules">
+                {selected.rulesText}
+              </p>
 
               {Object.keys(selected.policyLimits).length > 0 && (
                 <div className="dc-policy-limits" data-testid="policy-detail-limits">

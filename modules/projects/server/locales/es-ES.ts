@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (aprobación OA · {state})",
   "projects.report.intro": "El proyecto «{title}» está en estado «{state}» y su responsable es {owner}.",
-  "projects.report.archiveIntro": "El proyecto «{title}» está en estado «{state}» (archivado el {date}) y su responsable es {owner}.",
+  "projects.report.archiveIntro":
+    "El proyecto «{title}» está en estado «{state}» (archivado el {date}) y su responsable es {owner}.",
   "projects.report.evidence": "Recursos vinculados: {resources}. Evidencias verificadas: {items}{refs}.",
   "projects.report.state.active": "En curso",
   "projects.report.state.archived": "Archivado",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "Abrir el panel del objetivo",
   "projects.report.advisor": "Asesor del proyecto y recordatorios",
   "projects.report.steps": "Próximos pasos",
-  "projects.report.access": "Las citas se abren con los permisos actuales del visitante en el espacio de trabajo. Las capturas históricas fijadas se abren en modo de solo lectura.",
+  "projects.report.access":
+    "Las citas se abren con los permisos actuales del visitante en el espacio de trabajo. Las capturas históricas fijadas se abren en modo de solo lectura.",
   "projects.report.tailored": "Adaptado para: {audience}.",
   "projects.report.trigger": "[ALERTA DE SEGUIMIENTO] {summary}",
   "projects.report.clear": "No hay observaciones del asesor pendientes ni recordatorios activados.",
-  "projects.report.monitor": "Vigila los recordatorios activos ({count, number}) para detectar desviaciones o la necesidad de otra revisión.",
-  "projects.report.review": "Revisa los enlaces a evidencias verificadas en las fuentes adjuntas del proyecto y compártelos con los interesados según los permisos actuales.",
+  "projects.report.monitor":
+    "Vigila los recordatorios activos ({count, number}) para detectar desviaciones o la necesidad de otra revisión.",
+  "projects.report.review":
+    "Revisa los enlaces a evidencias verificadas en las fuentes adjuntas del proyecto y compártelos con los interesados según los permisos actuales.",
   "projects.report.meta": "Objetivo: {goal} · Estado: {state} · Responsable: {owner} · Generado el {date}",
   "projects.report.audience": "Destinatarios: {audience}",
   "projects.report.snapshot": "Captura archivada: {date}",
-  "projects.report.sourceInfo": "Cada elemento enlaza con su fuente oficial del espacio de trabajo o una captura histórica. Al abrirlo se aplican los permisos actuales del visitante.",
+  "projects.report.sourceInfo":
+    "Cada elemento enlaza con su fuente oficial del espacio de trabajo o una captura histórica. Al abrirlo se aplican los permisos actuales del visitante.",
   "projects.report.noBound": "Al generar el informe no se adjuntaron recursos vinculados ni evidencias.",
   "projects.report.slideTitle": "Proyecto: {goal} ({state})",
   "projects.report.owner": "Responsable: {owner} · Fecha: {date}",
@@ -70,19 +75,22 @@ export default {
   "projects.report.stepTitle": "Observaciones del asesor, seguimiento y próximos pasos",
   "projects.report.counts": "Observaciones del asesor: {findings} · Recordatorios: {watches}.",
   "projects.report.empty": "Aún no se han adjuntado evidencias.",
-  "projects.report.drawer": "Para ver los enlaces directos, abre el panel de fuentes del informe en la barra superior del editor:",
+  "projects.report.drawer":
+    "Para ver los enlaces directos, abre el panel de fuentes del informe en la barra superior del editor:",
   "projects.report.link": "Material relacionado ({format}) — {title}: {href}",
   "projects.report.sources": "Fuentes del proyecto",
   "projects.watch.due": "Seguimiento del proyecto pendiente",
   "projects.watch.summary": "Consulta los recordatorios del proyecto para ver los detalles.",
   "projects.checks.pin": "El archivo principal no tiene una versión fijada",
-  "projects.checks.pinHint": "Fija la versión del archivo para que los revisores puedan abrir el mismo material más adelante.",
+  "projects.checks.pinHint":
+    "Fija la versión del archivo para que los revisores puedan abrir el mismo material más adelante.",
   "projects.checks.discount": "Un descuento supera el límite de la política",
   "projects.checks.discountHint": "Comprueba la política de descuentos y registra cualquier excepción antes de enviar.",
   "projects.checks.amount": "Un importe supera el umbral de la política",
   "projects.checks.amountHint": "Comprueba quién puede aprobar este importe o registra una excepción.",
   "projects.checks.terms": "Las condiciones debatidas difieren de la opción o el presupuesto actual",
-  "projects.checks.termsHint": "Antes de enviar, coteja las condiciones de pago, los importes y los descuentos con la fuente.",
+  "projects.checks.termsHint":
+    "Antes de enviar, coteja las condiciones de pago, los importes y los descuentos con la fuente.",
   "projects.progress.cover": "Informe de progreso",
   "projects.progress.summary": "Progreso de un vistazo",
   "projects.progress.awaiting": "Requiere aprobación",
@@ -134,6 +142,8 @@ export default {
   "projects.notify.reminder": "Recordatorio de proyecto · {title}",
   "projects.notify.policyUpdated": "Política actualizada: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "En vigor desde {effectiveFrom}: {summary}",
-  "projects.availability.guest": "Los invitados no pueden acceder a los flujos de trabajo de los proyectos del espacio.",
-  "projects.availability.service": "Las cuentas de servicio no pueden acceder a los flujos de trabajo de los proyectos de los miembros."
+  "projects.availability.guest":
+    "Los invitados no pueden acceder a los flujos de trabajo de los proyectos del espacio.",
+  "projects.availability.service":
+    "Las cuentas de servicio no pueden acceder a los flujos de trabajo de los proyectos de los miembros.",
 };

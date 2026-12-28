@@ -52,7 +52,13 @@ import { accountsServer, type Headers } from "./testing.ts";
 
 const engines = ["sqlite", "postgres"] as const;
 
-function signStandard(secret: string, id: string, timestamp: number, body: string, extraHeaders: Record<string, string> = {}) {
+function signStandard(
+  secret: string,
+  id: string,
+  timestamp: number,
+  body: string,
+  extraHeaders: Record<string, string> = {},
+) {
   const key = Buffer.from(secret.startsWith(SECRET_PREFIX) ? secret.slice(SECRET_PREFIX.length) : secret, "base64");
   const signed = Buffer.concat([Buffer.from(`${id}.${timestamp}.`, "utf8"), Buffer.from(body, "utf8")]);
   return {
@@ -96,12 +102,12 @@ async function setupServer(context: TestContext, engine: (typeof engines)[number
   );
 
   const callHttp = (id: string, input: object = {}, headers: Headers = {}) => harness.capability(id, input, headers);
-  const okHttp = async <T,>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
+  const okHttp = async <T>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
     const res = await harness.capability(id, input, headers);
     assert.equal(res.status, 200, `${id} failed (${res.status}): ${JSON.stringify(res.body)}`);
     return res.body as T;
   };
-  const okMcp = async <T,>(capId: string, args: object = {}, headers: Headers = {}): Promise<T> => {
+  const okMcp = async <T>(capId: string, args: object = {}, headers: Headers = {}): Promise<T> => {
     const res = await harness.mcp("tools/call", { name: toolName(capId), arguments: args }, headers);
     assert.equal(res.status, 200, `MCP ${capId} status ${res.status}: ${JSON.stringify(res.body)}`);
     const raw = res.body as { result?: { content?: { text: string }[]; isError?: boolean }; error?: unknown };
@@ -152,7 +158,9 @@ for (const engine of engines) {
     // -------------------------------------------------------------------------
     // 1. P.3 Model-free verification: zero model connections configured
     // -------------------------------------------------------------------------
-    const session = (await harness.call("GET", `${API}/session`, undefined, ada)).body as { modelsConfigured?: boolean };
+    const session = (await harness.call("GET", `${API}/session`, undefined, ada)).body as {
+      modelsConfigured?: boolean;
+    };
     assert.equal(session.modelsConfigured, false, "Expected zero models configured for P.3 model-free test");
     const mcpTools = await listMcpTools(graceMcp);
     assert.ok(
@@ -226,11 +234,15 @@ for (const engine of engines) {
     });
 
     // 2a. Export OCEL 2.0 JSON (quarter window) as Ada
-    const ocelJsonExport = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "ocel2_json",
-      sinceMs: quarterStartMs - dayMs,
-      untilMs: nowMs + dayMs,
-    }, ada);
+    const ocelJsonExport = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "ocel2_json",
+        sinceMs: quarterStartMs - dayMs,
+        untilMs: nowMs + dayMs,
+      },
+      ada,
+    );
     assert.equal(ocelJsonExport.format, "ocel2_json");
     assert.equal(ocelJsonExport.encoding, "utf8");
     assert.equal(ocelJsonExport.deidentified, true);
@@ -238,22 +250,34 @@ for (const engine of engines) {
     assert.equal(ocelJsonExport.decisionCount, 0);
     assert.equal(ocelJsonExport.evidenceCount, 0);
     assert.ok(ocelJsonExport.externalReferenceCount >= 1, "Expected ExternalRecordReference in OCEL 2.0 export");
-    assert.ok(!ocelJsonExport.content.includes("SECRET_BONUS_REF"), "ExternalRecordReference for unreadable private decision MUST NOT leak");
+    assert.ok(
+      !ocelJsonExport.content.includes("SECRET_BONUS_REF"),
+      "ExternalRecordReference for unreadable private decision MUST NOT leak",
+    );
 
     const parsedOcel = JSON.parse(ocelJsonExport.content) as Ocel2Log;
     assert.ok(Array.isArray(parsedOcel.objectTypes) && parsedOcel.objectTypes.length > 0);
     assert.ok(Array.isArray(parsedOcel.eventTypes) && parsedOcel.eventTypes.length > 0);
     assert.ok(!parsedOcel.objects.some((o) => o.type === "Decision" && o.id === `decision:${publicDec.id}`));
-    assert.ok(parsedOcel.objects.some((o) => o.type === "ExternalRecordReference" && o.id === "extref:extref-bp80-pub-1"));
+    assert.ok(
+      parsedOcel.objects.some((o) => o.type === "ExternalRecordReference" && o.id === "extref:extref-bp80-pub-1"),
+    );
     assert.ok(!parsedOcel.events.some((e) => e.type === "evidence.recorded"));
-    assert.ok(!parsedOcel.objects.some((o) => o.id === `decision:${privateGraceDec.id}`), "Private decision object must be absent");
+    assert.ok(
+      !parsedOcel.objects.some((o) => o.id === `decision:${privateGraceDec.id}`),
+      "Private decision object must be absent",
+    );
 
     // 2b. Export OCEL 2.0 SQLite and open the real binary with Node built-in `node:sqlite`!
-    const ocelSqliteExport = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "ocel2_sqlite",
-      sinceMs: quarterStartMs - dayMs,
-      untilMs: nowMs + dayMs,
-    }, ada);
+    const ocelSqliteExport = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "ocel2_sqlite",
+        sinceMs: quarterStartMs - dayMs,
+        untilMs: nowMs + dayMs,
+      },
+      ada,
+    );
     assert.equal(ocelSqliteExport.format, "ocel2_sqlite");
     assert.equal(ocelSqliteExport.encoding, "base64");
     const sqliteBytes = Buffer.from(ocelSqliteExport.content, "base64");
@@ -265,21 +289,35 @@ for (const engine of engines) {
       writeFileSync(dbPath, sqliteBytes);
       const db = new DatabaseSync(dbPath, { readOnly: true });
       try {
-        const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>).map((r) => r.name);
+        const tables = (
+          db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>
+        ).map((r) => r.name);
         for (const req of ["event", "object", "event_map_type", "object_map_type", "event_object", "object_object"]) {
           assert.ok(tables.includes(req), `OCEL 2.0 SQLite export missing table "${req}"`);
         }
-        assert.ok(tables.some((name) => name.startsWith("event_")), "Expected typed event_<map> tables");
-        assert.ok(tables.some((name) => name.startsWith("object_")), "Expected typed object_<map> tables");
+        assert.ok(
+          tables.some((name) => name.startsWith("event_")),
+          "Expected typed event_<map> tables",
+        );
+        assert.ok(
+          tables.some((name) => name.startsWith("object_")),
+          "Expected typed object_<map> tables",
+        );
         const evCnt = Number((db.prepare("SELECT COUNT(*) AS cnt FROM event").get() as { cnt: number }).cnt);
         const objCnt = Number((db.prepare("SELECT COUNT(*) AS cnt FROM object").get() as { cnt: number }).cnt);
         const eoCnt = Number((db.prepare("SELECT COUNT(*) AS cnt FROM event_object").get() as { cnt: number }).cnt);
         const ooCnt = Number((db.prepare("SELECT COUNT(*) AS cnt FROM object_object").get() as { cnt: number }).cnt);
         assert.equal(evCnt, ocelSqliteExport.eventCount);
-        assert.ok(evCnt >= parsedOcel.events.length, "SQLite export should contain at least all events from prior JSON export plus its own exported event");
+        assert.ok(
+          evCnt >= parsedOcel.events.length,
+          "SQLite export should contain at least all events from prior JSON export plus its own exported event",
+        );
         assert.equal(objCnt, ocelSqliteExport.objectCount);
         assert.ok(eoCnt > 0, "Expected event_object relations in OCEL 2.0 SQLite");
-        assert.equal(ooCnt, parsedOcel.objects.reduce((count, object) => count + (object.relationships?.length ?? 0), 0));
+        assert.equal(
+          ooCnt,
+          parsedOcel.objects.reduce((count, object) => count + (object.relationships?.length ?? 0), 0),
+        );
       } finally {
         db.close();
       }
@@ -288,30 +326,44 @@ for (const engine of engines) {
     }
 
     // Re-import the exported OCEL 2.0 SQLite binary -> populates M.2 process catalog & cases!
-    const sqliteImport = await okHttp<ProcessStandardsImportResult>("models.process.standards.import", {
-      format: "ocel2_sqlite",
-      sourceName: "quarter-workspace-export.ocel.sqlite",
-      processName: "Quarterly Deal Settlement",
-      payload: ocelSqliteExport.content,
-    }, ada);
+    const sqliteImport = await okHttp<ProcessStandardsImportResult>(
+      "models.process.standards.import",
+      {
+        format: "ocel2_sqlite",
+        sourceName: "quarter-workspace-export.ocel.sqlite",
+        processName: "Quarterly Deal Settlement",
+        payload: ocelSqliteExport.content,
+      },
+      ada,
+    );
     assert.equal(sqliteImport.importRecord.format, "ocel2_sqlite");
     assert.ok(sqliteImport.importRecord.caseCount >= 1);
     assert.ok(sqliteImport.importRecord.eventCount >= 1);
 
     // Reject malformed SQLite binary cleanly with 400
-    const badSqlite = await callHttp("models.process.standards.import", {
-      format: "ocel2_sqlite",
-      sourceName: "not-a-db.sqlite",
-      payload: Buffer.from("not a real sqlite file at all, just plain text padding.....................................................").toString("base64"),
-    }, ada);
+    const badSqlite = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "ocel2_sqlite",
+        sourceName: "not-a-db.sqlite",
+        payload: Buffer.from(
+          "not a real sqlite file at all, just plain text padding.....................................................",
+        ).toString("base64"),
+      },
+      ada,
+    );
     assert.equal(badSqlite.status, 400);
 
     // 2c. Export XES (IEEE 1849-2023)
-    const xesExport = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "xes",
-      sinceMs: quarterStartMs - dayMs,
-      untilMs: nowMs + dayMs,
-    }, ada);
+    const xesExport = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "xes",
+        sinceMs: quarterStartMs - dayMs,
+        untilMs: nowMs + dayMs,
+      },
+      ada,
+    );
     assert.equal(xesExport.format, "xes");
     assert.ok(xesExport.content.includes(`xes.version="1849-2023"`));
     assert.ok(xesExport.content.includes("<trace>"));
@@ -348,11 +400,15 @@ for (const engine of engines) {
     </event>
   </trace>
 </log>`;
-    const xesImport = await okHttp<ProcessStandardsImportResult>("models.process.standards.import", {
-      format: "xes",
-      sourceName: "vendor-onboarding.xes",
-      payload: externalXes,
-    }, ada);
+    const xesImport = await okHttp<ProcessStandardsImportResult>(
+      "models.process.standards.import",
+      {
+        format: "xes",
+        sourceName: "vendor-onboarding.xes",
+        payload: externalXes,
+      },
+      ada,
+    );
     assert.equal(xesImport.importRecord.caseCount, 1);
     assert.equal(xesImport.importRecord.eventCount, 3);
     assert.equal(xesImport.process.stepCount, 3);
@@ -375,11 +431,15 @@ for (const engine of engines) {
       ],
     } as FlowDocument;
     const createdFlow = await okHttp<FlowView>("automation.flow.create", { definition: ceFlowDef }, ada);
-    const createdHook = await okHttp<IncomingWebhookWithSecret>("automation.webhook.create", {
-      flowId: createdFlow.id,
-      hmacMode: "standard_webhooks",
-      runAsKind: "owner",
-    }, ada);
+    const createdHook = await okHttp<IncomingWebhookWithSecret>(
+      "automation.webhook.create",
+      {
+        flowId: createdFlow.id,
+        hmacMode: "standard_webhooks",
+        runAsKind: "owner",
+      },
+      ada,
+    );
     await okHttp("automation.flow.turnon", { id: createdFlow.id, revision: createdFlow.draftRevision }, ada);
     const webhookPath = new URL(createdHook.url).pathname;
 
@@ -413,7 +473,15 @@ for (const engine of engines) {
       runId: string;
       correlationId: string;
       traceparent: string;
-      cloudevents: { mode: string; specversion: string; id: string; source: string; type: string; time: string; traceparent: string };
+      cloudevents: {
+        mode: string;
+        specversion: string;
+        id: string;
+        source: string;
+        type: string;
+        time: string;
+        traceparent: string;
+      };
     };
     assert.equal(structuredJson.accepted, true);
     assert.equal(structuredJson.cloudevents.mode, "structured");
@@ -422,7 +490,11 @@ for (const engine of engines) {
     assert.equal(structuredJson.cloudevents.type, "com.erp.order.submitted");
     assert.equal(structuredJson.cloudevents.time, "2026-12-09T10:15:30.000Z");
     assert.equal(structuredJson.cloudevents.traceparent, structuredTraceparent);
-    assert.equal(parseTraceparent(structuredJson.traceparent)?.traceId, structuredTraceId, "Structured CloudEvents traceId must be preserved");
+    assert.equal(
+      parseTraceparent(structuredJson.traceparent)?.traceId,
+      structuredTraceId,
+      "Structured CloudEvents traceId must be preserved",
+    );
     assert.equal(structuredJson.correlationId, "ce-erp-order-9001");
 
     const structuredRunRecord = await harness.database.automation.documentRun("default", structuredJson.runId);
@@ -432,8 +504,15 @@ for (const engine of engines) {
     assert.equal((structuredRunInput.cloudevents as Record<string, unknown>).id, "ce-erp-order-9001");
     assert.equal((structuredRunInput.cloudevents as Record<string, unknown>).traceparent, structuredTraceparent);
 
-    const structuredSpans = await harness.database.crossSystemTraces.listSpans("default", { flowRunId: structuredJson.runId });
-    assert.ok(structuredSpans.some((s) => s.channel === "cloudevents" && s.traceId === structuredTraceId && s.parentSpanId === structuredParentSpan));
+    const structuredSpans = await harness.database.crossSystemTraces.listSpans("default", {
+      flowRunId: structuredJson.runId,
+    });
+    assert.ok(
+      structuredSpans.some(
+        (s) =>
+          s.channel === "cloudevents" && s.traceId === structuredTraceId && s.parentSpanId === structuredParentSpan,
+      ),
+    );
 
     // 3b. Binary content mode (`ce-*` headers + raw JSON body)
     const binaryTraceId = "77777777777777777777777777777777";
@@ -462,12 +541,26 @@ for (const engine of engines) {
     assert.equal(binaryJson.cloudevents.source, "https://erp.example.com/orders");
     assert.equal(binaryJson.cloudevents.type, "com.erp.order.settled");
     assert.equal(binaryJson.cloudevents.time, "2026-12-09T11:20:00.000Z");
-    assert.equal(parseTraceparent(binaryJson.traceparent)?.traceId, binaryTraceId, "Binary CloudEvents traceId must be preserved");
+    assert.equal(
+      parseTraceparent(binaryJson.traceparent)?.traceId,
+      binaryTraceId,
+      "Binary CloudEvents traceId must be preserved",
+    );
     const binarySpans = await harness.database.crossSystemTraces.listSpans("default", { flowRunId: binaryJson.runId });
-    assert.ok(binarySpans.some((s) => s.channel === "cloudevents" && s.traceId === binaryTraceId && s.parentSpanId === binaryParentSpan));
+    assert.ok(
+      binarySpans.some(
+        (s) => s.channel === "cloudevents" && s.traceId === binaryTraceId && s.parentSpanId === binaryParentSpan,
+      ),
+    );
 
     // 3c. Reject malformed specversion & header injection cleanly with 400
-    const badSpecBody = JSON.stringify({ specversion: "0.3", id: "bad-1", source: "/bad", type: "bad.event", data: {} });
+    const badSpecBody = JSON.stringify({
+      specversion: "0.3",
+      id: "bad-1",
+      source: "/bad",
+      type: "bad.event",
+      data: {},
+    });
     const badSpecRes = await harness.server.app.inject({
       method: "POST",
       url: webhookPath,
@@ -521,24 +614,35 @@ for (const engine of engines) {
     <bpmn:sequenceFlow id="SF_6" sourceRef="Gate_Notify" targetRef="End_1"/>
   </bpmn:process>
 </bpmn:definitions>`;
-    const bpmnImport = await okHttp<ProcessStandardsImportResult>("models.process.standards.import", {
-      format: "bpmn2",
-      sourceName: "purchase-order-approval.bpmn",
-      payload: bpmnXml,
-    }, ada);
+    const bpmnImport = await okHttp<ProcessStandardsImportResult>(
+      "models.process.standards.import",
+      {
+        format: "bpmn2",
+        sourceName: "purchase-order-approval.bpmn",
+        payload: bpmnXml,
+      },
+      ada,
+    );
     assert.equal(bpmnImport.process.sourceKind, "declared");
     assert.equal(bpmnImport.process.name, "Purchase Order Approval");
     assert.equal(bpmnImport.process.stepCount, 7);
 
     // Stated-partial BPMN 2.0 export of our Open Workflow DSL 1.0 flow!
-    const bpmnExport = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "bpmn2",
-      flowId: createdFlow.id,
-    }, ada);
+    const bpmnExport = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "bpmn2",
+        flowId: createdFlow.id,
+      },
+      ada,
+    );
     assert.equal(bpmnExport.format, "bpmn2");
     assert.equal(bpmnExport.partial, true, "BPMN 2.0 export MUST state partial: true");
     assert.ok(bpmnExport.omittedFeatures.length >= 3, "BPMN 2.0 export MUST list omitted Open Workflow features");
-    assert.ok(bpmnExport.omittedFeatures.some((f) => f.includes("expression_evaluation")), "Expected expression_evaluation in omittedFeatures");
+    assert.ok(
+      bpmnExport.omittedFeatures.some((f) => f.includes("expression_evaluation")),
+      "Expected expression_evaluation in omittedFeatures",
+    );
     assert.ok(bpmnExport.content.includes("<bpmn:process"));
     assert.ok(bpmnExport.content.includes("<bpmn:startEvent"));
     assert.ok(bpmnExport.content.includes("<bpmn:endEvent"));
@@ -550,21 +654,29 @@ for (const engine of engines) {
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL">
   <bpmn:process id="p1" name="&xxe;"><bpmn:startEvent id="s1" name="Start"/></bpmn:process>
 </bpmn:definitions>`;
-    const xxeBpmnRes = await callHttp("models.process.standards.import", {
-      format: "bpmn2",
-      sourceName: "evil.bpmn",
-      payload: xxeBpmn,
-    }, ada);
+    const xxeBpmnRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "bpmn2",
+        sourceName: "evil.bpmn",
+        payload: xxeBpmn,
+      },
+      ada,
+    );
     assert.equal(xxeBpmnRes.status, 400, "XXE BPMN payload MUST be rejected with 400");
 
     const xxeXes = `<?xml version="1.0"?>
 <!DOCTYPE log [ <!ENTITY lol "lololol"> ]>
 <log xes.version="1849-2023"><trace><string key="concept:name" value="&lol;"/></trace></log>`;
-    const xxeXesRes = await callHttp("models.process.standards.import", {
-      format: "xes",
-      sourceName: "evil.xes",
-      payload: xxeXes,
-    }, ada);
+    const xxeXesRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "xes",
+        sourceName: "evil.xes",
+        payload: xxeXes,
+      },
+      ada,
+    );
     assert.equal(xxeXesRes.status, 400, "XXE XES payload MUST be rejected with 400");
 
     // -------------------------------------------------------------------------
@@ -585,42 +697,83 @@ for (const engine of engines) {
         { name: "Confirm Customer Contract", attributes: [] },
       ],
       objects: [
-        { id: "case:disc-confirmed-1", type: "Case", attributes: [{ name: "outcome_status", time: "2026-11-01T00:00:00Z", value: "completed_in_business_terms" }] },
-        { id: "case:disc-unknown-1", type: "Case", attributes: [{ name: "outcome_status", time: "2026-11-02T00:00:00Z", value: "unknown" }] },
-        { id: "case:disc-failed-1", type: "Case", attributes: [{ name: "outcome_status", time: "2026-11-03T00:00:00Z", value: "failed" }] },
-        { id: "case:disc-private-grace", type: "Case", attributes: [{ name: "outcome_status", time: "2026-11-04T00:00:00Z", value: "completed_in_business_terms" }] },
-        { id: `decision:${privateGraceDec.id}`, type: "Decision", attributes: [{ name: "decisionId", time: "2026-11-04T00:00:00Z", value: privateGraceDec.id }] },
+        {
+          id: "case:disc-confirmed-1",
+          type: "Case",
+          attributes: [{ name: "outcome_status", time: "2026-11-01T00:00:00Z", value: "completed_in_business_terms" }],
+        },
+        {
+          id: "case:disc-unknown-1",
+          type: "Case",
+          attributes: [{ name: "outcome_status", time: "2026-11-02T00:00:00Z", value: "unknown" }],
+        },
+        {
+          id: "case:disc-failed-1",
+          type: "Case",
+          attributes: [{ name: "outcome_status", time: "2026-11-03T00:00:00Z", value: "failed" }],
+        },
+        {
+          id: "case:disc-private-grace",
+          type: "Case",
+          attributes: [{ name: "outcome_status", time: "2026-11-04T00:00:00Z", value: "completed_in_business_terms" }],
+        },
+        {
+          id: `decision:${privateGraceDec.id}`,
+          type: "Decision",
+          attributes: [{ name: "decisionId", time: "2026-11-04T00:00:00Z", value: privateGraceDec.id }],
+        },
         { id: "widget:1", type: "CustomWidget" },
       ],
       events: [
         {
-          id: "e1", type: "Receive Discount Request", time: "2026-11-01T09:00:00.000Z",
+          id: "e1",
+          type: "Receive Discount Request",
+          time: "2026-11-01T09:00:00.000Z",
           attributes: [{ name: "role", value: "Account Executive" }],
-          relationships: [{ objectId: "case:disc-confirmed-1", qualifier: "belongs_to_case" }, { objectId: "widget:1", qualifier: "item" }],
+          relationships: [
+            { objectId: "case:disc-confirmed-1", qualifier: "belongs_to_case" },
+            { objectId: "widget:1", qualifier: "item" },
+          ],
         },
         {
-          id: "e2", type: "Review Margin Impact", time: "2026-11-01T11:00:00.000Z",
+          id: "e2",
+          type: "Review Margin Impact",
+          time: "2026-11-01T11:00:00.000Z",
           attributes: [{ name: "role", value: "Deal Desk" }],
           relationships: [{ objectId: "case:disc-confirmed-1", qualifier: "belongs_to_case" }],
         },
         {
-          id: "e3", type: "Confirm Customer Contract", time: "2026-11-01T16:00:00.000Z",
-          attributes: [{ name: "role", value: "Finance Director" }, { name: "outcome_status", value: "completed_in_business_terms" }],
+          id: "e3",
+          type: "Confirm Customer Contract",
+          time: "2026-11-01T16:00:00.000Z",
+          attributes: [
+            { name: "role", value: "Finance Director" },
+            { name: "outcome_status", value: "completed_in_business_terms" },
+          ],
           relationships: [{ objectId: "case:disc-confirmed-1", qualifier: "belongs_to_case" }],
         },
         {
-          id: "e4", type: "Receive Discount Request", time: "2026-11-02T09:00:00.000Z",
+          id: "e4",
+          type: "Receive Discount Request",
+          time: "2026-11-02T09:00:00.000Z",
           attributes: [{ name: "outcome_status", value: "unknown" }],
           relationships: [{ objectId: "case:disc-unknown-1", qualifier: "belongs_to_case" }],
         },
         {
-          id: "e5", type: "Receive Discount Request", time: "2026-11-03T09:00:00.000Z",
+          id: "e5",
+          type: "Receive Discount Request",
+          time: "2026-11-03T09:00:00.000Z",
           attributes: [{ name: "outcome_status", value: "failed" }],
           relationships: [{ objectId: "case:disc-failed-1", qualifier: "belongs_to_case" }],
         },
         {
-          id: "e6", type: "Confirm Customer Contract", time: "2026-11-04T10:00:00.000Z",
-          attributes: [{ name: "outcome_status", value: "completed_in_business_terms" }, { name: "decision_id", value: privateGraceDec.id }],
+          id: "e6",
+          type: "Confirm Customer Contract",
+          time: "2026-11-04T10:00:00.000Z",
+          attributes: [
+            { name: "outcome_status", value: "completed_in_business_terms" },
+            { name: "decision_id", value: privateGraceDec.id },
+          ],
           relationships: [
             { objectId: "case:disc-private-grace", qualifier: "belongs_to_case" },
             { objectId: `decision:${privateGraceDec.id}`, qualifier: "subject_decision" },
@@ -629,25 +782,44 @@ for (const engine of engines) {
       ],
     };
 
-    const ocelJsonImport = await okHttp<ProcessStandardsImportResult>("models.process.standards.import", {
-      format: "ocel2_json",
-      sourceName: "enterprise-discount-log.ocel.json",
-      processName: "Enterprise Discount Approval",
-      payload: JSON.stringify(mixedOcel),
-    }, ada);
+    const ocelJsonImport = await okHttp<ProcessStandardsImportResult>(
+      "models.process.standards.import",
+      {
+        format: "ocel2_json",
+        sourceName: "enterprise-discount-log.ocel.json",
+        processName: "Enterprise Discount Approval",
+        payload: JSON.stringify(mixedOcel),
+      },
+      ada,
+    );
     assert.equal(ocelJsonImport.importRecord.caseCount, 4);
-    assert.ok(ocelJsonImport.ontologyMappings.some((m) => m.sourceType === "CustomWidget" && m.ontologyType === "custom:CustomWidget"));
-    assert.ok(ocelJsonImport.warnings.length >= 1, "Unrecognized custom object type should emit ontology mapping warning");
+    assert.ok(
+      ocelJsonImport.ontologyMappings.some(
+        (m) => m.sourceType === "CustomWidget" && m.ontologyType === "custom:CustomWidget",
+      ),
+    );
+    assert.ok(
+      ocelJsonImport.warnings.length >= 1,
+      "Unrecognized custom object type should emit ontology mapping warning",
+    );
 
     // Verify listImports returns all imports recorded on this engine
-    const listedImports = await okHttp<{ imports: ProcessStandardsImportRecord[] }>("models.process.standards.listImports", {}, ada);
+    const listedImports = await okHttp<{ imports: ProcessStandardsImportRecord[] }>(
+      "models.process.standards.listImports",
+      {},
+      ada,
+    );
     assert.ok(listedImports.imports.length >= 4, "Expected sqlite, xes, bpmn2, and ocel2_json imports listed");
 
     // Query `copilot.process.context` as Bob over BOTH HTTP and MCP (Bob CANNOT read Grace's private decision!)
-    const bobCtxHttp = await okHttp<ProcessContextResult>("copilot.process.context", {
-      processId: ocelJsonImport.process.id,
-      currentStep: "Receive Discount Request",
-    }, bob);
+    const bobCtxHttp = await okHttp<ProcessContextResult>(
+      "copilot.process.context",
+      {
+        processId: ocelJsonImport.process.id,
+        currentStep: "Receive Discount Request",
+      },
+      bob,
+    );
     assert.equal(bobCtxHttp.matched, true);
     assert.equal(bobCtxHttp.modelRequired, false);
     assert.equal(bobCtxHttp.process?.slug, ocelJsonImport.process.slug);
@@ -660,18 +832,34 @@ for (const engine of engines) {
     // Bob MUST receive `disc-confirmed-1` and MUST NOT receive `unknown`, `failed`, or Grace's private decision!
     assert.ok(bobCtxHttp.similarSuccessfulCases.every((c) => c.outcomeStatus === "completed_in_business_terms"));
     assert.ok(bobCtxHttp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-confirmed-1"));
-    assert.ok(!bobCtxHttp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-unknown-1"), "unknown case MUST be excluded");
-    assert.ok(!bobCtxHttp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-failed-1"), "failed case MUST be excluded");
-    assert.ok(!bobCtxHttp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-private-grace"), "Unreadable private decision case MUST be excluded for Bob");
-    assert.ok(!bobCtxHttp.similarSuccessfulCases.some((c) => c.decisionId === privateGraceDec.id), "Private decision MUST NOT leak to Bob");
+    assert.ok(
+      !bobCtxHttp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-unknown-1"),
+      "unknown case MUST be excluded",
+    );
+    assert.ok(
+      !bobCtxHttp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-failed-1"),
+      "failed case MUST be excluded",
+    );
+    assert.ok(
+      !bobCtxHttp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-private-grace"),
+      "Unreadable private decision case MUST be excluded for Bob",
+    );
+    assert.ok(
+      !bobCtxHttp.similarSuccessfulCases.some((c) => c.decisionId === privateGraceDec.id),
+      "Private decision MUST NOT leak to Bob",
+    );
     assert.ok(bobCtxHttp.excludedNonConfirmedCount >= 2, "Expected >=2 non-confirmed cases counted");
     assert.ok(bobCtxHttp.excludedUnauthorizedCount >= 1, "Expected >=1 unauthorized case counted");
 
     // MCP parity check for Bob
-    const bobCtxMcp = await okMcp<ProcessContextResult>("copilot.process.context", {
-      processId: ocelJsonImport.process.id,
-      currentStep: "Receive Discount Request",
-    }, bobMcp);
+    const bobCtxMcp = await okMcp<ProcessContextResult>(
+      "copilot.process.context",
+      {
+        processId: ocelJsonImport.process.id,
+        currentStep: "Receive Discount Request",
+      },
+      bobMcp,
+    );
     assert.deepEqual(
       bobCtxMcp.similarSuccessfulCases.map((c) => c.caseKey),
       bobCtxHttp.similarSuccessfulCases.map((c) => c.caseKey),
@@ -679,10 +867,14 @@ for (const engine of engines) {
     assert.ok(!bobCtxMcp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-private-grace"));
 
     // An imported reference to a retired record cannot grant access, even to a former owner.
-    const graceCtxMcp = await okMcp<ProcessContextResult>("copilot.process.context", {
-      processId: ocelJsonImport.process.id,
-      currentStep: "Receive Discount Request",
-    }, graceMcp);
+    const graceCtxMcp = await okMcp<ProcessContextResult>(
+      "copilot.process.context",
+      {
+        processId: ocelJsonImport.process.id,
+        currentStep: "Receive Discount Request",
+      },
+      graceMcp,
+    );
     assert.ok(!graceCtxMcp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-private-grace"));
     assert.ok(!graceCtxMcp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-unknown-1"));
     assert.ok(!graceCtxMcp.similarSuccessfulCases.some((c) => c.caseKey === "case:disc-failed-1"));
@@ -704,12 +896,16 @@ for (const engine of engines) {
         INSERT INTO event_submit VALUES ('e-dup-1', '2026-11-05T09:00:00.000Z');
       `);
     });
-    const dupMapImport = await okHttp<ProcessStandardsImportResult>("models.process.standards.import", {
-      format: "ocel2_sqlite",
-      sourceName: "dup-map.ocel.sqlite",
-      processName: "Dedup Map Process",
-      payload: dupMapSqlite,
-    }, ada);
+    const dupMapImport = await okHttp<ProcessStandardsImportResult>(
+      "models.process.standards.import",
+      {
+        format: "ocel2_sqlite",
+        sourceName: "dup-map.ocel.sqlite",
+        processName: "Dedup Map Process",
+        payload: dupMapSqlite,
+      },
+      ada,
+    );
     assert.equal(dupMapImport.importRecord.eventCount, 1, "Duplicate map_type entries MUST NOT amplify event count");
     assert.ok(dupMapImport.warnings.some((w) => /duplicate event_map_type/i.test(w)));
 
@@ -722,11 +918,15 @@ for (const engine of engines) {
         CREATE TABLE event_object (ocel_event_id TEXT, ocel_object_id TEXT, ocel_qualifier TEXT);
       `);
     });
-    const missingColRes = await callHttp("models.process.standards.import", {
-      format: "ocel2_sqlite",
-      sourceName: "missing-col.sqlite",
-      payload: missingColSqlite,
-    }, ada);
+    const missingColRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "ocel2_sqlite",
+        sourceName: "missing-col.sqlite",
+        payload: missingColSqlite,
+      },
+      ada,
+    );
     assert.equal(missingColRes.status, 400, "Missing SQLite column MUST return HTTP 400 (never 500)");
 
     const viewSqlite = buildSqlitePayloadB64((db) => {
@@ -739,11 +939,15 @@ for (const engine of engines) {
         CREATE VIEW evil_view AS SELECT 1 AS x;
       `);
     });
-    const viewRes = await callHttp("models.process.standards.import", {
-      format: "ocel2_sqlite",
-      sourceName: "evil-view.sqlite",
-      payload: viewSqlite,
-    }, ada);
+    const viewRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "ocel2_sqlite",
+        sourceName: "evil-view.sqlite",
+        payload: viewSqlite,
+      },
+      ada,
+    );
     assert.equal(viewRes.status, 400, "SQLite containing VIEW MUST be rejected with 400");
 
     const vtabSqlite = buildSqlitePayloadB64((db) => {
@@ -756,11 +960,15 @@ for (const engine of engines) {
         CREATE VIRTUAL TABLE evil_fts USING fts5(body);
       `);
     });
-    const vtabRes = await callHttp("models.process.standards.import", {
-      format: "ocel2_sqlite",
-      sourceName: "evil-vtab.sqlite",
-      payload: vtabSqlite,
-    }, ada);
+    const vtabRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "ocel2_sqlite",
+        sourceName: "evil-vtab.sqlite",
+        payload: vtabSqlite,
+      },
+      ada,
+    );
     assert.equal(vtabRes.status, 400, "SQLite containing VIRTUAL TABLE MUST be rejected with 400");
 
     const overflowSqlite = buildSqlitePayloadB64((db) => {
@@ -781,69 +989,105 @@ for (const engine of engines) {
       for (let i = 0; i < 26_000; i++) insB.run(`ob-${i}`);
       db.exec("COMMIT");
     });
-    const overflowRes = await callHttp("models.process.standards.import", {
-      format: "ocel2_sqlite",
-      sourceName: "overflow.sqlite",
-      payload: overflowSqlite,
-    }, ada);
+    const overflowRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "ocel2_sqlite",
+        sourceName: "overflow.sqlite",
+        payload: overflowSqlite,
+      },
+      ada,
+    );
     assert.equal(overflowRes.status, 400, "Cumulative SQLite row overflow MUST be rejected with 400");
 
     // -------------------------------------------------------------------------
     // 7. Adversarial Regression: Malicious XML (ReDoS, deep nesting, __proto__)
     // -------------------------------------------------------------------------
-    const evilLanesBpmn = `<?xml version="1.0"?><bpmn:definitions><bpmn:process id="p_evil" name="Evil">`
-      + `<bpmn:lane id="l" name="L">`.repeat(30_000)
-      + `</bpmn:process></bpmn:definitions>`;
-    const evilLanesRes = await callHttp("models.process.standards.import", {
-      format: "bpmn2",
-      sourceName: "evil-lanes.bpmn",
-      payload: evilLanesBpmn,
-    }, ada);
+    const evilLanesBpmn =
+      `<?xml version="1.0"?><bpmn:definitions><bpmn:process id="p_evil" name="Evil">` +
+      `<bpmn:lane id="l" name="L">`.repeat(30_000) +
+      `</bpmn:process></bpmn:definitions>`;
+    const evilLanesRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "bpmn2",
+        sourceName: "evil-lanes.bpmn",
+        payload: evilLanesBpmn,
+      },
+      ada,
+    );
     assert.equal(evilLanesRes.status, 400);
 
     const evilCommentsXes = `<?xml version="1.0"?><log>` + `<!-- `.repeat(30_000) + `</log>`;
-    const evilCommentsRes = await callHttp("models.process.standards.import", {
-      format: "xes",
-      sourceName: "evil-comments.xes",
-      payload: evilCommentsXes,
-    }, ada);
+    const evilCommentsRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "xes",
+        sourceName: "evil-comments.xes",
+        payload: evilCommentsXes,
+      },
+      ada,
+    );
     assert.equal(evilCommentsRes.status, 400);
 
-    const nestedTraceRes = await callHttp("models.process.standards.import", {
-      format: "xes",
-      sourceName: "nested-trace.xes",
-      payload: `<log><trace><trace><string key="concept:name" value="x"/></trace></trace></log>`,
-    }, ada);
+    const nestedTraceRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "xes",
+        sourceName: "nested-trace.xes",
+        payload: `<log><trace><trace><string key="concept:name" value="x"/></trace></trace></log>`,
+      },
+      ada,
+    );
     assert.equal(nestedTraceRes.status, 400);
 
-    const protoXesRes = await callHttp("models.process.standards.import", {
-      format: "xes",
-      sourceName: "proto.xes",
-      payload: `<log><trace><string key="__proto__" value="polluted"/></trace></log>`,
-    }, ada);
+    const protoXesRes = await callHttp(
+      "models.process.standards.import",
+      {
+        format: "xes",
+        sourceName: "proto.xes",
+        payload: `<log><trace><string key="__proto__" value="polluted"/></trace></log>`,
+      },
+      ada,
+    );
     assert.equal(protoXesRes.status, 400);
 
     // -------------------------------------------------------------------------
     // 8. A round trip must not turn unconfirmed process events into successful outcomes.
-    const rtExport = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "ocel2_json",
-      sinceMs: nowMs - dayMs,
-      untilMs: nowMs + dayMs,
-    }, ada);
-    const rtImport = await okHttp<ProcessStandardsImportResult>("models.process.standards.import", {
-      format: "ocel2_json",
-      sourceName: "y9-roundtrip.ocel.json",
-      processName: "Y9 Roundtrip Check",
-      payload: rtExport.content,
-    }, ada);
-    const rtCases = await harness.database.processStandards.listImportedCases("default", { processId: rtImport.process.id, limit: 200 });
+    const rtExport = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "ocel2_json",
+        sinceMs: nowMs - dayMs,
+        untilMs: nowMs + dayMs,
+      },
+      ada,
+    );
+    const rtImport = await okHttp<ProcessStandardsImportResult>(
+      "models.process.standards.import",
+      {
+        format: "ocel2_json",
+        sourceName: "y9-roundtrip.ocel.json",
+        processName: "Y9 Roundtrip Check",
+        payload: rtExport.content,
+      },
+      ada,
+    );
+    const rtCases = await harness.database.processStandards.listImportedCases("default", {
+      processId: rtImport.process.id,
+      limit: 200,
+    });
     assert.ok(rtCases.length > 0);
-    const unconfirmed = new Set(rtCases.filter(c => c.outcomeStatus === "unknown").map(c => c.caseKey));
+    const unconfirmed = new Set(rtCases.filter((c) => c.outcomeStatus === "unknown").map((c) => c.caseKey));
     assert.ok(unconfirmed.size > 0);
 
-    const rtCtx = await okHttp<ProcessContextResult>("copilot.process.context", {
-      processId: rtImport.process.id,
-    }, bob);
+    const rtCtx = await okHttp<ProcessContextResult>(
+      "copilot.process.context",
+      {
+        processId: rtImport.process.id,
+      },
+      bob,
+    );
     assert.ok(
       !rtCtx.similarSuccessfulCases.some((c) => unconfirmed.has(c.caseKey)),
       "Y.9: unconfirmed decided-only case MUST NOT appear in copilot.process.context",
@@ -861,7 +1105,11 @@ for (const engine of engines) {
       ],
       eventTypes: [{ name: "Finalize Multi-Decision Deal", attributes: [] }],
       objects: [
-        { id: "case:multi-dec-1", type: "Case", attributes: [{ name: "outcome_status", time: "2026-11-06T00:00:00Z", value: "completed_in_business_terms" }] },
+        {
+          id: "case:multi-dec-1",
+          type: "Case",
+          attributes: [{ name: "outcome_status", time: "2026-11-06T00:00:00Z", value: "completed_in_business_terms" }],
+        },
         { id: `decision:${publicDec.id}`, type: "Decision" },
         { id: `decision:${privateGraceDec.id}`, type: "Decision" },
       ],
@@ -882,21 +1130,36 @@ for (const engine of engines) {
         },
       ],
     };
-    const multiDecImport = await okHttp<ProcessStandardsImportResult>("models.process.standards.import", {
-      format: "ocel2_json",
-      sourceName: "multi-dec.ocel.json",
-      processName: "Multi Decision Rights Check",
-      payload: JSON.stringify(multiDecOcel),
-    }, ada);
-    const bobMultiCtx = await okHttp<ProcessContextResult>("copilot.process.context", {
-      processId: multiDecImport.process.id,
-    }, bob);
-    assert.ok(!bobMultiCtx.similarSuccessfulCases.some((c) => c.caseKey === "case:multi-dec-1"), "Multi-decision case MUST be excluded for Bob when ANY referenced decision is unreadable");
+    const multiDecImport = await okHttp<ProcessStandardsImportResult>(
+      "models.process.standards.import",
+      {
+        format: "ocel2_json",
+        sourceName: "multi-dec.ocel.json",
+        processName: "Multi Decision Rights Check",
+        payload: JSON.stringify(multiDecOcel),
+      },
+      ada,
+    );
+    const bobMultiCtx = await okHttp<ProcessContextResult>(
+      "copilot.process.context",
+      {
+        processId: multiDecImport.process.id,
+      },
+      bob,
+    );
+    assert.ok(
+      !bobMultiCtx.similarSuccessfulCases.some((c) => c.caseKey === "case:multi-dec-1"),
+      "Multi-decision case MUST be excluded for Bob when ANY referenced decision is unreadable",
+    );
     assert.ok(bobMultiCtx.excludedUnauthorizedCount >= 1);
 
-    const graceMultiCtx = await okHttp<ProcessContextResult>("copilot.process.context", {
-      processId: multiDecImport.process.id,
-    }, grace);
+    const graceMultiCtx = await okHttp<ProcessContextResult>(
+      "copilot.process.context",
+      {
+        processId: multiDecImport.process.id,
+      },
+      grace,
+    );
     assert.ok(!graceMultiCtx.similarSuccessfulCases.some((c) => c.caseKey === "case:multi-dec-1"));
 
     // -------------------------------------------------------------------------
@@ -904,41 +1167,63 @@ for (const engine of engines) {
     //     Grace in FP&A (child of Finance) CAN see a Finance-restricted case;
     //     Bob (not in Finance) CANNOT!
     // -------------------------------------------------------------------------
-    const finDept = await okHttp<{ id: string }>("organization.department.create", { name: "Finance BP80", code: "FIN80" }, ada);
-    const fpaDept = await okHttp<{ id: string }>("organization.department.create", { name: "FP&A BP80", parentId: finDept.id, code: "FPA80" }, ada);
-    await okHttp("organization.member.departments.set", {
-      userId: graceId,
-      primaryDepartmentId: fpaDept.id,
-      secondaryDepartmentIds: [],
-    }, ada);
+    const finDept = await okHttp<{ id: string }>(
+      "organization.department.create",
+      { name: "Finance BP80", code: "FIN80" },
+      ada,
+    );
+    const fpaDept = await okHttp<{ id: string }>(
+      "organization.department.create",
+      { name: "FP&A BP80", parentId: finDept.id, code: "FPA80" },
+      ada,
+    );
+    await okHttp(
+      "organization.member.departments.set",
+      {
+        userId: graceId,
+        primaryDepartmentId: fpaDept.id,
+        secondaryDepartmentIds: [],
+      },
+      ada,
+    );
 
-    await harness.database.processStandards.putImportedCases([{
-      id: "case-dept-restricted-bp80",
-      workspaceId: "default",
-      importId: multiDecImport.importRecord.id,
-      processId: multiDecImport.process.id,
-      caseKey: "case:finance-dept-only",
-      events: [{ id: "ev-fin-1", activity: "Finalize Multi-Decision Deal", time: "2026-11-07T10:00:00.000Z" }],
-      objects: [],
-      outcomeStatus: "completed_in_business_terms",
-      startedAt: Date.parse("2026-11-07T10:00:00.000Z"),
-      endedAt: Date.parse("2026-11-07T11:00:00.000Z"),
-      actors: ["Finance Controller"],
-      departmentId: finDept.id,
-      metadata: { departmentRestricted: true },
-    }]);
+    await harness.database.processStandards.putImportedCases([
+      {
+        id: "case-dept-restricted-bp80",
+        workspaceId: "default",
+        importId: multiDecImport.importRecord.id,
+        processId: multiDecImport.process.id,
+        caseKey: "case:finance-dept-only",
+        events: [{ id: "ev-fin-1", activity: "Finalize Multi-Decision Deal", time: "2026-11-07T10:00:00.000Z" }],
+        objects: [],
+        outcomeStatus: "completed_in_business_terms",
+        startedAt: Date.parse("2026-11-07T10:00:00.000Z"),
+        endedAt: Date.parse("2026-11-07T11:00:00.000Z"),
+        actors: ["Finance Controller"],
+        departmentId: finDept.id,
+        metadata: { departmentRestricted: true },
+      },
+    ]);
 
-    const graceDeptCtx = await okHttp<ProcessContextResult>("copilot.process.context", {
-      processId: multiDecImport.process.id,
-    }, grace);
+    const graceDeptCtx = await okHttp<ProcessContextResult>(
+      "copilot.process.context",
+      {
+        processId: multiDecImport.process.id,
+      },
+      grace,
+    );
     assert.ok(
       graceDeptCtx.similarSuccessfulCases.some((c) => c.caseKey === "case:finance-dept-only"),
       "Grace (member of child dept FP&A under Finance) MUST see Finance-restricted case via departmentChain",
     );
 
-    const bobDeptCtx = await okHttp<ProcessContextResult>("copilot.process.context", {
-      processId: multiDecImport.process.id,
-    }, bob);
+    const bobDeptCtx = await okHttp<ProcessContextResult>(
+      "copilot.process.context",
+      {
+        processId: multiDecImport.process.id,
+      },
+      bob,
+    );
     assert.ok(
       !bobDeptCtx.similarSuccessfulCases.some((c) => c.caseKey === "case:finance-dept-only"),
       "Bob (outside Finance department) MUST NOT see Finance-restricted case",
@@ -949,16 +1234,32 @@ for (const engine of engines) {
     //     Exporting with `processId: xesImport.process.id` includes ONLY that
     //     process's events/cases and excludes unrelated workspace activity!
     // -------------------------------------------------------------------------
-    const scopedExport = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "ocel2_json",
-      processId: xesImport.process.id,
-    }, ada);
+    const scopedExport = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "ocel2_json",
+        processId: xesImport.process.id,
+      },
+      ada,
+    );
     const scopedLog = JSON.parse(scopedExport.content) as Ocel2Log;
-    assert.ok(scopedLog.events.some((e) => e.type === "Submit Vendor Application"), "Scoped export must contain target process events");
-    assert.ok(scopedLog.objects.some((o) => o.id === "case:vendor-case-101"), "Scoped export must contain target process case");
-    assert.ok(!scopedExport.content.includes("corr-q4-deal-2"), "Scoped export MUST exclude unrelated workspace trace spans");
+    assert.ok(
+      scopedLog.events.some((e) => e.type === "Submit Vendor Application"),
+      "Scoped export must contain target process events",
+    );
+    assert.ok(
+      scopedLog.objects.some((o) => o.id === "case:vendor-case-101"),
+      "Scoped export must contain target process case",
+    );
+    assert.ok(
+      !scopedExport.content.includes("corr-q4-deal-2"),
+      "Scoped export MUST exclude unrelated workspace trace spans",
+    );
     assert.ok(!scopedExport.content.includes("erp.invoice.settle"), "Scoped export MUST exclude unrelated ERP spans");
-    assert.ok(!scopedLog.objects.some((o) => o.id === `decision:${publicDec.id}`), "Scoped export MUST exclude unrelated workspace decisions");
+    assert.ok(
+      !scopedLog.objects.some((o) => o.id === `decision:${publicDec.id}`),
+      "Scoped export MUST exclude unrelated workspace decisions",
+    );
 
     // -------------------------------------------------------------------------
     // 12. XES `org:role` vs `org:resource` Regression:
@@ -984,33 +1285,55 @@ for (const engine of engines) {
     </event>
   </trace>
 </log>`;
-    const roleXesImport = await okHttp<ProcessStandardsImportResult>("models.process.standards.import", {
-      format: "xes",
-      sourceName: "privacy-role-check.xes",
-      payload: roleVsResourceXes,
-    }, ada);
-    const roleXesCtx = await okHttp<ProcessContextResult>("copilot.process.context", {
-      processId: roleXesImport.process.id,
-    }, bob);
+    const roleXesImport = await okHttp<ProcessStandardsImportResult>(
+      "models.process.standards.import",
+      {
+        format: "xes",
+        sourceName: "privacy-role-check.xes",
+        payload: roleVsResourceXes,
+      },
+      ada,
+    );
+    const roleXesCtx = await okHttp<ProcessContextResult>(
+      "copilot.process.context",
+      {
+        processId: roleXesImport.process.id,
+      },
+      bob,
+    );
     assert.deepEqual(roleXesCtx.typicalRoles, ["Compliance Auditor"]);
-    assert.ok(!JSON.stringify(roleXesCtx).includes("Jane Secretname"), "org:resource full name MUST NOT leak into process context");
-    assert.ok(!JSON.stringify(roleXesCtx).includes("John Privateperson"), "org:resource full name MUST NOT leak into process context");
+    assert.ok(
+      !JSON.stringify(roleXesCtx).includes("Jane Secretname"),
+      "org:resource full name MUST NOT leak into process context",
+    );
+    assert.ok(
+      !JSON.stringify(roleXesCtx).includes("John Privateperson"),
+      "org:resource full name MUST NOT leak into process context",
+    );
 
     // -------------------------------------------------------------------------
     // 13. Defense-in-Depth (#9):
     //     a) Per-export random nonce pseudonymization (different actor_* across exports)
     //     b) CloudEvents structured payloadSchema check (no fallback to envelope id/type)
     // -------------------------------------------------------------------------
-    const exportA = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "ocel2_json",
-      sinceMs: nowMs - dayMs,
-      untilMs: nowMs + dayMs,
-    }, ada);
-    const exportB = await okHttp<ProcessStandardsExportResult>("models.process.standards.export", {
-      format: "ocel2_json",
-      sinceMs: nowMs - dayMs,
-      untilMs: nowMs + dayMs,
-    }, ada);
+    const exportA = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "ocel2_json",
+        sinceMs: nowMs - dayMs,
+        untilMs: nowMs + dayMs,
+      },
+      ada,
+    );
+    const exportB = await okHttp<ProcessStandardsExportResult>(
+      "models.process.standards.export",
+      {
+        format: "ocel2_json",
+        sinceMs: nowMs - dayMs,
+        untilMs: nowMs + dayMs,
+      },
+      ada,
+    );
     const actorsA = new Set(
       (JSON.parse(exportA.content) as Ocel2Log).events
         .flatMap((e) => e.attributes ?? [])
@@ -1025,19 +1348,26 @@ for (const engine of engines) {
     );
     assert.ok(actorsA.size >= 1 && actorsB.size >= 1, "Expected pseudonymized actor_* attributes in both exports");
     for (const pseudo of actorsA) {
-      assert.ok(!actorsB.has(pseudo), `Pseudonym ${pseudo} MUST NOT repeat across independent exports (per-export random nonce)`);
+      assert.ok(
+        !actorsB.has(pseudo),
+        `Pseudonym ${pseudo} MUST NOT repeat across independent exports (per-export random nonce)`,
+      );
     }
 
-    const schemaHook = await okHttp<IncomingWebhookWithSecret>("automation.webhook.create", {
-      flowId: createdFlow.id,
-      hmacMode: "standard_webhooks",
-      runAsKind: "owner",
-      payloadSchema: {
-        type: "object",
-        required: ["id", "type"],
-        properties: { id: { type: "string" }, type: { type: "string" } },
+    const schemaHook = await okHttp<IncomingWebhookWithSecret>(
+      "automation.webhook.create",
+      {
+        flowId: createdFlow.id,
+        hmacMode: "standard_webhooks",
+        runAsKind: "owner",
+        payloadSchema: {
+          type: "object",
+          required: ["id", "type"],
+          properties: { id: { type: "string" }, type: { type: "string" } },
+        },
       },
-    }, ada);
+      ada,
+    );
     const schemaHookPath = new URL(schemaHook.url).pathname;
     const emptyDataCe = JSON.stringify({
       specversion: "1.0",

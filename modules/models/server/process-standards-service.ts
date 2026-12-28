@@ -22,14 +22,14 @@ import type {
 import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import type { DecisionEvidencePort, ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { Events } from "@open-workspace/server-core/events";
 import type { OntologyInfoPort } from "@open-workspace/server-core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { CrossSystemOutcomesRepository } from "@open-workspace/server-core/outcomes-stages";
 import type { ProcessContextPort, ProcessStandardsRepository } from "@open-workspace/server-core/process-standards";
-import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
+import type { DecisionEvidencePort, ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import { privilegeRefusal } from "@open-workspace/server-core/refusals";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import type { ProcessOpsRepository } from "./process-ops-repository.ts";
 import {
   bpmn2ModelToProcessSteps,
@@ -103,13 +103,15 @@ export interface ProcessStandardsListImportsInput {
 
 function tokenizeQuery(text: string | undefined): string[] {
   if (!text) return [];
-  return [...new Set(
-    text
-      .toLowerCase()
-      .split(/[\s,.;:/\\()[\]{}|_-]+/)
-      .map((t) => t.trim())
-      .filter((t) => t.length >= 2),
-  )];
+  return [
+    ...new Set(
+      text
+        .toLowerCase()
+        .split(/[\s,.;:/\\()[\]{}|_-]+/)
+        .map((t) => t.trim())
+        .filter((t) => t.length >= 2),
+    ),
+  ];
 }
 
 function scoreOverlap(tokens: readonly string[], haystack: string): number {
@@ -180,7 +182,10 @@ function decodeBase64Strict(raw: string): Buffer {
   }
   const estimatedBytes = Math.floor((cleaned.length * 3) / 4);
   if (estimatedBytes > MAX_OCEL_SQLITE_BYTES) {
-    throw new WorkspaceError("invalid_input", `OCEL 2.0 SQLite payload exceeds the ${MAX_OCEL_SQLITE_BYTES}-byte limit.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `OCEL 2.0 SQLite payload exceeds the ${MAX_OCEL_SQLITE_BYTES}-byte limit.`,
+    );
   }
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(cleaned) || cleaned.length % 4 !== 0) {
     throw new WorkspaceError("invalid_input", "OCEL 2.0 SQLite payload must be valid base64.");
@@ -188,7 +193,10 @@ function decodeBase64Strict(raw: string): Buffer {
   return Buffer.from(cleaned, "base64");
 }
 
-function mergeProcessSteps(existing: readonly ProcessStepDefinition[], incoming: readonly ProcessStepDefinition[]): ProcessStepDefinition[] {
+function mergeProcessSteps(
+  existing: readonly ProcessStepDefinition[],
+  incoming: readonly ProcessStepDefinition[],
+): ProcessStepDefinition[] {
   const byId = new Map<string, ProcessStepDefinition>();
   for (const step of existing) {
     byId.set(step.id, { ...step, transitionsTo: [...step.transitionsTo] });
@@ -239,23 +247,30 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
     }
   }
 
-  async function writeAudit(context: ExecutionContext, capability: string, ending: string, resourceId?: string): Promise<void> {
-    await audit.add({
-      id: randomUUID(),
-      workspace: context.workspace,
-      at: now(),
-      actor: context.actor,
-      channel: context.channel,
-      capability,
-      outcome: "done",
-      requestId: context.requestId,
-      ...(context.correlationId ? { correlationId: context.correlationId } : {}),
-      operation: {
-        service: "models",
-        ...(resourceId ? { resource: { workspace: context.workspace, type: "models.process", id: resourceId } } : {}),
-        ending,
-      },
-    }).catch(() => undefined);
+  async function writeAudit(
+    context: ExecutionContext,
+    capability: string,
+    ending: string,
+    resourceId?: string,
+  ): Promise<void> {
+    await audit
+      .add({
+        id: randomUUID(),
+        workspace: context.workspace,
+        at: now(),
+        actor: context.actor,
+        channel: context.channel,
+        capability,
+        outcome: "done",
+        requestId: context.requestId,
+        ...(context.correlationId ? { correlationId: context.correlationId } : {}),
+        operation: {
+          service: "models",
+          ...(resourceId ? { resource: { workspace: context.workspace, type: "models.process", id: resourceId } } : {}),
+          ending,
+        },
+      })
+      .catch(() => undefined);
   }
 
   async function assembleWorkspaceOcel2(
@@ -296,8 +311,9 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
     // Optional process lookup (by id or slug). When specified, strictly scope every source to `targetProcess`.
     let targetProcess: ProcessCatalogEntry | undefined;
     if (input.processId) {
-      targetProcess = (await processOpsRepository.getProcess(workspace, input.processId))
-        ?? (await processOpsRepository.getProcessBySlug(workspace, input.processId));
+      targetProcess =
+        (await processOpsRepository.getProcess(workspace, input.processId)) ??
+        (await processOpsRepository.getProcessBySlug(workspace, input.processId));
       if (!targetProcess) {
         throw new WorkspaceError("not_found", `Process "${input.processId}" was not found.`);
       }
@@ -369,7 +385,11 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
       }
     };
 
-    const ensureCaseObject = (correlationId: string, timeIso: string, attrs?: Array<{ name: string; value: string }>) => {
+    const ensureCaseObject = (
+      correlationId: string,
+      timeIso: string,
+      attrs?: Array<{ name: string; value: string }>,
+    ) => {
       const caseObjId = correlationId.startsWith("case:") ? correlationId : `case:${correlationId}`;
       caseIds.add(caseObjId);
       registerObject({
@@ -429,12 +449,12 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         const corrKey = dec.projectId ? `project:${dec.projectId}:decision:${dec.id}` : `decision:${dec.id}`;
         if (targetProcess && allowedCorrelations && allowedDecisionIds) {
           const decProcessMatch =
-            dec.typeId === targetProcess.slug
-            || dec.typeId === targetProcess.id
-            || dec.fields?.processId === targetProcess.id
-            || dec.fields?.processSlug === targetProcess.slug
-            || allowedDecisionIds.has(dec.id)
-            || allowedCorrelations.has(corrKey);
+            dec.typeId === targetProcess.slug ||
+            dec.typeId === targetProcess.id ||
+            dec.fields?.processId === targetProcess.id ||
+            dec.fields?.processSlug === targetProcess.slug ||
+            allowedDecisionIds.has(dec.id) ||
+            allowedCorrelations.has(corrKey);
           if (!decProcessMatch) continue;
           allowedDecisionIds.add(dec.id);
           allowedCorrelations.add(corrKey);
@@ -444,16 +464,17 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         const ladderSteps = crossSystemOutcomes
           ? await crossSystemOutcomes.listOutcomeSteps(workspace, dec.id).catch(() => [])
           : [];
-        const hasConfirmedOutcome = dec.outcomeSteps.some(
-          (s) => s.status === "completed" && s.gradedOutcome === "completed_in_business_terms",
-        ) || ladderSteps.some(
-          (s) => s.status === "reached" && s.gradedOutcome === "completed_in_business_terms" && s.supersededAt === undefined,
-        );
+        const hasConfirmedOutcome =
+          dec.outcomeSteps.some((s) => s.status === "completed" && s.gradedOutcome === "completed_in_business_terms") ||
+          ladderSteps.some(
+            (s) =>
+              s.status === "reached" &&
+              s.gradedOutcome === "completed_in_business_terms" &&
+              s.supersededAt === undefined,
+          );
         const caseObjId = ensureCaseObject(corrKey, dec.createdAt, [
           ...(dec.departmentId ? [{ name: "departmentId", value: dec.departmentId }] : []),
-          ...(hasConfirmedOutcome
-            ? [{ name: "outcome_status", value: "completed_in_business_terms" }]
-            : []),
+          ...(hasConfirmedOutcome ? [{ name: "outcome_status", value: "completed_in_business_terms" }] : []),
         ]);
 
         const decAttrs: Array<{ name: string; time: string; value: string }> = [
@@ -464,7 +485,8 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         ];
         if (dec.typeId) decAttrs.push({ name: "decisionTypeId", time: dec.createdAt, value: dec.typeId });
         if (dec.departmentId) decAttrs.push({ name: "departmentId", time: dec.createdAt, value: dec.departmentId });
-        if (dec.choice?.optionId) decAttrs.push({ name: "chosenOptionId", time: decidedAt ?? dec.updatedAt, value: dec.choice.optionId });
+        if (dec.choice?.optionId)
+          decAttrs.push({ name: "chosenOptionId", time: decidedAt ?? dec.updatedAt, value: dec.choice.optionId });
         if (!dec.sensitivityLabelId) {
           decAttrs.push({ name: "question", time: dec.createdAt, value: dec.question.slice(0, 200) });
         }
@@ -506,7 +528,9 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
               ...(deciderActor ? [{ name: "org:resource", value: deciderActor }] : []),
               { name: "lifecycle:transition", value: "complete" },
               ...(dec.choice?.optionId ? [{ name: "chosen_option_id", value: dec.choice.optionId }] : []),
-              ...(dec.choice?.optionVersion !== undefined ? [{ name: "chosen_option_version", value: String(dec.choice.optionVersion) }] : []),
+              ...(dec.choice?.optionVersion !== undefined
+                ? [{ name: "chosen_option_version", value: String(dec.choice.optionVersion) }]
+                : []),
             ],
             relationships: [
               { objectId: caseObjId, qualifier: "belongs_to_case" },
@@ -527,7 +551,10 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
               { name: "correlation_id", value: corrKey },
               { name: "step_key", value: step.stepKey },
               { name: "graded_outcome", value: step.gradedOutcome },
-              { name: "outcome_status", value: step.gradedOutcome === "completed_in_business_terms" ? "completed_in_business_terms" : "unknown" },
+              {
+                name: "outcome_status",
+                value: step.gradedOutcome === "completed_in_business_terms" ? "completed_in_business_terms" : "unknown",
+              },
               { name: "lifecycle:transition", value: "complete" },
             ],
             relationships: [
@@ -546,7 +573,13 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
               { name: "correlation_id", value: corrKey },
               { name: "step_key", value: lStep.stepKey },
               { name: "graded_outcome", value: lStep.gradedOutcome },
-              { name: "outcome_status", value: lStep.status === "reached" && lStep.gradedOutcome === "completed_in_business_terms" ? "completed_in_business_terms" : "unknown" },
+              {
+                name: "outcome_status",
+                value:
+                  lStep.status === "reached" && lStep.gradedOutcome === "completed_in_business_terms"
+                    ? "completed_in_business_terms"
+                    : "unknown",
+              },
               { name: "lifecycle:transition", value: "complete" },
             ],
             relationships: [
@@ -572,9 +605,14 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
               { name: "sourceResourceType", time: item.recordedAt, value: item.anchor.resource.type },
             ];
             if (item.stance) evObjAttrs.push({ name: "stance", time: item.recordedAt, value: item.stance });
-            if (item.gradedOutcome) evObjAttrs.push({ name: "gradedOutcome", time: item.recordedAt, value: item.gradedOutcome });
+            if (item.gradedOutcome)
+              evObjAttrs.push({ name: "gradedOutcome", time: item.recordedAt, value: item.gradedOutcome });
             if (item.provenance.wasDerivedFrom?.length) {
-              evObjAttrs.push({ name: "wasDerivedFrom", time: item.recordedAt, value: item.provenance.wasDerivedFrom.join(",") });
+              evObjAttrs.push({
+                name: "wasDerivedFrom",
+                time: item.recordedAt,
+                value: item.provenance.wasDerivedFrom.join(","),
+              });
             }
 
             registerObject({
@@ -719,7 +757,10 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         if (!matchesProcessScope({ correlationId: g.correlationId, decisionId: g.decisionId })) continue;
         const timeIso = new Date(g.recordedAt).toISOString();
         const caseObjId = ensureCaseObject(g.correlationId, timeIso, [
-          { name: "outcome_status", value: g.gradedOutcome === "completed_in_business_terms" ? "completed_in_business_terms" : "unknown" },
+          {
+            name: "outcome_status",
+            value: g.gradedOutcome === "completed_in_business_terms" ? "completed_in_business_terms" : "unknown",
+          },
         ]);
         const rels: Array<{ objectId: string; qualifier: string }> = [
           { objectId: caseObjId, qualifier: "belongs_to_case" },
@@ -733,7 +774,10 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
             { name: "correlation_id", value: g.correlationId },
             { name: "connection_id", value: g.connectionId },
             { name: "graded_outcome", value: g.gradedOutcome },
-            { name: "outcome_status", value: g.gradedOutcome === "completed_in_business_terms" ? "completed_in_business_terms" : "unknown" },
+            {
+              name: "outcome_status",
+              value: g.gradedOutcome === "completed_in_business_terms" ? "completed_in_business_terms" : "unknown",
+            },
             { name: "lifecycle:transition", value: "complete" },
           ],
           relationships: rels,
@@ -767,7 +811,8 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         ];
         if (ev.subject && ev.resourcetype) {
           const objType = ev.resourcetype === "projects.decision" ? "Decision" : ev.resourcetype;
-          const objId = ev.resourcetype === "projects.decision" ? `decision:${ev.subject}` : `${ev.resourcetype}:${ev.subject}`;
+          const objId =
+            ev.resourcetype === "projects.decision" ? `decision:${ev.subject}` : `${ev.resourcetype}:${ev.subject}`;
           registerObject({
             id: objId,
             type: objType,
@@ -803,7 +848,8 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         }
       }
       if (!allDecisionsReadable) continue;
-      const caseStartIso = c.startedAt !== undefined ? new Date(c.startedAt).toISOString() : new Date(now()).toISOString();
+      const caseStartIso =
+        c.startedAt !== undefined ? new Date(c.startedAt).toISOString() : new Date(now()).toISOString();
       const caseObjId = ensureCaseObject(c.caseKey, caseStartIso, [
         { name: "processId", value: c.processId },
         { name: "outcome_status", value: c.outcomeStatus },
@@ -849,7 +895,15 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
       const caseObjId = ensureCaseObject(inst.correlationId, startIso, [
         { name: "processId", value: inst.processId },
         ...(inst.departmentId ? [{ name: "departmentId", value: inst.departmentId }] : []),
-        { name: "outcome_status", value: inst.outcome === "completed" ? "completed_in_business_terms" : inst.outcome === "abandoned" ? "failed" : "unknown" },
+        {
+          name: "outcome_status",
+          value:
+            inst.outcome === "completed"
+              ? "completed_in_business_terms"
+              : inst.outcome === "abandoned"
+                ? "failed"
+                : "unknown",
+        },
       ]);
       registerEvent({
         id: `ev:procinst.start:${inst.id}`,
@@ -871,7 +925,15 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
             { name: "correlation_id", value: inst.correlationId },
             { name: "process_id", value: inst.processId },
             { name: "outcome", value: inst.outcome },
-            { name: "outcome_status", value: inst.outcome === "completed" ? "completed_in_business_terms" : inst.outcome === "abandoned" ? "failed" : "unknown" },
+            {
+              name: "outcome_status",
+              value:
+                inst.outcome === "completed"
+                  ? "completed_in_business_terms"
+                  : inst.outcome === "abandoned"
+                    ? "failed"
+                    : "unknown",
+            },
             { name: "lifecycle:transition", value: "complete" },
           ],
           relationships: [{ objectId: caseObjId, qualifier: "belongs_to_case" }],
@@ -918,10 +980,7 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
     context: ExecutionContext,
     input: ProcessStandardsExportInput,
   ): Promise<ProcessStandardsExportResult> {
-    await requirePrivilege(
-      context,
-      ["models.process.manage", "models.learning.manage"],
-    );
+    await requirePrivilege(context, ["models.process.manage", "models.learning.manage"]);
 
     const generatedAt = new Date(now()).toISOString();
 
@@ -933,9 +992,12 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
       if (input.flowId) {
         const capReg = options.capabilities?.();
         if (!capReg) {
-          throw new WorkspaceError("unavailable", "Capability registry is unavailable to read the flow for BPMN 2.0 export.");
+          throw new WorkspaceError(
+            "unavailable",
+            "Capability registry is unavailable to read the flow for BPMN 2.0 export.",
+          );
         }
-        const flowView = await capReg.execute("automation.flow.get", { id: input.flowId }, context) as {
+        const flowView = (await capReg.execute("automation.flow.get", { id: input.flowId }, context)) as {
           id?: string;
           name?: string;
           definition?: Record<string, unknown>;
@@ -944,8 +1006,11 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         if (!definition || typeof definition !== "object") {
           throw new WorkspaceError("not_found", `Flow "${input.flowId}" could not be read for BPMN 2.0 export.`);
         }
-        const flowName = flowView?.name
-          ?? (definition.document && typeof definition.document === "object" && typeof (definition.document as Record<string, unknown>).name === "string"
+        const flowName =
+          flowView?.name ??
+          (definition.document &&
+          typeof definition.document === "object" &&
+          typeof (definition.document as Record<string, unknown>).name === "string"
             ? String((definition.document as Record<string, unknown>).name)
             : input.flowId);
         exported = exportOpenWorkflowToBpmn2(input.flowId, flowName, definition);
@@ -953,11 +1018,14 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         exportedResourceId = input.flowId;
       } else {
         const proc = input.processId
-          ? ((await processOpsRepository.getProcess(context.workspace, input.processId))
-            ?? (await processOpsRepository.getProcessBySlug(context.workspace, input.processId)))
+          ? ((await processOpsRepository.getProcess(context.workspace, input.processId)) ??
+            (await processOpsRepository.getProcessBySlug(context.workspace, input.processId)))
           : (await processOpsRepository.listProcesses(context.workspace))[0];
         if (!proc) {
-          throw new WorkspaceError("not_found", "Specify a flowId or processId (or register a process) to export BPMN 2.0.");
+          throw new WorkspaceError(
+            "not_found",
+            "Specify a flowId or processId (or register a process) to export BPMN 2.0.",
+          );
         }
         exported = exportProcessCatalogToBpmn2(proc);
         fileBase = slugifyProcessName(proc.slug);
@@ -965,16 +1033,28 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
       }
 
       const byteLength = Buffer.byteLength(exported.xml, "utf8");
-      await writeAudit(context, "models.process.standards.export", `bpmn2:partial:${exported.nodeCount}`, exportedResourceId);
-      await events?.publish(context, "models.process.standards.exported", {
-        format: "bpmn2",
-        ...(input.processId ? { processId: input.processId } : {}),
-        ...(input.flowId ? { flowId: input.flowId } : {}),
-        eventCount: exported.nodeCount,
-        objectCount: exported.flowCount,
-        caseCount: 0,
-        partial: true,
-      }, { subject: exportedResourceId }).catch(() => undefined);
+      await writeAudit(
+        context,
+        "models.process.standards.export",
+        `bpmn2:partial:${exported.nodeCount}`,
+        exportedResourceId,
+      );
+      await events
+        ?.publish(
+          context,
+          "models.process.standards.exported",
+          {
+            format: "bpmn2",
+            ...(input.processId ? { processId: input.processId } : {}),
+            ...(input.flowId ? { flowId: input.flowId } : {}),
+            eventCount: exported.nodeCount,
+            objectCount: exported.flowCount,
+            caseCount: 0,
+            partial: true,
+          },
+          { subject: exportedResourceId },
+        )
+        .catch(() => undefined);
 
       return {
         format: "bpmn2",
@@ -1035,15 +1115,27 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
       byteLength = Buffer.byteLength(content, "utf8");
     }
 
-    await writeAudit(context, "models.process.standards.export", `${input.format}:events=${assembled.log.events.length}`, input.processId);
-    await events?.publish(context, "models.process.standards.exported", {
-      format: input.format,
-      ...(input.processId ? { processId: input.processId } : {}),
-      eventCount: assembled.log.events.length,
-      objectCount: assembled.log.objects.length,
-      caseCount: assembled.caseCount,
-      partial: false,
-    }, { subject: input.processId }).catch(() => undefined);
+    await writeAudit(
+      context,
+      "models.process.standards.export",
+      `${input.format}:events=${assembled.log.events.length}`,
+      input.processId,
+    );
+    await events
+      ?.publish(
+        context,
+        "models.process.standards.exported",
+        {
+          format: input.format,
+          ...(input.processId ? { processId: input.processId } : {}),
+          eventCount: assembled.log.events.length,
+          objectCount: assembled.log.objects.length,
+          caseCount: assembled.caseCount,
+          partial: false,
+        },
+        { subject: input.processId },
+      )
+      .catch(() => undefined);
 
     return {
       format: input.format,
@@ -1074,10 +1166,7 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
     context: ExecutionContext,
     input: ProcessStandardsImportInput,
   ): Promise<ProcessStandardsImportResult> {
-    await requirePrivilege(
-      context,
-      ["models.process.manage"],
-    );
+    await requirePrivilege(context, ["models.process.manage"]);
 
     const sourceName = input.sourceName.trim();
     if (!sourceName) {
@@ -1101,7 +1190,8 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
       }
     }
 
-    let derivedName = input.processName?.trim() || sourceName.replace(/\.(?:json|sqlite|db|xes|bpmn|xml)$/i, "") || "Imported Process";
+    let derivedName =
+      input.processName?.trim() || sourceName.replace(/\.(?:json|sqlite|db|xes|bpmn|xml)$/i, "") || "Imported Process";
     let sourceKind: "discovered" | "declared" = "discovered";
     let steps: ProcessStepDefinition[] = [];
     let eventCount = 0;
@@ -1111,9 +1201,10 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
     const warnings: string[] = [];
 
     if (input.format === "ocel2_json" || input.format === "ocel2_sqlite") {
-      const parsed = input.format === "ocel2_json"
-        ? parseOcel2Json(input.payload)
-        : parseOcel2SqliteBuffer(decodeBase64Strict(input.payload));
+      const parsed =
+        input.format === "ocel2_json"
+          ? parseOcel2Json(input.payload)
+          : parseOcel2SqliteBuffer(decodeBase64Strict(input.payload));
       warnings.push(...parsed.warnings);
       const derived = deriveCasesAndStepsFromOcel2(parsed.log, extraOntologyTypes);
       warnings.push(...derived.warnings);
@@ -1143,7 +1234,9 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
       steps = parsed.steps;
       eventCount = parsed.eventCount;
       objectCount = parsed.cases.length;
-      ontologyMappings = parsed.cases.length ? [{ sourceType: "Case", ontologyType: "Case", count: parsed.cases.length }] : [];
+      ontologyMappings = parsed.cases.length
+        ? [{ sourceType: "Case", ontologyType: "Case", count: parsed.cases.length }]
+        : [];
       caseRecords = parsed.cases.map((c, idx) => ({
         id: `pscase_${randomUUID()}_${idx}`,
         workspaceId,
@@ -1219,22 +1312,41 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
       }
     });
 
-    await writeAudit(context, "models.process.standards.import", `${input.format}:cases=${caseRecords.length}`, processEntry.id);
-    await events?.publish(context, "models.process.standards.imported", {
-      importId: importRecord.id,
-      format: input.format,
-      processId: processEntry.id,
-      sourceName,
-      eventCount,
-      objectCount,
-      caseCount: caseRecords.length,
-      warningCount: warnings.length,
-    }, { subject: processEntry.id }).catch(() => undefined);
-    await events?.publish(context, "models.process.updated", {
-      processId: processEntry.id,
-      slug: processEntry.slug,
-      action: sourceKind === "declared" ? "registered" : "discovered",
-    }, { subject: processEntry.id }).catch(() => undefined);
+    await writeAudit(
+      context,
+      "models.process.standards.import",
+      `${input.format}:cases=${caseRecords.length}`,
+      processEntry.id,
+    );
+    await events
+      ?.publish(
+        context,
+        "models.process.standards.imported",
+        {
+          importId: importRecord.id,
+          format: input.format,
+          processId: processEntry.id,
+          sourceName,
+          eventCount,
+          objectCount,
+          caseCount: caseRecords.length,
+          warningCount: warnings.length,
+        },
+        { subject: processEntry.id },
+      )
+      .catch(() => undefined);
+    await events
+      ?.publish(
+        context,
+        "models.process.updated",
+        {
+          processId: processEntry.id,
+          slug: processEntry.slug,
+          action: sourceKind === "declared" ? "registered" : "discovered",
+        },
+        { subject: processEntry.id },
+      )
+      .catch(() => undefined);
 
     return {
       importRecord,
@@ -1258,10 +1370,7 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
     context: ExecutionContext,
     input: ProcessStandardsListImportsInput = {},
   ): Promise<{ imports: ProcessStandardsImportRecord[] }> {
-    await requirePrivilege(
-      context,
-      ["models.process.manage", "models.learning.manage"],
-    );
+    await requirePrivilege(context, ["models.process.manage", "models.learning.manage"]);
     const imports = await repository.listImports(context.workspace, {
       ...(input.format ? { format: input.format } : {}),
       ...(input.processId ? { processId: input.processId } : {}),
@@ -1322,11 +1431,13 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
       if (input.currentStep && usualPath.length > 0) {
         const target = input.currentStep.trim().toLowerCase();
         const targetSlug = slugifyProcessName(target);
-        currentStep = usualPath.find(
-          (s) => s.id.toLowerCase() === target || s.name.toLowerCase() === target || slugifyProcessName(s.name) === targetSlug,
-        ) ?? usualPath.find(
-          (s) => s.name.toLowerCase().includes(target) || s.id.toLowerCase().includes(target),
-        );
+        currentStep =
+          usualPath.find(
+            (s) =>
+              s.id.toLowerCase() === target ||
+              s.name.toLowerCase() === target ||
+              slugifyProcessName(s.name) === targetSlug,
+          ) ?? usualPath.find((s) => s.name.toLowerCase().includes(target) || s.id.toLowerCase().includes(target));
       }
 
       let typicalNextSteps: ProcessContextStepSummary[] = [];
@@ -1347,9 +1458,7 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         typicalNextSteps = [usualPath[0]!];
       }
 
-      const typicalRoles = [...new Set(
-        usualPath.map((s) => s.role).filter((r): r is string => Boolean(r)),
-      )];
+      const typicalRoles = [...new Set(usualPath.map((s) => s.role).filter((r): r is string => Boolean(r)))];
 
       // 3. Gather rights-filtered past cases ending STRICTLY in `completed_in_business_terms` (Y.9)
       const projectRecordsPort = options.decisions?.();
@@ -1437,9 +1546,10 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         if (queryTokens.length > 0 && !matchedProcess && score === 0) continue;
 
         const safeRoles = [...new Set(c.actors.map(safeRoleLabel).filter((r): r is string => Boolean(r)))];
-        const durationMs = c.startedAt !== undefined && c.endedAt !== undefined && c.endedAt >= c.startedAt
-          ? c.endedAt - c.startedAt
-          : undefined;
+        const durationMs =
+          c.startedAt !== undefined && c.endedAt !== undefined && c.endedAt >= c.startedAt
+            ? c.endedAt - c.startedAt
+            : undefined;
 
         examples.push({
           caseId: c.id,
@@ -1459,10 +1569,12 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
 
       // Source B: Live workspace decisions strictly visible to caller (`PROJECT_RECORDS_PORT` enforces live rights!)
       if (projectRecordsPort) {
-        const listed = await projectRecordsPort.listDecisions(context, {
-          ...(input.departmentId ? { departmentId: input.departmentId } : {}),
-          limit: 200,
-        }).catch(() => ({ decisions: [] }));
+        const listed = await projectRecordsPort
+          .listDecisions(context, {
+            ...(input.departmentId ? { departmentId: input.departmentId } : {}),
+            limit: 200,
+          })
+          .catch(() => ({ decisions: [] }));
 
         const gradedByDecision = new Map<string, Set<string>>();
         if (crossSystemOutcomes) {
@@ -1481,11 +1593,16 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
           const ladderSteps = crossSystemOutcomes
             ? await crossSystemOutcomes.listOutcomeSteps(workspaceId, dec.id).catch(() => [])
             : [];
-          const hasConfirmedLadder = dec.outcomeSteps.some(
-            (s) => s.status === "completed" && s.gradedOutcome === "completed_in_business_terms",
-          ) || ladderSteps.some(
-            (s) => s.status === "reached" && s.gradedOutcome === "completed_in_business_terms" && s.supersededAt === undefined,
-          );
+          const hasConfirmedLadder =
+            dec.outcomeSteps.some(
+              (s) => s.status === "completed" && s.gradedOutcome === "completed_in_business_terms",
+            ) ||
+            ladderSteps.some(
+              (s) =>
+                s.status === "reached" &&
+                s.gradedOutcome === "completed_in_business_terms" &&
+                s.supersededAt === undefined,
+            );
           const hasConfirmedOutside = gradedByDecision.get(dec.id)?.has("completed_in_business_terms") ?? false;
           if (!hasConfirmedLadder && !hasConfirmedOutside) {
             excludedNonConfirmedCount += 1;
@@ -1499,14 +1616,21 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
           if (combinedTokens.length > 0 && score === 0) continue;
 
           const startMs = Date.parse(dec.createdAt);
-          const confirmedStepTime = dec.outcomeSteps.find((s) => s.gradedOutcome === "completed_in_business_terms")?.recordedAt
-            ?? (() => {
-              const ls = ladderSteps.find((s) => s.status === "reached" && s.gradedOutcome === "completed_in_business_terms" && s.supersededAt === undefined);
+          const confirmedStepTime =
+            dec.outcomeSteps.find((s) => s.gradedOutcome === "completed_in_business_terms")?.recordedAt ??
+            (() => {
+              const ls = ladderSteps.find(
+                (s) =>
+                  s.status === "reached" &&
+                  s.gradedOutcome === "completed_in_business_terms" &&
+                  s.supersededAt === undefined,
+              );
               return ls ? new Date(ls.recordedAt).toISOString() : undefined;
             })();
           const endStr = confirmedStepTime ?? dec.choice?.decidedAt ?? dec.updatedAt;
           const endMs = Date.parse(endStr);
-          const durationMs = Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs ? endMs - startMs : undefined;
+          const durationMs =
+            Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs ? endMs - startMs : undefined;
           const chosenOpt = dec.choice?.optionId ? dec.options.find((o) => o.id === dec.choice!.optionId) : undefined;
           const stepLabels: string[] = [
             "Decision opened",
@@ -1532,10 +1656,12 @@ export function createProcessStandardsService(options: ProcessStandardsServiceOp
         }
       }
 
-      examples.sort((a, b) =>
-        b.similarityScore - a.similarityScore
-        || (b.endedAt ?? "").localeCompare(a.endedAt ?? "")
-        || a.caseId.localeCompare(b.caseId));
+      examples.sort(
+        (a, b) =>
+          b.similarityScore - a.similarityScore ||
+          (b.endedAt ?? "").localeCompare(a.endedAt ?? "") ||
+          a.caseId.localeCompare(b.caseId),
+      );
       const topExamples = examples.slice(0, limit);
 
       const matched = Boolean(matchedProcess || topExamples.length > 0);

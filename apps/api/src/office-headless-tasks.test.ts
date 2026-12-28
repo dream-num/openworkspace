@@ -5,68 +5,101 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import pg from "pg";
 import type { TaskView } from "@open-workspace/core/task";
 import { removeTestDirectory } from "@open-workspace/database/testing/directory";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { readConfig } from "@open-workspace/server-core/config";
+import pg from "pg";
 import { compose } from "./server.ts";
 import { accountsServer, kindGrant, type Headers } from "./testing.ts";
 
-test("the first Smart Doc loads the Linux formula binding without network diagnostics", {
-  skip: process.platform !== "linux" || process.env.UNIVER_NODE_SDK_RUNTIME_DIR_OVERRIDE !== undefined,
-}, async (context) => {
-  const { capability, person } = await accountsServer(context, { WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50" });
-  const writer = await person("writer", "member");
-  const report = process.report;
-  assert.ok("excludeNetwork" in report);
-  const previous = report.excludeNetwork;
-  context.after(() => { report.excludeNetwork = previous; });
-  report.excludeNetwork = false;
-  const original = report.getReport.bind(report);
-  const probes: unknown[] = [];
-  const afterLoad: unknown[] = [];
-  context.mock.method(report, "getReport", (error?: Error) => {
-    probes.push(report.excludeNetwork);
-    queueMicrotask(() => afterLoad.push(report.excludeNetwork));
-    assert.equal(report.excludeNetwork, true, "libc detection must not resolve network interfaces");
-    return original(error);
-  });
+test(
+  "the first Smart Doc loads the Linux formula binding without network diagnostics",
+  {
+    skip: process.platform !== "linux" || process.env.UNIVER_NODE_SDK_RUNTIME_DIR_OVERRIDE !== undefined,
+  },
+  async (context) => {
+    const { capability, person } = await accountsServer(context, {
+      WORKSPACE_WORKER: "embedded",
+      WORKSPACE_WORKER_INTERVAL: "50",
+    });
+    const writer = await person("writer", "member");
+    const report = process.report;
+    assert.ok("excludeNetwork" in report);
+    const previous = report.excludeNetwork;
+    context.after(() => {
+      report.excludeNetwork = previous;
+    });
+    report.excludeNetwork = false;
+    const original = report.getReport.bind(report);
+    const probes: unknown[] = [];
+    const afterLoad: unknown[] = [];
+    context.mock.method(report, "getReport", (error?: Error) => {
+      probes.push(report.excludeNetwork);
+      queueMicrotask(() => afterLoad.push(report.excludeNetwork));
+      assert.equal(report.excludeNetwork, true, "libc detection must not resolve network interfaces");
+      return original(error);
+    });
 
-  const created = await capability("office.document.create", { kind: "smartdoc", name: "Cold start", text: "# Friday\n\nReady for review." }, writer);
-  assert.equal(created.status, 200, JSON.stringify(created.body));
-  assert.deepEqual(probes, [true]);
-  assert.deepEqual(afterLoad, [false]);
-  assert.equal(report.excludeNetwork, false);
-  const read = await capability("office.doc.read", { id: created.body.id }, writer);
-  assert.equal(read.status, 200);
-  assert.match(read.body, /Ready for review\./);
-  assert.deepEqual(probes, [true]);
-});
+    const created = await capability(
+      "office.document.create",
+      { kind: "smartdoc", name: "Cold start", text: "# Friday\n\nReady for review." },
+      writer,
+    );
+    assert.equal(created.status, 200, JSON.stringify(created.body));
+    assert.deepEqual(probes, [true]);
+    assert.deepEqual(afterLoad, [false]);
+    assert.equal(report.excludeNetwork, false);
+    const read = await capability("office.doc.read", { id: created.body.id }, writer);
+    assert.equal(read.status, 200);
+    assert.match(read.body, /Ready for review\./);
+    assert.deepEqual(probes, [true]);
+  },
+);
 
 for (const database of ["sqlite", "postgres"] as const) {
   test(`queued document work recovers the original append when its SDK acknowledgement is lost (${database})`, async () => {
     const data = await mkdtemp(join(tmpdir(), "headless-office-"));
     const postgres = database === "postgres" ? await startTestPostgres() : undefined;
     const url = await postgres?.database();
-    const server = await compose(readConfig({ WORKSPACE_DATA: data, WORKSPACE_DATABASE: database, WORKSPACE_DATABASE_URL: url,
-      WORKSPACE_MODULES: "files,office,exchange", WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process", WORKSPACE_WORKER_INTERVAL: "50" }));
+    const server = await compose(
+      readConfig({
+        WORKSPACE_DATA: data,
+        WORKSPACE_DATABASE: database,
+        WORKSPACE_DATABASE_URL: url,
+        WORKSPACE_MODULES: "files,office,exchange",
+        WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
+        WORKSPACE_WORKER_INTERVAL: "50",
+      }),
+    );
     const sqlite = url ? undefined : new DatabaseSync(join(data, "workspace.sqlite"));
     const client = url ? new pg.Client({ connectionString: url }) : undefined;
     await client?.connect();
     async function call<T>(name: string, input: object) {
-      const result = await server.app.inject({ method: "POST", url: `/workspace-api/capabilities/${name}`, payload: input });
+      const result = await server.app.inject({
+        method: "POST",
+        url: `/workspace-api/capabilities/${name}`,
+        payload: input,
+      });
       assert.equal(result.statusCode, 200, result.body);
       return result.json() as T;
     }
     try {
-      const { id } = await call<{ id: string }>("office.document.create", { kind: "doc", name: "Minutes", text: "Begin" });
+      const { id } = await call<{ id: string }>("office.document.create", {
+        kind: "doc",
+        name: "Minutes",
+        text: "Begin",
+      });
       // A real SDK submission has committed, but its success receipt cannot be written to the workspace.
       if (client) {
         await client.query(`CREATE FUNCTION lose_office_ack() RETURNS trigger LANGUAGE plpgsql AS $$
           BEGIN IF NEW.kind = 'office.doc.write' AND NEW.checkpoint::json->>'stage' = 'done' THEN RAISE EXCEPTION 'lost acknowledgement'; END IF; RETURN NEW; END $$`);
-        await client.query("CREATE TRIGGER lose_ack BEFORE UPDATE OF checkpoint ON tasks FOR EACH ROW EXECUTE FUNCTION lose_office_ack()");
-      } else sqlite!.exec(`CREATE TRIGGER lose_ack BEFORE UPDATE OF checkpoint ON tasks WHEN NEW.kind='office.doc.write' AND json_extract(NEW.checkpoint,'$.stage')='done'
+        await client.query(
+          "CREATE TRIGGER lose_ack BEFORE UPDATE OF checkpoint ON tasks FOR EACH ROW EXECUTE FUNCTION lose_office_ack()",
+        );
+      } else
+        sqlite!
+          .exec(`CREATE TRIGGER lose_ack BEFORE UPDATE OF checkpoint ON tasks WHEN NEW.kind='office.doc.write' AND json_extract(NEW.checkpoint,'$.stage')='done'
         BEGIN SELECT RAISE(ABORT, 'lost acknowledgement'); END`);
       const writing = call<string>("office.doc.write", { id, text: "Only once" });
       void writing.catch(() => undefined);
@@ -93,7 +126,11 @@ for (const database of ["sqlite", "postgres"] as const) {
       const revision = await server.app.inject({ method: "POST", url: `/workspace-api/files/${id}/unit`, payload: {} });
       assert.equal(revision.json().revision, 2);
       const jobs = await call<TaskView[]>("workspace.task.list", {});
-      assert.ok(jobs.some((task) => task.kind === "office.doc.read" && task.queue === "office-headless" && task.state === "done"));
+      assert.ok(
+        jobs.some(
+          (task) => task.kind === "office.doc.read" && task.queue === "office-headless" && task.state === "done",
+        ),
+      );
     } finally {
       await server.close();
       sqlite?.close();
@@ -108,11 +145,18 @@ for (const database of ["sqlite", "postgres"] as const) {
   test(`an Office job can be submitted and cancelled with the worker offline (${database})`, async (context) => {
     const pgServer = database === "postgres" ? await startTestPostgres() : undefined;
     const url = await pgServer?.database();
-    const { capability, person, data } = await accountsServer(context, { WORKSPACE_DATABASE: database, WORKSPACE_DATABASE_URL: url ?? "", WORKSPACE_WORKER: "off" });
+    const { capability, person, data } = await accountsServer(context, {
+      WORKSPACE_DATABASE: database,
+      WORKSPACE_DATABASE_URL: url ?? "",
+      WORKSPACE_WORKER: "off",
+    });
     if (pgServer) context.after(() => pgServer.stop());
     const ada = await person("ada", "member");
     const caller = { ...ada, "idempotency-key": "waiting-office-job" };
-    const input = { capability: "office.document.create", input: { kind: "doc", name: "Draft", text: "Waiting for a worker" } };
+    const input = {
+      capability: "office.document.create",
+      input: { kind: "doc", name: "Draft", text: "Waiting for a worker" },
+    };
     const sqlite = url ? undefined : new DatabaseSync(join(data, "workspace.sqlite"));
     const client = url ? new pg.Client({ connectionString: url }) : undefined;
     await client?.connect();
@@ -121,12 +165,20 @@ for (const database of ["sqlite", "postgres"] as const) {
       if (client) {
         await client.query(`CREATE FUNCTION lose_submit_receipt() RETURNS trigger LANGUAGE plpgsql AS $$
           BEGIN IF NEW.capability = 'office.tool.submit' AND NEW.state = 'done' THEN RAISE EXCEPTION 'lost submission receipt'; END IF; RETURN NEW; END $$`);
-        await client.query("CREATE TRIGGER lose_receipt BEFORE UPDATE ON idempotency_keys FOR EACH ROW EXECUTE FUNCTION lose_submit_receipt()");
-      } else sqlite!.exec("CREATE TRIGGER lose_receipt BEFORE UPDATE ON idempotency_keys WHEN NEW.capability='office.tool.submit' AND NEW.state='done' BEGIN SELECT RAISE(ABORT, 'lost submission receipt'); END");
+        await client.query(
+          "CREATE TRIGGER lose_receipt BEFORE UPDATE ON idempotency_keys FOR EACH ROW EXECUTE FUNCTION lose_submit_receipt()",
+        );
+      } else
+        sqlite!.exec(
+          "CREATE TRIGGER lose_receipt BEFORE UPDATE ON idempotency_keys WHEN NEW.capability='office.tool.submit' AND NEW.state='done' BEGIN SELECT RAISE(ABORT, 'lost submission receipt'); END",
+        );
       assert.equal((await capability("office.tool.submit", input, caller)).status, 500);
       if (client) await client.query("DROP TRIGGER lose_receipt ON idempotency_keys");
       else sqlite!.exec("DROP TRIGGER lose_receipt");
-    } finally { sqlite?.close(); await client?.end(); }
+    } finally {
+      sqlite?.close();
+      await client?.end();
+    }
     const already = (await capability("workspace.task.list", { states: ["queued"] }, ada)).body as TaskView[];
     const queued = already.filter((task) => task.kind === "office.document.create");
     assert.equal(queued.length, 1);
@@ -144,10 +196,20 @@ for (const database of ["sqlite", "postgres"] as const) {
 
   test(`Office job content requires its original user and app grant plus current file access (${database})`, async (context) => {
     const pgServer = database === "postgres" ? await startTestPostgres() : undefined;
-    const { capability, app, person } = await accountsServer(context, { WORKSPACE_DATABASE: database, WORKSPACE_DATABASE_URL: await pgServer?.database() ?? "", WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50" });
+    const { capability, app, person } = await accountsServer(context, {
+      WORKSPACE_DATABASE: database,
+      WORKSPACE_DATABASE_URL: (await pgServer?.database()) ?? "",
+      WORKSPACE_WORKER: "embedded",
+      WORKSPACE_WORKER_INTERVAL: "50",
+    });
     if (pgServer) context.after(() => pgServer.stop());
-    const ada = await person("ada", "member"), grace = await person("grace", "member"), admin = await person("admin", "admin");
-    const first = await app("Assistant One", grace, { scope: "read", items: [kindGrant("drive.file", "edit", "read"), kindGrant("workspace.task", "read")] });
+    const ada = await person("ada", "member"),
+      grace = await person("grace", "member"),
+      admin = await person("admin", "admin");
+    const first = await app("Assistant One", grace, {
+      scope: "read",
+      items: [kindGrant("drive.file", "edit", "read"), kindGrant("workspace.task", "read")],
+    });
     const second = await app("Assistant Two", grace, { scope: "read", items: [kindGrant("workspace.task", "read")] });
     const secret = "Quarterly figures are 41719";
     const doc = await capability("office.document.create", { kind: "doc", name: "Private", text: secret }, ada);
@@ -156,7 +218,11 @@ for (const database of ["sqlite", "postgres"] as const) {
     const subject = { kind: "user", id: "grace" };
     assert.equal((await capability("drive.access.grant", { id, subject, role: "viewer" }, ada)).status, 200);
     const enable = async (headers: Headers) => {
-      const accepted = await capability("office.tool.submit", { capability: "office.doc.read", input: { id } }, headers);
+      const accepted = await capability(
+        "office.tool.submit",
+        { capability: "office.doc.read", input: { id } },
+        headers,
+      );
       assert.equal(accepted.status, 200, JSON.stringify(accepted.body));
       const task = { id: accepted.body.id };
       const deadline = Date.now() + 20_000;
@@ -174,7 +240,9 @@ for (const database of ["sqlite", "postgres"] as const) {
       assert.equal((await capability("office.tool.result", task, headers)).status, 404);
     }
     for (const [name, input, headers] of [
-      ["workspace.task.get", task, first.headers], ["workspace.task.list", {}, grace], ["admin.task.list", {}, admin],
+      ["workspace.task.get", task, first.headers],
+      ["workspace.task.list", {}, grace],
+      ["admin.task.list", {}, admin],
     ] as const) {
       const result = await capability(name, input, headers);
       assert.equal(result.status, 200);
@@ -182,10 +250,17 @@ for (const database of ["sqlite", "postgres"] as const) {
       assert.ok(!JSON.stringify(result.body).includes(secret));
       assert.ok(!JSON.stringify(result.body).includes("checkpoint"));
     }
-    const sheet = (await capability("office.document.create", { kind: "sheet", name: "Workbook", rows: [[1]] }, ada)).body.id;
+    const sheet = (await capability("office.document.create", { kind: "sheet", name: "Workbook", rows: [[1]] }, ada))
+      .body.id;
     assert.equal((await capability("drive.access.grant", { id: sheet, subject, role: "viewer" }, ada)).status, 200);
     const privateName = "Payroll-41719";
-    const rejected = (await capability("office.tool.submit", { capability: "office.sheet.read", input: { id: sheet, sheet: privateName } }, first.headers)).body;
+    const rejected = (
+      await capability(
+        "office.tool.submit",
+        { capability: "office.sheet.read", input: { id: sheet, sheet: privateName } },
+        first.headers,
+      )
+    ).body;
     const until = Date.now() + 20_000;
     let failed: TaskView;
     do {

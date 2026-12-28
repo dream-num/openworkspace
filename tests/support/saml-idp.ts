@@ -14,7 +14,8 @@ function derLength(length: number): Buffer {
   for (let n = length; n > 0; n >>= 8) bytes.unshift(n & 0xff);
   return Buffer.from([0x80 | bytes.length, ...bytes]);
 }
-const derTag = (tag: number, content: Buffer) => Buffer.concat([Buffer.from([tag]), derLength(content.length), content]);
+const derTag = (tag: number, content: Buffer) =>
+  Buffer.concat([Buffer.from([tag]), derLength(content.length), content]);
 const derSeq = (...items: Buffer[]) => derTag(0x30, Buffer.concat(items));
 const derSet = (...items: Buffer[]) => derTag(0x31, Buffer.concat(items));
 const derInt = (value: Buffer | number) => {
@@ -35,7 +36,13 @@ const derOid = (oid: number[]) => {
 };
 const derUtcTime = (date: Date) => {
   const p = (n: number) => String(n).padStart(2, "0");
-  return derTag(0x17, Buffer.from(`${p(date.getUTCFullYear() % 100)}${p(date.getUTCMonth() + 1)}${p(date.getUTCDate())}${p(date.getUTCHours())}${p(date.getUTCMinutes())}${p(date.getUTCSeconds())}Z`, "ascii"));
+  return derTag(
+    0x17,
+    Buffer.from(
+      `${p(date.getUTCFullYear() % 100)}${p(date.getUTCMonth() + 1)}${p(date.getUTCDate())}${p(date.getUTCHours())}${p(date.getUTCMinutes())}${p(date.getUTCSeconds())}Z`,
+      "ascii",
+    ),
+  );
 };
 
 const SAML_P = "urn:oasis:names:tc:SAML:2.0:protocol";
@@ -62,9 +69,13 @@ export async function startStandInSamlIdp(user: { email: string; name: string })
   const nameDer = derSeq(derSet(derSeq(derOid([2, 5, 4, 3]), derTag(0x0c, Buffer.from("saml-idp.test", "utf8")))));
   const now = new Date();
   const tbs = derSeq(
-    derTag(0xa0, derInt(2)), derInt(Buffer.from([0x01, 0x02, 0x03, 0x06])), algId, nameDer,
+    derTag(0xa0, derInt(2)),
+    derInt(Buffer.from([0x01, 0x02, 0x03, 0x06])),
+    algId,
+    nameDer,
     derSeq(derUtcTime(new Date(now.getTime() - 60_000)), derUtcTime(new Date(now.getTime() + 365 * 86_400_000))),
-    nameDer, spki,
+    nameDer,
+    spki,
   );
   const certBody = derSeq(tbs, algId, derBitString(sign("sha256", tbs, privateKey))).toString("base64");
   const certificatePem = `-----BEGIN CERTIFICATE-----\n${certBody.match(/.{1,64}/g)!.join("\n")}\n-----END CERTIFICATE-----`;
@@ -92,45 +103,48 @@ export async function startStandInSamlIdp(user: { email: string; name: string })
     const notOnOrAfter = new Date(at + 5 * 60_000).toISOString();
     const assertionId = `_browser_assert_${++assertionCounter}_${at}`;
 
-    const assertionCore = `<saml:Assertion xmlns:saml="${SAML_A}" ID="${assertionId}" IssueInstant="${notBefore}" Version="2.0">`
-      + `<saml:Issuer>${entityId}</saml:Issuer>`
-      + `<saml:Subject>`
-      + `<saml:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress">${user.email}</saml:NameID>`
-      + `<saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer">`
-      + `<saml:SubjectConfirmationData InResponseTo="${requestId}" NotOnOrAfter="${notOnOrAfter}" Recipient="${acsUrl}"></saml:SubjectConfirmationData>`
-      + `</saml:SubjectConfirmation>`
-      + `</saml:Subject>`
-      + `<saml:Conditions NotBefore="${notBefore}" NotOnOrAfter="${notOnOrAfter}">`
-      + `<saml:AudienceRestriction><saml:Audience>${audience}</saml:Audience></saml:AudienceRestriction>`
-      + `</saml:Conditions>`
-      + `<saml:AttributeStatement>`
-      + `<saml:Attribute Name="email"><saml:AttributeValue>${user.email}</saml:AttributeValue></saml:Attribute>`
-      + `<saml:Attribute Name="displayName"><saml:AttributeValue>${user.name}</saml:AttributeValue></saml:Attribute>`
-      + `</saml:AttributeStatement>`
-      + `</saml:Assertion>`;
+    const assertionCore =
+      `<saml:Assertion xmlns:saml="${SAML_A}" ID="${assertionId}" IssueInstant="${notBefore}" Version="2.0">` +
+      `<saml:Issuer>${entityId}</saml:Issuer>` +
+      `<saml:Subject>` +
+      `<saml:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress">${user.email}</saml:NameID>` +
+      `<saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer">` +
+      `<saml:SubjectConfirmationData InResponseTo="${requestId}" NotOnOrAfter="${notOnOrAfter}" Recipient="${acsUrl}"></saml:SubjectConfirmationData>` +
+      `</saml:SubjectConfirmation>` +
+      `</saml:Subject>` +
+      `<saml:Conditions NotBefore="${notBefore}" NotOnOrAfter="${notOnOrAfter}">` +
+      `<saml:AudienceRestriction><saml:Audience>${audience}</saml:Audience></saml:AudienceRestriction>` +
+      `</saml:Conditions>` +
+      `<saml:AttributeStatement>` +
+      `<saml:Attribute Name="email"><saml:AttributeValue>${user.email}</saml:AttributeValue></saml:Attribute>` +
+      `<saml:Attribute Name="displayName"><saml:AttributeValue>${user.name}</saml:AttributeValue></saml:Attribute>` +
+      `</saml:AttributeStatement>` +
+      `</saml:Assertion>`;
 
     const digest = createHash("sha256").update(assertionCore, "utf8").digest("base64");
-    const signedInfo = `<ds:SignedInfo xmlns:ds="${DS_NS}">`
-      + `<ds:CanonicalizationMethod Algorithm="${EXC_C14N}"></ds:CanonicalizationMethod>`
-      + `<ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"></ds:SignatureMethod>`
-      + `<ds:Reference URI="#${assertionId}">`
-      + `<ds:Transforms>`
-      + `<ds:Transform Algorithm="${ENV_SIG}"></ds:Transform>`
-      + `<ds:Transform Algorithm="${EXC_C14N}"></ds:Transform>`
-      + `</ds:Transforms>`
-      + `<ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></ds:DigestMethod>`
-      + `<ds:DigestValue>${digest}</ds:DigestValue>`
-      + `</ds:Reference>`
-      + `</ds:SignedInfo>`;
+    const signedInfo =
+      `<ds:SignedInfo xmlns:ds="${DS_NS}">` +
+      `<ds:CanonicalizationMethod Algorithm="${EXC_C14N}"></ds:CanonicalizationMethod>` +
+      `<ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"></ds:SignatureMethod>` +
+      `<ds:Reference URI="#${assertionId}">` +
+      `<ds:Transforms>` +
+      `<ds:Transform Algorithm="${ENV_SIG}"></ds:Transform>` +
+      `<ds:Transform Algorithm="${EXC_C14N}"></ds:Transform>` +
+      `</ds:Transforms>` +
+      `<ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></ds:DigestMethod>` +
+      `<ds:DigestValue>${digest}</ds:DigestValue>` +
+      `</ds:Reference>` +
+      `</ds:SignedInfo>`;
     const sigValue = sign("sha256", Buffer.from(signedInfo, "utf8"), privateKey).toString("base64");
     const signature = `<ds:Signature xmlns:ds="${DS_NS}">${signedInfo}<ds:SignatureValue>${sigValue}</ds:SignatureValue></ds:Signature>`;
     const afterIssuer = assertionCore.indexOf("</saml:Issuer>") + "</saml:Issuer>".length;
     const signedAssertion = assertionCore.slice(0, afterIssuer) + signature + assertionCore.slice(afterIssuer);
-    const responseXml = `<samlp:Response xmlns:samlp="${SAML_P}" xmlns:saml="${SAML_A}" Destination="${acsUrl}" ID="_resp_${at}" InResponseTo="${requestId}" IssueInstant="${notBefore}" Version="2.0">`
-      + `<saml:Issuer>${entityId}</saml:Issuer>`
-      + `<samlp:Status><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"></samlp:StatusCode></samlp:Status>`
-      + signedAssertion
-      + `</samlp:Response>`;
+    const responseXml =
+      `<samlp:Response xmlns:samlp="${SAML_P}" xmlns:saml="${SAML_A}" Destination="${acsUrl}" ID="_resp_${at}" InResponseTo="${requestId}" IssueInstant="${notBefore}" Version="2.0">` +
+      `<saml:Issuer>${entityId}</saml:Issuer>` +
+      `<samlp:Status><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"></samlp:StatusCode></samlp:Status>` +
+      signedAssertion +
+      `</samlp:Response>`;
 
     const samlResponseB64 = Buffer.from(responseXml, "utf8").toString("base64");
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });

@@ -19,13 +19,16 @@ export async function firstDayInbox() {
   if (process.env.WORKSPACE_TEST_NATIVE_MAIL !== "1") {
     const secret = randomUUID();
     const child = spawn(process.execPath, ["tests/support/native-mail-server.mjs"], {
-      env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: secret }, stdio: ["ignore", "pipe", "inherit"],
+      env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: secret },
+      stdio: ["ignore", "pipe", "inherit"],
     });
     const output = createInterface({ input: child.stdout! });
     try {
       const [line] = await Promise.race([
         once(output, "line"),
-        once(child, "exit").then(() => { throw new Error("The native mail stand-in stopped before announcing its address."); }),
+        once(child, "exit").then(() => {
+          throw new Error("The native mail stand-in stopped before announcing its address.");
+        }),
       ]);
       const url = /(http:\/\/\S+)/.exec(line)?.[1];
       if (!url) throw new Error("The native mail stand-in did not announce its address.");
@@ -48,10 +51,27 @@ export async function firstDayInbox() {
     service = child;
     const url = local.endpoint;
     const client = nativeClient({ url, secret: local.secret });
-    await expect.poll(() => client.domains().then(() => true, () => false), { timeout: 30_000 }).toBe(true);
-    return { url, secret: local.secret, async stop() {
-      try { await stopped(child); } finally { await rm(data, { recursive: true, force: true }); }
-    } };
+    await expect
+      .poll(
+        () =>
+          client.domains().then(
+            () => true,
+            () => false,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+    return {
+      url,
+      secret: local.secret,
+      async stop() {
+        try {
+          await stopped(child);
+        } finally {
+          await rm(data, { recursive: true, force: true });
+        }
+      },
+    };
   } catch (error) {
     if (service) await stopped(service);
     await rm(data, { recursive: true, force: true });

@@ -1,9 +1,9 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { expect, test, type Page } from "@playwright/test";
+import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 import { expectContrast } from "./support/contrast";
 import { fullscreenIcon } from "./support/fullscreen";
-import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
 
 /*
  * Web Mail's folders, labels and drafts (E2's second part; MAIL-023), against the native mail stand-in of tests/support,
@@ -15,21 +15,31 @@ import { api, call, closeAccounts, prepareAccounts, visit, workIn } from "./supp
  */
 
 const SECRET = "mail-folders-spec-secret";
-const ALICE = "alice@openworkspace.test", BOB = "bob@openworkspace.test";
+const ALICE = "alice@openworkspace.test",
+  BOB = "bob@openworkspace.test";
 let standIn: ChildProcess | undefined;
-test.afterAll(() => { standIn?.kill(); });
+test.afterAll(() => {
+  standIn?.kill();
+});
 
 async function startStandIn() {
   const child = spawn(process.execPath, ["tests/support/native-mail-server.mjs"], {
-    env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET }, stdio: ["ignore", "pipe", "inherit"],
+    env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET },
+    stdio: ["ignore", "pipe", "inherit"],
   });
   const line = await new Promise<string>((resolve) => createInterface({ input: child.stdout! }).once("line", resolve));
   standIn = child;
   return /(http:\/\/\S+)/.exec(line)![1];
 }
 async function setting(page: Page, key: string, value?: unknown) {
-  const settings = await call<{ key: string; own?: { version: number } }[]>(page, "admin.setting.list", { scope: "organization" });
-  await call(page, "admin.setting.change", { key, value, expectedVersion: settings.find((entry) => entry.key === key)?.own?.version ?? 0 });
+  const settings = await call<{ key: string; own?: { version: number } }[]>(page, "admin.setting.list", {
+    scope: "organization",
+  });
+  await call(page, "admin.setting.change", {
+    key,
+    value,
+    expectedVersion: settings.find((entry) => entry.key === key)?.own?.version ?? 0,
+  });
 }
 
 async function checkSelectedMail(page: Page) {
@@ -39,7 +49,9 @@ async function checkSelectedMail(page: Page) {
     await page.getByRole("checkbox", { name: "Select Quarterly numbers" }).check();
     const row = page.getByRole("listitem").filter({ hasText: "Quarterly numbers" });
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       await row.getByRole("link").hover();
       await expectContrast(row.locator(".ml-row-preview"));
       const sender = row.locator(".pc-chip-name");
@@ -65,17 +77,24 @@ async function checkSelectedMail(page: Page) {
   }
 }
 
-test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox, and a draft kept in Drafts (MAIL-023)", async ({ browser }) => {
+test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox, and a draft kept in Drafts (MAIL-023)", async ({
+  browser,
+}) => {
   test.setTimeout(240_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [hedy, ada, grace] = accounts;
   let inFixtureOrganization = false;
   const createdBindings: { user: string; address: string }[] = [];
   try {
-    const organization = await call<{ id: string }>(hedy, "organization.organization.create", { name: "Mail folder acceptance" });
+    const organization = await call<{ id: string }>(hedy, "organization.organization.create", {
+      name: "Mail folder acceptance",
+    });
     await workIn(hedy, organization.id);
     inFixtureOrganization = true;
-    for (const [page, email] of [[ada, "ada@example.com"], [grace, "grace@example.com"]] as const) {
+    for (const [page, email] of [
+      [ada, "ada@example.com"],
+      [grace, "grace@example.com"],
+    ] as const) {
       const invitation = await call<{ id: string }>(hedy, "organization.invitation.create", { email, role: "member" });
       expect((await page.request.post(api("invitations/" + invitation.id))).ok()).toBe(true);
       await workIn(page, organization.id);
@@ -86,16 +105,25 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await setting(hedy, "mail.native.secret", SECRET);
     const members = await call<{ userId: string; name: string }[]>(hedy, "organization.member.list");
     const idOf = (name: string) => members.find((member) => member.name === name)!.userId;
-    for (const binding of [{ user: idOf("Ada Lovelace"), address: ALICE }, { user: idOf("Grace Hopper"), address: BOB }]) {
+    for (const binding of [
+      { user: idOf("Ada Lovelace"), address: ALICE },
+      { user: idOf("Grace Hopper"), address: BOB },
+    ]) {
       await call(hedy, "mail.admin.binding.set", { ...binding, bound: true });
       createdBindings.push(binding);
     }
 
     // A newly bound personal mailbox receives its first-day welcome. Archive only that message before testing an empty Inbox.
-    const inbox = () => call<{ messages: { id: string; subject: string; from: string }[] }>(ada, "mail.message.search", { mailbox: ALICE, folder: "inbox" });
+    const inbox = () =>
+      call<{ messages: { id: string; subject: string; from: string }[] }>(ada, "mail.message.search", {
+        mailbox: ALICE,
+        folder: "inbox",
+      });
     await expect.poll(async () => (await inbox()).messages.length, { timeout: 60_000 }).toBeGreaterThan(0);
     const { messages } = await inbox();
-    expect(messages).toEqual([expect.objectContaining({ from: "postmaster@openworkspace.test", subject: "Welcome to your Open Workspace" })]);
+    expect(messages).toEqual([
+      expect.objectContaining({ from: "postmaster@openworkspace.test", subject: "Welcome to your Open Workspace" }),
+    ]);
     await call(ada, "mail.message.move", { mailbox: ALICE, messages: [messages[0].id], to: "archive" });
 
     // Ada's inbox is open and empty; Grace writes to her, and the message appears without a reload.
@@ -103,9 +131,9 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     let holdMail = false;
     let sawTrash = false;
     const labelRemoved = Promise.withResolvers<void>();
-    await ada.routeWebSocket(/\/workspace-api\/live$/, socket => {
+    await ada.routeWebSocket(/\/workspace-api\/live$/, (socket) => {
       const server = socket.connectToServer();
-      server.onMessage(frame => {
+      server.onMessage((frame) => {
         const { event } = JSON.parse(String(frame));
         if (holdMail && event?.type.startsWith("mail.")) {
           if (event.type === "mail.message.moved" && event.data.to === "trash") sawTrash = true;
@@ -120,8 +148,15 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     const folders = ada.getByRole("navigation", { name: "Mail folders" });
     await expect(ada.getByText("Your inbox is empty.")).toBeVisible();
     await call(grace, "mail.message.send", {
-      mailbox: BOB, to: [ALICE], subject: "Quarterly numbers", text: "The numbers are in.",
-      attachments: ["summary.txt", "sales.txt", "expenses.txt"].map(name => ({ name, type: "text/plain", content: Buffer.from("123").toString("base64") })),
+      mailbox: BOB,
+      to: [ALICE],
+      subject: "Quarterly numbers",
+      text: "The numbers are in.",
+      attachments: ["summary.txt", "sales.txt", "expenses.txt"].map((name) => ({
+        name,
+        type: "text/plain",
+        content: Buffer.from("123").toString("base64"),
+      })),
     });
     const list = ada.getByRole("list", { name: "Messages" });
     await expect(list.getByRole("link", { name: /Quarterly numbers/ })).toBeVisible({ timeout: 45_000 });
@@ -136,9 +171,13 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     const conversation = await list.getByRole("link", { name: /Quarterly numbers/ }).getAttribute("href");
     expect(conversation).toBeTruthy();
     // A denied mailbox must not leave its error on an authorized, directly opened conversation.
-    await ada.evaluate(mailbox => { location.hash = "#/mail/" + encodeURIComponent(mailbox) + "/inbox"; }, BOB);
+    await ada.evaluate((mailbox) => {
+      location.hash = "#/mail/" + encodeURIComponent(mailbox) + "/inbox";
+    }, BOB);
     await expect(ada.getByRole("alert")).toBeVisible();
-    await ada.evaluate(route => { location.hash = route; }, conversation!);
+    await ada.evaluate((route) => {
+      location.hash = route;
+    }, conversation!);
     await expect(ada.getByRole("heading", { name: "Quarterly numbers", level: 2 })).toBeVisible();
     await ada.getByRole("button", { name: "Remove star" }).click();
     await expect(ada.getByRole("button", { name: "Star message" })).toHaveAttribute("aria-pressed", "false");
@@ -194,12 +233,17 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await list.getByRole("link", { name: /Quarterly numbers/ }).click();
 
     // Open the Inbox while Restore is pending. Its response should refresh the folder the reader chose.
-    const pending = Promise.withResolvers<void>(), resume = Promise.withResolvers<void>();
-    await ada.route("**/workspace-api/capabilities/mail.message.move", async route => {
-      pending.resolve();
-      await resume.promise;
-      await route.continue();
-    }, { times: 1 });
+    const pending = Promise.withResolvers<void>(),
+      resume = Promise.withResolvers<void>();
+    await ada.route(
+      "**/workspace-api/capabilities/mail.message.move",
+      async (route) => {
+        pending.resolve();
+        await resume.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
     holdMail = true;
     try {
       await ada.getByRole("button", { name: "Move to Inbox" }).click();
@@ -281,20 +325,34 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await list.getByRole("link", { name: /Budget plan/ }).click();
     const reopened = ada.getByRole("dialog", { name: "Budget plan" });
     await expect(reopened.getByRole("button", { name: "Formatting options" })).toHaveAttribute("aria-pressed", "false");
-    await expect(reopened.getByRole("textbox", { name: "Message", exact: true }).getByRole("link", { name: "Spec" })).toHaveAttribute("href", "https://example.com/");
+    await expect(
+      reopened.getByRole("textbox", { name: "Message", exact: true }).getByRole("link", { name: "Spec" }),
+    ).toHaveAttribute("href", "https://example.com/");
     await expect(reopened.getByRole("textbox", { name: "To", exact: true })).toHaveValue(BOB);
     await reopened.getByRole("button", { name: "Send", exact: true }).click();
     await expect(ada.getByRole("status").filter({ hasText: "Message sent." })).toBeVisible();
     // Draft disappears immediately from Drafts and its sidebar badge during the Undo Send window.
     await expect(ada.getByText("You don't have any saved drafts.")).toBeVisible({ timeout: 5_000 });
     await expect(folders.getByRole("link", { name: /Drafts/ })).not.toContainText("1");
-    await expect.poll(async () => {
-      const arrived = await call<{ messages: { id: string; subject: string }[] }>(grace, "mail.message.search", { mailbox: BOB });
-      return arrived.messages.find((message) => message.subject === "Budget plan")?.id;
-    }, { timeout: 35_000 }).toBeTruthy();
-    const arrived = await call<{ messages: { id: string; subject: string }[] }>(grace, "mail.message.search", { mailbox: BOB });
+    await expect
+      .poll(
+        async () => {
+          const arrived = await call<{ messages: { id: string; subject: string }[] }>(grace, "mail.message.search", {
+            mailbox: BOB,
+          });
+          return arrived.messages.find((message) => message.subject === "Budget plan")?.id;
+        },
+        { timeout: 35_000 },
+      )
+      .toBeTruthy();
+    const arrived = await call<{ messages: { id: string; subject: string }[] }>(grace, "mail.message.search", {
+      mailbox: BOB,
+    });
     const receivedId = arrived.messages.find((message) => message.subject === "Budget plan")!.id;
-    const receivedThread = await call<{ messages: { id: string; html?: string }[] }>(grace, "mail.thread.get", { mailbox: BOB, message: receivedId });
+    const receivedThread = await call<{ messages: { id: string; html?: string }[] }>(grace, "mail.thread.get", {
+      mailbox: BOB,
+      message: receivedId,
+    });
     expect(receivedThread.messages[0].html ?? "").toContain("https://example.com");
 
     // A label removed from the navigation leaves its conversation in the mailbox.
@@ -308,7 +366,7 @@ test("new mail appears as it arrives, labels, Archive, Delete and Move to Inbox,
     await folders.getByRole("link", { name: /Inbox/ }).click();
     await expect(list.getByRole("link", { name: /Quarterly numbers/ })).toBeVisible();
     // The refresh queued from Drafts must issue its eventual read against the currently visible Inbox.
-    const refreshed = ada.waitForRequest(request => request.url().endsWith("/capabilities/mail.message.search"));
+    const refreshed = ada.waitForRequest((request) => request.url().endsWith("/capabilities/mail.message.search"));
     await ada.clock.runFor(1_000);
     expect((await refreshed).postDataJSON()).toMatchObject({ folder: "inbox" });
     await expect(list.getByRole("link", { name: /Quarterly numbers/ })).toBeVisible();

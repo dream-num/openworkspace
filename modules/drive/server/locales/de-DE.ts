@@ -11,5 +11,6 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Ordner",
   "drive.creation.kind.upload": "Datei hochladen",
-  "drive.approvals.categoryUnavailable": "Geschäftskategorien sind nicht verfügbar. Entfernen Sie die Kategorie und versuchen Sie es erneut."
+  "drive.approvals.categoryUnavailable":
+    "Geschäftskategorien sind nicht verfügbar. Entfernen Sie die Kategorie und versuchen Sie es erneut.",
 };

@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { resetPreferences, setLanguage } from "./support/localization";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
+import { resetPreferences, setLanguage } from "./support/localization";
 
 async function capability<T>(request: APIRequestContext, id: string, input: object): Promise<T> {
   const response = await request.post(`/workspace-api/capabilities/${id}`, { data: input });
@@ -29,22 +29,35 @@ test("the gallery opens its bundled examples in a workspace without a Sites host
       }
       await expect(page.getByText(/^Template preview\./)).toBeVisible();
       await expect(frame.locator("h1").first()).toBeVisible();
-      expect(await frame.locator("body").evaluate(() => [window.origin, "workspace" in window])).toEqual(["null", false]);
+      expect(await frame.locator("body").evaluate(() => [window.origin, "workspace" in window])).toEqual([
+        "null",
+        false,
+      ]);
       if (name === "Audience growth") await expect(frame.locator(".metrics strong").first()).toHaveText("93,391");
       if (name === "Architecture studio") {
         await expect(frame.locator(".cover")).toHaveCSS("background-image", /data:image\/webp/);
         await frame.locator("header nav a").first().click();
         await expect(frame.locator("#house")).toBeInViewport();
-        await expect.poll(() => frame.locator("#house img").evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+        await expect
+          .poll(() => frame.locator("#house img").evaluate((image) => (image as HTMLImageElement).naturalWidth))
+          .toBeGreaterThan(0);
       }
     }
     await frame.getByRole("searchbox").fill("badge");
     await expect(frame.getByText("Pick up a badge", { exact: false })).toBeVisible();
-  } finally { await server.stop(); }
+  } finally {
+    await server.stop();
+  }
 });
 
-for (const [template, title] of [["growth", "Audience growth"], ["revenue", "Revenue report"]]) {
-  test(`${title} creates a separate sample sheet and follows changes after publication (SITE-03 to SITE-06)`, async ({ page, request }) => {
+for (const [template, title] of [
+  ["growth", "Audience growth"],
+  ["revenue", "Revenue report"],
+]) {
+  test(`${title} creates a separate sample sheet and follows changes after publication (SITE-03 to SITE-06)`, async ({
+    page,
+    request,
+  }) => {
     test.setTimeout(120_000);
     await page.goto("/#/sites");
     await page.getByRole("region", { name: "Start a new site" }).getByRole("button", { name: title }).click();
@@ -55,8 +68,9 @@ for (const [template, title] of [["growth", "Audience growth"], ["revenue", "Rev
     await page.getByRole("button", { name: "Link a sheet" }).click();
     await page.getByRole("button", { name: "Create and link a sample sheet" }).click();
     await expect(frame.getByRole("status").first()).toHaveText("Linked sheet", { timeout: 90_000 });
-    const { bindings } = await capability<{ bindings: { name: string; source: { id: string }; operations: string[] }[] }>(
-      request, "sites.binding.list", { site });
+    const { bindings } = await capability<{
+      bindings: { name: string; source: { id: string }; operations: string[] }[];
+    }>(request, "sites.binding.list", { site });
     expect(bindings).toHaveLength(1);
     expect(bindings[0]).toMatchObject({ name: template, operations: ["list"] });
 
@@ -76,7 +90,9 @@ for (const [template, title] of [["growth", "Audience growth"], ["revenue", "Rev
     await expect(totals.first()).toHaveText(growth ? "97,868" : "$574,734");
     const period = growth ? "2026-07-01" : "2027-01";
     await capability(request, "office.sheet.write", {
-      id: bindings[0].source.id, cell: growth ? "A92" : "A38", rows: [[period, "Direct", 100, 15]],
+      id: bindings[0].source.id,
+      cell: growth ? "A92" : "A38",
+      rows: [[period, "Direct", 100, 15]],
     });
     await expect(totals.first()).toHaveText(growth ? "97,968" : "$574,819", { timeout: 15_000 });
     const slider = frame.getByRole("slider");
@@ -84,16 +100,21 @@ for (const [template, title] of [["growth", "Audience growth"], ["revenue", "Rev
     await slider.press("Home");
     await expect(slider).toHaveAttribute("aria-valuetext", growth ? /2026-06-01/ : /2026-01/);
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect.poll(() => frame.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth)).toBe(true);
+    await expect.poll(() => frame.locator("body").evaluate((body) => body.scrollWidth <= body.clientWidth)).toBe(true);
   });
 }
 
-test("a dashboard maps existing sheet columns, includes later pages and clears invalid data", async ({ page, request }) => {
+test("a dashboard maps existing sheet columns, includes later pages and clears invalid data", async ({
+  page,
+  request,
+}) => {
   test.slow();
   const name = `Campaign ${Date.now().toString(36)}`;
   const rows = Array.from({ length: 201 }, () => ["Partner", 3, "2026-04-08", 10]);
   const sheet = await capability<{ id: string }>(request, "office.document.create", {
-    kind: "sheet", name, rows: [["Source", "Joined", "On", "Views"], ...rows, ["Search", 0, "2026-04-09", 0]],
+    kind: "sheet",
+    name,
+    rows: [["Source", "Joined", "On", "Views"], ...rows, ["Search", 0, "2026-04-09", 0]],
   });
   const site = await capability<{ id: string }>(request, "sites.project.create", { name, template: "growth" });
   await page.goto(`/#/file/${site.id}`);
@@ -106,7 +127,12 @@ test("a dashboard maps existing sheet columns, includes later pages and clears i
   await bind.getByLabel("Range", { exact: true }).fill("A1:D203");
   await bind.getByRole("button", { name: "Read columns" }).click();
   const submit = bind.getByRole("button", { name: "Bind", exact: true });
-  for (const [label, header] of [["Day", "On"], ["Channel", "Source"], ["Visits", "Views"], ["Activations", "Views"]]) {
+  for (const [label, header] of [
+    ["Day", "On"],
+    ["Channel", "Source"],
+    ["Visits", "Views"],
+    ["Activations", "Views"],
+  ]) {
     await bind.getByRole("combobox", { name: label, exact: true }).selectOption(header, { timeout: 8_000 });
   }
   await expect(submit).toBeDisabled();
@@ -124,11 +150,19 @@ test("a dashboard maps existing sheet columns, includes later pages and clears i
   await expect(totals.first()).toHaveText("450", { timeout: 15_000 });
 });
 
-test("a localized editor recognizes English dashboard columns and keeps the binding across language changes", async ({ page, request }) => {
+test("a localized editor recognizes English dashboard columns and keeps the binding across language changes", async ({
+  page,
+  request,
+}) => {
   test.slow();
   const name = `Sales ${Date.now().toString(36)}`;
   await capability(request, "office.document.create", {
-    kind: "sheet", name, rows: [["Channel", "Refunds", "Month", "Sales"], ["Direct", 50, "2026-04", 800]],
+    kind: "sheet",
+    name,
+    rows: [
+      ["Channel", "Refunds", "Month", "Sales"],
+      ["Direct", 50, "2026-04", 800],
+    ],
   });
   const frame = page.locator("iframe.ss-frame").contentFrame();
   await setLanguage(request, "zh-CN");
@@ -146,7 +180,9 @@ test("a localized editor recognizes English dashboard columns and keeps the bind
     await expect(bind.getByRole("combobox", { name: "退款额" })).toHaveValue("Refunds");
     await bind.getByRole("button", { name: "绑定", exact: true }).click();
     await expect(frame.getByRole("status").first()).toHaveText("已关联的工作表", { timeout: 45_000 });
-  } finally { await resetPreferences({ request }); }
+  } finally {
+    await resetPreferences({ request });
+  }
   await page.reload();
   await expect(frame.getByRole("heading", { name: "营收报告" })).toBeVisible();
   await expect(frame.locator(".metrics strong").first()).toHaveText("US$750", { timeout: 15_000 });
@@ -174,18 +210,25 @@ test("employee services can be found from the gallery and searched after publica
   await expect(frame.getByText("Send your destination", { exact: false })).toBeVisible();
 });
 
-test("the company, portfolio and intranet starters keep their own images on narrow screens", async ({ page, request }) => {
+test("the company, portfolio and intranet starters keep their own images on narrow screens", async ({
+  page,
+  request,
+}) => {
   test.slow();
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const [template, title] of [["studio", "Stillform"], ["folio", "Selected work"], ["hub", "Welcome aboard."]]) {
+  for (const [template, title] of [
+    ["studio", "Stillform"],
+    ["folio", "Selected work"],
+    ["hub", "Welcome aboard."],
+  ]) {
     const site = await capability<{ id: string }>(request, "sites.project.create", { name: title, template });
     await page.goto(`/#/file/${site.id}`);
     const frame = page.locator("iframe.ss-frame").contentFrame();
     await expect(frame.getByRole("heading", { name: title, exact: false }).first()).toBeVisible();
-    await expect.poll(() => frame.locator("body").evaluate(body => body.scrollWidth <= body.clientWidth)).toBe(true);
+    await expect.poll(() => frame.locator("body").evaluate((body) => body.scrollWidth <= body.clientWidth)).toBe(true);
     const photo = frame.locator(template === "folio" ? ".photo" : ".cover").first();
     await expect(photo).toHaveCSS("background-image", /\.webp/);
-    await photo.evaluate(async node => {
+    await photo.evaluate(async (node) => {
       const url = getComputedStyle(node).backgroundImage.match(/url\("([^"]+\.webp)"\)/)?.[1];
       const image = document.createElement("img");
       image.src = url ?? "";

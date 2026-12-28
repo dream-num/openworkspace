@@ -19,5 +19,5 @@ export default {
   fieldAccess: "Chọn bảng thông minh bạn có thể chỉnh sửa.",
   fieldChanged: "Trường liên kết đã thay đổi. Người chỉnh sửa biểu mẫu cần chọn lại trường.",
   invalidBinding: "Chọn mỗi trường một lần trong cùng một bảng. Kiểm tra loại trường và các lựa chọn.",
-  options: ["Lựa chọn 1","Lựa chọn 2"],
+  options: ["Lựa chọn 1", "Lựa chọn 2"],
 };

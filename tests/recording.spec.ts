@@ -8,7 +8,9 @@ import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts"
  * end against stand-ins is apps/api/src/recording.test.ts. The native recorder path is in meeting-organizer-transcript.spec.ts.
  */
 
-test("a host sees why a meeting cannot be recorded, and nobody is shown a recording that is not happening (RTC-037, RTC-059)", async ({ browser }) => {
+test("a host sees why a meeting cannot be recorded, and nobody is shown a recording that is not happening (RTC-037, RTC-059)", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const host = pages[0];
   try {
@@ -24,7 +26,8 @@ test("a host sees why a meeting cannot be recorded, and nobody is shown a record
     await expect(panel).toContainText("encrypted in transit, not end to end");
     const start = panel.getByRole("button", { name: "Start AI meeting notes" });
     await expect(start).toBeDisabled();
-    const reason = "Your organization does not allow recording. An administrator can allow it in Admin › Apps › Recording.";
+    const reason =
+      "Your organization does not allow recording. An administrator can allow it in Admin › Apps › Recording.";
     await expect(start).toHaveAttribute("title", reason);
     await expect(panel).toContainText(reason);
 
@@ -34,12 +37,22 @@ test("a host sees why a meeting cannot be recorded, and nobody is shown a record
       if (!entry) throw new Error("Missing meeting endpoint");
       return JSON.parse(entry[1]) as { call: string };
     });
-    const status = await call<{ start: { allowed: boolean; reason?: string }; encryption: string; recording?: unknown }>(host, "recording.call.get", { call: stored.call });
-    expect([status.start, status.encryption, status.recording]).toEqual([{ allowed: false, reason }, "transport", undefined]);
+    const status = await call<{
+      start: { allowed: boolean; reason?: string };
+      encryption: string;
+      recording?: unknown;
+    }>(host, "recording.call.get", { call: stored.call });
+    expect([status.start, status.encryption, status.recording]).toEqual([
+      { allowed: false, reason },
+      "transport",
+      undefined,
+    ]);
 
     // The meeting's details list the recordings one may open: none here.
     await host.locator(".mc-top").getByRole("button", { name: "Meeting details", exact: true }).click();
     await expect(host.getByRole("region", { name: "Recordings" })).toContainText("No recordings you can open.");
     await host.getByRole("button", { name: "Leave call" }).click();
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });

@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
 import { officeKinds } from "../modules/office/client/kinds";
 import { documentRoute, withReturn } from "../platform/core/src/navigation";
+import { instant } from "../platform/intl/src/time";
 import { expectReadableHover } from "./support/contrast";
 import { clickOnceWhilePending } from "./support/pending-action";
-import { instant } from "../platform/intl/src/time";
 import { expectSingleFocusRing, madeSheet, openProduct, saved, SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
@@ -20,7 +20,10 @@ async function checkBoardTools(page: Page) {
   const right = (await tools.boundingBox())!;
   const left = (await bar.boundingBox())!;
   expect(left.x + left.width).toBeLessThan(right.x);
-  await page.locator('.univer-host button[aria-label="Shape"]:visible, .univer-host button[title="Shape"]:visible').first().click();
+  await page
+    .locator('.univer-host button[aria-label="Shape"]:visible, .univer-host button[title="Shape"]:visible')
+    .first()
+    .click();
   await page.getByText("More shapes", { exact: false }).first().click();
   // Dismiss the shape flyout while leaving its docked panel open.
   const shapes = page.locator("[data-board-shape-panel]").first();
@@ -55,15 +58,20 @@ test("adding a message asks only when needed and keeps the user's confirmation",
     await expect(add).toBeDisabled();
     await dialog.getByRole("button", { name: "Close", exact: true }).click();
 
-    await tool(request, "calendar_event_create", { calendar: second.scheduleId, title: "Weekly sync",
-      time: { kind: "instant", start: instant(now - 60000), end: instant(now + 3600000) } });
+    await tool(request, "calendar_event_create", {
+      calendar: second.scheduleId,
+      title: "Weekly sync",
+      time: { kind: "instant", start: instant(now - 60000), end: instant(now + 3600000) },
+    });
     await open();
     await expect(dialog.locator("strong")).toHaveText(second.title);
     await expect(dialog.getByRole("combobox")).toHaveCount(0);
     await dialog.getByRole("button", { name: "Close", exact: true }).click();
 
     await tool(request, "projects_project_bind", {
-      projectId: first.id, resource: { workspace: first.workspaceId, type: "chat.conversation", id: room.id }, bindingRole: "chat_space",
+      projectId: first.id,
+      resource: { workspace: first.workspaceId, type: "chat.conversation", id: room.id },
+      bindingRole: "chat_space",
     });
     await open();
     await expect(dialog.locator("strong")).toHaveText(first.title);
@@ -74,14 +82,20 @@ test("adding a message asks only when needed and keeps the user's confirmation",
   }
 });
 
-test("the open file and current schedule determine the project only when the match is unique", async ({ page, request }) => {
+test("the open file and current schedule determine the project only when the match is unique", async ({
+  page,
+  request,
+}) => {
   const { book } = await madeSheet(request);
   const first = await tool(request, "projects_project_create", { title: "Design review" });
   const second = await tool(request, "projects_project_create", { title: "Supplier onboarding" });
   try {
-    const bind = (projectId: string) => tool(request, "projects_project_bind", {
-      projectId, resource: { workspace: first.workspaceId, type: "drive.file", id: book.id }, bindingRole: "primary_artifact",
-    });
+    const bind = (projectId: string) =>
+      tool(request, "projects_project_bind", {
+        projectId,
+        resource: { workspace: first.workspaceId, type: "drive.file", id: book.id },
+        bindingRole: "primary_artifact",
+      });
     await bind(first.id);
     const link = page.getByTestId("editor-goal-link");
     const projects = editorProjects(page);
@@ -124,10 +138,13 @@ for (const kind of officeKinds) {
     let id: string;
     if (kind === "pdf") {
       // A PDF needs an imported revision before it can be linked.
-      const file = await request.post("/workspace-api/files", { data: { kind, name, parentId: null, importName: name + ".pdf" } });
+      const file = await request.post("/workspace-api/files", {
+        data: { kind, name, parentId: null, importName: name + ".pdf" },
+      });
       id = (await file.json()).id;
       const upload = await request.put(`/workspace-api/files/${id}/bytes`, {
-        headers: { "content-type": "application/octet-stream" }, data: Buffer.from(knowledgePdf()),
+        headers: { "content-type": "application/octet-stream" },
+        data: Buffer.from(knowledgePdf()),
       });
       expect(upload.ok()).toBe(true);
       await page.goto("/#/file/" + id);
@@ -138,10 +155,14 @@ for (const kind of officeKinds) {
     const project = await tool(request, "projects_project_create", { title: "Canary release" });
     try {
       await tool(request, "projects_project_bind", {
-        projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id }, bindingRole: "primary_artifact",
+        projectId: project.id,
+        resource: { workspace: project.workspaceId, type: "drive.file", id },
+        bindingRole: "primary_artifact",
       });
       const fromChat = kind === "slide" || kind === "base";
-      const route = fromChat ? withReturn(documentRoute(id), { route: "/chat/c/release", label: "conversation" }) : documentRoute(id);
+      const route = fromChat
+        ? withReturn(documentRoute(id), { route: "/chat/c/release", label: "conversation" })
+        : documentRoute(id);
       for (const pack of ["google", "slack"]) {
         await page.setViewportSize({ width: kind === "slide" ? 1152 : 768, height: 900 });
         await page.goto(`/?pack=${pack}#${route}`);
@@ -155,8 +176,9 @@ for (const kind of officeKinds) {
         expect(Math.abs(button.y + button.height / 2 - (sharing.y + sharing.height / 2))).toBeLessThanOrEqual(1);
         if (kind === "slide") {
           const menu = page.getByRole("menubar");
-          expect((await menu.getByText("File", { exact: true }).boundingBox())!.y)
-            .toBe((await menu.getByText("Help", { exact: true }).boundingBox())!.y);
+          expect((await menu.getByText("File", { exact: true }).boundingBox())!.y).toBe(
+            (await menu.getByText("Help", { exact: true }).boundingBox())!.y,
+          );
         }
         const canvas = page.locator(".univer-host");
         const before = await canvas.boundingBox();
@@ -172,10 +194,14 @@ for (const kind of officeKinds) {
           await page.setViewportSize({ width: 390, height: 844 });
           await expect(page.locator(".editor-mobile")).toBeVisible();
           await saved(page, 30_000);
-          await expect(page.getByRole("link", { name: "Back to conversation" })).toHaveAttribute("href", "#/chat/c/release");
+          await expect(page.getByRole("link", { name: "Back to conversation" })).toHaveAttribute(
+            "href",
+            "#/chat/c/release",
+          );
           await expect(trigger).toBeInViewport({ ratio: 1 });
           await expect(share).toBeInViewport({ ratio: 1 });
-          if (kind === "base") await expect(page.getByRole("button", { name: "Create form", exact: true })).toBeInViewport({ ratio: 1 });
+          if (kind === "base")
+            await expect(page.getByRole("button", { name: "Create form", exact: true })).toBeInViewport({ ratio: 1 });
           const title = page.getByRole("textbox", { name: "File name", exact: true });
           await expect.poll(async () => (await title.boundingBox())?.width).toBeGreaterThan(40);
         }
@@ -190,7 +216,9 @@ test("Slides keeps Projects in the header actions without moving the canvas", as
   test.setTimeout(90_000);
   const { id } = await tool(request, "office_document_create", { kind: "slide", name: "Design System Review" });
   const first = await tool(request, "projects_project_create", { title: "Design review" });
-  const second = await tool(request, "projects_project_create", { title: "Product launch and international website review" });
+  const second = await tool(request, "projects_project_create", {
+    title: "Product launch and international website review",
+  });
   try {
     await page.goto("/?pack=google#/file/" + id);
     await saved(page, 30_000);
@@ -198,9 +226,12 @@ test("Slides keeps Projects in the header actions without moving the canvas", as
     await expect(trigger).toHaveCount(0);
     const canvas = page.locator(".univer-host");
     const initial = await canvas.boundingBox();
-    for (const project of [first, second]) await tool(request, "projects_project_bind", {
-      projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id }, bindingRole: "primary_artifact",
-    });
+    for (const project of [first, second])
+      await tool(request, "projects_project_bind", {
+        projectId: project.id,
+        resource: { workspace: project.workspaceId, type: "drive.file", id },
+        bindingRole: "primary_artifact",
+      });
     await page.reload();
     await saved(page, 30_000);
     await expect(trigger.getByText("Projects", { exact: true })).toBeVisible();
@@ -211,8 +242,9 @@ test("Slides keeps Projects in the header actions without moving the canvas", as
       await expect(arrows).toHaveCount(count);
       for (const arrow of await arrows.all()) {
         await expect(arrow).toBeInViewport({ ratio: 1 });
-        const inset = await arrow.evaluate(icon =>
-          icon.parentElement!.getBoundingClientRect().right - icon.getBoundingClientRect().right);
+        const inset = await arrow.evaluate(
+          (icon) => icon.parentElement!.getBoundingClientRect().right - icon.getBoundingClientRect().right,
+        );
         expect(inset).toBeGreaterThanOrEqual(12);
       }
     };
@@ -268,15 +300,18 @@ test("Slides can pin separate project revisions and lock the file against furthe
   const project = await tool(request, "projects_project_create", { title: "Website relaunch" });
   const revision = async () => (await tool(request, "office_version_current", { id })).nativeRevision;
   const versions = () => tool(request, "drive_file_versions", { id });
-  const change = (text: string) => request.post(SERVER + "/workspace-api/capabilities/office.slide.change", {
-    data: { id, change: "set_title", slide: 1, text },
-  });
+  const change = (text: string) =>
+    request.post(SERVER + "/workspace-api/capabilities/office.slide.change", {
+      data: { id, change: "set_title", slide: 1, text },
+    });
   const trigger = editorProjects(page);
   const panel = page.getByRole("dialog", { name: "Projects", exact: true });
   try {
     await tool(request, "office_slide_add", { id, slides: [{ title: "Draft" }] });
     await tool(request, "projects_project_bind", {
-      projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id }, bindingRole: "primary_artifact",
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "drive.file", id },
+      bindingRole: "primary_artifact",
     });
     expect((await change("Reviewed")).ok()).toBeTruthy();
     const reviewed = await revision();
@@ -305,13 +340,18 @@ test("Slides can pin separate project revisions and lock the file against furthe
   expect((await change("Next revision")).ok()).toBeTruthy();
 });
 
-test("project search fields show a single focus ring and standalone fields keep their border", async ({ page, request }) => {
+test("project search fields show a single focus ring and standalone fields keep their border", async ({
+  page,
+  request,
+}) => {
   const project = await tool(request, "projects_project_create", { title: "Launch preparation" });
   // The graph only offers search once it has more than six objects.
   for (let i = 0; i < 7; i++) {
     const task = await tool(request, "todos_item_create", { title: "Review " + i });
     await tool(request, "projects_project_bind", {
-      projectId: project.id, resource: { workspace: project.workspaceId, type: "todos.item", id: task.id }, bindingRole: "supporting",
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "todos.item", id: task.id },
+      bindingRole: "supporting",
     });
   }
   await page.goto("/#/projects");
@@ -361,12 +401,17 @@ test("project search fields show a single focus ring and standalone fields keep 
   await expect(graph.locator(".pg-node[data-kind=task]")).toHaveCount(7);
 });
 
-test("the project counts all readable linked tasks and keeps restricted tasks out of drilldowns", async ({ page, request }) => {
+test("the project counts all readable linked tasks and keeps restricted tasks out of drilldowns", async ({
+  page,
+  request,
+}) => {
   const project = await tool(request, "projects_project_create", { title: "Milestone review" });
   const task = async (title: string, due?: string) => {
     const item = await tool(request, "todos_item_create", { title, due });
     await tool(request, "projects_project_bind", {
-      projectId: project.id, resource: { workspace: project.workspaceId, type: "todos.item", id: item.id }, bindingRole: "supporting",
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "todos.item", id: item.id },
+      bindingRole: "supporting",
     });
     return item.id;
   };
@@ -377,21 +422,26 @@ test("the project counts all readable linked tasks and keeps restricted tasks ou
   const hidden = await task("Restricted notes");
   // Simulate loss of the task after the initial project read. The project may no
   // longer include a schedule, and an individual retry is denied as well.
-  await page.route("**/capabilities/projects.project.get", async route => {
+  await page.route("**/capabilities/projects.project.get", async (route) => {
     const response = await route.fetch();
     const payload = await response.json();
     for (const binding of payload.bindings) if (binding.resource.id === hidden) delete binding.taskSchedule;
     await route.fulfill({ response, json: payload });
   });
-  await page.route("**/capabilities/todos.item.get", route => route.request().postDataJSON().item === hidden
-    ? route.fulfill({ status: 403, json: {} }) : route.continue());
+  await page.route("**/capabilities/todos.item.get", (route) =>
+    route.request().postDataJSON().item === hidden ? route.fulfill({ status: 403, json: {} }) : route.continue(),
+  );
   await page.goto("/#/projects/p/" + project.id);
   const card = page.getByRole("region", { name: "Task status" });
   await expect(card.getByRole("status")).toBeVisible();
   await expect(card).toBeInViewport();
   await expect(card.locator(".po-bands i")).toHaveCount(3);
   await expect(page.getByText("Restricted notes")).toHaveCount(0);
-  for (const [status, title] of [["Pending", "Undated follow-up"], ["Overdue", "Old deadline"], ["Done", "Draft completed"]]) {
+  for (const [status, title] of [
+    ["Pending", "Undated follow-up"],
+    ["Overdue", "Old deadline"],
+    ["Done", "Draft completed"],
+  ]) {
     const button = card.getByRole("button", { name: new RegExp(status) });
     await expect(button).toContainText("1");
     await button.click();
@@ -400,16 +450,22 @@ test("the project counts all readable linked tasks and keeps restricted tasks ou
   }
 });
 
-test("the overview reads and posts in a linked space, respects removal and never previews a personal chat", async ({ page, request }) => {
+test("the overview reads and posts in a linked space, respects removal and never previews a personal chat", async ({
+  page,
+  request,
+}) => {
   const call = async (id: string, data: object) => {
     const result = await request.post(SERVER + "/workspace-api/capabilities/" + id, { data });
     expect(result.ok(), id).toBeTruthy();
     return result.json();
   };
   const project = await tool(request, "projects_project_create", { title: "Team review" });
-  const bind = (id: string) => tool(request, "projects_project_bind", {
-    projectId: project.id, resource: { workspace: project.workspaceId, type: "chat.conversation", id }, bindingRole: "chat_space",
-  });
+  const bind = (id: string) =>
+    tool(request, "projects_project_bind", {
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "chat.conversation", id },
+      bindingRole: "chat_space",
+    });
   const room = await call("chat.conversation.create", { kind: "space", name: "Team updates", people: [] });
   const message = await call("chat.message.send", { conversation: room.id, text: "Please check the agenda" });
   await bind(room.id);
@@ -427,37 +483,49 @@ test("the overview reads and posts in a linked space, respects removal and never
   await expect(chat.getByText("Please check the agenda")).toHaveCount(0);
   // Only spaces and groups carry a room projection. A direct conversation
   // must also remain private when a legacy source needs an individual read.
-  await page.route("**/capabilities/projects.project.get", async route => {
+  await page.route("**/capabilities/projects.project.get", async (route) => {
     const response = await route.fetch();
     const project = await response.json();
     for (const binding of project.bindings) delete binding.space;
     await route.fulfill({ response, json: project });
   });
-  await page.route("**/capabilities/chat.conversation.get", async route => {
+  await page.route("**/capabilities/chat.conversation.get", async (route) => {
     const response = await route.fetch();
-    await route.fulfill({ response, json: { ...await response.json(), kind: "direct" } });
+    await route.fulfill({ response, json: { ...(await response.json()), kind: "direct" } });
   });
   const timeline: string[] = [];
-  page.on("request", request => { if (request.url().endsWith("/chat.message.list")) timeline.push(request.url()); });
+  page.on("request", (request) => {
+    if (request.url().endsWith("/chat.message.list")) timeline.push(request.url());
+  });
   await page.reload();
   await expect(page.getByRole("button", { name: "Link chat", exact: true })).toBeVisible();
   await expect(page.getByText("Agenda checked")).toHaveCount(0);
   expect(timeline).toEqual([]);
 });
 
-test("the overview counts a calendar event only once and keeps project actions in view on a phone", async ({ page, request }) => {
+test("the overview counts a calendar event only once and keeps project actions in view on a phone", async ({
+  page,
+  request,
+}) => {
   const project = await tool(request, "projects_project_create", { title: "Partner schedule review" });
   // The overview shows only three upcoming events. Keep earlier runs off this calendar.
   const calendar = await tool(request, "calendar_calendar_create", { name: "Partner reviews", timeZone: "UTC" });
   const title = "Confirm next steps " + Date.now();
   const now = Date.now();
   const event = await tool(request, "calendar_event_create", {
-    calendar: calendar.id, title, time: { kind: "instant", start: instant(now + 60000), end: instant(now + 3600000) },
+    calendar: calendar.id,
+    title,
+    time: { kind: "instant", start: instant(now + 60000), end: instant(now + 3600000) },
   });
   expect(event.calendar).toBe(calendar.id);
-  for (const [type, id] of [["calendar.event", event.id], ["calendar.calendar", event.calendar]]) {
+  for (const [type, id] of [
+    ["calendar.event", event.id],
+    ["calendar.calendar", event.calendar],
+  ]) {
     await tool(request, "projects_project_bind", {
-      projectId: project.id, resource: { workspace: project.workspaceId, type, id }, bindingRole: "supporting",
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type, id },
+      bindingRole: "supporting",
     });
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -479,27 +547,43 @@ test("the overview counts a calendar event only once and keeps project actions i
   await expect(page.locator(".pt-source a")).toHaveAttribute("target", "_blank");
 });
 
-test("a scheduled project reminder runs in the worker without a model or an open project", async ({ page, request }) => {
+test("a scheduled project reminder runs in the worker without a model or an open project", async ({
+  page,
+  request,
+}) => {
   const project = await tool(request, "projects_project_create", { title: "Renewal review" });
   const projectId = project.id;
   expect(projectId).toBeTruthy();
   const watch = await tool(request, "projects_project_watch_create", {
-    projectId, kind: "date", target: { triggerAt: new Date(Date.now() + 500).toISOString() }, conditionSummary: "Check the reply",
+    projectId,
+    kind: "date",
+    target: { triggerAt: new Date(Date.now() + 500).toISOString() },
+    conditionSummary: "Check the reply",
   });
   expect(watch.status).toBe("watching");
-  await expect.poll(async () => {
-    const result = await tool(request, "projects_project_watch_list", { projectId, status: "triggered" });
-    return result.watches?.map((row: { id: string }) => row.id);
-  }, { timeout: 20000 }).toEqual([watch.id]);
+  await expect
+    .poll(
+      async () => {
+        const result = await tool(request, "projects_project_watch_list", { projectId, status: "triggered" });
+        return result.watches?.map((row: { id: string }) => row.id);
+      },
+      { timeout: 20000 },
+    )
+    .toEqual([watch.id]);
   await page.goto("/#/projects/p/" + projectId);
   await expect(page.getByTestId("goal-watch-triggered")).toContainText("Check the reply");
 });
 
-test("a progress report uses a template, protects retained files and leaves the project open", async ({ page, request }) => {
+test("a progress report uses a template, protects retained files and leaves the project open", async ({
+  page,
+  request,
+}) => {
   const { book } = await madeSheet(request);
   const project = await tool(request, "projects_project_create", { title: "Launch readiness" });
   await tool(request, "projects_project_bind", {
-    projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id: book.id }, bindingRole: "supporting",
+    projectId: project.id,
+    resource: { workspace: project.workspaceId, type: "drive.file", id: book.id },
+    bindingRole: "supporting",
   });
   await page.goto("/#/projects/p/" + project.id);
   const location = page.url();
@@ -514,16 +598,20 @@ test("a progress report uses a template, protects retained files and leaves the 
   await expect(report).toContainText("prevents permanent project deletion");
   const create = report.getByTestId("goal-report-create");
   await expectReadableHover(create);
-  await page.route("**/capabilities/projects.project.report.generate", route => route.abort(), { times: 1 });
+  await page.route("**/capabilities/projects.project.report.generate", (route) => route.abort(), { times: 1 });
   await create.click();
   await expect(report.getByRole("alert")).toBeVisible();
   await expect(report.getByTestId("goal-generate-slide-btn")).toHaveAttribute("aria-pressed", "true");
   // Returning from the generated file rechecks access while the report list may still be loading.
   const release = Promise.withResolvers<void>();
-  await page.route("**/capabilities/projects.project.report.list", async route => {
-    await release.promise;
-    await route.continue();
-  }, { times: 1 });
+  await page.route(
+    "**/capabilities/projects.project.report.list",
+    async (route) => {
+      await release.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   try {
     const loading = page.waitForRequest("**/capabilities/projects.project.report.list");
     await clickOnceWhilePending(create, "projects.project.report.generate");
@@ -532,7 +620,9 @@ test("a progress report uses a template, protects retained files and leaves the 
     const checked = page.waitForResponse("**/capabilities/projects.project.get");
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await checked;
-  } finally { release.resolve(); }
+  } finally {
+    release.resolve();
+  }
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("goal-report-card-slide")).toBeVisible();
   await expect(page).toHaveURL(location);
@@ -540,7 +630,10 @@ test("a progress report uses a template, protects retained files and leaves the 
   await expect(page.getByRole("button", { name: "Unlink", exact: true })).toHaveCount(0);
 });
 
-test("a project keeps its chosen sheet, shows one action for the latest revision and can be reopened and found", async ({ page, request }) => {
+test("a project keeps its chosen sheet, shows one action for the latest revision and can be reopened and found", async ({
+  page,
+  request,
+}) => {
   test.slow();
   const { book, read } = await madeSheet(request);
   expect(await read("A1")).toBe("Item");
@@ -591,9 +684,13 @@ test("a project keeps its chosen sheet, shows one action for the latest revision
   await page.getByTestId("goal-archive-confirm").click();
   await button("Reopen").click();
   await expect(button("Archive")).toBeVisible();
-  await button("Back to projects").or(page.getByRole("link", { name: "Back to projects", exact: true })).click();
+  await button("Back to projects")
+    .or(page.getByRole("link", { name: "Back to projects", exact: true }))
+    .click();
 
-  const search = page.getByLabel("Search projects", { exact: true }).or(page.getByPlaceholder("Search projects", { exact: true }));
+  const search = page
+    .getByLabel("Search projects", { exact: true })
+    .or(page.getByPlaceholder("Search projects", { exact: true }));
   const result = page.getByRole("link", { name: new RegExp(updated) });
   await expect(result).toBeVisible();
   await search.fill("No matching renewal");
@@ -613,7 +710,7 @@ test("a project keeps its chosen sheet, shows one action for the latest revision
   await expect(page.getByRole("link", { name: "View latest", exact: true })).toBeVisible();
   await expect(view).toHaveCount(0);
   const resume = Promise.withResolvers<void>();
-  await page.route("**/MaterialPreview-*.js", async route => {
+  await page.route("**/MaterialPreview-*.js", async (route) => {
     await resume.promise;
     await route.continue();
   });
@@ -621,7 +718,9 @@ test("a project keeps its chosen sheet, shows one action for the latest revision
   try {
     await button("Compare versions").click();
     await expect(opening).toBeVisible();
-  } finally { resume.resolve(); }
+  } finally {
+    resume.resolve();
+  }
   const comparison = page.getByRole("dialog", { name: "Compare versions" });
   await expect(comparison.getByTestId("readonly-workbook-view")).toHaveCount(2, { timeout: 30000 });
   await expect(opening).toHaveCount(0);
@@ -646,7 +745,9 @@ test("a project keeps its chosen sheet, shows one action for the latest revision
   expect(await read("A1")).toBe("Revised terms");
 });
 
-test("a project can reuse a previous checklist and follow tasks without mandatory approval or an agent", async ({ page }) => {
+test("a project can reuse a previous checklist and follow tasks without mandatory approval or an agent", async ({
+  page,
+}) => {
   test.slow();
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const name = page.getByLabel("Project name", { exact: true });
@@ -682,7 +783,7 @@ test("a project can reuse a previous checklist and follow tasks without mandator
   await expect(page.getByText("Checklist based on " + previous)).toBeVisible();
   await button("Communication").click();
   await expect(button("Link meeting")).toBeVisible();
-  if (!await button("Members & access").count()) await page.locator(".prj-overflow").click();
+  if (!(await button("Members & access").count())) await page.locator(".prj-overflow").click();
   await button("Members & access").click();
   await expect(page.getByTestId("goal-dashboard-title")).toHaveText("Renewal this year");
   await button("Progress").click();
@@ -743,7 +844,7 @@ test("shared drives stay separate and a project can create a team calendar, grou
   await expect(page.getByRole("checkbox", { name: /Enable group email/ })).not.toBeChecked();
   await button("Create").click();
   await expect(page.getByTestId("goal-dashboard-title")).toHaveText(title, { timeout: 20000 });
-  if (!await button("Members & access").count()) await page.locator(".prj-overflow").click();
+  if (!(await button("Members & access").count())) await page.locator(".prj-overflow").click();
   await button("Members & access").click();
   const stakeholder = page.locator(".prj-team .pc-chip").first();
   await expect(stakeholder.locator(".pp-avatar").first()).toBeVisible();
@@ -757,7 +858,7 @@ test("shared drives stay separate and a project can create a team calendar, grou
   await page.locator(".pt-switch button").last().click();
   const projectCalendar = page.locator(".cal-embedded .cal-nav a");
   await expect(projectCalendar).toHaveAttribute("href", /projectCalendar=project%3A/);
-  const offset = await projectCalendar.evaluate(link => {
+  const offset = await projectCalendar.evaluate((link) => {
     const text = document.createRange();
     text.selectNodeContents(link);
     const label = text.getBoundingClientRect();

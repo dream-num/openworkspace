@@ -5,7 +5,10 @@ import { downloadSnapshot, openProduct, saved, startEmpty } from "./support/work
 
 test.beforeEach(startEmpty);
 
-test("a Japanese deck keeps its headline, chart labels and notes when reopened in English", async ({ page, request }) => {
+test("a Japanese deck keeps its headline, chart labels and notes when reopened in English", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(120_000);
   await setLanguage(request, "ja-JP");
   try {
@@ -17,10 +20,14 @@ test("a Japanese deck keeps its headline, chart labels and notes when reopened i
     await saved(page, 30_000);
     const deck: ISlideData = (await downloadSnapshot(page)).data;
     expect(deck.slideOrder).toHaveLength(5);
-    const [cover, , chart] = deck.slideOrder.map(id => deck.slides[id]);
-    expect(cover.elementOrder.map(id => cover.elements[id].name)).toEqual(expect.arrayContaining(["月次", "事業", "レビュー"]));
+    const [cover, , chart] = deck.slideOrder.map((id) => deck.slides[id]);
+    expect(cover.elementOrder.map((id) => cover.elements[id].name)).toEqual(
+      expect.arrayContaining(["月次", "事業", "レビュー"]),
+    );
     expect(cover.speakerNotes).toContain("9月の運営");
-    expect(chart.elementOrder.map(id => chart.elements[id].name)).toEqual(expect.arrayContaining(["尾根", "川沿い", "森林"]));
+    expect(chart.elementOrder.map((id) => chart.elements[id].name)).toEqual(
+      expect.arrayContaining(["尾根", "川沿い", "森林"]),
+    );
     expect(chart.speakerNotes).toContain("午前8時");
   } finally {
     await resetPreferences({ request });
@@ -36,7 +43,7 @@ test("a presentation keeps the edited headline, image and speaker notes when reo
   const initial: ISlideData = (await downloadSnapshot(page)).data;
   expect(initial.slideOrder).toHaveLength(5);
   const first = initial.slides[initial.slideOrder[0]];
-  const monthly = first.elementOrder.find(key => first.elements[key].name === "MONTHLY")!;
+  const monthly = first.elementOrder.find((key) => first.elements[key].name === "MONTHLY")!;
   expect(monthly).toBeTruthy();
   expect(first.elements[first.elementOrder[0]]).toMatchObject({ type: "image", imageSourceType: "UUID" });
   // Edit the headline on the 960 × 540 stage at 100% zoom.

@@ -4,7 +4,11 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import { productLocalization } from "@open-workspace/server-core/localization";
-import { modelRoleOrder, type ModelFeatureDeclaration, type ModelUseDeclaration } from "@open-workspace/server-core/models";
+import {
+  modelRoleOrder,
+  type ModelFeatureDeclaration,
+  type ModelUseDeclaration,
+} from "@open-workspace/server-core/models";
 import type { DeclaredUse } from "./calls.ts";
 import { declaredFeatures } from "./features.ts";
 import { memoryModels } from "./memory.ts";
@@ -53,14 +57,39 @@ const featureDecl = (id: string, name: string, uses: string[]): ModelFeatureDecl
 });
 
 const manifests = [
-  { id: "copilot", models: [useDecl("copilot.chat", "chat"), useDecl("copilot.imageRead", "vision")], aiFeatures: [featureDecl("copilot.assistant", "Copilot", ["copilot.chat"]), featureDecl("copilot.vision", "Copilot images", ["copilot.imageRead"])] },
-  { id: "mail", models: [useDecl("mail.writing", "chat")], aiFeatures: [
-    { ...featureDecl("mail.writing", "Mail writing", ["mail.writing"]), translations: { "zh-CN": { name: "邮件撰写" } } },
-  ] },
-  { id: "minutes", models: [{ ...useDecl("minutes.summary", "chat"), roleFallback: true }], aiFeatures: [featureDecl("minutes.meetings", "Meeting minutes", ["minutes.summary"])] },
-  { id: "office", models: [useDecl("office.draft", "chat")], aiFeatures: [
-    { ...featureDecl("office.writing", "Office writing", ["office.draft"]), translations: { "zh-CN": { name: "文档写作" } } },
-  ] },
+  {
+    id: "copilot",
+    models: [useDecl("copilot.chat", "chat"), useDecl("copilot.imageRead", "vision")],
+    aiFeatures: [
+      featureDecl("copilot.assistant", "Copilot", ["copilot.chat"]),
+      featureDecl("copilot.vision", "Copilot images", ["copilot.imageRead"]),
+    ],
+  },
+  {
+    id: "mail",
+    models: [useDecl("mail.writing", "chat")],
+    aiFeatures: [
+      {
+        ...featureDecl("mail.writing", "Mail writing", ["mail.writing"]),
+        translations: { "zh-CN": { name: "邮件撰写" } },
+      },
+    ],
+  },
+  {
+    id: "minutes",
+    models: [{ ...useDecl("minutes.summary", "chat"), roleFallback: true }],
+    aiFeatures: [featureDecl("minutes.meetings", "Meeting minutes", ["minutes.summary"])],
+  },
+  {
+    id: "office",
+    models: [useDecl("office.draft", "chat")],
+    aiFeatures: [
+      {
+        ...featureDecl("office.writing", "Office writing", ["office.draft"]),
+        translations: { "zh-CN": { name: "文档写作" } },
+      },
+    ],
+  },
   {
     id: "translation",
     models: [
@@ -167,16 +196,19 @@ async function fixture(pendingRoleMoves: string[] = [], allowedModels?: string[]
     },
   } as unknown as Events;
 
-  const configuration = allowedModels !== undefined
-    ? ({ value: async () => allowedModels } as unknown as ConfigurationService)
-    : undefined;
+  const configuration =
+    allowedModels !== undefined ? ({ value: async () => allowedModels } as unknown as ConfigurationService) : undefined;
 
   const uses = new Map<string, DeclaredUse>(
     manifests.flatMap((m) => m.models.map((declaration) => [declaration.id, { declaration, module: m.id }] as const)),
   );
   const features = declaredFeatures(manifests);
   const roles = createRoles({ repository, uses, features, configuration, events, now: () => NOW });
-  const run = async <T,>(id: string, input: Record<string, unknown> = {}, ctx: ExecutionContext = adminContext): Promise<T> => {
+  const run = async <T>(
+    id: string,
+    input: Record<string, unknown> = {},
+    ctx: ExecutionContext = adminContext,
+  ): Promise<T> => {
     const cap = roles.capabilities.find((entry) => entry.definition.id === id);
     assert.ok(cap, `capability ${id} not found`);
     return (await cap.run(input, ctx)) as T;
@@ -186,33 +218,46 @@ async function fixture(pendingRoleMoves: string[] = [], allowedModels?: string[]
 
 test("first role suggestions respect policy, the tested connection and previous choices without changing a binding", async () => {
   const { repository, run } = await fixture([], ["c1/model-text", "c1/model-disabled", "c1/model-audio"]);
-  const list = async () => (await run<{ roles: { role: string; suggestion?: { model: string }; model?: object }[] }>("models.role.list")).roles;
+  const list = async () =>
+    (await run<{ roles: { role: string; suggestion?: { model: string }; model?: object }[] }>("models.role.list"))
+      .roles;
   const connection = (await repository.connection("c1"))!;
-  assert.ok((await list()).every(role => !role.suggestion));
+  assert.ok((await list()).every((role) => !role.suggestion));
   await repository.putConnection({ ...connection, health: { at: NOW, ok: true } });
   const roles = await list();
-  assert.equal(roles.find(role => role.role === "chat")?.suggestion?.model, "model-text");
-  assert.equal(roles.find(role => role.role === "fast")?.suggestion?.model, "model-text");
-  assert.equal(roles.find(role => role.role === "transcription")?.suggestion?.model, "model-audio");
-  assert.ok(roles.every(role => !role.model));
+  assert.equal(roles.find((role) => role.role === "chat")?.suggestion?.model, "model-text");
+  assert.equal(roles.find((role) => role.role === "fast")?.suggestion?.model, "model-text");
+  assert.equal(roles.find((role) => role.role === "transcription")?.suggestion?.model, "model-audio");
+  assert.ok(roles.every((role) => !role.model));
   assert.deepEqual(await repository.roles(adminContext.workspace), []);
 
   await run("models.role.update", { role: "fast", model: null });
-  assert.equal((await list()).find(role => role.role === "fast")?.suggestion, undefined);
+  assert.equal((await list()).find((role) => role.role === "fast")?.suggestion, undefined);
   const second = (await repository.connection("c-off"))!;
   await repository.putConnection({ ...second, enabled: true, health: { at: NOW, ok: true } });
-  assert.ok((await list()).every(role => !role.suggestion));
+  assert.ok((await list()).every((role) => !role.suggestion));
   await repository.putConnection(second);
   await run("models.role.update", { role: "chat", model: { connection: "c1", model: "model-text" } });
-  assert.ok((await list()).every(role => !role.suggestion));
+  assert.ok((await list()).every((role) => !role.suggestion));
 });
 
 test("models.role.list returns 8 roles, hides Images in when Main model has vision, and reveals it for text-only Main model", async () => {
   const { run } = await fixture();
   await run("models.role.update", { role: "chat", model: { connection: "c1", model: "model-vision" } });
 
-  const withVision = await run<{ roles: Array<{ role: string; name: string; hidden: boolean; mainSupportsVision?: boolean; model?: { model: string } }> }>("models.role.list");
-  assert.deepEqual(withVision.roles.map((r) => r.role), [...modelRoleOrder]);
+  const withVision = await run<{
+    roles: Array<{
+      role: string;
+      name: string;
+      hidden: boolean;
+      mainSupportsVision?: boolean;
+      model?: { model: string };
+    }>;
+  }>("models.role.list");
+  assert.deepEqual(
+    withVision.roles.map((r) => r.role),
+    [...modelRoleOrder],
+  );
   const chat = withVision.roles.find((r) => r.role === "chat")!;
   const vision = withVision.roles.find((r) => r.role === "vision")!;
   assert.equal(chat.name, "Main model");
@@ -222,8 +267,14 @@ test("models.role.list returns 8 roles, hides Images in when Main model has visi
   assert.equal(vision.model?.model, "model-vision");
 
   // Switching Main model to a text-only model immediately reveals Images in.
-  await run("models.role.update", { role: "chat", expectedVersion: 1, model: { connection: "c1", model: "model-text" } });
-  const withoutVision = await run<{ roles: Array<{ role: string; hidden: boolean; mainSupportsVision?: boolean }> }>("models.role.list");
+  await run("models.role.update", {
+    role: "chat",
+    expectedVersion: 1,
+    model: { connection: "c1", model: "model-text" },
+  });
+  const withoutVision = await run<{ roles: Array<{ role: string; hidden: boolean; mainSupportsVision?: boolean }> }>(
+    "models.role.list",
+  );
   assert.equal(withoutVision.roles.find((r) => r.role === "chat")?.mainSupportsVision, false);
   assert.equal(withoutVision.roles.find((r) => r.role === "vision")?.hidden, false);
 });
@@ -235,10 +286,27 @@ test("models.role.preview computes affected features, unaffected overrides, and 
 
   // Enable 3 features following chat + 1 explicit override feature.
   for (const feat of ["copilot.assistant", "mail.writing", "minutes.meetings", "office.writing"]) {
-    await repository.putFeature({ workspace: "org-1", feature: feat, enabled: true, noticed: true, version: 1, changedAt: NOW - DAY, changedBy: "ada" });
+    await repository.putFeature({
+      workspace: "org-1",
+      feature: feat,
+      enabled: true,
+      noticed: true,
+      version: 1,
+      changedAt: NOW - DAY,
+      changedBy: "ada",
+    });
   }
   for (const u of ["copilot.chat", "mail.writing", "minutes.summary"]) {
-    await repository.putUse({ workspace: "org-1", use: u, enabled: true, followsRole: true, fallbacks: [], version: 1, changedAt: NOW - DAY, changedBy: "ada" });
+    await repository.putUse({
+      workspace: "org-1",
+      use: u,
+      enabled: true,
+      followsRole: true,
+      fallbacks: [],
+      version: 1,
+      changedAt: NOW - DAY,
+      changedBy: "ada",
+    });
   }
   await repository.putUse({
     workspace: "org-1",
@@ -309,7 +377,10 @@ test("models.role.preview computes affected features, unaffected overrides, and 
   }>("models.role.preview", { role: "chat", model: { connection: "c1", model: "model-text" } });
 
   assert.equal(preview.affectedFeatureCount, 3);
-  assert.deepEqual(preview.affectedFeatures.map((f) => f.feature), ["copilot.assistant", "mail.writing", "minutes.meetings"]);
+  assert.deepEqual(
+    preview.affectedFeatures.map((f) => f.feature),
+    ["copilot.assistant", "mail.writing", "minutes.meetings"],
+  );
   assert.equal(preview.unaffectedOverrideCount, 1);
   assert.equal(preview.unaffectedOverrides[0].use, "office.draft");
   assert.equal(preview.unaffectedOverrides[0].overrideReason, "Specialist legal model");
@@ -324,23 +395,31 @@ test("models.role.preview computes affected features, unaffected overrides, and 
     followingFeatures: { feature: string; name: string }[];
     overrides: { featureName: string; model: { model: string }; overrideReason: string }[];
   }>("models.role.get", { role: "chat" }, reader);
-  assert.equal(localized.followingFeatures.find(item => item.feature === "mail.writing")?.name, "邮件撰写");
+  assert.equal(localized.followingFeatures.find((item) => item.feature === "mail.writing")?.name, "邮件撰写");
   assert.equal(localized.overrides[0].featureName, "文档写作");
   assert.equal(localized.overrides[0].model.model, "model-specialist");
   assert.equal(localized.overrides[0].overrideReason, "Specialist legal model");
   const translatedPreview = await run<{ affectedFeatures: { feature: string; name: string }[] }>(
-    "models.role.preview", { role: "chat", model: { connection: "c1", model: "model-text" } }, reader,
+    "models.role.preview",
+    { role: "chat", model: { connection: "c1", model: "model-text" } },
+    reader,
   );
-  assert.equal(translatedPreview.affectedFeatures.find(item => item.feature === "mail.writing")?.name, "邮件撰写");
-  assert.equal(translatedPreview.affectedFeatures.find(item => item.feature === "copilot.assistant")?.name, "Copilot");
+  assert.equal(translatedPreview.affectedFeatures.find((item) => item.feature === "mail.writing")?.name, "邮件撰写");
+  assert.equal(
+    translatedPreview.affectedFeatures.find((item) => item.feature === "copilot.assistant")?.name,
+    "Copilot",
+  );
 
   // Execute the role update in one act with a fallback.
-  const updated = await run<{ version: number; affectedUses?: string[]; fallback?: { model: string } }>("models.role.update", {
-    role: "chat",
-    expectedVersion: 1,
-    model: { connection: "c1", model: "model-text" },
-    fallback: { connection: "c1", model: "model-vision" },
-  });
+  const updated = await run<{ version: number; affectedUses?: string[]; fallback?: { model: string } }>(
+    "models.role.update",
+    {
+      role: "chat",
+      expectedVersion: 1,
+      model: { connection: "c1", model: "model-text" },
+      fallback: { connection: "c1", model: "model-vision" },
+    },
+  );
   assert.equal(updated.version, 2);
   assert.equal(updated.fallback?.model, "model-vision");
   assert.deepEqual(updated.affectedUses, ["copilot.chat", "mail.writing", "minutes.summary"]);
@@ -367,12 +446,26 @@ test("models.role.update validates permissions, optimistic concurrency, model ki
     /cannot serve the Main model/i,
   );
   await assert.rejects(
-    () => run("models.role.update", { role: "chat", model: { connection: "c1", model: "model-text" }, fallback: { connection: "c1", model: "model-text" } }),
+    () =>
+      run("models.role.update", {
+        role: "chat",
+        model: { connection: "c1", model: "model-text" },
+        fallback: { connection: "c1", model: "model-text" },
+      }),
     /must be different/i,
   );
-  await run("models.role.update", { role: "chat", expectedVersion: 0, model: { connection: "c1", model: "model-text" } });
+  await run("models.role.update", {
+    role: "chat",
+    expectedVersion: 0,
+    model: { connection: "c1", model: "model-text" },
+  });
   await assert.rejects(
-    () => run("models.role.update", { role: "chat", expectedVersion: 0, model: { connection: "c1", model: "model-vision" } }),
+    () =>
+      run("models.role.update", {
+        role: "chat",
+        expectedVersion: 0,
+        model: { connection: "c1", model: "model-vision" },
+      }),
     /changed by someone else/i,
   );
 });
@@ -385,7 +478,16 @@ test("resolveBindingForCall respects role fallback, explicit overrides, and rele
     fallback: { connection: "c1", model: "model-text" },
   });
   for (const u of ["copilot.chat", "mail.writing", "minutes.summary"]) {
-    await repository.putUse({ workspace: "org-1", use: u, enabled: true, followsRole: true, fallbacks: [], version: 1, changedAt: NOW, changedBy: "ada" });
+    await repository.putUse({
+      workspace: "org-1",
+      use: u,
+      enabled: true,
+      followsRole: true,
+      fallbacks: [],
+      version: 1,
+      changedAt: NOW,
+      changedBy: "ada",
+    });
   }
   await repository.putUse({
     workspace: "org-1",
@@ -404,7 +506,10 @@ test("resolveBindingForCall respects role fallback, explicit overrides, and rele
   const baseCopilot = await roles.resolveBindingForCall("org-1", "copilot.chat");
   assert.equal(baseCopilot.source, "role");
   assert.equal(baseCopilot.primary?.model, "model-vision");
-  assert.deepEqual(baseCopilot.fallbacks.map((f) => f.model), ["model-text"]);
+  assert.deepEqual(
+    baseCopilot.fallbacks.map((f) => f.model),
+    ["model-text"],
+  );
 
   const baseOffice = await roles.resolveBindingForCall("org-1", "office.draft");
   assert.equal(baseOffice.source, "use_override");
@@ -420,7 +525,12 @@ test("resolveBindingForCall respects role fallback, explicit overrides, and rele
     if (dept === "dept-sales") {
       return {
         releaseId: "rel-sales-v2",
-        roles: { chat: { model: { connection: "c1", model: "model-text" }, fallback: { connection: "c1", model: "model-vision" } } },
+        roles: {
+          chat: {
+            model: { connection: "c1", model: "model-text" },
+            fallback: { connection: "c1", model: "model-vision" },
+          },
+        },
       };
     }
     if (actorId === "special-1") {
@@ -434,51 +544,122 @@ test("resolveBindingForCall respects role fallback, explicit overrides, and rele
 
   // Sales gets model-text across all chat-following uses; Engineering keeps model-vision; office.draft override stays untouched by role-only release.
   for (const useId of ["copilot.chat", "mail.writing", "minutes.summary"]) {
-    const salesRes = await roles.resolveBindingForCall("org-1", useId, { workspace: "org-1", actor: { id: "sales-1", name: "Sal", kind: "person" } });
+    const salesRes = await roles.resolveBindingForCall("org-1", useId, {
+      workspace: "org-1",
+      actor: { id: "sales-1", name: "Sal", kind: "person" },
+    });
     assert.equal(salesRes.source, "release_role");
     assert.equal(salesRes.releaseId, "rel-sales-v2");
     assert.equal(salesRes.primary?.model, "model-text");
-    assert.deepEqual(salesRes.fallbacks.map((f) => f.model), ["model-vision"]);
+    assert.deepEqual(
+      salesRes.fallbacks.map((f) => f.model),
+      ["model-vision"],
+    );
 
-    const engRes = await roles.resolveBindingForCall("org-1", useId, { workspace: "org-1", actor: { id: "eng-1", name: "Eng", kind: "person" } });
+    const engRes = await roles.resolveBindingForCall("org-1", useId, {
+      workspace: "org-1",
+      actor: { id: "eng-1", name: "Eng", kind: "person" },
+    });
     assert.equal(engRes.source, "role");
     assert.equal(engRes.primary?.model, "model-vision");
   }
-  const salesOffice = await roles.resolveBindingForCall("org-1", "office.draft", { workspace: "org-1", actor: { id: "sales-1", name: "Sal", kind: "person" } });
+  const salesOffice = await roles.resolveBindingForCall("org-1", "office.draft", {
+    workspace: "org-1",
+    actor: { id: "sales-1", name: "Sal", kind: "person" },
+  });
   assert.equal(salesOffice.source, "use_override");
   assert.equal(salesOffice.primary?.model, "model-specialist");
 
   // Narrow release use override targets office.draft specifically.
-  const specialOffice = await roles.resolveBindingForCall("org-1", "office.draft", { workspace: "org-1", actor: { id: "special-1", name: "Spec", kind: "person" } });
+  const specialOffice = await roles.resolveBindingForCall("org-1", "office.draft", {
+    workspace: "org-1",
+    actor: { id: "special-1", name: "Spec", kind: "person" },
+  });
   assert.equal(specialOffice.source, "release_use");
   assert.equal(specialOffice.primary?.model, "model-text");
 
   // Instant 1-step rollback restores Sales to model-vision immediately.
   active = false;
-  const afterRollback = await roles.resolveBindingForCall("org-1", "copilot.chat", { workspace: "org-1", actor: { id: "sales-1", name: "Sal", kind: "person" } });
+  const afterRollback = await roles.resolveBindingForCall("org-1", "copilot.chat", {
+    workspace: "org-1",
+    actor: { id: "sales-1", name: "Sal", kind: "person" },
+  });
   assert.equal(afterRollback.source, "role");
   assert.equal(afterRollback.primary?.model, "model-vision");
   unregister();
 
-  await repository.putUse({ workspace: "org-1", use: "minutes.summary", enabled: true, followsRole: false,
-    model: { connection: "c1", model: "model-specialist" }, fallbacks: [], version: 2, changedAt: NOW, changedBy: "ada" });
+  await repository.putUse({
+    workspace: "org-1",
+    use: "minutes.summary",
+    enabled: true,
+    followsRole: false,
+    model: { connection: "c1", model: "model-specialist" },
+    fallbacks: [],
+    version: 2,
+    changedAt: NOW,
+    changedBy: "ada",
+  });
   const minutes = await roles.resolveBindingForCall("org-1", "minutes.summary");
   assert.equal(minutes.primary?.model, "model-specialist");
-  assert.deepEqual(minutes.fallbacks.map(ref => ref.model), ["model-vision", "model-text"]);
+  assert.deepEqual(
+    minutes.fallbacks.map((ref) => ref.model),
+    ["model-vision", "model-text"],
+  );
   assert.deepEqual(baseOffice.fallbacks, []);
 });
 
 test("introduce() reconciles upgraded organizations with zero model changes: matching defaults follow role, custom binds stay overrides", async () => {
   const { repository, roles } = await fixture(["org-default-only", "org-with-override"]);
-  await repository.putDefault({ kind: "chat", model: { connection: "c1", model: "model-vision" }, changedAt: 1, changedBy: "ada" });
+  await repository.putDefault({
+    kind: "chat",
+    model: { connection: "c1", model: "model-vision" },
+    changedAt: 1,
+    changedBy: "ada",
+  });
 
   // Org A: all uses matched the chat default before upgrade.
-  await repository.putUse({ workspace: "org-default-only", use: "copilot.chat", enabled: true, model: { connection: "c1", model: "model-vision" }, fallbacks: [], version: 1, changedAt: 1, changedBy: "ada" });
-  await repository.putUse({ workspace: "org-default-only", use: "mail.writing", enabled: true, model: { connection: "c1", model: "model-vision" }, fallbacks: [], version: 1, changedAt: 1, changedBy: "ada" });
+  await repository.putUse({
+    workspace: "org-default-only",
+    use: "copilot.chat",
+    enabled: true,
+    model: { connection: "c1", model: "model-vision" },
+    fallbacks: [],
+    version: 1,
+    changedAt: 1,
+    changedBy: "ada",
+  });
+  await repository.putUse({
+    workspace: "org-default-only",
+    use: "mail.writing",
+    enabled: true,
+    model: { connection: "c1", model: "model-vision" },
+    fallbacks: [],
+    version: 1,
+    changedAt: 1,
+    changedBy: "ada",
+  });
 
   // Org B: copilot.chat matched the chat default, while office.draft had a custom model.
-  await repository.putUse({ workspace: "org-with-override", use: "copilot.chat", enabled: true, model: { connection: "c1", model: "model-vision" }, fallbacks: [], version: 1, changedAt: 1, changedBy: "ada" });
-  await repository.putUse({ workspace: "org-with-override", use: "office.draft", enabled: true, model: { connection: "c1", model: "model-specialist" }, fallbacks: [], version: 2, changedAt: 1, changedBy: "bob" });
+  await repository.putUse({
+    workspace: "org-with-override",
+    use: "copilot.chat",
+    enabled: true,
+    model: { connection: "c1", model: "model-vision" },
+    fallbacks: [],
+    version: 1,
+    changedAt: 1,
+    changedBy: "ada",
+  });
+  await repository.putUse({
+    workspace: "org-with-override",
+    use: "office.draft",
+    enabled: true,
+    model: { connection: "c1", model: "model-specialist" },
+    fallbacks: [],
+    version: 2,
+    changedAt: 1,
+    changedBy: "bob",
+  });
 
   await roles.introduce();
   assert.deepEqual(await repository.pendingRoleMoves(), []);
@@ -499,7 +680,10 @@ test("introduce() reconciles upgraded organizations with zero model changes: mat
   assert.equal(orgBOffice?.followsRole, undefined);
   assert.equal(orgBOffice?.model?.model, "model-specialist");
   assert.equal(orgBOffice?.overrideBy, "bob");
-  assert.equal((await roles.resolveBindingForCall("org-with-override", "office.draft")).primary?.model, "model-specialist");
+  assert.equal(
+    (await roles.resolveBindingForCall("org-with-override", "office.draft")).primary?.model,
+    "model-specialist",
+  );
 });
 
 test("Finding #3 & #7: models.role.update/preview reject disabled connections/models, allowedModels violations, non-administer delegations, and non-admin service accounts", async () => {
@@ -555,10 +739,41 @@ test("Finding #3 & #7: models.role.update/preview reject disabled connections/mo
 test("Finding #5: switching Main model updates folded Images in (vision->vision) and includes broken vision uses in models.use.changed (vision->text-only)", async () => {
   const { repository, roles, published, run } = await fixture();
   // Seed both chat and a redundant matching vision binding, plus an enabled vision feature following vision.
-  await repository.putRole({ workspace: "org-1", role: "chat", model: { connection: "c1", model: "model-vision" }, version: 1, updatedBy: "ada", updatedAt: NOW });
-  await repository.putRole({ workspace: "org-1", role: "vision", model: { connection: "c1", model: "model-vision" }, version: 1, updatedBy: "ada", updatedAt: NOW });
-  await repository.putFeature({ workspace: "org-1", feature: "copilot.vision", enabled: true, noticed: true, version: 1, changedAt: NOW, changedBy: "ada" });
-  await repository.putUse({ workspace: "org-1", use: "copilot.imageRead", enabled: true, followsRole: true, fallbacks: [], version: 1, changedAt: NOW, changedBy: "ada" });
+  await repository.putRole({
+    workspace: "org-1",
+    role: "chat",
+    model: { connection: "c1", model: "model-vision" },
+    version: 1,
+    updatedBy: "ada",
+    updatedAt: NOW,
+  });
+  await repository.putRole({
+    workspace: "org-1",
+    role: "vision",
+    model: { connection: "c1", model: "model-vision" },
+    version: 1,
+    updatedBy: "ada",
+    updatedAt: NOW,
+  });
+  await repository.putFeature({
+    workspace: "org-1",
+    feature: "copilot.vision",
+    enabled: true,
+    noticed: true,
+    version: 1,
+    changedAt: NOW,
+    changedBy: "ada",
+  });
+  await repository.putUse({
+    workspace: "org-1",
+    use: "copilot.imageRead",
+    enabled: true,
+    followsRole: true,
+    fallbacks: [],
+    version: 1,
+    changedAt: NOW,
+    changedBy: "ada",
+  });
 
   // Transition 1: vision -> vision (model-vision -> model-vision-2). Redundant vision row must be cleared so vision switches cleanly!
   published.length = 0;
@@ -592,7 +807,16 @@ test("Finding #9: multi-resolver does not short-circuit unhidden vision, and uns
   await run("models.role.update", { role: "fast", model: { connection: "c1", model: "model-text" } });
   await run("models.role.update", { role: "vision", model: { connection: "c1", model: "model-vision" } });
   for (const useId of ["copilot.imageRead", "translation.message", "translation.document"]) {
-    await repository.putUse({ workspace: "org-1", use: useId, enabled: true, followsRole: true, fallbacks: [], version: 1, changedAt: NOW, changedBy: "ada" });
+    await repository.putUse({
+      workspace: "org-1",
+      use: useId,
+      enabled: true,
+      followsRole: true,
+      fallbacks: [],
+      version: 1,
+      changedAt: NOW,
+      changedBy: "ada",
+    });
   }
 
   // Older resolver targets vision; newer resolver targets only chat & fast.
@@ -629,7 +853,16 @@ test("Finding #9: multi-resolver does not short-circuit unhidden vision, and uns
 
 test("models.role.update persists and clears reasoningEffort, surfaces it in list/get/port, and threads it through resolveBindingForCall", async () => {
   const { repository, roles, published, run } = await fixture();
-  await repository.putUse({ workspace: "org-1", use: "copilot.chat", enabled: true, followsRole: true, fallbacks: [], version: 1, changedAt: NOW, changedBy: "ada" });
+  await repository.putUse({
+    workspace: "org-1",
+    use: "copilot.chat",
+    enabled: true,
+    followsRole: true,
+    fallbacks: [],
+    version: 1,
+    changedAt: NOW,
+    changedBy: "ada",
+  });
 
   const updated = await run<{ version: number; reasoningEffort?: string }>("models.role.update", {
     role: "chat",
@@ -647,7 +880,17 @@ test("models.role.update persists and clears reasoningEffort, surfaces it in lis
   assert.equal(resolvedFromRole.reasoningEffort, "high");
 
   // Per-use reasoningEffort overrides role reasoningEffort.
-  await repository.putUse({ workspace: "org-1", use: "copilot.chat", enabled: true, followsRole: true, reasoningEffort: "low", fallbacks: [], version: 2, changedAt: NOW, changedBy: "ada" });
+  await repository.putUse({
+    workspace: "org-1",
+    use: "copilot.chat",
+    enabled: true,
+    followsRole: true,
+    reasoningEffort: "low",
+    fallbacks: [],
+    version: 2,
+    changedAt: NOW,
+    changedBy: "ada",
+  });
   assert.equal((await roles.resolveBindingForCall("org-1", "copilot.chat")).reasoningEffort, "low");
 
   // Clearing reasoningEffort with null removes it from the role binding.

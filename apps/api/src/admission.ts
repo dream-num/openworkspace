@@ -42,7 +42,9 @@ export function capabilityAdmission(pool: PoolStatus) {
       byRoute.set(route, lane);
       let state: "waiting" | "running" | "done" = "waiting";
       let resolve!: (admitted: boolean) => void;
-      const ready = new Promise<boolean>(done => { resolve = done; });
+      const ready = new Promise<boolean>((done) => {
+        resolve = done;
+      });
       let timeout: NodeJS.Timeout | undefined;
       const waiter = { lane, start };
       function dequeue() {
@@ -96,10 +98,20 @@ export function admitCapabilities(pool: PoolStatus) {
     if (turn) {
       reply.raw.once("finish", turn.release);
       reply.raw.once("close", turn.release);
-      if (await turn.ready && !reply.raw.destroyed) return;
+      if ((await turn.ready) && !reply.raw.destroyed) return;
       if (reply.raw.destroyed) return reply;
     }
-    return reply.code(503).header("x-workspace-admission", "refused").header("Retry-After", "1").header("Cache-Control", "no-store")
-      .send({ code: "unavailable", message: "The server is busy. Try again shortly.", retryable: true, retryAfter: 1, admitted: false });
+    return reply
+      .code(503)
+      .header("x-workspace-admission", "refused")
+      .header("Retry-After", "1")
+      .header("Cache-Control", "no-store")
+      .send({
+        code: "unavailable",
+        message: "The server is busy. Try again shortly.",
+        retryable: true,
+        retryAfter: 1,
+        admitted: false,
+      });
   };
 }

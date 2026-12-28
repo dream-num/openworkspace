@@ -1,10 +1,10 @@
-import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
-import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openWorkspaceDatabase, type DatabaseKind } from "@open-workspace/database/open";
 import { machineRecoveryLink } from "@open-workspace/identity-server/own-accounts";
+import { workspaceOrigin } from "@open-workspace/server-core/address";
 import { readConfig, type Config } from "@open-workspace/server-core/config";
+import { publicOriginForStartup } from "@open-workspace/server-core/tls/public";
 
 /*
  * Recovery from the server's machine (ACC-005, ENV-05): the last owner of a deployment, or one of its administrators,
@@ -21,21 +21,38 @@ import { readConfig, type Config } from "@open-workspace/server-core/config";
 export class Refused extends Error {}
 
 export async function recoverAccount(config: Config, address: string, now = Date.now()): Promise<string> {
-  if (config.auth !== "accounts") throw new Refused(`This workspace keeps no accounts of its own (WORKSPACE_AUTH=${config.auth}): its people get back in through ${config.auth === "local" ? "this machine, without an account" : "the company's sign-in service"}.`);
+  if (config.auth !== "accounts")
+    throw new Refused(
+      `This workspace keeps no accounts of its own (WORKSPACE_AUTH=${config.auth}): its people get back in through ${config.auth === "local" ? "this machine, without an account" : "the company's sign-in service"}.`,
+    );
   const email = address.trim().toLowerCase();
   config = await publicOriginForStartup(config);
-  const database = await openWorkspaceDatabase(config.database as DatabaseKind, { directory: config.data, url: config.databaseUrl });
+  const database = await openWorkspaceDatabase(config.database as DatabaseKind, {
+    directory: config.data,
+    url: config.databaseUrl,
+  });
   try {
     const account = await database.accounts.ownAccount(email);
     // An address that is nobody's, or not an owner's or an administrator's, gets the same refusal: the machine
     // recovers the people who run the deployment, and an administrator the rest.
-    const owner = account && (await database.accounts.isAdministrator(account.userId) || (await database.organization.membershipsOf(account.userId))
-      .some((entry) => entry.role === "owner" && entry.state === "active"));
-    if (!account || !owner) throw new Refused(`${email} is not the address of an owner or an administrator of this workspace. Others are recovered by an administrator's link in Admin.`);
+    const owner =
+      account &&
+      ((await database.accounts.isAdministrator(account.userId)) ||
+        (await database.organization.membershipsOf(account.userId)).some(
+          (entry) => entry.role === "owner" && entry.state === "active",
+        ));
+    if (!account || !owner)
+      throw new Refused(
+        `${email} is not the address of an owner or an administrator of this workspace. Others are recovered by an administrator's link in Admin.`,
+      );
     return await database.accounts.atomically(async (store) => {
-      const open = (await store.openAccountLinks("recovery", { userId: account.userId }, now)).filter((link) => link.issuedBy === "machine");
+      const open = (await store.openAccountLinks("recovery", { userId: account.userId }, now)).filter(
+        (link) => link.issuedBy === "machine",
+      );
       if (open.length) {
-        throw new Refused(`A link printed for ${email} is still unused and works until ${new Date(Math.max(...open.map((link) => link.expiresAt))).toISOString()}. Nothing was done.`);
+        throw new Refused(
+          `A link printed for ${email} is still unused and works until ${new Date(Math.max(...open.map((link) => link.expiresAt))).toISOString()}. Nothing was done.`,
+        );
       }
       const token = await machineRecoveryLink(store, account.userId, now);
       return `Open this link to get back into the account of ${email}. It works once, within 24 hours, and ends the account's other sessions:\n${workspaceOrigin(config)}/#/recover/${token}`;
@@ -49,7 +66,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const argv = process.argv.slice(2);
     if (argv.includes("--help") || argv.includes("-h")) {
-      console.log("Usage: pnpm account:recover <email> [--data <directory>]\n       pnpm ows account recover <email> [--data <directory>]\n\nPrint a one-time 24-hour recovery link for an owner or deployment administrator account (WORKSPACE_AUTH=accounts).");
+      console.log(
+        "Usage: pnpm account:recover <email> [--data <directory>]\n       pnpm ows account recover <email> [--data <directory>]\n\nPrint a one-time 24-hour recovery link for an owner or deployment administrator account (WORKSPACE_AUTH=accounts).",
+      );
       process.exit(0);
     }
     const env = { ...process.env };
@@ -70,7 +89,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         rest.push(arg);
       }
     }
-    if (rest.length !== 1) throw new Refused("Name the address of the account to recover: pnpm account:recover ada@example.com");
+    if (rest.length !== 1)
+      throw new Refused("Name the address of the account to recover: pnpm account:recover ada@example.com");
     console.log(await recoverAccount(readConfig(env), rest[0]!));
   } catch (error) {
     // The database's address may hold a password, so only the reason is printed.

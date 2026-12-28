@@ -1,5 +1,5 @@
-import { MentionType, type IListMentionParam, type IListMentionResponse, type IMentionIOService } from "@univerjs/core";
 import { searchPeople } from "@open-workspace/client-core/people/directory";
+import { MentionType, type IListMentionParam, type IListMentionResponse, type IMentionIOService } from "@univerjs/core";
 
 /*
  * The SDK's source of people to mention, answered from the workspace's directory (MN2, decision 0030). The collaboration
@@ -11,13 +11,25 @@ export class WorkspaceMentionIOService implements IMentionIOService {
   async list(params: IListMentionParam): Promise<IListMentionResponse> {
     if (params.type !== undefined && params.type !== MentionType.PERSON) return { list: [] };
     const size = Math.min(Math.max(params.size ?? 20, 1), 50);
-    const { results } = await searchPeople({ query: params.search ?? "", kinds: ["person"], limit: size }).catch(() => ({ results: [] }));
+    const { results } = await searchPeople({ query: params.search ?? "", kinds: ["person"], limit: size }).catch(
+      () => ({ results: [] }),
+    );
     return {
-      list: [{
-        type: MentionType.PERSON, title: "", metadata: {},
-        mentions: results.map((person) => ({ objectType: MentionType.PERSON, objectId: person.id, label: person.name })),
-      }],
-      page: params.page ?? 0, size, total: results.length,
+      list: [
+        {
+          type: MentionType.PERSON,
+          title: "",
+          metadata: {},
+          mentions: results.map((person) => ({
+            objectType: MentionType.PERSON,
+            objectId: person.id,
+            label: person.name,
+          })),
+        },
+      ],
+      page: params.page ?? 0,
+      size,
+      total: results.length,
     };
   }
 }

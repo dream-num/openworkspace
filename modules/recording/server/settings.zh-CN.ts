@@ -8,12 +8,14 @@ export default {
   },
   "recording.outputFormat": {
     label: "会议录制格式",
-    description: "为所有组织新开始的录制选择合成视频格式。处理完成后只保留一份经过校验的会议回放。纯音频合成使用 Ogg 格式。",
+    description:
+      "为所有组织新开始的录制选择合成视频格式。处理完成后只保留一份经过校验的会议回放。纯音频合成使用 Ogg 格式。",
     options: { mp4: "MP4（H.264 + Opus）", webm: "WebM（VP8 + Opus）" },
   },
   "recording.autoStart": {
     label: "自动录制会议",
-    description: "允许录制时，主持人或联席主持人建立媒体连接后自动录制麦克风、摄像头和共享屏幕。停止录制后，只有主持人手动操作才能再次开始。",
+    description:
+      "允许录制时，主持人或联席主持人建立媒体连接后自动录制麦克风、摄像头和共享屏幕。停止录制后，只有主持人手动操作才能再次开始。",
   },
   "recording.quality": {
     label: "共享屏幕录制清晰度",
@@ -22,7 +24,8 @@ export default {
   },
   "recording.recorderRegion": {
     label: "录制服务所在区域",
-    description: "录制服务运行所在的区域，使用“管理 › 账号 › 数据区域”中的名称。留空时，限制数据处理或存储位置的组织无法录制。",
+    description:
+      "录制服务运行所在的区域，使用“管理 › 账号 › 数据区域”中的名称。留空时，限制数据处理或存储位置的组织无法录制。",
   },
   "recording.retentionDays": {
     label: "录制内容保留天数",
@@ -42,7 +45,8 @@ export default {
   },
   "recording.exitAddresses": {
     label: "允许接收录制媒体流的地址",
-    description: "填写录制服务可以要求媒体服务向其发送媒体流的 IP 地址或 IPv4 网段，例如 10.0.4.0/24。跨主机传输使用 SRTP。",
+    description:
+      "填写录制服务可以要求媒体服务向其发送媒体流的 IP 地址或 IPv4 网段，例如 10.0.4.0/24。跨主机传输使用 SRTP。",
   },
   "recording.transcription": {
     label: "自动转写录制内容",

@@ -47,7 +47,8 @@ export default {
   "admin.review.direct": "直接变更",
   "admin.review.related": "联动变更",
   "admin.review.unchanged": "保持不变",
-  "admin.review.visibility": "成员入口、程序工具和计划任务将按新状态检查可用性。启用套件不会授予数据访问权或恢复已撤销的权限。",
+  "admin.review.visibility":
+    "成员入口、程序工具和计划任务将按新状态检查可用性。启用套件不会授予数据访问权或恢复已撤销的权限。",
   "admin.review.onlyEnabled": "仅看已启用套件",
   "admin.phone.addNumber": "添加号码",
   "admin.phone.reuse": "沿用此连接和凭据，新号码的接听和外呼权限单独设置。",
@@ -167,7 +168,8 @@ export default {
   "admin.phone.connect": "连接服务商",
   "admin.phone.assign": "分配号码",
   "admin.phone.review": "检查并启用",
-  "admin.phone.twilioHint": "使用 Elastic SIP Trunking，填写外呼域名，并匹配 Twilio 上的凭据列表或 IP 白名单。无需注册。",
+  "admin.phone.twilioHint":
+    "使用 Elastic SIP Trunking，填写外呼域名，并匹配 Twilio 上的凭据列表或 IP 白名单。无需注册。",
   "admin.phone.telnyxHint": "在 Telnyx 将号码绑定到 SIP 连接，外呼还需关联 Outbound Voice Profile。",
   "admin.phone.sipHint": "填写服务商或公司总机管理员提供的服务器和账号信息。",
   "admin.phone.guide": "服务商指南",
@@ -225,7 +227,8 @@ export default {
   "admin.driveFileEvents": "文件事件",
   "admin.driveActions": "操作及其他事件",
   "admin.filterRegions": "按区域名称或 ID 搜索",
-  "admin.blockedModulesHint": "勾选后，流程将无法使用这些模块的触发条件和步骤。已使用这些模块的流程在重新允许前无法通过检查。",
+  "admin.blockedModulesHint":
+    "勾选后，流程将无法使用这些模块的触发条件和步骤。已使用这些模块的流程在重新允许前无法通过检查。",
   "admin.connectionDepartmentsHint": "当添加权限设为“指定成员”时，所选部门及其子部门的成员可以添加个人数据连接。",
   "admin.connectionGroupsHint": "当添加权限设为“指定成员”时，所选群组的成员可以添加个人数据连接。",
   "admin.creationKindsHint": "选择成员可以新建或上传的文件类型。群组只能在组织允许的范围内进一步限制。",
@@ -236,8 +239,10 @@ export default {
   "admin.languagesHint": "勾选成员可以使用的界面语言。",
   "admin.unavailableChoice": "{id}（当前不可用）",
   "admin.choicesFailed": "无法加载可选项。",
-  "admin.groupServicesHint": "所选服务不能用作本群组的起始页，成员仍可正常使用。如需为整个组织关闭服务，请前往“应用 › 概览”。",
-  "admin.servicesHint": "勾选要对全组织关闭的服务。对应应用会从启动器移除，服务调用将被拒绝，任务在下一步停止。必需的服务始终开启。",
+  "admin.groupServicesHint":
+    "所选服务不能用作本群组的起始页，成员仍可正常使用。如需为整个组织关闭服务，请前往“应用 › 概览”。",
+  "admin.servicesHint":
+    "勾选要对全组织关闭的服务。对应应用会从启动器移除，服务调用将被拒绝，任务在下一步停止。必需的服务始终开启。",
   "admin.myPreferences": "我的语言和地区",
   "admin.preferencesLead": "这里设置组织默认值。成员可在个人设置中调整未锁定的语言、格式地区和时区。",
   "admin.managedPreference": "由管理员统一设置",
@@ -283,7 +288,8 @@ export default {
   "admin.access.kind.part": "受保护的部分",
   "admin.access.managers": "组织管理员或共享云端硬盘管理员",
   "admin.access.admins": "组织管理员",
-  "admin.access.protected": "{place} 受到保护。只有获批的浏览器才能打开内容。审批人：{approval}。批准有效期为 {days, number} 天。保存在浏览器中的密钥每 {hours, number} 小时重新验证一次。",
+  "admin.access.protected":
+    "{place} 受到保护。只有获批的浏览器才能打开内容。审批人：{approval}。批准有效期为 {days, number} 天。保存在浏览器中的密钥每 {hours, number} 小时重新验证一次。",
   "admin.access.verifyExport": "每次导出都需要验证。",
   "admin.access.noPrograms": "程序、智能体、Copilot、索引和封面生成服务均无法访问内容。",
   "admin.access.browser": "{system} 上的 {name}",
@@ -359,7 +365,8 @@ export default {
   "admin.address.retry": "重试",
   "admin.address.saved": "地址设置已保存。",
   "admin.address.check": "检查连接",
-  "admin.address.checkHint": "此检查仅验证当前浏览器能否访问网页服务。请从外部网络再次检查公网访问。音视频使用独立的端口。",
+  "admin.address.checkHint":
+    "此检查仅验证当前浏览器能否访问网页服务。请从外部网络再次检查公网访问。音视频使用独立的端口。",
   "admin.reports.role.owner": "所有者",
   "admin.reports.role.member": "成员",
   "admin.reports.role.admin": "管理员",
@@ -369,7 +376,8 @@ export default {
   "admin.reports.role.agent": "智能体",
   "admin.reports.role.service": "服务",
   "admin.externalDrives": "外部云盘",
-  "admin.nextcloudHelp": "当前支持 Nextcloud。管理员在此设置服务器地址，成员使用应用专用密码关联自己的账号后，可只读浏览和打开外部文件。",
+  "admin.nextcloudHelp":
+    "当前支持 Nextcloud。管理员在此设置服务器地址，成员使用应用专用密码关联自己的账号后，可只读浏览和打开外部文件。",
   "admin.pendingPolicy": "查看秘书的待审核更改策略",
   "admin.summary.organization": "由组织设置",
   "admin.summary.locked": "锁定的设置",
@@ -392,7 +400,8 @@ export default {
   "admin.category.meetings": "通话与会议",
   "admin.category.spaces": "空间",
   "admin.category.agent": "秘书操作",
-  "admin.policyImpact": "已核对 {count, number} 位成员，其中 {changed, number} 位的生效值或锁定状态会变化。当前展示 {shown, number} 位。",
+  "admin.policyImpact":
+    "已核对 {count, number} 位成员，其中 {changed, number} 位的生效值或锁定状态会变化。当前展示 {shown, number} 位。",
   "admin.reports.private": "为保护隐私，暂不显示统计数据",
   "admin.reports.threshold": "当前统计范围内不足 {count, number} 人。达到最低人数后，这里会显示报告。",
   "admin.ocr.title": "扫描件与图片识别",
@@ -403,17 +412,20 @@ export default {
   "admin.ocr.localReady": "已连接到本地 OCR 服务。",
   "admin.ocr.localMissing": "本机尚未配置所选档位的 OCR 服务。",
   "admin.ocr.reference": "PP-OCRv6 参考指标",
-  "admin.ocr.benchmark": "综合识别准确率为 PaddleOCR 官方评测中 {scenarios, number} 类场景的加权平均值。单图耗时在 Xeon 8350C 上使用 OpenVINO 测得。实际效果取决于文件和硬件。",
+  "admin.ocr.benchmark":
+    "综合识别准确率为 PaddleOCR 官方评测中 {scenarios, number} 类场景的加权平均值。单图耗时在 Xeon 8350C 上使用 OpenVINO 测得。实际效果取决于文件和硬件。",
   "admin.ocr.model": "模型",
   "admin.ocr.overall": "综合识别准确率",
   "admin.ocr.screen": "屏幕文字",
   "admin.ocr.time": "毫秒/图",
   "admin.https.devices": "内网设备信任",
-  "admin.https.deviceHint": "与已登记主机处于同一局域网的设备，可下载一键信任脚本或使用手机扫码，核对 SHA-256 指纹后再授予信任。生成新码会替换旧码。",
+  "admin.https.deviceHint":
+    "与已登记主机处于同一局域网的设备，可下载一键信任脚本或使用手机扫码，核对 SHA-256 指纹后再授予信任。生成新码会替换旧码。",
   "admin.https.lanEnrolled": "已为内网地址 {ip} 登记本地 HTTPS 证书机构。",
   "admin.https.lanNotEnrolled": "尚未登记内网 IPv4 证书机构。请在服务器运行 {command} 以启用局域网 HTTPS。",
   "admin.https.desktopTrust": "桌面端一键信任",
-  "admin.https.desktopTrustHint": "为 macOS、Windows 或 Linux 下载公用根证书或一键信任脚本。脚本在添加信任前会先校验 SHA-256 指纹。",
+  "admin.https.desktopTrustHint":
+    "为 macOS、Windows 或 Linux 下载公用根证书或一键信任脚本。脚本在添加信任前会先校验 SHA-256 指纹。",
   "admin.https.downloadMacProfile": "macOS / iOS 描述文件（.mobileconfig）",
   "admin.https.downloadMacScript": "macOS 钥匙串脚本（.command）",
   "admin.https.downloadWinScript": "Windows 脚本（.ps1）",
@@ -429,11 +441,13 @@ export default {
   "admin.https.qrAlt": "一次性内网设备登记二维码",
   "admin.https.qrUntil": "允许在 {when} 前下载一次",
   "admin.admin.console.https.name": "HTTPS 与设备信任",
-  "admin.https.restart": "重启工作区服务后，此地址将用于登录、程序访问和实时更新。若使用外部身份服务，请先登记新回调地址。",
+  "admin.https.restart":
+    "重启工作区服务后，此地址将用于登录、程序访问和实时更新。若使用外部身份服务，请先登记新回调地址。",
   "admin.https.cloudflare": "Cloudflare",
   "admin.https.alidns": "阿里云 DNS",
   "admin.https.mediaPorts": "到通话设置查看媒体节点的 UDP 和 TCP 端口",
-  "admin.https.unsupported": "托管 HTTPS 需要在单机上用账号模式运行 API 和协作服务，后端绑定 127.0.0.1 和固定端口。集群网关使用各自的 TLS 配置。",
+  "admin.https.unsupported":
+    "托管 HTTPS 需要在单机上用账号模式运行 API 和协作服务，后端绑定 127.0.0.1 和固定端口。集群网关使用各自的 TLS 配置。",
   "admin.https.startup": "此主机无法读取已存配置或启动监听。请检查安装密钥、证书有效期和端口占用。",
   "admin.https.source": "证书设置",
   "admin.https.domain": "公网域名",
@@ -447,7 +461,8 @@ export default {
   "admin.https.port": "公网 HTTPS 端口（TCP）",
   "admin.https.save": "保存设置",
   "admin.https.validation": "验证与启用",
-  "admin.https.external": "测试会使用 Let’s Encrypt 测试环境并创建临时 DNS TXT 记录。首次使用会下载已校验的指定版本 lego。申请证书即接受 CA 条款。请在主机防火墙中放行所选 TCP 端口。",
+  "admin.https.external":
+    "测试会使用 Let’s Encrypt 测试环境并创建临时 DNS TXT 记录。首次使用会下载已校验的指定版本 lego。申请证书即接受 CA 条款。请在主机防火墙中放行所选 TCP 端口。",
   "admin.https.test": "验证 DNS 质询",
   "admin.https.issue": "签发或续期证书",
   "admin.https.disable": "停用公网 HTTPS",
@@ -462,7 +477,8 @@ export default {
   "admin.https.expires": "有效期至 {when}",
   "admin.https.result.ok": "已完成",
   "admin.https.result.challengeFailed": "证书机构未返回证书。请检查 DNS 凭据、区域委托和出站连接。",
-  "admin.https.result.clientUnavailable": "未能安装已校验的 lego 客户端。请检查 GitHub 发行文件的网络访问和主机的 tar 工具。",
+  "admin.https.result.clientUnavailable":
+    "未能安装已校验的 lego 客户端。请检查 GitHub 发行文件的网络访问和主机的 tar 工具。",
   "admin.https.result.unsupportedHost": "当前主机架构尚无可用的 ACME 客户端。",
   "admin.https.result.listenerFailed": "公网监听未能启用。请检查端口和服务账户权限。",
   "admin.https.result.invalidCertificate": "证书、证书链、密钥或有效期验证失败。",
@@ -523,7 +539,8 @@ export default {
   "admin.admin.ontology.supersedes": "前者是取代同一政策早期版本的新版本。",
   "admin.admin.ontology.minutes.SpokenPassage": "会议纪要引用的发言，其转写记录中的发言人已由人工确认。",
   "admin.admin.ontology.minutes.speakerOf": "此人已被确认为所引用会议发言的发言人。",
-  "admin.admin.ontology.projects.Project": "汇集 OA 或文件审批、关联的工作区资料、顾问发现、关注事项和管理层报告的独立项目。",
+  "admin.admin.ontology.projects.Project":
+    "汇集 OA 或文件审批、关联的工作区资料、顾问发现、关注事项和管理层报告的独立项目。",
   "admin.admin.ontology.projects.Approval": "关联到项目的 OA 流程审批请求或云端硬盘文件审批。",
   "admin.admin.ontology.projects.discussedIn": "任务已明确关联到日历日程或即时会议。",
   "admin.admin.ontology.projects.governs": "项目管理其关联的任务、日程、文档、会议、会话或审批。",
@@ -580,7 +597,8 @@ export default {
   "admin.mappings.outside": "映射来自 Studio 连接的记录",
   "admin.mappings.details": "查看原始数据",
   "admin.mappings.ownerHint": "选填",
-  "admin.mappings.typeHint": "以 org. 开头，后接大写字母开头的名称，例如 org.Contract。负责人可在审批中心提交业务定义变更。",
+  "admin.mappings.typeHint":
+    "以 org. 开头，后接大写字母开头的名称，例如 org.Contract。负责人可在审批中心提交业务定义变更。",
   "admin.mappings.relationHint": "以 org. 开头，后接小写字母开头的名称，例如 org.belongsTo。",
   "admin.mappings.unavailable": "当前没有可用的匹配连接，请检查标识和访问权限。",
   "admin.mappings.openConnections": "查看 Studio 连接",
@@ -754,7 +772,8 @@ export default {
   "admin.audit.capability": "操作",
   "admin.audit.capabilityHint": "某项操作，例如 drive.file.trash",
   "admin.audit.chain": "属于 {id}",
-  "admin.audit.lead": "您组织中的每一项更改，以及每一个被拒绝的请求：由谁、通过什么方式进行，结果如何。这里不记录文件的内容。",
+  "admin.audit.lead":
+    "您组织中的每一项更改，以及每一个被拒绝的请求：由谁、通过什么方式进行，结果如何。这里不记录文件的内容。",
   "admin.audit.none": "还没有任何记录。",
   "admin.audit.outcome": "结果",
   "admin.audit.system": "工作区",
@@ -896,7 +915,8 @@ export default {
   "admin.overview.essential": "其他所有服务都依赖它，因此它始终开启。",
   "admin.overview.filter": "按服务名称或 ID 搜索",
   "admin.overview.empty": "没有匹配的服务。",
-  "admin.overview.lead": "为整个组织开启或关闭服务。关闭后，服务将拒绝新的调用，正在执行的任务将在下一步停止，已完成的操作会保留。服务器未加载的服务由 WORKSPACE_MODULES 控制。",
+  "admin.overview.lead":
+    "为整个组织开启或关闭服务。关闭后，服务将拒绝新的调用，正在执行的任务将在下一步停止，已完成的操作会保留。服务器未加载的服务由 WORKSPACE_MODULES 控制。",
   "admin.overview.offForEveryone": "对所有人关闭",
   "admin.overview.onForEveryone": "对所有人开启",
   "admin.overview.organization": "你的组织",
@@ -906,7 +926,8 @@ export default {
   "admin.overview.version": "版本",
   "admin.pending": "服务器重启后生效",
   "admin.planned.comesWith": "将在工作包 {package} 中提供。",
-  "admin.planned.lead": "控制台的这一部分尚未开发。它像 Google 管理控制台一样保留位置，由提供它的模块把页面加到这里，控制台本身不需要改动。",
+  "admin.planned.lead":
+    "控制台的这一部分尚未开发。它像 Google 管理控制台一样保留位置，由提供它的模块把页面加到这里，控制台本身不需要改动。",
   "admin.planned.notPlanned": "目前还没有工作包负责它。",
   "admin.reload": "重新加载",
   "admin.save": "保存",
@@ -925,7 +946,8 @@ export default {
   "admin.section.directory": "组织与成员",
   "admin.section.reporting": "报告",
   "admin.section.security": "安全性",
-  "admin.serverLead": "这些设置写在服务器的环境或部署文件中，在服务器启动时读取。管理控制台只显示它们，要更改请到设置它们的地方。",
+  "admin.serverLead":
+    "这些设置写在服务器的环境或部署文件中，在服务器启动时读取。管理控制台只显示它们，要更改请到设置它们的地方。",
   "admin.settingCount": "{count, plural, other {# 项设置}}",
   "admin.source.default": "默认值",
   "admin.source.environment": "在服务器的环境中设置",
@@ -951,7 +973,8 @@ export default {
   "admin.tasks.attempts": "尝试次数",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "失败",
-  "admin.tasks.lead": "工作区在网页之外完成的工作：传递事件、运行流程，以后还有转换文件和录制。每个任务都会显示进度；失败的任务可以重试。",
+  "admin.tasks.lead":
+    "工作区在网页之外完成的工作：传递事件、运行流程，以后还有转换文件和录制。每个任务都会显示进度；失败的任务可以重试。",
   "admin.tasks.limits": "限制",
   "admin.tasks.limitsOf": "并发 {concurrency, number} 个，每个组织 {share, number} 个，最多排队 {waiting, number} 个",
   "admin.tasks.none": "您的组织还没有任务。",
@@ -967,7 +990,8 @@ export default {
   "admin.tasks.what": "任务",
   "admin.welcome": "欢迎使用管理控制台",
   "admin.regions.title": "数据区域",
-  "admin.regions.lead": "贵组织的数据存放在哪里，还可以在哪些地方存储、处理或发送，以及如何将其迁移到另一个区域。更改语言、格式地区或时区绝不会迁移数据。",
+  "admin.regions.lead":
+    "贵组织的数据存放在哪里，还可以在哪些地方存储、处理或发送，以及如何将其迁移到另一个区域。更改语言、格式地区或时区绝不会迁移数据。",
   "admin.regions.yours": "贵组织数据的所在位置",
   "admin.regions.region": "区域",
   "admin.regions.thisDeployment": "本部署",
@@ -991,13 +1015,15 @@ export default {
   "admin.regions.remove": "移除",
   "admin.regions.removeNamed": "移除{region}",
   "admin.regions.register": "注册区域",
-  "admin.regions.registerHint": "区域是本部署的运营方实际运行的地点，其 ID 由运营方自行选定，例如 eu-central。注册区域不会迁移任何数据。",
+  "admin.regions.registerHint":
+    "区域是本部署的运营方实际运行的地点，其 ID 由运营方自行选定，例如 eu-central。注册区域不会迁移任何数据。",
   "admin.regions.id": "区域 ID",
   "admin.regions.name": "名称",
   "admin.regions.registerAction": "注册",
   "admin.regions.registerOperators": "区域由部署管理员注册。",
   "admin.regions.move": "迁移到另一个区域",
-  "admin.regions.moveLead": "迁移在此处规划并检查，由部署管理员启动，并在后台执行：复制数据期间大家可以照常工作，只有在切换的片刻内不会写入任何内容。切换完成之前，组织仍留在原区域。",
+  "admin.regions.moveLead":
+    "迁移在此处规划并检查，由部署管理员启动，并在后台执行：复制数据期间大家可以照常工作，只有在切换的片刻内不会写入任何内容。切换完成之前，组织仍留在原区域。",
   "admin.regions.noOther": "本部署只有一个区域。需由部署管理员注册另一个区域后才能规划迁移。",
   "admin.regions.plan": "规划迁移",
   "admin.regions.target": "迁移到",
@@ -1041,7 +1067,8 @@ export default {
   "admin.regions.startOperators": "迁移由部署管理员启动。",
   "admin.regions.cancelMove": "取消迁移",
   "admin.regions.policy": "数据驻留策略",
-  "admin.regions.policyLead": "除自身所在区域外，组织的数据还可以去往哪里。每项设置都是一个限制：由部署设定，组织只能将其收紧。",
+  "admin.regions.policyLead":
+    "除自身所在区域外，组织的数据还可以去往哪里。每项设置都是一个限制：由部署设定，组织只能将其收紧。",
   "admin.calls.relays.title": "通话中继",
   "admin.calls.relays.managed": "当前安装使用此处保存的中继设置。",
   "admin.calls.relays.host": "当前安装继承主机的中继设置。",
@@ -1069,7 +1096,8 @@ export default {
   "admin.calls.relays.col.detail": "结果",
   "admin.calls.relays.latencyMs": "{ms, number} 毫秒",
   "admin.calls.title": "通话",
-  "admin.calls.lead": "会议和聊天中通话的设置：承载音频和视频的媒体服务、它运行的位置，以及缺少的内容。没有媒体服务时，通话照常响铃，用户也能加入；只有音频和视频需要媒体服务。",
+  "admin.calls.lead":
+    "会议和聊天中通话的设置：承载音频和视频的媒体服务、它运行的位置，以及缺少的内容。没有媒体服务时，通话照常响铃，用户也能加入；只有音频和视频需要媒体服务。",
   "admin.calls.provider": "媒体提供方",
   "admin.calls.engine": "提供方",
   "admin.calls.protocols": "协议",
@@ -1092,14 +1120,19 @@ export default {
   "admin.calls.checkHelp.media": "承载音频和视频的媒体服务是否以本工作区的协议应答，并使用工作区的密钥签名。",
   "admin.calls.checkHelp.grantKey": "为设备访问通话媒体所出示凭据签名的密钥。工作区的所有服务器都需要相同的密钥。",
   "admin.calls.checkHelp.region": "媒体服务声明所在的区域，是否是你的组织允许处理其数据的区域。",
-  "admin.calls.checkHelp.turn": "提供给设备的 STUN 和 TURN 服务器，以及在阻止 UDP 的网络中能否通过基于 TCP 或 TLS 的 TURN 访问媒体。",
-  "admin.calls.checkHelp.network": "媒体服务告知浏览器发送媒体的地址和端口。防火墙必须对通话中的用户开放这些地址和端口。",
-  "admin.calls.checkHelp.lease": "工作区停止续期后，媒体服务是否会自行结束设备的音频和视频；这样即使工作区无法连接媒体服务，被移出通话的人也会失去音视频。",
-  "admin.calls.checkHelp.relay": "像浏览器那样通过 UDP、TCP 或 TLS 询问每个 STUN 和 TURN 地址，并使用与设备相同方式生成的凭据：说明在哪一步停止，以及 TURN 服务器是否为陌生人中继。",
+  "admin.calls.checkHelp.turn":
+    "提供给设备的 STUN 和 TURN 服务器，以及在阻止 UDP 的网络中能否通过基于 TCP 或 TLS 的 TURN 访问媒体。",
+  "admin.calls.checkHelp.network":
+    "媒体服务告知浏览器发送媒体的地址和端口。防火墙必须对通话中的用户开放这些地址和端口。",
+  "admin.calls.checkHelp.lease":
+    "工作区停止续期后，媒体服务是否会自行结束设备的音频和视频；这样即使工作区无法连接媒体服务，被移出通话的人也会失去音视频。",
+  "admin.calls.checkHelp.relay":
+    "像浏览器那样通过 UDP、TCP 或 TLS 询问每个 STUN 和 TURN 地址，并使用与设备相同方式生成的凭据：说明在哪一步停止，以及 TURN 服务器是否为陌生人中继。",
   "admin.calls.again": "重新检查",
   "admin.admin.rtc.settings.name": "通话",
   "admin.operations.title": "运维",
-  "admin.operations.lead": "此服务器的运行环境及其无法完成的事项。只影响显示效果的不足会如实标明；会让工作未经检查就继续的不足则会让相关工作停止。",
+  "admin.operations.lead":
+    "此服务器的运行环境及其无法完成的事项。只影响显示效果的不足会如实标明；会让工作未经检查就继续的不足则会让相关工作停止。",
   "admin.operations.checks": "检查",
   "admin.operations.check": "检查项",
   "admin.operations.state": "状态",
@@ -1157,7 +1190,8 @@ export default {
   "admin.admin.region.operations.name": "运维",
   "admin.regions.refusals": "策略拒绝的操作都会被记录，包括当时要执行的操作及其目的地：",
   "admin.brand.title": "品牌",
-  "admin.brand.lead": "让工作区带上贵组织自己的风格：名称、徽标、颜色、字体、圆角形状和链接。组织中的每个人都会在所有应用中看到该品牌。",
+  "admin.brand.lead":
+    "让工作区带上贵组织自己的风格：名称、徽标、颜色、字体、圆角形状和链接。组织中的每个人都会在所有应用中看到该品牌。",
   "admin.brand.preview": "预览",
   "admin.brand.previewHint": "图片上传或移除后立即生效。其他更改可先预览，再保存。",
   "admin.brand.sampleProduct": "您的应用",
@@ -1188,7 +1222,8 @@ export default {
   "admin.brand.otherTheme": "沿用另一模式的徽标",
   "admin.brand.advanced": "高级设置",
   "admin.brand.overrides": "{count, plural, other {已单独设置 # 项}}",
-  "admin.brand.advancedHint": "可为以下位置单独上传图片。普通版本适用于深浅两种模式，也可另设深色版本。移除该位置的单独设置后，将恢复使用通用徽标。",
+  "admin.brand.advancedHint":
+    "可为以下位置单独上传图片。普通版本适用于深浅两种模式，也可另设深色版本。移除该位置的单独设置后，将恢复使用通用徽标。",
   "admin.brand.noOverride": "未单独设置",
   "admin.brand.favicon": "浏览器标签页图标",
   "admin.brand.faviconHint": "建议使用缩小后仍清晰的正方形图片。",
@@ -1225,7 +1260,8 @@ export default {
   "admin.brand.markCurrent": "当前移动端小图标",
   "admin.brand.markFile": "移动端小图标图片",
   "admin.brand.markRemove": "移除移动端小图标",
-  "admin.brand.imageLimits": "支持 PNG、JPEG、GIF、WebP 和静态 SVG。文件不超过 {kilobytes, number} KB，图片尺寸上限为 {width, number} × {height, number} 像素。SVG 会按比例缩放并保存为 PNG。",
+  "admin.brand.imageLimits":
+    "支持 PNG、JPEG、GIF、WebP 和静态 SVG。文件不超过 {kilobytes, number} KB，图片尺寸上限为 {width, number} × {height, number} 像素。SVG 会按比例缩放并保存为 PNG。",
   "admin.brand.upload": "上传",
   "admin.brand.replace": "替换",
   "admin.brand.color": "品牌颜色",
@@ -1233,9 +1269,12 @@ export default {
   "admin.brand.colorPick": "选择颜色",
   "admin.brand.colorForm": "请以 #rrggbb 的形式填写颜色，例如 #0b5c4a。",
   "admin.brand.colorNone": "未设置颜色：界面保留自身的颜色。",
-  "admin.brand.colorReadable": "清晰可读：作为文字显示在其浅色调上时对比度为 {onTint}:1，白色文字显示在它上面时为 {underWhite}:1。文字需要 {needed, number}:1。",
-  "admin.brand.colorUnreadableOnTint": "这种颜色的文字在其浅色调上无法看清：对比度为 {ratio}:1，而文字需要 {needed, number}:1。",
-  "admin.brand.colorUnreadableUnderWhite": "白色文字在这种颜色上无法看清：对比度为 {ratio}:1，而文字需要 {needed, number}:1。",
+  "admin.brand.colorReadable":
+    "清晰可读：作为文字显示在其浅色调上时对比度为 {onTint}:1，白色文字显示在它上面时为 {underWhite}:1。文字需要 {needed, number}:1。",
+  "admin.brand.colorUnreadableOnTint":
+    "这种颜色的文字在其浅色调上无法看清：对比度为 {ratio}:1，而文字需要 {needed, number}:1。",
+  "admin.brand.colorUnreadableUnderWhite":
+    "白色文字在这种颜色上无法看清：对比度为 {ratio}:1，而文字需要 {needed, number}:1。",
   "admin.brand.colorUseNearest": "使用 {color}",
   "admin.brand.font": "字体",
   "admin.brand.fontHint": "界面使用的字体。字体来自用户的设备或工作区，绝不来自其他网站。",
@@ -1257,7 +1296,8 @@ export default {
   "admin.brand.soundPreviewJoin": "试听入会",
   "admin.brand.soundPreviewVoice": "试听语音",
   "admin.brand.navigation": "导航链接",
-  "admin.brand.navigationHint": "指向贵组织自有系统的链接，显示在应用启动器中的应用下方。最多 {count, number} 个。地址以 https:// 开头，或指向工作区中的页面，例如 #/files。",
+  "admin.brand.navigationHint":
+    "指向贵组织自有系统的链接，显示在应用启动器中的应用下方。最多 {count, number} 个。地址以 https:// 开头，或指向工作区中的页面，例如 #/files。",
   "admin.brand.linkLabel": "第 {number, number} 个链接的标签",
   "admin.brand.linkLabelHint": "标签",
   "admin.brand.linkAddress": "第 {number, number} 个链接的地址",
@@ -1289,7 +1329,8 @@ export default {
   "admin.setup.interface.apply": "使用 {pack} 并继续",
   "admin.setup.interface.saving": "正在保存布局…",
   "admin.cluster.title": "集群",
-  "admin.cluster.lead": "本工作区运行所在的机器，以及新机器加入时使用的令牌。新机器使用 ows join 和在此生成的令牌加入，只会获得其角色所需的配置。",
+  "admin.cluster.lead":
+    "本工作区运行所在的机器，以及新机器加入时使用的令牌。新机器使用 ows join 和在此生成的令牌加入，只会获得其角色所需的配置。",
   "admin.cluster.about": "此集群",
   "admin.cluster.id": "集群 ID",
   "admin.cluster.version": "版本",
@@ -1300,7 +1341,8 @@ export default {
   "admin.cluster.shared": "所有机器共享",
   "admin.cluster.oneMachine": "仅限一台机器",
   "admin.cluster.nodes": "机器",
-  "admin.cluster.noNodes": "尚无机器加入。本工作区运行在一台机器上；在该机器上运行 ows init，使其成为集群的第一台机器。",
+  "admin.cluster.noNodes":
+    "尚无机器加入。本工作区运行在一台机器上；在该机器上运行 ows init，使其成为集群的第一台机器。",
   "admin.cluster.name": "名称",
   "admin.cluster.roles": "角色",
   "admin.cluster.address": "地址",
@@ -1318,9 +1360,11 @@ export default {
   "admin.cluster.remove": "移除",
   "admin.cluster.removeNamed": "移除 {name}",
   "admin.cluster.removeTitle": "要移除 {name} 吗？",
-  "admin.cluster.removeNotice": "其证书将被吊销：其他机器会立即拒绝它，它持有的任务会回到队列，它会在下一次心跳时停止。若要重新加入，必须使用新的令牌。",
+  "admin.cluster.removeNotice":
+    "其证书将被吊销：其他机器会立即拒绝它，它持有的任务会回到队列，它会在下一次心跳时停止。若要重新加入，必须使用新的令牌。",
   "admin.cluster.tokens": "加入令牌",
-  "admin.cluster.tokensHint": "令牌指定了使用它加入的机器可以运行的角色。除非另行选择，令牌有效期为一小时且只能使用一次，并且只在生成时显示。",
+  "admin.cluster.tokensHint":
+    "令牌指定了使用它加入的机器可以运行的角色。除非另行选择，令牌有效期为一小时且只能使用一次，并且只在生成时显示。",
   "admin.cluster.makeToken": "生成加入令牌",
   "admin.cluster.make": "生成令牌",
   "admin.cluster.noTokens": "尚无加入令牌。",
@@ -1347,11 +1391,13 @@ export default {
   "admin.cluster.done": "完成",
   "admin.admin.console.cluster.name": "集群",
   "admin.restore.title": "备份和恢复",
-  "admin.restore.lead": "备份和恢复在服务器所在的机器上用 ows backup 和 ows restore 进行。恢复后的服务器以暂停状态启动：除部署管理员外任何人都无法登录，在你们中的一位在此解除暂停之前，不会有任何更改，也不会投递任何内容。",
+  "admin.restore.lead":
+    "备份和恢复在服务器所在的机器上用 ows backup 和 ows restore 进行。恢复后的服务器以暂停状态启动：除部署管理员外任何人都无法登录，在你们中的一位在此解除暂停之前，不会有任何更改，也不会投递任何内容。",
   "admin.restore.last": "上次恢复",
   "admin.restore.never": "此部署从未从备份恢复过。",
   "admin.restore.howToBackUp": "在服务器运行时进行备份：",
-  "admin.restore.held": "已暂停。请检查恢复重新应用了哪些操作，然后解除暂停：用户可以重新登录，等待中的投递、邮件和流程会发出。",
+  "admin.restore.held":
+    "已暂停。请检查恢复重新应用了哪些操作，然后解除暂停：用户可以重新登录，等待中的投递、邮件和流程会发出。",
   "admin.restore.heldApart": "已单独恢复用于演练，并处于暂停状态。解除暂停后外部订阅仍保持暂停，此副本不写入日志。",
   "admin.restore.released": "已由 {who} 于 {when} 解除暂停。",
   "admin.restore.facts": "恢复执行的操作",
@@ -1386,7 +1432,8 @@ export default {
   "admin.restore.releaseNow": "解除",
   "admin.restore.cancel": "取消",
   "admin.restore.journalTitle": "撤销日志",
-  "admin.restore.journalNone": "此部署未写入日志（WORKSPACE_JOURNAL）。请将其设置在另一个卷、syslog 或存储桶上，以便恢复时可以再次撤销备份之后撤销的访问权限。",
+  "admin.restore.journalNone":
+    "此部署未写入日志（WORKSPACE_JOURNAL）。请将其设置在另一个卷、syslog 或存储桶上，以便恢复时可以再次撤销备份之后撤销的访问权限。",
   "admin.restore.journalWhere": "写入位置",
   "admin.restore.journalEntries": "条目",
   "admin.restore.journalElsewhere": "在 syslog 收集处读取",
@@ -1394,7 +1441,8 @@ export default {
   "admin.restore.journalLastEntry": "{seq}，{when}",
   "admin.restore.journalWhole": "所有条目都在，均以此部署的密钥签名且顺序正确。",
   "admin.access.title": "访问权限原因",
-  "admin.access.lead": "某人能否打开、修改、下载或共享某个文件，以及所有原因：其成员身份、其角色及来源、文件的设置、文件的保护和已批准的浏览器，以及被撤销的访问权限。不会读取文件内容。",
+  "admin.access.lead":
+    "某人能否打开、修改、下载或共享某个文件，以及所有原因：其成员身份、其角色及来源、文件的设置、文件的保护和已批准的浏览器，以及被撤销的访问权限。不会读取文件内容。",
   "admin.access.ask": "查询某人和某个文件",
   "admin.access.person": "用户",
   "admin.access.choosePerson": "选择用户",
@@ -1439,7 +1487,8 @@ export default {
   "admin.admin.outbound.settings.name": "工作区邮件",
   "admin.admin.notifications.notices.name": "公告",
   "admin.mail.title": "工作区邮件",
-  "admin.mail.lead": "工作区自行发送的邮件如何发出：邀请、日历邀请等通知邮件，以及公告。在你选择发送方式之前不会发送任何邮件；每封邮件都会排队等待，服务器繁忙时会重试。",
+  "admin.mail.lead":
+    "工作区自行发送的邮件如何发出：邀请、日历邀请等通知邮件，以及公告。在你选择发送方式之前不会发送任何邮件；每封邮件都会排队等待，服务器繁忙时会重试。",
   "admin.mail.state": "状态",
   "admin.mail.state.not_configured": "未配置",
   "admin.mail.state.ready": "就绪",
@@ -1465,26 +1514,34 @@ export default {
   "admin.mail.test.needsRoute": "请先在下方设置中选择邮件的发送方式。",
   "admin.mail.again": "重新检查",
   "admin.mail.guide": "设置用于发送的网域",
-  "admin.mail.guide.lead": "如果一个网域声明了谁可以代其发送邮件，收件服务器就会信任来自它的邮件。请为发件人地址所在的网域完成以下步骤。",
+  "admin.mail.guide.lead":
+    "如果一个网域声明了谁可以代其发送邮件，收件服务器就会信任来自它的邮件。请为发件人地址所在的网域完成以下步骤。",
   "admin.mail.step.verify": "1. 验证网域",
-  "admin.mail.step.verify.text": "在网域托管服务商处添加“网域”页面显示的 TXT 记录，证明你的组织拥有该网域。你最先验证的网域就是主网域：除非另设地址，工作区的邮件都从该网域的 no-reply 发出。",
+  "admin.mail.step.verify.text":
+    "在网域托管服务商处添加“网域”页面显示的 TXT 记录，证明你的组织拥有该网域。你最先验证的网域就是主网域：除非另设地址，工作区的邮件都从该网域的 no-reply 发出。",
   "admin.mail.step.verify.done": "已验证：{domains}。主网域：{primary}。",
   "admin.mail.step.verify.none": "你的组织尚未验证任何网域。",
   "admin.mail.step.verify.open": "打开“网域”",
   "admin.mail.step.route": "2. 选择邮件的发送方式",
-  "admin.mail.step.route.text": "在下方设置中选择 server，通过组织自己的邮件服务器（由“邮件”应用运行）发送；或选择 smtp，将邮件交给 SMTP 中继。",
-  "admin.mail.step.route.relay": "使用中继时，请填写服务商提供的主机、端口和账号：例如 Google Workspace 的 SMTP 中继服务为 smtp-relay.gmail.com，Microsoft 365 为 smtp.office365.com。两者都支持 587 端口加 STARTTLS。",
+  "admin.mail.step.route.text":
+    "在下方设置中选择 server，通过组织自己的邮件服务器（由“邮件”应用运行）发送；或选择 smtp，将邮件交给 SMTP 中继。",
+  "admin.mail.step.route.relay":
+    "使用中继时，请填写服务商提供的主机、端口和账号：例如 Google Workspace 的 SMTP 中继服务为 smtp-relay.gmail.com，Microsoft 365 为 smtp.office365.com。两者都支持 587 端口加 STARTTLS。",
   "admin.mail.server.ready": "组织的邮件服务器已就绪，位于 {host}。",
   "admin.mail.server.notReady": "组织的邮件服务器暂时无法发送：{reason}",
   "admin.mail.server.none": "目前没有应用提供组织自己的邮件服务器，请选择 SMTP 中继。",
   "admin.mail.step.spf": "3. 添加 SPF 记录",
-  "admin.mail.step.spf.text": "SPF 列出可以代你的网域发送邮件的服务器。请在网域托管服务商处添加下方的 TXT 记录。一个网域只能有一条 SPF 记录：如果已有，请把新服务器加入其中，而不是再添加一条。",
+  "admin.mail.step.spf.text":
+    "SPF 列出可以代你的网域发送邮件的服务器。请在网域托管服务商处添加下方的 TXT 记录。一个网域只能有一条 SPF 记录：如果已有，请把新服务器加入其中，而不是再添加一条。",
   "admin.mail.step.dkim": "4. 启用 DKIM",
-  "admin.mail.step.dkim.text": "DKIM 为每封邮件签名，让收件服务器能判断邮件在途中未被修改。密钥由发送服务器生成：请在下方主机处添加它提供的 TXT 记录，然后按服务器的说明启用签名。",
+  "admin.mail.step.dkim.text":
+    "DKIM 为每封邮件签名，让收件服务器能判断邮件在途中未被修改。密钥由发送服务器生成：请在下方主机处添加它提供的 TXT 记录，然后按服务器的说明启用签名。",
   "admin.mail.step.dmarc": "5. 添加 DMARC 记录",
-  "admin.mail.step.dmarc.text": "DMARC 告诉收件服务器如何处理未通过 SPF 和 DKIM 的邮件，以及将报告发往何处。先使用下方的 none 策略，查看几周报告后再改为 quarantine，之后再改为 reject。",
+  "admin.mail.step.dmarc.text":
+    "DMARC 告诉收件服务器如何处理未通过 SPF 和 DKIM 的邮件，以及将报告发往何处。先使用下方的 none 策略，查看几周报告后再改为 quarantine，之后再改为 reject。",
   "admin.mail.step.test": "6. 发送测试邮件",
-  "admin.mail.step.test.text": "DNS 更改最长可能需要 48 小时生效。之后请在上方发送测试邮件，确认它已送达且未进入垃圾邮件。",
+  "admin.mail.step.test.text":
+    "DNS 更改最长可能需要 48 小时生效。之后请在上方发送测试邮件，确认它已送达且未进入垃圾邮件。",
   "admin.mail.records": "DNS 记录",
   "admin.mail.records.none": "组织有了用于发送的网域后，这里会显示所需记录。",
   "admin.mail.record": "记录",
@@ -1494,11 +1551,13 @@ export default {
   "admin.mail.record.spf": "SPF",
   "admin.mail.record.dkim": "DKIM",
   "admin.mail.record.dmarc": "DMARC",
-  "admin.mail.record.unknown.spf": "由中继服务商告知需要包含的内容，例如 Google Workspace 为 v=spf1 include:_spf.google.com ~all。",
+  "admin.mail.record.unknown.spf":
+    "由中继服务商告知需要包含的内容，例如 Google Workspace 为 v=spf1 include:_spf.google.com ~all。",
   "admin.mail.record.unknown.dkim": "由中继服务商提供选择器和密钥。",
   "admin.mail.record.unknown.dmarc": "请询问发送服务器的运维方。",
   "admin.notices.title": "公告",
-  "admin.notices.lead": "向组织中的所有人、某个群组或某个人发送公告。你只需写一次；每个人会在通知中、手机上或邮件里收到，周围的文字使用各自的语言。",
+  "admin.notices.lead":
+    "向组织中的所有人、某个群组或某个人发送公告。你只需写一次；每个人会在通知中、手机上或邮件里收到，周围的文字使用各自的语言。",
   "admin.notices.write": "撰写公告",
   "admin.notices.to": "收件人",
   "admin.notices.kind.organization": "组织中的所有人",
@@ -1549,8 +1608,10 @@ export default {
   "admin.setup.continue": "继续",
   "admin.admin.console.dataExport.name": "数据导出",
   "admin.dataExport.title": "数据导出",
-  "admin.dataExport.lead": "按应用导出组织数据，生成包含 SHA-256 清单的可移植 ZIP 归档。导出任务在后台工作进程中运行，并在到期前保存在组织存储中。",
-  "admin.dataExport.privacyNote": "归档绝不包含密钥、密码哈希、OAuth 密钥、TOTP 密钥、会话令牌、恢复码或私钥。每次请求、完成和下载都会记入审核日志。",
+  "admin.dataExport.lead":
+    "按应用导出组织数据，生成包含 SHA-256 清单的可移植 ZIP 归档。导出任务在后台工作进程中运行，并在到期前保存在组织存储中。",
+  "admin.dataExport.privacyNote":
+    "归档绝不包含密钥、密码哈希、OAuth 密钥、TOTP 密钥、会话令牌、恢复码或私钥。每次请求、完成和下载都会记入审核日志。",
   "admin.dataExport.start": "开始导出",
   "admin.dataExport.refresh": "刷新",
   "admin.dataExport.history": "导出记录",
@@ -1745,7 +1806,8 @@ export default {
   "admin.retention.app.forms": "表单",
   "admin.retention.app.projects": "项目",
   "admin.retention.app.all": "所有应用",
-  "admin.retention.discoveryNotice": "这里保留的记录可能会在诉讼中被要求提供。只要还有生效中的法律保全，所涉及的内容即使超过保留期限也会继续保留。",
+  "admin.retention.discoveryNotice":
+    "这里保留的记录可能会在诉讼中被要求提供。只要还有生效中的法律保全，所涉及的内容即使超过保留期限也会继续保留。",
   "admin.retention.action.expire": "过期删除",
   "admin.retention.action.keep": "保留",
   "admin.retention.indefinite": "永久保留",
@@ -1796,7 +1858,8 @@ export default {
   "admin.retention.ruleIdLabel": "规则 ID",
   "admin.admin.console.posture.name": "安全态势",
   "admin.posture.title": "安全态势",
-  "admin.posture.lead": "实时评估组织的身份验证、传输加密、外部共享、邮件安全、目录与合规保留配置，并提供按优先级排序的修复入口。",
+  "admin.posture.lead":
+    "实时评估组织的身份验证、传输加密、外部共享、邮件安全、目录与合规保留配置，并提供按优先级排序的修复入口。",
   "admin.posture.scoreLabel": "整体安全态势评分",
   "admin.posture.scoreAria": "安全态势评分 {score, number}（满分 {maximum, number}）",
   "admin.posture.grade.strong": "优秀",
@@ -1834,7 +1897,8 @@ export default {
   "admin.storage.searchDrives": "搜索共享云端硬盘",
   "admin.storage.searchUsers": "搜索成员姓名或邮箱",
   "admin.storage.title": "存储空间",
-  "admin.storage.lead": "监控贵组织跨云端硬盘、邮件、聊天和会议的共享存储池，扩展存储池容量，设置每用户与共享云端硬盘配额，并查看清理建议。",
+  "admin.storage.lead":
+    "监控贵组织跨云端硬盘、邮件、聊天和会议的共享存储池，扩展存储池容量，设置每用户与共享云端硬盘配额，并查看清理建议。",
   "admin.storage.poolHeading": "组织存储池",
   "admin.storage.appsHeading": "各应用占用分布",
   "admin.storage.policyHeading": "存储池容量与配额策略",
@@ -2029,7 +2093,8 @@ export default {
   "admin.admin.provider.sites.content": "网站草稿、二进制文件和发布版本存储",
   "admin.regions.compliance.title": "静态数据区域覆盖与合规报告",
   "admin.regions.compliance.lead": "按当前驻留策略核验全部一期服务（{services}）的静态数据区域覆盖情况。",
-  "admin.regions.compliance.summary": "{compliant, number} / {total, plural, other {# 项服务合规}} · {overrides, plural, other {# 个部门覆盖配置}}",
+  "admin.regions.compliance.summary":
+    "{compliant, number} / {total, plural, other {# 项服务合规}} · {overrides, plural, other {# 个部门覆盖配置}}",
   "admin.regions.compliance.service": "服务",
   "admin.regions.compliance.providers": "存储与处理提供方",
   "admin.regions.compliance.region": "区域",
@@ -2068,7 +2133,8 @@ export default {
   "admin.regions.tester.allowedDetail": "允许在区域 {region} 中执行。",
   "admin.admin.console.dataImport.name": "数据导入",
   "admin.dataImport.title": "数据导入",
-  "admin.dataImport.lead": "将来自 Google Takeout、飞书、钉钉或通用导出文件的数据（文档、日历与通讯录）导入到任意活跃成员账号中。每次导入均先预演检查、排除聊天记录，并完整记录审核日志。",
+  "admin.dataImport.lead":
+    "将来自 Google Takeout、飞书、钉钉或通用导出文件的数据（文档、日历与通讯录）导入到任意活跃成员账号中。每次导入均先预演检查、排除聊天记录，并完整记录审核日志。",
   "admin.dataImport.viewAudit": "查看导入审核日志",
   "admin.alerts.securityHeading": "安全警报",
   "admin.aiops.homeTitle": "关联运维事件",
@@ -2104,7 +2170,8 @@ export default {
   "admin.aiops.component": "组件",
   "admin.aiops.runbook": "运维手册技能",
   "admin.aiops.runbookStats": "手册有效性统计",
-  "admin.aiops.runbookStatsSummary": "共尝试 {attempts, number} 次 · 验证通过 {successes, number} 次 · 失败 {failures, number} 次",
+  "admin.aiops.runbookStatsSummary":
+    "共尝试 {attempts, number} 次 · 验证通过 {successes, number} 次 · 失败 {failures, number} 次",
   "admin.aiops.revisionProposed": "建议修订手册",
   "admin.aiops.evidenceHeading": "关联证据（{count, number}）",
   "admin.aiops.diagnosisHeading": "只读诊断结果",
@@ -2126,9 +2193,11 @@ export default {
   "admin.aiops.patrol.status.incidents_opened": "已开启事件",
   "admin.aiops.patrol.status.paused_emergency_stop": "已暂停（紧急停止生效）",
   "admin.aiops.patrol.pausedNotice": "全组织紧急停止生效中，已跳过每日巡检。",
-  "admin.aiops.patrol.ranNotice": "每日巡检完成：新增或更新 {count, number} 个事件，发现 {predictions, number} 条趋势预测。",
+  "admin.aiops.patrol.ranNotice":
+    "每日巡检完成：新增或更新 {count, number} 个事件，发现 {predictions, number} 条趋势预测。",
   "admin.aiops.emergencyStop.title": "全组织紧急停止",
-  "admin.aiops.emergencyStop.lead": "立即暂停全组织所有工作区智能体的主动唤醒以及自动 AIOps 巡检与修复操作，直至管理员解除。",
+  "admin.aiops.emergencyStop.lead":
+    "立即暂停全组织所有工作区智能体的主动唤醒以及自动 AIOps 巡检与修复操作，直至管理员解除。",
   "admin.aiops.emergencyStop.activeBadge": "已启用",
   "admin.aiops.emergencyStop.inactiveBadge": "未启用",
   "admin.aiops.emergencyStop.activeSummary": "全组织紧急停止已生效：{reason}",
@@ -2140,7 +2209,8 @@ export default {
   "admin.aiops.emergencyStop.activatedAt": "启用时间：{time}",
   "admin.aiops.emergencyStop.restrictedHint": "仅超级管理员和安全管理员可启动或解除全组织紧急停止。",
   "admin.aiops.emergencyStop.dialogTitle": "启动全组织紧急停止",
-  "admin.aiops.emergencyStop.dialogLead": "此操作将立即暂停所有主动智能体唤醒，并阻止自动 AIOps 巡检与修复。每次启动与解除均会记入审计日志。",
+  "admin.aiops.emergencyStop.dialogLead":
+    "此操作将立即暂停所有主动智能体唤醒，并阻止自动 AIOps 巡检与修复。每次启动与解除均会记入审计日志。",
   "admin.aiops.emergencyStop.confirmActivate": "立即启动",
   "admin.aiops.emergencyStop.activatedNotice": "已启动全组织紧急停止，主动智能体唤醒和自动运维操作已暂停。",
   "admin.aiops.emergencyStop.liftedNotice": "已解除全组织紧急停止，主动智能体唤醒和运维操作可恢复运行。",
@@ -2149,7 +2219,8 @@ export default {
   "admin.aiops.explainSource": "当前生效层级：{source}",
   "admin.aiops.explainLocked": "已由 {layer} 锁定：{reason}",
   "admin.aiops.noReason": "未说明原因",
-  "admin.aiops.noModelNotice": "当前未配置 AI 模型。告警仍会聚合为运维事件且确定性巡检手册检查照常运行；在“AI 模型与策略”中配置模型连接前，助手诊断不可用。",
+  "admin.aiops.noModelNotice":
+    "当前未配置 AI 模型。告警仍会聚合为运维事件且确定性巡检手册检查照常运行；在“AI 模型与策略”中配置模型连接前，助手诊断不可用。",
   "admin.noModelPage.body": "此页面需要已配置的 AI 模型连接。请先在“AI 模型与策略”中添加连接以启用。",
   "admin.noModelPage.action": "前往 AI 模型与策略",
   "admin.category.defaults": "公司默认偏好",
@@ -2180,7 +2251,8 @@ export default {
   "admin.startPage.lead": "成员登录后进入的页面",
   "admin.startPage.companyHome": "公司主页",
   "admin.startPage.organizationDefault": "组织默认起始页",
-  "admin.startPage.organizationDefaultHint": "成员登录或打开工作区根目录时默认进入的应用。深层链接始终直接打开对应页面。",
+  "admin.startPage.organizationDefaultHint":
+    "成员登录或打开工作区根目录时默认进入的应用。深层链接始终直接打开对应页面。",
   "admin.startPage.personalHeading": "个人起始页",
   "admin.startPage.personalHint": "允许每位成员在“设置 › 通用”中自行选择起始页。",
   "admin.startPage.allowPersonal": "允许成员自行选择起始页",
@@ -2200,7 +2272,8 @@ export default {
   "admin.startPage.addGroupOverride": "添加群组覆盖",
   "admin.startPage.saved": "起始页设置已保存。",
   "admin.admin.workspace.featureSuites.name": "功能套件",
-  "admin.disabledSuitePage.body": "此页面需要启用功能套件 {suite}。请在「管理控制台 › 账户 › 功能套件」中开启后再使用。",
+  "admin.disabledSuitePage.body":
+    "此页面需要启用功能套件 {suite}。请在「管理控制台 › 账户 › 功能套件」中开启后再使用。",
   "admin.disabledSuitePage.action": "前往功能套件",
   "admin.featureSuites.title": "功能套件",
   "admin.featureSuites.lead": "选择为当前工作区开启的能力套件。依赖 AI 模型的套件在未配置模型连接时会自动隐藏。",
@@ -2220,7 +2293,8 @@ export default {
   "admin.featureSuites.noticeDisabledCascade": "已停用 {suite}（并自动停用相关联套件：{others}）。",
   "admin.featureSuites.suite.workspace.core.name": "核心工作区",
   "admin.featureSuites.suite.workspace.core.summary": "Drive、Office、Chat、Mail、日历、任务与会议等日常协作能力。",
-  "admin.featureSuites.suite.workspace.core.include.0": "云盘、共享云盘与 Office 编辑器（文档、表格、演示、多维表、白板、PDF）",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "云盘、共享云盘与 Office 编辑器（文档、表格、演示、多维表、白板、PDF）",
   "admin.featureSuites.suite.workspace.core.include.1": "即时通讯、邮件、日历、任务、通讯录与音视频会议",
   "admin.featureSuites.suite.workspace.core.include.2": "基础账户、组织目录与工作区权限体系",
   "admin.featureSuites.suite.automation.flows.name": "自动化与流程",
@@ -2229,7 +2303,8 @@ export default {
   "admin.featureSuites.suite.automation.flows.include.1": "工作区自动化流程、入站 Webhook 与定时任务",
   "admin.featureSuites.suite.automation.flows.include.2": "外部系统连接与跨系统追踪",
   "admin.featureSuites.suite.projects.core.name": "项目",
-  "admin.featureSuites.suite.projects.core.summary": "按项目组织干系人、沟通内容、文件版本、任务、日程、审批单、汇报与复盘。",
+  "admin.featureSuites.suite.projects.core.summary":
+    "按项目组织干系人、沟通内容、文件版本、任务、日程、审批单、汇报与复盘。",
   "admin.featureSuites.suite.projects.core.include.0": "项目创建权限、共享看板、干系人角色、审批单与历史项目参考",
   "admin.featureSuites.suite.projects.core.include.1": "关联消息、会议与文件版本",
   "admin.featureSuites.suite.projects.core.include.2": "进度、提醒、汇报与复盘",

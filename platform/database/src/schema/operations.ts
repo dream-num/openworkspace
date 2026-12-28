@@ -18,12 +18,26 @@ const table = (big: string) => `
   CREATE INDEX operations_restores_at ON operations_restores (restored_at);
 `;
 
-export const operationsMigration: Migration = { id: 194, name: "restores", sqlite: table("INTEGER"), postgres: table("BIGINT") };
+export const operationsMigration: Migration = {
+  id: 194,
+  name: "restores",
+  sqlite: table("INTEGER"),
+  postgres: table("BIGINT"),
+};
 export const operationsTables = ["operations_restores"] as const;
 
-export interface RestoreRow { id: string; state: string; restored_at: number | string; report: string }
-export const restoreOf = (row: RestoreRow): RestoreReport => ({ ...JSON.parse(row.report) as RestoreReport, state: row.state as RestoreReport["state"] });
-export const restoreValues = (report: RestoreReport) => [report.id, report.state, report.restoredAt, JSON.stringify(report)] as const;
+export interface RestoreRow {
+  id: string;
+  state: string;
+  restored_at: number | string;
+  report: string;
+}
+export const restoreOf = (row: RestoreRow): RestoreReport => ({
+  ...(JSON.parse(row.report) as RestoreReport),
+  state: row.state as RestoreReport["state"],
+});
+export const restoreValues = (report: RestoreReport) =>
+  [report.id, report.state, report.restoredAt, JSON.stringify(report)] as const;
 
 /**
  * What a restore takes away from everyone (ENT-043): sessions, sign-ins under way, apps' codes and tokens, the
@@ -38,11 +52,15 @@ export const invalidations: readonly (readonly [string, string])[] = [
   ["appCodes", "DELETE FROM oauth_codes"],
   ["appTokens", "UPDATE oauth_tokens SET revoked_at = {now} WHERE revoked_at IS NULL"],
   ["embeddedSessions", "DELETE FROM embed_sessions"],
-  ["browserApprovals", "UPDATE browser_approvals SET state = 'revoked', decided_by = 'restore', decided_at = {now} WHERE state IN ('pending', 'approved')"],
+  [
+    "browserApprovals",
+    "UPDATE browser_approvals SET state = 'revoked', decided_by = 'restore', decided_at = {now} WHERE state IN ('pending', 'approved')",
+  ],
   ["browserCredentials", "DELETE FROM browser_once"],
 ];
 /** A restore apart pauses every outside subscription, as a person pausing it would, so that a drill calls nothing outside. */
-export const pauseSubscriptions = "UPDATE subscriptions SET state = 'paused', paused = 'asked', updated_at = {now} WHERE state = 'active' AND kind = 'subscription'";
+export const pauseSubscriptions =
+  "UPDATE subscriptions SET state = 'paused', paused = 'asked', updated_at = {now} WHERE state = 'active' AND kind = 'subscription'";
 
 /** The deployment's own operations on its database: its restores, and what a restore does to everyone at once. */
 export interface OperationsStore {

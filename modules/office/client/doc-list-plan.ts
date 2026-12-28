@@ -53,18 +53,14 @@ export function planListOperation(
   };
 
   if (unique.length === 1) {
-    return mode === "toggle" && matches(unique[0])
-      ? { apply: [], clear: unique }
-      : { apply: unique, clear: [] };
+    return mode === "toggle" && matches(unique[0]) ? { apply: [], clear: unique } : { apply: unique, clear: [] };
   }
 
   const nonEmpty = unique.filter((paragraph) => !isEmptyDocParagraph(paragraph, dataStream));
   const empty = unique.filter((paragraph) => isEmptyDocParagraph(paragraph, dataStream));
 
   if (nonEmpty.length === 0) {
-    return mode === "toggle" && unique.every(matches)
-      ? { apply: [], clear: unique }
-      : { apply: unique, clear: [] };
+    return mode === "toggle" && unique.every(matches) ? { apply: [], clear: unique } : { apply: unique, clear: [] };
   }
 
   const bulletedEmpty = empty.filter((paragraph) => Boolean(resolveBullet(paragraph)));
@@ -80,7 +76,10 @@ export function planListOperation(
  * Picks the representative paragraph for toolbar/menu state reflection.
  * When a multi-paragraph selection includes leading or trailing blank lines, prefers the first non-empty paragraph.
  */
-export function pickFormatParagraph(paragraphs: readonly ParagraphSpan[], dataStream: string): ParagraphSpan | undefined {
+export function pickFormatParagraph(
+  paragraphs: readonly ParagraphSpan[],
+  dataStream: string,
+): ParagraphSpan | undefined {
   if (paragraphs.length <= 1) return paragraphs[0];
   return paragraphs.find((paragraph) => !isEmptyDocParagraph(paragraph, dataStream)) ?? paragraphs[0];
 }

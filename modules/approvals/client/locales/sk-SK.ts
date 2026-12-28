@@ -13,7 +13,8 @@ export default {
   "approvals.limits.effective": "Platné limity",
   "approvals.limits.manage": "Spravovať limity",
   "approvals.limits.sample": "Skúšobná suma",
-  "approvals.limits.quickHelp": "Náhľad postupu s ostatnými poľami prázdnymi. Na otestovanie celého formulára použite simuláciu.",
+  "approvals.limits.quickHelp":
+    "Náhľad postupu s ostatnými poľami prázdnymi. Na otestovanie celého formulára použite simuláciu.",
   "approvals.limits.covered": "V rámci limitu",
   "approvals.limits.below": "Nedostatočný limit",
   "approvals.limits.notReached": "Táto ukážka preskočí vybraný krok.",
@@ -38,7 +39,8 @@ export default {
   "approvals.subject.definition": "Obchodná definícia",
   "approvals.definition.title": "Aktualizovať obchodnú definíciu",
   "approvals.definition.review": "Skontrolovať zmeny",
-  "approvals.definition.notice": "Pred použitím zmeny v celej organizácii ju skontroluje správca. Dohody týkajúce sa projektu ponechajte v danom projekte.",
+  "approvals.definition.notice":
+    "Pred použitím zmeny v celej organizácii ju skontroluje správca. Dohody týkajúce sa projektu ponechajte v danom projekte.",
   "approvals.definition.type": "Obchodný objekt",
   "approvals.definition.description": "Obchodná definícia",
   "approvals.definition.aliases": "Ďalšie názvy",
@@ -47,7 +49,8 @@ export default {
   "approvals.definition.watch": "Stavy vyžadujúce pozornosť",
   "approvals.definition.reason": "Dôvod (nepovinné)",
   "approvals.definition.submit": "Odoslať na schválenie",
-  "approvals.definition.invalid": "Zadajte najviac 16 jedinečných názvov po 120 znakov a 32 jedinečných stavov po 80 znakov.",
+  "approvals.definition.invalid":
+    "Zadajte najviac 16 jedinečných názvov po 120 znakov a 32 jedinečných stavov po 80 znakov.",
   "approvals.definition.failed": "Vaše obchodné definície sa nepodarilo načítať. Skúste to znova.",
   "approvals.definition.retry": "Skúsiť znova",
   "approvals.definition.failedSubmit": "Zmenu sa nepodarilo odoslať. Skúste to znova.",
@@ -56,7 +59,8 @@ export default {
   "approvals.author.again": "Spustiť znova",
   "approvals.author.examples": "Vyskúšať vzorovú hodnotu",
   "approvals.author.overrideApplied": "Použili sa pravidlá oddelenia {name}",
-  "approvals.author.overrideHelp": "Vyberte oddelenie na skopírovanie aktuálnej trasy a upravte ju samostatne. Bližšie oddelenie má prednosť pred nadradeným.",
+  "approvals.author.overrideHelp":
+    "Vyberte oddelenie na skopírovanie aktuálnej trasy a upravte ju samostatne. Bližšie oddelenie má prednosť pred nadradeným.",
   "approvals.author.addOverride": "Pridať trasu oddelenia",
   "approvals.author.removeOverride": "Odstrániť výnimku oddelenia",
   "approvals.author.inherited": "Používa hlavnú trasu.",
@@ -68,10 +72,12 @@ export default {
   "approvals.author.timing": "Časový limit nastavte až po pripomenutí.",
   "approvals.author.openRoute": "Upraviť kroky v rozšírených nastaveniach",
   "approvals.author.insights": "Návrhy na vybrané obdobie",
-  "approvals.author.backlog": "V kroku {step} je po termíne {count, number}. Skontrolujte dostupnosť hodnotiteľov a pripomienky.",
+  "approvals.author.backlog":
+    "V kroku {step} je po termíne {count, number}. Skontrolujte dostupnosť hodnotiteľov a pripomienky.",
   "approvals.author.returns": "Vrátené žiadosti pre {template} — {count, number}. Skontrolujte pokyny a povinné polia.",
   "approvals.author.details": "Polia a pravidlá pracovného postupu",
-  "approvals.author.schedule": "Pripomenúť po {reminder, number} h. Riešiť prekročenie limitu po {escalation, number} h.",
+  "approvals.author.schedule":
+    "Pripomenúť po {reminder, number} h. Riešiť prekročenie limitu po {escalation, number} h.",
   "approvals.author.awayOn": "Zastupovanie počas neprítomnosti je zapnuté.",
   "approvals.author.awayOff": "Zastupovanie počas neprítomnosti je vypnuté.",
   "approvals.author.include": "Odstrániť vylúčenie",
@@ -91,13 +97,17 @@ export default {
   "approvals.author.redo": "Znova",
   "approvals.author.back": "Späť na postup",
   "approvals.author.guide": "Vyberte krok na úpravu alebo + na vloženie kroku sem.",
-  "approvals.author.help.manager": "Odoslať iba určenému nadriadenému. Úroveň 1 je priamy nadriadený. Úroveň 2 ho preskočí.",
+  "approvals.author.help.manager":
+    "Odoslať iba určenému nadriadenému. Úroveň 1 je priamy nadriadený. Úroveň 2 ho preskočí.",
   "approvals.author.help.manager_chain": "Nadriadení posudzujú postupne až do splnenia pravidla zastavenia.",
   "approvals.author.help.users": "Vyberte konkrétnych členov. Ich priradenia sa nezmenia pri zmene tímov.",
-  "approvals.author.help.department_head": "Použite oddelenie žiadateľa alebo pevne určené oddelenie. Posudzuje ho aktuálny vedúci.",
+  "approvals.author.help.department_head":
+    "Použite oddelenie žiadateľa alebo pevne určené oddelenie. Posudzuje ho aktuálny vedúci.",
   "approvals.author.help.department_heads": "Vyberte aspoň dve oddelenia. Výber nadradeného nezahŕňa podriadené.",
-  "approvals.author.help.branch": "Kontroluje sa zhora nadol. Spustí sa len prvá zodpovedajúca cesta. Ostatné žiadosti pokračujú cestou Inak.",
-  "approvals.author.help.organization_head": "Použite určeného vedúceho firmy. Aj pri zapnutej náhradnej možnosti je potrebný oprávnený posudzovateľ.",
+  "approvals.author.help.branch":
+    "Kontroluje sa zhora nadol. Spustí sa len prvá zodpovedajúca cesta. Ostatné žiadosti pokračujú cestou Inak.",
+  "approvals.author.help.organization_head":
+    "Použite určeného vedúceho firmy. Aj pri zapnutej náhradnej možnosti je potrebný oprávnený posudzovateľ.",
   "approvals.author.help.group": "Použiť aktívnych členov skupiny v čase odoslania.",
   "approvals.author.help.role": "Pri odoslaní vyhľadať ľudí s vybranou rolou.",
   "approvals.author.help.template_admins": "Odoslať správcom tejto šablóny.",
@@ -109,16 +119,20 @@ export default {
   "approvals.author.headStop": "Zastaviť na vedúcom oddelenia",
   "approvals.author.depth": "Cieľová hĺbka (koreň je 0)",
   "approvals.author.levels": "Dve úrovne znamenajú priameho nadriadeného a potom jeho nadriadeného.",
-  "approvals.author.until_title_or_role": "Zastaviť pri prvom nadriadenom, ktorý spĺňa niektoré zvolené pravidlo pozície, roly alebo vedenia.",
+  "approvals.author.until_title_or_role":
+    "Zastaviť pri prvom nadriadenom, ktorý spĺňa niektoré zvolené pravidlo pozície, roly alebo vedenia.",
   "approvals.author.until_department_level": "Postupujte stromom oddelení ku koreňu vrátane cieľovej úrovne.",
-  "approvals.author.until_approval_limit": "Pokračujte, kým pridelený limit schvaľovateľa nepokryje sumu. Pred zverejnením skontrolujte meny.",
+  "approvals.author.until_approval_limit":
+    "Pokračujte, kým pridelený limit schvaľovateľa nepokryje sumu. Pred zverejnením skontrolujte meny.",
   "approvals.author.basis": "Suma z poľa {field} · {currency}",
-  "approvals.author.exceptions": "Nikto nesmie schváliť vlastnú žiadosť. Konflikt rolí môže zablokovať posudzovateľa. Pripomienky nerozhodujú. Zastupovanie závisí od dátumov a rozsahu poverenia.",
+  "approvals.author.exceptions":
+    "Nikto nesmie schváliť vlastnú žiadosť. Konflikt rolí môže zablokovať posudzovateľa. Pripomienky nerozhodujú. Zastupovanie závisí od dátumov a rozsahu poverenia.",
   "approvals.author.addCondition": "Pridať podmienku",
   "approvals.author.assistant": "Vytvoriť návrh s asistentom",
   "approvals.author.goal": "Opíšte, čo pridať alebo zmeniť",
   "approvals.author.prompt": "Napríklad pri externom zdieľaní pridajte po kontrole nadriadeným právnu kontrolu.",
-  "approvals.author.notice": "Nastavený model AI dostane pokyny, názov šablóny, označenia polí a pravidlá kontroly. Pred použitím návrhy skontrolujte.",
+  "approvals.author.notice":
+    "Nastavený model AI dostane pokyny, názov šablóny, označenia polí a pravidlá kontroly. Pred použitím návrhy skontrolujte.",
   "approvals.author.generate": "Navrhnúť zmeny",
   "approvals.author.apply": "Použiť na návrh",
   "approvals.author.simulation": "Simulovať",
@@ -126,7 +140,8 @@ export default {
   "approvals.author.publish": "Potvrdiť zverejnenie",
   "approvals.author.version": "Aktuálna verzia {version, number}. Zmena sa použije iba na nové žiadosti.",
   "approvals.author.unpublished": "Vytvorí sa prvá zverejnená verzia. Žiadne žiadosti sa neodošlú.",
-  "approvals.author.testHelp": "Použijú sa aktuálne údaje organizácie a zástupcovia. Nevytvoria sa žiadosti, úlohy ani oznámenia.",
+  "approvals.author.testHelp":
+    "Použijú sa aktuálne údaje organizácie a zástupcovia. Nevytvoria sa žiadosti, úlohy ani oznámenia.",
   "approvals.author.run": "Spustiť simuláciu",
   "approvals.author.me": "Použiť ma ako žiadateľa",
   "approvals.author.as": "Vzorový žiadateľ",
@@ -172,7 +187,8 @@ export default {
   "approvals.report.stageHint": "Fázy šablón zoradené podľa priemerného času do rozhodnutia.",
   "approvals.report.drill": "Vyberte názov a zobrazte žiadosti, ktoré môžete otvoriť.",
   "approvals.report.empty": "Filtrom nezodpovedá žiadna aktivita.",
-  "approvals.report.note": "Miera omeškania vychádza z čakajúcich žiadostí a priemerný čas z dokončených. Každá vrátená žiadosť sa počíta raz.",
+  "approvals.report.note":
+    "Miera omeškania vychádza z čakajúcich žiadostí a priemerný čas z dokončených. Každá vrátená žiadosť sa počíta raz.",
   "approvals.report.export": "Exportovať CSV",
   "approvals.report.save": "Uložiť prehľad",
   "approvals.report.saved": "Uložené prehľady",
@@ -183,7 +199,8 @@ export default {
   "approvals.report.off": "Bez súhrnov",
   "approvals.report.weekly": "Týždenne",
   "approvals.report.monthly": "Mesačne",
-  "approvals.report.private": "Prehľad vidíte len vy. Súhrny používajú vaše aktuálne oprávnenia. Prázdne dátumy znamenajú vždy posledných 30 dní.",
+  "approvals.report.private":
+    "Prehľad vidíte len vy. Súhrny používajú vaše aktuálne oprávnenia. Prázdne dátumy znamenajú vždy posledných 30 dní.",
   "approvals.recordsHint": "Zobrazujú sa len dostupné žiadosti. Analýza môže zahŕňať aj ďalšie.",
   "approvals.denied": "Nemáte oprávnenie zobraziť tento prehľad.",
   "approvals.grouping": "Zoskupiť kategórie",
@@ -211,14 +228,17 @@ export default {
   "approvals.catalog.usage": "{count, plural, one {# šablóna} few {# šablóny} other {# šablón}}",
   "approvals.catalog.inactive": "Zakázané",
   "approvals.catalog.saved": "Kategórie aktualizované",
-  "approvals.catalog.history": "Existujúce žiadosti si zachovajú názov pri odoslaní. Staršie žiadosti bez kategórie ostanú nezaradené.",
+  "approvals.catalog.history":
+    "Existujúce žiadosti si zachovajú názov pri odoslaní. Staršie žiadosti bez kategórie ostanú nezaradené.",
   "approvals.catalog.name": "Názov kategórie",
   "approvals.catalog.icon": "Ikona",
   "approvals.catalog.merge": "Zlúčiť kategóriu",
   "approvals.catalog.disable": "Zakázať",
   "approvals.catalog.enable": "Povoliť",
-  "approvals.catalog.inUse": "Počet šablón v kategórii je {count, number}. Pred vypnutím ich presuňte alebo zlúčte kategóriu.",
-  "approvals.catalog.mergeHint": "Zlúčte „{name}“ a šablóny v počte {count, number} do inej kategórie. Nové žiadosti a spojené prehľady použijú cieľ. Nedá sa to vrátiť späť.",
+  "approvals.catalog.inUse":
+    "Počet šablón v kategórii je {count, number}. Pred vypnutím ich presuňte alebo zlúčte kategóriu.",
+  "approvals.catalog.mergeHint":
+    "Zlúčte „{name}“ a šablóny v počte {count, number} do inej kategórie. Nové žiadosti a spojené prehľady použijú cieľ. Nedá sa to vrátiť späť.",
   "approvals.catalog.target": "Zlúčiť do",
   "approvals.catalog.choose": "Vybrať kategóriu",
   "approvals.catalog.confirmDisable": "Skryť „{name}“ pre nové žiadosti? V prehľadoch bude kategória naďalej dostupná.",
@@ -308,11 +328,13 @@ export default {
   "approvals.cover.source": "Zobraziť schválenú dovolenku",
   "approvals.progress.notes": "Podrobnosti trasy",
   "approvals.cover.title": "Delegovať schvaľovanie počas dovolenky",
-  "approvals.cover.hint": "Po schválení zástupca vybaví žiadosti prijaté v týchto dňoch. Vaša dovolenka podlieha bežnému schvaľovaniu.",
+  "approvals.cover.hint":
+    "Po schválení zástupca vybaví žiadosti prijaté v týchto dňoch. Vaša dovolenka podlieha bežnému schvaľovaniu.",
   "approvals.cover.limit": "Obmedziť na vybraté šablóny",
   "approvals.cover.transfer": "Zahrnúť moje čakajúce schválenia",
   "approvals.cover.choose": "Vyberte aspoň jednu šablónu.",
-  "approvals.cover.conflict": "Zastupovanie už máte naplánované. Pred pokračovaním ho skontrolujte v časti Delegovanie.",
+  "approvals.cover.conflict":
+    "Zastupovanie už máte naplánované. Pred pokračovaním ho skontrolujte v časti Delegovanie.",
   "approvals.progress.stage": "Fáza {current} z {total}",
   "approvals.progress.votes": "Schválilo {approved} z {required}",
   "approvals.progress.private": "Podrobnosti uvidíte na začiatku svojej fázy.",
@@ -326,7 +348,8 @@ export default {
   "approvals.designer.fieldSettings": "Rozšírené nastavenia polí",
   "approvals.materials.searchShort": "Hľadať schválenia",
   "approvals.materials.downloadFailed": "Prílohy sa nepodarilo stiahnuť. Skontrolujte prístup a skúste znova.",
-  "approvals.materials.skipped": "Zahrnuté sú len dostupné súbory na stiahnutie. Odkazy na verzie zostávajú samostatné.",
+  "approvals.materials.skipped":
+    "Zahrnuté sú len dostupné súbory na stiahnutie. Odkazy na verzie zostávajú samostatné.",
   "approvals.materials.packing": "Príprava ZIP…",
   "approvals.materials.download": "Stiahnuť ZIP ({count})",
   "approvals.materials.loadMore": "Načítať ďalšie",
@@ -349,7 +372,8 @@ export default {
   "approvals.materials.hiddenFile": "Obmedzený alebo nedostupný súbor",
   "approvals.materials.hiddenRequest": "Obmedzené alebo nedostupné schválenie",
   "approvals.materials.access": "Súbory a prepojené schválenia si zachovajú nastavenia prístupu.",
-  "approvals.materials.driveAccess": "Pred odoslaním sa overí prístup k súborom. Prepojené schválenia si zachovajú oprávnenia.",
+  "approvals.materials.driveAccess":
+    "Pred odoslaním sa overí prístup k súborom. Prepojené schválenia si zachovajú oprávnenia.",
   "approvals.designer.chooseUser": "Vyberte aspoň jedného schvaľovateľa.",
   "approvals.target.users": "Konkrétne osoby",
   "approvals.detail.openReference": "Otvoriť odkazované schválenie",
@@ -369,7 +393,8 @@ export default {
   "approvals.draft.branch": "Vetva podmienky",
   "approvals.draft.escalated": "Schválenie vyššou úrovňou",
   "approvals.new.openTemplates": "Prejsť na šablóny",
-  "approvals.new.askAdmin": "Žiadne zverejnené šablóny. Pred vytvorením žiadosti požiadajte správcu o zverejnenie šablóny.",
+  "approvals.new.askAdmin":
+    "Žiadne zverejnené šablóny. Pred vytvorením žiadosti požiadajte správcu o zverejnenie šablóny.",
   "approvals.loading": "Načítavajú sa schválenia…",
   "approvals.yes": "Áno",
   "approvals.no": "Nie",
@@ -512,7 +537,8 @@ export default {
   "approvals.form.previousSection": "Predchádzajúca sekcia",
   "approvals.form.nextSection": "Nasledujúca sekcia",
   "approvals.new.title": "Nová žiadosť o schválenie",
-  "approvals.new.noTemplates": "Zatiaľ nie sú zverejnené žiadne šablóny schvaľovania. Najprv zverejnite šablónu v časti Šablóny.",
+  "approvals.new.noTemplates":
+    "Zatiaľ nie sú zverejnené žiadne šablóny schvaľovania. Najprv zverejnite šablónu v časti Šablóny.",
   "approvals.new.template": "Šablóna schvaľovania",
   "approvals.new.customTitle": "Názov žiadosti",
   "approvals.new.customTitlePlaceholder": "Nechajte prázdne na vytvorenie názvu zo šablóny a formulára",
@@ -554,14 +580,16 @@ export default {
   "approvals.templates.subtitle": "Vyberte si jednokrokovú šablónu alebo prispôsobte formulár a kroky schvaľovania.",
   "approvals.templates.create": "Nová šablóna",
   "approvals.templates.yourTemplates": "Šablóny organizácie a oddelení",
-  "approvals.templates.empty": "Zatiaľ nemáte šablóny schvaľovania. Vyberte si úvodnú šablónu nižšie alebo ju vytvorte od začiatku.",
+  "approvals.templates.empty":
+    "Zatiaľ nemáte šablóny schvaľovania. Vyberte si úvodnú šablónu nižšie alebo ju vytvorte od začiatku.",
   "approvals.templates.startersHeading": "Preskúmať úvodné šablóny",
   "approvals.templates.usePublish": "Použiť a zverejniť",
   "approvals.templates.customize": "Prispôsobiť",
   "approvals.templates.savedNotice": "Návrh šablóny sa uložil.",
   "approvals.templates.publishedNotice": "Verzia šablóny sa zverejnila.",
   "approvals.templates.archivedNotice": "Šablóna sa archivovala.",
-  "approvals.templates.syncedNotice": "Záznamy iba na čítanie synchronizované s inteligentnou tabuľkou zostáv: {count}.",
+  "approvals.templates.syncedNotice":
+    "Záznamy iba na čítanie synchronizované s inteligentnou tabuľkou zostáv: {count}.",
   "approvals.designer.nav.basics": "Podrobnosti",
   "approvals.designer.nav.fields": "Polia",
   "approvals.designer.nav.chain": "Reťazec schvaľovania",
@@ -612,7 +640,8 @@ export default {
   "approvals.designer.condValue": "Prahová hodnota",
   "approvals.designer.specialCasesHeading": "Osobitné prípady a pravidlá SLA",
   "approvals.designer.reportingHeading": "Inteligentná tabuľka zostáv iba na čítanie (voliteľné)",
-  "approvals.designer.reportingHelp": "Záznamy schvaľovania zostávajú vo vyhradenom úložisku s prísnou kontrolou prístupu ku každému záznamu. Pre prehľady môžete synchronizovať kópiu súhrnu iba na čítanie s inteligentnou tabuľkou Base vo vlastníctve správcu.",
+  "approvals.designer.reportingHelp":
+    "Záznamy schvaľovania zostávajú vo vyhradenom úložisku s prísnou kontrolou prístupu ku každému záznamu. Pre prehľady môžete synchronizovať kópiu súhrnu iba na čítanie s inteligentnou tabuľkou Base vo vlastníctve správcu.",
   "approvals.designer.reportingFileId": "ID súboru inteligentnej tabuľky Base",
   "approvals.designer.reportingTableId": "ID tabuľky (voliteľné)",
   "approvals.designer.syncNow": "Synchronizovať zostavy teraz",
@@ -644,7 +673,8 @@ export default {
   "approvals.delegation.title": "Delegovanie schvaľovania",
   "approvals.delegation.awayTab": "Zástupca počas neprítomnosti",
   "approvals.delegation.agentTab": "Osobný agent (AX1)",
-  "approvals.delegation.awayHelp": "Žiadosti prijaté počas neprítomnosti postúpte kolegovi. Jeho rozhodnutia sa zaznamenajú ako prijaté vo vašom mene.",
+  "approvals.delegation.awayHelp":
+    "Žiadosti prijaté počas neprítomnosti postúpte kolegovi. Jeho rozhodnutia sa zaznamenajú ako prijaté vo vašom mene.",
   "approvals.delegation.delegatePerson": "Zástupca",
   "approvals.delegation.delegatePlaceholder": "Vyhľadajte kolegu, ktorý vás zastúpi…",
   "approvals.delegation.startDate": "Dátum začiatku",
@@ -654,7 +684,8 @@ export default {
   "approvals.delegation.clear": "Odstrániť zástupcu",
   "approvals.delegation.saved": "Zástupca počas neprítomnosti uložený.",
   "approvals.delegation.cleared": "Zástupca počas neprítomnosti odstránený.",
-  "approvals.delegation.agentHelp": "Agenti AI predvolene nemôžu schvaľovať ani odmietať. Výslovné poverenie pre konkrétnu šablónu tu udeľte len vtedy, ak má váš osobný Workspace Agent rozhodovať o vybraných žiadostiach s nízkym rizikom.",
+  "approvals.delegation.agentHelp":
+    "Agenti AI predvolene nemôžu schvaľovať ani odmietať. Výslovné poverenie pre konkrétnu šablónu tu udeľte len vtedy, ak má váš osobný Workspace Agent rozhodovať o vybraných žiadostiach s nízkym rizikom.",
   "approvals.delegation.allowApprove": "Povoliť schválenie",
   "approvals.delegation.allowDecline": "Povoliť odmietnutie",
   "approvals.delegation.maxAmount": "Najvyššia suma",
@@ -667,5 +698,6 @@ export default {
   "approvals.aiDisclosure.badge": "Vytvorené pomocou AI",
   "approvals.app.approvals.name": "Schválenia",
   "approvals.app.approvals.launcher": "Centrum schvaľovania",
-  "approvals.app.approvals.description": "Kontrolujte a sledujte žiadosti o schválenie, nastavujte šablóny, podmienené postupy a reťazce delegovania právomocí (DoA)."
+  "approvals.app.approvals.description":
+    "Kontrolujte a sledujte žiadosti o schválenie, nastavujte šablóny, podmienené postupy a reťazce delegovania právomocí (DoA).",
 };

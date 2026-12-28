@@ -54,16 +54,59 @@ export const DEFAULT_VOICE_SHORTCUT = "AltRight";
 export const VOICE_SHORTCUT_OFF = "off";
 
 const SINGLE_MODIFIER_CODES = new Set([
-  "AltRight", "AltLeft", "ShiftRight", "ShiftLeft", "ControlRight", "ControlLeft", "MetaRight", "MetaLeft",
+  "AltRight",
+  "AltLeft",
+  "ShiftRight",
+  "ShiftLeft",
+  "ControlRight",
+  "ControlLeft",
+  "MetaRight",
+  "MetaLeft",
 ]);
 const SINGLE_FUNCTION_CODES = new Set([
-  "Backquote", "Pause", "Insert", "ScrollLock",
-  "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
+  "Backquote",
+  "Pause",
+  "Insert",
+  "ScrollLock",
+  "F1",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7",
+  "F8",
+  "F9",
+  "F10",
+  "F11",
+  "F12",
 ]);
 const COMBO_MODIFIERS = ["Control", "Alt", "Shift", "Meta"] as const;
 const COMBO_KEYS = new Set([
-  "Space", "Period", "Comma", "Slash", "Semicolon", "Quote", "BracketLeft", "BracketRight", "Backslash", "Minus", "Equal", "Backquote",
-  "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
+  "Space",
+  "Period",
+  "Comma",
+  "Slash",
+  "Semicolon",
+  "Quote",
+  "BracketLeft",
+  "BracketRight",
+  "Backslash",
+  "Minus",
+  "Equal",
+  "Backquote",
+  "F1",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7",
+  "F8",
+  "F9",
+  "F10",
+  "F11",
+  "F12",
 ]);
 const isComboKey = (code: string) => /^Key[A-Z]$/.test(code) || /^Digit[0-9]$/.test(code) || COMBO_KEYS.has(code);
 
@@ -133,7 +176,16 @@ export type VoiceOutcome = (typeof voiceOutcomes)[number];
  * leaves no engine; the budget is used up; the engine is busy or out of reach; too many sessions are open; the
  * conversation is encrypted and no engine on the device is allowed.
  */
-export const voiceRefusals = ["off", "no_engine", "policy", "budget", "busy", "unavailable", "too_many", "device_only"] as const;
+export const voiceRefusals = [
+  "off",
+  "no_engine",
+  "policy",
+  "budget",
+  "busy",
+  "unavailable",
+  "too_many",
+  "device_only",
+] as const;
 export type VoiceRefusal = (typeof voiceRefusals)[number];
 
 export interface VoiceSessionRequest {
@@ -172,28 +224,68 @@ export interface VoiceServerSession extends VoiceSessionCommon {
   /** Whether words arrive while the person speaks; without it the text comes after `stop`. */
   partials: boolean;
 }
-export interface VoiceDeviceSession extends VoiceSessionCommon { engine: "device" | "vendor" }
+export interface VoiceDeviceSession extends VoiceSessionCommon {
+  engine: "device" | "vendor";
+}
 export type VoiceSessionStart = VoiceServerSession | VoiceDeviceSession;
 
 /** What a client reports when a session its device recognized ends. Never the audio or the words. */
-export interface VoiceSessionEnd { outcome: VoiceOutcome; seconds: number; error?: string }
+export interface VoiceSessionEnd {
+  outcome: VoiceOutcome;
+  seconds: number;
+  error?: string;
+}
 
 /** Client to server, first: redeems the ticket and names the audio's format. */
-export interface VoiceStart { type: "start"; ticket: string; format: typeof VOICE_AUDIO.format; sampleRate?: typeof VOICE_AUDIO.sampleRate; version: typeof VOICE_VERSION }
+export interface VoiceStart {
+  type: "start";
+  ticket: string;
+  format: typeof VOICE_AUDIO.format;
+  sampleRate?: typeof VOICE_AUDIO.sampleRate;
+  version: typeof VOICE_VERSION;
+}
 /** Client to server: the audio has ended; `ending` says what the person chose, for the audit. */
-export interface VoiceStop { type: "stop"; ending?: VoiceEnding }
+export interface VoiceStop {
+  type: "stop";
+  ending?: VoiceEnding;
+}
 /** Client to server: drop everything. */
-export interface VoiceCancel { type: "cancel" }
+export interface VoiceCancel {
+  type: "cancel";
+}
 export type VoiceClientMessage = VoiceStart | VoiceStop | VoiceCancel;
 
-export interface VoiceReady { type: "ready"; session: string }
+export interface VoiceReady {
+  type: "ready";
+  session: string;
+}
 /** The words of a segment so far; replaces the segment's earlier partial. */
-export interface VoicePartial { type: "partial"; segment: number; text: string }
+export interface VoicePartial {
+  type: "partial";
+  segment: number;
+  text: string;
+}
 /** A segment's text, which no longer changes; `start` and `end` in milliseconds where the engine gives them. */
-export interface VoiceFinal { type: "final"; segment: number; text: string; start?: number; end?: number }
+export interface VoiceFinal {
+  type: "final";
+  segment: number;
+  text: string;
+  start?: number;
+  end?: number;
+}
 /** The session's text, the finals joined by `joinTranscript`, and the seconds of audio heard. */
-export interface VoiceDone { type: "done"; text: string; seconds: number; limit?: boolean }
-export interface VoiceError { type: "error"; code: ErrorCode; message: string; voice?: VoiceRefusal }
+export interface VoiceDone {
+  type: "done";
+  text: string;
+  seconds: number;
+  limit?: boolean;
+}
+export interface VoiceError {
+  type: "error";
+  code: ErrorCode;
+  message: string;
+  voice?: VoiceRefusal;
+}
 export type VoiceServerMessage = VoiceReady | VoicePartial | VoiceFinal | VoiceDone | VoiceError;
 
 /** What a person's voice input is now, for one use: whether it can run and why not, and the choices in effect. */
@@ -262,15 +354,16 @@ export interface SpeechState {
   maxCharacters: number;
 }
 
-
 /** Chinese, Japanese and Korean use no separator between words. English terms in mixed speech still do. */
 export const unspaced = (language?: string) => /^(zh|ja|ko|yue|wuu)(-|$)/i.test(language ?? "");
 const endsUnspaced = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}、。！？，：；「」『』]$/u;
-const startsUnspaced = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}、。！？，：；「」『』]/u;
+const startsUnspaced =
+  /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}、。！？，：；「」『』]/u;
 
 function transcriptGap(left: string, right: string, language?: string): string {
   if (!left || !right || /\s$/.test(left) || /^\s/.test(right)) return "";
-  if (endsUnspaced.test(left) || startsUnspaced.test(right) || /^[.,;:!?)\]}]/.test(right) || /[(\[{]$/.test(left)) return "";
+  if (endsUnspaced.test(left) || startsUnspaced.test(right) || /^[.,;:!?)\]}]/.test(right) || /[(\[{]$/.test(left))
+    return "";
   if (unspaced(language) && !(/[\p{Script=Latin}0-9]$/u.test(left) && /^[\p{Script=Latin}0-9]/u.test(right))) return "";
   return " ";
 }
@@ -286,7 +379,12 @@ export function joinTranscript(pieces: readonly string[], language?: string): st
 }
 
 /** Inserts the transcript at the original cursor while preserving the surrounding text. */
-export function insertTranscript(before: string, after: string, spoken: string, language?: string): { text: string; cursor: number } {
+export function insertTranscript(
+  before: string,
+  after: string,
+  spoken: string,
+  language?: string,
+): { text: string; cursor: number } {
   const said = spoken.trim();
   if (!said) return { text: before + after, cursor: before.length };
   const head = before + transcriptGap(before, said, language) + said;
@@ -301,7 +399,9 @@ export function speechExcerpt(text: string, maxCharacters: number): { text: stri
   const whole = text.trim();
   if (whole.length <= maxCharacters) return { text: whole, complete: true };
   const head = whole.slice(0, maxCharacters);
-  const ends = [...head.matchAll(/[.!?\u3002\uff01\uff1f\n]/g)].map((found) => found.index + 1).filter((at) => at >= maxCharacters * 0.8);
+  const ends = [...head.matchAll(/[.!?\u3002\uff01\uff1f\n]/g)]
+    .map((found) => found.index + 1)
+    .filter((at) => at >= maxCharacters * 0.8);
   const words = head.lastIndexOf(" ");
   const at = ends.at(-1) ?? (words >= maxCharacters * 0.8 ? words : maxCharacters);
   return { text: head.slice(0, at).trim(), complete: false };
@@ -315,65 +415,145 @@ const ticketSchema = { type: "string", minLength: 1, maxLength: 200 } as const;
  */
 export function readVoiceClientMessage(text: string): { message: VoiceClientMessage } | { problem: string } {
   let value: unknown;
-  try { value = JSON.parse(text); } catch { return { problem: "A text message is a JSON object." }; }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return { problem: "A text message is a JSON object." };
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { problem: "A text message is a JSON object." };
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return { problem: "A text message is a JSON object." };
   const { type, ticket, format, sampleRate, version, ending } = value as Record<string, unknown>;
   if (type === "cancel") return { message: { type } };
   if (type === "stop") {
-    if (ending !== undefined && ending !== "send" && ending !== "review") return { problem: "`ending` is send or review." };
+    if (ending !== undefined && ending !== "send" && ending !== "review")
+      return { problem: "`ending` is send or review." };
     return { message: { type, ...(ending ? { ending } : {}) } };
   }
   if (type !== "start") return { problem: "`type` is start, stop or cancel." };
-  if (typeof ticket !== "string" || !ticket || ticket.length > 2 * ticketSchema.maxLength || Array.from(ticket).length > ticketSchema.maxLength) return { problem: "`ticket` is the ticket the session's start gave." };
-  if (format !== VOICE_AUDIO.format) return { problem: `\`format\` is ${VOICE_AUDIO.format}: 16-bit PCM, mono, at ${VOICE_AUDIO.sampleRate} Hz.` };
-  if (sampleRate !== undefined && sampleRate !== VOICE_AUDIO.sampleRate) return { problem: `Audio is sent at ${VOICE_AUDIO.sampleRate} Hz.` };
-  if (version !== VOICE_VERSION) return { problem: `This server speaks version ${VOICE_VERSION} of the voice protocol.` };
-  return { message: { type, ticket, format: VOICE_AUDIO.format, sampleRate: VOICE_AUDIO.sampleRate, version: VOICE_VERSION } };
+  if (
+    typeof ticket !== "string" ||
+    !ticket ||
+    ticket.length > 2 * ticketSchema.maxLength ||
+    Array.from(ticket).length > ticketSchema.maxLength
+  )
+    return { problem: "`ticket` is the ticket the session's start gave." };
+  if (format !== VOICE_AUDIO.format)
+    return { problem: `\`format\` is ${VOICE_AUDIO.format}: 16-bit PCM, mono, at ${VOICE_AUDIO.sampleRate} Hz.` };
+  if (sampleRate !== undefined && sampleRate !== VOICE_AUDIO.sampleRate)
+    return { problem: `Audio is sent at ${VOICE_AUDIO.sampleRate} Hz.` };
+  if (version !== VOICE_VERSION)
+    return { problem: `This server speaks version ${VOICE_VERSION} of the voice protocol.` };
+  return {
+    message: { type, ticket, format: VOICE_AUDIO.format, sampleRate: VOICE_AUDIO.sampleRate, version: VOICE_VERSION },
+  };
 }
 
-const language = { type: "string", minLength: 2, maxLength: 35, pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" } as const;
+const language = {
+  type: "string",
+  minLength: 2,
+  maxLength: 35,
+  pattern: "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+} as const;
 
 /** The body of `POST VOICE_SESSIONS_ROUTE`, as JSON Schema. */
 export const voiceSessionRequestSchema: JsonSchema & { type: "object" } = {
-  type: "object", required: ["use"], additionalProperties: false,
+  type: "object",
+  required: ["use"],
+  additionalProperties: false,
   properties: {
-    use: { type: "string", minLength: 3, maxLength: 80, description: "The use the composer's module declared, such as copilot.voice." },
-    language: { ...language, description: "A language tag; without it the person's language for voice input, then their interface language." },
-    hints: { type: "array", maxItems: VOICE_LIMITS.hints, items: { type: "string", minLength: 1, maxLength: VOICE_LIMITS.hintLength }, description: "Names and terms likely to be said." },
-    encrypted: { type: "boolean", description: "The conversation is end-to-end encrypted: only an engine on the device may listen." },
-    recognizers: { type: "array", uniqueItems: true, items: { enum: ["device", "vendor"] }, description: "The recognizers this client has besides the server." },
-    purpose: { enum: ["input", "message"], description: "A spoken message (the default) or a recording to keep, for the longest duration." },
+    use: {
+      type: "string",
+      minLength: 3,
+      maxLength: 80,
+      description: "The use the composer's module declared, such as copilot.voice.",
+    },
+    language: {
+      ...language,
+      description: "A language tag; without it the person's language for voice input, then their interface language.",
+    },
+    hints: {
+      type: "array",
+      maxItems: VOICE_LIMITS.hints,
+      items: { type: "string", minLength: 1, maxLength: VOICE_LIMITS.hintLength },
+      description: "Names and terms likely to be said.",
+    },
+    encrypted: {
+      type: "boolean",
+      description: "The conversation is end-to-end encrypted: only an engine on the device may listen.",
+    },
+    recognizers: {
+      type: "array",
+      uniqueItems: true,
+      items: { enum: ["device", "vendor"] },
+      description: "The recognizers this client has besides the server.",
+    },
+    purpose: {
+      enum: ["input", "message"],
+      description: "A spoken message (the default) or a recording to keep, for the longest duration.",
+    },
   },
 };
 
 const common = {
-  session: { type: "string" }, language: { type: "string" }, maxSeconds: { type: "integer" },
-  silenceSeconds: { type: "number", description: "The silence that ends the session, or 0 when ending on a pause is off." },
+  session: { type: "string" },
+  language: { type: "string" },
+  maxSeconds: { type: "integer" },
+  silenceSeconds: {
+    type: "number",
+    description: "The silence that ends the session, or 0 when ending on a pause is off.",
+  },
   ending: { enum: [...voiceEndings] },
 } as const;
 
 /** The answer to a session's start, as JSON Schema: one object, whose ticket, expiry and `partials` come with the server's engine. */
 export const voiceSessionStartSchema: JsonSchema = {
-  type: "object", required: ["engine", "session", "language", "maxSeconds", "silenceSeconds", "ending"],
+  type: "object",
+  required: ["engine", "session", "language", "maxSeconds", "silenceSeconds", "ending"],
   properties: {
-    engine: { enum: [...voiceEngines], description: "server: open the WebSocket with the ticket. device, vendor: recognize on the device and report the end." },
-    ticket: { ...ticketSchema, description: "With the server's engine: redeemed once in the WebSocket's start message." },
+    engine: {
+      enum: [...voiceEngines],
+      description:
+        "server: open the WebSocket with the ticket. device, vendor: recognize on the device and report the end.",
+    },
+    ticket: {
+      ...ticketSchema,
+      description: "With the server's engine: redeemed once in the WebSocket's start message.",
+    },
     expiresAt: { type: "number", description: "When the ticket stops being accepted, in milliseconds since 1970." },
-    partials: { type: "boolean", description: "Whether words arrive while the person speaks; without it the text comes after stop." },
+    partials: {
+      type: "boolean",
+      description: "Whether words arrive while the person speaks; without it the text comes after stop.",
+    },
     ...common,
   },
   oneOf: [
-    { type: "object", properties: { engine: { enum: ["server"] }, ticket: ticketSchema, expiresAt: { type: "number" }, partials: { type: "boolean" } }, required: ["engine", "ticket", "expiresAt", "partials"] },
+    {
+      type: "object",
+      properties: {
+        engine: { enum: ["server"] },
+        ticket: ticketSchema,
+        expiresAt: { type: "number" },
+        partials: { type: "boolean" },
+      },
+      required: ["engine", "ticket", "expiresAt", "partials"],
+    },
     { type: "object", properties: { engine: { enum: ["device", "vendor"] } }, required: ["engine"] },
   ],
 };
 
 /** The body of `POST voiceSessionEndRoute(session)`, as JSON Schema. */
 export const voiceSessionEndSchema: JsonSchema & { type: "object" } = {
-  type: "object", required: ["outcome", "seconds"], additionalProperties: false,
+  type: "object",
+  required: ["outcome", "seconds"],
+  additionalProperties: false,
   properties: {
-    outcome: { enum: [...voiceOutcomes] }, seconds: { type: "number", minimum: 0, maximum: VOICE_LIMITS.reportedSeconds },
-    error: { type: "string", maxLength: 80, description: "The kind of failure, as the recognizer names it; never what was said." },
+    outcome: { enum: [...voiceOutcomes] },
+    seconds: { type: "number", minimum: 0, maximum: VOICE_LIMITS.reportedSeconds },
+    error: {
+      type: "string",
+      maxLength: 80,
+      description: "The kind of failure, as the recognizer names it; never what was said.",
+    },
   },
 };
 
@@ -381,10 +561,21 @@ export const voiceSessionEndSchema: JsonSchema & { type: "object" } = {
 export const voiceClientMessageSchema: JsonSchema = {
   oneOf: [
     {
-      type: "object", required: ["type", "ticket", "format", "version"],
-      properties: { type: { const: "start" }, ticket: ticketSchema, format: { const: VOICE_AUDIO.format }, sampleRate: { const: VOICE_AUDIO.sampleRate }, version: { const: VOICE_VERSION } },
+      type: "object",
+      required: ["type", "ticket", "format", "version"],
+      properties: {
+        type: { const: "start" },
+        ticket: ticketSchema,
+        format: { const: VOICE_AUDIO.format },
+        sampleRate: { const: VOICE_AUDIO.sampleRate },
+        version: { const: VOICE_VERSION },
+      },
     },
-    { type: "object", required: ["type"], properties: { type: { const: "stop" }, ending: { enum: [...voiceEndings] } } },
+    {
+      type: "object",
+      required: ["type"],
+      properties: { type: { const: "stop" }, ending: { enum: [...voiceEndings] } },
+    },
     { type: "object", required: ["type"], properties: { type: { const: "cancel" } } },
   ],
 };
@@ -392,49 +583,108 @@ export const voiceClientMessageSchema: JsonSchema = {
 /** The messages the server sends, as JSON Schema. A client accepts fields and messages beyond these. */
 export const voiceServerMessageSchema: JsonSchema = {
   oneOf: [
-    { type: "object", required: ["type", "session"], properties: { type: { const: "ready" }, session: { type: "string" } } },
-    { type: "object", required: ["type", "segment", "text"], properties: { type: { const: "partial" }, segment: { type: "integer" }, text: { type: "string" } } },
     {
-      type: "object", required: ["type", "segment", "text"],
-      properties: { type: { const: "final" }, segment: { type: "integer" }, text: { type: "string" }, start: { type: "number" }, end: { type: "number" } },
+      type: "object",
+      required: ["type", "session"],
+      properties: { type: { const: "ready" }, session: { type: "string" } },
     },
-    { type: "object", required: ["type", "text", "seconds"], properties: { type: { const: "done" }, text: { type: "string" }, seconds: { type: "number" }, limit: { type: "boolean" } } },
     {
-      type: "object", required: ["type", "code", "message"],
-      properties: { type: { const: "error" }, code: { enum: [...errorCodes] }, message: { type: "string" }, voice: { enum: [...voiceRefusals] } },
+      type: "object",
+      required: ["type", "segment", "text"],
+      properties: { type: { const: "partial" }, segment: { type: "integer" }, text: { type: "string" } },
+    },
+    {
+      type: "object",
+      required: ["type", "segment", "text"],
+      properties: {
+        type: { const: "final" },
+        segment: { type: "integer" },
+        text: { type: "string" },
+        start: { type: "number" },
+        end: { type: "number" },
+      },
+    },
+    {
+      type: "object",
+      required: ["type", "text", "seconds"],
+      properties: {
+        type: { const: "done" },
+        text: { type: "string" },
+        seconds: { type: "number" },
+        limit: { type: "boolean" },
+      },
+    },
+    {
+      type: "object",
+      required: ["type", "code", "message"],
+      properties: {
+        type: { const: "error" },
+        code: { enum: [...errorCodes] },
+        message: { type: "string" },
+        voice: { enum: [...voiceRefusals] },
+      },
     },
   ],
 };
 
 /** A person's voice input for one use, as JSON Schema: the output of the capability `models.voice.get`. */
 export const voiceStateSchema: JsonSchema = {
-  type: "object", required: ["use", "state", "engines", "ending", "silenceSeconds", "maxSeconds", "may"],
+  type: "object",
+  required: ["use", "state", "engines", "ending", "silenceSeconds", "maxSeconds", "may"],
   properties: {
-    use: { type: "string" }, state: { enum: ["ready", "unavailable"] }, refusal: { enum: [...voiceRefusals] }, reason: { type: "string" },
-    engine: { enum: [...voiceEngines] }, engines: { type: "array", items: { enum: [...voiceEngines] } }, language: { type: "string" },
-    ending: { enum: [...voiceEndings] }, silenceSeconds: { type: "number" }, maxSeconds: { type: "integer" },
-    shortcut: { type: "string", maxLength: 48, description: "Push-to-talk keyboard shortcut descriptor (e.g. AltRight, Alt+Space, or off)." },
-    may: { type: "object", required: ["ending", "silence"], properties: { ending: { type: "boolean" }, silence: { type: "boolean" } } },
-    tidy: { type: "boolean", description: "Whether what is said in this use is tidied before it is sent, as a proposal the person may undo." },
+    use: { type: "string" },
+    state: { enum: ["ready", "unavailable"] },
+    refusal: { enum: [...voiceRefusals] },
+    reason: { type: "string" },
+    engine: { enum: [...voiceEngines] },
+    engines: { type: "array", items: { enum: [...voiceEngines] } },
+    language: { type: "string" },
+    ending: { enum: [...voiceEndings] },
+    silenceSeconds: { type: "number" },
+    maxSeconds: { type: "integer" },
+    shortcut: {
+      type: "string",
+      maxLength: 48,
+      description: "Push-to-talk keyboard shortcut descriptor (e.g. AltRight, Alt+Space, or off).",
+    },
+    may: {
+      type: "object",
+      required: ["ending", "silence"],
+      properties: { ending: { type: "boolean" }, silence: { type: "boolean" } },
+    },
+    tidy: {
+      type: "boolean",
+      description: "Whether what is said in this use is tidied before it is sent, as a proposal the person may undo.",
+    },
   },
 };
 
 /** What tidying a transcript answers, as JSON Schema: the output of the capability `models.voice.tidy`. */
 export const voiceTidiedSchema: JsonSchema = {
-  type: "object", required: ["text", "spoken", "changed"],
+  type: "object",
+  required: ["text", "spoken", "changed"],
   properties: {
     text: { type: "string", description: "The transcript as proposed: tidied, or as said where nothing was changed." },
-    spoken: { type: "string", description: "The words as they were said." }, changed: { type: "boolean" },
+    spoken: { type: "string", description: "The words as they were said." },
+    changed: { type: "boolean" },
     kept: { type: "string", description: "Why the words stayed as said although a model was asked." },
   },
 };
 
 /** What reads aloud for a person in one use, as JSON Schema: the output of the capability `models.speech.get`. */
 export const speechStateSchema: JsonSchema = {
-  type: "object", required: ["use", "state", "engines", "maxCharacters"],
+  type: "object",
+  required: ["use", "state", "engines", "maxCharacters"],
   properties: {
-    use: { type: "string" }, state: { enum: ["ready", "unavailable"] }, reason: { type: "string" },
-    engine: { enum: [...voiceEngines], description: "server: a speech model the workspace calls; device: a voice on the caller's device; vendor: a voice of the device maker's service." },
-    engines: { type: "array", items: { enum: [...voiceEngines] } }, maxCharacters: { type: "integer" },
+    use: { type: "string" },
+    state: { enum: ["ready", "unavailable"] },
+    reason: { type: "string" },
+    engine: {
+      enum: [...voiceEngines],
+      description:
+        "server: a speech model the workspace calls; device: a voice on the caller's device; vendor: a voice of the device maker's service.",
+    },
+    engines: { type: "array", items: { enum: [...voiceEngines] } },
+    maxCharacters: { type: "integer" },
   },
 };

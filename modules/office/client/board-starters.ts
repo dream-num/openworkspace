@@ -1,9 +1,9 @@
-import type { Surface } from "./board-surface.ts";
-import type { BoardTexts } from "./board-texts.ts";
-import { sailboat, blackbox, climb, interviews, festival } from "./board-workshops.ts";
 import { radial, relay, fishbone, branching, branches } from "./board-maps.ts";
 import { businessmodel, quadrant, outcomes, usecases, delivery } from "./board-planning.ts";
 import { journey, moodboard, wireframes, monsters, chapters } from "./board-studio.ts";
+import type { Surface } from "./board-surface.ts";
+import type { BoardTexts } from "./board-texts.ts";
+import { sailboat, blackbox, climb, interviews, festival } from "./board-workshops.ts";
 
 const layouts: Record<keyof BoardTexts, [string, (s: Surface, text: BoardTexts) => void | Promise<void>]> = {
   sailboat: ["#e4f4f3", sailboat],
@@ -32,7 +32,11 @@ function isLayout(id: string): id is keyof BoardTexts {
   return Object.hasOwn(layouts, id);
 }
 
-export async function populateBoard(id: string, text: BoardTexts, create: (name: string, background: string) => Surface) {
+export async function populateBoard(
+  id: string,
+  text: BoardTexts,
+  create: (name: string, background: string) => Surface,
+) {
   if (!isLayout(id)) return;
   const [background, draw] = layouts[id];
   await draw(create(text[id].page, background), text);

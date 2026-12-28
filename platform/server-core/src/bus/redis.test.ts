@@ -14,10 +14,18 @@ import { createRedisBus, type RedisBus, type RedisBusOptions } from "./redis.ts"
  * test has a namespace of its own, so that runs sharing a server do not hear each other.
  */
 
-interface Gate { port: number; stop(): Promise<void>; start(): Promise<void>; close(): Promise<void> }
-interface StandIn extends Gate { url: string; log: string[][] }
+interface Gate {
+  port: number;
+  stop(): Promise<void>;
+  start(): Promise<void>;
+  close(): Promise<void>;
+}
+interface StandIn extends Gate {
+  url: string;
+  log: string[][];
+}
 const support = fileURLToPath(new URL("../../../../tests/support/resp-server.mjs", import.meta.url));
-const { startRespServer, startGate } = await import(pathToFileURL(support).href) as {
+const { startRespServer, startGate } = (await import(pathToFileURL(support).href)) as {
   startRespServer(options?: { port?: number }): Promise<StandIn>;
   startGate(host: string, port: number): Promise<Gate>;
 };
@@ -37,14 +45,18 @@ interface Target {
 
 const targets: { name: string; skip: string | false; make(): Promise<Target> }[] = [
   {
-    name: "the RESP stand-in", skip: false,
+    name: "the RESP stand-in",
+    skip: false,
     async make() {
       const server = await startRespServer();
       return { urls: [server.url], cluster: false, outage: server, close: () => server.close() };
     },
   },
   {
-    name: "Valkey, standalone", skip: process.env.WORKSPACE_TEST_REDIS_URL ? false : "WORKSPACE_TEST_REDIS_URL names no Valkey or Redis 7.2 or later",
+    name: "Valkey, standalone",
+    skip: process.env.WORKSPACE_TEST_REDIS_URL
+      ? false
+      : "WORKSPACE_TEST_REDIS_URL names no Valkey or Redis 7.2 or later",
     async make() {
       const url = new URL(process.env.WORKSPACE_TEST_REDIS_URL!);
       const gate = await startGate(url.hostname, Number(url.port || 6379));
@@ -55,7 +67,10 @@ const targets: { name: string; skip: string | false; make(): Promise<Target> }[]
     },
   },
   {
-    name: "Valkey, cluster mode", skip: process.env.WORKSPACE_TEST_REDIS_CLUSTER_URL ? false : "WORKSPACE_TEST_REDIS_CLUSTER_URL names no node of a Valkey or Redis 7.2 or later cluster",
+    name: "Valkey, cluster mode",
+    skip: process.env.WORKSPACE_TEST_REDIS_CLUSTER_URL
+      ? false
+      : "WORKSPACE_TEST_REDIS_CLUSTER_URL names no node of a Valkey or Redis 7.2 or later cluster",
     async make() {
       const urls = process.env.WORKSPACE_TEST_REDIS_CLUSTER_URL!.split(",").map((url) => url.trim());
       const { createCluster } = await import("redis");
@@ -63,7 +78,8 @@ const targets: { name: string; skip: string | false; make(): Promise<Target> }[]
       admin.on("error", () => {});
       await admin.connect();
       return {
-        urls, cluster: true,
+        urls,
+        cluster: true,
         async drop() {
           for (const node of admin.masters) {
             const client = await admin.nodeClient(node);
@@ -73,10 +89,13 @@ const targets: { name: string; skip: string | false; make(): Promise<Target> }[]
         },
         async shardChannels() {
           const all: string[] = [];
-          for (const node of admin.masters) all.push(...await (await admin.nodeClient(node)).sendCommand(["PUBSUB", "SHARDCHANNELS"]) as string[]);
+          for (const node of admin.masters)
+            all.push(...((await (await admin.nodeClient(node)).sendCommand(["PUBSUB", "SHARDCHANNELS"])) as string[]));
           return all;
         },
-        close: async () => { admin.destroy(); },
+        close: async () => {
+          admin.destroy();
+        },
       };
     },
   },
@@ -95,7 +114,9 @@ for (const { name, skip, make } of targets) {
   describe(name, { skip }, () => {
     let target: Target;
     const open: Bus[] = [];
-    before(async () => { target = await make(); });
+    before(async () => {
+      target = await make();
+    });
     after(async () => {
       for (const bus of open) await bus.close();
       await target?.close();
@@ -104,7 +125,8 @@ for (const { name, skip, make } of targets) {
     async function machines(more: Partial<RedisBusOptions> = {}) {
       const namespace = `test-${randomUUID()}:`;
       const made: RedisBus[] = [];
-      for (let i = 0; i < 2; i++) made.push(await createRedisBus({ urls: target.urls, namespace, checkMs: 50, ...more }));
+      for (let i = 0; i < 2; i++)
+        made.push(await createRedisBus({ urls: target.urls, namespace, checkMs: 50, ...more }));
       open.push(...made);
       return made as [RedisBus, RedisBus];
     }
@@ -133,8 +155,8 @@ for (const { name, skip, make } of targets) {
       const [first, second] = await machines();
       const heard: string[] = [];
       const topic = "workspace.events.recipient." + randomUUID();
-      const stop = second.subscribe(topic, text => heard.push("phone " + text));
-      const end = second.subscribe(topic, text => heard.push("laptop " + text));
+      const stop = second.subscribe(topic, (text) => heard.push("phone " + text));
+      const end = second.subscribe(topic, (text) => heard.push("laptop " + text));
       await second.subscribed!(topic);
       assert.equal(await first.publish(topic, "first"), true);
       await until("both devices hearing the first event", () => heard.length === 2);
@@ -155,7 +177,11 @@ for (const { name, skip, make } of targets) {
       const stop = second.subscribe("notes", (message) => heard.push(`second ${message}`));
       second.subscribe("other", (message) => heard.push(`other ${message}`));
       await settle(100);
-      if (target.shardChannels) assert.ok((await target.shardChannels()).some((channel) => channel.endsWith(":notes")), "on a cluster, channels are sharded");
+      if (target.shardChannels)
+        assert.ok(
+          (await target.shardChannels()).some((channel) => channel.endsWith(":notes")),
+          "on a cluster, channels are sharded",
+        );
       assert.equal(await first.publish("notes", "one"), true);
       await until("both machines hearing it", () => heard.length === 2);
       assert.deepEqual(heard.sort(), ["first one", "second one"]);
@@ -181,9 +207,17 @@ for (const { name, skip, make } of targets) {
         { member: "grace", value: "reading", expiresAt: clock + 1_000 },
       ]);
       await first.presence.put("doc-1", "grace", "editing", 2_000);
-      assert.deepEqual((await first.presence.list("doc-1")).map((entry) => `${entry.member} ${entry.value}`), ["ada editing", "grace editing"], "said again, an entry takes its new value");
+      assert.deepEqual(
+        (await first.presence.list("doc-1")).map((entry) => `${entry.member} ${entry.value}`),
+        ["ada editing", "grace editing"],
+        "said again, an entry takes its new value",
+      );
       clock += 30_000;
-      assert.deepEqual((await second.presence.list("doc-1")).map((entry) => entry.member), ["ada"], "an entry not said again runs out");
+      assert.deepEqual(
+        (await second.presence.list("doc-1")).map((entry) => entry.member),
+        ["ada"],
+        "an entry not said again runs out",
+      );
       await second.presence.remove("doc-1", "ada");
       assert.deepEqual(await first.presence.list("doc-1"), []);
       assert.deepEqual(await first.presence.list("doc-2"), [], "a group nobody was in is empty");
@@ -227,19 +261,29 @@ for (const { name, skip, make } of targets) {
       const before = Date.now();
       await target.outage.stop();
       await until("the bus going down", () => first.state() === "down" && second.state() === "down");
-      assert.throws(() => first.ready(), (error: unknown) => {
-        assert.ok(isWorkspaceError(error));
-        assert.equal(error.code, "unavailable");
-        assert.deepEqual([error.toBody().retryable, error.toBody().retryAfter], [true, BUS_RETRY_SECONDS]);
-        return true;
-      });
-      assert.equal(await first.publish("notes", "lost"), false, "a message is a hint: publishing while down says it did not leave, and throws nothing");
+      assert.throws(
+        () => first.ready(),
+        (error: unknown) => {
+          assert.ok(isWorkspaceError(error));
+          assert.equal(error.code, "unavailable");
+          assert.deepEqual([error.toBody().retryable, error.toBody().retryAfter], [true, BUS_RETRY_SECONDS]);
+          return true;
+        },
+      );
+      assert.equal(
+        await first.publish("notes", "lost"),
+        false,
+        "a message is a hint: publishing while down says it did not leave, and throws nothing",
+      );
       await assert.rejects(first.presence.put("room", "ada", "here", 1000), /not answering/);
       await assert.rejects(first.once.put("ticket", "for ada", 1000), /not answering/);
 
       await target.outage.start();
       await until("the bus coming back", () => first.state() === "up" && second.state() === "up" && resumed.length > 0);
-      assert.ok(resumed[0]! >= before && resumed[0]! <= Date.now(), "each machine learns since when it may have missed something");
+      assert.ok(
+        resumed[0]! >= before && resumed[0]! <= Date.now(),
+        "each machine learns since when it may have missed something",
+      );
       await first.publish("notes", "back");
       await until("a message after the outage", () => heard.includes("back"));
       assert.deepEqual(heard, ["back"]);
@@ -266,8 +310,19 @@ test("presence keys share one hash tag and expire after their last entry", async
   const bus = await createRedisBus({ urls: [server.url], namespace: "n:" });
   after(() => bus.close());
   await bus.presence.put("room {1}", "ada", "here", 5_000);
-  const touched = server.log.filter(([name]) => ["ZADD", "HSET", "PEXPIRE"].includes(name!)).map((command) => command[1]);
-  assert.deepEqual([...new Set(touched)], ["n:workspace.presence:{room {1}}:expires", "n:workspace.presence:{room {1}}:values"]);
-  assert.ok(server.log.some(([name, , , mode]) => name === "PEXPIRE" && mode === "GT"), "a later entry lengthens the keys' life");
-  assert.ok(server.log.some(([name]) => name === "MULTI") && server.log.some(([name]) => name === "EXEC"), "both keys change together");
+  const touched = server.log
+    .filter(([name]) => ["ZADD", "HSET", "PEXPIRE"].includes(name!))
+    .map((command) => command[1]);
+  assert.deepEqual(
+    [...new Set(touched)],
+    ["n:workspace.presence:{room {1}}:expires", "n:workspace.presence:{room {1}}:values"],
+  );
+  assert.ok(
+    server.log.some(([name, , , mode]) => name === "PEXPIRE" && mode === "GT"),
+    "a later entry lengthens the keys' life",
+  );
+  assert.ok(
+    server.log.some(([name]) => name === "MULTI") && server.log.some(([name]) => name === "EXEC"),
+    "both keys change together",
+  );
 });

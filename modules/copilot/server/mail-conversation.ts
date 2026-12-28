@@ -1,7 +1,7 @@
+import type { MailAction, ResolvedContext } from "@open-workspace/copilot-contracts";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { selectedConversationSummary } from "./conversation-summary.ts";
-import type { MailAction, ResolvedContext } from "@open-workspace/copilot-contracts";
 
 export function delivered(message: { draft?: boolean; folders?: string[] } | null) {
   return !message?.draft && !message?.folders?.includes("drafts");
@@ -9,23 +9,37 @@ export function delivered(message: { draft?: boolean; folders?: string[] } | nul
 
 /** A free-form question can inspect delivery metadata. A draft is never evidence of a response. */
 export function mailEvidence(result: unknown, folder?: string) {
-  if (!result || typeof result !== "object" || !("messages" in result) || !Array.isArray(result.messages)) return result;
+  if (!result || typeof result !== "object" || !("messages" in result) || !Array.isArray(result.messages))
+    return result;
   const messages = folder === "drafts" ? [] : result.messages.filter(delivered);
   return { ...result, messages, unsentDraftsExcluded: result.messages.length - messages.length };
 }
 
 /** Keep only the selected thread's oldest-first message bodies and authors for its summary. */
 export function threadSource(result: unknown) {
-  if (!result || typeof result !== "object" || !("subject" in result) || typeof result.subject !== "string" ||
-      !("messages" in result) || !Array.isArray(result.messages) || !result.messages.length) {
+  if (
+    !result ||
+    typeof result !== "object" ||
+    !("subject" in result) ||
+    typeof result.subject !== "string" ||
+    !("messages" in result) ||
+    !Array.isArray(result.messages) ||
+    !result.messages.length
+  ) {
     throw new WorkspaceError("invalid_input", "The selected conversation has no readable messages.");
   }
   const earlier = new Set<string>();
   const correspondence = result.messages.filter(delivered);
   if (!correspondence.length) throw new WorkspaceError("invalid_input", "This conversation has no delivered messages.");
   const messages = correspondence.map((message: unknown) => {
-    if (!message || typeof message !== "object" || !("text" in message) || typeof message.text !== "string" ||
-        !("from" in message) || typeof message.from !== "string") {
+    if (
+      !message ||
+      typeof message !== "object" ||
+      !("text" in message) ||
+      typeof message.text !== "string" ||
+      !("from" in message) ||
+      typeof message.from !== "string"
+    ) {
       throw new WorkspaceError("invalid_input", "The selected conversation contains an unreadable message.");
     }
     const full = message.text.replaceAll("\r\n", "\n");
@@ -34,7 +48,10 @@ export function threadSource(result: unknown) {
     let text = full;
     if (quote && quote.index > 0) {
       const lines = quote[1].split("\n");
-      if (lines.every(line => line.startsWith(">")) && earlier.has(lines.map(line => line.replace(/^> ?/, "")).join("\n"))) {
+      if (
+        lines.every((line) => line.startsWith(">")) &&
+        earlier.has(lines.map((line) => line.replace(/^> ?/, "")).join("\n"))
+      ) {
         text = full.slice(0, quote.index);
       }
     }
@@ -49,20 +66,38 @@ export function mailConversation(action: MailAction, context?: ResolvedContext) 
   const [source] = context?.contentRefs ?? [];
   const mailbox = source?.resource.id;
   const message = source?.input.message;
-  if (context?.moduleId !== "mail" || context.providerId !== "mail.thread" || context.contentRefs.length !== 1 || context.resources.length !== 1 || source?.capability !== "mail.thread.get" ||
-      source.resource.type !== "mail.mailbox" || source.input.mailbox !== mailbox || typeof message !== "string" || !message) {
+  if (
+    context?.moduleId !== "mail" ||
+    context.providerId !== "mail.thread" ||
+    context.contentRefs.length !== 1 ||
+    context.resources.length !== 1 ||
+    source?.capability !== "mail.thread.get" ||
+    source.resource.type !== "mail.mailbox" ||
+    source.input.mailbox !== mailbox ||
+    typeof message !== "string" ||
+    !message
+  ) {
     throw new WorkspaceError("forbidden", "Open a readable mail conversation before using this action.");
   }
   const draft = action === "draftReply";
   return {
     ...(!draft && { summary: selectedConversationSummary(threadSource) }),
     ...(draft && { material: threadSource }),
-    allows(entry: CatalogEntry) { return entry.id === "mail.thread.get" || draft && entry.id === "mail.draft.save"; },
+    allows(entry: CatalogEntry) {
+      return entry.id === "mail.thread.get" || (draft && entry.id === "mail.draft.save");
+    },
     check(id: string, input: Record<string, unknown>) {
-      const sameThread = id === "mail.thread.get" ? input.message === message
-        : draft && id === "mail.draft.save" && input.reply === message && input.draft === undefined &&
-          input.attachments === undefined && input.keep === undefined;
-      if (!sameThread || input.mailbox !== mailbox) throw new WorkspaceError("forbidden", "This action works only on the selected mail conversation.");
+      const sameThread =
+        id === "mail.thread.get"
+          ? input.message === message
+          : draft &&
+            id === "mail.draft.save" &&
+            input.reply === message &&
+            input.draft === undefined &&
+            input.attachments === undefined &&
+            input.keep === undefined;
+      if (!sameThread || input.mailbox !== mailbox)
+        throw new WorkspaceError("forbidden", "This action works only on the selected mail conversation.");
       return input;
     },
   };

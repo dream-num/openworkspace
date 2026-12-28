@@ -21,7 +21,9 @@ const sharedMigrated = [
 /** Discovers every interface pack under `interfaces/` that declares a DTCG token resolver. */
 export function listPacks() {
   return readdirSync(interfacesRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(new URL(`${entry.name}/tokens/theme.resolver.json`, interfacesRoot)))
+    .filter(
+      (entry) => entry.isDirectory() && existsSync(new URL(`${entry.name}/tokens/theme.resolver.json`, interfacesRoot)),
+    )
     .map((entry) => entry.name)
     .sort();
 }
@@ -56,7 +58,7 @@ export function readTokens(theme, contexts = {}, pack = "google") {
   for (const { $ref } of resolver.resolutionOrder) {
     const [, section, name] = $ref.split("/");
     const group = resolver[section][name];
-    const context = name === "theme" ? resolvedTheme : contexts[name] ?? group.default;
+    const context = name === "theme" ? resolvedTheme : (contexts[name] ?? group.default);
     const sources = section === "sets" ? group.sources : group.contexts[context];
     if (!sources) throw new Error(`The ${name} modifier has no context "${context}" in pack "${pack}".`);
     for (const source of sources) {
@@ -131,8 +133,14 @@ export function applyBrand(tokens, ramp, theme = "light") {
     next.set("color.on-chrome", { type: "color", value: "{palette.neutral.0}" });
     next.set("color.chrome-container", { type: "color", value: "{palette.primary.800}" });
     next.set("color.on-chrome-container", { type: "color", value: "{palette.primary.50}" });
-    next.set("color.chrome-selected", { type: "color", value: theme === "dark" ? "{palette.primary.700}" : "{palette.primary.100}" });
-    next.set("color.on-chrome-selected", { type: "color", value: theme === "dark" ? "{palette.neutral.0}" : "{palette.primary.900}" });
+    next.set("color.chrome-selected", {
+      type: "color",
+      value: theme === "dark" ? "{palette.primary.700}" : "{palette.primary.100}",
+    });
+    next.set("color.on-chrome-selected", {
+      type: "color",
+      value: theme === "dark" ? "{palette.neutral.0}" : "{palette.primary.900}",
+    });
   }
   return next;
 }
@@ -173,16 +181,23 @@ function cssValue({ type, value }, name) {
   if (type === "color") {
     const rgb = bytes(value.components);
     const hex = "#" + rgb.map((channel) => channel.toString(16).padStart(2, "0")).join("");
-    if (value.hex !== undefined && value.hex !== hex) throw new Error(`The hex fallback for "${name}" differs from its sRGB value.`);
+    if (value.hex !== undefined && value.hex !== hex)
+      throw new Error(`The hex fallback for "${name}" differs from its sRGB value.`);
     return value.alpha === undefined ? hex : `rgb(${rgb.join(" ")} / ${value.alpha})`;
   }
   if (type === "dimension" || type === "duration") return dimension(value);
   if (type === "cubicBezier") return `cubic-bezier(${value.join(", ")})`;
-  if (type === "fontFamily") return value.map((family) => family.includes(" ") ? JSON.stringify(family) : family).join(", ");
+  if (type === "fontFamily")
+    return value.map((family) => (family.includes(" ") ? JSON.stringify(family) : family)).join(", ");
   if (type === "shadow") {
-    return value.map(({ offsetX, offsetY, blur, spread, color }) =>
-      [offsetX, offsetY, blur, spread].map(dimension).concat(cssValue({ type: "color", value: color }, name)).join(" "),
-    ).join(", ");
+    return value
+      .map(({ offsetX, offsetY, blur, spread, color }) =>
+        [offsetX, offsetY, blur, spread]
+          .map(dimension)
+          .concat(cssValue({ type: "color", value: color }, name))
+          .join(" "),
+      )
+      .join(", ");
   }
   if (name === "radius.circle") return `${value}%`;
   if (type === "fontWeight" || type === "number") return String(value);
@@ -192,41 +207,73 @@ function cssValue({ type, value }, name) {
 /** Uses the sRGB relative luminance formula in WCAG 2.2, SC 1.4.3. */
 export function contrast(foreground, background) {
   const luminance = ([red, green, blue]) => {
-    const linear = (channel) => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
-    return .2126 * linear(red) + .7152 * linear(green) + .0722 * linear(blue);
+    const linear = (channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
   };
   const back = bytes(background.components).map((channel) => channel / 255);
   const alpha = foreground.alpha ?? 1;
-  const blended = bytes(foreground.components).map((channel, index) => channel / 255 * alpha + back[index] * (1 - alpha));
+  const blended = bytes(foreground.components).map(
+    (channel, index) => (channel / 255) * alpha + back[index] * (1 - alpha),
+  );
   const light = luminance(blended);
   const dark = luminance(back);
-  return (Math.max(light, dark) + .05) / (Math.min(light, dark) + .05);
+  return (Math.max(light, dark) + 0.05) / (Math.min(light, dark) + 0.05);
 }
 
 const pairs = [
-  ["on-surface", "page"], ["on-surface", "surface"], ["on-surface", "content"], ["on-surface", "card"], ["on-surface", "surface-tonal"],
-  ["on-surface", "surface-container"], ["on-surface", "surface-container-lowest"],
-  ["on-surface", "surface-container-low"], ["on-surface", "surface-container-high"],
-  ["on-surface", "surface-container-highest"], ["on-surface-variant", "surface"], ["on-surface-variant", "content"], ["on-surface-variant", "card"],
-  ["on-surface-variant", "surface-tonal"], ["on-surface-variant", "surface-container-low"],
-  ["on-surface-variant", "surface-container"], ["on-surface-variant", "surface-container-high"],
+  ["on-surface", "page"],
+  ["on-surface", "surface"],
+  ["on-surface", "content"],
+  ["on-surface", "card"],
+  ["on-surface", "surface-tonal"],
+  ["on-surface", "surface-container"],
+  ["on-surface", "surface-container-lowest"],
+  ["on-surface", "surface-container-low"],
+  ["on-surface", "surface-container-high"],
+  ["on-surface", "surface-container-highest"],
+  ["on-surface-variant", "surface"],
+  ["on-surface-variant", "content"],
+  ["on-surface-variant", "card"],
+  ["on-surface-variant", "surface-tonal"],
+  ["on-surface-variant", "surface-container-low"],
+  ["on-surface-variant", "surface-container"],
+  ["on-surface-variant", "surface-container-high"],
   ["on-surface-variant", "surface-container-highest"],
   ["on-surface-muted", "surface"],
-  ["primary", "surface"], ["primary", "page"], ["primary", "content"], ["primary", "card"], ["primary", "surface-tonal"],
-  ["on-primary", "primary"], ["on-primary-container", "primary-container"],
-  ["secondary", "surface"], ["on-secondary", "secondary"],
+  ["primary", "surface"],
+  ["primary", "page"],
+  ["primary", "content"],
+  ["primary", "card"],
+  ["primary", "surface-tonal"],
+  ["on-primary", "primary"],
+  ["on-primary-container", "primary-container"],
+  ["secondary", "surface"],
+  ["on-secondary", "secondary"],
   ["on-secondary-container", "secondary-container"],
-  ["success", "surface"], ["on-success", "success"], ["on-success-container", "success-container"],
-  ["warning", "surface"], ["on-warning", "warning"], ["on-warning-container", "warning-container"],
-  ["tertiary", "surface"], ["on-tertiary-container", "tertiary-container"],
-  ["error", "surface"], ["on-error", "error"],
-  ["on-error-container", "error-container"], ["on-inverse-surface", "inverse-surface"],
-  ["settings-detail", "page"], ["settings-detail", "surface"],
-  ["on-paper-tab", "paper-tab"], ["inverse-primary", "inverse-surface"],
-  ["on-preview-stage", "preview-stage"], ["on-preview-stage", "preview-control"],
-  ["on-preview-stage-variant", "preview-stage"], ["preview-document-text", "paper"],
-  ["preview-document-muted", "paper"], ["preview-document-link", "paper"],
-  ["on-chrome", "chrome"], ["on-chrome-container", "chrome-container"],
+  ["success", "surface"],
+  ["on-success", "success"],
+  ["on-success-container", "success-container"],
+  ["warning", "surface"],
+  ["on-warning", "warning"],
+  ["on-warning-container", "warning-container"],
+  ["tertiary", "surface"],
+  ["on-tertiary-container", "tertiary-container"],
+  ["error", "surface"],
+  ["on-error", "error"],
+  ["on-error-container", "error-container"],
+  ["on-inverse-surface", "inverse-surface"],
+  ["settings-detail", "page"],
+  ["settings-detail", "surface"],
+  ["on-paper-tab", "paper-tab"],
+  ["inverse-primary", "inverse-surface"],
+  ["on-preview-stage", "preview-stage"],
+  ["on-preview-stage", "preview-control"],
+  ["on-preview-stage-variant", "preview-stage"],
+  ["preview-document-text", "paper"],
+  ["preview-document-muted", "paper"],
+  ["preview-document-link", "paper"],
+  ["on-chrome", "chrome"],
+  ["on-chrome-container", "chrome-container"],
   ["on-chrome-selected", "chrome-selected"],
 ];
 
@@ -244,7 +291,8 @@ export function declaredColorPairs(css) {
   const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const result = [];
   for (const [, selector, body] of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (selector.split(",").every(part => /:disabled\s*\)?\s*$/.test(part) && !part.includes(":not(:disabled"))) continue;
+    if (selector.split(",").every((part) => /:disabled\s*\)?\s*$/.test(part) && !part.includes(":not(:disabled")))
+      continue;
     let foreground, background;
     for (const [, name, value] of body.matchAll(/(?:^|;)\s*(color|background(?:-color)?)\s*:\s*([^;]+)/gi)) {
       const token = /^var\(\s*(--ow-(?:color|palette)-[\w-]+)\s*\)\s*(?:!important\s*)?$/.exec(value)?.[1];
@@ -264,10 +312,14 @@ export function declaredContrastProblems(declarations, tokens, theme) {
   const problems = [];
   for (const { file, selector, foreground, background } of declarations) {
     // A theme-specific rule cannot override the opposite theme.
-    if (theme && selector.split(",").every(part => {
-      const scope = /^\s*:root\[data-theme=["']?(dark|light)["']?\]/.exec(part);
-      return scope && scope[1] !== theme;
-    })) continue;
+    if (
+      theme &&
+      selector.split(",").every((part) => {
+        const scope = /^\s*:root\[data-theme=["']?(dark|light)["']?\]/.exec(part);
+        return scope && scope[1] !== theme;
+      })
+    )
+      continue;
     const front = colors.get(foreground);
     const back = colors.get(background);
     if (!front || !back) {
@@ -276,7 +328,10 @@ export function declaredContrastProblems(declarations, tokens, theme) {
     }
     if ((back.alpha ?? 1) < 1) continue;
     const ratio = contrast(front, back);
-    if (ratio < 4.5) problems.push(`${file} ${selector}: ${foreground} on ${background} is ${ratio.toFixed(2)}:1, expected at least 4.5:1.`);
+    if (ratio < 4.5)
+      problems.push(
+        `${file} ${selector}: ${foreground} on ${background} is ${ratio.toFixed(2)}:1, expected at least 4.5:1.`,
+      );
   }
   return problems;
 }
@@ -285,7 +340,7 @@ function styleFiles(root) {
   return globSync("{apps,connectors,engines,interfaces,modules,packages,platform,protocols,services}/**/*.css", {
     cwd: root,
     exclude: (path) => ["node_modules", "dist", "build", "coverage"].includes(basename(path)),
-  }).map(file => file.split(sep).join("/"));
+  }).map((file) => file.split(sep).join("/"));
 }
 
 /** Finds retired variables in first-party CSS, including module styles outside the four U1 sheets. */
@@ -310,14 +365,19 @@ export function styleProblems(css, tokens = readTokens()) {
   const available = new Set([...[...tokens.keys()].map(property), ...SHELL_LAYOUT_VARS]);
   const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const missing = [...new Set([...source.matchAll(/var\((--ow-[\w-]+)/g)].map(([, name]) => name))]
-    .filter((name) => !available.has(name)).map((name) => `unknown token ${name}`);
+    .filter((name) => !available.has(name))
+    .map((name) => `unknown token ${name}`);
   // An attribute selector may identify authored content, such as a white palette swatch.
   const declarations = source.replace(/\[[^\]{}]*\](?=[^{}]*\{)/g, "");
   const colors = declarations.match(/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?)\(/gi) ?? [];
   const radii = source.match(/\bborder-radius:\s*(?:0\s+)*\d+(?:px|rem|%)/gi) ?? [];
-  const fonts = source.match(/\bfont-(?:family|weight):\s*(?!\s|var\(|inherit|normal)[^;]+|\bfont(?:-size)?:\s*(?:\d+\s+)?\d+(?:px|rem)/gi) ?? [];
+  const fonts =
+    source.match(
+      /\bfont-(?:family|weight):\s*(?!\s|var\(|inherit|normal)[^;]+|\bfont(?:-size)?:\s*(?:\d+\s+)?\d+(?:px|rem)/gi,
+    ) ?? [];
   const heights = [...source.matchAll(/\b(?:min-)?height:\s*(\d+)px\b/g)]
-    .filter(([, size]) => available.has(`--ow-control-height-${size}`)).map(([declaration]) => declaration);
+    .filter(([, size]) => available.has(`--ow-control-height-${size}`))
+    .map(([declaration]) => declaration);
   const literal = new Set([...colors, ...radii, ...fonts, ...heights]);
   return [...missing, ...[...literal].map((value) => `use a token for "${value}"`)];
 }
@@ -325,14 +385,19 @@ export function styleProblems(css, tokens = readTokens()) {
 /** Every modifier of the token set with its contexts, as a pack lists them in its `tokens.contexts`. */
 export function tokenContexts(pack = "google") {
   const resolver = readPackFile(pack, "theme.resolver.json");
-  return Object.fromEntries(Object.entries(resolver.modifiers).map(([name, modifier]) => [name, Object.keys(modifier.contexts)]));
+  return Object.fromEntries(
+    Object.entries(resolver.modifiers).map(([name, modifier]) => [name, Object.keys(modifier.contexts)]),
+  );
 }
 
 export function stylesheet(light, dark, pack = "google") {
   const lightTokens = light ?? readTokens("light", {}, pack);
   const darkTokens = dark ?? readTokens("dark", {}, pack);
   const blocks = [];
-  for (const [theme, tokens] of [["light", lightTokens], ["dark", darkTokens]]) {
+  for (const [theme, tokens] of [
+    ["light", lightTokens],
+    ["dark", darkTokens],
+  ]) {
     const selector = theme === "light" ? ":root" : ':root[data-theme="dark"]';
     const lines = [`${selector} {`, `  color-scheme: ${theme};`];
     for (const [name, token] of tokens) {
@@ -348,66 +413,115 @@ export function stylesheet(light, dark, pack = "google") {
   // Curated palettes (e.g. Slack blue/slate/emerald/plum) emitted before [data-brand-color] so an explicit org brand
   // color still guarantees >= 4.5:1 chrome contrast across the full color wheel.
   for (const { context, light: pLight, dark: pDark } of paletteContexts(pack)) {
-    for (const name of pLight.keys()) if (!lightTokens.has(name)) throw new Error(`The palette "${context}" in pack "${pack}" sets "${name}", which the token set does not have.`);
-    blocks.push([`:root[data-palette="${context}"] {`, ...[...pLight].map(([name, token]) => `  ${property(name)}: ${cssValue(token, name)};`), "}"].join("\n"));
+    for (const name of pLight.keys())
+      if (!lightTokens.has(name))
+        throw new Error(
+          `The palette "${context}" in pack "${pack}" sets "${name}", which the token set does not have.`,
+        );
+    blocks.push(
+      [
+        `:root[data-palette="${context}"] {`,
+        ...[...pLight].map(([name, token]) => `  ${property(name)}: ${cssValue(token, name)};`),
+        "}",
+      ].join("\n"),
+    );
     if (pDark.size) {
-      for (const name of pDark.keys()) if (!lightTokens.has(name)) throw new Error(`The dark palette "${context}" in pack "${pack}" sets "${name}", which the token set does not have.`);
-      blocks.push([`:root[data-theme="dark"][data-palette="${context}"] {`, ...[...pDark].map(([name, token]) => `  ${property(name)}: ${cssValue(token, name)};`), "}"].join("\n"));
+      for (const name of pDark.keys())
+        if (!lightTokens.has(name))
+          throw new Error(
+            `The dark palette "${context}" in pack "${pack}" sets "${name}", which the token set does not have.`,
+          );
+      blocks.push(
+        [
+          `:root[data-theme="dark"][data-palette="${context}"] {`,
+          ...[...pDark].map(([name, token]) => `  ${property(name)}: ${cssValue(token, name)};`),
+          "}",
+        ].join("\n"),
+      );
     }
   }
   // A brand's color is written over the primary ramp while the page runs. What a context took from the ramp as a
   // literal follows it then, and only then: a page without a brand keeps the values above as they are.
   const tintedChrome = hasTintedChrome(lightTokens);
-  for (const [theme, tokens] of [["light", lightTokens], ["dark", darkTokens]]) {
+  for (const [theme, tokens] of [
+    ["light", lightTokens],
+    ["dark", darkTokens],
+  ]) {
     const followers = brandFollowers(tokens);
-    const chromeLines = tintedChrome ? [
-      "  --ow-color-chrome: var(--ow-palette-primary-900);",
-      "  --ow-color-on-chrome: var(--ow-palette-neutral-0);",
-      "  --ow-color-chrome-container: var(--ow-palette-primary-800);",
-      "  --ow-color-on-chrome-container: var(--ow-palette-primary-50);",
-      theme === "dark"
-        ? "  --ow-color-chrome-selected: var(--ow-palette-primary-700);"
-        : "  --ow-color-chrome-selected: var(--ow-palette-primary-100);",
-      theme === "dark"
-        ? "  --ow-color-on-chrome-selected: var(--ow-palette-neutral-0);"
-        : "  --ow-color-on-chrome-selected: var(--ow-palette-primary-900);",
-      "  --ow-color-chrome-hover: color-mix(in srgb, var(--ow-palette-neutral-0) 12%, transparent);",
-    ] : [];
+    const chromeLines = tintedChrome
+      ? [
+          "  --ow-color-chrome: var(--ow-palette-primary-900);",
+          "  --ow-color-on-chrome: var(--ow-palette-neutral-0);",
+          "  --ow-color-chrome-container: var(--ow-palette-primary-800);",
+          "  --ow-color-on-chrome-container: var(--ow-palette-primary-50);",
+          theme === "dark"
+            ? "  --ow-color-chrome-selected: var(--ow-palette-primary-700);"
+            : "  --ow-color-chrome-selected: var(--ow-palette-primary-100);",
+          theme === "dark"
+            ? "  --ow-color-on-chrome-selected: var(--ow-palette-neutral-0);"
+            : "  --ow-color-on-chrome-selected: var(--ow-palette-primary-900);",
+          "  --ow-color-chrome-hover: color-mix(in srgb, var(--ow-palette-neutral-0) 12%, transparent);",
+        ]
+      : [];
     if (!followers.length && !chromeLines.length) continue;
-    const selector = theme === "light" ? ':root[data-brand-color]:not([data-theme="dark"])' : ':root[data-brand-color][data-theme="dark"]';
-    blocks.push([
-      `${selector} {`,
-      ...followers.map(({ name, step, alpha }) => alpha === undefined
-        ? `  ${property(name)}: var(${property(step)});`
-        : `  ${property(name)}: color-mix(in srgb, var(${property(step)}) ${+(alpha * 100).toFixed(2)}%, transparent);`),
-      ...chromeLines,
-      "}",
-    ].join("\n"));
+    const selector =
+      theme === "light"
+        ? ':root[data-brand-color]:not([data-theme="dark"])'
+        : ':root[data-brand-color][data-theme="dark"]';
+    blocks.push(
+      [
+        `${selector} {`,
+        ...followers.map(({ name, step, alpha }) =>
+          alpha === undefined
+            ? `  ${property(name)}: var(${property(step)});`
+            : `  ${property(name)}: color-mix(in srgb, var(${property(step)}) ${+(alpha * 100).toFixed(2)}%, transparent);`,
+        ),
+        ...chromeLines,
+        "}",
+      ].join("\n"),
+    );
   }
   // The contexts a brand chooses among, each named on the root element.
   for (const { name: modifier, contexts } of brandContexts(pack)) {
     for (const { context, tokens } of contexts) {
-      for (const name of tokens.keys()) if (!lightTokens.has(name)) throw new Error(`The ${modifier} context "${context}" in pack "${pack}" sets "${name}", which the token set does not have.`);
-      blocks.push([`:root[data-${modifier}="${context}"] {`, ...[...tokens].map(([name, token]) => `  ${property(name)}: ${cssValue(token, name)};`), "}"].join("\n"));
+      for (const name of tokens.keys())
+        if (!lightTokens.has(name))
+          throw new Error(
+            `The ${modifier} context "${context}" in pack "${pack}" sets "${name}", which the token set does not have.`,
+          );
+      blocks.push(
+        [
+          `:root[data-${modifier}="${context}"] {`,
+          ...[...tokens].map(([name, token]) => `  ${property(name)}: ${cssValue(token, name)};`),
+          "}",
+        ].join("\n"),
+      );
     }
   }
-  return "/* Generated by node interfaces/tools/tokens.mjs --write. Edit tokens/ instead. */\n" + blocks.join("\n\n") + "\n";
+  return (
+    "/* Generated by node interfaces/tools/tokens.mjs --write. Edit tokens/ instead. */\n" + blocks.join("\n\n") + "\n"
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const packs = listPacks();
-  const declarations = styleFiles(root).flatMap(file =>
-    declaredColorPairs(readFileSync(join(root, file), "utf8")).map(pair => ({ ...pair, file })));
+  const declarations = styleFiles(root).flatMap((file) =>
+    declaredColorPairs(readFileSync(join(root, file), "utf8")).map((pair) => ({ ...pair, file })),
+  );
   for (const pack of packs) {
-    const applicable = declarations.filter(({ file }) => !file.startsWith("interfaces/") || file.startsWith(`interfaces/${pack}/`));
+    const applicable = declarations.filter(
+      ({ file }) => !file.startsWith("interfaces/") || file.startsWith(`interfaces/${pack}/`),
+    );
     const output = new URL(`../${pack}/tokens.css`, import.meta.url);
     const light = readTokens("light", {}, pack);
     const dark = readTokens("dark", {}, pack);
     const css = stylesheet(light, dark, pack);
     if (process.argv.includes("--write")) writeFileSync(output, css);
     if (!existsSync(output) || readFileSync(output, "utf8").replaceAll("\r\n", "\n") !== css) {
-      throw new Error(`The interface tokens for pack "${pack}" are out of date. Run node interfaces/tools/tokens.mjs --write.`);
+      throw new Error(
+        `The interface tokens for pack "${pack}" are out of date. Run node interfaces/tools/tokens.mjs --write.`,
+      );
     }
     const palettes = [undefined, ...paletteContexts(pack).map((entry) => entry.context)];
     for (const palette of palettes) {
@@ -435,7 +549,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     // Each pack names the contexts its token set has (U2); they are the resolver's.
     const { tokens } = await import(new URL(`../${pack}/tokens.ts`, import.meta.url).href);
     if (JSON.stringify(tokens.contexts) !== JSON.stringify(tokenContexts(pack))) {
-      console.error(`interfaces/${pack}/tokens.ts lists the token contexts ${JSON.stringify(tokens.contexts)}; the token set has ${JSON.stringify(tokenContexts(pack))}.`);
+      console.error(
+        `interfaces/${pack}/tokens.ts lists the token contexts ${JSON.stringify(tokens.contexts)}; the token set has ${JSON.stringify(tokenContexts(pack))}.`,
+      );
       process.exitCode = 1;
     }
   }
@@ -443,5 +559,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error(problem);
     process.exitCode = 1;
   }
-  if (!process.exitCode) console.log(`Design tokens: ${pairs.length} semantic pairs and ${declarations.length} CSS color pairs checked across ${packs.length} pack(s) (${packs.join(", ")}).`);
+  if (!process.exitCode)
+    console.log(
+      `Design tokens: ${pairs.length} semantic pairs and ${declarations.length} CSS color pairs checked across ${packs.length} pack(s) (${packs.join(", ")}).`,
+    );
 }

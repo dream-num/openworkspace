@@ -1,11 +1,5 @@
-import {
-  CellValueType,
-  type ICellData,
-  type IDocumentBody,
-  type IDocumentData,
-  type IWorkbookData,
-} from "@univerjs/core";
-import { ErrorCode, UnitAction } from "@univerjs/protocol";
+import { callCapability } from "@open-workspace/client-core/capabilities";
+import { translate, type Locale } from "@open-workspace/client-core/i18n";
 import {
   anchorQuoteOf,
   findQuoteInText,
@@ -25,11 +19,20 @@ import {
   type PassageAnchorQuote,
 } from "@open-workspace/core/knowledge";
 import { documentRoute } from "@open-workspace/core/navigation";
-import { isOfficeMentionId, officeMentionAnchorOf, officeMentionCapabilities, type OfficeMentions } from "@open-workspace/core/office-mention";
-import { mentionSpans } from "./mention-text";
-import { callCapability } from "@open-workspace/client-core/capabilities";
-import { translate, type Locale } from "@open-workspace/client-core/i18n";
-import { readCommentId, readCommentTarget } from "./link-target";
+import {
+  isOfficeMentionId,
+  officeMentionAnchorOf,
+  officeMentionCapabilities,
+  type OfficeMentions,
+} from "@open-workspace/core/office-mention";
+import {
+  CellValueType,
+  type ICellData,
+  type IDocumentBody,
+  type IDocumentData,
+  type IWorkbookData,
+} from "@univerjs/core";
+import { ErrorCode, UnitAction } from "@univerjs/protocol";
 import {
   fetchHistoricalSnapshot,
   mountHistoricalSnapshotOverlay,
@@ -37,6 +40,8 @@ import {
   type MountedHistoricalSnapshot,
   type SnapshotFocusHint,
 } from "./historical-snapshot";
+import { readCommentId, readCommentTarget } from "./link-target";
+import { mentionSpans } from "./mention-text";
 import type { EditorSession } from "./session";
 
 const COMMENT_RESOURCES: Record<string, string> = {
@@ -76,7 +81,14 @@ interface AnchoredThreadEntry {
 type MovedTarget =
   | { kind: "comment"; anchor: Extract<PassageAnchor, { kind: "comment" }>; ref?: string; text: string; score: number }
   | { kind: "cell"; anchor: Extract<PassageAnchor, { kind: "cell" }>; text: string; score: number }
-  | { kind: "paragraph"; anchor: Extract<PassageAnchor, { kind: "paragraph" }>; rawStart: number; rawEnd: number; text: string; score: number }
+  | {
+      kind: "paragraph";
+      anchor: Extract<PassageAnchor, { kind: "paragraph" }>;
+      rawStart: number;
+      rawEnd: number;
+      text: string;
+      score: number;
+    }
   | { kind: "passage"; passage: KnowledgePassage; ref?: string; score: number };
 
 function plainText(input: string): string {
@@ -150,7 +162,14 @@ function anchoredThreadsFromSnapshot(kind: string, snapshot: unknown): AnchoredT
     if (!Array.isArray(threads)) continue;
     if (visibleSheets && !visibleSheets.has(subUnitId)) continue;
     for (const thread of threads) {
-      if (!thread || typeof thread.threadId !== "string" || !thread.threadId || typeof thread.id !== "string" || thread.parentId) continue;
+      if (
+        !thread ||
+        typeof thread.threadId !== "string" ||
+        !thread.threadId ||
+        typeof thread.id !== "string" ||
+        thread.parentId
+      )
+        continue;
       const inlineComments: { commentId: string; text: string }[] = [];
       for (const item of [thread, ...(thread.children ?? [])]) {
         if (item?.id && typeof item.text?.dataStream === "string") {
@@ -207,10 +226,12 @@ async function checkLiveRights(
     if (response.status === 401 || response.status === 403 || !response.ok) {
       return { canRead: false, canReadHistory: false };
     }
-    const body = await response.json().catch(() => undefined) as {
-      error?: { code?: number };
-      objectActions?: { actions?: { action?: number; allowed?: boolean }[] }[];
-    } | undefined;
+    const body = (await response.json().catch(() => undefined)) as
+      | {
+          error?: { code?: number };
+          objectActions?: { actions?: { action?: number; allowed?: boolean }[] }[];
+        }
+      | undefined;
     if (!body || (typeof body.error?.code === "number" && body.error.code !== ErrorCode.OK)) {
       return { canRead: false, canReadHistory: false };
     }
@@ -239,9 +260,11 @@ async function fetchLiveCollabComments(
     );
     if (response.status === 401 || response.status === 403) throw new ReadDeniedError();
     if (!response.ok) return result;
-    const body = await response.json().catch(() => undefined) as {
-      comments?: Record<string, { replies?: { replyId?: string; content?: string }[] }>;
-    } | undefined;
+    const body = (await response.json().catch(() => undefined)) as
+      | {
+          comments?: Record<string, { replies?: { replyId?: string; content?: string }[] }>;
+        }
+      | undefined;
     for (const [threadId, thread] of Object.entries(body?.comments ?? {})) {
       const items: { replyId: string; text: string }[] = [];
       for (const reply of thread?.replies ?? []) {
@@ -349,13 +372,18 @@ async function searchLiveCommentByQuote(
   const anchored = anchoredThreadsFromSnapshot(kind, snapshot);
   if (!anchored.length) return undefined;
   const remoteBodies = hasCollaboration
-    ? await fetchLiveCollabComments(file, anchored.map((entry) => entry.threadId), signal)
+    ? await fetchLiveCollabComments(
+        file,
+        anchored.map((entry) => entry.threadId),
+        signal,
+      )
     : new Map<string, { replyId: string; text: string }[]>();
 
   let best: Extract<MovedTarget, { kind: "comment" }> | undefined;
   for (const entry of anchored) {
-    const candidates = remoteBodies.get(entry.threadId)
-      ?? entry.inlineComments.map((item) => ({ replyId: item.commentId, text: item.text }));
+    const candidates =
+      remoteBodies.get(entry.threadId) ??
+      entry.inlineComments.map((item) => ({ replyId: item.commentId, text: item.text }));
     for (const candidate of candidates) {
       const match = findQuoteInText(candidate.text, quote);
       if (!match) continue;
@@ -481,9 +509,10 @@ async function searchIndexedFilePassagesByQuote(
       if (passage.resource.type !== FILE_RESOURCE_TYPE || passage.resource.id !== file) continue;
       const match = findQuoteInText(passage.text, quote);
       if (!match) continue;
-      const ref = passage.anchor.kind === "comment"
-        ? refByThread.get(`${passage.anchor.subUnitId}:${passage.anchor.threadId}`)
-        : undefined;
+      const ref =
+        passage.anchor.kind === "comment"
+          ? refByThread.get(`${passage.anchor.subUnitId}:${passage.anchor.threadId}`)
+          : undefined;
       const score = match.score + (passage.text === quote.exact ? FULL_TEXT_EXACT_MATCH_BONUS : 0);
       if (!best || score > best.score) {
         best = { kind: "passage", passage, ref, score };
@@ -508,7 +537,8 @@ async function searchMovedQuoteTarget(
   const snapshot = readEditorSnapshot(session);
   const tryComments = () => searchLiveCommentByQuote(session, file, kind, quote, snapshot, hasCollaboration, signal);
   const tryCells = () => (kind === "sheet" ? searchLiveSheetCellByQuote(snapshot, quote) : undefined);
-  const tryParagraphs = () => (kind === "doc" || kind === "smartdoc" ? searchLiveDocParagraphByQuote(snapshot, quote) : undefined);
+  const tryParagraphs = () =>
+    kind === "doc" || kind === "smartdoc" ? searchLiveDocParagraphByQuote(snapshot, quote) : undefined;
 
   if (preferredKind === "comment") {
     const comment = await tryComments();
@@ -567,9 +597,9 @@ async function resolveRetainedHistoricalSnapshot(
       const noteRev = version.note ? COLLAB_NOTE_RE.exec(version.note)?.[1] : undefined;
       if (noteRev) candidates.push(`collab:${noteRev}`, noteRev);
       if (
-        (pinnedRevision && candidates.includes(pinnedRevision))
-        || (docVersionParam && candidates.includes(docVersionParam))
-        || (resolvedNative !== undefined && noteRev && Number(noteRev) === resolvedNative)
+        (pinnedRevision && candidates.includes(pinnedRevision)) ||
+        (docVersionParam && candidates.includes(docVersionParam)) ||
+        (resolvedNative !== undefined && noteRev && Number(noteRev) === resolvedNative)
       ) {
         driveVersionMatched = true;
         resolvedDocVersion ??= version.versionNumber;
@@ -605,11 +635,13 @@ async function resolveRetainedHistoricalSnapshot(
     );
     if (response.status === 401 || response.status === 403) return { retained: false };
     if (!response.ok) return { retained: false };
-    const body = await response.json().catch(() => undefined) as {
-      entities?: {
-        datas?: Record<string, { startRevision?: number; endRevision?: number; revision?: number }>;
-      };
-    } | undefined;
+    const body = (await response.json().catch(() => undefined)) as
+      | {
+          entities?: {
+            datas?: Record<string, { startRevision?: number; endRevision?: number; revision?: number }>;
+          };
+        }
+      | undefined;
     const revisions: number[] = [];
     for (const entry of Object.values(body?.entities?.datas ?? {})) {
       if (typeof entry?.startRevision === "number" && Number.isFinite(entry.startRevision)) {
@@ -628,7 +660,9 @@ async function resolveRetainedHistoricalSnapshot(
     const maxRev = Math.max(...revisions);
     if (resolvedNative !== undefined) {
       const lowerBound = minRev <= 2 ? 0 : minRev;
-      return { retained: revisions.includes(resolvedNative) || (resolvedNative >= lowerBound && resolvedNative <= maxRev) };
+      return {
+        retained: revisions.includes(resolvedNative) || (resolvedNative >= lowerBound && resolvedNative <= maxRev),
+      };
     }
     return { retained: driveVersionMatched };
   } catch {
@@ -645,25 +679,34 @@ async function openCommentTarget(
   ref?: string,
   signal?: AbortSignal,
 ): Promise<boolean> {
-  const opened = await session.commands.openComment?.(kind, file, subUnitId, threadId, async (liveRef) => {
-    if (signal?.aborted) return false;
-    if (kind === "sheet") {
-      const cell = liveRef || ref;
-      if (cell && A1_RANGE_RE.test(cell.trim())) return focusSheetCellRef(session, file, subUnitId, cell);
-      const workbook = session.api.getWorkbook(file);
-      const sheet = workbook?.getSheetBySheetId(subUnitId);
-      if (!workbook || !sheet || sheet.isSheetHidden()) return false;
-      workbook.setActiveSheet(sheet);
-    }
-    // The slide panel only renders the current page, even with its filter set to all.
-    if (kind === "slide" && !await session.focusLinkTarget?.({ slide: subUnitId })) return false;
-    if (kind === "base") {
-      if (!session.api.getBase(file)?.getTableById(subUnitId)) return false;
-      const ui = session.api.getBaseUI();
-      if (ui.getActiveTableId() !== subUnitId) await ui.activateTable(subUnitId);
-    }
-    return !signal?.aborted;
-  }, signal).catch(() => false);
+  const opened = await session.commands
+    .openComment?.(
+      kind,
+      file,
+      subUnitId,
+      threadId,
+      async (liveRef) => {
+        if (signal?.aborted) return false;
+        if (kind === "sheet") {
+          const cell = liveRef || ref;
+          if (cell && A1_RANGE_RE.test(cell.trim())) return focusSheetCellRef(session, file, subUnitId, cell);
+          const workbook = session.api.getWorkbook(file);
+          const sheet = workbook?.getSheetBySheetId(subUnitId);
+          if (!workbook || !sheet || sheet.isSheetHidden()) return false;
+          workbook.setActiveSheet(sheet);
+        }
+        // The slide panel only renders the current page, even with its filter set to all.
+        if (kind === "slide" && !(await session.focusLinkTarget?.({ slide: subUnitId }))) return false;
+        if (kind === "base") {
+          if (!session.api.getBase(file)?.getTableById(subUnitId)) return false;
+          const ui = session.api.getBaseUI();
+          if (ui.getActiveTableId() !== subUnitId) await ui.activateTable(subUnitId);
+        }
+        return !signal?.aborted;
+      },
+      signal,
+    )
+    .catch(() => false);
   return Boolean(opened);
 }
 
@@ -675,7 +718,14 @@ async function focusMovedTarget(
   revision: string,
 ): Promise<boolean> {
   if (target.kind === "comment") {
-    const opened = await openCommentTarget(session, kind, file, target.anchor.subUnitId, target.anchor.threadId, target.ref);
+    const opened = await openCommentTarget(
+      session,
+      kind,
+      file,
+      target.anchor.subUnitId,
+      target.anchor.threadId,
+      target.ref,
+    );
     if (opened) return true;
     if (kind === "sheet" && target.ref) {
       return focusSheetCellRef(session, file, target.anchor.subUnitId, target.ref);
@@ -701,7 +751,7 @@ async function focusMovedTarget(
       ? `doc:${target.anchor.segmentId}:${target.rawStart}-${target.rawEnd}`
       : `doc:${target.rawStart}-${target.rawEnd}`;
     try {
-      if (session.focusSelectionAnchor && await Promise.resolve(session.focusSelectionAnchor(sel))) {
+      if (session.focusSelectionAnchor && (await Promise.resolve(session.focusSelectionAnchor(sel)))) {
         return true;
       }
     } catch {
@@ -721,7 +771,7 @@ async function focusMovedTarget(
   if (passage.anchor.kind === "comment") {
     return openCommentTarget(session, kind, file, passage.anchor.subUnitId, passage.anchor.threadId, target.ref);
   }
-  return await safeFocusPassage(session, kind, file, passage) || passage.anchor.kind === "file";
+  return (await safeFocusPassage(session, kind, file, passage)) || passage.anchor.kind === "file";
 }
 
 function unavailableMessageId(reason: AnchorUnavailableReason | undefined): string {
@@ -747,11 +797,12 @@ function renderStatusBanner(
   status.setAttribute("role", "status");
   status.dataset.anchorStatus = result.status;
   if (result.reason) status.dataset.anchorReason = result.reason;
-  const messageId = result.status === "moved"
-    ? "office.passageMoved"
-    : result.status === "changed_readonly"
-      ? "office.passageChangedSince"
-      : unavailableMessageId(result.reason);
+  const messageId =
+    result.status === "moved"
+      ? "office.passageMoved"
+      : result.status === "changed_readonly"
+        ? "office.passageChangedSince"
+        : unavailableMessageId(result.reason);
   status.textContent = translate(messageId, locale);
   container.insertAdjacentElement("afterend", status);
   return status;
@@ -781,7 +832,13 @@ async function waitForHistoryOpener(
  *   3. Not found / deleted -> open retained pinned revision read-only ("This passage has changed since.");
  *   4. Otherwise show "The source location is unavailable." with exact reason (deleted, no longer readable, version not retained).
  */
-export function watchPassage(container: HTMLElement, session: EditorSession, file: string, kind: string, locale: Locale) {
+export function watchPassage(
+  container: HTMLElement,
+  session: EditorSession,
+  file: string,
+  kind: string,
+  locale: Locale,
+) {
   let ticket = 0;
   let disposed = false;
   let status: HTMLElement | undefined;
@@ -815,8 +872,14 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
 
   // The SDK activates a thread by its root. The cited reply can be below the fold in its own scroll area.
   async function revealComment(request: number, threadId: string, commentId: string) {
-    const selector = '[id^="PANEL-' + CSS.escape(file) + '-"][data-comment-thread-id="' + CSS.escape(threadId) +
-      '"] [data-comment-id="' + CSS.escape(commentId) + '"]';
+    const selector =
+      '[id^="PANEL-' +
+      CSS.escape(file) +
+      '-"][data-comment-thread-id="' +
+      CSS.escape(threadId) +
+      '"] [data-comment-id="' +
+      CSS.escape(commentId) +
+      '"]';
     for (let attempt = 0; attempt < 40 && isAlive(request); attempt++) {
       const row = container.ownerDocument.querySelector<HTMLElement>(selector);
       if (row?.getClientRects().length) {
@@ -832,14 +895,20 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
 
   // Stable mention ids survive edits. Resolve against the current document, never the old cursor position.
   async function focusMention(search: URLSearchParams, request: number) {
-    const focus = (anchor: PassageAnchor) => safeFocusPassage(session, kind, file, {
-      id: "mention", resource: { workspace: "default", type: FILE_RESOURCE_TYPE, id: file },
-      revision: "", anchor, language: "und", text: "", updatedAt: Date.now(),
-    });
+    const focus = (anchor: PassageAnchor) =>
+      safeFocusPassage(session, kind, file, {
+        id: "mention",
+        resource: { workspace: "default", type: FILE_RESOURCE_TYPE, id: file },
+        revision: "",
+        anchor,
+        language: "und",
+        text: "",
+        updatedAt: Date.now(),
+      });
     const baseField = search.get("baseField");
     if (baseField && kind === "base") {
       const key: unknown = JSON.parse(baseField);
-      if (Array.isArray(key) && key.length === 3 && key.every(part => isOfficeMentionId(part))) {
+      if (Array.isArray(key) && key.length === 3 && key.every((part) => isOfficeMentionId(part))) {
         if (!session.api.getBase(file)?.getTableById(key[0])?.getFieldById(key[2])) return false;
         return focus({ kind: "baseRecord", tableId: key[0], recordId: key[1] });
       }
@@ -857,7 +926,9 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
     }
     const page = await callCapability<OfficeMentions>(officeMentionCapabilities.list, { id: file });
     if (!isAlive(request)) return false;
-    const hit = page.mentions.find(item => item.place !== "comment" && officeMentionAnchorOf(item.anchor)?.mentionId === id);
+    const hit = page.mentions.find(
+      (item) => item.place !== "comment" && officeMentionAnchorOf(item.anchor)?.mentionId === id,
+    );
     if (kind === "sheet" && hit?.sheetId && hit.cell) return focusSheetCellRef(session, file, hit.sheetId, hit.cell);
     if (!hit?.elementId) return false;
     if (session.focusMentionShape) return session.focusMentionShape(hit.elementId, hit.sheetId);
@@ -911,7 +982,13 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
     if (rangeParam) {
       const sheetParam = search.get("sheet")?.trim();
       if (sheetParam && kind === "sheet") {
-        const workbook = (session as unknown as { workbook?: { getSheetBySheetId?(id: string): { isSheetHidden?(): boolean; getSheetName?(): string } | null | undefined } }).workbook;
+        const workbook = (
+          session as unknown as {
+            workbook?: {
+              getSheetBySheetId?(id: string): { isSheetHidden?(): boolean; getSheetName?(): string } | null | undefined;
+            };
+          }
+        ).workbook;
         const targetSheet = workbook?.getSheetBySheetId?.(sheetParam);
         const sheetName = targetSheet && !targetSheet.isSheetHidden?.() ? targetSheet.getSheetName?.() : undefined;
         if (sheetName && session.focusSelectionAnchor) {
@@ -955,7 +1032,8 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
       ...(rawQuote ? { quoteExact: rawQuote } : {}),
     };
 
-    if (!comment && !commentId && !id && !revision && !rawQuote && !docVersionParam && !nativeRevParam && !viewSnapshot) return;
+    if (!comment && !commentId && !id && !revision && !rawQuote && !docVersionParam && !nativeRevParam && !viewSnapshot)
+      return;
 
     const urlQuote = normalizeAnchorQuote(
       rawQuote ? { exact: rawQuote, ...(prefix ? { prefix } : {}), ...(suffix ? { suffix } : {}) } : undefined,
@@ -971,9 +1049,13 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
     }
 
     if (comment || commentId) {
-      const target = comment ?? await session.commands.threadOfComment?.(file, commentId!, controller.signal).catch(() => undefined);
+      const target =
+        comment ??
+        (await session.commands.threadOfComment?.(file, commentId!, controller.signal).catch(() => undefined));
       if (!isAlive(request)) return;
-      const opened = target && await openCommentTarget(session, kind, file, target.subUnitId, target.threadId, undefined, controller.signal);
+      const opened =
+        target &&
+        (await openCommentTarget(session, kind, file, target.subUnitId, target.threadId, undefined, controller.signal));
       if (opened && target && commentId) void revealComment(request, target.threadId, commentId);
       if (isAlive(request) && !opened) {
         status = renderStatusBanner(container, locale, { status: "unavailable", reason: "not_found" });
@@ -1007,7 +1089,13 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
             locale,
             payload: resolved.snapshot,
             focus: focusHint,
-            ...(openHistory ? { onOpenEditHistory: () => { void Promise.resolve(openHistory()); } } : {}),
+            ...(openHistory
+              ? {
+                  onOpenEditHistory: () => {
+                    void Promise.resolve(openHistory());
+                  },
+                }
+              : {}),
           });
           return;
         } catch {
@@ -1022,13 +1110,20 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
     let movedTarget: MovedTarget | undefined;
     let retainedSnapshot: HistoricalSnapshotPayload | undefined;
 
-    const initialAnchor: PassageAnchor = anchorKindHint === "comment"
-      ? { kind: "comment", subUnitId: file, threadId: id ?? "pinned", commentId: id ?? "pinned", ...(urlQuote ? { quote: urlQuote } : {}) }
-      : anchorKindHint === "cell"
-        ? { kind: "cell", sheetId: file, row: 0, column: 0, ...(urlQuote ? { quote: urlQuote } : {}) }
-        : anchorKindHint === "paragraph"
-          ? { kind: "paragraph", start: 0, ...(urlQuote ? { quote: urlQuote } : {}) }
-          : { kind: "file" };
+    const initialAnchor: PassageAnchor =
+      anchorKindHint === "comment"
+        ? {
+            kind: "comment",
+            subUnitId: file,
+            threadId: id ?? "pinned",
+            commentId: id ?? "pinned",
+            ...(urlQuote ? { quote: urlQuote } : {}),
+          }
+        : anchorKindHint === "cell"
+          ? { kind: "cell", sheetId: file, row: 0, column: 0, ...(urlQuote ? { quote: urlQuote } : {}) }
+          : anchorKindHint === "paragraph"
+            ? { kind: "paragraph", start: 0, ...(urlQuote ? { quote: urlQuote } : {}) }
+            : { kind: "file" };
 
     const pinned: PinnedAnchor = {
       resource: { workspace: "default", type: FILE_RESOURCE_TYPE, id: file },
@@ -1045,7 +1140,11 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
             try {
               const candidate = await callCapability<KnowledgePassage>(knowledgeCapabilities.get.id, { id });
               if (!isAlive(request)) return { exists: false, readable: true };
-              if (candidate.id === id && candidate.resource.type === FILE_RESOURCE_TYPE && candidate.resource.id === file) {
+              if (
+                candidate.id === id &&
+                candidate.resource.type === FILE_RESOURCE_TYPE &&
+                candidate.resource.id === file
+              ) {
                 fetchedPassage = candidate;
               }
             } catch (error) {
@@ -1057,7 +1156,8 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
 
           const isSameRevision = Boolean(fetchedPassage && (!revision || fetchedPassage.revision === revision));
           // Never reuse the current revision's mutated quote as a pinned quote when the revision has changed.
-          const effectiveQuote = urlQuote ?? (isSameRevision && fetchedPassage ? anchorQuoteOf(fetchedPassage.anchor) : undefined);
+          const effectiveQuote =
+            urlQuote ?? (isSameRevision && fetchedPassage ? anchorQuoteOf(fetchedPassage.anchor) : undefined);
           const preferredKind = anchorKindHint ?? fetchedPassage?.anchor.kind;
 
           // Step 1: exact match when pinned revision equals current revision (or unpinned exact passage read).
@@ -1128,18 +1228,34 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
 
     if (result.status === "exact" && fetchedPassage) {
       const { anchor } = fetchedPassage;
-      const opened = anchor.kind === "comment"
-        ? await openCommentTarget(session, kind, file, anchor.subUnitId, anchor.threadId, undefined, controller.signal)
-        : await safeFocusPassage(session, kind, file, fetchedPassage);
+      const opened =
+        anchor.kind === "comment"
+          ? await openCommentTarget(
+              session,
+              kind,
+              file,
+              anchor.subUnitId,
+              anchor.threadId,
+              undefined,
+              controller.signal,
+            )
+          : await safeFocusPassage(session, kind, file, fetchedPassage);
       if (!isAlive(request)) return;
-      if (opened && anchor.kind === "comment" && anchor.commentId) void revealComment(request, anchor.threadId, anchor.commentId);
+      if (opened && anchor.kind === "comment" && anchor.commentId)
+        void revealComment(request, anchor.threadId, anchor.commentId);
       if (opened || anchor.kind === "file") return;
       status = renderStatusBanner(container, locale, { status: "unavailable", reason: "not_found" });
       return;
     }
 
     if (result.status === "moved" && movedTarget) {
-      const focused = await focusMovedTarget(session, kind, file, movedTarget, result.currentRevision ?? revision ?? "current");
+      const focused = await focusMovedTarget(
+        session,
+        kind,
+        file,
+        movedTarget,
+        result.currentRevision ?? revision ?? "current",
+      );
       if (!isAlive(request)) return;
       if (focused) {
         status = renderStatusBanner(container, locale, result);
@@ -1152,7 +1268,12 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
     if (result.status === "changed_readonly") {
       let openedHistorical = false;
       const openHistory = rights.canReadHistory
-        ? await waitForHistoryOpener(session, () => isAlive(request), scheduleDelay, anchorKindHint === "comment" ? 4_000 : 1_500)
+        ? await waitForHistoryOpener(
+            session,
+            () => isAlive(request),
+            scheduleDelay,
+            anchorKindHint === "comment" ? 4_000 : 1_500,
+          )
         : undefined;
       if (!isAlive(request)) return;
       // For non-comment anchors or view-only readers without Edit History access, mount the exact materialized read-only snapshot directly.
@@ -1165,7 +1286,13 @@ export function watchPassage(container: HTMLElement, session: EditorSession, fil
             locale,
             payload: retainedSnapshot,
             focus: focusHint,
-            ...(openHistory ? { onOpenEditHistory: () => { void Promise.resolve(openHistory()); } } : {}),
+            ...(openHistory
+              ? {
+                  onOpenEditHistory: () => {
+                    void Promise.resolve(openHistory());
+                  },
+                }
+              : {}),
           });
           openedHistorical = true;
         } catch {

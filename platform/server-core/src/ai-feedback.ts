@@ -1,4 +1,3 @@
-import type { ExecutionContext } from "@open-workspace/core/context";
 import type {
   ChatPlatformOutputLink,
   FeedbackChannel,
@@ -11,6 +10,7 @@ import type {
   ImplicitFeedbackSignal,
   RegisteredAiOutput,
 } from "@open-workspace/core/ai-feedback";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { token } from "./module.ts";
 
 /*
@@ -128,8 +128,14 @@ export interface AiFeedbackPort {
   ): Promise<ChatPlatformOutputLink | undefined>;
   rolloutFeedbackSummary(workspace: string, input: RolloutFeedbackSummaryInput): Promise<RolloutFeedbackSummary>;
   listAcceptedEvalCases(workspace: string, input?: AcceptedEvalCasesFilter): Promise<AcceptedFeedbackEvalCase[]>;
-  notifyResolvedFeedback(context: ExecutionContext, input: NotifyResolvedFeedbackInput): Promise<NotifyResolvedFeedbackResult>;
-  purgeUserFeedback(workspace: string, userId: string): Promise<{ feedbackDeleted: number; promptsDeleted: number; outputsDeleted: number }>;
+  notifyResolvedFeedback(
+    context: ExecutionContext,
+    input: NotifyResolvedFeedbackInput,
+  ): Promise<NotifyResolvedFeedbackResult>;
+  purgeUserFeedback(
+    workspace: string,
+    userId: string,
+  ): Promise<{ feedbackDeleted: number; promptsDeleted: number; outputsDeleted: number }>;
 }
 
 export const AI_FEEDBACK_PORT = token<AiFeedbackPort>(

@@ -1,6 +1,16 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Popover as Base } from "@base-ui/react/popover";
-import { Activity, Fragment, useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import {
+  Activity,
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { usePopoverPlacement } from "./placement";
 
 /*
@@ -45,9 +55,27 @@ export interface PopoverProps {
 }
 
 export function PopoverMenu({
-  icon, label, triggerLabelledBy, focus, children, className = "", title, customTooltip, tooltip, describedBy, onOpenChange,
-  onTriggerPointerEnter, onTriggerPointerLeave, onTriggerPointerDown, onTriggerFocus, onTriggerBlur,
-  align = "end", offset = 5, inset = 0, startOpen, retainContents,
+  icon,
+  label,
+  triggerLabelledBy,
+  focus,
+  children,
+  className = "",
+  title,
+  customTooltip,
+  tooltip,
+  describedBy,
+  onOpenChange,
+  onTriggerPointerEnter,
+  onTriggerPointerLeave,
+  onTriggerPointerDown,
+  onTriggerFocus,
+  onTriggerBlur,
+  align = "end",
+  offset = 5,
+  inset = 0,
+  startOpen,
+  retainContents,
 }: PopoverProps) {
   const [open, setOpen] = useState(Boolean(startOpen));
   const [opening, setOpening] = useState(0);
@@ -62,61 +90,75 @@ export function PopoverMenu({
   }, [startOpen]);
   const handleOpenChange = (next: boolean) => {
     // A menu like Account must refresh even if it reopens before Base UI unmounts the fading panel.
-    if (next && !open && !retainContents) setOpening(value => value + 1);
+    if (next && !open && !retainContents) setOpening((value) => value + 1);
     setOpen(next);
     onOpenChange?.(next);
   };
-  return <Base.Root open={open} onOpenChange={handleOpenChange}>
-    <span ref={setHolder} className={`popover ${open ? "open" : ""} ${className}`}>
-      <Base.Trigger
-        className="popover-trigger"
-        aria-label={triggerLabelledBy ? undefined : label}
-        aria-labelledby={triggerLabelledBy}
-        aria-describedby={describedBy}
-        data-tooltip={customTooltip ? undefined : title}
-        data-ow-custom-tooltip={customTooltip ? "" : undefined}
-        onPointerEnter={onTriggerPointerEnter}
-        onPointerLeave={onTriggerPointerLeave}
-        onPointerDown={onTriggerPointerDown}
-        onFocus={onTriggerFocus}
-        onBlur={onTriggerBlur}
-      >{icon}</Base.Trigger>
-      {tooltip}
-      {/* The menu stays inside its holder, so the styles a page gives its own menus keep applying.
-       * Fixed positioning keeps the unpositioned popup at the viewport origin instead of extending
-       * document scrollWidth past the right edge of the page when the trigger sits at the end of a header. */}
-      {holder && <Base.Portal container={holder} keepMounted={retainContents}>
-        <Base.Positioner
-          className="popover-positioner"
-          positionMethod="fixed"
-          side={placement.side ?? "bottom"}
-          align={placement.align ?? align}
-          sideOffset={placement.offset ?? offset}
-          alignOffset={inset}
-          collisionBoundary={typeof document !== "undefined" ? document.documentElement : undefined}
-          collisionPadding={8}
-          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+  return (
+    <Base.Root open={open} onOpenChange={handleOpenChange}>
+      <span ref={setHolder} className={`popover ${open ? "open" : ""} ${className}`}>
+        <Base.Trigger
+          className="popover-trigger"
+          aria-label={triggerLabelledBy ? undefined : label}
+          aria-labelledby={triggerLabelledBy}
+          aria-describedby={describedBy}
+          data-tooltip={customTooltip ? undefined : title}
+          data-ow-custom-tooltip={customTooltip ? "" : undefined}
+          onPointerEnter={onTriggerPointerEnter}
+          onPointerLeave={onTriggerPointerLeave}
+          onPointerDown={onTriggerPointerDown}
+          onFocus={onTriggerFocus}
+          onBlur={onTriggerBlur}
         >
-          <Base.Popup
-            className="popover-items"
-            initialFocus={focus}
-            aria-label={open ? label : undefined}
-            inert={!open}
-            onClick={(event) => {
-              // Choosing something closes the menu, whatever the entry does.
-              if ((event.target as HTMLElement).closest("button, a")) handleOpenChange(false);
-            }}
-            render={retainContents ? ({ children: content, ...props }, state) => (
-              // Keep the artwork in place until the panel finishes fading, then suspend its subscriptions.
-              <div {...props}>
-                <Activity mode={state.open || state.transitionStatus === "ending" ? "visible" : "hidden"}>{content}</Activity>
-              </div>
-            ) : undefined}
-          ><Fragment key={opening}>{children}</Fragment></Base.Popup>
-        </Base.Positioner>
-      </Base.Portal>}
-    </span>
-  </Base.Root>;
+          {icon}
+        </Base.Trigger>
+        {tooltip}
+        {/* The menu stays inside its holder, so the styles a page gives its own menus keep applying.
+         * Fixed positioning keeps the unpositioned popup at the viewport origin instead of extending
+         * document scrollWidth past the right edge of the page when the trigger sits at the end of a header. */}
+        {holder && (
+          <Base.Portal container={holder} keepMounted={retainContents}>
+            <Base.Positioner
+              className="popover-positioner"
+              positionMethod="fixed"
+              side={placement.side ?? "bottom"}
+              align={placement.align ?? align}
+              sideOffset={placement.offset ?? offset}
+              alignOffset={inset}
+              collisionBoundary={typeof document !== "undefined" ? document.documentElement : undefined}
+              collisionPadding={8}
+              collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+            >
+              <Base.Popup
+                className="popover-items"
+                initialFocus={focus}
+                aria-label={open ? label : undefined}
+                inert={!open}
+                onClick={(event) => {
+                  // Choosing something closes the menu, whatever the entry does.
+                  if ((event.target as HTMLElement).closest("button, a")) handleOpenChange(false);
+                }}
+                render={
+                  retainContents
+                    ? ({ children: content, ...props }, state) => (
+                        // Keep the artwork in place until the panel finishes fading, then suspend its subscriptions.
+                        <div {...props}>
+                          <Activity mode={state.open || state.transitionStatus === "ending" ? "visible" : "hidden"}>
+                            {content}
+                          </Activity>
+                        </div>
+                      )
+                    : undefined
+                }
+              >
+                <Fragment key={opening}>{children}</Fragment>
+              </Base.Popup>
+            </Base.Positioner>
+          </Base.Portal>
+        )}
+      </span>
+    </Base.Root>
+  );
 }
 
 export interface ModalProps {
@@ -133,10 +175,19 @@ export interface ModalProps {
 
 /** A dialog over a dimmed page. Escape and a click on the dimmed part close it. */
 export function ModalDialog({ className = "", labelledBy, onClose, focus, place, children }: ModalProps) {
-  return <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
-    <Dialog.Portal container={place}>
-      <Dialog.Backdrop className="app-dialog-backdrop"/>
-      <Dialog.Popup className={`app-dialog ${className}`} aria-labelledby={labelledBy} initialFocus={focus}>{children}</Dialog.Popup>
-    </Dialog.Portal>
-  </Dialog.Root>;
+  return (
+    <Dialog.Root
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <Dialog.Portal container={place}>
+        <Dialog.Backdrop className="app-dialog-backdrop" />
+        <Dialog.Popup className={`app-dialog ${className}`} aria-labelledby={labelledBy} initialFocus={focus}>
+          {children}
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
 }

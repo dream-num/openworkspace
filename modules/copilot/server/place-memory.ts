@@ -4,17 +4,29 @@ import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import {
-  isPlaceMemoryCategory, isPlaceMemoryKind, isPlaceMemorySourceKind,
-  PLACE_MEMORY_MAX, PLACE_MEMORY_PROMPT_MAX, PLACE_MEMORY_TEXT_MAX,
-  type PlaceMemoryCategory, type PlaceMemoryEntry, type PlaceMemoryKind, type PlaceMemoryProvenance, type PlaceMemorySourceKind,
+  isPlaceMemoryCategory,
+  isPlaceMemoryKind,
+  isPlaceMemorySourceKind,
+  PLACE_MEMORY_MAX,
+  PLACE_MEMORY_PROMPT_MAX,
+  PLACE_MEMORY_TEXT_MAX,
+  type PlaceMemoryCategory,
+  type PlaceMemoryEntry,
+  type PlaceMemoryKind,
+  type PlaceMemoryProvenance,
+  type PlaceMemorySourceKind,
 } from "@open-workspace/core/place-memory";
+import { formatters } from "@open-workspace/intl/format";
 import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
 import type { Events } from "@open-workspace/server-core/events";
-import type { PlaceMemoryAccess, PlaceMemoryPolicy, PlaceMemoryService } from "@open-workspace/server-core/place-memory";
-import { formatters } from "@open-workspace/intl/format";
 import { messageLocalization } from "@open-workspace/server-core/localization";
-import { copilotMessages } from "./run-messages.ts";
+import type {
+  PlaceMemoryAccess,
+  PlaceMemoryPolicy,
+  PlaceMemoryService,
+} from "@open-workspace/server-core/place-memory";
 import type { CopilotRepository, StoredPlaceMemory } from "./repository.ts";
+import { copilotMessages } from "./run-messages.ts";
 
 /*
  * Memory per meeting series and per space (AX3; requirements-agent-host, AGH-012, AGH-015, AGH-016; HAT-09, HAT-10).
@@ -87,12 +99,16 @@ export interface ClearPlaceMemoryInput {
 
 /** Strips tag-like sequences so recalled place memory can never close its data block or open prompt tags. */
 const unmark = (text: string) =>
-  text.replace(/<\/?\s*(?:place-memory|said|heard|source|sources|turn|context|policy|memory|preferences|skills?|server-skills?)\b[^>]*>/gi, "");
+  text.replace(
+    /<\/?\s*(?:place-memory|said|heard|source|sources|turn|context|policy|memory|preferences|skills?|server-skills?)\b[^>]*>/gi,
+    "",
+  );
 
 const toView = ({ workspace: _workspace, ...entry }: StoredPlaceMemory): PlaceMemoryEntry => entry;
 
 function requireKind(value: unknown): PlaceMemoryKind {
-  if (!isPlaceMemoryKind(value)) throw new WorkspaceError("invalid_input", "placeKind must be 'meeting_series' or 'space'.");
+  if (!isPlaceMemoryKind(value))
+    throw new WorkspaceError("invalid_input", "placeKind must be 'meeting_series' or 'space'.");
   return value;
 }
 
@@ -118,7 +134,8 @@ function optionalCategory(value: unknown): PlaceMemoryCategory | undefined {
 
 function optionalSourceKind(value: unknown): PlaceMemorySourceKind {
   if (value === undefined) return "manual";
-  if (!isPlaceMemorySourceKind(value)) throw new WorkspaceError("invalid_input", "sourceKind must be call, message, minutes, or manual.");
+  if (!isPlaceMemorySourceKind(value))
+    throw new WorkspaceError("invalid_input", "sourceKind must be call, message, minutes, or manual.");
   return value;
 }
 
@@ -133,7 +150,10 @@ export const PLACE_MEMORY_PROMPT_BYTES_MAX = 12 * 1024;
 function requireInPerson(context: ExecutionContext, action: string): void {
   if (personInPerson(context)) return;
   const who = namesAgent(context) ? "An agent" : "An app acting for a person";
-  throw new WorkspaceError("forbidden", `${who} cannot ${action} a place's memory. A human host, co-host or space manager does that in person.`);
+  throw new WorkspaceError(
+    "forbidden",
+    `${who} cannot ${action} a place's memory. A human host, co-host or space manager does that in person.`,
+  );
 }
 
 /** Formats recalled entries as sanitized data for a shared place run's system prompt, capped at 12 KB UTF-8. */
@@ -159,15 +179,18 @@ export function formatPlaceMemoryForPrompt(placeKind: PlaceMemoryKind, entries: 
 }
 
 /** Formats a concise opening recall for a recurring meeting occurrence (AGH-016, HAT-09). */
-export async function formatOpeningRecap(entries: readonly PlaceMemoryEntry[], language?: string): Promise<string | undefined> {
+export async function formatOpeningRecap(
+  entries: readonly PlaceMemoryEntry[],
+  language?: string,
+): Promise<string | undefined> {
   if (!entries.length) return undefined;
   const localization = messageLocalization(language);
   const t = await copilotMessages({ localization });
   const display = formatters({ ...localization, formatLocale: localization.uiLocale });
-  const list = (items: readonly PlaceMemoryEntry[]) => display.list(items.map(entry => entry.text));
-  const decisions = entries.filter(entry => entry.category === "decision");
-  const openItems = entries.filter(entry => entry.category === "action_item" || entry.category === "open_item");
-  const parked = entries.filter(entry => entry.category === "parked");
+  const list = (items: readonly PlaceMemoryEntry[]) => display.list(items.map((entry) => entry.text));
+  const decisions = entries.filter((entry) => entry.category === "decision");
+  const openItems = entries.filter((entry) => entry.category === "action_item" || entry.category === "open_item");
+  const parked = entries.filter((entry) => entry.category === "parked");
   const parts: string[] = [];
   if (decisions.length) parts.push(t("copilot.call.decisions", { items: list(decisions) }));
   if (openItems.length) parts.push(t("copilot.call.openItems", { items: list(openItems) }));
@@ -183,9 +206,12 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
   async function policyOf(kind: PlaceMemoryKind): Promise<PlaceMemoryPolicy> {
     const policy = policies[kind]?.();
     if (!policy) {
-      throw new WorkspaceError("not_enabled", kind === "meeting_series"
-        ? "Meeting series memory requires the Meet module."
-        : "Space memory requires the Chat module.");
+      throw new WorkspaceError(
+        "not_enabled",
+        kind === "meeting_series"
+          ? "Meeting series memory requires the Meet module."
+          : "Space memory requires the Chat module.",
+      );
     }
     return policy;
   }
@@ -204,11 +230,13 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
     const category = optionalCategory(input.category);
     const { policy, access } = await checkAccess(context, placeKind, placeId);
     if (!access.read) deny(access, "You may not read this place's memory.");
-    const raw = (await repository.placeMemories(context.workspace, placeKind, placeId, {
-      ...(category ? { category } : {}),
-      includeArchived: Boolean(input.includeArchived),
-      now: now(),
-    })).map(toView);
+    const raw = (
+      await repository.placeMemories(context.workspace, placeKind, placeId, {
+        ...(category ? { category } : {}),
+        includeArchived: Boolean(input.includeArchived),
+        now: now(),
+      })
+    ).map(toView);
     const entries = policy.filterVisible ? await policy.filterVisible(context, placeId, raw) : raw;
     return { placeKind, placeId, entries, canManage: access.manage && personInPerson(context) };
   }
@@ -239,7 +267,8 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
     const category = optionalCategory(input.category) ?? "note";
     const sourceKind = optionalSourceKind(input.sourceKind);
     const sourceId = typeof input.sourceId === "string" && input.sourceId.trim() ? input.sourceId.trim() : undefined;
-    if (sourceId && sourceId.length > 120) throw new WorkspaceError("invalid_input", "sourceId must be at most 120 characters.");
+    if (sourceId && sourceId.length > 120)
+      throw new WorkspaceError("invalid_input", "sourceId must be at most 120 characters.");
 
     const { policy, access } = await checkAccess(context, placeKind, placeId);
     if (!access.add) deny(access, "You may not add notes to this place's memory.");
@@ -249,11 +278,17 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
     // by every current space member.
     if (placeKind === "space" && sourceKind === "message") {
       if (!sourceId) {
-        throw new WorkspaceError("invalid_input", "sourceId is required when saving a space memory note from a message.");
+        throw new WorkspaceError(
+          "invalid_input",
+          "sourceId is required when saving a space memory note from a message.",
+        );
       }
       const audienceService = audiences?.();
       if (!audienceService) {
-        throw new WorkspaceError("not_enabled", "Audience safety checking is unavailable; space message notes cannot be saved without verifying every member can read the source message.");
+        throw new WorkspaceError(
+          "not_enabled",
+          "Audience safety checking is unavailable; space message notes cannot be saved without verifying every member can read the source message.",
+        );
       }
       const check = await readableNow(
         audienceService,
@@ -261,7 +296,10 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
         [{ workspace: context.workspace, type: "chat.message", id: sourceId }],
       );
       if (!check || !check.verdicts[0]?.readable) {
-        throw new WorkspaceError("forbidden", "This message is not readable by everyone currently in the space and cannot be saved to space memory.");
+        throw new WorkspaceError(
+          "forbidden",
+          "This message is not readable by everyone currently in the space and cannot be saved to space memory.",
+        );
       }
     }
 
@@ -279,19 +317,19 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
 
     const provenance: PlaceMemoryProvenance = access.appointment
       ? {
-        sourceKind,
-        ...(sourceId ? { sourceId } : {}),
-        writtenBy: access.appointment.agentId,
-        writtenByKind: "agent",
-        agentId: access.appointment.agentId,
-        delegationId: access.appointment.delegationId,
-      }
+          sourceKind,
+          ...(sourceId ? { sourceId } : {}),
+          writtenBy: access.appointment.agentId,
+          writtenByKind: "agent",
+          agentId: access.appointment.agentId,
+          delegationId: access.appointment.delegationId,
+        }
       : {
-        sourceKind,
-        ...(sourceId ? { sourceId } : {}),
-        writtenBy: context.actor.id,
-        writtenByKind: "person",
-      };
+          sourceKind,
+          ...(sourceId ? { sourceId } : {}),
+          writtenBy: context.actor.id,
+          writtenByKind: "person",
+        };
 
     const entry: StoredPlaceMemory = {
       workspace: context.workspace,
@@ -308,16 +346,31 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
     };
 
     return repository.atomically(async (store) => {
-      const active = await store.placeMemories(context.workspace, placeKind, placeId, { includeArchived: false, now: at });
+      const active = await store.placeMemories(context.workspace, placeKind, placeId, {
+        includeArchived: false,
+        now: at,
+      });
       if (active.length >= PLACE_MEMORY_MAX) {
-        throw new WorkspaceError("conflict", `A place keeps at most ${PLACE_MEMORY_MAX} active memory notes. Forget or clear some first.`);
+        throw new WorkspaceError(
+          "conflict",
+          `A place keeps at most ${PLACE_MEMORY_MAX} active memory notes. Forget or clear some first.`,
+        );
       }
-      if (!await store.putPlaceMemory(entry, 0)) {
+      if (!(await store.putPlaceMemory(entry, 0))) {
         throw new WorkspaceError("conflict", "Could not save this place memory note.");
       }
-      await events?.publish(context, "copilot.place.memory.added", {
-        placeKind, placeId, id: entry.id, category: entry.category, writtenByKind: provenance.writtenByKind,
-      }, { subject: subject(placeKind, placeId) });
+      await events?.publish(
+        context,
+        "copilot.place.memory.added",
+        {
+          placeKind,
+          placeId,
+          id: entry.id,
+          category: entry.category,
+          writtenByKind: provenance.writtenByKind,
+        },
+        { subject: subject(placeKind, placeId) },
+      );
       return toView(entry);
     });
   }
@@ -335,8 +388,15 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
     if (!access.manage) deny(access, "You may not edit this place's memory.");
 
     const at = now();
-    if (input.expiresAt !== undefined && input.expiresAt !== 0 && (!Number.isInteger(input.expiresAt) || input.expiresAt <= at)) {
-      throw new WorkspaceError("invalid_input", "expiresAt must be 0 (to clear) or a future timestamp in milliseconds.");
+    if (
+      input.expiresAt !== undefined &&
+      input.expiresAt !== 0 &&
+      (!Number.isInteger(input.expiresAt) || input.expiresAt <= at)
+    ) {
+      throw new WorkspaceError(
+        "invalid_input",
+        "expiresAt must be 0 (to clear) or a future timestamp in milliseconds.",
+      );
     }
 
     return repository.atomically(async (store) => {
@@ -345,7 +405,10 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
         throw new WorkspaceError("not_found", "There is no such memory note for this place.");
       }
       if (input.expectedVersion !== undefined && input.expectedVersion !== existing.version) {
-        throw new WorkspaceError("conflict", `This note changed since it was read (version ${existing.version}, read at ${input.expectedVersion}). Read it again.`);
+        throw new WorkspaceError(
+          "conflict",
+          `This note changed since it was read (version ${existing.version}, read at ${input.expectedVersion}). Read it again.`,
+        );
       }
       const next: StoredPlaceMemory = {
         ...existing,
@@ -359,12 +422,21 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
       if (input.expiresAt === 0) delete next.expiresAt;
       else if (input.expiresAt !== undefined) next.expiresAt = input.expiresAt;
 
-      if (!await store.putPlaceMemory(next, existing.version)) {
+      if (!(await store.putPlaceMemory(next, existing.version))) {
         throw new WorkspaceError("conflict", "This note changed meanwhile. Read it again.");
       }
-      await events?.publish(context, "copilot.place.memory.updated", {
-        placeKind, placeId, id: next.id, category: next.category, version: next.version,
-      }, { subject: subject(placeKind, placeId) });
+      await events?.publish(
+        context,
+        "copilot.place.memory.updated",
+        {
+          placeKind,
+          placeId,
+          id: next.id,
+          category: next.category,
+          version: next.version,
+        },
+        { subject: subject(placeKind, placeId) },
+      );
       return toView(next);
     });
   }
@@ -382,7 +454,12 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
     const removed = await repository.atomically(async (store) => {
       const deleted = await store.removePlaceMemory(context.workspace, placeKind, placeId, id);
       if (deleted) {
-        await events?.publish(context, "copilot.place.memory.forgotten", { placeKind, placeId, id }, { subject: subject(placeKind, placeId) });
+        await events?.publish(
+          context,
+          "copilot.place.memory.forgotten",
+          { placeKind, placeId, id },
+          { subject: subject(placeKind, placeId) },
+        );
       }
       return deleted;
     });
@@ -401,9 +478,17 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
     const removed = await repository.atomically(async (store) => {
       const count = await store.clearPlaceMemories(context.workspace, placeKind, placeId, category);
       if (count > 0) {
-        await events?.publish(context, "copilot.place.memory.cleared", {
-          placeKind, placeId, removed: count, ...(category ? { category } : {}),
-        }, { subject: subject(placeKind, placeId) });
+        await events?.publish(
+          context,
+          "copilot.place.memory.cleared",
+          {
+            placeKind,
+            placeId,
+            removed: count,
+            ...(category ? { category } : {}),
+          },
+          { subject: subject(placeKind, placeId) },
+        );
       }
       return count;
     });
@@ -413,10 +498,12 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
   const port: PlaceMemoryService = {
     async recall(workspace, placeKind, placeId, recallOptions = {}) {
       const limit = recallOptions.limit ?? PLACE_MEMORY_PROMPT_MAX;
-      const entries = (await repository.placeMemories(workspace, placeKind, placeId, {
-        includeArchived: false,
-        now: now(),
-      })).map(toView);
+      const entries = (
+        await repository.placeMemories(workspace, placeKind, placeId, {
+          includeArchived: false,
+          now: now(),
+        })
+      ).map(toView);
       const categorized = recallOptions.categories?.length
         ? entries.filter((entry) => recallOptions.categories!.includes(entry.category))
         : entries;
@@ -429,23 +516,35 @@ export function createPlaceMemory(options: PlaceMemoryOptions) {
       if (!audienceService) {
         return categorized.filter((entry) => entry.provenance.sourceKind !== "message").slice(0, limit);
       }
-      const messageIds = [...new Set(categorized
-        .filter((entry) => entry.provenance.sourceKind === "message" && Boolean(entry.provenance.sourceId))
-        .map((entry) => entry.provenance.sourceId!))];
+      const messageIds = [
+        ...new Set(
+          categorized
+            .filter((entry) => entry.provenance.sourceKind === "message" && Boolean(entry.provenance.sourceId))
+            .map((entry) => entry.provenance.sourceId!),
+        ),
+      ];
       const readableById = new Map<string, boolean>();
-      const audience = await audienceService.of({ workspace, type: "chat.conversation", id: placeId }).catch(() => undefined);
+      const audience = await audienceService
+        .of({ workspace, type: "chat.conversation", id: placeId })
+        .catch(() => undefined);
       if (audience && audience.principals.length <= AUDIENCE_DEFAULTS.principals) {
         for (let at = 0; at < messageIds.length; at += AUDIENCE_DEFAULTS.candidates) {
           const slice = messageIds.slice(at, at + AUDIENCE_DEFAULTS.candidates);
-          const verdicts = await audienceService.readable(
-            audience,
-            slice.map((id) => ({ workspace, type: "chat.message", id })),
-          ).catch(() => []);
+          const verdicts = await audienceService
+            .readable(
+              audience,
+              slice.map((id) => ({ workspace, type: "chat.message", id })),
+            )
+            .catch(() => []);
           slice.forEach((id, index) => readableById.set(id, Boolean(verdicts[index]?.readable)));
         }
       }
       return categorized
-        .filter((entry) => entry.provenance.sourceKind !== "message" || Boolean(entry.provenance.sourceId && readableById.get(entry.provenance.sourceId)))
+        .filter(
+          (entry) =>
+            entry.provenance.sourceKind !== "message" ||
+            Boolean(entry.provenance.sourceId && readableById.get(entry.provenance.sourceId)),
+        )
         .slice(0, limit);
     },
     formatForPrompt: formatPlaceMemoryForPrompt,

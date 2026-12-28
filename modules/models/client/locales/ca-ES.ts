@@ -1,21 +1,29 @@
 export default {
   "models.connections.start": "Configura la IA",
   "models.connections.verify": "Connecta i continua",
-  "models.connections.guide": "Demanarem al model una salutació breu i només desarem la connexió si respon. Després triaràs quines funcions vols activar.",
-  "models.connections.startHint": "Configura la IA per provar un proveïdor, revisar els models suggerits i triar funcions.",
-  "models.connections.testHint": "Prova la connexió per carregar els models. Obre la configuració ràpida per triar models i funcions.",
+  "models.connections.guide":
+    "Demanarem al model una salutació breu i només desarem la connexió si respon. Després triaràs quines funcions vols activar.",
+  "models.connections.startHint":
+    "Configura la IA per provar un proveïdor, revisar els models suggerits i triar funcions.",
+  "models.connections.testHint":
+    "Prova la connexió per carregar els models. Obre la configuració ràpida per triar models i funcions.",
   "models.tab.advanced": "Configuració avançada",
-  "models.usage.noPrice": "Algunes crides no tenen un cost estimat. A Models, fixa els preus d’entrada i sortida per milió de tokens per estimar costos futurs.",
+  "models.usage.noPrice":
+    "Algunes crides no tenen un cost estimat. A Models, fixa els preus d’entrada i sortida per milió de tokens per estimar costos futurs.",
   "models.usage.noMatch": "Cap crida coincideix amb aquests filtres.",
-  "models.usage.firstCall": "Les proves de connexió i les salutacions de configuració en queden excloses. Activa i utilitza una funció d’IA per veure’n les crides aquí.",
-  "models.setup.suggested": "El model principal respon les preguntes. Pots mantenir els models suggerits i triar després què vols activar.",
-  "models.setup.otherRoles": "Configuració avançada ({count, plural, one {# rol addicional assignat} other {# rols addicionals assignats}})",
+  "models.usage.firstCall":
+    "Les proves de connexió i les salutacions de configuració en queden excloses. Activa i utilitza una funció d’IA per veure’n les crides aquí.",
+  "models.setup.suggested":
+    "El model principal respon les preguntes. Pots mantenir els models suggerits i triar després què vols activar.",
+  "models.setup.otherRoles":
+    "Configuració avançada ({count, plural, one {# rol addicional assignat} other {# rols addicionals assignats}})",
   "models.setup.chooseMain": "Tria un model principal per continuar.",
   "models.setup.customize": "Tria les funcions manualment",
   "models.setup.tryAssistant": "Prova Copilot",
   "models.setup.noCompatible": "No hi ha cap model compatible disponible",
   "models.setup.chooseRole": "Tria almenys un model per veure quines funcions pots activar.",
-  "models.setup.enabled": "{count, plural, one {S’ha activat # funció d’IA.} other {S’han activat # funcions d’IA.}} Utilitza una funció per veure’n les crides a Ús.",
+  "models.setup.enabled":
+    "{count, plural, one {S’ha activat # funció d’IA.} other {S’han activat # funcions d’IA.}} Utilitza una funció per veure’n les crides a Ús.",
   "models.actions": "Accions",
   "models.admin.models.ai.name": "Models i polítiques d’IA",
   "models.admin.models.disclosure.name": "Identificació del contingut d’IA",
@@ -23,13 +31,15 @@ export default {
   "models.admin.preset.google.model.gemini-3.1-flash-tts-preview.note": "Versió preliminar de Gemini 3.1 Flash TTS",
   "models.admin.preset.google.model.gemini-3.8-flash-lite-tts.note": "Veu econòmica de baixa latència",
   "models.admin.preset.google.model.gemini-3.8-flash-tts.note": "Veu multilingüe amb qualitat d’estudi",
-  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note": "ASR ràpid en xinès i anglès (SiliconFlow / FunASR)",
+  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
+    "ASR ràpid en xinès i anglès (SiliconFlow / FunASR)",
   "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note": "TTS ajustable compatible amb OpenAI",
   "models.admin.preset.openai-compatible.model.kokoro.note": "Kokoro TTS de pesos oberts (Speaches / Kokoro-FastAPI)",
   "models.admin.preset.openai-compatible.model.tts-1-hd.note": "TTS d’alta definició compatible amb OpenAI",
   "models.admin.preset.openai-compatible.model.tts-1.note": "TTS estàndard compatible amb OpenAI",
   "models.admin.preset.openai-compatible.model.whisper-1.note": "Whisper estàndard compatible amb OpenAI",
-  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note": "Whisper multilingüe ràpid (Groq / vLLM / SiliconFlow)",
+  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note":
+    "Whisper multilingüe ràpid (Groq / vLLM / SiliconFlow)",
   "models.admin.preset.openai-compatible.model.whisper-large-v3.note": "Whisper multilingüe d’alta precisió",
   "models.admin.preset.openai.model.gpt-4o-mini-transcribe.note": "Ràpid, precís i econòmic",
   "models.admin.preset.openai.model.gpt-4o-mini-tts.note": "Veu natural, ajustable i econòmica",
@@ -40,8 +50,10 @@ export default {
   "models.admin.preset.openrouter.model.deepgram.nova-3.note": "ASR multilingüe de baixa latència",
   "models.admin.preset.openrouter.model.elevenlabs.eleven-v4-turbo.note": "ElevenLabs v4 Turbo, veu expressiva",
   "models.admin.preset.openrouter.model.fish-audio.s3-pro.note": "Fish Audio S3 Pro, xinès i anglès",
-  "models.admin.preset.openrouter.model.google.gemini-3.1-flash-tts-preview.note": "Versió preliminar de Gemini 3.1 Flash TTS",
-  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note": "Gemini 3.8 Flash-Lite TTS, baixa latència",
+  "models.admin.preset.openrouter.model.google.gemini-3.1-flash-tts-preview.note":
+    "Versió preliminar de Gemini 3.1 Flash TTS",
+  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note":
+    "Gemini 3.8 Flash-Lite TTS, baixa latència",
   "models.admin.preset.openrouter.model.google.gemini-3.8-flash-tts.note": "Gemini 3.8 Flash TTS, multilingüe",
   "models.admin.preset.openrouter.model.microsoft.mai-voice-2.1-flash.note": "Microsoft MAI-Voice 2.1 Flash",
   "models.admin.preset.openrouter.model.openai.gpt-4o-mini-transcribe.note": "Ràpid, precís i econòmic",
@@ -66,111 +78,162 @@ export default {
   "models.admin.preset.self-hosted.model.whisper-large-v3.note": "Whisper multilingüe d’alta precisió",
   "models.admin.use.approvals.design.description": "Proposa canvis als passos i camps d’aprovació perquè es revisin.",
   "models.admin.use.approvals.design.label": "Dissenyador d’aprovacions",
-  "models.admin.use.automation.document.description": "Redacta un document segons les instruccions del pas i els valors anteriors. El pas el desa com a fitxer nou al Drive del propietari.",
+  "models.admin.use.automation.document.description":
+    "Redacta un document segons les instruccions del pas i els valors anteriors. El pas el desa com a fitxer nou al Drive del propietari.",
   "models.admin.use.automation.document.label": "Documents escrits per fluxos",
-  "models.admin.use.automation.draft.description": "Proposa un flux o recomana un pas segons l’objectiu i el catàleg disponible. L’usuari tria què conservar.",
+  "models.admin.use.automation.draft.description":
+    "Proposa un flux o recomana un pas segons l’objectiu i el catàleg disponible. L’usuari tria què conservar.",
   "models.admin.use.automation.draft.label": "Crea fluxos a partir de text",
-  "models.admin.use.automation.research.description": "Redacta un informe sobre la pregunta del pas amb fragments de la base de coneixements de l’espai que el propietari del flux pot llegir.",
+  "models.admin.use.automation.research.description":
+    "Redacta un informe sobre la pregunta del pas amb fragments de la base de coneixements de l’espai que el propietari del flux pot llegir.",
   "models.admin.use.automation.research.label": "Recerca als fluxos",
-  "models.admin.use.automation.step.description": "Executa els passos Pregunta, Extreu, Resumeix, Classifica, Escriu i Decideix segons les instruccions i les dades del flux, com ara el text d’un correu.",
+  "models.admin.use.automation.step.description":
+    "Executa els passos Pregunta, Extreu, Resumeix, Classifica, Escriu i Decideix segons les instruccions i les dades del flux, com ara el text d’un correu.",
   "models.admin.use.automation.step.label": "Passos d’IA als fluxos",
-  "models.admin.use.calendar.scheduling.description": "Recomana hores, sales i esborranys de reunió segons la disponibilitat comuna, l’horari i el lloc de treball dels assistents.",
+  "models.admin.use.calendar.scheduling.description":
+    "Recomana hores, sales i esborranys de reunió segons la disponibilitat comuna, l’horari i el lloc de treball dels assistents.",
   "models.admin.use.calendar.scheduling.label": "Suggeriments de planificació del calendari",
-  "models.admin.use.chat.catchUp.description": "Resumeix en privat els missatges no llegits de l’espai als quals el lector té accés i cita les fonts de cada punt.",
+  "models.admin.use.chat.catchUp.description":
+    "Resumeix en privat els missatges no llegits de l’espai als quals el lector té accés i cita les fonts de cada punt.",
   "models.admin.use.chat.catchUp.label": "Resum de missatges no llegits de Xat",
-  "models.admin.use.chat.spaceAsync.description": "Resumeix les respostes escrites anònimes d’enquestes i les novetats de la reunió diària en un espai de Xat. Les votacions i enquestes funcionen sense model.",
+  "models.admin.use.chat.spaceAsync.description":
+    "Resumeix les respostes escrites anònimes d’enquestes i les novetats de la reunió diària en un espai de Xat. Les votacions i enquestes funcionen sense model.",
   "models.admin.use.chat.spaceAsync.label": "Enquestes i reunions breus de l’agent de l’espai",
-  "models.admin.use.chat.spaceSummaries.description": "Redacta i publica per a l’agent de l’espai resums diaris o setmanals i conclusions de fils resolts només amb missatges visibles per a tothom. Els resums personals respecten els permisos de cada membre.",
+  "models.admin.use.chat.spaceSummaries.description":
+    "Redacta i publica per a l’agent de l’espai resums diaris o setmanals i conclusions de fils resolts només amb missatges visibles per a tothom. Els resums personals respecten els permisos de cada membre.",
   "models.admin.use.chat.spaceSummaries.label": "Resums de l’agent de l’espai",
-  "models.admin.use.chat.spaceTodos.description": "Detecta compromisos personals en missatges de l’espai de Xat perquè l’agent proposi tasques als responsables i en demani la confirmació.",
+  "models.admin.use.chat.spaceTodos.description":
+    "Detecta compromisos personals en missatges de l’espai de Xat perquè l’agent proposi tasques als responsables i en demani la confirmació.",
   "models.admin.use.chat.spaceTodos.label": "Tasques de l’agent de l’espai",
-  "models.admin.use.chat.voice.description": "Transcriu la veu al quadre de Xat, en directe si el model ho permet. Envia el text com un missatge normal i no desa l’àudio.",
+  "models.admin.use.chat.voice.description":
+    "Transcriu la veu al quadre de Xat, en directe si el model ho permet. Envia el text com un missatge normal i no desa l’àudio.",
   "models.admin.use.chat.voice.label": "Entrada de veu a Xat",
-  "models.admin.use.chat.voiceMessage.description": "Transcriu els missatges de veu en segon pla un cop enviats. La transcripció esdevé el text del missatge i es pot obrir i cercar.",
+  "models.admin.use.chat.voiceMessage.description":
+    "Transcriu els missatges de veu en segon pla un cop enviats. La transcripció esdevé el text del missatge i es pot obrir i cercar.",
   "models.admin.use.chat.voiceMessage.label": "Transcripcions de missatges de veu de Xat",
-  "models.admin.use.copilot.autonomous.description": "L’agent de l’espai de treball actua de manera autònoma per l’usuari, segons un horari dins la jornada o davant assumptes que l’afectin, amb les funcions de l’espai i d’acord amb les seves regles.",
+  "models.admin.use.copilot.autonomous.description":
+    "L’agent de l’espai de treball actua de manera autònoma per l’usuari, segons un horari dins la jornada o davant assumptes que l’afectin, amb les funcions de l’espai i d’acord amb les seves regles.",
   "models.admin.use.copilot.autonomous.label": "Execució autònoma de l’agent de l’espai de treball",
-  "models.admin.use.copilot.callHost.description": "Gestiona la intervenció de l’agent a la trucada en directe només amb fonts accessibles a tothom i accions delegades per l’amfitrió.",
+  "models.admin.use.copilot.callHost.description":
+    "Gestiona la intervenció de l’agent a la trucada en directe només amb fonts accessibles a tothom i accions delegades per l’amfitrió.",
   "models.admin.use.copilot.callHost.label": "Agent moderador de trucades",
-  "models.admin.use.copilot.callTurn.description": "Decideix si l’agent moderador ha de respondre a un comentari sense destinatari a la trucada per activar el model principal només quan calgui.",
+  "models.admin.use.copilot.callTurn.description":
+    "Decideix si l’agent moderador ha de respondre a un comentari sense destinatari a la trucada per activar el model principal només quan calgui.",
   "models.admin.use.copilot.callTurn.label": "Decisió d’intervenció del moderador a la trucada",
-  "models.admin.use.copilot.chat.description": "Respon al tauler de Copilot i actua com a assistent de l’usuari mitjançant les funcions de l’espai de treball.",
+  "models.admin.use.copilot.chat.description":
+    "Respon al tauler de Copilot i actua com a assistent de l’usuari mitjançant les funcions de l’espai de treball.",
   "models.admin.use.copilot.chat.label": "Converses amb Copilot",
-  "models.admin.use.copilot.image.description": "Genera i edita imatges a partir d’instruccions a Copilot amb el model d’imatge estàndard de l’organització.",
+  "models.admin.use.copilot.image.description":
+    "Genera i edita imatges a partir d’instruccions a Copilot amb el model d’imatge estàndard de l’organització.",
   "models.admin.use.copilot.image.label": "Generació d’imatges a Copilot",
-  "models.admin.use.copilot.speech.description": "Llegeix en veu alta la resposta de Copilot a petició de l’usuari. Només rep el text, sense crides a eines ni resultats. No desa l’àudio. Sense model, fa servir la veu del dispositiu si l’organització permet motors locals.",
+  "models.admin.use.copilot.speech.description":
+    "Llegeix en veu alta la resposta de Copilot a petició de l’usuari. Només rep el text, sense crides a eines ni resultats. No desa l’àudio. Sense model, fa servir la veu del dispositiu si l’organització permet motors locals.",
   "models.admin.use.copilot.speech.label": "Lectura de respostes de Copilot",
-  "models.admin.use.copilot.triage.description": "Classifica els canvis que afecten l’usuari des de l’última revisió i només consulta el model principal si l’agent ha d’actuar.",
+  "models.admin.use.copilot.triage.description":
+    "Classifica els canvis que afecten l’usuari des de l’última revisió i només consulta el model principal si l’agent ha d’actuar.",
   "models.admin.use.copilot.triage.label": "Classificació de canvis per l’agent de l’espai de treball",
-  "models.admin.use.copilot.voice.description": "Converteix la veu en una instrucció a Copilot, en directe si el model ho permet. Envia el text com a missatge de l’usuari i no desa l’àudio.",
+  "models.admin.use.copilot.voice.description":
+    "Converteix la veu en una instrucció a Copilot, en directe si el model ho permet. Envia el text com a missatge de l’usuari i no desa l’àudio.",
   "models.admin.use.copilot.voice.label": "Entrada de veu a Copilot",
-  "models.admin.use.drive.ai.description": "Respon a preguntes sobre PDF citant les pàgines i suggereix com organitzar els fitxers de Drive amb carpetes i etiquetes.",
+  "models.admin.use.drive.ai.description":
+    "Respon a preguntes sobre PDF citant les pàgines i suggereix com organitzar els fitxers de Drive amb carpetes i etiquetes.",
   "models.admin.use.drive.ai.label": "Assistent d’IA de Drive",
   "models.admin.use.drive.speech.description": "Genera amb veu sintètica un resum d’un PDF de Drive.",
   "models.admin.use.drive.speech.label": "Resum de PDF en àudio",
-  "models.admin.use.forms.draft.description": "Crea un esborrany de formulari estructurat amb seccions, preguntes, opcions, validació i respostes correctes opcionals a partir d’instruccions en llenguatge natural.",
+  "models.admin.use.forms.draft.description":
+    "Crea un esborrany de formulari estructurat amb seccions, preguntes, opcions, validació i respostes correctes opcionals a partir d’instruccions en llenguatge natural.",
   "models.admin.use.forms.draft.label": "Crea esborranys de formularis a partir d’una descripció",
-  "models.admin.use.forms.suggest.description": "Suggereix preguntes addicionals pertinents i millores per a un formulari existent.",
+  "models.admin.use.forms.suggest.description":
+    "Suggereix preguntes addicionals pertinents i millores per a un formulari existent.",
   "models.admin.use.forms.suggest.label": "Suggereix preguntes per a formularis",
-  "models.admin.use.forms.summarize.description": "Resumeix les respostes al formulari i agrupa per temes les respostes obertes.",
+  "models.admin.use.forms.summarize.description":
+    "Resumeix les respostes al formulari i agrupa per temes les respostes obertes.",
   "models.admin.use.forms.summarize.label": "Resumeix les respostes als formularis",
-  "models.admin.use.knowledge.answer.description": "Respon a partir dels fragments que la persona pot llegir i indica en quins es basa la resposta.",
+  "models.admin.use.knowledge.answer.description":
+    "Respon a partir dels fragments que la persona pot llegir i indica en quins es basa la resposta.",
   "models.admin.use.knowledge.answer.label": "Respostes basades en coneixements",
-  "models.admin.use.knowledge.embedding.description": "Representa els fragments indexats amb vectors per a la cerca semàntica.",
+  "models.admin.use.knowledge.embedding.description":
+    "Representa els fragments indexats amb vectors per a la cerca semàntica.",
   "models.admin.use.knowledge.embedding.label": "Vectors de coneixement",
-  "models.admin.use.knowledge.extract.description": "Identifica decisions i accions amb referències a les actes i entitats esmentades pel nom en missatges de Xat accessibles.",
+  "models.admin.use.knowledge.extract.description":
+    "Identifica decisions i accions amb referències a les actes i entitats esmentades pel nom en missatges de Xat accessibles.",
   "models.admin.use.knowledge.extract.label": "Extracció de coneixement",
-  "models.admin.use.mail.assistant.description": "Resumeix converses, suggereix respostes segons el context, respon a preguntes sobre els correus accessibles i detecta la intenció de programar reunions.",
+  "models.admin.use.mail.assistant.description":
+    "Resumeix converses, suggereix respostes segons el context, respon a preguntes sobre els correus accessibles i detecta la intenció de programar reunions.",
   "models.admin.use.mail.assistant.label": "Assistent de correu",
-  "models.admin.use.mail.compose.description": "Proposa textos de correu segons les instruccions de l’autor, ajusta el to o la llargada i corregeix el cos de l’esborrany enviat.",
+  "models.admin.use.mail.compose.description":
+    "Proposa textos de correu segons les instruccions de l’autor, ajusta el to o la llargada i corregeix el cos de l’esborrany enviat.",
   "models.admin.use.mail.compose.label": "Redacció de correus",
-  "models.admin.use.media.background.description": "Elimina el fons a l’editor d’imatges i deixa el subjecte sobre un fons transparent.",
+  "models.admin.use.media.background.description":
+    "Elimina el fons a l’editor d’imatges i deixa el subjecte sobre un fons transparent.",
   "models.admin.use.media.background.label": "Treu el fons d’una imatge",
-  "models.admin.use.media.edit.description": "Modifica una imatge o una part a l’editor segons la descripció facilitada.",
+  "models.admin.use.media.edit.description":
+    "Modifica una imatge o una part a l’editor segons la descripció facilitada.",
   "models.admin.use.media.edit.label": "Modifica una imatge segons la descripció",
   "models.admin.use.meet.agentLive.description": "Respon a preguntes orals públiques amb un model d’àudio natiu.",
   "models.admin.use.meet.agentLive.label": "Preguntes i respostes de veu en reunions",
-  "models.admin.use.meet.agentSpeech.description": "Sintetitza la veu de l’agent que modera la reunió perquè tothom la senti.",
+  "models.admin.use.meet.agentSpeech.description":
+    "Sintetitza la veu de l’agent que modera la reunió perquè tothom la senti.",
   "models.admin.use.meet.agentSpeech.label": "Veu de l’agent amfitrió",
-  "models.admin.use.meet.captionTranslation.description": "Tradueix els subtítols en directe als idiomes que demanen els participants.",
+  "models.admin.use.meet.captionTranslation.description":
+    "Tradueix els subtítols en directe als idiomes que demanen els participants.",
   "models.admin.use.meet.captionTranslation.label": "Traducció de subtítols de reunions",
-  "models.admin.use.meet.interpretation.description": "Sintetitza els subtítols traduïts de la reunió com a interpretació d’àudio privada per a qui l’ha activada.",
+  "models.admin.use.meet.interpretation.description":
+    "Sintetitza els subtítols traduïts de la reunió com a interpretació d’àudio privada per a qui l’ha activada.",
   "models.admin.use.meet.interpretation.label": "Interpretació oral de reunions",
-  "models.admin.use.meet.liveInterpretation.description": "Tradueix una intervenció en un àudio privat per a cada oient.",
+  "models.admin.use.meet.liveInterpretation.description":
+    "Tradueix una intervenció en un àudio privat per a cada oient.",
   "models.admin.use.meet.liveInterpretation.label": "Traducció directa de veu",
-  "models.admin.use.minutes.summary.description": "Redacta un esborrany de l’acta amb referències als fragments autoritzats de la transcripció.",
+  "models.admin.use.minutes.summary.description":
+    "Redacta un esborrany de l’acta amb referències als fragments autoritzats de la transcripció.",
   "models.admin.use.minutes.summary.label": "Actes de reunions",
-  "models.admin.use.models.voiceTidy.description": "Si l’organització activa la neteja d’aquesta entrada de veu, treu falques i falsos inicis i corregeix la puntuació abans d’enviar. Només rep el que s’ha dit i s’utilitza el resultat si no afegeix cap paraula.",
+  "models.admin.use.models.voiceTidy.description":
+    "Si l’organització activa la neteja d’aquesta entrada de veu, treu falques i falsos inicis i corregeix la puntuació abans d’enviar. Només rep el que s’ha dit i s’utilitza el resultat si no afegeix cap paraula.",
   "models.admin.use.models.voiceTidy.label": "Neteja del dictat",
-  "models.admin.use.modelsfixture.document.description": "Resumeix un document en una frase. Es declara a l’entorn de proves del mòdul de models.",
+  "models.admin.use.modelsfixture.document.description":
+    "Resumeix un document en una frase. Es declara a l’entorn de proves del mòdul de models.",
   "models.admin.use.modelsfixture.document.label": "Prova de resums de documents",
-  "models.admin.use.modelsfixture.index.description": "Converteix textos en vectors. Es declara a l’entorn de proves del mòdul de models.",
+  "models.admin.use.modelsfixture.index.description":
+    "Converteix textos en vectors. Es declara a l’entorn de proves del mòdul de models.",
   "models.admin.use.modelsfixture.index.label": "Índex de prova",
-  "models.admin.use.modelsfixture.picture.description": "Dibuixa una imatge a partir d’una descripció. Es declara a l’entorn de proves del mòdul de models.",
+  "models.admin.use.modelsfixture.picture.description":
+    "Dibuixa una imatge a partir d’una descripció. Es declara a l’entorn de proves del mòdul de models.",
   "models.admin.use.modelsfixture.picture.label": "Prova d’imatges",
-  "models.admin.use.modelsfixture.summary.description": "Resumeix un text en una frase. Es declara a l’entorn de proves del mòdul de models.",
+  "models.admin.use.modelsfixture.summary.description":
+    "Resumeix un text en una frase. Es declara a l’entorn de proves del mòdul de models.",
   "models.admin.use.modelsfixture.summary.label": "Prova de resums",
-  "models.admin.use.modelsfixture.voice.description": "Converteix la veu en text al camp de redacció. Es declara a l’entorn de proves del mòdul de models.",
+  "models.admin.use.modelsfixture.voice.description":
+    "Converteix la veu en text al camp de redacció. Es declara a l’entorn de proves del mòdul de models.",
   "models.admin.use.modelsfixture.voice.label": "Prova d’entrada de veu",
-  "models.admin.use.office.draft.description": "Planifica una presentació a partir de les instruccions i els documents indicats. Escriu el text i les notes de l’orador de cada diapositiva segons el pla aprovat, crea o modifica diapositives d’una en una i redacta, corregeix o escurça documents.",
+  "models.admin.use.office.draft.description":
+    "Planifica una presentació a partir de les instruccions i els documents indicats. Escriu el text i les notes de l’orador de cada diapositiva segons el pla aprovat, crea o modifica diapositives d’una en una i redacta, corregeix o escurça documents.",
   "models.admin.use.office.draft.label": "Generació de presentacions",
-  "models.admin.use.office.illustration.description": "Dibuixa una il·lustració per a una diapositiva o document a partir d’una descripció i, si cal, del context de la diapositiva o document obert.",
+  "models.admin.use.office.illustration.description":
+    "Dibuixa una il·lustració per a una diapositiva o document a partir d’una descripció i, si cal, del context de la diapositiva o document obert.",
   "models.admin.use.office.illustration.label": "Il·lustracions i imatges",
-  "models.admin.use.office.imageIsolate.description": "Aïlla el subjecte principal d’una imatge i en treu el fons per crear un PNG transparent per a Documents i Presentacions.",
+  "models.admin.use.office.imageIsolate.description":
+    "Aïlla el subjecte principal d’una imatge i en treu el fons per crear un PNG transparent per a Documents i Presentacions.",
   "models.admin.use.office.imageIsolate.label": "Aïlla el subjecte de la imatge",
-  "models.admin.use.office.sheetAi.description": "Avalua instruccions i intervals de cel·les de =AI(), crea i modifica fulls de càlcul amb fórmules i crea llenços editables de fulls de càlcul.",
+  "models.admin.use.office.sheetAi.description":
+    "Avalua instruccions i intervals de cel·les de =AI(), crea i modifica fulls de càlcul amb fórmules i crea llenços editables de fulls de càlcul.",
   "models.admin.use.office.sheetAi.label": "IA als fulls de càlcul",
-  "models.admin.use.office.speech.description": "Llegeix un document per seccions i desa l’àudio al costat de l’original a Drive. També llegeix el guió de cada diapositiva.",
+  "models.admin.use.office.speech.description":
+    "Llegeix un document per seccions i desa l’àudio al costat de l’original a Drive. També llegeix el guió de cada diapositiva.",
   "models.admin.use.office.speech.label": "Lectura de documents i narració de diapositives",
-  "models.admin.use.projects.brief.description": "Resumeix el progrés i redacta informes del projecte només amb fonts accessibles al lector.",
+  "models.admin.use.projects.brief.description":
+    "Resumeix el progrés i redacta informes del projecte només amb fonts accessibles al lector.",
   "models.admin.use.projects.brief.label": "Resums i informes de projectes",
-  "models.admin.use.transcription.live.description": "Reconeix en directe el que diu cada persona pel micròfon en una trucada.",
+  "models.admin.use.transcription.live.description":
+    "Reconeix en directe el que diu cada persona pel micròfon en una trucada.",
   "models.admin.use.transcription.live.label": "Subtítols en directe",
-  "models.admin.use.transcription.speech.description": "Reconeix la veu enregistrada per cada micròfon i retorna marques de temps.",
+  "models.admin.use.transcription.speech.description":
+    "Reconeix la veu enregistrada per cada micròfon i retorna marques de temps.",
   "models.admin.use.transcription.speech.label": "Transcripció de reunions",
-  "models.admin.use.translation.document.description": "Tradueix el text d’un document, un full de càlcul o una presentació.",
+  "models.admin.use.translation.document.description":
+    "Tradueix el text d’un document, un full de càlcul o una presentació.",
   "models.admin.use.translation.document.label": "Traducció de documents",
-  "models.admin.use.translation.message.description": "Tradueix els missatges de Xat que demana el lector i, si activa la traducció automàtica, els d’altres idiomes quan es mostren.",
+  "models.admin.use.translation.message.description":
+    "Tradueix els missatges de Xat que demana el lector i, si activa la traducció automàtica, els d’altres idiomes quan es mostren.",
   "models.admin.use.translation.message.label": "Traducció de missatges",
   "models.app.my-learning.name": "La meva feina utilitzada per a l’aprenentatge",
   "models.cancel": "Cancel·la",
@@ -189,7 +252,8 @@ export default {
   "models.close": "Tanca",
   "models.connections.add": "Afegeix una connexió",
   "models.connections.addAction": "Afegeix",
-  "models.connections.addLead": "Connecta un compte d’un proveïdor de models, un servei de retransmissió o el teu servidor de models. Prova la connexió per obtenir-ne els models.",
+  "models.connections.addLead":
+    "Connecta un compte d’un proveïdor de models, un servei de retransmissió o el teu servidor de models. Prova la connexió per obtenir-ne els models.",
   "models.connections.address": "Adreça",
   "models.connections.addressHint": "https://models.example.com/v1",
   "models.connections.advanced": "Configuració avançada de connexió",
@@ -205,10 +269,12 @@ export default {
   "models.connections.keyNotSet": "Sense definir",
   "models.connections.keySet": "Definit",
   "models.connections.kind": "Proveïdor",
-  "models.connections.lead": "Proveïdors de models, serveis de retransmissió i servidors propis que pot utilitzar aquest espai de treball. Només els administradors del desplegament poden afegir-los o canviar-los.",
+  "models.connections.lead":
+    "Proveïdors de models, serveis de retransmissió i servidors propis que pot utilitzar aquest espai de treball. Només els administradors del desplegament poden afegir-los o canviar-los.",
   "models.connections.leaves": "Surten de l’empresa",
   "models.connections.models": "Models (opcional)",
-  "models.connections.modelsHint": "Si el servidor no publica /v1/models, pots introduir ID de models separats per comes. La prova actualitza la llista des del servidor.",
+  "models.connections.modelsHint":
+    "Si el servidor no publica /v1/models, pots introduir ID de models separats per comes. La prova actualitza la llista des del servidor.",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
   "models.connections.newKey": "Clau d’API nova",
   "models.connections.none": "Encara no s’ha connectat cap proveïdor de models.",
@@ -216,7 +282,8 @@ export default {
   "models.connections.private": "S’executa als nostres equips",
   "models.connections.region": "Regió",
   "models.connections.reload": "Torna a carregar la connexió",
-  "models.connections.removeLead": "Se suprimiran els models i la clau. Els usos que els tenien assignats passaran als models alternatius.",
+  "models.connections.removeLead":
+    "Se suprimiran els models i la clau. Els usos que els tenien assignats passaran als models alternatius.",
   "models.connections.removeName": "Suprimeix {name}",
   "models.connections.removeTitle": "Vols treure «{name}»?",
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
@@ -240,20 +307,24 @@ export default {
   "models.disclosure.auditColUse": "Ús del model",
   "models.disclosure.auditEmpty": "Encara no hi ha registres d’identificació d’IA que coincideixin amb aquest filtre.",
   "models.disclosure.auditHeading": "Auditoria de generació i identificació",
-  "models.disclosure.auditPrivacyNote": "Només es registra per ús del model i tipus de contingut. Els registres d’identificació no desen mai identificadors ni noms d’usuaris individuals.",
+  "models.disclosure.auditPrivacyNote":
+    "Només es registra per ús del model i tipus de contingut. Els registres d’identificació no desen mai identificadors ni noms d’usuaris individuals.",
   "models.disclosure.auditTotal": "Total de registres",
   "models.disclosure.colCustomLabel": "Etiqueta personalitzada",
   "models.disclosure.colKind": "Tipus de contingut",
   "models.disclosure.colPlacement": "Ubicació",
   "models.disclosure.colStyle": "Estil",
   "models.disclosure.defaultLabelPlaceholder": "Generat per IA",
-  "models.disclosure.explicitHelp": "Mostra etiquetes ben visibles a les imatges, documents, àudios i pàgines publicades que hagi generat la IA.",
+  "models.disclosure.explicitHelp":
+    "Mostra etiquetes ben visibles a les imatges, documents, àudios i pàgines publicades que hagi generat la IA.",
   "models.disclosure.explicitLabel": "Etiquetes explícites visibles",
   "models.disclosure.filterApply": "Filtra",
   "models.disclosure.filterContentKind": "Filtra per tipus de contingut",
   "models.disclosure.filterModelUse": "Filtra per ús del model (p. ex., office.slide.illustrate)",
-  "models.disclosure.forbidden": "Calen permisos d’administrador de l’organització per gestionar la identificació del contingut d’IA.",
-  "models.disclosure.implicitHelp": "Incrusta credencials de contingut C2PA JUMBF i metadades AIGC de GB 45438-2025 als fitxers generats i exportats.",
+  "models.disclosure.forbidden":
+    "Calen permisos d’administrador de l’organització per gestionar la identificació del contingut d’IA.",
+  "models.disclosure.implicitHelp":
+    "Incrusta credencials de contingut C2PA JUMBF i metadades AIGC de GB 45438-2025 als fitxers generats i exportats.",
   "models.disclosure.implicitLabel": "Metadades implícites llegibles per màquina (C2PA + GB 45438)",
   "models.disclosure.inspectAction": "Inspecciona el fitxer",
   "models.disclosure.inspectDetected": "Conté contingut generat per IA",
@@ -262,10 +333,12 @@ export default {
   "models.disclosure.inspectModelUse": "Ús del model",
   "models.disclosure.inspectNone": "No s’han detectat metadades de procedència d’IA",
   "models.disclosure.inspectorHeading": "Inspector de procedència dels fitxers",
-  "models.disclosure.inspectorLead": "Comprova si un fitxer de Drive o pujat conté credencials de contingut C2PA, metadades AIGC de GB 45438-2025 o dades de procedència IPTC/XMP.",
+  "models.disclosure.inspectorLead":
+    "Comprova si un fitxer de Drive o pujat conté credencials de contingut C2PA, metadades AIGC de GB 45438-2025 o dades de procedència IPTC/XMP.",
   "models.disclosure.inspectStandards": "Estàndards detectats",
   "models.disclosure.inspectUploadAction": "Inspecciona un fitxer local…",
-  "models.disclosure.interactionHelp": "Identifica els assistents d’IA a les reunions, Xat, Correu, Aprovacions, comentaris i plataformes de xat connectades.",
+  "models.disclosure.interactionHelp":
+    "Identifica els assistents d’IA a les reunions, Xat, Correu, Aprovacions, comentaris i plataformes de xat connectades.",
   "models.disclosure.interactionLabel": "Identificació d’interaccions amb IA",
   "models.disclosure.kind.audio": "Àudio i resums de veu",
   "models.disclosure.kind.interaction": "Interaccions amb IA (Reunions, Xat, Correu, plataformes)",
@@ -273,17 +346,22 @@ export default {
   "models.disclosure.kind.published": "Llocs web i formularis publicats, enllaços compartits",
   "models.disclosure.kind.text": "Text de l’editor escrit per IA",
   "models.disclosure.labelFor": "Etiqueta personalitzada de {kind}",
-  "models.disclosure.lead": "Configura les etiquetes visibles del contingut generat per IA i les interaccions amb IA, les credencials de contingut C2PA i les metadades implícites de la norma xinesa GB 45438-2025.",
+  "models.disclosure.lead":
+    "Configura les etiquetes visibles del contingut generat per IA i les interaccions amb IA, les credencials de contingut C2PA i les metadades implícites de la norma xinesa GB 45438-2025.",
   "models.disclosure.loading": "S’està carregant la política d’identificació del contingut d’IA…",
   "models.disclosure.lockedByPolicy": "Bloquejat per la política regional",
   "models.disclosure.no": "No",
-  "models.disclosure.noModelNotice": "No hi ha cap model d’IA configurat. Aquest espai no genera ni marca contingut. L’inspector de procedència de sota continua llegint les marques C2PA i GB 45438 dels fitxers rebuts.",
-  "models.disclosure.noRemovalNote": "Open Workspace no permet treure les etiquetes d’IA ni les metadades de procedència de C2PA i GB 45438.",
+  "models.disclosure.noModelNotice":
+    "No hi ha cap model d’IA configurat. Aquest espai no genera ni marca contingut. L’inspector de procedència de sota continua llegint les marques C2PA i GB 45438 dels fitxers rebuts.",
+  "models.disclosure.noRemovalNote":
+    "Open Workspace no permet treure les etiquetes d’IA ni les metadades de procedència de C2PA i GB 45438.",
   "models.disclosure.origin.exported": "Exportat",
   "models.disclosure.origin.generated": "Generat a la plataforma",
   "models.disclosure.origin.uploaded": "Pujat des de fora",
-  "models.disclosure.ownViewBoundary": "Només afecta la teva pantalla. El contingut compartit o enviat sempre conserva les etiquetes de l’organització i les metadades C2PA / GB 45438.",
-  "models.disclosure.ownViewLead": "Tria si vols amagar les insígnies discretes d’IA a la teva vista de l’espai de treball.",
+  "models.disclosure.ownViewBoundary":
+    "Només afecta la teva pantalla. El contingut compartit o enviat sempre conserva les etiquetes de l’organització i les metadades C2PA / GB 45438.",
+  "models.disclosure.ownViewLead":
+    "Tria si vols amagar les insígnies discretes d’IA a la teva vista de l’espai de treball.",
   "models.disclosure.ownViewSaved": "S’ha desat la preferència d’insígnies d’IA de la teva vista.",
   "models.disclosure.ownViewTitle": "Preferències de visualització d’etiquetes d’IA",
   "models.disclosure.ownViewToggle": "Amaga les insígnies d’IA a la meva vista",
@@ -295,7 +373,8 @@ export default {
   "models.disclosure.placement.top-right": "A dalt a la dreta",
   "models.disclosure.placementFor": "Ubicació de {kind}",
   "models.disclosure.policyHeading": "Regles d’identificació de l’organització",
-  "models.disclosure.providerCodeHelp": "S’incrusta a les metadades implícites de GB 45438-2025. No inclou mai identificadors ni noms d’usuaris individuals.",
+  "models.disclosure.providerCodeHelp":
+    "S’incrusta a les metadades implícites de GB 45438-2025. No inclou mai identificadors ni noms d’usuaris individuals.",
   "models.disclosure.providerCodeLabel": "Codi del proveïdor de serveis (ContentProducer / ContentPropagator)",
   "models.disclosure.providerCodePlaceholder": "P. ex., OW-CN-0001",
   "models.disclosure.providerCodeRequired": "Obligatori a la Xina continental",
@@ -321,7 +400,8 @@ export default {
   "models.disclosure.title": "Identificació de contingut generat per IA",
   "models.disclosure.yes": "Sí",
   "models.edit": "Edita",
-  "models.features.arrived": "{count, plural, one {Hi ha una nova funció d’IA disponible: {names}. Estarà desactivada fins que l’activis.} other {Hi ha # funcions d’IA noves disponibles: {names}. Estaran desactivades fins que les activis.}}",
+  "models.features.arrived":
+    "{count, plural, one {Hi ha una nova funció d’IA disponible: {names}. Estarà desactivada fins que l’activis.} other {Hi ha # funcions d’IA noves disponibles: {names}. Estaran desactivades fins que les activis.}}",
   "models.features.calls": "Crides en 30 dies",
   "models.features.callsValue": "{count, plural, one {# crida} other {# crides}}",
   "models.features.choose": "Tria un model",
@@ -333,7 +413,8 @@ export default {
   "models.features.followRoleUse": "Restableix {use} perquè segueixi el seu rol",
   "models.features.followsRole": "Segueix {role}",
   "models.features.gotIt": "Entesos",
-  "models.features.lead": "Totes les funcions d’IA dels mòduls instal·lats, què envien a un model i quan s’executen. Cada funció queda desactivada fins que l’activis i en confirmis els models.",
+  "models.features.lead":
+    "Totes les funcions d’IA dels mòduls instal·lats, què envien a un model i quan s’executen. Cada funció queda desactivada fins que l’activis i en confirmis els models.",
   "models.features.manageRoles": "Gestiona els rols",
   "models.features.needsModel": "Cada ús necessita un model per activar la funció.",
   "models.features.new": "Nou",
@@ -352,7 +433,8 @@ export default {
   "models.features.proposedFollows": "Proposta: seguir {role} ({model})",
   "models.features.ready": "A punt",
   "models.features.review": "Revisa",
-  "models.features.rolesNotice": "Cada funció activa segueix el model del seu rol tret que el substitueixis. Configura els rols a la pestanya Rols.",
+  "models.features.rolesNotice":
+    "Cada funció activa segueix el model del seu rol tret que el substitueixis. Configura els rols a la pestanya Rols.",
   "models.features.runs.asked": "A petició",
   "models.features.runs.asked.about": "S’executa quan ho demana una persona o un programa.",
   "models.features.runs.itself": "Execució automàtica",
@@ -383,7 +465,8 @@ export default {
   "models.feedback.candidateAccepted": "Cas acceptat per a comprovacions de reproducció aïllada.",
   "models.feedback.candidateDismissed": "Cas ignorat.",
   "models.feedback.candidateFilter": "Estat",
-  "models.feedback.candidatesLead": "Les valoracions negatives amb notes es proposen com a proves de regressió anònimes per reproduir en un entorn aïllat. No s’identifica mai l’autor i només es mostren fragments si la captura de contingut estava activada.",
+  "models.feedback.candidatesLead":
+    "Les valoracions negatives amb notes es proposen com a proves de regressió anònimes per reproduir en un entorn aïllat. No s’identifica mai l’autor i només es mostren fragments si la captura de contingut estava activada.",
   "models.feedback.candidateState.accepted": "Acceptat",
   "models.feedback.candidateState.dismissed": "Ignorat",
   "models.feedback.candidateState.none": "Cap",
@@ -426,7 +509,8 @@ export default {
   "models.feedback.questionText": "Pregunta (opcional)",
   "models.feedback.refresh": "Actualitza",
   "models.feedback.requestCreated": "S’ha iniciat la sol·licitud d’opinió dirigida.",
-  "models.feedback.requestsLead": "Demana als departaments o grups seleccionats una opinió breu sense interrompre la feina sobre una funció, tasca, habilitat o desplegament de versió. La plataforma limita els avisos a 1 per persona i dia i no interromp mai reunions, temps de concentració ni hores de silenci.",
+  "models.feedback.requestsLead":
+    "Demana als departaments o grups seleccionats una opinió breu sense interrompre la feina sobre una funció, tasca, habilitat o desplegament de versió. La plataforma limita els avisos a 1 per persona i dia i no interromp mai reunions, temps de concentració ni hores de silenci.",
   "models.feedback.requestStatus.active": "En curs",
   "models.feedback.requestStatus.ended": "Finalitzat",
   "models.feedback.requestStatus.stopped": "Aturat",
@@ -434,11 +518,13 @@ export default {
   "models.feedback.requestStopped": "S’ha aturat la sol·licitud d’opinió.",
   "models.feedback.selectDepartment": "Selecciona un departament",
   "models.feedback.selectGroup": "Selecciona un grup",
-  "models.feedback.statsLead": "Percentatges de valoracions positives i negatives i motius principals per tasca, versió, habilitat, departament i sol·licitud d’opinió. Els grups per sota del llindar de privadesa s’amaguen automàticament i mai no s’identifica ningú.",
+  "models.feedback.statsLead":
+    "Percentatges de valoracions positives i negatives i motius principals per tasca, versió, habilitat, departament i sol·licitud d’opinió. Els grups per sota del llindar de privadesa s’amaguen automàticament i mai no s’identifica ningú.",
   "models.feedback.statsTitle": "Valoracions dels resultats d’IA i motius",
   "models.feedback.stopRequest": "Atura",
   "models.feedback.suppressed": "Amagat ({count, plural, one {menys de # persona} other {menys de # persones}})",
-  "models.feedback.suppressedBreakdowns": "Els desglossaments per tasca, versió, habilitat, departament i sol·licitud d’opinió s’amaguen fins que l’espai arriba al llindar de privadesa.",
+  "models.feedback.suppressedBreakdowns":
+    "Els desglossaments per tasca, versió, habilitat, departament i sol·licitud d’opinió s’amaguen fins que l’espai arriba al llindar de privadesa.",
   "models.feedback.tagRelease": "Versió: {id}",
   "models.feedback.tagSkill": "Habilitat: {id}",
   "models.feedback.tagTask": "Tasca: {id}",
@@ -464,10 +550,12 @@ export default {
   "models.keys.drive": "Drive",
   "models.keys.everyone": "Tots els membres",
   "models.keys.full": "Accés complet al Copilot",
-  "models.keys.hint": "Els membres paguen al seu proveïdor. Es mantenen els permisos i les regles d’aprovació de l’espai de treball.",
+  "models.keys.hint":
+    "Els membres paguen al seu proveïdor. Es mantenen els permisos i les regles d’aprovació de l’espai de treball.",
   "models.keys.limited": "La llista de connexions permeses de la teva organització bloqueja els serveis personals.",
   "models.keys.mail": "Correu",
-  "models.keys.notice": "Els membres poden enviar al proveïdor triat les dades de l’espai de treball a les quals tenen accés.",
+  "models.keys.notice":
+    "Els membres poden enviar al proveïdor triat les dades de l’espai de treball a les quals tenen accés.",
   "models.keys.off": "Desactivat",
   "models.keys.providers": "Proveïdors aprovats",
   "models.keys.scope": "Només grups i membres directes de departaments",
@@ -486,7 +574,8 @@ export default {
   "models.learning.cohortPeople": "{name}, {count, plural, one {# persona} other {# persones}}",
   "models.learning.confirmRate": "Taxa de confirmació",
   "models.learning.consentAcksTitle": "Confirmacions d’obligacions regionals registrades",
-  "models.learning.contentCapture": "Activa la captura de contingut per a aquest àmbit i aplicació (respecta l’exclusió dels empleats)",
+  "models.learning.contentCapture":
+    "Activa la captura de contingut per a aquest àmbit i aplicació (respecta l’exclusió dels empleats)",
   "models.learning.contentCaptureShort": "Captura de contingut",
   "models.learning.createDataset": "Crea una definició de conjunt de dades",
   "models.learning.createRollout": "Inicia el desplegament",
@@ -513,7 +602,8 @@ export default {
   "models.learning.evalName": "Nom de l’avaluació",
   "models.learning.evalNamePlaceholder": "Avaluació del model candidat",
   "models.learning.evalRolloutTitle": "Avaluació de models i desplegament per departament",
-  "models.learning.evalSummary": "Candidat {candScore} % davant de referència {baseScore} % (victòries del candidat: {wins, number}/{total, number})",
+  "models.learning.evalSummary":
+    "Candidat {candScore} % davant de referència {baseScore} % (victòries del candidat: {wins, number}/{total, number})",
   "models.learning.excludedProviders": "Proveïdors exclosos (separats per comes)",
   "models.learning.excludedProvidersPlaceholder": "openai, anthropic",
   "models.learning.exportConnection": "Connexió del proveïdor",
@@ -540,7 +630,8 @@ export default {
   "models.learning.kind.org_style": "Estil i plantilles de l’organització",
   "models.learning.kind.preference_pairs": "Parells de preferències (edicions i aprovacions)",
   "models.learning.kind.trajectories": "Trajectòries d’ús d’eines (aprenentatge supervisat)",
-  "models.learning.lead": "Gestiona els conjunts d’aprenentatge de l’organització, revisa’ls manualment abans d’exportar en TRL i Croissant-RAI, compara els models entrenats i desplega’ls per departament amb reversió immediata.",
+  "models.learning.lead":
+    "Gestiona els conjunts d’aprenentatge de l’organització, revisa’ls manualment abans d’exportar en TRL i Croissant-RAI, compara els models entrenats i desplega’ls per departament amb reversió immediata.",
   "models.learning.manageReleases": "Obre Versions",
   "models.learning.mode.content": "Contingut",
   "models.learning.mode.structure_only": "Només l’estructura",
@@ -552,11 +643,13 @@ export default {
   "models.learning.on": "Activat",
   "models.learning.ontologyVersion": "Ontologia",
   "models.learning.openReviewQueue": "Revisa les mostres",
-  "models.learning.overviewLead": "Taxes de confirmació, edició i descart per organització i departament. S’amaguen els grups per sota del llindar de privadesa.",
+  "models.learning.overviewLead":
+    "Taxes de confirmació, edició i descart per organització i departament. S’amaguen els grups per sota del llindar de privadesa.",
   "models.learning.overviewTitle": "Resum del cicle d’aprenentatge",
   "models.learning.periodEnd": "Fi del període (UTC)",
   "models.learning.periodStart": "Inici del període (UTC)",
-  "models.learning.policyLead": "Per defecte només es captura l’estructura, sense desar instruccions ni contingut. La captura de contingut està desactivada i s’habilita per departament i aplicació.",
+  "models.learning.policyLead":
+    "Per defecte només es captura l’estructura, sense desar instruccions ni contingut. La captura de contingut està desactivada i s’habilita per departament i aplicació.",
   "models.learning.policySaved": "S’ha desat la política de captura.",
   "models.learning.policyTitle": "Polítiques de captura",
   "models.learning.proposalAccept": "Accepta i crea un esborrany",
@@ -564,22 +657,28 @@ export default {
   "models.learning.proposalDecline": "Rebutja",
   "models.learning.proposalDeclined": "Proposta rebutjada. Se’n reduirà la freqüència.",
   "models.learning.proposalsScan": "Cerca propostes",
-  "models.learning.proposalsScanned": "Feina confirmada analitzada: {count, plural, one {# proposta nova} other {# propostes noves}}.",
+  "models.learning.proposalsScanned":
+    "Feina confirmada analitzada: {count, plural, one {# proposta nova} other {# propostes noves}}.",
   "models.learning.proposalsTitle": "Propostes d’habilitats i fluxos del cicle ràpid",
   "models.learning.readinessCost": "Despesa actual: {cost}/mes · Estalvi estimat: {saving}/mes",
   "models.learning.readinessKeepFast": "Continua amb el cicle ràpid",
-  "models.learning.readinessLead": "Les organitzacions petites solen usar el cicle ràpid (habilitats, instruccions i fluxos) durant mesos abans que compensi entrenar un model especialitzat.",
+  "models.learning.readinessLead":
+    "Les organitzacions petites solen usar el cicle ràpid (habilitats, instruccions i fluxos) durant mesos abans que compensi entrenar un model especialitzat.",
   "models.learning.readinessQuality": "Qualitat actual {current} % → estimada amb model especialitzat {est} %",
   "models.learning.readinessReady": "A punt per entrenar",
-  "models.learning.readinessSamples": "{confirmed, plural, one {# mostra confirmada} other {# mostres confirmades}} · {pairs, plural, one {# parell de preferències} other {# parells de preferències}}",
+  "models.learning.readinessSamples":
+    "{confirmed, plural, one {# mostra confirmada} other {# mostres confirmades}} · {pairs, plural, one {# parell de preferències} other {# parells de preferències}}",
   "models.learning.readinessTitle": "Preparació per entrenar models especialitzats per tasca",
   "models.learning.recentReleasesTitle": "Versions recents de configuració de la IA",
-  "models.learning.regionalDutiesConfirm": "Confirma la consulta a representants dels treballadors de la UE i l’avís als empleats segons l’APPI japonesa",
-  "models.learning.regionalDutiesLead": "Abans d’activar la captura de contingut, confirma la consulta als representants dels treballadors o al comitè d’empresa a les jurisdiccions aplicables de la UE i el compliment del deure d’informar els empleats segons l’APPI japonesa.",
+  "models.learning.regionalDutiesConfirm":
+    "Confirma la consulta a representants dels treballadors de la UE i l’avís als empleats segons l’APPI japonesa",
+  "models.learning.regionalDutiesLead":
+    "Abans d’activar la captura de contingut, confirma la consulta als representants dels treballadors o al comitè d’empresa a les jurisdiccions aplicables de la UE i el compliment del deure d’informar els empleats segons l’APPI japonesa.",
   "models.learning.regionalDutiesTitle": "Cal confirmar les obligacions legals regionals (part L.6)",
   "models.learning.rejectSample": "Rebutja",
   "models.learning.releaseApproved": "Versió aprovada per exportar.",
-  "models.learning.releaseBuilt": "Versió v{version} generada amb {count, plural, one {# mostra desidentificada} other {# mostres desidentificades}}.",
+  "models.learning.releaseBuilt":
+    "Versió v{version} generada amb {count, plural, one {# mostra desidentificada} other {# mostres desidentificades}}.",
   "models.learning.releaseCol": "Versió",
   "models.learning.releasesTitle": "Versions",
   "models.learning.reviewQueue": "Cua de revisió humana",
@@ -602,7 +701,8 @@ export default {
   "models.learning.selectRelease": "Tria una versió",
   "models.learning.selectUse": "Tria un ús d’IA",
   "models.learning.startExport": "Exporta el paquet",
-  "models.learning.structureCapture": "Captura només l’estructura (ID de capacitats, tipus d’objectes de l’ontologia, resultats i temps, mai el contingut)",
+  "models.learning.structureCapture":
+    "Captura només l’estructura (ID de capacitats, tipus d’objectes de l’ontologia, resultats i temps, mai el contingut)",
   "models.learning.structureCaptureShort": "Captura d’estructura",
   "models.learning.target.download": "Baixa",
   "models.learning.target.huggingface": "Hugging Face",
@@ -624,10 +724,12 @@ export default {
   "models.mine.contentState": "Captura de contingut: {state}",
   "models.mine.department": "El teu departament: {name}",
   "models.mine.erasedActive": "Esborrament actiu. La teva feina s’exclou dels conjunts de dades d’aprenentatge",
-  "models.mine.erasureLead": "Sol·licita que s’esborrin els teus registres d’aprenentatge. Se suprimeixen immediatament les dades en brut, se substitueixen les versions sense exportar i se t’exclou dels futurs conjunts de dades.",
+  "models.mine.erasureLead":
+    "Sol·licita que s’esborrin els teus registres d’aprenentatge. Se suprimeixen immediatament les dades en brut, se substitueixen les versions sense exportar i se t’exclou dels futurs conjunts de dades.",
   "models.mine.erasureReason": "Motiu (opcional)",
   "models.mine.erasureReasonPlaceholder": "Nota opcional per al registre d’esborrament",
-  "models.mine.erasureRequested": "Esborrament registrat: {purged, plural, one {# captura en brut suprimida} other {# captures en brut suprimides}}, {affected, plural, one {# versió afectada} other {# versions afectades}}.",
+  "models.mine.erasureRequested":
+    "Esborrament registrat: {purged, plural, one {# captura en brut suprimida} other {# captures en brut suprimides}}, {affected, plural, one {# versió afectada} other {# versions afectades}}.",
   "models.mine.erasureTitle": "Esborra les meves dades d’aprenentatge",
   "models.mine.feedbackColNote": "Nota",
   "models.mine.feedbackColOutput": "Resultat d’IA",
@@ -636,18 +738,24 @@ export default {
   "models.mine.feedbackDelete": "Suprimeix",
   "models.mine.feedbackDeleted": "Opinió suprimida de tots els conjunts de dades.",
   "models.mine.feedbackEmpty": "Encara no has enviat opinions sobre els resultats d’IA.",
-  "models.mine.feedbackListLead": "Revisa o suprimeix les teves opinions sobre els resultats d’IA. Les entrades suprimides s’eliminen definitivament de tots els conjunts de dades d’aprenentatge i avaluació.",
+  "models.mine.feedbackListLead":
+    "Revisa o suprimeix les teves opinions sobre els resultats d’IA. Les entrades suprimides s’eliminen definitivament de tots els conjunts de dades d’aprenentatge i avaluació.",
   "models.mine.feedbackListTitle": "Les meves opinions sobre la IA",
-  "models.mine.feedbackPrefsLead": "Tria si l’organització pot demanar-te l’opinió ocasionalment al final dels resultats d’IA.",
+  "models.mine.feedbackPrefsLead":
+    "Tria si l’organització pot demanar-te l’opinió ocasionalment al final dels resultats d’IA.",
   "models.mine.feedbackPrefsSaved": "S’ha desat la preferència de sol·licituds d’opinió.",
   "models.mine.feedbackPrefsTitle": "Avisos de sol·licituds d’opinió",
-  "models.mine.feedbackRequestsHint": "En desactivar les sol·licituds d’opinió, deixes de rebre avisos dirigits. Els botons «Bo» i «Dolent» continuen disponibles sense avisos als resultats d’IA.",
+  "models.mine.feedbackRequestsHint":
+    "En desactivar les sol·licituds d’opinió, deixes de rebre avisos dirigits. Els botons «Bo» i «Dolent» continuen disponibles sense avisos als resultats d’IA.",
   "models.mine.feedbackRequestsToggle": "Permet sol·licituds d’opinió dirigides",
-  "models.mine.flowDisabledNote": "S’ha desat com a esborrany desactivat a Fluxos. Revisa’l i activa’l quan estigui a punt.",
+  "models.mine.flowDisabledNote":
+    "S’ha desat com a esborrany desactivat a Fluxos. Revisa’l i activa’l quan estigui a punt.",
   "models.mine.flowDraftCreated": "S’ha creat l’esborrany del flux",
-  "models.mine.lead": "La teva feina no s’utilitza mai per avaluar-te individualment. Consulta les opcions de captura del departament, gestiona les exclusions i revisa propostes d’habilitats o fluxos personals.",
+  "models.mine.lead":
+    "La teva feina no s’utilitza mai per avaluar-te individualment. Consulta les opcions de captura del departament, gestiona les exclusions i revisa propostes d’habilitats o fluxos personals.",
   "models.mine.noContentApps": "La captura de contingut està desactivada a totes les aplicacions.",
-  "models.mine.noModelBody": "Aquest espai no té cap model d’IA configurat, de manera que la captura de dades d’aprenentatge, les propostes i els controls d’opinió estan inactius.",
+  "models.mine.noModelBody":
+    "Aquest espai no té cap model d’IA configurat, de manera que la captura de dades d’aprenentatge, les propostes i els controls d’opinió estan inactius.",
   "models.mine.noModelTitle": "Cap model d’IA configurat",
   "models.mine.noProposals": "No tens propostes pendents d’habilitats o fluxos personals.",
   "models.mine.openFlowEditor": "Obre a l’editor de Fluxos",
@@ -670,10 +778,12 @@ export default {
   "models.models.can": "Capacitats",
   "models.models.connection": "Connexió",
   "models.models.corrected": "Definit per un administrador",
-  "models.models.editLead": "Corregeix les capacitats del model si el catàleg és incorrecte i indica’n el preu per estimar el cost d’ús. La prova de connexió conserva els ajustos.",
+  "models.models.editLead":
+    "Corregeix les capacitats del model si el catàleg és incorrecte i indica’n el preu per estimar el cost d’ús. La prova de connexió conserva els ajustos.",
   "models.models.editName": "Edita {name}",
   "models.models.editTitle": "Edita {name}",
-  "models.models.lead": "Models de les connexions i les seves capacitats. Desactiva un model per impedir-ne qualsevol ús.",
+  "models.models.lead":
+    "Models de les connexions i les seves capacitats. Desactiva un model per impedir-ne qualsevol ús.",
   "models.models.model": "Model",
   "models.models.none": "Encara no hi ha models. Prova una connexió per obtenir-ne els models.",
   "models.models.on": "Activat",
@@ -686,23 +796,30 @@ export default {
   "models.name": "Nom",
   "models.network.default": "Valor predeterminat del servidor",
   "models.network.direct": "Connexió directa",
-  "models.network.envHint": "Utilitza HTTPS_PROXY o HTTP_PROXY del servidor. Les destinacions de NO_PROXY es connecten directament.",
-  "models.network.help": "Només afecta aquesta connexió del proveïdor al servidor d’OWS. Desa i prova per comparar els temps de càrrega de la llista de models.",
+  "models.network.envHint":
+    "Utilitza HTTPS_PROXY o HTTP_PROXY del servidor. Les destinacions de NO_PROXY es connecten directament.",
+  "models.network.help":
+    "Només afecta aquesta connexió del proveïdor al servidor d’OWS. Desa i prova per comparar els temps de càrrega de la llista de models.",
   "models.network.label": "Configuració del servidor intermediari",
-  "models.network.macHint": "Utilitza el servidor intermediari HTTPS local del Mac on s’executa OWS. Els canvis de port s’apliquen a les noves sol·licituds. Si el servidor intermediari s’atura, les sol·licituds fallen.",
+  "models.network.macHint":
+    "Utilitza el servidor intermediari HTTPS local del Mac on s’executa OWS. Els canvis de port s’apliquen a les noves sol·licituds. Si el servidor intermediari s’atura, les sol·licituds fallen.",
   "models.network.macos": "Utilitza el servidor intermediari local de macOS",
   "models.network.missing": "Ruta no disponible · tria’n una altra",
   "models.network.named": "Tria un servidor intermediari desat",
-  "models.network.namedHint": "El servidor desa l’adreça i les credencials del servidor intermediari. Desa i prova la connexió.",
-  "models.network.none": "Activa un servidor intermediari HTTPS local al Mac on s’executa OWS i torna a obrir aquest diàleg o configura HTTPS_PROXY al servidor.",
-  "models.network.private": "Tria una connexió HTTPS pública per utilitzar un servidor intermediari. Per ometre el del servidor, selecciona «Connexió directa».",
+  "models.network.namedHint":
+    "El servidor desa l’adreça i les credencials del servidor intermediari. Desa i prova la connexió.",
+  "models.network.none":
+    "Activa un servidor intermediari HTTPS local al Mac on s’executa OWS i torna a obrir aquest diàleg o configura HTTPS_PROXY al servidor.",
+  "models.network.private":
+    "Tria una connexió HTTPS pública per utilitzar un servidor intermediari. Per ometre el del servidor, selecciona «Connexió directa».",
   "models.network.profile": "Servidor intermediari · {name}",
   "models.network.profileName": "Servidor intermediari desat",
   "models.network.system": "Utilitza el servidor intermediari de l’entorn del servidor",
   "models.network.test": "{route} · llista de models en {ms} ms",
   "models.network.unavailable": "No s’ha detectat cap servidor intermediari local",
   "models.noModelTab.action": "Obre Connexions",
-  "models.noModelTab.body": "Configura primer una connexió a un model d’IA per utilitzar Rols, Dades d’aprenentatge i Versions.",
+  "models.noModelTab.body":
+    "Configura primer una connexió a un model d’IA per utilitzar Rols, Dades d’aprenentatge i Versions.",
   "models.noServer": "El servidor de l’espai de treball no respon.",
   "models.notAdministrator": "Només els administradors de l’organització en poden gestionar els models d’IA.",
   "models.off": "Desactivat",
@@ -713,7 +830,8 @@ export default {
   "models.outcome.rate_limited": "Freqüència limitada",
   "models.outcome.timeout": "Temps esgotat",
   "models.outcome.waited": "Espera massa llarga",
-  "models.policies.agentLimits": "Cada partida de l’agent s’atura en arribar al límit propi. Fixa un preu del model per a les partides limitades. El treball autònom també respecta el límit diari de crides.",
+  "models.policies.agentLimits":
+    "Cada partida de l’agent s’atura en arribar al límit propi. Fixa un preu del model per a les partides limitades. El treball autònom també respecta el límit diari de crides.",
   "models.policies.allow": "Permet {name} de {connection}",
   "models.policies.allowance.docStyleImitation": "Imitar el format o l’estil d’un document (al mes)",
   "models.policies.allowance.driveOrganize": "Organitzar fitxers de Drive amb un model (al mes)",
@@ -723,37 +841,47 @@ export default {
   "models.policies.allowance.sheetCanvas": "Crear llenços de fulls de càlcul (al mes)",
   "models.policies.allowance.sheetGeneration": "Generar i revisar fulls de càlcul (al mes)",
   "models.policies.allowances": "Quotes d’IA",
-  "models.policies.allowancesLead": "Límits per persona per generar contingut, per defecte els de Google Workspace Business Plus. Els comptadors es reinicien en començar el mes o dia (UTC). Posa 0 per posar en pausa.",
+  "models.policies.allowancesLead":
+    "Límits per persona per generar contingut, per defecte els de Google Workspace Business Plus. Els comptadors es reinicien en començar el mes o dia (UTC). Posa 0 per posar en pausa.",
   "models.policies.allowed": "Permès",
   "models.policies.budget": "Pressupostos",
-  "models.policies.budgetLead": "Els pressupostos segueixen el mes natural en UTC. En assolir el pressupost de l’organització o la quota personal total, es pausen les tasques en segon pla. L’opció anterior controla les interactives.",
+  "models.policies.budgetLead":
+    "Els pressupostos segueixen el mes natural en UTC. En assolir el pressupost de l’organització o la quota personal total, es pausen les tasques en segon pla. L’opció anterior controla les interactives.",
   "models.policies.byMeter": "Aquest mes per assignació de costos",
   "models.policies.conversationLimit": "Converses per persona i mes (USD)",
   "models.policies.data": "Destinacions permeses de les dades",
   "models.policies.dataKinds": "Conserva als servidors de l’empresa",
-  "models.policies.dataLead": "Les dades marcades només van a connexions privades en equips de l’empresa. La crida mai no recorre a un proveïdor extern. Espera o falla indicant el motiu.",
-  "models.policies.diagnosis": "Les instruccions i respostes no es desen enlloc. Encara no es poden conservar temporalment per al diagnòstic.",
+  "models.policies.dataLead":
+    "Les dades marcades només van a connexions privades en equips de l’empresa. La crida mai no recorre a un proveïdor extern. Espera o falla indicant el motiu.",
+  "models.policies.diagnosis":
+    "Les instruccions i respostes no es desen enlloc. Encara no es poden conservar temporalment per al diagnòstic.",
   "models.policies.interactive": "Tasques que esperen els usuaris en exhaurir el pressupost",
   "models.policies.interactive.refuse": "Rebutja",
   "models.policies.interactive.warn": "Avisa i continua",
-  "models.policies.lead": "L’organització estableix els models d’IA permesos, si es poden triar, les dades que han de quedar en servidors propis i la despesa mensual. Consulta cada opció i l’origen a Consola d’administració › Aplicacions › Models.",
+  "models.policies.lead":
+    "L’organització estableix els models d’IA permesos, si es poden triar, les dades que han de quedar en servidors propis i la despesa mensual. Consulta cada opció i l’origen a Consola d’administració › Aplicacions › Models.",
   "models.policies.limit": "Pressupost mensual (USD)",
   "models.policies.limitModels": "Permet només els models activats a continuació",
   "models.policies.locked": "Definit pel desplegament: {reason}",
   "models.policies.meetingLimit": "Pressupost per reunió (USD)",
   "models.policies.models": "Models permesos",
-  "models.policies.modelsLead": "Només s’admeten els models permesos aquí per a usos, alternatives i seleccions personals. Si s’exclouen tots els models d’un ús, deixa d’oferir-se i se n’indica el motiu.",
+  "models.policies.modelsLead":
+    "Només s’admeten els models permesos aquí per a usos, alternatives i seleccions personals. Si s’exclouen tots els models d’un ús, deixa d’oferir-se i se n’indica el motiu.",
   "models.policies.no": "No permès",
   "models.policies.none": "Cap",
   "models.policies.ownWorkLimit": "Treball autònom per persona i mes (USD)",
   "models.policies.personal": "Permet que cadascú triï el model",
-  "models.policies.personalLead": "Per a Copilot i l’ajuda d’escriptura, entre els models permesos. Si la tria deixa d’estar permesa, s’usa el model de l’organització i s’avisa la persona.",
+  "models.policies.personalLead":
+    "Per a Copilot i l’ajuda d’escriptura, entre els models permesos. Si la tria deixa d’estar permesa, s’usa el model de l’organització i s’avisa la persona.",
   "models.policies.quota": "Quota mensual per persona (USD)",
-  "models.policies.regions": "La política de residència de l’organització (Consola d’administració › Compte › Regions de dades) defineix les regions de tractament i enviament de dades. Es comprova en cada crida al model.",
+  "models.policies.regions":
+    "La política de residència de l’organització (Consola d’administració › Compte › Regions de dades) defineix les regions de tractament i enviament de dades. Es comprova en cada crida al model.",
   "models.policies.replayLimit": "Pressupost mensual de reproducció en entorn aïllat (USD)",
   "models.policies.spaceLimit": "Pressupost mensual per espai (USD)",
-  "models.policies.spent": "El mes de {month} s’han gastat {spent} de {limit}, segons l’estimació basada en els preus dels models.",
-  "models.policies.spentNoLimit": "Despesa estimada de {month}: {spent}, segons els preus dels models. No hi ha cap pressupost definit.",
+  "models.policies.spent":
+    "El mes de {month} s’han gastat {spent} de {limit}, segons l’estimació basada en els preus dels models.",
+  "models.policies.spentNoLimit":
+    "Despesa estimada de {month}: {spent}, segons els preus dels models. No hi ha cap pressupost definit.",
   "models.policies.state.reached": "Pressupost exhaurit",
   "models.policies.state.warning": "Pressupost gairebé exhaurit",
   "models.policies.traceRetentionDays": "Retenció de traces de crides amb dades ocultes (dies)",
@@ -761,15 +889,18 @@ export default {
   "models.policies.yes": "Permès",
   "models.preset.anthropic.description": "Models Claude d’Anthropic.",
   "models.preset.anthropic.name": "Anthropic",
-  "models.preset.deepl.description": "Traducció automàtica mitjançant l’API de DeepL. Els comptes Free fan servir https://api-free.deepl.com/v2.",
+  "models.preset.deepl.description":
+    "Traducció automàtica mitjançant l’API de DeepL. Els comptes Free fan servir https://api-free.deepl.com/v2.",
   "models.preset.deepl.name": "DeepL",
   "models.preset.deepseek.description": "Models de xat i raonament de DeepSeek.",
   "models.preset.deepseek.name": "DeepSeek",
-  "models.preset.google.description": "Models Gemini, representacions vectorials i síntesi de veu mitjançant l’API de Gemini.",
+  "models.preset.google.description":
+    "Models Gemini, representacions vectorials i síntesi de veu mitjançant l’API de Gemini.",
   "models.preset.google.name": "Google Gemini",
   "models.preset.grok.description": "Models Grok de xAI.",
   "models.preset.grok.name": "xAI · Grok",
-  "models.preset.openai-compatible.description": "Qualsevol servei o servidor de models propi amb una API compatible amb OpenAI, com vLLM, SGLang, Ollama o Xinference.",
+  "models.preset.openai-compatible.description":
+    "Qualsevol servei o servidor de models propi amb una API compatible amb OpenAI, com vLLM, SGLang, Ollama o Xinference.",
   "models.preset.openai-compatible.name": "Servidor compatible amb OpenAI",
   "models.preset.openai.description": "Models GPT, representacions vectorials i veu d’OpenAI.",
   "models.preset.openai.name": "OpenAI",
@@ -777,12 +908,14 @@ export default {
   "models.preset.openrouter.name": "OpenRouter",
   "models.preset.qwen.description": "Models Qwen mitjançant l’API compatible d’Alibaba Cloud Model Studio.",
   "models.preset.qwen.name": "Alibaba Qwen (Bailian)",
-  "models.preset.self-hosted.description": "Servidor de models gestionat per l’organització (vLLM, SGLang, Ollama, Xinference o services/llm local d’Open Workspace). Les polítiques d’ús exclusivament privat permeten enviar-hi dades.",
+  "models.preset.self-hosted.description":
+    "Servidor de models gestionat per l’organització (vLLM, SGLang, Ollama, Xinference o services/llm local d’Open Workspace). Les polítiques d’ús exclusivament privat permeten enviar-hi dades.",
   "models.preset.self-hosted.name": "Servidor de models propi",
   "models.processes.aiBadge": "Tasca d’IA",
   "models.processes.aiopsOutsideErrors": "Errors externs (AIOps): {count}",
   "models.processes.aiParticipation": "Tasques d’IA d’aquest procés",
-  "models.processes.aiTaskSummary": "{calls, plural, one {# crida} other {# crides}} · total {cost} · qualitat {quality} %",
+  "models.processes.aiTaskSummary":
+    "{calls, plural, one {# crida} other {# crides}} · total {cost} · qualitat {quality} %",
   "models.processes.casesPerPersonWeek": "Casos per persona i setmana",
   "models.processes.catalogTitle": "Catàleg de processos",
   "models.processes.costPerCase": "Cost per cas",
@@ -793,7 +926,8 @@ export default {
   "models.processes.firstPassYield": "Taxa d’èxit al primer intent",
   "models.processes.hideTraces": "Amaga les traces",
   "models.processes.inspect": "Examina el mapa i els indicadors",
-  "models.processes.lead": "Supervisa processos entre aplicacions, indicadors de resultats, objectius SLO i mapes de processos amb colls d’ampolla i tasques d’IA.",
+  "models.processes.lead":
+    "Supervisa processos entre aplicacions, indicadors de resultats, objectius SLO i mapes de processos amb colls d’ampolla i tasques d’IA.",
   "models.processes.llmopsErrorRate": "Taxa d’errors d’IA (LLMOps): {percent} % ({count})",
   "models.processes.mapTitle": "Mapa del procés",
   "models.processes.metricsTitle": "Indicadors de resultats",
@@ -825,9 +959,12 @@ export default {
   "models.processes.standards.colSummary": "Resum",
   "models.processes.standards.downloadFile": "Baixa el fitxer",
   "models.processes.standards.exportButton": "Exporta per a eines d’anàlisi de processos",
-  "models.processes.standards.exportCounts": "{events, plural, one {# esdeveniment} other {# esdeveniments}} · {objects, plural, one {# objecte} other {# objectes}} · {cases, plural, one {# cas} other {# casos}} · {decisions, plural, one {# decisió} other {# decisions}} · {evidence, plural, one {# prova} other {# proves}}",
-  "models.processes.standards.exportHint": "Baixa l’activitat, les decisions i les proves de l’espai per a eines externes d’anàlisi de processos o exporta un diagrama parcial. Els identificadors personals es desidentifiquen per defecte.",
-  "models.processes.standards.exportReady": "Exportació a punt: {fileName} ({bytes, plural, one {# byte} other {# bytes}})",
+  "models.processes.standards.exportCounts":
+    "{events, plural, one {# esdeveniment} other {# esdeveniments}} · {objects, plural, one {# objecte} other {# objectes}} · {cases, plural, one {# cas} other {# casos}} · {decisions, plural, one {# decisió} other {# decisions}} · {evidence, plural, one {# prova} other {# proves}}",
+  "models.processes.standards.exportHint":
+    "Baixa l’activitat, les decisions i les proves de l’espai per a eines externes d’anàlisi de processos o exporta un diagrama parcial. Els identificadors personals es desidentifiquen per defecte.",
+  "models.processes.standards.exportReady":
+    "Exportació a punt: {fileName} ({bytes, plural, one {# byte} other {# bytes}})",
   "models.processes.standards.exportScopeAll": "Tota l’activitat de l’espai de treball",
   "models.processes.standards.exportScopeLabel": "Què cal incloure",
   "models.processes.standards.exportScopeSelected": "Només el procés seleccionat",
@@ -843,10 +980,13 @@ export default {
   "models.processes.standards.format.xes": "Registre d’esdeveniments per cas (XES)",
   "models.processes.standards.formatLabel": "Format de fitxer (avançat)",
   "models.processes.standards.importButton": "Importa un registre o diagrama de procés",
-  "models.processes.standards.importDone": "S’ha importat «{process}» ({cases, plural, one {# cas} other {# casos}}, {events, plural, one {# esdeveniment} other {# esdeveniments}}, {objects, plural, one {# objecte} other {# objectes}}).",
-  "models.processes.standards.importHint": "Importa un registre d’activitat o diagrama de procés d’una altra eina per afegir o actualitzar un procés al catàleg.",
+  "models.processes.standards.importDone":
+    "S’ha importat «{process}» ({cases, plural, one {# cas} other {# casos}}, {events, plural, one {# esdeveniment} other {# esdeveniments}}, {objects, plural, one {# objecte} other {# objectes}}).",
+  "models.processes.standards.importHint":
+    "Importa un registre d’activitat o diagrama de procés d’una altra eina per afegir o actualitzar un procés al catàleg.",
   "models.processes.standards.importTitle": "Importa un registre o diagrama de procés",
-  "models.processes.standards.partialNotice": "Exportació parcial del diagrama. Open Workflow continua sent el format executable. Detalls omesos:",
+  "models.processes.standards.partialNotice":
+    "Exportació parcial del diagrama. Open Workflow continua sent el format executable. Detalls omesos:",
   "models.processes.standards.payloadLabel": "O enganxa el contingut del fitxer (JSON, XML o SQLite en Base64)",
   "models.processes.standards.processNameLabel": "Nom del procés (opcional)",
   "models.processes.standards.recentImports": "Importacions recents",
@@ -857,15 +997,18 @@ export default {
   "models.processes.traceCost": "Cost",
   "models.processes.traceDetailTitle": "Detalls de la traça",
   "models.processes.traceFallbackUsed": "S’ha fet servir l’alternativa",
-  "models.processes.traceIoWithheld": "Els resums depurats d’entrada i sortida s’amaguen perquè la captura de contingut està desactivada en aquest departament.",
+  "models.processes.traceIoWithheld":
+    "Els resums depurats d’entrada i sortida s’amaguen perquè la captura de contingut està desactivada en aquest departament.",
   "models.processes.traceLatency": "Latència",
   "models.processes.traceLatencyValue": "{ms} ms",
-  "models.processes.traceMeta": "Model {model} · Tokens d’entrada / sortida: {tokensIn, number} / {tokensOut, number} · {latency, number} ms · {cost}",
+  "models.processes.traceMeta":
+    "Model {model} · Tokens d’entrada / sortida: {tokensIn, number} / {tokensOut, number} · {latency, number} ms · {cost}",
   "models.processes.traceModel": "Model",
   "models.processes.traceOutput": "Resum de sortida amb dades ocultes",
   "models.processes.tracePrompt": "Resum de la instrucció amb dades ocultes",
   "models.processes.tracesAllStatuses": "Tots els estats",
-  "models.processes.tracesPrivacyHint": "Les traces es depuren segons l’ontologia i s’auditen. El filtre per persona està desactivat.",
+  "models.processes.tracesPrivacyHint":
+    "Les traces es depuren segons l’ontologia i s’auditen. El filtre per persona està desactivat.",
   "models.processes.tracesRefresh": "Actualitza les traces",
   "models.processes.tracesScope": "Abast de les traces",
   "models.processes.tracesScopeAll": "Tots els processos",
@@ -894,7 +1037,8 @@ export default {
   "models.releases.assetSensitivity": "ID d’etiqueta de confidencialitat",
   "models.releases.assetsTitle": "Recursos de models especialitzats entrenats",
   "models.releases.baseline": "Versió de referència",
-  "models.releases.budgetPreview": "Pressupost de reproducció estimat: {cost} per a {total, plural, one {# cas} other {# casos}} (capturats: {captured, number}, simulats: {simulated, number}). Sense efectes reals.",
+  "models.releases.budgetPreview":
+    "Pressupost de reproducció estimat: {cost} per a {total, plural, one {# cas} other {# casos}} (capturats: {captured, number}, simulats: {simulated, number}). Sense efectes reals.",
   "models.releases.candidate": "Versió candidata",
   "models.releases.checkGuardrails": "Comprova els controls",
   "models.releases.compare": "Compara",
@@ -904,13 +1048,17 @@ export default {
   "models.releases.evaluateAb": "Comprova la significació A/B",
   "models.releases.failingCases": "Casos amb errors de reproducció",
   "models.releases.feedbackDefaultAsker": "Equip de llançament d’IA",
-  "models.releases.feedbackOfferLead": "Ha començat el desplegament de {release}. Recull opinions breus dels departaments participants mentre supervises els controls.",
+  "models.releases.feedbackOfferLead":
+    "Ha començat el desplegament de {release}. Recull opinions breus dels departaments participants mentre supervises els controls.",
   "models.releases.feedbackOfferTitle": "Recull opinions sobre el desplegament",
-  "models.releases.feedbackRequestStarted": "S’ha iniciat la sol·licitud d’opinió dirigida als departaments del desplegament.",
-  "models.releases.guardrailsBreached": "Control incomplert: {count, plural, one {s’ha revertit automàticament # desplegament} other {s’han revertit automàticament # desplegaments}} amb avís P0.",
+  "models.releases.feedbackRequestStarted":
+    "S’ha iniciat la sol·licitud d’opinió dirigida als departaments del desplegament.",
+  "models.releases.guardrailsBreached":
+    "Control incomplert: {count, plural, one {s’ha revertit automàticament # desplegament} other {s’han revertit automàticament # desplegaments}} amb avís P0.",
   "models.releases.guardrailsOk": "Tots els controls dels desplegaments actius funcionen correctament.",
   "models.releases.keepCurrent": "Mantén el model actual",
-  "models.releases.lead": "Crea versions de tota la configuració d’IA de l’organització (rols de models, substitucions, habilitats, instruccions i polítiques), reprodueix els canvis en un entorn aïllat, desplega per departament amb controls o proves A/B i reverteix en un pas.",
+  "models.releases.lead":
+    "Crea versions de tota la configuració d’IA de l’organització (rols de models, substitucions, habilitats, instruccions i polítiques), reprodueix els canvis en un entorn aïllat, desplega per departament amb controls o proves A/B i reverteix en un pas.",
   "models.releases.listTitle": "Versions de configuració de la IA",
   "models.releases.maxAttentionP0": "Màxim d’alertes P0 per persona i dia",
   "models.releases.maxBadFeedbackPlaceholder": "P. ex., 25",
@@ -944,10 +1092,13 @@ export default {
   "models.releases.proposed": "S’ha proposat la versió v{version}.",
   "models.releases.proposeTitle": "Proposa una versió nova",
   "models.releases.registerAsset": "Registra el recurs entrenat",
-  "models.releases.replayBudgetCapNote": "Pressupost mensual de reproducció: {spent} de {limit} utilitzats (resten {remaining}).",
-  "models.releases.replayFailed": "La reproducció aïllada no ha superat el control ({failed, plural, one {# cas ha empitjorat} other {# casos han empitjorat}}). Promoció blocada.",
+  "models.releases.replayBudgetCapNote":
+    "Pressupost mensual de reproducció: {spent} de {limit} utilitzats (resten {remaining}).",
+  "models.releases.replayFailed":
+    "La reproducció aïllada no ha superat el control ({failed, plural, one {# cas ha empitjorat} other {# casos han empitjorat}}). Promoció blocada.",
   "models.releases.replayFailedSummary": "{acc} % (fallit, {count, plural, one {# cas} other {# casos}})",
-  "models.releases.replayPassed": "Reproducció aïllada superada ({acc} % de precisió, {intercepted, plural, one {# efecte simulat} other {# efectes simulats}}, 0 executats).",
+  "models.releases.replayPassed":
+    "Reproducció aïllada superada ({acc} % de precisió, {intercepted, plural, one {# efecte simulat} other {# efectes simulats}}, 0 executats).",
   "models.releases.replayPassedSummary": "{acc} % (superat, {count, plural, one {# cas} other {# casos}})",
   "models.releases.replayScore": "Última reproducció",
   "models.releases.replayShortFail": "{acc} % (fallit)",
@@ -959,7 +1110,8 @@ export default {
   "models.releases.rolloutTitle": "Desplegament per departament i experiment A/B",
   "models.releases.runReplay": "Reprodueix en un entorn aïllat",
   "models.releases.selectRelease": "Tria una versió que hagi superat la reproducció",
-  "models.releases.smallOrgProcessNote": "En organitzacions petites, les mètriques en directe poden trigar i fluctuar. Utilitza la reproducció aïllada i el desplegament per departament amb controls abans de les proves A/B estadístiques.",
+  "models.releases.smallOrgProcessNote":
+    "En organitzacions petites, les mètriques en directe poden trigar i fluctuar. Utilitza la reproducció aïllada i el desplegament per departament amb controls abans de les proves A/B estadístiques.",
   "models.releases.startFeedbackRequest": "Demana l’opinió dels departaments del desplegament",
   "models.releases.startRollout": "Inicia el desplegament",
   "models.releases.status": "Estat",
@@ -968,14 +1120,17 @@ export default {
   "models.roles.change": "Canvia",
   "models.roles.changeName": "Canvia {role}",
   "models.roles.chat": "Model principal",
-  "models.roles.chat.about": "Model de secretaria per a Copilot, treball autònom, redacció, actes, fluxos i respostes basades en coneixements",
-  "models.roles.editLead": "Canviar el rol actualitza alhora totes les funcions actives que el segueixen. Les substitucions explícites conserven els seus models.",
+  "models.roles.chat.about":
+    "Model de secretaria per a Copilot, treball autònom, redacció, actes, fluxos i respostes basades en coneixements",
+  "models.roles.editLead":
+    "Canviar el rol actualitza alhora totes les funcions actives que el segueixen. Les substitucions explícites conserven els seus models.",
   "models.roles.editTitle": "Canvia {role}",
   "models.roles.embedding": "Incrustacions vectorials",
   "models.roles.embedding.about": "Converteix text en vectors per cercar coneixement",
   "models.roles.fallback": "Alternativa",
   "models.roles.fast": "Model ràpid",
-  "models.roles.fast.about": "Model ràpid i econòmic per a la classificació, les decisions de torn i la neteja del dictat",
+  "models.roles.fast.about":
+    "Model ràpid i econòmic per a la classificació, les decisions de torn i la neteja del dictat",
   "models.roles.following": "Herència i substitucions",
   "models.roles.followingCount": "{count, plural, one {# funció} other {# funcions}}",
   "models.roles.fromDefault": "Valor predeterminat del desplegament",
@@ -983,16 +1138,20 @@ export default {
   "models.roles.handlesImagesIn": "També processa imatges d’entrada",
   "models.roles.image": "Imatges de sortida",
   "models.roles.image.about": "Genera imatges i il·lustracions",
-  "models.roles.impactAffected": "{count, plural, one {# funció activa canviarà immediatament a aquest model: {names}} other {# funcions actives canviaran immediatament a aquest model: {names}}}",
+  "models.roles.impactAffected":
+    "{count, plural, one {# funció activa canviarà immediatament a aquest model: {names}} other {# funcions actives canviaran immediatament a aquest model: {names}}}",
   "models.roles.impactCost": "Cost estimat a 30 dies: {current} → {projected} ({delta})",
   "models.roles.impactLoading": "S’està calculant l’impacte…",
   "models.roles.impactNone": "Cap funció activa segueix aquest rol. Desar-lo no activa funcions.",
   "models.roles.impactNoPrice": "Despesa actual en 30 dies: {current}. Fixa preus a Models per estimar la variació.",
-  "models.roles.impactOverrides": "{count, plural, one {# substitució explícita conserva el model.} other {# substitucions explícites conserven els models.}}",
+  "models.roles.impactOverrides":
+    "{count, plural, one {# substitució explícita conserva el model.} other {# substitucions explícites conserven els models.}}",
   "models.roles.impactTitle": "Resum de l’impacte",
-  "models.roles.lead": "Tria un model per a cada rol. Cada funció d’IA segueix el seu rol tret que el substitueixis. Configurar rols no activa cap funció.",
+  "models.roles.lead":
+    "Tria un model per a cada rol. Cada funció d’IA segueix el seu rol tret que el substitueixis. Configurar rols no activa cap funció.",
   "models.roles.model": "Model",
-  "models.roles.noConnections": "Encara no hi ha proveïdors de models connectats. Afegeix una connexió abans d’assignar models als rols.",
+  "models.roles.noConnections":
+    "Encara no hi ha proveïdors de models connectats. Afegeix una connexió abans d’assignar models als rols.",
   "models.roles.noFallback": "Cap",
   "models.roles.overrideBy": "Definit per {who}",
   "models.roles.overrideNoReason": "sense motiu indicat",
@@ -1000,8 +1159,10 @@ export default {
   "models.roles.overridesOf": "Mostra les substitucions de {role}",
   "models.roles.reasoningEffortBadge": "Raonament: {effort}",
   "models.roles.replayFirst": "Reprodueix primer",
-  "models.roles.replayFirstFailed": "La versió candidata v{version} ha fallat en la reproducció aïllada ({failed, plural, one {# cas ha empitjorat} other {# casos han empitjorat}}). Revisa els errors a sota abans de promoure-la.",
-  "models.roles.replayFirstPassed": "La versió candidata v{version} ha superat la reproducció aïllada ({acc} % de precisió, {intercepted, plural, one {# efecte simulat} other {# efectes simulats}}). Revisa-la i desplega-la o promou-la a sota.",
+  "models.roles.replayFirstFailed":
+    "La versió candidata v{version} ha fallat en la reproducció aïllada ({failed, plural, one {# cas ha empitjorat} other {# casos han empitjorat}}). Revisa els errors a sota abans de promoure-la.",
+  "models.roles.replayFirstPassed":
+    "La versió candidata v{version} ha superat la reproducció aïllada ({acc} % de precisió, {intercepted, plural, one {# efecte simulat} other {# efectes simulats}}). Revisa-la i desplega-la o promou-la a sota.",
   "models.roles.replaying": "S’està reproduint…",
   "models.roles.replayReleaseDescription": "Versió candidata que canvia {role} a {model}",
   "models.roles.replayReleaseName": "Actualitza {role}",
@@ -1027,31 +1188,38 @@ export default {
   "models.setup.allOn": "Totes les funcions estan activades.",
   "models.setup.backRoles": "Torna als rols",
   "models.setup.boundaries.autonomy.forMe": "Actua pel membre — pregunta abans d’afectar els altres",
-  "models.setup.boundaries.autonomy.forMeAndOthers": "Permet regles dels membres per a accions d’equip (subjectes a revisió)",
+  "models.setup.boundaries.autonomy.forMeAndOthers":
+    "Permet regles dels membres per a accions d’equip (subjectes a revisió)",
   "models.setup.boundaries.autonomy.label": "Límit d’autonomia de l’agent",
   "models.setup.boundaries.autonomy.suggest": "Només suggeriments — pregunta sempre abans d’actuar",
   "models.setup.boundaries.currentEffect": "En vigor: {value}",
   "models.setup.boundaries.inherit": "Utilitza el valor predeterminat de l’espai",
   "models.setup.boundaries.locked": "Blocat per la política de desplegament: {reason}",
-  "models.setup.boundaries.note": "Els agents preparen i recomanen. Per defecte, les accions autònomes queden com a canvis pendents de revisió.",
-  "models.setup.boundaries.personalSkills.false": "Només habilitats de l’organització — habilitats personals desactivades",
+  "models.setup.boundaries.note":
+    "Els agents preparen i recomanen. Per defecte, les accions autònomes queden com a canvis pendents de revisió.",
+  "models.setup.boundaries.personalSkills.false":
+    "Només habilitats de l’organització — habilitats personals desactivades",
   "models.setup.boundaries.personalSkills.label": "Habilitats personals creades pels membres",
   "models.setup.boundaries.personalSkills.true": "Permès — els membres poden crear i utilitzar habilitats personals",
   "models.setup.boundaries.previewEffect": "S’aplicarà en confirmar: {value}",
   "models.setup.boundaries.proactive.false": "Desactivat — els agents només responen a petició",
   "models.setup.boundaries.proactive.label": "Comprovacions proactives en segon pla",
-  "models.setup.boundaries.proactive.true": "Permès — els membres poden deixar que l’agent faci comprovacions proactives",
+  "models.setup.boundaries.proactive.true":
+    "Permès — els membres poden deixar que l’agent faci comprovacions proactives",
   "models.setup.boundaries.title": "Límits de seguretat d’IA de l’organització",
   "models.setup.confirm": "Activa les funcions marcades",
   "models.setup.confirmMain": "Confirma el model principal",
   "models.setup.connect": "Connecta",
-  "models.setup.connection.description": "Tens una clau de proveïdor o un model local? Connecta’l a continuació. Només desarem la connexió quan respongui un model.",
+  "models.setup.connection.description":
+    "Tens una clau de proveïdor o un model local? Connecta’l a continuació. Només desarem la connexió quan respongui un model.",
   "models.setup.connection.meanwhile": "Els agents no poden respondre i no es pot activar cap funció d’IA.",
-  "models.setup.connection.optionalNote": "Pots utilitzar l’espai i explorar exemples sectorials sense IA. Per afegir un assistent més tard, ves a Consola d’administració › Aplicacions › Models i polítiques d’IA.",
+  "models.setup.connection.optionalNote":
+    "Pots utilitzar l’espai i explorar exemples sectorials sense IA. Per afegir un assistent més tard, ves a Consola d’administració › Aplicacions › Models i polítiques d’IA.",
   "models.setup.connection.skip": "Omet la configuració de la IA de moment",
   "models.setup.connection.title": "Un model que funcioni",
   "models.setup.fast": "Model ràpid (opcional)",
-  "models.setup.fastHint": "Per a respostes ràpides, neteja del dictat i traducció en directe si no hi ha traductor específic.",
+  "models.setup.fastHint":
+    "Per a respostes ràpides, neteja del dictat i traducció en directe si no hi ha traductor específic.",
   "models.setup.features.alsoSelect": "Selecciona també {feature} per utilitzar les funcions triades.",
   "models.setup.features.batchAllOnDemand": "Selecciona totes les funcions a petició",
   "models.setup.features.batchClearAll": "Esborra-ho tot",
@@ -1059,10 +1227,12 @@ export default {
   "models.setup.features.clear": "Esborra",
   "models.setup.features.clearGroup": "Desmarca-ho tot a {group}",
   "models.setup.features.confirm": "{count, plural, one {Activa # funció} other {Activa # funcions}}",
-  "models.setup.features.description": "Revisa les funcions suggerides i les dades que envien. Quan confirmis, els membres les podran utilitzar. Els micròfons es mantindran apagats fins que es facin servir en una trucada. Tria el conjunt recomanat o selecciona les funcions individualment.",
+  "models.setup.features.description":
+    "Revisa les funcions suggerides i les dades que envien. Quan confirmis, els membres les podran utilitzar. Els micròfons es mantindran apagats fins que es facin servir en una trucada. Tria el conjunt recomanat o selecciona les funcions individualment.",
   "models.setup.features.followsRole": "Segueix {role} ({model})",
   "models.setup.features.groupBackground": "Funcions automàtiques en segon pla",
-  "models.setup.features.groupBackgroundHint": "S’executen automàticament segons un horari o esdeveniment. No es preseleccionen mai. Revisa quines dades envia cadascuna abans d’activar-les.",
+  "models.setup.features.groupBackgroundHint":
+    "S’executen automàticament segons un horari o esdeveniment. No es preseleccionen mai. Revisa quines dades envia cadascuna abans d’activar-les.",
   "models.setup.features.groupOnDemand": "Funcions d’IA a petició",
   "models.setup.features.groupOnDemandHint": "Només s’executen si un membre o programa ho demana expressament.",
   "models.setup.features.itself": "S’executa automàticament i envia {sends}. No es preselecciona mai.",
@@ -1071,7 +1241,8 @@ export default {
   "models.setup.features.missingRole": "Cal un model per a {role}",
   "models.setup.features.model": "Utilitza {model}",
   "models.setup.features.noModel": "Encara no hi ha cap model adequat",
-  "models.setup.features.noneReady": "No hi ha més funcions d’IA a punt amb els models actuals. Pots continuar i activar-les després a Consola d’administració › Aplicacions › Models i polítiques d’IA.",
+  "models.setup.features.noneReady":
+    "No hi ha més funcions d’IA a punt amb els models actuals. Pots continuar i activar-les després a Consola d’administració › Aplicacions › Models i polítiques d’IA.",
   "models.setup.features.selectAll": "Selecciona-ho tot",
   "models.setup.features.selectAllGroup": "Selecciona-ho tot a {group}",
   "models.setup.features.selectedCount": "{selected} de {ready} disponibles seleccionades",
@@ -1081,25 +1252,33 @@ export default {
   "models.setup.keyHint": "Es desa xifrada al servidor i no es torna a mostrar.",
   "models.setup.keyOptional": "Clau de l’API, si cal",
   "models.setup.later": "Més tard",
-  "models.setup.lead": "Revisa què envia cada funció. Activa les recomanades o tria les que vulguis. Les funcions en segon pla no estan marcades per defecte.",
+  "models.setup.lead":
+    "Revisa què envia cada funció. Activa les recomanades o tria les que vulguis. Les funcions en segon pla no estan marcades per defecte.",
   "models.setup.main": "Model principal",
-  "models.setup.mainHint": "Per a converses amb Copilot, ajuda d’escriptura, anàlisi en profunditat i actes de reunions.",
-  "models.setup.mainLead": "Proposta de {connection}. Les funcions el faran servir quan les activis. Confirmar el model no activa res.",
+  "models.setup.mainHint":
+    "Per a converses amb Copilot, ajuda d’escriptura, anàlisi en profunditat i actes de reunions.",
+  "models.setup.mainLead":
+    "Proposta de {connection}. Les funcions el faran servir quan les activis. Confirmar el model no activa res.",
   "models.setup.mainTitle": "Model principal",
-  "models.setup.moreLead": "Revisa els models suggerits abans de confirmar. Pots canviar-los i definir alternatives a Consola d’administració › Aplicacions › Models i polítiques d’IA.",
+  "models.setup.moreLead":
+    "Revisa els models suggerits abans de confirmar. Pots canviar-los i definir alternatives a Consola d’administració › Aplicacions › Models i polítiques d’IA.",
   "models.setup.nextFeatures": "Desa els rols i continua",
   "models.setup.none": "Cap de moment",
-  "models.setup.offer": "Afegir una connexió no activa cap funció d’IA. Tria a la configuració ràpida quines funcions activar i amb quins models.",
+  "models.setup.offer":
+    "Afegir una connexió no activa cap funció d’IA. Tria a la configuració ràpida quines funcions activar i amb quins models.",
   "models.setup.open": "Configuració ràpida",
   "models.setup.provider": "Proveïdor",
   "models.setup.reasoningEffort": "Esforç de raonament",
-  "models.setup.reasoningEffortHint": "Controla quant raona el model abans de respondre. Després pots canviar-ho per rol a Consola d’administració › Aplicacions › Models i polítiques d’IA.",
-  "models.setup.recommendations.allowRecording": "Permet que els amfitrions autoritzats de totes les organitzacions gravin reunions. Aquest paràmetre de desplegament independent no inicia la gravació automàticament.",
+  "models.setup.reasoningEffortHint":
+    "Controla quant raona el model abans de respondre. Després pots canviar-ho per rol a Consola d’administració › Aplicacions › Models i polítiques d’IA.",
+  "models.setup.recommendations.allowRecording":
+    "Permet que els amfitrions autoritzats de totes les organitzacions gravin reunions. Aquest paràmetre de desplegament independent no inicia la gravació automàticament.",
   "models.setup.recommendations.data": "Aquestes funcions poden enviar {data} a {models}.",
   "models.setup.recommendations.done": "S’han activat les funcions recomanades.",
   "models.setup.recommendations.enable": "Activa les funcions recomanades",
   "models.setup.recommendations.list": "Recomanacions per a la teva organització: {names}.",
-  "models.setup.recommendations.meetings": "Les transcripcions i actes de reunió es poden generar a petició o segons les polítiques d’automatització existents. La configuració de gravació automàtica no canvia.",
+  "models.setup.recommendations.meetings":
+    "Les transcripcions i actes de reunió es poden generar a petició o segons les polítiques d’automatització existents. La configuració de gravació automàtica no canvia.",
   "models.setup.rolesLead": "Tria primer els models dels rols de l’organització. Configurar rols no activa cap funció.",
   "models.setup.scope.deployment": "Configuració del desplegament · s’aplica a tot l’espai de treball",
   "models.setup.scope.organization": "Configuració de l’organització · s’aplica a tots els membres",
@@ -1107,25 +1286,30 @@ export default {
   "models.setup.speech.connectDedicated": "Connecta un proveïdor de veu específic",
   "models.setup.speech.continue": "Continua",
   "models.setup.speech.customModelId": "ID de model de transcripció personalitzat",
-  "models.setup.speech.customModelIdHint": "Introdueix un ID de model de transcripció compatible amb el punt final /audio/transcriptions del proveïdor.",
-  "models.setup.speech.description": "Converteix en text l’entrada de veu i els enregistraments de reunions. Tria un model d’una connexió existent o connecta un proveïdor de veu a text. Pots fer-ho més endavant.",
+  "models.setup.speech.customModelIdHint":
+    "Introdueix un ID de model de transcripció compatible amb el punt final /audio/transcriptions del proveïdor.",
+  "models.setup.speech.description":
+    "Converteix en text l’entrada de veu i els enregistraments de reunions. Tria un model d’una connexió existent o connecta un proveïdor de veu a text. Pots fer-ho més endavant.",
   "models.setup.speech.meanwhile": "L’entrada de veu no està disponible. Un avís indica que cal un model de veu.",
   "models.setup.speech.model": "Model de veu a text",
   "models.setup.speech.modelAuto": "Detecta automàticament al proveïdor",
   "models.setup.speech.modelChoice": "Model de transcripció",
-  "models.setup.speech.modelChoiceHint": "Tria un model integrat del proveïdor, detecta’l automàticament a la llista o introdueix un ID de model personalitzat.",
+  "models.setup.speech.modelChoiceHint":
+    "Tria un model integrat del proveïdor, detecta’l automàticament a la llista o introdueix un ID de model personalitzat.",
   "models.setup.speech.modelCustomOption": "ID de model personalitzat…",
   "models.setup.speech.modelIdPlaceholder": "p. ex., whisper-large-v3-turbo, gpt-4o-mini-transcribe o qwen3-asr-flash",
   "models.setup.speech.modelOption": "{id} — {note}",
   "models.setup.speech.modelRecommended": "{id} (recomanat) — {note}",
-  "models.setup.speech.none": "Cap connexió actual ofereix un model de veu a text. Per exemple, DeepSeek i Anthropic no ofereixen /audio/transcriptions. Connecta un proveïdor de veu a continuació o fes-ho més tard.",
+  "models.setup.speech.none":
+    "Cap connexió actual ofereix un model de veu a text. Per exemple, DeepSeek i Anthropic no ofereixen /audio/transcriptions. Connecta un proveïdor de veu a continuació o fes-ho més tard.",
   "models.setup.speech.probing": "S’està provant /audio/transcriptions amb 0,5 segons de silenci abans de desar…",
   "models.setup.speech.provider": "Proveïdor de veu a text",
   "models.setup.speech.testAndConnect": "Verifica i connecta",
   "models.setup.speech.testing": "S’està verificant la transcripció…",
   "models.setup.speech.title": "Model de veu a text",
   "models.setup.speech.useExisting": "Tria una connexió existent",
-  "models.setup.speech.verifiedDetail": "{model} a {connection} ha respost a la prova de transcripció en {ms} ms i s’ha configurat per a l’entrada de veu i la transcripció de reunions.",
+  "models.setup.speech.verifiedDetail":
+    "{model} a {connection} ha respost a la prova de transcripció en {ms} ms i s’ha configurat per a l’entrada de veu i la transcripció de reunions.",
   "models.setup.speech.verifiedTitle": "Model de veu a text verificat",
   "models.setup.stepFeatures": "Pas 2 de 2: tria les funcions",
   "models.setup.stepRoles": "Pas 1 de 2: confirma els models",
@@ -1136,14 +1320,17 @@ export default {
   "models.setup.tts.connectOption": "Connecta un proveïdor de text a veu…",
   "models.setup.tts.customModelId": "ID de model de text a veu personalitzat",
   "models.setup.tts.customModelIdHint": "Introdueix un ID de model de text a veu compatible amb aquest proveïdor.",
-  "models.setup.tts.description": "Opcional. Per llegir en veu alta, interpretar reunions i donar veu als agents. Tria Cap per ometre la síntesi de veu.",
+  "models.setup.tts.description":
+    "Opcional. Per llegir en veu alta, interpretar reunions i donar veu als agents. Tria Cap per ometre la síntesi de veu.",
   "models.setup.tts.key": "Clau de l’API de text a veu",
   "models.setup.tts.keyOptional": "Clau de l’API de text a veu, si cal",
   "models.setup.tts.model": "Model de lectura en veu alta",
   "models.setup.tts.modelChoice": "Model de text a veu",
-  "models.setup.tts.modelChoiceHint": "Tria un model de lectura integrat del proveïdor, detecta’l automàticament a la llista o introdueix un ID de model personalitzat.",
+  "models.setup.tts.modelChoiceHint":
+    "Tria un model de lectura integrat del proveïdor, detecta’l automàticament a la llista o introdueix un ID de model personalitzat.",
   "models.setup.tts.modelIdPlaceholder": "p. ex., gpt-4o-mini-tts, gemini-3.8-flash-tts o google/gemini-3.8-flash-tts",
-  "models.setup.tts.noneHint": "Cap connexió actual ofereix un model de text a veu. OpenAI, Google Gemini, OpenRouter i els servidors compatibles amb OpenAI admeten la lectura en veu alta. Omet aquest pas o tria «Connecta un proveïdor de text a veu…» a dalt.",
+  "models.setup.tts.noneHint":
+    "Cap connexió actual ofereix un model de text a veu. OpenAI, Google Gemini, OpenRouter i els servidors compatibles amb OpenAI admeten la lectura en veu alta. Omet aquest pas o tria «Connecta un proveïdor de text a veu…» a dalt.",
   "models.setup.tts.noneOption": "Cap (omet de moment)",
   "models.setup.tts.probing": "S’està provant breument la conversió de text a veu en directe abans de desar…",
   "models.setup.tts.provider": "Proveïdor de text a veu",
@@ -1153,7 +1340,8 @@ export default {
   "models.setup.tts.testAndConnect": "Verifica i connecta la veu",
   "models.setup.tts.testing": "S’està verificant la síntesi de veu…",
   "models.setup.tts.title": "Lectura en veu alta (text a veu)",
-  "models.setup.tts.verifiedDetail": "{model} a {connection} ha respost a la prova de síntesi de veu en {ms} ms i s’ha configurat per llegir en veu alta.",
+  "models.setup.tts.verifiedDetail":
+    "{model} a {connection} ha respost a la prova de síntesi de veu en {ms} ms i s’ha configurat per llegir en veu alta.",
   "models.setup.tts.verifiedTitle": "Model de lectura en veu alta verificat",
   "models.state.accepted": "Acceptat",
   "models.state.active": "Actiu",
@@ -1185,7 +1373,8 @@ export default {
   "models.state.unavailable": "No disponible",
   "models.state.unsupported": "Encara no compatible",
   "models.suiteDisabledTab.action": "Obre Paquets de funcions",
-  "models.suiteDisabledTab.body": "Per utilitzar Dades d’aprenentatge i Versions, activa «Operacions d’IA i conjunts de dades» a Consola d’administració › Compte › Conjunts de funcions.",
+  "models.suiteDisabledTab.body":
+    "Per utilitzar Dades d’aprenentatge i Versions, activa «Operacions d’IA i conjunts de dades» a Consola d’administració › Compte › Conjunts de funcions.",
   "models.tab.connections": "Connexions",
   "models.tab.features": "Funcions",
   "models.tab.learning": "Dades d’aprenentatge",
@@ -1204,7 +1393,8 @@ export default {
   "models.usage.more": "Mostra’n més",
   "models.usage.none": "Encara no s’ha cridat cap model.",
   "models.usage.outcome": "Resultat",
-  "models.usage.outside": "Els agents externs usen models propis sense cost de model per a l’organització. Només es mostren a la seva aplicació els serveis de l’espai que invoquen.",
+  "models.usage.outside":
+    "Els agents externs usen models propis sense cost de model per a l’organització. Només es mostren a la seva aplicació els serveis de l’espai que invoquen.",
   "models.usage.refresh": "Actualitza",
   "models.usage.seconds": "{seconds} s",
   "models.usage.through": "mitjançant {app}",
@@ -1221,5 +1411,5 @@ export default {
   "models.uses.removeFallback": "Treu l’alternativa {model}",
   "models.uses.status": "Estat",
   "models.uses.turn": "Utilitza IA per a «{use}»",
-  "models.uses.use": "Ús"
+  "models.uses.use": "Ús",
 };

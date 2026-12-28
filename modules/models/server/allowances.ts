@@ -36,63 +36,78 @@ export const allowanceKeys = {
   driveOrganize: "models.allowance.driveOrganize",
 } as const satisfies Record<ModelAllowance, string>;
 
-export const allowanceDefinitions: readonly AllowanceDefinition[] = [{
-  id: "docStyleImitation",
-  key: allowanceKeys.docStyleImitation,
-  name: "Imitate document formatting or writing style",
-  period: "month",
-  default: 30,
-  label: "AI allowances: imitate document formatting or writing style (per month)",
-  description: "How many times each person may draft a document imitating a sample document's structure or writing style in a calendar month (UTC). 30 by default, Google Workspace Business Plus's published monthly allowance. Set to 0 to pause.",
-}, {
-  id: "imageGeneration",
-  key: allowanceKeys.imageGeneration,
-  name: "Image generation",
-  period: "month",
-  default: 30,
-  label: "AI allowances: image generation (per month)",
-  description: "How many images each person may generate through image models in a calendar month (UTC). 30 by default, Google Workspace Business Plus's published monthly allowance for shared premium image generation. Set to 0 to pause.",
-}, {
-  id: "presentationGeneration",
-  key: allowanceKeys.presentationGeneration,
-  name: "Generate presentations",
-  period: "day",
-  default: 20,
-  label: "AI allowances: generate presentations (per day)",
-  description: "How many presentations each person may generate from an approved outline in a calendar day (UTC). 20 by default, Google Workspace Business Plus's published daily allowance. Set to 0 to pause.",
-}, {
-  id: "sheetGeneration",
-  key: allowanceKeys.sheetGeneration,
-  name: "Generate and revise spreadsheets",
-  period: "month",
-  default: 100,
-  label: "AI allowances: generate and revise spreadsheets (per month)",
-  description: "How many times each person may generate or revise spreadsheets with a model in a calendar month (UTC). 100 by default, Google Workspace Business Plus's published monthly allowance. Set to 0 to pause.",
-}, {
-  id: "sheetCanvas",
-  key: allowanceKeys.sheetCanvas,
-  name: "Create a spreadsheet canvas",
-  period: "month",
-  default: 60,
-  label: "AI allowances: create a spreadsheet canvas (per month)",
-  description: "How many times each person may generate or refine a spreadsheet canvas with a model in a calendar month (UTC). 60 by default, Google Workspace Business Plus's published monthly allowance. Set to 0 to pause.",
-}, {
-  id: "pdfSpokenSummary",
-  key: allowanceKeys.pdfSpokenSummary,
-  name: "Spoken summary of a PDF",
-  period: "day",
-  default: 20,
-  label: "AI allowances: spoken summary of a PDF (per day)",
-  description: "How many spoken audio summaries of PDF files each person may generate in a calendar day (UTC). 20 by default, Google Workspace Business Plus's published daily allowance. Set to 0 to pause.",
-}, {
-  id: "driveOrganize",
-  key: allowanceKeys.driveOrganize,
-  name: "Organize Drive files with a model",
-  period: "month",
-  default: 30,
-  label: "AI allowances: organize Drive files with a model (per month)",
-  description: "How many times each person may preview an AI-assisted organization plan for Drive files in a calendar month (UTC). 30 by default, Google Workspace Business Plus's published monthly allowance. Set to 0 to pause.",
-}];
+export const allowanceDefinitions: readonly AllowanceDefinition[] = [
+  {
+    id: "docStyleImitation",
+    key: allowanceKeys.docStyleImitation,
+    name: "Imitate document formatting or writing style",
+    period: "month",
+    default: 30,
+    label: "AI allowances: imitate document formatting or writing style (per month)",
+    description:
+      "How many times each person may draft a document imitating a sample document's structure or writing style in a calendar month (UTC). 30 by default, Google Workspace Business Plus's published monthly allowance. Set to 0 to pause.",
+  },
+  {
+    id: "imageGeneration",
+    key: allowanceKeys.imageGeneration,
+    name: "Image generation",
+    period: "month",
+    default: 30,
+    label: "AI allowances: image generation (per month)",
+    description:
+      "How many images each person may generate through image models in a calendar month (UTC). 30 by default, Google Workspace Business Plus's published monthly allowance for shared premium image generation. Set to 0 to pause.",
+  },
+  {
+    id: "presentationGeneration",
+    key: allowanceKeys.presentationGeneration,
+    name: "Generate presentations",
+    period: "day",
+    default: 20,
+    label: "AI allowances: generate presentations (per day)",
+    description:
+      "How many presentations each person may generate from an approved outline in a calendar day (UTC). 20 by default, Google Workspace Business Plus's published daily allowance. Set to 0 to pause.",
+  },
+  {
+    id: "sheetGeneration",
+    key: allowanceKeys.sheetGeneration,
+    name: "Generate and revise spreadsheets",
+    period: "month",
+    default: 100,
+    label: "AI allowances: generate and revise spreadsheets (per month)",
+    description:
+      "How many times each person may generate or revise spreadsheets with a model in a calendar month (UTC). 100 by default, Google Workspace Business Plus's published monthly allowance. Set to 0 to pause.",
+  },
+  {
+    id: "sheetCanvas",
+    key: allowanceKeys.sheetCanvas,
+    name: "Create a spreadsheet canvas",
+    period: "month",
+    default: 60,
+    label: "AI allowances: create a spreadsheet canvas (per month)",
+    description:
+      "How many times each person may generate or refine a spreadsheet canvas with a model in a calendar month (UTC). 60 by default, Google Workspace Business Plus's published monthly allowance. Set to 0 to pause.",
+  },
+  {
+    id: "pdfSpokenSummary",
+    key: allowanceKeys.pdfSpokenSummary,
+    name: "Spoken summary of a PDF",
+    period: "day",
+    default: 20,
+    label: "AI allowances: spoken summary of a PDF (per day)",
+    description:
+      "How many spoken audio summaries of PDF files each person may generate in a calendar day (UTC). 20 by default, Google Workspace Business Plus's published daily allowance. Set to 0 to pause.",
+  },
+  {
+    id: "driveOrganize",
+    key: allowanceKeys.driveOrganize,
+    name: "Organize Drive files with a model",
+    period: "month",
+    default: 30,
+    label: "AI allowances: organize Drive files with a model (per month)",
+    description:
+      "How many times each person may preview an AI-assisted organization plan for Drive files in a calendar month (UTC). 30 by default, Google Workspace Business Plus's published monthly allowance. Set to 0 to pause.",
+  },
+];
 
 const byId = new Map<ModelAllowance, AllowanceDefinition>(allowanceDefinitions.map((entry) => [entry.id, entry]));
 
@@ -129,26 +144,33 @@ const dayFormat = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeri
 /** Computes the [periodStart, resetsAt) UTC bounds and formatted reset day for an allowance period. */
 export function allowanceWindow(period: AllowancePeriod, at: number): AllowanceWindow {
   const date = new Date(at);
-  const periodStart = period === "month"
-    ? Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)
-    : Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-  const resetsAt = period === "month"
-    ? Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1)
-    : Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1);
+  const periodStart =
+    period === "month"
+      ? Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)
+      : Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const resetsAt =
+    period === "month"
+      ? Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1)
+      : Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1);
   const resetDate = new Date(resetsAt).toISOString().slice(0, 10);
   const resetDay = dayFormat.format(resetsAt);
   return { periodStart, resetsAt, resetDate, resetDay };
 }
 
 /** Builds a structured 429 refusal naming the allowance, its number and the day it starts again (GEN-013, GEN-AT-11). */
-export function allowanceRefused(id: ModelAllowance, limit: number, used: number, at: number, providerContacted = false): WorkspaceError {
+export function allowanceRefused(
+  id: ModelAllowance,
+  limit: number,
+  used: number,
+  at: number,
+  providerContacted = false,
+): WorkspaceError {
   const definition = allowanceOf(id);
   const window = allowanceWindow(definition.period, at);
   const cadence = definition.period === "month" ? "monthly" : "daily";
   const per = definition.period === "month" ? "per month" : "per day";
-  const suffix = limit === 0
-    ? ", or once an administrator raises the allowance in Admin › Apps › AI models › Policies."
-    : ".";
+  const suffix =
+    limit === 0 ? ", or once an administrator raises the allowance in Admin › Apps › AI models › Policies." : ".";
   const message = `You have reached the ${cadence} allowance for ${definition.name} (${limit} ${per}). It starts again on ${window.resetDay} (UTC)${suffix}`;
   return new WorkspaceError("rate_limited", message, {
     retryable: false,
@@ -174,7 +196,12 @@ export function allowanceDenied(error: unknown): error is WorkspaceError {
 }
 
 /** Reads the effective organization allowance limit and current UTC period bounds for one call. */
-export async function allowanceLimitFor(configuration: ConfigurationService, workspace: string, id: ModelAllowance, at: number): Promise<ModelAllowanceLimit> {
+export async function allowanceLimitFor(
+  configuration: ConfigurationService,
+  workspace: string,
+  id: ModelAllowance,
+  at: number,
+): Promise<ModelAllowanceLimit> {
   const definition = allowanceOf(id);
   const configured = await configuration.value<number>(definition.key, placesOf(workspace));
   const limit = configured ?? definition.default;
@@ -203,10 +230,26 @@ const allowanceItemSchema: JsonSchema = {
     id: { type: "string", enum: [...modelAllowances], description: "The allowance identifier." },
     setting: { type: "string", description: "The organization setting key that configures this allowance." },
     name: { type: "string", description: "The allowance's display name." },
-    period: { type: "string", enum: ["month", "day"], description: "Whether the allowance counts per UTC calendar month or per UTC calendar day." },
-    limit: { type: "integer", minimum: 0, description: "How many requests the caller is allowed in the current period." },
-    used: { type: "integer", minimum: 0, description: "How many requests the caller has used or holds in flight in the current period." },
-    remaining: { type: "integer", minimum: 0, description: "How many requests remain for the caller in the current period." },
+    period: {
+      type: "string",
+      enum: ["month", "day"],
+      description: "Whether the allowance counts per UTC calendar month or per UTC calendar day.",
+    },
+    limit: {
+      type: "integer",
+      minimum: 0,
+      description: "How many requests the caller is allowed in the current period.",
+    },
+    used: {
+      type: "integer",
+      minimum: 0,
+      description: "How many requests the caller has used or holds in flight in the current period.",
+    },
+    remaining: {
+      type: "integer",
+      minimum: 0,
+      description: "How many requests remain for the caller in the current period.",
+    },
     periodStart: { type: "number", description: "Start of the current period in milliseconds since epoch (UTC)." },
     resetsAt: { type: "number", description: "When the allowance starts again, in milliseconds since epoch (UTC)." },
     resetDate: { type: "string", description: "The UTC calendar date (YYYY-MM-DD) when the allowance starts again." },
@@ -222,59 +265,83 @@ export interface AllowanceCapabilityOptions {
 export function allowanceCapabilitiesOf(options: AllowanceCapabilityOptions): Capability[] {
   const { configuration, repository } = options;
   const now = options.now ?? Date.now;
-  const capability = <Input,>(definition: CapabilityDefinition, run: (input: Input, context: ExecutionContext) => unknown): Capability =>
-    ({ definition, run: run as Capability["run"] });
+  const capability = <Input>(
+    definition: CapabilityDefinition,
+    run: (input: Input, context: ExecutionContext) => unknown,
+  ): Capability => ({ definition, run: run as Capability["run"] });
 
   return [
-    capability<{ allowance?: ModelAllowance }>({
-      version: 1,
-      module: "models",
-      execution: "inline",
-      channels: ["http", "mcp", "cli", "automation"],
-      openWorld: false,
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      requires: { scopes: ["read"] },
-      id: "models.allowances.get",
-      acts: [{ act: "read", resource: "models.policy" }],
-      description: "The caller's current AI feature allowances in their organization: each allowance's name, setting key, period (month or day, UTC), organization limit, how many the caller has used in the current period, how many remain and the date it starts again.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          allowance: { type: "string", enum: [...modelAllowances], description: "Optional allowance id to inspect. Left out, every allowance is returned." },
+    capability<{ allowance?: ModelAllowance }>(
+      {
+        version: 1,
+        module: "models",
+        execution: "inline",
+        channels: ["http", "mcp", "cli", "automation"],
+        openWorld: false,
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        requires: { scopes: ["read"] },
+        id: "models.allowances.get",
+        acts: [{ act: "read", resource: "models.policy" }],
+        description:
+          "The caller's current AI feature allowances in their organization: each allowance's name, setting key, period (month or day, UTC), organization limit, how many the caller has used in the current period, how many remain and the date it starts again.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            allowance: {
+              type: "string",
+              enum: [...modelAllowances],
+              description: "Optional allowance id to inspect. Left out, every allowance is returned.",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          required: ["allowances"],
+          additionalProperties: false,
+          properties: {
+            allowances: { type: "array", items: allowanceItemSchema },
+          },
         },
       },
-      output: {
-        type: "object",
-        required: ["allowances"],
-        additionalProperties: false,
-        properties: {
-          allowances: { type: "array", items: allowanceItemSchema },
-        },
+      async (input, context) => {
+        const at = now();
+        const selected = input.allowance ? [allowanceOf(input.allowance)] : allowanceDefinitions;
+        const allowances: AllowanceStatus[] = await Promise.all(
+          selected.map(async (definition) => {
+            const { limit, periodStart, periodEnd } = await allowanceLimitFor(
+              configuration,
+              context.workspace,
+              definition.id,
+              at,
+            );
+            const used = await repository.allowanceUsed(
+              context.workspace,
+              context.actor.id,
+              definition.id,
+              periodStart,
+              periodEnd,
+              at,
+            );
+            const resetDate = new Date(periodEnd).toISOString().slice(0, 10);
+            return {
+              id: definition.id,
+              setting: definition.key,
+              name: definition.name,
+              period: definition.period,
+              limit,
+              used,
+              remaining: Math.max(0, limit - used),
+              periodStart,
+              resetsAt: periodEnd,
+              resetDate,
+            };
+          }),
+        );
+        return { allowances };
       },
-    }, async (input, context) => {
-      const at = now();
-      const selected = input.allowance ? [allowanceOf(input.allowance)] : allowanceDefinitions;
-      const allowances: AllowanceStatus[] = await Promise.all(selected.map(async (definition) => {
-        const { limit, periodStart, periodEnd } = await allowanceLimitFor(configuration, context.workspace, definition.id, at);
-        const used = await repository.allowanceUsed(context.workspace, context.actor.id, definition.id, periodStart, periodEnd, at);
-        const resetDate = new Date(periodEnd).toISOString().slice(0, 10);
-        return {
-          id: definition.id,
-          setting: definition.key,
-          name: definition.name,
-          period: definition.period,
-          limit,
-          used,
-          remaining: Math.max(0, limit - used),
-          periodStart,
-          resetsAt: periodEnd,
-          resetDate,
-        };
-      }));
-      return { allowances };
-    }),
+    ),
   ];
 }

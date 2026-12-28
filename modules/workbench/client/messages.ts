@@ -65,7 +65,8 @@ export default {
   "workbench.desk.added": "{widget} added",
   "workbench.desk.removed": "{widget} removed",
   "workbench.desk.undo": "Undo",
-  "workbench.desk.changed": "Your layout was changed in another window or by your agent. You are looking at the latest version.",
+  "workbench.desk.changed":
+    "Your layout was changed in another window or by your agent. You are looking at the latest version.",
   "workbench.desk.unsaved": "The change to your layout could not be saved.",
   "workbench.desk.unread": "Your widgets could not be loaded.",
   "workbench.noDesk": "“My work” isn’t available to this account.",
@@ -77,7 +78,8 @@ export default {
   "workbench.desk.put": "Add",
   "workbench.desk.useSize": "Use this size",
   "workbench.desk.already": "Added",
-  "workbench.rhythm.total": "{count, plural, one {# thing} other {# things}} done in {weeks, plural, one {# week} other {# weeks}}",
+  "workbench.rhythm.total":
+    "{count, plural, one {# thing} other {# things}} done in {weeks, plural, one {# week} other {# weeks}}",
   "workbench.rhythm.day": "{date}: {count}",
   "workbench.rhythm.none": "Your recorded work will appear here",
   "workbench.rhythm.ask": "Summarize what I did this week",

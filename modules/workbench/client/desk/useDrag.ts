@@ -2,7 +2,12 @@ import type { DeskWidget } from "@open-workspace/core/desk";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { orderAt, type Columns } from "./layout";
 
-export interface Grid { columns: Columns; cell: number; row: number; gap: number }
+export interface Grid {
+  columns: Columns;
+  cell: number;
+  row: number;
+  gap: number;
+}
 export interface Held {
   id: string;
   /** Pixels from the grid's start and top. */
@@ -27,7 +32,8 @@ const PRESS = 260;
 
 function scroller(element: HTMLElement) {
   for (let parent = element.parentElement; parent; parent = parent.parentElement) {
-    if (parent.scrollHeight > parent.clientHeight && /^(auto|scroll)$/.test(getComputedStyle(parent).overflowY)) return parent;
+    if (parent.scrollHeight > parent.clientHeight && /^(auto|scroll)$/.test(getComputedStyle(parent).overflowY))
+      return parent;
   }
   return document.scrollingElement ?? document.documentElement;
 }
@@ -48,7 +54,9 @@ export function useDrag(options: Options) {
   useEffect(() => {
     if (!editing) return;
     const element = board.current;
-    const claim = (event: TouchEvent) => { if (holding.current) event.preventDefault(); };
+    const claim = (event: TouchEvent) => {
+      if (holding.current) event.preventDefault();
+    };
     element?.addEventListener("touchmove", claim, { passive: false });
     return () => {
       element?.removeEventListener("touchmove", claim);
@@ -63,7 +71,7 @@ export function useDrag(options: Options) {
     const { pointerId, pointerType, clientX, clientY } = event;
     const step = { x: grid.cell + grid.gap, y: grid.row + grid.gap };
     const rtl = getComputedStyle(surface).direction === "rtl";
-    const fromStart = (rect: DOMRect, x: number) => rtl ? rect.right - x : x - rect.left;
+    const fromStart = (rect: DOMRect, x: number) => (rtl ? rect.right - x : x - rect.left);
     const box = event.currentTarget.getBoundingClientRect();
     const grab = { x: fromStart(box, clientX), y: clientY - box.top };
     const parent = scroller(surface);
@@ -81,8 +89,14 @@ export function useDrag(options: Options) {
       setHeld({ id, x, y, widgets: order });
     };
     const scroll = () => {
-      const view = parent === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : parent.getBoundingClientRect();
-      const speed = pointer.y < view.top + EDGE ? pointer.y - view.top - EDGE : pointer.y > view.bottom - EDGE ? pointer.y - view.bottom + EDGE : 0;
+      const view =
+        parent === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : parent.getBoundingClientRect();
+      const speed =
+        pointer.y < view.top + EDGE
+          ? pointer.y - view.top - EDGE
+          : pointer.y > view.bottom - EDGE
+            ? pointer.y - view.bottom + EDGE
+            : 0;
       if (speed) {
         parent.scrollTop += Math.max(-EDGE, Math.min(EDGE, speed)) / 5;
         follow();
@@ -117,13 +131,36 @@ export function useDrag(options: Options) {
     };
     const listeners: [string, (event: never) => void][] = [
       ["pointermove", move],
-      ["pointerup", (up: PointerEvent) => { if (up.pointerId === pointerId) end(true); }],
-      ["pointercancel", (gone: PointerEvent) => { if (gone.pointerId === pointerId) end(false); }],
-      ["keydown", (key: KeyboardEvent) => { if (key.key === "Escape" && active) { key.preventDefault(); key.stopPropagation(); end(false); } }],
+      [
+        "pointerup",
+        (up: PointerEvent) => {
+          if (up.pointerId === pointerId) end(true);
+        },
+      ],
+      [
+        "pointercancel",
+        (gone: PointerEvent) => {
+          if (gone.pointerId === pointerId) end(false);
+        },
+      ],
+      [
+        "keydown",
+        (key: KeyboardEvent) => {
+          if (key.key === "Escape" && active) {
+            key.preventDefault();
+            key.stopPropagation();
+            end(false);
+          }
+        },
+      ],
     ];
     for (const [type, listener] of listeners) window.addEventListener(type, listener as EventListener, true);
     stop.current = () => end(false);
-    if (pointerType === "touch") timer = window.setTimeout(() => { timer = undefined; begin(); }, PRESS);
+    if (pointerType === "touch")
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        begin();
+      }, PRESS);
   }
   return { held, start };
 }

@@ -11,5 +11,5 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "フォルダ",
   "drive.creation.kind.upload": "ファイルのアップロード",
-  "drive.approvals.categoryUnavailable": "業務カテゴリを利用できません。カテゴリをクリアしてもう一度お試しください。"
+  "drive.approvals.categoryUnavailable": "業務カテゴリを利用できません。カテゴリをクリアしてもう一度お試しください。",
 };

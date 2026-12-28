@@ -18,6 +18,8 @@ export function changeTimelineScope(scope: string | undefined) {
         discard.add(name.slice(TIMELINE_KEYS.length));
       }
     }
-  } catch { /* Storage may be disabled. */ }
+  } catch {
+    /* Storage may be disabled. */
+  }
   return [...discard];
 }

@@ -10,7 +10,12 @@ test("every refusal retains its code and message, with the way out for sign-in a
     const error = new WorkspaceError(code, "The request failed.");
     assert.ok(error instanceof Error && isWorkspaceError(error));
     assert.equal(error.code, code);
-    const detail = code === "unauthenticated" ? { resolution: "sign_in" } : code === "not_enabled" ? { resolution: "not_enabled" } : undefined;
+    const detail =
+      code === "unauthenticated"
+        ? { resolution: "sign_in" }
+        : code === "not_enabled"
+          ? { resolution: "not_enabled" }
+          : undefined;
     assert.deepEqual(error.toBody(), { code, message: error.message, ...(detail && { detail }) });
     assert.ok(valid(error.toBody()));
   }
@@ -21,7 +26,13 @@ test("an invalid sheet exposes the field, available values and a lookup hint to 
   const hint = "Look up the workbook's sheets and select one of their names.";
   const guidance = { detail, hint, retryable: false, debug: "internal note" };
   const body = new WorkspaceError("invalid_input", "There is no sheet named March.", guidance).toBody();
-  assert.deepEqual(body, { code: "invalid_input", message: "There is no sheet named March.", detail, hint, retryable: false });
+  assert.deepEqual(body, {
+    code: "invalid_input",
+    message: "There is no sheet named March.",
+    detail,
+    hint,
+    retryable: false,
+  });
   assert.ok(valid(JSON.parse(JSON.stringify(body))));
 });
 
@@ -42,7 +53,15 @@ test("the wire schema checks standard fields and accepts additive extensions", (
   const base = { code: "invalid_input", message: "Choose a sheet." };
   assert.ok(valid({ ...base, detail: "The flow step could not finish.", hint: "Read the run log." }));
   assert.ok(valid({ ...base, futureField: "available to a newer client" }));
-  for (const fields of [{ code: "unknown" }, { message: 1 }, { detail: [] }, { hint: 6 }, { retryable: "no" }, { retryAfter: -1 }, { retryAfter: 0.5 }]) {
+  for (const fields of [
+    { code: "unknown" },
+    { message: 1 },
+    { detail: [] },
+    { hint: 6 },
+    { retryable: "no" },
+    { retryAfter: -1 },
+    { retryAfter: 0.5 },
+  ]) {
     assert.equal(valid({ ...base, ...fields }), false);
   }
   assert.equal(valid({ code: "conflict" }), false);
@@ -50,12 +69,19 @@ test("the wire schema checks standard fields and accepts additive extensions", (
 
 test("each protocol presents named capabilities in its own language and preserves explicit retry advice", () => {
   const hint = "Look up the sheets with `office.sheet.read`.";
-  const error = new WorkspaceError("invalid_input", "Unknown sheet.", { hint, hintCapabilities: ["office.sheet.read"], detail: { field: "sheet" } });
+  const error = new WorkspaceError("invalid_input", "Unknown sheet.", {
+    hint,
+    hintCapabilities: ["office.sheet.read"],
+    detail: { field: "sheet" },
+  });
   assert.deepEqual(errorForChannel(error, "http"), { ...error.toBody(), retryable: false });
   assert.equal(errorForChannel(error, "mcp").hint, "Look up the sheets with `office_sheet_read`.");
   assert.equal(errorForChannel(error, "cli").hint, "Look up the sheets with `ows office sheet read`.");
   assert.equal(errorForChannel(new WorkspaceError("unavailable", "Temporary failure."), "cli").retryable, true);
-  assert.equal(errorForChannel(new WorkspaceError("unavailable", "Permanent failure.", { retryable: false }), "cli").retryable, false);
+  assert.equal(
+    errorForChannel(new WorkspaceError("unavailable", "Permanent failure.", { retryable: false }), "cli").retryable,
+    false,
+  );
 });
 
 test("domains and file names stay intact when a hint also references a capability", () => {
@@ -67,7 +93,10 @@ test("domains and file names stay intact when a hint also references a capabilit
 
 test("AGP-034 requires the deciding rule and level on a policy refusal", () => {
   const body = { code: "forbidden", message: "This rule forbids it." };
-  assert.equal(valid({ ...body, detail: { resolution: "forbidden_by_policy", rule: "example", level: "organization" } }), true);
+  assert.equal(
+    valid({ ...body, detail: { resolution: "forbidden_by_policy", rule: "example", level: "organization" } }),
+    true,
+  );
   assert.equal(valid({ ...body, detail: { resolution: "forbidden_by_policy" } }), false);
   assert.equal(valid({ ...body, detail: { resolution: "unknown" } }), false);
 });

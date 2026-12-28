@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { cell, row, SERVER, startEmpty } from "./support/workspace";
 
@@ -12,7 +12,9 @@ import { cell, row, SERVER, startEmpty } from "./support/workspace";
 test.beforeEach(startEmpty);
 
 async function make(page: Page, kind: string, name: string, mediaType?: string) {
-  const made = await page.request.post(`${SERVER}/workspace-api/files`, { data: { kind, name, mediaType, parentId: null } });
+  const made = await page.request.post(`${SERVER}/workspace-api/files`, {
+    data: { kind, name, mediaType, parentId: null },
+  });
   expect(made.status(), name).toBe(201);
   return (await made.json()).id as string;
 }
@@ -26,7 +28,10 @@ for (const pack of ["google", "slack"]) {
     const input = box(page);
     const card = page.getByTestId("drive-search-suggestions");
     const options = card.getByRole("option");
-    for (const [width, height] of [[667, 375], [320, 540]]) {
+    for (const [width, height] of [
+      [667, 375],
+      [320, 540],
+    ]) {
       await page.setViewportSize({ width, height });
       await input.fill("Plan");
       await expect(options).toHaveCount(5);
@@ -49,7 +54,9 @@ for (const pack of ["google", "slack"]) {
   });
 }
 
-test("DS1: Advanced search edits a draft, retains the source and returns focus without reopening suggestions", async ({ page }) => {
+test("DS1: Advanced search edits a draft, retains the source and returns focus without reopening suggestions", async ({
+  page,
+}) => {
   await page.goto("/#/files");
   await box(page).fill("plan source:chat");
   const card = page.getByTestId("drive-search-suggestions");
@@ -102,7 +109,10 @@ test("DS1: both date filters explain reversed dates and allow a single bound", a
   }
 
   await page.reload();
-  await page.getByRole("group", { name: "Search filters" }).getByRole("button", { name: "Modified", exact: true }).click();
+  await page
+    .getByRole("group", { name: "Search filters" })
+    .getByRole("button", { name: "Modified", exact: true })
+    .click();
   await page.getByRole("menuitemradio", { name: "Custom date range" }).click();
   const range = page.getByRole("dialog", { name: "Custom date range" });
   await page.setViewportSize({ width: 320, height: 540 });
@@ -153,7 +163,7 @@ test("DS1: a slow Advanced search dialog gives feedback without moving the searc
   await expect(open).toBeVisible();
   const before = await open.boundingBox();
   const resume = Promise.withResolvers<void>();
-  await page.route("**/AdvancedSearch-*.js", async route => {
+  await page.route("**/AdvancedSearch-*.js", async (route) => {
     await resume.promise;
     await route.continue();
   });
@@ -164,23 +174,35 @@ test("DS1: a slow Advanced search dialog gives feedback without moving the searc
     await expect(bar).toBeEmpty();
     expect(await open.boundingBox()).toEqual(before);
     await expect(page.getByRole("progressbar", { name: "Loading page…" })).toBeHidden();
-  } finally { resume.resolve(); }
+  } finally {
+    resume.resolve();
+  }
   await expect(page.getByRole("dialog", { name: "Advanced search" })).toBeVisible();
   await expect(bar).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(open).toBeFocused();
 });
 
-test("DS1: the search box suggests files, Enter opens results whose chips and address hold the query", async ({ page }) => {
+test("DS1: the search box suggests files, Enter opens results whose chips and address hold the query", async ({
+  page,
+}) => {
   await make(page, "folder", "Quarterly folder");
   await make(page, "doc", "Quarterly plan");
   await make(page, "sheet", "Quarterly numbers");
   const deck = await make(page, "slide", "Quarterly deck");
   await make(page, "doc", "Annual summary");
   await page.goto("/#/files");
-  await page.getByLabel("File upload").setInputFiles({ name: "Quarterly prices.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: await readFile("tests/fixtures/prices.xlsx") });
+  await page
+    .getByLabel("File upload")
+    .setInputFiles({
+      name: "Quarterly prices.xlsx",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: await readFile("tests/fixtures/prices.xlsx"),
+    });
   await expect(cell(page, "Quarterly prices.xlsx").or(row(page, "Quarterly prices.xlsx"))).toBeVisible();
-  expect((await page.request.patch(`${SERVER}/workspace-api/files/${deck}`, { data: { trashedAt: Date.now() } })).status()).toBe(200);
+  expect(
+    (await page.request.patch(`${SERVER}/workspace-api/files/${deck}`, { data: { trashedAt: Date.now() } })).status(),
+  ).toBe(200);
   await page.reload();
   await page.getByRole("radio", { name: "List layout" }).click();
 
@@ -188,7 +210,11 @@ test("DS1: the search box suggests files, Enter opens results whose chips and ad
   await box(page).click();
   await expect(box(page)).not.toHaveAttribute("aria-controls");
   const card = page.getByTestId("drive-search-suggestions");
-  await expect(card.getByRole("group", { name: "Search filters" }).getByRole("button")).toHaveText(["Type", "People", "Modified"]);
+  await expect(card.getByRole("group", { name: "Search filters" }).getByRole("button")).toHaveText([
+    "Type",
+    "People",
+    "Modified",
+  ]);
   await expect(card.getByRole("button", { name: "Advanced search" })).toBeVisible();
   await expect(card.getByRole("button", { name: /All results/ })).toBeDisabled();
   // Opening a filter chip submenu from the search card keeps the search card open behind it.
@@ -226,7 +252,9 @@ test("DS1: the search box suggests files, Enter opens results whose chips and ad
   await expect(page).toHaveURL(/#\/search\?q=quart$/);
   await expect(page.getByRole("heading", { name: "Search results" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Location" })).toBeVisible();
-  await expect.poll(async () => (await names(page)).sort()).toEqual(["Quarterly folder", "Quarterly numbers", "Quarterly plan", "Quarterly prices"]);
+  await expect
+    .poll(async () => (await names(page)).sort())
+    .toEqual(["Quarterly folder", "Quarterly numbers", "Quarterly plan", "Quarterly prices"]);
   // Folders come first, as on every page of Drive.
   await expect.poll(async () => (await names(page))[0]).toBe("Quarterly folder");
   await expect(row(page, "Quarterly plan").getByText("My files")).toBeVisible();
@@ -250,7 +278,9 @@ test("DS1: the search box suggests files, Enter opens results whose chips and ad
   await expect.poll(() => names(page)).toEqual(["Quarterly deck"]);
   await row(page, "Quarterly deck").click();
   await expect(page.getByRole("toolbar", { name: "Actions" }).getByRole("button", { name: "Restore" })).toBeVisible();
-  await expect(page.getByRole("toolbar", { name: "Actions" }).getByRole("button", { name: "Delete forever" })).toBeVisible();
+  await expect(
+    page.getByRole("toolbar", { name: "Actions" }).getByRole("button", { name: "Delete forever" }),
+  ).toBeVisible();
   await page.getByRole("toolbar", { name: "Actions" }).getByRole("button", { name: "Clear selection" }).click();
   await page.getByRole("button", { name: "Clear filters" }).click();
 
@@ -267,7 +297,9 @@ test("DS1: the search box suggests files, Enter opens results whose chips and ad
   // What was searched is offered again when the box opens empty.
   await page.goto("/#/files");
   await box(page).click();
-  await expect(card.getByRole("listbox", { name: "Recent searches" }).getByRole("option", { name: "quart" })).toBeVisible();
+  await expect(
+    card.getByRole("listbox", { name: "Recent searches" }).getByRole("option", { name: "quart" }),
+  ).toBeVisible();
 
   // Advanced search writes the same query.
   await page.getByRole("search").getByRole("button", { name: "Advanced search" }).click();
@@ -284,24 +316,36 @@ test("DS1: Drive hides suffixes identified by a mark or badge and searches the f
   await make(page, "sheet", "Native budget");
   await make(page, "base", "Customer records");
   const originals = [
-    ["Legacy.XLS", "Legacy", "XLS", "legacy"], ["Letter.doc", "Letter", "DOC", "legacy"], ["Slides.ppt", "Slides", "PPT", "legacy"],
-    ["Letter.docx", "Letter", "DOCX", "modern"], ["Slides.pptx", "Slides", "PPTX", "modern"],
-    ["Budget.Q4.CsV", "Budget.Q4", "CSV", "delimited"], ["Rows.tsv", "Rows", "TSV", "delimited"],
+    ["Legacy.XLS", "Legacy", "XLS", "legacy"],
+    ["Letter.doc", "Letter", "DOC", "legacy"],
+    ["Slides.ppt", "Slides", "PPT", "legacy"],
+    ["Letter.docx", "Letter", "DOCX", "modern"],
+    ["Slides.pptx", "Slides", "PPTX", "modern"],
+    ["Budget.Q4.CsV", "Budget.Q4", "CSV", "delimited"],
+    ["Rows.tsv", "Rows", "TSV", "delimited"],
   ];
   for (const [name] of originals) await make(page, "upload", name);
   const attachments = [
-    ["Appendix.pdf", "Appendix"], ["Q4.photos.TAR.GZ", "Q4.photos"], ["Raw.bin", "Raw.bin"],
+    ["Appendix.pdf", "Appendix"],
+    ["Q4.photos.TAR.GZ", "Q4.photos"],
+    ["Raw.bin", "Raw.bin"],
     ["Quarterly.v2", "Quarterly.v2", "image/tiff"],
   ];
   for (const [name, , mediaType] of attachments) await make(page, "upload", name, mediaType);
-  await page.route("**/workspace-api/server", async route => {
+  await page.route("**/workspace-api/server", async (route) => {
     const response = await route.fetch();
     const status = await response.json();
     status.modules.covers = { ready: false, reason: "unconfigured" };
     await route.fulfill({ response, json: status });
   });
   await page.goto("/#/files");
-  await page.getByLabel("File upload").setInputFiles({ name: "Quarterly prices.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: await readFile("tests/fixtures/prices.xlsx") });
+  await page
+    .getByLabel("File upload")
+    .setInputFiles({
+      name: "Quarterly prices.xlsx",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: await readFile("tests/fixtures/prices.xlsx"),
+    });
   await page.getByRole("radio", { name: "Grid layout" }).click();
   const original = cell(page, "Quarterly prices.xlsx");
   await expect(original).toBeVisible();
@@ -311,9 +355,14 @@ test("DS1: Drive hides suffixes identified by a mark or badge and searches the f
   await expect(native.locator(".dr-card-head")).toHaveText("Native budget");
   await expect(native.locator(".dr-card-head use")).toHaveAttribute("href", /#app-sheets$/);
   await expect(original.locator(".dr-card-glyph use")).toHaveAttribute("href", /#file-sheet$/);
-  await page.getByLabel("File upload").setInputFiles({ name: "Budget export", mimeType: "text/csv", buffer: Buffer.from("name,total\nBudget,125") });
+  await page
+    .getByLabel("File upload")
+    .setInputFiles({ name: "Budget export", mimeType: "text/csv", buffer: Buffer.from("name,total\nBudget,125") });
   await expect(cell(page, "Budget export").locator(".dr-card-head use")).toHaveAttribute("href", /#file-sheet$/);
-  originals.push(["Quarterly prices.xlsx", "Quarterly prices", "XLSX", "modern"], ["Budget export", "Budget export", "CSV", "delimited"]);
+  originals.push(
+    ["Quarterly prices.xlsx", "Quarterly prices", "XLSX", "modern"],
+    ["Budget export", "Budget export", "CSV", "delimited"],
+  );
   const checkNames = async (item: typeof cell) => {
     for (const [name, title, format, style] of originals) {
       const entry = item(page, name);
@@ -354,7 +403,9 @@ test("DS1: Drive hides suffixes identified by a mark or badge and searches the f
   await expect(cell(page, "Appendix.pdf").locator(".dr-card-head strong")).toHaveText("Appendix");
 });
 
-test("Home fits two full rows of suggestions and keeps the icon beside the title at desktop widths", async ({ page }) => {
+test("Home fits two full rows of suggestions and keeps the icon beside the title at desktop widths", async ({
+  page,
+}) => {
   for (let i = 0; i < 13; i++) await make(page, "sheet", `Budget ${i}`);
   await page.setViewportSize({ width: 1911, height: 834 });
   await page.goto("/");

@@ -5,18 +5,18 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Authorization, ResourceResolver } from "@open-workspace/server-core/authorization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Documents } from "@open-workspace/server-core/documents";
-import { productLocalization } from "@open-workspace/server-core/localization";
-import type { RetentionPort } from "@open-workspace/server-core/retention";
 import type { Events } from "@open-workspace/server-core/events";
+import { productLocalization } from "@open-workspace/server-core/localization";
 import type { ProjectInitiationPolicyPort } from "@open-workspace/server-core/projects";
+import type { RetentionPort } from "@open-workspace/server-core/retention";
+import { memoryProjectGovernanceRepository } from "./governance-repository.ts";
+import { memoryProjectPoliciesRepository } from "./policy-repository.ts";
+import { createPoliciesService } from "./policy-service.ts";
 import { createGoalAdvisorService } from "./project-advisor-service.ts";
 import { createGoalPassageSource } from "./project-knowledge.ts";
 import { memoryProjectsRepository } from "./project-repository.ts";
 import { createProjectsService } from "./project-service.ts";
 import { createGoalWatchService } from "./project-watch-service.ts";
-import { memoryProjectGovernanceRepository } from "./governance-repository.ts";
-import { memoryProjectPoliciesRepository } from "./policy-repository.ts";
-import { createPoliciesService } from "./policy-service.ts";
 import { memoryProjectRecordsRepository } from "./repository.ts";
 
 function ctx(userId: string, role: "owner" | "admin" | "member" | "guest" = "member"): ExecutionContext {
@@ -32,7 +32,10 @@ function ctx(userId: string, role: "owner" | "admin" | "member" | "guest" = "mem
 
 function buildHarness(
   allowedInitiators: Set<string>,
-  orgProfiles?: Map<string, { userId: string; name: string; email?: string; title?: string; managerId?: string | null }>,
+  orgProfiles?: Map<
+    string,
+    { userId: string; name: string; email?: string; title?: string; managerId?: string | null }
+  >,
   extra?: {
     isManagerVisibilityEnabled?: (workspace: string) => Promise<boolean>;
     onProfiles?: () => void;
@@ -41,13 +44,17 @@ function buildHarness(
     copies?: string[];
     tasks?: Parameters<typeof createGoalWatchService>[0]["tasks"];
     canReadFile?: () => boolean;
-    capabilities?: { execute(cap: string, input: Record<string, unknown>, context?: ExecutionContext): Promise<unknown> };
+    capabilities?: {
+      execute(cap: string, input: Record<string, unknown>, context?: ExecutionContext): Promise<unknown>;
+    };
     models?: { generate(req: unknown, context: ExecutionContext): Promise<{ text: string }> };
   },
 ) {
   const published: Array<{ type: string; data: unknown }> = [];
   const events = {
-    publish: async (_ctx: unknown, type: string, data: unknown) => { published.push({ type, data }); },
+    publish: async (_ctx: unknown, type: string, data: unknown) => {
+      published.push({ type, data });
+    },
     declare: () => {},
     listen: () => () => {},
   } as unknown as Events;
@@ -69,7 +76,7 @@ function buildHarness(
           }));
         },
         async roles(_ws: string, ids: string[]) {
-          return new Map(ids.filter(id => orgProfiles.has(id)).map(id => [id, "member"]));
+          return new Map(ids.filter((id) => orgProfiles.has(id)).map((id) => [id, "member"]));
         },
         async memberProfiles() {
           extra?.onProfiles?.();
@@ -111,8 +118,12 @@ function buildHarness(
 
   const resolvers = new Map<string, ResourceResolver>();
   const authorization = {
-    register(source: ResourceResolver) { resolvers.set(source.type, source); },
-    async sharedWith() { return []; },
+    register(source: ResourceResolver) {
+      resolvers.set(source.type, source);
+    },
+    async sharedWith() {
+      return [];
+    },
     async forget() {},
     async check(c: ExecutionContext, ref: { id: string; type: string }, action: string) {
       if (ref.type === "drive.file") {
@@ -121,52 +132,78 @@ function buildHarness(
       }
       const placement = (await resolvers.get(ref.type)!.resolve(c.workspace, [ref.id], c)).get(ref.id);
       const role = placement?.owner === c.actor.id ? "manager" : placement?.boundary?.role;
-      if (!role || (action === "manage_access" && role !== "manager") ||
-          (action === "edit" && role !== "manager" && role !== "editor") ||
-          (action === "comment" && role === "viewer")) throw new WorkspaceError("forbidden", "No project access.");
+      if (
+        !role ||
+        (action === "manage_access" && role !== "manager") ||
+        (action === "edit" && role !== "manager" && role !== "editor") ||
+        (action === "comment" && role === "viewer")
+      )
+        throw new WorkspaceError("forbidden", "No project access.");
       return { role, capabilities: { canComment: role !== "viewer", canManageAccess: role === "manager" } };
     },
   } as unknown as Authorization;
   const goalsService = createProjectsService({
     authorization,
-    ...(extra?.copies ? {
-      savedIds: async () => extra.copies!,
-      async preserve(_context: ExecutionContext, binding: { id: string }) { extra.copies!.push(binding.id); },
-    } : {}),
-    async retentionTarget(_context, binding) { return { app: "drive", resourceId: binding.resource.id }; },
+    ...(extra?.copies
+      ? {
+          savedIds: async () => extra.copies!,
+          async preserve(_context: ExecutionContext, binding: { id: string }) {
+            extra.copies!.push(binding.id);
+          },
+        }
+      : {}),
+    async retentionTarget(_context, binding) {
+      return { app: "drive", resourceId: binding.resource.id };
+    },
     governanceRepository,
-    retention: () => ({
-      async canDeleteByPolicy(_context: ExecutionContext, input: { app: string; resourceId: string }) {
-        return { allowed: extra?.canDelete?.(input.app, input.resourceId) ?? true };
-      },
-    }) as unknown as RetentionPort,
-    async release(_context, binding) { extra?.released?.push(binding.id); },
-    documents: () => ({
-      async entry(_workspace: string, id: string) { return { id, owner: "ada" }; },
-      async find(_caller: unknown, id: string) {
-        if (id === "terms") return { id, name: "Terms.pdf", kind: "upload", createdAt: 1, savedAt: 1710000000000 };
-        return { id, name: "Quote.xlsx", kind: "sheet", createdAt: 1 };
-      },
-      async allowed() { return true; },
-    }) as unknown as Documents,
+    retention: () =>
+      ({
+        async canDeleteByPolicy(_context: ExecutionContext, input: { app: string; resourceId: string }) {
+          return { allowed: extra?.canDelete?.(input.app, input.resourceId) ?? true };
+        },
+      }) as unknown as RetentionPort,
+    async release(_context, binding) {
+      extra?.released?.push(binding.id);
+    },
+    documents: () =>
+      ({
+        async entry(_workspace: string, id: string) {
+          return { id, owner: "ada" };
+        },
+        async find(_caller: unknown, id: string) {
+          if (id === "terms") return { id, name: "Terms.pdf", kind: "upload", createdAt: 1, savedAt: 1710000000000 };
+          return { id, name: "Quote.xlsx", kind: "sheet", createdAt: 1 };
+        },
+        async allowed() {
+          return true;
+        },
+      }) as unknown as Documents,
     goalsRepository,
     projectRecordsRepository,
     events,
     memberships: mockMemberships,
     isManagerVisibilityEnabled: extra?.isManagerVisibilityEnabled,
-    capabilities: () => ({
-      definitions: () => ["office.version.current", "office.version.snapshot", "drive.file.versions", "approvals.request.get"]
-        .map(id => ({ id, kind: "query", effect: "none" })),
-      grantAllows: async () => true,
-      async execute(cap: string, input: Record<string, unknown>, c: ExecutionContext) {
-        if (cap === "office.version.current") return { fileId: input.id, kind: "sheet", nativeRevision: 4 };
-        if (cap === "office.version.snapshot") return {
-          fileId: input.id, kind: "sheet", nativeRevision: input.nativeRevision, currentRevision: 4, snapshot: {},
-        };
-        if (cap === "approvals.request.get" && c.actor.id === "ada") return { id: input.id };
-        return extra?.capabilities?.execute(cap, input, c);
-      },
-    }) as unknown as CapabilityRegistry,
+    capabilities: () =>
+      ({
+        definitions: () =>
+          ["office.version.current", "office.version.snapshot", "drive.file.versions", "approvals.request.get"].map(
+            (id) => ({ id, kind: "query", effect: "none" }),
+          ),
+        grantAllows: async () => true,
+        async execute(cap: string, input: Record<string, unknown>, c: ExecutionContext) {
+          if (cap === "office.version.current") return { fileId: input.id, kind: "sheet", nativeRevision: 4 };
+          if (cap === "office.version.snapshot")
+            return {
+              fileId: input.id,
+              kind: "sheet",
+              nativeRevision: input.nativeRevision,
+              currentRevision: 4,
+              snapshot: {},
+            };
+          if (cap === "approvals.request.get" && c.actor.id === "ada") return { id: input.id };
+          return extra?.capabilities?.execute(cap, input, c);
+        },
+      }) as unknown as CapabilityRegistry,
     goalPolicy: () => goalPolicy,
     now,
   });
@@ -176,10 +213,14 @@ function buildHarness(
     goalsService,
     policyService,
     models: extra?.models
-      ? () => extra.models as unknown as ReturnType<NonNullable<Parameters<typeof createGoalAdvisorService>[0]["models"]>>
+      ? () =>
+          extra.models as unknown as ReturnType<NonNullable<Parameters<typeof createGoalAdvisorService>[0]["models"]>>
       : undefined,
     capabilities: extra?.capabilities
-      ? () => extra.capabilities as unknown as ReturnType<NonNullable<Parameters<typeof createGoalAdvisorService>[0]["capabilities"]>>
+      ? () =>
+          extra.capabilities as unknown as ReturnType<
+            NonNullable<Parameters<typeof createGoalAdvisorService>[0]["capabilities"]>
+          >
       : undefined,
     events,
     now,
@@ -200,7 +241,9 @@ function buildHarness(
   return {
     published,
     governanceRepository,
-    advanceClock(ms: number) { clock += ms; },
+    advanceClock(ms: number) {
+      clock += ms;
+    },
     goalsRepository,
     goalsService,
     advisorService,
@@ -213,14 +256,24 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const { goalsService } = buildHarness(new Set(["ada"]));
     const owner = ctx("ada");
     const project = await goalsService.createGoal(owner, { title: "Release" });
-    const input = { action: "publish" as const, projectId: project.id, version: 0, health: "onTrack" as const,
-      text: "Ready for review", tasks: [], confirm: true as const };
+    const input = {
+      action: "publish" as const,
+      projectId: project.id,
+      version: 0,
+      health: "onTrack" as const,
+      text: "Ready for review",
+      tasks: [],
+      confirm: true as const,
+    };
     for (const channel of ["mcp", "automation"] as const) {
       await assert.rejects(goalsService.changeProgress({ ...owner, channel }, input), { code: "forbidden" });
     }
-    const results = await Promise.allSettled([goalsService.changeProgress(owner, input), goalsService.changeProgress(owner, input)]);
-    assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
-    const failed = results.find(result => result.status === "rejected");
+    const results = await Promise.allSettled([
+      goalsService.changeProgress(owner, input),
+      goalsService.changeProgress(owner, input),
+    ]);
+    assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+    const failed = results.find((result) => result.status === "rejected");
     assert.equal(failed?.reason.code, "precondition_failed");
     const { updates } = await goalsService.publishedProgress(owner, project.id);
     assert.equal(updates.length, 1);
@@ -253,12 +306,19 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const first = await h.goalsService.listGoalsWithMeta(actor, { cards: true, limit: 200 });
     assert.equal(first.cards?.length, 200);
     assert.ok(first.nextCursor);
-    const last = await h.goalsService.listGoalsWithMeta(actor, { cards: true, limit: 200, suggestionCursor: first.nextCursor });
+    const last = await h.goalsService.listGoalsWithMeta(actor, {
+      cards: true,
+      limit: 200,
+      suggestionCursor: first.nextCursor,
+    });
     assert.equal(last.cards?.length, 1);
     assert.equal(last.nextCursor, undefined);
-    assert.equal(new Set([...first.cards!, ...last.cards!].map(card => card.id)).size, 201);
+    assert.equal(new Set([...first.cards!, ...last.cards!].map((card) => card.id)).size, 201);
     const match = await h.goalsService.listGoalsWithMeta(actor, { cards: true, query: "résumé 50%_" });
-    assert.deepEqual(match.cards?.map(card => card.id), [pilot.id]);
+    assert.deepEqual(
+      match.cards?.map((card) => card.id),
+      [pilot.id],
+    );
     assert.equal(match.nextCursor, undefined);
   });
 
@@ -281,33 +341,45 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
       h.goalsService.listGoalsWithMeta(actor, { suggest: true, recentIds, suggestionCursor, limit: 20 });
     const first = await page();
     assert.deepEqual(batches, [21]);
-    assert.deepEqual(first.suggestions!.slice(0, 2).map(row => row.id), [ids[9], ids[3]]);
-    assert.ok(first.suggestions!.every(row => row.ownerId === actor.actor.id));
+    assert.deepEqual(
+      first.suggestions!.slice(0, 2).map((row) => row.id),
+      [ids[9], ids[3]],
+    );
+    assert.ok(first.suggestions!.every((row) => row.ownerId === actor.actor.id));
     const second = await page(first.nextCursor);
     const last = await page(second.nextCursor);
     assert.deepEqual(batches, [21, 21, 3]);
     assert.equal(last.nextCursor, undefined);
-    assert.deepEqual([first, second, last].flatMap(p => p.suggestions!.map(row => row.id)).sort(), ids.sort());
+    assert.deepEqual([first, second, last].flatMap((p) => p.suggestions!.map((row) => row.id)).sort(), ids.sort());
   });
 
   it("discovers common authorized links without disclosing a candidate record or enrolling contributors", async () => {
     const h = buildHarness(new Set(["ada"]));
     const actor = ctx("ada");
     const resource = { workspace: actor.workspace, type: "drive.file", id: "terms" };
-    const one = await h.goalsService.createGoal(actor, { title: "Release",
-      bindings: [{ resource, bindingRole: "supporting" }] });
-    const two = await h.goalsService.createGoal(actor, { title: "Partner", summary: "Private details",
-      bindings: [{ resource, bindingRole: "supporting" }] });
+    const one = await h.goalsService.createGoal(actor, {
+      title: "Release",
+      bindings: [{ resource, bindingRole: "supporting" }],
+    });
+    const two = await h.goalsService.createGoal(actor, {
+      title: "Partner",
+      summary: "Private details",
+      bindings: [{ resource, bindingRole: "supporting" }],
+    });
     await h.goalsService.setParticipants(actor, one.id, [{ userId: "bob", role: "contributor" }]);
     const found = await h.goalsService.listGoalsWithMeta(actor, { relatedTo: one.id, query: "PART" });
     assert.deepEqual(found.goals, []);
-    assert.deepEqual(found.suggestions?.map(row => [row.id, row.reasons]), [[two.id, ["resource"]]]);
+    assert.deepEqual(
+      found.suggestions?.map((row) => [row.id, row.reasons]),
+      [[two.id, ["resource"]]],
+    );
     assert.equal(found.suggestions?.[0].ownerId, two.ownerId);
     assert.ok(!JSON.stringify(found).includes("Private details"));
-    const page = (suggestionOffset: number) => h.goalsService.listGoalsWithMeta(actor, { suggest: true, suggestionOffset, limit: 1 });
+    const page = (suggestionOffset: number) =>
+      h.goalsService.listGoalsWithMeta(actor, { suggest: true, suggestionOffset, limit: 1 });
     const first = await page(0);
     const second = await page(1);
-    assert.deepEqual([first, second].flatMap(p => p.suggestions!.map(s => s.id)).sort(), [one.id, two.id].sort());
+    assert.deepEqual([first, second].flatMap((p) => p.suggestions!.map((s) => s.id)).sort(), [one.id, two.id].sort());
     assert.deepEqual((await page(2)).suggestions, []);
     await assert.rejects(h.goalsService.listGoalsWithMeta(ctx("eve"), { relatedTo: one.id }));
   });
@@ -318,18 +390,26 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const zh = { ...ada, localization: { ...productLocalization, uiLocale: "zh-CN" } };
     const project = await h.goalsService.createGoal(ada, {
       title: "Launch",
-      bindings: [{ resource: { workspace: ada.workspace, type: "drive.file", id: "quote-1" }, bindingRole: "primary_artifact" }],
+      bindings: [
+        { resource: { workspace: ada.workspace, type: "drive.file", id: "quote-1" }, bindingRole: "primary_artifact" },
+      ],
     });
     const [current] = await h.goalsRepository.listBindings(ada.workspace, project.id);
-    await h.goalsRepository.deleteBinding(ada.workspace, project.id, current.resourceType, current.resourceId, current.id);
+    await h.goalsRepository.deleteBinding(
+      ada.workspace,
+      project.id,
+      current.resourceType,
+      current.resourceId,
+      current.id,
+    );
     await h.goalsRepository.upsertBinding({ ...current, pinnedRevision: null, pinnedNativeRevision: null });
     const run = await h.advisorService.runAdvisor(zh, project.id);
-    const missing = run.created.find(row => row.title === "主要文件尚未固定版本");
+    const missing = run.created.find((row) => row.title === "主要文件尚未固定版本");
     assert.ok(missing);
     assert.equal(run.usedModel, false);
     const next = await h.advisorService.runAdvisor(ada, project.id);
     assert.deepEqual(next.created, []);
-    assert.equal(next.findings.find(row => row.id === missing.id)?.title, "Primary artifact has no pinned version");
+    assert.equal(next.findings.find((row) => row.id === missing.id)?.title, "Primary artifact has no pinned version");
     const updated = await h.advisorService.updateFindingStatus(zh, project.id, missing.id, "acknowledged");
     assert.equal(updated.title, missing.title);
   });
@@ -340,13 +420,30 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const { id: projectId } = await h.goalsService.createGoal(ada, { title: "Existing project" });
     const base = { workspaceId: ada.workspace, projectId, createdAt: 1, updatedAt: 1 };
     await h.goalsRepository.insertFinding({
-      ...base, id: "old-rule", kind: "missing_input", severity: "info", status: "open", sourcePath: "rule",
-      title: "No separate decider assigned", summary: "Old prompt", anchorsJson: "[]", resolvedBy: null, resolvedAt: null,
+      ...base,
+      id: "old-rule",
+      kind: "missing_input",
+      severity: "info",
+      status: "open",
+      sourcePath: "rule",
+      title: "No separate decider assigned",
+      summary: "Old prompt",
+      anchorsJson: "[]",
+      resolvedBy: null,
+      resolvedAt: null,
     });
     await h.goalsRepository.insertWatch({
-      ...base, id: "old-reminder", decisionId: "old-record", linkedReviewId: "old-review", kind: "date",
-      targetJson: JSON.stringify({ triggerAtMs: 1 }), conditionSummary: "Old reminder", status: "watching",
-      createdBy: ada.actor.id, triggeredAt: null, triggerDetailJson: null,
+      ...base,
+      id: "old-reminder",
+      decisionId: "old-record",
+      linkedReviewId: "old-review",
+      kind: "date",
+      targetJson: JSON.stringify({ triggerAtMs: 1 }),
+      conditionSummary: "Old reminder",
+      status: "watching",
+      createdBy: ada.actor.id,
+      triggeredAt: null,
+      triggerDetailJson: null,
     });
     const project = await h.goalsService.getGoal(ada, projectId);
     assert.equal(project.activeWatchesCount, 0);
@@ -362,20 +459,28 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const ada = ctx("ada");
     const bob = ctx("bob");
     const project = await h.goalsService.createGoal(ada, {
-      title: "Renewal", participants: [{ userId: "bob", role: "contributor" }],
+      title: "Renewal",
+      participants: [{ userId: "bob", role: "contributor" }],
     });
     const finding = await h.advisorService.recordAdvisorFinding(ada, {
-      projectId: project.id, kind: "policy_breach", severity: "high",
-      title: "Approval returned", summary: "Private justification",
-      anchors: [{
-        resource: { workspace: ada.workspace, type: "approvals.request", id: "secret" },
-        anchor: { kind: "source", href: "#/approvals/secret" },
-      }],
+      projectId: project.id,
+      kind: "policy_breach",
+      severity: "high",
+      title: "Approval returned",
+      summary: "Private justification",
+      anchors: [
+        {
+          resource: { workspace: ada.workspace, type: "approvals.request", id: "secret" },
+          anchor: { kind: "source", href: "#/approvals/secret" },
+        },
+      ],
     });
     assert.equal((await h.advisorService.listFindings(ada, project.id)).length, 1);
     assert.deepEqual(await h.advisorService.listFindings(bob, project.id), []);
     assert.equal((await h.goalsService.getGoal(bob, project.id)).openFindingsCount, 0);
-    await assert.rejects(h.advisorService.updateFindingStatus(bob, project.id, finding.id, "resolved"), { code: "not_found" });
+    await assert.rejects(h.advisorService.updateFindingStatus(bob, project.id, finding.id, "resolved"), {
+      code: "not_found",
+    });
     await h.goalsService.archiveGoal(ada, project.id);
     await assert.rejects(h.advisorService.runAdvisor(ada, project.id), { code: "precondition_failed" });
     await assert.rejects(h.watchService.evaluateWatches(ada, project.id), { code: "precondition_failed" });
@@ -387,15 +492,25 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const scheduled: Array<{ watchId: string; due: number }> = [];
     const tasks = {
       defineQueue() {},
-      define(task: { run: typeof deliver }) { deliver = task.run; },
-      async enqueue(_kind: string, input: { watchId: string }, _context: ExecutionContext, options: { runAfter: number }) {
+      define(task: { run: typeof deliver }) {
+        deliver = task.run;
+      },
+      async enqueue(
+        _kind: string,
+        input: { watchId: string },
+        _context: ExecutionContext,
+        options: { runAfter: number },
+      ) {
         scheduled.push({ watchId: input.watchId, due: options.runAfter });
       },
     } as unknown as Parameters<typeof createGoalWatchService>[0]["tasks"];
     const h = buildHarness(new Set(["ada"]), undefined, { tasks, canReadFile: () => read });
     const context = ctx("ada");
     const { id: projectId } = await h.goalsService.createGoal(context, {
-      title: "Renewal", bindings: [{ resource: { workspace: context.workspace, type: "drive.file", id: "terms" }, bindingRole: "supporting" }],
+      title: "Renewal",
+      bindings: [
+        { resource: { workspace: context.workspace, type: "drive.file", id: "terms" }, bindingRole: "supporting" },
+      ],
     });
     const base = { projectId, conditionSummary: "Review terms" };
     const file = { ...base, kind: "file_change" as const, target: { fileId: "terms" } };
@@ -410,20 +525,30 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const dismissed = await watches.createWatch(context, { ...base, kind: "date", target });
     await watches.dismissWatch(context, projectId, dismissed.id);
     read = false;
-    assert.deepEqual((await watches.listWatches(context, projectId, "watching")).map(row => row.id), [due.id]);
+    assert.deepEqual(
+      (await watches.listWatches(context, projectId, "watching")).map((row) => row.id),
+      [due.id],
+    );
     await assert.rejects(watches.dismissWatch(context, projectId, linked.id));
     h.advanceClock(61_000);
     for (const job of scheduled) await deliver!(job, { context });
-    assert.deepEqual((await watches.listWatches(context, projectId, "triggered")).map(row => row.id), [due.id]);
+    assert.deepEqual(
+      (await watches.listWatches(context, projectId, "triggered")).map((row) => row.id),
+      [due.id],
+    );
     assert.equal((await watches.evaluateWatches(context, projectId)).evaluated, 0);
   });
 
   it("starts without a decision, transfers only to an active participant, and enforces retention before removal", async () => {
     let canDelete = false;
-    const h = buildHarness(new Set(["ada"]), new Map([
-      ["ada", { userId: "ada", name: "Ada" }],
-      ["bob", { userId: "bob", name: "Bob" }],
-    ]), { canDelete: () => canDelete });
+    const h = buildHarness(
+      new Set(["ada"]),
+      new Map([
+        ["ada", { userId: "ada", name: "Ada" }],
+        ["bob", { userId: "bob", name: "Bob" }],
+      ]),
+      { canDelete: () => canDelete },
+    );
     const goal = await h.goalsService.createGoal(ctx("ada"), {
       title: "Renewal",
       participants: [{ userId: "bob", role: "contributor", responsibility: "Pricing" }],
@@ -436,8 +561,8 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     assert.equal(transferred.ownerId, "bob");
     assert.equal(transferred.canManage, false);
     assert.equal(transferred.canEdit, true);
-    assert.equal(transferred.participants.find(p => p.userId === "ada")?.role, "contributor");
-    assert.equal(transferred.participants.find(p => p.userId === "bob")?.responsibility, "Pricing");
+    assert.equal(transferred.participants.find((p) => p.userId === "ada")?.role, "contributor");
+    assert.equal(transferred.participants.find((p) => p.userId === "bob")?.responsibility, "Pricing");
     const archived = await h.goalsService.archiveGoal(ctx("bob"), goal.id);
     assert.equal(archived.canEdit, false);
     await assert.rejects(h.goalsService.removeGoal(ctx("ada"), goal.id), { code: "forbidden" });
@@ -456,17 +581,27 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
       capabilities: {
         async execute(cap, input) {
           if (cap === "drive.file.versions") {
-            if (input.id === "terms") return {
-              fileId: "terms", fileName: "Terms.pdf", versions: [
-                { fileId: "terms", versionNumber: 3, contentRevision: 1710000000000 },
-                { fileId: "terms", versionNumber: 4, contentRevision: 1710000001000 },
-              ],
-            };
+            if (input.id === "terms")
+              return {
+                fileId: "terms",
+                fileName: "Terms.pdf",
+                versions: [
+                  { fileId: "terms", versionNumber: 3, contentRevision: 1710000000000 },
+                  { fileId: "terms", versionNumber: 4, contentRevision: 1710000001000 },
+                ],
+              };
             return {
-              fileId: "quote", fileName: "Quote.xlsx", versions: [
+              fileId: "quote",
+              fileName: "Quote.xlsx",
+              versions: [
                 { fileId: "quote", versionNumber: 4, contentRevision: 1710000000000, note: "collab:40" },
                 { fileId: "quote", versionNumber: 6, contentRevision: 1710000001000 },
-                { fileId: "quote", versionNumber: 9, contentRevision: 1710000002000, note: "collab:4 · by your secretary" },
+                {
+                  fileId: "quote",
+                  versionNumber: 9,
+                  contentRevision: 1710000002000,
+                  note: "collab:4 · by your secretary",
+                },
               ],
             };
           }
@@ -479,7 +614,10 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const ada = ctx("ada");
     const goal = await h.goalsService.createGoal(ada, {
       title: "Renewal",
-      bindings: ["quote", "terms"].map(id => ({ resource: { workspace: ada.workspace, type: "drive.file", id }, bindingRole: "supporting" })),
+      bindings: ["quote", "terms"].map((id) => ({
+        resource: { workspace: ada.workspace, type: "drive.file", id },
+        bindingRole: "supporting",
+      })),
     });
     const start = (...attachments: Array<{ fileId: string; versionNumber?: number; name?: string }>) =>
       h.goalsService.startGoalApproval(ada, { projectId: goal.id, templateId: "pricing", formValues: {}, attachments });
@@ -494,10 +632,12 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     assert.deepEqual(submissions, []);
     readable = true;
     await start(quote, { fileId: "terms", versionNumber: 3 });
-    assert.deepEqual(submissions, [[
-      { fileId: "quote", versionNumber: 9, name: "Quote.xlsx" },
-      { fileId: "terms", versionNumber: 3, name: "Terms.pdf" },
-    ]]);
+    assert.deepEqual(submissions, [
+      [
+        { fileId: "quote", versionNumber: 9, name: "Quote.xlsx" },
+        { fileId: "terms", versionNumber: 3, name: "Terms.pdf" },
+      ],
+    ]);
   });
 
   it("preserves material and approval links across unlink attempts, reopening and project removal", async () => {
@@ -505,30 +645,55 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
       const released: string[] = [];
       let readable = true;
       const h = buildHarness(new Set(["ada"]), undefined, {
-        released, canReadFile: () => readable,
+        released,
+        canReadFile: () => readable,
         canDelete: (app, id) => !(protection === "source hold" && app === "drive" && id === "quote"),
       });
       const ada = ctx("ada");
       const resource = { workspace: ada.workspace, type: "drive.file", id: "quote" };
       const goal = await h.goalsService.createGoal(ada, {
-        title: "Renewal", bindings: [{ resource, bindingRole: "supporting" }],
+        title: "Renewal",
+        bindings: [{ resource, bindingRole: "supporting" }],
       });
       const projectId = goal.id;
       if (protection === "approval") {
         const approval = await h.goalsService.bindResource(ada, projectId, {
-          resource: { workspace: ada.workspace, type: "approvals.request", id: "request" }, bindingRole: "approval",
+          resource: { workspace: ada.workspace, type: "approvals.request", id: "request" },
+          bindingRole: "approval",
         });
         await assert.rejects(h.goalsService.unbindResource(ada, projectId, approval.resource), { code: "conflict" });
       } else if (protection === "report") {
         await h.goalsRepository.insertReport({
-          id: "report", workspaceId: ada.workspace, projectId, format: "doc", resourceType: "drive.file", resourceId: "recap",
-          title: "Review", audience: null, prompt: null, companionReportIdsJson: "[]", evidenceRefsJson: "[]",
-          generatedByKind: "template", href: "#/file/recap", createdBy: "ada", createdAt: 1,
+          id: "report",
+          workspaceId: ada.workspace,
+          projectId,
+          format: "doc",
+          resourceType: "drive.file",
+          resourceId: "recap",
+          title: "Review",
+          audience: null,
+          prompt: null,
+          companionReportIdsJson: "[]",
+          evidenceRefsJson: "[]",
+          generatedByKind: "template",
+          href: "#/file/recap",
+          createdBy: "ada",
+          createdAt: 1,
         });
       } else if (protection === "project hold") {
         await h.governanceRepository.putRetentionHold({
-          id: "prior-hold", workspaceId: ada.workspace, projectId, decisionId: null, holdId: null, retentionRuleId: null,
-          reason: "Audit", placedBy: "admin", placedAt: 1, pinnedMaterialVersions: [], releasedAt: null, releasedBy: null,
+          id: "prior-hold",
+          workspaceId: ada.workspace,
+          projectId,
+          decisionId: null,
+          holdId: null,
+          retentionRuleId: null,
+          reason: "Audit",
+          placedBy: "admin",
+          placedAt: 1,
+          pinnedMaterialVersions: [],
+          releasedAt: null,
+          releasedBy: null,
         });
       }
       await assert.rejects(h.goalsService.unbindResource(ada, projectId, resource), { code: "conflict" });
@@ -537,7 +702,8 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
       await h.goalsService.reopenGoal(ada, projectId);
       await assert.rejects(h.goalsService.unbindResource(ada, projectId, resource), { code: "conflict" });
       readable = false;
-      const visible = async () => (await h.goalsService.getGoal(ada, projectId)).bindings.some(item => item.id === goal.bindings[0].id);
+      const visible = async () =>
+        (await h.goalsService.getGoal(ada, projectId)).bindings.some((item) => item.id === goal.bindings[0].id);
       assert.equal(await visible(), false);
       readable = true;
       assert.equal(await visible(), true);
@@ -548,13 +714,21 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
   it("checks holds on legacy pointers and fills missing copies only on an authorized re-link", async () => {
     const copies: string[] = [];
     let held = true;
-    const h = buildHarness(new Set(["ada"]), undefined, { copies, canDelete: app => app !== "drive" || !held });
+    const h = buildHarness(new Set(["ada"]), undefined, { copies, canDelete: (app) => app !== "drive" || !held });
     const ada = ctx("ada");
     const project = await h.goalsService.createGoal(ada, { title: "Renewal" });
     const legacy = {
-      id: "pin", projectId: project.id, workspaceId: ada.workspace, resourceType: "drive.file", resourceId: "quote",
-      bindingRole: "supporting" as const, pinnedRevision: "collab:4", pinnedNativeRevision: 4,
-      title: null, addedAt: 1, addedBy: "ada",
+      id: "pin",
+      projectId: project.id,
+      workspaceId: ada.workspace,
+      resourceType: "drive.file",
+      resourceId: "quote",
+      bindingRole: "supporting" as const,
+      pinnedRevision: "collab:4",
+      pinnedNativeRevision: 4,
+      title: null,
+      addedAt: 1,
+      addedBy: "ada",
     };
     const resource = { type: legacy.resourceType, id: legacy.resourceId, workspace: ada.workspace };
     await h.goalsRepository.upsertBinding(legacy);
@@ -562,7 +736,8 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     held = false;
     assert.deepEqual(await h.goalsService.unbindResource(ada, project.id, resource), { removed: true });
     await h.goalsRepository.upsertBinding(legacy);
-    const link = () => h.goalsService.bindResource(ada, project.id, { resource, bindingRole: "supporting", pinnedNativeRevision: 4 });
+    const link = () =>
+      h.goalsService.bindResource(ada, project.id, { resource, bindingRole: "supporting", pinnedNativeRevision: 4 });
     assert.equal((await link()).id, legacy.id);
     await link();
     assert.deepEqual(copies, [legacy.id]);
@@ -578,13 +753,18 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const goal = await h.goalsService.createGoal(ada, { title: "Renewal", bindings: [binding] });
     assert.equal(goal.bindings[0].pinnedRevision, "collab:4");
     assert.equal(goal.bindings[0].title, "Quote.xlsx");
-    await assert.rejects(h.goalsService.bindResource(ada, goal.id, { ...binding, pinnedNativeRevision: 5 }), { code: "not_found" });
+    await assert.rejects(h.goalsService.bindResource(ada, goal.id, { ...binding, pinnedNativeRevision: 5 }), {
+      code: "not_found",
+    });
     const earlier = await h.goalsService.bindResource(ada, goal.id, { ...binding, pinnedNativeRevision: 1 });
     assert.equal((await h.goalsService.getGoal(ada, goal.id)).bindings.length, 2);
     await assert.rejects(h.goalsService.unbindResource(ada, goal.id, resource), { code: "invalid_input" });
     await h.goalsService.unbindResource(ada, goal.id, resource, earlier.id);
     const archived = await h.goalsService.archiveGoal(ada, goal.id);
-    assert.deepEqual(archived.bindings.map(item => item.pinnedNativeRevision), [4]);
+    assert.deepEqual(
+      archived.bindings.map((item) => item.pinnedNativeRevision),
+      [4],
+    );
     canReadFile = false;
     const hidden = await h.goalsService.getGoal(ada, goal.id);
     assert.deepEqual(hidden.bindings, []);
@@ -657,7 +837,9 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     assert.equal(mismatch.severity, "high");
 
     await h.watchService.createWatch(ctx("ada"), {
-      projectId: goal.id, kind: "file_change", target: { resourceType: "drive.file", resourceId: "quote-sheet-1" },
+      projectId: goal.id,
+      kind: "file_change",
+      target: { resourceType: "drive.file", resourceId: "quote-sheet-1" },
       conditionSummary: "Monitor quote changes",
     });
     h.advanceClock(60_000);
@@ -694,7 +876,10 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const orgProfiles = new Map([
       ["vp", { userId: "vp", name: "VP Ops", email: "vp@acme.test", title: "VP Operations", managerId: null }],
       ["ada", { userId: "ada", name: "Ada Lovelace", email: "ada@acme.test", title: "Deal Lead", managerId: "vp" }],
-      ["junior", { userId: "junior", name: "Junior Analyst", email: "junior@acme.test", title: "Analyst", managerId: "ada" }],
+      [
+        "junior",
+        { userId: "junior", name: "Junior Analyst", email: "junior@acme.test", title: "Analyst", managerId: "ada" },
+      ],
       ["katherine", { userId: "katherine", name: "Katherine Johnson", email: "katherine@acme.test", managerId: null }],
       ["eve", { userId: "eve", name: "Eve Outsider", email: "eve@acme.test", managerId: null }],
     ]);
@@ -730,9 +915,7 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     );
 
     // Sharing adaGoal with Katherine as observer makes it appear in Katherine's "shared" scope.
-    await h.goalsService.setParticipants(ctx("ada"), adaGoal.id, [
-      { userId: "katherine", role: "observer" },
-    ]);
+    await h.goalsService.setParticipants(ctx("ada"), adaGoal.id, [{ userId: "katherine", role: "observer" }]);
     const kathShared = await h.goalsService.listGoalsWithMeta(ctx("katherine"), { scope: "shared" });
     assert.equal(kathShared.goals.length, 1);
     assert.equal(kathShared.goals[0]?.id, adaGoal.id);
@@ -786,9 +969,14 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
 
     const goal = await h.goalsService.createGoal(ctx("ada"), {
       title: "Q4 Deal Desk",
-      bindings: [{ resource: { workspace: "ws-1", type: "drive.file", id: "quote-1" }, bindingRole: "primary_artifact", title: "Quote.xlsx" }],
+      bindings: [
+        {
+          resource: { workspace: "ws-1", type: "drive.file", id: "quote-1" },
+          bindingRole: "primary_artifact",
+          title: "Quote.xlsx",
+        },
+      ],
     });
-
 
     // Start OA approval directly from the Project -> binds approvals.request & emits ontology resource.bound event!
     const started = await h.goalsService.startGoalApproval(ctx("ada"), {
@@ -800,8 +988,20 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     assert.equal(started.binding.resource.id, "apr-100");
     assert.equal(started.binding.bindingRole, "approval");
     assert.ok(executed.some((c) => c.cap === "approvals.request.create" && c.input.attachments === undefined));
-    assert.ok(h.published.some((e) => e.type === "projects.project.resource.bound" && (e.data as Record<string, unknown>).resourceType === "approvals.request"));
-    assert.ok(h.published.some((e) => e.type === "projects.project.approval.linked" && (e.data as Record<string, unknown>).approvalRequestId === "apr-100"));
+    assert.ok(
+      h.published.some(
+        (e) =>
+          e.type === "projects.project.resource.bound" &&
+          (e.data as Record<string, unknown>).resourceType === "approvals.request",
+      ),
+    );
+    assert.ok(
+      h.published.some(
+        (e) =>
+          e.type === "projects.project.approval.linked" &&
+          (e.data as Record<string, unknown>).approvalRequestId === "apr-100",
+      ),
+    );
 
     // Turning OFF managerVisibility immediately blocks VP from the project!
     managerVisibility = false;
@@ -824,7 +1024,8 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
                   kind: "counter_argument",
                   severity: "warning",
                   title: "Annual prepay clause lacks late-payment remedy",
-                  summary: "Confirm whether the 12% enterprise discount reverts to list price if annual prepay is delayed beyond 30 days.",
+                  summary:
+                    "Confirm whether the 12% enterprise discount reverts to list price if annual prepay is delayed beyond 30 days.",
                 },
               ],
             }),
@@ -836,7 +1037,13 @@ describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
     const goal = await h.goalsService.createGoal(ctx("ada"), {
       title: "Approve Acme Q4 Pricing",
       participants: [{ userId: "grace", role: "decider" }],
-      bindings: [{ resource: { workspace: "ws-1", type: "drive.file", id: "quote-1" }, bindingRole: "primary_artifact", title: "Quote.xlsx" }],
+      bindings: [
+        {
+          resource: { workspace: "ws-1", type: "drive.file", id: "quote-1" },
+          bindingRole: "primary_artifact",
+          title: "Quote.xlsx",
+        },
+      ],
     });
 
     // Simulate a legacy association from before automatic version pinning.

@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "Sol·licituds noves",
   "projects.pulse.linked": "Tasca vinculada",
   "projects.pulse.structure": "Reutilitza l'estructura d'un projecte",
-  "projects.pulse.structureHelp": "Copia etapes, definicions de camps, dissenys de vista i fites. Les persones, els fitxers, les aprovacions, els filtres, els comentaris i les tasques es mantenen a l'original.",
+  "projects.pulse.structureHelp":
+    "Copia etapes, definicions de camps, dissenys de vista i fites. Les persones, els fitxers, les aprovacions, els filtres, els comentaris i les tasques es mantenen a l'original.",
   "projects.pulse.relative": "Desplaça les fites perquè acabin el",
   "projects.pulse.blank": "Comença en blanc",
   "projects.pulse.select": "Tria un projecte",
@@ -26,10 +27,12 @@ export default {
   "projects.pulse.work": "Treball",
   "projects.pulse.overlap": "Tasques superposades",
   "projects.pulse.duration": "Hores planificades",
-  "projects.pulse.unique": "Cada tasca es compta una sola vegada en aquesta selecció. El temps planificat exclou el treball no programat.",
+  "projects.pulse.unique":
+    "Cada tasca es compta una sola vegada en aquesta selecció. El temps planificat exclou el treball no programat.",
   "projects.pulse.scope": "Projectes d'aquest grup",
   "projects.pulse.link": "Visió general de l'equip",
-  "projects.pulse.shared": "Inclou aquest projecte i les seves dependències de projecte visibles. En compartir aquest enllaç es mantenen els permisos existents.",
+  "projects.pulse.shared":
+    "Inclou aquest projecte i les seves dependències de projecte visibles. En compartir aquest enllaç es mantenen els permisos existents.",
   "projects.pulse.copy": "Copia l'enllaç",
   "projects.pulse.copied": "Enllaç copiat",
   "projects.pulse.downstream": "Tasques dependents",
@@ -41,7 +44,8 @@ export default {
   "projects.pulse.search": "Cerca en aquests projectes",
   "projects.pulse.projects": "Projectes",
   "projects.pulse.details": "Mostra les tasques",
-  "projects.pulse.loadHelp": "Total d'hores planificades en tasques obertes, inclosos els intervals superposats. No és una estimació de capacitat.",
+  "projects.pulse.loadHelp":
+    "Total d'hores planificades en tasques obertes, inclosos els intervals superposats. No és una estimació de capacitat.",
   "projects.work.inWeek": "En els propers 7 dies",
   "projects.work.today": "Avui",
   "projects.work.link": "Copia l'enllaç de la tasca",
@@ -64,19 +68,22 @@ export default {
   "projects.work.unsaved": "Hi ha un canvi més recent disponible. Comprova l'últim valor abans de tornar-ho a provar.",
   "projects.work.pasteInvalid": "Comprova la fila {row, number}, columna {column, number}. No s'ha desat cap canvi.",
   "projects.collab.only": "Només les actualitzacions publicades",
-  "projects.collab.teamHint": "Els membres del grup poden editar el projecte i se'ls poden assignar tasques. El xat i el correu electrònic són opcionals.",
+  "projects.collab.teamHint":
+    "Els membres del grup poden editar el projecte i se'ls poden assignar tasques. El xat i el correu electrònic són opcionals.",
   "projects.collab.team": "Equip d'execució",
   "projects.collab.direct": "Només els participants directes",
   "projects.collab.room": "Espai de debat",
   "projects.collab.choose": "Tria un espai",
-  "projects.collab.accessHint": "Tria un grup d'editors per assignar tasques. Seleccionar un espai vinculat no afegeix ningú al xat.",
+  "projects.collab.accessHint":
+    "Tria un grup d'editors per assignar tasques. Seleccionar un espai vinculat no afegeix ningú al xat.",
   "projects.collab.progress": "Progrés del projecte",
   "projects.collab.facts": "Completades {done} de {total} · Pendents {open} · Vençudes {late}",
   "projects.collab.waiting": "En espera de tasques prèvies · {count}",
   "projects.collab.late": "Tasques vençudes · {count}",
   "projects.collab.chooseHealth": "Tria l’estat",
   "projects.collab.reviewRisk": "Revisa el risc abans de triar. Només tu veus aquesta nota.",
-  "projects.collab.changed": "El progrés ha canviat. Actualitza i revisa abans de compartir. Es conservaran els canvis.",
+  "projects.collab.changed":
+    "El progrés ha canviat. Actualitza i revisa abans de compartir. Es conservaran els canvis.",
   "projects.summary.myNext": "El meu pas següent",
   "projects.plan.previousTask": "Tasca anterior",
   "projects.plan.nextTask": "Tasca següent",
@@ -84,7 +91,8 @@ export default {
   "projects.collab.auto": "Resum automàtic privat",
   "projects.collab.since": "Completades des de la darrera publicació · {done}",
   "projects.collab.shared": "Progrés compartit",
-  "projects.collab.audience": "Tots els lectors del projecte veuran el teu text. Les tasques marcades sortiran de la cua. Els debats es mantindran al xat.",
+  "projects.collab.audience":
+    "Tots els lectors del projecte veuran el teu text. Les tasques marcades sortiran de la cua. Els debats es mantindran al xat.",
   "projects.collab.assist": "Redacta amb IA",
   "projects.collab.publish": "Confirma i comparteix",
   "projects.collab.latest": "Mostra només l'última actualització",
@@ -92,9 +100,11 @@ export default {
   "projects.collab.submit": "Envia l'actualització",
   "projects.collab.withdraw": "Retira l'actualització",
   "projects.collab.queued": "S'ha enviat al responsable del projecte perquè ho revisi. No s'ha publicat res.",
-  "projects.collab.noRoom": "No hi ha cap espai de debat accessible. Tot i això, pots enviar aquesta tasca perquè es revisi.",
+  "projects.collab.noRoom":
+    "No hi ha cap espai de debat accessible. Tot i això, pots enviar aquesta tasca perquè es revisi.",
   "projects.collab.history": "Historial d'activitat",
-  "projects.collab.first": "La primera resposta crea un enllaç a la tasca a {room}. Tothom de l'espai pot llegir el debat.",
+  "projects.collab.first":
+    "La primera resposta crea un enllaç a la tasca a {room}. Tothom de l'espai pot llegir el debat.",
   "projects.collab.visible": "Les respostes són visibles per a tothom de {room}.",
   "projects.updates.compose": "Comparteix el progrés",
   "projects.updates.noUpdates": "Encara no s’ha compartit el progrés.",
@@ -102,7 +112,8 @@ export default {
   "projects.updates.rules": "Regles de transició",
   "projects.updates.destination": "Etapa de destinació",
   "projects.updates.contact": "Contacte de l’etapa",
-  "projects.updates.ruleHint": "Tria una etapa i els requisits per entrar-hi. Deixa-ho en blanc per permetre qualsevol canvi.",
+  "projects.updates.ruleHint":
+    "Tria una etapa i els requisits per entrar-hi. Deixa-ho en blanc per permetre qualsevol canvi.",
   "projects.updates.inherit": "També s’apliquen les regles de totes les tasques.",
   "projects.updates.portfolio": "Carteres",
   "projects.updates.follow": "Segueix",
@@ -119,7 +130,8 @@ export default {
   "projects.updates.flow": "Crea un esborrany inactiu a Studio",
   "projects.updates.weekly": "Redacta l’informe setmanal",
   "projects.updates.suggest": "Suggereix tasques",
-  "projects.updates.sources": "La IA llegeix els xats de grup vinculats, els fragments i les accions de reunió opcionals. Revisa els títols abans d’afegir-los.",
+  "projects.updates.sources":
+    "La IA llegeix els xats de grup vinculats, els fragments i les accions de reunió opcionals. Revisa els títols abans d’afegir-los.",
   "projects.updates.minutes": "Enllaç a l’acta (opcional)",
   "projects.work.personal": "Només jo",
   "projects.work.pasteError": "Comprova els valors enganxats i les files visibles.",
@@ -247,7 +259,8 @@ export default {
   "projects.brief.resolves": "Resolució comunicada",
   "projects.brief.reopens": "Reobert",
   "projects.brief.previous": "Actualització anterior",
-  "projects.team.visibility": "L’accés al projecte inclou el calendari. Els xats privats i els fitxers mantenen els seus permisos.",
+  "projects.team.visibility":
+    "L’accés al projecte inclou el calendari. Els xats privats i els fitxers mantenen els seus permisos.",
   "projects.summary.context": "Fonts i debat",
   "projects.summary.records": "Membres i registres relacionats",
   "projects.summary.booked": "Reunions programades els pròxims 30 dies: {count, number}",
@@ -323,7 +336,8 @@ export default {
   "projects.graph.precedes": "Precedeix",
   "projects.graph.requested": "Ha sol·licitat",
   "projects.graph.mentions": "Possible menció",
-  "projects.graph.hint": "Les línies discontínues indiquen que el títol coincideix amb una cita accessible. Obre-la per verificar-ho.",
+  "projects.graph.hint":
+    "Les línies discontínues indiquen que el títol coincideix amb una cita accessible. Obre-la per verificar-ho.",
   "projects.graph.mode": "Visualització de relacions",
   "projects.graph.evidence": "Mostra les proves",
   "projects.plan.from": "Inicia",
@@ -415,11 +429,13 @@ export default {
   "projects.graph.collapse": "Surt de la pantalla completa",
   "projects.graph.reset": "Ajusta el gràfic",
   "projects.graph.search": "Cerca una relació",
-  "projects.graph.fallback": "No s’ha pogut carregar el gràfic interactiu. A sota es mostren totes les relacions disponibles.",
+  "projects.graph.fallback":
+    "No s’ha pogut carregar el gràfic interactiu. A sota es mostren totes les relacions disponibles.",
   "projects.graph.arrange": "S’està organitzant el gràfic…",
   "projects.review.share": "Revisa i comparteix",
   "projects.review.shareTitle": "Comparteix el document de revisió",
-  "projects.review.check": "Obre el document per revisar el text i les citacions. Suprimeix la informació que els lectors no hagin de veure.",
+  "projects.review.check":
+    "Obre el document per revisar el text i les citacions. Suprimeix la informació que els lectors no hagin de veure.",
   "projects.review.access": "Només es compartirà aquest document. El projecte i les fonts mantenen els permisos.",
   "projects.review.audience": "Tria lectors",
   "projects.review.cannotShare": "El document no està disponible o no tens permís per compartir-lo.",
@@ -432,7 +448,8 @@ export default {
   "projects.graph.actual": "Hora original",
   "projects.graph.earlier": "Una hora abans",
   "projects.graph.later": "Una hora després",
-  "projects.graph.overlap": "Hi ha un solapament calculat de {start} a {end}. Comprova la capacitat abans de donar per fet el conflicte.",
+  "projects.graph.overlap":
+    "Hi ha un solapament calculat de {start} a {end}. Comprova la capacitat abans de donar per fet el conflicte.",
   "projects.graph.separate": "Les reserves visibles no se superposen.",
   "projects.nav.graph": "Gràfic de relacions",
   "projects.graph.map": "Gràfic",
@@ -471,7 +488,8 @@ export default {
   "projects.graph.next": "Següent",
   "projects.graph.count": "Objectes: {count, number}",
   "projects.graph.ask": "Pregunta al secretari",
-  "projects.graph.why": "Explica com es relaciona «{title}» amb els projectes seleccionats. Cita els registres originals i distingeix les versions.",
+  "projects.graph.why":
+    "Explica com es relaciona «{title}» amb els projectes seleccionats. Cita els registres originals i distingeix les versions.",
   "projects.context.ask": "Pregunta per aquest projecte",
   "projects.graph.current": "Projecte actual",
   "projects.graph.compare": "Comparació",
@@ -504,7 +522,8 @@ export default {
   "projects.scope.event": "Selecciona esdeveniments",
   "projects.scope.calendar": "Tot el calendari",
   "projects.scope.eventHelp": "Vincula un esdeveniment. Si en tries un de recurrent, s’inclou tota la sèrie.",
-  "projects.scope.calendarHelp": "Mostra els esdeveniments actuals i futurs del calendari. Cadascú només veu els que pot obrir.",
+  "projects.scope.calendarHelp":
+    "Mostra els esdeveniments actuals i futurs del calendari. Cadascú només veu els que pot obrir.",
   "projects.summary.tasks": "Estat de la tasca",
   "projects.summary.approvals": "Aprovacions pendents",
   "projects.summary.activity": "Comunicacions",
@@ -516,7 +535,8 @@ export default {
   "projects.summary.openTask": "Obre la tasca",
   "projects.summary.overdue": "Vençut",
   "projects.summary.reminder": "Recordatori",
-  "projects.summary.unavailable": "No s’han pogut carregar algunes fonts. Els totals només inclouen els elements mostrats.",
+  "projects.summary.unavailable":
+    "No s’han pogut carregar algunes fonts. Els totals només inclouen els elements mostrats.",
   "projects.summary.loading": "S’estan carregant les novetats del projecte…",
   "projects.summary.teamOwner": "Propietari · {name}",
   "projects.summary.taskCount": "Pendents, incloses les vençudes: {count, number}",
@@ -524,9 +544,11 @@ export default {
   "projects.summary.channelCount": "Actes vinculades: {count, number}",
   "projects.summary.manageSchedule": "Gestiona l’horari",
   "projects.secretary.start": "Planifica amb el secretari",
-  "projects.secretary.prompt": "Ajuda’m a iniciar un projecte. Pregunta’m què vull aconseguir i cerca projectes arxivats semblants als quals tingui accés. Suggereix un títol, participants, una llista de preparació i fluxos de treball útils. Mostra’m la proposta abans de crear el projecte o convidar ningú.",
+  "projects.secretary.prompt":
+    "Ajuda’m a iniciar un projecte. Pregunta’m què vull aconseguir i cerca projectes arxivats semblants als quals tingui accés. Suggereix un títol, participants, una llista de preparació i fluxos de treball útils. Mostra’m la proposta abans de crear el projecte o convidar ningú.",
   "projects.secretary.workflow": "Pregunta al secretari",
-  "projects.secretary.flowPrompt": "Ajuda’m a planificar un flux per a aquest projecte. Pregunta pel desencadenant, els passos i els destinataris. Revisa referències i permisos abans de crear un esborrany desactivat a Studio. Deixa’m revisar-lo abans d’activar-lo.",
+  "projects.secretary.flowPrompt":
+    "Ajuda’m a planificar un flux per a aquest projecte. Pregunta pel desencadenant, els passos i els destinataris. Revisa referències i permisos abans de crear un esborrany desactivat a Studio. Deixa’m revisar-lo abans d’activar-lo.",
   "projects.watchTarget": "Quan m’has d’avisar",
   "projects.watchChanges": "Quan canviï {name}",
   "projects.watchTime": "A una hora concreta",
@@ -539,7 +561,8 @@ export default {
   "projects.month.today": "Avui",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "Historial de l’esdeveniment",
-  "projects.schedule.scope": "Revisa un esdeveniment visible des que es va vincular. Tria un dia o l’hora d’enviament d’un informe o sol·licitud d’aprovació. Les hores indiquen quan el Calendari va registrar el canvi. Vista de només lectura.",
+  "projects.schedule.scope":
+    "Revisa un esdeveniment visible des que es va vincular. Tria un dia o l’hora d’enviament d’un informe o sol·licitud d’aprovació. Les hores indiquen quan el Calendari va registrar el canvi. Vista de només lectura.",
   "projects.schedule.day": "Al final de",
   "projects.schedule.moment": "Enviament d’informe o sol·licitud d’aprovació",
   "projects.schedule.all": "Tots els canvis",
@@ -548,10 +571,12 @@ export default {
   "projects.schedule.skipped": "Omès",
   "projects.schedule.unknown": "No s’ha pogut verificar l’horari d’aquell moment.",
   "projects.schedule.partial": "Falten canvis. Consulta l’hora més recent al Calendari.",
-  "projects.schedule.unavailable": "No hi ha historial accessible. Els canvis en esdeveniments locals es registren quan Coneixement està actiu.",
+  "projects.schedule.unavailable":
+    "No hi ha historial accessible. Els canvis en esdeveniments locals es registren quan Coneixement està actiu.",
   "projects.workspace.members": "Tothom de l’organització",
   "projects.workspace.shareManager": "Administrador",
-  "projects.workspace.allNotice": "Tothom de l’organització podrà veure el projecte. Els fitxers, les converses i les aprovacions mantenen els permisos.",
+  "projects.workspace.allNotice":
+    "Tothom de l’organització podrà veure el projecte. Els fitxers, les converses i les aprovacions mantenen els permisos.",
   "projects.nav.overview": "Visió general",
   "projects.nav.communication": "Comunicació",
   "projects.nav.people": "Accés i compartició",
@@ -607,7 +632,8 @@ export default {
   "projects.head.format": "Format",
   "projects.head.generate": "Crea un informe",
   "projects.head.open": "Obre l’informe",
-  "projects.head.template": "La IA no està configurada. L’informe utilitzarà una plantilla i els registres als quals tens accés.",
+  "projects.head.template":
+    "La IA no està configurada. L’informe utilitzarà una plantilla i els registres als quals tens accés.",
   "projects.head.manual": "Resumeix el progrés amb IA",
   "projects.head.templateResult": "Creat amb una plantilla a partir dels registres del projecte.",
   "projects.head.aiResult": "Esborrany amb ajuda d’IA. Revisa les fonts abans de compartir.",
@@ -617,15 +643,19 @@ export default {
   "projects.head.docHint": "Comparteix avenços per escrit",
   "projects.head.progressQuestion": "Com anem?",
   "projects.head.reviewQuestion": "Què hem après?",
-  "projects.head.reviewLead": "Compara els resultats amb l’objectiu inicial, explica les diferències i decideix què canviar la pròxima vegada.",
+  "projects.head.reviewLead":
+    "Compara els resultats amb l’objectiu inicial, explica les diferències i decideix què canviar la pròxima vegada.",
   "projects.head.fallbackTitle": "Plantilla desada",
-  "projects.head.fallback": "La IA no ha pogut crear un esborrany útil. S’ha desat una plantilla a partir dels registres del projecte. Si ho tornes a provar es crearà un altre fitxer.",
+  "projects.head.fallback":
+    "La IA no ha pogut crear un esborrany útil. S’ha desat una plantilla a partir dels registres del projecte. Si ho tornes a provar es crearà un altre fitxer.",
   "projects.head.retry": "Torna-ho a provar amb IA",
   "projects.retro.ai": "Amb ajuda d’IA",
   "projects.retro.template": "Plantilla",
-  "projects.head.reviewTemplate": "La IA no està configurada. El document inclourà les notes i els registres accessibles del projecte.",
+  "projects.head.reviewTemplate":
+    "La IA no està configurada. El document inclourà les notes i els registres accessibles del projecte.",
   "projects.head.archiveTitle": "Vols arxivar «{name}»?",
-  "projects.head.archiveBody": "El projecte serà de només lectura. El pots reobrir des d’Arxivats. Els fitxers i les aprovacions vinculats es mantenen a les aplicacions originals.",
+  "projects.head.archiveBody":
+    "El projecte serà de només lectura. El pots reobrir des d’Arxivats. Els fitxers i les aprovacions vinculats es mantenen a les aplicacions originals.",
   "projects.head.archiveCounts": "Tasques pendents: {tasks, number} · Troballes obertes: {issues, number}",
   "projects.head.archiveNote": "Nota d’arxivament (opcional)",
   "projects.head.archiveHint": "Registra el resultat o motiu del tancament",
@@ -646,8 +676,10 @@ export default {
   "projects.head.memberList": "Equip del projecte",
   "projects.head.dismiss": "Tanca",
   "projects.head.saveFailed": "No s’ha pogut carregar l’accés. Torna-ho a provar.",
-  "projects.head.retention": "Crear un informe manté vinculades les fonts desades i impedeix suprimir el projecte definitivament.",
-  "projects.head.protected": "Els informes o aprovacions mantenen vinculades les fonts desades i impedeixen suprimir el projecte definitivament.",
+  "projects.head.retention":
+    "Crear un informe manté vinculades les fonts desades i impedeix suprimir el projecte definitivament.",
+  "projects.head.protected":
+    "Els informes o aprovacions mantenen vinculades les fonts desades i impedeixen suprimir el projecte definitivament.",
   "projects.links.owner": "Propietari",
   "projects.links.state": "Estat",
   "projects.links.deadline": "Data límit",
@@ -666,8 +698,10 @@ export default {
   "projects.links.copyFrom": "Flux d’origen · {name}",
   "projects.links.copySuccess": "S’ha vinculat un esborrany desactivat a Automatització.",
   "projects.links.flowHint": "En vincular un flux se’n conserven els desencadenants i paràmetres. Gestiona’l a Studio.",
-  "projects.links.referenceHint": "Tria un projecte arxivat per veure’n la llista. Crea només les tasques que necessitis.",
-  "projects.links.relatedHint": "Aquest projecte depèn dels vinculats. Cadascun manté el calendari i la configuració d’accés.",
+  "projects.links.referenceHint":
+    "Tria un projecte arxivat per veure’n la llista. Crea només les tasques que necessitis.",
+  "projects.links.relatedHint":
+    "Aquest projecte depèn dels vinculats. Cadascun manté el calendari i la configuració d’accés.",
   "projects.links.historyPeople": "Participants anteriors",
   "projects.links.workflows": "Fluxos reutilitzables",
   "projects.links.off": "Aquest flux està desactivat.",
@@ -704,8 +738,10 @@ export default {
   "projects.approval.stamped": "Versió de Drive {version} · Aprovada",
   "projects.approval.version": "Versió de Drive {version}",
   "projects.approval.unmapped": "Cap versió de Drive coincident",
-  "projects.approval.filesHelp": "Només es referencien les versions marcades. L’accés no canvia. Comprova que els revisors puguin obrir els fitxers.",
-  "projects.approval.changed": "Una font ha canviat o no està disponible. Torna a obrir el formulari i revisa la selecció.",
+  "projects.approval.filesHelp":
+    "Només es referencien les versions marcades. L’accés no canvia. Comprova que els revisors puguin obrir els fitxers.",
+  "projects.approval.changed":
+    "Una font ha canviat o no està disponible. Torna a obrir el formulari i revisa la selecció.",
   "projects.approval.state.pending": "Pendent",
   "projects.approval.state.returned": "Retornada per fer canvis",
   "projects.approval.state.approved": "Aprovat",
@@ -726,7 +762,8 @@ export default {
   "projects.team.role": "Rol al projecte",
   "projects.team.note": "Responsabilitats o punts per confirmar",
   "projects.team.transfer": "Transfereix la propietat",
-  "projects.team.confirmTransfer": "Vols fer que {name} sigui propietari de «{title}»? La propietat del grup no canvia.",
+  "projects.team.confirmTransfer":
+    "Vols fer que {name} sigui propietari de «{title}»? La propietat del grup no canvia.",
   "projects.team.groups": "Grups i espais de xat",
   "projects.team.independent": "Vincular o desvincular un grup no canvia els membres ni l’accés al projecte.",
   "projects.team.link": "Vincula un grup existent",
@@ -734,7 +771,8 @@ export default {
   "projects.team.noGroups": "No hi ha més grups disponibles",
   "projects.team.create": "Crea un grup de projecte",
   "projects.team.name": "Nom del grup",
-  "projects.team.initial": "Aquest grup privat comença amb {count, plural, one {# part interessada} other {# parts interessades}}. Els canvis posteriors del projecte no en modificaran els membres.",
+  "projects.team.initial":
+    "Aquest grup privat comença amb {count, plural, one {# part interessada} other {# parts interessades}}. Els canvis posteriors del projecte no en modificaran els membres.",
   "projects.team.chat": "Crea un espai de Xat i sincronitza els membres del grup",
   "projects.team.mail": "Activa el correu de grup",
   "projects.team.address": "Adreça del grup (opcional)",
@@ -745,13 +783,17 @@ export default {
   "projects.team.abridged": "Resum diari",
   "projects.team.none": "Sense correu",
   "projects.team.notify": "Publica un missatge de benvinguda al grup",
-  "projects.team.welcome": "Et donem la benvinguda a {name}. Utilitza aquest grup per parlar del projecte i compartir novetats.",
+  "projects.team.welcome":
+    "Et donem la benvinguda a {name}. Utilitza aquest grup per parlar del projecte i compartir novetats.",
   "projects.team.restricted": "Grup no disponible o restringit",
   "projects.team.members": "{count, plural, one {# membre} other {# membres}}",
   "projects.team.duplicate": "Un grup visible ja té aquest nom o correu. Vincula’l o tria un altre nom i adreça.",
-  "projects.team.linkFailed": "S’ha creat el grup {name}. Utilitza «Vincula un grup existent» per enllaçar-lo al projecte.",
-  "projects.team.chatFailed": "Grup creat. Comprova l’espai de Xat a la configuració del grup abans de tornar-ho a provar.",
-  "projects.team.notificationFailed": "Grup creat. Comprova a les converses si s’ha publicat el missatge de benvinguda.",
+  "projects.team.linkFailed":
+    "S’ha creat el grup {name}. Utilitza «Vincula un grup existent» per enllaçar-lo al projecte.",
+  "projects.team.chatFailed":
+    "Grup creat. Comprova l’espai de Xat a la configuració del grup abans de tornar-ho a provar.",
+  "projects.team.notificationFailed":
+    "Grup creat. Comprova a les converses si s’ha publicat el missatge de benvinguda.",
   "projects.added": "Afegit el {date}",
   "projects.saved": "Última versió desada el {date}",
   "projects.accessNote": "Vincular un fitxer no en canvia els permisos.",
@@ -765,7 +807,8 @@ export default {
   "projects.context.choose": "Tria un projecte",
   "projects.context.change": "Canvia de projecte",
   "projects.communication.saved": "Afegit a Comunicació de {project}.",
-  "projects.communication.privacy": "Només es desarà el text mostrat. Els membres del projecte necessiten accés a l’original per veure’l. Se n’exclouen els adjunts i altres missatges.",
+  "projects.communication.privacy":
+    "Només es desarà el text mostrat. Els membres del projecte necessiten accés a l’original per veure’l. Se n’exclouen els adjunts i altres missatges.",
   "projects.communication.noText": "Tria un missatge o comentari amb text.",
   "projects.communication.none": "No tens projectes actius on afegir-ho.",
   "projects.communication.browse": "Ves als projectes",
@@ -802,10 +845,14 @@ export default {
   "projects.panel.add.reference": "Tria un projecte anterior",
   "projects.panel.add.flow": "Vincula un flux",
   "projects.panel.empty.progress": "No hi ha tasques, calendaris ni esdeveniments vinculats.",
-  "projects.panel.empty.communication": "Tria «Afegeix al projecte» en un missatge de xat, paràgraf de correu o comentari de document per desar una cita aquí.",
-  "projects.panel.empty.related": "No hi ha dependències vinculades. Cada projecte manté el calendari i la configuració d’accés.",
-  "projects.panel.empty.automation": "No hi ha fluxos vinculats. Vincular-los no canvia els paràmetres ni els desencadenants.",
-  "projects.panel.empty.reference": "Tria un projecte arxivat per veure’n la llista de preparació i els fluxos reutilitzables.",
+  "projects.panel.empty.communication":
+    "Tria «Afegeix al projecte» en un missatge de xat, paràgraf de correu o comentari de document per desar una cita aquí.",
+  "projects.panel.empty.related":
+    "No hi ha dependències vinculades. Cada projecte manté el calendari i la configuració d’accés.",
+  "projects.panel.empty.automation":
+    "No hi ha fluxos vinculats. Vincular-los no canvia els paràmetres ni els desencadenants.",
+  "projects.panel.empty.reference":
+    "Tria un projecte arxivat per veure’n la llista de preparació i els fluxos reutilitzables.",
   "projects.panel.status.active": "En curs",
   "projects.panel.status.archived": "Arxivat",
   "projects.panel.status.cancelled": "Cancel·lat",
@@ -847,8 +894,10 @@ export default {
   "projects.panel.check.approvals": "Confirma els passos d’aprovació i els signants",
   "projects.panel.check.flows": "Revisa els fluxos i desencadenants",
   "projects.panel.precedent": "Quantitat anterior · {count}",
-  "projects.panel.noCopy": "Fes servir les xifres per planificar. Les persones, el contingut privat i els permisos es mantenen al projecte original.",
-  "projects.panel.flowCopyNotice": "Les còpies comencen desactivades. Revisa cada pas, destinatari i recurs a Studio abans d’activar-les.",
+  "projects.panel.noCopy":
+    "Fes servir les xifres per planificar. Les persones, el contingut privat i els permisos es mantenen al projecte original.",
+  "projects.panel.flowCopyNotice":
+    "Les còpies comencen desactivades. Revisa cada pas, destinatari i recurs a Studio abans d’activar-les.",
   "projects.panel.copyFlow": "Copia com a esborrany desactivat",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "Nota d’arxivament · {note}",
@@ -883,7 +932,8 @@ export default {
   "projects.archive": "Arxiva",
   "projects.reopen": "Torna a obrir",
   "projects.delete": "Suprimeix el projecte",
-  "projects.deleteNote": "Se suprimiran definitivament el projecte i les referències. Els fitxers de Drive no canviaran.",
+  "projects.deleteNote":
+    "Se suprimiran definitivament el projecte i les referències. Els fitxers de Drive no canviaran.",
   "projects.back": "Torna als projectes",
   "projects.loading": "S’està carregant…",
   "projects.files": "Fitxers del projecte",
@@ -932,7 +982,8 @@ export default {
   "projects.editorBar.working": "S’està processant…",
   "projects.editorBar.attachedChain": "Mostra les fonts ({count})",
   "projects.editorBar.drawerHeading": "Fonts de l’informe",
-  "projects.editorBar.drawerLead": "Les fonts s’obren en una pestanya nova. Els fitxers fixats s’obren en la versió citada a l’informe.",
+  "projects.editorBar.drawerLead":
+    "Les fonts s’obren en una pestanya nova. Els fitxers fixats s’obren en la versió citada a l’informe.",
   "projects.editorBar.openGoalFromReport": "Obre el projecte",
   "projects.editorBar.noEvidenceRefs": "No hi ha referències verificades adjuntes a l’informe.",
   "projects.editorBar.jumpToSource": "Mostra la font",
@@ -947,7 +998,8 @@ export default {
   "projects.workspace.advisorCompleted": "Comprovació del projecte completada.",
   "projects.workspace.archivedNotice": "Projecte arxivat. La compartició no canvia.",
   "projects.workspace.reopenedNotice": "Projecte reobert.",
-  "projects.workspace.advisorEmpty": "No hi ha troballes obertes. Executa una comprovació per revisar els materials nous.",
+  "projects.workspace.advisorEmpty":
+    "No hi ha troballes obertes. Executa una comprovació per revisar els materials nous.",
   "projects.workspace.findingKind.consistency_mismatch": "Condicions incoherents",
   "projects.workspace.findingKind.policy_breach": "Avís d’aprovació o política",
   "projects.workspace.findingKind.missing_input": "Pas que falta",
@@ -980,7 +1032,8 @@ export default {
   "projects.workspace.watchDateLabel": "Hora del recordatori",
   "projects.workspace.addWatchSubmit": "Desa el recordatori",
   "projects.workspace.reportsHeading": "Crea un informe de progrés",
-  "projects.workspace.reportsLead": "Informa l’equip sobre la feina feta, les aprovacions pendents i els passos següents.",
+  "projects.workspace.reportsLead":
+    "Informa l’equip sobre la feina feta, les aprovacions pendents i els passos següents.",
   "projects.workspace.reportAudiencePlaceholder": "Per exemple, l’equip de llançament",
   "projects.workspace.reportPromptPlaceholder": "Per exemple, destaca els obstacles",
   "projects.workspace.generating": "S’està generant…",
@@ -995,7 +1048,8 @@ export default {
   "projects.workspace.evidenceRefsCount": "{count, plural, one {# font verificada} other {# fonts verificades}}",
   "projects.workspace.shareButton": "Comparteix",
   "projects.workspace.shareHeading": "Comparteix el projecte",
-  "projects.workspace.shareLead": "L’accés s’aplica a aquest projecte. Els fitxers, missatges i aprovacions conserven els permisos propis.",
+  "projects.workspace.shareLead":
+    "L’accés s’aplica a aquest projecte. Els fitxers, missatges i aprovacions conserven els permisos propis.",
   "projects.workspace.shareTabUser": "Persona",
   "projects.workspace.shareTabGroup": "Grup",
   "projects.workspace.shareTabDepartment": "Departament",
@@ -1029,7 +1083,8 @@ export default {
   "projects.workspace.reportPromptLabel": "Objectiu o instruccions (opcional)",
   "projects.workspace.accessButton": "Accés",
   "projects.app.projects.name": "Projectes",
-  "projects.app.projects.description": "Organitza la feina, col·labora, sol·licita aprovacions i revisa els resultats en un mateix projecte.",
+  "projects.app.projects.description":
+    "Organitza la feina, col·labora, sol·licita aprovacions i revisa els resultats en un mateix projecte.",
   "projects.desk.allReached": "S’han assolit totes les fites",
   "projects.desk.date": "Data",
   "projects.desk.deadline": "Venç el {date}",
@@ -1070,6 +1125,7 @@ export default {
   "projects.desk.tasksDone": "Totes les tasques estan fetes",
   "projects.desk.tasksLeft": "{count, plural, one {Queda # tasca} other {Queden # tasques}}",
   "projects.desk.today": "Avui",
-  "projects.widget.progress.description": "Fins on han arribat els projectes, on és cadascun i les fites dels propers tres mesos.",
-  "projects.widget.progress.label": "Projectes"
+  "projects.widget.progress.description":
+    "Fins on han arribat els projectes, on és cadascun i les fites dels propers tres mesos.",
+  "projects.widget.progress.label": "Projectes",
 };

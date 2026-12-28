@@ -25,12 +25,21 @@ test("resolveBitemporalWindow follows default, asOf-only, knownAt-only, and comb
   const nov4End = Date.UTC(2026, 10, 4, 23, 59, 59, 999);
 
   assert.deepEqual(resolveBitemporalWindow({}, now), { validAt: now, knownAt: now, historical: false });
-  assert.deepEqual(resolveBitemporalWindow({ asOf: "2026-09-30" }, now), { validAt: sep30End, knownAt: now, historical: true });
-  assert.deepEqual(resolveBitemporalWindow({ knownAt: "2026-11-04" }, now), { validAt: nov4End, knownAt: nov4End, historical: true });
-  assert.deepEqual(
-    resolveBitemporalWindow({ asOf: "2026-09-30", knownAt: "2026-11-04" }, now),
-    { validAt: sep30End, knownAt: nov4End, historical: true },
-  );
+  assert.deepEqual(resolveBitemporalWindow({ asOf: "2026-09-30" }, now), {
+    validAt: sep30End,
+    knownAt: now,
+    historical: true,
+  });
+  assert.deepEqual(resolveBitemporalWindow({ knownAt: "2026-11-04" }, now), {
+    validAt: nov4End,
+    knownAt: nov4End,
+    historical: true,
+  });
+  assert.deepEqual(resolveBitemporalWindow({ asOf: "2026-09-30", knownAt: "2026-11-04" }, now), {
+    validAt: sep30End,
+    knownAt: nov4End,
+    historical: true,
+  });
 });
 
 test("extractTemporalValidity parses English, ISO, and Chinese effective/until expressions with fallback (BP68 U.2)", () => {
@@ -41,7 +50,10 @@ test("extractTemporalValidity parses English, ISO, and Chinese effective/until e
   assert.equal(en1.validFrom, Date.UTC(2026, 9, 1));
   assert.equal(en1.validTo, null);
 
-  const en2 = extractTemporalValidity("Standard discount applies effective January 1, 2026 until 31 December 2026.", fallback);
+  const en2 = extractTemporalValidity(
+    "Standard discount applies effective January 1, 2026 until 31 December 2026.",
+    fallback,
+  );
   assert.equal(en2.explicitValidFrom, true);
   assert.equal(en2.explicitValidTo, true);
   assert.equal(en2.validFrom, Date.UTC(2026, 0, 1));

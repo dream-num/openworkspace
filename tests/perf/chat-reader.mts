@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { timelineArrivals } from "../../modules/chat/client/arrivals.ts";
 
 type Body = { id: string; position: number; text: string; conversation: string };
-type View = { catchUp?: { after: number; messages: Body[] }; after: number; message: Body; activity: { id: string; last?: { id: string } } };
+type View = {
+  catchUp?: { after: number; messages: Body[] };
+  after: number;
+  message: Body;
+  activity: { id: string; last?: { id: string } };
+};
 type Receipt = { moved: boolean };
 type Pending = { body(message: Body): void; resolve(receipt: Receipt): void; reject(error: unknown): void };
 
@@ -40,13 +45,22 @@ export function focusedReader(options: {
     } else stream.rendered(message);
   }
   const stream = timelineArrivals<Body>({
-    list: options.page, retry: () => false, failed: fail, canRead: () => true,
+    list: options.page,
+    retry: () => false,
+    failed: fail,
+    canRead: () => true,
     append(batch) {
       for (const message of batch) {
         assert.equal(message.conversation, options.conversation);
         messages.set(message.id, message);
         // The page updates its cursor before React renders.
-        queueMicrotask(() => { try { render(message); } catch (error) { fail(error); } });
+        queueMicrotask(() => {
+          try {
+            render(message);
+          } catch (error) {
+            fail(error);
+          }
+        });
       }
     },
     async mark(id) {
@@ -61,9 +75,14 @@ export function focusedReader(options: {
       }
     },
   });
-  stream.start(through ? [{ id: "checkpoint", conversation: options.conversation, position: through, text: "" }] : [], through);
+  stream.start(
+    through ? [{ id: "checkpoint", conversation: options.conversation, position: through, text: "" }] : [],
+    through,
+  );
   return {
-    focus() { options.focus?.(through); },
+    focus() {
+      options.focus?.(through);
+    },
     async receive(id: string, text: string, detail: unknown, shown: () => void) {
       if (failed) throw failed;
       const view = detail as View | undefined;
@@ -73,22 +92,36 @@ export function focusedReader(options: {
         assert.equal(view.activity.id, options.conversation);
         assert.equal(view.activity.last?.id, id);
       }
-      const wait = new Promise<Receipt>((resolve, reject) => pending.set(id, { resolve, reject, body(message) {
-        assert.equal(message.text, text);
-        shown();
-      } }));
+      const wait = new Promise<Receipt>((resolve, reject) =>
+        pending.set(id, {
+          resolve,
+          reject,
+          body(message) {
+            assert.equal(message.text, text);
+            shown();
+          },
+        }),
+      );
       const seen = messages.get(id);
       if (seen) render(seen);
       else if (view && stream.accept(view.after, view.message, view.catchUp)) accepted++;
       else stream.changed();
       if (!view && !activity) {
-        activity = options.activity().then(rows => { assert.equal(rows[0]?.id, options.conversation); })
-          .finally(() => { activity = undefined; });
+        activity = options
+          .activity()
+          .then((rows) => {
+            assert.equal(rows[0]?.id, options.conversation);
+          })
+          .finally(() => {
+            activity = undefined;
+          });
       }
       const [receipt] = await Promise.all([wait, activity]);
       return receipt;
     },
     accepted: () => accepted,
-    stop() { stream.stop(); },
+    stop() {
+      stream.stop();
+    },
   };
 }

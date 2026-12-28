@@ -44,9 +44,17 @@ export interface ScimRepository {
   revokeToken(workspace: string, id: string, revokedAt: number): Promise<boolean>;
 
   /** Finds a mapping by internal resource id. */
-  mappingByResource(workspace: string, resourceType: ScimResourceKind, resourceId: string): Promise<StoredScimMapping | undefined>;
+  mappingByResource(
+    workspace: string,
+    resourceType: ScimResourceKind,
+    resourceId: string,
+  ): Promise<StoredScimMapping | undefined>;
   /** Finds a mapping by IdP externalId within one workspace. */
-  mappingByExternalId(workspace: string, resourceType: ScimResourceKind, externalId: string): Promise<StoredScimMapping | undefined>;
+  mappingByExternalId(
+    workspace: string,
+    resourceType: ScimResourceKind,
+    externalId: string,
+  ): Promise<StoredScimMapping | undefined>;
   /** Lists all mappings of a resource type in one workspace. */
   listMappings(workspace: string, resourceType: ScimResourceKind): Promise<StoredScimMapping[]>;
   /** Upserts a mapping between internal resource id and externalId within one workspace. */

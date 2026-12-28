@@ -42,8 +42,8 @@ import type { Events } from "@open-workspace/server-core/events";
 import type { Setup } from "@open-workspace/server-core/setup";
 import type { OrganizationSkillSnapshot, Skills } from "@open-workspace/server-core/skills";
 import { activeStarterMembers, preserveSharing, shareStatus, type demoSharing } from "./demo-sharing.ts";
-import type { starterTeams } from "./starter-team.ts";
 import type { OrganizationRepository } from "./repository.ts";
+import type { starterTeams } from "./starter-team.ts";
 
 /*
  * Enterprise Starter Packs (2026-12-08 Plan Part 0 / O5 / Z.10 / Z.16 Policies Drive / M.9 Simulated Company).
@@ -59,12 +59,9 @@ export const starterPackStep: SetupStepDeclaration = {
   order: 35,
   scope: "organization",
   title: "Workspace starter pack",
-  description: "Optionally apply a removable starter pack with departments, a governed Policies Organization Shared Drive (read-only for all members with controlled publishing), skills, approvals, and sample files—or start from a clean slate.",
-  capabilities: [
-    starterPackCapabilities.list.id,
-    starterPackCapabilities.preview.id,
-    starterPackCapabilities.apply.id,
-  ],
+  description:
+    "Optionally apply a removable starter pack with departments, a governed Policies Organization Shared Drive (read-only for all members with controlled publishing), skills, approvals, and sample files—or start from a clean slate.",
+  capabilities: [starterPackCapabilities.list.id, starterPackCapabilities.preview.id, starterPackCapabilities.apply.id],
 };
 
 const SKIPPABLE_CODES = new Set(["not_found", "not_enabled", "not_configured", "unsupported"]);
@@ -129,9 +126,9 @@ export function parseStarterSheetRows(csv: string): (string | number)[][] {
   for (let i = 0; i < csv.length; i++) {
     const ch = csv[i];
     if (inQuotes) {
-      if (ch === "\"") {
-        if (csv[i + 1] === "\"") {
-          cell += "\"";
+      if (ch === '"') {
+        if (csv[i + 1] === '"') {
+          cell += '"';
           i++;
         } else {
           inQuotes = false;
@@ -141,7 +138,7 @@ export function parseStarterSheetRows(csv: string): (string | number)[][] {
       }
       continue;
     }
-    if (ch === "\"") {
+    if (ch === '"') {
       inQuotes = true;
     } else if (ch === ",") {
       row.push(cell);
@@ -217,12 +214,20 @@ export function createStarterPacks(options: {
     };
     const check = async () => {
       const lease = await leases.lease(name);
-      if (lease?.holder !== holder || lease.expiresAt <= await leases.now()) throw conflict();
+      if (lease?.holder !== holder || lease.expiresAt <= (await leases.now())) throw conflict();
     };
     await take();
     let renewal: Promise<void> | undefined;
     const timer = setInterval(() => {
-      if (!renewal) renewal = check().then(take).catch(error => { log?.(error); }).finally(() => { renewal = undefined; });
+      if (!renewal)
+        renewal = check()
+          .then(take)
+          .catch((error) => {
+            log?.(error);
+          })
+          .finally(() => {
+            renewal = undefined;
+          });
     }, HEARTBEAT_MS);
     try {
       return await run(check);
@@ -255,12 +260,17 @@ export function createStarterPacks(options: {
   // An application owns a single cleanup record. A second tab must see the first
   // request's saved resources before it decides whether to install or remove them.
   const mutations = new Map<string, Promise<void>>();
-  function serialized(run: (input: unknown, context: ExecutionContext, check: () => Promise<void>) => Promise<AppliedStarterPack>) {
+  function serialized(
+    run: (input: unknown, context: ExecutionContext, check: () => Promise<void>) => Promise<AppliedStarterPack>,
+  ) {
     return async (input: unknown, context: ExecutionContext) => {
       const { workspace } = context;
       const previous = mutations.get(workspace) ?? Promise.resolve();
-      const work = previous.then(() => withLease(workspace, check => run(input, context, check)));
-      const tail = work.then(() => undefined, () => undefined);
+      const work = previous.then(() => withLease(workspace, (check) => run(input, context, check)));
+      const tail = work.then(
+        () => undefined,
+        () => undefined,
+      );
       mutations.set(workspace, tail);
       try {
         return await work;
@@ -354,13 +364,15 @@ export function createStarterPacks(options: {
   ): Promise<void> {
     if (pack.departments.length > 0 && hasCapability(departmentCapabilities.create.id)) {
       const existing = await repository.departments(context.workspace, { includeArchived: true });
-      const archivedCodes = new Set(existing.flatMap(dept => dept.state === "archived" && dept.code ? [dept.code.toUpperCase()] : []));
+      const archivedCodes = new Set(
+        existing.flatMap((dept) => (dept.state === "archived" && dept.code ? [dept.code.toUpperCase()] : [])),
+      );
       const keyToId = new Map<string, string>();
       const remaining = [...pack.departments];
       let progress = true;
       while (remaining.length > 0 && progress) {
         progress = false;
-        for (let i = 0; i < remaining.length; ) {
+        for (let i = 0; i < remaining.length;) {
           const item = remaining[i];
           if (item.parentKey && !keyToId.has(item.parentKey)) {
             i++;
@@ -371,10 +383,11 @@ export function createStarterPacks(options: {
           const parentId = item.parentKey ? (keyToId.get(item.parentKey) ?? null) : null;
           const name = localizeStarterPackText(item.name, locale);
           const code = starterKey(item.code.toUpperCase(), archivedCodes);
-          const match = existing.find((dept) =>
-            dept.state === "active"
-            && ((dept.parentId === parentId && dept.name.toLowerCase() === name.toLowerCase())
-              || (code && dept.code?.toUpperCase() === code)),
+          const match = existing.find(
+            (dept) =>
+              dept.state === "active" &&
+              ((dept.parentId === parentId && dept.name.toLowerCase() === name.toLowerCase()) ||
+                (code && dept.code?.toUpperCase() === code)),
           );
           if (match) {
             keyToId.set(item.key, match.id);
@@ -393,10 +406,11 @@ export function createStarterPacks(options: {
           } catch (error) {
             if (isWorkspaceError(error) && error.code === "conflict") {
               const refreshed = await repository.departments(context.workspace, { includeArchived: false });
-              const found = refreshed.find((dept) =>
-                dept.state === "active"
-                && ((dept.parentId === parentId && dept.name.toLowerCase() === name.toLowerCase())
-                  || (code && dept.code?.toUpperCase() === code)),
+              const found = refreshed.find(
+                (dept) =>
+                  dept.state === "active" &&
+                  ((dept.parentId === parentId && dept.name.toLowerCase() === name.toLowerCase()) ||
+                    (code && dept.code?.toUpperCase() === code)),
               );
               if (found) keyToId.set(item.key, found.id);
             } else {
@@ -421,7 +435,9 @@ export function createStarterPacks(options: {
               name,
               description,
               // In the currency the pack's approvals start in: a limit in another one could not be compared with a request.
-              ...(role.approvalLimit ? { approvalLimit: { ...role.approvalLimit, currency: defaultCurrencyOf(context.localization) } } : {}),
+              ...(role.approvalLimit
+                ? { approvalLimit: { ...role.approvalLimit, currency: defaultCurrencyOf(context.localization) } }
+                : {}),
             },
             context,
           );
@@ -459,12 +475,11 @@ export function createStarterPacks(options: {
 
     let targetDriveId = resources.policiesDriveId;
     if (!targetDriveId) {
-      const listCap = hasCapability("drive.admin.drive.list")
-        ? "drive.admin.drive.list"
-        : teamDriveOperations.list.id;
-      const existingDrives = (await tryExecute<Array<{ id: string; name: string; trashedAt?: number }>>(listCap, {}, context)) ?? [];
-      const existingPolicies = existingDrives.find((drive) =>
-        drive.trashedAt === undefined && knownNames.has(drive.name.trim().toLowerCase()),
+      const listCap = hasCapability("drive.admin.drive.list") ? "drive.admin.drive.list" : teamDriveOperations.list.id;
+      const existingDrives =
+        (await tryExecute<Array<{ id: string; name: string; trashedAt?: number }>>(listCap, {}, context)) ?? [];
+      const existingPolicies = existingDrives.find(
+        (drive) => drive.trashedAt === undefined && knownNames.has(drive.name.trim().toLowerCase()),
       );
       if (existingPolicies) {
         // Reuse existing Policies / Organization Library drive without claiming pack ownership so removal never deletes it.
@@ -481,49 +496,53 @@ export function createStarterPacks(options: {
           if (hasCapability(teamDriveGovernanceOperations.update.id)) {
             // Configure governed Organization Shared Drive: all active & future org members automatically get
             // read-only viewer access, and publishing requires drive manager approval with lock-on-publish.
-            await safeBestEffort(() => tryExecute(
-              teamDriveGovernanceOperations.update.id,
-              {
-                id: createdDrive.id,
-                expectedVersion: createdDrive.settingsVersion ?? 0,
-                governance: {
-                  defaultAudience: "members",
-                  defaultAudienceRole: pack.policiesDrive!.memberRole,
-                  defaultDepartmentIds: [],
-                  accessApproval: {
-                    approverSource: "drive_managers",
-                    requiredApprovals: 1,
-                    approverUserIds: [],
-                    allowCrossDepartmentRequests: true,
-                    allowCrossOrganizationRequests: false,
-                  },
-                  publishApproval: {
-                    enabled: true,
-                    approverSource: "drive_managers",
-                    requiredApprovals: 1,
-                    approverUserIds: [],
-                    lockOnPublish: true,
+            await safeBestEffort(() =>
+              tryExecute(
+                teamDriveGovernanceOperations.update.id,
+                {
+                  id: createdDrive.id,
+                  expectedVersion: createdDrive.settingsVersion ?? 0,
+                  governance: {
+                    defaultAudience: "members",
+                    defaultAudienceRole: pack.policiesDrive!.memberRole,
+                    defaultDepartmentIds: [],
+                    accessApproval: {
+                      approverSource: "drive_managers",
+                      requiredApprovals: 1,
+                      approverUserIds: [],
+                      allowCrossDepartmentRequests: true,
+                      allowCrossOrganizationRequests: false,
+                    },
+                    publishApproval: {
+                      enabled: true,
+                      approverSource: "drive_managers",
+                      requiredApprovals: 1,
+                      approverUserIds: [],
+                      lockOnPublish: true,
+                    },
                   },
                 },
-              },
-              context,
-            ));
+                context,
+              ),
+            );
           } else if (hasCapability(teamDriveOperations.addMember.id)) {
             // Fallback when Drive governance is not registered: add active non-guest members individually (Z.16).
             const members = await repository.members(context.workspace);
-            const activeOthers = members.filter((m) =>
-              m.state === "active" && m.role !== "guest" && m.userId !== context.actor.id,
-            ).slice(0, 200);
+            const activeOthers = members
+              .filter((m) => m.state === "active" && m.role !== "guest" && m.userId !== context.actor.id)
+              .slice(0, 200);
             for (const member of activeOthers) {
-              await safeBestEffort(() => tryExecute(
-                teamDriveOperations.addMember.id,
-                {
-                  id: createdDrive.id,
-                  userId: member.userId,
-                  role: administers(member.role) ? "manager" : pack.policiesDrive!.memberRole,
-                },
-                context,
-              ));
+              await safeBestEffort(() =>
+                tryExecute(
+                  teamDriveOperations.addMember.id,
+                  {
+                    id: createdDrive.id,
+                    userId: member.userId,
+                    role: administers(member.role) ? "manager" : pack.policiesDrive!.memberRole,
+                  },
+                  context,
+                ),
+              );
             }
           }
         }
@@ -532,11 +551,9 @@ export function createStarterPacks(options: {
 
     if (!targetDriveId || !hasCapability("office.document.create")) return;
 
-    const existingFiles = (await tryExecute<Array<{ id: string; name: string }>>(
-      "drive.file.list",
-      { folder: targetDriveId },
-      context,
-    )) ?? [];
+    const existingFiles =
+      (await tryExecute<Array<{ id: string; name: string }>>("drive.file.list", { folder: targetDriveId }, context)) ??
+      [];
     const existingFileNames = new Set(existingFiles.map((file) => file.name.trim().toLowerCase()));
 
     for (const doc of pack.policiesDrive.documents) {
@@ -552,11 +569,13 @@ export function createStarterPacks(options: {
         resources.policyFileIds.push(created.id);
         existingFileNames.add(title.toLowerCase());
         // Grant all active organization members viewer access on each policy doc so future joiners can read them too.
-        await safeBestEffort(() => tryExecute(
-          "drive.access.grant",
-          { id: created.id, subject: { kind: "members" }, role: pack.policiesDrive!.memberRole },
-          context,
-        ));
+        await safeBestEffort(() =>
+          tryExecute(
+            "drive.access.grant",
+            { id: created.id, subject: { kind: "members" }, role: pack.policiesDrive!.memberRole },
+            context,
+          ),
+        );
       }
     }
   }
@@ -576,7 +595,8 @@ export function createStarterPacks(options: {
       const existingOrg = await skillsPort.listOrganizationSkills(context.workspace).catch(() => []);
       for (const entry of existingOrg) existingOrgNames.add(entry.name.trim().toLowerCase());
     } else if (hasCapability(skillCapabilities.list)) {
-      const existingListed = await tryExecute<Array<{ scope: string; name: string }>>(skillCapabilities.list, {}, context) ?? [];
+      const existingListed =
+        (await tryExecute<Array<{ scope: string; name: string }>>(skillCapabilities.list, {}, context)) ?? [];
       for (const entry of existingListed) {
         if (entry.scope === "organization") existingOrgNames.add(entry.name.trim().toLowerCase());
       }
@@ -591,19 +611,21 @@ export function createStarterPacks(options: {
       const description = localizeStarterPackText(skill.description, locale);
       const instructions = localizeStarterPackText(skill.instructions, locale);
 
-      if (!capabilityUnavailableForModel && hasCapability(skillCapabilities.create) && hasCapability(skillCapabilities.publish)) {
+      if (
+        !capabilityUnavailableForModel &&
+        hasCapability(skillCapabilities.create) &&
+        hasCapability(skillCapabilities.publish)
+      ) {
         try {
-          const draft = await getRegistry()!.execute(
+          const draft = (await getRegistry()!.execute(
             skillCapabilities.create,
             { name, description, instructions },
             context,
-          ) as { id?: string } | undefined;
+          )) as { id?: string } | undefined;
           if (draft?.id) {
-            const published = await getRegistry()!.execute(
-              skillCapabilities.publish,
-              { id: draft.id },
-              context,
-            ) as { id?: string } | undefined;
+            const published = (await getRegistry()!.execute(skillCapabilities.publish, { id: draft.id }, context)) as
+              | { id?: string }
+              | undefined;
             if (published?.id) {
               publishedIds.push(published.id);
               resources.skillIds.push(published.id);
@@ -682,9 +704,11 @@ export function createStarterPacks(options: {
       { includeAll: true },
       context,
     );
-    const archivedSlugs = new Set((existingList?.templates ?? []).flatMap(template =>
-      template.status === "archived" && template.slug ? [template.slug] : [],
-    ));
+    const archivedSlugs = new Set(
+      (existingList?.templates ?? []).flatMap((template) =>
+        template.status === "archived" && template.slug ? [template.slug] : [],
+      ),
+    );
     const existingSlugs = new Set(
       (existingList?.templates ?? [])
         .filter((tmpl) => tmpl.status !== "archived" && tmpl.slug)
@@ -735,7 +759,11 @@ export function createStarterPacks(options: {
             name: localizeStarterPackText(custom.name, locale),
             description: localizeStarterPackText(custom.description, locale),
             category: custom.category,
-            formSchema: starterSchema(custom.slug, starterInCurrency(custom.formSchema, defaultCurrencyOf(context.localization)), locale.tag),
+            formSchema: starterSchema(
+              custom.slug,
+              starterInCurrency(custom.formSchema, defaultCurrencyOf(context.localization)),
+              locale.tag,
+            ),
             chainSpec: starterChain(custom.slug, custom.chainSpec, locale.tag),
             specialCases: custom.specialCases ?? defaultSpecialCases(),
             publish: true,
@@ -764,11 +792,12 @@ export function createStarterPacks(options: {
     resources: StarterPackAppliedResources,
   ): Promise<void> {
     if (!pack.samples.length || !hasCapability("office.document.create")) return;
-    const existingFiles = (await tryExecute<Array<{ id: string; name: string; kind: string; parentId: string | null }>>(
-      "drive.file.list",
-      {},
-      context,
-    )) ?? [];
+    const existingFiles =
+      (await tryExecute<Array<{ id: string; name: string; kind: string; parentId: string | null }>>(
+        "drive.file.list",
+        {},
+        context,
+      )) ?? [];
     const existingTopLevel = new Set(
       existingFiles
         .filter((file) => file.parentId === null)
@@ -781,20 +810,21 @@ export function createStarterPacks(options: {
       if (existingTopLevel.has(dedupeKey)) continue;
       const body = localizeStarterPackText(sample.body, locale);
       const payload = { kind: sample.kind, name: title, brief: true };
-      const content = sample.kind === "sheet"
-        ? { rows: parseStarterSheetRows(body), decimalPlaces: 0 }
-        : sample.kind === "slide"
-          ? {
-            slides: [
-              { title, body, notes: localizeStarterPackText(sample.summary, locale) },
-              ...(sample.additionalSlides ?? []).map((slide) => ({
-                title: localizeStarterPackText(slide.title, locale),
-                body: localizeStarterPackText(slide.body, locale),
-                notes: localizeStarterPackText(slide.notes, locale),
-              })),
-            ],
-          }
-          : { text: body };
+      const content =
+        sample.kind === "sheet"
+          ? { rows: parseStarterSheetRows(body), decimalPlaces: 0 }
+          : sample.kind === "slide"
+            ? {
+                slides: [
+                  { title, body, notes: localizeStarterPackText(sample.summary, locale) },
+                  ...(sample.additionalSlides ?? []).map((slide) => ({
+                    title: localizeStarterPackText(slide.title, locale),
+                    body: localizeStarterPackText(slide.body, locale),
+                    notes: localizeStarterPackText(slide.notes, locale),
+                  })),
+                ],
+              }
+            : { text: body };
       const created = await tryExecute<{ id: string }>("office.document.create", { ...payload, ...content }, context);
       if (created?.id) {
         resources.sampleFileIds.push(created.id);
@@ -818,13 +848,15 @@ export function createStarterPacks(options: {
             : { ...field, [locale.tag]: locale.text(field) };
         const stored = await repository.starterPacks(context.workspace);
         const eligible = options.demos ? await activeStarterMembers(repository, context.workspace, stored) : [];
-        const shareable = new Set(eligible.map(m => m.userId));
+        const shareable = new Set(eligible.map((m) => m.userId));
         const byPackId = new Map(stored.map((entry) => [entry.packId, entry]));
         const packs: StarterPackSummary[] = STARTER_PACKS.map((pack) => {
           const preview = previewStarterPack(pack, pack.defaultComponents, locale);
           const record = byPackId.get(pack.id);
           const applied = record && cleanApplied(record);
-          const sharing = record?.resources.team?.memberIds.some(id => shareable.has(id)) ? shareStatus(record, context.actor.id) : undefined;
+          const sharing = record?.resources.team?.memberIds.some((id) => shareable.has(id))
+            ? shareStatus(record, context.actor.id)
+            : undefined;
           return {
             id: pack.id,
             name: summary(pack.name),
@@ -838,7 +870,11 @@ export function createStarterPacks(options: {
             ...(sharing ? { sharing } : {}),
           };
         });
-        return { packs, defaultLocale: organizationLocale, canStartTeam: hasCapability("office.document.create") && Boolean(await options.teams?.available(context)) };
+        return {
+          packs,
+          defaultLocale: organizationLocale,
+          canStartTeam: hasCapability("office.document.create") && Boolean(await options.teams?.available(context)),
+        };
       },
     },
     {
@@ -852,7 +888,12 @@ export function createStarterPacks(options: {
           service: "organization",
           resource: { workspace: context.workspace, type: "organization.organization", id: context.workspace },
         });
-        await events?.publish(context, starterPackEvents.sharing.type, { packId, action }, { subject: context.workspace });
+        await events?.publish(
+          context,
+          starterPackEvents.sharing.type,
+          { packId, action },
+          { subject: context.workspace },
+        );
         return result;
       },
     },
@@ -863,7 +904,7 @@ export function createStarterPacks(options: {
         const input = rawInput as { packId: StarterPackId; components?: StarterPackComponent[]; locale?: string };
         const pack = starterPackById(input.packId);
         if (!pack) throw new WorkspaceError("not_found", `Unknown starter pack "${String(input.packId)}".`);
-        const locale = await loadStarterPackLanguage(input.locale ?? await defaultLocale(context.workspace));
+        const locale = await loadStarterPackLanguage(input.locale ?? (await defaultLocale(context.workspace)));
         return previewStarterPack(pack, input.components ?? pack.defaultComponents, locale);
       },
     },
@@ -871,14 +912,24 @@ export function createStarterPacks(options: {
       definition: starterPackCapabilities.apply,
       run: serialized(async (rawInput, context, check): Promise<AppliedStarterPack> => {
         requireAdmin(context, "apply workspace starter packs");
-        const input = rawInput as { packId: StarterPackId; components?: StarterPackComponent[]; locale?: string; withTeam?: boolean; timeZone?: string };
+        const input = rawInput as {
+          packId: StarterPackId;
+          components?: StarterPackComponent[];
+          locale?: string;
+          withTeam?: boolean;
+          timeZone?: string;
+        };
         const pack = starterPackById(input.packId);
         if (!pack) throw new WorkspaceError("not_found", `Unknown starter pack "${String(input.packId)}".`);
-        if (input.timeZone && !isTimeZone(input.timeZone)) throw new WorkspaceError("invalid_input", `"${input.timeZone}" is not a time zone this server knows.`);
-        const locale = await loadStarterPackLanguage(input.locale ?? await defaultLocale(context.workspace));
-        const requested = pack.id === "blank"
-          ? []
-          : starterPackComponents.filter((component) => (input.components ?? pack.defaultComponents).includes(component));
+        if (input.timeZone && !isTimeZone(input.timeZone))
+          throw new WorkspaceError("invalid_input", `"${input.timeZone}" is not a time zone this server knows.`);
+        const locale = await loadStarterPackLanguage(input.locale ?? (await defaultLocale(context.workspace)));
+        const requested =
+          pack.id === "blank"
+            ? []
+            : starterPackComponents.filter((component) =>
+                (input.components ?? pack.defaultComponents).includes(component),
+              );
 
         const existing = await repository.starterPack(context.workspace, pack.id);
         await check();
@@ -886,11 +937,18 @@ export function createStarterPacks(options: {
         const resources: StarterPackAppliedResources = alreadyApplied
           ? cleanResources(structuredClone(existing.resources))
           : emptyResources();
-        if (input.withTeam && !resources.team && (
-          !requested.includes("samples") || alreadyApplied || !hasCapability("office.document.create")
-          || !await options.teams?.available(context)
-        )) {
-          throw new WorkspaceError("forbidden", "Start the sample team in a private organization with sample files and built-in Chat.");
+        if (
+          input.withTeam &&
+          !resources.team &&
+          (!requested.includes("samples") ||
+            alreadyApplied ||
+            !hasCapability("office.document.create") ||
+            !(await options.teams?.available(context)))
+        ) {
+          throw new WorkspaceError(
+            "forbidden",
+            "Start the sample team in a private organization with sample files and built-in Chat.",
+          );
         }
         // Reject an explicit cap before writing any files or marking the template installed.
         if (input.withTeam && !resources.team) await options.teams?.checkCapacity(context.workspace, pack, locale);
@@ -928,10 +986,19 @@ export function createStarterPacks(options: {
         const save = recordChanges(existing);
         await save(entry);
         if (input.withTeam && !entry.resources.team && options.teams) {
-          await options.teams.start(context, pack, locale, entry.resources, clock(), async store => {
-            if (!store) await check();
-            await save(entry, store);
-          }, check, input.timeZone);
+          await options.teams.start(
+            context,
+            pack,
+            locale,
+            entry.resources,
+            clock(),
+            async (store) => {
+              if (!store) await check();
+              await save(entry, store);
+            },
+            check,
+            input.timeZone,
+          );
         }
         await safeBestEffort(async () => {
           await setup?.()?.done(context, platformSteps.starterPack);
@@ -968,7 +1035,10 @@ export function createStarterPacks(options: {
 
         if (resources.team) {
           if (context.actor.id !== existing.appliedBy || !options.teams) {
-            throw new WorkspaceError("forbidden", "Only the person who created the sample team can remove their private materials.");
+            throw new WorkspaceError(
+              "forbidden",
+              "Only the person who created the sample team can remove their private materials.",
+            );
           }
           await options.teams.remove(context, resources.team, existing.appliedAt, resources.sampleFileIds);
         }
@@ -1012,7 +1082,11 @@ export function createStarterPacks(options: {
             failedFallbackIds.push(skillId);
           }
           const skillsPort = skills?.();
-          if (failedFallbackIds.length > 0 && skillsPort?.listOrganizationSkills && skillsPort?.restoreOrganizationSkills) {
+          if (
+            failedFallbackIds.length > 0 &&
+            skillsPort?.listOrganizationSkills &&
+            skillsPort?.restoreOrganizationSkills
+          ) {
             await safeBestEffort(async () => {
               const drop = new Set(failedFallbackIds);
               const current = await skillsPort.listOrganizationSkills!(context.workspace);

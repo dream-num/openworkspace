@@ -3,13 +3,15 @@ export default {
   "workbench.desk.added": "{widget} : ajouté",
   "workbench.desk.already": "Déjà ajouté",
   "workbench.desk.apps": "Applications",
-  "workbench.desk.changed": "La disposition a été modifiée dans une autre fenêtre ou par votre agent. Vous voyez la dernière version.",
+  "workbench.desk.changed":
+    "La disposition a été modifiée dans une autre fenêtre ou par votre agent. Vous voyez la dernière version.",
   "workbench.desk.done": "Terminé",
   "workbench.desk.earlier": "Déplacer avant",
   "workbench.desk.edit": "Modifier la disposition",
   "workbench.desk.empty": "Il n’y a encore aucun widget ici.",
   "workbench.desk.general": "Général",
-  "workbench.desk.help": "Les flèches déplacent ce widget. Le menu des options permet de le redimensionner ou de le retirer.",
+  "workbench.desk.help":
+    "Les flèches déplacent ce widget. Le menu des options permet de le redimensionner ou de le retirer.",
   "workbench.desk.later": "Déplacer après",
   "workbench.desk.moved": "{widget} déplacé en position {position} sur {count}",
   "workbench.desk.arrange": "Faites glisser pour déplacer. Utilisez ⋯ pour redimensionner ou retirer.",
@@ -53,11 +55,13 @@ export default {
   "workbench.rhythm.files": "Fichiers modifiés",
   "workbench.rhythm.none": "Votre travail enregistré apparaîtra ici",
   "workbench.rhythm.tasks": "Tâches terminées",
-  "workbench.rhythm.total": "{count, plural, one {# chose faite} other {# choses faites}} en {weeks, plural, one {# semaine} other {# semaines}}",
+  "workbench.rhythm.total":
+    "{count, plural, one {# chose faite} other {# choses faites}} en {weeks, plural, one {# semaine} other {# semaines}}",
   "workbench.rhythm.week": "Cette semaine",
   "workbench.rhythm.ask": "Résume ce que j'ai fait cette semaine",
   "workbench.noDesk": "« Mon travail » n'est pas disponible pour ce compte.",
-  "workbench.widget.rhythm.description": "Douze semaines de votre travail enregistré en carte de chaleur, un carré par jour.",
+  "workbench.widget.rhythm.description":
+    "Douze semaines de votre travail enregistré en carte de chaleur, un carré par jour.",
   "workbench.widget.rhythm.label": "Rythme de travail",
   "workbench.app.workbench.name": "Tableau de bord",
   "workbench.backdrop.alps": "Sommet enneigé",
@@ -86,7 +90,8 @@ export default {
   "workbench.manage.clear": "Aucune demande d’accès ou de groupe en attente",
   "workbench.manage.drive": "Drive partagés",
   "workbench.manage.editor": "Éditeur",
-  "workbench.manage.empty": "Lorsque vous assumerez une responsabilité, les ressources que vous gérez apparaîtront ici.",
+  "workbench.manage.empty":
+    "Lorsque vous assumerez une responsabilité, les ressources que vous gérez apparaîtront ici.",
   "workbench.manage.failed": "Certains résultats sont indisponibles. Actualisez pour réessayer ({apps}).",
   "workbench.manage.filter": "Filtrer par application",
   "workbench.manage.flows": "Automatisations",
@@ -97,7 +102,8 @@ export default {
   "workbench.manage.manager": "Administrateur",
   "workbench.manage.moderate": "Posts à examiner ({count})",
   "workbench.manage.moreProjects": "Voir tous les projets",
-  "workbench.manage.moreRequests": "Les 200 dernières demandes sont affichées. Ouvrez Demandes pour en examiner davantage.",
+  "workbench.manage.moreRequests":
+    "Les 200 dernières demandes sont affichées. Ouvrez Demandes pour en examiner davantage.",
   "workbench.manage.noMatch": "Aucune responsabilité correspondante.",
   "workbench.manage.noTransfer": "Tous les agents partagés que vous gérez ont un propriétaire actif.",
   "workbench.manage.openGroups": "Parcourir les groupes",
@@ -114,19 +120,25 @@ export default {
   "workbench.manage.transfer": "Transferts d’agents",
   "workbench.refresh": "Actualiser",
   "workbench.search": "Rechercher dans cet espace de travail",
-  "workbench.template.everyday.description": "Un peu de tout : ce qui vous attend, la journée, les personnes et les fichiers.",
+  "workbench.template.everyday.description":
+    "Un peu de tout : ce qui vous attend, la journée, les personnes et les fichiers.",
   "workbench.template.everyday.label": "Quotidien",
   "workbench.template.lead.description": "Pour ceux que l’on attend : les décisions d’abord, puis l’état des projets.",
   "workbench.template.lead.label": "Responsable",
-  "workbench.template.maker.description": "Pour le design et l’ingénierie : le temps sans réunion d’abord, votre propre travail en grand, le reste en petit.",
+  "workbench.template.maker.description":
+    "Pour le design et l’ingénierie : le temps sans réunion d’abord, votre propre travail en grand, le reste en petit.",
   "workbench.template.maker.label": "Création",
-  "workbench.template.people.description": "Pour les équipes commerciales, support et RH : chat et messagerie en grand, avec la prochaine réunion à côté.",
+  "workbench.template.people.description":
+    "Pour les équipes commerciales, support et RH : chat et messagerie en grand, avec la prochaine réunion à côté.",
   "workbench.template.people.label": "Conversations",
-  "workbench.template.project.description": "Pour le travail produit et projet : où en sont les projets, la suite et les fichiers.",
+  "workbench.template.project.description":
+    "Pour le travail produit et projet : où en sont les projets, la suite et les fichiers.",
   "workbench.template.project.label": "Projets",
-  "workbench.template.quiet.description": "Votre liste, la prochaine réunion et le fichier que vous aviez ouvert. Le reste tient en quelques chiffres.",
+  "workbench.template.quiet.description":
+    "Votre liste, la prochaine réunion et le fichier que vous aviez ouvert. Le reste tient en quelques chiffres.",
   "workbench.template.quiet.label": "Calme",
-  "workbench.template.week.description": "Pour les journées pleines de réunions : la semaine en grille horaire, avec la place qui reste chaque jour.",
+  "workbench.template.week.description":
+    "Pour les journées pleines de réunions : la semaine en grille horaire, avec la place qui reste chaque jour.",
   "workbench.template.week.label": "Agenda chargé",
   "workbench.untitled": "Sans titre",
 };

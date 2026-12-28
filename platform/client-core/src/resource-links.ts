@@ -1,10 +1,10 @@
-import { workspaceOrigin } from "./server.ts";
 import {
   extractResourceLinks,
   matchResourceLink,
   type ParsedResourceLink,
   type ResourceLinkDeclaration,
 } from "@open-workspace/core/resource-links";
+import { workspaceOrigin } from "./server.ts";
 
 /*
  * Client-side registry of module-declared workspace link patterns (LK0; CHAT-129, CHAT-130).
@@ -32,9 +32,9 @@ export function subscribeResourceLinks(listener: () => void): () => void {
 export function registerResourceLinks(declaration: ResourceLinkDeclaration): () => void {
   const exists = declarations.some(
     (entry) =>
-      entry.module === declaration.module
-      && entry.patterns.length === declaration.patterns.length
-      && entry.patterns.every((p, i) => p === declaration.patterns[i]),
+      entry.module === declaration.module &&
+      entry.patterns.length === declaration.patterns.length &&
+      entry.patterns.every((p, i) => p === declaration.patterns[i]),
   );
   if (!exists) {
     declarations = [...declarations, declaration];

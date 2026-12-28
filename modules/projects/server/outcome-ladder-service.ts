@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { OutcomeStepState } from "@open-workspace/core/project-records";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import {
   defaultOutcomeLadderForType,
@@ -13,14 +12,15 @@ import {
   type GradedOutcomeState,
   type OutcomeStepDefinition,
 } from "@open-workspace/core/outcomes-stages";
+import type { OutcomeStepState } from "@open-workspace/core/project-records";
+import { DECISION_RESOURCE_TYPE as DECISION_RESOURCE } from "@open-workspace/core/project-records";
 import type { ExternalRecordReference, ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import type { DecisionEvidencePort, DecisionRightsPort } from "@open-workspace/server-core/projects";
 import type { Events } from "@open-workspace/server-core/events";
-import type { ProjectRecordsRepository, StoredDecision } from "./repository.ts";
-import { DECISION_RESOURCE_TYPE as DECISION_RESOURCE } from "@open-workspace/core/project-records";
+import type { DecisionEvidencePort, DecisionRightsPort } from "@open-workspace/server-core/projects";
 import type { OutcomeLadderRepository } from "./outcome-ladder-repository.ts";
+import type { ProjectRecordsRepository, StoredDecision } from "./repository.ts";
 
 /*
  * Z.17 E.6 Bitemporal Decision Outcome Ladder Service (BP77).
@@ -106,10 +106,10 @@ function canReadDecision(context: ExecutionContext, decision: StoredDecision): b
   if (context.actor.kind === "system") return true;
   const uid = context.actor.id;
   return (
-    decision.ownerId === uid
-    || decision.deciderIds.includes(uid)
-    || decision.consultedIds.includes(uid)
-    || decision.informedIds.includes(uid)
+    decision.ownerId === uid ||
+    decision.deciderIds.includes(uid) ||
+    decision.consultedIds.includes(uid) ||
+    decision.informedIds.includes(uid)
   );
 }
 
@@ -118,11 +118,7 @@ function canEditDecision(context: ExecutionContext, decision: StoredDecision): b
   if (decision.workspaceId !== context.workspace) return false;
   if (context.actor.kind === "system") return true;
   const uid = context.actor.id;
-  return (
-    decision.ownerId === uid
-    || decision.deciderIds.includes(uid)
-    || decision.consultedIds.includes(uid)
-  );
+  return decision.ownerId === uid || decision.deciderIds.includes(uid) || decision.consultedIds.includes(uid);
 }
 
 function normalizeAnchorResourceType(type: string): string {
@@ -153,8 +149,8 @@ function provenanceGeneratedBy(context: ExecutionContext): {
     return { kind: "extraction_run", actorId: context.actor.id };
   }
   if (isAgentAct(context)) {
-    const agentId = context.actor.agent?.id
-      ?? (context.actor.kind === "agent" ? context.actor.id : context.delegation?.client);
+    const agentId =
+      context.actor.agent?.id ?? (context.actor.kind === "agent" ? context.actor.id : context.delegation?.client);
     return {
       kind: "outside_agent",
       actorId: context.actor.id,
@@ -215,17 +211,22 @@ function decisionFallbackAnchor(workspace: string, decision: StoredDecision): Pi
 }
 
 export function createOutcomeLadderService(options: OutcomeLadderServiceOptions) {
-  const { projectRecordsRepository, ladderRepository, events, authorization, capabilities, decisionRights, evidencePort } = options;
+  const {
+    projectRecordsRepository,
+    ladderRepository,
+    events,
+    authorization,
+    capabilities,
+    decisionRights,
+    evidencePort,
+  } = options;
   const now = options.now ?? Date.now;
 
   /**
    * Fail-closed live read verification for `PinnedAnchor.resource` (mirrors `decisions/service.ts:532-605`).
    * Enforces workspace equality and live caller read permission before attaching or displaying an anchor.
    */
-  async function canReadAnchorResource(
-    context: ExecutionContext,
-    anchor: PinnedAnchor,
-  ): Promise<boolean> {
+  async function canReadAnchorResource(context: ExecutionContext, anchor: PinnedAnchor): Promise<boolean> {
     const res = anchor?.resource;
     if (!res || !res.type?.trim() || !res.id?.trim()) return false;
     if (res.workspace !== context.workspace) return false;
@@ -290,10 +291,7 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
     }
   }
 
-  async function requireReadableAnchor(
-    context: ExecutionContext,
-    anchor: PinnedAnchor | undefined,
-  ): Promise<void> {
+  async function requireReadableAnchor(context: ExecutionContext, anchor: PinnedAnchor | undefined): Promise<void> {
     if (!anchor) return;
     if (anchor.resource.workspace !== context.workspace) {
       throw new WorkspaceError("forbidden", "sourceAnchor must belong to the active workspace.");
@@ -313,8 +311,12 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
     if (!rights) return { canRead: false, canEdit: false };
     try {
       const rawAmount = decision.fields?.amount;
-      const amount = typeof rawAmount === "number" && Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : undefined;
-      const currency = typeof decision.fields?.currency === "string" && decision.fields.currency.trim() ? decision.fields.currency.trim() : undefined;
+      const amount =
+        typeof rawAmount === "number" && Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : undefined;
+      const currency =
+        typeof decision.fields?.currency === "string" && decision.fields.currency.trim()
+          ? decision.fields.currency.trim()
+          : undefined;
       const resolved = await rights.whoDecides(context, {
         decisionTypeId: decision.typeId,
         departmentId: decision.departmentId,
@@ -352,9 +354,10 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
     }
     const staticRead = canReadDecision(context, decision);
     const staticEdit = canEditDecision(context, decision);
-    const dynamic = !staticRead || (mode === "edit" && !staticEdit)
-      ? await resolveDynamicRights(context, decision)
-      : { canRead: false, canEdit: false };
+    const dynamic =
+      !staticRead || (mode === "edit" && !staticEdit)
+        ? await resolveDynamicRights(context, decision)
+        : { canRead: false, canEdit: false };
     if (!staticRead && !dynamic.canRead) {
       throw new WorkspaceError("not_found", `Decision ${id} was not found.`);
     }
@@ -428,7 +431,7 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
     const hasAsOf = input.asOf !== undefined;
     const knownAtMs = hasKnownAt ? parseTimeMs(input.knownAt, currentMs) : currentMs;
     // When asking "what did we know on day X?" (`knownAt` without explicit `asOf`), evaluate valid time as of `knownAt`.
-    const asOfMs = hasAsOf ? parseTimeMs(input.asOf, currentMs) : (hasKnownAt ? knownAtMs : currentMs);
+    const asOfMs = hasAsOf ? parseTimeMs(input.asOf, currentMs) : hasKnownAt ? knownAtMs : currentMs;
 
     const [activeAtPoint, historyAtKnown] = await Promise.all([
       ladderRepository.listOutcomeSteps(context.workspace, decision.id, { knownAtMs, asOfMs }),
@@ -439,7 +442,11 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
     const activeByKey = new Map<string, DecisionOutcomeStepRecord>();
     for (const row of activeAtPoint) {
       const prev = activeByKey.get(row.stepKey);
-      if (!prev || row.validFrom > prev.validFrom || (row.validFrom === prev.validFrom && row.recordedAt >= prev.recordedAt)) {
+      if (
+        !prev ||
+        row.validFrom > prev.validFrom ||
+        (row.validFrom === prev.validFrom && row.recordedAt >= prev.recordedAt)
+      ) {
         activeByKey.set(row.stepKey, row);
       }
     }
@@ -508,9 +515,7 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
 
     const totalSteps = orderedViews.length;
     const knownStepsCount = totalSteps - unknownCount;
-    const completionRate = knownStepsCount > 0
-      ? Number((reachedCount / knownStepsCount).toFixed(4))
-      : null;
+    const completionRate = knownStepsCount > 0 ? Number((reachedCount / knownStepsCount).toFixed(4)) : null;
 
     return {
       decisionId: decision.id,
@@ -545,7 +550,7 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
 
     const template = resolveTemplateForDecision(decision);
     const matchedDef = template.find((t) => t.key === stepKey);
-    const stepOrder = input.stepOrder ?? matchedDef?.order ?? (template.length + 1);
+    const stepOrder = input.stepOrder ?? matchedDef?.order ?? template.length + 1;
     const label = input.label?.trim() || matchedDef?.label || stepKey;
     const gradedOutcome: GradedOutcomeState = input.gradedOutcome ?? matchedDef?.expectedGrade ?? "accepted";
     if (!isGradedOutcomeState(gradedOutcome)) {
@@ -657,18 +662,23 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
       input.reason?.trim(),
     );
 
-    await events.publish(context, OUTCOMES_STAGES_EVENTS.outcomeStepRecorded, {
-      decisionId: decision.id,
-      stepId: committedRow.id,
-      stepKey,
-      stepOrder,
-      label,
-      gradedOutcome,
-      status,
-      validFrom: new Date(committedRow.validFrom).toISOString(),
-      recordedAt: new Date(committedRow.recordedAt).toISOString(),
-      ...(evidenceId ? { evidenceId } : {}),
-    }, { subject: decision.id });
+    await events.publish(
+      context,
+      OUTCOMES_STAGES_EVENTS.outcomeStepRecorded,
+      {
+        decisionId: decision.id,
+        stepId: committedRow.id,
+        stepKey,
+        stepOrder,
+        label,
+        gradedOutcome,
+        status,
+        validFrom: new Date(committedRow.validFrom).toISOString(),
+        recordedAt: new Date(committedRow.recordedAt).toISOString(),
+        ...(evidenceId ? { evidenceId } : {}),
+      },
+      { subject: decision.id },
+    );
 
     const ladder = await listSteps(context, { decisionId: decision.id });
     return { step: toView(committedRow, true), ladder };
@@ -692,18 +702,24 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
     const preActive = preRows.filter((r) => r.supersededAt === undefined && r.validTo === undefined);
     const preLatest = preActive[preActive.length - 1];
     if (!preLatest) {
-      throw new WorkspaceError("not_found", `No active outcome step "${stepKey}" exists on decision ${decision.id} to withdraw.`);
+      throw new WorkspaceError(
+        "not_found",
+        `No active outcome step "${stepKey}" exists on decision ${decision.id} to withdraw.`,
+      );
     }
     if (preLatest.status === "withdrawn") {
-      throw new WorkspaceError("conflict", `Outcome step "${stepKey}" on decision ${decision.id} is already withdrawn.`);
+      throw new WorkspaceError(
+        "conflict",
+        `Outcome step "${stepKey}" on decision ${decision.id} is already withdrawn.`,
+      );
     }
 
     const reason = input.reason?.trim() || "Outcome step withdrawn";
     const preliminaryWithdrawValidAt = input.validFrom !== undefined ? parseTimeMs(input.validFrom, now()) : undefined;
-    const inheritedAnchor = !input.sourceAnchor && preLatest.sourceAnchor
-      && (await canReadAnchorResource(context, preLatest.sourceAnchor))
-      ? preLatest.sourceAnchor
-      : undefined;
+    const inheritedAnchor =
+      !input.sourceAnchor && preLatest.sourceAnchor && (await canReadAnchorResource(context, preLatest.sourceAnchor))
+        ? preLatest.sourceAnchor
+        : undefined;
 
     let evidenceId: string | undefined;
     const evidence = evidencePort?.();
@@ -750,10 +766,16 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
       const activeRows = existingAll.filter((r) => r.supersededAt === undefined && r.validTo === undefined);
       const prev = activeRows[activeRows.length - 1];
       if (!prev) {
-        throw new WorkspaceError("not_found", `No active outcome step "${stepKey}" exists on decision ${decision.id} to withdraw.`);
+        throw new WorkspaceError(
+          "not_found",
+          `No active outcome step "${stepKey}" exists on decision ${decision.id} to withdraw.`,
+        );
       }
       if (prev.status === "withdrawn") {
-        throw new WorkspaceError("conflict", `Outcome step "${stepKey}" on decision ${decision.id} is already withdrawn.`);
+        throw new WorkspaceError(
+          "conflict",
+          `Outcome step "${stepKey}" on decision ${decision.id} is already withdrawn.`,
+        );
       }
 
       const maxRecorded = existingAll.reduce((max, r) => Math.max(max, r.recordedAt), 0);
@@ -769,8 +791,16 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
         label: prev.label,
         gradedOutcome: "unknown",
         status: "withdrawn",
-        ...(input.sourceAnchor ? { sourceAnchor: input.sourceAnchor } : inheritedAnchor ? { sourceAnchor: inheritedAnchor } : {}),
-        ...(input.externalRecord ? { externalRecord: input.externalRecord } : prev.externalRecord ? { externalRecord: prev.externalRecord } : {}),
+        ...(input.sourceAnchor
+          ? { sourceAnchor: input.sourceAnchor }
+          : inheritedAnchor
+            ? { sourceAnchor: inheritedAnchor }
+            : {}),
+        ...(input.externalRecord
+          ? { externalRecord: input.externalRecord }
+          : prev.externalRecord
+            ? { externalRecord: prev.externalRecord }
+            : {}),
         ...(evidenceId ? { evidenceId } : {}),
         validFrom: validAt,
         recordedAt,
@@ -790,7 +820,10 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
       // 1. Mark prior active row superseded ONLY at `recordedAt`, leaving its original valid interval intact for `knownAt < recordedAt`.
       const superseded = await store.supersedeOutcomeStep(context.workspace, prev.id, recordedAt);
       if (!superseded) {
-        throw new WorkspaceError("conflict", `Outcome step "${stepKey}" changed concurrently during withdrawal; please retry.`);
+        throw new WorkspaceError(
+          "conflict",
+          `Outcome step "${stepKey}" changed concurrently during withdrawal; please retry.`,
+        );
       }
       // 2. If withdrawal takes effect after `prev.validFrom`, append a closed-validity historical span `[prev.validFrom, validAt)` recorded at `recordedAt`.
       if (validAt > prev.validFrom) {
@@ -826,17 +859,22 @@ export function createOutcomeLadderService(options: OutcomeLadderServiceOptions)
     );
 
     const endedValidTo = new Date(withdrawValidAt).toISOString();
-    await events.publish(context, OUTCOMES_STAGES_EVENTS.outcomeStepWithdrawn, {
-      decisionId: decision.id,
-      withdrawalId: withdrawalRow.id,
-      priorStepId: prevRow.id,
-      stepKey: prevRow.stepKey,
-      label: prevRow.label,
-      endedValidTo,
-      recordedAt: new Date(withdrawalRow.recordedAt).toISOString(),
-      reason,
-      ...(evidenceId ? { evidenceId } : {}),
-    }, { subject: decision.id });
+    await events.publish(
+      context,
+      OUTCOMES_STAGES_EVENTS.outcomeStepWithdrawn,
+      {
+        decisionId: decision.id,
+        withdrawalId: withdrawalRow.id,
+        priorStepId: prevRow.id,
+        stepKey: prevRow.stepKey,
+        label: prevRow.label,
+        endedValidTo,
+        recordedAt: new Date(withdrawalRow.recordedAt).toISOString(),
+        reason,
+        ...(evidenceId ? { evidenceId } : {}),
+      },
+      { subject: decision.id },
+    );
 
     const ladder = await listSteps(context, { decisionId: decision.id });
     const maskedWithdrawal = await maskStepView(context, withdrawalRow, new Map());

@@ -21,5 +21,6 @@ export default {
   "todos.notify.reopened": "{actor} さんが「{title}」を再開しました",
   "todos.notify.spaceProposed": "ToDo を確認してください：{title}",
   "todos.error.members": "To Do に追加できるのは、この組織のメンバーだけです。",
-  "todos.error.move": "To Do は、所有者のリストの間でのみ移動できます。ほかの人に渡すには、その人に割り当ててください。",
+  "todos.error.move":
+    "To Do は、所有者のリストの間でのみ移動できます。ほかの人に渡すには、その人に割り当ててください。",
 };

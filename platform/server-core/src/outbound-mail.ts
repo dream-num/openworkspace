@@ -77,7 +77,10 @@ export interface OrganizationMailServer {
   /** The module that offers it, for the reasons given when it cannot send. */
   module: string;
   /** Whether it takes the organization's mail now, and if not, why, in a sentence for an administrator. */
-  state(workspace: string, reader?: Pick<ExecutionContext, "localization">): Promise<{ ready: true; host?: string } | { ready: false; reason: string }>;
+  state(
+    workspace: string,
+    reader?: Pick<ExecutionContext, "localization">,
+  ): Promise<{ ready: true; host?: string } | { ready: false; reason: string }>;
   /** Submits one message from `from`. Throws when the server refuses or cannot be reached. */
   submit(workspace: string, message: OutboundMessage & { from: { address: string; name?: string } }): Promise<void>;
   /** The DNS records the server needs for a domain to send as it, with the values it knows, such as its DKIM key. */
@@ -85,6 +88,12 @@ export interface OrganizationMailServer {
 }
 
 /** Local delivery must never fall back to an external sign-in address. */
-export const LOCAL_MAILBOXES = token<(workspace: string) => Promise<Map<string, string>>>("workspace.local-mailboxes", "active personal mailboxes by user");
+export const LOCAL_MAILBOXES = token<(workspace: string) => Promise<Map<string, string>>>(
+  "workspace.local-mailboxes",
+  "active personal mailboxes by user",
+);
 
-export const OUTBOUND_MAIL = token<OutboundMail>("workspace.outbound-mail", "mail the workspace sends of its own accord");
+export const OUTBOUND_MAIL = token<OutboundMail>(
+  "workspace.outbound-mail",
+  "mail the workspace sends of its own accord",
+);

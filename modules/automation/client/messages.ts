@@ -9,7 +9,8 @@ export default {
   "flows.suggest.send": "Suggest",
   "flows.suggest.pending": "Finding a step…",
   "flows.suggest.results": "AI suggestions",
-  "flows.suggest.notice": "The model receives your goal, starter and step identifiers, and catalog descriptions. It does not receive your step inputs or run data.",
+  "flows.suggest.notice":
+    "The model receives your goal, starter and step identifiers, and catalog descriptions. It does not receive your step inputs or run data.",
   "flows.suggest.fallback": "No AI match is available. You can still choose a step below.",
   "flows.suggest.title": "Suggested next steps",
   "flows.suggest.loop": "Repeat steps for each item in {source}.",
@@ -32,7 +33,8 @@ export default {
   "flows.suggest.schedule": "Look up records on each run.",
   "flows.suggest.event": "Check the incoming data before continuing.",
   "flows.catalog.common": "Common",
-  "flows.catalog.counts": "{events, plural, one {# event} other {# events}} · {steps, plural, one {# step} other {# steps}}",
+  "flows.catalog.counts":
+    "{events, plural, one {# event} other {# events}} · {steps, plural, one {# step} other {# steps}}",
   "flows.catalog.moreApps": "Show all apps",
   "flows.catalog.lessApps": "Show fewer apps",
   "flows.catalog.title": "Capability library",
@@ -180,10 +182,13 @@ export default {
   "flows.orgApprovals.account": "Run as service account",
   "flows.orgApprovals.chooseAccount": "Choose a service account",
   "flows.orgApprovals.noAccounts": "This organization has no active service accounts.",
-  "flows.orgApprovals.routing": "Choose who reviews tasks for this flow. Without a task owner, current organization administrators review them.",
-  "flows.orgApprovals.optIn": "Save to start routing this flow’s approvals to a task owner or the organization administrators.",
+  "flows.orgApprovals.routing":
+    "Choose who reviews tasks for this flow. Without a task owner, current organization administrators review them.",
+  "flows.orgApprovals.optIn":
+    "Save to start routing this flow’s approvals to a task owner or the organization administrators.",
   "flows.orgApprovals.former": "Former employee",
-  "flows.orgApprovals.unavailable": "This person is no longer eligible. Current organization administrators review this flow’s tasks.",
+  "flows.orgApprovals.unavailable":
+    "This person is no longer eligible. Current organization administrators review this flow’s tasks.",
   "flows.orgApprovals.owner": "Task owner",
   "flows.orgApprovals.admins": "Organization administrators",
   "flows.orgApprovals.chooseOwner": "Choose an employee",
@@ -236,7 +241,8 @@ export default {
   "flows.admin.builtFrom": "Built from",
   "flows.admin.empty": "Nobody in the organization has made a flow yet.",
   "flows.admin.lastRuns": "Last runs",
-  "flows.admin.lead": "Every flow of the organization, whom it runs as and how its last runs went. Pausing a flow turns it off with a reason its owner reads; what its runs read is not shown here.",
+  "flows.admin.lead":
+    "Every flow of the organization, whom it runs as and how its last runs went. Pausing a flow turns it off with a reason its owner reads; what its runs read is not shown here.",
   "flows.admin.owner": "Owner",
   "flows.admin.pause": "Pause",
   "flows.admin.pauseFlow": "Pause {name}",
@@ -248,7 +254,8 @@ export default {
   "flows.admin.title": "Flows",
   "flows.agent.description": "What it does, for agents",
   "flows.agent.offer": "Other agents may start this flow over A2A",
-  "flows.agent.offerHint": "Once this version is on, an agent with your token can start it as you: it runs as you, and only you can start it.",
+  "flows.agent.offerHint":
+    "Once this version is on, an agent with your token can start it as you: it runs as you, and only you can start it.",
   "flows.ai.ask": "Ask",
   "flows.ai.askLine": "Ask a model a question; it answers with a text or a list",
   "flows.ai.classify": "Classify",
@@ -348,7 +355,8 @@ export default {
   "flows.chip.starter": "Starter",
   "flows.connections.add": "Add connection",
   "flows.connections.addAction": "Add",
-  "flows.connections.addLead": "A connection lets the organization's flows call one outside service. A step names the connection and one of its operations, never an address.",
+  "flows.connections.addLead":
+    "A connection lets the organization's flows call one outside service. A step names the connection and one of its operations, never an address.",
   "flows.connections.address": "Address",
   "flows.connections.anyData": "Any data",
   "flows.connections.approval": "Approval",
@@ -377,7 +385,8 @@ export default {
   "flows.connections.failing": "Failing",
   "flows.connections.queryFields": "Required query fields for {name} (comma-separated)",
   "flows.connections.questionReads": "Reads available in private secretary chat",
-  "flows.connections.questionReadsHint": "Selected operations use this organization account. Allow workspace data and choose an audience. First-use approval or approval for workspace data keeps the operation in Flows.",
+  "flows.connections.questionReadsHint":
+    "Selected operations use this organization account. Allow workspace data and choose an audience. First-use approval or approval for workspace data keeps the operation in Flows.",
   "flows.connections.firstUse": "First use of each flow",
   "flows.connections.firstUseChoice": "A flow's first use waits for an administrator's approval",
   "flows.connections.flow": "Flow",
@@ -388,8 +397,10 @@ export default {
   "flows.connections.headerDefault": "Authorization",
   "flows.connections.key": "Key",
   "flows.connections.kinds": "Kinds of data",
-  "flows.connections.kindsHint": "By where data comes from: a module (drive, mail, chat), input for what a person types when starting a run, outside for what another connection answered, or * for any. Left empty, it receives only what the flow's author typed into the step.",
-  "flows.connections.lead": "The outside services the organization's flows may call, each with its proof, the operations allowed, who may use it and the data it may receive. A flow reaches nothing that is not listed here.",
+  "flows.connections.kindsHint":
+    "By where data comes from: a module (drive, mail, chat), input for what a person types when starting a run, outside for what another connection answered, or * for any. Left empty, it receives only what the flow's author typed into the step.",
+  "flows.connections.lead":
+    "The outside services the organization's flows may call, each with its proof, the operations allowed, who may use it and the data it may receive. A flow reaches nothing that is not listed here.",
   "flows.connections.leaves": "Leaves the company",
   "flows.connections.newClientSecret": "New client secret",
   "flows.connections.newKey": "New key",
@@ -406,18 +417,22 @@ export default {
   "flows.connections.private": "Runs on the company's own machines",
   "flows.connections.proof": "Proof",
   "flows.connections.proofHint.key": "A key the service issued, sent with every call.",
-  "flows.connections.proofHint.oauth": "A token is asked for with the client's ID and secret, and sent with every call.",
-  "flows.connections.proofHint.signed": "Every call is signed with the connection's signing secret, which is shown once when the connection is added.",
+  "flows.connections.proofHint.oauth":
+    "A token is asked for with the client's ID and secret, and sent with every call.",
+  "flows.connections.proofHint.signed":
+    "Every call is signed with the connection's signing secret, which is shown once when the connection is added.",
   "flows.connections.proofKind.key": "API key",
   "flows.connections.proofKind.oauth": "OAuth client",
   "flows.connections.proofKind.signed": "Signed requests",
   "flows.connections.region": "Region",
   "flows.connections.remove": "Remove",
-  "flows.connections.removeLead": "Flows that call through it stop at that step with the reason. Its secrets and approvals are forgotten.",
+  "flows.connections.removeLead":
+    "Flows that call through it stop at that step with the reason. Its secrets and approvals are forgotten.",
   "flows.connections.removeName": "Remove {name}",
   "flows.connections.removeTitle": "Remove {name}?",
   "flows.connections.rotate": "New signing secret",
-  "flows.connections.rotateLead": "The service has to sign its callbacks with the new secret. Callbacks signed with the one before are still taken for a day.",
+  "flows.connections.rotateLead":
+    "The service has to sign its callbacks with the new secret. Callbacks signed with the one before are still taken for a day.",
   "flows.connections.rotateName": "New signing secret for {name}",
   "flows.connections.rotateTitle": "Make {name} a new signing secret?",
   "flows.connections.save": "Save",
@@ -425,14 +440,16 @@ export default {
   "flows.connections.secretDone": "Done",
   "flows.connections.secretHint": "Kept sealed and never shown again.",
   "flows.connections.secretKept": "A secret is kept. Leave this empty to keep it.",
-  "flows.connections.secretLead": "Give this secret to the service: it signs its callbacks with it, by the Standard Webhooks scheme. It is shown this once.",
+  "flows.connections.secretLead":
+    "Give this secret to the service: it signs its callbacks with it, by the Standard Webhooks scheme. It is shown this once.",
   "flows.connections.secretNotSet": "No secret kept",
   "flows.connections.secretSet": "Secret kept",
   "flows.connections.secretTitle": "The signing secret of {name}",
   "flows.connections.services": "Connections",
   "flows.connections.signedCallbacks": "Callbacks must be signed with the signing secret",
   "flows.connections.signingSecret": "Signing secret",
-  "flows.connections.some": "{people, plural, one {# person} other {# people}}, {groups, plural, one {# group} other {# groups}}",
+  "flows.connections.some":
+    "{people, plural, one {# person} other {# people}}, {groups, plural, one {# group} other {# groups}}",
   "flows.connections.stays": "Stays in the company",
   "flows.connections.test": "Test",
   "flows.connections.testName": "Test {name}",
@@ -476,13 +493,18 @@ export default {
   "flows.editor.tools": "Flow tools",
   "flows.add.noMatches": "No matching steps",
   "flows.describe.title": "Describe a flow",
-  "flows.describe.disabled": "Flows from words is turned off for your organization. An administrator can turn it on in Admin › Apps › AI models and policies › Features.",
-  "flows.describe.source": "Which record type should start this flow? Use a published type with a connection you can access. If it’s missing, ask an admin to check the mapping.",
+  "flows.describe.disabled":
+    "Flows from words is turned off for your organization. An administrator can turn it on in Admin › Apps › AI models and policies › Features.",
+  "flows.describe.source":
+    "Which record type should start this flow? Use a published type with a connection you can access. If it’s missing, ask an admin to check the mapping.",
   "flows.describe.target": "Which record should this flow use? Include a unique name or ID you can access.",
   "flows.describe.state": "Which status should trigger this flow? Use one status from the published record type.",
-  "flows.describe.schedule": "When should this flow run? Specify a daily time, a day of the week or a date each month, with a valid time.",
-  "flows.describe.history": "For a historical lookup, specify the effective date or the date the workspace knew it (YYYY-MM-DD). Use one date per time axis. Check current records separately before changing anything.",
-  "flows.describe.effects": "Which changes should this flow make? List the actions to take and the results to display only.",
+  "flows.describe.schedule":
+    "When should this flow run? Specify a daily time, a day of the week or a date each month, with a valid time.",
+  "flows.describe.history":
+    "For a historical lookup, specify the effective date or the date the workspace knew it (YYYY-MM-DD). Use one date per time axis. Check current records separately before changing anything.",
+  "flows.describe.effects":
+    "Which changes should this flow make? List the actions to take and the results to display only.",
   "flows.describe.starter": "How should this flow start? Choose a manual start, a schedule or one available event.",
   "flows.describe.binding": "Which value should the next step use? Name the input or the result of an earlier step.",
   "flows.describe.action": "Which app and action should this flow use? Check that the action is available in Studio.",
@@ -499,7 +521,8 @@ export default {
   "flows.duration.minutes": "{count, plural, one {# minute} other {# minutes}}",
   "flows.duration.seconds": "{count, plural, one {# second} other {# seconds}}",
   "flows.editor.back": "Back to My flows",
-  "flows.editor.changedElsewhere": "The flow was changed somewhere else. Reload it to see the changes; what was done here since is not saved.",
+  "flows.editor.changedElsewhere":
+    "The flow was changed somewhere else. Reload it to see the changes; what was done here since is not saved.",
   "flows.editor.checking": "Checking…",
   "flows.editor.checks": "Checks",
   "flows.editor.checksPass": "Checks pass",
@@ -513,7 +536,8 @@ export default {
   "flows.editor.on": "On",
   "flows.editor.paused": "Paused: {reason}",
   "flows.editor.problems": "{count, plural, one {# issue} other {# issues}}",
-  "flows.editor.readOnly": "{name} shared this flow with you to read. Make a copy to change it and turn it on as yourself.",
+  "flows.editor.readOnly":
+    "{name} shared this flow with you to read. Make a copy to change it and turn it on as yourself.",
   "flows.editor.saving": "Saving…",
   "flows.editor.side.activity": "Run history",
   "flows.editor.side.checks": "Checks",
@@ -532,14 +556,17 @@ export default {
   "flows.effect.write": "This step changes something: a test run asks before it acts for real.",
   "flows.hint.conflict": "Something changed while the step ran. Resume the run to try again.",
   "flows.hint.forbidden": "Ask for access for {name}, then resume the run from this step.",
-  "flows.hint.invalid_input": "The input no longer fits what the step needs. Fix the step, turn the new version on and run it again.",
+  "flows.hint.invalid_input":
+    "The input no longer fits what the step needs. Fix the step, turn the new version on and run it again.",
   "flows.hint.not_configured": "An administrator has to set the service up first; then resume the run.",
   "flows.hint.not_enabled": "An administrator can turn the service on in Admin › Apps; then resume the run.",
   "flows.hint.not_found": "Check that it is still there and that {name} can open it, then resume the run.",
   "flows.hint.other": "Resume the run to try again. If it fails again, tell an administrator.",
-  "flows.hint.precondition_failed": "A limit of your organization was reached. An administrator can raise it in Admin › Apps › Flows.",
+  "flows.hint.precondition_failed":
+    "A limit of your organization was reached. An administrator can raise it in Admin › Apps › Flows.",
   "flows.hint.rate_limited": "The service is busy. Resume the run in a while.",
-  "flows.hint.unauthenticated": "{name} no longer belongs to the organization. Someone who does can make a copy and turn it on.",
+  "flows.hint.unauthenticated":
+    "{name} no longer belongs to the organization. Someone who does can make a copy and turn it on.",
   "flows.hint.unavailable": "The service did not answer after several tries. Resume the run once it is back.",
   "flows.loading": "Loading…",
   "flows.mine.empty": "No flows yet.",
@@ -562,7 +589,8 @@ export default {
   "flows.report.reviewText": "Report text to share",
   "flows.report.versionLink": "Reviewed version link for the sender",
   "flows.report.reload": "Read the latest text",
-  "flows.report.changed": "The organization agent for this flow changed. Reopen the flow to choose the recipient again.",
+  "flows.report.changed":
+    "The organization agent for this flow changed. Reopen the flow to choose the recipient again.",
   "flows.report.shared": "{name} can now read the selected report.",
   "flows.report.done": "Done",
   "flows.report.propose": "Request delivery",
@@ -576,7 +604,8 @@ export default {
   "flows.report.chooseSender": "Select a sending address",
   "flows.report.noSender": "This organization agent needs a sending address before it can deliver a report.",
   "flows.report.reviewer": "{name} will review the recipient and message before sending.",
-  "flows.report.fallback": "The organization administrators review this delivery while the reviewer position is vacant.",
+  "flows.report.fallback":
+    "The organization administrators review this delivery while the reviewer position is vacant.",
   "flows.mine.shared": "Shared",
   "flows.mine.sharedBy": "Shared with you by {name}",
   "flows.mine.starter": "Starter",
@@ -609,12 +638,14 @@ export default {
   "flows.panel.addPath": "Add a path",
   "flows.panel.addValue": "Add a value",
   "flows.panel.any": "Any",
-  "flows.panel.checkIfLead": "Only the first matching path runs. If none match, the last path runs. All paths rejoin below.",
+  "flows.panel.checkIfLead":
+    "Only the first matching path runs. If none match, the last path runs. All paths rejoin below.",
   "flows.panel.choose": "Choose",
   "flows.panel.clear": "Clear",
   "flows.panel.compareWith": "Value",
   "flows.panel.connection": "Connection",
-  "flows.panel.connectionApproval": "An administrator has to approve this flow's use of the connection: its first run waits until one does.",
+  "flows.panel.connectionApproval":
+    "An administrator has to approve this flow's use of the connection: its first run waits until one does.",
   "flows.panel.connectionHint": "An outside service an administrator connected for you to use.",
   "flows.panel.fieldName": "Name of a field of {name}",
   "flows.panel.fieldValue": "Value of {name}",
@@ -625,8 +656,10 @@ export default {
   "flows.panel.listenLead": "The run waits here until the event happens, then goes on with it as this step's output.",
   "flows.panel.listenTimeout": "Give up after",
   "flows.panel.customTimeout": "Set a time limit for this step",
-  "flows.panel.listenTimeoutHint": "When nothing comes in time, the step fails; put it inside If a step fails to take another path.",
-  "flows.panel.noConnections": "No connection is yours to use yet. An administrator adds them in Admin › Connections › Connections for flows.",
+  "flows.panel.listenTimeoutHint":
+    "When nothing comes in time, the step fails; put it inside If a step fails to take another path.",
+  "flows.panel.noConnections":
+    "No connection is yours to use yet. An administrator adds them in Admin › Connections › Connections for flows.",
   "flows.panel.notJson": "This is not JSON yet.",
   "flows.panel.resetValue": "Reset to default",
   "flows.panel.duplicateName": "This name is already in use.",
@@ -666,7 +699,8 @@ export default {
   "flows.chat.ownMention": "I mention the app in a connected conversation",
   "flows.chat.linkedConversation": "Connected conversation",
   "flows.chat.chooseLinked": "Choose a conversation",
-  "flows.chat.ownMentionsOnly": "Only your own verified mentions of the app can start this flow. Other messages stay in the connected app.",
+  "flows.chat.ownMentionsOnly":
+    "Only your own verified mentions of the app can start this flow. Other messages stay in the connected app.",
   "flows.chat.receives": "A conversation receives a message",
   "flows.chat.conversation": "Chat conversation",
   "flows.chat.anyRoom": "Any conversation I can read",
@@ -680,7 +714,8 @@ export default {
   "flows.panel.eventDetails": "Event details",
   "flows.panel.eventSummary": "When a matching event occurs, the flow starts and its steps can use the event data.",
   "flows.panel.starterKind": "Starts",
-  "flows.panel.tryLead": "The steps under Try run in order. When one of them fails for good, the steps under If a step fails run instead, and can read the error.",
+  "flows.panel.tryLead":
+    "The steps under Try run in order. When one of them fails for good, the steps under If a step fails run instead, and can read the error.",
   "flows.panel.unit": "Unit",
   "flows.panel.unit.days": "days",
   "flows.panel.unit.hours": "hours",
@@ -690,7 +725,8 @@ export default {
   "flows.panel.valueType": "Kind",
   "flows.panel.valuesLead": "The values the flow asks for when it is run.",
   "flows.panel.waitFor": "Wait for",
-  "flows.panel.waitLead": "The run waits here, then goes on. A day is a day on the flow's clock, even when daylight saving time changes.",
+  "flows.panel.waitLead":
+    "The run waits here, then goes on. A day is a day on the flow's clock, even when daylight saving time changes.",
   "flows.panel.yes": "Yes",
   "flows.panel.yesPath": "If true",
   "flows.run.activeRevision": "The version that is on",
@@ -723,7 +759,8 @@ export default {
   "flows.run.title": "Run",
   "flows.run.took": "{ms, number} ms",
   "flows.run.waitsApproval": "The run goes on by itself once an administrator of your organization approves.",
-  "flows.run.waitsCallback": "The run goes on by itself when the service calls back, or takes its timeout branch after {when}.",
+  "flows.run.waitsCallback":
+    "The run goes on by itself when the service calls back, or takes its timeout branch after {when}.",
   "flows.run.waitsDecision": "Waits for {names} to approve or decline, until {when}.",
   "flows.run.waitsEvent": "Goes on when {event} happens, or gives up at {when}.",
   "flows.run.waitsTime": "Goes on by itself at {when}.",
@@ -902,7 +939,8 @@ export default {
   "flows.drive.unavailable": "This item is unavailable. Check the link and your Drive access.",
   "flows.drive.failed": "Couldn’t open Drive. Try again.",
   "flows.drive.wrongKind": "This file type doesn’t match the field. Choose another item.",
-  "flows.drive.dynamicSheet": "The spreadsheet is determined when the flow runs. Use variables or enter the worksheet and range below.",
+  "flows.drive.dynamicSheet":
+    "The spreadsheet is determined when the flow runs. Use variables or enter the worksheet and range below.",
   "flows.drive.manual": "Enter manually or use variables",
   "flows.drive.fromWorkbook": "Choose from spreadsheet",
   "flows.drive.namedRange": "Named range",
@@ -930,7 +968,8 @@ export default {
   "flows.drive.supersedes": "File to replace",
   "flows.drive.fix": "Choose from Drive, paste a workspace link or insert a variable.",
   "flows.table.open": "Open",
-  "flows.table.starterLead": "The flow starts once for each record added to the table after it is turned on, read as you.",
+  "flows.table.starterLead":
+    "The flow starts once for each record added to the table after it is turned on, read as you.",
   "flows.table.table": "Table or named range",
   "flows.table.unreadable": "The spreadsheet could not be read: check the link, and that you can open it.",
   "flows.templates.ai": "With AI",
@@ -941,7 +980,8 @@ export default {
   "flows.templates.useNamed": "Use template {name}",
   "flows.test.event": "Run it on",
   "flows.test.fixFirst": "Fix the checks first",
-  "flows.test.lead": "Runs this draft once. Steps that can preview only preview; any other step that acts waits for you to say it may.",
+  "flows.test.lead":
+    "Runs this draft once. Steps that can preview only preview; any other step that acts waits for you to say it may.",
   "flows.test.pick": "Choose a card on the chart to see what went in and out.",
   "flows.test.sample": "A sample event",
   "flows.test.start": "Start test run",
@@ -956,7 +996,8 @@ export default {
   "flows.versions.runs": "Runs",
   "flows.versions.verified": "Checked",
   "flows.skills.label": "Skills",
-  "flows.skills.hint": "Choose one or more active skills. This step uses their instructions without starting any linked flows.",
+  "flows.skills.hint":
+    "Choose one or more active skills. This step uses their instructions without starting any linked flows.",
   "flows.skills.none": "No active skills. Turn one on in Studio under Skills.",
   "flows.skills.missing": "Unavailable skill {number}",
   "flows.skills.checkNamed": "The step {step} applies the skill {name}, which cannot be used.",
@@ -970,7 +1011,8 @@ export default {
   "flows.starter.agentLine": "{condition} · watches {count, number}",
   "flows.agentStep.output": "Shape of the answer",
   "flows.agentStep.outputHint": "A JSON Schema of an object: the steps after this one read its fields as answer.",
-  "flows.agentStarter.lead": "Your agent looks only when something it watches changes, decides whether the condition holds, and runs the flow, or proposes it to you when your rules ask first.",
+  "flows.agentStarter.lead":
+    "Your agent looks only when something it watches changes, decides whether the condition holds, and runs the flow, or proposes it to you when your rules ask first.",
   "flows.agentStarter.condition": "Condition",
   "flows.agentStarter.conditionPlaceholder": "When the customer has signed and legal has approved",
   "flows.agentStarter.watches": "What it watches",
@@ -982,7 +1024,8 @@ export default {
   "flows.agentStarter.addWatch": "Watch something",
   "flows.agentStarter.window": "Run within (hours)",
   "flows.agentStarter.windowPlaceholder": "As soon as it holds",
-  "flows.agentStarter.windowHint": "Your agent may choose a better time within this many hours of the change it looked at.",
+  "flows.agentStarter.windowHint":
+    "Your agent may choose a better time within this many hours of the change it looked at.",
   "flows.judgments.title": "What your agent decided",
   "flows.judgments.none": "Nothing it watches has changed yet.",
   "flows.judgments.decision.run": "Ran it",
@@ -995,10 +1038,12 @@ export default {
   "flows.judgments.sources": "Read {count, plural, one {# source} other {# sources}}",
   // Connections for people and agents (X8): Settings › Connections and Admin › Connections › Outside services and agents.
   "flows.connectors.title": "Connections",
-  "flows.connectors.lead": "Your flows, Copilot and your agent can use accounts shared by your organization. You can also connect your own account where available.",
+  "flows.connectors.lead":
+    "Your flows, Copilot and your agent can use accounts shared by your organization. You can also connect your own account where available.",
   "flows.connectors.landedConnected": "You are connected. Your flows, Copilot and your agent can use it now.",
   "flows.connectors.landedNot": "The sign-in did not finish. The service's reason is shown below.",
-  "flows.connectors.noneOffered": "No outside service is offered to you yet. An administrator offers them in Admin › Connections › Outside services and agents.",
+  "flows.connectors.noneOffered":
+    "No outside service is offered to you yet. An administrator offers them in Admin › Connections › Outside services and agents.",
   "flows.connectors.notConnected": "Not connected",
   "flows.connectors.serverOff": "Turned off by an administrator",
   "flows.connectors.ownServer": "Your own server",
@@ -1031,12 +1076,15 @@ export default {
   "flows.connectors.appRequired": "OAuth app required",
   "flows.connectors.verifyKey": "Verify and connect",
   "flows.connectors.continue": "Continue to {name}",
-  "flows.connectors.loginHint": "We’ll register this connection automatically. Sign in to {name} and review the access request.",
+  "flows.connectors.loginHint":
+    "We’ll register this connection automatically. Sign in to {name} and review the access request.",
   "flows.connectors.setupGuide": "How to register an app with {name}",
-  "flows.connectors.githubHint": "Choose only the repositories you need. For issue and pull request summaries, give Issues and Pull requests read-only access.",
+  "flows.connectors.githubHint":
+    "Choose only the repositories you need. For issue and pull request summaries, give Issues and Pull requests read-only access.",
   "flows.connectors.createToken": "Create a fine-grained token on GitHub",
   "flows.connectors.tokenGuide": "How to get a token",
-  "flows.connectors.tokenHint": "Enter the token here, outside the chat. It is stored securely and sent to {name} to connect.",
+  "flows.connectors.tokenHint":
+    "Enter the token here, outside the chat. It is stored securely and sent to {name} to connect.",
   "flows.connectors.moreOptions": "More options",
   "flows.connectors.useOAuth": "Use OAuth instead",
   "flows.connectors.useToken": "Use a token instead",
@@ -1055,7 +1103,8 @@ export default {
   "flows.connectors.optionalScope": "Scopes (if required)",
   "flows.connectors.address": "MCP server address",
   "flows.connectors.key": "Key",
-  "flows.connectors.keyHint": "Leave it empty for a server that asks nobody to sign in. A key is sealed and never shown again.",
+  "flows.connectors.keyHint":
+    "Leave it empty for a server that asks nobody to sign in. A key is sealed and never shown again.",
   "flows.connectors.keyLead": "Give the key the service gave you. It is sealed and never shown again.",
   "flows.connectors.kind": "Kind",
   "flows.connectors.agent": "Agent",
@@ -1093,8 +1142,10 @@ export default {
   "flows.connectors.accessPlaces": "Audience and places",
   "flows.connectors.readAgain": "Read again",
   "flows.connectors.unreviewed": "Review this card before anyone can use the agent.",
-  "flows.connectors.conflict": "The card changed while you were reviewing it. Read the latest details before allowing it.",
-  "flows.connectors.audienceConflict": "Another administrator changed this connector. Review the latest audience before saving.",
+  "flows.connectors.conflict":
+    "The card changed while you were reviewing it. Read the latest details before allowing it.",
+  "flows.connectors.audienceConflict":
+    "Another administrator changed this connector. Review the latest audience before saving.",
   "flows.connectors.setAccess": "Set connector access",
   "flows.connectors.everyoneHint": "Anyone in this organization can use the connector.",
   "flows.connectors.chosenHint": "Offer the connector only to the people and groups you select.",
@@ -1117,7 +1168,8 @@ export default {
   "flows.connectors.allowNamed": "Allow {tool} of {name}",
   "flows.connectors.connectors": "Connectors",
   "flows.connectors.addConnector": "Add a connector",
-  "flows.connectors.addConnectorLead": "An MCP server, with the client the service registered for this workspace. Its tools are read at once and start off: allow them when you change the connector.",
+  "flows.connectors.addConnectorLead":
+    "An MCP server, with the client the service registered for this workspace. Its tools are read at once and start off: allow them when you change the connector.",
   "flows.connectors.none": "No connector yet.",
   "flows.connectors.signIn": "Sign-in",
   "flows.connectors.signInKind.oauth": "Each person's account (OAuth)",
@@ -1140,14 +1192,20 @@ export default {
   "flows.connectors.organizationAdd": "Add",
   "flows.connectors.teamOAuth": "Organization account (OAuth)",
   "flows.connectors.addAndSignIn": "Add and sign in",
-  "flows.connectors.teamHint": "Use a dedicated account with only the permissions your team needs. After sign-in, approve its tools. Selected members can use the shared account and connect their own. Manage shared access separately after setup.",
+  "flows.connectors.teamHint":
+    "Use a dedicated account with only the permissions your team needs. After sign-in, approve its tools. Selected members can use the shared account and connect their own. Manage shared access separately after setup.",
   "flows.connectors.teamAccess": "Initial access to the shared account",
-  "flows.connectors.organizationHint": "Access is separate from the connector audience. Selected flows can use this account whoever runs them. Leave all choices clear to grant no access.",
-  "flows.connectors.httpLead": "Use a read-only HTTP endpoint here. For custom methods, signed requests or callbacks, use Connections for flows.",
-  "flows.connectors.audienceNote": "Audience controls personal access. Changing it ends excluded personal connections. Organization accounts keep their own permissions. Manage those under Connections.",
-  "flows.connectors.initialAccess": "The selected audience will also get access to this organization key. Future audience changes apply to personal access only.",
+  "flows.connectors.organizationHint":
+    "Access is separate from the connector audience. Selected flows can use this account whoever runs them. Leave all choices clear to grant no access.",
+  "flows.connectors.httpLead":
+    "Use a read-only HTTP endpoint here. For custom methods, signed requests or callbacks, use Connections for flows.",
+  "flows.connectors.audienceNote":
+    "Audience controls personal access. Changing it ends excluded personal connections. Organization accounts keep their own permissions. Manage those under Connections.",
+  "flows.connectors.initialAccess":
+    "The selected audience will also get access to this organization key. Future audience changes apply to personal access only.",
   "flows.connectors.advanced": "Advanced settings · Data and usage limits",
-  "flows.connectors.accessCounts": "{people, plural, one {# person} other {# people}} · {groups, plural, one {# group} other {# groups}} · {flows, plural, one {# flow} other {# flows}}",
+  "flows.connectors.accessCounts":
+    "{people, plural, one {# person} other {# people}} · {groups, plural, one {# group} other {# groups}} · {flows, plural, one {# flow} other {# flows}}",
   "flows.connectors.grant.people": "People",
   "flows.connectors.grant.groups": "Groups",
   "flows.connectors.grant.flows": "Flows",
@@ -1165,23 +1223,28 @@ export default {
   "flows.connectors.addedTitle": "Servers people added",
   "flows.connectors.noneAdded": "Nobody added a server of their own.",
   "flows.connectors.noToolsYet": "No tools were read yet: the server lists them once someone has connected.",
-  "flows.connectors.removeLead": "Its connections end, and their tokens are revoked where the service allows. Flows that use it stop at that step.",
+  "flows.connectors.removeLead":
+    "Its connections end, and their tokens are revoked where the service allows. Flows that use it stop at that step.",
   "flows.connectors.close": "Close",
   "flows.connectors.diffLabel": "Description changes",
-  "flows.connectors.readOnlyDowngrade": "Permission escalation: this tool previously declared read-only and now declares write access.",
+  "flows.connectors.readOnlyDowngrade":
+    "Permission escalation: this tool previously declared read-only and now declares write access.",
   "flows.connectors.readOnlyUpgrade": "This tool now declares read-only access.",
   "flows.connectors.schemaChangesTitle": "Input parameter changes",
   "flows.connectors.schemaChange.added": "Added",
   "flows.connectors.schemaChange.removed": "Removed",
   "flows.connectors.schemaChange.modified": "Changed",
   "flows.connectors.injectionAlertTitle": "Prompt-injection risk detected in tool description",
-  "flows.connectors.injectionAlertBody": "This tool's description or parameter schema contains instructions that may manipulate an AI assistant. Review every flagged excerpt carefully before allowing.",
+  "flows.connectors.injectionAlertBody":
+    "This tool's description or parameter schema contains instructions that may manipulate an AI assistant. Review every flagged excerpt carefully before allowing.",
   "flows.connectors.injectionSeverity.high": "High risk",
   "flows.connectors.injectionSeverity.medium": "Medium risk",
   "flows.connectors.injectionSeverity.none": "No findings",
-  "flows.connectors.injectionAckLabel": "I reviewed the flagged instructions in this tool's description and accept the risk",
+  "flows.connectors.injectionAckLabel":
+    "I reviewed the flagged instructions in this tool's description and accept the risk",
   "flows.datasync.runSummaryTitle": "Data sync summary",
-  "flows.datasync.runCounts": "{total, plural, one {# row synced} other {# rows synced}} · showing {sample, plural, one {# sample row} other {# sample rows}} (max 20 kept in history)",
+  "flows.datasync.runCounts":
+    "{total, plural, one {# row synced} other {# rows synced}} · showing {sample, plural, one {# sample row} other {# sample rows}} (max 20 kept in history)",
   "flows.datasync.labelApplied": "Label applied: {name}",
   "flows.datasync.labelBadge": "Label: {name}",
   "flows.datasync.newerVersionBanner": "Newer version v{latest} available for {name} (pinned at v{pinned}).",
@@ -1196,12 +1259,16 @@ export default {
   "flows.datasync.step.callerBound": "Automatically filled from your account: {fields}",
   "flows.datasync.step.targetFile": "Target spreadsheet or table",
   "flows.datasync.personal.title": "Personal data connections",
-  "flows.datasync.personal.lead": "Connect your own read-only databases or APIs for your personal flows. Credentials are sealed and never transferred when you leave.",
-  "flows.datasync.personal.policyAllowed": "Personal connections are enabled (read-only by default; outbound writes: {outbound}).",
-  "flows.datasync.personal.policyBlocked": "Your organization or department policy currently disables new personal data connections.",
+  "flows.datasync.personal.lead":
+    "Connect your own read-only databases or APIs for your personal flows. Credentials are sealed and never transferred when you leave.",
+  "flows.datasync.personal.policyAllowed":
+    "Personal connections are enabled (read-only by default; outbound writes: {outbound}).",
+  "flows.datasync.personal.policyBlocked":
+    "Your organization or department policy currently disables new personal data connections.",
   "flows.datasync.personal.empty": "No personal data connections yet.",
   "flows.datasync.personal.add": "Add personal data connection",
-  "flows.datasync.personal.addLead": "Personal connections start read-only. Writing out of the workspace through a personal connection requires explicit approval.",
+  "flows.datasync.personal.addLead":
+    "Personal connections start read-only. Writing out of the workspace through a personal connection requires explicit approval.",
   "flows.datasync.outbound.ask_first": "require explicit approval",
   "flows.datasync.outbound.forbidden": "disabled by policy",
   "flows.datasync.kind.sqlite": "SQLite",
@@ -1256,10 +1323,14 @@ export default {
   "flows.hub.success": "Connected successfully.",
   "flows.hub.failed": "Couldn’t connect. Check the endpoint, credentials and permissions.",
   "flows.hub.notGranted": "Saved. Enable the connection and include yourself in its audience to select it here.",
-  "flows.hub.hint.oracle": "Use the full HTTPS endpoint ending in /ords/schema/_/sql and an ORDS account with read access.",
-  "flows.hub.hint.clickhouse": "Enter the HTTPS origin including the port, such as https://example.com:8443. Use a read-only database account.",
-  "flows.hub.hint.databricks": "Enter the workspace HTTPS origin and a token with access to the SQL warehouse. Queries are read-only.",
-  "flows.hub.hint.snowflake": "Use your Snowflake account HTTPS origin and an OAuth token with read access to the warehouse.",
+  "flows.hub.hint.oracle":
+    "Use the full HTTPS endpoint ending in /ords/schema/_/sql and an ORDS account with read access.",
+  "flows.hub.hint.clickhouse":
+    "Enter the HTTPS origin including the port, such as https://example.com:8443. Use a read-only database account.",
+  "flows.hub.hint.databricks":
+    "Enter the workspace HTTPS origin and a token with access to the SQL warehouse. Queries are read-only.",
+  "flows.hub.hint.snowflake":
+    "Use your Snowflake account HTTPS origin and an OAuth token with read access to the warehouse.",
   "flows.hub.catalog": "Catalog",
   "flows.hub.schema": "Schema",
   "flows.hub.warehouse": "Warehouse",
@@ -1286,11 +1357,13 @@ export default {
   "flows.datasync.pgUser": "Username",
   "flows.datasync.secretHint": "Sealed on the server and never shown again.",
   "flows.datasync.admin.title": "Data connections & published nodes",
-  "flows.datasync.admin.lead": "Manage three-layer data connections, publish reusable parameterised nodes with caller-bound security and BP30 sensitivity labels, and govern personal connections.",
+  "flows.datasync.admin.lead":
+    "Manage three-layer data connections, publish reusable parameterised nodes with caller-bound security and BP30 sensitivity labels, and govern personal connections.",
   "flows.datasync.tab.connections": "Data connections",
   "flows.datasync.tab.nodes": "Published nodes",
   "flows.datasync.tab.personal": "Personal oversight",
-  "flows.datasync.readReplicaHint": "Point database connections at a read replica when available, and cap concurrency or restrict to off-peak hours.",
+  "flows.datasync.readReplicaHint":
+    "Point database connections at a read replica when available, and cap concurrency or restrict to off-peak hours.",
   "flows.datasync.addConnection": "Add data connection",
   "flows.datasync.emptyConnections": "No organization or department data connections yet.",
   "flows.datasync.layer": "Layer",
@@ -1302,7 +1375,8 @@ export default {
   "flows.datasync.concurrencySummary": "Max {max, plural, one {# concurrent query} other {# concurrent queries}}",
   "flows.datasync.windowSummary": "Run window {start, number}:00–{end, number}:00 {tz}",
   "flows.datasync.adhocEnabled": "Ad-hoc SQL enabled",
-  "flows.datasync.nodesLead": "Published nodes expose only their name, description and form fields to Flow authors and Copilot — never credentials, addresses or SQL.",
+  "flows.datasync.nodesLead":
+    "Published nodes expose only their name, description and form fields to Flow authors and Copilot — never credentials, addresses or SQL.",
   "flows.datasync.publishNode": "Publish node",
   "flows.datasync.emptyNodes": "No published data nodes yet.",
   "flows.datasync.version": "Version",
@@ -1316,7 +1390,8 @@ export default {
   "flows.datasync.versions": "Versions",
   "flows.datasync.edit": "New version",
   "flows.datasync.personalOversightTitle": "Members' personal data connections",
-  "flows.datasync.personalOversightLead": "Inspect metadata across personal connections (secrets are never exposed) and disable any connection immediately with an audit record.",
+  "flows.datasync.personalOversightLead":
+    "Inspect metadata across personal connections (secrets are never exposed) and disable any connection immediately with an audit record.",
   "flows.datasync.personalOversightEmpty": "No members have added personal data connections yet.",
   "flows.datasync.owner": "Owner",
   "flows.datasync.usage": "Usage",
@@ -1325,9 +1400,11 @@ export default {
   "flows.datasync.disabledByAdmin": "Disabled by an organization administrator.",
   "flows.datasync.disabledNotice": "Personal connection disabled.",
   "flows.datasync.retentionTitle": "Flow run history retention",
-  "flows.datasync.retentionLead": "Data steps keep at most 20 sample rows (never bulk data). Expired run step details older than the retention window (default {days, plural, one {# day} other {# days}}, aligned with Power Automate and Zapier) can be pruned at any time.",
+  "flows.datasync.retentionLead":
+    "Data steps keep at most 20 sample rows (never bulk data). Expired run step details older than the retention window (default {days, plural, one {# day} other {# days}}, aligned with Power Automate and Zapier) can be pruned at any time.",
   "flows.datasync.pruneNow": "Prune expired run details",
-  "flows.datasync.prunedNotice": "Pruned {count, plural, one {# step record} other {# step records}} older than {days, plural, one {# day} other {# days}}.",
+  "flows.datasync.prunedNotice":
+    "Pruned {count, plural, one {# step record} other {# step records}} older than {days, plural, one {# day} other {# days}}.",
   "flows.datasync.department": "Department",
   "flows.datasync.maxConcurrentQueries": "Max concurrent queries",
   "flows.datasync.enableRunWindow": "Restrict to allowed run window",
@@ -1378,11 +1455,14 @@ export default {
   // BP52 Step C: Incoming-webhook flow starter.
   "flows.starter.incomingWebhook": "When an HTTP webhook is received",
   "flows.starter.incomingWebhookLine": "Signed external HTTP POST to a unique webhook URL",
-  "flows.webhook.lead": "Third-party services can trigger this flow by posting a signed JSON payload to its unique URL without Open Workspace sign-in.",
+  "flows.webhook.lead":
+    "Third-party services can trigger this flow by posting a signed JSON payload to its unique URL without Open Workspace sign-in.",
   "flows.webhook.policyDisabledTitle": "Incoming webhooks are disabled by policy",
-  "flows.webhook.policyDisabledLead": "Your organization or department policy currently blocks creating or triggering incoming webhooks.",
+  "flows.webhook.policyDisabledLead":
+    "Your organization or department policy currently blocks creating or triggering incoming webhooks.",
   "flows.webhook.secretOnceTitle": "Signing secret (shown once)",
-  "flows.webhook.secretOnceNotice": "Copy this signing secret now and configure it in your external service. It is sealed on the server and will never be shown again.",
+  "flows.webhook.secretOnceNotice":
+    "Copy this signing secret now and configure it in your external service. It is sealed on the server and will never be shown again.",
   "flows.webhook.dismissSecret": "Dismiss signing secret",
   "flows.webhook.signingSecret": "Webhook signing secret",
   "flows.webhook.copySecret": "Copy secret",
@@ -1398,8 +1478,10 @@ export default {
   "flows.webhook.hmacMode": "Signature verification",
   "flows.webhook.hmacMode.standard": "Standard Webhooks (recommended)",
   "flows.webhook.hmacMode.provider": "Provider HMAC (custom header)",
-  "flows.webhook.hmacHint.standard": "Verifies webhook-id, webhook-timestamp (±5 min), and v1,<base64> HMAC-SHA256 webhook-signature with replay protection.",
-  "flows.webhook.hmacHint.provider": "Verifies a provider-specific HMAC-SHA256 header (such as GitHub X-Hub-Signature-256) against the exact raw request body.",
+  "flows.webhook.hmacHint.standard":
+    "Verifies webhook-id, webhook-timestamp (±5 min), and v1,<base64> HMAC-SHA256 webhook-signature with replay protection.",
+  "flows.webhook.hmacHint.provider":
+    "Verifies a provider-specific HMAC-SHA256 header (such as GitHub X-Hub-Signature-256) against the exact raw request body.",
   "flows.webhook.signatureHeader": "Signature header",
   "flows.webhook.signaturePrefix": "Signature prefix (optional)",
   "flows.webhook.encoding": "Digest encoding",
@@ -1411,13 +1493,15 @@ export default {
   "flows.webhook.timestampFormat.timestampRaw": "timestamp.rawBody",
   "flows.webhook.replayIdHeader": "Replay ID header (optional)",
   "flows.webhook.payloadSchema": "Payload JSON Schema",
-  "flows.webhook.payloadSchemaHint": "Incoming JSON bodies are validated against this schema before starting a run, and declared properties become variables for later steps.",
+  "flows.webhook.payloadSchemaHint":
+    "Incoming JSON bodies are validated against this schema before starting a run, and declared properties become variables for later steps.",
   "flows.webhook.maxBodyBytes": "Max body size (bytes)",
   "flows.webhook.rateLimit": "Rate limit (requests/min)",
   "flows.webhook.runAs": "Run flow as",
   "flows.webhook.runAs.owner": "Flow owner",
   "flows.webhook.runAs.serviceAccount": "Organization service account",
-  "flows.webhook.runAsHint": "Triggered runs always execute strictly as the flow owner or an administrator-selected service account—never as the external caller.",
+  "flows.webhook.runAsHint":
+    "Triggered runs always execute strictly as the flow owner or an administrator-selected service account—never as the external caller.",
   "flows.webhook.serviceAccount": "Service account",
   "flows.webhook.enabled": "Accept incoming webhook deliveries",
   "flows.webhook.create": "Create webhook endpoint",
@@ -1434,10 +1518,12 @@ export default {
   "flows.connectors.http": "HTTP / REST API",
   "flows.connectors.code": "Local code folder",
   "flows.connectors.presetsTitle": "Verified search & reading presets",
-  "flows.connectors.presetsLead": "Connect a first-party search or page-reading service directly. Each preset declares its data regions for residency checks and defaults to sending no workspace content.",
+  "flows.connectors.presetsLead":
+    "Connect a first-party search or page-reading service directly. Each preset declares its data regions for residency checks and defaults to sending no workspace content.",
   "flows.connectors.usePreset": "Connect {name}",
   "flows.connectors.usageTitle": "Monthly usage & call caps",
-  "flows.connectors.usageLead": "Aggregated calls for {month} by connection and department (no per-person tracking). Departments with fewer than {min, plural, one {# member} other {# members}} are hidden.",
+  "flows.connectors.usageLead":
+    "Aggregated calls for {month} by connection and department (no per-person tracking). Departments with fewer than {min, plural, one {# member} other {# members}} are hidden.",
   "flows.connectors.usageNone": "No outside connections configured yet.",
   "flows.connectors.usageTotal": "Monthly calls",
   "flows.connectors.usageCap": "Monthly cap",
@@ -1455,34 +1541,44 @@ export default {
   "flows.connectors.outboundWorkspaceContent.excerpts": "Unlabeled titles & excerpts",
   "flows.connectors.monthlyCallLimit": "Monthly call cap (optional)",
   "flows.connectors.preset.tavily.name": "Tavily",
-  "flows.connectors.preset.tavily.description": "Real-time web search and content extraction over Tavily's hosted MCP server or REST API.",
-  "flows.connectors.preset.tavily.regionNote": "US-hosted search and page extraction; no dedicated EU residency switch.",
+  "flows.connectors.preset.tavily.description":
+    "Real-time web search and content extraction over Tavily's hosted MCP server or REST API.",
+  "flows.connectors.preset.tavily.regionNote":
+    "US-hosted search and page extraction; no dedicated EU residency switch.",
   "flows.connectors.preset.exa.name": "Exa",
-  "flows.connectors.preset.exa.description": "Neural web search and clean document extraction over Exa's hosted MCP server or REST API.",
+  "flows.connectors.preset.exa.description":
+    "Neural web search and clean document extraction over Exa's hosted MCP server or REST API.",
   "flows.connectors.preset.exa.regionNote": "US-hosted neural web search and content retrieval.",
   "flows.connectors.preset.brave.name": "Brave Search API",
-  "flows.connectors.preset.brave.description": "Independent web search index accessed over Brave's first-party REST API.",
+  "flows.connectors.preset.brave.description":
+    "Independent web search index accessed over Brave's first-party REST API.",
   "flows.connectors.preset.brave.regionNote": "US-operated Search API; no guaranteed EU residency zone.",
   "flows.connectors.preset.parallel.name": "Parallel",
-  "flows.connectors.preset.parallel.description": "Web search and reading over Parallel's hosted MCP server with US and EU residency options.",
+  "flows.connectors.preset.parallel.description":
+    "Web search and reading over Parallel's hosted MCP server with US and EU residency options.",
   "flows.connectors.preset.parallel.regionNote": "Supports selectable US or EU data residency.",
   "flows.connectors.preset.bocha.name": "Bocha",
   "flows.connectors.preset.bocha.description": "Mainland China web search API by Bocha over authenticated HTTPS REST.",
   "flows.connectors.preset.bocha.regionNote": "Mainland China data residency.",
   "flows.connectors.preset.alibabaIqs.name": "Alibaba Cloud IQS",
-  "flows.connectors.preset.alibabaIqs.description": "Alibaba Cloud Information Query Service (IQS) unified web search API with Mainland China residency.",
-  "flows.connectors.preset.alibabaIqs.regionNote": "Mainland China data residency (Alibaba Cloud Information Query Service).",
+  "flows.connectors.preset.alibabaIqs.description":
+    "Alibaba Cloud Information Query Service (IQS) unified web search API with Mainland China residency.",
+  "flows.connectors.preset.alibabaIqs.regionNote":
+    "Mainland China data residency (Alibaba Cloud Information Query Service).",
   "flows.connectors.region.us": "US",
   "flows.connectors.region.eu": "EU",
   "flows.connectors.region.cn": "CN",
   "flows.connectors.region.localPrimary": "local-primary",
-  "flows.connectors.preset.warningCrossRegion": "Sends queries to {regions}, outside organization region {orgRegion}. {note}",
+  "flows.connectors.preset.warningCrossRegion":
+    "Sends queries to {regions}, outside organization region {orgRegion}. {note}",
   "flows.connectors.preset.warningBlocked": "Blocked by organization residency policy ({orgRegion}).",
   "flows.connectors.preset.restricted": "restricted",
   "flows.stages.heading": "Stage times & outside outcomes",
-  "flows.stages.lead": "Separated stage durations across model processing, outside calls, and human waiting, plus graded outside outcomes with unknown isolated from pass/fail.",
+  "flows.stages.lead":
+    "Separated stage durations across model processing, outside calls, and human waiting, plus graded outside outcomes with unknown isolated from pass/fail.",
   "flows.stages.loading": "Loading stage timings and graded outcomes…",
-  "flows.stages.suppressed": "Organization stage metrics are hidden because the scope includes fewer than {count, plural, one {# active member} other {# active members}} (privacy threshold).",
+  "flows.stages.suppressed":
+    "Organization stage metrics are hidden because the scope includes fewer than {count, plural, one {# active member} other {# active members}} (privacy threshold).",
   "flows.stages.empty": "No separated stage timings recorded yet.",
   "flows.stages.barLabel": "Separated stage time breakdown",
   "flows.stages.class.model_processing": "Model",
@@ -1506,7 +1602,8 @@ export default {
   "flows.stages.outcomesSucceeded": "Confirmed: {count, number}",
   "flows.stages.outcomesFailed": "Failed: {count, number}",
   "flows.stages.outcomesUnknown": "Unknown: {count, number} ({percent, number, percent})",
-  "flows.stages.outcomesUnknownHint": "Unknown outcomes are isolated from pass/fail rates and excluded from learning and evaluation sets.",
+  "flows.stages.outcomesUnknownHint":
+    "Unknown outcomes are isolated from pass/fail rates and excluded from learning and evaluation sets.",
   "flows.stages.graded.sent": "Sent",
   "flows.stages.graded.accepted": "Accepted",
   "flows.stages.graded.stored": "Stored",
@@ -1514,7 +1611,8 @@ export default {
   "flows.stages.graded.unknown": "Unknown",
   "flows.nav.traces": "Traces",
   "flows.trace.heading": "Unified trace timeline",
-  "flows.trace.lead": "One distributed W3C traceparent across flow steps, outside HTTP/MCP/A2A/CloudEvents calls, separated stage times, touched external records, and declared process drivers.",
+  "flows.trace.lead":
+    "One distributed W3C traceparent across flow steps, outside HTTP/MCP/A2A/CloudEvents calls, separated stage times, touched external records, and declared process drivers.",
   "flows.trace.searchLabel": "Find a trace by trace ID or correlation ID",
   "flows.trace.searchPlaceholder": "Paste a W3C traceId, traceparent, or correlation ID…",
   "flows.trace.searchButton": "Open trace",
@@ -1548,8 +1646,10 @@ export default {
   "flows.driver.drivenByWorkspace": "Driven by Workspace",
   "flows.driver.drivenByOutside": "Driven by {system} (handover reported once, no workspace retries)",
   "flows.driver.outsideFallback": "outside system",
-  "flows.driver.workspaceBoundaryHint": "Open Workspace owns waits, retries, timeouts, and completion for this process.",
-  "flows.driver.outsideBoundaryHint": "{system} owns waits, retries, and timeouts. Open Workspace runs its part and reports completion strictly once at handover.",
+  "flows.driver.workspaceBoundaryHint":
+    "Open Workspace owns waits, retries, timeouts, and completion for this process.",
+  "flows.driver.outsideBoundaryHint":
+    "{system} owns waits, retries, and timeouts. Open Workspace runs its part and reports completion strictly once at handover.",
   "flows.driver.target.flow": "Flow",
   "flows.driver.target.subflow": "Sub-flow",
   "flows.driver.target.decision_action": "Decision action",
@@ -1565,15 +1665,17 @@ export default {
   "flows.extref.invalidRoute": "This external record link is missing a connection or record identifier.",
   "flows.extref.loading": "Checking live connection rights and loading external reference…",
   "flows.extref.anchorBannerTitle": "Cited external record anchor",
-  "flows.extref.anchorBannerField": "Focused on field \"{field}\" of {record} in {system}.",
+  "flows.extref.anchorBannerField": 'Focused on field "{field}" of {record} in {system}.',
   "flows.extref.anchorBannerRecord": "Focused on record {record} in {system}.",
   "flows.extref.unavailableTitle": "External reference unavailable",
-  "flows.extref.reason.unreadable": "You do not currently have permission to access the outside connection for this record.",
+  "flows.extref.reason.unreadable":
+    "You do not currently have permission to access the outside connection for this record.",
   "flows.extref.reason.deleted": "This external record reference no longer exists.",
   "flows.extref.reason.version_not_retained": "The pinned observation timestamp is no longer retained.",
   "flows.extref.reason.not_found": "The referenced external record could not be found.",
   "flows.extref.statusHeading": "Last observed status",
-  "flows.extref.noCopyNotice": "Open Workspace stores only the connection, record ID, link, and last observed status — never a copy of remote record payloads.",
+  "flows.extref.noCopyNotice":
+    "Open Workspace stores only the connection, record ID, link, and last observed status — never a copy of remote record payloads.",
   "flows.extref.system": "Outside system",
   "flows.extref.connection": "Connection ID",
   "flows.extref.recordType": "Record type",
@@ -1587,7 +1689,8 @@ export default {
   "flows.extref.refreshing": "Updating…",
   "flows.extref.statusUpdated": "Observed status and timestamp updated.",
   "flows.health.heading": "Outside path health & circuit breakers",
-  "flows.health.lead": "Per-connection circuit breakers isolate failing outside endpoints, hold affected flow runs until recovery, and route one AIOps incident to declared stewards without ever auto-emailing outside contacts.",
+  "flows.health.lead":
+    "Per-connection circuit breakers isolate failing outside endpoints, hold affected flow runs until recovery, and route one AIOps incident to declared stewards without ever auto-emailing outside contacts.",
   "flows.health.empty": "No outside connections registered yet.",
   "flows.health.breakerCol": "Circuit breaker",
   "flows.health.metricsCol": "Error rate & latency",
@@ -1597,7 +1700,8 @@ export default {
   "flows.health.breaker.closed": "Healthy / Closed",
   "flows.health.breaker.half_open": "Degraded / Half-open",
   "flows.health.breaker.open": "Circuit Open",
-  "flows.health.consecutiveFailures": "{count, number} / {threshold, plural, one {# consecutive failure} other {# consecutive failures}}",
+  "flows.health.consecutiveFailures":
+    "{count, number} / {threshold, plural, one {# consecutive failure} other {# consecutive failures}}",
   "flows.health.errorRate": "Error rate: {percent}",
   "flows.health.latencyMs": "Avg latency: {ms, number} ms",
   "flows.health.latencyNone": "Avg latency: —",
@@ -1614,11 +1718,14 @@ export default {
   "flows.health.probing": "Probing…",
   "flows.health.resetBreaker": "Reset breaker",
   "flows.health.incidentLink": "Incident #{id}",
-  "flows.health.probeRecovered": "Probe succeeded for {name}: circuit breaker closed and {resumed, plural, one {# held run} other {# held runs}} resumed.",
+  "flows.health.probeRecovered":
+    "Probe succeeded for {name}: circuit breaker closed and {resumed, plural, one {# held run} other {# held runs}} resumed.",
   "flows.health.probeFailed": "Probe failed for {name}: circuit breaker remains open.",
-  "flows.health.resetDone": "Circuit breaker reset for {name}: {resumed, plural, one {# held run} other {# held runs}} resumed.",
+  "flows.health.resetDone":
+    "Circuit breaker reset for {name}: {resumed, plural, one {# held run} other {# held runs}} resumed.",
   "flows.health.telemetryHeading": "Outside agent quality & optional telemetry",
-  "flows.health.telemetryLead": "Outside agents are judged strictly on graded business outcomes (with unknown isolated) and user feedback — never penalized when no internal OpenTelemetry GenAI telemetry is provided.",
+  "flows.health.telemetryLead":
+    "Outside agents are judged strictly on graded business outcomes (with unknown isolated) and user feedback — never penalized when no internal OpenTelemetry GenAI telemetry is provided.",
   "flows.health.telemetryEmpty": "No outside agent calls recorded yet.",
   "flows.health.agentCol": "Outside agent",
   "flows.health.telemetryCol": "Telemetry",

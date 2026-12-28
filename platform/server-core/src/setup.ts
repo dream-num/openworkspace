@@ -18,7 +18,10 @@ export interface Setup {
    * publication must also authorize its source and destination for the original channel and effective grant.
    * An automatic update never accepts an app or delegated caller.
    */
-  checklist(context: ExecutionContext, authorizePublication?: (current: ExecutionContext) => Promise<void>): Promise<SetupView>;
+  checklist(
+    context: ExecutionContext,
+    authorizePublication?: (current: ExecutionContext) => Promise<void>,
+  ): Promise<SetupView>;
 }
 
 /** Provided by the admin module; looked up when used, so that a module starting before it can name it. */
@@ -42,7 +45,10 @@ export function setupProbes(): SetupProbes {
     of: (step) => probes.get(step),
   };
 }
-export const SETUP_PROBES = token<SetupProbes>("workspace.setup-probes", "how the modules tell that a step of the first set-up is done");
+export const SETUP_PROBES = token<SetupProbes>(
+  "workspace.setup-probes",
+  "how the modules tell that a step of the first set-up is done",
+);
 
 /** A step's state as stored: never `todo`, which is what a step without a row is. */
 export interface StoredSetupStep {
@@ -60,4 +66,7 @@ export interface SetupRepository {
   remove(workspace: string, step: string): Promise<void>;
   atomically<T>(work: (repository: SetupRepository) => Promise<T>): Promise<T>;
 }
-export const SETUP_REPOSITORY = token<SetupRepository>("admin.setup-repository", "the states of each organization's set-up steps");
+export const SETUP_REPOSITORY = token<SetupRepository>(
+  "admin.setup-repository",
+  "the states of each organization's set-up steps",
+);

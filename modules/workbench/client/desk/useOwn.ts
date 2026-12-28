@@ -28,22 +28,33 @@ async function prepared(source: Blob): Promise<Pick<Kept, "image" | "blur" | "to
   const bitmap = await createImageBitmap(source);
   try {
     const { canvas } = drawn(bitmap, WIDEST);
-    const image = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("The picture could not be drawn.")), "image/jpeg", .86));
+    const image = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error("The picture could not be drawn."))),
+        "image/jpeg",
+        0.86,
+      ),
+    );
     const small = drawn(bitmap, SMALL);
     const pixels = small.context.getImageData(0, 0, small.canvas.width, small.canvas.height);
     soften(pixels.data, pixels.width, pixels.height);
     small.context.putImageData(pixels, 0, 0);
-    return { image, blur: small.canvas.toDataURL("image/jpeg", .7), tones: tones(pixels.data) };
+    return { image, blur: small.canvas.toDataURL("image/jpeg", 0.7), tones: tones(pixels.data) };
   } finally {
     bitmap.close();
   }
 }
 
 export type Own = { state: "none" | "loading" | "failed"; scene?: undefined } | { state: "ready"; scene: Scene };
-interface Loaded { kept: Kept; scene: Scene }
+interface Loaded {
+  kept: Kept;
+  scene: Scene;
+}
 /** The pictures of this visit, by file and version, for the desk and for the dialog that offers them. */
 const loaded = new Map<string, Promise<Loaded>>();
-const nothing: Own = { state: "none" }, loading: Own = { state: "loading" }, failed: Own = { state: "failed" };
+const nothing: Own = { state: "none" },
+  loading: Own = { state: "loading" },
+  failed: Own = { state: "failed" };
 
 function load(file: string, version: number): Promise<Loaded> {
   const scope = sessionScope(currentSession());
@@ -51,16 +62,22 @@ function load(file: string, version: number): Promise<Loaded> {
   let answer = loaded.get(key);
   if (!answer) {
     answer = (async () => {
-      let kept = scope && await keptPicture(scope, file, version);
+      let kept = scope && (await keptPicture(scope, file, version));
       if (!kept) {
         const response = await fetch(routes.fileContent(encodeURIComponent(file)));
         if (!response.ok) throw new Error(`The picture answered ${response.status}.`);
-        kept = { file, version, ...await prepared(await response.blob()) };
+        kept = { file, version, ...(await prepared(await response.blob())) };
       }
       const percent = (share: number) => Math.round(share * 100) + "%";
       const { dark, card } = kept.tones;
-      return { kept, scene: { url: URL.createObjectURL(kept.image), blur: kept.blur,
-        style: { "--wd-veil-dark": percent(dark), "--wd-card": card.toFixed(2) } as Scene["style"] } };
+      return {
+        kept,
+        scene: {
+          url: URL.createObjectURL(kept.image),
+          blur: kept.blur,
+          style: { "--wd-veil-dark": percent(dark), "--wd-card": card.toFixed(2) } as Scene["style"],
+        },
+      };
     })();
     loaded.set(key, answer);
     // One that failed can be tried again; one that worked stays until the page goes.
@@ -82,15 +99,21 @@ export function useOwn(file: string | undefined, version: number | undefined, ke
     }
     let here = true;
     setOwn(loading);
-    load(file, version).then(({ kept, scene }) => {
-      if (here) setOwn({ state: "ready", scene });
-      const scope = sessionScope(currentSession());
-      if (keep && here && scope) void keptPicture(scope, file, version).then(before => before ? undefined : keepPicture(scope, kept));
-    }, () => {
-      if (here) setOwn(failed);
-      if (keep) void dropPicture();
-    });
-    return () => { here = false; };
+    load(file, version).then(
+      ({ kept, scene }) => {
+        if (here) setOwn({ state: "ready", scene });
+        const scope = sessionScope(currentSession());
+        if (keep && here && scope)
+          void keptPicture(scope, file, version).then((before) => (before ? undefined : keepPicture(scope, kept)));
+      },
+      () => {
+        if (here) setOwn(failed);
+        if (keep) void dropPicture();
+      },
+    );
+    return () => {
+      here = false;
+    };
   }, [file, version, keep]);
   return own;
 }

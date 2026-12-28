@@ -8,7 +8,9 @@ import { accountsServer, type Headers } from "./testing.ts";
  * then never reads the catalog of the organization. Through HTTP and MCP.
  */
 test("named files are listed as the whole list lists them, and hidden or trashed ones are left out", async (context) => {
-  const { capability, mcp, person } = await accountsServer(context, { WORKSPACE_MODULES: "organization,authorization,admin,files,drive,notifications" });
+  const { capability, mcp, person } = await accountsServer(context, {
+    WORKSPACE_MODULES: "organization,authorization,admin,files,drive,notifications",
+  });
   const ada = await person("ada", "owner");
   const bob = await person("bob", "member");
   const ok = async <T>(id: string, input: object, who: Headers = ada) => {
@@ -16,8 +18,12 @@ test("named files are listed as the whole list lists them, and hidden or trashed
     assert.equal(answer.status, 200, `${id}: ${JSON.stringify(answer.body)}`);
     return answer.body as T;
   };
-  const folder = async (name: string, inside?: string) => (await ok<{ id: string }>("drive.folder.create", { name, ...(inside && { folder: inside }) })).id;
-  interface Line { id: string; parentId: string | null }
+  const folder = async (name: string, inside?: string) =>
+    (await ok<{ id: string }>("drive.folder.create", { name, ...(inside && { folder: inside }) })).id;
+  interface Line {
+    id: string;
+    parentId: string | null;
+  }
   const lines = async (input: object, who: Headers = ada) => {
     const listed = await ok<Line[]>("drive.file.list", input, who);
     const { result } = (await mcp("tools/call", { name: "drive_file_list", arguments: input }, who)).body;
@@ -45,7 +51,10 @@ test("named files are listed as the whole list lists them, and hidden or trashed
     assert.deepEqual(byId(named), byId(whole.filter(({ id }) => (ids as readonly string[]).includes(id))));
   }
   assert.equal((await lines({ ids: [shared] }, bob))[0].parentId, null);
-  assert.deepEqual((await lines({ ids: [shared, inside], folder: shared })).map(({ id }) => id), [inside]);
+  assert.deepEqual(
+    (await lines({ ids: [shared, inside], folder: shared })).map(({ id }) => id),
+    [inside],
+  );
   assert.deepEqual(await lines({ ids: [] }), []);
   assert.equal((await capability("drive.file.list", { ids: Array(1001).fill(inside) }, ada)).status, 400);
 });

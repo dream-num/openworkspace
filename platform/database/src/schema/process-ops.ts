@@ -251,16 +251,66 @@ const migration674 = (big: string) => `
 `;
 
 export const processOpsMigrations: Migration[] = [
-  { id: 665, name: "BP59: AI configuration releases (Part M.3)", sqlite: migration665("INTEGER"), postgres: migration665("BIGINT") },
-  { id: 666, name: "BP59: isolated sandbox release replays (Part M.4)", sqlite: migration666("INTEGER", "REAL"), postgres: migration666("BIGINT", "DOUBLE PRECISION") },
-  { id: 667, name: "BP59: department & A/B release rollouts with guardrails (Part M.5)", sqlite: migration667("INTEGER"), postgres: migration667("BIGINT") },
-  { id: 668, name: "BP59: private automatic model call traces without user_id (Part M.6 / L.6)", sqlite: migration668("INTEGER", "REAL"), postgres: migration668("BIGINT", "DOUBLE PRECISION") },
-  { id: 669, name: "BP59: task cards and specialist overrides under model uses (Part M.7)", sqlite: migration669("INTEGER"), postgres: migration669("BIGINT") },
-  { id: 670, name: "BP59: discovered and declared process catalog with SLOs (Part M.2)", sqlite: migration670("INTEGER"), postgres: migration670("BIGINT") },
-  { id: 671, name: "BP59: process instances for outcome measures and process maps (Part M.2)", sqlite: migration671("INTEGER", "REAL"), postgres: migration671("BIGINT", "DOUBLE PRECISION") },
-  { id: 672, name: "BP59: fast-loop learning skill and flow proposals (Part L.2)", sqlite: migration672("INTEGER"), postgres: migration672("BIGINT") },
-  { id: 673, name: "BP59: regional duty acknowledgments for content capture (Part L.6)", sqlite: migration673("INTEGER"), postgres: migration673("BIGINT") },
-  { id: 674, name: "BP59: trained specialist model asset registry (Part L.7)", sqlite: migration674("INTEGER"), postgres: migration674("BIGINT") },
+  {
+    id: 665,
+    name: "BP59: AI configuration releases (Part M.3)",
+    sqlite: migration665("INTEGER"),
+    postgres: migration665("BIGINT"),
+  },
+  {
+    id: 666,
+    name: "BP59: isolated sandbox release replays (Part M.4)",
+    sqlite: migration666("INTEGER", "REAL"),
+    postgres: migration666("BIGINT", "DOUBLE PRECISION"),
+  },
+  {
+    id: 667,
+    name: "BP59: department & A/B release rollouts with guardrails (Part M.5)",
+    sqlite: migration667("INTEGER"),
+    postgres: migration667("BIGINT"),
+  },
+  {
+    id: 668,
+    name: "BP59: private automatic model call traces without user_id (Part M.6 / L.6)",
+    sqlite: migration668("INTEGER", "REAL"),
+    postgres: migration668("BIGINT", "DOUBLE PRECISION"),
+  },
+  {
+    id: 669,
+    name: "BP59: task cards and specialist overrides under model uses (Part M.7)",
+    sqlite: migration669("INTEGER"),
+    postgres: migration669("BIGINT"),
+  },
+  {
+    id: 670,
+    name: "BP59: discovered and declared process catalog with SLOs (Part M.2)",
+    sqlite: migration670("INTEGER"),
+    postgres: migration670("BIGINT"),
+  },
+  {
+    id: 671,
+    name: "BP59: process instances for outcome measures and process maps (Part M.2)",
+    sqlite: migration671("INTEGER", "REAL"),
+    postgres: migration671("BIGINT", "DOUBLE PRECISION"),
+  },
+  {
+    id: 672,
+    name: "BP59: fast-loop learning skill and flow proposals (Part L.2)",
+    sqlite: migration672("INTEGER"),
+    postgres: migration672("BIGINT"),
+  },
+  {
+    id: 673,
+    name: "BP59: regional duty acknowledgments for content capture (Part L.6)",
+    sqlite: migration673("INTEGER"),
+    postgres: migration673("BIGINT"),
+  },
+  {
+    id: 674,
+    name: "BP59: trained specialist model asset registry (Part L.7)",
+    sqlite: migration674("INTEGER"),
+    postgres: migration674("BIGINT"),
+  },
 ];
 
 /** Ordered respecting foreign keys (parents before children) for `move.ts` SQLite -> PostgreSQL migration. */
@@ -277,7 +327,7 @@ export const processOpsTables = [
   "models_trained_assets",
 ] as const;
 
-const num = (v: number | string | null | undefined): number | undefined => v == null ? undefined : Number(v);
+const num = (v: number | string | null | undefined): number | undefined => (v == null ? undefined : Number(v));
 
 export interface AiReleaseRow {
   workspace_id: string;
@@ -294,8 +344,18 @@ export interface AiReleaseRow {
   rolled_back_at: number | string | null;
 }
 export const aiReleaseValues = (r: AiReleaseRecord) => [
-  r.workspace, r.id, r.versionNumber, r.name, r.description, r.status, JSON.stringify(r.config),
-  r.parentReleaseId ?? null, r.createdBy, r.createdAt, r.promotedAt ?? null, r.rolledBackAt ?? null,
+  r.workspace,
+  r.id,
+  r.versionNumber,
+  r.name,
+  r.description,
+  r.status,
+  JSON.stringify(r.config),
+  r.parentReleaseId ?? null,
+  r.createdBy,
+  r.createdAt,
+  r.promotedAt ?? null,
+  r.rolledBackAt ?? null,
 ];
 export const aiReleaseFromRow = (row: AiReleaseRow): AiReleaseRecord => ({
   workspace: row.workspace_id,
@@ -329,9 +389,20 @@ export interface ReleaseReplayRow {
   ran_at: number | string;
 }
 export const releaseReplayValues = (r: ReleaseReplayRecord) => [
-  r.workspace, r.id, r.releaseId, r.baselineReleaseId ?? null, r.status,
-  r.budgetEstimateUsd, r.actualCostUsd, r.caseCount, JSON.stringify(r.tolerance),
-  JSON.stringify(r.scores), JSON.stringify(r.failingCases), r.passed ? 1 : 0, r.ranBy, r.ranAt,
+  r.workspace,
+  r.id,
+  r.releaseId,
+  r.baselineReleaseId ?? null,
+  r.status,
+  r.budgetEstimateUsd,
+  r.actualCostUsd,
+  r.caseCount,
+  JSON.stringify(r.tolerance),
+  JSON.stringify(r.scores),
+  JSON.stringify(r.failingCases),
+  r.passed ? 1 : 0,
+  r.ranBy,
+  r.ranAt,
 ];
 export const releaseReplayFromRow = (row: ReleaseReplayRow): ReleaseReplayRecord => ({
   workspace: row.workspace_id,
@@ -365,9 +436,18 @@ export interface ReleaseRolloutRow {
   ended_at: number | string | null;
 }
 export const releaseRolloutValues = (r: ReleaseRolloutRecord) => [
-  r.workspace, r.id, r.releaseId, r.mode, JSON.stringify(r.departmentIds),
-  r.abConfig ? JSON.stringify(r.abConfig) : null, JSON.stringify(r.guardrails),
-  r.status, r.breachReason ?? null, r.startedBy, r.startedAt, r.endedAt ?? null,
+  r.workspace,
+  r.id,
+  r.releaseId,
+  r.mode,
+  JSON.stringify(r.departmentIds),
+  r.abConfig ? JSON.stringify(r.abConfig) : null,
+  JSON.stringify(r.guardrails),
+  r.status,
+  r.breachReason ?? null,
+  r.startedBy,
+  r.startedAt,
+  r.endedAt ?? null,
 ];
 export const releaseRolloutFromRow = (row: ReleaseRolloutRow): ReleaseRolloutRecord => ({
   workspace: row.workspace_id,
@@ -406,10 +486,25 @@ export interface CallTraceRow {
   created_at: number | string;
 }
 export const callTraceValues = (t: ModelCallTraceRecord) => [
-  t.workspace, t.id, t.useId, t.taskId ?? null, t.processId ?? null, t.stepName ?? null,
-  t.correlationId ?? null, t.releaseId ?? null, t.connectionId, t.modelId, t.departmentId ?? null,
-  t.latencyMs, t.tokensIn, t.tokensOut, t.costUsd, t.status, t.fallbackUsed ? 1 : 0,
-  t.redactedIo ? JSON.stringify(t.redactedIo) : null, t.createdAt,
+  t.workspace,
+  t.id,
+  t.useId,
+  t.taskId ?? null,
+  t.processId ?? null,
+  t.stepName ?? null,
+  t.correlationId ?? null,
+  t.releaseId ?? null,
+  t.connectionId,
+  t.modelId,
+  t.departmentId ?? null,
+  t.latencyMs,
+  t.tokensIn,
+  t.tokensOut,
+  t.costUsd,
+  t.status,
+  t.fallbackUsed ? 1 : 0,
+  t.redactedIo ? JSON.stringify(t.redactedIo) : null,
+  t.createdAt,
 ];
 export const callTraceFromRow = (row: CallTraceRow): ModelCallTraceRecord => ({
   workspace: row.workspace_id,
@@ -429,7 +524,9 @@ export const callTraceFromRow = (row: CallTraceRow): ModelCallTraceRecord => ({
   costUsd: Number(row.cost_usd),
   status: row.status as ModelCallTraceRecord["status"],
   fallbackUsed: Boolean(row.fallback_used),
-  ...(row.redacted_io_json != null ? { redactedIo: JSON.parse(row.redacted_io_json) as ModelCallTraceRecord["redactedIo"] } : {}),
+  ...(row.redacted_io_json != null
+    ? { redactedIo: JSON.parse(row.redacted_io_json) as ModelCallTraceRecord["redactedIo"] }
+    : {}),
   createdAt: Number(row.created_at),
 });
 
@@ -453,9 +550,23 @@ export interface ModelTaskRow {
   updated_at: number | string;
 }
 export const modelTaskValues = (t: ModelTaskCard) => [
-  t.workspace, t.id, t.useId, t.name, t.description, JSON.stringify(t.inputSchema), JSON.stringify(t.outputSchema),
-  t.metricName, t.evalReleaseId ?? null, t.ownerUserId ?? null, t.overrideConnectionId ?? null, t.overrideModelId ?? null,
-  t.fallbackConnectionId ?? null, t.fallbackModelId ?? null, JSON.stringify(t.constraints), t.createdAt, t.updatedAt,
+  t.workspace,
+  t.id,
+  t.useId,
+  t.name,
+  t.description,
+  JSON.stringify(t.inputSchema),
+  JSON.stringify(t.outputSchema),
+  t.metricName,
+  t.evalReleaseId ?? null,
+  t.ownerUserId ?? null,
+  t.overrideConnectionId ?? null,
+  t.overrideModelId ?? null,
+  t.fallbackConnectionId ?? null,
+  t.fallbackModelId ?? null,
+  JSON.stringify(t.constraints),
+  t.createdAt,
+  t.updatedAt,
 ];
 export const modelTaskFromRow = (row: ModelTaskRow): ModelTaskCard => ({
   workspace: row.workspace_id,
@@ -491,9 +602,17 @@ export interface ProcessCatalogRow {
   updated_at: number | string;
 }
 export const processCatalogValues = (p: ProcessCatalogEntry) => [
-  p.workspace, p.id, p.slug, p.name, p.sourceKind, p.sourceRefId ?? null,
-  JSON.stringify(p.slo), JSON.stringify(p.steps), p.metricsCache ? JSON.stringify(p.metricsCache) : null,
-  p.createdAt, p.updatedAt,
+  p.workspace,
+  p.id,
+  p.slug,
+  p.name,
+  p.sourceKind,
+  p.sourceRefId ?? null,
+  JSON.stringify(p.slo),
+  JSON.stringify(p.steps),
+  p.metricsCache ? JSON.stringify(p.metricsCache) : null,
+  p.createdAt,
+  p.updatedAt,
 ];
 export const processCatalogFromRow = (row: ProcessCatalogRow): ProcessCatalogEntry => ({
   workspace: row.workspace_id,
@@ -504,7 +623,9 @@ export const processCatalogFromRow = (row: ProcessCatalogRow): ProcessCatalogEnt
   ...(row.source_ref_id != null ? { sourceRefId: row.source_ref_id } : {}),
   slo: JSON.parse(row.slo_json) as ProcessSlo,
   steps: JSON.parse(row.steps_json) as ProcessStepDefinition[],
-  ...(row.metrics_cache_json != null ? { metricsCache: JSON.parse(row.metrics_cache_json) as Record<string, unknown> } : {}),
+  ...(row.metrics_cache_json != null
+    ? { metricsCache: JSON.parse(row.metrics_cache_json) as Record<string, unknown> }
+    : {}),
   createdAt: Number(row.created_at),
   updatedAt: Number(row.updated_at),
 });
@@ -526,9 +647,20 @@ export interface ProcessInstanceRow {
   step_durations_json: string | null;
 }
 export const processInstanceValues = (i: ProcessInstanceRecord) => [
-  i.workspace, i.id, i.correlationId, i.processId, i.departmentId ?? null, i.participantCount ?? 1,
-  i.startedAt, i.completedAt ?? null, i.dueAt ?? null, i.reworkCount, i.modelCostUsd,
-  i.satisfactionScore ?? null, i.outcome, i.stepDurationsMs ? JSON.stringify(i.stepDurationsMs) : null,
+  i.workspace,
+  i.id,
+  i.correlationId,
+  i.processId,
+  i.departmentId ?? null,
+  i.participantCount ?? 1,
+  i.startedAt,
+  i.completedAt ?? null,
+  i.dueAt ?? null,
+  i.reworkCount,
+  i.modelCostUsd,
+  i.satisfactionScore ?? null,
+  i.outcome,
+  i.stepDurationsMs ? JSON.stringify(i.stepDurationsMs) : null,
 ];
 export const processInstanceFromRow = (row: ProcessInstanceRow): ProcessInstanceRecord => ({
   workspace: row.workspace_id,
@@ -544,7 +676,9 @@ export const processInstanceFromRow = (row: ProcessInstanceRow): ProcessInstance
   modelCostUsd: Number(row.model_cost_usd),
   ...(row.satisfaction_score != null ? { satisfactionScore: num(row.satisfaction_score) } : {}),
   outcome: row.outcome as ProcessOutcome,
-  ...(row.step_durations_json != null ? { stepDurationsMs: JSON.parse(row.step_durations_json) as Record<string, number> } : {}),
+  ...(row.step_durations_json != null
+    ? { stepDurationsMs: JSON.parse(row.step_durations_json) as Record<string, number> }
+    : {}),
 });
 
 export interface LearningProposalRow {
@@ -564,9 +698,20 @@ export interface LearningProposalRow {
   created_at: number | string;
 }
 export const learningProposalValues = (p: LearningProposalRecord) => [
-  p.workspace, p.id, p.kind, p.targetScope, p.targetUserId ?? null, p.patternKey,
-  p.title, p.description, JSON.stringify(p.draftPayload), p.evidenceCount,
-  p.status, p.decidedBy ?? null, p.decidedAt ?? null, p.createdAt,
+  p.workspace,
+  p.id,
+  p.kind,
+  p.targetScope,
+  p.targetUserId ?? null,
+  p.patternKey,
+  p.title,
+  p.description,
+  JSON.stringify(p.draftPayload),
+  p.evidenceCount,
+  p.status,
+  p.decidedBy ?? null,
+  p.decidedAt ?? null,
+  p.createdAt,
 ];
 export const learningProposalFromRow = (row: LearningProposalRow): LearningProposalRecord => ({
   workspace: row.workspace_id,
@@ -594,8 +739,12 @@ export interface LearningConsentAckRow {
   acknowledged_at: number | string;
 }
 export const learningConsentAckValues = (c: LearningConsentAckRecord) => [
-  c.workspace, c.departmentId, c.acknowledgedBy, c.euWorksCouncilConfirmed ? 1 : 0,
-  c.jpAppiNoticeConfirmed ? 1 : 0, c.acknowledgedAt,
+  c.workspace,
+  c.departmentId,
+  c.acknowledgedBy,
+  c.euWorksCouncilConfirmed ? 1 : 0,
+  c.jpAppiNoticeConfirmed ? 1 : 0,
+  c.acknowledgedAt,
 ];
 export const learningConsentAckFromRow = (row: LearningConsentAckRow): LearningConsentAckRecord => ({
   workspace: row.workspace_id,
@@ -624,9 +773,21 @@ export interface TrainedAssetRow {
   created_at: number | string;
 }
 export const trainedAssetValues = (a: TrainedAssetRecord) => [
-  a.workspace, a.id, a.name, a.baseModel, a.baseLicense, a.sensitivityLabelId, a.encryptedRef,
-  a.status, a.registeredBy, a.evaluatedBy ?? null, a.evaluatedAt ?? null, a.evaluationRef ?? null,
-  a.promotedBy ?? null, a.retiredBy ?? null, a.createdAt,
+  a.workspace,
+  a.id,
+  a.name,
+  a.baseModel,
+  a.baseLicense,
+  a.sensitivityLabelId,
+  a.encryptedRef,
+  a.status,
+  a.registeredBy,
+  a.evaluatedBy ?? null,
+  a.evaluatedAt ?? null,
+  a.evaluationRef ?? null,
+  a.promotedBy ?? null,
+  a.retiredBy ?? null,
+  a.createdAt,
 ];
 export const trainedAssetFromRow = (row: TrainedAssetRow): TrainedAssetRecord => ({
   workspace: row.workspace_id,

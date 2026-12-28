@@ -1,8 +1,21 @@
 import {
-  ADDRESS_BOOK_RESOLVE_LIMIT, addressBookCapabilityIds, fromDirectoryEntry,
-  type AddressBookCard, type AddressBookEntry, type AddressBookResolveResult, type AddressBookSearchInput, type AddressBookSearchResult,
+  ADDRESS_BOOK_RESOLVE_LIMIT,
+  addressBookCapabilityIds,
+  fromDirectoryEntry,
+  type AddressBookCard,
+  type AddressBookEntry,
+  type AddressBookResolveResult,
+  type AddressBookSearchInput,
+  type AddressBookSearchResult,
 } from "@open-workspace/core/address-book";
-import { SEARCH_LIMIT, peopleCapabilities, type DirectoryCard, type DirectoryEntry, type PeopleSearchInput, type PeopleSearchResult } from "@open-workspace/core/people";
+import {
+  SEARCH_LIMIT,
+  peopleCapabilities,
+  type DirectoryCard,
+  type DirectoryEntry,
+  type PeopleSearchInput,
+  type PeopleSearchResult,
+} from "@open-workspace/core/people";
 import { currentSession, sessionScope } from "../account";
 import { callCapability, CapabilityRefusal } from "../capabilities";
 
@@ -27,22 +40,31 @@ function missingAddressBook(error: unknown) {
   return error instanceof CapabilityRefusal && ["not_found", "not_enabled", "not_configured"].includes(error.code);
 }
 
-export async function searchAddressBook(input: AddressBookSearchInput, signal?: AbortSignal): Promise<AddressBookSearchResult> {
+export async function searchAddressBook(
+  input: AddressBookSearchInput,
+  signal?: AbortSignal,
+): Promise<AddressBookSearchResult> {
   try {
     return await callCapability<AddressBookSearchResult>(addressBookCapabilityIds.search, input, { signal });
   } catch (error) {
     if (signal?.aborted || !missingAddressBook(error)) throw error;
     // Graceful fallback when Contacts is disabled or not installed in the workspace.
-    const kinds = (["person", "group", "agent"] as const).filter(kind =>
-      (!input.kinds?.length || input.kinds.includes(kind)) && (!input.sources?.length || input.sources.includes(kind === "person" ? "directory" : kind)));
+    const kinds = (["person", "group", "agent"] as const).filter(
+      (kind) =>
+        (!input.kinds?.length || input.kinds.includes(kind)) &&
+        (!input.sources?.length || input.sources.includes(kind === "person" ? "directory" : kind)),
+    );
     if (!kinds.length) return { results: [], more: false };
-    const fallback = await searchPeople({
-      query: input.query,
-      kinds,
-      ...(input.among?.length ? { among: input.among } : {}),
-      ...(input.recent?.length ? { recent: input.recent } : {}),
-      ...(input.limit ? { limit: input.limit } : {}),
-    }, signal);
+    const fallback = await searchPeople(
+      {
+        query: input.query,
+        kinds,
+        ...(input.among?.length ? { among: input.among } : {}),
+        ...(input.recent?.length ? { recent: input.recent } : {}),
+        ...(input.limit ? { limit: input.limit } : {}),
+      },
+      signal,
+    );
     return { results: fallback.results.map(fromDirectoryEntry), more: fallback.more };
   }
 }
@@ -54,10 +76,13 @@ export async function resolveAddressBook(ids: string[]): Promise<AddressBookCard
     return res.entries;
   } catch (error) {
     if (!missingAddressBook(error)) throw error;
-    const dirIds = ids.filter(id => !id.includes(":"));
+    const dirIds = ids.filter((id) => !id.includes(":"));
     if (!dirIds.length) return [];
     const { people } = await callCapability<{ people: DirectoryCard[] }>(peopleCapabilities.get.id, { ids: dirIds });
-    return people.map(card => ({ ...card, source: card.kind === "group" ? "group" : card.kind === "agent" ? "agent" : "directory" }));
+    return people.map((card) => ({
+      ...card,
+      source: card.kind === "group" ? "group" : card.kind === "agent" ? "agent" : "directory",
+    }));
   }
 }
 
@@ -75,14 +100,29 @@ export async function directoryEntries(ids: string[], signal?: AbortSignal) {
 
 /** Only the server can associate a private contact address with a visible organization account. */
 export async function membersForContacts(entries: AddressBookEntry[], signal?: AbortSignal) {
-  const emails = [...new Set(entries.flatMap(entry => entry.kind === "person" && entry.source !== "directory"
-    ? [...(entry.email ? [entry.email] : []), ...(entry.emails ?? [])] : []))];
+  const emails = [
+    ...new Set(
+      entries.flatMap((entry) =>
+        entry.kind === "person" && entry.source !== "directory"
+          ? [...(entry.email ? [entry.email] : []), ...(entry.emails ?? [])]
+          : [],
+      ),
+    ),
+  ];
   const members = new Map<string, AddressBookCard>();
   for (let start = 0; start < emails.length; start += ADDRESS_BOOK_RESOLVE_LIMIT) {
-    const answer = await callCapability<AddressBookResolveResult>(addressBookCapabilityIds.resolve,
-      { emails: emails.slice(start, start + ADDRESS_BOOK_RESOLVE_LIMIT) }, { signal });
+    const answer = await callCapability<AddressBookResolveResult>(
+      addressBookCapabilityIds.resolve,
+      { emails: emails.slice(start, start + ADDRESS_BOOK_RESOLVE_LIMIT) },
+      { signal },
+    );
     for (const entry of answer.entries) {
-      if (entry.source === "directory" && entry.kind === "person" && entry.email && (!entry.memberState || entry.memberState === "active")) {
+      if (
+        entry.source === "directory" &&
+        entry.kind === "person" &&
+        entry.email &&
+        (!entry.memberState || entry.memberState === "active")
+      ) {
         members.set(entry.email.trim().toLowerCase(), entry);
       }
     }
@@ -91,24 +131,33 @@ export async function membersForContacts(entries: AddressBookEntry[], signal?: A
 }
 
 const cards = new Map<string, { at: number; card: Promise<(DirectoryCard | AddressBookCard) | undefined> }>();
-let batch: { scope: string | undefined; ids: Set<string>; done: Promise<Map<string, DirectoryCard | AddressBookCard>> } | undefined;
+let batch:
+  | { scope: string | undefined; ids: Set<string>; done: Promise<Map<string, DirectoryCard | AddressBookCard>> }
+  | undefined;
 
 /** Reads the ids asked in the same moment together, in one call. */
 function readSoon(id: string): Promise<(DirectoryCard | AddressBookCard) | undefined> {
   const reader = scope();
   if (!batch || batch.scope !== reader || batch.ids.size >= ADDRESS_BOOK_RESOLVE_LIMIT) {
     const ids = new Set<string>();
-    const done = new Promise<Map<string, DirectoryCard | AddressBookCard>>((resolve) => setTimeout(() => {
-      if (batch?.ids === ids) batch = undefined;
-      if (scope() !== reader) { resolve(new Map()); return; }
-      const list = [...ids];
-      void resolveAddressBook(list)
-        .then(entries => resolve(new Map(entries.map(card => [card.id, card]))), () => resolve(new Map()));
-    }, 0));
+    const done = new Promise<Map<string, DirectoryCard | AddressBookCard>>((resolve) =>
+      setTimeout(() => {
+        if (batch?.ids === ids) batch = undefined;
+        if (scope() !== reader) {
+          resolve(new Map());
+          return;
+        }
+        const list = [...ids];
+        void resolveAddressBook(list).then(
+          (entries) => resolve(new Map(entries.map((card) => [card.id, card]))),
+          () => resolve(new Map()),
+        );
+      }, 0),
+    );
     batch = { scope: reader, ids, done };
   }
   batch.ids.add(id);
-  return batch.done.then(found => scope() === reader ? found.get(id) : undefined);
+  return batch.done.then((found) => (scope() === reader ? found.get(id) : undefined));
 }
 
 /** A person's, group's, agent's or contact's card, or `undefined` when the reader may not find them. */
@@ -138,6 +187,11 @@ export function recentPeople(): string[] {
 export function rememberPick(entry: Pick<DirectoryEntry | AddressBookEntry, "kind" | "id">) {
   if (entry.kind !== "person") return;
   try {
-    localStorage.setItem(recentKey(), JSON.stringify([entry.id, ...recentPeople().filter((id) => id !== entry.id)].slice(0, RECENT_LIMIT)));
-  } catch { /* A browser that keeps nothing still picks. */ }
+    localStorage.setItem(
+      recentKey(),
+      JSON.stringify([entry.id, ...recentPeople().filter((id) => id !== entry.id)].slice(0, RECENT_LIMIT)),
+    );
+  } catch {
+    /* A browser that keeps nothing still picks. */
+  }
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
 import { call, closeAccounts, prepareAccounts, visit, workIn } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 const SCIM_CONTENT_TYPE = "application/scim+json";
 const SCIM_BASE = "/workspace-api/scim/v2";
@@ -19,11 +19,15 @@ const SCIM_ENTERPRISE_SCHEMA = "urn:ietf:params:scim:schemas:extension:enterpris
  */
 
 async function assertNoOverflow(page: import("@playwright/test").Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(2);
 }
 
-test("BP31: an administrator manages SCIM 2.0 tokens, runs a bulk CSV import with dry run, and improves live Security posture score", async ({ browser }) => {
+test("BP31: an administrator manages SCIM 2.0 tokens, runs a bulk CSV import with dry run, and improves live Security posture score", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const stamp = Date.now();
   const pages = await prepareAccounts(browser);
@@ -115,7 +119,9 @@ test("BP31: an administrator manages SCIM 2.0 tokens, runs a bulk CSV import wit
     await expect(previewTable).toContainText("Error");
     await expect(previewTable).toContainText("formula");
 
-    await expect(hedy.getByRole("status")).toContainText("Preview of 2 rows. 1 to create, 0 to update, 0 to suspend, 0 to reactivate, 1 error.");
+    await expect(hedy.getByRole("status")).toContainText(
+      "Preview of 2 rows. 1 to create, 0 to update, 0 to suspend, 0 to reactivate, 1 error.",
+    );
     await hedy.getByRole("button", { name: "Apply 1 change", exact: true }).click();
     await expect(hedy.getByRole("heading", { name: "Import applied" })).toBeVisible();
 

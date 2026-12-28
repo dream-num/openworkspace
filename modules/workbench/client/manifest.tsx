@@ -1,19 +1,27 @@
-import type { AppManifest } from "@open-workspace/client-core/apps";
-import { lazy } from "react";
 import { currentSession, sessionScope, subscribeSession } from "@open-workspace/client-core/account";
+import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { Grid3x3, LayoutTemplate } from "@open-workspace/client-core/ui/icons";
+import { lazy } from "react";
 
-registerMessages("workbench", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "workbench",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /** The picture under a person's desk is kept on the device for them alone: it goes when they sign out, or someone else or another organization is here. */
 function dropPictureOfOthers() {
   const session = currentSession();
   if (!session) return;
   let kept: string | null = null;
-  try { kept = localStorage.getItem("open-workspace.workbench.picture"); } catch { /* Storage is off. */ }
-  if (kept !== null && kept !== sessionScope(session)) void import("./desk/own-store").then(({ dropPicture }) => dropPicture()).catch(() => {});
+  try {
+    kept = localStorage.getItem("open-workspace.workbench.picture");
+  } catch {
+    /* Storage is off. */
+  }
+  if (kept !== null && kept !== sessionScope(session))
+    void import("./desk/own-store").then(({ dropPicture }) => dropPicture()).catch(() => {});
 }
 subscribeSession(dropPictureOfOthers);
 dropPictureOfOthers();

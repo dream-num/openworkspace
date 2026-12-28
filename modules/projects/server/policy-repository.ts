@@ -178,10 +178,7 @@ export function memoryProjectPoliciesRepository(): ProjectPoliciesRepository {
         items.sort((a, b) => a.id.localeCompare(b.id));
       } else {
         items.sort(
-          (a, b) =>
-            a.slug.localeCompare(b.slug) ||
-            b.versionNumber - a.versionNumber ||
-            b.createdAt - a.createdAt,
+          (a, b) => a.slug.localeCompare(b.slug) || b.versionNumber - a.versionNumber || b.createdAt - a.createdAt,
         );
       }
       if (filter?.limit !== undefined) {

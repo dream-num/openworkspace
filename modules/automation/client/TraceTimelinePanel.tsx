@@ -1,18 +1,18 @@
-import { displayNumber } from "@open-workspace/client-core/localization";
-import { useEffect, useId, useState, type FormEvent } from "react";
-import { stepName } from "./Chart";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayNumber } from "@open-workspace/client-core/localization";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Clock3, ExternalLink, Globe } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { STAGE_TIME_CLASSES, type StageTimeClass } from "@open-workspace/core/outcomes-stages";
 import {
   AUTOMATION_TRACE_CAPABILITIES,
   type TraceSummaryEntry,
   type UnifiedTraceTimeline,
 } from "@open-workspace/core/trace-propagation";
+import { useEffect, useId, useState, type FormEvent } from "react";
+import { stepName } from "./Chart";
 import { DriverHandoverCard } from "./DriverHandoverCard";
 import { outsideRecordAnchorHref } from "./knowledge-navigation";
 import { runDuration } from "./labels";
@@ -78,7 +78,9 @@ export function TraceTimelinePanel({
       .finally(() => {
         if (active) setLoadingList(false);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [flowRunId, decisionId, initialTraceId, initialCorrelationId]);
 
   // Load unified timeline whenever active selector changes.
@@ -109,7 +111,9 @@ export function TraceTimelinePanel({
       .finally(() => {
         if (active) setLoadingTimeline(false);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [selectedTraceId, selectedCorrelationId, flowRunId, decisionId]);
 
   const submitSearch = (event: FormEvent) => {
@@ -140,7 +144,9 @@ export function TraceTimelinePanel({
 
       {!flowRunId && !decisionId && (
         <form className="fl-trace-search" onSubmit={submitSearch}>
-          <label htmlFor={searchId} className="sr-only">{t("flows.trace.searchLabel")}</label>
+          <label htmlFor={searchId} className="sr-only">
+            {t("flows.trace.searchLabel")}
+          </label>
           <input
             id={searchId}
             value={queryText}
@@ -155,7 +161,12 @@ export function TraceTimelinePanel({
       )}
 
       {!flowRunId && !decisionId && traces.length > 0 && (
-        <div className="fl-trace-list" role="list" aria-label={t("flows.trace.recentList")} data-testid="trace-recent-list">
+        <div
+          className="fl-trace-list"
+          role="list"
+          aria-label={t("flows.trace.recentList")}
+          data-testid="trace-recent-list"
+        >
           {traces.map((entry) => (
             <button
               key={entry.traceId}
@@ -173,19 +184,22 @@ export function TraceTimelinePanel({
                 {t(`flows.trace.status.${entry.status}`)}
               </span>
               <span className="fl-field-hint">
-                {t("flows.trace.hopCount", { count: entry.spanCount })} · {runDuration(entry.totalDurationMs, displayNumber)}
+                {t("flows.trace.hopCount", { count: entry.spanCount })} ·{" "}
+                {runDuration(entry.totalDurationMs, displayNumber)}
               </span>
             </button>
           ))}
         </div>
       )}
 
-      {error && <p className="fl-error" role="alert">{error}</p>}
-      {(loadingList || loadingTimeline) && <LoadingBar label={t("flows.trace.loading")}/>}
-
-      {!loadingTimeline && !timeline && !error && (
-        <p className="fl-empty">{t("flows.trace.empty")}</p>
+      {error && (
+        <p className="fl-error" role="alert">
+          {error}
+        </p>
       )}
+      {(loadingList || loadingTimeline) && <LoadingBar label={t("flows.trace.loading")} />}
+
+      {!loadingTimeline && !timeline && !error && <p className="fl-empty">{t("flows.trace.empty")}</p>}
 
       {!loadingTimeline && timeline && (
         <div className="fl-trace-body">
@@ -292,13 +306,14 @@ export function TraceTimelinePanel({
               <ol className="fl-trace-hops">
                 {timeline.spans.map((span) => {
                   const extRef = span.externalRecord;
-                  const extHref = extRef?.connectionId && extRef?.recordId
-                    ? outsideRecordAnchorHref({
-                        kind: "outsideRecord",
-                        connectionId: extRef.connectionId,
-                        recordId: extRef.recordId,
-                      })
-                    : undefined;
+                  const extHref =
+                    extRef?.connectionId && extRef?.recordId
+                      ? outsideRecordAnchorHref({
+                          kind: "outsideRecord",
+                          connectionId: extRef.connectionId,
+                          recordId: extRef.recordId,
+                        })
+                      : undefined;
                   return (
                     <li
                       key={span.id}
@@ -310,8 +325,13 @@ export function TraceTimelinePanel({
                       <div className="fl-trace-hop-head">
                         <span className="fl-badge">{t(`flows.trace.direction.${span.direction}`)}</span>
                         <span className="fl-badge">{t(`flows.trace.channel.${span.channel}`)}</span>
-                        <strong>{span.operationName.startsWith("flow.run.started:") ? t("flows.trace.started")
-                          : span.channel === "flow" && span.operationName.includes(":") ? stepName(span.operationName, t) : span.operationName}</strong>
+                        <strong>
+                          {span.operationName.startsWith("flow.run.started:")
+                            ? t("flows.trace.started")
+                            : span.channel === "flow" && span.operationName.includes(":")
+                              ? stepName(span.operationName, t)
+                              : span.operationName}
+                        </strong>
                         <span className={`fl-badge ${span.status === "error" ? "failed" : "done"}`}>
                           {t(`flows.trace.status.${span.status}`)}
                         </span>
@@ -327,9 +347,7 @@ export function TraceTimelinePanel({
                           </span>
                         )}
                         {span.failureClass && (
-                          <span className="fl-badge failed">
-                            {t(`flows.stages.failure.${span.failureClass}`)}
-                          </span>
+                          <span className="fl-badge failed">{t(`flows.stages.failure.${span.failureClass}`)}</span>
                         )}
                         {extRef && extHref && (
                           <a href={extHref} className="fl-extref-inline-link">

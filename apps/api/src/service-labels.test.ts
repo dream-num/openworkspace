@@ -7,7 +7,11 @@ import { subscriptionSettings } from "@open-workspace/server-core/subscriptions"
 import { installed, serviceLabels } from "./modules.ts";
 import { accountsServer } from "./testing.ts";
 
-function assertDisplay(display: { name: string; translations?: Record<string, string> } | undefined, name: string, chinese: string) {
+function assertDisplay(
+  display: { name: string; translations?: Record<string, string> } | undefined,
+  name: string,
+  chinese: string,
+) {
   assert.ok(display);
   assert.equal(display.name, name);
   assert.equal(display.translations?.["zh-CN"], chinese);
@@ -15,7 +19,16 @@ function assertDisplay(display: { name: string; translations?: Record<string, st
 
 test("service discovery translates descriptive labels and preserves connector and protocol names", () => {
   // A connector can have a local brand name in Chinese without needing aliases in other languages.
-  const brands = new Set(["Nextcloud", "Slack", "Feishu", "DingTalk", "Discord", "Microsoft Teams", "Google Chat", "WeCom"]);
+  const brands = new Set([
+    "Nextcloud",
+    "Slack",
+    "Feishu",
+    "DingTalk",
+    "Discord",
+    "Microsoft Teams",
+    "Google Chat",
+    "WeCom",
+  ]);
   for (const display of Object.values(serviceLabels)) {
     if (brands.has(display.name)) {
       for (const [tag, name] of Object.entries(display.translations ?? {})) {
@@ -73,7 +86,17 @@ test("every language includes registered settings, their options and AI features
     "workspace.androidApps": ["Android", "SHA-256", "com.example.workspace@AB:CD:"],
     "workspace.appleApps": ["iOS", "ABCDE12345.com.example.workspace"],
     "workspace.worker": ["embedded", "off", "only", "API"],
-    "workspace.roles": ["api", "collab", "worker", "gateway", "live", "search", "exchange", "Office", "ows start --roles"],
+    "workspace.roles": [
+      "api",
+      "collab",
+      "worker",
+      "gateway",
+      "live",
+      "search",
+      "exchange",
+      "Office",
+      "ows start --roles",
+    ],
     "workspace.modelProxies": ["HTTP", "HTTPS", "SOCKS5", "JSON"],
     "workspace.trustedProxies": ["X-Forwarded-Proto", "CIDR", "127.0.0.1", "10.0.0.0/8"],
     "workspace.journal": ["syslog://host:514", "s3://bucket/prefix"],
@@ -84,7 +107,17 @@ test("every language includes registered settings, their options and AI features
     "workspace.logLevel": ["error", "warn", "info", "debug"],
     "workspace.metrics": ["Prometheus", "/metrics", "host:port", "127.0.0.1:9464"],
     "workspace.feedbackIssueToken": ["WORKSPACE_FEEDBACK_ISSUE_URL"],
-    "workspace.startPage": ["drive", "chat", "mail", "calendar", "tasks", "meet", "sites", "company", "sites.home.landing"],
+    "workspace.startPage": [
+      "drive",
+      "chat",
+      "mail",
+      "calendar",
+      "tasks",
+      "meet",
+      "sites",
+      "company",
+      "sites.home.landing",
+    ],
     "workspace.brand.color": ["#rrggbb", "4.5:1", "WCAG 2.2"],
     "region.id": ["local-primary"],
     "region.sendDestinations": ["api.example.com", "*.example.com"],
@@ -93,15 +126,37 @@ test("every language includes registered settings, their options and AI features
     "outbound.smtp.host": ["smtp-relay.gmail.com", "Google Workspace", "smtp.office365.com", "Microsoft 365"],
     "outbound.smtp.port": ["587", "465", "STARTTLS", "RFC 8314"],
     "mail.native.mode": ["openworkspace.test", "ows add mail --test", "Unix", "HTTP", "HTTPS", "open-workspace-mail"],
-    "mail.native.url": ["unix:///var/run/open-workspace-mail.sock", "http://127.0.0.1:8026", "https://mail-internal.example.com"],
+    "mail.native.url": [
+      "unix:///var/run/open-workspace-mail.sock",
+      "http://127.0.0.1:8026",
+      "https://mail-internal.example.com",
+    ],
     "mail.connect.providers": ["gmail", "microsoft", "imap", "IMAP", "SMTP", "Microsoft 365"],
     "mail.google.clientId": ["Google", "Gmail", "OAuth", "URI"],
     "mail.google.serviceAccount": ["JSON", "Google Workspace", "https://www.googleapis.com/auth/gmail.modify"],
-    "mail.microsoft.clientId": ["Microsoft Entra", "URI", "Mail.ReadWrite", "Mail.Send", "Mail.ReadWrite.Shared", "Mail.Send.Shared", "User.Read"],
+    "mail.microsoft.clientId": [
+      "Microsoft Entra",
+      "URI",
+      "Mail.ReadWrite",
+      "Mail.Send",
+      "Mail.ReadWrite.Shared",
+      "Mail.Send.Shared",
+      "User.Read",
+    ],
     "mail.microsoft.tenant": ["Microsoft Entra", "organizations"],
     "mail.imap.servers": ["IMAP", "SMTP", "imap.example.com", "*.example.com"],
-    "mail.imap.oauth.authorizeEndpoint": ["OAuth 2.0", "OAUTHBEARER", "RFC 7628", "XOAUTH2", "https://sso.example.com/oauth2/authorize"],
-    "mail.imap.oauth.scope": ["https://mail.google.com/", "Exchange Online", "https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access"],
+    "mail.imap.oauth.authorizeEndpoint": [
+      "OAuth 2.0",
+      "OAUTHBEARER",
+      "RFC 7628",
+      "XOAUTH2",
+      "https://sso.example.com/oauth2/authorize",
+    ],
+    "mail.imap.oauth.scope": [
+      "https://mail.google.com/",
+      "Exchange Online",
+      "https://outlook.office.com/IMAP.AccessAsUser.All https://outlook.office.com/SMTP.Send offline_access",
+    ],
     "chat.guests.allowed": ["Google Workspace"],
     "chat.retention.directDays": ["Google Workspace"],
     "chat.retention.spaceDays": ["Google Workspace"],
@@ -116,8 +171,12 @@ test("every language includes registered settings, their options and AI features
     "notifications.attention.kindOverrides": ["approvals.request.pending:P1:15"],
   };
   const modules = [...installed, ...accountModules()];
-  const settings = [...platformSettings, ...organizationSettings, ...subscriptionSettings,
-    ...modules.flatMap(({ manifest }) => manifest.configuration ?? [])];
+  const settings = [
+    ...platformSettings,
+    ...organizationSettings,
+    ...subscriptionSettings,
+    ...modules.flatMap(({ manifest }) => manifest.configuration ?? []),
+  ];
   for (const { tag } of interfaceLanguages) {
     if (tag === "en-US") continue;
     for (const setting of settings) {
@@ -136,9 +195,11 @@ test("every language includes registered settings, their options and AI features
         const entry = feature.translations?.[tag];
         assert.ok(entry?.name?.trim() && entry.description?.trim(), feature.id + " in " + tag);
         for (const reason of ["off", "noModel"] as const) {
-          if (feature.translations?.["zh-CN"]?.[reason]) assert.ok(entry?.[reason]?.trim(), feature.id + " " + reason + " in " + tag);
+          if (feature.translations?.["zh-CN"]?.[reason])
+            assert.ok(entry?.[reason]?.trim(), feature.id + " " + reason + " in " + tag);
         }
-        if (feature.id === "copilot.assistant") assert.equal(entry?.name, tag === "zh-CN" ? "智能助手" : "Copilot", tag);
+        if (feature.id === "copilot.assistant")
+          assert.equal(entry?.name, tag === "zh-CN" ? "智能助手" : "Copilot", tag);
         if (feature.id === "mail.assistant") assert.ok(entry?.description?.includes("CRM"), tag);
         if (feature.id === "office.sheetAi") assert.ok(entry?.description?.includes("=AI()"), tag);
       }
@@ -148,7 +209,8 @@ test("every language includes registered settings, their options and AI features
 
 test("module discovery carries the feature and service display names on HTTP and MCP", async (context) => {
   const { capability, app, mcp, person } = await accountsServer(context, {
-    WORKSPACE_TESTING: "1", WORKSPACE_MODULES: "files,organization,authorization,admin,models,modelsfixture",
+    WORKSPACE_TESTING: "1",
+    WORKSPACE_MODULES: "files,organization,authorization,admin,models,modelsfixture",
   });
   const owner = await person("ada", "admin");
   const listed = await capability("workspace.module.list", {}, owner);
@@ -165,19 +227,25 @@ test("module discovery carries the feature and service display names on HTTP and
   const answer = await mcp("tools/call", { name: "workspace_module_list", arguments: {} }, client.headers);
   assert.equal(answer.status, 200);
   assert.ok(!answer.body.result.isError);
-  assert.deepEqual(display(JSON.parse(answer.body.result.content[0].text), "modelsfixture"), display(listed.body, "modelsfixture"));
+  assert.deepEqual(
+    display(JSON.parse(answer.body.result.content[0].text), "modelsfixture"),
+    display(listed.body, "modelsfixture"),
+  );
 });
 
 test("admin.setting.list and models.feature.list serve module display names and module-owned translations without central catalogs", async (context) => {
   const { capability, person } = await accountsServer(context, {
-    WORKSPACE_TESTING: "1", WORKSPACE_MODULES: "files,office,organization,authorization,admin,localization,models,modelsfixture",
+    WORKSPACE_TESTING: "1",
+    WORKSPACE_MODULES: "files,office,organization,authorization,admin,localization,models,modelsfixture",
   });
   const owner = await person("ada", "admin");
 
   const settings = await capability("admin.setting.list", { scope: "organization" }, owner);
   assert.equal(settings.status, 200);
   type SettingRow = {
-    key: string; module: string; moduleDisplay?: { name: string; translations?: Record<string, string> };
+    key: string;
+    module: string;
+    moduleDisplay?: { name: string; translations?: Record<string, string> };
     translations?: Record<string, { label?: string; description?: string; options?: Record<string, string> }>;
   };
   const byKey = (key: string) => (settings.body as SettingRow[]).find((entry) => entry.key === key);
@@ -201,26 +269,31 @@ test("admin.setting.list and models.feature.list serve module display names and 
   const features = await capability("models.feature.list", {}, owner);
   assert.equal(features.status, 200);
   type FeatureRow = { id: string; translations?: Record<string, { name?: string; description?: string }> };
-  const featureById = (id: string) => (features.body as { features: FeatureRow[] }).features.find((entry) => entry.id === id);
+  const featureById = (id: string) =>
+    (features.body as { features: FeatureRow[] }).features.find((entry) => entry.id === id);
   assert.equal(featureById("office.generation")?.translations?.["zh-CN"]?.name, "生成演示文稿");
   assert.equal(featureById("modelsfixture.summaries")?.translations?.["zh-CN"]?.name, "测试摘要");
 
-  const changed = await capability("localization.preferences.update", {
-    changes: { uiLocale: { value: "ja-JP", expectedVersion: 0 } },
-  }, owner);
+  const changed = await capability(
+    "localization.preferences.update",
+    {
+      changes: { uiLocale: { value: "ja-JP", expectedVersion: 0 } },
+    },
+    owner,
+  );
   assert.equal(changed.status, 200);
   const japanese = await capability("admin.setting.list", { scope: "organization" }, owner);
   assert.equal(japanese.status, 200);
-  const row = (japanese.body as SettingRow[]).find(entry => entry.key === "workspace.mcpAdministration");
+  const row = (japanese.body as SettingRow[]).find((entry) => entry.key === "workspace.mcpAdministration");
   assert.deepEqual(Object.keys(row?.moduleDisplay?.translations ?? {}), ["ja-JP"]);
-  const departments = (japanese.body as SettingRow[]).find(entry => entry.key === "organization.directoryVisibility");
+  const departments = (japanese.body as SettingRow[]).find((entry) => entry.key === "organization.directoryVisibility");
   assert.deepEqual(Object.keys(departments?.translations ?? {}), ["ja-JP"]);
   assert.equal(departments?.translations?.["ja-JP"]?.options?.selected_departments, "選択した部門のみ");
-  const language = (japanese.body as SettingRow[]).find(entry => entry.module === "localization");
+  const language = (japanese.body as SettingRow[]).find((entry) => entry.module === "localization");
   assert.deepEqual(Object.keys(language?.translations ?? {}), ["ja-JP"]);
   const translated = await capability("models.feature.list", {}, owner);
   assert.equal(translated.status, 200);
-  const generation = (translated.body.features as FeatureRow[]).find(entry => entry.id === "office.generation");
+  const generation = (translated.body.features as FeatureRow[]).find((entry) => entry.id === "office.generation");
   assert.deepEqual(Object.keys(generation?.translations ?? {}), ["ja-JP"]);
 });
 
@@ -230,29 +303,40 @@ test("Chat explains unavailable summaries in each reader's language (GLB-019, HA
   });
   const reader = await person("ada", "member");
   const other = await person("grace", "member");
-  const updated = await capability("localization.preferences.update", {
-    changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 } },
-  }, reader);
+  const updated = await capability(
+    "localization.preferences.update",
+    {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 } },
+    },
+    reader,
+  );
   assert.equal(updated.status, 200);
   async function reasons(headers: typeof reader) {
     const catalog = await call("GET", "/workspace-api/capabilities", undefined, headers);
     assert.equal(catalog.status, 200);
-    return ["chat.agent.catchup", "chat.summary.create"].map(id =>
-      catalog.body.find((entry: { id: string }) => entry.id === id)?.availability);
+    return ["chat.agent.catchup", "chat.summary.create"].map(
+      (id) => catalog.body.find((entry: { id: string }) => entry.id === id)?.availability,
+    );
   }
   const reason = "你的组织尚未开启“聊天未读摘要”。管理员可以前往“管理控制台 › 应用 › AI 模型与策略 › 功能”开启。";
   const [chinese, english] = await Promise.all([reasons(reader), reasons(other)]);
   for (const entry of chinese) assert.deepEqual(entry, { state: "not_enabled", reason });
   for (const entry of english) assert.match(entry.reason, /^Catch-up in Chat is turned off/);
 
-  const feature = installed.flatMap(({ manifest }) => manifest.aiFeatures ?? []).find(({ id }) => id === "chat.catchUp");
+  const feature = installed
+    .flatMap(({ manifest }) => manifest.aiFeatures ?? [])
+    .find(({ id }) => id === "chat.catchUp");
   assert.ok(feature);
   let expectedVersion = updated.body.preferences.uiLocale.version;
   for (const { tag } of interfaceLanguages) {
     if (tag === "en-US" || tag === "zh-CN") continue;
-    const changed = await capability("localization.preferences.update", {
-      changes: { uiLocale: { value: tag, expectedVersion } },
-    }, reader);
+    const changed = await capability(
+      "localization.preferences.update",
+      {
+        changes: { uiLocale: { value: tag, expectedVersion } },
+      },
+      reader,
+    );
     assert.equal(changed.status, 200, tag);
     expectedVersion = changed.body.preferences.uiLocale.version;
     const label = feature.translations?.[tag]?.name;

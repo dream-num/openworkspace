@@ -1,7 +1,7 @@
-import type { AuthorizationDetail, GrantDuration, TrustDuration } from "./grant.ts";
+import { organizationAgentProfileSchema, type OrganizationAgentProfile } from "./agent-face.ts";
 import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
-import { organizationAgentProfileSchema, type OrganizationAgentProfile } from "./agent-face.ts";
+import type { AuthorizationDetail, GrantDuration, TrustDuration } from "./grant.ts";
 
 /*
  * Service accounts (decision 0056; AGF-031): an organization's own caller, for a program that works for the
@@ -80,46 +80,105 @@ export interface ServiceAccountIssue {
   previousValidUntil?: number;
 }
 
-const text = (description: string, maxLength = 200): JsonSchema => ({ type: "string", minLength: 1, maxLength, description });
+const text = (description: string, maxLength = 200): JsonSchema => ({
+  type: "string",
+  minLength: 1,
+  maxLength,
+  description,
+});
 const id = { type: "string", minLength: 1 };
 const scopes: JsonSchema = {
-  type: "array", uniqueItems: true, items: { type: "string", enum: [...serviceScopes] },
-  description: "What it may do at all: read, write, and administer. administer counts only while the organization opens administration to programs.",
+  type: "array",
+  uniqueItems: true,
+  items: { type: "string", enum: [...serviceScopes] },
+  description:
+    "What it may do at all: read, write, and administer. administer counts only while the organization opens administration to programs.",
 };
 const publicKey: JsonSchema = {
-  type: "object", description: "The public half of a key the program keeps, as a JSON Web Key: an Ed25519 key (kty OKP, crv Ed25519) or a P-256 key (kty EC, crv P-256). Given instead of asking for a secret. A private key is refused.",
+  type: "object",
+  description:
+    "The public half of a key the program keeps, as a JSON Web Key: an Ed25519 key (kty OKP, crv Ed25519) or a P-256 key (kty EC, crv P-256). Given instead of asking for a secret. A private key is refused.",
 };
 const credential: JsonSchema = {
-  type: "object", required: ["id", "kind", "createdAt"], additionalProperties: false,
+  type: "object",
+  required: ["id", "kind", "createdAt"],
+  additionalProperties: false,
   properties: {
-    id, kind: { enum: ["secret", "key"] }, algorithm: { enum: [...serviceKeyAlgorithms] }, createdAt: { type: "number" },
-    expiresAt: { type: "number", description: "Until when a replaced credential still works." }, usedAt: { type: "number" },
+    id,
+    kind: { enum: ["secret", "key"] },
+    algorithm: { enum: [...serviceKeyAlgorithms] },
+    createdAt: { type: "number" },
+    expiresAt: { type: "number", description: "Until when a replaced credential still works." },
+    usedAt: { type: "number" },
   },
 };
 const issued: JsonSchema = {
   ...credential,
-  properties: { ...(credential.properties as Record<string, JsonSchema>), secret: { type: "string", description: "The secret, shown in this answer and never again. The workspace keeps only its hash." } },
+  properties: {
+    ...(credential.properties as Record<string, JsonSchema>),
+    secret: {
+      type: "string",
+      description: "The secret, shown in this answer and never again. The workspace keeps only its hash.",
+    },
+  },
 };
 const account: JsonSchema = {
-  type: "object", additionalProperties: false,
-  required: ["id", "name", "purpose", "responsible", "scopes", "administers", "state", "version", "createdAt", "credentials"],
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "id",
+    "name",
+    "purpose",
+    "responsible",
+    "scopes",
+    "administers",
+    "state",
+    "version",
+    "createdAt",
+    "credentials",
+  ],
   properties: {
-    id, departmentId: id, name: { type: "string" }, purpose: { type: "string" }, agentProfile: organizationAgentProfileSchema,
-    responsible: { type: "object", required: ["id", "name"], additionalProperties: false, properties: { id, name: { type: "string" } } },
-    scopes: { type: "array", items: { type: "string", enum: [...serviceScopes] } }, administers: { type: "boolean" },
-    state: { enum: ["active", "disabled"] }, version: { type: "integer" }, createdAt: { type: "number" }, usedAt: { type: "number" },
+    id,
+    departmentId: id,
+    name: { type: "string" },
+    purpose: { type: "string" },
+    agentProfile: organizationAgentProfileSchema,
+    responsible: {
+      type: "object",
+      required: ["id", "name"],
+      additionalProperties: false,
+      properties: { id, name: { type: "string" } },
+    },
+    scopes: { type: "array", items: { type: "string", enum: [...serviceScopes] } },
+    administers: { type: "boolean" },
+    state: { enum: ["active", "disabled"] },
+    version: { type: "integer" },
+    createdAt: { type: "number" },
+    usedAt: { type: "number" },
     credentials: { type: "array", items: credential },
   },
 };
 const issue: JsonSchema = {
-  type: "object", required: ["account", "credential", "tokenEndpoint"], additionalProperties: false,
+  type: "object",
+  required: ["account", "credential", "tokenEndpoint"],
+  additionalProperties: false,
   properties: {
-    account, credential: issued, tokenEndpoint: { type: "string" },
+    account,
+    credential: issued,
+    tokenEndpoint: { type: "string" },
     previousValidUntil: { type: "number", description: "Until when the credentials this one replaced still work." },
   },
 };
 
-const common = { version: 1, module: "identity", execution: "inline", openWorld: false, administrative: true, channels: ["http", "cli"], leftOut: administrationLeftOut } as const;
+const common = {
+  version: 1,
+  module: "identity",
+  execution: "inline",
+  openWorld: false,
+  administrative: true,
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+} as const;
 
 /** A service's business configuration. Credentials, caller privileges and personal agents are separate. */
 export const SHARED_AGENT = "identity.sharedagent";
@@ -157,137 +216,293 @@ export interface SharedAgentUpdate {
   removeMaintainer?: string;
 }
 const named: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["id", "name"], properties: { id, name: { type: "string" } },
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "name"],
+  properties: { id, name: { type: "string" } },
 };
 const sharedAccount: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["id", "name", "purpose", "state", "version", "responsible", "canManage", "canDisable"],
   properties: {
-    id, name: { type: "string" }, purpose: { type: "string" }, state: { enum: ["active", "disabled"] },
-    version: { type: "integer" }, departmentId: id, departmentName: { type: "string" }, usedAt: { type: "number" },
-    responsible: { type: "object", additionalProperties: false, required: ["id", "name", "active"],
-      properties: { id, name: { type: "string" }, active: { type: "boolean" } } },
-    maintainers: { type: "array", items: named }, agentProfile: organizationAgentProfileSchema,
+    id,
+    name: { type: "string" },
+    purpose: { type: "string" },
+    state: { enum: ["active", "disabled"] },
+    version: { type: "integer" },
+    departmentId: id,
+    departmentName: { type: "string" },
+    usedAt: { type: "number" },
+    responsible: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "name", "active"],
+      properties: { id, name: { type: "string" }, active: { type: "boolean" } },
+    },
+    maintainers: { type: "array", items: named },
+    agentProfile: organizationAgentProfileSchema,
     isMaintainer: { enum: [true] },
-    canManage: { type: "boolean" }, canDisable: { type: "boolean" },
+    canManage: { type: "boolean" },
+    canDisable: { type: "boolean" },
   },
 };
 const shared = {
-  version: 1, module: "identity", execution: "inline", openWorld: false, channels: ["http", "mcp", "cli"],
+  version: 1,
+  module: "identity",
+  execution: "inline",
+  openWorld: false,
+  channels: ["http", "mcp", "cli"],
   leftOut: { automation: "Only a signed-in person can maintain a shared agent. A flow cannot act as its maintainer." },
 } as const;
-const profile = { name: text("Display name.", 100), purpose: text("What it is for.", 500), agentProfile: organizationAgentProfileSchema };
+const profile = {
+  name: text("Display name.", 100),
+  purpose: text("What it is for.", 500),
+  agentProfile: organizationAgentProfileSchema,
+};
 export const sharedAgentCapabilities = {
   list: {
-    ...shared, id: "identity.sharedagent.list", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...shared,
+    id: "identity.sharedagent.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: SHARED_AGENT }],
-    description: "Lists only the organization and department agents this person maintains and the units in which they can create one. Never returns credentials.",
+    description:
+      "Lists only the organization and department agents this person maintains and the units in which they can create one. Never returns credentials.",
     input: { type: "object", additionalProperties: false, properties: {} },
-    output: { type: "object", additionalProperties: false, required: ["accounts", "organization", "departments"],
-      properties: { accounts: { type: "array", items: sharedAccount }, organization: { type: "boolean" }, departments: { type: "array", items: named } } },
+    output: {
+      type: "object",
+      additionalProperties: false,
+      required: ["accounts", "organization", "departments"],
+      properties: {
+        accounts: { type: "array", items: sharedAccount },
+        organization: { type: "boolean" },
+        departments: { type: "array", items: named },
+      },
+    },
   },
   create: {
-    ...shared, id: "identity.sharedagent.create", kind: "command", effect: "write", idempotent: false, requires: { scopes: ["write"] },
+    ...shared,
+    id: "identity.sharedagent.create",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    requires: { scopes: ["write"] },
     acts: [{ act: "create", resource: SHARED_AGENT }],
-    description: "Creates a shared agent and its service identity in an authorized department or the organization. Issues no credentials and grants no resource access.",
-    input: { type: "object", additionalProperties: false, required: ["name", "purpose", "responsible"],
-      properties: { ...profile, responsible: id, departmentId: id } },
+    description:
+      "Creates a shared agent and its service identity in an authorized department or the organization. Issues no credentials and grants no resource access.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["name", "purpose", "responsible"],
+      properties: { ...profile, responsible: id, departmentId: id },
+    },
     output: named,
   },
   update: {
-    ...shared, id: "identity.sharedagent.update", kind: "command", effect: "write", idempotent: false, requires: { scopes: ["write"] },
+    ...shared,
+    id: "identity.sharedagent.update",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: SHARED_AGENT, target: "id" }],
-    description: "Saves a shared profile or performs one maintainer, handover or state change. No credentials, personal settings or service privileges are accepted.",
-    input: { type: "object", additionalProperties: false, required: ["id", "expectedVersion"], properties: {
-      ...profile, id, expectedVersion: { type: "integer", minimum: 1 }, responsible: id, addMaintainer: id, removeMaintainer: id,
-      state: { enum: ["active", "disabled"] },
-    } },
+    description:
+      "Saves a shared profile or performs one maintainer, handover or state change. No credentials, personal settings or service privileges are accepted.",
+    input: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "expectedVersion"],
+      properties: {
+        ...profile,
+        id,
+        expectedVersion: { type: "integer", minimum: 1 },
+        responsible: id,
+        addMaintainer: id,
+        removeMaintainer: id,
+        state: { enum: ["active", "disabled"] },
+      },
+    },
     output: named,
   },
 } satisfies Record<string, CapabilityDefinition>;
 
 export const serviceAccountCapabilities = {
   list: {
-    ...common, id: "identity.serviceaccount.list", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...common,
+    id: "identity.serviceaccount.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "identity.serviceaccount" }],
-    description: "Lists the service accounts of the caller's organization for its administrators: name, purpose, who answers for it, scopes, state, its credentials without any secret, and when it last called. What it was given a role on is authorization.grant.list's to say.",
+    description:
+      "Lists the service accounts of the caller's organization for its administrators: name, purpose, who answers for it, scopes, state, its credentials without any secret, and when it last called. What it was given a role on is authorization.grant.list's to say.",
     input: { type: "object", additionalProperties: false, properties: {} },
-    output: { type: "object", required: ["accounts"], additionalProperties: false, properties: { accounts: { type: "array", items: account } } },
+    output: {
+      type: "object",
+      required: ["accounts"],
+      additionalProperties: false,
+      properties: { accounts: { type: "array", items: account } },
+    },
   },
   create: {
-    ...common, id: "identity.serviceaccount.create", kind: "command", effect: "write", idempotent: false, oneTimeResult: true, requires: { scopes: ["write"] },
+    ...common,
+    id: "identity.serviceaccount.create",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    oneTimeResult: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "create", resource: "identity.serviceaccount" }],
-    description: "Creates a service account in the caller's organization, for a program that works for the organization and for no person. Answers the account and its first credential: a secret shown only in this answer, or the registered key. The account reaches nothing until it is given a role on a resource by name.",
+    description:
+      "Creates a service account in the caller's organization, for a program that works for the organization and for no person. Answers the account and its first credential: a secret shown only in this answer, or the registered key. The account reaches nothing until it is given a role on a resource by name.",
     input: {
-      type: "object", required: ["name", "purpose", "responsible"], additionalProperties: false,
+      type: "object",
+      required: ["name", "purpose", "responsible"],
+      additionalProperties: false,
       properties: {
-        name: text("What administrators and the audit call it, such as Invoices import.", 100), purpose: text("What it is for.", 500),
-        responsible: { ...id, description: "The id of the member who answers for it." }, scopes, publicKey,
+        name: text("What administrators and the audit call it, such as Invoices import.", 100),
+        purpose: text("What it is for.", 500),
+        responsible: { ...id, description: "The id of the member who answers for it." },
+        scopes,
+        publicKey,
       },
     },
     output: issue,
   },
   update: {
-    ...common, id: "identity.serviceaccount.update", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    ...common,
+    id: "identity.serviceaccount.update",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "identity.serviceaccount" }],
-    description: "Changes a service account's name, purpose, organization agent profile, responsible member, scopes or enabled state against its observed version. A disabled account is refused at its next call and keeps its grants. Returns the account.",
+    description:
+      "Changes a service account's name, purpose, organization agent profile, responsible member, scopes or enabled state against its observed version. A disabled account is refused at its next call and keeps its grants. Returns the account.",
     input: {
-      type: "object", required: ["id", "expectedVersion"], additionalProperties: false,
+      type: "object",
+      required: ["id", "expectedVersion"],
+      additionalProperties: false,
       properties: {
-        id: { ...id, description: "The account, as identity.serviceaccount.list gives it." }, expectedVersion: { type: "integer", description: "The version the account was read at." },
-        name: text("Its new name.", 100), purpose: text("What it is for.", 500), responsible: { ...id, description: "The id of the member who answers for it." },
-        agentProfile: { anyOf: [organizationAgentProfileSchema, { type: "null" }], description: "The organization agent's appearance, writing style and optional company home space. Null removes the profile." },
-        scopes, state: { enum: ["active", "disabled"], description: "disabled refuses every call at once; active lets it call again." },
+        id: { ...id, description: "The account, as identity.serviceaccount.list gives it." },
+        expectedVersion: { type: "integer", description: "The version the account was read at." },
+        name: text("Its new name.", 100),
+        purpose: text("What it is for.", 500),
+        responsible: { ...id, description: "The id of the member who answers for it." },
+        agentProfile: {
+          anyOf: [organizationAgentProfileSchema, { type: "null" }],
+          description:
+            "The organization agent's appearance, writing style and optional company home space. Null removes the profile.",
+        },
+        scopes,
+        state: {
+          enum: ["active", "disabled"],
+          description: "disabled refuses every call at once; active lets it call again.",
+        },
       },
     },
     output: account,
   },
   rotate: {
-    ...common, id: "identity.serviceaccount.rotate", kind: "command", effect: "write", idempotent: false, oneTimeResult: true, requires: { scopes: ["write"] },
+    ...common,
+    id: "identity.serviceaccount.rotate",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
+    oneTimeResult: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "rotate", resource: "identity.serviceaccount" }],
-    description: "Gives a service account a new credential and sets an end to the ones it had: they keep working for the overlap, which is bounded by the organization's setting, and stop then. Answers the new credential, its secret shown only here, and until when the previous ones work.",
+    description:
+      "Gives a service account a new credential and sets an end to the ones it had: they keep working for the overlap, which is bounded by the organization's setting, and stop then. Answers the new credential, its secret shown only here, and until when the previous ones work.",
     input: {
-      type: "object", required: ["id"], additionalProperties: false,
+      type: "object",
+      required: ["id"],
+      additionalProperties: false,
       properties: {
         id: { ...id, description: "The account, as identity.serviceaccount.list gives it." },
-        overlapSeconds: { type: "integer", minimum: 0, description: "How long the previous credentials keep working, in seconds. At most the organization's setting, which is also the default; 0 ends them at once." },
+        overlapSeconds: {
+          type: "integer",
+          minimum: 0,
+          description:
+            "How long the previous credentials keep working, in seconds. At most the organization's setting, which is also the default; 0 ends them at once.",
+        },
         publicKey,
       },
     },
     output: issue,
   },
   revoke: {
-    ...common, id: "identity.serviceaccount.revoke", kind: "command", effect: "destructive", idempotent: true, requires: { scopes: ["write"] },
+    ...common,
+    id: "identity.serviceaccount.revoke",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "revoke", resource: "identity.serviceaccount" }],
-    description: "Revokes a service account's credentials at once: the one named, or all of them. Every token made with a revoked credential stops working at the next call. The account and its grants stay; rotate gives it a credential again.",
+    description:
+      "Revokes a service account's credentials at once: the one named, or all of them. Every token made with a revoked credential stops working at the next call. The account and its grants stay; rotate gives it a credential again.",
     input: {
-      type: "object", required: ["id"], additionalProperties: false,
+      type: "object",
+      required: ["id"],
+      additionalProperties: false,
       properties: {
         id: { ...id, description: "The account, as identity.serviceaccount.list gives it." },
         credential: { ...id, description: "One credential, by its id. Left out: every credential of the account." },
       },
     },
-    output: { type: "object", required: ["revoked"], additionalProperties: false, properties: { revoked: { type: "integer", description: "How many credentials were revoked." } } },
+    output: {
+      type: "object",
+      required: ["revoked"],
+      additionalProperties: false,
+      properties: { revoked: { type: "integer", description: "How many credentials were revoked." } },
+    },
   },
 } satisfies Record<string, CapabilityDefinition>;
 
 const event = (verb: string, description: string, more: Record<string, JsonSchema> = {}): EventDefinition => ({
-  type: `identity.serviceaccount.${verb}`, version: 1, resource: SERVICE_ACCOUNT_RESOURCE, description,
-  data: { type: "object", additionalProperties: false, required: ["account"], properties: { account: { ...id, description: "The service account's id." }, ...more } },
+  type: `identity.serviceaccount.${verb}`,
+  version: 1,
+  resource: SERVICE_ACCOUNT_RESOURCE,
+  description,
+  data: {
+    type: "object",
+    additionalProperties: false,
+    required: ["account"],
+    properties: { account: { ...id, description: "The service account's id." }, ...more },
+  },
 });
 
 /** What happens to a service account. No event carries a secret, a hash or a key. */
 export const serviceAccountEvents = {
-  created: event("created", "An administrator created a service account in the organization.", { credential: { ...id, description: "The id of its first credential." } }),
-  changed: event("changed", "An administrator changed a service account: its name, purpose, who answers for it, its scopes or whether it is disabled.", {
-    fields: { type: "array", items: { type: "string" }, description: "The names of what changed." },
+  created: event("created", "An administrator created a service account in the organization.", {
+    credential: { ...id, description: "The id of its first credential." },
   }),
-  rotated: event("rotated", "A service account was given a new credential; the previous ones end when the overlap does.", {
-    credential: { ...id, description: "The id of the new credential." }, previousValidUntil: { type: "number", description: "Until when the previous credentials work." },
-  }),
-  revoked: event("revoked", "An administrator revoked credentials of a service account; tokens made with them stopped working.", {
-    credentials: { type: "array", items: { type: "string" }, description: "The ids of the credentials revoked." },
-  }),
+  changed: event(
+    "changed",
+    "An administrator changed a service account: its name, purpose, who answers for it, its scopes or whether it is disabled.",
+    {
+      fields: { type: "array", items: { type: "string" }, description: "The names of what changed." },
+    },
+  ),
+  rotated: event(
+    "rotated",
+    "A service account was given a new credential; the previous ones end when the overlap does.",
+    {
+      credential: { ...id, description: "The id of the new credential." },
+      previousValidUntil: { type: "number", description: "Until when the previous credentials work." },
+    },
+  ),
+  revoked: event(
+    "revoked",
+    "An administrator revoked credentials of a service account; tokens made with them stopped working.",
+    {
+      credentials: { type: "array", items: { type: "string" }, description: "The ids of the credentials revoked." },
+    },
+  ),
 } satisfies Record<string, EventDefinition>;
 
 /**

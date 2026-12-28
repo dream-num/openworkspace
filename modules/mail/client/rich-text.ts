@@ -6,48 +6,190 @@ import { cardLinksOf, mailCardLink } from "@open-workspace/mail-contracts";
  */
 
 const KEPT_TAGS = new Set([
-  "a", "b", "blockquote", "br", "code", "del", "div", "em", "font", "h1", "h2", "h3", "h4", "h5", "h6",
-  "hr", "i", "img", "li", "mark", "ol", "p", "pre", "s", "small", "span", "strike", "strong", "sub", "sup", "u", "ul",
+  "a",
+  "b",
+  "blockquote",
+  "br",
+  "code",
+  "del",
+  "div",
+  "em",
+  "font",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "hr",
+  "i",
+  "img",
+  "li",
+  "mark",
+  "ol",
+  "p",
+  "pre",
+  "s",
+  "small",
+  "span",
+  "strike",
+  "strong",
+  "sub",
+  "sup",
+  "u",
+  "ul",
 ]);
 const DROPPED_TAGS = new Set([
-  "script", "style", "noscript", "iframe", "frame", "frameset", "object", "embed", "applet", "template",
-  "head", "title", "meta", "link", "base", "form", "input", "button", "select", "textarea", "option",
-  "svg", "math", "audio", "video", "source", "track", "canvas", "dialog", "xml",
+  "script",
+  "style",
+  "noscript",
+  "iframe",
+  "frame",
+  "frameset",
+  "object",
+  "embed",
+  "applet",
+  "template",
+  "head",
+  "title",
+  "meta",
+  "link",
+  "base",
+  "form",
+  "input",
+  "button",
+  "select",
+  "textarea",
+  "option",
+  "svg",
+  "math",
+  "audio",
+  "video",
+  "source",
+  "track",
+  "canvas",
+  "dialog",
+  "xml",
 ]);
 const VOID_TAGS = new Set(["br", "hr", "img"]);
 const DATA_IMAGE = /^data:image\/(png|gif|jpe?g|webp|bmp);base64,[a-z0-9+/=\s]+$/i;
 
-const RICH_TAG_PATTERN = /<(?:b|strong|i|em|u|s|strike|del|a|ul|ol|li|blockquote|font|span|mark|code|pre|h[1-6]|hr|img|sub|sup|small)\b|\s(?:style|align)\s*=/i;
+const RICH_TAG_PATTERN =
+  /<(?:b|strong|i|em|u|s|strike|del|a|ul|ol|li|blockquote|font|span|mark|code|pre|h[1-6]|hr|img|sub|sup|small)\b|\s(?:style|align)\s*=/i;
 
 const SAFE_STYLE_PROPS = new Set([
-  "color", "background-color", "font-weight", "font-style", "text-decoration", "text-align",
-  "font-size", "font-family", "margin-left", "margin-right", "margin-inline-start", "padding-left",
-  "padding-inline-start", "border-left", "border-inline-start",
+  "color",
+  "background-color",
+  "font-weight",
+  "font-style",
+  "text-decoration",
+  "text-align",
+  "font-size",
+  "font-family",
+  "margin-left",
+  "margin-right",
+  "margin-inline-start",
+  "padding-left",
+  "padding-inline-start",
+  "border-left",
+  "border-inline-start",
 ]);
 
 const ENTITY = /&(#x[0-9a-f]+|#[0-9]+|[a-z]+);?/gi;
 const NAMED_ENTITIES: Record<string, string> = {
-  amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00a0", colon: ":", tab: "\t", newline: "\n",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: "\u00a0",
+  colon: ":",
+  tab: "\t",
+  newline: "\n",
 };
 
-const TAG_RE = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<![^>]*>?|<\?[^>]*>?|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+const TAG_RE =
+  /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<![^>]*>?|<\?[^>]*>?|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
 
 export const TEXT_COLORS = [
-  "#000000", "#434343", "#666666", "#999999", "#b7b7b7", "#cccccc", "#d9d9d9", "#ffffff",
-  "#980000", "#ff0000", "#ff9900", "#f1c232", "#38761d", "#134f5c", "#1155cc", "#674ea7",
-  "#cc0000", "#e69138", "#6aa84f", "#45818e", "#3c78d8", "#8e7cc3", "#a64d79", "#0b57d0",
+  "#000000",
+  "#434343",
+  "#666666",
+  "#999999",
+  "#b7b7b7",
+  "#cccccc",
+  "#d9d9d9",
+  "#ffffff",
+  "#980000",
+  "#ff0000",
+  "#ff9900",
+  "#f1c232",
+  "#38761d",
+  "#134f5c",
+  "#1155cc",
+  "#674ea7",
+  "#cc0000",
+  "#e69138",
+  "#6aa84f",
+  "#45818e",
+  "#3c78d8",
+  "#8e7cc3",
+  "#a64d79",
+  "#0b57d0",
 ] as const;
 
 export const HIGHLIGHT_COLORS = [
-  "#ffffff", "#f3f3f3", "#fce5cd", "#fff2cc", "#d9ead3", "#d0e0e3", "#cfe2f3", "#d9d2e9",
-  "#f4cccc", "#f9cb9c", "#ffe599", "#b6d7a8", "#a2c4c9", "#9fc5e8", "#b4a7d6", "#ead1dc",
+  "#ffffff",
+  "#f3f3f3",
+  "#fce5cd",
+  "#fff2cc",
+  "#d9ead3",
+  "#d0e0e3",
+  "#cfe2f3",
+  "#d9d2e9",
+  "#f4cccc",
+  "#f9cb9c",
+  "#ffe599",
+  "#b6d7a8",
+  "#a2c4c9",
+  "#9fc5e8",
+  "#b4a7d6",
+  "#ead1dc",
 ] as const;
 
 export const COMPOSER_EMOJIS = [
-  "😀", "😊", "😄", "😉", "😍", "🤔", "😅", "🙏",
-  "👍", "👎", "👏", "🙌", "🤝", "💪", "🎉", "🥳",
-  "✨", "🔥", "❤️", "⭐", "✅", "❌", "⚠️", "💡",
-  "📌", "📎", "📅", "📝", "🚀", "🎯", "📈", "💬",
+  "😀",
+  "😊",
+  "😄",
+  "😉",
+  "😍",
+  "🤔",
+  "😅",
+  "🙏",
+  "👍",
+  "👎",
+  "👏",
+  "🙌",
+  "🤝",
+  "💪",
+  "🎉",
+  "🥳",
+  "✨",
+  "🔥",
+  "❤️",
+  "⭐",
+  "✅",
+  "❌",
+  "⚠️",
+  "💡",
+  "📌",
+  "📎",
+  "📅",
+  "📝",
+  "🚀",
+  "🎯",
+  "📈",
+  "💬",
 ] as const;
 
 export function escapeHtml(value: string): string {
@@ -62,9 +204,8 @@ export function escapeHtml(value: string): string {
 function decodeEntities(value: string): string {
   return value.replace(ENTITY, (whole, name: string) => {
     if (name[0] === "#") {
-      const code = name[1].toLowerCase() === "x"
-        ? Number.parseInt(name.slice(2), 16)
-        : Number.parseInt(name.slice(1), 10);
+      const code =
+        name[1].toLowerCase() === "x" ? Number.parseInt(name.slice(2), 16) : Number.parseInt(name.slice(1), 10);
       return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
     }
     return NAMED_ENTITIES[name.toLowerCase()] ?? whole;
@@ -74,7 +215,9 @@ function decodeEntities(value: string): string {
 /** Validates and normalizes an author-entered link URL; allows only http:, https:, and mailto:. */
 export function safeHref(raw: string): string | undefined {
   // eslint-disable-next-line no-control-regex
-  const cleaned = decodeEntities(raw).replace(/[\u0000-\u001f\u007f-\u009f]/g, "").trim();
+  const cleaned = decodeEntities(raw)
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, "")
+    .trim();
   if (!cleaned) return undefined;
   if (/^mailto:/i.test(cleaned)) {
     return /^mailto:[^\s<>"]+$/i.test(cleaned) ? cleaned : undefined;
@@ -200,14 +343,16 @@ export function hasRichFormatting(html: string | undefined): boolean {
 export function plainTextToHtml(text: string): string {
   if (!text) return "";
   const lines = text.replace(/\r\n/g, "\n").split("\n");
-  return lines.map((line) => {
-    if (!line) return "<div><br></div>";
-    const preserved = escapeHtml(line)
-      .replace(/^ /, "&nbsp;")
-      .replace(/ $/, "&nbsp;")
-      .replace(/ {2,}/g, (spaces) => ` ${"&nbsp;".repeat(spaces.length - 1)}`);
-    return `<div>${preserved}</div>`;
-  }).join("");
+  return lines
+    .map((line) => {
+      if (!line) return "<div><br></div>";
+      const preserved = escapeHtml(line)
+        .replace(/^ /, "&nbsp;")
+        .replace(/ $/, "&nbsp;")
+        .replace(/ {2,}/g, (spaces) => ` ${"&nbsp;".repeat(spaces.length - 1)}`);
+      return `<div>${preserved}</div>`;
+    })
+    .join("");
 }
 
 const BLOCK_TAGS = new Set(["div", "p", "li", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "tr"]);
@@ -220,7 +365,10 @@ export function htmlToPlainText(html: string): string {
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
     .replace(/<!--[\s\S]*?-->/g, "");
 
-  interface ListFrame { ordered: boolean; count: number }
+  interface ListFrame {
+    ordered: boolean;
+    count: number;
+  }
   const lists: ListFrame[] = [];
   const lines: string[] = [];
   let current = "";
@@ -257,7 +405,10 @@ export function htmlToPlainText(html: string): string {
         if (current) flushLine();
         lists.push({ ordered: name === "ol", count: 0 });
       } else {
-        if (inBlock) { flushLine(); inBlock = false; }
+        if (inBlock) {
+          flushLine();
+          inBlock = false;
+        }
         lists.pop();
       }
       continue;

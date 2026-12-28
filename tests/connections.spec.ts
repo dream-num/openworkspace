@@ -19,11 +19,16 @@ test.describe("Connections for flows in Admin", () => {
   test.beforeEach(startEmpty);
   // Connections and flows left behind would be in the next case's lists: each case removes its own.
   test.afterEach(async ({ request }) => {
-    for (const flow of await capability<{ id: string }[]>(request, "automation.flow.list", { format: "document" })) await request.post(`${SERVER}/workspace-api/capabilities/automation.flow.delete`, { data: { id: flow.id } });
-    for (const connection of await capability<{ id: string }[]>(request, "automation.admin.connection.list")) await capability(request, "automation.admin.connection.remove", { id: connection.id });
+    for (const flow of await capability<{ id: string }[]>(request, "automation.flow.list", { format: "document" }))
+      await request.post(`${SERVER}/workspace-api/capabilities/automation.flow.delete`, { data: { id: flow.id } });
+    for (const connection of await capability<{ id: string }[]>(request, "automation.admin.connection.list"))
+      await capability(request, "automation.admin.connection.remove", { id: connection.id });
   });
 
-  test("AGT-10, AGT-11: an administrator connects a service, approves a flow's first use of it, and the run waits for the signed callback", async ({ page, request }) => {
+  test("AGT-10, AGT-11: an administrator connects a service, approves a flow's first use of it, and the run waits for the signed callback", async ({
+    page,
+    request,
+  }) => {
     const service = await startOutsideService();
     try {
       await page.goto("/#/admin/p/automation.connections");
@@ -69,14 +74,38 @@ test.describe("Connections for flows in Admin", () => {
 
       // A flow that places an order through the connection and waits for the service to confirm it.
       const [erp] = await capability<{ id: string }[]>(request, "automation.admin.connection.list");
-      const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", { definition: {
-        document: { dsl: "1.0.0", namespace: "default", name: "orders", version: "1.0.0", title: "Place an order" },
-        input: { schema: { format: "json", document: { type: "object", required: ["item"], properties: { item: { type: "string" } } } } },
-        do: [{ order: { call: "automation.connection.wait:1@default", with: { connection: erp.id, operation: "orders.create", body: { item: "${ $workflow.input.item }" }, timeoutSeconds: 300, schema: { type: "object", required: ["order"] } },
-          export: { as: "${ $context + { order: . } }" } } }],
-      } });
+      const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", {
+        definition: {
+          document: { dsl: "1.0.0", namespace: "default", name: "orders", version: "1.0.0", title: "Place an order" },
+          input: {
+            schema: {
+              format: "json",
+              document: { type: "object", required: ["item"], properties: { item: { type: "string" } } },
+            },
+          },
+          do: [
+            {
+              order: {
+                call: "automation.connection.wait:1@default",
+                with: {
+                  connection: erp.id,
+                  operation: "orders.create",
+                  body: { item: "${ $workflow.input.item }" },
+                  timeoutSeconds: 300,
+                  schema: { type: "object", required: ["order"] },
+                },
+                export: { as: "${ $context + { order: . } }" },
+              },
+            },
+          ],
+        },
+      });
       await capability(request, "automation.flow.turnon", { id: flow.id, revision: flow.draftRevision });
-      const started = await capability<{ run: string }>(request, "automation.flow.run", { id: flow.id, mode: "live", input: { item: "Pens" } });
+      const started = await capability<{ run: string }>(request, "automation.flow.run", {
+        id: flow.id,
+        mode: "live",
+        input: { item: "Pens" },
+      });
 
       // The run waits for approval and says so, in Activity and on its own page.
       await page.goto("/#/flows/activity");
@@ -101,20 +130,27 @@ test.describe("Connections for flows in Admin", () => {
       const address = String(placed.headers["workspace-callback-url"]);
       const path = new URL(address).pathname;
       const body = JSON.stringify({ order: 7 });
-      const wrong = await request.post(`${SERVER}${path}`, { data: body, headers: signedCallback("whsec_" + Buffer.from("not the connection's secret....!!").toString("base64"), body) });
+      const wrong = await request.post(`${SERVER}${path}`, {
+        data: body,
+        headers: signedCallback("whsec_" + Buffer.from("not the connection's secret....!!").toString("base64"), body),
+      });
       expect(wrong.status()).toBe(401);
       const taken = await request.post(`${SERVER}${path}`, { data: body, headers: signedCallback(secret, body) });
       expect(taken.status()).toBe(202);
       await expect(page.getByRole("status").filter({ hasText: "Done" }).first()).toBeVisible({ timeout: 20_000 });
-      expect((await request.post(`${SERVER}${path}`, { data: body, headers: signedCallback(secret, body) })).status()).toBe(409);
+      expect(
+        (await request.post(`${SERVER}${path}`, { data: body, headers: signedCallback(secret, body) })).status(),
+      ).toBe(409);
 
       // Turned off, the connection says so; removed, it is gone.
       await page.goto("/#/admin/p/automation.connections");
       await row.getByRole("button", { name: "Edit ERP" }).click();
       const edit = page.getByRole("dialog", { name: "Edit ERP" });
       await expect(edit.getByLabel("Required query fields for orders.list (comma-separated)")).toHaveValue("id");
-      const offered = await capability<{ connectorName: string }[]>(request, "automation.connection.operations", { forQuestion: true });
-      expect(offered.find(source => source.connectorName === "ERP")).toBeUndefined();
+      const offered = await capability<{ connectorName: string }[]>(request, "automation.connection.operations", {
+        forQuestion: true,
+      });
+      expect(offered.find((source) => source.connectorName === "ERP")).toBeUndefined();
       await edit.getByLabel("On: flows may call through it").uncheck();
       await edit.getByRole("button", { name: "Save" }).click();
       await expect(row).toContainText("Off");

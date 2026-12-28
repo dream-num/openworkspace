@@ -38,7 +38,12 @@ export const DATA_NODE_READ_STEP = "automation.datanode.read";
 export const DATA_NODE_WRITE_STEP = "automation.datanode.write";
 export const DATA_SYNC_STEP = "automation.datasync.sync";
 export const DATA_ADHOC_SQL_STEP = "automation.datasync.adhoc";
-export const dataSyncStepIds = [DATA_NODE_READ_STEP, DATA_NODE_WRITE_STEP, DATA_SYNC_STEP, DATA_ADHOC_SQL_STEP] as const;
+export const dataSyncStepIds = [
+  DATA_NODE_READ_STEP,
+  DATA_NODE_WRITE_STEP,
+  DATA_SYNC_STEP,
+  DATA_ADHOC_SQL_STEP,
+] as const;
 
 export const dataConnectionLayers = ["organization", "department", "personal"] as const;
 export type DataConnectionLayer = (typeof dataConnectionLayers)[number];
@@ -47,7 +52,7 @@ export const sqlServiceKinds = ["oracle", "clickhouse", "databricks", "snowflake
 export type SqlServiceKind = (typeof sqlServiceKinds)[number];
 export const dataConnectionKinds = ["sqlite", "postgres", "http", "mysql", ...sqlServiceKinds] as const;
 export function isSqlService(kind: DataConnectionKind): kind is SqlServiceKind {
-  return sqlServiceKinds.some(value => value === kind);
+  return sqlServiceKinds.some((value) => value === kind);
 }
 export type DataConnectionKind = (typeof dataConnectionKinds)[number];
 
@@ -66,7 +71,12 @@ export type DataNodeKind = (typeof dataNodeKinds)[number];
 export const dataNodeAccessModes = ["read", "write"] as const;
 export type DataNodeAccessMode = (typeof dataNodeAccessModes)[number];
 
-export const callerBindingTargets = ["caller.id", "caller.email", "caller.department", "caller.departmentPath"] as const;
+export const callerBindingTargets = [
+  "caller.id",
+  "caller.email",
+  "caller.department",
+  "caller.departmentPath",
+] as const;
 export type CallerBindingTarget = (typeof callerBindingTargets)[number];
 
 export const dataNodeGrantSubjectKinds = ["department", "group", "user", "organization.role"] as const;
@@ -334,10 +344,29 @@ export const allowedRunWindowSchema: JsonSchema = {
   additionalProperties: false,
   required: ["startHour", "endHour", "timezone"],
   properties: {
-    startHour: { type: "integer", minimum: 0, maximum: 23, description: "Inclusive start hour (0–23) in the specified timezone." },
-    endHour: { type: "integer", minimum: 0, maximum: 24, description: "Exclusive end hour (0–24). Values smaller than startHour wrap overnight." },
-    timezone: { type: "string", minLength: 1, maxLength: 100, description: "IANA time zone identifier, such as UTC or Asia/Shanghai." },
-    daysOfWeek: { type: "array", items: { type: "integer", minimum: 0, maximum: 6 }, description: "Optional allowed days of week (0=Sun..6=Sat)." },
+    startHour: {
+      type: "integer",
+      minimum: 0,
+      maximum: 23,
+      description: "Inclusive start hour (0–23) in the specified timezone.",
+    },
+    endHour: {
+      type: "integer",
+      minimum: 0,
+      maximum: 24,
+      description: "Exclusive end hour (0–24). Values smaller than startHour wrap overnight.",
+    },
+    timezone: {
+      type: "string",
+      minLength: 1,
+      maxLength: 100,
+      description: "IANA time zone identifier, such as UTC or Asia/Shanghai.",
+    },
+    daysOfWeek: {
+      type: "array",
+      items: { type: "integer", minimum: 0, maximum: 6 },
+      description: "Optional allowed days of week (0=Sun..6=Sat).",
+    },
   },
 };
 
@@ -345,25 +374,61 @@ export const dataConnectionConfigSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    sqlitePath: { type: "string", maxLength: 1000, description: "File path to a SQLite database (when allowed by deployment rules)." },
+    sqlitePath: {
+      type: "string",
+      maxLength: 1000,
+      description: "File path to a SQLite database (when allowed by deployment rules).",
+    },
     host: { type: "string", maxLength: 255, description: "Database host name or address." },
     port: { type: "integer", minimum: 1, maximum: 65535, description: "Database TCP port." },
     database: { type: "string", maxLength: 200, description: "Database name." },
-    warehouse: { type: "string", maxLength: 255, description: "Databricks SQL warehouse ID or Snowflake warehouse name." },
+    warehouse: {
+      type: "string",
+      maxLength: 255,
+      description: "Databricks SQL warehouse ID or Snowflake warehouse name.",
+    },
     schema: { type: "string", maxLength: 255, description: "Default schema for Databricks or Snowflake." },
     user: { type: "string", maxLength: 200, description: "Database username." },
     ssl: { type: "boolean", description: "Whether TLS/SSL is enabled." },
     authKind: { enum: ["none", "bearer", "header", "basic"], description: "HTTP authentication scheme." },
-    headerName: { type: "string", maxLength: 100, description: "Custom HTTP auth header name when authKind is header." },
+    headerName: {
+      type: "string",
+      maxLength: 100,
+      description: "Custom HTTP auth header name when authKind is header.",
+    },
     username: { type: "string", maxLength: 200, description: "HTTP basic auth username." },
-    timeoutMs: { type: "integer", minimum: 1000, maximum: 120_000, description: "Request/query timeout in milliseconds." },
+    timeoutMs: {
+      type: "integer",
+      minimum: 1000,
+      maximum: 120_000,
+      description: "Request/query timeout in milliseconds.",
+    },
   },
 };
 
 export const dataConnectionViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "layer", "name", "description", "kind", "address", "config", "secretSet", "accessMode", "allowAdhocSql", "maxConcurrentQueries", "enabled", "runCount", "version", "createdAt", "createdBy", "updatedAt", "updatedBy"],
+  required: [
+    "id",
+    "layer",
+    "name",
+    "description",
+    "kind",
+    "address",
+    "config",
+    "secretSet",
+    "accessMode",
+    "allowAdhocSql",
+    "maxConcurrentQueries",
+    "enabled",
+    "runCount",
+    "version",
+    "createdAt",
+    "createdBy",
+    "updatedAt",
+    "updatedBy",
+  ],
   properties: {
     id: { type: "string" },
     layer: { enum: [...dataConnectionLayers] },
@@ -414,7 +479,12 @@ export const dataNodeSpecSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    queryTemplate: { type: "string", minLength: 1, maxLength: 20_000, description: "Parameterized SQL query using :name or $1 placeholders." },
+    queryTemplate: {
+      type: "string",
+      minLength: 1,
+      maxLength: 20_000,
+      description: "Parameterized SQL query using :name or $1 placeholders.",
+    },
     parameterOrder: { type: "array", items: { type: "string", minLength: 1 }, maxItems: 100 },
     method: { enum: ["GET", "POST", "PUT", "PATCH", "DELETE"] },
     path: { type: "string", maxLength: 2000 },
@@ -428,7 +498,27 @@ export const dataNodeSpecSchema: JsonSchema = {
 export const dataNodeAdminViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "connectionId", "layer", "name", "icon", "description", "kind", "accessMode", "currentVersion", "enabled", "parameterSchema", "callerBindings", "allowedTables", "allowedColumns", "rowLimit", "createdAt", "createdBy", "updatedAt", "updatedBy"],
+  required: [
+    "id",
+    "connectionId",
+    "layer",
+    "name",
+    "icon",
+    "description",
+    "kind",
+    "accessMode",
+    "currentVersion",
+    "enabled",
+    "parameterSchema",
+    "callerBindings",
+    "allowedTables",
+    "allowedColumns",
+    "rowLimit",
+    "createdAt",
+    "createdBy",
+    "updatedAt",
+    "updatedBy",
+  ],
   properties: {
     id: { type: "string" },
     connectionId: { type: "string" },
@@ -464,7 +554,19 @@ export const dataNodeAdminViewSchema: JsonSchema = {
 export const usableDataNodeSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "name", "icon", "description", "layer", "kind", "accessMode", "currentVersion", "parameterSchema", "callerBoundFields", "allowAdhocSql"],
+  required: [
+    "id",
+    "name",
+    "icon",
+    "description",
+    "layer",
+    "kind",
+    "accessMode",
+    "currentVersion",
+    "parameterSchema",
+    "callerBoundFields",
+    "allowAdhocSql",
+  ],
   properties: {
     id: { type: "string" },
     name: { type: "string" },
@@ -486,7 +588,17 @@ export const usableDataNodeSchema: JsonSchema = {
 export const dataNodeGrantViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "nodeId", "subjectKind", "subjectId", "includeDescendants", "canRegrant", "allowAdhocSql", "grantedBy", "grantedAt"],
+  required: [
+    "id",
+    "nodeId",
+    "subjectKind",
+    "subjectId",
+    "includeDescendants",
+    "canRegrant",
+    "allowAdhocSql",
+    "grantedBy",
+    "grantedAt",
+  ],
   properties: {
     id: { type: "string" },
     nodeId: { type: "string" },
@@ -550,10 +662,14 @@ export const dataSyncStepSummarySchema: JsonSchema = {
     next: { type: "integer", minimum: 0 },
     snapshot: { type: "string" },
     aggregate: {
-      type: "object", additionalProperties: false, required: ["operation", "value", "count"],
+      type: "object",
+      additionalProperties: false,
+      required: ["operation", "value", "count"],
       properties: {
-        operation: { type: "string" }, column: { type: "string" },
-        value: { type: ["number", "null"] }, count: { type: "integer", minimum: 0 },
+        operation: { type: "string" },
+        column: { type: "string" },
+        value: { type: ["number", "null"] },
+        count: { type: "integer", minimum: 0 },
       },
     },
     sampleRows: { type: "array", maxItems: MAX_RUN_SAMPLE_ROWS, items: { type: "object", additionalProperties: true } },
@@ -597,7 +713,10 @@ export const dataSyncEvents = {
       required: ["connectionId", "layer", "action"],
       properties: {
         connectionId: { type: "string", description: "Data connection id." },
-        layer: { enum: [...dataConnectionLayers], description: "Connection layer: organization, department, or personal." },
+        layer: {
+          enum: [...dataConnectionLayers],
+          description: "Connection layer: organization, department, or personal.",
+        },
         action: { enum: ["created", "updated", "deleted"], description: "Change that occurred." },
         departmentId: { type: "string", description: "Department id when layer is department." },
       },
@@ -607,7 +726,8 @@ export const dataSyncEvents = {
     type: "automation.dataconnection.disabled",
     version: 1,
     resource: "automation.dataconnection",
-    description: "A data connection (including a personal connection killed by an administrator or offboarding) was disabled.",
+    description:
+      "A data connection (including a personal connection killed by an administrator or offboarding) was disabled.",
     data: {
       type: "object",
       required: ["connectionId", "layer", "reason"],
@@ -629,7 +749,10 @@ export const dataSyncEvents = {
       required: ["nodeId", "action", "version"],
       properties: {
         nodeId: { type: "string", description: "Published data node id." },
-        action: { enum: ["created", "updated", "versioned", "disabled", "enabled", "deleted"], description: "Lifecycle change." },
+        action: {
+          enum: ["created", "updated", "versioned", "disabled", "enabled", "deleted"],
+          description: "Lifecycle change.",
+        },
         version: { type: "integer", minimum: 1, description: "Current version number of the node." },
       },
     },
@@ -645,7 +768,11 @@ export const dataSyncEvents = {
       properties: {
         nodeId: { type: "string", description: "Published data node id." },
         action: { enum: ["granted", "revoked"], description: "Whether grants were created or revoked." },
-        grantIds: { type: "array", items: { type: "string" }, description: "Affected grant ids (including cascaded descendants on revoke)." },
+        grantIds: {
+          type: "array",
+          items: { type: "string" },
+          description: "Affected grant ids (including cascaded descendants on revoke).",
+        },
       },
     },
   },
@@ -653,7 +780,8 @@ export const dataSyncEvents = {
     type: "automation.datasync.schemadrift",
     version: 1,
     resource: "automation.flow",
-    description: "A data-sync step detected schema drift against its last known columns, paused the flow, and notified the owner.",
+    description:
+      "A data-sync step detected schema drift against its last known columns, paused the flow, and notified the owner.",
     data: {
       type: "object",
       required: ["flowId", "stepKey", "runId", "missing", "added"],
@@ -661,8 +789,16 @@ export const dataSyncEvents = {
         flowId: { type: "string", description: "Paused flow id." },
         stepKey: { type: "string", description: "Data-sync step key." },
         runId: { type: "string", description: "Run id that detected drift." },
-        missing: { type: "array", items: { type: "string" }, description: "Expected columns missing from the incoming result." },
-        added: { type: "array", items: { type: "string" }, description: "Unexpected columns added in the incoming result." },
+        missing: {
+          type: "array",
+          items: { type: "string" },
+          description: "Expected columns missing from the incoming result.",
+        },
+        added: {
+          type: "array",
+          items: { type: "string" },
+          description: "Unexpected columns added in the incoming result.",
+        },
       },
     },
   },
@@ -670,7 +806,8 @@ export const dataSyncEvents = {
     type: "automation.datasync.completed",
     version: 1,
     resource: "automation.flow",
-    description: "A data-sync step synced rows into a workspace spreadsheet or smart table and recorded freshness metadata.",
+    description:
+      "A data-sync step synced rows into a workspace spreadsheet or smart table and recorded freshness metadata.",
     data: {
       type: "object",
       required: ["flowId", "fileId", "rowCount"],

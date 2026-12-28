@@ -5,7 +5,14 @@ import type { Principal } from "@open-workspace/core/api";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
 import { eventForActor, type EventDefinition, type EventEnvelope } from "@open-workspace/core/event";
-import { LIVE_LIMITS, LIVE_PING_SECONDS, readLiveClientMessage, typeMatches, type LiveFocus, type LiveServerMessage } from "@open-workspace/core/live";
+import {
+  LIVE_LIMITS,
+  LIVE_PING_SECONDS,
+  readLiveClientMessage,
+  typeMatches,
+  type LiveFocus,
+  type LiveServerMessage,
+} from "@open-workspace/core/live";
 import { administers } from "@open-workspace/core/organization";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { Authorization } from "../authorization.ts";
@@ -41,14 +48,18 @@ export interface LiveSource {
   replayAudience?(type: string): ReplayAudience | undefined;
   definition?(type: string): EventDefinition | undefined;
   listen(listener: (event: EventEnvelope, liveCandidates?: readonly string[]) => void): () => void;
-  listenLive?(listener: (event: EventEnvelope, liveCandidates?: readonly string[], recipient?: string) => void): () => void;
+  listenLive?(
+    listener: (event: EventEnvelope, liveCandidates?: readonly string[], recipient?: string) => void,
+  ): () => void;
   prepareLive?(select: (candidates: readonly string[]) => void): () => void;
   /** Says since when events committed elsewhere may not have been heard (N3). */
   missed?(listener: (since: number) => void): () => void;
 }
 
 /** What the outbox keeps, newest first: what a connection that reconnects missed. */
-export interface LiveHistory { list(filter: { workspace: string; before?: string; limit: number }): Promise<EventEnvelope[]> }
+export interface LiveHistory {
+  list(filter: { workspace: string; before?: string; limit: number }): Promise<EventEnvelope[]>;
+}
 
 /** A connection as the hub sees it. The transport is the endpoint's. */
 export interface LivePeer {
@@ -84,7 +95,12 @@ export interface LiveConnection {
 export interface LiveRecord {
   id: string;
   types: string[];
-  sent: { type: LiveServerMessage["type"]; event?: { id: string; type: string; subject?: string }; code?: string; reason?: string }[];
+  sent: {
+    type: LiveServerMessage["type"];
+    event?: { id: string; type: string; subject?: string };
+    code?: string;
+    reason?: string;
+  }[];
 }
 
 export interface LiveHub {
@@ -93,7 +109,16 @@ export interface LiveHub {
    * it was identified by, so that connections opened with the same are asked about together; `again` asks again
    * who that is now.
    */
-  open(principal: Principal | undefined, peer: LivePeer, how: { channel: ExecutionContext["channel"]; credentials: string; checkedAt?: number; again(): Promise<Principal | undefined> }): LiveConnection | undefined;
+  open(
+    principal: Principal | undefined,
+    peer: LivePeer,
+    how: {
+      channel: ExecutionContext["channel"];
+      credentials: string;
+      checkedAt?: number;
+      again(): Promise<Principal | undefined>;
+    },
+  ): LiveConnection | undefined;
   /** Asks again who each connection is, and closes those that may no longer read the organization's events. */
   recheck(mode?: "due"): Promise<void>;
   /** A person's connections in an organization, with what each was sent. Empty unless the hub records. */
@@ -158,7 +183,10 @@ interface Connection {
   sent?: LiveRecord["sent"];
 }
 
-interface ReadApproval { identityKey: string; startedAt: number }
+interface ReadApproval {
+  identityKey: string;
+  startedAt: number;
+}
 interface Broadcast {
   event: EventEnvelope;
   read(connection: Connection): Promise<boolean>;
@@ -224,8 +252,11 @@ export function createLiveHub(options: {
     if (devices) devices.add(connection);
     else byRecipient.set(id, new Set([connection]));
     if (local) {
-      try { local.add(connection, id); }
-      catch (error) { discardLocal(error); }
+      try {
+        local.add(connection, id);
+      } catch (error) {
+        discardLocal(error);
+      }
     }
   }
 
@@ -235,8 +266,11 @@ export function createLiveHub(options: {
     const devices = byRecipient.get(id);
     if (devices?.delete(connection) && !devices.size) byRecipient.delete(id);
     if (local) {
-      try { local.remove(connection); }
-      catch (error) { discardLocal(error); }
+      try {
+        local.remove(connection);
+      } catch (error) {
+        discardLocal(error);
+      }
     }
   }
 
@@ -245,8 +279,12 @@ export function createLiveHub(options: {
   // of this hub's lifetime. The connections still own the full subscription state.
   function indexed<T>(work: (index: NonNullable<typeof router>) => T): T | undefined {
     if (!router) return;
-    try { return work(router); }
-    catch (error) { router = undefined; log(error); }
+    try {
+      return work(router);
+    } catch (error) {
+      router = undefined;
+      log(error);
+    }
   }
   let stopListening: (() => void) | undefined;
   type IdentityCheck = { principal: Principal | undefined; checkedAt: number };
@@ -340,23 +378,26 @@ export function createLiveHub(options: {
         if (delivery.hasSubscribers) {
           observe("identify", connection, undefined, foreground.size + broadcastsDue.size + refreshes.size);
           observe(active === "refresh" ? "refreshWait" : "deliveryWait", connection, undefined, checkedAt - enqueuedAt);
-          if (active !== "refresh") observe(active === "point" ? "pointWait" : "bulkWait", connection, undefined, checkedAt - enqueuedAt);
+          if (active !== "refresh")
+            observe(active === "point" ? "pointWait" : "bulkWait", connection, undefined, checkedAt - enqueuedAt);
         }
         // A timed-out provider retains its slot until its actual work ends.
         const priority = pages === 1 ? true : active === "refresh" ? "refresh" : "delivery";
-        void checkingLiveCredentials.run(priority, async () => connection.again()).then(
-          principal => resolve({ principal, checkedAt }), reject,
-        ).finally(() => {
-          if (delivery.hasSubscribers) observe("identified", connection, undefined, now() - checkedAt);
-          clearTimeout(timeout);
-          confirming.delete(key);
-          if (active === "refresh") refreshing--;
-          if (active === "broadcast") broadcasting--;
-          identifying--;
-          scheduleCredentials();
-        });
+        void checkingLiveCredentials
+          .run(priority, async () => connection.again())
+          .then((principal) => resolve({ principal, checkedAt }), reject)
+          .finally(() => {
+            if (delivery.hasSubscribers) observe("identified", connection, undefined, now() - checkedAt);
+            clearTimeout(timeout);
+            confirming.delete(key);
+            if (active === "refresh") refreshing--;
+            if (active === "broadcast") broadcasting--;
+            identifying--;
+            scheduleCredentials();
+          });
       }
-      const room = lane === "point" ? credentialWindow - identifying : lane === "broadcast" ? broadcastSlots() : available();
+      const room =
+        lane === "point" ? credentialWindow - identifying : lane === "broadcast" ? broadcastSlots() : available();
       if (room > 0 && !foreground.size && !broadcastsDue.size && !refreshes.size) start(lane);
       else {
         queue.set(key, start);
@@ -372,7 +413,11 @@ export function createLiveHub(options: {
     const refusal = refusalOf(principal);
     if (refusal) close(connection, { type: "error", ...refusal }, CLOSE.refused);
     else if (principal!.workspace!.id !== connection.workspace) {
-      close(connection, { type: "reset", reason: "This session works in another organization now. Reload, and connect again." }, CLOSE.normal);
+      close(
+        connection,
+        { type: "reset", reason: "This session works in another organization now. Reload, and connect again." },
+        CLOSE.normal,
+      );
     } else {
       connection.checkedAt = checkedAt;
       connection.retryAfter = undefined;
@@ -393,17 +438,30 @@ export function createLiveHub(options: {
 
   const approvalAge = MAX_IDENTITY_AGE_MS - (options.gatewayPacing ? MAX_LIVE_EGRESS_MS : 0);
   const fresh = (connection: Connection) => now() - connection.checkedAt < approvalAge;
-  const unconfirmed = (connection: Connection) => close(connection, { type: "reset", reason: "Access could not be confirmed in time. Reconnect and reload." }, CLOSE.behind);
+  const unconfirmed = (connection: Connection) =>
+    close(
+      connection,
+      { type: "reset", reason: "Access could not be confirmed in time. Reconnect and reload." },
+      CLOSE.behind,
+    );
 
-  const usable = (connection: Connection, approval: ReadApproval, at: number) => at - connection.checkedAt < approvalAge
-    && approval.identityKey === connection.identityKey && at - approval.startedAt < approvalAge;
+  const usable = (connection: Connection, approval: ReadApproval, at: number) =>
+    at - connection.checkedAt < approvalAge &&
+    approval.identityKey === connection.identityKey &&
+    at - approval.startedAt < approvalAge;
 
   // Overflow falls back to the ordinary event. A device hint cannot start
   // work without an authorized broadcast or starve unrelated deliveries.
   let preparing = 0;
   const MAX_VIEWS = 32;
   /** A refresh cannot extend an earlier read decision. Write in the same turn that checks both deadlines. */
-  async function deliverReadable(connection: Connection, event: EventEnvelope, read: (connection: Connection) => Promise<boolean>, encode?: () => string, dense = false) {
+  async function deliverReadable(
+    connection: Connection,
+    event: EventEnvelope,
+    read: (connection: Connection) => Promise<boolean>,
+    encode?: () => string,
+    dense = false,
+  ) {
     const deadline = now() + LIVE_PING_SECONDS * 1000;
     const queue = connection.peer.queued;
     const reserve = queue ? Math.min(approvalAge / 2, Math.max(0, queue.transitMs)) : 0;
@@ -414,8 +472,12 @@ export function createLiveHub(options: {
       if (queue) {
         const wait = queue.writable();
         if (wait) {
-          try { await wait; }
-          catch { if (!connection.closed) unconfirmed(connection); return; }
+          try {
+            await wait;
+          } catch {
+            if (!connection.closed) unconfirmed(connection);
+            return;
+          }
           continue;
         }
       }
@@ -433,14 +495,19 @@ export function createLiveHub(options: {
         if (connection.closed || !fresh(connection)) continue;
       }
       const approval = { identityKey: connection.identityKey, startedAt: now() };
-      if (!await read(connection)) return;
+      if (!(await read(connection))) return;
       if (connection.closed || !typeMatches(connection.types, event.type) || connection.recent.has(event.id)) return;
       const message = { type: "event", event } satisfies LiveServerMessage;
       const focus = connection.focus;
       let personal: string | undefined;
       if (encode && focus && focus.type === event.type && focus.subject === event.subject && preparing < MAX_VIEWS) {
         const lookup = options.source.liveView?.(event.type);
-        if (lookup && connection.channel === "page" && connection.principal.kind === "person" && options.authorization?.()) {
+        if (
+          lookup &&
+          connection.channel === "page" &&
+          connection.principal.kind === "person" &&
+          options.authorization?.()
+        ) {
           preparing++;
           try {
             const view = await lookup(connection.context, event, focus.after);
@@ -455,8 +522,9 @@ export function createLiveHub(options: {
           }
           // A policy or subscription can change during hydration. Never cache
           // a personalized encoding across waits or share its transport key.
-          if (connection.closed || !await read(connection)) return;
-          if (connection.closed || !typeMatches(connection.types, event.type) || connection.recent.has(event.id)) return;
+          if (connection.closed || !(await read(connection))) return;
+          if (connection.closed || !typeMatches(connection.types, event.type) || connection.recent.has(event.id))
+            return;
           if (focus !== connection.focus) personal = undefined;
         }
       }
@@ -466,8 +534,12 @@ export function createLiveHub(options: {
         // A different fan-out may have filled the pipe during authorization.
         const wait = queue.writable();
         if (wait) {
-          try { await wait; }
-          catch { if (!connection.closed) unconfirmed(connection); return; }
+          try {
+            await wait;
+          } catch {
+            if (!connection.closed) unconfirmed(connection);
+            return;
+          }
           continue;
         }
       }
@@ -507,11 +579,15 @@ export function createLiveHub(options: {
   function listenWhileOpen() {
     if (connections.size && !stopListening) {
       const stopEvents = options.source.listenLive?.(deliver) ?? options.source.listen(deliver);
-      const stopPreparing = options.source.prepareLive?.(ids => {
+      const stopPreparing = options.source.prepareLive?.((ids) => {
         prepared.set(ids, { generation, peers: selectRecipients(ids) });
       });
       const stopMissed = options.source.missed?.((since) => void catchUp(since).catch(log));
-      stopListening = () => { stopEvents(); stopPreparing?.(); stopMissed?.(); };
+      stopListening = () => {
+        stopEvents();
+        stopPreparing?.();
+        stopMissed?.();
+      };
     } else if (!connections.size && stopListening) {
       stopListening();
       stopListening = undefined;
@@ -519,11 +595,19 @@ export function createLiveHub(options: {
     }
   }
 
-  const definitionOf = (type: string) => options.source.definition
-    ? options.source.definition(type) : options.definitions().find(definition => definition.type === type);
+  const definitionOf = (type: string) =>
+    options.source.definition
+      ? options.source.definition(type)
+      : options.definitions().find((definition) => definition.type === type);
   /** Principals that are the same to the authorization service are asked about once. */
   const principalKey = (principal: Principal) =>
-    [principal.kind, principal.user.id, principal.workspace?.role ?? "", principal.scopes.join(" "), principal.via?.grant ?? ""].join("\n");
+    [
+      principal.kind,
+      principal.user.id,
+      principal.workspace?.role ?? "",
+      principal.scopes.join(" "),
+      principal.via?.grant ?? "",
+    ].join("\n");
 
   interface Read {
     connection: Connection;
@@ -543,7 +627,12 @@ export function createLiveHub(options: {
     for (const request of requests) {
       const { connection, answer } = request;
       const actor = connection.context.actor;
-      if (connection.closed || !typeMatches(connection.types, event.type) || !eventForActor(event, actor.id, actor.kind)) answer(false);
+      if (
+        connection.closed ||
+        !typeMatches(connection.types, event.type) ||
+        !eventForActor(event, actor.id, actor.kind)
+      )
+        answer(false);
       else if (!resource || !event.subject) answer(administers(connection.principal.workspace?.role));
       else if (!authorization) answer(connection.principal.user.id === event.actorid);
       else {
@@ -557,7 +646,12 @@ export function createLiveHub(options: {
     const ref: ResourceRef = { workspace: event.workspace, type: resource, id: event.subject };
     const groups = [...principals.entries()];
     const contexts = groups.map(([, group]) => group[0].connection.context);
-    const remote = options.remoteReads ? await options.remoteReads(ref, groups.map(([, group]) => group[0].connection.principal)) : undefined;
+    const remote = options.remoteReads
+      ? await options.remoteReads(
+          ref,
+          groups.map(([, group]) => group[0].connection.principal),
+        )
+      : undefined;
     if (remote && remote.length !== groups.length) throw new Error("Incomplete Live decisions.");
     const batch = remote ?? authorization.readBatch?.(ref, contexts);
     const checks = batch ? await batch : authorization.readChecks?.(ref, contexts);
@@ -568,10 +662,13 @@ export function createLiveHub(options: {
         for (const { connection, answer } of group) answer(allowed && connection.identityKey === key);
       };
       if (typeof check === "boolean") complete(check);
-      else unfinished.push(check.then(complete, error => {
-        for (const request of group) request.answer(false);
-        if (!isWorkspaceError(error)) log(error);
-      }));
+      else
+        unfinished.push(
+          check.then(complete, (error) => {
+            for (const request of group) request.answer(false);
+            if (!isWorkspaceError(error)) log(error);
+          }),
+        );
     }
     // Readers complete independently, but a fallback with pending checks
     // still occupies its broadcast slot.
@@ -584,7 +681,7 @@ export function createLiveHub(options: {
   // A sweep on a dedicated shard competes with audience checks for the
   // same pool. Let independent rooms share one primary read across a few
   // socket callbacks. Neither a full broadcast page nor a replay waits here.
-  const collectMs = () => pages > 1 && identifying > 0 ? 36 : 6;
+  const collectMs = () => (pages > 1 && identifying > 0 ? 36 : 6);
   let turn: (() => void)[] = [];
   function startReads() {
     const ready = turn;
@@ -608,7 +705,7 @@ export function createLiveHub(options: {
   function decideBroadcast(event: EventEnvelope, ready: Read[]) {
     return new Promise<void>((resolve, reject) => {
       const unanswered = new Set(ready);
-      const requests = ready.map(request => ({
+      const requests = ready.map((request) => ({
         connection: request.connection,
         answer(allowed: boolean) {
           if (unanswered.delete(request)) request.answer(allowed);
@@ -618,12 +715,15 @@ export function createLiveHub(options: {
       function start() {
         pendingPages.delete(start);
         activePages++;
-        void checkingLiveCredentials.run("audience", () => decide(event, requests)).then(resolve, reject).finally(() => {
-          clearTimeout(timer);
-          if (stalled) stalledPages--;
-          activePages--;
-          resumePage();
-        });
+        void checkingLiveCredentials
+          .run("audience", () => decide(event, requests))
+          .then(resolve, reject)
+          .finally(() => {
+            clearTimeout(timer);
+            if (stalled) stalledPages--;
+            activePages--;
+            resumePage();
+          });
       }
       const timer = setTimeout(() => {
         if (!pendingPages.delete(start)) {
@@ -658,7 +758,7 @@ export function createLiveHub(options: {
       if (pages === 1) decision = decide(event, ready);
       else if (audience >= READ_BATCH) decision = decideBroadcast(event, ready);
       else decision = checkingLiveCredentials.run("audience", () => decide(event, ready));
-      void decision.catch(error => {
+      void decision.catch((error) => {
         for (const request of ready) request.answer(false);
         log(error);
       });
@@ -682,25 +782,33 @@ export function createLiveHub(options: {
         if (turn.length === 1) setTimeout(startReads, collectMs());
       } else queueMicrotask(flush);
     }
-    return (connection: Connection) => new Promise<boolean>(answer => {
-      // A complete final batch cannot gain more readers by waiting for the timer.
-      requested++;
-      if (delivery.hasSubscribers) {
-        observe("check", connection, event);
-        pending.push({ connection, answer: allowed => {
-          observe(allowed ? "allowed" : "denied", connection, event);
-          answer(allowed);
-        } });
-      } else pending.push({ connection, answer });
-      schedule();
-    });
+    return (connection: Connection) =>
+      new Promise<boolean>((answer) => {
+        // A complete final batch cannot gain more readers by waiting for the timer.
+        requested++;
+        if (delivery.hasSubscribers) {
+          observe("check", connection, event);
+          pending.push({
+            connection,
+            answer: (allowed) => {
+              observe(allowed ? "allowed" : "denied", connection, event);
+              answer(allowed);
+            },
+          });
+        } else pending.push({ connection, answer });
+        schedule();
+      });
   }
 
   function canWrite(connection: Connection) {
     if (connection.closed) return false;
     // A reader that does not keep up is told to reload, and closed: what it would be sent piles up in memory.
     if (connection.peer.buffered() > maxBuffered) {
-      close(connection, { type: "reset", reason: "This connection fell too far behind. Reload, and connect again." }, CLOSE.behind);
+      close(
+        connection,
+        { type: "reset", reason: "This connection fell too far behind. Reload, and connect again." },
+        CLOSE.behind,
+      );
       return false;
     }
     return true;
@@ -714,9 +822,20 @@ export function createLiveHub(options: {
     connection.peer.send(encoded ?? JSON.stringify(message), broadcast);
     if (message.type === "event" && delivery.hasSubscribers) observe("written", connection, message.event);
     if (!connection.sent || message.type === "pong") return;
-    connection.sent.push(message.type === "event"
-      ? { type: "event", event: { id: message.event.id, type: message.event.type, ...(message.event.subject ? { subject: message.event.subject } : {}) } }
-      : message.type === "error" ? { type: "error", code: message.code } : { type: "reset", reason: message.reason });
+    connection.sent.push(
+      message.type === "event"
+        ? {
+            type: "event",
+            event: {
+              id: message.event.id,
+              type: message.event.type,
+              ...(message.event.subject ? { subject: message.event.subject } : {}),
+            },
+          }
+        : message.type === "error"
+          ? { type: "error", code: message.code }
+          : { type: "reset", reason: message.reason },
+    );
     if (connection.sent.length > REMEMBERED) connection.sent.shift();
   }
 
@@ -734,7 +853,7 @@ export function createLiveHub(options: {
     if (delivery.hasSubscribers) observe("closed", connection);
     connection.closed = true;
     discard(connection, 0, connection.queue.length);
-    indexed(index => index.update(connection, new Set()));
+    indexed((index) => index.update(connection, new Set()));
     connections.delete(connection);
     removeRecipient(connection);
     listenWhileOpen();
@@ -766,13 +885,19 @@ export function createLiveHub(options: {
     }
     if (batch.length === 1) return false;
     const approval = { identityKey: connection.identityKey, startedAt: now() };
-    const allowed = await Promise.all(batch.map(item => item.read(connection)));
+    const allowed = await Promise.all(batch.map((item) => item.read(connection)));
     // After any wait, validate the actual queue head before each write.
     let consumed = 0;
     const writeApproved = () => {
       for (const [i, item] of batch.entries()) {
-        if (connection.closed || connection.focus || queue[i]?.broadcast !== item || !typeMatches(connection.types, item.event.type)
-          || !usable(connection, approval, now())) break;
+        if (
+          connection.closed ||
+          connection.focus ||
+          queue[i]?.broadcast !== item ||
+          !typeMatches(connection.types, item.event.type) ||
+          !usable(connection, approval, now())
+        )
+          break;
         if (allowed[i] && !connection.recent.has(item.event.id)) {
           const encoded = item.encode();
           if (!canWrite(connection) || !usable(connection, approval, now())) break;
@@ -808,12 +933,18 @@ export function createLiveHub(options: {
         }
       }
       try {
-        const together = head.broadcast && connection.queue.length > 1 && !connection.focus && !connection.peer.queued
-          && fresh(connection) && typeMatches(connection.types, head.broadcast.event.type)
-          && await drainBroadcasts(connection, head.broadcast);
+        const together =
+          head.broadcast &&
+          connection.queue.length > 1 &&
+          !connection.focus &&
+          !connection.peer.queued &&
+          fresh(connection) &&
+          typeMatches(connection.types, head.broadcast.event.type) &&
+          (await drainBroadcasts(connection, head.broadcast));
         if (!together && !connection.closed) await head(connection);
+      } catch (error) {
+        log(error);
       }
-      catch (error) { log(error); }
       discard(connection, 0, 1);
       if (connection.recovering && connection.queue.length < MAX_PENDING_DELIVERIES / 2) connection.recovering = false;
     }
@@ -849,17 +980,33 @@ export function createLiveHub(options: {
     if (connection.closed) return;
     // Additional space is only for a cohort that can drain together.
     // A socket with a pending write, replay or private view has no reserve.
-    if (sharedStall && connection.queue.length >= MAX_PENDING_DELIVERIES / 2
-      && !connection.peer.queued && !connection.focus && connection.queue[0]?.broadcast && !connection.peer.buffered()) {
+    if (
+      sharedStall &&
+      connection.queue.length >= MAX_PENDING_DELIVERIES / 2 &&
+      !connection.peer.queued &&
+      !connection.focus &&
+      connection.queue[0]?.broadcast &&
+      !connection.peer.buffered()
+    ) {
       connection.recovering = true;
     }
     // A notification behind the same blocked head must not close an
     // otherwise healthy device part-way through a shared recovery.
     if (connection.queue.length >= MAX_PENDING_DELIVERIES) {
       const reserve = (READ_BATCH - connections.size) * (MAX_RECOVERY_DELIVERIES - MAX_PENDING_DELIVERIES);
-      if (!connection.recovering || borrowed >= reserve || connection.queue.length >= MAX_RECOVERY_DELIVERIES
-        || connection.peer.buffered() || connection.focus || connection.peer.queued) {
-        return close(connection, { type: "reset", reason: "This connection fell too far behind. Reload what it shows." }, CLOSE.behind);
+      if (
+        !connection.recovering ||
+        borrowed >= reserve ||
+        connection.queue.length >= MAX_RECOVERY_DELIVERIES ||
+        connection.peer.buffered() ||
+        connection.focus ||
+        connection.peer.queued
+      ) {
+        return close(
+          connection,
+          { type: "reset", reason: "This connection fell too far behind. Reload what it shows." },
+          CLOSE.behind,
+        );
       }
       borrowed++;
     }
@@ -878,8 +1025,11 @@ export function createLiveHub(options: {
 
   function selectRecipients(ids: readonly string[]) {
     if (local && ids.length >= CREDENTIAL_BATCH) {
-      try { return local.select(ids); }
-      catch (error) { discardLocal(error); }
+      try {
+        return local.select(ids);
+      } catch (error) {
+        discardLocal(error);
+      }
     }
     const selected: Connection[] = [];
     for (const id of new Set(ids)) {
@@ -900,7 +1050,7 @@ export function createLiveHub(options: {
       // Device joins and identity changes invalidate an in-flight selection.
       return ready?.generation === generation ? ready.peers : selectRecipients(liveCandidates);
     }
-    return indexed(index => index.candidates(event.workspace, event.type, connections.size)) ?? [...connections];
+    return indexed((index) => index.candidates(event.workspace, event.type, connections.size)) ?? [...connections];
   }
 
   function deliver(event: EventEnvelope, liveCandidates?: readonly string[], recipient?: string) {
@@ -910,20 +1060,23 @@ export function createLiveHub(options: {
     }
     const candidates = candidatesFor(event, recipient ? [recipient] : liveCandidates);
     if (!candidates.length) return;
-    const interested = candidates.filter(connection => connection.workspace === event.workspace && typeMatches(connection.types, event.type));
+    const interested = candidates.filter(
+      (connection) => connection.workspace === event.workspace && typeMatches(connection.types, event.type),
+    );
     if (!interested.length) return;
     if (delivery.hasSubscribers) delivery.publish({ step: "arrived", event: event.id, value: interested.length });
     const dense = interested.length >= READ_BATCH;
     const bulk: Connection[] | undefined = dense ? [] : undefined;
     const read = readsFor(event, interested.length);
     let encoded: string | undefined;
-    const encode = () => encoded ??= JSON.stringify({ type: "event", event } satisfies LiveServerMessage);
-    const work: Delivery = connection => deliverReadable(connection, event, read, encode, dense);
+    const encode = () => (encoded ??= JSON.stringify({ type: "event", event } satisfies LiveServerMessage));
+    const work: Delivery = (connection) => deliverReadable(connection, event, read, encode, dense);
     if (event.subject && interested.length >= CREDENTIAL_BATCH) work.broadcast = { event, read, encode };
     // A backlog shared by a whole audience is server overload. Keep writable sockets open
     // and order a reload after the active delivery, as for missed broker history. A lone
     // stalled connection still follows the slow-reader close policy.
-    const behind = dense || work.broadcast ? interested.filter(c => c.queue.length >= MAX_PENDING_DELIVERIES / 2).length : 0;
+    const behind =
+      dense || work.broadcast ? interested.filter((c) => c.queue.length >= MAX_PENDING_DELIVERIES / 2).length : 0;
     const overloaded = dense && behind >= READ_BATCH / 2;
     // One room can stall while another keeps up. Share spare entries only
     // among blocked readers, with the normal allowance reserved for everyone.
@@ -985,7 +1138,10 @@ export function createLiveHub(options: {
       while (!ended && missed.length <= maxReplay) {
         const page = await options.history.list({ workspace, ...(before ? { before } : {}), limit: PAGE });
         for (const event of page) {
-          if (Date.parse(event.time) < from) { ended = true; break; }
+          if (Date.parse(event.time) < from) {
+            ended = true;
+            break;
+          }
           missed.push(event);
         }
         if (page.length < PAGE) break;
@@ -993,20 +1149,25 @@ export function createLiveHub(options: {
       }
       if (missed.length > maxReplay) {
         for (const connection of [...connections]) {
-          if (connection.workspace === workspace) send(connection, { type: "reset", reason: "Too much happened while the workspace's machines could not reach each other. Reload what it shows." });
+          if (connection.workspace === workspace)
+            send(connection, {
+              type: "reset",
+              reason:
+                "Too much happened while the workspace's machines could not reach each other. Reload what it shows.",
+            });
         }
         continue;
       }
       // Reuse the live recipient rule for private events. A gap can contain
       // hundreds of read marks, each of which belongs to just one account.
       const recovered = await replayHints(workspace, missed);
-      const batch = missed.reverse().map(event => {
+      const batch = missed.reverse().map((event) => {
         const recipient = definitionOf(event.type)?.liveRecipient === "subject" ? event.subject : undefined;
         const ids = hints.get(event.id);
         const candidates = ids ? new Set(ids) : recovered.get(event.id);
-        const read = readsFor(event, recipient ? 1 : candidates?.size ?? connections.size);
+        const read = readsFor(event, recipient ? 1 : (candidates?.size ?? connections.size));
         let encoded: string | undefined;
-        const encode = () => encoded ??= JSON.stringify({ type: "event", event } satisfies LiveServerMessage);
+        const encode = () => (encoded ??= JSON.stringify({ type: "event", event } satisfies LiveServerMessage));
         return { event, recipient, candidates, read, encode };
       });
       for (const connection of connections) {
@@ -1049,13 +1210,16 @@ export function createLiveHub(options: {
     let scanned = 0;
     const actor = connection.context.actor.id;
     while (!found && missed.length <= maxReplay && scanned < scanLimit) {
-      if (connection.closed || !types.some(type => connection.types.has(type))) return;
+      if (connection.closed || !types.some((type) => connection.types.has(type))) return;
       const limit = Math.min(PAGE, scanLimit - scanned);
       const page = await replayPage(connection.workspace, before, limit);
       for (const event of page) {
         scanned++;
         // A cursor is a position even when the device changed subscriptions.
-        if (event.id === after) { found = true; break; }
+        if (event.id === after) {
+          found = true;
+          break;
+        }
         if (!typeMatches(types, event.type)) continue;
         if (definitionOf(event.type)?.liveRecipient === "subject" && event.subject && event.subject !== actor) continue;
         const recipients = hints.get(event.id);
@@ -1069,7 +1233,12 @@ export function createLiveHub(options: {
     const overflow = missed.length > maxReplay || (!found && scanned >= scanLimit);
     if (delivery.hasSubscribers) observe("resume", connection, undefined, scanned);
     if (!found || overflow) {
-      return send(connection, { type: "reset", reason: overflow ? "Too much happened since the last event this client received. Reload what it shows." : "The workspace no longer keeps what happened since the last event this client received. Reload what it shows." });
+      return send(connection, {
+        type: "reset",
+        reason: overflow
+          ? "Too much happened since the last event this client received. Reload what it shows."
+          : "The workspace no longer keeps what happened since the last event this client received. Reload what it shows.",
+      });
     }
     // Hints only skip irrelevant work. Each remaining event still passes
     // through the current credential and resource checks in its original order.
@@ -1099,21 +1268,31 @@ export function createLiveHub(options: {
     if (message.type === "unsubscribe") {
       const remaining = new Set(connection.types);
       for (const type of message.types) remaining.delete(type);
-      indexed(index => index.update(connection, remaining));
+      indexed((index) => index.update(connection, remaining));
       connection.types = remaining;
       if (connection.focus && !typeMatches(remaining, connection.focus.type)) connection.focus = undefined;
       return;
     }
     const all = new Set([...connection.types, ...message.types]);
-    if (all.size > LIVE_LIMITS.types) return send(connection, { type: "error", code: "invalid_input", message: `A connection subscribes to at most ${LIVE_LIMITS.types} types of event.` });
-    indexed(index => index.update(connection, all));
+    if (all.size > LIVE_LIMITS.types)
+      return send(connection, {
+        type: "error",
+        code: "invalid_input",
+        message: `A connection subscribes to at most ${LIVE_LIMITS.types} types of event.`,
+      });
+    indexed((index) => index.update(connection, all));
     connection.types = all;
     if (message.after) {
       const { types, after } = message;
-      enqueue(connection, () => resume(connection, types, after).catch((error: unknown) => {
-        log(error);
-        send(connection, { type: "reset", reason: "What this client missed could not be read. Reload what it shows." });
-      }));
+      enqueue(connection, () =>
+        resume(connection, types, after).catch((error: unknown) => {
+          log(error);
+          send(connection, {
+            type: "reset",
+            reason: "What this client missed could not be read. Reload what it shows.",
+          });
+        }),
+      );
     }
   }
 
@@ -1134,8 +1313,20 @@ export function createLiveHub(options: {
         return undefined;
       }
       const connection: Connection = {
-        id: randomUUID(), identityKey: principalKey(principal!), checkedAt: how.checkedAt ?? now(), peer, principal: principal!, context: contextFor(principal!, how.channel), workspace: principal!.workspace!.id,
-        channel: how.channel, credentials: how.credentials, again: how.again, types: new Set(), recent: new Set(), queue: [], closed: false,
+        id: randomUUID(),
+        identityKey: principalKey(principal!),
+        checkedAt: how.checkedAt ?? now(),
+        peer,
+        principal: principal!,
+        context: contextFor(principal!, how.channel),
+        workspace: principal!.workspace!.id,
+        channel: how.channel,
+        credentials: how.credentials,
+        again: how.again,
+        types: new Set(),
+        recent: new Set(),
+        queue: [],
+        closed: false,
         ...(options.record ? { sent: [] } : {}),
       };
       connections.add(connection);
@@ -1160,7 +1351,11 @@ export function createLiveHub(options: {
       const before = at - 2_000;
       const groups = new Map<string, Connection[]>();
       for (const connection of connections) {
-        if (due && (connection.checkedAt > before || (connection.retryAfter ?? 0) > at || confirming.has(connection.credentials))) continue;
+        if (
+          due &&
+          (connection.checkedAt > before || (connection.retryAfter ?? 0) > at || confirming.has(connection.credentials))
+        )
+          continue;
         const group = groups.get(connection.credentials);
         if (!group) groups.set(connection.credentials, [connection]);
         else if (connection.checkedAt < group[0].checkedAt) group.unshift(connection);
@@ -1186,15 +1381,20 @@ export function createLiveHub(options: {
         candidates.length = Math.min(candidates.length, limit);
         // Apply a revocation to every device sharing the credential, including
         // a sibling that connected after the due device last authenticated.
-        const selected = new Map(candidates.map(group => [group[0].credentials, group]));
+        const selected = new Map(candidates.map((group) => [group[0].credentials, group]));
         for (const connection of connections) {
-          if (connection.checkedAt > before || (connection.retryAfter ?? 0) > at) selected.get(connection.credentials)?.push(connection);
+          if (connection.checkedAt > before || (connection.retryAfter ?? 0) > at)
+            selected.get(connection.credentials)?.push(connection);
         }
       }
       await Promise.all(candidates.map(refresh));
     },
     records(user, workspace) {
-      return [...connections].filter((connection) => connection.sent && connection.principal.user.id === user && connection.workspace === workspace)
+      return [...connections]
+        .filter(
+          (connection) =>
+            connection.sent && connection.principal.user.id === user && connection.workspace === workspace,
+        )
         .map((connection) => ({ id: connection.id, types: [...connection.types], sent: [...connection.sent!] }));
     },
     size: () => connections.size,

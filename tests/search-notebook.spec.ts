@@ -10,7 +10,10 @@ import { SERVER, startEmpty } from "./support/workspace";
  * 2. Research notebook with selected sources (KNO-BP-002 to KNO-BP-004, KNO-BP-AT-02 to KNO-BP-AT-04)
  */
 
-test("KNO-BP-AT-01: unified cross-app search filters by app, date and owner across workspace apps and opens results", async ({ page, request }) => {
+test("KNO-BP-AT-01: unified cross-app search filters by app, date and owner across workspace apps and opens results", async ({
+  page,
+  request,
+}) => {
   await startEmpty({ request });
   const call = async <T = Record<string, unknown>>(id: string, input: object): Promise<T> => {
     const res = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
@@ -20,21 +23,34 @@ test("KNO-BP-AT-01: unified cross-app search filters by app, date and owner acro
 
   const word = `Solstice${Date.now()}`;
   const doc = await call<{ id: string }>("office.document.create", {
-    kind: "doc", name: "Solstice Roadmap", text: `${word} milestone ships in November.`,
+    kind: "doc",
+    name: "Solstice Roadmap",
+    text: `${word} milestone ships in November.`,
   });
   const calendars = await call<{ id: string }[]>("calendar.calendar.list", {});
   await call("calendar.event.create", {
-    calendar: calendars[0].id, title: `${word} Kickoff Meeting`,
+    calendar: calendars[0].id,
+    title: `${word} Kickoff Meeting`,
     time: { kind: "instant", start: "2031-07-01T09:00:00.000Z", end: "2031-07-01T10:00:00.000Z" },
   });
   await call("todos.item.create", { title: `${word} Review Checklist` });
-  await call("contacts.contact.create", { contact: { name: { full: `${word} Vendor Lead` }, emails: ["lead@solstice.test"] } });
+  await call("contacts.contact.create", {
+    contact: { name: { full: `${word} Vendor Lead` }, emails: ["lead@solstice.test"] },
+  });
 
   // Each product publishes its own index update.
-  await expect.poll(async () => {
-    const res = await call<{ passages: { resource: { type: string } }[] }>("knowledge.search", { query: word, ranking: "keyword" });
-    return res.passages.map(p => p.resource.type);
-  }, { timeout: 25_000 }).toEqual(expect.arrayContaining(["drive.file", "calendar.event", "todos.item", "contacts.contact"]));
+  await expect
+    .poll(
+      async () => {
+        const res = await call<{ passages: { resource: { type: string } }[] }>("knowledge.search", {
+          query: word,
+          ranking: "keyword",
+        });
+        return res.passages.map((p) => p.resource.type);
+      },
+      { timeout: 25_000 },
+    )
+    .toEqual(expect.arrayContaining(["drive.file", "calendar.event", "todos.item", "contacts.contact"]));
 
   await page.goto("/#/copilot/search");
   const searchRegion = page.getByRole("region", { name: "Search workspace content" });
@@ -63,7 +79,9 @@ test("KNO-BP-AT-01: unified cross-app search filters by app, date and owner acro
   await expect(page).toHaveURL(new RegExp(`#/file/${doc.id}`));
 });
 
-test("KNO-BP-AT-02 to KNO-BP-AT-04: research notebook selects workspace sources and notes, answers with inline citations, excludes revoked sources, and saves briefings", async ({ page }, info) => {
+test("KNO-BP-AT-02 to KNO-BP-AT-04: research notebook selects workspace sources and notes, answers with inline citations, excludes revoked sources, and saves briefings", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const site = await freshServer(`${WITH_AI},knowledge`, "embedded");
   const model = await startModelStub();
@@ -81,13 +99,23 @@ test("KNO-BP-AT-02 to KNO-BP-AT-04: research notebook selects workspace sources 
 
     const word = `Aurora${Date.now()}`;
     const doc = await call<{ id: string }>("office.document.create", {
-      kind: "doc", name: "Aurora Specs", text: `${word} targets 99.95% uptime with regional failover.`,
+      kind: "doc",
+      name: "Aurora Specs",
+      text: `${word} targets 99.95% uptime with regional failover.`,
     });
 
-    await expect.poll(async () => {
-      const res = await call<{ passages: { resource: { id: string } }[] }>("knowledge.search", { query: word, ranking: "keyword" });
-      return res.passages.some(p => p.resource.id === doc.id);
-    }, { timeout: 25_000 }).toBe(true);
+    await expect
+      .poll(
+        async () => {
+          const res = await call<{ passages: { resource: { id: string } }[] }>("knowledge.search", {
+            query: word,
+            ranking: "keyword",
+          });
+          return res.passages.some((p) => p.resource.id === doc.id);
+        },
+        { timeout: 25_000 },
+      )
+      .toBe(true);
 
     // Before configuring a model, open Notebooks and verify graceful disabled banner.
     await page.goto(site.origin + "/#/copilot/notebooks");
@@ -96,7 +124,10 @@ test("KNO-BP-AT-02 to KNO-BP-AT-04: research notebook selects workspace sources 
 
     // Configure stand-in model for knowledge.answer and reload Notebooks.
     const connection = await call<{ id: string }>("models.connection.create", {
-      preset: "openai-compatible", name: "Notebook Model", address: model.url, key: STUB_KEY,
+      preset: "openai-compatible",
+      name: "Notebook Model",
+      address: model.url,
+      key: STUB_KEY,
     });
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
@@ -134,24 +165,31 @@ test("KNO-BP-AT-02 to KNO-BP-AT-04: research notebook selects workspace sources 
     await page.request.post(stubControl + "script", {
       data: {
         model: "gpt-4.1",
-        responses: [{
-          text: JSON.stringify({
-            found: true,
-            answer: 'Aurora targets 99.95% uptime **[1]** and completes pilot rollout on December 20.\n\n[2]\n\n{"uptime":99.95}',
-            used: [1, 2],
-          }),
-        }],
+        responses: [
+          {
+            text: JSON.stringify({
+              found: true,
+              answer:
+                'Aurora targets 99.95% uptime **[1]** and completes pilot rollout on December 20.\n\n[2]\n\n{"uptime":99.95}',
+              used: [1, 2],
+            }),
+          },
+        ],
       },
     });
     const qaRegion = page.getByRole("region", { name: "Ask your sources" });
-    await qaRegion.getByLabel("Ask a question about the selected sources…").fill("What are the uptime target and rollout date?");
+    await qaRegion
+      .getByLabel("Ask a question about the selected sources…")
+      .fill("What are the uptime target and rollout date?");
     await qaRegion.getByRole("button", { name: "Ask", exact: true }).click();
     await expect(qaRegion.getByText(/Aurora targets 99\.95% uptime/)).toBeVisible();
     await expect(qaRegion.getByRole("button", { name: "[1]" })).toBeVisible();
     await qaRegion.getByRole("button", { name: "[2]" }).click();
     await expect(qaRegion.locator(".nb-citation-item.highlighted")).toContainText("[2]");
     await expect(qaRegion.locator(".cp-code")).toContainText('"uptime": 99.95');
-    await expect(qaRegion.getByRole("list", { name: "Citations" }).locator(`a[href*="/file/${doc.id}"]`).first()).toBeVisible();
+    await expect(
+      qaRegion.getByRole("list", { name: "Citations" }).locator(`a[href*="/file/${doc.id}"]`).first(),
+    ).toBeVisible();
 
     await info.attach("notebook-citations", { body: await qaRegion.screenshot(), contentType: "image/png" });
 
@@ -159,13 +197,15 @@ test("KNO-BP-AT-02 to KNO-BP-AT-04: research notebook selects workspace sources 
     await page.request.post(stubControl + "script", {
       data: {
         model: "gpt-4.1",
-        responses: [{
-          text: JSON.stringify({
-            title: "Aurora Study Guide",
-            content: "Key facts: 99.95% uptime [1] and December 20 pilot rollout [2].",
-            used: [1, 2],
-          }),
-        }],
+        responses: [
+          {
+            text: JSON.stringify({
+              title: "Aurora Study Guide",
+              content: "Key facts: 99.95% uptime [1] and December 20 pilot rollout [2].",
+              used: [1, 2],
+            }),
+          },
+        ],
       },
     });
     const briefRegion = page.getByRole("region", { name: "Briefings & notes" });
@@ -180,7 +220,9 @@ test("KNO-BP-AT-02 to KNO-BP-AT-04: research notebook selects workspace sources 
 
     async function switchLanguage(value: string) {
       const { preferences } = await call("localization.preferences.get", {});
-      await call("localization.preferences.update", { changes: { uiLocale: { value, expectedVersion: preferences.uiLocale.version } } });
+      await call("localization.preferences.update", {
+        changes: { uiLocale: { value, expectedVersion: preferences.uiLocale.version } },
+      });
       await page.reload();
     }
     await switchLanguage("de-DE");
@@ -188,7 +230,9 @@ test("KNO-BP-AT-02 to KNO-BP-AT-04: research notebook selects workspace sources 
     await expect(notes.getByText("Aurora Study Guide")).toBeVisible();
     await expect(notes.getByRole("button", { name: "Lernleitfaden" })).toBeVisible();
     await expect(notes.locator(".nb-citations")).toContainText("Pilot Summary");
-    await expect(page.locator(".nb-select").filter({ hasText: "Aurora Research" })).toContainText("2 Quellen · 1 Notiz");
+    await expect(page.locator(".nb-select").filter({ hasText: "Aurora Research" })).toContainText(
+      "2 Quellen · 1 Notiz",
+    );
     await switchLanguage("en-US");
 
     // Trash the Drive document so it is no longer readable; reload and verify the notebook marks it unavailable
@@ -202,21 +246,29 @@ test("KNO-BP-AT-02 to KNO-BP-AT-04: research notebook selects workspace sources 
     await page.request.post(stubControl + "script", {
       data: {
         model: "gpt-4.1",
-        responses: [{
-          text: JSON.stringify({
-            found: true,
-            answer: "Pilot rollout completes on December 20 [1].",
-            used: [1],
-          }),
-        }],
+        responses: [
+          {
+            text: JSON.stringify({
+              found: true,
+              answer: "Pilot rollout completes on December 20 [1].",
+              used: [1],
+            }),
+          },
+        ],
       },
     });
     const reloadedQa = page.getByRole("region", { name: "Ask your sources" });
-    await reloadedQa.getByLabel("Ask a question about the selected sources…").fill("When does the pilot rollout complete?");
+    await reloadedQa
+      .getByLabel("Ask a question about the selected sources…")
+      .fill("When does the pilot rollout complete?");
     await reloadedQa.getByRole("button", { name: "Ask", exact: true }).click();
     await expect(reloadedQa.locator(".nb-qa-a")).toContainText("Pilot rollout completes on December 20");
     await expect(reloadedQa.locator(".nb-citation-excerpt")).toContainText("Pilot rollout completes on December 20");
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });

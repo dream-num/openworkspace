@@ -113,9 +113,21 @@ test("starter packs define all 16 unique enterprise packs with bilingual content
     assert.ok(pack.policiesDrive, `${pack.id}: policiesDrive must be defined`);
     assert.equal(pack.policiesDrive.memberRole, "viewer");
     assertBilingual(pack.policiesDrive.driveName, `${pack.id}.policiesDrive.driveName`);
-    assert.match(pack.description.en, /Policies.*Organization Shared Drive/i, `${pack.id}: en description must describe governed Policies Organization Shared Drive`);
-    assert.match(pack.description.en, /controlled publishing/i, `${pack.id}: en description must mention controlled publishing`);
-    assert.match(pack.description["zh-CN"], /公司制度.*组织共享盘/, `${pack.id}: zh-CN description must describe governed 公司制度 组织共享盘`);
+    assert.match(
+      pack.description.en,
+      /Policies.*Organization Shared Drive/i,
+      `${pack.id}: en description must describe governed Policies Organization Shared Drive`,
+    );
+    assert.match(
+      pack.description.en,
+      /controlled publishing/i,
+      `${pack.id}: en description must mention controlled publishing`,
+    );
+    assert.match(
+      pack.description["zh-CN"],
+      /公司制度.*组织共享盘/,
+      `${pack.id}: zh-CN description must describe governed 公司制度 组织共享盘`,
+    );
     assert.match(pack.description["zh-CN"], /受控发布/, `${pack.id}: zh-CN description must mention 受控发布`);
     assert.ok(
       pack.policiesDrive.documents.length >= 2 && pack.policiesDrive.documents.length <= 4,
@@ -129,10 +141,7 @@ test("starter packs define all 16 unique enterprise packs with bilingual content
       assert.ok(doc.body["zh-CN"].length >= 80, `${pack.id}.policy.${doc.key}.body.zh-CN should be handbook-grade`);
     }
 
-    assert.ok(
-      pack.skills.length >= 2 && pack.skills.length <= 3,
-      `${pack.id}: expected 2-3 pack-specific skills`,
-    );
+    assert.ok(pack.skills.length >= 2 && pack.skills.length <= 3, `${pack.id}: expected 2-3 pack-specific skills`);
     for (const skill of pack.skills) {
       assertBilingual(skill.name, `${pack.id}.skill.${skill.key}.name`);
       assertBilingual(skill.description, `${pack.id}.skill.${skill.key}.description`);
@@ -143,7 +152,11 @@ test("starter packs define all 16 unique enterprise packs with bilingual content
         `${pack.id}.skill.${skill.key} (en) failed skillProblem`,
       );
       assert.equal(
-        skillProblem({ name: skill.name["zh-CN"], description: skill.description["zh-CN"], instructions: skill.instructions["zh-CN"] }),
+        skillProblem({
+          name: skill.name["zh-CN"],
+          description: skill.description["zh-CN"],
+          instructions: skill.instructions["zh-CN"],
+        }),
         undefined,
         `${pack.id}.skill.${skill.key} (zh-CN) failed skillProblem`,
       );
@@ -157,7 +170,10 @@ test("starter packs define all 16 unique enterprise packs with bilingual content
     const customSlugs = new Set<string>();
     for (const custom of pack.customApprovals ?? []) {
       assert.match(custom.slug, APPROVAL_SLUG_RE, `${pack.id}: invalid custom approval slug ${custom.slug}`);
-      assert.ok(!BUILTIN_APPROVAL_SLUGS.has(custom.slug), `${pack.id}: custom approval slug collides with built-in ${custom.slug}`);
+      assert.ok(
+        !BUILTIN_APPROVAL_SLUGS.has(custom.slug),
+        `${pack.id}: custom approval slug collides with built-in ${custom.slug}`,
+      );
       assert.ok(!customSlugs.has(custom.slug), `${pack.id}: duplicate custom approval slug ${custom.slug}`);
       customSlugs.add(custom.slug);
       assertBilingual(custom.name, `${pack.id}.customApproval.${custom.slug}.name`);
@@ -171,7 +187,7 @@ test("starter packs define all 16 unique enterprise packs with bilingual content
       assert.ok(custom.chainSpec.nodes.length >= 1, `${pack.id}.customApproval.${custom.slug}: needs approval nodes`);
     }
 
-    assert.deepEqual(pack.samples.map(sample => sample.kind).sort(), ["doc", "sheet", "slide"], pack.id);
+    assert.deepEqual(pack.samples.map((sample) => sample.kind).sort(), ["doc", "sheet", "slide"], pack.id);
     if (!pack.simulatedCompanyId) {
       assert.ok(pack.review);
       assertBilingual(pack.review.question, pack.id);
@@ -200,8 +216,14 @@ test("starter packs define all 16 unique enterprise packs with bilingual content
     if ((NEW_INDUSTRY_6_IDS as readonly string[]).includes(pack.id)) {
       assert.ok(pack.departments.length >= 4, `${pack.id}: industry pack expects >= 4 departments`);
       assert.ok((pack.customApprovals?.length ?? 0) >= 1, `${pack.id}: industry pack expects >= 1 custom approval`);
-      assert.ok(pack.samples.some((s) => s.kind === "sheet"), `${pack.id}: industry pack expects a structured sheet sample`);
-      assert.ok(pack.samples.some((s) => s.kind === "doc"), `${pack.id}: industry pack expects a template doc sample`);
+      assert.ok(
+        pack.samples.some((s) => s.kind === "sheet"),
+        `${pack.id}: industry pack expects a structured sheet sample`,
+      );
+      assert.ok(
+        pack.samples.some((s) => s.kind === "doc"),
+        `${pack.id}: industry pack expects a template doc sample`,
+      );
     }
   }
 });
@@ -273,7 +295,7 @@ test("starter pack capabilities and events satisfy platform naming and grant rul
 
 test("pack catalogs cover every shipped field and preserve arguments without matching authored text", async () => {
   const fields = starterPackFields(STARTER_PACKS);
-  const args = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(match => match[0]).sort();
+  const args = (text: string) => [...text.matchAll(/\{\w+\}/g)].map((match) => match[0]).sort();
   for (const { tag } of interfaceLanguages) {
     if (tag === "en-US" || tag === "zh-CN") continue;
     const language = await loadStarterPackLanguage(tag);
@@ -291,19 +313,34 @@ test("pack catalogs cover every shipped field and preserve arguments without mat
     for (const pack of STARTER_PACKS) {
       const preview = previewStarterPack(pack, pack.defaultComponents, language);
       assert.deepEqual(preview.counts, previewStarterPack(pack).counts);
-      assert.deepEqual(preview.items.samples, pack.samples.map(sample => language.text(sample.title)));
+      assert.deepEqual(
+        preview.items.samples,
+        pack.samples.map((sample) => language.text(sample.title)),
+      );
       for (const skill of pack.skills) {
-        assert.equal(skillProblem({
-          name: language.text(skill.name), description: language.text(skill.description), instructions: language.text(skill.instructions),
-        }), undefined, tag + " " + skill.key);
+        assert.equal(
+          skillProblem({
+            name: language.text(skill.name),
+            description: language.text(skill.description),
+            instructions: language.text(skill.instructions),
+          }),
+          undefined,
+          tag + " " + skill.key,
+        );
       }
       for (const doc of pack.policiesDrive?.documents ?? []) {
         assert.match(language.text(doc.body), /^# .+\n/, tag + " " + doc.key);
       }
     }
     const company = starterCompany(language);
-    assert.deepEqual(company.replayCases.map(item => item.expected), SIMULATED_COMPANY.replayCases.map(item => item.expected));
-    assert.deepEqual(company.replayCases.map(item => item.snapshot.prompt), SIMULATED_COMPANY.replayCases.map(item => language.text(item.snapshot.prompt)));
+    assert.deepEqual(
+      company.replayCases.map((item) => item.expected),
+      SIMULATED_COMPANY.replayCases.map((item) => item.expected),
+    );
+    assert.deepEqual(
+      company.replayCases.map((item) => item.snapshot.prompt),
+      SIMULATED_COMPANY.replayCases.map((item) => language.text(item.snapshot.prompt)),
+    );
   }
   assert.equal((await loadStarterPackLanguage("zh-Hant")).tag, "zh-TW");
   assert.equal((await loadStarterPackLanguage("zh-Hant-HK")).tag, "zh-HK");
@@ -313,9 +350,21 @@ test("pack catalogs cover every shipped field and preserve arguments without mat
 
 test("each non-empty starter pack previews the same people and opening messages it installs in every language", async () => {
   const sizes = {
-    "small-team": 5, finance: 8, manufacturing: 12, engineering: 9, "sales-support": 8, "hr-admin": 7,
-    "legal-procurement": 6, "retail-ops": 11, "consulting-agency": 8, "marketing-brand": 7, "logistics-supply": 10,
-    "construction-engineering": 12, "healthcare-clinic": 9, "education-training": 8, "simulated-company": 20,
+    "small-team": 5,
+    finance: 8,
+    manufacturing: 12,
+    engineering: 9,
+    "sales-support": 8,
+    "hr-admin": 7,
+    "legal-procurement": 6,
+    "retail-ops": 11,
+    "consulting-agency": 8,
+    "marketing-brand": 7,
+    "logistics-supply": 10,
+    "construction-engineering": 12,
+    "healthcare-clinic": 9,
+    "education-training": 8,
+    "simulated-company": 20,
   };
   assert.equal(starterTeamSize("blank"), 0);
   for (const { tag } of interfaceLanguages) {
@@ -328,19 +377,33 @@ test("each non-empty starter pack previews the same people and opening messages 
       const story = starterTeamScenario(pack, locale);
       assert.equal(story.people.length, sizes[pack.id]);
       assert.equal(story.people.length, starterTeamSize(pack.id));
-      assert.equal(new Set(story.people.map(person => memberPicture(person.id, undefined))).size, story.people.length);
-      assert.deepEqual(story.people.map(person => person.id), starterTeamScenario(pack, "en-US").people.map(person => person.id));
+      assert.equal(
+        new Set(story.people.map((person) => memberPicture(person.id, undefined))).size,
+        story.people.length,
+      );
+      assert.deepEqual(
+        story.people.map((person) => person.id),
+        starterTeamScenario(pack, "en-US").people.map((person) => person.id),
+      );
       assert.equal(story.comments.length, Math.min(8, Math.ceil(story.people.length / 2)), pack.id);
-      assert.equal(new Set(story.comments.map(note => note.speaker)).size, story.comments.length);
-      assert.ok(story.comments.some(note => note.kind === "doc"));
-      assert.ok(story.comments.some(note => note.kind === "sheet"));
-      const memo = locale.text(pack.samples.find(sample => sample.kind === "doc")!.body);
+      assert.equal(new Set(story.comments.map((note) => note.speaker)).size, story.comments.length);
+      assert.ok(story.comments.some((note) => note.kind === "doc"));
+      assert.ok(story.comments.some((note) => note.kind === "sheet"));
+      const memo = locale.text(pack.samples.find((sample) => sample.kind === "doc")!.body);
       for (const note of story.comments) {
         assert.ok(story.people[note.speaker], pack.id);
         if (note.kind === "doc") assert.ok(memo.includes(note.quote), tag + " " + pack.id + " " + note.quote);
       }
-      for (const line of [story.brief, ...story.comments.map(note => note.text), story.greeting, story.slides, story.workflow, story.discussion.at(-1)!.text,
-        ...story.meetings.map(meeting => meeting.title), ...story.steps.map(step => step.title)]) {
+      for (const line of [
+        story.brief,
+        ...story.comments.map((note) => note.text),
+        story.greeting,
+        story.slides,
+        story.workflow,
+        story.discussion.at(-1)!.text,
+        ...story.meetings.map((meeting) => meeting.title),
+        ...story.steps.map((step) => step.title),
+      ]) {
         assert.equal(copy.has(line), false, line);
         if (tag !== "ja-JP") assert.equal(/\p{Script=Han}/u.test(line), tag.startsWith("zh-"), line);
         copy.add(line);
@@ -348,12 +411,15 @@ test("each non-empty starter pack previews the same people and opening messages 
       assert.equal(story.discussion[1].text, story.question);
       assert.equal(story.discussion[2].text, story.evidence);
       assert.deepEqual(story.discussion.at(-1)?.files, ["doc", "sheet", "slide"]);
-      assert.ok(story.people.every(person => person.name && person.title && person.department));
-      assert.ok(story.group.every(message => message.speaker < 3));
+      assert.ok(story.people.every((person) => person.name && person.title && person.department));
+      assert.ok(story.group.every((message) => message.speaker < 3));
       for (const [index, person] of story.people.entries()) {
         assert.equal(names.has(person.name), false, person.name);
         names.add(person.name);
-        assert.ok(story.discussion.some(message => message.speaker === index), person.name);
+        assert.ok(
+          story.discussion.some((message) => message.speaker === index),
+          person.name,
+        );
       }
       if (tag !== "ja-JP") assert.equal(/\p{Script=Han}/u.test(story.question), tag.startsWith("zh-"), pack.id);
       questions.add(story.question);
@@ -363,17 +429,36 @@ test("each non-empty starter pack previews the same people and opening messages 
 });
 
 // The two languages the texts are written in; the others are translated from them.
-for (const tag of ["en-US", "zh-CN"]) test(`${tag}: nothing a sample puts on a desk names a day of the week, for it is installed on any day`, () => {
-  const days = (["long", "short"] as const).flatMap(weekday => Array.from({ length: 7 }, (_, day) =>
-    new Intl.DateTimeFormat(tag, { weekday, timeZone: "UTC" }).format(Date.UTC(2026, 0, 4 + day)))).filter(name => tag === "zh-CN" || name.endsWith("day"));
-  assert.equal(days.length, tag === "zh-CN" ? 14 : 7);
-  for (const pack of STARTER_PACKS) {
-    if (pack.id === "blank") continue;
-    const { meetings, events, visit, requests, projects, steps, milestones, standUp } = starterTeamScenario(pack, tag);
-    const titles = [...meetings, ...events, visit, ...requests, ...projects, ...projects.flatMap(project => [...project.milestones, ...project.steps]), ...steps, ...milestones].map(({ title }) => title);
-    for (const title of [standUp, ...titles]) assert.ok(!days.some(name => title.includes(name)), `${pack.id}: ${title}`);
-  }
-});
+for (const tag of ["en-US", "zh-CN"])
+  test(`${tag}: nothing a sample puts on a desk names a day of the week, for it is installed on any day`, () => {
+    const days = (["long", "short"] as const)
+      .flatMap((weekday) =>
+        Array.from({ length: 7 }, (_, day) =>
+          new Intl.DateTimeFormat(tag, { weekday, timeZone: "UTC" }).format(Date.UTC(2026, 0, 4 + day)),
+        ),
+      )
+      .filter((name) => tag === "zh-CN" || name.endsWith("day"));
+    assert.equal(days.length, tag === "zh-CN" ? 14 : 7);
+    for (const pack of STARTER_PACKS) {
+      if (pack.id === "blank") continue;
+      const { meetings, events, visit, requests, projects, steps, milestones, standUp } = starterTeamScenario(
+        pack,
+        tag,
+      );
+      const titles = [
+        ...meetings,
+        ...events,
+        visit,
+        ...requests,
+        ...projects,
+        ...projects.flatMap((project) => [...project.milestones, ...project.steps]),
+        ...steps,
+        ...milestones,
+      ].map(({ title }) => title);
+      for (const title of [standUp, ...titles])
+        assert.ok(!days.some((name) => title.includes(name)), `${pack.id}: ${title}`);
+    }
+  });
 
 test("template members count like other employees, independent of how they sign in", () => {
   const sample = { userId: "sample-example", source: "starter-team" };

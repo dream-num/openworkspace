@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import type { KnowledgePassage } from "@open-workspace/core/knowledge";
+import { useEffect, useRef, useState } from "react";
 import { kindById } from "../apps";
 import { formFactor as currentFormFactor } from "../formFactor";
 import { getLocale, loadLocale } from "../i18n";
@@ -13,7 +13,15 @@ import type { EditorSession } from "./session";
 type PreviewState = "loading" | "ready" | "error";
 
 /** Mount original Office bytes or an existing document snapshot read-only, without creating a file in Drive. */
-export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot: unknown }, editorKind: Kind, unavailable: string, onSnapshot?: (snapshot: unknown) => void, passage?: KnowledgePassage, review = false) {
+export function useOfficePreview(
+  file: WorkspaceFile,
+  source: Blob | { snapshot: unknown },
+  editorKind: Kind,
+  unavailable: string,
+  onSnapshot?: (snapshot: unknown) => void,
+  passage?: KnowledgePassage,
+  review = false,
+) {
   const hostRef = useRef<HTMLDivElement>(null);
   const activeViewer = useRef<EditorSession | undefined>(undefined);
   const [passageStatus, setPassageStatus] = useState<"focused" | "unavailable">();
@@ -168,13 +176,25 @@ export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot:
     };
     // Only a change to the original file, conversion, or reader locale needs a new viewer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file.id, file.name, file.savedAt, file.importName, file.mediaType, source, editorKind, attempt, unavailable, review]);
+  }, [
+    file.id,
+    file.name,
+    file.savedAt,
+    file.importName,
+    file.mediaType,
+    source,
+    editorKind,
+    attempt,
+    unavailable,
+    review,
+  ]);
 
   // Resolving a new citation must not import the original again or recreate the viewer.
   useEffect(() => {
     setPassageStatus(undefined);
     const viewer = activeViewer.current;
-    if (state !== "ready" || !viewer || !passage || passage.resource.id !== file.id || passage.anchor.kind === "file") return;
+    if (state !== "ready" || !viewer || !passage || passage.resource.id !== file.id || passage.anchor.kind === "file")
+      return;
     let live = true;
     const frame = requestAnimationFrame(async () => {
       try {
@@ -184,8 +204,22 @@ export function useOfficePreview(file: WorkspaceFile, source: Blob | { snapshot:
         if (live) setPassageStatus("unavailable");
       }
     });
-    return () => { live = false; cancelAnimationFrame(frame); };
+    return () => {
+      live = false;
+      cancelAnimationFrame(frame);
+    };
   }, [state, file.id, passage]);
 
-  return { hostRef, state, offline, errorDetail, passageStatus, page, pageCount, showPage, fitContent: () => fit.current?.(), retry: () => setAttempt(value => value + 1) };
+  return {
+    hostRef,
+    state,
+    offline,
+    errorDetail,
+    passageStatus,
+    page,
+    pageCount,
+    showPage,
+    fitContent: () => fit.current?.(),
+    retry: () => setAttempt((value) => value + 1),
+  };
 }

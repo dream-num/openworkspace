@@ -1,30 +1,40 @@
 export default {
   "office.admin.advanced": "Configuració avançada",
-  "office.admin.collaboration.beyond": "El nombre de servidors supera el límit de la llicència. Redueix-lo o actualitza la llicència.",
+  "office.admin.collaboration.beyond":
+    "El nombre de servidors supera el límit de la llicència. Redueix-lo o actualitza la llicència.",
   "office.admin.collaboration.check": "Comprova la llicència",
-  "office.admin.collaboration.hint": "Diverses persones poden editar alhora en un servidor. Activa l’accés LAN i comparteix l’adreça LAN amb la gent de la xarxa. localhost i 127.* només funcionen al teu dispositiu.",
+  "office.admin.collaboration.hint":
+    "Diverses persones poden editar alhora en un servidor. Activa l’accés LAN i comparteix l’adreça LAN amb la gent de la xarxa. localhost i 127.* només funcionen al teu dispositiu.",
   "office.admin.collaboration.limit": "La llicència d’Univer permet {count, plural, one {# node} other {# nodes}}.",
-  "office.admin.collaboration.localHint": "Per editar conjuntament a la xarxa, obtén primer una llicència que cobreixi l’adreça LAN. Després activa l’accés LAN i comparteix l’adreça.",
-  "office.admin.collaboration.missing": "Cap servidor de col·laboració ha informat encara. Comprova que el servei estigui en marxa.",
+  "office.admin.collaboration.localHint":
+    "Per editar conjuntament a la xarxa, obtén primer una llicència que cobreixi l’adreça LAN. Després activa l’accés LAN i comparteix l’adreça.",
+  "office.admin.collaboration.missing":
+    "Cap servidor de col·laboració ha informat encara. Comprova que el servei estigui en marxa.",
   "office.admin.collaboration.noLimit": "La llicència d’Univer no limita el nombre de nodes.",
   "office.admin.collaboration.one": "Un equip",
-  "office.admin.collaboration.oneHint": "Només cal una llicència per a diversos nodes si fas servir més d’un servidor de col·laboració.",
-  "office.admin.collaboration.online": "{count, plural, one {# servidor de col·laboració en línia} other {# servidors de col·laboració en línia}}",
+  "office.admin.collaboration.oneHint":
+    "Només cal una llicència per a diversos nodes si fas servir més d’un servidor de col·laboració.",
+  "office.admin.collaboration.online":
+    "{count, plural, one {# servidor de col·laboració en línia} other {# servidors de col·laboració en línia}}",
   "office.admin.collaboration.refused": "Limitat a un servidor",
-  "office.admin.collaboration.refusedHint": "Per sincronitzar els canvis, tothom ha d’usar el mateix servidor de col·laboració. Per fer servir més servidors, penja una llicència per a diversos nodes a continuació.",
+  "office.admin.collaboration.refusedHint":
+    "Per sincronitzar els canvis, tothom ha d’usar el mateix servidor de col·laboració. Per fer servir més servidors, penja una llicència per a diversos nodes a continuació.",
   "office.admin.collaboration.several": "Edició entre servidors",
-  "office.admin.collaboration.severalHint": "Els editors connectats a diferents servidors poden treballar junts en el mateix document.",
+  "office.admin.collaboration.severalHint":
+    "Els editors connectats a diferents servidors poden treballar junts en el mateix document.",
   "office.admin.collaboration.title": "Servidors de col·laboració",
   "office.admin.docMgmt.accentColor": "Color d’èmfasi principal",
   "office.admin.docMgmt.accentPlaceholder": "inherit o #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "Arxiva",
-  "office.admin.docMgmt.brandingLead": "Aplica automàticament el tipus de lletra, el color d’èmfasi, la capçalera i el tema de diapositives de l’organització als documents nous dels membres.",
+  "office.admin.docMgmt.brandingLead":
+    "Aplica automàticament el tipus de lletra, el color d’èmfasi, la capçalera i el tema de diapositives de l’organització als documents nous dels membres.",
   "office.admin.docMgmt.brandingSaved": "S’han desat els valors de marca predeterminats dels documents.",
   "office.admin.docMgmt.brandingTitle": "Identitat visual dels documents",
   "office.admin.docMgmt.defaultCategory": "General",
   "office.admin.docMgmt.deleteTemplate": "Suprimeix",
   "office.admin.docMgmt.effectivePreview": "Valors predeterminats efectius",
-  "office.admin.docMgmt.effectiveSummary": "Tipus de lletra: {font} · Èmfasi: {color} · Capçalera: {header} · Tema de diapositives: {theme}",
+  "office.admin.docMgmt.effectiveSummary":
+    "Tipus de lletra: {font} · Èmfasi: {color} · Capçalera: {header} · Tema de diapositives: {theme}",
   "office.admin.docMgmt.enableBranding": "Aplica automàticament els valors de marca als documents",
   "office.admin.docMgmt.fontFamily": "Família tipogràfica predeterminada",
   "office.admin.docMgmt.headerNone": "Cap",
@@ -35,7 +45,8 @@ export default {
   "office.admin.docMgmt.publishTemplate": "Publica la plantilla",
   "office.admin.docMgmt.restoreTemplate": "Publica",
   "office.admin.docMgmt.saveBranding": "Desa els valors de marca predeterminats",
-  "office.admin.docMgmt.sheetHeaderStyle": "Aplica estil a les capçaleres de la fila 1 i color a les pestanyes dels fulls de càlcul nous",
+  "office.admin.docMgmt.sheetHeaderStyle":
+    "Aplica estil a les capçaleres de la fila 1 i color a les pestanyes dels fulls de càlcul nous",
   "office.admin.docMgmt.slideTheme": "Tema de diapositives predeterminat",
   "office.admin.docMgmt.slideTheme.dark": "Fosc",
   "office.admin.docMgmt.slideTheme.light": "Clar",
@@ -45,7 +56,8 @@ export default {
   "office.admin.docMgmt.templateActions": "Accions",
   "office.admin.docMgmt.templateCategory": "Categoria",
   "office.admin.docMgmt.templateContent": "Contingut inicial (opcional)",
-  "office.admin.docMgmt.templateContentPlaceholder": "Paràgrafs de document, files CSV de fulls de càlcul o text de diapositives",
+  "office.admin.docMgmt.templateContentPlaceholder":
+    "Paràgrafs de document, files CSV de fulls de càlcul o text de diapositives",
   "office.admin.docMgmt.templateDeleted": "S’ha suprimit la plantilla de l’organització.",
   "office.admin.docMgmt.templateDescription": "Descripció",
   "office.admin.docMgmt.templateKind": "Tipus de document",
@@ -60,21 +72,27 @@ export default {
   "office.admin.docMgmt.title": "Biblioteca de plantilles",
   "office.admin.docMgmt.useOrgBrand": "Hereta la marca de l’organització (Compte › Marca) als camps heretats",
   "office.admin.exchange.cluster": "Obre la configuració del clúster",
-  "office.admin.exchange.hint": "Si les conversions grans alenteixen l’edició, pots afegir un servidor dedicat sense ocupar una plaça de col·laboració.",
+  "office.admin.exchange.hint":
+    "Si les conversions grans alenteixen l’edició, pots afegir un servidor dedicat sense ocupar una plaça de col·laboració.",
   "office.admin.exchange.license": "Comprova la llicència",
-  "office.admin.exchange.licenseHint": "Un servidor de conversió ha notificat un problema de llicència. Consulta els detalls a Configuració avançada.",
+  "office.admin.exchange.licenseHint":
+    "Un servidor de conversió ha notificat un problema de llicència. Consulta els detalls a Configuració avançada.",
   "office.admin.exchange.missing": "No s’ha detectat cap servei",
-  "office.admin.exchange.missingHint": "Comprova que el servei en segon pla (worker) estigui actiu. Les importacions i exportacions poden haver d’esperar.",
+  "office.admin.exchange.missingHint":
+    "Comprova que el servei en segon pla (worker) estigui actiu. Les importacions i exportacions poden haver d’esperar.",
   "office.admin.exchange.offline": "Servidor dedicat no disponible",
-  "office.admin.exchange.offlineHint": "Les importacions i exportacions quedaran en espera. Reinicia el servidor o treu-lo del clúster perquè se n’encarreguin els serveis en segon pla.",
+  "office.admin.exchange.offlineHint":
+    "Les importacions i exportacions quedaran en espera. Reinicia el servidor o treu-lo del clúster perquè se n’encarreguin els serveis en segon pla.",
   "office.admin.exchange.online": "Servidor dedicat en línia",
   "office.admin.exchange.onlineHint": "Aquest servidor només gestiona importacions i exportacions d’Office.",
   "office.admin.exchange.settings.name": "Configuració d’Univer Office",
   "office.admin.exchange.shared": "Processament en segon pla",
-  "office.admin.exchange.sharedHint": "No cal cap servidor addicional. Per dedicar-ne un, crea un testimoni d’unió per a exchange a Clúster.",
+  "office.admin.exchange.sharedHint":
+    "No cal cap servidor addicional. Per dedicar-ne un, crea un testimoni d’unió per a exchange a Clúster.",
   "office.admin.exchange.title": "Importació i exportació d’Office",
   "office.admin.exchange.waiting": "S’espera l’informe d’estat",
-  "office.admin.exchange.waitingHint": "El servei d’importació i exportació encara no ha informat. Comprova que s’hagi iniciat el servidor dedicat.",
+  "office.admin.exchange.waitingHint":
+    "El servei d’importació i exportació encara no ha informat. Comprova que s’hagi iniciat el servidor dedicat.",
   "office.admin.lead": "Comprova la llicència activa i els serveis d’edició i conversió de fitxers.",
   "office.admin.library.actions": "Accions per a {name}",
   "office.admin.library.active": "Disponibles",
@@ -85,8 +103,10 @@ export default {
   "office.admin.library.cancel": "Cancel·la",
   "office.admin.library.clear": "Treu el fitxer",
   "office.admin.library.confirmDelete": "Vols suprimir la plantilla definitivament?",
-  "office.admin.library.confirmHide": "Vols treure aquesta plantilla de la galeria de {audience}? Els fitxers existents no canviaran.",
-  "office.admin.library.confirmRestore": "Vols restaurar la plantilla per a {audience}? La resta de restriccions de públic es mantindran.",
+  "office.admin.library.confirmHide":
+    "Vols treure aquesta plantilla de la galeria de {audience}? Els fitxers existents no canviaran.",
+  "office.admin.library.confirmRestore":
+    "Vols restaurar la plantilla per a {audience}? La resta de restriccions de públic es mantindran.",
   "office.admin.library.count": "{count, plural, one {# plantilla} other {# plantilles}}",
   "office.admin.library.cover.failed": "Error",
   "office.admin.library.cover.queued": "S’està renderitzant",
@@ -94,7 +114,8 @@ export default {
   "office.admin.library.create": "Crea una categoria",
   "office.admin.library.customCategory": "Categoria personalitzada",
   "office.admin.library.defaultCategory": "Categoria predeterminada",
-  "office.admin.library.defaultHint": "Per moure una plantilla predeterminada, selecciona-la en una altra categoria. Desmarca-la per tornar-la al lloc original.",
+  "office.admin.library.defaultHint":
+    "Per moure una plantilla predeterminada, selecciona-la en una altra categoria. Desmarca-la per tornar-la al lloc original.",
   "office.admin.library.department": "Departament",
   "office.admin.library.deployment": "Tot el desplegament",
   "office.admin.library.edit": "Edita",
@@ -102,11 +123,14 @@ export default {
   "office.admin.library.editTitle": "Edita la plantilla",
   "office.admin.library.empty": "Crea una categoria per al teu departament abans de publicar plantilles.",
   "office.admin.library.emptyHint": "No hi ha plantilles disponibles. Aquesta categoria només apareix a Administració.",
-  "office.admin.library.fileHelp": "Selecciona un o més fitxers per a aquest editor. Després de publicar, la generació de portades es posa a la cua automàticament.",
+  "office.admin.library.fileHelp":
+    "Selecciona un o més fitxers per a aquest editor. Després de publicar, la generació de portades es posa a la cua automàticament.",
   "office.admin.library.fileTitle": "Títol de {name}",
-  "office.admin.library.help": "Cada categoria defineix l’editor i qui pot utilitzar-ne les plantilles. Per exemple, pots compartir fulls de càlcul mensuals amb Finances. Retirar una categoria n’amaga les plantilles sense canviar els fitxers existents.",
+  "office.admin.library.help":
+    "Cada categoria defineix l’editor i qui pot utilitzar-ne les plantilles. Per exemple, pots compartir fulls de càlcul mensuals amb Finances. Retirar una categoria n’amaga les plantilles sense canviar els fitxers existents.",
   "office.admin.library.hidden": "Eliminades",
-  "office.admin.library.importFail": "Comprova el tipus de fitxer, l’editor i les imatges incrustades abans de tornar-lo a penjar.",
+  "office.admin.library.importFail":
+    "Comprova el tipus de fitxer, l’editor i les imatges incrustades abans de tornar-lo a penjar.",
   "office.admin.library.inactive": "Eliminades o arxivades",
   "office.admin.library.kind": "Editor de destinació",
   "office.admin.library.manage": "Categories de plantilles",
@@ -136,7 +160,8 @@ export default {
   "office.admin.library.restoreTitle": "Vols restaurar «{name}»?",
   "office.admin.library.restored": "S’ha restaurat «{name}» a la galeria.",
   "office.admin.library.retire": "Retira",
-  "office.admin.library.retireHint": "Les plantilles d’aquesta categoria s’amagaran a {audience}. Els fitxers existents no es veuran afectats.",
+  "office.admin.library.retireHint":
+    "Les plantilles d’aquesta categoria s’amagaran a {audience}. Els fitxers existents no es veuran afectats.",
   "office.admin.library.retireTitle": "Vols retirar «{name}»?",
   "office.admin.library.retired": "Retirada",
   "office.admin.library.retiredHint": "Aquesta categoria s’ha retirat. Els membres no poden veure aquestes plantilles.",
@@ -148,10 +173,12 @@ export default {
   "office.admin.library.selected": "Fitxer seleccionat",
   "office.admin.library.selectedCount": "Selecció: {count}",
   "office.admin.library.shared": "Compartides",
-  "office.admin.library.siteHelp": "Per a un lloc, selecciona index.html i els seus recursos. Per a un lot, tria fitxers HTML independents sense index.html. No es transfereixen els recursos multimèdia enllaçats de Drive ni les vinculacions.",
+  "office.admin.library.siteHelp":
+    "Per a un lloc, selecciona index.html i els seus recursos. Per a un lot, tria fitxers HTML independents sense index.html. No es transfereixen els recursos multimèdia enllaçats de Drive ni les vinculacions.",
   "office.admin.library.source": "ID del fitxer d’origen o pujada",
   "office.admin.library.sources": "Totes les plantilles",
-  "office.admin.library.starterHint": "Selecciona les plantilles que vols agrupar aquí per a aquest públic. Desmarca-les per restaurar la categoria habitual. Les categories buides es mantenen a Administració.",
+  "office.admin.library.starterHint":
+    "Selecciona les plantilles que vols agrupar aquí per a aquest públic. Desmarca-les per restaurar la categoria habitual. Les categories buides es mantenen a Administració.",
   "office.admin.library.starters": "Plantilles integrades (selecció: {count})",
   "office.admin.library.success": "S’ha desat la categoria de plantilla.",
   "office.admin.library.templates": "Plantilles",
@@ -164,7 +191,8 @@ export default {
   "office.admin.library.working": "S’està preparant el fitxer…",
   "office.admin.license.admin": "Llicència d’Administració",
   "office.admin.license.automatic": "Llicència gratuïta d’Univer",
-  "office.admin.license.checkFailed": "No s’ha pogut demanar la comprovació de la llicència. Actualitza l’estat i torna-ho a provar.",
+  "office.admin.license.checkFailed":
+    "No s’ha pogut demanar la comprovació de la llicència. Actualitza l’estat i torna-ho a provar.",
   "office.admin.license.checkNow": "Comprova si hi ha actualitzacions de llicència",
   "office.admin.license.checkServers": "Comprova la llicència de cada servidor a Configuració avançada.",
   "office.admin.license.checked": "S’ha comprovat la llicència.",
@@ -178,12 +206,17 @@ export default {
   "office.admin.license.expires": "La llicència gratuïta caduca el {time}.",
   "office.admin.license.expiry": "La llicència caduca el {time}.",
   "office.admin.license.file": "Fitxer de llicència d’Univer (.zip o .json)",
-  "office.admin.license.fileError": "Tria un arxiu ZIP d’Univer (license.txt i licenseKey.txt) o un fitxer JSON amb license i licenseKey.",
-  "office.admin.license.hint": "Si necessites més d’un servidor de col·laboració, penja el fitxer de llicència d’Univer.",
+  "office.admin.license.fileError":
+    "Tria un arxiu ZIP d’Univer (license.txt i licenseKey.txt) o un fitxer JSON amb license i licenseKey.",
+  "office.admin.license.hint":
+    "Si necessites més d’un servidor de col·laboració, penja el fitxer de llicència d’Univer.",
   "office.admin.license.host": "Llicència gestionada per l’amfitrió",
-  "office.admin.license.hostHint": "Aquest servidor fa servir la seva llicència. Penjar un fitxer aquí no la substituirà.",
-  "office.admin.license.inactive": "La gestió automàtica de llicències està inactiva. Consulta la configuració avançada per veure’n els detalls.",
-  "office.admin.license.invalid": "Univer no ha acceptat aquest parell de dades de llicència. Comprova els dos camps i la caducitat.",
+  "office.admin.license.hostHint":
+    "Aquest servidor fa servir la seva llicència. Penjar un fitxer aquí no la substituirà.",
+  "office.admin.license.inactive":
+    "La gestió automàtica de llicències està inactiva. Consulta la configuració avançada per veure’n els detalls.",
+  "office.admin.license.invalid":
+    "Univer no ha acceptat aquest parell de dades de llicència. Comprova els dos camps i la caducitat.",
   "office.admin.license.lastCheck": "Última comprovació: {time}.",
   "office.admin.license.localCoverage": "Només per a desenvolupament local a localhost i 127.0.0.1.",
   "office.admin.license.machine": "Equip",
@@ -195,15 +228,19 @@ export default {
   "office.admin.license.rejected": "No s’ha pogut carregar la llicència desada",
   "office.admin.license.reports": "Aquest servidor informa directament. Els altres mostren l’última actualització.",
   "office.admin.license.restart": "Cal reiniciar per carregar la llicència desada",
-  "office.admin.license.retry": "Univer no ha pogut actualitzar la llicència gratuïta. Office ho tornarà a provar el {time}.",
+  "office.admin.license.retry":
+    "Univer no ha pogut actualitzar la llicència gratuïta. Office ho tornarà a provar el {time}.",
   "office.admin.license.save": "Verifica i desa la llicència",
   "office.admin.license.saved": "S’ha desat la llicència. El servidor continua fent servir la seva llicència.",
   "office.admin.license.savedLive": "S’ha verificat i aplicat la llicència. No cal reiniciar.",
-  "office.admin.license.savedRestartBus": "S’ha aplicat la llicència. Reinicia els servidors d’Office d’un en un per activar la col·laboració entre servidors.",
+  "office.admin.license.savedRestartBus":
+    "S’ha aplicat la llicència. Reinicia els servidors d’Office d’un en un per activar la col·laboració entre servidors.",
   "office.admin.license.sdkHint": "Comprova la connexió compartida i la llicència de cada servidor de col·laboració.",
   "office.admin.license.sdkRefused": "Els servidors no sincronitzen els canvis",
-  "office.admin.license.single": "Aquesta llicència d’Univer permet un sol node. Proporciona una llicència per a diversos nodes.",
-  "office.admin.license.splitRoles": "Només han informat aquests serveis: {roles}. La resta de serveis del servidor estan per confirmar.",
+  "office.admin.license.single":
+    "Aquesta llicència d’Univer permet un sol node. Proporciona una llicència per a diversos nodes.",
+  "office.admin.license.splitRoles":
+    "Només han informat aquests serveis: {roles}. La resta de serveis del servidor estan per confirmar.",
   "office.admin.license.splitUnknown": "Aquest servidor encara no ha indicat quins serveis s’executen.",
   "office.admin.license.standing": "Estat comunicat",
   "office.admin.license.title": "Llicència del servidor d’Office",
@@ -216,8 +253,10 @@ export default {
   "office.admin.reportedAt": "Última actualització de l’estat: {time}",
   "office.admin.title": "Configuració d’Univer Office",
   "office.admin.unavailable": "No s’han pogut comprovar els serveis d’Office. Comprova la connexió i actualitza.",
-  "office.agent.banner": "Treballes com a {app}. Els canvis s’atribueixen a l’aplicació i, als documents subjectes a revisió, esperen la revisió d’una persona.",
-  "office.agent.bannerUnnamed": "Treballes com a aplicació. Els canvis s’atribueixen a l’aplicació i, als documents subjectes a revisió, esperen la revisió d’una persona.",
+  "office.agent.banner":
+    "Treballes com a {app}. Els canvis s’atribueixen a l’aplicació i, als documents subjectes a revisió, esperen la revisió d’una persona.",
+  "office.agent.bannerUnnamed":
+    "Treballes com a aplicació. Els canvis s’atribueixen a l’aplicació i, als documents subjectes a revisió, esperen la revisió d’una persona.",
   "office.altColors.addCustom": "Afegeix un estil personalitzat",
   "office.altColors.applyToRange": "Aplica a l’interval",
   "office.altColors.color1": "Color 1",
@@ -326,7 +365,8 @@ export default {
   "office.comments.unavailableDocument": "El document ja no està disponible.",
   "office.comparison.byHistory": "Els canvis s’alineen segons l’historial d’edició entre les dues versions.",
   "office.comparison.bySnapshot": "Les dues versions es comparen directament. No es mostren les edicions intermèdies.",
-  "office.comparison.draftFormulas": "Els esborranys mostren les fórmules perquè els resultats poden canviar en fusionar-los.",
+  "office.comparison.draftFormulas":
+    "Els esborranys mostren les fórmules perquè els resultats poden canviar en fusionar-los.",
   "office.comparison.latest": "Última en obrir · Revisió {revision}",
   "office.comparison.loading": "S’estan carregant les dues versions…",
   "office.comparison.method": "Com es comparen les versions",
@@ -335,7 +375,8 @@ export default {
   "office.comparison.revision": "Revisió {revision}",
   "office.comparison.target": "Compara amb",
   "office.comparison.title": "Compara versions",
-  "office.comparison.unavailable": "No s’ha pogut obrir una versió o totes dues. Comprova els permisos o torna-ho a provar.",
+  "office.comparison.unavailable":
+    "No s’ha pogut obrir una versió o totes dues. Comprova els permisos o torna-ho a provar.",
   "office.imageInsertFailed": "No s’ha pogut inserir la imatge.",
   "office.kind.base.label": "Taula intel·ligent",
   "office.kind.base.plural": "Taules intel·ligents",
@@ -362,10 +403,12 @@ export default {
   "office.loadFailure.board": "El servidor de l’espai de treball no ha pogut proporcionar aquesta pissarra.",
   "office.loadFailure.doc": "El servidor de l’espai de treball no ha pogut proporcionar aquest document.",
   "office.loadFailure.pdf": "El servidor de l’espai de treball no ha pogut proporcionar aquest PDF.",
-  "office.pdf.exportFailedPrint": "No s’ha pogut exportar el PDF. Prova de desar-lo com a PDF des del quadre de diàleg d’impressió.",
+  "office.pdf.exportFailedPrint":
+    "No s’ha pogut exportar el PDF. Prova de desar-lo com a PDF des del quadre de diàleg d’impressió.",
   "office.starter.failed": "No s’ha pogut preparar la plantilla. Torna-ho a provar.",
   "office.sheetAi.emptyPrompt": "IA: introdueix una instrucció",
-  "office.sheetAi.functionHelp": "Crida el model d’IA de l’espai de treball des d’una cel·la. Executa el càlcul amb l’assistent de fulls de càlcul.",
+  "office.sheetAi.functionHelp":
+    "Crida el model d’IA de l’espai de treball des d’una cel·la. Executa el càlcul amb l’assistent de fulls de càlcul.",
   "office.loadFailure.sheet": "El servidor de l’espai de treball no ha pogut proporcionar aquest full de càlcul.",
   "office.loadFailure.slide": "El servidor de l’espai de treball no ha pogut proporcionar aquesta presentació.",
   "office.mention.inFormula": "Una fórmula no pot contenir mencions. Treu la menció o escriu la cel·la com a text.",
@@ -382,7 +425,8 @@ export default {
   "office.parts.change": "Protegeix o modifica",
   "office.parts.everyone": "Tothom de l’organització",
   "office.parts.failed": "No s’ha pogut llegir o desar la protecció. Torna-ho a provar.",
-  "office.parts.hint": "Només qui ha protegit la part, les persones designades i el propietari del fitxer poden modificar-la. Tothom amb accés al fitxer pot veure-la. Copiar tot el fitxer requereix accés a totes les parts.",
+  "office.parts.hint":
+    "Només qui ha protegit la part, les persones designades i el propietari del fitxer poden modificar-la. Tothom amb accés al fitxer pot veure-la. Copiar tot el fitxer requereix accés a totes les parts.",
   "office.parts.kind.base.dashboard": "Tauler",
   "office.parts.kind.base.field": "Camp",
   "office.parts.kind.base.record": "Registre",
@@ -400,8 +444,10 @@ export default {
   "office.parts.loading": "S’estan carregant les parts protegides…",
   "office.parts.named": "Persones que ho poden canviar",
   "office.parts.namesNobody": "No s’ha designat ningú. Només el propietari del fitxer ho pot canviar.",
-  "office.parts.none": "El fitxer no té cap part protegida. Selecciona un interval, un full, un paràgraf, una diapositiva o un objecte i protegeix-lo allà.",
-  "office.parts.notYours": "Només qui ha activat la protecció, el propietari i els gestors del fitxer poden canviar-la. A Fitxer › Parts protegides pots veure qui pot modificar la part i sol·licitar accés.",
+  "office.parts.none":
+    "El fitxer no té cap part protegida. Selecciona un interval, un full, un paràgraf, una diapositiva o un objecte i protegeix-lo allà.",
+  "office.parts.notYours":
+    "Només qui ha activat la protecció, el propietari i els gestors del fitxer poden canviar-la. A Fitxer › Parts protegides pots veure qui pot modificar la part i sol·licitar accés.",
   "office.parts.peopleHint": "Les persones que afegeixis també necessiten permís per editar el fitxer.",
   "office.parts.protected": "Protegit",
   "office.parts.reach.all": "Tothom qui pugui editar el fitxer",
@@ -434,7 +480,8 @@ export default {
   "office.proofread.acceptAll": "Accepta-ho tot",
   "office.proofread.allResolved": "S’han revisat tots els suggeriments d’ortografia i gramàtica.",
   "office.proofread.applying": "S’estan aplicant les correccions…",
-  "office.proofread.catalogError": "No s’ha pogut comprovar si la revisió ortogràfica i gramatical està disponible a l’espai de treball.",
+  "office.proofread.catalogError":
+    "No s’ha pogut comprovar si la revisió ortogràfica i gramatical està disponible a l’espai de treball.",
   "office.proofread.category.clarity": "Claredat",
   "office.proofread.category.grammar": "Gramàtica",
   "office.proofread.category.punctuation": "Puntuació",
@@ -472,19 +519,26 @@ export default {
   "office.review.enabled": "Els canvis dels agents requereixen revisió",
   "office.review.excluded": "Canvis exclosos · {count}",
   "office.review.feedback": "Instruccions de revisió",
-  "office.review.help": "Amb aquesta opció activa, tots els canvis al contingut que fan agents, aplicacions o comptes de servei van a un arbre de treball que una persona revisa i fusiona. Qui té permís d’edició continua editant directament el document.",
+  "office.review.help":
+    "Amb aquesta opció activa, tots els canvis al contingut que fan agents, aplicacions o comptes de servei van a un arbre de treball que una persona revisa i fusiona. Qui té permís d’edició continua editant directament el document.",
   "office.review.join": "Obre",
-  "office.review.limitOrganization": "La teva organització no ofereix arbres de treball. Un administrador els pot activar a Funcions, a la consola d’administració.",
-  "office.review.limitPdf": "No disponible. L’editor no crea branques de fitxers PDF i no pot separar els canvis de l’agent per revisar-los.",
-  "office.review.limitService": "Aquest servidor no executa el servei de col·laboració que desa els arbres de treball dels documents. No es poden desar els canvis de l’agent per separat per revisar-los.",
+  "office.review.limitOrganization":
+    "La teva organització no ofereix arbres de treball. Un administrador els pot activar a Funcions, a la consola d’administració.",
+  "office.review.limitPdf":
+    "No disponible. L’editor no crea branques de fitxers PDF i no pot separar els canvis de l’agent per revisar-los.",
+  "office.review.limitService":
+    "Aquest servidor no executa el servei de col·laboració que desa els arbres de treball dels documents. No es poden desar els canvis de l’agent per separat per revisar-los.",
   "office.review.loading": "S’està carregant el paràmetre…",
-  "office.review.local": "Aquest espai de treball no té comptes. Un programa connectat per MCP o la línia d’ordres actua en nom teu i modifica directament el document sense cap arbre de treball.",
+  "office.review.local":
+    "Aquest espai de treball no té comptes. Un programa connectat per MCP o la línia d’ordres actua en nom teu i modifica directament el document sense cap arbre de treball.",
   "office.review.merge": "Combina",
   "office.review.merged": "Combinat per",
   "office.review.noWorktrees": "Encara cap agent ha creat un arbre de treball per a aquest document.",
   "office.review.none": "—",
-  "office.review.openHidden": "Només els editors i revisors del document i l’agent que ha creat l’arbre de treball poden obrir-lo perquè conté canvis encara sense fusionar.",
-  "office.review.ownerOnly": "Només el propietari del document o qui el gestiona en una unitat compartida ho pot canviar. El permís d’edició no és suficient.",
+  "office.review.openHidden":
+    "Només els editors i revisors del document i l’agent que ha creat l’arbre de treball poden obrir-lo perquè conté canvis encara sense fusionar.",
+  "office.review.ownerOnly":
+    "Només el propietari del document o qui el gestiona en una unitat compartida ho pot canviar. El permís d’edició no és suficient.",
   "office.review.reject": "Rebutja",
   "office.review.rejectChangeFor": "Rebutja el canvi a {place}",
   "office.review.rejectPrompt": "Vols descartar l’esborrany? El fitxer desat no canviarà.",
@@ -492,20 +546,26 @@ export default {
   "office.review.review": "Revisa els canvis",
   "office.review.reviewAfter": "Després de combinar",
   "office.review.reviewBack": "Torna a la llista",
-  "office.review.reviewBehind": "El document ha canviat des que l’agent ha començat. Els canvis s’apliquen sobre el que han escrit les persones mentrestant. L’editor mostra el resultat. Res no canvia fins que fusionis.",
+  "office.review.reviewBehind":
+    "El document ha canviat des que l’agent ha començat. Els canvis s’apliquen sobre el que han escrit les persones mentrestant. L’editor mostra el resultat. Res no canvia fins que fusionis.",
   "office.review.reviewChanges": "Què canvia amb la fusió",
-  "office.review.reviewConflict": "Aquests canvis ja no encaixen amb el document actual i no hi ha res per fusionar. Demana a l’agent que els ajusti o descarta’ls.",
+  "office.review.reviewConflict":
+    "Aquests canvis ja no encaixen amb el document actual i no hi ha res per fusionar. Demana a l’agent que els ajusti o descarta’ls.",
   "office.review.reviewDecision": "Conserva",
-  "office.review.reviewFits": "Els canvis són compatibles amb el document. L’editor mostra el resultat previst. Res no canvia fins que els fusionis.",
-  "office.review.reviewHidden": "Només el propietari, els gestors i els revisors del document poden veure el resultat previst perquè inclou canvis encara sense fusionar.",
+  "office.review.reviewFits":
+    "Els canvis són compatibles amb el document. L’editor mostra el resultat previst. Res no canvia fins que els fusionis.",
+  "office.review.reviewHidden":
+    "Només el propietari, els gestors i els revisors del document poden veure el resultat previst perquè inclou canvis encara sense fusionar.",
   "office.review.reviewLoading": "S’està calculant com quedaria el document amb la fusió…",
   "office.review.reviewMerged": "Aquests canvis ja s’han fusionat.",
   "office.review.reviewMore": "Hi ha més canvis. L’editor els mostra tots.",
-  "office.review.reviewMoved": "El document ha canviat mentre el miraves. Revisa els canvis de nou abans de fusionar-los.",
+  "office.review.reviewMoved":
+    "El document ha canviat mentre el miraves. Revisa els canvis de nou abans de fusionar-los.",
   "office.review.reviewNow": "Ara",
   "office.review.reviewPlace": "Ubicació",
   "office.review.reviewResult": "Després de combinar",
-  "office.review.reviewSame": "El resum no inclou canvis en cel·les ni paràgrafs. Compara versions per veure altres canvis.",
+  "office.review.reviewSame":
+    "El resum no inclou canvis en cel·les ni paràgrafs. Compara versions per veure altres canvis.",
   "office.review.reviewTitle": "Revisa els canvis de l’agent",
   "office.review.reviewWritten": "Escrit per {who}",
   "office.review.reviewed": "Revisat per",
@@ -523,23 +583,32 @@ export default {
   "office.review.suggestedByContent": "Suggeriment segons el contingut",
   "office.review.through": "{name} a través de {app}",
   "office.review.title": "Canvis de l’agent",
-  "office.review.wholeDraft": "Aquest esborrany només es pot fusionar sencer. Per conservar-ne una part, demana canvis.",
+  "office.review.wholeDraft":
+    "Aquest esborrany només es pot fusionar sencer. Per conservar-ne una part, demana canvis.",
   "office.review.worktrees": "Arbres de treball del document",
   "office.review.wrote": "Autor",
   "office.settings.base": "Configuració d’aquesta taula intel·ligent",
-  "office.settings.conflict": "Algú ha canviat aquests paràmetres. Tanca i torna a obrir el diàleg per veure els canvis.",
+  "office.settings.conflict":
+    "Algú ha canviat aquests paràmetres. Tanca i torna a obrir el diàleg per veure els canvis.",
   "office.settings.contentLanguage": "Llengua del contingut",
-  "office.settings.contentLanguageHelp": "Llengua del text per a l’ortografia, els tipus de lletra i els lectors de pantalla. És igual per a tothom i no tradueix res.",
+  "office.settings.contentLanguageHelp":
+    "Llengua del text per a l’ortografia, els tipus de lletra i els lectors de pantalla. És igual per a tothom i no tradueix res.",
   "office.settings.dateSystem": "Sistema de dates",
-  "office.settings.dateSystemHelp": "Aquest paràmetre del full es conserva als fitxers d’Excel. No es pot canviar aquí perquè desplaçaria totes les dates.",
+  "office.settings.dateSystemHelp":
+    "Aquest paràmetre del full es conserva als fitxers d’Excel. No es pot canviar aquí perquè desplaçaria totes les dates.",
   "office.settings.document": "Configuració d’aquest document",
-  "office.settings.imported": "Importat d’un fitxer CSV amb codificació {encoding}, separador de camps {delimiter}, separador decimal {decimal} i dates en ordre {dates}.",
-  "office.settings.limitDirection": "No disponible. L’editor disposa el contingut d’esquerra a dreta fins que Univer admeti text de dreta a esquerra.",
-  "office.settings.limitLocale": "L’editor encara no aplica aquest paràmetre als noms de les funcions. Fins que Univer llegeixi la configuració regional del full, se seguirà l’idioma de la interfície de cadascú.",
-  "office.settings.limitTimeZone": "No disponible. Fins que Univer admeti el fus horari del full, NOW() i TODAY() fan servir el del navegador o servidor que calcula. El fus del full es conserva des que es crea.",
+  "office.settings.imported":
+    "Importat d’un fitxer CSV amb codificació {encoding}, separador de camps {delimiter}, separador decimal {decimal} i dates en ordre {dates}.",
+  "office.settings.limitDirection":
+    "No disponible. L’editor disposa el contingut d’esquerra a dreta fins que Univer admeti text de dreta a esquerra.",
+  "office.settings.limitLocale":
+    "L’editor encara no aplica aquest paràmetre als noms de les funcions. Fins que Univer llegeixi la configuració regional del full, se seguirà l’idioma de la interfície de cadascú.",
+  "office.settings.limitTimeZone":
+    "No disponible. Fins que Univer admeti el fus horari del full, NOW() i TODAY() fan servir el del navegador o servidor que calcula. El fus del full es conserva des que es crea.",
   "office.settings.loading": "S’està carregant la configuració…",
   "office.settings.locale": "Configuració regional",
-  "office.settings.localeHelp": "Regió de les fórmules i dates. Els valors, fórmules i formats es mantenen tal com s’han desat.",
+  "office.settings.localeHelp":
+    "Regió de les fórmules i dates. Els valors, fórmules i formats es mantenen tal com s’han desat.",
   "office.settings.rightToLeft": "Contingut de dreta a esquerra",
   "office.settings.save": "Desa la configuració",
   "office.settings.sheet": "Configuració d’aquest full de càlcul",
@@ -554,7 +623,8 @@ export default {
   "office.sourceLocationUnavailable": "Ubicació d’origen no disponible.",
   "office.sourceLocationUnavailable.deleted": "Ubicació d’origen no disponible perquè s’ha suprimit.",
   "office.sourceLocationUnavailable.unreadable": "Ja no es pot llegir la ubicació d’origen.",
-  "office.sourceLocationUnavailable.versionNotRetained": "La ubicació d’origen no està disponible perquè no s’ha conservat la versió.",
+  "office.sourceLocationUnavailable.versionNotRetained":
+    "La ubicació d’origen no està disponible perquè no s’ha conservat la versió.",
   "office.tablePicker.label": "Insereix una taula",
   "office.template.base.bookings.name": "Calendari de l’estudi",
   "office.template.base.bookings.subtitle": "Reserves, disciplines i terminis",
@@ -885,7 +955,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "Divendres",
   "office.template.sheet.todo.cell.3.3": "No",
   "office.template.sheet.todo.cell.4.0": "Tasques pendents",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"No\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"No")',
   "office.template.sheet.todo.name": "Llista de tasques",
   "office.template.sheet.todo.subtitle": "Fes el seguiment de les tasques",
   "office.template.sheet.wallet.name": "Despeses mensuals",
@@ -1068,5 +1138,5 @@ export default {
   "office.wordCount.ok": "D’acord",
   "office.wordCount.pages": "Pàgines",
   "office.wordCount.title": "Recompte de paraules",
-  "office.wordCount.words": "Paraules"
+  "office.wordCount.words": "Paraules",
 };

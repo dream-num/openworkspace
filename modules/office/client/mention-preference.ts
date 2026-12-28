@@ -1,8 +1,13 @@
-import type { FUniver } from "@univerjs/core/facade";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import type { FUniver } from "@univerjs/core/facade";
 
-interface Preference { quiet: boolean }
-export interface MentionSetting extends Preference { saving?: boolean; failed?: boolean }
+interface Preference {
+  quiet: boolean;
+}
+export interface MentionSetting extends Preference {
+  saving?: boolean;
+  failed?: boolean;
+}
 
 // The SDK pre-fills a mention on Reply without opening the picker. Share the current choice with that editor only.
 const silent = new WeakMap<FUniver, boolean>();
@@ -42,7 +47,9 @@ export function watchMentionSetting(api: FUniver, show: (setting: MentionSetting
         if (request === version) update({ quiet });
       } catch {
         if (request === version) update({ quiet: true, failed: true });
-      } finally { saving = false; }
+      } finally {
+        saving = false;
+      }
     },
     stop() {
       version++;

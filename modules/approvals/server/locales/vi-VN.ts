@@ -1,6 +1,7 @@
 export default {
   "approvals.error.authorityStep": "Bước này cần người phê duyệt có thẩm quyền. Hãy thêm người xem xét sau bước này.",
-  "approvals.design.limitChanged": "Hạn mức nháp không còn phù hợp với vai trò hoặc luồng. Hoàn tác và kiểm tra hạn mức hiện tại.",
+  "approvals.design.limitChanged":
+    "Hạn mức nháp không còn phù hợp với vai trò hoặc luồng. Hoàn tác và kiểm tra hạn mức hiện tại.",
   "approvals.route.fallbackRole": "{role} (phê duyệt dự phòng)",
   "approvals.design.limitManager": "Quản trị viên vai trò phải xem xét và công bố các hạn mức đang chờ.",
   "approvals.design.fallback": "Gán người đang hoạt động và hạn mức có thể so sánh cho vai trò dự phòng {role}.",
@@ -20,12 +21,14 @@ export default {
   "approvals.structure.questionSection": "Câu hỏi “{title}” tham chiếu đến phần “{id}” không tồn tại.",
   "approvals.structure.pattern": "Mẫu xác thực không hợp lệ hoặc không an toàn.",
   "approvals.structure.option": "Lựa chọn “{title}” chuyển đến phần “{id}” không tồn tại.",
-  "approvals.design.unconfirmed": "Không thể xác minh người xét duyệt được đề xuất theo hướng dẫn của bạn. Nhập họ tên đầy đủ hoặc email công việc rồi thử lại.",
+  "approvals.design.unconfirmed":
+    "Không thể xác minh người xét duyệt được đề xuất theo hướng dẫn của bạn. Nhập họ tên đầy đủ hoặc email công việc rồi thử lại.",
   "approvals.design.requester": "Người này không thể gửi yêu cầu theo mẫu này. Hãy chọn người có quyền gửi.",
   "approvals.design.override": "Mỗi phòng ban chỉ áp dụng một tuyến. Hãy gộp các tuyến trùng nhau.",
   "approvals.design.person": "Nhập email công việc của {name} để xác định duy nhất một người xét duyệt đang hoạt động.",
   "approvals.design.name": "Nhập tên mẫu.",
-  "approvals.design.heads": "Mỗi phòng ban đã chọn cần có trưởng phòng đang hoạt động. Xét duyệt chung cần ít nhất hai người khác nhau.",
+  "approvals.design.heads":
+    "Mỗi phòng ban đã chọn cần có trưởng phòng đang hoạt động. Xét duyệt chung cần ít nhất hai người khác nhau.",
   "approvals.design.inactive": "Người xét duyệt không khả dụng. Hãy chọn thành viên đang hoạt động.",
   "approvals.design.structure": "Kiểm tra các trường, đối tượng phê duyệt và cấu trúc nhánh.",
   "approvals.design.fields": "Thêm trường và đặt ID riêng cho từng trường.",
@@ -43,7 +46,8 @@ export default {
   "approvals.design.empty": "Thêm bước phê duyệt.",
   "approvals.design.changed": "Mẫu đã thay đổi. Mở lại và xem các thay đổi mới nhất trước khi lưu.",
   "approvals.design.model": "Trợ lý không thể soạn thay đổi này. Nêu rõ các bước và người xét duyệt hoặc sửa thủ công.",
-  "approvals.design.noModel": "Yêu cầu quản trị viên bật tính năng soạn quy trình phê duyệt trong Mô hình AI hoặc sửa thủ công.",
+  "approvals.design.noModel":
+    "Yêu cầu quản trị viên bật tính năng soạn quy trình phê duyệt trong Mô hình AI hoặc sửa thủ công.",
   "approvals.design.missing": "Bước đã chọn không còn khả dụng. Hãy làm mới bản nháp.",
   "approvals.design.ambiguous": "Chọn một phòng ban duy nhất trong danh bạ tổ chức.",
   "approvals.design.review": "Xem lại đúng bản nháp này trước khi xuất bản.",
@@ -68,10 +72,12 @@ export default {
   "approvals.error.reportName": "Nhập tên báo cáo không trùng lặp.",
   "approvals.error.reportDates": "Ngày kết thúc không được trước ngày bắt đầu.",
   "approvals.error.reportingNotifications": "Bật thông báo để nhận bản tóm tắt báo cáo.",
-  "approvals.route.departments": "{step} cần người xét duyệt đủ điều kiện từ ít nhất hai phòng ban. Kiểm tra từng trưởng phòng và các phân công trùng nhau.",
+  "approvals.route.departments":
+    "{step} cần người xét duyệt đủ điều kiện từ ít nhất hai phòng ban. Kiểm tra từng trưởng phòng và các phân công trùng nhau.",
   "approvals.error.awayConflict": "Người được ủy quyền vắng mặt trong thời gian này. Hãy chọn người khác.",
   "approvals.error.coverScope": "Chọn mẫu đã xuất bản để ủy quyền.",
-  "approvals.error.existingCover": "Đã có lịch ủy quyền. Hãy xem trong Trung tâm phê duyệt trước khi sắp xếp người thay mới.",
+  "approvals.error.existingCover":
+    "Đã có lịch ủy quyền. Hãy xem trong Trung tâm phê duyệt trước khi sắp xếp người thay mới.",
   "approvals.route.awayConflict": "Người được ủy quyền cũng vắng mặt. Đã giữ người xét duyệt ban đầu ({step}).",
   "approvals.progress.upcoming": "Sắp xét duyệt",
   "approvals.attention.needed": "Cần phê duyệt: {title} ({step})",
@@ -86,7 +92,8 @@ export default {
   "approvals.error.attachment": "Chọn tệp để đính kèm.",
   "approvals.error.requestMissing": "Không tìm thấy yêu cầu phê duyệt hoặc bạn không có quyền xem.",
   "approvals.error.management": "Cần quyền approvals.templates.manage để quản lý mẫu phê duyệt.",
-  "approvals.error.departmentScope": "Quản trị viên phòng ban chỉ được quản lý mẫu giới hạn trong các phòng ban được giao (cung cấp scopeDepartmentId).",
+  "approvals.error.departmentScope":
+    "Quản trị viên phòng ban chỉ được quản lý mẫu giới hạn trong các phòng ban được giao (cung cấp scopeDepartmentId).",
   "approvals.error.departmentMissing": "Phòng ban đích không tồn tại.",
   "approvals.error.name": "Tên mẫu là bắt buộc.",
   "approvals.error.fields": "formSchema của mẫu phải xác định ít nhất một trường hoặc câu hỏi.",
@@ -96,7 +103,8 @@ export default {
   "approvals.error.submitDenied": "Bạn không được gửi yêu cầu theo mẫu phê duyệt này.",
   "approvals.error.unpublished": "Chỉ được gửi yêu cầu theo mẫu phê duyệt đã xuất bản.",
   "approvals.error.audience": "Bạn không thuộc nhóm được phép gửi yêu cầu theo mẫu này.",
-  "approvals.error.paused": "Tác nhân không gian làm việc cá nhân đang tạm dừng hoặc không hoạt động nên không thể quyết định phê duyệt.",
+  "approvals.error.paused":
+    "Tác nhân không gian làm việc cá nhân đang tạm dừng hoặc không hoạt động nên không thể quyết định phê duyệt.",
   "approvals.error.adHoc": "Tác nhân không thể quyết định phê duyệt đột xuất khi chưa được ủy quyền rõ ràng theo mẫu.",
   "approvals.error.expired": "Ủy quyền phê duyệt cho tác nhân đối với mẫu này đã hết hạn.",
   "approvals.error.agent": "Bạn chưa ủy quyền rõ ràng cho tác nhân này phê duyệt.",
@@ -118,7 +126,8 @@ export default {
   "approvals.error.addSignIn": "Chỉ người đã đăng nhập mới có thể thêm người phê duyệt vào chuỗi đang chạy.",
   "approvals.error.addDenied": "Chỉ người phê duyệt hiện tại hoặc quản trị viên mẫu mới có thể thêm người phê duyệt.",
   "approvals.error.addSelf": "Không thể thêm người gửi làm người phê duyệt vì không được tự phê duyệt.",
-  "approvals.error.member": "Người phê duyệt được thêm phải là thành viên đang hoạt động của tổ chức và không phải khách.",
+  "approvals.error.member":
+    "Người phê duyệt được thêm phải là thành viên đang hoạt động của tổ chức và không phải khách.",
   "approvals.error.duplicate": "Người này đã được chỉ định ở bước hiện tại.",
   "approvals.error.comment": "Bắt buộc nhập nội dung bình luận.",
   "approvals.error.noPending": "Không có người phê duyệt đang hoạt động nào cần xử lý.",
@@ -127,11 +136,14 @@ export default {
   "approvals.error.office": "Đồng bộ báo cáo bảng thông minh cần mô-đun Office.",
   "approvals.error.away": "Bạn phải tự thiết lập ủy quyền khi vắng mặt. Tác nhân không được làm thay.",
   "approvals.error.delegateSelf": "Bạn không thể ủy quyền phê duyệt cho chính mình.",
-  "approvals.error.delegateMember": "Người được ủy quyền phải là thành viên đang hoạt động của tổ chức và không phải khách.",
+  "approvals.error.delegateMember":
+    "Người được ủy quyền phải là thành viên đang hoạt động của tổ chức và không phải khách.",
   "approvals.error.delegateDate": "Trong ủy quyền, endsAt phải sau startsAt.",
-  "approvals.error.delegateAgent": "Bạn phải tự thiết lập ủy quyền phê duyệt cho tác nhân. Tác nhân không được làm thay.",
+  "approvals.error.delegateAgent":
+    "Bạn phải tự thiết lập ủy quyền phê duyệt cho tác nhân. Tác nhân không được làm thay.",
   "approvals.error.maxAmount": "Giá trị maxAmount khi ủy quyền cho tác nhân phải là số hữu hạn không âm.",
-  "approvals.error.retention": "Dịch vụ lưu giữ và bảo toàn pháp lý không khả dụng. Đã từ chối xóa vĩnh viễn hồ sơ phê duyệt.",
+  "approvals.error.retention":
+    "Dịch vụ lưu giữ và bảo toàn pháp lý không khả dụng. Đã từ chối xóa vĩnh viễn hồ sơ phê duyệt.",
   "approvals.error.cardSignIn": "Chỉ người đã đăng nhập mới có thể quyết định trên thẻ phê duyệt trong trò chuyện.",
   "approvals.error.cardMissing": "Không tìm thấy thẻ phê duyệt hoặc thẻ không khớp với tin nhắn này.",
   "approvals.error.cardOwner": "Thẻ này được cấp cho người phê duyệt khác.",
@@ -145,9 +157,11 @@ export default {
   "approvals.error.scope": "Phạm vi quản trị được ủy quyền không gồm phòng ban “{scopeDepartmentId}”.",
   "approvals.error.duplicateSlug": "Đã có mẫu phê duyệt với slug “{slug}”.",
   "approvals.error.currency": "Loại tiền ủy quyền ({expectedCurrency}) khác loại tiền yêu cầu ({reqCurrency}).",
-  "approvals.error.exceeded": "Số tiền yêu cầu ({reqAmount} {reqCurrency}) vượt hạn mức ủy quyền cho tác nhân ({maxAmount} {expectedCurrency}).",
+  "approvals.error.exceeded":
+    "Số tiền yêu cầu ({reqAmount} {reqCurrency}) vượt hạn mức ủy quyền cho tác nhân ({maxAmount} {expectedCurrency}).",
   "approvals.error.agentDenied": "Tác nhân bị cấm chấp thuận hoặc từ chối nếu chưa được ủy quyền rõ ràng cho mẫu này.",
-  "approvals.error.sod": "Quy tắc phân tách nhiệm vụ không cho phép bạn quyết định ở đây vì đã duyệt bước có vai trò xung đột{reason}.",
+  "approvals.error.sod":
+    "Quy tắc phân tách nhiệm vụ không cho phép bạn quyết định ở đây vì đã duyệt bước có vai trò xung đột{reason}.",
   "approvals.error.sodAdd": "Không thể thêm người phê duyệt do xung đột phân tách nhiệm vụ ({reason}).",
   "approvals.error.roleConflict": "vai trò xung đột",
   "approvals.record.autoComment": "Tự động duyệt: {name} đã phê duyệt bước trước của yêu cầu này.",
@@ -163,10 +177,12 @@ export default {
   "approvals.record.added": "{actor} đã thêm {user} làm người phê duyệt",
   "approvals.record.inserted": "Do {actor} chèn",
   "approvals.record.additional": "Xét duyệt bổ sung",
-  "approvals.record.addedNote": "Đã thêm người phê duyệt ({position, select, current_step {bước hiện tại} other {bước tiếp theo}}).",
+  "approvals.record.addedNote":
+    "Đã thêm người phê duyệt ({position, select, current_step {bước hiện tại} other {bước tiếp theo}}).",
   "approvals.record.reminded": "Đã nhắc những người chưa phê duyệt ở bước “{step}”.",
   "approvals.record.none": "Không còn người phê duyệt đủ điều kiện ngoài người gửi. Không được tự phê duyệt.",
-  "approvals.record.noneAfter": "Sau khi gửi lại, không còn người phê duyệt đủ điều kiện ngoài người gửi. Không được tự phê duyệt.",
+  "approvals.record.noneAfter":
+    "Sau khi gửi lại, không còn người phê duyệt đủ điều kiện ngoài người gửi. Không được tự phê duyệt.",
   "approvals.route.level": "{step} (cấp {level})",
   "approvals.route.roles": "Dịch vụ vai trò tổ chức không khả dụng.",
   "approvals.route.inherited": "Kế thừa từ phòng ban {department}",
@@ -180,14 +196,17 @@ export default {
   "approvals.route.exchange": "Bước “{step}”: chưa có tỷ giá để đổi số tiền từ {from} sang loại tiền DoA {to}.",
   "approvals.route.covered": "{step} (đủ thẩm quyền DoA)",
   "approvals.route.manager": "{step} (quản lý cấp {level})",
-  "approvals.route.limit": "Hạn mức duyệt {amount} {currency} ({covers, select, yes {đủ cho} other {thấp hơn}} {required} {unit})",
+  "approvals.route.limit":
+    "Hạn mức duyệt {amount} {currency} ({covers, select, yes {đủ cho} other {thấp hơn}} {required} {unit})",
   "approvals.route.escalate": "Chưa có hạn mức DoA. Chuyển cấp cho {required} {unit}",
   "approvals.route.authority": "{role} (thẩm quyền DoA)",
   "approvals.route.roleCovers": "Hạn mức vai trò DoA {amount} {currency} đủ cho {required} {unit}",
-  "approvals.route.compare": "Bước “{step}”: thiếu tỷ giá để so sánh {amount} {from} với hạn mức vai trò DoA bằng {currencies}.",
+  "approvals.route.compare":
+    "Bước “{step}”: thiếu tỷ giá để so sánh {amount} {from} với hạn mức vai trò DoA bằng {currencies}.",
   "approvals.route.noLimit": "Không ai trong chuỗi phê duyệt có hạn mức DoA ít nhất {required} {unit}.",
   "approvals.route.roleLimit": "Hạn mức vai trò {amount} {currency}",
-  "approvals.route.noHolder": "Chuyển cấp theo vai trò DoA không tìm thấy người đang hoạt động có hạn mức ít nhất {required} {unit}.",
+  "approvals.route.noHolder":
+    "Chuyển cấp theo vai trò DoA không tìm thấy người đang hoạt động có hạn mức ít nhất {required} {unit}.",
   "approvals.route.separation": "Xung đột phân tách nhiệm vụ giữa “{first}” và “{second}”{reason}",
   "approvals.route.away": "Đã bỏ qua người thay {user} khi vắng mặt vì đó là người gửi.",
   "approvals.route.delegate": "Đã chuyển cho {delegate} thay {original} (vắng mặt)",
@@ -202,15 +221,18 @@ export default {
   "approvals.route.conflict": "Bước “{step}”: loại {user} vì {reason}.",
   "approvals.route.excluded": "Lý do loại: {reason}",
   "approvals.route.skipped": "Người phê duyệt là người gửi (bỏ qua)",
-  "approvals.route.missing": "Bước “{step}” thiếu người phê duyệt đủ điều kiện. Trước khi gửi, hãy chỉ định quản lý, người giữ vai trò hoặc cập nhật quy tắc định tuyến của mẫu.",
+  "approvals.route.missing":
+    "Bước “{step}” thiếu người phê duyệt đủ điều kiện. Trước khi gửi, hãy chỉ định quản lý, người giữ vai trò hoặc cập nhật quy tắc định tuyến của mẫu.",
   "approvals.route.fallback": "Bước “{step}” không có người phê duyệt trực tiếp nên đã dùng tuyến dự phòng.",
-  "approvals.route.unresolved": "Bước “{step}” không tìm thấy người phê duyệt đủ điều kiện ngoài người gửi ngay cả khi dùng tuyến dự phòng.",
+  "approvals.route.unresolved":
+    "Bước “{step}” không tìm thấy người phê duyệt đủ điều kiện ngoài người gửi ngay cả khi dùng tuyến dự phòng.",
   "approvals.route.duplicate": "Có thể tự động duyệt: người phê duyệt đã có ở bước trước",
   "approvals.route.fallbackStep": "Tuyến phê duyệt dự phòng",
   "approvals.route.rerouted": "Đã bỏ qua mọi bước được cấu hình và chuyển tới người phê duyệt dự phòng khác người gửi.",
   "approvals.route.fallbackApproval": "Phê duyệt dự phòng",
   "approvals.route.fallbackRequired": "Đã bỏ qua mọi bước nên cần người phê duyệt dự phòng (cấm tự phê duyệt).",
-  "approvals.route.self": "Sau khi xác định chuỗi, không còn người phê duyệt đủ điều kiện ngoài người gửi. Không được tự phê duyệt.",
+  "approvals.route.self":
+    "Sau khi xác định chuỗi, không còn người phê duyệt đủ điều kiện ngoài người gửi. Không được tự phê duyệt.",
   "approvals.summary.flow": "Luồng: {name}",
   "approvals.summary.flowApproval": "Phê duyệt luồng",
   "approvals.summary.total": "Tổng số tiền máy chủ đã xác minh: {amount}",
@@ -221,10 +243,12 @@ export default {
   "approvals.summary.duplicate": "Đã tự động duyệt thành công bước có người phê duyệt trùng lặp.",
   "approvals.summary.separation": "Đã chặn tự phê duyệt và xác minh phân tách nhiệm vụ.",
   "approvals.summary.default": "Phê duyệt",
-  "approvals.summary.description": "{requester} đã gửi {template} “{title}” (trạng thái: {status}, đã xong {completed, number}/{count, number} bước{hasAmount, select, yes {, tổng: {amount}} other {}}{waiting, select, yes {, đang chờ “{step}”} other {}}).",
+  "approvals.summary.description":
+    "{requester} đã gửi {template} “{title}” (trạng thái: {status}, đã xong {completed, number}/{count, number} bước{hasAmount, select, yes {, tổng: {amount}} other {}}{waiting, select, yes {, đang chờ “{step}”} other {}}).",
   "approvals.summary.confirm": "Đã xem “{title}”. Vui lòng xác nhận: {risk}",
   "approvals.summary.complete": "Đã xem “{title}”. Các trường biểu mẫu và bước kiểm tra chính sách có vẻ đã hoàn tất.",
-  "approvals.summary.notice": "Thư ký có thể tóm tắt và nhắc việc. Bạn vẫn phải tự quyết định chấp thuận hay từ chối trừ khi đã ủy quyền rõ ràng cho mẫu này.",
+  "approvals.summary.notice":
+    "Thư ký có thể tóm tắt và nhắc việc. Bạn vẫn phải tự quyết định chấp thuận hay từ chối trừ khi đã ủy quyền rõ ràng cho mẫu này.",
   "approvals.summary.status.pending": "Đang chờ",
   "approvals.summary.status.returned": "Đã trả lại",
   "approvals.summary.status.approved": "đã phê duyệt",
@@ -235,7 +259,8 @@ export default {
   "approvals.notify.assigned": "Cần phê duyệt: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Bạn nhận được bản sao yêu cầu phê duyệt: {title}",
-  "approvals.notify.completed": "Yêu cầu: {outcome, select, approved {đã phê duyệt} declined {đã từ chối} returned {đã trả lại} expired {đã hết hạn} withdrawn {đã rút lại} other {đã xử lý}} · {title}",
+  "approvals.notify.completed":
+    "Yêu cầu: {outcome, select, approved {đã phê duyệt} declined {đã từ chối} returned {đã trả lại} expired {đã hết hạn} withdrawn {đã rút lại} other {đã xử lý}} · {title}",
   "approvals.notify.returned": "Yêu cầu phê duyệt được trả lại để sửa: {title}",
-  "approvals.notify.reminder": "Nhắc nhở: “{title}” ({step}) đang chờ bạn phê duyệt"
+  "approvals.notify.reminder": "Nhắc nhở: “{title}” ({step}) đang chờ bạn phê duyệt",
 };

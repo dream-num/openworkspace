@@ -120,10 +120,7 @@ test("detects edited or removed baselined migrations as hard baseline mutations"
   const base = baseMigrations();
   const before = introspectSqliteSchema(base);
 
-  const edited = [
-    base[0],
-    { ...base[1], sqlite: `${base[1].sqlite}\n-- altered` },
-  ];
+  const edited = [base[0], { ...base[1], sqlite: `${base[1].sqlite}\n-- altered` }];
   const afterEdited = introspectSqliteSchema(edited);
   const diffEdited = diffSchemaSnapshots(before, afterEdited, []);
   assert.equal(diffEdited.baselineMutations.length, 1);
@@ -147,10 +144,7 @@ test("detects edited or removed baselined migrations as hard baseline mutations"
   assert.equal(diffRemoved.baselineMutations[0].kind, "migration_removed");
 
   // Back-inserting a migration with id <= before.lastMigrationId is also caught unconditionally.
-  const sparseBefore = introspectSqliteSchema([
-    base[0],
-    { ...base[1], id: 5 },
-  ]);
+  const sparseBefore = introspectSqliteSchema([base[0], { ...base[1], id: 5 }]);
   const backInserted = introspectSqliteSchema([
     base[0],
     { id: 3, name: "back inserted", sqlite: "SELECT 1;", postgres: "SELECT 1;" },
@@ -163,7 +157,11 @@ test("detects edited or removed baselined migrations as hard baseline mutations"
   const backGate = evaluatePrMigrationGate({
     baseSnapshots: { sqlite: sparseBefore },
     headSnapshots: { sqlite: backInserted },
-    migrations: [base[0], { id: 3, name: "back inserted", sqlite: "SELECT 1;", postgres: "SELECT 1;" }, { ...base[1], id: 5 }],
+    migrations: [
+      base[0],
+      { id: 3, name: "back inserted", sqlite: "SELECT 1;", postgres: "SELECT 1;" },
+      { ...base[1], id: 5 },
+    ],
     prLabels: ["migration"],
     requireMigrationLabel: true,
   });
@@ -181,19 +179,44 @@ test("detects table drop, table rename, column drop, column rename, NOT NULL wit
   assert.ok(dropTableDiff.destructive.some((d) => d.kind === "table_dropped" && d.table === "items"));
 
   // 2. Table rename.
-  const renameTableMig = { id: 3, name: "rename items", sqlite: "ALTER TABLE items RENAME TO records;", postgres: "ALTER TABLE items RENAME TO records;" };
-  const renameTableDiff = diffSchemaSnapshots(before, introspectSqliteSchema([...base, renameTableMig]), [renameTableMig]);
-  assert.ok(renameTableDiff.destructive.some((d) => d.kind === "table_renamed" && d.table === "items" && d.to === "records"));
+  const renameTableMig = {
+    id: 3,
+    name: "rename items",
+    sqlite: "ALTER TABLE items RENAME TO records;",
+    postgres: "ALTER TABLE items RENAME TO records;",
+  };
+  const renameTableDiff = diffSchemaSnapshots(before, introspectSqliteSchema([...base, renameTableMig]), [
+    renameTableMig,
+  ]);
+  assert.ok(
+    renameTableDiff.destructive.some((d) => d.kind === "table_renamed" && d.table === "items" && d.to === "records"),
+  );
 
   // 3. Column drop.
-  const dropColMig = { id: 3, name: "drop notes", sqlite: "ALTER TABLE items DROP COLUMN notes;", postgres: "ALTER TABLE items DROP COLUMN notes;" };
+  const dropColMig = {
+    id: 3,
+    name: "drop notes",
+    sqlite: "ALTER TABLE items DROP COLUMN notes;",
+    postgres: "ALTER TABLE items DROP COLUMN notes;",
+  };
   const dropColDiff = diffSchemaSnapshots(before, introspectSqliteSchema([...base, dropColMig]), [dropColMig]);
-  assert.ok(dropColDiff.destructive.some((d) => d.kind === "column_dropped" && d.table === "items" && d.column === "notes"));
+  assert.ok(
+    dropColDiff.destructive.some((d) => d.kind === "column_dropped" && d.table === "items" && d.column === "notes"),
+  );
 
   // 4. Column rename.
-  const renameColMig = { id: 3, name: "rename title", sqlite: "ALTER TABLE items RENAME COLUMN title TO heading;", postgres: "ALTER TABLE items RENAME COLUMN title TO heading;" };
+  const renameColMig = {
+    id: 3,
+    name: "rename title",
+    sqlite: "ALTER TABLE items RENAME COLUMN title TO heading;",
+    postgres: "ALTER TABLE items RENAME COLUMN title TO heading;",
+  };
   const renameColDiff = diffSchemaSnapshots(before, introspectSqliteSchema([...base, renameColMig]), [renameColMig]);
-  assert.ok(renameColDiff.destructive.some((d) => d.kind === "column_renamed" && d.table === "items" && d.column === "title" && d.to === "heading"));
+  assert.ok(
+    renameColDiff.destructive.some(
+      (d) => d.kind === "column_renamed" && d.table === "items" && d.column === "title" && d.to === "heading",
+    ),
+  );
 
   // 5. Adding NOT NULL column without DEFAULT on existing table (detected directly from schema snapshot diff).
   const afterNotNullNoDefault = structuredClone(before);
@@ -205,7 +228,11 @@ test("detects table drop, table rename, column drop, column rename, NOT NULL wit
     primaryKey: 0,
   };
   const notNullDiff = diffSchemaSnapshots(before, afterNotNullNoDefault, []);
-  assert.ok(notNullDiff.destructive.some((d) => d.kind === "not_null_without_default" && d.table === "items" && d.column === "required_code"));
+  assert.ok(
+    notNullDiff.destructive.some(
+      (d) => d.kind === "not_null_without_default" && d.table === "items" && d.column === "required_code",
+    ),
+  );
 
   // 6. Narrowing a column type (e.g. BIGINT -> INTEGER, TEXT -> INTEGER) and tightening nullability.
   const afterNarrowed = structuredClone(before);
@@ -219,14 +246,18 @@ test("detects table drop, table rename, column drop, column rename, NOT NULL wit
 
   // 7. TRUNCATE TABLE & DROP+CREATE of an existing table.
   const truncateMig = { id: 3, name: "wipe items", sqlite: "DELETE FROM items;", postgres: "TRUNCATE TABLE items;" };
-  const truncateDiff = diffSchemaSnapshots({ ...before, engine: "postgres" }, { ...before, engine: "postgres" }, [truncateMig]);
+  const truncateDiff = diffSchemaSnapshots({ ...before, engine: "postgres" }, { ...before, engine: "postgres" }, [
+    truncateMig,
+  ]);
   assert.ok(truncateDiff.destructive.some((d) => d.kind === "table_truncated" && d.table === "items"));
 
   const recreateMig = {
     id: 3,
     name: "recreate items",
-    sqlite: "DROP TABLE items; CREATE TABLE items (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, title TEXT NOT NULL);",
-    postgres: "DROP TABLE items; CREATE TABLE items (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, title TEXT NOT NULL);",
+    sqlite:
+      "DROP TABLE items; CREATE TABLE items (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, title TEXT NOT NULL);",
+    postgres:
+      "DROP TABLE items; CREATE TABLE items (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, title TEXT NOT NULL);",
   };
   const recreateDiff = diffSchemaSnapshots(before, introspectSqliteSchema([...base, recreateMig]), [recreateMig]);
   assert.ok(recreateDiff.destructive.some((d) => d.kind === "table_recreated" && d.table === "items"));
@@ -388,7 +419,8 @@ test("live PostgreSQL introspection detects NOT NULL without default, type narro
     id: 3,
     name: "pg additive",
     sqlite: "ALTER TABLE items ADD COLUMN tag TEXT DEFAULT 'general' NOT NULL;",
-    postgres: "ALTER TABLE items ADD COLUMN tag TEXT NOT NULL DEFAULT 'general'; ALTER TABLE items ALTER COLUMN priority TYPE BIGINT;",
+    postgres:
+      "ALTER TABLE items ADD COLUMN tag TEXT NOT NULL DEFAULT 'general'; ALTER TABLE items ALTER COLUMN priority TYPE BIGINT;",
   };
   const afterAdditive = await introspectPostgresSchema([...base, additive]);
   const addDiff = diffSchemaSnapshots(beforePg, afterAdditive, [additive]);
@@ -510,7 +542,9 @@ test("DROP COLUMN + ADD COLUMN (column recreate) and schema-qualified DROP TABLE
     qualSqliteDiff.destructive.some((d) => d.kind === "table_recreated" && d.table === "items"),
     `expected table_recreated for main.items, got ${JSON.stringify(qualSqliteDiff.destructive)}`,
   );
-  const qualPgDiff = diffSchemaSnapshots(beforePgSim, { ...afterQualifiedSqlite, engine: "postgres" }, [qualifiedDropMig]);
+  const qualPgDiff = diffSchemaSnapshots(beforePgSim, { ...afterQualifiedSqlite, engine: "postgres" }, [
+    qualifiedDropMig,
+  ]);
   assert.ok(
     qualPgDiff.destructive.some((d) => d.kind === "table_recreated" && d.table === "items"),
     `expected table_recreated for public.items, got ${JSON.stringify(qualPgDiff.destructive)}`,

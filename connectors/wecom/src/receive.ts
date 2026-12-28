@@ -57,7 +57,9 @@ export function wecomDeliveryId(delivery: PlatformDelivery): string | undefined 
 export function readWecom(delivery: PlatformDelivery, botUserId?: string): PlatformEvent {
   if (!delivery || typeof delivery.rawBody !== "string") return { kind: "ignored", reason: "unreadable" };
   if (delivery.method === "GET") {
-    return id(delivery.rawBody) ? { kind: "challenge", challenge: delivery.rawBody } : { kind: "ignored", reason: "incomplete" };
+    return id(delivery.rawBody)
+      ? { kind: "challenge", challenge: delivery.rawBody }
+      : { kind: "ignored", reason: "incomplete" };
   }
   const xml = parseWecomXml(delivery.rawBody);
   if (!xml) return { kind: "ignored", reason: "unreadable" };
@@ -93,11 +95,12 @@ export function readWecom(delivery: PlatformDelivery, botUserId?: string): Platf
   }
 
   // Message text: standard app XML uses <Content>; group robot XML uses <Text><Content>.
-  const content = typeof xml.fields.Content === "string"
-    ? xml.fields.Content
-    : typeof xml.children.Text?.Content === "string"
-      ? xml.children.Text.Content
-      : undefined;
+  const content =
+    typeof xml.fields.Content === "string"
+      ? xml.fields.Content
+      : typeof xml.children.Text?.Content === "string"
+        ? xml.children.Text.Content
+        : undefined;
   const msgId = xml.fields.MsgId;
   const sentAt = id(xml.fields.CreateTime) ? parseTimestampMs(xml.fields.CreateTime) : undefined;
   if (content === undefined || !id(msgId) || sentAt === undefined) {

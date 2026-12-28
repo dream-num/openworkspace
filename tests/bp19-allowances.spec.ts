@@ -15,12 +15,16 @@ const nextMonthDayUtc = () => {
   const now = new Date();
   const resetsAt = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
   return {
-    day: new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(resetsAt),
+    day: new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
+      resetsAt,
+    ),
     iso: new Date(resetsAt).toISOString().slice(0, 10),
   };
 };
 
-test("GEN-AT-11: with an allowance of one, the second request of the month is refused with the allowance's name, its number and the day it starts again, in the page and over HTTP and MCP", async ({ page }, info) => {
+test("GEN-AT-11: with an allowance of one, the second request of the month is refused with the allowance's name, its number and the day it starts again, in the page and over HTTP and MCP", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
@@ -35,7 +39,12 @@ test("GEN-AT-11: with an allowance of one, the second request of the month is re
       expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
       return response.json();
     };
-    const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Docs model", address: model.url, key: STUB_KEY });
+    const connection = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Docs model",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
     await turnOnWithDefaults(call, ["copilot.assistant", "office.generation"]);
@@ -47,18 +56,26 @@ test("GEN-AT-11: with an allowance of one, the second request of the month is re
     await expect(styleInput).toHaveValue("30");
     await styleInput.fill("1");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect.poll(async () => (await call("models.allowances.get", { allowance: "docStyleImitation" })).allowances[0].limit).toBe(1);
+    await expect
+      .poll(async () => (await call("models.allowances.get", { allowance: "docStyleImitation" })).allowances[0].limit)
+      .toBe(1);
 
     // Create sample and target documents, then open the target doc in Docs.
     const sample = await call("office.document.create", {
-      kind: "doc", name: "Standard quarterly brief", text: "# Quarterly Brief\nExecutive summary.\n## Key Wins\nDelivered on time.",
+      kind: "doc",
+      name: "Standard quarterly brief",
+      text: "# Quarterly Brief\nExecutive summary.\n## Key Wins\nDelivered on time.",
     });
     const target = await call("office.document.create", { kind: "doc", name: "Q4 bridge report" });
     await page.goto(site.origin + "/#/file/" + target.id);
     await saved(page);
 
-    const ready = page.waitForResponse(async (response) => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok() &&
-      typeof (await response.json()).viewState?.document?.revision === "number");
+    const ready = page.waitForResponse(
+      async (response) =>
+        response.url().endsWith("/capabilities/copilot.context.resolve") &&
+        response.ok() &&
+        typeof (await response.json()).viewState?.document?.revision === "number",
+    );
     await page.locator('button[data-panel="copilot"]').click();
     await ready;
     const side = page.getByRole("complementary", { name: /^Ask / });
@@ -78,7 +95,9 @@ test("GEN-AT-11: with an allowance of one, the second request of the month is re
     };
     const control = "http://127.0.0.1:" + model.port + "/stub/";
     await page.request.post(control + "reset");
-    await page.request.post(control + "script", { data: { model: "gpt-4.1", responses: [{ promptIncludes: "<sample-headings-", text: JSON.stringify(drafted) }] } });
+    await page.request.post(control + "script", {
+      data: { model: "gpt-4.1", responses: [{ promptIncludes: "<sample-headings-", text: JSON.stringify(drafted) }] },
+    });
 
     // 1st request of the month succeeds and shows the preview.
     await form.getByRole("button", { name: "Create", exact: true }).click();
@@ -105,12 +124,22 @@ test("GEN-AT-11: with an allowance of one, the second request of the month is re
     expect(httpBody.message).toContain("Imitate document formatting or writing style");
     expect(httpBody.message).toContain("1 per month");
     expect(httpBody.message).toContain(expectedReset.day);
-    expect(httpBody.detail).toMatchObject({ state: "allowance", allowance: "docStyleImitation", limit: 1, resetDate: expectedReset.iso });
+    expect(httpBody.detail).toMatchObject({
+      state: "allowance",
+      allowance: "docStyleImitation",
+      limit: 1,
+      resetDate: expectedReset.iso,
+    });
 
     // Same refusal over MCP.
     const mcpRefused = await page.request.post(site.origin + "/workspace-api/mcp?toolsets=all", {
       headers: { Accept: "application/json, text/event-stream" },
-      data: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "office_doc_draft", arguments: { instructions: "Second attempt over MCP", sample: sample.id } } },
+      data: {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "office_doc_draft", arguments: { instructions: "Second attempt over MCP", sample: sample.id } },
+      },
     });
     expect(mcpRefused.status()).toBe(200);
     const mcpBody = await mcpRefused.json();
@@ -119,6 +148,10 @@ test("GEN-AT-11: with an allowance of one, the second request of the month is re
     expect(mcpBody.result.content[0].text).toContain("1 per month");
     expect(mcpBody.result.content[0].text).toContain(expectedReset.day);
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });

@@ -1,14 +1,47 @@
-import english from "../messages.ts";
-import { fileLinksHeader, listedAttachments } from "../list-files.ts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type {
-  MailAbilities, MailAttachment, MailboxAccess, MailFolder, MailFolderCount, MailMessage, ProviderMailPage, MailProvider, MailSearch, MailSummary, MailThread, OutgoingDraft, OutgoingMessage, SendOutcome,
+  MailAbilities,
+  MailAttachment,
+  MailboxAccess,
+  MailFolder,
+  MailFolderCount,
+  MailMessage,
+  ProviderMailPage,
+  MailProvider,
+  MailSearch,
+  MailSummary,
+  MailThread,
+  OutgoingDraft,
+  OutgoingMessage,
+  SendOutcome,
 } from "@open-workspace/mail-contracts";
 import type { MailCredentials } from "../accounts.ts";
 import { languagesOf, sentDateOf } from "../dates.ts";
-import { MAX_MIME_DEPTH, mimeFileName, decodeMimeParameters, addressesOf, messageIdsOf, parseMessage, previewOf, writeMessage } from "../mime.ts";
+import { fileLinksHeader, listedAttachments } from "../list-files.ts";
+import english from "../messages.ts";
+import {
+  MAX_MIME_DEPTH,
+  mimeFileName,
+  decodeMimeParameters,
+  addressesOf,
+  messageIdsOf,
+  parseMessage,
+  previewOf,
+  writeMessage,
+} from "../mime.ts";
 import type { ImapFeatures, MailBindingRecord } from "../repository.ts";
-import { astring, imapSession, OAuthUnsupported, ServerUnreachable, SignInRefused, searchDate, type ImapFolder, type ImapSecret, type ImapSession, type ImapValue } from "./imap-client.ts";
+import {
+  astring,
+  imapSession,
+  OAuthUnsupported,
+  ServerUnreachable,
+  SignInRefused,
+  searchDate,
+  type ImapFolder,
+  type ImapSecret,
+  type ImapSession,
+  type ImapValue,
+} from "./imap-client.ts";
 import { smtpCheck, smtpSend } from "./smtp-client.ts";
 
 /*
@@ -21,8 +54,20 @@ import { smtpCheck, smtpSend } from "./smtp-client.ts";
  */
 
 export const imapAbilities: MailAbilities = {
-  sharedMailboxes: false, sendAs: false, deliveryStatus: false, serverSearch: true, push: true, original: true, manageAccounts: false,
-  drafts: true, labels: false, archive: true, trash: true, counts: true, stars: true, threadHistory: false,
+  sharedMailboxes: false,
+  sendAs: false,
+  deliveryStatus: false,
+  serverSearch: true,
+  push: true,
+  original: true,
+  manageAccounts: false,
+  drafts: true,
+  labels: false,
+  archive: true,
+  trash: true,
+  counts: true,
+  stars: true,
+  threadHistory: false,
 };
 export const imapReasons: Partial<Record<keyof MailAbilities, string>> = {
   sharedMailboxes: "A server reached by IMAP has no shared mailboxes the workspace can find.",
@@ -49,29 +94,46 @@ const USUAL = {
 const START = 8192;
 const DAY = 24 * 60 * 60 * 1000;
 
-interface Place { folder: string; validity: string; uid: number }
-const idOf = (place: Place) => Buffer.from(`${place.folder}\n${place.validity}\n${place.uid}`, "utf8").toString("base64url");
+interface Place {
+  folder: string;
+  validity: string;
+  uid: number;
+}
+const idOf = (place: Place) =>
+  Buffer.from(`${place.folder}\n${place.validity}\n${place.uid}`, "utf8").toString("base64url");
 function placeOf(id: string): Place {
   const [folder, validity, uid] = Buffer.from(id, "base64url").toString("utf8").split("\n");
-  if (folder === undefined || !validity || !uid || !/^\d+$/.test(uid)) throw new WorkspaceError("not_found", "There is no such message.");
+  if (folder === undefined || !validity || !uid || !/^\d+$/.test(uid))
+    throw new WorkspaceError("not_found", "There is no such message.");
   return { folder, validity, uid: Number(uid) };
 }
-const bytesOf = (value: ImapValue | undefined) => Buffer.isBuffer(value) ? value : typeof value === "string" ? Buffer.from(value, "utf8") : Buffer.alloc(0);
-const bodyOf = (map: Map<string, ImapValue>) => { for (const [key, value] of map) if (key.startsWith("BODY[")) return bytesOf(value); return Buffer.alloc(0); };
-const flagsOf = (map: Map<string, ImapValue>) => ((map.get("FLAGS") as ImapValue[] | undefined) ?? []).map((flag) => String(flag).toLowerCase());
+const bytesOf = (value: ImapValue | undefined) =>
+  Buffer.isBuffer(value) ? value : typeof value === "string" ? Buffer.from(value, "utf8") : Buffer.alloc(0);
+const bodyOf = (map: Map<string, ImapValue>) => {
+  for (const [key, value] of map) if (key.startsWith("BODY[")) return bytesOf(value);
+  return Buffer.alloc(0);
+};
+const flagsOf = (map: Map<string, ImapValue>) =>
+  ((map.get("FLAGS") as ImapValue[] | undefined) ?? []).map((flag) => String(flag).toLowerCase());
 /** Whether a BODYSTRUCTURE names a part given as an attachment. */
-const attached = (value: ImapValue | undefined): boolean => Array.isArray(value) ? value.some((entry) => (typeof entry === "string" && entry.toLowerCase() === "attachment") || attached(entry)) : false;
+const attached = (value: ImapValue | undefined): boolean =>
+  Array.isArray(value)
+    ? value.some((entry) => (typeof entry === "string" && entry.toLowerCase() === "attachment") || attached(entry))
+    : false;
 
 /** RFC 3501 BODYSTRUCTURE supplies MIME part numbers even when the bytes lie beyond the preview prefix. */
 function imapFiles(value: ImapValue | undefined, id: string, path = "", display = false): MailAttachment[] {
   if (!Array.isArray(value)) return [];
   if (Array.isArray(value[0])) {
     const files: MailAttachment[] = [];
-    for (let i = 0; Array.isArray(value[i]); i++) files.push(...imapFiles(value[i], id, path ? path + "." + (i + 1) : String(i + 1), display));
+    for (let i = 0; Array.isArray(value[i]); i++)
+      files.push(...imapFiles(value[i], id, path ? path + "." + (i + 1) : String(i + 1), display));
     return files;
   }
   const type = String(value[0]).toLowerCase() + "/" + String(value[1]).toLowerCase();
-  const disposition = value.find(item => Array.isArray(item) && typeof item[0] === "string" && /^(inline|attachment)$/i.test(item[0]));
+  const disposition = value.find(
+    (item) => Array.isArray(item) && typeof item[0] === "string" && /^(inline|attachment)$/i.test(item[0]),
+  );
   const role = Array.isArray(disposition) ? String(disposition[0]).toLowerCase() : undefined;
   if (!display && role !== "attachment" && value[3]) return [];
   function parameter(parameters: ImapValue | undefined, key: string) {
@@ -82,17 +144,29 @@ function imapFiles(value: ImapValue | undefined, id: string, path = "", display 
     }
     return decodeMimeParameters(entries).get(key);
   }
-  const name = mimeFileName(type, role, parameter(Array.isArray(disposition) ? disposition[1] : null, "filename") ?? parameter(value[2], "name"));
+  const name = mimeFileName(
+    type,
+    role,
+    parameter(Array.isArray(disposition) ? disposition[1] : null, "filename") ?? parameter(value[2], "name"),
+  );
   if (!name) return [];
   const cid = value[3] ? String(value[3]).replace(/^<|>$/g, "") : undefined;
-  return [{ blobId: id + "/" + (path || "1"), type, name, size: Number(value[6]) || 0,
-    ...(cid && { cid, inline: role !== "attachment" }) }];
+  return [
+    {
+      blobId: id + "/" + (path || "1"),
+      type,
+      name,
+      size: Number(value[6]) || 0,
+      ...(cid && { cid, inline: role !== "attachment" }),
+    },
+  ];
 }
 
 /** Only structural part numbers can reach FETCH. Never fetch a named text attachment as the message body. */
 function textParts(value: ImapValue | undefined, path = "", depth = 0): string[] {
   if (!Array.isArray(value) || depth >= MAX_MIME_DEPTH) return [];
-  if (!Array.isArray(value[0])) return String(value[0]).toLowerCase() === "text" && !imapFiles(value, "", path, true).length ? [path || "1"] : [];
+  if (!Array.isArray(value[0]))
+    return String(value[0]).toLowerCase() === "text" && !imapFiles(value, "", path, true).length ? [path || "1"] : [];
   const parts: string[] = [];
   for (let i = 0; Array.isArray(value[i]); i++) {
     parts.push(...textParts(value[i], path ? path + "." + (i + 1) : String(i + 1), depth + 1));
@@ -102,29 +176,50 @@ function textParts(value: ImapValue | undefined, path = "", depth = 0): string[]
 
 /** The folders a role is found in. */
 function rolesOf(list: ImapFolder[]) {
-  const folders = list.filter(folder => !folder.flags.includes("\\noselect"));
-  const find = (role: keyof typeof USUAL | "all") => folders.find((folder) => folder.flags.includes(role === "spam" ? "\\junk" : `\\${role}`))?.name
-    ?? (role === "all" ? undefined : folders.find((folder) => USUAL[role].test(folder.name))?.name);
-  return { inbox: folders.find((folder) => folder.name.toUpperCase() === "INBOX")?.name ?? "INBOX", sent: find("sent"), drafts: find("drafts"), spam: find("spam"), trash: find("trash"), archive: find("archive"), all: find("all") };
+  const folders = list.filter((folder) => !folder.flags.includes("\\noselect"));
+  const find = (role: keyof typeof USUAL | "all") =>
+    folders.find((folder) => folder.flags.includes(role === "spam" ? "\\junk" : `\\${role}`))?.name ??
+    (role === "all" ? undefined : folders.find((folder) => USUAL[role].test(folder.name))?.name);
+  return {
+    inbox: folders.find((folder) => folder.name.toUpperCase() === "INBOX")?.name ?? "INBOX",
+    sent: find("sent"),
+    drafts: find("drafts"),
+    spam: find("spam"),
+    trash: find("trash"),
+    archive: find("archive"),
+    all: find("all"),
+  };
 }
 
 export function imapProvider(credentials: MailCredentials) {
   type Login = Awaited<ReturnType<MailCredentials["imap"]>>;
-  const refusedWhat = (secret: ImapSecret) => typeof secret === "string" ? "the password" : "the sign-in";
+  const refusedWhat = (secret: ImapSecret) => (typeof secret === "string" ? "the password" : "the sign-in");
 
   /**
    * Signs in to one of the mailbox's servers: a token the server refuses is renewed once and tried again; a password
    * or a token it still refuses marks the mailbox `reconnect`. The secret that worked is answered, for the next server.
    */
-  async function signedIn<T>(workspace: string, login: Login, what: "IMAP" | "SMTP", open: (secret: ImapSecret) => Promise<T>): Promise<{ value: T; secret: ImapSecret }> {
+  async function signedIn<T>(
+    workspace: string,
+    login: Login,
+    what: "IMAP" | "SMTP",
+    open: (secret: ImapSecret) => Promise<T>,
+  ): Promise<{ value: T; secret: ImapSecret }> {
     let secret = login.secret;
     for (let attempt = 0; ; attempt++) {
       try {
         return { value: await open(secret), secret };
       } catch (error) {
         if (error instanceof SignInRefused) {
-          if (attempt === 0 && login.renew) { secret = await login.renew(); continue; }
-          throw await credentials.lapse(workspace, login.binding, `the ${what} server no longer takes ${refusedWhat(secret)}.`);
+          if (attempt === 0 && login.renew) {
+            secret = await login.renew();
+            continue;
+          }
+          throw await credentials.lapse(
+            workspace,
+            login.binding,
+            `the ${what} server no longer takes ${refusedWhat(secret)}.`,
+          );
         }
         if (error instanceof OAuthUnsupported) throw await credentials.lapse(workspace, login.binding, error.message);
         throw new WorkspaceError("unavailable", (error as Error).message, { retryable: true });
@@ -133,23 +228,37 @@ export function imapProvider(credentials: MailCredentials) {
   }
 
   /** Opens the mailbox with its person's password or token; one the server no longer takes marks it `reconnect`. */
-  async function within<T>(workspace: string, access: MailboxAccess, work: (session: ImapSession, binding: MailBindingRecord, login: Login) => Promise<T>): Promise<T> {
+  async function within<T>(
+    workspace: string,
+    access: MailboxAccess,
+    work: (session: ImapSession, binding: MailBindingRecord, login: Login) => Promise<T>,
+  ): Promise<T> {
     const login = await credentials.imap(workspace, access);
     const { binding } = login;
     if (!binding.server) throw await credentials.lapse(workspace, binding, "its servers are not known.");
-    const { value: session, secret } = await signedIn(workspace, login, "IMAP", (secret) => imapSession(binding.server!.imap, binding.server!.user, secret));
+    const { value: session, secret } = await signedIn(workspace, login, "IMAP", (secret) =>
+      imapSession(binding.server!.imap, binding.server!.user, secret),
+    );
     try {
       // The SMTP server is given what the IMAP server took: a token renewed there is not renewed again.
       return await work(session, binding, { ...login, secret });
     } catch (error) {
-      if (error instanceof ServerUnreachable) throw new WorkspaceError("unavailable", error.message, { retryable: true });
+      if (error instanceof ServerUnreachable)
+        throw new WorkspaceError("unavailable", error.message, { retryable: true });
       throw error;
     } finally {
       await session.logout().catch(() => undefined);
     }
   }
 
-  async function summaries(session: ImapSession, folder: string, validity: string, uids: number[], fileLinkHeaders: Map<string, string>, drafts?: string): Promise<(MailSummary & { at: number })[]> {
+  async function summaries(
+    session: ImapSession,
+    folder: string,
+    validity: string,
+    uids: number[],
+    fileLinkHeaders: Map<string, string>,
+    drafts?: string,
+  ): Promise<(MailSummary & { at: number })[]> {
     const fetched = await session.fetch(uids, `UID FLAGS INTERNALDATE BODYSTRUCTURE BODY.PEEK[]<0.${START}>`);
     return fetched.map((map) => {
       const parsed = parseMessage(bodyOf(map));
@@ -162,22 +271,47 @@ export function imapProvider(credentials: MailCredentials) {
       if (links) fileLinkHeaders.set(id, links);
       const attachments = imapFiles(map.get("BODYSTRUCTURE"), id);
       // A few servers omit extended BODYSTRUCTURE fields. The bounded MIME prefix still identifies smaller attachments.
-      if (!attachments.length) attachments.push(...listedAttachments(parsed.attachments).map(file => ({
-        name: file.name, type: file.type, size: file.size, blobId: id + "/" + file.blobId,
-      })));
+      if (!attachments.length)
+        attachments.push(
+          ...listedAttachments(parsed.attachments).map((file) => ({
+            name: file.name,
+            type: file.type,
+            size: file.size,
+            blobId: id + "/" + file.blobId,
+          })),
+        );
       return {
         ...((folder === drafts || flags.includes("\\draft")) && { draft: true }),
-        id, ...(attachments.length ? { attachments } : {}), ...(messageId ? { messageId } : {}), from: addressesOf(parsed.header("from"))[0] ?? "", to: addressesOf(parsed.header("to")),
-        subject: parsed.header("subject") ?? "", receivedAt: at, at, ...(sentDateOf(parsed.header("date")) ? { sent: sentDateOf(parsed.header("date")) } : {}), preview: previewOf(parsed.text), unread: !flags.includes("\\seen"), starred: flags.includes("\\flagged"), hasAttachment: attached(map.get("BODYSTRUCTURE")),
+        id,
+        ...(attachments.length ? { attachments } : {}),
+        ...(messageId ? { messageId } : {}),
+        from: addressesOf(parsed.header("from"))[0] ?? "",
+        to: addressesOf(parsed.header("to")),
+        subject: parsed.header("subject") ?? "",
+        receivedAt: at,
+        at,
+        ...(sentDateOf(parsed.header("date")) ? { sent: sentDateOf(parsed.header("date")) } : {}),
+        preview: previewOf(parsed.text),
+        unread: !flags.includes("\\seen"),
+        starred: flags.includes("\\flagged"),
+        hasAttachment: attached(map.get("BODYSTRUCTURE")),
       };
     });
   }
 
-  async function read(session: ImapSession, place: Place, roles: ReturnType<typeof rolesOf>, display = false): Promise<{ message: MailMessage; raw: Buffer } | undefined> {
+  async function read(
+    session: ImapSession,
+    place: Place,
+    roles: ReturnType<typeof rolesOf>,
+    display = false,
+  ): Promise<{ message: MailMessage; raw: Buffer } | undefined> {
     const validity = await session.select(place.folder);
     if (validity !== place.validity) return undefined;
-    const rows = await session.fetch([place.uid], display ? "UID FLAGS INTERNALDATE BODYSTRUCTURE BODY.PEEK[HEADER]" : "UID FLAGS INTERNALDATE BODY.PEEK[]");
-    const map = rows.find(row => Number(row.get("UID")) === place.uid);
+    const rows = await session.fetch(
+      [place.uid],
+      display ? "UID FLAGS INTERNALDATE BODYSTRUCTURE BODY.PEEK[HEADER]" : "UID FLAGS INTERNALDATE BODY.PEEK[]",
+    );
+    const map = rows.find((row) => Number(row.get("UID")) === place.uid);
     if (!map) return undefined;
     let raw = bodyOf(map);
     const structure = map.get("BODYSTRUCTURE");
@@ -207,30 +341,54 @@ export function imapProvider(credentials: MailCredentials) {
     if (flags.includes("\\deleted")) return undefined;
     const id = idOf(place);
     const messageId = messageIdsOf(parsed.header("message-id"))[0];
-    const role = (["inbox", "sent", "drafts", "trash"] as const).find(folder => roles[folder] === place.folder);
+    const role = (["inbox", "sent", "drafts", "trash"] as const).find((folder) => roles[folder] === place.folder);
     return {
       raw,
       message: {
-        id, threadId: id, ...(messageId ? { messageId } : {}), from: addressesOf(parsed.header("from"))[0] ?? "", to: addressesOf(parsed.header("to")),
-        cc: addressesOf(parsed.header("cc")), bcc: addressesOf(parsed.header("bcc")), replyTo: addressesOf(parsed.header("reply-to")), subject: parsed.header("subject") ?? "",
-        receivedAt: Date.parse(String(map.get("INTERNALDATE") ?? "")) || 0, ...(sentDateOf(parsed.header("date")) ? { sent: sentDateOf(parsed.header("date")) } : {}),
-        ...(languagesOf(parsed.header("content-language")) ? { language: languagesOf(parsed.header("content-language")) } : {}),
-        preview: previewOf(parsed.text), unread: !flags.includes("\\seen"), starred: flags.includes("\\flagged"), text: parsed.text,
-        attachments: files.length ? files : parsed.attachments.map((file) => ({ blobId: `${id}/${file.part}`, name: file.name, type: file.type, size: file.size, ...(file.cid ? { cid: file.cid } : {}), ...(file.inline ? { inline: true } : {}) })),
-        ...(parsed.html ? { html: parsed.html } : {}), hasAttachment: files.length > 0 || parsed.attachments.length > 0,
-        inReplyTo: messageIdsOf(parsed.header("in-reply-to")), references: messageIdsOf(parsed.header("references")),
+        id,
+        threadId: id,
+        ...(messageId ? { messageId } : {}),
+        from: addressesOf(parsed.header("from"))[0] ?? "",
+        to: addressesOf(parsed.header("to")),
+        cc: addressesOf(parsed.header("cc")),
+        bcc: addressesOf(parsed.header("bcc")),
+        replyTo: addressesOf(parsed.header("reply-to")),
+        subject: parsed.header("subject") ?? "",
+        receivedAt: Date.parse(String(map.get("INTERNALDATE") ?? "")) || 0,
+        ...(sentDateOf(parsed.header("date")) ? { sent: sentDateOf(parsed.header("date")) } : {}),
+        ...(languagesOf(parsed.header("content-language"))
+          ? { language: languagesOf(parsed.header("content-language")) }
+          : {}),
+        preview: previewOf(parsed.text),
+        unread: !flags.includes("\\seen"),
+        starred: flags.includes("\\flagged"),
+        text: parsed.text,
+        attachments: files.length
+          ? files
+          : parsed.attachments.map((file) => ({
+              blobId: `${id}/${file.part}`,
+              name: file.name,
+              type: file.type,
+              size: file.size,
+              ...(file.cid ? { cid: file.cid } : {}),
+              ...(file.inline ? { inline: true } : {}),
+            })),
+        ...(parsed.html ? { html: parsed.html } : {}),
+        hasAttachment: files.length > 0 || parsed.attachments.length > 0,
+        inReplyTo: messageIdsOf(parsed.header("in-reply-to")),
+        references: messageIdsOf(parsed.header("references")),
         // Some servers accept \Draft on APPEND but omit it on subsequent FETCH responses.
         draft: role === "drafts" || flags.includes("\\draft"),
-        folders: [...role ? [role] : [], ...role === "trash" ? [] : ["all" as const]],
+        folders: [...(role ? [role] : []), ...(role === "trash" ? [] : ["all" as const])],
       },
     };
   }
 
   async function draftPlace(session: ImapSession, folder: string, id: string): Promise<Place> {
     const place = placeOf(id);
-    if (place.folder === folder && await session.select(folder) === place.validity) {
+    if (place.folder === folder && (await session.select(folder)) === place.validity) {
       const rows = await session.fetch([place.uid], "UID FLAGS");
-      const message = rows.find(row => Number(row.get("UID")) === place.uid);
+      const message = rows.find((row) => Number(row.get("UID")) === place.uid);
       if (message && Array.isArray(message.get("FLAGS")) && !flagsOf(message).includes("\\deleted")) return place;
     }
     throw new WorkspaceError("not_found", "The mailbox has no such draft.");
@@ -239,16 +397,25 @@ export function imapProvider(credentials: MailCredentials) {
   async function removeDraft(session: ImapSession, place: Place, capabilities: string[]) {
     await session.store([place.uid], true, "\\Deleted");
     // EXPUNGE without a UID would delete messages a different client marked in this folder.
-    if (capabilities.includes("UIDPLUS") || capabilities.includes("IMAP4REV2")) await session.run(`UID EXPUNGE ${place.uid}`);
+    if (capabilities.includes("UIDPLUS") || capabilities.includes("IMAP4REV2"))
+      await session.run(`UID EXPUNGE ${place.uid}`);
   }
 
-  async function attachmentBytes(session: ImapSession, roles: ReturnType<typeof rolesOf>, attachments: OutgoingDraft["attachments"]) {
+  async function attachmentBytes(
+    session: ImapSession,
+    roles: ReturnType<typeof rolesOf>,
+    attachments: OutgoingDraft["attachments"],
+  ) {
     const files = [];
     for (const file of attachments ?? []) {
-      if ("bytes" in file) { files.push(file); continue; }
+      if ("bytes" in file) {
+        files.push(file);
+        continue;
+      }
       const at = file.blobId.indexOf("/");
       const original = await read(session, placeOf(file.blobId.slice(0, at)), roles);
-      const part = original && parseMessage(original.raw).attachments.find((entry) => entry.part === file.blobId.slice(at + 1));
+      const part =
+        original && parseMessage(original.raw).attachments.find((entry) => entry.part === file.blobId.slice(at + 1));
       if (!part) throw new WorkspaceError("not_found", `The message has no file ${file.name}.`);
       files.push({ name: file.name, type: file.type, bytes: part.bytes });
     }
@@ -257,8 +424,14 @@ export function imapProvider(credentials: MailCredentials) {
 
   function criteria(query: MailSearch): (string | Buffer)[] {
     const found: (string | Buffer)[] = ["NOT", "DELETED"];
-    const add = (key: string, value: string | undefined) => { if (value) found.push(key, astring(value)); };
-    add("FROM", query.from); add("TO", query.to); add("SUBJECT", query.subject); add("BODY", query.body); add("TEXT", query.text);
+    const add = (key: string, value: string | undefined) => {
+      if (value) found.push(key, astring(value));
+    };
+    add("FROM", query.from);
+    add("TO", query.to);
+    add("SUBJECT", query.subject);
+    add("BODY", query.body);
+    add("TEXT", query.text);
     // SEARCH's dates are days (RFC 3501): the day is asked of the server, the time kept here.
     if (query.after !== undefined) found.push("SINCE", searchDate(query.after));
     if (query.before !== undefined) found.push("BEFORE", searchDate(query.before + DAY));
@@ -266,34 +439,49 @@ export function imapProvider(credentials: MailCredentials) {
   }
 
   function places(folder: MailFolder, roles: ReturnType<typeof rolesOf>, listed: ImapFolder[]) {
-    if (folder === "all" && !roles.all) return listed.filter(entry => entry.name !== roles.trash && !entry.flags.some(flag => ["\\noselect", "\\junk"].includes(flag))).map(entry => entry.name);
+    if (folder === "all" && !roles.all)
+      return listed
+        .filter(
+          (entry) => entry.name !== roles.trash && !entry.flags.some((flag) => ["\\noselect", "\\junk"].includes(flag)),
+        )
+        .map((entry) => entry.name);
     const name = roles[folder];
     return name ? [name] : [];
   }
 
-  const unsupported = () => { throw new WorkspaceError("unsupported", imapReasons.sharedMailboxes!); };
+  const unsupported = () => {
+    throw new WorkspaceError("unsupported", imapReasons.sharedMailboxes!);
+  };
 
-  const provider: MailProvider & { check(server: NonNullable<MailBindingRecord["server"]>, secret: ImapSecret): Promise<ImapFeatures> } = {
+  const provider: MailProvider & {
+    check(server: NonNullable<MailBindingRecord["server"]>, secret: ImapSecret): Promise<ImapFeatures>;
+  } = {
     kind: "imap",
     abilities: imapAbilities,
     // An IMAP server may be the organization's or an outside one; the workspace cannot tell, so it is declared outside.
     regional: { sentDate: "offset", receivedDate: true, contentLanguage: true, storage: "provider" },
     unsupportedConditions: imapUnsupported,
-    async state() { return { configured: true, ready: true, server: "IMAP" }; },
+    async state() {
+      return { configured: true, ready: true, server: "IMAP" };
+    },
     async list(workspace, mailbox, query) {
       return (await provider.search(workspace, { address: mailbox }, { folder: "inbox", limit: query.limit })).messages;
     },
     async inboxCounts(workspace, access) {
-      return within(workspace, access, session => session.counts("INBOX"));
+      return within(workspace, access, (session) => session.counts("INBOX"));
     },
     async inboxChanges(workspace, access, limit) {
-      return within(workspace, access, async session => {
+      return within(workspace, access, async (session) => {
         const validity = await session.select("INBOX");
         const { rows } = await session.sequenceWindow(0, Math.max(25, limit));
-        return rows.filter(row => !flagsOf(row).includes("\\deleted")).map(row => ({
-          id: idOf({ folder: "INBOX", validity, uid: Number(row.get("UID")) }),
-          receivedAt: Date.parse(String(row.get("INTERNALDATE"))) || 0,
-        })).sort((left, right) => placeOf(right.id).uid - placeOf(left.id).uid).slice(0, limit);
+        return rows
+          .filter((row) => !flagsOf(row).includes("\\deleted"))
+          .map((row) => ({
+            id: idOf({ folder: "INBOX", validity, uid: Number(row.get("UID")) }),
+            receivedAt: Date.parse(String(row.get("INTERNALDATE"))) || 0,
+          }))
+          .sort((left, right) => placeOf(right.id).uid - placeOf(left.id).uid)
+          .slice(0, limit);
       });
     },
     async search(workspace, access, query, purpose): Promise<ProviderMailPage> {
@@ -306,9 +494,10 @@ export function imapProvider(credentials: MailCredentials) {
         if (where.length === 1 && !exact && !query.from && !query.to && !query.subject && !query.body && !query.text) {
           const folder = where[0];
           const validity = await session.select(folder);
-          const page = purpose === "background"
-            ? await session.sequenceWindow(position, Math.max(25, query.limit))
-            : await session.window(position, query.limit);
+          const page =
+            purpose === "background"
+              ? await session.sequenceWindow(position, Math.max(25, query.limit))
+              : await session.window(position, query.limit);
           if (page) {
             const recent = query.folder === "inbox" ? await credentials.recent?.(workspace, access) : undefined;
             const headers = new Map<string, string>();
@@ -323,15 +512,35 @@ export function imapProvider(credentials: MailCredentials) {
               if (ids.length >= query.limit) break;
               ids.push(id);
               const cached = recent?.summary(id);
-              if (!cached) { missing.push(uid); continue; }
+              if (!cached) {
+                missing.push(uid);
+                continue;
+              }
               if (cached.links) headers.set(id, cached.links);
-              byId.set(id, { ...cached.message, draft: folder === roles.drafts || flags.includes("\\draft"), unread: !flags.includes("\\seen"), starred: flags.includes("\\flagged") });
+              byId.set(id, {
+                ...cached.message,
+                draft: folder === roles.drafts || flags.includes("\\draft"),
+                unread: !flags.includes("\\seen"),
+                starred: flags.includes("\\flagged"),
+              });
             }
-            for (const { at: _at, ...message } of await summaries(session, folder, validity, missing, headers, roles.drafts)) {
+            for (const { at: _at, ...message } of await summaries(
+              session,
+              folder,
+              validity,
+              missing,
+              headers,
+              roles.drafts,
+            )) {
               byId.set(message.id, message);
               recent?.remember(message, headers.get(message.id));
             }
-            return { messages: ids.flatMap(id => byId.get(id) ?? []), total: page.total, position, fileLinkHeaders: headers };
+            return {
+              messages: ids.flatMap((id) => byId.get(id) ?? []),
+              total: page.total,
+              position,
+              fileLinkHeaders: headers,
+            };
           }
         }
         // Every folder's matches with their times, newest first; only the page shown is read further.
@@ -341,12 +550,24 @@ export function imapProvider(credentials: MailCredentials) {
           const uids = await session.search(criteria(query));
           if (!uids.length) continue;
           if (where.length > 1 || exact) {
-            for (const map of await session.fetch(uids, "UID INTERNALDATE")) found.push({ folder: name, validity, uid: Number(map.get("UID")), at: Date.parse(String(map.get("INTERNALDATE") ?? "")) || 0 });
+            for (const map of await session.fetch(uids, "UID INTERNALDATE"))
+              found.push({
+                folder: name,
+                validity,
+                uid: Number(map.get("UID")),
+                at: Date.parse(String(map.get("INTERNALDATE") ?? "")) || 0,
+              });
           } else {
             for (const uid of uids) found.push({ folder: name, validity, uid, at: uid });
           }
         }
-        const kept = found.filter((entry) => !exact || ((query.after === undefined || entry.at >= query.after) && (query.before === undefined || entry.at < query.before)))
+        const kept = found
+          .filter(
+            (entry) =>
+              !exact ||
+              ((query.after === undefined || entry.at >= query.after) &&
+                (query.before === undefined || entry.at < query.before)),
+          )
           .sort((left, right) => right.at - left.at);
         const page = kept.slice(position, position + query.limit);
         const messages: MailSummary[] = [];
@@ -355,7 +576,18 @@ export function imapProvider(credentials: MailCredentials) {
           const mine = page.filter((entry) => entry.folder === name);
           if (!mine.length) continue;
           await session.select(name);
-          messages.push(...(await summaries(session, name, mine[0].validity, mine.map((entry) => entry.uid), fileLinkHeaders, roles.drafts)).map(({ at: _at, ...summary }) => summary));
+          messages.push(
+            ...(
+              await summaries(
+                session,
+                name,
+                mine[0].validity,
+                mine.map((entry) => entry.uid),
+                fileLinkHeaders,
+                roles.drafts,
+              )
+            ).map(({ at: _at, ...summary }) => summary),
+          );
         }
         const order = new Map(page.map((entry, index) => [idOf(entry), index]));
         messages.sort((left, right) => (order.get(left.id) ?? 0) - (order.get(right.id) ?? 0));
@@ -363,7 +595,7 @@ export function imapProvider(credentials: MailCredentials) {
       });
     },
     async watchInbox(workspace, access, signal, listening, changed) {
-      return within(workspace, access, async session => {
+      return within(workspace, access, async (session) => {
         const offered = await session.capabilities();
         if (signal.aborted) return;
         if (!(offered.includes("IDLE") || offered.includes("IMAP4REV2"))) return "unsupported";
@@ -372,7 +604,7 @@ export function imapProvider(credentials: MailCredentials) {
       });
     },
     async folders(workspace, access) {
-      return within(workspace, access, async session => {
+      return within(workspace, access, async (session) => {
         const listed = await session.list();
         const roles = rolesOf(listed);
         const offered = await session.capabilities();
@@ -389,7 +621,10 @@ export function imapProvider(credentials: MailCredentials) {
               // A server without UID EXPUNGE keeps discarded drafts flagged until another client expunges.
               if (!expungesDrafts && name === roles.drafts) {
                 await session.select(name);
-                entry = { total: (await session.search(["UNDELETED"])).length, unread: (await session.search(["UNDELETED", "UNSEEN"])).length };
+                entry = {
+                  total: (await session.search(["UNDELETED"])).length,
+                  unread: (await session.search(["UNDELETED", "UNSEEN"])).length,
+                };
               } else entry = await session.counts(name);
               counts.set(name, entry);
             }
@@ -402,7 +637,7 @@ export function imapProvider(credentials: MailCredentials) {
       });
     },
     async saveDraft(workspace, access, draft, replaces) {
-      return within(workspace, access, async session => {
+      return within(workspace, access, async (session) => {
         const roles = rolesOf(await session.list());
         const folder = roles.drafts;
         if (!folder) throw new WorkspaceError("unsupported", "The IMAP server has no Drafts folder.");
@@ -412,19 +647,21 @@ export function imapProvider(credentials: MailCredentials) {
         const previous = replaces ? await draftPlace(session, folder, replaces) : undefined;
         const atomic = previous && capabilities.includes("REPLACE");
         const assigned = await session.append(folder, "\\Draft \\Seen", raw, atomic ? previous.uid : undefined);
-        const validity = assigned?.validity ?? await session.select(folder);
+        const validity = assigned?.validity ?? (await session.select(folder));
         const uid = assigned?.uid ?? (await session.search(["HEADER", "Message-ID", astring(draft.messageId)]))[0];
-        const found = uid && await read(session, { folder, validity, uid }, roles);
-        if (!found || found.message.messageId !== draft.messageId) throw new WorkspaceError("unavailable", "The IMAP server did not return the saved draft.");
+        const found = uid && (await read(session, { folder, validity, uid }, roles));
+        if (!found || found.message.messageId !== draft.messageId)
+          throw new WorkspaceError("unavailable", "The IMAP server did not return the saved draft.");
         if (previous && !atomic) await removeDraft(session, await draftPlace(session, folder, replaces!), capabilities);
         return { id: found.message.id, attachments: found.message.attachments };
       });
     },
     async move(workspace, access, ids, to) {
-      await within(workspace, access, async session => {
+      await within(workspace, access, async (session) => {
         const offered = await session.capabilities();
         const target = rolesOf(await session.list())[to];
-        if (!target || !(offered.includes("MOVE") || offered.includes("IMAP4REV2"))) throw new WorkspaceError("unsupported", "The IMAP server does not support moving to this folder.");
+        if (!target || !(offered.includes("MOVE") || offered.includes("IMAP4REV2")))
+          throw new WorkspaceError("unsupported", "The IMAP server does not support moving to this folder.");
         const grouped = new Map<string, Place[]>();
         for (const id of ids) {
           const place = placeOf(id);
@@ -434,14 +671,19 @@ export function imapProvider(credentials: MailCredentials) {
         }
         for (const [folder, places] of grouped) {
           const validity = await session.select(folder);
-          const uids = places.map(place => place.uid);
-          if (places.some(place => place.validity !== validity) || (await session.fetch(uids, "UID FLAGS")).filter(map => !flagsOf(map).includes("\\deleted")).length !== places.length) throw new WorkspaceError("not_found", "The source folder no longer has these messages.");
+          const uids = places.map((place) => place.uid);
+          if (
+            places.some((place) => place.validity !== validity) ||
+            (await session.fetch(uids, "UID FLAGS")).filter((map) => !flagsOf(map).includes("\\deleted")).length !==
+              places.length
+          )
+            throw new WorkspaceError("not_found", "The source folder no longer has these messages.");
           if (folder !== target) await session.run(`UID MOVE ${uids.join(",")} `, astring(target));
         }
       });
     },
     async discardDraft(workspace, access, id) {
-      return within(workspace, access, async session => {
+      return within(workspace, access, async (session) => {
         const { drafts } = rolesOf(await session.list());
         if (!drafts) throw new WorkspaceError("unsupported", "The IMAP server has no Drafts folder.");
         const capabilities = await session.capabilities();
@@ -454,7 +696,7 @@ export function imapProvider(credentials: MailCredentials) {
         const recent = await credentials.recent?.(workspace, access);
         const cached = recent?.body(id);
         if (cached) {
-          if (await session.select(place.folder) !== place.validity) return;
+          if ((await session.select(place.folder)) !== place.validity) return;
           const [row] = await session.fetch([place.uid], "UID FLAGS");
           if (!row) return;
           const flags = flagsOf(row);
@@ -470,10 +712,17 @@ export function imapProvider(credentials: MailCredentials) {
     async mark(workspace, access, messages, seen) {
       await within(workspace, access, async (session) => {
         const byFolder = new Map<string, Place[]>();
-        for (const id of messages) { const place = placeOf(id); byFolder.set(place.folder, [...byFolder.get(place.folder) ?? [], place]); }
+        for (const id of messages) {
+          const place = placeOf(id);
+          byFolder.set(place.folder, [...(byFolder.get(place.folder) ?? []), place]);
+        }
         for (const [folder, places] of byFolder) {
           const validity = await session.select(folder);
-          await session.store(places.filter((place) => place.validity === validity).map((place) => place.uid), seen, "\\Seen");
+          await session.store(
+            places.filter((place) => place.validity === validity).map((place) => place.uid),
+            seen,
+            "\\Seen",
+          );
         }
       });
     },
@@ -482,15 +731,18 @@ export function imapProvider(credentials: MailCredentials) {
       return within(workspace, access, async (session) => {
         const flags = async () => {
           const entries = await session.fetch([place.uid], "UID FLAGS");
-          const entry = entries.find(item => Number(item.get("UID")) === place.uid);
+          const entry = entries.find((item) => Number(item.get("UID")) === place.uid);
           const flags = entry && flagsOf(entry);
-          if (!flags || flags.includes("\\deleted")) throw new WorkspaceError("not_found", "The mailbox has no such message.");
+          if (!flags || flags.includes("\\deleted"))
+            throw new WorkspaceError("not_found", "The mailbox has no such message.");
           return flags;
         };
-        if (await session.select(place.folder) !== place.validity) throw new WorkspaceError("not_found", "The message's folder has changed.");
-        await change((await flags()).includes("\\flagged"), async next => {
+        if ((await session.select(place.folder)) !== place.validity)
+          throw new WorkspaceError("not_found", "The message's folder has changed.");
+        await change((await flags()).includes("\\flagged"), async (next) => {
           await session.store([place.uid], next, "\\Flagged");
-          if ((await flags()).includes("\\flagged") !== next) throw new WorkspaceError("forbidden", "The IMAP server did not change this message's flag.");
+          if ((await flags()).includes("\\flagged") !== next)
+            throw new WorkspaceError("forbidden", "The IMAP server did not change this message's flag.");
         });
       });
     },
@@ -499,7 +751,8 @@ export function imapProvider(credentials: MailCredentials) {
       const place = placeOf(attachment.blobId.slice(0, at));
       return within(workspace, access, async (session) => {
         const found = await read(session, place, rolesOf(await session.list()));
-        const file = found && parseMessage(found.raw).attachments.find((entry) => entry.part === attachment.blobId.slice(at + 1));
+        const file =
+          found && parseMessage(found.raw).attachments.find((entry) => entry.part === attachment.blobId.slice(at + 1));
         if (!file) throw new WorkspaceError("not_found", "The message has no such file.");
         return file.bytes;
       });
@@ -510,24 +763,50 @@ export function imapProvider(credentials: MailCredentials) {
      */
     async send(workspace, mailbox, message: OutgoingMessage, sendOptions): Promise<SendOutcome> {
       const access = typeof mailbox === "string" ? { address: mailbox } : mailbox;
-      const everyone = [...message.to, ...message.cc ?? [], ...message.bcc ?? []];
+      const everyone = [...message.to, ...(message.cc ?? []), ...(message.bcc ?? [])];
       return within(workspace, access, async (session, binding, login) => {
         const roles = rolesOf(await session.list());
         if (sendOptions?.retry && roles.sent) {
           await session.select(roles.sent);
           const found = await session.search(["HEADER", "Message-ID", astring(`<${message.messageId}>`)]);
-          if (found.length) return { send: message.send, messageId: message.messageId, state: "submitted", recipients: everyone.map((address) => ({ address, state: "accepted" })), found: true };
+          if (found.length)
+            return {
+              send: message.send,
+              messageId: message.messageId,
+              state: "submitted",
+              recipients: everyone.map((address) => ({ address, state: "accepted" })),
+              found: true,
+            };
         }
         const files = await attachmentBytes(session, roles, message.attachments);
         const raw = writeMessage(message, files);
-        const { value: recipients } = await signedIn(workspace, login, "SMTP", (secret) => smtpSend(binding.server!.smtp, binding.server!.user, secret, binding.address, everyone, raw, sendOptions?.beforeSmtpData));
+        const { value: recipients } = await signedIn(workspace, login, "SMTP", (secret) =>
+          smtpSend(
+            binding.server!.smtp,
+            binding.server!.user,
+            secret,
+            binding.address,
+            everyone,
+            raw,
+            sendOptions?.beforeSmtpData,
+          ),
+        );
         const accepted = recipients.filter((outcome) => outcome.state === "accepted").length;
         if (accepted && roles.sent) await session.append(roles.sent, "\\Seen", raw).catch(() => undefined);
-        return { send: message.send, messageId: message.messageId, state: accepted === recipients.length ? "submitted" : accepted ? "partial" : "refused", recipients };
+        return {
+          send: message.send,
+          messageId: message.messageId,
+          state: accepted === recipients.length ? "submitted" : accepted ? "partial" : "refused",
+          recipients,
+        };
       });
     },
-    createShared: unsupported, setSharedMember: unsupported, removeShared: unsupported,
-    async hasMailbox() { return false; },
+    createShared: unsupported,
+    setSharedMember: unsupported,
+    removeShared: unsupported,
+    async hasMailbox() {
+      return false;
+    },
     /** The message as the server keeps it, BODY[] (MAIL-040). */
     async original(workspace, access, id) {
       return within(workspace, access, async (session) => {
@@ -544,8 +823,15 @@ export function imapProvider(credentials: MailCredentials) {
         const roles = rolesOf(await session.list());
         const move = offered.includes("MOVE") || offered.includes("IMAP4REV2");
         await smtpCheck(server.smtp, server.user, secret);
-        return { push: offered.includes("IDLE") || offered.includes("IMAP4REV2"), drafts: Boolean(roles.drafts), archive: move && Boolean(roles.archive), trash: move && Boolean(roles.trash) };
-      } finally { await session.logout(); }
+        return {
+          push: offered.includes("IDLE") || offered.includes("IMAP4REV2"),
+          drafts: Boolean(roles.drafts),
+          archive: move && Boolean(roles.archive),
+          trash: move && Boolean(roles.trash),
+        };
+      } finally {
+        await session.logout();
+      }
     },
   };
   return provider;

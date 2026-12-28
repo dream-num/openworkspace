@@ -27,7 +27,12 @@ function actorContext(id: string, role: ExecutionContext["role"] = "member", wor
   };
 }
 
-function assertStrictlyRestricted(card: ResolvedCard | undefined, expectedType: string, expectedId: string, label: string) {
+function assertStrictlyRestricted(
+  card: ResolvedCard | undefined,
+  expectedType: string,
+  expectedId: string,
+  label: string,
+) {
   assert.ok(card, `${label}: expected a resolved card`);
   assert.equal(card.state, "restricted", `${label}: expected state="restricted", got ${JSON.stringify(card)}`);
   assert.equal(card.ref.type, expectedType, `${label}: ref.type`);
@@ -148,7 +153,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
       const { meeting } = await ok<{ meeting: { id: string; code: string; calendarEventId: string } }>(
         "meet.meeting.create",
         {
-          title: "Executive Roadmap Sync", start: Date.UTC(2027, 5, 1, 12), end: Date.UTC(2027, 5, 1, 13),
+          title: "Executive Roadmap Sync",
+          start: Date.UTC(2027, 5, 1, 12),
+          end: Date.UTC(2027, 5, 1, 13),
           invitees: ["bob"],
           access: "restricted",
           guests: false,
@@ -330,7 +337,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
           title: "Vendor Security Intake",
           description: "Confidential vendor onboarding",
           sections: [{ id: "sec-1", title: "Basics", order: 0, nextAction: { kind: "submit" } }],
-          questions: [{ id: "q-1", sectionId: "sec-1", order: 0, type: "short_answer", title: "Vendor name", required: true }],
+          questions: [
+            { id: "q-1", sectionId: "sec-1", order: 0, type: "short_answer", title: "Vendor name", required: true },
+          ],
         },
         ada,
       );
@@ -352,11 +361,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assertStrictlyRestricted(bobDraftForm, "forms.form", form.id, "forms draft non-reader");
 
       // Publish to specific user audience ["bob"]: bob resolves as respondent, carol stays restricted.
-      await ok(
-        "forms.form.publish",
-        { id: form.id, audience: { kind: "users", userIds: ["bob"] } },
-        ada,
-      );
+      await ok("forms.form.publish", { id: form.id, audience: { kind: "users", userIds: ["bob"] } }, ada);
 
       const [bobPublishedForm] = await links.resolve(bobCtx, [parsedFormRespond!]);
       assert.equal(bobPublishedForm.state, "ok");

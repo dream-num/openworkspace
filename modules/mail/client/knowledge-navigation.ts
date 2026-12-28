@@ -97,7 +97,9 @@ export function openMailPartAnchor(
 /** Registers a listener invoked when `openMailPartAnchor` navigates to a `mailPart` anchor. */
 export function registerMailPassageNavigation(listener: MailNavigationListener): () => void {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /** Canonical passage-navigation descriptor for Mail's `mailPart` anchor kind. */
@@ -154,9 +156,16 @@ export async function resolveMailPartTarget(target: {
       // When a direct `target.anchor` is available, fall through to Mail's anchor resolver so live rights/deletion
       // checks report the exact `unreadable` or `deleted` reason instead of masking it behind a 404 from knowledge.
       if (!anchor) {
-        const reason = failure instanceof CapabilityRefusal && failure.code === "forbidden" ? "unreadable" : "not_found";
+        const reason =
+          failure instanceof CapabilityRefusal && failure.code === "forbidden" ? "unreadable" : "not_found";
         return unavailableTarget(
-          { kind: "mailPart", mailboxId: target.fallbackMailbox || "", messageId: target.passageId, mimePart: "text/plain", startOffset: 0 },
+          {
+            kind: "mailPart",
+            mailboxId: target.fallbackMailbox || "",
+            messageId: target.passageId,
+            mimePart: "text/plain",
+            startOffset: 0,
+          },
           reason,
           revision,
           target.workspace,
@@ -181,11 +190,12 @@ export async function resolveMailPartTarget(target: {
     return await mailApi.resolveAnchor(resolvedInput);
   } catch (failure) {
     const code = failure instanceof CapabilityRefusal ? failure.code : "";
-    const reason = code === "forbidden" || code === "unauthenticated"
-      ? "unreadable"
-      : code === "not_found"
-        ? "deleted"
-        : "not_found";
+    const reason =
+      code === "forbidden" || code === "unauthenticated"
+        ? "unreadable"
+        : code === "not_found"
+          ? "deleted"
+          : "not_found";
     return unavailableTarget({ ...anchor, mailboxId: mailbox }, reason, revision, target.workspace);
   }
 }

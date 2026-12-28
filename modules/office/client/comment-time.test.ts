@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { commentTime } from "./comment-time.ts";
 
-const formats = { dateTime: (at: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", options).format(at).replaceAll("\u202f", " ") };
+const formats = {
+  dateTime: (at: Date, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-US", options).format(at).replaceAll("\u202f", " "),
+};
 const now = new Date(2026, 11, 11, 20, 0);
 const said = (written: string) => commentTime(written, "{time} Today", formats, now);
 
@@ -13,7 +16,9 @@ test("a comment says its time for today, the day before that, and the year once 
 });
 
 test("today is the account's day, whatever the device's time zone", () => {
-  const utc = { dateTime: (at: Date, options: Intl.DateTimeFormatOptions) => formats.dateTime(at, { ...options, timeZone: "UTC" }) };
+  const utc = {
+    dateTime: (at: Date, options: Intl.DateTimeFormatOptions) => formats.dateTime(at, { ...options, timeZone: "UTC" }),
+  };
   const at = new Date("2026-12-10T23:30:00Z");
   const written = `${at.getFullYear()}/${at.getMonth() + 1}/${at.getDate()} ${at.getHours()}:${String(at.getMinutes()).padStart(2, "0")}`;
   assert.equal(commentTime(written, "{time} Today", utc, new Date("2026-12-11T00:30:00Z")), "Dec 10, 11:30 PM");

@@ -4,7 +4,7 @@ import { routes } from "@open-workspace/core/api";
 import fastify from "fastify";
 import { admitCapabilities, capabilityAdmission } from "./admission.ts";
 
-test("RT1: shared admission sheds before work, releases disconnected waiters and recovers in FIFO order", async t => {
+test("RT1: shared admission sheds before work, releases disconnected waiters and recovers in FIFO order", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const pool = { max: 1, waiting: 1 };
   const admission = capabilityAdmission(() => pool);
@@ -15,7 +15,10 @@ test("RT1: shared admission sheds before work, releases disconnected waiters and
     assert.ok(ticket);
     return ticket;
   };
-  const active = take(), other = take(), cancelled = take(), queued = take();
+  const active = take(),
+    other = take(),
+    cancelled = take(),
+    queued = take();
   const rest = Array.from({ length: 6 }, take);
   assert.equal(await active.ready, true);
   assert.equal(admission.acquire("extra"), false);
@@ -27,7 +30,7 @@ test("RT1: shared admission sheds before work, releases disconnected waiters and
   assert.equal(await queued.ready, true);
   t.mock.timers.tick(10_000);
   assert.equal(await after.ready, false);
-  assert.deepEqual(await Promise.all(rest.map(turn => turn.ready)), Array(6).fill(false));
+  assert.deepEqual(await Promise.all(rest.map((turn) => turn.ready)), Array(6).fill(false));
   pool.waiting = 0;
   const recovered = take();
   assert.equal(await recovered.ready, true);
@@ -36,12 +39,17 @@ test("RT1: shared admission sheds before work, releases disconnected waiters and
   other.release();
 });
 
-test("RT1: overload refuses before a capability runs and leaves the health endpoint available", async t => {
+test("RT1: overload refuses before a capability runs and leaves the health endpoint available", async (t) => {
   const app = fastify();
   t.after(() => app.close());
-  app.addHook("onRequest", admitCapabilities(() => ({ max: 1, waiting: 0 })));
+  app.addHook(
+    "onRequest",
+    admitCapabilities(() => ({ max: 1, waiting: 0 })),
+  );
   let resume!: () => void;
-  const held = new Promise<void>(resolve => { resume = resolve; });
+  const held = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
   const url = routes.capability("test.write");
   let writes = 0;
   app.post(url, async () => {
@@ -55,7 +63,7 @@ test("RT1: overload refuses before a capability runs and leaves the health endpo
   const post = async () => app.inject({ method: "POST", url });
   // Two writes run, six wait, and another route can still start.
   const pending = Array.from({ length: 8 }, post);
-  await new Promise(resolve => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
   try {
     const refused = await app.inject({ method: "POST", url: url + "?another=1" });
     assert.equal(refused.statusCode, 503);
@@ -66,12 +74,13 @@ test("RT1: overload refuses before a capability runs and leaves the health endpo
     assert.equal((await app.inject("/health")).statusCode, 200);
     assert.equal((await app.inject({ method: "POST", url: routes.capability("test.read") })).statusCode, 200);
     assert.equal(writes, 2);
-  } finally { resume(); }
+  } finally {
+    resume();
+  }
   for (const reply of await Promise.all(pending)) assert.equal(reply.statusCode, 200);
   assert.equal((await post()).statusCode, 200);
   assert.equal(writes, 9);
 });
-
 
 test("RT1: a full write window holds a burst in order and lets queued reads make progress", async () => {
   const pool = { max: 1, waiting: 1 };
@@ -81,8 +90,11 @@ test("RT1: a full write window holds a burst in order and lets queued reads make
     assert.ok(ticket);
     return ticket;
   };
-  const first = take("send"), second = take("send");
-  const cancelled = take("send"), third = take("send"), fourth = take("send");
+  const first = take("send"),
+    second = take("send");
+  const cancelled = take("send"),
+    third = take("send"),
+    fourth = take("send");
   const read = take("read");
   cancelled.release();
   assert.equal(await cancelled.ready, false);

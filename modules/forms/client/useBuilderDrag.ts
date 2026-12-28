@@ -4,7 +4,8 @@ type MoveItem = (fromSection: number, fromIndex: number, toSection: number, slot
 
 function scrollParent(column: HTMLElement) {
   for (let parent = column.parentElement; parent; parent = parent.parentElement) {
-    if (parent.scrollHeight > parent.clientHeight && /^(auto|scroll)$/.test(getComputedStyle(parent).overflowY)) return parent;
+    if (parent.scrollHeight > parent.clientHeight && /^(auto|scroll)$/.test(getComputedStyle(parent).overflowY))
+      return parent;
   }
   return document.scrollingElement ?? document.documentElement;
 }
@@ -25,7 +26,9 @@ export function useBuilderDrag(moveItem: MoveItem) {
   const cancel = useRef<(() => void) | null>(null);
   // A save already in flight can finish while the pointer is held.
   const move = useRef(moveItem);
-  useLayoutEffect(() => { move.current = moveItem; });
+  useLayoutEffect(() => {
+    move.current = moveItem;
+  });
   useEffect(() => () => cancel.current?.(), []);
 
   const start = (event: ReactPointerEvent<HTMLElement>, section: number, index: number, id: string, label: string) => {
@@ -44,10 +47,13 @@ export function useBuilderDrag(moveItem: MoveItem) {
       cards: Array.from(element.querySelectorAll<HTMLElement>(".fm-card-question")),
       end: element.querySelector<HTMLElement>(".fm-section-add"),
     }));
-    let x = startX, y = startY;
+    let x = startX,
+      y = startY;
     let active = false;
     let indicator: HTMLElement | null = null;
-    let frame = 0, previousTime = 0, remainder = 0;
+    let frame = 0,
+      previousTime = 0,
+      remainder = 0;
     const listeners = new AbortController();
     const { signal } = listeners;
 
@@ -82,7 +88,7 @@ export function useBuilderDrag(moveItem: MoveItem) {
         indicator?.classList.add("fm-drop-before");
       }
       if (speed && (speed < 0 ? scroll.scrollTop > 0 : scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight)) {
-        const distance = speed * elapsed / 1000 + remainder;
+        const distance = (speed * elapsed) / 1000 + remainder;
         const step = Math.trunc(distance);
         remainder = distance - step;
         if (step) scroll.scrollBy({ top: step, behavior: "instant" });
@@ -104,33 +110,46 @@ export function useBuilderDrag(moveItem: MoveItem) {
     }
 
     cancel.current = stop;
-    handle.addEventListener("pointermove", (e) => {
-      if (e.pointerId !== pointerId) return;
-      x = e.clientX;
-      y = e.clientY;
-      if (!active) {
-        if (Math.hypot(x - startX, y - startY) < 4) return;
-        active = true;
-        if (document.activeElement instanceof HTMLElement && column.contains(document.activeElement)) document.activeElement.blur();
-        window.getSelection()?.removeAllRanges();
-        setDragging({ id, label });
-      }
-      schedule();
-    }, { signal });
-    handle.addEventListener("pointerup", (e) => {
-      if (e.pointerId !== pointerId) return;
-      y = e.clientY;
-      const target = active ? destination() : null;
-      stop();
-      if (target) move.current(section, index, target.toSection, target.slot);
-    }, { signal });
+    handle.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerId !== pointerId) return;
+        x = e.clientX;
+        y = e.clientY;
+        if (!active) {
+          if (Math.hypot(x - startX, y - startY) < 4) return;
+          active = true;
+          if (document.activeElement instanceof HTMLElement && column.contains(document.activeElement))
+            document.activeElement.blur();
+          window.getSelection()?.removeAllRanges();
+          setDragging({ id, label });
+        }
+        schedule();
+      },
+      { signal },
+    );
+    handle.addEventListener(
+      "pointerup",
+      (e) => {
+        if (e.pointerId !== pointerId) return;
+        y = e.clientY;
+        const target = active ? destination() : null;
+        stop();
+        if (target) move.current(section, index, target.toSection, target.slot);
+      },
+      { signal },
+    );
     handle.addEventListener("pointercancel", stop, { signal });
     handle.addEventListener("lostpointercapture", stop, { signal });
     window.addEventListener("blur", stop, { signal });
     window.addEventListener("scroll", schedule, { capture: true, signal });
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") stop();
-    }, { signal });
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "Escape") stop();
+      },
+      { signal },
+    );
   };
 
   return { dragging, start, preview };

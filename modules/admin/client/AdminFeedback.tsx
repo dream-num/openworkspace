@@ -1,16 +1,16 @@
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
+import { callCapability } from "@open-workspace/client-core/capabilities";
+import { useT } from "@open-workspace/client-core/i18n";
 import { displayDateTime } from "@open-workspace/client-core/model";
-import { useCallback, useEffect, useState } from "react";
+import { errorText } from "@open-workspace/client-core/shell";
+import { RefreshCw } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   PRODUCT_FEEDBACK_CAPABILITIES,
   validateFeedbackScreenshotDataUrl,
   type ProductFeedbackIssue,
 } from "@open-workspace/core/product-feedback";
-import type { AdminPageProps } from "@open-workspace/client-core/admin";
-import { callCapability } from "@open-workspace/client-core/capabilities";
-import { useT } from "@open-workspace/client-core/i18n";
-import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { RefreshCw } from "@open-workspace/client-core/ui/icons";
+import { useCallback, useEffect, useState } from "react";
 import "./feedback.css";
 
 /*
@@ -30,10 +30,10 @@ export default function AdminFeedback(_props: AdminPageProps) {
     setLoading(true);
     setError("");
     try {
-      const res = await callCapability<{ issues: ProductFeedbackIssue[] }>(
-        PRODUCT_FEEDBACK_CAPABILITIES.list,
-        { limit: 100, includeScreenshotData: false },
-      );
+      const res = await callCapability<{ issues: ProductFeedbackIssue[] }>(PRODUCT_FEEDBACK_CAPABILITIES.list, {
+        limit: 100,
+        includeScreenshotData: false,
+      });
       setIssues(res.issues ?? []);
     } catch (failure) {
       setError(errorText(failure));
@@ -71,17 +71,23 @@ export default function AdminFeedback(_props: AdminPageProps) {
           <p className="ad-lead">{t("admin.feedback.lead")}</p>
         </div>
         <button type="button" className="ad-button" onClick={() => void loadList()} disabled={loading}>
-          <RefreshCw size={16}/>
+          <RefreshCw size={16} />
           <span>{t("admin.feedback.refresh")}</span>
         </button>
       </header>
 
-      {error && <p className="ad-error" role="alert">{error}</p>}
+      {error && (
+        <p className="ad-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {loading ? (
-        <LoadingBar label={t("admin.feedback.loading")}/>
+        <LoadingBar label={t("admin.feedback.loading")} />
       ) : issues.length === 0 ? (
-        <p className="ad-message" data-testid="admin-feedback-empty">{t("admin.feedback.empty")}</p>
+        <p className="ad-message" data-testid="admin-feedback-empty">
+          {t("admin.feedback.empty")}
+        </p>
       ) : (
         <div className="ad-fb-grid">
           <div className="ad-fb-list" role="list">
@@ -99,11 +105,15 @@ export default function AdminFeedback(_props: AdminPageProps) {
                 </div>
                 <div className="ad-fb-badges">
                   {issue.labels.map((label) => (
-                    <span key={label} className="ad-fb-badge">{label}</span>
+                    <span key={label} className="ad-fb-badge">
+                      {label}
+                    </span>
                   ))}
                   {issue.hasScreenshot && (
                     <span className="ad-fb-badge">
-                      {issue.screenshotEdited ? t("admin.feedback.screenshotEdited") : t("admin.feedback.screenshotAttached")}
+                      {issue.screenshotEdited
+                        ? t("admin.feedback.screenshotEdited")
+                        : t("admin.feedback.screenshotAttached")}
                     </span>
                   )}
                 </div>
@@ -121,7 +131,7 @@ export default function AdminFeedback(_props: AdminPageProps) {
 
           <section className="ad-fb-detail" aria-live="polite">
             {loadingDetail ? (
-              <LoadingBar label={t("admin.feedback.loading")}/>
+              <LoadingBar label={t("admin.feedback.loading")} />
             ) : !selected ? (
               <p className="ad-lead">{t("admin.feedback.selectPrompt")}</p>
             ) : (
@@ -130,11 +140,15 @@ export default function AdminFeedback(_props: AdminPageProps) {
                 <div className="ad-fb-badges">
                   <span className="ad-fb-badge">{selected.id}</span>
                   {selected.labels.map((label) => (
-                    <span key={label} className="ad-fb-badge">{label}</span>
+                    <span key={label} className="ad-fb-badge">
+                      {label}
+                    </span>
                   ))}
                 </div>
                 <div className="ad-fb-meta">
-                  <span>{t("admin.feedback.routeLabel")}: <code>{selected.pagePath}</code></span>
+                  <span>
+                    {t("admin.feedback.routeLabel")}: <code>{selected.pagePath}</code>
+                  </span>
                   <span>
                     {selected.reporterIncluded && selected.reporterName
                       ? t("admin.feedback.reporterNamed", { name: selected.reporterName })

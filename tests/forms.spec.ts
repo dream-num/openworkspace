@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { offerCapabilities, downloadSnapshot, editorMenu, openProduct, startEmpty, tool } from "./support/workspace";
 import { resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
+import { offerCapabilities, downloadSnapshot, editorMenu, openProduct, startEmpty, tool } from "./support/workspace";
 
 /*
  * End-to-end tests for Forms bound 1:1 to smart tables (BP56):
@@ -17,27 +17,34 @@ test.afterEach(resetPreferences);
 
 // The first form also initializes its backing smart table on a cold server.
 async function openStarter(card: Locator) {
-  const created = card.page().waitForResponse(response => response.url().endsWith("/forms.form.create"));
+  const created = card.page().waitForResponse((response) => response.url().endsWith("/forms.form.create"));
   await card.click();
   expect((await created).ok()).toBe(true);
 }
 
 // Exercise both crop directions with the gallery's own pictures.
 async function headerPicture(image: Locator, width: number, height: number) {
-  const data = await image.evaluate(async (img: HTMLImageElement, size) => {
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = size.width;
-    canvas.height = size.height;
-    const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
-    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
-    canvas.getContext("2d")!.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-    return canvas.toDataURL().split(",")[1];
-  }, { width, height });
+  const data = await image.evaluate(
+    async (img: HTMLImageElement, size) => {
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = size.width;
+      canvas.height = size.height;
+      const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+      const w = img.naturalWidth * scale,
+        h = img.naturalHeight * scale;
+      canvas.getContext("2d")!.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      return canvas.toDataURL().split(",")[1];
+    },
+    { width, height },
+  );
   return Buffer.from(data, "base64");
 }
 
-test("selects existing smart table fields without copying columns, then submits into the selected table", async ({ page, request }) => {
+test("selects existing smart table fields without copying columns, then submits into the selected table", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(90_000);
   const { id } = await tool(request, "office_document_create", { kind: "base", name: "Recruiting" });
   const reshape = (change: object) => tool(request, "office_base_reshape", { id, table: "Candidates", ...change });
@@ -48,7 +55,8 @@ test("selects existing smart table fields without copying columns, then submits 
   const before = await tool(request, "office_base_read", { id, table: "Candidates" });
   const dialog = page.getByRole("dialog");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
-  const capture = async (name: string) => test.info().attach(name, { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  const capture = async (name: string) =>
+    test.info().attach(name, { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
   await page.goto("/#/forms");
   await expect(button("From a smart table")).toBeVisible();
   await capture("forms-home");
@@ -151,16 +159,26 @@ test("starts on the active smart table, cancels without creating, and keeps Open
   test.setTimeout(90_000);
   const { id } = await tool(request, "office_document_create", { kind: "base", name: "Event registration" });
   await tool(request, "office_base_reshape", { id, change: "add_table", name: "Guests" });
-  await tool(request, "office_base_reshape", { id, table: "Guests", change: "add_field", name: "Email", type: "email" });
+  await tool(request, "office_base_reshape", {
+    id,
+    table: "Guests",
+    change: "add_field",
+    name: "Email",
+    type: "email",
+  });
   await page.goto(`/#/file/${id}`);
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await expect(button("Create form")).toBeVisible({ timeout: 30_000 });
   await page.getByText("Guests", { exact: true }).first().click();
-  await test.info().attach("smart-table", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  await test
+    .info()
+    .attach("smart-table", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
   await button("Create form").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByLabel(/Email/)).toBeEnabled();
-  await test.info().attach("active-table", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  await test
+    .info()
+    .attach("active-table", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
   await button("Cancel").click();
   await expect(button("Create form")).toBeVisible({ timeout: 30_000 });
   expect((await tool(request, "forms_form_list", {})).forms).toHaveLength(0);
@@ -190,7 +208,9 @@ test("starts on the active smart table, cancels without creating, and keeps Open
   await button("添加智能表格字段").click();
   await expect(dialog.getByLabel(/Email/)).toBeDisabled();
   await dialog.getByRole("checkbox", { name: /Name/ }).check();
-  await test.info().attach("mobile-fields", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  await test
+    .info()
+    .attach("mobile-fields", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
   await button("取消").click();
   await expect(page.getByLabel("题目标题")).toHaveCount(1);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -198,17 +218,24 @@ test("starts on the active smart table, cancels without creating, and keeps Open
   await expect(button("打开表单")).toBeVisible({ timeout: 30_000 });
   await editorMenu(page, "从智能表格创建表单");
   await expect(dialog.getByLabel("数据表", { exact: true })).toBeVisible();
-  await test.info().attach("desktop-fields-zh", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  await test
+    .info()
+    .attach("desktop-fields-zh", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
   await button("取消").click();
   await expect(button("打开表单")).toBeVisible({ timeout: 30_000 });
   await page.goto("/#/forms");
   await button("从智能表格创建").click();
   await expect(dialog.getByRole("heading", { name: "选择智能表格" })).toBeVisible();
   await expect(dialog.getByRole("option", { name: /Event registration/ })).toBeVisible();
-  await test.info().attach("choose-file-zh", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  await test
+    .info()
+    .attach("choose-file-zh", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
 });
 
-test("an existing form can retry loading, add different field types and re-add a removed field", async ({ page, request }) => {
+test("an existing form can retry loading, add different field types and re-add a removed field", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(90_000);
   const form = await tool(request, "forms_form_create", { title: "Workshop survey" });
   const id = form.baseFileId;
@@ -216,7 +243,10 @@ test("an existing form can retry loading, add different field types and re-add a
   const names = ["Attendees", "Budget", "Score", "Visit date", "Phone number", "Topics"];
   for (const [index, type] of types.entries()) {
     await tool(request, "office_base_reshape", {
-      id, change: "add_field", name: names[index], type,
+      id,
+      change: "add_field",
+      name: names[index],
+      type,
       ...(type === "multiSelect" ? { options: ["Art", "Music"] } : {}),
     });
   }
@@ -225,18 +255,27 @@ test("an existing form can retry loading, add different field types and re-add a
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   for (const chinese of [false, true]) {
     if (chinese) await setLanguage(request, "zh-CN");
-    await page.route("**/capabilities/forms.form.fields", (route) => route.fulfill({ status: 500, json: {} }), { times: 1 });
+    await page.route("**/capabilities/forms.form.fields", (route) => route.fulfill({ status: 500, json: {} }), {
+      times: 1,
+    });
     await page.goto(`/#/forms/${form.id}`);
     if (chinese) await page.reload();
     await button(chinese ? "添加智能表格字段" : "Add smart table fields").click();
     await expect(dialog.getByRole("alert")).toContainText(chinese ? "无法加载字段" : "Couldn’t load the fields");
-    await test.info().attach(chinese ? "retry-zh" : "retry-en", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+    await test
+      .info()
+      .attach(chinese ? "retry-zh" : "retry-en", {
+        contentType: "image/png",
+        body: await page.screenshot({ animations: "disabled" }),
+      });
     await button(chinese ? "重新加载字段" : "Reload fields").click();
     await expect(dialog.getByLabel(/Topics/)).toBeEnabled();
     if (!chinese) await button("Cancel").click();
   }
   for (const name of names) await dialog.locator("label").filter({ hasText: name }).getByRole("checkbox").check();
-  await test.info().attach("field-types", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  await test
+    .info()
+    .attach("field-types", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
   await button("插入所选题目（6）").click();
   await button("保存").click();
   await expect(page.getByRole("status")).toContainText("表单已保存");
@@ -245,7 +284,9 @@ test("an existing form can retry loading, add different field types and re-add a
   const card = page.locator("[data-builder-question-id]");
   await expect(card).toHaveCount(7);
   for (const [index, type] of types.entries()) {
-    await expect(card.nth(index + 1).getByLabel("Question type")).toHaveValue(type === "multiSelect" ? "checkboxes" : type);
+    await expect(card.nth(index + 1).getByLabel("Question type")).toHaveValue(
+      type === "multiSelect" ? "checkboxes" : type,
+    );
   }
   await expect(card.last().locator(".fm-clean-option").first()).toHaveValue("Art");
   await expect(card.last().locator(".fm-clean-option").first()).not.toBeEditable();
@@ -263,19 +304,25 @@ test("an existing form can retry loading, add different field types and re-add a
 });
 
 test("filters illustrated templates and keeps the chosen artwork through editing and submission", async ({ page }) => {
-  const capture = async (name: string) => test.info().attach(name, { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  const capture = async (name: string) =>
+    test.info().attach(name, { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const covers = page.locator(".fm-gallery-band .fm-template-preview img, .fm-gallery-band .ph-template-preview img");
   const header = page.locator(".fm-builder-col .fm-header-art, .fm-canvas .fm-header-art");
-  const loaded = async () => covers.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0));
+  const loaded = async () =>
+    covers.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0));
   await page.goto("/#/forms");
   await expect(covers).toHaveCount(5);
   const featured = page.locator(".fm-featured .fm-template-card");
   await expect(featured).toHaveCount(6);
-  expect(await featured.evaluateAll((cards) => new Set(cards.map((card) => card.getBoundingClientRect().top)).size)).toBe(1);
+  expect(
+    await featured.evaluateAll((cards) => new Set(cards.map((card) => card.getBoundingClientRect().top)).size),
+  ).toBe(1);
   const registration = page.getByRole("button", { name: /Event registration/ });
   await expect(registration.locator("canvas")).toBeVisible();
-  expect(await covers.first().evaluate((image) => image.clientHeight / image.parentElement!.clientHeight)).toBeLessThan(0.4);
+  expect(await covers.first().evaluate((image) => image.clientHeight / image.parentElement!.clientHeight)).toBeLessThan(
+    0.4,
+  );
   await expect.poll(loaded).toBeTruthy();
   await capture("featured");
   await page.setViewportSize({ width: 1440, height: 1240 });
@@ -319,7 +366,7 @@ test("filters illustrated templates and keeps the chosen artwork through editing
   await url.fill("javascript:bad");
   await expect(picker.getByRole("alert")).toContainText("HTTP");
   await expect(button("Apply header")).toBeDisabled();
-  await page.route("**/missing-banner.jpg", route => route.fulfill({ status: 404 }));
+  await page.route("**/missing-banner.jpg", (route) => route.fulfill({ status: 404 }));
   await url.fill(await page.evaluate(() => location.origin + "/missing-banner.jpg"));
   await picker.getByRole("button", { name: "Preview" }).click();
   await expect(picker.getByRole("alert")).toContainText("upload the image");
@@ -340,7 +387,10 @@ test("filters illustrated templates and keeps the chosen artwork through editing
   await expect(thumbnail.locator("img")).toHaveCount(0);
   await button("Group trip").click();
   await picker.getByRole("img", { name: "Header preview" }).evaluate((img: HTMLImageElement) => img.decode());
-  await expect(thumbnail.locator("img")).toHaveAttribute("src", (await button("Group trip").locator("img").getAttribute("src"))!);
+  await expect(thumbnail.locator("img")).toHaveAttribute(
+    "src",
+    (await button("Group trip").locator("img").getAttribute("src"))!,
+  );
   await capture("header-picker");
   await more.click();
   await fromUrl.click();
@@ -377,20 +427,26 @@ test("Chinese templates fit a phone and open with matching questions and artwork
   await page.goto("/#/forms");
   const featured = page.locator(".fm-featured .fm-template-card");
   await expect(featured).toHaveCount(6);
-  expect(await featured.evaluateAll((cards) => new Set(cards.map((card) => card.getBoundingClientRect().top)).size)).toBe(1);
+  expect(
+    await featured.evaluateAll((cards) => new Set(cards.map((card) => card.getBoundingClientRect().top)).size),
+  ).toBe(1);
   await expect(featured.nth(1).locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "模板库", exact: true }).click();
   const categories = page.getByRole("group", { name: "模板分类" });
   await expect(categories.getByRole("button")).toHaveCount(7);
-  expect(await categories.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  expect(await categories.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await categories.getByRole("button", { name: "预订", exact: true }).click();
   await expect(categories.getByRole("button", { pressed: true })).toHaveText("预订");
   const cake = page.getByRole("button", { name: /^蛋糕定制/ });
   await expect(cake).toBeVisible();
   const booking = page.locator(".fm-gallery-band .ph-template-choice");
   await expect(booking).toHaveCount(4);
-  expect(await booking.evaluateAll(cards => new Set(cards.map(card => card.getBoundingClientRect().top)).size)).toBe(2);
-  await booking.locator("img").evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+  expect(
+    await booking.evaluateAll((cards) => new Set(cards.map((card) => card.getBoundingClientRect().top)).size),
+  ).toBe(2);
+  await booking
+    .locator("img")
+    .evaluateAll((images) => Promise.all(images.map((image) => (image as HTMLImageElement).decode())));
   await test.info().attach("mobile-gallery", { contentType: "image/png", body: await page.screenshot() });
   const src = await cake.locator("img").getAttribute("src");
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
@@ -401,8 +457,9 @@ test("Chinese templates fit a phone and open with matching questions and artwork
   await page.getByRole("button", { name: "更换封面" }).click();
   const picker = page.getByRole("dialog", { name: "表单封面" });
   await picker.getByRole("img", { name: "封面预览" }).evaluate((img: HTMLImageElement) => img.decode());
-  await picker.locator(".fm-art-picker img").evaluateAll(images =>
-    Promise.all(images.slice(0, 8).map(image => (image as HTMLImageElement).decode())));
+  await picker
+    .locator(".fm-art-picker img")
+    .evaluateAll((images) => Promise.all(images.slice(0, 8).map((image) => (image as HTMLImageElement).decode())));
   await test.info().attach("mobile-header", { contentType: "image/png", body: await page.screenshot() });
   await expect(picker.getByText("上传图片")).toBeVisible();
   await expect(picker.getByRole("button", { name: "从云端硬盘选择" })).toBeVisible();
@@ -410,18 +467,25 @@ test("Chinese templates fit a phone and open with matching questions and artwork
   await picker.getByRole("button", { name: "更多选项" }).click();
   const fromUrl = page.getByRole("menuitem", { name: "通过网址添加" });
   await expect(fromUrl).toBeVisible();
-  await test.info().attach("mobile-header-more", { contentType: "image/png", body: await page.screenshot({ animations: "disabled" }) });
+  await test
+    .info()
+    .attach("mobile-header-more", {
+      contentType: "image/png",
+      body: await page.screenshot({ animations: "disabled" }),
+    });
   await fromUrl.click();
   await picker.getByLabel("封面图片网址").fill("bad");
   await expect(picker.getByRole("alert")).toContainText("请输入 HTTP");
   await expect(picker.getByRole("button", { name: "应用封面" })).toBeDisabled();
-  expect(await picker.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  expect(await picker.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   await page.keyboard.press("Escape");
   await expect(picker).toHaveCount(0);
   await expect(page.locator(".fm-header-art")).toHaveAttribute("src", src!);
   const photo = await headerPicture(page.locator(".fm-header-art"), 480, 240);
   await page.getByRole("button", { name: "更换封面" }).click();
-  await picker.locator('input[type="file"]').setInputFiles({ name: "banner.png", mimeType: "image/png", buffer: photo });
+  await picker
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "banner.png", mimeType: "image/png", buffer: photo });
   await expect(picker.getByRole("img", { name: "封面预览" })).toHaveAttribute("src", /^data:image\//);
   const vertical = picker.getByRole("slider", { name: "封面垂直位置" });
   await vertical.press("End");
@@ -431,8 +495,8 @@ test("Chinese templates fit a phone and open with matching questions and artwork
   await expect(vertical).toHaveValue("50");
   await vertical.press("Home");
   await test.info().attach("mobile-header-crop", { contentType: "image/png", body: await page.screenshot() });
-  expect(await picker.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
-  const saved = page.waitForResponse(response => response.url().endsWith("/forms.form.update") && response.ok());
+  expect(await picker.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  const saved = page.waitForResponse((response) => response.url().endsWith("/forms.form.update") && response.ok());
   await picker.getByRole("button", { name: "应用封面" }).click();
   await saved;
   await setLanguage(request, "en-US");
@@ -456,9 +520,11 @@ test("a linked header can be copied and positioned without keeping the original 
   await page.goto("/#/forms");
   const body = await headerPicture(page.locator(".fm-template-preview img").first(), 600, 100);
   const url = await page.evaluate(() => location.origin + "/panorama.png");
-  await page.route(url, route => route.fulfill({ contentType: "image/png", body }));
+  await page.route(url, (route) => route.fulfill({ contentType: "image/png", body }));
   const { id } = await tool(request, "forms_form_create", {
-    title: "Registration", templateId: "event-registration", theme: { headerImageUrl: url },
+    title: "Registration",
+    templateId: "event-registration",
+    theme: { headerImageUrl: url },
   });
   await page.goto(`/#/forms/${id}`);
   await page.getByRole("button", { name: "Change header" }).click();
@@ -472,7 +538,7 @@ test("a linked header can be copied and positioned without keeping the original 
   await picker.getByRole("slider", { name: "Horizontal image position" }).press("End");
   await expect(picker.getByRole("slider")).toHaveCount(1);
   await expect(picker.locator(".fm-header-thumbnail img")).toHaveCSS("object-position", "100% 50%");
-  const saved = page.waitForResponse(response => response.url().endsWith("/forms.form.update") && response.ok());
+  const saved = page.waitForResponse((response) => response.url().endsWith("/forms.form.update") && response.ok());
   await picker.getByRole("button", { name: "Apply header" }).click();
   await saved;
   const { form } = await tool(request, "forms_form_get", { id });
@@ -484,7 +550,10 @@ test("a linked header can be copied and positioned without keeping the original 
   await expect(page.locator(".fm-header-art")).toHaveCSS("object-position", "100% 50%");
 });
 
-test("the submit-another setting describes the confirmation button and respects the response limit", async ({ page, request }) => {
+test("the submit-another setting describes the confirmation button and respects the response limit", async ({
+  page,
+  request,
+}) => {
   const form = await tool(request, "forms_form_create", {
     title: "Visitor log",
     questions: [{ id: "name", title: "Visitor", type: "short_answer", sectionId: "sec-1", order: 0, required: true }],
@@ -515,7 +584,9 @@ test("the submit-another setting describes the confirmation button and respects 
   await expect(page.getByRole("button", { name: "Submit another response" })).toHaveCount(0);
 });
 
-test("builds a branching form, publishes, submits a response, views summary & links a spreadsheet", async ({ page }) => {
+test("builds a branching form, publishes, submits a response, views summary & links a spreadsheet", async ({
+  page,
+}) => {
   await openProduct(page, "Forms");
   await expect(page.getByRole("heading", { name: "Start a new form" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Knowledge assessment quiz/ })).toBeVisible();
@@ -534,8 +605,8 @@ test("builds a branching form, publishes, submits a response, views summary & li
   await page.getByRole("button", { name: "Add section" }).first().click();
   await expect(page.getByText("Section 2 of 2")).toBeVisible();
   await page.getByLabel("Section title").nth(1).fill("Dietary Notes");
-  await page.locator('[data-section-id]').nth(1).getByRole("button", { name: "Add question" }).click();
-  await page.locator('[data-section-id]').nth(1).getByLabel("Question title").fill("Dietary requirement");
+  await page.locator("[data-section-id]").nth(1).getByRole("button", { name: "Add question" }).click();
+  await page.locator("[data-section-id]").nth(1).getByLabel("Question title").fill("Dietary requirement");
   await page.locator("[data-section-id]").nth(1).getByLabel("Question type").selectOption("short_answer");
 
   // Configure Option 2 to submit immediately (branching skip)
@@ -586,7 +657,10 @@ test("builds a branching form, publishes, submits a response, views summary & li
   await expect(page.getByRole("link", { name: "Open spreadsheet" })).toBeVisible();
 });
 
-test("runs a quiz template with delayed review, manual grade release & record lock, and renders Chinese cleanly", async ({ page, request }) => {
+test("runs a quiz template with delayed review, manual grade release & record lock, and renders Chinese cleanly", async ({
+  page,
+  request,
+}) => {
   await page.goto("/#/forms");
   await page.getByRole("button", { name: /Knowledge assessment quiz/ }).click();
   await expect(page.getByRole("tab", { name: "Settings" })).toBeVisible();
@@ -624,7 +698,10 @@ test("runs a quiz template with delayed review, manual grade release & record lo
   await page.goto("/#/drive");
   await page.getByRole("button", { name: /^New$/i }).first().click();
   const opened = page.waitForEvent("popup");
-  await page.getByRole("menuitem", { name: /^Forms$/i }).first().click();
+  await page
+    .getByRole("menuitem", { name: /^Forms$/i })
+    .first()
+    .click();
   const form = await opened;
   await expect(form.getByRole("tab", { name: "Questions" })).toBeVisible();
   await expect(form.getByRole("link", { name: "Smart table" })).toBeVisible();
@@ -638,7 +715,9 @@ test("runs a quiz template with delayed review, manual grade release & record lo
   await expect(page.getByRole("heading", { name: "创建新表单" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "最近使用的表单" })).toBeVisible();
   const missing = await page.evaluate(() =>
-    (globalThis as unknown as { openWorkspaceMessages: { missing: (locale: string) => { id: string }[] } }).openWorkspaceMessages.missing("zh-CN"),
+    (
+      globalThis as unknown as { openWorkspaceMessages: { missing: (locale: string) => { id: string }[] } }
+    ).openWorkspaceMessages.missing("zh-CN"),
   );
   expect(missing).toEqual([]);
 });
@@ -662,7 +741,7 @@ test("new forms keep the creator's Chinese content when the display language cha
 });
 
 test("a prefill error without a server message uses the current language", async ({ page, request }) => {
-  await page.route("**/forms/*/prefill", route => route.fulfill({ status: 500, json: {} }));
+  await page.route("**/forms/*/prefill", (route) => route.fulfill({ status: 500, json: {} }));
   await page.goto("/#/forms");
   await page.getByRole("button", { name: /Blank form/ }).click();
   await page.getByRole("button", { name: "Publish", exact: true }).click();
@@ -686,7 +765,9 @@ for (const pack of ["google", "slack"]) {
     await page.getByRole("button", { name: "Customize theme" }).click();
     const publish = page.getByRole("button", { name: "Publish", exact: true });
     for (const theme of ["light", "dark"]) {
-      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+      }, theme);
       for (const [accent, fill, label] of [
         ["#e37400", "rgb(227, 116, 0)", "rgb(0, 0, 0)"],
         ["#673ab7", "rgb(103, 58, 183)", "rgb(255, 255, 255)"],
@@ -704,7 +785,10 @@ for (const pack of ["google", "slack"]) {
   });
 }
 
-test("the Forms rail imports selected questions and persists media in the active section", async ({ page, request }) => {
+test("the Forms rail imports selected questions and persists media in the active section", async ({
+  page,
+  request,
+}) => {
   await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   test.slow();
   const source = await request.post("/workspace-api/capabilities/forms.form.create", {
@@ -719,9 +803,25 @@ test("the Forms rail imports selected questions and persists media in the active
   await expect(rail.getByRole("button")).toHaveCount(7);
   const types = page.getByLabel("Question type").first();
   await expect(types.locator("option")).toHaveText([
-    "Short answer", "Paragraph", "Multiple choice", "Checkboxes", "Dropdown", "File upload",
-    "Linear scale", "Rating", "Multiple choice grid", "Checkbox grid", "Date", "Time",
-    "Person", "Department", "Number", "Currency", "Email", "Phone", "Line items",
+    "Short answer",
+    "Paragraph",
+    "Multiple choice",
+    "Checkboxes",
+    "Dropdown",
+    "File upload",
+    "Linear scale",
+    "Rating",
+    "Multiple choice grid",
+    "Checkbox grid",
+    "Date",
+    "Time",
+    "Person",
+    "Department",
+    "Number",
+    "Currency",
+    "Email",
+    "Phone",
+    "Line items",
   ]);
   await tool("Add section").click();
   await tool("Import questions").click();
@@ -737,9 +837,12 @@ test("the Forms rail imports selected questions and persists media in the active
   await dialog.getByLabel("Image URL").fill("javascript:alert(1)");
   await expect(dialog.getByRole("button", { name: "Insert" })).toBeDisabled();
   const imageUrl = `${await page.evaluate(() => location.origin)}/test-image.svg`;
-  await page.route(imageUrl, (route) => route.fulfill({
-    contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="12"/></svg>',
-  }));
+  await page.route(imageUrl, (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="12"/></svg>',
+    }),
+  );
   await dialog.getByLabel("Image URL").fill(imageUrl);
   await dialog.getByLabel("Alternative text").fill("Venue map");
   await dialog.getByRole("button", { name: "Insert" }).click();
@@ -754,7 +857,9 @@ test("the Forms rail imports selected questions and persists media in the active
   await page.reload();
   await expect(second.getByRole("img", { name: "Venue map" })).toHaveJSProperty("naturalWidth", 40);
   await expect(second.locator("iframe")).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/abcdefghijk");
-  const saved = await request.post("/workspace-api/capabilities/forms.form.get", { data: { id: page.url().split("/").at(-1) } });
+  const saved = await request.post("/workspace-api/capabilities/forms.form.get", {
+    data: { id: page.url().split("/").at(-1) },
+  });
   const { form } = await saved.json();
   expect(form.questions[1].baseFieldId).toBeTruthy();
   expect(form.questions[1].id).not.toBe(original.questions[2].id);
@@ -771,7 +876,10 @@ test("the Forms rail imports selected questions and persists media in the active
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Programme" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Venue map" })).toBeVisible();
-  await expect(page.locator("iframe.fm-media")).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/abcdefghijk");
+  await expect(page.locator("iframe.fm-media")).toHaveAttribute(
+    "src",
+    "https://www.youtube-nocookie.com/embed/abcdefghijk",
+  );
 });
 
 test("Escape dismisses one editor layer at a time and returns focus to its trigger", async ({ page }) => {
@@ -786,14 +894,14 @@ test("Escape dismisses one editor layer at a time and returns focus to its trigg
     const dialog = page.getByRole("dialog", { name: "Publish & share" });
     const audience = dialog.getByRole("combobox", { name: "Who can respond" });
     await audience.click();
-    expect(await audience.evaluate(el => el.matches(":open"))).toBe(true);
+    expect(await audience.evaluate((el) => el.matches(":open"))).toBe(true);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeVisible();
     await expect(audience).toBeFocused();
     await audience.selectOption("departments");
     await dialog.getByText("Prefilled link", { exact: true }).click();
     await expect(dialog.getByRole("button", { name: "Publish form" })).toBeInViewport();
-    expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(publish).toBeFocused();
@@ -803,7 +911,7 @@ test("Escape dismisses one editor layer at a time and returns focus to its trigg
       await trigger.click();
       const panel = name === "Customize theme" ? page.getByRole("complementary", { name }) : page.getByRole("dialog");
       await expect(panel).toBeVisible();
-      await expect.poll(() => panel.evaluate(el => el.contains(document.activeElement))).toBe(true);
+      await expect.poll(() => panel.evaluate((el) => el.contains(document.activeElement))).toBe(true);
       await page.keyboard.press("Escape");
       await expect(panel).toHaveCount(0);
       await expect(trigger).toBeFocused();
@@ -811,7 +919,9 @@ test("Escape dismisses one editor layer at a time and returns focus to its trigg
   }
 });
 
-test("the choice menu exposes relevant settings and persists independent mouse and keyboard changes", async ({ page }) => {
+test("the choice menu exposes relevant settings and persists independent mouse and keyboard changes", async ({
+  page,
+}) => {
   await page.goto("/#/forms");
   await page.getByRole("button", { name: /Blank form/ }).click();
   await page.getByLabel("Question type").selectOption("multiple_choice");
@@ -828,9 +938,14 @@ test("the choice menu exposes relevant settings and persists independent mouse a
     await expect(control).not.toBeChecked();
     const visibleThumb = await control.evaluate((element) => {
       const thumb = getComputedStyle(element, "::before");
-      return thumb.content !== "none" && thumb.display !== "none" && thumb.opacity !== "0"
-        && parseFloat(thumb.width) > 0 && parseFloat(thumb.height) > 0
-        && thumb.backgroundColor !== getComputedStyle(element).backgroundColor;
+      return (
+        thumb.content !== "none" &&
+        thumb.display !== "none" &&
+        thumb.opacity !== "0" &&
+        parseFloat(thumb.width) > 0 &&
+        parseFloat(thumb.height) > 0 &&
+        thumb.backgroundColor !== getComputedStyle(element).backgroundColor
+      );
     });
     expect(visibleThumb).toBe(true);
   }
@@ -864,10 +979,14 @@ test("AI suggestions use saved edits, let the editor retry, and insert only sele
       await route.fulfill({ status: 503, json: { code: "unavailable", message: "Model temporarily unavailable" } });
       return;
     }
-    await route.fulfill({ json: { questions: [
-      { id: "a", title: "Travel plans", type: "paragraph", required: false },
-      { id: "b", title: "Rate the location", type: "rating", ratingMax: 7, ratingIcon: "heart", required: false },
-    ] } });
+    await route.fulfill({
+      json: {
+        questions: [
+          { id: "a", title: "Travel plans", type: "paragraph", required: false },
+          { id: "b", title: "Rate the location", type: "rating", ratingMax: 7, ratingIcon: "heart", required: false },
+        ],
+      },
+    });
   });
   await page.getByRole("button", { name: "Help me write a question" }).click();
   const inline = page.getByRole("region", { name: "Help me write a question" });
@@ -897,18 +1016,28 @@ test("AI suggestions use saved edits, let the editor retry, and insert only sele
   await expect(page.getByLabel("Question type").last()).toHaveValue("rating");
 });
 
-test("dragging a question scrolls at both edges, clears selection and saves a cross-section drop", async ({ page, request }) => {
+test("dragging a question scrolls at both edges, clears selection and saves a cross-section drop", async ({
+  page,
+  request,
+}) => {
   await page.setViewportSize({ width: 1100, height: 720 });
-  const result = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
-    title: "Long questionnaire",
-    sections: [
-      { id: "first", title: "First", order: 0, nextAction: { kind: "continue" } },
-      { id: "last", title: "Last", order: 1, nextAction: { kind: "submit" } },
-    ],
-    questions: Array.from({ length: 12 }, (_, i) => ({
-      id: `q-${i}`, sectionId: i < 6 ? "first" : "last", order: i, type: "short_answer", title: `Prompt ${i + 1}`, required: false,
-    })),
-  } });
+  const result = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "Long questionnaire",
+      sections: [
+        { id: "first", title: "First", order: 0, nextAction: { kind: "continue" } },
+        { id: "last", title: "Last", order: 1, nextAction: { kind: "submit" } },
+      ],
+      questions: Array.from({ length: 12 }, (_, i) => ({
+        id: `q-${i}`,
+        sectionId: i < 6 ? "first" : "last",
+        order: i,
+        type: "short_answer",
+        title: `Prompt ${i + 1}`,
+        required: false,
+      })),
+    },
+  });
   expect(result.ok()).toBeTruthy();
   const { id } = await result.json();
   await page.goto(`/#/forms/${id}`);
@@ -951,12 +1080,23 @@ test("dragging a question scrolls at both edges, clears selection and saves a cr
 
 test("dragging past a card midpoint moves a block after it and leaves text editable", async ({ page, request }) => {
   await page.setViewportSize({ width: 1100, height: 960 });
-  const result = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
-    title: "Mixed cards",
-    sections: [{ id: "one", title: "", order: 0, nextAction: { kind: "submit" },
-      layoutBlocks: [{ id: "intro", kind: "description", title: "About you", order: 0 }] }],
-    questions: [{ id: "name", sectionId: "one", order: 0, type: "short_answer", title: "Your name", required: false }],
-  } });
+  const result = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "Mixed cards",
+      sections: [
+        {
+          id: "one",
+          title: "",
+          order: 0,
+          nextAction: { kind: "submit" },
+          layoutBlocks: [{ id: "intro", kind: "description", title: "About you", order: 0 }],
+        },
+      ],
+      questions: [
+        { id: "name", sectionId: "one", order: 0, type: "short_answer", title: "Your name", required: false },
+      ],
+    },
+  });
   expect(result.ok()).toBeTruthy();
   const { id } = await result.json();
   await page.goto(`/#/forms/${id}`);
@@ -986,12 +1126,15 @@ test("dragging past a card midpoint moves a block after it and leaves text edita
   await expect(title).toHaveText("Preferred name");
 });
 
-test("an AI preview can be discarded or regenerated without creating files, then accepted exactly once", async ({ page, request }) => {
+test("an AI preview can be discarded or regenerated without creating files, then accepted exactly once", async ({
+  page,
+  request,
+}) => {
   await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   const driveFiles = async () => {
     const response = await request.post("/workspace-api/capabilities/drive.file.list", { data: {} });
     expect(response.ok()).toBeTruthy();
-    return (await response.json() as { id: string }[]).map((file) => file.id).sort();
+    return ((await response.json()) as { id: string }[]).map((file) => file.id).sort();
   };
   let drafts = 0;
   let creates = 0;
@@ -1003,14 +1146,31 @@ test("an AI preview can be discarded or regenerated without creating files, then
     expect(input.create).toBe(false);
     expect(input.quiz).toBe(true);
     drafts++;
-    return route.fulfill({ json: { draft: {
-      title: `Practice quiz ${drafts}`, description: "Choose one answer.", isQuiz: true,
-      sections: [{ id: "s1", title: "Arithmetic", order: 0, nextAction: { kind: "submit" } }],
-      questions: [{
-        id: "q1", sectionId: "s1", order: 0, type: "multiple_choice", title: "Two plus two?", required: true,
-        options: [{ id: "a", label: "Four" }, { id: "b", label: "Five" }], quiz: { points: 2, correctAnswers: ["Four"] },
-      }],
-    } } });
+    return route.fulfill({
+      json: {
+        draft: {
+          title: `Practice quiz ${drafts}`,
+          description: "Choose one answer.",
+          isQuiz: true,
+          sections: [{ id: "s1", title: "Arithmetic", order: 0, nextAction: { kind: "submit" } }],
+          questions: [
+            {
+              id: "q1",
+              sectionId: "s1",
+              order: 0,
+              type: "multiple_choice",
+              title: "Two plus two?",
+              required: true,
+              options: [
+                { id: "a", label: "Four" },
+                { id: "b", label: "Five" },
+              ],
+              quiz: { points: 2, correctAnswers: ["Four"] },
+            },
+          ],
+        },
+      },
+    });
   });
   await page.goto("/#/forms");
   const prompt = page.getByPlaceholder(/Describe a form/);
@@ -1037,29 +1197,62 @@ test("an AI preview can be discarded or regenerated without creating files, then
   await expect(page.getByLabel("Form title")).toHaveText("Practice quiz 3");
   expect(drafts).toBe(3);
   expect(creates).toBe(1);
-  const saved = await request.post("/workspace-api/capabilities/forms.form.get", { data: { id: page.url().split("/").at(-1) } });
+  const saved = await request.post("/workspace-api/capabilities/forms.form.get", {
+    data: { id: page.url().split("/").at(-1) },
+  });
   const { form } = await saved.json();
   expect(form.quizConfig).toMatchObject({ enabled: true, releaseMode: "after_review" });
   expect(form.questions[0].quiz.correctAnswers).toEqual(["Four"]);
   expect(await driveFiles()).toEqual([...before, form.fileId, form.baseFileId].sort());
 });
 
-test("AI option suggestions can be discarded or selectively appended without replacing choices or branches", async ({ page, request }) => {
+test("AI option suggestions can be discarded or selectively appended without replacing choices or branches", async ({
+  page,
+  request,
+}) => {
   await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
-  const result = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
-    title: "Trip",
-    sections: [
-      { id: "one", title: "Registration", order: 0, nextAction: { kind: "continue" } },
-      { id: "two", title: "Details", order: 1, nextAction: { kind: "submit" } },
-    ],
-    questions: [
-      { id: "name", sectionId: "one", order: 0, type: "short_answer", title: "Name", required: true },
-      { id: "travel", sectionId: "one", order: 1, type: "multiple_choice", title: "Transport", required: true,
-        options: [{ id: "a", label: "Walk", branch: { kind: "submit" } }, { id: "b", label: "Bus" }] },
-      { id: "days", sectionId: "two", order: 2, type: "checkboxes", title: "Days", required: false, options: [{ id: "c", label: "Friday" }] },
-      { id: "stop", sectionId: "two", order: 3, type: "dropdown", title: "Stop", required: false, options: [{ id: "d", label: "Park" }] },
-    ],
-  } });
+  const result = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "Trip",
+      sections: [
+        { id: "one", title: "Registration", order: 0, nextAction: { kind: "continue" } },
+        { id: "two", title: "Details", order: 1, nextAction: { kind: "submit" } },
+      ],
+      questions: [
+        { id: "name", sectionId: "one", order: 0, type: "short_answer", title: "Name", required: true },
+        {
+          id: "travel",
+          sectionId: "one",
+          order: 1,
+          type: "multiple_choice",
+          title: "Transport",
+          required: true,
+          options: [
+            { id: "a", label: "Walk", branch: { kind: "submit" } },
+            { id: "b", label: "Bus" },
+          ],
+        },
+        {
+          id: "days",
+          sectionId: "two",
+          order: 2,
+          type: "checkboxes",
+          title: "Days",
+          required: false,
+          options: [{ id: "c", label: "Friday" }],
+        },
+        {
+          id: "stop",
+          sectionId: "two",
+          order: 3,
+          type: "dropdown",
+          title: "Stop",
+          required: false,
+          options: [{ id: "d", label: "Park" }],
+        },
+      ],
+    },
+  });
   expect(result.ok()).toBeTruthy();
   const original = await result.json();
   const read = async () => {
@@ -1124,15 +1317,25 @@ test("AI option suggestions can be discarded or selectively appended without rep
   await expect(page.locator('[data-builder-question-id="days"] .fm-clean-option')).toHaveCount(3);
 });
 
-test("the editor can preview a new form or suggest questions at the end without changing the current form", async ({ page, request }) => {
+test("the editor can preview a new form or suggest questions at the end without changing the current form", async ({
+  page,
+  request,
+}) => {
   await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
-  const response = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
-    title: "Field trip",
-    sections: [{ id: "one", title: "Participants", order: 0, nextAction: { kind: "submit" } }],
-    questions: ["Name", "Email"].map((title, order) => ({
-      id: `q${order}`, sectionId: "one", title, order, type: "short_answer", required: true,
-    })),
-  } });
+  const response = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "Field trip",
+      sections: [{ id: "one", title: "Participants", order: 0, nextAction: { kind: "submit" } }],
+      questions: ["Name", "Email"].map((title, order) => ({
+        id: `q${order}`,
+        sectionId: "one",
+        title,
+        order,
+        type: "short_answer",
+        required: true,
+      })),
+    },
+  });
   const original = await response.json();
   await page.goto(`/#/forms/${original.id}`);
   const button = (name: string) => page.getByRole("button", { name, exact: true });
@@ -1161,14 +1364,21 @@ test("the editor can preview a new form or suggest questions at the end without 
 
 test("late options cannot appear on a different card or overwrite manual edits", async ({ page, request }) => {
   await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
-  const response = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
-    title: "Course preferences",
-    sections: [{ id: "s", title: "Courses", order: 0, nextAction: { kind: "submit" } }],
-    questions: ["Language", "Time"].map((title, order) => ({
-      id: `q${order}`, sectionId: "s", title, order, type: "dropdown", required: false,
-      options: [{ id: "a", label: order ? "Morning" : "English" }],
-    })),
-  } });
+  const response = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "Course preferences",
+      sections: [{ id: "s", title: "Courses", order: 0, nextAction: { kind: "submit" } }],
+      questions: ["Language", "Time"].map((title, order) => ({
+        id: `q${order}`,
+        sectionId: "s",
+        title,
+        order,
+        type: "dropdown",
+        required: false,
+        options: [{ id: "a", label: order ? "Morning" : "English" }],
+      })),
+    },
+  });
   const { id } = await response.json();
   await page.goto(`/#/forms/${id}`);
   const pending = Promise.withResolvers<void>();
@@ -1191,7 +1401,10 @@ test("late options cannot appear on a different card or overwrite manual edits",
   await expect(page.locator(".fm-clean-option").first()).toHaveValue("English");
 });
 
-test("moving a branching question removes only routes that would loop back to its new section", async ({ page, request }) => {
+test("moving a branching question removes only routes that would loop back to its new section", async ({
+  page,
+  request,
+}) => {
   const response = await request.post("/workspace-api/capabilities/forms.form.create", {
     data: { title: "Registration", templateId: "event-registration" },
   });
@@ -1221,16 +1434,33 @@ test("moving a branching question removes only routes that would loop back to it
   await expect(page.getByRole("status")).toContainText("You are registered");
 });
 
-test("formatted prompts, lists, theme sizes and single-section instructions survive saving and publishing", async ({ page, request }) => {
-  const created = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
-    title: "Retreat", sections: [{
-      id: "one", title: "Registration", description: "Before Friday", order: 0, nextAction: { kind: "submit" },
-      layoutBlocks: [{ id: "notice", kind: "description", title: "Travel details", order: 1 }],
-    }],
-    questions: ["Your name", "Your flight"].map((title, order) => ({
-      id: `q${order}`, sectionId: "one", title, order, type: "short_answer", required: false,
-    })),
-  } });
+test("formatted prompts, lists, theme sizes and single-section instructions survive saving and publishing", async ({
+  page,
+  request,
+}) => {
+  const created = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "Retreat",
+      sections: [
+        {
+          id: "one",
+          title: "Registration",
+          description: "Before Friday",
+          order: 0,
+          nextAction: { kind: "submit" },
+          layoutBlocks: [{ id: "notice", kind: "description", title: "Travel details", order: 1 }],
+        },
+      ],
+      questions: ["Your name", "Your flight"].map((title, order) => ({
+        id: `q${order}`,
+        sectionId: "one",
+        title,
+        order,
+        type: "short_answer",
+        required: false,
+      })),
+    },
+  });
   const { id } = await created.json();
   await page.goto(`/#/forms/${id}`);
   const prompt = page.getByLabel("Question title").first();
@@ -1282,7 +1512,11 @@ test("formatted prompts, lists, theme sizes and single-section instructions surv
   await expect(question.locator("a")).toHaveAttribute("href", "https://example.com/help");
   await expect(question.locator("b")).toHaveText("name");
   await expect(question.locator("u")).toHaveText("name");
-  await expect(page.locator(".fm-card-question, .fm-card:has(h3)")).toHaveText(["Your name", "Travel details", "Your flight"]);
+  await expect(page.locator(".fm-card-question, .fm-card:has(h3)")).toHaveText([
+    "Your name",
+    "Travel details",
+    "Your flight",
+  ]);
 });
 
 test("question and option pictures and a Drive attachment remain visible on mobile", async ({ page }) => {
@@ -1357,16 +1591,24 @@ test("formatting can be cleared without changing the title or the question descr
   await expect(description.locator("ul li")).toHaveText("Bring a laptop");
 });
 
-test("restoring a cleared title keeps its formatting and plain replacements discard stale links", async ({ page, request }) => {
+test("restoring a cleared title keeps its formatting and plain replacements discard stale links", async ({
+  page,
+  request,
+}) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const created = await request.post("/workspace-api/capabilities/forms.form.create", { data: {
-    title: "  Art day  ", description: "Welcome",
-    theme: { header: {
-      titleFormat: [{ runs: [{ end: 2 }, { end: 5, italic: true }, { end: 11 }] }],
-      descriptionFormat: [{ runs: [{ end: 7, link: "https://example.com/" }] }],
-    } },
-  } });
+  const created = await request.post("/workspace-api/capabilities/forms.form.create", {
+    data: {
+      title: "  Art day  ",
+      description: "Welcome",
+      theme: {
+        header: {
+          titleFormat: [{ runs: [{ end: 2 }, { end: 5, italic: true }, { end: 11 }] }],
+          descriptionFormat: [{ runs: [{ end: 7, link: "https://example.com/" }] }],
+        },
+      },
+    },
+  });
   const { id } = await created.json();
   await page.goto(`/#/forms/${id}`);
   const title = page.getByLabel("Form title");
@@ -1381,9 +1623,13 @@ test("restoring a cleared title keeps its formatting and plain replacements disc
   await page.reload();
   await expect(title.locator("i")).toHaveText("Art");
   await expect(page.getByLabel("Form description").getByRole("link")).toHaveText("Welcome");
-  const updated = await request.post("/workspace-api/capabilities/forms.form.update", { data: {
-    id, title: "New name", description: "New copy",
-  } });
+  const updated = await request.post("/workspace-api/capabilities/forms.form.update", {
+    data: {
+      id,
+      title: "New name",
+      description: "New copy",
+    },
+  });
   expect(updated.ok()).toBeTruthy();
   await page.reload();
   await expect(title).toHaveText("New name");
@@ -1392,7 +1638,10 @@ test("restoring a cleared title keeps its formatting and plain replacements disc
   expect(errors).toEqual([]);
 });
 
-test("builder previews, file upload restrictions, scrolled question menu, auto-close publish, and home AI entry match Google Forms", async ({ page, request }) => {
+test("builder previews, file upload restrictions, scrolled question menu, auto-close publish, and home AI entry match Google Forms", async ({
+  page,
+  request,
+}) => {
   await offerCapabilities(page, "forms.ai.suggest", "forms.ai.draft", "forms.ai.summarize");
   await page.goto("/#/forms");
 
@@ -1438,7 +1687,9 @@ test("builder previews, file upload restrictions, scrolled question menu, auto-c
   await expect(card("q-upload")).not.toContainText("Short answer text");
 
   // No noisy inline "Attach reference file" button in question footers
-  await expect(card("q-short").locator(".fm-q-footer").getByRole("button", { name: "Attach reference file" })).toHaveCount(0);
+  await expect(
+    card("q-short").locator(".fm-q-footer").getByRole("button", { name: "Attach reference file" }),
+  ).toHaveCount(0);
 
   // Date 3-dot menu supports Include time and never collapses when scrolled
   await card("q-date").scrollIntoViewIfNeeded();

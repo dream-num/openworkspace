@@ -6,7 +6,11 @@ async function confirmCandidate(page: Page, field: Locator, candidate: string, c
   await field.focus();
   const ime = await page.context().newCDPSession(page);
   try {
-    await ime.send("Input.imeSetComposition", { text: candidate, selectionStart: candidate.length, selectionEnd: candidate.length });
+    await ime.send("Input.imeSetComposition", {
+      text: candidate,
+      selectionStart: candidate.length,
+      selectionEnd: candidate.length,
+    });
     await expect(field).toHaveValue(candidate);
     await ime.send("Input.insertText", { text: committed });
     const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 229, nativeVirtualKeyCode: 229 };
@@ -17,7 +21,9 @@ async function confirmCandidate(page: Page, field: Locator, candidate: string, c
   }
 }
 
-test("GAT-24: input-method confirmation keeps a Calendar guest in the field until the organizer adds them", async ({ browser }) => {
+test("GAT-24: input-method confirmation keeps a Calendar guest in the field until the organizer adds them", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [organizer] = pages;
   try {
@@ -28,10 +34,26 @@ test("GAT-24: input-method confirmation keeps a Calendar guest in the field unti
     const event = organizer.getByRole("dialog", { name: "New event" });
     const guest = event.getByLabel("Add guests");
     // Leaving the guest field must not invite everyone in a matching contact label.
-    await organizer.route("**/capabilities/contacts.addressbook.search", route => route.fulfill({ json: {
-      results: [{ kind: "label", source: "label", id: "label:team", name: "Team", memberUserIds: ["first", "second"], memberCount: 2 }],
-      more: false,
-    } }), { times: 1 });
+    await organizer.route(
+      "**/capabilities/contacts.addressbook.search",
+      (route) =>
+        route.fulfill({
+          json: {
+            results: [
+              {
+                kind: "label",
+                source: "label",
+                id: "label:team",
+                name: "Team",
+                memberUserIds: ["first", "second"],
+                memberCount: 2,
+              },
+            ],
+            more: false,
+          },
+        }),
+      { times: 1 },
+    );
     await guest.fill("Team");
     await expect(event.getByRole("option", { name: /Team/ })).toBeVisible();
     await expect(event.getByRole("listbox")).toBeInViewport({ ratio: 1 });
@@ -63,8 +85,12 @@ test("GAT-24: input-method confirmation keeps a task title private until it is c
   const [, ada] = pages;
   const title = `会議資料 ${Date.now()}`;
   const listTitle = `資料 ${Date.now()}`;
-  const lists = async () => (await call<{ id: string; title: string }[]>(ada, "todos.list.list")).filter(list => list.title === listTitle);
-  const matching = async (name: string) => (await call<{ items: { id: string; title: string }[] }>(ada, "todos.item.list", { timeZone: "UTC" })).items.filter(item => item.title === name);
+  const lists = async () =>
+    (await call<{ id: string; title: string }[]>(ada, "todos.list.list")).filter((list) => list.title === listTitle);
+  const matching = async (name: string) =>
+    (await call<{ items: { id: string; title: string }[] }>(ada, "todos.item.list", { timeZone: "UTC" })).items.filter(
+      (item) => item.title === name,
+    );
   try {
     await visit(ada, "#/calendar/tasks");
     const side = ada.getByRole("complementary", { name: "Tasks" });

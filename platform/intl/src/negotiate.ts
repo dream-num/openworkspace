@@ -15,7 +15,11 @@ export function canonicalize(tag: string): LocaleTag | undefined {
   }
 }
 
-interface Parts { language: string; script: string; region: string }
+interface Parts {
+  language: string;
+  script: string;
+  region: string;
+}
 function partsOf(tag: LocaleTag): Parts {
   const locale = new Intl.Locale(tag).maximize();
   return { language: locale.language, script: locale.script ?? "", region: locale.region ?? "" };
@@ -32,19 +36,33 @@ export interface Negotiated {
  * The best of `available` for the languages `requested`, in order of preference, or `fallback` when none comes
  * close. Tags that are not well-formed are passed over.
  */
-export function negotiate(requested: readonly string[], available: readonly LocaleTag[], fallback: LocaleTag): Negotiated {
+export function negotiate(
+  requested: readonly string[],
+  available: readonly LocaleTag[],
+  fallback: LocaleTag,
+): Negotiated {
   const candidates = available.map((tag) => ({ tag, parts: partsOf(tag) }));
   for (const [index, raw] of requested.entries()) {
     const wanted = canonicalize(raw);
     if (!wanted) continue;
     const exact = candidates.find(({ tag }) => tag.toLowerCase() === wanted.toLowerCase());
-    if (exact) return index === 0 ? { locale: exact.tag } : { locale: exact.tag, fallbackReason: `${requested[0]} is not available` };
+    if (exact)
+      return index === 0
+        ? { locale: exact.tag }
+        : { locale: exact.tag, fallbackReason: `${requested[0]} is not available` };
     const parts = partsOf(wanted);
     const close = candidates.filter((candidate) => sameScript(candidate.parts, parts));
     const best = close.find((candidate) => candidate.parts.region === parts.region) ?? close[0];
-    if (best) return { locale: best.tag, fallbackReason: `${wanted} is not available; ${best.tag} is the same language in the same script` };
+    if (best)
+      return {
+        locale: best.tag,
+        fallbackReason: `${wanted} is not available; ${best.tag} is the same language in the same script`,
+      };
   }
-  return { locale: fallback, fallbackReason: requested.length ? `none of ${requested.join(", ")} is available` : "nothing was asked for" };
+  return {
+    locale: fallback,
+    fallbackReason: requested.length ? `none of ${requested.join(", ")} is available` : "nothing was asked for",
+  };
 }
 
 /**
@@ -62,7 +80,8 @@ export function fallbackChain(tag: LocaleTag, available: readonly LocaleTag[], f
 /** The languages of an `Accept-Language` header, most wanted first. Entries with `q=0` are left out. */
 export function acceptedLanguages(header: string | undefined): string[] {
   if (!header) return [];
-  return header.split(",")
+  return header
+    .split(",")
     .map((entry, order) => {
       const [tag, ...parameters] = entry.trim().split(";");
       const q = parameters.map((parameter) => /^\s*q=([\d.]+)\s*$/.exec(parameter)?.[1]).find(Boolean);

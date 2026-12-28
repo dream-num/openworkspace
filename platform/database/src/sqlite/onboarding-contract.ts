@@ -7,19 +7,25 @@ import type { OrganizationRepository } from "@open-workspace/organization-server
 
 export function onboardingRepositoryTests(
   label: string,
-  make: () => Promise<{
-    accounts: AccountsRepository;
-    organization: OrganizationRepository;
-    models: ModelsRepository;
-  }> | {
-    accounts: AccountsRepository;
-    organization: OrganizationRepository;
-    models: ModelsRepository;
-  },
+  make: () =>
+    | Promise<{
+        accounts: AccountsRepository;
+        organization: OrganizationRepository;
+        models: ModelsRepository;
+      }>
+    | {
+        accounts: AccountsRepository;
+        organization: OrganizationRepository;
+        models: ModelsRepository;
+      },
 ) {
   test(`${label}: migration 695 persists profile customization flags and binary avatars while protecting IdP syncs`, async () => {
     const { accounts } = await make();
-    await accounts.putUser({ id: "u-1", name: "Ada Initial", email: "ada@example.com", picture: "https://idp.example/ada.png" }, 100, true);
+    await accounts.putUser(
+      { id: "u-1", name: "Ada Initial", email: "ada@example.com", picture: "https://idp.example/ada.png" },
+      100,
+      true,
+    );
 
     const before = await accounts.userProfile("u-1");
     assert.deepEqual(before, {
@@ -39,11 +45,17 @@ export function onboardingRepositoryTests(
     const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x01]);
     const sha256 = createHash("sha256").update(pngBytes).digest("hex");
     assert.equal(
-      await accounts.putUserAvatar({ userId: "u-1", mediaType: "image/png", data: pngBytes, sha256, updatedAt: 200 }, "/workspace-api/identity/avatar/u-1?v=1"),
+      await accounts.putUserAvatar(
+        { userId: "u-1", mediaType: "image/png", data: pngBytes, sha256, updatedAt: 200 },
+        "/workspace-api/identity/avatar/u-1?v=1",
+      ),
       true,
     );
     assert.equal(
-      await accounts.putUserAvatar({ userId: "u-missing", mediaType: "image/png", data: pngBytes, sha256, updatedAt: 200 }, "/workspace-api/identity/avatar/u-missing"),
+      await accounts.putUserAvatar(
+        { userId: "u-missing", mediaType: "image/png", data: pngBytes, sha256, updatedAt: 200 },
+        "/workspace-api/identity/avatar/u-missing",
+      ),
       false,
     );
 
@@ -55,7 +67,11 @@ export function onboardingRepositoryTests(
     assert.deepEqual([...avatar.data], [...pngBytes]);
 
     // Subsequent IdP putUser preserves customized name & avatar while updating email.
-    await accounts.putUser({ id: "u-1", name: "IdP Overwrite", email: "ada.new@example.com", picture: "https://idp.example/new.png" }, 300, true);
+    await accounts.putUser(
+      { id: "u-1", name: "IdP Overwrite", email: "ada.new@example.com", picture: "https://idp.example/new.png" },
+      300,
+      true,
+    );
     const preserved = await accounts.userProfile("u-1");
     assert.deepEqual(preserved, {
       id: "u-1",
@@ -149,8 +165,14 @@ export function onboardingRepositoryTests(
     assert.equal(byLink?.id, "act-2");
     assert.equal(byLink?.requireEmployeeId, false);
 
-    assert.deepEqual((await accounts.activationCodes("default")).map((c) => c.id), ["act-2", "act-1"]);
-    assert.deepEqual((await accounts.activationCodes("default", "u-act-1")).map((c) => c.id), ["act-1"]);
+    assert.deepEqual(
+      (await accounts.activationCodes("default")).map((c) => c.id),
+      ["act-2", "act-1"],
+    );
+    assert.deepEqual(
+      (await accounts.activationCodes("default", "u-act-1")).map((c) => c.id),
+      ["act-1"],
+    );
 
     // Atomic single-use claim under concurrency.
     const [first, second] = await Promise.all([

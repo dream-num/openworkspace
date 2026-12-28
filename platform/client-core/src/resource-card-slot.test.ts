@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { ResolvedCard } from "@open-workspace/core/resource-links";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { ResolvedCard } from "@open-workspace/core/resource-links";
 import {
   ResourceCardBodySlot,
   ResourceCardSlot,
@@ -23,7 +23,10 @@ const sampleEventCard: ResolvedCard = {
 
 test("ResourceCardBodySlot delegates custom types to registered renderers and falls back cleanly", () => {
   const before = renderToStaticMarkup(
-    createElement(ResourceCardBodySlot, { card: sampleEventCard, fallback: createElement("div", null, "default-body") }),
+    createElement(ResourceCardBodySlot, {
+      card: sampleEventCard,
+      fallback: createElement("div", null, "default-body"),
+    }),
   );
   assert.equal(before, "<div>default-body</div>");
 
@@ -32,7 +35,10 @@ test("ResourceCardBodySlot delegates custom types to registered renderers and fa
   );
   try {
     const html = renderToStaticMarkup(
-      createElement(ResourceCardBodySlot, { card: sampleEventCard, fallback: createElement("div", null, "default-body") }),
+      createElement(ResourceCardBodySlot, {
+        card: sampleEventCard,
+        fallback: createElement("div", null, "default-body"),
+      }),
     );
     assert.equal(html, '<section data-kind="event">Quarterly Review</section>');
   } finally {

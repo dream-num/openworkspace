@@ -19,12 +19,18 @@ async function annotations(language: string, derived = false): Promise<Annotatio
 }
 
 const groups: Record<string, string> = {
-  "Smileys & Emotion": "faces", "People & Body": "people", "Animals & Nature": "nature",
-  "Food & Drink": "food", "Travel & Places": "travel", Activities: "activities",
-  Objects: "objects", Symbols: "symbols", Flags: "flags",
+  "Smileys & Emotion": "faces",
+  "People & Body": "people",
+  "Animals & Nature": "nature",
+  "Food & Drink": "food",
+  "Travel & Places": "travel",
+  Activities: "activities",
+  Objects: "objects",
+  Symbols: "symbols",
+  Flags: "flags",
 };
 const en = await annotations("en");
-const zh = { ...await annotations("zh"), ...await annotations("zh", true) };
+const zh = { ...(await annotations("zh")), ...(await annotations("zh", true)) };
 const entries = new Map<string, { group: string; name: string }>();
 let group = "";
 for (const line of (await download(unicode)).split(/\r?\n/)) {
@@ -37,9 +43,18 @@ for (const line of (await download(unicode)).split(/\r?\n/)) {
 
 // Keep fixes for the pinned annotation release when refreshing the generated data.
 const chineseNames: Record<string, string> = {
-  "🦙": "美洲驼", "🐿": "花栗鼠", "🦕": "蜥脚类恐龙", "🦑": "鱿鱼", "🇨🇶": "旗: 萨克岛",
-  "🦺": "反光安全背心", "🪮": "宽齿梳", "🪠": "马桶吸盘",
-  "🥞": "松饼", "🌮": "墨西哥夹饼", "🌯": "墨西哥卷饼", "🍤": "炸虾",
+  "🦙": "美洲驼",
+  "🐿": "花栗鼠",
+  "🦕": "蜥脚类恐龙",
+  "🦑": "鱿鱼",
+  "🇨🇶": "旗: 萨克岛",
+  "🦺": "反光安全背心",
+  "🪮": "宽齿梳",
+  "🪠": "马桶吸盘",
+  "🥞": "松饼",
+  "🌮": "墨西哥夹饼",
+  "🌯": "墨西哥卷饼",
+  "🍤": "炸虾",
 };
 const keepPreviousName = new Set(["🐿", "🦑", "🥞", "🌮", "🌯", "🍤"]);
 const catalog: Record<string, string[][]> = {};
@@ -59,6 +74,7 @@ for (const [glyph, { group, name }] of entries) {
   (catalog[group] ??= []).push(row);
 }
 
-const sections = Object.entries(catalog).map(([id, rows]) =>
-  `  "${id}": [\n    ${rows.map((row) => JSON.stringify(row)).join(",\n    ")}\n  ]`);
+const sections = Object.entries(catalog).map(
+  ([id, rows]) => `  "${id}": [\n    ${rows.map((row) => JSON.stringify(row)).join(",\n    ")}\n  ]`,
+);
 await writeFile(new URL("../modules/chat/client/emoji-data.json", import.meta.url), `{\n${sections.join(",\n")}\n}\n`);

@@ -1,16 +1,18 @@
-import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { registerPersonAction } from "@open-workspace/client-core/people/actions";
-import { CalendarDays, CircleCheckBig, Clock3, ListChecks } from "@open-workspace/client-core/ui/icons";
-
 import { registerResourceCardBody } from "@open-workspace/client-core/resource-card-slot";
+import { CalendarDays, CircleCheckBig, Clock3, ListChecks } from "@open-workspace/client-core/ui/icons";
+import { lazy } from "react";
 import { ScheduleCard, TaskCard } from "./ScheduleCard";
 
 registerResourceCardBody("event", ScheduleCard);
 registerResourceCardBody("todos.item", TaskCard);
-registerMessages("calendar", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "calendar",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 registerPersonAction({
   id: ["calendar", "schedule"].join("."),
@@ -39,9 +41,12 @@ export const calendar: AppManifest = {
   icon: CalendarDays,
   description: "Calendars, events, availability and invitations.",
   startPage: true,
-  widgets: { "calendar.agenda": { View: lazy(() => import("./AgendaWidget")) }, "calendar.focus": { View: lazy(() => import("./FocusWidget")), icon: Clock3 } },
+  widgets: {
+    "calendar.agenda": { View: lazy(() => import("./AgendaWidget")) },
+    "calendar.focus": { View: lazy(() => import("./FocusWidget")), icon: Clock3 },
+  },
   Page: CalendarPage,
-  Schedule: lazy(() => import("./Calendar").then(module => ({ default: module.InlineSchedule }))),
+  Schedule: lazy(() => import("./Calendar").then((module) => ({ default: module.InlineSchedule }))),
   meetingScheduler: { requires: ["meet"], Dialog: lazy(() => import("./MeetingScheduler")) },
   AvailabilityCard: lazy(() => import("./MeetingLanes")),
   publicPage: { path: "bookings", Page: lazy(() => import("./GuestBooking")) },

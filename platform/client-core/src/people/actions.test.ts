@@ -33,27 +33,58 @@ test("personActions and personSections hide active-only entries for departed and
   });
 
   const active: DirectoryCard = { kind: "person", id: "ada", name: "Ada Lovelace", memberState: "active" };
-  const departed: DirectoryCard = { kind: "person", id: "bob", name: "Bob Former", memberState: "departed", departedAt: 1_700_000_000_000 };
-  const erased: DirectoryCard = { kind: "person", id: "carol", name: "Former user", memberState: "erased", departedAt: 1_700_000_000_000 };
+  const departed: DirectoryCard = {
+    kind: "person",
+    id: "bob",
+    name: "Bob Former",
+    memberState: "departed",
+    departedAt: 1_700_000_000_000,
+  };
+  const erased: DirectoryCard = {
+    kind: "person",
+    id: "carol",
+    name: "Former user",
+    memberState: "erased",
+    departedAt: 1_700_000_000_000,
+  };
 
-  assert.deepEqual(personActions(active).map((a) => a.id), ["test.active.only", "test.history.allowed"]);
-  assert.deepEqual(personActions(departed).map((a) => a.id), ["test.history.allowed"]);
-  assert.deepEqual(personActions(erased).map((a) => a.id), ["test.history.allowed"]);
+  assert.deepEqual(
+    personActions(active).map((a) => a.id),
+    ["test.active.only", "test.history.allowed"],
+  );
+  assert.deepEqual(
+    personActions(departed).map((a) => a.id),
+    ["test.history.allowed"],
+  );
+  assert.deepEqual(
+    personActions(erased).map((a) => a.id),
+    ["test.history.allowed"],
+  );
 
   const historyAction = personActions(departed)[0]!;
   assert.equal(await historyAction.available?.(departed), true);
   assert.equal(await historyAction.available?.(erased), false);
 
-  assert.deepEqual(personSections(active).map((s) => s.id), ["test.section.active", "test.section.departed"]);
-  assert.deepEqual(personSections(departed).map((s) => s.id), ["test.section.departed"]);
-  assert.deepEqual(personSections(erased).map((s) => s.id), ["test.section.departed"]);
+  assert.deepEqual(
+    personSections(active).map((s) => s.id),
+    ["test.section.active", "test.section.departed"],
+  );
+  assert.deepEqual(
+    personSections(departed).map((s) => s.id),
+    ["test.section.departed"],
+  );
+  assert.deepEqual(
+    personSections(erased).map((s) => s.id),
+    ["test.section.departed"],
+  );
 });
 
 test("a directory field and its control follow the same service and lifecycle rules (PEO-002)", () => {
   const id = "test.directory.field";
   registerPersonSection({ id, service: "example", Fact: () => null, Action: () => null });
   const person: DirectoryCard = { kind: "person", id: "ada", name: "Ada Lovelace" };
-  const offered = (card: DirectoryCard, off?: string[]) => personSections(card, off).some(section => section.id === id);
+  const offered = (card: DirectoryCard, off?: string[]) =>
+    personSections(card, off).some((section) => section.id === id);
   assert.ok(offered(person));
   assert.ok(!offered(person, ["example"]));
   assert.ok(!offered({ ...person, memberState: "departed" }));

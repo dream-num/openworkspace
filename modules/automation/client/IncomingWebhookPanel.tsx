@@ -1,4 +1,3 @@
-import { useEffect, useId, useState } from "react";
 import type { FlowDocument } from "@open-workspace/automation-contracts";
 import {
   DEFAULT_WEBHOOK_MAX_BODY_BYTES,
@@ -20,8 +19,18 @@ import { useSession } from "@open-workspace/client-core/account";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
-import { Check, CircleAlert, Copy, KeyRound, RefreshCw, ShieldCheck, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import {
+  Check,
+  CircleAlert,
+  Copy,
+  KeyRound,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  X,
+} from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { useEffect, useId, useState } from "react";
 import { api, useAutomationAdminPrivileges, useLoaded } from "./api";
 
 const DEFAULT_SCHEMA_TEXT = JSON.stringify({ type: "object", properties: {} }, null, 2);
@@ -51,10 +60,7 @@ export function IncomingWebhookPanel({
   const administrator = principal?.kind === "person" && !principal.via && canManageFlows;
 
   const loaded = useLoaded(() => api.webhooks(file), [file]);
-  const accounts = useLoaded(
-    () => (administrator ? api.serviceAccounts() : Promise.resolve([])),
-    [administrator],
-  );
+  const accounts = useLoaded(() => (administrator ? api.serviceAccounts() : Promise.resolve([])), [administrator]);
 
   const webhook: IncomingWebhookView | undefined = loaded.value?.webhooks[0];
   const policyAllowed = loaded.value?.policyAllowed ?? true;
@@ -193,17 +199,21 @@ export function IncomingWebhookPanel({
     setNotice("");
     try {
       const onlyDisabling = !policyAllowed && webhook.enabled && !enabled;
-      const updated = await api.updateWebhook(onlyDisabling ? { id: webhook.id, enabled: false } : {
-        id: webhook.id,
-        hmacMode,
-        ...(hmacMode === "provider_hmac" ? { hmacConfig: buildHmacConfig() } : {}),
-        payloadSchema: schemaCheck.schema,
-        maxBodyBytes,
-        rateLimitPerMinute,
-        runAsKind,
-        ...(runAsKind === "service_account" ? { runAsId } : {}),
-        enabled,
-      });
+      const updated = await api.updateWebhook(
+        onlyDisabling
+          ? { id: webhook.id, enabled: false }
+          : {
+              id: webhook.id,
+              hmacMode,
+              ...(hmacMode === "provider_hmac" ? { hmacConfig: buildHmacConfig() } : {}),
+              payloadSchema: schemaCheck.schema,
+              maxBodyBytes,
+              rateLimitPerMinute,
+              runAsKind,
+              ...(runAsKind === "service_account" ? { runAsId } : {}),
+              enabled,
+            },
+      );
       syncDefinition(updated.id, updated.payloadSchema as Record<string, unknown>);
       setNotice(t("flows.webhook.saved"));
       await loaded.reload();
@@ -247,193 +257,342 @@ export function IncomingWebhookPanel({
     }
   };
 
-  const canSubmit = editable && !busy && schemaCheck.ok
-    && (hmacMode !== "provider_hmac" || signatureHeader.trim().length > 0)
-    && (runAsKind !== "service_account" || runAsId.trim().length > 0);
+  const canSubmit =
+    editable &&
+    !busy &&
+    schemaCheck.ok &&
+    (hmacMode !== "provider_hmac" || signatureHeader.trim().length > 0) &&
+    (runAsKind !== "service_account" || runAsId.trim().length > 0);
 
-  return <div className="fl-wh-panel">
-    <p className="fl-field-hint">{t("flows.webhook.lead")}</p>
+  return (
+    <div className="fl-wh-panel">
+      <p className="fl-field-hint">{t("flows.webhook.lead")}</p>
 
-    {!policyAllowed && <div className="fl-wh-policy-banner" role="alert">
-      <CircleAlert size={18}/>
-      <div>
-        <strong>{t("flows.webhook.policyDisabledTitle")}</strong>
-        <p>{policyReason ?? t("flows.webhook.policyDisabledLead")}</p>
-      </div>
-    </div>}
+      {!policyAllowed && (
+        <div className="fl-wh-policy-banner" role="alert">
+          <CircleAlert size={18} />
+          <div>
+            <strong>{t("flows.webhook.policyDisabledTitle")}</strong>
+            <p>{policyReason ?? t("flows.webhook.policyDisabledLead")}</p>
+          </div>
+        </div>
+      )}
 
-    {Boolean(loaded.error) && <p className="fl-field-problem" role="alert">{errorText(loaded.error)}</p>}
-    {problem && <p className="fl-field-problem" role="alert">{problem}</p>}
-    {notice && <p className="fl-field-hint" role="status">{notice}</p>}
+      {Boolean(loaded.error) && (
+        <p className="fl-field-problem" role="alert">
+          {errorText(loaded.error)}
+        </p>
+      )}
+      {problem && (
+        <p className="fl-field-problem" role="alert">
+          {problem}
+        </p>
+      )}
+      {notice && (
+        <p className="fl-field-hint" role="status">
+          {notice}
+        </p>
+      )}
 
-    {oneTimeSecret && <div className="fl-wh-secret-box" role="status" aria-label={t("flows.webhook.secretOnceTitle")}>
-      <div className="fl-wh-secret-head">
-        <strong><KeyRound size={16}/>{t("flows.webhook.secretOnceTitle")}</strong>
-        <button type="button" className="fl-icon-button" aria-label={t("flows.webhook.dismissSecret")} onClick={() => setOneTimeSecret(undefined)}>
-          <X size={20}/>
-        </button>
-      </div>
-      <p className="fl-wh-secret-note">{t("flows.webhook.secretOnceNotice")}</p>
-      <div className="fl-wh-copy-row">
-        <input className="fl-wh-mono" readOnly aria-label={t("flows.webhook.signingSecret")} value={oneTimeSecret}/>
-        <button type="button" className="fl-button" onClick={() => void copyText(oneTimeSecret, "secret")}>
-          {copiedSecret ? <Check size={16}/> : <Copy size={16}/>}
-          {copiedSecret ? t("flows.webhook.copied") : t("flows.webhook.copySecret")}
-        </button>
-      </div>
-    </div>}
+      {oneTimeSecret && (
+        <div className="fl-wh-secret-box" role="status" aria-label={t("flows.webhook.secretOnceTitle")}>
+          <div className="fl-wh-secret-head">
+            <strong>
+              <KeyRound size={16} />
+              {t("flows.webhook.secretOnceTitle")}
+            </strong>
+            <button
+              type="button"
+              className="fl-icon-button"
+              aria-label={t("flows.webhook.dismissSecret")}
+              onClick={() => setOneTimeSecret(undefined)}
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <p className="fl-wh-secret-note">{t("flows.webhook.secretOnceNotice")}</p>
+          <div className="fl-wh-copy-row">
+            <input
+              className="fl-wh-mono"
+              readOnly
+              aria-label={t("flows.webhook.signingSecret")}
+              value={oneTimeSecret}
+            />
+            <button type="button" className="fl-button" onClick={() => void copyText(oneTimeSecret, "secret")}>
+              {copiedSecret ? <Check size={16} /> : <Copy size={16} />}
+              {copiedSecret ? t("flows.webhook.copied") : t("flows.webhook.copySecret")}
+            </button>
+          </div>
+        </div>
+      )}
 
-    {webhook && <div className="fl-wh-endpoint-card">
+      {webhook && (
+        <div className="fl-wh-endpoint-card">
+          <div className="fl-field">
+            <label htmlFor={`${id}-url`}>{t("flows.webhook.url")}</label>
+            <div className="fl-wh-copy-row">
+              <input id={`${id}-url`} className="fl-wh-mono" readOnly value={webhook.url} />
+              <button type="button" className="fl-button" onClick={() => void copyText(webhook.url, "url")}>
+                {copiedUrl ? <Check size={16} /> : <Copy size={16} />}
+                {copiedUrl ? t("flows.webhook.copied") : t("flows.webhook.copyUrl")}
+              </button>
+            </div>
+            <p className="fl-field-hint">{t("flows.webhook.urlHint")}</p>
+          </div>
+
+          <div className="fl-wh-secret-status">
+            <span className="fl-wh-status-text">
+              <ShieldCheck size={16} />
+              {t("flows.webhook.secretHidden")}
+            </span>
+            <button type="button" className="fl-button" disabled={!editable || busy} onClick={() => void rotate()}>
+              <RefreshCw size={16} />
+              {t("flows.webhook.rotateSecret")}
+            </button>
+          </div>
+
+          <p className="fl-field-hint">
+            {t("flows.webhook.runningAs", { name: webhook.runAsName })}
+            {webhook.rotatedAt
+              ? ` · ${t("flows.webhook.rotatedAt", { when: formatWhen(webhook.rotatedAt, locale) })}`
+              : ""}
+            {webhook.lastTriggeredAt
+              ? ` · ${t("flows.webhook.lastTriggered", { when: formatWhen(webhook.lastTriggeredAt, locale) })}`
+              : ""}
+          </p>
+        </div>
+      )}
+
       <div className="fl-field">
-        <label htmlFor={`${id}-url`}>{t("flows.webhook.url")}</label>
-        <div className="fl-wh-copy-row">
-          <input id={`${id}-url`} className="fl-wh-mono" readOnly value={webhook.url}/>
-          <button type="button" className="fl-button" onClick={() => void copyText(webhook.url, "url")}>
-            {copiedUrl ? <Check size={16}/> : <Copy size={16}/>}
-            {copiedUrl ? t("flows.webhook.copied") : t("flows.webhook.copyUrl")}
+        <label htmlFor={`${id}-hmac-mode`}>{t("flows.webhook.hmacMode")}</label>
+        <SelectControl
+          id={`${id}-hmac-mode`}
+          value={hmacMode}
+          disabled={!editable || busy}
+          onChange={(event) => setHmacMode(event.target.value as IncomingWebhookHmacMode)}
+        >
+          <option value="standard_webhooks">{t("flows.webhook.hmacMode.standard")}</option>
+          <option value="provider_hmac">{t("flows.webhook.hmacMode.provider")}</option>
+        </SelectControl>
+        <p className="fl-field-hint">
+          {hmacMode === "standard_webhooks"
+            ? t("flows.webhook.hmacHint.standard")
+            : t("flows.webhook.hmacHint.provider")}
+        </p>
+      </div>
+
+      {hmacMode === "provider_hmac" && (
+        <div className="fl-wh-provider-box">
+          <div className="fl-field">
+            <label htmlFor={`${id}-sig-header`}>{t("flows.webhook.signatureHeader")} *</label>
+            <input
+              id={`${id}-sig-header`}
+              value={signatureHeader}
+              disabled={!editable || busy}
+              placeholder={t("flows.webhook.placeholder.signatureHeader")}
+              onChange={(event) => setSignatureHeader(event.target.value)}
+            />
+          </div>
+          <div className="fl-wh-two-col">
+            <div className="fl-field">
+              <label htmlFor={`${id}-sig-prefix`}>{t("flows.webhook.signaturePrefix")}</label>
+              <input
+                id={`${id}-sig-prefix`}
+                value={signaturePrefix}
+                disabled={!editable || busy}
+                placeholder={t("flows.webhook.placeholder.signaturePrefix")}
+                onChange={(event) => setSignaturePrefix(event.target.value)}
+              />
+            </div>
+            <div className="fl-field">
+              <label htmlFor={`${id}-encoding`}>{t("flows.webhook.encoding")}</label>
+              <SelectControl
+                id={`${id}-encoding`}
+                value={encoding}
+                disabled={!editable || busy}
+                onChange={(event) => setEncoding(event.target.value as IncomingWebhookEncoding)}
+              >
+                <option value="hex">{t("flows.webhook.encoding.hex")}</option>
+                <option value="base64">{t("flows.webhook.encoding.base64")}</option>
+              </SelectControl>
+            </div>
+          </div>
+          <div className="fl-wh-two-col">
+            <div className="fl-field">
+              <label htmlFor={`${id}-ts-header`}>{t("flows.webhook.timestampHeader")}</label>
+              <input
+                id={`${id}-ts-header`}
+                value={timestampHeader}
+                disabled={!editable || busy}
+                placeholder={t("flows.webhook.placeholder.timestampHeader")}
+                onChange={(event) => setTimestampHeader(event.target.value)}
+              />
+            </div>
+            <div className="fl-field">
+              <label htmlFor={`${id}-ts-format`}>{t("flows.webhook.timestampFormat")}</label>
+              <SelectControl
+                id={`${id}-ts-format`}
+                value={timestampPayloadFormat}
+                disabled={!editable || busy || !timestampHeader.trim()}
+                onChange={(event) => setTimestampPayloadFormat(event.target.value as ProviderTimestampFormat)}
+              >
+                <option value="raw">{t("flows.webhook.timestampFormat.raw")}</option>
+                <option value="timestamp.raw">{t("flows.webhook.timestampFormat.timestampRaw")}</option>
+              </SelectControl>
+            </div>
+          </div>
+          <div className="fl-field">
+            <label htmlFor={`${id}-replay-header`}>{t("flows.webhook.replayIdHeader")}</label>
+            <input
+              id={`${id}-replay-header`}
+              value={replayIdHeader}
+              disabled={!editable || busy}
+              placeholder={t("flows.webhook.placeholder.replayIdHeader")}
+              onChange={(event) => setReplayIdHeader(event.target.value)}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className={`fl-field ${schemaCheck.ok ? "" : "invalid"}`}>
+        <label htmlFor={`${id}-schema`}>{t("flows.webhook.payloadSchema")}</label>
+        <p className="fl-field-hint">{t("flows.webhook.payloadSchemaHint")}</p>
+        <textarea
+          id={`${id}-schema`}
+          className="fl-wh-mono"
+          rows={6}
+          value={schemaText}
+          disabled={!editable || busy}
+          onChange={(event) => setSchemaText(event.target.value)}
+        />
+        {!schemaCheck.ok && (
+          <p className="fl-field-problem" role="note">
+            {schemaCheck.message}
+          </p>
+        )}
+      </div>
+
+      <div className="fl-wh-two-col">
+        <div className="fl-field">
+          <label htmlFor={`${id}-max-bytes`}>{t("flows.webhook.maxBodyBytes")}</label>
+          <input
+            id={`${id}-max-bytes`}
+            type="number"
+            min={MIN_WEBHOOK_MAX_BODY_BYTES}
+            max={MAX_WEBHOOK_BODY_BYTES}
+            value={maxBodyBytes}
+            disabled={!editable || busy}
+            onChange={(event) => {
+              const parsed = Number(event.target.value);
+              if (Number.isFinite(parsed))
+                setMaxBodyBytes(
+                  Math.max(MIN_WEBHOOK_MAX_BODY_BYTES, Math.min(MAX_WEBHOOK_BODY_BYTES, Math.round(parsed))),
+                );
+            }}
+          />
+        </div>
+        <div className="fl-field">
+          <label htmlFor={`${id}-rate-limit`}>{t("flows.webhook.rateLimit")}</label>
+          <input
+            id={`${id}-rate-limit`}
+            type="number"
+            min={MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE}
+            max={MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE}
+            value={rateLimitPerMinute}
+            disabled={!editable || busy}
+            onChange={(event) => {
+              const parsed = Number(event.target.value);
+              if (Number.isFinite(parsed))
+                setRateLimitPerMinute(
+                  Math.max(
+                    MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE,
+                    Math.min(MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE, Math.round(parsed)),
+                  ),
+                );
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="fl-field">
+        <label htmlFor={`${id}-run-as`}>{t("flows.webhook.runAs")}</label>
+        <SelectControl
+          id={`${id}-run-as`}
+          value={runAsKind}
+          disabled={!editable || busy || !administrator}
+          onChange={(event) => {
+            const next = event.target.value as IncomingWebhookRunAsKind;
+            setRunAsKind(next);
+            if (next === "owner") setRunAsId("");
+          }}
+        >
+          <option value="owner">{t("flows.webhook.runAs.owner")}</option>
+          {administrator && <option value="service_account">{t("flows.webhook.runAs.serviceAccount")}</option>}
+        </SelectControl>
+        <p className="fl-field-hint">{t("flows.webhook.runAsHint")}</p>
+      </div>
+
+      {runAsKind === "service_account" && (
+        <div className="fl-field">
+          <label htmlFor={`${id}-service-account`}>{t("flows.webhook.serviceAccount")} *</label>
+          <SelectControl
+            id={`${id}-service-account`}
+            value={runAsId}
+            disabled={!editable || busy || !administrator}
+            onChange={(event) => setRunAsId(event.target.value)}
+          >
+            <option value="">{t("flows.orgApprovals.chooseAccount")}</option>
+            {(accounts.value ?? []).map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.name}
+              </option>
+            ))}
+          </SelectControl>
+          {accounts.value && accounts.value.length === 0 && (
+            <p className="fl-field-hint">{t("flows.orgApprovals.noAccounts")}</p>
+          )}
+        </div>
+      )}
+
+      {webhook && (
+        <label className="fl-check">
+          <input
+            type="checkbox"
+            checked={enabled}
+            disabled={!editable || busy}
+            onChange={(event) => setEnabled(event.target.checked)}
+          />
+          {t("flows.webhook.enabled")}
+        </label>
+      )}
+
+      <div className="fl-wh-actions">
+        {!webhook ? (
+          <button
+            type="button"
+            className="fl-button primary"
+            disabled={!canSubmit || !policyAllowed}
+            onClick={() => void create()}
+          >
+            {t("flows.webhook.create")}
           </button>
-        </div>
-        <p className="fl-field-hint">{t("flows.webhook.urlHint")}</p>
-      </div>
-
-      <div className="fl-wh-secret-status">
-        <span className="fl-wh-status-text"><ShieldCheck size={16}/>{t("flows.webhook.secretHidden")}</span>
-        <button type="button" className="fl-button" disabled={!editable || busy} onClick={() => void rotate()}>
-          <RefreshCw size={16}/>{t("flows.webhook.rotateSecret")}
-        </button>
-      </div>
-
-      <p className="fl-field-hint">
-        {t("flows.webhook.runningAs", { name: webhook.runAsName })}
-        {webhook.rotatedAt ? ` · ${t("flows.webhook.rotatedAt", { when: formatWhen(webhook.rotatedAt, locale) })}` : ""}
-        {webhook.lastTriggeredAt ? ` · ${t("flows.webhook.lastTriggered", { when: formatWhen(webhook.lastTriggeredAt, locale) })}` : ""}
-      </p>
-    </div>}
-
-    <div className="fl-field">
-      <label htmlFor={`${id}-hmac-mode`}>{t("flows.webhook.hmacMode")}</label>
-      <SelectControl id={`${id}-hmac-mode`} value={hmacMode} disabled={!editable || busy}
-        onChange={(event) => setHmacMode(event.target.value as IncomingWebhookHmacMode)}>
-        <option value="standard_webhooks">{t("flows.webhook.hmacMode.standard")}</option>
-        <option value="provider_hmac">{t("flows.webhook.hmacMode.provider")}</option>
-      </SelectControl>
-      <p className="fl-field-hint">
-        {hmacMode === "standard_webhooks" ? t("flows.webhook.hmacHint.standard") : t("flows.webhook.hmacHint.provider")}
-      </p>
-    </div>
-
-    {hmacMode === "provider_hmac" && <div className="fl-wh-provider-box">
-      <div className="fl-field">
-        <label htmlFor={`${id}-sig-header`}>{t("flows.webhook.signatureHeader")} *</label>
-        <input id={`${id}-sig-header`} value={signatureHeader} disabled={!editable || busy} placeholder={t("flows.webhook.placeholder.signatureHeader")}
-          onChange={(event) => setSignatureHeader(event.target.value)}/>
-      </div>
-      <div className="fl-wh-two-col">
-        <div className="fl-field">
-          <label htmlFor={`${id}-sig-prefix`}>{t("flows.webhook.signaturePrefix")}</label>
-          <input id={`${id}-sig-prefix`} value={signaturePrefix} disabled={!editable || busy} placeholder={t("flows.webhook.placeholder.signaturePrefix")}
-            onChange={(event) => setSignaturePrefix(event.target.value)}/>
-        </div>
-        <div className="fl-field">
-          <label htmlFor={`${id}-encoding`}>{t("flows.webhook.encoding")}</label>
-          <SelectControl id={`${id}-encoding`} value={encoding} disabled={!editable || busy}
-            onChange={(event) => setEncoding(event.target.value as IncomingWebhookEncoding)}>
-            <option value="hex">{t("flows.webhook.encoding.hex")}</option>
-            <option value="base64">{t("flows.webhook.encoding.base64")}</option>
-          </SelectControl>
-        </div>
-      </div>
-      <div className="fl-wh-two-col">
-        <div className="fl-field">
-          <label htmlFor={`${id}-ts-header`}>{t("flows.webhook.timestampHeader")}</label>
-          <input id={`${id}-ts-header`} value={timestampHeader} disabled={!editable || busy} placeholder={t("flows.webhook.placeholder.timestampHeader")}
-            onChange={(event) => setTimestampHeader(event.target.value)}/>
-        </div>
-        <div className="fl-field">
-          <label htmlFor={`${id}-ts-format`}>{t("flows.webhook.timestampFormat")}</label>
-          <SelectControl id={`${id}-ts-format`} value={timestampPayloadFormat} disabled={!editable || busy || !timestampHeader.trim()}
-            onChange={(event) => setTimestampPayloadFormat(event.target.value as ProviderTimestampFormat)}>
-            <option value="raw">{t("flows.webhook.timestampFormat.raw")}</option>
-            <option value="timestamp.raw">{t("flows.webhook.timestampFormat.timestampRaw")}</option>
-          </SelectControl>
-        </div>
-      </div>
-      <div className="fl-field">
-        <label htmlFor={`${id}-replay-header`}>{t("flows.webhook.replayIdHeader")}</label>
-        <input id={`${id}-replay-header`} value={replayIdHeader} disabled={!editable || busy} placeholder={t("flows.webhook.placeholder.replayIdHeader")}
-          onChange={(event) => setReplayIdHeader(event.target.value)}/>
-      </div>
-    </div>}
-
-    <div className={`fl-field ${schemaCheck.ok ? "" : "invalid"}`}>
-      <label htmlFor={`${id}-schema`}>{t("flows.webhook.payloadSchema")}</label>
-      <p className="fl-field-hint">{t("flows.webhook.payloadSchemaHint")}</p>
-      <textarea id={`${id}-schema`} className="fl-wh-mono" rows={6} value={schemaText} disabled={!editable || busy}
-        onChange={(event) => setSchemaText(event.target.value)}/>
-      {!schemaCheck.ok && <p className="fl-field-problem" role="note">{schemaCheck.message}</p>}
-    </div>
-
-    <div className="fl-wh-two-col">
-      <div className="fl-field">
-        <label htmlFor={`${id}-max-bytes`}>{t("flows.webhook.maxBodyBytes")}</label>
-        <input id={`${id}-max-bytes`} type="number" min={MIN_WEBHOOK_MAX_BODY_BYTES} max={MAX_WEBHOOK_BODY_BYTES}
-          value={maxBodyBytes} disabled={!editable || busy}
-          onChange={(event) => {
-            const parsed = Number(event.target.value);
-            if (Number.isFinite(parsed)) setMaxBodyBytes(Math.max(MIN_WEBHOOK_MAX_BODY_BYTES, Math.min(MAX_WEBHOOK_BODY_BYTES, Math.round(parsed))));
-          }}/>
-      </div>
-      <div className="fl-field">
-        <label htmlFor={`${id}-rate-limit`}>{t("flows.webhook.rateLimit")}</label>
-        <input id={`${id}-rate-limit`} type="number" min={MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE} max={MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE}
-          value={rateLimitPerMinute} disabled={!editable || busy}
-          onChange={(event) => {
-            const parsed = Number(event.target.value);
-            if (Number.isFinite(parsed)) setRateLimitPerMinute(Math.max(MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE, Math.min(MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE, Math.round(parsed))));
-          }}/>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="fl-button primary"
+              disabled={!canSubmit || (!policyAllowed && !(webhook.enabled && !enabled))}
+              onClick={() => void save()}
+            >
+              {t("flows.webhook.save")}
+            </button>
+            <button type="button" className="fl-button" disabled={!editable || busy} onClick={() => void remove()}>
+              <Trash2 size={16} />
+              {t("flows.webhook.delete")}
+            </button>
+          </>
+        )}
       </div>
     </div>
-
-    <div className="fl-field">
-      <label htmlFor={`${id}-run-as`}>{t("flows.webhook.runAs")}</label>
-      <SelectControl id={`${id}-run-as`} value={runAsKind} disabled={!editable || busy || !administrator}
-        onChange={(event) => {
-          const next = event.target.value as IncomingWebhookRunAsKind;
-          setRunAsKind(next);
-          if (next === "owner") setRunAsId("");
-        }}>
-        <option value="owner">{t("flows.webhook.runAs.owner")}</option>
-        {administrator && <option value="service_account">{t("flows.webhook.runAs.serviceAccount")}</option>}
-      </SelectControl>
-      <p className="fl-field-hint">{t("flows.webhook.runAsHint")}</p>
-    </div>
-
-    {runAsKind === "service_account" && <div className="fl-field">
-      <label htmlFor={`${id}-service-account`}>{t("flows.webhook.serviceAccount")} *</label>
-      <SelectControl id={`${id}-service-account`} value={runAsId} disabled={!editable || busy || !administrator}
-        onChange={(event) => setRunAsId(event.target.value)}>
-        <option value="">{t("flows.orgApprovals.chooseAccount")}</option>
-        {(accounts.value ?? []).map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
-      </SelectControl>
-      {accounts.value && accounts.value.length === 0 && <p className="fl-field-hint">{t("flows.orgApprovals.noAccounts")}</p>}
-    </div>}
-
-    {webhook && <label className="fl-check">
-      <input type="checkbox" checked={enabled} disabled={!editable || busy} onChange={(event) => setEnabled(event.target.checked)}/>
-      {t("flows.webhook.enabled")}
-    </label>}
-
-    <div className="fl-wh-actions">
-      {!webhook ? <button type="button" className="fl-button primary" disabled={!canSubmit || !policyAllowed} onClick={() => void create()}>
-        {t("flows.webhook.create")}
-      </button> : <>
-        <button type="button" className="fl-button primary" disabled={!canSubmit || (!policyAllowed && !(webhook.enabled && !enabled))} onClick={() => void save()}>
-          {t("flows.webhook.save")}
-        </button>
-        <button type="button" className="fl-button" disabled={!editable || busy} onClick={() => void remove()}>
-          <Trash2 size={16}/>{t("flows.webhook.delete")}
-        </button>
-      </>}
-    </div>
-  </div>;
+  );
 }

@@ -9,12 +9,18 @@ import { liveSocket } from "./live-socket.ts";
  * Only retry before handing any audio to RTC. Never play a response twice.
  */
 export async function liveReply(
-  endpoint: Endpoint, model: string, pcm: Uint8Array, signal: AbortSignal,
-  authorize: () => Promise<void>, language?: string, interpret = false,
+  endpoint: Endpoint,
+  model: string,
+  pcm: Uint8Array,
+  signal: AbortSignal,
+  authorize: () => Promise<void>,
+  language?: string,
+  interpret = false,
 ) {
-  const supported = endpoint.preset === "qwen"
-    ? (interpret ? qwenInterpretation : qwenConversation).test(model)
-    : !interpret && endpoint.family === "google" && geminiConversation.test(model);
+  const supported =
+    endpoint.preset === "qwen"
+      ? (interpret ? qwenInterpretation : qwenConversation).test(model)
+      : !interpret && endpoint.family === "google" && geminiConversation.test(model);
   if (!supported || (interpret && !language) || !pcm.length || pcm.length % 2 || pcm.length > 30 * 32000) {
     throw new ProviderFailure("refused", "Live voice requires a compatible model and one 16 kHz microphone turn.");
   }
@@ -29,8 +35,13 @@ export async function liveReply(
 }
 
 async function connect(
-  endpoint: Endpoint, model: string, pcm: Uint8Array, signal: AbortSignal,
-  authorize: () => Promise<void>, language: string | undefined, interpret: boolean,
+  endpoint: Endpoint,
+  model: string,
+  pcm: Uint8Array,
+  signal: AbortSignal,
+  authorize: () => Promise<void>,
+  language: string | undefined,
+  interpret: boolean,
 ) {
   const qwen = endpoint.preset === "qwen";
   const instructions = [
@@ -47,7 +58,10 @@ async function connect(
   let ended = false;
   let failure: Error | undefined;
   let wake: (() => void) | undefined;
-  const wait = () => new Promise<void>(resolve => { wake = resolve; });
+  const wait = () =>
+    new Promise<void>((resolve) => {
+      wake = resolve;
+    });
   const disconnected = () => finish(new ProviderFailure("failed", "Live voice connection ended.", { temporary: true }));
   const cancel = () => finish(new ProviderFailure("aborted", "Live voice cancelled."));
   const invalid = () => finish(new ProviderFailure("failed", "The live model did not return a valid spoken answer."));
@@ -69,13 +83,17 @@ async function connect(
     socket.send(JSON.stringify({ type, event_id: "voice_" + ++sequence, ...fields }));
   socket.onopen = () => {
     if (ended || qwen) return;
-    socket.send(JSON.stringify({ setup: {
-      model: "models/" + model,
-      generationConfig: { responseModalities: ["AUDIO"] },
-      outputAudioTranscription: {},
-      realtimeInputConfig: { automaticActivityDetection: { disabled: true } },
-      systemInstruction: { parts: [{ text: instructions }] },
-    } }));
+    socket.send(
+      JSON.stringify({
+        setup: {
+          model: "models/" + model,
+          generationConfig: { responseModalities: ["AUDIO"] },
+          outputAudioTranscription: {},
+          realtimeInputConfig: { automaticActivityDetection: { disabled: true } },
+          systemInstruction: { parts: [{ text: instructions }] },
+        },
+      }),
+    );
   };
   socket.onerror = disconnected;
   socket.onclose = disconnected;
@@ -86,17 +104,22 @@ async function connect(
       if (event.error || event.toolCall) return invalid();
       if (event.goAway) return disconnected();
       if (qwen && event.type === "session.created" && !ready) {
-        sendEvent("session.update", { session: interpret
-          ? { output_modalities: ["text", "audio"], translation: { language: language!.split("-")[0] } }
-          : { modalities: ["text", "audio"], voice: "Tina", turn_detection: null, instructions } });
+        sendEvent("session.update", {
+          session: interpret
+            ? { output_modalities: ["text", "audio"], translation: { language: language!.split("-")[0] } }
+            : { modalities: ["text", "audio"], voice: "Tina", turn_detection: null, instructions },
+        });
         return;
       }
       if (!ready) {
         if (qwen ? event.type !== "session.updated" : !event.setupComplete) return invalid();
         ready = true;
-        try { await authorize(); }
-        catch (error) {
-          return finish(error instanceof WorkspaceError ? error : new WorkspaceError("forbidden", "Live hearing has ended."));
+        try {
+          await authorize();
+        } catch (error) {
+          return finish(
+            error instanceof WorkspaceError ? error : new WorkspaceError("forbidden", "Live hearing has ended."),
+          );
         }
         if (ended || signal.aborted) return;
         if (!qwen) send({ activityStart: {} });
@@ -159,7 +182,9 @@ async function connect(
         if (chunk) yield chunk;
       }
       if (failure) throw failure;
-    } finally { finish(); }
+    } finally {
+      finish();
+    }
   }
   return { format: "pcm" as const, sampleRate: 24000, audio: audio(), transcript: () => words.trim() };
 }

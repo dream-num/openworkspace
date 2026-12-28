@@ -13,7 +13,8 @@ export default {
   "notifications.admin.alertAcked": "已確認 P0 上限提示。",
   "notifications.admin.capAlertsEmpty": "沒有 P0 超出上限的提示紀錄。",
   "notifications.admin.capAlertsHeading": "P0 超出上限提示",
-  "notifications.admin.capAlertsLead": "當有人在一日內收到的 P0 項目超出每日上限，就會發出提示，以便管理員收緊 P0 準則。",
+  "notifications.admin.capAlertsLead":
+    "當有人在一日內收到的 P0 項目超出每日上限，就會發出提示，以便管理員收緊 P0 準則。",
   "notifications.admin.cardCollapseSeconds": "卡片預設自動收合時間（秒，5–300）",
   "notifications.admin.cardsEnabled": "在頁面右下角顯示卡片",
   "notifications.admin.cardsNote": "關閉後，所有人都不會看到卡片。通知仍保留在鈴鐺中及手機上。",
@@ -41,10 +42,12 @@ export default {
   "notifications.admin.mentionDelayNote": "Gmail 的「取消傳送」預設為 5 秒，最長為 30 秒。",
   "notifications.admin.mentionDelaySeconds": "提及通知延遲秒數（0–{most}，0 表示立即通知）",
   "notifications.admin.mentionsHeading": "提及及卡片",
-  "notifications.admin.mentionsLead": "提及某人後會延遲通知，讓發送者有時間復原。延遲結束後，通知會在鈴鐺中顯示。如已啟用卡片，也會顯示為卡片。",
+  "notifications.admin.mentionsLead":
+    "提及某人後會延遲通知，讓發送者有時間復原。延遲結束後，通知會在鈴鐺中顯示。如已啟用卡片，也會顯示為卡片。",
   "notifications.admin.metricsEmpty": "尚無提醒匯總指標紀錄。",
   "notifications.admin.metricsHeading": "提醒匯總指標",
-  "notifications.admin.metricsLead": "只顯示過去 30 日按部門和類型匯總的數據。人數低於最低門檻（{min}）的群組一律不顯示。",
+  "notifications.admin.metricsLead":
+    "只顯示過去 30 日按部門和類型匯總的數據。人數低於最低門檻（{min}）的群組一律不顯示。",
   "notifications.admin.notifications.push.name": "流動裝置推送",
   "notifications.admin.notifications.settings.name": "通知",
   "notifications.admin.orgUnassigned": "整個機構",
@@ -60,7 +63,8 @@ export default {
   "notifications.admin.runSweep": "執行升級檢查",
   "notifications.admin.save": "儲存",
   "notifications.admin.suppressedCohort": "少於 {count} 人",
-  "notifications.admin.sweepDone": "檢查完成：重新推送 {repushed} 項、升級 {escalated} 項、喚醒 {woken} 項、過期 {expired} 項。",
+  "notifications.admin.sweepDone":
+    "檢查完成：重新推送 {repushed} 項、升級 {escalated} 項、喚醒 {woken} 項、過期 {expired} 項。",
   "notifications.admin.tabs.alerts": "上限提示",
   "notifications.admin.tabs.alertsHelp": "查看成員達到的每日上限，並在檢查後確認提示。",
   "notifications.admin.tabs.attention": "優先次序",
@@ -91,11 +95,13 @@ export default {
   "notifications.attention.addDigestTimeLabel": "新增摘要時間",
   "notifications.attention.allKinds": "所有類型",
   "notifications.attention.allowP0OutsideHours": "允許 P0 在工作時間外打擾",
-  "notifications.attention.allowP0OutsideHoursHint": "預設為關閉。開啟後，緊急 P0 項目可以在日曆設定的工作時間外打擾你。",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "預設為關閉。開啟後，緊急 P0 項目可以在日曆設定的工作時間外打擾你。",
   "notifications.attention.buildDigest": "建立摘要",
   "notifications.attention.cannotUndo": "確認後即無法復原。",
   "notifications.attention.cardCollapseSeconds": "卡片自動收合等候時間（秒）",
-  "notifications.attention.cardCollapseSecondsHint": "未操作的 P1/P2 卡會在指定秒數後收合到通知鈴鐺（5–300 秒）。P0 不會自動收合。",
+  "notifications.attention.cardCollapseSecondsHint":
+    "未操作的 P1/P2 卡會在指定秒數後收合到通知鈴鐺（5–300 秒）。P0 不會自動收合。",
   "notifications.attention.contentTriggered": "由內容觸發",
   "notifications.attention.delegateClear": "移除代理人",
   "notifications.attention.delegateCurrent": "目前的代理人：{name}",
@@ -168,9 +174,12 @@ export default {
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "小米",
   "notifications.desk.day.allQuiet": "{count, plural, other {# 則通知全部只列入清單}}",
-  "notifications.desk.day.app": "{app}：{count, plural, other {# 則打擾了你}}，{quiet, plural, other {# 則只列入清單}}。開啟其通知",
-  "notifications.desk.day.chart": "今天各時段：{total, plural, other {# 則通知}}，{count, plural, other {# 則打擾了你}}",
-  "notifications.desk.day.hour": "{hour}：{count, plural, other {# 則打擾了你}}，{quiet, plural, other {# 則只列入清單}}",
+  "notifications.desk.day.app":
+    "{app}：{count, plural, other {# 則打擾了你}}，{quiet, plural, other {# 則只列入清單}}。開啟其通知",
+  "notifications.desk.day.chart":
+    "今天各時段：{total, plural, other {# 則通知}}，{count, plural, other {# 則打擾了你}}",
+  "notifications.desk.day.hour":
+    "{hour}：{count, plural, other {# 則打擾了你}}，{quiet, plural, other {# 則只列入清單}}",
   "notifications.desk.day.interrupted": "{count, plural, =0 {今天沒有通知打擾你} other {打擾了你 # 次}}",
   "notifications.desk.day.listOnly": "只列入清單",
   "notifications.desk.day.loud": "打擾了你",
@@ -311,5 +320,5 @@ export default {
   "notifications.widget.decisions.description": "等你決定的事項：關鍵數字、問題，以及可即場決定的按鈕。",
   "notifications.widget.decisions.label": "待決定事項",
   "notifications.widget.statistics.description": "按時段和應用程式顯示今天通知打擾你的次數，並提供一項減少打擾的建議。",
-  "notifications.widget.statistics.label": "通知統計"
+  "notifications.widget.statistics.label": "通知統計",
 };

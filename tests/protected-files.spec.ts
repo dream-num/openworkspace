@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
 import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * Protected files in approved browsers (EN2), as people see them. A browser cannot use WebAuthn at an IP address,
@@ -10,7 +10,9 @@ import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId,
  * the browser's storage while an ordinary one keeps its offline copy (EAT-09).
  */
 
-test("an administrator protects a shared drive in Admin; Drive marks its files and offers to ask for this browser", async ({ browser }) => {
+test("an administrator protects a shared drive in Admin; Drive marks its files and offers to ask for this browser", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   // Ada already enrolled a browser in the protected drafts scenario. Grace has never requested approval.
   const [hedy, grace] = await prepareAccounts(browser, "Grace Hopper");
@@ -18,7 +20,11 @@ test("an administrator protects a shared drive in Admin; Drive marks its files a
   try {
     const drive = await call<{ id: string }>(hedy, "drive.drive.create", { name: `Finance ${Date.now()}` });
     made.push(drive.id);
-    await call(hedy, "drive.drive.member.add", { id: drive.id, userId: await sessionUserId(grace), role: "contentManager" });
+    await call(hedy, "drive.drive.member.add", {
+      id: drive.id,
+      userId: await sessionUserId(grace),
+      role: "contentManager",
+    });
     const budget = await make(grace, "sheet", "Budget 2027", drive.id);
 
     // Admin › Security › Protected files.
@@ -38,7 +44,10 @@ test("an administrator protects a shared drive in Admin; Drive marks its files a
     expect(refused.status()).toBe(403);
     expect(((await refused.json()) as { message: string }).message).toBe("protected: open it in an approved browser");
     await visit(grace, `#/project/${drive.id}`);
-    const item = grace.getByRole("row", { name: "Budget 2027" }).or(grace.getByRole("gridcell", { name: "Budget 2027" })).first();
+    const item = grace
+      .getByRole("row", { name: "Budget 2027" })
+      .or(grace.getByRole("gridcell", { name: "Budget 2027" }))
+      .first();
     await expect(item).toBeVisible();
     await expect(item.getByRole("img", { name: "Protected: opens only in an approved browser" })).toBeVisible();
     await grace.getByLabel("Actions for Budget 2027", { exact: true }).click();
@@ -50,36 +59,55 @@ test("an administrator protects a shared drive in Admin; Drive marks its files a
     await expect(section.getByRole("button", { name: "Ask for approval", exact: true })).toBeVisible();
     await expect(section.getByText("No browser of yours asked to open protected files.")).toBeVisible();
 
-    await hedy.getByRole("button", { name: /^Remove protection from / }).first().click();
+    await hedy
+      .getByRole("button", { name: /^Remove protection from / })
+      .first()
+      .click();
     await expect(places).toHaveCount(0);
   } finally {
-    for (const id of made) await call(hedy, "authorization.protection.remove", { resource: { type: "drive.file", id } }).catch(() => undefined);
+    for (const id of made)
+      await call(hedy, "authorization.protection.remove", { resource: { type: "drive.file", id } }).catch(
+        () => undefined,
+      );
     for (const id of made) await remove(hedy, id).catch(() => undefined);
     await closeAccounts([hedy, grace]);
   }
 });
 
-test("EAT-09: a protected sheet leaves nothing in the browser's storage; an ordinary one keeps its offline copy", async ({ browser }) => {
+test("EAT-09: a protected sheet leaves nothing in the browser's storage; an ordinary one keeps its offline copy", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const [hedy, ada] = await prepareAccounts(browser, "Ada Lovelace");
   const made: string[] = [];
   /** Every key of the page's storage and every IndexedDB database's name, as text. */
-  const stored = async () => ada.evaluate(async () => {
-    const databases = indexedDB.databases ? (await indexedDB.databases()).map((entry) => entry.name ?? "") : [];
-    const keys: string[] = [];
-    for (let index = 0; index < localStorage.length; index++) keys.push(`${localStorage.key(index)}=${localStorage.getItem(localStorage.key(index)!)}`);
-    for (let index = 0; index < sessionStorage.length; index++) keys.push(`${sessionStorage.key(index)}=${sessionStorage.getItem(sessionStorage.key(index)!)}`);
-    const values: string[] = [];
-    for (const name of databases) {
-      const db = await new Promise<IDBDatabase>((resolve, reject) => { const open = indexedDB.open(name); open.onsuccess = () => resolve(open.result); open.onerror = () => reject(open.error); });
-      for (const store of Array.from(db.objectStoreNames)) {
-        const all = await new Promise<unknown[]>((resolve) => { const read = db.transaction(store).objectStore(store).getAllKeys(); read.onsuccess = () => resolve(read.result); read.onerror = () => resolve([]); });
-        values.push(...all.map((key) => `${name}/${store}/${String(key)}`));
+  const stored = async () =>
+    ada.evaluate(async () => {
+      const databases = indexedDB.databases ? (await indexedDB.databases()).map((entry) => entry.name ?? "") : [];
+      const keys: string[] = [];
+      for (let index = 0; index < localStorage.length; index++)
+        keys.push(`${localStorage.key(index)}=${localStorage.getItem(localStorage.key(index)!)}`);
+      for (let index = 0; index < sessionStorage.length; index++)
+        keys.push(`${sessionStorage.key(index)}=${sessionStorage.getItem(sessionStorage.key(index)!)}`);
+      const values: string[] = [];
+      for (const name of databases) {
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const open = indexedDB.open(name);
+          open.onsuccess = () => resolve(open.result);
+          open.onerror = () => reject(open.error);
+        });
+        for (const store of Array.from(db.objectStoreNames)) {
+          const all = await new Promise<unknown[]>((resolve) => {
+            const read = db.transaction(store).objectStore(store).getAllKeys();
+            read.onsuccess = () => resolve(read.result);
+            read.onerror = () => resolve([]);
+          });
+          values.push(...all.map((key) => `${name}/${store}/${String(key)}`));
+        }
+        db.close();
       }
-      db.close();
-    }
-    return [...databases, ...keys, ...values].join("\n");
-  });
+      return [...databases, ...keys, ...values].join("\n");
+    });
   try {
     const drive = await call<{ id: string }>(hedy, "drive.drive.create", { name: `Finance ${Date.now()}` });
     made.push(drive.id);
@@ -97,13 +125,18 @@ test("EAT-09: a protected sheet leaves nothing in the browser's storage; an ordi
 
     // The Finance sheet is refused here, and nothing of it is in the browser after its tab closes.
     await visit(ada, `#/file/${finance}`);
-    await expect(ada.getByText("protected: open it in an approved browser", { exact: false })).toBeVisible({ timeout: 60_000 });
+    await expect(ada.getByText("protected: open it in an approved browser", { exact: false })).toBeVisible({
+      timeout: 60_000,
+    });
     await visit(ada, "#/files");
     expect(await stored()).not.toContain(finance);
     const response = await ada.request.get(api(`files/${finance}/content`));
     expect(response.headers()["cache-control"]).toBe("private, no-store");
   } finally {
-    for (const id of made) await call(hedy, "authorization.protection.remove", { resource: { type: "drive.file", id } }).catch(() => undefined);
+    for (const id of made)
+      await call(hedy, "authorization.protection.remove", { resource: { type: "drive.file", id } }).catch(
+        () => undefined,
+      );
     for (const id of made) await remove(hedy, id).catch(() => undefined);
     await closeAccounts([hedy, ada]);
   }

@@ -1,10 +1,10 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { openAdminPage } from "./support/admin";
+import { turnOff, turnOnWithDefaults } from "./support/features";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { synthesizedMicrophone } from "./support/microphone";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
-import { turnOff, turnOnWithDefaults } from "./support/features";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 
 /*
@@ -72,7 +72,14 @@ async function connectSpeechModel(request: APIRequestContext) {
 
 async function enableSpeechModel(request: APIRequestContext) {
   await connectSpeechModel(request);
-  expect((await capability(request, "models.default.set", { kind: "transcription", model: { connection: speechConnection, model: "gpt-realtime-whisper" } })).status).toBe(200);
+  expect(
+    (
+      await capability(request, "models.default.set", {
+        kind: "transcription",
+        model: { connection: speechConnection, model: "gpt-realtime-whisper" },
+      })
+    ).status,
+  ).toBe(200);
   await turnOnWithDefaults(ok(request), ["copilot.dictation"]);
 }
 
@@ -80,7 +87,11 @@ async function openBudgetSheet(request: APIRequestContext, page: Page) {
   const book = await tool(request, "office_document_create", {
     kind: "sheet",
     name: "Q4 Budget",
-    rows: [["Department", "Q4"], ["Platform", 168], ["AI", 138]],
+    rows: [
+      ["Department", "Q4"],
+      ["Platform", 168],
+      ["AI", 138],
+    ],
   });
   await page.goto(`/#/file/${book.id}`);
   await expect(page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible();
@@ -104,7 +115,14 @@ test.beforeAll(async ({ request }) => {
   expect(made.status).toBe(200);
   modelConnection = made.body.id;
   await capability(request, "models.connection.test", { id: modelConnection });
-  expect((await capability(request, "models.default.set", { kind: "chat", model: { connection: modelConnection, model: "gpt-4.1" } })).status).toBe(200);
+  expect(
+    (
+      await capability(request, "models.default.set", {
+        kind: "chat",
+        model: { connection: modelConnection, model: "gpt-4.1" },
+      })
+    ).status,
+  ).toBe(200);
   await turnOnWithDefaults(ok(request), ["copilot.assistant"]);
 });
 
@@ -119,7 +137,13 @@ test.beforeEach(async ({ page, request, baseURL }) => {
   await startEmpty({ request });
   await cleanConversations(request);
   await fetch(`http://127.0.0.1:${modelStub.port}/stub/reset`, { method: "POST" });
-  await capability(request, "models.voice.set", { use: VOICE, ending: null, silenceSeconds: null, language: null, shortcut: null });
+  await capability(request, "models.voice.set", {
+    use: VOICE,
+    ending: null,
+    silenceSeconds: null,
+    language: null,
+    shortcut: null,
+  });
   await synthesizedMicrophone(page, baseURL!);
 });
 
@@ -162,7 +186,10 @@ test("quick voice summon is unsupported when no speech model is configured", asy
   await expect(page.getByText(/requires a configured speech model/i)).toBeVisible();
 });
 
-test("holding Right Alt opens the bottom-center AI capsule and releasing sends straight to the secretary with open sheet context", async ({ page, request }) => {
+test("holding Right Alt opens the bottom-center AI capsule and releasing sends straight to the secretary with open sheet context", async ({
+  page,
+  request,
+}) => {
   await enableSpeechModel(request);
   const sheetId = await openBudgetSheet(request, page);
   await expect(panel(page)).toHaveCount(0);
@@ -189,7 +216,7 @@ test("holding Right Alt opens the bottom-center AI capsule and releasing sends s
   // Verify bottom-center placement.
   const box = (await capsule(page).boundingBox())!;
   const viewport = page.viewportSize()!;
-  expect(Math.abs((box.x + box.width / 2) - viewport.width / 2)).toBeLessThan(24);
+  expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(24);
   expect(box.y + box.height).toBeGreaterThan(viewport.height - 96);
 
   // Release Right Alt: automatically opens secretary panel and starts working immediately.
@@ -209,7 +236,10 @@ test("holding Right Alt opens the bottom-center AI capsule and releasing sends s
   expect([run.input, run.prompt, run.target.resource.id]).toEqual(["voice", "What do the costs add up to?", sheetId]);
 });
 
-test("long-pressing the top-right 4-point star starts voice summon and sends on release, while short click toggles the panel", async ({ page, request }) => {
+test("long-pressing the top-right 4-point star starts voice summon and sends on release, while short click toggles the panel", async ({
+  page,
+  request,
+}) => {
   await enableSpeechModel(request);
   await openBudgetSheet(request, page);
   await page.waitForTimeout(250);
@@ -236,7 +266,10 @@ test("long-pressing the top-right 4-point star starts voice summon and sends on 
   await expect(panel(page).locator(".cp-turn")).toHaveAttribute("data-state", "done", { timeout: 15_000 });
 });
 
-test("users can customize their push-to-talk shortcut and the floating capsule adapts across dark theme and skin shape tokens", async ({ page, request }) => {
+test("users can customize their push-to-talk shortcut and the floating capsule adapts across dark theme and skin shape tokens", async ({
+  page,
+  request,
+}) => {
   await enableSpeechModel(request);
   await openBudgetSheet(request, page);
   await page.waitForTimeout(250);

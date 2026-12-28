@@ -2,26 +2,43 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readSkillFlows, writeSkillFlows } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { interfaceLanguages, type LocalizationContext } from "@open-workspace/core/localization";
-import { BUILTIN_ROLE_SKILLS, readSkillMarkdown, ROLE_INSTRUCTIONS_LIMIT, SKILL_KIND, skillMarkdown, skillProblem, skillTemplateCategories } from "@open-workspace/core/skills";
 import type { WorkspaceFile } from "@open-workspace/core/files";
+import { interfaceLanguages, type LocalizationContext } from "@open-workspace/core/localization";
+import {
+  BUILTIN_ROLE_SKILLS,
+  readSkillMarkdown,
+  ROLE_INSTRUCTIONS_LIMIT,
+  SKILL_KIND,
+  skillMarkdown,
+  skillProblem,
+  skillTemplateCategories,
+} from "@open-workspace/core/skills";
+import { words } from "@open-workspace/server-core/agent-access";
 import { productLocalization } from "@open-workspace/server-core/localization";
 import { serverSkills } from "@open-workspace/server-core/server-skills";
 import { memoryCopilot } from "./memory.ts";
 import { roleSkillBlock } from "./prompt.ts";
 import { agentStep } from "./setup.ts";
 import { skillTemplates } from "./skill-templates.ts";
-import { words } from "@open-workspace/server-core/agent-access";
 import { builtinRoleSkill, createSkills, serverSkillsForRun } from "./skills.ts";
 
 function fakeDocuments() {
   const files = new Map<string, { file: WorkspaceFile; snapshot: unknown; revision: number }>();
   return {
-    async create(caller: { workspace: string; user: string }, input: { id: string; kind: string; name: string; parentId: string | null }, content: { snapshot: unknown; preview: string }) {
+    async create(
+      caller: { workspace: string; user: string },
+      input: { id: string; kind: string; name: string; parentId: string | null },
+      content: { snapshot: unknown; preview: string },
+    ) {
       const now = Date.now();
       const file: WorkspaceFile = {
-        id: input.id, name: input.name, kind: input.kind as WorkspaceFile["kind"], parentId: input.parentId,
-        createdAt: now, modifiedAt: now, preview: content.preview,
+        id: input.id,
+        name: input.name,
+        kind: input.kind as WorkspaceFile["kind"],
+        parentId: input.parentId,
+        createdAt: now,
+        modifiedAt: now,
+        preview: content.preview,
       };
       files.set(`${caller.workspace}:${input.id}`, { file, snapshot: content.snapshot, revision: 1 });
       return file;
@@ -34,7 +51,12 @@ function fakeDocuments() {
       if (!entry) throw new Error("not found");
       return { snapshot: entry.snapshot, revision: entry.revision };
     },
-    async save(caller: { workspace: string }, id: string, content: { snapshot: unknown; preview: string }, expectedRevision: number) {
+    async save(
+      caller: { workspace: string },
+      id: string,
+      content: { snapshot: unknown; preview: string },
+      expectedRevision: number,
+    ) {
       const entry = files.get(`${caller.workspace}:${id}`);
       if (!entry || entry.revision !== expectedRevision) throw new Error("changed elsewhere");
       entry.snapshot = content.snapshot;
@@ -56,24 +78,46 @@ function makeHarness() {
     documents: docs as never,
     registry: { execute: async () => undefined } as never,
     configuration: { value: async () => true } as never,
-    models: { generate: async () => ({ text: skillMarkdown({ name: "Draft", description: "When drafted.", instructions: "Do it." }) }) as never },
+    models: {
+      generate: async () =>
+        ({ text: skillMarkdown({ name: "Draft", description: "When drafted.", instructions: "Do it." }) }) as never,
+    },
     draftUse: "copilot.chat",
   });
   return { skills, repository };
 }
 
-const ctx = (workspace: string, id: string, role: ExecutionContext["role"], extra: Partial<ExecutionContext> = {}): ExecutionContext => ({
-  workspace, role, actor: { id, name: id, kind: "person" }, scopes: ["read", "write"], channel: "http", requestId: `req-${id}`, ...extra,
+const ctx = (
+  workspace: string,
+  id: string,
+  role: ExecutionContext["role"],
+  extra: Partial<ExecutionContext> = {},
+): ExecutionContext => ({
+  workspace,
+  role,
+  actor: { id, name: id, kind: "person" },
+  scopes: ["read", "write"],
+  channel: "http",
+  requestId: `req-${id}`,
+  ...extra,
 });
 
 test("a skill carries versioned Studio links through SKILL.md, but an Ask step gets only the instructions (WSA-006, FLW-016)", async () => {
   const { skills } = makeHarness();
   const ada = ctx("org-a", "ada", "owner");
   const body = "Read [the checklist](#/flows/f/other).\n\nExtract the topic.";
-  const flows = [{ name: "Digest [Q1] \\ <draft>", id: "first", revision: 123 }, { name: "Notes", id: "second", revision: 17 }];
+  const flows = [
+    { name: "Digest [Q1] \\ <draft>", id: "first", revision: 123 },
+    { name: "Notes", id: "second", revision: 17 },
+  ];
   const instructions = writeSkillFlows(body, flows);
   assert.deepEqual(readSkillFlows(instructions), { body, flows });
-  for (const plain of [body, instructions + "\nKeep this line.", instructions.replace("first", "second"), instructions.replace("v123", "v-1")])
+  for (const plain of [
+    body,
+    instructions + "\nKeep this line.",
+    instructions.replace("first", "second"),
+    instructions.replace("v123", "v-1"),
+  ])
     assert.deepEqual(readSkillFlows(plain), { body: plain, flows: [] });
   const skill = await skills.create(ada, { name: "Deliver", description: "When delivering a digest.", instructions });
   await skills.turnOn(ada, skill.id);
@@ -118,7 +162,11 @@ test("shipped host-a-meeting and manage-a-space skills load from SKILL.md and fr
   const tag1 = /<role-skill-([0-9a-f]{12})\b/.exec(block)?.[1];
   const tag2 = /<role-skill-([0-9a-f]{12})\b/.exec(block2)?.[1];
   assert.ok(tag1 && tag2 && tag1 !== tag2, "each roleSkillBlock uses a fresh random boundary");
-  assert.equal(block2.includes("TAIL_MUST_BE_CLAMPED"), false, "extraInstructions is clamped to ROLE_INSTRUCTIONS_LIMIT");
+  assert.equal(
+    block2.includes("TAIL_MUST_BE_CLAMPED"),
+    false,
+    "extraInstructions is clamped to ROLE_INSTRUCTIONS_LIMIT",
+  );
 });
 
 test("organization role skill publishing replaces shipped skills, enforces tenant isolation and admin-only publishing (AGH-021, HAT-11)", async () => {
@@ -144,7 +192,9 @@ test("organization role skill publishing replaces shipped skills, enforces tenan
   // Non-admin member cannot publish.
   await assert.rejects(() => skills.publish(bobOrgA, custom.id, { role: "host" }), /owners and administrators/i);
   // Agent actor cannot publish (`personInPerson`).
-  const asAgent = ctx("org-a", "ada", "owner", { actor: { id: "ada", name: "ada", kind: "person", agent: { id: "mochi", name: "Mochi" } } });
+  const asAgent = ctx("org-a", "ada", "owner", {
+    actor: { id: "ada", name: "ada", kind: "person", agent: { id: "mochi", name: "Mochi" } },
+  });
   await assert.rejects(() => skills.publish(asAgent, custom.id, { role: "host" }), /in person/i);
   // OAuth app cannot publish (`personInPerson`).
   const asApp = ctx("org-a", "ada", "owner", { delegation: { grant: "g1", client: "app1", name: "App" } });
@@ -184,7 +234,13 @@ test("organization role skill publishing replaces shipped skills, enforces tenan
   assert.equal((await skills.forRole("org-a", "host"))?.id, published.id);
   assert.equal((await skills.forRole("org-a", "host", second.id))?.id, second.id);
   const options = await skills.roleOptions("org-a", "host");
-  assert.deepEqual(options.map((o) => [o.id, o.isDefault]), [[published.id, true], [second.id, false]]);
+  assert.deepEqual(
+    options.map((o) => [o.id, o.isDefault]),
+    [
+      [published.id, true],
+      [second.id, false],
+    ],
+  );
 
   // Unpublishing default promotes remaining org skill; unpublishing last restores shipped skill.
   await skills.unpublish(adaOrgA, published.id);
@@ -200,7 +256,8 @@ test("a member can request a read-only sharing review from the settings panel", 
   const registry = serverSkills("1.0.0");
   registry.add("copilot", new URL("../skills/", import.meta.url));
   const member = ctx("org-a", "lee", "member");
-  const review = (prompt: string) => serverSkillsForRun(registry, member, prompt).find((skill) => skill.name === "sharing-permissions");
+  const review = (prompt: string) =>
+    serverSkillsForRun(registry, member, prompt).find((skill) => skill.name === "sharing-permissions");
   assert.equal(review("Plan tomorrow")?.text, undefined);
   const skill = review("@sharing-permissions \u89e3\u91ca\u6743\u9650");
   assert.equal(skill?.how, "named");
@@ -217,9 +274,17 @@ test("serverSkillsForRun forwards adminAccess for BP57 specialist admins and enf
 
   const memberBase = ctx("org-a", "specialist", "member");
   const withoutAccess = serverSkillsForRun(registry, memberBase, "diagnose mail delivery");
-  assert.equal(withoutAccess.some((s) => s.name === "ops-mail-delivery"), false, "plain member must not see ops-* skills");
+  assert.equal(
+    withoutAccess.some((s) => s.name === "ops-mail-delivery"),
+    false,
+    "plain member must not see ops-* skills",
+  );
 
-  const withSpecialistAccess = serverSkillsForRun(registry, { ...memberBase, adminAccess: true }, "diagnose ops-mail-delivery");
+  const withSpecialistAccess = serverSkillsForRun(
+    registry,
+    { ...memberBase, adminAccess: true },
+    "diagnose ops-mail-delivery",
+  );
   const mailSkill = withSpecialistAccess.find((s) => s.name === "ops-mail-delivery");
   assert.ok(mailSkill, "BP57 specialist admin (role: member, adminAccess: true) must see ops-* skills");
   assert.ok(mailSkill.text, "matched ops-mail-delivery runbook must be expanded into full text");
@@ -227,7 +292,11 @@ test("serverSkillsForRun forwards adminAccess for BP57 specialist admins and enf
   const ownerNonAdminDelegation = ctx("org-a", "ada", "owner", {
     delegation: { client: "viewer-app", name: "Viewer App", grant: "g-1" },
   });
-  const blockedDelegated = serverSkillsForRun(registry, { ...ownerNonAdminDelegation, adminAccess: true }, "diagnose ops-mail-delivery");
+  const blockedDelegated = serverSkillsForRun(
+    registry,
+    { ...ownerNonAdminDelegation, adminAccess: true },
+    "diagnose ops-mail-delivery",
+  );
   assert.equal(
     blockedDelegated.some((s) => s.name === "ops-mail-delivery"),
     false,
@@ -237,7 +306,11 @@ test("serverSkillsForRun forwards adminAccess for BP57 specialist admins and enf
   const specialistAdminDelegation = ctx("org-a", "specialist", "member", {
     delegation: { client: "ops-cli", name: "Ops CLI", grant: "g-2", administer: true },
   });
-  const allowedDelegated = serverSkillsForRun(registry, { ...specialistAdminDelegation, adminAccess: true }, "diagnose ops-mail-delivery");
+  const allowedDelegated = serverSkillsForRun(
+    registry,
+    { ...specialistAdminDelegation, adminAccess: true },
+    "diagnose ops-mail-delivery",
+  );
   assert.ok(
     allowedDelegated.some((s) => s.name === "ops-mail-delivery"),
     "delegated app with administer and specialist adminAccess may see ops-* skills",
@@ -257,7 +330,10 @@ test("enterprise skill catalog ships 28 bilingual templates across 6 categories 
   assert.equal(skillTemplates.length, 28);
   assert.equal(catalog.length, 28);
   assert.equal(new Set(catalog.map((entry) => entry.id)).size, 28, "every template id is unique");
-  assert.equal(catalog.some((entry) => entry.id === "team-celebration"), false);
+  assert.equal(
+    catalog.some((entry) => entry.id === "team-celebration"),
+    false,
+  );
 
   assert.deepEqual(
     catalog.filter((entry) => entry.featured).map((entry) => entry.id),
@@ -336,7 +412,10 @@ test("template previews and creation agree, and saved skills keep their text aft
   for (const { tag } of interfaceLanguages) {
     const reader = { ...owner, localization: { ...productLocalization, uiLocale: tag, formatLocale: tag } };
     const templates = await skills.templates(reader);
-    assert.deepEqual(templates.map(item => item.id), skillTemplates.map(item => item.id));
+    assert.deepEqual(
+      templates.map((item) => item.id),
+      skillTemplates.map((item) => item.id),
+    );
     for (const item of templates) {
       const label = tag + " " + item.id;
       const preview = tag === "en-US" ? item : item.translations?.[tag];
@@ -397,7 +476,10 @@ test("creating a skill from a template localizes for zh-CN callers, supports cal
   assert.match(overridden.instructions, /风险与待决策事项/);
 
   // Primary subtag fallback ("zh") also matches zh-CN.
-  const zhShort = await skills.create(ctx("org-a", "mei", "member", { localization: { ...productLocalization, uiLocale: "zh" } }), { template: "external-reply" });
+  const zhShort = await skills.create(
+    ctx("org-a", "mei", "member", { localization: { ...productLocalization, uiLocale: "zh" } }),
+    { template: "external-reply" },
+  );
   assert.equal(zhShort.name, "对外与客户回复起草");
 
   // English caller receives English defaults for existing and newly added templates.
@@ -437,8 +519,14 @@ test("skill imports explain invalid frontmatter, missing fields and size limits 
     });
     const invalid = (part: string) => (error: unknown) => error instanceof Error && error.message.includes(part);
     await assert.rejects(skills.create(caller, { markdown: "OpenAI" }), invalid(header));
-    await assert.rejects(skills.create(caller, { markdown: "---\nname: openai-check\n---\nRead the report." }), invalid(description));
-    await assert.rejects(skills.create(caller, { name: "OpenAI", description: "Review", instructions: "x".repeat(20_001) }), invalid(bound));
+    await assert.rejects(
+      skills.create(caller, { markdown: "---\nname: openai-check\n---\nRead the report." }),
+      invalid(description),
+    );
+    await assert.rejects(
+      skills.create(caller, { name: "OpenAI", description: "Review", instructions: "x".repeat(20_001) }),
+      invalid(bound),
+    );
   }
 });
 
@@ -452,7 +540,7 @@ test("open-source SKILL.md import parses single-line and multiline YAML frontmat
     "  When reviewing quarterly KPI anomalies",
     "  and checking conversion funnel drops.",
     "metadata:",
-    "  title: \"Quarterly KPI Review\"",
+    '  title: "Quarterly KPI Review"',
     "---",
     "",
     "## Steps",

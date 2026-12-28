@@ -1,20 +1,39 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Ajv } from "ajv";
-import type { ParticipantView } from "./call.ts";
 import {
-  AGENDA_DEFAULTS, callAgendaCapabilities, callAgendaEvents, computeTimekeeping, formatClosingSummary,
-  formatDecisionAnnouncement, isUtteranceOffTopic, meetingAgendaViewSchema, missingInviteeIds, parseCalendarAgenda,
-  raisedHandQueue, type MeetingAgenda,
+  AGENDA_DEFAULTS,
+  callAgendaCapabilities,
+  callAgendaEvents,
+  computeTimekeeping,
+  formatClosingSummary,
+  formatDecisionAnnouncement,
+  isUtteranceOffTopic,
+  meetingAgendaViewSchema,
+  missingInviteeIds,
+  parseCalendarAgenda,
+  raisedHandQueue,
+  type MeetingAgenda,
 } from "./call-agenda.ts";
+import type { ParticipantView } from "./call.ts";
 import { CAPABILITY_ID } from "./capability.ts";
 import { EVENT_TYPE } from "./event.ts";
 
 const ajv = new Ajv();
 
-const participant = (id: string, userId: string, name: string, extra: Partial<ParticipantView> = {}): ParticipantView => ({
-  id, user: { id: userId, name }, role: "participant", admission: "admitted", endpoints: [],
-  stopped: { audio: false, video: false, screen: false }, ...extra,
+const participant = (
+  id: string,
+  userId: string,
+  name: string,
+  extra: Partial<ParticipantView> = {},
+): ParticipantView => ({
+  id,
+  user: { id: userId, name },
+  role: "participant",
+  admission: "admitted",
+  endpoints: [],
+  stopped: { audio: false, video: false, screen: false },
+  ...extra,
 });
 
 test("computeTimekeeping tracks 80% warning, overrun, extension and closing threshold deterministically (AGH-143, HAT-43)", () => {
@@ -22,7 +41,9 @@ test("computeTimekeeping tracks 80% warning, overrun, extension and closing thre
   const agenda: Pick<MeetingAgenda, "phase" | "currentItemId" | "items"> = {
     phase: "active",
     currentItemId: "i1",
-    items: [{ id: "i1", title: "Budget", minutes: 10, status: "current", startedAt: start, decisions: [], actions: [] }],
+    items: [
+      { id: "i1", title: "Budget", minutes: 10, status: "current", startedAt: start, decisions: [], actions: [] },
+    ],
   };
   const at7Min = computeTimekeeping(agenda, start + 7 * 60_000, { meetingEnd: start + 30 * 60_000 });
   assert.equal(at7Min.warningReached, false);
@@ -49,23 +70,29 @@ test("raisedHandQueue orders admitted humans strictly by hand timestamp and igno
     participant("p-agent", "agent-ada", "Mochi", { kind: "agent", hand: 50 }),
     participant("p-wait", "dave", "Dave", { admission: "waiting", hand: 10 }),
   ]);
-  assert.deepEqual(queue.map((entry) => [entry.user.id, entry.position, entry.handRevision]), [
-    ["bob", 1, 2],
-    ["carol", 2, 3],
-    ["ada", 3, 4],
-  ]);
+  assert.deepEqual(
+    queue.map((entry) => [entry.user.id, entry.position, entry.handRevision]),
+    [
+      ["bob", 1, 2],
+      ["carol", 2, 3],
+      ["ada", 3, 4],
+    ],
+  );
 });
 
 test("missingInviteeIds lists invited people not currently admitted (AGH-141, HAT-42)", () => {
-  const missing = missingInviteeIds(
-    { host: "ada", cohosts: ["hedy"], invitees: ["bob", "carol", "dana"] },
-    [participant("p1", "ada", "Ada"), participant("p2", "bob", "Bob"), participant("p3", "carol", "Carol", { admission: "left" })],
-  );
+  const missing = missingInviteeIds({ host: "ada", cohosts: ["hedy"], invitees: ["bob", "carol", "dana"] }, [
+    participant("p1", "ada", "Ada"),
+    participant("p2", "bob", "Bob"),
+    participant("p3", "carol", "Carol", { admission: "left" }),
+  ]);
   assert.deepEqual(missing, ["hedy", "carol", "dana"]);
 });
 
 test("parseCalendarAgenda reads goal, minutes and owner names from Calendar descriptions (AGH-140)", () => {
-  const parsed = parseCalendarAgenda("Goal: Finalize Q4 launch\n1. Roadmap review (10 min) - Bob\n2. Budget sign-off (15m)\n- Open risks - Carol\n");
+  const parsed = parseCalendarAgenda(
+    "Goal: Finalize Q4 launch\n1. Roadmap review (10 min) - Bob\n2. Budget sign-off (15m)\n- Open risks - Carol\n",
+  );
   assert.deepEqual(parsed, {
     goal: "Finalize Q4 launch",
     items: [
@@ -84,16 +111,37 @@ test("isUtteranceOffTopic distinguishes unrelated talk from item topic and ignor
 });
 
 test("decision announcement and closing summary keep unnamed owners and dates open (AGH-146, AGH-147, HAT-46)", () => {
-  assert.match(formatDecisionAnnouncement("Launch", { kind: "action", text: "Send release notes", dueDate: "2026-12-12", corrected: true }), /no owner assigned yet.*due 2026-12-12/);
-  const summary = formatClosingSummary({
-    workspace: "default", meeting: "m1", phase: "closing", autoAdvance: false, revision: 3, updatedAt: 1000,
-    items: [{
-      id: "i1", title: "Launch", minutes: 10, status: "done",
-      decisions: [{ id: "d1", text: "Ship on Friday", confirmed: true, recordedAt: 100, recordedBy: "ada" }],
-      actions: [{ id: "a1", text: "Prepare checklist", confirmed: true, recordedAt: 100, recordedBy: "ada" }],
-    }],
-    parked: [{ id: "pk1", text: "Office snack menu", raisedBy: "bob", raisedByName: "Bob", at: 200 }],
-  }, "Monday 10:00 UTC");
+  assert.match(
+    formatDecisionAnnouncement("Launch", {
+      kind: "action",
+      text: "Send release notes",
+      dueDate: "2026-12-12",
+      corrected: true,
+    }),
+    /no owner assigned yet.*due 2026-12-12/,
+  );
+  const summary = formatClosingSummary(
+    {
+      workspace: "default",
+      meeting: "m1",
+      phase: "closing",
+      autoAdvance: false,
+      revision: 3,
+      updatedAt: 1000,
+      items: [
+        {
+          id: "i1",
+          title: "Launch",
+          minutes: 10,
+          status: "done",
+          decisions: [{ id: "d1", text: "Ship on Friday", confirmed: true, recordedAt: 100, recordedBy: "ada" }],
+          actions: [{ id: "a1", text: "Prepare checklist", confirmed: true, recordedAt: 100, recordedBy: "ada" }],
+        },
+      ],
+      parked: [{ id: "pk1", text: "Office snack menu", raisedBy: "bob", raisedByName: "Bob", at: 200 }],
+    },
+    "Monday 10:00 UTC",
+  );
   assert.match(summary, /Ship on Friday \(confirmed\)/);
   assert.match(summary, /Prepare checklist \(owner open, date open\)/);
   assert.match(summary, /Office snack menu \(raised by Bob\)/);
@@ -114,10 +162,22 @@ test("MA5 capability schemas have no top-level oneOf/anyOf/allOf and valid ids/e
     assert.ok(ajv.compile(ev.data));
   }
   const validateView = ajv.compile(meetingAgendaViewSchema);
-  assert.equal(validateView({
-    agenda: { workspace: "default", meeting: "m1", phase: "planned", items: [], parked: [], autoAdvance: false, revision: 1, updatedAt: 1 },
-    timekeeping: { now: 1, warningReached: false, overrun: false, closingSoon: false },
-    hands: [],
-    missing: [],
-  }), true);
+  assert.equal(
+    validateView({
+      agenda: {
+        workspace: "default",
+        meeting: "m1",
+        phase: "planned",
+        items: [],
+        parked: [],
+        autoAdvance: false,
+        revision: 1,
+        updatedAt: 1,
+      },
+      timekeeping: { now: 1, warningReached: false, overrun: false, closingSoon: false },
+      hands: [],
+      missing: [],
+    }),
+    true,
+  );
 });

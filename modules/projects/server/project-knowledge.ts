@@ -1,9 +1,6 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import {
-  PROJECT_EVENTS,
-  PROJECT_RESOURCE_TYPE,
-} from "@open-workspace/core/projects";
 import type { EventEnvelope } from "@open-workspace/core/event";
+import { PROJECT_EVENTS, PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { IndexedSource } from "@open-workspace/server-core/knowledge";
 import type { ProjectsRepository, SuggestionCursor } from "./project-repository.ts";
@@ -62,7 +59,7 @@ export function createGoalPassageSource(options: {
     },
 
     async retainedVersions(_context, resources) {
-      return new Map(resources.map(resource => [resource.id, retainedOverviews]));
+      return new Map(resources.map((resource) => [resource.id, retainedOverviews]));
     },
 
     async editableResources(context: ExecutionContext, resources: readonly ResourceRef[]) {
@@ -91,7 +88,9 @@ export function createGoalPassageSource(options: {
         ...(goal.plan?.objective ? ["Objective: " + goal.plan.objective] : []),
         ...(goal.plan?.criteria ? ["Acceptance: " + goal.plan.criteria] : []),
         // Task-level facts require their own access check on each read.
-        ...(goal.plan?.milestones.map(mark => [mark.done ? "Completed" : "Milestone", mark.date, mark.title].join(" · ")) ?? []),
+        ...(goal.plan?.milestones.map((mark) =>
+          [mark.done ? "Completed" : "Milestone", mark.date, mark.title].join(" · "),
+        ) ?? []),
         ...(reports.length ? [`Generated reports: ${reports.length}`] : []),
       ];
       return {
@@ -113,26 +112,28 @@ export function createGoalPassageSource(options: {
     async affected(event: EventEnvelope) {
       const data = (event.data ?? {}) as Record<string, unknown>;
       const id =
-        typeof data.projectId === "string"
-          ? data.projectId
-          : typeof data.id === "string"
-            ? data.id
-            : undefined;
+        typeof data.projectId === "string" ? data.projectId : typeof data.id === "string" ? data.id : undefined;
       return id ? [{ workspace: event.workspace, type: PROJECT_RESOURCE_TYPE, id }] : [];
     },
 
     async existing(workspace: string, after: string | undefined, limit: number) {
       // Old jobs used a bare project ID. Restart those scans so a deleted cursor cannot skip a page.
-      const cursor = after?.startsWith("{") ? JSON.parse(after) as SuggestionCursor : undefined;
+      const cursor = after?.startsWith("{") ? (JSON.parse(after) as SuggestionCursor) : undefined;
       const size = Math.max(1, limit);
       const rows = await goalsRepository.suggestionPage(workspace, {
-        recentIds: [], sharedIds: [], teamIds: [], after: cursor, limit: size + 1,
+        recentIds: [],
+        sharedIds: [],
+        teamIds: [],
+        after: cursor,
+        limit: size + 1,
       });
       const page = rows.slice(0, size);
       const last = page.at(-1);
       return {
         resources: page.map((g) => ({ workspace, type: PROJECT_RESOURCE_TYPE, id: g.id })),
-        ...(rows.length > size && last ? { nextCursor: JSON.stringify({ updatedAt: last.updatedAt, id: last.id }) } : {}),
+        ...(rows.length > size && last
+          ? { nextCursor: JSON.stringify({ updatedAt: last.updatedAt, id: last.id }) }
+          : {}),
       };
     },
   };

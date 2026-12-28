@@ -37,7 +37,8 @@ export function quadrant(s: Surface, { quadrant: t }: BoardTexts) {
     [t.postpone, "#72dfcf", t.themes, t.editor, t.video],
   ];
   quadrants.forEach(([name, color, ...cards], i) => {
-    const x = 141 + i % 2 * 481, y = 119 + Math.floor(i / 2) * 238;
+    const x = 141 + (i % 2) * 481,
+      y = 119 + Math.floor(i / 2) * 238;
     group(name, x, y, 464, 222, color, () => {
       cards.forEach((text, j) => note(text, x + 23 + j * 143, y + 60 + (j % 2 ? 24 : 0), paper, 128, 110));
     });
@@ -64,7 +65,17 @@ export function outcomes(s: Surface, { outcomes: t }: BoardTexts) {
   steps.forEach(([title, metric, hint, proof], i) => {
     const x = 36 + 281 * i;
     label(title, x, 228, 230, 12, ink, true);
-    const current = box(x, 270, 235, 94, [ink, "#177473", "#d59a2a", red][i], metric, 16, i === 2 ? ink : paper, "roundRect");
+    const current = box(
+      x,
+      270,
+      235,
+      94,
+      [ink, "#177473", "#d59a2a", red][i],
+      metric,
+      16,
+      i === 2 ? ink : paper,
+      "roundRect",
+    );
     if (last) connect(last, current);
     last = current;
     label(hint, x, 382, 236, 14, ink, true);
@@ -107,9 +118,12 @@ export function delivery(s: Surface, { delivery: t }: BoardTexts) {
     rule(x, 169, x, 561, "#d9e7df", 1);
   }
   const tasks = [
-    [t.brief, "Jo", 0, 2, t.scope], [t.concept, "Mel", 1, 2, t.layout],
-    [t.loans, "Ada", 1, 4, t.agreements], [t.fabrication, "Ted", 3, 3, t.displays],
-    [t.promotion, "Ari", 4, 3, t.campaign], [t.installation, "Mel", 5, 2, t.hang],
+    [t.brief, "Jo", 0, 2, t.scope],
+    [t.concept, "Mel", 1, 2, t.layout],
+    [t.loans, "Ada", 1, 4, t.agreements],
+    [t.fabrication, "Ted", 3, 3, t.displays],
+    [t.promotion, "Ari", 4, 3, t.campaign],
+    [t.installation, "Mel", 5, 2, t.hang],
     [t.opening, "Jo", 7, 1, t.launch],
   ] as const;
   tasks.forEach(([task, person, start, length, title], i) => {

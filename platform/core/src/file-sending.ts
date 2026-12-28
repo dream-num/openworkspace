@@ -90,13 +90,34 @@ export const fileSentRecordSchema = {
   additionalProperties: false,
   required: ["app", "place", "resource", "by", "firstAt", "lastAt", "times"],
   properties: {
-    app: { type: "string", pattern: SENDING_APP.source, description: "The app the file was sent in, by its module's id.", examples: ["chat"] },
-    place: { type: "string", description: "The app's own id of the place: a conversation, a mailbox, an assistant's conversation." },
-    resource: { type: "string", description: "The type of resource the place is, with the place its id.", examples: ["chat.conversation"] },
-    name: { type: "string", description: "The place's name as the app called it the last time the file was sent there." },
+    app: {
+      type: "string",
+      pattern: SENDING_APP.source,
+      description: "The app the file was sent in, by its module's id.",
+      examples: ["chat"],
+    },
+    place: {
+      type: "string",
+      description: "The app's own id of the place: a conversation, a mailbox, an assistant's conversation.",
+    },
+    resource: {
+      type: "string",
+      description: "The type of resource the place is, with the place its id.",
+      examples: ["chat.conversation"],
+    },
+    name: {
+      type: "string",
+      description: "The place's name as the app called it the last time the file was sent there.",
+    },
     by: {
-      type: "object", required: ["id"], additionalProperties: false, description: "Who sent it.",
-      properties: { id: { type: "string", description: "The person's id." }, name: { type: "string", description: "Their name, when the directory knows it." } },
+      type: "object",
+      required: ["id"],
+      additionalProperties: false,
+      description: "Who sent it.",
+      properties: {
+        id: { type: "string", description: "The person's id." },
+        name: { type: "string", description: "Their name, when the directory knows it." },
+      },
     },
     firstAt: { type: "number", description: "When it was first sent there, in milliseconds since 1970." },
     lastAt: { type: "number", description: "When it was last sent there, in milliseconds since 1970." },
@@ -117,10 +138,16 @@ export const fileSendingOperations = {
  * the person who sent it, since others who may read the file need not know the place.
  */
 export const fileSentEvent = {
-  type: "files.file.sent", version: 1, resource: FILE_RESOURCE_TYPE, audience: "actor", flowSubjectRead: true,
-  description: "You sent a file in a place of an app, such as a Chat conversation or a mail, and Drive recorded it on the file. It names the file, the app and the place, not the file's content, and is told to the person who sent it alone.",
+  type: "files.file.sent",
+  version: 1,
+  resource: FILE_RESOURCE_TYPE,
+  audience: "actor",
+  flowSubjectRead: true,
+  description:
+    "You sent a file in a place of an app, such as a Chat conversation or a mail, and Drive recorded it on the file. It names the file, the app and the place, not the file's content, and is told to the person who sent it alone.",
   data: {
-    type: "object", required: ["id", "kind", "app", "place"],
+    type: "object",
+    required: ["id", "kind", "app", "place"],
     properties: {
       id: { type: "string", description: "The file." },
       kind: { type: "string", description: "The file's kind." },
@@ -151,7 +178,7 @@ export type FileRecipientWithout = FileRecipient & {
 
 /** The roles a sender may give from the dialog: never the manager's, as Chat never gave it (CHAT-041). */
 export const SENDING_ROLES = ["viewer", "commenter", "editor"] as const satisfies readonly Role[];
-export type SendingRole = typeof SENDING_ROLES[number];
+export type SendingRole = (typeof SENDING_ROLES)[number];
 
 /** One file, as the check found it. */
 export interface FileAccessEntry {
@@ -172,31 +199,57 @@ export interface FileAccessCheck {
 }
 
 const recipientSchema = {
-  type: "object", required: ["kind", "id"], additionalProperties: false,
+  type: "object",
+  required: ["kind", "id"],
+  additionalProperties: false,
   properties: {
     kind: { type: "string", enum: ["user", "group"], description: "user or group." },
     id: { type: "string", description: "The person's or the group's id." },
     name: { type: "string", description: "Their name, when the directory knows it." },
     shareable: { type: "boolean", description: "Whether the caller can give them a role on the file from here." },
-    unknown: { type: "boolean", description: "True when it cannot be told whether they open it: a group, where the caller may not see who has access to the file." },
+    unknown: {
+      type: "boolean",
+      description:
+        "True when it cannot be told whether they open it: a group, where the caller may not see who has access to the file.",
+    },
   },
 } as const;
 
 export const fileAccessCheckSchema = {
-  type: "object", required: ["files"], additionalProperties: false,
+  type: "object",
+  required: ["files"],
+  additionalProperties: false,
   properties: {
     files: {
       type: "array",
       items: {
-        type: "object", required: ["file", "cannotOpen", "canShare"], additionalProperties: false,
+        type: "object",
+        required: ["file", "cannotOpen", "canShare"],
+        additionalProperties: false,
         properties: {
           file: {
-            type: "object", required: ["id"], additionalProperties: false, description: "The file; its name and kind only for a caller who may read it.",
-            properties: { id: { type: "string", description: "The file's id." }, name: { type: "string", description: "Its name." }, kind: { type: "string", description: "Its kind." } },
+            type: "object",
+            required: ["id"],
+            additionalProperties: false,
+            description: "The file; its name and kind only for a caller who may read it.",
+            properties: {
+              id: { type: "string", description: "The file's id." },
+              name: { type: "string", description: "Its name." },
+              kind: { type: "string", description: "Its kind." },
+            },
           },
-          cannotOpen: { type: "array", items: recipientSchema, description: "Who among the recipients cannot open it, or may not be able to where unknown is true. Everyone left out can open it. A group is listed unless the file is shared with it or with everyone in the organization, so one that does not exist is listed as well." },
+          cannotOpen: {
+            type: "array",
+            items: recipientSchema,
+            description:
+              "Who among the recipients cannot open it, or may not be able to where unknown is true. Everyone left out can open it. A group is listed unless the file is shared with it or with everyone in the organization, so one that does not exist is listed as well.",
+          },
           canShare: { type: "boolean", description: "Whether the caller may share it." },
-          grantable: { type: "array", items: { type: "string", enum: [...SENDING_ROLES] }, description: "The roles the caller may give on it: none above their own, never manager." },
+          grantable: {
+            type: "array",
+            items: { type: "string", enum: [...SENDING_ROLES] },
+            description: "The roles the caller may give on it: none above their own, never manager.",
+          },
         },
       },
     },

@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
 import {
   DEFAULT_MEET_USER_PREFERENCES,
   type AppearanceTouchUp,
   type MeetUserPreferences,
 } from "@open-workspace/core/call-management";
-import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
+import { useCallback, useEffect, useState } from "react";
 import type { NoisePreference } from "./noise";
 
 /*
@@ -25,11 +25,24 @@ function readLocal(): MediaPreferencesState {
     if (!raw) return { ...DEFAULT_MEET_USER_PREFERENCES };
     const parsed = JSON.parse(raw) as Partial<MediaPreferencesState>;
     return {
-      noiseSuppression: typeof parsed.noiseSuppression === "boolean" ? parsed.noiseSuppression : DEFAULT_MEET_USER_PREFERENCES.noiseSuppression,
-      studioSound: typeof parsed.studioSound === "boolean" ? parsed.studioSound : DEFAULT_MEET_USER_PREFERENCES.studioSound,
-      appearanceTouchUp: parsed.appearanceTouchUp === "subtle" || parsed.appearanceTouchUp === "smooth" ? parsed.appearanceTouchUp : "off",
-      lightingAdjustment: typeof parsed.lightingAdjustment === "boolean" ? parsed.lightingAdjustment : DEFAULT_MEET_USER_PREFERENCES.lightingAdjustment,
-      recordingQuality: parsed.recordingQuality === "high" || parsed.recordingQuality === "screen_hd" ? parsed.recordingQuality : "standard",
+      noiseSuppression:
+        typeof parsed.noiseSuppression === "boolean"
+          ? parsed.noiseSuppression
+          : DEFAULT_MEET_USER_PREFERENCES.noiseSuppression,
+      studioSound:
+        typeof parsed.studioSound === "boolean" ? parsed.studioSound : DEFAULT_MEET_USER_PREFERENCES.studioSound,
+      appearanceTouchUp:
+        parsed.appearanceTouchUp === "subtle" || parsed.appearanceTouchUp === "smooth"
+          ? parsed.appearanceTouchUp
+          : "off",
+      lightingAdjustment:
+        typeof parsed.lightingAdjustment === "boolean"
+          ? parsed.lightingAdjustment
+          : DEFAULT_MEET_USER_PREFERENCES.lightingAdjustment,
+      recordingQuality:
+        parsed.recordingQuality === "high" || parsed.recordingQuality === "screen_hd"
+          ? parsed.recordingQuality
+          : "standard",
     };
   } catch {
     return { ...DEFAULT_MEET_USER_PREFERENCES };
@@ -37,7 +50,11 @@ function readLocal(): MediaPreferencesState {
 }
 
 function writeLocal(prefs: MediaPreferencesState) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); } catch { /* ignore storage quota errors */ }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+  } catch {
+    /* ignore storage quota errors */
+  }
 }
 
 /** Computes the live CSS/Canvas filter string for lighting adjustment and appearance touch-up. */
@@ -53,7 +70,9 @@ export function videoFilterOf(appearance: AppearanceTouchUp, lighting: boolean):
  * Optional Web Audio API studio voice enhancement chain (80Hz high-pass + vocal presence + compressor).
  * Safely degrades to undefined in environments without AudioContext or MediaStreamAudioDestinationNode.
  */
-export function createStudioAudioChain(track: MediaStreamTrack): { track: MediaStreamTrack; close(): void } | undefined {
+export function createStudioAudioChain(
+  track: MediaStreamTrack,
+): { track: MediaStreamTrack; close(): void } | undefined {
   if (typeof AudioContext === "undefined") return undefined;
   try {
     const ctx = new AudioContext();
@@ -75,7 +94,10 @@ export function createStudioAudioChain(track: MediaStreamTrack): { track: MediaS
     presence.connect(compressor);
     compressor.connect(dest);
     const processed = dest.stream.getAudioTracks()[0];
-    if (!processed) { void ctx.close(); return undefined; }
+    if (!processed) {
+      void ctx.close();
+      return undefined;
+    }
     return {
       track: processed,
       close() {
@@ -96,23 +118,28 @@ export function useMediaPreferences(noise: NoisePreference) {
 
   useEffect(() => {
     let active = true;
-    void callCapability<{ preferences: MeetUserPreferences }>("meet.preferences.get", {}).then(({ preferences }) => {
-      if (!active) return;
-      const next: MediaPreferencesState = {
-        noiseSuppression: preferences.noiseSuppression,
-        studioSound: preferences.studioSound,
-        appearanceTouchUp: preferences.appearanceTouchUp,
-        lightingAdjustment: preferences.lightingAdjustment,
-        recordingQuality: preferences.recordingQuality,
-      };
-      setPrefs(next);
-      writeLocal(next);
-      // Hydrate initial noise suppression preference when no live track is open yet.
-      if (noise.state().preferred !== next.noiseSuppression) {
-        void noise.set(next.noiseSuppression);
-      }
-    }, () => undefined);
-    return () => { active = false; };
+    void callCapability<{ preferences: MeetUserPreferences }>("meet.preferences.get", {}).then(
+      ({ preferences }) => {
+        if (!active) return;
+        const next: MediaPreferencesState = {
+          noiseSuppression: preferences.noiseSuppression,
+          studioSound: preferences.studioSound,
+          appearanceTouchUp: preferences.appearanceTouchUp,
+          lightingAdjustment: preferences.lightingAdjustment,
+          recordingQuality: preferences.recordingQuality,
+        };
+        setPrefs(next);
+        writeLocal(next);
+        // Hydrate initial noise suppression preference when no live track is open yet.
+        if (noise.state().preferred !== next.noiseSuppression) {
+          void noise.set(next.noiseSuppression);
+        }
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
   }, [noise]);
 
   const update = useCallback(async (patch: Partial<MediaPreferencesState>) => {
@@ -123,7 +150,10 @@ export function useMediaPreferences(noise: NoisePreference) {
     });
     setSaving(true);
     try {
-      const { preferences } = await callCapability<{ preferences: MeetUserPreferences }>("meet.preferences.update", patch);
+      const { preferences } = await callCapability<{ preferences: MeetUserPreferences }>(
+        "meet.preferences.update",
+        patch,
+      );
       const next: MediaPreferencesState = {
         noiseSuppression: preferences.noiseSuppression,
         studioSound: preferences.studioSound,
@@ -140,9 +170,12 @@ export function useMediaPreferences(noise: NoisePreference) {
     }
   }, []);
 
-  const setRecordingQuality = useCallback((recordingQuality: RecordingQuality) => {
-    void update({ recordingQuality });
-  }, [update]);
+  const setRecordingQuality = useCallback(
+    (recordingQuality: RecordingQuality) => {
+      void update({ recordingQuality });
+    },
+    [update],
+  );
 
   return { prefs, saving, update, setRecordingQuality };
 }

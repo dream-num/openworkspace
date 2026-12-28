@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
+import { PROACTIVE_RULE } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError } from "@open-workspace/core/errors";
-import { PROACTIVE_RULE } from "@open-workspace/copilot-contracts";
 import { epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
-import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
 import type { AiFeedbackPort } from "@open-workspace/server-core/ai-feedback";
+import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
 import type { CallMeetingInfo } from "@open-workspace/server-core/call-agents";
 import type { MeetingMinutesSource } from "@open-workspace/server-core/call-permissions";
 import type { Calls } from "@open-workspace/server-core/calls";
@@ -42,7 +42,8 @@ export const meetingRecapSettings: ServerConfigDefinition[] = [
     scopes: ["organization", "user"],
     effect: "live",
     label: "Absent meeting recaps",
-    description: "Send a private recap from your Workspace Agent when minutes are ready for a meeting you were invited to and missed, when you have access to read them.",
+    description:
+      "Send a private recap from your Workspace Agent when minutes are ready for a meeting you were invited to and missed, when you have access to read them.",
   },
 ];
 
@@ -69,7 +70,20 @@ export function absentMeetingRecaps(options: {
   meetingInfo(): CallMeetingInfo | undefined;
   aiFeedback?: Pick<AiFeedbackPort, "registerOutput">;
 }) {
-  const { work, repository, configuration, agents, time, events, tasks, notifications, memberships, calls, documents, aiFeedback } = options;
+  const {
+    work,
+    repository,
+    configuration,
+    agents,
+    time,
+    events,
+    tasks,
+    notifications,
+    memberships,
+    calls,
+    documents,
+    aiFeedback,
+  } = options;
 
   async function attendedSet(workspace: string, call: string): Promise<Set<string>> {
     const attended = new Set<string>();
@@ -91,7 +105,10 @@ export function absentMeetingRecaps(options: {
         await source.checkRead(context, summary);
         return true;
       } catch (error) {
-        if (!isWorkspaceError(error) || !["not_found", "forbidden", "not_enabled", "not_configured", "conflict"].includes(error.code)) {
+        if (
+          !isWorkspaceError(error) ||
+          !["not_found", "forbidden", "not_enabled", "not_configured", "conflict"].includes(error.code)
+        ) {
           throw error;
         }
       }
@@ -135,7 +152,7 @@ export function absentMeetingRecaps(options: {
     };
 
     // Strict access check: an absent invitee who cannot read the minutes receives nothing (AGH-181, HAT-62).
-    if (!await canReadMinutes(personCtx, summary, file)) return;
+    if (!(await canReadMinutes(personCtx, summary, file))) return;
 
     const noticeId = "absent-recap-" + createHash("sha256").update(`${summary}:${person}`).digest("hex");
     const session = personalAgentSession(person);
@@ -155,30 +172,39 @@ export function absentMeetingRecaps(options: {
       await repository.atomically(async (store) => {
         const latestAgent = await store.agent(workspace, person);
         const latestWork = await store.work(workspace, person);
-        if (!latestAgent || latestWork?.stoppedAt !== undefined || await options.emergencyStop?.isActive(workspace)) return;
-        await work.conversation.deliver(store, personCtx, latestAgent, {
-          id: noticeId,
-          at,
-          kind: "work",
-          meetingRecap: {
-            summary,
-            call: described.call,
-            meeting: info.meeting,
-            ...(info.title ? { title: info.title } : {}),
-            ...(file ? { file } : {}),
+        if (!latestAgent || latestWork?.stoppedAt !== undefined || (await options.emergencyStop?.isActive(workspace)))
+          return;
+        await work.conversation.deliver(
+          store,
+          personCtx,
+          latestAgent,
+          {
+            id: noticeId,
+            at,
+            kind: "work",
+            meetingRecap: {
+              summary,
+              call: described.call,
+              meeting: info.meeting,
+              ...(info.title ? { title: info.title } : {}),
+              ...(file ? { file } : {}),
+            },
           },
-        }, "work");
+          "work",
+        );
       });
-      await aiFeedback?.registerOutput({
-        workspace,
-        outputId: `recap:${summary}:${person}`,
-        outputKind: "proactive_message",
-        app: "copilot",
-        useId: "minutes.summary",
-        knowledgeSources: [`minutes.summary:${summary}`],
-        recipientUserId: person,
-        ...(info.title ? { outputText: info.title } : {}),
-      }).catch(() => undefined);
+      await aiFeedback
+        ?.registerOutput({
+          workspace,
+          outputId: `recap:${summary}:${person}`,
+          outputKind: "proactive_message",
+          app: "copilot",
+          useId: "minutes.summary",
+          knowledgeSources: [`minutes.summary:${summary}`],
+          recipientUserId: person,
+          ...(info.title ? { outputText: info.title } : {}),
+        })
+        .catch(() => undefined);
       return;
     }
 
@@ -195,7 +221,13 @@ export function absentMeetingRecaps(options: {
     });
   }
 
-  async function scheduleAbsent(workspace: string, summary: string, trigger: string, file?: string, onlyPerson?: string) {
+  async function scheduleAbsent(
+    workspace: string,
+    summary: string,
+    trigger: string,
+    file?: string,
+    onlyPerson?: string,
+  ) {
     const described = await options.minutes()?.describe?.(workspace, summary);
     if (!described) return;
     const info = await options.meetingInfo()?.forCall(workspace, described.call);
@@ -236,7 +268,8 @@ export function absentMeetingRecaps(options: {
     kind: ABSENT_RECAP_JOB,
     queue: QUEUE,
     maxAttempts: 6,
-    description: "Deliver a private meeting recap from the one set of minutes to an absent invitee who has read access.",
+    description:
+      "Deliver a private meeting recap from the one set of minutes to an absent invitee who has read access.",
     async run(input: AbsentRecapJobInput, run) {
       if (input.person !== run.context.actor.id) return;
       await deliverOne(run.context.workspace, input.person, input.summary, input.file);

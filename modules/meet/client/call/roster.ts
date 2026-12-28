@@ -6,7 +6,11 @@ export function participantCount(admitted: number, stage: boolean) {
 }
 
 /** The People panel keeps the complete list. Focus the grid on playing cameras and local controls. */
-export function stageTiles<T extends Pick<ParticipantView, "id" | "kind" | "hand">>(people: T[], self: string, cameras: string[]): T[] {
+export function stageTiles<T extends Pick<ParticipantView, "id" | "kind" | "hand">>(
+  people: T[],
+  self: string,
+  cameras: string[],
+): T[] {
   const limit = CALL_DEFAULTS.participants;
   if (people.length <= limit) return people;
   const selected = new Set([self, ...cameras]);
@@ -15,7 +19,7 @@ export function stageTiles<T extends Pick<ParticipantView, "id" | "kind" | "hand
   };
   for (const person of people) if (person.kind === "agent" || person.hand !== undefined) include(person);
   for (const person of people) include(person);
-  return people.filter(person => selected.has(person.id));
+  return people.filter((person) => selected.has(person.id));
 }
 
 /**
@@ -28,14 +32,19 @@ export function createRosterRefresh(read: () => Promise<number | undefined>) {
   let participants = 0;
 
   async function refresh() {
-    if (running) { pending = true; return; }
+    if (running) {
+      pending = true;
+      return;
+    }
     running = true;
     try {
       do {
         pending = false;
-        participants = await read() ?? 0;
+        participants = (await read()) ?? 0;
       } while (pending);
-    } finally { running = false; }
+    } finally {
+      running = false;
+    }
   }
 
   // The RTC watcher already reports call revisions. Poll while joining, disconnected or recovering

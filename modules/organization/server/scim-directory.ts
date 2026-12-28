@@ -1,8 +1,15 @@
 import { randomUUID } from "node:crypto";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import {
-  ancestorIdsOf, DEFAULT_DEPARTMENT_DEPTH_LIMIT, departmentEvents, departmentIdPath, departmentSettingKeys,
-  formatDepartmentPath, mapScimDepartmentPath, normalizeDepartmentName, type Department,
+  ancestorIdsOf,
+  DEFAULT_DEPARTMENT_DEPTH_LIMIT,
+  departmentEvents,
+  departmentIdPath,
+  departmentSettingKeys,
+  formatDepartmentPath,
+  mapScimDepartmentPath,
+  normalizeDepartmentName,
+  type Department,
 } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers, isStarterTeamMember, type Member } from "@open-workspace/core/organization";
@@ -79,7 +86,16 @@ export async function ensureDepartmentPath(
     const siblings = existing.filter((dept) => dept.parentId === parentId);
     const sortOrder = siblings.length;
     const created: Department = {
-      id, workspaceId: workspace, parentId, name, sortOrder, path, state: "active", createdAt: now, updatedAt: now, version: 1,
+      id,
+      workspaceId: workspace,
+      parentId,
+      name,
+      sortOrder,
+      path,
+      state: "active",
+      createdAt: now,
+      updatedAt: now,
+      version: 1,
     };
     await store.createDepartment(created);
     existing.push(created);
@@ -103,28 +119,37 @@ function toScimUser(member: Member, displayPaths: Map<string, string>): ScimUser
     ...(member.employeeId ? { employeeId: member.employeeId } : {}),
     ...(member.costCenter ? { costCenter: member.costCenter } : {}),
     ...(member.employeeType ? { employeeType: member.employeeType } : {}),
-    ...(member.primaryDepartmentId ? {
-      primaryDepartmentId: member.primaryDepartmentId,
-      primaryDepartmentPath: displayPaths.get(member.primaryDepartmentId),
-    } : {}),
+    ...(member.primaryDepartmentId
+      ? {
+          primaryDepartmentId: member.primaryDepartmentId,
+          primaryDepartmentPath: displayPaths.get(member.primaryDepartmentId),
+        }
+      : {}),
     joinedAt: member.joinedAt,
   };
 }
 
 async function assertCanDeactivate(store: OrganizationRepository, workspace: string, target: Member) {
   if (target.state !== "active") return;
-  if (target.role === "owner" && await store.owners(workspace) <= 1) {
+  if (target.role === "owner" && (await store.owners(workspace)) <= 1) {
     throw new WorkspaceError("conflict", "Cannot deactivate the last active organization owner.");
   }
   if (administers(target.role)) {
-    const activeAdmins = (await store.members(workspace)).filter((member) => member.state === "active" && administers(member.role));
+    const activeAdmins = (await store.members(workspace)).filter(
+      (member) => member.state === "active" && administers(member.role),
+    );
     if (activeAdmins.length <= 1) {
       throw new WorkspaceError("conflict", "Cannot deactivate the last active organization administrator.");
     }
   }
 }
 
-export async function checkManagerNoCycle(store: OrganizationRepository, workspace: string, userId: string, managerId: string) {
+export async function checkManagerNoCycle(
+  store: OrganizationRepository,
+  workspace: string,
+  userId: string,
+  managerId: string,
+) {
   if (managerId === userId) throw new WorkspaceError("invalid_input", "A member cannot be their own manager.");
   const members = await store.members(workspace);
   const byId = new Map(members.map((member) => [member.userId, member]));
@@ -135,7 +160,8 @@ export async function checkManagerNoCycle(store: OrganizationRepository, workspa
   let cursor: string | undefined = manager.managerId;
   const visited = new Set<string>([userId, managerId]);
   while (cursor) {
-    if (visited.has(cursor)) throw new WorkspaceError("conflict", "Assigning that manager would create a reporting cycle.");
+    if (visited.has(cursor))
+      throw new WorkspaceError("conflict", "Assigning that manager would create a reporting cycle.");
     visited.add(cursor);
     cursor = byId.get(cursor)?.managerId;
   }
@@ -154,21 +180,32 @@ export function createScimDirectory(options: {
   const { repository, configuration, events, memberNews, seats, chatSpaces, adminPrivileges, log } = options;
 
   const depthLimitOf = async (workspace: string) =>
-    (await configuration?.value<number>(departmentSettingKeys.depthLimit, { organization: workspace }).catch(() => undefined))
-    ?? DEFAULT_DEPARTMENT_DEPTH_LIMIT;
+    (await configuration
+      ?.value<number>(departmentSettingKeys.depthLimit, { organization: workspace })
+      .catch(() => undefined)) ?? DEFAULT_DEPARTMENT_DEPTH_LIMIT;
 
   function assertGroupNotDepartmentManaged(group: { kind?: string }): void {
     if (group.kind === "department") {
-      throw new WorkspaceError("forbidden", "Department groups are managed automatically from the department tree and cannot be edited via SCIM.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Department groups are managed automatically from the department tree and cannot be edited via SCIM.",
+      );
     }
   }
   function assertGroupNotDynamicManaged(group: { kind?: string }): void {
     if (group.kind === "dynamic") {
-      throw new WorkspaceError("conflict", "Dynamic group membership is computed automatically from its rule and cannot be edited manually via SCIM.");
+      throw new WorkspaceError(
+        "conflict",
+        "Dynamic group membership is computed automatically from its rule and cannot be edited manually via SCIM.",
+      );
     }
   }
 
-  async function transitiveGroupExceptions(workspace: string, groupId: string, store: OrganizationRepository): Promise<string[]> {
+  async function transitiveGroupExceptions(
+    workspace: string,
+    groupId: string,
+    store: OrganizationRepository,
+  ): Promise<string[]> {
     if (!configuration) return [];
     const groupIds = await transitiveGroupIdsAffectingLocks(store, workspace, groupId);
     const keys = new Set<string>();
@@ -178,27 +215,41 @@ export function createScimDirectory(options: {
     return [...keys].sort();
   }
 
-  async function assertGroupNotItLocked(workspace: string, groupId: string, store: OrganizationRepository): Promise<void> {
+  async function assertGroupNotItLocked(
+    workspace: string,
+    groupId: string,
+    store: OrganizationRepository,
+  ): Promise<void> {
     const locks = await transitiveGroupExceptions(workspace, groupId, store);
     if (locks.length > 0) {
-      throw new WorkspaceError("forbidden", `Group membership is locked to IT administrators because it carries policy exceptions (${locks.join(", ")}).`);
+      throw new WorkspaceError(
+        "forbidden",
+        `Group membership is locked to IT administrators because it carries policy exceptions (${locks.join(", ")}).`,
+      );
     }
     const roleLocks = await transitiveAdminAssignmentsForGroup(store, workspace, groupId);
     if (roleLocks.length > 0) {
-      throw new WorkspaceError("forbidden", "Group membership is locked because this group (or an ancestor group) holds administrator role assignments and cannot be modified via SCIM.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Group membership is locked because this group (or an ancestor group) holds administrator role assignments and cannot be modified via SCIM.",
+      );
     }
   }
 
   // PUT and PATCH change membership only. Keep the roles and join dates of
   // retained people and validate the last active owner within the transaction.
-  async function syncGroupUsers(store: OrganizationRepository, workspace: string, groupId: string,
-    input: { replace?: readonly string[]; add?: readonly string[]; remove?: readonly string[] }) {
-    const current = (await store.groupMembers(workspace, groupId)).filter(entry => entry.kind === "user");
-    const present = new Set(current.map(entry => entry.id));
+  async function syncGroupUsers(
+    store: OrganizationRepository,
+    workspace: string,
+    groupId: string,
+    input: { replace?: readonly string[]; add?: readonly string[]; remove?: readonly string[] },
+  ) {
+    const current = (await store.groupMembers(workspace, groupId)).filter((entry) => entry.kind === "user");
+    const present = new Set(current.map((entry) => entry.id));
     const next = new Set(input.replace ?? present);
     for (const id of input.add ?? []) next.add(id);
     for (const id of input.remove ?? []) next.delete(id);
-    const added = [...next].filter(id => !present.has(id));
+    const added = [...next].filter((id) => !present.has(id));
     if (added.length && (await store.activeRoles(workspace, added)).length !== added.length) {
       throw new WorkspaceError("invalid_input", "Choose an active member of this organization.");
     }
@@ -228,11 +279,18 @@ export function createScimDirectory(options: {
     if (!group) return undefined;
     const members = await repository.groupMembers(workspace, groupId);
     return {
-      id: group.id, name: group.name, ...(group.email ? { email: group.email } : {}),
+      id: group.id,
+      name: group.name,
+      ...(group.email ? { email: group.email } : {}),
       ...(group.description ? { description: group.description } : {}),
       ...(group.kind ? { kind: group.kind } : {}),
       createdAt: group.createdAt,
-      members: members.map((entry) => ({ id: entry.id, name: entry.name, ...(entry.email ? { email: entry.email } : {}), kind: entry.kind })),
+      members: members.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        ...(entry.email ? { email: entry.email } : {}),
+        kind: entry.kind,
+      })),
     };
   }
 
@@ -244,13 +302,18 @@ export function createScimDirectory(options: {
         repository.allMemberDepartments(workspace),
       ]);
       const displayPaths = buildDisplayPathMap(depts);
-      return members.filter(member => !isStarterTeamMember(member)).map((member) => {
-        const assigned = deptMap.get(member.userId);
-        return toScimUser({
-          ...member,
-          ...(assigned?.primaryDepartmentId ? { primaryDepartmentId: assigned.primaryDepartmentId } : {}),
-        }, displayPaths);
-      });
+      return members
+        .filter((member) => !isStarterTeamMember(member))
+        .map((member) => {
+          const assigned = deptMap.get(member.userId);
+          return toScimUser(
+            {
+              ...member,
+              ...(assigned?.primaryDepartmentId ? { primaryDepartmentId: assigned.primaryDepartmentId } : {}),
+            },
+            displayPaths,
+          );
+        });
     },
     async getMember(workspace, userId) {
       const member = await repository.member(workspace, userId);
@@ -265,7 +328,8 @@ export function createScimDirectory(options: {
       const depthLimit = await depthLimitOf(context.workspace);
       const outcome = await repository.atomically(async (store) => {
         const current = await store.member(context.workspace, input.userId);
-        if (current && isStarterTeamMember(current)) throw new WorkspaceError("forbidden", "Sample teammates cannot be provisioned.");
+        if (current && isStarterTeamMember(current))
+          throw new WorkspaceError("forbidden", "Sample teammates cannot be provisioned.");
         const nextRole = input.role ?? current?.role ?? "member";
         const nextState = input.state ?? current?.state ?? "active";
         if (current && nextState === "suspended") {
@@ -276,16 +340,31 @@ export function createScimDirectory(options: {
         if (!wasSeat && willBeSeat && seats) {
           await seats.assertSeatAvailable(store, context.workspace, 1);
         }
-        if (current && nextRole === "guest" && current.role !== "guest") await retireGroupRoles(store, context, input.userId, events);
-        await store.putMember(context.workspace, input.userId, nextRole, nextState, current?.source ?? input.source, current?.joinedAt ?? now);
+        if (current && nextRole === "guest" && current.role !== "guest")
+          await retireGroupRoles(store, context, input.userId, events);
+        await store.putMember(
+          context.workspace,
+          input.userId,
+          nextRole,
+          nextState,
+          current?.source ?? input.source,
+          current?.joinedAt ?? now,
+        );
 
-        const profileUpdate: { title?: string | null; managerId?: string | null; employeeId?: string | null; costCenter?: string | null; employeeType?: string | null } = {};
+        const profileUpdate: {
+          title?: string | null;
+          managerId?: string | null;
+          employeeId?: string | null;
+          costCenter?: string | null;
+          employeeType?: string | null;
+        } = {};
         if (input.title !== undefined) profileUpdate.title = input.title;
         if (input.employeeId !== undefined) profileUpdate.employeeId = input.employeeId;
         if (input.costCenter !== undefined) profileUpdate.costCenter = input.costCenter;
         if (input.employeeType !== undefined) profileUpdate.employeeType = input.employeeType;
         if (input.managerId !== undefined) {
-          if (input.managerId !== null) await checkManagerNoCycle(store, context.workspace, input.userId, input.managerId);
+          if (input.managerId !== null)
+            await checkManagerNoCycle(store, context.workspace, input.userId, input.managerId);
           profileUpdate.managerId = input.managerId;
         }
         if (Object.keys(profileUpdate).length > 0) {
@@ -296,19 +375,47 @@ export function createScimDirectory(options: {
         const existingDepts = await store.memberDepartments(context.workspace, input.userId);
         let nextPrimary = existingDepts.primaryDepartmentId;
         if (input.departmentPath !== undefined) {
-          if (input.departmentPath === null || input.departmentPath.trim() === "" || input.departmentPath.trim() === "/") {
+          if (
+            input.departmentPath === null ||
+            input.departmentPath.trim() === "" ||
+            input.departmentPath.trim() === "/"
+          ) {
             if (existingDepts.primaryDepartmentId) touchedDeptIds.add(existingDepts.primaryDepartmentId);
             nextPrimary = null;
-            await store.setMemberDepartments(context.workspace, input.userId, null, existingDepts.secondaryDepartmentIds, now);
+            await store.setMemberDepartments(
+              context.workspace,
+              input.userId,
+              null,
+              existingDepts.secondaryDepartmentIds,
+              now,
+            );
           } else {
             const segments = normalizeDepartmentPathInput(input.departmentPath);
-            if (!segments) throw new WorkspaceError("invalid_input", `Invalid department path "${input.departmentPath}".`);
-            const { departmentId, createdDepartments } = await ensureDepartmentPath(store, context.workspace, segments, depthLimit, now, input.createDepartments !== false);
+            if (!segments)
+              throw new WorkspaceError("invalid_input", `Invalid department path "${input.departmentPath}".`);
+            const { departmentId, createdDepartments } = await ensureDepartmentPath(
+              store,
+              context.workspace,
+              segments,
+              depthLimit,
+              now,
+              input.createDepartments !== false,
+            );
             for (const created of createdDepartments) {
               touchedDeptIds.add(created.id);
-              await events?.publish(context, departmentEvents.created.type, {
-                departmentId: created.id, parentId: created.parentId, name: created.name, path: created.path, sortOrder: created.sortOrder, version: created.version,
-              }, { subject: created.id });
+              await events?.publish(
+                context,
+                departmentEvents.created.type,
+                {
+                  departmentId: created.id,
+                  parentId: created.parentId,
+                  name: created.name,
+                  path: created.path,
+                  sortOrder: created.sortOrder,
+                  version: created.version,
+                },
+                { subject: created.id },
+              );
             }
             if (existingDepts.primaryDepartmentId) touchedDeptIds.add(existingDepts.primaryDepartmentId);
             if (departmentId) touchedDeptIds.add(departmentId);
@@ -342,13 +449,19 @@ export function createScimDirectory(options: {
         }
 
         if (!current) {
-          await memberNews(context, "organization.member.joined", { userId: input.userId, role: nextRole, source: input.source });
+          await memberNews(context, "organization.member.joined", {
+            userId: input.userId,
+            role: nextRole,
+            source: input.source,
+          });
         } else {
           await memberNews(context, "organization.member.changed", {
             userId: input.userId,
             ...(nextRole !== current.role ? { role: nextRole } : {}),
             ...(nextState !== current.state ? { state: nextState } : {}),
-            ...(existingDepts.primaryDepartmentId !== nextPrimary ? { primaryDepartmentId: nextPrimary, previousPrimaryDepartmentId: existingDepts.primaryDepartmentId } : {}),
+            ...(existingDepts.primaryDepartmentId !== nextPrimary
+              ? { primaryDepartmentId: nextPrimary, previousPrimaryDepartmentId: existingDepts.primaryDepartmentId }
+              : {}),
           });
         }
         return {
@@ -360,7 +473,13 @@ export function createScimDirectory(options: {
       if (outcome.standingChanged) adminPrivileges?.invalidate(context.workspace);
       if (outcome.notifyKeys.length) configuration?.notifyChanged(context.workspace, outcome.notifyKeys);
       if (outcome.touchedDeptIds.length) {
-        await syncLinkedChatSpaces({ repository, chatSpaces, context, touchedDepartmentIds: outcome.touchedDeptIds, log });
+        await syncLinkedChatSpaces({
+          repository,
+          chatSpaces,
+          context,
+          touchedDepartmentIds: outcome.touchedDeptIds,
+          log,
+        });
       }
       return (await this.getMember(context.workspace, input.userId))!;
     },
@@ -407,7 +526,13 @@ export function createScimDirectory(options: {
     async createGroup(workspace, input, now) {
       const id = randomUUID();
       await repository.atomically(async (store) => {
-        await store.putGroup({ id, workspace, name: input.name.trim(), ...(input.description ? { description: input.description } : {}), createdAt: now });
+        await store.putGroup({
+          id,
+          workspace,
+          name: input.name.trim(),
+          ...(input.description ? { description: input.description } : {}),
+          createdAt: now,
+        });
         await syncGroupUsers(store, workspace, id, { replace: input.memberIds });
         await syncDynamicGroups(store, workspace, now);
       });
@@ -428,7 +553,11 @@ export function createScimDirectory(options: {
           policyOnly: existing.policyOnly,
           name: input.name?.trim() || existing.name,
           ...(existing.email ? { email: existing.email } : {}),
-          ...(input.description !== undefined ? { description: input.description } : existing.description ? { description: existing.description } : {}),
+          ...(input.description !== undefined
+            ? { description: input.description }
+            : existing.description
+              ? { description: existing.description }
+              : {}),
           createdAt: existing.createdAt,
           ...(existing.kind ? { kind: existing.kind } : {}),
           ...(existing.departmentId !== undefined ? { departmentId: existing.departmentId } : {}),

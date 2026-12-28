@@ -15,12 +15,33 @@ const messages = [
 test("readers in different zones read the same order under their own days", () => {
   const shanghai = dayBreaks(messages, dayIn("Asia/Shanghai"));
   const newYork = dayBreaks(messages, dayIn("America/New_York"));
-  assert.deepEqual([...shanghai], [["a", "2026-12-02"], ["b", "2026-12-03"]], "from b on it is past midnight in Shanghai, c included");
+  assert.deepEqual(
+    [...shanghai],
+    [
+      ["a", "2026-12-02"],
+      ["b", "2026-12-03"],
+    ],
+    "from b on it is past midnight in Shanghai, c included",
+  );
   assert.deepEqual([...newYork], [["a", "2026-12-02"]], "all on one evening in New York");
-  assert.deepEqual([...dayBreaks(messages, dayIn("UTC"))], [["a", "2026-12-02"], ["d", "2026-12-03"]]);
+  assert.deepEqual(
+    [...dayBreaks(messages, dayIn("UTC"))],
+    [
+      ["a", "2026-12-02"],
+      ["d", "2026-12-03"],
+    ],
+  );
 });
 
 test("a message whose server clock reads earlier opens no day of its own out of order", () => {
-  const skewed = [{ id: "x", sentAt: Date.parse("2026-12-03T00:01:00Z") }, { id: "y", sentAt: Date.parse("2026-12-02T23:59:00Z") }, { id: "z", sentAt: Date.parse("2026-12-03T00:02:00Z") }];
-  assert.deepEqual([...dayBreaks(skewed, dayIn("UTC"))].map(([id]) => id), ["x", "y", "z"], "each change of day is shown where it happens in the order");
+  const skewed = [
+    { id: "x", sentAt: Date.parse("2026-12-03T00:01:00Z") },
+    { id: "y", sentAt: Date.parse("2026-12-02T23:59:00Z") },
+    { id: "z", sentAt: Date.parse("2026-12-03T00:02:00Z") },
+  ];
+  assert.deepEqual(
+    [...dayBreaks(skewed, dayIn("UTC"))].map(([id]) => id),
+    ["x", "y", "z"],
+    "each change of day is shown where it happens in the order",
+  );
 });

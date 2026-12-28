@@ -21,9 +21,16 @@ test.setTimeout(240_000);
 
 test.beforeEach(async () => {
   directory = await mkdtemp(join(tmpdir(), "workspace-space-agent-"));
-  child = fork(resolve("tests/support/chat-space-agent-server.ts"), [directory], { execArgv: ["--experimental-strip-types", "--no-warnings"] });
+  child = fork(resolve("tests/support/chat-space-agent-server.ts"), [directory], {
+    execArgv: ["--experimental-strip-types", "--no-warnings"],
+  });
   exited = once(child, "exit");
-  const [ready] = await Promise.race([once(child, "message"), exited.then(() => { throw new Error("The space agent's server exited before listening"); })]);
+  const [ready] = await Promise.race([
+    once(child, "message"),
+    exited.then(() => {
+      throw new Error("The space agent's server exited before listening");
+    }),
+  ]);
   ({ origin, sessions } = ready as { origin: string; sessions: Record<string, string> });
 });
 test.afterEach(async () => {
@@ -35,7 +42,7 @@ test.afterEach(async () => {
 async function command(input: object) {
   const answer = once(child, "message");
   child.send(input);
-  const [body] = await answer as [{ error?: string }];
+  const [body] = (await answer) as [{ error?: string }];
   expect(body.error).toBeUndefined();
 }
 async function call<T>(page: Page, name: string, data: object): Promise<T> {
@@ -43,21 +50,40 @@ async function call<T>(page: Page, name: string, data: object): Promise<T> {
   if (!response.ok()) throw new Error(name + " " + response.status() + " " + (await response.json()).message);
   return response.json();
 }
-const menu = (page: Page) => page.locator(".ch-conversation-head").getByRole("button", { name: "More options", exact: true });
+const menu = (page: Page) =>
+  page.locator(".ch-conversation-head").getByRole("button", { name: "More options", exact: true });
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-  test(`HAT-71 to HAT-74: a space's agent is appointed, shown, answers when mentioned and stops when its appointer leaves at ${viewport.width}x${viewport.height}`, async ({ browser, page }) => {
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`HAT-71 to HAT-74: a space's agent is appointed, shown, answers when mentioned and stops when its appointer leaves at ${viewport.width}x${viewport.height}`, async ({
+    browser,
+    page,
+  }) => {
     const grace = await browser.newPage({ viewport });
     try {
       await page.setViewportSize(viewport);
-      for (const [reader, id] of [[page, "ada"], [grace, "grace"]] as const) {
+      for (const [reader, id] of [
+        [page, "ada"],
+        [grace, "grace"],
+      ] as const) {
         await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
       }
-      const space = await call<ConversationView>(page, "chat.conversation.create", { kind: "space", name: "Sales", people: ["grace", "bob", "gus"], allowsGuests: true });
+      const space = await call<ConversationView>(page, "chat.conversation.create", {
+        kind: "space",
+        name: "Sales",
+        people: ["grace", "bob", "gus"],
+        allowsGuests: true,
+      });
       const href = origin + "/#/chat/c/" + space.id;
 
       // CA9. The dedicated identity is available without sharing the manager's personal agent.
-      const local = await call<ConversationView>(page, "chat.conversation.create", { kind: "space", name: "Operations", people: ["grace"] });
+      const local = await call<ConversationView>(page, "chat.conversation.create", {
+        kind: "space",
+        name: "Operations",
+        people: ["grace"],
+      });
       await page.goto(origin + "/#/chat/c/" + local.id);
       await expect(page.locator(".ch-conversation-head h1")).toHaveText("Operations");
       await menu(page).click();
@@ -67,7 +93,11 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await expect(dialog.getByRole("radio", { name: "Dedicated to this space" })).toBeChecked();
       await info(page, viewport, "dedicated-choice");
       await dialog.getByRole("button", { name: "Appoint" }).click();
-      await expect(page.getByRole("button", { name: /^Group Assistant, this space’s agent\. Dedicated to this space\. When mentioned$/ })).toBeVisible();
+      await expect(
+        page.getByRole("button", {
+          name: /^Group Assistant, this space’s agent\. Dedicated to this space\. When mentioned$/,
+        }),
+      ).toBeVisible();
       await info(page, viewport, "dedicated-header");
       await page.getByRole("button", { name: /^Group Assistant, this space’s agent/ }).click();
       const aboutGuide = page.getByRole("dialog", { name: "About this agent" });
@@ -78,7 +108,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await profile.getByRole("radio", { name: "Teal" }).click();
       await profile.locator(".cp-face-more > summary").click();
       await profile.locator("select").selectOption("cat");
-      expect(await profile.evaluate(node => node.scrollWidth <= node.clientWidth)).toBeTruthy();
+      expect(await profile.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBeTruthy();
       await aboutGuide.getByRole("button", { name: "Save", exact: true }).click();
       const guide = page.getByRole("button", { name: /^Studio Guide, this space’s agent/ });
       await expect(guide).toBeVisible();
@@ -108,12 +138,16 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await appoint.getByRole("button", { name: "Appoint" }).click();
       await expect(appoint).toBeHidden();
       // The header shows the agent, the "AI" mark, whose it is and its mode; a notice says who appointed it.
-      const entry = page.getByRole("button", { name: /^Mochi, this space’s agent\. Ada Lovelace’s agent\. When mentioned$/ });
+      const entry = page.getByRole("button", {
+        name: /^Mochi, this space’s agent\. Ada Lovelace’s agent\. When mentioned$/,
+      });
       await expect(entry).toBeVisible();
       await expect(entry.locator(".ch-agent-mark")).toHaveText("AI");
       if (viewport.width > 600) await expect(entry.locator(".ch-space-agent-mode")).toHaveText("When mentioned");
       const notices = page.locator('[data-notice="agent"]');
-      await expect(notices.last()).toHaveText("Ada Lovelace appointed Mochi · Ada Lovelace’s agent to this space. It acts when a member mentions it.");
+      await expect(notices.last()).toHaveText(
+        "Ada Lovelace appointed Mochi · Ada Lovelace’s agent to this space. It acts when a member mentions it.",
+      );
       // The member list shows it first, apart from the people.
       const peopleButton = page.locator(".ch-conversation-head").getByRole("button", { name: "View members" });
       await peopleButton.click();
@@ -140,17 +174,42 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await about.getByRole("button", { name: "Close" }).click();
 
       // HAT-72. A question without a mention gets no reply; one that mentions the agent is answered in its thread.
-      const plain = await call<ChatMessage>(grace, "chat.message.send", { conversation: space.id, text: "What is the refund window?" });
-      const mention = { ref: { kind: "agent", id: "agent-ada", resource: { workspace: "default", type: "chat.conversation", id: space.id } }, start: 0, length: 6 };
-      const asked = await call<ChatMessage>(grace, "chat.message.send", { conversation: space.id, text: "@Mochi what is the refund window?", mentions: [mention] });
+      const plain = await call<ChatMessage>(grace, "chat.message.send", {
+        conversation: space.id,
+        text: "What is the refund window?",
+      });
+      const mention = {
+        ref: {
+          kind: "agent",
+          id: "agent-ada",
+          resource: { workspace: "default", type: "chat.conversation", id: space.id },
+        },
+        start: 0,
+        length: 6,
+      };
+      const asked = await call<ChatMessage>(grace, "chat.message.send", {
+        conversation: space.id,
+        text: "@Mochi what is the refund window?",
+        mentions: [mention],
+      });
       await page.goto(`${href}/t/${asked.id}`);
       const thread = page.locator(".ch-thread");
       await expect(thread.getByText("The refund window is 30 days (asked by grace).")).toBeVisible({ timeout: 30_000 });
-      const author = thread.locator(".ch-message").filter({ hasText: "The refund window is 30 days" }).locator(".ch-name");
+      const author = thread
+        .locator(".ch-message")
+        .filter({ hasText: "The refund window is 30 days" })
+        .locator(".ch-name");
       await expect(author).toContainText("Mochi");
       await expect(author.locator(".ch-agent-mark")).toHaveText("AI");
       await expect(author).toContainText("Ada Lovelace’s agent");
-      expect((await call<{ messages: ChatMessage[] }>(page, "chat.message.list", { conversation: space.id, thread: plain.id })).messages).toEqual([]);
+      expect(
+        (
+          await call<{ messages: ChatMessage[] }>(page, "chat.message.list", {
+            conversation: space.id,
+            thread: plain.id,
+          })
+        ).messages,
+      ).toEqual([]);
       await info(page, viewport, "reply");
 
       // Ada turns managed mode on: the space is told and the header says so.
@@ -160,11 +219,19 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await manage.getByRole("switch", { name: /Managed mode/ }).check();
       await expect(manage.getByRole("switch", { name: /Managed mode/ })).toBeChecked();
       await manage.getByRole("button", { name: "Close" }).click();
-      await expect(page.getByRole("button", { name: /^Mochi, this space’s agent\. Ada Lovelace’s agent\. Managed mode$/ })).toBeVisible();
-      await expect(notices.last()).toHaveText("Ada Lovelace turned managed mode on: Mochi · Ada Lovelace’s agent now also answers and does its duties without being mentioned.");
+      await expect(
+        page.getByRole("button", { name: /^Mochi, this space’s agent\. Ada Lovelace’s agent\. Managed mode$/ }),
+      ).toBeVisible();
+      await expect(notices.last()).toHaveText(
+        "Ada Lovelace turned managed mode on: Mochi · Ada Lovelace’s agent now also answers and does its duties without being mentioned.",
+      );
 
       // HAT-73. An encrypted space says why it has no agent; a group conversation offers none.
-      const secret = await call<ConversationView>(page, "chat.conversation.create", { kind: "space", name: "Secret", people: ["grace"] });
+      const secret = await call<ConversationView>(page, "chat.conversation.create", {
+        kind: "space",
+        name: "Secret",
+        people: ["grace"],
+      });
       await command({ encrypt: secret.id });
       await page.goto(origin + "/#/chat/c/" + secret.id);
       await expect(page.locator(".ch-conversation-head h1")).toHaveText("Secret");
@@ -172,9 +239,15 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await page.locator(".ch-conversation-menu").getByText("Manage conversation", { exact: true }).click();
       const sealed = page.getByRole("button", { name: "Agent for this space" });
       await expect(sealed).toBeDisabled();
-      await expect(sealed).toHaveAttribute("title", "An encrypted space has no agent: the workspace cannot read what is written here for one.");
+      await expect(sealed).toHaveAttribute(
+        "title",
+        "An encrypted space has no agent: the workspace cannot read what is written here for one.",
+      );
       await page.keyboard.press("Escape");
-      const group = await call<ConversationView>(page, "chat.conversation.create", { kind: "group", people: ["grace", "bob"] });
+      const group = await call<ConversationView>(page, "chat.conversation.create", {
+        kind: "group",
+        people: ["grace", "bob"],
+      });
       await page.goto(origin + "/#/chat/c/" + group.id);
       await menu(page).click();
       await expect(peopleButton).toBeVisible();
@@ -186,7 +259,10 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await call(page, "chat.member.update", { conversation: space.id, user: "grace", role: "manager" });
       await command({ leave: "ada" });
       await grace.goto(href);
-      await expect(grace.locator('[data-notice="agent"]').last()).toHaveText(/^Mochi.* no longer acts in this space: whoever appointed it left or is no longer a manager\.$/, { timeout: 30_000 });
+      await expect(grace.locator('[data-notice="agent"]').last()).toHaveText(
+        /^Mochi.* no longer acts in this space: whoever appointed it left or is no longer a manager\.$/,
+        { timeout: 30_000 },
+      );
       await expect(grace.getByRole("button", { name: /^Mochi, this space’s agent/ })).toHaveCount(0);
       await menu(grace).click();
       await grace.locator(".ch-conversation-menu").getByText("Manage conversation", { exact: true }).click();
@@ -194,7 +270,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       const next = grace.getByRole("dialog", { name: "Agent for this space" });
       await next.getByRole("radio", { name: "Pico, your agent" }).check();
       await next.getByRole("button", { name: "Appoint" }).click();
-      await expect(grace.getByRole("button", { name: /^Pico, this space’s agent\. Grace Hopper’s agent\. When mentioned$/ })).toBeVisible();
+      await expect(
+        grace.getByRole("button", { name: /^Pico, this space’s agent\. Grace Hopper’s agent\. When mentioned$/ }),
+      ).toBeVisible();
       await info(grace, viewport, "next");
     } finally {
       await grace.close();
@@ -204,7 +282,11 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
 
 test("CA10: space agent settings follow the interface pack and keep the actions in reach", async ({ page }) => {
   await page.context().addCookies([{ name: "ow_session", value: sessions.ada, url: origin, httpOnly: true }]);
-  const space = await call<ConversationView>(page, "chat.conversation.create", { kind: "space", name: "Design", people: ["grace"] });
+  const space = await call<ConversationView>(page, "chat.conversation.create", {
+    kind: "space",
+    name: "Design",
+    people: ["grace"],
+  });
   for (const pack of ["google", "slack"]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(origin + "/?pack=" + pack + "#/chat/c/" + space.id);
@@ -237,28 +319,39 @@ test("CA10: space agent settings follow the interface pack and keep the actions 
     await tone.scrollIntoViewIfNeeded();
     await expect(submit).toBeInViewport({ ratio: 1 });
     const body = dialog.locator(".ch-agent-body");
-    expect(await body.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await body.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     await info(page, page.viewportSize()!, pack);
     await dialog.getByRole("button", { name: "Close", exact: true }).click();
   }
 });
 
-test("OD3-AT-02: a space agent's sources are chosen in the workspace's picker: folders too, and a protected file says why it is not", async ({ page }) => {
+test("OD3-AT-02: a space agent's sources are chosen in the workspace's picker: folders too, and a protected file says why it is not", async ({
+  page,
+}) => {
   await page.context().addCookies([{ name: "ow_session", value: sessions.ada, url: origin, httpOnly: true }]);
   const files = origin + "/workspace-api/files";
   const make = async (kind: string, name: string) => {
     const made = await page.request.post(files, { data: { kind, name, parentId: null }, headers: { origin } });
     expect(made.status(), await made.text()).toBe(201);
-    return (await made.json() as { id: string }).id;
+    return ((await made.json()) as { id: string }).id;
   };
   await make("folder", "Policies");
   const guarded = await make("doc", "Guarded plan");
-  const space = await call<ConversationView>(page, "chat.conversation.create", { kind: "space", name: "Sales", people: ["grace"] });
+  const space = await call<ConversationView>(page, "chat.conversation.create", {
+    kind: "space",
+    name: "Sales",
+    people: ["grace"],
+  });
   // As Drive lists a file it protects (EN2), which takes a Conditional Access policy to set up.
   await page.route(files, async (route) => {
     if (route.request().method() !== "GET") return route.fallback();
     const answer = await route.fetch();
-    await route.fulfill({ response: answer, json: (await answer.json() as { id: string }[]).map((entry) => entry.id === guarded ? { ...entry, protected: true } : entry) });
+    await route.fulfill({
+      response: answer,
+      json: ((await answer.json()) as { id: string }[]).map((entry) =>
+        entry.id === guarded ? { ...entry, protected: true } : entry,
+      ),
+    });
   });
   await page.goto(origin + "/#/chat/c/" + space.id);
   await menu(page).click();
@@ -288,20 +381,41 @@ test("OD3-AT-02: a space agent's sources are chosen in the workspace's picker: f
 
 /** A picture of what was checked, kept with the report for the reviewer who compares it with Google Chat. */
 async function info(page: Page, viewport: { width: number }, name: string) {
-  await test.info().attach(`space-agent-${name}-${viewport.width}`, { body: await page.screenshot(), contentType: "image/png" });
+  await test
+    .info()
+    .attach(`space-agent-${name}-${viewport.width}`, { body: await page.screenshot(), contentType: "image/png" });
 }
 
-test("CA12: a member sees the localized default and then the shared name without manager controls", async ({ page, browser }) => {
+test("CA12: a member sees the localized default and then the shared name without manager controls", async ({
+  page,
+  browser,
+}) => {
   const member = await browser.newPage();
   try {
-    for (const [reader, id] of [[page, "ada"], [member, "grace"]] as const) {
+    for (const [reader, id] of [
+      [page, "ada"],
+      [member, "grace"],
+    ] as const) {
       await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
     }
-    const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>(member, "localization.preferences.get", {});
-    await call(member, "localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.uiLocale.version } } });
-    const { id: conversation } = await call<ConversationView>(page, "chat.conversation.create", { kind: "space", name: "Studio", people: ["grace"] });
+    const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>(
+      member,
+      "localization.preferences.get",
+      {},
+    );
+    await call(member, "localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: preferences.uiLocale.version } },
+    });
+    const { id: conversation } = await call<ConversationView>(page, "chat.conversation.create", {
+      kind: "space",
+      name: "Studio",
+      people: ["grace"],
+    });
     const { offers } = await call<{ offers: { space: { id: string } } }>(page, "chat.agent.get", { conversation });
-    const { agent } = await call<{ agent: { revision: number } }>(page, "chat.agent.appoint", { conversation, agent: offers.space.id });
+    const { agent } = await call<{ agent: { revision: number } }>(page, "chat.agent.appoint", {
+      conversation,
+      agent: offers.space.id,
+    });
     await member.goto(origin + "/#/chat/c/" + conversation);
     const header = member.locator(".ch-space-agent-name");
     await expect(header).toHaveText("群助手");
@@ -316,23 +430,45 @@ test("CA12: a member sees the localized default and then the shared name without
   }
 });
 
-test("CA11: aligned thread previews, combined filters and reply links across interface packs", async ({ browser, page }) => {
+test("CA11: aligned thread previews, combined filters and reply links across interface packs", async ({
+  browser,
+  page,
+}) => {
   const grace = await browser.newPage();
   try {
-    for (const [reader, id] of [[page, "ada"], [grace, "grace"]] as const) {
+    for (const [reader, id] of [
+      [page, "ada"],
+      [grace, "grace"],
+    ] as const) {
       await reader.context().addCookies([{ name: "ow_session", value: sessions[id], url: origin, httpOnly: true }]);
     }
-    const { id: conversation } = await call<ConversationView>(page, "chat.conversation.create", { kind: "space", name: "Design", people: ["grace"] });
-    const empty = await call<ConversationView>(page, "chat.conversation.create", { kind: "space", name: "Studio", people: ["grace"] });
-    const group = await call<ConversationView>(page, "chat.conversation.create", { kind: "group", people: ["grace", "bob"] });
+    const { id: conversation } = await call<ConversationView>(page, "chat.conversation.create", {
+      kind: "space",
+      name: "Design",
+      people: ["grace"],
+    });
+    const empty = await call<ConversationView>(page, "chat.conversation.create", {
+      kind: "space",
+      name: "Studio",
+      people: ["grace"],
+    });
+    const group = await call<ConversationView>(page, "chat.conversation.create", {
+      kind: "group",
+      people: ["grace", "bob"],
+    });
     const groupRoot = await call<ChatMessage>(page, "chat.message.send", { conversation: group.id, text: "Notes" });
     await call(grace, "chat.message.send", { conversation: group.id, thread: groupRoot.id, text: "First review" });
     const topics: ChatMessage[] = [];
     for (let index = 0; index < 8; index++) {
       const root = await call<ChatMessage>(grace, "chat.message.send", { conversation, text: "Proposal " + index });
       topics.push(root);
-      await call(grace, "chat.message.send", { conversation, thread: root.id, text: index === 0 ? "Cobalt palette" : "Review" });
-      if (index === 0 || index === 7) await call(page, "chat.thread.follow", { conversation, thread: root.id, following: true });
+      await call(grace, "chat.message.send", {
+        conversation,
+        thread: root.id,
+        text: index === 0 ? "Cobalt palette" : "Review",
+      });
+      if (index === 0 || index === 7)
+        await call(page, "chat.thread.follow", { conversation, thread: root.id, following: true });
     }
     await call(page, "chat.thread.resolve", { conversation, thread: topics[7].id });
     // The matching root is outside the latest page. A jump must leave the live tail reachable.
@@ -348,7 +484,9 @@ test("CA11: aligned thread previews, combined filters and reply links across int
       await expect(page.locator(".ch-thread-toggle")).toHaveCount(2);
       await expect(page.locator(".ch-thread-tree")).toHaveCount(0);
       await test.info().attach(pack + "-collapsed", { body: await page.screenshot(), contentType: "image/png" });
-      const sideToggle = page.locator(".ch-conversation-head").getByRole("button", { name: "View all threads", exact: true });
+      const sideToggle = page
+        .locator(".ch-conversation-head")
+        .getByRole("button", { name: "View all threads", exact: true });
       await sideToggle.click();
       await page.locator(".ch-side").getByRole("button", { name: "Search threads and replies" }).click();
       const emptyDialog = page.getByRole("dialog", { name: "Threads in Studio" });
@@ -357,11 +495,17 @@ test("CA11: aligned thread previews, combined filters and reply links across int
       await expect(emptyDialog).toHaveCount(0);
       await sideToggle.click();
       await toggle.hover();
-      await expect.poll(() => toggle.evaluate(node => {
-        const row = node.parentElement!.querySelector(".ch-nav-item")!;
-        return row.getBoundingClientRect().left <= node.getBoundingClientRect().left
-          && getComputedStyle(row).backgroundColor !== "rgba(0, 0, 0, 0)";
-      })).toBeTruthy();
+      await expect
+        .poll(() =>
+          toggle.evaluate((node) => {
+            const row = node.parentElement!.querySelector(".ch-nav-item")!;
+            return (
+              row.getBoundingClientRect().left <= node.getBoundingClientRect().left &&
+              getComputedStyle(row).backgroundColor !== "rgba(0, 0, 0, 0)"
+            );
+          }),
+        )
+        .toBeTruthy();
       await toggle.press("Enter");
       const tree = page.locator(".ch-thread-tree");
       const preview = tree.locator("a");
@@ -370,18 +514,22 @@ test("CA11: aligned thread previews, combined filters and reply links across int
       await expect(preview.first().locator(".ch-thread-star")).toBeVisible();
       await expect(preview.nth(1)).toContainText("Proposal 6");
       await expect(tree).not.toContainText("Proposal 7");
-      const avatarLeft = await page.locator('.ch-nav-item[data-kind="space"] > :first-child').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left));
+      const avatarLeft = await page
+        .locator('.ch-nav-item[data-kind="space"] > :first-child')
+        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().left));
       expect(avatarLeft).toHaveLength(2);
       expect(avatarLeft[0]).toEqual(avatarLeft[1]);
-      expect(await toggle.evaluate(node => node.getBoundingClientRect().right)).toBeLessThanOrEqual(avatarLeft[0]);
+      expect(await toggle.evaluate((node) => node.getBoundingClientRect().right)).toBeLessThanOrEqual(avatarLeft[0]);
       await expect(tree.locator(".ch-badge").first()).toHaveCSS("height", "15px");
       await tree.getByRole("button", { name: "View all threads" }).click();
       const dialog = page.getByRole("dialog", { name: "Threads in Design" });
       await expect(dialog).toBeInViewport({ ratio: 0.99 });
-      expect(await dialog.evaluate(node => {
-        const box = node.getBoundingClientRect();
-        return Math.abs(box.left + box.right - window.innerWidth) < 2;
-      })).toBeTruthy();
+      expect(
+        await dialog.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return Math.abs(box.left + box.right - window.innerWidth) < 2;
+        }),
+      ).toBeTruthy();
       const rows = dialog.locator(".ch-thread-results a");
       await expect(rows).toHaveCount(8);
       await test.info().attach(pack + "-all-threads", { body: await page.screenshot(), contentType: "image/png" });
@@ -412,25 +560,25 @@ test("CA11: aligned thread previews, combined filters and reply links across int
       await expect(dialog).toBeInViewport({ ratio: 0.99 });
       await expect(rows).toHaveCount(8);
       await test.info().attach(pack + "-mobile", { body: await page.screenshot(), contentType: "image/png" });
-      expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBeTruthy();
+      expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBeTruthy();
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
       await expect(toggle).toBeVisible();
-      if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+      if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
       await preview.first().click();
       await expect(page.locator(".ch-thread .ch-message").first()).toContainText("Proposal 0");
       await page.locator(".ch-thread > header").getByRole("link", { name: "Close thread" }).click();
       await expect(page.locator(".ch-thread")).toHaveCount(0);
       const timeline = page.locator(".ch-timeline:not(.thread)");
       const inline = timeline.locator(".ch-message").filter({ hasText: "Proposal 6" }).locator(".ch-thread-summary");
-      await inline.evaluate(link => link.scrollIntoView({ block: "center" }));
+      await inline.evaluate((link) => link.scrollIntoView({ block: "center" }));
       await expect(inline).toBeInViewport({ ratio: 1 });
-      const before = await timeline.evaluate(element => element.scrollTop);
+      const before = await timeline.evaluate((element) => element.scrollTop);
       await inline.click();
       await expect(page.locator(".ch-thread .ch-message").first()).toContainText("Proposal 6");
       await page.locator(".ch-thread > header").getByRole("link", { name: "Close thread" }).click();
       await expect(page.locator(".ch-thread")).toHaveCount(0);
-      expect(Math.abs(await timeline.evaluate(element => element.scrollTop) - before)).toBeLessThan(5);
+      expect(Math.abs((await timeline.evaluate((element) => element.scrollTop)) - before)).toBeLessThan(5);
     }
   } finally {
     await grace.close();

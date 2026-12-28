@@ -13,7 +13,9 @@ export function Snackbar({ message, actionLabel, onAction, className = "" }: Sna
     <div className={`ow-ui-snackbar ${className}`.trim()} role="status" aria-live="polite">
       <span className="ow-ui-snackbar-text">{message}</span>
       {actionLabel && onAction && (
-        <button type="button" className="ow-ui-snackbar-action" onClick={onAction}>{actionLabel}</button>
+        <button type="button" className="ow-ui-snackbar-action" onClick={onAction}>
+          {actionLabel}
+        </button>
       )}
     </div>
   );

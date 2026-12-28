@@ -1,30 +1,39 @@
 export default {
   "office.admin.advanced": "Impostazioni avanzate",
-  "office.admin.collaboration.beyond": "Il numero di server supera il limite della licenza. Riducilo o aggiorna la licenza.",
+  "office.admin.collaboration.beyond":
+    "Il numero di server supera il limite della licenza. Riducilo o aggiorna la licenza.",
   "office.admin.collaboration.check": "Verifica licenza",
-  "office.admin.collaboration.hint": "Più persone possono collaborare su un server. Attiva l’accesso LAN e condividi l’indirizzo LAN con gli utenti della rete. localhost e 127.* funzionano solo sul tuo dispositivo.",
+  "office.admin.collaboration.hint":
+    "Più persone possono collaborare su un server. Attiva l’accesso LAN e condividi l’indirizzo LAN con gli utenti della rete. localhost e 127.* funzionano solo sul tuo dispositivo.",
   "office.admin.collaboration.limit": "La licenza Univer consente {count, plural, one {# nodo} other {# nodi}}.",
-  "office.admin.collaboration.localHint": "Per collaborare in rete, ottieni una licenza che copra l’indirizzo LAN. Poi attiva l’accesso LAN e condividi l’indirizzo.",
-  "office.admin.collaboration.missing": "Nessun server di collaborazione ha ancora risposto. Controlla che il servizio sia in esecuzione.",
+  "office.admin.collaboration.localHint":
+    "Per collaborare in rete, ottieni una licenza che copra l’indirizzo LAN. Poi attiva l’accesso LAN e condividi l’indirizzo.",
+  "office.admin.collaboration.missing":
+    "Nessun server di collaborazione ha ancora risposto. Controlla che il servizio sia in esecuzione.",
   "office.admin.collaboration.noLimit": "La licenza Univer non limita il numero di nodi.",
   "office.admin.collaboration.one": "Una macchina",
   "office.admin.collaboration.oneHint": "Una licenza per più nodi serve solo se si usano più server di collaborazione.",
-  "office.admin.collaboration.online": "{count, plural, one {# server di collaborazione online} other {# server di collaborazione online}}",
+  "office.admin.collaboration.online":
+    "{count, plural, one {# server di collaborazione online} other {# server di collaborazione online}}",
   "office.admin.collaboration.refused": "Limitato a un server",
-  "office.admin.collaboration.refusedHint": "Per sincronizzare le modifiche, tutti devono usare lo stesso server di collaborazione. Per usare più server, carica qui sotto una licenza per più nodi.",
+  "office.admin.collaboration.refusedHint":
+    "Per sincronizzare le modifiche, tutti devono usare lo stesso server di collaborazione. Per usare più server, carica qui sotto una licenza per più nodi.",
   "office.admin.collaboration.several": "Modifica tra server",
-  "office.admin.collaboration.severalHint": "Gli editor connessi a server diversi possono collaborare allo stesso documento.",
+  "office.admin.collaboration.severalHint":
+    "Gli editor connessi a server diversi possono collaborare allo stesso documento.",
   "office.admin.collaboration.title": "Server di collaborazione",
   "office.admin.docMgmt.accentColor": "Colore principale in risalto",
   "office.admin.docMgmt.accentPlaceholder": "inherit o #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "Archivia",
-  "office.admin.docMgmt.brandingLead": "Applica automaticamente il carattere, il colore principale, l’intestazione e il tema delle diapositive dell’organizzazione ai nuovi documenti dei membri.",
+  "office.admin.docMgmt.brandingLead":
+    "Applica automaticamente il carattere, il colore principale, l’intestazione e il tema delle diapositive dell’organizzazione ai nuovi documenti dei membri.",
   "office.admin.docMgmt.brandingSaved": "Impostazioni predefinite del marchio per i documenti salvate.",
   "office.admin.docMgmt.brandingTitle": "Identità visiva dei documenti",
   "office.admin.docMgmt.defaultCategory": "Generale",
   "office.admin.docMgmt.deleteTemplate": "Elimina",
   "office.admin.docMgmt.effectivePreview": "Valori predefiniti applicati",
-  "office.admin.docMgmt.effectiveSummary": "Carattere: {font} · Colore principale: {color} · Intestazione: {header} · Tema diapositive: {theme}",
+  "office.admin.docMgmt.effectiveSummary":
+    "Carattere: {font} · Colore principale: {color} · Intestazione: {header} · Tema diapositive: {theme}",
   "office.admin.docMgmt.enableBranding": "Applica automaticamente le impostazioni del marchio ai documenti",
   "office.admin.docMgmt.fontFamily": "Famiglia di caratteri predefinita",
   "office.admin.docMgmt.headerNone": "Nessuno",
@@ -35,7 +44,8 @@ export default {
   "office.admin.docMgmt.publishTemplate": "Pubblica modello",
   "office.admin.docMgmt.restoreTemplate": "Pubblica",
   "office.admin.docMgmt.saveBranding": "Salva impostazioni predefinite del marchio",
-  "office.admin.docMgmt.sheetHeaderStyle": "Imposta lo stile delle intestazioni della riga 1 e il colore delle schede nei nuovi fogli di calcolo",
+  "office.admin.docMgmt.sheetHeaderStyle":
+    "Imposta lo stile delle intestazioni della riga 1 e il colore delle schede nei nuovi fogli di calcolo",
   "office.admin.docMgmt.slideTheme": "Tema diapositive predefinito",
   "office.admin.docMgmt.slideTheme.dark": "Scuro",
   "office.admin.docMgmt.slideTheme.light": "Chiaro",
@@ -45,7 +55,8 @@ export default {
   "office.admin.docMgmt.templateActions": "Azioni",
   "office.admin.docMgmt.templateCategory": "Categoria",
   "office.admin.docMgmt.templateContent": "Contenuto iniziale (facoltativo)",
-  "office.admin.docMgmt.templateContentPlaceholder": "Paragrafi di documenti, righe CSV di fogli di lavoro o testo delle diapositive",
+  "office.admin.docMgmt.templateContentPlaceholder":
+    "Paragrafi di documenti, righe CSV di fogli di lavoro o testo delle diapositive",
   "office.admin.docMgmt.templateDeleted": "Modello dell’organizzazione eliminato.",
   "office.admin.docMgmt.templateDescription": "Descrizione",
   "office.admin.docMgmt.templateKind": "Tipo di documento",
@@ -60,21 +71,27 @@ export default {
   "office.admin.docMgmt.title": "Raccolta di modelli",
   "office.admin.docMgmt.useOrgBrand": "Usa il marchio dell’organizzazione (Account › Marchio) per i campi ereditati",
   "office.admin.exchange.cluster": "Apri impostazioni cluster",
-  "office.admin.exchange.hint": "Se le conversioni di grandi dimensioni rallentano la modifica, puoi aggiungere un server dedicato senza occupare uno spazio di collaborazione.",
+  "office.admin.exchange.hint":
+    "Se le conversioni di grandi dimensioni rallentano la modifica, puoi aggiungere un server dedicato senza occupare uno spazio di collaborazione.",
   "office.admin.exchange.license": "Verifica licenza",
-  "office.admin.exchange.licenseHint": "Un server di conversione ha segnalato un problema di licenza. Consulta i dettagli nelle impostazioni avanzate.",
+  "office.admin.exchange.licenseHint":
+    "Un server di conversione ha segnalato un problema di licenza. Consulta i dettagli nelle impostazioni avanzate.",
   "office.admin.exchange.missing": "Nessun servizio rilevato",
-  "office.admin.exchange.missingHint": "Controlla che il servizio in background (worker) sia attivo. Le importazioni e le esportazioni potrebbero dover attendere.",
+  "office.admin.exchange.missingHint":
+    "Controlla che il servizio in background (worker) sia attivo. Le importazioni e le esportazioni potrebbero dover attendere.",
   "office.admin.exchange.offline": "Server dedicato non disponibile",
-  "office.admin.exchange.offlineHint": "Importazioni ed esportazioni resteranno in attesa. Riavvia il server o rimuovilo dal cluster per passare il lavoro ai servizi in background.",
+  "office.admin.exchange.offlineHint":
+    "Importazioni ed esportazioni resteranno in attesa. Riavvia il server o rimuovilo dal cluster per passare il lavoro ai servizi in background.",
   "office.admin.exchange.online": "Server dedicato online",
   "office.admin.exchange.onlineHint": "Questo server gestisce solo le importazioni e le esportazioni di Office.",
   "office.admin.exchange.settings.name": "Impostazioni di Univer Office",
   "office.admin.exchange.shared": "Elaborazione in background",
-  "office.admin.exchange.sharedHint": "Non serve un altro server. Per dedicarne uno, crea un token di accesso per exchange in Cluster.",
+  "office.admin.exchange.sharedHint":
+    "Non serve un altro server. Per dedicarne uno, crea un token di accesso per exchange in Cluster.",
   "office.admin.exchange.title": "Importazione ed esportazione di Office",
   "office.admin.exchange.waiting": "In attesa del rapporto sullo stato",
-  "office.admin.exchange.waitingHint": "Il servizio di importazione ed esportazione non ha ancora risposto. Controlla che il server dedicato sia avviato.",
+  "office.admin.exchange.waitingHint":
+    "Il servizio di importazione ed esportazione non ha ancora risposto. Controlla che il server dedicato sia avviato.",
   "office.admin.lead": "Controlla la licenza attiva e i servizi di modifica e conversione dei file.",
   "office.admin.library.actions": "Azioni per {name}",
   "office.admin.library.active": "Disponibili",
@@ -85,8 +102,10 @@ export default {
   "office.admin.library.cancel": "Annulla",
   "office.admin.library.clear": "Deseleziona file",
   "office.admin.library.confirmDelete": "Rimuovere il modello definitivamente?",
-  "office.admin.library.confirmHide": "Rimuovere questo modello dalla galleria per {audience}? I file esistenti resteranno invariati.",
-  "office.admin.library.confirmRestore": "Ripristinare questo modello per {audience}? Le altre limitazioni di pubblico resteranno valide.",
+  "office.admin.library.confirmHide":
+    "Rimuovere questo modello dalla galleria per {audience}? I file esistenti resteranno invariati.",
+  "office.admin.library.confirmRestore":
+    "Ripristinare questo modello per {audience}? Le altre limitazioni di pubblico resteranno valide.",
   "office.admin.library.count": "{count, plural, one {# modello} other {# modelli}}",
   "office.admin.library.cover.failed": "Errore",
   "office.admin.library.cover.queued": "Rendering in corso",
@@ -94,7 +113,8 @@ export default {
   "office.admin.library.create": "Crea categoria",
   "office.admin.library.customCategory": "Categoria personalizzata",
   "office.admin.library.defaultCategory": "Categoria predefinita",
-  "office.admin.library.defaultHint": "Per spostare un modello predefinito, selezionalo in un’altra categoria. Deselezionalo per riportarlo in quella originale.",
+  "office.admin.library.defaultHint":
+    "Per spostare un modello predefinito, selezionalo in un’altra categoria. Deselezionalo per riportarlo in quella originale.",
   "office.admin.library.department": "Reparto",
   "office.admin.library.deployment": "Intera installazione",
   "office.admin.library.edit": "Modifica",
@@ -102,11 +122,14 @@ export default {
   "office.admin.library.editTitle": "Modifica modello",
   "office.admin.library.empty": "Crea una categoria per il tuo reparto prima di pubblicare modelli.",
   "office.admin.library.emptyHint": "Nessun modello disponibile. La categoria appare solo in Amministrazione.",
-  "office.admin.library.fileHelp": "Seleziona uno o più file per questo editor. Dopo la pubblicazione, la creazione delle copertine viene messa in coda automaticamente.",
+  "office.admin.library.fileHelp":
+    "Seleziona uno o più file per questo editor. Dopo la pubblicazione, la creazione delle copertine viene messa in coda automaticamente.",
   "office.admin.library.fileTitle": "Titolo di {name}",
-  "office.admin.library.help": "Ogni categoria definisce l’editor e chi può usare i modelli. Ad esempio, puoi condividere fogli mensili con il reparto finanziario. Ritirare la categoria nasconde i modelli senza cambiare i file esistenti.",
+  "office.admin.library.help":
+    "Ogni categoria definisce l’editor e chi può usare i modelli. Ad esempio, puoi condividere fogli mensili con il reparto finanziario. Ritirare la categoria nasconde i modelli senza cambiare i file esistenti.",
   "office.admin.library.hidden": "Rimossi",
-  "office.admin.library.importFail": "Controlla il tipo di file, l’editor e le immagini incorporate prima di ricaricare.",
+  "office.admin.library.importFail":
+    "Controlla il tipo di file, l’editor e le immagini incorporate prima di ricaricare.",
   "office.admin.library.inactive": "Rimossi o archiviati",
   "office.admin.library.kind": "Editor di destinazione",
   "office.admin.library.manage": "Categorie di modelli",
@@ -136,7 +159,8 @@ export default {
   "office.admin.library.restoreTitle": "Ripristinare “{name}”?",
   "office.admin.library.restored": "“{name}” ripristinato in questa galleria.",
   "office.admin.library.retire": "Ritira",
-  "office.admin.library.retireHint": "I modelli di questa categoria saranno nascosti a {audience}. I file esistenti resteranno invariati.",
+  "office.admin.library.retireHint":
+    "I modelli di questa categoria saranno nascosti a {audience}. I file esistenti resteranno invariati.",
   "office.admin.library.retireTitle": "Ritirare “{name}”?",
   "office.admin.library.retired": "Ritirata",
   "office.admin.library.retiredHint": "La categoria è stata ritirata. I membri non vedono questi modelli.",
@@ -148,10 +172,12 @@ export default {
   "office.admin.library.selected": "File selezionato",
   "office.admin.library.selectedCount": "Selezione: {count}",
   "office.admin.library.shared": "Condivisi",
-  "office.admin.library.siteHelp": "Per un sito seleziona index.html e le sue risorse. Per un gruppo scegli file HTML autonomi senza index.html. I contenuti multimediali collegati di Drive e le associazioni non vengono trasferiti.",
+  "office.admin.library.siteHelp":
+    "Per un sito seleziona index.html e le sue risorse. Per un gruppo scegli file HTML autonomi senza index.html. I contenuti multimediali collegati di Drive e le associazioni non vengono trasferiti.",
   "office.admin.library.source": "ID file di origine o caricamento",
   "office.admin.library.sources": "Tutti i modelli",
-  "office.admin.library.starterHint": "Seleziona i modelli da raggruppare qui per questo pubblico. Deselezionali per ripristinare la categoria abituale. Le categorie vuote restano in Amministrazione.",
+  "office.admin.library.starterHint":
+    "Seleziona i modelli da raggruppare qui per questo pubblico. Deselezionali per ripristinare la categoria abituale. Le categorie vuote restano in Amministrazione.",
   "office.admin.library.starters": "Modelli integrati (selezione: {count})",
   "office.admin.library.success": "Categoria del modello salvata.",
   "office.admin.library.templates": "Modelli",
@@ -178,12 +204,15 @@ export default {
   "office.admin.license.expires": "La licenza gratuita scade il {time}.",
   "office.admin.license.expiry": "La licenza scade il {time}.",
   "office.admin.license.file": "File di licenza Univer (.zip o .json)",
-  "office.admin.license.fileError": "Scegli un archivio ZIP Univer (license.txt e licenseKey.txt) o un file JSON con license e licenseKey.",
+  "office.admin.license.fileError":
+    "Scegli un archivio ZIP Univer (license.txt e licenseKey.txt) o un file JSON con license e licenseKey.",
   "office.admin.license.hint": "Se servono più server di collaborazione, carica il file di licenza fornito da Univer.",
   "office.admin.license.host": "Licenza gestita dall’host",
   "office.admin.license.hostHint": "Questo server usa la propria licenza. Caricare un file qui non la sostituisce.",
-  "office.admin.license.inactive": "La gestione automatica delle licenze è inattiva. Consulta le impostazioni avanzate per i dettagli.",
-  "office.admin.license.invalid": "Univer ha rifiutato questa coppia di valori di licenza. Controlla entrambi i campi e la scadenza.",
+  "office.admin.license.inactive":
+    "La gestione automatica delle licenze è inattiva. Consulta le impostazioni avanzate per i dettagli.",
+  "office.admin.license.invalid":
+    "Univer ha rifiutato questa coppia di valori di licenza. Controlla entrambi i campi e la scadenza.",
   "office.admin.license.lastCheck": "Ultimo controllo: {time}.",
   "office.admin.license.localCoverage": "Solo per sviluppo locale su localhost e 127.0.0.1.",
   "office.admin.license.machine": "Macchina",
@@ -193,17 +222,21 @@ export default {
   "office.admin.license.offline": "Non raggiungibile · Licenza attuale sconosciuta",
   "office.admin.license.refresh": "Aggiorna rapporti dei nodi",
   "office.admin.license.rejected": "Impossibile caricare la licenza salvata",
-  "office.admin.license.reports": "Questo server comunica direttamente il suo stato. Gli altri mostrano l’ultimo aggiornamento.",
+  "office.admin.license.reports":
+    "Questo server comunica direttamente il suo stato. Gli altri mostrano l’ultimo aggiornamento.",
   "office.admin.license.restart": "Riavvio necessario per caricare la licenza salvata",
   "office.admin.license.retry": "Univer non ha potuto aggiornare la licenza gratuita. Office riproverà il {time}.",
   "office.admin.license.save": "Verifica e salva licenza",
   "office.admin.license.saved": "Licenza salvata. Il server continua a usare la propria licenza.",
   "office.admin.license.savedLive": "Licenza verificata e applicata. Non serve riavviare.",
-  "office.admin.license.savedRestartBus": "Licenza applicata. Riavvia i server Office uno alla volta per attivare la collaborazione tra server.",
-  "office.admin.license.sdkHint": "Controlla la connessione condivisa e la licenza di ciascun server di collaborazione.",
+  "office.admin.license.savedRestartBus":
+    "Licenza applicata. Riavvia i server Office uno alla volta per attivare la collaborazione tra server.",
+  "office.admin.license.sdkHint":
+    "Controlla la connessione condivisa e la licenza di ciascun server di collaborazione.",
   "office.admin.license.sdkRefused": "I server non sincronizzano le modifiche",
   "office.admin.license.single": "Questa licenza Univer consente un solo nodo. Fornisci una licenza per più nodi.",
-  "office.admin.license.splitRoles": "Hanno risposto solo questi servizi: {roles}. Gli altri servizi del server non sono confermati.",
+  "office.admin.license.splitRoles":
+    "Hanno risposto solo questi servizi: {roles}. Gli altri servizi del server non sono confermati.",
   "office.admin.license.splitUnknown": "Il server non ha ancora indicato quali servizi sono in esecuzione.",
   "office.admin.license.standing": "Stato segnalato",
   "office.admin.license.title": "Licenza del server Office",
@@ -216,8 +249,10 @@ export default {
   "office.admin.reportedAt": "Ultimo aggiornamento dello stato: {time}",
   "office.admin.title": "Impostazioni di Univer Office",
   "office.admin.unavailable": "Impossibile controllare i servizi Office. Verifica la connessione e aggiorna.",
-  "office.agent.banner": "Stai operando come {app}. Le modifiche sono attribuite all’app e, nei documenti soggetti a revisione, restano in attesa di verifica umana.",
-  "office.agent.bannerUnnamed": "Stai operando come app. Le modifiche sono attribuite all’app e, nei documenti soggetti a revisione, restano in attesa di verifica umana.",
+  "office.agent.banner":
+    "Stai operando come {app}. Le modifiche sono attribuite all’app e, nei documenti soggetti a revisione, restano in attesa di verifica umana.",
+  "office.agent.bannerUnnamed":
+    "Stai operando come app. Le modifiche sono attribuite all’app e, nei documenti soggetti a revisione, restano in attesa di verifica umana.",
   "office.altColors.addCustom": "Aggiungi stile personalizzato",
   "office.altColors.applyToRange": "Applica all’intervallo",
   "office.altColors.color1": "Colore 1",
@@ -325,8 +360,10 @@ export default {
   "office.comments.unavailableAttachment": "Allegato non disponibile",
   "office.comments.unavailableDocument": "Il documento non è più disponibile.",
   "office.comparison.byHistory": "Le modifiche sono allineate in base alla cronologia tra le due versioni.",
-  "office.comparison.bySnapshot": "Le due versioni sono confrontate direttamente. Le modifiche intermedie sono nascoste.",
-  "office.comparison.draftFormulas": "Le bozze mostrano le formule perché i valori calcolati possono cambiare con l’unione.",
+  "office.comparison.bySnapshot":
+    "Le due versioni sono confrontate direttamente. Le modifiche intermedie sono nascoste.",
+  "office.comparison.draftFormulas":
+    "Le bozze mostrano le formule perché i valori calcolati possono cambiare con l’unione.",
   "office.comparison.latest": "Ultima all’apertura · Revisione {revision}",
   "office.comparison.loading": "Caricamento delle due versioni…",
   "office.comparison.method": "Come vengono confrontate le versioni",
@@ -335,7 +372,8 @@ export default {
   "office.comparison.revision": "Revisione {revision}",
   "office.comparison.target": "Confronta con",
   "office.comparison.title": "Confronta versioni",
-  "office.comparison.unavailable": "Impossibile aprire una o entrambe le versioni. Verifica le autorizzazioni o riprova.",
+  "office.comparison.unavailable":
+    "Impossibile aprire una o entrambe le versioni. Verifica le autorizzazioni o riprova.",
   "office.imageInsertFailed": "Impossibile inserire l’immagine.",
   "office.kind.base.label": "Tabella intelligente",
   "office.kind.base.plural": "Tabelle intelligenti",
@@ -362,13 +400,16 @@ export default {
   "office.loadFailure.board": "Il server dell’area di lavoro non ha potuto fornire questa lavagna.",
   "office.loadFailure.doc": "Il server dell’area di lavoro non ha potuto fornire questo documento.",
   "office.loadFailure.pdf": "Il server dell’area di lavoro non ha potuto fornire questo PDF.",
-  "office.pdf.exportFailedPrint": "Esportazione del PDF non riuscita. Prova a salvare il file come PDF dalla finestra di stampa.",
+  "office.pdf.exportFailedPrint":
+    "Esportazione del PDF non riuscita. Prova a salvare il file come PDF dalla finestra di stampa.",
   "office.starter.failed": "Impossibile preparare il modello. Riprova.",
   "office.sheetAi.emptyPrompt": "IA: inserisci un prompt",
-  "office.sheetAi.functionHelp": "Richiama il modello di IA dello spazio di lavoro da una cella. Esegui il calcolo con l’assistente dei fogli di lavoro.",
+  "office.sheetAi.functionHelp":
+    "Richiama il modello di IA dello spazio di lavoro da una cella. Esegui il calcolo con l’assistente dei fogli di lavoro.",
   "office.loadFailure.sheet": "Il server dell’area di lavoro non ha potuto fornire questo foglio di lavoro.",
   "office.loadFailure.slide": "Il server dell’area di lavoro non ha potuto fornire questa presentazione.",
-  "office.mention.inFormula": "Una formula non può contenere menzioni. Rimuovi la menzione o scrivi nella cella come testo.",
+  "office.mention.inFormula":
+    "Una formula non può contenere menzioni. Rimuovi la menzione o scrivi nella cella come testo.",
   "office.mention.located": "Posizione della menzione aperta.",
   "office.mention.quiet": "Menzioni silenziose",
   "office.mention.quietError": "Sincronizzazione non riuscita. Le menzioni in questo editor non inviano notifiche.",
@@ -382,7 +423,8 @@ export default {
   "office.parts.change": "Proteggi o modifica",
   "office.parts.everyone": "Tutti nell’organizzazione",
   "office.parts.failed": "Impossibile leggere o salvare la protezione. Riprova.",
-  "office.parts.hint": "Solo chi ha protetto la parte, le persone indicate e il proprietario del file possono modificarla. Chiunque abbia accesso al file può vederla. Per copiare tutto il file serve l’accesso a ogni parte.",
+  "office.parts.hint":
+    "Solo chi ha protetto la parte, le persone indicate e il proprietario del file possono modificarla. Chiunque abbia accesso al file può vederla. Per copiare tutto il file serve l’accesso a ogni parte.",
   "office.parts.kind.base.dashboard": "Dashboard",
   "office.parts.kind.base.field": "Campo",
   "office.parts.kind.base.record": "Record",
@@ -400,8 +442,10 @@ export default {
   "office.parts.loading": "Caricamento delle parti protette…",
   "office.parts.named": "Persone che possono modificarlo",
   "office.parts.namesNobody": "Nessuno indicato. Solo il proprietario del file può modificarlo.",
-  "office.parts.none": "Nessuna parte del file è protetta. Seleziona un intervallo, un foglio, un paragrafo, una diapositiva o un oggetto e attiva la protezione.",
-  "office.parts.notYours": "Solo chi ha attivato la protezione, il proprietario e i gestori del file possono cambiarla. In File › Parti protette puoi vedere chi può modificare la parte e richiedere l’accesso.",
+  "office.parts.none":
+    "Nessuna parte del file è protetta. Seleziona un intervallo, un foglio, un paragrafo, una diapositiva o un oggetto e attiva la protezione.",
+  "office.parts.notYours":
+    "Solo chi ha attivato la protezione, il proprietario e i gestori del file possono cambiarla. In File › Parti protette puoi vedere chi può modificare la parte e richiedere l’accesso.",
   "office.parts.peopleHint": "Le persone aggiunte devono anche poter modificare il file stesso.",
   "office.parts.protected": "Protetto",
   "office.parts.reach.all": "Chiunque possa modificare il file",
@@ -434,7 +478,8 @@ export default {
   "office.proofread.acceptAll": "Accetta tutto",
   "office.proofread.allResolved": "Tutti i suggerimenti di ortografia e grammatica sono stati esaminati.",
   "office.proofread.applying": "Applicazione delle correzioni…",
-  "office.proofread.catalogError": "Impossibile verificare se il controllo ortografico e grammaticale è disponibile nell’area di lavoro.",
+  "office.proofread.catalogError":
+    "Impossibile verificare se il controllo ortografico e grammaticale è disponibile nell’area di lavoro.",
   "office.proofread.category.clarity": "Chiarezza",
   "office.proofread.category.grammar": "Grammatica",
   "office.proofread.category.punctuation": "Punteggiatura",
@@ -472,19 +517,26 @@ export default {
   "office.review.enabled": "Le modifiche degli agenti richiedono revisione",
   "office.review.excluded": "Modifiche escluse · {count}",
   "office.review.feedback": "Istruzioni per la revisione",
-  "office.review.help": "Se attiva, ogni modifica al contenuto da parte di un agente, un’app o un account di servizio viene inserita in un albero di lavoro che una persona esamina e unisce. Chi ha i permessi di modifica continua a lavorare sul documento stesso.",
+  "office.review.help":
+    "Se attiva, ogni modifica al contenuto da parte di un agente, un’app o un account di servizio viene inserita in un albero di lavoro che una persona esamina e unisce. Chi ha i permessi di modifica continua a lavorare sul documento stesso.",
   "office.review.join": "Apri",
-  "office.review.limitOrganization": "La tua organizzazione non offre alberi di lavoro. Un amministratore può attivarli nella sezione Funzionalità della console di amministrazione.",
-  "office.review.limitPdf": "Non disponibile. L’editor non crea rami per i PDF, quindi non può separare le modifiche dell’agente per la revisione.",
-  "office.review.limitService": "Su questo server non è attivo il servizio di collaborazione che conserva gli alberi di lavoro dei documenti. Non è possibile salvare separatamente le modifiche dell’agente per la revisione.",
+  "office.review.limitOrganization":
+    "La tua organizzazione non offre alberi di lavoro. Un amministratore può attivarli nella sezione Funzionalità della console di amministrazione.",
+  "office.review.limitPdf":
+    "Non disponibile. L’editor non crea rami per i PDF, quindi non può separare le modifiche dell’agente per la revisione.",
+  "office.review.limitService":
+    "Su questo server non è attivo il servizio di collaborazione che conserva gli alberi di lavoro dei documenti. Non è possibile salvare separatamente le modifiche dell’agente per la revisione.",
   "office.review.loading": "Caricamento dell’impostazione…",
-  "office.review.local": "Quest’area di lavoro non ha account. Un programma connesso tramite MCP o riga di comando agisce a tuo nome e modifica direttamente il documento senza usare un albero di lavoro.",
+  "office.review.local":
+    "Quest’area di lavoro non ha account. Un programma connesso tramite MCP o riga di comando agisce a tuo nome e modifica direttamente il documento senza usare un albero di lavoro.",
   "office.review.merge": "Unisci",
   "office.review.merged": "Unito da",
   "office.review.noWorktrees": "Nessun agente ha ancora creato un albero di lavoro per questo documento.",
   "office.review.none": "—",
-  "office.review.openHidden": "Solo gli editor e i revisori del documento e l’agente che ha creato l’albero di lavoro possono aprirlo perché contiene modifiche non ancora unite.",
-  "office.review.ownerOnly": "Solo il proprietario del documento o chi lo gestisce in un Drive condiviso può cambiare questa opzione. Il permesso di modifica non basta.",
+  "office.review.openHidden":
+    "Solo gli editor e i revisori del documento e l’agente che ha creato l’albero di lavoro possono aprirlo perché contiene modifiche non ancora unite.",
+  "office.review.ownerOnly":
+    "Solo il proprietario del documento o chi lo gestisce in un Drive condiviso può cambiare questa opzione. Il permesso di modifica non basta.",
   "office.review.reject": "Rifiuta",
   "office.review.rejectChangeFor": "Rifiuta modifica in {place}",
   "office.review.rejectPrompt": "Scartare la bozza? Il file salvato resterà invariato.",
@@ -492,20 +544,26 @@ export default {
   "office.review.review": "Rivedi modifiche",
   "office.review.reviewAfter": "Dopo l’unione",
   "office.review.reviewBack": "Torna all’elenco",
-  "office.review.reviewBehind": "Il documento è cambiato da quando l’agente ha iniziato. Le sue modifiche si applicano a quanto scritto nel frattempo dagli utenti. L’editor mostra il risultato. Nulla cambia fino all’unione.",
+  "office.review.reviewBehind":
+    "Il documento è cambiato da quando l’agente ha iniziato. Le sue modifiche si applicano a quanto scritto nel frattempo dagli utenti. L’editor mostra il risultato. Nulla cambia fino all’unione.",
   "office.review.reviewChanges": "Cosa cambia con l’unione",
-  "office.review.reviewConflict": "Queste modifiche non sono più compatibili con il documento attuale e non c’è nulla da unire. Chiedi all’agente di modificarle o scartale.",
+  "office.review.reviewConflict":
+    "Queste modifiche non sono più compatibili con il documento attuale e non c’è nulla da unire. Chiedi all’agente di modificarle o scartale.",
   "office.review.reviewDecision": "Mantieni",
-  "office.review.reviewFits": "Queste modifiche sono compatibili con il documento. L’editor mostra il risultato previsto. Nulla cambia fino all’unione.",
-  "office.review.reviewHidden": "Solo il proprietario, i gestori e i revisori del documento possono vedere l’anteprima del risultato, perché contiene modifiche non ancora unite.",
+  "office.review.reviewFits":
+    "Queste modifiche sono compatibili con il documento. L’editor mostra il risultato previsto. Nulla cambia fino all’unione.",
+  "office.review.reviewHidden":
+    "Solo il proprietario, i gestori e i revisori del documento possono vedere l’anteprima del risultato, perché contiene modifiche non ancora unite.",
   "office.review.reviewLoading": "Calcolo del risultato dell’unione del documento…",
   "office.review.reviewMerged": "Queste modifiche sono già state unite.",
   "office.review.reviewMore": "Ci sono altre modifiche. L’editor le mostra tutte.",
-  "office.review.reviewMoved": "Il documento è cambiato durante la visualizzazione. Ricontrolla le modifiche prima dell’unione.",
+  "office.review.reviewMoved":
+    "Il documento è cambiato durante la visualizzazione. Ricontrolla le modifiche prima dell’unione.",
   "office.review.reviewNow": "Ora",
   "office.review.reviewPlace": "Posizione",
   "office.review.reviewResult": "Dopo l’unione",
-  "office.review.reviewSame": "Il riepilogo non indica modifiche a celle o paragrafi. Confronta le versioni per vedere le altre modifiche.",
+  "office.review.reviewSame":
+    "Il riepilogo non indica modifiche a celle o paragrafi. Confronta le versioni per vedere le altre modifiche.",
   "office.review.reviewTitle": "Esamina modifiche dell’agente",
   "office.review.reviewWritten": "Scritto da {who}",
   "office.review.reviewed": "Revisionato da",
@@ -523,23 +581,32 @@ export default {
   "office.review.suggestedByContent": "Suggerimento basato sul contenuto",
   "office.review.through": "{name} tramite {app}",
   "office.review.title": "Modifiche dell’agente",
-  "office.review.wholeDraft": "Questa bozza può essere unita solo per intero. Per conservarne una parte, richiedi modifiche.",
+  "office.review.wholeDraft":
+    "Questa bozza può essere unita solo per intero. Per conservarne una parte, richiedi modifiche.",
   "office.review.worktrees": "Alberi di lavoro del documento",
   "office.review.wrote": "Autore",
   "office.settings.base": "Impostazioni della tabella intelligente",
-  "office.settings.conflict": "Qualcuno ha cambiato le impostazioni nel frattempo. Chiudi e riapri la finestra per visualizzarle.",
+  "office.settings.conflict":
+    "Qualcuno ha cambiato le impostazioni nel frattempo. Chiudi e riapri la finestra per visualizzarle.",
   "office.settings.contentLanguage": "Lingua dei contenuti",
-  "office.settings.contentLanguageHelp": "Lingua del testo per ortografia, caratteri e lettori di schermo. L’impostazione è uguale per tutti e non traduce nulla.",
+  "office.settings.contentLanguageHelp":
+    "Lingua del testo per ortografia, caratteri e lettori di schermo. L’impostazione è uguale per tutti e non traduce nulla.",
   "office.settings.dateSystem": "Sistema di date",
-  "office.settings.dateSystemHelp": "Questa impostazione del foglio viene conservata nei file Excel. Non si può modificare qui perché sposterebbe tutte le date.",
+  "office.settings.dateSystemHelp":
+    "Questa impostazione del foglio viene conservata nei file Excel. Non si può modificare qui perché sposterebbe tutte le date.",
   "office.settings.document": "Impostazioni del documento",
-  "office.settings.imported": "Importato da un file CSV con codifica {encoding}, separatore di campo {delimiter}, separatore decimale {decimal} e ordine delle date {dates}.",
-  "office.settings.limitDirection": "Non disponibile. L’editor dispone i contenuti da sinistra a destra finché Univer non supporta il testo da destra a sinistra.",
-  "office.settings.limitLocale": "L’editor non usa ancora questa impostazione per i nomi delle funzioni. Finché Univer non leggerà le impostazioni locali del foglio, seguiranno la lingua dell’interfaccia di ogni utente.",
-  "office.settings.limitTimeZone": "Non disponibile. Finché Univer non userà il fuso orario del foglio, NOW() e TODAY() seguiranno quello del browser o del server che esegue il calcolo. Il fuso del foglio è conservato dalla creazione.",
+  "office.settings.imported":
+    "Importato da un file CSV con codifica {encoding}, separatore di campo {delimiter}, separatore decimale {decimal} e ordine delle date {dates}.",
+  "office.settings.limitDirection":
+    "Non disponibile. L’editor dispone i contenuti da sinistra a destra finché Univer non supporta il testo da destra a sinistra.",
+  "office.settings.limitLocale":
+    "L’editor non usa ancora questa impostazione per i nomi delle funzioni. Finché Univer non leggerà le impostazioni locali del foglio, seguiranno la lingua dell’interfaccia di ogni utente.",
+  "office.settings.limitTimeZone":
+    "Non disponibile. Finché Univer non userà il fuso orario del foglio, NOW() e TODAY() seguiranno quello del browser o del server che esegue il calcolo. Il fuso del foglio è conservato dalla creazione.",
   "office.settings.loading": "Caricamento delle impostazioni…",
   "office.settings.locale": "Impostazioni internazionali",
-  "office.settings.localeHelp": "Area geografica per formule e date. Valori, formule e formati restano come sono stati salvati.",
+  "office.settings.localeHelp":
+    "Area geografica per formule e date. Valori, formule e formati restano come sono stati salvati.",
   "office.settings.rightToLeft": "Contenuti da destra a sinistra",
   "office.settings.save": "Salva impostazioni",
   "office.settings.sheet": "Impostazioni del foglio di lavoro",
@@ -554,7 +621,8 @@ export default {
   "office.sourceLocationUnavailable": "Posizione di origine non disponibile.",
   "office.sourceLocationUnavailable.deleted": "La posizione di origine è stata eliminata e non è disponibile.",
   "office.sourceLocationUnavailable.unreadable": "La posizione di origine non è più leggibile.",
-  "office.sourceLocationUnavailable.versionNotRetained": "Posizione di origine non disponibile perché la versione non è stata conservata.",
+  "office.sourceLocationUnavailable.versionNotRetained":
+    "Posizione di origine non disponibile perché la versione non è stata conservata.",
   "office.tablePicker.label": "Inserisci tabella",
   "office.template.base.bookings.name": "Calendario dello studio",
   "office.template.base.bookings.subtitle": "Prenotazioni, discipline e scadenze",
@@ -885,7 +953,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "Venerdì",
   "office.template.sheet.todo.cell.3.3": "No",
   "office.template.sheet.todo.cell.4.0": "Attività aperte",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"No\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"No")',
   "office.template.sheet.todo.name": "Elenco attività",
   "office.template.sheet.todo.subtitle": "Monitora le attività",
   "office.template.sheet.wallet.name": "Spese mensili",
@@ -1068,5 +1136,5 @@ export default {
   "office.wordCount.ok": "OK",
   "office.wordCount.pages": "Pagine",
   "office.wordCount.title": "Conteggio parole",
-  "office.wordCount.words": "Parole"
+  "office.wordCount.words": "Parole",
 };

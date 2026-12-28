@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canSendAttachments, createUploadRunner, MAX_CONCURRENT_UPLOADS, readyAttachmentIds, restoreAttachments, savedAttachments, type QueuedAttachment } from "./upload-queue.ts";
+import {
+  canSendAttachments,
+  createUploadRunner,
+  MAX_CONCURRENT_UPLOADS,
+  readyAttachmentIds,
+  restoreAttachments,
+  savedAttachments,
+  type QueuedAttachment,
+} from "./upload-queue.ts";
 
 test("only draft references survive a reload and expired or interrupted uploads block sending", () => {
   const staged = { id: "session", fileId: "report", expiresAt: Date.now() + 60_000, size: 32 };
@@ -13,7 +21,10 @@ test("only draft references survive a reload and expired or interrupted uploads 
   assert.equal(JSON.stringify(kept).includes("thumbnail"), false);
   assert.equal(JSON.stringify(kept).includes("forwarded"), false);
   const restored = restoreAttachments(kept, "interrupted");
-  assert.deepEqual(restored.map(item => item.state), ["ready", "uploading", "failed"]);
+  assert.deepEqual(
+    restored.map((item) => item.state),
+    ["ready", "uploading", "failed"],
+  );
   assert.equal(canSendAttachments(restored), false);
   assert.deepEqual(readyAttachmentIds(restored), ["report"]);
   assert.equal(restoreAttachments([{ ...kept[0], staged: { ...staged, expiresAt: 0 } }], "expired")[0].state, "failed");
@@ -31,7 +42,9 @@ test("createUploadRunner bounds concurrency to MAX_CONCURRENT_UPLOADS and drains
     runner.enqueue(key, async () => {
       current += 1;
       peak = Math.max(peak, current);
-      await new Promise<void>((resolve) => { resolvers.push(resolve); });
+      await new Promise<void>((resolve) => {
+        resolvers.push(resolve);
+      });
       completed.push(key);
       current -= 1;
     });
@@ -56,11 +69,17 @@ test("createUploadRunner bounds concurrency to MAX_CONCURRENT_UPLOADS and drains
 test("removal aborts the active transfer and disposal stops the rest", () => {
   const runner = createUploadRunner(2);
   const signals: AbortSignal[] = [];
-  for (const key of ["a", "b"]) runner.enqueue(key, async signal => { signals.push(signal); });
+  for (const key of ["a", "b"])
+    runner.enqueue(key, async (signal) => {
+      signals.push(signal);
+    });
   runner.cancel("a");
-  assert.deepEqual(signals.map(signal => signal.aborted), [true, false]);
+  assert.deepEqual(
+    signals.map((signal) => signal.aborted),
+    [true, false],
+  );
   runner.dispose();
-  assert.ok(signals.every(signal => signal.aborted));
+  assert.ok(signals.every((signal) => signal.aborted));
 });
 
 test("createUploadRunner cancels pending items and supports re-enqueuing a retried key", async () => {
@@ -70,10 +89,16 @@ test("createUploadRunner cancels pending items and supports re-enqueuing a retri
 
   runner.enqueue("a", async () => {
     ran.push("a");
-    await new Promise<void>((resolve) => { releaseFirst = resolve; });
+    await new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
   });
-  runner.enqueue("b", async () => { ran.push("b"); });
-  runner.enqueue("c", async () => { ran.push("c"); });
+  runner.enqueue("b", async () => {
+    ran.push("b");
+  });
+  runner.enqueue("c", async () => {
+    ran.push("c");
+  });
 
   runner.cancel("b");
   assert.equal(runner.isCancelled("b"), true);
@@ -84,7 +109,9 @@ test("createUploadRunner cancels pending items and supports re-enqueuing a retri
   assert.deepEqual(ran, ["a", "c"]);
 
   // Re-enqueuing a previously cancelled/failed key clears its cancelled flag and runs it.
-  runner.enqueue("b", async () => { ran.push("b-retry"); });
+  runner.enqueue("b", async () => {
+    ran.push("b-retry");
+  });
   await new Promise((done) => setTimeout(done, 10));
   assert.equal(runner.isCancelled("b"), false);
   assert.deepEqual(ran, ["a", "c", "b-retry"]);

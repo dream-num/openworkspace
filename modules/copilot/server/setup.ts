@@ -5,9 +5,13 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Setup } from "@open-workspace/server-core/setup";
 
 export const agentStep: SetupStepDeclaration = {
-  id: platformSteps.agent, order: 40, scope: "personal", title: "Meet your Workspace Agent",
+  id: platformSteps.agent,
+  order: 40,
+  scope: "personal",
+  title: "Meet your Workspace Agent",
   description: "This name, character and face belong to your agent. Each team member has their own.",
-  after: [platformSteps.connection], capabilities: ["copilot.agent.get", "copilot.agent.update", setupCapabilities.finishAgent.id],
+  after: [platformSteps.connection],
+  capabilities: ["copilot.agent.get", "copilot.agent.update", setupCapabilities.finishAgent.id],
   meanwhile: "The agent cannot introduce itself in conversation until a model is ready.",
 };
 
@@ -15,7 +19,8 @@ export function finishAgentSetup(getSetup: () => Setup | undefined): Capability 
   return {
     definition: setupCapabilities.finishAgent,
     async run(_input, context) {
-      if (!administers(context.role) && !context.scopes.includes("admin")) throw new WorkspaceError("forbidden", "Only the organization's administrators set it up.");
+      if (!administers(context.role) && !context.scopes.includes("admin"))
+        throw new WorkspaceError("forbidden", "Only the organization's administrators set it up.");
       const setup = getSetup();
       if (!setup) throw new WorkspaceError("not_configured", "The set-up checklist requires Admin.");
       await setup.done(context, platformSteps.agent);

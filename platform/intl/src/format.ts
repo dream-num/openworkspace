@@ -1,5 +1,5 @@
-import type { Formatters as IcuFormatters } from "intl-messageformat";
 import type { LocalDateTime, LocalizationContext, PlainDate, PlainTime } from "@open-workspace/core/localization";
+import type { Formatters as IcuFormatters } from "intl-messageformat";
 import { atTime, localDateTime, localMilliseconds, parseLocalDateTime } from "./time.ts";
 
 /*
@@ -25,9 +25,18 @@ export interface Formatters {
    * A plain date as the region writes it. No zone is involved: a birthday or an all-day event is the same day for
    * every reader, and showing it never moves it through midnight somewhere (GLB-029).
    */
-  plainDate(value: PlainDate, options?: Omit<Intl.DateTimeFormatOptions, "timeZone" | "hour" | "minute" | "second" | "timeStyle" | "timeZoneName">): string;
+  plainDate(
+    value: PlainDate,
+    options?: Omit<
+      Intl.DateTimeFormatOptions,
+      "timeZone" | "hour" | "minute" | "second" | "timeStyle" | "timeZoneName"
+    >,
+  ): string;
   /** A clock time without a date, as the region writes it. */
-  plainTime(value: PlainTime, options?: Omit<Intl.DateTimeFormatOptions, "timeZone" | "dateStyle" | "timeZoneName">): string;
+  plainTime(
+    value: PlainTime,
+    options?: Omit<Intl.DateTimeFormatOptions, "timeZone" | "dateStyle" | "timeZoneName">,
+  ): string;
   /** A local date and time as written on the wall, in no zone: shown as it is, never converted. */
   localDateTime(value: LocalDateTime, options?: Omit<Intl.DateTimeFormatOptions, "timeZone" | "timeZoneName">): string;
 }
@@ -38,12 +47,14 @@ const cache = new Map<string, Formatters>();
 /** The formatting locale with the context's calendar, numbering system and hour cycle as Unicode extensions. */
 function localeOf(context: LocalizationContext) {
   const locale = new Intl.Locale(context.formatLocale, {
-    calendar: context.calendar, numberingSystem: context.numberingSystem, hourCycle: context.hourCycle,
+    calendar: context.calendar,
+    numberingSystem: context.numberingSystem,
+    hourCycle: context.hourCycle,
   });
   return locale.toString();
 }
 
-const toDate = (value: InstantValue) => value instanceof Date ? value : new Date(value);
+const toDate = (value: InstantValue) => (value instanceof Date ? value : new Date(value));
 
 export function formatters(context: LocalizationContext): Formatters {
   const currencyDisplay = context.currencyDisplay ?? "symbol";
@@ -61,7 +72,7 @@ export function formatters(context: LocalizationContext): Formatters {
     let format = numbers.get(id);
     if (!format) {
       const style = options.style === "currency" ? { currencyDisplay, ...options } : options;
-      numbers.set(id, format = new Intl.NumberFormat(locale, style));
+      numbers.set(id, (format = new Intl.NumberFormat(locale, style)));
     }
     return format;
   };
@@ -70,7 +81,7 @@ export function formatters(context: LocalizationContext): Formatters {
   const dateFormat = (options: Intl.DateTimeFormatOptions = {}) => {
     const id = JSON.stringify(options);
     let format = dates.get(id);
-    if (!format) dates.set(id, format = new Intl.DateTimeFormat(locale, { ...options, timeZone: context.timeZone }));
+    if (!format) dates.set(id, (format = new Intl.DateTimeFormat(locale, { ...options, timeZone: context.timeZone })));
     return format;
   };
   // Plain values are shown as they are written: their fields are read as UTC and formatted in UTC, so that no
@@ -79,34 +90,52 @@ export function formatters(context: LocalizationContext): Formatters {
   const plain = (value: LocalDateTime, options: Intl.DateTimeFormatOptions) => {
     const id = JSON.stringify(options);
     let format = plains.get(id);
-    if (!format) plains.set(id, format = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }));
+    if (!format) plains.set(id, (format = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" })));
     return format.format(new Date(localMilliseconds(value)));
   };
-  const dayFormat = new Intl.DateTimeFormat("en-US", { timeZone: context.timeZone, year: "numeric", month: "2-digit", day: "2-digit", calendar: "iso8601", numberingSystem: "latn" });
+  const dayFormat = new Intl.DateTimeFormat("en-US", {
+    timeZone: context.timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    calendar: "iso8601",
+    numberingSystem: "latn",
+  });
   const day = (value: InstantValue) => {
-    const parts = Object.fromEntries(dayFormat.formatToParts(toDate(value)).map(({ type, value: part }) => [type, part]));
+    const parts = Object.fromEntries(
+      dayFormat.formatToParts(toDate(value)).map(({ type, value: part }) => [type, part]),
+    );
     return `${parts.year.padStart(4, "0")}-${parts.month}-${parts.day}`;
   };
   const made: Formatters = {
-    messages: { key, formatters: {
-      // FormatJS passes ICU options through to the native formatter, including options newer than the TS library.
-      getNumberFormat: (_, options) => numberFormat(options as Intl.NumberFormatOptions),
-      getDateTimeFormat: (_, options) => dateFormat(options),
-      getPluralRules(languages, options) {
-        const id = JSON.stringify([languages, options]);
-        let rules = plurals.get(id);
-        if (!rules) plurals.set(id, rules = new Intl.PluralRules(languages, options));
-        return rules;
+    messages: {
+      key,
+      formatters: {
+        // FormatJS passes ICU options through to the native formatter, including options newer than the TS library.
+        getNumberFormat: (_, options) => numberFormat(options as Intl.NumberFormatOptions),
+        getDateTimeFormat: (_, options) => dateFormat(options),
+        getPluralRules(languages, options) {
+          const id = JSON.stringify([languages, options]);
+          let rules = plurals.get(id);
+          if (!rules) plurals.set(id, (rules = new Intl.PluralRules(languages, options)));
+          return rules;
+        },
       },
-    } },
+    },
     dateTime: (value, options) => dateFormat(options).format(toDate(value)),
     number: (value, options) => numberFormat(options).format(value),
     list: (values, options) => new Intl.ListFormat(locale, options).format(values),
     relative: (value, unit, options) => new Intl.RelativeTimeFormat(locale, options).format(value, unit),
     day,
-    plainDate: (value, options) => plain(atTime(value, "00:00"), options && Object.keys(options).length ? options : { dateStyle: "medium" }),
-    plainTime: (value, options) => plain(atTime("2000-01-01", value), options && Object.keys(options).length ? options : { timeStyle: "short" }),
-    localDateTime: (value, options) => plain(localDateTime(parseLocalDateTime(value)), options && Object.keys(options).length ? options : { dateStyle: "medium", timeStyle: "short" }),
+    plainDate: (value, options) =>
+      plain(atTime(value, "00:00"), options && Object.keys(options).length ? options : { dateStyle: "medium" }),
+    plainTime: (value, options) =>
+      plain(atTime("2000-01-01", value), options && Object.keys(options).length ? options : { timeStyle: "short" }),
+    localDateTime: (value, options) =>
+      plain(
+        localDateTime(parseLocalDateTime(value)),
+        options && Object.keys(options).length ? options : { dateStyle: "medium", timeStyle: "short" },
+      ),
   };
   cache.set(key, made);
   if (cache.size > LIMIT) cache.delete(cache.keys().next().value!);
@@ -117,15 +146,20 @@ export function formatters(context: LocalizationContext): Formatters {
  * Below one thousandth, significant digits also preserve inputs smaller than 20 decimal places.
  * Computed totals keep the precision chosen by the business operation. */
 export function formatInputNumber(display: Pick<Formatters, "number">, value: number, currency?: string) {
-  const precision = value !== 0 && Math.abs(value) < 0.001
-    ? { maximumSignificantDigits: 17 } : { maximumFractionDigits: 20 };
+  const precision =
+    value !== 0 && Math.abs(value) < 0.001 ? { maximumSignificantDigits: 17 } : { maximumFractionDigits: 20 };
   return currency ? formatMoney(display, value, currency, precision) : display.number(value, precision);
 }
 
 /** Format the original currency, including its minor units. Keep unrecognized legacy input visible without guessing a currency. */
 export function formatMoney(
-  display: Pick<Formatters, "number">, amount: number, currency: string,
-  precision: Pick<Intl.NumberFormatOptions, "minimumFractionDigits" | "maximumFractionDigits" | "maximumSignificantDigits"> = {},
+  display: Pick<Formatters, "number">,
+  amount: number,
+  currency: string,
+  precision: Pick<
+    Intl.NumberFormatOptions,
+    "minimumFractionDigits" | "maximumFractionDigits" | "maximumSignificantDigits"
+  > = {},
 ) {
   const code = currency.trim();
   if (!/^[a-zA-Z]{3}$/.test(code)) return [display.number(amount, precision), code].filter(Boolean).join(" ");

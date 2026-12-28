@@ -86,20 +86,10 @@ export interface PinnedAnchor {
   revision?: string;
 }
 
-export const ANCHOR_RESOLUTION_STATUSES = [
-  "exact",
-  "moved",
-  "changed_readonly",
-  "unavailable",
-] as const;
+export const ANCHOR_RESOLUTION_STATUSES = ["exact", "moved", "changed_readonly", "unavailable"] as const;
 export type AnchorResolutionStatus = (typeof ANCHOR_RESOLUTION_STATUSES)[number];
 
-export const ANCHOR_UNAVAILABLE_REASONS = [
-  "deleted",
-  "unreadable",
-  "version_not_retained",
-  "not_found",
-] as const;
+export const ANCHOR_UNAVAILABLE_REASONS = ["deleted", "unreadable", "version_not_retained", "not_found"] as const;
 export type AnchorUnavailableReason = (typeof ANCHOR_UNAVAILABLE_REASONS)[number];
 
 export interface AnchorResolutionResult {
@@ -292,19 +282,13 @@ export const webAnnotationSpecificResourceSchema: JsonSchema = {
       },
     },
     selector: {
-      oneOf: [
-        webAnnotationSelectorSchema,
-        { type: "array", minItems: 1, items: webAnnotationSelectorSchema },
-      ],
+      oneOf: [webAnnotationSelectorSchema, { type: "array", minItems: 1, items: webAnnotationSelectorSchema }],
     },
   },
 };
 
 export const webAnnotationTargetSchema: JsonSchema = {
-  oneOf: [
-    { type: "string", minLength: 1 },
-    webAnnotationSpecificResourceSchema,
-  ],
+  oneOf: [{ type: "string", minLength: 1 }, webAnnotationSpecificResourceSchema],
 };
 
 export const pinnedAnchorSchema: JsonSchema = {
@@ -369,7 +353,10 @@ export function isPinnedAnchor(value: unknown): value is PinnedAnchor {
   }
   if (!isResourceRefValue(value.resource)) return false;
   if (!isPassageAnchor(value.anchor)) return false;
-  if (value.revision !== undefined && (typeof value.revision !== "string" || value.revision.length === 0 || value.revision.length > 200)) {
+  if (
+    value.revision !== undefined &&
+    (typeof value.revision !== "string" || value.revision.length === 0 || value.revision.length > 200)
+  ) {
     return false;
   }
   return true;
@@ -782,11 +769,7 @@ export async function resolvePinnedAnchor(
   if (hooks.canRead) {
     const allowed = await hooks.canRead(pinned);
     if (!allowed) {
-      return unavailableResult(
-        pinned,
-        "unreadable",
-        "You do not currently have permission to read the pinned source.",
-      );
+      return unavailableResult(pinned, "unreadable", "You do not currently have permission to read the pinned source.");
     }
     canReadVerified = true;
   }
@@ -803,11 +786,7 @@ export async function resolvePinnedAnchor(
   const inspection = await hooks.inspect(pinned);
   // Always evaluate readability before existence to prevent existence/deletion side-channel leaks.
   if (!inspection.readable) {
-    return unavailableResult(
-      pinned,
-      "unreadable",
-      "You do not currently have permission to read the pinned source.",
-    );
+    return unavailableResult(pinned, "unreadable", "You do not currently have permission to read the pinned source.");
   }
 
   if (!canReadVerified && hooks.isDeleted) {
@@ -835,21 +814,17 @@ export async function resolvePinnedAnchor(
   const sameRevision = Boolean(
     pinned.revision && inspection.currentRevision && pinned.revision === inspection.currentRevision,
   );
-  const textMismatch = quote !== undefined
-    && inspection.textAtPinned !== undefined
-    && inspection.textAtPinned !== quote.exact;
-  const exactTextMatch = quote !== undefined
-    && inspection.textAtPinned !== undefined
-    && inspection.textAtPinned === quote.exact;
+  const textMismatch =
+    quote !== undefined && inspection.textAtPinned !== undefined && inspection.textAtPinned !== quote.exact;
+  const exactTextMatch =
+    quote !== undefined && inspection.textAtPinned !== undefined && inspection.textAtPinned === quote.exact;
 
   if (
-    inspection.structuralMatch !== false
-    && !textMismatch
-    && (
-      exactTextMatch
-      || (sameRevision && (quote === undefined || inspection.textAtPinned === undefined))
-      || (quote === undefined && inspection.structuralMatch === true)
-    )
+    inspection.structuralMatch !== false &&
+    !textMismatch &&
+    (exactTextMatch ||
+      (sameRevision && (quote === undefined || inspection.textAtPinned === undefined)) ||
+      (quote === undefined && inspection.structuralMatch === true))
   ) {
     return {
       status: "exact",
@@ -970,7 +945,8 @@ export function passageAnchorHref(
 ): string | undefined {
   const passageId = options?.passageId?.trim() || undefined;
   const revision = options?.revision?.trim() || undefined;
-  const nativeRevision = options?.nativeRevision !== undefined ? String(options.nativeRevision).trim() || undefined : undefined;
+  const nativeRevision =
+    options?.nativeRevision !== undefined ? String(options.nativeRevision).trim() || undefined : undefined;
   const docVersion = options?.docVersion !== undefined ? String(options.docVersion).trim() || undefined : undefined;
 
   if (anchor.kind === "minutes" || anchor.kind === "source") {
@@ -989,7 +965,8 @@ export function passageAnchorHref(
     return `#/mail/message/${encodeURIComponent(anchor.messageId)}?${params.toString()}`;
   }
   if (anchor.kind === "transcriptSegment") {
-    const transcriptId = resource.type === "transcription.transcript" && resource.id.trim() ? resource.id.trim() : undefined;
+    const transcriptId =
+      resource.type === "transcription.transcript" && resource.id.trim() ? resource.id.trim() : undefined;
     const params = new URLSearchParams();
     if (transcriptId) {
       params.set("segment", anchor.segmentId);
@@ -1043,10 +1020,11 @@ export function passageAnchorHref(
     const params = new URLSearchParams();
     if (passageId) params.set("passage", passageId);
     if (revision) params.set("revision", revision);
-    const derivedNative = nativeRevision
-      ?? (revision && /^collab:(\d+)/.exec(revision)?.[1])
-      ?? (revision && /^rev:(\d+)$/.exec(revision)?.[1])
-      ?? undefined;
+    const derivedNative =
+      nativeRevision ??
+      (revision && /^collab:(\d+)/.exec(revision)?.[1]) ??
+      (revision && /^rev:(\d+)$/.exec(revision)?.[1]) ??
+      undefined;
     if (derivedNative) params.set("nativeRevision", derivedNative);
     if (docVersion) params.set("docVersion", docVersion);
     if (options?.viewSnapshot) params.set("viewSnapshot", "1");

@@ -1,7 +1,15 @@
 import type { ChatPlatformConnector } from "@open-workspace/core/chat-platform";
 import { dingtalkManifest } from "./manifest.ts";
 import { dingtalkDeliveryId, dingtalkTenant, readDingtalk } from "./receive.ts";
-import { dingtalkAuthorized, dingtalkHost, dingtalkIdentified, dingtalkMember, dingtalkOwnConversation, dingtalkRequests, dingtalkSent } from "./requests.ts";
+import {
+  dingtalkAuthorized,
+  dingtalkHost,
+  dingtalkIdentified,
+  dingtalkMember,
+  dingtalkOwnConversation,
+  dingtalkRequests,
+  dingtalkSent,
+} from "./requests.ts";
 import { dingtalkSignatureId, validDingtalkDelivery } from "./signature.ts";
 
 export { dingtalkHost } from "./requests.ts";
@@ -12,10 +20,23 @@ export { buildDingtalkStanceActionCard, parseDingtalkStanceAction } from "./stan
  * A robot's plain messages are not edited and reply to no message, so an answer and each state are messages of
  * their own. Links and files are not sent, see the design.
  */
-export const dingtalkSupport = { identify: true, privateReplies: true, threads: false, editAnswer: false, states: true, directMessages: true, files: false, links: false } as const;
+export const dingtalkSupport = {
+  identify: true,
+  privateReplies: true,
+  threads: false,
+  editAnswer: false,
+  states: true,
+  directMessages: true,
+  files: false,
+  links: false,
+} as const;
 
 /** The three values the developer console shows for an internal app and its robot. The robot code is also the installation's id. */
-export const dingtalkCredentials = [{ id: "clientId", secret: false }, { id: "clientSecret", secret: true }, { id: "robotCode", secret: false }] as const;
+export const dingtalkCredentials = [
+  { id: "clientId", secret: false },
+  { id: "clientSecret", secret: true },
+  { id: "robotCode", secret: false },
+] as const;
 
 /** `botUserId` is the robot code identification gave, which every robot call names. */
 export function dingtalkConnector(botUserId?: string): ChatPlatformConnector {

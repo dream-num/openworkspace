@@ -26,10 +26,26 @@ export interface EmbedGrant {
 }
 
 /** A resource the session holder still has permission to see. */
-export interface EmbedResource { id: string; name: string; kind: string }
-export interface EmbedSessionView { entry: EmbedEntry; access: "read" | "edit"; workspace: string; resources: EmbedResource[] }
-export interface EmbedContent { snapshot: unknown; revision: number; writeMode: "snapshot" | "mutations" }
-export interface EmbedMutation { id: string; params: { unitId: string; [key: string]: unknown } }
+export interface EmbedResource {
+  id: string;
+  name: string;
+  kind: string;
+}
+export interface EmbedSessionView {
+  entry: EmbedEntry;
+  access: "read" | "edit";
+  workspace: string;
+  resources: EmbedResource[];
+}
+export interface EmbedContent {
+  snapshot: unknown;
+  revision: number;
+  writeMode: "snapshot" | "mutations";
+}
+export interface EmbedMutation {
+  id: string;
+  params: { unitId: string; [key: string]: unknown };
+}
 /** The content response selects the write path. A changed base is never silently overwritten. */
 export type EmbedWrite = {
   /** Generated once per batch. Retry the same ID with exactly the original base and input until acknowledged. */
@@ -51,38 +67,68 @@ export function isEmbedOrigin(value: unknown): value is string {
   try {
     const url = new URL(value);
     if (url.origin !== value) return false;
-    return url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname));
-  } catch { return false; }
+    return (
+      url.protocol === "https:" ||
+      (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))
+    );
+  } catch {
+    return false;
+  }
 }
 
 const id = { type: "string", minLength: 1, maxLength: 256 };
 export const issueEmbedSession = {
-  id: "workspace.embed.issue", version: 1, oneTimeResult: true, module: "workspace", kind: "command", effect: "write", execution: "inline",
+  id: "workspace.embed.issue",
+  version: 1,
+  oneTimeResult: true,
+  module: "workspace",
+  kind: "command",
+  effect: "write",
+  execution: "inline",
   acts: [{ act: "create", resource: "identity.session" }],
-  idempotent: false, openWorld: false, requires: { scopes: ["read"] }, channels: ["http", "cli"],
+  idempotent: false,
+  openWorld: false,
+  requires: { scopes: ["read"] },
+  channels: ["http", "cli"],
   leftOut: {
     mcp: "The result is a credential to pass from a portal to its embedded frame. It must stay out of tool transcripts.",
     automation: "A short-lived frame credential belongs to a person using a portal and must stay out of flow history.",
   },
-  description: "Issues a short-lived picker or editor session for the caller, restricted to one portal origin and the named resources. An editor in edit mode also requires write scope and current edit permission. Pass the credential to the workspace frame over its origin-checked channel.",
+  description:
+    "Issues a short-lived picker or editor session for the caller, restricted to one portal origin and the named resources. An editor in edit mode also requires write scope and current edit permission. Pass the credential to the workspace frame over its origin-checked channel.",
   input: {
-    type: "object", additionalProperties: false, required: ["audience", "entry", "access", "resourceIds"],
+    type: "object",
+    additionalProperties: false,
+    required: ["audience", "entry", "access", "resourceIds"],
     properties: {
-      audience: { type: "string", minLength: 1, maxLength: 2048, examples: ["https://portal.example"] }, entry: { enum: ["picker", "editor"] },
+      audience: { type: "string", minLength: 1, maxLength: 2048, examples: ["https://portal.example"] },
+      entry: { enum: ["picker", "editor"] },
       access: { enum: ["read", "edit"] },
       resourceIds: { type: "array", maxItems: EMBED_LIMITS.resources, uniqueItems: true, items: id },
       lifetimeSeconds: { type: "integer", minimum: 1, maximum: EMBED_LIMITS.lifetimeSeconds },
     },
     examples: [{ audience: "https://portal.example", entry: "picker", access: "read", resourceIds: ["report"] }],
     oneOf: [
-      { type: "object", properties: { entry: { type: "string", enum: ["picker"] }, access: { type: "string", enum: ["read"] } } },
-      { type: "object", properties: { entry: { type: "string", enum: ["editor"] }, resourceIds: { type: "array", items: id, minItems: 1, maxItems: 1 } } },
+      {
+        type: "object",
+        properties: { entry: { type: "string", enum: ["picker"] }, access: { type: "string", enum: ["read"] } },
+      },
+      {
+        type: "object",
+        properties: {
+          entry: { type: "string", enum: ["editor"] },
+          resourceIds: { type: "array", items: id, minItems: 1, maxItems: 1 },
+        },
+      },
     ],
   },
   output: {
-    type: "object", required: ["token", "expiresAt", "entry", "audience"],
+    type: "object",
+    required: ["token", "expiresAt", "entry", "audience"],
     properties: {
-      token: { type: "string", minLength: 1 }, expiresAt: { type: "integer" }, entry: { enum: ["picker", "editor"] },
+      token: { type: "string", minLength: 1 },
+      expiresAt: { type: "integer" },
+      entry: { enum: ["picker", "editor"] },
       audience: { type: "string" },
     },
   },
@@ -125,9 +171,13 @@ export const APP_AUDIENCE_PREFIX = "app:";
 export const EMBED_APP_BRIDGE = { ios: "openWorkspace", android: "OpenWorkspace" } as const;
 export const appAudience = (client: string) => APP_AUDIENCE_PREFIX + client;
 export const isAppAudience = (value: unknown): value is string =>
-  typeof value === "string" && value.startsWith(APP_AUDIENCE_PREFIX) && value.length > APP_AUDIENCE_PREFIX.length && value.length <= 2048;
+  typeof value === "string" &&
+  value.startsWith(APP_AUDIENCE_PREFIX) &&
+  value.length > APP_AUDIENCE_PREFIX.length &&
+  value.length <= 2048;
 /** The app's OAuth client id an app audience names. */
-export const appOfAudience = (audience: string) => isAppAudience(audience) ? audience.slice(APP_AUDIENCE_PREFIX.length) : undefined;
+export const appOfAudience = (audience: string) =>
+  isAppAudience(audience) ? audience.slice(APP_AUDIENCE_PREFIX.length) : undefined;
 
 export type AppEmbedRequest = {
   fileId: string;
@@ -145,29 +195,54 @@ export interface AppEmbedSession extends EmbedGrant {
 }
 
 export const createAppEmbedSession = {
-  id: "identity.embed.session.create", version: 1, oneTimeResult: true, module: "identity", kind: "command", effect: "write", execution: "inline",
+  id: "identity.embed.session.create",
+  version: 1,
+  oneTimeResult: true,
+  module: "identity",
+  kind: "command",
+  effect: "write",
+  execution: "inline",
   acts: [{ act: "create", resource: "identity.session" }],
-  idempotent: false, openWorld: false, requires: { scopes: ["read"] }, channels: ["http", "cli"],
+  idempotent: false,
+  openWorld: false,
+  requires: { scopes: ["read"] },
+  channels: ["http", "cli"],
   leftOut: {
     mcp: "The result is a credential a native app hands its WebView. It must stay out of tool transcripts.",
     automation: "A short-lived editor credential belongs to a person using an app and must stay out of flow history.",
   },
-  description: "Creates a short-lived session that opens one file in the page's mobile editor inside a native app's WebView, for the person the app's OAuth token acts for. The session opens nothing but that file and lists nothing; it edits only where the person may edit and the app holds write scope, and ends when the app's grant is taken away. Answers the credential, its expiry, the access it carries and the page to load; pass the credential to the page over the app bridge, never in the address.",
+  description:
+    "Creates a short-lived session that opens one file in the page's mobile editor inside a native app's WebView, for the person the app's OAuth token acts for. The session opens nothing but that file and lists nothing; it edits only where the person may edit and the app holds write scope, and ends when the app's grant is taken away. Answers the credential, its expiry, the access it carries and the page to load; pass the credential to the page over the app bridge, never in the address.",
   input: {
-    type: "object", additionalProperties: false, required: ["fileId"],
+    type: "object",
+    additionalProperties: false,
+    required: ["fileId"],
     properties: {
-      fileId: { ...id, description: "The file to open: a document, spreadsheet, presentation or another kind with an Office editor." },
-      access: { enum: ["read", "edit"], description: "read to open the file for viewing only. Without it the session edits where it may." },
+      fileId: {
+        ...id,
+        description: "The file to open: a document, spreadsheet, presentation or another kind with an Office editor.",
+      },
+      access: {
+        enum: ["read", "edit"],
+        description: "read to open the file for viewing only. Without it the session edits where it may.",
+      },
       lifetimeSeconds: { type: "integer", minimum: 1, maximum: EMBED_LIMITS.lifetimeSeconds },
     },
     examples: [{ fileId: "report" }, { fileId: "report", access: "read", lifetimeSeconds: 300 }],
   },
   output: {
-    type: "object", required: ["token", "expiresAt", "entry", "audience", "access", "page"],
+    type: "object",
+    required: ["token", "expiresAt", "entry", "audience", "access", "page"],
     properties: {
-      token: { type: "string", minLength: 1 }, expiresAt: { type: "integer" }, entry: { enum: ["editor"] },
-      audience: { type: "string", description: "app: and the app's client id; the page sends it back with every request." },
-      access: { enum: ["read", "edit"] }, page: { type: "string", examples: [embedRoutes.app] },
+      token: { type: "string", minLength: 1 },
+      expiresAt: { type: "integer" },
+      entry: { enum: ["editor"] },
+      audience: {
+        type: "string",
+        description: "app: and the app's client id; the page sends it back with every request.",
+      },
+      access: { enum: ["read", "edit"] },
+      page: { type: "string", examples: [embedRoutes.app] },
     },
   },
 } as const satisfies CapabilityDefinition;

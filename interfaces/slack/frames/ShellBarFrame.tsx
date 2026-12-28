@@ -8,8 +8,11 @@ import type { ShellBarFrameProps } from "@open-workspace/client-core/frames/plac
 export function ShellBarFrame({ variant, drawer, mark, navigation }: ShellBarFrameProps) {
   return (
     <header className={variant ? `ph-bar ow-slack-inner-bar ${variant}` : "ph-bar ow-slack-inner-bar"}>
-      <div className="ph-bar-start">{drawer}{mark}</div>
-      {navigation ? <div className="ph-bar-navigation">{navigation}</div> : <div/>}
+      <div className="ph-bar-start">
+        {drawer}
+        {mark}
+      </div>
+      {navigation ? <div className="ph-bar-navigation">{navigation}</div> : <div />}
     </header>
   );
 }

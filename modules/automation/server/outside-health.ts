@@ -63,11 +63,21 @@ export const outsideHealthEvents: readonly EventDefinition[] = [
     type: OUTSIDE_HEALTH_EVENTS.breakerOpened,
     version: 1,
     resource: "automation.connection",
-    description: "A per-connection circuit breaker opened after reaching its consecutive failure threshold, holding affected flow runs and correlating into one ops-outside-connections AIOps incident.",
+    description:
+      "A per-connection circuit breaker opened after reaching its consecutive failure threshold, holding affected flow runs and correlating into one ops-outside-connections AIOps incident.",
     data: {
       type: "object",
       additionalProperties: false,
-      required: ["connectionId", "consecutiveFailures", "failureThreshold", "openDurationMs", "openedAt", "nextProbeAt", "credentialIssueKind", "stewardUserIds"],
+      required: [
+        "connectionId",
+        "consecutiveFailures",
+        "failureThreshold",
+        "openDurationMs",
+        "openedAt",
+        "nextProbeAt",
+        "credentialIssueKind",
+        "stewardUserIds",
+      ],
       properties: {
         connectionId: nonempty,
         connectionName: { type: "string" },
@@ -87,7 +97,8 @@ export const outsideHealthEvents: readonly EventDefinition[] = [
     type: OUTSIDE_HEALTH_EVENTS.breakerClosed,
     version: 1,
     resource: "automation.connection",
-    description: "A per-connection circuit breaker closed after a successful recovery probe or administrative reset, resuming all held flow runs for that connection.",
+    description:
+      "A per-connection circuit breaker closed after a successful recovery probe or administrative reset, resuming all held flow runs for that connection.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -193,7 +204,15 @@ function assertNonGuest(context: ExecutionContext): void {
 
 export function createOutsideHealthService(options: OutsideHealthServiceOptions) {
   const repository = options.repository ?? memoryOutsideHealthTelemetry();
-  const { automationRepository, events, notifications, aiopsSignals, adminPrivileges, memberships, testing = false } = options;
+  const {
+    automationRepository,
+    events,
+    notifications,
+    aiopsSignals,
+    adminPrivileges,
+    memberships,
+    testing = false,
+  } = options;
   const now = options.now ?? Date.now;
 
   async function hasPrivilege(context: ExecutionContext, privileges: readonly string[]): Promise<boolean> {
@@ -210,8 +229,7 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
     return administers(context.role) || context.scopes.includes("admin");
   }
 
-  const canManageConnections = (context: ExecutionContext) =>
-    hasPrivilege(context, ["automation.connections.manage"]);
+  const canManageConnections = (context: ExecutionContext) => hasPrivilege(context, ["automation.connections.manage"]);
 
   const canViewOpsIncidents = (context: ExecutionContext) =>
     hasPrivilege(context, ["ops.aiops.view", "admin.incidents.manage"]);
@@ -304,7 +322,8 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
     metaMap?: Map<string, ConnectionMeta>,
     heldMap?: Map<string, number>,
   ): Promise<OutsideConnectionHealthView> {
-    const meta = metaMap?.get(health.connectionId) ?? await resolveConnectionMeta(health.workspaceId, health.connectionId);
+    const meta =
+      metaMap?.get(health.connectionId) ?? (await resolveConnectionMeta(health.workspaceId, health.connectionId));
     const heldCount = heldMap
       ? (heldMap.get(health.connectionId) ?? 0)
       : ((await repository.countActiveHeldRuns(health.workspaceId, health.connectionId)).get(health.connectionId) ?? 0);
@@ -351,15 +370,15 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
   ): Promise<string | undefined> {
     const meta = await resolveConnectionMeta(context.workspace, health.connectionId);
     const { userIds: stewardUserIds } = await resolveStewardUsers(context.workspace, health);
-    const heldCount = (await repository.countActiveHeldRuns(context.workspace, health.connectionId)).get(health.connectionId) ?? 0;
+    const heldCount =
+      (await repository.countActiveHeldRuns(context.workspace, health.connectionId)).get(health.connectionId) ?? 0;
 
     let incidentId = health.activeIncidentId;
-    const contactLine = health.outsideContact?.name || health.outsideContact?.email
-      ? ` Display-only outside contact (manual outreach only — never auto-emailed): ${[health.outsideContact.name, health.outsideContact.email, health.outsideContact.note].filter(Boolean).join(" · ")}.`
-      : "";
-    const credLine = health.credentialIssueKind !== "none"
-      ? ` Credential issue: ${health.credentialIssueKind}.`
-      : "";
+    const contactLine =
+      health.outsideContact?.name || health.outsideContact?.email
+        ? ` Display-only outside contact (manual outreach only — never auto-emailed): ${[health.outsideContact.name, health.outsideContact.email, health.outsideContact.note].filter(Boolean).join(" · ")}.`
+        : "";
+    const credLine = health.credentialIssueKind !== "none" ? ` Credential issue: ${health.credentialIssueKind}.` : "";
 
     const aiops = aiopsSignals?.();
     if (aiops) {
@@ -392,7 +411,9 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
             stewardUserIds,
             stewardGroupIds: health.stewardGroupIds,
             heldRunsCount: heldCount,
-            ...(health.outsideContact ? { outsideContact: health.outsideContact, outsideContactAutoEmailDisabled: true } : {}),
+            ...(health.outsideContact
+              ? { outsideContact: health.outsideContact, outsideContactAutoEmailDisabled: true }
+              : {}),
           },
         });
         incidentId = correlated.incidentId;
@@ -404,43 +425,53 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
 
     // Notify declared internal stewards directly in-app if AIOps was unavailable; NEVER email outside contacts!
     if (!aiops && notifications && stewardUserIds.length > 0) {
-      await notifications.notify(context, {
-        recipients: stewardUserIds,
-        includeActor: true,
-        app: "automation",
-        category: "alert",
-        key: `automation.breaker.opened:${health.connectionId}:${health.openedAt ?? at}`,
-        title: {
-          id: "automation.breaker.openedTitle",
-          params: { connection: meta.name },
-        },
-        body: {
-          id: health.outsideContact?.name || health.outsideContact?.email ? "automation.breaker.openedBody" : "automation.breaker.openedNoContact",
-          params: {
-            connection: meta.name,
-            failures: health.consecutiveFailures,
-            contact: [health.outsideContact?.name, health.outsideContact?.email].filter(Boolean).join(" · "),
+      await notifications
+        .notify(context, {
+          recipients: stewardUserIds,
+          includeActor: true,
+          app: "automation",
+          category: "alert",
+          key: `automation.breaker.opened:${health.connectionId}:${health.openedAt ?? at}`,
+          title: {
+            id: "automation.breaker.openedTitle",
+            params: { connection: meta.name },
           },
-        },
-        link: "/#/admin/p/automation.connections",
-        resource: { type: "automation.connection", id: health.connectionId },
-        urgency: "high",
-      }).catch(() => undefined);
+          body: {
+            id:
+              health.outsideContact?.name || health.outsideContact?.email
+                ? "automation.breaker.openedBody"
+                : "automation.breaker.openedNoContact",
+            params: {
+              connection: meta.name,
+              failures: health.consecutiveFailures,
+              contact: [health.outsideContact?.name, health.outsideContact?.email].filter(Boolean).join(" · "),
+            },
+          },
+          link: "/#/admin/p/automation.connections",
+          resource: { type: "automation.connection", id: health.connectionId },
+          urgency: "high",
+        })
+        .catch(() => undefined);
     }
 
-    await events.publish(context, OUTSIDE_HEALTH_EVENTS.breakerOpened, {
-      connectionId: health.connectionId,
-      connectionName: meta.name,
-      consecutiveFailures: health.consecutiveFailures,
-      failureThreshold: health.failureThreshold,
-      openDurationMs: health.openDurationMs,
-      openedAt: health.openedAt ?? at,
-      nextProbeAt: health.nextProbeAt ?? (at + health.openDurationMs),
-      credentialIssueKind: health.credentialIssueKind,
-      ...(health.lastError ? { lastError: health.lastError } : {}),
-      stewardUserIds,
-      ...(incidentId ? { activeIncidentId: incidentId } : {}),
-    }, { subject: health.connectionId });
+    await events.publish(
+      context,
+      OUTSIDE_HEALTH_EVENTS.breakerOpened,
+      {
+        connectionId: health.connectionId,
+        connectionName: meta.name,
+        consecutiveFailures: health.consecutiveFailures,
+        failureThreshold: health.failureThreshold,
+        openDurationMs: health.openDurationMs,
+        openedAt: health.openedAt ?? at,
+        nextProbeAt: health.nextProbeAt ?? at + health.openDurationMs,
+        credentialIssueKind: health.credentialIssueKind,
+        ...(health.lastError ? { lastError: health.lastError } : {}),
+        stewardUserIds,
+        ...(incidentId ? { activeIncidentId: incidentId } : {}),
+      },
+      { subject: health.connectionId },
+    );
 
     return incidentId;
   }
@@ -456,22 +487,29 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
     const resumedRunsCount = await resumeHeldRuns(context.workspace, connectionId, at);
 
     if (previousIncidentId) {
-      await aiopsSignals?.()?.appendSystemNote?.(
-        context.workspace,
-        previousIncidentId,
-        `Circuit breaker closed for ${meta.name} (${reason}); resumed ${resumedRunsCount} held flow run(s).`,
-        { resolve: true },
-      ).catch(() => undefined);
+      await aiopsSignals?.()
+        ?.appendSystemNote?.(
+          context.workspace,
+          previousIncidentId,
+          `Circuit breaker closed for ${meta.name} (${reason}); resumed ${resumedRunsCount} held flow run(s).`,
+          { resolve: true },
+        )
+        .catch(() => undefined);
     }
 
-    await events.publish(context, OUTSIDE_HEALTH_EVENTS.breakerClosed, {
-      connectionId,
-      connectionName: meta.name,
-      closedAt: at,
-      resumedRunsCount,
-      reason,
-      ...(previousIncidentId ? { previousIncidentId } : {}),
-    }, { subject: connectionId });
+    await events.publish(
+      context,
+      OUTSIDE_HEALTH_EVENTS.breakerClosed,
+      {
+        connectionId,
+        connectionName: meta.name,
+        closedAt: at,
+        resumedRunsCount,
+        reason,
+        ...(previousIncidentId ? { previousIncidentId } : {}),
+      },
+      { subject: connectionId },
+    );
 
     return resumedRunsCount;
   }
@@ -659,10 +697,16 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
     }
     const connectionId = input.connectionId?.trim();
     if (!connectionId) throw new WorkspaceError("invalid_input", "connectionId is required.");
-    if (input.failureThreshold !== undefined && (!Number.isInteger(input.failureThreshold) || input.failureThreshold < 1 || input.failureThreshold > 100)) {
+    if (
+      input.failureThreshold !== undefined &&
+      (!Number.isInteger(input.failureThreshold) || input.failureThreshold < 1 || input.failureThreshold > 100)
+    ) {
       throw new WorkspaceError("invalid_input", "failureThreshold must be an integer between 1 and 100.");
     }
-    if (input.openDurationMs !== undefined && (!Number.isInteger(input.openDurationMs) || input.openDurationMs < 100 || input.openDurationMs > 86_400_000)) {
+    if (
+      input.openDurationMs !== undefined &&
+      (!Number.isInteger(input.openDurationMs) || input.openDurationMs < 100 || input.openDurationMs > 86_400_000)
+    ) {
       throw new WorkspaceError("invalid_input", "openDurationMs must be an integer between 100 and 86400000.");
     }
     if (input.outsideContact && typeof input.outsideContact === "object") {
@@ -675,8 +719,12 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
     const saved = await repository.configureSteward({
       workspaceId: context.workspace,
       connectionId,
-      ...(input.stewardUserIds !== undefined ? { stewardUserIds: input.stewardUserIds.map((s) => s.trim()).filter(Boolean) } : {}),
-      ...(input.stewardGroupIds !== undefined ? { stewardGroupIds: input.stewardGroupIds.map((s) => s.trim()).filter(Boolean) } : {}),
+      ...(input.stewardUserIds !== undefined
+        ? { stewardUserIds: input.stewardUserIds.map((s) => s.trim()).filter(Boolean) }
+        : {}),
+      ...(input.stewardGroupIds !== undefined
+        ? { stewardGroupIds: input.stewardGroupIds.map((s) => s.trim()).filter(Boolean) }
+        : {}),
       ...(input.outsideContact !== undefined ? { outsideContact: input.outsideContact } : {}),
       ...(input.failureThreshold !== undefined ? { failureThreshold: input.failureThreshold } : {}),
       ...(input.openDurationMs !== undefined ? { openDurationMs: input.openDurationMs } : {}),
@@ -777,9 +825,10 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
         }
         return {
           ok: false,
-          error: current.breakerState === "half_open"
-            ? "A recovery probe is already in flight for this connection."
-            : "Circuit breaker cooldown has not elapsed yet; pass force: true to probe early.",
+          error:
+            current.breakerState === "half_open"
+              ? "A recovery probe is already in flight for this connection."
+              : "Circuit breaker cooldown has not elapsed yet; pass force: true to probe early.",
           resumedRunsCount: 0,
           health: await toView(current, canViewOps),
         };
@@ -800,7 +849,9 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
       probeResult = {
         ok: input.simulatedOutcome === "ok",
         latencyMs: input.simulatedLatencyMs ?? 25,
-        ...(input.simulatedOutcome === "error" ? { error: input.simulatedError ?? "Simulated probe failure." } : { status: 200 }),
+        ...(input.simulatedOutcome === "error"
+          ? { error: input.simulatedError ?? "Simulated probe failure." }
+          : { status: 200 }),
       };
     } else if (options.probeConnection) {
       try {
@@ -883,13 +934,7 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
     const reason = input.reason?.trim() || `manual breaker reset by ${context.actor.name}`;
     let resumedRunsCount = 0;
     if (closed.transitioned) {
-      resumedRunsCount = await handleBreakerClosed(
-        context,
-        connectionId,
-        closed.previousIncidentId,
-        reason,
-        at,
-      );
+      resumedRunsCount = await handleBreakerClosed(context, connectionId, closed.previousIncidentId, reason, at);
     } else {
       resumedRunsCount = await resumeHeldRuns(context.workspace, connectionId, at);
     }
@@ -902,7 +947,7 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
     };
   }
 
-  const define = <Input,>(
+  const define = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => unknown,
   ): Capability => ({
@@ -915,210 +960,289 @@ export function createOutsideHealthService(options: OutsideHealthServiceOptions)
   });
 
   const capabilities: Capability[] = [
-    define<GetHealthInput>({
-      id: OUTSIDE_HEALTH_CAPABILITIES.get,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.connection", target: "connectionId" }],
-      description: "Reads Y.6 health telemetry for one outside connection including circuit breaker state, rolling error rate, average latency, credential issues, overdue callbacks, sync lag, held runs count, stewards, and display-only outside contact.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["connectionId"],
-        properties: {
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Outside connection or connector identifier." },
+    define<GetHealthInput>(
+      {
+        id: OUTSIDE_HEALTH_CAPABILITIES.get,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.connection", target: "connectionId" }],
+        description:
+          "Reads Y.6 health telemetry for one outside connection including circuit breaker state, rolling error rate, average latency, credential issues, overdue callbacks, sync lag, held runs count, stewards, and display-only outside contact.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["connectionId"],
+          properties: {
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Outside connection or connector identifier.",
+            },
+          },
         },
+        output: outsideConnectionHealthViewSchema,
       },
-      output: outsideConnectionHealthViewSchema,
-    }, (input, context) => getHealth(context, input)),
+      (input, context) => getHealth(context, input),
+    ),
 
-    define<ListHealthInput>({
-      id: OUTSIDE_HEALTH_CAPABILITIES.list,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.connection" }],
-      description: "Lists Y.6 outside connection health and per-connection circuit breaker states visible to the caller (org-wide for connection/ops administrators, or scoped strictly to connections stewarded by the caller).",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          breakerState: { type: "string", enum: [...BREAKER_STATES], description: "Optional filter by circuit breaker state (closed, open, half_open)." },
-          credentialIssueKind: { type: "string", enum: [...CREDENTIAL_ISSUE_KINDS], description: "Optional filter by active credential issue kind." },
-          includeUnrecorded: { type: "boolean", description: "When true (default), includes registered workspace connections with default healthy state." },
-          limit: { type: "integer", minimum: 1, maximum: 500 },
+    define<ListHealthInput>(
+      {
+        id: OUTSIDE_HEALTH_CAPABILITIES.list,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.connection" }],
+        description:
+          "Lists Y.6 outside connection health and per-connection circuit breaker states visible to the caller (org-wide for connection/ops administrators, or scoped strictly to connections stewarded by the caller).",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            breakerState: {
+              type: "string",
+              enum: [...BREAKER_STATES],
+              description: "Optional filter by circuit breaker state (closed, open, half_open).",
+            },
+            credentialIssueKind: {
+              type: "string",
+              enum: [...CREDENTIAL_ISSUE_KINDS],
+              description: "Optional filter by active credential issue kind.",
+            },
+            includeUnrecorded: {
+              type: "boolean",
+              description: "When true (default), includes registered workspace connections with default healthy state.",
+            },
+            limit: { type: "integer", minimum: 1, maximum: 500 },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["connections"],
+          properties: {
+            connections: { type: "array", items: outsideConnectionHealthViewSchema },
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["connections"],
-        properties: {
-          connections: { type: "array", items: outsideConnectionHealthViewSchema },
-        },
-      },
-    }, (input, context) => listHealth(context, input)),
+      (input, context) => listHealth(context, input),
+    ),
 
-    define<ConfigureStewardCapInput>({
-      id: OUTSIDE_HEALTH_CAPABILITIES.configureSteward,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      administrative: true,
-      channels: [...adminChannels],
-      leftOut: administrationLeftOut,
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.connection", target: "connectionId" }],
-      description: "Configures internal stewards (users and groups), optional display-only outside contact (never emailed automatically), and per-connection circuit breaker failure threshold and open duration.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["connectionId"],
-        properties: {
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Outside connection or connector identifier." },
-          stewardUserIds: { type: "array", items: { type: "string", minLength: 1, maxLength: 120 }, description: "Internal steward user IDs notified on breaker trips." },
-          stewardGroupIds: { type: "array", items: { type: "string", minLength: 1, maxLength: 120 }, description: "Internal steward group IDs notified on breaker trips." },
-          outsideContact: { anyOf: [outsideContactSchema, { type: "null" }], description: "Optional display-only outside contact (manual steward outreach only; null clears)." },
-          failureThreshold: { type: "integer", minimum: 1, maximum: 100, description: "Consecutive failures required to open the per-connection circuit breaker (default 5)." },
-          openDurationMs: { type: "integer", minimum: 100, maximum: 86_400_000, description: "Milliseconds before an open breaker allows a half-open recovery probe (default 60000)." },
+    define<ConfigureStewardCapInput>(
+      {
+        id: OUTSIDE_HEALTH_CAPABILITIES.configureSteward,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        administrative: true,
+        channels: [...adminChannels],
+        leftOut: administrationLeftOut,
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.connection", target: "connectionId" }],
+        description:
+          "Configures internal stewards (users and groups), optional display-only outside contact (never emailed automatically), and per-connection circuit breaker failure threshold and open duration.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["connectionId"],
+          properties: {
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Outside connection or connector identifier.",
+            },
+            stewardUserIds: {
+              type: "array",
+              items: { type: "string", minLength: 1, maxLength: 120 },
+              description: "Internal steward user IDs notified on breaker trips.",
+            },
+            stewardGroupIds: {
+              type: "array",
+              items: { type: "string", minLength: 1, maxLength: 120 },
+              description: "Internal steward group IDs notified on breaker trips.",
+            },
+            outsideContact: {
+              anyOf: [outsideContactSchema, { type: "null" }],
+              description: "Optional display-only outside contact (manual steward outreach only; null clears).",
+            },
+            failureThreshold: {
+              type: "integer",
+              minimum: 1,
+              maximum: 100,
+              description: "Consecutive failures required to open the per-connection circuit breaker (default 5).",
+            },
+            openDurationMs: {
+              type: "integer",
+              minimum: 100,
+              maximum: 86_400_000,
+              description: "Milliseconds before an open breaker allows a half-open recovery probe (default 60000).",
+            },
+          },
         },
+        output: outsideConnectionHealthViewSchema,
       },
-      output: outsideConnectionHealthViewSchema,
-    }, (input, context) => configureSteward(context, input)),
+      (input, context) => configureSteward(context, input),
+    ),
 
-    define<RecordObservationCapInput>({
-      id: OUTSIDE_HEALTH_CAPABILITIES.recordObservation,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      execution: "inline",
-      idempotent: false,
-      openWorld: false,
-      channels: [...allChannels],
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.connection", target: "connectionId" }],
-      description: "Records an outside connection health observation (success/failure, latency, credential issue, overdue callback count, or sync lag), atomically advancing the per-connection circuit breaker state machine and correlating into one ops-outside-connections AIOps incident when opened.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["connectionId", "ok"],
-        properties: {
-          connectionId: { type: "string", minLength: 1, maxLength: 200 },
-          ok: { type: "boolean", description: "Whether the observed interaction succeeded." },
-          latencyMs: nonNegInt,
-          error: { type: "string", maxLength: 1000 },
-          credentialIssueKind: { type: "string", enum: [...CREDENTIAL_ISSUE_KINDS] },
-          overdueCallbackCount: nonNegInt,
-          overdueCallbackDelta: { type: "integer", minimum: -1000, maximum: 1000 },
-          syncLagMs: nonNegInt,
+    define<RecordObservationCapInput>(
+      {
+        id: OUTSIDE_HEALTH_CAPABILITIES.recordObservation,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        execution: "inline",
+        idempotent: false,
+        openWorld: false,
+        channels: [...allChannels],
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.connection", target: "connectionId" }],
+        description:
+          "Records an outside connection health observation (success/failure, latency, credential issue, overdue callback count, or sync lag), atomically advancing the per-connection circuit breaker state machine and correlating into one ops-outside-connections AIOps incident when opened.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["connectionId", "ok"],
+          properties: {
+            connectionId: { type: "string", minLength: 1, maxLength: 200 },
+            ok: { type: "boolean", description: "Whether the observed interaction succeeded." },
+            latencyMs: nonNegInt,
+            error: { type: "string", maxLength: 1000 },
+            credentialIssueKind: { type: "string", enum: [...CREDENTIAL_ISSUE_KINDS] },
+            overdueCallbackCount: nonNegInt,
+            overdueCallbackDelta: { type: "integer", minimum: -1000, maximum: 1000 },
+            syncLagMs: nonNegInt,
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["health", "openedNow", "closedNow", "resumedRunsCount"],
+          properties: {
+            health: outsideConnectionHealthViewSchema,
+            openedNow: { type: "boolean" },
+            closedNow: { type: "boolean" },
+            resumedRunsCount: nonNegInt,
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["health", "openedNow", "closedNow", "resumedRunsCount"],
-        properties: {
-          health: outsideConnectionHealthViewSchema,
-          openedNow: { type: "boolean" },
-          closedNow: { type: "boolean" },
-          resumedRunsCount: nonNegInt,
-        },
-      },
-    }, (input, context) => recordObservation(context, input)),
+      (input, context) => recordObservation(context, input),
+    ),
 
-    define<ProbeHealthCapInput>({
-      id: OUTSIDE_HEALTH_CAPABILITIES.probe,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "external",
-      execution: "inline",
-      idempotent: false,
-      openWorld: true,
-      channels: [...allChannels],
-      requires: { scopes: ["write"] },
-      acts: [{ act: "test_connection", resource: "automation.connection", target: "connectionId", reaches: ["outside"] }],
-      description: "Transitions an open outside-connection circuit breaker to half-open, sends a single read-only recovery probe, and on success atomically closes the breaker, records an incident recovery note, and automatically resumes all held flow runs.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["connectionId"],
-        properties: {
-          connectionId: { type: "string", minLength: 1, maxLength: 200 },
-          force: { type: "boolean", description: "When true (default), probes immediately even before openDurationMs has elapsed." },
-          simulatedOutcome: { type: "string", enum: ["ok", "error"], description: "Testing-only probe outcome override (ignored unless WORKSPACE_TESTING=1)." },
-          simulatedError: { type: "string", maxLength: 500 },
-          simulatedLatencyMs: nonNegInt,
+    define<ProbeHealthCapInput>(
+      {
+        id: OUTSIDE_HEALTH_CAPABILITIES.probe,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "external",
+        execution: "inline",
+        idempotent: false,
+        openWorld: true,
+        channels: [...allChannels],
+        requires: { scopes: ["write"] },
+        acts: [
+          { act: "test_connection", resource: "automation.connection", target: "connectionId", reaches: ["outside"] },
+        ],
+        description:
+          "Transitions an open outside-connection circuit breaker to half-open, sends a single read-only recovery probe, and on success atomically closes the breaker, records an incident recovery note, and automatically resumes all held flow runs.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["connectionId"],
+          properties: {
+            connectionId: { type: "string", minLength: 1, maxLength: 200 },
+            force: {
+              type: "boolean",
+              description: "When true (default), probes immediately even before openDurationMs has elapsed.",
+            },
+            simulatedOutcome: {
+              type: "string",
+              enum: ["ok", "error"],
+              description: "Testing-only probe outcome override (ignored unless WORKSPACE_TESTING=1).",
+            },
+            simulatedError: { type: "string", maxLength: 500 },
+            simulatedLatencyMs: nonNegInt,
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["ok", "resumedRunsCount", "health"],
+          properties: {
+            ok: { type: "boolean" },
+            status: { type: "integer" },
+            latencyMs: nonNegInt,
+            error: { type: "string" },
+            resumedRunsCount: nonNegInt,
+            health: outsideConnectionHealthViewSchema,
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["ok", "resumedRunsCount", "health"],
-        properties: {
-          ok: { type: "boolean" },
-          status: { type: "integer" },
-          latencyMs: nonNegInt,
-          error: { type: "string" },
-          resumedRunsCount: nonNegInt,
-          health: outsideConnectionHealthViewSchema,
-        },
-      },
-    }, (input, context) => probe(context, input)),
+      (input, context) => probe(context, input),
+    ),
 
-    define<ResetBreakerCapInput>({
-      id: OUTSIDE_HEALTH_CAPABILITIES.resetBreaker,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      execution: "inline",
-      idempotent: true,
-      openWorld: false,
-      administrative: true,
-      channels: [...adminChannels],
-      leftOut: administrationLeftOut,
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.connection", target: "connectionId" }],
-      description: "Administratively closes an open or half-open outside-connection circuit breaker, resets consecutive failures to zero, updates the correlated incident, and resumes all held flow runs.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["connectionId"],
-        properties: {
-          connectionId: { type: "string", minLength: 1, maxLength: 200 },
-          reason: { type: "string", maxLength: 500, description: "Optional operator reason recorded on the incident and event." },
+    define<ResetBreakerCapInput>(
+      {
+        id: OUTSIDE_HEALTH_CAPABILITIES.resetBreaker,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        execution: "inline",
+        idempotent: true,
+        openWorld: false,
+        administrative: true,
+        channels: [...adminChannels],
+        leftOut: administrationLeftOut,
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.connection", target: "connectionId" }],
+        description:
+          "Administratively closes an open or half-open outside-connection circuit breaker, resets consecutive failures to zero, updates the correlated incident, and resumes all held flow runs.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["connectionId"],
+          properties: {
+            connectionId: { type: "string", minLength: 1, maxLength: 200 },
+            reason: {
+              type: "string",
+              maxLength: 500,
+              description: "Optional operator reason recorded on the incident and event.",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["transitioned", "resumedRunsCount", "health"],
+          properties: {
+            transitioned: { type: "boolean" },
+            resumedRunsCount: nonNegInt,
+            health: outsideConnectionHealthViewSchema,
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["transitioned", "resumedRunsCount", "health"],
-        properties: {
-          transitioned: { type: "boolean" },
-          resumedRunsCount: nonNegInt,
-          health: outsideConnectionHealthViewSchema,
-        },
-      },
-    }, (input, context) => resetBreaker(context, input)),
+      (input, context) => resetBreaker(context, input),
+    ),
   ];
 
   return {

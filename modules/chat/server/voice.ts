@@ -7,13 +7,31 @@ import { WorkspaceError } from "@open-workspace/core/errors";
  * container is believed as far as its size allows, since nothing here decodes audio.
  */
 
-export interface RecordingInput { audio: string; mediaType: string; seconds?: number; waveform?: number[]; language?: string }
-export interface Recording { bytes: Uint8Array; mediaType: string; seconds: number; waveform: number[]; language?: string }
+export interface RecordingInput {
+  audio: string;
+  mediaType: string;
+  seconds?: number;
+  waveform?: number[];
+  language?: string;
+}
+export interface Recording {
+  bytes: Uint8Array;
+  mediaType: string;
+  seconds: number;
+  waveform: number[];
+  language?: string;
+}
 
 /** The room a container's own bytes may take beside the samples. */
 const HEADER_BYTES = 64 * 1024;
 const LANGUAGE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
-const extensions: Record<string, string> = { "audio/wav": "wav", "audio/ogg": "ogg", "audio/webm": "webm", "audio/mp4": "m4a", "audio/mpeg": "mp3" };
+const extensions: Record<string, string> = {
+  "audio/wav": "wav",
+  "audio/ogg": "ogg",
+  "audio/webm": "webm",
+  "audio/mp4": "m4a",
+  "audio/mpeg": "mp3",
+};
 
 /** The media type without its parameters, as the list of containers names it: `audio/webm;codecs=opus` is `audio/webm`. */
 export const containerOf = (mediaType: string) => {
@@ -47,11 +65,13 @@ export function wavSeconds(bytes: Uint8Array): number | undefined {
 
 /** A waveform as it is kept: at most `WAVEFORM_BARS` whole values from 0 to `WAVEFORM_MAX`, the loudest of each stretch. */
 export function waveformOf(values: readonly number[]): number[] {
-  const clean = values.map((value) => Number.isFinite(value) ? Math.max(0, Math.min(WAVEFORM_MAX, Math.round(value))) : 0);
+  const clean = values.map((value) =>
+    Number.isFinite(value) ? Math.max(0, Math.min(WAVEFORM_MAX, Math.round(value))) : 0,
+  );
   if (clean.length <= WAVEFORM_BARS) return clean;
   return Array.from({ length: WAVEFORM_BARS }, (_, bar) => {
-    const from = Math.floor(bar * clean.length / WAVEFORM_BARS);
-    return Math.max(...clean.slice(from, Math.max(from + 1, Math.floor((bar + 1) * clean.length / WAVEFORM_BARS))));
+    const from = Math.floor((bar * clean.length) / WAVEFORM_BARS);
+    return Math.max(...clean.slice(from, Math.max(from + 1, Math.floor(((bar + 1) * clean.length) / WAVEFORM_BARS))));
   });
 }
 
@@ -61,20 +81,27 @@ export function readRecording(input: RecordingInput, maxSeconds: number): Record
   if (!(voiceMediaTypes as readonly string[]).includes(mediaType)) {
     throw new WorkspaceError("invalid_input", `A voice message is recorded as one of ${voiceMediaTypes.join(", ")}.`);
   }
-  if (typeof input.audio !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(input.audio)) throw new WorkspaceError("invalid_input", "`audio` is the recording in base64.");
+  if (typeof input.audio !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(input.audio))
+    throw new WorkspaceError("invalid_input", "`audio` is the recording in base64.");
   const bytes = new Uint8Array(Buffer.from(input.audio, "base64"));
   if (!bytes.byteLength) throw new WorkspaceError("invalid_input", "The recording is empty.");
   const limit = `A voice message is at most ${Math.floor(maxSeconds / 60) ? `${Math.floor(maxSeconds / 60)} minutes` : `${maxSeconds} seconds`} long here.`;
   if (bytes.byteLength > recordingBytes(maxSeconds)) throw new WorkspaceError("invalid_input", limit);
   const own = mediaType === "audio/wav" ? wavSeconds(bytes) : undefined;
-  if (mediaType === "audio/wav" && !own) throw new WorkspaceError("invalid_input", "The recording is not a WAV file that can be played.");
+  if (mediaType === "audio/wav" && !own)
+    throw new WorkspaceError("invalid_input", "The recording is not a WAV file that can be played.");
   const seconds = own ?? input.seconds;
-  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) throw new WorkspaceError("invalid_input", "Say how many seconds the recording lasts.");
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0)
+    throw new WorkspaceError("invalid_input", "Say how many seconds the recording lasts.");
   // Half a second over is a recorder's last buffer, not a longer message.
   if (seconds > maxSeconds + 0.5) throw new WorkspaceError("invalid_input", limit);
-  if (input.language !== undefined && !LANGUAGE.test(input.language)) throw new WorkspaceError("invalid_input", "`language` is a language tag such as en-US or zh-CN.");
+  if (input.language !== undefined && !LANGUAGE.test(input.language))
+    throw new WorkspaceError("invalid_input", "`language` is a language tag such as en-US or zh-CN.");
   return {
-    bytes, mediaType, seconds: Math.round(Math.min(seconds, maxSeconds) * 10) / 10, waveform: waveformOf(Array.isArray(input.waveform) ? input.waveform : []),
+    bytes,
+    mediaType,
+    seconds: Math.round(Math.min(seconds, maxSeconds) * 10) / 10,
+    waveform: waveformOf(Array.isArray(input.waveform) ? input.waveform : []),
     ...(input.language ? { language: input.language } : {}),
   };
 }

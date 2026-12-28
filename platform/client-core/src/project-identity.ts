@@ -1,19 +1,13 @@
-import { createElement, useEffect, useSyncExternalStore, type ComponentType } from "react";
+import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import {
   PROJECT_CAPABILITIES,
   PROJECT_EVENTS,
   type ActiveGoalSummary,
   type ProjectIdentitySnapshot,
 } from "@open-workspace/core/projects";
-import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import {
-  currentSession,
-  isCurrentSuiteEnabled,
-  sessionScope,
-  subscribeSession,
-  useSession,
-} from "./account.ts";
+import { createElement, useEffect, useSyncExternalStore, type ComponentType } from "react";
+import { currentSession, isCurrentSuiteEnabled, sessionScope, subscribeSession, useSession } from "./account.ts";
 import { callCapability } from "./capabilities.ts";
 import { liveChannel } from "./live.ts";
 
@@ -83,8 +77,12 @@ function ensureLiveSubscription(scope: string): void {
       if (activeScope !== scope || stopLive) return;
       stopLive = channel.listen(
         LIVE_EVENT_TYPES,
-        () => { void refreshProjectIdentity(); },
-        () => { void refreshProjectIdentity(); },
+        () => {
+          void refreshProjectIdentity();
+        },
+        () => {
+          void refreshProjectIdentity();
+        },
       );
     })
     .catch(() => undefined);
@@ -112,7 +110,10 @@ export async function refreshProjectIdentity(): Promise<ProjectIdentitySnapshot 
 
   const expectedScope = scope;
   const bindingTargets = Array.from(targets.values(), ({ type, id }) => ({ type, id }));
-  const run = callCapability<ProjectIdentitySnapshot>(PROJECT_CAPABILITIES.identityMe, bindingTargets.length <= 100 ? { bindingTargets } : {})
+  const run = callCapability<ProjectIdentitySnapshot>(
+    PROJECT_CAPABILITIES.identityMe,
+    bindingTargets.length <= 100 ? { bindingTargets } : {},
+  )
     .then((snapshot) => {
       if (activeScope !== expectedScope) return undefined;
       state = { loaded: true, snapshot };
@@ -185,11 +186,7 @@ export function mayAddToProject(): boolean {
 
 export function useProjectIdentity(resource?: { type: string; id: string }) {
   const session = useSession();
-  const current = useSyncExternalStore(
-    subscribeProjectIdentity,
-    getProjectIdentityState,
-    getProjectIdentityState,
-  );
+  const current = useSyncExternalStore(subscribeProjectIdentity, getProjectIdentityState, getProjectIdentityState);
   const scope = sessionScope(session);
 
   useEffect(() => {
@@ -198,7 +195,8 @@ export function useProjectIdentity(resource?: { type: string; id: string }) {
     }
   }, [scope, current.loaded]);
 
-  const type = resource?.type, id = resource?.id;
+  const type = resource?.type,
+    id = resource?.id;
   useEffect(() => {
     if (!scope || !type || !id) return;
     const key = JSON.stringify([scope, type, id]);
@@ -211,7 +209,9 @@ export function useProjectIdentity(resource?: { type: string; id: string }) {
         if (scope === activeScope && targets.has(key)) void refreshProjectIdentity();
       });
     }
-    return () => { if (!--target.readers) targets.delete(key); };
+    return () => {
+      if (!--target.readers) targets.delete(key);
+    };
   }, [scope, type, id]);
 
   const activeGoals = current.snapshot?.activeGoals ?? [];
@@ -219,8 +219,8 @@ export function useProjectIdentity(resource?: { type: string; id: string }) {
     ? activeGoals.filter((g) =>
         g.boundResources.some(
           (b) =>
-            (b.type === "file" ? FILE_RESOURCE : b.type) === (resource.type === "file" ? FILE_RESOURCE : resource.type)
-            && b.id === resource.id,
+            (b.type === "file" ? FILE_RESOURCE : b.type) ===
+              (resource.type === "file" ? FILE_RESOURCE : resource.type) && b.id === resource.id,
         ),
       )
     : [];
@@ -270,7 +270,9 @@ export function registerEditorGoalSlot(renderer: EditorGoalSlotRenderer | undefi
 
 function subscribeEditorSlot(listener: () => void): () => void {
   slotListeners.add(listener);
-  return () => { slotListeners.delete(listener); };
+  return () => {
+    slotListeners.delete(listener);
+  };
 }
 
 function getEditorSlot(): EditorGoalSlotRenderer | undefined {
@@ -298,7 +300,11 @@ export function registerTaskDiscussion(renderer: ComponentType<TaskDiscussionPro
 }
 
 export function TaskDiscussionSlot(props: TaskDiscussionProps) {
-  const Renderer = useSyncExternalStore(subscribeEditorSlot, () => taskDiscussion, () => undefined);
+  const Renderer = useSyncExternalStore(
+    subscribeEditorSlot,
+    () => taskDiscussion,
+    () => undefined,
+  );
   if (!Renderer || !isCurrentSuiteEnabled(FEATURE_SUITES.projectsCore)) return null;
   return createElement(Renderer, props);
 }

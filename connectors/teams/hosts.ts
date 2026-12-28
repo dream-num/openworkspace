@@ -31,7 +31,8 @@ export const globalServiceUrl = "https://smba.trafficmanager.net/teams/";
 export function teamsServiceUrl(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const url = URL.parse(value);
-  if (!url || url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash) return undefined;
+  if (!url || url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash)
+    return undefined;
   if (!(teamsServiceHosts as readonly string[]).includes(url.hostname)) return undefined;
   if (!/^(\/[A-Za-z0-9-]+)*\/?$/.test(url.pathname)) return undefined;
   return url.origin + url.pathname.replace(/\/?$/, "/");

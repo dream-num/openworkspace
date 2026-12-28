@@ -16,14 +16,36 @@ const table = (time: string) => `
     PRIMARY KEY (workspace_id, step)
   );
 `;
-export const setupMigration: Migration = { id: 280, name: "the states of the first set-up's steps", sqlite: table("INTEGER"), postgres: table("BIGINT") };
+export const setupMigration: Migration = {
+  id: 280,
+  name: "the states of the first set-up's steps",
+  sqlite: table("INTEGER"),
+  postgres: table("BIGINT"),
+};
 export const setupTables = ["setup_steps"] as const;
 
-export interface SetupRow { workspace_id: string; step: string; state: string; changed_at: number | string; changed_by: string; changed_by_name: string }
+export interface SetupRow {
+  workspace_id: string;
+  step: string;
+  state: string;
+  changed_at: number | string;
+  changed_by: string;
+  changed_by_name: string;
+}
 export const setupStepOf = (row: SetupRow): StoredSetupStep => ({
-  workspace: row.workspace_id, step: row.step, state: row.state as StoredSetupStep["state"], changedAt: Number(row.changed_at),
+  workspace: row.workspace_id,
+  step: row.step,
+  state: row.state as StoredSetupStep["state"],
+  changedAt: Number(row.changed_at),
   changedBy: { id: row.changed_by, name: row.changed_by_name },
 });
 export const putSetupStep = `INSERT INTO setup_steps (workspace_id, step, state, changed_at, changed_by, changed_by_name) VALUES (?, ?, ?, ?, ?, ?)
   ON CONFLICT (workspace_id, step) DO UPDATE SET state = excluded.state, changed_at = excluded.changed_at, changed_by = excluded.changed_by, changed_by_name = excluded.changed_by_name`;
-export const setupValues = (entry: StoredSetupStep) => [entry.workspace, entry.step, entry.state, entry.changedAt, entry.changedBy.id, entry.changedBy.name];
+export const setupValues = (entry: StoredSetupStep) => [
+  entry.workspace,
+  entry.step,
+  entry.state,
+  entry.changedAt,
+  entry.changedBy.id,
+  entry.changedBy.name,
+];

@@ -19,12 +19,24 @@ export const LOGOUT_TOKEN_LIFE = 5 * 60 * 1000;
 export class LogoutTokenError extends Error {}
 
 /** What a checked logout token says: whom to sign out, at which provider, and its id. */
-export interface LogoutClaims { issuer: string; subject?: string; session?: string; id: string; issuedAt: number }
+export interface LogoutClaims {
+  issuer: string;
+  subject?: string;
+  session?: string;
+  id: string;
+  issuedAt: number;
+}
 
 const ALGORITHMS: Record<string, { hash: string | null; kty: string; pss?: number; ec?: boolean }> = {
-  RS256: { hash: "sha256", kty: "RSA" }, RS384: { hash: "sha384", kty: "RSA" }, RS512: { hash: "sha512", kty: "RSA" },
-  PS256: { hash: "sha256", kty: "RSA", pss: 32 }, PS384: { hash: "sha384", kty: "RSA", pss: 48 }, PS512: { hash: "sha512", kty: "RSA", pss: 64 },
-  ES256: { hash: "sha256", kty: "EC", ec: true }, ES384: { hash: "sha384", kty: "EC", ec: true }, ES512: { hash: "sha512", kty: "EC", ec: true },
+  RS256: { hash: "sha256", kty: "RSA" },
+  RS384: { hash: "sha384", kty: "RSA" },
+  RS512: { hash: "sha512", kty: "RSA" },
+  PS256: { hash: "sha256", kty: "RSA", pss: 32 },
+  PS384: { hash: "sha384", kty: "RSA", pss: 48 },
+  PS512: { hash: "sha512", kty: "RSA", pss: 64 },
+  ES256: { hash: "sha256", kty: "EC", ec: true },
+  ES384: { hash: "sha384", kty: "EC", ec: true },
+  ES512: { hash: "sha512", kty: "EC", ec: true },
   EdDSA: { hash: null, kty: "OKP" },
 };
 
@@ -32,7 +44,9 @@ function part(text: string | undefined): Record<string, unknown> {
   try {
     const value = JSON.parse(Buffer.from(text ?? "", "base64url").toString("utf8")) as unknown;
     if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;
-  } catch { /* answered below */ }
+  } catch {
+    /* answered below */
+  }
   throw new LogoutTokenError("The logout token is not a JWT.");
 }
 
@@ -41,22 +55,36 @@ function part(text: string | undefined): Record<string, unknown> {
  * reads them again, for a key the provider has just rotated in. `seen` answers whether a token's id was taken before,
  * and remembers it until the time given.
  */
-export async function checkLogoutToken(token: string, expected: {
-  issuer: string; audience: string; now: number;
-  keys(fresh: boolean): Promise<JsonWebKey[]>;
-  seen(id: string, until: number): boolean;
-}): Promise<LogoutClaims> {
+export async function checkLogoutToken(
+  token: string,
+  expected: {
+    issuer: string;
+    audience: string;
+    now: number;
+    keys(fresh: boolean): Promise<JsonWebKey[]>;
+    seen(id: string, until: number): boolean;
+  },
+): Promise<LogoutClaims> {
   const [head, body, signature, ...rest] = token.split(".");
   if (rest.length || !head || !body || !signature) throw new LogoutTokenError("The logout token is not a signed JWT.");
   const header = part(head);
   const algorithm = typeof header.alg === "string" ? ALGORITHMS[header.alg] : undefined;
   // `none` and shared-secret algorithms are never taken: only a key the provider publishes proves the provider sent it.
   if (!algorithm) throw new LogoutTokenError(`The logout token's algorithm ${String(header.alg)} is not accepted.`);
-  if (header.typ !== undefined && String(header.typ).toLowerCase() !== "logout+jwt" && String(header.typ).toLowerCase() !== "jwt") {
+  if (
+    header.typ !== undefined &&
+    String(header.typ).toLowerCase() !== "logout+jwt" &&
+    String(header.typ).toLowerCase() !== "jwt"
+  ) {
     throw new LogoutTokenError("The token is not a logout token.");
   }
-  const pick = (keys: JsonWebKey[]) => keys.filter((key) => key.kty === algorithm.kty && (header.kid === undefined || (key as { kid?: string }).kid === header.kid)
-    && ((key as { use?: string }).use === undefined || (key as { use?: string }).use === "sig"));
+  const pick = (keys: JsonWebKey[]) =>
+    keys.filter(
+      (key) =>
+        key.kty === algorithm.kty &&
+        (header.kid === undefined || (key as { kid?: string }).kid === header.kid) &&
+        ((key as { use?: string }).use === undefined || (key as { use?: string }).use === "sig"),
+    );
   let candidates = pick(await expected.keys(false));
   if (!candidates.length) candidates = pick(await expected.keys(true));
   if (!candidates.length) throw new LogoutTokenError("No key the provider publishes signed the logout token.");
@@ -64,10 +92,21 @@ export async function checkLogoutToken(token: string, expected: {
   const proof = Buffer.from(signature, "base64url");
   const good = candidates.some((jwk) => {
     let key: KeyObject;
-    try { key = createPublicKey({ key: jwk, format: "jwk" }); } catch { return false; }
-    const options = algorithm.pss ? { key, padding: constants.RSA_PKCS1_PSS_PADDING, saltLength: algorithm.pss }
-      : algorithm.ec ? { key, dsaEncoding: "ieee-p1363" as const } : key;
-    try { return verify(algorithm.hash, data, options, proof); } catch { return false; }
+    try {
+      key = createPublicKey({ key: jwk, format: "jwk" });
+    } catch {
+      return false;
+    }
+    const options = algorithm.pss
+      ? { key, padding: constants.RSA_PKCS1_PSS_PADDING, saltLength: algorithm.pss }
+      : algorithm.ec
+        ? { key, dsaEncoding: "ieee-p1363" as const }
+        : key;
+    try {
+      return verify(algorithm.hash, data, options, proof);
+    } catch {
+      return false;
+    }
   });
   if (!good) throw new LogoutTokenError("The logout token's signature does not verify.");
 
@@ -77,8 +116,10 @@ export async function checkLogoutToken(token: string, expected: {
   if (!audiences.includes(expected.audience)) throw new LogoutTokenError("The logout token is for another client.");
   if (typeof claims.iat !== "number") throw new LogoutTokenError("The logout token has no time.");
   const issuedAt = claims.iat * 1000;
-  if (issuedAt > expected.now + SKEW || issuedAt < expected.now - LOGOUT_TOKEN_LIFE - SKEW) throw new LogoutTokenError("The logout token is too old or from the future.");
-  if (typeof claims.exp === "number" && claims.exp * 1000 < expected.now - SKEW) throw new LogoutTokenError("The logout token has expired.");
+  if (issuedAt > expected.now + SKEW || issuedAt < expected.now - LOGOUT_TOKEN_LIFE - SKEW)
+    throw new LogoutTokenError("The logout token is too old or from the future.");
+  if (typeof claims.exp === "number" && claims.exp * 1000 < expected.now - SKEW)
+    throw new LogoutTokenError("The logout token has expired.");
   const events = claims.events as Record<string, unknown> | undefined;
   if (!events || typeof events !== "object" || !events[LOGOUT_EVENT] || typeof events[LOGOUT_EVENT] !== "object") {
     throw new LogoutTokenError("The token carries no logout event.");
@@ -89,7 +130,8 @@ export async function checkLogoutToken(token: string, expected: {
   const session = typeof claims.sid === "string" && claims.sid ? claims.sid : undefined;
   if (!subject && !session) throw new LogoutTokenError("The logout token names neither a subject nor a session.");
   if (typeof claims.jti !== "string" || !claims.jti) throw new LogoutTokenError("The logout token has no id.");
-  if (expected.seen(`${claims.iss} ${claims.jti}`, issuedAt + LOGOUT_TOKEN_LIFE + 2 * SKEW)) throw new LogoutTokenError("The logout token was used before.");
+  if (expected.seen(`${claims.iss} ${claims.jti}`, issuedAt + LOGOUT_TOKEN_LIFE + 2 * SKEW))
+    throw new LogoutTokenError("The logout token was used before.");
   return { issuer: claims.iss, subject, session, id: claims.jti, issuedAt };
 }
 

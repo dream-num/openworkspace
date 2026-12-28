@@ -1,8 +1,10 @@
 export default {
   "meet.answer.withheld": "我无法在这里回答这个问题。",
   "meet.speech.introduction": "我是{owner}的 AI 助手{name}。",
-  "meet.narration.empty": "这是《{fileName}》的第 {number, number} {kind, select, slide {张幻灯片，共 {totalPages, number} 张} sheet {个工作表，共 {totalPages, number} 个} other {页，共 {totalPages, number} 页}}。",
-  "meet.narration.page": "第 {number, number} {kind, select, slide {张幻灯片} sheet {个工作表} other {页}}{hasTitle, select, yes {：{title}} other {}}。",
+  "meet.narration.empty":
+    "这是《{fileName}》的第 {number, number} {kind, select, slide {张幻灯片，共 {totalPages, number} 张} sheet {个工作表，共 {totalPages, number} 个} other {页，共 {totalPages, number} 页}}。",
+  "meet.narration.page":
+    "第 {number, number} {kind, select, slide {张幻灯片} sheet {个工作表} other {页}}{hasTitle, select, yes {：{title}} other {}}。",
   "meet.guestMail.title": "会议邀请",
   "meet.guestMail.passcode": "会议密码：{password}",
   "meet.guestMail.instructions": "打开会议链接，输入称呼和会议密码即可免登录入会。",

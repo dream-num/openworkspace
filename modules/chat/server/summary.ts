@@ -1,8 +1,10 @@
-import { citedPoint, highlights, messagePages } from "./summary-pages.ts";
-import { summaryReason } from "./summary-messages.ts";
 import {
-  CHAT_CATCH_UP_USE, CONVERSATION,
-  type CatchUpPoint, type ChatMessage, type ConversationSummary, type ConversationSummaryFile,
+  CHAT_CATCH_UP_USE,
+  CONVERSATION,
+  type CatchUpPoint,
+  type ChatMessage,
+  type ConversationSummary,
+  type ConversationSummaryFile,
 } from "@open-workspace/chat-contracts";
 import type { Availability, CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -11,6 +13,8 @@ import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf, type Documents, type EditorSnapshots } from "@open-workspace/server-core/documents";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Chat } from "./service.ts";
+import { summaryReason } from "./summary-messages.ts";
+import { citedPoint, highlights, messagePages } from "./summary-pages.ts";
 
 /*
  * Summarize a Chat conversation together with its readable attached Drive files (BP33; CHT-BP-012).
@@ -41,12 +45,17 @@ const summaryInstructions = [
 ].join("\n");
 
 const summaryOutput = {
-  type: "object", additionalProperties: false, required: ["points"],
+  type: "object",
+  additionalProperties: false,
+  required: ["points"],
   properties: {
     points: {
-      type: "array", maxItems: SUMMARY_POINTS,
+      type: "array",
+      maxItems: SUMMARY_POINTS,
       items: {
-        type: "object", additionalProperties: false, required: ["text", "messages"],
+        type: "object",
+        additionalProperties: false,
+        required: ["text", "messages"],
         properties: { text: { type: "string" }, messages: { type: "array", items: { type: "integer" } } },
       },
     },
@@ -68,7 +77,14 @@ export interface AttachedFileExcerpt {
 
 const textExtension = /\.(txt|md|markdown|csv|tsv|json|xml|yaml|yml|log)$/i;
 function isTextUpload(name: string, mediaType?: string): boolean {
-  if (mediaType && (mediaType.startsWith("text/") || mediaType === "application/json" || mediaType === "application/xml" || mediaType === "application/csv")) return true;
+  if (
+    mediaType &&
+    (mediaType.startsWith("text/") ||
+      mediaType === "application/json" ||
+      mediaType === "application/xml" ||
+      mediaType === "application/csv")
+  )
+    return true;
   return textExtension.test(name);
 }
 
@@ -78,7 +94,10 @@ export function extractSnapshotText(snapshot: unknown): string {
   const record = snapshot as Record<string, unknown>;
   const parts: string[] = [];
   const push = (value: string) => {
-    const cleaned = value.replace(/\r\n?/g, "\n").replace(/\u0000/g, "").trim();
+    const cleaned = value
+      .replace(/\r\n?/g, "\n")
+      .replace(/\u0000/g, "")
+      .trim();
     if (cleaned) parts.push(cleaned);
   };
 
@@ -92,13 +111,21 @@ export function extractSnapshotText(snapshot: unknown): string {
       if (!sheet || typeof sheet !== "object") continue;
       const sheetRec = sheet as Record<string, unknown>;
       if (typeof sheetRec.name === "string" && sheetRec.name.trim()) parts.push(`[${sheetRec.name.trim()}]`);
-      const cellData = sheetRec.cellData as Record<string, Record<string, { v?: unknown; p?: { body?: { dataStream?: string } } }>> | undefined;
+      const cellData = sheetRec.cellData as
+        | Record<string, Record<string, { v?: unknown; p?: { body?: { dataStream?: string } } }>>
+        | undefined;
       if (!cellData || typeof cellData !== "object") continue;
-      const rowKeys = Object.keys(cellData).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+      const rowKeys = Object.keys(cellData)
+        .map(Number)
+        .filter(Number.isFinite)
+        .sort((a, b) => a - b);
       for (const rowIndex of rowKeys) {
         const row = cellData[String(rowIndex)];
         if (!row || typeof row !== "object") continue;
-        const colKeys = Object.keys(row).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+        const colKeys = Object.keys(row)
+          .map(Number)
+          .filter(Number.isFinite)
+          .sort((a, b) => a - b);
         const cells: string[] = [];
         for (const colIndex of colKeys) {
           const cell = row[String(colIndex)];
@@ -116,7 +143,10 @@ export function extractSnapshotText(snapshot: unknown): string {
   if (record.pages && typeof record.pages === "object") {
     const visit = (node: unknown) => {
       if (!node || typeof node !== "object") return;
-      if (Array.isArray(node)) { for (const item of node) visit(item); return; }
+      if (Array.isArray(node)) {
+        for (const item of node) visit(item);
+        return;
+      }
       const obj = node as Record<string, unknown>;
       if (typeof obj.dataStream === "string") push(obj.dataStream);
       for (const value of Object.values(obj)) visit(value);
@@ -134,11 +164,21 @@ function summaryPointsOf(answer: unknown, messages: ChatMessage[], attachments: 
   for (const point of said.points.slice(0, SUMMARY_POINTS)) {
     const { text, messages: numbers } = (point ?? {}) as { text?: unknown; messages?: unknown };
     if (typeof text !== "string" || !text.trim() || !Array.isArray(numbers)) continue;
-    const named = [...new Set(numbers.filter((number): number is number => Number.isInteger(number) && number >= 1 && number <= messages.length))].sort((a, b) => a - b);
+    const named = [
+      ...new Set(
+        numbers.filter(
+          (number): number is number => Number.isInteger(number) && number >= 1 && number <= messages.length,
+        ),
+      ),
+    ].sort((a, b) => a - b);
     if (!named.length) continue;
-    const cited = named.slice(0, 5).map(number => messages[number - 1]);
-    const excerpts = cited.flatMap(message => message.files.map(file => attachments.get(file.id) ?? ""));
-    const supported = citedPoint(text, cited.map(message => message.text), excerpts);
+    const cited = named.slice(0, 5).map((number) => messages[number - 1]);
+    const excerpts = cited.flatMap((message) => message.files.map((file) => attachments.get(file.id) ?? ""));
+    const supported = citedPoint(
+      text,
+      cited.map((message) => message.text),
+      excerpts,
+    );
     if (!supported) continue;
     points.push({
       text: supported,
@@ -161,7 +201,11 @@ async function readStreamText(stream: AsyncIterable<Uint8Array>): Promise<string
     chunks.push(slice);
     total += slice.byteLength;
   }
-  return Buffer.concat(chunks).toString("utf8").replace(/\u0000/g, "").trim().slice(0, MAX_FILE_EXCERPT_CHARS);
+  return Buffer.concat(chunks)
+    .toString("utf8")
+    .replace(/\u0000/g, "")
+    .trim()
+    .slice(0, MAX_FILE_EXCERPT_CHARS);
 }
 
 /**
@@ -227,8 +271,11 @@ export async function readableAttachedFiles(
       }
       if (!excerpt && entry.preview) excerpt = entry.preview.slice(0, MAX_FILE_EXCERPT_CHARS);
     } else {
-      const snap = await deps.editorSnapshots?.()?.read(caller, fileId).catch(() => undefined)
-        ?? await deps.documents.read(caller, fileId).catch(() => undefined);
+      const snap =
+        (await deps
+          .editorSnapshots?.()
+          ?.read(caller, fileId)
+          .catch(() => undefined)) ?? (await deps.documents.read(caller, fileId).catch(() => undefined));
       if (snap?.snapshot) excerpt = extractSnapshotText(snap.snapshot);
       if (!excerpt && entry.preview) excerpt = entry.preview.slice(0, MAX_FILE_EXCERPT_CHARS);
     }
@@ -250,9 +297,19 @@ export interface ConversationSummaryDeps extends FileExcerptDeps {
 }
 
 export function conversationSummary(deps: ConversationSummaryDeps) {
-  async function verifyAccess(context: ExecutionContext, conversationId: string, firstPosition: number, includedIds: string[]) {
+  async function verifyAccess(
+    context: ExecutionContext,
+    conversationId: string,
+    firstPosition: number,
+    includedIds: string[],
+  ) {
     const fresh = await deps.chat.within(context, conversationId).catch(() => undefined);
-    if (!fresh || fresh.member.firstPosition !== firstPosition || fresh.conversation.encrypted || fresh.conversation.kind === "ephemeral") {
+    if (
+      !fresh ||
+      fresh.member.firstPosition !== firstPosition ||
+      fresh.conversation.encrypted ||
+      fresh.conversation.kind === "ephemeral"
+    ) {
       throw new WorkspaceError("forbidden", await summaryReason(context, "chat.summary.access"));
     }
     if (deps.documents && includedIds.length) {
@@ -269,7 +326,11 @@ export function conversationSummary(deps: ConversationSummaryDeps) {
     }
   }
 
-  async function run(input: Record<string, unknown>, context: ExecutionContext, signal?: AbortSignal): Promise<ConversationSummary> {
+  async function run(
+    input: Record<string, unknown>,
+    context: ExecutionContext,
+    signal?: AbortSignal,
+  ): Promise<ConversationSummary> {
     const id = String(input.conversation);
     const thread = typeof input.thread === "string" && input.thread.trim() ? input.thread.trim() : undefined;
     const includeFiles = input.includeFiles !== false;
@@ -277,9 +338,12 @@ export function conversationSummary(deps: ConversationSummaryDeps) {
 
     const { conversation, member } = await deps.chat.within(context, id);
     if (conversation.encrypted || conversation.kind === "ephemeral") {
-      throw new WorkspaceError("precondition_failed", conversation.kind === "ephemeral"
-        ? await summaryReason(context, "chat.summary.ephemeral")
-        : await summaryReason(context, "chat.summary.encrypted"));
+      throw new WorkspaceError(
+        "precondition_failed",
+        conversation.kind === "ephemeral"
+          ? await summaryReason(context, "chat.summary.ephemeral")
+          : await summaryReason(context, "chat.summary.encrypted"),
+      );
     }
 
     const page = await deps.chat.messages(context, {
@@ -288,7 +352,13 @@ export function conversationSummary(deps: ConversationSummaryDeps) {
       forAssistant: true,
       limit,
     });
-    const messages = page.messages.filter((message) => !message.removed && !message.notice && !message.unavailable && (message.text.trim() || message.files.length > 0));
+    const messages = page.messages.filter(
+      (message) =>
+        !message.removed &&
+        !message.notice &&
+        !message.unavailable &&
+        (message.text.trim() || message.files.length > 0),
+    );
     const base: ConversationSummary = {
       conversation: conversation.id,
       ...(thread ? { thread } : {}),
@@ -328,31 +398,38 @@ export function conversationSummary(deps: ConversationSummaryDeps) {
     const points: CatchUpPoint[] = [];
     const notices = new Set<string>();
     const records = materialMessages;
-    const attachments = new Map(included.map(file => [file.id, file.excerpt]));
+    const attachments = new Map(included.map((file) => [file.id, file.excerpt]));
     for (const { group, rows, files } of messagePages(messages, records, included)) {
-      const answer = await models.generate({
-        use: CHAT_CATCH_UP_USE,
-        output: summaryOutput,
-        signal,
-        authorize,
-        messages: [
-          { role: "system", content: summaryInstructions },
-          {
-            role: "user",
-            content: JSON.stringify({
-              language,
-              messages: rows,
-              ...(files.length ? { attachedFiles: files } : {}),
-            }),
-          },
-        ],
-      }, context);
+      const answer = await models.generate(
+        {
+          use: CHAT_CATCH_UP_USE,
+          output: summaryOutput,
+          signal,
+          authorize,
+          messages: [
+            { role: "system", content: summaryInstructions },
+            {
+              role: "user",
+              content: JSON.stringify({
+                language,
+                messages: rows,
+                ...(files.length ? { attachedFiles: files } : {}),
+              }),
+            },
+          ],
+        },
+        context,
+      );
       points.push(...summaryPointsOf(answer.output, group, attachments));
       for (const notice of answer.notices ?? []) notices.add(notice);
     }
 
     await authorize();
-    const includedFiles: ConversationSummaryFile[] = included.map(({ id: fileId, name, kind }) => ({ id: fileId, name, kind }));
+    const includedFiles: ConversationSummaryFile[] = included.map(({ id: fileId, name, kind }) => ({
+      id: fileId,
+      name,
+      kind,
+    }));
     return {
       ...base,
       points: highlights(points, SUMMARY_POINTS),
@@ -377,16 +454,29 @@ export function conversationSummary(deps: ConversationSummaryDeps) {
       { act: "read", resource: CONVERSATION, target: "conversation" },
       { act: "spend", resource: "models.use", reaches: ["outside"] },
     ],
-    description: "Summarizes recent messages of an unencrypted Chat conversation or thread together with the contents of attached Drive files the caller can read, without changing read positions. Unreadable or protected files are excluded and counted in skippedFiles. Needs the AI feature Catch-up in Chat and a configured chat model.",
+    description:
+      "Summarizes recent messages of an unencrypted Chat conversation or thread together with the contents of attached Drive files the caller can read, without changing read positions. Unreadable or protected files are excluded and counted in skippedFiles. Needs the AI feature Catch-up in Chat and a configured chat model.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["conversation"],
       properties: {
         conversation: { type: "string", minLength: 1, description: "The conversation id to summarize." },
-        thread: { type: "string", minLength: 1, description: "Optional thread root message id to limit the summary to one thread." },
-        limit: { type: "integer", minimum: 1, maximum: SUMMARY_MESSAGE_LIMIT, description: "Maximum number of recent messages to summarize (default 50)." },
-        includeFiles: { type: "boolean", description: "Whether to read and summarize attached Drive files the caller may open (default true)." },
+        thread: {
+          type: "string",
+          minLength: 1,
+          description: "Optional thread root message id to limit the summary to one thread.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: SUMMARY_MESSAGE_LIMIT,
+          description: "Maximum number of recent messages to summarize (default 50).",
+        },
+        includeFiles: {
+          type: "boolean",
+          description: "Whether to read and summarize attached Drive files the caller may open (default true).",
+        },
       },
     },
     output: {
@@ -429,7 +519,11 @@ export function conversationSummary(deps: ConversationSummaryDeps) {
             },
           },
         },
-        skippedFiles: { type: "integer", minimum: 0, description: "Count of attached files omitted because the caller lacks read access or the file is protected." },
+        skippedFiles: {
+          type: "integer",
+          minimum: 0,
+          description: "Count of attached files omitted because the caller lacks read access or the file is protected.",
+        },
         notices: { type: "array", items: { type: "string" } },
       },
     },
@@ -441,7 +535,8 @@ export function conversationSummary(deps: ConversationSummaryDeps) {
       const served = await deps.served(context);
       if (served.state !== "ready") return served;
       const models = deps.models();
-      if (!models) return { state: "not_configured", reason: await summaryReason(context, "chat.summary.conversation") };
+      if (!models)
+        return { state: "not_configured", reason: await summaryReason(context, "chat.summary.conversation") };
       return models.available(CHAT_CATCH_UP_USE, context);
     },
     run,

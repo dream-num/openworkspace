@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "Draf",
   "office.menu.view.watermark.name": "Nama file",
   "office.menu.view.watermark.none": "Tanpa watermark",
-  "office.menu.view.zoom": "Zoom"
+  "office.menu.view.zoom": "Zoom",
 };

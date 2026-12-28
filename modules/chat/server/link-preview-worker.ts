@@ -15,9 +15,7 @@ export interface ParsedLinkHead {
   faviconUrl?: string;
 }
 
-export type WorkerAnswer =
-  | { ok: true; head: ParsedLinkHead }
-  | { ok: false; reason: string };
+export type WorkerAnswer = { ok: true; head: ParsedLinkHead } | { ok: false; reason: string };
 
 const MAX_HTML_CHARS = 512 * 1024;
 const MAX_HEAD_SCAN_CHARS = 128 * 1024;
@@ -30,7 +28,7 @@ const NAMED_ENTITIES: Record<string, string> = {
   amp: "&",
   lt: "<",
   gt: ">",
-  quot: "\"",
+  quot: '"',
   apos: "'",
   nbsp: " ",
   mdash: "\u2014",
@@ -51,14 +49,22 @@ function decodeEntities(raw: string): string {
     if (entity.startsWith("#x") || entity.startsWith("#X")) {
       const code = Number.parseInt(entity.slice(2), 16);
       if (Number.isFinite(code) && code >= 0x20 && code <= 0x10ffff) {
-        try { return String.fromCodePoint(code); } catch { return full; }
+        try {
+          return String.fromCodePoint(code);
+        } catch {
+          return full;
+        }
       }
       return "";
     }
     if (entity.startsWith("#")) {
       const code = Number.parseInt(entity.slice(1), 10);
       if (Number.isFinite(code) && code >= 0x20 && code <= 0x10ffff) {
-        try { return String.fromCodePoint(code); } catch { return full; }
+        try {
+          return String.fromCodePoint(code);
+        } catch {
+          return full;
+        }
       }
       return "";
     }
@@ -119,7 +125,10 @@ function parseAttributes(raw: string): Record<string, string> {
     const nameStart = i;
     while (i < len && !/[\s=/>]/.test(raw[i]!)) i++;
     const name = raw.slice(nameStart, i).toLowerCase();
-    if (!name) { i++; continue; }
+    if (!name) {
+      i++;
+      continue;
+    }
     while (i < len && /\s/.test(raw[i]!)) i++;
     if (i >= len || raw[i] !== "=") {
       attrs[name] = "";
@@ -127,10 +136,13 @@ function parseAttributes(raw: string): Record<string, string> {
     }
     i++; // skip '='
     while (i < len && /\s/.test(raw[i]!)) i++;
-    if (i >= len) { attrs[name] = ""; break; }
+    if (i >= len) {
+      attrs[name] = "";
+      break;
+    }
     let value = "";
     const quote = raw[i];
-    if (quote === "\"" || quote === "'") {
+    if (quote === '"' || quote === "'") {
       i++;
       const valStart = i;
       while (i < len && raw[i] !== quote) i++;
@@ -190,7 +202,7 @@ export function parseLinkPreviewHtml(html: string, baseUrl: string): ParsedLinkH
       const ch = slice[tagEnd];
       if (inQuote) {
         if (ch === inQuote) inQuote = undefined;
-      } else if (ch === "\"" || ch === "'") {
+      } else if (ch === '"' || ch === "'") {
         inQuote = ch;
       } else if (ch === ">") {
         break;
@@ -202,7 +214,10 @@ export function parseLinkPreviewHtml(html: string, baseUrl: string): ParsedLinkH
     // Skip <script> and <style> contents completely
     if (tag === "script" || tag === "style" || tag === "noscript") {
       const closer = lower.indexOf(`</${tag}`, tagEnd + 1);
-      if (closer < 0) { i = len; break; }
+      if (closer < 0) {
+        i = len;
+        break;
+      }
       const closerEnd = slice.indexOf(">", closer + tag.length + 2);
       i = closerEnd < 0 ? len : closerEnd + 1;
       continue;
@@ -251,18 +266,19 @@ export function parseLinkPreviewHtml(html: string, baseUrl: string): ParsedLinkH
     fallbackSiteName = undefined;
   }
 
-  const title = cleanText(og.get("og:title"), MAX_TITLE_LEN)
-    ?? cleanText(twitter.get("twitter:title"), MAX_TITLE_LEN)
-    ?? docTitle;
-  const description = cleanText(og.get("og:description"), MAX_DESCRIPTION_LEN)
-    ?? cleanText(twitter.get("twitter:description"), MAX_DESCRIPTION_LEN)
-    ?? cleanText(metaName.get("description"), MAX_DESCRIPTION_LEN);
-  const siteName = cleanText(og.get("og:site_name"), MAX_SITE_NAME_LEN)
-    ?? cleanText(fallbackSiteName, MAX_SITE_NAME_LEN);
-  const imageUrl = resolveHttpsUrl(og.get("og:image:secure_url"), baseUrl)
-    ?? resolveHttpsUrl(og.get("og:image"), baseUrl)
-    ?? resolveHttpsUrl(twitter.get("twitter:image"), baseUrl)
-    ?? resolveHttpsUrl(twitter.get("twitter:image:src"), baseUrl);
+  const title =
+    cleanText(og.get("og:title"), MAX_TITLE_LEN) ?? cleanText(twitter.get("twitter:title"), MAX_TITLE_LEN) ?? docTitle;
+  const description =
+    cleanText(og.get("og:description"), MAX_DESCRIPTION_LEN) ??
+    cleanText(twitter.get("twitter:description"), MAX_DESCRIPTION_LEN) ??
+    cleanText(metaName.get("description"), MAX_DESCRIPTION_LEN);
+  const siteName =
+    cleanText(og.get("og:site_name"), MAX_SITE_NAME_LEN) ?? cleanText(fallbackSiteName, MAX_SITE_NAME_LEN);
+  const imageUrl =
+    resolveHttpsUrl(og.get("og:image:secure_url"), baseUrl) ??
+    resolveHttpsUrl(og.get("og:image"), baseUrl) ??
+    resolveHttpsUrl(twitter.get("twitter:image"), baseUrl) ??
+    resolveHttpsUrl(twitter.get("twitter:image:src"), baseUrl);
   const faviconUrl = favicon ?? appleTouchIcon;
 
   return {
@@ -276,9 +292,37 @@ export function parseLinkPreviewHtml(html: string, baseUrl: string): ParsedLinkH
 
 /** Read visible article text only. This worker never executes scripts or requests linked resources. */
 export function pageBody(html: string): string {
-  const hidden = new Set(["head", "title", "style", "script", "template", "noscript", "svg", "iframe", "form", "nav", "footer", "aside"]);
-  const voidTags = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
-  const all: string[] = [], main: string[] = [];
+  const hidden = new Set([
+    "head",
+    "title",
+    "style",
+    "script",
+    "template",
+    "noscript",
+    "svg",
+    "iframe",
+    "form",
+    "nav",
+    "footer",
+    "aside",
+  ]);
+  const voidTags = new Set([
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "source",
+    "track",
+    "wbr",
+  ]);
+  const all: string[] = [],
+    main: string[] = [];
   const stack: { tag: string; skip: boolean; main: boolean }[] = [];
   const tokens = /<!--[\s\S]*?-->|<(?=[a-z!/?])(?:"[^"]*"|'[^']*'|[^<>"'])*>|[^<]+|</gi;
   for (let match = tokens.exec(html); match; match = tokens.exec(html)) {
@@ -295,13 +339,20 @@ export function pageBody(html: string): string {
     if (!start) continue;
     const tag = start[2].toLowerCase();
     if (start[1]) {
-      const index = stack.findLastIndex(item => item.tag === tag);
+      const index = stack.findLastIndex((item) => item.tag === tag);
       if (index >= 0) stack.length = index;
       continue;
     }
     if (voidTags.has(tag)) continue;
     // Comparisons and markup-like strings inside raw text must never change the surrounding element stack.
-    if (tag === "script" || tag === "style" || tag === "iframe" || tag === "noscript" || tag === "title" || tag === "textarea") {
+    if (
+      tag === "script" ||
+      tag === "style" ||
+      tag === "iframe" ||
+      tag === "noscript" ||
+      tag === "title" ||
+      tag === "textarea"
+    ) {
       const end = new RegExp(`</${tag}\\s*>`, "gi");
       end.lastIndex = tokens.lastIndex;
       if (!end.exec(html)) break;
@@ -310,15 +361,31 @@ export function pageBody(html: string): string {
     }
     if (stack.length >= 256) break;
     const attrs = parseAttributes(token.slice(start[0].length, -1));
-    const skip = Boolean(parent?.skip || hidden.has(tag) || "hidden" in attrs || attrs["aria-hidden"] === "true" ||
-      /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:;|$)/i.test(attrs.style ?? ""));
-    stack.push({ tag, skip, main: Boolean(parent?.main || tag === "article" || tag === "main" || attrs.role === "main") });
+    const skip = Boolean(
+      parent?.skip ||
+      hidden.has(tag) ||
+      "hidden" in attrs ||
+      attrs["aria-hidden"] === "true" ||
+      /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:;|$)/i.test(attrs.style ?? ""),
+    );
+    stack.push({
+      tag,
+      skip,
+      main: Boolean(parent?.main || tag === "article" || tag === "main" || attrs.role === "main"),
+    });
   }
   const article = main.join(" ").trim();
-  return decodeEntities(article || all.join(" ")).replace(/\s+/g, " ").trim();
+  return decodeEntities(article || all.join(" "))
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-if (parentPort && workerData && typeof (workerData as { html?: unknown }).html === "string" && typeof (workerData as { baseUrl?: unknown }).baseUrl === "string") {
+if (
+  parentPort &&
+  workerData &&
+  typeof (workerData as { html?: unknown }).html === "string" &&
+  typeof (workerData as { baseUrl?: unknown }).baseUrl === "string"
+) {
   const port = parentPort;
   const data = workerData as { html: string; baseUrl: string; body?: boolean };
   try {
@@ -330,6 +397,9 @@ if (parentPort && workerData && typeof (workerData as { html?: unknown }).html =
       port.postMessage({ ok: true, head } satisfies WorkerAnswer);
     }
   } catch (error) {
-    port.postMessage({ ok: false, reason: error instanceof Error ? error.message : String(error) } satisfies WorkerAnswer);
+    port.postMessage({
+      ok: false,
+      reason: error instanceof Error ? error.message : String(error),
+    } satisfies WorkerAnswer);
   }
 }

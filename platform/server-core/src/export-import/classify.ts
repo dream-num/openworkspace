@@ -43,9 +43,34 @@ export const SIDECAR_SKIP_REASON = "Export metadata sidecar file skipped.";
 export const EXECUTABLE_SKIP_REASON = "Executable and script files are not imported for security.";
 
 const DISALLOWED_EXTENSIONS = new Set([
-  "exe", "dll", "bat", "cmd", "sh", "bash", "zsh", "ps1", "vbs", "vbe",
-  "msi", "msp", "app", "dmg", "pkg", "scr", "com", "pif", "jar", "hta",
-  "lnk", "reg", "js", "mjs", "cjs", "wsf", "wsh", "cpl",
+  "exe",
+  "dll",
+  "bat",
+  "cmd",
+  "sh",
+  "bash",
+  "zsh",
+  "ps1",
+  "vbs",
+  "vbe",
+  "msi",
+  "msp",
+  "app",
+  "dmg",
+  "pkg",
+  "scr",
+  "com",
+  "pif",
+  "jar",
+  "hta",
+  "lnk",
+  "reg",
+  "js",
+  "mjs",
+  "cjs",
+  "wsf",
+  "wsh",
+  "cpl",
 ]);
 
 const OFFICE_CONVERSION_MAP: Readonly<Record<string, "doc" | "sheet" | "slide">> = {
@@ -134,47 +159,50 @@ export function detectImportSource(
 
   // Google Takeout signatures: `Takeout/...` folder structure or archive name.
   if (
-    lowerPaths.some((p) =>
-      p.startsWith("takeout/")
-      || p.includes("/takeout/drive/")
-      || p.includes("/takeout/calendar/")
-      || p.includes("/takeout/contacts/")
-      || p.includes("/takeout/google chat/"),
-    )
-    || lowerName.includes("takeout")
+    lowerPaths.some(
+      (p) =>
+        p.startsWith("takeout/") ||
+        p.includes("/takeout/drive/") ||
+        p.includes("/takeout/calendar/") ||
+        p.includes("/takeout/contacts/") ||
+        p.includes("/takeout/google chat/"),
+    ) ||
+    lowerName.includes("takeout")
   ) {
     return "google_takeout";
   }
 
   // Feishu / Lark signatures.
   if (
-    lowerPaths.some((p) =>
-      p.startsWith("feishu/")
-      || p.startsWith("lark/")
-      || p.includes("/feishu/")
-      || p.includes("/lark/")
-      || p.includes("\u98de\u4e66") // 飞书
-      || p.includes("\u4e91\u6587\u6863"), // 云文档
-    )
-    || lowerName.includes("feishu")
-    || lowerName.includes("lark")
-    || lowerName.includes("\u98de\u4e66")
+    lowerPaths.some(
+      (p) =>
+        p.startsWith("feishu/") ||
+        p.startsWith("lark/") ||
+        p.includes("/feishu/") ||
+        p.includes("/lark/") ||
+        p.includes("\u98de\u4e66") || // 飞书
+        p.includes("\u4e91\u6587\u6863"), // 云文档
+    ) ||
+    lowerName.includes("feishu") ||
+    lowerName.includes("lark") ||
+    lowerName.includes("\u98de\u4e66")
   ) {
     return "feishu";
   }
 
   // DingTalk signatures.
   if (
-    lowerPaths.some((p) =>
-      p.startsWith("dingtalk/")
-      || p.startsWith("dingding/")
-      || p.includes("/dingtalk/")
-      || p.includes("\u9489\u9489") // 钉钉
-      || p.includes("\u9489\u76d8"), // 钉盘
-    )
-    || lowerName.includes("dingtalk")
-    || lowerName.includes("dingding")
-    || lowerName.includes("\u9489\u9489")
+    lowerPaths.some(
+      (p) =>
+        p.startsWith("dingtalk/") ||
+        p.startsWith("dingding/") ||
+        p.includes("/dingtalk/") ||
+        p.includes("\u9489\u9489") || // 钉钉
+        p.includes("\u9489\u76d8"), // 钉盘
+    ) ||
+    lowerName.includes("dingtalk") ||
+    lowerName.includes("dingding") ||
+    lowerName.includes("\u9489\u9489")
   ) {
     return "dingtalk";
   }
@@ -191,36 +219,41 @@ export function isChatHistoryPath(path: string): boolean {
   // Explicit Takeout & Feishu & DingTalk chat folders.
   for (const seg of segments.slice(0, -1)) {
     if (
-      seg === "google chat"
-      || seg === "chat"
-      || seg === "chats"
-      || seg === "hangouts"
-      || seg === "messages"
-      || seg === "im"
-      || seg === "chat_history"
-      || seg === "chathistory"
-      || seg.includes("\u804a\u5929\u8bb0\u5f55") // 聊天记录
-      || seg.includes("\u6d88\u606f\u8bb0\u5f55") // 消息记录
-      || seg.includes("\u4f1a\u8bdd\u8bb0\u5f55") // 会话记录
-      || seg === "\u804a\u5929" // 聊天
-      || seg === "\u4f1a\u8bdd" // 会话
+      seg === "google chat" ||
+      seg === "chat" ||
+      seg === "chats" ||
+      seg === "hangouts" ||
+      seg === "messages" ||
+      seg === "im" ||
+      seg === "chat_history" ||
+      seg === "chathistory" ||
+      seg.includes("\u804a\u5929\u8bb0\u5f55") || // 聊天记录
+      seg.includes("\u6d88\u606f\u8bb0\u5f55") || // 消息记录
+      seg.includes("\u4f1a\u8bdd\u8bb0\u5f55") || // 会话记录
+      seg === "\u804a\u5929" || // 聊天
+      seg === "\u4f1a\u8bdd" // 会话
     ) {
       return true;
     }
   }
 
   // Chat history filenames (e.g. `messages.json`, `team-chat.json`, `chat_history.html`, `hangouts.csv`, `聊天记录.json`).
-  const hasChatTextExt = base.endsWith(".json")
-    || base.endsWith(".html")
-    || base.endsWith(".htm")
-    || base.endsWith(".csv")
-    || base.endsWith(".txt");
+  const hasChatTextExt =
+    base.endsWith(".json") ||
+    base.endsWith(".html") ||
+    base.endsWith(".htm") ||
+    base.endsWith(".csv") ||
+    base.endsWith(".txt");
   if (
-    base.includes("\u804a\u5929\u8bb0\u5f55") // 聊天记录
-    || base.includes("\u6d88\u606f\u8bb0\u5f55") // 消息记录
-    || base.includes("\u4f1a\u8bdd\u8bb0\u5f55") // 会话记录
-    || (base.endsWith(".json") && (base.includes("chat") || base === "messages.json" || base.includes("message_history") || base.includes("conversation")))
-    || (hasChatTextExt && (base.includes("chat_history") || base.includes("chathistory") || base.includes("hangouts")))
+    base.includes("\u804a\u5929\u8bb0\u5f55") || // 聊天记录
+    base.includes("\u6d88\u606f\u8bb0\u5f55") || // 消息记录
+    base.includes("\u4f1a\u8bdd\u8bb0\u5f55") || // 会话记录
+    (base.endsWith(".json") &&
+      (base.includes("chat") ||
+        base === "messages.json" ||
+        base.includes("message_history") ||
+        base.includes("conversation"))) ||
+    (hasChatTextExt && (base.includes("chat_history") || base.includes("chathistory") || base.includes("hangouts")))
   ) {
     return true;
   }
@@ -229,11 +262,7 @@ export function isChatHistoryPath(path: string): boolean {
 }
 
 /** Returns true when a file is a Takeout metadata sidecar or archive browser helper page. */
-function isMetadataSidecar(
-  path: string,
-  source: ExportImportDetectedSource,
-  allPaths: ReadonlySet<string>,
-): boolean {
+function isMetadataSidecar(path: string, source: ExportImportDetectedSource, allPaths: ReadonlySet<string>): boolean {
   const lower = path.toLowerCase();
   const base = lower.split("/").pop() ?? "";
   if (source === "google_takeout") {
@@ -257,24 +286,24 @@ function isContactsPath(path: string): boolean {
   const base = segments[segments.length - 1] ?? "";
   for (const seg of segments.slice(0, -1)) {
     if (
-      seg === "contacts"
-      || seg === "address-book"
-      || seg === "address_book"
-      || seg === "addressbook"
-      || seg.includes("\u901a\u8baf\u5f55") // 通讯录
-      || seg.includes("\u8054\u7cfb\u4eba") // 联系人
+      seg === "contacts" ||
+      seg === "address-book" ||
+      seg === "address_book" ||
+      seg === "addressbook" ||
+      seg.includes("\u901a\u8baf\u5f55") || // 通讯录
+      seg.includes("\u8054\u7cfb\u4eba") // 联系人
     ) {
       return true;
     }
   }
   return (
-    base.includes("contacts")
-    || base.includes("addressbook")
-    || base.includes("address_book")
-    || base.includes("address-book")
-    || base.includes("\u901a\u8baf\u5f55")
-    || base.includes("\u8054\u7cfb\u4eba")
-    || base.includes("\u82b1\u540d\u518c") // 花名册
+    base.includes("contacts") ||
+    base.includes("addressbook") ||
+    base.includes("address_book") ||
+    base.includes("address-book") ||
+    base.includes("\u901a\u8baf\u5f55") ||
+    base.includes("\u8054\u7cfb\u4eba") ||
+    base.includes("\u82b1\u540d\u518c") // 花名册
   );
 }
 
@@ -292,7 +321,14 @@ export function normalizeDriveTargetPath(path: string, source: ExportImportDetec
     const first = segments[0]?.toLowerCase() ?? "";
     if ((first === "feishu" || first === "lark" || first === "\u98de\u4e66") && segments.length > 1) {
       const second = segments[1]?.toLowerCase() ?? "";
-      if ((second === "drive" || second === "docs" || second === "documents" || second === "\u4e91\u6587\u6863" || second === "\u6587\u6863") && segments.length > 2) {
+      if (
+        (second === "drive" ||
+          second === "docs" ||
+          second === "documents" ||
+          second === "\u4e91\u6587\u6863" ||
+          second === "\u6587\u6863") &&
+        segments.length > 2
+      ) {
         return segments.slice(2).join("/");
       }
       return segments.slice(1).join("/");
@@ -301,7 +337,14 @@ export function normalizeDriveTargetPath(path: string, source: ExportImportDetec
     const first = segments[0]?.toLowerCase() ?? "";
     if ((first === "dingtalk" || first === "dingding" || first === "\u9489\u9489") && segments.length > 1) {
       const second = segments[1]?.toLowerCase() ?? "";
-      if ((second === "drive" || second === "docs" || second === "documents" || second === "\u9489\u76d8" || second === "\u6587\u6863") && segments.length > 2) {
+      if (
+        (second === "drive" ||
+          second === "docs" ||
+          second === "documents" ||
+          second === "\u9489\u76d8" ||
+          second === "\u6587\u6863") &&
+        segments.length > 2
+      ) {
         return segments.slice(2).join("/");
       }
       return segments.slice(1).join("/");
@@ -327,7 +370,10 @@ function countVCardEntries(text: string): { count: number; error?: string } {
       inside = false;
       count++;
       if (count > EXPORT_IMPORT_MAX_CONTACTS_PER_FILE) {
-        return { count: 0, error: `vCard file exceeds maximum limit of ${EXPORT_IMPORT_MAX_CONTACTS_PER_FILE} contacts.` };
+        return {
+          count: 0,
+          error: `vCard file exceeds maximum limit of ${EXPORT_IMPORT_MAX_CONTACTS_PER_FILE} contacts.`,
+        };
       }
     }
   }
@@ -576,9 +622,7 @@ export function classifyImportBundle(
       const inspectTable = explicitlyContacts || sourceDetected === "feishu" || sourceDetected === "dingtalk";
       if (inspectTable) {
         try {
-          const rows = ext === "csv"
-            ? parseCsvRows(entry.data.toString("utf8"))
-            : readXlsxRows(entry.data);
+          const rows = ext === "csv" ? parseCsvRows(entry.data.toString("utf8")) : readXlsxRows(entry.data);
           if (rows.length >= 2 && (explicitlyContacts || looksLikeContactsTable(rows[0]))) {
             const parsed = parseContactsTable(rows);
             if (parsed.entries.length > 0) {

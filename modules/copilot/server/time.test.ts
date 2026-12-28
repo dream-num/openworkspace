@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { TimeMention } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { LocalizationContext } from "@open-workspace/core/localization";
-import type { TimeMention } from "@open-workspace/copilot-contracts";
 import type { BusinessCalendarRules } from "@open-workspace/intl/business";
 import { createTimeService, fixedClock } from "@open-workspace/intl/time";
 import { projectJudgment } from "./project-judgment.ts";
@@ -16,11 +16,25 @@ import { carriesTime, clarify, frameOf, readTimes, timeBlock, waitingFor } from 
  */
 
 const localization = (timeZone: string, firstDayOfWeek: 1 | 7, uiLocale = "en-US"): LocalizationContext => ({
-  schemaVersion: 1, uiLocale, formatLocale: uiLocale, timeZone, calendar: "gregory", numberingSystem: "latn", hourCycle: "h23",
-  firstDayOfWeek, minimalDaysInFirstWeek: firstDayOfWeek === 1 ? 4 : 1, direction: "ltr", configRevision: "c7", catalogRevision: "bundled",
+  schemaVersion: 1,
+  uiLocale,
+  formatLocale: uiLocale,
+  timeZone,
+  calendar: "gregory",
+  numberingSystem: "latn",
+  hourCycle: "h23",
+  firstDayOfWeek,
+  minimalDaysInFirstWeek: firstDayOfWeek === 1 ? 4 : 1,
+  direction: "ltr",
+  configRevision: "c7",
+  catalogRevision: "bundled",
 });
 const caller = (zone: string, firstDay: 1 | 7, uiLocale?: string): ExecutionContext => ({
-  workspace: "default", actor: { id: "ada", name: "Ada", kind: "person" }, scopes: ["read", "write"], channel: "mcp", requestId: "r1",
+  workspace: "default",
+  actor: { id: "ada", name: "Ada", kind: "person" },
+  scopes: ["read", "write"],
+  channel: "mcp",
+  requestId: "r1",
   localization: localization(zone, firstDay, uiLocale),
 });
 const at = (instant: string) => createTimeService({ clock: fixedClock(instant) });
@@ -28,8 +42,12 @@ const only = (mentions: TimeMention[]) => {
   assert.equal(mentions.length, 1, JSON.stringify(mentions));
   return mentions[0];
 };
-const dateOf = (mention: TimeMention) => mention.value?.kind === "date" ? mention.value.date : JSON.stringify(mention.value);
-const candidates = (mention: TimeMention) => (mention.candidates ?? []).map((entry) => entry.value.kind === "date" ? entry.value.date : entry.value.kind === "dateTime" ? entry.value.instant : "");
+const dateOf = (mention: TimeMention) =>
+  mention.value?.kind === "date" ? mention.value.date : JSON.stringify(mention.value);
+const candidates = (mention: TimeMention) =>
+  (mention.candidates ?? []).map((entry) =>
+    entry.value.kind === "date" ? entry.value.date : entry.value.kind === "dateTime" ? entry.value.instant : "",
+  );
 
 test("draft copy is literal while actual dates in writes still wait for clarification (GLB-051)", () => {
   assert.equal(carriesTime({ text: "Doors open at 08:00." }, "office.document.create"), false);
@@ -57,8 +75,10 @@ test("an explicit day and city apply to both clocks of an increasing range", () 
   const time = at("2026-12-25T22:00:00Z");
   const frame = frameOf({ context: caller("Asia/Shanghai", 1, "zh-CN"), time });
   const both = readTimes("2027年7月9日纽约时间上午9点到9点半记到我的日历", frame, time);
-  assert.deepEqual(both.map(m => m.value?.kind === "dateTime" && m.value.instant),
-    ["2027-07-09T13:00:00.000Z", "2027-07-09T13:30:00.000Z"]);
+  assert.deepEqual(
+    both.map((m) => m.value?.kind === "dateTime" && m.value.instant),
+    ["2027-07-09T13:00:00.000Z", "2027-07-09T13:30:00.000Z"],
+  );
   assert.equal(both[1].text, "9点半");
   assert.equal(readTimes("2027年11月7日纽约时间0点至1点半", frame, time)[1].state, "ambiguous");
   assert.equal(readTimes("2027年3月14日纽约时间1点到2点半", frame, time)[1].state, "ambiguous");
@@ -75,8 +95,11 @@ test("a Chinese date with spaces names one local calendar day", () => {
 
 // A five-day week with a holiday on Monday 30 November 2026 and a worked Saturday on 5 December.
 const office: BusinessCalendarRules = {
-  timeZone: "Asia/Shanghai", workingDays: [1, 2, 3, 4, 5], hours: [{ start: "09:00", end: "18:00" }],
-  holidays: [{ date: "2026-11-30", name: "Company day" }], exceptions: [{ date: "2026-12-05", working: true, reason: "Make-up day" }],
+  timeZone: "Asia/Shanghai",
+  workingDays: [1, 2, 3, 4, 5],
+  hours: [{ start: "09:00", end: "18:00" }],
+  holidays: [{ date: "2026-11-30", name: "Company day" }],
+  exceptions: [{ date: "2026-12-05", working: true, reason: "Make-up day" }],
 };
 
 test("project judgments use explicit source years, including a window with a shared year", async () => {
@@ -86,9 +109,24 @@ test("project judgments use explicit source years, including a window with a sha
   const messages = await copilotMessages(context);
   const first = { source: "S1", role: "requirement", subject: "", unit: "", period: "" };
   const check = (required: string, forecast: string, answer = "Draft") => {
-    const review = projectJudgment({ S1: { excerpt: required }, S2: { excerpt: forecast } }, [], "Check", messages, timing);
-    return review?.resolve({ purpose: "answer", answer, period: "", inputs: [{ ...first, quote: required },
-      { ...first, role: "forecast", source: "S2", quote: forecast }] }) ?? "";
+    const review = projectJudgment(
+      { S1: { excerpt: required }, S2: { excerpt: forecast } },
+      [],
+      "Check",
+      messages,
+      timing,
+    );
+    return (
+      review?.resolve({
+        purpose: "answer",
+        answer,
+        period: "",
+        inputs: [
+          { ...first, quote: required },
+          { ...first, role: "forecast", source: "S2", quote: forecast },
+        ],
+      }) ?? ""
+    );
   };
   assert.match(check("2024 年 2 月 26 日至 2 月 29 日", "2024 年 3 月 2 日"), /2024-02-29.*2 .*S1.*S2/);
   assert.match(check("2024-12-01 to 2024-12-31", "2025-01-03"), /2024-12-31.*3 /);
@@ -96,9 +134,19 @@ test("project judgments use explicit source years, including a window with a sha
   assert.ok(check("2024-12-01 to 2024-12-31", "2024-12-31").startsWith(messages("copilot.source.pending")));
   const quote = "Check on May 10.";
   const review = projectJudgment({ S1: { excerpt: quote } }, [], "Check", messages, timing);
-  const response = review?.resolve({ purpose: "answer", period: "", inputs: [{ ...first, quote }], answer: "May 10, 2031 is too late." });
+  const response = review?.resolve({
+    purpose: "answer",
+    period: "",
+    inputs: [{ ...first, quote }],
+    answer: "May 10, 2031 is too late.",
+  });
   assert.ok(response && !response.includes("2031"));
-  const partial = review?.resolve({ purpose: "extract", period: "", inputs: [{ ...first, quote, period: "May 10" }], answer: "Too late." });
+  const partial = review?.resolve({
+    purpose: "extract",
+    period: "",
+    inputs: [{ ...first, quote, period: "May 10" }],
+    answer: "Too late.",
+  });
   assert.ok(partial?.includes(messages("copilot.source.year")) && partial.includes(quote));
 });
 
@@ -107,12 +155,36 @@ test("an upcoming step cannot establish a result or promise its completion date"
   const context = caller("Asia/Shanghai", 1, "zh-CN");
   const timing = { frame: frameOf({ context, time }), time };
   const messages = await copilotMessages(context);
-  const rule = { source: "S1", role: "requirement", subject: "", unit: "", period: "", quote: "A permit is required to enter." };
+  const rule = {
+    source: "S1",
+    role: "requirement",
+    subject: "",
+    unit: "",
+    period: "",
+    quote: "A permit is required to enter.",
+  };
   const observed = { ...rule, source: "S2", role: "actual", quote: "A permit review is scheduled tomorrow." };
-  const review = projectJudgment({ S1: { excerpt: rule.quote }, S2: { messages: [{ text: observed.quote }] } }, [], "Enter?", messages, timing);
+  const review = projectJudgment(
+    { S1: { excerpt: rule.quote }, S2: { messages: [{ text: observed.quote }] } },
+    [],
+    "Enter?",
+    messages,
+    timing,
+  );
   for (const verdict of ["ready", "hold"]) {
-    const decision = { mode: "all", verdict, next: "Collect the permit tomorrow.", checks: [{ condition: "permit", satisfiedBy: "S2" }] };
-    const reply = review?.resolve({ decision, purpose: "answer", answer: "Permit guaranteed.", period: "", inputs: [rule, observed] });
+    const decision = {
+      mode: "all",
+      verdict,
+      next: "Collect the permit tomorrow.",
+      checks: [{ condition: "permit", satisfiedBy: "S2" }],
+    };
+    const reply = review?.resolve({
+      decision,
+      purpose: "answer",
+      answer: "Permit guaranteed.",
+      period: "",
+      inputs: [rule, observed],
+    });
     assert.equal(reply, messages("copilot.source.scheduled", { plan: observed.quote, rule: rule.quote }) + " [S1][S2]");
   }
 });
@@ -121,28 +193,61 @@ test("the frame names the clock, the zone, the week rule and the calendar, and s
   // Wednesday 25 November 2026, 10:00 in Shanghai.
   const time = at("2026-11-25T02:00:00Z");
   const own = frameOf({ context: caller("Asia/Shanghai", 1, "zh-CN"), time });
-  assert.deepEqual([own.now, own.timeZone, own.today, own.week, own.language, own.sources], [
-    "2026-11-25T02:00:00.000Z", "Asia/Shanghai", "2026-11-25", { firstDay: 1, minimalDays: 4 }, "zh-CN", { timeZone: "settings", week: "settings", language: "settings" },
-  ]);
+  assert.deepEqual(
+    [own.now, own.timeZone, own.today, own.week, own.language, own.sources],
+    [
+      "2026-11-25T02:00:00.000Z",
+      "Asia/Shanghai",
+      "2026-11-25",
+      { firstDay: 1, minimalDays: 4 },
+      "zh-CN",
+      { timeZone: "settings", week: "settings", language: "settings" },
+    ],
+  );
   assert.match(own.version, /^config c7, packs bundled, tzdb /);
   // An outside client names what it needs for this task alone: the person's settings are not changed by it.
-  const named = frameOf({ context: caller("Asia/Shanghai", 1), time, ask: { timeZone: "America/Los_Angeles", firstDayOfWeek: 7, language: "en-us" }, calendar: { id: "cn-office", version: 3, rules: office } });
-  assert.deepEqual([named.timeZone, named.today, named.week.firstDay, named.language, named.businessCalendar, named.sources], [
-    "America/Los_Angeles", "2026-11-24", 7, "en-US", { id: "cn-office", version: 3 }, { timeZone: "task", week: "task", language: "task" },
-  ]);
-  assert.throws(() => frameOf({ context: caller("UTC", 1), time, ask: { timeZone: "Mars/Olympus" } }), /not a time zone/);
-  assert.throws(() => frameOf({ context: caller("UTC", 1), time, ask: { language: "not a tag" } }), /not a language tag/);
+  const named = frameOf({
+    context: caller("Asia/Shanghai", 1),
+    time,
+    ask: { timeZone: "America/Los_Angeles", firstDayOfWeek: 7, language: "en-us" },
+    calendar: { id: "cn-office", version: 3, rules: office },
+  });
+  assert.deepEqual(
+    [named.timeZone, named.today, named.week.firstDay, named.language, named.businessCalendar, named.sources],
+    [
+      "America/Los_Angeles",
+      "2026-11-24",
+      7,
+      "en-US",
+      { id: "cn-office", version: 3 },
+      { timeZone: "task", week: "task", language: "task" },
+    ],
+  );
+  assert.throws(
+    () => frameOf({ context: caller("UTC", 1), time, ask: { timeZone: "Mars/Olympus" } }),
+    /not a time zone/,
+  );
+  assert.throws(
+    () => frameOf({ context: caller("UTC", 1), time, ask: { language: "not a tag" } }),
+    /not a language tag/,
+  );
 });
 
-test("\"next Monday\" depends on the week rule: one date when it is clear, both when people read it two ways (GAT-28)", () => {
+test('"next Monday" depends on the week rule: one date when it is clear, both when people read it two ways (GAT-28)', () => {
   // Sunday 29 November 2026, noon in New York.
   const time = at("2026-11-29T17:00:00Z");
   const sundays = frameOf({ context: caller("America/New_York", 7), time });
   const mondays = frameOf({ context: caller("America/New_York", 1), time });
   // Weeks from Sunday: tomorrow is in this week, so "next Monday" is tomorrow to some and a week later to others.
   const asked = only(readTimes("Book the review next Monday.", sundays, time));
-  assert.deepEqual([asked.text, asked.state, candidates(asked)], ["next Monday", "ambiguous", ["2026-11-30", "2026-12-07"]]);
-  assert.match(asked.question!, /Monday, November 30, 2026 \(the coming Monday\), or Monday, December 7, 2026 \(Monday of next week\)/);
+  assert.deepEqual(
+    [asked.text, asked.state, candidates(asked)],
+    ["next Monday", "ambiguous", ["2026-11-30", "2026-12-07"]],
+  );
+  assert.match(
+    asked.question!,
+    /Monday, November 30, 2026 \(the coming Monday\), or Monday, December 7, 2026 \(Monday of next week\)/,
+  );
   assert.match(asked.meaning, /weeks start on Sunday/);
   // Weeks from Monday: the coming Monday starts next week, and there is nothing to ask.
   const clear = only(readTimes("Book the review next Monday.", mondays, time));
@@ -161,7 +266,12 @@ test("the same words are read in the task's own time zone: where it is already M
   assert.equal(dateOf(only(readTimes("tomorrow", newYork, time))), "2026-11-30");
   // A time on that day is an instant in the zone the frame names.
   const nine = only(readTimes("tomorrow at 9:00", tokyo, time));
-  assert.deepEqual(nine.value, { kind: "dateTime", local: "2026-12-01T09:00:00", timeZone: "Asia/Tokyo", instant: "2026-12-01T00:00:00.000Z" });
+  assert.deepEqual(nine.value, {
+    kind: "dateTime",
+    local: "2026-12-01T09:00:00",
+    timeZone: "Asia/Tokyo",
+    instant: "2026-12-01T00:00:00.000Z",
+  });
   assert.deepEqual(readTimes("先顾哪一点？语气再客气一点。态度好一点，语速慢一点。", newYork, time), []);
   assert.deepEqual(readTimes("请用中文分三点回答，列出 3 点建议。", newYork, time), []);
   assert.deepEqual(readTimes("归纳为以下两点。第一点是风险。", newYork, time), []);
@@ -169,7 +279,12 @@ test("the same words are read in the task's own time zone: where it is already M
   assert.equal(only(readTimes("改到一点见", newYork, time)).text, "一点");
   assert.equal(only(readTimes("下午一点见", newYork, time)).text, "下午一点");
   const afternoon = only(readTimes("明天下午三点半", newYork, time));
-  assert.deepEqual(afternoon.value, { kind: "dateTime", local: "2026-11-30T15:30:00", timeZone: "America/New_York", instant: "2026-11-30T20:30:00.000Z" });
+  assert.deepEqual(afternoon.value, {
+    kind: "dateTime",
+    local: "2026-11-30T15:30:00",
+    timeZone: "America/New_York",
+    instant: "2026-11-30T20:30:00.000Z",
+  });
 });
 
 test("a time the zone skips or shows twice is asked about, never picked (GLB-030, GAT-28)", () => {
@@ -177,14 +292,21 @@ test("a time the zone skips or shows twice is asked about, never picked (GLB-030
   const time = at("2026-10-31T16:00:00Z");
   const frame = frameOf({ context: caller("America/New_York", 7), time });
   const twice = only(readTimes("tomorrow at 1:30 am", frame, time));
-  assert.deepEqual([twice.state, candidates(twice)], ["ambiguous", ["2026-11-01T05:30:00.000Z", "2026-11-01T06:30:00.000Z"]]);
+  assert.deepEqual(
+    [twice.state, candidates(twice)],
+    ["ambiguous", ["2026-11-01T05:30:00.000Z", "2026-11-01T06:30:00.000Z"]],
+  );
 });
 
 test("the end of the month and working days follow the business calendar the task names, and are not counted without one", () => {
   // Wednesday 25 November 2026 in Shanghai. 30 November is the company's holiday.
   const time = at("2026-11-25T02:00:00Z");
   const plain = frameOf({ context: caller("Asia/Shanghai", 1), time });
-  const counted = frameOf({ context: caller("Asia/Shanghai", 1), time, calendar: { id: "cn-office", version: 3, name: "Shanghai office", rules: office } });
+  const counted = frameOf({
+    context: caller("Asia/Shanghai", 1),
+    time,
+    calendar: { id: "cn-office", version: 3, name: "Shanghai office", rules: office },
+  });
   assert.equal(dateOf(only(readTimes("by the end of the month", plain, time))), "2026-11-30");
   const end = only(readTimes("by the end of the month", counted, time, office));
   assert.deepEqual([end.state, candidates(end)], ["ambiguous", ["2026-11-30", "2026-11-27"]]);
@@ -203,15 +325,29 @@ test("dates written out, relative days, weeks and months are typed values; plain
   const frame = frameOf({ context: caller("Asia/Shanghai", 1), time });
   const read = (text: string) => readTimes(text, frame, time).map((entry) => [entry.text, entry.state, entry.value]);
   assert.deepEqual(read("Send the 2026 report on 2026-12-03 and again on December 10"), [
-    ["2026-12-03", "resolved", { kind: "date", date: "2026-12-03" }], ["December 10", "resolved", { kind: "date", date: "2026-12-10" }],
+    ["2026-12-03", "resolved", { kind: "date", date: "2026-12-03" }],
+    ["December 10", "resolved", { kind: "date", date: "2026-12-10" }],
   ]);
   assert.deepEqual(read("in two weeks"), [["in two weeks", "resolved", { kind: "date", date: "2026-12-09" }]]);
-  assert.deepEqual(read("next week"), [["next week", "resolved", { kind: "range", start: "2026-11-30", end: "2026-12-07" }]]);
+  assert.deepEqual(read("next week"), [
+    ["next week", "resolved", { kind: "range", start: "2026-11-30", end: "2026-12-07" }],
+  ]);
   assert.deepEqual(read("下个月"), [["下个月", "resolved", { kind: "range", start: "2026-12-01", end: "2027-01-01" }]]);
   assert.deepEqual(read("12月1日"), [["12月1日", "resolved", { kind: "date", date: "2026-12-01" }]]);
   assert.deepEqual(read("Summarize the 3 files"), []);
   // A clock time alone is today's while it is still to come.
-  assert.deepEqual(read("at 15:00"), [["at 15:00", "resolved", { kind: "dateTime", local: "2026-11-25T15:00:00", timeZone: "Asia/Shanghai", instant: "2026-11-25T07:00:00.000Z" }]]);
+  assert.deepEqual(read("at 15:00"), [
+    [
+      "at 15:00",
+      "resolved",
+      {
+        kind: "dateTime",
+        local: "2026-11-25T15:00:00",
+        timeZone: "Asia/Shanghai",
+        instant: "2026-11-25T07:00:00.000Z",
+      },
+    ],
+  ]);
   assert.equal(readTimes("at 08:00", frame, time)[0].state, "ambiguous");
 });
 
@@ -223,7 +359,13 @@ test("what the person says settles an ambiguity only when it names one of its re
   assert.match(timeBlock({ frame, mentions }), /"next Monday" is ambiguous/);
   assert.equal(clarify(mentions, readTimes("the one in January", frame, time)).settled, 0);
   const settled = clarify(mentions, readTimes("I mean December 7", frame, time));
-  assert.deepEqual([settled.settled, settled.mentions[0].state, settled.mentions[0].value], [1, "clarified", { kind: "date", date: "2026-12-07" }]);
+  assert.deepEqual(
+    [settled.settled, settled.mentions[0].state, settled.mentions[0].value],
+    [1, "clarified", { kind: "date", date: "2026-12-07" }],
+  );
   assert.equal(waitingFor(settled.mentions), undefined);
-  assert.match(timeBlock({ frame, mentions: settled.mentions }), /"next Monday" is \{"kind":"date","date":"2026-12-07"\}/);
+  assert.match(
+    timeBlock({ frame, mentions: settled.mentions }),
+    /"next Monday" is \{"kind":"date","date":"2026-12-07"\}/,
+  );
 });

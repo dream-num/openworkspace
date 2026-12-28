@@ -1,6 +1,13 @@
 import { createHash, createPrivateKey, sign } from "node:crypto";
 import { connect, constants, type ClientHttp2Session } from "node:http2";
-import { byStatus, PUSH_TIMEOUT_MS, unconfigured, type PushMessage, type PushProvider, type PushResult } from "./provider.ts";
+import {
+  byStatus,
+  PUSH_TIMEOUT_MS,
+  unconfigured,
+  type PushMessage,
+  type PushProvider,
+  type PushResult,
+} from "./provider.ts";
 
 /*
  * Apple's push service (APNs), spoken as Apple documents it: HTTP/2, one POST to /3/device/<token> per device, a
@@ -39,27 +46,49 @@ export function createApns(now: () => number = Date.now): PushProvider {
     const made = connect(origin);
     // An idle connection does not keep the server alive, and one that broke is made again at the next push.
     made.unref();
-    made.on("error", () => { sessions.delete(origin); });
-    made.on("close", () => { if (sessions.get(origin) === made) sessions.delete(origin); });
+    made.on("error", () => {
+      sessions.delete(origin);
+    });
+    made.on("close", () => {
+      if (sessions.get(origin) === made) sessions.delete(origin);
+    });
     sessions.set(origin, made);
     return made;
   }
 
-  function post(origin: string, path: string, headers: Record<string, string>, body: string): Promise<{ status: number; body: { reason?: string }; retryAfter?: string }> {
+  function post(
+    origin: string,
+    path: string,
+    headers: Record<string, string>,
+    body: string,
+  ): Promise<{ status: number; body: { reason?: string }; retryAfter?: string }> {
     return new Promise((resolve, reject) => {
-      const stream = session(origin).request({ [constants.HTTP2_HEADER_METHOD]: "POST", [constants.HTTP2_HEADER_PATH]: path, ...headers });
+      const stream = session(origin).request({
+        [constants.HTTP2_HEADER_METHOD]: "POST",
+        [constants.HTTP2_HEADER_PATH]: path,
+        ...headers,
+      });
       let status = 0;
       let retryAfter: string | undefined;
       let text = "";
       stream.setTimeout(PUSH_TIMEOUT_MS, () => stream.close(constants.NGHTTP2_CANCEL));
-      stream.on("response", (answer) => { status = Number(answer[constants.HTTP2_HEADER_STATUS]); retryAfter = answer["retry-after"] as string | undefined; });
+      stream.on("response", (answer) => {
+        status = Number(answer[constants.HTTP2_HEADER_STATUS]);
+        retryAfter = answer["retry-after"] as string | undefined;
+      });
       stream.setEncoding("utf8");
-      stream.on("data", (chunk: string) => { text += chunk; });
+      stream.on("data", (chunk: string) => {
+        text += chunk;
+      });
       stream.on("error", reject);
       stream.on("close", () => {
         if (!status) return reject(new Error("The connection closed before Apple answered."));
         let parsed: { reason?: string } = {};
-        try { parsed = text ? JSON.parse(text) : {}; } catch { /* no reason given */ }
+        try {
+          parsed = text ? JSON.parse(text) : {};
+        } catch {
+          /* no reason given */
+        }
         resolve({ status, body: parsed, ...(retryAfter ? { retryAfter } : {}) });
       });
       stream.end(body);
@@ -70,18 +99,31 @@ export function createApns(now: () => number = Date.now): PushProvider {
     service: "apns",
     needs: ["notifications.apns.keyId", "notifications.apns.teamId", "notifications.apns.key"],
     async send(device, message, settings): Promise<PushResult> {
-      const [keyId, teamId, key] = await Promise.all([settings.value("notifications.apns.keyId"), settings.value("notifications.apns.teamId"), settings.secret("notifications.apns.key")]);
+      const [keyId, teamId, key] = await Promise.all([
+        settings.value("notifications.apns.keyId"),
+        settings.value("notifications.apns.teamId"),
+        settings.secret("notifications.apns.key"),
+      ]);
       if (!keyId || !teamId || !key) return unconfigured("Apple's push service");
-      const origin = await settings.value(device.environment === "development" ? "notifications.apns.sandboxEndpoint" : "notifications.apns.endpoint");
+      const origin = await settings.value(
+        device.environment === "development" ? "notifications.apns.sandboxEndpoint" : "notifications.apns.endpoint",
+      );
       if (!origin) return unconfigured("Apple's push service");
       // PushKit wakes an app to report an incoming call to CallKit. A stop uses the ordinary device token.
       const voip = message.payload.call?.state === "ringing" && Boolean(device.voipToken);
       const type = voip ? "voip" : message.silent ? "background" : "alert";
-      const aps = voip ? {} : message.silent ? { "content-available": 1 } : {
-        alert: { title: message.title, ...(message.body ? { body: message.body } : {}) },
-        sound: "default", badge: message.badge, "thread-id": message.thread, "mutable-content": 1,
-        "interruption-level": message.urgency === "high" ? "time-sensitive" : "active",
-      };
+      const aps = voip
+        ? {}
+        : message.silent
+          ? { "content-available": 1 }
+          : {
+              alert: { title: message.title, ...(message.body ? { body: message.body } : {}) },
+              sound: "default",
+              badge: message.badge,
+              "thread-id": message.thread,
+              "mutable-content": 1,
+              "interruption-level": message.urgency === "high" ? "time-sensitive" : "active",
+            };
       let authorization: string;
       try {
         authorization = `bearer ${providerToken(keyId, teamId, key)}`;
@@ -89,7 +131,9 @@ export function createApns(now: () => number = Date.now): PushProvider {
         return { state: "failed", detail: "The APNs key is not a private key Apple's .p8 file holds." };
       }
       const headers: Record<string, string> = {
-        authorization, "apns-topic": voip ? `${device.appId}.voip` : device.appId, "apns-push-type": type,
+        authorization,
+        "apns-topic": voip ? `${device.appId}.voip` : device.appId,
+        "apns-push-type": type,
         // A background push may only be sent at priority 5; what a person should see now goes at 10.
         "apns-priority": type === "background" ? "5" : message.urgency === "high" || voip ? "10" : "5",
         "apns-expiration": String(Math.floor(now() / 1000) + message.ttlSeconds),
@@ -97,12 +141,26 @@ export function createApns(now: () => number = Date.now): PushProvider {
         "content-type": "application/json",
       };
       try {
-        const answer = await post(origin, `/3/device/${voip ? device.voipToken : device.token}`, headers, JSON.stringify({ aps, ow: message.payload }));
+        const answer = await post(
+          origin,
+          `/3/device/${voip ? device.voipToken : device.token}`,
+          headers,
+          JSON.stringify({ aps, ow: message.payload }),
+        );
         if (answer.status === 200) return { state: "sent" };
         const reason = answer.body.reason ?? `status ${answer.status}`;
         // Apple's answers for a token that is no longer this app's on that device.
-        if (answer.status === 410 || reason === "BadDeviceToken" || reason === "DeviceTokenNotForTopic" || reason === "Unregistered") return { state: "gone", detail: reason };
-        if (reason === "ExpiredProviderToken") { tokens.clear(); return { state: "retry", detail: reason, afterMs: 1000 }; }
+        if (
+          answer.status === 410 ||
+          reason === "BadDeviceToken" ||
+          reason === "DeviceTokenNotForTopic" ||
+          reason === "Unregistered"
+        )
+          return { state: "gone", detail: reason };
+        if (reason === "ExpiredProviderToken") {
+          tokens.clear();
+          return { state: "retry", detail: reason, afterMs: 1000 };
+        }
         return byStatus(answer.status, `Apple answered ${reason}.`, answer.retryAfter);
       } catch (error) {
         return { state: "retry", detail: `Apple's push service could not be reached: ${(error as Error).message}` };

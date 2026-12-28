@@ -1,5 +1,6 @@
 export default {
-  "recording.recorder": "录制需要录制服务。管理员可以设置服务地址和密钥（recording.recorderUrl、recording.recorderSecret）。",
+  "recording.recorder":
+    "录制需要录制服务。管理员可以设置服务地址和密钥（recording.recorderUrl、recording.recorderSecret）。",
   "recording.media": "此工作区没有媒体服务，没有可录制的通话音频或视频。",
   "recording.over": "通话已结束。",
   "recording.encrypted": "通话媒体采用端到端加密，服务器无法读取，因此无法录制。",

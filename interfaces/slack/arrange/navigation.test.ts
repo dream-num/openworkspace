@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { NAVIGATION_SEPARATOR, navigationGroups, placeNavigation, type NavigationEntry } from "@open-workspace/client-core/navigation";
+import {
+  NAVIGATION_SEPARATOR,
+  navigationGroups,
+  placeNavigation,
+  type NavigationEntry,
+} from "@open-workspace/client-core/navigation";
 import { navigation } from "./navigation.ts";
 
 test("Slack rail starts with Chat Home, Files, Mail, Calendar, Meet, Flows, Forms, Sites, Contacts (omitting Admin & Office docs)", () => {
@@ -23,10 +28,17 @@ test("Slack rail starts with Chat Home, Files, Mail, Calendar, Meet, Flows, Form
   const placed = placeNavigation(navigation("rail", entries), entries);
   assert.deepEqual(placed.problems, []);
   assert.deepEqual(
-    placed.entries.map((entry) => entry === NAVIGATION_SEPARATOR ? NAVIGATION_SEPARATOR : entry.id),
+    placed.entries.map((entry) => (entry === NAVIGATION_SEPARATOR ? NAVIGATION_SEPARATOR : entry.id)),
     [
-      "app:chat", "app:drive", "app:mail", "app:calendar",
-      "app:meet", "app:flows", "app:forms", "app:sites", "app:contacts",
+      "app:chat",
+      "app:drive",
+      "app:mail",
+      "app:calendar",
+      "app:meet",
+      "app:flows",
+      "app:forms",
+      "app:sites",
+      "app:contacts",
     ],
   );
 });
@@ -60,8 +72,9 @@ test("Slack More offers Admin when permitted, overflow tools and org links", () 
     { id: "app:admin", type: "app", group: "footer" },
     { id: "link:0", type: "link" },
   ];
-  const groups = navigationGroups(placeNavigation(navigation("launcher", entries), entries).entries)
-    .map((group) => group.map((entry) => entry.id));
+  const groups = navigationGroups(placeNavigation(navigation("launcher", entries), entries).entries).map((group) =>
+    group.map((entry) => entry.id),
+  );
   assert.deepEqual(groups, [["app:groups", "app:tasks"], ["app:approvals", "app:projects"], ["app:admin"], ["link:0"]]);
 });
 
@@ -79,8 +92,9 @@ test("Slack Files sidebar places Office product homes right below primary file v
     { id: "app:sheet", type: "app", makesFiles: true, group: "files" },
     { id: "app:slide", type: "app", makesFiles: true, group: "files" },
   ];
-  const groups = navigationGroups(placeNavigation(navigation("files", entries), entries).entries)
-    .map((group) => group.map((entry) => entry.id));
+  const groups = navigationGroups(placeNavigation(navigation("files", entries), entries).entries).map((group) =>
+    group.map((entry) => entry.id),
+  );
   assert.deepEqual(groups, [
     ["view:home", "view:projects", "view:files"],
     ["app:doc", "app:sheet", "app:slide"],

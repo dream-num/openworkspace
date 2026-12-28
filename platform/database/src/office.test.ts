@@ -1,8 +1,8 @@
 import { after } from "node:test";
 import { officeRepositoryContract } from "@open-workspace/office-server/testing";
-import { workspaceMigrations } from "./schema/index.ts";
 import { openPostgres } from "./postgres/database.ts";
 import { postgresOffice } from "./postgres/office.ts";
+import { workspaceMigrations } from "./schema/index.ts";
 import { sqliteOffice } from "./sqlite/office.ts";
 import { startTestPostgres, type TestPostgres } from "./testing/postgres.ts";
 import { openTestDatabase } from "./testing/sqlite.ts";
@@ -15,7 +15,8 @@ after(async () => {
   await postgres?.stop();
 });
 
-const other = "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ('other', 'Other', 'invitation', 1, 'system')";
+const other =
+  "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ('other', 'Other', 'invitation', 1, 'system')";
 
 officeRepositoryContract("sqlite", () => {
   const database = openTestDatabase("workspace-office-");

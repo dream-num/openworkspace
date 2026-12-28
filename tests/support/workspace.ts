@@ -1,5 +1,5 @@
-import { expect, type APIRequestContext, type Locator, type Page, type Route } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { expect, type APIRequestContext, type Locator, type Page, type Route } from "@playwright/test";
 
 /*
  * What the end-to-end tests of the workspace share. Each part of the product has a file of its own next to
@@ -12,7 +12,7 @@ export async function offerCapabilities(page: Page, ...ids: string[]) {
   const pattern = "**/workspace-api/capabilities?availability=*";
   const handler = async (route: Route) => {
     const requested = new URL(route.request().url()).searchParams.get("availability")?.split(",") ?? [];
-    if (!requested.some(id => ids.includes(id))) return route.fallback();
+    if (!requested.some((id) => ids.includes(id))) return route.fallback();
     const response = await route.fetch();
     const entries = await response.json();
     for (const entry of entries) if (ids.includes(entry.id)) entry.availability = { state: "ready" };
@@ -25,14 +25,35 @@ export async function offerCapabilities(page: Page, ...ids: string[]) {
 /** A connected inbox for layout tests that need Mail navigation and search. */
 export async function offerMailbox(page: Page, labels: { id: string; name: string; unread: number }[] = []) {
   const mailbox = "reader@example.test";
-  await page.route("**/capabilities/mail.status.get", route => route.fulfill({ json: { mode: "connected", configured: true, ready: true, selfHosted: true } }));
-  await page.route("**/capabilities/mail.mailbox.list", route => route.fulfill({ json: { mailboxes: [{
-    address: mailbox, name: "Reader", provider: "native", kind: "personal", rights: { read: true, sendAs: true, manage: false },
-    abilities: [{ ability: "labels", available: true }, { ability: "counts", available: true }],
-  }] } }));
-  await page.route("**/capabilities/mail.folder.list", route => route.fulfill({ json: { folders: [], labels } }));
-  await page.route("**/capabilities/mail.message.search", route => route.fulfill({ json: { mailbox, messages: [], total: 0, position: 0 } }));
-  await page.route("**/capabilities/mail.mailbox.watch", route => route.fulfill({ json: { every: 90000, until: Date.now() + 90000 } }));
+  await page.route("**/capabilities/mail.status.get", (route) =>
+    route.fulfill({ json: { mode: "connected", configured: true, ready: true, selfHosted: true } }),
+  );
+  await page.route("**/capabilities/mail.mailbox.list", (route) =>
+    route.fulfill({
+      json: {
+        mailboxes: [
+          {
+            address: mailbox,
+            name: "Reader",
+            provider: "native",
+            kind: "personal",
+            rights: { read: true, sendAs: true, manage: false },
+            abilities: [
+              { ability: "labels", available: true },
+              { ability: "counts", available: true },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  await page.route("**/capabilities/mail.folder.list", (route) => route.fulfill({ json: { folders: [], labels } }));
+  await page.route("**/capabilities/mail.message.search", (route) =>
+    route.fulfill({ json: { mailbox, messages: [], total: 0, position: 0 } }),
+  );
+  await page.route("**/capabilities/mail.mailbox.watch", (route) =>
+    route.fulfill({ json: { every: 90000, until: Date.now() + 90000 } }),
+  );
 }
 
 export async function expectSingleFocusRing(field: Locator) {
@@ -49,7 +70,8 @@ export async function expectSingleFocusRing(field: Locator) {
   await expect(wrapper).toHaveCSS("outline-style", "none");
 }
 
-export const navigation = (page: Page, name: string) => page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name, exact: true });
+export const navigation = (page: Page, name: string) =>
+  page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name, exact: true });
 /** Follow the same settings entry from a product header and its account drawer on phones. */
 export async function openAccountSettings(page: Page, section?: string) {
   await page.getByRole("button", { name: /^Account:/ }).click();
@@ -58,11 +80,15 @@ export async function openAccountSettings(page: Page, section?: string) {
   if (!section) return;
   const drawer = page.getByRole("button", { name: "Open account navigation" });
   if (await drawer.isVisible()) await drawer.click();
-  await page.getByRole("navigation", { name: "Account settings" }).getByRole("link", { name: section, exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Account settings" })
+    .getByRole("link", { name: section, exact: true })
+    .click();
 }
 
 /** A link of the Drive side column. */
-export const side = (page: Page, name: string) => page.getByRole("navigation", { name: "Drive" }).getByRole("link", { name, exact: true });
+export const side = (page: Page, name: string) =>
+  page.getByRole("navigation", { name: "Drive" }).getByRole("link", { name, exact: true });
 /** A file or folder in Drive's grid layout. One click selects it and a double click opens it, as in Google Drive. */
 export const cell = (page: Page, name: string) => page.getByRole("gridcell", { name, exact: true });
 export const row = (page: Page, name: string) => page.getByRole("row", { name, exact: true });
@@ -117,15 +143,26 @@ export const actions = (page: Page, name: string) => page.getByLabel(`Actions fo
 export const menuItem = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true });
 // The end-to-end tests run with the workspace server, which is where the files are then kept.
 export const SERVER = `http://127.0.0.1:${process.env.PLAYWRIGHT_SERVER_PORT ?? 3010}`;
-export const saved = (page: Page, timeout?: number) => expect(page.locator(".save-status")).toContainText("Saved to Drive", { timeout });
+export const saved = (page: Page, timeout?: number) =>
+  expect(page.locator(".save-status")).toContainText("Saved to Drive", { timeout });
 /** Removes leftover notifications and floating attention cards so prior specs in a shard cannot cover page controls. */
 export async function clearAttention(request: APIRequestContext, server = SERVER) {
   const ids = new Set<string>();
-  const notif = await request.post(`${server}/workspace-api/capabilities/notifications.notification.list`, { data: { limit: 100 } });
-  if (notif.ok()) for (const entry of ((await notif.json()) as { notifications?: { id: string }[] }).notifications ?? []) ids.add(entry.id);
-  const attn = await request.post(`${server}/workspace-api/capabilities/notifications.attention.list`, { data: { status: "todo", limit: 100 } });
-  if (attn.ok()) for (const entry of ((await attn.json()) as { items?: { id: string }[] }).items ?? []) ids.add(entry.id);
-  if (ids.size) await request.post(`${server}/workspace-api/capabilities/notifications.notification.remove`, { data: { ids: [...ids] } });
+  const notif = await request.post(`${server}/workspace-api/capabilities/notifications.notification.list`, {
+    data: { limit: 100 },
+  });
+  if (notif.ok())
+    for (const entry of ((await notif.json()) as { notifications?: { id: string }[] }).notifications ?? [])
+      ids.add(entry.id);
+  const attn = await request.post(`${server}/workspace-api/capabilities/notifications.attention.list`, {
+    data: { status: "todo", limit: 100 },
+  });
+  if (attn.ok())
+    for (const entry of ((await attn.json()) as { items?: { id: string }[] }).items ?? []) ids.add(entry.id);
+  if (ids.size)
+    await request.post(`${server}/workspace-api/capabilities/notifications.notification.remove`, {
+      data: { ids: [...ids] },
+    });
 }
 
 /** Each case starts from a workspace without files; its browser then moves in the sample files it starts with. */
@@ -135,10 +172,26 @@ export const startEmpty = async ({ request }: { request: APIRequestContext }) =>
 };
 
 const PRODUCT_ROUTES: Record<string, string> = {
-  Drive: "#/", Docs: "#/doc", "Smart Docs": "#/smartdoc", Sheets: "#/sheet", Slides: "#/slide",
-  "Smart Tables": "#/base", Whiteboard: "#/board", PDF: "#/pdf", Forms: "#/forms",
-  Chat: "#/chat", Mail: "#/mail", Calendar: "#/calendar", Tasks: "#/tasks", Meet: "#/meet", Contacts: "#/contacts",
-  Groups: "#/groups", Studio: "#/flows", Projects: "#/projects", Sites: "#/sites", Admin: "#/admin",
+  Drive: "#/",
+  Docs: "#/doc",
+  "Smart Docs": "#/smartdoc",
+  Sheets: "#/sheet",
+  Slides: "#/slide",
+  "Smart Tables": "#/base",
+  Whiteboard: "#/board",
+  PDF: "#/pdf",
+  Forms: "#/forms",
+  Chat: "#/chat",
+  Mail: "#/mail",
+  Calendar: "#/calendar",
+  Tasks: "#/tasks",
+  Meet: "#/meet",
+  Contacts: "#/contacts",
+  Groups: "#/groups",
+  Studio: "#/flows",
+  Projects: "#/projects",
+  Sites: "#/sites",
+  Admin: "#/admin",
 };
 
 /** Goes from Drive to a product's home page through the active interface pack's workspace navigation. */
@@ -150,7 +203,10 @@ export async function openProduct(page: Page, name: string) {
   if (await rail.count()) {
     if (name === "Admin") {
       const topAdmin = page.getByTestId("slack-topbar-admin");
-      if (await topAdmin.count()) { await topAdmin.click(); return; }
+      if (await topAdmin.count()) {
+        await topAdmin.click();
+        return;
+      }
     }
     const onRail = rail.getByRole("link", { name, exact: true });
     if (await onRail.count()) {
@@ -173,7 +229,7 @@ export async function openProduct(page: Page, name: string) {
   // Keep the fixture's page and its request hooks. The launcher popup itself is exercised in home.spec.ts.
   const tile = page.locator(".apps-card").getByRole("link", { name, exact: true });
   await expect(tile).toBeVisible();
-  const href = await tile.evaluate(link => (link as HTMLAnchorElement).href);
+  const href = await tile.evaluate((link) => (link as HTMLAnchorElement).href);
   await page.keyboard.press("Escape");
   await page.goto(href);
 }
@@ -183,13 +239,15 @@ export async function menu(page: Page, ...path: string[]) {
   const [top, ...rest] = path;
   await page.getByRole("menubar").getByRole("menuitem", { name: top, exact: true }).click();
   // Entries are matched by their label alone: the accessible name of some also carries the shortcut.
-  for (const name of rest) await page.getByRole("menu").locator(".ow-menu-label").getByText(name, { exact: true }).last().click();
+  for (const name of rest)
+    await page.getByRole("menu").locator(".ow-menu-label").getByText(name, { exact: true }).last().click();
 }
 
 /** Runs an entry from a compact/floating editor's single dropdown menu (More actions or product logo menu). */
 export async function editorMenu(page: Page, ...path: string[]) {
   await page.locator(".editor-shell button.editor-more, .editor-shell button.editor-float-menu").first().click();
-  for (const name of path) await page.getByRole("menu").locator(".ow-menu-label").getByText(name, { exact: true }).last().click();
+  for (const name of path)
+    await page.getByRole("menu").locator(".ow-menu-label").getByText(name, { exact: true }).last().click();
 }
 export const resource = (snapshot: { data: { resources?: { name: string; data: string }[] } }, name: string) =>
   snapshot.data.resources?.find((entry) => entry.name === name)?.data ?? "";
@@ -210,21 +268,40 @@ export async function downloadSnapshot(page: Page) {
 
 /** Calls a tool of the workspace's MCP endpoint, as a program does, and answers what it gave back. */
 export async function tool(request: APIRequestContext, name: string, input: object, server = SERVER, endpoint = "") {
-  return JSON.parse((await (await request.post(`${server}/workspace-api/mcp${endpoint}`, {
-    headers: { Accept: "application/json, text/event-stream" }, data: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: input } },
-  })).json()).result.content[0].text);
+  return JSON.parse(
+    (
+      await (
+        await request.post(`${server}/workspace-api/mcp${endpoint}`, {
+          headers: { Accept: "application/json, text/event-stream" },
+          data: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: input } },
+        })
+      ).json()
+    ).result.content[0].text,
+  );
 }
 
 /** A spreadsheet made by a program, for a case that is about what the page does with one. */
 export async function madeSheet(request: APIRequestContext) {
   const tool = (name: string, input: object) => toolOf(request, name, input);
-  const book = await tool("office_document_create", { kind: "sheet", name: "Budget", rows: [["Item", "Cost", "Qty", "Total"], ["Pens", 1.5, 10, "=B2*C2"]] });
-  return { book, read: async (range: string) => (await tool("office_sheet_read", { id: book.id, range })).values[0][0], entry: async () => (await tool("drive_file_list", {})).find((file: { id: string }) => file.id === book.id) };
+  const book = await tool("office_document_create", {
+    kind: "sheet",
+    name: "Budget",
+    rows: [
+      ["Item", "Cost", "Qty", "Total"],
+      ["Pens", 1.5, 10, "=B2*C2"],
+    ],
+  });
+  return {
+    book,
+    read: async (range: string) => (await tool("office_sheet_read", { id: book.id, range })).values[0][0],
+    entry: async () => (await tool("drive_file_list", {})).find((file: { id: string }) => file.id === book.id),
+  };
 }
 
 const toolOf = tool;
 
 type Cells = Record<number, Record<number, { v?: unknown }>>;
 /** The cells of a downloaded spreadsheet's first sheet. */
-export const firstSheet = (snapshot: { data: { sheetOrder: string[]; sheets: Record<string, { cellData?: Cells }> } }): Cells =>
-  snapshot.data.sheets[snapshot.data.sheetOrder[0]].cellData ?? {};
+export const firstSheet = (snapshot: {
+  data: { sheetOrder: string[]; sheets: Record<string, { cellData?: Cells }> };
+}): Cells => snapshot.data.sheets[snapshot.data.sheetOrder[0]].cellData ?? {};

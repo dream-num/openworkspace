@@ -1,11 +1,26 @@
-import type { DataBinding, HomeTheme, SiteAnnouncementBanner, SiteFile, SiteLanguages, SiteNavigationItem, SitePerson, SiteTheme } from "@open-workspace/sites-contracts";
+import type {
+  DataBinding,
+  HomeTheme,
+  SiteAnnouncementBanner,
+  SiteFile,
+  SiteLanguages,
+  SiteNavigationItem,
+  SitePerson,
+  SiteTheme,
+} from "@open-workspace/sites-contracts";
 
 /**
  * A version's theme, navigation and logo: `null` theme is the default one. And its bindings to sheets (S2), absent for
  * none: what each points at and which fields it has, never data. They are part of the version, so a release fixes them
  * with its pages (SITE-11). And its languages (G8), absent where it declares none.
  */
-export interface SiteSettings { theme: SiteTheme | null; navigation: SiteNavigationItem[]; logo: string | null; bindings?: DataBinding[]; languages?: SiteLanguages }
+export interface SiteSettings {
+  theme: SiteTheme | null;
+  navigation: SiteNavigationItem[];
+  logo: string | null;
+  bindings?: DataBinding[];
+  languages?: SiteLanguages;
+}
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -85,7 +100,11 @@ export interface StoredProposal {
   decidedBy: SitePerson | null;
 }
 
-export interface RetainedFile { source: string; hash: string; key: string }
+export interface RetainedFile {
+  source: string;
+  hash: string;
+  key: string;
+}
 
 /** The company home of an organization (docs/design/sites.md, section 3): which Site it is and how the workspace draws it. */
 export interface StoredHome {
@@ -158,4 +177,7 @@ export interface SitesRepository {
   atomically<T>(change: (store: SitesRepository) => Promise<T>): Promise<T>;
 }
 
-export const SITES_REPOSITORY = token<SitesRepository>("sites.repository", "the Sites' drafts, versions, releases and proposals, and the company home");
+export const SITES_REPOSITORY = token<SitesRepository>(
+  "sites.repository",
+  "the Sites' drafts, versions, releases and proposals, and the company home",
+);

@@ -1,19 +1,34 @@
-import { normalizeAnchorQuote, QUOTE_CONTEXT_MAX_CHARS, type PassageAnchor, type PassageAnchorQuote, type PassageField, type SourcePassage } from "@open-workspace/core/knowledge";
-import { BaseFieldType, type IBaseSnapshot, type IDocumentData, type IWorkbookData } from "@univerjs/core";
+import {
+  normalizeAnchorQuote,
+  QUOTE_CONTEXT_MAX_CHARS,
+  type PassageAnchor,
+  type PassageAnchorQuote,
+  type PassageField,
+  type SourcePassage,
+} from "@open-workspace/core/knowledge";
 import { getBoardConnectorLabelText, type IBoardData, type IBoardPageElement } from "@univerjs-pro/boards";
-import { indexPdf } from "./knowledge-pdf.ts";
 import type { IPdfUnitData } from "@univerjs-pro/pdfs";
 import type { ISlideData } from "@univerjs-pro/slides";
-import { slideElementText } from "./slide-text.ts";
-import { indexWorkbook, type SheetDependencies } from "./knowledge-sheet.ts";
+import { BaseFieldType, type IBaseSnapshot, type IDocumentData, type IWorkbookData } from "@univerjs/core";
 import { commentLocations, visibleBoardPages, visibleSlides } from "./knowledge-comments.ts";
+import { indexPdf } from "./knowledge-pdf.ts";
+import { indexWorkbook, type SheetDependencies } from "./knowledge-sheet.ts";
+import { slideElementText } from "./slide-text.ts";
 
-export type AddPassage = (anchor: SourcePassage["anchor"], text: string | undefined, field?: SourcePassage["field"], key?: string) => void;
+export type AddPassage = (
+  anchor: SourcePassage["anchor"],
+  text: string | undefined,
+  field?: SourcePassage["field"],
+  key?: string,
+) => void;
 
 export function sourceLanguage(tag: unknown) {
   if (typeof tag !== "string" || !tag) return "und";
-  try { return Intl.getCanonicalLocales(tag.replace(/^([a-z]{2,3})([A-Z]{2})$/, "$1-$2"))[0] ?? "und"; }
-  catch { return "und"; }
+  try {
+    return Intl.getCanonicalLocales(tag.replace(/^([a-z]{2,3})([A-Z]{2})$/, "$1-$2"))[0] ?? "und";
+  } catch {
+    return "und";
+  }
 }
 const plain = (s: string) => s.replace(/[\u0000-\u0008\u000b-\u001f]/gu, " ").trim();
 
@@ -34,18 +49,23 @@ function sliceBoundedWindow(text: string, start: number, end: number): string {
 
 function cleanContext(text: string | undefined, side: "prefix" | "suffix"): string | undefined {
   if (typeof text !== "string" || !text) return undefined;
-  const bounded = text.length > QUOTE_CONTEXT_WINDOW_UNITS
-    ? side === "prefix"
-      ? sliceBoundedWindow(text, text.length - QUOTE_CONTEXT_WINDOW_UNITS, text.length)
-      : sliceBoundedWindow(text, 0, QUOTE_CONTEXT_WINDOW_UNITS)
-    : text;
+  const bounded =
+    text.length > QUOTE_CONTEXT_WINDOW_UNITS
+      ? side === "prefix"
+        ? sliceBoundedWindow(text, text.length - QUOTE_CONTEXT_WINDOW_UNITS, text.length)
+        : sliceBoundedWindow(text, 0, QUOTE_CONTEXT_WINDOW_UNITS)
+      : text;
   const normalized = bounded.replace(/\r\n|\r/gu, "\n").replace(/[\u0000-\u0008\u000b-\u001f]/gu, " ");
   const trimmed = side === "prefix" ? normalized.trimStart() : normalized.trimEnd();
   return trimmed.trim().length > 0 ? trimmed : undefined;
 }
 
 /** Builds a normalized `PassageAnchorQuote` (exact + <=32 code point prefix/suffix) for text-bearing Office passages (E.8). */
-export function quoteForText(input: string | undefined, prefix?: string, suffix?: string): PassageAnchorQuote | undefined {
+export function quoteForText(
+  input: string | undefined,
+  prefix?: string,
+  suffix?: string,
+): PassageAnchorQuote | undefined {
   const exact = typeof input === "string" ? plain(input) : "";
   if (!exact) return undefined;
   const boundedPrefix = cleanContext(prefix, "prefix");
@@ -71,21 +91,32 @@ export function addPassage(passages: SourcePassage[], language: string): AddPass
     if (!text) return;
     // Strip variable quote text from the default coordinate key so passage IDs and incremental sheet deltas stay stable.
     const base = coordinateAnchor(anchor);
-    passages.push({ key: key ?? JSON.stringify(field ? [base, field] : base), anchor, language, text, ...(field && { field }) });
+    passages.push({
+      key: key ?? JSON.stringify(field ? [base, field] : base),
+      anchor,
+      language,
+      text,
+      ...(field && { field }),
+    });
   };
 }
 
 function boardText(element: IBoardPageElement) {
   switch (element.type) {
-    case "text": return element.textData?.body?.dataStream ?? element.text;
-    case "placeholder": return element.text;
+    case "text":
+      return element.textData?.body?.dataStream ?? element.text;
+    case "placeholder":
+      return element.text;
     case "shape": {
       const text = element.shapeData?.shapeText;
-      return text && "dataModel" in text ? text.dataModel?.doc?.body?.dataStream ?? text.text : text?.text;
+      return text && "dataModel" in text ? (text.dataModel?.doc?.body?.dataStream ?? text.text) : text?.text;
     }
-    case "container": return element.containerData?.titleVisible !== false ? element.containerData?.title : undefined;
-    case "connector": return element.connectorData?.labels?.map(getBoardConnectorLabelText).join("\n");
-    default: return undefined;
+    case "container":
+      return element.containerData?.titleVisible !== false ? element.containerData?.title : undefined;
+    case "connector":
+      return element.connectorData?.labels?.map(getBoardConnectorLabelText).join("\n");
+    default:
+      return undefined;
   }
 }
 
@@ -100,20 +131,37 @@ function indexBase(base: IBaseSnapshot, add: AddPassage, done?: () => boolean) {
       for (const fieldId of table.fieldOrder ?? []) {
         const field = table.fields?.[fieldId];
         if (!field || field.system || field.type === BaseFieldType.Attachment) continue;
-        const row = table.rowIndex?.[recordId], col = table.colIndex?.[fieldId];
+        const row = table.rowIndex?.[recordId],
+          col = table.colIndex?.[fieldId];
         const cell = row !== undefined && col !== undefined ? table.cellData?.[row]?.[col] : undefined;
         const value = cell?.p?.body?.dataStream ?? cell?.v ?? record.values?.[fieldId];
         if (value == null) continue;
         let visible: string | undefined;
         if (field.type === BaseFieldType.SingleSelect || field.type === BaseFieldType.MultiSelect) {
           const options = Array.isArray(field.config?.options) ? field.config.options : [];
-          const ids = Array.isArray(value) ? value : table.resources?.multiValueSets?.[String(value)] ?? [value];
-          visible = ids.map(id => options.find(option => typeof option === "string" ? option === id : option?.id === id))
-            .map(option => typeof option === "string" ? option : option?.name).filter(Boolean).join(", ");
+          const ids = Array.isArray(value) ? value : (table.resources?.multiValueSets?.[String(value)] ?? [value]);
+          visible = ids
+            .map((id) => options.find((option) => (typeof option === "string" ? option === id : option?.id === id)))
+            .map((option) => (typeof option === "string" ? option : option?.name))
+            .filter(Boolean)
+            .join(", ");
         } else if (typeof value === "object") {
           if ("text" in value && typeof value.text === "string") visible = value.text;
-        } else if ([BaseFieldType.Text, BaseFieldType.Number, BaseFieldType.Currency, BaseFieldType.Progress, BaseFieldType.Rating,
-          BaseFieldType.Checkbox, BaseFieldType.Date, BaseFieldType.Email, BaseFieldType.Phone, BaseFieldType.Formula, BaseFieldType.Link].includes(field.type)) {
+        } else if (
+          [
+            BaseFieldType.Text,
+            BaseFieldType.Number,
+            BaseFieldType.Currency,
+            BaseFieldType.Progress,
+            BaseFieldType.Rating,
+            BaseFieldType.Checkbox,
+            BaseFieldType.Date,
+            BaseFieldType.Email,
+            BaseFieldType.Phone,
+            BaseFieldType.Formula,
+            BaseFieldType.Link,
+          ].includes(field.type)
+        ) {
           visible = String(value);
         }
         if (visible?.trim()) parts.push(field.name + ": " + visible);
@@ -123,7 +171,12 @@ function indexBase(base: IBaseSnapshot, add: AddPassage, done?: () => boolean) {
   }
 }
 
-export function officePassages(kind: string, snapshot: unknown, includeSnapshotComments = true, dependencies?: SheetDependencies): SourcePassage[] {
+export function officePassages(
+  kind: string,
+  snapshot: unknown,
+  includeSnapshotComments = true,
+  dependencies?: SheetDependencies,
+): SourcePassage[] {
   const passages: SourcePassage[] = [];
   const add = addPassage(passages, sourceLanguage((snapshot as { locale?: string } | null)?.locale));
   visitOfficePassages(kind, snapshot, add, includeSnapshotComments, dependencies);
@@ -131,23 +184,44 @@ export function officePassages(kind: string, snapshot: unknown, includeSnapshotC
 }
 
 /** Drafts have no shared search index. Retain only one page and stop on the first extra match. */
-export function searchOfficePassages(kind: string, snapshot: unknown, terms: string[], field: PassageField | undefined, start: number, limit: number) {
+export function searchOfficePassages(
+  kind: string,
+  snapshot: unknown,
+  terms: string[],
+  field: PassageField | undefined,
+  start: number,
+  limit: number,
+) {
   const passages: { anchor: PassageAnchor; text: string; field: PassageField }[] = [];
   let skip = start;
   let more = false;
-  visitOfficePassages(kind, snapshot, (anchor, input, actual = "body") => {
-    if (more || !input || (field ? field !== actual : actual === "formula")) return;
-    const text = plain(input);
-    const normalized = text.normalize("NFKC").toLowerCase();
-    if (!text || !terms.every(term => normalized.includes(term))) return;
-    if (skip > 0) skip--;
-    else if (passages.length < limit) passages.push({ anchor, text, field: actual });
-    else more = true;
-  }, true, undefined, () => more);
+  visitOfficePassages(
+    kind,
+    snapshot,
+    (anchor, input, actual = "body") => {
+      if (more || !input || (field ? field !== actual : actual === "formula")) return;
+      const text = plain(input);
+      const normalized = text.normalize("NFKC").toLowerCase();
+      if (!text || !terms.every((term) => normalized.includes(term))) return;
+      if (skip > 0) skip--;
+      else if (passages.length < limit) passages.push({ anchor, text, field: actual });
+      else more = true;
+    },
+    true,
+    undefined,
+    () => more,
+  );
   return { passages, more };
 }
 
-function visitOfficePassages(kind: string, snapshot: unknown, add: AddPassage, includeSnapshotComments: boolean, dependencies?: SheetDependencies, done?: () => boolean) {
+function visitOfficePassages(
+  kind: string,
+  snapshot: unknown,
+  add: AddPassage,
+  includeSnapshotComments: boolean,
+  dependencies?: SheetDependencies,
+  done?: () => boolean,
+) {
   if (!snapshot || typeof snapshot !== "object") return;
   if (kind === "doc" || kind === "smartdoc") {
     const doc = snapshot as IDocumentData;
@@ -165,12 +239,16 @@ function visitOfficePassages(kind: string, snapshot: unknown, add: AddPassage, i
         const prefix = sliceBoundedWindow(stream, trimmedStart - QUOTE_CONTEXT_WINDOW_UNITS, trimmedStart);
         const suffix = sliceBoundedWindow(stream, trimmedEnd, trimmedEnd + QUOTE_CONTEXT_WINDOW_UNITS);
         const quote = quoteForText(raw, prefix, suffix);
-        add({ kind: "paragraph", start: match.index, ...(segmentId ? { segmentId } : {}), ...(quote ? { quote } : {}) }, raw);
+        add(
+          { kind: "paragraph", start: match.index, ...(segmentId ? { segmentId } : {}), ...(quote ? { quote } : {}) },
+          raw,
+        );
       }
     };
     collect(doc.body);
     if (done?.()) return;
-    for (const [segmentId, segment] of [...Object.entries(doc.headers ?? {}), ...Object.entries(doc.footers ?? {})]) collect(segment?.body, segmentId);
+    for (const [segmentId, segment] of [...Object.entries(doc.headers ?? {}), ...Object.entries(doc.footers ?? {})])
+      collect(segment?.body, segmentId);
   } else if (kind === "sheet") {
     indexWorkbook(snapshot as IWorkbookData, add, dependencies, done);
   } else if (kind === "slide") {
@@ -200,12 +278,22 @@ function visitOfficePassages(kind: string, snapshot: unknown, add: AddPassage, i
   }
   if (includeSnapshotComments && !done?.()) {
     for (const { subUnitId, thread } of commentLocations(kind, snapshot)) {
-      for (const comment of [thread, ...thread.children ?? []]) {
+      for (const comment of [thread, ...(thread.children ?? [])]) {
         if (done?.()) return;
         if (comment.threadId === thread.threadId && comment.id) {
           const text = comment.text?.dataStream;
           const quote = quoteForText(text);
-          add({ kind: "comment", subUnitId, threadId: thread.threadId, commentId: comment.id, ...(quote ? { quote } : {}) }, text, "comment");
+          add(
+            {
+              kind: "comment",
+              subUnitId,
+              threadId: thread.threadId,
+              commentId: comment.id,
+              ...(quote ? { quote } : {}),
+            },
+            text,
+            "comment",
+          );
         }
       }
     }

@@ -19,5 +19,5 @@ export default {
   fieldAccess: "Pilih tabel pintar yang dapat Anda edit.",
   fieldChanged: "Kolom tertaut berubah. Editor formulir harus memilihnya lagi.",
   invalidBinding: "Pilih setiap kolom sekali dari tabel yang sama. Periksa jenis dan pilihan kolom.",
-  options: ["Opsi 1","Opsi 2"],
+  options: ["Opsi 1", "Opsi 2"],
 };

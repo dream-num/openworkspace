@@ -1,6 +1,16 @@
 import { expect, test } from "@playwright/test";
+import {
+  api,
+  call,
+  closeAccounts,
+  prepareAccounts,
+  sessionUserId,
+  setAccountLanguage,
+  visit,
+  workIn,
+  workTogetherInNewOrganization,
+} from "./support/accounts";
 import { expandAdmin } from "./support/admin";
-import { api, call, closeAccounts, prepareAccounts, sessionUserId, setAccountLanguage, visit, workIn, workTogetherInNewOrganization } from "./support/accounts";
 
 type Setting = { key: string; own?: { version: number }; effective: { value?: unknown } };
 
@@ -8,7 +18,9 @@ test("Account groups expose each visible key once and retain a mobile draft acro
   const pages = await prepareAccounts(browser, "Hedy Lamarr");
   const [page, security] = pages;
   try {
-    const workspace = await call<{ id: string }>(page, "organization.organization.create", { name: "Policy test " + Date.now() });
+    const workspace = await call<{ id: string }>(page, "organization.organization.create", {
+      name: "Policy test " + Date.now(),
+    });
     await workIn(page, workspace.id);
     await page.setViewportSize({ width: 390, height: 844 });
     await visit(page, "#/admin/identity");
@@ -25,9 +37,13 @@ test("Account groups expose each visible key once and retain a mobile draft acro
     await groups.last().press("Home");
     await expect(groups.first()).toBeFocused();
     await filter.fill("identity.");
-    const settings = (await call<Setting[]>(page, "admin.setting.list", { scope: "organization" })).filter(row => row.key.startsWith("identity."));
-    const keys = await page.locator(".ad-main [data-setting-key^='identity.']").evaluateAll(rows => rows.map(row => row.getAttribute("data-setting-key")).sort());
-    expect(keys).toEqual(settings.map(row => row.key).sort());
+    const settings = (await call<Setting[]>(page, "admin.setting.list", { scope: "organization" })).filter((row) =>
+      row.key.startsWith("identity."),
+    );
+    const keys = await page
+      .locator(".ad-main [data-setting-key^='identity.']")
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-setting-key")).sort());
+    expect(keys).toEqual(settings.map((row) => row.key).sort());
     expect(keys.length).toBeGreaterThanOrEqual(41);
     await filter.fill("SCIM");
     await filter.press("Enter");
@@ -59,13 +75,15 @@ test("Account groups expose each visible key once and retain a mobile draft acro
     await expect(row.getByRole("spinbutton")).toHaveCount(0);
     await expect(row).toContainText("168");
     const updated = await call<Setting[]>(page, "admin.setting.list", { scope: "organization" });
-    expect(updated.find(item => item.key === "identity.sessionMaxHours")?.effective.value).toBe(168);
+    expect(updated.find((item) => item.key === "identity.sessionMaxHours")?.effective.value).toBe(168);
     await setAccountLanguage(page, "zh-CN");
     await visit(page, "#/admin/identity");
     await expect(page.getByRole("heading", { name: "账号与登录策略" })).toBeVisible();
     await page.locator(".ad-identity-search input").fill("SCIM");
     await expect(scim).toContainText("由 SCIM 管理部门树");
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
 test("Account search, draft counts and app access follow changes to an assigned role", async ({ browser }) => {
@@ -75,9 +93,15 @@ test("Account search, draft counts and app access follow changes to an assigned 
     await workTogetherInNewOrganization(owner, member, "Limited policies " + Date.now());
     const principalId = await sessionUserId(member);
     async function assign(privilege: string) {
-      const role = await call<{ id: string }>(owner, "admin.role.create", { name: "Review " + privilege, privileges: [privilege] });
+      const role = await call<{ id: string }>(owner, "admin.role.create", {
+        name: "Review " + privilege,
+        privileges: [privilege],
+      });
       return call<{ id: string }>(owner, "admin.role.assignment.assign", {
-        roleId: role.id, principalKind: "user", principalId, scopeKind: "organization",
+        roleId: role.id,
+        principalKind: "user",
+        principalId,
+        scopeKind: "organization",
       });
     }
     await assign("identity.scim.manage");
@@ -120,27 +144,35 @@ test("Account search, draft counts and app access follow changes to an assigned 
     await expect(rows).toHaveAttribute("data-setting-key", "identity.scim.ownsDepartmentTree");
     await expect(appLink).toHaveCount(0);
     await expect(member.getByRole("spinbutton")).toHaveCount(0);
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("One priority override survives filters and a concurrent change without rewriting unknown types", async ({ browser }) => {
+test("One priority override survives filters and a concurrent change without rewriting unknown types", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const [page] = pages;
   try {
-    const workspace = await call<{ id: string }>(page, "organization.organization.create", { name: "Priority test " + Date.now() });
+    const workspace = await call<{ id: string }>(page, "organization.organization.create", {
+      name: "Priority test " + Date.now(),
+    });
     await workIn(page, workspace.id);
     const key = "notifications.attention.kindOverrides";
-    const read = async () => (await call<Setting[]>(page, "admin.setting.list", { scope: "organization" })).find(item => item.key === key)!;
+    const read = async () =>
+      (await call<Setting[]>(page, "admin.setting.list", { scope: "organization" })).find((item) => item.key === key)!;
     const { kinds } = await call<{ kinds: { id: string }[] }>(page, "notifications.attention.kinds");
     const [one, other] = kinds;
     await page.setViewportSize({ width: 390, height: 844 });
     await visit(page, "#/admin/p/notifications.settings/attention");
     const filter = page.getByRole("searchbox", { name: "Filter notification types" });
     await expect(filter).toBeInViewport();
-    for (const key of ["p0cap", "escalation", "collapse"]) await expect(page.getByTestId("admin-attention-" + key)).toBeInViewport();
+    for (const key of ["p0cap", "escalation", "collapse"])
+      await expect(page.getByTestId("admin-attention-" + key)).toBeInViewport();
     await expect(page.locator(".nt-kind-group").first()).toBeVisible();
     await expect(page.locator(".nt-kind-editor")).toHaveCount(0);
-    const height = await page.locator(".ad-main").evaluate(main => main.scrollHeight);
+    const height = await page.locator(".ad-main").evaluate((main) => main.scrollHeight);
     expect(kinds.length).toBeGreaterThanOrEqual(53);
     expect(height).toBeLessThanOrEqual(1576);
     await filter.fill(one.id);
@@ -156,7 +188,11 @@ test("One priority override survives filters and a concurrent change without rew
     await filter.fill(one.id);
     await expect(field).toHaveValue("037");
     const concurrent = [other.id + ":P1:45", "future.module:P2:23"];
-    await call(page, "admin.setting.change", { key, value: concurrent, expectedVersion: (await read()).own?.version ?? 0 });
+    await call(page, "admin.setting.change", {
+      key,
+      value: concurrent,
+      expectedVersion: (await read()).own?.version ?? 0,
+    });
     const save = page.getByTestId("admin-attention-save-overrides");
     await save.click();
     await expect(page.getByRole("alert").filter({ hasText: /Review the latest/ })).toBeVisible();
@@ -168,7 +204,9 @@ test("One priority override survives filters and a concurrent change without rew
     await field.fill("037");
     await expect(save).toBeDisabled();
     await field.fill("42");
-    await page.evaluate(() => { location.hash = "#/admin"; });
+    await page.evaluate(() => {
+      location.hash = "#/admin";
+    });
     await expect(field).toHaveCount(0);
     await page.goBack();
     await expect(filter).toHaveValue(one.id);
@@ -180,7 +218,11 @@ test("One priority override survives filters and a concurrent change without rew
     await expect.poll(async () => (await read()).effective.value).toEqual(concurrent);
     await field.fill("26");
     const sameKind = [...concurrent, one.id + "::12"];
-    await call(page, "admin.setting.change", { key, value: sameKind, expectedVersion: (await read()).own?.version ?? 0 });
+    await call(page, "admin.setting.change", {
+      key,
+      value: sameKind,
+      expectedVersion: (await read()).own?.version ?? 0,
+    });
     await save.click();
     const rebase = page.getByRole("button", { name: "Keep my draft against the current value" });
     await expect(rebase).toBeVisible();
@@ -190,14 +232,20 @@ test("One priority override survives filters and a concurrent change without rew
     await rebase.click();
     await save.click();
     await expect.poll(async () => (await read()).effective.value).toEqual([...concurrent, one.id + "::26"]);
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("An uncertain notice checks the original record before it can retry the reviewed submission", async ({ browser }) => {
+test("An uncertain notice checks the original record before it can retry the reviewed submission", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const [page] = pages;
   try {
-    const workspace = await call<{ id: string }>(page, "organization.organization.create", { name: "Notice review " + Date.now() });
+    const workspace = await call<{ id: string }>(page, "organization.organization.create", {
+      name: "Notice review " + Date.now(),
+    });
     await workIn(page, workspace.id);
     await page.setViewportSize({ width: 390, height: 844 });
     await visit(page, "#/admin/p/notifications.notices");
@@ -218,7 +266,9 @@ test("An uncertain notice checks the original record before it can retry the rev
     await expect(dialog).toContainText("Maintenance at noon.");
     await page.keyboard.press("Escape");
     await expect(review).toBeFocused();
-    await page.evaluate(() => { location.hash = "#/admin"; });
+    await page.evaluate(() => {
+      location.hash = "#/admin";
+    });
     await expect(form).toHaveCount(0);
     await page.goBack();
     await expect(form.getByRole("textbox", { name: "Title", exact: true })).toHaveValue(title);
@@ -230,22 +280,27 @@ test("An uncertain notice checks the original record before it can retry the rev
     await review.click();
     const attempts: string[] = [];
     const checks: string[] = [];
-    page.on("request", request => {
-      if (request.url().endsWith("/capabilities/notifications.notice.send")) attempts.push(request.headers()["idempotency-key"]);
+    page.on("request", (request) => {
+      if (request.url().endsWith("/capabilities/notifications.notice.send"))
+        attempts.push(request.headers()["idempotency-key"]);
     });
     // The server saved the notice, but both its response and the first receipt lookup are lost.
-    await page.route("**/capabilities/notifications.notice.list", async route => {
+    await page.route("**/capabilities/notifications.notice.list", async (route) => {
       const { id } = route.request().postDataJSON();
       if (!id) return route.continue();
       checks.push(id);
       if (checks.length === 1) return route.abort("failed");
       await route.continue();
     });
-    await page.route("**/capabilities/notifications.notice.send", async route => {
-      const response = await route.fetch();
-      expect(response.status()).toBe(200);
-      await route.abort("failed");
-    }, { times: 1 });
+    await page.route(
+      "**/capabilities/notifications.notice.send",
+      async (route) => {
+        const response = await route.fetch();
+        expect(response.status()).toBe(200);
+        await route.abort("failed");
+      },
+      { times: 1 },
+    );
     const confirm = dialog.getByRole("button", { name: /Send to Notice review/ });
     await confirm.click();
     const uncertain = form.getByRole("alert").filter({ hasText: "Delivery is unconfirmed" });
@@ -258,14 +313,14 @@ test("An uncertain notice checks the original record before it can retry the rev
     await expect(uncertain).toHaveCount(0);
     expect(attempts).toHaveLength(1);
     expect(checks).toEqual([checks[0], checks[0]]);
-    expect((await sent()).map(notice => notice.title)).toEqual([title]);
+    expect((await sent()).map((notice) => notice.title)).toEqual([title]);
 
     // This time the request never reached the server. The same title cannot prove submission.
     await form.getByRole("radio", { name: "Everyone in the organization" }).check();
     await form.getByRole("textbox", { name: "Title", exact: true }).fill(title);
     await form.getByRole("textbox", { name: "Notice", exact: true }).fill("Maintenance at four.");
     await review.click();
-    await page.route("**/capabilities/notifications.notice.send", route => route.abort("failed"), { times: 1 });
+    await page.route("**/capabilities/notifications.notice.send", (route) => route.abort("failed"), { times: 1 });
     await confirm.click();
     await expect(uncertain).toBeVisible();
     await expect(review.first()).toBeDisabled();
@@ -275,34 +330,46 @@ test("An uncertain notice checks the original record before it can retry the rev
     expect(attempts).toHaveLength(2);
     expect(attempts[1]).not.toBe(attempts[0]);
     await expect(dialog).toContainText("Maintenance at four.");
-    await confirm.evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
+    await confirm.evaluate((button: HTMLButtonElement) => {
+      button.click();
+      button.click();
+    });
     await expect(form.getByRole("status")).toHaveText("The notice is on its way.");
     expect(attempts).toEqual([attempts[0], attempts[1], attempts[1]]);
-    expect((await sent()).map(notice => notice.title)).toEqual([title, title]);
+    expect((await sent()).map((notice) => notice.title)).toEqual([title, title]);
 
     // Even a 200 with the right id is insufficient without a delivery state and matching content.
     await form.getByRole("radio", { name: "Everyone in the organization" }).check();
     await form.getByRole("textbox", { name: "Title", exact: true }).fill(title);
     await form.getByRole("textbox", { name: "Notice", exact: true }).fill("Maintenance cancelled.");
     await review.click();
-    await page.route("**/capabilities/notifications.notice.send", async route => {
-      const response = await route.fetch();
-      const { id, title, text } = await response.json();
-      await route.fulfill({ json: { id, title, text } });
-    }, { times: 1 });
+    await page.route(
+      "**/capabilities/notifications.notice.send",
+      async (route) => {
+        const response = await route.fetch();
+        const { id, title, text } = await response.json();
+        await route.fulfill({ json: { id, title, text } });
+      },
+      { times: 1 },
+    );
     await confirm.click();
     await expect(form.getByRole("status")).toHaveText(/on its way|Sent to 1 person/);
     expect(checks).toHaveLength(4);
     expect(attempts).toHaveLength(4);
     expect(await sent()).toHaveLength(3);
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("Account drafts survive Admin navigation without crossing organizations or adopting another writer's version", async ({ browser }) => {
+test("Account drafts survive Admin navigation without crossing organizations or adopting another writer's version", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const [page] = pages;
   try {
-    const make = (name: string) => call<{ id: string }>(page, "organization.organization.create", { name: name + Date.now() });
+    const make = (name: string) =>
+      call<{ id: string }>(page, "organization.organization.create", { name: name + Date.now() });
     const first = await make("Policy A ");
     const second = await make("Policy B ");
     await workIn(page, first.id);
@@ -339,23 +406,31 @@ test("Account drafts survive Admin navigation without crossing organizations or 
     await expect(overlap.getByRole("button", { name: "Change", exact: true })).toBeVisible();
     await expect(overlap.getByRole("spinbutton")).toHaveCount(0);
     const settings = await call<Setting[]>(page, "admin.setting.list", { scope: "organization" });
-    expect(settings.find(row => row.key === "identity.credentialOverlapHours")?.effective.value).toBe(24);
-  } finally { await closeAccounts(pages); }
+    expect(settings.find((row) => row.key === "identity.credentialOverlapHours")?.effective.value).toBe(24);
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("The mobile P0 daily cap takes effect without dropping urgent items or changing the other defaults", async ({ browser }) => {
+test("The mobile P0 daily cap takes effect without dropping urgent items or changing the other defaults", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const [page] = pages;
   try {
-    const workspace = await call<{ id: string }>(page, "organization.organization.create", { name: "Cap test " + Date.now() });
+    const workspace = await call<{ id: string }>(page, "organization.organization.create", {
+      name: "Cap test " + Date.now(),
+    });
     await workIn(page, workspace.id);
     await page.setViewportSize({ width: 390, height: 844 });
     await visit(page, "#/admin/p/notifications.settings/attention");
     const field = page.getByTestId("admin-attention-p0cap");
     const save = page.locator(".nt-admin-policy-row").filter({ has: field }).getByRole("button", { name: "Save" });
     await expect(field).toHaveValue("5");
-    const settings = async () => (await call<Setting[]>(page, "admin.setting.list", { scope: "organization" }))
-      .filter(item => item.key.startsWith("notifications.attention."));
+    const settings = async () =>
+      (await call<Setting[]>(page, "admin.setting.list", { scope: "organization" })).filter((item) =>
+        item.key.startsWith("notifications.attention."),
+      );
     const key = "notifications.attention.p0DailyCap";
     const initial = await settings();
     await field.fill("0");
@@ -366,25 +441,39 @@ test("The mobile P0 daily cap takes effect without dropping urgent items or chan
     await save.click();
     await expect(page.getByText("Attention policy saved.")).toBeVisible();
     const after = await settings();
-    expect(after.find(item => item.key === key)?.effective.value).toBe(1);
-    expect(after.filter(item => item.key !== key)).toEqual(initial.filter(item => item.key !== key));
+    expect(after.find((item) => item.key === key)?.effective.value).toBe(1);
+    expect(after.filter((item) => item.key !== key)).toEqual(initial.filter((item) => item.key !== key));
     await page.reload();
     await expect(field).toHaveValue("1");
 
-    const incident = async (title: string) => (await call<{ items: { id: string; level: string; popupSuppressed?: boolean }[] }>(
-      page, "notifications.attention.create", { kind: "admin.incident.open", title, level: "P0" })).items[0];
+    const incident = async (title: string) =>
+      (
+        await call<{ items: { id: string; level: string; popupSuppressed?: boolean }[] }>(
+          page,
+          "notifications.attention.create",
+          { kind: "admin.incident.open", title, level: "P0" },
+        )
+      ).items[0];
     const first = await incident("First interruption");
     const second = await incident("Second interruption");
     expect(first.popupSuppressed).toBeUndefined();
     expect(second).toMatchObject({ level: "P0", popupSuppressed: true });
-    const { items } = await call<{ items: { id: string }[] }>(page, "notifications.attention.list", { kind: "admin.incident.open" });
-    expect(items.map(item => item.id)).toEqual(expect.arrayContaining([first.id, second.id]));
-    const alerts = await call<{ cap: number; p0Count: number }[]>(page, "notifications.attention.capalerts", { unacknowledgedOnly: true });
+    const { items } = await call<{ items: { id: string }[] }>(page, "notifications.attention.list", {
+      kind: "admin.incident.open",
+    });
+    expect(items.map((item) => item.id)).toEqual(expect.arrayContaining([first.id, second.id]));
+    const alerts = await call<{ cap: number; p0Count: number }[]>(page, "notifications.attention.capalerts", {
+      unacknowledgedOnly: true,
+    });
     expect(alerts).toContainEqual(expect.objectContaining({ cap: 1, p0Count: 2 }));
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("Knowledge retries a failed source and search without duplicating the source, then respects removal of a reader", async ({ browser }) => {
+test("Knowledge retries a failed source and search without duplicating the source, then respects removal of a reader", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser, "Grace Hopper");
   const [admin, reader] = pages;
   try {
@@ -395,37 +484,64 @@ test("Knowledge retries a failed source and search without duplicating the sourc
     const folder = await call<{ id: string }>(admin, "drive.folder.create", { name: "Quarterly reports" });
     const query = "Juniperscope" + stamp;
     const file = await call<{ id: string }>(admin, "office.document.create", {
-      kind: "doc", folder: folder.id, name, text: query + " confirms the route to quay 418.",
+      kind: "doc",
+      folder: folder.id,
+      name,
+      text: query + " confirms the route to quay 418.",
     });
     await call(admin, "drive.access.grant", { id: file.id, subject, role: "viewer" });
-    const matches = async () => (await call<{ passages: { resource: { id: string } }[] }>(reader, "knowledge.search", { query })).passages;
-    await expect.poll(async () => (await matches()).map(hit => hit.resource.id), { timeout: 20_000 }).toContain(file.id);
+    const matches = async () =>
+      (await call<{ passages: { resource: { id: string } }[] }>(reader, "knowledge.search", { query })).passages;
+    await expect
+      .poll(async () => (await matches()).map((hit) => hit.resource.id), { timeout: 20_000 })
+      .toContain(file.id);
 
     const writes: string[] = [];
-    admin.on("request", request => {
-      if (/capabilities\/(admin\.indexing\.change|knowledge\.search\.rebuild|drive\.folder\.create)$/.test(request.url())) writes.push(request.url());
+    admin.on("request", (request) => {
+      if (
+        /capabilities\/(admin\.indexing\.change|knowledge\.search\.rebuild|drive\.folder\.create)$/.test(request.url())
+      )
+        writes.push(request.url());
     });
-    await admin.route("**/capabilities/admin.indexing.modules", route => route.fulfill({
-      status: 503, json: { code: "unavailable", message: "Sources are unavailable" },
-    }), { times: 1 });
+    await admin.route(
+      "**/capabilities/admin.indexing.modules",
+      (route) =>
+        route.fulfill({
+          status: 503,
+          json: { code: "unavailable", message: "Sources are unavailable" },
+        }),
+      { times: 1 },
+    );
     await visit(admin, "#/admin/knowledge");
     const index = admin.getByRole("region", { name: "Content indexing", exact: true });
     await expect(index.getByRole("alert")).toContainText("Sources are unavailable");
     await index.getByRole("button", { name: "Check again" }).click();
     await index.getByLabel("Folder or shared drive name").fill("Quarterly reports");
     await index.getByRole("button", { name: "Find folders and shared drives" }).click();
-    await admin.route("**/capabilities/knowledge.searchbackend.status", route => route.fulfill({
-      status: 503, json: { code: "unavailable", message: "Index status is unavailable" },
-    }), { times: 1 });
+    await admin.route(
+      "**/capabilities/knowledge.searchbackend.status",
+      (route) =>
+        route.fulfill({
+          status: 503,
+          json: { code: "unavailable", message: "Index status is unavailable" },
+        }),
+      { times: 1 },
+    );
     await index.getByRole("button", { name: "Quarterly reports", exact: true }).click();
     await expect(index.getByRole("alert")).toContainText("Index status is unavailable");
     await index.getByRole("button", { name: "Check again" }).click();
     await expect(index.getByRole("alert")).toHaveCount(0);
     const sample = index.getByRole("searchbox", { name: "Words from the document" });
     await sample.fill(query);
-    await admin.route("**/capabilities/knowledge.search", route => route.fulfill({
-      status: 503, json: { code: "unavailable", message: "Search is unavailable" },
-    }), { times: 1 });
+    await admin.route(
+      "**/capabilities/knowledge.search",
+      (route) =>
+        route.fulfill({
+          status: 503,
+          json: { code: "unavailable", message: "Search is unavailable" },
+        }),
+      { times: 1 },
+    );
     await sample.press("Enter");
     await expect(index.getByRole("alert")).toContainText("Search is unavailable");
     await expect(sample).toHaveValue(query);
@@ -444,8 +560,10 @@ test("Knowledge retries a failed source and search without duplicating the sourc
     await field.clear();
     await expect(results).toHaveCount(0);
     await call(admin, "drive.access.revoke", { id: file.id, subject });
-    const fresh = reader.waitForResponse(response => response.url().endsWith("/capabilities/knowledge.search") &&
-      response.request().postDataJSON().query === query);
+    const fresh = reader.waitForResponse(
+      (response) =>
+        response.url().endsWith("/capabilities/knowledge.search") && response.request().postDataJSON().query === query,
+    );
     await field.fill(query);
     const response = await fresh;
     expect(response.ok()).toBe(true);
@@ -455,7 +573,9 @@ test("Knowledge retries a failed source and search without duplicating the sourc
     await expect(results).not.toContainText("quay 418");
     await expect(results.getByRole("link", { name })).toHaveCount(0);
     await expect(original).toBeVisible();
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
 test("Knowledge indexing alone gives no access to private samples or backend operations", async ({ browser }) => {
@@ -464,17 +584,35 @@ test("Knowledge indexing alone gives no access to private samples or backend ope
   try {
     const stamp = Date.now();
     const workspace = await workTogetherInNewOrganization(owner, operator, "Index operators " + stamp);
-    const role = await call<{ id: string }>(owner, "admin.role.create", { name: "Index operator", privileges: ["admin.indexing.manage"] });
+    const role = await call<{ id: string }>(owner, "admin.role.create", {
+      name: "Index operator",
+      privileges: ["admin.indexing.manage"],
+    });
     const grant = await call<{ id: string }>(owner, "admin.role.assignment.assign", {
-      roleId: role.id, principalKind: "user", principalId: await sessionUserId(operator), scopeKind: "organization",
+      roleId: role.id,
+      principalKind: "user",
+      principalId: await sessionUserId(operator),
+      scopeKind: "organization",
     });
     const query = "PrivateAlmanac" + stamp;
     const folder = await call<{ id: string }>(owner, "drive.folder.create", { name: query });
-    await expect.poll(async () => (await call<{ passages: { resource: { id: string } }[] }>(owner, "knowledge.search", { query }))
-      .passages.map(hit => hit.resource.id), { timeout: 20_000 }).toContain(folder.id);
+    await expect
+      .poll(
+        async () =>
+          (await call<{ passages: { resource: { id: string } }[] }>(owner, "knowledge.search", { query })).passages.map(
+            (hit) => hit.resource.id,
+          ),
+        { timeout: 20_000 },
+      )
+      .toContain(folder.id);
     const operations: string[] = [];
-    operator.on("request", request => {
-      if (/capabilities\/(knowledge\.searchbackend\.|knowledge\.search\.rebuild|chat\.admin\.conversation\.list)/.test(request.url())) operations.push(request.url());
+    operator.on("request", (request) => {
+      if (
+        /capabilities\/(knowledge\.searchbackend\.|knowledge\.search\.rebuild|chat\.admin\.conversation\.list)/.test(
+          request.url(),
+        )
+      )
+        operations.push(request.url());
     });
     await visit(operator, "#/admin");
     const entry = operator.locator('.ad-nav a[href="#/admin/knowledge"]');
@@ -511,23 +649,34 @@ test("Knowledge indexing alone gives no access to private samples or backend ope
     await expect(controls).toHaveCount(0);
     await expect(operator.getByRole("dialog")).toHaveCount(0);
     await expect(entry).toHaveCount(0);
-    const attempt = await operator.request.post(api("capabilities/admin.indexing.change"), { data: {
-      module: "drive", enabled: true, expectedWorkspace: workspace, expectedVersion: scope.version,
-    } });
+    const attempt = await operator.request.post(api("capabilities/admin.indexing.change"), {
+      data: {
+        module: "drive",
+        enabled: true,
+        expectedWorkspace: workspace,
+        expectedVersion: scope.version,
+      },
+    });
     expect(attempt.status()).toBe(403);
     expect(await call(owner, "admin.indexing.get", { module: "drive" })).toEqual(scope);
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });
 
-test("Service and suite changes reject stale reviews, then apply only the newly confirmed choice once", async ({ browser }) => {
+test("Service and suite changes reject stale reviews, then apply only the newly confirmed choice once", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const [page] = pages;
   try {
-    const workspace = await call<{ id: string }>(page, "organization.organization.create", { name: "Impact " + Date.now() });
+    const workspace = await call<{ id: string }>(page, "organization.organization.create", {
+      name: "Impact " + Date.now(),
+    });
     await workIn(page, workspace.id);
     await page.setViewportSize({ width: 390, height: 844 });
     const actions: string[] = [];
-    page.on("request", request => {
+    page.on("request", (request) => {
       if (/capabilities\/(workspace\.module\.turn|admin\.featureSuites\.set)$/.test(request.url())) {
         actions.push(request.postDataJSON().expectedRevision);
       }
@@ -535,7 +684,10 @@ test("Service and suite changes reject stale reviews, then apply only the newly 
     const dialog = page.getByRole("dialog");
     const cancel = dialog.getByRole("button", { name: "Cancel" });
     const confirm = dialog.getByRole("button", { name: /Confirm disabling/ });
-    const twice = (button: HTMLButtonElement) => { button.click(); button.click(); };
+    const twice = (button: HTMLButtonElement) => {
+      button.click();
+      button.click();
+    };
 
     await visit(page, "#/admin/p/console.apps");
     const office = page.getByRole("switch", { name: "Turn Document tools on or off for your organization" });
@@ -553,8 +705,8 @@ test("Service and suite changes reject stale reviews, then apply only the newly 
     await confirm.evaluate(twice);
     await expect(office).not.toBeChecked();
     const modules = await call<{ id: string; on: boolean }[]>(page, "workspace.module.list", {});
-    expect(modules.find(item => item.id === "automation")?.on).toBe(false);
-    expect(modules.find(item => item.id === "office")?.on).toBe(false);
+    expect(modules.find((item) => item.id === "automation")?.on).toBe(false);
+    expect(modules.find((item) => item.id === "office")?.on).toBe(false);
     expect(actions).toHaveLength(2);
     expect(actions[0]).toBeTruthy();
     expect(actions[1]).not.toBe(actions[0]);

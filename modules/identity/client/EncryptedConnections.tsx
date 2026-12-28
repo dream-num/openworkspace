@@ -1,12 +1,12 @@
-import { focusAdminReview } from "@open-workspace/client-core/surface";
 import { hasWorkspaceAccounts, useSession } from "@open-workspace/client-core/account";
-import { displayDate } from "@open-workspace/client-core/model";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { focusAdminReview } from "@open-workspace/client-core/surface";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { transportCapabilities, transportSettingKeys, type TransportPosture } from "@open-workspace/core/transport";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import "./apps.css";
 
 /*
@@ -15,7 +15,11 @@ import "./apps.css";
  * addresses (WORKSPACE_TRUSTED_PROXIES).
  */
 
-interface Setting { key: string; effective: { value?: unknown; locked?: { by: string; reason: string } }; own?: { version: number } }
+interface Setting {
+  key: string;
+  effective: { value?: unknown; locked?: { by: string; reason: string } };
+  own?: { version: number };
+}
 
 export default function EncryptedConnections() {
   const t = useT();
@@ -105,7 +109,8 @@ export default function EncryptedConnections() {
     try {
       await callCapability("admin.setting.change", {
         key: transportSettingKeys.requireEncrypted,
-        value: required, expectedWorkspace: workspace?.id,
+        value: required,
+        expectedWorkspace: workspace?.id,
         expectedVersion: setting?.own?.version ?? 0,
       });
       setSnapshot(undefined);
@@ -120,58 +125,123 @@ export default function EncryptedConnections() {
       }
     } catch (error) {
       setFailure(error instanceof CapabilityRefusal ? errorText(error) : t("identity.transport.recheck"));
-    } finally { setSaving(false); }
+    } finally {
+      setSaving(false);
+    }
   }
 
-  if (!accounts) return <><h1>{t("identity.transport.title")}</h1><p className="ad-lead">{t("identity.transport.solo")}</p></>;
+  if (!accounts)
+    return (
+      <>
+        <h1>{t("identity.transport.title")}</h1>
+        <p className="ad-lead">{t("identity.transport.solo")}</p>
+      </>
+    );
   const browserSecure = location.protocol === "https:";
   const verified = browserSecure && posture?.currentRequest.encrypted;
   const lock = setting?.effective.locked;
   const lockedAbove = lock && lock.by !== "organization" ? lock : undefined;
   const required = setting ? setting.effective.value === true : posture?.required === true;
 
-  return <>
-    <h1>{t("identity.transport.title")}</h1>
-    <p className="ad-lead">{workspace?.name} · {t("identity.transport.browser", { protocol: location.protocol.slice(0, -1).toUpperCase() })}</p>
-    <button type="button" className="ad-button" disabled={busy} onClick={() => void verify()}>{t("identity.transport.verify")}</button>
-    {checkedAt && <p className="ad-hint">{displayDate(checkedAt, locale, { dateStyle: "medium", timeStyle: "long" })} · {t(verified ? "identity.transport.verified" : "identity.transport.blocked")}</p>}
-    {!posture && busy && <LoadingBar/>}
-    {failure && <p className="ad-error" role="alert">{t(failure)}</p>}
-    {saved && !failure && <p className="ad-message" role="status">{saved}</p>}
-    <section className="ad-section" aria-labelledby={`${id}-policy`}>
-      <h2 ref={focusAdminReview} tabIndex={-1} id={`${id}-policy`}>{t("identity.transport.policy")}</h2>
-      <p className="ad-lead">{t("identity.transport.policyLead")}</p>
-      <div className="id-form">
-        {posture && <label className="id-check">
-          <input type="checkbox" role="switch" disabled={busy || !checkedAt || !setting || Boolean(lockedAbove) || (!required && !verified)} checked={required}
-            onChange={() => setConfirm(true)}/>
-          <span>{t("identity.transport.require")}<small>{t("identity.transport.requireNote")}</small></span>
-        </label>}
-        {lock && <p className="id-note">{t("admin.lockedBy", { layer: t(`admin.layer.${lock.by}`), reason: lock.reason })}</p>}
-        {(failure || (posture && !verified)) && <p className="id-note" role="note">{t("identity.transport.reconnect")}
-          {who?.principal?.scopes.includes("admin") && <a className="ad-button" href="#/admin/p/console.https">{t("identity.transport.certificates")}</a>}
-        </p>}
-        {confirm && <div className="ad-actions">
-          <button type="button" className="ad-button" onClick={() => setConfirm(false)}>{t("admin.cancel")}</button>
-          <button type="button" className="ad-button primary" onClick={() => void toggle(!required)}>{t(required ? "identity.transport.disable" : "identity.transport.enable")}</button>
-        </div>}
-      </div>
-    </section>
-    <section className="ad-section" aria-labelledby={`${id}-posture`}>
-      <h2 id={`${id}-posture`}>{t("identity.transport.posture")}</h2>
-      <p className="ad-lead">{t("identity.transport.postureLead")}</p>
-      {posture && <table className="ad-table" aria-label={t("identity.transport.posture")}>
-        <tbody>
-          <tr>
-            <th>{t("identity.transport.current")}</th>
-            <td>{t(`identity.transport.via.${posture.currentRequest.via}`)}</td>
-          </tr>
-          <tr>
-            <th>{t("identity.transport.proxies")}</th>
-            <td>{posture.trustedProxies.length ? <code>{posture.trustedProxies.join(", ")}</code> : t("identity.transport.noProxies")}</td>
-          </tr>
-        </tbody>
-      </table>}
-    </section>
-  </>;
+  return (
+    <>
+      <h1>{t("identity.transport.title")}</h1>
+      <p className="ad-lead">
+        {workspace?.name} ·{" "}
+        {t("identity.transport.browser", { protocol: location.protocol.slice(0, -1).toUpperCase() })}
+      </p>
+      <button type="button" className="ad-button" disabled={busy} onClick={() => void verify()}>
+        {t("identity.transport.verify")}
+      </button>
+      {checkedAt && (
+        <p className="ad-hint">
+          {displayDate(checkedAt, locale, { dateStyle: "medium", timeStyle: "long" })} ·{" "}
+          {t(verified ? "identity.transport.verified" : "identity.transport.blocked")}
+        </p>
+      )}
+      {!posture && busy && <LoadingBar />}
+      {failure && (
+        <p className="ad-error" role="alert">
+          {t(failure)}
+        </p>
+      )}
+      {saved && !failure && (
+        <p className="ad-message" role="status">
+          {saved}
+        </p>
+      )}
+      <section className="ad-section" aria-labelledby={`${id}-policy`}>
+        <h2 ref={focusAdminReview} tabIndex={-1} id={`${id}-policy`}>
+          {t("identity.transport.policy")}
+        </h2>
+        <p className="ad-lead">{t("identity.transport.policyLead")}</p>
+        <div className="id-form">
+          {posture && (
+            <label className="id-check">
+              <input
+                type="checkbox"
+                role="switch"
+                disabled={busy || !checkedAt || !setting || Boolean(lockedAbove) || (!required && !verified)}
+                checked={required}
+                onChange={() => setConfirm(true)}
+              />
+              <span>
+                {t("identity.transport.require")}
+                <small>{t("identity.transport.requireNote")}</small>
+              </span>
+            </label>
+          )}
+          {lock && (
+            <p className="id-note">
+              {t("admin.lockedBy", { layer: t(`admin.layer.${lock.by}`), reason: lock.reason })}
+            </p>
+          )}
+          {(failure || (posture && !verified)) && (
+            <p className="id-note" role="note">
+              {t("identity.transport.reconnect")}
+              {who?.principal?.scopes.includes("admin") && (
+                <a className="ad-button" href="#/admin/p/console.https">
+                  {t("identity.transport.certificates")}
+                </a>
+              )}
+            </p>
+          )}
+          {confirm && (
+            <div className="ad-actions">
+              <button type="button" className="ad-button" onClick={() => setConfirm(false)}>
+                {t("admin.cancel")}
+              </button>
+              <button type="button" className="ad-button primary" onClick={() => void toggle(!required)}>
+                {t(required ? "identity.transport.disable" : "identity.transport.enable")}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+      <section className="ad-section" aria-labelledby={`${id}-posture`}>
+        <h2 id={`${id}-posture`}>{t("identity.transport.posture")}</h2>
+        <p className="ad-lead">{t("identity.transport.postureLead")}</p>
+        {posture && (
+          <table className="ad-table" aria-label={t("identity.transport.posture")}>
+            <tbody>
+              <tr>
+                <th>{t("identity.transport.current")}</th>
+                <td>{t(`identity.transport.via.${posture.currentRequest.via}`)}</td>
+              </tr>
+              <tr>
+                <th>{t("identity.transport.proxies")}</th>
+                <td>
+                  {posture.trustedProxies.length ? (
+                    <code>{posture.trustedProxies.join(", ")}</code>
+                  ) : (
+                    t("identity.transport.noProxies")
+                  )}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        )}
+      </section>
+    </>
+  );
 }

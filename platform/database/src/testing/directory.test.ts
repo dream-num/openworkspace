@@ -18,9 +18,14 @@ test("only EPERM and EBUSY on Windows hand the directory to the detached cleaner
     for (const code of ["EPERM", "EBUSY", "EACCES", "ENOTEMPTY"]) {
       const error = Object.assign(Error("removing the fixture"), { code });
       const deferred: string[] = [];
-      const cleanup = () => removeTestDirectory("fixture", {
-        platform, remove: () => { throw error; }, defer: (path) => deferred.push(path),
-      });
+      const cleanup = () =>
+        removeTestDirectory("fixture", {
+          platform,
+          remove: () => {
+            throw error;
+          },
+          defer: (path) => deferred.push(path),
+        });
       if (platform === "win32" && (code === "EPERM" || code === "EBUSY")) {
         cleanup();
         assert.deepEqual(deferred, ["fixture"]);
@@ -37,10 +42,15 @@ test("the detached cleaner removes the directories handed to it when their owner
   context.after(() => removeTestDirectory(root));
   const directories = ["first-", "second-"].map((prefix) => mkdtempSync(join(root, prefix)));
   // Inject the Windows removal error so the real parent/child handoff runs on every system.
-  execFileSync(process.execPath, ["--input-type=module", "--eval", `
+  execFileSync(process.execPath, [
+    "--input-type=module",
+    "--eval",
+    `
     import { removeTestDirectory } from ${JSON.stringify(import.meta.resolve("./directory.ts"))};
     const remove = () => { throw Object.assign(Error("fixture is busy"), { code: "EBUSY" }); };
     for (const directory of process.argv.slice(1)) removeTestDirectory(directory, { platform: "win32", remove });
-  `, ...directories]);
+  `,
+    ...directories,
+  ]);
   await context.waitFor(() => assert.ok(directories.every((path) => !existsSync(path))), { timeout: 10_000 });
 });

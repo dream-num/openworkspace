@@ -6,7 +6,10 @@ import { join, posix } from "node:path";
 
 /** pnpm stores its own dependencies before the project in a separate YAML document. */
 export function projectLockfileDocument(text) {
-  return text.replace(/\r\n/g, "\n").split(/^---[ \t]*\n/m).at(-1);
+  return text
+    .replace(/\r\n/g, "\n")
+    .split(/^---[ \t]*\n/m)
+    .at(-1);
 }
 
 export function workspacePatterns(root) {
@@ -28,8 +31,10 @@ function expand(root, pattern) {
       if (part !== "*") return [dir ? `${dir}/${part}` : part];
       const at = join(root, dir);
       if (!existsSync(at)) return [];
-      return readdirSync(at).filter((name) => !name.startsWith(".") && name !== "node_modules" && statSync(join(at, name)).isDirectory())
-        .sort().map((name) => dir ? `${dir}/${name}` : name);
+      return readdirSync(at)
+        .filter((name) => !name.startsWith(".") && name !== "node_modules" && statSync(join(at, name)).isDirectory())
+        .sort()
+        .map((name) => (dir ? `${dir}/${name}` : name));
     });
   }
   return dirs.filter((dir) => existsSync(join(root, dir, "package.json")));
@@ -38,7 +43,8 @@ function expand(root, pattern) {
 /** The directories of the workspace's packages, each once, in the order the patterns give. */
 export function workspacePackages(root) {
   const found = [];
-  for (const pattern of workspacePatterns(root)) for (const dir of expand(root, pattern)) if (!found.includes(dir)) found.push(dir);
+  for (const pattern of workspacePatterns(root))
+    for (const dir of expand(root, pattern)) if (!found.includes(dir)) found.push(dir);
   return found;
 }
 
@@ -50,7 +56,13 @@ export function npmAppManifest(root, directory) {
   const app = readManifest(root, directory);
   if (app.version !== version) throw new Error(app.name + " must match the workspace release " + version + ".");
   return {
-    name: app.name, version, description: app.description, engines, type: app.type, bin: app.bin, license,
+    name: app.name,
+    version,
+    description: app.description,
+    engines,
+    type: app.type,
+    bin: app.bin,
+    license,
     homepage: "https://openworkspace.io",
     repository: { type: "git", url: "git+https://github.com/dream-num/openworkspace.git", directory },
     publishConfig: app.publishConfig,
@@ -84,14 +96,24 @@ function exportTarget(value, conditions) {
 export function contributionSource(dir, manifest, item, side, mode = buildMode()) {
   const subpath = item.from ?? ".";
   const exports = manifest.exports;
-  const mapped = exports && typeof exports === "object" && Object.keys(exports).some(key => key.startsWith("."));
+  const mapped = exports && typeof exports === "object" && Object.keys(exports).some((key) => key.startsWith("."));
   const value = mapped ? exports[subpath] : subpath === "." ? exports : undefined;
-  const conditions = side === "server" ? ["node", "node-addons", "import", "module-sync"] : ["browser", "module", "import", mode];
+  const conditions =
+    side === "server" ? ["node", "node-addons", "import", "module-sync"] : ["browser", "module", "import", mode];
   const target = exportTarget(value, conditions);
   if (typeof target !== "string" || !target.startsWith("./")) return undefined;
   let parts;
-  try { parts = target.slice(2).split("/").map(decodeURIComponent); } catch { return undefined; }
-  if (parts.some(part => !part || part === "." || part === ".." || part.toLowerCase() === "node_modules" || /[\\/]/.test(part))) return undefined;
+  try {
+    parts = target.slice(2).split("/").map(decodeURIComponent);
+  } catch {
+    return undefined;
+  }
+  if (
+    parts.some(
+      (part) => !part || part === "." || part === ".." || part.toLowerCase() === "node_modules" || /[\\/]/.test(part),
+    )
+  )
+    return undefined;
   return posix.join(dir, target);
 }
 

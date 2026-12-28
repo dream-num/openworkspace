@@ -1,7 +1,13 @@
 import type { StorageQuotaRepository } from "@open-workspace/server-core/storage-quota/repository";
 import {
-  storageDriveLimitOf, storageQuotaConfigOf, storageUsageSnapshotOf, storageUserLimitOf,
-  type StorageDriveLimitRow, type StorageQuotaConfigRow, type StorageUsageSnapshotRow, type StorageUserLimitRow,
+  storageDriveLimitOf,
+  storageQuotaConfigOf,
+  storageUsageSnapshotOf,
+  storageUserLimitOf,
+  type StorageDriveLimitRow,
+  type StorageQuotaConfigRow,
+  type StorageUsageSnapshotRow,
+  type StorageUserLimitRow,
 } from "../schema/storage-quota.ts";
 import type { SqliteDatabase } from "./database.ts";
 
@@ -24,8 +30,12 @@ export function sqliteStorageQuota(database: SqliteDatabase): StorageQuotaReposi
     RETURNING *
   `);
 
-  const listUserLimits = database.prepare("SELECT * FROM workspace_storage_user_limits WHERE workspace_id = ? ORDER BY user_id ASC");
-  const selectUserLimit = database.prepare("SELECT * FROM workspace_storage_user_limits WHERE workspace_id = ? AND user_id = ?");
+  const listUserLimits = database.prepare(
+    "SELECT * FROM workspace_storage_user_limits WHERE workspace_id = ? ORDER BY user_id ASC",
+  );
+  const selectUserLimit = database.prepare(
+    "SELECT * FROM workspace_storage_user_limits WHERE workspace_id = ? AND user_id = ?",
+  );
   const upsertUserLimit = database.prepare(`
     INSERT INTO workspace_storage_user_limits (workspace_id, user_id, limit_bytes, note, updated_by, updated_at)
     VALUES (?, ?, ?, ?, ?, ?)
@@ -36,10 +46,16 @@ export function sqliteStorageQuota(database: SqliteDatabase): StorageQuotaReposi
       updated_at = excluded.updated_at
     RETURNING *
   `);
-  const deleteUserLimit = database.prepare("DELETE FROM workspace_storage_user_limits WHERE workspace_id = ? AND user_id = ?");
+  const deleteUserLimit = database.prepare(
+    "DELETE FROM workspace_storage_user_limits WHERE workspace_id = ? AND user_id = ?",
+  );
 
-  const listDriveLimits = database.prepare("SELECT * FROM workspace_storage_drive_limits WHERE workspace_id = ? ORDER BY drive_id ASC");
-  const selectDriveLimit = database.prepare("SELECT * FROM workspace_storage_drive_limits WHERE workspace_id = ? AND drive_id = ?");
+  const listDriveLimits = database.prepare(
+    "SELECT * FROM workspace_storage_drive_limits WHERE workspace_id = ? ORDER BY drive_id ASC",
+  );
+  const selectDriveLimit = database.prepare(
+    "SELECT * FROM workspace_storage_drive_limits WHERE workspace_id = ? AND drive_id = ?",
+  );
   const upsertDriveLimit = database.prepare(`
     INSERT INTO workspace_storage_drive_limits (workspace_id, drive_id, limit_bytes, note, updated_by, updated_at)
     VALUES (?, ?, ?, ?, ?, ?)
@@ -50,7 +66,9 @@ export function sqliteStorageQuota(database: SqliteDatabase): StorageQuotaReposi
       updated_at = excluded.updated_at
     RETURNING *
   `);
-  const deleteDriveLimit = database.prepare("DELETE FROM workspace_storage_drive_limits WHERE workspace_id = ? AND drive_id = ?");
+  const deleteDriveLimit = database.prepare(
+    "DELETE FROM workspace_storage_drive_limits WHERE workspace_id = ? AND drive_id = ?",
+  );
 
   const listAllSnapshots = database.prepare(
     "SELECT * FROM workspace_storage_usage_snapshots WHERE workspace_id = ? ORDER BY app ASC, subject_kind ASC, subject_id ASC",
@@ -105,7 +123,12 @@ export function sqliteStorageQuota(database: SqliteDatabase): StorageQuotaReposi
     },
     async putUserLimit(limit) {
       const row = upsertUserLimit.get(
-        limit.workspace, limit.userId, limit.limitBytes, limit.note ?? null, limit.updatedBy, limit.updatedAt,
+        limit.workspace,
+        limit.userId,
+        limit.limitBytes,
+        limit.note ?? null,
+        limit.updatedBy,
+        limit.updatedAt,
       ) as StorageUserLimitRow;
       return storageUserLimitOf(row);
     },
@@ -121,7 +144,12 @@ export function sqliteStorageQuota(database: SqliteDatabase): StorageQuotaReposi
     },
     async putDriveLimit(limit) {
       const row = upsertDriveLimit.get(
-        limit.workspace, limit.driveId, limit.limitBytes, limit.note ?? null, limit.updatedBy, limit.updatedAt,
+        limit.workspace,
+        limit.driveId,
+        limit.limitBytes,
+        limit.note ?? null,
+        limit.updatedBy,
+        limit.updatedAt,
       ) as StorageDriveLimitRow;
       return storageDriveLimitOf(row);
     },
@@ -129,7 +157,9 @@ export function sqliteStorageQuota(database: SqliteDatabase): StorageQuotaReposi
       return Number(deleteDriveLimit.run(workspace, driveId).changes) > 0;
     },
     async listUsageSnapshots(workspace, app) {
-      const rows = (app === undefined ? listAllSnapshots.all(workspace) : listAppSnapshots.all(workspace, app)) as StorageUsageSnapshotRow[];
+      const rows = (
+        app === undefined ? listAllSnapshots.all(workspace) : listAppSnapshots.all(workspace, app)
+      ) as StorageUsageSnapshotRow[];
       return rows.map(storageUsageSnapshotOf);
     },
     async putUsageSnapshot(snapshot) {
@@ -148,7 +178,15 @@ export function sqliteStorageQuota(database: SqliteDatabase): StorageQuotaReposi
       const dBytes = Math.round(deltaBytes);
       const dItems = Math.round(deltaItems);
       const row = addSnapshotDelta.get(
-        workspace, app, subjectKind, subjectId, dBytes, dItems, updatedAt, dBytes, dItems,
+        workspace,
+        app,
+        subjectKind,
+        subjectId,
+        dBytes,
+        dItems,
+        updatedAt,
+        dBytes,
+        dItems,
       ) as StorageUsageSnapshotRow;
       return storageUsageSnapshotOf(row);
     },

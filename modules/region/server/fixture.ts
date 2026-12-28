@@ -1,9 +1,9 @@
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
-import { REGION_POLICY, residencyActions, type ResidencyAction } from "@open-workspace/server-core/region";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
+import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { REGION_POLICY, residencyActions, type ResidencyAction } from "@open-workspace/server-core/region";
 import { REGION_REPOSITORY } from "./repository.ts";
 import { REGION_TRANSPORT, type RegionMove, type RegionTransport } from "./transport.ts";
 
@@ -19,14 +19,29 @@ import { REGION_TRANSPORT, type RegionMove, type RegionTransport } from "./trans
  * copy or a comparison so that the tests see a move wait, go on from where it stood, and be taken back (GAT-31).
  */
 
-const definition = (id: string, more: Pick<CapabilityDefinition, "kind" | "effect" | "idempotent" | "description" | "input" | "output">): CapabilityDefinition => ({
-  id, version: 1, module: id.split(".")[0], execution: "inline", channels: ["http", "mcp", "cli", "automation"], openWorld: false,
+const definition = (
+  id: string,
+  more: Pick<CapabilityDefinition, "kind" | "effect" | "idempotent" | "description" | "input" | "output">,
+): CapabilityDefinition => ({
+  id,
+  version: 1,
+  module: id.split(".")[0],
+  execution: "inline",
+  channels: ["http", "mcp", "cli", "automation"],
+  openWorld: false,
   acts: [{ act: more.kind === "query" ? "read" : "edit", resource: "test.fixture" }],
-  requires: { scopes: [more.kind === "query" ? "read" : "write"] }, ...more,
+  requires: { scopes: [more.kind === "query" ? "read" : "write"] },
+  ...more,
 });
 
 export const regionFixture: ServerModule = {
-  manifest: { id: "regionfixture", version: "0.0.0", platform: PLATFORM_API, testing: true, requires: [REGION_POLICY, AUDIT_LOG] },
+  manifest: {
+    id: "regionfixture",
+    version: "0.0.0",
+    platform: PLATFORM_API,
+    testing: true,
+    requires: [REGION_POLICY, AUDIT_LOG],
+  },
   start(_context, services) {
     const policy = services.get(REGION_POLICY);
     // A store of the platform's, to open a transaction with: the fixture keeps nothing of its own.
@@ -34,41 +49,98 @@ export const regionFixture: ServerModule = {
     const handled = new Map<string, number>();
     // Where its own stand-in providers keep and compute data, as a module with real providers declares theirs.
     policy.declareProviders("regionfixture", async () => [
-      { id: "regionfixture.model", name: "Test model provider", kind: "model", region: "us-east", stores: false, processes: true },
-      { id: "regionfixture.archive", name: "Test archive", kind: "storage", region: "eu-central", stores: true, processes: false, private: true },
+      {
+        id: "regionfixture.model",
+        name: "Test model provider",
+        kind: "model",
+        region: "us-east",
+        stores: false,
+        processes: true,
+      },
+      {
+        id: "regionfixture.archive",
+        name: "Test archive",
+        kind: "storage",
+        region: "eu-central",
+        stores: true,
+        processes: false,
+        private: true,
+      },
       { id: "regionfixture.relay", name: "Test relay", kind: "connection", stores: false, processes: true },
     ]);
     return {
-      capabilities: [{
-        definition: definition("regionfixture.data.handle", {
-          kind: "command", effect: "write", idempotent: false,
-          description: "Stands for a service that stores, processes or sends an organization's data: asks the residency check first and does its work only when the check allows it. Answers how many times the work was done for the organization. A fixture of the tests.",
-          input: {
-            type: "object", additionalProperties: false, required: ["service", "action"],
-            properties: {
-              service: { type: "string", enum: ["models", "search", "recording", "backup", "connection"], description: "The service it stands for." },
-              action: { type: "string", enum: [...residencyActions] }, region: { type: "string", maxLength: 63 }, destination: { type: "string", maxLength: 255 },
-              transaction: { type: "boolean", description: "Ask inside a change of its own, as a module that checks while it writes does." },
+      capabilities: [
+        {
+          definition: definition("regionfixture.data.handle", {
+            kind: "command",
+            effect: "write",
+            idempotent: false,
+            description:
+              "Stands for a service that stores, processes or sends an organization's data: asks the residency check first and does its work only when the check allows it. Answers how many times the work was done for the organization. A fixture of the tests.",
+            input: {
+              type: "object",
+              additionalProperties: false,
+              required: ["service", "action"],
+              properties: {
+                service: {
+                  type: "string",
+                  enum: ["models", "search", "recording", "backup", "connection"],
+                  description: "The service it stands for.",
+                },
+                action: { type: "string", enum: [...residencyActions] },
+                region: { type: "string", maxLength: 63 },
+                destination: { type: "string", maxLength: 255 },
+                transaction: {
+                  type: "boolean",
+                  description: "Ask inside a change of its own, as a module that checks while it writes does.",
+                },
+              },
             },
+            output: {
+              type: "object",
+              additionalProperties: false,
+              required: ["handled"],
+              properties: { handled: { type: "integer", description: "How many times the work was done." } },
+            },
+          }),
+          async run(input, context) {
+            const { service, action, region, destination, transaction } = input as {
+              service: string;
+              action: ResidencyAction;
+              region?: string;
+              destination?: string;
+              transaction?: boolean;
+            };
+            const ask = () =>
+              policy.check(context, action, {
+                service,
+                ...(region ? { region } : {}),
+                ...(destination ? { destination } : {}),
+                resources: [{ workspace: context.workspace, type: "regionfixture.item", id: `${service}-1` }],
+              });
+            await (transaction ? store.atomically(ask) : ask());
+            handled.set(context.workspace, (handled.get(context.workspace) ?? 0) + 1);
+            return { handled: handled.get(context.workspace)! };
           },
-          output: { type: "object", additionalProperties: false, required: ["handled"], properties: { handled: { type: "integer", description: "How many times the work was done." } } },
-        }),
-        async run(input, context) {
-          const { service, action, region, destination, transaction } = input as { service: string; action: ResidencyAction; region?: string; destination?: string; transaction?: boolean };
-          const ask = () => policy.check(context, action, { service, ...(region ? { region } : {}), ...(destination ? { destination } : {}), resources: [{ workspace: context.workspace, type: "regionfixture.item", id: `${service}-1` }] });
-          await (transaction ? store.atomically(ask) : ask());
-          handled.set(context.workspace, (handled.get(context.workspace) ?? 0) + 1);
-          return { handled: handled.get(context.workspace)! };
         },
-      }, {
-        definition: definition("regionfixture.data.count", {
-          kind: "query", effect: "none", idempotent: true,
-          description: "Answers how many times the fixture's stand-in services did their work for the organization: what a refused call must leave unchanged. A fixture of the tests.",
-          input: { type: "object", additionalProperties: false, properties: {} },
-          output: { type: "object", additionalProperties: false, required: ["handled"], properties: { handled: { type: "integer", description: "How many times the work was done." } } },
-        }),
-        run: (_input, context) => ({ handled: handled.get(context.workspace) ?? 0 }),
-      }],
+        {
+          definition: definition("regionfixture.data.count", {
+            kind: "query",
+            effect: "none",
+            idempotent: true,
+            description:
+              "Answers how many times the fixture's stand-in services did their work for the organization: what a refused call must leave unchanged. A fixture of the tests.",
+            input: { type: "object", additionalProperties: false, properties: {} },
+            output: {
+              type: "object",
+              additionalProperties: false,
+              required: ["handled"],
+              properties: { handled: { type: "integer", description: "How many times the work was done." } },
+            },
+          }),
+          run: (_input, context) => ({ handled: handled.get(context.workspace) ?? 0 }),
+        },
+      ],
     };
   },
 };
@@ -77,10 +149,25 @@ export const regionFixture: ServerModule = {
 const PARTS = 3;
 const PER_PART = { database: 10, objects: 4 };
 
-interface Held { workspace: string; target: string; parts: number; final: boolean; mark?: string; discarded: boolean; oldCopies: "none" | "kept" | "removed" }
+interface Held {
+  workspace: string;
+  target: string;
+  parts: number;
+  final: boolean;
+  mark?: string;
+  discarded: boolean;
+  oldCopies: "none" | "kept" | "removed";
+}
 
 export const regionTargetFixture: ServerModule = {
-  manifest: { id: "regiontarget", version: "0.0.0", platform: PLATFORM_API, testing: true, requires: [REGION_REPOSITORY, CONFIGURATION], provides: [REGION_TRANSPORT] },
+  manifest: {
+    id: "regiontarget",
+    version: "0.0.0",
+    platform: PLATFORM_API,
+    testing: true,
+    requires: [REGION_REPOSITORY, CONFIGURATION],
+    provides: [REGION_TRANSPORT],
+  },
   start(_context, services) {
     const repository = services.get(REGION_REPOSITORY);
     const configuration = services.get(CONFIGURATION);
@@ -89,21 +176,52 @@ export const regionTargetFixture: ServerModule = {
     const faults = { copies: 0, verify: false, unreachable: false, delayMs: 0 };
     const of = (move: RegionMove) => {
       let entry = held.get(move.id);
-      if (!entry) held.set(move.id, entry = { workspace: move.workspace, target: move.target, parts: 0, final: false, discarded: false, oldCopies: "none" });
+      if (!entry)
+        held.set(
+          move.id,
+          (entry = {
+            workspace: move.workspace,
+            target: move.target,
+            parts: 0,
+            final: false,
+            discarded: false,
+            oldCopies: "none",
+          }),
+        );
       return entry;
     };
-    const copied = (entry: Held) => ({ database: entry.parts * PER_PART.database + (entry.final ? 1 : 0), objects: entry.parts * PER_PART.objects });
+    const copied = (entry: Held) => ({
+      database: entry.parts * PER_PART.database + (entry.final ? 1 : 0),
+      objects: entry.parts * PER_PART.objects,
+    });
     const transport: RegionTransport = {
       async inspect() {
         calls.push("inspect");
-        if (faults.unreachable) return { findings: [{ check: "storage", state: "blocked", message: "The target region's database does not answer." }], inventory: [] };
+        if (faults.unreachable)
+          return {
+            findings: [
+              { check: "storage", state: "blocked", message: "The target region's database does not answer." },
+            ],
+            inventory: [],
+          };
         return {
           findings: [
-            { check: "storage", state: "passed", message: "The target region's database and object store answer and have room." },
-            { check: "indexes", state: "passed", message: "The search index is built again in the target region from what is copied." },
+            {
+              check: "storage",
+              state: "passed",
+              message: "The target region's database and object store answer and have room.",
+            },
+            {
+              check: "indexes",
+              state: "passed",
+              message: "The search index is built again in the target region from what is copied.",
+            },
             { check: "backups", state: "passed", message: "Backups go on in the target region from the switch." },
           ],
-          inventory: [{ kind: "database", items: PARTS * PER_PART.database }, { kind: "objects", items: PARTS * PER_PART.objects }],
+          inventory: [
+            { kind: "database", items: PARTS * PER_PART.database },
+            { kind: "objects", items: PARTS * PER_PART.objects },
+          ],
         };
       },
       async copy(move, checkpoint, { final, signal }) {
@@ -139,11 +257,22 @@ export const regionTargetFixture: ServerModule = {
           return [{ check: "verify", state: "blocked", message: "The target holds 41 of 43 items." }];
         }
         const entry = of(move);
-        return [{ check: "verify", state: "passed", message: `The target holds what the source held at ${entry.mark}, and answers for the organization.` }];
+        return [
+          {
+            check: "verify",
+            state: "passed",
+            message: `The target holds what the source held at ${entry.mark}, and answers for the organization.`,
+          },
+        ];
       },
       async discard(move) {
         const entry = held.get(move.id);
-        if (entry && !entry.discarded) { entry.discarded = true; entry.parts = 0; entry.final = false; calls.push("discard"); }
+        if (entry && !entry.discarded) {
+          entry.discarded = true;
+          entry.parts = 0;
+          entry.final = false;
+          calls.push("discard");
+        }
       },
       async removeOldCopies(move) {
         of(move).oldCopies = "removed";
@@ -152,64 +281,122 @@ export const regionTargetFixture: ServerModule = {
     };
     services.provide(REGION_TRANSPORT, transport);
     const heldSchema = {
-      type: "object", required: ["workspace", "target", "copied", "discarded"],
-      properties: { workspace: { type: "string" }, target: { type: "string" }, copied: { type: "object", additionalProperties: { type: "integer" } }, mark: { type: "string" }, discarded: { type: "boolean" }, oldCopies: { type: "string" } },
+      type: "object",
+      required: ["workspace", "target", "copied", "discarded"],
+      properties: {
+        workspace: { type: "string" },
+        target: { type: "string" },
+        copied: { type: "object", additionalProperties: { type: "integer" } },
+        mark: { type: "string" },
+        discarded: { type: "boolean" },
+        oldCopies: { type: "string" },
+      },
     };
     return {
-      capabilities: [{
-        definition: definition("regiontarget.transport.set", {
-          kind: "command", effect: "write", idempotent: true,
-          description: "Tells the stand-in second region how to misbehave next: fail a number of copies as out of reach, find a difference at the comparison, not answer when inspected, or take a while for each part. A fixture of the tests.",
-          input: {
-            type: "object", additionalProperties: false,
-            properties: {
-              failCopies: { type: "integer", minimum: 0, maximum: 20 }, failVerify: { type: "boolean" }, unreachable: { type: "boolean" },
-              delayMs: { type: "integer", minimum: 0, maximum: 5000 },
+      capabilities: [
+        {
+          definition: definition("regiontarget.transport.set", {
+            kind: "command",
+            effect: "write",
+            idempotent: true,
+            description:
+              "Tells the stand-in second region how to misbehave next: fail a number of copies as out of reach, find a difference at the comparison, not answer when inspected, or take a while for each part. A fixture of the tests.",
+            input: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                failCopies: { type: "integer", minimum: 0, maximum: 20 },
+                failVerify: { type: "boolean" },
+                unreachable: { type: "boolean" },
+                delayMs: { type: "integer", minimum: 0, maximum: 5000 },
+              },
             },
+            output: {
+              type: "object",
+              additionalProperties: false,
+              required: ["set"],
+              properties: { set: { type: "boolean" } },
+            },
+          }),
+          run(input) {
+            const { failCopies, failVerify, unreachable, delayMs } = input as {
+              failCopies?: number;
+              failVerify?: boolean;
+              unreachable?: boolean;
+              delayMs?: number;
+            };
+            if (failCopies !== undefined) faults.copies = failCopies;
+            if (failVerify !== undefined) faults.verify = failVerify;
+            if (unreachable !== undefined) faults.unreachable = unreachable;
+            if (delayMs !== undefined) faults.delayMs = delayMs;
+            return { set: true };
           },
-          output: { type: "object", additionalProperties: false, required: ["set"], properties: { set: { type: "boolean" } } },
-        }),
-        run(input) {
-          const { failCopies, failVerify, unreachable, delayMs } = input as { failCopies?: number; failVerify?: boolean; unreachable?: boolean; delayMs?: number };
-          if (failCopies !== undefined) faults.copies = failCopies;
-          if (failVerify !== undefined) faults.verify = failVerify;
-          if (unreachable !== undefined) faults.unreachable = unreachable;
-          if (delayMs !== undefined) faults.delayMs = delayMs;
-          return { set: true };
         },
-      }, {
-        // A move back is asked of the region that holds the data, and a deployment under test has no second one to
-        // ask. The stand-in answers as that region would once it had carried the move out: the organization is here again.
-        definition: definition("regiontarget.organization.return", {
-          kind: "command", effect: "write", idempotent: true,
-          description: "Brings the caller's organization back to the region this deployment runs in, as the second region would report once it had moved it back, so that a test which moved the organization away can leave it where it found it. A fixture of the tests.",
-          input: { type: "object", additionalProperties: false, properties: {} },
-          output: { type: "object", additionalProperties: false, required: ["region", "version"], properties: { region: { type: "string" }, version: { type: "integer" } } },
-        }),
-        async run(_input, context) {
-          const home = await configuration.value<string>("region.id") ?? "local-primary";
-          const current = await repository.assignment(context.workspace);
-          if (!current || current.region === home) return { region: home, version: current?.version ?? 0 };
-          const version = current.version + 1;
-          await repository.putAssignment({ workspace: context.workspace, region: home, version, assignedAt: Date.now(), assignedBy: { id: context.actor.id, name: context.actor.name } });
-          return { region: home, version };
-        },
-      }, {
-        definition: definition("regiontarget.transport.get", {
-          kind: "query", effect: "none", idempotent: true,
-          description: "Answers what the stand-in second region holds of the caller's organization after its moves, and every call the transport received in order, so that a test sees what was copied once and what was removed. A fixture of the tests.",
-          input: { type: "object", additionalProperties: false, properties: {} },
-          output: {
-            type: "object", additionalProperties: false, required: ["moves", "calls"],
-            properties: { moves: { type: "array", items: heldSchema }, calls: { type: "array", items: { type: "string" } } },
+        {
+          // A move back is asked of the region that holds the data, and a deployment under test has no second one to
+          // ask. The stand-in answers as that region would once it had carried the move out: the organization is here again.
+          definition: definition("regiontarget.organization.return", {
+            kind: "command",
+            effect: "write",
+            idempotent: true,
+            description:
+              "Brings the caller's organization back to the region this deployment runs in, as the second region would report once it had moved it back, so that a test which moved the organization away can leave it where it found it. A fixture of the tests.",
+            input: { type: "object", additionalProperties: false, properties: {} },
+            output: {
+              type: "object",
+              additionalProperties: false,
+              required: ["region", "version"],
+              properties: { region: { type: "string" }, version: { type: "integer" } },
+            },
+          }),
+          async run(_input, context) {
+            const home = (await configuration.value<string>("region.id")) ?? "local-primary";
+            const current = await repository.assignment(context.workspace);
+            if (!current || current.region === home) return { region: home, version: current?.version ?? 0 };
+            const version = current.version + 1;
+            await repository.putAssignment({
+              workspace: context.workspace,
+              region: home,
+              version,
+              assignedAt: Date.now(),
+              assignedBy: { id: context.actor.id, name: context.actor.name },
+            });
+            return { region: home, version };
           },
-        }),
-        run: (_input, context) => ({
-          moves: [...held.values()].filter((entry) => entry.workspace === context.workspace)
-            .map((entry) => ({ workspace: entry.workspace, target: entry.target, copied: copied(entry), ...(entry.mark ? { mark: entry.mark } : {}), discarded: entry.discarded, oldCopies: entry.oldCopies })),
-          calls: [...calls],
-        }),
-      }],
+        },
+        {
+          definition: definition("regiontarget.transport.get", {
+            kind: "query",
+            effect: "none",
+            idempotent: true,
+            description:
+              "Answers what the stand-in second region holds of the caller's organization after its moves, and every call the transport received in order, so that a test sees what was copied once and what was removed. A fixture of the tests.",
+            input: { type: "object", additionalProperties: false, properties: {} },
+            output: {
+              type: "object",
+              additionalProperties: false,
+              required: ["moves", "calls"],
+              properties: {
+                moves: { type: "array", items: heldSchema },
+                calls: { type: "array", items: { type: "string" } },
+              },
+            },
+          }),
+          run: (_input, context) => ({
+            moves: [...held.values()]
+              .filter((entry) => entry.workspace === context.workspace)
+              .map((entry) => ({
+                workspace: entry.workspace,
+                target: entry.target,
+                copied: copied(entry),
+                ...(entry.mark ? { mark: entry.mark } : {}),
+                discarded: entry.discarded,
+                oldCopies: entry.oldCopies,
+              })),
+            calls: [...calls],
+          }),
+        },
+      ],
     };
   },
 };

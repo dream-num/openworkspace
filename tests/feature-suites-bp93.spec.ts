@@ -1,14 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { expandAdmin } from "./support/admin";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
+import { expandAdmin } from "./support/admin";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run.ts";
 
 test("BP93: Project creation policy stays available without the retired register", async ({ page }) => {
   test.setTimeout(150_000);
-  const server = await freshServer(
-    `${CORE},files,drive,chat,projects,notifications`,
-    "off",
-  );
+  const server = await freshServer(`${CORE},files,drive,chat,projects,notifications`, "off");
   const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", {
     directory: server.data,
     url: server.databaseUrl,
@@ -97,7 +94,7 @@ test("BP93: Project creation policy stays available without the retired register
     await page.goto(`${server.origin}/#/admin/p/workspace.featureSuites`);
 
     const stanceReads: string[] = [];
-    page.on("request", request => {
+    page.on("request", (request) => {
       if (/stance-proposals|projects\.stance\.list/.test(request.url())) stanceReads.push(request.url());
     });
     await page.goto(`${server.origin}/#/chat/c/${encodeURIComponent(room.id)}`);
@@ -116,7 +113,10 @@ test("BP93: Project creation policy stays available without the retired register
     const coreToggle = page.getByTestId("feature-suite-toggle-projects.core");
     await expect(coreToggle).toBeChecked();
     await coreToggle.click();
-    await page.getByRole("dialog").getByRole("button", { name: /Confirm disabling/ }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /Confirm disabling/ })
+      .click();
     await expect(coreToggle).not.toBeChecked({ timeout: 15_000 });
     await expect(adminNav.locator('a[href="#/admin/p/authorization.decisionRights"]')).toHaveCount(0);
 
@@ -134,8 +134,13 @@ test("BP93: Project creation policy stays available without the retired register
     await expect(chatMsg.getByTestId("chat-make-decision")).toHaveCount(0);
     await expect(chatMsg.getByTestId("chat-propose-for-decision")).toHaveCount(0);
 
-    const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>("localization.preferences.get", {});
-    await call("localization.preferences.update", { changes: { uiLocale: { value: "ar-SA", expectedVersion: preferences.uiLocale.version } } });
+    const { preferences } = await call<{ preferences: { uiLocale: { version: number } } }>(
+      "localization.preferences.get",
+      {},
+    );
+    await call("localization.preferences.update", {
+      changes: { uiLocale: { value: "ar-SA", expectedVersion: preferences.uiLocale.version } },
+    });
     await page.goto(server.origin + "/#/admin/p/workspace.featureSuites");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

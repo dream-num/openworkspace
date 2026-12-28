@@ -9,7 +9,8 @@ export default {
   url: (field) => `Masukkan URL HTTP atau HTTPS yang valid di “${field}”.`,
   pattern: (field) => `“${field}” tidak sesuai dengan pola yang diperlukan.`,
   single: (field) => `Pilih satu opsi untuk “${field}”.`,
-  invalidChoice: (field, text, allowed) => `Opsi “${text}” tidak valid untuk “${field}”. Pilihan yang diizinkan: ${allowed}.`,
+  invalidChoice: (field, text, allowed) =>
+    `Opsi “${text}” tidak valid untuk “${field}”. Pilihan yang diizinkan: ${allowed}.`,
   other: (field, maxLength) => `Batas karakter jawaban “Lainnya” di “${field}” adalah ${maxLength}.`,
   multiple: (field) => `“${field}” harus berupa daftar opsi yang dipilih.`,
   invalidOption: (field, text) => `Opsi “${text}” tidak valid untuk “${field}”.`,

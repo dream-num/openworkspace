@@ -31,7 +31,10 @@ test("GAT-24: a name is held to its length in graphemes, and never while it is b
   assert.equal(limited("季度报告", 3), "季度报");
   assert.equal(limited("e\u0301e\u0301e\u0301", 2), "e\u0301e\u0301");
   assert.equal(limited("short", NAME_LENGTH), "short");
-  const change = (value: string, isComposing: boolean) => ({ target: { value }, nativeEvent: { isComposing } as unknown as Event });
+  const change = (value: string, isComposing: boolean) => ({
+    target: { value },
+    nativeEvent: { isComposing } as unknown as Event,
+  });
   // While pinyin is being typed the field holds letters that are not text yet: they are left alone.
   assert.equal(limitedInput(change("季度报gao", true), 3), "季度报gao");
   // The change that ends the composition holds the field to the limit.

@@ -1,5 +1,5 @@
-import { offerCapabilities, offerMailbox, saved, tool } from "./support/workspace";
 import { expect, test, type Locator } from "@playwright/test";
+import { offerCapabilities, offerMailbox, saved, tool } from "./support/workspace";
 
 async function box(control: Locator) {
   await expect(control).toBeVisible();
@@ -10,7 +10,7 @@ async function expectCenteredIcon(button: Locator, size?: number) {
   // Read both boxes in the same frame while the responsive header settles.
   const glyph = button.locator("svg");
   await expect(glyph).toBeVisible();
-  const { target, icon } = await glyph.evaluate(svg => ({
+  const { target, icon } = await glyph.evaluate((svg) => ({
     target: svg.closest("button")!.getBoundingClientRect().toJSON(),
     icon: svg.getBoundingClientRect().toJSON(),
   }));
@@ -126,7 +126,7 @@ test("Studio separates the rail, work area and assistant as the panel resizes", 
   await page.setViewportSize({ width: 980, height: 768 });
   await expect(rail).toHaveCSS("flex-direction", "row");
   await expect(assistant).toHaveCSS("border-top-width", "0px");
-  expect(await content.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  expect(await content.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await box(assistant)).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
 });
@@ -153,9 +153,19 @@ test("resizing keeps the person card on screen and dismisses Drive menus anchore
   await expect(card).toHaveCount(0);
 });
 
-for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
-  test(`${pack} keeps the star, move and save icons beside the editor title as it changes`, async ({ page, request }) => {
-    const { id } = await tool(request, "office_document_create", { kind: "doc", name: "Meeting notes", text: "Agenda" });
+for (const [pack, height] of [
+  ["google", 40],
+  ["slack", 36],
+] as const) {
+  test(`${pack} keeps the star, move and save icons beside the editor title as it changes`, async ({
+    page,
+    request,
+  }) => {
+    const { id } = await tool(request, "office_document_create", {
+      kind: "doc",
+      name: "Meeting notes",
+      text: "Agenda",
+    });
     await page.goto(`/?pack=${pack}#/file/${id}`);
     await saved(page, 20_000);
     await page.evaluate(() => document.fonts.ready);
@@ -185,7 +195,11 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
 
   test(`${pack} shared dialog padding stays inside the phone viewport`, async ({ page }) => {
     await page.goto(`/?pack=${pack}#/admin/p/console.interface`);
-    await page.getByTestId(/^interface-pack-card-/).and(page.getByRole("radio", { checked: false })).first().click();
+    await page
+      .getByTestId(/^interface-pack-card-/)
+      .and(page.getByRole("radio", { checked: false }))
+      .first()
+      .click();
     await page.getByTestId("interface-save").click();
     const dialog = page.getByRole("dialog");
     for (const width of [390, 320]) {
@@ -207,13 +221,15 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     await expect(tip).toBeInViewport({ ratio: 1 });
     // The label used to be in the DOM but its top edge was behind the native popover.
     await expect(tip).toHaveCSS("opacity", "1");
-    expect(await tip.evaluate(element => {
-      const rect = element.getBoundingClientRect();
-      element.style.pointerEvents = "auto";
-      const visible = document.elementFromPoint(rect.left + rect.width / 2, rect.top + 3) === element;
-      element.style.removeProperty("pointer-events");
-      return visible;
-    })).toBe(true);
+    expect(
+      await tip.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        element.style.pointerEvents = "auto";
+        const visible = document.elementFromPoint(rect.left + rect.width / 2, rect.top + 3) === element;
+        element.style.removeProperty("pointer-events");
+        return visible;
+      }),
+    ).toBe(true);
     await page.mouse.move(1, 1);
     await expect(tip).toBeHidden();
   });
@@ -230,11 +246,15 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
       const rect = await box(remove);
       expect(rect.width).toBe(rect.height);
       await expectCenteredIcon(remove, 18);
-      expect(await dialog.locator(".cs-scroll").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+      expect(await dialog.locator(".cs-scroll").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(
+        1,
+      );
     }
   });
 
-  test(`${pack} directory tabs keep their bounds when selected and invitation fields share both edges`, async ({ page }) => {
+  test(`${pack} directory tabs keep their bounds when selected and invitation fields share both edges`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/?pack=${pack}#/admin/p/organization.users`);
     const active = page.getByRole("tab", { name: /^Current members/ });
@@ -261,14 +281,19 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
       expect(email.height).toBe(height);
       expect(role.x).toBeGreaterThanOrEqual(0);
       expect(role.x + role.width).toBeLessThanOrEqual(width);
-      const [, send] = await expectRow(["Cancel", "Send invitation"].map(name => dialog.getByRole("button", { name })), height);
+      const [, send] = await expectRow(
+        ["Cancel", "Send invitation"].map((name) => dialog.getByRole("button", { name })),
+        height,
+      );
       expect(Math.abs(send.x + send.width - role.x - role.width)).toBeLessThanOrEqual(1);
     }
     await page.keyboard.press("Escape");
     await expect(invite).toBeFocused();
   });
 
-  test(`${pack} centers the form below its tabs and keeps action icons centered when the rail moves`, async ({ page }) => {
+  test(`${pack} centers the form below its tabs and keeps action icons centered when the rail moves`, async ({
+    page,
+  }) => {
     await offerCapabilities(page, "forms.ai.suggest");
     await page.goto(`/?pack=${pack}#/forms`);
     await page.getByRole("button", { name: /Blank form/ }).click();
@@ -279,7 +304,14 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     expect(header.x + header.width / 2).toBeCloseTo(tabs.x + tabs.width / 2, 0);
     await page.getByLabel("Question type").selectOption("multiple_choice");
     const rail = page.getByRole("complementary", { name: "Form tools" });
-    const tools = ["Add question", "Import questions", "Add title and description", "Add image", "Add video", "Add section"];
+    const tools = [
+      "Add question",
+      "Import questions",
+      "Add title and description",
+      "Add image",
+      "Add video",
+      "Add section",
+    ];
     const card = ["Duplicate question", "Delete question", "More options"];
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     for (const width of [1440, 390, 320]) {
@@ -305,7 +337,9 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     }
   });
 
-  test(`${pack} Drive search keeps icons centered and advanced filters aligned as the window shrinks`, async ({ page }) => {
+  test(`${pack} Drive search keeps icons centered and advanced filters aligned as the window shrinks`, async ({
+    page,
+  }) => {
     await page.goto(`/?pack=${pack}#/files`);
     const search = page.getByRole("search");
     const advanced = search.getByRole("button", { name: "Advanced search" });
@@ -316,15 +350,19 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     }
     await advanced.click();
     const dialog = page.getByRole("dialog", { name: "Advanced search" });
-    const actions = ["Reset", "Search"].map(name => dialog.getByRole("button", { name, exact: true }));
+    const actions = ["Reset", "Search"].map((name) => dialog.getByRole("button", { name, exact: true }));
     await dialog.getByLabel("Date modified").selectOption("custom");
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: width === 320 ? 540 : 900 });
       await expect(dialog).toBeInViewport({ ratio: 1 });
       const words = await box(dialog.getByLabel("Has the words"));
       expect(words.height).toBe(height);
-      for (const pair of [["Type", "Owner"], ["Location", "Date modified"], ["Start date", "End date"]]) {
-        const fields = pair.map(name => dialog.getByLabel(name, { exact: true }));
+      for (const pair of [
+        ["Type", "Owner"],
+        ["Location", "Date modified"],
+        ["Start date", "End date"],
+      ]) {
+        const fields = pair.map((name) => dialog.getByLabel(name, { exact: true }));
         const [first, last] = width === 1440 ? await expectRow(fields, height) : await Promise.all(fields.map(box));
         expect(first.x).toBe(words.x);
         expect(first.width).toBe(last.width);
@@ -350,10 +388,12 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
       await page.setViewportSize({ width, height: 900 });
       const switches = desktop.or(urgent);
       await expect(switches).toHaveCount(2);
-      const [first, second] = await switches.evaluateAll(elements => elements.map(el => {
-        const { x, width, height } = el.getBoundingClientRect();
-        return { x, width, height };
-      }));
+      const [first, second] = await switches.evaluateAll((elements) =>
+        elements.map((el) => {
+          const { x, width, height } = el.getBoundingClientRect();
+          return { x, width, height };
+        }),
+      );
       expect(first.height).toBeGreaterThan(0);
       expect(second).toEqual(first);
       for (const control of [time, add]) {
@@ -364,7 +404,9 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     }
   });
 
-  test(`${pack} group creation keeps fields spaced and stationary while editing the optional email`, async ({ page }) => {
+  test(`${pack} group creation keeps fields spaced and stationary while editing the optional email`, async ({
+    page,
+  }) => {
     await page.goto(`/?pack=${pack}#/groups`);
     await page.getByRole("button", { name: "Create group" }).click();
     const dialog = page.getByRole("dialog", { name: "Create group" });
@@ -387,11 +429,13 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
       await expect(nextStep).toBeEnabled();
       expect(await box(description)).toEqual(before);
       await expectRow([dialog.getByRole("button", { name: "Cancel", exact: true }), nextStep], height);
-      expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+      expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     }
   });
 
-  test(`${pack} contact editor keeps icon targets square and aligns phone fields on narrow screens`, async ({ page }) => {
+  test(`${pack} contact editor keeps icon targets square and aligns phone fields on narrow screens`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/?pack=${pack}#/contacts`);
     const create = { name: "Create contact", exact: true };
@@ -408,8 +452,11 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
       expect(star.width).toBe(height);
       await expectCenteredIcon(cancel);
       await expectCenteredIcon(favorite);
-      await expectRow([dialog.getByRole("combobox", { name: "Calling code" }), dialog.getByLabel("Phone number")], height);
-      expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+      await expectRow(
+        [dialog.getByRole("combobox", { name: "Calling code" }), dialog.getByLabel("Phone number")],
+        height,
+      );
+      expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     }
   });
 
@@ -438,7 +485,7 @@ for (const [pack, height] of [["google", 40], ["slack", 36]] as const) {
     for (const width of [1440, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(radio).toBeVisible();
-      const { mark, firstLine } = await radio.evaluate(el => {
+      const { mark, firstLine } = await radio.evaluate((el) => {
         const label = el.closest("label")!.querySelector("strong")!;
         return {
           mark: el.getBoundingClientRect().toJSON(),

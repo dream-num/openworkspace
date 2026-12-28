@@ -11,5 +11,5 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Папка",
   "drive.creation.kind.upload": "Загрузить файл",
-  "drive.approvals.categoryUnavailable": "Бизнес-категории недоступны. Уберите категорию и повторите попытку."
+  "drive.approvals.categoryUnavailable": "Бизнес-категории недоступны. Уберите категорию и повторите попытку.",
 };

@@ -1,20 +1,37 @@
 import type { ConversationView } from "@open-workspace/chat-contracts";
 
-export type Activity = Pick<ConversationView, "id" | "lastActivityAt" | "last" | "unread" | "threadUnread" | "hasThreads" | "huddle" | "mentions" | "readPosition" | "markedUnread">;
+export type Activity = Pick<
+  ConversationView,
+  | "id"
+  | "lastActivityAt"
+  | "last"
+  | "unread"
+  | "threadUnread"
+  | "hasThreads"
+  | "huddle"
+  | "mentions"
+  | "readPosition"
+  | "markedUnread"
+>;
 
 type Row = Pick<ConversationView, "id" | "kind" | "pinnedAt" | "lastActivityAt">;
 
 export function byActivity(a: Row, b: Row) {
-  return Number(b.kind === "self") - Number(a.kind === "self")
-    || (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0)
-    || b.lastActivityAt - a.lastActivityAt
-    || (a.id < b.id ? -1 : a.id === b.id ? 0 : 1);
+  return (
+    Number(b.kind === "self") - Number(a.kind === "self") ||
+    (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0) ||
+    b.lastActivityAt - a.lastActivityAt ||
+    (a.id < b.id ? -1 : a.id === b.id ? 0 : 1)
+  );
 }
 
 /** A missing requested row is a removal. The server alone decides which conversations remain visible. */
 export function mergeConversations<T extends Row>(current: T[], ids: string[], updates: T[]) {
   const changed = new Set(ids);
-  return current.filter(row => !changed.has(row.id)).concat(updates.filter(row => changed.has(row.id))).sort(byActivity);
+  return current
+    .filter((row) => !changed.has(row.id))
+    .concat(updates.filter((row) => changed.has(row.id)))
+    .sort(byActivity);
 }
 
 /** Serialize refreshes so an old response cannot undo a newer read mark or membership change. */
@@ -68,7 +85,7 @@ export function conversationRefresh<T extends Row>(options: {
             if (stopped || full) return;
           } else {
             const visible = new Set(index);
-            loaded = first.filter(row => visible.has(row.id));
+            loaded = first.filter((row) => visible.has(row.id));
             for (const row of loaded) visible.delete(row.id);
             const missing = [...visible];
             for (let start = 0; start < missing.length; start += 100) {
@@ -85,10 +102,10 @@ export function conversationRefresh<T extends Row>(options: {
         if (rows === first) return;
       } else {
         lastPatch = performance.now();
-        const previous = new Map(rows.map(row => [row.id, row]));
+        const previous = new Map(rows.map((row) => [row.id, row]));
         const patches = await options.activity(ids);
         if (stopped || full) return;
-        const missing = patches.filter(patch => !previous.has(patch.id)).map(patch => patch.id);
+        const missing = patches.filter((patch) => !previous.has(patch.id)).map((patch) => patch.id);
         const updates = missing.length ? await options.list({ ids: missing }) : [];
         if (stopped || full) return;
         for (const patch of patches) {
@@ -117,7 +134,7 @@ export function conversationRefresh<T extends Row>(options: {
     },
     apply(patch: Activity) {
       if (stopped || full || busy || !rows || changed.has(patch.id)) return false;
-      const old = rows.find(row => row.id === patch.id);
+      const old = rows.find((row) => row.id === patch.id);
       if (!old || old.lastActivityAt > patch.lastActivityAt) return false;
       rows = mergeConversations(rows, [patch.id], [{ ...old, ...patch, huddle: patch.huddle, last: patch.last }]);
       options.show(rows);

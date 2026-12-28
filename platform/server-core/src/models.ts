@@ -1,12 +1,12 @@
-import { texts } from "./texts.ts";
-import english from "./messages.ts";
 import type { PassageEvidence } from "@open-workspace/core/call-artifacts";
 import type { Availability, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { DataKind } from "./data-policy.ts";
+import english from "./messages.ts";
 import { token } from "./module.ts";
+import { texts } from "./texts.ts";
 
 /*
  * The models (decision 0018; docs/design/models.md). One module, `models`, calls every model; the others say in
@@ -20,11 +20,29 @@ import { token } from "./module.ts";
  * `transcription` turns speech into text; `image` draws a picture from a description. Each kind has a default model,
  * which Admin proposes when a feature is turned on (decision 0054); a default makes no use work by itself.
  */
-export const modelKinds = ["chat", "fast", "vision", "embedding", "speech", "transcription", "translation", "image"] as const;
+export const modelKinds = [
+  "chat",
+  "fast",
+  "vision",
+  "embedding",
+  "speech",
+  "transcription",
+  "translation",
+  "image",
+] as const;
 export type ModelKind = (typeof modelKinds)[number];
 
 /** The eight administrator-facing model roles in display order (Part R, R.2). */
-export const modelRoleOrder = ["chat", "fast", "vision", "embedding", "transcription", "speech", "image", "translation"] as const satisfies readonly ModelKind[];
+export const modelRoleOrder = [
+  "chat",
+  "fast",
+  "vision",
+  "embedding",
+  "transcription",
+  "speech",
+  "image",
+  "translation",
+] as const satisfies readonly ModelKind[];
 
 /** Reasoning effort levels supported for reasoning-capable models. */
 export const reasoningEfforts = ["off", "low", "medium", "high"] as const;
@@ -55,7 +73,8 @@ export const MODEL_TIERS: Readonly<Record<ModelTierId, ModelTierMetadata>> = {
     tier: "high",
     name: "High intelligence",
     zhCN: "高智能档",
-    description: "Primary reasoning and complex tasks: Copilot conversations, autonomous work, writing, minutes, and deep analysis.",
+    description:
+      "Primary reasoning and complex tasks: Copilot conversations, autonomous work, writing, minutes, and deep analysis.",
     roles: ["chat"],
     defaultReasoningEffort: "medium",
   },
@@ -102,7 +121,8 @@ export const MODEL_ROLE_META: Readonly<Record<ModelKind, ModelRoleMetadata>> = {
     role: "chat",
     name: "Main model",
     zhCN: "主模型",
-    description: "The secretary's model: Copilot conversations, autonomous work, writing help, minutes, flows, and knowledge answers.",
+    description:
+      "The secretary's model: Copilot conversations, autonomous work, writing help, minutes, flows, and knowledge answers.",
     tier: "high",
     defaultReasoningEffort: "medium",
   },
@@ -173,7 +193,15 @@ export type ModelNeed = (typeof modelNeeds)[number];
  * module against its own usage records. A caller names the allowance a request counts against; `draw` defaults to
  * `imageGeneration`.
  */
-export const modelAllowances = ["docStyleImitation", "imageGeneration", "presentationGeneration", "sheetGeneration", "sheetCanvas", "pdfSpokenSummary", "driveOrganize"] as const;
+export const modelAllowances = [
+  "docStyleImitation",
+  "imageGeneration",
+  "presentationGeneration",
+  "sheetGeneration",
+  "sheetCanvas",
+  "pdfSpokenSummary",
+  "driveOrganize",
+] as const;
 export type ModelAllowance = (typeof modelAllowances)[number];
 
 /** One place in one module that needs a model, declared in the module's manifest. */
@@ -342,8 +370,15 @@ export interface GenerateInput {
   flowStepModel?: ModelReference;
 }
 
-export interface ToolCall { id: string; name: string; input: unknown }
-export interface ModelUsage { inputTokens?: number; outputTokens?: number }
+export interface ToolCall {
+  id: string;
+  name: string;
+  input: unknown;
+}
+export interface ModelUsage {
+  inputTokens?: number;
+  outputTokens?: number;
+}
 
 export interface GenerateResult {
   text: string;
@@ -391,7 +426,10 @@ export interface Embeddings {
 }
 
 /** Audio in memory: a recording with its media type, such as `audio/wav`, or `audio/L16` for 16-bit PCM. */
-export interface AudioBytes { bytes: Uint8Array; mediaType: string }
+export interface AudioBytes {
+  bytes: Uint8Array;
+  mediaType: string;
+}
 /** One immutable recorder output. The recorder, after probing its encoded bytes, reports the playable duration. */
 export interface RecordedAudio extends AudioBytes {
   mediaType: "audio/ogg" | "audio/flac";
@@ -411,12 +449,23 @@ export interface LiveAudio extends AudioBytes {
   authorize(): Promise<void>;
 }
 /** Audio as it streams: 16-bit little-endian PCM, with its rate (16 000 Hz unless said) and channels (one). */
-export interface AudioFormat { mediaType: string; sampleRate?: number; channels?: number }
+export interface AudioFormat {
+  mediaType: string;
+  sampleRate?: number;
+  channels?: number;
+}
 export interface TranscriptResult {
   text: string;
   language?: string;
   /** Provider anchors in seconds relative to the start of this audio object. */
-  segments?: { start: number; end: number; text: string; language?: string; speaker?: number; evidence?: PassageEvidence }[];
+  segments?: {
+    start: number;
+    end: number;
+    text: string;
+    language?: string;
+    speaker?: number;
+    evidence?: PassageEvidence;
+  }[];
   /** The seconds of audio heard, which is how speech is counted as usage. */
   seconds?: number;
 }
@@ -489,7 +538,11 @@ export interface SpeakInput {
  * Speech as an engine made it: the audio in memory with its media type, kept nowhere. An organization limits how
  * much is read at once; `characters` says how much of the text was, and `complete` whether that was all of it.
  */
-export interface SpokenAudio extends AudioBytes { transcript?: string; characters: number; complete: boolean }
+export interface SpokenAudio extends AudioBytes {
+  transcript?: string;
+  characters: number;
+  complete: boolean;
+}
 /**
  * Speech as it is made, for a voice that is heard while it is still being made (MA3; docs/design/agent-host.md,
  * section 3). `formats` are what the caller can carry, in the order it prefers: `opus` is Opus packets in Ogg pages,
@@ -562,7 +615,10 @@ export interface DrawnImage {
   notices?: string[];
 }
 export interface TranslateInput {
-  use: string; texts: string[]; from?: string; to: string;
+  use: string;
+  texts: string[];
+  from?: string;
+  to: string;
   /** Organization glossary id and terms resolved by the requesting module for that actor and language pair. */
   glossary?: string;
   terms?: readonly { source: string; target: string }[];
@@ -665,7 +721,7 @@ export async function requireConfiguredModelAvailability(
 ): Promise<Availability> {
   return (await isModelConfigured(models, context.workspace))
     ? { state: "ready" }
-    : { state: "not_configured", reason: reason ?? await modelSetupReason(context) };
+    : { state: "not_configured", reason: reason ?? (await modelSetupReason(context)) };
 }
 
 /** Guard for direct `run` calls on capabilities requiring any configured model (BP70 / Part P.3). */
@@ -675,7 +731,7 @@ export async function assertModelConfigured(
   reason?: string,
 ): Promise<void> {
   if (!(await isModelConfigured(models, context.workspace))) {
-    throw new WorkspaceError("not_configured", reason ?? await modelSetupReason(context));
+    throw new WorkspaceError("not_configured", reason ?? (await modelSetupReason(context)));
   }
 }
 
@@ -719,7 +775,16 @@ export type ReleaseModelResolver = (input: {
 
 /** Effective binding resolved for one model call, including provenance. */
 export interface ResolvedModelBinding {
-  source: "flow_step" | "task_override" | "personal" | "release_use" | "rollout" | "use_override" | "release_role" | "role" | "none";
+  source:
+    | "flow_step"
+    | "task_override"
+    | "personal"
+    | "release_use"
+    | "rollout"
+    | "use_override"
+    | "release_role"
+    | "role"
+    | "none";
   roleKind: ModelKind;
   followsRole: boolean;
   primary?: ModelReference;
@@ -766,4 +831,14 @@ export const MODEL_ROLES_PORT = token<ModelRolesPort>(
   "role-based model bindings and release-aware resolution hook (Part R)",
 );
 
-export { compactEvidence, proofreadingSample, preservesFigures, excerpts, materialBudget, modelBatches, requestCost, textCost, textParts } from "./model-context.ts";
+export {
+  compactEvidence,
+  proofreadingSample,
+  preservesFigures,
+  excerpts,
+  materialBudget,
+  modelBatches,
+  requestCost,
+  textCost,
+  textParts,
+} from "./model-context.ts";

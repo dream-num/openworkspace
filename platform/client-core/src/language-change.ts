@@ -9,12 +9,14 @@ let saving: Promise<void> | undefined;
 const listeners = new Set<() => void>();
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 function publish(change?: Change) {
   current = change;
-  listeners.forEach(listener => listener());
+  listeners.forEach((listener) => listener());
 }
 
 export const useLanguageChange = () => useSyncExternalStore(subscribe, () => current);

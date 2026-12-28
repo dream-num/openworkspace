@@ -37,16 +37,24 @@ export function partNamesInText(text: string, names: Iterable<string>): string[]
   const found: string[] = [];
   for (const name of new Set(names)) {
     if (!name) continue;
-    if (name.length < 2 * NAME_PIECE) { if (text.includes(name)) found.push(name); continue; }
+    if (name.length < 2 * NAME_PIECE) {
+      if (text.includes(name)) found.push(name);
+      continue;
+    }
     open.add(name);
     for (let at = 0; at + NAME_PIECE <= name.length; at += 1) {
-      const piece = name.slice(at, at + NAME_PIECE), known = pieces.get(piece);
-      if (known) known.push({ name, at }); else pieces.set(piece, [{ name, at }]);
+      const piece = name.slice(at, at + NAME_PIECE),
+        known = pieces.get(piece);
+      if (known) known.push({ name, at });
+      else pieces.set(piece, [{ name, at }]);
     }
   }
   for (let from = 0; open.size && from + NAME_PIECE <= text.length; from += NAME_PIECE) {
     for (const { name, at } of pieces.get(text.slice(from, from + NAME_PIECE)) ?? []) {
-      if (from >= at && open.has(name) && text.startsWith(name, from - at)) { open.delete(name); found.push(name); }
+      if (from >= at && open.has(name) && text.startsWith(name, from - at)) {
+        open.delete(name);
+        found.push(name);
+      }
     }
   }
   return found;
@@ -77,8 +85,16 @@ export const filePartSchema = {
   additionalProperties: false,
   required: ["name", "sha256", "size", "mediaType", "createdAt"],
   properties: {
-    name: { type: "string", pattern: FILE_PART_NAME_PATTERN, description: "The part's name in its file: the SHA-256 of its bytes unless a server module named it." },
-    sha256: { type: "string", pattern: FILE_PART_SHA256.source, description: "The SHA-256 of the bytes, as 64 hexadecimal digits." },
+    name: {
+      type: "string",
+      pattern: FILE_PART_NAME_PATTERN,
+      description: "The part's name in its file: the SHA-256 of its bytes unless a server module named it.",
+    },
+    sha256: {
+      type: "string",
+      pattern: FILE_PART_SHA256.source,
+      description: "The SHA-256 of the bytes, as 64 hexadecimal digits.",
+    },
     size: { type: "integer", minimum: 0, description: "How many bytes it holds." },
     mediaType: { type: "string", description: "What the bytes are, as a media type.", examples: ["image/png"] },
     fileName: { type: "string", description: "The name of the file the bytes came from, when one was given." },
@@ -112,10 +128,14 @@ export const filePartOperations = {
  * file's go with `files.file.deleted`: neither is told part by part.
  */
 export const filePartAddedEvent = {
-  type: "files.file.part.added", version: 1, resource: FILE_RESOURCE_TYPE,
-  description: "A part was added to a file: named bytes the file owns beside its content, such as a picture placed in a document. It names the part and what it holds, not the bytes.",
+  type: "files.file.part.added",
+  version: 1,
+  resource: FILE_RESOURCE_TYPE,
+  description:
+    "A part was added to a file: named bytes the file owns beside its content, such as a picture placed in a document. It names the part and what it holds, not the bytes.",
   data: {
-    type: "object", required: ["id", "kind", "name", "sha256", "size", "mediaType"],
+    type: "object",
+    required: ["id", "kind", "name", "sha256", "size", "mediaType"],
     properties: {
       id: { type: "string", description: "The file." },
       kind: { type: "string", description: "The file's kind." },
@@ -136,7 +156,10 @@ export const filePartAddedEvent = {
 export const fileSpaceOperations = { get: "drive.file.space.get", free: "drive.file.space.free" } as const;
 
 /** A number of parts and the bytes they hold together. */
-export interface FilePartsTotal { count: number; bytes: number }
+export interface FilePartsTotal {
+  count: number;
+  bytes: number;
+}
 
 /** What a file's parts take, and what of it only older versions use. */
 export interface FileSpace {
@@ -171,15 +194,22 @@ export interface FileSpaceFreed {
 
 /** A file's space was freed: the parts only older versions of its content used are gone. A deleted file's parts go with `files.file.deleted`. */
 export const fileSpaceFreedEvent = {
-  type: "files.file.space.freed", version: 1, resource: FILE_RESOURCE_TYPE,
-  description: "Someone freed a file's space: the parts, such as pictures, that neither its current content nor an open draft used were removed for good. Its content is unchanged; older versions show those pictures as removed. It names the parts and how many bytes left the storage, not the bytes.",
+  type: "files.file.space.freed",
+  version: 1,
+  resource: FILE_RESOURCE_TYPE,
+  description:
+    "Someone freed a file's space: the parts, such as pictures, that neither its current content nor an open draft used were removed for good. Its content is unchanged; older versions show those pictures as removed. It names the parts and how many bytes left the storage, not the bytes.",
   data: {
-    type: "object", required: ["id", "kind", "names", "bytes"],
+    type: "object",
+    required: ["id", "kind", "names", "bytes"],
     properties: {
       id: { type: "string", description: "The file." },
       kind: { type: "string", description: "The file's kind." },
       names: { type: "array", items: { type: "string" }, description: "The names of the parts removed." },
-      bytes: { type: "integer", description: "How many bytes the removed parts held together, which left the storage." },
+      bytes: {
+        type: "integer",
+        description: "How many bytes the removed parts held together, which left the storage.",
+      },
     },
   },
 } as const satisfies EventDefinition;
@@ -207,6 +237,12 @@ export const FILE_PART_FILE_NAME_LENGTH = 255;
 /** The file name a part is kept with: its last path segment without control characters, cut to what is kept, or none. */
 export function filePartFileName(given: string | undefined | null): string | undefined {
   // A browser gives a bare name, a program may give a path: only the name is kept, and nothing that could break a header.
-  const name = (given ?? "").split(/[\\/]/).pop()!.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, FILE_PART_FILE_NAME_LENGTH).trim();
+  const name = (given ?? "")
+    .split(/[\\/]/)
+    .pop()!
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .trim()
+    .slice(0, FILE_PART_FILE_NAME_LENGTH)
+    .trim();
   return name || undefined;
 }

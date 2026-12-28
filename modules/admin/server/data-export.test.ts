@@ -1,20 +1,30 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import fastify from "fastify";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { dataExportCapabilities, dataExportRoutes, type DataExportJob, type DataExportSource } from "@open-workspace/core/data-export";
+import {
+  dataExportCapabilities,
+  dataExportRoutes,
+  type DataExportJob,
+  type DataExportSource,
+} from "@open-workspace/core/data-export";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import { memoryAudit } from "@open-workspace/server-core/audit";
 import { loadDeployment } from "@open-workspace/server-core/config/loader";
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
-import { DATA_EXPORT_AREA, dataExporters, memoryDataExports, readZipArchive } from "@open-workspace/server-core/data-export";
+import {
+  DATA_EXPORT_AREA,
+  dataExporters,
+  memoryDataExports,
+  readZipArchive,
+} from "@open-workspace/server-core/data-export";
 import type { Events } from "@open-workspace/server-core/events";
 import { memoryBlobStores } from "@open-workspace/server-core/storage/memory";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
+import fastify from "fastify";
 import { dataExportService, dataExportSettings } from "./data-export.ts";
 
 function setup(overrides: { maxBytes?: number; maxEntries?: number; memberIds?: string[] } = {}) {
@@ -22,8 +32,25 @@ function setup(overrides: { maxBytes?: number; maxEntries?: number; memberIds?: 
   const configRepo = memoryConfig();
   const defs = [
     ...dataExportSettings,
-    { key: "test.secret", version: 1, type: "secret" as const, label: "Secret", description: "Must never be exported", scopes: ["organization" as const], effect: "live" as const },
-    { key: "test.public", version: 1, type: "string" as const, label: "Public", description: "Safe setting", default: "hello", scopes: ["organization" as const], effect: "live" as const },
+    {
+      key: "test.secret",
+      version: 1,
+      type: "secret" as const,
+      label: "Secret",
+      description: "Must never be exported",
+      scopes: ["organization" as const],
+      effect: "live" as const,
+    },
+    {
+      key: "test.public",
+      version: 1,
+      type: "string" as const,
+      label: "Public",
+      description: "Safe setting",
+      default: "hello",
+      scopes: ["organization" as const],
+      effect: "live" as const,
+    },
   ];
   const configuration = createConfiguration({
     definitions: defs,
@@ -50,7 +77,11 @@ function setup(overrides: { maxBytes?: number; maxEntries?: number; memberIds?: 
     description: "Drive files",
     moduleId: "files",
     async export(request, writer) {
-      writer.addJson("catalog.json", { workspace: request.workspace, files: [{ id: "f1", name: "Budget.xlsx" }], ...(request.users ? { users: request.users } : {}) });
+      writer.addJson("catalog.json", {
+        workspace: request.workspace,
+        files: [{ id: "f1", name: "Budget.xlsx" }],
+        ...(request.users ? { users: request.users } : {}),
+      });
       writer.add("files/f1-Budget.txt", "Row1\t100\n", "text/plain");
     },
   });
@@ -65,37 +96,64 @@ function setup(overrides: { maxBytes?: number; maxEntries?: number; memberIds?: 
   });
 
   const service = dataExportService({
-    repository, exporters, tasks, blobs, configuration, audit, events,
+    repository,
+    exporters,
+    tasks,
+    blobs,
+    configuration,
+    audit,
+    events,
     ...(overrides.memberIds ? { memberships: { memberIds: async () => overrides.memberIds! } } : {}),
     ...(overrides.maxBytes !== undefined ? { maxBytes: overrides.maxBytes } : {}),
     ...(overrides.maxEntries !== undefined ? { maxEntries: overrides.maxEntries } : {}),
     now: () => clock.now,
   });
 
-  const run = <T,>(id: string, input: object, context: ExecutionContext) =>
-    Promise.resolve().then(() => service.capabilities.find((entry) => entry.definition.id === id)!.run(input as never, context)) as Promise<T>;
+  const run = <T>(id: string, input: object, context: ExecutionContext) =>
+    Promise.resolve().then(() =>
+      service.capabilities.find((entry) => entry.definition.id === id)!.run(input as never, context),
+    ) as Promise<T>;
 
   return { clock, configuration, repository, exporters, audit, published, blobs, tasks, service, run };
 }
 
 const as = (role: WorkspaceRole, workspace = "org-a", id = "u-ada"): ExecutionContext => ({
-  workspace, role, actor: { id, name: id, kind: "person" }, scopes: ["read", "write"], channel: "http", requestId: "req-1",
+  workspace,
+  role,
+  actor: { id, name: id, kind: "person" },
+  scopes: ["read", "write"],
+  channel: "http",
+  requestId: "req-1",
 });
 
 test("data export runs on worker, verifies SHA-256 manifest, excludes secrets, audits download and enforces expiry", async () => {
   const { clock, configuration, audit, published, blobs, tasks, service, run } = setup();
-  await configuration.change("test.secret", "organization", { organization: "org-a" }, { value: "SUPER_SECRET_VALUE_123", expectedVersion: 0, actor: "u-ada" });
+  await configuration.change(
+    "test.secret",
+    "organization",
+    { organization: "org-a" },
+    { value: "SUPER_SECRET_VALUE_123", expectedVersion: 0, actor: "u-ada" },
+  );
 
   // Non-admins are refused.
   await assert.rejects(() => run(dataExportCapabilities.sources.id, {}, as("member")), { code: "forbidden" });
-  await assert.rejects(() => run(dataExportCapabilities.create.id, { apps: ["drive"] }, as("member")), { code: "forbidden" });
+  await assert.rejects(() => run(dataExportCapabilities.create.id, { apps: ["drive"] }, as("member")), {
+    code: "forbidden",
+  });
 
   // Sources list registered exporters including admin.
   const sources = await run<DataExportSource[]>(dataExportCapabilities.sources.id, {}, as("owner"));
-  assert.deepEqual(sources.map((entry) => entry.id), ["admin", "chat", "drive"]);
+  assert.deepEqual(
+    sources.map((entry) => entry.id),
+    ["admin", "chat", "drive"],
+  );
 
   // Request an export of drive, chat and admin.
-  const created = await run<DataExportJob>(dataExportCapabilities.create.id, { apps: ["drive", "chat", "admin"], retentionDays: 2 }, as("owner"));
+  const created = await run<DataExportJob>(
+    dataExportCapabilities.create.id,
+    { apps: ["drive", "chat", "admin"], retentionDays: 2 },
+    as("owner"),
+  );
   assert.equal(created.status, "queued");
   assert.ok(created.taskId);
   assert.equal("archiveKey" in created, false);
@@ -115,7 +173,9 @@ test("data export runs on worker, verifies SHA-256 manifest, excludes secrets, a
   assert.ok(ready.manifest.entries.some((entry) => entry.path === "admin/settings.json"));
 
   // Cross-organization isolation.
-  await assert.rejects(() => run(dataExportCapabilities.get.id, { id: created.id }, as("owner", "org-b", "u-bob")), { code: "not_found" });
+  await assert.rejects(() => run(dataExportCapabilities.get.id, { id: created.id }, as("owner", "org-b", "u-bob")), {
+    code: "not_found",
+  });
 
   // Serve download route on Fastify and verify authz, archive integrity, zero secret leakage and audit records.
   const app = fastify();
@@ -161,9 +221,17 @@ test("data export runs on worker, verifies SHA-256 manifest, excludes secrets, a
     assert.equal(createHash("sha256").update(content).digest("hex"), entry.sha256);
     assert.equal(content.toString("utf8").includes("SUPER_SECRET_VALUE_123"), false, `secret leaked in ${entry.path}`);
   }
-  const settingsJson = JSON.parse(files.get("admin/settings.json")!.toString("utf8")) as { settings: { key: string }[] };
-  assert.equal(settingsJson.settings.some((entry) => entry.key === "test.secret"), false);
-  assert.equal(settingsJson.settings.some((entry) => entry.key === "test.public"), true);
+  const settingsJson = JSON.parse(files.get("admin/settings.json")!.toString("utf8")) as {
+    settings: { key: string }[];
+  };
+  assert.equal(
+    settingsJson.settings.some((entry) => entry.key === "test.secret"),
+    false,
+  );
+  assert.equal(
+    settingsJson.settings.some((entry) => entry.key === "test.public"),
+    true,
+  );
 
   // Audit log recorded completion and download; events were published.
   const auditEntries = await audit.list({ workspace: "org-a", limit: 50 });
@@ -188,7 +256,9 @@ test("data export runs on worker, verifies SHA-256 manifest, excludes secrets, a
   // Delete expired export.
   const deleted = await run<{ deleted: string }>(dataExportCapabilities.delete.id, { id: created.id }, as("owner"));
   assert.equal(deleted.deleted, created.id);
-  await assert.rejects(() => run(dataExportCapabilities.get.id, { id: created.id }, as("owner")), { code: "not_found" });
+  await assert.rejects(() => run(dataExportCapabilities.get.id, { id: created.id }, as("owner")), {
+    code: "not_found",
+  });
   await app.close();
 });
 
@@ -265,12 +335,19 @@ test("data export enforces size and entry caps, aborts mid-run on cancel without
   {
     const { exporters, tasks, blobs, run } = setup({ memberIds: ["u-ada"] });
     // Unknown user rejected cleanly.
-    await assert.rejects(() => run(dataExportCapabilities.create.id, { apps: ["drive"], users: ["u-outsider"] }, as("owner")), { code: "invalid_input" });
+    await assert.rejects(
+      () => run(dataExportCapabilities.create.id, { apps: ["drive"], users: ["u-outsider"] }, as("owner")),
+      { code: "invalid_input" },
+    );
 
     let releaseExporter!: () => void;
     let enteredExporter!: () => void;
-    const entered = new Promise<void>((resolve) => { enteredExporter = resolve; });
-    const wait = new Promise<void>((resolve) => { releaseExporter = resolve; });
+    const entered = new Promise<void>((resolve) => {
+      enteredExporter = resolve;
+    });
+    const wait = new Promise<void>((resolve) => {
+      releaseExporter = resolve;
+    });
     exporters.register({
       id: "slow",
       name: "Slow",

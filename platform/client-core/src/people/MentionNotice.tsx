@@ -1,5 +1,10 @@
+import {
+  mentionHoldCapabilities,
+  mentionHoldEventTypes,
+  type PendingMention,
+  type PendingMentions,
+} from "@open-workspace/core/mention";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { mentionHoldCapabilities, mentionHoldEventTypes, type PendingMention, type PendingMentions } from "@open-workspace/core/mention";
 import { useSession } from "../account";
 import { callCapability } from "../capabilities";
 import { useT } from "../i18n";
@@ -33,7 +38,13 @@ const AFTERWORD_MS = 4000;
 /** Undo from the keyboard, wherever the focus is, while the notice shows: the delay is short and the button far. */
 const UNDO_KEYS = "Alt+Shift+Z";
 
-export function MentionNotice({ app, resource, onUndone, delivered, above }: NoticeScope & {
+export function MentionNotice({
+  app,
+  resource,
+  onUndone,
+  delivered,
+  above,
+}: NoticeScope & {
   /** Called with the mentions an Undo took back, for an app that also takes the name out of what it shows. */
   onUndone?(mentions: PendingMention[]): void;
   /**
@@ -51,9 +62,17 @@ export function MentionNotice({ app, resource, onUndone, delivered, above }: Not
   const [ahead, setAhead] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
-  const [afterword, setAfterword] = useState<{ id: "workspace.mention.undone" | "workspace.mention.undoneDelivered" | "workspace.mention.tooLate"; params?: Record<string, string | number> }>();
+  const [afterword, setAfterword] = useState<{
+    id: "workspace.mention.undone" | "workspace.mention.undoneDelivered" | "workspace.mention.tooLate";
+    params?: Record<string, string | number>;
+  }>();
   const live = useRef(true);
-  useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
 
   const load = useCallback(async () => {
     if (!principal) return;
@@ -63,28 +82,42 @@ export function MentionNotice({ app, resource, onUndone, delivered, above }: Not
       setAhead(answer.at - Date.now());
       setHeld(answer.mentions);
       setNow(Date.now());
-    } catch { /* Without the notifications module there is nothing held and nothing to show. */ }
+    } catch {
+      /* Without the notifications module there is nothing held and nothing to show. */
+    }
   }, [principal]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
   useEffect(() => {
     const timers = new Set<number>();
     const stop = onMentionMade(() => {
       for (const ms of ASK_AFTER_MS) {
-        const timer = window.setTimeout(() => { timers.delete(timer); void load(); }, ms);
+        const timer = window.setTimeout(() => {
+          timers.delete(timer);
+          void load();
+        }, ms);
         timers.add(timer);
       }
     });
-    return () => { stop(); timers.forEach((timer) => window.clearTimeout(timer)); };
+    return () => {
+      stop();
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
   }, [load]);
-  useLiveEvents(principal ? Object.values(mentionHoldEventTypes) : [], (event) => {
-    const id = (event.data as { mention?: string }).mention;
-    if (event.type === mentionHoldEventTypes.held) void load();
-    else if (id) setHeld((current) => current.filter((mention) => mention.id !== id));
-  }, reason => {
-    // Joining an already open channel coincides with the initial load above. Reconnects still need a fresh read.
-    if (reason !== "subscribed") void load();
-  });
+  useLiveEvents(
+    principal ? Object.values(mentionHoldEventTypes) : [],
+    (event) => {
+      const id = (event.data as { mention?: string }).mention;
+      if (event.type === mentionHoldEventTypes.held) void load();
+      else if (id) setHeld((current) => current.filter((mention) => mention.id !== id));
+    },
+    (reason) => {
+      // Joining an already open channel coincides with the initial load above. Reconnects still need a fresh read.
+      if (reason !== "subscribed") void load();
+    },
+  );
 
   const notice = noticeAt(held, now + ahead, { ...(app ? { app } : {}), ...(resource ? { resource } : {}) });
   const waiting = Boolean(notice);
@@ -104,15 +137,25 @@ export function MentionNotice({ app, resource, onUndone, delivered, above }: Not
     if (!notice || busy) return;
     setBusy(true);
     const asked = notice.mentions;
-    const answers = await Promise.allSettled(asked.map((mention) => callCapability(mentionHoldCapabilities.undo, { mention: mention.id })));
+    const answers = await Promise.allSettled(
+      asked.map((mention) => callCapability(mentionHoldCapabilities.undo, { mention: mention.id })),
+    );
     if (!live.current) return;
     const undone = asked.filter((_mention, index) => answers[index].status === "fulfilled");
     setHeld((current) => current.filter((mention) => !asked.some((one) => one.id === mention.id)));
     setBusy(false);
     // One the server had begun to tell, or had told, can no longer be taken back: say so instead of pretending.
     const people = new Map(undone.map((mention) => [mention.person.id, mention.person.name]));
-    setAfterword(undone.length !== asked.length ? { id: "workspace.mention.tooLate" }
-      : delivered ? { id: "workspace.mention.undoneDelivered", params: { count: people.size, name: [...people.values()][0] ?? "" } } : { id: "workspace.mention.undone" });
+    setAfterword(
+      undone.length !== asked.length
+        ? { id: "workspace.mention.tooLate" }
+        : delivered
+          ? {
+              id: "workspace.mention.undoneDelivered",
+              params: { count: people.size, name: [...people.values()][0] ?? "" },
+            }
+          : { id: "workspace.mention.undone" },
+    );
     if (undone.length) onUndone?.(undone);
   }
   const undoNow = useRef(undo);
@@ -132,13 +175,44 @@ export function MentionNotice({ app, resource, onUndone, delivered, above }: Not
 
   const text = notice ? noticeText(notice) : undefined;
   const spokenKey = notice ? notice.mentions.map((mention) => mention.id).join(" ") : afterword ? afterword.id : "";
-  if (said.current.key !== spokenKey) said.current = { key: spokenKey, text: notice ? `${t(text!.id, text!.params)}. ${t("workspace.mention.undoKeys", { keys: UNDO_KEYS })}` : afterword ? t(afterword.id, afterword.params) : "" };
+  if (said.current.key !== spokenKey)
+    said.current = {
+      key: spokenKey,
+      text: notice
+        ? `${t(text!.id, text!.params)}. ${t("workspace.mention.undoKeys", { keys: UNDO_KEYS })}`
+        : afterword
+          ? t(afterword.id, afterword.params)
+          : "",
+    };
   // The live region stays in the page and only its text changes: a region made together with its text is often not read out.
-  return <>
-    <span className="sr-only" role="status" aria-live="polite" data-testid="mention-notice-status">{said.current.text}</span>
-    {(notice || afterword) && <div className="mention-notice" data-testid="mention-notice" style={above !== undefined ? { bottom: above } : undefined}>
-      <span className="mention-notice-text" aria-hidden="true">{notice ? t(text!.id, text!.params) : t(afterword!.id, afterword!.params)}</span>
-      {notice && <button type="button" className="mention-notice-undo" disabled={busy} aria-keyshortcuts={UNDO_KEYS} title={t("workspace.mention.undoKeys", { keys: UNDO_KEYS })} onClick={() => void undo()}>{t("workspace.mention.undo")}</button>}
-    </div>}
-  </>;
+  return (
+    <>
+      <span className="sr-only" role="status" aria-live="polite" data-testid="mention-notice-status">
+        {said.current.text}
+      </span>
+      {(notice || afterword) && (
+        <div
+          className="mention-notice"
+          data-testid="mention-notice"
+          style={above !== undefined ? { bottom: above } : undefined}
+        >
+          <span className="mention-notice-text" aria-hidden="true">
+            {notice ? t(text!.id, text!.params) : t(afterword!.id, afterword!.params)}
+          </span>
+          {notice && (
+            <button
+              type="button"
+              className="mention-notice-undo"
+              disabled={busy}
+              aria-keyshortcuts={UNDO_KEYS}
+              title={t("workspace.mention.undoKeys", { keys: UNDO_KEYS })}
+              onClick={() => void undo()}
+            >
+              {t("workspace.mention.undo")}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
 }

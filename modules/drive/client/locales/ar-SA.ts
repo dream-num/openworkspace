@@ -42,7 +42,8 @@ export default {
   "drive.setup.samplesCreate": "إنشاء ملفات نموذجية",
   "drive.setup.samplesCreating": "جارٍ إنشاء الملفات…",
   "drive.setup.sampleGuide": "دليل بدء الاستخدام",
-  "drive.setup.sampleSnapshot": "هذه قائمة تحقّق محفوظة في لحظة محدّدة. عند حفظ تحديث، لا يستطيع هذا الخادم التحقّق ممن يمكنه رؤيتها.",
+  "drive.setup.sampleSnapshot":
+    "هذه قائمة تحقّق محفوظة في لحظة محدّدة. عند حفظ تحديث، لا يستطيع هذا الخادم التحقّق ممن يمكنه رؤيتها.",
   "drive.setup.samplePaused": "تم إيقاف التحديثات التلقائية لقائمة التحقّق هذه مؤقتًا.",
   "drive.setup.sampleAdminSteps": "عرض الخطوات الحالية في لوحة الإدارة",
   "drive.setup.sampleChecklist": "ورقة قائمة التحقّق من الإعداد",
@@ -69,7 +70,8 @@ export default {
   "drive.adminFiles.choosePerson": "اختيار شخص",
   "drive.adminFiles.created": "تاريخ الإنشاء",
   "drive.adminFiles.details": "حول الملف",
-  "drive.adminFiles.detailsLead": "يمكنك الاطّلاع على معلومات الملف ومن يملك حق الوصول إليه. يظلّ المحتوى مخفيًا ولا تمنحك إدارة الملف حق الوصول إليه.",
+  "drive.adminFiles.detailsLead":
+    "يمكنك الاطّلاع على معلومات الملف ومن يملك حق الوصول إليه. يظلّ المحتوى مخفيًا ولا تمنحك إدارة الملف حق الوصول إليه.",
   "drive.adminFiles.everyone": "جميع أفراد المؤسسة",
   "drive.adminFiles.excludedBy.drive": "غير مسموح به في مساحة التخزين المشتركة",
   "drive.adminFiles.excludedBy.folder": "غير مسموح به في المجلد",
@@ -81,7 +83,8 @@ export default {
   "drive.adminFiles.from.policy": "سياسة مؤسستك",
   "drive.adminFiles.fromFolder": "مجلد رئيسي",
   "drive.adminFiles.inTrash": "في المهملات",
-  "drive.adminFiles.lead": "ابحث عن أي ملف أو مجلد أو مساحة تخزين مشتركة في مؤسستك بصرف النظر عن المالك. يمكنك دون فتح العنصر معرفة من لديه إذن الوصول وعرض الإعدادات وتعديلها وقفلها وإزالة إذن وصول شخص ونقل الملكية إلى شخص آخر. تُسجّل عمليات العرض والتعديل في سجلّ التدقيق.",
+  "drive.adminFiles.lead":
+    "ابحث عن أي ملف أو مجلد أو مساحة تخزين مشتركة في مؤسستك بصرف النظر عن المالك. يمكنك دون فتح العنصر معرفة من لديه إذن الوصول وعرض الإعدادات وتعديلها وقفلها وإزالة إذن وصول شخص ونقل الملكية إلى شخص آخر. تُسجّل عمليات العرض والتعديل في سجلّ التدقيق.",
   "drive.adminFiles.location": "الموقع",
   "drive.adminFiles.lock": "قفل",
   "drive.adminFiles.lockName": "قفل «{setting}»",
@@ -118,7 +121,8 @@ export default {
   "drive.adminFiles.top": "في المستوى الأعلى لملفات المالك",
   "drive.adminFiles.transfer": "نقل الملكية",
   "drive.adminFiles.transferButton": "نقل",
-  "drive.adminFiles.transferLead": "للملفات التي غادر مالكها أو تعذّر التواصل معه. ينتقل الملف إلى المالك الجديد ويستطيع السابق تعديله ما دام عضوًا في المؤسسة. تظل ملكية العناصر داخل المجلد دون تغيير.",
+  "drive.adminFiles.transferLead":
+    "للملفات التي غادر مالكها أو تعذّر التواصل معه. ينتقل الملف إلى المالك الجديد ويستطيع السابق تعديله ما دام عضوًا في المؤسسة. تظل ملكية العناصر داخل المجلد دون تغيير.",
   "drive.adminFiles.type": "النوع",
   "drive.adminFiles.unlock": "فتح القفل",
   "drive.adminFiles.value": "مسموح به لـ",
@@ -252,7 +256,8 @@ export default {
   "drive.askAccess.nothing": "لا يوجد ملف هنا لطلب الوصول إليه.",
   "drive.askAccess.already": "لديك إذن الوصول بالفعل. أعِد تحميل الصفحة لفتح الملف.",
   "drive.askAccess.failed": "تعذّر إرسال الطلب. أعِد المحاولة.",
-  "drive.sharingNeedsTheServer": "تتطلب المشاركة خادم مساحة العمل. لا يمكن لأحد غيرك الوصول إلى الملفات المحفوظة في هذا المتصفّح.",
+  "drive.sharingNeedsTheServer":
+    "تتطلب المشاركة خادم مساحة العمل. لا يمكن لأحد غيرك الوصول إلى الملفات المحفوظة في هذا المتصفّح.",
   "drive.notificationSettings": "إعدادات الإشعارات",
   "drive.notificationSettingsSaved": "تم حفظ إعدادات الإشعارات",
   "drive.someoneElse": "شخص آخر",
@@ -292,7 +297,8 @@ export default {
   "drive.teamDrives.backToMembers": "العودة إلى الأعضاء",
   "drive.teamDrives.done": "تم",
   "drive.teamDrives.manageMembers": "إدارة الأعضاء",
-  "drive.teamDrives.peopleCount": "{count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
+  "drive.teamDrives.peopleCount":
+    "{count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
   "drive.teamDrives.manage": "إدارة مساحة التخزين المشتركة",
   "drive.teamDrives.manageNamed": "إدارة «{name}»",
   "drive.teamDrives.managers": "المديرون",
@@ -323,7 +329,8 @@ export default {
   "drive.protected": "محميّ، لا يفتح إلا في متصفّح معتمَد",
   "drive.askForThisBrowser": "طلب الفتح في هذا المتصفّح",
   "drive.protected.title": "الملفات المحمية",
-  "drive.protected.lead": "لا يفتح محتوى مساحات التخزين المشتركة والمجلدات والملفات المحمية إلا في متصفّحات وافق عليها المعتمِد. يُعاد التحقّق دوريًا من مفتاح الأمان أو قفل الجهاز. تُمنع التطبيقات والوكلاء وسطر الأوامر من الوصول إلى المحتوى وتظل الأسماء ظاهرة في القوائم.",
+  "drive.protected.lead":
+    "لا يفتح محتوى مساحات التخزين المشتركة والمجلدات والملفات المحمية إلا في متصفّحات وافق عليها المعتمِد. يُعاد التحقّق دوريًا من مفتاح الأمان أو قفل الجهاز. تُمنع التطبيقات والوكلاء وسطر الأوامر من الوصول إلى المحتوى وتظل الأسماء ظاهرة في القوائم.",
   "drive.protected.places": "المواقع المحمية",
   "drive.protected.place": "مساحة تخزين مشتركة أو مجلد أو جدول بيانات",
   "drive.protected.choose": "اختيار…",
@@ -389,7 +396,8 @@ export default {
   "drive.labels.fieldType.date": "التاريخ",
   "drive.labels.fieldType.boolean": "نعم / لا",
   "drive.labels.admin.title": "تصنيفات الملفات",
-  "drive.labels.admin.lead": "حدّد تصنيفات المؤسسة وحقولًا ذات أنواع معيّنة ليضيفها الأعضاء إلى ملفات Drive ويستخدموها في الفلترة.",
+  "drive.labels.admin.lead":
+    "حدّد تصنيفات المؤسسة وحقولًا ذات أنواع معيّنة ليضيفها الأعضاء إلى ملفات Drive ويستخدموها في الفلترة.",
   "drive.labels.admin.createHeading": "تصنيف ملفات جديد",
   "drive.labels.admin.editHeading": "تعديل تصنيف الملفات",
   "drive.labels.admin.name": "اسم التصنيف",
@@ -466,7 +474,8 @@ export default {
   "drive.space.nothing": "لم يتم إخلاء أي مساحة لأن الملف يستخدم الآن كل صوره.",
   "drive.space.confirmTitle": "هل تريد إخلاء {size}؟",
   "drive.space.confirmCurrent": "سيبقى المحتوى الحالي كما هو تمامًا.",
-  "drive.space.confirmVersions": "ستظهر تلك الصور كمحذوفة في الإصدارات السابقة حتى عند استعادة إصدار أو التراجع عن حذفها أو لصق صورة سبق قصّها.",
+  "drive.space.confirmVersions":
+    "ستظهر تلك الصور كمحذوفة في الإصدارات السابقة حتى عند استعادة إصدار أو التراجع عن حذفها أو لصق صورة سبق قصّها.",
   "drive.space.confirmForGood": "لا يمكن التراجع عن هذا الإجراء.",
   "drive.approvals.heading": "الموافقات وسجلّ الإصدارات",
   "drive.approvals.requestAction": "طلب الموافقة",
@@ -579,7 +588,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "البحث عن أشخاص لإضافتهم كمعتمِدين…",
   "drive.teamDrives.governance.removeApprover": "إزالة {name} من قائمة المعتمِدين",
   "drive.teamDrives.governance.requiredApprovals": "الموافقات المطلوبة (N)",
-  "drive.teamDrives.governance.accessQuorumHint": "يُمنح الوصول بعد موافقة {count, plural, one {معتمِد مؤهّل واحد} two {معتمِدَين مؤهّلَين مختلفَين} few {# معتمِدين مؤهّلين مختلفين} other {# معتمِدًا مؤهّلًا مختلفًا}}.",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "يُمنح الوصول بعد موافقة {count, plural, one {معتمِد مؤهّل واحد} two {معتمِدَين مؤهّلَين مختلفَين} few {# معتمِدين مؤهّلين مختلفين} other {# معتمِدًا مؤهّلًا مختلفًا}}.",
   "drive.teamDrives.governance.allowCrossDepartment": "السماح بطلبات الوصول بين الأقسام",
   "drive.teamDrives.governance.allowCrossOrganization": "السماح بطلبات الوصول بين المؤسسات",
   "drive.teamDrives.governance.crossOrgGuestsHint": "يجب أيضًا تفعيل «السماح بضيوف المؤسسة».",
@@ -587,7 +597,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "السماح للأعضاء بإرسال المسودات للنشر",
   "drive.teamDrives.governance.publishApproverSource": "مصدر معتمِدي النشر",
   "drive.teamDrives.governance.publishRequiredApprovals": "الموافقات اللازمة للنشر (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "تُنشر الملفات في مساحة التخزين المشتركة هذه بعد موافقة {count, plural, one {معتمِد مؤهّل واحد} two {معتمِدَين مؤهّلَين مختلفَين} few {# معتمِدين مؤهّلين مختلفين} other {# معتمِدًا مؤهّلًا مختلفًا}}.",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "تُنشر الملفات في مساحة التخزين المشتركة هذه بعد موافقة {count, plural, one {معتمِد مؤهّل واحد} two {معتمِدَين مؤهّلَين مختلفَين} few {# معتمِدين مؤهّلين مختلفين} other {# معتمِدًا مؤهّلًا مختلفًا}}.",
   "drive.teamDrives.governance.defaultLabel": "تصنيف الملفات التلقائي",
   "drive.teamDrives.governance.defaultLabelNone": "بلا",
   "drive.teamDrives.governance.lockOnPublish": "قفل الملفات المنشورة تلقائيًا للقراءة فقط",
@@ -599,7 +610,8 @@ export default {
   "drive.publish.empty": "لا تقبل أي مساحة تخزين مشتركة حاليًا طلبات النشر الخاضع للمراجعة.",
   "drive.publish.targetDrive": "مساحة التخزين المشتركة المستهدفة",
   "drive.publish.selectDrivePlaceholder": "اختيار مساحة تخزين مشتركة…",
-  "drive.publish.requiredApprovals": "يلزم قبل النشر الحصول على موافقة {count, plural, one {شخص واحد} two {شخصين مختلفين} few {# أشخاص مختلفين} other {# شخصًا مختلفًا}}.",
+  "drive.publish.requiredApprovals":
+    "يلزم قبل النشر الحصول على موافقة {count, plural, one {شخص واحد} two {شخصين مختلفين} few {# أشخاص مختلفين} other {# شخصًا مختلفًا}}.",
   "drive.publish.autoLockOn": "تُقفل الملفات المنشورة تلقائيًا للقراءة فقط.",
   "drive.publish.autoLockOff": "تظل الملفات المنشورة قابلة للتعديل وفقًا لأذونات مساحة التخزين.",
   "drive.publish.notEnabledHint": "النشر الخاضع للمراجعة متوقف حاليًا في إعدادات حوكمة هذه المساحة.",
@@ -614,9 +626,11 @@ export default {
   "drive.publish.viewRequest": "عرض طلب الموافقة",
   "drive.publish.errorSelectDrive": "اختَر مساحة التخزين المشتركة المستهدفة قبل الإرسال.",
   "drive.aiDisclosure.containsAi": "يتضمّن محتوى أنشأه الذكاء الاصطناعي",
-  "drive.aiDisclosure.means": "يتضمّن الملف بيانات وصفية وفق C2PA أو GB 45438 عن مصدر المحتوى الذي أنشأه الذكاء الاصطناعي.",
+  "drive.aiDisclosure.means":
+    "يتضمّن الملف بيانات وصفية وفق C2PA أو GB 45438 عن مصدر المحتوى الذي أنشأه الذكاء الاصطناعي.",
   "drive.preview.originalBadge": "{format} · الأصل · للقراءة فقط",
-  "drive.preview.originalTooltip": "معاينة للقراءة فقط للملف الأصلي. ينشئ التعديل نسخة منفصلة للتعاون ويبقى الأصل كما هو.",
+  "drive.preview.originalTooltip":
+    "معاينة للقراءة فقط للملف الأصلي. ينشئ التعديل نسخة منفصلة للتعاون ويبقى الأصل كما هو.",
   "drive.preview.edit": "تعديل",
   "drive.preview.editWithApp": "التعديل في {app}",
   "drive.preview.editOptions": "تطبيقات تعديل أخرى",
@@ -708,14 +722,17 @@ export default {
   "drive.desk.sample.launch": "عرض الإطلاق",
   "drive.desk.sample.person": "مي تان",
   "drive.desk.sample.report": "تقرير اختبار التحمّل",
-  "drive.desk.sample.reportText": "أداء ثابت عند 1,240 طلبًا في الثانية، بزيادة 18% عن الإصدار السابق.\nالنتيجة\nجاهز للإتاحة حسب الخطة. في الذروة كان 81% من الاتصالات قيد الاستخدام.",
+  "drive.desk.sample.reportText":
+    "أداء ثابت عند 1,240 طلبًا في الثانية، بزيادة 18% عن الإصدار السابق.\nالنتيجة\nجاهز للإتاحة حسب الخطة. في الذروة كان 81% من الاتصالات قيد الاستخدام.",
   "drive.desk.sample.scope": "نطاق الإصدار",
-  "drive.desk.sample.scopeText": "يتضمن هذا الإصدار ثلاثة أمور. ويُنقل الباقي إلى يناير.\nما يشمله\nالدفع: طرق الدفع الثلاث تعمل كلها، ولا ينقص سوى نص صفحة استرداد الأموال.\nالصفحة الرئيسية: تم اعتماد العنوان، والصورة بانتظار فريق التصميم.\nالتخزين المؤقت دون اتصال: يُفتح خلال 1.1 ثانية على شبكة ضعيفة، بعد أن كان 4.2.",
+  "drive.desk.sample.scopeText":
+    "يتضمن هذا الإصدار ثلاثة أمور. ويُنقل الباقي إلى يناير.\nما يشمله\nالدفع: طرق الدفع الثلاث تعمل كلها، ولا ينقص سوى نص صفحة استرداد الأموال.\nالصفحة الرئيسية: تم اعتماد العنوان، والصورة بانتظار فريق التصميم.\nالتخزين المؤقت دون اتصال: يُفتح خلال 1.1 ثانية على شبكة ضعيفة، بعد أن كان 4.2.",
   "drive.desk.sample.suppliers": "الموردون",
   "drive.desk.sample.walk": "جولة في الصفحة الرئيسية",
   "drive.desk.star": "تمييز «{name}» بنجمة",
   "drive.desk.unstar": "إزالة النجمة من «{name}»",
-  "drive.widget.recent.description": "الملف الذي ستتابع العمل عليه، أو آخر الملفات التي عملت عليها كصفحات يمكنك فتحها وتمييزها بنجمة وإعادة تسميتها.",
+  "drive.widget.recent.description":
+    "الملف الذي ستتابع العمل عليه، أو آخر الملفات التي عملت عليها كصفحات يمكنك فتحها وتمييزها بنجمة وإعادة تسميتها.",
   "drive.widget.recent.label": "الملفات الأخيرة",
   "drive.public.readOnly": "عرض نصي عام · للقراءة فقط",
   "drive.public.limited": "محاولات كثيرة جدًا. أعِد المحاولة لاحقًا.",
@@ -729,5 +746,5 @@ export default {
   "drive.adminFiles.setting.download": "التنزيل",
   "drive.adminFiles.setting.export": "التصدير",
   "drive.adminFiles.setting.print": "الطباعة",
-  "drive.adminFiles.setting.duplicate": "إنشاء نُسخ"
+  "drive.adminFiles.setting.duplicate": "إنشاء نُسخ",
 };

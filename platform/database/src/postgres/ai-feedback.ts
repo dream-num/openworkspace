@@ -51,16 +51,18 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
       await on.query(UPSERT_FEEDBACK_SQL, aiFeedbackValues(record));
     },
     getFeedback: async (on, workspace, id) => {
-      const row = (await on.query<AiFeedbackRow>(
-        "SELECT * FROM ai_feedback WHERE workspace_id = $1 AND id = $2",
-        [workspace, id],
-      )).rows[0];
+      const row = (
+        await on.query<AiFeedbackRow>("SELECT * FROM ai_feedback WHERE workspace_id = $1 AND id = $2", [workspace, id])
+      ).rows[0];
       return row ? aiFeedbackFromRow(row) : undefined;
     },
     listFeedback: async (on, workspace, filter = {}) => {
       const where = ["workspace_id = $1"];
       const values: unknown[] = [workspace];
-      const push = (col: string, val: unknown, op = "=") => { values.push(val); where.push(`${col} ${op} $${values.length}`); };
+      const push = (col: string, val: unknown, op = "=") => {
+        values.push(val);
+        where.push(`${col} ${op} $${values.length}`);
+      };
       if (filter.userId) push("user_id", filter.userId);
       if (filter.outputId) push("output_id", filter.outputId);
       if (filter.skillId) push("skill_id", filter.skillId);
@@ -88,7 +90,10 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
       return (res.rowCount ?? 0) > 0;
     },
     deleteFeedbackByUser: async (on, workspace, userId) => {
-      const res = await on.query("DELETE FROM ai_feedback WHERE workspace_id = $1 AND user_id = $2", [workspace, userId]);
+      const res = await on.query("DELETE FROM ai_feedback WHERE workspace_id = $1 AND user_id = $2", [
+        workspace,
+        userId,
+      ]);
       return res.rowCount ?? 0;
     },
     hasFeedbackForOutput: async (on, workspace, userId, outputId) => {
@@ -123,16 +128,21 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
       );
     },
     getRequest: async (on, workspace, id) => {
-      const row = (await on.query<AiFeedbackRequestRow>(
-        "SELECT * FROM ai_feedback_requests WHERE workspace_id = $1 AND id = $2",
-        [workspace, id],
-      )).rows[0];
+      const row = (
+        await on.query<AiFeedbackRequestRow>("SELECT * FROM ai_feedback_requests WHERE workspace_id = $1 AND id = $2", [
+          workspace,
+          id,
+        ])
+      ).rows[0];
       return row ? aiFeedbackRequestFromRow(row) : undefined;
     },
     listRequests: async (on, workspace, filter = {}) => {
       const where = ["workspace_id = $1"];
       const values: unknown[] = [workspace];
-      const push = (col: string, val: unknown) => { values.push(val); where.push(`${col} = $${values.length}`); };
+      const push = (col: string, val: unknown) => {
+        values.push(val);
+        where.push(`${col} = $${values.length}`);
+      };
       if (filter.status) push("status", filter.status);
       if (filter.targetKind) push("target_kind", filter.targetKind);
       if (filter.targetId) push("target_id", filter.targetId);
@@ -163,25 +173,38 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
       );
     },
     getPrompt: async (on, workspace, id) => {
-      const row = (await on.query<AiFeedbackRequestPromptRow>(
-        "SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND id = $2",
-        [workspace, id],
-      )).rows[0];
+      const row = (
+        await on.query<AiFeedbackRequestPromptRow>(
+          "SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND id = $2",
+          [workspace, id],
+        )
+      ).rows[0];
       return row ? aiFeedbackPromptFromRow(row) : undefined;
     },
     findPrompt: async (on, workspace, requestId, userId, outputId) => {
-      const row = (await on.query<AiFeedbackRequestPromptRow>(
-        "SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND request_id = $2 AND user_id = $3 AND output_id = $4 LIMIT 1",
-        [workspace, requestId, userId, outputId],
-      )).rows[0];
+      const row = (
+        await on.query<AiFeedbackRequestPromptRow>(
+          "SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND request_id = $2 AND user_id = $3 AND output_id = $4 LIMIT 1",
+          [workspace, requestId, userId, outputId],
+        )
+      ).rows[0];
       return row ? aiFeedbackPromptFromRow(row) : undefined;
     },
     listPromptsForUser: async (on, workspace, userId, filter = {}) => {
       const where = ["workspace_id = $1", "user_id = $2"];
       const values: unknown[] = [workspace, userId];
-      if (filter.requestId) { values.push(filter.requestId); where.push(`request_id = $${values.length}`); }
-      if (filter.from !== undefined) { values.push(filter.from); where.push(`prompted_at >= $${values.length}`); }
-      if (filter.to !== undefined) { values.push(filter.to); where.push(`prompted_at <= $${values.length}`); }
+      if (filter.requestId) {
+        values.push(filter.requestId);
+        where.push(`request_id = $${values.length}`);
+      }
+      if (filter.from !== undefined) {
+        values.push(filter.from);
+        where.push(`prompted_at >= $${values.length}`);
+      }
+      if (filter.to !== undefined) {
+        values.push(filter.to);
+        where.push(`prompted_at <= $${values.length}`);
+      }
       const res = await on.query<AiFeedbackRequestPromptRow>(
         `SELECT * FROM ai_feedback_request_prompts WHERE ${where.join(" AND ")} ORDER BY prompted_at DESC, id COLLATE "C" ASC`,
         values,
@@ -190,25 +213,31 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
     },
     claimPromptAtomically: async (on, workspace, input) => {
       await on.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`ai_feedback_prompt:${workspace}:${input.userId}`]);
-      const existingRow = (await on.query<AiFeedbackRequestPromptRow>(
-        "SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND user_id = $2 AND output_id = $3 LIMIT 1",
-        [workspace, input.userId, input.outputId],
-      )).rows[0];
+      const existingRow = (
+        await on.query<AiFeedbackRequestPromptRow>(
+          "SELECT * FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND user_id = $2 AND output_id = $3 LIMIT 1",
+          [workspace, input.userId, input.outputId],
+        )
+      ).rows[0];
       if (existingRow) {
         const existing = aiFeedbackPromptFromRow(existingRow);
         if (existing.status === "shown") return { outcome: "existing_shown", prompt: existing };
         return { outcome: "already_prompted" };
       }
-      const todayRow = (await on.query<{ cnt: string | number }>(
-        "SELECT COUNT(*) AS cnt FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND user_id = $2 AND prompted_at >= $3 AND prompted_at < $4",
-        [workspace, input.userId, input.dayStart, input.dayEnd],
-      )).rows[0];
+      const todayRow = (
+        await on.query<{ cnt: string | number }>(
+          "SELECT COUNT(*) AS cnt FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND user_id = $2 AND prompted_at >= $3 AND prompted_at < $4",
+          [workspace, input.userId, input.dayStart, input.dayEnd],
+        )
+      ).rows[0];
       if (Number(todayRow?.cnt ?? 0) >= input.dailyCap) return { outcome: "daily_limit" };
       for (const cand of input.candidates) {
-        const reqRow = (await on.query<{ cnt: string | number }>(
-          "SELECT COUNT(*) AS cnt FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND user_id = $2 AND request_id = $3",
-          [workspace, input.userId, cand.requestId],
-        )).rows[0];
+        const reqRow = (
+          await on.query<{ cnt: string | number }>(
+            "SELECT COUNT(*) AS cnt FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND user_id = $2 AND request_id = $3",
+            [workspace, input.userId, cand.requestId],
+          )
+        ).rows[0];
         if (Number(reqRow?.cnt ?? 0) >= cand.maxPerPerson) continue;
         const promptRow = {
           id: input.promptId,
@@ -233,10 +262,10 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
       return { outcome: "no_eligible_candidate" };
     },
     deletePromptsByUser: async (on, workspace, userId) => {
-      const res = await on.query(
-        "DELETE FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND user_id = $2",
-        [workspace, userId],
-      );
+      const res = await on.query("DELETE FROM ai_feedback_request_prompts WHERE workspace_id = $1 AND user_id = $2", [
+        workspace,
+        userId,
+      ]);
       return res.rowCount ?? 0;
     },
     clearPromptsForOutput: async (on, workspace, userId, outputId) => {
@@ -248,10 +277,12 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
     },
 
     getUserPreferences: async (on, workspace, userId) => {
-      const row = (await on.query<AiFeedbackUserPrefsRow>(
-        "SELECT * FROM ai_feedback_user_prefs WHERE workspace_id = $1 AND user_id = $2",
-        [workspace, userId],
-      )).rows[0];
+      const row = (
+        await on.query<AiFeedbackUserPrefsRow>(
+          "SELECT * FROM ai_feedback_user_prefs WHERE workspace_id = $1 AND user_id = $2",
+          [workspace, userId],
+        )
+      ).rows[0];
       return row ? aiFeedbackUserPrefsFromRow(row) : undefined;
     },
     putUserPreferences: async (on, prefs) => {
@@ -266,10 +297,10 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
       );
     },
     deleteUserPreferences: async (on, workspace, userId) => {
-      const res = await on.query(
-        "DELETE FROM ai_feedback_user_prefs WHERE workspace_id = $1 AND user_id = $2",
-        [workspace, userId],
-      );
+      const res = await on.query("DELETE FROM ai_feedback_user_prefs WHERE workspace_id = $1 AND user_id = $2", [
+        workspace,
+        userId,
+      ]);
       return (res.rowCount ?? 0) > 0;
     },
 
@@ -298,24 +329,28 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
       );
     },
     getOutput: async (on, workspace, outputId) => {
-      const row = (await on.query<AiOutputRegistryRow>(
-        "SELECT * FROM ai_output_registry WHERE workspace_id = $1 AND output_id = $2",
-        [workspace, outputId],
-      )).rows[0];
+      const row = (
+        await on.query<AiOutputRegistryRow>(
+          "SELECT * FROM ai_output_registry WHERE workspace_id = $1 AND output_id = $2",
+          [workspace, outputId],
+        )
+      ).rows[0];
       return row ? aiOutputRegistryFromRow(row) : undefined;
     },
     listOutputsByCorrelation: async (on, workspace, correlationId) => {
-      const rows = (await on.query<AiOutputRegistryRow>(
-        'SELECT * FROM ai_output_registry WHERE workspace_id = $1 AND correlation_id = $2 ORDER BY created_at ASC, output_id COLLATE "C" ASC',
-        [workspace, correlationId],
-      )).rows;
+      const rows = (
+        await on.query<AiOutputRegistryRow>(
+          'SELECT * FROM ai_output_registry WHERE workspace_id = $1 AND correlation_id = $2 ORDER BY created_at ASC, output_id COLLATE "C" ASC',
+          [workspace, correlationId],
+        )
+      ).rows;
       return rows.map(aiOutputRegistryFromRow);
     },
     deleteOutputsByUser: async (on, workspace, userId) => {
-      const res = await on.query(
-        "DELETE FROM ai_output_registry WHERE workspace_id = $1 AND recipient_user_id = $2",
-        [workspace, userId],
-      );
+      const res = await on.query("DELETE FROM ai_output_registry WHERE workspace_id = $1 AND recipient_user_id = $2", [
+        workspace,
+        userId,
+      ]);
       return res.rowCount ?? 0;
     },
 
@@ -332,10 +367,12 @@ export function postgresAiFeedback(database: PostgresDatabase): AiFeedbackReposi
       );
     },
     getChatPlatformLink: async (on, workspace, installationId, conversation, platformMessageId) => {
-      const row = (await on.query<ChatPlatformOutputLinkRow>(
-        "SELECT * FROM chat_platform_output_links WHERE workspace_id = $1 AND installation_id = $2 AND conversation = $3 AND platform_message_id = $4",
-        [workspace, installationId, conversation, platformMessageId],
-      )).rows[0];
+      const row = (
+        await on.query<ChatPlatformOutputLinkRow>(
+          "SELECT * FROM chat_platform_output_links WHERE workspace_id = $1 AND installation_id = $2 AND conversation = $3 AND platform_message_id = $4",
+          [workspace, installationId, conversation, platformMessageId],
+        )
+      ).rows[0];
       return row ? chatPlatformOutputLinkFromRow(row) : undefined;
     },
   });

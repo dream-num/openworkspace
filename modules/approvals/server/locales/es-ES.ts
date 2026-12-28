@@ -1,6 +1,8 @@
 export default {
-  "approvals.error.authorityStep": "Este paso requiere una persona autorizada para aprobar. Añade al revisor después de este paso.",
-  "approvals.design.limitChanged": "El límite del borrador ya no coincide con el rol o el flujo. Deshaz el cambio y revisa el límite actual.",
+  "approvals.error.authorityStep":
+    "Este paso requiere una persona autorizada para aprobar. Añade al revisor después de este paso.",
+  "approvals.design.limitChanged":
+    "El límite del borrador ya no coincide con el rol o el flujo. Deshaz el cambio y revisa el límite actual.",
   "approvals.route.fallbackRole": "{role} (aprobación alternativa)",
   "approvals.design.limitManager": "Un administrador de roles debe revisar y publicar los límites pendientes.",
   "approvals.design.fallback": "Asigna un titular activo y un límite comparable al rol alternativo {role}.",
@@ -20,12 +22,15 @@ export default {
   "approvals.structure.questionSection": "La pregunta «{title}» hace referencia a una sección desconocida «{id}».",
   "approvals.structure.pattern": "El patrón de validación no es válido o no es seguro.",
   "approvals.structure.option": "La opción «{title}» lleva a una sección desconocida «{id}».",
-  "approvals.design.unconfirmed": "No se pudo verificar al revisor propuesto con tus instrucciones. Vuelve a intentarlo con su nombre completo o correo de trabajo.",
-  "approvals.design.requester": "Esta persona no puede enviar solicitudes con esta plantilla. Elige a alguien autorizado.",
+  "approvals.design.unconfirmed":
+    "No se pudo verificar al revisor propuesto con tus instrucciones. Vuelve a intentarlo con su nombre completo o correo de trabajo.",
+  "approvals.design.requester":
+    "Esta persona no puede enviar solicitudes con esta plantilla. Elige a alguien autorizado.",
   "approvals.design.override": "Solo puede aplicarse una ruta por departamento. Combina las duplicadas.",
   "approvals.design.person": "Introduce el correo de trabajo de {name} para identificar a un único revisor activo.",
   "approvals.design.name": "Escribe un nombre de plantilla.",
-  "approvals.design.heads": "Cada departamento elegido necesita un responsable activo. La revisión conjunta exige al menos dos personas distintas.",
+  "approvals.design.heads":
+    "Cada departamento elegido necesita un responsable activo. La revisión conjunta exige al menos dos personas distintas.",
   "approvals.design.inactive": "Un revisor no está disponible. Elige a un miembro activo.",
   "approvals.design.structure": "Revisa los campos, los aprobadores y las ramificaciones.",
   "approvals.design.fields": "Añade un campo y asigna un ID único a cada campo.",
@@ -39,11 +44,15 @@ export default {
   "approvals.design.reviewer": "Escribe un nombre y elige un revisor.",
   "approvals.design.departments": "Selecciona al menos dos departamentos distintos.",
   "approvals.design.stop": "Elige un punto de parada y el campo de importe necesario.",
-  "approvals.design.repeat": "Dos pasos consecutivos tienen la misma regla de revisión. Comprueba si hacen falta ambos.",
+  "approvals.design.repeat":
+    "Dos pasos consecutivos tienen la misma regla de revisión. Comprueba si hacen falta ambos.",
   "approvals.design.empty": "Añade un paso de aprobación.",
-  "approvals.design.changed": "La plantilla ha cambiado. Vuelve a abrirla y revisa los últimos cambios antes de guardar.",
-  "approvals.design.model": "El asistente no pudo preparar el cambio. Indica los pasos y revisores o edítalo manualmente.",
-  "approvals.design.noModel": "Pide al administrador que active los borradores de aprobación en Modelos de IA o edita manualmente.",
+  "approvals.design.changed":
+    "La plantilla ha cambiado. Vuelve a abrirla y revisa los últimos cambios antes de guardar.",
+  "approvals.design.model":
+    "El asistente no pudo preparar el cambio. Indica los pasos y revisores o edítalo manualmente.",
+  "approvals.design.noModel":
+    "Pide al administrador que active los borradores de aprobación en Modelos de IA o edita manualmente.",
   "approvals.design.missing": "El paso seleccionado ya no está disponible. Actualiza el borrador.",
   "approvals.design.ambiguous": "Elige un único departamento del directorio de la organización.",
   "approvals.design.review": "Revisa esta versión del borrador antes de publicar.",
@@ -68,10 +77,12 @@ export default {
   "approvals.error.reportName": "Introduce un nombre de informe único.",
   "approvals.error.reportDates": "La fecha de fin no puede ser anterior a la de inicio.",
   "approvals.error.reportingNotifications": "Activa las notificaciones para recibir resúmenes de informes.",
-  "approvals.route.departments": "{step} requiere revisores aptos de al menos dos departamentos. Comprueba los responsables y posibles asignaciones duplicadas.",
+  "approvals.route.departments":
+    "{step} requiere revisores aptos de al menos dos departamentos. Comprueba los responsables y posibles asignaciones duplicadas.",
   "approvals.error.awayConflict": "La persona delegada está ausente en esas fechas. Elige a otra.",
   "approvals.error.coverScope": "Elige una plantilla publicada para la delegación.",
-  "approvals.error.existingCover": "Ya hay una delegación programada. Revísala en el Centro de aprobaciones antes de definir otra.",
+  "approvals.error.existingCover":
+    "Ya hay una delegación programada. Revísala en el Centro de aprobaciones antes de definir otra.",
   "approvals.route.awayConflict": "El delegado también está ausente. Se ha mantenido al revisor original ({step}).",
   "approvals.progress.upcoming": "Próxima revisión",
   "approvals.attention.needed": "Se requiere aprobación: {title} ({step})",
@@ -85,8 +96,10 @@ export default {
   "approvals.error.selfLink": "Una solicitud no puede enlazar consigo misma.",
   "approvals.error.attachment": "Elige un archivo para adjuntar.",
   "approvals.error.requestMissing": "No se encuentra la solicitud de aprobación o no tienes permiso para verla.",
-  "approvals.error.management": "Para gestionar plantillas de aprobación se necesita el permiso approvals.templates.manage.",
-  "approvals.error.departmentScope": "Los administradores de departamento solo pueden gestionar plantillas de los departamentos delegados (indica scopeDepartmentId).",
+  "approvals.error.management":
+    "Para gestionar plantillas de aprobación se necesita el permiso approvals.templates.manage.",
+  "approvals.error.departmentScope":
+    "Los administradores de departamento solo pueden gestionar plantillas de los departamentos delegados (indica scopeDepartmentId).",
   "approvals.error.departmentMissing": "El departamento de destino no existe.",
   "approvals.error.name": "El nombre de la plantilla es obligatorio.",
   "approvals.error.fields": "El formSchema de la plantilla debe definir al menos un campo o pregunta.",
@@ -96,8 +109,10 @@ export default {
   "approvals.error.submitDenied": "No tienes permiso para enviar solicitudes con esta plantilla de aprobación.",
   "approvals.error.unpublished": "Solo se pueden enviar solicitudes con plantillas de aprobación publicadas.",
   "approvals.error.audience": "No figuras entre los solicitantes autorizados de esta plantilla.",
-  "approvals.error.paused": "Tu agente personal del espacio de trabajo está en pausa o inactivo y no puede resolver solicitudes de aprobación.",
-  "approvals.error.adHoc": "Los agentes no pueden resolver aprobaciones puntuales sin delegación explícita para la plantilla.",
+  "approvals.error.paused":
+    "Tu agente personal del espacio de trabajo está en pausa o inactivo y no puede resolver solicitudes de aprobación.",
+  "approvals.error.adHoc":
+    "Los agentes no pueden resolver aprobaciones puntuales sin delegación explícita para la plantilla.",
   "approvals.error.expired": "Ha caducado la delegación de aprobación al agente para esta plantilla.",
   "approvals.error.agent": "Tu delegación explícita de aprobación no incluye a este agente.",
   "approvals.error.allowApprove": "Tu delegación no permite aprobar solicitudes de esta plantilla.",
@@ -105,14 +120,16 @@ export default {
   "approvals.error.limit": "El límite de delegación al agente no es válido.",
   "approvals.error.amount": "El importe es negativo o no válido. El agente no puede aprobar la solicitud.",
   "approvals.error.self": "Nadie puede aprobar ni rechazar su propia solicitud.",
-  "approvals.error.assignmentChanged": "El paso de aprobación ha cambiado. Actualiza la solicitud y vuelve a revisarla.",
+  "approvals.error.assignmentChanged":
+    "El paso de aprobación ha cambiado. Actualiza la solicitud y vuelve a revisarla.",
   "approvals.error.inactive": "No hay pasos de aprobación activos pendientes de decisión.",
   "approvals.error.assigned": "No eres un aprobador asignado al paso actual.",
   "approvals.error.decided": "Ya has registrado una aprobación en este paso.",
   "approvals.error.signIn": "Solo un aprobador humano con sesión iniciada puede devolver la solicitud.",
   "approvals.error.reason": "Para devolver una solicitud, explica en un comentario qué cambios se necesitan.",
   "approvals.error.returnDenied": "Solo un aprobador activo asignado puede devolver esta solicitud.",
-  "approvals.error.resubmitDenied": "Solo el solicitante original puede editar y volver a enviar una solicitud devuelta.",
+  "approvals.error.resubmitDenied":
+    "Solo el solicitante original puede editar y volver a enviar una solicitud devuelta.",
   "approvals.error.version": "No se puede reenviar sin una versión bloqueada de la plantilla.",
   "approvals.error.withdrawDenied": "Solo el solicitante puede retirar esta solicitud de aprobación.",
   "approvals.error.addSignIn": "Solo una persona con sesión iniciada puede añadir un aprobador a una cadena activa.",
@@ -123,16 +140,21 @@ export default {
   "approvals.error.comment": "El texto del comentario es obligatorio.",
   "approvals.error.noPending": "Ningún aprobador activo tiene acciones pendientes.",
   "approvals.error.allDecided": "Todos los aprobadores asignados a este paso ya han decidido.",
-  "approvals.error.reporting": "Indica el ID del archivo de tabla inteligente de informes (baseFileId) o vincúlalo antes a la plantilla.",
+  "approvals.error.reporting":
+    "Indica el ID del archivo de tabla inteligente de informes (baseFileId) o vincúlalo antes a la plantilla.",
   "approvals.error.office": "Sincronizar informes de tablas inteligentes requiere el módulo Office.",
   "approvals.error.away": "La delegación por ausencia debe configurarse personalmente. Los agentes no pueden hacerlo.",
   "approvals.error.delegateSelf": "No puedes delegarte las aprobaciones a ti mismo.",
-  "approvals.error.delegateMember": "La persona delegada debe ser un miembro activo de la organización sin perfil de invitado.",
+  "approvals.error.delegateMember":
+    "La persona delegada debe ser un miembro activo de la organización sin perfil de invitado.",
   "approvals.error.delegateDate": "En la delegación, endsAt debe ser posterior a startsAt.",
-  "approvals.error.delegateAgent": "La delegación de aprobaciones a agentes debe configurarse personalmente. Los agentes no pueden hacerlo.",
+  "approvals.error.delegateAgent":
+    "La delegación de aprobaciones a agentes debe configurarse personalmente. Los agentes no pueden hacerlo.",
   "approvals.error.maxAmount": "El valor maxAmount delegado al agente debe ser un número finito no negativo.",
-  "approvals.error.retention": "El servicio de conservación y retención legal no está disponible. Se ha bloqueado el borrado definitivo de las aprobaciones.",
-  "approvals.error.cardSignIn": "Solo una persona con sesión iniciada puede decidir en las tarjetas de aprobación del chat.",
+  "approvals.error.retention":
+    "El servicio de conservación y retención legal no está disponible. Se ha bloqueado el borrado definitivo de las aprobaciones.",
+  "approvals.error.cardSignIn":
+    "Solo una persona con sesión iniciada puede decidir en las tarjetas de aprobación del chat.",
   "approvals.error.cardMissing": "No se encuentra la tarjeta de aprobación o no coincide con este mensaje.",
   "approvals.error.cardOwner": "Esta tarjeta se emitió para otro aprobador.",
   "approvals.error.missing": "No se ha encontrado la solicitud de aprobación.",
@@ -144,10 +166,14 @@ export default {
   "approvals.error.remind": "No se pueden enviar recordatorios a los aprobadores de solicitudes con estado «{status}».",
   "approvals.error.scope": "Tu ámbito de administración delegado no incluye al departamento «{scopeDepartmentId}».",
   "approvals.error.duplicateSlug": "Ya existe una plantilla de aprobación con el slug «{slug}».",
-  "approvals.error.currency": "La moneda delegada ({expectedCurrency}) no coincide con la de la solicitud ({reqCurrency}).",
-  "approvals.error.exceeded": "El importe solicitado ({reqAmount} {reqCurrency}) supera el límite delegado al agente ({maxAmount} {expectedCurrency}).",
-  "approvals.error.agentDenied": "El agente tiene prohibido aprobar o rechazar sin delegación explícita para esta plantilla.",
-  "approvals.error.sod": "La separación de funciones impide decidir aquí porque ya aprobaste un paso con un rol incompatible{reason}.",
+  "approvals.error.currency":
+    "La moneda delegada ({expectedCurrency}) no coincide con la de la solicitud ({reqCurrency}).",
+  "approvals.error.exceeded":
+    "El importe solicitado ({reqAmount} {reqCurrency}) supera el límite delegado al agente ({maxAmount} {expectedCurrency}).",
+  "approvals.error.agentDenied":
+    "El agente tiene prohibido aprobar o rechazar sin delegación explícita para esta plantilla.",
+  "approvals.error.sod":
+    "La separación de funciones impide decidir aquí porque ya aprobaste un paso con un rol incompatible{reason}.",
   "approvals.error.sodAdd": "La separación de funciones impide añadir al aprobador ({reason}).",
   "approvals.error.roleConflict": "roles incompatibles",
   "approvals.record.autoComment": "Aprobación automática: {name} ya aprobó un paso anterior de esta solicitud.",
@@ -163,10 +189,12 @@ export default {
   "approvals.record.added": "{actor} ha añadido a {user} como aprobador",
   "approvals.record.inserted": "Insertado por {actor}",
   "approvals.record.additional": "Revisión adicional",
-  "approvals.record.addedNote": "Aprobador añadido ({position, select, current_step {paso actual} other {paso siguiente}}).",
+  "approvals.record.addedNote":
+    "Aprobador añadido ({position, select, current_step {paso actual} other {paso siguiente}}).",
   "approvals.record.reminded": "Se ha enviado un recordatorio a los aprobadores pendientes de «{step}».",
   "approvals.record.none": "No quedan aprobadores aptos aparte del solicitante. Se prohíbe la autoaprobación.",
-  "approvals.record.noneAfter": "Tras el reenvío no quedan aprobadores aptos aparte del solicitante. Se prohíbe la autoaprobación.",
+  "approvals.record.noneAfter":
+    "Tras el reenvío no quedan aprobadores aptos aparte del solicitante. Se prohíbe la autoaprobación.",
   "approvals.route.level": "{step} (nivel {level})",
   "approvals.route.roles": "El servicio de roles de la organización no está disponible.",
   "approvals.route.inherited": "Heredado del departamento {department}",
@@ -177,54 +205,69 @@ export default {
   "approvals.route.top": "El paso «{step}» llegó a la cima de la jerarquía sin cumplir el criterio de parada.",
   "approvals.route.depth": "{step} (nivel de departamento {level})",
   "approvals.route.negative": "Paso «{step}»: el importe para comprobar el límite DoA no puede ser negativo.",
-  "approvals.route.exchange": "Paso «{step}»: falta el tipo de cambio para convertir el importe de {from} a la moneda DoA {to}.",
+  "approvals.route.exchange":
+    "Paso «{step}»: falta el tipo de cambio para convertir el importe de {from} a la moneda DoA {to}.",
   "approvals.route.covered": "{step} (autoridad DoA suficiente)",
   "approvals.route.manager": "{step} (responsable de nivel {level})",
-  "approvals.route.limit": "Límite de aprobación de {amount} {currency} ({covers, select, yes {cubre} other {inferior a}} {required} {unit})",
+  "approvals.route.limit":
+    "Límite de aprobación de {amount} {currency} ({covers, select, yes {cubre} other {inferior a}} {required} {unit})",
   "approvals.route.escalate": "Sin límite DoA asignado. Se eleva la solicitud de {required} {unit}",
   "approvals.route.authority": "{role} (autoridad DoA)",
   "approvals.route.roleCovers": "El límite del rol DoA de {amount} {currency} cubre {required} {unit}",
-  "approvals.route.compare": "Paso «{step}»: falta el tipo de cambio para comparar {amount} {from} con los límites de roles DoA en {currencies}.",
+  "approvals.route.compare":
+    "Paso «{step}»: falta el tipo de cambio para comparar {amount} {from} con los límites de roles DoA en {currencies}.",
   "approvals.route.noLimit": "Ningún aprobador de la cadena tiene un límite DoA de al menos {required} {unit}.",
   "approvals.route.roleLimit": "Límite del rol: {amount} {currency}",
-  "approvals.route.noHolder": "Tras elevar por rol DoA no se encontró un titular activo con un límite mínimo de {required} {unit}.",
+  "approvals.route.noHolder":
+    "Tras elevar por rol DoA no se encontró un titular activo con un límite mínimo de {required} {unit}.",
   "approvals.route.separation": "Conflicto de separación de funciones entre «{first}» y «{second}»{reason}",
   "approvals.route.away": "Se ha omitido al sustituto de {user} por ser el solicitante.",
   "approvals.route.delegate": "Enviado a {delegate} en sustitución de {original} (ausente)",
-  "approvals.route.fallbackConflict": "Paso «{step}»: se excluyó al candidato alternativo {user} por este motivo: {reason}.",
+  "approvals.route.fallbackConflict":
+    "Paso «{step}»: se excluyó al candidato alternativo {user} por este motivo: {reason}.",
   "approvals.route.excludedFallback": "Candidato alternativo excluido por este motivo: {reason}",
   "approvals.route.department": "Alternativa: se ha elevado por jerarquía al responsable del departamento {department}",
   "approvals.route.supervisor": "Alternativa: se ha elevado al responsable del solicitante",
   "approvals.route.admins": "Alternativa: se ha enviado a los administradores de la plantilla",
-  "approvals.route.selfEscalated": "El solicitante era el aprobador. Se ha elevado al superior (autoaprobación prohibida)",
+  "approvals.route.selfEscalated":
+    "El solicitante era el aprobador. Se ha elevado al superior (autoaprobación prohibida)",
   "approvals.route.selfRemoved": "Solicitante eliminado como aprobador (sin superior)",
   "approvals.route.selfSkipped": "Solicitante omitido como aprobador (autoaprobación prohibida)",
   "approvals.route.conflict": "Paso «{step}»: se excluyó a {user} por este motivo: {reason}.",
   "approvals.route.excluded": "Motivo de exclusión: {reason}",
   "approvals.route.skipped": "El aprobador es el solicitante (omitido)",
-  "approvals.route.missing": "El paso «{step}» no tiene aprobadores aptos. Antes de enviar, asigna un responsable o titular de rol o actualiza las reglas de asignación de la plantilla.",
+  "approvals.route.missing":
+    "El paso «{step}» no tiene aprobadores aptos. Antes de enviar, asigna un responsable o titular de rol o actualiza las reglas de asignación de la plantilla.",
   "approvals.route.fallback": "Se usó la ruta alternativa al no haber aprobador directo en «{step}».",
-  "approvals.route.unresolved": "Ni la ruta alternativa encontró un aprobador apto distinto del solicitante en «{step}».",
+  "approvals.route.unresolved":
+    "Ni la ruta alternativa encontró un aprobador apto distinto del solicitante en «{step}».",
   "approvals.route.duplicate": "Aprobación automática posible: el aprobador ya figura en un paso anterior",
   "approvals.route.fallbackStep": "Ruta alternativa de aprobación",
-  "approvals.route.rerouted": "Se omitieron todos los pasos y se envió a un aprobador alternativo distinto del solicitante.",
+  "approvals.route.rerouted":
+    "Se omitieron todos los pasos y se envió a un aprobador alternativo distinto del solicitante.",
   "approvals.route.fallbackApproval": "Aprobación alternativa",
-  "approvals.route.fallbackRequired": "Se omitieron todos los pasos. Hace falta un aprobador alternativo (autoaprobación prohibida).",
-  "approvals.route.self": "Al determinar la cadena no quedan aprobadores aptos aparte del solicitante. Se prohíbe la autoaprobación.",
+  "approvals.route.fallbackRequired":
+    "Se omitieron todos los pasos. Hace falta un aprobador alternativo (autoaprobación prohibida).",
+  "approvals.route.self":
+    "Al determinar la cadena no quedan aprobadores aptos aparte del solicitante. Se prohíbe la autoaprobación.",
   "approvals.summary.flow": "Flujo: {name}",
   "approvals.summary.flowApproval": "Aprobación de flujo",
   "approvals.summary.total": "Importe total verificado por el servidor: {amount}",
   "approvals.summary.high": "Solicitud de importe elevado ({amount} supera el umbral de {limit}).",
   "approvals.summary.returned": "Se ha devuelto y reenviado {count, plural, one {# vez} other {# veces}}.",
   "approvals.summary.overdue": "El paso actual «{step}» ha superado el plazo del SLA.",
-  "approvals.summary.delegated": "Delegación por ausencia activa. Decisión registrada en nombre del aprobador original.",
+  "approvals.summary.delegated":
+    "Delegación por ausencia activa. Decisión registrada en nombre del aprobador original.",
   "approvals.summary.duplicate": "El paso del aprobador repetido se ha aprobado automáticamente.",
   "approvals.summary.separation": "Autoaprobación bloqueada y separación de funciones verificada.",
   "approvals.summary.default": "Aprobación",
-  "approvals.summary.description": "{requester} ha enviado {template} «{title}» (estado: {status}, pasos completados: {completed, number}/{count, number}{hasAmount, select, yes {, total: {amount}} other {}}{waiting, select, yes {, a la espera de «{step}»} other {}}).",
+  "approvals.summary.description":
+    "{requester} ha enviado {template} «{title}» (estado: {status}, pasos completados: {completed, number}/{count, number}{hasAmount, select, yes {, total: {amount}} other {}}{waiting, select, yes {, a la espera de «{step}»} other {}}).",
   "approvals.summary.confirm": "Se ha revisado «{title}». Confirma lo siguiente: {risk}",
-  "approvals.summary.complete": "Se ha revisado «{title}». Los campos y las comprobaciones de políticas parecen completos.",
-  "approvals.summary.notice": "El asistente puede resumir y enviar recordatorios. Aprobar o rechazar sigue siendo una decisión personal salvo delegación explícita para esta plantilla.",
+  "approvals.summary.complete":
+    "Se ha revisado «{title}». Los campos y las comprobaciones de políticas parecen completos.",
+  "approvals.summary.notice":
+    "El asistente puede resumir y enviar recordatorios. Aprobar o rechazar sigue siendo una decisión personal salvo delegación explícita para esta plantilla.",
   "approvals.summary.status.pending": "Pendiente",
   "approvals.summary.status.returned": "Devuelta",
   "approvals.summary.status.approved": "ha aprobado",
@@ -235,7 +278,8 @@ export default {
   "approvals.notify.assigned": "Se requiere aprobación: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Has recibido una copia de la solicitud de aprobación: {title}",
-  "approvals.notify.completed": "Solicitud: {outcome, select, approved {aprobada} declined {rechazada} returned {devuelta} expired {caducada} withdrawn {retirada} other {procesada}} · {title}",
+  "approvals.notify.completed":
+    "Solicitud: {outcome, select, approved {aprobada} declined {rechazada} returned {devuelta} expired {caducada} withdrawn {retirada} other {procesada}} · {title}",
   "approvals.notify.returned": "Se solicitan cambios en la aprobación: {title}",
-  "approvals.notify.reminder": "Recordatorio: «{title}» ({step}) espera tu aprobación"
+  "approvals.notify.reminder": "Recordatorio: «{title}» ({step}) espera tu aprobación",
 };

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
 import { aiopsEvents, EMERGENCY_STOP_ROUTE, type EmergencyStopState } from "@open-workspace/core/aiops";
 import { administers } from "@open-workspace/core/organization";
+import { useCallback, useEffect, useState } from "react";
 import { sessionScope, useSession } from "./account";
 import { useDelegatedAdminScopes } from "./admin";
 import { useT } from "./i18n";
@@ -37,18 +37,23 @@ export function EmergencyStopBanner() {
   const hasAdminAccess = fullAdmin || Boolean(delegated?.scopes.length || delegated?.roleAssignments.length);
 
   const load = useCallback(async () => {
-    if (!workspaceId) { setState(undefined); return; }
+    if (!workspaceId) {
+      setState(undefined);
+      return;
+    }
     try {
       const response = await fetch(EMERGENCY_STOP_ROUTE, { cache: "no-store" });
       if (!response.ok) return;
-      const data = await response.json() as EmergencyStopState;
+      const data = (await response.json()) as EmergencyStopState;
       setState(data);
     } catch {
       // Offline or transient network issue leaves the previous state in place.
     }
   }, [workspaceId]);
 
-  useLiveEvents(workspaceId ? LIVE_ESTOP_EVENTS : [], () => { void load(); });
+  useLiveEvents(workspaceId ? LIVE_ESTOP_EVENTS : [], () => {
+    void load();
+  });
 
   useEffect(() => {
     void load();
@@ -66,13 +71,20 @@ export function EmergencyStopBanner() {
 
   if (!state?.active) return null;
 
-  return <div className="ow-estop-banner" role="alert" data-testid="emergency-stop-banner">
-    <TriangleAlert size={18} aria-hidden="true"/>
-    <span className="ow-estop-text">
-      <strong>{t("workspace.emergencyStop.active")}</strong>
-      {state.reason && <span className="ow-estop-reason"> — {state.reason}</span>}
-      {" · "}{t("workspace.emergencyStop.detail")}
-    </span>
-    {hasAdminAccess && <a className="ow-estop-link" href="#/admin/p/console.alerts">{t("workspace.emergencyStop.manage")}</a>}
-  </div>;
+  return (
+    <div className="ow-estop-banner" role="alert" data-testid="emergency-stop-banner">
+      <TriangleAlert size={18} aria-hidden="true" />
+      <span className="ow-estop-text">
+        <strong>{t("workspace.emergencyStop.active")}</strong>
+        {state.reason && <span className="ow-estop-reason"> — {state.reason}</span>}
+        {" · "}
+        {t("workspace.emergencyStop.detail")}
+      </span>
+      {hasAdminAccess && (
+        <a className="ow-estop-link" href="#/admin/p/console.alerts">
+          {t("workspace.emergencyStop.manage")}
+        </a>
+      )}
+    </div>
+  );
 }

@@ -23,7 +23,9 @@ export function paintShape(context: Context, shape: Shape, picture: Size) {
     context.fillStyle = shape.color;
     context.font = `500 ${shape.size}px "Google Sans", Roboto, "Noto Sans SC", system-ui, sans-serif`;
     context.textBaseline = "top";
-    shape.text.split("\n").forEach((line, index) => context.fillText(line, shape.at.x, shape.at.y + index * shape.size * 1.25));
+    shape.text
+      .split("\n")
+      .forEach((line, index) => context.fillText(line, shape.at.x, shape.at.y + index * shape.size * 1.25));
   } else {
     context.strokeStyle = shape.color;
     context.fillStyle = shape.color;
@@ -75,5 +77,7 @@ export function exportPng(base: CanvasImageSource, picture: Size, annotation: An
   out.width = kept.width;
   out.height = kept.height;
   out.getContext("2d")!.drawImage(full, kept.x, kept.y, kept.width, kept.height, 0, 0, kept.width, kept.height);
-  return new Promise((resolve, reject) => out.toBlob((blob) => blob ? resolve(blob) : reject(new Error("The picture could not be written.")), "image/png"));
+  return new Promise((resolve, reject) =>
+    out.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The picture could not be written."))), "image/png"),
+  );
 }

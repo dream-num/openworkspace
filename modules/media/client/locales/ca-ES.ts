@@ -10,14 +10,16 @@ export default {
   "images.change.background.working": "S’està traient el fons…",
   "images.change.cancel": "Cancel·la",
   "images.change.cancelling": "S’està cancel·lant…",
-  "images.change.conflict": "La imatge s’ha desat en un altre lloc mentre el model treballava. No s’ha canviat res. Torna-ho a provar.",
+  "images.change.conflict":
+    "La imatge s’ha desat en un altre lloc mentre el model treballava. No s’ha canviat res. Torna-ho a provar.",
   "images.change.dismiss": "Tanca",
   "images.change.failed": "No s’ha pogut modificar la imatge. Torna-ho a provar.",
   "images.change.prompt": "Descriu un canvi en aquesta imatge",
   "images.change.prompt.area": "Descriu un canvi a l’àrea seleccionada",
   "images.change.prompt.working": "S’està modificant la imatge…",
   "images.change.send": "Modifica la imatge",
-  "images.change.sent": "El model d’imatges de la teva organització rep la imatge tal com es mostra, sense les parts retallades.",
+  "images.change.sent":
+    "El model d’imatges de la teva organització rep la imatge tal com es mostra, sense les parts retallades.",
   "images.change.text": "Text",
   "images.change.text.working": "S’està modificant el text…",
   "images.change.title": "Edita la imatge amb IA",
@@ -26,12 +28,15 @@ export default {
   "images.import.animated": "Aquí no es poden editar imatges animades perquè només es conservaria el primer fotograma.",
   "images.import.bytes": "Sense el servidor de l’espai de treball pots editar imatges de fins a 24 MB.",
   "images.import.decode": "No s’ha pogut llegir aquesta imatge.",
-  "images.import.heic": "Aquest espai no té cap lector d’imatges HEIC. Un administrador n’hi pot afegir un. També pots desar la imatge com a JPEG o PNG i pujar-la.",
+  "images.import.heic":
+    "Aquest espai no té cap lector d’imatges HEIC. Un administrador n’hi pot afegir un. També pots desar la imatge com a JPEG o PNG i pujar-la.",
   "images.import.large": "La imatge és massa gran per editar-la aquí.",
   "images.import.pages": "Aquí no es pot editar un TIFF de diverses pàgines perquè només es conservaria la primera.",
-  "images.import.renderer": "Per editar un TIFF cal el servei d’imatges, que no està actiu en aquest espai. Un administrador pot configurar-lo.",
+  "images.import.renderer":
+    "Per editar un TIFF cal el servei d’imatges, que no està actiu en aquest espai. Un administrador pot configurar-lo.",
   "images.import.time": "Llegir aquesta imatge requereix massa temps o memòria.",
-  "images.import.type": "Aquí no es pot editar aquest tipus d’imatge. L’editor obre imatges PNG, JPEG, WebP, BMP, AVIF, SVG i TIFF.",
+  "images.import.type":
+    "Aquí no es pot editar aquest tipus d’imatge. L’editor obre imatges PNG, JPEG, WebP, BMP, AVIF, SVG i TIFF.",
   "images.kind.image.label": "Imatge",
   "images.kind.image.plural": "Imatges",
   "images.kind.image.title": "Imatge sense títol",
@@ -78,5 +83,5 @@ export default {
   "images.transform.subtitle": "Ajusta el marc",
   "images.transform.title": "Transforma",
   "images.transform.turn": "Gira 90° a l’esquerra",
-  "images.unreadable": "No es pot mostrar el fitxer perquè no conté cap imatge creada amb aquest editor."
+  "images.unreadable": "No es pot mostrar el fitxer perquè no conté cap imatge creada amb aquest editor.",
 };

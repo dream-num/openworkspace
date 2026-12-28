@@ -698,7 +698,11 @@ export function decisionProposalFromRow(row: DecisionProposalRow): StoredDecisio
     sourceKind: row.source_kind as DecisionSourceKind,
     sourceModule: row.source_module,
     sourcePath: row.source_path as DecisionSourcePath,
-    sourceRef: parseJson<ResourceRef>(row.source_ref_json, { workspace: row.workspace_id, type: row.source_kind, id: row.id }),
+    sourceRef: parseJson<ResourceRef>(row.source_ref_json, {
+      workspace: row.workspace_id,
+      type: row.source_kind,
+      id: row.id,
+    }),
     ...(row.external_source_key ? { externalSourceKey: row.external_source_key } : {}),
     question: row.question,
     ...(row.type_id ? { typeId: row.type_id } : {}),

@@ -1,21 +1,32 @@
 import { randomUUID } from "node:crypto";
-import { formatMeetingAnnouncement } from "@open-workspace/core/ai-disclosure";
 import { personInPerson, type AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { formatMeetingAnnouncement } from "@open-workspace/core/ai-disclosure";
 import { CALL_RESOURCE } from "@open-workspace/core/call";
-import { callAgentCapabilities, isAttendeeSpeechAllowed, type CallAnswerStatus, type CallSourceCitation } from "@open-workspace/core/call-agent";
+import {
+  callAgentCapabilities,
+  isAttendeeSpeechAllowed,
+  type CallAnswerStatus,
+  type CallSourceCitation,
+} from "@open-workspace/core/call-agent";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { appointmentMark, type AgentDelegations } from "@open-workspace/server-core/agent-delegations";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
-import { LIVE_VOICE_FALLBACK, LIVE_VOICE_USE, liveQuestionOf, spokenPrefixOf, type CallAgents } from "@open-workspace/server-core/call-agents";
+import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import {
+  LIVE_VOICE_FALLBACK,
+  LIVE_VOICE_USE,
+  liveQuestionOf,
+  spokenPrefixOf,
+  type CallAgents,
+} from "@open-workspace/server-core/call-agents";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { ModelService } from "@open-workspace/server-core/models";
 import { messageLocalization } from "@open-workspace/server-core/localization";
-import { texts } from "./texts.ts";
+import type { ModelService } from "@open-workspace/server-core/models";
 import type { AgentAppointmentRecord, CallAnswerRecord, MeetingRecord } from "./repository.ts";
+import { texts } from "./texts.ts";
 
 /*
  * Speech by a meeting's hosting agent (MA3; AGH-120, AGH-124, AGH-010, AGH-011; docs/design/agent-host.md,
@@ -55,14 +66,24 @@ export interface SpeechCapabilityOptions {
   audiences(): Audiences | undefined;
   delegations?(): AgentDelegations | undefined;
   disclosure?(): AiDisclosurePort | undefined;
-  inForce(workspace: string, call: string): Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
-  attendeeUpdate?(workspace: string, call: string, person: string): Promise<{ update?: string; personName?: string } | undefined>;
+  inForce(
+    workspace: string,
+    call: string,
+  ): Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
+  attendeeUpdate?(
+    workspace: string,
+    call: string,
+    person: string,
+  ): Promise<{ update?: string; personName?: string } | undefined>;
   onAttendeeSpoke?(workspace: string, call: string, person: string, spokenText: string): Promise<void>;
   recordAnswer?(context: ExecutionContext, record: CallAnswerRecord): Promise<CallAnswerRecord>;
   now?: () => number;
 }
 
-export function speechCapabilities(options: SpeechCapabilityOptions): { capabilities: Capability[]; forgetCall(workspace: string, call: string): void } {
+export function speechCapabilities(options: SpeechCapabilityOptions): {
+  capabilities: Capability[];
+  forgetCall(workspace: string, call: string): void;
+} {
   const now = options.now ?? Date.now;
   // Tracks which (workspace, call, delegation) voice agent has already spoken its mandatory first-speech AI self-announcement (W.1).
   const announced = new Set<string>();
@@ -75,7 +96,8 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
 
   async function availability(context: ExecutionContext): Promise<Availability> {
     const agents = options.agents();
-    if (!agents) return { state: "not_configured", reason: "Calls are not installed, so an agent cannot speak into a call." };
+    if (!agents)
+      return { state: "not_configured", reason: "Calls are not installed, so an agent cannot speak into a call." };
     const speaking = await agents.speakingAvailable?.(context);
     if (speaking && speaking.state !== "ready") return speaking;
     const models = options.models();
@@ -87,9 +109,17 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
     context: ExecutionContext,
     input: SayCapabilityInput,
     signal?: AbortSignal,
-  ): Promise<{ utterance: string; answerId?: string; playedMs?: number; announced?: boolean; spokenText?: string; interrupted?: "voice" | "held" | "stopped" | "replaced" }> {
+  ): Promise<{
+    utterance: string;
+    answerId?: string;
+    playedMs?: number;
+    announced?: boolean;
+    spokenText?: string;
+    interrupted?: "voice" | "held" | "stopped" | "replaced";
+  }> {
     const agents = options.agents();
-    if (!agents) throw new WorkspaceError("not_configured", "Calls are not installed, so an agent cannot speak into a call.");
+    if (!agents)
+      throw new WorkspaceError("not_configured", "Calls are not installed, so an agent cannot speak into a call.");
     const models = options.models();
     if (!models) throw new WorkspaceError("not_configured", "Speaking into a call needs the models module.");
     const current = await options.inForce(context.workspace, input.call);
@@ -99,9 +129,14 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
     const requestedDelegation = input.delegation ?? appointmentMark(context);
     const isAttendeeTurn = Boolean(requestedDelegation && requestedDelegation !== current?.delegation.id);
     if (isAttendeeTurn) {
-      const inForceAll = await options.delegations?.()?.inForce(context.workspace, { type: CALL_RESOURCE, id: input.call }) ?? [];
+      const inForceAll =
+        (await options.delegations?.()?.inForce(context.workspace, { type: CALL_RESOURCE, id: input.call })) ?? [];
       const found = inForceAll.find((d) => d.id === requestedDelegation && d.role === "attendee");
-      if (!found) throw new WorkspaceError("not_found", "There is no active attending agent appointment with that id in this call.");
+      if (!found)
+        throw new WorkspaceError(
+          "not_found",
+          "There is no active attending agent appointment with that id in this call.",
+        );
       delegation = found;
       meeting = current?.meeting;
     } else {
@@ -118,22 +153,32 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
       context.actor.id === delegation.appointedBy;
     const isAppointer = personInPerson(context) && context.actor.id === delegation.appointedBy;
     if (!isAppointedAgent && !isAppointer) {
-      throw new WorkspaceError("forbidden", "Only the appointed agent or the person who appointed it may speak for it.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Only the appointed agent or the person who appointed it may speak for it.",
+      );
     }
 
     const place = await agents.get(context.workspace, input.call, delegation.id);
     if (!place) throw new WorkspaceError("not_found", "This agent is not in the call.");
-    if (place.held) throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot speak.");
+    if (place.held)
+      throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot speak.");
     // An attending agent speaks ONLY when explicitly given the floor (AGH-025), and strictly ONLY its person's
     // prepared update verbatim or the fixed pass-on response for a question (AGH-192, HAT-66).
     let attendeeSpeechKind: "update" | "pass_on" | undefined;
     if (delegation.role === "attendee") {
       const activeFloor = await agents.floor?.(context.workspace, input.call);
       if (!activeFloor || activeFloor.delegation !== delegation.id) {
-        throw new WorkspaceError("forbidden", "Only the hosting agent speaks on its own; an attending agent may speak only when given the floor (AGH-025).");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only the hosting agent speaks on its own; an attending agent may speak only when given the floor (AGH-025).",
+        );
       }
       if (input.answer) {
-        throw new WorkspaceError("forbidden", "An attending agent cannot publish answers to the call's Sources panel (AGH-192).");
+        throw new WorkspaceError(
+          "forbidden",
+          "An attending agent cannot publish answers to the call's Sources panel (AGH-192).",
+        );
       }
       const plan = await options.attendeeUpdate?.(context.workspace, input.call, delegation.appointedBy);
       // Enforce strict verbatim prepared-update or safe pass-on invariant whenever the attending agent itself speaks,
@@ -146,7 +191,10 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
           passOn: input.passOn,
         });
         if (!verdict.allowed) {
-          throw new WorkspaceError("forbidden", "An attending agent may only read aloud its person's prepared update verbatim or state that it will pass a question on (AGH-192).");
+          throw new WorkspaceError(
+            "forbidden",
+            "An attending agent may only read aloud its person's prepared update verbatim or state that it will pass a question on (AGH-192).",
+          );
         }
         attendeeSpeechKind = verdict.kind;
       }
@@ -173,9 +221,14 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
     const checkAudience = async () => {
       const audiences = options.audiences();
       if (allSources.length) {
-        if (!audiences) throw new WorkspaceError("forbidden", "The audience service is unavailable, so sources cannot be checked for everyone in the call.");
+        if (!audiences)
+          throw new WorkspaceError(
+            "forbidden",
+            "The audience service is unavailable, so sources cannot be checked for everyone in the call.",
+          );
         const check = await readableNow(audiences, callRef, allSources);
-        if (!check.all) throw new WorkspaceError("forbidden", "Not everyone present in this call may read all named sources.");
+        if (!check.all)
+          throw new WorkspaceError("forbidden", "Not everyone present in this call may read all named sources.");
       } else if (input.audience !== undefined && audiences) {
         const currentAudience = await audiences.of(callRef);
         if (!currentAudience) throw new WorkspaceError("forbidden", "The call has no active audience.");
@@ -184,7 +237,8 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
     const authorize = async () => {
       if (delegation.role === "attendee") {
         const [inForceAll, activeFloor, livePlace] = await Promise.all([
-          options.delegations?.()?.inForce(context.workspace, { type: CALL_RESOURCE, id: input.call }) ?? Promise.resolve([]),
+          options.delegations?.()?.inForce(context.workspace, { type: CALL_RESOURCE, id: input.call }) ??
+            Promise.resolve([]),
           agents.floor?.(context.workspace, input.call),
           agents.get(context.workspace, input.call, delegation.id),
           checkAudience(),
@@ -196,7 +250,8 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
           throw new WorkspaceError("forbidden", "This attending agent no longer holds the speaking floor (AGH-025).");
         }
         if (!livePlace) throw new WorkspaceError("not_found", "This agent is no longer in the call.");
-        if (livePlace.held) throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot speak.");
+        if (livePlace.held)
+          throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot speak.");
       } else {
         const [still, livePlace] = await Promise.all([
           options.inForce(context.workspace, input.call),
@@ -207,7 +262,8 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
           throw new WorkspaceError("forbidden", "The agent's appointment has ended.");
         }
         if (!livePlace) throw new WorkspaceError("not_found", "This agent is no longer in the call.");
-        if (livePlace.held) throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot speak.");
+        if (livePlace.held)
+          throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot speak.");
       }
     };
 
@@ -216,10 +272,14 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
     await checkAudience();
 
     if (!models.speakStream) {
-      throw new WorkspaceError("unsupported", "This workspace's speech model service does not support streaming speech synthesis.");
+      throw new WorkspaceError(
+        "unsupported",
+        "This workspace's speech model service does not support streaming speech synthesis.",
+      );
     }
     const voice = row?.settings.voice;
-    const language = input.language ?? row?.settings.language ?? meeting?.languages?.caption ?? meeting?.languages?.transcription;
+    const language =
+      input.language ?? row?.settings.language ?? meeting?.languages?.caption ?? meeting?.languages?.transcription;
     const utteranceId = randomUUID();
     const disclosurePort = options.disclosure?.();
     const disclosurePolicy = await disclosurePort?.effectivePolicy(context.workspace).catch(() => undefined);
@@ -231,7 +291,10 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
     const first = !prefix && (hosting || interactionEnabled) && !announced.has(announceKey);
     const localization = messageLocalization(language, context.localization);
     const announcement = hosting
-      ? (await texts({ localization }))("meet.speech.introduction", { name: delegation.agent.name, owner: place.participant.agent?.forName ?? context.actor.name })
+      ? (await texts({ localization }))("meet.speech.introduction", {
+          name: delegation.agent.name,
+          owner: place.participant.agent?.forName ?? context.actor.name,
+        })
       : formatMeetingAnnouncement(place.participant.user.name, localization.uiLocale);
     const shouldAnnounce = first && !input.text.trimStart().startsWith(announcement);
     const live = liveQuestionOf(context);
@@ -245,25 +308,34 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
     const playback = new AbortController();
     const cancelAudio = () => playback.abort();
     const synthStart = performance.now();
-    const synth = await models.speakStream({
-      use: live ? LIVE_VOICE_USE : MEET_AGENT_SPEECH_USE,
-      ...(pcm ? { liveQuestion: pcm } : {}),
-      text: spokenText,
-      ...(voice ? { voice } : {}),
-      ...(language ? { language } : {}),
-      formats: ["opus", "pcm"],
-      priority: "interactive",
-      signal: signal ? AbortSignal.any([signal, playback.signal]) : playback.signal,
-      authorize: async () => {
-        await authorize();
-        if (live && !live.read()) throw new WorkspaceError("forbidden", "Live hearing has ended.");
-      },
-    }, context).catch(error => {
-      if (live && error instanceof WorkspaceError && ["unavailable", "not_enabled", "not_configured"].includes(error.code)) {
-        throw new WorkspaceError("unavailable", LIVE_VOICE_FALLBACK);
-      }
-      throw error;
-    });
+    const synth = await models
+      .speakStream(
+        {
+          use: live ? LIVE_VOICE_USE : MEET_AGENT_SPEECH_USE,
+          ...(pcm ? { liveQuestion: pcm } : {}),
+          text: spokenText,
+          ...(voice ? { voice } : {}),
+          ...(language ? { language } : {}),
+          formats: ["opus", "pcm"],
+          priority: "interactive",
+          signal: signal ? AbortSignal.any([signal, playback.signal]) : playback.signal,
+          authorize: async () => {
+            await authorize();
+            if (live && !live.read()) throw new WorkspaceError("forbidden", "Live hearing has ended.");
+          },
+        },
+        context,
+      )
+      .catch((error) => {
+        if (
+          live &&
+          error instanceof WorkspaceError &&
+          ["unavailable", "not_enabled", "not_configured"].includes(error.code)
+        ) {
+          throw new WorkspaceError("unavailable", LIVE_VOICE_FALLBACK);
+        }
+        throw error;
+      });
     const synthMs = Math.max(0, performance.now() - synthStart);
 
     // With one synthesis ahead, allow the HTTP body to apply backpressure.
@@ -271,7 +343,7 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
     try {
       if (live) await authorize();
       if (prefix) {
-        if (!await prefix.completed) throw new WorkspaceError("conflict", "The preceding phrase was interrupted.");
+        if (!(await prefix.completed)) throw new WorkspaceError("conflict", "The preceding phrase was interrupted.");
         await authorize();
       }
       signal?.throwIfAborted();
@@ -280,17 +352,19 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
       throw error;
     }
     const format = synth.format === "opus" ? "opus" : "pcm16";
-    const spoken = await agents.say(context.workspace, input.call, delegation.id, {
-      id: utteranceId,
-      format,
-      ...(synth.sampleRate !== undefined ? { sampleRate: synth.sampleRate } : {}),
-      audio: synth.audio,
-      cancelAudio,
-      interrupt: input.interrupt,
-      ...(live ? { transcript: synth.transcript } : { text: spokenText }),
-      ...(language ? { language } : {}),
-      synthMs,
-    }).finally(cancelAudio);
+    const spoken = await agents
+      .say(context.workspace, input.call, delegation.id, {
+        id: utteranceId,
+        format,
+        ...(synth.sampleRate !== undefined ? { sampleRate: synth.sampleRate } : {}),
+        audio: synth.audio,
+        cancelAudio,
+        interrupt: input.interrupt,
+        ...(live ? { transcript: synth.transcript } : { text: spokenText }),
+        ...(language ? { language } : {}),
+        synthMs,
+      })
+      .finally(cancelAudio);
     if (live) spokenText = synth.transcript?.() ?? "";
     // A cancelled utterance that played no audio cannot count as a disclosure.
     const disclosed = first && spoken.playedMs > 0;
@@ -299,19 +373,23 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
       announced.add(announceKey);
     }
     if (disclosed && interactionEnabled) {
-      await disclosurePort?.recordDisclosure({
-        workspace: context.workspace,
-        resourceType: "rtc.call",
-        resourceId: input.call,
-        contentKind: "interaction",
-        modelUse: MEET_AGENT_SPEECH_USE,
-        sourceOrigin: "generated",
-        explicitLabel: announcement,
-      }).catch(() => undefined);
+      await disclosurePort
+        ?.recordDisclosure({
+          workspace: context.workspace,
+          resourceType: "rtc.call",
+          resourceId: input.call,
+          contentKind: "interaction",
+          modelUse: MEET_AGENT_SPEECH_USE,
+          sourceOrigin: "generated",
+          explicitLabel: announcement,
+        })
+        .catch(() => undefined);
     }
 
     if (delegation.role === "attendee" && attendeeSpeechKind === "update" && options.onAttendeeSpoke) {
-      await options.onAttendeeSpoke(context.workspace, input.call, delegation.appointedBy, input.text).catch(() => undefined);
+      await options
+        .onAttendeeSpoke(context.workspace, input.call, delegation.appointedBy, input.text)
+        .catch(() => undefined);
     }
 
     // Publish structured citations to the call's public Sources panel after speech is authorized and queued (MA6; AGH-151).
@@ -350,7 +428,17 @@ export function speechCapabilities(options: SpeechCapabilityOptions): { capabili
     };
   }
 
-  const say: Capability<SayCapabilityInput, { utterance: string; answerId?: string; playedMs?: number; announced?: boolean; spokenText?: string; interrupted?: "voice" | "held" | "stopped" | "replaced" }> = {
+  const say: Capability<
+    SayCapabilityInput,
+    {
+      utterance: string;
+      answerId?: string;
+      playedMs?: number;
+      announced?: boolean;
+      spokenText?: string;
+      interrupted?: "voice" | "held" | "stopped" | "replaced";
+    }
+  > = {
     definition: callAgentCapabilities.say,
     availability,
     run: (input, context, signal) => executeSay(context, input, signal),

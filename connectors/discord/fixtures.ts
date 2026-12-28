@@ -38,11 +38,19 @@ export interface MessageFixture {
 export function messageCreate(message: MessageFixture) {
   const guild = message.guild === undefined ? guildId : message.guild;
   return {
-    id: message.id, channel_id: message.channel ?? channelId, ...(guild === null ? {} : { guild_id: guild }),
+    id: message.id,
+    channel_id: message.channel ?? channelId,
+    ...(guild === null ? {} : { guild_id: guild }),
     author: message.author ?? { id: speakerId, username: "ada", global_name: "Ada" },
     content: message.content ?? `<@${botUserId}> summarize the plan`,
     mentions: message.mentions ?? (guild === null ? [] : [{ id: botUserId, username: "workspace", global_name: null }]),
-    mention_everyone: false, type: message.type ?? 0, timestamp: new Date(now).toISOString(), edited_timestamp: null, tts: false, attachments: [], embeds: [],
+    mention_everyone: false,
+    type: message.type ?? 0,
+    timestamp: new Date(now).toISOString(),
+    edited_timestamp: null,
+    tts: false,
+    attachments: [],
+    embeds: [],
   };
 }
 
@@ -55,7 +63,12 @@ export const sealed = (message: MessageFixture, at = now, s = 7, scope: Delivery
 export const gatewayUrl = "wss://gateway.discord.gg";
 export const resumeUrl = "wss://gateway-us-east1-b.discord.gg";
 
-interface StandInSession { id: string; seq: number; events: { s: number; t: string; d: object }[]; connection?: WebSocketConnection }
+interface StandInSession {
+  id: string;
+  seq: number;
+  events: { s: number; t: string; d: object }[];
+  connection?: WebSocketConnection;
+}
 
 /**
  * A Gateway for one bot: it identifies the bot by its token, keeps each session's dispatches, sends them to the
@@ -63,7 +76,8 @@ interface StandInSession { id: string; seq: number; events: { s: number; t: stri
  * the session waits for the next resume, as Discord's do.
  */
 export async function gatewayStandIn(options: { token?: string; application?: string; heartbeatMs?: number } = {}) {
-  const token = options.token ?? botToken, application = options.application ?? applicationId;
+  const token = options.token ?? botToken,
+    application = options.application ?? applicationId;
   const sessions = new Map<string, StandInSession>();
   const connections = new Set<WebSocketConnection>();
   const counts = { identified: 0, resumed: 0, invalid: 0, heartbeats: 0, opened: 0 };
@@ -72,7 +86,10 @@ export async function gatewayStandIn(options: { token?: string; application?: st
   const closes: number[] = [];
   let acknowledge = true;
   let latest: StandInSession | undefined;
-  const server: Server = createServer((_request, response) => { response.statusCode = 404; response.end(); });
+  const server: Server = createServer((_request, response) => {
+    response.statusCode = 404;
+    response.end();
+  });
   server.on("upgrade", (request, socket, head) => {
     const connection = acceptWebSocket(request, socket, head);
     if (!connection) return;
@@ -99,8 +116,15 @@ export async function gatewayStandIn(options: { token?: string; application?: st
         session = { id: "session-" + (sessions.size + 1), seq: 0, events: [], connection };
         sessions.set(session.id, session);
         latest = session;
-        emit(session, "READY", { v: 10, user: { id: botUserId, username: "workspace", bot: true }, guilds: [], session_id: session.id, resume_gateway_url: resumeUrl,
-          application: { id: application, flags: 0 }, intents: identify.intents });
+        emit(session, "READY", {
+          v: 10,
+          user: { id: botUserId, username: "workspace", bot: true },
+          guilds: [],
+          session_id: session.id,
+          resume_gateway_url: resumeUrl,
+          application: { id: application, flags: 0 },
+          intents: identify.intents,
+        });
       } else if (op === 6) {
         const resume = d as { token?: string; session_id?: string; seq?: number | null };
         const found = resume.token === token ? sessions.get(String(resume.session_id)) : undefined;
@@ -130,18 +154,35 @@ export async function gatewayStandIn(options: { token?: string; application?: st
   const socket: OpenOutsideSocket = (url, on) => {
     opened.push(url);
     const address = new URL(url);
-    if (!["gateway.discord.gg", new URL(resumeUrl).hostname].includes(address.hostname)) throw new Error("Not one of Discord's Gateway hosts: " + url);
+    if (!["gateway.discord.gg", new URL(resumeUrl).hostname].includes(address.hostname))
+      throw new Error("Not one of Discord's Gateway hosts: " + url);
     const client = new WebSocket(local + address.pathname + address.search);
     let closed = false;
-    const end = (code: number, reason: string) => { if (!closed) { closed = true; on.close(code, reason); } };
+    const end = (code: number, reason: string) => {
+      if (!closed) {
+        closed = true;
+        on.close(code, reason);
+      }
+    };
     client.addEventListener("open", () => on.open());
-    client.addEventListener("message", (event) => { if (typeof event.data === "string") on.message(event.data); });
+    client.addEventListener("message", (event) => {
+      if (typeof event.data === "string") on.message(event.data);
+    });
     client.addEventListener("close", (event) => end(event.code || 1006, event.reason));
     client.addEventListener("error", () => end(1006, ""));
-    return { send: (text) => { if (client.readyState === WebSocket.OPEN) client.send(text); }, close: (code, reason) => client.close(code, reason) };
+    return {
+      send: (text) => {
+        if (client.readyState === WebSocket.OPEN) client.send(text);
+      },
+      close: (code, reason) => client.close(code, reason),
+    };
   };
   return {
-    socket, opened, counts, closes, identifiedIntents,
+    socket,
+    opened,
+    counts,
+    closes,
+    identifiedIntents,
     event(type: string, data: object) {
       if (!latest) throw new Error("No session was identified yet.");
       emit(latest, type, data);
@@ -152,13 +193,21 @@ export async function gatewayStandIn(options: { token?: string; application?: st
       emit(latest, "MESSAGE_CREATE", messageCreate(message));
     },
     /** A dispatch the connector does not hand on, which still moves the sequence. */
-    other() { if (latest) emit(latest, "TYPING_START", { channel_id: channelId, user_id: speakerId }); },
+    other() {
+      if (latest) emit(latest, "TYPING_START", { channel_id: channelId, user_id: speakerId });
+    },
     /** Asks the client to reconnect and resume (op 7). */
-    reconnect() { for (const connection of connections) connection.send(JSON.stringify({ op: 7, d: null, s: null, t: null })); },
+    reconnect() {
+      for (const connection of connections) connection.send(JSON.stringify({ op: 7, d: null, s: null, t: null }));
+    },
     /** Cuts every connection without a closing handshake, as a network that fails does. */
-    drop() { for (const connection of connections) connection.terminate(); },
+    drop() {
+      for (const connection of connections) connection.terminate();
+    },
     /** Stops acknowledging heartbeats, so that the client finds the connection a zombie. */
-    silence(on = true) { acknowledge = !on; },
+    silence(on = true) {
+      acknowledge = !on;
+    },
     connected: () => [...sessions.values()].filter((session) => session.connection).length,
     session: () => latest?.id,
     async close() {

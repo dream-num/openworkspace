@@ -17,12 +17,14 @@ import type { Migration } from "./migration.ts";
 const migration685 = (engine: "sqlite" | "postgres") => {
   const big = engine === "sqlite" ? "INTEGER" : "BIGINT";
   const real = engine === "sqlite" ? "REAL" : "DOUBLE PRECISION";
-  const confidenceExpr = engine === "sqlite"
-    ? "CASE WHEN origin = 'model' AND evidence IS NOT NULL THEN CAST(json_extract(evidence, '$.confidence') AS REAL) ELSE NULL END"
-    : "CASE WHEN origin = 'model' AND evidence IS NOT NULL THEN NULLIF(evidence::jsonb->>'confidence', '')::double precision ELSE NULL END";
-  const principalExpr = engine === "sqlite"
-    ? "COALESCE(json_extract(ef.entity, '$.principal'), json_extract(et.entity, '$.principal'))"
-    : "COALESCE(ef.entity::jsonb->>'principal', et.entity::jsonb->>'principal')";
+  const confidenceExpr =
+    engine === "sqlite"
+      ? "CASE WHEN origin = 'model' AND evidence IS NOT NULL THEN CAST(json_extract(evidence, '$.confidence') AS REAL) ELSE NULL END"
+      : "CASE WHEN origin = 'model' AND evidence IS NOT NULL THEN NULLIF(evidence::jsonb->>'confidence', '')::double precision ELSE NULL END";
+  const principalExpr =
+    engine === "sqlite"
+      ? "COALESCE(json_extract(ef.entity, '$.principal'), json_extract(et.entity, '$.principal'))"
+      : "COALESCE(ef.entity::jsonb->>'principal', et.entity::jsonb->>'principal')";
 
   return `
     ALTER TABLE knowledge_provenance ADD COLUMN valid_from ${big} NOT NULL DEFAULT 0;
@@ -140,12 +142,11 @@ const migration685 = (engine: "sqlite" | "postgres") => {
 
 const migration686 = (engine: "sqlite" | "postgres") => {
   const big = engine === "sqlite" ? "INTEGER" : "BIGINT";
-  const revExpr = engine === "sqlite"
-    ? "json_extract(passage, '$.revision')"
-    : "passage::jsonb->>'revision'";
-  const updatedExpr = engine === "sqlite"
-    ? "CAST(json_extract(passage, '$.updatedAt') AS INTEGER)"
-    : "NULLIF(passage::jsonb->>'updatedAt', '')::bigint";
+  const revExpr = engine === "sqlite" ? "json_extract(passage, '$.revision')" : "passage::jsonb->>'revision'";
+  const updatedExpr =
+    engine === "sqlite"
+      ? "CAST(json_extract(passage, '$.updatedAt') AS INTEGER)"
+      : "NULLIF(passage::jsonb->>'updatedAt', '')::bigint";
 
   return `
     ALTER TABLE knowledge_passages ADD COLUMN document_version TEXT;
@@ -272,7 +273,9 @@ export const knowledgeBitemporalMigrations: Migration[] = [
     id: 861,
     name: "knowledge: share unchanged passages across document versions",
     sqlite: sparseVersions,
-    postgres: sparseVersions + `
+    postgres:
+      sparseVersions +
+      `
       CREATE FUNCTION cluster_check_storage_revision() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
         NEW.storage_revision=COALESCE(NULLIF(current_setting('workspace.storage_revision',true),''),'0')::integer;
         IF NEW.storage_revision<861 THEN

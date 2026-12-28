@@ -1,35 +1,82 @@
-import { modelBatches, requestCost, textCost } from "@open-workspace/server-core/models";
-import { refusalMessages } from "./refusals.ts";
 import { randomUUID } from "node:crypto";
-import { Ajv } from "ajv";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
 import { readOggOpus } from "@open-workspace/core/ogg-opus";
 import { joinTranscript, speechExcerpt } from "@open-workspace/core/voice";
-import { WorkspaceError } from "@open-workspace/core/errors";
-import type { AuditRepository } from "@open-workspace/server-core/audit";
 import { appointmentMark, appointmentPlace } from "@open-workspace/server-core/agent-delegations";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { SecretStore } from "@open-workspace/server-core/config/secrets";
+import { modelBatches, requestCost, textCost } from "@open-workspace/server-core/models";
 import {
-  spokenFormats, type FeatureTranslation, type AgentMeter, type DrawInput, type DrawnImage, type ImageShape, type ModelAllowance, type TranslateInput, type EmbedInput, type Embeddings, type GenerateInput, type GenerateResult,
-  type ModelNeed, type ModelService, type ModelUseDeclaration, type ReasoningEffort, type ResolvedModelBinding, type SpeakInput, type SpeakStreamInput, type SpokenAudio, type SpokenStream, type TranscribeInput, type TranscriptResult, type TranscriptStream,
+  spokenFormats,
+  type FeatureTranslation,
+  type AgentMeter,
+  type DrawInput,
+  type DrawnImage,
+  type ImageShape,
+  type ModelAllowance,
+  type TranslateInput,
+  type EmbedInput,
+  type Embeddings,
+  type GenerateInput,
+  type GenerateResult,
+  type ModelNeed,
+  type ModelService,
+  type ModelUseDeclaration,
+  type ReasoningEffort,
+  type ResolvedModelBinding,
+  type SpeakInput,
+  type SpeakStreamInput,
+  type SpokenAudio,
+  type SpokenStream,
+  type TranscribeInput,
+  type TranscriptResult,
+  type TranscriptStream,
 } from "@open-workspace/server-core/models";
 import type { QueueDefinition, Tasks } from "@open-workspace/server-core/tasks";
+import { Ajv } from "ajv";
 import { allowanceDenied, allowanceRefused } from "./allowances.ts";
 import { budgetRefused, createAttemptBudget, type AttemptBudget } from "./attempt-budget.ts";
 import { serves } from "./catalog.ts";
 import { recordingPcm, resampler, wavOf } from "./engines/audio.ts";
 import { drawingEngineFor as sdkDrawing, type DrawingEngine } from "./engines/draw.ts";
-import { bufferedSpeech, ENGINE_RATE, secondsOf, speechEngineFor as sdkSpeech, type SpeechEngine, type SpeechEvent } from "./engines/index.ts";
-import { LIVE_MAX_SECONDS, MAX_SPEECH_CHARACTERS } from "./voice-settings.ts";
+import {
+  bufferedSpeech,
+  ENGINE_RATE,
+  secondsOf,
+  speechEngineFor as sdkSpeech,
+  type SpeechEngine,
+  type SpeechEvent,
+} from "./engines/index.ts";
 import { liveReply } from "./engines/live-reply.ts";
 import { synthesisEngineFor as sdkSynthesis, type SynthesisEngine } from "./engines/speak.ts";
+import { modelNetwork, type ModelNetwork } from "./network.ts";
 import type { ModelPolicy } from "./policy.ts";
 import { presetOf } from "./presets.ts";
-import { modelNetwork, type ModelNetwork } from "./network.ts";
-import { failureOf, ProviderFailure, providerFor as sdkProvider, type Endpoint, type Provider } from "./providers/index.ts";
+import {
+  failureOf,
+  ProviderFailure,
+  providerFor as sdkProvider,
+  type Endpoint,
+  type Provider,
+} from "./providers/index.ts";
 import { translateBatches, translateWith } from "./providers/translation.ts";
-import type { ModelAllowanceLimit, ModelBudgetLimits, ModelConnection, ModelEntry, ModelMeter, ModelRef, ModelsRepository, UsageOutcome, UsagePlace, UsageRecord, UseSetting } from "./repository.ts";
+import { refusalMessages } from "./refusals.ts";
+import type {
+  ModelAllowanceLimit,
+  ModelBudgetLimits,
+  ModelConnection,
+  ModelEntry,
+  ModelMeter,
+  ModelRef,
+  ModelsRepository,
+  UsageOutcome,
+  UsagePlace,
+  UsageRecord,
+  UseSetting,
+} from "./repository.ts";
+import { LIVE_MAX_SECONDS, MAX_SPEECH_CHARACTERS } from "./voice-settings.ts";
 
 /*
  * One call (docs/design/models.md, section 4). A use is served only while its feature is on for the caller's
@@ -67,7 +114,11 @@ export const MAX_IMAGE_PROMPT = 4000;
 
 /** A use as a module declared it, with the module. */
 /** A use a loaded module declares, with the inside agent's line its feature is metered in, where it names one. */
-export interface DeclaredUse { declaration: ModelUseDeclaration; module: string; meter?: AgentMeter }
+export interface DeclaredUse {
+  declaration: ModelUseDeclaration;
+  module: string;
+  meter?: AgentMeter;
+}
 
 /**
  * Whose cost a call is (AGP-073), from what the server set on the call's context and the use's declaration. A call an
@@ -82,7 +133,8 @@ export function meterOf(use: Pick<DeclaredUse, "meter">, context: Pick<Execution
   if (place?.type === "chat.conversation") return "spaceAgent";
   if (use.meter === "meetingHost" || use.meter === "spaceAgent") return use.meter;
   const { actor } = context;
-  if (actor.agent) return actor.kind === "service" ? "organizationAgent" : actor.agent.onItsOwn ? "onItsOwn" : "conversation";
+  if (actor.agent)
+    return actor.kind === "service" ? "organizationAgent" : actor.agent.onItsOwn ? "onItsOwn" : "conversation";
   if (!use.meter) return "service";
   return actor.kind === "service" ? "organizationAgent" : use.meter;
 }
@@ -112,7 +164,12 @@ export interface CallsOptions {
   liveMaxSeconds?(): Promise<number>;
   /** What the organization allows of a call; without it, everything its uses name. */
   policy?: ModelPolicy;
-  budgetLimits?(context: ExecutionContext, meter: ModelMeter, priority: "interactive" | "batch", place?: UsagePlace): Promise<ModelBudgetLimits | undefined>;
+  budgetLimits?(
+    context: ExecutionContext,
+    meter: ModelMeter,
+    priority: "interactive" | "batch",
+    place?: UsagePlace,
+  ): Promise<ModelBudgetLimits | undefined>;
   /** Resolves an organization's per-person allowance limit and period bounds for one call (GEN-013). */
   allowanceLimit?(context: ExecutionContext, allowance: ModelAllowance, at: number): Promise<ModelAllowanceLimit>;
   /**
@@ -191,11 +248,34 @@ export interface CallsOptions {
 export const queueOf = (connection: string) => `models.${connection}`;
 export const kindOf = (connection: string) => `models.${connection}.call`;
 
-interface Candidate { connection: ModelConnection; model: ModelEntry }
+interface Candidate {
+  connection: ModelConnection;
+  model: ModelEntry;
+}
 type Answered = GenerateResult | Embeddings | TranscriptResult | SpokenAudio | DrawnImage | string[];
-type Attempted = { ok: true; result: Answered } | { ok: false; outcome: UsageOutcome; detail: string; retryAfterMs?: number; temporary?: boolean; invalidOutput?: boolean; providerStatus?: number; denied?: WorkspaceError; oversized?: boolean };
+type Attempted =
+  | { ok: true; result: Answered }
+  | {
+      ok: false;
+      outcome: UsageOutcome;
+      detail: string;
+      retryAfterMs?: number;
+      temporary?: boolean;
+      invalidOutput?: boolean;
+      providerStatus?: number;
+      denied?: WorkspaceError;
+      oversized?: boolean;
+    };
 /** A recording on its way to an engine: PCM at the engines' rate, or a file as it was recorded. */
-interface Recording { live?: boolean; pcm?: Uint8Array; file?: Uint8Array; recordedSeconds?: number; authorize?: () => Promise<void>; language?: string; hints?: string[] }
+interface Recording {
+  live?: boolean;
+  pcm?: Uint8Array;
+  file?: Uint8Array;
+  recordedSeconds?: number;
+  authorize?: () => Promise<void>;
+  language?: string;
+  hints?: string[];
+}
 interface Call {
   operation: "generate" | "embed" | "transcribe" | "translate" | "speak" | "draw";
   use: DeclaredUse;
@@ -208,7 +288,14 @@ interface Call {
   /** What a voice reads: the excerpt, the voice, and whether the excerpt is the whole text. */
   speak?: { text: string; voice?: string; complete: boolean; authorize?: SpeakInput["authorize"] };
   /** What an image model draws or edits: the description, shape, and optional source image for subject isolation. */
-  draw?: { prompt: string; shape: ImageShape; sourceImage?: { bytes: Uint8Array; mediaType: string }; mask?: Uint8Array; transparentBackground?: boolean; authorize?: DrawInput["authorize"] };
+  draw?: {
+    prompt: string;
+    shape: ImageShape;
+    sourceImage?: { bytes: Uint8Array; mediaType: string };
+    mask?: Uint8Array;
+    transparentBackground?: boolean;
+    authorize?: DrawInput["authorize"];
+  };
   /** The per-person AI allowance this call counts against, if any (BP19, GEN-013). */
   allowance?: ModelAllowance;
   /** Active AI configuration release that resolved this call (BP59 Part M.3/M.6). */
@@ -238,7 +325,8 @@ function budgetDenied(error: unknown): error is WorkspaceError {
   const detail = error.toBody().detail;
   return typeof detail === "object" && detail.state === "budget";
 }
-const same = (left: ModelRef | undefined, right: ModelRef | undefined) => Boolean(left && right && left.connection === right.connection && left.model === right.model);
+const same = (left: ModelRef | undefined, right: ModelRef | undefined) =>
+  Boolean(left && right && left.connection === right.connection && left.model === right.model);
 
 /** Extracts a numeric `confidence` field from a structured generate output or JSON text for Part M.7 `minConfidence` checks. */
 function extractConfidence(result: GenerateResult): number | undefined {
@@ -266,7 +354,12 @@ function needsOf(input: GenerateInput | undefined): ModelNeed[] {
   const needs: ModelNeed[] = [];
   if (input.tools?.length) needs.push("tools");
   if (input.output) needs.push("structured-output");
-  if (input.messages.some((message) => typeof message.content !== "string" && message.content.some((part) => part.type === "image"))) needs.push("images-in");
+  if (
+    input.messages.some(
+      (message) => typeof message.content !== "string" && message.content.some((part) => part.type === "image"),
+    )
+  )
+    needs.push("images-in");
   return needs;
 }
 
@@ -295,15 +388,29 @@ export interface SpeechSession {
 }
 
 export interface Calls {
-  memberSlot(candidate: Candidate, use: DeclaredUse, context: ExecutionContext, signal: AbortSignal): Promise<{ signal: AbortSignal; release(failure?: string): void } | { refused: string }>;
+  memberSlot(
+    candidate: Candidate,
+    use: DeclaredUse,
+    context: ExecutionContext,
+    signal: AbortSignal,
+  ): Promise<{ signal: AbortSignal; release(failure?: string): void } | { refused: string }>;
   service: ModelService;
-  recording(input: TranscribeInput, context: ExecutionContext, maxSeconds: number, selected: (candidate: Candidate) => void): Promise<TranscriptResult>;
+  recording(
+    input: TranscribeInput,
+    context: ExecutionContext,
+    maxSeconds: number,
+    selected: (candidate: Candidate) => void,
+  ): Promise<TranscriptResult>;
   /** Check a proposal before the feature is enabled, without spending a budget or calling the provider. */
   proposalIssue(use: DeclaredUse, ref: ModelRef, context: ExecutionContext): Promise<string | undefined>;
   /** The models a use would try for this caller, or why none: thrown as the refusal a call would get. */
   ready(use: string, context: ExecutionContext): Promise<{ partials: boolean }>;
   /** Opens a streaming session of the use on the first of its models with a free place. */
-  speech(use: string, context: ExecutionContext, input: { language?: string; hints?: string[]; signal: AbortSignal }): Promise<SpeechSession>;
+  speech(
+    use: string,
+    context: ExecutionContext,
+    input: { language?: string; hints?: string[]; signal: AbortSignal },
+  ): Promise<SpeechSession>;
   /** Defines the queue of a connection, or follows a change of its limits. */
   queue(connection: ModelConnection): void;
   /** The models a use would try now for an organization, in order. */
@@ -311,7 +418,12 @@ export interface Calls {
   /** The models a call of the use would try now for this caller, in order, their own model first where it applies, and why it does not where not. */
   serving(use: string, context: ExecutionContext): Promise<{ list: ModelRef[]; notice?: string }>;
   /** Evaluates one explicitly chosen model ref through policy, residency, budget, metering, and error sanitization (BP54/M.4). */
-  evaluateModel(ref: ModelRef, input: GenerateInput, context: ExecutionContext, evalOptions?: { meter?: ModelMeter }): Promise<GenerateResult>;
+  evaluateModel(
+    ref: ModelRef,
+    input: GenerateInput,
+    context: ExecutionContext,
+    evalOptions?: { meter?: ModelMeter },
+  ): Promise<GenerateResult>;
   /** Until when this server leaves a model alone, if it does. */
   resting(model: ModelEntry): number | undefined;
 }
@@ -330,18 +442,17 @@ export function hasConfiguredModel(
 ): Promise<boolean> {
   const existing = configuredModelInflight.get(repository);
   if (existing) return existing;
-  const pending = Promise.all([
-    repository.connections(),
-    repository.models(),
-  ]).then(([connections, models]) => {
-    const enabledConnections = new Set(connections.filter((entry) => entry.enabled).map((entry) => entry.id));
-    if (enabledConnections.size === 0) return false;
-    return models.some((entry) => entry.enabled && enabledConnections.has(entry.connection));
-  }).finally(() => {
-    if (configuredModelInflight.get(repository) === pending) {
-      configuredModelInflight.delete(repository);
-    }
-  });
+  const pending = Promise.all([repository.connections(), repository.models()])
+    .then(([connections, models]) => {
+      const enabledConnections = new Set(connections.filter((entry) => entry.enabled).map((entry) => entry.id));
+      if (enabledConnections.size === 0) return false;
+      return models.some((entry) => entry.enabled && enabledConnections.has(entry.connection));
+    })
+    .finally(() => {
+      if (configuredModelInflight.get(repository) === pending) {
+        configuredModelInflight.delete(repository);
+      }
+    });
   configuredModelInflight.set(repository, pending);
   return pending;
 }
@@ -364,28 +475,49 @@ export function createCalls(options: CallsOptions): Calls {
   const waiting = new Map<string, (signal: AbortSignal) => Promise<unknown>>();
 
   function queue(connection: ModelConnection) {
-    const limits = { concurrency: Math.max(1, connection.limits.concurrency), perMinute: connection.limits.requestsPerMinute, timeoutMs: connection.limits.timeoutMs };
+    const limits = {
+      concurrency: Math.max(1, connection.limits.concurrency),
+      perMinute: connection.limits.requestsPerMinute,
+      timeoutMs: connection.limits.timeoutMs,
+    };
     const known = queues.get(connection.id);
     // The queues read a definition at each pass, so a change of a connection's limits holds from the next one.
-    if (known) { Object.assign(known, limits, { organizationShare: Math.max(1, Math.ceil(limits.concurrency / 2)) }); return; }
+    if (known) {
+      Object.assign(known, limits, { organizationShare: Math.max(1, Math.ceil(limits.concurrency / 2)) });
+      return;
+    }
     const definition: QueueDefinition = {
-      name: queueOf(connection.id), ...limits, maxWaiting: 10_000, maxWaitingPerOrganization: 1_000,
-      organizationShare: Math.max(1, Math.ceil(limits.concurrency / 2)), breaker: { failures: 5, cooldownMs: 30_000 },
+      name: queueOf(connection.id),
+      ...limits,
+      maxWaiting: 10_000,
+      maxWaitingPerOrganization: 1_000,
+      organizationShare: Math.max(1, Math.ceil(limits.concurrency / 2)),
+      breaker: { failures: 5, cooldownMs: 30_000 },
     };
     tasks.defineQueue(definition);
     tasks.define({
-      kind: kindOf(connection.id), queue: definition.name, maxAttempts: 1,
+      kind: kindOf(connection.id),
+      queue: definition.name,
+      maxAttempts: 1,
       description: `Calls a model of the connection ${connection.name}, for a module that waits for the answer.`,
       run: async (input: { call: string }, { signal }) => {
         const call = waiting.get(input.call);
-        if (!call) throw new WorkspaceError("not_found", "Nobody waits for this call any more: the server that asked for it started again, or another server took it.");
+        if (!call)
+          throw new WorkspaceError(
+            "not_found",
+            "Nobody waits for this call any more: the server that asked for it started again, or another server took it.",
+          );
         return call(signal);
       },
     });
     queues.set(connection.id, definition);
   }
 
-  async function candidateOf(ref: ModelRef, kind: ModelUseDeclaration["kind"], wanted: ModelNeed[]): Promise<Candidate | undefined> {
+  async function candidateOf(
+    ref: ModelRef,
+    kind: ModelUseDeclaration["kind"],
+    wanted: ModelNeed[],
+  ): Promise<Candidate | undefined> {
     const connection = await repository.connection(ref.connection);
     const model = (await repository.models(ref.connection)).find((entry) => entry.model === ref.model);
     return connection?.enabled && model?.enabled && serves(model, kind, wanted) ? { connection, model } : undefined;
@@ -396,13 +528,19 @@ export function createCalls(options: CallsOptions): Calls {
    * organization, on, able to do what the use needs, and not kept from the data by the policy. Otherwise why not, in
    * words the person is told beside the organization's answer (AI-06).
    */
-  async function personalOf(use: DeclaredUse, context: ExecutionContext, wanted: ModelNeed[]): Promise<{ candidate?: Candidate; notice?: string } > {
+  async function personalOf(
+    use: DeclaredUse,
+    context: ExecutionContext,
+    wanted: ModelNeed[],
+  ): Promise<{ candidate?: Candidate; notice?: string }> {
     if (!use.declaration.personal || !options.personal || !context.actor) return {};
     const chosen = await options.personal(context);
     if (!chosen) return {};
     const model = (await repository.models(chosen.ref.connection)).find((entry) => entry.model === chosen.ref.model);
     const name = model?.name ?? chosen.ref.model;
-    const instead = (why: string) => ({ notice: `Your own model, ${name}, ${why} Your organization's model answers instead.` });
+    const instead = (why: string) => ({
+      notice: `Your own model, ${name}, ${why} Your organization's model answers instead.`,
+    });
     if (chosen.refused) return instead(chosen.refused);
     const candidate = await candidateOf(chosen.ref, use.declaration.kind, wanted);
     if (!candidate) return instead(model ? "is turned off or cannot do what this needs." : "is no longer offered.");
@@ -443,23 +581,34 @@ export function createCalls(options: CallsOptions): Calls {
     } else if (!reasoningEffort) {
       reasoningEffort = (await repository.role(context.workspace, kind))?.reasoningEffort;
     }
-    const wanted = [...use.declaration.needs ?? [], ...needs];
+    const wanted = [...(use.declaration.needs ?? []), ...needs];
     const explicitBinding = bindingSource === "flow_step" || bindingSource === "task_override";
     // A person's own choice goes first for ordinary uses (never overriding explicit flow-step/task bindings);
     // then any active BP54 rollout when no Part R/M release or explicit override applies; then the resolved model and fallbacks.
     const own = context.actor && !explicitBinding ? await personalOf(use, context as ExecutionContext, wanted) : {};
-    const mine = own.candidate ? { connection: own.candidate.connection.id, model: own.candidate.model.model } : undefined;
-    const rolledOut = context.actor && options.rollout && !explicitBinding && bindingSource !== "release_use" && bindingSource !== "release_role"
-      ? await options.rollout(id, context as ExecutionContext).catch(() => undefined)
+    const mine = own.candidate
+      ? { connection: own.candidate.connection.id, model: own.candidate.model.model }
       : undefined;
-    const refs = [mine, rolledOut, primary, ...fallbacks].filter((ref, index, all): ref is ModelRef => Boolean(ref) && all.findIndex((other) => same(other, ref)) === index);
+    const rolledOut =
+      context.actor &&
+      options.rollout &&
+      !explicitBinding &&
+      bindingSource !== "release_use" &&
+      bindingSource !== "release_role"
+        ? await options.rollout(id, context as ExecutionContext).catch(() => undefined)
+        : undefined;
+    const refs = [mine, rolledOut, primary, ...fallbacks].filter(
+      (ref, index, all): ref is ModelRef => Boolean(ref) && all.findIndex((other) => same(other, ref)) === index,
+    );
     const list: Candidate[] = [];
     for (const ref of refs) {
       const candidate = await candidateOf(ref, kind, wanted);
       if (candidate) list.push(candidate);
     }
     return {
-      use, setting, list,
+      use,
+      setting,
+      list,
       ...(reasoningEffort ? { reasoningEffort } : {}),
       ...(releaseId ? { releaseId } : {}),
       ...(resolvedTaskId ? { taskId: resolvedTaskId } : {}),
@@ -469,18 +618,30 @@ export function createCalls(options: CallsOptions): Calls {
     };
   }
 
-  async function unavailable(context: ExecutionContext, use: DeclaredUse, setting: UseSetting | undefined, found: number, durable = false): Promise<Availability | undefined> {
+  async function unavailable(
+    context: ExecutionContext,
+    use: DeclaredUse,
+    setting: UseSetting | undefined,
+    found: number,
+    durable = false,
+  ): Promise<Availability | undefined> {
     const disabled = setting && !setting.enabled;
     if (!disabled && found && (options.runsQueues || durable)) return undefined;
     const t = await refusalMessages(context);
     const translation = options.translation?.(use, context);
     const name = translation?.name ?? use.declaration.label;
     if (disabled) return { state: "not_enabled", reason: t("models.feature.off", { name }) };
-    if (!found) return { state: "not_configured", reason: translation?.noModel ?? t("models.feature.noModel", { name }) };
+    if (!found)
+      return { state: "not_configured", reason: translation?.noModel ?? t("models.feature.noModel", { name }) };
     return { state: "unavailable", reason: t("models.feature.queues") };
   }
 
-  const refusedAs: Record<string, Refused> = { not_enabled: "off", not_configured: "no_engine", unavailable: "unavailable", unsupported: "unsupported" };
+  const refusedAs: Record<string, Refused> = {
+    not_enabled: "off",
+    not_configured: "no_engine",
+    unavailable: "unavailable",
+    unsupported: "unsupported",
+  };
   /**
    * The models a call of the use may try for this caller, in order: those the use names that are on and can serve it,
    * less those the organization's policy keeps the data from. Throws the refusal a call gets when there is none, or
@@ -490,23 +651,40 @@ export function createCalls(options: CallsOptions): Calls {
     id: string,
     context: ExecutionContext,
     needs: ModelNeed[] = [],
-    how: { priority?: "interactive" | "batch"; check?: boolean; asking?: boolean; durable?: boolean; allowance?: ModelAllowance; hints?: { taskId?: string; flowStepModel?: ModelRef } } = {},
+    how: {
+      priority?: "interactive" | "batch";
+      check?: boolean;
+      asking?: boolean;
+      durable?: boolean;
+      allowance?: ModelAllowance;
+      hints?: { taskId?: string; flowStepModel?: ModelRef };
+    } = {},
   ) {
-    const { use, setting, list, notice, reasoningEffort, releaseId, taskId, minConfidence, constraintReason } = await resolve(id, context, needs, how.hints);
+    const { use, setting, list, notice, reasoningEffort, releaseId, taskId, minConfidence, constraintReason } =
+      await resolve(id, context, needs, how.hints);
     // The feature's switch first (A6, decision 0054), then the use's own, then task constraints, then the policy for every model it could try (A2).
     const off = await options.feature?.(use, context);
     if (off) throw new WorkspaceError("not_enabled", off, { detail: { state: "off" } });
     if (!list.length && constraintReason) {
       if (how.check) await refusal(context, use, "forbidden", "policy");
-      throw new WorkspaceError("forbidden", `${use.declaration.label} is not available: ${constraintReason}`, { detail: { state: "policy" } });
+      throw new WorkspaceError("forbidden", `${use.declaration.label} is not available: ${constraintReason}`, {
+        detail: { state: "policy" },
+      });
     }
     const refused = await unavailable(context, use, setting, list.length, how.durable);
-    if (refused) throw new WorkspaceError(refused.state === "ready" ? "internal" : refused.state, refused.reason!, { detail: { state: refusedAs[refused.state] ?? "unavailable" } });
+    if (refused)
+      throw new WorkspaceError(refused.state === "ready" ? "internal" : refused.state, refused.reason!, {
+        detail: { state: refusedAs[refused.state] ?? "unavailable" },
+      });
     const notices = notice ? [notice] : [];
     if (!options.policy) {
-      if (use.declaration.privateConnectionSetting) throw new WorkspaceError("forbidden", "This use needs its organization model policy.");
+      if (use.declaration.privateConnectionSetting)
+        throw new WorkspaceError("forbidden", "This use needs its organization model policy.");
       return {
-        use, list, notices, kept: [] as string[],
+        use,
+        list,
+        notices,
+        kept: [] as string[],
         ...(reasoningEffort ? { reasoningEffort } : {}),
         ...(releaseId ? { releaseId } : {}),
         ...(taskId ? { taskId } : {}),
@@ -518,11 +696,16 @@ export function createCalls(options: CallsOptions): Calls {
     let last = "";
     for (const candidate of list) {
       const reason = await options.policy.refuses(candidate, use.declaration, context, { check: how.check });
-      if (reason) { last = reason; kept.push(`${candidate.model.name} was not asked: ${reason}`); } else allowed.push(candidate);
+      if (reason) {
+        last = reason;
+        kept.push(`${candidate.model.name} was not asked: ${reason}`);
+      } else allowed.push(candidate);
     }
     if (!allowed.length) {
       if (how.check) await refusal(context, use, "forbidden", "policy");
-      throw new WorkspaceError("forbidden", `${use.declaration.label} is not available: ${last}`, { detail: { state: "policy" } });
+      throw new WorkspaceError("forbidden", `${use.declaration.label} is not available: ${last}`, {
+        detail: { state: "policy" },
+      });
     }
     const meter = meterOf(use, context);
     const atPlace = appointmentPlace(context);
@@ -539,14 +722,24 @@ export function createCalls(options: CallsOptions): Calls {
     if (!how.asking && how.allowance && options.allowanceLimit) {
       const at = now();
       const lim = await options.allowanceLimit(context, how.allowance, at);
-      const used = await repository.allowanceUsed(context.workspace, context.actor.id, lim.id, lim.periodStart, lim.periodEnd, at);
+      const used = await repository.allowanceUsed(
+        context.workspace,
+        context.actor.id,
+        lim.id,
+        lim.periodStart,
+        lim.periodEnd,
+        at,
+      );
       if (used >= lim.limit) {
         if (how.check) await refusal(context, use, "rate_limited", "allowance");
         throw allowanceRefused(lim.id, lim.limit, used, at, false);
       }
     }
     return {
-      use, list: allowed, notices, kept,
+      use,
+      list: allowed,
+      notices,
+      kept,
       ...(reasoningEffort ? { reasoningEffort } : {}),
       ...(releaseId ? { releaseId } : {}),
       ...(taskId ? { taskId } : {}),
@@ -555,75 +748,152 @@ export function createCalls(options: CallsOptions): Calls {
   }
 
   /** A call the policy, budget or allowance refused, in the audit log beside the capability that asked: which use, and why. */
-  async function refusal(context: ExecutionContext, use: DeclaredUse, outcome: "forbidden" | "rate_limited", why: "policy" | "budget" | "allowance", meterOverride?: ModelMeter) {
+  async function refusal(
+    context: ExecutionContext,
+    use: DeclaredUse,
+    outcome: "forbidden" | "rate_limited",
+    why: "policy" | "budget" | "allowance",
+    meterOverride?: ModelMeter,
+  ) {
     if (!options.audit) return;
     const atPlace = appointmentPlace(context);
-    await options.audit.add({
-      id: randomUUID(), workspace: context.workspace, at: now(), actor: context.actor, channel: context.channel, capability: CALL_AUDIT, outcome,
-      requestId: context.requestId, ...(context.correlationId ? { correlationId: context.correlationId } : {}), ...(context.taskId ? { taskId: context.taskId } : {}),
-      ...(context.delegation ? { delegation: context.delegation } : {}),
-      operation: { service: "models", use: use.declaration.id, ending: why, meter: meterOverride ?? meterOf(use, context), ...(atPlace ? { place: atPlace } : {}) },
-    // The call is refused either way; a record that cannot be written does not let it through.
-    }).catch(() => undefined);
+    await options.audit
+      .add({
+        id: randomUUID(),
+        workspace: context.workspace,
+        at: now(),
+        actor: context.actor,
+        channel: context.channel,
+        capability: CALL_AUDIT,
+        outcome,
+        requestId: context.requestId,
+        ...(context.correlationId ? { correlationId: context.correlationId } : {}),
+        ...(context.taskId ? { taskId: context.taskId } : {}),
+        ...(context.delegation ? { delegation: context.delegation } : {}),
+        operation: {
+          service: "models",
+          use: use.declaration.id,
+          ending: why,
+          meter: meterOverride ?? meterOf(use, context),
+          ...(atPlace ? { place: atPlace } : {}),
+        },
+        // The call is refused either way; a record that cannot be written does not let it through.
+      })
+      .catch(() => undefined);
   }
 
-  async function record(call: Pick<Call, "context" | "use" | "operation" | "allowance" | "releaseId" | "taskId" | "processId" | "stepName" | "meterOverride" | "generate">, candidate: Candidate, attempt: number, started: number, outcome: UsageOutcome, detail?: string,
-    tokens: { inputTokens?: number; outputTokens?: number; audioSeconds?: number } = {}, budget?: AttemptBudget, unbilled = false, outputText?: string) {
+  async function record(
+    call: Pick<
+      Call,
+      | "context"
+      | "use"
+      | "operation"
+      | "allowance"
+      | "releaseId"
+      | "taskId"
+      | "processId"
+      | "stepName"
+      | "meterOverride"
+      | "generate"
+    >,
+    candidate: Candidate,
+    attempt: number,
+    started: number,
+    outcome: UsageOutcome,
+    detail?: string,
+    tokens: { inputTokens?: number; outputTokens?: number; audioSeconds?: number } = {},
+    budget?: AttemptBudget,
+    unbilled = false,
+    outputText?: string,
+  ) {
     const { connection, model } = candidate;
     const atPlace = appointmentPlace(call.context);
     const entry: UsageRecord = {
-      id: randomUUID(), workspace: call.context.workspace, at: started, actor: call.context.actor, module: call.use.module, use: call.use.declaration.id,
-      connection: connection.id, model: model.model, operation: call.operation, durationMs: Math.max(0, now() - started), outcome, requestId: call.context.requestId, attempt,
-      meter: call.meterOverride ?? meterOf(call.use, call.context), ...(atPlace ? { place: atPlace } : {}), ...(call.context.delegation ? { app: { id: call.context.delegation.client, name: call.context.delegation.name } } : {}),
+      id: randomUUID(),
+      workspace: call.context.workspace,
+      at: started,
+      actor: call.context.actor,
+      module: call.use.module,
+      use: call.use.declaration.id,
+      connection: connection.id,
+      model: model.model,
+      operation: call.operation,
+      durationMs: Math.max(0, now() - started),
+      outcome,
+      requestId: call.context.requestId,
+      attempt,
+      meter: call.meterOverride ?? meterOf(call.use, call.context),
+      ...(atPlace ? { place: atPlace } : {}),
+      ...(call.context.delegation
+        ? { app: { id: call.context.delegation.client, name: call.context.delegation.name } }
+        : {}),
       ...(call.allowance ? { allowance: call.allowance } : {}),
-      ...(tokens.inputTokens !== undefined ? { inputTokens: tokens.inputTokens } : {}), ...(tokens.outputTokens !== undefined ? { outputTokens: tokens.outputTokens } : {}),
-      ...(tokens.audioSeconds !== undefined ? { audioSeconds: Math.round(tokens.audioSeconds * 100) / 100 } : {}), ...(detail ? { detail: call.operation === "transcribe" || call.operation === "translate" ? outcome : detail } : {}),
+      ...(tokens.inputTokens !== undefined ? { inputTokens: tokens.inputTokens } : {}),
+      ...(tokens.outputTokens !== undefined ? { outputTokens: tokens.outputTokens } : {}),
+      ...(tokens.audioSeconds !== undefined ? { audioSeconds: Math.round(tokens.audioSeconds * 100) / 100 } : {}),
+      ...(detail
+        ? { detail: call.operation === "transcribe" || call.operation === "translate" ? outcome : detail }
+        : {}),
     };
     if (model.price && (tokens.inputTokens !== undefined || tokens.outputTokens !== undefined)) {
-      entry.costMicros = Math.round((tokens.inputTokens ?? 0) * model.price.input + (tokens.outputTokens ?? 0) * model.price.output);
+      entry.costMicros = Math.round(
+        (tokens.inputTokens ?? 0) * model.price.input + (tokens.outputTokens ?? 0) * model.price.output,
+      );
     }
     // The call happened either way: a record that cannot be written does not undo it.
     await (budget ? budget.settle(entry, unbilled) : repository.addUsage(entry)).catch(() => undefined);
     if (options.onCallTrace) {
       const promptMsg = call.generate?.messages.findLast((m) => m.role === "user");
       const promptText = promptMsg
-        ? (typeof promptMsg.content === "string" ? promptMsg.content : promptMsg.content.map((p) => (p.type === "text" ? p.text : "")).join(" "))
+        ? typeof promptMsg.content === "string"
+          ? promptMsg.content
+          : promptMsg.content.map((p) => (p.type === "text" ? p.text : "")).join(" ")
         : undefined;
       const traceTaskId = call.generate?.taskId ?? call.taskId ?? call.context.taskId;
       const traceProcessId = call.generate?.processId ?? call.processId;
       const traceStepName = call.generate?.stepName ?? call.stepName;
-      await options.onCallTrace({
-        workspace: call.context.workspace,
-        useId: call.use.declaration.id,
-        app: call.use.module,
-        caller: call.context,
-        ...(traceTaskId ? { taskId: traceTaskId } : {}),
-        ...(traceProcessId ? { processId: traceProcessId } : {}),
-        ...(traceStepName ? { stepName: traceStepName } : {}),
-        ...(call.context.correlationId ? { correlationId: call.context.correlationId } : {}),
-        ...(call.releaseId ? { releaseId: call.releaseId } : {}),
-        connectionId: connection.id,
-        modelId: model.model,
-        latencyMs: entry.durationMs,
-        tokensIn: tokens.inputTokens ?? 0,
-        tokensOut: tokens.outputTokens ?? 0,
-        costUsd: (entry.costMicros ?? 0) / 1_000_000,
-        status: outcome === "done" ? (attempt > 0 ? "fallback_done" : "done") : "failed",
-        fallbackUsed: attempt > 0,
-        ...(promptText ? { promptText } : {}),
-        ...(outputText ? { outputText } : {}),
-      }).catch(() => undefined);
+      await options
+        .onCallTrace({
+          workspace: call.context.workspace,
+          useId: call.use.declaration.id,
+          app: call.use.module,
+          caller: call.context,
+          ...(traceTaskId ? { taskId: traceTaskId } : {}),
+          ...(traceProcessId ? { processId: traceProcessId } : {}),
+          ...(traceStepName ? { stepName: traceStepName } : {}),
+          ...(call.context.correlationId ? { correlationId: call.context.correlationId } : {}),
+          ...(call.releaseId ? { releaseId: call.releaseId } : {}),
+          connectionId: connection.id,
+          modelId: model.model,
+          latencyMs: entry.durationMs,
+          tokensIn: tokens.inputTokens ?? 0,
+          tokensOut: tokens.outputTokens ?? 0,
+          costUsd: (entry.costMicros ?? 0) / 1_000_000,
+          status: outcome === "done" ? (attempt > 0 ? "fallback_done" : "done") : "failed",
+          fallbackUsed: attempt > 0,
+          ...(promptText ? { promptText } : {}),
+          ...(outputText ? { outputText } : {}),
+        })
+        .catch(() => undefined);
     }
   }
 
-  async function budgetFor(call: Pick<Call, "context" | "use" | "priority" | "allowance" | "meterOverride">, model: ModelEntry, at: number, onDispatch?: () => void) {
+  async function budgetFor(
+    call: Pick<Call, "context" | "use" | "priority" | "allowance" | "meterOverride">,
+    model: ModelEntry,
+    at: number,
+    onDispatch?: () => void,
+  ) {
     const meter = call.meterOverride ?? meterOf(call.use, call.context);
     const atPlace = appointmentPlace(call.context);
     const dollarLimits = await options.budgetLimits?.(call.context, meter, call.priority, atPlace);
-    const allowanceLimit = call.allowance ? await options.allowanceLimit?.(call.context, call.allowance, at) : undefined;
-    const limits: ModelBudgetLimits | undefined = dollarLimits || allowanceLimit
-      ? { ...dollarLimits, ...(allowanceLimit ? { allowance: allowanceLimit } : {}) }
+    const allowanceLimit = call.allowance
+      ? await options.allowanceLimit?.(call.context, call.allowance, at)
       : undefined;
+    const limits: ModelBudgetLimits | undefined =
+      dollarLimits || allowanceLimit
+        ? { ...dollarLimits, ...(allowanceLimit ? { allowance: allowanceLimit } : {}) }
+        : undefined;
     return limits && createAttemptBudget(repository, call.context, meter, model, limits, at, onDispatch, atPlace);
   }
 
@@ -632,9 +902,15 @@ export function createCalls(options: CallsOptions): Calls {
   // checks also bump the version, so compare only the actual routing decisions.
   async function checkConnection(connection: ModelConnection) {
     const current = await repository.connection(connection.id);
-    if (!current?.enabled || current.address !== connection.address || current.preset !== connection.preset
-      || current.keyRef !== connection.keyRef || current.private !== connection.private || current.region !== connection.region
-      || current.limits.route !== connection.limits.route) {
+    if (
+      !current?.enabled ||
+      current.address !== connection.address ||
+      current.preset !== connection.preset ||
+      current.keyRef !== connection.keyRef ||
+      current.private !== connection.private ||
+      current.region !== connection.region ||
+      current.limits.route !== connection.limits.route
+    ) {
       throw new WorkspaceError("conflict", "The model connection changed before dispatch. Try again.");
     }
   }
@@ -647,7 +923,9 @@ export function createCalls(options: CallsOptions): Calls {
         await call.embed?.authorize?.();
         if (call.use.declaration.privateConnectionSetting) {
           const { list } = await admitted(call.use.declaration.id, call.context);
-          const current = list.find(entry => entry.connection.id === candidate.connection.id && entry.model.model === candidate.model.model);
+          const current = list.find(
+            (entry) => entry.connection.id === candidate.connection.id && entry.model.model === candidate.model.model,
+          );
           if (!current) {
             const detail = "This connection is no longer allowed for the use.";
             await record(call, candidate, attempt, started, "cancelled", detail);
@@ -685,25 +963,58 @@ export function createCalls(options: CallsOptions): Calls {
       return { ok: false, outcome: "failed", detail };
     }
     const signal = call.signal ? AbortSignal.any([slot, call.signal]) : slot;
-    const authorizeSource = call.generate?.authorize ?? call.translate?.authorize ?? call.transcribe?.authorize ?? call.speak?.authorize ?? call.draw?.authorize;
+    const authorizeSource =
+      call.generate?.authorize ??
+      call.translate?.authorize ??
+      call.transcribe?.authorize ??
+      call.speak?.authorize ??
+      call.draw?.authorize;
     if (authorizeSource) {
-      try { await authorizeSource(); }
-      catch (error) {
-        const denied = error instanceof WorkspaceError ? error : new WorkspaceError("forbidden", "Source access could not be confirmed.");
-        return { ok: false, outcome: "cancelled", detail: "The operation stopped before contacting the provider.", denied };
+      try {
+        await authorizeSource();
+      } catch (error) {
+        const denied =
+          error instanceof WorkspaceError
+            ? error
+            : new WorkspaceError("forbidden", "Source access could not be confirmed.");
+        return {
+          ok: false,
+          outcome: "cancelled",
+          detail: "The operation stopped before contacting the provider.",
+          denied,
+        };
       }
     }
     await checkConnection(connection);
     const key = connection.keyRef ? await secrets.read(connection.keyRef) : undefined;
-    const endpoint: Endpoint = { transport: await network.transport(connection, address), preset: preset.id, family: preset.family, address, ...(key ? { key } : {}) };
+    const endpoint: Endpoint = {
+      transport: await network.transport(connection, address),
+      preset: preset.id,
+      family: preset.family,
+      address,
+      ...(key ? { key } : {}),
+    };
     const base = providerFor(endpoint);
-    const budget = await budgetFor(call, model, started, () => { call.dispatched = true; });
+    const budget = await budgetFor(call, model, started, () => {
+      call.dispatched = true;
+    });
     const provider = budget ? budget.provider(base) : base;
-    const finish = (outcome: UsageOutcome, detail?: string, tokens?: { inputTokens?: number; outputTokens?: number; audioSeconds?: number }, unbilled = false, outputText?: string) =>
-      record(call, candidate, attempt, started, outcome, detail, tokens, budget, unbilled, outputText);
+    const finish = (
+      outcome: UsageOutcome,
+      detail?: string,
+      tokens?: { inputTokens?: number; outputTokens?: number; audioSeconds?: number },
+      unbilled = false,
+      outputText?: string,
+    ) => record(call, candidate, attempt, started, outcome, detail, tokens, budget, unbilled, outputText);
     try {
       if (!budget) call.dispatched = true;
-      else if (call.operation === "transcribe" || call.operation === "speak" || call.operation === "draw" || (call.operation === "translate" && endpoint.family === "deepl")) await budget.reserveUnmetered();
+      else if (
+        call.operation === "transcribe" ||
+        call.operation === "speak" ||
+        call.operation === "draw" ||
+        (call.operation === "translate" && endpoint.family === "deepl")
+      )
+        await budget.reserveUnmetered();
       if (call.operation === "translate") {
         const answer = await translateWith(endpoint, provider, model.model, call.translate!, signal);
         await finish("done", undefined, answer.usage);
@@ -713,24 +1024,43 @@ export function createCalls(options: CallsOptions): Calls {
         const input = call.transcribe!;
         call.selected?.(candidate);
         const answer = await speechFor(endpoint).transcribe({
-          model: model.model, signal, ...(input.pcm ? { pcm: input.pcm } : { file: input.file!, live: input.live }),
-          ...(input.language ? { language: input.language } : {}), ...(input.hints?.length ? { hints: input.hints } : {}),
+          model: model.model,
+          signal,
+          ...(input.pcm ? { pcm: input.pcm } : { file: input.file!, live: input.live }),
+          ...(input.language ? { language: input.language } : {}),
+          ...(input.hints?.length ? { hints: input.hints } : {}),
         });
-        const seconds = input.pcm ? secondsOf(input.pcm.byteLength, ENGINE_RATE) : input.recordedSeconds ?? answer.seconds;
+        const seconds = input.pcm
+          ? secondsOf(input.pcm.byteLength, ENGINE_RATE)
+          : (input.recordedSeconds ?? answer.seconds);
         await finish("done", undefined, seconds !== undefined ? { audioSeconds: seconds } : {});
-        return { ok: true, result: { text: answer.text, ...(input.file && answer.segments?.length ? { segments: answer.segments } : {}), ...(answer.language ? { language: answer.language } : {}), ...(seconds !== undefined ? { seconds } : {}) } };
+        return {
+          ok: true,
+          result: {
+            text: answer.text,
+            ...(input.file && answer.segments?.length ? { segments: answer.segments } : {}),
+            ...(answer.language ? { language: answer.language } : {}),
+            ...(seconds !== undefined ? { seconds } : {}),
+          },
+        };
       }
       if (call.operation === "speak") {
         const { text, voice, complete } = call.speak!;
         const answer = await synthesisFor(endpoint).speak({ model: model.model, text, voice, signal });
         if (!answer.bytes.byteLength) throw new ProviderFailure("failed", "The provider answered without audio.");
         await finish("done");
-        return { ok: true, result: { bytes: answer.bytes, mediaType: answer.mediaType, characters: text.length, complete } };
+        return {
+          ok: true,
+          result: { bytes: answer.bytes, mediaType: answer.mediaType, characters: text.length, complete },
+        };
       }
       if (call.operation === "draw") {
         const { prompt, shape, sourceImage, mask, transparentBackground } = call.draw!;
         const answer = await drawingFor(endpoint).draw({
-          model: model.model, prompt, shape, signal,
+          model: model.model,
+          prompt,
+          shape,
+          signal,
           ...(sourceImage ? { sourceImage } : {}),
           ...(mask ? { mask } : {}),
           ...(transparentBackground ? { transparentBackground } : {}),
@@ -742,17 +1072,38 @@ export function createCalls(options: CallsOptions): Calls {
       if (call.operation === "embed") {
         const answer = await provider.embed(model.model, call.embed!.values, signal);
         await finish("done", undefined, { inputTokens: answer.inputTokens });
-        return { ok: true, result: { embeddings: answer.embeddings, ...(call.embed!.includeSource ? { source: { connection: connection.id, model: model.model } } : {}), usage: { inputTokens: answer.inputTokens } } };
+        return {
+          ok: true,
+          result: {
+            embeddings: answer.embeddings,
+            ...(call.embed!.includeSource ? { source: { connection: connection.id, model: model.model } } : {}),
+            usage: { inputTokens: answer.inputTokens },
+          },
+        };
       }
       const input = call.generate!;
       const reasoningEffort = input.reasoningEffort ?? call.reasoningEffort;
-      const answer = await provider.generate(model.model, {
-        ...(call.use.declaration.id === "copilot.callHost" ? { preferLowLatency: true } : {}),
-        messages: input.messages, ...(input.tools ? { tools: input.tools } : {}), ...(input.output ? { output: input.output } : {}),
-        maxOutputTokens: input.maxOutputTokens ?? Math.min(4096, Math.floor((model.contextLength ?? 16_384) / 4)), ...(input.temperature !== undefined ? { temperature: input.temperature } : {}),
-        ...(reasoningEffort ? { reasoningEffort } : {}),
-        ...(input.onText ? { onText: (delta: string) => { call.delivered = true; input.onText!(delta); } } : {}),
-      }, signal);
+      const answer = await provider.generate(
+        model.model,
+        {
+          ...(call.use.declaration.id === "copilot.callHost" ? { preferLowLatency: true } : {}),
+          messages: input.messages,
+          ...(input.tools ? { tools: input.tools } : {}),
+          ...(input.output ? { output: input.output } : {}),
+          maxOutputTokens: input.maxOutputTokens ?? Math.min(4096, Math.floor((model.contextLength ?? 16_384) / 4)),
+          ...(input.temperature !== undefined ? { temperature: input.temperature } : {}),
+          ...(reasoningEffort ? { reasoningEffort } : {}),
+          ...(input.onText
+            ? {
+                onText: (delta: string) => {
+                  call.delivered = true;
+                  input.onText!(delta);
+                },
+              }
+            : {}),
+        },
+        signal,
+      );
       if (input.output) {
         const check = ajv.compile(input.output);
         if (!check(answer.output)) {
@@ -762,9 +1113,13 @@ export function createCalls(options: CallsOptions): Calls {
         }
       }
       await finish("done", undefined, answer.usage, false, answer.text);
-      return { ok: true, result: { ...answer, source: { connection: connection.id, model: model.model, provider: connection.preset } } };
+      return {
+        ok: true,
+        result: { ...answer, source: { connection: connection.id, model: model.model, provider: connection.preset } },
+      };
     } catch (error) {
-      if (budgetDenied(error) || allowanceDenied(error)) return { ok: false, outcome: "rate_limited", detail: error.message, denied: error };
+      if (budgetDenied(error) || allowanceDenied(error))
+        return { ok: false, outcome: "rate_limited", detail: error.message, denied: error };
       const failure = failureOf(error, signal);
       if (failure.kind === "rate_limited") {
         const at = now();
@@ -778,12 +1133,21 @@ export function createCalls(options: CallsOptions): Calls {
       }
       if (failure.kind === "aborted") {
         const stopped = call.signal?.aborted;
-        const detail = stopped ? "The caller stopped the call." : `It took longer than ${Math.round(connection.limits.timeoutMs / 1000)} s.`;
+        const detail = stopped
+          ? "The caller stopped the call."
+          : `It took longer than ${Math.round(connection.limits.timeoutMs / 1000)} s.`;
         await finish(stopped ? "cancelled" : "timeout", detail);
         return { ok: false, outcome: stopped ? "cancelled" : "timeout", detail, temporary: !stopped };
       }
       await finish("failed", failure.message, failure.usage, failure.kind === "refused");
-      return { ok: false, outcome: "failed", detail: failure.message, providerStatus: failure.status, temporary: failure.temporary, invalidOutput: failure.kind === "invalid_output" };
+      return {
+        ok: false,
+        outcome: "failed",
+        detail: failure.message,
+        providerStatus: failure.status,
+        temporary: failure.temporary,
+        invalidOutput: failure.kind === "invalid_output",
+      };
     }
   }
 
@@ -794,12 +1158,20 @@ export function createCalls(options: CallsOptions): Calls {
     // Admission happens before queueing or reserving spend. Check each permitted fallback independently.
     if (call.generate || call.embed) {
       const window = model.contextLength ?? 16_384;
-      const cost = call.generate ? requestCost(call.generate) : call.embed!.values.reduce((sum, value) => sum + textCost(value) + 1, 0);
-      const output = call.generate ? call.generate.maxOutputTokens ?? Math.min(4096, Math.floor(window / 4)) : 0;
+      const cost = call.generate
+        ? requestCost(call.generate)
+        : call.embed!.values.reduce((sum, value) => sum + textCost(value) + 1, 0);
+      const output = call.generate ? (call.generate.maxOutputTokens ?? Math.min(4096, Math.floor(window / 4))) : 0;
       if (cost + output > window || cost > 12_288) {
         const detail = "The request exceeds the model context budget. Select fewer records or a shorter time range.";
         await record(call, candidate, index, started, "failed", detail);
-        return { ok: false, outcome: "failed", detail, oversized: true, denied: new WorkspaceError("invalid_input", detail, { detail: { state: "context" }, retryable: false }) };
+        return {
+          ok: false,
+          outcome: "failed",
+          detail,
+          oversized: true,
+          denied: new WorkspaceError("invalid_input", detail, { detail: { state: "context" }, retryable: false }),
+        };
       }
     }
     const budget = waitMs[call.priority];
@@ -813,7 +1185,9 @@ export function createCalls(options: CallsOptions): Calls {
     queue(connection);
     const id = randomUUID();
     let settle!: (outcome: Attempted | Promise<Attempted>) => void;
-    const settled = new Promise<Attempted>((resolve) => { settle = resolve; });
+    const settled = new Promise<Attempted>((resolve) => {
+      settle = resolve;
+    });
     let ran = false;
     waiting.set(id, async (slot) => {
       ran = true;
@@ -822,10 +1196,16 @@ export function createCalls(options: CallsOptions): Calls {
       settle(making);
       const outcome = await making;
       // What the task keeps of the call is a count, never the answer: not the text, and not the audio.
-      if (outcome.ok) return Array.isArray(outcome.result) ? { segments: outcome.result.length }
-        : "characters" in outcome.result ? { characters: outcome.result.characters }
-        : "bytes" in outcome.result ? { images: 1 }
-        : "usage" in outcome.result ? outcome.result.usage : { seconds: outcome.result.seconds };
+      if (outcome.ok)
+        return Array.isArray(outcome.result)
+          ? { segments: outcome.result.length }
+          : "characters" in outcome.result
+            ? { characters: outcome.result.characters }
+            : "bytes" in outcome.result
+              ? { images: 1 }
+              : "usage" in outcome.result
+                ? outcome.result.usage
+                : { seconds: outcome.result.seconds };
       if (outcome.denied) return { sent: false };
       // The task fails as the call did, so the queue counts a service out of reach, and the person's task says why.
       throw new WorkspaceError(outcome.outcome === "rate_limited" ? "rate_limited" : "unavailable", outcome.detail);
@@ -838,8 +1218,12 @@ export function createCalls(options: CallsOptions): Calls {
       try {
         // The queue revalidates an internal service against the exact appointment that asked for the model slot.
         const appointment = call.context.actor.kind === "service" ? appointmentMark(call.context) : undefined;
-        task = await tasks.enqueue(kindOf(connection.id), { call: id, use: call.use.declaration.id, model: model.model, ...(appointment && { appointment }) }, call.context,
-          { priority: call.priority, maxAttempts: 1, ...(until && until > started ? { runAfter: until } : {}) });
+        task = await tasks.enqueue(
+          kindOf(connection.id),
+          { call: id, use: call.use.declaration.id, model: model.model, ...(appointment && { appointment }) },
+          call.context,
+          { priority: call.priority, maxAttempts: 1, ...(until && until > started ? { runAfter: until } : {}) },
+        );
       } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
         await record(call, candidate, index, started, "waited", detail);
@@ -870,7 +1254,11 @@ export function createCalls(options: CallsOptions): Calls {
           const seen = await tasks.get(task.id).catch(() => undefined);
           if (settledRace) return;
           if (seen && !ran && (seen.state === "failed" || seen.state === "cancelled" || seen.state === "done")) {
-            resolve({ ok: false, outcome: "failed", detail: seen.error?.message ?? "The queue ended the call before it was made." });
+            resolve({
+              ok: false,
+              outcome: "failed",
+              detail: seen.error?.message ?? "The queue ended the call before it was made.",
+            });
           } else scheduleLook();
         };
         scheduleLook();
@@ -880,7 +1268,10 @@ export function createCalls(options: CallsOptions): Calls {
         // A call under way is left to finish, within the connection's timeout; one still waiting gives up its place.
         if (ran) return await settled;
         await tasks.cancel(task.id).catch(() => undefined);
-        const detail = first === "stopped" ? "The caller stopped the call while it waited." : `It waited ${Math.round(budget / 1000)} s for its turn on ${connection.name}.`;
+        const detail =
+          first === "stopped"
+            ? "The caller stopped the call while it waited."
+            : `It waited ${Math.round(budget / 1000)} s for its turn on ${connection.name}.`;
         await record(call, candidate, index, started, first === "stopped" ? "cancelled" : "waited", detail);
         return { ok: false, outcome: first === "stopped" ? "cancelled" : "waited", detail };
       }
@@ -895,43 +1286,92 @@ export function createCalls(options: CallsOptions): Calls {
   }
 
   /** Tries the use's models in order until one answers. */
-  async function call(operation: Call["operation"], useId: string, context: ExecutionContext,
-    input: GenerateInput | EmbedInput | TranslateInput | ((Recording | NonNullable<Call["speak"]> | NonNullable<Call["draw"]>) & { priority?: "interactive" | "batch"; signal?: AbortSignal; allowance?: ModelAllowance }),
-    selected?: (candidate: Candidate) => void): Promise<Answered> {
-    const generate = operation === "generate" ? input as GenerateInput : undefined;
+  async function call(
+    operation: Call["operation"],
+    useId: string,
+    context: ExecutionContext,
+    input:
+      | GenerateInput
+      | EmbedInput
+      | TranslateInput
+      | ((Recording | NonNullable<Call["speak"]> | NonNullable<Call["draw"]>) & {
+          priority?: "interactive" | "batch";
+          signal?: AbortSignal;
+          allowance?: ModelAllowance;
+        }),
+    selected?: (candidate: Candidate) => void,
+  ): Promise<Answered> {
+    const generate = operation === "generate" ? (input as GenerateInput) : undefined;
     const declared = uses.get(useId);
     const priority = input.priority ?? declared?.declaration.priority ?? (context.taskId ? "batch" : "interactive");
-    const allowance: ModelAllowance | undefined = operation === "draw"
-      ? ((input as { allowance?: ModelAllowance }).allowance ?? "imageGeneration")
-      : (input as { allowance?: ModelAllowance }).allowance;
-    const callHintsInput = input as { taskId?: string; processId?: string; stepName?: string; flowStepModel?: ModelRef };
+    const allowance: ModelAllowance | undefined =
+      operation === "draw"
+        ? ((input as { allowance?: ModelAllowance }).allowance ?? "imageGeneration")
+        : (input as { allowance?: ModelAllowance }).allowance;
+    const callHintsInput = input as {
+      taskId?: string;
+      processId?: string;
+      stepName?: string;
+      flowStepModel?: ModelRef;
+    };
     const effectiveTaskId = callHintsInput.taskId ?? context.taskId;
-    const hints = effectiveTaskId || callHintsInput.flowStepModel
-      ? { ...(effectiveTaskId ? { taskId: effectiveTaskId } : {}), ...(callHintsInput.flowStepModel ? { flowStepModel: callHintsInput.flowStepModel } : {}) }
-      : undefined;
-    const { use, list, notices, kept, reasoningEffort: resolvedReasoningEffort, releaseId, taskId: resolvedTaskId, minConfidence } = await admitted(
-      useId,
-      context,
-      needsOf(generate),
-      { priority, check: true, ...(allowance ? { allowance } : {}), ...(hints ? { hints } : {}) },
-    );
-    if (operation !== "translate" && use.declaration.kind === "translation") throw new WorkspaceError("invalid_input", "A translation use must be called through translate.");
-    if (operation !== "draw" && use.declaration.kind === "image") throw new WorkspaceError("invalid_input", "An image use must be called through draw.");
+    const hints =
+      effectiveTaskId || callHintsInput.flowStepModel
+        ? {
+            ...(effectiveTaskId ? { taskId: effectiveTaskId } : {}),
+            ...(callHintsInput.flowStepModel ? { flowStepModel: callHintsInput.flowStepModel } : {}),
+          }
+        : undefined;
+    const {
+      use,
+      list,
+      notices,
+      kept,
+      reasoningEffort: resolvedReasoningEffort,
+      releaseId,
+      taskId: resolvedTaskId,
+      minConfidence,
+    } = await admitted(useId, context, needsOf(generate), {
+      priority,
+      check: true,
+      ...(allowance ? { allowance } : {}),
+      ...(hints ? { hints } : {}),
+    });
+    if (operation !== "translate" && use.declaration.kind === "translation")
+      throw new WorkspaceError("invalid_input", "A translation use must be called through translate.");
+    if (operation !== "draw" && use.declaration.kind === "image")
+      throw new WorkspaceError("invalid_input", "An image use must be called through draw.");
     if (!list.length) throw new WorkspaceError("unavailable", `None of the models of ${nameOf(use)} answered.`);
-    if (generate && !generate.messages.length) throw new WorkspaceError("invalid_input", "A call needs at least one message.");
-    if (operation === "embed" && !(input as EmbedInput).values.length) throw new WorkspaceError("invalid_input", "There is nothing to embed.");
+    if (generate && !generate.messages.length)
+      throw new WorkspaceError("invalid_input", "A call needs at least one message.");
+    if (operation === "embed" && !(input as EmbedInput).values.length)
+      throw new WorkspaceError("invalid_input", "There is nothing to embed.");
     const effectiveReasoningEffort = generate?.reasoningEffort ?? resolvedReasoningEffort;
     const current: Call = {
-      operation, use, context, selected, priority,
+      operation,
+      use,
+      context,
+      selected,
+      priority,
       ...(allowance ? { allowance } : {}),
       ...(effectiveReasoningEffort ? { reasoningEffort: effectiveReasoningEffort } : {}),
       ...(releaseId ? { releaseId } : {}),
-      ...(resolvedTaskId ?? callHintsInput.taskId ? { taskId: resolvedTaskId ?? callHintsInput.taskId } : {}),
+      ...((resolvedTaskId ?? callHintsInput.taskId) ? { taskId: resolvedTaskId ?? callHintsInput.taskId } : {}),
       ...(callHintsInput.processId ? { processId: callHintsInput.processId } : {}),
       ...(callHintsInput.stepName ? { stepName: callHintsInput.stepName } : {}),
-      delivered: false, ...(input.signal ? { signal: input.signal } : {}),
-      ...(generate ? { generate } : operation === "embed" ? { embed: input as EmbedInput } : operation === "translate" ? { translate: input as TranslateInput }
-        : operation === "speak" ? { speak: input as NonNullable<Call["speak"]> } : operation === "draw" ? { draw: input as NonNullable<Call["draw"]> } : { transcribe: input as Recording }),
+      delivered: false,
+      ...(input.signal ? { signal: input.signal } : {}),
+      ...(generate
+        ? { generate }
+        : operation === "embed"
+          ? { embed: input as EmbedInput }
+          : operation === "translate"
+            ? { translate: input as TranslateInput }
+            : operation === "speak"
+              ? { speak: input as NonNullable<Call["speak"]> }
+              : operation === "draw"
+                ? { draw: input as NonNullable<Call["draw"]> }
+                : { transcribe: input as Recording }),
     };
     let last = "";
     let retryAt: number | undefined;
@@ -949,7 +1389,12 @@ export function createCalls(options: CallsOptions): Calls {
           const { result } = outcome;
           // Part M.7 / L.3: When a specialist call returns structured confidence below `minConfidence` and a fallback
           // remains (and no streamed text was delivered), fall back to the next candidate (typically the role's main model).
-          if (operation === "generate" && minConfidence !== undefined && index < list.length - 1 && !current.delivered) {
+          if (
+            operation === "generate" &&
+            minConfidence !== undefined &&
+            index < list.length - 1 &&
+            !current.delivered
+          ) {
             const confidence = extractConfidence(result as GenerateResult);
             if (confidence !== undefined && confidence < minConfidence) {
               last = `confidence ${confidence.toFixed(3)} below minConfidence ${minConfidence}`;
@@ -957,16 +1402,20 @@ export function createCalls(options: CallsOptions): Calls {
             }
           }
           if (index > 0 && options.onFallbackSucceeded && list[0]) {
-            await options.onFallbackSucceeded({
-              context,
-              useId,
-              ...(current.taskId ? { taskId: current.taskId } : {}),
-              primaryModel: { connection: list[0].connection.id, model: list[0].model.model },
-              fallbackModel: { connection: candidate.connection.id, model: candidate.model.model },
-              reason: last || "primary model failed",
-            }).catch(() => undefined);
+            await options
+              .onFallbackSucceeded({
+                context,
+                useId,
+                ...(current.taskId ? { taskId: current.taskId } : {}),
+                primaryModel: { connection: list[0].connection.id, model: list[0].model.model },
+                fallbackModel: { connection: candidate.connection.id, model: candidate.model.model },
+                reason: last || "primary model failed",
+              })
+              .catch(() => undefined);
           }
-          return notices.length && !Array.isArray(result) && ("usage" in result || operation === "draw") ? { ...result, notices } : result;
+          return notices.length && !Array.isArray(result) && ("usage" in result || operation === "draw")
+            ? { ...result, notices }
+            : result;
         }
         if (allowanceDenied(outcome.denied)) {
           await refusal(context, use, "rate_limited", "allowance");
@@ -984,15 +1433,24 @@ export function createCalls(options: CallsOptions): Calls {
         onlyInvalidOutput &&= outcome.invalidOutput === true;
         last = outcome.detail;
         lastProviderStatus = outcome.providerStatus;
-        if (current.delivered) throw new WorkspaceError("unavailable", `${nameOf(use)}: the model stopped in the middle of its answer. ${outcome.detail}`);
-        if (outcome.outcome === "cancelled") throw new WorkspaceError("unavailable", `${nameOf(use)}: ${outcome.detail}`);
+        if (current.delivered)
+          throw new WorkspaceError(
+            "unavailable",
+            `${nameOf(use)}: the model stopped in the middle of its answer. ${outcome.detail}`,
+          );
+        if (outcome.outcome === "cancelled")
+          throw new WorkspaceError("unavailable", `${nameOf(use)}: ${outcome.detail}`);
         // Recordings already have a durable worker. Try its other models now, then return the earliest safe retry to that worker.
         if (current.transcribe?.file) {
           if (outcome.retryAfterMs !== undefined) retryAt = Math.min(retryAt ?? Infinity, now() + outcome.retryAfterMs);
           temporary ||= outcome.temporary === true;
           break;
         }
-        const again = outcome.outcome === "rate_limited" && outcome.retryAfterMs !== undefined && outcome.retryAfterMs <= waitMs[current.priority] && waited < 2;
+        const again =
+          outcome.outcome === "rate_limited" &&
+          outcome.retryAfterMs !== undefined &&
+          outcome.retryAfterMs <= waitMs[current.priority] &&
+          waited < 2;
         if (!again) break;
       }
     }
@@ -1002,18 +1460,27 @@ export function createCalls(options: CallsOptions): Calls {
       throw budgetRefused(budgetRefusal.message, Boolean(current.dispatched));
     }
     const message = `None of the models of ${nameOf(use)} answered. The last: ${last}${kept.length ? ` ${kept.join(" ")}` : ""}`;
-    if (onlyInvalidOutput) throw new WorkspaceError("invalid_input", "The available models returned values outside the requested schema.");
+    if (onlyInvalidOutput)
+      throw new WorkspaceError("invalid_input", "The available models returned values outside the requested schema.");
     // M.8: When primary and all fallbacks fail, record degradation and notify the person once.
     await options.onProviderUnavailable?.(context, useId, message).catch(() => undefined);
-    if (retryAt !== undefined) throw new WorkspaceError("rate_limited", message, { retryable: true, retryAfter: Math.max(0, Math.ceil((retryAt - now()) / 1000)) });
-    throw new WorkspaceError("unavailable", message, { ...(temporary ? { retryable: true } : {}), ...(lastProviderStatus === 403 ? { detail: { providerStatus: 403 } } : {}) });
+    if (retryAt !== undefined)
+      throw new WorkspaceError("rate_limited", message, {
+        retryable: true,
+        retryAfter: Math.max(0, Math.ceil((retryAt - now()) / 1000)),
+      });
+    throw new WorkspaceError("unavailable", message, {
+      ...(temporary ? { retryable: true } : {}),
+      ...(lastProviderStatus === 403 ? { detail: { providerStatus: 403 } } : {}),
+    });
   }
 
   /** A recording as an engine takes it: PCM at the engines' rate where it is PCM or WAV, the file itself otherwise. */
   function requireTranscription(id: string) {
     const use = uses.get(id);
     if (!use) throw new WorkspaceError("not_found", `No module declares the use ${id}.`);
-    if (use.declaration.kind !== "transcription") throw new WorkspaceError("invalid_input", `${id} is not a transcription use.`);
+    if (use.declaration.kind !== "transcription")
+      throw new WorkspaceError("invalid_input", `${id} is not a transcription use.`);
   }
 
   const m7HintsOf = (input: { taskId?: string; processId?: string; stepName?: string; flowStepModel?: ModelRef }) => ({
@@ -1023,7 +1490,12 @@ export function createCalls(options: CallsOptions): Calls {
     ...(input.flowStepModel ? { flowStepModel: input.flowStepModel } : {}),
   });
 
-  async function recording(input: TranscribeInput, context: ExecutionContext, maxSeconds = Infinity, selected?: (candidate: Candidate) => void) {
+  async function recording(
+    input: TranscribeInput,
+    context: ExecutionContext,
+    maxSeconds = Infinity,
+    selected?: (candidate: Candidate) => void,
+  ) {
     requireTranscription(input.use);
     if (!("bytes" in input.audio)) throw new WorkspaceError("unsupported", "Pass the audio bytes of the recording.");
     const m7 = m7HintsOf(input);
@@ -1037,78 +1509,182 @@ export function createCalls(options: CallsOptions): Calls {
     if ("live" in input.audio) {
       const { bytes, durationMs, authorize } = input.audio;
       // Read no further than the longest utterance taken: a stream made to be long is refused before it is all read.
-      const most = (await options.liveMaxSeconds?.() ?? LIVE_MAX_SECONDS) * 1000;
-      if (input.audio.live === true && input.audio.mediaType === "audio/L16" && maxSeconds === Infinity
-        && typeof authorize === "function" && bytes.length > 0 && bytes.length % 2 === 0
-        && durationMs === bytes.length / 32 && durationMs <= most) {
-        return await call("transcribe", input.use, context, { file: wavOf(bytes, ENGINE_RATE), live: true, recordedSeconds: durationMs / 1000,
-          authorize, language: input.language, hints: input.hints, priority: "interactive", signal: input.signal, ...m7 }, selected) as TranscriptResult;
+      const most = ((await options.liveMaxSeconds?.()) ?? LIVE_MAX_SECONDS) * 1000;
+      if (
+        input.audio.live === true &&
+        input.audio.mediaType === "audio/L16" &&
+        maxSeconds === Infinity &&
+        typeof authorize === "function" &&
+        bytes.length > 0 &&
+        bytes.length % 2 === 0 &&
+        durationMs === bytes.length / 32 &&
+        durationMs <= most
+      ) {
+        return (await call(
+          "transcribe",
+          input.use,
+          context,
+          {
+            file: wavOf(bytes, ENGINE_RATE),
+            live: true,
+            recordedSeconds: durationMs / 1000,
+            authorize,
+            language: input.language,
+            hints: input.hints,
+            priority: "interactive",
+            signal: input.signal,
+            ...m7,
+          },
+          selected,
+        )) as TranscriptResult;
       }
-      const read = input.audio.live === true && input.audio.mediaType === "audio/ogg" && maxSeconds === Infinity ? readOggOpus(bytes, { maxDurationMs: most }) : undefined;
+      const read =
+        input.audio.live === true && input.audio.mediaType === "audio/ogg" && maxSeconds === Infinity
+          ? readOggOpus(bytes, { maxDurationMs: most })
+          : undefined;
       if (!read || "problem" in read || typeof authorize !== "function" || read.durationMs !== durationMs) {
-        throw new WorkspaceError("invalid_input", "A live utterance needs Ogg Opus or mono 16 kHz PCM with the matching duration." + (read && "problem" in read ? " " + read.problem : ""));
+        throw new WorkspaceError(
+          "invalid_input",
+          "A live utterance needs Ogg Opus or mono 16 kHz PCM with the matching duration." +
+            (read && "problem" in read ? " " + read.problem : ""),
+        );
       }
-      return await call("transcribe", input.use, context, { file: bytes, live: true, recordedSeconds: durationMs / 1000, authorize,
-        language: input.language, hints: input.hints, priority: "interactive", signal: input.signal, ...m7 }, selected) as TranscriptResult;
+      return (await call(
+        "transcribe",
+        input.use,
+        context,
+        {
+          file: bytes,
+          live: true,
+          recordedSeconds: durationMs / 1000,
+          authorize,
+          language: input.language,
+          hints: input.hints,
+          priority: "interactive",
+          signal: input.signal,
+          ...m7,
+        },
+        selected,
+      )) as TranscriptResult;
     }
     // A recorder job supplies measured, stored Opus audio. Public voice uploads still require decoded PCM within their limit.
-    if ((input.audio.mediaType === "audio/ogg" || input.audio.mediaType === "audio/flac") && "durationMs" in input.audio && context.taskId && maxSeconds === Infinity) {
+    if (
+      (input.audio.mediaType === "audio/ogg" || input.audio.mediaType === "audio/flac") &&
+      "durationMs" in input.audio &&
+      context.taskId &&
+      maxSeconds === Infinity
+    ) {
       const { bytes, durationMs } = input.audio;
       const header = 27 + (bytes[26] ?? 0);
       const signature = Buffer.from(bytes.subarray(0, 4)).toString("ascii");
-      let valid = signature === "OggS" && Buffer.from(bytes.subarray(header, header + 8)).toString("ascii") === "OpusHead";
+      let valid =
+        signature === "OggS" && Buffer.from(bytes.subarray(header, header + 8)).toString("ascii") === "OpusHead";
       if (input.audio.mediaType === "audio/flac") {
         // STREAMINFO stores the sample rate and exact 36-bit playable sample count, before the first audio frame.
         valid = false;
-        if (signature === "fLaC" && bytes.length > 42 && (bytes[4] & 127) === 0 && bytes[5] === 0 && bytes[6] === 0 && bytes[7] === 34) {
+        if (
+          signature === "fLaC" &&
+          bytes.length > 42 &&
+          (bytes[4] & 127) === 0 &&
+          bytes[5] === 0 &&
+          bytes[6] === 0 &&
+          bytes[7] === 34
+        ) {
           const info = Buffer.from(bytes.subarray(18, 26)).readBigUInt64BE();
-          const rate = Number(info >> 44n), samples = Number(info & 0xfffffffffn);
-          valid = rate > 0 && Math.round(samples * 1000 / rate) === durationMs && bytes.length <= 25_000_000 && durationMs <= 30 * 60_000;
+          const rate = Number(info >> 44n),
+            samples = Number(info & 0xfffffffffn);
+          valid =
+            rate > 0 &&
+            Math.round((samples * 1000) / rate) === durationMs &&
+            bytes.length <= 25_000_000 &&
+            durationMs <= 30 * 60_000;
         }
       }
-      if (typeof input.audio.authorize !== "function" || !Number.isSafeInteger(durationMs) || durationMs <= 0 || !valid) {
+      if (
+        typeof input.audio.authorize !== "function" ||
+        !Number.isSafeInteger(durationMs) ||
+        durationMs <= 0 ||
+        !valid
+      ) {
         throw new WorkspaceError("invalid_input", "A recorded track needs verified, timed Opus or FLAC audio.");
       }
-      return await call("transcribe", input.use, context, { file: bytes, recordedSeconds: durationMs / 1000, authorize: input.audio.authorize,
-        language: input.language, hints: input.hints, priority: "batch", signal: input.signal, ...m7 }, selected) as TranscriptResult;
+      return (await call(
+        "transcribe",
+        input.use,
+        context,
+        {
+          file: bytes,
+          recordedSeconds: durationMs / 1000,
+          authorize: input.audio.authorize,
+          language: input.language,
+          hints: input.hints,
+          priority: "batch",
+          signal: input.signal,
+          ...m7,
+        },
+        selected,
+      )) as TranscriptResult;
     }
     const found = recordingPcm(input.audio.bytes, input.audio.mediaType);
-    if (!found?.pcm.byteLength) throw new WorkspaceError("invalid_input", "A recording needs complete 16-bit PCM samples or a PCM WAV file.");
+    if (!found?.pcm.byteLength)
+      throw new WorkspaceError("invalid_input", "A recording needs complete 16-bit PCM samples or a PCM WAV file.");
     if (secondsOf(found.pcm.byteLength, found.sampleRate) > maxSeconds) {
       throw new WorkspaceError("invalid_input", `A recording is at most ${maxSeconds} seconds long.`);
     }
     const pcm = found.sampleRate === ENGINE_RATE ? found.pcm : resampler(found.sampleRate, ENGINE_RATE)(found.pcm);
-    return await call("transcribe", input.use, context, { pcm, language: input.language, hints: input.hints, priority: input.priority, signal: input.signal, ...m7 }, selected) as TranscriptResult;
+    return (await call(
+      "transcribe",
+      input.use,
+      context,
+      { pcm, language: input.language, hints: input.hints, priority: input.priority, signal: input.signal, ...m7 },
+      selected,
+    )) as TranscriptResult;
   }
 
   /** Reads a text aloud through a use of the kind `speech`: what the organization lets a voice read at once, as audio in memory. */
   async function speak(input: SpeakInput, context: ExecutionContext): Promise<SpokenAudio> {
     const use = uses.get(input.use);
     if (!use) throw new WorkspaceError("not_found", `No module declares the use ${input.use}.`);
-    if (use.declaration.kind !== "speech") throw new WorkspaceError("invalid_input", `${input.use} is not a use that reads text aloud.`);
+    if (use.declaration.kind !== "speech")
+      throw new WorkspaceError("invalid_input", `${input.use} is not a use that reads text aloud.`);
     if (input.liveInterpretation) {
       const stream = await speakStream({ ...input, formats: ["pcm"] }, context);
       const chunks: Uint8Array[] = [];
       for await (const chunk of stream.audio) chunks.push(chunk);
       const result = await stream.done;
-      return { ...result, transcript: stream.transcript?.(), bytes: wavOf(Buffer.concat(chunks), stream.sampleRate!), mediaType: "audio/wav" };
+      return {
+        ...result,
+        transcript: stream.transcript?.(),
+        bytes: wavOf(Buffer.concat(chunks), stream.sampleRate!),
+        mediaType: "audio/wav",
+      };
     }
-    if (use.declaration.needs?.some(need => need === "live-voice" || need === "live-interpretation")) {
+    if (use.declaration.needs?.some((need) => need === "live-voice" || need === "live-interpretation")) {
       throw new WorkspaceError("invalid_input", "This use requires live microphone audio.");
     }
-    const reading = await options.reading?.(context) ?? { maxCharacters: MAX_SPEECH_CHARACTERS };
+    const reading = (await options.reading?.(context)) ?? { maxCharacters: MAX_SPEECH_CHARACTERS };
     const excerpt = speechExcerpt(input.text, reading.maxCharacters);
     if (!excerpt.text) throw new WorkspaceError("invalid_input", "There is nothing to read aloud.");
-    const result = await call("speak", input.use, context, { ...excerpt, voice: input.voice ?? reading.voice, priority: input.priority, signal: input.signal, authorize: input.authorize, ...(input.allowance ? { allowance: input.allowance } : {}), ...m7HintsOf(input) }) as SpokenAudio;
+    const result = (await call("speak", input.use, context, {
+      ...excerpt,
+      voice: input.voice ?? reading.voice,
+      priority: input.priority,
+      signal: input.signal,
+      authorize: input.authorize,
+      ...(input.allowance ? { allowance: input.allowance } : {}),
+      ...m7HintsOf(input),
+    })) as SpokenAudio;
     if (options.onMediaGenerated && result.bytes.byteLength > 0) {
-      const stamped = await options.onMediaGenerated({
-        workspace: context.workspace,
-        useId: input.use,
-        bytes: result.bytes,
-        mediaType: result.mediaType,
-        contentKind: "audio",
-        locale: context.localization?.uiLocale,
-      }).catch(() => undefined);
+      const stamped = await options
+        .onMediaGenerated({
+          workspace: context.workspace,
+          useId: input.use,
+          bytes: result.bytes,
+          mediaType: result.mediaType,
+          contentKind: "audio",
+          locale: context.localization?.uiLocale,
+        })
+        .catch(() => undefined);
       if (stamped) return { ...result, bytes: stamped.bytes, mediaType: stamped.mediaType };
     }
     return result;
@@ -1123,17 +1699,23 @@ export function createCalls(options: CallsOptions): Calls {
   async function speakStream(input: SpeakStreamInput, context: ExecutionContext): Promise<SpokenStream> {
     const declared = uses.get(input.use);
     if (!declared) throw new WorkspaceError("not_found", `No module declares the use ${input.use}.`);
-    if (declared.declaration.kind !== "speech") throw new WorkspaceError("invalid_input", `${input.use} is not a use that reads text aloud.`);
+    if (declared.declaration.kind !== "speech")
+      throw new WorkspaceError("invalid_input", `${input.use} is not a use that reads text aloud.`);
     const microphone = input.liveQuestion ?? input.liveInterpretation;
-    if (Boolean(input.liveQuestion) !== Boolean(declared.declaration.needs?.includes("live-voice")) ||
-        Boolean(input.liveInterpretation) !== Boolean(declared.declaration.needs?.includes("live-interpretation")) ||
-        (microphone && (!input.authorize || !input.formats.includes("pcm")))) {
+    if (
+      Boolean(input.liveQuestion) !== Boolean(declared.declaration.needs?.includes("live-voice")) ||
+      Boolean(input.liveInterpretation) !== Boolean(declared.declaration.needs?.includes("live-interpretation")) ||
+      (microphone && (!input.authorize || !input.formats.includes("pcm")))
+    ) {
       throw new WorkspaceError("invalid_input", "Microphone turns require an authorized live voice use.");
     }
-    if (!input.formats.length || !input.formats.every((format) => (spokenFormats as readonly string[]).includes(format))) {
+    if (
+      !input.formats.length ||
+      !input.formats.every((format) => (spokenFormats as readonly string[]).includes(format))
+    ) {
       throw new WorkspaceError("invalid_input", `Formats must be one or more of ${spokenFormats.join(", ")}.`);
     }
-    const reading = await options.reading?.(context) ?? { maxCharacters: MAX_SPEECH_CHARACTERS };
+    const reading = (await options.reading?.(context)) ?? { maxCharacters: MAX_SPEECH_CHARACTERS };
     const excerpt = speechExcerpt(input.text, reading.maxCharacters);
     if (!excerpt.text) throw new WorkspaceError("invalid_input", "There is nothing to read aloud.");
     const priority = input.priority ?? declared.declaration.priority ?? "interactive";
@@ -1182,14 +1764,23 @@ export function createCalls(options: CallsOptions): Calls {
           }
         }
         if (input.authorize) {
-          try { await input.authorize(); }
-          catch (error) {
-            throw error instanceof WorkspaceError ? error : new WorkspaceError("forbidden", "Source access could not be confirmed.");
+          try {
+            await input.authorize();
+          } catch (error) {
+            throw error instanceof WorkspaceError
+              ? error
+              : new WorkspaceError("forbidden", "Source access could not be confirmed.");
           }
         }
         await checkConnection(connection);
         const key = connection.keyRef ? await secrets.read(connection.keyRef) : undefined;
-        const endpoint: Endpoint = { transport: await network.transport(connection, address), preset: preset.id, family: preset.family, address, ...(key ? { key } : {}) };
+        const endpoint: Endpoint = {
+          transport: await network.transport(connection, address),
+          preset: preset.id,
+          family: preset.family,
+          address,
+          ...(key ? { key } : {}),
+        };
         const engine = synthesisFor(endpoint);
         if (!engine.speakStream) {
           held.release();
@@ -1202,14 +1793,30 @@ export function createCalls(options: CallsOptions): Calls {
         await budget?.reserveUnmetered();
         signal.throwIfAborted();
         const stream = microphone
-          ? await liveReply(endpoint, model.model, microphone, signal, input.authorize!, input.language, !!input.liveInterpretation)
+          ? await liveReply(
+              endpoint,
+              model.model,
+              microphone,
+              signal,
+              input.authorize!,
+              input.language,
+              !!input.liveInterpretation,
+            )
           : await engine.speakStream({
-          model: model.model, text: excerpt.text, voice: input.voice ?? reading.voice, language: input.language, formats: input.formats, signal,
-        });
+              model: model.model,
+              text: excerpt.text,
+              voice: input.voice ?? reading.voice,
+              language: input.language,
+              formats: input.formats,
+              signal,
+            });
         let settled = false;
         let resolveDone!: (value: Pick<SpokenAudio, "characters" | "complete">) => void;
         let rejectDone!: (error: unknown) => void;
-        const done = new Promise<Pick<SpokenAudio, "characters" | "complete">>((resolve, reject) => { resolveDone = resolve; rejectDone = reject; });
+        const done = new Promise<Pick<SpokenAudio, "characters" | "complete">>((resolve, reject) => {
+          resolveDone = resolve;
+          rejectDone = reject;
+        });
         void done.catch(() => undefined);
         const close = async (outcome: UsageOutcome, detail?: string, failure?: string) => {
           if (settled) return;
@@ -1221,7 +1828,8 @@ export function createCalls(options: CallsOptions): Calls {
         const abandon = () => {
           const outcome = callerSignal.aborted ? "cancelled" : "timeout";
           void close(outcome, "Playback ended before reading the stream.").then(
-            () => resolveDone({ characters: 0, complete: false }), rejectDone,
+            () => resolveDone({ characters: 0, complete: false }),
+            rejectDone,
           );
         };
         if (signal.aborted) abandon();
@@ -1247,8 +1855,17 @@ export function createCalls(options: CallsOptions): Calls {
             resolveDone({ characters: excerpt.text.length, complete: excerpt.complete });
           } catch (error) {
             const failure = failureOf(error, signal);
-            const outcome: UsageOutcome = failure.kind === "aborted" ? (callerSignal.aborted || stop.signal.aborted ? "cancelled" : "timeout") : "failed";
-            await close(outcome, failure.message, outcome === "failed" || outcome === "timeout" ? failure.message : undefined);
+            const outcome: UsageOutcome =
+              failure.kind === "aborted"
+                ? callerSignal.aborted || stop.signal.aborted
+                  ? "cancelled"
+                  : "timeout"
+                : "failed";
+            await close(
+              outcome,
+              failure.message,
+              outcome === "failed" || outcome === "timeout" ? failure.message : undefined,
+            );
             rejectDone(error);
             throw error;
           } finally {
@@ -1259,10 +1876,25 @@ export function createCalls(options: CallsOptions): Calls {
             }
           }
         }
-        return { ...("transcript" in stream && typeof stream.transcript === "function" ? { transcript: stream.transcript as () => string } : {}), format: stream.format, ...(stream.sampleRate !== undefined ? { sampleRate: stream.sampleRate } : {}), audio: audio(), done };
+        return {
+          ...("transcript" in stream && typeof stream.transcript === "function"
+            ? { transcript: stream.transcript as () => string }
+            : {}),
+          format: stream.format,
+          ...(stream.sampleRate !== undefined ? { sampleRate: stream.sampleRate } : {}),
+          audio: audio(),
+          done,
+        };
       } catch (error) {
-        if (budgetDenied(error)) { held.release(); budgetRefusal = error; continue; }
-        if (error instanceof WorkspaceError) { held.release(); throw error; }
+        if (budgetDenied(error)) {
+          held.release();
+          budgetRefusal = error;
+          continue;
+        }
+        if (error instanceof WorkspaceError) {
+          held.release();
+          throw error;
+        }
         const failure = failureOf(error, signal);
         held.release(failure.kind === "aborted" ? undefined : failure.message);
         if (failure.kind === "rate_limited") {
@@ -1274,8 +1906,19 @@ export function createCalls(options: CallsOptions): Calls {
           continue;
         }
         last = failure.message;
-        await record(asCall, candidate, index, dispatched, failure.kind === "aborted" ? (callerSignal.aborted ? "cancelled" : "timeout") : "failed", last, {}, budget, failure.kind === "refused");
-        if (callerSignal.aborted) throw new WorkspaceError("unavailable", `${nameOf(use)}: the caller stopped the call.`);
+        await record(
+          asCall,
+          candidate,
+          index,
+          dispatched,
+          failure.kind === "aborted" ? (callerSignal.aborted ? "cancelled" : "timeout") : "failed",
+          last,
+          {},
+          budget,
+          failure.kind === "refused",
+        );
+        if (callerSignal.aborted)
+          throw new WorkspaceError("unavailable", `${nameOf(use)}: the caller stopped the call.`);
       }
     }
     if (budgetRefusal) {
@@ -1289,29 +1932,44 @@ export function createCalls(options: CallsOptions): Calls {
   async function draw(input: DrawInput, context: ExecutionContext): Promise<DrawnImage> {
     const use = uses.get(input.use);
     if (!use) throw new WorkspaceError("not_found", `No module declares the use ${input.use}.`);
-    if (use.declaration.kind !== "image") throw new WorkspaceError("invalid_input", `${input.use} is not a use that draws pictures.`);
+    if (use.declaration.kind !== "image")
+      throw new WorkspaceError("invalid_input", `${input.use} is not a use that draws pictures.`);
     const prompt = input.prompt.trim();
     if (!prompt) throw new WorkspaceError("invalid_input", "There is nothing to draw: describe the picture.");
     // Cutting a description would draw something else than was asked for, so a long one is refused.
-    if (prompt.length > MAX_IMAGE_PROMPT) throw new WorkspaceError("invalid_input", `A picture's description is at most ${MAX_IMAGE_PROMPT} characters long.`);
-    if (input.mask && !input.sourceImage) throw new WorkspaceError("invalid_input", "A mask says which part of a picture may change, so it needs that picture.");
-    const result = await call("draw", input.use, context, {
-      prompt, shape: input.shape ?? "square", priority: input.priority, signal: input.signal, authorize: input.authorize,
+    if (prompt.length > MAX_IMAGE_PROMPT)
+      throw new WorkspaceError(
+        "invalid_input",
+        `A picture's description is at most ${MAX_IMAGE_PROMPT} characters long.`,
+      );
+    if (input.mask && !input.sourceImage)
+      throw new WorkspaceError(
+        "invalid_input",
+        "A mask says which part of a picture may change, so it needs that picture.",
+      );
+    const result = (await call("draw", input.use, context, {
+      prompt,
+      shape: input.shape ?? "square",
+      priority: input.priority,
+      signal: input.signal,
+      authorize: input.authorize,
       ...(input.sourceImage ? { sourceImage: input.sourceImage } : {}),
       ...(input.mask ? { mask: input.mask } : {}),
       ...(input.transparentBackground ? { transparentBackground: input.transparentBackground } : {}),
       ...(input.allowance ? { allowance: input.allowance } : {}),
       ...m7HintsOf(input),
-    }) as DrawnImage;
+    })) as DrawnImage;
     if (options.onMediaGenerated && !input.markedByCaller && result.bytes.byteLength > 0) {
-      const stamped = await options.onMediaGenerated({
-        workspace: context.workspace,
-        useId: input.use,
-        bytes: result.bytes,
-        mediaType: result.mediaType,
-        contentKind: "media",
-        locale: context.localization?.uiLocale,
-      }).catch(() => undefined);
+      const stamped = await options
+        .onMediaGenerated({
+          workspace: context.workspace,
+          useId: input.use,
+          bytes: result.bytes,
+          mediaType: result.mediaType,
+          contentKind: "media",
+          locale: context.localization?.uiLocale,
+        })
+        .catch(() => undefined);
       if (stamped) return { ...result, bytes: stamped.bytes, mediaType: stamped.mediaType };
     }
     return result;
@@ -1320,23 +1978,40 @@ export function createCalls(options: CallsOptions): Calls {
   async function engineOf(candidate: Candidate) {
     const preset = presetOf(candidate.connection.preset);
     const address = candidate.connection.address ?? preset?.address;
-    if (!preset || !address) throw new WorkspaceError("unavailable", `The connection ${candidate.connection.name} has no address.`);
+    if (!preset || !address)
+      throw new WorkspaceError("unavailable", `The connection ${candidate.connection.name} has no address.`);
     const key = candidate.connection.keyRef ? await secrets.read(candidate.connection.keyRef) : undefined;
-    return speechFor({ transport: await network.transport(candidate.connection, address), preset: preset.id, family: preset.family, address, ...(key ? { key } : {}) });
+    return speechFor({
+      transport: await network.transport(candidate.connection, address),
+      preset: preset.id,
+      family: preset.family,
+      address,
+      ...(key ? { key } : {}),
+    });
   }
 
   /**
    * A place on a connection's queue, held until it is given back: a task of the queue that runs for as long as the
    * session does. `undefined` with the reason when none came free in time.
    */
-  async function place(candidate: Candidate, use: DeclaredUse, context: ExecutionContext, signal: AbortSignal, wait: number): Promise<{ signal: AbortSignal; release(failure?: string): void } | { refused: string }> {
+  async function place(
+    candidate: Candidate,
+    use: DeclaredUse,
+    context: ExecutionContext,
+    signal: AbortSignal,
+    wait: number,
+  ): Promise<{ signal: AbortSignal; release(failure?: string): void } | { refused: string }> {
     const { connection, model } = candidate;
     queue(connection);
     const id = randomUUID();
     let grant!: (slot: AbortSignal) => void;
-    const granted = new Promise<AbortSignal>((resolve) => { grant = resolve; });
+    const granted = new Promise<AbortSignal>((resolve) => {
+      grant = resolve;
+    });
     let release!: (failure?: string) => void;
-    const released = new Promise<string | undefined>((resolve) => { release = resolve; });
+    const released = new Promise<string | undefined>((resolve) => {
+      release = resolve;
+    });
     waiting.set(id, async (slot) => {
       grant(slot);
       const failure = await released;
@@ -1354,23 +2029,49 @@ export function createCalls(options: CallsOptions): Calls {
     try {
       let task;
       try {
-        task = await tasks.enqueue(kindOf(connection.id), { call: id, use: use.declaration.id, model: model.model }, context, { priority: "interactive", maxAttempts: 1 });
+        task = await tasks.enqueue(
+          kindOf(connection.id),
+          { call: id, use: use.declaration.id, model: model.model },
+          context,
+          { priority: "interactive", maxAttempts: 1 },
+        );
       } catch (error) {
         return await giveUp(undefined, error instanceof Error ? error.message : String(error));
       }
-      const late = new Promise<"late">((resolve) => { timer = setTimeout(() => resolve("late"), wait); timer.unref?.(); });
-      const stopped = new Promise<"stopped">((resolve) => { stop = () => resolve("stopped"); if (signal.aborted) stop(); else signal.addEventListener("abort", stop, { once: true }); });
+      const late = new Promise<"late">((resolve) => {
+        timer = setTimeout(() => resolve("late"), wait);
+        timer.unref?.();
+      });
+      const stopped = new Promise<"stopped">((resolve) => {
+        stop = () => resolve("stopped");
+        if (signal.aborted) stop();
+        else signal.addEventListener("abort", stop, { once: true });
+      });
       const first = await Promise.race([granted, late, stopped]);
-      if (first === "late") return await giveUp(task.id, `${connection.name} is busy: no place came free within ${Math.round(streamWaitMs / 1000)} s.`);
+      if (first === "late")
+        return await giveUp(
+          task.id,
+          `${connection.name} is busy: no place came free within ${Math.round(streamWaitMs / 1000)} s.`,
+        );
       if (first === "stopped") return await giveUp(task.id, "The caller stopped before the session began.");
-      return { signal: first, release: (failure) => { waiting.delete(id); release(failure); } };
+      return {
+        signal: first,
+        release: (failure) => {
+          waiting.delete(id);
+          release(failure);
+        },
+      };
     } finally {
       clearTimeout(timer);
       if (stop) signal.removeEventListener("abort", stop);
     }
   }
 
-  async function speech(useId: string, context: ExecutionContext, input: { language?: string; hints?: string[]; signal: AbortSignal }): Promise<SpeechSession> {
+  async function speech(
+    useId: string,
+    context: ExecutionContext,
+    input: { language?: string; hints?: string[]; signal: AbortSignal },
+  ): Promise<SpeechSession> {
     requireTranscription(useId);
     const { use, list } = await admitted(useId, context, [], { priority: "interactive", check: true });
     const started = now();
@@ -1398,12 +2099,24 @@ export function createCalls(options: CallsOptions): Calls {
         const engine = await engineOf(candidate);
         const remaining = Math.max(1, started + streamWaitMs - now());
         const setupTimeoutMs = index + 1 < list.length ? Math.ceil(remaining / 2) : remaining;
-        const request = { model: candidate.model.model, signal, language: input.language, hints: input.hints, setupTimeoutMs };
+        const request = {
+          model: candidate.model.model,
+          signal,
+          language: input.language,
+          hints: input.hints,
+          setupTimeoutMs,
+        };
         const partials = engine.streams(candidate.model);
         const stream = partials ? await engine.stream(request) : bufferedSpeech(engine, request);
         return {
-          connection: candidate.connection, model: candidate.model, partials, signal, timeoutMs: candidate.connection.limits.timeoutMs,
-          write: (pcm) => stream.write(pcm), end: () => stream.end(), events: stream.events,
+          connection: candidate.connection,
+          model: candidate.model,
+          partials,
+          signal,
+          timeoutMs: candidate.connection.limits.timeoutMs,
+          write: (pcm) => stream.write(pcm),
+          end: () => stream.end(),
+          events: stream.events,
           async close(outcome, seconds, detail) {
             if (closed) return;
             closed = true;
@@ -1419,7 +2132,16 @@ export function createCalls(options: CallsOptions): Calls {
         }
         if (signal.aborted) {
           held.release();
-          await record(asCall, candidate, index, dispatched, input.signal.aborted ? "cancelled" : "timeout", "Speech setup stopped.", {}, budget);
+          await record(
+            asCall,
+            candidate,
+            index,
+            dispatched,
+            input.signal.aborted ? "cancelled" : "timeout",
+            "Speech setup stopped.",
+            {},
+            budget,
+          );
           input.signal.throwIfAborted();
           continue;
         }
@@ -1432,35 +2154,45 @@ export function createCalls(options: CallsOptions): Calls {
       await refusal(context, use, "rate_limited", "budget");
       throw budgetRefusal;
     }
-    throw new WorkspaceError("unavailable", `${nameOf(use)} is busy or out of reach. ${last}`, { detail: { state: "unavailable" }, retryable: true });
+    throw new WorkspaceError("unavailable", `${nameOf(use)} is busy or out of reach. ${last}`, {
+      detail: { state: "unavailable" },
+      retryable: true,
+    });
   }
-
 
   const service: ModelService = {
     generate: async (input, context) => {
-      const result = await call("generate", input.use, context, input) as GenerateResult;
+      const result = (await call("generate", input.use, context, input)) as GenerateResult;
       if (options.onTextGenerated) {
         await options.onTextGenerated({ workspace: context.workspace, useId: input.use }).catch(() => undefined);
       }
       return result;
     },
     async embed(input, context) {
-      const batches = modelBatches(input.values, undefined, value => value);
+      const batches = modelBatches(input.values, undefined, (value) => value);
       if (batches.length <= 1) return call("embed", input.use, context, input) as Promise<Embeddings>;
       const embeddings: number[][] = [];
       let source: Embeddings["source"];
       let tokens = 0;
       const notices = new Set<string>();
       for (const values of batches) {
-        const page = await call("embed", input.use, context, { ...input, values, includeSource: true }) as Embeddings;
-        if (page.embeddings.length !== values.length || (source && (source.model !== page.source?.model || source.connection !== page.source.connection)))
+        const page = (await call("embed", input.use, context, { ...input, values, includeSource: true })) as Embeddings;
+        if (
+          page.embeddings.length !== values.length ||
+          (source && (source.model !== page.source?.model || source.connection !== page.source.connection))
+        )
           throw new WorkspaceError("unavailable", "The embedding provider changed or returned an incomplete batch.");
         source = page.source;
         embeddings.push(...page.embeddings);
         tokens += page.usage.inputTokens ?? 0;
         for (const notice of page.notices ?? []) notices.add(notice);
       }
-      return { embeddings, usage: { inputTokens: tokens }, ...(input.includeSource && { source }), ...(notices.size && { notices: [...notices] }) };
+      return {
+        embeddings,
+        usage: { inputTokens: tokens },
+        ...(input.includeSource && { source }),
+        ...(notices.size && { notices: [...notices] }),
+      };
     },
     transcribe: (input, context) => recording(input, context),
     async streamTranscribe(input, context): Promise<TranscriptStream> {
@@ -1524,8 +2256,19 @@ export function createCalls(options: CallsOptions): Calls {
         try {
           while (!ended || unread.length) {
             const event = unread.shift();
-            if (!event) { await new Promise<void>(resolve => { wake = resolve; }); continue; }
-            yield { text: event.text, final: event.type === "final", segment: event.segment, start: event.start, end: event.end };
+            if (!event) {
+              await new Promise<void>((resolve) => {
+                wake = resolve;
+              });
+              continue;
+            }
+            yield {
+              text: event.text,
+              final: event.type === "final",
+              segment: event.segment,
+              start: event.start,
+              end: event.end,
+            };
           }
           await done;
         } finally {
@@ -1540,8 +2283,9 @@ export function createCalls(options: CallsOptions): Calls {
     async translate(input, context) {
       const use = uses.get(input.use);
       if (!use) throw new WorkspaceError("not_found", `No module declares the use ${input.use}.`);
-      if (use.declaration.kind !== "translation") throw new WorkspaceError("invalid_input", `${input.use} is not a translation use.`);
-      return translateBatches(input, batch => call("translate", batch.use, context, batch) as Promise<string[]>);
+      if (use.declaration.kind !== "translation")
+        throw new WorkspaceError("invalid_input", `${input.use} is not a translation use.`);
+      return translateBatches(input, (batch) => call("translate", batch.use, context, batch) as Promise<string[]>);
     },
     async hearing(id, context) {
       requireTranscription(id);
@@ -1549,15 +2293,26 @@ export function createCalls(options: CallsOptions): Calls {
       if (!list.length) throw new WorkspaceError("unavailable", `None of the models of ${id} can be asked now.`);
       const [first] = list;
       // One organization runs at most half of a connection's calls at once, as its queue shares them (W14).
-      return { streams: await engineOf(first).then((engine) => engine.streams(first.model), () => false), concurrency: Math.max(1, Math.ceil(first.connection.limits.concurrency / 2)) };
+      return {
+        streams: await engineOf(first).then(
+          (engine) => engine.streams(first.model),
+          () => false,
+        ),
+        concurrency: Math.max(1, Math.ceil(first.connection.limits.concurrency / 2)),
+      };
     },
     async available(id, context, execution) {
       try {
         const { notices } = await admitted(id, context, [], { asking: true, durable: execution === "durable-task" });
         return notices.length ? { state: "ready", reason: notices.join(" ") } : { state: "ready" };
       } catch (error) {
-        if (error instanceof WorkspaceError && (error.code === "not_enabled" || error.code === "not_configured" || error.code === "unsupported")) return { state: error.code, reason: error.message };
-        if (error instanceof WorkspaceError && error.code !== "not_found") return { state: "unavailable", reason: error.message };
+        if (
+          error instanceof WorkspaceError &&
+          (error.code === "not_enabled" || error.code === "not_configured" || error.code === "unsupported")
+        )
+          return { state: error.code, reason: error.message };
+        if (error instanceof WorkspaceError && error.code !== "not_found")
+          return { state: "unavailable", reason: error.message };
         return { state: "unsupported", reason: error instanceof Error ? error.message : String(error) };
       }
     },
@@ -1573,7 +2328,10 @@ export function createCalls(options: CallsOptions): Calls {
   };
 
   return {
-    service, queue, speech, recording,
+    service,
+    queue,
+    speech,
+    recording,
     memberSlot: (candidate, use, context, signal) => place(candidate, use, context, signal, waitMs.interactive),
     async proposalIssue(use, ref, context) {
       const candidate = await candidateOf(ref, use.declaration.kind, use.declaration.needs ?? []);
@@ -1582,23 +2340,43 @@ export function createCalls(options: CallsOptions): Calls {
     },
     async ready(id, context) {
       const { list } = await admitted(id, context);
-      return { partials: await engineOf(list[0]).then((engine) => engine.streams(list[0].model), () => false) };
+      return {
+        partials: await engineOf(list[0]).then(
+          (engine) => engine.streams(list[0].model),
+          () => false,
+        ),
+      };
     },
-    candidates: async (use, workspace) => (await resolve(use, { workspace })).list.map(({ connection, model }) => ({ connection: connection.id, model: model.model })),
+    candidates: async (use, workspace) =>
+      (await resolve(use, { workspace })).list.map(({ connection, model }) => ({
+        connection: connection.id,
+        model: model.model,
+      })),
     async serving(use, context) {
       const found = await resolve(use, context);
-      return { list: found.list.map(({ connection, model }) => ({ connection: connection.id, model: model.model })), ...(found.notice ? { notice: found.notice } : {}) };
+      return {
+        list: found.list.map(({ connection, model }) => ({ connection: connection.id, model: model.model })),
+        ...(found.notice ? { notice: found.notice } : {}),
+      };
     },
     /**
      * Evaluates one explicitly chosen connection/model under the full organization policy, region residency,
      * capability (`serves`), budget reservation, usage metering, rate-limit queue, and error sanitization pipeline (BP54).
      */
-    async evaluateModel(ref: ModelRef, input: GenerateInput, context: ExecutionContext, evalOptions?: { meter?: ModelMeter }): Promise<GenerateResult> {
+    async evaluateModel(
+      ref: ModelRef,
+      input: GenerateInput,
+      context: ExecutionContext,
+      evalOptions?: { meter?: ModelMeter },
+    ): Promise<GenerateResult> {
       const use = uses.get(input.use);
       if (!use) throw new WorkspaceError("not_found", `No module declares the use ${input.use}.`);
       const candidate = await candidateOf(ref, "chat", []);
       if (!candidate) {
-        throw new WorkspaceError("invalid_input", `Model ${ref.connection}/${ref.model} is missing, disabled, or does not serve chat.`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `Model ${ref.connection}/${ref.model} is missing, disabled, or does not serve chat.`,
+        );
       }
       const priority = input.priority ?? "batch";
       const meter = evalOptions?.meter ?? meterOf(use, context);
@@ -1638,11 +2416,13 @@ export function createCalls(options: CallsOptions): Calls {
       if (outcome.outcome === "rate_limited") {
         throw new WorkspaceError("rate_limited", outcome.detail, {
           retryable: true,
-          ...(outcome.retryAfterMs !== undefined ? { retryAfter: Math.max(1, Math.ceil(outcome.retryAfterMs / 1000)) } : {}),
+          ...(outcome.retryAfterMs !== undefined
+            ? { retryAfter: Math.max(1, Math.ceil(outcome.retryAfterMs / 1000)) }
+            : {}),
         });
       }
       throw new WorkspaceError("unavailable", outcome.detail, outcome.temporary ? { retryable: true } : {});
     },
-    resting: model => model.restingUntil && model.restingUntil > now() ? model.restingUntil : undefined,
+    resting: (model) => (model.restingUntil && model.restingUntil > now() ? model.restingUntil : undefined),
   };
 }

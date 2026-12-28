@@ -1,6 +1,11 @@
-import { useEffect, useState } from "react";
-import { accountCapabilities, PROFILE_BIO_MAX, type ProfileView, type UpdateProfileInput } from "@open-workspace/core/accounts";
+import {
+  accountCapabilities,
+  PROFILE_BIO_MAX,
+  type ProfileView,
+  type UpdateProfileInput,
+} from "@open-workspace/core/accounts";
 import type { User } from "@open-workspace/core/api";
+import { useEffect, useState } from "react";
 import { refreshSession } from "./account";
 import { Avatar } from "./AccountMenu";
 import { AppearanceSection } from "./AppearanceControl";
@@ -31,18 +36,38 @@ function ProfileEditor({ user }: { user: User }) {
 
   useEffect(() => {
     let active = true;
-    void fetchSelfProfile().then(loaded => {
-      if (!active) return;
-      setProfile(loaded);
-      setName(loaded.name);
-      setBio(loaded.bio ?? "");
-    }, () => { if (active) setError("workspace.profile.loadError"); });
-    return () => { active = false; };
+    void fetchSelfProfile().then(
+      (loaded) => {
+        if (!active) return;
+        setProfile(loaded);
+        setName(loaded.name);
+        setBio(loaded.bio ?? "");
+      },
+      () => {
+        if (active) setError("workspace.profile.loadError");
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, [revision]);
 
-  if (!profile) return error ? <div role="alert">
-    {t(error)} <Button onClick={() => { setError(""); setRevision(value => value + 1); }}>{t("workspace.tryAgain")}</Button>
-  </div> : <LoadingBar label={t("workspace.profile.loading")}/>;
+  if (!profile)
+    return error ? (
+      <div role="alert">
+        {t(error)}{" "}
+        <Button
+          onClick={() => {
+            setError("");
+            setRevision((value) => value + 1);
+          }}
+        >
+          {t("workspace.tryAgain")}
+        </Button>
+      </div>
+    ) : (
+      <LoadingBar label={t("workspace.profile.loading")} />
+    );
 
   const nameChanged = profile.canEditName && name.trim() !== profile.name;
   const bioChanged = bio.trim() !== (profile.bio ?? "");
@@ -56,7 +81,7 @@ function ProfileEditor({ user }: { user: User }) {
     setSaved(false);
     try {
       const updated = await callCapability<ProfileView>(accountCapabilities.updateProfile.id, changes);
-      setProfile(previous => previous && ({ ...previous, ...updated, bio: updated.bio }));
+      setProfile((previous) => previous && { ...previous, ...updated, bio: updated.bio });
       setName(updated.name);
       setBio(updated.bio ?? "");
       forgetCards();
@@ -68,44 +93,87 @@ function ProfileEditor({ user }: { user: User }) {
     }
   }
 
-  return <form className="ac-profile" onSubmit={event => {
-    event.preventDefault();
-    if (canSave) void actions.run("save", save);
-  }}>
-    <div className="profile-avatar-row">
-      <Avatar user={{ ...user, picture: profile.picture }} name={name.trim() || profile.name} size={72}/>
-      {profile.canEditAvatar
-        ? <ProfileAvatarControls picture={profile.picture} disabled={!!actions.pending}
-            onBusyChange={busy => { setSavingAvatar(busy); setSaved(false); }}
-            onChanged={avatar => setProfile(previous => previous && ({ ...previous, picture: avatar.picture, avatarCustomized: avatar.avatarCustomized }))}/>
-        : <span className="ac-managed"><Lock size={16}/>{t("workspace.profile.managedByOrg")}</span>}
-    </div>
-    <TextField label={t("workspace.profile.displayName")} autoComplete="name" maxLength={100} value={name}
-      disabled={!profile.canEditName || !!actions.pending} hint={profile.canEditName ? undefined : t("workspace.profile.managedByOrg")}
-      onChange={event => { setName(event.target.value); setSaved(false); }}/>
-    <TextField label={t("workspace.profile.bio")} placeholder={t("workspace.profile.bioPlaceholder")} maxLength={PROFILE_BIO_MAX}
-      disabled={!!actions.pending} value={bio} onChange={event => { setBio(event.target.value); setSaved(false); }}/>
-    <div className="ac-profile-actions">
-      {error && <span role="alert">{t(error)}</span>}
-      {saved && <span role="status">{t("workspace.profile.saved")}</span>}
-      <Button type="submit" variant="filled" {...actions.button("save", !canSave)}>
-        {t(actions.pending ? "workspace.profile.saving" : "workspace.profile.save")}
-      </Button>
-    </div>
-  </form>;
+  return (
+    <form
+      className="ac-profile"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (canSave) void actions.run("save", save);
+      }}
+    >
+      <div className="profile-avatar-row">
+        <Avatar user={{ ...user, picture: profile.picture }} name={name.trim() || profile.name} size={72} />
+        {profile.canEditAvatar ? (
+          <ProfileAvatarControls
+            picture={profile.picture}
+            disabled={!!actions.pending}
+            onBusyChange={(busy) => {
+              setSavingAvatar(busy);
+              setSaved(false);
+            }}
+            onChanged={(avatar) =>
+              setProfile(
+                (previous) =>
+                  previous && { ...previous, picture: avatar.picture, avatarCustomized: avatar.avatarCustomized },
+              )
+            }
+          />
+        ) : (
+          <span className="ac-managed">
+            <Lock size={16} />
+            {t("workspace.profile.managedByOrg")}
+          </span>
+        )}
+      </div>
+      <TextField
+        label={t("workspace.profile.displayName")}
+        autoComplete="name"
+        maxLength={100}
+        value={name}
+        disabled={!profile.canEditName || !!actions.pending}
+        hint={profile.canEditName ? undefined : t("workspace.profile.managedByOrg")}
+        onChange={(event) => {
+          setName(event.target.value);
+          setSaved(false);
+        }}
+      />
+      <TextField
+        label={t("workspace.profile.bio")}
+        placeholder={t("workspace.profile.bioPlaceholder")}
+        maxLength={PROFILE_BIO_MAX}
+        disabled={!!actions.pending}
+        value={bio}
+        onChange={(event) => {
+          setBio(event.target.value);
+          setSaved(false);
+        }}
+      />
+      <div className="ac-profile-actions">
+        {error && <span role="alert">{t(error)}</span>}
+        {saved && <span role="status">{t("workspace.profile.saved")}</span>}
+        <Button type="submit" variant="filled" {...actions.button("save", !canSave)}>
+          {t(actions.pending ? "workspace.profile.saving" : "workspace.profile.save")}
+        </Button>
+      </div>
+    </form>
+  );
 }
 
 export default function PersonalSettings({ user }: { user?: User }) {
   const t = useT();
-  return <main className="ac-page ac-personal">
-    <h1>{t(user ? "workspace.profile.preferences" : "workspace.appearance.title")}</h1>
-    {user && <Card role="region" aria-label={t("workspace.profile.edit")}>
-      <h2>{t("workspace.profile.edit")}</h2>
-      <ProfileEditor user={user}/>
-    </Card>}
-    <Card>
-      {user && <h2>{t("workspace.appearance.title")}</h2>}
-      <AppearanceSection compact/>
-    </Card>
-  </main>;
+  return (
+    <main className="ac-page ac-personal">
+      <h1>{t(user ? "workspace.profile.preferences" : "workspace.appearance.title")}</h1>
+      {user && (
+        <Card role="region" aria-label={t("workspace.profile.edit")}>
+          <h2>{t("workspace.profile.edit")}</h2>
+          <ProfileEditor user={user} />
+        </Card>
+      )}
+      <Card>
+        {user && <h2>{t("workspace.appearance.title")}</h2>}
+        <AppearanceSection compact />
+      </Card>
+    </main>
+  );
 }

@@ -5,23 +5,27 @@ import { fileURLToPath } from "node:url";
 import { readManifest, workspacePackages } from "./workspace.mjs";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
-export const platforms = ["linux-x64-gnu", "linux-arm64-gnu", "linux-x64-musl", "darwin-arm64", "darwin-x64", "win32-x64-msvc"];
+export const platforms = [
+  "linux-x64-gnu",
+  "linux-arm64-gnu",
+  "linux-x64-musl",
+  "darwin-arm64",
+  "darwin-x64",
+  "win32-x64-msvc",
+];
 
 function serviceEngineDirs(base = root) {
   const dir = join(base, "services");
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && existsSync(join(dir, entry.name, "package.json")))
-    .map(entry => "services/" + entry.name)
+    .filter((entry) => entry.isDirectory() && existsSync(join(dir, entry.name, "package.json")))
+    .map((entry) => "services/" + entry.name)
     .sort();
 }
 
 export function engines(base = root) {
-  const dirs = [
-    ...workspacePackages(base).filter(dir => dir.startsWith("engines/")),
-    ...serviceEngineDirs(base),
-  ];
-  return dirs.flatMap(dir => {
+  const dirs = [...workspacePackages(base).filter((dir) => dir.startsWith("engines/")), ...serviceEngineDirs(base)];
+  return dirs.flatMap((dir) => {
     const { version, openWorkspace } = readManifest(base, dir);
     const engine = openWorkspace?.engine;
     if (!engine) return [];
@@ -45,8 +49,14 @@ export function engineWorkspaces(base = root) {
 }
 
 export function hostPlatform() {
-  const abi = process.platform === "linux" ? (process.report.getReport().header.glibcVersionRuntime ? "-gnu" : "-musl")
-    : process.platform === "win32" ? "-msvc" : "";
+  const abi =
+    process.platform === "linux"
+      ? process.report.getReport().header.glibcVersionRuntime
+        ? "-gnu"
+        : "-musl"
+      : process.platform === "win32"
+        ? "-msvc"
+        : "";
   return process.platform + "-" + process.arch + abi;
 }
 
@@ -60,7 +70,13 @@ export function engineFilename(engine, platform = hostPlatform()) {
 // A change to Rust code or packaging can leave Cargo.lock untouched. Pin the same inputs on
 // every host, including Windows checkouts with CRLF.
 export function engineRelease(base = root) {
-  const files = ["scripts/build-engines.mjs", "scripts/engines.mjs", "scripts/engine-licenses.mjs", "scripts/licenses.mjs", "LICENSE"];
+  const files = [
+    "scripts/build-engines.mjs",
+    "scripts/engines.mjs",
+    "scripts/engine-licenses.mjs",
+    "scripts/licenses.mjs",
+    "LICENSE",
+  ];
   function collect(dir) {
     for (const entry of readdirSync(join(base, dir), { withFileTypes: true })) {
       const name = entry.name;
@@ -75,7 +91,11 @@ export function engineRelease(base = root) {
   for (const dir of engineWorkspaces(base)) collect(dir);
   const digest = createHash("sha256");
   for (const file of files.sort()) {
-    digest.update(file).update("\0").update(readFileSync(join(base, file), "utf8").replaceAll("\r\n", "\n")).update("\0");
+    digest
+      .update(file)
+      .update("\0")
+      .update(readFileSync(join(base, file), "utf8").replaceAll("\r\n", "\n"))
+      .update("\0");
   }
   return "engines-" + digest.digest("hex").slice(0, 20);
 }

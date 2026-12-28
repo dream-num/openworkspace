@@ -1,11 +1,21 @@
-import { useEffect, useState } from "react";
 import { documentRoute } from "@open-workspace/core/navigation";
+import { useEffect, useState } from "react";
 import { appName, appOfKind, describe, kindById } from "../apps";
 import { CapabilityRefusal } from "../capabilities";
 import { FilePicker } from "../files/FilePicker";
 import { loadLocale, nounParams, translate, useT } from "../i18n";
 import { can, type Kind, type WorkspaceFile } from "../model";
-import { createFile, createFromUpload, deleteFile, filesChanged, openForCollaboration, readUpload, saveContent, sharingHere, updateFile } from "../storage";
+import {
+  createFile,
+  createFromUpload,
+  deleteFile,
+  filesChanged,
+  openForCollaboration,
+  readUpload,
+  saveContent,
+  sharingHere,
+  updateFile,
+} from "../storage";
 import { embedded } from "../text";
 import { Snackbar } from "../ui/Snackbar";
 import { convertFile } from "./convert-file";
@@ -22,9 +32,18 @@ async function snapshot(kind: Kind, source: File, exchange?: Exchange) {
     if (product) {
       await loadLocale();
       const now = Date.now();
-      data = await convertFile(product, {
-        id: crypto.randomUUID(), kind, name: source.name, parentId: null, createdAt: now, modifiedAt: now,
-      }, source);
+      data = await convertFile(
+        product,
+        {
+          id: crypto.randomUUID(),
+          kind,
+          name: source.name,
+          parentId: null,
+          createdAt: now,
+          modifiedAt: now,
+        },
+        source,
+      );
     }
   }
   if (!data) throw new Error(translate("workspace.theFileCouldNotBeImported"));
@@ -56,9 +75,10 @@ async function importFile(kind: Kind, parentId: string | null, source: File | Wo
   }
 
   // Drive authorizes a copy beside the original. Read only the new file, and leave PDF bytes on the server.
-  const copy = source instanceof File
-    ? await createFile(kind, parentId, { name, blob: source, importName: source.name })
-    : await createFromUpload(source.id, kind);
+  const copy =
+    source instanceof File
+      ? await createFile(kind, parentId, { name, blob: source, importName: source.name })
+      : await createFromUpload(source.id, kind);
   return fill(copy, async () => {
     let data: unknown;
     if (!serverImport) {
@@ -82,16 +102,27 @@ export function useImportNotice() {
   }, [result]);
   return {
     setResult,
-    view: result && <Snackbar className="toast fp-import-result" message={t("workspace.fileImport.created", { name: embedded(result.name) })}
-      actionLabel={t("workspace.openInNewTab")} onAction={() => {
-        window.open("#" + documentRoute(result.id), "_blank", "noopener,noreferrer");
-        setResult(undefined);
-      }}/>,
+    view: result && (
+      <Snackbar
+        className="toast fp-import-result"
+        message={t("workspace.fileImport.created", { name: embedded(result.name) })}
+        actionLabel={t("workspace.openInNewTab")}
+        onAction={() => {
+          window.open("#" + documentRoute(result.id), "_blank", "noopener,noreferrer");
+          setResult(undefined);
+        }}
+      />
+    ),
   };
 }
 
 /** Import leaves the source view mounted. Only the person's click on the result opens another tab. */
-export function useFileImport(kind: Kind, parentId: string | null, notice: ReturnType<typeof useImportNotice>, exchange?: Exchange) {
+export function useFileImport(
+  kind: Kind,
+  parentId: string | null,
+  notice: ReturnType<typeof useImportNotice>,
+  exchange?: Exchange,
+) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const app = appOfKind(kind);
@@ -103,17 +134,33 @@ export function useFileImport(kind: Kind, parentId: string | null, notice: Retur
       setOpen(false);
       notice.setResult({ id: created.id, name: source.name });
     } catch (error) {
-      if (error instanceof CapabilityRefusal && error.code === "invalid_input") throw new Error(t("workspace.theFileCouldNotBeImported"));
+      if (error instanceof CapabilityRefusal && error.code === "invalid_input")
+        throw new Error(t("workspace.theFileCouldNotBeImported"));
       throw error;
     }
   }
 
   return {
     active: open,
-    open: extensions?.length ? () => { notice.setResult(undefined); setOpen(true); } : undefined,
-    view: open && extensions ? <FilePicker title={t("workspace.fileImport.title", { app: app ? appName(app) : kind })}
-      action={t("workspace.fileImport.create", nounParams(describe(kind).label))} initialTab="upload" kinds={["upload"]}
-      acceptsFile={canImport} confirmFile={{ extensions, pending: t("workspace.importing"), run }}
-      onClose={() => setOpen(false)}/> : notice.view,
+    open: extensions?.length
+      ? () => {
+          notice.setResult(undefined);
+          setOpen(true);
+        }
+      : undefined,
+    view:
+      open && extensions ? (
+        <FilePicker
+          title={t("workspace.fileImport.title", { app: app ? appName(app) : kind })}
+          action={t("workspace.fileImport.create", nounParams(describe(kind).label))}
+          initialTab="upload"
+          kinds={["upload"]}
+          acceptsFile={canImport}
+          confirmFile={{ extensions, pending: t("workspace.importing"), run }}
+          onClose={() => setOpen(false)}
+        />
+      ) : (
+        notice.view
+      ),
   };
 }

@@ -4,5 +4,5 @@ export default {
   "forms.notify.newResponse.body": "‘{title}’에 대한 새 응답이 기록되었습니다.",
   "forms.notify.newResponse.title": "‘{title}’에 새 응답이 있습니다",
   "forms.notify.responseCopy.body": "‘{title}’에 제출한 응답이 저장되었습니다. 링크를 열어 확인하세요.",
-  "forms.notify.responseCopy.title": "‘{title}’에 제출한 응답 사본"
+  "forms.notify.responseCopy.title": "‘{title}’에 제출한 응답 사본",
 };

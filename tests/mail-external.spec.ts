@@ -12,7 +12,9 @@ import { call, closeAccounts, prepareAccounts, setAccountLanguage, visit } from 
  */
 
 let providers: { http: string; imap: number; smtp: number; child: ChildProcess } | undefined;
-test.afterAll(() => { providers?.child.kill(); });
+test.afterAll(() => {
+  providers?.child.kill();
+});
 
 async function startProviders() {
   if (providers) return providers;
@@ -26,12 +28,22 @@ async function startProviders() {
 }
 
 const control = (path: string, body: object) =>
-  fetch(`${providers!.http}/control/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  fetch(`${providers!.http}/control/${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
 
 async function setting(page: Page, key: string, value: unknown) {
-  const settings = await call<{ key: string; own?: { version: number } }[]>(page, "admin.setting.list", { scope: "organization" });
+  const settings = await call<{ key: string; own?: { version: number } }[]>(page, "admin.setting.list", {
+    scope: "organization",
+  });
   const expectedVersion = settings.find((entry) => entry.key === key)?.own?.version ?? 0;
-  await call(page, "admin.setting.change", value === undefined ? { key, expectedVersion } : { key, value, expectedVersion });
+  await call(
+    page,
+    "admin.setting.change",
+    value === undefined ? { key, expectedVersion } : { key, value, expectedVersion },
+  );
 }
 
 async function saveSetting(page: Page, name: string, value: string) {
@@ -43,7 +55,9 @@ async function saveSetting(page: Page, name: string, value: string) {
   await expect(change).toBeVisible();
 }
 
-test("MAIL-010: Mail setup explains incoming routes, preserves saved settings and separates notifications", async ({ browser }) => {
+test("MAIL-010: Mail setup explains incoming routes, preserves saved settings and separates notifications", async ({
+  browser,
+}) => {
   const accounts = await prepareAccounts(browser);
   const [admin] = accounts;
   const domain = `setup-${Date.now()}.example.test`;
@@ -71,10 +85,13 @@ test("MAIL-010: Mail setup explains incoming routes, preserves saved settings an
     await expect(admin.getByRole("tooltip")).toContainText("ClamAV");
     await admin.keyboard.press("Escape");
     const choices = admin.getByRole("group", { name: "Incoming mail route" }).getByRole("radio");
-    const positions = () => choices.evaluateAll(inputs => inputs.map(input => {
-      const { x, y } = input.getBoundingClientRect();
-      return [x, y];
-    }));
+    const positions = () =>
+      choices.evaluateAll((inputs) =>
+        inputs.map((input) => {
+          const { x, y } = input.getBoundingClientRect();
+          return [x, y];
+        }),
+      );
     const before = await positions();
     expect(before[0][1]).toBe(before[1][1]);
     expect(before[2][1]).toBe(before[3][1]);
@@ -108,7 +125,10 @@ test("MAIL-010: Mail setup explains incoming routes, preserves saved settings an
     await expect(admin.getByRole("link", { name: "Resume setup" })).toBeVisible();
     await admin.getByRole("button", { name: "Discard draft" }).click();
     await expect(admin.getByRole("link", { name: "Start setup" })).toBeVisible();
-    await expect(admin.getByRole("link", { name: "Open Workspace mail" })).toHaveAttribute("href", "#/admin/p/outbound.settings");
+    await expect(admin.getByRole("link", { name: "Open Workspace mail" })).toHaveAttribute(
+      "href",
+      "#/admin/p/outbound.settings",
+    );
     await admin.setViewportSize({ width: 390, height: 844 });
     await setAccountLanguage(admin, "zh-CN");
     await visit(admin, "#/admin/p/mail.settings/setup");
@@ -124,7 +144,9 @@ test("MAIL-010: Mail setup explains incoming routes, preserves saved settings an
   }
 });
 
-test("MAIL-007: resume a service draft, edit the saved domain and suggest it only while enabled", async ({ browser }) => {
+test("MAIL-007: resume a service draft, edit the saved domain and suggest it only while enabled", async ({
+  browser,
+}) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace");
   const [admin, member] = accounts;
   try {
@@ -144,7 +166,9 @@ test("MAIL-007: resume a service draft, edit the saved domain and suggest it onl
     await expect(admin.getByRole("link", { name: "Resume setup" })).toBeVisible();
     await admin.getByRole("link", { name: "Resume setup" }).click();
     await expect(admin.getByLabel("Service name")).toHaveValue("Research");
-    await expect(admin.getByRole("textbox", { name: "Incoming mail (IMAP)", exact: true })).toHaveValue("imap.example.test");
+    await expect(admin.getByRole("textbox", { name: "Incoming mail (IMAP)", exact: true })).toHaveValue(
+      "imap.example.test",
+    );
     await admin.getByRole("textbox", { name: "Outgoing mail (SMTP)", exact: true }).fill("smtp.example.test");
     await admin.getByRole("button", { name: "Save service" }).click();
     await admin.getByRole("link", { name: "Back to overview" }).click();
@@ -171,9 +195,14 @@ test("MAIL-007: resume a service draft, edit the saved domain and suggest it onl
 
     // An archived department remains visible until removed. Another sign-in option keeps the picker open.
     const legacy = await call<{ id: string }>(admin, "organization.department.create", { name: "Legacy mail" });
-    const { directory } = await call<{ directory: { version: number; services: object[] } }>(admin, "mail.admin.overview.get");
+    const { directory } = await call<{ directory: { version: number; services: object[] } }>(
+      admin,
+      "mail.admin.overview.get",
+    );
     const service = { ...directory.services[0], domain: "other.test", enabled: true, departments: [legacy.id] };
-    await call(admin, "mail.external.policy.set", { directory: { ...directory, services: [service], additional: true } });
+    await call(admin, "mail.external.policy.set", {
+      directory: { ...directory, services: [service], additional: true },
+    });
     await call(admin, "organization.department.archive", { id: legacy.id });
     await setting(admin, "mail.google.clientId", "org-app");
     await setting(admin, "mail.google.clientSecret", "org-app-secret");
@@ -192,13 +221,17 @@ test("MAIL-007: resume a service draft, edit the saved domain and suggest it onl
     await setting(admin, "mail.google.clientId", undefined);
     await setting(admin, "mail.google.clientSecret", undefined);
     const { directory } = await call<{ directory: { version: number } }>(admin, "mail.admin.overview.get");
-    await call(admin, "mail.external.policy.set", { directory: { version: directory.version, additional: true, services: [], primary: [] } });
+    await call(admin, "mail.external.policy.set", {
+      directory: { version: directory.version, additional: true, services: [], primary: [] },
+    });
     await setting(admin, "mail.imap.servers", undefined);
     await closeAccounts(accounts);
   }
 });
 
-test("MAIL-007: an administrator suggests approved servers and an employee can still choose manual setup", async ({ browser }) => {
+test("MAIL-007: an administrator suggests approved servers and an employee can still choose manual setup", async ({
+  browser,
+}) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace");
   const [admin, member] = accounts;
   try {
@@ -225,7 +258,9 @@ test("MAIL-007: an administrator suggests approved servers and an employee can s
     await expect(dialog.getByLabel("Password for apps")).toHaveValue("");
     await expect(dialog.getByRole("group", { name: "Incoming mail (IMAP)" })).toBeHidden();
     await dialog.getByText(/Advanced settings/).click();
-    await expect(dialog.getByRole("group", { name: "Incoming mail (IMAP)" }).getByLabel("Server")).toHaveValue("imap.example.test");
+    await expect(dialog.getByRole("group", { name: "Incoming mail (IMAP)" }).getByLabel("Server")).toHaveValue(
+      "imap.example.test",
+    );
     await expect(dialog.getByRole("group", { name: "Outgoing mail (SMTP)" }).getByLabel("Port")).toHaveValue("587");
     await dialog.getByRole("button", { name: "Back", exact: true }).click();
     await expect(dialog.getByRole("button", { name: "Research mail" })).toBeVisible();
@@ -250,12 +285,14 @@ test("MAIL-007: an administrator suggests approved servers and an employee can s
   }
 });
 
-test("MAIL-007: a business provider can be previewed, approved and recommended without granting mailbox access", async ({ browser }) => {
+test("MAIL-007: a business provider can be previewed, approved and recommended without granting mailbox access", async ({
+  browser,
+}) => {
   const accounts = await prepareAccounts(browser, "Ada Lovelace");
   const [admin, member] = accounts;
   const suggestion = async () => {
     const policy = await call<{ options: { provider: string; preset?: unknown }[] }>(admin, "mail.external.policy.get");
-    return policy.options.find(entry => entry.provider === "imap")?.preset;
+    return policy.options.find((entry) => entry.provider === "imap")?.preset;
   };
   try {
     await setting(admin, "mail.imap.servers", []);
@@ -295,7 +332,7 @@ test("MAIL-007: a business provider can be previewed, approved and recommended w
     await expect(dialog.getByLabel("应用授权码")).toHaveValue("");
     await expect(dialog.locator("input:visible")).toHaveCount(2);
     await expect(dialog.locator("details")).not.toHaveAttribute("open");
-    expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     await dialog.getByText(/高级设置/).click();
     await expect(dialog.locator('input[value="imap.exmail.qq.com"]')).toBeVisible();
     await dialog.locator('input[value="smtp.exmail.qq.com"]').fill("smtp.example.test");
@@ -309,7 +346,9 @@ test("MAIL-007: a business provider can be previewed, approved and recommended w
   }
 });
 
-test("MAIL-010: saving allowed servers enables Mail setup without a reload and the iCloud preset uses both hosts", async ({ browser }) => {
+test("MAIL-010: saving allowed servers enables Mail setup without a reload and the iCloud preset uses both hosts", async ({
+  browser,
+}) => {
   const accounts = await prepareAccounts(browser);
   const [admin] = accounts;
   try {
@@ -376,18 +415,21 @@ test("MAIL-EXT-003: smart sync is automatic and only administrators see the adva
     await expect(alerts).toBeEnabled();
     await expect(alerts).not.toBeChecked();
     await expect(settings.getByRole("combobox", { name: "缓存范围" })).toHaveValue("7");
-    expect(await settings.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await settings.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     await visit(member, "#/mail");
     await expect(member.locator(".ml-setup")).toBeVisible();
     await expect(member.locator(".ml-sync-settings")).toHaveCount(0);
   } finally {
-    for (const key of ["mail.sync.days", "mail.sync.background", "mail.sync.mode"]) await setting(admin, key, undefined).catch(() => undefined);
+    for (const key of ["mail.sync.days", "mail.sync.background", "mail.sync.mode"])
+      await setting(admin, key, undefined).catch(() => undefined);
     await setAccountLanguage(admin, "en-US");
     await closeAccounts(accounts);
   }
 });
 
-test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail connects Gmail and Microsoft 365, switches unified and per-account inboxes, syncs, and disconnects", async ({ browser }) => {
+test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail connects Gmail and Microsoft 365, switches unified and per-account inboxes, syncs, and disconnects", async ({
+  browser,
+}) => {
   test.setTimeout(240_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace");
   const [hedy, ada] = accounts;
@@ -424,7 +466,10 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await visit(hedy, "#/admin/p/mail.settings/external");
     const connectedRegion = hedy.getByRole("region", { name: "Mailboxes people connect" });
     const providersList = connectedRegion.getByRole("list", { name: "Where people may connect a mailbox" });
-    for (const [provider, name] of [["Google", "Gmail"], ["Microsoft", "Microsoft 365"]]) {
+    for (const [provider, name] of [
+      ["Google", "Gmail"],
+      ["Microsoft", "Microsoft 365"],
+    ]) {
       await hedy.getByRole("link", { name: new RegExp(`^${name}`) }).click();
       await saveSetting(hedy, `${provider} application's client id`, "org-app");
       await saveSetting(hedy, `${provider} application's client secret`, "org-app-secret");
@@ -449,21 +494,37 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     // 3. Admin re-enables external mail accounts in Admin › Apps › Mail.
     await allowExternal.check();
     await expect(imap).toBeEnabled();
-    await expect(connectedRegion.getByRole("list", { name: "Where people may connect a mailbox" })).toContainText("Offered");
+    await expect(connectedRegion.getByRole("list", { name: "Where people may connect a mailbox" })).toContainText(
+      "Offered",
+    );
 
     // Seed fake messages for both Gmail and Microsoft 365.
     await control("next", { provider: "gmail", address: "ada@gmail.test" });
     await control("next", { provider: "microsoft", address: "ada@contoso.test" });
-    await control("deliver", { provider: "gmail", to: "ada@gmail.test", from: "dave@example.com", subject: "Gmail Launch Brief", text: "Ready for launch." });
-    await control("deliver", { provider: "microsoft", to: "ada@contoso.test", from: "erin@contoso.test", subject: "M365 Budget Sheet", text: "Budget approved." });
+    await control("deliver", {
+      provider: "gmail",
+      to: "ada@gmail.test",
+      from: "dave@example.com",
+      subject: "Gmail Launch Brief",
+      text: "Ready for launch.",
+    });
+    await control("deliver", {
+      provider: "microsoft",
+      to: "ada@contoso.test",
+      from: "erin@contoso.test",
+      subject: "M365 Budget Sheet",
+      text: "Budget approved.",
+    });
 
     // A recommendation next to OAuth must keep the provider picker for the first mailbox.
     await setting(hedy, "mail.imap.servers", ["imap.example.test", "smtp.example.test"]);
-    await call(hedy, "mail.external.policy.set", { preset: {
-      displayName: "Research mail",
-      imap: { host: "imap.example.test", port: 993, security: "tls" },
-      smtp: { host: "smtp.example.test", port: 465, security: "tls" },
-    } });
+    await call(hedy, "mail.external.policy.set", {
+      preset: {
+        displayName: "Research mail",
+        imap: { host: "imap.example.test", port: 993, security: "tls" },
+        smtp: { host: "smtp.example.test", port: 465, security: "tls" },
+      },
+    });
 
     // 4. Ada connects Gmail and Microsoft 365 through OAuth callbacks.
     await visit(ada, "#/mail");
@@ -496,7 +557,10 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
 
     // 5. Switch to Unified ("All inboxes") view and verify messages from both accounts appear with account pills.
     await ada.getByRole("button", { name: "Mailbox: ada@contoso.test" }).click();
-    await ada.getByRole("menu", { name: "Mailboxes" }).getByRole("menuitemradio", { name: /All inboxes/ }).click();
+    await ada
+      .getByRole("menu", { name: "Mailboxes" })
+      .getByRole("menuitemradio", { name: /All inboxes/ })
+      .click();
     await expect(ada).toHaveURL(/#\/mail\/__all__\/inbox$/);
     const unifiedList = ada.getByRole("list", { name: "Messages" });
     await expect(unifiedList).toContainText("Gmail Launch Brief");
@@ -519,7 +583,7 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await ada.setViewportSize({ width: 390, height: 844 });
     const sender = ada.getByRole("region", { name: "Message from dave@example.com" }).locator(".ml-message-who");
     await expect(sender).toBeVisible();
-    expect(await sender.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await sender.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     expect(await ada.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await ada.setViewportSize({ width: 1440, height: 900 });
 
@@ -536,12 +600,26 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     await visit(ada, "#/files");
     await expect(ada.locator(".ml-message-who")).toHaveCount(0);
     const arrivals = async () => {
-      const page = await call<{ notifications: { link?: string; title: string }[] }>(ada, "notifications.notification.list", { app: "mail" });
-      return page.notifications.filter(entry => entry.link === "/#/mail/ada%40gmail.test/inbox").map(entry => entry.title);
+      const page = await call<{ notifications: { link?: string; title: string }[] }>(
+        ada,
+        "notifications.notification.list",
+        { app: "mail" },
+      );
+      return page.notifications
+        .filter((entry) => entry.link === "/#/mail/ada%40gmail.test/inbox")
+        .map((entry) => entry.title);
     };
     const before = await arrivals();
-    await control("deliver", { provider: "gmail", to: "ada@gmail.test", from: "dave@example.com", subject: "Private update", text: "Private body" });
-    await expect.poll(arrivals, { timeout: 50_000, intervals: [1000, 2000] }).toEqual(["You have new mail.", ...before]);
+    await control("deliver", {
+      provider: "gmail",
+      to: "ada@gmail.test",
+      from: "dave@example.com",
+      subject: "Private update",
+      text: "Private body",
+    });
+    await expect
+      .poll(arrivals, { timeout: 50_000, intervals: [1000, 2000] })
+      .toEqual(["You have new mail.", ...before]);
 
     // 7. Disconnect Gmail cleanly from Web Mail sidebar.
     await visit(ada, `#/mail/${encodeURIComponent("ada@gmail.test")}/inbox`);
@@ -555,7 +633,11 @@ test("MAT-EXT-02: Admin toggles external mail accounts policy while Web Mail con
     const adaId = members.find((member) => member.name === "Ada Lovelace")?.userId;
     if (adaId) await call(hedy, "mail.admin.account.end", { user: adaId }).catch(() => undefined);
     await setting(hedy, "mail.imap.servers", undefined).catch(() => undefined);
-    await call(hedy, "mail.external.policy.set", { clearPreset: true, allowed: true, providers: ["gmail", "microsoft", "imap"] }).catch(() => undefined);
+    await call(hedy, "mail.external.policy.set", {
+      clearPreset: true,
+      allowed: true,
+      providers: ["gmail", "microsoft", "imap"],
+    }).catch(() => undefined);
     await setting(hedy, "mail.google.clientId", undefined).catch(() => undefined);
     await setting(hedy, "mail.google.clientSecret", undefined).catch(() => undefined);
     await setting(hedy, "mail.microsoft.clientId", undefined).catch(() => undefined);

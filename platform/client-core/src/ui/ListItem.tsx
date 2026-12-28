@@ -13,7 +13,17 @@ export interface ListItemProps {
 }
 
 /** Shared list row (U7a) with leading/body/trailing slots, styled by the active pack via `.ow-ui-list-item`. */
-export function ListItem({ leading, title, subtitle, trailing, selected, href, onClick, className = "", "data-testid": testId }: ListItemProps) {
+export function ListItem({
+  leading,
+  title,
+  subtitle,
+  trailing,
+  selected,
+  href,
+  onClick,
+  className = "",
+  "data-testid": testId,
+}: ListItemProps) {
   const cls = `ow-ui-list-item ${className}`.trim();
   const body = (
     <>
@@ -26,10 +36,28 @@ export function ListItem({ leading, title, subtitle, trailing, selected, href, o
     </>
   );
   if (href !== undefined) {
-    return <a href={href} className={cls} data-selected={selected ? "" : undefined} data-testid={testId} onClick={onClick}>{body}</a>;
+    return (
+      <a href={href} className={cls} data-selected={selected ? "" : undefined} data-testid={testId} onClick={onClick}>
+        {body}
+      </a>
+    );
   }
   if (onClick) {
-    return <button type="button" className={cls} data-selected={selected ? "" : undefined} data-testid={testId} onClick={onClick}>{body}</button>;
+    return (
+      <button
+        type="button"
+        className={cls}
+        data-selected={selected ? "" : undefined}
+        data-testid={testId}
+        onClick={onClick}
+      >
+        {body}
+      </button>
+    );
   }
-  return <div className={cls} data-selected={selected ? "" : undefined} data-testid={testId}>{body}</div>;
+  return (
+    <div className={cls} data-selected={selected ? "" : undefined} data-testid={testId}>
+      {body}
+    </div>
+  );
 }

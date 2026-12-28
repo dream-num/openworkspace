@@ -77,8 +77,11 @@ test("the drawer of a product home keeps its groups as the interface pack arrang
   await expect(drawer.getByRole("button", { name: "Settings" })).toBeVisible();
   // Google's drawer (interfaces/google/arrange/navigation.ts): the product's head, the apps that make files, the
   // page's own actions, then Drive, each group divided, and the note on where files are kept.
-  const shape = await drawer.evaluate((nav) => [...nav.children].map((child) => child.tagName === "HR" ? "|" : child.tagName.toLowerCase())
-    .filter((tag, index, all) => tag === "|" || tag !== all[index - 1]));
+  const shape = await drawer.evaluate((nav) =>
+    [...nav.children]
+      .map((child) => (child.tagName === "HR" ? "|" : child.tagName.toLowerCase()))
+      .filter((tag, index, all) => tag === "|" || tag !== all[index - 1]),
+  );
   expect(shape).toEqual(["a", "|", "a", "|", "button", "|", "a", "|", "p"]);
   await expect(drawer.getByRole("link", { name: "Docs home" })).toHaveText("Docs");
   await expect(drawer.getByRole("link").last()).toHaveAccessibleName("Drive");
@@ -115,8 +118,13 @@ test("the launcher opens the personal address book and its product bar opens oth
 
   await book.getByLabel("Apps").click();
   const links = book.locator(".popover.apps a");
-  expect(await links.evaluateAll(items => items.every(item => item.getAttribute("target") === "_blank"))).toBe(true);
-  const [drive] = await Promise.all([book.waitForEvent("popup"), book.locator(".apps-card").getByRole("link", { name: "Drive", exact: true }).click()]);
+  expect(await links.evaluateAll((items) => items.every((item) => item.getAttribute("target") === "_blank"))).toBe(
+    true,
+  );
+  const [drive] = await Promise.all([
+    book.waitForEvent("popup"),
+    book.locator(".apps-card").getByRole("link", { name: "Drive", exact: true }).click(),
+  ]);
   await expect(drive.getByRole("heading", { name: "Welcome to Drive" })).toBeVisible();
   await expect(book.getByRole("heading", { name: "My contacts" })).toBeVisible();
   await drive.close();
@@ -135,7 +143,9 @@ test("a file's link opens the file, as a shared link or an app would", async ({ 
   await expect(page.getByRole("heading", { name: "File unavailable" })).toBeVisible();
 });
 
-test("opening and closing an untouched spreadsheet template does not save duplicates, and Available offline toggles cleanly", async ({ page }) => {
+test("opening and closing an untouched spreadsheet template does not save duplicates, and Available offline toggles cleanly", async ({
+  page,
+}) => {
   await page.goto("/#/sheet");
   await expect(page.locator(".ph-card-title")).toHaveText(["Budget tracker", "Roadmap", "Inventory"]);
 
@@ -174,12 +184,18 @@ test("opening and closing an untouched spreadsheet template does not save duplic
 
   await page.reload();
   await row.getByRole("button", { name: "Actions for Q4 Budget" }).click();
-  await expect(page.getByRole("menuitemcheckbox", { name: "Available offline" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("menuitemcheckbox", { name: "Available offline" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
   await page.getByRole("menuitemcheckbox", { name: "Available offline" }).click();
   await expect(page.getByRole("status")).toContainText("Removed from offline access");
 
   await row.getByRole("button", { name: "Actions for Q4 Budget" }).click();
-  await expect(page.getByRole("menuitemcheckbox", { name: "Available offline" })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("menuitemcheckbox", { name: "Available offline" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
 });
 
 test("the launcher keeps its full spacing when the offered apps fit", async ({ page }) => {
@@ -192,7 +208,10 @@ test("the launcher keeps its full spacing when the offered apps fit", async ({ p
   await expect(popup.getByRole("link").last()).toBeInViewport({ ratio: 1 });
 });
 
-test("the launcher starts with Workbench and Admin and fits all apps in English and Chinese", async ({ page, request }, info) => {
+test("the launcher starts with Workbench and Admin and fits all apps in English and Chinese", async ({
+  page,
+  request,
+}, info) => {
   // A connected mailbox puts Tasks on a third row in Communication.
   await offerMailbox(page);
   await page.goto("/?pack=google#/files");
@@ -204,13 +223,30 @@ test("the launcher starts with Workbench and Admin and fits all apps in English 
 
   await expect(card.locator(".apps-group-title")).toHaveText(["Communication", "Files & creation", "Workflows"]);
   await expect(card.getByRole("region", { name: "Communication" }).locator("a > span:nth-child(2)")).toHaveText([
-    "Mail", "Meet", "Chat", "Contacts", "Groups", "Calendar", "Tasks",
+    "Mail",
+    "Meet",
+    "Chat",
+    "Contacts",
+    "Groups",
+    "Calendar",
+    "Tasks",
   ]);
   await expect(card.getByRole("region", { name: "Files & creation" }).locator("a > span:nth-child(2)")).toHaveText([
-    "Drive", "Docs", "Smart Docs", "Sheets", "Slides", "Smart Tables", "Whiteboard", "PDF",
+    "Drive",
+    "Docs",
+    "Smart Docs",
+    "Sheets",
+    "Slides",
+    "Smart Tables",
+    "Whiteboard",
+    "PDF",
   ]);
   await expect(card.getByRole("region", { name: "Workflows" }).locator("a > span:nth-child(2)")).toHaveText([
-    "Studio", "Approvals", "Projects", "Forms", "Sites",
+    "Studio",
+    "Approvals",
+    "Projects",
+    "Forms",
+    "Sites",
   ]);
   const shortcuts = card.locator('[data-variant="row"]:first-child');
   const popup = page.locator(".popover.apps .popover-items");
@@ -223,27 +259,42 @@ test("the launcher starts with Workbench and Admin and fits all apps in English 
     await expect(links.locator(":scope > svg")).toHaveCount(0);
     await expect(links.first()).toBeInViewport({ ratio: 1 });
     await expect(card.getByRole("link").last()).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => popup.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0);
-    const tiles = await card.getByRole("region").getByRole("link").evaluateAll(apps => apps.map(app => {
-      const { x, y, width, height } = app.getBoundingClientRect();
-      const label = app.children[1];
-      const singleLine = label.clientHeight <= parseFloat(getComputedStyle(label).lineHeight);
-      return { x, y, width, height, singleLine, clipped: label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight };
-    }));
-    expect(tiles.filter(tile => tile.width !== tile.height || !tile.singleLine || tile.clipped)).toEqual([]);
+    await expect.poll(() => popup.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+    const tiles = await card
+      .getByRole("region")
+      .getByRole("link")
+      .evaluateAll((apps) =>
+        apps.map((app) => {
+          const { x, y, width, height } = app.getBoundingClientRect();
+          const label = app.children[1];
+          const singleLine = label.clientHeight <= parseFloat(getComputedStyle(label).lineHeight);
+          return {
+            x,
+            y,
+            width,
+            height,
+            singleLine,
+            clipped: label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight,
+          };
+        }),
+      );
+    expect(tiles.filter((tile) => tile.width !== tile.height || !tile.singleLine || tile.clipped)).toEqual([]);
     const [first, , third, fourth] = tiles;
     expect(third.y).toBe(first.y);
     expect(fourth.x).toBe(first.x);
     expect(fourth.y).toBeGreaterThan(first.y);
     await expect(shortcuts).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    const [left, right] = await links.evaluateAll(rows => rows.map(row => {
-      const { top, left, right, width, height } = row.getBoundingClientRect();
-      const label = row.children[1];
-      const style = getComputedStyle(row);
-      const pill = parseFloat(style.borderRadius) >= height / 2 && style.backgroundColor !== "rgba(0, 0, 0, 0)";
-      const offset = row.children[0].getBoundingClientRect().left - left - (right - label.getBoundingClientRect().right);
-      return { top, left, right, width, pill, offset, clipped: label.scrollWidth > label.clientWidth };
-    }));
+    const [left, right] = await links.evaluateAll((rows) =>
+      rows.map((row) => {
+        const { top, left, right, width, height } = row.getBoundingClientRect();
+        const label = row.children[1];
+        const style = getComputedStyle(row);
+        const pill = parseFloat(style.borderRadius) >= height / 2 && style.backgroundColor !== "rgba(0, 0, 0, 0)";
+        const offset =
+          row.children[0].getBoundingClientRect().left - left - (right - label.getBoundingClientRect().right);
+        return { top, left, right, width, pill, offset, clipped: label.scrollWidth > label.clientWidth };
+      }),
+    );
     expect(left.top).toBe(right.top);
     expect(left.right).toBeLessThan(right.left);
     expect(left.width).toBeCloseTo(right.width, 0);
@@ -271,7 +322,7 @@ test("the launcher starts with Workbench and Admin and fits all apps in English 
   await expect(mail.locator(".product-icon")).toHaveCSS("outline-style", "solid");
   await page.setViewportSize({ width: 360, height: 550 });
   await expect(popup).toHaveAttribute("data-launcher-size", "minimum");
-  await expect.poll(() => popup.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+  await expect.poll(() => popup.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
   const last = card.getByRole("link").last();
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport({ ratio: 1 });
@@ -293,13 +344,30 @@ test("the launcher starts with Workbench and Admin and fits all apps in English 
     await page.getByRole("button", { name: "应用", exact: true }).click();
     await expect(card.locator(".apps-group-title")).toHaveText(["沟通与日程", "云盘与文档", "工作流"]);
     await expect(card.getByRole("region", { name: "沟通与日程" }).locator("a > span:nth-child(2)")).toHaveText([
-      "邮件", "会议", "聊天", "通讯录", "群组", "日历", "任务",
+      "邮件",
+      "会议",
+      "聊天",
+      "通讯录",
+      "群组",
+      "日历",
+      "任务",
     ]);
     await expect(card.getByRole("region", { name: "云盘与文档" }).locator("a > span:nth-child(2)")).toHaveText([
-      "云端硬盘", "文档", "智能文档", "表格", "幻灯片", "智能表格", "白板", "PDF",
+      "云端硬盘",
+      "文档",
+      "智能文档",
+      "表格",
+      "幻灯片",
+      "智能表格",
+      "白板",
+      "PDF",
     ]);
     await expect(card.getByRole("region", { name: "工作流" }).locator("a > span:nth-child(2)")).toHaveText([
-      "自动化", "审批中心", "项目", "表单", "网站",
+      "自动化",
+      "审批中心",
+      "项目",
+      "表单",
+      "网站",
     ]);
     await checkLauncher("工作台", "管理控制台");
     await info.attach("launcher-admin", { body: await card.screenshot(), contentType: "image/png" });

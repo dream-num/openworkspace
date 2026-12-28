@@ -1,9 +1,9 @@
-import type { types } from "mediasoup-client";
 import type { IceServer, TrackSource } from "@open-workspace/core/call";
 import type { MediaDtlsParameters, MediaRtpCapabilities, MediaRtpParameters } from "@open-workspace/core/media-service";
+import type { types } from "mediasoup-client";
 import { cameraProfile, priorityProfile } from "./camera-layers.ts";
-import { bufferScreen, watchGallery } from "./gallery.ts";
 import { watchCameraUplink } from "./camera-uplink.ts";
+import { bufferScreen, watchGallery } from "./gallery.ts";
 import type { MediaDevice, TransportHandlers } from "./session.ts";
 
 /*
@@ -29,7 +29,9 @@ import type { MediaDevice, TransportHandlers } from "./session.ts";
  */
 
 /** What this needs of mediasoup-client: the one call that makes a device for the browser it runs in. */
-export interface MediaEngine { Device: { factory(options?: types.DeviceOptions): Promise<types.Device> } }
+export interface MediaEngine {
+  Device: { factory(options?: types.DeviceOptions): Promise<types.Device> };
+}
 
 export interface MediaDeviceOptions {
   meeting?: boolean;
@@ -61,10 +63,12 @@ export async function loadMediaDevice(options: MediaDeviceOptions = {}): Promise
   }
   const { iceServers } = options;
   let policy: RTCIceTransportPolicy | undefined = options.iceTransportPolicy;
-  const hasRelay = Boolean(iceServers?.some((server) => {
-    const urls = Array.isArray(server.urls) ? server.urls : [server.urls];
-    return urls.some((url) => /^turns?:/i.test(url.trim()));
-  }));
+  const hasRelay = Boolean(
+    iceServers?.some((server) => {
+      const urls = Array.isArray(server.urls) ? server.urls : [server.urls];
+      return urls.some((url) => /^turns?:/i.test(url.trim()));
+    }),
+  );
 
   /** A transport's connection is asked of the server the first time the transport is used; a failed one is reported once. */
   function wire(transport: types.Transport, handlers: TransportHandlers) {
@@ -83,7 +87,12 @@ export async function loadMediaDevice(options: MediaDeviceOptions = {}): Promise
     if (servers?.length) await transport.updateIceServers({ iceServers: servers });
     await transport.restartIce({ iceParameters: iceParameters as types.IceParameters });
   };
-  const optionsOf = (description: { id: string; iceParameters: unknown; iceCandidates: unknown; dtlsParameters: unknown }): types.TransportOptions => ({
+  const optionsOf = (description: {
+    id: string;
+    iceParameters: unknown;
+    iceCandidates: unknown;
+    dtlsParameters: unknown;
+  }): types.TransportOptions => ({
     id: description.id,
     iceParameters: description.iceParameters as types.IceParameters,
     iceCandidates: description.iceCandidates as types.IceCandidate[],
@@ -94,7 +103,8 @@ export async function loadMediaDevice(options: MediaDeviceOptions = {}): Promise
 
   return {
     async load(routerRtpCapabilities) {
-      if (!device.loaded) await device.load({ routerRtpCapabilities: routerRtpCapabilities as unknown as types.RtpCapabilities });
+      if (!device.loaded)
+        await device.load({ routerRtpCapabilities: routerRtpCapabilities as unknown as types.RtpCapabilities });
       return device.recvRtpCapabilities as unknown as MediaRtpCapabilities;
     },
     canProduce: (kind) => device.loaded && device.canProduce(kind),
@@ -108,16 +118,35 @@ export async function loadMediaDevice(options: MediaDeviceOptions = {}): Promise
       const transport = device.createSendTransport(optionsOf(description));
       wire(transport, handlers);
       transport.on("produce", ({ rtpParameters, appData }, done, failed) => {
-        handlers.produce(appData.source as TrackSource, rtpParameters as unknown as MediaRtpParameters).then((id) => done({ id }), failed);
+        handlers
+          .produce(appData.source as TrackSource, rtpParameters as unknown as MediaRtpParameters)
+          .then((id) => done({ id }), failed);
       });
       return {
         async produce(track, source) {
-          const profile = options.meeting && source === "camera"
-            ? cameraProfile(source, device.handlerName, device.sendRtpCapabilities.codecs, track.getSettings(), navigator.hardwareConcurrency)
-            : undefined;
-          const priority = options.meeting && (source === "microphone" || source === "screen-audio" || source === "screen") && device.handlerName === "Chrome111"
-            ? priorityProfile() : undefined;
-          const producer = await transport.produce({ track, stopTracks: false, appData: { source }, ...profile, ...priority });
+          const profile =
+            options.meeting && source === "camera"
+              ? cameraProfile(
+                  source,
+                  device.handlerName,
+                  device.sendRtpCapabilities.codecs,
+                  track.getSettings(),
+                  navigator.hardwareConcurrency,
+                )
+              : undefined;
+          const priority =
+            options.meeting &&
+            (source === "microphone" || source === "screen-audio" || source === "screen") &&
+            device.handlerName === "Chrome111"
+              ? priorityProfile()
+              : undefined;
+          const producer = await transport.produce({
+            track,
+            stopTracks: false,
+            appData: { source },
+            ...profile,
+            ...priority,
+          });
           if (profile) watchCameraUplink(producer);
           return {
             pause: () => producer.pause(),
@@ -132,11 +161,19 @@ export async function loadMediaDevice(options: MediaDeviceOptions = {}): Promise
     },
     recvTransport(description, handlers) {
       const transport = device.createRecvTransport(optionsOf(description));
-      const gallery = options.meeting && device.handlerName === "Chrome111" ? watchGallery(transport, handlers.galleryChanged) : undefined;
+      const gallery =
+        options.meeting && device.handlerName === "Chrome111"
+          ? watchGallery(transport, handlers.galleryChanged)
+          : undefined;
       wire(transport, handlers);
       return {
         async consume(consumer) {
-          const made = await transport.consume({ id: consumer.id, producerId: consumer.producer, kind: consumer.kind, rtpParameters: consumer.rtpParameters as unknown as types.RtpParameters });
+          const made = await transport.consume({
+            id: consumer.id,
+            producerId: consumer.producer,
+            kind: consumer.kind,
+            rtpParameters: consumer.rtpParameters as unknown as types.RtpParameters,
+          });
           if (gallery && consumer.source === "screen") bufferScreen(made);
           return { track: made.track, held: gallery?.(made, consumer.source), close: () => made.close() };
         },

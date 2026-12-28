@@ -4,13 +4,16 @@ export default {
   "meet.phone.inactiveReason": "관리자가 이 구성원의 로그인을 활성화해야 전화를 걸 수 있습니다.",
   "meet.phone.cardExtension": "내선 번호: {number}",
   "meet.phone.callExtension": "{from}에서 내선 {number}번으로 전화 걸기",
-  "meet.phone.extensionUnavailable": "이 내선 번호는 더 이상 사용할 수 없습니다. 프로필 카드를 확인한 후 다시 시도하세요.",
-  "meet.phone.refused": "통화에 실패했습니다. 번호를 확인하고 전화를 건 시각과 표시된 오류 코드를 관리자에게 알려 주세요.",
+  "meet.phone.extensionUnavailable":
+    "이 내선 번호는 더 이상 사용할 수 없습니다. 프로필 카드를 확인한 후 다시 시도하세요.",
+  "meet.phone.refused":
+    "통화에 실패했습니다. 번호를 확인하고 전화를 건 시각과 표시된 오류 코드를 관리자에게 알려 주세요.",
   "meet.phone.hold": "통화 보류",
   "meet.phone.resume": "통화 재개",
   "meet.phone.held": "통화 보류 중",
   "meet.phone.transfer": "통화 전환",
-  "meet.phone.transferHint": "내선 전화가 울리기 시작하면 통화에서 나가게 됩니다. 아무도 받지 않으면 통화가 종료됩니다.",
+  "meet.phone.transferHint":
+    "내선 전화가 울리기 시작하면 통화에서 나가게 됩니다. 아무도 받지 않으면 통화가 종료됩니다.",
   "meet.phone.choose": "내선 번호 선택",
   "meet.phone.transferred": "통화 전환됨",
   "meet.phone.elsewhere": "다른 곳에서 받음",
@@ -128,7 +131,8 @@ export default {
   "meet.effects.personal": "흐림 및 개인 배경",
   "meet.effects.upload": "배경 이미지 추가",
   "meet.effects.invalid": "10 MB 이하의 유효한 JPG, PNG 또는 WebP 이미지를 선택하세요.",
-  "meet.effects.private": "이 회의 동안 이미지는 이 기기에만 저장됩니다. 다른 사람은 내 영상에서 이미지를 볼 수 있습니다.",
+  "meet.effects.private":
+    "이 회의 동안 이미지는 이 기기에만 저장됩니다. 다른 사람은 내 영상에서 이미지를 볼 수 있습니다.",
   "meet.effects.home": "아늑한 집",
   "meet.effects.business": "업무용",
   "meet.effects.scenery": "풍경",
@@ -147,7 +151,8 @@ export default {
   "meet.effects.missing": "이 배경을 불러올 수 없습니다. 다시 시도하세요.",
   "meet.effects.colors": "색상",
   "meet.agent.awaiting": "{name} 님이 들었습니다. 무엇을 할까요?",
-  "meet.agent.disclosure": "통화 중인 다른 사람도 내 목소리를 들을 수 있습니다. 듣는 동안 워크스페이스 음성 서비스가 마이크 입력을 텍스트로 변환합니다. 에이전트에게 한 요청만 비공개 채팅에 들어갑니다.",
+  "meet.agent.disclosure":
+    "통화 중인 다른 사람도 내 목소리를 들을 수 있습니다. 듣는 동안 워크스페이스 음성 서비스가 마이크 입력을 텍스트로 변환합니다. 에이전트에게 한 요청만 비공개 채팅에 들어갑니다.",
   "meet.agent.tools": "{name}의 비공개 에이전트 도구",
   "meet.agent.stopNow": "듣기 중지",
   "meet.agent.start": "{name}에게 내 마이크 소리 듣기 허용",
@@ -207,7 +212,8 @@ export default {
   "meet.home.viewInvitation": "초대 보기",
   "meet.home.manageSchedule": "일정 관리",
   "meet.home.openCalendar": "캘린더 열기",
-  "meet.home.callsOff": "조직에서 통화를 껐습니다. 회의를 계획하고 공유할 수는 있습니다. 관리자가 관리 › 앱에서 통화를 켜야 회의를 시작하거나 참여할 수 있습니다.",
+  "meet.home.callsOff":
+    "조직에서 통화를 껐습니다. 회의를 계획하고 공유할 수는 있습니다. 관리자가 관리 › 앱에서 통화를 켜야 회의를 시작하거나 참여할 수 있습니다.",
   "meet.home.nothingToday": "오늘 예정된 회의가 없습니다",
   "meet.home.nothingTodayText": "만들었거나 초대받은 회의가 여기에 표시됩니다.",
   "meet.home.now": "지금",
@@ -242,7 +248,8 @@ export default {
   "meet.green.more": "외 {count}명",
   "meet.recording.unavailable": "자동 녹화를 시작할 수 없습니다. AI 회의록을 열어 세부정보를 확인하세요.",
   "meet.green.bothHint": "AI 회의록과 스크립트를 위해 이 회의를 영상으로 녹화합니다.",
-  "meet.green.recordingAccess": "기본적으로 주최자만 회의록과 스크립트를 볼 수 있습니다. 초대된 동료는 녹화본을 재생할 수 있습니다.",
+  "meet.green.recordingAccess":
+    "기본적으로 주최자만 회의록과 스크립트를 볼 수 있습니다. 초대된 동료는 녹화본을 재생할 수 있습니다.",
   "meet.green.legacyVideo": "이전 설정에 따라 영상이 녹화됩니다. 요약과 스크립트를 추가하려면 회의록을 켜세요.",
   "meet.green.scheduledVideo": "영상 녹화가 예약되어 있습니다. AI 회의록은 사용할 수 없습니다.",
   "meet.green.scheduledAudio": "음성 녹음이 예약되어 있습니다. AI 회의록은 사용할 수 없습니다.",
@@ -260,7 +267,8 @@ export default {
   "meet.green.microphone": "마이크",
   "meet.green.speaker": "스피커",
   "meet.green.systemSpeaker": "시스템 기본값",
-  "meet.green.speakerWhy": "이 브라우저에서는 페이지가 스피커를 선택할 수 없습니다. 시스템에서 사용하는 스피커로 소리가 재생됩니다.",
+  "meet.green.speakerWhy":
+    "이 브라우저에서는 페이지가 스피커를 선택할 수 없습니다. 시스템에서 사용하는 스피커로 소리가 재생됩니다.",
   "meet.green.camera": "카메라",
   "meet.camera.paused": "카메라가 일시 중지되었습니다.",
   "meet.camera.ended": "카메라가 중지되었습니다. 껐다 켜서 다시 시도하세요.",
@@ -320,7 +328,8 @@ export default {
   "meet.call.you": "나",
   "meet.call.handRaised": "손을 들었습니다",
   "meet.call.mediaUnavailable": "이 통화에서는 오디오, 영상 및 화면 공유를 사용할 수 없습니다.",
-  "meet.call.mediaUnreachable": "현재 오디오와 영상을 사용할 수 없습니다. 통화에 참여 중입니다. 나간 뒤 다시 참여해 보세요.",
+  "meet.call.mediaUnreachable":
+    "현재 오디오와 영상을 사용할 수 없습니다. 통화에 참여 중입니다. 나간 뒤 다시 참여해 보세요.",
   "meet.call.mediaConnecting": "오디오 및 영상 설정 중…",
   "meet.call.media.reconnecting": "오디오 및 영상 다시 연결 중…",
   "meet.call.personReconnecting": "다시 연결 중…",
@@ -342,7 +351,8 @@ export default {
   "meet.devices.unlock": "마이크와 스피커 목록을 보려면 마이크 액세스를 허용하세요.",
   "meet.devices.unnamed": "기기 {number}",
   "meet.call.media.no_device": "통화에 참여했습니다. 이 브라우저에서 오디오와 영상을 시작하지 못했습니다.",
-  "meet.call.media.unsupported": "이 브라우저는 통화에 쓰이는 오디오 및 영상 형식(Opus, VP8, H.264)을 지원하지 않습니다.",
+  "meet.call.media.unsupported":
+    "이 브라우저는 통화에 쓰이는 오디오 및 영상 형식(Opus, VP8, H.264)을 지원하지 않습니다.",
   "meet.call.media.ended": "이 기기의 오디오와 영상이 종료되었습니다. 계속하려면 나간 뒤 다시 참여하세요.",
   "meet.call.publishNotAllowed": "통화 규칙에 따라 이 기능을 켤 수 없습니다.",
   "meet.call.cannotSend": "이 브라우저는 통화에서 이 콘텐츠를 보낼 때 쓰는 형식을 지원하지 않습니다.",
@@ -371,7 +381,8 @@ export default {
   "meet.recording.noMicrophone": "마이크 오디오가 녹음되지 않아 스크립트와 요약을 제공할 수 없습니다.",
   "meet.recording.preparingNotes": "스크립트와 요약 준비 중…",
   "meet.recording.audioActive": "다시 들을 수 있도록 오디오를 저장 중입니다.",
-  "meet.recording.upgradeHint": "지금까지 녹음한 오디오는 유지됩니다. 이제부터 카메라와 공유 화면도 같은 녹화본에 포함됩니다. 스크립트는 영상에 맞춰 표시됩니다.",
+  "meet.recording.upgradeHint":
+    "지금까지 녹음한 오디오는 유지됩니다. 이제부터 카메라와 공유 화면도 같은 녹화본에 포함됩니다. 스크립트는 영상에 맞춰 표시됩니다.",
   "meet.recording.addVideo": "회의록에 영상 추가",
   "meet.recording.startNotes": "AI 회의록 시작",
   "meet.recording.videoNotesPill": "영상 녹화 중 · AI 회의록",
@@ -383,11 +394,15 @@ export default {
   "meet.recording.stopNotesText": "녹음·녹화가 중지됩니다. 주최자는 지금까지의 회의 요약, 스크립트, 녹화본을 받습니다.",
   "meet.recording.notesUnavailable": "회의 메모를 사용하려면 스크립트 작성과 회의록을 활성화해야 합니다.",
   "meet.recording.title": "영상 통화 녹화",
-  "meet.recording.tracks": "영상 녹화 시 소리, 카메라, 공유 화면을 함께 저장합니다. 영상 소스가 없으면 오디오만 저장합니다.",
-  "meet.recording.private": "녹음·녹화본은 시작한 사람의 소유입니다. 소유자가 공유하기 전까지 다른 사람은 재생하거나 다운로드할 수 없습니다.",
-  "meet.recording.encryption": "통화는 전송 중 암호화되지만 종단 간 암호화는 적용되지 않아 워크스페이스에서 녹음·녹화할 수 있습니다.",
+  "meet.recording.tracks":
+    "영상 녹화 시 소리, 카메라, 공유 화면을 함께 저장합니다. 영상 소스가 없으면 오디오만 저장합니다.",
+  "meet.recording.private":
+    "녹음·녹화본은 시작한 사람의 소유입니다. 소유자가 공유하기 전까지 다른 사람은 재생하거나 다운로드할 수 없습니다.",
+  "meet.recording.encryption":
+    "통화는 전송 중 암호화되지만 종단 간 암호화는 적용되지 않아 워크스페이스에서 녹음·녹화할 수 있습니다.",
   "meet.recording.requestNotes": "비공개 회의록 요청",
-  "meet.recording.notesScope": "전체 녹음·녹화의 비공개 요약과 스크립트를 받으세요. 구절을 선택하면 해당 부분이 재생됩니다.",
+  "meet.recording.notesScope":
+    "전체 녹음·녹화의 비공개 요약과 스크립트를 받으세요. 구절을 선택하면 해당 부분이 재생됩니다.",
   "meet.recording.notesRequested": "이 녹음·녹화본의 비공개 회의록을 요청했습니다.",
   "meet.recording.start": "녹화 시작",
   "meet.recording.stop": "녹음·녹화 중지",
@@ -419,7 +434,8 @@ export default {
   "meet.recording.state.ready": "준비됨",
   "meet.recording.state.partial": "일부 저장됨",
   "meet.recording.state.failed": "저장되지 않음",
-  "meet.recording.drive": "녹음·녹화본은 회의 주최자의 드라이브에 있는 ‘Meet Recordings’ 폴더에 저장됩니다. 예약된 회의 시간에 시작한 경우 조직 내 초대받은 사람은 재생할 수 있습니다. 그 외에는 주최자의 공유가 필요합니다.",
+  "meet.recording.drive":
+    "녹음·녹화본은 회의 주최자의 드라이브에 있는 ‘Meet Recordings’ 폴더에 저장됩니다. 예약된 회의 시간에 시작한 경우 조직 내 초대받은 사람은 재생할 수 있습니다. 그 외에는 주최자의 공유가 필요합니다.",
   "meet.minutes.edit": "요점 수정",
   "meet.minutes.editText": "요점 내용",
   "meet.minutes.save": "변경사항 저장",
@@ -439,7 +455,8 @@ export default {
   "meet.minutes.openTask": "작업 열기",
   "meet.minutes.proposeTasks": "담당자에게 실행 항목 제안",
   "meet.minutes.evidenceAccess": "회의 근거 자료 공유",
-  "meet.minutes.evidenceScope": "직원은 전체 녹음·녹화본, 스크립트와 회의록을 열 수 있습니다. 직접 부여한 뷰어 권한을 삭제해도 다른 역할과 그룹 또는 폴더를 통한 액세스 권한은 유지됩니다.",
+  "meet.minutes.evidenceScope":
+    "직원은 전체 녹음·녹화본, 스크립트와 회의록을 열 수 있습니다. 직접 부여한 뷰어 권한을 삭제해도 다른 역할과 그룹 또는 폴더를 통한 액세스 권한은 유지됩니다.",
   "meet.minutes.evidenceEmployee": "직원 선택",
   "meet.minutes.shareEvidence": "{name} 님과 공유",
   "meet.minutes.unshareEvidence": "{name} 님의 보기 권한 삭제",
@@ -463,7 +480,8 @@ export default {
   "meet.minutes.state.running": "회의록 초안 작성 중",
   "meet.minutes.state.ready": "회의록 준비 완료",
   "meet.minutes.state.partial": "회의록 일부가 불완전합니다.",
-  "meet.minutes.modelDenied": "제공업체가 모델 액세스를 거부했습니다. 관리자가 연결을 확인하거나 회의록에 사용 가능한 예비 모델을 지정할 수 있습니다.",
+  "meet.minutes.modelDenied":
+    "제공업체가 모델 액세스를 거부했습니다. 관리자가 연결을 확인하거나 회의록에 사용 가능한 예비 모델을 지정할 수 있습니다.",
   "meet.minutes.state.failed": "회의록을 생성할 수 없습니다. 모델과 출처 권한을 확인하세요.",
   "meet.minutes.state.cancelled": "회의록 생성 취소됨",
   "meet.minutes.kind.topic": "주제",
@@ -506,21 +524,26 @@ export default {
   "meet.transcript.estimatedVoice": "추정 음성 {voice}",
   "meet.transcript.endpoint": "마이크 {endpoint}",
   "meet.transcript.silence": "음성이 인식되지 않았습니다.",
-  "meet.transcript.queuePosition": "{count, plural, =0 {다음 스크립트 작성 차례} other {앞에 있는 스크립트 작성 작업 #개}}",
-  "meet.transcript.retryTime": "스크립트 작성 대기 중입니다. {time, date, medium} {time, time, medium} 이후 다시 시도합니다.",
+  "meet.transcript.queuePosition":
+    "{count, plural, =0 {다음 스크립트 작성 차례} other {앞에 있는 스크립트 작성 작업 #개}}",
+  "meet.transcript.retryTime":
+    "스크립트 작성 대기 중입니다. {time, date, medium} {time, time, medium} 이후 다시 시도합니다.",
   "meet.transcript.state.queued": "스크립트 작성 대기 중",
   "meet.transcript.state.running": "녹음·녹화본의 스크립트 작성 중",
   "meet.transcript.state.ready": "스크립트 작성 완료",
   "meet.transcript.state.partial": "일부 마이크 트랙만 스크립트로 변환했습니다.",
-  "meet.transcript.historicalIncomplete": "원본 마이크 트랙이 없거나 녹음 시간과 맞지 않습니다. 스크립트를 작성하려면 온전한 원본을 복원하세요.",
-  "meet.transcript.historicalRecorder": "이전 마이크 트랙에는 전용 녹음기가 필요합니다. 배포 설정에서 녹음기 연결을 확인하세요.",
+  "meet.transcript.historicalIncomplete":
+    "원본 마이크 트랙이 없거나 녹음 시간과 맞지 않습니다. 스크립트를 작성하려면 온전한 원본을 복원하세요.",
+  "meet.transcript.historicalRecorder":
+    "이전 마이크 트랙에는 전용 녹음기가 필요합니다. 배포 설정에서 녹음기 연결을 확인하세요.",
   "meet.transcript.state.failed": "스크립트 작성에 실패했습니다. 음성 모델과 출처 권한을 확인하세요.",
   "meet.transcript.state.cancelled": "스크립트 작성 취소됨",
   "meet.recordingFile.back": "뒤로",
   "meet.recordingFile.loading": "녹음·녹화본 여는 중",
   "meet.recordingFile.download": "다운로드",
   "meet.ended.accessChanged": "이 통화에 더 이상 액세스할 수 없습니다",
-  "meet.people.inviteUnavailable": "통화 중에는 사람을 추가할 수 없습니다. 통화에서 그룹 통화를 시작하거나 회의 링크를 공유하세요.",
+  "meet.people.inviteUnavailable":
+    "통화 중에는 사람을 추가할 수 없습니다. 통화에서 그룹 통화를 시작하거나 회의 링크를 공유하세요.",
   "meet.people.add": "사용자 추가",
   "meet.people.waiting": "참여 대기 중",
   "meet.people.admit": "참여 허용",
@@ -611,9 +634,11 @@ export default {
   "meet.present.noNotes": "이 슬라이드에 발표자 노트가 없습니다.",
   "meet.present.lectureChoice": "발표와 함께 AI 강의 시작",
   "meet.present.lectureNotice": "에이전트가 모든 사람에게 발표자 노트를 읽어 주거나 페이지별로 소리 내어 설명합니다.",
-  "meet.present.lectureAppoint": "에이전트가 공동 호스트로 참여해 모든 사람에게 발표자 노트를 읽어 주거나 페이지별로 설명합니다.",
+  "meet.present.lectureAppoint":
+    "에이전트가 공동 호스트로 참여해 모든 사람에게 발표자 노트를 읽어 주거나 페이지별로 설명합니다.",
   "meet.present.voiceChoice": "음성 제어를 위해 에이전트가 회의를 듣도록 허용",
-  "meet.present.voiceHint": "회의 음성이 텍스트로 변환됩니다. 에이전트 이름을 부른 다음 “파일 Q4 Brief 발표해 줘”라고 말해 파일을 찾거나 “강의 일시 정지해 줘”, “강의 재개해 줘”라고 말하세요. 호스트 설정에서 끌 때까지 계속 듣습니다.",
+  "meet.present.voiceHint":
+    "회의 음성이 텍스트로 변환됩니다. 에이전트 이름을 부른 다음 “파일 Q4 Brief 발표해 줘”라고 말해 파일을 찾거나 “강의 일시 정지해 줘”, “강의 재개해 줘”라고 말하세요. 호스트 설정에서 끌 때까지 계속 듣습니다.",
   "meet.present.preparingLecture": "강의 준비 중…",
   "meet.present.startLecture": "AI 강의 시작",
   "meet.present.pauseLecture": "강의 일시 중지",
@@ -652,7 +677,8 @@ export default {
   "meet.hosting.owner": "{name} · {owner}님의 에이전트",
   "meet.hosting.pill": "{name}님이 진행 중",
   "meet.hosting.title": "진행 에이전트",
-  "meet.hosting.explain": "워크스페이스 에이전트가 AI로 표시된 공동 호스트로 참여하며 이 페이지를 닫아도 회의에 남습니다. 언제든지 직접 진행하거나 에이전트를 중지할 수 있습니다.",
+  "meet.hosting.explain":
+    "워크스페이스 에이전트가 AI로 표시된 공동 호스트로 참여하며 이 페이지를 닫아도 회의에 남습니다. 언제든지 직접 진행하거나 에이전트를 중지할 수 있습니다.",
   "meet.hosting.appoint": "내 에이전트에게 진행 맡기기",
   "meet.hosting.hold": "제어권 가져오기",
   "meet.hosting.resume": "다시 시작",
@@ -660,14 +686,17 @@ export default {
   "meet.hosting.onlyAppointer": "에이전트를 지정한 사람만 다시 진행을 맡길 수 있습니다.",
   "meet.hosting.refusal.not_host": "회의 호스트만 본인의 에이전트를 지정할 수 있습니다.",
   "meet.hosting.refusal.not_meeting": "회의 통화에서만 에이전트에게 진행을 맡길 수 있습니다.",
-  "meet.hosting.refusal.organization": "조직에서 에이전트의 회의 진행을 허용하지 않습니다. 관리자가 관리 콘솔에서 변경할 수 있습니다.",
-  "meet.hosting.refusal.no_media": "이 워크스페이스에 미디어 서비스가 없어 에이전트가 통화에 참여할 수 없습니다. 관리자가 관리 › 앱 › 통화에서 서비스를 연결할 수 있습니다.",
+  "meet.hosting.refusal.organization":
+    "조직에서 에이전트의 회의 진행을 허용하지 않습니다. 관리자가 관리 콘솔에서 변경할 수 있습니다.",
+  "meet.hosting.refusal.no_media":
+    "이 워크스페이스에 미디어 서비스가 없어 에이전트가 통화에 참여할 수 없습니다. 관리자가 관리 › 앱 › 통화에서 서비스를 연결할 수 있습니다.",
   "meet.hosting.refusal.not_installed": "이 설치 환경에는 통화 에이전트가 포함되어 있지 않습니다.",
   "meet.hosting.refusal.no_agent": "아직 워크스페이스 에이전트가 없습니다. 에이전트를 한 번 연 후 지정하세요.",
   "meet.hosting.refusal.agent_paused": "에이전트가 일시 중지되었습니다. 내 에이전트에서 다시 시작한 후 지정하세요.",
   "meet.hosting.refusal.another_agent": "다른 에이전트가 이 통화를 진행하고 있습니다.",
   "meet.hosting.refusal.agent": "에이전트는 다른 에이전트를 지정할 수 없습니다.",
-  "meet.hosting.refusal.not_in_person": "본인만 직접 할 수 있습니다. 대신 작업하는 앱은 에이전트를 지정하거나 진행을 넘겨받거나 에이전트를 중지할 수 없습니다.",
+  "meet.hosting.refusal.not_in_person":
+    "본인만 직접 할 수 있습니다. 대신 작업하는 앱은 에이전트를 지정하거나 진행을 넘겨받거나 에이전트를 중지할 수 없습니다.",
   "meet.hosting.lobbyTitle": "에이전트에게 진행 맡기기",
   "meet.hosting.lobbyLine": "AI로 표시된 공동 호스트로 참여합니다",
   "meet.hosting.lobbyAppoint": "지정",
@@ -752,11 +781,13 @@ export default {
   "meet.agenda.instructHeading": "진행 에이전트에게 지시",
   "meet.agenda.instructPlaceholder": "예: 5분 더 연장해 줘",
   "meet.agenda.send": "보내기",
-  "meet.sources.intro": "공개 답변에는 통화 참여자 모두가 읽을 수 있는 출처만 사용합니다. 인용 자료를 열 때는 본인의 접근 권한이 적용됩니다.",
+  "meet.sources.intro":
+    "공개 답변에는 통화 참여자 모두가 읽을 수 있는 출처만 사용합니다. 인용 자료를 열 때는 본인의 접근 권한이 적용됩니다.",
   "meet.sources.scopeLabel": "답변 공개 대상",
   "meet.sources.scopePublic": "모든 사용자",
   "meet.sources.scopePrivate": "비공개(나만)",
-  "meet.sources.privateNote": "본인에게만 표시되며 소리 내어 읽거나 회의록에 추가하지 않습니다. 본인과 호스트 모두가 읽을 수 있는 자료만 사용합니다.",
+  "meet.sources.privateNote":
+    "본인에게만 표시되며 소리 내어 읽거나 회의록에 추가하지 않습니다. 본인과 호스트 모두가 읽을 수 있는 자료만 사용합니다.",
   "meet.sources.ownAgent": "내 파일 및 메일은 내 에이전트에게 문의하세요",
   "meet.sources.askPlaceholder": "회의 에이전트에게 질문…",
   "meet.sources.askPrivatePlaceholder": "에이전트에게 비공개로 질문…",
@@ -805,7 +836,8 @@ export default {
   "meet.interaction.quizLaunch": "퀴즈 시작",
   "meet.interaction.pollValidation": "질문과 선택지 두 개 이상을 입력하세요.",
   "meet.interaction.pollEmpty": "아직 투표가 없습니다. 호스트가 투표를 시작해 응답을 수집할 수 있습니다.",
-  "meet.interaction.quizEmpty": "아직 간단한 퀴즈가 없습니다. 호스트가 퀴즈를 시작하고 종료 시 점수를 공개할 수 있습니다.",
+  "meet.interaction.quizEmpty":
+    "아직 간단한 퀴즈가 없습니다. 호스트가 퀴즈를 시작하고 종료 시 점수를 공개할 수 있습니다.",
   "meet.interaction.stateLive": "진행 중",
   "meet.interaction.stateClosed": "종료됨",
   "meet.interaction.voteCount": "{count, plural, other {#표}}",
@@ -868,7 +900,8 @@ export default {
   "meet.hosting.admitOrg": "조직 구성원 자동 입장 허용",
   "meet.hosting.attendanceLabel": "출석 자동 기록",
   "meet.hosting.activityTitle": "진행 에이전트 활동",
-  "meet.hosting.act.mutedYouReason": "{agent}님이 내 마이크를 음소거했습니다({reason}). 언제든지 직접 해제할 수 있습니다.",
+  "meet.hosting.act.mutedYouReason":
+    "{agent}님이 내 마이크를 음소거했습니다({reason}). 언제든지 직접 해제할 수 있습니다.",
   "meet.hosting.act.mutedYou": "{agent}님이 내 마이크를 음소거했습니다. 언제든지 직접 해제할 수 있습니다.",
   "meet.hosting.act.muted": "{agent}님이 {target}님을 음소거했습니다",
   "meet.hosting.act.restricted": "{agent}님이 {target}님의 미디어를 중지했습니다",
@@ -883,7 +916,8 @@ export default {
   "meet.hosting.act.attendance": "{agent}님이 출석 기록 설정을 업데이트했습니다",
   "meet.hosting.act.generic": "{agent}님이 {capability} 작업을 실행했습니다",
   "meet.seriesMemory.title": "반복 회의 메모리",
-  "meet.seriesMemory.intro": "다음 회의 시작 시 결정 사항, 미완료 작업, 보류 안건, 진행 환경설정을 다시 불러옵니다. 개인 메모리와 별도로 보관됩니다.",
+  "meet.seriesMemory.intro":
+    "다음 회의 시작 시 결정 사항, 미완료 작업, 보류 안건, 진행 환경설정을 다시 불러옵니다. 개인 메모리와 별도로 보관됩니다.",
   "meet.seriesMemory.empty": "아직 이 반복 회의에 저장된 메모리가 없습니다.",
   "meet.seriesMemory.categoryLabel": "카테고리",
   "meet.seriesMemory.category.decision": "결정",
@@ -907,7 +941,8 @@ export default {
   "meet.afterMeeting.conversation": "대화에 회의록 게시",
   "meet.afterMeeting.noConversation": "없음",
   "meet.afterMeeting.reviewBeforePost": "게시 전에 회의록 확인",
-  "meet.afterMeeting.reviewHint": "끄면 회의록이 준비되는 대로 연결된 대화에 자동 게시합니다. 켜면 승인할 때까지 게시를 보류합니다.",
+  "meet.afterMeeting.reviewHint":
+    "끄면 회의록이 준비되는 대로 연결된 대화에 자동 게시합니다. 켜면 승인할 때까지 게시를 보류합니다.",
   "meet.afterMeeting.shareAccess": "대화 구성원의 접근 권한",
   "meet.afterMeeting.shareViewer": "보기 가능",
   "meet.afterMeeting.shareEditor": "수정 가능",
@@ -920,7 +955,8 @@ export default {
   "meet.hosting.releaseFloor": "발언권 회수",
   "meet.host.allowAttendingAgents": "에이전트 대리 참석 허용",
   "meet.attend.lobbyTitle": "내 에이전트 보내기",
-  "meet.attend.lobbyLine": "에이전트가 대신 참석하고 발언 요청을 받으면 준비한 소식만 읽어 줍니다. 메모는 본인에게만 보냅니다.",
+  "meet.attend.lobbyLine":
+    "에이전트가 대신 참석하고 발언 요청을 받으면 준비한 소식만 읽어 줍니다. 메모는 본인에게만 보냅니다.",
   "meet.attend.send": "내 에이전트 보내기",
   "meet.attend.cancel": "대리 참석 취소",
   "meet.attend.save": "진행 상황 저장",
@@ -945,7 +981,8 @@ export default {
   "meet.enhance.appearance.off": "꺼짐",
   "meet.enhance.appearance.subtle": "은은하게",
   "meet.enhance.appearance.smooth": "매끄럽게",
-  "meet.assistant.intro": "발언 내용, 안건, 접근 가능한 회의 파일을 바탕으로 진행 중인 회의에 대해 질문하거나 지금까지의 내용을 확인하세요.",
+  "meet.assistant.intro":
+    "발언 내용, 안건, 접근 가능한 회의 파일을 바탕으로 진행 중인 회의에 대해 질문하거나 지금까지의 내용을 확인하세요.",
   "meet.assistant.quickActions": "통화 중 AI 지원",
   "meet.assistant.mode.ask": "회의에 대해 질문",
   "meet.assistant.mode.summary": "지금까지 요약",
@@ -961,7 +998,8 @@ export default {
   "meet.recording.quality.screen_hd": "고해상도 공유 화면(1080p)",
   "meet.transcript.openInDrive": "드라이브에서 열기: {name}",
   "meet.transcript.shareDocument": "스크립트 문서 공유",
-  "meet.transcript.saveAudience": "저장해도 뷰어는 추가되지 않습니다. 스크립트 문서 공유에서 접근 권한을 확인하고 수신자를 선택하세요.",
+  "meet.transcript.saveAudience":
+    "저장해도 뷰어는 추가되지 않습니다. 스크립트 문서 공유에서 접근 권한을 확인하고 수신자를 선택하세요.",
   "meet.transcript.saveToDrive": "드라이브에 스크립트 저장",
   "meet.transcript.updateDrive": "드라이브의 스크립트 업데이트",
   "meet.people.inviteExternal": "외부 게스트 초대",
@@ -989,20 +1027,29 @@ export default {
   "meet.network.state.degraded": "제한됨",
   "meet.network.state.failed": "사용할 수 없음",
   "meet.network.code.media_ready": "오디오 및 비디오 미디어 서비스가 준비되었습니다.",
-  "meet.network.code.media_not_configured": "미디어 서비스가 구성되지 않았습니다. 벨이 울리고 통화 참여는 가능하지만 오디오와 비디오는 사용할 수 없습니다.",
+  "meet.network.code.media_not_configured":
+    "미디어 서비스가 구성되지 않았습니다. 벨이 울리고 통화 참여는 가능하지만 오디오와 비디오는 사용할 수 없습니다.",
   "meet.network.code.media_unavailable": "조직 정책에 따라 미디어 서비스를 사용할 수 없습니다.",
   "meet.network.code.direct_srflx": "이 브라우저에서 직접 NAT 통과(STUN)에 성공했습니다.",
-  "meet.network.code.direct_host": "로컬 네트워크 인터페이스에 연결할 수 있습니다. 개방형 네트워크에서 직접 통화가 가능합니다.",
+  "meet.network.code.direct_host":
+    "로컬 네트워크 인터페이스에 연결할 수 있습니다. 개방형 네트워크에서 직접 통화가 가능합니다.",
   "meet.network.code.direct_none": "직접 연결 ICE 후보가 없습니다. 이 네트워크에서는 TURN 릴레이를 권장합니다.",
   "meet.network.code.webrtc_unsupported": "이 브라우저에서는 WebRTC를 사용할 수 없습니다.",
-  "meet.network.code.relay_gathered_tls443": "TURN 릴레이 후보를 수집했으며 엄격한 기업 방화벽을 위한 TLS 443 포트 릴레이가 준비되었습니다.",
+  "meet.network.code.relay_gathered_tls443":
+    "TURN 릴레이 후보를 수집했으며 엄격한 기업 방화벽을 위한 TLS 443 포트 릴레이가 준비되었습니다.",
   "meet.network.code.relay_gathered": "이 브라우저에서 TURN 릴레이 후보를 수집했습니다.",
-  "meet.network.code.relay_tls443_configured": "443만 허용하는 프록시를 위해 기기별 인증 정보로 포트 443의 TURN over TLS를 구성했습니다.",
-  "meet.network.code.relay_tcp_configured": "TCP 또는 TLS를 통한 TURN이 구성되었습니다. 443만 허용하는 프록시에는 포트 443에 turns: 릴레이를 추가하세요.",
-  "meet.network.code.relay_udp_only": "TURN이 UDP 전용으로 구성되었습니다. UDP를 차단하는 네트워크는 포트 443에서 TCP 또는 TLS가 필요합니다.",
-  "meet.network.code.relay_misconfigured": "TURN 주소에 공유 비밀 키가 없습니다. 관리자가 관리 › 앱 › 통화에서 비밀 키를 구성해야 합니다.",
-  "meet.network.code.relay_not_configured": "TURN 릴레이가 구성되지 않았습니다. 개방형 네트워크에서는 통화할 수 있지만 UDP를 차단하는 네트워크에서는 TURN 릴레이가 필요합니다.",
-  "meet.network.candidates": "{durationMs}ms 동안 로컬 {host}개, NAT {srflx}개, 릴레이 {relay}개의 후보를 수집했습니다.",
+  "meet.network.code.relay_tls443_configured":
+    "443만 허용하는 프록시를 위해 기기별 인증 정보로 포트 443의 TURN over TLS를 구성했습니다.",
+  "meet.network.code.relay_tcp_configured":
+    "TCP 또는 TLS를 통한 TURN이 구성되었습니다. 443만 허용하는 프록시에는 포트 443에 turns: 릴레이를 추가하세요.",
+  "meet.network.code.relay_udp_only":
+    "TURN이 UDP 전용으로 구성되었습니다. UDP를 차단하는 네트워크는 포트 443에서 TCP 또는 TLS가 필요합니다.",
+  "meet.network.code.relay_misconfigured":
+    "TURN 주소에 공유 비밀 키가 없습니다. 관리자가 관리 › 앱 › 통화에서 비밀 키를 구성해야 합니다.",
+  "meet.network.code.relay_not_configured":
+    "TURN 릴레이가 구성되지 않았습니다. 개방형 네트워크에서는 통화할 수 있지만 UDP를 차단하는 네트워크에서는 TURN 릴레이가 필요합니다.",
+  "meet.network.candidates":
+    "{durationMs}ms 동안 로컬 {host}개, NAT {srflx}개, 릴레이 {relay}개의 후보를 수집했습니다.",
   "meet.network.relayOnlyLabel": "릴레이만 사용(엄격한 방화벽 / 포트 443)",
   "meet.network.relayOnlyDisabled": "관리자가 관리 › 앱 › 통화에서 TURN 릴레이를 구성하면 사용할 수 있습니다.",
   "meet.green.elsewhere": "이 브라우저의 다른 탭에서 통화 중입니다. 여기서 참여하려면 해당 통화에서 나가세요.",
@@ -1022,7 +1069,8 @@ export default {
   "meet.float.choice.always": "항상",
   "meet.settings.title": "설정",
   "meet.settings.general": "일반",
-  "meet.settings.floatingHint": "탭을 전환하거나 창 또는 화면을 공유할 때 통화를 플로팅 창에 계속 표시합니다. 컴퓨터용 Chrome에서 사용할 수 있습니다.",
+  "meet.settings.floatingHint":
+    "탭을 전환하거나 창 또는 화면을 공유할 때 통화를 플로팅 창에 계속 표시합니다. 컴퓨터용 Chrome에서 사용할 수 있습니다.",
   "meet.float.back": "탭으로 돌아가기",
   "meet.float.presenting": "{name}님이 발표 중입니다",
   "meet.float.unsupported": "PIP 모드는 컴퓨터용 Chrome에서 사용할 수 있습니다.",
@@ -1036,5 +1084,5 @@ export default {
   "meet.kind.recording.title": "녹화",
   "meet.afterMeeting.shareCommenter": "댓글 가능",
   "meet.sound.mute": "회의 알림음 끄기",
-  "meet.sound.unmute": "회의 알림음 켜기"
+  "meet.sound.unmute": "회의 알림음 켜기",
 };

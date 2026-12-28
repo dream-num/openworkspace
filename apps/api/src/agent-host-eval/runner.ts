@@ -36,7 +36,12 @@ export interface AgentHostEvalOptions {
 
 function currentCommit(): string | undefined {
   try {
-    return execFileSync("git", ["rev-parse", "--short=12", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
+    return (
+      execFileSync("git", ["rev-parse", "--short=12", "HEAD"], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim() || undefined
+    );
   } catch {
     return undefined;
   }
@@ -59,29 +64,33 @@ export function readRealModelFromEnv(env: NodeJS.ProcessEnv = process.env): Real
   };
 }
 
-export async function runAgentHostEval(options: AgentHostEvalOptions = {}): Promise<{ report: EvalReport; markdown: string }> {
+export async function runAgentHostEval(
+  options: AgentHostEvalOptions = {},
+): Promise<{ report: EvalReport; markdown: string }> {
   const suite = options.suite ?? "all";
   const database: EvalDatabase = options.database ?? "sqlite";
   const thresholds = options.thresholds ?? EVAL_THRESHOLDS;
   const mode: EvalMode = options.realModel ? "real-model" : "stand-in";
   const started = performance.now();
 
-  const meeting = suite === "all" || suite === "meeting"
-    ? await runMeetingEval({
-        database,
-        realModel: options.realModel,
-        faults: options.meetingFaults,
-        latencyTurns: options.latencyTurns,
-        bargeAttempts: options.bargeAttempts,
-      })
-    : undefined;
+  const meeting =
+    suite === "all" || suite === "meeting"
+      ? await runMeetingEval({
+          database,
+          realModel: options.realModel,
+          faults: options.meetingFaults,
+          latencyTurns: options.latencyTurns,
+          bargeAttempts: options.bargeAttempts,
+        })
+      : undefined;
 
-  const space = suite === "all" || suite === "space"
-    ? await runSpaceEval({
-        database,
-        faults: options.spaceFaults,
-      })
-    : undefined;
+  const space =
+    suite === "all" || suite === "space"
+      ? await runSpaceEval({
+          database,
+          faults: options.spaceFaults,
+        })
+      : undefined;
 
   const gate = evaluateThresholds(meeting, space, thresholds);
   const report: EvalReport = {

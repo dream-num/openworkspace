@@ -31,7 +31,10 @@ test("calendarEventHref and parseCalendarEventRoute round-trip calendarEvent anc
   });
 
   // Without occurrence: navigates to /calendar with anchor params and resolves date later via live event fetch.
-  const moved = calendarEventHref({ kind: "calendarEvent", calendarId: "primary:ada", eventId: "evt-100" }, { date: "2030-04-01" });
+  const moved = calendarEventHref(
+    { kind: "calendarEvent", calendarId: "primary:ada", eventId: "evt-100" },
+    { date: "2030-04-01" },
+  );
   assert.ok(moved.startsWith("#/calendar/day/2030-04-01?"));
   assert.equal(parseCalendarEventRoute(moved.slice(1))?.eventId, "evt-100");
   const noOccHref = calendarEventHref({ kind: "calendarEvent", calendarId: "primary:ada", eventId: "evt-100" });
@@ -67,10 +70,30 @@ test("findMatchingOccurrence matches visible occurrence by start or recurrenceId
   const moved = occ({});
 
   assert.equal(findMatchingOccurrence([hidden], { eventId: "evt-2" }), undefined);
-  assert.equal(findMatchingOccurrence([moved], { calendarId: "primary:ada", eventId: "evt-1", occurrence: "2031-05-16T09:00:00.000Z" })?.id, moved.id);
-  assert.equal(findMatchingOccurrence([moved], { calendarId: "primary:ada", eventId: "evt-1", occurrence: "2031-05-15T09:00:00.000Z" })?.id, moved.id);
+  assert.equal(
+    findMatchingOccurrence([moved], {
+      calendarId: "primary:ada",
+      eventId: "evt-1",
+      occurrence: "2031-05-16T09:00:00.000Z",
+    })?.id,
+    moved.id,
+  );
+  assert.equal(
+    findMatchingOccurrence([moved], {
+      calendarId: "primary:ada",
+      eventId: "evt-1",
+      occurrence: "2031-05-15T09:00:00.000Z",
+    })?.id,
+    moved.id,
+  );
   assert.equal(findMatchingOccurrence([moved], { calendarId: "primary:other", eventId: "evt-1" }), undefined);
-  assert.equal(dateOfCalendarEvent({ time: { kind: "instant", start: "2031-05-16T09:00:00.000Z", end: "2031-05-16T10:00:00.000Z" } }, "UTC"), "2031-05-16");
+  assert.equal(
+    dateOfCalendarEvent(
+      { time: { kind: "instant", start: "2031-05-16T09:00:00.000Z", end: "2031-05-16T10:00:00.000Z" } },
+      "UTC",
+    ),
+    "2031-05-16",
+  );
 });
 
 test("taskAnchorHref and parseTaskAnchorRoute round-trip task anchors and reject malformed encoding", () => {

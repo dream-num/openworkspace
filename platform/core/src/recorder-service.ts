@@ -1,5 +1,5 @@
-import type { TrackSource } from "./call.ts";
 import type { RecordingQuality } from "./call-artifacts.ts";
+import type { TrackSource } from "./call.ts";
 import type { MediaExitTarget, MediaRtpParameters, MediaSrtpParameters } from "./media-service.ts";
 
 /*
@@ -30,7 +30,11 @@ export const RECORDER_RPC = {
   skewSeconds: 60,
   secretBytes: 32,
   bodyBytes: 512 * 1024,
-  headers: { timestamp: "x-workspace-recorder-timestamp", nonce: "x-workspace-recorder-nonce", signature: "x-workspace-recorder-signature" },
+  headers: {
+    timestamp: "x-workspace-recorder-timestamp",
+    nonce: "x-workspace-recorder-nonce",
+    signature: "x-workspace-recorder-signature",
+  },
 } as const;
 
 export const recorderServiceRoutes = {
@@ -38,7 +42,8 @@ export const recorderServiceRoutes = {
   speech: "speech/prepare",
   rpc: (method: RecorderRpcMethod) => `rpc/${method}`,
   /** A finished object of a session, by the name the manifest gives it. Signed as the method `object.read`. */
-  object: (recordingId: string, name: string) => `objects/${encodeURIComponent(recordingId)}/${encodeURIComponent(name)}`,
+  object: (recordingId: string, name: string) =>
+    `objects/${encodeURIComponent(recordingId)}/${encodeURIComponent(name)}`,
 } as const;
 /** What a signed `GET` of an object is signed as. */
 export const RECORDER_OBJECT_METHOD = "object.read";
@@ -46,24 +51,57 @@ export const RECORDER_SPEECH_METHOD = "speech.prepare";
 export const RECORDER_SPEECH_INPUT = "x-workspace-recorder-input";
 /** Signed metadata for a streamed original. The response signs its window manifest with the same request nonce. */
 export interface RecorderSpeechInput {
-  workspace: string; recording: string; revision: number; track: string;
-  size: number; sha256: string; durationMs: number;
+  workspace: string;
+  recording: string;
+  revision: number;
+  track: string;
+  size: number;
+  sha256: string;
+  durationMs: number;
 }
 export type RecorderSpeechWindows = NonNullable<RecorderTrackResult["speechWindows"]>;
 
 /** The text both sides sign: the same shape as the media service's, with its own prefix so that neither is replayed to the other. */
-export const recorderRpcSigningText = (part: { direction: "request" | "response"; method: string; timestamp: string; nonce: string; bodySha256: string }) =>
-  ["open-workspace-recorder-rpc-v1", part.direction, part.method, part.timestamp, part.nonce, part.bodySha256].join("\n");
+export const recorderRpcSigningText = (part: {
+  direction: "request" | "response";
+  method: string;
+  timestamp: string;
+  nonce: string;
+  bodySha256: string;
+}) =>
+  ["open-workspace-recorder-rpc-v1", part.direction, part.method, part.timestamp, part.nonce, part.bodySha256].join(
+    "\n",
+  );
 
-export const recorderRpcErrors = ["unauthenticated", "invalid_request", "not_found", "conflict", "capacity", "unavailable", "unsupported"] as const;
+export const recorderRpcErrors = [
+  "unauthenticated",
+  "invalid_request",
+  "not_found",
+  "conflict",
+  "capacity",
+  "unavailable",
+  "unsupported",
+] as const;
 export type RecorderRpcErrorCode = (typeof recorderRpcErrors)[number];
 export const recorderRpcStatus: Record<RecorderRpcErrorCode, number> = {
-  unauthenticated: 401, invalid_request: 400, not_found: 404, conflict: 409, capacity: 503, unavailable: 503, unsupported: 422,
+  unauthenticated: 401,
+  invalid_request: 400,
+  not_found: 404,
+  conflict: 409,
+  capacity: 503,
+  unavailable: 503,
+  unsupported: 422,
 };
-export interface RecorderRpcErrorBody { error: { code: RecorderRpcErrorCode; message: string } }
+export interface RecorderRpcErrorBody {
+  error: { code: RecorderRpcErrorCode; message: string };
+}
 
 /** What a recorder writes, by the codec it receives: no transcoding where the codec allows it (section 7.1). */
-export interface RecorderFormat { kind: "audio" | "video"; codec: string; mediaType: string }
+export interface RecorderFormat {
+  kind: "audio" | "video";
+  codec: string;
+  mediaType: string;
+}
 
 export interface RecorderNode {
   protocol: number;
@@ -92,7 +130,7 @@ export const meetingMixes = {
   ogg: { name: "meeting.ogg", mediaType: "audio/ogg" },
 } as const;
 export function isMeetingMix(object: { name: string; mediaType: string }) {
-  return Object.values(meetingMixes).some(mix => mix.name === object.name && mix.mediaType === object.mediaType);
+  return Object.values(meetingMixes).some((mix) => mix.name === object.name && mix.mediaType === object.mediaType);
 }
 
 export const recorderTrackStates = ["allocated", "ready", "receiving", "stopped", "failed"] as const;
@@ -156,16 +194,42 @@ export interface RecorderManifest {
   /** An optional meeting-time mix. The originals remain authoritative for transcript anchors. */
   composition?: RecorderObject;
 }
-export type RecorderFinal = { state: "running"; progress?: number } | { state: "done"; manifest: RecorderManifest } | { state: "failed"; reason: string };
+export type RecorderFinal =
+  | { state: "running"; progress?: number }
+  | { state: "done"; manifest: RecorderManifest }
+  | { state: "failed"; reason: string };
 
 export interface RecorderRpc {
   "node.describe": { request: Record<string, never>; response: RecorderNode };
   /** Opens a session, or answers the one this recording has. */
-  "session.open": { request: { operationId: string; recordingId: string; workspace: string; mode: RecorderMode; quality?: RecordingQuality; outputFormat?: RecordingOutputFormat }; response: RecorderSession };
+  "session.open": {
+    request: {
+      operationId: string;
+      recordingId: string;
+      workspace: string;
+      mode: RecorderMode;
+      quality?: RecordingQuality;
+      outputFormat?: RecordingOutputFormat;
+    };
+    response: RecorderSession;
+  };
   /** Opens a receiving address for a track and answers it; the workspace checks it before any exit is made there. */
-  "track.add": { request: { operationId: string; recordingId: string; trackId: string; kind: "audio" | "video"; source?: TrackSource; prepareSpeech?: boolean }; response: { target: MediaExitTarget } };
+  "track.add": {
+    request: {
+      operationId: string;
+      recordingId: string;
+      trackId: string;
+      kind: "audio" | "video";
+      source?: TrackSource;
+      prepareSpeech?: boolean;
+    };
+    response: { target: MediaExitTarget };
+  };
   /** Starts listening with what the exit sends; answers once it can receive, which is when the exit is resumed. */
-  "track.start": { request: { recordingId: string; trackId: string; rtpParameters: MediaRtpParameters; srtp?: MediaSrtpParameters }; response: { ready: true } };
+  "track.start": {
+    request: { recordingId: string; trackId: string; rtpParameters: MediaRtpParameters; srtp?: MediaSrtpParameters };
+    response: { ready: true };
+  };
   /** Ends a track: its last segment is closed and kept. */
   "track.stop": { request: { recordingId: string; trackId: string; reason: string }; response: { stopped: boolean } };
   "session.get": { request: { recordingId: string }; response: RecorderSession };
@@ -178,5 +242,13 @@ export interface RecorderRpc {
 }
 export type RecorderRpcMethod = keyof RecorderRpc;
 export const recorderRpcMethods = [
-  "node.describe", "session.open", "track.add", "track.start", "track.stop", "session.get", "session.stop", "session.finalize", "session.discard",
+  "node.describe",
+  "session.open",
+  "track.add",
+  "track.start",
+  "track.stop",
+  "session.get",
+  "session.stop",
+  "session.finalize",
+  "session.discard",
 ] as const satisfies readonly RecorderRpcMethod[];

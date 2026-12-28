@@ -27,7 +27,16 @@ const COSMETIC_SCHEMA_KEYS = new Set(["description", "title", "examples", "$comm
 const SCHEMA_MAP_KEYS = new Set(["properties", "patternProperties", "$defs", "definitions", "dependentSchemas"]);
 const LITERAL_VALUE_KEYS = new Set(["const", "enum", "default"]);
 const SUBSCHEMA_ARRAY_KEYS = new Set(["anyOf", "oneOf", "allOf", "prefixItems"]);
-const SUBSCHEMA_SINGLE_KEYS = new Set(["items", "additionalProperties", "not", "if", "then", "else", "contains", "propertyNames"]);
+const SUBSCHEMA_SINGLE_KEYS = new Set([
+  "items",
+  "additionalProperties",
+  "not",
+  "if",
+  "then",
+  "else",
+  "contains",
+  "propertyNames",
+]);
 const EFFECT_SEVERITY = { none: 0, write: 1, external: 2, destructive: 3 };
 
 const isPlainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -39,7 +48,11 @@ function writeFileAtomic(filePath, content) {
     writeFileSync(tmpPath, content, "utf8");
     renameSync(tmpPath, filePath);
   } catch (error) {
-    try { unlinkSync(tmpPath); } catch { /* ignore cleanup error */ }
+    try {
+      unlinkSync(tmpPath);
+    } catch {
+      /* ignore cleanup error */
+    }
     throw error;
   }
 }
@@ -272,7 +285,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
         });
         if (!matched) {
           out.breaking.push({
-            area, target, code: `${prefix}.union_narrowed`,
+            area,
+            target,
+            code: `${prefix}.union_narrowed`,
             message: `${target} ${path}: union schema narrowed; a previously accepted variant is no longer accepted`,
           });
           unionBroken = true;
@@ -281,7 +296,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
       }
       if (!unionBroken && right.length > left.length) {
         out.additive.push({
-          area, target, code: `${prefix}.union_widened`,
+          area,
+          target,
+          code: `${prefix}.union_widened`,
           message: `${target} ${path}: union schema widened from ${left.length} to ${right.length} variants`,
         });
       }
@@ -295,7 +312,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
         });
         if (!matched) {
           out.breaking.push({
-            area, target, code: `${prefix}.union_incompatible`,
+            area,
+            target,
+            code: `${prefix}.union_incompatible`,
             message: `${target} ${path}: union schema now emits a variant incompatible with the baseline`,
           });
           break;
@@ -313,7 +332,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
       const from = baseTypes ? [...baseTypes].sort().join("|") : "any";
       const to = curTypes ? [...curTypes].sort().join("|") : "any";
       out.breaking.push({
-        area, target, code: `${prefix}.type_narrowed`,
+        area,
+        target,
+        code: `${prefix}.type_narrowed`,
         message: `${target} ${path}: input type changed incompatibly from ${from} to ${to}`,
       });
       return;
@@ -322,7 +343,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
       const from = [...baseTypes].sort().join("|");
       const to = curTypes ? [...curTypes].sort().join("|") : "any";
       out.additive.push({
-        area, target, code: `${prefix}.type_widened`,
+        area,
+        target,
+        code: `${prefix}.type_widened`,
         message: `${target} ${path}: input type widened from ${from} to ${to}`,
       });
     }
@@ -331,7 +354,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
       const from = baseTypes ? [...baseTypes].sort().join("|") : "any";
       const to = curTypes ? [...curTypes].sort().join("|") : "any";
       out.breaking.push({
-        area, target, code: `${prefix}.type_incompatible`,
+        area,
+        target,
+        code: `${prefix}.type_incompatible`,
         message: `${target} ${path}: ${prefix} type changed incompatibly from ${from} to ${to}`,
       });
       return;
@@ -343,18 +368,24 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     if ("const" in base && "const" in cur) {
       if (stableStringify(base.const) !== stableStringify(cur.const)) {
         out.breaking.push({
-          area, target, code: `${prefix}.const_changed`,
+          area,
+          target,
+          code: `${prefix}.const_changed`,
           message: `${target} ${path}: const changed from ${JSON.stringify(base.const)} to ${JSON.stringify(cur.const)}`,
         });
       }
     } else if (variance === "contravariant" && "const" in cur) {
       out.breaking.push({
-        area, target, code: `${prefix}.const_added`,
+        area,
+        target,
+        code: `${prefix}.const_added`,
         message: `${target} ${path}: input restricted to const ${JSON.stringify(cur.const)}`,
       });
     } else if (variance === "covariant" && "const" in base) {
       out.breaking.push({
-        area, target, code: `${prefix}.const_removed`,
+        area,
+        target,
+        code: `${prefix}.const_removed`,
         message: `${target} ${path}: ${prefix} no longer guaranteed to equal const ${JSON.stringify(base.const)}`,
       });
     }
@@ -368,7 +399,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
       for (const [key, value] of baseEnum) {
         if (!curEnum.has(key)) {
           out.breaking.push({
-            area, target, code: `${prefix}.enum_narrowed`,
+            area,
+            target,
+            code: `${prefix}.enum_narrowed`,
             message: `${target} ${path}: input enum value ${JSON.stringify(value)} was removed`,
           });
         }
@@ -376,19 +409,25 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
       for (const [key, value] of curEnum) {
         if (!baseEnum.has(key)) {
           out.additive.push({
-            area, target, code: `${prefix}.enum_widened`,
+            area,
+            target,
+            code: `${prefix}.enum_widened`,
             message: `${target} ${path}: input enum value ${JSON.stringify(value)} was added`,
           });
         }
       }
     } else if (!baseEnum && curEnum) {
       out.breaking.push({
-        area, target, code: `${prefix}.enum_narrowed`,
+        area,
+        target,
+        code: `${prefix}.enum_narrowed`,
         message: `${target} ${path}: input restricted to enum [${cur.enum.map((v) => JSON.stringify(v)).join(", ")}]`,
       });
     } else if (baseEnum && !curEnum) {
       out.additive.push({
-        area, target, code: `${prefix}.enum_widened`,
+        area,
+        target,
+        code: `${prefix}.enum_widened`,
         message: `${target} ${path}: input enum restriction was lifted`,
       });
     }
@@ -397,14 +436,18 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
       for (const [key, value] of curEnum) {
         if (!baseEnum.has(key)) {
           out.breaking.push({
-            area, target, code: `${prefix}.enum_widened`,
+            area,
+            target,
+            code: `${prefix}.enum_widened`,
             message: `${target} ${path}: ${prefix} enum added unexpected value ${JSON.stringify(value)}`,
           });
         }
       }
     } else if (baseEnum && !curEnum) {
       out.breaking.push({
-        area, target, code: `${prefix}.enum_widened`,
+        area,
+        target,
+        code: `${prefix}.enum_widened`,
         message: `${target} ${path}: ${prefix} enum guarantee was removed`,
       });
     }
@@ -412,18 +455,30 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
 
   // 5. Compare contravariant input constraints (tightening breaks callers).
   if (variance === "contravariant") {
-    for (const [kw, label] of [["minLength", "minLength"], ["minimum", "minimum"], ["minItems", "minItems"]]) {
+    for (const [kw, label] of [
+      ["minLength", "minLength"],
+      ["minimum", "minimum"],
+      ["minItems", "minItems"],
+    ]) {
       if (typeof cur[kw] === "number" && (typeof base[kw] !== "number" || cur[kw] > base[kw])) {
         out.breaking.push({
-          area, target, code: `${prefix}.constraint_tightened`,
+          area,
+          target,
+          code: `${prefix}.constraint_tightened`,
           message: `${target} ${path}: input ${label} tightened from ${base[kw] ?? "none"} to ${cur[kw]}`,
         });
       }
     }
-    for (const [kw, label] of [["maxLength", "maxLength"], ["maximum", "maximum"], ["maxItems", "maxItems"]]) {
+    for (const [kw, label] of [
+      ["maxLength", "maxLength"],
+      ["maximum", "maximum"],
+      ["maxItems", "maxItems"],
+    ]) {
       if (typeof cur[kw] === "number" && (typeof base[kw] !== "number" || cur[kw] < base[kw])) {
         out.breaking.push({
-          area, target, code: `${prefix}.constraint_tightened`,
+          area,
+          target,
+          code: `${prefix}.constraint_tightened`,
           message: `${target} ${path}: input ${label} tightened from ${base[kw] ?? "none"} to ${cur[kw]}`,
         });
       }
@@ -431,7 +486,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     for (const kw of ["pattern", "format"]) {
       if (typeof cur[kw] === "string" && cur[kw] !== base[kw]) {
         out.breaking.push({
-          area, target, code: `${prefix}.constraint_tightened`,
+          area,
+          target,
+          code: `${prefix}.constraint_tightened`,
           message: `${target} ${path}: input ${kw} changed from ${JSON.stringify(base[kw] ?? null)} to ${JSON.stringify(cur[kw])}`,
         });
       }
@@ -445,12 +502,16 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     if (variance === "contravariant") {
       if (baseAp !== false && curAp === false) {
         out.breaking.push({
-          area, target, code: `${prefix}.additional_properties_disallowed`,
+          area,
+          target,
+          code: `${prefix}.additional_properties_disallowed`,
           message: `${target} ${path}: input now rejects additionalProperties`,
         });
       } else if (baseAp === false && curAp !== false) {
         out.additive.push({
-          area, target, code: `${prefix}.additional_properties_allowed`,
+          area,
+          target,
+          code: `${prefix}.additional_properties_allowed`,
           message: `${target} ${path}: input now accepts additionalProperties`,
         });
       } else if (isPlainObject(baseAp) || isPlainObject(curAp)) {
@@ -467,7 +528,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     } else {
       if (baseAp === false && curAp !== false) {
         out.breaking.push({
-          area, target, code: `${prefix}.additional_properties_widened`,
+          area,
+          target,
+          code: `${prefix}.additional_properties_widened`,
           message: `${target} ${path}: ${prefix} now allows additionalProperties that were previously forbidden`,
         });
       } else if (baseAp !== false && curAp !== false && (isPlainObject(baseAp) || isPlainObject(curAp))) {
@@ -494,7 +557,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     for (const field of [...curReq].sort()) {
       if (!baseReq.has(field)) {
         out.breaking.push({
-          area, target, code: `${prefix}.required_added`,
+          area,
+          target,
+          code: `${prefix}.required_added`,
           message: `${target} ${path}.${field}: input property became required`,
         });
       }
@@ -502,7 +567,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     for (const field of [...baseReq].sort()) {
       if (!curReq.has(field)) {
         out.additive.push({
-          area, target, code: `${prefix}.required_removed`,
+          area,
+          target,
+          code: `${prefix}.required_removed`,
           message: `${target} ${path}.${field}: input property became optional`,
         });
       }
@@ -510,7 +577,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     for (const field of Object.keys(baseProps).sort()) {
       if (!Object.hasOwn(curProps, field)) {
         out.breaking.push({
-          area, target, code: `${prefix}.property_removed`,
+          area,
+          target,
+          code: `${prefix}.property_removed`,
           message: `${target} ${path}.${field}: declared input property was removed`,
         });
       } else {
@@ -520,7 +589,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     for (const field of Object.keys(curProps).sort()) {
       if (!Object.hasOwn(baseProps, field) && !curReq.has(field)) {
         out.additive.push({
-          area, target, code: `${prefix}.property_added`,
+          area,
+          target,
+          code: `${prefix}.property_added`,
           message: `${target} ${path}.${field}: optional input property was added`,
         });
       }
@@ -529,13 +600,17 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     for (const field of Object.keys(baseProps).sort()) {
       if (!Object.hasOwn(curProps, field)) {
         out.breaking.push({
-          area, target, code: `${prefix}.property_removed`,
+          area,
+          target,
+          code: `${prefix}.property_removed`,
           message: `${target} ${path}.${field}: ${prefix} property was removed`,
         });
       } else {
         if (baseReq.has(field) && !curReq.has(field)) {
           out.breaking.push({
-            area, target, code: `${prefix}.required_removed`,
+            area,
+            target,
+            code: `${prefix}.required_removed`,
             message: `${target} ${path}.${field}: previously required ${prefix} property became optional`,
           });
         }
@@ -545,7 +620,9 @@ function compareSchemas(baseRaw, curRaw, variance, path, target, area, out) {
     for (const field of Object.keys(curProps).sort()) {
       if (!Object.hasOwn(baseProps, field)) {
         out.additive.push({
-          area, target, code: `${prefix}.property_added`,
+          area,
+          target,
+          code: `${prefix}.property_added`,
           message: `${target} ${path}.${field}: ${prefix} property was added`,
         });
       }
@@ -578,7 +655,9 @@ export function diffContracts(baseline, current) {
   for (const id of Object.keys(baseCaps).sort()) {
     if (!Object.hasOwn(curCaps, id)) {
       out.breaking.push({
-        area: "capability", target: id, code: "capability.removed",
+        area: "capability",
+        target: id,
+        code: "capability.removed",
         message: `capability "${id}" was removed`,
       });
       continue;
@@ -588,25 +667,33 @@ export function diffContracts(baseline, current) {
 
     if (oldCap.kind !== newCap.kind) {
       out.breaking.push({
-        area: "capability", target: id, code: "capability.kind_changed",
+        area: "capability",
+        target: id,
+        code: "capability.kind_changed",
         message: `capability "${id}" changed kind from "${oldCap.kind}" to "${newCap.kind}"`,
       });
     }
     if (oldCap.execution !== newCap.execution) {
       out.breaking.push({
-        area: "capability", target: id, code: "capability.execution_changed",
+        area: "capability",
+        target: id,
+        code: "capability.execution_changed",
         message: `capability "${id}" changed execution from "${oldCap.execution}" to "${newCap.execution}"`,
       });
     }
     if (oldCap.idempotent === true && newCap.idempotent === false) {
       out.breaking.push({
-        area: "capability", target: id, code: "capability.idempotency_removed",
+        area: "capability",
+        target: id,
+        code: "capability.idempotency_removed",
         message: `capability "${id}" is no longer idempotent`,
       });
     }
     if ((EFFECT_SEVERITY[newCap.effect] ?? 0) > (EFFECT_SEVERITY[oldCap.effect] ?? 0)) {
       out.breaking.push({
-        area: "capability", target: id, code: "capability.effect_escalated",
+        area: "capability",
+        target: id,
+        code: "capability.effect_escalated",
         message: `capability "${id}" escalated effect from "${oldCap.effect}" to "${newCap.effect}"`,
       });
     }
@@ -616,7 +703,9 @@ export function diffContracts(baseline, current) {
     for (const ch of [...oldChannels].sort()) {
       if (!newChannels.has(ch)) {
         out.breaking.push({
-          area: "capability", target: id, code: "capability.channel_removed",
+          area: "capability",
+          target: id,
+          code: "capability.channel_removed",
           message: `capability "${id}" removed channel "${ch}"`,
         });
       }
@@ -624,7 +713,9 @@ export function diffContracts(baseline, current) {
     for (const ch of [...newChannels].sort()) {
       if (!oldChannels.has(ch)) {
         out.additive.push({
-          area: "capability", target: id, code: "capability.channel_added",
+          area: "capability",
+          target: id,
+          code: "capability.channel_added",
           message: `capability "${id}" added channel "${ch}"`,
         });
       }
@@ -636,7 +727,9 @@ export function diffContracts(baseline, current) {
   for (const id of Object.keys(curCaps).sort()) {
     if (!Object.hasOwn(baseCaps, id)) {
       out.additive.push({
-        area: "capability", target: id, code: "capability.added",
+        area: "capability",
+        target: id,
+        code: "capability.added",
         message: `capability "${id}" was added`,
       });
     }
@@ -648,7 +741,9 @@ export function diffContracts(baseline, current) {
   for (const type of Object.keys(baseEvents).sort()) {
     if (!Object.hasOwn(curEvents, type)) {
       out.breaking.push({
-        area: "event", target: type, code: "event.removed",
+        area: "event",
+        target: type,
+        code: "event.removed",
         message: `event "${type}" was removed`,
       });
       continue;
@@ -658,7 +753,9 @@ export function diffContracts(baseline, current) {
   for (const type of Object.keys(curEvents).sort()) {
     if (!Object.hasOwn(baseEvents, type)) {
       out.additive.push({
-        area: "event", target: type, code: "event.added",
+        area: "event",
+        target: type,
+        code: "event.added",
         message: `event "${type}" was added`,
       });
     }
@@ -670,7 +767,9 @@ export function diffContracts(baseline, current) {
   for (const key of Object.keys(baseRoutes).sort()) {
     if (!Object.hasOwn(curRoutes, key)) {
       out.breaking.push({
-        area: "http", target: key, code: "http.route_removed",
+        area: "http",
+        target: key,
+        code: "http.route_removed",
         message: `HTTP route "${key}" was removed`,
       });
     }
@@ -678,7 +777,9 @@ export function diffContracts(baseline, current) {
   for (const key of Object.keys(curRoutes).sort()) {
     if (!Object.hasOwn(baseRoutes, key)) {
       out.additive.push({
-        area: "http", target: key, code: "http.route_added",
+        area: "http",
+        target: key,
+        code: "http.route_added",
         message: `HTTP route "${key}" was added`,
       });
     }
@@ -693,10 +794,20 @@ export function evaluateContractBaseline(currentSnapshot, baseline) {
     return { ok: false, problems: ["contract baseline must be a JSON object"], breaking: [], additive: [] };
   }
   if (baseline.schemaVersion !== 1) {
-    return { ok: false, problems: [`unsupported contract baseline schemaVersion: ${JSON.stringify(baseline.schemaVersion)}`], breaking: [], additive: [] };
+    return {
+      ok: false,
+      problems: [`unsupported contract baseline schemaVersion: ${JSON.stringify(baseline.schemaVersion)}`],
+      breaking: [],
+      additive: [],
+    };
   }
   if (baseline.mode !== "pre-release" && baseline.mode !== "frozen") {
-    return { ok: false, problems: [`invalid contract baseline mode: ${JSON.stringify(baseline.mode)}`], breaking: [], additive: [] };
+    return {
+      ok: false,
+      problems: [`invalid contract baseline mode: ${JSON.stringify(baseline.mode)}`],
+      breaking: [],
+      additive: [],
+    };
   }
   if (baseline.mode === "pre-release") {
     return {
@@ -774,9 +885,13 @@ function parseArgs(argv) {
     else if (arg === "--write-baseline") flags.action = "write-baseline";
     else if (arg === "--init-pre-release") flags.action = "init-pre-release";
     else if (arg === "--freeze") flags.freeze = true;
-    else if (arg === "--release") { flags.release = requireArgValue(argv, i, "--release"); i++; }
-    else if (arg === "--baseline" || arg === "--out") { flags.baselinePath = resolve(requireArgValue(argv, i, arg)); i++; }
-    else throw new Error(`Unknown argument: ${arg}`);
+    else if (arg === "--release") {
+      flags.release = requireArgValue(argv, i, "--release");
+      i++;
+    } else if (arg === "--baseline" || arg === "--out") {
+      flags.baselinePath = resolve(requireArgValue(argv, i, arg));
+      i++;
+    } else throw new Error(`Unknown argument: ${arg}`);
   }
   return flags;
 }
@@ -804,12 +919,16 @@ async function main() {
     });
     writeFileAtomic(args.baselinePath, `${JSON.stringify(snapshot, null, 2)}\n`);
     const label = args.freeze ? `Frozen contract baseline (release ${release})` : "Contract snapshot";
-    console.log(`${label} written to ${rel}: ${Object.keys(snapshot.capabilities).length} capabilities, ${Object.keys(snapshot.events).length} events, ${Object.keys(snapshot.httpRoutes).length} HTTP routes (fingerprint ${snapshot.fingerprint.slice(0, 12)}).`);
+    console.log(
+      `${label} written to ${rel}: ${Object.keys(snapshot.capabilities).length} capabilities, ${Object.keys(snapshot.events).length} events, ${Object.keys(snapshot.httpRoutes).length} HTTP routes (fingerprint ${snapshot.fingerprint.slice(0, 12)}).`,
+    );
     return;
   }
   const result = checkCatalogContracts(catalog, args.baselinePath);
   if (!result.ok) {
-    console.error(`${result.problems.length} breaking contract change${result.problems.length === 1 ? "" : "s"} detected (BP45, STB-003):\n  ${result.problems.join("\n  ")}`);
+    console.error(
+      `${result.problems.length} breaking contract change${result.problems.length === 1 ? "" : "s"} detected (BP45, STB-003):\n  ${result.problems.join("\n  ")}`,
+    );
     process.exit(1);
   }
   const tag = result.mode === "frozen" ? `frozen release ${result.release}` : "pre-release mode";
@@ -817,12 +936,14 @@ async function main() {
   const evs = Object.keys(result.snapshot.events).length;
   const routes = Object.keys(result.snapshot.httpRoutes).length;
   const additiveNote = result.mode === "frozen" ? `, ${result.additive.length} additive change(s)` : "";
-  console.log(`Contracts verified (${tag}): ${caps} capabilities, ${evs} events, ${routes} HTTP routes, fingerprint ${result.fingerprint.slice(0, 12)}${additiveNote}.`);
+  console.log(
+    `Contracts verified (${tag}): ${caps} capabilities, ${evs} events, ${routes} HTTP routes, fingerprint ${result.fingerprint.slice(0, 12)}${additiveNote}.`,
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch((error) => {
-    console.error(error instanceof Error ? error.stack ?? error.message : String(error));
+    console.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
     process.exit(1);
   });
 }

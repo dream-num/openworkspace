@@ -1,18 +1,19 @@
-import type { SheetTexts } from "./sheet-texts.ts";
 import { integer, percent, sheetLayout } from "./sheet-layout.ts";
+import type { SheetTexts } from "./sheet-texts.ts";
 
 const widths = [18, 160, 128, 126, 118, 118, 128, 125, 127, 18];
 
 function inventory(t: SheetTexts["inventory"], color: string) {
   const grid = sheetLayout("SKU", color, widths);
-  const products = [t.journal, t.planner, t.cards,
-    t.markers, t.mat, t.case,
-    t.tabs, t.ruler, t.ink, t.tape];
+  const products = [t.journal, t.planner, t.cards, t.markers, t.mat, t.case, t.tabs, t.ruler, t.ink, t.tape];
   return { ...grid, products };
 }
 
 export function stock(t: SheetTexts["stock"], items: SheetTexts["inventory"]) {
-  const ink = "#0d4c3e", lake = "#00755e", foam = "#dff4e8", blue = "#ddf1ff";
+  const ink = "#0d4c3e",
+    lake = "#00755e",
+    foam = "#dff4e8",
+    blue = "#ddf1ff";
   const grid = inventory(items, lake);
   const { products, stat, rowHeight, heading, band, table, charts } = grid;
   const onHand = t.onHand;
@@ -29,29 +30,56 @@ export function stock(t: SheetTexts["stock"], items: SheetTexts["inventory"]) {
   stat(8, 2, added, "=SUM(F17:F26)", blue, "#153c5a");
   stat(10, 2, sold, "=SUM(G17:G26)", "#f0f6fa", ink);
   band(4, 4, 6, t.movement, foam, ink);
-  charts.push({ type: "Column", range: "B16:G26", fields: [4, 5], position: "D5", width: 740, height: 248, legend: true, colors: ["#0c9873", "#75b8e1"] });
+  charts.push({
+    type: "Column",
+    range: "B16:G26",
+    fields: [4, 5],
+    position: "D5",
+    width: 740,
+    height: 248,
+    legend: true,
+    colors: ["#0c9873", "#75b8e1"],
+  });
   rowHeight(12, 10);
   band(13, 2, 4, t.quantityFormula, ink);
   band(13, 6, 4, t.valueFormula, blue, ink);
   rowHeight(14, 8);
   rowHeight(15, 5);
-  heading(16, [t.product, onHand, value, t.opening, added, sold,
-    t.cost, t.sellThrough], ink);
+  heading(16, [t.product, onHand, value, t.opening, added, sold, t.cost, t.sellThrough], ink);
   const movements = [
-    [180, 260, 231, 17], [84, 155, 173, 15], [320, 168, 212, 9], [140, 234, 163, 24], [97, 70, 108, 26],
-    [118, 112, 155, 19], [260, 330, 383, 4], [65, 95, 79, 13], [240, 148, 155, 12], [135, 275, 251, 5],
+    [180, 260, 231, 17],
+    [84, 155, 173, 15],
+    [320, 168, 212, 9],
+    [140, 234, 163, 24],
+    [97, 70, 108, 26],
+    [118, 112, 155, 19],
+    [260, 330, 383, 4],
+    [65, 95, 79, 13],
+    [240, 148, 155, 12],
+    [135, 275, 251, 5],
   ];
   movements.forEach((values, i) => {
     const r = i + 17;
-    table(r, [products[i], `=E${r}+F${r}-G${r}`, `=C${r}*H${r}`, ...values, `=IFERROR(G${r}/(E${r}+F${r}),"")`], "#f4faf7", {
-      3: { fill: foam, bold: true, color: ink }, 4: { fill: blue, bold: true, color: "#155179" }, 9: { format: percent },
-    });
+    table(
+      r,
+      [products[i], `=E${r}+F${r}-G${r}`, `=C${r}*H${r}`, ...values, `=IFERROR(G${r}/(E${r}+F${r}),"")`],
+      "#f4faf7",
+      {
+        3: { fill: foam, bold: true, color: ink },
+        4: { fill: blue, bold: true, color: "#155179" },
+        9: { format: percent },
+      },
+    );
   });
   return grid;
 }
 
 export function reorder(t: SheetTexts["reorder"], items: SheetTexts["inventory"]) {
-  const ink = "#282556", plum = "#554ba5", blue = "#d9ebff", lilac = "#ece6ff", straw = "#fff1b7";
+  const ink = "#282556",
+    plum = "#554ba5",
+    blue = "#d9ebff",
+    lilac = "#ece6ff",
+    straw = "#fff1b7";
   const grid = inventory(items, plum);
   const { put, products, band, stat, heading, table, rowHeight, charts } = grid;
   const order = t.quantity;
@@ -71,26 +99,54 @@ export function reorder(t: SheetTexts["reorder"], items: SheetTexts["inventory"]
   stat(10, 8, t.orderUsd, "=SUM(I15:I24)", blue, ink);
   rowHeight(12, 10);
   band(13, 2, 8, t.hint, "#f5f4fb", ink, 10);
-  heading(14, [t.product, order, t.onHand, t.daily,
-    t.lead, days, t.cost, t.value], ink);
+  heading(14, [t.product, order, t.onHand, t.daily, t.lead, days, t.cost, t.value], ink);
   grid.rules.push(
     { range: "C15:C24", condition: "=C15>0", fill: "#563db1", color: "#ffffff" },
     { range: "D15:D24", condition: "=AND(ISNUMBER(D15),D15=0)", fill: "#a02745", color: "#ffffff" },
   );
-  const data = [[77, 11, 8, 17], [134, 5, 6, 15], [0, 8, 3, 9], [46, 12, 7, 24], [68, 6, 5, 26],
-    [31, 2, 4, 19], [105, 18, 3, 4], [61, 4, 12, 13], [149, 7, 4, 12], [98, 10, 6, 5]];
+  const data = [
+    [77, 11, 8, 17],
+    [134, 5, 6, 15],
+    [0, 8, 3, 9],
+    [46, 12, 7, 24],
+    [68, 6, 5, 26],
+    [31, 2, 4, 19],
+    [105, 18, 3, 4],
+    [61, 4, 12, 13],
+    [149, 7, 4, 12],
+    [98, 10, 6, 5],
+  ];
   data.forEach(([count, demand, lead, price], i) => {
     const r = i + 15;
-    table(r, [products[i], `=IF(COUNT(D${r}:F${r},$I$2)<4,"",MAX(0,ROUNDUP(E${r}*(F${r}+$I$2)-D${r},0)))`, count, demand, lead,
-      `=IF(OR(COUNT(D${r}:E${r})<2,E${r}<=0),"",D${r}/E${r})`, price, `=IF(COUNT(C${r},H${r})<2,"",C${r}*H${r})`], "#f6f6fc", {
-      3: { fill: lilac, color: ink, bold: true }, 5: { fill: blue, color: ink }, 7: { fill: straw, color: ink, format: "0.0" }, 9: { bold: true, color: plum },
-    });
+    table(
+      r,
+      [
+        products[i],
+        `=IF(COUNT(D${r}:F${r},$I$2)<4,"",MAX(0,ROUNDUP(E${r}*(F${r}+$I$2)-D${r},0)))`,
+        count,
+        demand,
+        lead,
+        `=IF(OR(COUNT(D${r}:E${r})<2,E${r}<=0),"",D${r}/E${r})`,
+        price,
+        `=IF(COUNT(C${r},H${r})<2,"",C${r}*H${r})`,
+      ],
+      "#f6f6fc",
+      {
+        3: { fill: lilac, color: ink, bold: true },
+        5: { fill: blue, color: ink },
+        7: { fill: straw, color: ink, format: "0.0" },
+        9: { bold: true, color: plum },
+      },
+    );
   });
   return grid;
 }
 
 export function construction(t: SheetTexts["buildcost"]) {
-  const ink = "#1a3947", clay = "#b14232", paper = "#f8f4ef", sky = "#e4f2f4";
+  const ink = "#1a3947",
+    clay = "#b14232",
+    paper = "#f8f4ef",
+    sky = "#e4f2f4";
   const grid = sheetLayout("USD", clay, widths);
   const { put, stat, band, heading, table, rowHeight, charts } = grid;
   const plan = t.estimate;
@@ -110,7 +166,16 @@ export function construction(t: SheetTexts["buildcost"]) {
   band(7, 2, 5, t.byTrade, sky, ink);
   band(7, 7, 3, t.byType, paper, clay);
   for (let row = 8; row <= 14; row++) rowHeight(row, 36);
-  charts.push({ type: "Bar", range: "B16:D25", position: "B8", width: 648, height: 250, fields: [1, 2], colors: ["#75b4c2", "#c85e49"], legend: true });
+  charts.push({
+    type: "Bar",
+    range: "B16:D25",
+    position: "B8",
+    width: 648,
+    height: 250,
+    fields: [1, 2],
+    colors: ["#75b4c2", "#c85e49"],
+    legend: true,
+  });
   const types = [t.materials, t.labor, t.equipment];
   types.forEach((label, i) => {
     const col = ["E", "F", "G"][i];
@@ -123,17 +188,40 @@ export function construction(t: SheetTexts["buildcost"]) {
   put(13, 9, '=COUNTIF(H17:H25,"<0")', { fill: clay, color: "#ffffff", bold: true, size: 14 });
   rowHeight(15, 10);
   heading(16, [t.trade, plan, actual, ...types, left, used], ink);
-  const trades = [t.setup, t.flooring, t.partitions,
-    t.electrical, t.plumbing, t.joinery,
-    t.painting, t.lighting, t.finishing];
-  const costs = [[4800, 750, 2800, 600], [13600, 6800, 7200, 800], [11200, 5280, 3900, 740],
-    [15600, 7800, 6250, 970], [9600, 4500, 4200, 350], [14900, 9300, 6100, 600],
-    [8300, 3200, 3100, 970], [8500, 4200, 2840, 430], [6100, 2310, 2650, 755]];
+  const trades = [
+    t.setup,
+    t.flooring,
+    t.partitions,
+    t.electrical,
+    t.plumbing,
+    t.joinery,
+    t.painting,
+    t.lighting,
+    t.finishing,
+  ];
+  const costs = [
+    [4800, 750, 2800, 600],
+    [13600, 6800, 7200, 800],
+    [11200, 5280, 3900, 740],
+    [15600, 7800, 6250, 970],
+    [9600, 4500, 4200, 350],
+    [14900, 9300, 6100, 600],
+    [8300, 3200, 3100, 970],
+    [8500, 4200, 2840, 430],
+    [6100, 2310, 2650, 755],
+  ];
   costs.forEach(([budget, ...values], i) => {
     const r = i + 17;
-    table(r, [trades[i], budget, `=SUM(E${r}:G${r})`, ...values, `=C${r}-D${r}`, `=IFERROR(D${r}/C${r},"")`], "#f4f9fa", {
-      4: { fill: paper, bold: true, color: clay }, 8: { fill: sky, color: ink }, 9: { format: percent, color: ink, bold: true },
-    });
+    table(
+      r,
+      [trades[i], budget, `=SUM(E${r}:G${r})`, ...values, `=C${r}-D${r}`, `=IFERROR(D${r}/C${r},"")`],
+      "#f4f9fa",
+      {
+        4: { fill: paper, bold: true, color: clay },
+        8: { fill: sky, color: ink },
+        9: { format: percent, color: ink, bold: true },
+      },
+    );
   });
   return grid;
 }

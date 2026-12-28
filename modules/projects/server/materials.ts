@@ -57,18 +57,39 @@ export function projectMaterials(options: {
     const registry = options.registry();
     const blobs = options.blobs();
     if (!documents || !registry || !blobs) throw new WorkspaceError("not_enabled", "The file provider is unavailable.");
-    if (!await registry.grantAllows(context, resource, "export")) throw missing();
+    if (!(await registry.grantAllows(context, resource, "export"))) throw missing();
     const caller = callerOf(context);
     const file = await documents.find(caller, resource.id);
-    if (!file || file.protected || file.watermark || !await documents.allowed(caller, file.id, "read")
-      || !await documents.allowed(caller, file.id, "export")) throw missing();
+    if (
+      !file ||
+      file.protected ||
+      file.watermark ||
+      !(await documents.allowed(caller, file.id, "read")) ||
+      !(await documents.allowed(caller, file.id, "export"))
+    )
+      throw missing();
     const body: MaterialContent = { fileId: file.id, name: file.name, kind: file.kind, revision: pinnedRevision };
     if (nativeRevision !== undefined) {
-      const value = await readForConfirmation(registry, "office.version.snapshot", { id: file.id, nativeRevision, inlineParts: true }, context) as {
-        fileId: string; kind: string; nativeRevision: number; currentRevision: number; snapshot?: unknown;
+      const value = (await readForConfirmation(
+        registry,
+        "office.version.snapshot",
+        { id: file.id, nativeRevision, inlineParts: true },
+        context,
+      )) as {
+        fileId: string;
+        kind: string;
+        nativeRevision: number;
+        currentRevision: number;
+        snapshot?: unknown;
       };
-      if (value.fileId !== file.id || value.kind !== file.kind || value.nativeRevision !== nativeRevision ||
-          value.currentRevision < nativeRevision || !value.snapshot) throw missing();
+      if (
+        value.fileId !== file.id ||
+        value.kind !== file.kind ||
+        value.nativeRevision !== nativeRevision ||
+        value.currentRevision < nativeRevision ||
+        !value.snapshot
+      )
+        throw missing();
       body.nativeRevision = nativeRevision;
       body.snapshot = value.snapshot;
     } else {
@@ -91,42 +112,78 @@ export function projectMaterials(options: {
     const entry = await documents.entry(context.workspace, file.id);
     if (!entry) throw missing();
     await repository.insert({
-      sourceOwner: entry.owner, sourceDrive: entry.sharedDriveId ?? entry.driveId,
-      workspace: context.workspace, projectId: binding.projectId, bindingId: binding.id, fileId: file.id,
-      revision: pinnedRevision, digest: digest(bytes), payload: gzipSync(bytes).toString("base64"),
+      sourceOwner: entry.owner,
+      sourceDrive: entry.sharedDriveId ?? entry.driveId,
+      workspace: context.workspace,
+      projectId: binding.projectId,
+      bindingId: binding.id,
+      fileId: file.id,
+      revision: pinnedRevision,
+      digest: digest(bytes),
+      payload: gzipSync(bytes).toString("base64"),
     });
   }
 
   // The caller passes a binding obtained from the live, permission-filtered project, never a client object.
   async function read(context: ExecutionContext, binding: GoalBinding) {
     const registry = options.registry();
-    if (!await registry?.grantAllows(context, binding.resource, "export")) throw missing();
+    if (!(await registry?.grantAllows(context, binding.resource, "export"))) throw missing();
     const row = await repository.find(context.workspace, binding.projectId, binding.id);
-    if (!row || binding.resource.type !== "drive.file" || row.fileId !== binding.resource.id || row.revision !== binding.pinnedRevision) throw missing();
+    if (
+      !row ||
+      binding.resource.type !== "drive.file" ||
+      row.fileId !== binding.resource.id ||
+      row.revision !== binding.pinnedRevision
+    )
+      throw missing();
     const documents = options.documents();
     const caller = callerOf(context);
     const file = await documents?.find(caller, row.fileId);
-    if (!documents || !file || file.protected || file.watermark || !await documents.allowed(caller, file.id, "read")
-      || !await documents.allowed(caller, file.id, "export")) throw missing();
+    if (
+      !documents ||
+      !file ||
+      file.protected ||
+      file.watermark ||
+      !(await documents.allowed(caller, file.id, "read")) ||
+      !(await documents.allowed(caller, file.id, "export"))
+    )
+      throw missing();
     if (binding.pinnedNativeRevision !== undefined) {
-      const check = await registry?.check("office.version.snapshot", { id: file.id, nativeRevision: binding.pinnedNativeRevision, inlineParts: true }, context);
+      const check = await registry?.check(
+        "office.version.snapshot",
+        { id: file.id, nativeRevision: binding.pinnedNativeRevision, inlineParts: true },
+        context,
+      );
       if (!check || check.refusal) throw missing();
-    } else if (file.kind === "upload" && !await documents.bytes?.(caller, file.id)) throw missing();
+    } else if (file.kind === "upload" && !(await documents.bytes?.(caller, file.id))) throw missing();
     const bytes = gunzipSync(Buffer.from(row.payload, "base64"));
     if (digest(bytes) !== row.digest) throw missing();
     const body = JSON.parse(bytes.toString("utf8")) as MaterialContent;
-    if (body.fileId !== row.fileId || body.kind !== file.kind || body.revision !== row.revision || body.nativeRevision !== binding.pinnedNativeRevision) throw missing();
+    if (
+      body.fileId !== row.fileId ||
+      body.kind !== file.kind ||
+      body.revision !== row.revision ||
+      body.nativeRevision !== binding.pinnedNativeRevision
+    )
+      throw missing();
     return body;
   }
 
   return {
-    preserve, read,
+    preserve,
+    read,
     async retentionTarget(context: ExecutionContext, binding: GoalBinding) {
       const row = await repository.find(context.workspace, binding.projectId, binding.id);
       if (!row || row.fileId !== binding.resource.id) return;
-      return { app: "drive" as const, resourceId: row.fileId, containerId: row.sourceDrive ?? undefined, userId: row.sourceOwner };
+      return {
+        app: "drive" as const,
+        resourceId: row.fileId,
+        containerId: row.sourceDrive ?? undefined,
+        userId: row.sourceOwner,
+      };
     },
     savedIds: (workspace: string, projectId: string) => repository.savedIds(workspace, projectId),
-    release: (context: ExecutionContext, binding: GoalBinding) => repository.release(context.workspace, binding.projectId, binding.id),
+    release: (context: ExecutionContext, binding: GoalBinding) =>
+      repository.release(context.workspace, binding.projectId, binding.id),
   };
 }

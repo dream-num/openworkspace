@@ -11,7 +11,10 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 test("the server and remote CLI publish the same release under separate npm names", () => {
   const { version } = readManifest(root, ".");
-  for (const [directory, name] of [["apps/server", "openworkspace.io"], ["apps/cli", "@openworkspace.io/cli"]]) {
+  for (const [directory, name] of [
+    ["apps/server", "openworkspace.io"],
+    ["apps/cli", "@openworkspace.io/cli"],
+  ]) {
     const manifest = npmAppManifest(root, directory);
     assert.equal(manifest.name, name);
     assert.equal(manifest.version, version);
@@ -33,8 +36,12 @@ function runScript(scriptArgs, { env = {}, cwd = root } = {}) {
     });
     let out = "";
     let err = "";
-    child.stdout.on("data", (chunk) => { out += String(chunk); });
-    child.stderr.on("data", (chunk) => { err += String(chunk); });
+    child.stdout.on("data", (chunk) => {
+      out += String(chunk);
+    });
+    child.stderr.on("data", (chunk) => {
+      err += String(chunk);
+    });
     child.once("close", (code) => resolveRun({ code: code ?? 1, out, err }));
   });
 }
@@ -46,7 +53,7 @@ function runOws(args, options = {}) {
 async function runBatched(items, worker, concurrency = 8) {
   const results = [];
   for (let i = 0; i < items.length; i += concurrency) {
-    results.push(...await Promise.all(items.slice(i, i + concurrency).map(worker)));
+    results.push(...(await Promise.all(items.slice(i, i + concurrency).map(worker))));
   }
   return results;
 }
@@ -54,7 +61,11 @@ async function runBatched(items, worker, concurrency = 8) {
 test("pnpm ows entry point handles top-level help, subcommand help, version, and -- passthrough cleanly", async (t) => {
   const tmp = mkdtempSync(join(tmpdir(), "ows-script-test-"));
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
-  const offlineEnv = { WORKSPACE_SERVER: "http://127.0.0.1:1", WORKSPACE_DATA: join(tmp, "data"), XDG_CONFIG_HOME: join(tmp, "cfg") };
+  const offlineEnv = {
+    WORKSPACE_SERVER: "http://127.0.0.1:1",
+    WORKSPACE_DATA: join(tmp, "data"),
+    XDG_CONFIG_HOME: join(tmp, "cfg"),
+  };
 
   await runBatched([[], ["--help"], ["-h"], ["help"], ["--", "--help"]], async (args) => {
     const r = await runOws(args, { env: offlineEnv });
@@ -143,7 +154,9 @@ test("pnpm ows executes host, firewall, TLS, license, install, and cluster statu
   const env = { WORKSPACE_SERVER: "http://127.0.0.1:1", WORKSPACE_DATA: data, XDG_CONFIG_HOME: join(tmp, "cfg") };
 
   // Install dry-run with --flag=value.
-  const dry = await runOws(["install", `--data=${data}`, "--ip=192.168.10.20", "--port=3443", "--dry-run", "--json"], { env });
+  const dry = await runOws(["install", `--data=${data}`, "--ip=192.168.10.20", "--port=3443", "--dry-run", "--json"], {
+    env,
+  });
   assert.equal(dry.code, 0, dry.err);
   assert.equal(JSON.parse(dry.out).origin, "https://192.168.10.20:3443");
 
@@ -188,17 +201,14 @@ test("pnpm ows executes host, firewall, TLS, license, install, and cluster statu
   assert.match(clusterStatus.out, /^Cluster /);
 
   // Invalid usages exit cleanly with exit code 2 (no raw stack traces).
-  await runBatched([
-    ["add"],
-    ["add", "mail"],
-    ["service"],
-    ["account"],
-    ["cluster", "status", "--data"],
-  ], async (badArgs) => {
-    const bad = await runOws(badArgs, { env });
-    assert.equal(bad.code, 2, `expected exit 2 for "ows ${badArgs.join(" ")}", got ${bad.code}`);
-    assert.doesNotMatch(bad.err, /^\s+at /m, `unexpected stack trace for "ows ${badArgs.join(" ")}"`);
-  });
+  await runBatched(
+    [["add"], ["add", "mail"], ["service"], ["account"], ["cluster", "status", "--data"]],
+    async (badArgs) => {
+      const bad = await runOws(badArgs, { env });
+      assert.equal(bad.code, 2, `expected exit 2 for "ows ${badArgs.join(" ")}", got ${bad.code}`);
+      assert.doesNotMatch(bad.err, /^\s+at /m, `unexpected stack trace for "ows ${badArgs.join(" ")}"`);
+    },
+  );
 });
 
 test("workspace root helper scripts respond cleanly to --help without side effects", async () => {
@@ -213,10 +223,25 @@ test("workspace root helper scripts respond cleanly to --help without side effec
     [join(root, "scripts/new-module.mjs"), "--help"],
     [join(root, "scripts/postgres.mjs"), "--help"],
     ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", join(root, "scripts/extensions.ts"), "--help"],
-    ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", join(root, "apps/api/src/first-administrator.ts"), "--help"],
-    ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", join(root, "apps/api/src/recover-account.ts"), "--help"],
+    [
+      "--experimental-strip-types",
+      "--no-warnings=ExperimentalWarning",
+      join(root, "apps/api/src/first-administrator.ts"),
+      "--help",
+    ],
+    [
+      "--experimental-strip-types",
+      "--no-warnings=ExperimentalWarning",
+      join(root, "apps/api/src/recover-account.ts"),
+      "--help",
+    ],
     ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", join(root, "apps/api/src/move.ts"), "--help"],
-    ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", join(root, "connectors/storage/move.ts"), "--help"],
+    [
+      "--experimental-strip-types",
+      "--no-warnings=ExperimentalWarning",
+      join(root, "connectors/storage/move.ts"),
+      "--help",
+    ],
   ];
 
   await runBatched(scripts, async (argv) => {

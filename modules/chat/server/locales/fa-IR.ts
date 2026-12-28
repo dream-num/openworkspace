@@ -1,5 +1,6 @@
 export default {
-  "chat.agentDisputed.body": "یکی از اعضا پاسخ عامل فضا را نادرست علامت زده است. پاسخ را در رشته‌گفتگو اصلاح کنید و سپس آن را به‌عنوان اصلاح‌شده علامت بزنید.",
+  "chat.agentDisputed.body":
+    "یکی از اعضا پاسخ عامل فضا را نادرست علامت زده است. پاسخ را در رشته‌گفتگو اصلاح کنید و سپس آن را به‌عنوان اصلاح‌شده علامت بزنید.",
   "chat.agentDisputed.title": "به پاسخ یک عامل اعتراض شده است",
   "chat.agentFlag.body": "عامل فضا پیامی را علامت زد تا مدیران آن را با قوانین فضا تطبیق دهند.",
   "chat.agentFlag.title": "ممکن است پیامی یکی از قوانین فضا را نقض کند",
@@ -7,10 +8,12 @@ export default {
   "chat.agentInactive.title": "اعضای غیرفعال فضا برای بررسی",
   "chat.agentLimit.body": "عامل به سقف ارسال مستقل پیام در فضا رسیده است. پاسخ به پرسش‌های باقی‌مانده به اعضا واگذار شد.",
   "chat.agentLimit.title": "عامل فضا موقتاً پاسخ نمی‌دهد",
-  "chat.agentStopped.appointerLeft": "فعالیت {agent} در این فضا متوقف شد، چون فردی که آن را منصوب کرده بود رفته است یا دیگر مدیر نیست. مدیر دیگری می‌تواند عاملی را منصوب کند.",
+  "chat.agentStopped.appointerLeft":
+    "فعالیت {agent} در این فضا متوقف شد، چون فردی که آن را منصوب کرده بود رفته است یا دیگر مدیر نیست. مدیر دیگری می‌تواند عاملی را منصوب کند.",
   "chat.agentStopped.expired": "دورهٔ فعالیت {agent} در فضا به پایان رسید. مدیر می‌تواند دوباره عاملی را منصوب کند.",
   "chat.agentStopped.other": "{agent} دیگر در این فضا فعالیت نمی‌کند. مدیر می‌تواند دوباره عاملی را منصوب کند.",
-  "chat.agentStopped.stopped": "فعالیت {agent} متوقف شده و دیگر در فضا کاری انجام نمی‌دهد. مدیر می‌تواند دوباره عاملی را منصوب کند.",
+  "chat.agentStopped.stopped":
+    "فعالیت {agent} متوقف شده و دیگر در فضا کاری انجام نمی‌دهد. مدیر می‌تواند دوباره عاملی را منصوب کند.",
   "chat.agentStopped.title": "عامل فضا متوقف شد",
   "chat.answer.cannot": "نمی‌توانم اینجا پاسخ بدهم، زیرا همهٔ اعضای این فضا به منابع لازم دسترسی ندارند.",
   "chat.answer.duplicate": "این پرسش قبلاً مطرح و بررسی شده است: {link}",
@@ -43,7 +46,8 @@ export default {
   "chat.conclusion.decision": "تصمیم: {decision}",
   "chat.conclusion.heading": "نتیجه‌گیری",
   "chat.conclusion.outcome": "نتیجه: {outcome}",
-  "chat.decisionLog.card": "در دفتر این فضا تاریخ، تصمیم‌گیرنده و رشته‌گفتگوی هر تصمیم ثبت می‌شود. اعضا می‌توانند آن را ویرایش کنند.",
+  "chat.decisionLog.card":
+    "در دفتر این فضا تاریخ، تصمیم‌گیرنده و رشته‌گفتگوی هر تصمیم ثبت می‌شود. اعضا می‌توانند آن را ویرایش کنند.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · تصمیم‌گیرنده: {by}} other {}} · {link}",
   "chat.decisionLog.title": "دفتر تصمیم‌ها · {space}",
   "chat.digest.daily": "خلاصهٔ روزانه · {period}",
@@ -54,7 +58,8 @@ export default {
   "chat.digest.weekly": "خلاصهٔ هفتگی · {period}",
   "chat.digestReady.body": "فضا را باز کنید و خلاصهٔ عامل را بخوانید. فقط شما می‌توانید آن را ببینید.",
   "chat.digestReady.title": "خلاصهٔ فضای شما آماده است",
-  "chat.faqProposed.body": "عامل فضا پیشنهاد می‌کند رشته‌گفتگویی را که به نتیجه رسیده به پرسش‌های متداول اضافه کنید. پیشنهاد را در تنظیمات عامل فضا بپذیرید یا حذف کنید.",
+  "chat.faqProposed.body":
+    "عامل فضا پیشنهاد می‌کند رشته‌گفتگویی را که به نتیجه رسیده به پرسش‌های متداول اضافه کنید. پیشنهاد را در تنظیمات عامل فضا بپذیرید یا حذف کنید.",
   "chat.faqProposed.title": "یک پرسش متداول پیشنهاد شده است",
   "chat.meeting.actions": "اقدام‌ها:",
   "chat.meeting.agenda": "دستور جلسه:\n{agenda}",
@@ -67,9 +72,11 @@ export default {
   "chat.meeting.minutesTitle": "صورت‌جلسه · {title}",
   "chat.meeting.next": "بررسی پرسش‌های باز رشتهٔ گفت‌وگو و توافق دربارهٔ گام‌های بعدی",
   "chat.meeting.noHighlights": "صورت‌جلسه در ادامه آماده است.",
-  "chat.meeting.noSlots": "در این بازه زمان آزادی در ساعات کاری همه پیدا نشد. بازه را گسترده‌تر یا جلسه را کوتاه‌تر کنید.",
+  "chat.meeting.noSlots":
+    "در این بازه زمان آزادی در ساعات کاری همه پیدا نشد. بازه را گسترده‌تر یا جلسه را کوتاه‌تر کنید.",
   "chat.meeting.now": "«{title}» اکنون آغاز می‌شود.",
-  "chat.meeting.poll": "زمان‌های پیشنهادی برای «{title}» ({minutes, number} دقیقه). به زمان‌های مناسب رأی دهید تا برگزارکننده تأیید کند:",
+  "chat.meeting.poll":
+    "زمان‌های پیشنهادی برای «{title}» ({minutes, number} دقیقه). به زمان‌های مناسب رأی دهید تا برگزارکننده تأیید کند:",
   "chat.meeting.reminder": "یادآوری: «{title}» تا {minutes, number} دقیقهٔ دیگر آغاز می‌شود.",
   "chat.poll.anonymousTotal": "تعداد شرکت‌کنندگان در رأی‌گیری ناشناس: {count, number}",
   "chat.poll.closed": "**رأی‌گیری پایان یافت**: {question}",
@@ -99,7 +106,8 @@ export default {
   "chat.secretary.send": "ارسال پاسخ از {name} به {destination}",
   "chat.secretary.single": "تک‌گزینه‌ای",
   "chat.secretary.survey": "شروع پرسش‌نامهٔ {name} در {destination}",
-  "chat.server.notConfigured": "این سازمان سرور پیام گپ ندارد. سرپرست می‌تواند آن را در مدیریت › برنامه‌ها › گپ تنظیم کند.",
+  "chat.server.notConfigured":
+    "این سازمان سرور پیام گپ ندارد. سرپرست می‌تواند آن را در مدیریت › برنامه‌ها › گپ تنظیم کند.",
   "chat.spaceAgent.defaultName": "دستیار گروه",
   "chat.standup.blockerQuestion": "آیا مانعی وجود دارد؟",
   "chat.standup.blockers": "**موانع**",
@@ -137,7 +145,8 @@ export default {
   "chat.tasks.finish": "وقتی کار تمام شد، با ✅ واکنش نشان دهید یا بنویسید «{reply}».",
   "chat.tasks.late": "یادآوری برای {mention}: موعد «{title}» گذشته است.",
   "chat.tasks.overdue": "عقب‌افتاده",
-  "chat.tasks.proposed": "کار «{title}» را به {owner} پیشنهاد کردم. پس از تأیید {owner} در تابلوی کارهای این فضا نمایش داده می‌شود.",
+  "chat.tasks.proposed":
+    "کار «{title}» را به {owner} پیشنهاد کردم. پس از تأیید {owner} در تابلوی کارهای این فضا نمایش داده می‌شود.",
   "chat.tasks.reply": "انجام شد",
   "chat.tasks.weekly": "کارهای باز · {period}",
   "chat.todoReminder.before": "یادآوری: موعد «{title}» نزدیک است",

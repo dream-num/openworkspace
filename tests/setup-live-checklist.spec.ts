@@ -22,38 +22,50 @@ test("SUT-10: an open native checklist follows Admin until it is shared", async 
     const note = samples.getByText("This checklist is a snapshot.", { exact: false });
     await expect(note).toHaveCount(0);
     const rows = async (): Promise<string[][]> => {
-      const result = await page.request.post(server.origin + routes.capability("office.sheet.read"), { headers: { origin: server.origin }, data: { id } });
+      const result = await page.request.post(server.origin + routes.capability("office.sheet.read"), {
+        headers: { origin: server.origin },
+        data: { id },
+      });
       expect(result.ok()).toBe(true);
       return (await result.json()).values;
     };
     const before = await rows();
-    const initial = before[1][0], next = before[2][0];
+    const initial = before[1][0],
+      next = before[2][0];
     await checklist.click();
     await expect(page).toHaveTitle(/Setup checklist \(sample\)/);
     const grid = page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]');
     await expect(grid).toBeVisible({ timeout: 60_000 });
     // Read the glyphs painted in the first two cells of each row, away from borders and the active cell.
-    const painted = (row: number) => grid.evaluate((element, row) => {
-      const canvas = element as HTMLCanvasElement;
-      const scale = canvas.width / canvas.clientWidth;
-      const pixels = canvas.getContext("2d")!.getImageData(48 * scale, (22 + 24 * (row - 1)) * scale, 163 * scale, 21 * scale);
-      return Array.from({ length: pixels.width }, (_, x) => {
-        let ink = 0;
-        for (let y = 0; y < pixels.height; y++) {
-          const offset = (x + y * pixels.width) * 4;
-          if (pixels.data[offset + 3] > 125 && pixels.data[offset] < 125) ink++;
-        }
-        return ink;
-      });
-    }, row);
-    await expect.poll(async () => (await painted(2)).some(ink => ink > 0)).toBe(true);
-    const firstPaint = await painted(2), nextPaint = await painted(3);
-    const distance = (a: number[], b: number[]) => a.reduce((sum, pixels, index) => sum + Math.abs(pixels - b[index]), 0);
+    const painted = (row: number) =>
+      grid.evaluate((element, row) => {
+        const canvas = element as HTMLCanvasElement;
+        const scale = canvas.width / canvas.clientWidth;
+        const pixels = canvas
+          .getContext("2d")!
+          .getImageData(48 * scale, (22 + 24 * (row - 1)) * scale, 163 * scale, 21 * scale);
+        return Array.from({ length: pixels.width }, (_, x) => {
+          let ink = 0;
+          for (let y = 0; y < pixels.height; y++) {
+            const offset = (x + y * pixels.width) * 4;
+            if (pixels.data[offset + 3] > 125 && pixels.data[offset] < 125) ink++;
+          }
+          return ink;
+        });
+      }, row);
+    await expect.poll(async () => (await painted(2)).some((ink) => ink > 0)).toBe(true);
+    const firstPaint = await painted(2),
+      nextPaint = await painted(3);
+    const distance = (a: number[], b: number[]) =>
+      a.reduce((sum, pixels, index) => sum + Math.abs(pixels - b[index]), 0);
     const baseline = distance(firstPaint, nextPaint);
     expect(baseline).toBeGreaterThan(40);
     const admin = await context.newPage();
     await admin.goto(server.origin + "/#/admin");
-    const step = admin.getByRole("region", { name: "Set up your workspace" }).getByRole("listitem").filter({ has: admin.getByText(initial, { exact: true }) });
+    const step = admin
+      .getByRole("region", { name: "Set up your workspace" })
+      .getByRole("listitem")
+      .filter({ has: admin.getByText(initial, { exact: true }) });
     await step.getByRole("button", { name: "Dismiss" }).click();
     await expect(step).toHaveCount(0);
     await expect.poll(async () => (await rows())[1][0]).toBe(next);
@@ -66,13 +78,17 @@ test("SUT-10: an open native checklist follows Admin until it is shared", async 
     await expect(note).toHaveCount(0);
     expect((await rows())[1][0]).toBe(next);
     const share = await page.request.post(server.origin + routes.capability("drive.access.grant"), {
-      headers: { origin: server.origin }, data: { id, subject: { kind: "members" }, role: "viewer" },
+      headers: { origin: server.origin },
+      data: { id, subject: { kind: "members" }, role: "viewer" },
     });
     expect(share.ok()).toBe(true);
     await page.reload();
     await expect(samples.getByText("Automatic updates are paused for this checklist.")).toBeVisible();
     await expect(checklist).toHaveAttribute("href", href);
-    await expect(samples.getByRole("link", { name: "See the current steps in Admin" })).toHaveAttribute("href", "#/admin");
+    await expect(samples.getByRole("link", { name: "See the current steps in Admin" })).toHaveAttribute(
+      "href",
+      "#/admin",
+    );
   } finally {
     await server.stop();
   }

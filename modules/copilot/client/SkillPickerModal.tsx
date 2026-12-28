@@ -1,11 +1,10 @@
-import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
+import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Building, FileUp, Import, Search, X } from "@open-workspace/client-core/ui/icons";
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import {
   readSkillMarkdown,
   SKILL_LIMITS,
@@ -20,8 +19,9 @@ import {
   type SkillText,
   type SkillView,
 } from "@open-workspace/core/skills";
-import { SkillIcon } from "./SkillChip";
+import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { loadSkills, localizedSkillTemplate, matchesTemplateId } from "./skill-store";
+import { SkillIcon } from "./SkillChip";
 
 /*
  * Lazy-loadable reusable skill picker modal (onboarding & personal setup):
@@ -73,7 +73,13 @@ export default function SkillPickerModal({
   const orgSkills = useMemo(() => existing.filter((skill) => skill.scope === "organization"), [existing]);
   const workspaceTemplates = useMemo(() => templates.filter((entry) => entry.source === "workspace"), [templates]);
   const customPersonalSkills = useMemo(
-    () => existing.filter((skill) => skill.scope === "personal" && skill.mine && !workspaceTemplates.some((tpl) => matchesTemplateId(skill.template, tpl.id))),
+    () =>
+      existing.filter(
+        (skill) =>
+          skill.scope === "personal" &&
+          skill.mine &&
+          !workspaceTemplates.some((tpl) => matchesTemplateId(skill.template, tpl.id)),
+      ),
     [existing, workspaceTemplates],
   );
 
@@ -148,7 +154,9 @@ export default function SkillPickerModal({
         disabled: skill.state !== "on" && !personalSkillsAllowed,
         skill,
       }));
-      return [...orgEntries, ...customEntries].filter((item) => matchesSearch([item.name, item.description, item.outcomeSummary]));
+      return [...orgEntries, ...customEntries].filter((item) =>
+        matchesSearch([item.name, item.description, item.outcomeSummary]),
+      );
     }
 
     if (tab === "templates") {
@@ -156,7 +164,9 @@ export default function SkillPickerModal({
         .filter((tpl) => category === "all" || tpl.category === category)
         .map<PickerItem>((tpl) => {
           const loc = localizedSkillTemplate(tpl, locale);
-          const owned = existing.find((skill) => skill.mine && skill.scope === "personal" && matchesTemplateId(skill.template, tpl.id));
+          const owned = existing.find(
+            (skill) => skill.mine && skill.scope === "personal" && matchesTemplateId(skill.template, tpl.id),
+          );
           const on = owned?.state === "on";
           return {
             key: `tpl:${tpl.id}`,
@@ -175,17 +185,32 @@ export default function SkillPickerModal({
         })
         .filter((item) => {
           const tpl = item.template!;
-          return matchesSearch([item.name, item.description, item.outcomeSummary, item.examplePrompt, tpl.name, tpl.description, tpl.outcomeSummary ?? ""]);
+          return matchesSearch([
+            item.name,
+            item.description,
+            item.outcomeSummary,
+            item.examplePrompt,
+            tpl.name,
+            tpl.description,
+            tpl.outcomeSummary ?? "",
+          ]);
         });
     }
 
     return [];
-  }, [tab, orgSkills, customPersonalSkills, workspaceTemplates, category, locale, existing, personalSkillsAllowed, normalizedQuery]);
+  }, [
+    tab,
+    orgSkills,
+    customPersonalSkills,
+    workspaceTemplates,
+    category,
+    locale,
+    existing,
+    personalSkillsAllowed,
+    normalizedQuery,
+  ]);
 
-  const selected = useMemo(
-    () => items.find((item) => item.key === selectedKey) ?? items[0],
-    [items, selectedKey],
-  );
+  const selected = useMemo(() => items.find((item) => item.key === selectedKey) ?? items[0], [items, selectedKey]);
 
   useEffect(() => {
     if (selected && selected.key !== selectedKey) setSelectedKey(selected.key);
@@ -199,11 +224,13 @@ export default function SkillPickerModal({
     setBusyKey(item.key);
     try {
       if (item.kind === "template" && item.template) {
-        const owned = item.skill ?? await callCapability<SkillView>(
-          skillIds.create,
-          { template: item.template.id },
-          { idempotencyKey: `setup-skill:${agentId}:${item.template.id}` },
-        );
+        const owned =
+          item.skill ??
+          (await callCapability<SkillView>(
+            skillIds.create,
+            { template: item.template.id },
+            { idempotencyKey: `setup-skill:${agentId}:${item.template.id}` },
+          ));
         await callCapability(item.on ? skillIds.turnOff : skillIds.turnOn, { id: owned.id });
       } else if (item.skill) {
         await callCapability(item.on ? skillIds.turnOff : skillIds.turnOn, { id: item.skill.id });
@@ -300,337 +327,445 @@ export default function SkillPickerModal({
   const categoryLabel = (value: CategoryFilter) =>
     value === "all" ? t("copilot.skillPicker.category.all") : t(`copilot.skillPicker.category.${value}`);
 
-  return <Modal className="cp-skill-modal" labelledBy={titleId} focus={searchRef} onClose={onClose}>
-    <header className="cp-skill-modal-head">
-      <div className="cp-skill-modal-title-row">
-        <h2 id={titleId}>{t("copilot.skillPicker.title")}</h2>
-        <button type="button" className="cp-icon" aria-label={t("copilot.skillPicker.close")} onClick={onClose}>
-          <X size={20} aria-hidden="true"/>
-        </button>
-      </div>
-
-      <div className="cp-skill-modal-tabs" role="tablist" aria-label={t("copilot.skillPicker.tabs")}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "organization"}
-          onClick={() => setTab("organization")}
-        >
-          <Building size={16} filled={tab === "organization"} aria-hidden="true"/>
-          <span>{t("copilot.skillPicker.tab.organization", { count: orgSkills.length })}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "templates"}
-          onClick={() => setTab("templates")}
-        >
-          <span>{t("copilot.skillPicker.tab.templates", { count: workspaceTemplates.length })}</span>
-        </button>
-        {modelsConfigured && <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "create"}
-          onClick={() => setTab("create")}
-        >
-          <AgentEntryMark size={16}/>
-          <span>{t("copilot.skillPicker.tab.create")}</span>
-        </button>}
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "import"}
-          onClick={() => { setTab("import"); setError(""); }}
-        >
-          <Import size={16} aria-hidden="true"/>
-          <span>{t("copilot.skillPicker.tab.import")}</span>
-        </button>
-      </div>
-
-      {(tab === "organization" || tab === "templates") && <div className="cp-skill-modal-filters">
-        <div className="cp-skill-search">
-          <Search size={16} aria-hidden="true"/>
-          <input
-            ref={searchRef}
-            type="search"
-            value={query}
-            placeholder={t("copilot.skillPicker.searchPlaceholder")}
-            aria-label={t("copilot.skillPicker.searchPlaceholder")}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          {query && <button type="button" className="cp-skill-search-clear" aria-label={t("copilot.skillPicker.clearSearch")} onClick={() => setQuery("")}>
-            <X size={14} aria-hidden="true"/>
-          </button>}
-        </div>
-
-        {tab === "templates" && <div className="cp-category-pills" role="group" aria-label={t("copilot.skillPicker.categories")}>
-          {(["all", ...skillTemplateCategories] as const).map((entry) => <button
-            key={entry}
-            type="button"
-            className="cp-category-pill"
-            aria-pressed={category === entry}
-            onClick={() => setCategory(entry)}
-          >
-            {categoryLabel(entry)}
-          </button>)}
-        </div>}
-      </div>}
-    </header>
-
-    {!personalSkillsAllowed && <p className="cp-picker-banner" role="note">{t("copilot.setup.preferences.skillsOff")}</p>}
-    {error && <p className="cp-picker-error" role="alert">{error}</p>}
-
-    {tab === "create" ? <div className="cp-picker-create">
-      <form className="cp-picker-draft-form" onSubmit={(event) => void draftRecurring(event)}>
-        <label htmlFor="cp-recurring-work" className="cp-picker-prompt-label">{t("copilot.skillPicker.recurringPrompt")}</label>
-        <textarea
-          id="cp-recurring-work"
-          rows={3}
-          maxLength={4000}
-          value={recurringPrompt}
-          disabled={drafting || creating || !personalSkillsAllowed}
-          placeholder={t("copilot.skillPicker.recurringPlaceholder")}
-          onChange={(event) => setRecurringPrompt(event.target.value)}
-        />
-        <div className="cp-picker-draft-actions">
-          <p className="cp-picker-security">{t("copilot.skillPicker.neverWidens")}</p>
-          <button type="submit" className="secondary" {...pendingButton(drafting, !recurringPrompt.trim() || creating || !personalSkillsAllowed, t("copilot.skills.drafting"))}>
-            <AgentEntryMark size={16}/>
-            <span>{t("copilot.skillPicker.draftAction")}</span>
+  return (
+    <Modal className="cp-skill-modal" labelledBy={titleId} focus={searchRef} onClose={onClose}>
+      <header className="cp-skill-modal-head">
+        <div className="cp-skill-modal-title-row">
+          <h2 id={titleId}>{t("copilot.skillPicker.title")}</h2>
+          <button type="button" className="cp-icon" aria-label={t("copilot.skillPicker.close")} onClick={onClose}>
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
-      </form>
 
-      {drafted && <form className="cp-picker-draft-review" onSubmit={(event) => void createAndEnable(event)}>
-        <div className="cp-field">
-          <label htmlFor="cp-draft-name">{t("copilot.skills.name")}</label>
-          <input
-            id="cp-draft-name"
-            value={drafted.name}
-            maxLength={SKILL_LIMITS.name}
-            disabled={creating}
-            onChange={(event) => setDrafted({ ...drafted, name: event.target.value })}
-          />
-        </div>
-        <div className="cp-field">
-          <label htmlFor="cp-draft-line">{t("copilot.skills.line")}</label>
-          <input
-            id="cp-draft-line"
-            value={drafted.description}
-            maxLength={SKILL_LIMITS.description}
-            disabled={creating}
-            onChange={(event) => setDrafted({ ...drafted, description: event.target.value })}
-          />
-        </div>
-        <div className="cp-field">
-          <label htmlFor="cp-draft-body">{t("copilot.skills.instructions")}</label>
-          <textarea
-            id="cp-draft-body"
-            rows={7}
-            value={drafted.instructions}
-            maxLength={SKILL_LIMITS.instructions}
-            disabled={creating}
-            onChange={(event) => setDrafted({ ...drafted, instructions: event.target.value })}
-          />
-        </div>
-        <div className="cp-picker-draft-actions">
-          <button type="button" className="secondary" disabled={creating} onClick={() => setDrafted(undefined)}>{t("copilot.skills.cancel")}</button>
+        <div className="cp-skill-modal-tabs" role="tablist" aria-label={t("copilot.skillPicker.tabs")}>
           <button
-            type="submit"
-            className="primary"
-            {...pendingButton(creating, !personalSkillsAllowed || !drafted.name.trim() || !drafted.description.trim() || !drafted.instructions.trim())}
+            type="button"
+            role="tab"
+            aria-selected={tab === "organization"}
+            onClick={() => setTab("organization")}
           >
-            {t("copilot.skillPicker.createAndTurnOn")}
+            <Building size={16} filled={tab === "organization"} aria-hidden="true" />
+            <span>{t("copilot.skillPicker.tab.organization", { count: orgSkills.length })}</span>
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "templates"} onClick={() => setTab("templates")}>
+            <span>{t("copilot.skillPicker.tab.templates", { count: workspaceTemplates.length })}</span>
+          </button>
+          {modelsConfigured && (
+            <button type="button" role="tab" aria-selected={tab === "create"} onClick={() => setTab("create")}>
+              <AgentEntryMark size={16} />
+              <span>{t("copilot.skillPicker.tab.create")}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "import"}
+            onClick={() => {
+              setTab("import");
+              setError("");
+            }}
+          >
+            <Import size={16} aria-hidden="true" />
+            <span>{t("copilot.skillPicker.tab.import")}</span>
           </button>
         </div>
-      </form>}
-    </div> : tab === "import" ? <div className="cp-picker-import">
-      <p className="cp-picker-import-intro">{t("copilot.skillPicker.importIntro")}</p>
-      {importNotice && <p className="cp-picker-import-ok" role="status">{importNotice}</p>}
 
-      <form className="cp-picker-import-form" onSubmit={(event) => void importAndEnable(event)}>
-        <div className="cp-picker-import-bar">
-          <label htmlFor="cp-import-markdown" className="cp-picker-prompt-label">{t("copilot.skillPicker.importLabel")}</label>
-          <div className="cp-picker-import-upload">
-            {importFileName && <span className="cp-picker-file-name">{t("copilot.skillPicker.importLoadedFile", { file: importFileName })}</span>}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".md,.markdown,text/markdown,text/plain"
-              className="cp-sr-only"
-              aria-label={t("copilot.skillPicker.importChooseFile")}
-              disabled={importing || !personalSkillsAllowed}
-              onChange={(event) => void handleImportFile(event)}
-            />
-            <button
-              type="button"
-              className="secondary cp-picker-file-btn"
-              disabled={importing || !personalSkillsAllowed}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <FileUp size={16} aria-hidden="true"/>
-              <span>{t("copilot.skillPicker.importChooseFile")}</span>
-            </button>
-          </div>
-        </div>
-
-        <textarea
-          id="cp-import-markdown"
-          className="cp-picker-import-textarea"
-          rows={8}
-          maxLength={SKILL_LIMITS.instructions + SKILL_LIMITS.description + 1000}
-          value={importText}
-          disabled={importing || !personalSkillsAllowed}
-          placeholder={t("copilot.skillPicker.importPlaceholder")}
-          onChange={(event) => {
-            setImportText(event.target.value);
-            setImportNotice("");
-          }}
-        />
-
-        {parsedImport.error && <p className="cp-picker-import-invalid" role="alert">
-          {t("copilot.skillPicker.importInvalid", { reason: parsedImport.error })}
-        </p>}
-
-        {parsedImport.skill && <section className="cp-picker-import-preview" aria-label={t("copilot.skillPicker.importPreviewTitle")}>
-          <div className="cp-picker-import-preview-head">
-            <h4>{t("copilot.skillPicker.importPreviewTitle")}</h4>
-            <code className="cp-picker-tag">{skillSlug(parsedImport.skill.name)}</code>
-          </div>
-          <dl className="cp-picker-import-dl">
-            <div className="cp-picker-import-row">
-              <dt>{t("copilot.skillPicker.importParsedName")}</dt>
-              <dd>{parsedImport.skill.name}</dd>
-            </div>
-            <div className="cp-picker-import-row">
-              <dt>{t("copilot.skillPicker.importParsedApplies")}</dt>
-              <dd>{parsedImport.skill.description}</dd>
-            </div>
-            <div className="cp-picker-import-row">
-              <dt>{t("copilot.skillPicker.importParsedExcerpt")}</dt>
-              <dd><pre className="cp-picker-md cp-picker-import-excerpt">{importExcerpt}</pre></dd>
-            </div>
-          </dl>
-        </section>}
-
-        <div className="cp-picker-draft-actions">
-          <p className="cp-picker-security">{t("copilot.skillPicker.neverWidens")}</p>
-          <div className="cp-picker-import-buttons">
-            {importText && <button
-              type="button"
-              className="secondary"
-              disabled={importing}
-              onClick={() => { setImportText(""); setImportFileName(""); setImportNotice(""); setError(""); }}
-            >
-              {t("copilot.skillPicker.importClear")}
-            </button>}
-            <button
-              type="submit"
-              className="primary"
-              {...pendingButton(importing, !parsedImport.skill || !personalSkillsAllowed, t("copilot.skillPicker.importing"))}
-            >
-              <Import size={16} aria-hidden="true"/>
-              <span>{t("copilot.skillPicker.importAction")}</span>
-            </button>
-          </div>
-        </div>
-      </form>
-    </div> : <div className="cp-skill-modal-body">
-      <div className="cp-picker-list-col" role="region" aria-label={t("copilot.skillPicker.listLabel")}>
-        {items.length === 0 ? <div className="cp-picker-empty">
-          <p>{t(tab === "organization" && !normalizedQuery ? "copilot.skillPicker.emptyOrg" : "copilot.skillPicker.emptySearch")}</p>
-          {tab === "organization" && !normalizedQuery && <button type="button" className="secondary" onClick={() => setTab("templates")}>
-            {t("copilot.skillPicker.browseTemplates")}
-          </button>}
-        </div> : <ul className="cp-picker-list">
-          {items.map((item) => {
-            const isSelected = selected?.key === item.key;
-            const isBusy = busyKey === item.key;
-            return <li key={item.key} className="cp-picker-row" data-selected={isSelected || undefined} data-active={item.on || undefined}>
-              <button
-                type="button"
-                className="cp-picker-select"
-                aria-current={isSelected ? "true" : undefined}
-                onClick={() => setSelectedKey(item.key)}
-              >
-                <span className="cp-picker-row-title">
-                  <strong>{item.name}</strong>
-                  {item.kind === "organization" && <span className="cp-picker-tag">{t("copilot.skillPicker.badge.org")}</span>}
-                  {item.kind === "personal" && <span className="cp-picker-tag">{t("copilot.skillPicker.badge.custom")}</span>}
-                </span>
-                <span className="cp-picker-row-summary">{item.outcomeSummary}</span>
-              </button>
-              <label className="cp-switch-wrap">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={item.on}
-                  disabled={Boolean(busyKey) || item.disabled}
-                  aria-busy={isBusy || undefined}
-                  aria-label={t(item.on ? "copilot.setup.preferences.turnOff" : "copilot.skills.turnOnNamed", { name: item.name })}
-                  onChange={() => void toggleItem(item)}
-                />
-              </label>
-            </li>;
-          })}
-        </ul>}
-      </div>
-
-      <div className="cp-picker-detail" role="region" aria-label={t("copilot.skillPicker.detailLabel")}>
-        {selected ? <>
-          <div className="cp-picker-detail-head">
-            <div className="cp-picker-detail-titles">
-              <h3>{selected.name}</h3>
-              <span className="cp-picker-detail-meta">
-                {selected.kind === "organization"
-                  ? t("copilot.skills.byOrganization")
-                  : selected.category
-                    ? categoryLabel(selected.category)
-                    : t("copilot.skills.yours")}
-              </span>
-            </div>
-            <label className="cp-picker-detail-toggle">
+        {(tab === "organization" || tab === "templates") && (
+          <div className="cp-skill-modal-filters">
+            <div className="cp-skill-search">
+              <Search size={16} aria-hidden="true" />
               <input
-                type="checkbox"
-                role="switch"
-                checked={selected.on}
-                disabled={Boolean(busyKey) || selected.disabled}
-                aria-label={t(selected.on ? "copilot.setup.preferences.turnOff" : "copilot.skills.turnOnNamed", { name: selected.name })}
-                onChange={() => void toggleItem(selected)}
+                ref={searchRef}
+                type="search"
+                value={query}
+                placeholder={t("copilot.skillPicker.searchPlaceholder")}
+                aria-label={t("copilot.skillPicker.searchPlaceholder")}
+                onChange={(event) => setQuery(event.target.value)}
               />
-              <span>{t(selected.on ? "copilot.skills.on" : "copilot.skills.off")}</span>
+              {query && (
+                <button
+                  type="button"
+                  className="cp-skill-search-clear"
+                  aria-label={t("copilot.skillPicker.clearSearch")}
+                  onClick={() => setQuery("")}
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {tab === "templates" && (
+              <div className="cp-category-pills" role="group" aria-label={t("copilot.skillPicker.categories")}>
+                {(["all", ...skillTemplateCategories] as const).map((entry) => (
+                  <button
+                    key={entry}
+                    type="button"
+                    className="cp-category-pill"
+                    aria-pressed={category === entry}
+                    onClick={() => setCategory(entry)}
+                  >
+                    {categoryLabel(entry)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </header>
+
+      {!personalSkillsAllowed && (
+        <p className="cp-picker-banner" role="note">
+          {t("copilot.setup.preferences.skillsOff")}
+        </p>
+      )}
+      {error && (
+        <p className="cp-picker-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      {tab === "create" ? (
+        <div className="cp-picker-create">
+          <form className="cp-picker-draft-form" onSubmit={(event) => void draftRecurring(event)}>
+            <label htmlFor="cp-recurring-work" className="cp-picker-prompt-label">
+              {t("copilot.skillPicker.recurringPrompt")}
             </label>
+            <textarea
+              id="cp-recurring-work"
+              rows={3}
+              maxLength={4000}
+              value={recurringPrompt}
+              disabled={drafting || creating || !personalSkillsAllowed}
+              placeholder={t("copilot.skillPicker.recurringPlaceholder")}
+              onChange={(event) => setRecurringPrompt(event.target.value)}
+            />
+            <div className="cp-picker-draft-actions">
+              <p className="cp-picker-security">{t("copilot.skillPicker.neverWidens")}</p>
+              <button
+                type="submit"
+                className="secondary"
+                {...pendingButton(
+                  drafting,
+                  !recurringPrompt.trim() || creating || !personalSkillsAllowed,
+                  t("copilot.skills.drafting"),
+                )}
+              >
+                <AgentEntryMark size={16} />
+                <span>{t("copilot.skillPicker.draftAction")}</span>
+              </button>
+            </div>
+          </form>
+
+          {drafted && (
+            <form className="cp-picker-draft-review" onSubmit={(event) => void createAndEnable(event)}>
+              <div className="cp-field">
+                <label htmlFor="cp-draft-name">{t("copilot.skills.name")}</label>
+                <input
+                  id="cp-draft-name"
+                  value={drafted.name}
+                  maxLength={SKILL_LIMITS.name}
+                  disabled={creating}
+                  onChange={(event) => setDrafted({ ...drafted, name: event.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label htmlFor="cp-draft-line">{t("copilot.skills.line")}</label>
+                <input
+                  id="cp-draft-line"
+                  value={drafted.description}
+                  maxLength={SKILL_LIMITS.description}
+                  disabled={creating}
+                  onChange={(event) => setDrafted({ ...drafted, description: event.target.value })}
+                />
+              </div>
+              <div className="cp-field">
+                <label htmlFor="cp-draft-body">{t("copilot.skills.instructions")}</label>
+                <textarea
+                  id="cp-draft-body"
+                  rows={7}
+                  value={drafted.instructions}
+                  maxLength={SKILL_LIMITS.instructions}
+                  disabled={creating}
+                  onChange={(event) => setDrafted({ ...drafted, instructions: event.target.value })}
+                />
+              </div>
+              <div className="cp-picker-draft-actions">
+                <button type="button" className="secondary" disabled={creating} onClick={() => setDrafted(undefined)}>
+                  {t("copilot.skills.cancel")}
+                </button>
+                <button
+                  type="submit"
+                  className="primary"
+                  {...pendingButton(
+                    creating,
+                    !personalSkillsAllowed ||
+                      !drafted.name.trim() ||
+                      !drafted.description.trim() ||
+                      !drafted.instructions.trim(),
+                  )}
+                >
+                  {t("copilot.skillPicker.createAndTurnOn")}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      ) : tab === "import" ? (
+        <div className="cp-picker-import">
+          <p className="cp-picker-import-intro">{t("copilot.skillPicker.importIntro")}</p>
+          {importNotice && (
+            <p className="cp-picker-import-ok" role="status">
+              {importNotice}
+            </p>
+          )}
+
+          <form className="cp-picker-import-form" onSubmit={(event) => void importAndEnable(event)}>
+            <div className="cp-picker-import-bar">
+              <label htmlFor="cp-import-markdown" className="cp-picker-prompt-label">
+                {t("copilot.skillPicker.importLabel")}
+              </label>
+              <div className="cp-picker-import-upload">
+                {importFileName && (
+                  <span className="cp-picker-file-name">
+                    {t("copilot.skillPicker.importLoadedFile", { file: importFileName })}
+                  </span>
+                )}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".md,.markdown,text/markdown,text/plain"
+                  className="cp-sr-only"
+                  aria-label={t("copilot.skillPicker.importChooseFile")}
+                  disabled={importing || !personalSkillsAllowed}
+                  onChange={(event) => void handleImportFile(event)}
+                />
+                <button
+                  type="button"
+                  className="secondary cp-picker-file-btn"
+                  disabled={importing || !personalSkillsAllowed}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <FileUp size={16} aria-hidden="true" />
+                  <span>{t("copilot.skillPicker.importChooseFile")}</span>
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              id="cp-import-markdown"
+              className="cp-picker-import-textarea"
+              rows={8}
+              maxLength={SKILL_LIMITS.instructions + SKILL_LIMITS.description + 1000}
+              value={importText}
+              disabled={importing || !personalSkillsAllowed}
+              placeholder={t("copilot.skillPicker.importPlaceholder")}
+              onChange={(event) => {
+                setImportText(event.target.value);
+                setImportNotice("");
+              }}
+            />
+
+            {parsedImport.error && (
+              <p className="cp-picker-import-invalid" role="alert">
+                {t("copilot.skillPicker.importInvalid", { reason: parsedImport.error })}
+              </p>
+            )}
+
+            {parsedImport.skill && (
+              <section className="cp-picker-import-preview" aria-label={t("copilot.skillPicker.importPreviewTitle")}>
+                <div className="cp-picker-import-preview-head">
+                  <h4>{t("copilot.skillPicker.importPreviewTitle")}</h4>
+                  <code className="cp-picker-tag">{skillSlug(parsedImport.skill.name)}</code>
+                </div>
+                <dl className="cp-picker-import-dl">
+                  <div className="cp-picker-import-row">
+                    <dt>{t("copilot.skillPicker.importParsedName")}</dt>
+                    <dd>{parsedImport.skill.name}</dd>
+                  </div>
+                  <div className="cp-picker-import-row">
+                    <dt>{t("copilot.skillPicker.importParsedApplies")}</dt>
+                    <dd>{parsedImport.skill.description}</dd>
+                  </div>
+                  <div className="cp-picker-import-row">
+                    <dt>{t("copilot.skillPicker.importParsedExcerpt")}</dt>
+                    <dd>
+                      <pre className="cp-picker-md cp-picker-import-excerpt">{importExcerpt}</pre>
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            )}
+
+            <div className="cp-picker-draft-actions">
+              <p className="cp-picker-security">{t("copilot.skillPicker.neverWidens")}</p>
+              <div className="cp-picker-import-buttons">
+                {importText && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={importing}
+                    onClick={() => {
+                      setImportText("");
+                      setImportFileName("");
+                      setImportNotice("");
+                      setError("");
+                    }}
+                  >
+                    {t("copilot.skillPicker.importClear")}
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="primary"
+                  {...pendingButton(
+                    importing,
+                    !parsedImport.skill || !personalSkillsAllowed,
+                    t("copilot.skillPicker.importing"),
+                  )}
+                >
+                  <Import size={16} aria-hidden="true" />
+                  <span>{t("copilot.skillPicker.importAction")}</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      ) : (
+        <div className="cp-skill-modal-body">
+          <div className="cp-picker-list-col" role="region" aria-label={t("copilot.skillPicker.listLabel")}>
+            {items.length === 0 ? (
+              <div className="cp-picker-empty">
+                <p>
+                  {t(
+                    tab === "organization" && !normalizedQuery
+                      ? "copilot.skillPicker.emptyOrg"
+                      : "copilot.skillPicker.emptySearch",
+                  )}
+                </p>
+                {tab === "organization" && !normalizedQuery && (
+                  <button type="button" className="secondary" onClick={() => setTab("templates")}>
+                    {t("copilot.skillPicker.browseTemplates")}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <ul className="cp-picker-list">
+                {items.map((item) => {
+                  const isSelected = selected?.key === item.key;
+                  const isBusy = busyKey === item.key;
+                  return (
+                    <li
+                      key={item.key}
+                      className="cp-picker-row"
+                      data-selected={isSelected || undefined}
+                      data-active={item.on || undefined}
+                    >
+                      <button
+                        type="button"
+                        className="cp-picker-select"
+                        aria-current={isSelected ? "true" : undefined}
+                        onClick={() => setSelectedKey(item.key)}
+                      >
+                        <span className="cp-picker-row-title">
+                          <strong>{item.name}</strong>
+                          {item.kind === "organization" && (
+                            <span className="cp-picker-tag">{t("copilot.skillPicker.badge.org")}</span>
+                          )}
+                          {item.kind === "personal" && (
+                            <span className="cp-picker-tag">{t("copilot.skillPicker.badge.custom")}</span>
+                          )}
+                        </span>
+                        <span className="cp-picker-row-summary">{item.outcomeSummary}</span>
+                      </button>
+                      <label className="cp-switch-wrap">
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          checked={item.on}
+                          disabled={Boolean(busyKey) || item.disabled}
+                          aria-busy={isBusy || undefined}
+                          aria-label={t(item.on ? "copilot.setup.preferences.turnOff" : "copilot.skills.turnOnNamed", {
+                            name: item.name,
+                          })}
+                          onChange={() => void toggleItem(item)}
+                        />
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
 
-          <section className="cp-picker-block">
-            <h4>{t("copilot.skillPicker.whatChanges")}</h4>
-            <p>{selected.outcomeSummary}</p>
-          </section>
+          <div className="cp-picker-detail" role="region" aria-label={t("copilot.skillPicker.detailLabel")}>
+            {selected ? (
+              <>
+                <div className="cp-picker-detail-head">
+                  <div className="cp-picker-detail-titles">
+                    <h3>{selected.name}</h3>
+                    <span className="cp-picker-detail-meta">
+                      {selected.kind === "organization"
+                        ? t("copilot.skills.byOrganization")
+                        : selected.category
+                          ? categoryLabel(selected.category)
+                          : t("copilot.skills.yours")}
+                    </span>
+                  </div>
+                  <label className="cp-picker-detail-toggle">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={selected.on}
+                      disabled={Boolean(busyKey) || selected.disabled}
+                      aria-label={t(selected.on ? "copilot.setup.preferences.turnOff" : "copilot.skills.turnOnNamed", {
+                        name: selected.name,
+                      })}
+                      onChange={() => void toggleItem(selected)}
+                    />
+                    <span>{t(selected.on ? "copilot.skills.on" : "copilot.skills.off")}</span>
+                  </label>
+                </div>
 
-          <section className="cp-picker-block">
-            <h4>{t("copilot.skillPicker.howToUse")}</h4>
-            <p className="cp-picker-example">
-              <SkillIcon size={14}/>
-              <code>{selected.examplePrompt.replace(/^@/, "")}</code>
-            </p>
-            <p className="cp-picker-security">{t("copilot.skillPicker.neverWidens")}</p>
-          </section>
+                <section className="cp-picker-block">
+                  <h4>{t("copilot.skillPicker.whatChanges")}</h4>
+                  <p>{selected.outcomeSummary}</p>
+                </section>
 
-          <section className="cp-picker-block cp-picker-block-md">
-            <h4>{t("copilot.skillPicker.instructionsPreview")}</h4>
-            <pre className="cp-picker-md">{skillMarkdown({
-              name: selected.name,
-              description: selected.description,
-              instructions: selected.instructions,
-            })}</pre>
-          </section>
-        </> : <p className="cp-picker-empty">{t("copilot.skillPicker.selectHint")}</p>}
-      </div>
-    </div>}
+                <section className="cp-picker-block">
+                  <h4>{t("copilot.skillPicker.howToUse")}</h4>
+                  <p className="cp-picker-example">
+                    <SkillIcon size={14} />
+                    <code>{selected.examplePrompt.replace(/^@/, "")}</code>
+                  </p>
+                  <p className="cp-picker-security">{t("copilot.skillPicker.neverWidens")}</p>
+                </section>
 
-    <footer className="cp-skill-modal-footer">
-      <span className="cp-picker-count" role="status">{t("copilot.skillPicker.activeCount", { count: activeCount })}</span>
-      <button type="button" className="primary" onClick={onClose}>{t("copilot.skillPicker.done")}</button>
-    </footer>
-  </Modal>;
+                <section className="cp-picker-block cp-picker-block-md">
+                  <h4>{t("copilot.skillPicker.instructionsPreview")}</h4>
+                  <pre className="cp-picker-md">
+                    {skillMarkdown({
+                      name: selected.name,
+                      description: selected.description,
+                      instructions: selected.instructions,
+                    })}
+                  </pre>
+                </section>
+              </>
+            ) : (
+              <p className="cp-picker-empty">{t("copilot.skillPicker.selectHint")}</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      <footer className="cp-skill-modal-footer">
+        <span className="cp-picker-count" role="status">
+          {t("copilot.skillPicker.activeCount", { count: activeCount })}
+        </span>
+        <button type="button" className="primary" onClick={onClose}>
+          {t("copilot.skillPicker.done")}
+        </button>
+      </footer>
+    </Modal>
+  );
 }

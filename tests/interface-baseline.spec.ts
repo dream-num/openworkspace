@@ -37,9 +37,12 @@ const round = (n: number) => Math.round(n);
 
 async function stabilize(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
-  await page.addStyleTag({
-    content: "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }",
-  }).catch(() => {});
+  await page
+    .addStyleTag({
+      content:
+        "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }",
+    })
+    .catch(() => {});
 }
 
 async function probeElements(page: Page, selectors: Record<string, string>): Promise<ScreenProbes> {
@@ -107,7 +110,15 @@ function assertMatchesBaseline(actual: BaselineSnapshot, expected: BaselineSnaps
           diffs.push(`${screen}.${elKey}.${dim}: actual ${act[dim]}px != baseline ${exp[dim]}px`);
         }
       }
-      for (const prop of ["padding", "borderRadius", "fontSize", "lineHeight", "color", "backgroundColor", "borderTopColor"] as const) {
+      for (const prop of [
+        "padding",
+        "borderRadius",
+        "fontSize",
+        "lineHeight",
+        "color",
+        "backgroundColor",
+        "borderTopColor",
+      ] as const) {
         if (act[prop] !== exp[prop]) {
           diffs.push(`${screen}.${elKey}.${prop}: actual "${act[prop]}" != baseline "${exp[prop]}"`);
         }
@@ -118,11 +129,16 @@ function assertMatchesBaseline(actual: BaselineSnapshot, expected: BaselineSnaps
 }
 
 test.describe("U5: Google interface pack baseline", () => {
-  test.skip(ACTIVE_PACK !== "google", `Google baseline applies only when WORKSPACE_E2E_PACK=google (current: ${ACTIVE_PACK})`);
+  test.skip(
+    ACTIVE_PACK !== "google",
+    `Google baseline applies only when WORKSPACE_E2E_PACK=google (current: ${ACTIVE_PACK})`,
+  );
 
   test.beforeEach(startEmpty);
 
-  test("computed styles and layout geometry match the committed Google baseline across core screens", async ({ page }) => {
+  test("computed styles and layout geometry match the committed Google baseline across core screens", async ({
+    page,
+  }) => {
     test.slow();
     const measured: BaselineSnapshot = {};
 
@@ -147,7 +163,9 @@ test.describe("U5: Google interface pack baseline", () => {
     });
 
     // 2. Drive desktop dark (1440x900)
-    await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = "dark";
+    });
     measured["drive-desktop-dark"] = await probeElements(page, {
       bar: ".dr-bar",
       search: ".dr-bar [role='search']",
@@ -155,7 +173,9 @@ test.describe("U5: Google interface pack baseline", () => {
       sidebar: ".dr-side",
       newButton: ".dr-new",
     });
-    await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = "light";
+    });
 
     // 3. Launcher open (1440x900)
     await page.getByRole("button", { name: "Apps", exact: true }).click();
@@ -173,7 +193,9 @@ test.describe("U5: Google interface pack baseline", () => {
 
     // 4. Account menu open (1440x900)
     await page.getByRole("button", { name: /^Account/ }).click();
-    await expect(page.locator(".account-panel").getByRole("button", { name: "Do not disturb", exact: true })).toBeVisible();
+    await expect(
+      page.locator(".account-panel").getByRole("button", { name: "Do not disturb", exact: true }),
+    ).toBeVisible();
     await expect(page.locator(".account-panel").getByRole("link", { name: "Settings", exact: true })).toBeVisible();
     measured["account-menu-open"] = await probeElements(page, {
       panel: ".account-panel",

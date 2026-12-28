@@ -30,7 +30,9 @@ export function studioHome(w: Words["studio"]) {
 <section class="project" id="studio"><small>02　/　${w.info}</small><h2>${w.practice}</h2></section>
 <footer id="contact"><small>03　/　${w.contact}</small><a href="mailto:studio@example.com">${w.contact} ↗</a><a href="#top">${w.back} ↑</a></footer>
 </main>`;
-  const css = base + `body { background: #eae6dc; color: #28251d; }
+  const css =
+    base +
+    `body { background: #eae6dc; color: #28251d; }
 .cover { display: flex; flex-direction: column; justify-content: space-between; min-height: max(560px, 100svh); color: #fffcf3; padding: 0 5vw 5vh; background: linear-gradient(#100d0a77, #170e0633 48%, #0a0600b3), url(studio.webp) center / cover; }
 header { border-bottom: 1px solid #ffffff66; }
 header strong { font-size: 1.25rem; font-weight: 500; letter-spacing: -.025em; }
@@ -55,14 +57,20 @@ export function portfolioHome(w: Words["folio"]) {
   const body = `<header><strong>✳　${w.name}</strong><span>${w.role}</span><nav><a href="#about">${w.about}</a><a href="mailto:hello@example.com">${w.contact} ↗</a></nav></header>
 <main>
   <div class="row"><h1>${w.title}<sup>03</sup></h1><p>${w.intro}</p></div>
-  <section aria-label="${w.image}">${w.titles.map((title, i) => `
+  <section aria-label="${w.image}">${w.titles
+    .map(
+      (title, i) => `
     <article><div class="photo" role="img" aria-label="${title}"></div>
       <details><summary><small>0${i + 1}</small>${title}<span>${w.kinds[i]}</span></summary><p>${w.captions[i]}</p></details>
-    </article>`).join("")}
+    </article>`,
+    )
+    .join("")}
   </section>
 </main>
 <footer id="about"><span>${w.name}　/　${w.place}</span><a href="mailto:hello@example.com">${w.contact} ↗</a></footer>`;
-  const css = base + `body { background: #faf9f5; color: #171817; padding-inline: 4vw; }
+  const css =
+    base +
+    `body { background: #faf9f5; color: #171817; padding-inline: 4vw; }
 header { border-bottom: 1px solid; font-size: .9rem; }
 header strong { font-size: 1.3rem; letter-spacing: -.035em; }
 main .row { padding-block: 4vw 3vw; align-items: end; }
@@ -91,19 +99,33 @@ export function teamHome(w: Words["hub"]) {
   <section class="cover"><h1>${w.title}</h1><p>${w.subtitle}</p>
     <nav>${[w.guide, w.people, w.help].map((label, i) => `<a href="#resource-${i}">${label}　↓</a>`).join("")}</nav>
   </section>
-  <section id="stories"><h2>${w.news}</h2><div class="grid">${w.stories.map((story, i) => `
+  <section id="stories"><h2>${w.news}</h2><div class="grid">${w.stories
+    .map(
+      (story, i) => `
     <article><div class="photo"></div><small>0${i + 1}　/　${w.topics[i]}</small>
-    <details><summary>${story}</summary><p>${w.text[i]}</p></details></article>`).join("")}
+    <details><summary>${story}</summary><p>${w.text[i]}</p></details></article>`,
+    )
+    .join("")}
   </div></section>
-  <section id="week"><h2>${w.schedule}</h2>${w.events.map((event, i) => `
-    <div class="row"><small>${w.days[i]}　${["09:30", "14:00", "16:00"][i]}</small><strong>${event}</strong><span>${w.rooms[i]}</span></div>`).join("")}
+  <section id="week"><h2>${w.schedule}</h2>${w.events
+    .map(
+      (event, i) => `
+    <div class="row"><small>${w.days[i]}　${["09:30", "14:00", "16:00"][i]}</small><strong>${event}</strong><span>${w.rooms[i]}</span></div>`,
+    )
+    .join("")}
   </section>
-  <section id="resources"><h2>${w.links}</h2><div class="grid">${[w.guide, w.people, w.help].map((label, i) => `
-    <article id="resource-${i}"><h3>${label}</h3><p>${w.actions[i]}</p>${i === 1 ? w.teams.map((team, j) => `<a href="mailto:${["ops", "design", "people"][j]}@example.com">${team} ↗</a>`).join(" ") : `<a href="mailto:${i ? "support" : "people"}@example.com">${i ? w.contact : w.teams[2]} ↗</a>`}</article>`).join("")}
+  <section id="resources"><h2>${w.links}</h2><div class="grid">${[w.guide, w.people, w.help]
+    .map(
+      (label, i) => `
+    <article id="resource-${i}"><h3>${label}</h3><p>${w.actions[i]}</p>${i === 1 ? w.teams.map((team, j) => `<a href="mailto:${["ops", "design", "people"][j]}@example.com">${team} ↗</a>`).join(" ") : `<a href="mailto:${i ? "support" : "people"}@example.com">${i ? w.contact : w.teams[2]} ↗</a>`}</article>`,
+    )
+    .join("")}
   </div></section>
 </main>
 <footer><strong>${w.name}</strong><a href="#top">${w.back} ↑</a></footer>`;
-  const css = base + `body { background: #071f26; color: #f4faf6; }
+  const css =
+    base +
+    `body { background: #071f26; color: #f4faf6; }
 header, section, footer { padding-inline: 6vw; }
 header { background: #04171b; }
 header strong { font-size: 1.15rem; }

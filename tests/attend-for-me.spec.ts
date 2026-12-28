@@ -17,14 +17,29 @@ const MODULES = `${WITH_AI},calendar,rtc,meet`;
 async function standIn() {
   const closing: (() => unknown)[] = [];
   const secret = randomBytes(32).toString("hex");
-  const media = await mediaStandIn({ after: (close: () => unknown) => { closing.push(close); } } as unknown as TestContext, secret);
-  return { url: media.url, secret, async close() { for (const close of closing) await close(); } };
+  const media = await mediaStandIn(
+    {
+      after: (close: () => unknown) => {
+        closing.push(close);
+      },
+    } as unknown as TestContext,
+    secret,
+  );
+  return {
+    url: media.url,
+    secret,
+    async close() {
+      for (const close of closing) await close();
+    },
+  };
 }
 
 async function signInAdmin(page: Page, link: string) {
   await page.goto(link);
   await makeAdministrator(page);
-  await expect(page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first()).toBeVisible({ timeout: 60_000 });
+  await expect(
+    page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first(),
+  ).toBeVisible({ timeout: 60_000 });
 }
 
 async function signInInvited(page: Page, inviteLink: string, name: string) {
@@ -42,7 +57,7 @@ async function signInInvited(page: Page, inviteLink: string, name: string) {
 async function call<T = any>(page: Page, origin: string, id: string, input: object): Promise<T> {
   const response = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
-  return await response.json() as T;
+  return (await response.json()) as T;
 }
 
 async function openAgent(page: Page, origin: string, name: string): Promise<{ label: string }> {
@@ -50,7 +65,10 @@ async function openAgent(page: Page, origin: string, name: string): Promise<{ la
   return call<{ label: string }>(page, origin, "copilot.agent.update", { name, expectedVersion: current.version });
 }
 
-test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host toggle, and private notes (HAT-65 to HAT-67)", async ({ browser, page }) => {
+test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host toggle, and private notes (HAT-65 to HAT-67)", async ({
+  browser,
+  page,
+}) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const media = await standIn();
@@ -70,10 +88,14 @@ test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host 
 
     // Invite Grace (member) and Gus (guest).
     const graceInvite = await call<{ link: string }>(page, server.origin, "organization.invitation.create", {
-      email: "grace@example.com", role: "member", link: true,
+      email: "grace@example.com",
+      role: "member",
+      link: true,
     });
     const gusInvite = await call<{ link: string }>(page, server.origin, "organization.invitation.create", {
-      email: "gus@example.com", role: "guest", link: true,
+      email: "gus@example.com",
+      role: "guest",
+      link: true,
     });
     await signInInvited(gracePage, graceInvite.link, "Grace Hopper");
     const pico = await openAgent(gracePage, server.origin, "Pico");
@@ -121,7 +143,9 @@ test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host 
     // 2. Host Ada opens the same Calendar event: sees attending badge for Grace, NEVER Grace's private update text.
     await page.goto(agenda);
     await page.getByText("Launch Readiness").first().click({ timeout: 30_000 });
-    await expect(page.getByTestId("guest-attending-agent")).toContainText("Pico · attending for Grace Hopper", { timeout: 15_000 });
+    await expect(page.getByTestId("guest-attending-agent")).toContainText("Pico · attending for Grace Hopper", {
+      timeout: 15_000,
+    });
     await expect(page.getByText("Q4 launch checklist is signed off.")).toHaveCount(0);
 
     // 3. Guest Gus opens the same Calendar event: "Send my agent" is disabled with a clear reason.
@@ -132,7 +156,9 @@ test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host 
 
     // 4. Ada opens the Meet lobby: sees planned attending agent list, joins the call, and Pico auto-joins!
     await page.goto(new URL(meeting.link, server.origin).href);
-    await expect(page.getByTestId("lobby-planned-attending")).toContainText("Pico · attending for Grace Hopper", { timeout: 15_000 });
+    await expect(page.getByTestId("lobby-planned-attending")).toContainText("Pico · attending for Grace Hopper", {
+      timeout: 15_000,
+    });
     await page.getByRole("button", { name: "Join now" }).click();
 
     const attendingTile = page.locator('[data-kind="agent"][data-agent-role="attending"][data-testid="tile"]');
@@ -152,7 +178,8 @@ test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host 
     await expect(floorBtn).toHaveAttribute("aria-pressed", "true");
 
     // Post a human message directed at Grace so Pico records it into Grace's private notes.
-    const liveCallId = (await call(page, server.origin, "meet.meeting.get", { code: meeting.code })).meeting.call.id as string;
+    const liveCallId = (await call(page, server.origin, "meet.meeting.get", { code: meeting.code })).meeting.call
+      .id as string;
     await call(page, server.origin, "meet.message.post", {
       call: liveCallId,
       text: "Grace, can you share the final checklist tomorrow?",
@@ -177,7 +204,9 @@ test("Calendar RSVP 'Send my agent', Meet attending badge & floor control, host 
     await gracePage.setViewportSize({ width: 390, height: 844 });
     await expect(gracePage.locator("html")).toHaveAttribute("data-form-factor", "mobile");
     await expect(gracePage.locator(".meet-phone")).toBeVisible();
-    const overflow = await gracePage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    const overflow = await gracePage.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
     expect(overflow).toBe(false);
 
     // Host Ada opens Meet home: MUST NOT see Grace's private attending notes!

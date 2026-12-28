@@ -13,8 +13,13 @@ import { officeStarters } from "./templates.ts";
 type Catalog = Record<string, Record<string, string | string[]>>;
 
 const loaders: Record<OfficeKind, (locale: string) => Promise<Catalog>> = {
-  doc: loadDocTexts, smartdoc: loadSmartDocTexts, sheet: loadSheetTexts, slide: loadSlideTexts,
-  base: loadBaseTexts, board: loadBoardTexts, pdf: loadPdfTexts,
+  doc: loadDocTexts,
+  smartdoc: loadSmartDocTexts,
+  sheet: loadSheetTexts,
+  slide: loadSlideTexts,
+  base: loadBaseTexts,
+  board: loadBoardTexts,
+  pdf: loadPdfTexts,
 };
 
 function parameters(text: string) {
@@ -23,7 +28,7 @@ function parameters(text: string) {
 
 for (const kind of officeKinds) {
   test(`each registered ${kind} starter has complete, typed content in every interface language`, async () => {
-    const ids = officeStarters.filter(template => template.kind === kind).map(template => template.id);
+    const ids = officeStarters.filter((template) => template.kind === kind).map((template) => template.id);
     assert.equal(ids.length, 20);
     const english = await loaders[kind]("en-US");
     const shared = kind === "sheet" ? ["inventory"] : kind === "base" ? ["views"] : [];

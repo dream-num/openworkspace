@@ -1,10 +1,14 @@
-import { lazy } from "react";
 import { currentSession, sessionScope, subscribeSession } from "@open-workspace/client-core/account";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerEmojiProvider } from "@open-workspace/client-core/emoji";
 import { registerMessages } from "@open-workspace/client-core/i18n";
-import { registerConversationAvatar, registerPersonAction, registerPersonSection } from "@open-workspace/client-core/people/actions";
+import {
+  registerConversationAvatar,
+  registerPersonAction,
+  registerPersonSection,
+} from "@open-workspace/client-core/people/actions";
 import { MessagesSquare } from "@open-workspace/client-core/ui/icons";
+import { lazy } from "react";
 import { changeTimelineScope } from "./timeline-session";
 
 // Sign-out reloads the shell, which may never mount Chat again.
@@ -12,9 +16,12 @@ function syncTimelineScope() {
   const session = currentSession();
   if (!session) return;
   const discarded = changeTimelineScope(sessionScope(session));
-  if (discarded.length) void import("./timeline-cache").then(({ clearTimelines }) => {
-    for (const scope of discarded) clearTimelines(scope);
-  }).catch(() => {});
+  if (discarded.length)
+    void import("./timeline-cache")
+      .then(({ clearTimelines }) => {
+        for (const scope of discarded) clearTimelines(scope);
+      })
+      .catch(() => {});
 }
 subscribeSession(syncTimelineScope);
 syncTimelineScope();
@@ -25,8 +32,11 @@ registerEmojiProvider({
   loadGlyph: async () => (await import("./AnimatedEmoji")).EmojiGlyph,
 });
 
-registerMessages("chat", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "chat",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 registerConversationAvatar(async () => (await import("./GroupAvatar")).ConversationAvatar);
 
@@ -34,7 +44,8 @@ registerPersonSection({
   id: "common-conversations",
   service: "chat",
   detail: {
-    title: "chat.personAction.common", action: "chat.personAction.viewCommon",
+    title: "chat.personAction.common",
+    action: "chat.personAction.viewCommon",
     load: async () => (await import("./CommonChats")).default,
   },
 });
@@ -53,7 +64,10 @@ registerPersonAction({
         import("@open-workspace/client-core/capabilities"),
         import("@open-workspace/core/navigation"),
       ]);
-      const created = await callCapability<{ id: string }>("chat.conversation.create", { kind: "direct", people: [entry.id] });
+      const created = await callCapability<{ id: string }>("chat.conversation.create", {
+        kind: "direct",
+        people: [entry.id],
+      });
       window.location.hash = `#${conversationRoute(created.id)}`;
     } catch {
       window.location.hash = "#/chat";
@@ -119,12 +133,23 @@ export const chat: AppManifest = {
   recentShortcuts: lazy(() => import("./RecentConversations")),
   voiceRecorder: lazy(() => import("./VoiceRecorder")),
   companyHome: lazy(() => import("./CompanyAgents")),
-  prepareChatDraft: async input => (await import("./local")).prepareChatDraft(input),
+  prepareChatDraft: async (input) => (await import("./local")).prepareChatDraft(input),
   conversationPicker: lazy(async () => ({ default: (await import("./Dialogs")).FindChatDialog })),
   title: (route, _files, t) => {
     const view = route.split("?")[0].split("/")[2];
-    return view === "apps" ? t("chat.apps") : view === "agent" ? t("chat.privateAgent") : view === "mentions" ? t("chat.mentions") : view === "starred" ? t("chat.starred") : view === "search" ? t("chat.searchResults")
-      : view === "browse" ? t("chat.browseSpaces") : undefined;
+    return view === "apps"
+      ? t("chat.apps")
+      : view === "agent"
+        ? t("chat.privateAgent")
+        : view === "mentions"
+          ? t("chat.mentions")
+          : view === "starred"
+            ? t("chat.starred")
+            : view === "search"
+              ? t("chat.searchResults")
+              : view === "browse"
+                ? t("chat.browseSpaces")
+                : undefined;
   },
   // Conversations with something unread, each once, muted ones not (CHAT-031, CAT-14).
   count: async () => {

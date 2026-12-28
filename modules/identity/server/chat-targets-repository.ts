@@ -8,7 +8,11 @@ import { token } from "@open-workspace/server-core/module";
  */
 /** A challenge belongs to one explicit target and the installation's current read-consent period. */
 export interface StoredWriteBinding {
-  nonce: string; bot: string; consent: number; createdAt: number; state: "waiting" | "checking" | "ready";
+  nonce: string;
+  bot: string;
+  consent: number;
+  createdAt: number;
+  state: "waiting" | "checking" | "ready";
   proof?: ChannelWriteProof;
   marker?: string;
   accepted?: string;
@@ -51,4 +55,7 @@ export interface ChatTargetRepository {
   atomically<T>(change: (store: ChatTargetRepository) => Promise<T>): Promise<T>;
 }
 
-export const CHAT_TARGET_REPOSITORY = token<ChatTargetRepository>("identity.chat-target-repository", "chat platform targets and who may send to them");
+export const CHAT_TARGET_REPOSITORY = token<ChatTargetRepository>(
+  "identity.chat-target-repository",
+  "chat platform targets and who may send to them",
+);

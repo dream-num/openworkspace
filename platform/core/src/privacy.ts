@@ -23,24 +23,30 @@ export interface OrganizationPrivacySettings {
 
 export type MinimumGroupSizeResult<T extends Record<string, unknown>> =
   | {
-    suppressed: true;
-    headcount: number;
-    minimumGroupSize: number;
-    message: string;
-  }
+      suppressed: true;
+      headcount: number;
+      minimumGroupSize: number;
+      message: string;
+    }
   | ({
-    suppressed: false;
-    headcount: number;
-    minimumGroupSize: number;
-  } & T);
+      suppressed: false;
+      headcount: number;
+      minimumGroupSize: number;
+    } & T);
 
 /** Validates a candidate `organization.privacy.minimumGroupSize` value against the hard floor of 5. */
 export function validateMinimumGroupSize(value: unknown): { ok: true; value: number } | { ok: false; error: string } {
   if (typeof value !== "number" || !Number.isInteger(value)) {
-    return { ok: false, error: `organization.privacy.minimumGroupSize must be a whole integer of at least ${HARD_FLOOR_MINIMUM_GROUP_SIZE}.` };
+    return {
+      ok: false,
+      error: `organization.privacy.minimumGroupSize must be a whole integer of at least ${HARD_FLOOR_MINIMUM_GROUP_SIZE}.`,
+    };
   }
   if (value < HARD_FLOOR_MINIMUM_GROUP_SIZE) {
-    return { ok: false, error: `organization.privacy.minimumGroupSize cannot be set below the hard floor of ${HARD_FLOOR_MINIMUM_GROUP_SIZE}.` };
+    return {
+      ok: false,
+      error: `organization.privacy.minimumGroupSize cannot be set below the hard floor of ${HARD_FLOOR_MINIMUM_GROUP_SIZE}.`,
+    };
   }
   if (value > MAX_MINIMUM_GROUP_SIZE) {
     return { ok: false, error: `organization.privacy.minimumGroupSize cannot exceed ${MAX_MINIMUM_GROUP_SIZE}.` };
@@ -164,10 +170,15 @@ export function applyComplementarySuppression<
         }
 
         const maximalChildren = visibleChildren.filter(
-          (cIdx) => !visibleChildren.some((other) => other !== cIdx && isStrictSubset(rows[cIdx]!.userIds, rows[other]!.userIds)),
+          (cIdx) =>
+            !visibleChildren.some(
+              (other) => other !== cIdx && isStrictSubset(rows[cIdx]!.userIds, rows[other]!.userIds),
+            ),
         );
         const violatesResidual = parentResidual > 0 && parentResidual < effectiveFloor;
-        const singleChildViolators = visibleChildren.filter((cIdx) => parentSet.size - rows[cIdx]!.userIds.size < effectiveFloor);
+        const singleChildViolators = visibleChildren.filter(
+          (cIdx) => parentSet.size - rows[cIdx]!.userIds.size < effectiveFloor,
+        );
 
         let violatesSuppressedZeroResidual = false;
         if (!violatesResidual && singleChildViolators.length === 0 && parentResidual === 0) {
@@ -185,9 +196,12 @@ export function applyComplementarySuppression<
 
         if (!violatesResidual && singleChildViolators.length === 0 && !violatesSuppressedZeroResidual) break;
 
-        const pool = !violatesResidual && singleChildViolators.length > 0
-          ? singleChildViolators
-          : (maximalChildren.length > 0 ? maximalChildren : visibleChildren);
+        const pool =
+          !violatesResidual && singleChildViolators.length > 0
+            ? singleChildViolators
+            : maximalChildren.length > 0
+              ? maximalChildren
+              : visibleChildren;
         pool.sort((a, b) => rows[a]!.row.headcount - rows[b]!.row.headcount || a - b);
         suppressIndex(pool[0]!);
         changed = true;
@@ -211,7 +225,8 @@ export function applyComplementarySuppression<
     }
     if (residual > 0 && residual < effectiveFloor) {
       const maximalVisible = remainingVisible.filter(
-        (idx) => !remainingVisible.some((other) => other !== idx && isStrictSubset(rows[idx]!.userIds, rows[other]!.userIds)),
+        (idx) =>
+          !remainingVisible.some((other) => other !== idx && isStrictSubset(rows[idx]!.userIds, rows[other]!.userIds)),
       );
       const pool = maximalVisible.length > 0 ? maximalVisible : remainingVisible;
       pool.sort((a, b) => rows[a]!.row.headcount - rows[b]!.row.headcount || a - b);
@@ -255,7 +270,8 @@ export const privacyCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: ORGANIZATION_PRIVACY_RESOURCE }],
-    description: "Reads the organization's minimum group size privacy threshold (organization.privacy.minimumGroupSize, default 10, hard floor 5) applied to every dashboard and report showing aggregate figures about people.",
+    description:
+      "Reads the organization's minimum group size privacy threshold (organization.privacy.minimumGroupSize, default 10, hard floor 5) applied to every dashboard and report showing aggregate figures about people.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: privacyOutputSchema,
   },
@@ -268,7 +284,8 @@ export const privacyCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "set_policy", resource: ORGANIZATION_PRIVACY_RESOURCE }],
-    description: "Updates the organization's minimum group size privacy threshold (organization.privacy.minimumGroupSize) applied to people dashboards and reports. Requires organization.privacy.manage, refuses values below the hard floor of 5 or non-integers, and writes an audit record.",
+    description:
+      "Updates the organization's minimum group size privacy threshold (organization.privacy.minimumGroupSize) applied to people dashboards and reports. Requires organization.privacy.manage, refuses values below the hard floor of 5 or non-integers, and writes an audit record.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -297,8 +314,16 @@ export const privacyEvents = {
       additionalProperties: false,
       required: ["minimumGroupSize", "previousMinimumGroupSize"],
       properties: {
-        minimumGroupSize: { type: "integer", minimum: HARD_FLOOR_MINIMUM_GROUP_SIZE, description: "New minimum group size threshold." },
-        previousMinimumGroupSize: { type: "integer", minimum: HARD_FLOOR_MINIMUM_GROUP_SIZE, description: "Previous minimum group size threshold." },
+        minimumGroupSize: {
+          type: "integer",
+          minimum: HARD_FLOOR_MINIMUM_GROUP_SIZE,
+          description: "New minimum group size threshold.",
+        },
+        previousMinimumGroupSize: {
+          type: "integer",
+          minimum: HARD_FLOOR_MINIMUM_GROUP_SIZE,
+          description: "Previous minimum group size threshold.",
+        },
       },
     },
   },

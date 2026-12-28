@@ -1,6 +1,14 @@
 import type { DurationParts } from "@open-workspace/automation-contracts/durable";
 import type { DstPolicy, TimeZoneId } from "@open-workspace/core/localization";
-import { addDays, atTime, dateOf, epochMilliseconds, instant, timeOf, type ITimeService } from "@open-workspace/intl/time";
+import {
+  addDays,
+  atTime,
+  dateOf,
+  epochMilliseconds,
+  instant,
+  timeOf,
+  type ITimeService,
+} from "@open-workspace/intl/time";
 
 /*
  * Lengths of time in durable runs (F3; GLB-032). A natural day is not 24 hours where the clocks change, so the days of
@@ -12,7 +20,13 @@ import { addDays, atTime, dateOf, epochMilliseconds, instant, timeOf, type ITime
 export const waitPolicy: DstPolicy = { skipped: "shiftForward", repeated: "earlier" };
 
 /** The instant a duration after another ends, its days counted in `zone`. */
-export function addDuration(time: ITimeService, from: number, parts: DurationParts, zone: TimeZoneId, policy: DstPolicy = waitPolicy): number {
+export function addDuration(
+  time: ITimeService,
+  from: number,
+  parts: DurationParts,
+  zone: TimeZoneId,
+  policy: DstPolicy = waitPolicy,
+): number {
   let at = from;
   if (parts.days) {
     const local = time.toLocal(instant(from), zone);

@@ -6,7 +6,12 @@ import { backUp, restore } from "@open-workspace/database/operations";
 import { readConfig, type Config } from "@open-workspace/server-core/config";
 import { secretKey } from "@open-workspace/server-core/config/secrets";
 import { verifySet } from "@open-workspace/server-core/operations/backup";
-import { createJournal, journalKey, journalTarget, readJournalExport } from "@open-workspace/server-core/operations/journal";
+import {
+  createJournal,
+  journalKey,
+  journalTarget,
+  readJournalExport,
+} from "@open-workspace/server-core/operations/journal";
 import { CliError, exitCodes, type Terminal } from "./cli.ts";
 
 /*
@@ -108,18 +113,40 @@ export function objectAreas(config: Config) {
 
 export function journalOf(config: Config) {
   if (!config.journal) return undefined;
-  const target = journalTarget(config.journal, config.data, config.storage.kind === "s3"
-    ? (bucket, prefix) => s3BlobStores({ client: s3Client((config.storage as { s3: Parameters<typeof s3Client>[0] }).s3), bucket, ...(prefix ? { prefix } : {}), owned: true }).area("journal") : undefined);
+  const target = journalTarget(
+    config.journal,
+    config.data,
+    config.storage.kind === "s3"
+      ? (bucket, prefix) =>
+          s3BlobStores({
+            client: s3Client((config.storage as { s3: Parameters<typeof s3Client>[0] }).s3),
+            bucket,
+            ...(prefix ? { prefix } : {}),
+            owned: true,
+          }).area("journal")
+      : undefined,
+  );
   return { target, key: () => journalKey(secretKey(config.secretKey, join(config.data, "secret.key"))) };
 }
 
 function stamp(now: number) {
-  return new Date(now).toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z").replace("T", "-");
+  return new Date(now)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d+Z$/, "Z")
+    .replace("T", "-");
 }
 
-export async function operations(command: "backup" | "restore", args: string[], terminal: Terminal, env: NodeJS.ProcessEnv): Promise<number> {
+export async function operations(
+  command: "backup" | "restore",
+  args: string[],
+  terminal: Terminal,
+  env: NodeJS.ProcessEnv,
+): Promise<number> {
   if (wantsHelp(args)) {
-    terminal.out(command === "backup" && args[0] === "verify" ? operationsHelp["backup verify"] : operationsHelp[command]);
+    terminal.out(
+      command === "backup" && args[0] === "verify" ? operationsHelp["backup verify"] : operationsHelp[command],
+    );
     return exitCodes.ok;
   }
   // Paths are the terminal's, as a person typed them where they stand.
@@ -129,12 +156,18 @@ export async function operations(command: "backup" | "restore", args: string[], 
     args.shift();
     const passphrase = await keyAt(option(args, "--key-file"));
     const directory = args.shift();
-    if (!directory || directory.startsWith("--")) throw usageError("Name the backup set to verify: ows backup verify <directory>.");
+    if (!directory || directory.startsWith("--"))
+      throw usageError("Name the backup set to verify: ows backup verify <directory>.");
     nothingElse(args);
     const check = await verifySet(at(directory), passphrase);
     terminal.out(JSON.stringify(check, null, 2));
-    if (!check.ok) throw new CliError(`The backup set ${at(directory)} does not hold together: ${check.problems.join(" ")}`, exitCodes.failed);
-    if (check.encrypted && !check.opened) terminal.err("The sizes and hashes hold. Give --key-file as well to open every part with the key.");
+    if (!check.ok)
+      throw new CliError(
+        `The backup set ${at(directory)} does not hold together: ${check.problems.join(" ")}`,
+        exitCodes.failed,
+      );
+    if (check.encrypted && !check.opened)
+      terminal.err("The sizes and hashes hold. Give --key-file as well to open every part with the key.");
     return exitCodes.ok;
   }
   const config = readDeploymentSettings(env);
@@ -149,12 +182,31 @@ export async function operations(command: "backup" | "restore", args: string[], 
     try {
       const written = journal && createJournal({ target: journal.target, key: journal.key() });
       const manifest = await backUp({
-        config, to, ...(passphrase ? { passphrase } : {}), now: terminal.now, progress: (line) => terminal.err(line),
+        config,
+        to,
+        ...(passphrase ? { passphrase } : {}),
+        now: terminal.now,
+        progress: (line) => terminal.err(line),
         ...(mailArchiveDir ? { mailArchiveDir } : {}),
         ...(objects ? { objects: Object.entries(objects.areas).map(([area, store]) => ({ area, store })) } : {}),
         ...(journal && written ? { journal: { target: journal.target.where, last: written.last } } : {}),
       });
-      terminal.out(JSON.stringify({ set: to, id: manifest.id, takenAt: manifest.takenAt, parts: manifest.parts.length, encrypted: Boolean(manifest.encryption), mailArchive: manifest.parts.some((part) => part.role === "mail"), journal: manifest.journal ?? null, notes: manifest.notes }, null, 2));
+      terminal.out(
+        JSON.stringify(
+          {
+            set: to,
+            id: manifest.id,
+            takenAt: manifest.takenAt,
+            parts: manifest.parts.length,
+            encrypted: Boolean(manifest.encryption),
+            mailArchive: manifest.parts.some((part) => part.role === "mail"),
+            journal: manifest.journal ?? null,
+            notes: manifest.notes,
+          },
+          null,
+          2,
+        ),
+      );
       for (const note of manifest.notes) terminal.err(`note: ${note}`);
       return exitCodes.ok;
     } finally {
@@ -176,10 +228,17 @@ export async function operations(command: "backup" | "restore", args: string[], 
   if (exported) journal = { lines: await readJournalExport(at(exported)), source: at(exported) };
   else if (config.journal) {
     const own = journalOf(config)!;
-    if (!own.target.read) throw new CliError(`The journal goes to ${own.target.where}, which is read where it is collected.`, exitCodes.failed, { hint: "Export its entries from the collector to a file and give it with --journal <file>." });
+    if (!own.target.read)
+      throw new CliError(
+        `The journal goes to ${own.target.where}, which is read where it is collected.`,
+        exitCodes.failed,
+        { hint: "Export its entries from the collector to a file and give it with --journal <file>." },
+      );
     journal = { lines: await own.target.read(), source: own.target.where };
   } else {
-    terminal.err("note: no journal is given or set (WORKSPACE_JOURNAL): access taken away after the backup cannot be taken away again. The restore starts held all the same.");
+    terminal.err(
+      "note: no journal is given or set (WORKSPACE_JOURNAL): access taken away after the backup cannot be taken away again. The restore starts held all the same.",
+    );
   }
   const given = secretFile ? (await keyAt(secretFile))! : config.secretKey;
   let restoredKey: Buffer | undefined;
@@ -191,19 +250,33 @@ export async function operations(command: "backup" | "restore", args: string[], 
   const objects = objectAreas(config);
   try {
     const report = await restore({
-      from: at(from), ...(passphrase ? { passphrase } : {}), now: terminal.now, progress: (line) => terminal.err(line),
-      target: { database: config.database as DatabaseKind, directory: config.data, ...(config.databaseUrl ? { url: config.databaseUrl } : {}) },
-      ...(restoredKey ? { secretKey: restoredKey } : {}), ...(journal ? { journal } : {}),
+      from: at(from),
+      ...(passphrase ? { passphrase } : {}),
+      now: terminal.now,
+      progress: (line) => terminal.err(line),
+      target: {
+        database: config.database as DatabaseKind,
+        directory: config.data,
+        ...(config.databaseUrl ? { url: config.databaseUrl } : {}),
+      },
+      ...(restoredKey ? { secretKey: restoredKey } : {}),
+      ...(journal ? { journal } : {}),
       ...(mailArchiveDir ? { mailArchiveDir } : {}),
       ...(apart ? { apart: address ? { address } : {} } : {}),
-      ...(objects ? { objects: (area: string) => {
-        const store = objects.areas[area];
-        if (!store) throw new Error(`The set holds objects of an area this version does not know: ${area}.`);
-        return store;
-      } } : {}),
+      ...(objects
+        ? {
+            objects: (area: string) => {
+              const store = objects.areas[area];
+              if (!store) throw new Error(`The set holds objects of an area this version does not know: ${area}.`);
+              return store;
+            },
+          }
+        : {}),
     });
     terminal.out(JSON.stringify(report, null, 2));
-    terminal.err(`Restored and held. Start the server; one of the deployment's administrators checks what was applied in Admin › Reporting › Backup and restore and releases the hold, or runs: ows workspace restore release --id ${report.id}`);
+    terminal.err(
+      `Restored and held. Start the server; one of the deployment's administrators checks what was applied in Admin › Reporting › Backup and restore and releases the hold, or runs: ows workspace restore release --id ${report.id}`,
+    );
     return exitCodes.ok;
   } catch (error) {
     if (error instanceof CliError) throw error;

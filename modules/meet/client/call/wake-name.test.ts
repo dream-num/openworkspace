@@ -14,7 +14,10 @@ test("addressing an exact name starts a private task in the final utterance", ()
   assert.equal(addressedTask("A.B", "AxB open my calendar"), undefined);
   assert.equal(addressedTask("A.B", "A.B, open my calendar"), "open my calendar");
   assert.equal(addressedTask("\u5c0f\u5b87", "\u5c0f\u5b87\uff0c\u521b\u5efa\u65e5\u7a0b"), "\u521b\u5efa\u65e5\u7a0b");
-  assert.equal(addressedTask("\u5c0f\u5b87", "\u5c0f\u5b87\u5e2e\u6211\u521b\u5efa\u65e5\u7a0b"), "\u5e2e\u6211\u521b\u5efa\u65e5\u7a0b");
+  assert.equal(
+    addressedTask("\u5c0f\u5b87", "\u5c0f\u5b87\u5e2e\u6211\u521b\u5efa\u65e5\u7a0b"),
+    "\u5e2e\u6211\u521b\u5efa\u65e5\u7a0b",
+  );
 });
 
 test("only the current completed microphone turn can submit a private task once", () => {
@@ -22,9 +25,24 @@ test("only the current completed microphone turn can submit a private task once"
   const submissions: [string, string][] = [];
   let stopped = 0;
   const stop = listenForWakeName({
-    name: "Robin", now: () => 0, waiting() {}, id: () => String(turns.length + 1),
-    capture(events) { turns.push(events); return { stop() {}, cancel() { stopped++; } }; },
-    async submit(id, text) { submissions.push([id, text]); }, phase() {}, failed: assert.fail,
+    name: "Robin",
+    now: () => 0,
+    waiting() {},
+    id: () => String(turns.length + 1),
+    capture(events) {
+      turns.push(events);
+      return {
+        stop() {},
+        cancel() {
+          stopped++;
+        },
+      };
+    },
+    async submit(id, text) {
+      submissions.push([id, text]);
+    },
+    phase() {},
+    failed: assert.fail,
   });
   turns[0].words("Hey Robin, premature request");
   turns[0].result("An ordinary conversation", "send");
@@ -44,9 +62,19 @@ test("a wake name alone accepts only the next utterance begun before the window 
   const waiting: boolean[] = [];
   let now = 100;
   const stop = listenForWakeName({
-    name: "Robin", id: () => String(turns.length + 1), now: () => now,
-    capture(events) { turns.push(events); return { stop() {}, cancel() {} }; },
-    phase() {}, waiting: value => waiting.push(value), failed: assert.fail, async submit(_id, prompt) { prompts.push(prompt); },
+    name: "Robin",
+    id: () => String(turns.length + 1),
+    now: () => now,
+    capture(events) {
+      turns.push(events);
+      return { stop() {}, cancel() {} };
+    },
+    phase() {},
+    waiting: (value) => waiting.push(value),
+    failed: assert.fail,
+    async submit(_id, prompt) {
+      prompts.push(prompt);
+    },
   });
   turns[0].result("Hey Robin.", "send");
   now += 5_000;
@@ -68,10 +96,22 @@ test("a late submission failure cannot stop a newer conversation turn", async ()
   const prompts: string[] = [];
   let failures = 0;
   const stop = listenForWakeName({
-    name: "Robin", now: () => 0, id: () => String(turns.length + 1),
-    capture(events) { turns.push(events); return { stop() {}, cancel() {} }; },
-    submit(_id, prompt) { prompts.push(prompt); return prompts.length === 1 ? Promise.reject(Error("timeout")) : Promise.resolve(); },
-    phase() {}, waiting() {}, failed() { failures++; },
+    name: "Robin",
+    now: () => 0,
+    id: () => String(turns.length + 1),
+    capture(events) {
+      turns.push(events);
+      return { stop() {}, cancel() {} };
+    },
+    submit(_id, prompt) {
+      prompts.push(prompt);
+      return prompts.length === 1 ? Promise.reject(Error("timeout")) : Promise.resolve();
+    },
+    phase() {},
+    waiting() {},
+    failed() {
+      failures++;
+    },
   });
   turns[0].result("Robin, first task", "send");
   turns[1].result("Robin, second task", "send");

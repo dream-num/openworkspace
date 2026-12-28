@@ -3,8 +3,8 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import react from "@vitejs/plugin-react";
 import { chromium } from "@playwright/test";
+import react from "@vitejs/plugin-react";
 import { build, preview } from "vite";
 import { interfaceLanguages } from "../../../platform/core/src/localization.ts";
 
@@ -14,8 +14,19 @@ const out = await mkdtemp(join(tmpdir(), "ows-office-locale-"));
 let server: Awaited<ReturnType<typeof preview>> | undefined;
 let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
 try {
-  await build({ root, publicDir: join(root, "../../../public"), configFile: false, plugins: [react()], logLevel: "warn", worker: { format: "es" }, build: { outDir: out, manifest: true } });
-  const manifest = JSON.parse(await readFile(join(out, ".vite/manifest.json"), "utf8")) as Record<string, { file: string }>;
+  await build({
+    root,
+    publicDir: join(root, "../../../public"),
+    configFile: false,
+    plugins: [react()],
+    logLevel: "warn",
+    worker: { format: "es" },
+    build: { outDir: out, manifest: true },
+  });
+  const manifest = JSON.parse(await readFile(join(out, ".vite/manifest.json"), "utf8")) as Record<
+    string,
+    { file: string }
+  >;
   const chunks = new Map<string, Set<string>>();
   for (const [key, value] of Object.entries(manifest)) {
     const tag = /\/locales?\/([a-z]{2}-[A-Z]{2})(?:\.(?:js|mjs))?$/.exec(key)?.[1];
@@ -24,19 +35,39 @@ try {
     files.add("/" + value.file);
     chunks.set(tag, files);
   }
-  for (const { tag } of interfaceLanguages) assert.ok(chunks.get(tag)?.size, "No dedicated " + tag + " package chunks in the production manifest");
-  server = await preview({ root, configFile: false, logLevel: "silent", build: { outDir: out }, preview: { host: "127.0.0.1", port: 0 } });
+  for (const { tag } of interfaceLanguages)
+    assert.ok(chunks.get(tag)?.size, "No dedicated " + tag + " package chunks in the production manifest");
+  server = await preview({
+    root,
+    configFile: false,
+    logLevel: "silent",
+    build: { outDir: out },
+    preview: { host: "127.0.0.1", port: 0 },
+  });
   browser = await chromium.launch({ channel: "chrome" });
   const address = server.httpServer.address();
   assert.ok(address && typeof address !== "string");
   const origin = "http://127.0.0.1:" + address.port;
   const sheets = [
-    ["en-US", "Bold", "Copy"], ["zh-CN", "粗体", "复制"], ["ja-JP", "太字", "コピー"], ["zh-TW", "粗體", "複製"],
-    ["ko-KR", "굵게", "복사"], ["fr-FR", "Gras", "Copier"], ["es-ES", "Negrita", "Copiar"],
-    ["de-DE", "Fett", "Kopieren"], ["pt-BR", "Negrito", "Copiar"], ["ar-SA", "غامق", "نسخ"], ["it-IT", "Grassetto", "Copia"],
-    ["zh-HK", "粗體", "複製"], ["ca-ES", "Negreta", "Copiar"], ["ru-RU", "Жирный", "Копировать"],
-    ["pl-PL", "Pogrubienie", "Kopiuj"], ["sk-SK", "Tučné", "Kopírovať"], ["id-ID", "Tebal", "Salin"],
-    ["vi-VN", "In đậm", "Sao chép"], ["fa-IR", "پررنگ", "کپی"],
+    ["en-US", "Bold", "Copy"],
+    ["zh-CN", "粗体", "复制"],
+    ["ja-JP", "太字", "コピー"],
+    ["zh-TW", "粗體", "複製"],
+    ["ko-KR", "굵게", "복사"],
+    ["fr-FR", "Gras", "Copier"],
+    ["es-ES", "Negrita", "Copiar"],
+    ["de-DE", "Fett", "Kopieren"],
+    ["pt-BR", "Negrito", "Copiar"],
+    ["ar-SA", "غامق", "نسخ"],
+    ["it-IT", "Grassetto", "Copia"],
+    ["zh-HK", "粗體", "複製"],
+    ["ca-ES", "Negreta", "Copiar"],
+    ["ru-RU", "Жирный", "Копировать"],
+    ["pl-PL", "Pogrubienie", "Kopiuj"],
+    ["sk-SK", "Tučné", "Kopírovať"],
+    ["id-ID", "Tebal", "Salin"],
+    ["vi-VN", "In đậm", "Sao chép"],
+    ["fa-IR", "پررنگ", "کپی"],
   ];
   assert.deepEqual(sheets.map(([tag]) => tag).sort(), interfaceLanguages.map(({ tag }) => tag).sort());
   for (const [locale, bold, copyLabel] of sheets) {
@@ -44,17 +75,31 @@ try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     try {
       await page.addInitScript(() => performance.setResourceTimingBufferSize(8000));
-      const resources = () => page.evaluate(() => performance.getEntriesByType("resource").map(entry => {
-        const resource = entry as PerformanceResourceTiming;
-        return { path: new URL(resource.name).pathname, bytes: resource.encodedBodySize, decoded: resource.decodedBodySize };
-      }));
-      const used = (paths: { path: string; bytes: number; decoded: number }[], tag: string) => paths.filter(entry => chunks.get(tag)!.has(entry.path));
+      const resources = () =>
+        page.evaluate(() =>
+          performance.getEntriesByType("resource").map((entry) => {
+            const resource = entry as PerformanceResourceTiming;
+            return {
+              path: new URL(resource.name).pathname,
+              bytes: resource.encodedBodySize,
+              decoded: resource.decodedBodySize,
+            };
+          }),
+        );
+      const used = (paths: { path: string; bytes: number; decoded: number }[], tag: string) =>
+        paths.filter((entry) => chunks.get(tag)!.has(entry.path));
       await page.goto(origin);
       await page.waitForFunction(() => "openSheet" in window);
       const initial = await resources();
-      assert.equal([...chunks.keys()].flatMap(tag => used(initial, tag)).length, 0, "The host loaded native locale data before opening a sheet");
-      const active = await page.evaluate(async tag => {
-        const host = window as unknown as { openSheet(tag: string): Promise<{ locale: string; bold: string; sheet: string }> };
+      assert.equal(
+        [...chunks.keys()].flatMap((tag) => used(initial, tag)).length,
+        0,
+        "The host loaded native locale data before opening a sheet",
+      );
+      const active = await page.evaluate(async (tag) => {
+        const host = window as unknown as {
+          openSheet(tag: string): Promise<{ locale: string; bold: string; sheet: string }>;
+        };
         return host.openSheet(tag);
       }, locale);
       assert.equal(active.locale, tag);
@@ -70,13 +115,24 @@ try {
           let node = walker.nextNode();
           while (node && node.textContent?.trim() !== labelText) node = walker.nextNode();
           if (!node?.textContent) throw new Error("RTL menu has no rendered Copy text");
-          const label = node.textContent, start = label.indexOf(label.trim());
+          const label = node.textContent,
+            start = label.indexOf(label.trim());
           const range = document.createRange();
-          range.setStart(node, start); range.setEnd(node, start + 1);
+          range.setStart(node, start);
+          range.setEnd(node, start + 1);
           const first = range.getBoundingClientRect();
-          range.setStart(node, start + label.trim().length - 1); range.setEnd(node, start + label.trim().length);
-          const last = range.getBoundingClientRect(), bounds = el.getBoundingClientRect();
-          return { direction: getComputedStyle(el).direction, first: first.x, last: last.x, width: bounds.width, left: bounds.left, right: bounds.right };
+          range.setStart(node, start + label.trim().length - 1);
+          range.setEnd(node, start + label.trim().length);
+          const last = range.getBoundingClientRect(),
+            bounds = el.getBoundingClientRect();
+          return {
+            direction: getComputedStyle(el).direction,
+            first: first.x,
+            last: last.x,
+            width: bounds.width,
+            left: bounds.left,
+            right: bounds.right,
+          };
         }, copyLabel);
         console.log(JSON.stringify({ locale, rtlMenu: structure }));
         assert.equal(structure.direction, "rtl");
@@ -85,15 +141,32 @@ try {
       const entries = await resources();
       const fetched = used(entries, tag);
       assert.ok(fetched.length > 0, "The selected native locale was not fetched");
-      const off = [...chunks.keys()].filter(other => other !== tag).flatMap(other => used(entries, other));
+      const off = [...chunks.keys()].filter((other) => other !== tag).flatMap((other) => used(entries, other));
       assert.deepEqual(off, [], "An unselected locale was downloaded");
-      console.log(JSON.stringify({ requested: locale, selected: tag, initialLocaleBytes: 0, offLocaleBytes: 0, selectedChunks: fetched.length,
-        selectedBytes: fetched.reduce((sum, item) => sum + item.bytes, 0), decodedBytes: fetched.reduce((sum, item) => sum + item.decoded, 0), nativeBoldLabel: active.bold, visibleCopy: (await actual.innerText()).trim() }));
-    } finally { await page.close(); }
+      console.log(
+        JSON.stringify({
+          requested: locale,
+          selected: tag,
+          initialLocaleBytes: 0,
+          offLocaleBytes: 0,
+          selectedChunks: fetched.length,
+          selectedBytes: fetched.reduce((sum, item) => sum + item.bytes, 0),
+          decodedBytes: fetched.reduce((sum, item) => sum + item.decoded, 0),
+          nativeBoldLabel: active.bold,
+          visibleCopy: (await actual.innerText()).trim(),
+        }),
+      );
+    } finally {
+      await page.close();
+    }
   }
   for (const [locale, bold, field] of [
-    ["de-DE", "Fett", "Inhaltssteuerelement"], ["pt-BR", "Negrito", "Controle de conteúdo"], ["ar-SA", "غامق", "عنصر تحكم المحتوى"],
-    ["zh-HK", "粗體", "內容控制項"], ["it-IT", "Grassetto", "Controllo contenuto"], ["pl-PL", "Pogrubienie", "Kontrolka zawartości"],
+    ["de-DE", "Fett", "Inhaltssteuerelement"],
+    ["pt-BR", "Negrito", "Controle de conteúdo"],
+    ["ar-SA", "غامق", "عنصر تحكم المحتوى"],
+    ["zh-HK", "粗體", "內容控制項"],
+    ["it-IT", "Grassetto", "Controllo contenuto"],
+    ["pl-PL", "Pogrubienie", "Kontrolka zawartości"],
     ["id-ID", "Tebal", "Kontrol konten"],
   ]) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -101,19 +174,40 @@ try {
       await page.addInitScript(() => performance.setResourceTimingBufferSize(8000));
       await page.goto(origin);
       await page.waitForFunction(() => "openDoc" in window);
-      const active = await page.evaluate(async tag => {
-        const host = window as unknown as { openDoc(tag: string): Promise<{ locale: string; bold: string; field: string }> };
+      const active = await page.evaluate(async (tag) => {
+        const host = window as unknown as {
+          openDoc(tag: string): Promise<{ locale: string; bold: string; field: string }>;
+        };
         return host.openDoc(tag);
       }, locale);
       assert.deepEqual(active, { locale, bold, field });
-      const paths = await page.evaluate(() => performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname));
-      const other = [...chunks].filter(([tag]) => tag !== locale).flatMap(([, files]) => paths.filter(path => files.has(path)));
+      const paths = await page.evaluate(() =>
+        performance.getEntriesByType("resource").map((entry) => new URL(entry.name).pathname),
+      );
+      const other = [...chunks]
+        .filter(([tag]) => tag !== locale)
+        .flatMap(([, files]) => paths.filter((path) => files.has(path)));
       assert.deepEqual(other, [], "The document should not download another language");
-      console.log(JSON.stringify({ document: locale, nativeBold: active.bold, fieldLabel: active.field, otherLanguageChunks: other.length }));
-    } finally { await page.close(); }
+      console.log(
+        JSON.stringify({
+          document: locale,
+          nativeBold: active.bold,
+          fieldLabel: active.field,
+          otherLanguageChunks: other.length,
+        }),
+      );
+    } finally {
+      await page.close();
+    }
   }
 } finally {
-  try { await browser?.close(); } finally {
-    try { await server?.close(); } finally { await rm(out, { recursive: true, force: true }); }
+  try {
+    await browser?.close();
+  } finally {
+    try {
+      await server?.close();
+    } finally {
+      await rm(out, { recursive: true, force: true });
+    }
   }
 }

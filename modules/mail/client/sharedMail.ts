@@ -5,7 +5,7 @@ import { mailApi } from "./api";
 let pending: (SharedMail & { address: string; key: string }) | undefined;
 
 export async function composeShared(mail: SharedMail) {
-  const mailbox = (await mailApi.mailboxes()).find(box => box.rights.sendAs);
+  const mailbox = (await mailApi.mailboxes()).find((box) => box.rights.sendAs);
   if (!mailbox) throw new Error(translate("workspace.send.noMailbox"));
   const key = crypto.randomUUID();
   pending = { ...mail, key, address: mailbox.address };

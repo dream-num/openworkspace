@@ -22,7 +22,7 @@ export async function fetchSelfProfile(fallback?: User): Promise<ProfileState> {
   try {
     const response = await fetch(window.location.origin + PROFILE_ENDPOINT, { cache: "no-store" });
     if (!response.ok) throw new Error(response.statusText);
-    return await response.json() as ProfileState;
+    return (await response.json()) as ProfileState;
   } catch (error) {
     if (!fallback) throw error;
     return {

@@ -8,7 +8,13 @@ test.beforeEach(startEmpty);
 
 test("Employee reads AI learning data notice and saves self-service opt-out in Settings", async ({ page, request }) => {
   const stubConnRes = await request.post(`${SERVER}/workspace-api/capabilities/models.connection.create`, {
-    data: { preset: "self-hosted", name: "Learning Notice Stub", address: "http://127.0.0.1:1/v1", models: ["stub-chat"], private: true },
+    data: {
+      preset: "self-hosted",
+      name: "Learning Notice Stub",
+      address: "http://127.0.0.1:1/v1",
+      models: ["stub-chat"],
+      private: true,
+    },
   });
   expect(stubConnRes.ok(), await stubConnRes.text()).toBe(true);
   const stubConnId = ((await stubConnRes.json()) as { id: string }).id;
@@ -36,12 +42,21 @@ test("Employee reads AI learning data notice and saves self-service opt-out in S
     await learningAfter.getByLabel("Opt out of content capture for model training").uncheck();
     await expect(learningAfter.getByRole("status")).toContainText("Learning data privacy preference saved.");
   } finally {
-    await request.post(`${SERVER}/workspace-api/capabilities/admin.featureSuites.set`, { data: { suiteId: "ai.operations", enabled: false } }).catch(() => undefined);
-    await request.post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: stubConnId } }).catch(() => undefined);
+    await request
+      .post(`${SERVER}/workspace-api/capabilities/admin.featureSuites.set`, {
+        data: { suiteId: "ai.operations", enabled: false },
+      })
+      .catch(() => undefined);
+    await request
+      .post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: stubConnId } })
+      .catch(() => undefined);
   }
 });
 
-test("Admin manages learning capture policy, de-identified release review, TRL export, side-by-side eval, rollout, and rollback", async ({ page, request }) => {
+test("Admin manages learning capture policy, de-identified release review, TRL export, side-by-side eval, rollout, and rollback", async ({
+  page,
+  request,
+}) => {
   const api = async (id: string, input: object) => {
     const res = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
     expect(res.status(), `${id} failed: ${await res.text()}`).toBe(200);
@@ -56,29 +71,34 @@ test("Admin manages learning capture policy, de-identified release review, TRL e
     req.on("end", () => {
       res.setHeader("content-type", "application/json");
       if (req.url === "/v1/models") {
-        res.end(JSON.stringify({
-          object: "list",
-          data: [
-            { id: "baseline-e2e", object: "model" },
-            { id: "org-candidate-e2e", object: "model" },
-          ],
-        }));
+        res.end(
+          JSON.stringify({
+            object: "list",
+            data: [
+              { id: "baseline-e2e", object: "model" },
+              { id: "org-candidate-e2e", object: "model" },
+            ],
+          }),
+        );
         return;
       }
       if (req.url === "/v1/chat/completions") {
         const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { model?: string };
         const model = body.model ?? "baseline-e2e";
-        const content = model === "org-candidate-e2e"
-          ? "Approved renewal summary for [PERSON_1] at [MONEY_1] with [ID_1]."
-          : "Generic baseline draft.";
-        res.end(JSON.stringify({
-          id: `cmpl-${model}`,
-          object: "chat.completion",
-          created: Math.floor(Date.now() / 1000),
-          model,
-          choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }],
-          usage: { prompt_tokens: 10, completion_tokens: 10, total_tokens: 20 },
-        }));
+        const content =
+          model === "org-candidate-e2e"
+            ? "Approved renewal summary for [PERSON_1] at [MONEY_1] with [ID_1]."
+            : "Generic baseline draft.";
+        res.end(
+          JSON.stringify({
+            id: `cmpl-${model}`,
+            object: "chat.completion",
+            created: Math.floor(Date.now() / 1000),
+            model,
+            choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }],
+            usage: { prompt_tokens: 10, completion_tokens: 10, total_tokens: 20 },
+          }),
+        );
         return;
       }
       res.statusCode = 404;
@@ -102,14 +122,23 @@ test("Admin manages learning capture policy, de-identified release review, TRL e
     });
     createdConnId = conn.id;
     await api("models.connection.test", { id: conn.id });
-    await api("models.model.update", { connection: conn.id, model: "baseline-e2e", capabilities: ["chat", "tools", "structured-output"] });
-    await api("models.model.update", { connection: conn.id, model: "org-candidate-e2e", capabilities: ["chat", "tools", "structured-output"] });
+    await api("models.model.update", {
+      connection: conn.id,
+      model: "baseline-e2e",
+      capabilities: ["chat", "tools", "structured-output"],
+    });
+    await api("models.model.update", {
+      connection: conn.id,
+      model: "org-candidate-e2e",
+      capabilities: ["chat", "tools", "structured-output"],
+    });
     await api("models.default.set", { kind: "chat", model: { connection: conn.id, model: "baseline-e2e" } });
 
     const features = await api("models.feature.list", {});
-    const summaries = (features.features as { id: string; version: number; uses: { id: string }[] }[])
-      .find((f) => f.uses.some((u) => u.id === "modelsfixture.document"))
-      ?? (features.features as { id: string; version: number; uses: { id: string }[] }[])[0];
+    const summaries =
+      (features.features as { id: string; version: number; uses: { id: string }[] }[]).find((f) =>
+        f.uses.some((u) => u.id === "modelsfixture.document"),
+      ) ?? (features.features as { id: string; version: number; uses: { id: string }[] }[])[0];
     const enabledUseId = summaries?.uses[0]?.id ?? "modelsfixture.document";
     if (summaries) {
       await api("models.feature.enable", {
@@ -126,7 +155,9 @@ test("Admin manages learning capture policy, de-identified release review, TRL e
     // 1. Enable org-wide content capture via the Capture policies form so the capture records editable pairs.
     const policyCard = root.getByRole("region", { name: "Capture policies" });
     await policyCard.getByLabel("Opt in to content capture for this scope and app (respects employee opt-out)").check();
-    await policyCard.getByLabel("Confirm EU employee-representative consultation and Japan APPI employee notice duties").check();
+    await policyCard
+      .getByLabel("Confirm EU employee-representative consultation and Japan APPI employee notice duties")
+      .check();
     await policyCard.getByRole("button", { name: "Save capture policy" }).click();
     await expect(root.getByRole("status")).toContainText("Capture policy saved.");
 
@@ -175,12 +206,18 @@ test("Admin manages learning capture policy, de-identified release review, TRL e
     await exportCard.getByLabel("Delivery target").selectOption("huggingface");
     await expect(exportCard.getByLabel("Hugging Face repository (owner/dataset)")).toBeVisible();
     await expect(exportCard.getByLabel("Hugging Face Hub URL (optional)")).toBeVisible();
-    await expect(exportCard.getByLabel("Upload token (sealed, never stored plaintext)")).toHaveAttribute("type", "password");
+    await expect(exportCard.getByLabel("Upload token (sealed, never stored plaintext)")).toHaveAttribute(
+      "type",
+      "password",
+    );
     await exportCard.getByLabel("Delivery target").selectOption("s3");
     await expect(exportCard.getByLabel("S3 bucket")).toBeVisible();
     await expect(exportCard.getByLabel("S3 endpoint URL (optional)")).toBeVisible();
     await expect(exportCard.getByLabel("S3 region (optional)")).toBeVisible();
-    await expect(exportCard.getByLabel("Upload token (sealed, never stored plaintext)")).toHaveAttribute("type", "password");
+    await expect(exportCard.getByLabel("Upload token (sealed, never stored plaintext)")).toHaveAttribute(
+      "type",
+      "password",
+    );
     await exportCard.getByLabel("Delivery target").selectOption("download");
     await exportCard.getByLabel("Release").selectOption({ index: 1 });
     await exportCard.getByRole("button", { name: "Export package" }).click();
@@ -213,15 +250,24 @@ test("Admin manages learning capture policy, de-identified release review, TRL e
     await expect(root.getByRole("status")).toContainText("Rollout reverted to baseline model.");
     await expect(evalCard).toContainText("Rolled back");
   } finally {
-    await request.post(`${SERVER}/workspace-api/capabilities/admin.featureSuites.set`, { data: { suiteId: "ai.operations", enabled: false } }).catch(() => undefined);
+    await request
+      .post(`${SERVER}/workspace-api/capabilities/admin.featureSuites.set`, {
+        data: { suiteId: "ai.operations", enabled: false },
+      })
+      .catch(() => undefined);
     if (createdConnId) {
-      await request.post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: createdConnId } }).catch(() => undefined);
+      await request
+        .post(`${SERVER}/workspace-api/capabilities/models.connection.remove`, { data: { id: createdConnId } })
+        .catch(() => undefined);
     }
     await new Promise<void>((resolve) => modelServer.close(() => resolve()));
   }
 });
 
-test("Admin uses Ontology Graph View to inspect Core, Module and org. types, filter, and edit an org. type through draft, preview and publish", async ({ page, request }) => {
+test("Admin uses Ontology Graph View to inspect Core, Module and org. types, filter, and edit an org. type through draft, preview and publish", async ({
+  page,
+  request,
+}) => {
   // Resetting Drive leaves published ontology revisions in place across test retries.
   const suffix = Date.now();
   const contract = `org.Contract${suffix}`;
@@ -237,7 +283,11 @@ test("Admin uses Ontology Graph View to inspect Core, Module and org. types, fil
   await expect(graph.locator('[data-node-id="Document"]')).toBeVisible();
 
   await graph.locator('[data-node-id="Person"]').click();
-  await graph.getByRole("group", { name: "Relations" }).getByRole("button", { name: /memberOf/ }).first().press("Enter");
+  await graph
+    .getByRole("group", { name: "Relations" })
+    .getByRole("button", { name: /memberOf/ })
+    .first()
+    .press("Enter");
   await expect(graph.getByRole("status")).toContainText("memberOf");
   await graph.getByRole("status").getByRole("button", { name: "Person", exact: true }).click();
 
@@ -280,7 +330,9 @@ test("Admin uses Ontology Graph View to inspect Core, Module and org. types, fil
 
   // Filter by the most recent published version -> hides unpublished draft org.Renewal!
   const versionSelect = graph.getByLabel("Ontology version");
-  const versionValues = await versionSelect.locator("option").evaluateAll((opts) => opts.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
+  const versionValues = await versionSelect
+    .locator("option")
+    .evaluateAll((opts) => opts.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
   const latestPublished = versionValues[0]!;
   await versionSelect.selectOption(latestPublished);
   await expect(contractNode).toBeVisible();
@@ -303,8 +355,12 @@ test("Admin uses Ontology Graph View to inspect Core, Module and org. types, fil
 
   await page.reload();
   await editor.getByRole("button").filter({ hasText: contract }).click();
-  await expect(page.getByRole("region", { name: "Organization ontology mappings" }).locator(`[data-mapping-id="${contract}"]`).getByLabel("Meaning"))
-    .toHaveValue("Contract updated from ontology graph view.");
+  await expect(
+    page
+      .getByRole("region", { name: "Organization ontology mappings" })
+      .locator(`[data-mapping-id="${contract}"]`)
+      .getByLabel("Meaning"),
+  ).toHaveValue("Contract updated from ontology graph view.");
 
   try {
     for (const [language, meaning] of [

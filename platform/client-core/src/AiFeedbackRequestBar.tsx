@@ -1,5 +1,3 @@
-import { displayDate } from "./model";
-import { useEffect, useRef, useState } from "react";
 import {
   FEEDBACK_NOTE_MAX_LENGTH,
   feedbackReasons,
@@ -8,13 +6,11 @@ import {
   type FeedbackReason,
   type FeedbackRecord,
 } from "@open-workspace/core/ai-feedback";
-import {
-  AI_FEEDBACK_SUBMITTED_EVENT,
-  capability,
-  useFeedbackCapabilityReady,
-} from "./ai-feedback";
+import { useEffect, useRef, useState } from "react";
+import { AI_FEEDBACK_SUBMITTED_EVENT, capability, useFeedbackCapabilityReady } from "./ai-feedback";
 import { callCapability } from "./capabilities";
 import { useLocale, useT } from "./i18n";
+import { displayDate } from "./model";
 import { errorText } from "./shell";
 import { composing, embedded } from "./text";
 import { X } from "./ui/icons";
@@ -166,9 +162,10 @@ export function AiFeedbackRequestBar({
     target: embedded(offer.targetLabel),
     until: endDate,
   });
-  const promptLine = !questionText || questionText === defaultServerQuestion
-    ? `${prefix} ${t("workspace.feedback.requestDefaultQuestion")}`
-    : `${prefix} ${embedded(questionText)}`;
+  const promptLine =
+    !questionText || questionText === defaultServerQuestion
+      ? `${prefix} ${t("workspace.feedback.requestDefaultQuestion")}`
+      : `${prefix} ${embedded(questionText)}`;
 
   async function submitVerdict(verdict: "good" | "bad", includeDetails: boolean) {
     if (!offer || busyRef.current) return;

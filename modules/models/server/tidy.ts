@@ -5,8 +5,8 @@ import { TIDY_MAX_CHARACTERS, VOICE_TIDY, voiceTidiedSchema, type VoiceTidied } 
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ModelFeatureDeclaration, ModelService, ModelUseDeclaration } from "@open-workspace/server-core/models";
-import { refusalMessages } from "./refusals.ts";
 import type { DeclaredUse } from "./calls.ts";
+import { refusalMessages } from "./refusals.ts";
 import { voiceChoices } from "./voice-settings.ts";
 
 /*
@@ -30,8 +30,13 @@ import { voiceChoices } from "./voice-settings.ts";
 export const TIDY_USE = "models.voiceTidy";
 
 export const tidyUse: ModelUseDeclaration = {
-  id: TIDY_USE, kind: "fast", priority: "interactive", label: "Tidying what was said", sends: ["typed"],
-  description: "Removes filler words and false starts from what a person said into a composer and fixes its punctuation, before it is sent, where the organization turned tidying on for that voice input. It is sent the words said and nothing else, and its answer is taken only when it adds no word.",
+  id: TIDY_USE,
+  kind: "fast",
+  priority: "interactive",
+  label: "Tidying what was said",
+  sends: ["typed"],
+  description:
+    "Removes filler words and false starts from what a person said into a composer and fixes its punctuation, before it is sent, where the organization turned tidying on for that voice input. It is sent the words said and nothing else, and its answer is taken only when it adds no word.",
 };
 
 /**
@@ -39,8 +44,12 @@ export const tidyUse: ModelUseDeclaration = {
  * voice inputs it tidies, a list that is empty unless set, so the quick set-up does not propose it ticked.
  */
 export const tidyFeature: ModelFeatureDeclaration = {
-  id: "models.tidying", name: "Tidying what was said", uses: [TIDY_USE], runs: "asked",
-  description: "Removes filler words and false starts from what a person said into a composer before it is sent, sending the words said.",
+  id: "models.tidying",
+  name: "Tidying what was said",
+  uses: [TIDY_USE],
+  runs: "asked",
+  description:
+    "Removes filler words and false starts from what a person said into a composer before it is sent, sending the words said.",
 };
 
 const INSTRUCTIONS = [
@@ -58,11 +67,20 @@ const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script
 /** The words of a text, without case, punctuation or spacing: what tidying may only take away from. */
 export function wordsOf(text: string): string[] {
   const words: string[] = [];
-  for (const [run] of text.normalize("NFKC").toLowerCase().matchAll(/[\p{L}\p{N}]+/gu)) {
+  for (const [run] of text
+    .normalize("NFKC")
+    .toLowerCase()
+    .matchAll(/[\p{L}\p{N}]+/gu)) {
     let spaced = "";
     for (const character of run) {
-      if (!UNSPACED.test(character)) { spaced += character; continue; }
-      if (spaced) { words.push(spaced); spaced = ""; }
+      if (!UNSPACED.test(character)) {
+        spaced += character;
+        continue;
+      }
+      if (spaced) {
+        words.push(spaced);
+        spaced = "";
+      }
       words.push(character);
     }
     if (spaced) words.push(spaced);
@@ -93,7 +111,8 @@ export function proposalOf(spoken: string, answer: string): VoiceTidied {
     if (at === before.length) return kept("The model's answer has words that were not said, or not in that order.");
     at += 1;
   }
-  if (!after.length || (before.length > SHORT && after.length * 2 < before.length)) return kept("The model's answer leaves out most of what was said.");
+  if (!after.length || (before.length > SHORT && after.length * 2 < before.length))
+    return kept("The model's answer leaves out most of what was said.");
   return { text, spoken: said, changed: text !== said };
 }
 
@@ -108,7 +127,11 @@ export function tidying({ models, uses, configuration }: TidyOptions) {
   function voiceUse(id: string) {
     const use = uses.get(id);
     if (!use) throw new WorkspaceError("not_found", `No module declares the use ${id}.`);
-    if (use.declaration.kind !== "transcription") throw new WorkspaceError("invalid_input", `${use.declaration.label} (${id}) is not a use of speech recognition, so nothing said into it is tidied.`);
+    if (use.declaration.kind !== "transcription")
+      throw new WorkspaceError(
+        "invalid_input",
+        `${use.declaration.label} (${id}) is not a use of speech recognition, so nothing said into it is tidied.`,
+      );
     return use;
   }
 
@@ -118,36 +141,76 @@ export function tidying({ models, uses, configuration }: TidyOptions) {
     return (await models.available(TIDY_USE, context)).state === "ready";
   }
 
-  async function tidy(input: { use: string; text: string; language?: string }, context: ExecutionContext): Promise<VoiceTidied> {
+  async function tidy(
+    input: { use: string; text: string; language?: string },
+    context: ExecutionContext,
+  ): Promise<VoiceTidied> {
     const use = voiceUse(input.use);
     const spoken = input.text.trim();
     if (!spoken) throw new WorkspaceError("invalid_input", "There is nothing said to tidy.");
     if (!(await voiceChoices(configuration, context)).tidy.includes(input.use)) {
-      throw new WorkspaceError("not_enabled", `Tidying what is said is not turned on for ${use.declaration.label} in your organization. An administrator turns it on in Admin › Apps › Models.`);
+      throw new WorkspaceError(
+        "not_enabled",
+        `Tidying what is said is not turned on for ${use.declaration.label} in your organization. An administrator turns it on in Admin › Apps › Models.`,
+      );
     }
-    const answer = await models.generate({
-      use: TIDY_USE, priority: "interactive", temperature: 0,
-      // A tidied transcript is never longer than what was said; twice its characters is room for any tokenizer.
-      maxOutputTokens: spoken.length * 2 + 64,
-      messages: [
-        { role: "system", content: input.language ? `${INSTRUCTIONS}\nThe transcript's language: ${input.language}.` : INSTRUCTIONS },
-        { role: "user", content: spoken },
-      ],
-    }, context);
+    const answer = await models.generate(
+      {
+        use: TIDY_USE,
+        priority: "interactive",
+        temperature: 0,
+        // A tidied transcript is never longer than what was said; twice its characters is room for any tokenizer.
+        maxOutputTokens: spoken.length * 2 + 64,
+        messages: [
+          {
+            role: "system",
+            content: input.language ? `${INSTRUCTIONS}\nThe transcript's language: ${input.language}.` : INSTRUCTIONS,
+          },
+          { role: "user", content: spoken },
+        ],
+      },
+      context,
+    );
     return proposalOf(spoken, answer.text);
   }
 
   const definition: CapabilityDefinition = {
-    id: VOICE_TIDY, version: 1, module: "models", kind: "query", effect: "none", idempotent: true, execution: "inline", openWorld: true,
-    acts: [{ act: "read", resource: "models.use", reaches: ["outside"] }, { act: "spend", resource: "models.use" }],
-    channels: ["http", "mcp", "cli", "automation"], requires: { scopes: ["write"] },
-    description: "Tidies what a person said into a composer before it is sent, where the organization turned tidying on for that voice use (such as copilot.voice): a fast text model removes filler words and false starts and fixes punctuation. The model is sent the text given and nothing else. Answers the proposal with the words as said beside it, and whether they differ; an answer of the model that adds, replaces or reorders words is not taken, and the words stay as said, with the reason. Nothing is sent anywhere by this: the caller decides what to do with the proposal.",
+    id: VOICE_TIDY,
+    version: 1,
+    module: "models",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    execution: "inline",
+    openWorld: true,
+    acts: [
+      { act: "read", resource: "models.use", reaches: ["outside"] },
+      { act: "spend", resource: "models.use" },
+    ],
+    channels: ["http", "mcp", "cli", "automation"],
+    requires: { scopes: ["write"] },
+    description:
+      "Tidies what a person said into a composer before it is sent, where the organization turned tidying on for that voice use (such as copilot.voice): a fast text model removes filler words and false starts and fixes punctuation. The model is sent the text given and nothing else. Answers the proposal with the words as said beside it, and whether they differ; an answer of the model that adds, replaces or reorders words is not taken, and the words stay as said, with the reason. Nothing is sent anywhere by this: the caller decides what to do with the proposal.",
     input: {
-      type: "object", required: ["use", "text"], additionalProperties: false,
+      type: "object",
+      required: ["use", "text"],
+      additionalProperties: false,
       properties: {
-        use: { type: "string", description: "The voice use the words were said into, as its module declared it, such as copilot.voice." },
-        text: { type: "string", minLength: 1, maxLength: TIDY_MAX_CHARACTERS, description: "The words as they were said: the transcript alone, without what was typed around it." },
-        language: { type: "string", maxLength: 35, description: "The language spoken, as a tag such as en-US or zh-CN." },
+        use: {
+          type: "string",
+          description: "The voice use the words were said into, as its module declared it, such as copilot.voice.",
+        },
+        text: {
+          type: "string",
+          minLength: 1,
+          maxLength: TIDY_MAX_CHARACTERS,
+          description: "The words as they were said: the transcript alone, without what was typed around it.",
+        },
+        language: {
+          type: "string",
+          maxLength: 35,
+          description: "The language spoken, as a tag such as en-US or zh-CN.",
+        },
       },
     },
     output: voiceTidiedSchema,
@@ -161,7 +224,8 @@ export function tidying({ models, uses, configuration }: TidyOptions) {
       if ((await voiceChoices(configuration, context)).tidy.length) return ready;
       return { state: "not_enabled", reason: (await refusalMessages(context))("models.refusal.tidy") };
     },
-    run: ((input: { use: string; text: string; language?: string }, context: ExecutionContext) => tidy(input, context)) as Capability["run"],
+    run: ((input: { use: string; text: string; language?: string }, context: ExecutionContext) =>
+      tidy(input, context)) as Capability["run"],
   };
   return { on, tidy, capabilities: [capability] };
 }

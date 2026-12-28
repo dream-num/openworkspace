@@ -62,10 +62,7 @@ export const incomingWebhooksMigration: Migration = {
 };
 
 /** Ordered so parent table copies before child replay table during SQLite -> PostgreSQL move. */
-export const incomingWebhooksTables = [
-  "automation_incoming_webhooks",
-  "automation_incoming_webhook_replays",
-] as const;
+export const incomingWebhooksTables = ["automation_incoming_webhooks", "automation_incoming_webhook_replays"] as const;
 
 export interface IncomingWebhookRow {
   workspace_id: string;
@@ -93,19 +90,53 @@ export interface IncomingWebhookRow {
 }
 
 export const incomingWebhookColumns = [
-  "workspace_id", "id", "flow_id", "token", "token_hash", "secret_ref", "previous_secret_ref", "previous_secret_until",
-  "hmac_mode", "hmac_config_json", "payload_schema_json", "max_body_bytes", "rate_limit_per_minute",
-  "run_as_kind", "run_as_id", "run_as_name", "enabled", "created_by", "created_at", "updated_at",
-  "rotated_at", "last_triggered_at",
+  "workspace_id",
+  "id",
+  "flow_id",
+  "token",
+  "token_hash",
+  "secret_ref",
+  "previous_secret_ref",
+  "previous_secret_until",
+  "hmac_mode",
+  "hmac_config_json",
+  "payload_schema_json",
+  "max_body_bytes",
+  "rate_limit_per_minute",
+  "run_as_kind",
+  "run_as_id",
+  "run_as_name",
+  "enabled",
+  "created_by",
+  "created_at",
+  "updated_at",
+  "rotated_at",
+  "last_triggered_at",
 ].join(", ");
 
 export const incomingWebhookValues = (entry: StoredIncomingWebhook) => [
-  entry.workspace, entry.id, entry.flowId, entry.token, entry.tokenHash, entry.secretRef,
-  entry.previousSecretRef ?? null, entry.previousSecretUntil ?? null,
-  entry.hmacMode, JSON.stringify(entry.hmacConfig ?? {}), JSON.stringify(entry.payloadSchema ?? { type: "object" }),
-  entry.maxBodyBytes, entry.rateLimitPerMinute,
-  entry.runAsKind, entry.runAsId, entry.runAsName, entry.enabled ? 1 : 0,
-  entry.createdBy, entry.createdAt, entry.updatedAt, entry.rotatedAt ?? null, entry.lastTriggeredAt ?? null,
+  entry.workspace,
+  entry.id,
+  entry.flowId,
+  entry.token,
+  entry.tokenHash,
+  entry.secretRef,
+  entry.previousSecretRef ?? null,
+  entry.previousSecretUntil ?? null,
+  entry.hmacMode,
+  JSON.stringify(entry.hmacConfig ?? {}),
+  JSON.stringify(entry.payloadSchema ?? { type: "object" }),
+  entry.maxBodyBytes,
+  entry.rateLimitPerMinute,
+  entry.runAsKind,
+  entry.runAsId,
+  entry.runAsName,
+  entry.enabled ? 1 : 0,
+  entry.createdBy,
+  entry.createdAt,
+  entry.updatedAt,
+  entry.rotatedAt ?? null,
+  entry.lastTriggeredAt ?? null,
 ];
 
 export const incomingWebhookFromRow = (row: IncomingWebhookRow): StoredIncomingWebhook => ({

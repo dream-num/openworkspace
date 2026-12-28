@@ -26,9 +26,14 @@ import type { Chat } from "./service.ts";
  *   conversation's messages are readable to no audience: the server holds none of their text.
  */
 
-const own = (resource: ResourceRef, type: string, workspace: string) => resource.type === type && resource.workspace === workspace && resource.source === undefined;
+const own = (resource: ResourceRef, type: string, workspace: string) =>
+  resource.type === type && resource.workspace === workspace && resource.source === undefined;
 
-export function chatAudience(chat: Pick<Chat, "within" | "currentReader"> & { now?: () => number }, repository: ChatRepository, memberships: Pick<Memberships, "roles"> | undefined): { source: AudienceSource; reader: AudienceReader } {
+export function chatAudience(
+  chat: Pick<Chat, "within" | "currentReader"> & { now?: () => number },
+  repository: ChatRepository,
+  memberships: Pick<Memberships, "roles"> | undefined,
+): { source: AudienceSource; reader: AudienceReader } {
   return {
     source: {
       place: CONVERSATION,
@@ -36,10 +41,26 @@ export function chatAudience(chat: Pick<Chat, "within" | "currentReader"> & { no
         const conversation = await repository.conversation(workspace, place);
         if (!conversation || conversation.deletedAt) return undefined;
         const active = (await repository.members(workspace, place)).filter((member) => member.state === "active");
-        const roles = memberships?.roles ? await memberships.roles(workspace, active.map((member) => member.user)) : undefined;
+        const roles = memberships?.roles
+          ? await memberships.roles(
+              workspace,
+              active.map((member) => member.user),
+            )
+          : undefined;
         // Someone with no role in the organization now is listed as a guest: the audience service reads the roles again and refuses.
-        const principals = active.map((member): AudiencePrincipal => ({ id: member.user, role: roles ? roles.get(member.user) ?? "guest" : "member" }));
-        const revision = createHash("sha256").update(JSON.stringify(active.map((member) => [member.user, member.firstPosition]).sort(([left], [right]) => String(left) < String(right) ? -1 : 1))).digest("base64url");
+        const principals = active.map((member): AudiencePrincipal => ({
+          id: member.user,
+          role: roles ? (roles.get(member.user) ?? "guest") : "member",
+        }));
+        const revision = createHash("sha256")
+          .update(
+            JSON.stringify(
+              active
+                .map((member) => [member.user, member.firstPosition])
+                .sort(([left], [right]) => (String(left) < String(right) ? -1 : 1)),
+            ),
+          )
+          .digest("base64url");
         return { workspace, place: { type: CONVERSATION, id: place }, revision, principals };
       },
     },
@@ -51,17 +72,36 @@ export function chatAudience(chat: Pick<Chat, "within" | "currentReader"> & { no
         const at = chat.now ? chat.now() : Date.now();
         const memberships = new Map<string, { member: StoredMember; conversation: StoredConversation } | undefined>();
         // The messages in one read, then each conversation once.
-        const found = new Map((await repository.messagesById(context.workspace, [...new Set(resources.filter((resource) => own(resource, MESSAGE, context.workspace)).map((resource) => resource.id))]))
-          .map((message) => [message.id, message]));
+        const found = new Map(
+          (
+            await repository.messagesById(context.workspace, [
+              ...new Set(
+                resources
+                  .filter((resource) => own(resource, MESSAGE, context.workspace))
+                  .map((resource) => resource.id),
+              ),
+            ])
+          ).map((message) => [message.id, message]),
+        );
         const answers: boolean[] = [];
         for (const resource of resources) {
           const message = own(resource, MESSAGE, context.workspace) ? found.get(resource.id) : undefined;
-          if (!message || message.removedAt) { answers.push(false); continue; }
+          if (!message || message.removedAt) {
+            answers.push(false);
+            continue;
+          }
           if (!memberships.has(message.conversation)) {
-            memberships.set(message.conversation, await chat.within(reader, message.conversation).then((found) => found.conversation.encrypted || found.conversation.kind === "ephemeral" ? undefined : found, (error: unknown) => {
-              if (error instanceof WorkspaceError) return undefined;
-              throw error;
-            }));
+            memberships.set(
+              message.conversation,
+              await chat.within(reader, message.conversation).then(
+                (found) =>
+                  found.conversation.encrypted || found.conversation.kind === "ephemeral" ? undefined : found,
+                (error: unknown) => {
+                  if (error instanceof WorkspaceError) return undefined;
+                  throw error;
+                },
+              ),
+            );
           }
           const current = memberships.get(message.conversation);
           answers.push(Boolean(current && canReadMessage(current.member, message, at)));

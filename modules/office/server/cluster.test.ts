@@ -14,7 +14,13 @@ test("a ticket handed out on one machine opens one session on any machine, keeps
   let clock = 1_000;
   const network = createBusNetwork({ now: () => clock });
   const [first, second] = [busTickets(network.connect()), busTickets(network.connect())];
-  const context = { workspace: "default", actor: { id: "ada", kind: "user", name: "Ada" }, scopes: ["read", "write"], channel: "page", requestId: "r1" };
+  const context = {
+    workspace: "default",
+    actor: { id: "ada", kind: "user", name: "Ada" },
+    scopes: ["read", "write"],
+    channel: "page",
+    requestId: "r1",
+  };
   const ticket = await first.issue({ userID: "ada", customData: { context } }, 60_000);
   assert.match(ticket, /^[A-Za-z0-9_-]{43}$/, "an opaque ticket that names nobody");
   assert.deepEqual(await second.consume(ticket), { userID: "ada", customData: { context } });
@@ -34,7 +40,11 @@ test("while the bus is down no ticket is handed out or taken, so that no session
   await assert.rejects(tickets.issue({ userID: "ada", customData: {} }, 60_000), /not answering/);
   await assert.rejects(tickets.consume(ticket), /not answering/);
   network.start();
-  assert.equal((await tickets.consume(ticket))?.userID, "ada", "a ticket handed out before is good once the bus is back");
+  assert.equal(
+    (await tickets.consume(ticket))?.userID,
+    "ada",
+    "a ticket handed out before is good once the bus is back",
+  );
 });
 
 test("the SDK's channels are the bus's under office.collab., heard on every machine; a message lost while the bus is down fails nothing", async () => {

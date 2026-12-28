@@ -21,8 +21,12 @@ async function launchNativeMail(context: TestContext) {
     env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: NATIVE_SECRET },
     stdio: ["ignore", "pipe", "inherit"],
   });
-  context.after(async () => { const closed = once(child, "exit"); child.kill(); await closed; });
-  const [line] = await once(createInterface({ input: child.stdout! }), "line") as [string];
+  context.after(async () => {
+    const closed = once(child, "exit");
+    child.kill();
+    await closed;
+  });
+  const [line] = (await once(createInterface({ input: child.stdout! }), "line")) as [string];
   return /(http:\/\/\S+)/.exec(line)![1];
 }
 
@@ -58,7 +62,7 @@ async function launchFakeImap(context: TestContext, mailboxes: Record<string, Fa
         const rest = line.slice(space + 1).trim();
         const parts = rest.match(/"(?:\\.|[^"])*"|\S+/g) ?? [];
         const cmd = (parts[0] ?? "").toUpperCase();
-        const unquote = (v = "") => v.startsWith('"') && v.endsWith('"') ? v.slice(1, -1).replace(/\\(.)/g, "$1") : v;
+        const unquote = (v = "") => (v.startsWith('"') && v.endsWith('"') ? v.slice(1, -1).replace(/\\(.)/g, "$1") : v);
 
         if (cmd === "CAPABILITY") {
           write("* CAPABILITY IMAP4rev1 SPECIAL-USE");
@@ -74,7 +78,10 @@ async function launchFakeImap(context: TestContext, mailboxes: Record<string, Fa
           }
         } else if (cmd === "LIST") {
           const box = currentUser ? mailboxes[currentUser] : undefined;
-          if (!box) { write(`${tag} NO Not authenticated`); continue; }
+          if (!box) {
+            write(`${tag} NO Not authenticated`);
+            continue;
+          }
           for (const [name, meta] of Object.entries(box.folders)) {
             write(`* LIST (${meta.flags.join(" ")}) "/" "${name}"`);
           }
@@ -82,7 +89,10 @@ async function launchFakeImap(context: TestContext, mailboxes: Record<string, Fa
         } else if (cmd === "EXAMINE" || cmd === "SELECT") {
           const folder = unquote(parts[1]);
           const box = currentUser ? mailboxes[currentUser] : undefined;
-          if (!box || !box.folders[folder]) { write(`${tag} NO No such folder`); continue; }
+          if (!box || !box.folders[folder]) {
+            write(`${tag} NO No such folder`);
+            continue;
+          }
           currentFolder = folder;
           write(`* ${box.folders[folder].messages.length} EXISTS`);
           write("* OK [UIDVALIDITY 2001] UIDs valid");
@@ -90,7 +100,10 @@ async function launchFakeImap(context: TestContext, mailboxes: Record<string, Fa
         } else if (cmd === "UID") {
           const sub = (parts[1] ?? "").toUpperCase();
           const box = currentUser && currentFolder ? mailboxes[currentUser]?.folders[currentFolder] : undefined;
-          if (!box) { write(`${tag} NO No folder selected`); continue; }
+          if (!box) {
+            write(`${tag} NO No folder selected`);
+            continue;
+          }
           if (sub === "SEARCH") {
             const uids = box.messages.map((m) => m.uid).join(" ");
             write(`* SEARCH${uids ? ` ${uids}` : ""}`);
@@ -101,7 +114,9 @@ async function launchFakeImap(context: TestContext, mailboxes: Record<string, Fa
               const msg = box.messages[i];
               if (!wanted.has(msg.uid)) continue;
               const rawBuf = Buffer.from(msg.raw, "utf8");
-              socket.write(`* ${i + 1} FETCH (UID ${msg.uid} FLAGS (${msg.flags.join(" ")}) INTERNALDATE "${msg.internalDate}" BODY[] {${rawBuf.byteLength}}\r\n`);
+              socket.write(
+                `* ${i + 1} FETCH (UID ${msg.uid} FLAGS (${msg.flags.join(" ")}) INTERNALDATE "${msg.internalDate}" BODY[] {${rawBuf.byteLength}}\r\n`,
+              );
               socket.write(rawBuf);
               socket.write(")\r\n");
             }
@@ -120,16 +135,25 @@ async function launchFakeImap(context: TestContext, mailboxes: Record<string, Fa
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
-  context.after(async () => { await new Promise<void>((resolve) => server.close(() => resolve())); });
+  context.after(async () => {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
   const { port } = server.address() as AddressInfo;
   return { host: "127.0.0.1", port };
 }
 
-interface ToolAnswer { isError?: boolean; content: { text: string }[] }
+interface ToolAnswer {
+  isError?: boolean;
+  content: { text: string }[];
+}
 
 let pgServer: TestPostgres | undefined;
-before(async () => { pgServer = await startTestPostgres(); });
-after(async () => { await pgServer?.stop(); });
+before(async () => {
+  pgServer = await startTestPostgres();
+});
+after(async () => {
+  await pgServer?.stop();
+});
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: BP23 mail import — admin bulk migration, folder preservation, partial errors, idempotent retry, personal IMAP/MBOX/EML import, SSRF blocking, and zero credential leakage over HTTP & MCP`, async (t) => {
@@ -143,11 +167,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
             flags: ["\\HasNoChildren"],
             messages: [
               {
-                uid: 1, flags: ["\\Seen", "\\Flagged"], internalDate: "01-Dec-2025 09:00:00 +0000",
+                uid: 1,
+                flags: ["\\Seen", "\\Flagged"],
+                internalDate: "01-Dec-2025 09:00:00 +0000",
                 raw: "From: partner@legacy.example\r\nTo: alice@legacy.example\r\nSubject: Legacy Contract\r\nDate: Mon, 01 Dec 2025 09:00:00 +0000\r\nMessage-ID: <alice-1@legacy.example>\r\n\r\nSigned contract attached.",
               },
               {
-                uid: 2, flags: [], internalDate: "02-Dec-2025 09:00:00 +0000",
+                uid: 2,
+                flags: [],
+                internalDate: "02-Dec-2025 09:00:00 +0000",
                 raw: "not-a-valid-rfc5322-message",
               },
             ],
@@ -156,7 +184,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
             flags: ["\\HasNoChildren", "\\Sent"],
             messages: [
               {
-                uid: 5, flags: ["\\Seen"], internalDate: "02-Dec-2025 11:00:00 +0000",
+                uid: 5,
+                flags: ["\\Seen"],
+                internalDate: "02-Dec-2025 11:00:00 +0000",
                 raw: "From: alice@legacy.example\r\nTo: client@legacy.example\r\nSubject: Sent Proposal\r\nDate: Tue, 02 Dec 2025 11:00:00 +0000\r\nMessage-ID: <alice-sent-5@legacy.example>\r\n\r\nHere is our proposal.",
               },
             ],
@@ -165,7 +195,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
             flags: ["\\HasNoChildren"],
             messages: [
               {
-                uid: 9, flags: ["\\Answered"], internalDate: "03-Dec-2025 14:00:00 +0000",
+                uid: 9,
+                flags: ["\\Answered"],
+                internalDate: "03-Dec-2025 14:00:00 +0000",
                 raw: "From: pm@legacy.example\r\nTo: alice@legacy.example\r\nSubject: Milestone One\r\nDate: Wed, 03 Dec 2025 14:00:00 +0000\r\nMessage-ID: <alice-proj-9@legacy.example>\r\n\r\nMilestone achieved.",
               },
             ],
@@ -179,7 +211,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
             flags: ["\\HasNoChildren"],
             messages: [
               {
-                uid: 1, flags: ["\\Seen"], internalDate: "04-Dec-2025 08:00:00 +0000",
+                uid: 1,
+                flags: ["\\Seen"],
+                internalDate: "04-Dec-2025 08:00:00 +0000",
                 raw: "From: mentor@legacy.example\r\nTo: grace@legacy.example\r\nSubject: Compiler Notes\r\nDate: Thu, 04 Dec 2025 08:00:00 +0000\r\nMessage-ID: <grace-1@legacy.example>\r\n\r\nCOBOL design notes.",
               },
             ],
@@ -188,7 +222,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
             flags: ["\\HasNoChildren"],
             messages: [
               {
-                uid: 2, flags: ["\\Flagged"], internalDate: "04-Dec-2025 09:00:00 +0000",
+                uid: 2,
+                flags: ["\\Flagged"],
+                internalDate: "04-Dec-2025 09:00:00 +0000",
                 raw: "From: lab@legacy.example\r\nTo: grace@legacy.example\r\nSubject: Nanosecond Wire\r\nDate: Thu, 04 Dec 2025 09:00:00 +0000\r\nMessage-ID: <grace-2@legacy.example>\r\n\r\n30 centimeters of wire.",
               },
             ],
@@ -201,7 +237,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const imap = await launchFakeImap(t, fakeBoxes);
     const { capability, mcp, person } = await accountsServer(t, {
       WORKSPACE_MODULES: "organization,admin,mail",
-      ...(engine === "postgres" ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pgServer!.database() } : {}),
+      ...(engine === "postgres"
+        ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pgServer!.database() }
+        : {}),
     });
     const ada = await person("ada", "owner");
     const grace = await person("grace", "member");
@@ -230,7 +268,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
     for (const [cap, input] of [
       ["mail.import.job.list", {}],
       ["mail.import.job.get", { jobId: "any" }],
-      ["mail.import.job.create", { host: imap.host, port: imap.port, security: "none", items: [{ sourceAddress: "grace@legacy.example", targetAddress: "grace@openworkspace.test" }] }],
+      [
+        "mail.import.job.create",
+        {
+          host: imap.host,
+          port: imap.port,
+          security: "none",
+          items: [{ sourceAddress: "grace@legacy.example", targetAddress: "grace@openworkspace.test" }],
+        },
+      ],
       ["mail.import.job.cancel", { jobId: "any" }],
       ["mail.import.job.retry", { jobId: "any" }],
     ] as const) {
@@ -239,29 +285,69 @@ for (const engine of ["sqlite", "postgres"] as const) {
     }
 
     // 2. SSRF blocking: cloud metadata, RFC 1918, and IPv6 bypass representations are blocked even in test mode.
-    for (const badHost of ["169.254.169.254", "10.0.0.1", "192.168.1.50", "100.100.100.200", "fc00::1", "fd00:ec2::254", "::ffff:a9fe:a9fe", "0:0:0:0:0:ffff:169.254.169.254", "2002:a9fe:a9fe::"]) {
-      const blocked = await capability("mail.import.job.create", {
-        host: badHost, port: 993, security: "tls",
-        items: [{ sourceAddress: "alice@legacy.example", targetAddress: "alice@openworkspace.test", password: alicePass }],
-      }, ada);
+    for (const badHost of [
+      "169.254.169.254",
+      "10.0.0.1",
+      "192.168.1.50",
+      "100.100.100.200",
+      "fc00::1",
+      "fd00:ec2::254",
+      "::ffff:a9fe:a9fe",
+      "0:0:0:0:0:ffff:169.254.169.254",
+      "2002:a9fe:a9fe::",
+    ]) {
+      const blocked = await capability(
+        "mail.import.job.create",
+        {
+          host: badHost,
+          port: 993,
+          security: "tls",
+          items: [
+            { sourceAddress: "alice@legacy.example", targetAddress: "alice@openworkspace.test", password: alicePass },
+          ],
+        },
+        ada,
+      );
       assert.equal(blocked.status, 403, `SSRF host ${badHost} must be refused`);
     }
 
     // 2b. Cross-org / unbound target mailbox isolation: an address not actively bound in this workspace is refused.
-    const unboundRefused = await capability("mail.import.job.create", {
-      host: imap.host, port: imap.port, security: "none",
-      items: [{ sourceAddress: "alice@legacy.example", targetAddress: "unbound@openworkspace.test", password: alicePass }],
-      runNow: false,
-    }, ada);
+    const unboundRefused = await capability(
+      "mail.import.job.create",
+      {
+        host: imap.host,
+        port: imap.port,
+        security: "none",
+        items: [
+          { sourceAddress: "alice@legacy.example", targetAddress: "unbound@openworkspace.test", password: alicePass },
+        ],
+        runNow: false,
+      },
+      ada,
+    );
     assert.equal(unboundRefused.status, 403, "unbound target mailbox must be refused");
 
     // 3. Admin bulk migration over HTTP using CSV + folderMap (with partial error on UID 2).
     const created = await ok<{
-      id: string; state: string; totalItems: number; messagesCopied: number; messagesSkipped: number; messagesFailed: number;
-      items: { id: string; sourceAddress: string; targetAddress: string; state: string; folders: { sourceFolder: string; targetFolder: string; copied: number }[]; errors: { uid?: number; message: string }[] }[];
+      id: string;
+      state: string;
+      totalItems: number;
+      messagesCopied: number;
+      messagesSkipped: number;
+      messagesFailed: number;
+      items: {
+        id: string;
+        sourceAddress: string;
+        targetAddress: string;
+        state: string;
+        folders: { sourceFolder: string; targetFolder: string; copied: number }[];
+        errors: { uid?: number; message: string }[];
+      }[];
     }>("mail.import.job.create", {
       name: "Team Migration",
-      host: imap.host, port: imap.port, security: "none",
+      host: imap.host,
+      port: imap.port,
+      security: "none",
       folderMap: { OldProjects: "Projects" },
       csv: [
         "sourceAddress,targetAddress,sourceUser,password",
@@ -277,25 +363,51 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(aliceItem.state, "completed_with_errors");
     assert.equal(aliceItem.errors.length, 1);
     assert.equal(aliceItem.errors[0].uid, 2);
-    assert.ok(aliceItem.folders.some((f) => f.sourceFolder === "OldProjects" && f.targetFolder === "Projects" && f.copied === 1));
+    assert.ok(
+      aliceItem.folders.some(
+        (f) => f.sourceFolder === "OldProjects" && f.targetFolder === "Projects" && f.copied === 1,
+      ),
+    );
 
     // Verify messages landed in the native mail server with custom labels preserved.
-    const aliceFolders = await ok<{ labels: { id: string; name: string; total: number }[] }>("mail.folder.list", { mailbox: "alice@openworkspace.test" }, ada);
+    const aliceFolders = await ok<{ labels: { id: string; name: string; total: number }[] }>(
+      "mail.folder.list",
+      { mailbox: "alice@openworkspace.test" },
+      ada,
+    );
     assert.ok(aliceFolders.labels.some((l) => l.name === "Projects" && l.total === 1));
-    const aliceInbox = await ok<{ messages: { id: string; subject: string }[] }>("mail.message.search", { mailbox: "alice@openworkspace.test", folder: "inbox" }, ada);
+    const aliceInbox = await ok<{ messages: { id: string; subject: string }[] }>(
+      "mail.message.search",
+      { mailbox: "alice@openworkspace.test", folder: "inbox" },
+      ada,
+    );
     const contract = aliceInbox.messages.find((m) => m.subject === "Legacy Contract");
     assert.ok(contract);
-    const original = await ok<{ content: string }>("mail.message.original.get", { mailbox: "alice@openworkspace.test", message: contract.id }, ada);
-    assert.deepEqual(Buffer.from(original.content, "base64"), Buffer.from(fakeBoxes["alice@legacy.example"].folders.INBOX.messages[0].raw));
-    const aliceSent = await ok<{ messages: { subject: string }[] }>("mail.message.search", { mailbox: "alice@openworkspace.test", folder: "sent" }, ada);
+    const original = await ok<{ content: string }>(
+      "mail.message.original.get",
+      { mailbox: "alice@openworkspace.test", message: contract.id },
+      ada,
+    );
+    assert.deepEqual(
+      Buffer.from(original.content, "base64"),
+      Buffer.from(fakeBoxes["alice@legacy.example"].folders.INBOX.messages[0].raw),
+    );
+    const aliceSent = await ok<{ messages: { subject: string }[] }>(
+      "mail.message.search",
+      { mailbox: "alice@openworkspace.test", folder: "sent" },
+      ada,
+    );
     assert.ok(aliceSent.messages.some((m) => m.subject === "Sent Proposal"));
 
     // 4. Fix corrupted message and retry via MCP — idempotent resume skips previously copied messages!
     fakeBoxes["alice@legacy.example"].folders.INBOX.messages[1].raw =
       "From: ops@legacy.example\r\nTo: alice@legacy.example\r\nSubject: Recovered Notice\r\nDate: Tue, 02 Dec 2025 10:30:00 +0000\r\nMessage-ID: <alice-2-fixed@legacy.example>\r\n\r\nRecovered successfully.";
-    const retried = await tool<{ state: string; messagesCopied: number; messagesSkipped: number; messagesFailed: number }>(
-      "mail_import_job_retry", { jobId: created.id }, ada,
-    );
+    const retried = await tool<{
+      state: string;
+      messagesCopied: number;
+      messagesSkipped: number;
+      messagesFailed: number;
+    }>("mail_import_job_retry", { jobId: created.id }, ada);
     assert.equal(retried.state, "completed");
     assert.equal(retried.messagesCopied, 6);
     assert.equal(retried.messagesSkipped, 3, "Alice's 3 previously copied messages are skipped on retry");
@@ -309,23 +421,40 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     const queued = await ok<{ id: string; state: string }>("mail.import.job.create", {
       name: "Cancelable Job",
-      host: imap.host, port: imap.port, security: "none",
-      items: [{ sourceAddress: "grace@legacy.example", targetAddress: "grace@openworkspace.test", password: gracePass }],
+      host: imap.host,
+      port: imap.port,
+      security: "none",
+      items: [
+        { sourceAddress: "grace@legacy.example", targetAddress: "grace@openworkspace.test", password: gracePass },
+      ],
       runNow: false,
     });
     assert.equal(queued.state, "queued");
-    const cancelled = await tool<{ state: string; items: { hasCredentials: boolean }[] }>("mail_import_job_cancel", { jobId: queued.id }, ada);
+    const cancelled = await tool<{ state: string; items: { hasCredentials: boolean }[] }>(
+      "mail_import_job_cancel",
+      { jobId: queued.id },
+      ada,
+    );
     assert.equal(cancelled.state, "cancelled");
     assert.equal(cancelled.items[0].hasCredentials, false);
 
     // 6. Member self-service personal import: disabled by default!
-    const disabledList = await ok<{ enabled: boolean; disabledReason?: string; jobs: unknown[] }>("mail.import.personal.job.list", {}, grace);
+    const disabledList = await ok<{ enabled: boolean; disabledReason?: string; jobs: unknown[] }>(
+      "mail.import.personal.job.list",
+      {},
+      grace,
+    );
     assert.equal(disabledList.enabled, false);
     assert.ok(disabledList.disabledReason);
-    const blockedStart = await capability("mail.import.personal.job.start", {
-      sourceKind: "eml", targetAddress: "grace@openworkspace.test",
-      content: "From: x@y.test\r\nTo: grace@openworkspace.test\r\nSubject: Blocked\r\n\r\nShould fail.",
-    }, grace);
+    const blockedStart = await capability(
+      "mail.import.personal.job.start",
+      {
+        sourceKind: "eml",
+        targetAddress: "grace@openworkspace.test",
+        content: "From: x@y.test\r\nTo: grace@openworkspace.test\r\nSubject: Blocked\r\n\r\nShould fail.",
+      },
+      grace,
+    );
     assert.equal(blockedStart.status, 403);
 
     // Enable mail.import.personal in org policy.
@@ -334,23 +463,38 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(enabledList.enabled, true);
 
     // Member cannot import into another member's mailbox!
-    const wrongMailbox = await capability("mail.import.personal.job.start", {
-      sourceKind: "eml", targetAddress: "alice@openworkspace.test",
-      content: "From: x@y.test\r\nTo: alice@openworkspace.test\r\nSubject: Intrusion\r\n\r\nNope.",
-    }, grace);
+    const wrongMailbox = await capability(
+      "mail.import.personal.job.start",
+      {
+        sourceKind: "eml",
+        targetAddress: "alice@openworkspace.test",
+        content: "From: x@y.test\r\nTo: alice@openworkspace.test\r\nSubject: Intrusion\r\n\r\nNope.",
+      },
+      grace,
+    );
     assert.equal(wrongMailbox.status, 403);
 
     // Admin ALSO cannot use personal import to write into another member's bound mailbox or a shared mailbox!
-    const adminIntoGrace = await capability("mail.import.personal.job.start", {
-      sourceKind: "eml", targetAddress: "grace@openworkspace.test",
-      content: "From: x@y.test\r\nTo: grace@openworkspace.test\r\nSubject: Admin Intrusion\r\n\r\nNope.",
-    }, ada);
+    const adminIntoGrace = await capability(
+      "mail.import.personal.job.start",
+      {
+        sourceKind: "eml",
+        targetAddress: "grace@openworkspace.test",
+        content: "From: x@y.test\r\nTo: grace@openworkspace.test\r\nSubject: Admin Intrusion\r\n\r\nNope.",
+      },
+      ada,
+    );
     assert.equal(adminIntoGrace.status, 403, "admin personal import must not target another user's bound mailbox");
     await ok("mail.shared.create", { address: "support@openworkspace.test", name: "Support" }, ada);
-    const adminIntoShared = await capability("mail.import.personal.job.start", {
-      sourceKind: "eml", targetAddress: "support@openworkspace.test",
-      content: "From: x@y.test\r\nTo: support@openworkspace.test\r\nSubject: Shared Intrusion\r\n\r\nNope.",
-    }, ada);
+    const adminIntoShared = await capability(
+      "mail.import.personal.job.start",
+      {
+        sourceKind: "eml",
+        targetAddress: "support@openworkspace.test",
+        content: "From: x@y.test\r\nTo: support@openworkspace.test\r\nSubject: Shared Intrusion\r\n\r\nNope.",
+      },
+      ada,
+    );
     assert.equal(adminIntoShared.status, 403, "personal import must not target a shared mailbox");
 
     // Member imports MBOX archive over HTTP (and repeats over MCP to prove deduplication!).
@@ -365,46 +509,98 @@ for (const engine of ["sqlite", "postgres"] as const) {
       "",
       "Archived memo body.",
     ].join("\r\n");
-    const mboxFirst = await ok<{ id: string; state: string; messagesCopied: number; messagesSkipped: number }>("mail.import.personal.job.start", {
-      sourceKind: "mbox", targetAddress: "grace@openworkspace.test", targetFolder: "ImportedArchive", content: mboxPayload,
-    }, grace);
+    const mboxFirst = await ok<{ id: string; state: string; messagesCopied: number; messagesSkipped: number }>(
+      "mail.import.personal.job.start",
+      {
+        sourceKind: "mbox",
+        targetAddress: "grace@openworkspace.test",
+        targetFolder: "ImportedArchive",
+        content: mboxPayload,
+      },
+      grace,
+    );
     assert.equal(mboxFirst.state, "completed");
     assert.equal(mboxFirst.messagesCopied, 1);
     assert.equal(mboxFirst.messagesSkipped, 0);
 
-    const mboxRepeat = await tool<{ state: string; messagesCopied: number; messagesSkipped: number }>("mail_import_personal_job_start", {
-      sourceKind: "mbox", targetAddress: "grace@openworkspace.test", targetFolder: "ImportedArchive", content: mboxPayload,
-    }, grace);
+    const mboxRepeat = await tool<{ state: string; messagesCopied: number; messagesSkipped: number }>(
+      "mail_import_personal_job_start",
+      {
+        sourceKind: "mbox",
+        targetAddress: "grace@openworkspace.test",
+        targetFolder: "ImportedArchive",
+        content: mboxPayload,
+      },
+      grace,
+    );
     assert.equal(mboxRepeat.state, "completed");
     assert.equal(mboxRepeat.messagesCopied, 0);
     assert.equal(mboxRepeat.messagesSkipped, 1, "re-importing same MBOX deduplicates cleanly");
 
     // Member imports EML via MCP and IMAP via HTTP.
     const eml = [
-      "From: team@archive.test", "To: grace@openworkspace.test", "Subject: Single EML Import",
-      "Date: Fri, 05 Dec 2025 12:00:00 +0000", "Message-ID: <eml-1@archive.test>",
-      "X-Archive: preserve", " this fold", "Content-Type: multipart/mixed; boundary=part",
-      "", "--part", "Content-Type: text/plain", "", "Single EML text.",
-      "--part", "Content-Type: application/octet-stream", "Content-Disposition: attachment; filename=sample.bin",
-      "Content-Transfer-Encoding: base64", "", "AAEC", "/v8=", "--part--", "",
+      "From: team@archive.test",
+      "To: grace@openworkspace.test",
+      "Subject: Single EML Import",
+      "Date: Fri, 05 Dec 2025 12:00:00 +0000",
+      "Message-ID: <eml-1@archive.test>",
+      "X-Archive: preserve",
+      " this fold",
+      "Content-Type: multipart/mixed; boundary=part",
+      "",
+      "--part",
+      "Content-Type: text/plain",
+      "",
+      "Single EML text.",
+      "--part",
+      "Content-Type: application/octet-stream",
+      "Content-Disposition: attachment; filename=sample.bin",
+      "Content-Transfer-Encoding: base64",
+      "",
+      "AAEC",
+      "/v8=",
+      "--part--",
+      "",
     ].join("\r\n");
-    const emlJob = await tool<{ id: string; state: string; messagesCopied: number }>("mail_import_personal_job_start", {
-      sourceKind: "eml", targetAddress: "grace@openworkspace.test", targetFolder: "INBOX",
-      content: eml,
-    }, grace);
+    const emlJob = await tool<{ id: string; state: string; messagesCopied: number }>(
+      "mail_import_personal_job_start",
+      {
+        sourceKind: "eml",
+        targetAddress: "grace@openworkspace.test",
+        targetFolder: "INBOX",
+        content: eml,
+      },
+      grace,
+    );
     assert.equal(emlJob.state, "completed");
     assert.equal(emlJob.messagesCopied, 1);
     const mailbox = "grace@openworkspace.test";
-    const imported = await ok<{ messages: { id: string }[] }>("mail.message.search", { mailbox, subject: "Single EML Import" }, grace);
+    const imported = await ok<{ messages: { id: string }[] }>(
+      "mail.message.search",
+      { mailbox, subject: "Single EML Import" },
+      grace,
+    );
     assert.equal(imported.messages.length, 1);
-    const archive = await tool<{ content: string }>("mail_message_original_get", { mailbox, message: imported.messages[0].id }, grace);
+    const archive = await tool<{ content: string }>(
+      "mail_message_original_get",
+      { mailbox, message: imported.messages[0].id },
+      grace,
+    );
     assert.deepEqual(Buffer.from(archive.content, "base64"), Buffer.from(eml));
 
-    const personalImap = await ok<{ id: string; state: string; messagesCopied: number }>("mail.import.personal.job.start", {
-      sourceKind: "imap", targetAddress: "grace@openworkspace.test",
-      host: imap.host, port: imap.port, security: "none",
-      sourceAddress: "grace@legacy.example", password: gracePass,
-    }, grace);
+    const personalImap = await ok<{ id: string; state: string; messagesCopied: number }>(
+      "mail.import.personal.job.start",
+      {
+        sourceKind: "imap",
+        targetAddress: "grace@openworkspace.test",
+        host: imap.host,
+        port: imap.port,
+        security: "none",
+        sourceAddress: "grace@legacy.example",
+        password: gracePass,
+      },
+      grace,
+    );
     assert.equal(personalImap.state, "completed");
     assert.equal(personalImap.messagesCopied, 2);
 

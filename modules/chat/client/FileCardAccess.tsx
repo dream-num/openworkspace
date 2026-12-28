@@ -1,13 +1,13 @@
-import { workspaceOrigin } from "@open-workspace/client-core/server";
 import type { ConversationView } from "@open-workspace/chat-contracts";
-import type { ResolvedCard, ResolvedCardOk } from "@open-workspace/core/resource-links";
 import { useT } from "@open-workspace/client-core/i18n";
-import { isDriveFileCardType } from "@open-workspace/client-core/resource-links";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import { isDriveFileCardType } from "@open-workspace/client-core/resource-links";
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText } from "@open-workspace/client-core/shell";
 import { fileAsNow } from "@open-workspace/client-core/storage";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Check, ChevronDown } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import type { ResolvedCard, ResolvedCardOk } from "@open-workspace/core/resource-links";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { chatApi } from "./api";
 import { ConversationFileAccess } from "./Dialogs";
@@ -66,9 +66,10 @@ export function FileCardAccess({
 
   const shareFiles = conversation.may.shareFiles ?? { allowed: true as const };
   const shareFilesReason = shareFiles.allowed ? undefined : t(`chat.why.${shareFiles.why}`);
-  const otherName = conversation.kind === "direct"
-    ? (conversation.people.find((person) => person.id !== me)?.name ?? conversation.people[0]?.name ?? "")
-    : "";
+  const otherName =
+    conversation.kind === "direct"
+      ? (conversation.people.find((person) => person.id !== me)?.name ?? conversation.people[0]?.name ?? "")
+      : "";
 
   async function refreshCard() {
     const url = card.url ?? `${workspaceOrigin()}/#/file/${encodeURIComponent(card.ref.id)}`;
@@ -126,11 +127,12 @@ export function FileCardAccess({
     let chipLabel: string;
     if (card.grant?.to === "conversation") {
       const role = card.grant.role;
-      chipLabel = conversation.kind === "space"
-        ? t(`chat.cardAccess.space.${role}`)
-        : conversation.kind === "direct"
-          ? t(`chat.cardAccess.direct.${role}`, { name: otherName })
-          : t(`chat.cardAccess.group.${role}`);
+      chipLabel =
+        conversation.kind === "space"
+          ? t(`chat.cardAccess.space.${role}`)
+          : conversation.kind === "direct"
+            ? t(`chat.cardAccess.direct.${role}`, { name: otherName })
+            : t(`chat.cardAccess.group.${role}`);
     } else if ((card.cannotOpen ?? 0) > 0) {
       chipLabel = t("chat.cardAccess.cannotOpen", { count: card.cannotOpen! });
     } else if (card.grant?.to === "members" && card.grant.count > 0) {
@@ -140,11 +142,12 @@ export function FileCardAccess({
     }
 
     const activeRole = card.grant?.to === "conversation" ? card.grant.role : undefined;
-    const removeLabel = conversation.kind === "space"
-      ? t("chat.cardAccess.removeSpace")
-      : conversation.kind === "direct"
-        ? t("chat.cardAccess.removeDirect")
-        : t("chat.cardAccess.removeGroup");
+    const removeLabel =
+      conversation.kind === "space"
+        ? t("chat.cardAccess.removeSpace")
+        : conversation.kind === "direct"
+          ? t("chat.cardAccess.removeDirect")
+          : t("chat.cardAccess.removeGroup");
 
     return (
       <div className="ch-access-holder" ref={holderRef}>
@@ -155,10 +158,13 @@ export function FileCardAccess({
           aria-expanded={open}
           disabled={busy}
           data-testid="card-access-chip"
-          onClick={(event) => { event.stopPropagation(); setOpen((prev) => !prev); }}
+          onClick={(event) => {
+            event.stopPropagation();
+            setOpen((prev) => !prev);
+          }}
         >
           <span>{chipLabel}</span>
-          <ChevronDown size={14} aria-hidden="true"/>
+          <ChevronDown size={14} aria-hidden="true" />
         </button>
         {open && (
           <div className="ch-access-menu" role="menu" aria-label={t("chat.cardAccess.menuLabel")}>
@@ -170,10 +176,13 @@ export function FileCardAccess({
                 aria-checked={activeRole === role}
                 disabled={busy || !shareFiles.allowed}
                 title={shareFilesReason}
-                onClick={(event) => { event.stopPropagation(); void applyRole(role); }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void applyRole(role);
+                }}
               >
                 <span className="ch-access-check" aria-hidden="true">
-                  {activeRole === role && <Check size={14}/>}
+                  {activeRole === role && <Check size={14} />}
                 </span>
                 <span>{t(`chat.cardAccess.can.${role}`)}</span>
               </button>
@@ -184,31 +193,44 @@ export function FileCardAccess({
                 role="menuitem"
                 className="danger"
                 disabled={busy}
-                onClick={(event) => { event.stopPropagation(); void removeGrant(); }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void removeGrant();
+                }}
               >
-                <span className="ch-access-check" aria-hidden="true"/>
+                <span className="ch-access-check" aria-hidden="true" />
                 <span>{removeLabel}</span>
               </button>
             )}
-            <div className="ch-access-sep" role="separator"/>
+            <div className="ch-access-sep" role="separator" />
             <button
               type="button"
               role="menuitem"
               disabled={busy}
-              onClick={(event) => { event.stopPropagation(); void openSharingSettings(); }}
+              onClick={(event) => {
+                event.stopPropagation();
+                void openSharingSettings();
+              }}
             >
-              <span className="ch-access-check" aria-hidden="true"/>
+              <span className="ch-access-check" aria-hidden="true" />
               <span>{t("chat.cardAccess.openSettings")}</span>
             </button>
-            {error && <p className="ch-error ch-access-error" role="alert">{error}</p>}
+            {error && (
+              <p className="ch-error ch-access-error" role="alert">
+                {error}
+              </p>
+            )}
           </div>
         )}
         {sharingFile && (
-          <Suspense fallback={<LoadingBar placement="dialog"/>}>
+          <Suspense fallback={<LoadingBar placement="dialog" />}>
             <ShareDialog
               file={sharingFile}
               files={[sharingFile]}
-              onClose={() => { setSharingFile(undefined); void refreshCard(); }}
+              onClose={() => {
+                setSharingFile(undefined);
+                void refreshCard();
+              }}
             />
           </Suspense>
         )}
@@ -225,7 +247,10 @@ export function FileCardAccess({
           disabled={!shareFiles.allowed}
           title={shareFilesReason}
           data-testid="card-give-access"
-          onClick={(event) => { event.stopPropagation(); setGivingAccess(true); }}
+          onClick={(event) => {
+            event.stopPropagation();
+            setGivingAccess(true);
+          }}
         >
           {t("chat.giveAccess")}
         </button>

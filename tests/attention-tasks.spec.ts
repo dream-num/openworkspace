@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Desk } from "../platform/core/src/desk";
+import { call, closeAccounts, make, prepareAccounts, remove, setAccountLanguage, visit } from "./support/accounts";
 import { expectContrast } from "./support/contrast";
 import { trackPosition } from "./support/track-position";
-import { call, closeAccounts, make, prepareAccounts, remove, setAccountLanguage, visit } from "./support/accounts";
 import { offerCapabilities, clearAttention } from "./support/workspace";
 
 /*
@@ -16,13 +16,18 @@ import { offerCapabilities, clearAttention } from "./support/workspace";
  */
 
 async function clearNotifications(page: import("@playwright/test").Page) {
-  const { notifications } = await call<{ notifications: { id: string }[] }>(page, "notifications.notification.list", { limit: 100 });
+  const { notifications } = await call<{ notifications: { id: string }[] }>(page, "notifications.notification.list", {
+    limit: 100,
+  });
   if (notifications.length) {
     await call(page, "notifications.notification.remove", { ids: notifications.map((n) => n.id) });
   }
 }
 
-test("scrolling the full inbox keeps the account navigation, tabs and status filters in view", async ({ page, request }) => {
+test("scrolling the full inbox keeps the account navigation, tabs and status filters in view", async ({
+  page,
+  request,
+}) => {
   await clearAttention(request);
   try {
     for (let i = 0; i < 16; i++) {
@@ -38,7 +43,7 @@ test("scrolling the full inbox keeps the account navigation, tabs and status fil
     const unread = inbox.getByRole("button", { name: "Unread", exact: true });
     const items = inbox.getByRole("listitem");
     await expect(items).toHaveCount(16);
-    const top = () => Promise.all([account, tabs].map(item => item.evaluate(el => el.getBoundingClientRect().top)));
+    const top = () => Promise.all([account, tabs].map((item) => item.evaluate((el) => el.getBoundingClientRect().top)));
     const initial = await top();
     await items.last().scrollIntoViewIfNeeded();
     await expect(items.first()).not.toBeInViewport();
@@ -52,7 +57,9 @@ test("scrolling the full inbox keeps the account navigation, tabs and status fil
     await phones.scrollIntoViewIfNeeded();
     await expect(phones).toBeInViewport();
     expect(await top()).toEqual(initial);
-  } finally { await clearAttention(request); }
+  } finally {
+    await clearAttention(request);
+  }
 });
 
 test("a failed assistant download leaves the page usable and offers an explicit reload", async ({ page }) => {
@@ -60,7 +67,7 @@ test("a failed assistant download leaves the page usable and offers an explicit 
   await page.goto("/#/tasks");
   const button = page.locator('button[data-panel="copilot"]');
   const panel = page.locator('aside[data-panel="copilot"]');
-  await page.route("**/Panel-*.js", route => route.abort());
+  await page.route("**/Panel-*.js", (route) => route.abort());
   await button.click();
   const failure = panel.getByRole("alert");
   await expect(failure).toContainText("Save your work");
@@ -68,81 +75,88 @@ test("a failed assistant download leaves the page usable and offers an explicit 
   await expect(panel).toBeHidden();
   await page.unroute("**/Panel-*.js");
   await button.click();
-  await Promise.all([
-    page.waitForEvent("load"),
-    failure.getByRole("button", { name: "Reload now" }).click(),
-  ]);
+  await Promise.all([page.waitForEvent("load"), failure.getByRole("button", { name: "Reload now" }).click()]);
   await expect(page).toHaveURL(/#\/tasks$/);
   await button.click();
   await expect(panel.getByRole("heading").first()).toBeVisible();
 });
 
-for (const pack of ["google", "slack"]) test(`Tasks signals a loading assistant in ${pack} and ignores repeated clicks until the panel opens`, async ({ page }) => {
-  await offerCapabilities(page, "copilot.run.start");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto(`/?pack=${pack}#/tasks`);
-  const button = page.locator('button[data-panel="copilot"]');
-  const panel = page.locator('aside[data-panel="copilot"]');
-  const bar = panel.getByRole("progressbar", { name: "Opening panel…" });
-  const resume = Promise.withResolvers<void>();
-  await page.route("**/Panel-*.js", async route => {
-    await resume.promise;
-    await route.continue();
-  });
-  try {
-    await button.click();
-    await expect(button).toHaveAttribute("aria-busy", "true");
-    await expect(bar).toBeVisible();
-    await expect(bar).toBeEmpty();
-    await expect(bar).toHaveCSS("pointer-events", "none");
-    const sweep = () => bar.evaluate(el => getComputedStyle(el, "::before").animationName);
-    expect(await sweep()).toBe("ow-loading-sweep");
-    const background = await bar.evaluate(el => getComputedStyle(el, "::before").backgroundImage);
-    if (pack === "google") {
-      expect(background).toContain("linear-gradient");
-    } else {
-      expect(background).toBe("none");
-      await expect(bar).toHaveCSS("opacity", "1");
-      for (const theme of ["light", "dark"]) {
-        const colors: string[] = [];
-        for (const palette of ["blue", "slate", "emerald", "plum"]) {
-          await page.evaluate(({ theme, palette }) => {
-            document.documentElement.dataset.theme = theme;
-            document.documentElement.dataset.palette = palette;
-          }, { theme, palette });
-          const color = await bar.evaluate(el => getComputedStyle(el, "::before").backgroundColor);
-          expect(colors).not.toContain(color);
-          colors.push(color);
-          await expectContrast(bar, 3);
+for (const pack of ["google", "slack"])
+  test(`Tasks signals a loading assistant in ${pack} and ignores repeated clicks until the panel opens`, async ({
+    page,
+  }) => {
+    await offerCapabilities(page, "copilot.run.start");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(`/?pack=${pack}#/tasks`);
+    const button = page.locator('button[data-panel="copilot"]');
+    const panel = page.locator('aside[data-panel="copilot"]');
+    const bar = panel.getByRole("progressbar", { name: "Opening panel…" });
+    const resume = Promise.withResolvers<void>();
+    await page.route("**/Panel-*.js", async (route) => {
+      await resume.promise;
+      await route.continue();
+    });
+    try {
+      await button.click();
+      await expect(button).toHaveAttribute("aria-busy", "true");
+      await expect(bar).toBeVisible();
+      await expect(bar).toBeEmpty();
+      await expect(bar).toHaveCSS("pointer-events", "none");
+      const sweep = () => bar.evaluate((el) => getComputedStyle(el, "::before").animationName);
+      expect(await sweep()).toBe("ow-loading-sweep");
+      const background = await bar.evaluate((el) => getComputedStyle(el, "::before").backgroundImage);
+      if (pack === "google") {
+        expect(background).toContain("linear-gradient");
+      } else {
+        expect(background).toBe("none");
+        await expect(bar).toHaveCSS("opacity", "1");
+        for (const theme of ["light", "dark"]) {
+          const colors: string[] = [];
+          for (const palette of ["blue", "slate", "emerald", "plum"]) {
+            await page.evaluate(
+              ({ theme, palette }) => {
+                document.documentElement.dataset.theme = theme;
+                document.documentElement.dataset.palette = palette;
+              },
+              { theme, palette },
+            );
+            const color = await bar.evaluate((el) => getComputedStyle(el, "::before").backgroundColor);
+            expect(colors).not.toContain(color);
+            colors.push(color);
+            await expectContrast(bar, 3);
+          }
         }
       }
+      const bounds = await panel.boundingBox();
+      const line = await bar.boundingBox();
+      expect(line!.height).toBe(3);
+      expect(Math.abs(line!.width - bounds!.width)).toBeLessThanOrEqual(2);
+      expect(Math.abs(line!.y - bounds!.y)).toBeLessThanOrEqual(1);
+      await expect(button.locator("img")).toHaveCSS("animation-name", "ow-panel-opening");
+      await button.dispatchEvent("click");
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(button.locator("img")).toHaveCSS("animation-name", "none");
+      await expect(bar).toBeVisible();
+      expect(await sweep()).toBe("none");
+      await page.keyboard.press("Escape");
+      await expect(panel).toBeHidden();
+      await expect(button).not.toHaveAttribute("aria-busy", "true");
+      await button.click();
+      await expect(button).toHaveAttribute("aria-busy", "true");
+    } finally {
+      resume.resolve();
     }
-    const bounds = await panel.boundingBox();
-    const line = await bar.boundingBox();
-    expect(line!.height).toBe(3);
-    expect(Math.abs(line!.width - bounds!.width)).toBeLessThanOrEqual(2);
-    expect(Math.abs(line!.y - bounds!.y)).toBeLessThanOrEqual(1);
-    await expect(button.locator("img")).toHaveCSS("animation-name", "ow-panel-opening");
-    await button.dispatchEvent("click");
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(button.locator("img")).toHaveCSS("animation-name", "none");
-    await expect(bar).toBeVisible();
-    expect(await sweep()).toBe("none");
-    await page.keyboard.press("Escape");
-    await expect(panel).toBeHidden();
+    await expect(panel.getByRole("heading").first()).toBeVisible();
+    await expect(bar).toBeHidden();
     await expect(button).not.toHaveAttribute("aria-busy", "true");
     await button.click();
-    await expect(button).toHaveAttribute("aria-busy", "true");
-  } finally { resume.resolve(); }
-  await expect(panel.getByRole("heading").first()).toBeVisible();
-  await expect(bar).toBeHidden();
-  await expect(button).not.toHaveAttribute("aria-busy", "true");
-  await button.click();
-  await expect(panel).toBeHidden();
-});
+    await expect(panel).toBeHidden();
+  });
 
-test("Part K: P0 card appears immediately, Bell opens Detail Panel without leaving page, and confirming syncs Card, Bell and snackbar", async ({ browser }) => {
+test("Part K: P0 card appears immediately, Bell opens Detail Panel without leaving page, and confirming syncs Card, Bell and snackbar", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const [hedy] = await prepareAccounts(browser);
   try {
@@ -155,7 +169,9 @@ test("Part K: P0 card appears immediately, Bell opens Detail Panel without leavi
         static permission = "granted";
         static requestPermission = async () => "granted";
         onclick: (() => void) | null = null;
-        constructor(title: string, options?: { tag?: string }) { shown.push({ title, ...(options?.tag ? { tag: options.tag } : {}) }); }
+        constructor(title: string, options?: { tag?: string }) {
+          shown.push({ title, ...(options?.tag ? { tag: options.tag } : {}) });
+        }
         close() {}
       }
       Object.assign(window, { Notification: Recorded, bp62DesktopShown: shown });
@@ -166,7 +182,11 @@ test("Part K: P0 card appears immediately, Bell opens Detail Panel without leavi
     const p2Title = `FYI digest notice ${stamp}`;
 
     // allowP0OutsideHours MUST default to false, then explicitly opt in to true for quiet-hours interruption.
-    const defaultPrefs = await call<{ allowP0OutsideHours: boolean }>(hedy, "notifications.attention.preferences.get", {});
+    const defaultPrefs = await call<{ allowP0OutsideHours: boolean }>(
+      hedy,
+      "notifications.attention.preferences.get",
+      {},
+    );
     expect(defaultPrefs.allowP0OutsideHours).toBe(false);
     await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: true });
 
@@ -185,8 +205,20 @@ test("Part K: P0 card appears immediately, Bell opens Detail Panel without leavi
       levelReason: "Blocking production delivery",
       decision: true,
       account: "Mail relay certificate expires in 2 hours.",
-      facts: { kind: "request", summaryLines: ["Affects mail relay"], outsideRecipients: ["ops-vendor@external.example"] },
-      actions: [{ id: "confirm", label: "Approve fix", capability: "notifications.attention.act", fingerprint: `fp-${stamp}`, primary: true }],
+      facts: {
+        kind: "request",
+        summaryLines: ["Affects mail relay"],
+        outsideRecipients: ["ops-vendor@external.example"],
+      },
+      actions: [
+        {
+          id: "confirm",
+          label: "Approve fix",
+          capability: "notifications.attention.act",
+          fingerprint: `fp-${stamp}`,
+          primary: true,
+        },
+      ],
       canUndo: false,
     });
 
@@ -197,9 +229,13 @@ test("Part K: P0 card appears immediately, Bell opens Detail Panel without leavi
     await expect(card).toContainText(p0Title);
 
     // Verify desktop notifications: P0 shown EXACTLY ONCE (deduplicated across Bell & Card), P2 NEVER shown!
-    await expect.poll(async () => hedy.evaluate(() => (window as unknown as { bp62DesktopShown: { title: string }[] }).bp62DesktopShown), { timeout: 10_000 }).toEqual([
-      expect.objectContaining({ title: p0Title }),
-    ]);
+    await expect
+      .poll(
+        async () =>
+          hedy.evaluate(() => (window as unknown as { bp62DesktopShown: { title: string }[] }).bp62DesktopShown),
+        { timeout: 10_000 },
+      )
+      .toEqual([expect.objectContaining({ title: p0Title })]);
 
     // A persistent card must not intercept the launcher controls above it.
     await hedy.getByRole("button", { name: "Apps", exact: true }).click();
@@ -215,11 +251,13 @@ test("Part K: P0 card appears immediately, Bell opens Detail Panel without leavi
     await expect(card).toHaveCSS("position", "fixed");
     const composer = hedy.locator(".ch-composer").getByRole("textbox", { name: "Message", exact: true });
     await composer.fill("Still reachable");
-    await expect.poll(async () => {
-      const bounds = (await card.boundingBox())!;
-      const field = (await composer.boundingBox())!;
-      return bounds.y + bounds.height <= field.y || field.x + field.width <= bounds.x;
-    }).toBe(true);
+    await expect
+      .poll(async () => {
+        const bounds = (await card.boundingBox())!;
+        const field = (await composer.boundingBox())!;
+        return bounds.y + bounds.height <= field.y || field.x + field.width <= bounds.x;
+      })
+      .toBe(true);
     await hedy.getByRole("button", { name: "Send message", exact: true }).click({ trial: true });
     await composer.fill("");
     await visit(hedy, "#/files");
@@ -245,7 +283,9 @@ test("Part K: P0 card appears immediately, Bell opens Detail Panel without leavi
     await expect(hedy.getByTestId("attention-snackbar")).toBeVisible();
     await expect(hedy.locator(`[data-testid="attention-card"][data-level="P0"]`)).toHaveCount(0);
   } finally {
-    await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: false }).catch(() => undefined);
+    await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: false }).catch(
+      () => undefined,
+    );
     await clearNotifications(hedy).catch(() => undefined);
     await closeAccounts([hedy]);
   }
@@ -262,7 +302,11 @@ for (const pack of ["google", "slack"]) {
       await expect(page.locator(".dr-content")).toBeVisible();
       await expect(page.getByTestId("slack-topbar")).toHaveCount(pack === "slack" ? 1 : 0);
       await call(page, "notifications.attention.create", {
-        kind: "admin.incident.open", title: "Review service health", level: "P0", levelReason: "Delivery is blocked", decision: false,
+        kind: "admin.incident.open",
+        title: "Review service health",
+        level: "P0",
+        levelReason: "Delivery is blocked",
+        decision: false,
       });
       const card = page.getByTestId("attention-card");
       await expect(card).toBeVisible({ timeout: 15_000 });
@@ -272,7 +316,9 @@ for (const pack of ["google", "slack"]) {
       const checkPosition = await trackPosition(card);
       const composer = page.locator(".ch-composer");
       for (const hash of ["#/chat/c/" + self.id, "#/chat", "#/chat/c/" + self.id, "#/files"]) {
-        await page.evaluate(hash => { location.hash = hash; }, hash);
+        await page.evaluate((hash) => {
+          location.hash = hash;
+        }, hash);
         if (hash.includes("/c/")) {
           await expect(composer).toBeVisible();
           await composer.getByRole("textbox", { name: "Message", exact: true }).fill("Still reachable");
@@ -288,12 +334,14 @@ for (const pack of ["google", "slack"]) {
       await checkPosition();
 
       // The first click outside the drawer closes it without operating the notification underneath.
-      await page.evaluate(() => { location.hash = "#/pdf"; });
+      await page.evaluate(() => {
+        location.hash = "#/pdf";
+      });
       const menu = page.getByRole("button", { name: "Main menu", exact: true });
       await menu.click();
       await expect(menu).toHaveAttribute("aria-expanded", "true");
       const later = card.getByTestId("attention-card-later");
-      const point = await later.evaluate(button => {
+      const point = await later.evaluate((button) => {
         const rect = button.getBoundingClientRect();
         const x = rect.x + rect.width / 2;
         const y = rect.y + rect.height / 2;
@@ -309,10 +357,13 @@ for (const pack of ["google", "slack"]) {
 
       // The same floating card must leave the HTML draft actions reachable across canvas sizes.
       const site = await call<{ id: string }>(page, "sites.project.create", {
-        name: "Service guide", files: [{ path: "index.html", content: "<main>Guide</main>" }],
+        name: "Service guide",
+        files: [{ path: "index.html", content: "<main>Guide</main>" }],
       });
       try {
-        await page.evaluate(id => { location.hash = "#/file/" + id; }, site.id);
+        await page.evaluate((id) => {
+          location.hash = "#/file/" + id;
+        }, site.id);
         await page.getByRole("button", { name: "Edit HTML", exact: true }).click();
         const actions = page.locator(".ss-source");
         for (const width of [1440, 760]) {
@@ -325,7 +376,9 @@ for (const pack of ["google", "slack"]) {
         await remove(page, site.id);
       }
     } finally {
-      await call(page, "notifications.attention.preferences.update", { allowP0OutsideHours: prefs.allowP0OutsideHours }).catch(() => undefined);
+      await call(page, "notifications.attention.preferences.update", {
+        allowP0OutsideHours: prefs.allowP0OutsideHours,
+      }).catch(() => undefined);
       await clearNotifications(page).catch(() => undefined);
       await closeAccounts([page]);
     }
@@ -353,19 +406,27 @@ for (const pack of ["google", "slack"]) {
       await create.click({ trial: true });
       const checkPosition = await trackPosition(card);
       const self = await call<{ id: string }>(page, "chat.conversation.self");
-      await page.evaluate(id => { location.hash = "#/chat/c/" + id; }, self.id);
+      await page.evaluate((id) => {
+        location.hash = "#/chat/c/" + id;
+      }, self.id);
       await expect(page.locator(".ch-composer")).toBeVisible();
-      await page.evaluate(id => { location.hash = "#/file/" + id; }, doc);
+      await page.evaluate((id) => {
+        location.hash = "#/file/" + id;
+      }, doc);
       await expect(page.locator(".editor-shell.editor-mobile")).toBeVisible({ timeout: 60_000 });
       await expect(page.locator(".editor-shell.editor-mobile")).toBeInViewport({ ratio: 0.99 });
-      await page.evaluate(() => { location.hash = "#/sites"; });
+      await page.evaluate(() => {
+        location.hash = "#/sites";
+      });
       await expect(create).toBeVisible();
       await checkPosition();
       await page.setViewportSize({ width: 1024, height: 768 });
       await expect(card).toBeVisible();
       await expect(card).not.toHaveAttribute("data-inline", "");
     } finally {
-      await call(page, "notifications.attention.preferences.update", { allowP0OutsideHours: false }).catch(() => undefined);
+      await call(page, "notifications.attention.preferences.update", { allowP0OutsideHours: false }).catch(
+        () => undefined,
+      );
       await clearNotifications(page);
       await remove(page, doc);
       await closeAccounts([page]);
@@ -373,7 +434,9 @@ for (const pack of ["google", "slack"]) {
   });
 }
 
-test("Tasks opens from the Communication launcher group without a right-side panel and surfaces due tasks in Attention inbox", async ({ browser }) => {
+test("Tasks opens from the Communication launcher group without a right-side panel and surfaces due tasks in Attention inbox", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const [hedy] = await prepareAccounts(browser);
   try {
@@ -421,21 +484,27 @@ test("Tasks opens from the Communication launcher group without a right-side pan
     expect(inbox.items.some((item) => item.title.includes(taskTitle) && item.level === "P1")).toBe(true);
     await call(hedy, "todos.item.complete", { item: task.id });
     const remaining = await call<{ items: { title: string }[] }>(hedy, "notifications.attention.list", {
-      status: "todo", kind: "todos.task.due",
+      status: "todo",
+      kind: "todos.task.due",
     });
-    expect(remaining.items.some(item => item.title.includes(taskTitle))).toBe(false);
+    expect(remaining.items.some((item) => item.title.includes(taskTitle))).toBe(false);
   } finally {
-    await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: false }).catch(() => undefined);
+    await call(hedy, "notifications.attention.preferences.update", { allowP0OutsideHours: false }).catch(
+      () => undefined,
+    );
     await clearNotifications(hedy).catch(() => undefined);
     await closeAccounts([hedy]);
   }
 });
 
-test("a notification already on the page follows a language chosen in another tab, in its list, its details and the desk", async ({ browser }) => {
+test("a notification already on the page follows a language chosen in another tab, in its list, its details and the desk", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const [hedy] = await prepareAccounts(browser);
   const name = `Renew the lease ${Date.now()}`;
-  const english = `Task due today: ${name}`, chinese = `\u4eca\u65e5\u5230\u671f\u4efb\u52a1\uff1a${name}`;
+  const english = `Task due today: ${name}`,
+    chinese = `\u4eca\u65e5\u5230\u671f\u4efb\u52a1\uff1a${name}`;
   let task: { id: string } | undefined;
   // Coming back to a page reads the language again. The page stays: nothing on it is opened a second time.
   const comeBackIn = async (language: string) => {
@@ -445,7 +514,10 @@ test("a notification already on the page follows a language chosen in another ta
   };
   try {
     await clearNotifications(hedy);
-    task = await call<{ id: string }>(hedy, "todos.item.create", { title: name, due: new Date().toISOString().slice(0, 10) });
+    task = await call<{ id: string }>(hedy, "todos.item.create", {
+      title: name,
+      due: new Date().toISOString().slice(0, 10),
+    });
 
     await visit(hedy, "#/files");
     await hedy.locator(".nt-bell > .popover-trigger").click();
@@ -462,23 +534,31 @@ test("a notification already on the page follows a language chosen in another ta
 
     // A widget's answer can hold words the server wrote for its reader, so each asks again in the new language.
     const { version: expectedVersion } = await call<Desk>(hedy, "workbench.desk.get");
-    await call(hedy, "workbench.desk.update", { widgets: [{ widget: "todos.tasks", size: "medium" }], expectedVersion });
+    await call(hedy, "workbench.desk.update", {
+      widgets: [{ widget: "todos.tasks", size: "medium" }],
+      expectedVersion,
+    });
     await visit(hedy, "#/workbench?view=desk");
     await expect(hedy.locator('[data-widget="todos.tasks"]')).toContainText(name);
-    const again = hedy.waitForRequest(request => request.url().endsWith("/capabilities/todos.item.list"), { timeout: 10_000 });
+    const again = hedy.waitForRequest((request) => request.url().endsWith("/capabilities/todos.item.list"), {
+      timeout: 10_000,
+    });
     await comeBackIn("zh-CN");
     await again;
   } finally {
     await setAccountLanguage(hedy, "en-US").catch(() => undefined);
     const { version, isDefault } = await call<Desk>(hedy, "workbench.desk.get");
-    if (!isDefault) await call(hedy, "workbench.desk.restore", { version: 0, expectedVersion: version }).catch(() => undefined);
+    if (!isDefault)
+      await call(hedy, "workbench.desk.restore", { version: 0, expectedVersion: version }).catch(() => undefined);
     if (task) await call(hedy, "todos.item.complete", { item: task.id }).catch(() => undefined);
     await clearNotifications(hedy).catch(() => undefined);
     await closeAccounts([hedy]);
   }
 });
 
-test("Part K.7: Admin Wake cadence tab previews monthly spend and queue load for 1-minute interval", async ({ browser }) => {
+test("Part K.7: Admin Wake cadence tab previews monthly spend and queue load for 1-minute interval", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const [hedy] = await prepareAccounts(browser);
   const stubConn = await call<{ id: string }>(hedy, "models.connection.create", {

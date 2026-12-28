@@ -9,11 +9,14 @@ export async function brandPng(bytes: Buffer, width: number, height: number) {
     resourceLimits: { maxOldGenerationSizeMb: 64, stackSizeMb: 4 },
   });
   try {
-    return await new Promise<Buffer | undefined>(resolve => {
+    return await new Promise<Buffer | undefined>((resolve) => {
       const timer = setTimeout(() => resolve(undefined), 10_000);
       worker.once("message", (png?: Uint8Array) => resolve(png && Buffer.from(png)));
       worker.once("error", () => resolve(undefined));
-      worker.once("exit", () => { clearTimeout(timer); resolve(undefined); });
+      worker.once("exit", () => {
+        clearTimeout(timer);
+        resolve(undefined);
+      });
     });
   } finally {
     await worker.terminate();

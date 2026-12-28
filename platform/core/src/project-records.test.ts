@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Ajv } from "ajv";
 import { CAPABILITY_ID } from "./capability.ts";
+import { EVENT_TYPE } from "./event.ts";
+import {
+  externalRecordSchema as outsideExternalRecordSchema,
+  type ExternalRecordReference as OutsideExternalRecordReference,
+} from "./outside-connections.ts";
 import {
   AGENT_DECISION_MODES,
   AUTHORIZATION_DECISION_RIGHTS_CAPABILITIES,
@@ -65,11 +70,6 @@ import {
   type OutcomeStepDefinition,
   type OutcomeStepState,
 } from "./project-records.ts";
-import { EVENT_TYPE } from "./event.ts";
-import {
-  externalRecordSchema as outsideExternalRecordSchema,
-  type ExternalRecordReference as OutsideExternalRecordReference,
-} from "./outside-connections.ts";
 import { externalRecordSchema, type ExternalRecordReference } from "./resource.ts";
 
 const ajv = new Ajv();
@@ -127,12 +127,29 @@ test("classifyRecommendationAdoption distinguishes adopted, modified_then_adopte
 });
 
 test("shared enums and runtime guards cover all Part Z, Z.17, and Part Y.2/Y.3 vocabularies", () => {
-  assert.deepEqual(DECISION_STATES, ["open", "preparing", "ready", "decided", "carrying_out", "done", "reviewed", "withdrawn"]);
+  assert.deepEqual(DECISION_STATES, [
+    "open",
+    "preparing",
+    "ready",
+    "decided",
+    "carrying_out",
+    "done",
+    "reviewed",
+    "withdrawn",
+  ]);
   assert.deepEqual(DECISION_SOURCE_PATHS, ["structured", "model", "outside_agent", "manual"]);
   assert.deepEqual(DECISION_SCOPES, ["this_case_only", "until_date", "standing"]);
   assert.deepEqual(DECISION_REVERSIBILITIES, ["reversible", "costly_to_reverse", "irreversible"]);
   assert.deepEqual(AGENT_DECISION_MODES, ["not_allowed", "with_review", "without_review"]);
-  assert.deepEqual(EVIDENCE_KINDS, ["proposal", "position", "condition", "correction", "withdrawal", "fact", "outcome_step"]);
+  assert.deepEqual(EVIDENCE_KINDS, [
+    "proposal",
+    "position",
+    "condition",
+    "correction",
+    "withdrawal",
+    "fact",
+    "outcome_step",
+  ]);
   assert.deepEqual(STANCE_KINDS, ["agree", "disagree", "agree_with_conditions", "question", "abstain"]);
   assert.deepEqual(QUICK_STANCE_KINDS, ["agree", "disagree", "agree_with_conditions", "question"]);
   assert.deepEqual(EVIDENCE_ASSERTIONS, ["stated", "inferred", "confirmed", "rejected"]);
@@ -152,13 +169,7 @@ test("shared enums and runtime guards cover all Part Z, Z.17, and Part Y.2/Y.3 v
     "expired_waiting",
     "unknown",
   ]);
-  assert.deepEqual(GRADED_OUTCOME_STATES, [
-    "sent",
-    "accepted",
-    "stored",
-    "completed_in_business_terms",
-    "unknown",
-  ]);
+  assert.deepEqual(GRADED_OUTCOME_STATES, ["sent", "accepted", "stored", "completed_in_business_terms", "unknown"]);
 
   assert.ok(DECISION_STATES.every(isDecisionState));
   assert.ok(DECISION_SOURCE_PATHS.every(isDecisionSourcePath));
@@ -286,7 +297,11 @@ test("OptionVersion, EvidenceProvenance, EvidenceItem, EvidenceExplanation, and 
   assert.equal(isEvidenceItem({ ...evidence, summary: 123 }), false);
   assert.equal(isEvidenceItem({ ...evidence, metadata: "not-object" }), false);
   assert.equal(
-    isEvidenceItem({ ...evidence, assertion: "stated", provenance: { ...evidence.provenance, assertion: "confirmed" } }),
+    isEvidenceItem({
+      ...evidence,
+      assertion: "stated",
+      provenance: { ...evidence.provenance, assertion: "confirmed" },
+    }),
     false,
   );
   assert.equal(validProv({ ...evidence.provenance, confidence: 1.5 }), false);

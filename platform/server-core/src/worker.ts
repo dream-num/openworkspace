@@ -21,7 +21,9 @@ export interface Worker {
 }
 
 export function startWorker(options: {
-  tasks: Tasks; events: Events; idempotency?: IdempotencyRepository;
+  tasks: Tasks;
+  events: Events;
+  idempotency?: IdempotencyRepository;
   databasePool?(): { waiting: number } | undefined;
   /** A page is loading on the same event loop as our synchronous database. */
   foreground?(): boolean;
@@ -29,7 +31,9 @@ export function startWorker(options: {
   purge?(now: number): Promise<void>;
   /** A standalone worker has no listening server to keep its event loop alive. */
   keepAlive?: boolean;
-  intervalMs: number; now?: () => number; onError?(error: unknown): void;
+  intervalMs: number;
+  now?: () => number;
+  onError?(error: unknown): void;
 }): Worker {
   const { tasks, events } = options;
   const now = options.now ?? Date.now;
@@ -49,35 +53,40 @@ export function startWorker(options: {
     // Explicit rounds stay serialized with the current pass.
     if (polling || stopped) return;
     polling = true;
-    running = running.then(async () => {
-      if (stopped) return;
-      // Catch up only while pages are full. Yield to foreground I/O and leave a bounded
-      // turn even if producers never stop. Explicit rounds still dispatch one page.
-      for (let page = 0; page < 4 && !stopped; page++) {
-        // Keep handing off events under steady traffic, but bound each turn.
-        const busy = options.foreground?.();
-        const count = await events.dispatch(busy ? 8 : DISPATCH_PAGE);
-        if (!count || stopped || busy || options.foreground?.()) break;
-        // An embedded worker has its own task timer. Give waiting foreground
-        // checkouts the next turn, but keep dispatching one page per interval.
-        if (options.databasePool?.()?.waiting) break;
-        await tasks.tick();
-        if (count < DISPATCH_PAGE) break;
-        await yieldTurn();
-      }
-      if (now() - swept > 3_600_000) {
-        // The first retention scan may touch the entire backlog. Let the
-        // page finish loading first, but bound the delay under steady traffic.
-        if (options.foreground?.()) {
-          deferredSweep ??= now();
-          if (now() - deferredSweep < 60_000) return;
+    running = running
+      .then(async () => {
+        if (stopped) return;
+        // Catch up only while pages are full. Yield to foreground I/O and leave a bounded
+        // turn even if producers never stop. Explicit rounds still dispatch one page.
+        for (let page = 0; page < 4 && !stopped; page++) {
+          // Keep handing off events under steady traffic, but bound each turn.
+          const busy = options.foreground?.();
+          const count = await events.dispatch(busy ? 8 : DISPATCH_PAGE);
+          if (!count || stopped || busy || options.foreground?.()) break;
+          // An embedded worker has its own task timer. Give waiting foreground
+          // checkouts the next turn, but keep dispatching one page per interval.
+          if (options.databasePool?.()?.waiting) break;
+          await tasks.tick();
+          if (count < DISPATCH_PAGE) break;
+          await yieldTurn();
         }
-        deferredSweep = undefined;
-        swept = now();
-        await options.idempotency?.sweep(now());
-        await options.purge?.(now());
-      }
-    }).catch((error: unknown) => options.onError?.(error)).finally(() => { polling = false; });
+        if (now() - swept > 3_600_000) {
+          // The first retention scan may touch the entire backlog. Let the
+          // page finish loading first, but bound the delay under steady traffic.
+          if (options.foreground?.()) {
+            deferredSweep ??= now();
+            if (now() - deferredSweep < 60_000) return;
+          }
+          deferredSweep = undefined;
+          swept = now();
+          await options.idempotency?.sweep(now());
+          await options.purge?.(now());
+        }
+      })
+      .catch((error: unknown) => options.onError?.(error))
+      .finally(() => {
+        polling = false;
+      });
   }, options.intervalMs);
   if (!options.keepAlive) timer.unref();
   tasks.start(options.intervalMs);

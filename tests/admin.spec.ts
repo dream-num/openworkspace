@@ -1,8 +1,8 @@
-import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
-import { expandAdmin, openAdminPage } from "./support/admin";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { DeliveryView, SubscriptionView } from "@open-workspace/core/subscription";
 import type { TaskView } from "@open-workspace/core/task";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
+import { expandAdmin, openAdminPage } from "./support/admin";
 import { preferences, resetPreferences, setLanguage } from "./support/localization";
 import { startReceiver } from "./support/receiver";
 import { SERVER, startEmpty, tool } from "./support/workspace";
@@ -18,7 +18,7 @@ for (const outcome of ["success", "failure"]) {
   test(`Admin keeps navigation available and clears the report loading bar on ${outcome}`, async ({ page }) => {
     const resume = Promise.withResolvers<void>();
     const report = "**/workspace-api/capabilities/region.operations.get";
-    await page.route(report, async route => {
+    await page.route(report, async (route) => {
       await resume.promise;
       if (outcome === "failure") await route.fulfill({ status: 503, json: { code: "unavailable" } });
       else await route.continue();
@@ -33,7 +33,9 @@ for (const outcome of ["success", "failure"]) {
       await expect(bar).toHaveCSS("height", "3px");
       await expect(bar).toHaveCSS("opacity", "1");
       await expect(bar).toBeEmpty();
-    } finally { resume.resolve(); }
+    } finally {
+      resume.resolve();
+    }
     if (outcome === "failure") await expect(main.getByRole("alert")).toBeVisible();
     else await expect(main.locator("#op-checks")).toBeVisible();
     await expect(bar).toHaveCount(0);
@@ -100,7 +102,10 @@ test("Admin opens the current section and subgroup on direct visits and history 
   const search = page.getByRole("searchbox", { name: "Search pages and settings" });
   await search.fill("data export");
   await expect(page.getByRole("heading", { name: "Search results" })).toBeVisible();
-  await page.getByRole("main").getByRole("link", { name: /Data export/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /Data export/ })
+    .click();
   await expect(search).toHaveValue("");
   await expect(current).toHaveText("Data export");
   await expect(current).toBeVisible();
@@ -113,7 +118,10 @@ test("Admin Home previews each section and keeps the full catalog reachable (ADM
   await page.goto("/#/admin");
   const nav = page.getByRole("navigation", { name: "Admin", exact: true });
   await expect(nav.getByRole("link")).toHaveCount(1);
-  const apps = page.getByRole("main").locator(".ad-card").filter({ has: page.getByRole("heading", { name: "Apps", exact: true }) });
+  const apps = page
+    .getByRole("main")
+    .locator(".ad-card")
+    .filter({ has: page.getByRole("heading", { name: "Apps", exact: true }) });
   await expect(apps.getByRole("link")).toHaveCount(3);
   await apps.getByRole("button", { name: /View all/ }).click();
   await expect(apps.getByRole("link", { name: "Drive", exact: true })).toBeVisible();
@@ -131,22 +139,32 @@ test("Admin Home previews each section and keeps the full catalog reachable (ADM
     for (const group of await section.locator(".ad-nav-group").all()) {
       await group.locator("summary").click();
       await expect(group.getByRole("link").first()).toBeVisible();
-      destinations.push(...await hrefs(group.getByRole("link")));
+      destinations.push(...(await hrefs(group.getByRole("link"))));
     }
-    destinations.push(...await hrefs(section.locator(":scope > a:visible")));
+    destinations.push(...(await hrefs(section.locator(":scope > a:visible"))));
   }
   expect(new Set(destinations).size).toBe(destinations.length);
   expect(destinations.sort()).toEqual(catalog.sort());
 });
 
-const setting = (page: Page, name: string) => page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name, exact: true }) });
+const setting = (page: Page, name: string) =>
+  page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name, exact: true }) });
 const change = (key: string, value: unknown, expectedVersion: number) =>
-  fetch(`${SERVER}/workspace-api/capabilities/admin.setting.change`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, value, expectedVersion }) });
+  fetch(`${SERVER}/workspace-api/capabilities/admin.setting.change`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key, value, expectedVersion }),
+  });
 
-test("an administrator finds every module's settings and changes the organization's, and a stale save is refused", async ({ page: drive }) => {
+test("an administrator finds every module's settings and changes the organization's, and a stale save is refused", async ({
+  page: drive,
+}) => {
   await drive.goto("/");
   await drive.getByLabel("Apps").click();
-  const [page] = await Promise.all([drive.waitForEvent("popup"), drive.locator(".apps-card").getByRole("link", { name: "Admin", exact: true }).click()]);
+  const [page] = await Promise.all([
+    drive.waitForEvent("popup"),
+    drive.locator(".apps-card").getByRole("link", { name: "Admin", exact: true }).click(),
+  ]);
   await expect(page.getByRole("heading", { name: "Welcome to the Admin console" })).toBeVisible();
   // The files module declared its setting; Admin lists it under Drive without having been told.
   await openAdminPage(page, "Apps", "Files & documents", "Drive");
@@ -174,7 +192,9 @@ test("an administrator finds every module's settings and changes the organizatio
   await expect(setting(page, "Largest upload").locator(".ad-value")).toHaveText("1,024");
 });
 
-test("the server's own settings are shown as its environment set them, and are not changed in Admin", async ({ page }) => {
+test("the server's own settings are shown as its environment set them, and are not changed in Admin", async ({
+  page,
+}) => {
   await page.goto("/#/admin/workspace");
   await expect(page.getByRole("heading", { name: "Server", exact: true })).toBeVisible();
   // The suite runs once on SQLite and, in CI, once more on PostgreSQL: the row shows whichever the server was given.
@@ -197,17 +217,29 @@ test("the server's own settings are shown as its environment set them, and are n
   // A secret is said to be set or not, never shown.
   const address = setting(page, "PostgreSQL address").locator(".ad-value");
   await expect(address).toHaveText(postgres && process.env.WORKSPACE_DATABASE_URL ? "Set" : "Not set");
-  if (process.env.WORKSPACE_DATABASE_URL) await expect(page.locator("body")).not.toContainText(process.env.WORKSPACE_DATABASE_URL);
+  if (process.env.WORKSPACE_DATABASE_URL)
+    await expect(page.locator("body")).not.toContainText(process.env.WORKSPACE_DATABASE_URL);
   // Search finds a setting by its name or what it does, in every module.
   await page.getByLabel("Search pages and settings").fill("upload");
   await expect(page.getByRole("heading", { name: "Search results" })).toBeVisible();
   await expect(setting(page, "Largest upload")).toBeVisible();
 });
 
-test("the console is laid out as Google's, with what is not built yet greyed and the services listed with their status", async ({ page }) => {
+test("the console is laid out as Google's, with what is not built yet greyed and the services listed with their status", async ({
+  page,
+}) => {
   await page.goto("/#/admin");
   const nav = page.getByRole("navigation", { name: "Admin" });
-  for (const section of ["Directory", "Devices", "Apps", "Connections", "Security", "Reporting", "Billing", "Account"]) {
+  for (const section of [
+    "Directory",
+    "Devices",
+    "Apps",
+    "Connections",
+    "Security",
+    "Reporting",
+    "Billing",
+    "Account",
+  ]) {
     await expect(nav.getByRole("heading", { name: section, exact: true })).toBeVisible();
   }
   await expandAdmin(page, "Billing");
@@ -220,7 +252,9 @@ test("the console is laid out as Google's, with what is not built yet greyed and
   // Users are the organization module's page, which took the place's id: a workspace of one's own has its one person.
   await expect(nav.getByRole("link", { name: "Users", exact: true })).not.toHaveClass(/planned/);
   await nav.getByRole("link", { name: "Users", exact: true }).click();
-  await expect(page.getByRole("table", { name: "Users" }).getByRole("row", { name: /Local user/ })).toContainText("Owner");
+  await expect(page.getByRole("table", { name: "Users" }).getByRole("row", { name: /Local user/ })).toContainText(
+    "Owner",
+  );
   // Apps › Overview lists what this server has: what runs, and what is coming.
   await openAdminPage(page, "Apps", "Overview");
   const row = (name: string) => page.getByRole("row").filter({ has: page.getByRole("cell", { name, exact: true }) });
@@ -229,15 +263,22 @@ test("the console is laid out as Google's, with what is not built yet greyed and
   }
   // A module's settings are a page under Apps, the server's under Account.
   await expandAdmin(page, "Account");
-  await expect(nav.locator(".ad-nav-section").filter({ hasText: "Account" }).getByRole("link", { name: "Server", exact: true })).toBeVisible();
+  await expect(
+    nav.locator(".ad-nav-section").filter({ hasText: "Account" }).getByRole("link", { name: "Server", exact: true }),
+  ).toBeVisible();
   // Chat appears once under Apps as "Chat" (never duplicated or labeled with Google's trademark).
   await expandAdmin(page, "Apps", "Mail, chat & calendar");
-  const appsNav = nav.locator(".ad-nav-section").filter({ has: page.getByRole("heading", { name: "Apps", exact: true }) });
+  const appsNav = nav
+    .locator(".ad-nav-section")
+    .filter({ has: page.getByRole("heading", { name: "Apps", exact: true }) });
   await expect(appsNav.getByRole("link", { name: "Chat", exact: true })).toHaveCount(1);
   await expect(appsNav.getByRole("link", { name: "Google Chat", exact: true })).toHaveCount(0);
 });
 
-test("Developer tools shows the live capability schemas and why a service is unavailable (AGT-01, AGT-08)", async ({ page, request }) => {
+test("Developer tools shows the live capability schemas and why a service is unavailable (AGT-01, AGT-08)", async ({
+  page,
+  request,
+}) => {
   await page.goto("/#/admin");
   await openAdminPage(page, "Security", "Developer tools");
   const catalog = page.getByRole("table", { name: "Capabilities" });
@@ -252,9 +293,13 @@ test("Developer tools shows the live capability schemas and why a service is una
   await expect(folder.getByLabel("Output schema")).toHaveText(JSON.stringify(definition.output, null, 2));
   await expect(folder.getByRole("list", { name: "Channels" })).toContainText("MCP Available");
 
-  const mcp = async (method: string, params: object = {}) => (await request.post(`${SERVER}/workspace-api/mcp?toolsets=all`, {
-    headers: { Accept: "application/json, text/event-stream" }, data: { jsonrpc: "2.0", id: 1, method, params },
-  })).json();
+  const mcp = async (method: string, params: object = {}) =>
+    (
+      await request.post(`${SERVER}/workspace-api/mcp?toolsets=all`, {
+        headers: { Accept: "application/json, text/event-stream" },
+        data: { jsonrpc: "2.0", id: 1, method, params },
+      })
+    ).json();
   type Tool = { name: string; inputSchema: object };
   async function tools() {
     const all: Tool[] = [];
@@ -268,17 +313,25 @@ test("Developer tools shows the live capability schemas and why a service is una
   }
   expect((await tools()).find(({ name }) => name === "drive_folder_create")?.inputSchema).toEqual({
     ...definition.input,
-    properties: { ...definition.input.properties as Record<string, unknown>, idempotencyKey: expect.objectContaining({ type: "string" }) },
+    properties: {
+      ...(definition.input.properties as Record<string, unknown>),
+      idempotencyKey: expect.objectContaining({ type: "string" }),
+    },
   });
   await search.fill("workspace.task.get");
   await catalog.getByText("workspace.task.get", { exact: true }).click();
   await expect(catalog.getByRole("list", { name: "Channels" })).toContainText("Not a step of flows");
 
   const hasMail = listed.some(({ id }) => id === "mail.mailbox.list");
-  const service = hasMail ? { module: "mail", label: "Mail", id: "mail.mailbox.list" } : { module: "automation", label: "Flows", id: "automation.flow.list" };
+  const service = hasMail
+    ? { module: "mail", label: "Mail", id: "mail.mailbox.list" }
+    : { module: "automation", label: "Flows", id: "automation.flow.list" };
   const tool = service.id.replaceAll(".", "_");
   const reason = `turned ${service.module} off`;
-  const turn = (on: boolean) => request.post(`${SERVER}/workspace-api/capabilities/workspace.module.turn`, { data: { module: service.module, on } });
+  const turn = (on: boolean) =>
+    request.post(`${SERVER}/workspace-api/capabilities/workspace.module.turn`, {
+      data: { module: service.module, on },
+    });
   try {
     await openAdminPage(page, "Apps", "Overview");
     const row = page.getByRole("row").filter({ has: page.getByRole("cell", { name: service.label, exact: true }) });
@@ -301,7 +354,10 @@ test("Developer tools shows the live capability schemas and why a service is una
   }
 });
 
-test("an administrator pauses and resumes a webhook and sees a test delivery reach its destination", async ({ page, request }) => {
+test("an administrator pauses and resumes a webhook and sees a test delivery reach its destination", async ({
+  page,
+  request,
+}) => {
   const receiver = await startReceiver();
   let subscription: string | undefined;
   try {
@@ -311,12 +367,17 @@ test("an administrator pauses and resumes a webhook and sees a test delivery rea
     });
     expect(saved.ok()).toBeTruthy();
     const title = "Developer tools webhook";
-    const created = await tool(request, "workspace_subscription_create", {
-      address: receiver.url("/admin-hook"), description: title, types: ["files.file.created"],
-    }) as SubscriptionView;
+    const created = (await tool(request, "workspace_subscription_create", {
+      address: receiver.url("/admin-hook"),
+      description: title,
+      types: ["files.file.created"],
+    })) as SubscriptionView;
     subscription = created.id;
     await page.goto("/#/admin/p/console.developers");
-    await page.getByRole("navigation", { name: "Developer tools" }).getByRole("link", { name: "Subscriptions" }).click();
+    await page
+      .getByRole("navigation", { name: "Developer tools" })
+      .getByRole("link", { name: "Subscriptions" })
+      .click();
     await page.getByRole("table", { name: "Subscriptions" }).getByRole("link", { name: title }).click();
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expect(page.getByText("There are no delivery attempts for this subscription yet.")).toBeVisible();
@@ -330,31 +391,42 @@ test("an administrator pauses and resumes a webhook and sees a test delivery rea
     const send = page.getByRole("button", { name: "Send test delivery" });
     const testing = page.waitForResponse((response) => response.url().endsWith("/workspace.subscription.test"));
     await send.click();
-    const { id: task } = await (await testing).json() as TaskView;
-    await expect(page.locator(".ad-main").getByRole("status")).toContainText("Test delivery succeeded.", { timeout: 20_000 });
-    const attempt = page.getByRole("table", { name: "Delivery attempts" }).getByRole("row").filter({ hasText: "workspace.subscription.tested" });
+    const { id: task } = (await (await testing).json()) as TaskView;
+    await expect(page.locator(".ad-main").getByRole("status")).toContainText("Test delivery succeeded.", {
+      timeout: 20_000,
+    });
+    const attempt = page
+      .getByRole("table", { name: "Delivery attempts" })
+      .getByRole("row")
+      .filter({ hasText: "workspace.subscription.tested" });
     await expect(attempt).toContainText("Delivered");
     await expect(attempt.getByRole("cell", { name: "١", exact: true })).toBeVisible();
     await expect(attempt.getByRole("cell", { name: "204", exact: true })).toBeVisible();
     expect(receiver.at("/admin-hook").map(({ event }) => event.type)).toEqual(["workspace.subscription.tested"]);
-    const log = await tool(request, "workspace_delivery_list", { subscription }) as DeliveryView[];
+    const log = (await tool(request, "workspace_delivery_list", { subscription })) as DeliveryView[];
     expect(log).toMatchObject([{ test: true, outcome: "delivered", status: 204 }]);
 
     await page.clock.install();
     const lookup = "**/workspace-api/capabilities/workspace.task.get";
     const follow = async () => {
-      await page.route("**/workspace-api/capabilities/workspace.subscription.test", (route) => route.fulfill({
-        json: { id: task, state: "queued" },
-      }), { times: 1 });
+      await page.route(
+        "**/workspace-api/capabilities/workspace.subscription.test",
+        (route) =>
+          route.fulfill({
+            json: { id: task, state: "queued" },
+          }),
+        { times: 1 },
+      );
       await send.click();
       await expect(send).toBeDisabled();
       await page.clock.runFor(1000);
     };
     // A temporary failure should leave this task pending and let its next status check succeed.
     let lookups = 0;
-    const temporary = (route: Route) => ++lookups === 1
-      ? route.fulfill({ status: 503, json: { code: "unavailable", message: "Temporarily unavailable" } })
-      : route.continue();
+    const temporary = (route: Route) =>
+      ++lookups === 1
+        ? route.fulfill({ status: 503, json: { code: "unavailable", message: "Temporarily unavailable" } })
+        : route.continue();
     await page.route(lookup, temporary);
     await follow();
     await expect(page.locator(".ad-main").getByRole("alert")).toHaveText("Temporarily unavailable");
@@ -385,8 +457,12 @@ test("an administrator pauses and resumes a webhook and sees a test delivery rea
       await page.unroute(lookup, refuse);
     }
   } finally {
-    try { if (subscription) await tool(request, "workspace_subscription_delete", { id: subscription }); }
-    finally { await receiver.stop(); await resetPreferences({ request }); }
+    try {
+      if (subscription) await tool(request, "workspace_subscription_delete", { id: subscription });
+    } finally {
+      await receiver.stop();
+      await resetPreferences({ request });
+    }
   }
 });
 
@@ -455,7 +531,7 @@ test("a deployment administrator allows recording from the Chinese console on a 
     await format.getByRole("combobox").selectOption("webm");
     await format.getByRole("button", { name: "保存" }).click();
     await expect(format.locator(".ad-value")).toHaveText("WebM（VP8 + Opus）");
-    await expect.poll(() => format.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    await expect.poll(() => format.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
     await format.screenshot({ path: test.info().outputPath("recording-format-zh.png") });
     await format.getByRole("button", { name: "使用继承的值" }).click();
     await expect(format.locator(".ad-value")).toHaveText("MP4（H.264 + Opus）");
@@ -464,7 +540,7 @@ test("a deployment administrator allows recording from the Chinese console on a 
     await deployment.getByRole("switch", { name: "允许录制（所有组织）" }).check();
     await deployment.getByRole("button", { name: "保存" }).click();
     await expect(setting(page, "允许录制").locator(".ad-value")).toHaveText("开");
-    await expect.poll(() => deployment.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+    await expect.poll(() => deployment.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
     await deployment.getByRole("button", { name: "使用继承的值" }).click();
     await expect(deployment.locator(".ad-value")).toHaveText("关");
   } finally {

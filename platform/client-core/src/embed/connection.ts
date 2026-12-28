@@ -1,4 +1,12 @@
-import { EMBED_APP_BRIDGE, EMBED_PROTOCOL, embedRoutes, isAppAudience, isEmbedOrigin, type EmbedEntry, type EmbedFrameMessage } from "@open-workspace/core/embedding";
+import {
+  EMBED_APP_BRIDGE,
+  EMBED_PROTOCOL,
+  embedRoutes,
+  isAppAudience,
+  isEmbedOrigin,
+  type EmbedEntry,
+  type EmbedFrameMessage,
+} from "@open-workspace/core/embedding";
 
 export class EmbedRequestError extends Error {
   readonly status: number;
@@ -13,26 +21,49 @@ type Deliver = (message: EmbedFrameMessage) => void;
 export type EmbedHost = "portal" | "app";
 
 export type EmbedConnection = ReturnType<typeof connect>;
-export function connect(audience: string, token: string, deliver: Deliver = (message) => window.parent.postMessage(message, audience), host: EmbedHost = "portal") {
+export function connect(
+  audience: string,
+  token: string,
+  deliver: Deliver = (message) => window.parent.postMessage(message, audience),
+  host: EmbedHost = "portal",
+) {
   let credential = token;
   let closing: (() => void) | undefined;
   return {
     host,
     audience,
-    async request<T>(route: typeof embedRoutes.session | typeof embedRoutes.content, change?: unknown, signal?: AbortSignal): Promise<T> {
+    async request<T>(
+      route: typeof embedRoutes.session | typeof embedRoutes.content,
+      change?: unknown,
+      signal?: AbortSignal,
+    ): Promise<T> {
       const response = await fetch(route, {
-        method: change === undefined ? "GET" : "PUT", credentials: "omit", cache: "no-store", redirect: "error", signal,
-        headers: { Authorization: `Bearer ${credential}`, "X-Workspace-Embed-Audience": audience, ...(change === undefined ? {} : { "Content-Type": "application/json" }) },
+        method: change === undefined ? "GET" : "PUT",
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error",
+        signal,
+        headers: {
+          Authorization: `Bearer ${credential}`,
+          "X-Workspace-Embed-Audience": audience,
+          ...(change === undefined ? {} : { "Content-Type": "application/json" }),
+        },
         ...(change === undefined ? {} : { body: JSON.stringify(change) }),
       });
       if (!response.ok) throw new EmbedRequestError(response.status);
       return response.json() as Promise<T>;
     },
-    send(message: EmbedFrameMessage) { deliver(message); },
+    send(message: EmbedFrameMessage) {
+      deliver(message);
+    },
     /** An app renews its session before it runs out; the open editor keeps going on the new credential. */
-    renew(next: string) { credential = next; },
+    renew(next: string) {
+      credential = next;
+    },
     /** The editor says how it closes; without one open there is nothing to save. */
-    onClose(handler: (() => void) | undefined) { closing = handler; },
+    onClose(handler: (() => void) | undefined) {
+      closing = handler;
+    },
     close() {
       if (closing) closing();
       else deliver({ protocol: EMBED_PROTOCOL, type: "closed", saved: true });
@@ -62,7 +93,10 @@ export function listenForPortal(entry: EmbedEntry, accept: (connection: EmbedCon
 type Bridge = { postMessage(message: unknown): void };
 /** The bridge a native app installed in its WebView, if any: iOS takes the message as it is, Android as text. */
 function appBridge(): Deliver | undefined {
-  const scope = window as unknown as { webkit?: { messageHandlers?: Record<string, Bridge | undefined> } } & Record<string, Bridge | undefined>;
+  const scope = window as unknown as { webkit?: { messageHandlers?: Record<string, Bridge | undefined> } } & Record<
+    string,
+    Bridge | undefined
+  >;
   const ios = scope.webkit?.messageHandlers?.[EMBED_APP_BRIDGE.ios];
   if (typeof ios?.postMessage === "function") return (message) => ios.postMessage(message);
   const android = scope[EMBED_APP_BRIDGE.android];
@@ -84,7 +118,12 @@ export function listenForApp(entry: EmbedEntry, accept: (connection: EmbedConnec
     if (event.source !== window || event.origin !== window.location.origin) return;
     const message = event.data;
     if (message?.protocol !== EMBED_PROTOCOL) return;
-    if (message.type === "open" && typeof message.token === "string" && message.token && isAppAudience(message.audience)) {
+    if (
+      message.type === "open" &&
+      typeof message.token === "string" &&
+      message.token &&
+      isAppAudience(message.audience)
+    ) {
       const open = current;
       if (open && open.audience === message.audience) {
         open.renew(message.token);

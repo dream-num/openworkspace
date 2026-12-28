@@ -127,11 +127,7 @@ export const projectsGovernanceMigrations: Migration[] = [
   },
 ];
 
-export const projectsGovernanceTables = [
-  "decision_types",
-  "decision_reviews",
-  "decision_retention_holds",
-] as const;
+export const projectsGovernanceTables = ["decision_types", "decision_reviews", "decision_retention_holds"] as const;
 
 function parseJson<T>(raw: string | null | undefined, fallback: T): T {
   if (!raw) return fallback;
@@ -364,9 +360,8 @@ function buildListTypesSql(
   const where: string[] = [dialect === "sqlite" ? "workspace_id = ?" : "workspace_id = $1"];
   if (filter.enabledOnly) where.push("enabled = 1");
   if (filter.starterOnly) where.push("starter_key IS NOT NULL");
-  const orderBy = dialect === "postgres"
-    ? 'ORDER BY slug COLLATE "C" ASC, id COLLATE "C" ASC'
-    : "ORDER BY slug ASC, id ASC";
+  const orderBy =
+    dialect === "postgres" ? 'ORDER BY slug COLLATE "C" ASC, id COLLATE "C" ASC' : "ORDER BY slug ASC, id ASC";
   return {
     query: `SELECT ${TYPE_COLS} FROM decision_types WHERE ${where.join(" AND ")} ${orderBy}`,
     params,
@@ -393,9 +388,7 @@ function buildListReviewsSql(
   }
   if (filter.dueBeforeMs !== undefined) where.push(`due_at <= ${add(filter.dueBeforeMs)}`);
   const limitMark = add(filter.limit ?? 200);
-  const orderBy = dialect === "postgres"
-    ? 'ORDER BY due_at ASC, id COLLATE "C" ASC'
-    : "ORDER BY due_at ASC, id ASC";
+  const orderBy = dialect === "postgres" ? 'ORDER BY due_at ASC, id COLLATE "C" ASC' : "ORDER BY due_at ASC, id ASC";
   return {
     query: `SELECT ${REVIEW_COLS} FROM decision_reviews WHERE ${where.join(" AND ")} ${orderBy} LIMIT ${limitMark}`,
     params,
@@ -417,9 +410,8 @@ function buildListHoldsSql(
   if (filter.projectId) where.push(`project_id = ${add(filter.projectId)}`);
   if (filter.holdId) where.push(`hold_id = ${add(filter.holdId)}`);
   if (filter.activeOnly) where.push("released_at IS NULL");
-  const orderBy = dialect === "postgres"
-    ? 'ORDER BY placed_at DESC, id COLLATE "C" ASC'
-    : "ORDER BY placed_at DESC, id ASC";
+  const orderBy =
+    dialect === "postgres" ? 'ORDER BY placed_at DESC, id COLLATE "C" ASC' : "ORDER BY placed_at DESC, id ASC";
   return {
     query: `SELECT ${HOLD_COLS} FROM decision_retention_holds WHERE ${where.join(" AND ")} ${orderBy}`,
     params,
@@ -505,76 +497,88 @@ export function sqliteProjectGovernance(database: SqliteDatabase): ProjectGovern
      ORDER BY placed_at ASC, id ASC`,
   );
 
-  return sqliteRepositoryOf<ProjectGovernanceRepository>(database, {
-    upsertType: (record) => { upsertType.run(...typeValues(record)); },
-    getType: (workspaceId, id) => {
-      const row = getType.get(workspaceId, id) as DecisionTypeRow | undefined;
-      return row ? typeFromRow(row) : undefined;
-    },
-    getTypeBySlug: (workspaceId, slug) => {
-      const row = getTypeBySlug.get(workspaceId, slug) as DecisionTypeRow | undefined;
-      return row ? typeFromRow(row) : undefined;
-    },
-    getTypeByApprovalTemplateId: (workspaceId, approvalTemplateId) => {
-      const row = getTypeByApprovalTemplateId.get(workspaceId, approvalTemplateId) as DecisionTypeRow | undefined;
-      return row ? typeFromRow(row) : undefined;
-    },
-    listTypes: (workspaceId, filter = {}) => {
-      const { query, params } = buildListTypesSql("sqlite", workspaceId, filter);
-      return (sql(query).all(...params) as DecisionTypeRow[]).map(typeFromRow);
-    },
-    deleteType: (workspaceId, id) => Number(deleteType.run(workspaceId, id).changes) > 0,
+  return sqliteRepositoryOf<ProjectGovernanceRepository>(
+    database,
+    {
+      upsertType: (record) => {
+        upsertType.run(...typeValues(record));
+      },
+      getType: (workspaceId, id) => {
+        const row = getType.get(workspaceId, id) as DecisionTypeRow | undefined;
+        return row ? typeFromRow(row) : undefined;
+      },
+      getTypeBySlug: (workspaceId, slug) => {
+        const row = getTypeBySlug.get(workspaceId, slug) as DecisionTypeRow | undefined;
+        return row ? typeFromRow(row) : undefined;
+      },
+      getTypeByApprovalTemplateId: (workspaceId, approvalTemplateId) => {
+        const row = getTypeByApprovalTemplateId.get(workspaceId, approvalTemplateId) as DecisionTypeRow | undefined;
+        return row ? typeFromRow(row) : undefined;
+      },
+      listTypes: (workspaceId, filter = {}) => {
+        const { query, params } = buildListTypesSql("sqlite", workspaceId, filter);
+        return (sql(query).all(...params) as DecisionTypeRow[]).map(typeFromRow);
+      },
+      deleteType: (workspaceId, id) => Number(deleteType.run(workspaceId, id).changes) > 0,
 
-    putReview: (review) => { putReview.run(...reviewValues(review)); },
-    getReview: (workspaceId, id) => {
-      const row = getReview.get(workspaceId, id) as DecisionReviewRow | undefined;
-      return row ? reviewFromRow(row) : undefined;
-    },
-    getLatestReviewForDecision: (workspaceId, decisionId) => {
-      const row = getLatestReviewForDecision.get(workspaceId, decisionId) as DecisionReviewRow | undefined;
-      return row ? reviewFromRow(row) : undefined;
-    },
-    listReviews: (workspaceId, filter = {}) => {
-      const { query, params } = buildListReviewsSql("sqlite", workspaceId, filter);
-      return (sql(query).all(...params) as DecisionReviewRow[]).map(reviewFromRow);
-    },
+      putReview: (review) => {
+        putReview.run(...reviewValues(review));
+      },
+      getReview: (workspaceId, id) => {
+        const row = getReview.get(workspaceId, id) as DecisionReviewRow | undefined;
+        return row ? reviewFromRow(row) : undefined;
+      },
+      getLatestReviewForDecision: (workspaceId, decisionId) => {
+        const row = getLatestReviewForDecision.get(workspaceId, decisionId) as DecisionReviewRow | undefined;
+        return row ? reviewFromRow(row) : undefined;
+      },
+      listReviews: (workspaceId, filter = {}) => {
+        const { query, params } = buildListReviewsSql("sqlite", workspaceId, filter);
+        return (sql(query).all(...params) as DecisionReviewRow[]).map(reviewFromRow);
+      },
 
-    putRetentionHold: (hold) => { putHold.run(...holdValues(hold)); },
-    getRetentionHold: (workspaceId, id) => {
-      const row = getHold.get(workspaceId, id) as DecisionRetentionHoldRow | undefined;
-      return row ? holdFromRow(row) : undefined;
+      putRetentionHold: (hold) => {
+        putHold.run(...holdValues(hold));
+      },
+      getRetentionHold: (workspaceId, id) => {
+        const row = getHold.get(workspaceId, id) as DecisionRetentionHoldRow | undefined;
+        return row ? holdFromRow(row) : undefined;
+      },
+      listRetentionHolds: (workspaceId, filter = {}) => {
+        const { query, params } = buildListHoldsSql("sqlite", workspaceId, filter);
+        return (sql(query).all(...params) as DecisionRetentionHoldRow[]).map(holdFromRow);
+      },
+      listActiveHoldsForDecisionOrProject: (workspaceId, decisionId, projectId) => {
+        const rows = projectId
+          ? listActiveForDecisionOrProject.all(workspaceId, decisionId, projectId)
+          : listActiveForDecision.all(workspaceId, decisionId);
+        return (rows as DecisionRetentionHoldRow[]).map(holdFromRow);
+      },
     },
-    listRetentionHolds: (workspaceId, filter = {}) => {
-      const { query, params } = buildListHoldsSql("sqlite", workspaceId, filter);
-      return (sql(query).all(...params) as DecisionRetentionHoldRow[]).map(holdFromRow);
+    {
+      joinMethods: [
+        "upsertType",
+        "getType",
+        "getTypeBySlug",
+        "getTypeByApprovalTemplateId",
+        "putReview",
+        "getReview",
+        "getLatestReviewForDecision",
+        "listReviews",
+        "putRetentionHold",
+        "listActiveHoldsForDecisionOrProject",
+      ],
     },
-    listActiveHoldsForDecisionOrProject: (workspaceId, decisionId, projectId) => {
-      const rows = projectId
-        ? listActiveForDecisionOrProject.all(workspaceId, decisionId, projectId)
-        : listActiveForDecision.all(workspaceId, decisionId);
-      return (rows as DecisionRetentionHoldRow[]).map(holdFromRow);
-    },
-  }, {
-    joinMethods: [
-      "upsertType",
-      "getType",
-      "getTypeBySlug",
-      "getTypeByApprovalTemplateId",
-      "putReview",
-      "getReview",
-      "getLatestReviewForDecision",
-      "listReviews",
-      "putRetentionHold",
-      "listActiveHoldsForDecisionOrProject",
-    ],
-  });
+  );
 }
 
 export function postgresProjectGovernance(database: PostgresDatabase): ProjectGovernanceRepository {
-  return pgRepositoryOf<ProjectGovernanceRepository>(database, {
-    upsertType: async (on, record) => {
-      await on.query(
-        `INSERT INTO decision_types (${TYPE_COLS}) VALUES (${pgMarks(22)})
+  return pgRepositoryOf<ProjectGovernanceRepository>(
+    database,
+    {
+      upsertType: async (on, record) => {
+        await on.query(
+          `INSERT INTO decision_types (${TYPE_COLS}) VALUES (${pgMarks(22)})
          ON CONFLICT (workspace_id, id) DO UPDATE SET
            slug = excluded.slug,
            name = excluded.name,
@@ -595,45 +599,48 @@ export function postgresProjectGovernance(database: PostgresDatabase): ProjectGo
            enabled = excluded.enabled,
            updated_at = excluded.updated_at,
            updated_by = excluded.updated_by`,
-        typeValues(record),
-      );
-    },
-    getType: async (on, workspaceId, id) => {
-      const row = (await on.query<DecisionTypeRow>(
-        `SELECT ${TYPE_COLS} FROM decision_types WHERE workspace_id = $1 AND id = $2`,
-        [workspaceId, id],
-      )).rows[0];
-      return row ? typeFromRow(row) : undefined;
-    },
-    getTypeBySlug: async (on, workspaceId, slug) => {
-      const row = (await on.query<DecisionTypeRow>(
-        `SELECT ${TYPE_COLS} FROM decision_types WHERE workspace_id = $1 AND slug = $2`,
-        [workspaceId, slug],
-      )).rows[0];
-      return row ? typeFromRow(row) : undefined;
-    },
-    getTypeByApprovalTemplateId: async (on, workspaceId, approvalTemplateId) => {
-      const row = (await on.query<DecisionTypeRow>(
-        `SELECT ${TYPE_COLS} FROM decision_types WHERE workspace_id = $1 AND approval_template_id = $2 LIMIT 1`,
-        [workspaceId, approvalTemplateId],
-      )).rows[0];
-      return row ? typeFromRow(row) : undefined;
-    },
-    listTypes: async (on, workspaceId, filter = {}) => {
-      const { query, params } = buildListTypesSql("postgres", workspaceId, filter);
-      return (await on.query<DecisionTypeRow>(query, params)).rows.map(typeFromRow);
-    },
-    deleteType: async (on, workspaceId, id) => {
-      const res = await on.query(
-        "DELETE FROM decision_types WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      );
-      return (res.rowCount ?? 0) > 0;
-    },
+          typeValues(record),
+        );
+      },
+      getType: async (on, workspaceId, id) => {
+        const row = (
+          await on.query<DecisionTypeRow>(
+            `SELECT ${TYPE_COLS} FROM decision_types WHERE workspace_id = $1 AND id = $2`,
+            [workspaceId, id],
+          )
+        ).rows[0];
+        return row ? typeFromRow(row) : undefined;
+      },
+      getTypeBySlug: async (on, workspaceId, slug) => {
+        const row = (
+          await on.query<DecisionTypeRow>(
+            `SELECT ${TYPE_COLS} FROM decision_types WHERE workspace_id = $1 AND slug = $2`,
+            [workspaceId, slug],
+          )
+        ).rows[0];
+        return row ? typeFromRow(row) : undefined;
+      },
+      getTypeByApprovalTemplateId: async (on, workspaceId, approvalTemplateId) => {
+        const row = (
+          await on.query<DecisionTypeRow>(
+            `SELECT ${TYPE_COLS} FROM decision_types WHERE workspace_id = $1 AND approval_template_id = $2 LIMIT 1`,
+            [workspaceId, approvalTemplateId],
+          )
+        ).rows[0];
+        return row ? typeFromRow(row) : undefined;
+      },
+      listTypes: async (on, workspaceId, filter = {}) => {
+        const { query, params } = buildListTypesSql("postgres", workspaceId, filter);
+        return (await on.query<DecisionTypeRow>(query, params)).rows.map(typeFromRow);
+      },
+      deleteType: async (on, workspaceId, id) => {
+        const res = await on.query("DELETE FROM decision_types WHERE workspace_id = $1 AND id = $2", [workspaceId, id]);
+        return (res.rowCount ?? 0) > 0;
+      },
 
-    putReview: async (on, review) => {
-      await on.query(
-        `INSERT INTO decision_reviews (${REVIEW_COLS}) VALUES (${pgMarks(17)})
+      putReview: async (on, review) => {
+        await on.query(
+          `INSERT INTO decision_reviews (${REVIEW_COLS}) VALUES (${pgMarks(17)})
          ON CONFLICT (workspace_id, id) DO UPDATE SET
            due_at = excluded.due_at,
            brought_forward_reason = excluded.brought_forward_reason,
@@ -648,31 +655,35 @@ export function postgresProjectGovernance(database: PostgresDatabase): ProjectGo
            reviewed_by = excluded.reviewed_by,
            reviewed_at = excluded.reviewed_at,
            updated_at = excluded.updated_at`,
-        reviewValues(review),
-      );
-    },
-    getReview: async (on, workspaceId, id) => {
-      const row = (await on.query<DecisionReviewRow>(
-        `SELECT ${REVIEW_COLS} FROM decision_reviews WHERE workspace_id = $1 AND id = $2`,
-        [workspaceId, id],
-      )).rows[0];
-      return row ? reviewFromRow(row) : undefined;
-    },
-    getLatestReviewForDecision: async (on, workspaceId, decisionId) => {
-      const row = (await on.query<DecisionReviewRow>(
-        `SELECT ${REVIEW_COLS} FROM decision_reviews WHERE workspace_id = $1 AND decision_id = $2 ORDER BY created_at DESC, id COLLATE "C" DESC LIMIT 1`,
-        [workspaceId, decisionId],
-      )).rows[0];
-      return row ? reviewFromRow(row) : undefined;
-    },
-    listReviews: async (on, workspaceId, filter = {}) => {
-      const { query, params } = buildListReviewsSql("postgres", workspaceId, filter);
-      return (await on.query<DecisionReviewRow>(query, params)).rows.map(reviewFromRow);
-    },
+          reviewValues(review),
+        );
+      },
+      getReview: async (on, workspaceId, id) => {
+        const row = (
+          await on.query<DecisionReviewRow>(
+            `SELECT ${REVIEW_COLS} FROM decision_reviews WHERE workspace_id = $1 AND id = $2`,
+            [workspaceId, id],
+          )
+        ).rows[0];
+        return row ? reviewFromRow(row) : undefined;
+      },
+      getLatestReviewForDecision: async (on, workspaceId, decisionId) => {
+        const row = (
+          await on.query<DecisionReviewRow>(
+            `SELECT ${REVIEW_COLS} FROM decision_reviews WHERE workspace_id = $1 AND decision_id = $2 ORDER BY created_at DESC, id COLLATE "C" DESC LIMIT 1`,
+            [workspaceId, decisionId],
+          )
+        ).rows[0];
+        return row ? reviewFromRow(row) : undefined;
+      },
+      listReviews: async (on, workspaceId, filter = {}) => {
+        const { query, params } = buildListReviewsSql("postgres", workspaceId, filter);
+        return (await on.query<DecisionReviewRow>(query, params)).rows.map(reviewFromRow);
+      },
 
-    putRetentionHold: async (on, hold) => {
-      await on.query(
-        `INSERT INTO decision_retention_holds (${HOLD_COLS}) VALUES (${pgMarks(12)})
+      putRetentionHold: async (on, hold) => {
+        await on.query(
+          `INSERT INTO decision_retention_holds (${HOLD_COLS}) VALUES (${pgMarks(12)})
          ON CONFLICT (workspace_id, id) DO UPDATE SET
            decision_id = excluded.decision_id,
            project_id = excluded.project_id,
@@ -682,48 +693,56 @@ export function postgresProjectGovernance(database: PostgresDatabase): ProjectGo
            reason = excluded.reason,
            released_at = excluded.released_at,
            released_by = excluded.released_by`,
-        holdValues(hold),
-      );
-    },
-    getRetentionHold: async (on, workspaceId, id) => {
-      const row = (await on.query<DecisionRetentionHoldRow>(
-        `SELECT ${HOLD_COLS} FROM decision_retention_holds WHERE workspace_id = $1 AND id = $2`,
-        [workspaceId, id],
-      )).rows[0];
-      return row ? holdFromRow(row) : undefined;
-    },
-    listRetentionHolds: async (on, workspaceId, filter = {}) => {
-      const { query, params } = buildListHoldsSql("postgres", workspaceId, filter);
-      return (await on.query<DecisionRetentionHoldRow>(query, params)).rows.map(holdFromRow);
-    },
-    listActiveHoldsForDecisionOrProject: async (on, workspaceId, decisionId, projectId) => {
-      const rows = projectId
-        ? (await on.query<DecisionRetentionHoldRow>(
-            `SELECT ${HOLD_COLS} FROM decision_retention_holds
+          holdValues(hold),
+        );
+      },
+      getRetentionHold: async (on, workspaceId, id) => {
+        const row = (
+          await on.query<DecisionRetentionHoldRow>(
+            `SELECT ${HOLD_COLS} FROM decision_retention_holds WHERE workspace_id = $1 AND id = $2`,
+            [workspaceId, id],
+          )
+        ).rows[0];
+        return row ? holdFromRow(row) : undefined;
+      },
+      listRetentionHolds: async (on, workspaceId, filter = {}) => {
+        const { query, params } = buildListHoldsSql("postgres", workspaceId, filter);
+        return (await on.query<DecisionRetentionHoldRow>(query, params)).rows.map(holdFromRow);
+      },
+      listActiveHoldsForDecisionOrProject: async (on, workspaceId, decisionId, projectId) => {
+        const rows = projectId
+          ? (
+              await on.query<DecisionRetentionHoldRow>(
+                `SELECT ${HOLD_COLS} FROM decision_retention_holds
              WHERE workspace_id = $1 AND released_at IS NULL AND (decision_id = $2 OR project_id = $3)
              ORDER BY placed_at ASC, id COLLATE "C" ASC`,
-            [workspaceId, decisionId, projectId],
-          )).rows
-        : (await on.query<DecisionRetentionHoldRow>(
-            `SELECT ${HOLD_COLS} FROM decision_retention_holds
+                [workspaceId, decisionId, projectId],
+              )
+            ).rows
+          : (
+              await on.query<DecisionRetentionHoldRow>(
+                `SELECT ${HOLD_COLS} FROM decision_retention_holds
              WHERE workspace_id = $1 AND released_at IS NULL AND decision_id = $2
              ORDER BY placed_at ASC, id COLLATE "C" ASC`,
-            [workspaceId, decisionId],
-          )).rows;
-      return rows.map(holdFromRow);
+                [workspaceId, decisionId],
+              )
+            ).rows;
+        return rows.map(holdFromRow);
+      },
     },
-  }, {
-    joinMethods: [
-      "upsertType",
-      "getType",
-      "getTypeBySlug",
-      "getTypeByApprovalTemplateId",
-      "putReview",
-      "getReview",
-      "getLatestReviewForDecision",
-      "listReviews",
-      "putRetentionHold",
-      "listActiveHoldsForDecisionOrProject",
-    ],
-  });
+    {
+      joinMethods: [
+        "upsertType",
+        "getType",
+        "getTypeBySlug",
+        "getTypeByApprovalTemplateId",
+        "putReview",
+        "getReview",
+        "getLatestReviewForDecision",
+        "listReviews",
+        "putRetentionHold",
+        "listActiveHoldsForDecisionOrProject",
+      ],
+    },
+  );
 }

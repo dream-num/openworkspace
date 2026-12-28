@@ -1,8 +1,19 @@
-import type { InstalledInterfaceMeta, InterfacePackLayout, InterfacePaletteMeta, InterfaceThemeMode } from "@open-workspace/core/interface";
+import type {
+  InstalledInterfaceMeta,
+  InterfacePackLayout,
+  InterfacePaletteMeta,
+  InterfaceThemeMode,
+} from "@open-workspace/core/interface";
 import { createContext, useContext, useSyncExternalStore, type ComponentType } from "react";
-import type { CommandCatalog, EditorArrangement } from "./ui/arrange";
-import type { AppShellProps, EditorFrameProps, HomeFrameProps, PageSurfaceProps, ShellBarFrameProps } from "./frames/places";
+import type {
+  AppShellProps,
+  EditorFrameProps,
+  HomeFrameProps,
+  PageSurfaceProps,
+  ShellBarFrameProps,
+} from "./frames/places";
 import type { NavigationArrangement, NavigationEntry, NavigationPlace } from "./navigation";
+import type { CommandCatalog, EditorArrangement } from "./ui/arrange";
 import type { IconComponent } from "./ui/symbol";
 
 /*
@@ -86,7 +97,11 @@ export interface InterfacePack {
     weight: number;
     opticalSizes: readonly number[];
     /** Product artwork keyed by app id. Each color has a matching app-<id> symbol in the sprite. */
-    products?: { sprite: string; colors: Readonly<Partial<Record<string, string>>>; panelSymbols?: Readonly<Partial<Record<string, string>>> };
+    products?: {
+      sprite: string;
+      colors: Readonly<Partial<Record<string, string>>>;
+      panelSymbols?: Readonly<Partial<Record<string, string>>>;
+    };
     resolve?: (name: string) => IconComponent | undefined;
   };
   /** Capabilities describing how the pack's outer shell and file frames divide workspace places. */
@@ -110,7 +125,11 @@ export interface InterfacePack {
   };
   arrange?: {
     editor?(kind: string, commands: CommandCatalog<unknown>, own: EditorArrangement): EditorArrangement | undefined;
-    navigation?(place: NavigationPlace, entries: readonly NavigationEntry[], own: NavigationArrangement): NavigationArrangement | undefined;
+    navigation?(
+      place: NavigationPlace,
+      entries: readonly NavigationEntry[],
+      own: NavigationArrangement,
+    ): NavigationArrangement | undefined;
   };
 }
 
@@ -153,14 +172,18 @@ function notifyPackChange() {
  */
 export function registerPresentationOption(id: string, allowed: readonly string[], defaultValue: string): void {
   if (!allowed.includes(defaultValue)) {
-    throw new Error(`Presentation option "${id}" default "${defaultValue}" is not in allowed values [${allowed.join(", ")}].`);
+    throw new Error(
+      `Presentation option "${id}" default "${defaultValue}" is not in allowed values [${allowed.join(", ")}].`,
+    );
   }
   presentationOptions.set(id, { allowed: [...allowed], defaultValue });
   // If a pack was installed before a lazy module registered its option, validate it now and warn if invalid.
   if (installed?.presentation && Object.hasOwn(installed.presentation, id)) {
     const value = installed.presentation[id];
     if (!allowed.includes(value)) {
-      console.error(`Interface pack "${installed.id}" supplied undeclared presentation "${id}=${value}" (allowed: ${allowed.join(", ")}). Falling back to "${defaultValue}".`);
+      console.error(
+        `Interface pack "${installed.id}" supplied undeclared presentation "${id}=${value}" (allowed: ${allowed.join(", ")}). Falling back to "${defaultValue}".`,
+      );
     }
   }
   notifyPackChange();
@@ -194,7 +217,9 @@ export function usePresentation(id: string, fallback = ""): string {
   return useSyncExternalStore(
     (listener) => {
       packListeners.add(listener);
-      return () => { packListeners.delete(listener); };
+      return () => {
+        packListeners.delete(listener);
+      };
     },
     () => presentationValue(id, fallback),
     () => presentationValue(id, fallback),
@@ -236,10 +261,15 @@ export function loadSkinPart(part: SkinPart): Promise<void> {
   }
   let pending = cache.get(part);
   if (!pending) {
-    pending = Promise.resolve().then(loader).then(() => undefined, (error) => {
-      cache.delete(part);
-      console.error(`The interface pack "${pack.id}" could not load skin part "${part}".`, error);
-    });
+    pending = Promise.resolve()
+      .then(loader)
+      .then(
+        () => undefined,
+        (error) => {
+          cache.delete(part);
+          console.error(`The interface pack "${pack.id}" could not load skin part "${part}".`, error);
+        },
+      );
     cache.set(part, pending);
   }
   return pending;
@@ -302,7 +332,9 @@ function emitAppearance() {
 
 export function subscribeAppearance(listener: () => void): () => void {
   appearanceListeners.add(listener);
-  return () => { appearanceListeners.delete(listener); };
+  return () => {
+    appearanceListeners.delete(listener);
+  };
 }
 
 export const currentAppearance = (): AppearanceSnapshot => appearanceSnapshot;
@@ -312,7 +344,9 @@ export function useAppearance(): AppearanceSnapshot {
 }
 
 /** Synchronizes `<meta name="theme-color">` and `:root` `color-scheme` with the active pack, theme, and palette. */
-export function syncThemeColor(root: HTMLElement | undefined = typeof document !== "undefined" ? document.documentElement : undefined): void {
+export function syncThemeColor(
+  root: HTMLElement | undefined = typeof document !== "undefined" ? document.documentElement : undefined,
+): void {
   if (!root || typeof document === "undefined") return;
   const resolved = root.dataset.theme === "dark" ? "dark" : "light";
   root.style.colorScheme = resolved;
@@ -321,9 +355,12 @@ export function syncThemeColor(root: HTMLElement | undefined = typeof document !
   const selectedPalette = (installed?.palettes ?? desc?.palettes)?.find((entry) => entry.id === activePalette);
   // Prefer pack chrome swatch for multi-palette packs when set, else pack themeColor.
   const fallback = colors?.[resolved] ?? (resolved === "dark" ? "#131314" : "#f8fafd");
-  const color = selectedPalette && (installed?.palettes?.length ?? desc?.palettes?.length ?? 0) > 1
-    ? (resolved === "dark" ? (selectedPalette.darkSwatch ?? fallback) : selectedPalette.swatch)
-    : fallback;
+  const color =
+    selectedPalette && (installed?.palettes?.length ?? desc?.palettes?.length ?? 0) > 1
+      ? resolved === "dark"
+        ? (selectedPalette.darkSwatch ?? fallback)
+        : selectedPalette.swatch
+      : fallback;
   let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement("meta");
@@ -334,7 +371,10 @@ export function syncThemeColor(root: HTMLElement | undefined = typeof document !
 }
 
 /** Applies `system`, `light`, or `dark` theme mode without remounting any React tree or editor. */
-export function applyThemeMode(mode: InterfaceThemeMode, root: HTMLElement | undefined = typeof document !== "undefined" ? document.documentElement : undefined): void {
+export function applyThemeMode(
+  mode: InterfaceThemeMode,
+  root: HTMLElement | undefined = typeof document !== "undefined" ? document.documentElement : undefined,
+): void {
   activeThemeMode = mode;
   if (systemMediaQuery && systemMediaListener) {
     systemMediaQuery.removeEventListener("change", systemMediaListener);
@@ -372,7 +412,8 @@ export function applyPalette(
   const desc = packDescriptor(installed?.id);
   const available = installed?.palettes ?? desc?.palettes ?? [];
   const defaultId = installed?.defaultPalette ?? desc?.defaultPalette ?? available[0]?.id ?? "default";
-  const resolved = palette && (!available.length || available.some((entry) => entry.id === palette)) ? palette : defaultId;
+  const resolved =
+    palette && (!available.length || available.some((entry) => entry.id === palette)) ? palette : defaultId;
   activePalette = resolved;
   if (options?.locked !== undefined) activePaletteLocked = options.locked;
   if (root) {

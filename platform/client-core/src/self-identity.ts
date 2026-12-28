@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { OWN_ACCOUNTS } from "@open-workspace/core/accounts";
 import type { Session, User } from "@open-workspace/core/api";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
+import { useEffect, useState } from "react";
 
 export interface SelfIdentityDetails {
   departmentPath?: string;
@@ -59,7 +59,11 @@ export function workspaceRoleMessage(role: WorkspaceRole | undefined): string | 
 /** Turns a slash-delimited department path such as `/Engineering/Core` into `Engineering / Core`. */
 export function formatDepartmentPath(path: string | undefined): string {
   if (!path) return "";
-  return path.split("/").map((segment) => segment.trim()).filter(Boolean).join(" / ");
+  return path
+    .split("/")
+    .map((segment) => segment.trim())
+    .filter(Boolean)
+    .join(" / ");
 }
 
 /** Formats optional department path and job title into one compact identity line. */
@@ -84,12 +88,13 @@ function prefetchSelfIdentity(key: string, userId: string): void {
   entry.pending = import("./people/directory")
     .then(({ readCard }) => readCard(userId))
     .then((card) => {
-      const details: SelfIdentityDetails | null = card && card.kind === "person"
-        ? {
-            departmentPath: card.departmentPath?.trim() || undefined,
-            title: card.title?.trim() || undefined,
-          }
-        : null;
+      const details: SelfIdentityDetails | null =
+        card && card.kind === "person"
+          ? {
+              departmentPath: card.departmentPath?.trim() || undefined,
+              title: card.title?.trim() || undefined,
+            }
+          : null;
       const value = details && (details.departmentPath || details.title) ? details : null;
       if (cache.get(key) === entry) {
         entry.at = Date.now();
@@ -127,7 +132,9 @@ export function useSelfIdentity(session: Session | null | undefined): SelfIdenti
   useEffect(() => {
     const update = () => setVersion((n) => n + 1);
     listeners.add(update);
-    return () => { listeners.delete(update); };
+    return () => {
+      listeners.delete(update);
+    };
   }, []);
 
   useEffect(() => {

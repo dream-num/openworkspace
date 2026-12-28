@@ -12,15 +12,35 @@ function FileCard({ id }: { id: string }) {
   const [file, setFile] = useState<WorkspaceFile | null>();
   useEffect(() => {
     let active = true;
-    fileAsNow(id).then((file) => { if (active) setFile(file); }, () => { if (active) setFile(null); });
-    return () => { active = false; };
+    fileAsNow(id).then(
+      (file) => {
+        if (active) setFile(file);
+      },
+      () => {
+        if (active) setFile(null);
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, [id]);
   if (file === undefined) return null;
   if (!file) return <span>{t("workspace.resourceCard.restricted")}</span>;
-  return <a className="ow-rc ow-rc-head" href={filePath(file)}><ProductIcon kind={file.kind} size={24}/><UserText>{file.name}</UserText></a>;
+  return (
+    <a className="ow-rc ow-rc-head" href={filePath(file)}>
+      <ProductIcon kind={file.kind} size={24} />
+      <UserText>{file.name}</UserText>
+    </a>
+  );
 }
 
 export function DriveLinkCards({ text = "", files = [] }: { text?: string; files?: readonly string[] }) {
   const links = extractWorkspaceLinks(text, { limit: 20 }).filter(({ ref }) => isDriveFileCardType(ref.type));
-  return <>{[...new Set([...files, ...links.map(({ ref }) => ref.id)])].map((id) => <FileCard key={id} id={id}/>)}</>;
+  return (
+    <>
+      {[...new Set([...files, ...links.map(({ ref }) => ref.id)])].map((id) => (
+        <FileCard key={id} id={id} />
+      ))}
+    </>
+  );
 }

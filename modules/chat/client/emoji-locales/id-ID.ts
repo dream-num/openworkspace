@@ -1573,7 +1573,7 @@ export default {
   "🆑": "tombol CL",
   "🆒": "tombol COOL",
   "🆓": "tombol FREE",
-  "ℹ️": "informasi",
+  ℹ️: "informasi",
   "🆔": "tombol ID",
   "Ⓜ️": "M dalam lingkaran",
   "🆕": "tombol NEW",

@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "طلب عام",
-    "description": "اكتب مقترحًا وأرفق المستندات الداعمة.",
+    name: "طلب عام",
+    description: "اكتب مقترحًا وأرفق المستندات الداعمة.",
     "field.reason": "المقترح",
-    "node.manager": "مراجعة المدير"
+    "node.manager": "مراجعة المدير",
   },
   "simple-leave": {
-    "name": "إجازة",
-    "description": "اختر التواريخ ورتّب من ينوب عنك في غيابك.",
+    name: "إجازة",
+    description: "اختر التواريخ ورتّب من ينوب عنك في غيابك.",
     "field.startDate": "تاريخ البدء",
     "field.endDate": "تاريخ الانتهاء",
     "field.reason": "ملاحظات التسليم",
-    "node.manager": "مراجعة المدير"
+    "node.manager": "مراجعة المدير",
   },
   "simple-expenses": {
-    "name": "استرداد المصاريف",
-    "description": "أرسل المبلغ الإجمالي مع الإيصالات.",
+    name: "استرداد المصاريف",
+    description: "أرسل المبلغ الإجمالي مع الإيصالات.",
     "field.reason": "التفاصيل",
     "field.amount": "المبلغ",
     "field.currency": "العملة",
-    "node.manager": "مراجعة المدير"
+    "node.manager": "مراجعة المدير",
   },
   "simple-purchase": {
-    "name": "شراء",
-    "description": "وضّح ما تحتاجه والتكلفة التقديرية.",
+    name: "شراء",
+    description: "وضّح ما تحتاجه والتكلفة التقديرية.",
     "field.reason": "تفاصيل الشراء",
     "field.amount": "المبلغ",
     "field.currency": "العملة",
-    "node.manager": "مراجعة المدير"
+    "node.manager": "مراجعة المدير",
   },
   "expense-claim": {
-    "name": "طلب استرداد المصاريف",
-    "description": "فصّل مصاريف العمل المطلوب استردادها ليحسب الخادم الإجمالي. تُحال الطلبات التي تتجاوز 10,000 إلى رئيس القسم بعد مراجعة المدير.",
+    name: "طلب استرداد المصاريف",
+    description:
+      "فصّل مصاريف العمل المطلوب استردادها ليحسب الخادم الإجمالي. تُحال الطلبات التي تتجاوز 10,000 إلى رئيس القسم بعد مراجعة المدير.",
     "field.title": "عنوان المصروف",
     "field.title.placeholder": "استرداد نفقات زيارة العملاء في الربع الرابع",
     "field.currency": "العملة",
@@ -49,11 +50,11 @@ export default {
     "node.branch-high-value.legacy": "تصعيد المبالغ الكبيرة إلى المالية",
     "branch.over-10000": "الإجمالي يتجاوز 10,000",
     "node.step-finance-head": "موافقة رئيس القسم (أكثر من 10,000)",
-    "node.step-finance-head.legacy": "موافقة المالية (أكثر من 10,000)"
+    "node.step-finance-head.legacy": "موافقة المالية (أكثر من 10,000)",
   },
   "leave-request": {
-    "name": "طلب إجازة",
-    "description": "اطلب إجازة سنوية أو مرضية أو شخصية أو والدية. تُحال الإجازات التي تتجاوز 5 أيام إلى رئيس القسم.",
+    name: "طلب إجازة",
+    description: "اطلب إجازة سنوية أو مرضية أو شخصية أو والدية. تُحال الإجازات التي تتجاوز 5 أيام إلى رئيس القسم.",
     "field.leaveType": "نوع الإجازة",
     "field.leaveType.option.0": "سنوية",
     "field.leaveType.option.1": "مرضية",
@@ -67,11 +68,11 @@ export default {
     "node.step-manager": "موافقة المدير المباشر",
     "node.branch-long-leave": "تصعيد الإجازات الطويلة",
     "branch.over-5-days": "أكثر من 5 أيام",
-    "node.step-dept-head": "موافقة رئيس القسم"
+    "node.step-dept-head": "موافقة رئيس القسم",
   },
   "business-trip": {
-    "name": "رحلة عمل",
-    "description": "احصل على موافقة مسبقة على خط السير والميزانية التقديرية. ما يتجاوز 5,000 يتطلب موافقة رئيس القسم.",
+    name: "رحلة عمل",
+    description: "احصل على موافقة مسبقة على خط السير والميزانية التقديرية. ما يتجاوز 5,000 يتطلب موافقة رئيس القسم.",
     "field.destination": "الوجهة",
     "field.startDate": "تاريخ المغادرة",
     "field.endDate": "تاريخ العودة",
@@ -81,11 +82,11 @@ export default {
     "node.step-manager": "موافقة المدير المباشر",
     "node.branch-trip-cost": "ميزانية سفر مرتفعة",
     "branch.over-5000": "التكلفة التقديرية تتجاوز 5,000",
-    "node.step-dept-head": "موافقة رئيس القسم"
+    "node.step-dept-head": "موافقة رئيس القسم",
   },
   "purchase-request": {
-    "name": "طلب شراء",
-    "description": "اشترِ سلعًا أو برامج بأسعار مفصلة لكل بند مع تصعيد الطلب إداريًا وفق حدود تفويض الصلاحيات (DoA).",
+    name: "طلب شراء",
+    description: "اشترِ سلعًا أو برامج بأسعار مفصلة لكل بند مع تصعيد الطلب إداريًا وفق حدود تفويض الصلاحيات (DoA).",
     "field.vendor": "اسم المورّد",
     "field.category": "فئة الشراء",
     "field.category.option.0": "برامج",
@@ -100,11 +101,11 @@ export default {
     "field.items.column.subtotal": "المجموع الفرعي",
     "field.totalAmount": "إجمالي مبلغ الشراء",
     "field.justification": "مبرر العمل",
-    "node.step-doa-chain": "سلسلة موافقة DoA (حتى كفاية الصلاحية)"
+    "node.step-doa-chain": "سلسلة موافقة DoA (حتى كفاية الصلاحية)",
   },
   "contract-review": {
-    "name": "مراجعة العقد",
-    "description": "تُحال العقود قبل التوقيع إلى المدير المباشر ثم إلى رئيس القسم.",
+    name: "مراجعة العقد",
+    description: "تُحال العقود قبل التوقيع إلى المدير المباشر ثم إلى رئيس القسم.",
     "field.counterparty": "الطرف المقابل",
     "field.contractType": "نوع العقد",
     "field.contractType.option.0": "MSA",
@@ -117,11 +118,12 @@ export default {
     "field.effectiveDate": "تاريخ السريان",
     "field.summary": "البنود الأساسية وملخص المخاطر",
     "node.step-manager": "مراجعة المدير المباشر",
-    "node.step-dept-head": "مراجعة رئيس القسم"
+    "node.step-dept-head": "مراجعة رئيس القسم",
   },
   "engagement-signoff-discount": {
-    "name": "اعتماد المشروع والموافقة على الخصم",
-    "description": "اعتمد بيانات العمل الجديدة والتزامات الرسوم الثابتة والخصومات غير القياسية على قائمة الأسعار قبل إرسالها للعميل.",
+    name: "اعتماد المشروع والموافقة على الخصم",
+    description:
+      "اعتمد بيانات العمل الجديدة والتزامات الرسوم الثابتة والخصومات غير القياسية على قائمة الأسعار قبل إرسالها للعميل.",
     "field.clientName": "اسم العميل",
     "field.engagementTitle": "عنوان المشروع",
     "field.feeStructure": "هيكل الرسوم",
@@ -139,11 +141,12 @@ export default {
     "node.step-practice-lead": "مراجعة مسؤول النشاط",
     "node.branch-partner-signoff": "الإحالة إلى الشريك إذا تجاوز الخصم 15% أو القيمة 50,000",
     "branch.partner-required": "الخصم يتجاوز 15% أو القيمة تتجاوز 50,000",
-    "node.step-partner": "اعتماد شريك المشروع"
+    "node.step-partner": "اعتماد شريك المشروع",
   },
   "campaign-budget-release": {
-    "name": "اعتماد ميزانية الحملة والنشر الخارجي",
-    "description": "اعتمد ميزانيات الحملات المدفوعة والمواد الإبداعية والبيانات الصحفية أو منشورات التواصل قبل الإطلاق الخارجي.",
+    name: "اعتماد ميزانية الحملة والنشر الخارجي",
+    description:
+      "اعتمد ميزانيات الحملات المدفوعة والمواد الإبداعية والبيانات الصحفية أو منشورات التواصل قبل الإطلاق الخارجي.",
     "field.campaignName": "عنوان الحملة أو المنشور",
     "field.channel": "القناة الرئيسية",
     "field.channel.option.0": "البحث المدفوع / التواصل الاجتماعي",
@@ -161,11 +164,11 @@ export default {
     "node.step-campaign-lead": "مراجعة مسؤول الحملة",
     "node.branch-brand-director": "موافقة مدير العلامة إذا تجاوز الإنفاق 10,000 أو نُشر بيان صحفي أو شعار خارجيًا",
     "branch.director-signoff": "الميزانية تتجاوز 10,000 أو نشر إعلامي خارجي",
-    "node.step-brand-director": "اعتماد مدير العلامة التجارية"
+    "node.step-brand-director": "اعتماد مدير العلامة التجارية",
   },
   "carrier-emergency-freight": {
-    "name": "اعتماد الناقلين الجدد والشحن الطارئ",
-    "description": "اعتمد ناقلين جددًا أو تكاليف شحن سريع جوًا أو بشاحنة مخصصة تتجاوز ميزانية المسار المعتادة.",
+    name: "اعتماد الناقلين الجدد والشحن الطارئ",
+    description: "اعتمد ناقلين جددًا أو تكاليف شحن سريع جوًا أو بشاحنة مخصصة تتجاوز ميزانية المسار المعتادة.",
     "field.requestType": "نوع الطلب",
     "field.requestType.option.0": "تسجيل ناقل",
     "field.requestType.option.1": "شحن جوي طارئ",
@@ -180,11 +183,11 @@ export default {
     "node.step-wh-supervisor": "مراجعة مشرف المستودع أو الشحن",
     "node.branch-sc-director": "اعتماد مدير سلسلة الإمداد لما فوق 5,000 أو لناقل جديد",
     "branch.director-required": "التكلفة تتجاوز 5,000 أو إضافة ناقل",
-    "node.step-sc-director": "موافقة مدير سلسلة الإمداد"
+    "node.step-sc-director": "موافقة مدير سلسلة الإمداد",
   },
   "variation-order-payment-cert": {
-    "name": "أمر تغيير وشهادة دفع مرحلي",
-    "description": "اعتمد أوامر تغيير البناء وشهادات الدفع المرحلية للمقاولين الفرعيين بعد تحقق مسّاح الكميات.",
+    name: "أمر تغيير وشهادة دفع مرحلي",
+    description: "اعتمد أوامر تغيير البناء وشهادات الدفع المرحلية للمقاولين الفرعيين بعد تحقق مسّاح الكميات.",
     "field.projectCode": "رمز المشروع / WBS",
     "field.certificateType": "نوع الشهادة",
     "field.certificateType.option.0": "أمر تغيير (VO)",
@@ -198,11 +201,12 @@ export default {
     "node.step-qs-review": "تحقق كبير مسّاحي الكميات أو مدير الموقع",
     "node.branch-project-director": "اعتماد مدير المشروع لما فوق 25,000 أو عند وجود تأخير",
     "branch.director-approval": "المبلغ يتجاوز 25,000 أو التأخير أكبر من صفر يوم",
-    "node.step-project-director": "موافقة مدير المشروع"
+    "node.step-project-director": "موافقة مدير المشروع",
   },
   "medical-supply-requisition": {
-    "name": "طلب مستلزمات طبية",
-    "description": "اطلب تجديد مخزون المستهلكات السريرية أو اللقاحات أو كواشف التشخيص مع توجيه الطلب حسب سلسلة التبريد والاستعجال.",
+    name: "طلب مستلزمات طبية",
+    description:
+      "اطلب تجديد مخزون المستهلكات السريرية أو اللقاحات أو كواشف التشخيص مع توجيه الطلب حسب سلسلة التبريد والاستعجال.",
     "field.clinicUnit": "الوحدة السريرية",
     "field.clinicUnit.option.0": "الرعاية الأولية",
     "field.clinicUnit.option.1": "التمريض والإجراءات",
@@ -221,11 +225,12 @@ export default {
     "node.step-ops-manager": "مراجعة عمليات العيادة أو الصيدلية",
     "node.branch-medical-director": "اعتماد المدير الطبي لما فوق 3,000 أو في الطوارئ",
     "branch.director-signoff": "الإجمالي يتجاوز 3,000 أو حالة طارئة",
-    "node.step-medical-director": "موافقة المدير الطبي"
+    "node.step-medical-director": "موافقة المدير الطبي",
   },
   "clinical-incident-review": {
-    "name": "مراجعة حادث سريري",
-    "description": "سجّل حوادث السلامة السريرية أو الحوادث الوشيكة بعد إزالة معلومات الهوية وأحلها إلى المدير الطبي وقسم الجودة للمراجعة.",
+    name: "مراجعة حادث سريري",
+    description:
+      "سجّل حوادث السلامة السريرية أو الحوادث الوشيكة بعد إزالة معلومات الهوية وأحلها إلى المدير الطبي وقسم الجودة للمراجعة.",
     "field.incidentDate": "تاريخ الحادث",
     "field.severity": "درجة الخطورة",
     "field.severity.option.0": "حادث وشيك",
@@ -238,11 +243,11 @@ export default {
     "field.summary": "ملخص منزوع الهوية وإجراءات الاحتواء الفوري",
     "field.preventiveAction": "تحديث وقائي مقترح",
     "node.step-nurse-ops": "مراجعة مشرف الوحدة",
-    "node.step-med-director": "إغلاق من المدير الطبي وقسم الجودة"
+    "node.step-med-director": "إغلاق من المدير الطبي وقسم الجودة",
   },
   "course-launch-approval": {
-    "name": "اعتماد إطلاق دورة جديدة",
-    "description": "راجع واعتمد منهاج الدورة الجديدة وتوزيع المدرّسين والعدد المستهدف قبل فتح التسجيل.",
+    name: "اعتماد إطلاق دورة جديدة",
+    description: "راجع واعتمد منهاج الدورة الجديدة وتوزيع المدرّسين والعدد المستهدف قبل فتح التسجيل.",
     "field.courseTitle": "عنوان الدورة",
     "field.modality": "طريقة التدريس",
     "field.modality.option.0": "حضوري",
@@ -254,11 +259,11 @@ export default {
     "field.instructorLead": "المدرّس الرئيسي",
     "field.syllabusSummary": "نتائج التعلم والمدة وملخص التقييم",
     "node.step-faculty-lead": "مراجعة مسؤول المناهج",
-    "node.step-academic-dean": "اعتماد العميد الأكاديمي"
+    "node.step-academic-dean": "اعتماد العميد الأكاديمي",
   },
   "scholarship-refund-approval": {
-    "name": "اعتماد المنح الدراسية واسترداد الرسوم",
-    "description": "اعتمد منح التفوق أو الحاجة واسترداد الرسوم الدراسية وفق جدول المؤسسة.",
+    name: "اعتماد المنح الدراسية واسترداد الرسوم",
+    description: "اعتمد منح التفوق أو الحاجة واسترداد الرسوم الدراسية وفق جدول المؤسسة.",
     "field.requestKind": "نوع الطلب",
     "field.requestKind.option.0": "منحة تفوق",
     "field.requestKind.option.1": "مساعدة حسب الحاجة",
@@ -274,6 +279,6 @@ export default {
     "node.step-coordinator": "مراجعة منسق البرنامج أو القبول",
     "node.branch-admissions-dean": "التصعيد لما فوق 1,000 أو عند استثناء من السياسة",
     "branch.escalate-high": "المبلغ يتجاوز 1,000 أو استثناء من السياسة",
-    "node.step-dean-admissions": "اعتماد مسؤول القبول أو العميد"
-  }
+    "node.step-dean-admissions": "اعتماد مسؤول القبول أو العميد",
+  },
 };

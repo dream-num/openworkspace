@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { appName, appOfKind, describe } from "@open-workspace/client-core/apps";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -10,6 +9,7 @@ import { composing, embedded, limited, limitedInput, NAME_LENGTH, UserText } fro
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { editorsFor } from "@open-workspace/client-core/uploads";
+import { useState } from "react";
 import { editUpload } from "./edit-upload";
 
 function productName(kind: Kind) {
@@ -18,7 +18,12 @@ function productName(kind: Kind) {
 }
 
 /** The upload notice, file menu and read-only viewer all keep their place when a copy opens. */
-export function EditCopyDialog({ file, initialKind, previewSnapshot, onClose }: {
+export function EditCopyDialog({
+  file,
+  initialKind,
+  previewSnapshot,
+  onClose,
+}: {
   file: WorkspaceFile;
   initialKind: Kind;
   previewSnapshot?: unknown;
@@ -71,45 +76,94 @@ export function EditCopyDialog({ file, initialKind, previewSnapshot, onClose }: 
     }
   }
 
-  if (created) return <Dialog title={t("drive.fileCopied")} className="dv-copy-dialog" onClose={onClose}>
-    <p className="dv-copy-body"><UserText>{created.name}</UserText></p>
-    <div className="dialog-actions">
-      <Button onClick={onClose}>{t("drive.close")}</Button>
-      <Button variant="filled" href={filePath(created)} target="_blank" rel="noopener noreferrer" onClick={onClose}>
-        {t("drive.openInNewTab")}
-      </Button>
-    </div>
-  </Dialog>;
-
-  return <Dialog title={t("drive.copyDialog.title")} className="dv-copy-dialog" onClose={() => { if (!busy) onClose(); }}>
-    <form className="dv-copy-form" data-testid="drive-edit-copy-dialog" onSubmit={event => {
-      event.preventDefault();
-      void action.run("copy", create);
-    }}>
-      <p className="dv-copy-body">{t("drive.copyDialog.body", { name: embedded(file.name), app: productName(kind) })}</p>
-      <label className="dv-copy-field">
-        <span>{t("drive.copyDialog.nameLabel")}</span>
-        <input type="text" value={name} dir="auto" disabled={busy} required
-          onChange={event => setName(limitedInput(event, NAME_LENGTH))}
-          onKeyDown={event => { if (event.key === "Enter" && composing(event)) event.preventDefault(); }}/>
-      </label>
-      {editors.length > 1 && <div className="dv-copy-apps" role="radiogroup" aria-label={t("drive.copyDialog.appLabel")}>
-        <span className="dv-copy-apps-label">{t("drive.copyDialog.appLabel")}</span>
-        <div className="dv-copy-app-pills">
-          {editors.map(editor => <button key={editor} type="button" role="radio" aria-checked={kind === editor}
-            className={`dv-copy-app-pill${kind === editor ? " active" : ""}`} disabled={busy} onClick={() => setKind(editor)}>
-            <ProductIcon kind={editor} size={18}/>
-            <span>{productName(editor)}</span>
-          </button>)}
+  if (created)
+    return (
+      <Dialog title={t("drive.fileCopied")} className="dv-copy-dialog" onClose={onClose}>
+        <p className="dv-copy-body">
+          <UserText>{created.name}</UserText>
+        </p>
+        <div className="dialog-actions">
+          <Button onClick={onClose}>{t("drive.close")}</Button>
+          <Button variant="filled" href={filePath(created)} target="_blank" rel="noopener noreferrer" onClick={onClose}>
+            {t("drive.openInNewTab")}
+          </Button>
         </div>
-      </div>}
-      {error && <p className="error" role="alert">{error}</p>}
-      <div className="dialog-actions">
-        <Button disabled={busy} onClick={onClose}>{t("workspace.cancel")}</Button>
-        <Button type="submit" variant="filled" data-testid="drive-edit-copy-confirm" {...action.button("copy", disabled)}>
-          {t(busy ? "drive.copyDialog.creating" : "drive.copyDialog.confirm")}
-        </Button>
-      </div>
-    </form>
-  </Dialog>;
+      </Dialog>
+    );
+
+  return (
+    <Dialog
+      title={t("drive.copyDialog.title")}
+      className="dv-copy-dialog"
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+    >
+      <form
+        className="dv-copy-form"
+        data-testid="drive-edit-copy-dialog"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void action.run("copy", create);
+        }}
+      >
+        <p className="dv-copy-body">
+          {t("drive.copyDialog.body", { name: embedded(file.name), app: productName(kind) })}
+        </p>
+        <label className="dv-copy-field">
+          <span>{t("drive.copyDialog.nameLabel")}</span>
+          <input
+            type="text"
+            value={name}
+            dir="auto"
+            disabled={busy}
+            required
+            onChange={(event) => setName(limitedInput(event, NAME_LENGTH))}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && composing(event)) event.preventDefault();
+            }}
+          />
+        </label>
+        {editors.length > 1 && (
+          <div className="dv-copy-apps" role="radiogroup" aria-label={t("drive.copyDialog.appLabel")}>
+            <span className="dv-copy-apps-label">{t("drive.copyDialog.appLabel")}</span>
+            <div className="dv-copy-app-pills">
+              {editors.map((editor) => (
+                <button
+                  key={editor}
+                  type="button"
+                  role="radio"
+                  aria-checked={kind === editor}
+                  className={`dv-copy-app-pill${kind === editor ? " active" : ""}`}
+                  disabled={busy}
+                  onClick={() => setKind(editor)}
+                >
+                  <ProductIcon kind={editor} size={18} />
+                  <span>{productName(editor)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="dialog-actions">
+          <Button disabled={busy} onClick={onClose}>
+            {t("workspace.cancel")}
+          </Button>
+          <Button
+            type="submit"
+            variant="filled"
+            data-testid="drive-edit-copy-confirm"
+            {...action.button("copy", disabled)}
+          >
+            {t(busy ? "drive.copyDialog.creating" : "drive.copyDialog.confirm")}
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
 }

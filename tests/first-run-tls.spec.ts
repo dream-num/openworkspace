@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
+import { expect, test } from "@playwright/test";
 import { initializeLanHttps } from "../platform/server-core/src/tls/lan.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
@@ -13,26 +13,33 @@ import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support
  */
 
 function hostPrivateIpv4(): string | undefined {
-  return Object.values(networkInterfaces()).flat().find(entry =>
-    entry?.family === "IPv4" && !entry.internal &&
-    /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(entry.address),
-  )?.address;
+  return Object.values(networkInterfaces())
+    .flat()
+    .find(
+      (entry) =>
+        entry?.family === "IPv4" &&
+        !entry.internal &&
+        /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(entry.address),
+    )?.address;
 }
 
-test("OPS-AT-04: first-run setup warns on insecure LAN HTTP and links straight to local HTTPS trust without requesting capture", async ({ page }) => {
+test("OPS-AT-04: first-run setup warns on insecure LAN HTTP and links straight to local HTTPS trust without requesting capture", async ({
+  page,
+}) => {
   test.setTimeout(90_000);
   const server = await freshServer(CORE);
   try {
-    await page.route(/^https?:\/\/192\.168\.50\.10(?::\d+)?\//, async route => {
+    await page.route(/^https?:\/\/192\.168\.50\.10(?::\d+)?\//, async (route) => {
       const url = new URL(route.request().url());
       const response = await route.fetch({ url: server.origin + url.pathname + url.search });
       await route.fulfill({ response });
     });
     await page.addInitScript(() => {
-      if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = async () => {
-        document.documentElement.dataset.captureRequested = "true";
-        throw new Error("Setup must not request a camera or microphone.");
-      };
+      if (navigator.mediaDevices)
+        navigator.mediaDevices.getUserMedia = async () => {
+          document.documentElement.dataset.captureRequested = "true";
+          throw new Error("Setup must not request a camera or microphone.");
+        };
     });
 
     // Insecure LAN HTTP origin: warning shown with direct link to Admin HTTPS & device trust.
@@ -58,7 +65,9 @@ test("OPS-AT-04: first-run setup warns on insecure LAN HTTP and links straight t
   }
 });
 
-test("OPS-AT-02: Admin HTTPS and device trust serves one-click OS trust downloads and renders the phone enrollment QR code", async ({ page }) => {
+test("OPS-AT-02: Admin HTTPS and device trust serves one-click OS trust downloads and renders the phone enrollment QR code", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const server = await freshServer(CORE);
   try {

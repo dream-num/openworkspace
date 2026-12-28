@@ -11,7 +11,8 @@ export default {
   "calendar.bookMail.passcode": "Prístupový kód stretnutia: {password}",
   "calendar.bookMail.privacy": "Túto správu nezdieľajte. Ktokoľvek s odkazom pre hostí môže zrušiť váš termín.",
   "calendar.bookMail.reminder": "{title} — pripomenutie termínu",
-  "calendar.bookMail.visitorReminder": "Ak sa chcete pripojiť bez prihlásenia, použite súkromný odkaz na stretnutie a kód z potvrdenia rezervácie.",
+  "calendar.bookMail.visitorReminder":
+    "Ak sa chcete pripojiť bez prihlásenia, použite súkromný odkaz na stretnutie a kód z potvrdenia rezervácie.",
   "calendar.import.booking": "Rezervácia hotela",
   "calendar.import.confirmation": "Potvrdenie: {code}",
   "calendar.import.event": "Udalosť",
@@ -21,14 +22,19 @@ export default {
   "calendar.import.invitation": "Pozvánka v kalendári",
   "calendar.import.reservation": "Rezervácia",
   "calendar.import.stay": "Pobyt v zariadení {hotel}",
-  "calendar.insightsDisabled": "Analýza času je vo vašej organizácii vypnutá. Správca ju môže zapnúť v časti Správa › Aplikácie › Kalendár.",
+  "calendar.insightsDisabled":
+    "Analýza času je vo vašej organizácii vypnutá. Správca ju môže zapnúť v časti Správa › Aplikácie › Kalendár.",
   "calendar.invitation.cancelled": "{actor} ruší {hasTitle, select, yes {„{title}“} other {udalosť}}",
-  "calendar.invitation.cancelledOccurrence": "{actor} ruší jeden výskyt udalosti {hasTitle, select, yes {„{title}“} other {v kalendári}}",
+  "calendar.invitation.cancelledOccurrence":
+    "{actor} ruší jeden výskyt udalosti {hasTitle, select, yes {„{title}“} other {v kalendári}}",
   "calendar.invitation.changed": "{actor} mení čas udalosti {hasTitle, select, yes {„{title}“} other {v kalendári}}",
-  "calendar.invitation.changedOccurrence": "{actor} mení čas jedného výskytu udalosti {hasTitle, select, yes {„{title}“} other {v kalendári}}",
+  "calendar.invitation.changedOccurrence":
+    "{actor} mení čas jedného výskytu udalosti {hasTitle, select, yes {„{title}“} other {v kalendári}}",
   "calendar.invitation.new": "{actor} vás pozýva na {hasTitle, select, yes {„{title}“} other {udalosť}}",
-  "calendar.invitation.newOccurrence": "{actor} vás pozýva na jeden výskyt udalosti {hasTitle, select, yes {„{title}“} other {v kalendári}}",
-  "calendar.invitation.when": "{allDay, select, yes {{start}, celý deň} other {{start}}}{repeats, select, yes {, opakovane} other {}}",
+  "calendar.invitation.newOccurrence":
+    "{actor} vás pozýva na jeden výskyt udalosti {hasTitle, select, yes {„{title}“} other {v kalendári}}",
+  "calendar.invitation.when":
+    "{allDay, select, yes {{start}, celý deň} other {{start}}}{repeats, select, yes {, opakovane} other {}}",
   "calendar.invitationMail.cancelled": "Zrušené: {title}",
   "calendar.invitationMail.subject": "Pozvánka: {title}",
   "calendar.locationDisabled": "Vo vašej organizácii sú miesta výkonu práce vypnuté.",
@@ -36,12 +42,18 @@ export default {
   "calendar.reconnect.title": "Znova pripojiť {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Udalosť v kalendári}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, celý deň} other {Začiatok: {start}}}",
-  "calendar.syncConflict.address": "{dated, select, yes {Výskyt: {occurrence}. } other {}}Ak chcete stretnutie synchronizovať, doplňte e-mailovú adresu každého pozvaného člena pracovného priestoru.",
-  "calendar.syncConflict.body": "{dated, select, yes {Výskyt: {occurrence}. } other {}}Zmeny v OWS a Kalendári Google sa líšia. Obe verzie zostali zachované. Ostatné stretnutia sa naďalej synchronizujú.",
-  "calendar.syncConflict.paused": "Synchronizácia pozastavená · {named, select, yes {{title}} other {Stretnutie bez názvu}}",
-  "calendar.syncConflict.recurrence": "{dated, select, yes {Výskyt: {occurrence}. } other {}}OWS nedokáže importovať toto pravidlo opakovania. Skontrolujte sériu v Kalendári Google.",
-  "calendar.syncConflict.roster": "{dated, select, yes {Výskyt: {occurrence}. } other {}}Google vrátil neúplný zoznam hostí. Aktualizujte ho v Kalendári Google.",
-  "calendar.syncConflict.title": "Konflikt pri synchronizácii kalendára · {named, select, yes {{title}} other {Stretnutie bez názvu}}",
+  "calendar.syncConflict.address":
+    "{dated, select, yes {Výskyt: {occurrence}. } other {}}Ak chcete stretnutie synchronizovať, doplňte e-mailovú adresu každého pozvaného člena pracovného priestoru.",
+  "calendar.syncConflict.body":
+    "{dated, select, yes {Výskyt: {occurrence}. } other {}}Zmeny v OWS a Kalendári Google sa líšia. Obe verzie zostali zachované. Ostatné stretnutia sa naďalej synchronizujú.",
+  "calendar.syncConflict.paused":
+    "Synchronizácia pozastavená · {named, select, yes {{title}} other {Stretnutie bez názvu}}",
+  "calendar.syncConflict.recurrence":
+    "{dated, select, yes {Výskyt: {occurrence}. } other {}}OWS nedokáže importovať toto pravidlo opakovania. Skontrolujte sériu v Kalendári Google.",
+  "calendar.syncConflict.roster":
+    "{dated, select, yes {Výskyt: {occurrence}. } other {}}Google vrátil neúplný zoznam hostí. Aktualizujte ho v Kalendári Google.",
+  "calendar.syncConflict.title":
+    "Konflikt pri synchronizácii kalendára · {named, select, yes {{title}} other {Stretnutie bez názvu}}",
   "calendar.refusal.calendar": "Taký kalendár neexistuje alebo vám nie je sprístupnený.",
   "calendar.refusal.event": "Taká udalosť neexistuje alebo ju nemôžete vidieť.",
   "calendar.refusal.resource": "Túto miestnosť alebo zdroj už nemožno rezervovať. Vyberte iný.",

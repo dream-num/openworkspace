@@ -1,11 +1,11 @@
 import { useMemo } from "react";
-import { useOfferedApps } from "./offered-apps";
 import { hasWorkspaceAccounts, useSession } from "./account";
 import { apps, type AccountPage, type AppManifest } from "./apps";
+import { useOfferedApps } from "./offered-apps";
 
 const accountOrder = ["connect", "settings", "notifications", "security"];
 const sections = ["account", "agents", "connections", "more"] as const;
-type Section = typeof sections[number];
+type Section = (typeof sections)[number];
 
 interface Entry {
   app: AppManifest;
@@ -19,7 +19,7 @@ export function useAccountGroups() {
   const current = who?.principal?.workspace;
   const candidates = useMemo(() => {
     if (!current) return [];
-    return apps().filter(app => app.account?.(current));
+    return apps().filter((app) => app.account?.(current));
   }, [current]);
   const offered = useOfferedApps(candidates);
 
@@ -38,7 +38,10 @@ export function useAccountGroups() {
       else groups.more.push({ app, order: 0 });
     }
   }
-  return sections.filter(id => id === "account" || groups[id].length).map(id => ({
-    id, entries: groups[id].sort((a, b) => a.order - b.order),
-  }));
+  return sections
+    .filter((id) => id === "account" || groups[id].length)
+    .map((id) => ({
+      id,
+      entries: groups[id].sort((a, b) => a.order - b.order),
+    }));
 }

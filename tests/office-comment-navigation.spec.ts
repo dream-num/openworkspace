@@ -11,22 +11,38 @@ const documents = {
 };
 
 type Kind = keyof typeof documents;
-interface Thread { threadId: string; commentId: string }
-interface Listing { threads: { resolved: boolean; comments: { text: string; replyToCommentId?: string }[] }[] }
+interface Thread {
+  threadId: string;
+  commentId: string;
+}
+interface Listing {
+  threads: { resolved: boolean; comments: { text: string; replyToCommentId?: string }[] }[];
+}
 
 async function places(page: Page, kind: Kind, id: string) {
   if (kind === "sheet") return [{ cell: "A1" }, { cell: "B1" }];
   if (kind === "doc") return [{ quote: "Departure" }, { quote: "arrival" }];
   if (kind === "slide") {
     // The Slides panel lists the current page only. Comment on two different elements of that page.
-    const { slides: [slide] } = await call<{ slides: { id: string; elements: { id: string }[] }[] }>(page, "office.slide.read", { id });
+    const {
+      slides: [slide],
+    } = await call<{ slides: { id: string; elements: { id: string }[] }[] }>(page, "office.slide.read", { id });
     return slide.elements.map((element) => ({ pageId: slide.id, elementId: element.id }));
   }
   if (kind === "board") {
-    const { added } = await call<{ added: string[] }>(page, "office.board.add", { id, items: [{ type: "sticky", text: "Departure" }, { type: "sticky", text: "Arrival" }] });
+    const { added } = await call<{ added: string[] }>(page, "office.board.add", {
+      id,
+      items: [
+        { type: "sticky", text: "Departure" },
+        { type: "sticky", text: "Arrival" },
+      ],
+    });
     return added.map((elementId) => ({ elementId }));
   }
-  const { records } = await call<{ records: { id: string }[] }>(page, "office.base.write", { id, records: [{ values: { Name: "Departure" } }, { values: { Name: "Arrival" } }] });
+  const { records } = await call<{ records: { id: string }[] }>(page, "office.base.write", {
+    id,
+    records: [{ values: { Name: "Departure" } }, { values: { Name: "Arrival" } }],
+  });
   return records.map((record) => ({ recordId: record.id }));
 }
 
@@ -37,29 +53,43 @@ async function openComments(page: Page) {
   // In Docs the caret can already have opened the panel; Board and Base use Univer's native Open comments button.
   const heading = panel(page).getByText("Comments", { exact: true });
   await expect(async () => {
-    if (!await heading.isVisible()) await page.getByRole("button", { name: /^(Open )?comments$/i }).first().click();
+    if (!(await heading.isVisible()))
+      await page
+        .getByRole("button", { name: /^(Open )?comments$/i })
+        .first()
+        .click();
     await expect(heading).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
 }
 
-for (const kind of [...Object.keys(documents) as Kind[], "smartdoc"] as const) {
+for (const kind of [...(Object.keys(documents) as Kind[]), "smartdoc"] as const) {
   test(`${kind}: the comment mention notification selects the intended discussion`, async ({ browser }) => {
     test.setTimeout(120_000);
     const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
     const [, ada, grace] = accounts;
     const editor = kind === "smartdoc" ? "doc" : kind;
-    const { id } = await call<{ id: string }>(ada, "office.document.create", { kind, name: "Trip schedule", ...documents[editor] });
+    const { id } = await call<{ id: string }>(ada, "office.document.create", {
+      kind,
+      name: "Trip schedule",
+      ...documents[editor],
+    });
     try {
       const person = await sessionUserId(grace);
       await call(ada, "drive.access.grant", { id, subject: { kind: "user", id: person }, role: "commenter" });
       const [first, second] = await places(ada, editor, id);
       await call(ada, "office.comment.add", { id, ...first, text: "Leaving early?" });
       const { threadId, commentId } = await call<Thread>(ada, "office.comment.add", {
-        id, ...second, text: "Check arrival", mentions: [{ person }],
+        id,
+        ...second,
+        text: "Check arrival",
+        mentions: [{ person }],
       });
-      const alert = async () => (await call<{ notifications: { link?: string }[] }>(grace, "notifications.notification.list", {
-        sources: [{ app: "office", category: "mention" }],
-      })).notifications.find(entry => entry.link?.startsWith(`/#/file/${id}?`));
+      const alert = async () =>
+        (
+          await call<{ notifications: { link?: string }[] }>(grace, "notifications.notification.list", {
+            sources: [{ app: "office", category: "mention" }],
+          })
+        ).notifications.find((entry) => entry.link?.startsWith(`/#/file/${id}?`));
       await expect.poll(alert, { timeout: 25_000 }).toMatchObject({ link: `/#/file/${id}?commentId=${commentId}` });
       await visit(grace, (await alert())!.link!.slice(1));
       await saved(grace, 60_000);
@@ -79,12 +109,24 @@ for (const kind of Object.keys(documents) as Kind[]) {
     const [, ada, grace] = accounts;
     const files: string[] = [];
     try {
-      const { id } = await call<{ id: string }>(ada, "office.document.create", { kind, name: "Trip schedule", ...documents[kind] });
+      const { id } = await call<{ id: string }>(ada, "office.document.create", {
+        kind,
+        name: "Trip schedule",
+        ...documents[kind],
+      });
       files.push(id);
-      await call(ada, "drive.access.grant", { id, subject: { kind: "user", id: await sessionUserId(grace) }, role: "commenter" });
+      await call(ada, "drive.access.grant", {
+        id,
+        subject: { kind: "user", id: await sessionUserId(grace) },
+        role: "commenter",
+      });
       const [departure, arrival] = await places(ada, kind, id);
       await call(ada, "office.comment.add", { id, ...departure, text: "Leaving early?" });
-      const { threadId, commentId } = await call<Thread>(ada, "office.comment.add", { id, ...arrival, text: "When do we arrive?" });
+      const { threadId, commentId } = await call<Thread>(ada, "office.comment.add", {
+        id,
+        ...arrival,
+        text: "When do we arrive?",
+      });
 
       await visit(ada, `#/file/${id}`);
       await saved(ada, 90_000);
@@ -132,7 +174,9 @@ for (const kind of Object.keys(documents) as Kind[]) {
       await grace.keyboard.type("Before noon");
       await active(grace).getByRole("button", { name: "Reply", exact: true }).last().click();
       const kept = async () => (await call<Listing>(ada, "office.comment.list", { id, threadId })).threads[0];
-      await expect.poll(async () => (await kept()).comments.map((comment) => comment.text.trim())).toEqual(["When do we arrive?", "Before noon"]);
+      await expect
+        .poll(async () => (await kept()).comments.map((comment) => comment.text.trim()))
+        .toEqual(["When do we arrive?", "Before noon"]);
       expect((await kept()).comments[1].replyToCommentId).toBeUndefined();
       await ada.bringToFront();
       await expect(target.locator("[data-comment-id]")).toHaveCount(2);
@@ -140,8 +184,11 @@ for (const kind of Object.keys(documents) as Kind[]) {
       await target.locator("[data-comment-resolve]").click();
       await expect.poll(async () => (await kept()).resolved).toBe(true);
     } finally {
-      try { await remove(ada, ...files); }
-      finally { await closeAccounts(accounts); }
+      try {
+        await remove(ada, ...files);
+      } finally {
+        await closeAccounts(accounts);
+      }
     }
   });
 }
@@ -151,14 +198,28 @@ test("a configured translator offers 19 targets and keeps a translation only in 
   const [, reader] = accounts;
   const files: string[] = [];
   try {
-    const { id } = await call<{ id: string }>(reader, "office.document.create", { kind: "sheet", name: "Readiness", rows: [["Site"]] });
+    const { id } = await call<{ id: string }>(reader, "office.document.create", {
+      kind: "sheet",
+      name: "Readiness",
+      rows: [["Site"]],
+    });
     files.push(id);
-    const { commentId, threadId } = await call<Thread>(reader, "office.comment.add", { id, cell: "A1", text: "Le site est prêt." });
+    const { commentId, threadId } = await call<Thread>(reader, "office.comment.add", {
+      id,
+      cell: "A1",
+      text: "Le site est prêt.",
+    });
     await reader.route("**/workspace-api/capabilities?availability=*office.comment.translate*", async (route) => {
       const response = await route.fetch();
       const catalog = await response.json();
       const action = "office.comment.translate";
-      await route.fulfill({ response, json: [...catalog.filter((item: { id: string }) => item.id !== action), { id: action, availability: { state: "ready" } }] });
+      await route.fulfill({
+        response,
+        json: [
+          ...catalog.filter((item: { id: string }) => item.id !== action),
+          { id: action, availability: { state: "ready" } },
+        ],
+      });
     });
     const requests: unknown[] = [];
     await reader.route(api("capabilities/office.comment.translate"), async (route) => {
@@ -187,7 +248,10 @@ test("a configured translator offers 19 targets and keeps a translation only in 
     await expect(row).not.toContainText("The site is ready.");
     expect(requests).toHaveLength(1);
   } finally {
-    try { await remove(reader, ...files); }
-    finally { await closeAccounts(accounts); }
+    try {
+      await remove(reader, ...files);
+    } finally {
+      await closeAccounts(accounts);
+    }
   }
 });

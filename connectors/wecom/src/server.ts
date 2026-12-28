@@ -9,7 +9,7 @@ export const wecom: ServerModule = {
     services.get(CHAT_PLATFORMS).register({
       platform: "wecom",
       supports: wecomSupport,
-      connect: bot => wecomConnector(bot),
+      connect: (bot) => wecomConnector(bot),
       installation: wecomInstallation,
     });
     // The runbook for setting WeCom up, for an administrator's agent (X9).

@@ -9,11 +9,21 @@ import { startPushServices } from "./support/push-services.mjs";
  * a push a closed phone would have shown. The package's acceptance is the first case.
  */
 
-interface Push { service: string; token: string; title: string; body?: string; payload: { notification: string; link?: string; unread: number } }
+interface Push {
+  service: string;
+  token: string;
+  title: string;
+  body?: string;
+  payload: { notification: string; link?: string; unread: number };
+}
 type StandIn = Awaited<ReturnType<typeof startPushServices>>;
 let standIn: StandIn;
-test.beforeAll(async () => { standIn = await startPushServices(); });
-test.afterAll(async () => { await standIn?.close(); });
+test.beforeAll(async () => {
+  standIn = await startPushServices();
+});
+test.afterAll(async () => {
+  await standIn?.close();
+});
 test.beforeEach(() => standIn.reset());
 
 const MENTION_DELAY = "notifications.mention.delaySeconds";
@@ -21,26 +31,39 @@ const MENTION_DELAY = "notifications.mention.delaySeconds";
 test.afterAll(async ({ browser }) => {
   const [hedy] = await prepareAccounts(browser);
   try {
-    const own = (await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" })).find((setting) => setting.key === MENTION_DELAY)?.own;
+    const own = (
+      await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" })
+    ).find((setting) => setting.key === MENTION_DELAY)?.own;
     if (own) await call(hedy, "admin.setting.change", { key: MENTION_DELAY, expectedVersion: own.version });
-  } finally { await closeAccounts([hedy]); }
+  } finally {
+    await closeAccounts([hedy]);
+  }
 });
 
-const userId = async (page: Page): Promise<string> => (await (await page.request.get(api("session"))).json()).principal.user.id;
+const userId = async (page: Page): Promise<string> =>
+  (await (await page.request.get(api("session"))).json()).principal.user.id;
 /** A native app signs in through the device grant and can close after its token is registered. */
 async function registerPhone(page: Page, input: { service: string; token: string; appId: string; name: string }) {
   const grant = "urn:ietf:params:oauth:grant-type:device_code";
-  const registration = await page.request.post(api("oauth/register"), { data: { client_name: input.name, grant_types: [grant, "refresh_token"] } });
+  const registration = await page.request.post(api("oauth/register"), {
+    data: { client_name: input.name, grant_types: [grant, "refresh_token"] },
+  });
   expect(registration.ok()).toBe(true);
   const { client_id } = await registration.json();
   const device = await page.request.post(api("oauth/device"), { form: { client_id, scope: "read write" } });
   expect(device.ok()).toBe(true);
   const { user_code, device_code } = await device.json();
   const consent = await page.evaluate(async (code: string) => {
-    const post = (path: string, body: object) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const post = (path: string, body: object) =>
+      fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     // The page's answer names the account and the organization it showed (AGF-030).
     const asked = await (await post("/workspace-api/oauth/request", { userCode: code })).json();
-    const response = await post("/workspace-api/oauth/consent", { userCode: code, approve: true, account: asked.person?.id, workspace: asked.workspace?.id });
+    const response = await post("/workspace-api/oauth/consent", {
+      userCode: code,
+      approve: true,
+      account: asked.person?.id,
+      workspace: asked.workspace?.id,
+    });
     return { status: response.status, detail: response.ok ? "" : await response.text() };
   }, user_code);
   expect(consent.status, consent.detail).toBe(200);
@@ -48,27 +71,41 @@ async function registerPhone(page: Page, input: { service: string; token: string
   expect(token.ok()).toBe(true);
   const { access_token } = await token.json();
   const result = await page.request.post(api("capabilities/notifications.device.register"), {
-    headers: { authorization: "Bearer " + access_token }, data: input,
+    headers: { authorization: "Bearer " + access_token },
+    data: input,
   });
   expect(result.ok(), await result.text()).toBe(true);
-  return await result.json() as { id: string };
+  return (await result.json()) as { id: string };
 }
 /** Gives the organization the stand-in's credentials, as an administrator sets them in Admin, and points the providers at it. */
 async function connectPhones(hedy: Page) {
   const { endpoints, values, secrets } = standIn.setup();
-  const kept = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" });
+  const kept = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", {
+    scope: "organization",
+  });
   for (const [key, value] of [...Object.entries(values), ...Object.entries(secrets)]) {
-    await call(hedy, "admin.setting.change", { key, value, expectedVersion: kept.find((setting) => setting.key === key)?.own?.version ?? 0 });
+    await call(hedy, "admin.setting.change", {
+      key,
+      value,
+      expectedVersion: kept.find((setting) => setting.key === key)?.own?.version ?? 0,
+    });
   }
   await call(hedy, "notificationsfixture.push.point", { endpoints });
   // These cases are about what is told and to which phone, not when: the organization tells a mention at once here.
   // The delay before a mention is told, its notice and its Undo are in tests/mention-delay.spec.ts (MN1).
-  await call(hedy, "admin.setting.change", { key: MENTION_DELAY, value: 0, expectedVersion: kept.find((setting) => setting.key === MENTION_DELAY)?.own?.version ?? 0 });
+  await call(hedy, "admin.setting.change", {
+    key: MENTION_DELAY,
+    value: 0,
+    expectedVersion: kept.find((setting) => setting.key === MENTION_DELAY)?.own?.version ?? 0,
+  });
 }
 /** Removes what a case left: the person's notifications, and their phones. */
 async function clear(page: Page) {
-  const { notifications } = await call<{ notifications: { id: string }[] }>(page, "notifications.notification.list", { limit: 100 });
-  if (notifications.length) await call(page, "notifications.notification.remove", { ids: notifications.map((entry) => entry.id) });
+  const { notifications } = await call<{ notifications: { id: string }[] }>(page, "notifications.notification.list", {
+    limit: 100,
+  });
+  if (notifications.length)
+    await call(page, "notifications.notification.remove", { ids: notifications.map((entry) => entry.id) });
   for (const device of await call<{ id: string; revokedAt?: number }[]>(page, "notifications.device.list")) {
     if (device.revokedAt === undefined) await call(page, "notifications.device.revoke", { device: device.id });
   }
@@ -82,22 +119,32 @@ async function watchDesktop(page: Page) {
       static permission = "granted";
       static requestPermission = async () => "granted";
       onclick: (() => void) | null = null;
-      constructor(title: string, options?: { body?: string }) { shown.push({ title, ...(options?.body ? { body: options.body } : {}) }); }
+      constructor(title: string, options?: { body?: string }) {
+        shown.push({ title, ...(options?.body ? { body: options.body } : {}) });
+      }
       close() {}
     }
     Object.assign(window, { Notification: Recorded, shownOnDesktop: shown });
   });
 }
-const shownOnDesktop = (page: Page) => page.evaluate(() => (window as unknown as { shownOnDesktop: { title: string; body?: string }[] }).shownOnDesktop);
+const shownOnDesktop = (page: Page) =>
+  page.evaluate(() => (window as unknown as { shownOnDesktop: { title: string; body?: string }[] }).shownOnDesktop);
 
-test("an administrator configures mobile push in the console and checks a provider receipt (RAT-31)", async ({ browser }) => {
+test("an administrator configures mobile push in the console and checks a provider receipt (RAT-31)", async ({
+  browser,
+}) => {
   const [owner] = await prepareAccounts(browser);
   const route = "#/admin/p/notifications.push";
   try {
     await connectPhones(owner);
     const key = "notifications.fcm.serviceAccount";
-    const settings = await call<{ key: string; own?: { version: number } }[]>(owner, "admin.setting.list", { scope: "organization" });
-    await call(owner, "admin.setting.change", { key, expectedVersion: settings.find(setting => setting.key === key)!.own!.version });
+    const settings = await call<{ key: string; own?: { version: number } }[]>(owner, "admin.setting.list", {
+      scope: "organization",
+    });
+    await call(owner, "admin.setting.change", {
+      key,
+      expectedVersion: settings.find((setting) => setting.key === key)!.own!.version,
+    });
     await visit(owner, route);
     await expect(owner.getByRole("row", { name: "FCM Incomplete" })).toBeVisible();
     await owner.getByRole("link", { name: "Configure provider credentials" }).click();
@@ -108,18 +155,30 @@ test("an administrator configures mobile push in the console and checks a provid
     await password.fill(standIn.setup().secrets[key]);
     await field.getByRole("button", { name: "Save" }).click();
     await expect(field.getByText("Set", { exact: true })).toBeVisible();
-    const stamp = Date.now(), name = "Diagnostic phone " + stamp;
-    await registerPhone(owner, { service: "fcm", token: "r10-diagnostic-phone-" + stamp, name, appId: "org.example.workspace" });
+    const stamp = Date.now(),
+      name = "Diagnostic phone " + stamp;
+    await registerPhone(owner, {
+      service: "fcm",
+      token: "r10-diagnostic-phone-" + stamp,
+      name,
+      appId: "org.example.workspace",
+    });
     await visit(owner, route);
     await expect(owner.getByRole("row", { name: "FCM Configured" })).toBeVisible();
     await owner.getByRole("button", { name: "Check call gateway" }).click();
-    await expect(owner.getByText("The gateway accepted the credentials and supports the native call protocol.")).toBeVisible();
+    await expect(
+      owner.getByText("The gateway accepted the credentials and supports the native call protocol."),
+    ).toBeVisible();
     await owner.getByRole("button", { name: "Send a test notification" }).click();
     await expect(owner.getByText(name + " (FCM) · Accepted by provider", { exact: true })).toBeVisible();
-  } finally { await closeAccounts([owner]); }
+  } finally {
+    await closeAccounts([owner]);
+  }
 });
 
-test("a mention reaches a phone that is closed, a revoked device gets nothing, and the notification is rendered in the recipient's language and zone", async ({ browser }) => {
+test("a mention reaches a phone that is closed, a revoked device gets nothing, and the notification is rendered in the recipient's language and zone", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const stamp = Date.now();
   const [hedy, ada, grace] = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
@@ -131,52 +190,102 @@ test("a mention reaches a phone that is closed, a revoked device gets nothing, a
     const graceId = await userId(grace);
     // Grace reads Chinese and lives in Shanghai. Her phone registered while its app was open; the app is closed now.
     const before = await versions();
-    await call(grace, "localization.preferences.update", { changes: {
-      uiLocale: { value: "zh-CN", expectedVersion: before.uiLocale.version }, formatLocale: { value: "zh-CN", expectedVersion: before.formatLocale.version },
-      timeZone: { value: "Asia/Shanghai", expectedVersion: before.timeZone.version },
-    } });
-    const phone = await registerPhone(grace, { service: "apns", token: `apns-${stamp}`, appId: "org.example.workspace", name: "Grace's iPhone" });
-    const android = await registerPhone(grace, { service: "huawei", token: `huawei-${stamp}`, appId: "org.example.workspace", name: "Grace's Huawei" });
+    await call(grace, "localization.preferences.update", {
+      changes: {
+        uiLocale: { value: "zh-CN", expectedVersion: before.uiLocale.version },
+        formatLocale: { value: "zh-CN", expectedVersion: before.formatLocale.version },
+        timeZone: { value: "Asia/Shanghai", expectedVersion: before.timeZone.version },
+      },
+    });
+    const phone = await registerPhone(grace, {
+      service: "apns",
+      token: `apns-${stamp}`,
+      appId: "org.example.workspace",
+      name: "Grace's iPhone",
+    });
+    const android = await registerPhone(grace, {
+      service: "huawei",
+      token: `huawei-${stamp}`,
+      appId: "org.example.workspace",
+      name: "Grace's Huawei",
+    });
     await visit(grace, "#/files");
     await expect(grace.getByRole("button", { name: "通知", exact: true })).toBeVisible();
 
     // Ada mentions Grace in a comment: both phones are reached, in Chinese, with Ada named as the directory names her.
     await call(ada, "notificationsfixture.mention.create", { user: graceId, file: `file-${stamp}`, comment: "c1" });
-    await expect.poll(() => (standIn.pushes() as Push[]).map((push) => push.service).sort(), { timeout: 15_000 }).toEqual(["apns", "huawei"]);
+    await expect
+      .poll(() => (standIn.pushes() as Push[]).map((push) => push.service).sort(), { timeout: 15_000 })
+      .toEqual(["apns", "huawei"]);
     for (const push of standIn.pushes() as Push[]) {
       expect(push.title).toBe("Ada Lovelace在评论中提到了你");
       expect(push.payload).toMatchObject({ link: `/d/file-${stamp}`, unread: 1 });
     }
     // Her page shows the same, at once and in her language.
     await grace.getByRole("button", { name: "通知：1 条未读", exact: true }).click();
-    await expect(grace.getByRole("list", { name: "通知" }).getByRole("link")).toContainText("Ada Lovelace在评论中提到了你");
+    await expect(grace.getByRole("list", { name: "通知" }).getByRole("link")).toContainText(
+      "Ada Lovelace在评论中提到了你",
+    );
 
     // A meeting planned in Tokyo, told through the port: her own wall clock, with Tokyo's beside it.
-    await call(ada, "notificationsfixture.meeting.invite", { users: [graceId], title: "Review", start: "2026-11-24T01:00:00.000Z", timeZone: "Asia/Tokyo", key: `meeting-${stamp}` });
+    await call(ada, "notificationsfixture.meeting.invite", {
+      users: [graceId],
+      title: "Review",
+      start: "2026-11-24T01:00:00.000Z",
+      timeZone: "Asia/Tokyo",
+      key: `meeting-${stamp}`,
+    });
     await expect.poll(() => (standIn.pushes() as Push[]).length, { timeout: 15_000 }).toBe(4);
-    const invitation = (standIn.pushes() as Push[]).find((push) => push.title === "Ada Lovelace邀请你参加Review" && push.service === "apns")!;
+    const invitation = (standIn.pushes() as Push[]).find(
+      (push) => push.title === "Ada Lovelace邀请你参加Review" && push.service === "apns",
+    )!;
     expect(invitation.body?.replace(/\b0(\d:)/g, "$1")).toMatch(/^开始时间：11月24日周二 9:00（GMT\+9 10:00）$/);
 
     // Grace removes her iPhone, and Huawei's service says the other phone is gone: neither gets the next mention.
     await call(grace, "notifications.device.revoke", { device: phone.id });
     standIn.script(`huawei-${stamp}`, [{ gone: true }]);
     await call(ada, "notificationsfixture.mention.create", { user: graceId, file: `file-${stamp}`, comment: "c2" });
-    await expect.poll(async () => (await call<{ unread: number }>(grace, "notifications.notification.count")).unread, { timeout: 15_000 }).toBe(3);
-    await expect.poll(async () => (await call<{ id: string; revokedBy?: string }[]>(grace, "notifications.device.list")).find((device) => device.id === android.id)?.revokedBy, { timeout: 15_000 }).toBe("service");
+    await expect
+      .poll(async () => (await call<{ unread: number }>(grace, "notifications.notification.count")).unread, {
+        timeout: 15_000,
+      })
+      .toBe(3);
+    await expect
+      .poll(
+        async () =>
+          (await call<{ id: string; revokedBy?: string }[]>(grace, "notifications.device.list")).find(
+            (device) => device.id === android.id,
+          )?.revokedBy,
+        { timeout: 15_000 },
+      )
+      .toBe("service");
     await call(ada, "notificationsfixture.mention.create", { user: graceId, file: `file-${stamp}`, comment: "c3" });
-    await expect.poll(async () => (await call<{ unread: number }>(grace, "notifications.notification.count")).unread, { timeout: 15_000 }).toBe(4);
+    await expect
+      .poll(async () => (await call<{ unread: number }>(grace, "notifications.notification.count")).unread, {
+        timeout: 15_000,
+      })
+      .toBe(4);
     await grace.waitForTimeout(1_000);
     expect((standIn.pushes() as Push[]).length).toBe(4);
   } finally {
     // Grace reads English again, as the other cases expect her to.
     const after = await versions().catch(() => undefined);
-    if (after) await call(grace, "localization.preferences.reset", { expectedVersions: { uiLocale: after.uiLocale.version, formatLocale: after.formatLocale.version, timeZone: after.timeZone.version } }).catch(() => undefined);
+    if (after)
+      await call(grace, "localization.preferences.reset", {
+        expectedVersions: {
+          uiLocale: after.uiLocale.version,
+          formatLocale: after.formatLocale.version,
+          timeZone: after.timeZone.version,
+        },
+      }).catch(() => undefined);
     await clear(grace).catch(() => undefined);
     await closeAccounts([hedy, ada, grace]);
   }
 });
 
-test("the bell puts a live mention first in All and waits for Show more before loading on scroll", async ({ browser }) => {
+test("the bell puts a live mention first in All and waits for Show more before loading on scroll", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const [hedy, ada, grace] = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   try {
@@ -184,7 +293,10 @@ test("the bell puts a live mention first in All and waits for Show more before l
     await clear(ada);
     for (let i = 0; i < 20; i++) {
       await call(ada, "notifications.attention.create", {
-        kind: "notifications.notice", title: `Priority notice ${i}`, level: "P1", decision: i === 0,
+        kind: "notifications.notice",
+        title: `Priority notice ${i}`,
+        level: "P1",
+        decision: i === 0,
       });
     }
     await visit(ada, "#/files");
@@ -197,7 +309,11 @@ test("the bell puts a live mention first in All and waits for Show more before l
     const more = panel.getByRole("button", { name: "Show more" });
     const mention = "Grace Hopper mentioned you in a comment";
     await expect(rows).toHaveCount(10);
-    await call(grace, "notificationsfixture.mention.create", { user: await userId(ada), file: `file-${Date.now()}`, comment: "c1" });
+    await call(grace, "notificationsfixture.mention.create", {
+      user: await userId(ada),
+      file: `file-${Date.now()}`,
+      comment: "c1",
+    });
     await expect(rows.first()).toContainText(mention, { timeout: 10_000 });
     await expect(panel.getByRole("button", { name: "Mark all as read (21)" })).toBeVisible();
     await expect(rows.first()).toBeInViewport();
@@ -246,7 +362,9 @@ test("the bell puts a live mention first in All and waits for Show more before l
   }
 });
 
-test("the card and bell dismiss to the same list and See all keeps both filters for restoration", async ({ browser }) => {
+test("the card and bell dismiss to the same list and See all keeps both filters for restoration", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const [page] = await prepareAccounts(browser);
   const prefs = await call<{ allowP0OutsideHours: boolean }>(page, "notifications.attention.preferences.get");
@@ -256,7 +374,11 @@ test("the card and bell dismiss to the same list and See all keeps both filters 
     await visit(page, "#/files");
     const title = "Service interruption";
     await call(page, "notifications.attention.create", {
-      kind: "admin.incident.open", title, level: "P0", levelReason: "Service unavailable", decision: true,
+      kind: "admin.incident.open",
+      title,
+      level: "P0",
+      levelReason: "Service unavailable",
+      decision: true,
     });
     const card = page.getByTestId("attention-card");
     await expect(card).toContainText(title, { timeout: 15_000 });
@@ -278,7 +400,10 @@ test("the card and bell dismiss to the same list and See all keeps both filters 
     await expect(panel.getByRole("listitem")).toContainText(title);
     await expect(card).toHaveCount(0);
     await call(page, "notifications.attention.create", {
-      kind: "notifications.mention", title: "Project timeline", level: "P2", decision: false,
+      kind: "notifications.mention",
+      title: "Project timeline",
+      level: "P2",
+      decision: false,
     });
     const mention = panel.getByRole("listitem").filter({ hasText: "Project timeline" });
     await mention.hover();
@@ -316,7 +441,9 @@ test("the card and bell dismiss to the same list and See all keeps both filters 
   }
 });
 
-test("the bell counts what is unread, shows it on the desktop where allowed, and its list marks, dismisses and leads on", async ({ browser }) => {
+test("the bell counts what is unread, shows it on the desktop where allowed, and its list marks, dismisses and leads on", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const stamp = Date.now();
   const [hedy, ada, grace] = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
@@ -324,7 +451,9 @@ test("the bell counts what is unread, shows it on the desktop where allowed, and
     await connectPhones(hedy);
     await clear(ada);
     const adaId = await userId(ada);
-    const target = await call<{ id: string }>(ada, "drive.folder.create", { name: "Notification destination " + stamp });
+    const target = await call<{ id: string }>(ada, "drive.folder.create", {
+      name: "Notification destination " + stamp,
+    });
     await watchDesktop(ada);
     // Part K.4: desktop notifications default to P0 only plus the person's chosen kinds; opt mentions in here.
     await call(ada, "notifications.attention.preferences.update", { desktopKinds: ["notifications.mention"] });
@@ -336,15 +465,27 @@ test("the bell counts what is unread, shows it on the desktop where allowed, and
 
     // Grace mentions Ada twice: the count follows without a reload, and the desktop shows each as it comes.
     await call(grace, "notificationsfixture.mention.create", { user: adaId, file: target.id, comment: "c1" });
-    await expect(ada.getByRole("button", { name: "Notifications: 1 unread", exact: true })).toBeVisible({ timeout: 10_000 });
-    await call(grace, "notificationsfixture.mention.create", { user: adaId, file: `file-${stamp}`, comment: "c2", readable: false });
+    await expect(ada.getByRole("button", { name: "Notifications: 1 unread", exact: true })).toBeVisible({
+      timeout: 10_000,
+    });
+    await call(grace, "notificationsfixture.mention.create", {
+      user: adaId,
+      file: `file-${stamp}`,
+      comment: "c2",
+      readable: false,
+    });
     const counted = ada.getByRole("button", { name: "Notifications: 2 unread", exact: true });
     await expect(counted).toBeVisible({ timeout: 10_000 });
     await expect(ada.locator(".nt-badge")).toHaveText("2");
-    await expect.poll(() => shownOnDesktop(ada), { timeout: 10_000 }).toEqual([
-      { title: "Grace Hopper mentioned you in a comment" },
-      { title: "Grace Hopper mentioned you in a comment", body: "You cannot open where it was written yet. Ask Grace Hopper to share it with you." },
-    ]);
+    await expect
+      .poll(() => shownOnDesktop(ada), { timeout: 10_000 })
+      .toEqual([
+        { title: "Grace Hopper mentioned you in a comment" },
+        {
+          title: "Grace Hopper mentioned you in a comment",
+          body: "You cannot open where it was written yet. Ask Grace Hopper to share it with you.",
+        },
+      ]);
 
     // The panel: newest first, unread in bold with a dot, who and how long ago.
     await counted.click();
@@ -373,7 +514,9 @@ test("the bell counts what is unread, shows it on the desktop where allowed, and
     await expect(destination).toHaveURL(new RegExp(`/#/folder/${target.id}$`));
     await destination.close();
     await expect(ada).toHaveURL(/#\/files$/);
-    await expect.poll(async () => (await call<{ unread: number }>(ada, "notifications.notification.count")).unread).toBe(0);
+    await expect
+      .poll(async () => (await call<{ unread: number }>(ada, "notifications.notification.count")).unread)
+      .toBe(0);
 
     // The page: everything, or the unread ones; all marked read at once.
     await call(grace, "notificationsfixture.mention.create", { user: adaId, file: `file-${stamp}`, comment: "c3" });
@@ -400,7 +543,12 @@ test("the settings choose what each app tells, list the phones push reaches, and
     await clear(ada);
     const adaId = await userId(ada);
     const phoneName = "Ada’s Pixel " + stamp;
-    await registerPhone(ada, { service: "fcm", token: `fcm-${stamp}`, appId: "org.example.workspace", name: phoneName });
+    await registerPhone(ada, {
+      service: "fcm",
+      token: `fcm-${stamp}`,
+      appId: "org.example.workspace",
+      name: phoneName,
+    });
     await call(grace, "notificationsfixture.mention.create", { user: adaId, file: `file-${stamp}`, comment: "c1" });
     await expect.poll(() => (standIn.pushes() as Push[]).length, { timeout: 15_000 }).toBe(1);
 
@@ -432,15 +580,17 @@ test("the settings choose what each app tells, list the phones push reaches, and
 
     // Check the result before a Playwright click can scroll a clipped card to expose it.
     const delegate = ada.getByRole("combobox", { name: "Choose attention delegate" });
-    await delegate.evaluate(input => input.scrollIntoView({ block: "center" }));
+    await delegate.evaluate((input) => input.scrollIntoView({ block: "center" }));
     const field = await delegate.boundingBox();
     await delegate.pressSequentially("Gra");
     const colleague = ada.getByRole("option", { name: /Grace Hopper/ }).first();
     await expect(colleague).toBeInViewport();
-    expect(await colleague.evaluate(option => {
-      const rect = option.getBoundingClientRect();
-      return option.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
-    })).toBe(true);
+    expect(
+      await colleague.evaluate((option) => {
+        const rect = option.getBoundingClientRect();
+        return option.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+      }),
+    ).toBe(true);
     expect(await delegate.boundingBox()).toEqual(field);
     await delegate.press("Escape");
     await expect(colleague).toBeHidden();
@@ -452,7 +602,9 @@ test("the settings choose what each app tells, list the phones push reaches, and
     await expect(phoneRow).toContainText("Android");
     await phones.getByRole("button", { name: "Send a test notification" }).click();
     await expect(ada.getByRole("status").filter({ hasText: "Added to your list. Queued for 1 phone." })).toBeVisible();
-    await expect.poll(() => (standIn.pushes() as Push[]).map((push) => push.title), { timeout: 15_000 }).toEqual(["Grace Hopper mentioned you in a comment", "Test notification"]);
+    await expect
+      .poll(() => (standIn.pushes() as Push[]).map((push) => push.title), { timeout: 15_000 })
+      .toEqual(["Grace Hopper mentioned you in a comment", "Test notification"]);
 
     // Off for phones: the next mention is in the list and leaves for no phone.
     const apps = ada.getByRole("region", { name: "What each app tells you" });
@@ -460,7 +612,11 @@ test("the settings choose what each app tells, list the phones push reaches, and
     await expect(apps.getByRole("checkbox", { name: "notificationsfixture: on my phones" })).not.toBeChecked();
     await expect(apps.getByRole("checkbox", { name: "notificationsfixture: in the list" })).toBeEnabled();
     await call(grace, "notificationsfixture.mention.create", { user: adaId, file: `file-${stamp}`, comment: "c2" });
-    await expect.poll(async () => (await call<{ unread: number }>(ada, "notifications.notification.count")).unread, { timeout: 15_000 }).toBe(3);
+    await expect
+      .poll(async () => (await call<{ unread: number }>(ada, "notifications.notification.count")).unread, {
+        timeout: 15_000,
+      })
+      .toBe(3);
     // Off for the list: nothing at all, and the phones' box says why it is off.
     await apps.getByRole("checkbox", { name: "notificationsfixture: in the list" }).uncheck();
     await expect(apps.getByRole("checkbox", { name: "notificationsfixture: on my phones" })).toBeDisabled();
@@ -477,11 +633,17 @@ test("the settings choose what each app tells, list the phones push reaches, and
     await phones.getByRole("button", { name: "Remove " + phoneName }).click();
     await expect(phoneRow).toContainText("removed by you");
     await call(grace, "notificationsfixture.mention.create", { user: adaId, file: `file-${stamp}`, comment: "c4" });
-    await expect.poll(async () => (await call<{ unread: number }>(ada, "notifications.notification.count")).unread, { timeout: 15_000 }).toBe(4);
+    await expect
+      .poll(async () => (await call<{ unread: number }>(ada, "notifications.notification.count")).unread, {
+        timeout: 15_000,
+      })
+      .toBe(4);
     await ada.waitForTimeout(1_000);
     expect((standIn.pushes() as Push[]).length).toBe(2);
   } finally {
-    await call(ada, "notifications.preference.update", { app: "notificationsfixture", inApp: true, push: true }).catch(() => undefined);
+    await call(ada, "notifications.preference.update", { app: "notificationsfixture", inApp: true, push: true }).catch(
+      () => undefined,
+    );
     await clear(ada).catch(() => undefined);
     await closeAccounts([hedy, ada, grace]);
   }
@@ -495,7 +657,10 @@ test("the bell keeps its own surface colors and fits the viewport in both interf
       await clear(page);
       // Dismissals tune priority per kind across runs. Keep this label measurement independent of that history.
       await call(page, "notifications.attention.create", {
-        kind: `notifications.layout.${Date.now()}`, title: "Test notification", level: "P1", decision: false,
+        kind: `notifications.layout.${Date.now()}`,
+        title: "Test notification",
+        level: "P1",
+        decision: false,
       });
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(`${PAGE}/?pack=${pack}#/files`);
@@ -508,18 +673,22 @@ test("the bell keeps its own surface colors and fits the viewport in both interf
       await unread.click();
       await expect(unread).toHaveAttribute("aria-pressed", "true");
       await expect(panel.locator(".nt-level")).toBeVisible();
-      const offset = await panel.locator(".nt-level").evaluate(label => {
+      const offset = await panel.locator(".nt-level").evaluate((label) => {
         const text = label.previousElementSibling!.getBoundingClientRect();
         const badge = label.getBoundingClientRect();
         return Math.abs(text.y + text.height / 2 - badge.y - badge.height / 2);
       });
       expect(offset).toBeLessThanOrEqual(1);
       for (const theme of ["light", "dark"]) {
-        await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
         // The top bar can be dark even when the menu surface is light.
-        const colors = await title.evaluate(element => {
+        const colors = await title.evaluate((element) => {
           const token = "--ow-color-on-surface";
-          return [element, document.documentElement].map(node => getComputedStyle(node).getPropertyValue(token).trim());
+          return [element, document.documentElement].map((node) =>
+            getComputedStyle(node).getPropertyValue(token).trim(),
+          );
         });
         expect(colors[0], `${pack} ${theme}`).toBe(colors[1]);
       }
@@ -532,7 +701,7 @@ test("the bell keeps its own surface colors and fits the viewport in both interf
       await unread.click();
       await expect(panel.getByRole("button", { name: "Mark as read", exact: true })).toBeInViewport();
       await expect(panel.getByRole("link", { name: "See all notifications" })).toBeInViewport();
-      expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+      expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
       await panel.getByRole("link", { name: "See all notifications" }).click();
       const center = page.getByRole("region", { name: "Notifications", exact: true });
       await expect(center.getByRole("button", { name: "Unread", exact: true })).toHaveAttribute("aria-pressed", "true");

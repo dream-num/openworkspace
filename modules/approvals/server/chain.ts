@@ -1,8 +1,4 @@
-import { moduleMessages } from "@open-workspace/server-core/localization";
-import type { LocalizationContext } from "@open-workspace/core/localization";
 import { starterChain, starterSchema } from "@open-workspace/core/approval-starters";
-import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
 import {
   approvalAmountRule,
   convertCurrencyAmount,
@@ -18,11 +14,20 @@ import {
   type ApprovalTargetSpec,
   type DepartmentRouteOverride,
 } from "@open-workspace/core/approvals";
-import type { CalendarOooPort, ResolvedApprovalLimit } from "@open-workspace/server-core/approvals";
-import type { Memberships } from "@open-workspace/server-core/memberships";
+import type { LocalizationContext } from "@open-workspace/core/localization";
 import type { OrganizationRole } from "@open-workspace/core/org-roles";
+import type { CalendarOooPort, ResolvedApprovalLimit } from "@open-workspace/server-core/approvals";
+import { moduleMessages } from "@open-workspace/server-core/localization";
+import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { OrganizationRolesPort } from "@open-workspace/server-core/org-roles";
-import type { ApprovalsRepository, StoredApprovalAwayDelegate, StoredApprovalTemplate, StoredApprovalTemplateVersion } from "./repository.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import type {
+  ApprovalsRepository,
+  StoredApprovalAwayDelegate,
+  StoredApprovalTemplate,
+  StoredApprovalTemplateVersion,
+} from "./repository.ts";
 
 /*
  * Approval chain resolution engine (BP55 Step 2; Part B.3 & B.3a):
@@ -43,8 +48,7 @@ import type { ApprovalsRepository, StoredApprovalAwayDelegate, StoredApprovalTem
  *     6. Separation of duties (BP57B conflicting role pairs + submitter vs any approver)
  */
 
-const routeMessages = moduleMessages(english, { "zh-CN": chinese },
-  locale => import(`./locales/${locale}.ts`));
+const routeMessages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 
 export interface ChainResolveDependencies {
   localization?: LocalizationContext;
@@ -71,7 +75,17 @@ export interface EffectiveTemplateRules {
 }
 
 export function resolveEffectiveTemplateConfig(
-  template: Pick<StoredApprovalTemplate, "id" | "name" | "activeVersion" | "formSchema" | "chainSpec" | "specialCases" | "departmentOverrides" | "templateAdminIds">,
+  template: Pick<
+    StoredApprovalTemplate,
+    | "id"
+    | "name"
+    | "activeVersion"
+    | "formSchema"
+    | "chainSpec"
+    | "specialCases"
+    | "departmentOverrides"
+    | "templateAdminIds"
+  >,
   versionSnapshot: StoredApprovalTemplateVersion | undefined,
   departmentChain: string[],
 ): EffectiveTemplateRules {
@@ -79,7 +93,8 @@ export function resolveEffectiveTemplateConfig(
   const formSchema = versionSnapshot?.formSchema ?? template.formSchema;
   const baseChain = versionSnapshot?.chainSpec ?? template.chainSpec;
   const baseSpecial = normalizeSpecialCases(versionSnapshot?.specialCases ?? template.specialCases);
-  const overrides: DepartmentRouteOverride[] = versionSnapshot?.departmentOverrides ?? template.departmentOverrides ?? [];
+  const overrides: DepartmentRouteOverride[] =
+    versionSnapshot?.departmentOverrides ?? template.departmentOverrides ?? [];
 
   // departmentChain is ordered root -> leaf; check leaf-most (most specific) first.
   let matched: DepartmentRouteOverride | undefined;
@@ -109,7 +124,11 @@ export function resolveEffectiveTemplateConfig(
       : baseChain;
 
   const specialCases = matched?.specialCases
-    ? normalizeSpecialCases({ ...baseSpecial, ...matched.specialCases, timeouts: matched.specialCases.timeouts ?? baseSpecial.timeouts })
+    ? normalizeSpecialCases({
+        ...baseSpecial,
+        ...matched.specialCases,
+        timeouts: matched.specialCases.timeouts ?? baseSpecial.timeouts,
+      })
     : baseSpecial;
 
   return {
@@ -148,7 +167,10 @@ interface RawExpandedStep {
 
 // Resolve the same window at preview, handoff, and before acting on an assigned task.
 export async function coverApplies(
-  away: StoredApprovalAwayDelegate, templateId: string, at: number, calendar?: CalendarOooPort,
+  away: StoredApprovalAwayDelegate,
+  templateId: string,
+  at: number,
+  calendar?: CalendarOooPort,
 ) {
   if (!away.active || !away.delegateUserId || away.delegateUserId === away.userId || at > away.endsAt) return false;
   if (away.templateIds && !away.templateIds.includes(templateId)) return false;
@@ -209,15 +231,18 @@ export async function resolveApprovalChain(
   const activeSpecs = flattenChainNodes(chain.nodes, validated.values, contextData);
 
   // Helper: fetch active non-guest member check & directory profile cache
-  const profileCache = new Map<string, {
-    userId: string;
-    name: string;
-    email?: string;
-    title?: string;
-    managerId?: string | null;
-    primaryDepartmentId?: string | null;
-    costCenter?: string;
-  }>();
+  const profileCache = new Map<
+    string,
+    {
+      userId: string;
+      name: string;
+      email?: string;
+      title?: string;
+      managerId?: string | null;
+      primaryDepartmentId?: string | null;
+      costCenter?: string;
+    }
+  >();
   const loadProfiles = async (ids: string[]) => {
     const missing = [...new Set(ids.filter((id) => id && !profileCache.has(id)))];
     if (!missing.length) return;
@@ -263,13 +288,15 @@ export async function resolveApprovalChain(
 
   // Preload all org roles once when available for DoA & SoD checks.
   const directory = rules.directory ?? (orgRoles ? await orgRoles.listRoles(workspaceId) : []);
-  const policy = new Map(rules.limits?.map(limit => [limit.roleId, limit]));
-  const sourceOf = (roleId: string) => policy.get(roleId)?.templateId ? "template" : "general";
+  const policy = new Map(rules.limits?.map((limit) => [limit.roleId, limit]));
+  const sourceOf = (roleId: string) => (policy.get(roleId)?.templateId ? "template" : "general");
   const allOrgRoles = rules.limits
-    ? directory.map(role => ({ ...role, approvalLimit: policy.get(role.id)?.approvalLimit }))
+    ? directory.map((role) => ({ ...role, approvalLimit: policy.get(role.id)?.approvalLimit }))
     : directory;
-  const usesOverrides = (roleIds?: string[]) => rules.limits?.some(entry =>
-    entry.templateId === rules.templateId && (!roleIds?.length || roleIds.includes(entry.roleId)));
+  const usesOverrides = (roleIds?: string[]) =>
+    rules.limits?.some(
+      (entry) => entry.templateId === rules.templateId && (!roleIds?.length || roleIds.includes(entry.roleId)),
+    );
   const roleById = new Map(allOrgRoles.map((r) => [r.id, r]));
 
   /** Finds the highest effective approval limit (converted to target currency) held by `userId` in `primaryDeptId`. */
@@ -278,17 +305,27 @@ export async function resolveApprovalChain(
     targetCurrency: string,
     exchangeRates?: Record<string, number>,
     unconvertibleCurrencies?: Set<string>,
-  ): Promise<{ roleId: string; roleName: string; approvalLimit: { amount: number; currency: string }; converted: number } | undefined> => {
+  ): Promise<
+    | { roleId: string; roleName: string; approvalLimit: { amount: number; currency: string }; converted: number }
+    | undefined
+  > => {
     if (!orgRoles) return undefined;
     const heldIds = await orgRoles.rolesHeldBy(workspaceId, userId).catch(() => []);
-    let best: { roleId: string; roleName: string; approvalLimit: { amount: number; currency: string }; converted: number } | undefined;
+    let best:
+      | { roleId: string; roleName: string; approvalLimit: { amount: number; currency: string }; converted: number }
+      | undefined;
     for (const rid of heldIds) {
       const role = roleById.get(rid);
       if (!role?.approvalLimit) continue;
       // Verify the user holds this role for the submitter's department (or root).
       const effectiveHere = await orgRoles.holdsRole(workspaceId, userId, rid, primaryDeptId).catch(() => false);
       if (!effectiveHere) continue;
-      const converted = convertCurrencyAmount(role.approvalLimit.amount, role.approvalLimit.currency, targetCurrency, exchangeRates);
+      const converted = convertCurrencyAmount(
+        role.approvalLimit.amount,
+        role.approvalLimit.currency,
+        targetCurrency,
+        exchangeRates,
+      );
       if (converted === undefined) {
         unconvertibleCurrencies?.add(role.approvalLimit.currency.trim().toUpperCase());
         continue;
@@ -306,8 +343,12 @@ export async function resolveApprovalChain(
   for (const spec of activeSpecs) {
     const target = spec.target;
     const amountRule = approvalAmountRule(target);
-    if (amountRule && amount === undefined && (amountRule.requireCoverage ||
-        usesOverrides(amountRule.source === "role_holders" ? amountRule.roleIds : undefined))) {
+    if (
+      amountRule &&
+      amount === undefined &&
+      (amountRule.requireCoverage ||
+        usesOverrides(amountRule.source === "role_holders" ? amountRule.roleIds : undefined))
+    ) {
       blockingErrors.push(t("approvals.route.amountRequired", { step: spec.label }));
       continue;
     }
@@ -323,9 +364,10 @@ export async function resolveApprovalChain(
         notes: [],
       });
     } else if (target.kind === "group") {
-      const members = memberships?.groupMemberUsers && !(await memberships.groupInfo?.(workspaceId, target.groupId))?.policyOnly
-        ? await memberships.groupMemberUsers(workspaceId, target.groupId).catch(() => [])
-        : [];
+      const members =
+        memberships?.groupMemberUsers && !(await memberships.groupInfo?.(workspaceId, target.groupId))?.policyOnly
+          ? await memberships.groupMemberUsers(workspaceId, target.groupId).catch(() => [])
+          : [];
       const valid = await activeNonGuest(members);
       rawSteps.push({
         stepSpecId: spec.id,
@@ -342,7 +384,10 @@ export async function resolveApprovalChain(
       const visited = new Set<string>([requesterId]);
       for (let i = 0; i < levels && current; i++) {
         const next = await managerOf(current);
-        if (!next || visited.has(next)) { current = undefined; break; }
+        if (!next || visited.has(next)) {
+          current = undefined;
+          break;
+        }
         visited.add(next);
         current = next;
       }
@@ -356,24 +401,34 @@ export async function resolveApprovalChain(
         notes: [],
       });
     } else if (target.kind === "organization_head") {
-      const heads = await activeNonGuest(await memberships?.organizationHeadsOf?.(workspaceId) ?? []);
+      const heads = await activeNonGuest((await memberships?.organizationHeadsOf?.(workspaceId)) ?? []);
       rawSteps.push({
-        stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target,
-        candidates: heads.map(userId => ({ userId })), notes: [],
+        stepSpecId: spec.id,
+        baseStepSpecId: spec.id,
+        label: spec.label,
+        mode: spec.mode,
+        target,
+        candidates: heads.map((userId) => ({ userId })),
+        notes: [],
       });
     } else if (target.kind === "department_heads") {
       const ids = Array.isArray(target.departmentIds) ? [...new Set(target.departmentIds)] : [];
       const heads = new Set<string>();
       let missing = ids.length < 2;
       for (const id of ids) {
-        const eligible = (await activeNonGuest(await deptHeadsOf(id))).filter(uid => uid !== requesterId);
+        const eligible = (await activeNonGuest(await deptHeadsOf(id))).filter((uid) => uid !== requesterId);
         if (!eligible.length) missing = true;
         for (const uid of eligible) heads.add(uid);
       }
       if (missing || heads.size < 2) blockingErrors.push(t("approvals.route.departments", { step: spec.label }));
       rawSteps.push({
-        stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target,
-        candidates: Array.from(heads, userId => ({ userId })), notes: [],
+        stepSpecId: spec.id,
+        baseStepSpecId: spec.id,
+        label: spec.label,
+        mode: spec.mode,
+        target,
+        candidates: Array.from(heads, (userId) => ({ userId })),
+        notes: [],
       });
     } else if (target.kind === "department_head") {
       const targetDeptId = target.departmentId ?? primaryDeptId;
@@ -408,7 +463,7 @@ export async function resolveApprovalChain(
       const admins = await activeNonGuest(
         rules.templateAdminIds.length
           ? rules.templateAdminIds
-          : (await memberships?.administrators?.(workspaceId).catch(() => []) ?? []),
+          : ((await memberships?.administrators?.(workspaceId).catch(() => [])) ?? []),
       );
       rawSteps.push({
         stepSpecId: spec.id,
@@ -433,7 +488,9 @@ export async function resolveApprovalChain(
           notes: [t("approvals.route.roles")],
         });
       } else {
-        const resolved = await orgRoles.resolveHolders(workspaceId, target.roleId, primaryDeptId).catch(() => undefined);
+        const resolved = await orgRoles
+          .resolveHolders(workspaceId, target.roleId, primaryDeptId)
+          .catch(() => undefined);
         const holders = resolved ? await activeNonGuest(resolved.holders.map((h) => h.userId)) : [];
         rawSteps.push({
           stepSpecId: spec.id,
@@ -447,7 +504,10 @@ export async function resolveApprovalChain(
             roleName: resolved?.role.name ?? target.roleName,
             ...(resolved?.approvalLimit ? { approvalLimit: resolved.approvalLimit } : {}),
           })),
-          notes: resolved?.source === "inherited" && resolved.matchedDepartmentId ? [t("approvals.route.inherited", { department: resolved.matchedDepartmentId })] : [],
+          notes:
+            resolved?.source === "inherited" && resolved.matchedDepartmentId
+              ? [t("approvals.route.inherited", { department: resolved.matchedDepartmentId })]
+              : [],
         });
       }
     } else if (target.kind === "manager_chain") {
@@ -474,7 +534,15 @@ export async function resolveApprovalChain(
           });
         }
         if (added === 0) {
-          rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target, candidates: [], notes: [] });
+          rawSteps.push({
+            stepSpecId: spec.id,
+            baseStepSpecId: spec.id,
+            label: spec.label,
+            mode: spec.mode,
+            target,
+            candidates: [],
+            notes: [],
+          });
         }
       } else if (stop.kind === "until_title_or_role") {
         const maxLevels = Math.max(1, Math.min(stop.maxLevels ?? 10, 15));
@@ -489,10 +557,13 @@ export async function resolveApprovalChain(
           cur = mgr;
           await loadProfiles([mgr]);
           const prof = profileCache.get(mgr);
-          const roleMatch = stop.roleId && orgRoles
-            ? await orgRoles.holdsRole(workspaceId, mgr, stop.roleId, primaryDeptId).catch(() => false)
-            : false;
-          const titleMatch = Boolean(stop.title && prof?.title && prof.title.toLowerCase().includes(stop.title.toLowerCase()));
+          const roleMatch =
+            stop.roleId && orgRoles
+              ? await orgRoles.holdsRole(workspaceId, mgr, stop.roleId, primaryDeptId).catch(() => false)
+              : false;
+          const titleMatch = Boolean(
+            stop.title && prof?.title && prof.title.toLowerCase().includes(stop.title.toLowerCase()),
+          );
           const headMatch = stop.untilDepartmentHead ? await isDeptHeadAnywhere(mgr) : false;
           const matchedRole = roleMatch && stop.roleId ? roleById.get(stop.roleId) : undefined;
           added++;
@@ -502,10 +573,12 @@ export async function resolveApprovalChain(
             label: t("approvals.route.managerLevel", { step: spec.label, level: lvl }),
             mode: spec.mode,
             target: { kind: "manager", level: lvl },
-            candidates: [{
-              userId: mgr,
-              ...(matchedRole ? { roleId: matchedRole.id, roleName: matchedRole.name } : {}),
-            }],
+            candidates: [
+              {
+                userId: mgr,
+                ...(matchedRole ? { roleId: matchedRole.id, roleName: matchedRole.name } : {}),
+              },
+            ],
             notes: titleMatch
               ? [t("approvals.route.title", { title: stop.title! })]
               : roleMatch
@@ -520,7 +593,15 @@ export async function resolveApprovalChain(
           }
         }
         if (added === 0) {
-          rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target, candidates: [], notes: [] });
+          rawSteps.push({
+            stepSpecId: spec.id,
+            baseStepSpecId: spec.id,
+            label: spec.label,
+            mode: spec.mode,
+            target,
+            candidates: [],
+            notes: [],
+          });
         } else if (!satisfied) {
           warnings.push(t("approvals.route.top", { step: spec.label }));
         }
@@ -543,7 +624,15 @@ export async function resolveApprovalChain(
           });
         }
         if (added === 0) {
-          rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target, candidates: [], notes: [] });
+          rawSteps.push({
+            stepSpecId: spec.id,
+            baseStepSpecId: spec.id,
+            label: spec.label,
+            mode: spec.mode,
+            target,
+            candidates: [],
+            notes: [],
+          });
         }
       } else if (stop.kind === "until_approval_limit") {
         if (stop.source === "role_holders") {
@@ -591,15 +680,27 @@ export async function resolveApprovalChain(
                 : t("approvals.route.manager", { step: spec.label, level: lvl }),
               mode: spec.mode,
               target: { kind: "manager", level: lvl },
-              candidates: [{
-                userId: mgr,
-                ...(limitInfo ? { roleId: limitInfo.roleId, roleName: limitInfo.roleName, approvalLimit: limitInfo.approvalLimit } : {}),
-              }],
+              candidates: [
+                {
+                  userId: mgr,
+                  ...(limitInfo
+                    ? { roleId: limitInfo.roleId, roleName: limitInfo.roleName, approvalLimit: limitInfo.approvalLimit }
+                    : {}),
+                },
+              ],
               limitSource: limitInfo && sourceOf(limitInfo.roleId),
               limitCovered: amount === undefined ? undefined : covers,
               requiresAuthority: strict && covers,
               notes: limitInfo
-                ? [t("approvals.route.limit", { amount: limitInfo.approvalLimit.amount, currency: limitInfo.approvalLimit.currency, covers: covers ? "yes" : "no", required: reqAmount, unit: evalCurrency })]
+                ? [
+                    t("approvals.route.limit", {
+                      amount: limitInfo.approvalLimit.amount,
+                      currency: limitInfo.approvalLimit.currency,
+                      covers: covers ? "yes" : "no",
+                      required: reqAmount,
+                      unit: evalCurrency,
+                    }),
+                  ]
                 : [t("approvals.route.escalate", { required: reqAmount, unit: evalCurrency })],
             });
             if (covers || amount === undefined) {
@@ -611,19 +712,29 @@ export async function resolveApprovalChain(
           // Only legacy chains may search for an implicit role after the last manager.
           if (!authorityMet && amount !== undefined && orgRoles && (stop.fallbackRoleId || !stop.requireCoverage)) {
             const eligible = stop.fallbackRoleId ? [stop.fallbackRoleId] : stop.roleIds;
-            const orderedRoles = selectRolesByLimit(eligible, stop.roleId, evalCurrency, stop.exchangeRates, unconvertible);
+            const orderedRoles = selectRolesByLimit(
+              eligible,
+              stop.roleId,
+              evalCurrency,
+              stop.exchangeRates,
+              unconvertible,
+            );
             for (const coveringRole of orderedRoles) {
               if (coveringRole.converted < reqAmount) continue;
-              const resolved = await orgRoles.resolveHolders(workspaceId, coveringRole.role.id, primaryDeptId).catch(() => undefined);
+              const resolved = await orgRoles
+                .resolveHolders(workspaceId, coveringRole.role.id, primaryDeptId)
+                .catch(() => undefined);
               const holders = resolved ? await activeNonGuest(resolved.holders.map((h) => h.userId)) : [];
-              if (strict && !holders.some(id => id !== requesterId)) continue;
+              if (strict && !holders.some((id) => id !== requesterId)) continue;
               if (holders.length > 0) {
                 added++;
                 authorityMet = true;
                 rawSteps.push({
                   stepSpecId: `${spec.id}:doa:role:${coveringRole.role.id}`,
                   baseStepSpecId: spec.id,
-                  label: t(stop.fallbackRoleId ? "approvals.route.fallbackRole" : "approvals.route.authority", { role: coveringRole.role.name }),
+                  label: t(stop.fallbackRoleId ? "approvals.route.fallbackRole" : "approvals.route.authority", {
+                    role: coveringRole.role.name,
+                  }),
                   mode: spec.mode,
                   target: { kind: "role", roleId: coveringRole.role.id, roleName: coveringRole.role.name },
                   candidates: holders.map((userId) => ({
@@ -636,7 +747,14 @@ export async function resolveApprovalChain(
                   limitCovered: true,
                   fallback: !!stop.fallbackRoleId,
                   requiresAuthority: strict,
-                  notes: [t("approvals.route.roleCovers", { amount: coveringRole.role.approvalLimit!.amount, currency: coveringRole.role.approvalLimit!.currency, required: reqAmount, unit: evalCurrency })],
+                  notes: [
+                    t("approvals.route.roleCovers", {
+                      amount: coveringRole.role.approvalLimit!.amount,
+                      currency: coveringRole.role.approvalLimit!.currency,
+                      required: reqAmount,
+                      unit: evalCurrency,
+                    }),
+                  ],
                 });
               }
               break;
@@ -645,12 +763,25 @@ export async function resolveApprovalChain(
 
           if (amount !== undefined && !authorityMet && unconvertible.size > 0) {
             blockingErrors.push(
-              t("approvals.route.compare", { step: spec.label, amount, from: actualCurrency, currencies: [...unconvertible].join(", ") }),
+              t("approvals.route.compare", {
+                step: spec.label,
+                amount,
+                from: actualCurrency,
+                currencies: [...unconvertible].join(", "),
+              }),
             );
           }
 
           if (added === 0 && !strict) {
-            rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target, candidates: [], notes: [] });
+            rawSteps.push({
+              stepSpecId: spec.id,
+              baseStepSpecId: spec.id,
+              label: spec.label,
+              mode: spec.mode,
+              target,
+              candidates: [],
+              notes: [],
+            });
           }
           if (!authorityMet && amount !== undefined) {
             const reason = t("approvals.route.noLimit", { required: reqAmount, unit: evalCurrency });
@@ -717,7 +848,15 @@ export async function resolveApprovalChain(
         blockingErrors.push(t("approvals.route.noHolder", { required: reqAmount, unit: evalCurrency }));
         return;
       }
-      rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target: spec.target, candidates: [], notes: [] });
+      rawSteps.push({
+        stepSpecId: spec.id,
+        baseStepSpecId: spec.id,
+        label: spec.label,
+        mode: spec.mode,
+        target: spec.target,
+        candidates: [],
+        notes: [],
+      });
       return;
     }
     const unconvertible = new Set<string>();
@@ -728,7 +867,7 @@ export async function resolveApprovalChain(
     for (const entry of ordered) {
       const resolved = await orgRoles.resolveHolders(workspaceId, entry.role.id, primaryDeptId).catch(() => undefined);
       const holders = resolved ? await activeNonGuest(resolved.holders.map((h) => h.userId)) : [];
-      if (strict && !holders.some(id => id !== requesterId)) continue;
+      if (strict && !holders.some((id) => id !== requesterId)) continue;
       const covers = entry.converted >= reqAmount;
       if (holders.length > 0) {
         added++;
@@ -747,7 +886,12 @@ export async function resolveApprovalChain(
           limitSource: sourceOf(entry.role.id),
           limitCovered: amount === undefined ? undefined : covers,
           requiresAuthority: strict && covers,
-          notes: [t("approvals.route.roleLimit", { amount: entry.role.approvalLimit!.amount, currency: entry.role.approvalLimit!.currency })],
+          notes: [
+            t("approvals.route.roleLimit", {
+              amount: entry.role.approvalLimit!.amount,
+              currency: entry.role.approvalLimit!.currency,
+            }),
+          ],
         });
       }
       if (covers) {
@@ -757,11 +901,24 @@ export async function resolveApprovalChain(
     }
     if (amount !== undefined && !authorityMet && unconvertible.size > 0) {
       blockingErrors.push(
-        t("approvals.route.compare", { step: spec.label, amount, from: actualCurrency, currencies: [...unconvertible].join(", ") }),
+        t("approvals.route.compare", {
+          step: spec.label,
+          amount,
+          from: actualCurrency,
+          currencies: [...unconvertible].join(", "),
+        }),
       );
     }
     if (added === 0 && !strict) {
-      rawSteps.push({ stepSpecId: spec.id, baseStepSpecId: spec.id, label: spec.label, mode: spec.mode, target: spec.target, candidates: [], notes: [] });
+      rawSteps.push({
+        stepSpecId: spec.id,
+        baseStepSpecId: spec.id,
+        label: spec.label,
+        mode: spec.mode,
+        target: spec.target,
+        candidates: [],
+        notes: [],
+      });
     }
     if (!authorityMet && amount !== undefined) {
       const reason = t("approvals.route.noHolder", { required: reqAmount, unit: evalCurrency });
@@ -790,7 +947,11 @@ export async function resolveApprovalChain(
         if (conflict) {
           const nameA = roleById.get(rA)?.name ?? rA;
           const nameB = roleById.get(rB)?.name ?? rB;
-          return t("approvals.route.separation", { first: nameA, second: nameB, reason: conflict.reason ? ` (${conflict.reason})` : "" });
+          return t("approvals.route.separation", {
+            first: nameA,
+            second: nameB,
+            reason: conflict.reason ? ` (${conflict.reason})` : "",
+          });
         }
       }
     }
@@ -802,7 +963,7 @@ export async function resolveApprovalChain(
     if (!rules.specialCases.awayDelegate.enabled) return candidate;
     const away = await repository.getAwayDelegate(workspaceId, candidate.userId);
     const calendar = rules.specialCases.awayDelegate.checkCalendarOoo ? calendarOoo : undefined;
-    if (!away || !await coverApplies(away, rules.templateId, now, calendar)) return candidate;
+    if (!away || !(await coverApplies(away, rules.templateId, now, calendar))) return candidate;
     // Never delegate to the requester (submitter can never approve own request!).
     if (away.delegateUserId === requesterId) {
       warnings.push(t("approvals.route.away", { user: candidate.userId }));
@@ -866,7 +1027,11 @@ export async function resolveApprovalChain(
         const heads = (await activeNonGuest(await deptHeadsOf(deptChain[i]))).filter((uid) => uid !== requesterId);
         if (heads.length > 0) {
           const tierNotes: string[] = [];
-          const eligible = await filterFallbackCandidates(heads.map((userId) => ({ userId })), tierNotes, stepLabel);
+          const eligible = await filterFallbackCandidates(
+            heads.map((userId) => ({ userId })),
+            tierNotes,
+            stepLabel,
+          );
           if (eligible.length > 0) {
             notes.push(t("approvals.route.department", { department: deptChain[i] }), ...tierNotes);
             return eligible;
@@ -886,14 +1051,20 @@ export async function resolveApprovalChain(
     }
 
     // `route_to_template_admins` or secondary fallback after exhausting department tree
-    const admins = (await activeNonGuest(
-      rules.templateAdminIds.length
-        ? rules.templateAdminIds
-        : (await memberships?.administrators?.(workspaceId).catch(() => []) ?? []),
-    )).filter((uid) => uid !== requesterId);
+    const admins = (
+      await activeNonGuest(
+        rules.templateAdminIds.length
+          ? rules.templateAdminIds
+          : ((await memberships?.administrators?.(workspaceId).catch(() => [])) ?? []),
+      )
+    ).filter((uid) => uid !== requesterId);
     if (admins.length > 0) {
       const tierNotes: string[] = [];
-      const eligible = await filterFallbackCandidates(admins.map((userId) => ({ userId })), tierNotes, stepLabel);
+      const eligible = await filterFallbackCandidates(
+        admins.map((userId) => ({ userId })),
+        tierNotes,
+        stepLabel,
+      );
       if (eligible.length > 0) {
         notes.push(t("approvals.route.admins"), ...tierNotes);
         return eligible;
@@ -911,7 +1082,11 @@ export async function resolveApprovalChain(
     // Special Case 1: Approver is submitter (NEVER allow requesterId to approve their own request!)
     for (const c of raw.candidates) {
       if (c.userId === requesterId) {
-        if (!raw.requiresAuthority && raw.target.kind !== "organization_head" && rules.specialCases.approverIsSubmitter === "escalate_next_level") {
+        if (
+          !raw.requiresAuthority &&
+          raw.target.kind !== "organization_head" &&
+          rules.specialCases.approverIsSubmitter === "escalate_next_level"
+        ) {
           const nextMgr = await managerOf(requesterId);
           if (nextMgr && nextMgr !== requesterId) {
             candidates.push({ userId: nextMgr });
@@ -962,7 +1137,7 @@ export async function resolveApprovalChain(
     }
     candidates = afterSod;
     // A fallback reviewer cannot replace the required monetary authority after a conflict or self-exclusion.
-    if (raw.requiresAuthority && !candidates.some(candidate => candidate.approvalLimit)) {
+    if (raw.requiresAuthority && !candidates.some((candidate) => candidate.approvalLimit)) {
       blockingErrors.push(t("approvals.route.missing", { step: raw.label }));
     }
     if (raw.target.kind === "department_heads" && raw.mode === "all" && candidates.length < raw.candidates.length) {
@@ -975,21 +1150,20 @@ export async function resolveApprovalChain(
       // Missing business signatories must never silently route a request to technical administrators.
       if (raw.target.kind === "organization_head") {
         blockingErrors.push(t("approvals.route.missing", { step: raw.label }));
-      } else if (raw.candidates.some((c) => c.userId === requesterId) && rules.specialCases.approverIsSubmitter === "skip") {
+      } else if (
+        raw.candidates.some((c) => c.userId === requesterId) &&
+        rules.specialCases.approverIsSubmitter === "skip"
+      ) {
         skippedReason = t("approvals.route.skipped");
       } else if (rules.specialCases.noApproverFound === "stop_with_reason") {
-        blockingErrors.push(
-          t("approvals.route.missing", { step: raw.label }),
-        );
+        blockingErrors.push(t("approvals.route.missing", { step: raw.label }));
       } else {
         const fallback = await resolveNoApproverFallback(notes, raw.label);
         if (fallback.length > 0) {
           candidates = fallback;
           warnings.push(t("approvals.route.fallback", { step: raw.label }));
         } else {
-          blockingErrors.push(
-            t("approvals.route.unresolved", { step: raw.label }),
-          );
+          blockingErrors.push(t("approvals.route.unresolved", { step: raw.label }));
         }
       }
     }
@@ -1044,11 +1218,15 @@ export async function resolveApprovalChain(
           ...(c.roleName ? { roleName: c.roleName } : {}),
           ...(c.approvalLimit ? { approvalLimit: c.approvalLimit } : {}),
           ...(raw.limitSource && c.approvalLimit ? { limitSource: raw.limitSource } : {}),
-          ...(c.delegatedFromUserId ? { delegatedFromUserId: c.delegatedFromUserId, delegatedFromName: origProf?.name ?? c.delegatedFromUserId } : {}),
+          ...(c.delegatedFromUserId
+            ? { delegatedFromUserId: c.delegatedFromUserId, delegatedFromName: origProf?.name ?? c.delegatedFromUserId }
+            : {}),
         };
       }),
       ...(autoPassCandidate ? { autoPassCandidate: true } : {}),
-      ...(raw.limitCovered !== undefined && { limitCovered: raw.limitCovered && candidates.some(c => c.approvalLimit) }),
+      ...(raw.limitCovered !== undefined && {
+        limitCovered: raw.limitCovered && candidates.some((c) => c.approvalLimit),
+      }),
       ...(skippedReason ? { skippedReason } : {}),
       ...(notes.length ? { notes } : {}),
     });
@@ -1060,7 +1238,9 @@ export async function resolveApprovalChain(
     const fallbackNotes: string[] = [];
     const fallbackCandidates = await resolveNoApproverFallback(fallbackNotes, t("approvals.route.fallbackStep"));
     if (fallbackCandidates.length > 0) {
-      await loadProfiles(fallbackCandidates.flatMap((c) => [c.userId, ...(c.delegatedFromUserId ? [c.delegatedFromUserId] : [])]));
+      await loadProfiles(
+        fallbackCandidates.flatMap((c) => [c.userId, ...(c.delegatedFromUserId ? [c.delegatedFromUserId] : [])]),
+      );
       warnings.push(t("approvals.route.rerouted"));
       resolvedSteps.push({
         stepOrder: stepOrder++,
@@ -1079,17 +1259,18 @@ export async function resolveApprovalChain(
             ...(c.roleId ? { roleId: c.roleId } : {}),
             ...(c.roleName ? { roleName: c.roleName } : {}),
             ...(c.approvalLimit ? { approvalLimit: c.approvalLimit } : {}),
-            ...(c.delegatedFromUserId ? { delegatedFromUserId: c.delegatedFromUserId, delegatedFromName: origProf?.name ?? c.delegatedFromUserId } : {}),
+            ...(c.delegatedFromUserId
+              ? {
+                  delegatedFromUserId: c.delegatedFromUserId,
+                  delegatedFromName: origProf?.name ?? c.delegatedFromUserId,
+                }
+              : {}),
           };
         }),
-        notes: fallbackNotes.length
-          ? fallbackNotes
-          : [t("approvals.route.fallbackRequired")],
+        notes: fallbackNotes.length ? fallbackNotes : [t("approvals.route.fallbackRequired")],
       });
     } else {
-      blockingErrors.push(
-        t("approvals.route.self"),
-      );
+      blockingErrors.push(t("approvals.route.self"));
     }
   }
 

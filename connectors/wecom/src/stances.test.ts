@@ -65,7 +65,16 @@ describe("WeCom 4-stance template_card builder & callback parser (BP90)", () => 
       assert.equal(ev.stance.stance, "agree");
     }
 
-    assert.equal(parseWecomStanceAction({ Event: "template_card_event", ToUserName: "ww_corp", FromUserName: "sys", TaskId: "t1", EventKey: tpl.button_list[0]!.key }), undefined);
+    assert.equal(
+      parseWecomStanceAction({
+        Event: "template_card_event",
+        ToUserName: "ww_corp",
+        FromUserName: "sys",
+        TaskId: "t1",
+        EventKey: tpl.button_list[0]!.key,
+      }),
+      undefined,
+    );
     assert.equal(parseWecomStanceAction({ Event: "click", EventKey: "other" }), undefined);
   });
 });

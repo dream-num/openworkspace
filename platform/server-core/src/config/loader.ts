@@ -37,21 +37,37 @@ function distance(left: string, right: string) {
 export function readDeploymentFile(path: string | undefined): Record<string, unknown> | undefined {
   if (!path) return undefined;
   let parsed: unknown;
-  try { parsed = JSON.parse(readFileSync(path, "utf8")); } catch (error) {
-    throw new DeploymentError(`The deployment file WORKSPACE_CONFIG_FILE names could not be read as JSON: ${(error as Error).message}`);
+  try {
+    parsed = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new DeploymentError(
+      `The deployment file WORKSPACE_CONFIG_FILE names could not be read as JSON: ${(error as Error).message}`,
+    );
   }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new DeploymentError("The deployment file holds one JSON object of settings by key.");
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    throw new DeploymentError("The deployment file holds one JSON object of settings by key.");
   return parsed as Record<string, unknown>;
 }
 
-export function loadDeployment(definitions: ServerConfigDefinition[], env: NodeJS.ProcessEnv, file?: Record<string, unknown>): DeploymentValues {
+export function loadDeployment(
+  definitions: ServerConfigDefinition[],
+  env: NodeJS.ProcessEnv,
+  file?: Record<string, unknown>,
+): DeploymentValues {
   const values: DeploymentValues["values"] = new Map();
   const problems: string[] = [];
   const byKey = new Map(definitions.map((definition) => [definition.key, definition]));
   for (const [key, value] of Object.entries(file ?? {})) {
     const definition = byKey.get(key);
-    if (!definition) { problems.push(`The deployment file sets ${key}, which is not a setting of this server.`); continue; }
-    try { values.set(key, { value: check(definition, value), source: "file" }); } catch (error) { problems.push((error as Error).message); }
+    if (!definition) {
+      problems.push(`The deployment file sets ${key}, which is not a setting of this server.`);
+      continue;
+    }
+    try {
+      values.set(key, { value: check(definition, value), source: "file" });
+    } catch (error) {
+      problems.push((error as Error).message);
+    }
   }
   for (const definition of definitions) {
     const raw = env[envName(definition)];
@@ -63,12 +79,18 @@ export function loadDeployment(definitions: ServerConfigDefinition[], env: NodeJ
       problems.push(`${envName(definition)}: ${(error as WorkspaceError).message}`);
     }
   }
-  if (problems.length) throw new DeploymentError(`The deployment's settings are not all right:\n  ${problems.join("\n  ")}`);
+  if (problems.length)
+    throw new DeploymentError(`The deployment's settings are not all right:\n  ${problems.join("\n  ")}`);
 
   const known = new Set([...definitions.map(envName), ...toolVariables]);
-  const unknown = Object.keys(env).filter((name) => name.startsWith("WORKSPACE_") && !known.has(name)).sort().map((name) => {
-    const near = [...known].map((other) => ({ other, apart: distance(name, other) })).sort((a, b) => a.apart - b.apart)[0];
-    return `${name} is not a setting of this server${near && near.apart <= 3 ? `; did you mean ${near.other}?` : "."}`;
-  });
+  const unknown = Object.keys(env)
+    .filter((name) => name.startsWith("WORKSPACE_") && !known.has(name))
+    .sort()
+    .map((name) => {
+      const near = [...known]
+        .map((other) => ({ other, apart: distance(name, other) }))
+        .sort((a, b) => a.apart - b.apart)[0];
+      return `${name} is not a setting of this server${near && near.apart <= 3 ? `; did you mean ${near.other}?` : "."}`;
+    });
   return { values, unknown };
 }

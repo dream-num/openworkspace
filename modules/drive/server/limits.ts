@@ -1,12 +1,16 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
+import {
+  SHARED_DRIVE_DEFAULT_MAX_DEPTH,
+  SHARED_DRIVE_DEFAULT_MAX_ITEMS,
+  SHARED_DRIVE_DEFAULT_MAX_MEMBERS,
+  sharedDrivePolicySchema,
+  sharedDriveStorageStatusSchema,
+  type SharedDrivePolicy,
+  type SharedDriveStorageStatus,
+} from "@open-workspace/core/drive-ai";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { isTrashed } from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
-import {
-  SHARED_DRIVE_DEFAULT_MAX_DEPTH, SHARED_DRIVE_DEFAULT_MAX_ITEMS, SHARED_DRIVE_DEFAULT_MAX_MEMBERS,
-  sharedDrivePolicySchema, sharedDriveStorageStatusSchema,
-  type SharedDrivePolicy, type SharedDriveStorageStatus,
-} from "@open-workspace/core/drive-ai";
 import { formatStorageBytes, storageAlertLevel, storagePercent } from "@open-workspace/core/storage-quota";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
@@ -146,7 +150,10 @@ export function subtreeStats(
 }
 
 /** Counts all items (excluding the root entry itself) and deepest nested folder level inside a shared drive. */
-export function sharedDriveStats(catalog: readonly OwnedFile[], driveId: string): { itemCount: number; fileCount: number; currentMaxDepth: number } {
+export function sharedDriveStats(
+  catalog: readonly OwnedFile[],
+  driveId: string,
+): { itemCount: number; fileCount: number; currentMaxDepth: number } {
   let itemCount = 0;
   let fileCount = 0;
   let currentMaxDepth = 0;
@@ -239,7 +246,10 @@ export async function assertNoDriveLegalHold(
     createdAt: file.createdAt,
   });
   if (!decision.allowed && decision.blockedBy === "hold") {
-    const refusal = action === "free" ? "This file's space cannot be freed" : `This item cannot be ${action === "move_out" ? "moved out of its shared drive" : "permanently deleted"}`;
+    const refusal =
+      action === "free"
+        ? "This file's space cannot be freed"
+        : `This item cannot be ${action === "move_out" ? "moved out of its shared drive" : "permanently deleted"}`;
     throw new WorkspaceError("forbidden", `${refusal}: ${decision.reason}`, {
       detail: {
         reason: "LEGAL_HOLD",
@@ -256,17 +266,28 @@ export interface SharedDriveGovernanceOptions {
   storageQuota?: StorageQuotaPort;
 }
 
-const base = { version: 1, module: "drive", execution: "inline", channels: ["http", "mcp", "cli", "automation"], openWorld: false } as const;
+const base = {
+  version: 1,
+  module: "drive",
+  execution: "inline",
+  channels: ["http", "mcp", "cli", "automation"],
+  openWorld: false,
+} as const;
 const query = { ...base, kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] } } as const;
 
-export function sharedDriveGovernanceCapabilities({ repository, configuration, storageQuota }: SharedDriveGovernanceOptions): Capability[] {
+export function sharedDriveGovernanceCapabilities({
+  repository,
+  configuration,
+  storageQuota,
+}: SharedDriveGovernanceOptions): Capability[] {
   return [
     {
       definition: {
         ...query,
         id: "drive.drive.storage.get",
         acts: [{ act: "read", resource: "drive.drive", target: "id" }],
-        description: "Reads a shared drive's live storage usage, configured byte quota, alert level, item count vs item limit, nesting depth vs depth limit, and active member count vs member limit. Accessible to active members of that shared drive and organization administrators.",
+        description:
+          "Reads a shared drive's live storage usage, configured byte quota, alert level, item count vs item limit, nesting depth vs depth limit, and active member count vs member limit. Accessible to active members of that shared drive and organization administrators.",
         input: {
           type: "object",
           required: ["id"],
@@ -282,7 +303,13 @@ export function sharedDriveGovernanceCapabilities({ repository, configuration, s
         const drive = drives.find((entry) => entry.id === input.id);
         const isAdmin = administers(context.role);
         const isGuest = context.role === "guest" && context.actor.kind !== "service";
-        const memberVisible = Boolean(drive && !drive.removed && drive.role && (!isGuest || drive.settings.allowGuests) && drive.trashedAt === undefined);
+        const memberVisible = Boolean(
+          drive &&
+          !drive.removed &&
+          drive.role &&
+          (!isGuest || drive.settings.allowGuests) &&
+          drive.trashedAt === undefined,
+        );
         if (!drive || (!memberVisible && !isAdmin)) {
           throw new WorkspaceError("not_found", "The requested item is unavailable.");
         }
@@ -317,11 +344,12 @@ export function sharedDriveGovernanceCapabilities({ repository, configuration, s
         const remainingBytes = limitBytes !== null ? Math.max(0, limitBytes - usedBytes) : null;
         const percentUsed = limitBytes !== null ? storagePercent(usedBytes, limitBytes) : 0;
         const status = limitBytes !== null ? storageAlertLevel(usedBytes, limitBytes, warningPct, criticalPct) : "ok";
-        const remediation = limitBytes !== null && status !== "ok"
-          ? status === "exceeded"
-            ? `This shared drive has reached its ${formatStorageBytes(limitBytes)} quota. Delete unused files or empty Trash in the shared drive, or ask an administrator to raise its limit.`
-            : `This shared drive is approaching its ${formatStorageBytes(limitBytes)} quota. Delete unused files or empty Trash to avoid upload interruptions.`
-          : undefined;
+        const remediation =
+          limitBytes !== null && status !== "ok"
+            ? status === "exceeded"
+              ? `This shared drive has reached its ${formatStorageBytes(limitBytes)} quota. Delete unused files or empty Trash in the shared drive, or ask an administrator to raise its limit.`
+              : `This shared drive is approaching its ${formatStorageBytes(limitBytes)} quota. Delete unused files or empty Trash to avoid upload interruptions.`
+            : undefined;
 
         return {
           driveId: drive.id,
@@ -348,7 +376,8 @@ export function sharedDriveGovernanceCapabilities({ repository, configuration, s
         ...query,
         id: "drive.policy.shareddrive.get",
         acts: [{ act: "reach", resource: "drive.drive" }],
-        description: "Reads the caller's effective shared-drive policies in their organization, including department and group exceptions for creating shared drives, moving personal files into shared drives, and shared-drive item, nesting depth and member limits.",
+        description:
+          "Reads the caller's effective shared-drive policies in their organization, including department and group exceptions for creating shared drives, moving personal files into shared drives, and shared-drive item, nesting depth and member limits.",
         input: { type: "object", additionalProperties: false, properties: {} },
         output: sharedDrivePolicySchema,
       },

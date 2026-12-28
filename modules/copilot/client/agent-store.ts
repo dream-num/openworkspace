@@ -1,10 +1,16 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { accountDisplayName, hasWorkspaceAccounts, session, sessionScope, useSession } from "@open-workspace/client-core/account";
-import { useT } from "@open-workspace/client-core/i18n";
+import {
+  accountDisplayName,
+  hasWorkspaceAccounts,
+  session,
+  sessionScope,
+  useSession,
+} from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { agentArtworkSrc } from "@open-workspace/core/agent-face";
 import { agentProfileChanged, type AgentChange, type AgentView, type RunView } from "@open-workspace/copilot-contracts";
+import { agentArtworkSrc } from "@open-workspace/core/agent-face";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { FaceState } from "./face";
 
 /*
@@ -27,19 +33,38 @@ const set = (next: typeof empty) => {
   current = next;
   for (const listener of listeners) listener();
 };
-const subscribe = (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener); };
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
 const read = () => current;
 
 export async function loadAgent(force = false) {
-  const who = await session(), key = sessionScope(who);
-  if (key !== scope) { scope = key; loading = undefined; set(empty); }
+  const who = await session(),
+    key = sessionScope(who);
+  if (key !== scope) {
+    scope = key;
+    loading = undefined;
+    set(empty);
+  }
   if (!key) return;
   if (loading && !force) return loading;
-  const request = callCapability<AgentView>("copilot.agent.get").then(found => {
-    if (loading === request && found.person === who?.principal?.user.id && (!current.agent || found.version >= current.agent.version)) set({ agent: found, error: "" });
-  }, (failure: unknown) => {
-    if (loading === request) { loading = undefined; set({ error: failure instanceof Error ? failure.message : String(failure) }); }
-  });
+  const request = callCapability<AgentView>("copilot.agent.get").then(
+    (found) => {
+      if (
+        loading === request &&
+        found.person === who?.principal?.user.id &&
+        (!current.agent || found.version >= current.agent.version)
+      )
+        set({ agent: found, error: "" });
+    },
+    (failure: unknown) => {
+      if (loading === request) {
+        loading = undefined;
+        set({ error: failure instanceof Error ? failure.message : String(failure) });
+      }
+    },
+  );
   loading = request;
   return request;
 }
@@ -49,14 +74,19 @@ let scheduled = false;
 function refresh() {
   if (scheduled) return;
   scheduled = true;
-  queueMicrotask(() => { scheduled = false; void loadAgent(true); });
+  queueMicrotask(() => {
+    scheduled = false;
+    void loadAgent(true);
+  });
 }
 export function useAgent() {
   const t = useT();
   const who = useSession();
   const key = sessionScope(who);
   const snapshot = useSyncExternalStore(subscribe, read);
-  useEffect(() => { void loadAgent(); }, [key]);
+  useEffect(() => {
+    void loadAgent();
+  }, [key]);
   useLiveEvents(key ? [agentProfileChanged] : [], refresh, refresh);
   const view = key && key === scope ? snapshot : empty;
   return useMemo(() => {
@@ -68,7 +98,10 @@ export function useAgent() {
   }, [view, who, t]);
 }
 
-export async function changeAgent(change: Omit<AgentChange, "expectedVersion">, expectedVersion = current.agent?.version) {
+export async function changeAgent(
+  change: Omit<AgentChange, "expectedVersion">,
+  expectedVersion = current.agent?.version,
+) {
   const key = sessionScope(await session());
   if (!key || key !== scope || expectedVersion === undefined) throw new Error("The agent is not read yet.");
   const next = await callCapability<AgentView>("copilot.agent.update", { ...change, expectedVersion });
@@ -85,6 +118,7 @@ export function faceState(run: RunView | undefined, answering: boolean): FaceSta
   if (run.state === "waiting") return "waiting";
   if (run.state === "failed") return "blocked";
   if (run.state === "done") return "done";
-  if (run.state === "running") return run.steps.some((step) => step.outcome === "running") || answering ? "working" : "thinking";
+  if (run.state === "running")
+    return run.steps.some((step) => step.outcome === "running") || answering ? "working" : "thinking";
   return "idle";
 }

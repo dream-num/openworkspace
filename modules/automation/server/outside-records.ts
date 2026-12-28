@@ -2,7 +2,7 @@ import { externalRecordLocator, type ExternalRecordReference } from "@open-works
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
 
 function object(value: unknown): Record<string, unknown> | undefined {
-  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
 }
 
 function label(value: unknown) {
@@ -14,11 +14,18 @@ export function outsideRecords(data: unknown, content: readonly unknown[] = []):
   const records = new Map<string, ExternalRecordReference>();
   function add(row: Record<string, unknown>, mcpResource: boolean) {
     if (records.size >= CONTEXT_MAX_RESOURCES) return;
-    const href = externalRecordLocator(mcpResource ? row.uri : row.recordUrl ?? row.webUrl ?? row.url, true);
-    const recordId = externalRecordLocator(mcpResource ? row.uri : row.id ?? row.Id ?? row.objectId);
+    const href = externalRecordLocator(mcpResource ? row.uri : (row.recordUrl ?? row.webUrl ?? row.url), true);
+    const recordId = externalRecordLocator(mcpResource ? row.uri : (row.id ?? row.Id ?? row.objectId));
     if (!recordId && !href) return;
     const fields = object(row.properties);
-    const name = label(row.title) ?? label(row.name) ?? label(row.Name) ?? label(fields?.dealname) ?? label(fields?.name) ?? label(recordId) ?? label(href);
+    const name =
+      label(row.title) ??
+      label(row.name) ??
+      label(row.Name) ??
+      label(fields?.dealname) ??
+      label(fields?.name) ??
+      label(recordId) ??
+      label(href);
     if (!name) return;
     const record = { label: name, ...(recordId && { recordId }), ...(href && { href }) };
     records.set(JSON.stringify([recordId, href]), record);
@@ -35,7 +42,11 @@ export function outsideRecords(data: unknown, content: readonly unknown[] = []):
   const envelope = object(outer?.data) ?? outer;
   const named = envelope?.records ?? envelope?.results ?? envelope?.items;
   const collections = Object.values(envelope ?? {}).filter(Array.isArray);
-  const page = Array.isArray(data) ? data : Array.isArray(outer?.data) ? outer.data : named ?? (collections.length === 1 ? collections[0] : undefined);
+  const page = Array.isArray(data)
+    ? data
+    : Array.isArray(outer?.data)
+      ? outer.data
+      : (named ?? (collections.length === 1 ? collections[0] : undefined));
   const rows = Array.isArray(page) ? page : [envelope];
   for (const item of rows) {
     if (records.size >= CONTEXT_MAX_RESOURCES) break;

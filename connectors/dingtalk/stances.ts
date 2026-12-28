@@ -11,8 +11,7 @@ import {
  * BP90 — DingTalk ActionCard 4-stance builder & interaction callback parser (Z.17 E.15).
  */
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 export function buildDingtalkStanceActionCard(prompt: PlatformStanceProposalPrompt): Record<string, unknown> {
@@ -78,7 +77,9 @@ export function parseDingtalkStanceAction(payload: unknown): PlatformStanceActio
       return undefined;
     }
   } else if (rawValue === undefined && isRecord(payload.content) && isRecord(payload.content.cardPrivateData)) {
-    const params = isRecord(payload.content.cardPrivateData.params) ? payload.content.cardPrivateData.params : undefined;
+    const params = isRecord(payload.content.cardPrivateData.params)
+      ? payload.content.cardPrivateData.params
+      : undefined;
     if (params) {
       rawValue = params.payload ?? params;
       if (!actionId && nonEmpty(params.actionId)) actionId = params.actionId;
@@ -122,8 +123,7 @@ export function parseDingtalkStanceAction(payload: unknown): PlatformStanceActio
     decoded.conditionText ??
     (decoded.stance === "agree_with_conditions" ? "Condition to be added in thread" : undefined);
   const questionText =
-    decoded.questionText ??
-    (decoded.stance === "question" ? "Question to be added in thread" : undefined);
+    decoded.questionText ?? (decoded.stance === "question" ? "Question to be added in thread" : undefined);
 
   return {
     installation,

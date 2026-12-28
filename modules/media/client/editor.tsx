@@ -1,11 +1,16 @@
-import { createRoot } from "react-dom/client";
-import { isInline, partDocument } from "@open-workspace/media-contracts/image";
-import type { EditorContext, EditorModule, EditorSession, MountOptions } from "@open-workspace/client-core/editor/session";
+import type {
+  EditorContext,
+  EditorModule,
+  EditorSession,
+  MountOptions,
+} from "@open-workspace/client-core/editor/session";
 import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { partsHere, putFilePart } from "@open-workspace/client-core/storage";
 import { Crop, Download, Redo2, Rotate90Ccw, Undo2 } from "@open-workspace/client-core/ui/icons";
 import type { MenuEntry, MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
+import { isInline, partDocument } from "@open-workspace/media-contracts/image";
+import { createRoot } from "react-dom/client";
 import { change, offered } from "./changes";
 import { ImageEditor } from "./ImageEditor";
 import { refusalText } from "./make";
@@ -28,13 +33,17 @@ import { ImageStore } from "./store";
  */
 export const IMPORTS = ["png", "jpg", "jpeg", "webp", "bmp", "avif", "svg"];
 
-export interface ImageSession extends EditorSession { store: ImageStore }
+export interface ImageSession extends EditorSession {
+  store: ImageStore;
+}
 type Context = EditorContext<ImageSession>;
 
 /** Someone who may only read the file changes nothing in it. */
-const held = ({ session }: Context) => session.store.readOnly ? "access" as const : false;
+const held = ({ session }: Context) => (session.store.readOnly ? ("access" as const) : false);
 /** The picture that arrived is returned to in one step, with what a model made of it. */
-const resetAll = ({ session }: Context) => { void session.store.resetAll(); };
+const resetAll = ({ session }: Context) => {
+  void session.store.resetAll();
+};
 
 /** Whether this opening may put the picture into a part of the file: on a server, by someone who may edit it, in the editor itself. */
 const keepsParts = (file: WorkspaceFile, options: MountOptions) =>
@@ -64,49 +73,129 @@ const ZOOMS = [50, 75, 100, 150, 200];
 
 /** What a model can do, in the Image menu where the workspace has one for it and nowhere otherwise (decision 0054). */
 const modelEntries = ({ store }: ImageSession): MenuEntry<Context>[] => [
-  ...(store.offers.has("background") ? [{ id: "image.background", label: "Remove background", run: ({ session }: Context) => { void change(session.store, "background"); }, blocked: held }] : []),
+  ...(store.offers.has("background")
+    ? [
+        {
+          id: "image.background",
+          label: "Remove background",
+          run: ({ session }: Context) => {
+            void change(session.store, "background");
+          },
+          blocked: held,
+        },
+      ]
+    : []),
 ];
 
 const menus = (session: ImageSession): MenuGroup<Context>[] => [
-  { id: "file", label: "File", entries: [
-    { id: "file.copy", label: "Make a copy", run: ({ app }) => app.makeCopy() },
-    { id: "file.download", label: "Download", icon: Download, children: [
-      { id: "file.download.png", label: "PNG image (.png)", run: ({ app }) => app.exportAs("png") },
-      { id: "file.download.jpg", label: "JPEG image (.jpg)", run: ({ app }) => app.exportAs("jpg") },
-    ] },
-    "separator",
-    { id: "file.rename", label: "Rename", run: ({ app }) => app.rename() },
-    { id: "file.move", label: "Move", run: ({ app }) => app.move() },
-    { id: "file.trash", label: "Move to trash", run: ({ app }) => app.trash() },
-    "separator",
-    { id: "file.details", label: "Details", run: ({ app }) => app.details() },
-  ] },
-  { id: "edit", label: "Edit", entries: [
-    { id: "edit.undo", label: "Undo", shortcut: "Mod+Z", icon: Undo2, run: ({ session }) => session.store.undo(), blocked: held },
-    { id: "edit.redo", label: "Redo", shortcut: "Mod+Y", icon: Redo2, run: ({ session }) => session.store.redo(), blocked: held },
-  ] },
-  { id: "view", label: "View", entries: [
-    { id: "view.zoom", label: "Zoom", children: ZOOMS.map((percent) => (
-      { id: `view.zoom.${percent}`, label: `${percent}%`, literal: true, run: ({ app }: Context) => app.zoom(percent / 100), checked: ({ zoom }: Context) => zoom === percent / 100 })) },
-    { id: "view.fullscreen", label: "Full screen", run: ({ app }) => app.fullScreen() },
-  ] },
-  { id: "image", label: "Image", entries: [
-    { id: "image.transform", label: "Crop and rotate", icon: Crop, run: ({ session }) => session.store.setMode(session.store.mode === "transform" ? "view" : "transform"),
-      checked: ({ session }) => session.store.mode === "transform", blocked: held },
-    { id: "image.turn", label: "Rotate 90° counterclockwise", icon: Rotate90Ccw, run: ({ session }) => session.store.turn(), blocked: held },
-    ...modelEntries(session),
-    "separator",
-    { id: "image.reset", label: "Reset to the original picture", run: resetAll, blocked: held },
-  ] },
+  {
+    id: "file",
+    label: "File",
+    entries: [
+      { id: "file.copy", label: "Make a copy", run: ({ app }) => app.makeCopy() },
+      {
+        id: "file.download",
+        label: "Download",
+        icon: Download,
+        children: [
+          { id: "file.download.png", label: "PNG image (.png)", run: ({ app }) => app.exportAs("png") },
+          { id: "file.download.jpg", label: "JPEG image (.jpg)", run: ({ app }) => app.exportAs("jpg") },
+        ],
+      },
+      "separator",
+      { id: "file.rename", label: "Rename", run: ({ app }) => app.rename() },
+      { id: "file.move", label: "Move", run: ({ app }) => app.move() },
+      { id: "file.trash", label: "Move to trash", run: ({ app }) => app.trash() },
+      "separator",
+      { id: "file.details", label: "Details", run: ({ app }) => app.details() },
+    ],
+  },
+  {
+    id: "edit",
+    label: "Edit",
+    entries: [
+      {
+        id: "edit.undo",
+        label: "Undo",
+        shortcut: "Mod+Z",
+        icon: Undo2,
+        run: ({ session }) => session.store.undo(),
+        blocked: held,
+      },
+      {
+        id: "edit.redo",
+        label: "Redo",
+        shortcut: "Mod+Y",
+        icon: Redo2,
+        run: ({ session }) => session.store.redo(),
+        blocked: held,
+      },
+    ],
+  },
+  {
+    id: "view",
+    label: "View",
+    entries: [
+      {
+        id: "view.zoom",
+        label: "Zoom",
+        children: ZOOMS.map((percent) => ({
+          id: `view.zoom.${percent}`,
+          label: `${percent}%`,
+          literal: true,
+          run: ({ app }: Context) => app.zoom(percent / 100),
+          checked: ({ zoom }: Context) => zoom === percent / 100,
+        })),
+      },
+      { id: "view.fullscreen", label: "Full screen", run: ({ app }) => app.fullScreen() },
+    ],
+  },
+  {
+    id: "image",
+    label: "Image",
+    entries: [
+      {
+        id: "image.transform",
+        label: "Crop and rotate",
+        icon: Crop,
+        run: ({ session }) => session.store.setMode(session.store.mode === "transform" ? "view" : "transform"),
+        checked: ({ session }) => session.store.mode === "transform",
+        blocked: held,
+      },
+      {
+        id: "image.turn",
+        label: "Rotate 90° counterclockwise",
+        icon: Rotate90Ccw,
+        run: ({ session }) => session.store.turn(),
+        blocked: held,
+      },
+      ...modelEntries(session),
+      "separator",
+      { id: "image.reset", label: "Reset to the original picture", run: resetAll, blocked: held },
+    ],
+  },
 ];
 
 const toolbar = (): ToolEntry<Context>[] => [
   { type: "button", id: "edit.undo", label: "Undo", icon: Undo2, run: ({ session }) => session.store.undo() },
   { type: "button", id: "edit.redo", label: "Redo", icon: Redo2, run: ({ session }) => session.store.redo() },
   "separator",
-  { type: "button", id: "image.transform", label: "Crop and rotate", icon: Crop, showLabel: true,
-    run: ({ session }) => session.store.setMode(session.store.mode === "transform" ? "view" : "transform"), active: ({ session }) => session.store.mode === "transform" },
-  { type: "button", id: "image.turn", label: "Rotate 90° counterclockwise", icon: Rotate90Ccw, run: ({ session }) => session.store.turn() },
+  {
+    type: "button",
+    id: "image.transform",
+    label: "Crop and rotate",
+    icon: Crop,
+    showLabel: true,
+    run: ({ session }) => session.store.setMode(session.store.mode === "transform" ? "view" : "transform"),
+    active: ({ session }) => session.store.mode === "transform",
+  },
+  {
+    type: "button",
+    id: "image.turn",
+    label: "Rotate 90° counterclockwise",
+    icon: Rotate90Ccw,
+    run: ({ session }) => session.store.turn(),
+  },
 ];
 
 const imageEditor: EditorModule<ImageSession> = {
@@ -121,7 +210,7 @@ const imageEditor: EditorModule<ImageSession> = {
     container.append(host);
     const root = createRoot(host);
     // Mounted without content, the editor only converts an upload for the shell and shows nothing.
-    if (data !== undefined) root.render(<ImageEditor store={store} name={file.name}/>);
+    if (data !== undefined) root.render(<ImageEditor store={store} name={file.name} />);
     // The shell shows the shortcuts in its menus; the editor is the one that answers them.
     const keys = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
@@ -130,7 +219,8 @@ const imageEditor: EditorModule<ImageSession> = {
       const key = event.key.toLowerCase();
       if (key !== "z" && key !== "y") return;
       event.preventDefault();
-      if (key === "y" || event.shiftKey) store.redo(); else store.undo();
+      if (key === "y" || event.shiftKey) store.redo();
+      else store.undo();
     };
     host.addEventListener("keydown", keys);
     // An edit that waits for the part has not reached the shell, which warns before a page with unsaved changes
@@ -154,7 +244,9 @@ const imageEditor: EditorModule<ImageSession> = {
       preview: () => store.thumbnail(),
       watch: (events) => {
         store.events = events;
-        return () => { store.events = undefined; };
+        return () => {
+          store.events = undefined;
+        };
       },
       zoom: (ratio) => store.setZoom(ratio),
       readOnly: (readOnly) => store.setReadOnly(readOnly),
@@ -185,7 +277,14 @@ const imageEditor: EditorModule<ImageSession> = {
   menus,
   toolbar,
   actions: () => [
-    { type: "button", id: "download", label: "Download", icon: Download, showLabel: true, run: ({ app }) => app.exportAs("png") },
+    {
+      type: "button",
+      id: "download",
+      label: "Download",
+      icon: Download,
+      showLabel: true,
+      run: ({ app }) => app.exportAs("png"),
+    },
   ],
 };
 

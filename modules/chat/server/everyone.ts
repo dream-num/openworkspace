@@ -18,11 +18,15 @@ export function audienceReading(deps: { audiences(): Audiences | undefined }) {
    * Each `readable` call caps its check at `AUDIENCE_DEFAULTS.candidates` (40) resources, so larger sets are checked in
    * slices of that size against the same audience object, keeping its membership revision pinned across every slice.
    */
-  return async function readingOf(workspace: string, conversation: StoredConversation, current?: Audience): Promise<(resources: readonly ResourceRef[]) => Promise<boolean[]>> {
+  return async function readingOf(
+    workspace: string,
+    conversation: StoredConversation,
+    current?: Audience,
+  ): Promise<(resources: readonly ResourceRef[]) => Promise<boolean[]>> {
     const nothing = async (resources: readonly ResourceRef[]) => resources.map(() => false);
     const audiences = deps.audiences();
     if (!audiences) return nothing;
-    const audience = current ?? await audiences.of({ workspace, type: CONVERSATION, id: conversation.id });
+    const audience = current ?? (await audiences.of({ workspace, type: CONVERSATION, id: conversation.id }));
     if (!audience || audience.principals.length > AUDIENCE_DEFAULTS.principals) return nothing;
     return async (resources) => {
       if (!resources.length) return [];

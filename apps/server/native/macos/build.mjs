@@ -11,7 +11,8 @@ export const identifier = "org.open-workspace.server.pkg";
 export const support = "/Library/Application Support/Open Workspace Server";
 
 export async function packMac(root, output, version, revision) {
-  if (!/^\d+\.\d+\.\d+$/u.test(version) || !/^[1-9][0-9]*$/u.test(revision)) throw new Error("Expected a release version and a positive package revision.");
+  if (!/^\d+\.\d+\.\d+$/u.test(version) || !/^[1-9][0-9]*$/u.test(revision))
+    throw new Error("Expected a release version and a positive package revision.");
   const scripts = await mkdtemp(join(tmpdir(), "ow-pkg-scripts-"));
   try {
     for (const name of ["preinstall", "postinstall"]) {
@@ -20,17 +21,41 @@ export async function packMac(root, output, version, revision) {
     }
     await mkdir(output, { recursive: true });
     const path = join(output, `open-workspace-server-${version}-${revision}-${process.arch}.pkg`);
-    execFileSync("/usr/bin/pkgbuild", ["--root", root, "--scripts", scripts, "--install-location", "/", "--ownership", "recommended",
-      "--identifier", identifier, "--version", version + "." + revision, path], { stdio: "inherit" });
+    execFileSync(
+      "/usr/bin/pkgbuild",
+      [
+        "--root",
+        root,
+        "--scripts",
+        scripts,
+        "--install-location",
+        "/",
+        "--ownership",
+        "recommended",
+        "--identifier",
+        identifier,
+        "--version",
+        version + "." + revision,
+        path,
+      ],
+      { stdio: "inherit" },
+    );
     return path;
-  } finally { await rm(scripts, { recursive: true, force: true }); }
+  } finally {
+    await rm(scripts, { recursive: true, force: true });
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: {
-    tarball: { type: "string" }, output: { type: "string" }, revision: { type: "string", default: "1" },
-  } });
-  if (!values.tarball || !values.output) throw new Error("Supply --tarball FILE --output DIRECTORY and optionally --revision NUMBER.");
+  const { values } = parseArgs({
+    options: {
+      tarball: { type: "string" },
+      output: { type: "string" },
+      revision: { type: "string", default: "1" },
+    },
+  });
+  if (!values.tarball || !values.output)
+    throw new Error("Supply --tarball FILE --output DIRECTORY and optionally --revision NUMBER.");
   const root = await mkdtemp(join(tmpdir(), "ow-macos-root-"));
   try {
     const files = join(root, support, "Package");
@@ -41,5 +66,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     await mkdir(bin, { recursive: true });
     await symlink(join(support, "Package/ows"), join(bin, "ows"));
     console.log(await packMac(root, resolve(values.output), version, values.revision));
-  } finally { await rm(root, { recursive: true, force: true }); }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 }

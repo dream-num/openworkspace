@@ -6,9 +6,17 @@ import type { StoredGoalBinding } from "./project-repository.ts";
 
 function task(id: string): StoredGoalBinding {
   return {
-    id, workspaceId: "alpha", projectId: "release", resourceType: "todos.item",
-    resourceId: id, bindingRole: "supporting", title: null, pinnedRevision: null,
-    pinnedNativeRevision: null, addedBy: "owner", addedAt: 0,
+    id,
+    workspaceId: "alpha",
+    projectId: "release",
+    resourceType: "todos.item",
+    resourceId: id,
+    bindingRole: "supporting",
+    title: null,
+    pinnedRevision: null,
+    pinnedNativeRevision: null,
+    addedBy: "owner",
+    addedAt: 0,
   };
 }
 
@@ -17,7 +25,10 @@ test("a manager edits visible links without overwriting or disclosing hidden pre
   const saved: ProjectPlan = {
     baselines: [{ taskId: "b", start: "2028-02-23", end: "2028-02-28" }],
     milestones: [{ id: "1", title: "Launch", done: false, date: "2028-02-29", taskIds: ["a", "b"] }],
-    dependencies: [{ before: "a", after: "b" }, { before: "b", after: "c" }],
+    dependencies: [
+      { before: "a", after: "b" },
+      { before: "b", after: "c" },
+    ],
   };
   const view = projectPlanFor(saved, visible);
   assert.deepEqual(view.dependencies, []);
@@ -26,7 +37,8 @@ test("a manager edits visible links without overwriting or disclosing hidden pre
   assert.deepEqual(update.milestones, saved.milestones);
   assert.deepEqual(view.baselines, []);
   assert.deepEqual(update.baselines, saved.baselines);
-  const invalid = (start: string, end: string) => preparePlan({ ...view, baselines: [{ taskId: "a", start, end }] }, visible);
+  const invalid = (start: string, end: string) =>
+    preparePlan({ ...view, baselines: [{ taskId: "a", start, end }] }, visible);
   assert.throws(() => invalid("2027-02-29", "2027-03-01"));
   assert.throws(() => invalid("2027-03-02", "2027-03-01"));
   assert.deepEqual(update.dependencies, saved.dependencies);
@@ -47,8 +59,15 @@ test("discussion links and featured dates require both authorized resources and 
   const event = { ...task("review"), resourceType: "calendar.event" };
   const room = { ...task("call"), resourceType: "meet.meeting" };
   const rows = [task("work"), event, room];
-  const plan: ProjectPlan = { milestones: [], dependencies: [], featuredEvents: ["review"],
-    discussions: [{ taskId: "work", type: "calendar.event", id: "review" }, { taskId: "work", type: "meet.meeting", id: "call" }] };
+  const plan: ProjectPlan = {
+    milestones: [],
+    dependencies: [],
+    featuredEvents: ["review"],
+    discussions: [
+      { taskId: "work", type: "calendar.event", id: "review" },
+      { taskId: "work", type: "meet.meeting", id: "call" },
+    ],
+  };
   const saved = preparePlan(plan, rows);
   const partial = projectPlanFor(saved, [task("work")]);
   assert.deepEqual(partial.discussions, []);
@@ -60,12 +79,22 @@ test("discussion links and featured dates require both authorized resources and 
 });
 
 test("work rows, file references and hidden predecessor data stay private through edits", () => {
-  const plan: ProjectPlan = { milestones: [], dependencies: [], work: {
-    views: [], stages: [{ id: "review", name: "Review", color: "purple" }],
-    fields: [{ id: "budget", name: "Budget", kind: "number", options: [] }, { id: "asset", name: "Asset", kind: "file", options: [] }],
-    rows: [{ taskId: "a", stage: "review", values: [{ fieldId: "asset", values: ["secret"] }] },
-      { taskId: "private", values: [{ fieldId: "budget", values: ["50"] }] }],
-  } };
+  const plan: ProjectPlan = {
+    milestones: [],
+    dependencies: [],
+    work: {
+      views: [],
+      stages: [{ id: "review", name: "Review", color: "purple" }],
+      fields: [
+        { id: "budget", name: "Budget", kind: "number", options: [] },
+        { id: "asset", name: "Asset", kind: "file", options: [] },
+      ],
+      rows: [
+        { taskId: "a", stage: "review", values: [{ fieldId: "asset", values: ["secret"] }] },
+        { taskId: "private", values: [{ fieldId: "budget", values: ["50"] }] },
+      ],
+    },
+  };
   const bindings = [task("a"), task("private"), { ...task("secret"), resourceType: "drive.file" }];
   const stored = preparePlan(plan, bindings);
   const visible = projectPlanFor(stored, [task("a")]);
@@ -82,36 +111,80 @@ test("work rows, file references and hidden predecessor data stay private throug
 });
 
 test("project types validate defaults, typed values, membership and a multi-column view together", () => {
-  const plan: ProjectPlan = { milestones: [], dependencies: [], work: {
-    stages: [],
-    fields: [
-      { id: "score", name: "Progress", kind: "percent", required: true, defaults: ["0"], options: [] },
-      { id: "cost", name: "Cost", kind: "currency", currency: "EUR", options: [] },
-      { id: "window", name: "Window", kind: "range", options: [] },
-      { id: "people", name: "Reviewers", kind: "people", options: [] },
-      { id: "tags", name: "Tags", kind: "multiple", options: [
-        { id: "a", name: "Engineering", color: "blue" }, { id: "b", name: "Quality", color: "purple" },
-      ] },
-      { id: "page", name: "Page", kind: "url", options: [] },
-      { id: "checked", name: "Reviewed", kind: "checkbox", options: [] },
-    ],
-    rows: [{ taskId: "launch", priority: "high", values: [
-      { fieldId: "score", values: ["80"] }, { fieldId: "cost", values: ["0.01"] },
-      { fieldId: "window", values: ["2028-02-29", "2028-03-01"] }, { fieldId: "people", values: ["ada", "bob"] },
-      { fieldId: "tags", values: ["a", "b"] }, { fieldId: "page", values: ["https://example.test/"] },
-      { fieldId: "checked", values: ["1"] },
-    ] }],
-    defaultView: "mine", views: [{ id: "mine", name: "My open work", layout: "board", query: "", scope: "open",
-      group: "priority", any: false, filters: [{ field: "owner", op: "is", value: "@me" }], hidden: [],
-      columns: [{ field: "score", pinned: true }, { field: "cost", width: 150 }],
-      sorts: [{ field: "score", desc: true }, { field: "cost", desc: false }],
-    }],
-  } };
+  const plan: ProjectPlan = {
+    milestones: [],
+    dependencies: [],
+    work: {
+      stages: [],
+      fields: [
+        { id: "score", name: "Progress", kind: "percent", required: true, defaults: ["0"], options: [] },
+        { id: "cost", name: "Cost", kind: "currency", currency: "EUR", options: [] },
+        { id: "window", name: "Window", kind: "range", options: [] },
+        { id: "people", name: "Reviewers", kind: "people", options: [] },
+        {
+          id: "tags",
+          name: "Tags",
+          kind: "multiple",
+          options: [
+            { id: "a", name: "Engineering", color: "blue" },
+            { id: "b", name: "Quality", color: "purple" },
+          ],
+        },
+        { id: "page", name: "Page", kind: "url", options: [] },
+        { id: "checked", name: "Reviewed", kind: "checkbox", options: [] },
+      ],
+      rows: [
+        {
+          taskId: "launch",
+          priority: "high",
+          values: [
+            { fieldId: "score", values: ["80"] },
+            { fieldId: "cost", values: ["0.01"] },
+            { fieldId: "window", values: ["2028-02-29", "2028-03-01"] },
+            { fieldId: "people", values: ["ada", "bob"] },
+            { fieldId: "tags", values: ["a", "b"] },
+            { fieldId: "page", values: ["https://example.test/"] },
+            { fieldId: "checked", values: ["1"] },
+          ],
+        },
+      ],
+      defaultView: "mine",
+      views: [
+        {
+          id: "mine",
+          name: "My open work",
+          layout: "board",
+          query: "",
+          scope: "open",
+          group: "priority",
+          any: false,
+          filters: [{ field: "owner", op: "is", value: "@me" }],
+          hidden: [],
+          columns: [
+            { field: "score", pinned: true },
+            { field: "cost", width: 150 },
+          ],
+          sorts: [
+            { field: "score", desc: true },
+            { field: "cost", desc: false },
+          ],
+        },
+      ],
+    },
+  };
   const check = (input: ProjectPlan) => preparePlan(input, [task("launch")], undefined, new Set(["ada", "bob"]));
   assert.deepEqual(check(plan).work, plan.work);
   for (const [index, values] of [
-    [0, ["101"]], [0, []], [1, ["Infinity"]], [2, ["2028-04-01", "2028-02-01"]], [2, ["2027-02-29", "2028-02-29"]],
-    [3, ["eve"]], [4, ["b", "b"]], [4, ["unknown"]], [5, ["data:,test"]], [6, ["true"]],
+    [0, ["101"]],
+    [0, []],
+    [1, ["Infinity"]],
+    [2, ["2028-04-01", "2028-02-01"]],
+    [2, ["2027-02-29", "2028-02-29"]],
+    [3, ["eve"]],
+    [4, ["b", "b"]],
+    [4, ["unknown"]],
+    [5, ["data:,test"]],
+    [6, ["true"]],
   ] as const) {
     const copy = structuredClone(plan);
     copy.work!.rows[0].values[index].values = [...values];
@@ -130,16 +203,23 @@ test("new pins make earlier approvals historical without invalidating the saved 
   assert.ok(matchesProjectVersion(pins, original, false));
   assert.equal(matchesProjectVersion(pins, original, true), false);
   assert.ok(matchesProjectVersion(pins, revised, true));
-  const files = [100, 200].map(stamp => ({ ...pin, pinnedRevision: String(stamp), pinnedNativeRevision: null }));
+  const files = [100, 200].map((stamp) => ({ ...pin, pinnedRevision: String(stamp), pinnedNativeRevision: null }));
   assert.equal(matchesProjectVersion(files, { contentRevision: 100 }, true), false);
   assert.ok(matchesProjectVersion(files, { contentRevision: 200 }, true));
 });
 
 test("editing a visible row preserves interleaved rules on restricted tasks", () => {
-  const plan: ProjectPlan = { milestones: [], dependencies: [], work: { rows: [], views: [], fields: [],
-    stages: [{ id: "qa", name: "QA", color: "blue" }],
-    gates: ["hidden", "public"].map(taskId => ({ stage: "qa", dependencies: true, taskId })),
-  } };
+  const plan: ProjectPlan = {
+    milestones: [],
+    dependencies: [],
+    work: {
+      rows: [],
+      views: [],
+      fields: [],
+      stages: [{ id: "qa", name: "QA", color: "blue" }],
+      gates: ["hidden", "public"].map((taskId) => ({ stage: "qa", dependencies: true, taskId })),
+    },
+  };
   const visible = [task("public")];
   const patch = projectPlanFor(plan, visible);
   assert.equal(patch.work?.gates?.length, 1);

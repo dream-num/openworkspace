@@ -22,7 +22,9 @@ export function readSkillFlows(instructions: string): { body: string; flows: Ski
   const flows: SkillFlow[] = [];
   const seen = new Set<string>();
   for (const line of instructions.slice(start + 2).split("\n")) {
-    const match = /^- \[((?:\\[\\[\]<>]|[^\\[\]<>])+)\]\(#\/flows\/f\/([\w.~-]+) "Studio flow v([1-9]\d*)"\)$/.exec(line);
+    const match = /^- \[((?:\\[\\[\]<>]|[^\\[\]<>])+)\]\(#\/flows\/f\/([\w.~-]+) "Studio flow v([1-9]\d*)"\)$/.exec(
+      line,
+    );
     if (!match || seen.has(match[2]) || !Number.isSafeInteger(Number(match[3]))) return plain;
     seen.add(match[2]);
     flows.push({ id: match[2], name: match[1].replace(/\\(.)/g, "$1"), revision: Number(match[3]) });

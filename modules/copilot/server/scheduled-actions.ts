@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import {
-  AGENT_STEP, AUTONOMOUS_USE, PROACTIVE_RULE, SCHEDULED_ACTION_METADATA, scheduledActionOperations,
-  type ScheduledActionList, type ScheduledActionView,
+  AGENT_STEP,
+  AUTONOMOUS_USE,
+  PROACTIVE_RULE,
+  SCHEDULED_ACTION_METADATA,
+  scheduledActionOperations,
+  type ScheduledActionList,
+  type ScheduledActionView,
 } from "@open-workspace/copilot-contracts";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -11,8 +16,8 @@ import type { Capability, CapabilityRegistry } from "@open-workspace/server-core
 import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { ModelService } from "@open-workspace/server-core/models";
-import { copilotMessages } from "./run-messages.ts";
 import type { Policy } from "./policy.ts";
+import { copilotMessages } from "./run-messages.ts";
 import type { Agents } from "./workspace-agent.ts";
 
 /*
@@ -57,9 +62,13 @@ const DEFAULT_OUTPUT_SCHEMA: JsonSchema = {
 };
 
 function extractAssistantDetails(flow: FlowLike): { prompt: string; tools: string[] } | undefined {
-  const meta = flow.definition?.document?.metadata?.[SCHEDULED_ACTION_METADATA] as { kind?: unknown; prompt?: unknown; tools?: unknown } | undefined;
+  const meta = flow.definition?.document?.metadata?.[SCHEDULED_ACTION_METADATA] as
+    | { kind?: unknown; prompt?: unknown; tools?: unknown }
+    | undefined;
   if (meta && typeof meta === "object" && typeof meta.prompt === "string") {
-    const tools = Array.isArray(meta.tools) ? meta.tools.filter((entry): entry is string => typeof entry === "string") : [];
+    const tools = Array.isArray(meta.tools)
+      ? meta.tools.filter((entry): entry is string => typeof entry === "string")
+      : [];
     return { prompt: meta.prompt, tools };
   }
   const tasks = flow.definition?.do;
@@ -72,13 +81,20 @@ function extractAssistantDetails(flow: FlowLike): { prompt: string; tools: strin
       const withInput = task.with as Record<string, unknown> | undefined;
       if (call === AGENT_STEP) {
         const prompt = typeof withInput?.task === "string" ? withInput.task : flow.name;
-        const tools = Array.isArray(withInput?.tools) ? withInput.tools.filter((item): item is string => typeof item === "string") : [];
+        const tools = Array.isArray(withInput?.tools)
+          ? withInput.tools.filter((item): item is string => typeof item === "string")
+          : [];
         return { prompt, tools };
       }
       if (call?.startsWith("automation.ai.")) {
-        const prompt = typeof withInput?.prompt === "string" ? withInput.prompt
-          : typeof withInput?.instructions === "string" ? withInput.instructions
-          : typeof withInput?.question === "string" ? withInput.question : flow.name;
+        const prompt =
+          typeof withInput?.prompt === "string"
+            ? withInput.prompt
+            : typeof withInput?.instructions === "string"
+              ? withInput.instructions
+              : typeof withInput?.question === "string"
+                ? withInput.question
+                : flow.name;
         return { prompt, tools: [] };
       }
     }
@@ -87,10 +103,18 @@ function extractAssistantDetails(flow: FlowLike): { prompt: string; tools: strin
 }
 
 function toView(flow: FlowLike, details: { prompt: string; tools: string[] }): ScheduledActionView {
-  const metaSchedule = flow.definition?.document?.metadata?.schedule as { timeZone?: TimeZoneId; dst?: DstPolicy; expired?: "cancel" | "keep" } | undefined;
-  const cron = flow.schedule?.cron ?? (typeof flow.definition?.schedule?.cron === "string" ? flow.definition.schedule.cron : undefined);
-  const every = flow.schedule?.every ?? (typeof flow.definition?.schedule?.every === "string" ? flow.definition.schedule.every : undefined);
-  const after = flow.schedule?.after ?? (typeof flow.definition?.schedule?.after === "string" ? flow.definition.schedule.after : undefined);
+  const metaSchedule = flow.definition?.document?.metadata?.schedule as
+    | { timeZone?: TimeZoneId; dst?: DstPolicy; expired?: "cancel" | "keep" }
+    | undefined;
+  const cron =
+    flow.schedule?.cron ??
+    (typeof flow.definition?.schedule?.cron === "string" ? flow.definition.schedule.cron : undefined);
+  const every =
+    flow.schedule?.every ??
+    (typeof flow.definition?.schedule?.every === "string" ? flow.definition.schedule.every : undefined);
+  const after =
+    flow.schedule?.after ??
+    (typeof flow.definition?.schedule?.after === "string" ? flow.definition.schedule.after : undefined);
   const timeZone = flow.schedule?.timeZone ?? metaSchedule?.timeZone;
   const dst = flow.schedule?.dst ?? metaSchedule?.dst;
   const expired = flow.schedule?.expired ?? metaSchedule?.expired;
@@ -131,7 +155,10 @@ export function scheduledActionCapabilities(options: ScheduledActionsOptions): C
     channels: ["http", "mcp", "cli"] as const,
     execution: "inline" as const,
     openWorld: false,
-    leftOut: { automation: "Not a step of flows: scheduled assistant actions are managed by people or assistants and themselves run as scheduled flows." },
+    leftOut: {
+      automation:
+        "Not a step of flows: scheduled assistant actions are managed by people or assistants and themselves run as scheduled flows.",
+    },
   };
   const automationAvailable = () => registry.definitions().some((entry) => entry.id === "automation.flow.create");
   const forward = (context: ExecutionContext): ExecutionContext => {
@@ -143,9 +170,16 @@ export function scheduledActionCapabilities(options: ScheduledActionsOptions): C
     const availability = !automationAvailable()
       ? { state: "not_enabled" as const, reason: "Scheduled assistant actions require the Flows module." }
       : await models.available(AUTONOMOUS_USE, context);
-    const limit = await configuration.value<number>("automation.activeScheduledActionsPerPerson", { organization: context.workspace }).catch(() => undefined) ?? 10;
+    const limit =
+      (await configuration
+        .value<number>("automation.activeScheduledActionsPerPerson", { organization: context.workspace })
+        .catch(() => undefined)) ?? 10;
     if (!automationAvailable()) return { actions: [], activeCount: 0, limit, availability };
-    const flows = await registry.execute("automation.flow.list", { format: "document", starter: "schedule" }, forward(context)) as FlowLike[];
+    const flows = (await registry.execute(
+      "automation.flow.list",
+      { format: "document", starter: "schedule" },
+      forward(context),
+    )) as FlowLike[];
     const actions: ScheduledActionView[] = [];
     for (const flow of flows) {
       if (flow.service || flow.owner.id !== context.actor.id) continue;
@@ -157,21 +191,27 @@ export function scheduledActionCapabilities(options: ScheduledActionsOptions): C
     return { actions, activeCount, limit, availability };
   }
 
-  async function create(input: {
-    name: string;
-    prompt: string;
-    cron: string;
-    timeZone?: TimeZoneId;
-    dst?: DstPolicy;
-    expired?: "cancel" | "keep";
-    tools?: string[];
-    enabled?: boolean;
-  }, context: ExecutionContext): Promise<ScheduledActionView> {
+  async function create(
+    input: {
+      name: string;
+      prompt: string;
+      cron: string;
+      timeZone?: TimeZoneId;
+      dst?: DstPolicy;
+      expired?: "cancel" | "keep";
+      tools?: string[];
+      enabled?: boolean;
+    },
+    context: ExecutionContext,
+  ): Promise<ScheduledActionView> {
     if (context.actor.kind !== "person" || context.actor.agent) {
       throw new WorkspaceError("forbidden", "Only a person can schedule their own assistant actions.");
     }
     if (!automationAvailable()) {
-      throw new WorkspaceError("not_enabled", "Scheduled assistant actions require the Flows module, which is not enabled here.");
+      throw new WorkspaceError(
+        "not_enabled",
+        "Scheduled assistant actions require the Flows module, which is not enabled here.",
+      );
     }
     const availability = await models.available(AUTONOMOUS_USE, context);
     if (availability.state !== "ready") {
@@ -184,16 +224,27 @@ export function scheduledActionCapabilities(options: ScheduledActionsOptions): C
     const prompt = input.prompt.trim();
     const cron = input.cron.trim();
     if (!name || !prompt || !cron) {
-      throw new WorkspaceError("invalid_input", "A scheduled assistant action needs a name, a prompt and a cron schedule.");
+      throw new WorkspaceError(
+        "invalid_input",
+        "A scheduled assistant action needs a name, a prompt and a cron schedule.",
+      );
     }
-    const enable = input.enabled ?? (context.channel !== "mcp");
+    const enable = input.enabled ?? context.channel !== "mcp";
     if (enable && (context.channel === "mcp" || context.delegation)) {
-      throw new WorkspaceError("forbidden", "A person must turn a scheduled assistant action on from their own session. Pass enabled: false over MCP to save an inactive draft.");
+      throw new WorkspaceError(
+        "forbidden",
+        "A person must turn a scheduled assistant action on from their own session. Pass enabled: false over MCP to save an inactive draft.",
+      );
     }
     if (enable) {
-      const proactive = await configuration.value<boolean>(PROACTIVE_RULE, placesOf(context.workspace, context.actor.id));
+      const proactive = await configuration.value<boolean>(
+        PROACTIVE_RULE,
+        placesOf(context.workspace, context.actor.id),
+      );
       if (proactive === false) {
-        throw new WorkspaceError("not_enabled", (await copilotMessages(context))("copilot.refusal.proactive"), { detail: { rule: PROACTIVE_RULE } });
+        throw new WorkspaceError("not_enabled", (await copilotMessages(context))("copilot.refusal.proactive"), {
+          detail: { rule: PROACTIVE_RULE },
+        });
       }
     }
     const tools = [...new Set((input.tools ?? []).map((entry) => entry.trim()).filter(Boolean))];
@@ -207,9 +258,13 @@ export function scheduledActionCapabilities(options: ScheduledActionsOptions): C
       for (const toolId of tools) {
         const explained = await policy.explain(acting, toolId);
         if (explained.decision === "forbidden") {
-          throw new WorkspaceError("forbidden", (await copilotMessages(context))("copilot.refusal.tool", { reason: explained.because }), {
-            detail: { fields: ["tools"], tool: toolId, rule: explained.rule },
-          });
+          throw new WorkspaceError(
+            "forbidden",
+            (await copilotMessages(context))("copilot.refusal.tool", { reason: explained.because }),
+            {
+              detail: { fields: ["tools"], tool: toolId, rule: explained.rule },
+            },
+          );
         }
       }
     }
@@ -218,7 +273,11 @@ export function scheduledActionCapabilities(options: ScheduledActionsOptions): C
     if (input.timeZone) scheduleMeta.timeZone = input.timeZone;
     if (input.dst) scheduleMeta.dst = input.dst;
     if (input.expired) scheduleMeta.expired = input.expired;
-    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "scheduled-action";
+    const slug =
+      name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "scheduled-action";
     const definition = {
       document: {
         dsl: "1.0.0",
@@ -243,19 +302,38 @@ export function scheduledActionCapabilities(options: ScheduledActionsOptions): C
       ],
     };
 
-    const created = await registry.execute("automation.flow.create", { name, definition }, forward(context)) as FlowLike;
+    const created = (await registry.execute(
+      "automation.flow.create",
+      { name, definition },
+      forward(context),
+    )) as FlowLike;
     try {
-      const verified = await registry.execute("automation.flow.verify", { id: created.id, revision: created.draftRevision }, forward(context)) as {
+      const verified = (await registry.execute(
+        "automation.flow.verify",
+        { id: created.id, revision: created.draftRevision },
+        forward(context),
+      )) as {
         findings: { severity: string; message: string; fix: string; pointer?: string }[];
       };
       const errors = verified.findings.filter((finding) => finding.severity === "error");
       if (errors.length) {
-        throw new WorkspaceError("invalid_input", `${errors[0].message} ${errors[0].fix}`, { detail: { findings: errors } });
+        throw new WorkspaceError("invalid_input", `${errors[0].message} ${errors[0].fix}`, {
+          detail: { findings: errors },
+        });
       }
       const finalFlow = enable
-        ? await registry.execute("automation.flow.turnon", { id: created.id, revision: created.draftRevision }, forward(context)) as FlowLike
+        ? ((await registry.execute(
+            "automation.flow.turnon",
+            { id: created.id, revision: created.draftRevision },
+            forward(context),
+          )) as FlowLike)
         : created;
-      await events?.publish(context, "copilot.schedule.changed", { id: finalFlow.id, action: enable ? "enabled" : "created" }, { subject: agent.id });
+      await events?.publish(
+        context,
+        "copilot.schedule.changed",
+        { id: finalFlow.id, action: enable ? "enabled" : "created" },
+        { subject: agent.id },
+      );
       return toView(finalFlow, { prompt, tools });
     } catch (error) {
       await registry.execute("automation.flow.delete", { id: created.id }, forward(context)).catch(() => undefined);

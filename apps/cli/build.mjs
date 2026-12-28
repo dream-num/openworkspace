@@ -11,10 +11,14 @@ const manifest = npmAppManifest(root, "apps/cli");
 const output = join(here, "dist");
 const entry = "bin/ows.js";
 await build({
-  root: here, configFile: false, publicDir: false,
+  root: here,
+  configFile: false,
+  publicDir: false,
   define: { __OWS_REMOTE_ONLY__: "true" },
   build: {
-    target: "node24", outDir: output, minify: false,
+    target: "node24",
+    outDir: output,
+    minify: false,
     lib: { entry: join(here, "src/main.ts"), formats: ["es"], fileName: () => entry },
     rollupOptions: { external: [/^node:/, "./host.ts", "./operations.ts"] },
   },

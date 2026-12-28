@@ -1,39 +1,54 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, readlink, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
-import { crc32, deflateRawSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { spawn } from "node:child_process";
-import { once } from "node:events";
 import { fileURLToPath } from "node:url";
+import { crc32, deflateRawSync } from "node:zlib";
 import { loadLicense, saveLicense } from "./bin/license.mjs";
-import { announceReady, checkService, installWindowsMsi, manageService, serviceDefinition, serviceRelease } from "./bin/service.mjs";
+import {
+  announceReady,
+  checkService,
+  installWindowsMsi,
+  manageService,
+  serviceDefinition,
+  serviceRelease,
+} from "./bin/service.mjs";
 
 // A simulated Unix host on Windows cannot rename a symlink over another directory link.
-const point = process.platform === "win32" ? async (directory: string, release: string) => {
-  const current = join(directory, "current");
-  await rm(current, { force: true });
-  await symlink(release, current, "junction");
-} : undefined;
+const point =
+  process.platform === "win32"
+    ? async (directory: string, release: string) => {
+        const current = join(directory, "current");
+        await rm(current, { force: true });
+        await symlink(release, current, "junction");
+      }
+    : undefined;
 
-test("exchange service readiness requires the started release and its manager PID without a public HTTP listener", async t => {
+test("exchange service readiness requires the started release and its manager PID without a public HTTP listener", async (t) => {
   const data = await mkdtemp(join(tmpdir(), "workspace-service-exchange-"));
   t.after(() => rm(data, { recursive: true, force: true }));
   await announceReady(data, "release", "127.0.0.1", 3010, "exchange");
   const host = { managerPid: () => process.pid, startTimeout: 100 };
   await checkService(host, data, "release");
-  await assert.rejects(checkService({ ...host, managerPid: () => process.pid + 1 }, data, "release"), /startup timeout/);
+  await assert.rejects(
+    checkService({ ...host, managerPid: () => process.pid + 1 }, data, "release"),
+    /startup timeout/,
+  );
   await assert.rejects(checkService(host, data, "old"), /startup timeout/);
 });
 
-test("license set writes an owner-only complete pair, retains the original on bad input and respects deployment environment", async context => {
+test("license set writes an owner-only complete pair, retains the original on bad input and respects deployment environment", async (context) => {
   const root = await mkdtemp(join(tmpdir(), "workspace-license-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   await saveLicense(root, JSON.stringify({ license: "fixture-license", licenseKey: "fixture-key" }));
   const file = join(root, "license.json");
   if (process.platform !== "win32") assert.equal((await stat(file)).mode & 0o777, 0o600);
-  await assert.rejects(saveLicense(root, '{"license":"private-fixture"}'), { message: "Supply JSON with nonempty license and licenseKey strings." });
+  await assert.rejects(saveLicense(root, '{"license":"private-fixture"}'), {
+    message: "Supply JSON with nonempty license and licenseKey strings.",
+  });
   const environment = {};
   await loadLicense(root, environment);
   assert.deepEqual(environment, { UNIVER_LICENSE: "fixture-license", UNIVER_LICENSE_KEY: "fixture-key" });
@@ -42,86 +57,144 @@ test("license set writes an owner-only complete pair, retains the original on ba
   assert.deepEqual(provided, { UNIVER_LICENSE: "external" });
 
   // Also accepts Univer's ZIP archive containing license.txt and licenseKey.txt.
-  const zipEntries: Array<[string, string]> = [["license.txt", "zip-license\n"], ["licenseKey.txt", "zip-key\n"]];
-  const locals: Buffer[] = [], centrals: Buffer[] = [];
+  const zipEntries: Array<[string, string]> = [
+    ["license.txt", "zip-license\n"],
+    ["licenseKey.txt", "zip-key\n"],
+  ];
+  const locals: Buffer[] = [],
+    centrals: Buffer[] = [];
   let offset = 0;
   for (const [name, content] of zipEntries) {
-    const n = Buffer.from(name, "utf8"), raw = Buffer.from(content, "utf8"), body = deflateRawSync(raw), c = crc32(raw) >>> 0;
+    const n = Buffer.from(name, "utf8"),
+      raw = Buffer.from(content, "utf8"),
+      body = deflateRawSync(raw),
+      c = crc32(raw) >>> 0;
     const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt16LE(8, 8);
-    local.writeUInt32LE(c, 14); local.writeUInt32LE(body.byteLength, 18); local.writeUInt32LE(raw.byteLength, 22); local.writeUInt16LE(n.byteLength, 26);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(8, 8);
+    local.writeUInt32LE(c, 14);
+    local.writeUInt32LE(body.byteLength, 18);
+    local.writeUInt32LE(raw.byteLength, 22);
+    local.writeUInt16LE(n.byteLength, 26);
     locals.push(local, n, body);
     const central = Buffer.alloc(46);
-    central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(20, 4); central.writeUInt16LE(20, 6); central.writeUInt16LE(8, 10);
-    central.writeUInt32LE(c, 16); central.writeUInt32LE(body.byteLength, 20); central.writeUInt32LE(raw.byteLength, 24); central.writeUInt16LE(n.byteLength, 28); central.writeUInt32LE(offset, 42);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(8, 10);
+    central.writeUInt32LE(c, 16);
+    central.writeUInt32LE(body.byteLength, 20);
+    central.writeUInt32LE(raw.byteLength, 24);
+    central.writeUInt16LE(n.byteLength, 28);
+    central.writeUInt32LE(offset, 42);
     centrals.push(central, n);
     offset += local.byteLength + n.byteLength + body.byteLength;
   }
-  const cd = Buffer.concat(centrals), eocd = Buffer.alloc(22);
-  eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(zipEntries.length, 8); eocd.writeUInt16LE(zipEntries.length, 10); eocd.writeUInt32LE(cd.byteLength, 12); eocd.writeUInt32LE(offset, 16);
+  const cd = Buffer.concat(centrals),
+    eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(zipEntries.length, 8);
+  eocd.writeUInt16LE(zipEntries.length, 10);
+  eocd.writeUInt32LE(cd.byteLength, 12);
+  eocd.writeUInt32LE(offset, 16);
   await saveLicense(root, Buffer.concat([...locals, cd, eocd]));
   const fromZip = {};
   await loadLicense(root, fromZip);
   assert.deepEqual(fromZip, { UNIVER_LICENSE: "zip-license", UNIVER_LICENSE_KEY: "zip-key" });
 });
 
-for (const platform of ["linux", "darwin"]) test(platform + " service stages openworkspace.io outside npx, upgrades older records and restores the previous release after a failed restart", async context => {
-  const packageName = "openworkspace.io";
-  const dir = await mkdtemp(join(tmpdir(), "workspace-manager-"));
-  context.after(() => rm(dir, { recursive: true, force: true }));
-  const calls: Array<[string, string[]]> = [];
-  let failRestart = false;
-  const host = { platform, point, check: async () => {}, directory: join(dir, "program"), definition: join(dir, "os", "unit"), user: "workspace", async run(command: string, args: string[]) {
-    calls.push([command, args]);
-    if (failRestart && (args.includes("restart") || args.includes("kickstart"))) {
-      failRestart = false;
-      throw new Error("Synthetic service restart failure");
-    }
-    return { stdout: "" };
-  } };
-  const data = join(dir, "data space & value");
-  await mkdir(data);
-  await writeFile(join(data, "keep"), "retained");
-  await manageService("install", { package: "/temporary/npm/cache/package", packageName, data, envFile: "/etc/workspace/production.env", port: "3012" }, host);
-  const def = await readFile(host.definition, "utf8");
-  assert.ok(def.replace(/\\+/gu, "/").includes("current/node_modules/" + packageName + "/bin/open-workspace.mjs"));
-  assert.ok(!def.includes("/temporary/npm/cache"));
-  assert.ok(def.includes("--env-file=/etc/workspace/production.env"));
-  assert.match(def, platform === "linux" ? /WantedBy=multi-user.target/u : /<key>RunAtLoad<\/key><true\/>/u);
-  assert.match(def, platform === "linux" ? /User=workspace/u : /<key>UserName<\/key><string>workspace/u);
-  const first = await readlink(join(host.directory, "current"));
-  assert.equal(first, await realpath(first));
-  const state = join(host.directory, "service.json");
-  assert.deepEqual(JSON.parse(await readFile(state, "utf8")), { data, packageName });
-  await writeFile(state, JSON.stringify({ data }));
-  const installed = await manageService("upgrade", {}, host);
-  const second = await readlink(join(host.directory, "current"));
-  assert.equal(installed, join(second, "node_modules", packageName));
-  assert.equal(serviceRelease(installed, packageName), second);
-  assert.notEqual(first, second);
-  if (process.platform !== "win32") assert.equal((await stat(second)).mode & 0o777, 0o755);
-  await writeFile(state, JSON.stringify({ data, packageName }));
-  failRestart = true;
-  await assert.rejects(manageService("upgrade", {}, host), /Synthetic service restart failure/u);
-  assert.throws(() => serviceRelease(installed, "@openworkspace.io/cli"), /Unknown Open Workspace server package/u);
-  await writeFile(state, JSON.stringify({ data, packageName: "@openworkspace.io/cli" }));
-  await assert.rejects(manageService("upgrade", {}, host), /Unknown Open Workspace server package/u);
-  assert.deepEqual(calls.filter(([command]) => command === "npm").map(([, args]) => args.at(-1)),
-    ["/temporary/npm/cache/package", packageName + "@latest", packageName + "@latest"]);
-  assert.equal(await readlink(join(host.directory, "current")), second);
-  assert.equal(await readFile(join(data, "keep"), "utf8"), "retained");
-  assert.equal(await readFile(host.definition, "utf8"), def);
-  assert.ok(calls.some(([name, args]) => name === "npm" && args.includes("--install-links") && args.includes("--ignore-scripts")));
-  assert.ok(calls.every(([name]) => name !== process.execPath));
-});
+for (const platform of ["linux", "darwin"])
+  test(
+    platform +
+      " service stages openworkspace.io outside npx, upgrades older records and restores the previous release after a failed restart",
+    async (context) => {
+      const packageName = "openworkspace.io";
+      const dir = await mkdtemp(join(tmpdir(), "workspace-manager-"));
+      context.after(() => rm(dir, { recursive: true, force: true }));
+      const calls: Array<[string, string[]]> = [];
+      let failRestart = false;
+      const host = {
+        platform,
+        point,
+        check: async () => {},
+        directory: join(dir, "program"),
+        definition: join(dir, "os", "unit"),
+        user: "workspace",
+        async run(command: string, args: string[]) {
+          calls.push([command, args]);
+          if (failRestart && (args.includes("restart") || args.includes("kickstart"))) {
+            failRestart = false;
+            throw new Error("Synthetic service restart failure");
+          }
+          return { stdout: "" };
+        },
+      };
+      const data = join(dir, "data space & value");
+      await mkdir(data);
+      await writeFile(join(data, "keep"), "retained");
+      await manageService(
+        "install",
+        {
+          package: "/temporary/npm/cache/package",
+          packageName,
+          data,
+          envFile: "/etc/workspace/production.env",
+          port: "3012",
+        },
+        host,
+      );
+      const def = await readFile(host.definition, "utf8");
+      assert.ok(def.replace(/\\+/gu, "/").includes("current/node_modules/" + packageName + "/bin/open-workspace.mjs"));
+      assert.ok(!def.includes("/temporary/npm/cache"));
+      assert.ok(def.includes("--env-file=/etc/workspace/production.env"));
+      assert.match(def, platform === "linux" ? /WantedBy=multi-user.target/u : /<key>RunAtLoad<\/key><true\/>/u);
+      assert.match(def, platform === "linux" ? /User=workspace/u : /<key>UserName<\/key><string>workspace/u);
+      const first = await readlink(join(host.directory, "current"));
+      assert.equal(first, await realpath(first));
+      const state = join(host.directory, "service.json");
+      assert.deepEqual(JSON.parse(await readFile(state, "utf8")), { data, packageName });
+      await writeFile(state, JSON.stringify({ data }));
+      const installed = await manageService("upgrade", {}, host);
+      const second = await readlink(join(host.directory, "current"));
+      assert.equal(installed, join(second, "node_modules", packageName));
+      assert.equal(serviceRelease(installed, packageName), second);
+      assert.notEqual(first, second);
+      if (process.platform !== "win32") assert.equal((await stat(second)).mode & 0o777, 0o755);
+      await writeFile(state, JSON.stringify({ data, packageName }));
+      failRestart = true;
+      await assert.rejects(manageService("upgrade", {}, host), /Synthetic service restart failure/u);
+      assert.throws(() => serviceRelease(installed, "@openworkspace.io/cli"), /Unknown Open Workspace server package/u);
+      await writeFile(state, JSON.stringify({ data, packageName: "@openworkspace.io/cli" }));
+      await assert.rejects(manageService("upgrade", {}, host), /Unknown Open Workspace server package/u);
+      assert.deepEqual(
+        calls.filter(([command]) => command === "npm").map(([, args]) => args.at(-1)),
+        ["/temporary/npm/cache/package", packageName + "@latest", packageName + "@latest"],
+      );
+      assert.equal(await readlink(join(host.directory, "current")), second);
+      assert.equal(await readFile(join(data, "keep"), "utf8"), "retained");
+      assert.equal(await readFile(host.definition, "utf8"), def);
+      assert.ok(
+        calls.some(
+          ([name, args]) => name === "npm" && args.includes("--install-links") && args.includes("--ignore-scripts"),
+        ),
+      );
+      assert.ok(calls.every(([name]) => name !== process.execPath));
+    },
+  );
 
-test("launchd restores the loaded definition, data and port after a failed reinstall", async context => {
+test("launchd restores the loaded definition, data and port after a failed reinstall", async (context) => {
   const directory = await mkdtemp(join(tmpdir(), "workspace-launchd-reinstall-"));
   context.after(() => rm(directory, { recursive: true, force: true }));
   const definition = join(directory, "daemon.plist");
   let loaded: string | undefined, failure: string | undefined;
   const checks: string[] = [];
-  const host = { platform: "darwin", point, directory, definition, user: "workspace",
+  const host = {
+    platform: "darwin",
+    point,
+    directory,
+    definition,
+    user: "workspace",
     async run(command: string, args: string[]) {
       if (command !== "launchctl") return { stdout: "" };
       const [operation] = args;
@@ -155,11 +228,16 @@ test("launchd restores the loaded definition, data and port after a failed reins
   for (const stage of ["bootout", "bootstrap", "readiness"]) {
     checks.length = 0;
     failure = stage;
-    await assert.rejects(manageService("install", { package: "fixture", data: "/srv/second", port: "4502" }, host), { message: "Failed " + stage });
+    await assert.rejects(manageService("install", { package: "fixture", data: "/srv/second", port: "4502" }, host), {
+      message: "Failed " + stage,
+    });
     assert.equal(loaded, priorDefinition);
     assert.equal(await readFile(definition, "utf8"), priorDefinition);
     assert.equal(await readlink(join(directory, "current")), prior);
-    assert.deepEqual(JSON.parse(await readFile(join(directory, "service.json"), "utf8")), { data: "/srv/first", packageName: "openworkspace.io" });
+    assert.deepEqual(JSON.parse(await readFile(join(directory, "service.json"), "utf8")), {
+      data: "/srv/first",
+      packageName: "openworkspace.io",
+    });
     assert.equal(checks.at(-1), "/srv/first");
   }
 });
@@ -173,13 +251,25 @@ test("a system service keeps argument boundaries and rejects control characters"
   assert.throws(() => serviceDefinition("linux", ["/bad\npath"], "workspace"), /control character/u);
 });
 
-test("an interrupted installer releases its lock for the next service operation", async context => {
+test("an interrupted installer releases its lock for the next service operation", async (context) => {
   const directory = await mkdtemp(join(tmpdir(), "workspace-installer-lock-"));
   context.after(() => rm(directory, { recursive: true, force: true }));
-  const host = { platform: "linux", point, directory, definition: join(directory, "unit"), user: "workspace",
-    run: async () => ({ stdout: "" }), check: async () => {} };
+  const host = {
+    platform: "linux",
+    point,
+    directory,
+    definition: join(directory, "unit"),
+    user: "workspace",
+    run: async () => ({ stdout: "" }),
+    check: async () => {},
+  };
   const module = new URL("./bin/service.mjs", import.meta.url).href;
-  const child = spawn(process.execPath, ["--input-type=module", "-e", `
+  const child = spawn(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
     const { manageService } = await import(process.argv[1]);
     const host = { ...JSON.parse(process.argv[2]), async run() {
       process.stdout.write("locked\\n");
@@ -187,12 +277,25 @@ test("an interrupted installer releases its lock for the next service operation"
       await new Promise(() => {});
     } };
     await manageService("install", { package: "fixture", data: host.directory }, host);
-  `, module, JSON.stringify(host)], { stdio: ["ignore", "pipe", "pipe"] });
+  `,
+      module,
+      JSON.stringify(host),
+    ],
+    { stdio: ["ignore", "pipe", "pipe"] },
+  );
   const exited = once(child, "exit");
   try {
-    await Promise.race([once(child.stdout, "data"), exited.then(() => { throw new Error("Installer exited before staging."); })]);
+    await Promise.race([
+      once(child.stdout, "data"),
+      exited.then(() => {
+        throw new Error("Installer exited before staging.");
+      }),
+    ]);
     await assert.rejects(manageService("install", { package: "fixture", data: directory }, host), /locked|busy/iu);
-  } finally { child.kill("SIGKILL"); await exited; }
+  } finally {
+    child.kill("SIGKILL");
+    await exited;
+  }
   await manageService("install", { package: "fixture", data: directory }, host);
   assert.ok(await readlink(join(directory, "current")));
 });
@@ -200,30 +303,47 @@ test("an interrupted installer releases its lock for the next service operation"
 test("the Windows CLI hands one local MSI to Windows Installer and reports a required restart", async () => {
   const path = "C:\\Operator files\\Workspace & Test.msi";
   const calls: unknown[][] = [];
-  const host = { systemRoot: "C:\\Windows", resolve: async () => path, stat: async () => ({ isFile: () => true }),
-    async run(binary: string, args: string[]) { calls.push([binary, args]); } };
+  const host = {
+    systemRoot: "C:\\Windows",
+    resolve: async () => path,
+    stat: async () => ({ isFile: () => true }),
+    async run(binary: string, args: string[]) {
+      calls.push([binary, args]);
+    },
+  };
   assert.equal(await installWindowsMsi(path, host), false);
   assert.deepEqual(calls, [["C:\\Windows\\System32\\msiexec.exe", ["/i", path, "/passive", "/norestart"]]]);
   await assert.rejects(installWindowsMsi(undefined, host), /--msi/);
   await assert.rejects(installWindowsMsi("file.txt", host), /--msi/);
-  await assert.rejects(installWindowsMsi(path, { ...host, resolve: async () => "\\\\host\\share\\sample.msi" }), /local drive/);
-  const fail = (code: number) => async () => { throw Object.assign(new Error("Installer refused"), { code }); };
+  await assert.rejects(
+    installWindowsMsi(path, { ...host, resolve: async () => "\\\\host\\share\\sample.msi" }),
+    /local drive/,
+  );
+  const fail = (code: number) => async () => {
+    throw Object.assign(new Error("Installer refused"), { code });
+  };
   assert.equal(await installWindowsMsi(path, { ...host, run: fail(3010) }), true);
   await assert.rejects(installWindowsMsi(path, { ...host, run: fail(1603) }), { code: 1603 });
 });
 
 test("packaged ows entrypoint handles unified help, version, subcommand help, and clean exit-2 usage errors", async () => {
   const entry = fileURLToPath(new URL("./bin/open-workspace.mjs", import.meta.url));
-  const runBin = (...args: string[]) => new Promise<{ code: number; out: string; err: string }>((resolveRun) => {
-    const child = spawn(process.execPath, [entry, ...args], {
-      env: { ...process.env, WORKSPACE_SERVER: "http://127.0.0.1:1" },
-      stdio: ["ignore", "pipe", "pipe"],
+  const runBin = (...args: string[]) =>
+    new Promise<{ code: number; out: string; err: string }>((resolveRun) => {
+      const child = spawn(process.execPath, [entry, ...args], {
+        env: { ...process.env, WORKSPACE_SERVER: "http://127.0.0.1:1" },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let out = "",
+        err = "";
+      child.stdout.on("data", (chunk) => {
+        out += String(chunk);
+      });
+      child.stderr.on("data", (chunk) => {
+        err += String(chunk);
+      });
+      child.once("close", (code) => resolveRun({ code: code ?? 1, out, err }));
     });
-    let out = "", err = "";
-    child.stdout.on("data", chunk => { out += String(chunk); });
-    child.stderr.on("data", chunk => { err += String(chunk); });
-    child.once("close", code => resolveRun({ code: code ?? 1, out, err }));
-  });
 
   // Top-level help (--help, -h, help) all show unified server + client help.
   for (const args of [["--help"], ["-h"], ["help"]]) {

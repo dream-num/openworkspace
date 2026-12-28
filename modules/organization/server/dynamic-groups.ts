@@ -79,7 +79,10 @@ export async function transitiveGroupIdsAffectingLocks(
   for (const edge of allEdges) {
     if (edge.memberKind !== "group") continue;
     let set = parentsByChild.get(edge.memberId);
-    if (!set) { set = new Set(); parentsByChild.set(edge.memberId, set); }
+    if (!set) {
+      set = new Set();
+      parentsByChild.set(edge.memberId, set);
+    }
     set.add(edge.groupId);
   }
 
@@ -88,7 +91,10 @@ export async function transitiveGroupIdsAffectingLocks(
   for (const record of rules) {
     for (const refId of extractRuleReferences(record.rule).referencedGroupIds) {
       let set = referencingDynamicByGroup.get(refId);
-      if (!set) { set = new Set(); referencingDynamicByGroup.set(refId, set); }
+      if (!set) {
+        set = new Set();
+        referencingDynamicByGroup.set(refId, set);
+      }
       set.add(record.groupId);
     }
   }
@@ -153,7 +159,10 @@ export async function findSelfJoinGroupInSubtree(
   for (const edge of allEdges) {
     if (edge.memberKind !== "group") continue;
     let set = childrenByGroup.get(edge.groupId);
-    if (!set) { set = new Set(); childrenByGroup.set(edge.groupId, set); }
+    if (!set) {
+      set = new Set();
+      childrenByGroup.set(edge.groupId, set);
+    }
     set.add(edge.memberId);
   }
   const settingsMap = await store.allGroupSettings(workspace);
@@ -203,7 +212,10 @@ export async function assertNoGroupNestingDynamicCycle(
   for (const edge of allEdges) {
     if (edge.memberKind !== "group") continue;
     let set = depsByGroup.get(edge.groupId);
-    if (!set) { set = new Set(); depsByGroup.set(edge.groupId, set); }
+    if (!set) {
+      set = new Set();
+      depsByGroup.set(edge.groupId, set);
+    }
     set.add(edge.memberId);
   }
 
@@ -213,7 +225,10 @@ export async function assertNoGroupNestingDynamicCycle(
   for (let i = 0; i < queue.length; i += 1) {
     const current = queue[i]!;
     if (current === parentGroupId) {
-      throw new WorkspaceError("conflict", "Nesting this group would create a circular dependency with a dynamic group's memberOf rule.");
+      throw new WorkspaceError(
+        "conflict",
+        "Nesting this group would create a circular dependency with a dynamic group's memberOf rule.",
+      );
     }
     if (visited.has(current)) continue;
     visited.add(current);
@@ -248,9 +263,7 @@ async function loadEvaluationState(store: OrganizationRepository, workspace: str
   const adminCustomAttrs = await store.memberCustomAttributes(workspace);
   const dirAttrDefs = await store.directoryAttributes(workspace);
 
-  const nonSelfEditableDirKeys = new Set(
-    dirAttrDefs.filter((def) => !def.selfEditable).map((def) => def.key),
-  );
+  const nonSelfEditableDirKeys = new Set(dirAttrDefs.filter((def) => !def.selfEditable).map((def) => def.key));
   const adminCustomByUser = new Map<string, Record<string, DynamicGroupScalar>>();
   for (const attr of adminCustomAttrs) {
     if (RESERVED_CUSTOM_ATTRIBUTE_KEYS.has(attr.key)) continue;
@@ -272,14 +285,23 @@ async function loadEvaluationState(store: OrganizationRepository, workspace: str
   for (const edge of allEdges) {
     if (edge.memberKind === "user") {
       let set = directUsersOf.get(edge.groupId);
-      if (!set) { set = new Set(); directUsersOf.set(edge.groupId, set); }
+      if (!set) {
+        set = new Set();
+        directUsersOf.set(edge.groupId, set);
+      }
       set.add(edge.memberId);
     } else {
       let children = childGroupsOf.get(edge.groupId);
-      if (!children) { children = new Set(); childGroupsOf.set(edge.groupId, children); }
+      if (!children) {
+        children = new Set();
+        childGroupsOf.set(edge.groupId, children);
+      }
       children.add(edge.memberId);
       let parents = parentGroupsOf.get(edge.memberId);
-      if (!parents) { parents = new Set(); parentGroupsOf.set(edge.memberId, parents); }
+      if (!parents) {
+        parents = new Set();
+        parentGroupsOf.set(edge.memberId, parents);
+      }
       parents.add(edge.groupId);
     }
   }
@@ -427,7 +449,10 @@ function topologicalOrderDynamicRules(
     }
   }
 
-  const ready = [...inDegree.entries()].filter(([, deg]) => deg === 0).map(([id]) => id).sort();
+  const ready = [...inDegree.entries()]
+    .filter(([, deg]) => deg === 0)
+    .map(([id]) => id)
+    .sort();
   const ordered: DynamicGroupRuleRecord[] = [];
   while (ready.length > 0) {
     const nextId = ready.shift()!;
@@ -553,7 +578,10 @@ async function evaluateCandidateRule(
 }
 
 /** Parses and validates either a `rule` AST or a CEL-compatible `expression` string. */
-function resolveRuleInput(input: { rule?: DynamicGroupRule; expression?: string }): { rule: DynamicGroupRule; expression: string } {
+function resolveRuleInput(input: { rule?: DynamicGroupRule; expression?: string }): {
+  rule: DynamicGroupRule;
+  expression: string;
+} {
   if (input.rule !== undefined) {
     const validated = validateDynamicGroupRule(input.rule);
     if (!validated.ok) {
@@ -568,7 +596,10 @@ function resolveRuleInput(input: { rule?: DynamicGroupRule; expression?: string 
     }
     return { rule: parsed.rule, expression: formatDynamicRuleCel(parsed.rule) };
   }
-  throw new WorkspaceError("invalid_input", "Provide either a dynamic group rule AST (rule) or a CEL-compatible expression (expression).");
+  throw new WorkspaceError(
+    "invalid_input",
+    "Provide either a dynamic group rule AST (rule) or a CEL-compatible expression (expression).",
+  );
 }
 
 export function createDynamicGroups(options: {
@@ -581,7 +612,11 @@ export function createDynamicGroups(options: {
   const { repository, configuration, events, adminPrivileges } = options;
   const now = options.now ?? Date.now;
 
-  async function transitiveGroupExceptions(store: OrganizationRepository, workspace: string, id: string): Promise<string[]> {
+  async function transitiveGroupExceptions(
+    store: OrganizationRepository,
+    workspace: string,
+    id: string,
+  ): Promise<string[]> {
     if (!configuration) return [];
     const groupIds = await transitiveGroupIdsAffectingLocks(store, workspace, id);
     const keys = new Set<string>();
@@ -598,7 +633,9 @@ export function createDynamicGroups(options: {
   ): Promise<void> {
     const { workspace } = context;
     const refs = extractRuleReferences(rule);
-    const rawEditable = await configuration?.value<string[]>(directorySettingKeys.editableFields, { organization: workspace }).catch(() => undefined);
+    const rawEditable = await configuration
+      ?.value<string[]>(directorySettingKeys.editableFields, { organization: workspace })
+      .catch(() => undefined);
     const editableSet = new Set<string>(Array.isArray(rawEditable) ? rawEditable : DEFAULT_DIRECTORY_EDITABLE_FIELDS);
     for (const protectedAttr of ["title", "location"]) {
       if (refs.attributes.has(protectedAttr) && editableSet.has(protectedAttr)) {
@@ -648,7 +685,10 @@ export function createDynamicGroups(options: {
         throw new WorkspaceError("conflict", "A dynamic group rule cannot reference itself via memberOf.");
       }
       if (!groupsById.has(refId)) {
-        throw new WorkspaceError("not_found", `Referenced group "${refId}" in memberOf does not exist in this organization.`);
+        throw new WorkspaceError(
+          "not_found",
+          `Referenced group "${refId}" in memberOf does not exist in this organization.`,
+        );
       }
     }
     if (!selfGroupId) return;
@@ -657,7 +697,10 @@ export function createDynamicGroups(options: {
     const existingRules = await store.dynamicGroupRules(workspace);
     const depsByGroup = new Map<string, Set<string>>();
     for (const r of existingRules) {
-      depsByGroup.set(r.groupId, r.groupId === selfGroupId ? new Set(refs) : extractRuleReferences(r.rule).referencedGroupIds);
+      depsByGroup.set(
+        r.groupId,
+        r.groupId === selfGroupId ? new Set(refs) : extractRuleReferences(r.rule).referencedGroupIds,
+      );
     }
     depsByGroup.set(selfGroupId, new Set(refs));
 
@@ -666,7 +709,10 @@ export function createDynamicGroups(options: {
     for (const edge of allEdges) {
       if (edge.memberKind !== "group") continue;
       let set = childrenByGroup.get(edge.groupId);
-      if (!set) { set = new Set(); childrenByGroup.set(edge.groupId, set); }
+      if (!set) {
+        set = new Set();
+        childrenByGroup.set(edge.groupId, set);
+      }
       set.add(edge.memberId);
     }
 
@@ -729,9 +775,11 @@ export function createDynamicGroups(options: {
           return {
             userId: m.id,
             name: full?.name ?? m.name,
-            ...(full?.email ?? m.email ? { email: full?.email ?? m.email } : {}),
+            ...((full?.email ?? m.email) ? { email: full?.email ?? m.email } : {}),
             ...(full?.title ? { title: full.title } : {}),
-            ...(primaryDept && displayPathById.get(primaryDept) ? { departmentPath: displayPathById.get(primaryDept) } : {}),
+            ...(primaryDept && displayPathById.get(primaryDept)
+              ? { departmentPath: displayPathById.get(primaryDept) }
+              : {}),
           };
         }),
     };
@@ -748,11 +796,19 @@ export function createDynamicGroups(options: {
       definition: dynamicGroupCapabilities.create,
       run: async (rawInput, context) => {
         requireAdmin(context);
-        const input = rawInput as { name: string; policyOnly?: boolean; email?: string; description?: string; rule?: DynamicGroupRule; expression?: string };
+        const input = rawInput as {
+          name: string;
+          policyOnly?: boolean;
+          email?: string;
+          description?: string;
+          rule?: DynamicGroupRule;
+          expression?: string;
+        };
         const name = typeof input.name === "string" ? input.name.trim() : "";
         if (!name) throw new WorkspaceError("invalid_input", "A dynamic group name is required.");
         const normalizedEmail = input.email?.trim().toLowerCase() || undefined;
-        if (input.policyOnly && normalizedEmail) throw new WorkspaceError("invalid_input", "Policy groups have no address.");
+        if (input.policyOnly && normalizedEmail)
+          throw new WorkspaceError("invalid_input", "Policy groups have no address.");
         if (normalizedEmail && !EMAIL.test(normalizedEmail)) {
           throw new WorkspaceError("invalid_input", "A group's address has to be an email address.");
         }
@@ -763,7 +819,11 @@ export function createDynamicGroups(options: {
         const detail = await repository.atomically(async (store) => {
           if (normalizedEmail) {
             const taken = await store.groupByEmail(context.workspace, normalizedEmail);
-            if (taken) throw new WorkspaceError("conflict", "Another group in this organization already uses that email address.");
+            if (taken)
+              throw new WorkspaceError(
+                "conflict",
+                "Another group in this organization already uses that email address.",
+              );
           }
           await assertRuleAttributesNotSelfEditable(store, context, rule);
           await assertNoMemberOfCycles(store, context.workspace, rule, groupId);
@@ -788,14 +848,19 @@ export function createDynamicGroups(options: {
           });
           const synced = await syncDynamicGroups(store, context.workspace, timestamp);
           const mine = synced.find((s) => s.id === groupId);
-          await events?.publish(context, dynamicGroupEvents.changed.type, {
-            groupId,
-            action: "created",
-            expression,
-            memberCount: mine?.memberCount ?? 0,
-            added: mine?.added ?? 0,
-            removed: mine?.removed ?? 0,
-          }, { subject: groupId });
+          await events?.publish(
+            context,
+            dynamicGroupEvents.changed.type,
+            {
+              groupId,
+              action: "created",
+              expression,
+              memberCount: mine?.memberCount ?? 0,
+              added: mine?.added ?? 0,
+              removed: mine?.removed ?? 0,
+            },
+            { subject: groupId },
+          );
           return buildDetail(store, context.workspace, groupId);
         });
         noteAudit(context, {
@@ -838,7 +903,9 @@ export function createDynamicGroups(options: {
             throw new WorkspaceError("not_found", "Dynamic group rule not found.");
           }
           const locks = await transitiveGroupExceptions(store, context.workspace, input.id);
-          const isFullAdmin = isUnrestrictedOrgAdmin(context) || Boolean(await adminPrivileges?.withStore(store).isUnrestrictedAdmin(context));
+          const isFullAdmin =
+            isUnrestrictedOrgAdmin(context) ||
+            Boolean(await adminPrivileges?.withStore(store).isUnrestrictedAdmin(context));
           if (locks.length > 0 && !isFullAdmin) {
             throw new WorkspaceError(
               "forbidden",
@@ -848,26 +915,32 @@ export function createDynamicGroups(options: {
 
           const nextName = input.name !== undefined ? input.name.trim() : existing.name;
           if (!nextName) throw new WorkspaceError("invalid_input", "A dynamic group name is required.");
-          const nextEmail = input.email === undefined
-            ? existing.email
-            : input.email === null || !input.email.trim()
-              ? undefined
-              : input.email.trim().toLowerCase();
-          if (existing.policyOnly && nextEmail) throw new WorkspaceError("invalid_input", "Policy groups have no address.");
+          const nextEmail =
+            input.email === undefined
+              ? existing.email
+              : input.email === null || !input.email.trim()
+                ? undefined
+                : input.email.trim().toLowerCase();
+          if (existing.policyOnly && nextEmail)
+            throw new WorkspaceError("invalid_input", "Policy groups have no address.");
           if (nextEmail && !EMAIL.test(nextEmail)) {
             throw new WorkspaceError("invalid_input", "A group's address has to be an email address.");
           }
           if (nextEmail && nextEmail !== existing.email?.toLowerCase()) {
             const taken = await store.groupByEmail(context.workspace, nextEmail);
             if (taken && taken.id !== existing.id) {
-              throw new WorkspaceError("conflict", "Another group in this organization already uses that email address.");
+              throw new WorkspaceError(
+                "conflict",
+                "Another group in this organization already uses that email address.",
+              );
             }
           }
-          const nextDescription = input.description === undefined
-            ? existing.description
-            : input.description === null || !input.description.trim()
-              ? undefined
-              : input.description.trim();
+          const nextDescription =
+            input.description === undefined
+              ? existing.description
+              : input.description === null || !input.description.trim()
+                ? undefined
+                : input.description.trim();
 
           const hasRuleUpdate = input.rule !== undefined || input.expression !== undefined;
           const resolved = hasRuleUpdate
@@ -903,14 +976,19 @@ export function createDynamicGroups(options: {
           }
           const synced = await syncDynamicGroups(store, context.workspace, timestamp);
           const mine = synced.find((s) => s.id === existing.id);
-          await events?.publish(context, dynamicGroupEvents.changed.type, {
-            groupId: existing.id,
-            action: "updated",
-            expression: resolved.expression,
-            memberCount: mine?.memberCount ?? existing.memberCount,
-            added: mine?.added ?? 0,
-            removed: mine?.removed ?? 0,
-          }, { subject: existing.id });
+          await events?.publish(
+            context,
+            dynamicGroupEvents.changed.type,
+            {
+              groupId: existing.id,
+              action: "updated",
+              expression: resolved.expression,
+              memberCount: mine?.memberCount ?? existing.memberCount,
+              added: mine?.added ?? 0,
+              removed: mine?.removed ?? 0,
+            },
+            { subject: existing.id },
+          );
           return buildDetail(store, context.workspace, existing.id);
         });
         noteAudit(context, {
@@ -952,16 +1030,26 @@ export function createDynamicGroups(options: {
               throw new WorkspaceError("not_found", "There is no such dynamic group in this organization.");
             }
           }
-          const synced = await syncDynamicGroups(store, context.workspace, timestamp, id ? { onlyGroupId: id } : undefined);
+          const synced = await syncDynamicGroups(
+            store,
+            context.workspace,
+            timestamp,
+            id ? { onlyGroupId: id } : undefined,
+          );
           for (const item of synced) {
             if (item.added > 0 || item.removed > 0) {
-              await events?.publish(context, dynamicGroupEvents.changed.type, {
-                groupId: item.id,
-                action: "recomputed",
-                memberCount: item.memberCount,
-                added: item.added,
-                removed: item.removed,
-              }, { subject: item.id });
+              await events?.publish(
+                context,
+                dynamicGroupEvents.changed.type,
+                {
+                  groupId: item.id,
+                  action: "recomputed",
+                  memberCount: item.memberCount,
+                  added: item.added,
+                  removed: item.removed,
+                },
+                { subject: item.id },
+              );
             }
           }
           return synced;
@@ -982,11 +1070,17 @@ export function createDynamicGroups(options: {
         for (const [rawKey, rawVal] of entries) {
           const key = rawKey.trim().toLowerCase();
           if (!DYNAMIC_GROUP_CUSTOM_KEY_PATTERN.test(key) || RESERVED_CUSTOM_ATTRIBUTE_KEYS.has(key)) {
-            throw new WorkspaceError("invalid_input", `Invalid custom attribute key "${rawKey}". Use 2 to 48 lower-case letters, digits, or underscores starting with a letter, and avoid reserved JavaScript property names.`);
+            throw new WorkspaceError(
+              "invalid_input",
+              `Invalid custom attribute key "${rawKey}". Use 2 to 48 lower-case letters, digits, or underscores starting with a letter, and avoid reserved JavaScript property names.`,
+            );
           }
           if (rawVal !== null) {
             if (typeof rawVal === "string" && rawVal.length > DYNAMIC_GROUP_MAX_VALUE_LENGTH) {
-              throw new WorkspaceError("invalid_input", `Custom attribute "${key}" exceeds maximum length of ${DYNAMIC_GROUP_MAX_VALUE_LENGTH} characters.`);
+              throw new WorkspaceError(
+                "invalid_input",
+                `Custom attribute "${key}" exceeds maximum length of ${DYNAMIC_GROUP_MAX_VALUE_LENGTH} characters.`,
+              );
             }
             if (typeof rawVal === "number" && !Number.isFinite(rawVal)) {
               throw new WorkspaceError("invalid_input", `Custom attribute "${key}" must be a finite number.`);
@@ -996,9 +1090,7 @@ export function createDynamicGroups(options: {
         const saved = await repository.atomically(async (store) => {
           const member = await store.member(context.workspace, input.userId);
           if (!member) throw new WorkspaceError("not_found", "That person is not a member of this organization.");
-          await requireOrgOrMemberAdmin(
-            store, context, input.userId, "people.manage",
-          );
+          await requireOrgOrMemberAdmin(store, context, input.userId, "people.manage");
           for (const [rawKey, rawVal] of entries) {
             const key = rawKey.trim().toLowerCase();
             if (rawVal === null || rawVal === "") {
@@ -1015,7 +1107,12 @@ export function createDynamicGroups(options: {
             }
           }
           await syncDynamicGroups(store, context.workspace, timestamp);
-          await events?.publish(context, "organization.member.changed", { userId: input.userId }, { subject: input.userId });
+          await events?.publish(
+            context,
+            "organization.member.changed",
+            { userId: input.userId },
+            { subject: input.userId },
+          );
           return store.memberCustomAttributes(context.workspace, input.userId);
         });
         noteAudit(context, {
@@ -1030,7 +1127,13 @@ export function createDynamicGroups(options: {
         });
         return {
           userId: input.userId,
-          attributes: saved.map(({ userId, key, value, updatedAt, updatedBy }) => ({ userId, key, value, updatedAt, updatedBy })),
+          attributes: saved.map(({ userId, key, value, updatedAt, updatedBy }) => ({
+            userId,
+            key,
+            value,
+            updatedAt,
+            updatedBy,
+          })),
         };
       },
     },
@@ -1041,7 +1144,13 @@ export function createDynamicGroups(options: {
         const { userId } = rawInput as { userId?: string };
         const attributes = await repository.memberCustomAttributes(context.workspace, userId);
         return {
-          attributes: attributes.map(({ userId: uid, key, value, updatedAt, updatedBy }) => ({ userId: uid, key, value, updatedAt, updatedBy })),
+          attributes: attributes.map(({ userId: uid, key, value, updatedAt, updatedBy }) => ({
+            userId: uid,
+            key,
+            value,
+            updatedAt,
+            updatedBy,
+          })),
         };
       },
     },
